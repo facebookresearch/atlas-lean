@@ -37,11 +37,72 @@ example : model.Satisfies false allFalse Fin.elim0 := by
   exact a.property.resolve_right Bool.false_ne_true
 
 -- Boxing the same formula fails: its successor domain contains a new individual.
-example : ¬ model.Satisfies false (.box allFalse) Fin.elim0 := by
+private theorem notBoxedAllFalse : ¬ model.Satisfies false (.box allFalse) Fin.elim0 := by
   intro h
   have step := h true ⟨rfl, rfl⟩
   have bad := step (⟨true, Or.inr rfl⟩ : growing.At true) (0 : Fin 1)
   exact Bool.false_ne_true bad.symm
+
+-- A frame whose worlds live in a higher universe can be tested using a carrier in that universe.
+universe u v
+
+example {World : Type u} {R : World → World → Prop} {Individual : Type (max u v)}
+    {p : Formula 0} (hp : FrameValid.{u, v} R p) (F : PredicateFrame World Individual)
+    (hF : F.rel = R) : F.Valid p := hp Individual F hF
+
+private def converseBarcan (p : Formula 1) : Formula 0 :=
+  Formula.imp (.box (.all p)) (.all (.box p))
+
+-- The converse Barcan formula holds on every expanding-domain frame, even for general `p`.
+private theorem converseBarcan_valid {World : Type u} (R : World → World → Prop)
+    (p : Formula 1) : FrameValid.{u, v} R (converseBarcan p) := by
+  intro Individual F _ V w g
+  let M : PredicateModel World Individual := ⟨F, V⟩
+  change ¬ (M.Satisfies w (.box (.all p)) g ∧ ¬ M.Satisfies w (.all (.box p)) g)
+  intro h
+  apply h.2
+  intro a z hz
+  change M.Satisfies z p (F.transport hz ∘ Fin.cases a g)
+  have hassign : F.transport hz ∘ Fin.cases a g =
+      (Fin.cases (F.transport hz a) (F.transport hz ∘ g) : Fin 1 → F.At z) := by
+    funext i
+    refine Fin.cases ?_ (fun j => Fin.elim0 j) i
+    rfl
+  rw [hassign]
+  exact h.1 z hz (F.transport hz a)
+
+example (p : Formula 1) : QGrzSem.{0, 0} (converseBarcan p) :=
+  fun _ _ R _ => converseBarcan_valid R p
+
+private theorem growingGL : IsGLFrame Bool growing.rel := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro x h
+    exact Bool.false_ne_true (h.1.symm.trans h.2)
+  · intro x y z hxy hyz
+    exact (Bool.false_ne_true (hyz.1.symm.trans hxy.2)).elim
+  · refine (measure (fun x : Bool => if x then 0 else 1)).wf.mono ?_
+    intro x y h
+    change y = false ∧ x = true at h
+    rcases h with ⟨rfl, rfl⟩
+    change (0 : ℕ) < 1
+    decide
+
+private def barcan : Formula 0 :=
+  Formula.imp (.all (.box (.atom (arity := 1) 0 (fun _ => 0)))) (.box allFalse)
+
+private theorem barcanAntecedent :
+    model.Satisfies false (.all (.box (.atom (arity := 1) 0 (fun _ => 0)))) Fin.elim0 := by
+  intro a z hz i
+  change a.val = false
+  exact a.property.resolve_right Bool.false_ne_true
+
+-- The Barcan formula fails on the two-world GL frame with a strictly growing domain.
+example : ¬ QGLSem.{0, 0} barcan := by
+  intro h
+  have hb := h Bool growing.rel growingGL Bool growing rfl model.interp false Fin.elim0
+  change ¬ (model.Satisfies false (.all (.box (.atom (arity := 1) 0 (fun _ => 0)))) Fin.elim0 ∧
+    ¬ model.Satisfies false (.box allFalse) Fin.elim0) at hb
+  exact hb ⟨barcanAntecedent, notBoxedAllFalse⟩
 
 private def unrelated : PredicateFrame Bool Bool where
   nonempty_world := ⟨false⟩
@@ -83,8 +144,11 @@ private theorem notBotClassical : QCl.{0} (Formula.neg (Formula.bot (n := 0))) :
   intro Individual _ V w g h
   exact h
 
-example : ¬ IsSatisfiable.{0} Cslib.Modal.Axioms.K .bot :=
+example : ¬ IsSatisfiable QK.{0} .bot :=
   fun h => h (.classicalAxiom notBotClassical)
+
+example (p : Cslib.Modal.Formula ℕ) : QGrz.{0} (Formula.ofModal (n := 0) p.axiomGrz) :=
+  .modalAxiom (.extra (Or.inr (Cslib.Modal.Axioms.axiomGrz_mem_Grz p)))
 
 -- Generalization binds the newest slot; modus ponens works on the defined implication.
 example (p : Formula 1) (hp : QK.{0} p) (himp : QK.{0} (p.imp p)) : QK.{0} (.all p) :=
@@ -106,9 +170,16 @@ private theorem unitGL : IsGLFrame Unit (fun _ _ => False) := by
   · intro _ _ _ h _
     exact h
 
-example : IsGrzFrame Unit (fun _ _ => True) := by
+private theorem unitGrz : IsGrzFrame Unit (fun _ _ => True) := by
   refine ⟨fun _ _ => False, unitGL, ?_⟩
   intro x y
   simp [Subsingleton.elim x y]
+
+-- A reflexive one-world Grz model refutes the negation of `¬ ⊥`.
+example : IsSatisfiable QGrzSem.{0, 0} (Formula.neg (.bot : Formula 0)) := by
+  intro h
+  let M : PredicateModel Unit Unit := PredicateModel.ofClassical (fun _ _ _ => False)
+  have h' := h Unit (fun _ _ => True) unitGrz Unit M.frame rfl M.interp () Fin.elim0
+  exact h' id
 
 end Cslib.Modal.Quantified

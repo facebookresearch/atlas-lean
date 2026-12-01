@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Logics.Modal.Grzegorczyk
 public import CSLibExt.Logics.Modal.ProvabilityLogic.Basic
 public import Mathlib.Data.Set.Basic
 
@@ -228,14 +229,17 @@ def PredicateFrame.Valid {World : Type u} {Individual : Type v}
   ∀ V : F.Interpretation, (PredicateModel.mk F V).Valid p
 
 /-- A formula is true on `(World, R)` if every expanding-domain predicate frame over `R`,
-on every individual carrier of universe `v`, validates it. -/
+on every individual carrier in `Type (max u v)`, validates it. The carrier universe is at least
+that of `World`, so it can accommodate an individual for each world when needed. -/
 def FrameValid {World : Type u} (R : World → World → Prop) {n : ℕ} (p : Formula n) : Prop :=
-  ∀ (Individual : Type v) (F : PredicateFrame World Individual), F.rel = R → F.Valid p
+  ∀ (Individual : Type (max u v)) (F : PredicateFrame World Individual), F.rel = R → F.Valid p
 
 /-- A class of Kripke frames, specified by a property of the accessibility relation. -/
 abbrev FrameClass := (World : Type u) → (World → World → Prop) → Prop
 
-/-- A formula is valid in a frame class when it is true on every nonempty frame in it. -/
+/-- A formula is valid in a frame class when it is true on every nonempty frame in it.
+The worlds have type in universe `u`; each individual's carrier is tested at universe `max u v`,
+as in `FrameValid`. -/
 def ClassValid (C : FrameClass.{u}) {n : ℕ} (p : Formula n) : Prop :=
   ∀ (World : Type u) [Nonempty World] (R : World → World → Prop),
     C World R → FrameValid.{u, v} R p
@@ -249,15 +253,17 @@ def IsGLFrame (World : Type u) (R : World → World → Prop) : Prop :=
 def IsGrzFrame (World : Type u) (R : World → World → Prop) : Prop :=
   ∃ S : World → World → Prop, IsGLFrame World S ∧ ∀ x y, R x y ↔ x = y ∨ S x y
 
-/-- The semantic quantified GL logic consists of formulas true on all GL frames. -/
+/-- Quantified GL validity on the GL frames and individual carriers at the universes of
+`ClassValid`. -/
 def QGLSem {n : ℕ} (p : Formula n) : Prop := ClassValid.{u, v} IsGLFrame p
 
-/-- The semantic quantified Grz logic consists of formulas true on all Grz frames. -/
+/-- Quantified Grz validity on the Grz frames and individual carriers at the universes of
+`ClassValid`. -/
 def QGrzSem {n : ℕ} (p : Formula n) : Prop := ClassValid.{u, v} IsGrzFrame p
 
-/-- Classical predicate logic consists of box-free formulas valid in all classical models.
-The universe of individuals is explicit so that derivations can use classical axioms over
-carriers in the same universe as the intended predicate-frame semantics. -/
+/-- Classical predicate logic consists of box-free formulas valid in every nonempty classical
+model at the chosen individual universe `v`. This universe is independent of the world and
+individual universes used by `FrameValid`; no soundness bridge between them is asserted. -/
 def QCl {n : ℕ} (p : Formula n) : Prop :=
   p.BoxFree ∧ ∀ (Individual : Type v) [Nonempty Individual]
     (V : PredicateModel.ClassicalValuation Individual), (PredicateModel.ofClassical V).Valid p
@@ -294,10 +300,6 @@ theorem Derivable.least {Λ : Set (Cslib.Modal.Formula ℕ)} (T : (n : ℕ) → 
   | gen _ ih => exact hgen ih
   | nec _ ih => exact hnec ih
 
-/-- Grzegorczyk's axiom `□(□(p → □p) → p) → p`, the extra axiom of Grz. -/
-def axiomGrz (p : Cslib.Modal.Formula ℕ) : Cslib.Modal.Formula ℕ :=
-  .imp (.box (.imp (.box (.imp p (.box p))) p)) p
-
 /-- Quantified K has no extra propositional axiom scheme. -/
 abbrev QK {n : ℕ} : Formula n → Prop := Derivable.{v} Cslib.Modal.Axioms.K
 
@@ -325,11 +327,10 @@ abbrev QGL {n : ℕ} : Formula n → Prop := Derivable.{v} Cslib.Modal.Axioms.GL
 
 /-- Quantified Grz adds Grzegorczyk's axiom to S4. -/
 abbrev QGrz {n : ℕ} : Formula n → Prop :=
-  Derivable.{v} (Cslib.Modal.Axioms.S4 ∪ Set.range axiomGrz)
+  Derivable.{v} (Cslib.Modal.Axioms.S4 ∪ Cslib.Modal.Axioms.Grz)
 
-/-- A closed formula is syntactically satisfiable for extra axioms `Λ` when its negation is
-not derivable. This definition makes no Kripke completeness assumption. -/
-def IsSatisfiable (Λ : Set (Cslib.Modal.Formula ℕ)) (p : Formula 0) : Prop :=
-  ¬ Derivable.{v} Λ p.neg
+/-- A closed formula is satisfiable relative to `L` when its negation does not belong to `L`.
+The logic may be given syntactically or semantically; no completeness assumption is needed. -/
+def IsSatisfiable (L : Formula 0 → Prop) (p : Formula 0) : Prop := ¬ L p.neg
 
 end Cslib.Modal.Quantified
