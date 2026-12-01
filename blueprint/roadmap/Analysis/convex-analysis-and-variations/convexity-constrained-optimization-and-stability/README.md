@@ -13,6 +13,11 @@
 - [Sum of squares at the center of the simplex](sum-sq-simplex-center.md)
 - [The center is the only minimizer of the sum of squares on the simplex](eq-simplex-center-of-is-min-on-sum-sq.md)
 
+## C. Convex KKT sufficiency with affine equality constraints
+
+- [Convex KKT conditions with affine equalities are sufficient](is-min-on-of-karush-kuhn-tucker-convex-a.md)
+- [Convex KKT sufficiency with affine equality constraints](is-min-on-of-karush-kuhn-tucker-convex-l.md)
+
 ## D. A constraint-qualification countermodel
 
 - [Objective of the constraint-qualification countermodel](cq-objective.md)
@@ -46,5 +51,3 @@
 - [Derivative of the ideal mixing energy](has-deriv-at-ideal-mixing-energy.md)
 - [Fderiv ideal Mixing Energy half](fderiv-ideal-mixing-energy-half.md)
 - [Supporting line of the ideal mixing energy](ideal-mixing-energy-add-fderiv-le.md)
-- [Convex KKT conditions with affine equalities are sufficient](is-min-on-of-karush-kuhn-tucker-convex-a.md)
-- [Convex KKT sufficiency with affine equality constraints](is-min-on-of-karush-kuhn-tucker-convex-l.md)

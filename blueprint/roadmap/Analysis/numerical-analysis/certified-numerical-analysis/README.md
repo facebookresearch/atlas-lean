@@ -2,6 +2,12 @@
 
 ## A. Rational interval certificates
 
+- [Rational interval](rat-interval.md)
+- [Interval enclosure](encloses.md)
+- [Interval addition](add.md)
+- [Interval negation](neg.md)
+- [Interval subtraction](sub.md)
+- [Outward rounding of a rational interval](round-out.md)
 - [Width](width.md)
 - [Mid](mid.md)
 - [Of Rat](of-rat.md)
@@ -44,6 +50,8 @@
 
 ## F. Provenance records
 
+- [Certified Root](certified-root.md)
+- [Certified root from bisection](of-bisection.md)
 - [Provenance record of a numerical capstone](provenance.md)
 - [Enclosure](enclosure.md)
 - [Root mem](root-mem.md)
@@ -56,11 +64,3 @@
 - [Equilibrium strict Mono](equilibrium-strict-mono.md)
 - [Sign Certified equilibrium](sign-certified-equilibrium.md)
 - [Certified enclosure of the equilibrium root](bisect-run-equilibrium-decisions.md)
-- [Rational interval](rat-interval.md)
-- [Interval enclosure](encloses.md)
-- [Interval addition](add.md)
-- [Interval negation](neg.md)
-- [Interval subtraction](sub.md)
-- [Outward rounding of a rational interval](round-out.md)
-- [Certified Root](certified-root.md)
-- [Certified root from bisection](of-bisection.md)
