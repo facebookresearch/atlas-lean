@@ -12,8 +12,7 @@ Proof (from (3.1) and the form of CARA utilities): $\mathbb{E}[u_\alpha(w+g)] = 
 
 ## Proof depends on
 
-- [The Aumann–Serrano riskiness index and its axiomatic characterization](riskiness-index-duality-characterization.md)
-- [CARA (exponential) utility](../../arrow-pratt-measures-of-risk-aversion/cara-utility.md)
+None beyond the statement prerequisites: the proof above substitutes the CARA utility into the equation that defines the riskiness.
 
 ## Sources
 

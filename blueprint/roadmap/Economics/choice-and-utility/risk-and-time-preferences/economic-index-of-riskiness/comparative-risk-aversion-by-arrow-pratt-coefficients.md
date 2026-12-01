@@ -13,7 +13,9 @@ The proof normalizes $u_i(0) = u_j(0) = 0$ and $u_i'(0) = u_j'(0) = 1$. If $\rho
 
 ## Proof depends on
 
-- [Arrow–Pratt coefficient of absolute risk aversion](../../arrow-pratt-measures-of-risk-aversion/absolute-risk-aversion.md)
+Beyond the statement prerequisites, the source proof integrates the Arrow–Pratt coefficients, which uses that a function with a positive derivative is increasing, and compares the two utilities on a small half-half gamble, as described above.
+
+- [Mean value theorem](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Sources
 

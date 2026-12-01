@@ -10,7 +10,7 @@ The upper bound is an induction on $N = 2^n$, splitting $X$ into its $2^{n-1}$ b
 
 ## Proof depends on
 
-- [Rationalization by multiple rationales](rationalization-by-multiple-rationales.md)
+None beyond the statement prerequisites: the source proof uses the definition of the rationalization number, induction on $n$, and restriction of orders to a subset, as described above.
 
 ## Sources
 
