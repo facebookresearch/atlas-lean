@@ -476,9 +476,9 @@ noncomputable def cantileverDeflection (EI L q P x : ℝ) : ℝ :=
   q * x ^ 2 * (6 * L ^ 2 - 4 * L * x + x ^ 2) / (24 * EI) +
     P * x ^ 2 * (3 * L - x) / (6 * EI)
 
-/-- The clamped-free cantilever problem on a beam of positive length `L`: `w` is `C⁴`,
-satisfies `EI * w'''' = q` on `(0, L)`, and meets the clamped conditions at `0` and the free-end
-moment and shear conditions at `L`. -/
+/-- The clamped-free cantilever problem with tip force `P` on a beam of positive length `L`: `w`
+is `C⁴` on all of `ℝ`, satisfies `EI * w'''' = q` on `(0, L)`, and meets the end conditions
+`w 0 = 0`, `w' 0 = 0`, `EI * w'' L = 0` and `-(EI * w''' L) = P`. -/
 structure IsCantileverSolution (EI L q P : ℝ) (w : ℝ → ℝ) : Prop where
   span_pos : 0 < L
   contDiff : ContDiff ℝ 4 w
@@ -1171,8 +1171,9 @@ lemma fixedTractionDisplacement_const (k L P q x : ℝ) :
 
 /-! ## I. Boundary example: two free ends -/
 
-/-- Free-free problem on `[0, L]`: end force `P₀` at `x = 0`, where the outward normal is `-x` so
-the end force is `-(k * u' 0)`, and end force `P₁ = k * u' L` at `x = L`. -/
+/-- Free-free problem on `[0, L]`: `u` is `C²` on `[0, L]` and satisfies `-k u'' = f` there,
+with derivatives taken within `[0, L]`; the end force is `P₀` at `x = 0`, where the outward normal
+is `-x` so the end force is `-(k * u' 0)`, and `P₁ = k * u' L` at `x = L`. -/
 def IsFreeFreeSolution (k L P₀ P₁ : ℝ) (f u : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 u (Set.Icc 0 L) ∧
     (∀ x ∈ Set.Icc (0 : ℝ) L, -(k * iteratedDerivWithin 2 u (Set.Icc 0 L) x) = f x) ∧

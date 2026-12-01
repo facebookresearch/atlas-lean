@@ -1,6 +1,6 @@
 # Reaction-closed set of states
 
-Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let `N` be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 species set `S` and reaction set `ρ`. A set `Γ ⊆ ℕ^S` of states is reaction-closed when, for every
 `x ∈ Γ` and every reaction `r`, the
 [state after one firing](../../../Biology/systems-biology/stochastic-mass-action-metabolic-control-and-flu/fire.md)
