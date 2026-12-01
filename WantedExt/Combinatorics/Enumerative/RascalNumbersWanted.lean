@@ -48,6 +48,8 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.Enumerative.RascalAlternatingSum
+public import MathlibExt.Combinatorics.Enumerative.RascalAscentCount
 public import MathlibExt.Combinatorics.Enumerative.RascalBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.RascalNumberIdentities
 public import MathlibExt.Combinatorics.Enumerative.RascalNumbers
@@ -59,32 +61,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.Enumerative.RascalNumbersWanted
-
-/-- **Ascent sequences avoiding 001 and 210 are counted by Rascal numbers.** For all natural
-numbers $n$ and $k$, the number of ascent sequences of length $n + 1$ with exactly $k$ ascents
-that avoid the patterns $001$ and $210$ equals the Rascal number $R_{n,k}$, which is
-$k(n-k) + 1$ when $k \le n$ and $0$ when $k > n$.
-
-Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
-Interpretations of Rascal Numbers", Theorem 17. -/
-theorem_wanted apkCard_succ_eq_rascalZ (n k : ℕ) :
-    (apkCard (n + 1) k : ℤ) = rascalZ (n : ℤ) (k : ℤ)
-
-/-- **Alternating row sums of generalized Rascal numbers on even rows.** Write $R^{(j)}_{n,k}$ for
-the number of binary words of length $n$ with exactly $k$ ones and at most $j$ ascents
-(positions where a $0$ is immediately followed by a $1$). For natural numbers $j$ and $m$ with
-$m \ge 1$, $\sum_{k=0}^{2m} (-1)^k R^{(j)}_{2m,k} = (-1)^j \binom{m-1}{j}$, and for $m = 0$ the
-sum equals $1$.
-
-This is the paper's formula with the convention $\binom{-1}{j} = (-1)^j$ at $m = 0$.
-
-Source: Amelia Gibbs and Brian K. Miceli, "Two Combinatorial
-Interpretations of Rascal Numbers", Theorem 23. -/
-theorem_wanted sum_rascalGen_alternating_even (j m : ℕ) :
-    ∑ k ∈ Finset.range (2 * m + 1),
-        (-1 : ℤ) ^ k * (rascalGen j k (2 * m) : ℤ) =
-      (-1 : ℤ) ^ j *
-        (if m = 0 then (-1 : ℤ) ^ j else (Nat.choose (m - 1) j : ℤ))
 
 /-- **Generalized Rascal numbers count subsets with few small elements.** For all natural numbers
 $j$, $n$ and $k$, the generalized Rascal number $R^{(j)}_{n,k}$ equals the number of $k$-element
