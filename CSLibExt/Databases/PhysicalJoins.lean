@@ -20,7 +20,8 @@ The join algorithms that query engines execute, proved to compute the natural jo
 may contain duplicates; except for `mergeJoin`, whose inputs are sorted by the join key, the
 inputs may come in any order (`blockNestedLoopJoin` takes lists of blocks), and its
 correctness theorem says the set of output tuples is the natural join of the sets of input
-tuples. Only set semantics is covered: multiplicities and output order are not specified.
+tuples. This file covers set semantics only, and output order is not specified; the output
+multiplicities (bag semantics) are in `CSLibExt.Databases.PhysicalJoinMultiplicities`.
 
 `Tuple.restrict_inter_eq_of_compatible` says compatible tuples over schemas `S` and `S'` agree
 on `S ∩ S'`; it justifies using the restriction to the common attributes as the join key in
