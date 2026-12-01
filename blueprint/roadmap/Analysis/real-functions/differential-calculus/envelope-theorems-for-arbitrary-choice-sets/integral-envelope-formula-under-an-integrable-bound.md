@@ -4,7 +4,8 @@ Let $X$ be an arbitrary set and $f : X \times [0,1] \to \mathbb{R}$, with $V(t) 
 
 1. $V$ is absolutely continuous on $[0,1]$.
 2. If moreover $f(x,\cdot)$ is differentiable on $[0,1]$ for every $x \in X$, and $X^*(t) \neq \varnothing$ for almost every $t \in [0,1]$, then for every selection $x^*(t) \in X^*(t)$ (defined for almost every $t$) and every $t \in [0,1]$,
-   $$V(t) = V(0) + \int_0^t f_t(x^*(s), s)\,ds.$$
+
+    $$V(t) = V(0) + \int_0^t f_t(x^*(s), s)\,ds.$$
 
 The integrable bound cannot be dropped: for $X = (0,\infty)$ and $f(x,t) = g(t/x)$ with $g(z) = z e^{-z}$ the hypotheses fail only through the bound, and $V$ is discontinuous at $0$. The last step of the proof is the fundamental theorem of calculus for absolutely continuous functions.
 

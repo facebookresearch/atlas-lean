@@ -1,7 +1,9 @@
 # Evidence monotonicity
 
 In an environment with evidence, a social choice function $f : \Theta \to A$ is *evidence-monotonic* if there is a map $e^* : \Theta \to E$ such that (i) $e^*(\theta) \in E^\ell(\theta, f(\theta))$ for every $\theta$, and (ii) for all $\theta, \theta'$: if for every agent $i$, outcome $a$ and evidence $e_i'$,
+
 $$U_i(f(\theta), e^*_i(\theta), \theta) \ge U_i(a, e_i', \theta) \implies U_i(f(\theta), e^*_i(\theta), \theta') \ge U_i(a, e_i', \theta'),$$
+
 then $f(\theta) = f(\theta')$. With separable preferences, $f$ is *Maskin-monotonic* if for all $\theta, \theta'$, whenever $u_i(f(\theta),\theta) \ge u_i(a,\theta)$ implies $u_i(f(\theta),\theta') \ge u_i(a,\theta')$ for every $i$ and $a$, then $f(\theta) = f(\theta')$.
 
 ## Depends on
