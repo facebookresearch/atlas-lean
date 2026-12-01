@@ -13,7 +13,6 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import MathlibExt.NumberTheory.PrimitiveDivisor
-public import MathlibExt.NumberTheory.RepunitLemmas
 public import MathlibExt.NumberTheory.RieselRepdigit101
 public import MathlibExt.NumberTheory.SierpinskiRepinteger18107
 import Mathlib.Algebra.Field.ZMod
@@ -66,6 +65,19 @@ private theorem repunit_mul_sub {b t : ℕ} (hb2 : 2 ≤ b) :
   simp only [repstring, Nat.digits_of_lt b 1 (by decide) (by omega),
     List.length_singleton, zero_add, one_mul, pow_one]
   exact Nat.div_mul_cancel (Nat.sub_one_dvd_pow_sub_one b t)
+
+private theorem repunit_eq_sum {b t : ℕ} (hb2 : 2 ≤ b) :
+    repstring b 1 0 t = ∑ i ∈ Finset.range t, b ^ i := by
+  simp only [repstring, Nat.digits_of_lt b 1 (by decide) (by omega),
+    List.length_singleton, zero_add, one_mul, pow_one]
+  exact (Nat.geomSum_eq hb2 t).symm
+
+private theorem repunit_ge_length {b t : ℕ} (hb2 : 2 ≤ b) :
+    t ≤ repstring b 1 0 t := by
+  rw [repunit_eq_sum hb2]
+  calc t = ∑ i ∈ Finset.range t, 1 := by simp [Finset.sum_const, Finset.card_range]
+    _ ≤ ∑ i ∈ Finset.range t, b ^ i :=
+      Finset.sum_le_sum (fun i _ => Nat.one_le_pow i b (by omega))
 
 private theorem modeq_of_cover {n m r : ℕ} (hcase : n % 64 % m = r) (hdiv : m ∣ 64)
     (hrm : r < m) : n ≡ r [MOD m] := by
@@ -414,7 +426,7 @@ public theorem infinite_riesel_repunits_mod_two_pow_64_sub_one {b : ℕ}
     apply strictMono_nat_of_lt_succ
     intro t
     have hstep : repstring b 1 0 (t + 1) = repstring b 1 0 t + b ^ t := by
-      simp only [repunit_eq_sum hb2,
+      simp only [infinite_riesel_repunits_mod_two_pow_64_sub_one.repunit_eq_sum hb2,
         Finset.sum_range_succ]
     have hpos : (1 : ℕ) ≤ b ^ t := Nat.one_le_pow t b (by omega)
     exact infinite_riesel_repunits_mod_two_pow_64_sub_one.lt_of_eq_add_pos hstep
@@ -432,6 +444,8 @@ public theorem infinite_riesel_repunits_mod_two_pow_64_sub_one {b : ℕ}
       exact infinite_riesel_repunits_mod_two_pow_64_sub_one.lt_of_eq_add_pos e hPM
     exact hNmono hlt
   exact Set.infinite_of_injective_forall_mem hmono.injective hmem
+
+open infinite_riesel_repunits_mod_two_pow_64_sub_one (repunit_eq_sum repunit_ge_length)
 
 private theorem repunit_cast_eq_sum {b t d : ℕ} (hb : 2 ≤ b) :
     (repstring b 1 0 t : ZMod d) = ∑ i ∈ Finset.range t, (b : ZMod d) ^ i := by

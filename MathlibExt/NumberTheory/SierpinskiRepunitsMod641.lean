@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigits
 public import Mathlib.Data.Set.Finite.Basic
-import MathlibExt.NumberTheory.RepunitLemmas
+import MathlibExt.NumberTheory.RepintegerCongruences
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.FieldTheory.Finite.Basic
@@ -32,9 +32,10 @@ paired with the nonzero classes and `-1` modulo `641`, paired with the zero clas
   and Tony W. H. Wong, *On Sierpiński and Riesel Repdigits and Repintegers*, INTEGERS 26 (2026),
   Article A12, pp. 7–8, Theorem 3.11 and Corollary 3.12.
   https://math.colgate.edu/~integers/aa12/aa12.pdf
-* The proof uses `repunit_eq_sum` and `repunit_ge_length` from
-  `MathlibExt.NumberTheory.RepunitLemmas`. The finite residue-class check follows
-  `isRiesel_of_residues` in
+* The geometric sum is the one-digit case of `repinteger_eq_sum` in
+  `MathlibExt.NumberTheory.RepintegerCongruences`. The length bound follows
+  `MathlibExt.NumberTheory.InfiniteSierpinskiRepintegers`. The finite residue-class
+  check follows `isRiesel_of_residues` in
   `MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne`.
 -/
 
@@ -44,7 +45,11 @@ open Nat
 
 private theorem cast_repunit_as_geom_sum {b t p : ℕ} (hb : 2 < b) :
     (repstring b 1 0 t : ZMod p) = ∑ i ∈ Finset.range t, (b : ZMod p) ^ i := by
-  simp only [repunit_eq_sum hb.le, Nat.cast_sum, Nat.cast_pow]
+  have hdigits : Nat.digits b 1 = [1] := Nat.digits_of_lt b 1 (by decide) (by omega)
+  have hB : 2 ≤ b ^ (Nat.digits b 1).length := by
+    simpa only [hdigits, List.length_singleton, pow_one] using hb.le
+  rw [repinteger_eq_sum hB, hdigits, List.length_singleton, pow_one, one_mul]
+  simp only [Nat.cast_sum, Nat.cast_pow]
 
 private theorem cast_repunit_eq_of_power {b t p : ℕ} [Fact p.Prime] (hb : 2 < b)
     (hne : (b : ZMod p) ≠ 1) {u : ZMod p}
@@ -156,7 +161,7 @@ private theorem repunit_exponent_cover (n : ℕ) :
     exact Or.inr ⟨i, (hn.of_dvd hd).trans hi⟩
 
 private theorem sierpinski_of_repunit_cover {b t : ℕ} (hb : 2 < b) (ht : 6700417 < t)
-    (htmod : t ≡ 1 [MOD repunitLengthModulus]) (h5 : ¬ b ≡ 1 [MOD 5])
+    (htN : t ≤ repstring b 1 0 t) (htmod : t ≡ 1 [MOD repunitLengthModulus]) (h5 : ¬ b ≡ 1 [MOD 5])
     (h641 : (repstring b 1 0 t : ZMod 641) = -1) :
     IsSierpinskiNumber (repstring b 1 0 t) := by
   have htpos : 0 < t := by omega
@@ -166,7 +171,7 @@ private theorem sierpinski_of_repunit_cover {b t : ℕ} (hb : 2 < b) (ht : 67004
   have hlarge : 6700417 < repstring b 1 0 t * 2 ^ n + 1 := by
     calc
       6700417 < t := ht
-      _ ≤ repstring b 1 0 t := repunit_ge_length hb.le
+      _ ≤ repstring b 1 0 t := htN
       _ ≤ repstring b 1 0 t * 2 ^ n := Nat.le_mul_of_pos_right _ (by positivity)
       _ ≤ repstring b 1 0 t * 2 ^ n + 1 := Nat.le_succ _
   rcases repunit_exponent_cover n with hn | ⟨i, hi⟩
@@ -219,9 +224,18 @@ public theorem infinite_sierpinski_repunits_mod_641 {b : ℕ} (hb : 2 < b)
     dsimp only [t]
     omega
   have ht : 6700417 < t := lt_of_le_of_lt (Nat.le_add_left _ _) hjt
+  have hdigits : Nat.digits b 1 = [1] := Nat.digits_of_lt b 1 (by decide) (by omega)
+  have hB : 2 ≤ b ^ (Nat.digits b 1).length := by
+    simpa only [hdigits, List.length_singleton, pow_one] using hb.le
+  have htN : t ≤ repstring b 1 0 t := by
+    rw [repinteger_eq_sum hB, hdigits, List.length_singleton, pow_one, one_mul]
+    calc
+      t = ∑ _i ∈ Finset.range t, 1 := by simp
+      _ ≤ ∑ i ∈ Finset.range t, b ^ i :=
+        Finset.sum_le_sum fun i _ => Nat.one_le_pow i b (by omega)
   refine ⟨repstring b 1 0 t, ⟨t, by omega, rfl, ?_⟩, ?_⟩
-  · exact sierpinski_of_repunit_cover hb ht (repunit_length_modEq a j) h5 (ha j)
+  · exact sierpinski_of_repunit_cover hb ht htN (repunit_length_modEq a j) h5 (ha j)
   · have hNt : N < t := lt_of_le_of_lt (Nat.le_add_right _ _) hjt
-    exact hNt.trans_le (repunit_ge_length hb.le)
+    exact hNt.trans_le htN
 
 end MetaMathlibExt
