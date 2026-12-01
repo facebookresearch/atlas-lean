@@ -65,9 +65,9 @@ def coprimeGeneratedRankBound : Prop :=
 
 end
 
--- Distinct automorphism orbits of generating tuples give independent coordinates in a simple
--- group power. Transport along those orbits sends a large set of tuples injectively into the set
--- of all (d + 1)-tuples if the power is (d + 1)-generated.
+-- Distinct automorphism orbits of generating tuples give independent coordinates in a finite direct
+-- power of a finite nonabelian simple group. Transport along those orbits sends a large set of
+-- tuples injectively into the set of all (d + 1)-tuples if the power is (d + 1)-generated.
 
 section Reduction
 
@@ -1046,14 +1046,16 @@ generates $G$. That is, Kourovka Problem 16.53 has a negative answer.
 
 Muliarchyk constructs such groups for every $d \ge 2$, with $A$ and $B$ each needing exactly $d$
 generators and $G$ needing exactly $d + 2$; there $A$ and $B$ are metabelian of exponents $6$ and
-$55$ and lie inside a finite power of $\mathrm{PSL}_2(11)$.
+$55$ and lie inside a finite power of $\mathrm{PSL}_2(11)$. The stronger construction for every
+$d \ge 2$ is Muliarchyk's result; it is not proved here. This theorem proves the case $d = 1024$,
+which answers 16.53 negatively.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.53 (A. Lucchini); resolution: K.
 Muliarchyk, Coprime generation through coset counts: a counterexample to Kourovka Notebook
-Problem 16.53, preprint (2026), Theorem 1 (for every d ≥ 2 finite groups A_d, B_d ≤ G_d =
-⟨A_d, B_d⟩ with coprime orders, d(A_d) = d(B_d) = d and d(G_d) = d + 2); the Kourovka Notebook
-(21st issue) marks 16.53 solved (No, not always),
+Problem 16.53, preprint (2026), Section 1, p. 1, Theorem 1 (for every d ≥ 2 finite groups A_d,
+B_d ≤ G_d = ⟨A_d, B_d⟩ with coprime orders, d(A_d) = d(B_d) = d and d(G_d) = d + 2); the Kourovka
+Notebook (21st issue) marks 16.53 solved (No, not always),
 https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka_16_53_solution.pdf.
 -/
 public theorem coprimeGeneratedRankBound_refuted : ¬ coprimeGeneratedRankBound :=
