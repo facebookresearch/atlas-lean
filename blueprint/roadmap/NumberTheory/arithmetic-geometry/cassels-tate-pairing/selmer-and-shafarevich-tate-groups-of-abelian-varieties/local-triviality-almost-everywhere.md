@@ -20,7 +20,7 @@ finitely many.
 - [Cohomology in positive degrees is torsion](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-in-positive-degrees-is-torsion.md), for $na = 0$
 - [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md), for the Kummer sequence and for $A_n \subseteq A(K_S)$, unramified outside a finite $S$
 - [Cohomology as a direct limit over finite quotients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-as-a-direct-limit-over-finite-quotients.md), for $b$ inflated from a finite Galois extension, unramified at almost all places
-- [Places of good reduction](places-of-good-reduction.md), for $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$ (its item 3)
+- [Places of good reduction](places-of-good-reduction.md), for $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the finitely many places of bad reduction
 
 ## Sources
