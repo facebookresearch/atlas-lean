@@ -18,6 +18,8 @@ public import MathlibExt.NumberTheory.JacobiAgreementChineseRemainder
 public import MathlibExt.NumberTheory.JacobiAgreementUnitsLift
 public import MathlibExt.NumberTheory.JacobiKernelLift
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePower
+public import MathlibExt.NumberTheory.WeightedZeroSumCoprimeLift
+public import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
 
 /-!
 # Zero-sum constants related to the Jacobi symbol: wishlist
@@ -99,19 +101,6 @@ public theorem_wanted unit_weighted_zero_sum_constants (n : ℕ) (hn : 0 < n) :
     IsLeast (davenportSet n (unitSet n)) (Ω n + 1) ∧
       IsLeast (consecutiveSet n (unitSet n)) (2 ^ Ω n)
 
-/-- **Quadratic-residue-weighted zero-sum constants modulo a prime.** Let $p$ be an odd prime and
-let $Q_p$ be the set of squares of units of $\mathbb{Z}_p = \mathbb{Z}/p\mathbb{Z}$. Then
-$C_{Q_p}(p) = D_{Q_p}(p) = 3$. Here $D_{Q_p}(p)$ is the least positive integer $k$ such that every
-sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}_p$ has a nonempty set $I$ of indices and weights
-$a_i \in Q_p$ for $i \in I$ with $\sum_{i \in I} a_i x_i = 0$, and $C_{Q_p}(p)$ is defined in the
-same way with $I$ restricted to a block $\{s, s+1, \dots, t\}$ of consecutive indices.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theorem 5
-(`jis-2024-24.1.7-thm-5`). -/
-public theorem_wanted quadratic_residue_weighted_zero_sum_constants (p : ℕ) (hp : p.Prime)
-    (hp2 : p ≠ 2) :
-    IsLeast (consecutiveSet p (unitSqSet p)) 3 ∧ IsLeast (davenportSet p (unitSqSet p)) 3
 
 /-- **Product lower bound for the consecutive weighted zero-sum constant.** For a natural number
 $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $C_A(n)$ denote the least positive integer $k$
@@ -171,24 +160,6 @@ public theorem_wanted jacobi_kernel_index_two (n : ℕ) (hn : Odd n) :
       (∀ u : (ZMod n)ˣ, u ∈ H ↔ jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1) ∧
         H.index = 2) ∧
     (IsSquare n → ∀ u : (ZMod n)ˣ, jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1)
-
-/-- **Lifting weighted zero sums along a coprime factor.** Let $d$ and $n'$ be coprime natural
-numbers, put $n = d n'$, and let $f : \mathbb{Z}/n\mathbb{Z} \to \mathbb{Z}/n'\mathbb{Z}$ be
-reduction modulo $n'$. Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$ and
-$A' \subseteq \mathbb{Z}/n'\mathbb{Z}$ with $A' \subseteq f(A)$, and let
-$x_1, \dots, x_k \in \mathbb{Z}/n\mathbb{Z}$ each be divisible by $d$ in $\mathbb{Z}/n\mathbb{Z}$.
-If there are $a'_1, \dots, a'_k \in A'$ with $a'_1 f(x_1) + \dots + a'_k f(x_k) = 0$, then there
-are $a_1, \dots, a_k \in A$ with $a_1 x_1 + \dots + a_k x_k = 0$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Lemma 15
-(`jis-2024-24.1.7-lem-15`). -/
-public theorem_wanted weighted_zero_sum_of_image (d n' k : ℕ) (hcop : Nat.Coprime d n')
-    (x : Fin k → ZMod (d * n')) (hx : ∀ i, (d : ZMod (d * n')) ∣ x i)
-    (A : Set (ZMod (d * n'))) (A' : Set (ZMod n'))
-    (hA : A' ⊆ ZMod.castHom (dvd_mul_left n' d) (ZMod n') '' A)
-    (h : IsWeightedZeroSum n' k A' (fun i => ZMod.castHom (dvd_mul_left n' d) (ZMod n') (x i))) :
-    IsWeightedZeroSum (d * n') k A x
 
 /-- **Three-term sums of square-weighted units cover $\mathbb{Z}_{p^r}$.** Let $p \ge 7$ be a
 prime, $r$ a natural number and $n = p^r$; write $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and

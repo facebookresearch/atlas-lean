@@ -13,8 +13,10 @@ public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import MathlibExt.Combinatorics.AccessibleSets
 public import MathlibExt.Combinatorics.AccessibleSetsGrowth
+public import MathlibExt.Combinatorics.AccessibleSetsQuotients
 public import MathlibExt.Combinatorics.AccessibleSetsRecurrence
 public import MathlibExt.Combinatorics.EvenFibonacciAccessibility
+public import MathlibExt.Combinatorics.AccessibleSetsDegreeGrowth
 
 /-!
 # Accessible and large sets (statements)
@@ -31,25 +33,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Growth bound for the degree of accessibility.** Let $r \ge 2$, let $d_0 < d_1 < d_2 < \cdots$
-be a strictly increasing sequence of natural numbers with $d_0 > 0$, and let
-$D = \{d_n : n \ge 0\}$. If there are a real number $\delta > 0$ and an integer $N \ge 1$ such that
-$d_{n+1} \ge \left(2 + \frac{1}{r-1} + \delta\right) d_n$ for every $n \ge N - 1$, then $D$ is not
-$r$-accessible.
-
-In the paper's terms, the degree of accessibility of $D$ is at most $r - 1$; the enumeration here
-starts at index $0$, so $d_n$ is the paper's $d_{n+1}$.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 1. -/
-public theorem_wanted accessibility_degree_growth_bound (r : ℕ) (D : Set ℕ)
-    (d : ℕ → ℕ) (hr : 2 ≤ r) (hmono : StrictMono d)
-    (hD : D = Set.range d) (hd0 : 0 < d 0) (δ : ℝ) (hδ : 0 < δ)
-    (N : ℕ) (hN : 0 < N)
-    (hgrowth : ∀ n : ℕ, N ≤ n + 1 →
-      (d (n + 1) : ℝ) ≥
-        (2 + (((r - 1 : ℕ) : ℝ)⁻¹) + δ) * (d n : ℝ)) :
-    ¬ IsRAccessible r D
 
 /-- **2-large sets contain multiples of every positive integer.** Every $2$-large set $D$ of
 positive integers contains a multiple of each positive integer $m$.
@@ -59,13 +42,16 @@ Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (202
 public theorem_wanted two_large_contains_multiples (D : Set ℕ) (h : IsRLarge 2 D) :
     ∀ m : ℕ, 0 < m → ∃ d ∈ D, m ∣ d
 
-/-- **Finite removal preserves $r$-largeness.** Let $r$ be a natural number. If a set
+/-- **Finite removal preserves $r$-largeness.** Let $r \ge 2$. If a set
 $D \subseteq \mathbb{N}$ is $r$-large and $F \subseteq \mathbb{N}$ is finite, then $D \setminus F$
 is $r$-large.
 
+The source states this for every $r$, but it fails for $r = 1$: $D = F = \{1\}$ is a
+counterexample, since $\{1\}$ is $1$-large and $\emptyset$ is not.
+
 Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
         Theorem 3. -/
-public theorem_wanted rLarge_sdiff_finite (r : ℕ) (D F : Set ℕ)
+public theorem_wanted rLarge_sdiff_finite (r : ℕ) (D F : Set ℕ) (hr : 2 ≤ r)
     (hD : IsRLarge r D) (hF : F.Finite) :
     IsRLarge r (D \ F)
 
@@ -126,16 +112,6 @@ Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (202
 public theorem_wanted polynomial_range_large (p : Polynomial ℤ)
     (hlead : 0 < p.leadingCoeff) (hzero : p.eval 0 = 0) :
     IsLarge {d : ℕ | 0 < d ∧ ∃ n : ℕ+, p.eval (n : ℤ) = (d : ℤ)}
-
-/-- **Integral quotients of an accessible set.** Let $d \ge 1$ and $r$ be natural numbers and let
-$A$ be a set of natural numbers. If $A$ is $rd$-accessible, then the set $\{n \ge 1 : nd \in A\}$,
-that is, the positive integers of the form $a/d$ with $a \in A$, is $r$-accessible.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 11(i). -/
-public theorem_wanted accessible_integral_quotients (A : Set ℕ) (d r : ℕ)
-    (hd : 0 < d) (hA : IsRAccessible (r * d) A) :
-    IsRAccessible r {n : ℕ | 0 < n ∧ ∃ a ∈ A, a = n * d}
 
 /-- **A 2-coloring with no monochromatic 6-term progression with positive Fibonacci gap.** There
 is a coloring of the positive integers with two colors such that no 6-term arithmetic progression
