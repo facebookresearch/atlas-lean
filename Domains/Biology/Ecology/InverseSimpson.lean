@@ -29,7 +29,8 @@ effective diversity in units of types, rather than in units of probability or en
 * E. H. Simpson, *Measurement of Diversity*, Nature **163** (1949), p. 688
   (concentration of type probabilities), [doi:10.1038/163688a0](https://doi.org/10.1038/163688a0).
 * Human Microbiome Project Consortium, *Structure, function and diversity of the healthy human
-  microbiome*, Nature **486** (2012), pp. 207–214, Figure 1A (within-subject alpha diversity),
+  microbiome*, Nature **486** (2012), pp. 207–214, Figure 1A (within-subject alpha diversity
+  measured by the **relative** inverse Simpson index, not the raw index defined here),
   [doi:10.1038/nature11234](https://doi.org/10.1038/nature11234).
 -/
 
@@ -46,9 +47,10 @@ variable {S : ℕ}
 nonnegative and total one, the index is `(∑ i, p.weights i ^ 2)⁻¹`. Absent types have abundance
 zero and contribute zero; the simplex excludes `S = 0` and the sum of squares is positive.
 
-See E. H. Simpson, *Measurement of Diversity*, p. 688, for the concentration, and Human
-Microbiome Project Consortium, *Structure, function and diversity of the healthy human
-microbiome*, Figure 1A, for the inverse index used as alpha diversity. -/
+See E. H. Simpson, *Measurement of Diversity*, p. 688, for the concentration. This definition
+uses its raw reciprocal, not the relative inverse Simpson index reported by the Human Microbiome
+Project Consortium in *Structure, function and diversity of the healthy human microbiome*,
+Figure 1A. -/
 noncomputable def inverseSimpson (p : StdSimplex ℝ (Fin S)) : ℝ :=
   (∑ i, p.weights i ^ 2)⁻¹
 

@@ -96,6 +96,35 @@ example : skewed.weights 1 < skewed.weights 0 ∧ pure.weights 1 = 0 ∧
   rw [pure_value, skewed_value]
   norm_num [pure, skewed, community, StdSimplex.weights_single, Finsupp.single_apply]
 
+-- Both vectors are already in decreasing abundance order. The prefixes at lengths
+-- 0, 1, 2, 3 are (0, 1/2, 5/6, 1) and (0, 3/4, 1, 1), respectively.
+private noncomputable def spread : StdSimplex ℝ (Fin 3) :=
+  community ![1 / 2, 1 / 3, 1 / 6] (by intro i; fin_cases i <;> norm_num)
+    (by norm_num [Fin.sum_univ_three])
+
+private noncomputable def prefixMass (p : StdSimplex ℝ (Fin 3)) (k : ℕ) (hk : k ≤ 3) : ℝ :=
+  ∑ i : Fin k, p.weights (Fin.castLE hk i)
+
+example : Antitone (fun i => spread.weights i) ∧ Antitone (fun i => skewed.weights i) := by
+  constructor <;> intro i j hij <;> fin_cases i <;> fin_cases j <;>
+    norm_num [Fin.le_iff_val_le_val] at hij <;> norm_num [spread, skewed, community]
+
+example : (prefixMass spread 0 (by decide), prefixMass spread 1 (by decide),
+      prefixMass spread 2 (by decide), prefixMass spread 3 (by decide)) = (0, 1 / 2, 5 / 6, 1) ∧
+    (prefixMass skewed 0 (by decide), prefixMass skewed 1 (by decide),
+      prefixMass skewed 2 (by decide), prefixMass skewed 3 (by decide)) = (0, 3 / 4, 1, 1) := by
+  norm_num [prefixMass, spread, skewed, community, Fin.sum_univ_succ, Fin.castLE]
+
+-- The concentrations are 7/18 and 5/8. Compute both indices and compare them
+-- independently of the majorization theorem.
+example : inverseSimpson spread = 18 / 7 ∧ inverseSimpson skewed = 8 / 5 ∧
+    inverseSimpson skewed < inverseSimpson spread := by
+  have hspread : inverseSimpson spread = 18 / 7 := by
+    apply (inverseSimpson_eq_iff_sum_sq_eq_inv _ _).2
+    norm_num [spread, community, Fin.sum_univ_three]
+  rw [hspread, skewed_value]
+  norm_num
+
 -- Client: use the public bounds on a community with two occupied types and one absent type.
 example : 1 ≤ inverseSimpson balanced ∧ inverseSimpson balanced ≤ 3 := by
   simpa only [Nat.cast_ofNat] using inverseSimpson_bounds balanced
