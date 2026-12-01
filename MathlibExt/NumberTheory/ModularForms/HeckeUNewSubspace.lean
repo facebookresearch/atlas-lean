@@ -27,7 +27,8 @@ Both sides of the adjoint formula are computed on the fundamental set of `H = ±
 left, each `!![1, j; 0, p]` moves across the pairing as `diag(p, 1)`
 (`CuspForm.setIntegral_petersson_heckeUpperMatrix`). On the right,
 `W_N !![1, j; 0, p] W_N = N diag(p, 1) L_j` with `L_j = !![-1, 0; N j, -1] ∈ Γ₀(N)`, and `L_j`
-normalizes `H`. Both sides are `p` copies of `∫_{D_H} ⟨f, g ∣ diag(p, 1)⟩`.
+normalizes `H`. Multiplied by the index `[Γ₀(N) : H]`, each side is `p` copies of
+`∫_{D_H} ⟨f, g ∣ diag(p, 1)⟩`, and the index cancels.
 
 ## References
 
