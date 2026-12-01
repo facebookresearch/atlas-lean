@@ -14,7 +14,7 @@ The proof is an angle chase in the cyclic quadrilaterals $BCEF$, $CAFD$ and $ABD
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the feet of the altitudes, the orthocenter and the incenter of a triangle, defined in its opening.
+None among the graph's pages: the statement uses only the feet of the altitudes and the orthocenter, which it defines, and the incenter of a triangle, which it names and characterizes.
 
 ## Proof depends on
 

@@ -20,7 +20,7 @@ Johnson proves existence and uniqueness by showing that such a point lies on thr
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the triangle, its interior and unoriented angles, defined in its opening.
+None among the graph's pages: the statement uses only the triangle and unoriented angles, which it defines, and the interior of the triangle, which it names.
 
 ## Proof depends on
 

@@ -14,7 +14,7 @@ Let $T$ be the point of tangency of $\omega$ and $\Gamma$. The homothety at $T$ 
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the circumcircle, the incenter and a circle tangent to two sides and to the circumcircle, defined in its opening.
+None among the graph's pages: the statement uses only the circumcircle and the incenter, which it names, and a circle tangent to two sides and to the circumcircle, which it defines.
 
 ## Proof depends on
 
