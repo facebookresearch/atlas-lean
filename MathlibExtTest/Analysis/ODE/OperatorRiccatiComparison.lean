@@ -27,8 +27,7 @@ namespace MathlibExtTest.Analysis.ODE.OperatorRiccatiComparison
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 omit [FiniteDimensional ℝ E] in
-/-- Constant solutions: `H = 1` solves `H' + H² + S = 0` with `S = -1`, and `H₂ = 0` solves it
-with `S₂ = 0`. -/
+/-- A constant solution: `H = 1` solves `H' + H² + S = 0` with `S = -1`. -/
 theorem riccati_const_one (t : ℝ) (s : Set ℝ) :
     HasDerivWithinAt (fun _ : ℝ ↦ (1 : E →L[ℝ] E))
       (-((1 : E →L[ℝ] E) * 1) - (-1 : E →L[ℝ] E)) s t := by
@@ -36,7 +35,7 @@ theorem riccati_const_one (t : ℝ) (s : Set ℝ) :
   simp
 
 omit [FiniteDimensional ℝ E] in
-/-- The zero solution of `H' + H² + S = 0` with `S = 0`. -/
+/-- The zero solution: `H₂ = 0` solves `H₂' + H₂² + S₂ = 0` with `S₂ = 0`. -/
 theorem riccati_const_zero (t : ℝ) (s : Set ℝ) :
     HasDerivWithinAt (fun _ : ℝ ↦ (0 : E →L[ℝ] E))
       (-((0 : E →L[ℝ] E) * 0) - (0 : E →L[ℝ] E)) s t := by
@@ -68,7 +67,8 @@ example (x : E) (hx : x ≠ 0) :
     (t₁ := 1) ⟨zero_lt_one, le_rfl⟩ (fun y hy ↦ by simp [hy]) x hx
 
 omit [FiniteDimensional ℝ E] in
-/-- `H t = t⁻¹ • 1` solves `H' + H² + S = 0` with `S = 0` on `(0, 1]`; it blows up at `0`. -/
+/-- `H t = t⁻¹ • 1` solves `H' + H² + S = 0` with `S = 0` on `(0, 1]`; when `E` is nontrivial, it
+blows up at `0`. -/
 theorem riccati_inv (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
     HasDerivWithinAt (fun s : ℝ ↦ s⁻¹ • (1 : E →L[ℝ] E))
       (-((t⁻¹ • (1 : E →L[ℝ] E)) * (t⁻¹ • 1)) - 0) (Ioc 0 1) t := by
@@ -92,8 +92,8 @@ theorem riccati_inv_sub (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
   have h1 : t * t⁻¹ = 1 := mul_inv_cancel₀ ht.1.ne'
   linear_combination 2 * h1
 
--- The main use case: `H t = t⁻¹ • 1` blows up at `0`, while `H₂ t - H t = -t • 1 → 0`. The
--- comparison theorem gives `(t⁻¹ - t) • 1 ≤ t⁻¹ • 1` on `(0, 1]`.
+-- The main use case: when `E` is nontrivial, `H t = t⁻¹ • 1` blows up at `0`, while
+-- `H₂ t - H t = -t • 1 → 0`. The comparison theorem gives `(t⁻¹ - t) • 1 ≤ t⁻¹ • 1` on `(0, 1]`.
 example (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
     (t⁻¹ - t) • (1 : E →L[ℝ] E) ≤ t⁻¹ • 1 := by
   have hsa : ∀ s ∈ Ioc (0 : ℝ) 1, IsSelfAdjoint (s⁻¹ • (1 : E →L[ℝ] E)) :=
