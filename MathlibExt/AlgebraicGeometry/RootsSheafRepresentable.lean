@@ -36,11 +36,11 @@ attribute [local instance 2000] Abelian.toPreadditive Preadditive.preadditiveHas
 
 variable (X : Scheme.{0}) (G : MultiplicativeNormalization X) (l : ℕ)
 
--- Evaluation of sheaves at an étale `X`-scheme `U`.
+/-- Evaluation of sheaves at an étale `X`-scheme `U`. -/
 abbrev sectionsFunctor (U : X.Etale) : Coefficients X ⥤ ModuleCat.{1} Scalar :=
   sheafToPresheaf X.smallEtaleTopology (ModuleCat.{1} Scalar) ⋙ (evaluation _ _).obj (op U)
 
--- The sections of `rootsSheaf` over `U` are the kernel of the power map on units over `U`.
+/-- The sections of `rootsSheaf` over `U` are the kernel of the power map on units over `U`. -/
 def rootsSheafSectionsIso (U : X.Etale) :
     (sectionsFunctor X U).obj (rootsSheaf X G l) ≅
       ModuleCat.of Scalar (LinearMap.ker ((sectionsFunctor X U).map (powerMap X G l)).hom) :=
@@ -68,13 +68,13 @@ lemma rootsSheafSectionsIso_hom_apply (U : X.Etale)
         rw [← kernelComparison_comp_ι]
         rfl
 
--- The units over `U`, as the carrier of `𝔾_m`'s sections.
+/-- The units over `U`, as the carrier of `𝔾_m`'s sections. -/
 abbrev UnitsOver (U : X.Etale) : Type 1 := ULift.{1} (Additive (Γ(U.left, ⊤))ˣ)
 
--- The unit underlying a section of `𝔾_m` over `U`.
+/-- The unit underlying a section of `𝔾_m` over `U`. -/
 def unitOf {U : X.Etale} (x : UnitsOver X U) : (Γ(U.left, ⊤))ˣ := Additive.toMul x.down
 
--- The kernel of the power map on units over `U` is the group of `l`-th roots of unity.
+/-- The kernel of the power map on units over `U` is the group of `l`-th roots of unity. -/
 def kerPowerMapEquiv (U : X.Etale) :
     LinearMap.ker ((sectionsFunctor X U).map (powerMap X G l)).hom ≃
       rootsOfUnity l Γ(U.left, ⊤) where
@@ -89,8 +89,8 @@ def kerPowerMapEquiv (U : X.Etale) :
   left_inv x := rfl
   right_inv ζ := rfl
 
--- The sections of main's `μ_l` over an étale `X`-scheme `U` are the `l`-th roots of unity in
--- `Γ(U, ⊤)`.
+/-- The sections of main's `μ_l` over an étale `X`-scheme `U` are the `l`-th roots of unity in
+`Γ(U, ⊤)`. -/
 def rootsSheafSectionsEquiv (U : X.Etale) :
     (sectionsFunctor X U).obj (rootsSheaf X G l) ≃ rootsOfUnity l Γ(U.left, ⊤) :=
   (rootsSheafSectionsIso X G l U).toLinearEquiv.toEquiv.trans (kerPowerMapEquiv X G l U)
