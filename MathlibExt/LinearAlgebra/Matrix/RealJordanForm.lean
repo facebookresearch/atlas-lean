@@ -8,12 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Complex.Module
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import MathlibExt.LinearAlgebra.Matrix.JordanBlock
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.RingTheory.Complex
 import MathlibExt.LinearAlgebra.Matrix.JordanNormalForm
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
@@ -38,6 +39,12 @@ open JordanNormalFormWanted (jordanBlock)
 /-- The real matrix for multiplication by `a + b I`, in real and imaginary coordinates. -/
 def complexPair (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![a, -b; b, a]
+
+/-- The explicit real block is the matrix of left multiplication by `a + b I` in the
+ordered real basis `(1, I)` of `ℂ`. -/
+theorem complexPair_eq_leftMulMatrix (a b : ℝ) :
+    complexPair a b = Algebra.leftMulMatrix Complex.basisOneI (⟨a, b⟩ : ℂ) := by
+  simpa only [complexPair] using (Algebra.leftMulMatrix_complex (⟨a, b⟩ : ℂ)).symm
 
 /-- A real Jordan block for a chain of `k` conjugate pairs. The matrix has `complexPair a b`
 on each diagonal block, `I₂` on the first block superdiagonal, and zeros elsewhere. The index

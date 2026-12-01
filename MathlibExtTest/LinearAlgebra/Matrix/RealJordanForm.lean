@@ -35,6 +35,10 @@ example : realJordanBlock 2 2 3 (0, 0) (1, 1) = 0 := by
 example : realJordanBlock 2 2 3 (1, 0) (0, 0) = 0 := by
   norm_num [realJordanBlock_apply]
 
+-- The explicit rotation is Mathlib's matrix for left multiplication by `I`.
+example : complexPair 0 1 = Algebra.leftMulMatrix Complex.basisOneI Complex.I :=
+  complexPair_eq_leftMulMatrix 0 1
+
 -- The single real rotation block splits into the two stated complex blocks at `I` and `-I`.
 example :
     ∃ P : Matrix (Fin 1 × Fin 2) (Fin 1 × Fin 2) ℂ, IsUnit P ∧
