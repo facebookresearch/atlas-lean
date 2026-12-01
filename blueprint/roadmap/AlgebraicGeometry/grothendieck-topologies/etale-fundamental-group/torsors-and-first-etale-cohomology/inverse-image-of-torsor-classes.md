@@ -3,7 +3,9 @@
 Let $g \colon Y \to X$ be a morphism of schemes, $R$ a ring and $M$ a sheaf of $R$-modules on the
 small étale site $X_{\mathrm{et}}$. For an $M$-torsor $P$, the inverse image $g^{-1} P$ is a
 $g^{-1} M$-torsor on $Y_{\mathrm{et}}$, and
+
 $$g^*[P] = [g^{-1} P] \in \operatorname{Ext}^1(R, g^{-1} M),$$
+
 for the pullback map $g^*$ with $c$ the identity of $g^{-1} M$. If $P$ is the torsor of a Galois
 covering $V \to X$ with group $M$, then $g^{-1} P$ is the torsor of the Galois covering
 $V \times_X Y \to Y$, with the induced action; so for $M$ constant, through the identification of
