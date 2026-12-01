@@ -98,4 +98,16 @@ theorem directionIlluminates_iff_nonnegativeRay {n : ℕ}
     have hxi : x ∈ interior K := by simpa [hzero] using hi
     exact hx.2 hxi
 
+/-- **Constructing illumination by directions.** A family of $q$ unit vectors illuminates a set
+$K \subseteq \mathbb{R}^n$ if from every boundary point some nonnegative step along a vector in the
+family lands in the interior. Such a step cannot have length zero. -/
+theorem illuminatedByDirections_of_nonnegativeSteps {n q : ℕ}
+    {K : Set (EuclideanSpace ℝ (Fin n))} (v : Fin q → EuclideanSpace ℝ (Fin n))
+    (hv : ∀ i, ‖v i‖ = 1)
+    (hK : ∀ x ∈ frontier K, ∃ (i : Fin q) (t : ℝ), 0 ≤ t ∧ x + t • v i ∈ interior K) :
+    IlluminatedByDirections K q := by
+  refine ⟨v, hv, fun x hx ↦ ?_⟩
+  obtain ⟨i, t, ht, htx⟩ := hK x hx
+  exact ⟨i, (directionIlluminates_iff_nonnegativeRay K (v i) x).mpr ⟨hx, hv i, t, ht, htx⟩⟩
+
 end ConvexCovering
