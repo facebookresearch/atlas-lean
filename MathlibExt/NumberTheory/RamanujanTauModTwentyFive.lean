@@ -38,9 +38,8 @@ Euler product with degrees dilated by five.
   Article A39, pp. 1–30, Theorem 14, pp. 18–19 (equation (27)).
 * James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*, Journal of
   Integer Sequences 27 (2024), Article 24.4.7, Lemma 16 (the prime-power Euler product congruence).
-* J. W. L. Glaisher, *A theorem in partitions*, The London, Edinburgh, and Dublin Philosophical
-  Magazine and Journal of Science, Series 5, 16 (1883), pp. 546–551 (the partition identity used
-  for the finite geometric factors).
+* J. W. L. Glaisher, *A theorem in partitions*, Messenger of Mathematics 12 (1883), pp. 158–170
+  (the partition identity used for the finite geometric factors).
 * Leonhard Euler, *Evolutio producti infiniti $(1-x)(1-x^2)(1-x^3)(1-x^4)(1-x^5)(1-x^6)$
   etc. in seriem simplicem*, Acta Academiae Scientiarum Imperialis Petropolitanae, vol. 1780,
   part I (1783), pp. 47–55 (Euler's pentagonal number theorem).
