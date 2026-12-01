@@ -10,167 +10,108 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Algebra.Homology.PartialTotalCoordinates
 public import MathlibExt.Algebra.Homology.FirstQuadrantTotal
 
+public meta import Lean.Elab.Tactic.Omega
+
 /-!
-# Finite horizontal coordinates and their degreewise splitting
+# Degreewise retractions of the canonical partial-total inclusion
 
-Let C be a preadditive category with a zero object and finite coproducts,
-and let K be a bicomplex with both indices in ℕ and both differentials
-lowering degree. Its total-degree n object is
-T_n = ⨁_(p+q=n) K_(p,q).
-
-The horizontal stage k is the finite coproduct
-F_k T_n = ⨁_(p+q=n, p≤k) K_(p,q).
-Including these coordinates gives i_(k,n) : F_k T_n → T_n.
-The coordinate projection r_(k,n) retains each allowed summand and
-sends all p > k summands to zero. It satisfies r_(k,n)i_(k,n) = id,
-so every stage inclusion is a split monomorphism in C.
-The category object and morphism universes are independent.
+For a first-quadrant bicomplex in a preadditive category with a zero object and finite
+coproducts, the canonical inclusion of a partial total admits a retraction in every degree.
+The retraction retains cells in horizontal degrees at most the cut and kills the others.
+It is degreewise data, without a chain-map assertion. Once the cut contains the total degree,
+the same inclusion is an isomorphism; no abelian hypothesis is needed.
 -/
 
 @[expose] public section
-
-open CategoryTheory Limits
-
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
+open CategoryTheory CategoryTheory.Limits
 
-universe v u
+universe u v
 
 namespace HomologicalComplex₂
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasFiniteCoproducts C]
-  (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
-    (ComplexShape.down ℕ))
+  (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
 
-/-- For a nonnegative homological bicomplex K in a preadditive
-category with a zero object and finite coproducts, the degree-n
-object at horizontal stage k is
-F_k T_n = ⨁_(p+q=n, p≤k) K_(p,q).
-Both the total-degree equation and the horizontal bound determine
-the finite index set. -/
-noncomputable def horizontalFilteredTotalObj (k n : ℕ) : C :=
-  ∐ fun pq : DownNatHorizontalFilteredFiber n k =>
-    (K.X pq.val.val.1).X pq.val.val.2
-
-/-- For a nonnegative homological bicomplex K and p+q=n with
-p≤k, the filtered summand inclusion is
-K_(p,q) → F_k T_n = ⨁_(a+b=n, a≤k) K_(a,b).
-It is the corresponding coproduct leg in the preadditive target
-category with finite coproducts. -/
-noncomputable def horizontalFilteredTotalι (k n : ℕ)
-    (pq : DownNatHorizontalFilteredFiber n k) :
-    (K.X pq.val.val.1).X pq.val.val.2 ⟶
-      horizontalFilteredTotalObj K k n :=
-  by
-    change (K.X pq.val.val.1).X pq.val.val.2 ⟶
-      ∐ fun pq : DownNatHorizontalFilteredFiber n k =>
-        (K.X pq.val.val.1).X pq.val.val.2
-    exact Sigma.ι (fun pq : DownNatHorizontalFilteredFiber n k =>
-      (K.X pq.val.val.1).X pq.val.val.2) pq
-
-/-- For a nonnegative homological bicomplex K, the map
-i_(k,n) : F_k T_n → Tot(K)_n includes the finite summands
-with p+q=n and p≤k into the full antidiagonal coproduct.
-It acts by the identity on each retained bidegree. -/
-noncomputable def horizontalFilteredTotalToTotal (k n : ℕ) :
-    horizontalFilteredTotalObj K k n ⟶
-      (K.total (ComplexShape.down ℕ)).X n :=
-  by
-    change (∐ fun pq : DownNatHorizontalFilteredFiber n k =>
-        (K.X pq.val.val.1).X pq.val.val.2) ⟶
-      ∐ fun pq : DownNatTotalFiber n =>
-        (K.X pq.val.1).X pq.val.2
-    exact Sigma.map'
-      (fun pq : DownNatHorizontalFilteredFiber n k => pq.1)
-      (fun _ => 𝟙 _)
-
-omit [HasZeroObject C] in
-@[reassoc (attr := simp)]
-theorem horizontalFilteredTotalι_toTotal (k n : ℕ)
-    (pq : DownNatHorizontalFilteredFiber n k) :
-    horizontalFilteredTotalι K k n pq ≫
-        horizontalFilteredTotalToTotal K k n =
-      K.ιTotal (ComplexShape.down ℕ) pq.val.val.1 pq.val.val.2 n
-        pq.val.property := by
-  unfold horizontalFilteredTotalι horizontalFilteredTotalToTotal
-  change Sigma.ι (fun pq : DownNatHorizontalFilteredFiber n k =>
-      (K.X pq.val.val.1).X pq.val.val.2) pq ≫
-      Sigma.map'
-        (f := fun pq : DownNatTotalFiber n =>
-          (K.X pq.val.1).X pq.val.2)
-        (g := fun pq : DownNatHorizontalFilteredFiber n k =>
-          (K.X pq.val.val.1).X pq.val.val.2)
-        (fun pq : DownNatHorizontalFilteredFiber n k => pq.1)
-        (fun pq => 𝟙 ((K.X pq.val.val.1).X pq.val.val.2)) =
-    Sigma.ι (fun pq : DownNatTotalFiber n =>
-      (K.X pq.val.1).X pq.val.2) pq.1
-  exact (Sigma.ι_comp_map'
-    (f := fun pq : DownNatTotalFiber n =>
-      (K.X pq.val.1).X pq.val.2)
-    (g := fun pq : DownNatHorizontalFilteredFiber n k =>
-      (K.X pq.val.val.1).X pq.val.val.2)
-    (fun pq : DownNatHorizontalFilteredFiber n k => pq.1)
-    (fun pq => 𝟙 ((K.X pq.val.val.1).X pq.val.val.2)) pq).trans
-      (Category.id_comp _)
-
-/-- For a nonnegative homological bicomplex K in a preadditive
-category with finite coproducts, the coordinate projection
-r_(k,n) : Tot(K)_n → F_k T_n is the filtered inclusion on each
-summand with p≤k and zero on each summand with p>k.
-The total-degree condition is p+q=n. -/
-noncomputable def totalToHorizontalFilteredTotal (k n : ℕ) :
-    (K.total (ComplexShape.down ℕ)).X n ⟶
-      horizontalFilteredTotalObj K k n :=
-  K.totalDesc (fun p q h =>
-    if hp : p ≤ k then
-      horizontalFilteredTotalι K k n ⟨⟨(p, q), h⟩, hp⟩
+/-- The degreewise retraction to the canonical partial total, retaining exactly the cells
+with horizontal index at most the cut. -/
+noncomputable def totalToHorizontalFilteredTotal (p n : ℕ) :
+    (K.total (ComplexShape.down ℕ)).X n ⟶ (K.partialTotal p).X n :=
+  K.totalDesc (fun i j hij =>
+    if hi : i ≤ p then K.partialTotalComponent p ⟨i, Nat.lt_succ_of_le hi⟩ j n hij
     else 0)
 
-omit [HasZeroObject C] in
+/-- Each full-total cell has its retained partial-total coordinate, or zero outside the cut. -/
 @[reassoc]
-theorem ιTotal_totalToHorizontalFilteredTotal
-    (k n p q : ℕ) (h : p + q = n) :
-    K.ιTotal (ComplexShape.down ℕ) p q n h ≫
-        totalToHorizontalFilteredTotal K k n =
-      if hp : p ≤ k then
-        horizontalFilteredTotalι K k n ⟨⟨(p, q), h⟩, hp⟩
-      else 0 := by
-  exact K.ι_totalDesc _ p q h
+theorem ιTotal_totalToHorizontalFilteredTotal (p n i j : ℕ) (hij : i + j = n) :
+    K.ιTotal (ComplexShape.down ℕ) i j n hij ≫ totalToHorizontalFilteredTotal K p n =
+      if hi : i ≤ p then K.partialTotalComponent p ⟨i, Nat.lt_succ_of_le hi⟩ j n hij
+      else 0 :=
+  K.ι_totalDesc _ i j hij
 
-omit [HasZeroObject C] in
-/-- For a nonnegative homological bicomplex K in a preadditive
-category with finite coproducts, the maps
-F_k T_n → Tot(K)_n → F_k T_n satisfy r_(k,n) ∘ i_(k,n) = id.
-The splitting is degreewise and is determined by the retained
-horizontal coordinates p≤k. -/
-theorem horizontalFilteredTotalToTotal_comp_retraction (k n : ℕ) :
-    horizontalFilteredTotalToTotal K k n ≫
-        totalToHorizontalFilteredTotal K k n =
-      𝟙 (horizontalFilteredTotalObj K k n) := by
-  apply Sigma.hom_ext
-  rintro ⟨pq, hp⟩
-  have hincl := horizontalFilteredTotalι_toTotal K k n ⟨pq, hp⟩
-  change Sigma.ι (fun pq : DownNatHorizontalFilteredFiber n k =>
-      (K.X pq.val.val.1).X pq.val.val.2) ⟨pq, hp⟩ ≫
-        horizontalFilteredTotalToTotal K k n = _ at hincl
-  rw [← Category.assoc, hincl,
-    ιTotal_totalToHorizontalFilteredTotal, dite_eq_left hp]
+private theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
+    {f g : (K.partialTotal p).X n ⟶ Y}
+    (h : ∀ (i : Fin (p + 1)) (j : ℕ) (hij : i.1 + j = n),
+      K.partialTotalComponent p i j n hij ≫ f = K.partialTotalComponent p i j n hij ≫ g) :
+    f = g := by
+  apply HomologicalComplex₂.total.hom_ext
+  intro i j hij
+  by_cases hi : i < p + 1
+  · let i' : Fin (p + 1) := ⟨i, hi⟩
+    let e := ComplexShape.embeddingDownNatInitialSegment p
+    have he : e.f i' = i := rfl
+    apply (cancel_epi ((K.stupidTruncXIso e he).inv.f j)).1
+    have hc := h i' j hij
+    dsimp only [partialTotalComponent] at hc
+    simpa only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc] using hc
+  · have hz : IsZero (((K.firstStupidTrunc p).X i).X j) := by
+      apply (HomologicalComplex.eval C (ComplexShape.down ℕ) j).map_isZero
+      apply K.isZero_stupidTrunc_X (ComplexShape.embeddingDownNatInitialSegment p)
+      intro a ha
+      change a.1 = i at ha
+      omega
+    exact hz.eq_of_src _ _
+
+/-- The canonical partial-total inclusion followed by its degreewise retraction is identity. -/
+theorem horizontalFilteredTotalToTotal_comp_retraction (p n : ℕ) :
+    (K.partialTotalι p).f n ≫ totalToHorizontalFilteredTotal K p n =
+      𝟙 ((K.partialTotal p).X n) := by
+  apply partialTotal_degree_hom_ext K p n
+  intro i j hij
+  rw [← Category.assoc, K.partialTotalComponent_comp_partialTotalι,
+    ιTotal_totalToHorizontalFilteredTotal, dif_pos (Nat.le_of_lt_succ i.2)]
   exact (Category.comp_id _).symm
 
-/-- For a nonnegative homological bicomplex K in a preadditive
-category with finite coproducts, the inclusion
-i_(k,n) : F_k T_n → Tot(K)_n has split-monomorphism data with
-retraction r_(k,n), the projection to horizontal coordinates p≤k.
-Its retraction identity is r_(k,n)i_(k,n) = id. -/
-noncomputable def horizontalFilteredTotalToTotalSplitMono (k n : ℕ) :
-    SplitMono (horizontalFilteredTotalToTotal K k n) where
-  retraction := totalToHorizontalFilteredTotal K k n
-  id := horizontalFilteredTotalToTotal_comp_retraction K k n
+/-- Split-monomorphism data for each degree of the canonical partial-total inclusion. -/
+noncomputable def horizontalFilteredTotalToTotalSplitMono (p n : ℕ) :
+    SplitMono ((K.partialTotalι p).f n) where
+  retraction := totalToHorizontalFilteredTotal K p n
+  id := horizontalFilteredTotalToTotal_comp_retraction K p n
+
+/-- When n≤p, every full-total degree-n cell is retained by the degreewise retraction. -/
+theorem totalToHorizontalFilteredTotal_comp_toTotal_of_le (p n : ℕ) (h : n ≤ p) :
+    totalToHorizontalFilteredTotal K p n ≫ (K.partialTotalι p).f n =
+      𝟙 ((K.total (ComplexShape.down ℕ)).X n) := by
+  apply HomologicalComplex₂.total.hom_ext
+  intro i j hij
+  have hi : i ≤ p := by omega
+  rw [← Category.assoc, ιTotal_totalToHorizontalFilteredTotal, dif_pos hi,
+    K.partialTotalComponent_comp_partialTotalι]
+  exact (Category.comp_id _).symm
+
+/-- The canonical partial-total inclusion is a degree-n isomorphism once n≤p, under
+preadditivity and finite coproducts alone. Its inverse is the explicit retained-cell retraction. -/
+noncomputable def horizontalFilteredTotalIsoOfLE (p n : ℕ) (h : n ≤ p) :
+    (K.partialTotal p).X n ≅ (K.total (ComplexShape.down ℕ)).X n where
+  hom := (K.partialTotalι p).f n
+  inv := totalToHorizontalFilteredTotal K p n
+  hom_inv_id := horizontalFilteredTotalToTotal_comp_retraction K p n
+  inv_hom_id := totalToHorizontalFilteredTotal_comp_toTotal_of_le K p n h
 
 end HomologicalComplex₂
 
