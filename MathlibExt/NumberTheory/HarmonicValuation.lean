@@ -17,6 +17,7 @@ import Mathlib.Algebra.Order.Group.MinMax
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Tactic.Positivity
 import MathlibExt.Combinatorics.Enumerative.StirlingAscPochhammer
+import MathlibExt.NumberTheory.Recurrences.FibonacciPrimitivePart
 
 /-!
 # The `2`-adic valuation of differences of harmonic numbers
@@ -624,21 +625,11 @@ theorem harmonicElemSymm_self_eq_and_padicValRat_ge (n k : ℕ) (hk : 1 ≤ k)
     let term (s : Finset ℕ) : ℚ := ∏ i ∈ s, (1 / i : ℚ)
     have hterm_pos (s : Finset ℕ) (hs : s ⊆ Finset.Ioc 0 n) : 0 < term s :=
       Finset.prod_pos fun i hi => one_div_pos.mpr (hi_pos (hs hi))
-    have hprod (s : Finset ℕ) (hs : s ⊆ Finset.Ioc 0 n) :
-        padicValRat 2 (term s) = ∑ i ∈ s, padicValRat 2 (1 / i : ℚ) := by
-      induction s using Finset.induction_on with
-      | empty => simp [term]
-      | @insert i s hi ih =>
-        have hs' : s ⊆ Finset.Ioc 0 n := fun j hj => hs (Finset.mem_insert_of_mem hj)
-        have hq : 0 < (1 / i : ℚ) := one_div_pos.mpr (hi_pos (hs (Finset.mem_insert_self i s)))
-        dsimp only [term]
-        rw [Finset.sum_insert hi, Finset.prod_insert hi,
-          padicValRat.mul hq.ne' (hterm_pos s hs').ne']
-        exact congrArg (padicValRat 2 (1 / (i : ℚ)) + ·) (ih hs')
     have hbound (s : Finset ℕ) (hs : s ∈ (Finset.Ioc 0 n).powersetCard k) :
         -((k : ℤ) * Nat.log 2 n) ≤ padicValRat 2 (term s) := by
       obtain ⟨hsub, hcard⟩ := Finset.mem_powersetCard.1 hs
-      rw [hprod s hsub]
+      dsimp only [term]
+      rw [padicValRat_finset_prod 2 s _ fun i hi => (one_div_pos.mpr (hi_pos (hsub hi))).ne']
       calc
         _ = ∑ _ ∈ s, -(Nat.log 2 n : ℤ) := by simp [hcard]
         _ ≤ _ := Finset.sum_le_sum fun i hi => by
