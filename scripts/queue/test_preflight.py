@@ -731,7 +731,9 @@ class CheckCodeTests(unittest.TestCase):
                      "blueprint/links/schema.json", "provenance/limits.json", "blueprint/links/_defaults.json",
                      "blueprint/atlas.json", "blueprint/priorities.json",  # settings that scripts read
                      "provenance/formal-math-sync.d/policy.json", "provenance/formal-math-sync.d/PhyslibExt.json",
-                     "provenance/formal-math-sync.d/Domains/A.json"):  # no shard the sync writes
+                     "provenance/formal-math-sync.d/Domains/A.json",  # no shard the sync writes
+                     "provenance/formal-math-sync.d/MathlibExt/A/policy.json",  # nor a deeper file but a module file
+                     "provenance/formal-math-sync.d/PhyslibExt/A/X.lean.json"):  # nor one outside the sync's libraries
             self.assertTrue(preflight.is_check_code(path), path)  # unlisted, or code by its kind wherever it is
         self.assertTrue(preflight.is_check_code("scripts/taxonomy.json", "100755"))  # runs, whatever its name
         for path in ("provenance/.gitattributes", "blueprint/roadmap/.gitattributes", "blueprint/links/.gitignore"):
@@ -747,7 +749,10 @@ class CheckCodeTests(unittest.TestCase):
                      "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE",
                      "provenance/x/source/MathlibExt/A.txt", "provenance/fa/cstar/files-01.jsonl",
                      "provenance/fa/cstar/environment.json",
-                     "provenance/formal-math-sync.d/CSLibExt.json"):  # (a library's root modules)
+                     "provenance/formal-math-sync.d/CSLibExt.json",  # (a library's root modules)
+                     "provenance/formal-math-sync.d/MathlibExt/X.lean.json",  # module files, one record each
+                     "provenance/formal-math-sync.d/WantedExt/NumberTheory/FkPerfectWanted.lean.json",
+                     "provenance/formal-math-sync.d/MathlibExtTest/A/B/C.lean.json"):
             self.assertFalse(preflight.is_check_code(path), path)
         self.assertTrue(preflight.is_code_change("tools/lint", {"100755", "100644"}))  # a lost or gained bit
         self.assertFalse(preflight.is_code_change("scripts/taxonomy.json", {"100644", "000000"}))
