@@ -34,7 +34,8 @@ semigroup are written as left folds `List.foldl (· * ·) x₀ [x₁, …, x_l]`
 notions (piecewise syndetic sets, `J`-sets, central sets, `C`-sets) are the reusable
 definitions of `MathlibExt.Combinatorics.SemigroupLargeness`.
 
-Theorem 1.2 (Bergelson, Blass and Hindman) and Theorem 1.8 (Karagiannis) are proved as
-`infinitary_halesJewett` and `infinitary_halesJewett_increasing_alphabets` in
+Theorem 1.2 (Furstenberg and Katznelson, and independently Carlson) and Theorem 1.8
+(Karagiannis) are proved as `infinitary_halesJewett` and
+`infinitary_halesJewett_increasing_alphabets` in
 `MathlibExt.Combinatorics.InfinitaryHalesJewettCentral`, which this module imports.
 -/
