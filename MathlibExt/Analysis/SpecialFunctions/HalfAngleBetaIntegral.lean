@@ -15,10 +15,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Half-angle and whole-angle beta integrals
 
-The half-angle substitution evaluates the product of two complex powers. For an integer
-cosine exponent, reflection about `π / 2` gives the whole-angle integral: the two halves
-add for even exponents and cancel for odd exponents, including when the sine power is
-singular at the endpoints.
+The half-angle substitution evaluates the product of two complex powers. For a nonnegative
+integer cosine exponent `m` and a complex sine exponent `v` with `-1 < v.re`, reflection about
+`π / 2` gives the whole-angle integral: the two halves add for even `m` and cancel for odd `m`,
+including when the sine power is integrably singular at the endpoints.
 -/
 
 namespace MetaMathlibExt
