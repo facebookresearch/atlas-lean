@@ -1,7 +1,7 @@
 # Minimal siphons from `J_G`
 
-For a [weakly reversible](../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
-[network](../../../Dynamics/smooth-dynamics/reaction-network.md) (each connected component strongly
+For a [weakly reversible](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
+[network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) (each connected component strongly
 connected) on finitely many species, each of which [occurs](all-species-occur.md) in some complex,
 a finite set `Z` of species is a [minimal siphon](is-minimal-siphon.md) iff it is
 [inclusion-minimal](is-minimal-var-set.md) among the sets `{i : c_i ∈ P}` for `P` a minimal prime of
@@ -14,8 +14,8 @@ networks `I_G` and `J_G` have the same radical in `ℚ[c_1, …, c_s] / ⟨c_1 �
 
 ## Depends on
 
-- [Chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md)
-- [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
+- [Chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
+- [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 - [All Species Occur](all-species-occur.md)
 - [Is Minimal Siphon](is-minimal-siphon.md)
 - [Is Minimal Var Set](is-minimal-var-set.md)
