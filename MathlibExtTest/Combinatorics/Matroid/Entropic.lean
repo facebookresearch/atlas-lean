@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Matroid.Entropic
+import Mathlib.Combinatorics.Matroid.Map
 
 open MeasureTheory
 open scoped ENNReal NNReal
@@ -102,5 +103,46 @@ example : (Matroid.emptyOn Bool).IsEntropic := by
   change ((Matroid.emptyOn Bool).eRk ∅ : ℝ≥0∞) = ((1 : ℝ≥0) : ℝ≥0∞) *
     entropy ((PMF.pure _).map _)
   rw [Matroid.eRk_empty, ENat.toENNReal_zero, PMF.pure_map, entropy_pure, mul_zero]
+
+-- Pulling back one free point along a constant map gives two parallel nonloops.
+private def parallelPair : Matroid Bool := (Matroid.freeOn ({()} : Set Unit)).comap (fun _ ↦ ())
+
+private instance : parallelPair.Finite := ⟨Set.toFinite _⟩
+
+private theorem parallelPair_rank {S : Set Bool} (hS : S.Nonempty) : parallelPair.eRk S = 1 := by
+  obtain ⟨e, he⟩ := hS
+  have hi : parallelPair.Indep {e} := by
+    rw [parallelPair, Matroid.comap_indep_iff]
+    simp
+  apply le_antisymm
+  · apply Matroid.eRk_le_iff.mpr
+    intro I _ hI
+    rw [parallelPair, Matroid.comap_indep_iff] at hI
+    exact Set.encard_le_one_iff.mpr fun x y hx hy ↦ hI.2 hx hy rfl
+  · simpa using hi.encard_le_eRk_of_subset (Set.singleton_subset_iff.mpr he)
+
+-- Both coordinates carry the same fair bit. Every nonempty subtuple, including the full
+-- pair, has one bit of joint entropy; the empty subtuple has entropy zero.
+example : parallelPair.IsEntropic := by
+  let encode : Bool → parallelPair.E → ℕ := fun b _ ↦ if b then 1 else 0
+  refine ⟨fairBit.map encode, 1, zero_lt_one, ?_⟩
+  intro S hS
+  let restrict : (parallelPair.E → ℕ) → S → ℕ := fun x e ↦ x ⟨e, hS e.property⟩
+  change (parallelPair.eRk S : ℝ≥0∞) = ((1 : ℝ≥0) : ℝ≥0∞) *
+    entropy ((fairBit.map encode).map restrict)
+  rw [ENNReal.coe_one, one_mul, PMF.map_comp]
+  rcases S.eq_empty_or_nonempty with h0 | hn
+  · subst S
+    have hconst : restrict ∘ encode = Function.const Bool (fun _ ↦ 0) := by
+      funext b e
+      exact False.elim e.property
+    rw [Matroid.eRk_empty, ENat.toENNReal_zero, hconst, PMF.map_const, entropy_pure]
+  · rw [parallelPair_rank hn, ENat.toENNReal_one]
+    obtain ⟨e, he⟩ := hn
+    symm
+    apply entropy_fairBit_map
+    intro h
+    have := congrFun h ⟨e, he⟩
+    simp [restrict, encode] at this
 
 end EntropicMatroidTest
