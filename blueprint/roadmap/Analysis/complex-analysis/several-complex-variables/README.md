@@ -5,6 +5,8 @@ Holomorphic functions on C^n: Hartogs extension and separate analyticity, Weiers
 - [Complex Hessian](complex-hessian/README.md)
 - [Hartogs extension theorem](hartogs-extension-theorem/README.md)
 - [Hartogs' theorem on separate analyticity](hartogs-theorem-on-separate-analyticity/README.md)
+- [Holomorphic local group laws](holomorphic-local-group-laws/README.md)
+- [Regularity of holomorphic functions of several variables](regularity-of-holomorphic-functions-of-several-v/README.md)
 - [Long ℂ² and Fatou–Bieberbach domains](long-and-fatou-bieberbach-domains/README.md)
 - [Plurisubharmonic polynomials](plurisubharmonic-polynomials/README.md)
 - [Pseudoconvex domains](pseudoconvex-domains/README.md)

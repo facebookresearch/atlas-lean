@@ -15,3 +15,4 @@ Hardy, Bergman, Dirichlet and Fock spaces and their reproducing kernels, H^∞, 
 - [F. and M. Riesz theorem](riesz-brothers-theorem.md)
 - [Fatou's theorem on radial limits](fatou-radial-limit.md)
 - [Cleared functional equations are preserved by finite sums](forall-cleared-fe-sum-smul-of-forall-cle.md)
+- [Hölder boundary values from derivative growth in the disc](holder-with-circle-map-of-norm-fderiv-le.md)
