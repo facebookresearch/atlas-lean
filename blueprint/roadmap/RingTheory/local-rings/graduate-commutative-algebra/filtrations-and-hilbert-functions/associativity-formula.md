@@ -31,7 +31,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Proof depends on
 
-- [Prime filtration of a finitely generated module over a Noetherian commutative ring](../../noetherian-and-artinian-rings/associated-primes-of-modules/prime-filtration-existence.md)
+- [Prime filtration of a finitely generated module over a Noetherian commutative ring](../../../noetherian-and-artinian-rings/associated-primes-of-modules/prime-filtration-existence.md)
 
 ## Sources
 

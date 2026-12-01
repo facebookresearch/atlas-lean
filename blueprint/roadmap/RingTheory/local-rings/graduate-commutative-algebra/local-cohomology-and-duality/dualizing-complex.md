@@ -21,7 +21,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Depends on
 
-- [Finitely generated module](../../modules/finitely-generated-module.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
 
 ## Sources
 

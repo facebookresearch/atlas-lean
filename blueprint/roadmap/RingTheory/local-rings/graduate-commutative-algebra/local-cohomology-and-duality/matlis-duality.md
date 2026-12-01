@@ -15,8 +15,8 @@ A good expansion of this node links, under Depends on, each notion its statement
 ## Depends on
 
 - [Injective hull of a module](injective-hull.md)
-- [Adically complete modules](../adic-completion/adically-complete-module.md)
-- [A module is Noetherian iff every increasing chain of submodules stabilizes](../../noetherian-and-artinian-rings/noetherian-acc.md)
+- [Adically complete modules](../../adic-completion/adically-complete-module.md)
+- [A module is Noetherian iff every increasing chain of submodules stabilizes](../../../noetherian-and-artinian-rings/noetherian-acc.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # Local duality for a Cohen–Macaulay local ring
 
-Let $(A, \mathfrak m, \kappa)$ be a [Cohen–Macaulay local ring](../depth-and-regular-sequences/cohen-macaulay-local-ring.md)
+Let $(A, \mathfrak m, \kappa)$ be a [Cohen–Macaulay local ring](../../depth-and-regular-sequences/cohen-macaulay-local-ring.md)
 of dimension $d$ with a [canonical module](canonical-module.md) $\omega_A$, a finitely generated
 $A$-module with $\operatorname{Hom}_A(\omega_A, E) \cong H^d_{\mathfrak m}(A)$, where $E$ is an
 [injective hull](injective-hull.md) of $\kappa$. For every finitely generated $A$-module $M$ and
@@ -20,7 +20,7 @@ $$
 When $A$ has a normalized [dualizing complex](dualizing-complex.md) $\omega_A^\bullet$, its
 dualizing module $H^{-d}(\omega_A^\bullet)$ is a canonical module, $\omega_A^\bullet$ is
 isomorphic to $H^{-d}(\omega_A^\bullet)[d]$, and $H^{-d}(\omega_A^\bullet)$ is
-[maximal Cohen–Macaulay](../depth-and-regular-sequences/cohen-macaulay-module.md).
+[maximal Cohen–Macaulay](../../depth-and-regular-sequences/cohen-macaulay-module.md).
 
 ## Proof sketch
 
@@ -38,13 +38,13 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Depends on
 
-- [Cohen–Macaulay local ring](../depth-and-regular-sequences/cohen-macaulay-local-ring.md)
+- [Cohen–Macaulay local ring](../../depth-and-regular-sequences/cohen-macaulay-local-ring.md)
 - [Canonical module of a Noetherian local ring](canonical-module.md)
-- [Cohen–Macaulay module over a Noetherian local ring](../depth-and-regular-sequences/cohen-macaulay-module.md)
+- [Cohen–Macaulay module over a Noetherian local ring](../../depth-and-regular-sequences/cohen-macaulay-module.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 - [Local cohomology of a module](local-cohomology.md)
 - [Injective hull of a module](injective-hull.md)
-- [Finitely generated module](../../modules/finitely-generated-module.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
 
 ## Proof depends on
 

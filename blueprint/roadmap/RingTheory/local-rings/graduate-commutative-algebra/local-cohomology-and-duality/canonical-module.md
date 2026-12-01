@@ -21,8 +21,8 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 - [Injective hull of a module](injective-hull.md)
 - [Local cohomology of a module](local-cohomology.md)
-- [Finitely generated module](../../modules/finitely-generated-module.md)
-- [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
+- [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 
 ## Proof depends on
