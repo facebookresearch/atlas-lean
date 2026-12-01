@@ -53,7 +53,8 @@ private theorem projected_competitor :
     have h : 0 ≤ S 1 1 := hp.diag_nonneg
     linarith
 
--- The residual is orthogonal to BOTH sampled outer products, but it does not kill e₁.
+-- H is orthogonal to both sampled outer products and sends e₁ to e₂. For the competitor and
+-- projection above, the actual residual (competitor minus projection) is (−2/3) • H.
 private theorem both_features :
     let H : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 1, -2]
     (∀ k, ∑ i, ∑ j, H i j * (planeSample k).outer i j = 0) ∧
