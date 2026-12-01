@@ -82,9 +82,9 @@ private theorem triangle_of_children [Fintype V] (G : Digraph V) [DecidableRel G
   · simp [heq, hab]
   · simpa [heq, Finset.sum_pair hab] using hw
 
-/-- On finitely many indices, a rooted full binary tree satisfying the children-sum condition
-supplies a conflict-free additive triangle at each internal vertex. The number of indices is
-one more than twice the number of these triangles. No sign condition on weights is needed. -/
+/-- If a finite indexed family of weights in an additive commutative monoid admits a rooted
+full binary tree satisfying the children-sum condition, there exists a conflict-free family
+`Z` of additive triangles with `Fintype.card V = 2 * Z.card + 1`. No sign condition is needed. -/
 theorem HasPartition.exists_conflictFree [Fintype V] (ht : HasPartition w) :
     ∃ Z : Finset (V × Finset V), ConflictFree w Z ∧ Fintype.card V = 2 * Z.card + 1 := by
   classical
@@ -178,7 +178,7 @@ private theorem acyclic_of_positive (h : ConflictFree w Z) (hw : ∀ v, 0 < w v)
 /-- For strictly positive weights in a preordered additive commutative monoid in which
 translations preserve strict inequalities, take a conflict-free family of additive triangles
 on `2 * t + 1` indices, where `t` is its size. Its peak-to-tail digraph is a rooted tree. -/
-theorem ConflictFree.exists_rootedTree [Fintype V] (h : ConflictFree w Z) (hw : ∀ v, 0 < w v)
+theorem ConflictFree.exists_isRootedTree [Fintype V] (h : ConflictFree w Z) (hw : ∀ v, 0 < w v)
     (hn : Fintype.card V = 2 * Z.card + 1) : ∃ r, (toDigraph Z).IsRootedTree r := by
   classical
   let T := Z.biUnion Prod.snd
@@ -215,7 +215,7 @@ theorem hasPartition_iff_exists_conflictFree [Fintype V] (hw : ∀ v, 0 < w v) :
       ConflictFree w Z ∧ Fintype.card V = 2 * Z.card + 1 := by
   refine ⟨HasPartition.exists_conflictFree, ?_⟩
   rintro ⟨Z, h, hn⟩
-  obtain ⟨r, hr⟩ := h.exists_rootedTree hw hn
+  obtain ⟨r, hr⟩ := h.exists_isRootedTree hw hn
   exact ⟨toDigraph Z, r, hr, full_of_conflictFree h⟩
 
 end BinaryTreePartition
