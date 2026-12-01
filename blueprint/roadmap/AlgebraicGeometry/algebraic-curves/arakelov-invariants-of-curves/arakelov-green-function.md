@@ -1,6 +1,6 @@
 # Arakelov $(1,1)$-form and Arakelov–Green function
 
-This node is still to be broken down. Let $X$ be a compact connected Riemann surface of
+Let $X$ be a compact connected Riemann surface of
 [genus](../jacobians-of-compact-riemann-surfaces/genus.md) $g \ge 1$. The space
 $H^0(X, \Omega^1_X)$ of holomorphic differentials carries the hermitian inner product
 $(\omega, \eta) \mapsto \frac{i}{2} \int_X \omega \wedge \overline{\eta}$. For an orthonormal basis
@@ -36,17 +36,17 @@ $$-\log \lVert dz \rVert_{\mathrm{Ar}}(a) = \lim_{b \to a} \bigl( \mathrm{gr}_X(
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
-
-## Expansion
-
-A good expansion has pages for: the hermitian inner product on holomorphic differentials and the
-positivity of $\mu$; the existence and uniqueness of the Green function for a smooth nonnegative
-$(1,1)$-form of total mass $1$; and the existence of the limit defining the Arakelov metric on
-$\Omega^1_X$, with the curvature of the Arakelov metrics (Arakelov 1974, as cited by Javanpeykar,
-§2.1, p. 94; not read here).
+- [The Arakelov $(1,1)$-form](arakelov-green-function-proof/arakelov-form.md), for the independence
+  of the basis, the positivity and $\int_X \mu = 1$
+- [Arakelov's theorem on the Green function](arakelov-green-function-proof/arakelov-s-theorem.md),
+  for the existence and uniqueness of the Green function for $\mu$
+- [Two normalizations of the Arakelov–Green function](arakelov-green-function-proof/green-function-normalizations.md),
+  which identifies Bruin's Green function for $\mu$ with the logarithm of Arakelov's
+- [Arakelov metrics](arakelov-green-function-proof/arakelov-metrics.md), for the metrics and the
+  limit defining $\lVert dz \rVert_{\mathrm{Ar}}$
 
 ## Sources
 
 - A. Javanpeykar, *Polynomial bounds for Arakelov invariants of Belyi curves*, Algebra Number Theory 8 (2014), 89–140, <https://doi.org/10.2140/ant.2014.8.89>, §2.1, pp. 93–94 (Arakelov $(1,1)$-form, Arakelov metrics).
 - P. Bruin, *Appendix: Merkl's method of bounding Green functions*, in A. Javanpeykar, *Polynomial bounds for Arakelov invariants of Belyi curves*, Algebra Number Theory 8 (2014), 89–140, pp. 126–137, <https://doi.org/10.2140/ant.2014.8.89>, p. 126 (Green function for $\mu$).
+- R. de Jong, *Arakelov invariants of Riemann surfaces*, Doc. Math. 10 (2005), 311–329, <https://doi.org/10.4171/dm/190>, Theorem 1.1, p. 312, and the Arakelov metrics, p. 312.
