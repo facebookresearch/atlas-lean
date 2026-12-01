@@ -69,26 +69,42 @@ def IsCoveringSet (S : Finset ℕ) : Prop :=
 def IsIrreducibleCoveringSet (S : Finset ℕ) : Prop :=
   IsCoveringSet S ∧ ∀ T ⊂ S, ¬ IsCoveringSet T
 
-/-- **Irreducibility from single-deletion obstructions.** Let `S` be a finite set of moduli above
-one. If fixed residues cover every integer and each single deletion of a modulus leaves an
-uncovered integer for every choice of residues, then `S` is an irreducible covering set. -/
-theorem isIrreducibleCoveringSet_of_erase_obstructions {S : Finset ℕ}
-    (hpos : ∀ m ∈ S, 1 < m) (a : ℕ → ℤ)
-    (hcover : ∀ z : ℤ, ∃ m ∈ S, z ≡ a m [ZMOD (m : ℤ)])
-    (hmiss : ∀ d ∈ S, ∀ b : ℕ → ℤ, ∃ z : ℤ, ∀ m ∈ S.erase d,
-      ¬ z ≡ b m [ZMOD (m : ℤ)]) : IsIrreducibleCoveringSet S := by
-  refine ⟨⟨hpos, a, ?_⟩, ?_⟩
-  · intro z
-    obtain ⟨m, hm, hz⟩ := hcover z
+/-- **Congruence criterion for a covering set.** A finite set `S` is a covering set if and only
+if all moduli are greater than one and there is a choice of residues covering every integer. -/
+theorem isCoveringSet_iff {S : Finset ℕ} :
+    IsCoveringSet S ↔ (∀ n ∈ S, 1 < n) ∧ ∃ a : ℕ → ℤ,
+      ∀ z : ℤ, ∃ n ∈ S, z ≡ a n [ZMOD (n : ℤ)] := by
+  constructor
+  · rintro ⟨hpos, a, hcov⟩
+    refine ⟨hpos, a, fun z ↦ ?_⟩
+    obtain ⟨c, hc, hz⟩ := hcov z
+    obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hc
+    exact ⟨m, hm, hz⟩
+  · rintro ⟨hpos, a, hcov⟩
+    refine ⟨hpos, a, fun z ↦ ?_⟩
+    obtain ⟨m, hm, hz⟩ := hcov z
     exact ⟨(a m, m), Finset.mem_image_of_mem _ hm, hz⟩
-  · rintro T hT ⟨_, b, hb⟩
+
+/-- **Irreducibility by single deletions.** A finite set of moduli is an irreducible covering
+set if and only if it covers and deleting any one modulus leaves a set that cannot cover. -/
+theorem isIrreducibleCoveringSet_iff {S : Finset ℕ} :
+    IsIrreducibleCoveringSet S ↔ IsCoveringSet S ∧ ∀ d ∈ S, ¬ IsCoveringSet (S.erase d) := by
+  constructor
+  · rintro ⟨hcover, hproper⟩
+    exact ⟨hcover, fun d hd ↦ hproper _ (Finset.erase_ssubset hd)⟩
+  · rintro ⟨hcover, hmiss⟩
+    refine ⟨hcover, fun T hT hcov ↦ ?_⟩
     obtain ⟨d, hd, hdT⟩ : ∃ d ∈ S, d ∉ T := by
       by_contra! h
       exact hT.ne (Finset.Subset.antisymm hT.subset h)
-    obtain ⟨z, hz⟩ := hmiss d hd b
-    obtain ⟨c, hc, hcov⟩ := hb z
-    obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hc
-    exact hz m (Finset.mem_erase.mpr ⟨fun h => hdT (h ▸ hm), hT.subset hm⟩) hcov
+    have hsub : T ⊆ S.erase d := fun m hm ↦
+      Finset.mem_erase.mpr ⟨fun h ↦ hdT (h ▸ hm), hT.subset hm⟩
+    obtain ⟨_, a, ha⟩ := isCoveringSet_iff.mp hcov
+    have hpos := (isCoveringSet_iff.mp hcover).1
+    apply hmiss d hd
+    exact isCoveringSet_iff.mpr ⟨fun m hm ↦ hpos m (Finset.mem_of_mem_erase hm), a, fun z ↦ by
+      obtain ⟨m, hm, hz⟩ := ha z
+      exact ⟨m, hsub hm, hz⟩⟩
 
 /-- The last question of Erdős Problem 1189: there are infinitely many `n` such that the divisors
 of `n` that are `> 1` form an irreducible covering set. -/
@@ -170,7 +186,7 @@ private theorem divisor_set_covers {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
         (Nat.eq_of_mul_eq_mul_right hp.pos h)))
   have hchoose (j : Fin p) : ∃ b : ℤ, b ≡ 0 [ZMOD ((2 ^ (j : ℕ) : ℕ) : ℤ)] ∧
       b ≡ (j : ℕ) [ZMOD (p : ℤ)] :=
-    MetaMathlibExt.exists_lift_modEq 0 (j : ℕ) (2 ^ (j : ℕ)) p (hcop.pow_left _)
+    MetaMathlibExt.exists_lift_modEq (hcop.pow_left (j : ℕ)) 0 (j : ℕ)
   choose b hb₀ hbp using hchoose
   let v : Fin (p - 1) ⊕ Fin p → ℤ := Sum.elim (fun i => 2 ^ (i : ℕ)) b
   have : Nonempty (Fin (p - 1) ⊕ Fin p) := ⟨.inr ⟨0, hp.pos⟩⟩
@@ -280,7 +296,7 @@ private theorem eq_of_covering_subset {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
   let f : Fin p → ZMod p := fun j => (a (mixedModulus p j) : ZMod p)
   -- Over the missed dyadic class, every residue modulo p must occur among the mixed moduli.
   have hsurj (y : ℤ) : ∃ j : Fin p, mixedModulus p j ∈ T ∧ f j = (y : ZMod p) := by
-    obtain ⟨z, hzx, hzy⟩ := MetaMathlibExt.exists_lift_modEq x y (2 ^ k) p hcop
+    obtain ⟨z, hzx, hzy⟩ := MetaMathlibExt.exists_lift_modEq hcop x y
     obtain ⟨d, hd, hz⟩ := hcover z
     rcases (mem_divisors_erase_one_iff hp).mp (hsub hd) with ⟨i, rfl⟩ | ⟨j, rfl⟩
     · exact (hx i hd ((hzx.of_dvd (by exact_mod_cast hpureDvd i)).symm.trans hz)).elim
@@ -300,7 +316,7 @@ private theorem eq_of_covering_subset {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
   let r := a (mixedModulus p j₀)
   -- In the residue of the largest mixed modulus modulo p, no other mixed modulus can help.
   have hs := completedModulus_necessary k (insert none s) (residues r) (fun z => by
-    obtain ⟨w, hwz, hwr⟩ := MetaMathlibExt.exists_lift_modEq z r (2 ^ k) p hcop
+    obtain ⟨w, hwz, hwr⟩ := MetaMathlibExt.exists_lift_modEq hcop z r
     obtain ⟨d, hd, hw⟩ := hcover w
     rcases (mem_divisors_erase_one_iff hp).mp (hsub hd) with ⟨i, rfl⟩ | ⟨j, rfl⟩
     · exact ⟨some i, Finset.mem_insert_of_mem (Finset.mem_image_of_mem _
@@ -317,7 +333,12 @@ private theorem eq_of_covering_subset {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {
     simpa [s, pure] using hi
   · exact hallMixed j
 
-private theorem irreducible_divisors {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
+/-- **Sun's irreducible divisor covers.** For every prime `p` other than two, the divisors
+strictly greater than one of $2^{p-1}p$ form an irreducible covering set.
+
+Zhi-Wei Sun, *On covering numbers*, INTEGERS 7(2) (2007), Article A33,
+proof of Corollary 1.3, p. 5, <http://maths.nju.edu.cn/~zwsun/84n.pdf>. -/
+public theorem isIrreducibleCoveringSet_divisors_two_pow_mul {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     IsIrreducibleCoveringSet ((2 ^ (p - 1) * p).divisors.erase 1) := by
   refine ⟨divisor_set_covers hp hp2, fun T hT hcov => ?_⟩
   exact hT.ne (eq_of_covering_subset hp hp2 hT.subset hcov)
@@ -343,6 +364,6 @@ public theorem divisorsIrreducibleCoveringInfinitelyOften_holds :
     hmono.injective.injOn
   refine hinf.mono ?_
   rintro _ ⟨p, hp, rfl⟩
-  exact irreducible_divisors hp.1 hp.2
+  exact isIrreducibleCoveringSet_divisors_two_pow_mul hp.1 hp.2
 
 end MathlibExt.NumberTheory.DivisorIrreducibleCoveringSetErdosProblem1189Wanted
