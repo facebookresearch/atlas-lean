@@ -17,12 +17,13 @@ open Complex Set Filter Asymptotics
 /-!
 # Phragmén–Lindelöf principle in a vertical half-strip with exponential boundary growth
 
-On the vertical half-strip `Ioo a b ×ℂ Ioi T = {w : ℂ | a < re w < b, T < im w}`, a function of
-double-exponential growth of rate less than `π / (b - a)` as `im w → ∞` that grows at most like
-`exp (α * im w)` on the side `re w = a`, at most like `exp (β * im w)` on the side `re w = b`, and
-is bounded on the bottom edge grows at most like `exp ((α + (β - α) * (re w - a) / (b - a)) * im w)`
-inside, the exponent interpolating linearly between the two sides. The mirror statement in the
-half-strip `Ioo a b ×ℂ Iio T` follows through `w ↦ -w`.
+On the vertical half-strip `Ioo a b ×ℂ Ioi T = {w : ℂ | a < re w < b, T < im w}`, a function
+holomorphic on the half-strip and continuous on its closure, of double-exponential growth of rate
+less than `π / (b - a)` as `im w → ∞`, that grows at most like `exp (α * im w)` on the side
+`re w = a`, at most like `exp (β * im w)` on the side `re w = b`, and is bounded on the bottom edge
+grows at most like `exp ((α + (β - α) * (re w - a) / (b - a)) * im w)` inside, the exponent
+interpolating linearly between the two sides. The mirror statement in the half-strip
+`Ioo a b ×ℂ Iio T` follows through `w ↦ -w`.
 -/
 
 namespace PhragmenLindelof
@@ -71,8 +72,9 @@ and `‖f w‖ ≤ C * exp (β * im w)` on the side `re w = b`, and `‖f w‖ �
 
 `‖f w‖ ≤ C' * exp ((α + (β - α) * (re w - a) / (b - a)) * im w)`
 
-on the closed half-strip: the exponent interpolates linearly between the two sides. The constant
-`C' = max C (M * exp ((|α| + |β|) * |T|))` works.
+on the closed half-strip: the exponent interpolates linearly between the two sides. (The proof
+takes `C' = max C (M * exp ((|α| + |β|) * |T|))`; the statement asserts only that some `C'`
+exists.)
 
 The proof applies `PhragmenLindelof.upper_vertical_half_strip` to `exp (φ w) • f w` with
 `φ w = I * (α * w + (β - α) / (b - a) * (w - a) ^ 2 / 2)`, whose modulus
