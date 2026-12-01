@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.CancerGenomics.CompatibleMutationPatterns
-import Mathlib.Tactic.NormNum
 
 /-!
 # Three-sample mutation patterns
