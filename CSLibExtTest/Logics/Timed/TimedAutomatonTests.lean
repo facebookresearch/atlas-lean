@@ -12,16 +12,17 @@ public import CSLibExt.Logics.Timed.TimedAutomaton
 /-!
 # Timed automaton example tests
 
-Concrete single-clock automata over `Fin` types exercising delays, discrete steps,
-guards-before-resets, nonconvex invariants, negative constants, zero delays and the
-time-abstract view.
+Concrete automata over `Fin` types (one clock, except the two-clock
+`partialResetTimer`) and a generic instance built from `Finite` instances,
+exercising delays, discrete steps, guards-before-resets, nonconvex invariants,
+negative constants, zero delays and the time-abstract view.
 -/
 
 @[expose] public section
 
 namespace Cslib.Timed.TimedAutomatonTests
 
-/-- The single clock shared by all example automata. -/
+/-- The single clock of the one-clock example automata. -/
 def x : Fin 1 := 0
 
 /-- The zero valuation reads `0` at the single clock. -/
@@ -121,6 +122,54 @@ theorem lightTimer_isInitial :
     simp only [ClockConstraint.Sat]
     rw [zero_val]
     norm_num
+
+/-- Location `1` with zero valuation is not initial: the location is noninitial. -/
+theorem lightTimer_not_isInitial_one :
+    ¬ TimedAutomaton.IsInitial lightTimer (1, ClockValuation.zero (Fin 1)) := by
+  rintro ⟨hmem, -, -⟩
+  have hfalse : (1 : Fin 2) ∉ ({0} : Set (Fin 2)) := by decide
+  exact hfalse hmem
+
+/-- The initial location with a shifted valuation is not initial: nonzero. -/
+theorem lightTimer_not_isInitial_shifted :
+    ¬ TimedAutomaton.IsInitial lightTimer
+      (0, (ClockValuation.zero (Fin 1)).shift 1) := by
+  rintro ⟨-, heq, -⟩
+  have h := congrArg (fun v : ClockValuation (Fin 1) => v.1 x) heq
+  have hshift : ((ClockValuation.zero (Fin 1)).shift 1).1 x = ((1 : NNReal) : ℝ) :=
+    shift_val 1
+  rw [hshift, zero_val] at h
+  norm_num at h
+
+/-- A single-location timer whose invariant `x ≥ 1` excludes the zero valuation. -/
+def geOneTimer : TimedAutomaton (Fin 1) (Fin 1) (Fin 1) where
+  initial := {0}
+  invariant := fun _ => ClockConstraint.ge x 1
+  Trans := fun _ _ _ _ _ => False
+  ceil := fun _ => 1
+  ceil_guard := by
+    rintro _ _ _ _ _ ⟨⟩
+  ceil_invariant := by decide
+
+/-- The zero valuation at the initial location is not initial: validity fails. -/
+theorem geOneTimer_not_isInitial :
+    ¬ TimedAutomaton.IsInitial geOneTimer (0, ClockValuation.zero (Fin 1)) := by
+  rintro ⟨-, -, hvalid⟩
+  have hsat : (ClockConstraint.ge x 1).Sat (ClockValuation.zero (Fin 1)) := hvalid
+  rw [ClockConstraint.sat_ge, zero_val] at hsat
+  norm_num at hsat
+
+/-- The `x > 1` constraint holds after shifting to `x = 2`. -/
+theorem sat_gt_two :
+    (ClockConstraint.gt x 1).Sat ((ClockValuation.zero (Fin 1)).shift 2) := by
+  rw [ClockConstraint.sat_gt, shift_val]
+  norm_num
+
+/-- The `x > 1` constraint fails at `x = 1`. -/
+theorem sat_gt_one_not :
+    ¬ (ClockConstraint.gt x 1).Sat ((ClockValuation.zero (Fin 1)).shift 1) := by
+  rw [ClockConstraint.sat_gt, shift_val]
+  norm_num
 
 /-- Delaying `3/2` from the initial configuration preserves the invariant `x ≤ 2`. -/
 theorem lightTimer_delay_three_halves :
@@ -234,7 +283,7 @@ theorem eqOneTimer_fires_from_one (a : Fin 1) :
       (((ClockValuation.zero (Fin 1)).shift 1).reset {x})
     exact True.intro
 
-/-- Firing from `x = 1` lands at `0` after the reset. -/
+/-- The valuation after shifting to `x = 1` and resetting reads zero at the clock. -/
 theorem eqOneTimer_lands_at_zero :
     ((ClockValuation.zero (Fin 1)).shift 1).reset {x} =
       ClockValuation.zero (Fin 1) :=
@@ -269,7 +318,8 @@ theorem eqZeroTimer_trans (q : Fin 2) (a : Fin 1) (g : ClockConstraint (Fin 1))
       (q = 0 ∧ a = 0 ∧ g = ClockConstraint.eq x 0 ∧ r = {x} ∧ q' = 1) :=
   Iff.rfl
 
-/-- The `x = 0` edge does not fire from `x = 1`: the reset never enables a guard. -/
+/-- The `x = 0` edge does not fire from `x = 1`: the edge's own reset cannot
+enable its guard. -/
 theorem eqZeroTimer_not_from_one (a : Fin 1)
     (c' : TimedAutomaton.Config (Fin 2) (Fin 1)) :
     ¬TimedAutomaton.Step eqZeroTimer a
@@ -565,7 +615,7 @@ theorem resetTargetTimer_step_from_one (a : Fin 1) :
     rw [ClockValuation.reset_apply_mem _ _ _ (by simp)]
     norm_num
 
-/-- Firing from `x = 1` lands at `0` after the reset. -/
+/-- The valuation after shifting to `x = 1` and resetting reads zero at the clock. -/
 theorem resetTargetTimer_lands_at_zero :
     ((ClockValuation.zero (Fin 1)).shift 1).reset {x} =
       ClockValuation.zero (Fin 1) :=
@@ -675,7 +725,8 @@ theorem endpointTimer_delay_three_halves :
   push_cast
   linarith
 
-/-- Instantiates the interface from `Finite` instances alone, no enumeration chosen. -/
+/-- Instantiates the interface from `Finite` instances and decidable clock
+equality alone, no enumeration chosen. -/
 def genericFiniteAutomaton {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
     [Finite Clock] [DecidableEq Clock] : TimedAutomaton Loc Act Clock where
   initial := ∅
@@ -702,6 +753,12 @@ def genericFiniteAutomaton {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
 #print axioms lightTimer_invariant_one
 #print axioms lightTimer_trans
 #print axioms lightTimer_isInitial
+#print axioms lightTimer_not_isInitial_one
+#print axioms lightTimer_not_isInitial_shifted
+#print axioms geOneTimer
+#print axioms geOneTimer_not_isInitial
+#print axioms sat_gt_two
+#print axioms sat_gt_one_not
 #print axioms lightTimer_delay_three_halves
 #print axioms lightTimer_step_after_delay
 #print axioms lightTimer_run_reaches_zero
