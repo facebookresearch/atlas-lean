@@ -35,9 +35,9 @@ the state-change vector `x j - x i`, an inverse temperature `σ` and a weight `l
 
 * `transitionMatrix_rowStochastic_and_support`: for `A ≥ 0` in which every cell has a neighbour
   and `0 ≤ lam ≤ 1`, `P` is row-stochastic, and `0 < P i j` iff `0 < A i j`.
-* `transitionMatrix_irreducible_and_closed_classes`: if moreover `A` is symmetric, `P` is
-  irreducible iff the graph is connected, and each connected component of the graph is a closed
-  communicating class of `P`.
+* `transitionMatrix_isIrreducible_iff_connected_and_closed_classes`: if moreover `A` is symmetric,
+  then for a nonempty set of cells `P` is irreducible iff the graph is connected, and each connected
+  component of the graph is a closed communicating class of `P`.
 * `velocityKernel_monotone_and_limits`: for a neighbour `j` of `i`, `(P_v)_ij` is strictly
   increasing in `c_ij` when `i` has at least two neighbours and `σ > 0`, equals `1` when `j` is
   the only neighbour of `i`, and, as `σ → ∞` and as `σ → 0⁺`, tends to its value under the uniform
@@ -157,10 +157,13 @@ theorem similarityKernel_nonneg (hA : ∀ i j, 0 ≤ A i j) (i j : ι) :
     0 ≤ similarityKernel A i j :=
   div_nonneg (hA i j) (Finset.sum_nonneg fun l _ => hA i l)
 
-theorem similarityKernel_pos_iff (hA : ∀ i j, 0 ≤ A i j) {i : ι} (hi : ∃ j, 0 < A i j) (j : ι) :
+theorem similarityKernel_pos_iff (hA : ∀ i j, 0 ≤ A i j) (i j : ι) :
     0 < similarityKernel A i j ↔ 0 < A i j := by
-  obtain ⟨k, hk⟩ := hi
-  rw [similarityKernel_apply, div_pos_iff_of_pos_right (sum_row_pos hA hk)]
+  rw [similarityKernel_apply]
+  refine ⟨fun h => ?_, fun h => div_pos h (sum_row_pos hA h)⟩
+  by_contra hij
+  rw [le_antisymm (not_lt.1 hij) (hA i j), zero_div] at h
+  exact lt_irrefl 0 h
 
 theorem sum_similarityKernel (hA : ∀ i j, 0 ≤ A i j) {i : ι} (hi : ∃ j, 0 < A i j) :
     ∑ j, similarityKernel A i j = 1 := by
@@ -193,8 +196,8 @@ theorem sum_transitionMatrix (x v : ι → γ → ℝ) (hA : ∀ i j, 0 ≤ A i 
     sum_similarityKernel hA hi]
   ring
 
-theorem transitionMatrix_pos_iff (x v : ι → γ → ℝ) (hA : ∀ i j, 0 ≤ A i j)
-    (hN : ∀ i, ∃ j, 0 < A i j) (σ : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) (i j : ι) :
+theorem transitionMatrix_pos_iff (x v : ι → γ → ℝ) (hA : ∀ i j, 0 ≤ A i j) (σ : ℝ)
+    (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) (i j : ι) :
     0 < transitionMatrix x v A σ lam i j ↔ 0 < A i j := by
   rw [transitionMatrix_apply]
   constructor
@@ -208,14 +211,20 @@ theorem transitionMatrix_pos_iff (x v : ι → γ → ℝ) (hA : ∀ i j, 0 ≤ 
     exact lt_irrefl 0 h
   · intro h
     have hv := (velocityKernel_pos_iff (of fun i j => pearson (v i) (x j - x i)) σ i j).2 h
-    have hs := (similarityKernel_pos_iff hA (hN i) j).2 h
+    have hs := (similarityKernel_pos_iff hA i j).2 h
     rcases hlam₀.eq_or_lt with rfl | hlam
     · simpa using hv
     · exact add_pos_of_nonneg_of_pos (mul_nonneg (sub_nonneg.2 hlam₁) hv.le) (mul_pos hlam hs)
 
-/-- **The velocity-directed transition matrix is stochastic, with the graph as support.** If
-`A ≥ 0`, every cell `i` has a neighbour (`0 < A i j` for some `j`) and `0 ≤ lam ≤ 1`, then for all
-`x`, `v` and real `σ` the matrix `P = transitionMatrix x v A σ lam` is row-stochastic
+/-- **The velocity-directed transition matrix is stochastic, with the graph as support.** Let
+`P = transitionMatrix x v A σ lam` be the velocity-directed transition matrix of cells with
+expression profiles `x i` and RNA velocity vectors `v i` in `γ → ℝ`, on the nearest-neighbour graph
+with adjacency matrix `A`, for an inverse temperature `σ` and a weight `lam`:
+`P = (1 - lam) • P_v + lam • P_s`, where `P_v` has `(i, j)` entry
+`exp (σ * c i j) / ∑ l with 0 < A i l, exp (σ * c i l)` when `0 < A i j` and `0` otherwise, with
+`c i j` the Pearson correlation of `v i` with `x j - x i`, and `P_s` has `(i, j)` entry
+`A i j / ∑ l, A i l`. If `A ≥ 0`, every cell `i` has a neighbour (`0 < A i j` for some `j`) and
+`0 ≤ lam ≤ 1`, then for all `x`, `v` and real `σ` the matrix `P` is row-stochastic
 (`Matrix.rowStochastic`: its entries are nonnegative and each of its rows sums to `1`), and
 `0 < P i j` iff `0 < A i j`: its support is the edge set of the nearest-neighbour graph.
 
@@ -230,7 +239,7 @@ theorem transitionMatrix_rowStochastic_and_support [DecidableEq ι] (x v : ι �
       ∀ i j, 0 < transitionMatrix x v A σ lam i j ↔ 0 < A i j :=
   ⟨mem_rowStochastic_iff_sum.2 ⟨transitionMatrix_nonneg x v hA σ hlam₀ hlam₁,
       fun i => sum_transitionMatrix x v hA (hN i) σ lam⟩,
-    transitionMatrix_pos_iff x v hA hN σ hlam₀ hlam₁⟩
+    transitionMatrix_pos_iff x v hA σ hlam₀ hlam₁⟩
 
 end Stochastic
 
@@ -300,15 +309,14 @@ private theorem reflTransGen_iff_reachable (hAs : A.IsSymm) (i j : ι) :
       · exact ih.tail (by rwa [hAs.apply b c] at h)
 
 private theorem exists_pow_transitionMatrix_pos_iff (x v : ι → γ → ℝ) (hA : ∀ i j, 0 ≤ A i j)
-    (hAs : A.IsSymm) (hN : ∀ i, ∃ j, 0 < A i j) (σ : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1)
-    (i j : ι) :
+    (hAs : A.IsSymm) (σ : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) (i j : ι) :
     (∃ k, 0 < (transitionMatrix x v A σ lam ^ k) i j) ↔
       (SimpleGraph.fromRel fun a b : ι => 0 < A a b).Reachable i j := by
   rw [exists_pow_pos_iff_reflTransGen (transitionMatrix_nonneg x v hA σ hlam₀ hlam₁),
     ← reflTransGen_iff_reachable hAs]
   have hpos : (fun a b => 0 < transitionMatrix x v A σ lam a b) = fun a b => 0 < A a b := by
     funext a b
-    exact propext (transitionMatrix_pos_iff x v hA hN σ hlam₀ hlam₁ a b)
+    exact propext (transitionMatrix_pos_iff x v hA σ hlam₀ hlam₁ a b)
   rw [hpos]
 
 omit [DecidableEq ι] in
@@ -319,7 +327,7 @@ theorem transitionMatrix_isIrreducible_iff [Nonempty ι] (x v : ι → γ → �
       (SimpleGraph.fromRel fun i j : ι => 0 < A i j).Connected := by
   classical
   have hP := transitionMatrix_nonneg x v hA σ hlam₀ hlam₁
-  have hreach := exists_pow_transitionMatrix_pos_iff x v hA hAs hN σ hlam₀ hlam₁
+  have hreach := exists_pow_transitionMatrix_pos_iff x v hA hAs σ hlam₀ hlam₁
   rw [isIrreducible_iff_exists_pow_pos hP]
   constructor
   · intro h
@@ -331,20 +339,20 @@ theorem transitionMatrix_isIrreducible_iff [Nonempty ι] (x v : ι → γ → �
     obtain ⟨k, hk⟩ := (hreach i j).2 (h.preconnected i j)
     have hil : 0 < (transitionMatrix x v A σ lam ^ 1) i l := by
       rw [pow_one]
-      exact (transitionMatrix_pos_iff x v hA hN σ hlam₀ hlam₁ i l).2 hl
+      exact (transitionMatrix_pos_iff x v hA σ hlam₀ hlam₁ i l).2 hl
     have hli : 0 < (transitionMatrix x v A σ lam ^ 1) l i := by
       rw [pow_one]
-      exact (transitionMatrix_pos_iff x v hA hN σ hlam₀ hlam₁ l i).2 (by rwa [hAs.apply i l])
+      exact (transitionMatrix_pos_iff x v hA σ hlam₀ hlam₁ l i).2 (by rwa [hAs.apply i l])
     exact ⟨1 + 1 + k, by omega, pow_add_apply_pos hP (pow_add_apply_pos hP hil hli) hk⟩
 
 theorem transitionMatrix_closed_class (x v : ι → γ → ℝ) (hA : ∀ i j, 0 ≤ A i j)
-    (hAs : A.IsSymm) (hN : ∀ i, ∃ j, 0 < A i j) (σ : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1)
+    (hAs : A.IsSymm) (σ : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1)
     (C : (SimpleGraph.fromRel fun i j : ι => 0 < A i j).ConnectedComponent) {i : ι}
     (hi : i ∈ C.supp) :
     (∀ j, j ∈ C.supp ↔ (∃ k, 0 < (transitionMatrix x v A σ lam ^ k) i j) ∧
         ∃ k, 0 < (transitionMatrix x v A σ lam ^ k) j i) ∧
       ∀ j, (∃ k, 0 < (transitionMatrix x v A σ lam ^ k) i j) → j ∈ C.supp := by
-  have hreach := exists_pow_transitionMatrix_pos_iff x v hA hAs hN σ hlam₀ hlam₁
+  have hreach := exists_pow_transitionMatrix_pos_iff x v hA hAs σ hlam₀ hlam₁
   have hmem : ∀ j, j ∈ C.supp ↔ (SimpleGraph.fromRel fun i j : ι => 0 < A i j).Reachable i j := by
     intro j
     rw [SimpleGraph.ConnectedComponent.mem_supp_iff] at hi ⊢
@@ -354,10 +362,16 @@ theorem transitionMatrix_closed_class (x v : ι → γ → ℝ) (hA : ∀ i j, 0
   rw [hmem, hreach, hreach]
   exact ⟨fun h => ⟨h, h.symm⟩, fun h => h.1⟩
 
-/-- **The velocity-directed chain is irreducible iff the graph is connected.** Let `A ≥ 0` be
-symmetric, with a neighbour for every cell (`0 < A i j` for some `j`), let `0 ≤ lam ≤ 1`, and let
-`G` be the simple graph on the cells in which distinct `i` and `j` are adjacent iff `0 < A i j`.
-For a nonempty set of cells and all `x`, `v` and real `σ`, with `P = transitionMatrix x v A σ lam`:
+/-- **The velocity-directed chain is irreducible iff the graph is connected.** Let
+`P = transitionMatrix x v A σ lam` be the velocity-directed transition matrix of cells with
+expression profiles `x i` and RNA velocity vectors `v i` in `γ → ℝ`, on the nearest-neighbour graph
+with adjacency matrix `A`, for an inverse temperature `σ` and a weight `lam`:
+`P = (1 - lam) • P_v + lam • P_s`, where `P_v` has `(i, j)` entry
+`exp (σ * c i j) / ∑ l with 0 < A i l, exp (σ * c i l)` when `0 < A i j` and `0` otherwise, with
+`c i j` the Pearson correlation of `v i` with `x j - x i`, and `P_s` has `(i, j)` entry
+`A i j / ∑ l, A i l`. Let `A ≥ 0` be symmetric, with a neighbour for every cell (`0 < A i j` for
+some `j`), let `0 ≤ lam ≤ 1`, and let `G` be the simple graph on the cells in which distinct `i`
+and `j` are adjacent iff `0 < A i j`. For a nonempty set of cells and all `x`, `v` and real `σ`:
 * `P` is irreducible (`Matrix.IsIrreducible`: nonnegative, with a path of positive length through
   positive entries from every cell to every cell) iff `G` is connected;
 * for every connected component `C` of `G` and every cell `i` of `C`, a cell `j` lies in `C` iff
@@ -368,7 +382,8 @@ For a nonempty set of cells and all `x`, `v` and real `σ`, with `P = transition
 Source: M. Lange, V. Bergen, M. Klein, et al., "CellRank for directed single-cell fate mapping",
 Nature Methods 19 (2022) 159–170, Methods, "Handling reducible Markov chains",
 https://doi.org/10.1038/s41592-021-01346-6. -/
-theorem transitionMatrix_irreducible_and_closed_classes [Nonempty ι] (x v : ι → γ → ℝ)
+theorem transitionMatrix_isIrreducible_iff_connected_and_closed_classes [Nonempty ι]
+    (x v : ι → γ → ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hAs : A.IsSymm) (hN : ∀ i, ∃ j, 0 < A i j) (σ : ℝ)
     (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) :
     ((transitionMatrix x v A σ lam).IsIrreducible ↔
@@ -378,7 +393,7 @@ theorem transitionMatrix_irreducible_and_closed_classes [Nonempty ι] (x v : ι 
             ∃ k, 0 < (transitionMatrix x v A σ lam ^ k) j i) ∧
           ∀ j, (∃ k, 0 < (transitionMatrix x v A σ lam ^ k) i j) → j ∈ C.supp :=
   ⟨transitionMatrix_isIrreducible_iff x v hA hAs hN σ hlam₀ hlam₁,
-    fun C _ hi => transitionMatrix_closed_class x v hA hAs hN σ hlam₀ hlam₁ C hi⟩
+    fun C _ hi => transitionMatrix_closed_class x v hA hAs σ hlam₀ hlam₁ C hi⟩
 
 end Irreducible
 
@@ -465,9 +480,13 @@ theorem velocityKernel_strictMono (c : Matrix ι ι ℝ) {σ : ℝ} (hσ : 0 < �
   rw [div_lt_div_iff₀ (add_pos (Real.exp_pos _) hS) (add_pos (Real.exp_pos _) hS)]
   nlinarith [mul_lt_mul_of_pos_right he hS]
 
-/-- **Velocity probabilities: monotonicity and inverse-temperature limits.** Let `j` be a
-neighbour of the cell `i` (`0 < A i j`), let `c` be any matrix of correlations, and write
-`P_v = velocityKernel A c σ` and `N(i) = {l | 0 < A i l}`.
+/-- **Velocity probabilities: monotonicity and inverse-temperature limits.** Let `A` be any real
+matrix (in the transition matrix, the adjacency matrix of the nearest-neighbour graph), with
+neighbour sets `N(i) = {l | 0 < A i l}`, let `c` be any real matrix (in the transition matrix, the
+Pearson correlations of the velocities with the state-change vectors), and let
+`P_v = velocityKernel A c σ` be the velocity kernel, which `transitionMatrix` weights by `1 - lam`:
+`(P_v)_ij = exp (σ * c i j) / ∑ l ∈ N(i), exp (σ * c i l)` for `j ∈ N(i)`, and `0` otherwise. Let
+`j` be a neighbour of the cell `i` (`0 < A i j`).
 * If `σ > 0` and `i` has at least two neighbours, `(P_v)_ij` is strictly increasing in `c i j`,
   the other entries of `c` held fixed.
 * If `j` is the only neighbour of `i`, then `(P_v)_ij = 1` for every `σ`.

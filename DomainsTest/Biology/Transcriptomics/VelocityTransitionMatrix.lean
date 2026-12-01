@@ -151,8 +151,8 @@ example : Tendsto (fun σ => velocityKernel path !![0, 0, 0; 0, 0, 1; 0, 0, 0] �
 irreducible. -/
 example (x v : Fin 3 → Fin 2 → ℝ) (σ lam : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) :
     (transitionMatrix x v path σ lam).IsIrreducible := by
-  refine ((transitionMatrix_irreducible_and_closed_classes x v path_nonneg path_isSymm
-    path_neighbour σ hlam₀ hlam₁).1).2 ?_
+  refine ((transitionMatrix_isIrreducible_iff_connected_and_closed_classes x v path_nonneg
+    path_isSymm path_neighbour σ hlam₀ hlam₁).1).2 ?_
   have h01 : (SimpleGraph.fromRel fun i j : Fin 3 => 0 < path i j).Reachable 0 1 :=
     SimpleGraph.Adj.reachable ⟨by decide, Or.inl (by simp [path])⟩
   have h12 : (SimpleGraph.fromRel fun i j : Fin 3 => 0 < path i j).Reachable 1 2 :=
@@ -203,16 +203,16 @@ private theorem not_reachable_zero_two :
 /-- On the two disjoint edges the chain is reducible: the graph is not connected. -/
 example (x v : Fin 4 → Fin 2 → ℝ) (σ lam : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) :
     ¬ (transitionMatrix x v twoEdges σ lam).IsIrreducible := by
-  rw [(transitionMatrix_irreducible_and_closed_classes x v twoEdges_nonneg twoEdges_isSymm
-    twoEdges_neighbour σ hlam₀ hlam₁).1]
+  rw [(transitionMatrix_isIrreducible_iff_connected_and_closed_classes x v twoEdges_nonneg
+    twoEdges_isSymm twoEdges_neighbour σ hlam₀ hlam₁).1]
   exact fun h => not_reachable_zero_two (h.preconnected 0 2)
 
 /-- The component `{0, 1}` is a closed class: no power of the transition matrix leads from `0`
 to `2`. -/
 example (x v : Fin 4 → Fin 2 → ℝ) (σ lam : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) (k : ℕ) :
     (transitionMatrix x v twoEdges σ lam ^ k) 0 2 = 0 := by
-  have hclosed := ((transitionMatrix_irreducible_and_closed_classes x v twoEdges_nonneg
-    twoEdges_isSymm twoEdges_neighbour σ hlam₀ hlam₁).2
+  have hclosed := ((transitionMatrix_isIrreducible_iff_connected_and_closed_classes x v
+    twoEdges_nonneg twoEdges_isSymm twoEdges_neighbour σ hlam₀ hlam₁).2
     ((SimpleGraph.fromRel fun i j : Fin 4 => 0 < twoEdges i j).connectedComponentMk 0) 0
     rfl).2 2
   have hnonneg : 0 ≤ (transitionMatrix x v twoEdges σ lam ^ k) 0 2 :=
