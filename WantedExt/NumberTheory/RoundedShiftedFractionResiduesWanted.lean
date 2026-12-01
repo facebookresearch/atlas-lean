@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.RoundQuotientOddCount
 public import MathlibExt.NumberTheory.RoundedQuotientLatticeDisc
 public import MathlibExt.NumberTheory.RoundedQuotientThresholdCounts
 public import MathlibExt.NumberTheory.ShiftedFloorThresholdCounts
+public import MathlibExt.Geometry.LatticePointAsymptotics
 
 namespace MetaMathlibExt
 
@@ -142,17 +143,6 @@ Article 24.2.5, Corollary 19 (`jis-2024-24.2.5-cor-19`). -/
 public theorem_wanted roundQuotientOddCount_sub_one_le_succ (n : ℕ) :
     (roundQuotientOddCount n : ℤ) - 1 ≤ roundQuotientOddCount (n + 1)
 
-/-- **Gauss's bound for lattice points in a disc.** There is a constant $C$ such that for every
-real $x \ge 1$, the number $N(x)$ of integer pairs $(a, b)$ with $a^2 + b^2 \le x$ satisfies
-$|N(x) - \pi x| \le C \sqrt{x}$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 20 (`jis-2024-24.2.5-thm-20`). -/
-public theorem_wanted gauss_circle_asymptotic :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(Nat.card {p : ℤ × ℤ // ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤ x} : ℝ) -
-          Real.pi * x| ≤ C * Real.sqrt x
 
 /-- **Asymptotic density of odd rounded quotients.** There is a constant $C$ such that the
 rounding sequence parity count $\mathcal{R}_n$ satisfies $|\mathcal{R}_n - (\pi/2 - 1)n| \le
