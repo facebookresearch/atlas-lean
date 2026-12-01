@@ -20,11 +20,13 @@ $$
 \Lambda^\epsilon_{\rm crit}=\frac{2}{1-\epsilon}\,\frac{\mu_S}{\beta\gamma(1+\mathcal N_F/\mathcal N_M)}\,\Phi_\epsilon
 $$
 
-and $\Phi_\epsilon$ is the unique positive solution of
+and $\Phi_\epsilon$ is the unique root in the physical range $\Phi>0$ with positive critical male density $cM_{\rm crit} = \frac{2}{s}-\frac{2\epsilon}{1-\epsilon}\Phi > 0$ (equivalently $\Phi s < (1-\epsilon)/\epsilon$ when $\epsilon>0$, or all $\Phi>0$ when $\epsilon=0$, where $s = 1+\sqrt{1+2/\Phi}$) of
 
 $$
-1+\Phi\Big(1+\sqrt{1+2/\Phi}\Big)=\mathcal N_F\,e^{-2\frac{\epsilon}{1-\epsilon}\Phi}\,e^{-2/(1+\sqrt{1+2/\Phi})} .
+1+\Phi\Big(1+\sqrt{1+2/\Phi}\Big)=\mathcal N_F\,e^{+2\frac{\epsilon}{1-\epsilon}\Phi}\,e^{-2/(1+\sqrt{1+2/\Phi})}
 $$
+
+(correcting the sign of the $\epsilon$-exponent in the printed equation of Proposition 2, which prints $-2\frac{\epsilon}{1-\epsilon}\Phi$: substituting $cM_{\rm crit} = \frac{2}{s} - \frac{2\epsilon}{1-\epsilon}\Phi$ into $-cM_{\rm crit}$ yields $-\frac{2}{s} + \frac{2\epsilon}{1-\epsilon}\Phi$).
 
 2. If $\mathcal N_F^{-1}<\epsilon<1$, then for every $\Lambda>0$ there is a positive equilibrium bounded below componentwise by $\frac{\ln(\epsilon\mathcal N_F)}{\beta(\mathcal N_F+\mathcal N_M)}(\mathcal N_M,\mathcal N_F)$: no release size eliminates the population.
 

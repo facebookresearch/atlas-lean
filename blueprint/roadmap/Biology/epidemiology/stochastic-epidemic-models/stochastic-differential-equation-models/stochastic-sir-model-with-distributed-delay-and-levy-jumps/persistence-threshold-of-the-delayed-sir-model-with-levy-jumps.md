@@ -4,7 +4,7 @@
 
 $$\mathcal T^\star=\frac{\beta A}{\mu_1(\mu_2+\gamma)}.$$
 
-Perturbing each equation by Brownian noise $\sigma_iX\,dW_i$ and compensated Poisson jumps $\int_{\mathcal U}\lambda_i(u)X(t^-)\,\widetilde N(dt,du)$ (independent Brownian motions $W_i$, Poisson random measure with finite characteristic measure $\nu$ on $\mathcal U\subset(0,\infty)$) gives
+Perturbing each equation by Brownian noise $\sigma_iX\,dW_i$ with positive noise intensities $\sigma_1,\sigma_2,\sigma_4>0$ and compensated Poisson jumps $\int_{\mathcal U}\lambda_i(u)X(t^-)\,\widetilde N(dt,du)$ with bounded continuous jump coefficients $\lambda_i$ ($i=1,2,4$), where $W_1,W_2,W_4$ are mutually independent Brownian motions that are also independent of the Poisson random measure $N$ (with finite characteristic Lévy measure $\nu$ on a measurable subset $\mathcal U\subset(0,\infty)$, $\nu(\mathcal U)<\infty$, and compensated measure $\widetilde N(dt,du)=N(dt,du)-\nu(du)\,dt$), gives
 
 $$dS=(A-\mu_1S-\beta S\mathcal D)\,dt+\sigma_1S\,dW_1+\int_{\mathcal U}\lambda_1(u)S(t^-)\widetilde N(dt,du),$$
 

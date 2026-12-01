@@ -19,10 +19,10 @@ $$
 
 In particular $\mathbb{E}[C_\tau]<\infty$ iff the maximal activation rate exceeds the proliferation rate, $\alpha_1+\beta>\gamma$. The asymmetric-division rate $\alpha_2$ plays no role in the criterion.
 
-**Auxiliary result.** For independent processes $\tilde F$ (pure death at rate $\tilde\alpha f$) and $\tilde C$ (immigration–birth at rate $\tilde\beta+\tilde\gamma c$, $\tilde C(0)=n\ge1$) with $\tilde\tau$ the extinction time of $\tilde F$ from $f_0$, $\mathbb{E}[\tilde C_{\tilde\tau}^{\,p}]<\infty$ iff $p\tilde\gamma<\tilde\alpha$, and for $\tilde\gamma>0$,
+**Auxiliary result.** For independent processes $\tilde F$ (pure death at rate $\tilde\alpha f$ with $\tilde\alpha>0$) and $\tilde C$ (immigration–birth at rate $\tilde\beta+\tilde\gamma c$, $\tilde C(0)=n\ge1$) with $\tilde\tau$ the extinction time of $\tilde F$ from $f_0\ge1$, $\mathbb{E}[\tilde C_{\tilde\tau}^{\,p}]<\infty$ iff $p\tilde\gamma<\tilde\alpha$, and for $0<\tilde\gamma<\tilde\alpha$,
 
 $$
-\mathbb{E}\big[\tilde C_{\tilde\tau}\big]=n\,\frac{f_0!}{(f_0-\tilde\gamma/\tilde\alpha)!}+\frac{\tilde\beta}{\tilde\gamma}\Big(\frac{f_0!}{(f_0-\tilde\gamma/\tilde\alpha)!}-1\Big).
+\mathbb{E}\big[\tilde C_{\tilde\tau}\big]=n\,\frac{f_0!}{\prod_{k=1}^{f_0}(k-\tilde\gamma/\tilde\alpha)}+\frac{\tilde\beta}{\tilde\gamma}\Big(\frac{f_0!}{\prod_{k=1}^{f_0}(k-\tilde\gamma/\tilde\alpha)}-1\Big).
 $$
 
 ## Expansion
