@@ -8,11 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.CancerGenomics.ClonalGrowthRate
 import Domains.Biology.CancerGenomics.CancerCellFraction
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.FinCases
+import Domains.Biology.CancerGenomics.ClonalGrowthRate
 
 /-! Numerical examples and controls for growth estimates. All counts and times are illustrative. -/
 
