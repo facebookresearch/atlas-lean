@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetDerived
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetLayerEnumTendsto
 public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetIsArithmeticalCompactSetDerivedSetIterate
+public import MathlibExt.Topology.ArithmeticalSelfSimilarCompactSetUnionLayers
 
 namespace MetaMathlibExt
 
@@ -34,20 +35,6 @@ public theorem_wanted isSelfSimilarCompactSet_enumeration {K : Set ℝ} {μ : �
     (hμ : 0 < μ) (hK : IsSelfSimilarCompactSet K μ ρ) :
     ∃ f : Ordinal.{0} → ℝ, StrictAntiOn f (Set.Iic (ω ^ ω)) ∧ f '' Set.Iic (ω ^ ω) = K ∧
       f (ω ^ ω) = 0 ∧ 0 < f 0 ∧ K ⊆ Set.Icc 0 (f 0)
-
-/-- **Decomposition of a self-similar compact set into layers.** Let $K$ be a self-similar
-compact set of module $\mu$ and ratio $\rho$, and for $u \ge 0$ let
-$T_u = K^{(u)} \setminus K^{(u+1)}$, where $K^{(u)}$ is the $u$-th derived set of $K$. Then
-
-$$K = \{0\} \cup \bigcup_{n \ge 0} \bigcup_{0 \le u < \mu} \rho^{-n} T_u,$$
-
-where $\rho^{-n} T_u = \{\rho^{-n} x : x \in T_u\}$.
-
-Source: J. Arias de Reyna, *Arithmetical Self-Similar Compact Sets*, INTEGERS 24
-(2024), Article A21, Proposition 2, equation (2). -/
-public theorem_wanted isSelfSimilarCompactSet_eq_union_layers {K : Set ℝ} {μ : ℕ} {ρ : ℝ}
-    (hK : IsSelfSimilarCompactSet K μ ρ) :
-    K = {0} ∪ ⋃ n : ℕ, ⋃ u ∈ Finset.range μ, (ρ ^ n)⁻¹ • selfSimilarLayer K u
 
 /-- **Enumerating the isolated points of a self-similar compact set.** Let $K$ be a self-similar
 compact set of module $\mu$ and ratio $\rho$, and let $T_0 = K \setminus K'$ be the set of
