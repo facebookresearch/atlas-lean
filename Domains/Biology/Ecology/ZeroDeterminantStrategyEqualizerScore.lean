@@ -50,6 +50,12 @@ private theorem stationary_cooperation_change {p q v : Fin 4 → ℝ}
   simp [Matrix.vecMul, dotProduct, Fin.sum_univ_four, markovMatrix] at h0 h1
   linear_combination h0 + h1
 
+end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+
+namespace Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
+
+open Matrix Set WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+
 /-- **X sets Y's score: equalizer strategies** (Press and Dyson 2012, eqs. (8)–(9)). Let `R ≠ P`,
 let `p` be a memory-one strategy with `p₂ = (p₁ (T - P) - (1 + p₄)(T - R)) / (R - P)`,
 `p₃ = ((1 - p₁)(P - S) + p₄ (R - S)) / (R - P)` and `(1 - p₁) + p₄ ≠ 0`. Then for every memory-one
@@ -78,4 +84,4 @@ public theorem equalizer_score {R S T P : ℝ} (hRP : R ≠ P) {p : Fin 4 → �
   linear_combination -(R - P) * hcoop + v 1 * h2 + v 2 * h3 +
     ((1 - p 0) * P + p 3 * R) * hsum
 
-end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+end Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
