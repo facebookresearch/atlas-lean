@@ -18,7 +18,7 @@ and, when $\mu T \ll 1$ (here $\mu = 1/50$ per year against a 10-year horizon),
 
 $$\mathrm{NNT}(T) \approx -T\,\frac{S_k(T)}{\gamma^k_j(T)}.$$
 
-For the underlying model, the region of biological states is positively invariant and attracting, and the disease-free equilibrium is locally asymptotically stable if the control reproduction number $\mathbb R_c < 1$ and unstable if $\mathbb R_c > 1$ (globally stable in a special case with no disease-induced death).
+For the source's full model, its system (2), which has recruitment rates $\Pi_j$ and also disease-induced death rates $\delta_j \ge 0$, the region $\Omega = \{0 \le N \le \Pi/\mu\}$, with $N = \sum_jN_j$ and $\Pi = \sum_j\Pi_j$, is positively invariant and attracts all nonnegative solutions. Its control reproduction number is $\mathbb R_c = \rho(FV^{-1})$, from the next-generation matrices at the disease-free equilibrium $\mathcal E_0$ ($S_j = \Pi_j/\mu$, $I_j = 0$), and $\mathcal E_0$ is locally asymptotically stable if $\mathbb R_c < 1$ and unstable if $\mathbb R_c > 1$. With $\delta_j = 0$ for all $j$, $N_j(t) \to \Pi_j/\mu$; in the resulting limiting autonomous system (where $N_j$ is fixed to $\Pi_j/\mu$ for all $j$, Theorem B.1), $\mathcal E_0$ is globally asymptotically stable in $\Omega^* = \{X \in \Omega : S_j \le \Pi_j/\mu \text{ for all } j\}$ whenever $\hat{\mathbb R}_c < 1$, where $\hat{\mathbb R}_c$ is $\mathbb R_c$ evaluated at $\delta_j = 0$.
 
 ## Depends on
 

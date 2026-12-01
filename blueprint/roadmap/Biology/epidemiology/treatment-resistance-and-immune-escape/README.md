@@ -14,3 +14,11 @@ Transmission and within-host models under treatment and vaccination: competition
 - [HIV model with logistic T-cell growth and viral diffusion](hiv-model-with-logistic-t-cell-growth-and-viral-diffusion/README.md)
 - [Spatially heterogeneous in-host viral dynamics](spatially-heterogeneous-in-host-viral-dynamics/README.md)
 - [Within-host HIV dynamics in a heterogeneous viral environment](within-host-hiv-dynamics-in-a-heterogeneous-viral-environment/README.md)
+
+- [EIAV antibody–CTL within-host model](eiav-antibody-ctl-within-host-model/README.md)
+- [Allocation of limited treatment across sub-populations](allocation-of-limited-treatment-across-sub-populations/README.md)
+- [Stochastic optimal treatment in the SIR model](stochastic-optimal-treatment-in-the-sir-model/README.md)
+- [Activation-status structured HIV model](activation-status-structured-hiv-model/README.md)
+- [Age-dependent immuno-epidemiological models](age-dependent-immuno-epidemiological-models/README.md)
+- [Antiviral effectiveness in target-cell-limited infection](antiviral-effectiveness-in-target-cell-limited-infection/README.md)
+- [Viral load-structured epidemic models](viral-load-structured-epidemic-models/README.md)
