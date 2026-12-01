@@ -15,6 +15,7 @@ public import WantedExt.Combinatorics.SlowANimWanted
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
+public import MathlibExt.GameTheory.PrincessRosesThreePiles
 
 /-!
 # Sprague–Grundy values for Friedman's 4-pile Princess and the Roses paper
@@ -117,23 +118,6 @@ public theorem_wanted princessRoses_five_piles_isP_iff (a b c d e : ℕ) (hab : 
         (Even a ∧ Odd b ∧ Odd c ∧ Odd d ∧ Odd e) ∨
         (Odd a ∧ Even b ∧ Even c ∧ Odd d ∧ Odd e)
 
-/-- **Sprague–Grundy values of three-pile Princess and the Roses.** For natural numbers
-$a \ge b \ge c$, the Princess and the Roses position $(a, b, c)$ is equivalent to the Nim heap
-$*n$, that is, it has Sprague–Grundy value $n$, where $n = 0$ if $a$ and $b$ both have the parity
-of $c$, $n = 1$ if $a$ differs from $c$ in parity and $b$ does not, $n = 2$ if $a$ and $b$ both
-differ from $c$ in parity, and $n = 3$ if $b$ differs from $c$ in parity and $a$ does not.
-
-Writing $E$ for even and $O$ for odd, the value is $0$ on $(E, E, E)$ and $(O, O, O)$, $1$ on
-$(O, E, E)$ and $(E, O, O)$, $2$ on $(O, O, E)$ and $(E, E, O)$, and $3$ on $(E, O, E)$ and
-$(O, E, O)$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Corollary 10 (`integers-2026-G4-cor-10`). -/
-public theorem_wanted princessRoses_three_piles_equiv_nimHeap (a b c : ℕ) (hab : b ≤ a)
-    (hbc : c ≤ b) :
-    Equiv (princessRoses ![a, b, c])
-      (nimHeap (if a % 2 = c % 2 then (if b % 2 = c % 2 then 0 else 3)
-        else (if b % 2 = c % 2 then 1 else 2)))
 
 /-- **Adding to the three largest piles of four-pile P&R.** For natural numbers
 $a \ge b \ge c \ge d$ and every natural number $n$, the Princess and the Roses positions
