@@ -58,8 +58,8 @@ hypotheses (`Xᵀ X` and `C (Xᵀ X)⁻¹ Cᵀ` invertible, `q = card r > 0`, `p
 standard Gaussian scaled errors `σ⁻¹ ε`), for `α ∈ [0, 1]` and a cutoff `c` whose central
 `F(q, n-p)` mass on `[0, c]` reaches `1 - α`,
 the non-rejected contrast set covers the true contrast with probability at least `1 - α`.
-Only the cutoff mass is assumed. This is simultaneous coverage, not Scheffe's lemma on `L1`
-convergence. -/
+The cutoff `c` need not be the `(1 - α)`-quantile. This is simultaneous coverage, not Scheffe's
+lemma on `L1` convergence. -/
 theorem scheffe_coverage {m k r : Type*} [Fintype m] [DecidableEq m] [Fintype k]
     [DecidableEq k] [Fintype r] [DecidableEq r]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : Matrix m k ℝ} {C : Matrix r k ℝ}
