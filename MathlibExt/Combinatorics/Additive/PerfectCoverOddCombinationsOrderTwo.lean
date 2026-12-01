@@ -40,7 +40,12 @@ open PerfectSubsetSumCover
 
 /-- **Odd replacement in an indexed perfect cover.** In a finite indexed perfect $1$-cover
 of an abelian group, replacing one entry by an odd integer multiple of itself preserves
-perfectness. -/
+perfectness.
+
+Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
+of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 10, (1) ⇒ (2) (p. 6),
+for an indexed family (Lemma 11 with `k = 0`). The paper's `|G| = 2^n` and family length are
+not needed. -/
 public theorem isPerfectMCover_one_update_zsmul_odd {ι G : Type*} [Fintype ι] [DecidableEq ι]
     [AddCommGroup G] [DecidableEq G] {s : ι → G} (hs : IsPerfectMCover 1 s) (i : ι)
     {c : ℤ} (hc : Odd c) : IsPerfectMCover 1 (Function.update s i (c • s i)) := by
