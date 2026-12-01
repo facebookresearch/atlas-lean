@@ -118,19 +118,19 @@ private def keepAll : Round ⊥ loss :=
       (.pick (a := 1) (b := 5) (by decide) (least (by decide))
         (.done (eq_bot_iff_forall_not_adj.mpr (by decide)))))
 
-example : matchingOpt loss = 3 ∧ loseOne.merges = 2 ∧ loseOne.noLeaf = 1 ∧
+example : matchingNum loss = 3 ∧ loseOne.merges = 2 ∧ loseOne.noLeaf = 1 ∧
     Maximal Subgraph.IsMatching loseOne.selected ∧ ¬IsMaximumMatching loss loseOne.selected := by
-  have lo := ncard_le_matchingOpt keepAll.isMatching
+  have lo := ncard_le_matchingNum keepAll.isMatching
   rw [keepAll.ncard_selected] at lo
-  change 3 ≤ matchingOpt loss at lo
+  change 3 ≤ matchingNum loss at lo
   have hl : loseOne.noLeaf = 1 := by simp only [loseOne, Round.noLeaf, score_eq]; decide
   have hi := loseOne.opt_le
   rw [hl] at hi
-  change matchingOpt loss ≤ min (2 * 2) (2 + 1) at hi
+  change matchingNum loss ≤ min (2 * 2) (2 + 1) at hi
   refine ⟨by omega, rfl, hl, loseOne.maximal, fun h => ?_⟩
-  have := h.ncard_eq_opt
+  have := h.ncard_eq_matchingNum
   rw [loseOne.ncard_selected] at this
-  change 2 = matchingOpt loss at this
+  change 2 = matchingNum loss at this
   omega
 
 -- Two disconnected edges and an isolated vertex; every tie choice is a leaf choice.
