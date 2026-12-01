@@ -47,10 +47,10 @@ species carrying `a₁, …, a_s` gene lineages:
 `transitions c x` lists these transitions of a state `x` with their rates. The chain is the
 jump–hold chain of `MathlibExt.Probability.Process.ContinuousTimeMarkovChain.JumpHold`, driven
 by i.i.d. steps of law `inputMeasure c`, with jump law `jumpPMF c` and holding rate
-`holdRate c`. A state with no transition (at most one species, carrying at most one gene
-lineage) is absorbing: there the chain makes fictitious steps of rate `1` that keep the state,
-as in `MathlibExt.Probability.Process.EventJumpHold`, which does not change the law of its
-path. No transition leads back to its own state with a positive rate.
+`holdRate c`. A state whose total rate is `0` (for `c > 0`, one with at most one species,
+carrying at most one gene lineage) is absorbing: there the chain makes fictitious steps of rate
+`1` that keep the state, as in `MathlibExt.Probability.Process.EventJumpHold`, which does not
+change the law of its path. No transition leads back to its own state with a positive rate.
 
 ## Main definitions
 
@@ -94,9 +94,10 @@ path. No transition leads back to its own state with a positive rate.
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped ENNReal NNReal
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.NestedKingman
+namespace Domains.Biology.PopulationGenetics.Coalescent.NestedKingman
 
-open LambdaCoalescent MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion
+open MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaCoalescent
+open MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion
 
 /-- A state of the nested Kingman coalescent: the multiset of the numbers of gene lineages
 carried by the species, one entry per species. The species are not labelled. -/
@@ -192,13 +193,13 @@ noncomputable def jumpPMF (c : ℝ≥0) (x : State) : PMF State :=
     (by rw [tsum_jumpRate]; exact_mod_cast h)
     (by rw [tsum_jumpRate]; exact ENNReal.coe_ne_top)
 
-/-- Away from absorbing states the chain jumps from `x` to `y` with probability
+/-- If the total rate at `x` is not `0`, the chain jumps from `x` to `y` with probability
 `jumpRate c x y / totalRate c x`. -/
 theorem jumpPMF_apply (c : ℝ≥0) {x : State} (hx : totalRate c x ≠ 0) (y : State) :
     jumpPMF c x y = jumpRate c x y / totalRate c x := by
   simp only [jumpPMF, hx, ↓reduceDIte, PMF.normalize_apply, tsum_jumpRate, div_eq_mul_inv]
 
-/-- At an absorbing state the jump law keeps the state. -/
+/-- If the total rate at `x` is `0` (an absorbing state), the jump law keeps the state. -/
 theorem jumpPMF_of_totalRate_eq_zero (c : ℝ≥0) {x : State} (hx : totalRate c x = 0) :
     jumpPMF c x = PMF.pure x := by
   simp only [jumpPMF, hx, ↓reduceDIte]
@@ -215,9 +216,10 @@ instance (c : ℝ≥0) : IsProbabilityMeasure (inputMeasure c) := by
 
 /-- The **path** `t ↦ path c x ω t` of the nested Kingman coalescent with gene coalescence rate
 `c` started at `x`, driven by the steps `ω` (of law `inputMeasure c`): the jump–hold chain with
-jump law `jumpPMF c` and holding rate `holdRate c`. Each jump that is not fictitious merges two
-species or two gene lineages, so a path makes at most `speciesCount x + geneCount x` such jumps,
-and from then on only fictitious steps of rate `1`. -/
+jump law `jumpPMF c` and holding rate `holdRate c`. Almost surely under `inputMeasure c`, each
+jump that is not fictitious merges two species or two gene lineages, so a path makes at most
+`speciesCount x + geneCount x` such jumps, and from then on only fictitious steps of rate `1`;
+for other driving steps, which the jump law gives probability `0`, a jump may go anywhere. -/
 noncomputable def path (c : ℝ≥0) (x : State) (ω : ℕ → (State → State) × ℝ) (t : ℝ) : State :=
   JumpHold.path (holdRate c) x ω t
 
@@ -279,8 +281,11 @@ theorem isProbabilityMeasure_scaledEmpiricalMeasure (n : ℕ) {x : State}
   exact ENNReal.inv_mul_cancel (by exact_mod_cast hx.ne') (ENNReal.natCast_ne_top _)
 
 /-- An **∞-population nested Kingman coalescent** with gene coalescence rate `c` (Lambert and
-Schertzer 2020, Definition 5.2): a process `X t`, `t > 0`, on a probability space `(Ω, P)`,
-which comes down from infinitely many species, each carrying at least one gene lineage.
+Schertzer 2020, Definition 5.2): a process `X t`, `t > 0`, on a measure space `(Ω, P)`, which
+comes down from infinitely many species, each carrying at least one gene lineage. Definition 5.2
+takes `P` to be a probability measure, and the statements that use this structure assume
+`IsProbabilityMeasure P`: for `P = 0` every field below holds for any process with measurable
+`X t`.
 
 * (i) For every `t > 0`, conditionally on `X t`, the shifted process `(X (t + u))_{u ≥ 0}` is a
   nested Kingman coalescent started at `X t`: `X t` is a random variable (`measurable`), and for
@@ -290,7 +295,8 @@ which comes down from infinitely many species, each carrying at least one gene l
   the conditional law). Being a nested coalescent, the shifted process has càdlàg paths: almost
   surely the path is right-continuous with left limits at every `t > 0`, for the discrete
   topology of the states (`cadlag`), which the condition on the laws alone would not ensure.
-* (ii) For every `t > 0`, every species of `X t` carries at least one gene lineage (`pos`).
+* (ii) For every `t > 0`, almost surely every species of `X t` carries at least one gene
+  lineage (`pos`).
 * (iii) Almost surely the number of species tends to `∞` as `t ↓ 0` (`tendsto`).
 
 The probability of the event about the chain started at `x` is read as the outer measure of
@@ -308,7 +314,7 @@ structure IsInfinitePopulation (c : ℝ≥0) {Ω : Type*} [MeasurableSpace Ω] (
   markov : ∀ t, 0 < t → ∀ (x : State) (B : Set (ℝ≥0 → State)), MeasurableSet B →
     P ({ω | X t ω = x} ∩ {ω | (fun u : ℝ≥0 => X (t + u) ω) ∈ B}) =
       P {ω | X t ω = x} * inputMeasure c {ω | (fun u : ℝ≥0 => path c x ω u) ∈ B}
-  /-- Every species carries at least one gene lineage. -/
+  /-- For every `t > 0`, almost surely every species carries at least one gene lineage. -/
   pos : ∀ t, 0 < t → ∀ᵐ ω ∂P, ∀ a ∈ (X t ω).counts, 1 ≤ a
   /-- The number of species tends to `∞` as `t ↓ 0`. -/
   tendsto : ∀ᵐ ω ∂P, Tendsto (fun t => (X t ω).speciesCount) (𝓝[>] 0) atTop
@@ -336,4 +342,4 @@ theorem totalRate_eq (c : ℝ≥0) (x : State) :
     Multiset.sum_add, Multiset.map_const', Multiset.sum_replicate, nsmul_eq_mul, hs, hg,
     Multiset.sum_map_mul_left]
 
-end MathlibExt.Biology.PopulationGenetics.Coalescent.NestedKingman
+end Domains.Biology.PopulationGenetics.Coalescent.NestedKingman

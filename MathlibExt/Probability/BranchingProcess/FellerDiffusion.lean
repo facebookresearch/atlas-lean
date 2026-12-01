@@ -108,7 +108,8 @@ theorem hasDerivAt_growth_zero (r : ℝ) : HasDerivAt (growth r) 1 0 := by
     rwa [div_self hr] at h
 
 /-- The **Laplace exponent** `v_t(u) = u e^{r t} / (1 + b u g_t)` of Feller's branching
-diffusion: `E_x[e^{-u Z_t}] = exp (-x v_t(u))`. -/
+diffusion: for `b > 0`, `t ≥ 0` and `u ≥ 0`, `E_x[e^{-u Z_t}] = exp (-x v_t(u))`
+(`integral_exp_neg_mul_transitionKernel`). -/
 noncomputable def laplaceExponent (b r t u : ℝ) : ℝ :=
   u * exp (r * t) / (1 + b * u * growth r t)
 
@@ -122,9 +123,9 @@ theorem laplaceExponent_zero (b r u : ℝ) : laplaceExponent b r 0 u = u := by
 theorem laplaceExponent_zero_right (b r t : ℝ) : laplaceExponent b r t 0 = 0 := by
   simp [laplaceExponent]
 
-/-- The **Erlang law** of the sum of `k` independent exponential variables of rate `θ`, on
-`ℝ≥0`: the gamma law of shape `k` and rate `θ` (read on `ℝ≥0`) for `k ≥ 1`, and `δ₀` for
-`k = 0`. -/
+/-- The **Erlang law** of the sum of `k` independent exponential variables of rate `θ`, meant
+for `θ > 0`, on `ℝ≥0`: the gamma law of shape `k` and rate `θ` (read on `ℝ≥0`) for `k ≥ 1`, and
+`δ₀` for `k = 0`. -/
 noncomputable def erlang (k : ℕ) (θ : ℝ) : Measure ℝ≥0 :=
   if k = 0 then Measure.dirac 0 else (gammaMeasure k θ).map Real.toNNReal
 
@@ -150,21 +151,23 @@ theorem lintegral_exp_neg_mul_erlang (k : ℕ) {θ u : ℝ} (hθ : 0 < θ) (hu :
   simpa [Real.rpow_natCast] using h
 
 /-- The mean number `m_t = e^{r t} / (b g_t)` of exponential masses per unit of initial mass in
-the compound Poisson law of `Z_t`, `t > 0`. -/
+the compound Poisson law of `Z_t`, for `b > 0` and `t > 0`. -/
 noncomputable def clusterMean (b r t : ℝ) : ℝ :=
   exp (r * t) / (b * growth r t)
 
 /-- The rate `θ_t = 1 / (b g_t)` of the exponential masses in the compound Poisson law of `Z_t`,
-`t > 0`. -/
+for `b > 0` and `t > 0`. -/
 noncomputable def clusterRate (b r t : ℝ) : ℝ :=
   1 / (b * growth r t)
 
 /-- The **transition kernel** of Feller's branching diffusion with diffusion coefficient `b`
-and growth rate `r` (branching mechanism `ψ(u) = b u² - r u`): the law of `Z_t` started at `x`.
+and growth rate `r` (branching mechanism `ψ(u) = b u² - r u`), meant for `b > 0`: the law of
+`Z_t` started at `x`.
 For `t > 0` it is the compound Poisson law of a Poisson number (`poissonMeasure`) of mean `m_t x`
 of independent exponential masses of rate `θ_t`: the mixture, over the Poisson law of the number
-`k` of masses, of the Erlang laws `erlang k θ_t`. For `t ≤ 0` it is `δ_x`. Its Laplace transform
-is `exp (-x v_t(u))` (`integral_exp_neg_mul_transitionKernel`), which determines it. -/
+`k` of masses, of the Erlang laws `erlang k θ_t`. For `t ≤ 0` it is `δ_x`. For `b > 0`, `t ≥ 0`
+and `u ≥ 0` its Laplace transform is `exp (-x v_t(u))`
+(`integral_exp_neg_mul_transitionKernel`), which determines it. -/
 noncomputable def transitionKernel (b r t : ℝ) (x : ℝ≥0) : Measure ℝ≥0 :=
   if 0 < t then
     (poissonMeasure (clusterMean b r t * x).toNNReal).bind fun k => erlang k (clusterRate b r t)
@@ -181,7 +184,8 @@ private theorem hasSum_pow_mul_poisson (M q : ℝ) :
   · rw [← exp_eq_exp_ℝ, ← exp_add]
     ring_nf
 
-/-- The Laplace transform of the transition kernel, in `ℝ≥0∞`, for `t > 0`. -/
+/-- The Laplace transform of the transition kernel, in `ℝ≥0∞`: for `b > 0`, `t > 0` and
+`u ≥ 0`, `∫⁻ e^{-u y} κ_t(x)(dy) = exp (-x v_t(u))`. -/
 theorem lintegral_exp_neg_mul_transitionKernel {b r t : ℝ} (hb : 0 < b) (ht : 0 < t)
     (x : ℝ≥0) {u : ℝ} (hu : 0 ≤ u) :
     ∫⁻ y, ENNReal.ofReal (exp (-(u * y))) ∂(transitionKernel b r t x) =
@@ -211,7 +215,7 @@ theorem lintegral_exp_neg_mul_transitionKernel {b r t : ℝ} (hb : 0 < b) (ht : 
   field_simp
   ring
 
-/-- **The Laplace transform of the transition kernel**: for `t ≥ 0` and `u ≥ 0`,
+/-- **The Laplace transform of the transition kernel**: for `b > 0`, `t ≥ 0` and `u ≥ 0`,
 `∫ e^{-u y} κ_t(x)(dy) = exp (-x v_t(u))`, with `v_t(u) = u e^{r t} / (1 + b u g_t)`. -/
 theorem integral_exp_neg_mul_transitionKernel {b r t : ℝ} (hb : 0 < b) (ht : 0 ≤ t)
     (x : ℝ≥0) {u : ℝ} (hu : 0 ≤ u) :
@@ -222,7 +226,7 @@ theorem integral_exp_neg_mul_transitionKernel {b r t : ℝ} (hb : 0 < b) (ht : 0
       ENNReal.toReal_ofReal (exp_pos _).le]
   · simp [transitionKernel, mul_comm]
 
-/-- Each `κ_t(x)` is a probability measure. -/
+/-- For `b > 0`, each `κ_t(x)` is a probability measure. -/
 theorem isProbabilityMeasure_transitionKernel {b : ℝ} (hb : 0 < b) (r t : ℝ) (x : ℝ≥0) :
     IsProbabilityMeasure (transitionKernel b r t x) := by
   rcases lt_or_ge 0 t with ht | ht
@@ -256,9 +260,9 @@ theorem hasDerivAt_laplaceExponent_zero (b r u : ℝ) :
   simp
   ring
 
-/-- **The generator on exponentials**: for `u ≥ 0`, the generator sends `y ↦ e^{-u y}` to
-`x ↦ x ψ(u) e^{-u x}` with `ψ(u) = b u² - r u`, the generator of a CSBP with branching mechanism
-`ψ` on exponentials. -/
+/-- **The generator on exponentials**: for `b > 0` and `u ≥ 0`, the generator sends
+`y ↦ e^{-u y}` to `x ↦ x ψ(u) e^{-u x}` with `ψ(u) = b u² - r u`, the generator of a CSBP with
+branching mechanism `ψ` on exponentials. -/
 theorem hasPointwiseGenerator_exp_neg_mul {b r : ℝ} (hb : 0 < b) {u : ℝ} (hu : 0 ≤ u) :
     HasPointwiseGenerator b r (fun y => exp (-(u * y)))
       fun x => x * (b * u ^ 2 - r * u) * exp (-(u * x)) := by
@@ -273,7 +277,8 @@ theorem hasPointwiseGenerator_exp_neg_mul {b r : ℝ} (hb : 0 < b) {u : ℝ} (hu
   · exact integral_exp_neg_mul_transitionKernel hb ht x hu
   · exact integral_exp_neg_mul_transitionKernel hb le_rfl x hu
 
-/-- The semigroup fixes constants, `P_t a = a`, so the generator sends them to `0`. -/
+/-- For `b > 0`, the semigroup fixes constants, `P_t a = a`, so the generator sends them to
+`0`. -/
 theorem hasPointwiseGenerator_const {b : ℝ} (hb : 0 < b) (r a : ℝ) :
     HasPointwiseGenerator b r (fun _ => a) fun _ => 0 := by
   intro x

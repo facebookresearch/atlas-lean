@@ -56,7 +56,7 @@ open scoped ENNReal NNReal
 
 namespace WantedExt.Biology.PopulationGenetics.Coalescent.NestedKingmanCoagulationTransportWanted
 
-open MathlibExt.Biology.PopulationGenetics.Coalescent.NestedKingman
+open Domains.Biology.PopulationGenetics.Coalescent.NestedKingman
 open MathlibExt.Analysis.PDE.CoagulationTransport
 open MathlibExt.Probability.FellerBranchingDiffusion
 
