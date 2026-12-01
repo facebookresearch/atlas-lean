@@ -88,7 +88,8 @@ noncomputable def normalized : Matrix V V ℝ := invSqrtDegree A * laplacian A *
 degrees it is the random-walk Laplacian; a zero degree gives a zero row under real division. -/
 noncomputable def randomWalk : Matrix V V ℝ := diagonal (fun v => (degree A v)⁻¹) * laplacian A
 
-/-- The Euclidean vector with coordinates `√dᵥ * g v`, where `dᵥ` is the row sum at vertex `v`. -/
+/-- On a finite vertex set, the Euclidean vector with coordinates `√dᵥ * g v`, where `dᵥ` is the
+row sum at vertex `v`. -/
 noncomputable def scaled (g : V → ℝ) : EuclideanSpace ℝ V :=
   WithLp.toLp 2 fun v => √(degree A v) * g v
 
@@ -145,27 +146,28 @@ theorem scaled_quadratic (hd : ∀ v, 0 < degree A v) (g : V → ℝ) :
     Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, invSqrtDegree, diagonal_transpose]
   rw [← invSqrtDegree, unscale_scaled A hd]
 
-/-- For symmetric adjacency with positive degrees, the normalized Laplacian annihilates `D^(1/2)
-1`. The kernel need not be one-dimensional. -/
+/-- For symmetric adjacency on a finite vertex set with positive degrees, the normalized
+Laplacian annihilates `D^(1/2) 1`. The kernel need not be one-dimensional. -/
 theorem normalized_mulVec_scaled_one (hA : A.IsSymm) (hd : ∀ v, 0 < degree A v) :
     normalized A *ᵥ ⇑(scaled A 1) = 0 := by
   rw [normalized, ← Matrix.mulVec_mulVec, unscale_scaled A hd, ← Matrix.mulVec_mulVec,
     laplacian_eq_endpoint A hA, EndpointMapMultigraph.laplacian_mulVec_one, Matrix.mulVec_zero]
 
-/-- The degree-weighted mean is `(∑ v, dᵥ * g v) / (∑ v, dᵥ)`. The denominator is positive for a
-nonempty vertex set with positive degrees; division returns zero when the denominator is zero. -/
+/-- On a finite vertex set, the degree-weighted mean is `(∑ v, dᵥ * g v) / (∑ v, dᵥ)`. The
+denominator is positive for a nonempty vertex set with positive degrees; division returns zero
+when the denominator is zero. -/
 noncomputable def mean (g : V → ℝ) : ℝ := (∑ v, degree A v * g v) / ∑ v, degree A v
 
-/-- The centered signal takes the value `g v − mean A g` at each vertex `v`, subtracting the
-same degree-weighted mean at every vertex. -/
+/-- On a finite vertex set, the centered signal takes the value `g v − mean A g` at each vertex
+`v`, subtracting the same degree-weighted mean at every vertex. -/
 noncomputable def centered (g : V → ℝ) (v : V) : ℝ := g v - mean A g
 
-/-- The unnormalized degree-weighted variance is `∑ v, dᵥ * (g v − mean A g)²`, with no division
-by the total degree. -/
+/-- On a finite vertex set, the unnormalized degree-weighted variance is
+`∑ v, dᵥ * (g v − mean A g)²`, with no division by the total degree. -/
 noncomputable def variance (g : V → ℝ) : ℝ := ∑ v, degree A v * centered A g v ^ 2
 
 omit [DecidableEq V] in
-/-- On a nonempty vertex set with positive degrees, the scaled, degree-centered signal is
+/-- On a finite nonempty vertex set with positive degrees, the scaled, degree-centered signal is
 orthogonal to the scaled constant vector `D^(1/2) 1`. -/
 theorem inner_scaled_centered_one [Nonempty V] (hd : ∀ v, 0 < degree A v) (g : V → ℝ) :
     ⟪scaled A (centered A g), scaled A 1⟫_ℝ = 0 := by
@@ -177,8 +179,8 @@ theorem inner_scaled_centered_one [Nonempty V] (hd : ∀ v, 0 < degree A v) (g :
   ring
 
 omit [DecidableEq V] in
-/-- On a nonempty vertex set with positive degrees, the degree-weighted variance is zero if and
-only if there is one constant value of the signal on all vertices. -/
+/-- On a finite nonempty vertex set with positive degrees, the degree-weighted variance is zero
+if and only if there is one constant value of the signal on all vertices. -/
 theorem variance_eq_zero_iff [Nonempty V] (hd : ∀ v, 0 < degree A v) (g : V → ℝ) :
     variance A g = 0 ↔ ∃ c : ℝ, ∀ v, g v = c := by
   constructor
@@ -193,8 +195,8 @@ theorem variance_eq_zero_iff [Nonempty V] (hd : ∀ v, 0 < degree A v) (g : V �
     simp [variance, centered, mean, hc, ← Finset.sum_mul, hvol.ne']
 
 /-- The Rayleigh quotient of the normalized Laplacian at `D^(1/2) g`. As in Mathlib, real
-division totalizes the formula at zero; the Rayleigh quotient of a signal refers to `g ≠ 0`
-on a graph with positive degrees. -/
+division totalizes the formula at zero; the Rayleigh quotient of a signal refers to `g ≠ 0` on a
+finite graph with positive degrees. -/
 noncomputable def rayleigh (g : V → ℝ) : ℝ :=
   (normalized A).toEuclideanLin.toContinuousLinearMap.rayleighQuotient (scaled A g)
 
@@ -211,15 +213,16 @@ theorem rayleigh_eq_edgeEnergy (hA : A.IsSymm) (hd : ∀ v, 0 < degree A v) (g :
     rayleigh A g = edgeEnergy A g / ∑ v, degree A v * g v ^ 2 := by
   rw [rayleigh_eq_dot A hd, quadratic_eq_edgeEnergy A hA]
 
-/-- When the degree-weighted variance is positive, the Laplacian score is `some` of the
-normalized Rayleigh quotient of the degree-centered signal after degree scaling. When the
-variance is nonpositive the result is `none`, not a score of zero. -/
+/-- On a finite vertex set, a signal with positive degree-weighted variance has Laplacian score
+`some` of the normalized Rayleigh quotient of the degree-centered signal after degree scaling.
+When the variance is nonpositive the result is `none`, not a score of zero. -/
 noncomputable def laplacianScore (g : V → ℝ) : Option ℝ :=
   if 0 < variance A g then some (rayleigh A (centered A g)) else none
 
-/-- For symmetric adjacency with positive degrees and a signal of positive degree-weighted
-variance, the Laplacian score is `some (edgeEnergy A g / variance A g)`. The energy uses the
-original signal, not its centered version. -/
+/-- For symmetric adjacency on a finite vertex set with positive degrees, and a signal of
+positive degree-weighted variance, the Laplacian score is
+`some (edgeEnergy A g / variance A g)`. The energy uses the original signal, not its centered
+version. -/
 theorem laplacianScore_eq (hA : A.IsSymm) (hd : ∀ v, 0 < degree A v) (g : V → ℝ)
     (hg : 0 < variance A g) : laplacianScore A g = some (edgeEnergy A g / variance A g) := by
   simp only [laplacianScore, hg, ↓reduceIte, Option.some.injEq]
@@ -235,17 +238,17 @@ private theorem scaled_ne_zero (hd : ∀ v, 0 < degree A v) {g : V → ℝ} (hg 
   have hv := congrArg (fun x : EuclideanSpace ℝ V => x v) h
   exact (mul_eq_zero.mp hv).resolve_left (Real.sqrt_pos.mpr (hd v)).ne'
 
-/-- For symmetric adjacency, the signed eigenscore is the inner product of the scaled signal
-`D^(1/2) g` with unit mode `i` of the normalized Laplacian divided by the scaled signal's norm.
-The orthonormal basis is indexed by decreasing eigenvalue. A zero scaled signal gives zero by
-totalized division, not a geometric alignment. -/
+/-- For symmetric adjacency on a finite vertex set, the signed eigenscore is the inner product
+of the scaled signal `D^(1/2) g` with unit mode `i` of the normalized Laplacian divided by the
+scaled signal's norm. The orthonormal basis is indexed by decreasing eigenvalue. A zero scaled
+signal gives zero by totalized division, not a geometric alignment. -/
 noncomputable def eigenscore (hA : A.IsSymm) (g : V → ℝ) (i : Fin (Fintype.card V)) : ℝ :=
   ⟪(normalized_symmetric A hA).eigenvectorBasis finrank_euclideanSpace i, scaled A g⟫_ℝ /
     ‖scaled A g‖
 
-/-- For symmetric adjacency, the signed eigenscore equals the cosine of the angle between
-`D^(1/2) g` and the corresponding unit eigenvector. At a zero scaled signal the equality uses
-the totalized angle and quotient conventions. -/
+/-- For symmetric adjacency on a finite vertex set, the signed eigenscore equals the cosine of
+the angle between `D^(1/2) g` and the corresponding unit eigenvector. At a zero scaled signal
+the equality uses the totalized angle and quotient conventions. -/
 theorem eigenscore_eq_cos_angle (hA : A.IsSymm) (g : V → ℝ) (i : Fin (Fintype.card V)) :
     eigenscore A hA g i = Real.cos (InnerProductGeometry.angle (scaled A g)
       ((normalized_symmetric A hA).eigenvectorBasis finrank_euclideanSpace i)) := by
@@ -253,16 +256,17 @@ theorem eigenscore_eq_cos_angle (hA : A.IsSymm) (g : V → ℝ) (i : Fin (Fintyp
   change ⟪b i, scaled A g⟫_ℝ / _ = Real.cos (InnerProductGeometry.angle _ (b i))
   rw [InnerProductGeometry.cos_angle, b.orthonormal.1 i, mul_one, real_inner_comm]
 
-/-- For symmetric adjacency with positive degrees and a nonzero signal `g`, the squared
-eigenscores sum to one over all modes of the normalized Laplacian. -/
+/-- For symmetric adjacency on a finite vertex set with positive degrees and a nonzero signal
+`g`, the squared eigenscores sum to one over all modes of the normalized Laplacian. -/
 theorem sum_eigenscore_sq (hA : A.IsSymm) (hd : ∀ v, 0 < degree A v) {g : V → ℝ} (hg : g ≠ 0) :
     ∑ i, eigenscore A hA g i ^ 2 = 1 := by
   simp only [eigenscore, div_pow, ← Finset.sum_div, OrthonormalBasis.sum_sq_inner_right]
   exact div_self (pow_ne_zero _ (norm_ne_zero_iff.mpr (scaled_ne_zero A hd hg)))
 
-/-- For symmetric adjacency, the normalized Rayleigh quotient at the scaled signal equals `∑ i,
-λᵢ * eigenscoreᵢ(g)²`. The weights form a distribution for positive degrees and a nonzero signal
-by `sum_eigenscore_sq`; at a zero scaled signal the equality is totalized. -/
+/-- For symmetric adjacency on a finite vertex set, the normalized Rayleigh quotient at the
+scaled signal equals `∑ i, λᵢ * eigenscoreᵢ(g)²`. The weights form a distribution for positive
+degrees and a nonzero signal by `sum_eigenscore_sq`; at a zero scaled signal the equality is
+totalized. -/
 theorem rayleigh_eq_sum_eigenscore (hA : A.IsSymm) (g : V → ℝ) :
     rayleigh A g = ∑ i, (normalized_symmetric A hA).eigenvalues finrank_euclideanSpace i *
       eigenscore A hA g i ^ 2 := by
@@ -274,9 +278,10 @@ theorem rayleigh_eq_sum_eigenscore (hA : A.IsSymm) (g : V → ℝ) :
   simpa [MathlibExt.Analysis.InnerProductSpace.CourantFischer.rayleighForm,
     ContinuousLinearMap.reApplyInnerSelf_apply] using hex
 
-/-- For symmetric adjacency with positive degrees and a signal of positive degree-weighted
-variance, the Laplacian score is `some` of an average of the normalized Laplacian's eigenvalues.
-The weights are the squared eigenscores of the degree-centered signal and sum to one. -/
+/-- For symmetric adjacency on a finite vertex set with positive degrees, and a signal of
+positive degree-weighted variance, the Laplacian score is `some` of an average of the normalized
+Laplacian's eigenvalues. The weights are the squared eigenscores of the degree-centered signal
+and sum to one. -/
 theorem laplacianScore_decomposition (hA : A.IsSymm) (hd : ∀ v, 0 < degree A v) (g : V → ℝ)
     (hg : 0 < variance A g) :
     laplacianScore A g = some (∑ i,
@@ -322,8 +327,9 @@ theorem edgeEnergy_bounds (hA : A.IsSymm) (hw : ∀ u v, 0 ≤ A u v) (g : V →
   unfold edgeEnergy
   linarith
 
-/-- For symmetric adjacency with nonnegative weights and positive degrees, every eigenvalue of
-the normalized Laplacian lies in `[0,2]`. The graph need not be connected. -/
+/-- For symmetric adjacency on a finite vertex set with nonnegative weights and positive
+degrees, every eigenvalue of the normalized Laplacian lies in `[0,2]`. The graph need not be
+connected. -/
 theorem eigenvalues_mem_Icc (hA : A.IsSymm) (hw : ∀ u v, 0 ≤ A u v) (hd : ∀ v, 0 < degree A v)
     (i : Fin (Fintype.card V)) :
     (normalized_symmetric A hA).eigenvalues finrank_euclideanSpace i ∈ Set.Icc (0 : ℝ) 2 := by
@@ -350,8 +356,9 @@ theorem eigenvalues_mem_Icc (hA : A.IsSymm) (hw : ∀ u v, 0 ≤ A u v) (hd : �
   have h := edgeEnergy_bounds A hA hw g
   simpa [hnum, ← hden] using h
 
-/-- For symmetric adjacency on a nonempty vertex set with positive degrees, zero occurs among
-the eigenvalues of the normalized Laplacian. This does not assert that the zero mode is unique. -/
+/-- For symmetric adjacency on a finite nonempty vertex set with positive degrees, zero occurs
+among the eigenvalues of the normalized Laplacian. This does not assert that the zero mode is
+unique. -/
 theorem exists_eigenvalue_zero [Nonempty V] (hA : A.IsSymm) (hd : ∀ v, 0 < degree A v) :
     ∃ i, (normalized_symmetric A hA).eigenvalues finrank_euclideanSpace i = 0 := by
   let hT := normalized_symmetric A hA
@@ -398,8 +405,9 @@ theorem rayleigh_eq_degree_quotient (hd : ∀ v, 0 < degree A v) (g : V → ℝ)
   simp only [dotProduct, mulVec_diagonal]
   exact Finset.sum_congr rfl fun v _ => by ring
 
-/-- For symmetric adjacency on a nonempty vertex set with positive degrees, replacing `g v` by
-`a * g v + c` for constants `a ≠ 0` and `c` preserves the Laplacian score, including `none`. -/
+/-- For symmetric adjacency on a finite nonempty vertex set with positive degrees, replacing
+`g v` by `a * g v + c` for constants `a ≠ 0` and `c` preserves the Laplacian score, including
+`none`. -/
 theorem laplacianScore_affine [Nonempty V] (hA : A.IsSymm) (hd : ∀ v, 0 < degree A v)
     (g : V → ℝ) {a : ℝ} (ha : a ≠ 0) (c : ℝ) :
     laplacianScore A (fun v => a * g v + c) = laplacianScore A g := by
