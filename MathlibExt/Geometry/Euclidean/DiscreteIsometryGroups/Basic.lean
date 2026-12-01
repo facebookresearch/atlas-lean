@@ -18,9 +18,11 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 /-!
 # Discrete groups of Euclidean isometries: first properties
 
-Let `E` be a finite-dimensional real inner product space, and give the group `E ≃ᵃⁱ[ℝ] E` of its
-affine isometries the topology of `MathlibExt.Geometry.Euclidean.AffineIsometryGroup`. An affine
-isometry is `x ↦ f 0 + A x` for a linear isometry `A`, its linear part.
+Let `E` be a real normed space, and give the group `E ≃ᵃⁱ[ℝ] E` of its affine isometries the
+topology of `MathlibExt.Geometry.Euclidean.AffineIsometryGroup`. An affine isometry is
+`x ↦ f 0 + A x` for a linear isometry `A`, its linear part. The translations, the linear parts and
+the fixed point of a finite group are treated in any real normed space; the other results assume
+that `E` is a finite-dimensional real inner product space.
 
 * `AffineIsometryEquiv.constVAddHom`: the translations, as a homomorphism
   `Multiplicative E →* E ≃ᵃⁱ[ℝ] E`; `AffineIsometryEquiv.linearIsometryEquivHom`: the linear part,
@@ -38,8 +40,8 @@ isometry is `x ↦ f 0 + A x` for a linear isometry `A`, its linear part.
   `A - 1` is the orthogonal complement of the vectors fixed by `A`.
 * `AffineIsometryEquiv.commute_of_commute_linearIsometryEquiv`: in a discrete group, two elements
   whose linear parts commute and are within `1` of the identity commute.
-* `AffineIsometryEquiv.exists_forall_mem_apply_eq`: a finite group of affine isometries fixes a
-  point, namely the centroid of an orbit.
+* `AffineIsometryEquiv.exists_forall_mem_apply_eq`: a finite group of affine isometries of a real
+  normed space fixes a point, namely the centroid of an orbit.
 
 That a group containing a discrete subgroup of finite index is discrete is Mathlib's
 `Subgroup.discreteTopology_iff_of_finiteIndex`.
@@ -47,7 +49,7 @@ That a group containing a discrete subgroup of finite index is discrete is Mathl
 ## References
 
 * J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, Graduate Texts in Mathematics 149,
-  Springer, Chapter 5, §5.4 (discrete Euclidean groups).
+  3rd ed., Springer, 2019, §5.4 (discrete Euclidean groups).
 * Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
@@ -69,10 +71,10 @@ theorem inner_sub_self_eq_zero (A : E ≃ₗᵢ[ℝ] E) {w : E} (hw : A w = w) (
 /-- For a linear isometry `A` of a finite-dimensional real inner product space, the range of
 `A - 1` is the orthogonal complement of its kernel, the space of vectors fixed by `A`. -/
 theorem range_sub_one_eq_orthogonal_ker [FiniteDimensional ℝ E] (A : E ≃ₗᵢ[ℝ] E) :
-    LinearMap.range ((A : E →ₗ[ℝ] E) - LinearMap.id) =
-      (LinearMap.ker ((A : E →ₗ[ℝ] E) - LinearMap.id))ᗮ := by
-  have hle : LinearMap.range ((A : E →ₗ[ℝ] E) - LinearMap.id) ≤
-      (LinearMap.ker ((A : E →ₗ[ℝ] E) - LinearMap.id))ᗮ := by
+    LinearMap.range ((A : E →ₗ[ℝ] E) - 1) =
+      (LinearMap.ker ((A : E →ₗ[ℝ] E) - 1))ᗮ := by
+  have hle : LinearMap.range ((A : E →ₗ[ℝ] E) - 1) ≤
+      (LinearMap.ker ((A : E →ₗ[ℝ] E) - 1))ᗮ := by
     rintro _ ⟨v, rfl⟩
     rw [Submodule.mem_orthogonal]
     intro w hw
@@ -82,16 +84,18 @@ theorem range_sub_one_eq_orthogonal_ker [FiniteDimensional ℝ E] (A : E ≃ₗ�
     change inner ℝ w (A v - v) = 0
     exact inner_sub_self_eq_zero A hw' v
   refine Submodule.eq_of_le_of_finrank_eq hle ?_
-  have h1 := LinearMap.finrank_range_add_finrank_ker ((A : E →ₗ[ℝ] E) - LinearMap.id)
+  have h1 := LinearMap.finrank_range_add_finrank_ker ((A : E →ₗ[ℝ] E) - 1)
   have h2 := Submodule.finrank_add_finrank_orthogonal
-    (LinearMap.ker ((A : E →ₗ[ℝ] E) - LinearMap.id))
+    (LinearMap.ker ((A : E →ₗ[ℝ] E) - 1))
   omega
 
 end LinearIsometryEquiv
 
 namespace AffineIsometryEquiv
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+section NormedSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### Translations and linear parts -/
 
@@ -155,6 +159,31 @@ theorem mul_constVAdd_mul_inv (f : E ≃ᵃⁱ[ℝ] E) (v : E) :
   rw [vadd_eq_add, vadd_eq_add, apply_symm_apply] at h
   exact h
 
+/-- A finite group of affine isometries of a real normed space fixes a point: the centroid
+of the orbit of `0`. -/
+theorem exists_forall_mem_apply_eq (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)) [Finite Γ] :
+    ∃ a : E, ∀ f ∈ Γ, f a = a := by
+  classical
+  have := Fintype.ofFinite Γ
+  set S : E := ∑ g : Γ, (g : E ≃ᵃⁱ[ℝ] E) 0
+  refine ⟨(Fintype.card Γ : ℝ)⁻¹ • S, fun f hf ↦ ?_⟩
+  have hcard : (Fintype.card Γ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
+  -- Left multiplication by `f` permutes `Γ`.
+  have hre : ∑ g : Γ, f ((g : E ≃ᵃⁱ[ℝ] E) 0) = S :=
+    Fintype.sum_equiv (Equiv.mulLeft (⟨f, hf⟩ : Γ)) _ _ fun _ ↦ rfl
+  have hsum : ∑ g : Γ, f ((g : E ≃ᵃⁱ[ℝ] E) 0) =
+      Fintype.card Γ • f 0 + f.linearIsometryEquiv S := by
+    rw [Finset.sum_congr rfl fun g _ ↦ apply_eq_add f _, Finset.sum_add_distrib,
+      Finset.sum_const, Finset.card_univ, map_sum]
+  have key : S = Fintype.card Γ • f 0 + f.linearIsometryEquiv S := hre.symm.trans hsum
+  rw [apply_eq_add f, map_smul]
+  conv_rhs => rw [key]
+  rw [smul_add, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, inv_mul_cancel₀ hcard, one_smul]
+
+end NormedSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
 /-! ### Fixed points and translated lines -/
 
 /-- An affine isometry of a finite-dimensional real inner product space has no fixed point if and
@@ -162,7 +191,7 @@ only if it translates a line `t ↦ y + t • b`, with `b ≠ 0`, along itself b
 theorem forall_ne_iff_exists_line [FiniteDimensional ℝ E] (f : E ≃ᵃⁱ[ℝ] E) :
     (∀ x, f x ≠ x) ↔ ∃ y b : E, b ≠ 0 ∧ ∀ t : ℝ, f (y + t • b) = y + (t + 1) • b := by
   set A := f.linearIsometryEquiv
-  set K := LinearMap.ker ((A : E →ₗ[ℝ] E) - LinearMap.id)
+  set K := LinearMap.ker ((A : E →ₗ[ℝ] E) - 1)
   constructor
   · intro hf
     -- Split `f 0 = b + w` with `A b = b` and `w` in the range of `A - 1`.
@@ -370,26 +399,5 @@ theorem commute_of_commute_linearIsometryEquiv [FiniteDimensional ℝ E]
   have : φ * ψ * φ⁻¹ * ψ⁻¹ = 1 := hcomm
   rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at this
   exact this
-
-/-- A finite group of affine isometries of a real inner product space fixes a point: the centroid
-of the orbit of `0`. -/
-theorem exists_forall_mem_apply_eq (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)) [Finite Γ] :
-    ∃ a : E, ∀ f ∈ Γ, f a = a := by
-  classical
-  have := Fintype.ofFinite Γ
-  set S : E := ∑ g : Γ, (g : E ≃ᵃⁱ[ℝ] E) 0
-  refine ⟨(Fintype.card Γ : ℝ)⁻¹ • S, fun f hf ↦ ?_⟩
-  have hcard : (Fintype.card Γ : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  -- Left multiplication by `f` permutes `Γ`.
-  have hre : ∑ g : Γ, f ((g : E ≃ᵃⁱ[ℝ] E) 0) = S :=
-    Fintype.sum_equiv (Equiv.mulLeft (⟨f, hf⟩ : Γ)) _ _ fun _ ↦ rfl
-  have hsum : ∑ g : Γ, f ((g : E ≃ᵃⁱ[ℝ] E) 0) =
-      Fintype.card Γ • f 0 + f.linearIsometryEquiv S := by
-    rw [Finset.sum_congr rfl fun g _ ↦ apply_eq_add f _, Finset.sum_add_distrib,
-      Finset.sum_const, Finset.card_univ, map_sum]
-  have key : S = Fintype.card Γ • f 0 + f.linearIsometryEquiv S := hre.symm.trans hsum
-  rw [apply_eq_add f, map_smul]
-  conv_rhs => rw [key]
-  rw [smul_add, ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, inv_mul_cancel₀ hcard, one_smul]
 
 end AffineIsometryEquiv
