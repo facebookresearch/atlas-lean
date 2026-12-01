@@ -18,4 +18,4 @@ Each 2-break changes the number of cycles in a best decomposition by at most one
 
 ## Sources
 
-- Pijus Simonaitis, Annie Chateau and Krister M. Swenson, "A framework for cost-constrained genome rearrangement under Double Cut and Join", *Algorithms for Molecular Biology* 14:15 (2019), Lemma 1, Lemma 3, Theorems 1–2 (<https://doi.org/10.1186/s13015-019-0150-y>; preprint arXiv:1802.07515, Sections 2–3).
+- Pijus Simonaitis, Annie Chateau and Krister M. Swenson, "A general framework for genome rearrangement with biological constraints", *Algorithms for Molecular Biology* 14:15 (2019), Lemma 1, Lemma 3, Theorems 1–2 (<https://doi.org/10.1186/s13015-019-0149-4>; preprint "A framework for cost-constrained genome rearrangement under Double Cut and Join", arXiv:1802.07515, Sections 2–3).

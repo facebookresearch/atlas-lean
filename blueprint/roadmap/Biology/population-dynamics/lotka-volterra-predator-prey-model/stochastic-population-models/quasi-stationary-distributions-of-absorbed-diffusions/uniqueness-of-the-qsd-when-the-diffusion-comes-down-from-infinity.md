@@ -24,4 +24,4 @@ Strong dissipativity at infinity gives, for every $\lambda>0$, a box $B^+_{R(\la
 
 ## Sources
 
-- Alexandru Hening, Weiwei Qi, Zhongwei Shen and Yingfei Yi, "Quasi-stationary distributions of multi-dimensional diffusion processes", arXiv:2102.05785 (2021), Theorem B, assumption (H4) and the definition of $T_R$ after it, and Section 6 (applications), <https://doi.org/10.48550/arXiv.2102.05785>.
+- Alexandru Hening, Weiwei Qi, Zhongwei Shen and Yingfei Yi, "Quasi-stationary distributions of multi-dimensional diffusion processes", arXiv:2102.05785 (2021), Theorem B, assumption (H4) and the definition of $T_R$ after it, and Section 6 (applications), <https://doi.org/10.48550/arXiv.2102.05785> (published as "Quasi-Stationary Distributions of Absorbed Singular Diffusion Processes in Higher Dimensions", *J. Dyn. Differ. Equ.* (2026)).
