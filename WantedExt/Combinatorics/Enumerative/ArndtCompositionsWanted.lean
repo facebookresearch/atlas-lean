@@ -46,6 +46,7 @@ public import MathlibExt.Combinatorics.Enumerative.ColoredArndt
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndtTotal
 public import MathlibExt.Combinatorics.Enumerative.NarayanaSequence
 public import MathlibExt.NumberTheory.PadovanSequence
+public import MathlibExt.Combinatorics.Enumerative.ArndtUnrestrictedGF
 
 open scoped MvPowerSeries.WithPiTopology
 
@@ -53,23 +54,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Generating function of all Arndt compositions.** Let $A(x, y)$ be the formal power series
-in $x$ over $\mathbb{Z}[y]$ whose coefficient of $x^n y^k$ is the number of Arndt compositions of
-$n$ with $k$ parts. Then
-$$A(x, y) \left((1 - x)(1 - x^2) - y^2 x^3\right) = (1 - x + xy)(1 - x^2).$$
-
-Equivalently, $A(x, y) = (1 + xy/(1 - x)) \sum_{m \ge 0} y^{2m} x^{3m} / (x; x)_2^m$ with
-$(x; x)_2 = (1 - x)(1 - x^2)$.
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Theorem 9 (`jis-2025-25.3.6-thm-9`). -/
-public theorem_wanted arndtGF_univ_mul :
-    arndtGF (fun _ => True) *
-        ((1 - PowerSeries.X) * (1 - PowerSeries.X ^ 2) -
-          PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ 3) =
-      (1 - PowerSeries.X + PowerSeries.C Polynomial.X * PowerSeries.X) *
-        (1 - PowerSeries.X ^ 2)
 
 /-- **Arndt compositions with a given number of parts as a sum of products.** For all natural
 numbers $n$ and $\ell$, the number of Arndt compositions of $n$ with $2\ell$ parts is
