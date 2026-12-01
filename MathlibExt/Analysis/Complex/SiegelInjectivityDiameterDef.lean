@@ -14,15 +14,18 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # The injectivity diameter of a period matrix
 
-For a complex `g × g` matrix `τ = X + iY` (`X = Re τ`, `Y = Im τ` entrywise), the lattice
+For a complex `g × g` matrix `τ = X + iY` (`X = Re τ`, `Y = Im τ` entrywise), the subgroup
 `Λ_τ = ℤ^g + τ ℤ^g ⊂ ℂ^g` and the Riemann form `H_τ(z, w) = ᵗz Y⁻¹ w̄` (`Siegel.riemannForm`),
 `Siegel.injectivityDiameter τ` is
 
 `ρ(τ) = inf_{(m, n) ∈ ℤ^g × ℤ^g, (m, n) ≠ (0, 0)} √(Re H_τ(τ n + m, τ n + m))`,
 
-the infimum over the nonzero lattice vectors `γ = m + τ n` of `√H_τ(γ, γ)`. For `τ` in the Siegel
-upper half space, `H_τ(γ, γ)` is a positive real number (`Siegel.riemannForm_pos`), and
-`Siegel.injectivityDiameter_eq_iInf_sqrt_quadForm` writes it in coordinates:
+for any matrix `τ` the infimum over the nonzero integer pairs `(m, n)`. When
+`τ ∈ Siegel.upperHalfSpace g`, these pairs index exactly the nonzero periods `γ = m + τ n` in
+`Λ_τ` (if `m + τ n = 0`, the imaginary part gives `Y n = 0`, so `n = 0`, then `m = 0`), and
+`ρ(τ)` is the infimum of `√H_τ(γ, γ)` over them; `H_τ(γ, γ)` is then a positive real number
+(`Siegel.riemannForm_pos`), and `Siegel.injectivityDiameter_eq_iInf_sqrt_quadForm` writes it in
+coordinates:
 
 `Re H_τ(m + τ n, m + τ n) = ᵗ(m + X n) Y⁻¹ (m + X n) + ᵗn Y n`,
 
@@ -42,8 +45,10 @@ namespace Siegel
 
 variable {g : ℕ}
 
--- The injectivity diameter `ρ(τ) = inf √(Re H_τ(γ, γ))` of `τ`, the infimum over the nonzero
--- lattice vectors `γ = τ n + m` of `Λ_τ = ℤ^g + τ ℤ^g`, indexed by the nonzero pairs `(m, n)`.
+-- The injectivity diameter `ρ(τ) = inf √(Re H_τ(γ, γ))` of `τ`, for any matrix the infimum over
+-- the nonzero integer pairs `(m, n)` of the values at `γ = τ n + m ∈ Λ_τ = ℤ^g + τ ℤ^g`. When
+-- `τ ∈ Siegel.upperHalfSpace g`, these pairs index exactly the nonzero periods `γ` (the
+-- imaginary part of `τ n + m = 0` gives `Y n = 0`, so `n = 0`, then `m = 0`).
 -- The lattice vector is written `τ n + m` as in `Siegel.im_riemannForm_lattice`.
 @[expose] public noncomputable def injectivityDiameter (τ : Matrix (Fin g) (Fin g) ℂ) : ℝ :=
   ⨅ mn : {mn : (Fin g → ℤ) × (Fin g → ℤ) // mn ≠ 0},
