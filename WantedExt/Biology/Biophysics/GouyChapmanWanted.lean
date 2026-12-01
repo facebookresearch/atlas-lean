@@ -45,6 +45,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Biology.Biophysics.GouyChapman
+public import Domains.Biology.Biophysics.GouyChapmanRescaling
 public import MathlibExt.Analysis.SpecialFunctions.GouyChapmanBridge
 
 @[expose] public section
@@ -97,27 +98,6 @@ public theorem_wanted surface_potential_identities :
     (∀ Φ₀ : ℝ, Real.exp (-Φ₀ / 2) = (1 - Real.tanh (Φ₀ / 4)) / (1 + Real.tanh (Φ₀ / 4))) ∧
       ∀ g : ℝ, 0 < g → (1 - g) / (1 + g) = -Real.tanh (Real.log g / 2)
 
-/-- **Reduction to the dimensionless equation** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`
-and `λ = λ_D`, if on `[0, ∞)` `ψ` has within-derivative `ψ'` and `ψ'` has within-derivative
-`(2 e C₀ / ε) sinh(e ψ(x) / (k_B T))`, then on `[0, ∞)` the rescaled potential
-`Φ(X) = e ψ(λ X) / (k_B T)` has within-derivative `Φ'(X) = e λ ψ'(λ X) / (k_B T)` and `Φ'` has
-within-derivative `sinh Φ(X)`; conversely, if for some `λ > 0` such a `ψ` with `ψ(x₁) ≠ 0` at
-some `x₁ ≥ 0` makes `Φ'` have within-derivative `sinh Φ` on `[0, ∞)`, then `λ = λ_D`.
-
-Source: Tokmakoff, Section 6.7. -/
-public theorem_wanted reduced_equation_iff_debye (e ε kB T C₀ : ℝ) (he : 0 < e) (hε : 0 < ε)
-    (hkB : 0 < kB) (hT : 0 < T) (hC : 0 < C₀) (ψ ψ' : ℝ → ℝ)
-    (hψ : ∀ x, 0 ≤ x → HasDerivWithinAt ψ (ψ' x) (Ici 0) x ∧
-      HasDerivWithinAt ψ' (2 * e * C₀ / ε * Real.sinh (e * ψ x / (kB * T))) (Ici 0) x) :
-    (∀ X, 0 ≤ X →
-      HasDerivWithinAt (fun X => e * ψ (debye e ε kB T C₀ * X) / (kB * T))
-        (e * debye e ε kB T C₀ * ψ' (debye e ε kB T C₀ * X) / (kB * T)) (Ici 0) X ∧
-      HasDerivWithinAt (fun X => e * debye e ε kB T C₀ * ψ' (debye e ε kB T C₀ * X) / (kB * T))
-        (Real.sinh (e * ψ (debye e ε kB T C₀ * X) / (kB * T))) (Ici 0) X) ∧
-      ∀ lam : ℝ, 0 < lam → (∃ x₁, 0 ≤ x₁ ∧ ψ x₁ ≠ 0) →
-        (∀ X, 0 ≤ X → HasDerivWithinAt (fun X => e * lam * ψ' (lam * X) / (kB * T))
-          (Real.sinh (e * ψ (lam * X) / (kB * T))) (Ici 0) X) →
-        lam = debye e ε kB T C₀
 
 /-- **The printed branch for positive charge** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`
 and `σ > 0`, with `h = 4π ℓ_B σ λ_D / e` and `a = x₀ / λ_D > 0`,
