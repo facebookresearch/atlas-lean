@@ -4,3 +4,5 @@ Summary methods that estimate the species tree as the tree sharing the most quar
 
 - [Quartets shared by two tripartitions](tripartition-shared-quartet-count.md)
 - [Constrained dynamic programming for the weighted quartet score](constrained-dynamic-programming-for-weighted-quartet-score.md)
+- [SVD quartet score](svd-quartet-score.md)
+- [Flattening rank under the multispecies coalescent](flattening-rank-under-the-multispecies-coalescent.md)

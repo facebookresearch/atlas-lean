@@ -12,7 +12,7 @@ for the resulting site-pattern distribution $P$. A split $L_1 \mid L_2$ of the f
 
 ## Depends on
 
-- [Edge flattenings of the general Markov model have rank at most the number of states](../../phylogenetics/phylogenetic-invariants/flattening-rank-bound-for-the-general-markov-model.md)
+- [Edge flattenings of the general Markov model have rank at most the number of states](../../phylogenetic-invariants/flattening-rank-bound-for-the-general-markov-model.md)
 
 ## Expansion
 
