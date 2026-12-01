@@ -113,6 +113,50 @@
       }
     },
     {
+      "path": "OpenConjectures/Combinatorics/OddLatinSquareTransversal/Statement.lean",
+      "imported_sha256": "da5e410bf88ff1dcbd279ec0011a0b26155398dab32c50703a4da345a6787453",
+      "statements": [
+        "OpenConjectures.Combinatorics.OddLatinSquareTransversal.conjecture"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Paper/LatinSquare.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Paper/LatinSquare.lean",
+          "sha256": "4c191ee90f4e1289e8b828440b2a180709a992d22288bb945a0eb246ee7c321d",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjecturesForMathlib/Combinatorics/LatinSquare.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjecturesForMathlib/Combinatorics/LatinSquare.lean",
+          "sha256": "8159f7bae3ad4e19b7315550a9f13da125d552b2e108ae9af59356124436bc97",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.Combinatorics.OddLatinSquareTransversal.conjecture"
+        ],
+        "sources": [
+          {
+            "citation": "Darcy Best and Ian M. Wanless, What did Ryser conjecture?, arXiv:1801.02893, odd-order conjecture; Richard Montgomery, A proof of the Ryser-Brualdi-Stein conjecture for large even n, arXiv:2310.19779v1, Section1.",
+            "url": "https://arxiv.org/abs/2310.19779v1"
+          }
+        ],
+        "comparison": "An order-n square has n symbols. Row and column injections on Fin n are bijections. A selector chooses one cell per row; its column and selected-symbol maps must both be injective, equivalently bijective. The universal statement retains the odd-order hypothesis. source_claim and source_transversal check these conditions; cyclic order-three and order-one witnesses and the order-two counterexample exercise the boundary. The retrieved papers state the full odd-order claim as conjectural; the Wanless survey is retained as bibliography."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/AndricaPrimeGapConjecture/Statement.lean",
       "imported_sha256": "f3cccfedaa042ee9249c50555f304603275fcedfd9d37b778309e96eb7db4235",
       "statements": [
