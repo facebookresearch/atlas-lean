@@ -21,8 +21,3 @@ public import Mathlib.Algebra.Group.End
 public import MathlibExt.GroupTheory.FrobeniusGroupShared
 
 @[expose] public section
-
-namespace MathlibExt.GroupTheory.FrobeniusGroupShared
-
-
-end MathlibExt.GroupTheory.FrobeniusGroupShared

@@ -34,11 +34,12 @@ Shunkov). UnsolvedMath record UM-00700395 (`KOU-6.53`), dataset ulamai/UnsolvedM
 Frobenius groups are `IsFrobeniusGroup F H` of `FrobeniusGroupShared`, the definition of Problem
 6.53: `G = F ⋊ H` with `H ∩ Hᵍ = 1` for `g ∉ H` and `F \ {1} = G \ ⋃ Hᵍ`, plus non-trivial `F` and
 `H` (with `H = 1` every group would be the kernel of the Frobenius group `G ⋊ 1`, with `F = 1` every
-group would be a complement). The remaining target is Bludov’s second result (zbMATH review
-Zbl 0941.20027), which allows any nontrivial right-orderable group as the complement. Here
-right-orderable means that some linear order is invariant under right multiplication. The first
-result, embedding any group in a Frobenius kernel, is proved in
-`MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53`.
+group would be a complement). The remaining target,
+`embedsInFrobeniusKernelWithRightOrderableComplement_holds`, is Bludov’s second result
+(zbMATH review Zbl 0941.20027): every group embeds in a Frobenius kernel with any prescribed
+nontrivial right-orderable group as complement. Right-orderable means that some linear order is
+invariant under right multiplication. The first result is `everyGroupEmbedsInFrobeniusKernel_holds`
+in `MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53`.
 -/
 
 open MathlibExt.GroupTheory.FrobeniusGroupShared (IsFrobeniusGroup)

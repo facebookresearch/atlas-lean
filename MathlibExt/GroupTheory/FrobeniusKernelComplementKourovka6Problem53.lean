@@ -8,19 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.GroupTheory.Complement
 public import MathlibExt.GroupTheory.FrobeniusGroupShared
 import Mathlib.Algebra.Group.Pi.Lemmas
 import Mathlib.GroupTheory.SemidirectProduct
-import Mathlib.Tactic.Group
 
 /-!
 # Embedding in a Frobenius kernel (Kourovka Notebook Problem 6.53)
 
-Every group embeds in the kernel of a Frobenius group. The witness in the proof has an infinite
-cyclic complement acting by shifts on group-valued sequences that are the identity below some
-bound. The proof solves the shift-difference equation to show that every element outside the
-kernel has a unique kernel conjugator taking it into the complement.
+Every group embeds in the kernel of a Frobenius group. The construction uses shifts of
+integer-indexed group-valued sequences that are the identity below some bound. Solving the
+shift-difference equation shows that every element outside the kernel has a unique kernel
+conjugator taking it into the complement.
 
 ## References
 
@@ -32,75 +30,6 @@ kernel has a unique kernel conjugator taking it into the complement.
 -/
 
 @[expose] public section
-
-namespace MathlibExt.GroupTheory.FrobeniusGroupShared
-
-/-- **Frobenius groups from unique kernel conjugators.** Let `F` be a nontrivial normal subgroup
-with nontrivial complement `H`. If each element outside `F` can be conjugated into `H` by a unique
-element of `F`, then `F` and `H` are the kernel and complement of a Frobenius group. -/
-theorem IsFrobeniusGroup.of_unique_kernel_conjugator {G : Type*} [Group G] {F H : Subgroup G}
-    (hF : F.Normal) (hFH : F.IsComplement' H) (hF₀ : F ≠ ⊥) (hH₀ : H ≠ ⊥)
-    (huniq : ∀ x ∉ F, ∃! f : F, (f : G)⁻¹ * x * f ∈ H) : IsFrobeniusGroup F H := by
-  have hinf : F ⊓ H = ⊥ := hFH.disjoint.eq_bot
-  have eq_one {x : G} (hxF : x ∈ F) (hxH : x ∈ H) : x = 1 := by
-    have hx : x ∈ F ⊓ H := ⟨hxF, hxH⟩
-    rwa [hinf, Subgroup.mem_bot] at hx
-  refine ⟨hF, hinf, hFH.sup_eq_top, hF₀, hH₀, ?_, ?_⟩
-  · intro g hg
-    refine le_antisymm (fun x hx => ?_) bot_le
-    apply Subgroup.mem_bot.mpr
-    by_contra hx₁
-    obtain ⟨y, hy, he⟩ := Subgroup.mem_map.mp hx.2
-    change g * y * g⁻¹ = x at he
-    obtain ⟨⟨f, k⟩, hfk, -⟩ := (Subgroup.isComplement'_def.mp hFH).existsUnique g
-    change (f : G) * k = g at hfk
-    have hfx : (f : G)⁻¹ * x * f ∈ H := by
-      rw [← he, ← hfk, mul_inv_rev]
-      have h : (f : G)⁻¹ * ((f : G) * k * y * ((k : G)⁻¹ * (f : G)⁻¹)) * f =
-          (k : G) * y * (k : G)⁻¹ := by group
-      rw [h]
-      exact H.mul_mem (H.mul_mem k.property hy) (H.inv_mem k.property)
-    obtain ⟨f₀, _, hf₀⟩ := huniq x (fun hxF => hx₁ (eq_one hxF hx.1))
-    have h1 : (1 : F) = f₀ := hf₀ 1 (by simpa using hx.1)
-    have hff : f = 1 := (hf₀ f hfx).trans h1.symm
-    exact hg (by rw [← hfk, hff]; simp)
-  · intro x
-    constructor
-    · rintro ⟨hx, hx₁⟩ g h
-      obtain ⟨y, hy, he⟩ := Subgroup.mem_map.mp h
-      change g * y * g⁻¹ = x at he
-      have hyF : y ∈ F := by
-        have he' : g⁻¹ * x * (g⁻¹)⁻¹ = y := by
-          rw [← he]
-          group
-        exact he' ▸ hF.conj_mem x hx g⁻¹
-      exact hx₁ (by simpa [eq_one hyF hy] using he.symm)
-    · intro hx
-      refine ⟨?_, ?_⟩
-      · by_contra h
-        obtain ⟨f, hf, -⟩ := huniq x h
-        apply hx f
-        refine ⟨(f : G)⁻¹ * x * f, hf, ?_⟩
-        change (f : G) * ((f : G)⁻¹ * x * f) * (f : G)⁻¹ = x
-        group
-      · rintro rfl
-        exact hx 1 (Subgroup.one_mem _)
-
-end MathlibExt.GroupTheory.FrobeniusGroupShared
-
-namespace Int
-
-/-- **Multiplicative shift difference.** For a group-valued sequence on the integers,
-multiply it pointwise by the inverse of its translate by `n`. -/
-def mulShiftDifference {C : Type*} [Group C] (n : ℤ) (u : ℤ → C) : ℤ → C :=
-  u * (fun i => u (i - n))⁻¹
-
-/-- **Value of the multiplicative shift difference.** At index `i`, multiply the value of the
-sequence at `i` by the inverse of its value at `i - n`, in that order. -/
-theorem mulShiftDifference_apply {C : Type*} [Group C] (n : ℤ) (u : ℤ → C) (i : ℤ) :
-    mulShiftDifference n u i = u i * (u (i - n))⁻¹ := rfl
-
-end Int
 
 namespace MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53Wanted
 
@@ -157,11 +86,10 @@ private def shift : Multiplicative ℤ →* MulAut (leftBounded C) where
     exact congrArg f.val (by omega)
 
 private def difference (n : ℤ) (u : leftBounded C) : leftBounded C :=
-  ⟨Int.mulShiftDifference n u.val, (u * (shift (Multiplicative.ofAdd n) u)⁻¹).property⟩
+  u * (shift (Multiplicative.ofAdd n) u)⁻¹
 
 private lemma difference_apply (n : ℤ) (u : leftBounded C) (i : ℤ) :
-    (difference n u).val i = u.val i * (u.val (i - n))⁻¹ :=
-  Int.mulShiftDifference_apply n u.val i
+    (difference n u).val i = u.val i * (u.val (i - n))⁻¹ := rfl
 
 -- Set the solution to 1 below m and work forward by steps of n.
 private def solveDifference (f : ℤ → C) (m n : ℤ) (hn : 0 < n) (i : ℤ) : C :=
