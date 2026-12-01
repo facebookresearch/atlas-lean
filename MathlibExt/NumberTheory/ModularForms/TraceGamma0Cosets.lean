@@ -145,7 +145,8 @@ private lemma eq_of_lowerCosetSL_mul_inv_mem {p M N : ℕ} (hM : M ≠ 0) (hN : 
   have h0 := Int.eq_zero_of_abs_lt_dvd hd hlt
   exact Fin.ext (by omega)
 
--- If the top-left entry `x` of `γ ∈ Γ₀(M)` is prime to `p`, then `L_j γ ∈ Γ₀(pM)` for some `j`.
+-- For a prime `p`, if the top-left entry `x` of `γ ∈ Γ₀(M)` is prime to `p`, then `L_j γ ∈ Γ₀(pM)`
+-- for some `j`.
 private lemma exists_lowerCosetSL_mul_mem {p M N : ℕ} (hp : p.Prime) [NeZero M]
     (hN : N = p * M) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 M)
     (hx : ¬ (p : ℤ) ∣ (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0) :
@@ -175,7 +176,7 @@ private lemma exists_lowerCosetSL_mul_mem {p M N : ℕ} (hp : p.Prime) [NeZero M
     rw [ZMod.natCast_zmod_val, mul_assoc, hv, mul_one, sub_self]
   exact key _ u hu
 
--- `L_i δ⁻¹ ∉ Γ₀(N)` and `δ L_j⁻¹ ∉ Γ₀(N)`.
+-- For a prime `p`, `L_i δ⁻¹ ∉ Γ₀(N)` and `δ L_j⁻¹ ∉ Γ₀(N)`.
 private lemma lowerCosetSL_mul_inv_alCosetSL_not_mem {N p : ℕ} [NeZero N] (hp : p.Prime)
     (W : AtkinLehnerDatum N p) (i : Fin p) :
     lowerCosetSL W.R i * (alCosetSL W)⁻¹ ∉ Gamma0 N := by

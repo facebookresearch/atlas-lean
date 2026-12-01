@@ -23,7 +23,7 @@ Let `f = ∑ aₙ qⁿ` be a normalized newform of weight `2` on `Γ₀(N)` (`Cu
   (`CuspForm.trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0`).
 * If `p² ∣ N`, conjugating that trace by `W_M` gives `0 = U_p f = a_p f`: the first equality is
   `CuspForm.trace_fricke_slash_frickeGL_of_sq_dvd` applied to the vanishing trace, the second the
-  eigenform equation. So `a_p = 0` (`CuspForm.IsGamma0Newform.qCoeff_eq_zero_of_sq_dvd`).
+  eigenform equation. So `a_p = 0` (`CuspForm.IsGamma0Newform.qCoeff_eq_zero_of_prime_of_sq_dvd`).
 * If `p ∥ N`, it gives `U_p f + f ∣ W = 0` for an Atkin–Lehner datum `W`
   (`CuspForm.trace_fricke_slash_frickeGL_of_atkinLehnerDatum`), so `f ∣ W = -a_p f`
   (`CuspForm.IsGamma0Newform.alSlash_eq_neg_smul`). The square of the matrix `!![p a, b; N, p]` of
@@ -65,8 +65,8 @@ private lemma scalar_eq_of_smul_eq_smul (hf : IsGamma0Newform f) {c d : ℂ} (h 
   simp only [qCoeff_smul, hf.2.1, mul_one] at h1
   exact h1
 
--- For a prime `p` with `p² ∣ N`, `a_p = 0`.
-theorem qCoeff_eq_zero_of_sq_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
+-- For the normalized newform `f` and a prime `p` with `p² ∣ N`, `a_p = 0`.
+theorem qCoeff_eq_zero_of_prime_of_sq_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
     (h2 : p ^ 2 ∣ N) : qCoeff ⇑f p = 0 := by
   obtain ⟨c, hc⟩ := h2
   have hNM : N = p * (p * c) := by rw [hc]; ring
@@ -82,7 +82,8 @@ theorem qCoeff_eq_zero_of_sq_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prim
   refine hf.scalar_eq_of_smul_eq_smul (DFunLike.coe_injective ?_)
   rw [← key, zero_smul, FunLike.coe_zero]
 
--- For a prime `p` and an Atkin–Lehner datum `W` at `p`, `f ∣ W = -a_p f`.
+-- For the normalized newform `f`, a prime `p` and an Atkin–Lehner datum `W` at `p`,
+-- `f ∣ W = -a_p f`.
 theorem alSlash_eq_neg_smul (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
     (W : AtkinLehnerDatum N p) : alSlash W 2 ⇑f = -qCoeff ⇑f p • ⇑f := by
   have hR0 : W.R ≠ 0 := fun h => NeZero.ne N (by rw [W.hM, h, mul_zero])
@@ -109,7 +110,8 @@ private lemma alSlash_alSlash {p : ℕ} (hp : p.Prime) (W : AtkinLehnerDatum N p
     SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ (alSqSL_mem W)),
     sub_self, zpow_zero, one_smul]
 
--- For a prime `p` with `p ∥ N`, `a_p = ±1`, given an Atkin–Lehner datum at `p`.
+-- For the normalized newform `f` and a prime `p` with `p ∥ N`, `a_p = ±1`, given an Atkin–Lehner
+-- datum at `p`.
 private lemma qCoeff_eq_one_or_eq_neg_one_of_atkinLehnerDatum (hf : IsGamma0Newform f) {p : ℕ}
     (hp : p.Prime) (W : AtkinLehnerDatum N p) : qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1 := by
   have hdet : 0 < (GeneralLinearGroup.det W.alGL : ℝ) := by
@@ -124,8 +126,8 @@ private lemma qCoeff_eq_one_or_eq_neg_one_of_atkinLehnerDatum (hf : IsGamma0Newf
   rw [← mul_self_eq_one_iff, ← neg_mul_neg]
   exact hf.scalar_eq_of_smul_eq_smul h3
 
--- For a prime `p` with `p ∥ N`, `a_p = ±1`. A datum at `p` exists by
--- `ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`, as `p` is prime to `N / p`.
+-- For the normalized newform `f` and a prime `p` with `p ∥ N`, `a_p = ±1`. A datum at `p` exists
+-- by `ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`, as `p` is prime to `N / p`.
 theorem qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd (hf : IsGamma0Newform f)
     {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) (h2 : ¬ p ^ 2 ∣ N) :
     qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1 :=
@@ -149,31 +151,32 @@ theorem qCoeff_of_prime_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime) (h
       (¬ p ^ 2 ∣ N → (qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1) ∧
         ∀ W : AtkinLehnerDatum N p, ∃ w : ℂ, (w = 1 ∨ w = -1) ∧
           alSlash W 2 ⇑f = w • ⇑f ∧ qCoeff ⇑f p = -w) :=
-  ⟨hf.qCoeff_eq_zero_of_sq_dvd hp, fun h2 =>
+  ⟨hf.qCoeff_eq_zero_of_prime_of_sq_dvd hp, fun h2 =>
     ⟨hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2, fun W =>
     ⟨-qCoeff ⇑f p, (hf.qCoeff_eq_one_or_eq_neg_one_of_atkinLehnerDatum hp W).symm.imp
       (fun h => by rw [h, neg_neg]) (fun h => by rw [h]),
       hf.alSlash_eq_neg_smul hp W, (neg_neg _).symm⟩⟩⟩
 
--- `a_p ∈ {0, 1, -1}` for a prime `p ∣ N`.
+-- `a_p ∈ {0, 1, -1}` for the normalized newform `f` and a prime `p ∣ N`.
 private lemma qCoeff_eq_zero_or_one_or_neg_one (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
     (hpN : p ∣ N) : qCoeff ⇑f p = 0 ∨ qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1 := by
   by_cases h2 : p ^ 2 ∣ N
-  · exact Or.inl (hf.qCoeff_eq_zero_of_sq_dvd hp h2)
+  · exact Or.inl (hf.qCoeff_eq_zero_of_prime_of_sq_dvd hp h2)
   · exact Or.inr (hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2)
 
--- The `q`-coefficients at primes dividing the level are real.
+-- The `q`-coefficients of the normalized newform `f` at primes dividing the level are real.
 open UpperHalfPlane in
-theorem starRingEnd_qExpansion_coeff_of_dvd (hf : IsGamma0Newform f) :
+theorem starRingEnd_qExpansion_coeff_of_prime_of_dvd (hf : IsGamma0Newform f) :
     ∀ p, p.Prime → p ∣ N →
       starRingEnd ℂ ((qExpansion 1 f).coeff p) = (qExpansion 1 f).coeff p := by
   intro p hp hpN
   change starRingEnd ℂ (qCoeff ⇑f p) = qCoeff ⇑f p
   rcases hf.qCoeff_eq_zero_or_one_or_neg_one hp hpN with h | h | h <;> rw [h] <;> simp
 
--- The `q`-coefficients at primes dividing the level have absolute value at most `1`.
+-- The `q`-coefficients of the normalized newform `f` at primes dividing the level have absolute
+-- value at most `1`.
 open UpperHalfPlane in
-theorem norm_qExpansion_coeff_le_one_of_dvd (hf : IsGamma0Newform f) :
+theorem norm_qExpansion_coeff_le_one_of_prime_of_dvd (hf : IsGamma0Newform f) :
     ∀ p, p.Prime → p ∣ N → ‖(qExpansion 1 f).coeff p‖ ≤ 1 := by
   intro p hp hpN
   change ‖qCoeff ⇑f p‖ ≤ 1
