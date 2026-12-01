@@ -23,23 +23,6 @@ namespace MetaMathlibExt
 
 open Real Filter Topology
 
-/-- **Iterated logarithms of power towers increase to a limit.** Let $a, b$ be real numbers
-with $e^{1/e} < a < b$. For $n \ge 0$ let $b \uparrow\uparrow n$ be the $n$-fold iterate of
-$x \mapsto b^x$ starting at $1$ (so $b \uparrow\uparrow 0 = 1$ and $b \uparrow\uparrow 1 = b$),
-and let $a_n = \log_a^{(n)}(b \uparrow\uparrow n)$ be its $n$-fold iterated base-$a$
-logarithm, so that $a_0 = 1$. Then the sequence $(a_n)_{n \ge 0}$ is strictly increasing and
-converges to a real number.
-
-The paper's "increasing" is read as strictly increasing, and its finite limit as convergence
-to a real number.
-
-Source: Karol Gryszka, *Exponential versus Factorial Revisited*, Journal of
-Integer Sequences 28 (2025), Article 25.2.8, Lemma 2 (`jis-2025-25.2.8-lem-2`). -/
-public theorem_wanted iterate_logb_tetration_strictMono_and_converges {a b : ℝ}
-    (ha : Real.exp (1 / Real.exp 1) < a) (hab : a < b) :
-    StrictMono (fun n : ℕ => (Real.logb a)^[n] ((fun x : ℝ => b ^ x)^[n] 1)) ∧
-      ∃ L : ℝ, Tendsto (fun n : ℕ => (Real.logb a)^[n] ((fun x : ℝ => b ^ x)^[n] 1))
-        atTop (𝓝 L)
 
 /-- **Normalization of power towers.** Let $a, b > e^{1/e}$ be real numbers with $a \ne b$. For
 a real number $c$ and $m \ge 0$ let $E_m(b, c)$ be the $m$-fold iterate of $x \mapsto b^x$
