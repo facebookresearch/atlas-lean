@@ -18,7 +18,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [GT2] DOMINATING SET.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Combinatorics.SimpleGraph.Domination
@@ -53,7 +53,8 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the chords (endpoints `a < b`), one per vertex, and the bound `K`. -/
+/-- An instance: the chords as pairs of endpoint positions, one per vertex, and the bound `K`;
+increasing and distinct endpoints are checked by `WellFormed`. -/
 abbrev DominatingSetCircleGraphInstance := List (ℕ × ℕ) × ℕ
 
 /-- The circle graph of a chord model: two distinct chords are adjacent when their endpoints

@@ -16,7 +16,7 @@ on Algebraic and Discrete Methods 4 (1983), 253-261, doi:10.1137/0604028.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
@@ -92,7 +92,9 @@ def walkLength (i : MaximumCoverageLocationInstance) {u v : Fin i.1}
 def gain (i : MaximumCoverageLocationInstance) (v : Fin i.1) : ℕ :=
   (i.2.2.1.getD v (0, 0, 1)).1
 
-/-- The threshold radius `r(v) = a / b` of the customer at vertex `v`. -/
+/-- The threshold radius `r(v) = a / b` of the customer `(w, a, b)` listed for vertex `v`, with
+`a / b` computed in the reals, so a listed customer `(w, a, 0)` has radius `0`; only `WellFormed`
+requires `0 < a` and `0 < b`. A vertex with no listed customer has radius `0`. -/
 noncomputable def radius (i : MaximumCoverageLocationInstance) (v : Fin i.1) : ℝ :=
   ((i.2.2.1.getD v (0, 0, 1)).2.1 : ℝ) / (i.2.2.1.getD v (0, 0, 1)).2.2
 

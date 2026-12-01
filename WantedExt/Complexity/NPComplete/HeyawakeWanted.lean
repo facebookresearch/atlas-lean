@@ -17,7 +17,7 @@ Heyawake", Fun with Algorithms (FUN 2007), Lecture Notes in Computer Science 447
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -66,7 +66,13 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: the grid row by row (the room index of each cell), and for each room whether
-it is numbered and its number. -/
+it is numbered and its number. The raw type is any such pair, and its two lists are
+independent: rows may have different lengths (`cols` is the first row's length and `roomOf`
+reads a missing cell as room `0`), a cell may name a room index that has no record, and a record
+may belong to no cell; the puzzle rules (`Solves`) ignore the number `k` of a decoded unnumbered
+record `(false, k)`. `WellFormed` asks for at least one row and one column, with all rows of
+equal length, every room index below the number of records, every record's room nonempty, and
+rectangular rooms. -/
 abbrev HeyawakeInstance := List (List ℕ) × List (Bool × ℕ)
 
 /-- The number of rows. -/

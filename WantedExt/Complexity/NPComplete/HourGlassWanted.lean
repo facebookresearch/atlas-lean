@@ -16,7 +16,7 @@ H. Petersen, "The Complexity of Some Combinatorial Puzzles", arXiv:1507.08690 (2
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
@@ -86,7 +86,8 @@ noncomputable def hourGlassDec :
   | some i => decide (WellFormed i ∧ HourGlassFeasible i)
   | none => false
 
-/-- **THE HOUR-GLASS is NP-complete.** Source: Petersen (2015), Theorem 2. -/
+/-- **THE HOUR-GLASS is NP-complete.** Source: Petersen (2015), Theorem 2, an unrefereed
+preprint. -/
 public theorem_wanted hourGlass_npComplete :
     hourGlassDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,

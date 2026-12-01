@@ -19,7 +19,7 @@ Operations Research Letters 1 (1982), 194-197, doi:10.1016/0167-6377(82)90039-6.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -68,10 +68,15 @@ reduction from every language in `NP`
 -/
 
 /-- A line `a x + b y = c`, given by its integer coefficients `(a, b, c)` in positive/negative-part
-form. -/
+form. The raw type is any triple of natural pairs, each pair `(p, q)` read as the integer `p - q`
+(`toInt`). It includes triples with `a = b = 0`, whose point set (`lineSet`) is empty
+(`0 x + 0 y = 1`) or the whole plane (`0 x + 0 y = 0`); `WellFormed` excludes them. -/
 abbrev Line := (ℕ × ℕ) × (ℕ × ℕ) × (ℕ × ℕ)
 
-/-- An instance: the lines and the number of points `K`. -/
+/-- An instance: the lines and the number of points `K`. The raw type is any list of lines and
+any `K`: a line may have `a = b = 0`, two entries may have the same point set (also with
+proportional coefficients, as `x + y = 1` and `2 x + 2 y = 2`), and `K` may be `0`; `WellFormed`
+asks for `(a, b) ≠ (0, 0)` on every line, pairwise distinct point sets and `0 < K`. -/
 abbrev EuclideanLineCoverInstance := List Line × ℕ
 
 /-- The point set `{(x, y) ∈ ℝ² | a x + b y = c}` of a line. -/

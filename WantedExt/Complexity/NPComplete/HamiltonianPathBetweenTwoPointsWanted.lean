@@ -21,7 +21,7 @@ doi:10.1007/978-1-4684-2001-2_9.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,7 +66,10 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), edge list, start vertex `u`, end
-vertex `v`. -/
+vertex `v`. The raw type is any such tuple: the edge list may repeat an edge in either
+orientation, list a loop or an endpoint `≥ n`, and `u` and `v` are natural numbers that need not
+be below `n`; `WellFormed` asks for a well-formed HAMILTONIAN PATH instance (`0 < n` and a
+simple edge list) and `u, v < n`. No condition makes `u` and `v` distinct. -/
 abbrev HamiltonianPathBetweenTwoPointsInstance := ℕ × List (ℕ × ℕ) × ℕ × ℕ
 
 /-- The graph of the instance as a `SimpleGraph (Fin n)`. -/

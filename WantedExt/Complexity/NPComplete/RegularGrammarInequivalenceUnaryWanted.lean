@@ -20,7 +20,7 @@ exponential time (preliminary report)", STOC 1973, 1-9, doi:10.1145/800125.80402
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.ReynoldsCoveringWanted
@@ -75,7 +75,8 @@ def WellFormed (i : ReynoldsCoveringInstance) : Prop :=
   GrammarWellFormed i.1 i.2.1 ∧ GrammarWellFormed i.1 i.2.2 ∧ IsRegularGrammar i.2.1 ∧
     IsRegularGrammar i.2.2 ∧ i.1 = 1
 
-/-- `G₁` and `G₂` generate different languages. -/
+/-- `G₁` and `G₂` generate different languages. This test checks neither a one-letter
+alphabet nor that the grammars are regular; those are conditions of `WellFormed`. -/
 def RegularGrammarInequivalenceFeasible (i : ReynoldsCoveringInstance) : Prop :=
   (toEncodedCFG i.2.1).language ≠ (toEncodedCFG i.2.2).language
 

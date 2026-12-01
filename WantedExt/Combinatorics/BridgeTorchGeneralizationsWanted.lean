@@ -13,26 +13,21 @@ Statements from Thang Pang Ern and Gerard Sayson, "Some Generalizations of the
 Bridge and Torch Problem", *Journal of Integer Sequences* 29 (2026),
 Article 26.5.6 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Ern/ern6.html>).
 
-The schedule model is the one of the paper (Theorem 1 proof, Section 3): the
-people are `1, …, n`, person `i` has crossing time `i`, crossings alternate
-between forward moves (left to right) and returns (right to left) starting with
-a forward move, every crossing carries between `1` and `c` people who are on
-the torch's side, a crossing costs the largest crossing time among its people,
-and a schedule ends when everyone is on the right bank with the torch.
-`bridgeTime c n` is the optimal total time (`T(n) = bridgeTime 2 n`,
-`T₃(n) = bridgeTime 3 n`). The model and the capacity-2 and capacity-3 records
-were checked against the arXiv version (arXiv:2608.05190v1) of the paper; the
-admissible bags of Section 3.3 and the star model of Section 5 are taken from
-the journal version (JIS TeX source `ern6.tex`), which is the only version that
-states them.
+The capacity-two case is Section 2 and the capacity-three case is Section 3.
+The admissible bags are those of Section 3.2 (Definition 13 and Proposition 14) and the star
+model is that of Section 4 (Definition 25).
 -/
 module
 
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import MathlibExt.Combinatorics.BridgeTorchParityInterpolation
+public import MathlibExt.Combinatorics.BridgeTorchReturnInequality
+public import MathlibExt.Combinatorics.BridgeTorchThreeInitialValues
 public import MathlibExt.Combinatorics.BridgeTorchThreeUpperBound
 public import MathlibExt.Combinatorics.BridgeTorchTwo
 public import MathlibExt.Combinatorics.BridgeTorchWeights
+public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsIsAdmissibleBagForwardCrossingsOfSingleReturns
 
 set_option autoImplicit false
 
@@ -43,29 +38,6 @@ namespace BridgeTorchGeneralizations
 @[expose] public section
 
 open Finset
-
-/-- **Forward crossings.** The forward crossings of a list of crossings are its entries at the
-even positions $0, 2, 4, \dots$ (counting from $0$), in their original order. For a schedule
-these are its forward moves, from left to right.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 7. -/
-def forwardCrossings {α : Type*} : List α → List α
-  | [] => []
-  | [a] => [a]
-  | a :: _ :: l => a :: forwardCrossings l
-
-/-- **Return crossings.** For a list $\sigma = (A_0, A_1, \dots, A_{\ell - 1})$ whose entries may
-come from any type, the returns of $\sigma$ are its entries at odd positions, $A_1, A_3, A_5, \dots$
-in order, with positions counted from $0$. For the list of crossings of a bridge schedule these
-are the crossings from right to left.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 7. -/
-def returnCrossings {α : Type*} (σ : List α) : List α :=
-  forwardCrossings σ.tail
 
 /-- **Right bank after a sequence of crossings.** Let $n$ be a natural number and let
 $\tau = (A_1, \dots, A_k)$ be a finite sequence of finite sets of natural numbers. The right bank
@@ -121,48 +93,6 @@ theorem forwardCrossings_returnCrossings_rightBank_example :
       rightBank 4 [{1, 2}, {1}] = {2} := by
   decide
 
-/-- **Parity interpolation.** Let $f, g, a : \mathbb{N} \to \mathbb{R}$ be sequences with
-$a_{2m} = f(m)$ and $a_{2m+1} = g(m)$ for every $m \in \mathbb{N}$. Then for every
-$n \in \mathbb{N}$,
-
-$$a_n = \frac{1 + (-1)^n}{2} f(\lfloor n/2 \rfloor) + \frac{1 - (-1)^n}{2} g(\lfloor n/2 \rfloor).$$
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 2 (`jis-2026-26.5.6-lem-2`). -/
-public theorem_wanted parity_interpolation (f g a : ℕ → ℝ)
-    (heven : ∀ m, a (2 * m) = f m) (hodd : ∀ m, a (2 * m + 1) = g m) (n : ℕ) :
-    a n = (1 + (-1 : ℝ) ^ n) / 2 * f (n / 2) + (1 - (-1 : ℝ) ^ n) / 2 * g (n / 2)
-
-/-- **Return inequality for the capacity-3 weights.** Let $y_i$ be the weights of the capacity-3
-lower bound. For every nonempty set $R$ of positive integers with $|R| \le 3$,
-$$\frac{9}{2}(|R| - 1) + \max R + \sum_{i \in R} (y_i - i) \ge 0.$$
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 16 (`jis-2026-26.5.6-lem-16`). -/
-public theorem_wanted bridgeWeight_return_inequality (R : Finset ℕ) (hR : R.Nonempty)
-    (hR3 : R.card ≤ 3) (hpos : 0 ∉ R) :
-    0 ≤ 9 / 2 * ((R.card : ℚ) - 1) + ((R.max' hR : ℕ) : ℚ) +
-      ∑ i ∈ R, (bridgeWeight i - (i : ℚ))
-
-/-- **The capacity-3 closed form is an integer close to the lower bound.** For every integer
-$n \ge 7$, let $U(n) = n^2/6 + 2n - 181/36 + (-1)^n/4 - (2/9)\cos(2n\pi/3)$ and
-$V(n) = n^2/6 + 2n - 11/2$. Then $U(n)$ is an integer and $0 \le U(n) - V(n) < 1$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Lemma 19 (`jis-2026-26.5.6-lem-19`), with `U` from Theorem 12 and `V` from
-Proposition 17. -/
-public theorem_wanted closedForm_U_integral_and_near_V (n : ℕ) (hn : 7 ≤ n) :
-    (∃ z : ℤ, (n : ℝ) ^ 2 / 6 + 2 * n - 181 / 36 + (-1 : ℝ) ^ n / 4 -
-        2 / 9 * Real.cos (2 * n * Real.pi / 3) = z) ∧
-      0 ≤ ((n : ℝ) ^ 2 / 6 + 2 * n - 181 / 36 + (-1 : ℝ) ^ n / 4 -
-          2 / 9 * Real.cos (2 * n * Real.pi / 3)) - ((n : ℝ) ^ 2 / 6 + 2 * n - 11 / 2) ∧
-      ((n : ℝ) ^ 2 / 6 + 2 * n - 181 / 36 + (-1 : ℝ) ^ n / 4 -
-          2 / 9 * Real.cos (2 * n * Real.pi / 3)) - ((n : ℝ) ^ 2 / 6 + 2 * n - 11 / 2) < 1
-
-
 /-- **Fewest crossings of the fastest person in an optimal schedule.** For bridge capacity $2$
 and $n \ge 1$ people $1, \dots, n$ (person $i$ has crossing time $i$), the least number $a(n)$
 of crossings that include person $1$, taken over all optimal schedules (complete schedules
@@ -197,17 +127,6 @@ public theorem_wanted scheduleCost_two_lower_bound (n : ℕ) (hn : 3 ≤ n) (σ 
         3 * ((forwardCrossings σ).countP fun A => decide (A.card = 1) : ℕ) ≤
       scheduleCost σ
 
-/-- **Initial values for capacity three.** Let $T_3(n)$ be the optimal crossing time of $n$
-people with crossing times $1, \dots, n$ on a bridge of capacity $3$ with one torch. Then
-$T_3(1) = 1$, $T_3(2) = 2$, $T_3(3) = 3$, $T_3(4) = 7$, $T_3(5) = 9$ and $T_3(6) = 14$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Proposition 8 (`jis-2026-26.5.6-prop-8`). -/
-public theorem_wanted bridgeTime_three_initial_values :
-    bridgeTime 3 1 = 1 ∧ bridgeTime 3 2 = 2 ∧ bridgeTime 3 3 = 3 ∧ bridgeTime 3 4 = 7 ∧
-      bridgeTime 3 5 = 9 ∧ bridgeTime 3 6 = 14
-
 /-- **Optimal capacity-3 schedules with fastest single returns.** Let $n \ge 1$ and consider the
 people $1, \dots, n$, person $i$ having crossing time $i$, on a bridge of capacity $3$ with one
 torch. Then some schedule has total time equal to the optimal crossing time $T_3(n)$ and the
@@ -221,16 +140,6 @@ public theorem_wanted exists_optimal_schedule_three_fastest_returns (n : ℕ) (h
     ∃ σ, IsBridgeSchedule 3 n σ ∧ scheduleCost σ = bridgeTime 3 n ∧
       ∀ (i : ℕ) (hi : i < σ.length), Odd i →
         ∃ p, σ[i] = {p} ∧ ∀ q ∈ rightBank n (σ.take i), p ≤ q
-
-/-- **Six-step upper bound for capacity three.** Let $T_3(n)$ be the optimal crossing time of
-$n$ people with crossing times $1, \dots, n$ on a bridge of capacity $3$ with one torch. For
-every $k \ge 9$, $T_3(k) \le T_3(k - 6) + 2k + 6$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Proposition 11 (`jis-2026-26.5.6-prop-11`). -/
-public theorem_wanted bridgeTime_three_le_sub_six (k : ℕ) (hk : 9 ≤ k) :
-    bridgeTime 3 k ≤ bridgeTime 3 (k - 6) + 2 * k + 6
 
 /-- **Lower bound for capacity-three schedules.** Let $n \ge 7$. Every bridge schedule of
 capacity $3$ for the $n$ people $1, \dots, n$ (person $i$ crossing in time $i$) has total cost at
@@ -266,30 +175,6 @@ public theorem_wanted bridgeTime_three_recurrence (n : ℕ) (hn : 13 ≤ n) :
     bridgeTime 3 n = bridgeTime 3 (n - 6) + 2 * n + 6
 
 
-/-- **Admissible bags.** Let $n$ be a natural number. A finite multiset $F$ of finite sets of
-natural numbers is an admissible bag for $n$ people (bridge capacity $3$) when (i) every $T \in F$
-is a nonempty subset of $\{1, \dots, n\}$ with $|T| \le 3$, (ii) every $i \in \{1, \dots, n\}$
-lies in some $T \in F$, and (iii) $\sum_{T \in F} (|T| - 1) = n - 1$, where the sum counts each
-member of $F$ with its multiplicity and $n - 1$ is read as $0$ when $n = 0$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Definition (admissible bag), Section 3 (journal version). -/
-def IsAdmissibleBag (n : ℕ) (F : Multiset (Finset ℕ)) : Prop :=
-  (∀ T ∈ F, T.Nonempty ∧ T ⊆ Icc 1 n ∧ T.card ≤ 3) ∧
-    (∀ i ∈ Icc 1 n, ∃ T ∈ F, i ∈ T) ∧ (F.map fun T => T.card - 1).sum = n - 1
-
-/-- **Weight of a bag.** For a natural number $n$ and a bag $F$, that is, a finite multiset of
-finite sets of natural numbers, the weight of $F$ for $n$ people is the real number
-$w(F) = \sum_{T \in F} \left(\max T + \sum_{i \in T} i\right) - \frac{n(n+1)}{2}$, where each
-set counts with its multiplicity in $F$ and $\max \emptyset = 0$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Definition (admissible bag), Section 3 (journal version). -/
-noncomputable def bagWeight (n : ℕ) (F : Multiset (Finset ℕ)) : ℝ :=
-  (((F.map fun T => T.sup id + ∑ i ∈ T, i).sum : ℕ) : ℝ) - n * (n + 1) / 2
-
 /-- **A one-trip admissible bag for three people.** The multiset whose only member is the set
 $\{1, 2, 3\}$ is an admissible bag for $3$ people, and its weight for $3$ people is $3$.
 
@@ -310,21 +195,6 @@ theorem isAdmissibleBag_three_and_bagWeight :
       omega⟩
   · simp only [bagWeight, Multiset.map_singleton, Multiset.sum_singleton]
     norm_num [Finset.sup_insert, Finset.sum_insert]
-
-/-- **Schedules with single-person returns give admissible bags.** Let $n$ be a natural number
-and let $\sigma$ be a schedule for the people $1, \dots, n$ on a bridge of capacity $3$ in which
-every return carries exactly one person. Let $F(\sigma)$ be the multiset of the forward crossings
-of $\sigma$. Then $F(\sigma)$ is an admissible bag for $n$ people, and the total time of $\sigma$
-equals the weight $w(F(\sigma))$ of this bag for $n$ people.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Proposition 14 (`jis-2026-26.5.6-prop-14`), first assertion. -/
-public theorem_wanted isAdmissibleBag_forwardCrossings_of_single_returns (n : ℕ)
-    (σ : List (Finset ℕ)) (hσ : IsBridgeSchedule 3 n σ)
-    (hret : ∀ A ∈ returnCrossings σ, A.card = 1) :
-    IsAdmissibleBag n (forwardCrossings σ : Multiset (Finset ℕ)) ∧
-      (scheduleCost σ : ℝ) = bagWeight n (forwardCrossings σ : Multiset (Finset ℕ))
 
 /-- **Some admissible bag weighs at most the capacity-3 optimal time.** For every natural number
 $n$, some admissible bag $F$ for $n$ people has weight $w(F)$ at most the capacity-3 optimal
@@ -356,7 +226,7 @@ together is part of the definition of a legal step.
 
 Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
 and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Definition (the star model), Section 5 (journal version). -/
+Definition 25 (the star model), Section 4. -/
 structure StarMove (n k : ℕ) where
   /-- The persons crossing together. -/
   persons : Finset (Fin n)

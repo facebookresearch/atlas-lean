@@ -10,38 +10,13 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.LucasSequence
+public import MathlibExt.NumberTheory.Recurrences.SubsequenceSecondOrderRecurrence
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceDivisibility
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Subsequences of a second-order linear recurrence.** Let $(P, Q)$ be Lucas sequence
-parameters (integers with $Q \ne 0$), let $U_n$ and $V_n$ be the terms of the Lucas sequence
-$U(P, Q)$ and of the companion Lucas sequence $V(P, Q)$, and let $(w_n)_{n \ge 0}$ be an integer
-sequence with $w_{n+2} = P w_{n+1} - Q w_n$ for every natural number $n$. Then for all natural
-numbers $t > 0$ and $r$, the subsequence $w'_n = w_{tn + r}$ satisfies
-$w'_{n+2} = V_t w'_{n+1} - Q^t w'_n$ for every natural number $n$, and
-$V_t^2 - 4 Q^t = U_t^2 (P^2 - 4Q)$.
-
-The source writes the recurrence as $w_{n+2} = a w_{n+1} + b w_n$,
-with subsequence coefficients $a' = V_t$ and $b' = (-1)^{t+1} b^t$ and discriminant
-$D(a, b) = a^2 + 4b$; this is the statement above with $P = a$ and $Q = -b$. The source's
-identification of the characteristic roots of the new recurrence as $\alpha^t$ and $\beta^t$ is
-not part of this statement.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 2.4 (`integers-2025-A1-thm-2-4`). -/
-public theorem_wanted subsequence_secondOrderRecurrence
-    (params : LucasSequenceParams) (w : ℕ → ℤ)
-    (hw : ∀ n : ℕ, w (n + 2) = params.p * w (n + 1) - params.q * w n)
-    (t r : ℕ) (ht : 0 < t) :
-    (∀ n : ℕ, w (t * (n + 2) + r)
-      = lucasV params t * w (t * (n + 1) + r)
-        - params.q ^ t * w (t * n + r)) ∧
-    (lucasV params t) ^ 2 - 4 * params.q ^ t
-      = (lucasU params t) ^ 2 * (params.p ^ 2 - 4 * params.q)
 
 /-- The period length `λ_w(m)`: the least positive `ℓ` with `w (n + ℓ) ≡ w n (mod m)` for all
 `n` (`0` if there is none).
@@ -79,14 +54,6 @@ Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
 public def IsUniformlyDistributedMod (w : ℕ → ℤ) (m : ℕ) : Prop :=
   0 < recurrencePeriodMod w m ∧
     ∀ x : ℤ, m * residueCount w m (recurrencePeriodMod w m) x = recurrencePeriodMod w m
-
-/-- `w` is regular modulo `p` (`p`-regular): `w₀ w₂ - w₁² ≢ 0 (mod p)`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Section 2. -/
-public def IsRegularMod (w : ℕ → ℤ) (p : ℕ) : Prop :=
-  ¬ (p : ℤ) ∣ w 0 * w 2 - w 1 ^ 2
 
 /-- A constant sequence has period length `1` modulo every `m`.
 
@@ -323,17 +290,6 @@ public theorem_wanted not_isRegularMod_two_iff
         (hw01 : ¬ ((2 : ℤ) ∣ w 0 ∧ (2 : ℤ) ∣ w 1)) :
     (¬ IsRegularMod w 2 ↔ (2 : ℤ) ∣ a ∧ ¬ (2 : ℤ) ∣ b ∧ ¬ (2 : ℤ) ∣ w 0 ∧ ¬ (2 : ℤ) ∣ w 1) ∧
       (¬ IsRegularMod w 2 → (2 : ℤ) ∣ a ^ 2 + 4 * b ∧ ∀ n : ℕ, ¬ (2 : ℤ) ∣ w n)
-
-/-- **Lemma 2.2 (vi).** If `p ∤ b` and `w` is `p`-irregular, then either `p ∣ w_n` for all `n`
-or `p ∤ w_n` for all `n`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (vi) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted dvd_all_or_not_dvd_all_of_not_isRegularMod
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hb : ¬ (p : ℤ) ∣ b) (hirr : ¬ IsRegularMod w p) :
-    (∀ n : ℕ, (p : ℤ) ∣ w n) ∨ ∀ n : ℕ, ¬ (p : ℤ) ∣ w n
 
 /-- **Lemma 2.2 (vii)**, without the multiplier. If `p ∤ b` and two recurrences `w, w'` with the
 same parameters `(a, b)` are both `p`-regular, then for every `e ≥ 1` they have the same period

@@ -22,7 +22,7 @@ approximability in the presence of noisy data", COCOON 2003, Lecture Notes in Co
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.List.Sort
@@ -103,8 +103,9 @@ noncomputable def doubleDigestDec :
   | some i => decide (WellFormed i ∧ DoubleDigestFeasible i)
   | none => false
 
-/-- **DOUBLE DIGEST is NP-complete.** Source: Goldstein and Waterman (1987); Kao, Samet and Sung
-(2001); Cieliebak, Eidenbenz and Woeginger (2003). -/
+/-- **DOUBLE DIGEST is NP-complete.** Source: Cieliebak, Eidenbenz and Woeginger (2003), for
+this variant with no coincident internal cuts; Goldstein and Waterman (1987), Section 4, for the
+variant allowing coincident cuts; Kao, Samet and Sung (2001). -/
 public theorem_wanted doubleDigest_npComplete :
     doubleDigestDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,

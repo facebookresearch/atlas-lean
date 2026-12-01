@@ -57,6 +57,8 @@ public import Mathlib.NumberTheory.Bernoulli
 public import MathlibExt.Analysis.Ramanujan.Part1Ch5Entry10bEuleriansymmetry
 public import MathlibExt.NumberTheory.BernoulliFibonacciExpansion
 public import MathlibExt.NumberTheory.BernoulliFibonacciMultinomial
+public import MathlibExt.NumberTheory.BernoulliFibonacciVanishing
+public import MathlibExt.NumberTheory.EulerLucasBinomialSum
 public import MathlibExt.NumberTheory.ForwardDiffPow
 public import MathlibExt.NumberTheory.GenocchiNumber
 public import MathlibExt.NumberTheory.LucasSequence
@@ -68,16 +70,6 @@ set_option autoImplicit false
 namespace MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
 
 open MetaMathlibExt
-
-/-- **Euler numbers.** For a natural number $n$, the Euler number $E_n \in \mathbb{Q}$ is $0$ when
-$n$ is odd, and when $n = 2k$ is even it is the even-index Euler number $E_{2k}$, where
-$E_0 = 1$ and $\sum_{i=0}^{k} \binom{2k}{2i} E_{2i} = 0$ for $k \ge 1$. The first values are
-$E_0 = 1$, $E_2 = -1$, $E_4 = 5$.
-
-These are the Euler (secant) numbers, with exponential generating function $2/(e^t + e^{-t})$. -/
-noncomputable def eulerSecNumber (n : ℕ) : ℚ :=
-  if n % 2 = 1 then 0
-  else ((MathlibExt.Analysis.Ramanujan.Part1Ch5.Entry10bEuleriansymmetry.chapter5EulerEven (n / 2) : ℤ) : ℚ)
 
 /-- **Genocchi–Lucas coefficients.** For a natural number $n$, the Genocchi–Lucas coefficient is
 the real number
@@ -97,44 +89,6 @@ noncomputable def genLucasCoeff (n : ℕ) : ℝ :=
     2 * (Real.sqrt 5) ^ (n + 1) *
       ((genocchiNumber (n + 1) : ℝ) / (n + 1 : ℕ))
 
-/-- **Bernoulli–Fibonacci expansion of $(x + \beta)^m$.** Let $\beta = (1 - \sqrt{5})/2$, let
-$B_k$ be the Bernoulli numbers, normalized so that $B_1 = -1/2$, and let $F_k$ be the Fibonacci
-numbers ($F_0 = 0$, $F_1 = 1$). Then for every natural number $m$ and every real number $x$,
-$$
-(x + \beta)^m = \sum_{n=0}^{m} \sum_{k=0}^{n} \sqrt{5}^{\,k} \binom{n}{k} \binom{m}{n} B_k
-\frac{F_{n-k+1}}{n-k+1} x^{m-n}.
-$$
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Theorem 1. -/
-theorem_wanted add_fibBeta_pow_eq_sum (m : ℕ) (x : ℝ) :
-    (x + fibBeta) ^ m =
-      ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
-        (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
-          (Nat.choose m n : ℝ) * (bernoulli k : ℝ) *
-          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) *
-          x ^ (m - n)
-
-/-- **A vanishing double sum of Bernoulli and Fibonacci numbers.** Let $\beta = (1 - \sqrt{5})/2$,
-let $F_n$ be the Fibonacci numbers, and let $B_k$ be the Bernoulli numbers, with
-$B_1 = -\tfrac{1}{2}$. For every natural number $m \ge 1$,
-$$\sum_{n=0}^{m} \sum_{k=0}^{n} \sqrt{5}^{\,k} \binom{n}{k} \binom{m}{n} B_k
-\frac{F_{n-k+1}}{n-k+1} (-\beta)^{m-n} = 0.$$
-
-This is the case $x = -\beta$ of Theorem 1, the expansion of $(x + \beta)^m$. The paper prints
-the factor $\beta^{-n}$ in place of $(-\beta)^{m-n}$, which makes the sum equal to $2^m$.
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 2. -/
-theorem_wanted sum_bernoulli_fib_neg_fibBeta (m : ℕ) (hm : 1 ≤ m) :
-    ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
-        (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
-          (Nat.choose m n : ℝ) * (bernoulli k : ℝ) *
-          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) *
-          (-fibBeta) ^ (m - n) = 0
-
 /-- **Bernoulli–Fibonacci double sum with weights $(-2)^n$.** Let $B_k$ be the Bernoulli
 numbers, with $B_1 = -1/2$, and let $F_k$ be the Fibonacci numbers ($F_0 = 0$, $F_1 = 1$). For every
 natural number $m$,
@@ -150,58 +104,6 @@ theorem_wanted sum_neg_two_pow_bernoulli_fib (m : ℕ) :
           (Nat.choose m n : ℝ) * (bernoulli k : ℝ) *
           ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) =
       (Real.sqrt 5) ^ m
-
-/-- **Euler–Lucas expansion of $(x + 1/2)^m$.** Let $E_k$ be the Euler (secant) numbers, which
-vanish at odd $k$ and begin $E_0 = 1$, $E_2 = -1$, $E_4 = 5$, and let $L_k$ be the Lucas numbers.
-Then for every natural number $m$ and every real number $x$,
-$$
-\left(x + \frac{1}{2}\right)^m = \frac{1}{2} \sum_{n=0}^{m} \sum_{k=0}^{n}
-\left(\frac{\sqrt{5}}{2}\right)^{k} \binom{n}{k} \binom{m}{n} x^{m-n} E_k L_{n-k}.
-$$
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Theorem 5. -/
-theorem_wanted add_half_pow_eq_sum (m : ℕ) (x : ℝ) :
-    (x + 1 / 2) ^ m =
-      (1 / 2) * ∑ n ∈ Finset.range (m + 1),
-        ∑ k ∈ Finset.range (n + 1),
-          ((Real.sqrt 5) / 2) ^ k * (Nat.choose n k : ℝ) *
-            (Nat.choose m n : ℝ) * x ^ (m - n) *
-            (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ)
-
-/-- **The alternating Euler–Lucas double sum vanishes.** Let $E_k$ be the Euler (secant)
-numbers, with exponential generating function $2/(e^t + e^{-t})$, and let $L_k$ be the Lucas
-numbers ($L_0 = 2$, $L_1 = 1$, $L_{k+2} = L_{k+1} + L_k$). For every natural number $m \ge 1$,
-$$\sum_{n=0}^{m} \sum_{k=0}^{n} (-1)^n \frac{(\sqrt{5})^k}{2^{k+m-n}} \binom{n}{k} \binom{m}{n}
-E_k L_{n-k} = 0.$$
-
-The hypothesis $m \ge 1$ is needed: for $m = 0$ the sum is $2$.
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 6. -/
-theorem_wanted sum_neg_one_pow_eulerSec_lucas (m : ℕ)
-    (hm : 1 ≤ m) :
-    ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
-        (-1 : ℝ) ^ n * (Real.sqrt 5) ^ k / 2 ^ (k + m - n) *
-          (Nat.choose n k : ℝ) * (Nat.choose m n : ℝ) *
-          (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ) = 0
-
-/-- **A double sum of Euler and Lucas numbers equal to two.** Let $L_n$ be the Lucas numbers and
-let $E_k$ be the Euler (secant) numbers, given by $2/(e^t + e^{-t}) = \sum_{k \ge 0} E_k t^k / k!$.
-For every natural number $m$,
-$$\sum_{n=0}^{m} \sum_{k=0}^{n} \frac{\sqrt{5}^{\,k}}{2^{k+m-n}} \binom{n}{k} \binom{m}{n}
-E_k L_{n-k} = 2.$$
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 7. -/
-theorem_wanted sum_eulerSec_lucas (m : ℕ) :
-    ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
-        (Real.sqrt 5) ^ k / 2 ^ (k + m - n) *
-          (Nat.choose n k : ℝ) * (Nat.choose m n : ℝ) *
-          (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ) = 2
 
 /-- **Powers of the golden ratio from Euler and Lucas numbers.** Let $\alpha = (1 + \sqrt{5})/2$,
 let $L_n$ be the Lucas numbers, and let $E_k$ be the Euler (secant) numbers, given by
@@ -234,20 +136,6 @@ theorem_wanted sum_eulerSec_lucas_eq_two_fibBeta_pow (m : ℕ) :
           (Nat.choose n k : ℝ) * (Nat.choose m n : ℝ) *
           (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ) =
       2 * fibBeta ^ m
-
-/-- **A binomial sum of Euler and Lucas numbers.** Let $L_n$ be the Lucas numbers and let $E_k$
-be the Euler (secant) numbers, given by $2/(e^t + e^{-t}) = \sum_{k \ge 0} E_k t^k / k!$. For
-every natural number $n$,
-$$\sum_{k=0}^{n} \binom{n}{k} \left(\frac{\sqrt{5}}{2}\right)^{k} E_k L_{n-k} = \frac{2}{2^n}.$$
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 10. -/
-theorem_wanted sum_choose_eulerSec_lucas (n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1),
-        (Nat.choose n k : ℝ) * ((Real.sqrt 5) / 2) ^ k *
-          (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ) =
-      2 / 2 ^ n
 
 /-- **Genocchi–Lucas expansion of $(x + \beta)^m$.** Let $\beta = (1 - \sqrt{5})/2$, and for every
 natural number $n$ let

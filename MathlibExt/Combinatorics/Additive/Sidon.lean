@@ -11,8 +11,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Algebra.Group.Defs
-public import Mathlib.Data.Set.Basic
+public import Mathlib.Algebra.Group.Monoid
+public import Mathlib.Data.Set.Defs
+public import Mathlib.Tactic.TypeStar
 
 @[expose] public section
 
@@ -24,5 +25,13 @@ are included. -/
 def IsSidon {α : Type*} [AddCommMonoid α] (A : Set α) : Prop :=
   ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,
     a + b = c + d → (a = c ∧ b = d) ∨ (a = d ∧ b = c)
+
+/-- A subset of an additive commutative monoid is Sidon if and only if every equality
+`a + b = c + d` among its elements identifies the summands up to swapping. Repeated summands
+are allowed. -/
+theorem isSidon_iff {α : Type*} [AddCommMonoid α] {A : Set α} :
+    A.IsSidon ↔ ∀ a ∈ A, ∀ b ∈ A, ∀ c ∈ A, ∀ d ∈ A,
+      a + b = c + d → (a = c ∧ b = d) ∨ (a = d ∧ b = c) :=
+  Iff.rfl
 
 end Set

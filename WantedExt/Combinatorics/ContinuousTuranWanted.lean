@@ -19,11 +19,13 @@ of `[0, n]²`.
 module
 
 import Batteries.Util.ProofWanted
-public import MathlibExt.Combinatorics.ContinuousTuran
+public import MathlibExt.Combinatorics.ContinuousTuranGrid
+public import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Computability.Ackermann
+public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 
 namespace MetaMathlibExt
 
@@ -41,16 +43,6 @@ public theorem_wanted opx_rotate_reflect (n : ℝ) (P : Set (ℝ × ℝ)) :
     opx n ((fun p : ℝ × ℝ => (-p.2, p.1)) '' P) = opx n P ∧
       opx n ((fun p : ℝ × ℝ => (-p.1, p.2)) '' P) = opx n P ∧
       opx n ((fun p : ℝ × ℝ => (p.1, -p.2)) '' P) = opx n P
-
-/-- **Monotonicity of the continuous Turán number under containment.** Let $n$ be a real number
-and let $P, Q \subseteq \mathbb{R}^2$. If $Q$ contains $P$ in the sense of containment of planar
-point sets, then $\operatorname{opx}(n, P) \le \operatorname{opx}(n, Q)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.3
-(`integers-2024-A1-lem-2-3`). -/
-public theorem_wanted opx_mono_of_containsPattern (n : ℝ) {P Q : Set (ℝ × ℝ)}
-    (h : PointSetContainsPattern Q P) :
-    opx n P ≤ opx n Q
 
 /-- **Superadditivity of the continuous Turán number.** For every set $P \subseteq \mathbb{R}^2$
 and all real numbers $m, n > 0$,
@@ -206,22 +198,6 @@ public theorem_wanted opx_increasing_graph_isTheta {a b : ℝ} (ha : 0 < a) {f :
     (hb : ∀ s ∈ Set.Icc 0 a, ∀ t ∈ Set.Icc 0 a, s < t → (f t - f s) / (t - s) ≤ b) :
     (fun n : ℝ => opx n ((fun t => (t, f t)) '' Set.Icc 0 a)) =Θ[Filter.atTop] (fun n : ℝ => n)
 
-/-- **Large sets of grid cells with no $r \times r$ all-ones submatrix.** For all natural numbers
-$r \ge 2$ and $n \ge 1$ there is a set $S$ of cells of the $n \times n$ grid
-$\{0, \dots, n - 1\}^2$ with $|S| \ge \frac{1}{2} n^{2 - 2/(r+1)}$ that contains no $r \times r$
-all-ones submatrix: there are no sets $R, C \subseteq \{0, \dots, n - 1\}$ with $|R| = |C| = r$
-and $R \times C \subseteq S$.
-
-In the language of 0-1 matrix extremal functions this says $\operatorname{ex}(n, J_{r,r}) \ge
-\frac{1}{2} n^{2-2/(r+1)}$ for the $r \times r$ all-ones matrix $J_{r,r}$; it is the cited
-Kővári–Sós–Turán-type lower bound, with the paper's explicit constant.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 4.4
-(`integers-2024-A1-lem-4-4`). -/
-public theorem_wanted exists_large_Jrr_free_cells {r n : ℕ} (hr : 2 ≤ r) (hn : 1 ≤ n) :
-    ∃ S : Finset (Fin n × Fin n),
-      (¬ ∃ R C : Finset (Fin n), R.card = r ∧ C.card = r ∧ R ×ˢ C ⊆ S) ∧
-      (1 / 2 : ℝ) * (n : ℝ) ^ ((2 : ℝ) - 2 / (r + 1)) ≤ S.card
 
 /-- **Continuous Turán number of the equal-sign pattern.** Let $s > 0$ and $c > 0$ be real numbers
 and let $P_{s,2,c} = [0, s] \times \{c, 2c\}$ be the equal-sign pattern, two horizontal segments of
@@ -486,18 +462,6 @@ public theorem_wanted opx_grid_two_columns_isTheta {X Y : Finset ℝ} (hX : X.ca
     (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =Θ[Filter.atTop]
       (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ))
 
-/-- **Continuous Turán number of a grid with three columns.** Let $X$ and $Y$ be finite sets of
-real numbers with $|X| = 3$ and $|Y| \ge 3$, and let $P = X \times Y$ be the grid with $3$ columns
-and $|Y|$ rows. Then $\operatorname{opx}(n, P) = \Theta(n^{5/3})$ as the natural number $n$ tends
-to infinity.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 3.7
-(`integers-2024-A1-cor-3-7`), second sentence. -/
-public theorem_wanted opx_grid_three_columns_isTheta {X Y : Finset ℝ} (hX : X.card = 3)
-    (hY : 3 ≤ Y.card) :
-    (fun n : ℕ => opx n ((X : Set ℝ) ×ˢ (Y : Set ℝ))) =Θ[Filter.atTop]
-      (fun n : ℕ => (n : ℝ) ^ (5 / 3 : ℝ))
-
 /-- **Almost linear bound for patterns with at most one point in each row.** Let
 $P \subseteq \mathbb{R}^2$ be a finite set whose points have pairwise distinct $y$-coordinates.
 Then there is a natural number $t$ such that $\operatorname{opx}(n, P) = O(n \cdot 2^{\alpha(n)^t})$
@@ -528,55 +492,6 @@ public theorem_wanted opx_two_row_growing_iff (s : ℝ → ℝ) (Q : ℝ → Set
     (hy : ∀ n, ∀ p ∈ Q n, p.2 = 0 ∨ p.2 = 1) :
     (∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, n ^ (2 - ε) ≤ opx n (Q n)) ↔
       ∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, n ^ (1 - ε) ≤ s n
-
-/-- **Saturating sets for a point pattern.** Let $n$ be a real number and let $P$ and $S$ be
-subsets of $\mathbb{R}^2$. Then $S$ is saturating for $P$ in $[0, n]^2$ when $S$ is an open
-subset of $[0, n]^2$ that does not contain $P$, while every open set $S'$ with
-$S \subsetneq S' \subseteq [0, n]^2$ contains $P$. Here a set $T$ contains $P$ when there are
-maps $f_X, f_Y : \mathbb{R} \to \mathbb{R}$ such that $f_X(x) - f_X(x') \ge x - x'$ whenever
-$x > x'$ are $x$-coordinates of points of $P$, likewise $f_Y(y) - f_Y(y') \ge y - y'$ whenever
-$y > y'$ are $y$-coordinates of points of $P$, and $(f_X(x), f_Y(y)) \in T$ for every
-$(x, y) \in P$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 6
-(definition of saturating sets). -/
-public def IsOpxSaturating (n : ℝ) (P S : Set (ℝ × ℝ)) : Prop :=
-  IsOpen S ∧ S ⊆ Set.Icc 0 n ×ˢ Set.Icc 0 n ∧ ¬ PointSetContainsPattern S P ∧
-    ∀ S' : Set (ℝ × ℝ), IsOpen S' → S' ⊆ Set.Icc 0 n ×ˢ Set.Icc 0 n → S ⊂ S' →
-      PointSetContainsPattern S' P
-
-/-- **Saturation function for continuous patterns.** For a real number $n$ and a set
-$P \subseteq \mathbb{R}^2$, call an open set $S \subseteq [0, n]^2$ saturating for $P$ if $S$
-does not contain $P$ but every open set $S' \subseteq [0, n]^2$ properly containing $S$ contains
-$P$ (containment in the sense of point-set pattern containment). The saturation function
-$\operatorname{osat}(n, P)$ is the infimum of the Lebesgue measures $\mu_2(S)$ over all sets $S$
-saturating for $P$, and is $0$ when no saturating set exists.
-
-The paper leaves $\operatorname{osat}(n, P)$ undefined when no saturating set exists.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 6
-(definition of `osat(n, P)`). -/
-public noncomputable def osat (n : ℝ) (P : Set (ℝ × ℝ)) : ℝ :=
-  sInf ((fun S => (MeasureTheory.volume S).toReal) '' {S | IsOpxSaturating n P S})
-
-/-- **The saturation function is nonnegative.** For every real number $n$ and every set
-$P \subseteq \mathbb{R}^2$, $\operatorname{osat}(n, P) \ge 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 6
-(definition of `osat(n, P)`). -/
-public theorem osat_nonneg (n : ℝ) (P : Set (ℝ × ℝ)) : 0 ≤ osat n P := by
-  apply Real.sInf_nonneg
-  rintro _ ⟨S, -, rfl⟩
-  exact ENNReal.toReal_nonneg
-
-/-- **Saturation function and continuous Turán number of a single point.** For every real number
-$n$ and every point $p \in \mathbb{R}^2$, $\operatorname{osat}(n, \{p\}) = 0$ and
-$\operatorname{opx}(n, \{p\}) = 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 6.5
-(`integers-2024-A1-lem-6-5`). -/
-public theorem_wanted osat_singleton_and_opx_singleton (n : ℝ) (p : ℝ × ℝ) :
-    osat n {p} = 0 ∧ opx n {p} = 0
 
 /-- **Containment of a point pattern in d-dimensional grid cells.** Let $d$ be a natural number,
 let $A \subseteq \mathbb{N}^d$ be a set of cells and let $P \subseteq \mathbb{R}^d$. Then $A$
@@ -630,24 +545,6 @@ public theorem patternExD_singleton (d n : ℕ) (p : Fin d → ℝ) : patternExD
   rcases A.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
   · simp
   · exact absurd ⟨fun i _ => a i, fun i => by simp, by simpa using ha⟩ hA
-
-/-- **Higher-dimensional continuous Turán numbers are monotone under containment.** Let
-$P, Q \subseteq \mathbb{R}^d$. If $Q$ contains $P$, then
-$\mathrm{opx}(n, P, d) \le \mathrm{opx}(n, Q, d)$ for every real number $n$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.1
-(`integers-2024-A1-lem-5-1`). -/
-public theorem_wanted opxD_mono_of_containsPatternD {d : ℕ} (n : ℝ) {P Q : Set (Fin d → ℝ)}
-    (h : ContainsPatternD Q P) : opxD d n P ≤ opxD d n Q
-
-/-- **Higher-dimensional continuous Turán numbers are monotone in the side length.** For every
-set $P \subseteq \mathbb{R}^d$ and all real numbers $m \le n$,
-$\mathrm{opx}(m, P, d) \le \mathrm{opx}(n, P, d)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.2
-(`integers-2024-A1-lem-5-2`). -/
-public theorem_wanted opxD_mono_left {d : ℕ} (P : Set (Fin d → ℝ)) {m n : ℝ} (hmn : m ≤ n) :
-    opxD d m P ≤ opxD d n P
 
 /-- **Continuity of the d-dimensional continuous Turán number.** For every natural number $d$
 and every $P \subseteq \mathbb{R}^d$, the $d$-dimensional continuous Turán number
