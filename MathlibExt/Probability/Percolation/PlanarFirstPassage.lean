@@ -29,10 +29,11 @@ import Mathlib.Tactic.Linarith
 /-!
 # Planar first-passage time and time constants
 
-Assign weights to the unoriented nearest-neighbour edges of the square lattice. The passage
-time is the infimum of the total weights of finite walks, including the empty walk. A time
-constant is a norm obtained by almost-sure rescaling in each fixed real direction. The unit
-sublevel set of that norm is the limit shape. No convergence or regularity theorem is asserted.
+Assign weights to the unoriented nearest-neighbour edges of the square lattice. When the
+weights are nonnegative, the passage time is the infimum of the total weights of finite
+walks, including the empty walk between a site and itself. A time constant is a norm
+obtained by almost-sure rescaling in each fixed real direction. The unit sublevel set of
+that norm is the limit shape. No convergence or regularity theorem is asserted.
 
 ## References
 
@@ -101,8 +102,9 @@ theorem walkCost_nonneg (τ : Edge → ℝ) (hτ : ∀ e, 0 ≤ τ e) (p : Walk 
   | nil => simp
   | cons h q ih => rw [walkCost_cons]; exact add_nonneg (hτ _) ih
 
-/-- Infimum of finite-walk costs between two lattice sites. For nonnegative weights the
-set of costs is nonempty and bounded below. -/
+/-- The conditionally complete infimum (`sInf`) of finite-walk costs between two lattice
+sites. The cost set is nonempty and, for nonnegative weights, bounded below. For a cost
+set unbounded below the real-valued `sInf` is zero. -/
 noncomputable def passageTime (τ : Edge → ℝ) (x y : Vertex) : ℝ :=
   sInf (Set.range fun p : Walk x y => walkCost τ p)
 
@@ -115,7 +117,8 @@ private theorem costs_bddBelow (τ : Edge → ℝ) (hτ : ∀ e, 0 ≤ τ e) (x 
     BddBelow (Set.range fun p : Walk x y => walkCost τ p) :=
   ⟨0, by rintro _ ⟨p, rfl⟩; exact walkCost_nonneg τ hτ p⟩
 
-/-- Passage time is no greater than the cost of any particular walk. -/
+/-- For nonnegative weights, passage time is no greater than the cost of any particular
+walk. -/
 theorem passageTime_le_walkCost (τ : Edge → ℝ) (hτ : ∀ e, 0 ≤ τ e) (p : Walk x y) :
     passageTime τ x y ≤ walkCost τ p := by
   rw [passageTime]
@@ -187,7 +190,8 @@ structure IidEdgeLaw {Ω : Type*} [MeasurableSpace Ω]
 abbrev ExponentialEnvironment {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (τ : Edge → Ω → ℝ) := IidEdgeLaw (expMeasure 1) P τ
 
-/-- The i.i.d. environment with Gamma edge weights of the indicated shape and rate. -/
+/-- The i.i.d. environment with Gamma edge weights of the indicated shape and rate.
+The usual Gamma probability law uses strictly positive shape and rate. -/
 abbrev GammaEnvironment {Ω : Type*} [MeasurableSpace Ω] (shape rate : ℝ)
     (P : Measure Ω) (τ : Edge → Ω → ℝ) := IidEdgeLaw (gammaMeasure shape rate) P τ
 

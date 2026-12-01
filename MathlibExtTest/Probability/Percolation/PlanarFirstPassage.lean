@@ -59,3 +59,44 @@ example : latticeFloor (WithLp.toLp 2 (fun _ : Fin 2 => (-1 / 2 : ℝ))) 0 = -1 
 /-- The origin belongs to the limit shape of any time constant. -/
 example (μ : Seminorm ℝ Plane) : 0 ∈ limitShape μ := by
   simp
+
+private theorem zero_walkCost {x y : Vertex} (p : Walk x y) : walkCost (fun _ => 0) p = 0 := by
+  induction p with
+  | nil => exact walkCost_nil _ _
+  | cons h q ih => rw [walkCost_cons, ih, zero_add]
+
+private theorem zero_passageTime (x y : Vertex) : passageTime (fun _ => 0) x y = 0 := by
+  obtain ⟨p⟩ := StatMech.Lattice.hypercubicLattice_two_reachable x y
+  apply le_antisymm
+  · simpa only [zero_walkCost] using passageTime_le_walkCost (fun _ => 0) (fun _ => le_rfl) p
+  · exact passageTime_nonneg _ (fun _ => le_rfl) _ _
+
+/-- Zero edge weights cannot give a positive time constant in a nonzero direction. -/
+example {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω)
+    [MeasureTheory.IsProbabilityMeasure P] (μ : Seminorm ℝ Plane) :
+    ¬ IsTimeConstant P (fun _ _ => 0) μ := by
+  intro h
+  obtain ⟨hpos, hlim⟩ := (isTimeConstant_iff _ _ _).mp h
+  let v : Plane := WithLp.toLp 2 fun _ : Fin 2 => (1 : ℝ)
+  have hv : v ≠ 0 := by
+    intro hz
+    have h0 := congrArg (fun x : Plane => x (0 : Fin 2)) hz
+    norm_num [v] at h0
+  obtain ⟨ω, hω⟩ := (hlim v).exists
+  have hzero : μ v = 0 := by
+    apply tendsto_nhds_unique (f := fun _ : ℝ => (0 : ℝ)) (l := Filter.atTop)
+    · simpa only [zero_passageTime, zero_div] using hω
+    · exact tendsto_const_nhds
+  exact (ne_of_gt (hpos v hv)) hzero
+
+/-- The rate-one exponential law is the shape-one, rate-one Gamma law on every edge. -/
+example {Ω : Type*} [MeasurableSpace Ω] (P : MeasureTheory.Measure Ω) (τ : Edge → Ω → ℝ) :
+    ExponentialEnvironment P τ ↔ GammaEnvironment 1 1 P τ := by
+  rfl
+
+/-- The Gamma(1,1) environment supplies independent weights with exponential marginals. -/
+example {Ω : Type*} [MeasurableSpace Ω] {P : MeasureTheory.Measure Ω} {τ : Edge → Ω → ℝ}
+    (h : GammaEnvironment 1 1 P τ) (e : Edge) :
+    ProbabilityTheory.iIndepFun τ P ∧
+      MeasureTheory.Measure.map (τ e) P = ProbabilityTheory.expMeasure 1 :=
+  ⟨h.independent, h.marginal e⟩
