@@ -61,4 +61,4 @@ This node is still to be broken down. A good expansion states and links:
   discrete valuation, with finite residue field), for the statement, which is the last sentence of Proposition 3.8, p. 47;
   Remark 3.9, p. 47; Lemma 6.1 and its proof, p. 73, and the proof of Proposition 6.5, p. 76 ("The closure of $K_f$ in
   $K_v^s$ is $K_v(m^{-1}c_v)$, which is unramified by (6.1)"), for the local form of the reduction lemma.
-- J.-P. Serre, 1959, VI.4 (Lang's lemma), as cited by Milne, p. 47; not read.
+- Milne attributes Lang's lemma to J.-P. Serre, 1959, VI.4 (ADT p. 47).
