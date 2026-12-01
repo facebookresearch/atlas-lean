@@ -30,7 +30,7 @@ $$
 
 Assume that $\mu,k>0$, that the positive steady state exists, and that the $\tau=0$ stability inequality holds. Then:
 
-1. If $S_0$ has no positive root in $I$, the positive steady state is locally asymptotically stable for every $\tau\ge0$ (in its existence range).
+1. If $S_0$ has no positive root in $I$, the positive steady state is locally asymptotically stable for every $\tau \in I$ (the source's Theorem 3.2(i) states stability for every $\tau \ge 0$, which requires $I$ to cover all delays where $h(\cdot,\tau)$ has a positive root).
 2. If $S_0$ has a positive root in $I$, let $\tau^*$ be the smallest one and suppose $S_0'(\tau^*)>0$. Then the steady state is locally asymptotically stable for $0\le\tau<\tau^*$, and if $\partial h/\partial z\,(\omega^2(\tau^*),\tau^*)>0$, a pair of simple purely imaginary roots $\pm i\omega(\tau^*)$ crosses into the right half-plane at $\tau=\tau^*$: the steady state loses stability there through a Hopf bifurcation and is unstable for $\tau$ slightly larger than $\tau^*$. The conclusion is local in $\tau$: later roots of the $S_n$ can produce further stability switches, and in the source's numerical example the steady state is destabilized near $\tau\approx1.4$ and becomes asymptotically stable again near $\tau\approx2.82$. The source's Theorem 3.2(ii) states instability for all $\tau\ge\tau^*$, which this example contradicts, so the page states only the local conclusion.
 
 ## Expansion
