@@ -45,11 +45,9 @@ Euler product with degrees dilated by five.
   part I (1783), pp. 47–55 (Euler's pentagonal number theorem).
 * W. P. Reinhardt and P. L. Walker, *Theta Functions*, NIST Digital Library of Mathematical
   Functions, https://dlmf.nist.gov/20, equations (20.2.1) and (20.4.2) (Jacobi's cube identity).
-  The formal series identities are `qEulerProduct_one`, `coeff_expand_pentagonalSeries`, and
-  `pentagonalSeries_pow_three`.
-* The proof of `qEulerProduct_five_eq_dilation` follows the private `euler_eq_expand` in
-  `MathlibExt.Combinatorics.Enumerative.Partition.GeneralizedCubicPartition`. The finite geometric
-  factors extend the argument of `qEulerProduct_one_mul_twoRegularSeries` in
+  The formal series identities are `qEulerProduct_one`, `qEulerProduct_eq_expand`,
+  `coeff_expand_pentagonalSeries`, and `pentagonalSeries_pow_three`.
+* The finite geometric factors extend the argument of `qEulerProduct_one_mul_twoRegularSeries` in
   `MathlibExt.Combinatorics.Enumerative.Partition.KTupleRegularPartitions` from two to five.
 -/
 
@@ -61,18 +59,6 @@ open scoped PowerSeries.WithPiTopology
 local notation "E" => pentagonalSeries ℤ
 local notation "D" => expand 5 (by decide : (5 : ℕ) ≠ 0) (R := ℤ)
 local notation "R₅" => lRegularPartitionSeries ℤ 5
-
-private theorem qEulerProduct_five_eq_dilation : qEulerProduct 5 = D E := by
-  have hcont : Continuous D := by
-    rw [continuous_iff_continuousAt]
-    intro f
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro j
-    by_cases hj : 5 ∣ j
-    · simpa [coeff_expand, hj] using (WithPiTopology.continuous_coeff ℤ (j / 5)).tendsto f
-    · simp [coeff_expand, hj]
-  have h := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map D hcont
-  simpa [qEulerProduct, Function.comp_def, pow_mul] using h.tprod_eq
 
 -- Glaisher's identity lets each part size contribute a finite geometric series.
 private theorem fiveRegular_mul_pentagonal : R₅ * E = qEulerProduct 5 := by
@@ -159,7 +145,7 @@ private theorem coeff_fiveRegular_mul_euler_four (n : ℕ) :
   have htrunc : trunc (n + 1) (D jacobiCubeSeries * D E) = trunc (n + 1) (J * P) := by
     rw [← trunc_trunc_mul_trunc, hJ, hP, trunc_trunc_mul_trunc]
   have hfour : qEulerProduct 5 ^ 4 = D jacobiCubeSeries * D E := by
-    rw [qEulerProduct_five_eq_dilation, ← map_pow, show (4 : ℕ) = 3 + 1 by decide,
+    rw [qEulerProduct_eq_expand 5 (by decide), ← map_pow, show (4 : ℕ) = 3 + 1 by decide,
       pow_succ, map_mul, pentagonalSeries_pow_three]
   rw [hfour, mul_comm R₅]
   calc
