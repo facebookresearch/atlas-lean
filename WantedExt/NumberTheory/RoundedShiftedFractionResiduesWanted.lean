@@ -19,10 +19,12 @@ public import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
 public import MathlibExt.NumberTheory.FloorDivisionCounts
 public import MathlibExt.NumberTheory.FloorQuotientDivisorSummatory
 public import MathlibExt.NumberTheory.FloorQuotientOddCount
+public import MathlibExt.NumberTheory.JacobiTwoSquareDivisors
 public import MathlibExt.NumberTheory.RoundQuotientOddCount
 public import MathlibExt.NumberTheory.RoundedQuotientLatticeDisc
 public import MathlibExt.NumberTheory.RoundedQuotientThresholdCounts
 public import MathlibExt.NumberTheory.ShiftedFloorThresholdCounts
+public import MathlibExt.Geometry.LatticePointAsymptotics
 
 namespace MetaMathlibExt
 
@@ -78,19 +80,6 @@ public theorem_wanted floorQuotientOddCount_asymptotic :
       (𝓝 (Real.log 2))
 
 
-/-- **Jacobi's formula for the number of representations as a sum of two squares.** For every
-integer $n \ge 1$, the number $r_2(n)$ of pairs $(a, b) \in \mathbb{Z}^2$ with $a^2 + b^2 = n$
-equals $4\,(d_{1,4}(n) - d_{3,4}(n))$, where $d_{r,4}(n)$ is the number of positive divisors of
-$n$ congruent to $r$ modulo $4$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 16 (`jis-2024-24.2.5-thm-16`). -/
-public theorem_wanted card_sq_add_sq_eq (n : ℕ) (hn : 0 < n) :
-    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + p.2 ^ 2 = n} : ℤ) =
-      4 * (((n.divisors.filter (fun d : ℕ => d % 4 = 1)).card : ℤ) -
-        (n.divisors.filter (fun d : ℕ => d % 4 = 3)).card)
-
 /-- **The rounding sequence parity count drops by at most one.** For every natural number $n$,
 the rounding sequence parity count $\mathcal{R}$ satisfies
 $\mathcal{R}_{n+1} \ge \mathcal{R}_n - 1$.
@@ -100,18 +89,6 @@ Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
 Article 24.2.5, Corollary 19 (`jis-2024-24.2.5-cor-19`). -/
 public theorem_wanted roundQuotientOddCount_sub_one_le_succ (n : ℕ) :
     (roundQuotientOddCount n : ℤ) - 1 ≤ roundQuotientOddCount (n + 1)
-
-/-- **Gauss's bound for lattice points in a disc.** There is a constant $C$ such that for every
-real $x \ge 1$, the number $N(x)$ of integer pairs $(a, b)$ with $a^2 + b^2 \le x$ satisfies
-$|N(x) - \pi x| \le C \sqrt{x}$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 20 (`jis-2024-24.2.5-thm-20`). -/
-public theorem_wanted gauss_circle_asymptotic :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(Nat.card {p : ℤ × ℤ // ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤ x} : ℝ) -
-          Real.pi * x| ≤ C * Real.sqrt x
 
 
 /-- **Floor-sum formulas for the shifted floor residue counts.** Let $n$ and $m$ be natural
