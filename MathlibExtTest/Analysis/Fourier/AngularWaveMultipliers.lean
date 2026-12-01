@@ -1,0 +1,52 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.Analysis.Fourier.AngularWaveMultipliers
+
+/-! # Convention tests for angular-frequency wave multipliers -/
+
+open AngularFourier MeasureTheory
+open scoped RealInnerProductSpace
+
+variable {n : ℕ}
+
+example (f : Space 1 → ℂ) (ξ : Space 1) :
+    fourier f ξ = ∫ x, Complex.exp (↑(-⟪x, ξ⟫) * Complex.I) * f x :=
+  fourier_eq_integral f ξ
+
+-- Dimension two checks the power of the normalizing factor as well as the sign.
+example (g : Space 2 → ℂ) (x : Space 2) :
+    fourierInv g x =
+      ((2 * Real.pi) ^ (2 : ℕ))⁻¹ • (∫ ξ, Complex.exp (↑⟪x, ξ⟫ * Complex.I) * g ξ) :=
+  fourierInv_eq_integral g x
+
+example (g : Space 0 → ℂ) : fourierInv g 0 = ∫ ξ, g ξ := by
+  simp [fourierInv_eq_integral]
+
+-- At unit time and unit frequency the phase is angular, not cyclic.
+example (ξ : Space 1) (hξ : ‖ξ‖ = 1) : halfWaveSymbol 1 ξ = Complex.exp (-Complex.I) := by
+  simp [halfWaveSymbol, hξ]
+
+example (f : Space n → ℂ) (x : Space n) : halfWave 0 f x = fourierInv (fourier f) x := by
+  simp [halfWave, multiplier, halfWaveSymbol]
+
+example (ξ : Space n) : besselSymbol (-2) ξ = (1 + ‖ξ‖ ^ 2)⁻¹ := by
+  have h : 0 ≤ 1 + ‖ξ‖ ^ 2 := add_nonneg zero_le_one (sq_nonneg _)
+  rw [besselSymbol, neg_div, div_self two_ne_zero, Real.rpow_neg h, Real.rpow_one]
+
+example (s B : ℝ) : logBesselSymbol (n := n) s B 0 = Real.log (2 + 1) ^ B := by
+  simp [logBesselSymbol, besselSymbol]
+
+example (s : ℝ) (f : Space n → ℂ) : logBesselPotential s 0 f = besselPotential s f := by
+  simp [logBesselPotential, besselPotential, logBesselSymbol]
+
+-- Check the literal closed interval: the endpoints themselves are Lebesgue-null.
+example : observationMeasure n =
+    (volume : Measure (Space n)).prod (volume.restrict (Set.Icc (1 : ℝ) 2)) := rfl
