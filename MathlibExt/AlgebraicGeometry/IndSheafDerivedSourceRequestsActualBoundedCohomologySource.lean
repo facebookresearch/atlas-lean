@@ -26,7 +26,7 @@ outside the same interval.
   given abelian structure, so it needs no separate good-space hypothesis.
 -/
 
-namespace WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+namespace MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
 
 open CategoryTheory
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
@@ -46,4 +46,4 @@ public theorem actual_bounded_cohomology_source (k : Type) [Field k] (X : TopCat
   exact ((DerivedCategory.homologyFunctorFactors (IndSheaf k X) n).app K.obj).isZero_iff.mpr
     (HomologicalComplex.ExactAt.of_isZero (hK n hn)).isZero_homology
 
-end WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+end MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
