@@ -59,4 +59,74 @@ private theorem trace_improvement : let pre : Alignment (Base × ℕ) := [(some 
           score (pre ++ (some (A, 2), some (U, 2)) :: post) = 14 ∧
             score (pre ++ (some (A, 2), some (C, 2)) :: post) = -2 := by decide +kernel
 
+private def obs (s : Comparison) (i j matched total : ℕ) (orth : Bool := true) : SiteComparison :=
+  ⟨s, orth, i, j, matched, total⟩
+
+private def scored (id pos : ℕ) (s : ℤ) (g : ℚ) : Hit ℕ ℕ :=
+  ⟨0, id, pos, s, g, [obs .humanRat 100 110 9 10]⟩
+
+-- Fractional energy just below the cutoff passes. Equality on either axis fails, independently.
+private theorem candidate_thresholds : candidateSite 91 (-171/10) = true ∧
+    candidateSite 90 (-20) = false ∧ candidateSite 110 (-17) = false ∧
+    candidateSite 110 (-169/10) = false := by decide +kernel
+
+-- Inclusive identity and offset bounds; the distance is symmetric. Invalid evidence cannot pass.
+private theorem conservation_boundaries :
+    conserved (obs .humanMouse 100 110 9 10) = true ∧
+    conserved (obs .humanRat 110 100 9 10) = true ∧
+    conserved (obs .humanMouse 100 100 89 100) = false ∧
+    conserved (obs .zebrafishFugu 100 100 7 10) = true ∧
+    conserved (obs .zebrafishFugu 100 100 69 100) = false ∧
+    conserved (obs .humanRat 100 111 10 10) = false ∧
+    conserved (obs .humanRat 111 100 10 10) = false ∧
+    conserved (obs .humanRat 100 100 9 10 false) = false ∧
+    conserved (obs .humanRat 100 100 0 0) = false ∧
+    conserved (obs .humanRat 100 100 11 10) = false := by decide +kernel
+
+-- Alignment score and formation energy are separate inputs. A qualifying rat observation is
+-- sufficient even when the mouse comparison fails; no observation is never enough.
+private theorem raw_versus_retained :
+    let h := scored 1 40 (duplexScore (List.replicate 11 A) (List.replicate 11 U)) (-18)
+    retained { h with counterparts := [obs .humanMouse 0 0 8 10, obs .humanRat 0 10 9 10] } = true ∧
+    retained { h with counterparts := [] } = false ∧ retained { h with energy := -17 } = false := by
+  decide +kernel
+
+-- Use public sorting equations for kernel computation; the generic merge sort is opaque.
+private theorem sort_three {α : Type*} (le : α → α → Bool) (a b c : α) :
+    [a, b, c].mergeSort le = ([a, b].mergeSort le).merge [c] le := by
+  simpa using List.mergeSort_append (le := le) [a, b] [c] (by simp) (by simp)
+
+attribute [local cbv_eval] sort_three List.mergeSort_pair List.mergeSort_singleton
+attribute [local cbv_eval] List.mergeSort_nil List.cons_merge_cons List.nil_merge List.merge_right
+
+-- The highest score wins, even with worse energy. At equal score the lower energy wins.
+private theorem two_key_ranking :
+    let hits := [scored 1 10 95 (-30), scored 2 10 100 (-18), scored 3 10 100 (-20)]
+    (rankedHits hits).map Hit.mirna = [3, 2, 1] ∧ (reportHits hits).map Hit.mirna = [3] := by
+  cbv
+
+-- At ±25 competitors are removed, at ±26 they survive. Use coordinates on the original
+-- transcript for this comparison, never the aligned coordinates in the conservation evidence.
+private theorem reporting_boundaries :
+    let h := scored 1 50 110 (-20)
+    let result := fun p => (reportHits [scored 2 p 100 (-21), h]).map Hit.mirna
+    result 25 = [1] ∧ result 75 = [1] ∧ result 24 = [1, 2] ∧ result 76 = [1, 2] := by
+  cbv
+
+-- Distinct transcripts do not compete. Nor does the cross-miRNA rule remove two sites of
+-- the same miRNA. On an exact two-key tie the chosen convention preserves input order.
+private theorem reporting_identity :
+    let a := scored 1 50 100 (-20)
+    let b := scored 2 50 100 (-20)
+    (reportHits [a, b]).map Hit.mirna = [1] ∧ (reportHits [b, a]).map Hit.mirna = [2] ∧
+    (reportHits [a, { b with transcript := 1 }]).length = 2 ∧
+    (reportHits [a, { a with position := 51 }]).length = 2 := by cbv
+
+-- A discarded middle hit cannot suppress a distant one, and a high-scoring hit with no
+-- conserved counterpart cannot win. This is not transitive clustering by proximity.
+private theorem reporting_chain :
+    let hits := [{ scored 4 50 150 (-21) with counterparts := [] }, scored 2 25 100 (-20),
+      scored 3 50 95 (-20), scored 1 0 110 (-20)]
+    (reportHits hits).map Hit.mirna = [1, 3] := by cbv
+
 end CSLibExtTest.Bioinformatics.Regulatory.MiRNADuplexScore
