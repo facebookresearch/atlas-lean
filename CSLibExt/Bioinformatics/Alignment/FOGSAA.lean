@@ -14,9 +14,11 @@ public import CSLibExt.Bioinformatics.Alignment.NeedlemanWunschTable
 # Branch-and-bound global alignment with linear gap scores
 
 Chakraborty and Bandyopadhyay, *FOGSAA: Fast Optimal Global Sequence Alignment Algorithm*
-(2013), [doi:10.1038/srep01746](https://doi.org/10.1038/srep01746), define two estimates of the
-future score and give the fitness updates for three alignment moves (Methods, Lemmas 1–4 and
-Corollary 1). For integer scores satisfying `mismatch ≤ matchScore` and `2 * gap ≤ matchScore`,
+(2013), [doi:10.1038/srep01746](https://doi.org/10.1038/srep01746), define present, future and
+fitness scores in equations (1)–(6). In Methods, Lemmas 1–3 give the child fitness updates,
+Lemma 4 discusses pruning, and Corollary 1 compares children.
+
+For integer scores satisfying `mismatch ≤ matchScore` and `2 * gap ≤ matchScore`,
 the upper estimate bounds every completion, the lower estimate bounds the best completion from
 below, and best-first search with a feasible incumbent returns an optimal alignment. The paper's
 positive match and negative mismatch and gap scores suffice; no order between mismatch and gap
@@ -48,7 +50,8 @@ def Scores.subst (s : Scores) [DecidableEq α] (a b : α) : ℤ :=
 def future (pairScore gap : ℤ) (u v : ℕ) : ℤ :=
   min (u : ℤ) v * pairScore + |(u : ℤ) - v| * gap
 
-/-- Ordered pair `(Tmax, Tmin)` at a given present score; not an interval in reversed order. -/
+/-- Add the present score to each future estimate. The first coordinate uses the match score for
+paired letters, the second the mismatch score. The result is an ordered pair, not a set. -/
 def fitness (s : Scores) (present : ℤ) (u v : ℕ) : ℤ × ℤ :=
   (present + future s.matchScore s.gap u v, present + future s.mismatch s.gap u v)
 
@@ -83,14 +86,17 @@ theorem fitness_diagonal (s : Scores) [DecidableEq α] (a b : α) (p : ℤ) (u v
       else (t.1 + (s.mismatch - s.matchScore), t.2) := by
   by_cases h : a = b <;> simp [fitness, Scores.subst, future_diag, h] <;> omega
 
-/-- Consuming one letter on the left shrinks the difference exactly when the left suffix was
-strictly longer. Otherwise the upper and lower estimates change by `2G-M` and `2G-Ms`. -/
+/-- A gap consuming a left letter preserves both fitness coordinates when the left suffix was
+strictly longer. Otherwise add `2 * s.gap - s.matchScore` to the first coordinate and
+`2 * s.gap - s.mismatch` to the second. -/
 theorem fitness_gap_left (s : Scores) (p : ℤ) (u v : ℕ) :
     fitness s (p + s.gap) u v = let t := fitness s p (u + 1) v
       if v ≤ u then t else (t.1 + (2 * s.gap - s.matchScore), t.2 + (2 * s.gap - s.mismatch)) := by
   by_cases h : v ≤ u <;> simp [fitness, future_left, h] <;> omega
 
-/-- The symmetric fitness update for consuming one letter on the right. -/
+/-- A gap consuming a right letter preserves both fitness coordinates when the right suffix was
+strictly longer. Otherwise add `2 * s.gap - s.matchScore` to the first coordinate and
+`2 * s.gap - s.mismatch` to the second. -/
 theorem fitness_gap_right (s : Scores) (p : ℤ) (u v : ℕ) :
     fitness s (p + s.gap) u v = let t := fitness s p u (v + 1)
       if u ≤ v then t else (t.1 + (2 * s.gap - s.matchScore), t.2 + (2 * s.gap - s.mismatch)) := by
@@ -115,7 +121,8 @@ variable (s : Scores) [DecidableEq α]
 /-- The canonical column sum with these substitution and gap scores. -/
 abbrev score := alignmentScore (s.subst (α := α)) s.gap
 
-/-- `Fmin` bounds a specific feasible score from below; it need not bound every alignment. -/
+/-- If `s.mismatch ≤ s.matchScore`, the zip-and-gap alignment `seed xs ys` scores at least
+`future s.mismatch s.gap xs.length ys.length`. This need not hold for every alignment. -/
 theorem lower_le_seed (h : s.mismatch ≤ s.matchScore) (xs ys : List α) :
     future s.mismatch s.gap xs.length ys.length ≤ score s (seed xs ys) := by
   induction xs, ys using seed.induct with
@@ -130,8 +137,8 @@ theorem lower_le_seed (h : s.mismatch ≤ s.matchScore) (xs ys : List α) :
     simpa only [List.length_cons, future_diag, seed, score, alignmentScore, List.map_cons,
       List.sum_cons, columnScore, add_comm (future ..)] using add_le_add hab ih
 
-/-- Every legal completion respects the upper estimate. These two comparisons suffice; in
-particular no ordering of the mismatch score and the gap score is needed. -/
+/-- If `s.mismatch ≤ s.matchScore` and `2 * s.gap ≤ s.matchScore`, every valid alignment of `xs`
+and `ys` scores at most `future s.matchScore s.gap xs.length ys.length`. -/
 theorem score_le_upper (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.gap ≤ s.matchScore)
     {A : Alignment α} {xs ys : List α} (h : IsAlignment A xs ys) :
     score s A ≤ future s.matchScore s.gap xs.length ys.length := by
@@ -155,8 +162,9 @@ theorem score_le_upper (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.gap ≤ s.
         ((A.filterMap Prod.snd).length + 1)
       rw [future_diag]; omega
 
-/-- The best possible suffix score lies between the two estimates. Only the upper estimate
-bounds every completion; the lower estimate is witnessed by the zip-and-gap seed. -/
+/-- If `s.mismatch ≤ s.matchScore` and `2 * s.gap ≤ s.matchScore`, the Needleman–Wunsch optimum
+lies between the future estimates formed with `s.mismatch` and `s.matchScore`, respectively.
+The lower comparison is with the optimum, not with every alignment. -/
 theorem suffix_bounds (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.gap ≤ s.matchScore)
     (xs ys : List α) : future s.mismatch s.gap xs.length ys.length ≤ nwScore s.subst s.gap xs ys ∧
       nwScore s.subst s.gap xs ys ≤ future s.matchScore s.gap xs.length ys.length := by
@@ -208,8 +216,8 @@ private theorem upper_extend (n : Node α) {a b : Option α} {u v : List α}
   simp only [Node.upper, extend, score, alignmentScore_append, alignmentScore_singleton, ha, hb,
     and_self]
 
-/-- No child increases the parent's upper limit. In particular, a match or a gap that shrinks
-length difference (which the fitness updates show preserves it) is a weak maximizer. -/
+/-- If `s.mismatch ≤ s.matchScore` and `2 * s.gap ≤ s.matchScore`, every legal child has an
+upper estimate at most its parent's upper estimate. -/
 theorem child_upper_le (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.gap ≤ s.matchScore)
     {n k : Node α} (hk : k ∈ n.children) : k.upper s ≤ n.upper s := by
   obtain ⟨⟨⟨a, b⟩, u, v⟩, hmv, rfl⟩ := List.mem_map.mp hk
@@ -232,8 +240,9 @@ theorem child_upper_le (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.gap ≤ s.
       change (fitness s (_ + s.subst a b) _ _).1 ≤ (fitness s _ (u.length + 1) (v.length + 1)).1
       rw [fitness_diagonal]; split <;> dsimp <;> omega
 
-/-- A legal match or a gap consuming from the strictly longer residual suffix attains the
-parent's upper limit, hence has maximal priority among the actual children. Ties are allowed. -/
+/-- If `s.mismatch ≤ s.matchScore` and `2 * s.gap ≤ s.matchScore`, a legal move that matches
+equal letters or pairs a gap with a letter from the strictly longer suffix preserves the parent's
+upper estimate. Its upper estimate is therefore maximal among the children, possibly tied. -/
 theorem preferred_maximal (hm : s.mismatch ≤ s.matchScore) (hg : 2 * s.gap ≤ s.matchScore)
     (n : Node α) (m : Move α) (legal : m ∈ moves n.left n.right)
     (favored : match m.1 with
@@ -362,8 +371,8 @@ private theorem rank_top {q rest : List (Node α)} {n : Node α} (h : rank s q =
   · exact le_rfl
   · exact of_decide_eq_true (hh.1 k hm)
 
-/-- The worklist loop. Fuel is a structural counter; `align` supplies a proved upper bound on
-all expansions and removals. With that budget only the bound test stops a nonempty frontier. -/
+/-- Best-first worklist loop with a structural fuel counter. With zero fuel or an empty frontier
+it returns the supplied incumbent. -/
 def search : ℕ → List (Node α) → List (Node α) → Alignment α → Alignment α
   | 0, _, _, best => best
   | fuel + 1, q, seen, best => match rank s q with
