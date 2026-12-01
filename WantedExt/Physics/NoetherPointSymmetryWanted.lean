@@ -10,8 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-! # Noether's theorem for point symmetries of a mechanical Lagrangian -/
 
