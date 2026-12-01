@@ -17,8 +17,9 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 # Primal–dual weighted set cover
 
 A run starts with no chosen sets and zero dual weights. Each step picks an uncovered
-item and a minimum-slack set containing it. The step raises the dual weight of that item
-by the slack and selects the set; a zero slack is allowed. The run relation covers every
+item and a minimum-slack set containing it. The step adds the set's slack to the dual
+weight of that item and selects the set. Zero slack is allowed, and the adjustment is
+nonnegative when the current dual weights are feasible. The run relation covers every
 permitted choice and does not assume feasibility or a cost bound as an invariant.
 
 See D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*,
@@ -66,7 +67,8 @@ def Admissible (s : State E J) (i : E) (j : J) : Prop :=
   ¬p.Covered s.chosen i ∧ i ∈ p.family j ∧
     ∀ l, i ∈ p.family l → p.slack s.dual j ≤ p.slack s.dual l
 
-/-- Select the set and raise only the chosen element's dual weight by the set's slack. -/
+/-- Select the set and add its slack to the chosen element's dual weight, leaving the
+other dual weights unchanged. -/
 noncomputable def advance (s : State E J) (i : E) (j : J) : State E J :=
   ⟨insert j s.chosen, Function.update s.dual i (s.dual i + p.slack s.dual j)⟩
 
@@ -90,15 +92,16 @@ def frequency : ℕ := Finset.univ.sup fun i : E =>
 /-- The objective value of the dual weights. -/
 noncomputable def dualValue (y : E → ℝ) : ℝ := ∑ i, y i
 
-/-- A nonnegative fractional assignment of set weights covering every element to extent one. -/
+/-- Nonnegative coefficients for the sets, whose sum over the sets containing each
+element is at least one. -/
 def FractionalCover (x : J → ℝ) : Prop :=
   (∀ j, 0 ≤ x j) ∧ ∀ i : E, 1 ≤ ∑ j with i ∈ p.family j, x j
 
-/-- The minimum objective value of the set-cover linear relaxation, expressed as an infimum. -/
+/-- The real infimum of the objective values of feasible fractional covers. -/
 noncomputable def relaxationValue : ℝ :=
   sInf {v | ∃ x : J → ℝ, p.FractionalCover x ∧ v = ∑ j, p.weight j * x j}
 
-/-- The minimum weight of an integral cover, expressed as an infimum. -/
+/-- The real infimum of the weights of feasible integral covers. -/
 noncomputable def optimum : ℝ := sInf {v | ∃ I : Finset J, p.Covers I ∧ v = p.cost I}
 
 end Problem
