@@ -13,13 +13,17 @@ all but finitely many $\mathfrak{p}$.
 **Theorem.**
 
 1. For every nonzero $s \in \omega$,
-   $$h_{\mathrm{Fal}}(E/L) = \frac{1}{[L : \mathbb{Q}]} \Bigl( \log \# \bigl( \omega / s \mathcal{O}_L \bigr)
-     - \frac{1}{2} \sum_{\sigma : L \to \mathbb{C}} \log \Bigl( \frac{i}{2} \int_{E_\sigma(\mathbb{C})} s \wedge \bar s \Bigr) \Bigr),$$
-   and the right-hand side does not depend on $s$.
+
+    $$h_{\mathrm{Fal}}(E/L) = \frac{1}{[L : \mathbb{Q}]} \Bigl( \log \# \bigl( \omega / s \mathcal{O}_L \bigr)
+      - \frac{1}{2} \sum_{\sigma : L \to \mathbb{C}} \log \Bigl( \frac{i}{2} \int_{E_\sigma(\mathbb{C})} s \wedge \bar s \Bigr) \Bigr),$$
+
+    and the right-hand side does not depend on $s$.
+
 2. For every $n \ge 1$ and every nonzero $t \in (\omega \otimes_{\mathcal{O}_L} L)^{\otimes n}$,
-   $$n \, [L : \mathbb{Q}] \, h_{\mathrm{Fal}}(E/L) = \widehat{\deg}(\bar\omega^{\otimes n})
-     = \sum_{\mathfrak{p}} \operatorname{ord}_\mathfrak{p}(t) \log \#(\mathcal{O}_L / \mathfrak{p})
-     - \sum_{\sigma : L \to \mathbb{C}} \log \| t \|_\sigma .$$
+
+    $$n \, [L : \mathbb{Q}] \, h_{\mathrm{Fal}}(E/L) = \widehat{\deg}(\bar\omega^{\otimes n})
+      = \sum_{\mathfrak{p}} \operatorname{ord}_\mathfrak{p}(t) \log \#(\mathcal{O}_L / \mathfrak{p})
+      - \sum_{\sigma : L \to \mathbb{C}} \log \| t \|_\sigma .$$
 
 *Proof.* The class of $\bar\omega^{\otimes n}$ is that of the arithmetic divisor
 $(\operatorname{div}(t), -\log \| t \|^2)$ of a nonzero rational section $t$; $\widehat{\deg}$ is additive

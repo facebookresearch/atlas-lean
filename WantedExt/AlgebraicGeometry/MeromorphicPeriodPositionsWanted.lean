@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionMaps
 public import MathlibExt.AlgebraicGeometry.ReductiveGroupSchemeModels
 public import MathlibExt.AlgebraicGeometry.AnalyticProObjectSites
+public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsGenericPeriodMapBijective
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsLocalPositionIffPeriod
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodModuleGeneratorMap
 public import MathlibExt.AlgebraicGeometry.MeromorphicPeriodPositionsPeriodBoundFrameIndependence
@@ -112,10 +113,6 @@ variable (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
   {X Z : ESpace p E.field} (d : Z ⟶ X) (U : Puncture p E.field d)
   (Q : PoleChart p E.field d U)
   (B : PeriodBridge p K R I A T D V d U Q)
-
-/-- Bijectivity concerns the same actual parameter-unit normalized localization map. -/
-public theorem_wanted genericPeriodMap_bijective :
-    Function.Bijective (genericPeriodMap p K R I A T D V d U Q B)
 
 variable (G : Over (Spec (.of E.field))) [GrpObj G]
   (H : ∀ W : ESpace p E.field, GroupDescent p E.field G W)
