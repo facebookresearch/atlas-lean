@@ -36,8 +36,8 @@ namespace MathlibExt.NumberTheory.ErdosProblem1102Wanted
 `ErdosProblems/1102.lean` (`def HasPropertyP`, `HasPropertyQ`, `theorem
 erdos_1102.density_zero_of_P`, `exists_sequence_with_P`, `upper_density_Q`,
 `lower_density_Q_exists`) and checked against erdosproblems.com/1102. The
-four growth-rate claims are separate targets (all proved in the van
-Doorn–Tao preprint [vDTa25]). Status: resolved true as formalized (whether
+four growth-rate claims are separate targets (all proved by van
+Doorn and Tao [vDTa25]). Status: resolved true as formalized (whether
 `2^n ± 1` or `n! ± 1` have property `P` remains open and is not
 formalized). -/
 
