@@ -198,7 +198,7 @@ theorem proportionality_eq_reciprocal (hs : 0 < Var[A + B; μ])
 /-- Proposition 1(iv): for square-integrable real variables on a probability space with
 `U = Var(A) + Var(B) > 0`, the coefficient of their sum `A + B` and oriented difference `A - B`
 equals `(Var(A) - Var(B)) / U`. Either transformed variance may vanish. -/
-theorem proportionality_sum_sub (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
+theorem proportionality_add_sub (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (h : 0 < Var[A; μ] + Var[B; μ]) :
     proportionality μ (A + B) (A - B) = (Var[A; μ] - Var[B; μ]) / (Var[A; μ] + Var[B; μ]) := by
   rw [proportionality_eq_covariance (hA.add hB) (hA.sub hB),
@@ -213,14 +213,14 @@ theorem proportionality_sum_sub (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
 /-- For square-integrable real variables on a probability space with `Var(A) > 0`, put
 `β = √(Var(B) / Var(A))`. The coefficient of `A + B` and `A - B`, in that orientation, is
 `(1 - β²) / (1 + β²)` (Proposition 1(iv)), even when `Var(B) = 0`. -/
-theorem proportionality_sum_sub_eq_slope (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
+theorem proportionality_add_sub_eq_slope (hA : MemLp A 2 μ) (hB : MemLp B 2 μ)
     (hu : 0 < Var[A; μ]) :
     let β := √(Var[B; μ] / Var[A; μ])
     proportionality μ (A + B) (A - B) = (1 - β ^ 2) / (1 + β ^ 2) := by
   have hv := variance_nonneg B μ
   have h := add_pos_of_pos_of_nonneg hu hv
   dsimp only
-  rw [Real.sq_sqrt (div_nonneg hv hu.le), proportionality_sum_sub hA hB h]
+  rw [Real.sq_sqrt (div_nonneg hv hu.le), proportionality_add_sub hA hB h]
   field_simp
 
 variable {X Y : Ω → ℝ}
