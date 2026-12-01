@@ -8,6 +8,10 @@ $$\Phi:\widehat{\mathcal{RBT}}_n\to \mathcal C_{n-1},\qquad \mathcal C_{n-1}=\{(
 
 so in particular $|\widehat{\mathcal{RBT}}_n|=|\mathcal C_{n-1}|=\prod_{i=1}^{n-1}(2i-1)=(2n-3)!!$ and $a_1=0$ always. Both directions run in $O(n)$ time. The encoding is stable under deleting the last leaf: the code of the restriction to leaves $0,\dots,k-1$ is the corresponding prefix of the code. A Gibbs walk on codes that resamples one uniformly chosen entry at a time becomes exactly uniform on trees after an expected $\Theta(n\log n)$ steps.
 
+## Depends on
+
+- [Rooted binary phylogenetic tree](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/rooted-binary-tree.md)
+
 ## Expansion
 
 Decoding starts from the single leaf $0$ and, for $i=1,\dots,n-1$, subdivides the parent edge of the node labeled $a_i$ (a leaf if $a_i\ge0$, an internal node if $a_i<0$) with a new internal node labeled $-i$ and hangs leaf $i$ from it. When leaf $i$ is added, the tree has $i$ leaves and $i-1$ internal nodes, hence $2i-1$ possible siblings, which matches the $2i-1$ admissible values $-i<a_i<i$. The canonical labels make this choice recoverable from the final tree, because the internal node labeled $-i$ is exactly the parent of leaf $i$ in the tree restricted to leaves $0,\dots,i$. Since domain and codomain have the same size $(2n-3)!!$, surjectivity proved by induction on $n$ gives the bijection. Canonical labels are computed by one root-ward and one leaf-ward traversal, which gives linear time. The mixing statement is a coupon-collector argument: the walk is uniform once each entry $a_2,\dots,a_{n-1}$ has been resampled at least once.

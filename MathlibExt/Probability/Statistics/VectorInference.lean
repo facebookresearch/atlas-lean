@@ -230,9 +230,11 @@ private theorem integrable_lawOf_iff {ν : Measure 𝓧} {p : E → 𝓧 → ℝ
   simp only [ENNReal.toReal_ofReal (hp_nonneg x), smul_eq_mul]
 
 /-- **The quadratic form of the Fisher information is a scalar Fisher information.** For a
-positive density family differentiable at `θ` with square-integrable score, `⟪I(θ) u, u⟫` is
-the one-parameter Fisher information (`FisherInformation.fisherInformation`) at `0` of the
-submodel `t ↦ p (θ + t • u)` along the line through `θ` in direction `u`. -/
+positive density family (`hp_pos`) over a finite-dimensional parameter space `E`, with `p θ`
+measurable (`hp_meas`), differentiable at `θ` (`hp_diff`) and with square-integrable score
+(`hs`), `⟪I(θ) u, u⟫` is the one-parameter Fisher information
+(`FisherInformation.fisherInformation`) at `0` of the submodel `t ↦ p (θ + t • u)` along the line
+through `θ` in direction `u`. -/
 theorem inner_fisherInformation_self {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ : E}
     (hp_pos : ∀ x, 0 < p θ x) (hp_meas : Measurable (p θ))
     (hp_diff : ∀ x, DifferentiableAt ℝ (fun t => p t x) θ)
@@ -426,7 +428,11 @@ section Asymptotics
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
 
-/-- The variance of a projection of the score is the Fisher information quadratic form. -/
+/-- The variance of a projection of the score is the Fisher information quadratic form: if `X₀`
+has law `lawOf ν p θ₀` under the probability measure `P` (`hX_law`) and the score at `θ₀` is
+measurable (`hs_meas`), square-integrable (`hs_sq`) and of mean zero (`hs_mean`) under that law,
+then `Var[⟪score p θ₀ X₀, t⟫] = ⟪I(θ₀) t, t⟫` for every `t` in the finite-dimensional parameter
+space `E`. -/
 theorem variance_inner_score {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀ : E}
     {X₀ : Ω → 𝓧} (hX_law : HasLaw X₀ (lawOf ν p θ₀) P)
     (hs_meas : Measurable (score p θ₀))
@@ -638,8 +644,9 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 omit [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] [IsProbabilityMeasure P] in
 /-- The strong law of large numbers for a Banach-valued transform `g ∘ X i` of an i.i.d.
-sequence; only strong measurability of `g` is needed (the Borel structure on the target is
-chosen inside the proof). -/
+sequence with law `μX` (`hX_law`, `hX_indep`), for a `μX`-integrable `g` (`hgi`) with values in a
+separable space; besides integrability, only strong measurability of `g` (`hg`) is needed (the
+Borel structure on the target is chosen inside the proof). -/
 theorem ae_tendsto_average {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [CompleteSpace F] [SecondCountableTopology F] {μX : Measure 𝓧} {X : ℕ → Ω → 𝓧}
     (hX_law : ∀ i, HasLaw (X i) μX P) (hX_indep : iIndepFun X P)
@@ -674,8 +681,12 @@ private theorem tendstoInMeasure_add_zero' {U V : ℕ → Ω → ℝ}
   simp only [Set.mem_union, Set.mem_ofPred_eq, not_or, not_le] at h
   linarith [abs_add_le (U i ω) (V i ω)]
 
-/-- The central limit theorem for a mean-zero square-integrable transform `g ∘ X i` of an
-i.i.d. sequence, with the limit given by the laws of its projections. -/
+/-- The central limit theorem for a measurable (`hg`), mean-zero, square-integrable transform
+`g ∘ X i` of an i.i.d. sequence under the probability measure `P`, with values in the
+finite-dimensional space `E`. Let `Y` be a.e. measurable (`hY_meas`) under the probability
+measure `P'` such that, for every `t`, the law of `⟪Y, t⟫` under `P'` is Gaussian with mean zero
+and variance `∫ x, ⟪g x, t⟫ ^ 2 ∂μX` (`hY`). Then `(√n)⁻¹ • ∑ i ∈ Finset.range n, g (X i)`
+converges in distribution to `Y`. -/
 theorem tendstoInDistribution_inv_sqrt_smul_sum_comp {μX : Measure 𝓧} {X : ℕ → Ω → 𝓧}
     (hX_law : ∀ i, HasLaw (X i) μX P) (hX_indep : iIndepFun X P)
     {g : 𝓧 → E} (hg : Measurable g) (hg_sq : Integrable (fun x => ‖g x‖ ^ 2) μX)
