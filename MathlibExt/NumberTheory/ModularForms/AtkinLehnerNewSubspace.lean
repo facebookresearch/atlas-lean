@@ -19,11 +19,13 @@ For an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N Q`:
 * `CuspForm.atkinLehner_mem_newSubmoduleGamma0`: `W` maps the new subspace of `S₂(Γ₀(N))` to
   itself, by adjointness.
 
-For `g` of level `R` with `d R ∣ N`, put `Q₁ = gcd(Q, R)`, `R' = gcd(R, N/Q)`, `d_Q = gcd(d, Q)`,
-`d₀ = gcd(d, N/Q)`, so that `R = Q₁ R'`, `d = d_Q d₀`, `Q = Q₁ d_Q e` and `N/Q = d₀ R' t`. For any
-datum `W'` at level `R` and exact divisor `Q₁`,
+For `g` of level `R ≠ N` with `d R ∣ N`, put `Q₁ = gcd(Q, R)`, `R' = gcd(R, N/Q)`,
+`d_Q = gcd(d, Q)`, `d₀ = gcd(d, N/Q)`, so that `R = Q₁ R'`, `d = d_Q d₀`, `Q = Q₁ d_Q e` and
+`N/Q = d₀ R' t`. For any datum `W'` at level `R` and exact divisor `Q₁`,
 `diag(d, 1) W = d_Q · γ · W' diag(d₀ e, 1)` with an explicit `γ ∈ Γ₀(R)`, so
-`(g ∣ diag(d, 1)) ∣ W = d_Q ^ (k - 2) (g ∣ W') ∣ diag(d₀ e, 1)`, again an oldform. For `Q = N`
+`(g ∣ diag(d, 1)) ∣ W = d_Q ^ (k - 2) (g ∣ W') ∣ diag(d₀ e, 1)`, which, as `R ≠ N` and
+`d₀ e R ∣ N`, is again an oldform. (Without `R ≠ N` the claim fails: for `R = N` and `d = Q = 1`
+the map `g ↦ g ∣ diag(d, 1)` is the identity of the whole space.) For `Q = N`
 these are `CuspForm.fricke_mem_oldSubmoduleGamma0` and `CuspForm.fricke_mem_newSubmoduleGamma0`.
 
 ## References
