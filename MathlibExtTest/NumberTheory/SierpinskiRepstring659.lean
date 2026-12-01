@@ -1,0 +1,71 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import MathlibExt.NumberTheory.SierpinskiRepstring659
+
+/-! # Tests for the binary Sierpiński repstrings of 659 -/
+
+open MetaMathlibExt
+
+-- Append a block to the current residue instead of using the quotient of two powers.
+private def blockResidue : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => (blockResidue n * 4096 + 659) % 11184810
+
+private theorem repstring_modEq_blockResidue (t : ℕ) :
+    repstring 2 659 2 t ≡ blockResidue t [MOD 11184810] := by
+  rw [repstring_eq_mul_geomSum (by decide)]
+  change 659 * ∑ i ∈ Finset.range t, 4096 ^ i ≡ blockResidue t [MOD 11184810]
+  induction t with
+  | zero => simp [blockResidue, Nat.ModEq]
+  | succ t ih =>
+    rw [Finset.sum_range_succ', pow_zero]
+    simp only [pow_succ, ← Finset.sum_mul, mul_add, mul_one, ← mul_assoc, blockResidue]
+    exact ((ih.mul_right 4096).add_right 659).trans (Nat.mod_modEq _ _).symm
+
+private theorem residue131 : repstring 2 659 2 131 % 11184810 = 2131099 :=
+  (show _ = blockResidue 131 % 11184810 from repstring_modEq_blockResidue 131).trans
+    (by decide +kernel)
+
+private theorem residue1361 : repstring 2 659 2 1361 % 11184810 = 1639459 :=
+  (show _ = blockResidue 1361 % 11184810 from repstring_modEq_blockResidue 1361).trans
+    (by decide +kernel)
+
+example : repstring 2 659 2 (131 + 2730) % 11184810 = 2131099 :=
+  (show _ = blockResidue (131 + 2730) % 11184810 from repstring_modEq_blockResidue _).trans
+    (by decide +kernel)
+
+example : repstring 2 659 2 (1361 + 2730) % 11184810 = 1639459 :=
+  (show _ = blockResidue (1361 + 2730) % 11184810 from repstring_modEq_blockResidue _).trans
+    (by decide +kernel)
+
+-- Check every exponent class against the triples (residue, period, prime) printed in the paper.
+example : ∀ n : Fin 24, ∃ row : ℕ × ℕ × ℕ,
+    row ∈ [(1, 2, 3), (2, 3, 7), (0, 4, 5), (6, 8, 17), (10, 12, 13), (18, 24, 241)] ∧
+      n.val % row.2.1 = row.1 ∧ row.2.2.Prime ∧ row.2.2 ∣ 11184810 ∧
+      2 ^ row.2.1 % row.2.2 = 1 ∧
+      ((repstring 2 659 2 131 % 11184810) * 2 ^ n.val + 1) % row.2.2 = 0 := by
+  rw [residue131]
+  decide +kernel
+
+example : ∀ n : Fin 24, ∃ row : ℕ × ℕ × ℕ,
+    row ∈ [(1, 2, 3), (1, 3, 7), (0, 4, 5), (6, 8, 17), (2, 12, 13), (18, 24, 241)] ∧
+      n.val % row.2.1 = row.1 ∧ row.2.2.Prime ∧ row.2.2 ∣ 11184810 ∧
+      2 ^ row.2.1 % row.2.2 = 1 ∧
+      ((repstring 2 659 2 1361 % 11184810) * 2 ^ n.val + 1) % row.2.2 = 0 := by
+  rw [residue1361]
+  decide +kernel
+
+example : IsSierpinskiNumber (repstring 2 659 2 (131 + 2730)) :=
+  isSierpinskiNumber_repstring_659 (Or.inl (by decide))
+
+example : IsSierpinskiNumber (repstring 2 659 2 (1361 + 2730)) :=
+  isSierpinskiNumber_repstring_659 (Or.inr (by decide))
