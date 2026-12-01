@@ -302,9 +302,9 @@ def blockLatticeVarietyContainsFiniteLattices : Prop :=
 identity that holds in the block lattice `C(G)` of every group fails in some finite lattice.
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.62
-(D. M. Smirnov), https://arxiv.org/html/1401.0300v49#p1748; resolution: D. M. Smirnov,
-On embedding lattices into block lattices of regular algebras and groups, Siberian Math. J. 33
-(1992), no. 4, 663-668, https://doi.org/10.1007/BF00971131.
+(D. M. Smirnov); resolution: D. M. Smirnov, On embedding lattices into block lattices of regular
+algebras and groups, Siberian Math. J. 33 (1992), no. 4, 663-668,
+https://doi.org/10.1007/BF00971131.
 -/
 public theorem blockLatticeVarietyContainsFiniteLattices_refuted :
     ¬ blockLatticeVarietyContainsFiniteLattices := by
