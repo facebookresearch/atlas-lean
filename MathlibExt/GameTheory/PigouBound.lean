@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.ENNReal.Inv
-public import Mathlib.Topology.Instances.NNReal.Lemmas
+public import Mathlib.Topology.Order.Hom.Basic
+public import Mathlib.Topology.UniformSpace.Real
 import Mathlib.Tactic.Ring
 
 /-!
@@ -36,22 +37,16 @@ namespace MathlibExt.GameTheory.Pigou
 open scoped NNReal ENNReal
 
 /-- A nonnegative, continuous, nondecreasing latency function on nonnegative flows. -/
-structure Latency where
-  /-- The latency at a given flow. -/
-  toFun : ℝ≥0 → ℝ≥0
-  /-- Latency cannot fall as the flow increases. -/
-  monotone : Monotone toFun
-  /-- Latency varies continuously with the flow. -/
-  continuous : Continuous toFun
+abbrev Latency := ℝ≥0 →Co ℝ≥0
 
 /-- The total cost of routing the whole demand `r` on the variable-latency link. -/
 def equilibriumCost (c : Latency) (r : ℝ≥0) : ℝ :=
-  (r : ℝ) * (c.toFun r : ℝ)
+  (r : ℝ) * (c r : ℝ)
 
 /-- The cost of using flow `x` on the variable-latency link and `r - x` on the constant link.
 The difference is taken in `ℝ`, so the formula also defines a comparison for `x > r`. -/
 def splitCost (c : Latency) (r x : ℝ≥0) : ℝ :=
-  (x : ℝ) * (c.toFun x : ℝ) + ((r : ℝ) - (x : ℝ)) * (c.toFun r : ℝ)
+  (x : ℝ) * (c x : ℝ) + ((r : ℝ) - (x : ℝ)) * (c r : ℝ)
 
 /-- At the split `x = r`, the cost is that of the all-on-one-link equilibrium. -/
 theorem splitCost_self (c : Latency) (r : ℝ≥0) :
@@ -61,9 +56,9 @@ theorem splitCost_self (c : Latency) (r : ℝ≥0) :
 /-- An algebraic split with `r ≤ x` costs at least the all-on-one-link equilibrium. -/
 theorem equilibriumCost_le_splitCost_of_le (c : Latency) {r x : ℝ≥0} (h : r ≤ x) :
     equilibriumCost c r ≤ splitCost c r x := by
-  have hm : (c.toFun r : ℝ) ≤ (c.toFun x : ℝ) := c.monotone h
+  have hm : (c r : ℝ) ≤ (c x : ℝ) := c.monotone h
   calc
-    equilibriumCost c r ≤ equilibriumCost c r + (x : ℝ) * ((c.toFun x : ℝ) - c.toFun r) :=
+    equilibriumCost c r ≤ equilibriumCost c r + (x : ℝ) * ((c x : ℝ) - c r) :=
       le_add_of_nonneg_right (mul_nonneg x.property (sub_nonneg.mpr hm))
     _ = splitCost c r x := by
       unfold equilibriumCost splitCost
@@ -72,9 +67,9 @@ theorem equilibriumCost_le_splitCost_of_le (c : Latency) {r x : ℝ≥0} (h : r 
 /-- The two-link split formula is nonnegative even when the split is outside `[0, r]`. -/
 theorem splitCost_nonneg (c : Latency) (r x : ℝ≥0) : 0 ≤ splitCost c r x := by
   by_cases h : x ≤ r
-  · exact add_nonneg (mul_nonneg x.property (c.toFun x).property)
-      (mul_nonneg (sub_nonneg.mpr (show (x : ℝ) ≤ (r : ℝ) from h)) (c.toFun r).property)
-  · exact (mul_nonneg r.property (c.toFun r).property).trans
+  · exact add_nonneg (mul_nonneg x.property (c x).property)
+      (mul_nonneg (sub_nonneg.mpr (show (x : ℝ) ≤ (r : ℝ) from h)) (c r).property)
+  · exact (mul_nonneg r.property (c r).property).trans
       (equilibriumCost_le_splitCost_of_le c (le_of_not_ge h))
 
 /-- A zero-cost split also has zero equilibrium cost in the two-link comparison. -/
@@ -83,14 +78,14 @@ theorem equilibriumCost_eq_zero_of_splitCost_eq_zero (c : Latency) {r x : ℝ≥
   by_cases hx : r ≤ x
   · have hle := equilibriumCost_le_splitCost_of_le c hx
     rw [h] at hle
-    exact le_antisymm hle (mul_nonneg r.property (c.toFun r).property)
+    exact le_antisymm hle (mul_nonneg r.property (c r).property)
   · have hlt : (x : ℝ) < (r : ℝ) := lt_of_not_ge hx
-    have hsum : (x : ℝ) * (c.toFun x : ℝ) +
-        ((r : ℝ) - (x : ℝ)) * (c.toFun r : ℝ) = 0 := h
-    have hle : ((r : ℝ) - (x : ℝ)) * (c.toFun r : ℝ) ≤ 0 :=
-      (le_add_of_nonneg_left (mul_nonneg x.property (c.toFun x).property)).trans_eq hsum
-    have hc : (c.toFun r : ℝ) ≤ 0 := nonpos_of_mul_nonpos_right hle (sub_pos.mpr hlt)
-    simp only [equilibriumCost, le_antisymm hc (c.toFun r).property, mul_zero]
+    have hsum : (x : ℝ) * (c x : ℝ) +
+        ((r : ℝ) - (x : ℝ)) * (c r : ℝ) = 0 := h
+    have hle : ((r : ℝ) - (x : ℝ)) * (c r : ℝ) ≤ 0 :=
+      (le_add_of_nonneg_left (mul_nonneg x.property (c x).property)).trans_eq hsum
+    have hc : (c r : ℝ) ≤ 0 := nonpos_of_mul_nonpos_right hle (sub_pos.mpr hlt)
+    simp only [equilibriumCost, le_antisymm hc (c r).property, mul_zero]
 
 /-- The ratio of all-on-one-link equilibrium cost to two-link split cost. A comparison of
 zero costs is assigned `1`, and the ratio takes values in the extended nonnegative reals. -/

@@ -24,8 +24,7 @@ open MathlibExt.GameTheory.Pigou
 
 namespace PigouBoundTests
 
-private def linear : Latency :=
-  ⟨id, monotone_id, continuous_id⟩
+private def linear : Latency := ContinuousOrderHom.id ℝ≥0
 
 private theorem half_split_cost : splitCost linear 1 (1 / 2) = 3 / 4 := by
   norm_num [splitCost, linear, NNReal.coe_div]
