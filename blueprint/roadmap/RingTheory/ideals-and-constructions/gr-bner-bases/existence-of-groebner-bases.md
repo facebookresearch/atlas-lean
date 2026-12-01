@@ -29,4 +29,10 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lecture 4, Proposition 4.1 and Theorem 4.2 (https://www.math.brown.edu/bhassett/teaching/465spring02/).
+- H. Sterk, *Algebra 3: algorithms in algebra*, lecture notes, 2003–2004, Section 1.5, over a field $k$
+  (Section 1.2): Lemma 1.5.2(c), p. 6, Lemma 1.5.4 and Theorem 1.5.6(a), p. 7, for a nonzero ideal (<https://sterk.win.tue.nl/algebra3/hoofd.pdf>).
+- B. Hassett, *Math 465 Lecture Notes*, spring 2002, Lecture 4 (23 January 2002), Proposition 4.1 (Dickson's lemma)
+  and Theorem 4.2 (existence of Gröbner bases); the course takes $k$ of characteristic zero unless stated otherwise
+  (Lecture 1, Section 1.2) (<https://www.math.brown.edu/bhassett/teaching/465spring02/465lec4.pdf>).
+- Zero ideal: for $I = 0$ the empty family ($s = 0$) is a Gröbner basis, because the ideal of leading terms of $0$ is
+  $0$ and the definition quantifies over the nonzero elements of $I$.
