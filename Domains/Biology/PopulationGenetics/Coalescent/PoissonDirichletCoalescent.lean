@@ -87,6 +87,8 @@ when `B` is a block of `π` (`mergedCount_of_mem`). -/
 def mergedCount (π : SamplePartition n) (B : Finset (Fin n)) : ℕ :=
   #{A ∈ π.parts | A ⊆ B}
 
+-- That each row sums to `1` is not proved in Lean here: the tests check the rows of two and of
+-- three singletons.
 open scoped Classical in
 /-- **The transition matrix of the Poisson–Dirichlet(α, 0)-coalescent** (Schweinsberg 2003,
 Theorem 4(d) and Eqs. (73) and (78); Eldon 2026, Definition 2.6 and Eq. (12)) on the partitions
@@ -104,9 +106,8 @@ at `π' = π` it is `α ^ (b - 1)`, the probability that nothing merges (`transi
 The entry is `0` when `π'` does not coarsen `π`. For `0 < α < 1` the entries are nonnegative
 (`transitionMatrix_nonneg`), and each row sums to `1` by the normalisation of Pitman's partition
 probability function (Pitman 1995, Proposition 9) over the coarsenings of `π`, which correspond
-to the partitions of its `b` blocks; that row sum is not proved here (the tests check the rows of
-two and of three singletons). The formula is evaluated for every real `α` (with `0 - 1 = 0` in
-`ℕ` for the empty sample); it is the PD(α, 0)-coalescent for `0 < α < 1`. -/
+to the partitions of its `b` blocks. The formula is evaluated for every real `α` (with
+`0 - 1 = 0` in `ℕ` for the empty sample); it is the PD(α, 0)-coalescent for `0 < α < 1`. -/
 noncomputable def transitionMatrix (α : ℝ) (n : ℕ) :
     Matrix (SamplePartition n) (SamplePartition n) ℝ :=
   Matrix.of fun π π' =>
