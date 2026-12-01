@@ -130,7 +130,7 @@ public theorem not_two_accessible_of_growth (D : Set ℕ) (d : ℕ → ℕ)
       exact ⟨(min_le_left ..).trans hlo, hhi⟩
   obtain ⟨c, hc⟩ := coloring_avoids_diffsequence_of_fractional_bounds 2 (by decide)
     D d hmono hD hd0 α (min α ε) (lt_min hαpos hε) (by simpa using hfrac)
-  exact fun h => hc (h.2.2 c _ (Nat.le_add_left 1 _))
+  exact fun h => hc ((isRAccessible_iff 2 D).mp h |>.2.2 c _ (Nat.le_add_left 1 _))
 
 /-- **Sets growing by a factor of three are not 2-large.** Let $d_0 < d_1 < d_2 < \cdots$ be a
 strictly increasing sequence of natural numbers with $d_0 > 0$ and $d_{n+1} \ge 3 d_n$ for every
@@ -171,7 +171,7 @@ public theorem not_two_large_of_triple_growth (D : Set ℕ) (d : ℕ → ℕ)
     · rename_i h
       exact iff_of_false h (by decide)
   have same_half (i j : Fin 3) : phase (x i) < 1 / 2 ↔ phase (x j) < 1 / 2 := by
-    rw [in_first_half i, in_first_half j, hmonoColor i j]
+    rw [in_first_half i, in_first_half j, hmonoColor.color_eq i j]
   -- Two representatives in the same half are strictly less than half a unit apart.
   have near (i j : Fin 3) : phase (x i) - phase (x j) < 1 / 2 := by
     rcases lt_or_ge (phase (x i)) (1 / 2) with hi | hi
