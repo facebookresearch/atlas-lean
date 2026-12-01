@@ -52,7 +52,7 @@ namespace MetaMathlibExt.FreeSpanningForest
 abbrev GraphCode :=
   {g : ℕ → ℕ → Bool // (∀ u, g u u = false) ∧ (∀ u v, g u v = g v u)}
 
-/-- An undirected edge, represented by its endpoints in strictly increasing order. -/
+/-- A possible undirected edge, coded by a pair of vertices `u < v`. -/
 abbrev EdgeCode := {e : ℕ × ℕ // e.1 < e.2}
 
 /-- An assignment of inclusion bits to every possible edge. -/
@@ -64,7 +64,9 @@ def GraphCode.toSimpleGraph (G : GraphCode) : SimpleGraph ℕ where
   symm := ⟨fun u v h => (G.2.2 v u).trans h⟩
   loopless := ⟨fun u h => Bool.false_ne_true ((G.2.1 u).symm.trans h)⟩
 
-/-- Reindex both coordinates of an adjacency matrix along a permutation. -/
+/-- Pull back both coordinates of the adjacency matrix along a permutation:
+`(u, v)` is adjacent in the relabelled graph exactly when `(σ.symm u, σ.symm v)` is adjacent in `G`.
+-/
 def GraphCode.relabel (σ : Equiv.Perm ℕ) (G : GraphCode) : GraphCode :=
   ⟨fun u v => G.1 (σ.symm u) (σ.symm v),
     fun u => G.2.1 (σ.symm u), fun u v => G.2.2 (σ.symm u) (σ.symm v)⟩
@@ -126,8 +128,8 @@ def FiniteSubgraph.ValidFor (K : FiniteSubgraph) (G : GraphCode) : Prop :=
   (∀ e ∈ K.edges, e.1.1 ∈ K.vertices ∧ e.1.2 ∈ K.vertices ∧
     G.toSimpleGraph.Adj e.1.1 e.1.2) ∧ (graphOn K.vertices K.edges).Connected
 
-/-- A connected exhaustion has increasing vertex and edge sets and eventually contains
-every edge of the ambient graph. -/
+/-- A connected exhaustion is a sequence of valid finite nonempty connected subgraphs of `G`.
+Their vertex and edge sets increase, and every edge of `G` appears in some stage. -/
 def IsConnectedExhaustion (G : GraphCode) (H : ℕ → FiniteSubgraph) : Prop :=
   (∀ n, (H n).ValidFor G) ∧
     (∀ n, (H n).vertices ⊆ (H (n + 1)).vertices ∧ (H n).edges ⊆ (H (n + 1)).edges) ∧
@@ -207,9 +209,9 @@ theorem IsVertexLabelIID.measure_univ {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {U : ℕ → Ω → ℝ} (h : IsVertexLabelIID μ U) : μ Set.univ = 1 := by
   simpa using h.2 ∅ (fun _ => Set.univ) (by simp)
 
-/-- A coordinatewise measurable edge configuration has the free forest cylinder law when a
-connected exhaustion exists and the finite inclusion/exclusion probabilities converge to its
-cylinder masses along every connected exhaustion. -/
+/-- `X` has the free forest cylinder law if a connected exhaustion of `G` exists, each edge
+coordinate of `X` is measurable, and along every connected exhaustion the finite
+inclusion/exclusion probabilities converge to the corresponding cylinder masses under `μ`. -/
 def HasCylinderLaw {Ω : Type*} [MeasurableSpace Ω] (G : GraphCode) (μ : Measure Ω)
     (X : Ω → Configuration) : Prop :=
   (∃ H : ℕ → FiniteSubgraph, IsConnectedExhaustion G H) ∧
