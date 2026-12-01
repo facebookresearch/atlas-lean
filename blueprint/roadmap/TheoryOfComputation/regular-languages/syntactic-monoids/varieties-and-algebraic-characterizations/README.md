@@ -6,6 +6,8 @@ identities. Simon's theorem characterizes the piecewise testable languages by $\
 testable languages are those whose syntactic semigroup is locally idempotent and commutative, and the Krohn–Rhodes theorem
 shows that every finite monoid divides a wreath product of groups and copies of a three-element aperiodic monoid. The star-free languages, characterized by aperiodic monoids,
 are in [first-order definable word languages are exactly the star-free languages](../../first-order-definable-languages-are-star-free.md).
+The closure properties of aperiodic monoids, the pseudovariety of aperiodic finite monoids, and the direction of
+Schützenberger's theorem that star-free languages have aperiodic syntactic monoids have a topic of their own below.
 
 - [Green's relations and $\mathcal{J}$-trivial monoids](green-s-relations-and-j-trivial-monoids.md)
 - [Aperiodic finite monoids](aperiodic-finite-monoids.md)
@@ -23,3 +25,4 @@ are in [first-order definable word languages are exactly the star-free languages
 - [Membership in the levels of the Straubing–Thérien hierarchy](membership-in-the-levels-of-the-straubing-therien.md)
 - [Semidirect and wreath products of transformation semigroups](wreath-products-of-transformation-semigroups.md)
 - [Krohn–Rhodes decomposition theorem](krohn-rhodes-decomposition-theorem.md)
+- [Eilenberg varieties, pseudovarieties, and Schützenberger's theorem](eilenberg-varieties-pseudovarieties-and-sch-tzen/README.md)

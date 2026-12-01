@@ -27,6 +27,19 @@ It transfers a dilation of exponents from one factor of a constant term to the o
 Under Kohen's defining congruence for $\tilde P$, the constant terms of $P^n$ and $\tilde P^n$
 agree modulo $p$ for every $n$. The powers of the zero-digit matrix stabilize at the matrix
 unit indexed by the origin.
+
+For a prime $p$ and fixed variable count and degree bound, a constant term of a power of an
+integer Laurent polynomial is divisible by $p$ somewhere only if this occurs in a uniformly
+bounded prefix. The existence proof here uses finiteness of the reduced polynomials, rather
+than the explicit automaton bound in the source.
+
+## References
+
+* Nadav Kohen, *A Linear Representation for Constant Term Sequences mod $p^a$ with
+  Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026),
+  Article 26.4.2, pp. 1–18, especially Lemma 4 (pp. 4–5), Proposition 12 (p. 9) and
+  Lemma 25 (p. 13).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Kohen/kohen9.pdf
 -/
 
 namespace MetaMathlibExt
@@ -125,6 +138,78 @@ private theorem laurentDeg_pow_le {R : Type*} [Semiring R] {r : ℕ}
     omega
 
 end laurentCartier_pow_mul_single_eq_sum
+
+/-!
+## Degree bounds for iterated Cartier steps
+
+For a prime $p$, natural $a$, and Laurent polynomials $\tilde P$ and $Q_0$ over
+$\mathbb Z/p^a\mathbb Z$, every finite list of digits $k < p$ gives iterates of
+$Q \mapsto \Lambda_p(\tilde P^k Q)$ starting at $Q_0$ of degree at most
+$\max(\deg \tilde P - 1, \deg Q_0)$. The proof uses only bounds on exponent vectors
+in the support, so the same argument works over the integers and also covers $a=0$.
+-/
+
+private theorem laurentDeg_foldl_laurentCartier_le_of_ne_zero {R : Type*} [Semiring R]
+    {r p : ℕ} (hp : p ≠ 0)
+    (P Q : AddMonoidAlgebra R (Fin r → ℤ)) (ks : List ℕ) (hks : ∀ k ∈ ks, k < p) :
+    laurentDeg (ks.foldl (fun R k => laurentCartier p (P ^ k * R)) Q) ≤
+      max (laurentDeg P - 1) (laurentDeg Q) := by
+  let m := max (laurentDeg P - 1) (laurentDeg Q)
+  have hP : laurentDeg P ≤ m + 1 := by dsimp [m]; omega
+  refine ks.foldlRecOn (motive := fun R => laurentDeg R ≤ m) _ (le_max_right _ _) ?_
+  intro R hR k hk
+  apply (laurentDeg_le_iff _ _).2
+  intro j hj i
+  rw [Finsupp.mem_support_iff, coeff_laurentCartier hp, ← Finsupp.mem_support_iff] at hj
+  obtain ⟨a, ha, b, hb, hab⟩ :=
+    Finset.mem_add.mp (AddMonoidAlgebra.support_coeff_mul_subset _ _ hj)
+  have ha' := (laurentDeg_le_iff _ _).1
+    (laurentCartier_pow_mul_single_eq_sum.laurentDeg_pow_le P k) a ha i
+  have hb' := (laurentDeg_le_iff _ _).1 hR b hb i
+  apply Nat.le_of_lt_succ
+  apply Nat.lt_of_mul_lt_mul_left
+  calc
+    p * (j i).natAbs = ((a + b) i).natAbs := by rw [hab]; simp [Int.natAbs_mul]
+    _ ≤ (a i).natAbs + (b i).natAbs := Int.natAbs_add_le _ _
+    _ ≤ k * (m + 1) + m := Nat.add_le_add (ha'.trans (Nat.mul_le_mul_left k hP)) hb'
+    _ < (k + 1) * (m + 1) := by rw [Nat.succ_mul]; omega
+    _ ≤ p * (m + 1) := Nat.mul_le_mul_right _ (hks k hk)
+
+/-- **Degree bound for the Rowland–Zeilberger states.** Let $p$ be a prime and let $P$ and $Q$
+be Laurent polynomials in $r$ variables with integer coefficients. Write $\deg F$ for the largest
+absolute value of an exponent of a variable occurring in $F$, and $\Lambda_p$ for the operator
+that keeps the terms whose exponents are all multiples of $p$ and substitutes $x_s^p \mapsto x_s$.
+For every finite list $k_1, \dots, k_n$ of natural numbers with each $k_t < p$, starting from $Q$
+and applying $R \mapsto \Lambda_p(P^{k_t} R)$ for $t = 1, \dots, n$ in turn gives a Laurent
+polynomial of degree at most $\max(\deg P - 1, \deg Q)$.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Lemma 4 (`jis-2026-26.4.2-lem-4`). -/
+public theorem laurentDeg_foldl_laurentCartier_le {r p : ℕ} (hp : p.Prime)
+    (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) (ks : List ℕ) (hks : ∀ k ∈ ks, k < p) :
+    laurentDeg (ks.foldl (fun R k => laurentCartier p (P ^ k * R)) Q) ≤
+      max (laurentDeg P - 1) (laurentDeg Q) :=
+  laurentDeg_foldl_laurentCartier_le_of_ne_zero hp.ne_zero P Q ks hks
+
+/-- **Degree bound for the Rowland–Zeilberger states mod $p^a$.** Let $p$ be a prime, let $a$
+be a natural number, and let $\tilde P$ and $Q_0$ be Laurent polynomials in $r$ variables with
+coefficients in $\mathbb{Z}/p^a\mathbb{Z}$. Write $\deg F$ for the largest absolute value of an
+exponent of a variable occurring in $F$, and $\Lambda_p$ for the operator that keeps the terms
+whose exponents are all multiples of $p$ and substitutes $x_s^p \mapsto x_s$. For every finite
+list $k_1, \dots, k_n$ of natural numbers with each $k_t < p$, starting from $Q_0$ and applying
+$Q \mapsto \Lambda_p(\tilde P^{k_t} Q)$ for $t = 1, \dots, n$ in turn gives a Laurent polynomial
+of degree at most $\max(\deg \tilde P - 1, \deg Q_0)$.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Lemma 25 (`jis-2026-26.4.2-lem-25`). -/
+public theorem laurentDeg_foldl_laurentCartier_le_zmod {r p a : ℕ} (hp : p.Prime)
+    (Pt Q₀ : AddMonoidAlgebra (ZMod (p ^ a)) (Fin r → ℤ)) (ks : List ℕ)
+    (hks : ∀ k ∈ ks, k < p) :
+    laurentDeg (ks.foldl (fun R k => laurentCartier p (Pt ^ k * R)) Q₀) ≤
+      max (laurentDeg Pt - 1) (laurentDeg Q₀) :=
+  laurentDeg_foldl_laurentCartier_le_of_ne_zero hp.ne_zero Pt Q₀ ks hks
 
 open laurentCartier_pow_mul_single_eq_sum in
 /-- **Cartier operator applied to a power times a monomial.** Let $p$ be a prime and $P$ a
@@ -467,6 +552,62 @@ public theorem exists_constantTerm_pow_dvd_iff_tilde {r p a ℓ : ℕ} (hp : p.P
     simpa only [pow_zero, add_zero, mul_one, cartier_one (pow_ne_zero ℓ hp.ne_zero),
       ← pow_mul, Nat.mul_comm n] using constantTerm_pow_mul_modEq_tilde hp ha P Pt hPt 1 n 0
   exact ⟨exists_congr fun n => (same n).dvd_iff, fun n => (same n).dvd_iff.mp⟩
+
+/-- **Divisibility of constant terms of powers is decided on a bounded prefix.** Let $p$ be a
+prime, let $r$ and $d$ be natural numbers, and write $\operatorname{ct}[F]$ for the constant term
+of a Laurent polynomial $F$ and $\deg F$ for the largest absolute value of an exponent of a single
+variable in a monomial occurring in $F$ ($0$ if $F = 0$). There is a natural number $B$ such that
+for every Laurent polynomial $P$ in $r$ variables with integer coefficients and $\deg P \le d$, if
+$p$ divides $\operatorname{ct}[P^n]$ for some natural number $n$, then $p$ divides
+$\operatorname{ct}[P^{n_0}]$ for some natural number $n_0 < B$.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Proposition 12 (`jis-2026-26.4.2-prop-12`). -/
+public theorem exists_bound_constantTerm_pow_dvd {p : ℕ} (hp : p.Prime) (r d : ℕ) :
+    ∃ B : ℕ, ∀ P : AddMonoidAlgebra ℤ (Fin r → ℤ), laurentDeg P ≤ d →
+      (∃ n, (p : ℤ) ∣ (P ^ n).coeff 0) → ∃ n₀ < B, (p : ℤ) ∣ (P ^ n₀).coeff 0 := by
+  classical
+  let T := Fintype.piFinset fun _ : Fin r => Finset.Icc (-(d : ℤ)) d
+  let A := AddMonoidAlgebra (ZMod p) (Fin r → ℤ)
+  let QBox := {Q : A // ∀ j ∉ T, Q.coeff j = 0}
+  let : NeZero p := ⟨hp.ne_zero⟩
+  -- The coefficients on the box determine the entire reduced polynomial.
+  let : Finite QBox := Finite.of_injective
+    (fun (Q : QBox) (j : T) => Q.val.coeff j) (by
+      intro Q R h
+      apply Subtype.ext
+      apply AddMonoidAlgebra.ext
+      apply Finsupp.ext
+      intro j
+      by_cases hj : j ∈ T
+      · exact congrFun h ⟨j, hj⟩
+      · rw [Q.property j hj, R.property j hj])
+  let := Fintype.ofFinite QBox
+  -- Take a bound exceeding the first hit for every reduced polynomial that has a hit.
+  let hits (Q : QBox) (n : ℕ) : Prop := (Q.val ^ n).coeff 0 = 0
+  let first (Q : QBox) : ℕ := if h : ∃ n, hits Q n then Nat.find h else 0
+  refine ⟨Finset.univ.sup first + 1, ?_⟩
+  intro P hP h
+  let reduce := AddMonoidAlgebra.mapRingHom (Fin r → ℤ) (Int.castRingHom (ZMod p))
+  have hsupport (j : Fin r → ℤ) (hj : j ∉ T) : (reduce P).coeff j = 0 := by
+    have hPj : P.coeff j = 0 := by
+      by_contra hne
+      apply hj
+      refine Fintype.mem_piFinset.mpr fun i => Finset.mem_Icc.mpr ?_
+      have hi := (laurentDeg_le_iff P d).mp hP j (Finsupp.mem_support_iff.mpr hne) i
+      omega
+    simp [reduce, hPj]
+  let Q : QBox := ⟨reduce P, hsupport⟩
+  have hcast (n : ℕ) : hits Q n ↔ (p : ℤ) ∣ (P ^ n).coeff 0 := by
+    change ((reduce P) ^ n).coeff 0 = 0 ↔ _
+    rw [← map_pow reduce P n, AddMonoidAlgebra.coeff_mapRingHom]
+    exact ZMod.intCast_zmod_eq_zero_iff_dvd ((P ^ n).coeff 0) p
+  have hQ : ∃ n, hits Q n := by
+    obtain ⟨n, hn⟩ := h
+    exact ⟨n, (hcast n).mpr hn⟩
+  refine ⟨first Q, Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_univ Q)), (hcast _).mp ?_⟩
+  simpa only [first, dite_eq_left hQ] using Nat.find_spec hQ
 
 end
 
