@@ -100,8 +100,9 @@ def IsHeckeFamily
 variable {T : ℕ → ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ)}
 
 omit [IsLocalRing O] in
--- The Hecke operators preserve the λ-integral forms of type `(k, ε)` when the values of `ε` lie in
--- `O`: the coefficients `c_{pn} + ε(p) p^{k-1} c_{n/p}` lie in `O` (Deligne–Serre §6.10, (1.6.1)).
+/-- The Hecke operators preserve the λ-integral forms of type `(k, ε)` when the values of `ε` lie
+in `O`: the coefficients `c_{pn} + ε(p) p^{k-1} c_{n/p}` lie in `O` (Deligne–Serre §6.10, (1.6.1)).
+-/
 theorem heckeT_mem_lambdaIntegral (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFamily ε T) {p : ℕ}
     (hp : p.Prime) (hpN : ¬p ∣ N) {f : ModularForm (Gamma1 N) (k : ℤ)}
     (hf : f ∈ lambdaIntegral O N (k : ℤ) ε) : T p f ∈ lambdaIntegral O N (k : ℤ) ε := by
@@ -128,8 +129,8 @@ theorem coe_lambdaIntegralHeckeT_apply (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFa
   rfl
 
 omit [IsLocalRing O] in
--- The Hecke operators on the λ-integral forms commute (Deligne–Serre §2.3): the `q`-coefficients of
--- `T_p T_{p'} f` and `T_{p'} T_p f` agree.
+/-- The Hecke operators on the λ-integral forms commute (Deligne–Serre §2.3): the `q`-coefficients
+of `T_p T_{p'} f` and `T_{p'} T_p f` agree. -/
 theorem commute_lambdaIntegralHeckeT (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFamily ε T) {p p' : ℕ}
     (hp : p.Prime) (hpN : ¬p ∣ N) (hp' : p'.Prime) (hp'N : ¬p' ∣ N) :
     Commute (lambdaIntegralHeckeT hε hT hp hpN) (lambdaIntegralHeckeT hε hT hp' hp'N) := by
@@ -152,8 +153,8 @@ theorem commute_lambdaIntegralHeckeT (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFami
   rw [e1, e2]
   exact heckeSeq_comm hp.pos hp'.pos ((Nat.coprime_primes hp hp').mpr hpp) _ _ _ n
 
--- The Hecke operator `T_p` on the forms of type `(k, ε)`, `p ∤ N` prime: main's `heckeTGamma1`,
--- which is `ℂ`-linear there because its `q`-coefficients (1.6.1) are.
+/-- The Hecke operator `T_p` on the forms of type `(k, ε)`, `p ∤ N` prime: main's `heckeTGamma1`,
+which is `ℂ`-linear there because its `q`-coefficients (1.6.1) are. -/
 noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : ℕ} (hp : p.Prime)
     (hpN : ¬p ∣ N) :
     ModularForm.typeSubmodule N (k : ℤ) ε →ₗ[ℂ] ModularForm.typeSubmodule N (k : ℤ) ε where
@@ -180,8 +181,8 @@ noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : �
     split_ifs <;> ring
 
 variable (N k) in
--- A Hecke family: `T_p` on the forms of type `(k, ε)`, extended by a projection along a
--- complement, for primes `p ∤ N`, and `0` otherwise.
+/-- A Hecke family: `T_p` on the forms of type `(k, ε)`, extended by a projection along a
+complement, for primes `p ∤ N`, and `0` otherwise. -/
 noncomputable def heckeFamily [NeZero N] (ε : DirichletCharacter ℂ N) (p : ℕ) :
     ModularForm (Gamma1 N) (k : ℤ) →ₗ[ℂ] ModularForm (Gamma1 N) (k : ℤ) :=
   if h : p.Prime ∧ ¬p ∣ N then
