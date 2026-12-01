@@ -10,10 +10,17 @@ by the Hotelling rule
 
 $$n_1^i = \tfrac12 + \frac{u_1^i - u_1^j}{2 t_1}, \qquad n_2^i = \tfrac12 + \frac{u_2^i - u_2^j}{2 t_2}, \qquad n_k^j = 1 - n_k^i.$$
 
-Given the four prices, these equations have exactly one solution. Substituting the utilities and $n_k^j = 1 - n_k^i$,
-and writing $a = n_1^i - \tfrac12$, $b = n_2^i - \tfrac12$ and $\Delta_k = p_k^i - p_k^j$, they become
-$2t_1 a - 2\alpha_1 b = -\Delta_1$ and $-2\alpha_2 a + 2t_2 b = -\Delta_2$, a linear system in $(a, b)$ with determinant
-$4(t_1 t_2 - \alpha_1\alpha_2) \neq 0$. By Cramer's rule,
+Given the four prices, these equations have exactly one solution. The equations for platform $j$ are those for
+platform $i$ rewritten with $n_k^j = 1 - n_k^i$, so it suffices to solve those for $i$. Write $a = n_1^i - \tfrac12$,
+$b = n_2^i - \tfrac12$ and $\Delta_k = p_k^i - p_k^j$. Then $n_2^i - n_2^j = 2b$, so $u_1^i - u_1^j = 2\alpha_1 b - \Delta_1$, and
+likewise $u_2^i - u_2^j = 2\alpha_2 a - \Delta_2$; the share equations become
+$2t_1 a - 2\alpha_1 b = -\Delta_1$ and $-2\alpha_2 a + 2t_2 b = -\Delta_2$. As $t_2 > 0$, the second gives
+$b = (2\alpha_2 a - \Delta_2)/(2t_2)$; substituting into the first and multiplying by $t_2$ gives
+$2(t_1 t_2 - \alpha_1\alpha_2)\,a = -(t_2\Delta_1 + \alpha_1\Delta_2)$, and since $t_1 t_2 \neq \alpha_1\alpha_2$,
+$a = -(t_2\Delta_1 + \alpha_1\Delta_2)/\bigl(2(t_1 t_2 - \alpha_1\alpha_2)\bigr)$. Then
+$b = \bigl(-\alpha_2(t_2\Delta_1 + \alpha_1\Delta_2) - (t_1 t_2 - \alpha_1\alpha_2)\Delta_2\bigr)/\bigl(2t_2(t_1 t_2 - \alpha_1\alpha_2)\bigr)
+= -(\alpha_2\Delta_1 + t_1\Delta_2)/\bigl(2(t_1 t_2 - \alpha_1\alpha_2)\bigr)$. Every solution therefore equals this pair, and
+substituting it back satisfies both equations; that is,
 
 $$n_1^i = \tfrac12 + \frac{\alpha_1 (p_2^j - p_2^i) + t_2 (p_1^j - p_1^i)}{2 (t_1 t_2 - \alpha_1 \alpha_2)}, \qquad
 n_2^i = \tfrac12 + \frac{\alpha_2 (p_1^j - p_1^i) + t_1 (p_2^j - p_2^i)}{2 (t_1 t_2 - \alpha_1 \alpha_2)}.$$
