@@ -30,7 +30,8 @@ how stage solutions and steps transform when time is adjoined to the state.
 
 * D. Kressner, *Advanced Numerical Analysis*, EPFL lecture notes, Chapter 3, Section 3.2
   (12 March 2015), Definition 3.7 and the tableaux that follow, equations (3.10)–(3.11),
-  and the discussion of consistency and autonomization after Theorem 3.8.
+  and the discussion of consistency and autonomization after Theorem 3.8. Section 3.5,
+  pp. 42–43, describes diagonally implicit methods.
   <https://epfl.ch/labs/anchp/wp-content/uploads/2018/05/part2-1.pdf>
 -/
 
@@ -137,9 +138,10 @@ theorem isStageSolution_explicitStages (hA : T.IsExplicit) :
         · simp only [ite_eq_right hji]
     _ = _ := sum_ite_lt_eq T hA i _
 
+variable {f t y h} in
 /-- Any two stage-state solutions for an explicit tableau coincide, even for independent nodes
 and negative or zero steps. -/
-theorem stageSolution_unique (hA : T.IsExplicit) {g₁ g₂ : Fin s → E}
+theorem isStageSolution_unique (hA : T.IsExplicit) {g₁ g₂ : Fin s → E}
     (hg₁ : T.IsStageSolution f t y h g₁) (hg₂ : T.IsStageSolution f t y h g₂) : g₁ = g₂ := by
   have hprefix (n : ℕ) : ∀ i : Fin s, i.val < n → g₁ i = g₂ i := by
     induction n with
@@ -162,17 +164,16 @@ theorem stageSolution_unique (hA : T.IsExplicit) {g₁ g₂ : Fin s → E}
 
 /-- Every explicit tableau has exactly one solution of the stage equations for every real step,
 including when its nodes are not the row sums. -/
-theorem existsUnique_stageSolution (hA : T.IsExplicit) :
+theorem existsUnique_isStageSolution (hA : T.IsExplicit) :
     ∃! g : Fin s → E, T.IsStageSolution f t y h g :=
   ⟨T.explicitStages f t y h, T.isStageSolution_explicitStages f t y h hA,
-    fun _ hg => T.stageSolution_unique f t y h hA hg
+    fun _ hg => T.isStageSolution_unique hA hg
       (T.isStageSolution_explicitStages f t y h hA)⟩
 
 end Stages
 
-/-- Retain the matrix and weights in the native explicit representation, which computes its own
-nodes from the matrix. When `HasRowSumNodes` holds, `step_eq_rkStep` identifies the native update
-with the update from a solution of the stage-state equations. -/
+/-- The explicit Runge–Kutta method with the matrix and weights of an explicit tableau.
+Its nodes are the row sums of the matrix. -/
 def toExplicit (hA : T.IsExplicit) : RungeKutta.ExplicitRK s := ⟨T.a, T.b, hA⟩
 
 section ExplicitComparison
@@ -180,8 +181,9 @@ section ExplicitComparison
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable (f : ℝ → E → E) (t : ℝ) (y : E) (h : ℝ)
 
-/-- With row-sum nodes, the update from a solution of the explicit stage-state equations agrees
-with the native derivative-stage Runge–Kutta step. -/
+variable {f t y h} in
+/-- For an explicit tableau whose nodes are the row sums, the update from a solution of the
+stage equations equals one explicit Runge–Kutta step with the same matrix and weights. -/
 theorem step_eq_rkStep (hA : T.IsExplicit) (hc : T.HasRowSumNodes) {g : Fin s → E}
     (hg : T.IsStageSolution f t y h g) :
     T.step f t y h g = RungeKutta.rkStep (T.toExplicit hA) f t y h := by
@@ -197,7 +199,7 @@ theorem step_eq_rkStep (hA : T.IsExplicit) (hc : T.HasRowSumNodes) {g : Fin s �
     change (y + h • ∑ j, T.a i j • k j) =
       y + h • ∑ j, T.a i j • f (t + T.c j * h) (G j)
     simp only [hfield]
-  rw [T.stageSolution_unique f t y h hA hg hG]
+  rw [T.isStageSolution_unique hA hg hG]
   change (y + h • ∑ j, T.b j • f (t + T.c j * h) (G j)) =
     y + h • ∑ j, T.b j • k j
   simp only [hfield]
@@ -256,6 +258,7 @@ theorem isStageSolution_autonomize_iff (hc : T.HasRowSumNodes) (G : Fin s → �
     · exact ht i
     · simpa only [ht] using hg i
 
+variable {f t y h} in
 /-- On a solution of the augmented stage equations, a consistent tableau with row-sum nodes
 advances the clock by `h` and gives the original Runge–Kutta update in the state component. -/
 theorem step_autonomize (hc : T.HasRowSumNodes) (hb : T.IsConsistent) {G : Fin s → ℝ × E}
