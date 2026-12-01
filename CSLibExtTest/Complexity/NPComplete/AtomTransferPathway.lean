@@ -106,16 +106,42 @@ example {output : List Bool} (h : CompleteMatchingOutput (bitEncode (graph, 1)) 
 
 private def parallelGroups : GraphInput := (2, [[(0, 1)], [(0, 1)]], [0], [1])
 
-private theorem singletonQualifies (i : Fin parallelGroups.2.1.length) :
-    SelectionQualifies parallelGroups 2 1 1 {i} := by
-  refine ⟨by simp, (coversAtLeast_one_iff _ _ _ _).mpr ?_⟩
+private theorem parallelSelectionCovers {s : Finset (Fin parallelGroups.2.1.length)}
+    {i : Fin parallelGroups.2.1.length} (hi : i ∈ s) :
+    CoversAtLeast parallelGroups.2.1.get s parallelGroups.2.2.1.toFinset
+      parallelGroups.2.2.2.toFinset 1 1 := by
+  apply (coversAtLeast_one_iff _ _ _ _).mpr
   intro v hv
   have h1 : v = 1 := by simpa [parallelGroups] using hv
   subst v
   have he : ∀ j : Fin parallelGroups.2.1.length,
       (0, 1) ∈ parallelGroups.2.1.get j := by decide
   exact reaches_step (reaches_seed _ _ (by decide : 0 ∈ parallelGroups.2.2.1.toFinset))
-    (step_of_mem (i := i) (by simp) (he i))
+    (step_of_mem (i := i) hi (he i))
+
+private theorem singletonQualifies (i : Fin parallelGroups.2.1.length) {budget : ℕ}
+    (h : 1 < budget) : SelectionQualifies parallelGroups budget 1 1 {i} :=
+  ⟨by simpa using h, parallelSelectionCovers (i := i) (by simp)⟩
+
+-- Both groups fit budget three and cover the target, but a one-group choice already suffices.
+example :
+    SelectionQualifies parallelGroups 3 1 1 Finset.univ ∧
+      ¬ CompleteMatchingOutput (bitEncode (parallelGroups, 3))
+        (true :: bitEncode ([0, 1] : List ℕ)) := by
+  let i : Fin parallelGroups.2.1.length := ⟨0, by decide⟩
+  refine ⟨⟨by decide, parallelSelectionCovers (i := i) (Finset.mem_univ i)⟩, ?_⟩
+  intro h
+  rw [CompleteMatchingOutput, bitDecode_bitEncode] at h
+  rcases h with ⟨hf, _⟩ | ⟨labels, selection, hout, _, _, hlabels, _, hmin⟩
+  · cases hf
+  · have ht : labels = [0, 1] := by
+      simpa only [bitDecode_bitEncode, Option.some.injEq] using
+        congrArg (bitDecode (α := List ℕ)) (List.cons.inj hout).2.symm
+    have hc := hlabels.length_eq_card
+    have hle := hmin {i} (singletonQualifies i (by decide))
+    simp [ht] at hc
+    simp at hle
+    omega
 
 -- Equal edge lists at two indices must both appear as separate singleton selections.
 example {output : List Bool}
@@ -129,7 +155,7 @@ example {output : List Bool}
   rw [ThresholdEnumerationOutput, bitDecode_bitEncode] at h
   rcases h with ⟨_, hbad⟩ | ⟨_, _, _, answers, hout, _, _, hcomplete⟩
   · exact (hbad ⟨by decide, by decide, by decide⟩).elim
-  · exact ⟨answers, hout, hcomplete _ (singletonQualifies ⟨0, by decide⟩),
-      hcomplete _ (singletonQualifies ⟨1, by decide⟩)⟩
+  · exact ⟨answers, hout, hcomplete _ (singletonQualifies ⟨0, by decide⟩ (by decide)),
+      hcomplete _ (singletonQualifies ⟨1, by decide⟩ (by decide))⟩
 
 end AtomTransferPathwayTest

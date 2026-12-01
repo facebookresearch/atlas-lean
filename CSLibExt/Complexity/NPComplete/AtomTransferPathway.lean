@@ -216,6 +216,16 @@ strictly fewer groups than the budget. -/
 def EncodesSelection {n : ℕ} (labels : List ℕ) (selection : Finset (Fin n)) : Prop :=
   labels.Nodup ∧ labels.toFinset = selection.image Fin.val
 
+/-- A label list that encodes a selection has exactly one entry per selected group. -/
+theorem EncodesSelection.length_eq_card {n : ℕ} {labels : List ℕ}
+    {selection : Finset (Fin n)} (h : EncodesSelection labels selection) :
+    labels.length = selection.card := by
+  obtain ⟨hNodup, hLabels⟩ := h
+  calc
+    labels.length = labels.toFinset.card := (List.toFinset_card_of_nodup hNodup).symm
+    _ = (selection.image Fin.val).card := congrArg Finset.card hLabels
+    _ = selection.card := Finset.card_image_of_injective _ Fin.val_injective
+
 /-- A correct complete-coverage optimization response returns a minimum-cardinality qualifying
 selection from a well-formed graph of matching groups. The false tag occurs exactly when no
 selection is accepted (including malformed inputs); otherwise the true tag precedes the chosen
@@ -291,5 +301,27 @@ theorem thresholdDec_eq_outputHead {input output : List Bool}
         obtain ⟨selection, _, hqual⟩ := hsound labels (by simp)
         have hf : Feasible g budget p q := ⟨selection, hqual⟩
         simp [thresholdDec, hdecode, hout, hw, hq, hpq, hf]
+
+/-- Hardness of each decision language transfers to the leading bit of any correct
+full-output oracle for its corresponding output contract. This does not add a separate
+hardness assumption about computing a minimum selection or a complete enumeration. -/
+theorem groupedEdgeOutputProblems_npHard
+    (hComplete : Cslib.Complexity.NPHard completeMatchingDec)
+    (hThreshold : Cslib.Complexity.NPHard thresholdDec) :
+    (∀ solve : List Bool → List Bool,
+      (∀ input, CompleteMatchingOutput input (solve input)) →
+        Cslib.Complexity.NPHard (fun input => (solve input).headD false)) ∧
+    (∀ solve : List Bool → List Bool,
+      (∀ input, ThresholdEnumerationOutput input (solve input)) →
+        Cslib.Complexity.NPHard (fun input => (solve input).headD false)) := by
+  constructor
+  · intro solve hsolve
+    have hEq : completeMatchingDec = fun input => (solve input).headD false :=
+      funext fun input => completeMatchingDec_eq_outputHead (hsolve input)
+    simpa only [hEq] using hComplete
+  · intro solve hsolve
+    have hEq : thresholdDec = fun input => (solve input).headD false :=
+      funext fun input => thresholdDec_eq_outputHead (hsolve input)
+    simpa only [hEq] using hThreshold
 
 end CSLibExt.Complexity.NPComplete.AtomTransferPathway

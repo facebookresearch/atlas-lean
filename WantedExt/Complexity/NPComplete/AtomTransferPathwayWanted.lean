@@ -19,7 +19,9 @@ matchings, or for a list of all selections that attain a valid fractional thresh
 forms use a strict group budget. In the optimization response, the leading bit is true exactly
 when the input graph is well formed, its groups are matchings, and a selection qualifies. In the
 enumeration response, it is true exactly when the input graph is well formed, the threshold has
-`0 < q` and `p ≤ q`, and a selection qualifies. The decision forms are stated separately.
+`0 < q` and `p ≤ q`, and a selection qualifies. Only the two decision hardness results below
+are deferred. The proved `groupedEdgeOutputProblems_npHard` transfers those hypotheses to
+correct output oracles by the leading-bit identities in the production module.
 
 ## References
 
@@ -37,18 +39,5 @@ public theorem_wanted completeMatching_npHard : Cslib.Complexity.NPHard complete
 
 /-- Deciding if a threshold can be reached within the group budget is NP-hard. -/
 public theorem_wanted threshold_npHard : Cslib.Complexity.NPHard thresholdDec
-
-/-- Finding a minimum complete selection of matching groups and enumerating all qualifying
-threshold selections are both NP-hard. Here NP-hardness of a function problem means that for any
-correct full-output oracle, every language in NP reduces in polynomial time to one oracle call
-and a test of its leading answer bit. The optimization oracle must return an actual minimum
-selection; the enumeration oracle must return the complete list, not a single witness. -/
-public theorem_wanted groupedEdgeOutputProblems_npHard :
-    (∀ solve : List Bool → List Bool,
-      (∀ input, CompleteMatchingOutput input (solve input)) →
-        Cslib.Complexity.NPHard (fun input => (solve input).headD false)) ∧
-    (∀ solve : List Bool → List Bool,
-      (∀ input, ThresholdEnumerationOutput input (solve input)) →
-        Cslib.Complexity.NPHard (fun input => (solve input).headD false))
 
 end CSLibExt.Complexity.NPComplete.AtomTransferPathway
