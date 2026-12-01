@@ -177,20 +177,13 @@ theorem existsUnique_charFun_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ)
     (hlo.imp fun _ hs => hs.le) hhi
   exact ⟨r, hr, fun s hs => (charFun_strictAnti hφ).injective (hs.trans hr.symm)⟩
 
-end Domains.Biology.Ecology.LotkaCharacteristicRoot
-
-namespace WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
-
-open MeasureTheory
-open Domains.Biology.Ecology.LotkaCharacteristicRoot
-
 /-- **Sign of the intrinsic rate** (Fisher 1930, ch. II). Assuming `IsNetMaternity φ` (so `φ`
 vanishes outside a bounded reproductive span), if `r` is the real root of `charFun φ r = 1`,
 then `r > 0 ↔ R₀ > 1`, `r = 0 ↔ R₀ = 1` and `r < 0 ↔ R₀ < 1`, where `R₀ = ∫ φ = charFun φ 0`
 is the net reproduction number.
 
 Source: Fisher (1930), ch. II, pp. 26–27. -/
-public theorem sign_of_charFun_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ) {r : ℝ}
+theorem sign_of_charFun_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ) {r : ℝ}
     (hr : charFun φ r = 1) :
     (0 < r ↔ 1 < ∫ a, φ a) ∧ (r = 0 ↔ ∫ a, φ a = 1) ∧ (r < 0 ↔ ∫ a, φ a < 1) := by
   have hanti := charFun_strictAnti hφ
@@ -199,4 +192,4 @@ public theorem sign_of_charFun_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity �
     ⟨fun h => congrArg (charFun φ) h.symm, fun h => (hanti.injective h).symm⟩,
     hanti.lt_iff_gt.symm⟩
 
-end WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
+end Domains.Biology.Ecology.LotkaCharacteristicRoot
