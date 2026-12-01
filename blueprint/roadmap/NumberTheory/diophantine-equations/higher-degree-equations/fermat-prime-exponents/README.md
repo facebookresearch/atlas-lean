@@ -1,4 +1,4 @@
-# Prime exponents of the Fermat equation
+# Fermat: prime exponents
 
 Prime-exponent cases and cyclotomic class-group inputs to the Fermat argument.
 
