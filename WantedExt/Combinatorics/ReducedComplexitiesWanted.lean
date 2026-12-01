@@ -58,16 +58,6 @@ Alphabets", Theorem 1. -/
 theorem_wanted rhoRed_thueMorse_odd (n : ℕ) (hn : Odd n) :
     rhoRed thueMorse n = rhoRed thueMorse ((n + 1) / 2)
 
-/-- **Reduced complexity of the paperfolding word at lengths 8n + 1.** Let $f$ be the regular
-paperfolding sequence and let $\rho^{\mathrm{red}}_f(n)$ be the number of distinct reductions of
-length-$n$ factors of $f$. For every $n \ge 1$, $\rho^{\mathrm{red}}_f(8n+1) = 4$.
-
-Source: John M. Campbell, James D. Currie, and Narad
-Rampersad, "Reduced Complexities for Sequences Over Finite
-Alphabets", Lemma 6. -/
-theorem_wanted rhoRed_paperfolding_eight_mul_add_one (n : ℕ)
-    (hn : 1 ≤ n) :
-    rhoRed paperfoldingSeq (8 * n + 1) = 4
 
 /-- **Reduced complexity of the paperfolding word at lengths 8n + 3.** Let $f$ be the regular
 paperfolding sequence and let $\rho^{\mathrm{red}}_f(n)$ be the number of distinct reductions of
