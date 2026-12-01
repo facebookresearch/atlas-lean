@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.LSeries.OesterleClosingInequalities
 public import MathlibExt.NumberTheory.LSeries.OesterleProductComparison
 public import MathlibExt.NumberTheory.LSeries.OesterleNonSmoothPart
+import all MathlibExt.NumberTheory.LSeries.OesterleClosingRatio
 
 /-!
 # Closing the proof of Oesterlé's Théorème 2
@@ -148,11 +149,12 @@ theorem oesterle_theorem_two_closing {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' �
   have hPprime : ∀ p ∈ Pd, p.Prime := fun p hp =>
     Nat.prime_of_mem_primeFactors (Finset.mem_of_mem_erase hp)
   have hcardP1 : (Pd.card : ℝ) ≤ Real.logb 2 h + 1 := by linarith
-  obtain ⟨ia, -, -, -, ie, -, -⟩ := HE d (oesterleM h) h Pd hh hm1 hm2 hPprime hcardP1
+  obtain ⟨ia, ib, -, -, -, -⟩ := HE d (oesterleM h) h Pd hh hm1 hm2 hPprime hcardP1
     ((Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hlamE (by positivity))).trans hdl)
   have hUeq : (√(d : ℝ) / 2) ^ (1 / oesterleM h) = U := rfl
-  rw [hUeq] at ia ie
+  rw [hUeq] at ia ib
   have hU0 : 0 < U := by rw [← hUeq]; positivity
+  have ie := one_add_rpow_neg_half_rpow_sub_one_le hh hU0 (by norm_num) ib
   have hU4 : 4 ≤ U := by
     have := (abs_le.1 ia).2
     rw [div_le_iff₀ hU0] at this
