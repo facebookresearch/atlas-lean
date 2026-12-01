@@ -40,6 +40,8 @@
 - [Well-formed MINIMUM MAXIMUM DISJOINT CONNECTING PATHS instances](well-formed-3.md)
 - [Feasible MINIMUM MAXIMUM DISJOINT CONNECTING PATHS instances](min-max-disjoint-connecting-paths-feasib.md)
 - [The decision problem MINIMUM MAXIMUM DISJOINT CONNECTING PATHS](min-max-disjoint-connecting-paths-dec.md)
+- [MINIMUM MAXIMUM DISJOINT CONNECTING PATHS belongs to NP](min-max-disjoint-connecting-paths-mem-np.md)
+- [SAT reduces to MINIMUM MAXIMUM DISJOINT CONNECTING PATHS](sat-dec-poly-many-one-red-min-max-disjoi.md)
 - [MINIMUM MAXIMUM DISJOINT CONNECTING PATHS is NP-complete](min-max-disjoint-connecting-paths-np-com.md)
 - [MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS belongs to NP for `K = 4`](maximum-length-bounded-edge-disjoint-pat-2-2.md)
 - [SAT reduces to MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS for `K = 4`](sat-dec-poly-many-one-red-maximum-length-4.md)

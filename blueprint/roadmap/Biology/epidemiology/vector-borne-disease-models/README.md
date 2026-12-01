@@ -18,3 +18,4 @@ Host–vector models of malaria, dengue and other vector-borne infections: age-s
 - [Multigroup Bailey–Dietz vector-borne model](multigroup-bailey-dietz-vector-borne-model/README.md)
 - [Spatial control of vector-borne plant epidemics](spatial-control-of-vector-borne-plant-epidemics/README.md)
 - [Age-structured host–vector transmission](age-structured-host-vector-transmission/README.md)
+- [Measure-valued model of vector-borne plant viruses](measure-valued-model-of-vector-borne-plant-viruses/README.md)
