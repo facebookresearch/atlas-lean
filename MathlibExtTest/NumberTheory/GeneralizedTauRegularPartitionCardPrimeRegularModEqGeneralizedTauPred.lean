@@ -73,4 +73,25 @@ example : (Nat.Partition.restricted 2 (¬ 4 ∣ ·)).card = 2 ∧ generalizedTau
 example : ((Nat.Partition.restricted 4 (¬ 4 ∣ ·)).card : ℤ) ≡ generalizedTau 3 5 [ZMOD 2] :=
   card_two_pow_regular_modEq_generalizedTau 2 (by decide) 4
 
+-- Independent check at n = 1: the only partition is {1}, and the linear term of E^24 is -24.
+example : generalizedTau 24 2 ≡ ((Nat.Partition.restricted 1 (¬ 25 ∣ ·)).card : ℤ) [ZMOD 5] := by
+  have hcard : (Nat.Partition.restricted 1 (¬ 25 ∣ ·)).card = 1 := by
+    rw [Finset.card_eq_one]
+    refine ⟨default, ?_⟩
+    ext x
+    simp [Nat.Partition.restricted, Subsingleton.elim x default]
+  have hEuler : coeff 1 (pentagonalSeries ℤ) = -1 := by
+    simpa [pentagonal_def] using coeff_pentagonalSeries_pentagonal ℤ 1
+  have htau : generalizedTau 24 2 = -24 := by
+    change generalizedTau ((24 : ℕ) : ℤ) (1 + 1) = -24
+    rw [generalizedTau_natCast, coeff_succ_X_mul, coeff_one_pow, hEuler,
+      constantCoeff_pentagonalSeries_int]
+    norm_num
+  rw [htau, hcard]
+  decide
+
+-- Client of the congruence at the first index at which 25-regularity excludes a part.
+example : generalizedTau 24 26 ≡ ((Nat.Partition.restricted 25 (¬ 25 ∣ ·)).card : ℤ) [ZMOD 5] :=
+  ramanujanTau_succ_modEq_twentyfive_regular 25 (by decide)
+
 end MathlibExtTest.NumberTheory.GeneralizedTauRegularPartitionCardPrimeRegularModEqGeneralizedTauPred
