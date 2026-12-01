@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Topology.Algebra.Group.ZassenhausNeighborhood
 
+import Mathlib.GroupTheory.SpecificGroups.Dihedral
+
 /-!
 # Tests for Zassenhaus neighbourhoods
 -/
@@ -61,5 +63,39 @@ example : Group.IsNilpotent (Multiplicative ℤ) := by
       ⟨Multiplicative.toAdd x, by rw [← ofAdd_zsmul, smul_eq_mul, mul_one]; rfl⟩
   · intro a _ b _ hab
     exact absurd (commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm a b)) hab
+
+section Dihedral
+
+open DihedralGroup
+
+-- The height criterion with nontrivial commutators: in the dihedral group of order `8`, with
+-- rotation `r 1` and reflection `sr 0`, the set `{r 1, sr 0, r 2}` generates, and with heights
+-- `1, 1, 0` the only nontrivial commutators of its elements, `⁅r 1, sr 0⁆` and `⁅sr 0, r 1⁆`,
+-- both equal `r 2 ≠ 1`, which lies in the set and has smaller height.
+example : ⁅(r 1 : DihedralGroup 4), (sr 0 : DihedralGroup 4)⁆ = r 2 ∧
+    (r 2 : DihedralGroup 4) ≠ 1 := by
+  decide
+
+example : Group.IsNilpotent (DihedralGroup 4) := by
+  classical
+  let S : Finset (DihedralGroup 4) := {r 1, sr 0, r 2}
+  let hN : DihedralGroup 4 → ℕ := fun g ↦ if g = r 2 then 0 else 1
+  have hgen : ∀ i : ZMod 4, r i ∈ Subgroup.closure (S : Set (DihedralGroup 4)) := by
+    intro i
+    rw [← ZMod.natCast_zmod_val i, ← r_one_pow]
+    exact Subgroup.pow_mem _ (Subgroup.subset_closure (by simp [S])) _
+  refine Group.isNilpotent_of_commutator_mem_of_lt S ?_ (fun g ↦ (hN g : ℝ)) ?_
+  · refine eq_top_iff.mpr fun g _ ↦ ?_
+    rcases g with i | i
+    · exact hgen i
+    · have h : sr i = sr 0 * r i := by simp [sr_mul_r]
+      rw [h]
+      exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp [S])) (hgen i)
+  · have key : ∀ a ∈ S, ∀ b ∈ S, ⁅a, b⁆ ≠ 1 → ⁅a, b⁆ ∈ S ∧ hN ⁅a, b⁆ < hN a := by decide
+    intro a ha b hb hab
+    obtain ⟨hmem, hlt⟩ := key a ha b hb hab
+    exact ⟨hmem, by exact_mod_cast hlt⟩
+
+end Dihedral
 
 end MathlibExtTest.Topology.Algebra.Group.ZassenhausNeighborhood
