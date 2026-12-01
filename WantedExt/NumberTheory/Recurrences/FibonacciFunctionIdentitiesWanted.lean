@@ -160,56 +160,6 @@ public theorem_wanted gibonacci_candido_derivative_identity
         G (k + 2) ^ 2 * (G k * (G (k + 1) + G (k - 1)) +
           G (k + 1) * (G (k + 2) + G k) - G (k + 2) * (G (k + 3) + G (k + 1))) = 0
 
-/-- **Companion of Melham's sum-of-squares identity for gibonacci sequences.** Let
-$G : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$, satisfy $G_{j+2} = G_{j+1} + G_j$ for
-every integer $j$, and let $F_m$ be the Fibonacci numbers. Then for every natural number $n$ and
-every integer $k$ (the sums below are empty when $n = 0$),
-$$
-6 \Bigl(\sum_{j=0}^{2n-1} G_{j+k}^2\Bigr)
-\Bigl(\sum_{j=0}^{2n-1} G_{j+k} (G_{j+k+1} + G_{j+k-1})\Bigr) =
-F_{2n}^2 \bigl(G_{k+n-2}^3 (G_{k+n-1} + G_{k+n-3}) + 4 G_{k+n-1}^3 (G_{k+n} + G_{k+n-2}) +
-4 G_{k+n}^3 (G_{k+n+1} + G_{k+n-1}) + G_{k+n+1}^3 (G_{k+n+2} + G_{k+n})\bigr).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 8
-(`jis-2024-24.6.2-prop-8`). -/
-public theorem_wanted gibonacci_sum_sq_mul_sum_lucas_like
-    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (n : ℕ) (k : ℤ) :
-    6 * (∑ j ∈ Finset.range (2 * n), G (j + k) ^ 2) *
-        (∑ j ∈ Finset.range (2 * n), G (j + k) * (G (j + k + 1) + G (j + k - 1))) =
-      (Nat.fib (2 * n) : ℝ) ^ 2 *
-        (G (k + n - 2) ^ 3 * (G (k + n - 1) + G (k + n - 3)) +
-          4 * G (k + n - 1) ^ 3 * (G (k + n) + G (k + n - 2)) +
-          4 * G (k + n) ^ 3 * (G (k + n + 1) + G (k + n - 1)) +
-          G (k + n + 1) ^ 3 * (G (k + n + 2) + G (k + n)))
-
-/-- **Derivative form of the Gelin–Cesàro identity for generalized Fibonacci sequences.** Let
-$p$ be a real number, let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$
-for every integer $j$, and put $\gamma_W = (p W_0 W_1 + W_0^2 - W_1^2)(p^2 - 1)$. Then for every
-integer $k$,
-
-$$
-(W_{k-1} + W_{k-3}) W_{k-1} W_{k+1} W_{k+2} + W_{k-2} (W_k + W_{k-2}) W_{k+1} W_{k+2} +
-W_{k-2} W_{k-1} (W_k + W_{k+2}) W_{k+2} + W_{k-2} W_{k-1} W_{k+1} (W_{k+3} + W_{k+1}) =
-2 W_k (W_{k+1} + W_{k-1}) \bigl(2 W_k^2 + (-1)^k \gamma_W\bigr).
-$$
-
-This is the derivative form of the Horadam–Shannon Gelin–Cesàro identity. The paper's standing
-assumption $p \ne 0$ is not needed.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 9
-(`jis-2024-24.6.2-prop-9`). -/
-public theorem_wanted generalized_fibonacci_gelin_cesaro_derivative
-    (W : ℤ → ℝ) (p : ℝ) (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j) (k : ℤ) :
-    (W (k - 1) + W (k - 3)) * W (k - 1) * W (k + 1) * W (k + 2) +
-        W (k - 2) * (W k + W (k - 2)) * W (k + 1) * W (k + 2) +
-        W (k - 2) * W (k - 1) * (W k + W (k + 2)) * W (k + 2) +
-        W (k - 2) * W (k - 1) * W (k + 1) * (W (k + 3) + W (k + 1)) =
-      2 * W k * (W (k + 1) + W (k - 1)) *
-        (2 * W k ^ 2 + (-1 : ℝ) ^ k *
-          ((p * W 0 * W 1 + W 0 ^ 2 - W 1 ^ 2) * (p ^ 2 - 1)))
 
 /-- **Alternating Fibonacci and Lucas sums from the Gelin–Cesàro identity.** Let $F_m$ and $L_m$
 denote the Fibonacci and Lucas numbers. For every natural number $n$,
