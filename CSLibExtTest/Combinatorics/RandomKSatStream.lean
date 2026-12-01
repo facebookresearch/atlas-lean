@@ -164,6 +164,168 @@ example : clauseLaw 1 1 {oneClause false} = 1 / 2 := by
     (Nat.card_congr oneClauseEquiv).symm.trans (by simp)
   simp only [clauseLaw_apply, hcard, Measure.count_singleton, Nat.cast_ofNat]
 
+section
+
+open MeasureTheory
+open scoped ENNReal
+
+local instance : Nonempty (ProperClause 1 1) := ⟨oneClause false⟩
+
+private def oneAssignment (b : Bool) : Fin 1 → Bool := fun _ => b
+
+private theorem oneClause_injective : Function.Injective oneClause := oneClauseEquiv.injective
+
+private theorem oneVar_filter_univ (b : Bool) :
+    ((Finset.univ : Finset (Fin 1 → Bool)).filter fun a => ClauseSat a (oneClause b)) =
+      {oneAssignment b} := by
+  ext a
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, oneClause_sat_iff,
+    Finset.mem_singleton]
+  constructor
+  · intro ha
+    funext i
+    rw [Subsingleton.elim i (0 : Fin 1)]
+    exact ha
+  · intro ha
+    exact congrFun ha 0
+
+-- Each clause keeps exactly one of the two initial assignments.
+example (c : ProperClause 1 1) :
+    ((Finset.univ : Finset (Fin 1 → Bool)).filter fun a => ClauseSat a c).card = 1 := by
+  obtain ⟨b, hb⟩ := oneClauseEquiv.surjective c
+  change oneClause b = c at hb
+  rw [← hb, oneVar_filter_univ, Finset.card_singleton]
+
+-- Equal signs share a witness; opposite signs kill the prefix, in either order.
+private theorem prefixSurvives_two_iff (ω : ℕ → ProperClause 1 1) (b c : Bool)
+    (h₀ : ω 0 = oneClause b) (h₁ : ω 1 = oneClause c) :
+    PrefixSurvives Finset.univ ω 2 ↔ b = c := by
+  rw [prefixSurvives_iff]
+  constructor
+  · rintro ⟨a, _, ha⟩
+    have hb : a 0 = b := by simpa only [h₀, oneClause_sat_iff] using ha 0 (by decide)
+    have hc : a 0 = c := by simpa only [h₁, oneClause_sat_iff] using ha 1 (by decide)
+    exact hb.symm.trans hc
+  · intro h
+    subst c
+    refine ⟨oneAssignment b, Finset.mem_univ _, ?_⟩
+    intro j hj
+    have hj' : j = 0 ∨ j = 1 := by omega
+    rcases hj' with rfl | rfl
+    · simpa only [h₀] using (oneClause_sat_iff (oneAssignment b) b).mpr rfl
+    · simpa only [h₁] using (oneClause_sat_iff (oneAssignment b) b).mpr rfl
+
+private def twoClauseCylinder (b c : Bool) : Set (ℕ → ProperClause 1 1) :=
+  Set.pi (↑({0, 1} : Finset ℕ) : Set ℕ) fun j => {oneClause (if j = 0 then b else c)}
+
+private theorem mem_twoClauseCylinder_iff (ω : ℕ → ProperClause 1 1) (b c : Bool) :
+    ω ∈ twoClauseCylinder b c ↔ ω 0 = oneClause b ∧ ω 1 = oneClause c := by
+  rw [twoClauseCylinder, Set.mem_pi]
+  constructor
+  · intro h
+    exact ⟨by simpa using h 0 (by simp), by simpa using h 1 (by simp)⟩
+  · rintro ⟨h₀, h₁⟩ j hj
+    have hj' : j = 0 ∨ j = 1 := by simpa using hj
+    rcases hj' with rfl | rfl
+    · simpa using h₀
+    · simpa using h₁
+
+private theorem killEvent_eq_twoClauseCylinders :
+    {ω : ℕ → ProperClause 1 1 | ¬ PrefixSurvives Finset.univ ω 2} =
+      twoClauseCylinder false true ∪ twoClauseCylinder true false := by
+  ext ω
+  change (¬ PrefixSurvives Finset.univ ω 2) ↔ _
+  simp only [Set.mem_union, mem_twoClauseCylinder_iff]
+  obtain ⟨b, hb⟩ := oneClauseEquiv.surjective (ω 0)
+  obtain ⟨c, hc⟩ := oneClauseEquiv.surjective (ω 1)
+  change oneClause b = ω 0 at hb
+  change oneClause c = ω 1 at hc
+  rw [prefixSurvives_two_iff ω b c hb.symm hc.symm, ← hb, ← hc]
+  simp only [oneClause_injective.eq_iff]
+  cases b <;> cases c <;> decide
+
+private theorem mixedCylinders_disjoint :
+    Disjoint (twoClauseCylinder false true) (twoClauseCylinder true false) := by
+  refine Set.disjoint_left.mpr ?_
+  intro ω hft htf
+  have hf := ((mem_twoClauseCylinder_iff ω false true).mp hft).1
+  have ht := ((mem_twoClauseCylinder_iff ω true false).mp htf).1
+  have h : false = true := oneClause_injective (hf.symm.trans ht)
+  cases h
+
+private theorem measurableSet_twoClauseCylinder (b c : Bool) :
+    MeasurableSet (twoClauseCylinder b c) := by
+  unfold twoClauseCylinder
+  exact MeasurableSet.pi (Finset.countable_toSet _) fun _ _ => measurableSet_singleton _
+
+private theorem oneClauseLaw_singleton (b : Bool) : clauseLaw 1 1 {oneClause b} = 1 / 2 := by
+  have hcard : Nat.card (ProperClause 1 1) = 2 :=
+    (Nat.card_congr oneClauseEquiv).symm.trans (by simp)
+  simp only [clauseLaw_apply, hcard, Measure.count_singleton, Nat.cast_ofNat]
+
+private theorem twoClauseCylinder_mass (b c : Bool) :
+    streamLaw 1 1 (twoClauseCylinder b c) = (1 / 2) * (1 / 2) := by
+  rw [twoClauseCylinder, streamLaw_eq_infinitePi, Measure.infinitePi_pi]
+  · rw [Finset.prod_insert (by decide : (0 : ℕ) ∉ ({1} : Finset ℕ)), Finset.prod_singleton]
+    simp only [oneClauseLaw_singleton]
+  · exact fun _ _ => measurableSet_singleton _
+
+-- The two disjoint mixed-sign cylinders each have product mass (1/2) * (1/2).
+example : blockKillProbability (n := 1) (k := 1) Finset.univ 2 = 1 / 2 := by
+  have hft := measure_ne_top (streamLaw 1 1) (twoClauseCylinder false true)
+  have htf := measure_ne_top (streamLaw 1 1) (twoClauseCylinder true false)
+  rw [blockKillProbability_eq_mass, killEvent_eq_twoClauseCylinders,
+    measure_union mixedCylinders_disjoint (measurableSet_twoClauseCylinder true false),
+    ENNReal.toReal_add hft htf, twoClauseCylinder_mass, twoClauseCylinder_mass]
+  norm_num [ENNReal.toReal_mul, ENNReal.toReal_div]
+
+private theorem univ_oneClauses :
+    (Finset.univ : Finset (ProperClause 1 1)) = {oneClause false, oneClause true} := by
+  ext c
+  obtain ⟨b, hb⟩ := oneClauseEquiv.surjective c
+  change oneClause b = c at hb
+  subst c
+  cases b <;> simp
+
+private theorem oneVar_clauseStep (f : Finset (Fin 1 → Bool) → ℝ) (S : Finset (Fin 1 → Bool)) :
+    clauseStep 1 f S =
+      (f (S.filter fun a => ClauseSat a (oneClause false)) +
+        f (S.filter fun a => ClauseSat a (oneClause true))) / 2 := by
+  have hne : oneClause false ∉ ({oneClause true} : Finset (ProperClause 1 1)) := by
+    simp only [Finset.mem_singleton, oneClause_injective.eq_iff]
+    decide
+  have hcard : Fintype.card (ProperClause 1 1) = 2 :=
+    (Fintype.card_congr oneClauseEquiv).symm.trans (by decide)
+  rw [clauseStep_eq_sum, hcard, univ_oneClauses, Finset.sum_insert hne, Finset.sum_singleton]
+  norm_num
+
+private theorem oneVar_filter_singleton (b c : Bool) :
+    (({oneAssignment b} : Finset (Fin 1 → Bool)).filter fun a => ClauseSat a (oneClause c)) =
+      if b = c then {oneAssignment b} else ∅ := by
+  ext a
+  by_cases h : b = c
+  · simp only [ite_eq_left h, Finset.mem_filter, Finset.mem_singleton]
+    refine ⟨And.left, ?_⟩
+    rintro rfl
+    exact ⟨rfl, (oneClause_sat_iff _ _).mpr h⟩
+  · simp only [ite_eq_right h, Finset.mem_filter, Finset.mem_singleton]
+    constructor
+    · rintro ⟨rfl, ha⟩
+      exact (h ((oneClause_sat_iff _ _).mp ha)).elim
+    · simp
+
+private theorem oneVar_survival_singleton (b : Bool) :
+    survivalValue 1 1 {oneAssignment b} = 1 / 2 := by
+  rw [survivalValue_succ 1 0, oneVar_clauseStep]
+  cases b <;> norm_num [oneVar_filter_singleton, survivalValue_zero]
+
+-- Independently average the second-step survival values over the two first-step singletons.
+example : survivalValue (n := 1) 1 2 Finset.univ = 1 / 2 := by
+  rw [survivalValue_succ 1 1, oneVar_clauseStep]
+  norm_num [oneVar_filter_univ, oneVar_survival_singleton]
+
+end
+
 private theorem empty_survival (m : ℕ) : survivalValue (n := 0) 0 m ∅ = 0 := by
   induction m with
   | zero => simp [survivalValue_zero]
