@@ -5,6 +5,7 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Bernstein coefficient bounds on boxes](bernstein-coefficient-bounds-on-boxes/README.md)
 - [Bernstein bounds for polynomial matrices](bernstein-bounds-for-polynomial-matrices/README.md)
 - [Bernstein polynomials](bernstein-polynomials/README.md)
+- [Bernstein subdivision](bernstein-subdivision/README.md)
 - [Best approximation in normed spaces](best-approximation-in-normed-spaces/README.md)
 - [Best M-term approximation](best-m-term-approximation/README.md)
 - [Chebyshev equioscillation theorem](chebyshev-equioscillation-theorem/README.md)
@@ -23,6 +24,7 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Müntz–Szász theorem for integer exponents](muntz-szasz-nat.md)
 - [Runge's theorem](runge.md)
 - [Universal approximation theorem](universal-approximation.md)
+- [Vanishing of all Chebyshev U moments forces a function to vanish](eq-zero-on-ioo-of-forall-interval-integr.md)
 
 ## Related topics
 
