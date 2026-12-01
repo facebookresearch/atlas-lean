@@ -33,8 +33,6 @@ private theorem inv_choose_three_two : (gammaBinom 3 2)⁻¹ = (1 : ℂ) / 3 := 
   norm_num [h₂, h₄] at h
   linear_combination -2 * h
 
-private theorem short_interval : Icc 0 1 = ({0, 1} : Finset ℕ) := by decide
-
 -- With 1 + t = 1 + t in the two bases and (u, v) = (1, 0), the lone left term is 1/3.
 example : ∑ _ ∈ Icc (0 : ℕ) 0, (gammaBinom (1 + 1 + 0 + 1) (1 + 1))⁻¹ = (1 : ℂ) / 3 := by
   rw [show Icc (0 : ℕ) 0 = {0} by decide, sum_singleton]
@@ -43,18 +41,18 @@ example : ∑ _ ∈ Icc (0 : ℕ) 0, (gammaBinom (1 + 1 + 0 + 1) (1 + 1))⁻¹ =
 -- The two right terms contribute 2(1/2 - 1/3) = 1/3, independently of the left term.
 example : (1 + 1 : ℂ) / (0 + 1) *
     ∑ k ∈ Icc (0 : ℕ) 1, (-1 : ℂ) ^ k * (gammaBinom (k + 1 + 0 + 1) (0 + 1))⁻¹ = 1 / 3 := by
-  rw [short_interval, sum_insert (by decide), sum_singleton]
+  rw [show Icc (0 : ℕ) 1 = {0, 1} by decide, sum_insert (by decide), sum_singleton]
   norm_num [inv_choose_two_one, inv_choose_three_one]
 
 example : (gammaBinom 3 2)⁻¹ = 2 * ((gammaBinom 2 1)⁻¹ - (gammaBinom 3 1)⁻¹) := by
   have hP (t : ℂ) : ∑ _ ∈ Icc (0 : ℕ) 0, 1 * (1 + t) ^ (1 : ℕ) =
       ∑ k ∈ Icc (0 : ℕ) 1, 1 * t ^ k := by
     rw [show Icc (0 : ℕ) 0 = {0} by decide, sum_singleton,
-      short_interval, sum_insert (by decide), sum_singleton]
+      show Icc (0 : ℕ) 1 = {0, 1} by decide, sum_insert (by decide), sum_singleton]
     simp
   have h := sum_inv_gammaBinom_of_binomial_poly_identity 0 0 0 1
     (fun _ => 1) (fun _ => 1) (fun _ => 1) id hP 1 0 (by norm_num) (by norm_num)
   rw [show Icc (0 : ℕ) 0 = {0} by decide, sum_singleton,
-    short_interval, sum_insert (by decide), sum_singleton] at h
+    show Icc (0 : ℕ) 1 = {0, 1} by decide, sum_insert (by decide), sum_singleton] at h
   norm_num [sub_eq_add_neg] at h ⊢
   simpa only [sub_eq_add_neg, neg_mul, neg_one_mul] using h
