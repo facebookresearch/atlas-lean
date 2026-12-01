@@ -79,8 +79,15 @@ private theorem coeff_zero_pow_prime_mul {p : ℕ} [Fact p.Prime]
       simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, ite_eq_right hj, mul_zero,
         zero_mul]
 
-/-- Appending one digit to the exponent multiplies the constant term by its digit factor. -/
-private theorem append_digit (α β γ : ℤ) {p : ℕ} (hp : p.Prime) (u d : ℕ) (hd : d < p) :
+/-- **Single-digit congruence for a linear Laurent polynomial.** Let $p$ be prime, $u,d$ be
+natural numbers with $d<p$, and let $f=\alpha x^{-1}+\beta+\gamma x$ have integer coefficients.
+The constant term of $f^{up+d}$ is congruent modulo $p$ to the product of the constant terms
+of $f^u$ and $f^d$.
+
+This is the single-digit step in the proof of Proposition 4 in Nadav Kohen, *Density and Symmetry
+in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26 (2026), Article A22, pp. 8–9. -/
+public theorem _root_.LaurentPolynomial.coeff_zero_linearLaurent_pow_append_digit
+    (α β γ : ℤ) {p : ℕ} (hp : p.Prime) (u d : ℕ) (hd : d < p) :
     let f := linearLaurent α β γ
     (f ^ (u * p + d)).coeff 0 ≡ (f ^ u).coeff 0 * (f ^ d).coeff 0 [ZMOD p] := by
   intro f
@@ -127,7 +134,7 @@ public theorem constantTermLinearCombination_small_last_digit
   intro a b
   let highDigits (j : ℕ) := (q * p + m) * p ^ j + (p ^ j - 1)
   have digit (u d : ℕ) (hd : d < p) : a (u * p + d) ≡ a u * a d [ZMOD p] :=
-    constantTermLinearCombination_small_last_digit.append_digit α β γ hp u d hd
+    LaurentPolynomial.coeff_zero_linearLaurent_pow_append_digit α β γ hp u d hd
   have hHighDigits (j : ℕ) : a (highDigits j) ≡ a q * a m * a (p - 1) ^ j [ZMOD p] := by
     induction j with
     | zero => simpa [highDigits] using digit q m hm
@@ -181,7 +188,7 @@ public theorem constantTerm_linearLaurent_pow_digits (α β γ a b : ℤ) (p n :
       rcases eq_or_ne m 0 with rfl | hm
       · simp [AddMonoidAlgebra.one_def, -single_eq_C_mul_T]
       · rw [Nat.digits_eq_cons_digits_div hp.one_lt hm, List.map_cons, List.prod_cons, mul_comm]
-        have step := constantTermLinearCombination_small_last_digit.append_digit
+        have step := LaurentPolynomial.coeff_zero_linearLaurent_pow_append_digit
           x y z hp (m / p) (m % p) (Nat.mod_lt _ hp.pos)
         simpa only [Nat.div_add_mod'] using
           step.trans ((ih (m / p) (Nat.div_lt_self (Nat.pos_of_ne_zero hm) hp.one_lt)).mul_right _)
