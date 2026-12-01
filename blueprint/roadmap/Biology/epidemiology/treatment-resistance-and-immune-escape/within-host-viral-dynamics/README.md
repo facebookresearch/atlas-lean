@@ -11,3 +11,4 @@ Ordinary differential equation models of a virus spreading among target cells in
 - [Target-cell model with hepatocyte proliferation](target-cell-model-with-hepatocyte-proliferation/README.md)
 - [Within-host effector T-cell model](within-host-effector-t-cell-model/README.md)
 - [Within-host viral dynamics with receptor depletion and CTL response](within-host-viral-dynamics-with-receptor-depletion-and-ctl-response/README.md)
+- [Multiscale within- and between-host transmission models](multiscale-within-and-between-host-transmission-models/README.md)

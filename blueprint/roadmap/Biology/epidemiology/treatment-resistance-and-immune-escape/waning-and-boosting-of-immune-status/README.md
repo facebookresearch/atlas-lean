@@ -4,3 +4,4 @@ An individual's immune level against a circulating pathogen decays deterministic
 
 - [Piecewise-deterministic waning-boosting process and its renewal equation](piecewise-deterministic-waning-boosting-process-and-its-renewal-equation.md)
 - [Stationary distribution of immune status under waning and boosting](stationary-distribution-of-immune-status-under-waning-and-boosting.md)
+- [Immunity-status-structured models with waning and boosting](immunity-status-structured-models-with-waning-and-boosting/README.md)

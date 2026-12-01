@@ -26,7 +26,7 @@ Here $\tilde c_{jm}/\tilde T_{jm}$ stands for $A_m/\sum_rA_r\tilde P_r$, so the 
 
 ## Depends on
 
-- [Basic reproduction number of the next-generation matrix](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Expansion
 

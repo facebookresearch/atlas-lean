@@ -25,6 +25,4 @@ Transmission and within-host models under treatment and vaccination: competition
 - [HIV–tuberculosis co-infection with treatment](hiv-tuberculosis-co-infection-with-treatment/README.md)
 - [Virus and CTL response on multi-epitope networks](virus-and-ctl-response-on-multi-epitope-networks/README.md)
 - [Within-host hepatitis C dynamics with hepatocyte proliferation](within-host-hepatitis-c-dynamics-with-hepatocyte-proliferation/README.md)
-- [Multiscale within- and between-host transmission models](multiscale-within-and-between-host-transmission-models/README.md)
-- [Immunity-status-structured models with waning and boosting](immunity-status-structured-models-with-waning-and-boosting/README.md)
 - [Waning and boosting of immune status](waning-and-boosting-of-immune-status/README.md)
