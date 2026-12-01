@@ -17,7 +17,7 @@ Pinned revision: 3344da59991ed94f9ba711217b29c1d760badfa6.
 module
 
 public import Mathlib.Probability.Distributions.Poisson.Basic
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -83,14 +83,11 @@ lemma channel_apply (lam : ℝ) (hlam : Admissible lam) (i j : Spin) :
   simp [channel]
 
 /-- The root spin assigns mass `1/3` to each spin. -/
-def uniformSpin : PMF Spin :=
-  PMF.ofFintype (fun _ ↦ ENNReal.ofReal (1 / 3)) (by
-    rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ by norm_num : ∀ i ∈ Finset.univ,
-      0 ≤ (1 / 3 : ℝ))]
-    norm_num [Fin.sum_univ_three])
+def uniformSpin : PMF Spin := PMF.uniformFintype Spin
 
 @[simp] lemma uniformSpin_apply (i : Spin) : uniformSpin i = ENNReal.ofReal (1 / 3) := by
-  simp [uniformSpin]
+  rw [uniformSpin, PMF.uniformFintype_apply]
+  norm_num [Spin, ENNReal.ofReal_div_of_pos]
 
 lemma channel_zero (h : Admissible 0) (i : Spin) : channel 0 h i = uniformSpin := by
   ext j
@@ -182,8 +179,9 @@ def observationLaw (lam : ℝ) (hlam : Admissible lam) (offspring : PMF ℕ) :
     observationLaw lam hlam offspring 0 i = PMF.pure (Observation.leaf i) := by
   simp only [observationLaw]
 
-/-- The conditional observation law first mixes over the offspring count. For each count,
-the distribution of one child's observation mixes over its spin before taking independent draws. -/
+/-- At successor depth, the conditional observation law first mixes over the offspring count.
+For each count, the distribution of one child's observation mixes over its spin before
+taking independent draws. -/
 lemma observationLaw_succ (lam : ℝ) (hlam : Admissible lam) (offspring : PMF ℕ)
     (h : ℕ) (i : Spin) :
     observationLaw lam hlam offspring (h + 1) i =
@@ -377,9 +375,10 @@ lemma expectedTV_const (law : PMF α) : expectedTV (fun _ : Spin ↦ law) = 0 :=
 
 end Bayes
 
-/-- Reconstruction advantage for the finite-depth three-state tree broadcast. The root is
-uniform and the channel has stay probability `(1 + 2 * lam) / 3` and probability
-`(1 - lam) / 3` of each other spin. At each vertex the number of children follows the given
+/-- For `-1/2 ≤ lam ≤ 1`, the reconstruction advantage for the finite-depth three-state
+tree broadcast is defined as follows. The root is uniform and the channel has stay
+probability `(1 + 2 * lam) / 3` and probability `(1 - lam) / 3` of each other spin.
+At each vertex the number of children follows the given
 state-independent offspring law (in particular, fixed or Poisson), and conditional on the
 parent and count their spins are drawn independently. The depth-zero observation is the
 spin; at successor depth it is the multiset of child observations. The advantage averages
