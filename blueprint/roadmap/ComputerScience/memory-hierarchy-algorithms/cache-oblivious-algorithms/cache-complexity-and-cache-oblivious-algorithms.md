@@ -1,14 +1,14 @@
 # Cache complexity and cache-oblivious algorithms
 
-An algorithm is measured by two functions of the size $n$ of its input, each the largest value over the inputs of size $n$. Its *work* $W(n)$ is its running time in a RAM model (unit-cost operations), as in the sources. Its *cache complexity* $Q(n; Z, L)$ is the number of cache misses it incurs on the $(Z, L)$ [ideal cache](the-ideal-cache-model.md): the miss count of the sequence of addresses of the words it reads or writes, in order. When $Z$ and $L$ are clear from the context, $Q(n; Z, L)$ is written $Q(n)$.
+An algorithm with an input of size $n$ is measured by its *work* $W(n)$, its running time in a RAM model, and by its *cache complexity* $Q(n; Z, L)$, the number of cache misses it incurs as a function of the size $Z$ and the line length $L$ of the $(Z, L)$ [ideal cache](the-ideal-cache-model.md): the miss count of the sequence of addresses of the words it reads or writes, in order. When $Z$ and $L$ are clear from the context, $Q(n; Z, L)$ is written $Q(n)$.
 
-The cache is *tall* if $Z = \Omega(L^2)$. A bound proved under this *tall-cache assumption* holds, for each constant $c > 0$, for all $Z$ and $L$ with $Z \ge cL^2$, with constants that may depend on $c$.
+The cache is *tall* if $Z = \Omega(L^2)$: this is the *tall-cache assumption*.
 
 An algorithm is *cache aware* if it contains parameters, set at compile time or at run time, that can be tuned to optimize its cache complexity for a particular cache size and line length. Otherwise it is *cache oblivious*: nothing in it depends on $Z$ or $L$, so on each input it reads and writes the same words in the same order on every $(Z, L)$ ideal cache.
 
 ## Remarks
 
-The sources define $W$ and $Q$ as functions of the input size without saying how inputs of the same size are combined; this page takes the worst case.
+The sources define $W$ and $Q$ as functions of the input size and leave implicit how inputs of the same size are combined.
 
 ## Depends on
 
