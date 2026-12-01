@@ -2253,7 +2253,7 @@
   "CSLibExt/Bioinformatics/Assembly/LanderWaterman": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Lander–Waterman coverage model"},
   "CSLibExt/Bioinformatics/Assembly/LanderWatermanIslands": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Lander–Waterman coverage model"},
   "CSLibExt/Bioinformatics/Assembly/Omnitig": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Omnitigs and safe walks in genome assembly"},
-  "CSLibExt/Bioinformatics/Assembly/StringOverlap": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "String overlap and merge"},
+  "CSLibExt/Bioinformatics/Assembly/StringOverlap": {"to": "ComputerScience/string-algorithms", "title": "Shortest common superstring"},
   "CSLibExt/Bioinformatics/Clustering/OptimalLeafOrdering": {"to": "Biology/bioinformatics", "title": "Optimal leaf ordering of dendrograms"},
   "CSLibExt/Bioinformatics/CollinearChaining": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Collinear block detection"},
   "CSLibExt/Bioinformatics/Filtering/QGramLemma": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Sequence alignment"},
