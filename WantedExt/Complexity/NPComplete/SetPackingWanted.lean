@@ -16,6 +16,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), SET PACKIN
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -35,11 +36,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from INDEPENDENT SET (`Cslib.Complexity.Karp.indSetDec`).
 -/
 
 /-- **Set-packing instances.** A set-packing instance is a triple $(n, C, K)$ consisting of a
@@ -78,16 +77,19 @@ noncomputable def setPackingDec :
   | some i => decide (WellFormed i ∧ SetPackingFeasible i)
   | none => false
 
-/-- **SET PACKING is NP-complete.** The SET PACKING decision problem lies in NP, and every
-decision problem $L$ in NP has a polynomial-time many-one reduction to SET PACKING.
+/-- **SET PACKING belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted setPacking_mem_NP :
+    setPackingDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), SET PACKING; R. M. Karp, "Reducibility among combinatorial
-problems" (1972). -/
-public theorem_wanted setPacking_npComplete :
-    setPackingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L setPackingDec
+/-- **INDEPENDENT SET reduces to SET PACKING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), SET PACKING; R. M. Karp, "Reducibility among combinatorial problems"
+(1972). -/
+public theorem_wanted indSetDec_polyManyOneRed_setPacking :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.indSetDec setPackingDec
 
 end MetaMathlibExt.Complexity.NPComplete.SetPacking
