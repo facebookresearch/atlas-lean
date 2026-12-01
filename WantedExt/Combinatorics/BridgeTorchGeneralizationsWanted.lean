@@ -29,6 +29,7 @@ public import MathlibExt.Combinatorics.BridgeTorchThreeUpperBound
 public import MathlibExt.Combinatorics.BridgeTorchTwo
 public import MathlibExt.Combinatorics.BridgeTorchWeights
 public import MathlibExt.Combinatorics.BridgeTorchGeneralizationsIsAdmissibleBagForwardCrossingsOfSingleReturns
+public import MathlibExt.Combinatorics.BridgeTorchAdmissibleBagLowerBound
 
 set_option autoImplicit false
 
@@ -206,17 +207,6 @@ and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
 Proposition 14 (`jis-2026-26.5.6-prop-14`), consequence. -/
 public theorem_wanted exists_isAdmissibleBag_bagWeight_le_bridgeTime_three (n : ℕ) :
     ∃ F, IsAdmissibleBag n F ∧ bagWeight n F ≤ bridgeTime 3 n
-
-/-- **Lower bound for the weight of an admissible bag.** For every natural number $n \ge 7$
-and every admissible bag $F$ for $n$ people, the weight of $F$ is at least
-$\frac{n^2}{6} + 2n - \frac{11}{2}$.
-
-Source: Thang Pang Ern and Gerard Sayson, *Some Generalizations of the Bridge
-and Torch Problem*, Journal of Integer Sequences 29 (2026), Article 26.5.6,
-Corollary 18 (`jis-2026-26.5.6-cor-18`). -/
-public theorem_wanted bagWeight_ge_of_isAdmissibleBag (n : ℕ) (hn : 7 ≤ n)
-    (F : Multiset (Finset ℕ)) (hF : IsAdmissibleBag n F) :
-    (n : ℝ) ^ 2 / 6 + 2 * n - 11 / 2 ≤ bagWeight n F
 
 end
 
