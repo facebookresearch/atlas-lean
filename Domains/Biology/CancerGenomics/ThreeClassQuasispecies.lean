@@ -20,11 +20,12 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 
 Castillo, Lázaro and Sardanyés, *Dynamics and bifurcations in a simple quasispecies model of
 tumorigenesis*, [arXiv:1411.6531v1](https://arxiv.org/abs/1411.6531v1), §§2–3.
-The coordinates are frequencies; `f` gives replication rates in inverse time and `q, r`
-are the copying fidelities of classes 0 and 1. Offspring can pass only to the next class.
-All algebraic formulas use real coordinates, including off the simplex. Equilibria in the
-model require nonnegative coordinates of sum one. The characteristic polynomials describe
-linearizations, not nonlinear stability or a bifurcation at a repeated or zero root.
+In the model, `f` gives three positive replication rates in inverse time, and `q, r ∈ (0,1)`
+are the copying fidelities of classes 0 and 1. An offspring either stays in the parent's class
+or passes to the next class. The class frequencies `x` are nonnegative and sum to one;
+for these states, `Φ(x) = f ⬝ᵥ x` is the population mean fitness. On arbitrary real vectors,
+`Φ` is a linear dilution coefficient. The characteristic polynomials describe linearizations,
+not nonlinear stability or a bifurcation at a repeated or zero root.
 -/
 
 @[expose] public noncomputable section
@@ -47,9 +48,10 @@ It is defined for arbitrary real rates and fidelities; in the model the three ra
 positive and both fidelities are strictly between zero and one. -/
 def production : Matrix (Fin 3) (Fin 3) ℝ := !![A₀, 0, 0; h₀, A₁, 0; 0, h₁, A₂]
 
-/-- The ambient field is production minus dilution by mean fitness, defined on all real
-vectors for arbitrary real fitnesses and fidelities. On the unit simplex with positive
-fitnesses and fidelities in `(0,1)`, its coordinates are frequency rates of change. -/
+/-- For arbitrary real fitnesses, fidelities and state `x`, the field is production minus
+`Φ(x) • x`, with linear dilution coefficient `Φ(x) = f ⬝ᵥ x`. When `x` is nonnegative and
+has sum one, `Φ(x)` is the population mean fitness. For such states, positive fitnesses and
+both fidelities in `(0,1)`, the field gives the rates of change of the class frequencies. -/
 def field (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   (production f q r).mulVec x - (f ⬝ᵥ x) • x
 
@@ -59,8 +61,10 @@ private theorem components (x : Fin 3 → ℝ) : field f q r x =
   funext i
   fin_cases i <;> simp [field, production, dotProduct, Fin.sum_univ_three] <;> ring
 
-/-- For any real fitnesses, fidelities and state, summing the field gives mean fitness times
-one minus total mass. In particular the field has zero coordinate sum at unit mass. -/
+/-- For any real fitnesses, fidelities and state `x`, the sum of the field is
+`Φ(x) * (1 - ∑ i, x i)`, where `Φ(x) = f ⬝ᵥ x` is the linear dilution coefficient.
+Unit mass makes the field sum zero, even for signed coordinates. The population-mean
+interpretation of `Φ(x)` requires nonnegative coordinates summing to one. -/
 theorem sum_field (x : Fin 3 → ℝ) :
     ∑ i, field f q r x i = (f ⬝ᵥ x) * (1 - ∑ i, x i) := by
   rw [components]
@@ -321,16 +325,16 @@ private theorem derivative_data (x : Fin 3 → ℝ) : DifferentiableAt ℝ (fiel
     Pi.single_apply, mul_ite]
   split_ifs <;> simp_all <;> ring
 
-/-- At any real state and for all real parameters, the Jacobian equals the production
-matrix minus mean fitness times the identity minus the outer product of state and fitness
-vectors (Castillo–Lázaro–Sardanyés, equation (7) of arXiv:1411.6531v1). -/
+/-- For arbitrary real fitnesses, fidelities and state `x`, the Jacobian equals the production
+matrix minus `Φ(x)` times the identity minus the outer product of `x` and `f`, where
+`Φ(x) = f ⬝ᵥ x` is the linear dilution coefficient (equation (7) of arXiv:1411.6531v1). -/
 theorem jacobian_eq (x : Fin 3 → ℝ) : jacobian f q r x =
     production f q r - (f ⬝ᵥ x) • 1 - vecMulVec x f := by
   exact (derivative_data f q r x).2
 
-/-- For all real fitnesses, fidelities and states, the three-class field has Fréchet derivative
-represented by the production matrix minus the mean-fitness scalar matrix and the state–fitness
-outer product. No equilibrium, support or normalization hypothesis is needed. -/
+/-- For all real fitnesses, fidelities and states `x`, the Fréchet derivative is represented by
+`H - Φ(x) I - x fᵀ`, where `H` is the production matrix and `Φ(x) = f ⬝ᵥ x` is the linear
+dilution coefficient. No equilibrium, sign or normalization hypothesis is needed. -/
 theorem field_hasFDerivAt (x : Fin 3 → ℝ) : HasFDerivAt (field f q r)
     (LinearMap.toContinuousLinearMap (Matrix.toLin'
       (production f q r - (f ⬝ᵥ x) • 1 - vecMulVec x f))) x := by
@@ -343,10 +347,10 @@ matrix of the restriction to the mass-zero tangent plane in its first-two-coordi
 def tangentMatrix (x : Fin 3 → ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   fun i k ↦ jacobian f q r x i.castSucc k.castSucc - jacobian f q r x i.castSucc 2
 
-/-- With real parameters and total state mass one (coordinate signs unrestricted), the
-Jacobian sends a perturbation's coordinate sum to minus mean fitness times that sum.
-Thus mass-zero perturbations stay in the tangent plane and the quotient multiplier is `-Φ`.
-This is an identity for the derivative, not an assertion about nonlinear trajectories. -/
+/-- For any real parameters and any state `x` with coordinate sum one, the Jacobian multiplies
+a perturbation's coordinate sum by `-Φ(x)`, where `Φ(x) = f ⬝ᵥ x` is the linear dilution
+coefficient. No sign assumption is needed: the zero-sum tangent plane is invariant under the
+derivative, and its quotient multiplier is `-Φ(x)`. This is not a statement about trajectories. -/
 theorem sum_jacobian_mulVec (x v : Fin 3 → ℝ) (mass : ∑ i, x i = 1) :
     ∑ i, (jacobian f q r x).mulVec v i = -(f ⬝ᵥ x) * ∑ i, v i := by
   rw [jacobian_eq]
@@ -364,10 +368,11 @@ private theorem ambient_factor (J : Matrix (Fin 3) (Fin 3) ℝ) (s : ℝ)
   simp [Matrix.eval_charpoly, det_fin_three, det_fin_two, Matrix.scalar_apply, e]
   ring
 
-/-- For real parameters and a state of mass one, with no sign assumptions, the ambient
-characteristic polynomial is the tangent characteristic polynomial times `X + Φ`.
-The last factor is the action on the quotient by the tangent plane, not necessarily on
-the Euclidean perpendicular line. -/
+/-- For any real parameters and any state `x` of mass one, the ambient characteristic
+polynomial equals the tangent characteristic polynomial times `X + Φ(x)`, where
+`Φ(x) = f ⬝ᵥ x` is the linear dilution coefficient. This transverse factor describes the
+quotient by the tangent plane, not necessarily the Euclidean perpendicular line. The identity
+also holds for signed coordinates of sum one. -/
 theorem charpoly_eq_normal_mul_tangent (x : Fin 3 → ℝ) (mass : ∑ i, x i = 1) :
     (jacobian f q r x).charpoly = (X - C (-(f ⬝ᵥ x))) * (tangentMatrix f q r x).charpoly := by
   apply ambient_factor
