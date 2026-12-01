@@ -8,9 +8,9 @@ to invest; incumbents compete in the product market, incumbent $n$ earning the r
 exit and entry are carried out; and the investments of the remaining incumbents and of the entrants are carried out,
 the industry moving to $\omega'$. Scrap values $\phi_n$ are drawn from a distribution $F$ with mean $\bar\phi$ and setup
 costs $\phi^e_n$ from $F^e$ with mean $\bar\phi^e$, independently across firms and periods, each known only to its firm;
-$F$ and $F^e$ have positive densities on connected supports, so each is strictly increasing on its support, and
-$F^{-1}(\xi)$, for $\xi \in (0, 1)$, is the point of the support at which $F$ equals $\xi$, with $F^{-1}(0)$ and $F^{-1}(1)$
-the minimum and maximum of the support when it is bounded (likewise for $F^{e\,-1}$).
+$F$ and $F^e$ have positive densities on connected supports, and
+$F^{-1}(\xi) = \inf\{y : F(y) \ge \xi\}$ for $\xi \in (0, 1]$, with $F^{-1}(0)$ the minimum of the support when it is
+bounded below (likewise for $F^{e\,-1}$).
 An exiting incumbent receives its scrap value and leaves; an entrant pays its setup cost and becomes an incumbent at
 the end of the period. Investments lie in $[0, \bar x]$ for incumbents and $[0, \bar x^e]$ for entrants. The *transition
 function* $P(\omega', \omega, \chi, x) \ge 0$, with $\sum_{\omega'} P(\omega', \omega, \chi, x) = 1$, gives the probability of

@@ -7,9 +7,8 @@ equilibrium is nontrivial when every costly searcher gets at least one price quo
 
 ## Idea
 
-Obfuscation lengthens the time a costly searcher spends at the firm that chooses it. Because the cost $g$ of total
-search time is convex, the cost of a further search, $g(T + \tau + t) - g(T)$, grows with the time $T$ already spent, so
-obfuscation at one firm raises what every later search costs that consumer. The model places this in a market with
+Obfuscation lengthens the time a costly searcher spends at the firm that chooses it, and a searcher's cost is the
+convex function $g$ of her total search time. The model places this in a market with
 shoppers, who see all prices, and costly searchers.
 
 ## Statements

@@ -7,9 +7,8 @@ $X(s_i, p) = b - a s_i + c p$, the price clearing the market.
 
 ## Idea
 
-A seller facing rivals' linear schedules has a residual inverse demand $p = I_i - d\,x_i$: the slope $d$ measures its
-market power, while the intercept carries the information in the rivals' signals, which the price reveals. Separating
-these two roles of the price is what makes private-information supply function competition tractable.
+The uniqueness proof writes the clearing price a seller faces, given its rivals' linear schedules, as a linear function
+of its own output, and conditions on the information the price carries about the rivals' signals.
 
 ## Statements
 

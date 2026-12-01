@@ -7,9 +7,7 @@ $x \ge 0$ with $p_0(x) \ge 0$.
 ## Idea
 
 The elasticity and the convexity of the demand a firm faces are the two quantities in which the source states
-comparative statics of firms with market power, such as pass-through. The demand manifold records which combinations a given demand function attains. For the CES inverse demand
-$p_0(x) = x^{-1/\sigma}$ with $\sigma > 0$, $\varepsilon = \sigma$ and $\rho = 1 + 1/\sigma$ at every output, so its manifold is a
-single point.
+comparative statics of firms with market power, such as pass-through. The demand manifold records which combinations a given demand function attains.
 
 ## Statements
 

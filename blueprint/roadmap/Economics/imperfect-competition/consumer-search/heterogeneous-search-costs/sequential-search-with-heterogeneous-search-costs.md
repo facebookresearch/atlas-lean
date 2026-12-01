@@ -9,21 +9,11 @@ match value and price by visiting it, and a consumer who searches $n$ times pays
 independent across consumers with a differentiable distribution function $G$ on $[\underline c, \bar c]$, with density
 $g$. Consumers hold correct beliefs about the equilibrium price and do not observe a deviation before searching.
 
-For $c \in [0, \mathbb{E}[\varepsilon]]$ let $\hat x(c)$ be the solution of
-
-$$\int_x^{\bar\varepsilon} (\varepsilon - x)\,f(\varepsilon)\,d\varepsilon = c$$
-
-in $x \in [0, \bar\varepsilon]$, unique because the left-hand side decreases strictly from $\mathbb{E}[\varepsilon]$ to $0$; a
-consumer with search cost $c$ who expects every firm to charge $p^*$ stops at the first product with
-$\varepsilon - p > \hat x(c) - p^*$. A consumer participates exactly when $c \le \tilde c(p^*) = \int_{p^*}^{\bar\varepsilon}(\varepsilon - p^*)\,f(\varepsilon)\,d\varepsilon$,
-and $c_0(p^*) = \min\{\bar c, \tilde c(p^*)\}$. A firm charging $p_i$ while all others charge $p^*$ earns
-$\pi(p_i; p^*) = (p_i - r)\,D(p_i, p^*)$, with demand
-
-$$D(p_i, p^*) = \int_{\underline c}^{c_0(p^*)} \frac{1 - F(\hat x(c) + p_i - p^*)}{1 - F(\hat x(c))}\,g(c)\,dc \quad (p_i < p^*), \qquad
-D(p_i, p^*) = \int_{\max\{\underline c, \hat c(p_i)\}}^{c_0(p^*)} \frac{1 - F(\hat x(c) + p_i - p^*)}{1 - F(\hat x(c))}\,g(c)\,dc \quad (p_i \ge p^*),$$
-
-where $\hat c(p_i)$ solves $\hat x(c) + p_i - p^* = \bar\varepsilon$. A *symmetric Nash equilibrium* is a price $p^*$ that
-maximizes $\pi(\cdot\,; p^*)$.
+A consumer's search strategy says, after each visit, whether to stop or to visit another firm and, on stopping, which
+of the products she has seen to buy, if any; she chooses it to maximize the expected value of $\varepsilon - p$ for the
+product she buys ($0$ if none) minus her total search cost, given her beliefs about prices. A *symmetric Nash
+equilibrium* is a price $p^*$ such that, when every firm charges $p^*$ and every consumer searches optimally believing
+that every firm charges $p^*$, no firm can raise its expected profit by charging another price.
 
 ## Depends on
 
@@ -35,5 +25,4 @@ None.
 
 ## Sources
 
-- J. L. Moraga-González, Z. Sándor and M. R. Wildenbeest, "Prices and heterogeneous search costs", *RAND Journal of Economics* 48(1):125–146, 2017, <https://doi.org/10.1111/1756-2171.12170>, Section 2 (the model, p. 129) and Section 3 (the reservation value $\hat x(c)$ from equation (1), the
-  stopping probability (2), the participation threshold (3) and $c_0$, profit (4) and demand (5)), pp. 129–131.
+- J. L. Moraga-González, Z. Sándor and M. R. Wildenbeest, "Prices and heterogeneous search costs", *RAND Journal of Economics* 48(1):125–146, 2017, <https://doi.org/10.1111/1756-2171.12170>, Section 2 (the model and the symmetric equilibrium), pp. 129–130.

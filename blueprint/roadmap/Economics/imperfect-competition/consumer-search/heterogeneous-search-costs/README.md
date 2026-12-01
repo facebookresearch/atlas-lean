@@ -1,16 +1,13 @@
 # Sequential search with heterogeneous search costs
 
 Consumers search sequentially among infinitely many firms selling horizontally differentiated products, learning a
-product's match value only by visiting it, and differ in their cost per search. Each consumer stops at the first
-product whose match value exceeds a reservation value that decreases in her search cost, and a consumer whose search
-cost is too high does not search at all.
+product's match value only by visiting it, and differ in their cost per search. Firms set prices, and an equilibrium price is one from which no
+firm gains by deviating when consumers search optimally.
 
 ## Idea
 
-A consumer's reservation value falls as her search cost rises, and consumers whose search cost exceeds the
-participation threshold do not search. The demand a deviating firm faces integrates, over the search costs of the
-consumers who participate, the probability that a consumer stops at that firm, so the distribution of search costs
-enters demand both through the set of participants and through each participant's stopping probability.
+Each consumer's cost per search is her own, so the market is described by the distribution $G$ of search costs as well
+as by the distribution $F$ of match values, and the model studies how equilibrium prices depend on $G$.
 
 ## Statements
 

@@ -6,7 +6,7 @@ $[0, 1]^n$, so valuations are independent and uniform on $[0, 1]$, and a consume
 bought less the total price paid. An incumbent produces all $n$ goods at zero marginal cost and sells them only as a
 bundle of all $n$, at price $x$. An entrant produces, at zero marginal cost, a perfect substitute for one good $m$ and
 sells it at price $p_e$; prices are fixed, and each consumer buys whichever of the bundle, the entrant's good or nothing
-gives the highest utility (ties have probability zero). The entrant's *sales* are the mass of consumers who buy its
+gives the highest utility. The entrant's *sales* are the mass of consumers who buy its
 good, and its *revenue*, equal to its profit, is $p_e$ times its sales. For $n = 2$ the goods are called $A$ and $B$.
 
 ## Depends on

@@ -17,7 +17,10 @@ $a = -\partial X/\partial s_i > 0$, $0 < d < \beta n$, $1 + M > 0$ and $c > -M/(
 
 Given rivals' schedules $b - a s_j + c p$, the price is informationally equivalent to $h_i = \beta a \sum_{j \neq i} s_j$,
 so $\mathbb{E}[\theta_i \mid s_i, p]$ is the conditional mean of $\theta_i$ given the jointly normal pair $(s_i, h_i)$;
-with residual inverse demand $p = I_i - d\,x_i$, seller $i$'s expected profit given $s_i$ and $I_i$ is
+when the other sellers use these schedules and $1 + \beta(n - 1)c > 0$, the market-clearing condition
+$p = \alpha - \beta\bigl(x_i + \sum_{j \neq i}(b - a s_j + c p)\bigr)$ for seller $i$'s output $x_i$ solves to the residual
+inverse demand $p = I_i - d\,x_i$, with $d$ as above and $I_i = d\bigl(\alpha/\beta - (n - 1)b + a\sum_{j \neq i} s_j\bigr)$. Then
+seller $i$'s expected profit given $s_i$ and $I_i$ is
 $(I_i - \mathbb{E}[\theta_i \mid s_i, p])\,x_i - (d + \lambda/2)\,x_i^2$, where the conditional mean does not depend on $x_i$ because
 $I_i$ and $p$ carry the same information. When $2d + \lambda > 0$ this is a concave quadratic; completing the square, its
 maximizer solves $I_i - \mathbb{E}[\theta_i \mid s_i, p] = (2d + \lambda)x_i$, that is $p - \mathbb{E}[\theta_i \mid s_i, p] = (d + \lambda)x_i$,

@@ -9,7 +9,7 @@ and each platform's profit is its margin over the per-agent cost $f_k$ times its
 ## Idea
 
 Each side's demand for a platform depends on that platform's success with the other side, so market shares solve a
-pair of linear equations; an extra group-$1$ agent attracts $\alpha_2/t_2$ further group-$2$ agents. The model is the
+pair of linear equations. The model is the
 standard setting for platform competition with cross-group externalities, in which prices on each side reflect both
 the side's competitiveness, through $t_k$, and the benefit it confers on the other side.
 

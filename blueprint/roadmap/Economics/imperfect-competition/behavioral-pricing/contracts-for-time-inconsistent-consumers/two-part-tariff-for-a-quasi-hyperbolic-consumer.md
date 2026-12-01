@@ -9,8 +9,10 @@ she consumes, and discounts by $\delta$.
 
 The consumer has quasi-hyperbolic discounting with parameters $0 < \beta \le 1$ and $0 < \delta$: utilities $u_s$ at
 dates $s \ge t$ are worth $u_t + \beta \sum_{s > t} \delta^{s - t} u_s$ at date $t$. She believes that her future
-short-run discount factor is $\hat\beta$, with $\beta \le \hat\beta \le 1$. So at $t = 1$ she consumes when
-$c \le \beta\delta b - p$, while at $t = 0$ she expects to consume when $c \le \hat\beta\delta b - p$. The firm's problem
+short-run discount factor is $\hat\beta$, with $\beta \le \hat\beta \le 1$. At $t = 1$, consuming is worth
+$-c - p + \beta\delta b$ to her and not consuming $0$, so she consumes when $c \le \beta\delta b - p$, using it when
+indifferent; at $t = 0$ she evaluates her future choice with $\hat\beta$ in place of $\beta$ and so expects to consume when
+$c \le \hat\beta\delta b - p$. The firm's problem
 is
 
 $$\max_{L, p}\ \delta\bigl\{L - K + F(\beta\delta b - p)\,(p - a)\bigr\}
@@ -26,7 +28,7 @@ None.
 
 ## Proof depends on
 
-None.
+None: the consumption rules above follow from the stated preferences by comparing two numbers.
 
 ## Sources
 

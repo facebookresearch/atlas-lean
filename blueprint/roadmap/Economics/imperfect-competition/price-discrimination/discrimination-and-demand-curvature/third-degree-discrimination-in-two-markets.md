@@ -9,9 +9,9 @@ $\alpha_k(p) = -p\,q_k''(p)/q_k'(p)$ for the convexity (curvature) of direct dem
 
 Under *full discrimination* the firm charges in each market the price $p_k^* \in J$ that maximizes $\pi_k$; under
 *uniform pricing* it charges the single price $\bar p \in J$ that maximizes $\pi_1 + \pi_2$, at which both markets are
-served. The *weak market* $w$ is the market with $p_w^* < \bar p$ and the *strong market* $s$ the one with
-$p_s^* > \bar p$. *Social welfare* is the sum over the two markets of consumer surplus and profit, so that a price change
-in market $k$ changes it at the rate $(p - c)\,q_k'(p)$.
+served. When the two discriminatory prices lie on opposite sides of $\bar p$, the market with $p_k^* < \bar p$ is the *weak
+market* $w$ and the other the *strong market* $s$. *Social welfare* is the sum over the two markets of consumer surplus
+and profit.
 
 ## Depends on
 
