@@ -4,7 +4,6 @@ Epidemics as random processes and on contact structures: branching and percolati
 
 - [Actively controlled SIS on networks](actively-controlled-sis-on-networks/README.md)
 - [Age-structured estimation of contact tracing](age-structured-estimation-of-contact-tracing/README.md)
-- [Asymptomatic contact process](asymptomatic-contact-process/README.md)
 - [Epidemics on activity-driven temporal networks](epidemics-on-activity-driven-temporal-networks/README.md)
 - [Heterogeneous mean-field SIS model](heterogeneous-mean-field-sis-model/README.md)
 - [Household–workplace epidemics with tunable overlap](household-workplace-epidemics-with-tunable-overlap/README.md)
