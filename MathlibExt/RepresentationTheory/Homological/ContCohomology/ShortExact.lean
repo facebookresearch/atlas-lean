@@ -21,17 +21,18 @@ values in `X₃` may have no continuous lift to `X₂`, and the preimage in `X�
 values in the image of `X₁` may fail to be continuous. `TopRep.ContShortExact S` asks for what the
 lifting needs: the first map is a topological embedding, the sequence is exact in the middle, the
 second map has a continuous (not necessarily additive) section `s`, and `G` acts jointly
-continuously on `X₂`. Invariant cochains then lift. In degree `n`, write `Y₂` and `Y₃` for the
-`n`-th terms of the resolutions of `X₂` and `X₃` (`TopRep.resolutionX`); an invariant cochain
-with values in `X₃` is an invariant element `F₃` of `C(G, Y₃)`, so `F₃` is `x ↦ x • F₃ 1`.
+continuously on `X₂`. For locally compact `G`, invariant cochains then lift. In degree `n`,
+write `Y₂` and `Y₃` for the `n`-th terms of the resolutions of `X₂` and `X₃`
+(`TopRep.resolutionX`); an invariant cochain with values in `X₃` is an invariant element `F₃`
+of `C(G, Y₃)`, so `F₃` is `x ↦ x • F₃ 1`.
 With `s'` the continuous section of `Y₂ → Y₃` induced by `s`
 (`ContinuousCohomology.exists_section_resolutionMap`), `x ↦ x • s' (F₃ 1)` is an invariant lift
 of `F₃`, continuous because `G` acts jointly continuously on `Y₂` when `G` is locally compact
 (`TopRep.continuous_resolutionX_smul`). So, with `G` locally compact, the forgotten cochain
 complexes, in `ModuleCat k`, form a short exact sequence
-(`ContinuousCohomology.map_cochainsModuleCatFunctor_shortExact`); `TopModuleCat k` is not abelian
-in general (for instance when `k` is a nontrivial ring with the discrete topology). All four
-conditions hold for discrete modules with a jointly continuous (smooth) action.
+(`ContinuousCohomology.map_cochainsModuleCatFunctor_shortExact`); `TopModuleCat k` need not be
+abelian (it is not, for instance, when `k` is a nontrivial ring with the discrete topology). All
+four conditions hold for discrete modules with a jointly continuous (smooth) action.
 -/
 
 @[expose] public section
