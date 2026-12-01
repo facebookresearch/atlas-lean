@@ -53,19 +53,15 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSe
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibMulPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubOdd
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumSumFibStepMul
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
-
-/-- **Jacobsthal numbers.** The Jacobsthal numbers are the integers $J_n$ defined by $J_0 = 0$,
-$J_1 = 1$ and $J_{n+2} = J_{n+1} + 2 J_n$ for all $n \ge 0$. -/
-def jacobsthalSeq : ℕ → ℤ
-  | 0 => 0
-  | 1 => 1
-  | n + 2 => jacobsthalSeq (n + 1) + 2 * jacobsthalSeq n
 
 /-- **Truncated convolution of the $m$-step and $(m+1)$-step Fibonacci numbers.** Write
 $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later
@@ -81,23 +77,6 @@ theorem_wanted sum_fibStep_mul_succ (m n : ℕ) (hm : 1 ≤ m)
     ∑ j ∈ Finset.range (n - m + 1),
         fibStep m j * fibStep (m + 1) (n - m - j) =
       fibStep (m + 1) n - fibStep m n
-
-/-- **Convolution of the $m$-step Fibonacci numbers with consecutive sums of the
-$(m+2)$-step ones.** Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$,
-$F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms before it, terms at negative
-indices being $0$). For all natural numbers $m \ge 1$ and $n \ge m$,
-$$\sum_{j=0}^{n-m-1} F^{(m)}_j \bigl(F^{(m+2)}_{n-m-j} + F^{(m+2)}_{n-m-j-1}\bigr) =
-F^{(m+2)}_n - F^{(m)}_n.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 4. -/
-theorem_wanted sum_fibStep_mul_add (m n : ℕ) (hm : 1 ≤ m)
-    (hn : m ≤ n) :
-    ∑ j ∈ Finset.range (n - m), fibStep m j *
-        (fibStep (m + 2) (n - m - j) +
-          fibStep (m + 2) (n - m - j - 1)) =
-      fibStep (m + 2) n - fibStep m n
 
 /-- **Convolution of the Fibonacci and tetranacci numbers.** Write $F_n$ and $Q_n$ for the
 Fibonacci and tetranacci numbers, that is, the Fibonacci $m$-step numbers $F^{(m)}_n$ for
@@ -183,24 +162,6 @@ theorem_wanted sum_trib_mul_tetra_eq (n : ℕ) :
       ∑ j ∈ Finset.range (n + 1), 2 ^ j *
         (fibStep 3 (n + 1 - j) - fibStep 4 (n - j))
 
-/-- **Alternating sum of differences of $2m$-step and $(2m-2)$-step Fibonacci numbers.** Write
-$F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later
-term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all natural
-numbers $m \ge 2$ and $n \ge 2m - 1$,
-$$\sum_{j=0}^{n-1} (-1)^j \bigl(F^{(2m)}_j - F^{(2m-2)}_j\bigr) =
-(-1)^{n+1} \sum_{j=0}^{n-2m+1} F^{(2m)}_j F^{(2m-2)}_{n-2m+1-j}.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 15. -/
-theorem_wanted sum_neg_one_pow_sub_even (m n : ℕ)
-    (hm : 2 ≤ m) (hn : 2 * m - 1 ≤ n) :
-    ∑ j ∈ Finset.range n, (-1 : ℤ) ^ j *
-        (fibStep (2 * m) j - fibStep (2 * m - 2) j) =
-      (-1 : ℤ) ^ (n + 1) *
-        ∑ j ∈ Finset.range (n - 2 * m + 2),
-          fibStep (2 * m) j * fibStep (2 * m - 2) (n - 2 * m + 1 - j)
-
 /-- **Convolution of the $m$-step and $(m-2)$-step Fibonacci numbers via Jacobsthal numbers.**
 Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
 later term is the sum of the $m$ terms before it, terms at negative indices being $0$), and $J_n$
@@ -219,23 +180,6 @@ theorem_wanted sum_fibStep_mul_sub_two (m n : ℕ) (hm : 3 ≤ m)
       jacobsthalSeq (n - 1) +
         ∑ j ∈ Finset.range (n - 1), jacobsthalSeq j *
           (fibStep (m - 2) (n - j) - fibStep m (n - 2 - j))
-
-/-- **Convolution of the Jacobsthal and tribonacci numbers.** Write $J_n$ for the Jacobsthal
-numbers ($J_0 = 0$, $J_1 = 1$, $J_{n+2} = J_{n+1} + 2J_n$) and $T_n$ for the tribonacci numbers
-(the Fibonacci $3$-step numbers $F^{(3)}_n$). For every integer $n \ge 0$,
-$2 \sum_{j=0}^{n} J_j T_{n-j} = 2J_{n+1} + J_{n+2} - T_{n+3} - T_{n+1}$.
-
-The source prints this identity with a factor $1/2$ on part of the right-hand side; it is stated
-here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 20. -/
-theorem_wanted two_mul_sum_jacobsthal_mul_trib (n : ℕ) :
-    2 * ∑ j ∈ Finset.range (n + 1),
-        jacobsthalSeq j * fibStep 3 (n - j) =
-      2 * jacobsthalSeq (n + 1) + jacobsthalSeq (n + 2) -
-        fibStep 3 (n + 3) - fibStep 3 (n + 1)
 
 /-- **Triple convolution of Pell numbers with two consecutive Fibonacci step sequences.** Write
 $P_k$ for the Pell numbers ($P_0 = 0$, $P_1 = 1$, $P_{k+2} = 2P_{k+1} + P_k$), $F^{(s)}_k$ for
