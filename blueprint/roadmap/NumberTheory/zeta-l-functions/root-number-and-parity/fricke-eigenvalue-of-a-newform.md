@@ -10,15 +10,15 @@ $$f \mid_2 W_N = \varepsilon f \qquad \text{for some } \varepsilon = \varepsilon
 Equivalently, the differential $\omega_f = 2\pi i f(z)\,dz$ satisfies $w_N^* \omega_f = \varepsilon \, \omega_f$ for
 $w_N(z) = -1/(Nz)$ (a direct computation, worked out here: $f(-1/(Nz)) \, d(-1/(Nz)) = N^{-1} z^{-2} f(-1/(Nz)) \, dz$).
 
-## Expansion
+## Proof sketch
 
-This node is still to be broken down. A good expansion states and links:
-
-- the commutation of $w_N$ with the Hecke operators $T_n$, $(n, N) = 1$, and its preservation of the old and new
-  subspaces (Darmon, after (2.12));
-- the Atkin–Lehner theorem that the eigenspaces of the Hecke algebra on $S_2^{\mathrm{new}}(N)$ are one-dimensional
-  (Darmon, Theorem 2.8 and Corollary 2.9), so that $f \mid_2 W_N$ is a multiple of $f$, with $\varepsilon^2 = 1$ by
-  item 3 of the Fricke involution page.
+- The Fricke involution commutes with the Hecke operators $T_n$, $(n, N) = 1$, and preserves the old and the new
+  subspaces (Darmon, (2.12) and the sentence after it, which defines $w_N$ on $S_2^{\mathrm{new}}(N)$ and says that it
+  commutes with the Hecke operators prime to $N$).
+- So $f \mid_2 W_N$ lies in $S_2^{\mathrm{new}}(N)$ and has the Hecke eigenvalues of $f$. By the Atkin–Lehner theorem
+  the eigenspaces of the Hecke algebra on $S_2^{\mathrm{new}}(N)$ are one-dimensional (Darmon, Theorem 2.8 and
+  Corollary 2.9), so $f \mid_2 W_N = \varepsilon f$ for some $\varepsilon$; applying $W_N$ twice and item 3 of the
+  Fricke involution page give $f = \varepsilon^2 f$, and $f \ne 0$ as $a_1(f) = 1$, so $\varepsilon^2 = 1$.
 
 ## Depends on
 
@@ -27,7 +27,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-Its proof is that of the sources below, as the Expansion describes.
+Its proof is that of the sources below, as the proof sketch describes.
 
 ## Sources
 
