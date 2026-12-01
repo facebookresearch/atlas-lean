@@ -13,7 +13,7 @@ given by the cellular boundary matrices modulo $2$.
 
 ## Depends on
 
-- [The Pauli group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/pauli-group-on-n-qubits.md)
+- [The Pauli group on $n$ qubits](../stabilizer-formalism/pauli-group-on-n-qubits.md)
 
 ## Sources
 

@@ -8,7 +8,7 @@ the sum of the three-point second differences in $x$ and in $y$. For $f : \Omega
 
 $$\Delta_h u_h = f \text{ on } \Omega_h, \qquad u_h = g \text{ on } \Gamma_h ,$$
 
-a linear system of $(N - 1)^2$ equations for the interior values. Ordered row by row, its matrix is symmetric, negative definite and block tridiagonal, with at most five nonzero entries in each row.
+a linear system of $(N - 1)^2$ equations for the interior values. With unknowns and equations both ordered row by row, its matrix is symmetric, negative definite and block tridiagonal, with at most five nonzero entries in each row, as the source notes.
 
 ## Depends on
 
