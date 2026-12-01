@@ -587,7 +587,7 @@ theorem hasSum_logDeriv_aPoint_of_ne_zero
       Fin.cases hy (fun _ ↦ hx) i
     have h' (i : Fin (l + 1)) : Summable (fun n ↦ ‖f l i n‖) :=
       Fin.cases (hnorm (k + 1)) (fun _ ↦ hnorm k) i
-    simpa [T, Fin.prod_univ_succ] using (hasSum_prod_pi_of_summable_norm h' h).2
+    simpa [T, Fin.prod_univ_succ] using hasSum_prod_pi_of_summable_norm h' h
   -- The fibre sums of the norms form a geometric series with ratio `q`, not `‖x‖`.
   have hmajorant (l : ℕ) : HasSum (fun n ↦ ‖T ⟨l, n⟩‖) (B * q ^ l) := by
     have h (i : Fin (l + 1)) : HasSum (fun n ↦ ‖f l i n‖) (Fin.cases B (fun _ ↦ q) i) :=
