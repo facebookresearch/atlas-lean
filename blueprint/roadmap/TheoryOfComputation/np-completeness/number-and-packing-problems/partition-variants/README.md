@@ -7,6 +7,8 @@
 - [Well-formed instances of ARRAY PARTITION](well-formed.md)
 - [Feasible instances of ARRAY PARTITION](array-partition-feasible.md)
 - [ARRAY PARTITION as a decision problem](array-partition-dec.md)
+- [ARRAY PARTITION belongs to NP](array-partition-mem-np.md)
+- [SAT reduces to ARRAY PARTITION](sat-dec-poly-many-one-red-array-partitio.md)
 - [ARRAY PARTITION is NP-complete](array-partition-np-complete.md)
 - [Instances of CONSTRAINED PARTITION](constrained-partition-instance.md)
 - [Well-formed instances of CONSTRAINED PARTITION](well-formed-2.md)

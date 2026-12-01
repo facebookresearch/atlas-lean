@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSums
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsNonnegativeZero
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsPositive
+public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.YangChen
 
 /-!
@@ -118,23 +119,6 @@ public theorem_wanted card_boundedSubsetSums_ge_of_nonneg (k α β : ℕ) (hk : 
       ((k + 1).choose 2 : ℤ) - (α + 1).choose 2 - (β + 1).choose 2 + 1 ∧
     ((boundedSubsetSums α β (Finset.Icc 0 ((k : ℤ) - 1))).card : ℤ) =
       (k.choose 2 : ℤ) - α.choose 2 - β.choose 2 + 1
-
-/-- **Lower bound for bounded subset sums of a mixed-sign set.** Let $n$, $p$, $\alpha$, $\beta$ be
-natural numbers with $1 \le n \le p$, $1 \le \alpha$ and $\alpha + \beta + 1 \le n + p$, and let
-$L_{n,p}(\alpha, \beta)$ be the mixed-sign subset-sum bound. For a finite set $A$ of integers write
-$\Sigma_\alpha^\beta(A)$ for the set of sums of subsets $B \subseteq A$ with
-$\alpha \le |B| \le |A| - \beta$. Every finite set $A$ of nonzero integers with exactly $n$
-negative and exactly $p$ positive elements satisfies
-$|\Sigma_\alpha^\beta(A)| \ge L_{n,p}(\alpha, \beta)$, and some such set $A$ attains equality.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 7 (`integers-2024-A116-thm-7`). -/
-public theorem_wanted card_boundedSubsetSums_ge_mixedSign (n p α β : ℕ) (hn : 1 ≤ n)
-    (hnp : n ≤ p) (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ n + p) :
-    (∀ A : Finset ℤ, 0 ∉ A → (A.filter (· < 0)).card = n → (A.filter (0 < ·)).card = p →
-      mixedSignSubsetSumBound n p α β ≤ (boundedSubsetSums α β A).card) ∧
-    ∃ A : Finset ℤ, 0 ∉ A ∧ (A.filter (· < 0)).card = n ∧ (A.filter (0 < ·)).card = p ∧
-      ((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β
 
 /-- **Lower bound for subset sums of a mixed-sign set containing zero.** Let $n, p, \alpha, \beta$
 be natural numbers with $1 \le n \le p$, $1 \le \alpha$ and $\alpha + \beta \le n + p$. Every
