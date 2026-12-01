@@ -25,7 +25,15 @@ For an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N Q`, with matrix
   `Q ^ (k - 2)` (`CuspForm.atkinLehner_atkinLehner`);
 * it preserves the Petersson product in weight two (`CuspForm.petersson_atkinLehner_atkinLehner`).
 
-For `Q = N` these are the corresponding statements for the Fricke involution.
+For `Q = N` these are the corresponding statements for the Fricke operator (an involution in weight
+two).
+
+## References
+
+* C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
+  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, p. 112 (the Atkin–Lehner operator
+  `W_Q` for `Q ∣ N` with `gcd(Q, N/Q) = 1`) and p. 114 (its matrix `!![Q x, y; N z, Q w]` of
+  determinant `Q`).
 -/
 
 @[expose] public section
