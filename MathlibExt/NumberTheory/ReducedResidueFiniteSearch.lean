@@ -11,33 +11,31 @@ module
 public import MathlibExt.NumberTheory.ReducedResidueLongestAP
 
 /-!
-# Finite search for the longest centered reduced-residue progression
+# Finite search for the longest progression in a reduced residue window
 
-The first term is in the centered window. For progressions of length at least two the step
-is bounded by the width of that window, and a singleton can always take step one.
+The first term is in the window. For progressions of length at least two the step is bounded
+by the width of that window, and a singleton can always take step one.
 
 ## References
 
 * Chaninat Phothila, Natthakan Thoket and Narakorn Rompurk Kanasri, *Length of the Longest
   Arithmetic Progressions in a Certain Reduced Residue System*, INTEGERS 26 (2026), Article A6,
-  pp. 1–19, Section 1, pp. 1–3, for the centered reduced residue window.
+  pp. 1–19, Section 1, p. 1, for the reduced residue window.
   https://math.colgate.edu/~integers/aa6/aa6.pdf
 -/
 
 namespace MetaMathlibExt
 
-/-- **Compute the longest centered reduced-residue progression by finite search.** For a natural
-modulus `n`, search positive lengths up to `n`, starts in the centered window and steps from `1`
-through `n`. The supremum of the lengths that pass the endpoint and coprimality checks is the
-longest progression length, with value `0` if none pass. -/
-public theorem absLeastAPLength_eq_finset_sup (n : ℕ) :
-    let m := -⌈(n : ℚ) / 2⌉
-    absLeastAPLength n = ((Finset.Icc 1 n).filter fun s =>
+/-- **Finite-search formula for the longest progression in $R_m(n)$.** For an integer $m$ and
+natural modulus $n$, the longest progression length in the reduced residue window $R_m(n)$ is the
+maximum of the positive lengths up to $n$ that pass the following test: some start between $m+1$
+and $m+n$ and some step between $1$ and $n$ give terms at most $m+n$ and coprime to $n$. If no
+length passes, the value is $0$. -/
+public theorem longestAPLength_eq_finset_sup (m : ℤ) (n : ℕ) :
+    longestAPLength m n = ((Finset.Icc 1 n).filter fun s =>
       (List.range n).any (fun b => (List.range n).any (fun d => (List.range s).all fun i =>
         let x : ℤ := m + 1 + b + i * ((d : ℤ) + 1)
         decide (x ≤ m + n ∧ Int.gcd x n = 1))) = true).sup id := by
-  intro m
-  change longestAPLength m n = _
   unfold longestAPLength
   apply le_antisymm
   · apply csSup_le'
