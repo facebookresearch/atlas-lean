@@ -607,17 +607,4 @@ theorem_wanted compProdSum_fib_trib_tetra_eq (n : ℕ)
         ∑ j ∈ Finset.range (n + 2),
           fibStep 2 (n + 1 - j) * (fibStep 4 j - fibStep 3 j)
 
-/-- **Sum of $2m + 2$ consecutive Fibonacci $m$-step numbers.** Write $F^{(m)}_n$ for the
-Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of
-the $m$ terms before it, terms at negative indices being $0$). For every natural number $m \ge 2$
-and every natural number $n$,
-$$\sum_{k=0}^{2m+1} F^{(m)}_{n+k} = 4 F^{(m)}_{n+2m}.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Lemma 39. -/
-theorem_wanted sum_fibStep_window (m n : ℕ) (hm : 2 ≤ m) :
-    ∑ k ∈ Finset.range (2 * m + 2), fibStep m (n + k) =
-      4 * fibStep m (n + 2 * m)
-
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
