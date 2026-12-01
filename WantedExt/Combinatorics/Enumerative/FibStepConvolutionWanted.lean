@@ -50,6 +50,7 @@ public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSecond
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibMulTetra
 
 set_option autoImplicit false
 
@@ -114,20 +115,6 @@ theorem_wanted sum_fibStep_mul_add (m n : ℕ) (hm : 1 ≤ m)
         (fibStep (m + 2) (n - m - j) +
           fibStep (m + 2) (n - m - j - 1)) =
       fibStep (m + 2) n - fibStep m n
-
-/-- **Convolution of the Fibonacci and tetranacci numbers.** Write $F_n$ and $Q_n$ for the
-Fibonacci and tetranacci numbers, that is, the Fibonacci $m$-step numbers $F^{(m)}_n$ for
-$m = 2, 4$ ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms
-before it, terms at negative indices being $0$). For every natural number $n$,
-$$\sum_{j=0}^{n} F_j Q_{n-j} = Q_{n+1} + Q_{n-1} - F_{n+1},$$
-where for $n = 0$ the term $Q_{n-1}$ is $Q_0 = 0$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollaries 9 and 16. -/
-theorem_wanted sum_fib_mul_tetra (n : ℕ) :
-    ∑ j ∈ Finset.range (n + 1), fibStep 2 j * fibStep 4 (n - j) =
-      fibStep 4 (n + 1) + fibStep 4 (n - 1) - fibStep 2 (n + 1)
 
 /-- **Convolution of the Fibonacci and pentanacci numbers.** Write $F_n$ for the Fibonacci numbers
 and $P_n$ for the pentanacci numbers (the Fibonacci $m$-step numbers $F^{(m)}_n$ with $m = 2$ and
