@@ -22,7 +22,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.SAT.Horn.Basic
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
@@ -62,8 +62,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `n` of variables, the set `M` of truth assignments (each a list of
-`n` Booleans), and the bound `K`. -/
+/-- An instance is a triple `(n, M, K)`: a natural number `n`, an ordered list `M` of lists of
+Booleans, and a natural bound `K`. The rows may repeat and may have any length, including
+lengths other than `n`; read in variable order, a row of length `n` is a truth assignment on the
+`n` variables. -/
 abbrev HornCoreInstance := ℕ × List (List Bool) × ℕ
 
 /-- Well-formedness of an instance: every assignment in `M` has length `n`, `M` has no

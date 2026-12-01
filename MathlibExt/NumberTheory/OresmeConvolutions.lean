@@ -16,6 +16,8 @@ public import Mathlib.Data.Rat.Defs
 public import MathlibExt.NumberTheory.JacobsthalLucasNumber
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.PellLucasSequence
+public import MathlibExt.NumberTheory.PellNumberSequence
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -30,6 +32,32 @@ C. K. Cook. The Oresme numbers are written inline as `n / 2^n` over `ℚ`, the L
 -/
 
 namespace MetaMathlibExt
+
+/-- **Self-convolution of the Oresme numbers.** Let $O_m = m/2^m$ denote the Oresme numbers. For
+every natural number $n$, $\sum_{k=0}^{n} O_k O_{n-k} = \frac{(n+1) n (n-1)}{6 \cdot 2^n}$.
+
+Source: Michael R. Bacon and Charles K. Cook, *Some Properties of Oresme Numbers and
+Convolutions with Various Second Order Sequences*, The Fibonacci Quarterly 62 (2024), no. 3,
+Article cookbacon061124, Proposition 2.1 (`fq-2024-cookbacon061124-prop-2.1`). -/
+public theorem oresme_convolution_self (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 1), ((k : ℚ) / 2 ^ k) * (((n - k : ℕ) : ℚ) / 2 ^ (n - k)) =
+      ((n : ℚ) + 1) * n * ((n : ℚ) - 1) / (6 * 2 ^ n) := by
+  -- A discrete antiderivative of the numerator k(n-k).
+  let F (k : ℕ) : ℚ := k * ((k : ℚ) - 1) * (3 * n + 1 - 2 * k) / 6
+  calc
+    _ = ∑ k ∈ Finset.range (n + 1), (F (k + 1) - F k) / 2 ^ n := by
+      apply Finset.sum_congr rfl
+      intro k hk
+      have hkn := Nat.le_of_lt_succ (Finset.mem_range.mp hk)
+      rw [div_mul_div_comm, ← pow_add, Nat.add_sub_of_le hkn, Nat.cast_sub hkn]
+      congr 1
+      simp only [F, Nat.cast_add, Nat.cast_one]
+      ring
+    _ = (F (n + 1) - F 0) / 2 ^ n := by rw [← Finset.sum_div, Finset.sum_range_sub]
+    _ = _ := by
+      simp [F]
+      field_simp
+      ring
 
 /-- **Fibonacci–Oresme convolution.** Let $F_m$ denote the Fibonacci numbers, with $F_0 = 0$,
 $F_1 = 1$ and $F_{m+2} = F_{m+1} + F_m$, and let $O_m = m/2^m$ denote the Oresme numbers. For
@@ -118,6 +146,39 @@ public theorem lucasNumber_oresme_convolution (n : ℕ) :
   | more n ih₀ ih₁ =>
     rw [step, ih₀, ih₁]
     simp only [O, lucasNumber, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one, pow_succ]
+    field_simp
+    ring
+
+/-- **Pell–Oresme convolution.** Let $P_m$ denote the Pell numbers and let $O_m = m/2^m$ denote
+the Oresme numbers. For every natural number $n$,
+$\sum_{k=0}^{n} P_k O_{n-k} = \frac{2}{49}(5 P_{n+1} - 4 P_n) - \frac{2(7n + 5)}{49 \cdot 2^n}$.
+
+Source: Michael R. Bacon and Charles K. Cook, *Some Properties of Oresme Numbers and
+Convolutions with Various Second Order Sequences*, The Fibonacci Quarterly 62 (2024), no. 3,
+Article cookbacon061124, Proposition 5.2 (`fq-2024-cookbacon061124-prop-5.2`). -/
+public theorem pellNumber_oresme_convolution (n : ℕ) :
+    ∑ k ∈ Finset.range (n + 1), (pellNumber k : ℚ) * (((n - k : ℕ) : ℚ) / 2 ^ (n - k)) =
+      2 / 49 * (5 * (pellNumber (n + 1) : ℚ) - 4 * pellNumber n) -
+        2 / 49 * ((7 * (n : ℚ) + 5) / 2 ^ n) := by
+  let O (m : ℕ) : ℚ := m / 2 ^ m
+  let S (m : ℕ) := ∑ k ∈ Finset.range (m + 1), (pellNumber k : ℚ) * O (m - k)
+  -- The initial term vanishes because `pellNumber 0 = 0`.
+  have shift (m : ℕ) :
+      S (m + 1) = ∑ k ∈ Finset.range (m + 1), (pellNumber (k + 1) : ℚ) * O (m - k) := by
+    dsimp only [S]
+    rw [Finset.sum_range_succ']
+    simp [pellNumber]
+  -- The convolution follows the Pell recurrence with an extra `O (m + 1)` from `pellNumber 1`.
+  have step (m : ℕ) : S (m + 2) = 2 * S (m + 1) + S m + O (m + 1) := by
+    rw [shift (m + 1), Finset.sum_range_succ', shift m]
+    simp [S, pellNumber, add_mul, Finset.sum_add_distrib, Finset.mul_sum, mul_assoc]
+  change S n = _
+  induction n using Nat.twoStepInduction with
+  | zero => norm_num [S, O, pellNumber]
+  | one => norm_num [S, O, pellNumber, Finset.sum_range_succ]
+  | more n ih₀ ih₁ =>
+    rw [step, ih₀, ih₁]
+    simp only [O, pellNumber, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one, pow_succ]
     field_simp
     ring
 

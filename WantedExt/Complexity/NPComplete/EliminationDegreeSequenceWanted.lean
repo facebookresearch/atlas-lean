@@ -18,7 +18,7 @@ unpublished; transformation from EXACT COVER BY 3-SETS).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Computability.Complexity.Karp.Color
@@ -54,8 +54,8 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, and the sequence
-`⟨d₁, ..., dₙ⟩` as a list. -/
+/-- An instance: vertex count `n` (vertices `Fin n`), edge list, and a list of degrees; its
+length and the edge list are checked by `WellFormed`. -/
 abbrev EliminationDegreeSequenceInstance := ℕ × List (ℕ × ℕ) × List ℕ
 
 /-- The graph of the instance as a `SimpleGraph (Fin n)`. -/

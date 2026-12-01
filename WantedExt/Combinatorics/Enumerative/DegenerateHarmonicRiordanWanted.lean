@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.DegenerateHarmonicRiordan
+public import MathlibExt.Combinatorics.Enumerative.DegenerateHarmonicRankStirlingFirst
 
 namespace MetaMathlibExt
 
@@ -59,24 +60,6 @@ public theorem_wanted degenerateHarmonicRank_exp_weighted_sum {lam α : ℝ}
           degenerateHarmonicRank lam α (n + 1) k =
       generalizedDegenerateHarmonic lam α (n + 1) - generalizedDegenerateHarmonic lam α n / α
 
-/-- **Shifted alternating degenerate exponential sum of degenerate harmonic numbers of rank.**
-Let $\lambda > 0$ and $\alpha > 0$ be real and let $n$ be a natural number. Write
-$(1)_{k,\lambda} = 1 \cdot (1 - \lambda) \cdots (1 - (k-1)\lambda)$ for the generalized falling
-factorial and $H_\lambda(m, r, \alpha)$ for the generalized degenerate harmonic numbers of rank $r$.
-Then
-$$\sum_{k=0}^{n} (-1)^k \frac{(1)_{k+1,\lambda}}{(k+1)!} H_\lambda(n+1, k, \alpha) =
-\frac{1}{\alpha}.$$
-
-Source: Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and
-Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Theorem 5
-(`integers-2024-A41-thm-5`). -/
-public theorem_wanted degenerateHarmonicRank_shifted_exp_weighted_sum {lam α : ℝ} (hlam : 0 < lam)
-    (hα : 0 < α) (n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1),
-        (-1 : ℝ) ^ k * generalizedFallingFactorial 1 lam (k + 1) / (k + 1).factorial *
-          degenerateHarmonicRank lam α (n + 1) k =
-      1 / α
-
 /-- **A binomial sum equal to a degenerate hyperharmonic number.** Let $\lambda > 0$ and
 $\alpha > 0$ be real numbers and let $r \le n$ be natural numbers. Write
 $\binom{\lambda}{j} = \lambda(\lambda - 1)\cdots(\lambda - j + 1)/j!$ and $H^s_{m,\lambda}(\alpha)$
@@ -98,24 +81,6 @@ public theorem_wanted degenerateHyperharmonic_eq_binomial_sum {lam α : ℝ}
           (k.choose r : ℝ) =
       generalizedDegenerateHyperharmonic lam α (r + 1) (n - r + 1)
 
-/-- **Degenerate harmonic numbers of rank and degenerate Stirling numbers of the first kind.** Let
-$\lambda > 0$ and $\alpha > 0$ be real and let $n \ge 1$ be a natural number. Write
-$(1)_{k,\lambda} = 1 \cdot (1 - \lambda) \cdots (1 - (k-1)\lambda)$ for the generalized falling
-factorial, $H_\lambda(m, r, \alpha)$ for the generalized degenerate harmonic numbers of rank $r$,
-and $S_{1,\lambda}(k, i)$ for the degenerate Stirling numbers of the first kind. Then
-$$\sum_{k=1}^{n} \frac{(1)_{k,\lambda}}{k!} H_\lambda(n, k-1, \alpha) =
-\sum_{k=1}^{n} \sum_{i=1}^{k} \frac{(-1)^{k+i} (1)_{i,\lambda} S_{1,\lambda}(k, i)}{\alpha^k k!}.$$
-
-Source: Ömer Duran, Neşe Ömür and Sibel Koparal, *Generalized Degenerate Harmonic Numbers and
-Their Applications with Riordan Arrays*, INTEGERS 24 (2024), Article A41, Theorem 7
-(`integers-2024-A41-thm-7`). -/
-public theorem_wanted degenerateHarmonicRank_exp_sum_eq_stirlingFirst {lam α : ℝ} (hlam : 0 < lam)
-    (hα : 0 < α) {n : ℕ} (hn : 1 ≤ n) :
-    ∑ k ∈ Finset.Icc 1 n,
-        generalizedFallingFactorial 1 lam k / k.factorial * degenerateHarmonicRank lam α n (k - 1) =
-      ∑ k ∈ Finset.Icc 1 n, ∑ i ∈ Finset.Icc 1 k,
-        (-1 : ℝ) ^ (k + i) * generalizedFallingFactorial 1 lam i * degenerateStirlingFirst lam k i /
-          (α ^ k * k.factorial)
 
 /-- **Degenerate Bernoulli and Euler sums of higher-rank degenerate harmonic numbers.** Let
 $\lambda > 0$ and $\alpha > 0$ be real and let $n \ge 1$ be an integer. Write $\beta_{k,\lambda}$
