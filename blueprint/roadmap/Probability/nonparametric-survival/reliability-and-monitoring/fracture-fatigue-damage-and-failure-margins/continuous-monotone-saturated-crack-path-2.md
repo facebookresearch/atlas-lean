@@ -1,4 +1,4 @@
-# The logarithmic-branch event path is continuous and nondecreasing
+# For $K, a_0 > 0$ and $f \ge 0$, the logarithmic-branch event path is continuous and nondecreasing
 
 Let $K > 0$, $a_0 > 0$ and $f \ge 0$, let $a(N) = a_0 e^{K N}$ be the [logarithmic-branch
 solution](paris-crack-exp.md) and $N_f = \log(a_c / a_0)/K$ its [Paris life](paris-life-exp.md),

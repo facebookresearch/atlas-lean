@@ -1,4 +1,4 @@
-# $C^2$ Taylor bound $H\delta^2/2$ when $-H\le f''\le H$ on an interval
+# $C^2$ Taylor bound $H\delta^2/2$ for $x$ and $x + \delta$ in an interval where $-H\le f''\le H$
 
 Let $f : \mathbb{R} \to \mathbb{R}$ be twice continuously differentiable on $\mathbb{R}$, let
 $a$, $b$ and $H$ be real numbers with $|f''(y)| \le H$, that is $-H \le f''(y) \le H$, for every

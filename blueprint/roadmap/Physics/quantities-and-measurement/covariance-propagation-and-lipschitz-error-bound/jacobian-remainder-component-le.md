@@ -1,4 +1,4 @@
-# Unit-step segment bound $H_i$ gives remainder bound $H_i/2$
+# For $f$ differentiable at $x$ with a $C^2$ segment function, a unit-step segment bound $H_i$ gives remainder bound $H_i/2$
 
 Let $f : \mathbb{R}^n \to \mathbb{R}^m$ be differentiable at $x \in \mathbb{R}^n$, let
 $\delta \in \mathbb{R}^n$, let $i$ be one of the $m$ components and $H_i$ a real number. Suppose

@@ -1,4 +1,4 @@
-# Every solution of the end-loaded bar problem is F x / EA on the bar
+# For EA ≠ 0, every solution of the end-loaded bar problem is F x / EA on the bar
 
 For a rigidity $EA \ne 0$, every solution $u$ of the fixed-traction problem on $[0, L]$ with zero
 distributed load and end force $F$ ($u$ twice continuously differentiable on $[0, L]$,

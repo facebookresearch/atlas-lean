@@ -1,4 +1,4 @@
-# Lifetime of measurable continuous monotone damage is measurable
+# Lifetime of measurable continuous monotone damage with a measurable threshold is measurable
 
 Let $\Omega$ carry a σ-algebra. Suppose that for every time $t \ge 0$ the damage
 $\omega \mapsto d(\omega, t)$ is measurable, the threshold $\omega \mapsto D(\omega)$ is

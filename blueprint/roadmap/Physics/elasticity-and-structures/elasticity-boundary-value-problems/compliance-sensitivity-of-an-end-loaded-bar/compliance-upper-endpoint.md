@@ -1,4 +1,4 @@
-# For F ≠ 0 the upper endpoint meets a one-sided first-order condition
+# For F ≠ 0 and 0 < kmin < kmax the upper endpoint meets a one-sided first-order condition
 
 For an end force $F \ne 0$ and $0 < k_{\min} < k_{\max}$, at the upper endpoint $k_{\max}$ of the
 feasible interval:

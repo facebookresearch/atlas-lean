@@ -1,4 +1,4 @@
-# At $f = 0$ a crack below $a_c$ never fails, logarithmic branch
+# For $K, a_0 > 0$, at $f = 0$ a crack below $a_c$ never fails, logarithmic branch
 
 Let $K > 0$ and $0 < a_0 < a_c$, with $a_c$ the [critical crack length](critical-crack-length.md),
 and let $a(N) = a_0 e^{K N}$ be the [logarithmic-branch solution](paris-crack-exp.md) and

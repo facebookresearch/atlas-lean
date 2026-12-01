@@ -30,7 +30,7 @@ empirical damage index: no page here asserts failure at any value of it.
 - [For $K > 0$, $r \ne 0$, $0 < a_0 < a_c$: positive power-branch life](paris-life-pow-pos.md)
 - [For $K, a_0, a_c > 0$, $r \ne 0$: power crack reaches $a_c$ at $N_f$](paris-crack-pow-at-life.md)
 - [Power branch, $K>0$, $r \ne 0$, $0<a_0<a_c$, base $>0$: $a<a_c$ iff $N<N_f$](paris-crack-pow-lt-iff.md)
-- [For $m > 2$, the power-branch Paris life precedes the blow-up count](paris-life-pow-lt-blowup.md)
+- [For $m > 2$, $K > 0$ and $0 < a_0 < a_c$, the power-branch Paris life precedes the blow-up count](paris-life-pow-lt-blowup.md)
 
 ## Paris-law crack growth: logarithmic branch
 
@@ -61,7 +61,7 @@ empirical damage index: no page here asserts failure at any value of it.
 - [Axial stress of the uniform-load displacement of a bar](axial-stress.md)
 - [For $EA, A_{cs} > 0$ the axial stress is $q (L - 2x) / (2 A_{cs})$](axial-stress-eq.md)
 - [Demand of the axial stress through a calibrated yield functional](axial-demand-eq.md)
-- [The bar fails at some section exactly when the end demand reaches $A$](axial-bar-failure-iff.md)
+- [For $EA, A_{cs}, L > 0$, the bar fails at some section exactly when the end demand reaches $A$](axial-bar-failure-iff.md)
 
 ## Lifetimes as damage hitting times
 
@@ -76,9 +76,9 @@ empirical damage index: no page here asserts failure at any value of it.
 
 ## Measurable lifetimes and monotone systems
 
-- [Lifetime of measurable continuous monotone damage is measurable](measurable-damage-lifetime.md)
+- [Lifetime of measurable continuous monotone damage with a measurable threshold is measurable](measurable-damage-lifetime.md)
 - [Continuous nondecreasing damage: monotone system up iff $x(t) \in A$](lt-system-lifetime-damage-iff.md)
-- [System lifetime of measurable continuous monotone damage is measurable](measurable-system-lifetime-damage.md)
+- [System lifetime of measurable continuous monotone damage with measurable thresholds is measurable](measurable-system-lifetime-damage.md)
 
 ## The saturated crack event path
 
@@ -87,19 +87,19 @@ empirical damage index: no page here asserts failure at any value of it.
 
 ## The Paris lifetime: power branch
 
-- [Along the event path the power-branch base stays positive](saturated-crack-path-pow-base-pos.md)
-- [The power-branch event path is continuous and nondecreasing](continuous-monotone-saturated-crack-path.md)
-- [Up to failure the event path is $a(f t)$, and $s \mapsto a(f s)$ solves $da/dt = f K a^{1-r}$](has-deriv-at-paris-crack-pow-time.md)
-- [For $f > 0$, the power-branch lifetime is $N_f / f$](damage-lifetime-saturated-crack-path-pow.md)
-- [At $f = 0$ a crack below $a_c$ never fails, power branch](damage-lifetime-saturated-crack-path-pow-2.md)
-- [For $r < 0$, the failure time comes strictly before the blow-up time](failure-time-lt-blowup-time.md)
+- [For $K > 0$, $r \ne 0$, $0 < a_0 < a_c$ and $f \ge 0$, the power-branch base stays positive along the event path](saturated-crack-path-pow-base-pos.md)
+- [For $K > 0$, $r \ne 0$, $0 < a_0 < a_c$ and $f \ge 0$, the power-branch event path is continuous and nondecreasing](continuous-monotone-saturated-crack-path.md)
+- [For $K, f > 0$, $r \ne 0$ and $0 < a_0 < a_c$, up to failure the event path is $a(f t)$, and $s \mapsto a(f s)$ solves $da/dt = f K a^{1-r}$](has-deriv-at-paris-crack-pow-time.md)
+- [For $K, f > 0$, $r \ne 0$ and $0 < a_0 < a_c$, the power-branch lifetime is $N_f / f$](damage-lifetime-saturated-crack-path-pow.md)
+- [For $K, a_0 > 0$ and $r \ne 0$, at $f = 0$ a crack below $a_c$ never fails, power branch](damage-lifetime-saturated-crack-path-pow-2.md)
+- [For $K, f > 0$, $r < 0$ and $0 < a_0 < a_c$, the failure time comes strictly before the blow-up time](failure-time-lt-blowup-time.md)
 
 ## The Paris lifetime: logarithmic branch and initial failure
 
-- [The logarithmic-branch event path is continuous and nondecreasing](continuous-monotone-saturated-crack-path-2.md)
-- [Up to failure the event path is $a(f t)$, and $s \mapsto a(f s)$ solves $da/dt = f K a$](has-deriv-at-paris-crack-exp-time.md)
-- [For $f > 0$, the logarithmic-branch lifetime is $N_f / f$](damage-lifetime-saturated-crack-path-exp.md)
-- [At $f = 0$ a crack below $a_c$ never fails, logarithmic branch](damage-lifetime-saturated-crack-path-exp-2.md)
+- [For $K, a_0 > 0$ and $f \ge 0$, the logarithmic-branch event path is continuous and nondecreasing](continuous-monotone-saturated-crack-path-2.md)
+- [For $f > 0$, up to failure the event path is $a(f t)$, and $s \mapsto a(f s)$ solves $da/dt = f K a$](has-deriv-at-paris-crack-exp-time.md)
+- [For $K, f > 0$ and $0 < a_0 < a_c$, the logarithmic-branch lifetime is $N_f / f$](damage-lifetime-saturated-crack-path-exp.md)
+- [For $K, a_0 > 0$, at $f = 0$ a crack below $a_c$ never fails, logarithmic branch](damage-lifetime-saturated-crack-path-exp-2.md)
 - [A crack starting at or above the critical length has lifetime zero](damage-lifetime-initially-failed.md)
 
 ## A solid circular shaft under bending and torsion
@@ -114,11 +114,11 @@ empirical damage index: no page here asserts failure at any value of it.
 - [A bending–torsion calibration is a tensile-test calibration](uniaxial-calibrated-2.md)
 - [Demand at the critical point of a solid circular shaft](shaft-demand-eq.md)
 - [Minimum diameter of a solid circular shaft for an allowable stress](shaft-min-diameter.md)
-- [A shaft with $d > 0$ meets the allowable exactly when $d \ge d_{\min}$](shaft-demand-le-iff.md)
-- [A shaft with $d > 0$ does not fail exactly when $d > d_{\min}$](not-demand-failure-iff.md)
-- [For a nonzero load the minimum shaft diameter is positive](shaft-min-diameter-pos.md)
+- [A shaft with $d > 0$ meets the allowable $A > 0$ exactly when $d \ge d_{\min}$](shaft-demand-le-iff.md)
+- [A shaft with $d > 0$ and allowable $A > 0$ does not fail exactly when $d > d_{\min}$](not-demand-failure-iff.md)
+- [For $c, A > 0$ and a nonzero load, the minimum shaft diameter is positive](shaft-min-diameter-pos.md)
 
 ## Shaft sizing: boundary examples
 
-- [At zero diameter the stress formulas give zero demand and no failure](zero-diameter-misreports.md)
-- [With $M \ne 0$, a stress concentration $K > 1$ overloads $d_{\min}$](stress-concentration-exceeds-at-min-diam.md)
+- [For $A > 0$, at zero diameter the stress formulas give zero demand and no failure](zero-diameter-misreports.md)
+- [With $M \ne 0$ and $A > 0$, a stress concentration $K > 1$ overloads $d_{\min}$](stress-concentration-exceeds-at-min-diam.md)

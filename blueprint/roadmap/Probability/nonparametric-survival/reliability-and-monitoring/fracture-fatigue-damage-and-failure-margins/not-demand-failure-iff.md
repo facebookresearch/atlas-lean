@@ -1,4 +1,4 @@
-# A shaft with $d > 0$ does not fail exactly when $d > d_{\min}$
+# A shaft with $d > 0$ and allowable $A > 0$ does not fail exactly when $d > d_{\min}$
 
 Let $\Phi$ be [calibrated on the bending–torsion states](bending-torsion-calibrated.md) with shear
 factor $c$ (so $c > 0$), let $d > 0$ and $A > 0$, and let $M$ and $T$ be real numbers. For the solid

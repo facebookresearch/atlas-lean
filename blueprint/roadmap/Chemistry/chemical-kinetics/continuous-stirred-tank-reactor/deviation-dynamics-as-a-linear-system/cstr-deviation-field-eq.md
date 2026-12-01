@@ -1,4 +1,4 @@
-# The reactor field in deviation variables is the linear system's field
+# About a steady pair, the reactor field in deviation variables is the linear system's field
 
 Let $V > 0$, $Q > 0$ and $k \ge 0$, and let $(c_{ss}, c_{\mathrm{in},ss})$ be a steady pair:
 $\frac{Q}{V}(c_{\mathrm{in},ss} - c_{ss}) - k\, c_{ss} = 0$. Then for every deviation $x$ of the

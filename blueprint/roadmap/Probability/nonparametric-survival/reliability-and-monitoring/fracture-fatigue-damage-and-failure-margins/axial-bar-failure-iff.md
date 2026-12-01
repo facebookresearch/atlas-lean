@@ -1,4 +1,4 @@
-# The bar fails at some section exactly when the end demand reaches $A$
+# For $EA, A_{cs}, L > 0$, the bar fails at some section exactly when the end demand reaches $A$
 
 Let $\Phi$ be a [yield functional calibrated by the tensile test](uniaxial-calibrated.md), and let
 $EA > 0$, $A_{cs} > 0$ and $L > 0$ (the fixed-fixed bar), with any real load $q$ and allowable $A$.

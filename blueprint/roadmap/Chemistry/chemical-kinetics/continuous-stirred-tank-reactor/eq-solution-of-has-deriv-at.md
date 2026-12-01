@@ -1,4 +1,4 @@
-# A solution equal to the explicit one at $a$ stays equal through $b$
+# For $V, Q > 0$ and $k \ge 0$, a solution equal to the explicit one at $a$ stays equal through $b$
 
 Let $V > 0$, $Q > 0$ and $k \ge 0$, let $c_{\mathrm{in}}$, $c_0$, $a$ and $b$ be real, and let
 $c(t) = c_{\mathrm{ss}} + (c_0 - c_{\mathrm{ss}})\, e^{-(Q / V + k) t}$ be the explicit

@@ -1,4 +1,4 @@
-# For $r < 0$, the failure time comes strictly before the blow-up time
+# For $K, f > 0$, $r < 0$ and $0 < a_0 < a_c$, the failure time comes strictly before the blow-up time
 
 Let $K > 0$, $r < 0$ (Paris exponent $m > 2$, with $r = 1 - m/2$), $f > 0$ and $0 < a_0 < a_c$, with
 $a_c$ the [critical crack length](critical-crack-length.md), and let $N_f = (a_c^r - a_0^r)/(r K)$

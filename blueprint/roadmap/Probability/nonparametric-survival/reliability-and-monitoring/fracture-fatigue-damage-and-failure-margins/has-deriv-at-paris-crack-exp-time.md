@@ -1,4 +1,4 @@
-# Up to failure the event path is $a(f t)$, and $s \mapsto a(f s)$ solves $da/dt = f K a$
+# For $f > 0$, up to failure the event path is $a(f t)$, and $s \mapsto a(f s)$ solves $da/dt = f K a$
 
 Let $K$, $a_0$, $K_{IC}$, $Y$ and $\sigma$ be real numbers and $f > 0$, let $a(N) = a_0 e^{K N}$ be
 the [logarithmic-branch solution](paris-crack-exp.md) and $N_f = \log(a_c / a_0)/K$ its [Paris

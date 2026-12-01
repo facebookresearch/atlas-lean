@@ -1,4 +1,4 @@
-# For $m > 2$, the power-branch Paris life precedes the blow-up count
+# For $m > 2$, $K > 0$ and $0 < a_0 < a_c$, the power-branch Paris life precedes the blow-up count
 
 Let $K > 0$, $0 < a_0 < a_c$ and $r < 0$, that is, growth exponent $m = 2(1 - r) > 2$. Then the
 [Paris life](paris-life-pow.md) is strictly smaller than the blow-up cycle count:

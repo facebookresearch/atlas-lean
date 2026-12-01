@@ -1,4 +1,4 @@
-# Mole-to-mass-to-mole conversion returns a stream's mole fractions
+# For positive molar masses and total flow, mole-to-mass-to-mole conversion returns a stream's mole fractions
 
 For a [process stream](stream-flow.md) with species flow rates `ṅ i`, positive
 [total flow](total.md), `0 < ∑ j, ṅ j`, and molar masses `0 < M i` for every species `i`, let
