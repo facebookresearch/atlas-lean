@@ -1,6 +1,6 @@
 # Hamilton–Jacobi limit of log-scale subpopulation sizes in a birth–death–mutation model
 
-**Model.** An asexual population carries a trait on the torus $\mathbb T=\mathbb R/\mathbb Z$, discretized on the grid $\mathcal X_K=\{i\delta_K:0\le i<1/\delta_K\}$. An individual with trait $x$ gives birth to a clone at rate $b(x)$, dies at rate $d(x)$, and gives birth to a mutant with trait $y\in\mathcal X_K$ at rate
+**Model.** An asexual population carries a trait on the torus $\mathbb T=\mathbb R/\mathbb Z$, discretized on the grid $\mathcal X_K=\{i\delta_K:0\le i<1/\delta_K\}$, where $1/\delta_K\in\mathbb N$ is an integer (as assumed throughout Section 2.1 of the source). An individual with trait $x$ gives birth to a clone at rate $b(x)$, dies at rate $d(x)$, and gives birth to a mutant with trait $y\in\mathcal X_K$ at rate
 
 $$p(x)\,\delta_K\log K\;G\bigl(\overline{x-y}\,\log K\bigr),$$
 
@@ -18,7 +18,7 @@ $$\partial_t\beta(t,x)=b(x)-d(x)+p(x)\int_{\mathbb R}G(h)\,e^{h\,\partial_x\beta
 
 ## Expansion
 
-Without mutation each subpopulation is a supercritical branching process and $\beta$ grows at rate $b-d$; a subpopulation of size $K^{\beta(x)}$ also seeds trait $x-h/\log K$ at rate about $p(x)G(h)K^{\beta(x)}$, which on the $\log K$ scale feeds the neighbour at the exponential rate $e^{h\partial_x\beta}$. The proof proves tightness by controlling the discrete gradients $(\beta^K_{i+1}-\beta^K_i)/\delta_K$ through martingale and branching comparisons, then identifies every limit point as a viscosity sub- and supersolution and concludes by uniqueness. This derives directly from the individual-based model the Hamilton–Jacobi dynamics that the PDE theory of concentration in selection–mutation equations obtains only after a deterministic limit, without passing through large-population PDEs.
+Without mutation each subpopulation is a supercritical branching process and $\beta$ grows at rate $b-d$; a subpopulation of size $K^{\beta(x)}$ also seeds trait $x-h/\log K$ at rate about $p(x)G(h)K^{\beta(x)}$, which on the $\log K$ scale feeds the neighbour at the exponential rate $e^{h\partial_x\beta}$. The proof proves tightness by controlling the discrete gradients $(\beta^K_{i+1}-\beta^K_i)/\delta_K$ through martingale estimates and a discrete maximum principle, then identifies every limit point as a viscosity sub- and supersolution and concludes by uniqueness. This derives directly from the individual-based model the Hamilton–Jacobi dynamics that the PDE theory of concentration in selection–mutation equations obtains only after a deterministic limit, without passing through large-population PDEs.
 
 ## Sources
 

@@ -18,7 +18,7 @@ The one-reaction atoms, and the arithmetic criterion for multistationarity of a 
 
 ## Expansion
 
-Every multistationary fully open CFSTR has a minimal multistationary embedded CFSTR because the embedded-network order is well-founded, and conversely any atom it contains lifts back by the embedded-network lifting theorem; this gives part 1. The two-reaction classification is a finite enumeration of the $386$ networks, each settled by the one-reaction criterion applied to embedded networks, by the lifting results, or by explicit steady-state computations; part 3 then follows from parts 1 and 2 and the lifting theorems.
+Every multistationary fully open CFSTR has a minimal multistationary embedded CFSTR because the embedded-network order is well-founded, and conversely any atom it contains lifts back by the embedded-network lifting theorem; this gives part 1. The two-reaction classification is a finite enumeration of the $386$ networks, each settled either by the Jacobian Criterion (all $142$ networks whose species have total molecularity at most $2$, and $102$ more) or by the Chemical Reaction Network Toolbox (deficiency theory: $35$ multistationary with explicit steady states, $107$ not); the irreversible versions follow by Corollary 3.5 and Toolbox runs on the $35 \times 8 = 280$ subnetworks (Section 7); part 3 then follows from parts 1 and 2 and the lifting theorems.
 
 ## Sources
 
