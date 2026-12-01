@@ -12,7 +12,7 @@ import CSLibExt.Logics.Modal.TransitiveTense
 
 namespace Cslib.Modal.Tense.Tests
 
-open Cslib.Logic.Modal
+open Cslib.Logic.Modal Computability
 
 private def edge (x y : Fin 2) : Prop := x = 0 ∧ y = 1
 private def atZero (x : Fin 2) (_a : ℕ) : Prop := x = 0
@@ -84,5 +84,94 @@ example : kt ∉ (kt.extend {p}).normalExtensions := by
   exact hv (fun _ _ => False) ()
 
 example : substitute (fun _ => .atom 2) (dia .past p) = dia .past (.atom 2) := rfl
+
+-- The syntactic calculus, not just the semantics, rules out a possible falsity.
+example : (.not (dia .future .false) : Formula) ∈ kt.theorems := kt.not_dia_false .future
+example : (.not (dia .past .false) : Formula) ∈ kt.theorems := kt.not_dia_false .past
+
+private def deadEnd : KripkeFrame where
+  World := Unit
+  nonempty := ⟨()⟩
+  rel _ _ := False
+
+-- The one-world dead end validates a box of falsity, but not a diamond of truth.
+example : box .future .false ∈ frameTheory ({deadEnd} : Set KripkeFrame) := by
+  intro F hF
+  have h : F = deadEnd := Set.mem_singleton_iff.mp hF
+  subst F
+  apply (deadEnd.valid_iff _).mpr
+  intro V w
+  exact (satisfies_box deadEnd.rel V w .future _).mpr fun _ hr => hr.elim
+
+example : dia .future (⊤ : Formula) ∉ frameTheory ({deadEnd} : Set KripkeFrame) := by
+  intro h
+  have hv := h deadEnd (Set.mem_singleton _)
+  have hd := (deadEnd.valid_iff _).mp hv (fun _ _ => False) ()
+  obtain ⟨_, hr, _⟩ := (satisfies_dia deadEnd.rel (fun _ _ => False) () .future _).mp hd
+  exact hr
+
+-- A singleton containing falsity is inconsistent, witnessed by its one-element conjunction.
+example : ¬kt.IsConsistentSet ({(⊥ : Formula)} : Set Formula) := by
+  intro h
+  apply h [⊥] (by simp)
+  apply kt.tautology
+  intro ν
+  change ¬(¬(¬False ∨ ¬(¬False))) ∨ False
+  tauto
+
+-- The empty property of extensions is decided by constant rejection, for every numeric input.
+example : PropertyDecidable kt (∅ : Set Logic) := by
+  apply Cslib.Decidability.tm2Decidable_iff_computablePred.mpr
+  refine ComputablePred.computable_iff.mpr ⟨fun _ => false, Computable.const false, ?_⟩
+  funext n
+  simp
+
+private def truthSet (x : Fin 2) : Set Formula := {q | Satisfies (model edge atZero) x q}
+
+private theorem truthSet_consistent (x : Fin 2) : kt.IsConsistentSet (truthSet x) := by
+  intro ps hps hbot
+  have hi := Derivable.valid edge (by simp) hbot atZero x
+  exact Satisfies.imp_iff_imp.mp hi (Satisfies.finiteAnd_iff_forall.mpr hps)
+
+private theorem opposite_inconsistent (q : Formula) :
+    (conjoin [q, .not q]).imp .false ∈ kt.theorems := by
+  apply kt.tautology
+  intro ν
+  let a := booleanEval ν q
+  change ¬(¬(¬a ∨ ¬(¬(¬¬a ∨ ¬¬False)))) ∨ False
+  tauto
+
+private def canonicalPoint (x : Fin 2) : CanonicalWorld kt :=
+  ⟨truthSet x, truthSet_consistent x, by
+    intro Y hY hcon
+    apply Set.Subset.antisymm _ hY
+    intro q hq
+    by_contra hn
+    have hnq : (.not q : Formula) ∈ truthSet x := hn
+    have hsub : ∀ p ∈ [q, .not q], p ∈ Y := by
+      intro p hp
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+      rcases hp with rfl | rfl
+      · exact hq
+      · exact hY hnq
+    exact hcon [q, .not q] hsub (opposite_inconsistent q)⟩
+
+-- The two actual truth sets follow the directed edge in the canonical frame of Kₜ.
+example : canonicalRel kt (canonicalPoint 0) (canonicalPoint 1) := by
+  intro q hq
+  exact (satisfies_box edge atZero 0 .future q).mp hq 1 ⟨rfl, rfl⟩
+
+example : ¬canonicalRel kt (canonicalPoint 1) (canonicalPoint 0) := by
+  intro h
+  have hbox : box .future .false ∈ (canonicalPoint 1).val :=
+    (satisfies_box edge atZero 1 .future _).mpr fun _ hr =>
+      (by decide : (1 : Fin 2) ≠ 0) hr.1 |>.elim
+  exact h .false hbox
+
+-- Past boxes do not constrain these canonical successors: this one holds at the root
+-- with no predecessors, but its argument is false at the successor.
+example : box .past .false ∈ (canonicalPoint 0).val ∧ .false ∉ (canonicalPoint 1).val :=
+  ⟨(satisfies_box edge atZero 0 .past _).mpr fun _ hr =>
+    (by decide : (0 : Fin 2) ≠ 1) hr.2 |>.elim, fun h => h⟩
 
 end Cslib.Modal.Tense.Tests
