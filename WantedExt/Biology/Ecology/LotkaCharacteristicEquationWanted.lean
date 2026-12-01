@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# The Lotka characteristic equation: one real root, its sign, and dominance
+# The Lotka characteristic equation: shape and dominance
 
 For a net maternity function `φ ≥ 0` (survival times fecundity) that vanishes outside a
 bounded reproductive span, as in Jones's notes, where `φ = 0` outside `[α, β]`, the Lotka
@@ -19,9 +19,8 @@ Because `φ` is a density (its law is not supported on an arithmetic lattice), e
 complex root `z` of `∫ e^{-za} φ(a) da = 1` has `Re z < r`. The bounded span is the setting of
 Jones's notes, which state the shape of `f` and the dominance of the real root.
 
-`Domains.Biology.Epidemiology.EulerLotka` proves only that exponential solutions satisfy the
-Euler–Lotka equation (`renewal_exp_iff`), and `Domains.Biology.Ecology.Leslie` treats the
-discrete-age equation; neither proves uniqueness, the sign rule or dominance of the real root.
+`Domains.Biology.Ecology.LotkaCharacteristicRoot` defines the real characteristic function
+and the net-maternity hypotheses, proves uniqueness of the real root, and gives its sign rule.
 
 Sources: F. R. Sharpe and A. J. Lotka, "A problem in age-distribution", Philos. Mag. (6) 21
 (1911) 435–438; R. A. Fisher, *The Genetical Theory of Natural Selection*, Clarendon Press

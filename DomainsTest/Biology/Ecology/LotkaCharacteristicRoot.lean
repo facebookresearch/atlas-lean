@@ -143,7 +143,6 @@ example : charFun ((Icc 1 2).indicator fun a : ℝ => exp (-a)) (-1) = 1 ∧
 
 -- Client of the public sign theorem at the independently computed positive root.
 example : 1 < ∫ a, maternity a :=
-  (WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted.sign_of_charFun_eq_one
-    maternity_isNetMaternity charFun_maternity_one).1.mp zero_lt_one
+  (sign_of_charFun_eq_one maternity_isNetMaternity charFun_maternity_one).1.mp zero_lt_one
 
 end DomainsTest.Biology.Ecology.LotkaCharacteristicRoot
