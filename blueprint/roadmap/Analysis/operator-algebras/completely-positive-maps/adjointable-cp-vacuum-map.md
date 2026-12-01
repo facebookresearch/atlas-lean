@@ -15,7 +15,7 @@ specialization is the Stinespring dilation theorem.
 ## Depends on
 
 - [Completed CP correspondence](cp-correspondence-completion.md)
-- [Right Hilbert C-star modules](norm-compatible-right-cstar-modules.md)
+- [Right Hilbert C-star modules](../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
 
 ## Proof depends on
 
