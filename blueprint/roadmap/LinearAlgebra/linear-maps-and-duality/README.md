@@ -12,3 +12,4 @@ Vector spaces and modules, linear maps and their invariants such as trace, dual 
 - [Rank of a product of matrices](rank-of-a-matrix-product/README.md)
 - [Linear reflections](linear-reflections/README.md)
 - [Rank of a linear map](rank-of-a-linear-map/README.md)
+- [Exactness of 0 → ℤ → ℤ → ℤ/ℓ → 0](integral-coefficient-sequence-exact.md)
