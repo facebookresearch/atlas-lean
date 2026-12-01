@@ -52,7 +52,6 @@ public theorem_wanted sum_pow_mul_rFibonacciPolynomial {K : Type*} [Field K] {r 
         / (1 - m * x - m ^ (r + 1) * y)
 
 
-
 /-- **Binet formula for the $r$-Lucas polynomials (distinct zeros).** Let $K$ be a field, let
 $r \ge 1$ and $s$ be natural numbers, and let $x, y \in K$. Suppose that
 $t^{r+1} - x t^r - y = \prod_{k=0}^{r} (t - \alpha_k)$ in $K[t]$, where
