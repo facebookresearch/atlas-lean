@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Algebra.Defs
-public import Mathlib.Algebra.Module.LinearMap.Defs
 
 /-! # Dirac's identity for quantum Poisson brackets -/
 
