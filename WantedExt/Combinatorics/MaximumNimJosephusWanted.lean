@@ -276,7 +276,7 @@ public theorem josephusEliminationOrder_getLast? (k n : ℕ) (hk : 1 ≤ k) (hn 
 -- `MathlibExt.Combinatorics.MaximumNimJosephus`, which this module publicly imports.
 
 
--- Lemma 5(ii.2) is proved in `MathlibExt.Combinatorics.MaximumNimFloorIterate`,
+-- Lemma 5(ii.2) and (ii.3) are proved in `MathlibExt.Combinatorics.MaximumNimFloorIterate`,
 -- which this module publicly imports.
 
 /-- **Josephus elimination positions as Maximum Nim Grundy numbers.** Let $k \ge 2$ and
