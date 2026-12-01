@@ -12,7 +12,7 @@ Write $q_{ij} = y_{ij}/y_j$ (and $q_{ij} = 0$ if $y_j = 0$), $Q = (q_{ij})$, and
 
 ## Proof depends on
 
-- [Brouwer's fixed-point theorem for products of simplices](../../../../Topology/algebraic-topology/brouwer-fixed-point-theorem/exists-fixed-point-pi.md): a continuous self-map of a finite product of simplices has a fixed point, applied after the affine homeomorphism given on the page.
+- [Brouwer's fixed-point theorem for products of simplices](../../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point-pi.md): a continuous self-map of a finite product of simplices has a fixed point, applied after the affine homeomorphism given on the page.
 - The reduction of the two defining equations to the single fixed-point equation is the algebra of Lemma B2 of the source, and the affine homeomorphism of the box with a product of simplices is given on the page.
 
 ## Sources
