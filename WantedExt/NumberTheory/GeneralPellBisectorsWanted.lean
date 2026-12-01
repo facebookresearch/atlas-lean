@@ -23,6 +23,9 @@ public import MathlibExt.NumberTheory.GeneralPellBisectorsRatSolution
 public import MathlibExt.NumberTheory.NegativePellDivisibility
 public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormTen
 public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormNine
+public import MathlibExt.NumberTheory.GeneralPellBisectorsNegPellFDvdIff
+public import MathlibExt.NumberTheory.NegativePellSequences
+public import MathlibExt.NumberTheory.NegativePellEvenQuotientGcd
 
 namespace MetaMathlibExt
 
@@ -60,28 +63,6 @@ public theorem_wanted bisector_equation_int_solution (a b c : ℤ) (hab : |a| �
             s * negPellF 2 (2 * n))
           (a, b, c) = t ∨ (b, a, c) = t)
 
-/-- **Basic properties of the negative Pell sequences.** Let $d > 1$ be a natural number such that
-$x^2 - d y^2 = -1$ has an integral solution, let $(X, Y)$ be its solution in natural numbers with
-least positive $Y$, and define integers $f_n, g_n$ by $(X + Y\sqrt{d})^n = f_n + g_n\sqrt{d}$.
-Then $f_n^2 - d g_n^2 = (-1)^n$ for every $n \ge 0$, the sequence $(g_n)_{n \ge 0}$ is strictly
-increasing, the sequence $(f_n)_{n \ge 1}$ is strictly increasing, and, with the real numbers
-$\varepsilon = X + Y\sqrt{d}$ and $\varepsilon' = X - Y\sqrt{d}$, for every $n \ge 0$
-$$f_n = \frac{\varepsilon^n + \varepsilon'^n}{2},$$
-$$g_n = \frac{\varepsilon^n - \varepsilon'^n}{2\sqrt{d}}.$$
-
-The sequence $(f_n)_{n \ge 0}$ is not strictly increasing when $d = 2$, since $f_0 = f_1 = 1$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Proposition 5 (`integers-2024-A111-prop-5`). -/
-public theorem_wanted negPell_sequences_basic (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
-    (∀ n : ℕ, negPellF d n ^ 2 - d * negPellG d n ^ 2 = (-1) ^ n) ∧
-      StrictMono (negPellG d) ∧ StrictMonoOn (negPellF d) (Set.Ici 1) ∧
-      ∀ n : ℕ,
-        (negPellF d n : ℝ) = ((negPellFundX d + negPellFundY d * √d) ^ n +
-          (negPellFundX d - negPellFundY d * √d) ^ n) / 2 ∧
-        (negPellG d n : ℝ) = ((negPellFundX d + negPellFundY d * √d) ^ n -
-          (negPellFundX d - negPellFundY d * √d) ^ n) / (2 * √d)
 
 /-- **Addition and doubling formulas for the negative Pell sequences.** Let $d$ be a natural
 number such that $x^2 - dy^2 = -1$ has an integral solution, let $(X, Y)$ be the solution of
@@ -143,31 +124,6 @@ public theorem_wanted negPell_sum_difference_formulas (d : ℕ)
           else 2 * negPellG d m * negPellF d n)
 
 
-/-- **Coprimality of negative Pell terms whose indices have an even ratio.** Let $d > 1$ be a
-natural number such that $x^2 - dy^2 = -1$ has an integral solution, let $(X, Y)$ be the solution
-of $x^2 - dy^2 = -1$ in natural numbers with the least positive $Y$, and for each $n$ let $f_n$
-and $g_n$ be the integers with $(X + Y\sqrt d)^n = f_n + g_n \sqrt d$. If $0 < n \le m$ are
-natural numbers such that $n$ divides $m$ and $m / n$ is even, then $\gcd(f_m, f_n) = 1$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 11(b) (`integers-2024-A111-thm-11`). -/
-public theorem_wanted negPellF_gcd_of_even_quotient (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hn : 0 < n) (hnm : n ≤ m)
-    (hdvd : n ∣ m) (heven : Even (m / n)) :
-    Int.gcd (negPellF d m) (negPellF d n) = 1
-
-/-- **Divisibility between terms of the negative Pell sequence.** Let $d > 1$ be a natural
-number such that $x^2 - dy^2 = -1$ has an integral solution, let $(X, Y)$ be the solution of
-$x^2 - dy^2 = -1$ in natural numbers with the least positive $Y$, and for each $n$ let $f_n$ and
-$g_n$ be the integers with $(X + Y\sqrt d)^n = f_n + g_n \sqrt d$. For natural numbers
-$0 < n \le m$, $f_n$ divides $f_m$ if and only if either $d = 2$ and $n = 1$, or $n$ divides $m$
-and $m / n$ is odd.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 11(c) (`integers-2024-A111-thm-11`). -/
-public theorem_wanted negPellF_dvd_iff (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hn : 0 < n) (hnm : n ≤ m) :
-    negPellF d n ∣ negPellF d m ↔ (d = 2 ∧ n = 1) ∨ (n ∣ m ∧ Odd (m / n))
 
 open Classical in
 /-- **Primes with strictly primitive representations.** For an integer $d$, $S(d)$ is the set of

@@ -22,6 +22,9 @@ base `p ^ n` and length `p`, then
 `p ^ n` has order `p` modulo `q`. Hence `q ≡ 1 [MOD p]`. When `p ≡ 3 [MOD 4]`
 and `n` is odd, `p` is also a square modulo `q`, so quadratic reciprocity rules out
 `q ≡ 3 [MOD 4]`.
+
+The prime-power-length extension splits a sum of length `p ^ (k + 1)` into sums of
+lengths `p ^ k` and `p`, and applies Theorem 10 at the positive odd exponent `n * p ^ k`.
 -/
 
 namespace MathlibExt.NumberTheory.GeometricSumsTwoSquaresWanted
@@ -86,7 +89,8 @@ public theorem geomSum_pythagorean (p n : ℕ) (hp : p.Prime)
     intro q hq hq4
     exact (hdiv (Nat.prime_of_mem_primeFactors hq) (Nat.dvd_of_mem_primeFactors hq) hq4).elim
 
-/-- **Base-$p$ geometric sums of prime-power length are sums of two squares.**
+/-- **Base-$p$ geometric sums of prime-power length, for primes $p \equiv 3 \pmod 4$ and
+positive odd $n$, are sums of two squares.**
 Let $p$ be a prime with $p \equiv 3 \pmod 4$, let $n$ be a positive odd integer, let $k$ be a
 positive integer, and put $q = p^k$. Then there are integers $a, b$ with
 $\sum_{j=0}^{q-1} p^{nj} = 1 + p^n + p^{2n} + \cdots + p^{(q-1)n} = a^2 + b^2$.
@@ -94,7 +98,8 @@ $\sum_{j=0}^{q-1} p^{nj} = 1 + p^n + p^{2n} + \cdots + p^{(q-1)n} = a^2 + b^2$.
 This is the base-$p$, prime-power-length variant derived from Theorem 10 (p. 16),
 not Corollary 11's printed base-$q$ formula (p. 17). That formula uses
 $\sum_{j=0}^{q-1} q^{nj}$, which already fails to be a sum of two squares at
-$p = 3$, $n = 1$, $k = 2$.
+$p = 3$, $n = 1$, $k = 2$: its value is $48{,}427{,}561 \equiv 28 \pmod{49}$.
+An integer sum of two squares divisible by $7$ must be divisible by $49$.
 
 Source: Lorenz Halbeisen, Norbert Hungerbühler, and Franz Lemmermeyer,
 "Geometric Sums as Sums of Two Squares", INTEGERS 26 (2026), Article A30,
@@ -103,6 +108,7 @@ public theorem geomSumPow_eq_sq_add_sq (p n k : ℕ) (hp : p.Prime)
     (hp4 : p % 4 = 3) (hn : Odd n) (hn0 : 0 < n) (hk : 1 ≤ k) :
     ∃ a b : ℤ, (∑ j ∈ Finset.range (p ^ k), (p : ℤ) ^ (n * j)) =
       a ^ 2 + b ^ 2 := by
+  -- Keep `hk` in the statement to match the source; the proof also covers `k = 0`.
   have hk0 : 0 ≤ k := (Nat.zero_le 1).trans hk
   clear hk
   have hpOdd := hp.odd_of_ne_two (by omega)
