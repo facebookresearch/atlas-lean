@@ -23,9 +23,11 @@ For a positive natural number `n`, there are two expressions for the residue of 
 `13 P(r) ≤ n`; modulo `19`, the sum of `(-1)^r τ_5(n - 19 P(r) + 1)` over integers `r` with
 `19 P(r) ≤ n`. Here `P(r) = r(3r - 1)/2` and `τ_k` is the generalized tau function.
 
-The Frobenius map turns the `ℓ`-th power of Euler's product into the same product with degrees
-multiplied by `ℓ`. The coefficient of degree `s` in the remaining factor is `τ_(24-ℓ)(s + 1)`,
-not `τ_(24-ℓ)(s)` as printed in the two statements.
+For `ℓ = 13` and `ℓ = 19`, write `24 = (24 - ℓ) + ℓ`. Modulo the prime `ℓ`, the Frobenius map
+turns the `ℓ`-th power of Euler's product `∏ (1 - q^m)` into `∏ (1 - q^(ℓ m))`, so
+`∏ (1 - q^m)^24 ≡ ∏ (1 - q^m)^(24 - ℓ) ∏ (1 - q^(ℓ m))`, and Euler's pentagonal number theorem
+expands the second factor. The coefficient of degree `s` in the first factor is
+`τ_(24-ℓ)(s + 1)`, not `τ_(24-ℓ)(s)` as printed in the two statements.
 
 ## References
 
