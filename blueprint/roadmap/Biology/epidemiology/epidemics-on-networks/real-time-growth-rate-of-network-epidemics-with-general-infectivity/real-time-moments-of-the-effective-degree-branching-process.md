@@ -6,9 +6,9 @@ Consider the Markovian SIR epidemic on a configuration-model network with degree
 
 $$\mathbb E\bigl[Z^{(k)}(t)\bigr]=\frac{k}{\mu_{\tilde D-2}}\bigl(e^{rt}-e^{-\gamma t}\bigr)+e^{-\gamma t},$$
 
-so $e^{-rt}\,\mathbb E[Z^{(k)}(t)]\to k/\mu_{\tilde D-2}$. Equivalently, prevalence $I(t)$ and the number $\lambda(t)$ of susceptible–infective edges obey $\dot I=\tau\lambda-\gamma I$, $\dot\lambda=r\lambda$. The mean depends on the degree distribution only through its first two moments.
+If moreover $r>-\gamma$ (equivalently $\mu_{\tilde D}>2$, since $r+\gamma=\tau(\mu_{\tilde D}-2)$), then $e^{-rt}\,\mathbb E[Z^{(k)}(t)]\to k/\mu_{\tilde D-2}$; for $r<-\gamma$ the term $e^{-\gamma t}$ dominates and $e^{-rt}\,\mathbb E[Z^{(k)}(t)]=k/\mu_{\tilde D-2}+(1-k/\mu_{\tilde D-2})e^{-(r+\gamma)t}$ diverges. Equivalently, the mean prevalence $I(t)$ and the mean total effective degree $\lambda(t)$ of the infectives (Eq. (3.17)) obey $\dot I=\tau\lambda-\gamma I$, $\dot\lambda=r\lambda$. The mean depends on the degree distribution only through its first two moments.
 
-**Theorem (variance).** The variance of $Z^{(k)}(t)$ has the closed form $\alpha_0(t)+\alpha_1(t)k+\alpha_2(t)k^2$ with explicit exponential-polynomial coefficients; for $r>0$ its asymptotic squared coefficient of variation is
+**Theorem (variance).** The variance of $Z^{(k)}(t)$ has the closed form $\alpha_0(t)+\alpha_1(t)k+\alpha_2(t)k^2$ with explicit exponential-polynomial coefficients; for $r>0$ and $k\ge 1$ its asymptotic squared coefficient of variation is
 
 $$\lim_{t\to\infty}\frac{\operatorname{var}(Z^{(k)}(t))}{\mathbb E[Z^{(k)}(t)]^2}=\frac{1}{2\mu_{\tilde D-1}\tau-\gamma}\Bigl[\gamma+\frac{2\tau\mu_{\tilde D-1}\bigl(\mu_{(\tilde D-2)^2}\tau+\gamma\bigr)}{kr}\Bigr],$$
 

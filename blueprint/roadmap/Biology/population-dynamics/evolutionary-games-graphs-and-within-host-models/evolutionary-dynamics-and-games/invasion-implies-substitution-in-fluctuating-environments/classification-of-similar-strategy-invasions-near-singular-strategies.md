@@ -8,9 +8,9 @@ On the slower time $t_2 = \epsilon^2 t$ the averaged frequency obeys
 
 $$\dot{\bar P} = \bar P(1 - \bar P)\Big((\xi_2 + \xi_1)^\top(C_{22} + C_{21})(\xi_2 - \xi_1) + \big(\tfrac12 - \bar P\big)(\xi_2 - \xi_1)^\top(C_{22} + C_{11})(\xi_2 - \xi_1)\Big),$$
 
-whose equilibria in $[0,1]$ are $0$, $1$ and $S_{x_1}(x_2)/\big(S_{x_1}(x_2) + S_{x_2}(x_1)\big)$.
+which has at most three equilibria in $[0,1]$: $0$, $1$ and, when it lies in $(0,1)$ (that is, when $S_{x_1}(x_2)$ and $S_{x_2}(x_1)$ are nonzero and have the same sign), $S_{x_1}(x_2)/\big(S_{x_1}(x_2) + S_{x_2}(x_1)\big)$.
 
-**Theorem (classification).** Under the square-integrability hypothesis, if $(\xi_2 - \xi_1)^\top(C_{22} + C_{11})(\xi_2 - \xi_1) \ne 0$ then, in the sense that $P^\epsilon$ stays $\delta$-close to the attractor of the averaged system for all large $t_2$ with probability one as $\epsilon \to 0$:
+**Theorem (classification).** Assume the source's A1 (the environmental process $\theta_t$ is ergodic), its A2 (the partial derivatives of $f$, $G_1$, $H_1$, $G_2$, $H_2$ of order at most two exist and are locally Lipschitz continuous and measurable in $(e, \theta)$, and $A$, $B$ are locally Lipschitz continuous and measurable in $\theta$) and the square-integrability hypothesis. If $(\xi_2 - \xi_1)^\top(C_{22} + C_{11})(\xi_2 - \xi_1) \ne 0$ then, for every initial frequency $p \in (0,1)$ of $x_2$ and $\mu$-almost every initial resident-environment state, in the sense that $P^\epsilon$ stays $\delta$-close to the attractor of the averaged system for all large $t_2$ with probability one as $\epsilon \to 0$:
 1. $S_{x_1}(x_2) > 0 > S_{x_2}(x_1)$: $x_2$ substitutes $x_1$;
 2. $S_{x_1}(x_2) < 0 < S_{x_2}(x_1)$: $x_1$ persists alone;
 3. $S_{x_1}(x_2) > 0$ and $S_{x_2}(x_1) > 0$: protected coexistence at $p^* = S_{x_1}(x_2)/(S_{x_1}(x_2) + S_{x_2}(x_1))$;

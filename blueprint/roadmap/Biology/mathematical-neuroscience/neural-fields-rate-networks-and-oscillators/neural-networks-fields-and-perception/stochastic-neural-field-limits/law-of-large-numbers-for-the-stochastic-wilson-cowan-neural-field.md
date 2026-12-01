@@ -26,7 +26,7 @@ the rescaled martingales $\sqrt{\ell_-(n)/v_+(n)}\,M^n$ converge weakly in the s
 
 ## Proof depends on
 
-- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Expansion
 

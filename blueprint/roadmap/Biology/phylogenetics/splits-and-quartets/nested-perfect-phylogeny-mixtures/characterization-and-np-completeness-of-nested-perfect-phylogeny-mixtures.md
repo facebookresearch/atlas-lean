@@ -1,6 +1,6 @@
 # Characterization and NP-completeness of nested perfect phylogeny mixtures
 
-**Setting.** Let $F \in [0,1]^{n \times m}$ give, for each of $n$ cells, the fraction $f_{i,j}$ of its mitochondrial genomes carrying mitochondrial mutation $j$. Mitochondrial mutations obey the infinite-sites assumption; each cell carries several mitochondrial clones; a clone, once it arises in a cell, is never lost and is inherited by both daughters at division. Then a factorization $F = UB$ into a mixture matrix $U$ (clone proportions per cell, rows summing to $1$) and a clone matrix $B$ (a perfect phylogeny matrix for a **mitochondrial clone tree** $S$) must satisfy two further constraints: the binarization $U'$ of $U$ ($u'_{i,\ell} = 1$ iff $u_{i,\ell} > 0$) is itself a perfect phylogeny matrix, defining a **cell lineage tree** $T$ whose edges are labelled by the clones arising on them; and $T$ and $S$ are **concordant**, i.e. the partial order on clones induced by $T$ extends the one induced by $S$ (a clone can only arise in a cell already containing its parent clone). The **exact nested perfect phylogeny mixture (ENPPM) problem** asks for such a factorization.
+**Setting.** Let $F \in [0,1]^{n \times m}$ give, for each of $n$ cells, the fraction $f_{i,j}$ of its mitochondrial genomes carrying mitochondrial mutation $j$. Mitochondrial mutations obey the infinite-sites assumption; each cell carries several mitochondrial clones; a clone, once it arises in a cell, is never lost and is inherited by both daughters at division. Then a factorization $F = UB$ into a mixture matrix $U$ (clone proportions per cell: nonnegative entries, each row summing to at most $1$, the remainder being wild-type genomes) and a clone matrix $B$ (a perfect phylogeny matrix for a **mitochondrial clone tree** $S$) must satisfy two further constraints: the binarization $U'$ of $U$ ($u'_{i,\ell} = 1$ iff $u_{i,\ell} > 0$) is itself a perfect phylogeny matrix, defining a **cell lineage tree** $T$ whose edges are labelled by the clones arising on them; and $T$ and $S$ are **concordant**, i.e. the partial order on clones induced by $T$ extends the one induced by $S$ (a clone can only arise in a cell already containing its parent clone). The **exact nested perfect phylogeny mixture (ENPPM) problem** asks for such a factorization.
 
 Let $G$ be the ancestry graph of $F$ (vertices $0,\dots,m$; edge $(j,j')$ iff $j = 0$ or $f_{i,j} \ge f_{i,j'}$ for all $i$) and $\delta^+_H(j)$ the children of $j$ in an arborescence $H$.
 
@@ -8,7 +8,7 @@ Let $G$ be the ancestry graph of $F$ (vertices $0,\dots,m$; edge $(j,j')$ iff $j
 
 $$f_{i,j} > \sum_{j' \in \delta^+_H(j)} f_{i,j'} \ \text{ if } f_{i,j} > 0, \qquad \sum_{j' \in \delta^+_H(j)} f_{i,j'} = 0 \ \text{ if } f_{i,j} = 0.$$
 
-2. **Complexity.** The ENPPM problem is NP-complete, even with $n = 2$ cells.
+2. **Complexity.** The decision version of the ENPPM problem (given $F$, with rational entries written in binary, decide whether an ENPPM factorization exists) is NP-complete, even with $n = 2$ cells.
 
 Condition (i) can be checked in polynomial time, so the hardness lies in finding an arborescence meeting the strict sum condition (ii).
 

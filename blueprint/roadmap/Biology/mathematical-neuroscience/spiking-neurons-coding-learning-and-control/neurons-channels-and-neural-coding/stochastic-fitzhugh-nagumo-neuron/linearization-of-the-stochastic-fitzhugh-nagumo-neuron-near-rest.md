@@ -1,6 +1,6 @@
 # Linearization of the stochastic FitzHugh–Nagumo neuron near rest
 
-Let $f(v,w)=v-v^3/3-w+I$ and $g(v,w)=\varepsilon(v+\alpha-\beta w)$, and consider the Stratonovich system
+Let $f(v,w)=v-v^3/3-w+I$ and $g(v,w)=\varepsilon(v+\alpha-\beta w)$ with $\varepsilon>0$ and $\beta>0$, and consider the Stratonovich system
 
 $$dv_t=f(v_t,w_t)\,dt,\qquad dw_t=g(v_t,w_t)\,dt+h(w_t)\circ dB_t,$$
 
@@ -14,7 +14,11 @@ and let $\tau=\inf\{t>0:\|X_t-X_e\|\ge r\}$ with $\|X_0-X_e\|<r$. There is a con
 
 $$\sup_{t\le\tau}\|X_t-X_e-\bar X_t\|\le C\gamma(r)\,r\quad\text{(additive noise)},\qquad \mathbb E\|X_{t\wedge\tau}-X_e-\bar X_{t\wedge\tau}\|^2\le C\gamma(r)^2r^2\quad\text{(multiplicative noise)}.$$
 
-**Leaky integrate-and-fire embedding.** With the linear change of coordinates $Y=Q^{-1}\bar X$ that puts $DF(X_e)$ in real Jordan form, the radial process $R_t=\|Y_t\|$ obeys, when $\mu\ll\nu$ and after averaging over the fast rotation, a one-dimensional SDE of leaky integrate-and-fire type with leak rate $\mu$. Declaring a spike when $R_t$ first reaches a threshold $r_0>0$ and resetting gives interspike intervals $\tau_0=\inf\{t>0:R_t\ge r_0\}$, an upper bound for the spiking time of the full model.
+**Leaky integrate-and-fire embedding.** Take additive noise (for multiplicative noise, apply the construction to the additive approximation $d\tilde X_t=DF(X_e)\tilde X_t\,dt+H(X_e)\circ dB_t$, $\tilde X_0=X_0-X_e$, of Eq. (3.12), whose mean-square error up to the exit time of the ball of radius $r_0$ is at most $Cr_0^2$ by Eq. (3.13)). The linear change of coordinates $Y=Q^{-1}\bar X$ puts $DF(X_e)$ in real Jordan form. When $\mu\ll\nu$, averaging over the fast rotation approximates $\|Y_t\|$ by the radial process $R_t$ solving
+
+$$dR_t=\Bigl[\frac{\sigma^2}{2R_t}-\mu R_t\Bigr]dt+\sigma\,d\tilde B_t$$
+
+(Eq. (4.3)), where $\sigma>0$ is a constant determined by $Q$ and $\sigma_0$ and $\tilde B$ is a standard Brownian motion: a one-dimensional SDE of leaky integrate-and-fire type with leak rate $\mu$. Declaring a spike when $R_t$ first reaches a threshold $r_0>0$ and resetting gives interspike intervals $\tau_0=\inf\{t>0:R_t\ge r_0\}$. In its numerical comparison the source instead models firing by the hazard rate $\alpha(r)=(\nu/2\pi)/(1+e^{(a^*-r)/b^*})$, with $a^*,b^*$ fitted to simulations of the full model (Eqs. (4.6)-(4.8)).
 
 ## Expansion
 
@@ -22,7 +26,7 @@ For (ii), the difference $X_t-X_e-\bar X_t$ is driven only by the nonlinear rema
 
 ## Depends on
 
-- [The FitzHugh–Nagumo vector field](../../fitzhugh-nagumo-model/field.md)
+- [The FitzHugh–Nagumo vector field](../../../fitzhugh-nagumo-model/field.md)
 
 ## Sources
 
