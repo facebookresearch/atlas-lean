@@ -48,8 +48,11 @@ curves of `σ` send `k` to `pan {G_1, …, G_k}` and `core {G_1, …, G_k}`; `si
 pair of their values, for every `k : ℕ`, with `{G_1, …, G_k}` empty for `k = 0` and all of `G` for
 `k ≥ n`.
 
-Families absent from every genome are left out, so that `1 ≤ m_f ≤ n`. The definitions do not
-need this; the value of the pan curve at `k = n` does, and assumes it.
+The definitions allow families absent from every genome, which a pan-genome analysis discards:
+such a family has `m_f = 0` and, for `n ≥ 1`, is in none of the three classes. Of the results,
+only the value of the pan curve at `k = n` (`sizeCurves.at_card`) assumes there are none, so that
+`1 ≤ m_f ≤ n`; for `k ≥ 1`, such a family adds nothing to the expected pan- and core-genome
+sizes.
 
 ## Main results
 
@@ -96,8 +99,10 @@ ordering `σ : Fin n ≃ G` lists the genomes as `G_(i+1) = σ i`, so that its f
 The pan- and core-genome curves of `σ` send `k` to `pan {G_1, …, G_k}` and `core {G_1, …, G_k}`,
 and `sizeCurves R σ k` is the pair of their values at `k`, for every `k : ℕ`.
 
-Families absent from every genome are left out, so that `1 ≤ m_f ≤ n`; the definitions do not
-need this.
+The definitions allow families absent from every genome, which a pan-genome analysis discards:
+such a family has `m_f = 0` and, for `n ≥ 1`, is in none of the three classes. Of the results,
+only the value of the pan curve at `k = n` (`sizeCurves.at_card`) assumes there are none, so that
+`1 ≤ m_f ≤ n`.
 
 N. M. Chaudhari, V. K. Gupta and C. Dutta, *BPGA: an ultra-fast pan-genome analysis pipeline*,
 Scientific Reports 6 (2016), 24373, Methods, “Pan-genome profile analysis” (the pan- and
@@ -238,7 +243,8 @@ theorem core_univ : core R univ = #(coreFamilies R) := by
 genomes, which lists them as `G_(i+1) = σ i`:
 
 * the pan curve `k ↦ pan {G_1, …, G_k}` is monotone and the core curve `k ↦ core {G_1, …, G_k}`
-  is antitone, as functions of `k : ℕ`;
+  is antitone, as functions of `k : ℕ`, with `{G_1, …, G_k}` empty for `k = 0` and all of the
+  genomes for `k ≥ n`;
 * `core {G_1, …, G_k} ≤ pan {G_1, …, G_k}` for `1 ≤ k ≤ n`;
 * for `k < n`, the increment of the pan curve at step `k + 1` is the number of families present
   in `G_(k+1)` and absent from `G_1, …, G_k`:
@@ -279,7 +285,7 @@ theorem at_card (hR : ∀ f, ∃ g, R g f) :
 
 /-! ### Expected sizes of a random set of genomes -/
 
-private theorem filter_powersetCard_subset [DecidableEq G] (S : Finset G) (k : ℕ) :
+private theorem powersetCard_univ_filter_subset [DecidableEq G] (S : Finset G) (k : ℕ) :
     {A ∈ powersetCard k (univ : Finset G) | A ⊆ S} = powersetCard k S := by
   ext A
   simp only [mem_filter, mem_powersetCard, subset_univ, true_and]
@@ -297,7 +303,7 @@ theorem sum_core_powersetCard (k : ℕ) :
     _ = ∑ f, (frequency R f).choose k := by
         classical
         refine sum_congr rfl fun f _ => ?_
-        rw [frequency, ← card_powersetCard, ← filter_powersetCard_subset {g | R g f}]
+        rw [frequency, ← card_powersetCard, ← powersetCard_univ_filter_subset {g | R g f}]
         congr 1
         ext A
         simp [subset_iff]
@@ -322,7 +328,7 @@ theorem sum_pan_powersetCard (k : ℕ) :
           have hcard := card_filter_add_card_filter_not (s := (univ : Finset G)) (R · f)
           rw [card_univ] at hcard
           rw [show Fintype.card G - frequency R f = #{g | ¬R g f} by rw [frequency]; omega,
-            ← card_powersetCard, ← filter_powersetCard_subset {g | ¬R g f}]
+            ← card_powersetCard, ← powersetCard_univ_filter_subset {g | ¬R g f}]
           congr 1
           exact filter_congr fun A _ => by simp [subset_iff]
         rw [card_powersetCard, card_univ] at hsplit
@@ -351,12 +357,14 @@ random `k`-element set `A` of the `n` genomes has
 * `𝔼 core(A) = ∑ f, C(m_f, k) / C(n, k)`: family `f` is in the core genome of `A` exactly when
   `A` is drawn from the `m_f` genomes that contain it.
 
-Here `m_f` is the number of genomes containing a member of family `f`, `C(a, k)` is the binomial
-coefficient, `0` for `k > a`, and the expectation is the average over the `C(n, k)` subsets of
-size `k`. For `k = 0`, `A` is empty and both sides are `0` for the pan-genome and the number of
-families for the core genome. The pan- and core-genome sizes are those of N. M. Chaudhari,
-V. K. Gupta and C. Dutta, *BPGA: an ultra-fast pan-genome analysis pipeline*, Scientific
-Reports 6 (2016), 24373, Methods, “Pan-genome profile analysis”. -/
+Here `pan(A)` and `core(A)` count the families present in at least one and in every genome of
+`A`, `m_f` is the number of genomes containing a member of family `f`, both sums run over all the
+families, `C(a, k)` is the binomial coefficient, `0` for `k > a`, and the expectation is the
+average over the `C(n, k)` subsets of size `k`. A family present in no genome adds `0` to both
+sums when `k ≥ 1`. For `k = 0`, `A` is empty and both sides are `0` for the pan-genome and the
+number of families for the core genome. The pan- and core-genome sizes are those of
+N. M. Chaudhari, V. K. Gupta and C. Dutta, *BPGA: an ultra-fast pan-genome analysis pipeline*,
+Scientific Reports 6 (2016), 24373, Methods, “Pan-genome profile analysis”. -/
 theorem expect_pan_core {k : ℕ} (hk : k ≤ Fintype.card G) :
     𝔼 A ∈ powersetCard k univ, (pan R A : ℝ) =
         ∑ f, (1 - ((Fintype.card G - frequency R f).choose k : ℝ) / (Fintype.card G).choose k) ∧
@@ -385,15 +393,15 @@ theorem expect_pan_eq_sum_spectrum {k : ℕ} (hk : k ≤ Fintype.card G) :
       (#{f | frequency R f = j} : ℝ) *
         (1 - ((Fintype.card G - j).choose k : ℝ) / (Fintype.card G).choose k) := by
   have hC : ((Fintype.card G).choose k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Nat.choose_pos hk).ne'
-  rw [expect_pan R hk]
+  rw [(expect_pan_core R hk).1]
   exact sum_comp_frequency R
     (fun j => 1 - ((Fintype.card G - j).choose k : ℝ) / (Fintype.card G).choose k)
     (by simp [div_self hC])
 
-theorem expect_core_eq_sum_spectrum {k : ℕ} (hk : 1 ≤ k) :
+theorem expect_core_eq_sum_spectrum {k : ℕ} (hk₁ : 1 ≤ k) (hk : k ≤ Fintype.card G) :
     𝔼 A ∈ powersetCard k univ, (core R A : ℝ) = ∑ j ∈ Icc 1 (Fintype.card G),
       (#{f | frequency R f = j} : ℝ) * ((j.choose k : ℝ) / (Fintype.card G).choose k) := by
-  rw [expect_core R k]
+  rw [(expect_pan_core R hk).2]
   exact sum_comp_frequency R (fun j => (j.choose k : ℝ) / (Fintype.card G).choose k)
     (by simp [Nat.choose_eq_zero_of_lt (show 0 < k by omega)])
 
@@ -401,9 +409,12 @@ theorem expect_core_eq_sum_spectrum {k : ℕ} (hk : 1 ≤ k) :
 collections of genomes and gene families, with presence relations `R` and `R'`, having the same
 number `n` of genomes and the same gene family frequency spectrum `(#{f | m_f = j})_{j = 1, …, n}`,
 where `m_f` is the number of genomes containing a member of family `f`. Then for every `k ≥ 1`
-a uniformly random `k`-element set of genomes has the same expected pan-genome size for both,
-and the same expected core-genome size; the expectation is the average over the subsets of size
-`k`, and for `k > n`, where there are none, both averages are `0`.
+a uniformly random `k`-element set `A` of genomes has the same expected pan-genome size
+`𝔼 pan(A)` for both, and the same expected core-genome size `𝔼 core(A)`. Here `pan(A)` and
+`core(A)` count the families present in at least one and in every genome of `A`, and the
+expectation is the average over the subsets of size `k`; for `k > n`, where there are none, both
+averages are `0`. The spectrum leaves out the families present in no genome, which add nothing
+to either expectation when `k ≥ 1`.
 
 The pan- and core-genome sizes are those of N. M. Chaudhari, V. K. Gupta and C. Dutta, *BPGA: an
 ultra-fast pan-genome analysis pipeline*, Scientific Reports 6 (2016), 24373, Methods,
@@ -416,7 +427,7 @@ theorem expect_eq_of_spectrum_eq {G' F' : Type*} [Fintype G'] [Fintype F'] (R' :
       𝔼 A ∈ powersetCard k univ, (core R A : ℝ) = 𝔼 A ∈ powersetCard k univ, (core R' A : ℝ) := by
   rcases le_or_gt k (Fintype.card G) with hkn | hkn
   · rw [expect_pan_eq_sum_spectrum R hkn, expect_pan_eq_sum_spectrum R' (hn ▸ hkn),
-      expect_core_eq_sum_spectrum R hk, expect_core_eq_sum_spectrum R' hk, hn]
+      expect_core_eq_sum_spectrum R hk hkn, expect_core_eq_sum_spectrum R' hk (hn ▸ hkn), hn]
     exact ⟨sum_congr rfl fun j hj => by rw [hs j hj], sum_congr rfl fun j hj => by rw [hs j hj]⟩
   · have h : powersetCard k (univ : Finset G) = ∅ := powersetCard_eq_empty.2 (by rwa [card_univ])
     have h' : powersetCard k (univ : Finset G') = ∅ :=
