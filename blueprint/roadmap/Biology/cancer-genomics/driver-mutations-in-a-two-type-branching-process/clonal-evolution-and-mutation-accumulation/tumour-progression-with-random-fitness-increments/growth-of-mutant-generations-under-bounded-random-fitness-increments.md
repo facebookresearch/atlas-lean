@@ -28,11 +28,19 @@ Under $(\ast)$,
 
 $$\mathbb EZ_k(t)\sim\frac{V_0\,u_1\cdots u_k\,g(b)^k}{t^k\,b^k\,k!}\,e^{(\lambda_0+kb)t},$$
 
-while
+while, for $\theta\ge0$,
 
 $$\mathbb E\exp\!\big(-\theta\,t^{k+p_k}e^{-(\lambda_0+kb)t}Z_k(t)\big)\to\exp\!\big(-c_k(\lambda_0,b)\,V_0u_{1,k}\,\theta^{\lambda_0/(\lambda_0+kb)}\big),$$
 
-so $t^{k+p_k}e^{-(\lambda_0+kb)t}Z_k(t)\Rightarrow V_k$. Since $p_k>0$, the mean overstates the typical size by a polynomial factor in every generation.
+so $t^{k+p_k}e^{-(\lambda_0+kb)t}Z_k(t)\Rightarrow V_k$. Since $p_k>0$, the mean overstates the typical size by a polynomial factor in every generation. Here, with $\lambda_j=\lambda_0+jb$, $a_j=a_0+jb$ and
+
+$$c_{h,j}=\frac{1}{\lambda_{j-1}}\Big(\frac{a_j}{\lambda_j}\Big)^{-1+\lambda_{j-1}/\lambda_j}\Gamma\!\Big(1+\frac{\lambda_{j-1}}{\lambda_j}\Big)\Gamma\!\Big(1-\frac{\lambda_{j-1}}{\lambda_j}\Big),$$
+
+the constant $c_k(\lambda_0,b)$ is defined by the recursion $c_k(\lambda_0,b)=g(b)\,\frac{\lambda_k}{\lambda_0}\,c_{h,1}\,c_{k-1}(\lambda_1,b)^{\lambda_0/\lambda_1}$ of the source's proof of Theorem 5, where $c_{k-1}(\lambda_1,b)$ is the same constant for type-1 founders, with $\lambda_0,a_0$ replaced by $\lambda_1,a_1$. Unrolled, it reads
+
+$$c_k(\lambda_0,b)=\prod_{j=1}^{k}\Big(g(b)\,\frac{\lambda_k}{\lambda_{j-1}}\,c_{h,j}\Big)^{\lambda_0/\lambda_{j-1}},$$
+
+which for $k=1$ is the $c_1(\lambda_0,b)$ above. (The closed product printed after the proof has $\lambda_{k-j+1}/\lambda_0$ in place of $\lambda_k/\lambda_{j-1}$; the two agree for $k=1$, but only the form above satisfies the recursion for $k\ge2$.)
 
 ## Depends on
 
@@ -40,7 +48,7 @@ so $t^{k+p_k}e^{-(\lambda_0+kb)t}Z_k(t)\Rightarrow V_k$. Since $p_k>0$, the mean
 
 ## Expansion
 
-Mutations to type 1 form a Poisson process on $[0,t]\times[0,b]$ with intensity $V_0e^{\lambda_0s}\,ds\,g(x)dx$, a point $(s,x)$ meaning a mutant born at time $s$ with birth rate $a_0+x$. Conditioning on this process gives the exact Laplace transform
+Mutations to type 1 form a Poisson process on $[0,t]\times[0,b]$ with intensity $u_1V_0e^{\lambda_0s}\,ds\,g(x)dx$ (Section 2 of the source omits the factor $u_1$, which its formulas carry), a point $(s,x)$ meaning a mutant born at time $s$ with birth rate $a_0+x$. Conditioning on this process gives the exact Laplace transform
 
 $$\mathbb Ee^{-\theta Z_1(t)}=\exp\Big(-u_1\int_0^b g(x)\int_0^tV_0e^{\lambda_0s}\big(1-\tilde\phi_{x,t-s}(\theta)\big)\,ds\,dx\Big),$$
 

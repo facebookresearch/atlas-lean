@@ -8,13 +8,13 @@
 
 In the MILPs each walk is encoded by integer variables $x_{uv,i}=W_i(uv)$.
 
-**Theorem (antichains in graphs with cycles).** Computing a maximum-weight antichain of edges (pairwise mutually unreachable edges maximizing $\sum_{e\in A}w(e)$) in a graph $G$ reduces in $O(|V|+|E|)$ time to the same problem on a DAG $G'=(V',E')$ of linear size, $|V'|\le2|V|+|E|$ and $|E'|\le|V|+2|E|$, hence is polynomial. (This corrects Theorem 7 of the source, which prints the bounds $|V'|\le2|V|$ and $|E'|\le|E|$. The construction subdivides every inter-component edge, so those bounds do not hold for it: on a transitively oriented complete graph on four vertices all six edges join different components and $G'$ has ten vertices and twelve edges.)
+**Theorem (antichains in graphs with cycles).** Computing a maximum-weight antichain of edges (pairwise mutually unreachable edges maximizing $\sum_{e\in A}w(e)$) in a graph $G$ reduces in $O(|V|+|E|)$ time to the same problem on a DAG $G'=(V',E')$ of linear size, $|V'|\le2|V|+|E|$ and $|E'|\le|V|+2|E|$, hence is polynomial. (This corrects Theorem 7 of the source, which prints the bounds $|V'|\le2|V|$ and $|E'|\le|E|$. The construction in the source's proof of Theorem 7 (Appendix B) subdivides every inter-component edge, so those bounds do not hold for it: on a transitively oriented complete graph on four vertices all six edges join different components and $G'$ has ten vertices and twelve edges.)
 
 **Variable fixing.** Let $A=\{e_1,\dots,e_t\}$ be an antichain and $S(e_i)$ a safe edge sequence through $e_i$ (for edge-covering solutions). No $s$-$t$ walk contains two of these sequences, so in every solution they lie in distinct walks, $k\ge t$, and after relabelling $S(e_i)\subseteq W_i$. Hence one may set, for $i\le t$ and $uv\in S(e_i)$,
 
 $$x_{uv,i}=1\ \text{ if $uv$ joins different strongly connected components},\qquad x_{uv,i}\ge S(e_i)(uv)\ \text{ if $uv$ lies inside one},$$
 
-make every variable of an inter-component edge binary, and set $x_{uv,i}=0$ for every edge $uv$ such that $v$ does not reach the first vertex of $S(e_i)$, the last vertex of $S(e_i)$ does not reach $u$, and no two consecutive edges $ab,cd$ of $S(e_i)$ have $b$ reaching $u$ and $v$ reaching $c$.
+make every variable of an inter-component edge binary, and set $x_{uv,i}=0$ for every edge $uv$ not in $S(e_i)$ such that $v$ does not reach the first vertex of $S(e_i)$, the last vertex of $S(e_i)$ does not reach $u$, and no two consecutive edges $ab,cd$ of $S(e_i)$ have $b$ reaching $u$ and $v$ reaching $c$.
 
 ## Depends on
 
@@ -26,4 +26,4 @@ If one walk contained $S(e_i)$ and $S(e_j)$ it would traverse $e_i$ and $e_j$, s
 
 ## Sources
 
-- F. Sena, A. I. Tomescu, "Fast and flexible flow decompositions in general graphs via dominators", arXiv:2511.19153 (2025), <https://doi.org/10.48550/arXiv.2511.19153>. Section 2 (Definition 1), Section 4 (Theorem 7 and the variable-fixing rules), Section 5 (experimental speed-ups) and Appendix A (Lemma 3, Theorem 8).
+- F. Sena, A. I. Tomescu, "Fast and flexible flow decompositions in general graphs via dominators", arXiv:2511.19153 (2025), <https://doi.org/10.48550/arXiv.2511.19153>. Section 2 (Definition 1), Section 4 (Theorem 7 and the variable-fixing rules), Section 5 (experimental speed-ups), Appendix A (Lemma 3, Theorem 8) and Appendix B (proof of Theorem 7).
