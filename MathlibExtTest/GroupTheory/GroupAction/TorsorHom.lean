@@ -16,7 +16,7 @@ import MathlibExt.GroupTheory.GroupAction.TorsorHom
 
 open MulAction
 
-#check @MulAction.nonempty_equiv_iff_commutingHom_eq
+#check @MulAction.exists_equiv_iff_commutingHom_eq
 #check @MulAction.isCancelSMul_of_torsor
 #check @MulAction.isPretransitive_of_torsor
 #check @MulAction.bijective_smul_of_isCancelSMul
@@ -28,7 +28,7 @@ give isomorphic principal homogeneous sets exactly when they are equal. -/
 example {G M : Type} [Group G] [CommGroup M] (ρ σ : G →* M) :
     (∃ e : TorsorOfHom ρ ≃ TorsorOfHom σ, (∀ (g : G) x, e (g • x) = g • e x) ∧
         ∀ (m : M) x, e (m • x) = m • e x) ↔ ρ = σ := by
-  rw [nonempty_equiv_iff_commutingHom_eq, commutingHom_torsorOfHom, commutingHom_torsorOfHom]
+  rw [exists_equiv_iff_commutingHom_eq, commutingHom_torsorOfHom, commutingHom_torsorOfHom]
 
 /-- For a continuous action on a discrete set, the attached homomorphism is continuous. -/
 example {G M X : Type} [Group G] [CommGroup M] [MulAction G X] [MulAction M X]
