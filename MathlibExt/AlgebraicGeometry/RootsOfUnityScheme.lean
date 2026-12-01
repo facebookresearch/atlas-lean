@@ -34,23 +34,23 @@ namespace MathlibExt.AlgebraicGeometry.RootsOfUnityScheme
 open _root_.AlgebraicGeometry _root_.CategoryTheory _root_.CategoryTheory.Limits Polynomial
 open scoped TensorProduct
 
--- The `ℤ`-algebra `ℤ[t]/(tˡ - 1)`.
+/-- The `ℤ`-algebra `ℤ[t]/(tˡ - 1)`. -/
 abbrev rootsOfUnityAlgebra (l : ℕ) : Type := AdjoinRoot (X ^ l - C (1 : ℤ))
 
--- The map `X → Spec ℤ`, through the global sections.
+/-- The map `X → Spec ℤ`, through the global sections. -/
 def toSpecZ (X : Scheme.{0}) : X ⟶ Spec (CommRingCat.of ℤ) :=
   X.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap ℤ Γ(X, ⊤)))
 
--- The map `Spec ℤ[t]/(tˡ - 1) → Spec ℤ`.
+/-- The map `Spec ℤ[t]/(tˡ - 1) → Spec ℤ`. -/
 def specRootsOfUnityAlgebra (l : ℕ) :
     Spec (CommRingCat.of (rootsOfUnityAlgebra l)) ⟶ Spec (CommRingCat.of ℤ) :=
   Spec.map (CommRingCat.ofHom (algebraMap ℤ (rootsOfUnityAlgebra l)))
 
--- The scheme `μ_{l,X} = X ×_ℤ Spec ℤ[t]/(tˡ - 1)` of `l`-th roots of unity over `X`.
+/-- The scheme `μ_{l,X} = X ×_ℤ Spec ℤ[t]/(tˡ - 1)` of `l`-th roots of unity over `X`. -/
 def rootsOfUnityScheme (X : Scheme.{0}) (l : ℕ) : Scheme.{0} :=
   pullback (toSpecZ X) (specRootsOfUnityAlgebra l)
 
--- The projection `μ_{l,X} → X`.
+/-- The projection `μ_{l,X} → X`. -/
 def rootsOfUnitySchemeHom (X : Scheme.{0}) (l : ℕ) : rootsOfUnityScheme X l ⟶ X :=
   pullback.fst _ _
 
