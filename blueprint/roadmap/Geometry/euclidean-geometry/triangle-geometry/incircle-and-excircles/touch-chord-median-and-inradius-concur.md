@@ -10,7 +10,7 @@ Let $N$ be the common point of $DI$ and $EF$, and let the parallel to $BC$ throu
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the incircle, its touch points and the midpoint of a side, defined in its opening.
+None among the graph's pages: the statement uses only the incircle and its center, which it names, and the touch points and the midpoint of a side, which it defines.
 
 ## Proof depends on
 

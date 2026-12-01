@@ -6,7 +6,7 @@ $$
 I = \frac{X + Y}{2}.
 $$
 
-This is Verrier's lemma. It also yields a construction of the mixtilinear incircle: $X$ and $Y$ are the points where the perpendicular to $AI$ at $I$ meets $AB$ and $AC$.
+It also yields a construction of the mixtilinear incircle: $X$ and $Y$ are the points where the perpendicular to $AI$ at $I$ meets $AB$ and $AC$.
 
 ## Proof sketch
 
