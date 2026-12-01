@@ -23,7 +23,8 @@ import Mathlib.Analysis.Matrix.Spectrum
 Let `V` be a real inner product space, `I : V →ₗᵢ[ℝ] V` a linear isometry and `e : ι → V` an
 orthonormal family spanning a subspace `W`. Consider the matrix `A = (⟪I eᵢ, eⱼ⟫)ᵢⱼ`. We prove:
 
-* `Orthonormal.det_inner_map_apply_le_one`: `det A ≤ 1`, for every linear isometry `I`;
+* `Orthonormal.abs_det_inner_map_apply_le_one` and `Orthonormal.det_inner_map_apply_le_one`:
+  `|det A| ≤ 1`, hence `det A ≤ 1`, for every linear isometry `I`;
 * `Orthonormal.det_inner_map_apply_eq_one_iff`: if moreover `I (I v) = -v` (an *orthogonal
   complex structure*), then `det A = 1` if and only if `I eᵢ ∈ W` for every `i`, that is, `W` is a
   complex subspace; `Orthonormal.det_inner_map_apply_eq_one_iff_map_le` states this as
@@ -39,10 +40,10 @@ here.
 
 The proof: `A Aᵀ` is the Gram matrix `G` of the orthogonal projections onto `W` of the `I eᵢ`
 (Parseval in `e`); since `I` is an isometry and projections shorten vectors, `0 ≤ G ≤ 1`, so
-`(det A)² = det G ≤ 1`. Equality forces `G = 1`, so each `I eᵢ` lies in `W`. Conversely, if `I`
-preserves `W` then `A Aᵀ = 1`, and `A` is skew when `I² = -1`, so the hermitian matrix `i A`
-squares to `1`; its eigenvalues are `±1` with sum `tr (i A) = 0`, which fixes the sign
-`det A = 1`.
+`(det A)² = det G ≤ 1`, that is, `|det A| ≤ 1`. Equality forces `G = 1`, so each `I eᵢ` lies in
+`W`. Conversely, if `I` preserves `W` then `A Aᵀ = 1`, and `A` is skew when `I² = -1`, so the
+hermitian matrix `i A` squares to `1`; its eigenvalues are `±1` with sum `tr (i A) = 0`, which
+fixes the sign `det A = 1`.
 
 ## References
 
@@ -156,7 +157,7 @@ private theorem one_sub_gram_posSemidef [Finite ι] [DecidableEq ι] (he : Ortho
     linarith
 
 omit [(Submodule.span ℝ (Set.range e)).HasOrthogonalProjection] in
-/-- The eigenvalues of a matrix `G` with `0 ≤ G ≤ 1` lie in `[0, 1]`. -/
+/-- The eigenvalues of a matrix `G` with `0 ≤ G ≤ 1` are at most `1`. -/
 private theorem eigenvalues_le_one [Fintype ι] [DecidableEq ι] {G : Matrix ι ι ℝ}
     (hG : G.PosSemidef)
     (h1G : ((1 : Matrix ι ι ℝ) - G).PosSemidef) (i : ι) :
@@ -297,16 +298,15 @@ end WirtingerDeterminant
 
 open WirtingerDeterminant
 
-/-- **Wirtinger's inequality** (determinant form). Let `I` be a linear isometry of a real inner
-product space `V` and `e : ι → V` a finite orthonormal family. Then the matrix `(⟪I eᵢ, eⱼ⟫)ᵢⱼ` has
-determinant at most `1`. When `I` is an orthogonal complex structure (`I (I v) = -v`), this is the
-matrix of the fundamental form on the span `W` of `e`, and the bound is the squared form of
-Wirtinger's inequality `|ωᵐ|_W| ≤ m! · vol_W`, where `dim W = 2 m`; the Pfaffian identity
-`ωᵐ|_W = m! · Pf(A) · vol_W` with `Pf(A)² = det A`, which turns this bound into that inequality,
-is not proved here. -/
-theorem Orthonormal.det_inner_map_apply_le_one [Fintype ι] [DecidableEq ι]
+/-- **Wirtinger's inequality (determinant form), absolute value.** Let `I` be a linear isometry of
+a real inner product space `V` and `e : ι → V` a finite orthonormal family. Then the matrix
+`A = (⟪I eᵢ, eⱼ⟫)ᵢⱼ` satisfies `|det A| ≤ 1`.
+
+Source: D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer (2005),
+Exercise 1.2.9 (in the squared form). -/
+theorem Orthonormal.abs_det_inner_map_apply_le_one [Fintype ι] [DecidableEq ι]
     (he : Orthonormal ℝ e) (I : V →ₗᵢ[ℝ] V) :
-    (Matrix.of fun i j => ⟪I (e i), e j⟫_ℝ).det ≤ 1 := by
+    |(Matrix.of fun i j => ⟪I (e i), e j⟫_ℝ).det| ≤ 1 := by
   have : FiniteDimensional ℝ (Submodule.span ℝ (Set.range e)) :=
     FiniteDimensional.span_of_finite ℝ (Set.finite_range e)
   set A : Matrix ι ι ℝ := Matrix.of fun i j => ⟪I (e i), e j⟫_ℝ
@@ -318,14 +318,31 @@ theorem Orthonormal.det_inner_map_apply_le_one [Fintype ι] [DecidableEq ι]
     rw [det_eq_prod hG.isHermitian]
     exact prod_le_one₀ (fun i _ => hG.eigenvalues_nonneg i)
       (fun i _ => eigenvalues_le_one hG (one_sub_gram_posSemidef he I) i)
-  exact le_trans (le_abs_self _) ((sq_le_one_iff_abs_le_one _).mp (hdet_sq ▸ hdetG_le))
+  exact (sq_le_one_iff_abs_le_one _).mp (hdet_sq ▸ hdetG_le)
 
-/-- **The equality case of Wirtinger's inequality** (determinant form). Let `I` be an orthogonal
+/-- **Wirtinger's inequality (determinant form).** Let `I` be a linear isometry of a real inner
+product space `V` and `e : ι → V` a finite orthonormal family. Then the matrix
+`A = (⟪I eᵢ, eⱼ⟫)ᵢⱼ` has determinant at most `1`. When `I` is an orthogonal complex structure
+(`I (I v) = -v`), `A` is the matrix of the fundamental form `ω (v, w) = ⟪I v, w⟫` on the span
+`W` of `e`. If `dim W = 2 m` and `vol_W` is the volume form of `W` for the orientation given by
+`e`, then `ωᵐ|_W = m! · Pf(A) · vol_W` and `Pf(A)² = det A`, so the bound is equivalent to
+Wirtinger's inequality `|ωᵐ|_W| ≤ m! · vol_W`.
+
+Source: D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer (2005),
+Exercise 1.2.9 (in the squared form). -/
+theorem Orthonormal.det_inner_map_apply_le_one [Fintype ι] [DecidableEq ι]
+    (he : Orthonormal ℝ e) (I : V →ₗᵢ[ℝ] V) :
+    (Matrix.of fun i j => ⟪I (e i), e j⟫_ℝ).det ≤ 1 :=
+  le_trans (le_abs_self _) (he.abs_det_inner_map_apply_le_one I)
+
+/-- **The equality case of Wirtinger's inequality (determinant form).** Let `I` be an orthogonal
 complex structure on a real inner product space `V` (a linear isometry with `I (I v) = -v`) and
-`e : ι → V` a finite orthonormal family. Then the matrix
-`(⟪I eᵢ, eⱼ⟫)ᵢⱼ` has determinant `1` if and only if `I` maps every `eᵢ` into the span `W` of `e`,
-that is, `W` is a complex subspace (`I W ⊆ W`; see
-`Orthonormal.det_inner_map_apply_eq_one_iff_map_le`). -/
+`e : ι → V` a finite orthonormal family. Then the matrix `(⟪I eᵢ, eⱼ⟫)ᵢⱼ` has determinant `1` if
+and only if `I` maps every `eᵢ` into the span `W` of `e`, that is, `W` is a complex subspace
+(`I W ⊆ W`; see `Orthonormal.det_inner_map_apply_eq_one_iff_map_le`).
+
+Source: D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer (2005),
+Exercise 1.2.9 (in the squared form). -/
 theorem Orthonormal.det_inner_map_apply_eq_one_iff [Fintype ι] [DecidableEq ι]
     (he : Orthonormal ℝ e) (I : V →ₗᵢ[ℝ] V) (hI : ∀ v, I (I v) = -v) :
     (Matrix.of fun i j => ⟪I (e i), e j⟫_ℝ).det = 1 ↔
@@ -403,10 +420,13 @@ theorem Orthonormal.det_inner_map_apply_eq_one_iff [Fintype ι] [DecidableEq ι]
       exact h1
     exact det_eq_one_of_mul_self_eq_neg_one hskew hAA
 
-/-- **The equality case of Wirtinger's inequality** (determinant form), with the subspace. Let `I`
+/-- **The equality case of Wirtinger's inequality (determinant form), subspace version.** Let `I`
 be an orthogonal complex structure on a real inner product space `V` (a linear isometry with
 `I (I v) = -v`) and `e : ι → V` a finite orthonormal family. Then the determinant of
-`(⟪I eᵢ, eⱼ⟫)ᵢⱼ` is `1` if and only if `I` maps the span of `e` into itself. -/
+`(⟪I eᵢ, eⱼ⟫)ᵢⱼ` is `1` if and only if `I` maps the span of `e` into itself.
+
+Source: D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer (2005),
+Exercise 1.2.9 (in the squared form). -/
 theorem Orthonormal.det_inner_map_apply_eq_one_iff_map_le [Fintype ι] [DecidableEq ι]
     (he : Orthonormal ℝ e) (I : V →ₗᵢ[ℝ] V)
     (hI : ∀ v, I (I v) = -v) :
