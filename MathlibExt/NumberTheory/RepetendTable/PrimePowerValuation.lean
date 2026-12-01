@@ -195,8 +195,6 @@ public theorem pow_modEq_pow_of_modEq_six (p i j b y s : ℕ) (hp : p.Prime) (hj
     (multiplicity_dvd_iff_le (Nat.sub_ne_zero_of_lt hBgt)).mpr (by omega)
   have hperiod : (b : ZMod (p ^ j)) ^ 6 = 1 := (pow_eq_one_iff_dvd_sub hBgt.le).mpr hdivSmall
   rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_pow]
-  have reduce (k : ℕ) : (b : ZMod (p ^ j)) ^ (k % 6) = (b : ZMod (p ^ j)) ^ k := by
-    conv_rhs => rw [← Nat.mod_add_div k 6, pow_add, pow_mul, hperiod, one_pow, mul_one]
-  rw [← reduce y, ← reduce s, show y % 6 = s % 6 from hys]
+  exact pow_eq_pow_of_modEq hys hperiod
 
 end MetaMathlibExt
