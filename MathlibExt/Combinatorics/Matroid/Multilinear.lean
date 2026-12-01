@@ -35,9 +35,12 @@ universe u v
 
 variable {α : Type v} {K : Type u} [Field K]
 
-/-- A multilinear representation of a finite matroid over `K`. The same positive scale is
-used for every subset of the ground set. The ambient space may be taken finite-dimensional,
-since restricting it to the sum over the whole ground set preserves all the smaller sums. -/
+/-- A multilinear representation of a finite matroid `M` over `K` consists of a
+finite-dimensional `K`-vector space, a positive integer scale `c`, and a subspace `Wₑ`
+for each ground-set element `e`. For every subset `S` of the ground set, the sum of the
+subspaces `Wₑ` for `e ∈ S` has dimension `c` times the rank of `S` in `M`.
+The ambient space may be taken finite-dimensional: restricting it to the sum over the
+whole ground set preserves all the smaller sums. -/
 public structure MultilinearRepresentation (K : Type u) [Field K] (M : Matroid α) [M.Finite] where
   /-- Vector space containing the representing subspaces. -/
   V : Type u
@@ -78,8 +81,9 @@ subset sum has dimension divisible by `c`. -/
   0 < c ∧ (∀ i, Module.finrank K (W i) = c) ∧
     ∀ S : Set ι, c ∣ Module.finrank K (⨆ i : S, W i.1 : Submodule K V)
 
-/-- A strict `c`-arrangement representing `M` over `K` has scale `c` and uses subspaces of
-that dimension even at individual ground-set elements. -/
+/-- A finite matroid `M` is representable over `K` as a strict `c`-arrangement if some
+multilinear representation of `M` over `K` has scale `c` and its subspaces form a strict
+`c`-arrangement. In particular, each representing subspace has dimension `c`. -/
 @[expose] public def HasCArrangementRepresentation (K : Type u) [Field K] (M : Matroid α) [M.Finite]
     (c : ℕ) : Prop :=
   ∃ R : MultilinearRepresentation K M, R.scale = c ∧ IsCArrangement c R.space
