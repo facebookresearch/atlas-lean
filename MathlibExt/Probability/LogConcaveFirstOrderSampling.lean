@@ -72,7 +72,10 @@ structure Admissible (V : Point d → ℝ) : Prop where
     ‖v‖ ^ 2 ≤ inner ℝ v (fderiv ℝ (gradient V) x v) ∧
     inner ℝ v (fderiv ℝ (gradient V) x v) ≤ 2 * ‖v‖ ^ 2
 
-/-- Euclidean volume tilted by `-V`, with density proportional to $e^{-V(x)}$. -/
+/-- Euclidean volume tilted by `-V`. If `x ↦ Real.exp (-V x)` is integrable with respect to
+volume, the tilt is the probability measure with density proportional to $e^{-V(x)}$. This
+applies to every admissible potential. If the exponential is not integrable, the tilt is the
+zero measure. -/
 abbrev gibbsMeasure (V : Point d → ℝ) : Measure (Point d) :=
   Measure.tilted volume (fun x ↦ -V x)
 
