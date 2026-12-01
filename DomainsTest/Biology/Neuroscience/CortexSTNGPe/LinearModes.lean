@@ -76,11 +76,15 @@ private theorem corrected_quartic (z : ℂ) :
   simp only [matrix_at_one]
   norm_num [circuit]
 
-private theorem feedforward_independent (b : ℂ) : (circuitMatrix (5 / 4) (3 / 7) (-2) b 2 (-1) (-3) 4).det =
-    6558613 / 614656 := by rw [det_circuitMatrix]; norm_num
+private theorem feedforward_independent (b : ℂ) :
+    (circuitMatrix (5 / 4) (3 / 7) (-2) b 2 (-1) (-3) 4).det = 6558613 / 614656 := by
+  rw [det_circuitMatrix]
+  norm_num
 
-private theorem printed_constant_fails : (characteristicMatrix (circuit (Real.sqrt 12) (by positivity)) (fun _ => 1) 0 0).det ≠
-    54 := by rw [corrected_quartic]; norm_num
+private theorem printed_constant_fails :
+    (characteristicMatrix (circuit (Real.sqrt 12) (by positivity)) (fun _ => 1) 0 0).det ≠ 54 := by
+  rw [corrected_quartic]
+  norm_num
 
 private theorem threshold_excluded : ¬ ∃ ω > 0, ∃ T ≥ 0, corticalFactor 1 (-1) ω T = 0 := by
   rw [exists_cortical_frequency_iff (by norm_num) (by norm_num)]
@@ -93,7 +97,8 @@ private theorem near_threshold :
   refine ⟨by norm_num, 0, ?_⟩
   norm_num
 
-private theorem printed_phase_fails : corticalFactor 1 (-(5 / 4)) (1 / 2) (Real.arcsin (4 / 5)) ≠ 0 := by
+private theorem printed_phase_fails :
+    corticalFactor 1 (-(5 / 4)) (1 / 2) (Real.arcsin (4 / 5)) ≠ 0 := by
   intro h
   obtain ⟨_, j, hj⟩ := (cortical_root_iff (by norm_num) (by norm_num) (by norm_num)
     (Real.arcsin_nonneg.mpr (by norm_num))).1 h
