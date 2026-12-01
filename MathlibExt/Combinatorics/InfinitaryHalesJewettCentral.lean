@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.InfinitaryHalesJewett
 import Mathlib.Combinatorics.HalesJewett
-import Mathlib.Combinatorics.Hindman
 import Mathlib.Topology.Algebra.Semigroup
 import MathlibExt.Combinatorics.PartitionRegularUltrafilter
 
