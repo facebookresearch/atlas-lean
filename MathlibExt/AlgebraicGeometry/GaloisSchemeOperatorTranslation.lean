@@ -54,8 +54,10 @@ lemma specσ_comp_fieldMap : specσ ≫ fieldMap k K = fieldMap k K := by
   ext x
   exact σ.commutes x
 
-/-- The conjugate `σb` of a `K`-point `b` of `A_K`: its `A`-component is `Spec σ` followed by
-the `A`-component of `b`. -/
+/-- **The Galois conjugate of a point.** Let `A` be an abelian scheme over a field `k`, `K/k` a
+field extension and `σ ∈ Aut(K/k)`. The conjugate `σb` of a `K`-point `b` of `A_K = A ×_k K`: its
+`A`-component is `Spec σ` followed by the `A`-component of `b`, and its `Spec K`-component is the
+identity. -/
 def galoisConjugatePoint (b : 𝟙_ (Over (Spec (.of K))) ⟶ AK) : 𝟙_ (Over (Spec (.of K))) ⟶ AK :=
   Over.homMk (pullback.lift (specσ ≫ b.left ≫ fstA) (𝟙 _) (by
     have hb : b.left ≫ sndA = 𝟙 _ := Over.w b
@@ -65,7 +67,9 @@ def galoisConjugatePoint (b : 𝟙_ (Over (Spec (.of K))) ⟶ AK) : 𝟙_ (Over 
       ((specσ_comp_fieldMap K σ).trans (Category.id_comp _).symm)))
     (pullback.lift_snd _ _ _)
 
-/-- `α = id × Spec σ` as an endomorphism of `A_K` over `Spec k`. -/
+/-- **The Galois operator over `Spec k`.** Let `A` be an abelian scheme over a field `k`, `K/k` a
+field extension and `σ ∈ Aut(K/k)`. This is the endomorphism `α = id_A × Spec σ` of
+`A_K = A ×_k K`, as a morphism over `Spec k`. -/
 def galoisSchemeOperatorOver :
     (Over.map (fieldMap k K)).obj AK ⟶ (Over.map (fieldMap k K)).obj AK :=
   Over.homMk (galoisSchemeOperator A.model K σ)
