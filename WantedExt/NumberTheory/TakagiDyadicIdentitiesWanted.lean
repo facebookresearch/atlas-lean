@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.TakagiDNodeOddSuccessor
 public import MathlibExt.NumberTheory.TakagiDNodeSuccessor
 public import MathlibExt.NumberTheory.TakagiDNodeLevelPred
 public import MathlibExt.NumberTheory.TakagiDyadicDigitWeights
+public import MathlibExt.NumberTheory.TakagiDNodeDigitWeight
 public import MathlibExt.NumberTheory.TakagiDNodeDyadicValue
 public import MathlibExt.NumberTheory.TakagiDyadicIdentities
 public import MathlibExt.NumberTheory.TakagiDyadicLevelSum
@@ -58,40 +59,6 @@ Source: Laura Monroe, *Takagi Function Identities on Dyadic Rationals*, Journal 
 Sequences 27 (2024), Article 24.2.7, Lemma 18 (`jis-2024-24.2.7-lem-18`). -/
 public theorem_wanted dcDNodes_two_pow_succ_sub (k r : ℕ) (hr : r ≤ 2 ^ k) :
     dcDNodes (2 ^ (k + 1) - r) = dcDNodes (2 ^ k + r)
-
-/-- **Binary-digit formula for the divide-and-conquer D-node count.** Let $\delta$ be the
-divide-and-conquer D-node count and let $s_1(m)$ be the number of ones in the binary expansion
-of $m$. For every integer $n > 0$, let $k = \lfloor \log_2 n \rfloor$ and let $n_j$ be the binary
-digit of $n$ at $2^j$. Then
-$$\delta(n) = \sum_{i=0}^{k-1} 2^i n_i \Big(k - i - 2 \sum_{j=i}^{k} n_j + 4\Big),$$
-and also
-$$\delta(n) = \sum_{i=0}^{k-1} 2^i n_i \Big(k - i - 2\, s_1(\lfloor n / 2^i \rfloor) + 4\Big).$$
-
-The printed inner sum $\sum_{j=i}^k n_i$ is read as $\sum_{j=i}^k n_j$.
-
-Source: Laura Monroe, *Takagi Function Identities on Dyadic Rationals*, Journal of Integer
-Sequences 27 (2024), Article 24.2.7, Theorem 22 (`jis-2024-24.2.7-thm-22`). -/
-public theorem_wanted dcDNodes_eq_sum_digit_weight (n : ℕ) (hn : 0 < n) :
-    (dcDNodes n : ℤ) =
-        ∑ i ∈ range (Nat.log 2 n),
-          2 ^ i * ((n / 2 ^ i % 2 : ℕ) : ℤ) *
-            ((Nat.log 2 n : ℤ) - i - 2 * ∑ j ∈ Icc i (Nat.log 2 n), ((n / 2 ^ j % 2 : ℕ) : ℤ) + 4) ∧
-      (dcDNodes n : ℤ) =
-        ∑ i ∈ range (Nat.log 2 n),
-          2 ^ i * ((n / 2 ^ i % 2 : ℕ) : ℤ) *
-            ((Nat.log 2 n : ℤ) - i - 2 * (Nat.digits 2 (n / 2 ^ i)).sum + 4)
-
-/-- **Consecutive Takagi values at dyadic rationals.** Let $k$ and $r$ be natural numbers with
-$r < 2^k$ and put $n = 2^k + r$. Write $\tau(m, k-1)$ for the Takagi value of the dyadic
-presentation $m/2^k$, and $s_1(n)$ for the number of ones in the binary expansion of $n$. Then
-$\tau(r+1, k-1) = \tau(r, k-1) + (k - 2 s_1(n) + 2)/2^k$.
-
-Source: Laura Monroe, *Takagi Function Identities on Dyadic Rationals*, Journal of Integer
-Sequences 27 (2024), Article 24.2.7, Theorem 26 (`jis-2024-24.2.7-thm-26`). -/
-public theorem_wanted takagi_dyadic_succ (k r : ℕ) (hr : r < 2 ^ k) :
-    takagiNewdef (r + 1) ((k : ℤ) - 1) =
-      takagiNewdef r ((k : ℤ) - 1) +
-        ((k : ℝ) - 2 * (Nat.digits 2 (2 ^ k + r)).sum + 2) / 2 ^ k
 
 /-- **Trollope's formula via the Takagi function.** For a natural number $m$, write $s_1(m)$ for
 the sum of the binary digits of $m$ and $S_1(m) = \sum_{i=0}^{m-1} s_1(i)$. Let $k$ and $r$ be

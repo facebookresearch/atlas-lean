@@ -42,5 +42,6 @@ satisfies it; they do not need a smallest $d$ to exist.
 ## Depends on
 
 - [Semi-metric](semi-metric.md)
+- [Open ball of a semi-metric](open-ball-of-a-semi-metric.md)
 - [Cardinality of a finite set](../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
 - [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
