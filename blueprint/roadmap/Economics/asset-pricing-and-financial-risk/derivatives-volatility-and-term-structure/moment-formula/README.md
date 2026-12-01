@@ -11,9 +11,8 @@ assumed beyond the forward measure.
 
 Out-of-the-money call prices decay like $K^{-p}$ when $S_T$ has a moment of order $1 + p$, while the Black–Scholes price
 with total variance $\beta|x|$ decays like $e^{-x f_-(\beta)/2}$ with $f_-(\beta) = 1/\beta + \beta/4 - 1$. Comparing the two
-rates gives the slope, and spanning the power payoff $S_T^{1+p}$ by calls gives the converse. In particular the implied
-volatility cannot grow faster than $\sqrt{2|x|/T}$ in the wings, the slope is $0$ exactly when all moments exist, and the
-formula turns tail slopes observed in option data into moment conditions on models.
+rates gives the slope, and spanning the power payoff $S_T^{1+p}$ by calls gives the converse. The formula turns tail slopes
+observed in option data into moment conditions on models.
 
 ## Statements
 

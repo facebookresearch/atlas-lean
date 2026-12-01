@@ -11,7 +11,7 @@ dY_t = \kappa(\theta - Y_t)\,dt + \sigma\sqrt{Y_t}\,dZ_t,\quad Y_0 = y_0 > 0,
 $$
 
 with parameters $\kappa > 0$, $\theta > 0$, $\sigma > 0$ and $|\rho| < 1$, together with the assumption $\kappa > \rho\sigma$.
-A Heston model with these parameters consists of a continuous adapted process $Y \ge 0$ satisfying the variance equation almost surely for every $t$, with the integral against $Z$ a stochastic integral against a continuous local martingale, together with $X$ defined by the first equation. This page asserts no existence: the source states that the variance equation has a unique strong solution and that it is nonnegative. Write $S_0 = e^{x_0}$ and $\bar\rho = \sqrt{1 - \rho^2}$.
+A Heston model with these parameters consists of a continuous adapted process $Y \ge 0$ satisfying the variance equation almost surely for every $t$, with the integral against $Z$ a stochastic integral against a continuous local martingale, together with $X$ defined by the first equation. This page asserts no existence: the source discusses existence, uniqueness and nonnegativity of solutions of the variance equation, and this page states no such result. Write $S_0 = e^{x_0}$ and $\bar\rho = \sqrt{1 - \rho^2}$.
 
 ## Depends on
 

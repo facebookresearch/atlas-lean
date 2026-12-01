@@ -5,7 +5,7 @@ variable on a probability space with measure $P$ (the $T$-forward measure, expec
 $0 < F_0 := E[S_T] < \infty$. Call and put prices are $C(K) = B_0E(S_T - K)^{+}$ and $P(K) = B_0E(K - S_T)^{+}$ for
 $K > 0$. For log-moneyness $x = \log(K/F_0)$ let $V(x)$ be the
 [implied total variance](../implied-total-variance/implied-total-variance.md) of the normalized call price $C(F_0e^{x})/(B_0F_0)$ at log-moneyness $x$;
-then $V(x) = T\,I(x)^2$, where $I(x)$ is the Black implied volatility of the call (equivalently of the put) with strike
+then $V(x) = T\,I(x)^2$, where $I(x)$ is the Black implied volatility of the call with strike
 $F_0e^{x}$ and maturity $T$.
 
 Let $\tilde p = \sup\{p : E[S_T^{1+p}] < \infty\}$ and $\beta_R = \limsup_{x \to \infty} V(x)/|x|$. Then
