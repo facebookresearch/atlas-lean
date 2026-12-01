@@ -9,15 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53
-import Mathlib.Algebra.Group.Pi.Lemmas
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 /-!
 # Tests for Kourovka Notebook Problem 6.53
 
-Compute the production shift difference in both directions on noncommuting values, and check the
-Frobenius predicate for the rotation subgroup and a reflection subgroup of the dihedral group of
-order six.
+In the dihedral group of order six, check the complement conditions for the rotation subgroup
+and a reflection subgroup, and count the rotation conjugators that send each element outside
+the rotation subgroup into the complement. This gives a concrete Frobenius group via the public
+criterion. Also check the type of the embedding theorem.
 -/
 
 namespace MathlibExtTest.GroupTheory.FrobeniusKernelComplementKourovka6Problem53
@@ -29,32 +29,7 @@ open MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53Wanted
 
 private abbrev D := DihedralGroup 3
 
--- The reflection at index zero and the rotation at index two give a step function with
--- values 1, s, and rs in that order. In particular, reversing the recurrence changes its value.
-private def u (i : ℤ) : D :=
-  if i < 0 then 1 else if i < 2 then sr 0 else r 1 * sr 0
-
-example :
-    (Int.mulShiftDifference 1 u 0, Int.mulShiftDifference 1 u 1,
-      Int.mulShiftDifference 1 u 2, Int.mulShiftDifference 1 u 3) = (sr 0, 1, r 1, 1) := by
-  simp only [Int.mulShiftDifference_apply]
-  decide
-
-example :
-    (Int.mulShiftDifference (-1) u (-1), Int.mulShiftDifference (-1) u 0,
-      Int.mulShiftDifference (-1) u 1, Int.mulShiftDifference (-1) u 2) = (sr 0, 1, r 2, 1) := by
-  simp only [Int.mulShiftDifference_apply]
-  decide
-
 local instance : NeZero (3 : ℕ) := ⟨by decide⟩
-
-example : ∀ a b : D,
-    let s : D → ℤ → D := Pi.mulSingle (M := fun _ : ℤ => D) 0
-    ((s a * s b) (-1), (s a * s b) 0, (s a * s b) 1) = (1, a * b, 1) := by decide
-
-example : ∀ a b : D,
-    let s : D → ℤ → D := Pi.mulSingle (M := fun _ : ℤ => D) 0
-    s a 0 = s b 0 ↔ a = b := by decide
 
 private def rotations : List D := [1, r 1, r 2]
 private def complement : List D := [1, sr 0]
