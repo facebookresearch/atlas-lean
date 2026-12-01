@@ -31,8 +31,10 @@ empty prime-factor set is `0`.
 
 namespace MathlibExt.NumberTheory.ConsecutiveLargestPrimeFactorsErdosProblem649Wanted
 
-/-- Erdős Problem 649, as posed: for any two distinct primes `p, q` there is a natural number `n`
-with `P(n) = p` and `P(n + 1) = q`. -/
+/-- Erdős Problem 649 restricted to distinct primes: for any two distinct primes `p, q`
+there is a natural number `n` with `P(n) = p` and `P(n + 1) = q`, where `P(m)` is the largest
+prime factor of `m` (`0` if `m ≤ 1`). The source asks about any two primes; a common prime
+cannot divide both `n` and `n + 1`. -/
 def consecutiveLargestPrimeFactors : Prop :=
   ∀ p q : ℕ, p.Prime → q.Prime → p ≠ q →
     ∃ n : ℕ, n.primeFactors.sup id = p ∧ (n + 1).primeFactors.sup id = q
