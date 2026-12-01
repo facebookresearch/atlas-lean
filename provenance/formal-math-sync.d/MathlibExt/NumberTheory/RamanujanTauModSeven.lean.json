@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/RamanujanTauModSeven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "33ce68fe839ae40dce74d110db0a34a5cc3576105344e3a6948957e43a7df8e2", "rationale": "Move the statement and docstring of `ramanujanTau_succ_modEq_triangular_sum_seven` from WantedExt/NumberTheory/GeneralizedTauRegularPartitionWanted.lean and prove the congruence via Jacobi’s cube identity."}
+  ]
+}
