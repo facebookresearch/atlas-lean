@@ -38,18 +38,26 @@ private abbrev μ := volume.restrict (Icc (0 : ℝ) 1)
 product norm is the maximum of the two component `L²` norms. -/
 public abbrev Profiles := Fin 2 → L2UnitInterval
 
-/-- The Green kernel in the connection-probability convention of equation (3). -/
-public theorem greensKernel_eq_min_sub (x y : ℝ) : greensKernel x y = min x y - x * y := by
+/-- For all real `x` and `y`, `greensKernel x y = min x y - x * y`. On `[0,1]` this
+identifies the Dirichlet Green kernel with the spatial factor in the connection probability.
+
+Source: Ebsch and Rosenbaum (2020), Eq. (3), <https://doi.org/10.1186/s13408-020-00085-w>. -/
+private theorem greensKernel_eq_min_sub (x y : ℝ) : greensKernel x y = min x y - x * y := by
   rcases le_total x y with h | h
   · rw [greensKernel, min_eq_left h, max_eq_right h]
     ring
   · rw [greensKernel, min_eq_right h, max_eq_left h]
     ring
 
-/-- The effective population weights in equation (7): the first index is postsynaptic.
-For connection probabilities, `12 * p a b * greensKernel x y` must belong to `[0,1]` on
-the unit square; for E/I populations `j` has positive first and negative second column,
-and `q` gives positive presynaptic fractions summing to one. -/
+/-- The effective weight from presynaptic population `b` to postsynaptic population `a` is
+`weights p j q a b = 12 * p a b * j a b * q b`. The formula accepts arbitrary real inputs.
+In the model, `p a b` is the spatial mean connection probability; the connection probability
+at `(x,y)` is `12 * p a b * (min x y - x*y)` and must lie in `[0,1]` on the unit square.
+The synaptic strength `j a b` is positive in the excitatory column and negative in the
+inhibitory column, and the two positive population fractions `q b` sum to one.
+
+Source: Ebsch and Rosenbaum (2020), Eqs. (2), (3), (7),
+<https://doi.org/10.1186/s13408-020-00085-w>. -/
 @[expose] public def weights (p j : Matrix (Fin 2) (Fin 2) ℝ) (q : Fin 2 → ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ := fun a b => 12 * p a b * j a b * q b
 
@@ -112,8 +120,12 @@ public theorem recurrent_ae (A : Matrix (Fin 2) (Fin 2) ℝ) (r : Profiles) (a :
   simpa only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, h₀, h₁, e₀, e₁,
     Fin.sum_univ_two, greensKernel_eq_min_sub] using hx
 
-/-- Equation (5) as a mean-field model: for network size `N`, scale the recurrent and
-external input by `√N`. No microscopic spike statistics are assumed. -/
+/-- For natural size `N`, external drive `F` and rate profile `r`, the two-population
+mean-field current is `meanCurrent N A F r = √N • (recurrent A r + F)`. Here `recurrent A`
+is the Green integral with population weights `A` on `[0,1]`; equality is in the pair of
+real `L²` spaces. This defines a mean-field quantity, not a limit of spike trains.
+
+Source: Ebsch and Rosenbaum (2020), Eq. (5), <https://doi.org/10.1186/s13408-020-00085-w>. -/
 @[expose] public def meanCurrent (N : ℕ) (A : Matrix (Fin 2) (Fin 2) ℝ) (F r : Profiles) :
     Profiles := Real.sqrt N • (recurrent A r + F)
 
@@ -143,7 +155,12 @@ public theorem balance_of_bounded_current (A : Matrix (Fin 2) (Fin 2) ℝ) (F : 
 @[expose] public def sineProfile (R : Fin 2 → ℝ) : Profiles :=
   fun a => (R a / Real.sqrt 2) • sineHilbertBasis 1
 
-/-- The unnormalized sinusoidal representative of each `L²` component on `[0,1]`. -/
+/-- For any real amplitudes `R` and either population `a`, the `L²` component satisfies
+`sineProfile R a x = R a * sin (π*x)` for Lebesgue-almost every `x ∈ [0,1]`. The amplitude
+multiplies the unnormalized sine, not the unit-norm function `√2 * sin (π*x)`.
+
+Source: Ebsch and Rosenbaum (2020), Eqs. (14)–(15), <https://doi.org/10.1186/s13408-020-00085-w>.
+-/
 public theorem sineProfile_ae (R : Fin 2 → ℝ) (a : Fin 2) :
     ⇑(sineProfile R a) =ᵐ[volume.restrict (Icc (0 : ℝ) 1)]
       fun x => R a * Real.sin (Real.pi * x) := by
@@ -190,14 +207,24 @@ private theorem sineProfile_injective : Function.Injective sineProfile := by
   have he := smul_left_injective ℝ hb (congrFun h a)
   exact (div_left_inj₀ (by positivity : Real.sqrt 2 ≠ 0)).mp he
 
-/-- The first-mode coefficient matrix at correction scale `ε`, for gain vector `g`.
-In the rate model the gains are positive and `ε = 1/√N`; `ε = 0` describes balance. -/
+/-- For a real two-population weight matrix `A`, gains `g` and scale `ε`, the first-mode
+matrix is `modeMatrix A g ε = (ε * π²) • D - A`, where `D` is diagonal with entries
+`(g a)⁻¹`. This formula accepts all real gains, with `0⁻¹ = 0`. In the firing-rate model
+both gains are strictly positive and `ε = 1/√N` for `N > 0`; `ε = 0` gives `-A`.
+
+Source: Ebsch and Rosenbaum (2020), Eq. (15), <https://doi.org/10.1186/s13408-020-00085-w>. -/
 @[expose] public def modeMatrix (A : Matrix (Fin 2) (Fin 2) ℝ) (g : Fin 2 → ℝ) (ε : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ := (ε * Real.pi ^ 2) • diagonal (fun a => (g a)⁻¹) - A
 
-/-- For sinusoidal input and rates, the linear Green closure is equivalent to one
-matrix equation. This algebraic identity applies also to signed amplitudes; for positive
-gains `g`, the diagonal factors are the inverse gains. -/
+/-- Let `r(x) = R sin(πx)` and `F(x) = f sin(πx)` on `[0,1]`, with real two-population
+amplitudes `R` and `f`. Write `W` for the Green integral with weight matrix `A` and `D` for
+the diagonal matrix with entries `(g a)⁻¹`. Then `W r + F = ε D r` in `L²` if and only if
+`(ε π² D - A) R = π² f`. The equivalence needs no invertibility or positivity: division
+by zero is zero. In the active firing-rate closure both gains must be strictly positive;
+the algebraic equivalence alone does not make a signed solution a firing rate.
+
+Source: Ebsch and Rosenbaum (2020), Eqs. (10), (15),
+<https://doi.org/10.1186/s13408-020-00085-w>. -/
 public theorem sine_closure_iff (A : Matrix (Fin 2) (Fin 2) ℝ) (g R f : Fin 2 → ℝ) (ε : ℝ) :
     recurrent A (sineProfile R) + sineProfile f = (fun a => (ε / g a) • sineProfile R a) ↔
       modeMatrix A g ε *ᵥ R = Real.pi ^ 2 • f := by
@@ -219,8 +246,14 @@ public theorem sine_closure_iff (A : Matrix (Fin 2) (Fin 2) ℝ) (g R f : Fin 2 
   rw [inv_mul_eq_div, ← eq_sub_iff_add_eq, div_eq_iff (by positivity : Real.pi ^ 2 ≠ 0)]
   constructor <;> intro h <;> linear_combination -h
 
-/-- The raw rectified equation permits any real gains; equality is almost everywhere.
-The firing-rate model requires every population gain to be strictly positive. -/
+/-- `Rectified N A F r g` means that for each of the two populations `a` and Lebesgue-almost
+every `x ∈ [0,1]`, `r a x = g a * max (I a x) 0`, where `I = √N • (recurrent A r + F)`
+is the mean-field current for weights `A`, external drive `F` and profiles `r`. The raw
+predicate permits any real gains; its firing-rate interpretation requires `g a > 0` for
+both populations. Strictly positive rates are not required for rectification.
+
+Source: Ebsch and Rosenbaum (2020), rectified gain law preceding Eq. (10),
+<https://doi.org/10.1186/s13408-020-00085-w>. -/
 @[expose] public def Rectified (N : ℕ) (A : Matrix (Fin 2) (Fin 2) ℝ) (F r : Profiles)
     (g : Fin 2 → ℝ) : Prop := ∀ a, ∀ᵐ x ∂volume.restrict (Icc (0 : ℝ) 1),
       r a x = g a * max (meanCurrent N A F r a x) 0
@@ -298,9 +331,14 @@ private lemma solve_iff (B : Matrix (Fin 2) (Fin 2) ℝ) (R b : Fin 2 → ℝ) (
   · rintro rfl
     rw [mulVec_mulVec, mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr h), one_mulVec]
 
-/-- At any nonresonant first-mode scale, the signed linear closure with sinusoidal drive
-has exactly the displayed amplitudes within the first-mode ansatz. No assertion is made
-about other modes or the sign of these amplitudes. -/
+/-- On `[0,1]` take signed profiles `r(x) = R sin(πx)` and drive `F(x) = f sin(πx)`.
+Let `W` be the Green integral with population weights `A`, let `D` be diagonal with
+entries `(g a)⁻¹`, and put `M = ε π² D - A`. If `det M ≠ 0`, then `W r + F = ε D r`
+in `L²` if and only if `R = M⁻¹ (π² f)`. This first-mode statement allows arbitrary real
+gains with `0⁻¹ = 0`. The finite-size firing-rate interpretation uses strictly positive
+gains and `ε = 1/√N` for `N > 0`; the formula alone does not imply nonnegative rates.
+
+Source: Ebsch and Rosenbaum (2020), Eq. (15), <https://doi.org/10.1186/s13408-020-00085-w>. -/
 public theorem nonresonant_sine_closure (A : Matrix (Fin 2) (Fin 2) ℝ) (g R f : Fin 2 → ℝ)
     (ε : ℝ) (h : (modeMatrix A g ε).det ≠ 0) :
     recurrent A (sineProfile R) + sineProfile f = (fun a => (ε / g a) • sineProfile R a) ↔
