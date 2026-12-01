@@ -19,9 +19,10 @@ import Mathlib.Tactic.Ring
 # A counterexample to the Forsgård–Shapiro parity bound
 
 Multiplying the published degree-15 counterexample by `720720` gives
-`(X + 1)^13 (38 X² - 89 X + 83)`. The coefficients are positive and the differences
-at indices `8`, `9`, and `10` are negative. Thus at most thirteen indices contribute
-at most twelve consecutive pairs, whereas `-1` has multiplicity at least thirteen.
+`(X + 1)^13 (38 X² - 89 X + 83)`. Its coefficients are positive, and the only negative
+coefficient differences are at indices `8`, `9`, and `10`. The remaining indices undergo
+eleven parity changes. The quadratic factor is positive on the real line, so the roots
+are thirteen copies of `-1`.
 
 ## References
 
@@ -89,6 +90,10 @@ private theorem natDegree_counterexample : counterexample.natDegree = 15 := by
     norm_num [coeff_counterexample, Nat.choose]
 
 /--
+The checked counterexample is the positive rescaling `720720 Q_15`. Lean computes eleven
+parity changes and thirteen real roots counted with multiplicity for this rescaling. The
+higher-degree family below is a result of the cited paper, not part of this formalization.
+
 Resolved false: Katkova, Shapiro and Vishnyakova's polynomial `Q_15 = (x + 1)^13 (19 x² / 360360 -
 89 x / 720720 + 83 / 720720)` has positive coefficients and 13 real zeros counted with multiplicity
 (the quadratic factor has negative discriminant), while the indices 8, 9, 10 have `c_k < 0`, so
@@ -108,40 +113,41 @@ public theorem forsgardShapiroParityBound_refuted : ¬ forsgardShapiroParityBoun
     intro k hk
     rw [natDegree_counterexample] at hk
     interval_cases k <;> norm_num [coeff_counterexample, Nat.choose]
-  have hn8 : coeffDifference counterexample 8 < 0 := by
-    norm_num [coeffDifference, coeff_counterexample, Nat.choose]
-  have hn9 : coeffDifference counterexample 9 < 0 := by
-    norm_num [coeffDifference, coeff_counterexample, Nat.choose]
-  have hn10 : coeffDifference counterexample 10 < 0 := by
-    norm_num [coeffDifference, coeff_counterexample, Nat.choose]
-  let good := (Finset.range 16).filter fun k => 0 ≤ coeffDifference counterexample k
-  have hsub : good ⊆ Finset.range 16 \ {8, 9, 10} := by
-    intro k hk
-    obtain ⟨hk, hsign⟩ := Finset.mem_filter.mp hk
-    refine Finset.mem_sdiff.mpr ⟨hk, ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    rintro (rfl | rfl | rfl) <;> linarith
-  have hlen : (nonnegDifferenceIndices counterexample).length ≤ 13 := by
-    rw [nonnegDifferenceIndices, natDegree_counterexample]
-    change (good.sort (· ≤ ·)).length ≤ 13
-    rw [Finset.length_sort]
-    exact (Finset.card_le_card hsub).trans (by decide)
-  have hupper : parityChanges counterexample ≤ 12 := by
+  have good : ((Finset.range 16).filter fun k => 0 ≤ coeffDifference counterexample k) =
+      ({0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15} : Finset ℕ) := by
+    ext k
+    by_cases hk : k < 16
+    · interval_cases k <;> norm_num [Finset.mem_filter, coeffDifference,
+        coeff_counterexample, Nat.choose]
+    · have hmiss : k ∉ ({0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15} : Finset ℕ) := by
+        simp only [Finset.mem_insert, Finset.mem_singleton]
+        omega
+      simp [Finset.mem_filter, hk, hmiss]
+  have hparity : parityChanges counterexample = 11 := by
     unfold parityChanges
     dsimp only
-    refine (List.length_filter_le _ _).trans ?_
-    rw [List.length_zip, List.length_tail]
-    omega
+    rw [nonnegDifferenceIndices, natDegree_counterexample, good]
+    let indices : List ℕ := [0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15]
+    have hset : indices.toFinset = ({0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15} : Finset ℕ) := by
+      decide
+    have hsort : indices.toFinset.sort (· ≤ ·) = indices :=
+      (List.toFinset_sort (· ≤ ·) (by decide)).mpr (by decide)
+    rw [← hset, hsort]
+    decide
+  have hqpos (x : ℝ) : 0 < quadratic.eval x := by
+    simp only [quadratic, eval_add, eval_sub, eval_mul, eval_pow, eval_C, eval_X]
+    nlinarith [sq_nonneg (76 * x - 89)]
   have hq : quadratic ≠ 0 := by
     intro hzero
-    have hv := congrArg (eval (0 : ℝ)) hzero
-    norm_num [quadratic] at hv
+    simpa [hzero] using hqpos 0
+  have hqroots : quadratic.roots = 0 :=
+    (roots_eq_zero_iff_not_isRoot hq).mpr fun x hx => (ne_of_gt (hqpos x)) hx
   have hl : linear ≠ 0 := X_add_C_ne_zero 1
-  have hlower : 13 ≤ counterexample.roots.card := by
-    change 13 ≤ (linear ^ 13 * quadratic).roots.card
+  have hroots : counterexample.roots.card = 13 := by
+    change (linear ^ 13 * quadratic).roots.card = 13
     have hr : linear.roots = {(-1 : ℝ)} := roots_X_add_C 1
-    rw [roots_mul (mul_ne_zero (pow_ne_zero _ hl) hq), roots_pow, hr]
-    simp [Multiset.card_add]
+    rw [roots_mul (mul_ne_zero (pow_ne_zero _ hl) hq), roots_pow, hr, hqroots]
+    simp
   have claimed := h counterexample positive
   omega
 
