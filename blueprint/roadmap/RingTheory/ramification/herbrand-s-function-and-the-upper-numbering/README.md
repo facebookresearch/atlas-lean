@@ -40,10 +40,10 @@ $P_K$ for $v > 0$: at each finite level $\operatorname{Gal}(L'/K)^v$ lies in $G_
 $v > 0$.
 
 Sources: J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
-archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>, §1.3.3,
+archived at [Theory of p-adic Galois Representations](http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf), §1.3.3,
 pp. 25–28, and §1.3.4, pp. 28–29; H. Darmon, F. Diamond and R. Taylor, "Fermat's Last Theorem", in *Current
 Developments in Mathematics, 1995*, International Press, 1995, §2.1, pp. 50–51 of the authors' text at
-<https://www.math.mcgill.ca/darmon/pub/Articles/Expository/05.DDT/paper.pdf>.
+[Fermat's Last Theorem](https://www.math.mcgill.ca/darmon/pub/Articles/Expository/05.DDT/paper.pdf).
 
 - [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md)
 - [The Herbrand function through i_G](the-herbrand-function-through-i-g.md)
