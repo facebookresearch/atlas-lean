@@ -32,6 +32,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Data.Set.Card
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.Probability.Distributions.SetBernoulli
+public import MathlibExt.GroupTheory.AmenableGroup
 
 /-!
 # Independent bond percolation with separate edge labels
@@ -50,6 +51,17 @@ requiring a measurability hypothesis. No event measurability theorem, identifica
 coupling's marginals with the bond law, or phase-transition theorem is asserted here.
 
 ## References
+
+* I. Benjamini and O. Schramm, *Percolation beyond ℤᵈ, many questions and a few answers*,
+  Electron. Commun. Probab. **1** (1996), 71–82, §2: the existence and uniqueness thresholds
+  and finite-set vertex expansion. <https://doi.org/10.1214/ECP.v1-978>
+* T. Hutchcroft, *Percolation on hyperbolic graphs*, Geom. Funct. Anal. **29** (2019), 766–810:
+  the two-point matrix and its `ℓ²` boundedness threshold.
+  <https://doi.org/10.1007/s00039-019-00498-0>
+* E. Følner, *On groups with full Banach mean value*, Math. Scand. **3** (1955), 243–254:
+  the Følner criterion for amenability. <https://doi.org/10.7146/math.scand.a-10442>
+
+Adapted formalizations:
 
 * OpenAI, [CriticalPercolation.lean, lines 8–48][critical].
 * OpenAI, [BenjaminiSchramm.lean, lines 12–88][bs-model] and [99–176][bs-geometry].
@@ -207,6 +219,14 @@ def HasKernel (p : unitInterval) (T : ComplexL2 V →L[ℂ] ComplexL2 V) : Prop 
   classical
   exact ∀ x y, (T (lp.single 2 y (1 : ℂ))) x = (G.twoPoint p x y : ℂ)
 
+/-- The two-point kernel criterion can be used with the caller's equality decision procedure. -/
+lemma hasKernel_iff [d : DecidableEq V] (p : unitInterval)
+    (T : ComplexL2 V →L[ℂ] ComplexL2 V) :
+    G.HasKernel p T ↔ ∀ x y, (T (lp.single 2 y (1 : ℂ))) x = (G.twoPoint p x y : ℂ) := by
+  have hd : (fun a b : V ↦ Classical.propDecidable (a = b)) = d := Subsingleton.elim _ _
+  unfold HasKernel
+  rw [hd]
+
 /-- The two-point kernel is realized by a bounded operator on complex `ℓ²(V)`. -/
 def OperatorBounded (p : unitInterval) : Prop :=
   ∃ T : ComplexL2 V →L[ℂ] ComplexL2 V, G.HasKernel p T
@@ -328,5 +348,79 @@ def RightFolner (Γ : Type*) [Group Γ] : Prop := by
   classical
   exact ∀ (K : Finset Γ) (ε : ℝ), 0 < ε → ∃ A : Finset Γ, A.Nonempty ∧
     ∀ k ∈ K, (((A.image fun a ↦ a * k) \ A).card : ℝ) < ε * (A.card : ℝ)
+
+/-- The right Følner criterion written with the caller's equality decision procedure. -/
+lemma rightFolner_iff {Γ : Type*} [Group Γ] [d : DecidableEq Γ] :
+    RightFolner Γ ↔ ∀ (K : Finset Γ) (ε : ℝ), 0 < ε → ∃ A : Finset Γ, A.Nonempty ∧
+      ∀ k ∈ K, (((A.image fun a ↦ a * k) \ A).card : ℝ) < ε * (A.card : ℝ) := by
+  have hd : (fun a b : Γ ↦ Classical.propDecidable (a = b)) = d := Subsingleton.elim _ _
+  unfold RightFolner
+  rw [hd]
+
+open scoped Pointwise symmDiff
+
+-- Inversion exchanges right multiplication by `k` with left multiplication by `k⁻¹`.
+private lemma card_right_sdiff_inv {Γ : Type*} [Group Γ] [DecidableEq Γ]
+    (F : Finset Γ) (k : Γ) :
+    ((F⁻¹.image (fun a ↦ a * k)) \ F⁻¹).card = ((k⁻¹ • F) \ F).card := by
+  have htranslate : F⁻¹.image (fun a ↦ a * k) = (k⁻¹ • F)⁻¹ := by
+    ext z
+    simp only [Finset.mem_image, Finset.mem_inv', Finset.mem_inv_smul_finset_iff, smul_eq_mul]
+    constructor
+    · rintro ⟨a, ha, rfl⟩
+      simpa [mul_assoc] using ha
+    · intro hz
+      refine ⟨z * k⁻¹, ?_, by simp [mul_assoc]⟩
+      simpa only [mul_inv_rev, inv_inv] using hz
+  have hinv (A B : Finset Γ) : (A \ B)⁻¹ = A⁻¹ \ B⁻¹ := by
+    ext z
+    simp only [Finset.mem_inv', Finset.mem_sdiff]
+  rw [htranslate, ← hinv, Finset.card_inv]
+
+private lemma card_left_symmDiff {Γ : Type*} [Group Γ] [DecidableEq Γ]
+    (F : Finset Γ) (s : Γ) : ((s • F) ∆ F).card = 2 * ((s • F) \ F).card := by
+  have hcard : ((s • F) \ F).card = (F \ (s • F)).card :=
+    Finset.card_sdiff_eq_card_sdiff_iff.mpr (Finset.card_smul_finset s F)
+  have hd : Disjoint ((s • F) \ F) (F \ (s • F)) := by
+    rw [Finset.disjoint_left]
+    intro x hx hy
+    exact (Finset.mem_sdiff.mp hx).2 (Finset.mem_sdiff.mp hy).1
+  rw [symmDiff_def]
+  change (((s • F) \ F) ∪ (F \ (s • F))).card = _
+  rw [Finset.card_union_of_disjoint hd, ← hcard, two_mul]
+
+/-- The right Følner condition is equivalent to Atlas's left-translate criterion for amenability.
+Inversion exchanges the translating sides, and symmetric difference counts the two disjoint
+one-sided differences, which have equal size for a translate. -/
+theorem rightFolner_iff_isAmenable (Γ : Type*) [Group Γ] : RightFolner Γ ↔ IsAmenable Γ := by
+  classical
+  constructor
+  · intro h K ε hε
+    obtain ⟨A, hA, hh⟩ := rightFolner_iff.mp h K⁻¹ (ε / 2) (by positivity)
+    refine ⟨A⁻¹, ?_, fun s hs ↦ ?_⟩
+    · exact Finset.card_pos.mp (by rwa [Finset.card_inv, Finset.card_pos])
+    · have hr := hh s⁻¹ (Finset.mem_inv'.mpr (by simpa only [inv_inv] using hs))
+      have he : ((s • A⁻¹) \ A⁻¹).card = ((A.image fun a ↦ a * s⁻¹) \ A).card := by
+        simpa only [inv_inv] using (card_right_sdiff_inv A⁻¹ s⁻¹).symm
+      rw [card_left_symmDiff, he, Finset.card_inv]
+      apply (div_lt_iff₀ (by exact_mod_cast Finset.card_pos.mpr hA)).mpr
+      push_cast
+      linarith
+  · intro h
+    apply rightFolner_iff.mpr
+    intro K ε hε
+    obtain ⟨F, hF, hh⟩ := h K⁻¹ ε hε
+    refine ⟨F⁻¹, ?_, fun k hk ↦ ?_⟩
+    · exact Finset.card_pos.mp (by rwa [Finset.card_inv, Finset.card_pos])
+    · have hc : (0 : ℝ) < F.card := by exact_mod_cast Finset.card_pos.mpr hF
+      have hb := (div_lt_iff₀ hc).mp
+        (hh k⁻¹ (Finset.mem_inv'.mpr (by simpa only [inv_inv] using hk)))
+      have hle : ((k⁻¹ • F) \ F).card ≤ ((k⁻¹ • F) ∆ F).card := by
+        apply Finset.card_le_card
+        rw [symmDiff_def]
+        exact le_sup_left
+      rw [card_right_sdiff_inv, Finset.card_inv]
+      exact (show (((k⁻¹ • F) \ F).card : ℝ) ≤ (((k⁻¹ • F) ∆ F).card : ℝ) by
+        exact_mod_cast hle).trans_lt hb
 
 end MathlibExt.Probability.LabelledBondPercolation
