@@ -15,6 +15,26 @@ import MathlibExt.Probability.MarkovChain.SignedSpechtSweep
 namespace ProbabilityTheory.SignedSpechtSweep
 
 open Module
+open scoped TensorProduct
+
+-- Check occurrence against the linear-map condition on the actual three factors.
+-- The middle factor is transposed, and an equivariant map alone does not suffice.
+example {u v l n : ℕ} (h : u + v + l = n)
+    (α : LabeledDiagram u) (β : LabeledDiagram v) (γ : LabeledDiagram l)
+    (lam : LabeledDiagram n) :
+    SignedOccurrence h α β γ lam ↔
+      ∃ f : ((Specht α ⊗[ℂ] Specht β.transpose) ⊗[ℂ] Specht γ) →ₗ[ℂ] Specht lam,
+        Function.Injective f ∧
+          ∀ (a : SymmetricGroup u) (b : SymmetricGroup v) (c : SymmetricGroup l) x,
+            f (TensorProduct.map (TensorProduct.map (spechtRepresentation α a)
+              (spechtRepresentation β.transpose b)) (spechtRepresentation γ c) x) =
+              spechtRepresentation lam (blockEmbedding h (a, b, c)) (f x) := by
+  constructor
+  · rintro ⟨f, hf⟩
+    exact ⟨f.toLinearMap, hf, fun a b c x ↦ f.isIntertwining _ _ (a, b, c) x⟩
+  · rintro ⟨f, hf, hcomm⟩
+    exact ⟨f.intertwiningMap_of_isIntertwiningMap _ _
+      (fun g x ↦ hcomm g.1 g.2.1 g.2.2 x), hf⟩
 
 -- A transposition in the middle block relabels positions 1 and 2 but neither endpoint.
 example :
