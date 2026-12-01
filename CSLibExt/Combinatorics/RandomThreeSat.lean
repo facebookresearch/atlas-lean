@@ -46,6 +46,12 @@ bounded above. (Nonempty upper-cutoff sets are automatically unbounded
 above, and nonempty lower-cutoff sets unbounded below, by monotonicity.)
 The literature bounds in `WantedExt` supply the needed bounds as proof
 requests.
+
+## References
+
+- Optimization Problems, record 52a, "The complexity threshold of random 3-SAT",
+  cited above, for the canonical model.
+- OpenAI, [FixedClauseThreshold.lean, lines 21–40](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FixedClauseThreshold.lean#L21-L40), for the proper-clause counting model that the signed-support ratio can be compared with.
 -/
 
 /-- **3-clause.** A 3-clause on $n$ variables is a pair $(S, p)$ of a three-element set $S$ of
@@ -237,6 +243,24 @@ def clauseEquiv (n : ℕ) :
       funext ⟨i, hi⟩
       simp [hi]
     rw [hfun]
+
+/-- **Random 3-SAT probability in the signed-support representation.** The canonical
+probability equals the real quotient of the number of satisfiable ordered $m$-tuples of
+signed three-element supports on $n$ variables by the number of all such tuples, using
+totalized division. A tuple is satisfiable if one assignment matches a sign on every support. -/
+theorem satProb_eq_card_ratio_signs (n m : ℕ) :
+    satProb n m =
+      let Signed := Σ s : {s : Finset (Fin n) // s.card = 3}, ↥s.val → Bool
+      (Fintype.card {F : Fin m → Signed // ∃ a : Fin n → Bool,
+        ∀ j, ∃ i : (F j).1.val, a i.val = (F j).2 i} : ℝ) /
+        (Fintype.card (Fin m → Signed) : ℝ) := by
+  let e := Equiv.piCongrRight (fun _ : Fin m => clauseEquiv n)
+  rw [satProb, Fintype.card_congr e]
+  congr 2
+  exact Fintype.card_congr (e.subtypeEquiv fun F => by
+    change Satisfiable F ↔ ∃ a : Fin n → Bool, ∀ j : Fin m,
+      ∃ i : (F j).val.1, a i.val = (F j).val.2 i.val
+    simp only [Satisfiable, clauseSat, Subtype.exists, exists_prop])
 
 theorem card_clause (n : ℕ) :
     Fintype.card (Clause n) = 8 * n.choose 3 := by
