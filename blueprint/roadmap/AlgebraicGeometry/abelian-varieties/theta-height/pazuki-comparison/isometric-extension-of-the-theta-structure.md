@@ -52,9 +52,9 @@ This node is still to be broken down. A good expansion states and links:
   \exp\bigl( i\pi \, {}^t(n + m_1) \, \tau \, (n + m_1) + 2 i \pi \, {}^t(n + m_1) (z + m_2) \bigr)$,
   $m_1, m_2 \in \mathbb{R}^g$, which for $(m_1, m_2) = (0, 0)$ is the
   [Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
-  $\vartheta(z; \tau)$ (Pazuki, §2.1, p. 25; David–Philippon,
+  $\vartheta(z; \tau)$ (Pazuki, §2.1, p. 25; on p. 39 Pazuki cites David–Philippon,
   *Minorations des hauteurs normalisées des sous-variétés de variétés abéliennes II*, Comment. Math.
-  Helv. 77 (2002), 639–700, p. 656, as cited by Pazuki, p. 39).
+  Helv. 77 (2002), 639–700, p. 656).
 
 ## Depends on
 

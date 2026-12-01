@@ -36,8 +36,8 @@ This node is still to be broken down. A good expansion states and links:
 - the blowing up of a closed subscheme, its universal property, and the fact that the inverse image
   of the centre is an effective Cartier divisor;
 - the isometric isomorphism $\nu^* \overline{\mathcal{L}} \cong i^* \overline{\mathcal{O}(1)} \otimes
-  (\mathcal{O}(E), \lVert \cdot \rVert)$ (J.-B. Bost, *Intrinsic heights of stable varieties and
-  abelian varieties*, Duke Math. J. 82 (1996), 21–70, 2.4 and 2.5, as cited by Pazuki, p. 36);
+  (\mathcal{O}(E), \lVert \cdot \rVert)$, for which Pazuki, p. 36, cites J.-B. Bost, *Intrinsic
+  heights of stable varieties and abelian varieties*, Duke Math. J. 82 (1996), 21–70, 2.4 and 2.5;
 - the lifting of sections along a proper birational morphism, and the additivity of the arithmetic
   degree.
 
