@@ -11,7 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.Nat.Prime.Basic
-public import MathlibExt.NumberTheory.QuadraticForms.OesterleClosingPrimeTerms
+import all MathlibExt.NumberTheory.QuadraticForms.OesterleClosingPrimeTerms
 
 /-!
 # Uniform estimates for the closing constants of Oesterlé's proof

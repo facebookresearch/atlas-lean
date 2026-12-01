@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.NumberTheory.QuadraticForms.OesterleClosingPrimeTerms
+import all MathlibExt.NumberTheory.QuadraticForms.OesterleClosingPrimeTerms
 
 /-! Tests for `MathlibExt.NumberTheory.QuadraticForms.OesterleClosingPrimeTerms`. -/
 
