@@ -11,6 +11,8 @@ module
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Set.Basic
 
+import Mathlib.Data.Set.BoolIndicator
+
 /-!
 # Monadic second-order logic of two successors
 
@@ -19,7 +21,9 @@ append `false` and `true`, respectively. In the full monadic semantics, set quan
 range over all subsets of that domain. An assignment of `m` free set variables is
 equivalent to labelling each node with an `m`-tuple of bits.
 
-See Wolfgang Thomas, *Languages, Automata, and Logic*, Bericht 9607 (May 1996),
+See M. O. Rabin, *Decidability of second-order theories and automata on infinite trees*,
+Transactions of the American Mathematical Society 141 (1969), 1–35, and Wolfgang Thomas,
+*Languages, Automata, and Logic*, Bericht 9607 (May 1996),
 [§§2.1, 2.3 and 6.3](https://www.cs.cornell.edu/courses/cs6860/2019sp/Handouts/thomas.pdf).
 The automata correspondence and decidability theorem are not formalized here.
 -/
@@ -52,7 +56,7 @@ abbrev Labeling (m : ℕ) := Node → Fin m → Bool
 
 /-- Label a node by its membership bits in the assigned subsets. -/
 noncomputable def toLabels {m : ℕ} (A : SetAssignment m) : Labeling m :=
-  fun u i => @ite Bool (u ∈ A i) (Classical.propDecidable _) true false
+  fun u i => (A i).boolIndicator u
 
 /-- Read a labelled tree as the set assignment whose `i`th set is the `i`th true-bit fiber. -/
 def ofLabels {m : ℕ} (label : Labeling m) : SetAssignment m :=
@@ -60,9 +64,8 @@ def ofLabels {m : ℕ} (label : Labeling m) : SetAssignment m :=
 
 /-- The bit at node `u` and slot `i` is true exactly when the `i`th set contains `u`. -/
 theorem toLabels_eq_true {m : ℕ} {A : SetAssignment m} {u : Node} {i : Fin m} :
-    toLabels A u i = true ↔ u ∈ A i := by
-  classical
-  by_cases h : u ∈ A i <;> simp [toLabels, h]
+    toLabels A u i = true ↔ u ∈ A i :=
+  ((A i).mem_iff_boolIndicator u).symm
 
 /-- Membership in a decoded set reads exactly the corresponding bit of the label. -/
 theorem mem_ofLabels {m : ℕ} {label : Labeling m} {u : Node} {i : Fin m} :
@@ -70,7 +73,7 @@ theorem mem_ofLabels {m : ℕ} {label : Labeling m} {u : Node} {i : Fin m} :
   simp only [ofLabels, Set.mem_ofPred_eq]
 
 /-- Set assignments and full binary trees with one bit per slot encode each other bijectively. -/
-noncomputable def assignmentEquivLabeling (m : ℕ) : SetAssignment m ≃ Labeling m where
+@[expose] noncomputable def assignmentEquivLabeling (m : ℕ) : SetAssignment m ≃ Labeling m where
   toFun := toLabels
   invFun := ofLabels
   left_inv A := by
@@ -79,7 +82,15 @@ noncomputable def assignmentEquivLabeling (m : ℕ) : SetAssignment m ≃ Labeli
   right_inv label := by
     funext u i
     classical
-    cases h : label u i <;> simp [toLabels, ofLabels, h]
+    cases h : label u i <;> simp [toLabels, ofLabels, Set.boolIndicator, h]
+
+/-- The forward map of the equivalence records membership bits. -/
+@[simp] theorem assignmentEquivLabeling_apply {m : ℕ} (A : SetAssignment m) :
+    assignmentEquivLabeling m A = toLabels A := rfl
+
+/-- The inverse map of the equivalence recovers the true-bit fibers. -/
+@[simp] theorem assignmentEquivLabeling_symm_apply {m : ℕ} (label : Labeling m) :
+    (assignmentEquivLabeling m).symm label = ofLabels label := rfl
 
 /-- An S2S formula with `n` available node variables and `m` available set variables.
 Atoms assert equality, a successor edge, or membership. Negation, conjunction and falsity
@@ -87,7 +98,8 @@ form the Boolean part, and both sorts have universal and existential quantifiers
 inductive Formula : ℕ → ℕ → Type where
   /-- Equality of two node variables. -/
   | eq {n m : ℕ} : Fin n → Fin n → Formula n m
-  /-- A successor edge of the indicated direction between two node variables. -/
+  /-- `succ b i j` says that the node of `j` is obtained by appending `b` to the node of `i`,
+  with `false` for `S₀` and `true` for `S₁`. -/
   | succ {n m : ℕ} : Bool → Fin n → Fin n → Formula n m
   /-- Membership of a node variable in a set variable. -/
   | mem {n m : ℕ} : Fin n → Fin m → Formula n m
@@ -128,7 +140,8 @@ variable {n m : ℕ} {x : Fin n → Node} {A : SetAssignment m}
 @[simp] theorem realize_eq {i j : Fin n} : (eq i j).Realize x A ↔ x i = x j := by
   simp only [Realize]
 
-/-- A successor atom is true exactly along the specified successor edge. -/
+/-- The `b`-successor atom from variable `i` to variable `j` holds when `x j = x i ++ [b]`.
+The bit `false` selects `S₀`, and `true` selects `S₁`. -/
 @[simp] theorem realize_succ {b : Bool} {i j : Fin n} :
     (succ b i j).Realize x A ↔ Successor b (x i) (x j) := by
   simp only [Realize]

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Logics.S2S
-meta import Mathlib.Tactic.Linter.Style -- shake: keep
 
 namespace Cslib.Logic.S2S.Tests
 
@@ -81,8 +80,25 @@ example : ¬toLabels assignment [false] 1 = true := by
   rw [toLabels_eq_true]
   simp [assignment, Set.mem_ofPred_eq]
 
+-- Read both directions of the equivalence from an importing module, not its private body.
+example : assignmentEquivLabeling 2 assignment [false] 0 = true := by
+  rw [assignmentEquivLabeling_apply, toLabels_eq_true]
+  simp [assignment, Set.mem_ofPred_eq]
+
+example : ¬assignmentEquivLabeling 2 assignment [false] 1 = true := by
+  rw [assignmentEquivLabeling_apply, toLabels_eq_true]
+  simp [assignment, Set.mem_ofPred_eq]
+
 -- An independent label has slot one true only at the root, and slot zero false everywhere.
 private def label (w : Node) (i : Fin 2) : Bool := decide (w = [] ∧ i = 1)
+
+example : [] ∈ (assignmentEquivLabeling 2).symm label 1 := by
+  rw [assignmentEquivLabeling_symm_apply, mem_ofLabels]
+  decide
+
+example : [] ∉ (assignmentEquivLabeling 2).symm label 0 := by
+  rw [assignmentEquivLabeling_symm_apply, mem_ofLabels]
+  decide
 
 example : label ∈ (Formula.exNode (.mem 0 1)).treeLanguage := by
   rw [Formula.mem_treeLanguage, Formula.realize_exNode]
