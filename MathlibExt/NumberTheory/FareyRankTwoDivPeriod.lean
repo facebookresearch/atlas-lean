@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Data.Nat.Totient
 public import MathlibExt.NumberTheory.Farey
+public import MathlibExt.NumberTheory.FareyNumeratorFormula
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Field.Rat
@@ -28,7 +29,8 @@ For odd `k > 2`, positive even `c`, and positive `p`, let `k' = k + p * lcm(1, �
 Corollary 8 relates the rank of `2/k` at order `c * k / 2` to the rank of `2/k'` at order
 `c * k' / 2`. We group reduced fractions by numerator, then translate the denominator intervals
 and count the additional complete coprime blocks. This does not require the paper's formula
-for the rank at arbitrary Farey orders.
+for the rank at arbitrary Farey orders. Here `φ` denotes Euler’s totient function and
+`Φ(c) = ∑_{j ≤ c} φ(j)`, written as a finite sum in the statement.
 
 ## References
 
@@ -54,20 +56,11 @@ INTEGERS 24 (2024), Article A63, Sections 1 and 2.1. -/
 def fareyRank (n : ℕ) (x : ℚ) : ℕ :=
   ((Farey.fareyFinset n).filter (fun q => 0 < q ∧ q < x)).card
 
-/-- **Farey rank by numerator.** For `2 ≤ k` and any natural `c`, the rank of `2/k` at order
-`c * k / 2` is the sum, over numerators `1 ≤ j ≤ c`, of the number of denominators coprime to `j`
-in the interval `j * k / 2 < b ≤ c * k / 2`, where the quotients in the bounds are natural
-number divisions. -/
-theorem fareyRank_two_div_eq_sum_card_coprime (c k : ℕ) (hk : 2 ≤ k) :
-    fareyRank (c * k / 2) (2 / (k : ℚ)) =
-      ∑ j ∈ Icc 1 c, ((Ioc (j * k / 2) (c * k / 2)).filter j.Coprime).card := by
-  have hkq : (0 : ℚ) < k := by exact_mod_cast (show 0 < k by omega)
-  have hcut : (2 : ℚ) / k ≤ 1 := (div_le_one hkq).2 (by exact_mod_cast hk)
-  have below (j b : ℕ) (hb : 0 < b) :
-      (j : ℚ) / b < 2 / (k : ℚ) ↔ j * k / 2 < b := by
-    have hbq : (0 : ℚ) < b := by exact_mod_cast hb
-    rw [div_lt_div_iff₀ hbq hkq, Nat.div_lt_iff_lt_mul (by decide : 0 < 2), mul_comm b 2]
-    exact_mod_cast Iff.rfl
+/-- **Farey rank as a sum over numerators.** For any natural order `n` and rational cutoff `x`,
+the number of positive fractions of the Farey sequence strictly below `x` is the sum of
+`fareyNumeratorCountBelow n j x` over the positive numerators `j ≤ n`. -/
+theorem fareyRank_eq_sum_fareyNumeratorCountBelow (n : ℕ) (x : ℚ) :
+    fareyRank n x = ∑ j ∈ Icc 1 n, fareyNumeratorCountBelow n j x := by
   have recover (q : ℚ) (hq : 0 ≤ q) : (q.num.natAbs : ℚ) / q.den = q := by
     rw [Rat.natCast_div_eq_divInt, Int.natAbs_of_nonneg (Rat.num_nonneg.mpr hq), Rat.num_divInt_den]
   have parts (j b : ℕ) (hb : 0 < b) (hcop : j.Coprime b) :
@@ -76,37 +69,80 @@ theorem fareyRank_two_div_eq_sum_card_coprime (c k : ℕ) (hk : 2 ≤ k) :
     have hcopi : Nat.Coprime (j : ℤ).natAbs (b : ℤ).natAbs := by simpa using hcop
     exact ⟨by simpa using congrArg Int.natAbs (Rat.num_div_eq_of_coprime hbi hcopi),
       by simpa using congrArg Int.natAbs (Rat.den_div_eq_of_coprime hbi hcopi)⟩
-  let D := fun j : ℕ => (Ioc (j * k / 2) (c * k / 2)).filter j.Coprime
-  rw [fareyRank, ← card_sigma (σ := fun _ => ℕ) (Icc 1 c) D]
+  let D := fun j : ℕ => (Icc j n).filter (fun b => j.Coprime b ∧ (j : ℚ) / b < x)
+  change ((Farey.fareyFinset n).filter (fun q => 0 < q ∧ q < x)).card =
+    ∑ j ∈ Icc 1 n, (D j).card
+  rw [← card_sigma (σ := fun _ => ℕ) (Icc 1 n) D]
   refine card_nbij' (fun q => ⟨q.num.natAbs, q.den⟩) (fun s => (s.1 : ℚ) / s.2) ?_ ?_ ?_ ?_
   · intro q hq
     obtain ⟨hqF, hq0, hqx⟩ := mem_filter.mp hq
-    have hqd := (Farey.mem_fareyFinset_iff _ _ |>.mp hqF).2.2
+    obtain ⟨_, hq1, hqd⟩ := (Farey.mem_fareyFinset_iff _ _).mp hqF
     have hj0 : 0 < q.num.natAbs := Int.natAbs_pos.mpr (Rat.num_pos.mpr hq0).ne'
-    have hqx' : (q.num.natAbs : ℚ) / q.den < 2 / (k : ℚ) := by rwa [recover q hq0.le]
-    have hb := (below q.num.natAbs q.den q.pos).1 hqx'
-    have hjc : q.num.natAbs ≤ c := by
-      apply Nat.le_of_mul_le_mul_right _ (by omega : 0 < k)
-      have h := (Nat.div_lt_iff_lt_mul (by decide : 0 < 2)).1 (hb.trans_le hqd)
-      exact h.le.trans (Nat.div_mul_le_self _ _)
-    exact mem_sigma.mpr ⟨mem_Icc.mpr ⟨hj0, hjc⟩, mem_filter.mpr ⟨mem_Ioc.mpr ⟨hb, hqd⟩,
-      q.reduced⟩⟩
+    have hdq : 0 < (q.den : ℚ) := by exact_mod_cast q.pos
+    have hfrac : (q.num.natAbs : ℚ) / q.den ≤ 1 := by rwa [recover q hq0.le]
+    have hjd : q.num.natAbs ≤ q.den := by exact_mod_cast (div_le_one hdq).mp hfrac
+    exact mem_sigma.mpr ⟨mem_Icc.mpr ⟨hj0, hjd.trans hqd⟩,
+      mem_filter.mpr ⟨mem_Icc.mpr ⟨hjd, hqd⟩, q.reduced, by rwa [recover q hq0.le]⟩⟩
   · intro s hs
     obtain ⟨hj, hb⟩ := mem_sigma.mp hs
-    obtain ⟨⟨hjb, hbn⟩, hcop⟩ := (mem_filter.mp hb).imp_left mem_Ioc.mp
-    have hb0 : 0 < s.2 := Nat.zero_lt_of_lt hjb
-    have hx := (below s.1 s.2 hb0).2 hjb
-    have hpos : (0 : ℚ) < (s.1 : ℚ) / s.2 := by
-      exact div_pos (by exact_mod_cast (mem_Icc.mp hj).1) (by exact_mod_cast hb0)
+    obtain ⟨⟨hjb, hbn⟩, hcop, hx⟩ := (mem_filter.mp hb).imp_left mem_Icc.mp
+    have hj0 := (mem_Icc.mp hj).1
+    have hb0 := hj0.trans hjb
+    have hbq : (0 : ℚ) < s.2 := by exact_mod_cast hb0
+    have hpos : (0 : ℚ) < (s.1 : ℚ) / s.2 := div_pos (by exact_mod_cast hj0) hbq
+    have hle : (s.1 : ℚ) / s.2 ≤ 1 := (div_le_one hbq).2 (by exact_mod_cast hjb)
     have hden := (parts s.1 s.2 hb0 hcop).2
-    exact mem_filter.mpr ⟨(Farey.mem_fareyFinset_iff _ _).2 ⟨hpos.le, hx.le.trans hcut,
-      hden ▸ hbn⟩, hpos, hx⟩
+    exact mem_filter.mpr ⟨(Farey.mem_fareyFinset_iff _ _).2 ⟨hpos.le, hle, hden ▸ hbn⟩, hpos, hx⟩
   · intro q hq
     exact recover q (mem_filter.mp hq).2.1.le
   · rintro ⟨j, b⟩ hs
-    obtain ⟨hb, hcop⟩ := mem_filter.mp (mem_sigma.mp hs).2
-    obtain ⟨hn, hd⟩ := parts j b (Nat.zero_lt_of_lt (mem_Ioc.mp hb).1) hcop
+    obtain ⟨hj, hb⟩ := mem_sigma.mp hs
+    obtain ⟨hib, hcop, _⟩ := mem_filter.mp hb
+    obtain ⟨hn, hd⟩ := parts j b ((mem_Icc.mp hj).1.trans (mem_Icc.mp hib).1) hcop
     simp only [hn, hd]
+
+-- At the cutoff `2/k` the strict rational filter is an integer lower endpoint.
+private theorem fareyNumeratorCountBelow_two_div_eq_card_Ioc (n j k : ℕ) (hj : 0 < j) (hk : 2 ≤ k) :
+    fareyNumeratorCountBelow n j (2 / (k : ℚ)) = ((Ioc (j * k / 2) n).filter j.Coprime).card := by
+  have hjk : j ≤ j * k / 2 := (Nat.le_div_iff_mul_le (by decide : 0 < 2)).2
+    (Nat.mul_le_mul_left j hk)
+  have hkq : (0 : ℚ) < k := by exact_mod_cast (show 0 < k by omega)
+  have below (b : ℕ) (hb : 0 < b) : (j : ℚ) / b < 2 / (k : ℚ) ↔ j * k / 2 < b := by
+    have hbq : (0 : ℚ) < b := by exact_mod_cast hb
+    rw [div_lt_div_iff₀ hbq hkq, Nat.div_lt_iff_lt_mul (by decide : 0 < 2), mul_comm b 2]
+    exact_mod_cast Iff.rfl
+  unfold fareyNumeratorCountBelow
+  congr 1
+  ext b
+  simp only [mem_filter, mem_Icc, mem_Ioc]
+  constructor
+  · rintro ⟨⟨hjb, hbn⟩, hcop, hx⟩
+    exact ⟨⟨(below b (hj.trans_le hjb)).1 hx, hbn⟩, hcop⟩
+  · rintro ⟨⟨hjb, hbn⟩, hcop⟩
+    have hjb' := hjk.trans hjb.le
+    exact ⟨⟨hjb', hbn⟩, hcop, (below b (hj.trans_le hjb')).2 hjb⟩
+
+-- Only numerators at most `c` survive at order `c * k / 2`.
+private theorem fareyRank_two_div_eq_sum_card_coprime (c k : ℕ) (hk : 2 ≤ k) :
+    fareyRank (c * k / 2) (2 / (k : ℚ)) =
+      ∑ j ∈ Icc 1 c, ((Ioc (j * k / 2) (c * k / 2)).filter j.Coprime).card := by
+  rw [fareyRank_eq_sum_fareyNumeratorCountBelow]
+  have hc : c ≤ c * k / 2 := (Nat.le_div_iff_mul_le (by decide : 0 < 2)).2
+    (Nat.mul_le_mul_left c hk)
+  calc
+    _ = ∑ j ∈ Icc 1 (c * k / 2), ((Ioc (j * k / 2) (c * k / 2)).filter j.Coprime).card := by
+      exact sum_congr rfl fun j hj => fareyNumeratorCountBelow_two_div_eq_card_Ioc _ j k
+        (mem_Icc.mp hj).1 hk
+    _ = _ := by
+      symm
+      apply sum_subset
+      · exact Icc_subset_Icc_right hc
+      · intro j hj hjc
+        have hjc' : c ≤ j := by
+          have hj' := (mem_Icc.mp hj).1
+          by_contra! h
+          exact hjc (mem_Icc.mpr ⟨hj', h.le⟩)
+        simp [Ioc_eq_empty (not_lt_of_ge (Nat.div_le_div_right (Nat.mul_le_mul_right k hjc')))]
 
 end
 
