@@ -105,8 +105,8 @@ LRU. A legal cache lists distinct pages, at most `k` of them.
 
 `Cslib.Algorithms.Lean.Online.BipartiteMatching`: for a bipartite graph
 `adj : Fin a → List (Fin b)`, `greedyAll adj` matches the right vertices, in the order
-`0, …, b - 1`, each to its first free left neighbour; `pairs` lists the matched pairs and
-`IsMatching adj M` says that `M` is a matching.
+`0, …, b - 1`, each to its first free left neighbour, or leaves it unmatched if none is
+free; `pairs` lists the matched pairs and `IsMatching adj M` says that `M` is a matching.
 
 * `isMatching_greedyAll adj`: `IsMatching adj (pairs (greedyAll adj))`.
 * `card_le_two_mul_greedyAll adj hM`, with `hM : IsMatching adj M`:
@@ -118,8 +118,9 @@ each with its list of left neighbours: `card_le_two_mul_matched_greedyMatcher hM
 bound for greedy on the arrivals' graph `toAdj σ`, `greedy_tight n` gives `2 n` arrivals with a
 perfect matching on which greedy matches exactly half of it, and
 `not_competitive_of_lt n hcd hb A`, with `hcd : d < 2 * c` and `hb : b < n`, shows that every
-deterministic online matcher `A` with `2 * n` left vertices (`A : OnlineMatcher (2 * n)`) has
-arrivals with a perfect matching `m` and `d * ALG + b < c * m.length`.
+deterministic online matcher `A` with `2 * n` left vertices (`A : OnlineMatcher (2 * n)`), run
+from the empty history with no used vertices, has arrivals with a perfect matching `m` and
+`d * ALG + b < c * m.length`.
 
 ## Next Fit bin packing
 
