@@ -17,7 +17,9 @@ public import Mathlib.Basic.Finite.Prod
 A two-toggle system over `Bool × Bool`: action `0` toggles the first component
 and action `1` toggles the second. The observation sees only the second
 component, so action `0` is a stutter action. Tests independence, reduced
-reachability, and the ample-set conditions A1 and A3.
+reachability, all four conditions A1-A4 on the two-toggle system, plus three
+one-purpose systems exhibiting an A3 failure (observation change), an A4
+failure (two-state cycle), and an A2 failure that a one-step check would pass.
 -/
 
 @[expose] public section
@@ -101,7 +103,7 @@ theorem toggle_commute :
     (toggleSystem_tr_iff _ _ _).mpr (Or.inl ⟨rfl, rfl⟩)
   have hb : toggleSystem.lts.Tr (false, false) 1 (false, true) :=
     (toggleSystem_tr_iff _ _ _).mpr (Or.inr ⟨rfl, rfl⟩)
-  obtain ⟨u, hu1, hu0⟩ := independent_commute toggle_independent ha hb
+  obtain ⟨u, hu1, hu0⟩ := toggle_independent ha hb
   have hbase : toggleSystem.lts.Tr (true, false) 1 (true, true) :=
     (toggleSystem_tr_iff _ _ _).mpr (Or.inr ⟨rfl, rfl⟩)
   have e : u = (true, true) := Deterministic.eq_of_tr hu1 hbase
@@ -221,8 +223,8 @@ theorem toggle_A2 : toggleSystem.CondA2 ampleToggle := by
     rw [hamp, Set.mem_singleton_iff] at hb
     subst hb
     rcases fin2_cases a with rfl | rfl
-    · exact False.elim (havoid 0 haw (by simp [ampleToggle]))
-    · exact toggle_independent.symm
+    · intro x y₁ y₂ h₁ h₂; exact False.elim (havoid 0 haw (by simp [ampleToggle]))
+    · apply Independent.symm; exact toggle_independent
   · have hfull : ampleToggle (true, b₂) =
         toggleSystem.lts.outgoingLabels (true, b₂) := by
       rw [toggle_outgoing, ← toggle_univ]
@@ -236,7 +238,7 @@ theorem toggle_A2 : toggleSystem.CondA2 ampleToggle := by
       have hhd : hd ∈ hd :: tl := by simp
       have hnot : hd ∉ ampleToggle (true, b₂) := havoid hd hhd
       rw [hfull] at hnot
-      exact False.elim (hnot hmem)
+      intro x y₁ y₂ h₁ h₂; exact False.elim (hnot hmem)
 
 /-- The ample selection satisfies A4 over reduced cycles. -/
 theorem toggle_A4 : toggleSystem.CondA4 ampleToggle := by
@@ -541,7 +543,7 @@ theorem a2_beta_independent : Independent a2System.lts 1 0 := by
 /-- `gamma` is dependent on `alpha`: `alpha` disables `gamma` at state `1`. -/
 theorem a2_gamma_dependent : ¬ Independent a2System.lts 2 0 := by
   intro h
-  obtain ⟨u, -, hu2⟩ := h 1 2 3 a2_1_gamma_2 a2_1_alpha_3
+  obtain ⟨u, -, hu2⟩ := h a2_1_gamma_2 a2_1_alpha_3
   simp [a2System_tr_iff] at hu2
 
 /-- The local independence check at `0` accepts every non-`alpha` action. -/
@@ -551,8 +553,8 @@ theorem a2_local_check : ∀ c, a2System.lts.HasOutLabel 0 c → c ≠ 0 →
   obtain ⟨s', hc⟩ := hc
   simp [a2System_tr_iff] at hc
   rcases hc with ⟨rfl, -⟩ | ⟨hc0, -⟩
-  · exact a2_beta_independent
-  · exact absurd hc0 hne
+  · intro x y₁ y₂ h₁ h₂; exact a2_beta_independent h₁ h₂
+  · intro x y₁ y₂ h₁ h₂; exact absurd hc0 hne
 
 /-- The witness selection fails A2 on the word `[beta, gamma]`. -/
 theorem a2_not_condA2 : ¬ a2System.CondA2 (fun _ => {0}) := by
@@ -568,7 +570,7 @@ theorem a2_not_condA2 : ¬ a2System.CondA2 (fun _ => {0}) := by
     rcases ha with rfl | rfl <;> decide
   have hmem2 : (2 : Fin 3) ∈ [1, 2] := by simp
   have hmem0 : (0 : Fin 3) ∈ (fun _ => ({0} : Set (Fin 3))) 0 := by simp
-  have hindep := hA2 0 hreach [1, 2] 2 hmtr havoid 2 hmem2 0 hmem0
+  have hindep : Independent a2System.lts 2 0 := hA2 0 hreach [1, 2] 2 hmtr havoid 2 hmem2 0 hmem0
   exact a2_gamma_dependent hindep
 
 #print axioms toggleTr_iff

@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Cslib.Foundations.Relation.Confluence
 public import Cslib.Foundations.Semantics.LTS.Basic
+public import CSLibExt.Foundations.Semantics.LTS.InductiveInvariant
 
 /-!
 # Independence and ample sets for partial-order reduction
@@ -26,7 +28,8 @@ Checking, Chapter 8.
 
 * `Independent` is the co-enabled diamond predicate for two actions.
 * `IsStutterAction` marks actions preserving the observation map.
-* `AmpleSystem` bundles a finite deterministic system with initials and labeling.
+* `AmpleSystem` bundles a finite action-deterministic system without terminal states
+  with initials and labeling.
 * `AmpleSystem.reduced` restricts transitions to the ample selection.
 * `AmpleSystem.ReducedReachable` collects states reachable by reduced steps.
 * `AmpleSystem.CondA1`, `AmpleSystem.CondA2`, `AmpleSystem.CondA3`,
@@ -46,28 +49,19 @@ namespace Cslib.LTS
 /-- Two actions are independent when, from every state where both are enabled, each remains
 enabled after the other and the two orders reach a common state. The condition is symmetric;
 no irreflexivity is imposed, a self-looping action may be independent of itself. -/
-def Independent {State Act : Type*} (lts : LTS State Act) (a b : Act) : Prop :=
-  ∀ s sa sb, lts.Tr s a sa → lts.Tr s b sb → ∃ u, lts.Tr sa b u ∧ lts.Tr sb a u
+abbrev Independent {State Act : Type*} (lts : LTS State Act) (a b : Act) : Prop :=
+  Relation.DiamondCommute (lts.Tr · a ·) (lts.Tr · b ·)
 
 theorem Independent.symm {State Act : Type*} {lts : LTS State Act} {a b : Act}
     (h : Independent lts a b) : Independent lts b a :=
-  fun s sa sb ha hb =>
-    let ⟨u, hub, hau⟩ := h s sb sa hb ha
-    ⟨u, hau, hub⟩
-
-/-- One-step commutation of independent actions: the defining diamond of independence, named
-for direct use. -/
-theorem independent_commute {State Act : Type*} {lts : LTS State Act} {a b : Act}
-    (h : Independent lts a b) {s sa sb : State} (ha : lts.Tr s a sa)
-    (hb : lts.Tr s b sb) : ∃ u, lts.Tr sa b u ∧ lts.Tr sb a u :=
-  h s sa sb ha hb
+  @Std.Symm.symm _ Relation.DiamondCommute _ (lts.Tr · a ·) (lts.Tr · b ·) h
 
 /-- Independence preserves enabledness of each action across the other. -/
 theorem independent_hasOutLabel {State Act : Type*} {lts : LTS State Act} {a b : Act}
     (h : Independent lts a b) {s sa : State} (ha : lts.Tr s a sa)
     (hb : lts.HasOutLabel s b) : lts.HasOutLabel sa b := by
   obtain ⟨sb, hb⟩ := hb
-  obtain ⟨u, hub, -⟩ := h s sa sb ha hb
+  obtain ⟨u, hub, -⟩ := h ha hb
   exact ⟨u, hub⟩
 
 /-- Under action determinism, independence is the successor-function condition:
@@ -81,7 +75,7 @@ theorem independent_iff {State Act : Type*} (lts : LTS State Act) [lts.Determini
           ∀ u₁ u₂, lts.Tr sa b u₁ → lts.Tr sb a u₂ → u₁ = u₂ := by
   constructor
   · intro h s sa sb ha hb
-    obtain ⟨u, hub, hau⟩ := h s sa sb ha hb
+    obtain ⟨u, hub, hau⟩ := h ha hb
     refine ⟨⟨u, hub⟩, ⟨u, hau⟩, ?_⟩
     intro u₁ u₂ h1 h2
     have e1 : u = u₁ := Deterministic.eq_of_tr hub h1
@@ -132,25 +126,26 @@ theorem AmpleSystem.reduced_tr {State Act AP : Type*} [Finite State] [Finite Act
     (S.reduced ample).Tr s a t ↔ S.lts.Tr s a t ∧ a ∈ ample s :=
   Iff.rfl
 
-/-- States reachable from an initial state by reduced steps. -/
+/-- States reachable from an initial state by reduced steps, via `LTS.reachableFrom`. -/
 def AmpleSystem.ReducedReachable {State Act AP : Type*} [Finite State] [Finite Act]
     (S : AmpleSystem State Act AP) (ample : State → Set Act) (s : State) : Prop :=
-  ∃ s₀ ∈ S.Init,
-    Relation.ReflTransGen (fun x y => ∃ a, (S.reduced ample).Tr x a y) s₀ s
+  s ∈ (S.reduced ample).reachableFrom S.Init
 
 /-- Initial states are reduced-reachable. -/
 theorem AmpleSystem.reducedReachable_initial {State Act AP : Type*} [Finite State]
     [Finite Act] (S : AmpleSystem State Act AP) (ample : State → Set Act) {s : State}
     (h : s ∈ S.Init) : S.ReducedReachable ample s :=
-  ⟨s, h, Relation.ReflTransGen.refl⟩
+  ⟨s, h, CanReach.refl _ s⟩
 
 /-- Reduced reachability is closed under reduced steps. -/
 theorem AmpleSystem.reducedReachable_step {State Act AP : Type*} [Finite State]
     [Finite Act] (S : AmpleSystem State Act AP) (ample : State → Set Act) {s : State}
     {a : Act} {t : State} (hreach : S.ReducedReachable ample s)
     (hstep : (S.reduced ample).Tr s a t) : S.ReducedReachable ample t := by
-  obtain ⟨s₀, hs₀, hpath⟩ := hreach
-  exact ⟨s₀, hs₀, hpath.tail ⟨a, hstep⟩⟩
+  obtain ⟨s₀, hs₀, hcan⟩ := hreach
+  obtain ⟨w, hm⟩ := hcan
+  refine ⟨s₀, hs₀, ?_⟩
+  exact ⟨w ++ [a], MTr.stepR _ hm hstep⟩
 
 /-- A1 (nonemptiness and enabledness): every reduced-reachable state selects a nonempty
 subset of its enabled actions. -/
@@ -198,19 +193,18 @@ def AmpleSystem.AmpleConditions {State Act AP : Type*} [Finite State] [Finite Ac
   S.CondA1 ample ∧ S.CondA2 ample ∧ S.CondA3 ample ∧ S.CondA4 ample
 
 /-- The full selection satisfies A1. -/
-theorem AmpleSystem.ample_full_A1 {State Act AP : Type*} [Finite State] [Finite Act]
+theorem AmpleSystem.condA1_outgoingLabels {State Act AP : Type*} [Finite State] [Finite Act]
     (S : AmpleSystem State Act AP) :
-    S.CondA1 (fun s => S.lts.outgoingLabels s) := by
+    S.CondA1 S.lts.outgoingLabels := by
   intro s _
   refine ⟨?_, Set.Subset.rfl⟩
   obtain ⟨a, t, htr⟩ := S.terminal_free s
   exact ⟨a, ⟨t, htr⟩⟩
 
-/-- Full selections everywhere satisfy A2. -/
-theorem AmpleSystem.ample_full_everywhere_A2 {State Act AP : Type*} [Finite State]
-    [Finite Act] (S : AmpleSystem State Act AP) (ample : State → Set Act)
-    (hfull : ∀ s, ample s = S.lts.outgoingLabels s) :
-    S.CondA2 ample := by
+/-- The full selection satisfies A2: a run avoiding all enabled actions is empty. -/
+theorem AmpleSystem.condA2_outgoingLabels {State Act AP : Type*} [Finite State] [Finite Act]
+    (S : AmpleSystem State Act AP) :
+    S.CondA2 S.lts.outgoingLabels := by
   intro s _ w
   cases w with
   | nil =>
@@ -221,32 +215,29 @@ theorem AmpleSystem.ample_full_everywhere_A2 {State Act AP : Type*} [Finite Stat
     rw [MTr.cons_iff] at hmtr
     obtain ⟨s', hhead, _⟩ := hmtr
     have hmem : hd ∈ S.lts.outgoingLabels s := ⟨s', hhead⟩
-    have hnot : hd ∉ ample s := havoid hd (by simp)
-    rw [hfull s] at hnot
+    have hnot : hd ∉ S.lts.outgoingLabels s := havoid hd (by simp)
     exact False.elim (hnot hmem)
 
-/-- The full selection satisfies A2: a run avoiding all enabled actions is empty. -/
-theorem AmpleSystem.ample_full_A2 {State Act AP : Type*} [Finite State] [Finite Act]
-    (S : AmpleSystem State Act AP) :
-    S.CondA2 (fun s => S.lts.outgoingLabels s) :=
-  S.ample_full_everywhere_A2 (fun s => S.lts.outgoingLabels s) (fun _ => rfl)
-
 /-- The full selection satisfies A3. -/
-theorem AmpleSystem.ample_full_A3 {State Act AP : Type*} [Finite State] [Finite Act]
+theorem AmpleSystem.condA3_outgoingLabels {State Act AP : Type*} [Finite State] [Finite Act]
     (S : AmpleSystem State Act AP) :
-    S.CondA3 (fun s => S.lts.outgoingLabels s) := by
+    S.CondA3 S.lts.outgoingLabels := by
   intro _ _ hne
   exact False.elim (hne rfl)
 
-/-- Everywhere-full selections satisfy A4. -/
-theorem AmpleSystem.ample_full_A4 {State Act AP : Type*} [Finite State] [Finite Act]
-    (S : AmpleSystem State Act AP) (ample : State → Set Act)
-    (hfull : ∀ s, ample s = S.lts.outgoingLabels s) :
-    S.CondA4 ample := by
+/-- The full selection satisfies A4. -/
+theorem AmpleSystem.condA4_outgoingLabels {State Act AP : Type*} [Finite State] [Finite Act]
+    (S : AmpleSystem State Act AP) :
+    S.CondA4 S.lts.outgoingLabels := by
   intro _ _ _ _ _ _ hex
   obtain ⟨w₁, w₂, v, hw, hmtr, hhas⟩ := hex
-  refine ⟨w₁, w₂, v, hw, hmtr, ?_⟩
-  rw [hfull v]
-  exact hhas
+  exact ⟨w₁, w₂, v, hw, hmtr, hhas⟩
+
+/-- The full selection satisfies all ample conditions. -/
+theorem AmpleSystem.ampleConditions_outgoingLabels {State Act AP : Type*} [Finite State]
+    [Finite Act] (S : AmpleSystem State Act AP) :
+    S.AmpleConditions S.lts.outgoingLabels :=
+  ⟨S.condA1_outgoingLabels, S.condA2_outgoingLabels, S.condA3_outgoingLabels,
+    S.condA4_outgoingLabels⟩
 
 end Cslib.LTS
