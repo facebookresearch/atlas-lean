@@ -476,25 +476,6 @@ public theorem_wanted infinite_frobenius_pseudoprimes_modEq
     (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b) :
     {N : ℕ | N ≡ b [MOD a] ∧ IsLucasFrobeniusPseudoprime L N}.Infinite
 
-/-- **Lucas-type pseudoprime properties are unchanged by $P \mapsto -P$.** Let $P$ and $Q$ be
-integers such that the Lucas pair $(P, Q)$ is nondegenerate, let $D = P^2 - 4Q$, and let $N > 1$
-be an odd natural number with $\gcd(N, QD) = 1$. Then $N$ is a Lucas pseudoprime for $(P, Q)$ if
-and only if it is one for $(-P, Q)$, and the same holds for Lucas pseudoprimes of the second
-kind, Dickson pseudoprimes, Dickson pseudoprimes of the second kind, and Frobenius pseudoprimes.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 4.7 (`integers-2025-A107-thm-4-7`). -/
-public theorem_wanted pseudoprime_iff_neg_p
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (N : ℕ) (hN : Odd N)
-    (hN1 : 1 < N)
-    (hcop : Int.gcd N (L.q * (L.p ^ 2 - 4 * L.q)) = 1) :
-    (IsLucasPseudoprime L N ↔ IsLucasPseudoprime ⟨-L.p, L.q, L.q_ne_zero⟩ N) ∧
-    (IsLucasPseudoprimeSecondKind L N ↔
-      IsLucasPseudoprimeSecondKind ⟨-L.p, L.q, L.q_ne_zero⟩ N) ∧
-    (IsDicksonPseudoprime L N ↔ IsDicksonPseudoprime ⟨-L.p, L.q, L.q_ne_zero⟩ N) ∧
-    (IsDicksonPseudoprimeSecondKind L N ↔
-      IsDicksonPseudoprimeSecondKind ⟨-L.p, L.q, L.q_ne_zero⟩ N) ∧
-    (IsLucasFrobeniusPseudoprime L N ↔ IsLucasFrobeniusPseudoprime ⟨-L.p, L.q, L.q_ne_zero⟩ N)
 
 /-- **Composite terms $|U_p|$ are super strong Lucas pseudoprimes.** Let $P, Q$ be integers with
 $\gcd(P, Q) = 1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas
