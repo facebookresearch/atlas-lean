@@ -250,7 +250,7 @@ theorem logCopyRatio_zero (n φ : ℝ) (c : ℕ) :
 
 theorem strictMonoOn_logCopyRatio (hn0 : 0 ≤ n) (hn1 : n < 1) (hφ : 0 < φ) (hc : c < 2)
     (h : 0 < n ∨ 0 < c) : StrictMonoOn (logCopyRatio n φ c) (Set.Icc 0 1) := by
-  intro a ha b hb hab
+  intro a ha b _hb hab
   have hD := mixCopy_pos (α := 1 - n) (by linarith) (by linarith) hφ
   have ha0 : 0 < subclonalMixCopy n c a :=
     (subclonalMixCopy_pos_iff hn0 hn1.le ha.1 ha.2).2 (h.elim Or.inl fun h => Or.inr (Or.inr h))
@@ -260,7 +260,7 @@ theorem strictMonoOn_logCopyRatio (hn0 : 0 ≤ n) (hn1 : n < 1) (hφ : 0 < φ) (
 
 theorem strictAntiOn_logCopyRatio (hn0 : 0 ≤ n) (hn1 : n < 1) (hφ : 0 < φ) (hc : 2 < c) :
     StrictAntiOn (logCopyRatio n φ c) (Set.Icc 0 1) := by
-  intro a ha b hb hab
+  intro a _ha b hb hab
   have hD := mixCopy_pos (α := 1 - n) (by linarith) (by linarith) hφ
   have hb0 : 0 < subclonalMixCopy n c b :=
     (subclonalMixCopy_pos_iff hn0 hn1.le hb.1 hb.2).2 (Or.inr (Or.inr (by omega)))
