@@ -17,6 +17,7 @@ public import Mathlib.Order.GaloisConnection.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLEqAddHofCount
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
+public import MathlibExt.NumberTheory.GeneralizedHofstadterGaloisInsertion
 
 /-!
 # Pointwise order of generalized Hofstadter functions
@@ -50,28 +51,6 @@ Theorem 1 (`jis-2026-26.3.3-thm-1`). -/
 public theorem_wanted hofstadterF_le_succ {k : ℕ} (hk : 1 ≤ k) (n : ℕ) :
     hofstadterF k n ≤ hofstadterF (k + 1) n
 
-/-- **Basic properties of the iterated Hofstadter functions.** Let $j, k \ge 1$, let $F_k$ be the
-generalized Hofstadter function, and write $F_k^i$ for its $i$-fold iterate. Then
-$F_k^j(1) = F_k^j(2) = 1$; $F_k^j(n) \ge 1$ for every $n \ge 1$; $F_k^j(n) < n$ for every
-$n \ge 2$; $F_k(n+1) - F_k(n) = 1 - \bigl(F_k^k(n) - F_k^k(n-1)\bigr)$ in $\mathbb{Z}$ for every
-$n \ge 1$; $F_k^j(n+1)$ equals $F_k^j(n)$ or $F_k^j(n) + 1$ for every $n \ge 0$; and $F_k^j$ is
-monotone and surjective from $\mathbb{N}$ to $\mathbb{N}$ but not injective.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Proposition 2 (`jis-2026-26.3.3-prop-2`). -/
-public theorem_wanted hofstadterF_iterate_basic {j k : ℕ} (hj : 1 ≤ j) (hk : 1 ≤ k) :
-    (hofstadterF k)^[j] 1 = 1 ∧ (hofstadterF k)^[j] 2 = 1 ∧
-      (∀ n, 1 ≤ n → 1 ≤ (hofstadterF k)^[j] n) ∧
-      (∀ n, 2 ≤ n → (hofstadterF k)^[j] n < n) ∧
-      (∀ n, 1 ≤ n →
-        (hofstadterF k (n + 1) : ℤ) - hofstadterF k n =
-          1 - (((hofstadterF k)^[k] n : ℤ) - (hofstadterF k)^[k] (n - 1))) ∧
-      (∀ n, (hofstadterF k)^[j] (n + 1) = (hofstadterF k)^[j] n ∨
-        (hofstadterF k)^[j] (n + 1) = (hofstadterF k)^[j] n + 1) ∧
-      Monotone (hofstadterF k)^[j] ∧ Function.Surjective (hofstadterF k)^[j] ∧
-      ¬ Function.Injective (hofstadterF k)^[j]
-
 /-- **Fibres of the iterated Hofstadter functions.** Let $k \ge 1$ and $j \ge 0$. Let $F_k$ be the
 generalized Hofstadter function, let $x_k[0]\,x_k[1] \cdots$ be the fixed point, beginning with
 $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every other letter $i$ to $i + 1$,
@@ -89,20 +68,6 @@ public theorem_wanted hofstadterF_iterate_preimage_eq_Ioc {k : ℕ} (hk : 1 ≤ 
       (∀ m, 1 ≤ m →
         (hofL k)^[j] ((hofstadterF k)^[j] m - 1) < m ∧ m ≤ (hofL k)^[j] ((hofstadterF k)^[j] m))
 
-/-- **Galois insertion between iterated Hofstadter functions.** Let $k \ge 1$ and $j \ge 0$. Let
-$F_k$ be the generalized Hofstadter function, let $x_k[0]\,x_k[1] \cdots$ be the fixed point,
-beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every other letter
-$i$ to $i + 1$, let $L_k(m)$ be the length of the word $\tau_k(x_k[0] \cdots x_k[m-1])$, and
-write $f^j$ for the $j$-fold iterate of a function $f$. Then for all $n, m \ge 0$,
-$F_k^j(n) \le m$ if and only if $n \le L_k^j(m)$, so $F_k^j$ and $L_k^j$ form a Galois
-connection; and $F_k^j(L_k^j(m)) = m$ for every $m \ge 0$, so it is a Galois insertion.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Corollary 7 (`jis-2026-26.3.3-cor-7`). -/
-public theorem_wanted hofstadterF_hofL_galoisInsertion {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
-    GaloisConnection (hofstadterF k)^[j] (hofL k)^[j] ∧
-      ∀ m, (hofstadterF k)^[j] ((hofL k)^[j] m) = m
 
 /-- **Iterated Hofstadter functions as letter counts.** Let $k \ge 1$ and $n \ge 0$. Let $F_k$ be
 the generalized Hofstadter function and $F_k^j$ its $j$-fold iterate, let $x_k[0]\,x_k[1] \cdots$

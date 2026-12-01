@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTD
 public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPNatOfTwoMulSubOneLe
 public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapHalf
 public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapLargeDiff
+public import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDIrrationalAvoidingNaturals
 
 /-!
 # The union of two arithmetic progressions is not an MSTD set
@@ -102,20 +103,6 @@ public theorem_wanted not_isMSTDSet_intervalAP_rat_diff_of_le (n m x : ℕ) (d :
     (hqd : q * d ≤ (n : ℝ) - 1) (hx : n + 1 ≤ x) (hm : q ≤ m) :
     ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet (x : ℝ) m d)
 
-/-- **Interval plus irrational-step progression avoiding the naturals is not MSTD.** Let
-$I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
-sets of reals. Let $n \ge 3$ and $m$ be natural numbers, $d$ a positive irrational real number
-and $x > n - 1$ a real number such that none of $x + id$ for $i = 0, 1, \dots, m$ is a natural
-number. Then $I_n \cup J(x, m, d)$ is not an MSTD set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Lemma 7
-(`integers-2026-A58-lem-7`). -/
-public theorem_wanted not_isMSTDSet_intervalAP_irrational_of_forall_not_nat (n m : ℕ) (x d : ℝ)
-    (hn : 3 ≤ n) (hxN : x ∉ Set.range ((↑) : ℕ → ℝ))
-    (hirr : Irrational d) (hd : 0 < d) (hx : (n : ℝ) - 1 < x)
-    (hnat : ∀ i ≤ m, x + i * d ∉ Set.range ((↑) : ℕ → ℝ)) :
-    ¬ IsMSTDSet (realIntervalSet n ∪ realAPSet x m d)
 
 /-- **Interval plus irrational-step progression meeting the naturals is not MSTD.** Let
 $I_n = \{0, 1, \dots, n - 1\}$ and $J(x, m, d) = \{x + id : i = 0, 1, \dots, m\}$, as finite
