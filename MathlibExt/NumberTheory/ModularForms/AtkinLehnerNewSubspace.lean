@@ -25,6 +25,17 @@ datum `W'` at level `R` and exact divisor `Q₁`,
 `diag(d, 1) W = d_Q · γ · W' diag(d₀ e, 1)` with an explicit `γ ∈ Γ₀(R)`, so
 `(g ∣ diag(d, 1)) ∣ W = d_Q ^ (k - 2) (g ∣ W') ∣ diag(d₀ e, 1)`, again an oldform. For `Q = N`
 these are `CuspForm.fricke_mem_oldSubmoduleGamma0` and `CuspForm.fricke_mem_newSubmoduleGamma0`.
+
+## References
+
+* M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Definition 2.3 (old forms as the sum of the
+  images of the level-raising maps, new forms as their Petersson orthogonal complement), for
+  `Γ₁(N)`.
+* W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), Definitions 11.1.2 and
+  11.1.6, pp. 95–96 (old and new subspaces).
+* C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
+  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, pp. 112 and 114, the Atkin–Lehner
+  operator `W_Q` for `Q ∣ N` with `gcd(Q, N/Q) = 1` and its matrix.
 -/
 
 @[expose] public section
