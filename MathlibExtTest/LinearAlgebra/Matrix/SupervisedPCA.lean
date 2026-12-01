@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Matrix.Spectrum
 import MathlibExt.LinearAlgebra.Matrix.SupervisedPCA
 
 /-! # Regression tests for supervised PCA -/
@@ -66,7 +68,7 @@ private theorem spectrum_one :
 
 private theorem greatest_three_samples : IsGreatest {z : ℝ | ∃ U : Matrix (Fin 2) (Fin 1) ℝ,
     Uᵀ * U = 1 ∧ hsic (linearKernel data U) 1 = z} (3 / 2) := by
-  have h := isGreatest_hsic data isHermitian_one (by decide) (show 1 ≤ 2 by decide)
+  have h := isGreatest_hsic data isHermitian_one (show 1 ≤ 2 by decide)
   have he := spectrum_one.1
   let hQ := featureMatrix_isHermitian data (isHermitian_one (n := Fin 3) (α := ℝ))
   change (isSymmetric_toEuclideanLin_iff.mpr hQ).eigenvalues finrank_euclideanSpace_fin 0 = 6 at he
@@ -77,9 +79,9 @@ private theorem greatest_three_samples : IsGreatest {z : ℝ | ∃ U : Matrix (F
 -- up to a one-dimensional orthogonal transformation (a sign).
 private theorem stronger_is_leading_axis :
     let hQ := featureMatrix_isHermitian data (isHermitian_one (n := Fin 3) (α := ℝ))
-    ∃ R : orthogonalGroup (Fin 1) ℝ, stronger = leadingFrame hQ (by decide) * R.val := by
+    ∃ R : orthogonalGroup (Fin 1) ℝ, stronger = hQ.leadingFrame (by decide) * R.val := by
   intro hQ
-  apply eq_leadingFrame_mul_of_gap hQ (by decide) (by decide) _ axes_feasible.1
+  apply hQ.eq_leadingFrame_mul_of_gap (by decide) (by decide) _ axes_feasible.1
   · have h := spectrum_one.1
     change (isSymmetric_toEuclideanLin_iff.mpr hQ).eigenvalues finrank_euclideanSpace_fin 0 = 6 at h
     rw [Fin.sum_univ_one]
@@ -115,17 +117,31 @@ private theorem asymmetric_feature : ¬ (featureMatrix data asymmetric).IsHermit
 
 private theorem empty_sample (K L : Matrix (Fin 0) (Fin 0) ℝ) : hsic K L = 0 := by simp [hsic, trace]
 private theorem one_sample (K L : Matrix (Fin 1) (Fin 1) ℝ) : hsic K L = 0 := by simp [hsic]
-private theorem centering_one : Matrix.SupervisedPCA.centering 1 = 0 := by
-  ext i j
-  fin_cases i; fin_cases j
-  norm_num [Matrix.SupervisedPCA.centering, Matrix.centering]
 
-private theorem no_components {p : ℕ} (Q : Matrix (Fin p) (Fin p) ℝ) (U : Matrix (Fin p) (Fin 0) ℝ) :
-    Uᵀ * U = 1 ∧ (Uᵀ * Q * U).trace = 0 := ⟨Subsingleton.elim _ _, by simp [trace]⟩
+-- No components: the optimizer theorem gives zero for any sample size and symmetric response.
+private theorem no_components {p n : ℕ} (X : Matrix (Fin p) (Fin n) ℝ)
+    {L : Matrix (Fin n) (Fin n) ℝ} (hL : L.IsHermitian) :
+    IsGreatest {z : ℝ | ∃ U : Matrix (Fin p) (Fin 0) ℝ, Uᵀ * U = 1 ∧
+      hsic (linearKernel X U) L = z} 0 := by
+  simpa using isGreatest_hsic X hL (Nat.zero_le p)
 
-private theorem all_components {p : ℕ} (Q U : Matrix (Fin p) (Fin p) ℝ) (hU : Uᵀ * U = 1) :
-    (Uᵀ * Q * U).trace = Q.trace := by
-  rw [trace_mul_cycle, mul_eq_one_comm.mp hU, Matrix.one_mul]
+-- With one observation the maximum is zero even with nonzero retained dimension.
+private theorem singleton_maximum {p d : ℕ} (X : Matrix (Fin p) (Fin 1) ℝ)
+    {L : Matrix (Fin 1) (Fin 1) ℝ} (hL : L.IsHermitian) (hd : d ≤ p) :
+    IsGreatest {z : ℝ | ∃ U : Matrix (Fin p) (Fin d) ℝ, Uᵀ * U = 1 ∧
+      hsic (linearKernel X U) L = z} 0 := by
+  simpa using isGreatest_hsic X hL hd
+
+-- At full rank the maximum is (6 + 2) / (3 - 1)² = 2, not just the leading-axis score.
+private theorem all_components : IsGreatest {z : ℝ | ∃ U : Matrix (Fin 2) (Fin 2) ℝ,
+    Uᵀ * U = 1 ∧ hsic (linearKernel data U) 1 = z} 2 := by
+  have h := isGreatest_hsic data isHermitian_one (le_refl 2)
+  obtain ⟨h₀, h₁⟩ := spectrum_one
+  let hQ := featureMatrix_isHermitian data (isHermitian_one (n := Fin 3) (α := ℝ))
+  change (isSymmetric_toEuclideanLin_iff.mpr hQ).eigenvalues finrank_euclideanSpace_fin 0 = 6 at h₀
+  change (isSymmetric_toEuclideanLin_iff.mpr hQ).eigenvalues finrank_euclideanSpace_fin 1 = 2 at h₁
+  norm_num [Fin.sum_univ_two, h₀, h₁] at h ⊢
+  exact h
 
 -- A tie can yield distinct maximizing lines: no change of coordinates relates these two axes.
 private theorem tie_distinct_lines : (weakerᵀ * (1 : Matrix (Fin 2) (Fin 2) ℝ) * weaker).trace = 1 ∧
@@ -157,7 +173,7 @@ private theorem negative_maximum :
       hsic (linearKernel !![1, -1] U) (-1) = z} (-2) := by
   have score (U : Matrix (Fin 1) (Fin 1) ℝ) (hU : Uᵀ * U = 1) :
       hsic (linearKernel !![1, -1] U) (-1) = -2 := by
-    rw [hsic_linearKernel, all_components _ U hU]
+    rw [hsic_linearKernel, trace_mul_cycle, mul_eq_one_comm.mp hU, Matrix.one_mul]
     simp only [featureMatrix, trace, diag, Matrix.mul_apply, transpose_apply,
       Fin.sum_univ_one, Fin.sum_univ_two]
     norm_num [centering, one_apply, vecMulVec_apply]
