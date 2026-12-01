@@ -158,16 +158,12 @@ public theorem slowANim_one_two_four_isP_iff (p : Fin 4 → ℕ) (hp : Monotone 
       (∀ i, Even (p i)) ∨ (Even (p 0) ∧ Odd (p 1) ∧ Odd (p 2) ∧ Odd (p 3)) := by
   let G := slowANimGame 4 {1, 2}
   let K : Set (Fin 4 → ℕ) := {x | fourStackKernel x}
-  have hP : IsPPositionSet (fun x y => y ∈ G.moves x) {x | SpragueGrundy.IsP G x} := by
-    refine ⟨fun x y hx hy => (SpragueGrundy.isP_iff G x).1 hx y hy, ?_⟩
-    intro x hx
-    change ¬ SpragueGrundy.IsP G x at hx
-    rw [SpragueGrundy.isP_iff] at hx
-    simpa only [Set.mem_ofPred_eq, not_forall, exists_prop, not_not] using hx
+  have hP := slowANimIsP_one_two_isPPositionSet 4
   have hK : IsPPositionSet (fun x y => y ∈ G.moves x) K :=
     ⟨fun _ _ => fourStackKernel_no_move, fourStackKernel_has_move⟩
   have heq := Set.ext_iff.mp (hP.eq (SpragueGrundy.wfRel G) hK) p
-  change SpragueGrundy.IsP G p ↔ fourStackKernel p at heq
+  change SlowANimIsP {1, 2} p ↔ fourStackKernel p at heq
+  refine (slowANimIsP_iff (p := p)).symm.trans ?_
   rw [heq]
   simp only [fourStackKernel, Nat.even_iff, Nat.odd_iff]
   refine or_congr Iff.rfl ⟨?_, ?_⟩
