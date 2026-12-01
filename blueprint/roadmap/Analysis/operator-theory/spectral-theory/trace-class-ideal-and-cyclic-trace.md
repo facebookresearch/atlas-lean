@@ -16,9 +16,11 @@ No separability assumption is made on $H$, and $B$ need not be trace class.
 
 ## Proof outline
 
-Compactness is part of the assertion proved here. It supplies a separable supporting subspace for a trace-class operator, on which the trace-class ideal, absolute-convergence and trace identities are established, then transferred to the arbitrary Hilbert space. Neither a separability hypothesis nor a completed trace-class theorem is added as an assumption.
+Use unordered sums and Hilbert-Schmidt factorization to prove absolute convergence and basis independence. Derive the trace-class ideal, adjoint stability, compactness and cyclic trace directly on the arbitrary Hilbert space. Finiteness of the nonnegative sums is not a separability assumption; no trace-class hypothesis is imposed on the bounded second operator.
 
 ## Sources
 
 - Michael Reed and Barry Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*, revised and enlarged edition, Academic Press, 1980.
 - John B. Conway, *A Course in Functional Analysis*, second edition, Springer, 1990.
+
+- John B. Conway, *A Course in Operator Theory*, American Mathematical Society, 2000.
