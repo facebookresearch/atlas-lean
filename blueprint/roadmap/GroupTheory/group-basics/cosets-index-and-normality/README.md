@@ -1,8 +1,10 @@
 # Cosets, index and normality
 
-The index of a subgroup. Lagrange's theorem is [Lagrange's theorem](../lagrange-theorem.md); the other standard facts are Mathlib declarations, linked below.
+The index of a subgroup, subgroups of index two and products with a normal subgroup. Lagrange's theorem is [Lagrange's theorem](../lagrange-theorem.md); the other standard facts are Mathlib declarations, linked below.
 
 - [Index of a subgroup](subgroup-index.md)
+- [A subgroup of index two is normal](index-two-subgroup-is-normal.md)
+- [The product of a subgroup and a normal subgroup](product-with-normal-subgroup.md)
 
 ## In Mathlib
 
