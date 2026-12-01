@@ -21,10 +21,12 @@ import Mathlib.Tactic.Ring
 # Hausdorff measure on Euclidean space
 
 Mathlib's `d`-dimensional Hausdorff measure `μH[d]` gives a set of diameter `r` the content `r ^ d`,
-with no normalising constant. On `ℝᵈ = EuclideanSpace ℝ (Fin d)` it is a translation-invariant
-measure, hence a multiple of Lebesgue measure, but Mathlib does not compute the multiple: its
-Euclidean Hausdorff measure `μHE[d]` is defined by rescaling `μH[d]` by the unevaluated constant
-`addHaarScalarFactor volume μH[d]`. This file computes that constant:
+with no normalising constant. On `ℝᵈ = EuclideanSpace ℝ (Fin d)` it is translation invariant;
+invariance alone does not make a measure a multiple of Lebesgue measure (counting measure on `ℝ` is
+invariant), and here the proportionality follows from the matching covering and isodiametric bounds
+below. Mathlib does not compute the multiple: its Euclidean Hausdorff measure `μHE[d]` is defined by
+rescaling `μH[d]` by the unevaluated constant `addHaarScalarFactor volume μH[d]`. This file computes
+that constant:
 ```
 μH[d] = (2 ^ d / ω_d) • volume,
 ```
