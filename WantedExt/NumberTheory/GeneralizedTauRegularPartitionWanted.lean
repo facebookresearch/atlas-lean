@@ -78,16 +78,6 @@ public theorem_wanted card_nine_regular_modEq_sigma (n : ℕ) (hn : 0 < n) :
     ((Nat.Partition.restricted (n) (¬ 9 ∣ ·)).card : ℤ)
         ≡ (ArithmeticFunction.sigma 1 (3 * n + 1) : ℤ) [ZMOD 3]
 
-/-- **Ramanujan's $\tau$ modulo $5$ via $25$-regular partitions.** Let $\tau = \tau_{24}$ be
-Ramanujan's tau function, where $\tau_k$ is the generalized tau function, and let $R_{25}(n)$ be
-the number of partitions of $n$ with no part divisible by $25$. For every integer $n \ge 1$,
-$\tau(n + 1) \equiv R_{25}(n) \pmod 5$.
-
-Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
-Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
-Article A39, Theorem 7 (`integers-2024-A39-thm-7`). -/
-public theorem_wanted ramanujanTau_succ_modEq_twentyfive_regular (n : ℕ) (hn : 0 < n) :
-    generalizedTau 24 (n + 1) ≡ ((Nat.Partition.restricted (n) (¬ 25 ∣ ·)).card : ℤ) [ZMOD 5]
 
 /-- **25-regular partitions modulo 5 and the divisor sum.** Let $R_{25}(m)$ denote the number of
 partitions of $m$ in which no part is divisible by $25$, and let $\sigma(m)$ be the sum of the
