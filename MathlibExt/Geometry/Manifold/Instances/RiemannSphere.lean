@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import MathlibExt.Topology.Compactification.OnePoint.Inversion
 
 import Mathlib.Geometry.Manifold.ContMDiff.Basic
 
@@ -22,7 +23,7 @@ charts to `ℂ`:
 
 * `RiemannSphere.chartCoe`, defined off `∞`, sending `↑z` to `z`;
 * `RiemannSphere.chartInfty`, defined off `↑0`, sending `↑z` to `z⁻¹` and `∞` to `0`; its inverse
-  sends `w ≠ 0` to `↑w⁻¹` and `0` to `∞`.
+  `OnePoint.invCoe` sends `w ≠ 0` to `↑w⁻¹` and `0` to `∞`.
 
 Both transition maps are `z ↦ z⁻¹` on `{z | z ≠ 0}`, which is analytic, so these two charts make
 `OnePoint ℂ` an analytic complex manifold of dimension one (`OnePoint.instChartedSpaceComplex`,
@@ -30,9 +31,10 @@ Both transition maps are `z ↦ z⁻¹` on `{z | z ≠ 0}`, which is analytic, s
 compact, Hausdorff and connected by Mathlib's instances for `OnePoint`, and second countable
 (`OnePoint.instSecondCountableTopologyComplex`).
 
-The inclusion `(↑) : ℂ → OnePoint ℂ` and the map `w ↦ ↑w⁻¹` (sending `0` to `∞`) are analytic
-(`RiemannSphere.contMDiff_coe`, `RiemannSphere.contMDiff_invCoe`), and so is the inversion of the
-sphere exchanging `0` and `∞` (`RiemannSphere.contMDiff_inv`).
+The inclusion `(↑) : ℂ → OnePoint ℂ` and the map `OnePoint.invCoe : ℂ → OnePoint ℂ`, sending zero
+to infinity and each nonzero `w` to `↑(w⁻¹)`, are analytic (`RiemannSphere.contMDiff_coe`,
+`RiemannSphere.contMDiff_invCoe`), and so is the inversion of the sphere exchanging `0` and `∞`
+(`RiemannSphere.contMDiff_inv`).
 
 ## Implementation notes
 
@@ -81,24 +83,12 @@ noncomputable def chartCoe : OpenPartialHomeomorph (OnePoint ℂ) ℂ where
       exact continuousAt_id
   continuousOn_invFun := continuous_coe.continuousOn
 
-/-- The inverse of the chart at `∞`: it sends `0` to `∞` and `w ≠ 0` to `↑w⁻¹`. -/
-noncomputable def invCoe (w : ℂ) : OnePoint ℂ :=
-  if w = 0 then OnePoint.infty else ((w⁻¹ : ℂ) : OnePoint ℂ)
-
-/-- `invCoe` sends `0` to `∞`. -/
-@[simp]
-theorem invCoe_zero : invCoe 0 = OnePoint.infty := ite_eq_left rfl
-
-/-- `invCoe` sends `w ≠ 0` to `↑w⁻¹`. -/
-theorem invCoe_of_ne_zero {w : ℂ} (hw : w ≠ 0) : invCoe w = ((w⁻¹ : ℂ) : OnePoint ℂ) :=
-  ite_eq_right hw
-
 private theorem tendsto_inv_coclosedCompact :
     Tendsto (fun z : ℂ ↦ z⁻¹) (coclosedCompact ℂ) (𝓝 0) := by
   rw [coclosedCompact_eq_cocompact, ← Metric.cobounded_eq_cocompact]
   exact tendsto_inv₀_cobounded
 
-/-- The inverse `invCoe` of the chart at `∞` is continuous. -/
+/-- The map `OnePoint.invCoe`, sending `0` to `∞` and `w ≠ 0` to `↑w⁻¹`, is continuous. -/
 theorem continuous_invCoe : Continuous invCoe := by
   refine continuous_iff_continuousAt.mpr fun w ↦ ?_
   by_cases hw : w = 0
@@ -116,7 +106,7 @@ theorem continuous_invCoe : Continuous invCoe := by
     exact (invCoe_of_ne_zero hv).symm
 
 /-- The chart of the Riemann sphere at `∞`, defined on `{↑0}ᶜ`: it sends `↑z` to `z⁻¹` and `∞` to
-`0` (and `↑0`, outside its source, to `0`), with inverse `invCoe`. -/
+`0` (and `↑0`, outside its source, to `0`), with inverse `OnePoint.invCoe`. -/
 noncomputable def chartInfty : OpenPartialHomeomorph (OnePoint ℂ) ℂ where
   toFun p := p.elim 0 (·⁻¹)
   invFun := invCoe
@@ -179,7 +169,7 @@ theorem chartInfty_coe (z : ℂ) : chartInfty z = z⁻¹ := rfl
 @[simp]
 theorem chartInfty_infty : chartInfty OnePoint.infty = 0 := rfl
 
-/-- The inverse of the chart at `∞` is `invCoe`. -/
+/-- The inverse of the chart at `∞` is `OnePoint.invCoe`. -/
 @[simp]
 theorem chartInfty_symm_apply (w : ℂ) : chartInfty.symm w = invCoe w := rfl
 
@@ -279,7 +269,7 @@ theorem extChartAt_infty_coe (z : ℂ) :
 theorem extChartAt_infty_infty :
     extChartAt 𝓘(ℂ) (OnePoint.infty : OnePoint ℂ) OnePoint.infty = 0 := rfl
 
-/-- The inverse of the extended chart at `∞` is `invCoe`. -/
+/-- The inverse of the extended chart at `∞` is `OnePoint.invCoe`. -/
 @[simp]
 theorem extChartAt_infty_symm_apply (w : ℂ) :
     (extChartAt 𝓘(ℂ) (OnePoint.infty : OnePoint ℂ)).symm w = invCoe w := rfl
@@ -299,7 +289,8 @@ theorem contMDiff_coe : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω ((↑) : ℂ → OnePoi
   rw [chartAt_coe, chartCoe_target, contMDiffOn_univ] at h
   exact h
 
-/-- The map `invCoe : ℂ → OnePoint ℂ`, sending `0` to `∞` and `w ≠ 0` to `↑w⁻¹`, is analytic. -/
+/-- The map `OnePoint.invCoe : ℂ → OnePoint ℂ`, sending `0` to `∞` and `w ≠ 0` to `↑w⁻¹`, is
+analytic. -/
 theorem contMDiff_invCoe : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω invCoe := by
   have h := contMDiffOn_chart_symm (I := 𝓘(ℂ)) (n := ω) (x := (OnePoint.infty : OnePoint ℂ))
   rw [chartAt_infty, chartInfty_target, contMDiffOn_univ] at h
@@ -313,7 +304,8 @@ noncomputable def inv (p : OnePoint ℂ) : OnePoint ℂ := p.elim ((0 : ℂ) : O
 @[simp]
 theorem inv_infty : inv OnePoint.infty = ((0 : ℂ) : OnePoint ℂ) := rfl
 
-/-- The inversion of the Riemann sphere sends `↑z` to `invCoe z`: `∞` if `z = 0`, else `↑z⁻¹`. -/
+/-- The inversion of the Riemann sphere sends `↑z` to `OnePoint.invCoe z`: `∞` if `z = 0`, else
+`↑z⁻¹`. -/
 @[simp]
 theorem inv_coe (z : ℂ) : inv (z : OnePoint ℂ) = invCoe z := rfl
 

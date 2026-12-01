@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicGeometry.RightCoordinateDifferentials
 public import MathlibExt.AlgebraicGeometry.EnhancedIndQuotientModels
 public import MathlibExt.AlgebraicGeometry.GeometricDModuleFiltrations
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import MathlibExt.Topology.Compactification.OnePoint.Inversion
 
 /-!
 # Source projective-line exponentials with actual meromorphic coefficients
@@ -47,8 +48,10 @@ abbrev ProjectiveCoordinates := KahlerClassGeometry.Coordinates 1
 
 def tauInclusion : ℂ → ProjectiveLine := fun z => ↑z
 
-def zetaInclusion (z : ℂ) : ProjectiveLine :=
-  if z = 0 then OnePoint.infty else ↑z⁻¹
+/-- The affine coordinate `ζ = 1/τ`, sending `0` to `∞` and each nonzero `z` to `↑(z⁻¹)`; it is
+`OnePoint.invCoe`. -/
+def zetaInclusion : ℂ → ProjectiveLine :=
+  OnePoint.invCoe
 
 /-- A complex structure on the projective line, the one-point compactification of $ℂ$, in which
 both affine coordinates are holomorphic: charts modelled on $ℂ^1$ forming a complex manifold, for
