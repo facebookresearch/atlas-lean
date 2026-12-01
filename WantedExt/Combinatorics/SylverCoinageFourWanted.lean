@@ -28,6 +28,7 @@ public import Mathlib.Data.Nat.Prime.Defs
 public import MathlibExt.Combinatorics.SylverCoinageEnder
 public import MathlibExt.Combinatorics.SylverCoinagePrimeOpening
 public import MathlibExt.NumberTheory.TwoGeneratedNumericalSemigroup
+public import MathlibExt.Combinatorics.SylverCoinageFourOddEven
 
 namespace MetaMathlibExt
 
@@ -55,16 +56,6 @@ public theorem_wanted numericalSemigroup_four_pseudoSymmetric_iff {a b F : ℕ} 
           F - x ∉ AddSubmonoid.closure ({4, a, b} : Set ℕ))) ↔
       Odd a ∧ b = a + 2
 
-/-- **Even replies to 4 and an odd number at least 5 lose.** Let $x \ge 5$ be an odd natural
-number. For every even legal move $b$ of the position $\{4, x\}$, the position $\{4, x, b\}$ is
-an N-position.
-
-Source: Morgan Boyers, Natalie Burton, Jeff Rushall, James Warner and Tara Zurick, *On Winning
-Strategies in Sylver Coinage When 4 Has Been Chosen*, INTEGERS 24 (2024), Article G2,
-Proposition 5 (`integers-2024-G2-prop-5`). -/
-public theorem_wanted isSylverNPosition_four_odd_even {x b : ℕ} (hx : 5 ≤ x) (hxo : Odd x)
-    (hb : Even b) (hbL : b ∈ sylverLegalMoves {4, x}) :
-    IsSylverNPosition {4, x, b}
 
 /-- **Sicherman's claim on replies to 4 and an odd number.** For every odd natural number
 $x \ge 5$ there is exactly one legal move $q$ of the position $\{4, x\}$ such that $\{4, x, q\}$
