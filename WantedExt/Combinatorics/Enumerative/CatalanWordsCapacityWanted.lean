@@ -16,6 +16,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
+public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 
 namespace MetaMathlibExt
@@ -74,20 +75,6 @@ Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Wor
 to Capacity*, INTEGERS 25 (2025), Article A5, Section 4, definition of `s*(n, i; q)`. -/
 public noncomputable def restrictedSmoothMaxEndCapacityDist (n i : ℕ) : ℤ[X] :=
   capacityDist (wordsBoundedBy (wordsEndingIn (restrictedSmoothWords n) i) i)
-
-/-- **Area distribution of smooth words from $j$ to $j$.** For natural numbers $m$ and $j$, let
-$\mathcal{T}_{m,j}$ be the set of words $w = w_1 \cdots w_m$ with letters in $\{1, \dots, j\}$
-such that $w_1 = w_m = j$ and $|w_{i+1} - w_i| \le 1$ for $1 \le i < m$; in particular
-$\mathcal{T}_{0,j}$ is empty. The area distribution of $\mathcal{T}_{m,j}$ is the polynomial
-$t(m, j; q) = \sum_{w \in \mathcal{T}_{m,j}} q^{w_1 + \cdots + w_m}$ in $\mathbb{Z}[q]$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 3, definition of `𝒯_{m,j}` and
-`t(m, j; q)`. -/
-public noncomputable def smoothPlateauAreaDist (m j : ℕ) : ℤ[X] :=
-  areaDist (wordsEndingIn ((Fintype.piFinset fun _ : Fin m => Finset.Icc 1 j).filter fun w =>
-    (∀ i : Fin m, i.val = 0 → w i = j) ∧
-      ∀ i k : Fin m, k.val = i.val + 1 → w k ≤ w i + 1 ∧ w i ≤ w k + 1) j)
 
 /-- **Capacity distribution at $q = 1$.** For every finite set $S$ of words of length $n$ with
 letters in the natural numbers, the capacity distribution of $S$ evaluated at $q = 1$ equals the
@@ -346,21 +333,6 @@ to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 3 (`integers-2025-A5-thm-3
 public theorem_wanted catalanWords_zero_capacity_count (n : ℕ) (hn : 1 ≤ n) :
     (catalanCapacityDist n 1).eval 0 = ((if n = 1 then 1 else Nat.fib (2 * n - 3) : ℕ) : ℤ) ∧
       (capacityDist (catalanWords n)).eval 0 = (Nat.fib (2 * n - 1) : ℤ)
-
-/-- **Recurrence for the area distribution of smooth words from $j$ to $j$.** Let $t(m, j; q)$ be
-the area distribution of the words of length $m$ over $\{1, \dots, j\}$ that begin and end with $j$
-and whose consecutive letters differ by at most $1$. For all $m \ge 2$ and $j \ge 2$,
-$$t(m, j; q) = q^j\, t(m-1, j; q) + q^j \sum_{\ell=1}^{m-2} t(\ell, j-1; q)\, t(m-\ell-1, j; q),$$
-and for every $k \ge 1$, $t(k, 1; q) = t(1, k; q) = q^k$ (Mansour and Shattuck's Lemma 6).
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 6 (`integers-2025-A5-lem-6`). -/
-public theorem_wanted smoothPlateauAreaDist_recurrence (m j : ℕ) (hm : 2 ≤ m) (hj : 2 ≤ j) :
-    smoothPlateauAreaDist m j =
-        X ^ j * smoothPlateauAreaDist (m - 1) j +
-          X ^ j * ∑ ℓ ∈ Finset.Icc 1 (m - 2),
-            smoothPlateauAreaDist ℓ (j - 1) * smoothPlateauAreaDist (m - ℓ - 1) j ∧
-      ∀ k : ℕ, 1 ≤ k → smoothPlateauAreaDist k 1 = X ^ k ∧ smoothPlateauAreaDist 1 k = X ^ k
 
 /-- **Area polynomial of restricted smooth words between two top letters.** For natural numbers
 $m$ and $j$, let $\mathcal{T}^*_{m,j}$ be the set of words $w = w_1 \cdots w_m$ over
