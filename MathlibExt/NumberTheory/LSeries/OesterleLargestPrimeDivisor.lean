@@ -89,7 +89,7 @@ theorem oesterleU_le_sup_primeFactors {D : ℤ}
       rw [h0, h00] at hv
       have : (T : ℝ) ≤ 1 := by exact_mod_cast (show T ≤ 1 by omega)
       linarith
-    · refine (oesterleM_spec hpos).2.2.2 T hT1 ?_
+    · refine (oesterleM_spec h).2.2.2 T ?_
       exact Nat.le_of_dvd hpos (two_pow_dvd_gaussClassNumber hD)
   -- `d / 4 ≤ Q^T`
   have hdQ : (d : ℝ) / 4 ≤ (Q : ℝ) ^ (T : ℝ) := by
