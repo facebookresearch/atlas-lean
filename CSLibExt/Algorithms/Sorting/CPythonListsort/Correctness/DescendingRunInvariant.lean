@@ -74,8 +74,11 @@ theorem normalize_full (xs : List α) :
     normalize xs xs.length = xs := by
   simp [normalize]
 
-/-- Appending an untouched suffix preserves stability when the canonical whole
-sequence already supplies the prefix-to-suffix origin ordering. -/
+/-- Appending an untouched suffix preserves stability.  If `outputPrefix` is a
+`StableOccurrencePermutation` of `canonicalPrefix` and the whole canonical sequence
+`canonicalPrefix ++ suffix` is pairwise `StableRelation`-ordered (comparator-
+equivalent occurrences appear in increasing origin), then `outputPrefix ++ suffix`
+is a `StableOccurrencePermutation` of `canonicalPrefix ++ suffix`. -/
 theorem stableOccurrencePermutation_append_untouched_suffix
     {lt : BoolComparator α}
     {canonicalPrefix outputPrefix suffix : List (Occurrence α)}
@@ -91,8 +94,11 @@ theorem stableOccurrencePermutation_append_untouched_suffix
   intro a ha b hb
   exact hparts.2.2 a (hprefix.1.mem_iff.mp ha) b hb
 
-/-- Moving a newly appended element to any insertion point preserves the
-permutation of the extended canonical sequence. -/
+/-- Permutation step for extending the final equivalence block.  If
+`tailLength ≤ current.length` and `normalize current tailLength` is a permutation
+of `canonical`, then `normalize (current ++ [x]) (tailLength + 1)` is a permutation
+of `canonical ++ [x]`.  (The new normal form inserts `x` at position `tailLength`
+of the old one, by `normalize_append_equivalent`.) -/
 theorem normalize_append_equivalent_perm
     (current canonical : List α) (x : α) (tailLength : Nat)
     (htail : tailLength ≤ current.length)
@@ -113,8 +119,10 @@ theorem normalize_append_equivalent_perm
     simpa only [← List.append_assoc, List.take_append_drop] using hmove
   exact hinsert.trans (hperm.append_right [x])
 
-/-- The strict-smaller branch prepends the new normalized element while the
-canonical sequence appends it; those sequences are permutations. -/
+/-- Permutation step for the strict-smaller branch.  If `normalize current tailLength`
+is a permutation of `canonical`, then
+`normalize (reverseSuffix current tailLength ++ [x]) 1` (which is
+`x :: normalize current tailLength`) is a permutation of `canonical ++ [x]`. -/
 theorem normalize_after_strict_perm
     (current canonical : List α) (x : α) (tailLength : Nat)
     (hperm : (normalize current tailLength).Perm canonical) :
@@ -213,8 +221,9 @@ theorem of_equivalent_block
   · intro x hx
     simp at hx
 
-/-- Every single occurrence inhabits the descending-run invariant.  This is
-the public seed consumed by the first successful `count_run` read. -/
+/-- For a comparator `lt` that is a strict weak order (`BoolStrictWeakOrder lt`),
+every single occurrence `x` satisfies `Invariant lt [x] [x] 1`.  This is the seed
+consumed by the first successful `count_run` read. -/
 theorem singleton
     {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
     (x : Occurrence α) : Invariant lt [x] [x] 1 := by
@@ -224,9 +233,12 @@ theorem singleton
   subst y
   exact horder.comparatorEquivalent_equivalence.refl x.value
 
-/-- Extending the final comparator-equivalence block preserves the semantic
-descending-run invariant.  The origin premise is exactly the stability fact
-needed for the newly appended occurrence against the canonical prefix. -/
+/-- Extending the final comparator-equivalence block preserves the descending-run
+invariant.  For a strict weak order `lt` (`BoolStrictWeakOrder lt`), if
+`Invariant lt canonical current tailLength` holds, `x` is comparator-equivalent to
+the last element of `current`, and every comparator-equivalent occurrence of
+`canonical` has a smaller origin than `x`, then
+`Invariant lt (canonical ++ [x]) (current ++ [x]) (tailLength + 1)` holds. -/
 theorem extend_equivalent
     {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
     {canonical current : List (Occurrence α)} {tailLength : Nat}
@@ -326,7 +338,11 @@ theorem extend_equivalent
     exact hxRest y hy
 
 /-- Appending a strictly smaller occurrence closes and reverses the previous
-equivalence block, then starts a singleton final block. -/
+equivalence block, then starts a singleton final block.  For a strict weak order
+`lt` (`BoolStrictWeakOrder lt`), if `Invariant lt canonical current tailLength`
+holds and `x.value` is strictly below (by `lt`) the last element of `current`, then
+`Invariant lt (canonical ++ [x]) (reverseSuffix current tailLength ++ [x]) 1`
+holds. -/
 theorem extend_strict
     {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
     {canonical current : List (Occurrence α)} {tailLength : Nat}

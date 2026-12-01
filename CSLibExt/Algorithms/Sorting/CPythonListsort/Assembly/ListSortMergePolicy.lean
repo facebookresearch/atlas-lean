@@ -205,8 +205,11 @@ private theorem PendingRunsCover.getLast_end
       | cons next tail =>
           exact ih hrest (by simpa using hlast)
 
-/-- The next replay leaf begins exactly where the pending-layout tiling ends.
-This is the formed-event base check used by the real scan bridge. -/
+/-- The next replay leaf begins exactly where the pending-layout tiling ends.  If
+`input.base = state.basekeys`, the replay forest matches the pending stack
+(`PolicyForestMatches`), and `PendingLayout state scanned` holds, then
+`nextForestBase input forest = state.basekeys + scanned`.  This is the
+formed-event base check used by the scan bridge. -/
 theorem nextForestBase_eq_of_pendingLayout
     (input : RunSpan) (forest : List SpannedMergeTree)
     (state : MergeState κ ν) (scanned : Nat)
@@ -265,8 +268,13 @@ private theorem map_span_drop (forest : List SpannedMergeTree) (i : Nat) :
   simp
 
 /-- A successful checked logical merge preserves the exact correspondence
-between replay roots and pending-run source spans when the machine performs
-the same adjacent-pair splice. -/
+between replay roots and pending-run spans when the machine performs the same
+adjacent-pair splice.  Hypotheses: the forest matches `before`'s pending stack;
+`left` and `right` are its pending runs at `i` and `i + 1`; `after`'s pending list
+replaces them by `left` with length `left.len + right.len`; that machine-word sum
+does not wrap (`(left.len + right.len).toNat = left.len.toNat + right.len.toNat`);
+and replaying the merge event at `i` on the forest returns `nextForest`.
+Conclusion: `nextForest` matches `after`'s pending stack. -/
 theorem policyForestMatches_after_merge
     (input : RunSpan) (forest nextForest : List SpannedMergeTree)
     (before after : MergeState κ ν) (i : Nat)
@@ -322,8 +330,12 @@ theorem policyForestMatches_after_merge
   simp [SpannedMergeTree.merge, RunSpan.merge, RunSpan.ofPendingRun,
     hleftTreeSpan, hrightTreeSpan, hsum]
 
-/-- One fully certified `merge_at` call is one accepted replay step, and its
-resulting replay forest represents exactly the call's pending-stack result. -/
+/-- One `merge_at` call is one accepted replay step.  If the replay forest matches
+`pre`'s pending stack, `PendingLayout pre scanned` holds, and the traced call
+`mergeAtTraced? pre i` satisfies `MergeAtSafetyPost` with `result` (success with
+return code `0`, no fuel exhaustion, memory safety and the logical-merge record),
+then replaying the call's policy events from the forest succeeds with a forest that
+matches `result.state`'s pending stack. -/
 theorem mergeAt_policyReplay
     (input : RunSpan) (forest : List SpannedMergeTree)
     (pre : MergeState κ ν) (scanned i : Nat)
@@ -1201,9 +1213,16 @@ private theorem foundNewRunLoop_policyReplay
                 omega
               · exact hnewPositive
 
-/-- The complete successful `found_new_run` call is a checked merge-only
-segment.  Its initial pending read, finite-width power computation, and final
-stored-power write contribute no logical merge event. -/
+/-- The policy events of a successful `found_new_run` call replay as accepted steps.
+Hypotheses: the replay forest matches `state`'s pending stack; `state.listlen` is
+at most `PY_LIST_MAX`; `PendingLayout state scanned`; `PoweredPrefix state`;
+`ScanPowerForestInv input forest state`; the temporary storage invariant and
+liveness of `state.a`; every data entry matches the values mode; and
+`FoundNewRunSafetyPost state scanned newRun result` (the traced call succeeds with
+return code `0` and no fuel exhaustion).  Conclusion: replaying the call's policy
+events from the forest returns some `nextForest` that matches `result.state`'s
+pending stack, and `nextForest` extended by the leaf for `newRun` satisfies
+`ScanPowerForestInv` for the state after pushing `newRun`. -/
 theorem foundNewRun_policyReplay
     (input : RunSpan) (forest : List SpannedMergeTree)
     (state : MergeState κ ν) (scanned : Nat) (newRun : PendingRun)
@@ -1388,9 +1407,16 @@ theorem foundNewRun_policyReplay
 /-! ## The genuine formed-run push -/
 
 /-- The `.formed` observation emitted by the unconditional scan push is an
-accepted replay step.  All metadata checks are exposed as premises here so
-the scan induction must discharge the physical-run branch equation, rather
-than trusting the observation merely because it appears in the trace. -/
+accepted replay step.  Hypotheses: `input.base = state.basekeys` and
+`input.len = state.listlen.toNat`; the forest matches `state`'s pending stack;
+`PendingLayout state scanned`; `newRun` starts at `basekeys + scanned`;
+`scanned + remaining = listlen`; `0 < newRun.len ≤ remaining`; and the formed
+event's lengths satisfy `FormedLengthRelation` (natural length, target and
+remaining count).  Conclusion: replaying that single event appends the leaf for
+`newRun` to the forest, and the extended forest matches the pending stack after
+pushing `newRun`.  All metadata checks are premises, so the scan induction must
+discharge them rather than trust the observation because it appears in the
+trace. -/
 theorem pushFormedRun_policyReplay
     (input : RunSpan) (forest : List SpannedMergeTree)
     (state : MergeState κ ν) (scanned remaining : Nat)
@@ -1580,8 +1606,15 @@ private theorem mergeForceCollapseLoop_policyReplay
         change replayPolicyEventsFrom? input forest [] = some forest
         rfl
 
-/-- The complete source-admitted `merge_force_collapse` call replays exactly
-from the incoming open forest to the returned pending-stack forest. -/
+/-- The policy events of a `merge_force_collapse` call replay from the incoming
+forest to a forest matching the returned pending stack.  Hypotheses: the forest
+matches `state`'s pending stack; `state.listlen ≤ PY_LIST_MAX`;
+`PendingLayout state scanned`; the temporary storage invariant and liveness of
+`state.a`; every data entry matches the values mode; and
+`MergeForceCollapseSafetyPost state scanned result` (the traced call succeeds with
+return code `0` and no fuel exhaustion).  Conclusion: replaying the call's policy
+events from the forest returns some `nextForest` matching `result.state`'s pending
+stack. -/
 theorem mergeForceCollapse_policyReplay
     (input : RunSpan) (forest : List SpannedMergeTree)
     (state : MergeState κ ν) (scanned : Nat)
@@ -1671,9 +1704,13 @@ private theorem mergeForceCollapseLoop_formedLengths_eq_nil
       · rw [mergeForceCollapseLoopTraced?, ite_eq_right hmany]
         rfl
 
-/-- The complete successful `merge_force_collapse` call contains no formed
-events.  This is pinned from its actual recursive control flow, not inferred
-from a final forest cardinality. -/
+/-- A successful `merge_force_collapse` call emits no formed events.  Hypotheses:
+`state.listlen ≤ PY_LIST_MAX`; `PendingLayout state scanned`; the temporary
+storage invariant and liveness of `state.a`; every data entry matches the values
+mode; and `MergeForceCollapseSafetyPost state scanned result` (success with return
+code `0` and no fuel exhaustion).  Conclusion: the formed-length projection of the
+call's policy events is empty.  The proof follows the call's recursive control
+flow, not a final forest cardinality. -/
 theorem mergeForceCollapseTraced_formedLengths_eq_nil
     (state : MergeState κ ν) (scanned : Nat)
     (result : MergeForceCollapseResult κ ν)
@@ -1692,10 +1729,16 @@ theorem mergeForceCollapseTraced_formedLengths_eq_nil
 
 /-! ## Whole-scan split at the real final-collapse boundary -/
 
-/-- A successful scan trace is split at the exact call boundary where
-`list_sort_impl` enters `merge_force_collapse`.  `scanEvents` includes every
-actual `found_new_run` merge and every rich formed-run observation; the
-`collapseEvents` suffix is literally the traced final-collapse call. -/
+/-- Replay split of an execution's policy events at a final collapse.  Fields: the
+execution's policy events are `scanEvents ++ collapseEvents`; replaying
+`scanEvents` from `initialForest` gives `openForest`, which matches `openState`'s
+pending stack; `openState` satisfies `PendingLayout` for `input.len` and
+`PoweredPrefix`; the traced `merge_force_collapse` on `openState` satisfies
+`MergeForceCollapseSafetyPost` with `collapsed`; `collapseEvents` are exactly that
+call's policy events; and replaying them from `openForest` gives `closedForest`,
+which matches `collapsed.state`'s pending stack.  The structure itself does not
+state that `openState` is the state the execution passed to the collapse (see
+`ListSortScanStrongWitness`). -/
 structure ListSortScanPolicyReplayWitness
     (input : RunSpan) (initialForest : List SpannedMergeTree)
     (execution : TraceResult (ListSortImplResult κ ν))
@@ -1741,9 +1784,14 @@ def ListSortScanPolicyReplayPost
   PolicyTraceReplaySplit input initialForest
     (listSortScanTraced? fuel state lo remaining reverse inputSize)
 
-/-- Strong scan witness: the replay split is supplemented by the historical
-PowerSort forest carried by the real scan and an execution-indexed proof that
-the displayed open state is the state actually passed to final collapse.
+/-- Strong scan witness: a `ListSortScanPolicyReplayWitness`, plus
+`ScanPowerForestInv input openForest openState`, the temporary storage invariant
+and liveness of `openState.a`, every `openState` data entry matching the values
+mode, no formed events among `collapseEvents`, and a `ListSortScanReachedCollapse`
+derivation indexed by the execution: the execution is built from a terminal scan
+call `listSortScanTraced? fuel openState lo 0 reverse inputSize` whose collapse
+returns `collapsed` with return code `0` and no fuel exhaustion, through
+successful `bind` prefixes and prepended memory events.
 
 Unlike `PolicyTraceReplaySplit`, this structure has no transport theorem from
 policy-event equality alone. -/
@@ -2026,9 +2074,23 @@ theorem scanPowerForestInv_of_policy_frame
       aligned := by simpa [hPending] using hPower.aligned
       newestRootLeaf := hPower.newestRootLeaf }
 
-/-- Policy-only composition of one successful post-extension scan step.  It
-threads the genuine `found_new_run` merge prefix, the one physical formed-run
-push, and the recursive continuation into one scan-prefix replay. -/
+/-- Step lemma for the scan replay: policy composition of one post-extension scan
+step (`found_new_run`, the formed-run push, then the continuation `next`).
+Hypotheses on the input frame and state: `input.base = state.basekeys`,
+`input.len = state.listlen`, the forest matches the pending stack,
+`state.listlen ≤ PY_LIST_MAX`, `PendingLayout state scanned`,
+`PoweredPrefix state`, `ScanPowerForestInv input forest state`, the temporary
+storage invariant and liveness of `state.a`, and every data entry matching the
+values mode.  Hypotheses on the run: `lo = basekeys + scanned`,
+`scanned + remaining = listlen`, `0 < runLength`, `scanned + runLength ≤ listlen`,
+`runLength ≤ remaining`, `0 < naturalLength ≤ remaining`, `0 < target`, and either
+`naturalLength < target` with `runLength = min remaining target` or
+`target ≤ naturalLength` with `runLength = naturalLength`.  Continuation
+certificate: for every `found_new_run` result satisfying `FoundNewRunSafetyPost`
+and every forest matching its pending stack whose extension by the new run's leaf
+satisfies `ScanPowerForestInv` after the push, the continuation's execution has a
+`StrongPolicyTraceReplaySplit` from that extended forest.  Conclusion: the traced
+post-extension step has a `StrongPolicyTraceReplaySplit` from `forest`. -/
 theorem listSortAfterExtension_policyReplay
     (input : RunSpan) (forest : List SpannedMergeTree)
     (next : MergeState κ ν → Nat → Nat →

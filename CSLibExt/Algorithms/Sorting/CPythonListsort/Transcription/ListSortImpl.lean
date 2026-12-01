@@ -120,9 +120,18 @@ def failFromCollapse? (result : MergeForceCollapseResult κ ν)
   finishListSort? result.state reverse inputSize result.returnCode
     result.fuelExhausted
 
-/-- The run-discovery loop.  `lo` and `remaining` replace CPython's moving
-`sortslice` pointer and signed counter.  Each successful iteration consumes a
-positive run, so `inputSize` units of explicit fuel are sufficient. -/
+/-- The run-discovery loop of the `list_sort_impl` model.  Arguments: explicit
+fuel, the merge state, the scan position `lo`, the number `remaining` of unscanned
+entries, the `reverse` flag and `inputSize` (passed to `finishListSort?`).  `lo`
+and `remaining` replace CPython's moving `sortslice` pointer and signed counter.
+
+When `remaining = 0` it force-collapses the pending stack and finishes; otherwise
+it counts a run, extends it with `binarysort?` up to the next minrun, calls
+`foundNewRun?`, pushes the run and recurses on the rest.  If the fuel reaches `0`
+while `remaining > 0`, it finishes with return code `-1` and the fuel-exhaustion
+flag set.  Each recursive call consumes a run of positive length, so fuel at
+least `remaining` suffices to reach `remaining = 0`; `listSortImpl?` passes the
+input size for both.  This definition proves no such bound itself. -/
 def listSortScan? :
     Nat → MergeState κ ν → Nat → Nat → Bool → Nat →
       Option (ListSortImplResult κ ν)

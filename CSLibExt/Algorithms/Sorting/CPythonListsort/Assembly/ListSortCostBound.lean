@@ -615,10 +615,15 @@ theorem listsort_mergeCost_bound
   have hActive : 2 ≤ input.slice.entries.size := by omega
   exact listsort_mergeCost_bound_active lt reverse input hSize hActive
 
-/-- Public implementation-to-PowerSort bridge extracted from the aggregate
-certificate.  Both plans have the exact adaptive formed-run profile of the
-real successful execution, and the implementation's logical merge cost is no
-larger than the canonical PowerSort plan's cost. -/
+/-- Implementation-to-PowerSort cost bridge, extracted from
+`listsort_mergeCost_bound`.  For an input of at most `PY_LIST_MAX` entries there
+are a result, a positive run profile summing to the input size, and two merge
+plans such that: the traced sort succeeds (`ListSortSafetyPost`: return code `0`,
+no fuel exhaustion, trace and memory safety); replaying its policy events gives the
+implementation plan; both plans have the profile's run lengths as leaves; the
+second plan is a valid PowerSort plan (`PowerMergePlanValid`) for the input's run
+span; and the implementation's merge cost is at most that plan's cost.  This
+lemma does not state that the PowerSort plan is the canonical completion. -/
 theorem listsort_mergeTree_cost_le_powerSort
     (lt : BoolComparator κ) (reverse : Bool) (input : ListSortInput κ ν)
     (hSize : input.slice.entries.size ≤ PY_LIST_MAX) :

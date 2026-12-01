@@ -758,10 +758,16 @@ private theorem listSortScan_step_correct_of_provider
         scanEquation := hscanEquation
         nextInvariant := hnextInvariant }⟩
 
-/-- One complete nonterminal iteration of the real `listSortScan?` evaluator.
-The returned state is exactly the evaluator's recursive-call state, carries
-the full semantic scan invariant, and may include any strict-power merges
-performed before the unconditional pending-run push. -/
+/-- Step lemma: one nonterminal iteration of `listSortScan?`.  For a comparator
+`lt` that is a strict weak order (`BoolStrictWeakOrder lt`), a state satisfying
+the scan invariant `ListSortScanCorrectnessInvariant` at `lo`, `scanned` and
+`remaining`, and `0 < remaining`, there are `consumed` and `nextState` such that,
+for every fuel: `0 < consumed ≤ remaining`; the data are unchanged outside the
+range of `scanned + consumed` cells starting at `basekeys`;
+`listSortScan? (fuel + 1) state lo remaining reverse inputSize` equals
+`listSortScan? fuel nextState (lo + consumed) (remaining - consumed) reverse
+inputSize`; and `nextState` satisfies the scan invariant at `lo + consumed`,
+`scanned + consumed` and `remaining - consumed`. -/
 theorem listSortScan_step_correct
     {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
     {source : SortSlice α ν} {hasKeyfunc : Bool} {inputSize fuel : Nat}

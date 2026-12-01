@@ -111,8 +111,9 @@ theorem PendingLayout.adjacentPair_span
     left.len.toNat + right.len.toNat ≤ scanned :=
   (hlayout.adjacentPair_geometry hleft hright).pairSpan
 
-/-- Every main-data run furnished by the adjacent-pair geometry is a valid
-source for the public gallop safety theorems. -/
+/-- A main-data gallop source at `base` has a valid search range of `n` cells
+(`ValidRange`: nonnegative base, `base + n` within the extent, every cell readable)
+whenever `base + n ≤ slice.entries.size`. -/
 theorem GallopKeySource.main_validRange_of_base_add_le
     (slice : SortSlice κ ν) (base n : Nat)
     (hbound : base + n ≤ slice.entries.size) :
@@ -484,8 +485,11 @@ theorem mergeGetmem_lo_request_bound
   exact requestBound_of_callsiteEvidence pre scanned i call.na call hlayout hmax
     hevidence (Or.inl ⟨rfl, hdispatch⟩)
 
-/-- The exact request made by an actual `merge_hi` continuation is likewise
-admitted, with the strict complementary branch proving that `nb` is smaller. -/
+/-- The request `nb` made by a `merge_hi` continuation is admitted by the
+allocation guard.  Hypotheses: `PendingLayout pre scanned`,
+`pre.listlen ≤ PY_LIST_MAX`, and `prepareMergeAt? pre i = some (.mergeHi call)`.
+Conclusion: `MergeGetmemRequestBoundFacts` for request `call.nb`; the strict
+`nb < na` branch comes from `prepareMergeAt_hi_callsite_of_eq_some`. -/
 theorem mergeGetmem_hi_request_bound
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (hlayout : PendingLayout pre scanned)
@@ -497,7 +501,9 @@ theorem mergeGetmem_hi_request_bound
   exact requestBound_of_callsiteEvidence pre scanned i call.nb call hlayout hmax
     hevidence (Or.inr ⟨rfl, hdispatch⟩)
 
-/-- Full cursor geometry for an actual `merge_lo` continuation. -/
+/-- Full cursor geometry (`MergeAtSafetyGeometry`) for a `merge_lo` continuation,
+given `PendingLayout pre scanned`, `pre.listlen ≤ PY_LIST_MAX`, and
+`prepareMergeAt? pre i = some (.mergeLo call)`. -/
 theorem mergeLo_callsite_safety_geometry
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (hlayout : PendingLayout pre scanned)
@@ -509,7 +515,9 @@ theorem mergeLo_callsite_safety_geometry
   exact mergeAtSafetyGeometry_of_evidence pre scanned i call.na call hlayout hmax
     hevidence (mergeGetmem_lo_request_bound pre scanned i call hlayout hmax hprepare)
 
-/-- Full cursor geometry for an actual `merge_hi` continuation. -/
+/-- Full cursor geometry (`MergeAtSafetyGeometry`) for a `merge_hi` continuation,
+given `PendingLayout pre scanned`, `pre.listlen ≤ PY_LIST_MAX`, and
+`prepareMergeAt? pre i = some (.mergeHi call)`. -/
 theorem mergeHi_callsite_safety_geometry
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (hlayout : PendingLayout pre scanned)
@@ -540,8 +548,11 @@ structure MergeGetmemRequestBoundContract (κ : Type u) (ν : Type v) : Prop whe
       (mergeGetmem state ((2 ^ 59 - 1 : Nat) : PySSize)).outcome = .grown ∧
       (mergeGetmem state ((2 ^ 59 : Nat) : PySSize)).outcome = .guardRejected
 
-/-- Both actual merge branches satisfy the request bound, and the exact keyed
-`2^59 - 1` / `2^59` fencepost remains connected to the node. -/
+/-- Both merge branches satisfy the request bound: for any `pre`, `scanned`, `i` and
+`call` with `PendingLayout pre scanned`, `pre.listlen ≤ PY_LIST_MAX`, and
+`prepareMergeAt?` returning `.mergeLo call` (resp. `.mergeHi call`),
+`MergeGetmemRequestBoundFacts` holds for request `call.na` (resp. `call.nb`).
+It also carries the keyed `2^59 - 1` / `2^59` allocation fencepost regression. -/
 theorem mergeGetmem_callsite_request_bound :
     MergeGetmemRequestBoundContract κ ν where
   mergeLo := mergeGetmem_lo_request_bound

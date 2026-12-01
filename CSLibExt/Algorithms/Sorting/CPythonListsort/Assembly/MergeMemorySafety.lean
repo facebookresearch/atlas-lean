@@ -23,10 +23,14 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
-/-- Exact merge-memory lifecycle projected from the raw top-level safety
-certificate.  This declaration gives the roadmap's lifecycle node a unique
-theorem boundary, separate from both the event-validity support vocabulary and
-the broader termination theorem that supplies the proof. -/
+/-- Merge-memory lifecycle of the traced top-level evaluator, projected from
+`listSortImplTraced_safe`.  For an input of at most `PY_LIST_MAX` entries whose
+entries all match the values mode `hasKeyfunc`, the traced `listSortImplTraced?`
+returns some result, and its trace's memory events form a `MergeMemoryLifecycle`
+(one initializer, a valid and bounded chain of directional merge calls, and one
+valid cleanup) from the snapshot of the initial merge state to the snapshot of the
+result's state.  This declaration gives the lifecycle node its own theorem
+boundary, separate from the termination theorem that supplies the proof. -/
 theorem listSortImpl_mergeMemory_lifecycle
     (lt : BoolComparator κ) (reverse hasKeyfunc : Bool)
     (input : SortSlice κ ν)

@@ -38,10 +38,14 @@ theorem sortSliceRangeKeys_toList_add
 
 namespace CountRunCorrectnessPost
 
-/-- The count-run stability postcondition is relative to the exact source
-range read by `count_run`.  Whole-entry remainder agreement identifies that
-source range with the absolute-origin canonical segment used by the scan
-invariant. -/
+/-- The count-run stability postcondition, which is relative to the range read by
+`count_run`, transfers to the absolute-origin canonical segment used by the scan
+invariant.  Hypotheses: `CountRunCorrectnessPost` for `count_run` at `base` on
+`state.data`; the unscanned suffix still holds the tagged source entries
+(`ScanRemainderEntriesMatch source state scanned`); `base.toNat = basekeys + scanned`;
+and `result.length ≤ listlen - scanned`.  Conclusion: the keys of the returned run
+(the `result.length` cells at `basekeys + scanned`) are a
+`StableOccurrencePermutation` of the canonical source segment of that range. -/
 theorem stable_from_remainder
     {lt : BoolComparator alpha} {source : SortSlice alpha nu}
     {state : MergeState (Occurrence alpha) nu} {scanned : Nat}
@@ -63,11 +67,15 @@ theorem stable_from_remainder
   rw [hsource] at hstable
   exact hstable
 
-/-- If `count_run` finds a prefix shorter than the forced minrun target, its
-stable output prefix followed by the untouched source suffix is already a
-stable permutation of the entire target range.  This is the exact stability
-premise consumed by `binarysort_correct`; it works for every admitted forced
-length, not only for a particular minrun formula. -/
+/-- Stability of a forced range after `count_run`.  Hypotheses:
+`CountRunCorrectnessPost` for `count_run` at `base` on `state.data`; the unscanned
+suffix still holds the tagged source entries
+(`ScanRemainderEntriesMatch source state scanned`); `base.toNat = basekeys + scanned`;
+and `result.length ≤ force ≤ listlen - scanned`.  Conclusion: the keys of the
+`force` cells at `basekeys + scanned` after `count_run` (its stable run followed
+by the untouched source suffix) are a `StableOccurrencePermutation` of the
+canonical source segment of that range.  This is the stability premise consumed
+by `binarysort_correct`, for every such `force`, not one minrun formula. -/
 theorem stable_for_forced_range
     {lt : BoolComparator alpha} {source : SortSlice alpha nu}
     {state : MergeState (Occurrence alpha) nu} {scanned force : Nat}
@@ -136,7 +144,11 @@ end CountRunCorrectnessPost
 namespace EntrySnapshotPermutation
 
 /-- Lift the whole-entry permutation and frame exported by `count_run` to the
-persistent whole-input snapshot. -/
+persistent whole-input snapshot.  If `state.data` is a whole-entry permutation of
+the tagged source (`EntrySnapshotPermutation`), `count_run` at `base` satisfies
+`CountRunCorrectnessPost`, and its range lies within the array
+(`base.toNat + result.length ≤ state.data.entries.size`), then the returned slice
+is also a whole-entry permutation of the tagged source. -/
 theorem preserve_countRun
     {lt : BoolComparator alpha} {source : SortSlice alpha nu}
     {state : MergeState (Occurrence alpha) nu}

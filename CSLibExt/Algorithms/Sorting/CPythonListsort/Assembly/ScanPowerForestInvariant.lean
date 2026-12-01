@@ -93,7 +93,8 @@ theorem spans_eq_pending
       state.pending.toList.map RunSpan.ofPendingRun := by
   exact spans_eq_of_aligned h.aligned
 
-/-- Forest and pending stack have exactly the same number of open roots. -/
+/-- Under `ScanPowerForestInv input forest state`, the forest has exactly as many
+open roots as the pending stack has runs. -/
 theorem length_eq_pending
     {input : RunSpan} {forest : List SpannedMergeTree}
     {state : MergeState κ ν}
@@ -162,7 +163,9 @@ private theorem openSpanChain_of_cover
         omega
       · exact htail
 
-/-- Pending layout plus exact frame turns aligned roots into the explicit
+/-- Under `ScanPowerForestInv input forest state` and
+`PendingLayout state input.len` (the pending runs cover the full input length),
+the forest's roots form an `OpenSpanChain` starting at `input.base`: the explicit
 positive adjacent input partition consumed by the pure open-forest theorem. -/
 theorem openSpanChain
     {input : RunSpan} {forest : List SpannedMergeTree}
@@ -244,8 +247,10 @@ private theorem openBoundaryCertificate_of_aligned
                   · exact ih (List.Forall₂.cons hright halignedRest)
                       hpowerTail hexactTail
 
-/-- The boundary powers witnessing a powered pending prefix also certify the
-exact open-forest boundaries and every historical heap edge. -/
+/-- Under `ScanPowerForestInv input forest state` and `PoweredPrefix state`, there
+is a list of boundary powers that is strictly increasing and is an
+`OpenBoundaryCertificate` for the forest: it certifies the exact open-forest
+boundaries and every historical heap edge. -/
 theorem openBoundaryCertificate
     {input : RunSpan} {forest : List SpannedMergeTree}
     {state : MergeState κ ν}
@@ -271,9 +276,10 @@ theorem openBoundaryCertificate
       simpa using hpowerMap
     · exact hexact
 
-/-- The scan-carried historical invariant, together with the already-proved
-machine layout and powered-prefix invariants, yields the pure open PowerSort
-forest certificate. -/
+/-- Under `ScanPowerForestInv input forest state`,
+`PendingLayout state input.len` (the pending runs cover the full input length),
+and `PoweredPrefix state`, the forest satisfies the pure open PowerSort forest
+certificate `PowerOpenForestValid input forest`. -/
 theorem toPowerOpenForestValid
     {input : RunSpan} {forest : List SpannedMergeTree}
     {state : MergeState κ ν}

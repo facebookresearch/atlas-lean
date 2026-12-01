@@ -37,8 +37,11 @@ def PendingRunsCover : Nat → Nat → List PendingRun → Prop
         run.endIndex ≤ limit ∧
         PendingRunsCover run.endIndex limit rest
 
-/-- Pending runs are nonempty, in the input region, consecutive, and cover
-exactly the already-scanned prefix beginning at `basekeys`. -/
+/-- Pending-stack layout after scanning `scanned` entries: the list length
+`listlen` is nonnegative, the input region `[basekeys, basekeys + listlen)` lies
+within the data entries, `scanned ≤ listlen`, and the pending runs are nonempty
+(with nonnegative lengths), consecutive, and cover exactly
+`[basekeys, basekeys + scanned)`. -/
 def PendingLayout (state : MergeState κ ν) (scanned : Nat) : Prop :=
   state.listlen.Nonnegative ∧
     state.basekeys + state.listlen.toNat ≤ state.data.entries.size ∧

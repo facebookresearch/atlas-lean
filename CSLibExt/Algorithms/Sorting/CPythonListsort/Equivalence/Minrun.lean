@@ -43,7 +43,10 @@ private theorem shifted_slt_maxMinrun (x : PySSize) (exponent : Nat)
   simp only [maxMinrun_toNat]
   norm_cast
 
-/-- The finite-width and arbitrary-precision exponent loops take the same branches. -/
+/-- For a nonnegative list size (`listSize.Nonnegative`), the 64-bit exponent loop
+`minrunExponentLoop` and the arbitrary-precision `minrunExponentSpecLoop` (applied to
+`listSize.toNat`) return the same exponent and stop flag, for every fuel and starting
+exponent. -/
 theorem minrunExponentLoop_eq_spec (fuel : Nat) (listSize : PySSize) (exponent : Nat)
     (hlistSize : listSize.Nonnegative) :
     minrunExponentLoop fuel listSize exponent =
@@ -106,9 +109,11 @@ private theorem cIntMask_eq_fullMask {exponent : Nat}
     one_shift_toNat (by omega), hone32, hone64]
 
 /--
-The transcribed initialization stores the mathematical exponent, starts with
-zero residual, and reports the same bounded-loop status.  This part is
-independent of the width of C's mask expression.
+For a nonnegative list size (`listSize.Nonnegative`), the transcribed
+initialization `minrunInit` stores the exponent computed by
+`minrunExponentSpecLoop 64 listSize.toNat 0`, starts with zero residual, and
+`minrunInitTraced` reports that loop's stop flag.  This part is independent of the
+width of C's mask expression.
 -/
 theorem minrunInit_exponent_eq_spec
     (listSize : PySSize) (hlistSize : listSize.Nonnegative) :
@@ -126,8 +131,11 @@ theorem minrunInit_exponent_eq_spec
   · rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt]
   simp
 
-/-- When the chosen exponent is below the selected `int` width, initialization
-also stores the exact mathematical low-bit mask. -/
+/-- For a nonnegative list size (`listSize.Nonnegative`) whose specified exponent
+`e := (minrunExponentSpecLoop 64 listSize.toNat 0).1` is below `32` (the selected
+`int` width; the condition is on the specified exponent, not the stored field),
+`minrunInit` stores `e`, the low-bit mask `(1 <<< e) - 1` as a `PySSize`, and zero
+residual, and `minrunInitTraced` reports the specification loop's stop flag. -/
 theorem minrunInit_eq_spec
     (listSize : PySSize) (hlistSize : listSize.Nonnegative)
     (hexponent : (minrunExponentSpecLoop 64 listSize.toNat 0).1 < 32) :
@@ -185,8 +193,11 @@ theorem cIntMinrunMask_toNat_lt_pow (exponent : Nat) :
     omega
 
 /--
-Under the C assertion's representability premise, `minrun_next` computes the
-specified quotient and remainder and its signed-overflow assertion succeeds.
+For a minrun state whose exponent `mr_e` is below `32`, whose `mr_mask` equals
+`(1 <<< mr_e.toNat) - 1`, and whose residual plus list length is below `2 ^ 63`
+(the representability premise of C's signed-overflow assertion), `minrunNext`
+returns the quotient and stores the remainder given by `minrunNextSpec` on
+`listlen`, `mr_current` and `mr_e`, and its assertion passes.
 -/
 theorem minrunNext_eq_spec (state : MinrunState)
     (hexponent : state.mr_e.toNat < 32)

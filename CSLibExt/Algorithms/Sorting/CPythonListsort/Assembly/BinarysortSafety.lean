@@ -21,12 +21,14 @@ the traced `SortSlice` primitives.  The trace follows the source phases: read
 the key pivot, probe binary-search midpoints, shift keys from right to left,
 write the key pivot, and then (when values storage is present) read, shift, and
 write the synchronized payloads.  Explicit fuel exhaustion remains observable
-but is proved unreachable on source-admitted calls.
+but `binarysort_safe` proves it unreachable for calls with `1 ≤ n`, `ok ≤ n`,
+`n ≤ MAX_MINRUN` (the size guard), the range `[base, base + n)` within the
+slice, and every slice entry matching the state's values mode.
 
 Version-one delta: the pinned C `IFLT` can jump to `fail` when comparison
 raises, while this snapshot model's `BoolComparator` is pure and total.  The
 traced evaluator therefore has no comparator-failure result or comparator
-event; exact erasure below is to the reviewed Lean transcription on that
+event; exact erasure below is to the Lean transcription `binarysort?` on that
 explicitly narrower comparator model.
 -/
 
@@ -806,8 +808,13 @@ structure BinarysortSearchSafetyPost
   positionLower : left ≤ result.position
   positionUpper : result.position ≤ right
 
-/-- Interval width is a sufficient fuel measure: every active comparison
-strictly shrinks the unknown interval, so `right - left` units suffice. -/
+/-- Step lemma for `binarysort_safe`: interval width is a sufficient fuel measure for
+the traced binary search.  If the `n` cells starting at `base` lie in the slice,
+`left ≤ right ≤ n`, and `right - left ≤ fuel`, then the search returns some result
+without exhausting its fuel, its trace is safe (`BinarysortTraceSafe`: no fuel
+exhaustion, no pending-stack pushes, all accesses in bounds, temporary payload
+accesses live), and `left ≤ result.position ≤ right`.  No ordering law is assumed
+of the comparator. -/
 theorem binarysortSearchTraced_safe
     (fuel : Nat) (lt : BoolComparator κ) (slice : SortSlice κ ν)
     (base : Int) (pivot : SortSliceEntry κ ν) (left right n : Nat)
@@ -993,8 +1000,13 @@ structure BinarysortShiftInsertSafetyPost
   entriesSize : after.entries.size = before.entries.size
   range : SortSlice.RangeInBounds after base n
 
-/-- The right-to-left shift and both insertion writes are safe whenever the
-pivot and insertion position come from the current sorted prefix. -/
+/-- Step lemma for `binarysort_safe`: the right-to-left shift and the insertion
+writes are safe.  If the `n` cells starting at `base` lie in the slice,
+`position ≤ ok < n`, every slice entry matches the values mode `valuesPresent`, and
+`pivot` is the entry read at `base + ok`, then the traced shift-and-insert returns
+some `after` with a safe trace, erases to the untraced `memmove?` followed by the
+pivot write, preserves the values mode and the entry count, and keeps the range in
+bounds. -/
 theorem binarysortShiftInsertTraced_safe
     (valuesPresent : Bool) (slice : SortSlice κ ν) (base : Int)
     (n ok position : Nat) (pivot : SortSliceEntry κ ν)
@@ -1398,9 +1410,13 @@ structure BinarysortSafetyPost
   sizeEq : result.slice.entries.size = before.entries.size
   range : SortSlice.RangeInBounds result.slice base n
 
-/-- Every source-admitted call succeeds, terminates within the source-supplied
-`n` fuel, preserves representation mode and extent, and records only in-bounds
-key/value accesses.  No ordering law is assumed of the Boolean comparator. -/
+/-- Memory safety of the traced `binarysort`.  For `1 ≤ n`, `ok ≤ n`,
+`n ≤ MAX_MINRUN`, the `n` cells starting at `base` within the slice, and every slice
+entry matching the state's values mode (`state.a.hasValues`), the traced call
+returns some result without exhausting its fuel, records no pending-stack pushes,
+only in-bounds key/value accesses and only live temporary payload accesses, erases
+exactly to `binarysort?`, and preserves the values mode, the entry count and the
+range.  No ordering law is assumed of the Boolean comparator. -/
 theorem binarysort_safe
     (state : MergeState κ ν) (slice : SortSlice κ ν) (base : Int)
     (n ok : Nat) (hnPositive : 1 ≤ n) (hok : ok ≤ n)
@@ -1443,9 +1459,12 @@ theorem binarysort_safe
 
 /-! ## Source-order and call-site pins -/
 
-/-- Every active search iteration probes the arithmetic midpoint, and that
-midpoint is a valid key-array index in the caller's range.  The two successor
-intervals are strictly smaller and fit the predecessor fuel budget. -/
+/-- Midpoint geometry of an active search iteration.  If the `n` cells starting at
+`base` lie in the slice, `left < right ≤ n`, `n ≤ MAX_MINRUN`, and
+`right - left ≤ fuel + 1`, then the midpoint `(left + right) / 2` lies in
+`[left, right)` and indexes an existing slice cell at `base + middle`, both successor
+intervals have width at most `fuel`, and `left + right` is at most
+`2 * MAX_MINRUN` and at most `PY_SSIZE_T_MAX`. -/
 theorem binarysort_midpoint_callsite_geometry
     (slice : SortSlice κ ν) (base : Int) (n left right fuel : Nat)
     (hrange : SortSlice.RangeInBounds slice base n)
@@ -1509,8 +1528,11 @@ theorem binarysortSearchTraced_step_trace_order
   · simp only [hcomparison, ite_true]
   · simp only [hcomparison, Bool.false_eq_true, ite_false]
 
-/-- Geometry for the source's overlapping one-slot right shift: both ranges,
-the insertion cell, and the saved-pivot cell are valid. -/
+/-- Geometry for the overlapping one-slot right shift.  If the `n` cells starting at
+`base` lie in the slice and `position ≤ ok < n`, then the source range at
+`base + position` and the destination range at `base + position + 1` (each of
+`ok - position` cells) lie in the slice, and the insertion cell `base + position`
+and the saved-pivot cell `base + ok` exist. -/
 theorem binarysort_shift_callsite_geometry
     (slice : SortSlice κ ν) (base : Int) (n ok position : Nat)
     (hrange : SortSlice.RangeInBounds slice base n)
@@ -1528,8 +1550,10 @@ theorem binarysort_shift_callsite_geometry
         (lt_of_le_of_lt hposition hok),
       indexInBounds_of_range_offset slice base n ok hrange hok⟩
 
-/-- A nonempty key shift starts at offset `count`, the highest source/destination
-pair, then recurses on the lower `count` cells. -/
+/-- If both the destination and source ranges of `count + 1` cells lie in the slice,
+a key shift of `count + 1` cells first copies the key at offset `count` (the highest
+source/destination pair), which succeeds, and its access trace is that copy's
+accesses followed by the trace of the shift of the lower `count` cells. -/
 theorem binarysortKeyShiftTraced_high_to_low
     (count : Nat) (slice : SortSlice κ ν) (dst src : Int)
     (hdst : SortSlice.RangeInBounds slice dst (count + 1))
@@ -1558,7 +1582,10 @@ theorem binarysortKeyShiftTraced_high_to_low
   rw [SortSlice.copyKeysFromTraced_accesses slice slice
     (dst + Int.ofNat count) (src + Int.ofNat count) hdstLast hsrcLast]
 
-/-- The synchronized-values shift has the identical high-to-low index order. -/
+/-- If both the destination and source ranges of `count + 1` cells lie in the slice,
+a values shift of `count + 1` cells first copies the value at offset `count`, which
+succeeds, and its access trace is that copy's accesses followed by the trace of the
+shift of the lower `count` cells (the same high-to-low order as the key shift). -/
 theorem binarysortValuesShiftTraced_high_to_low
     (count : Nat) (slice : SortSlice κ ν) (dst src : Int)
     (hdst : SortSlice.RangeInBounds slice dst (count + 1))
@@ -1587,8 +1614,10 @@ theorem binarysortValuesShiftTraced_high_to_low
   rw [SortSlice.copyValuesFromTraced_accesses slice slice
     (dst + Int.ofNat count) (src + Int.ofNat count) hdstLast hsrcLast]
 
-/-- In values mode the full insertion trace is ordered as key shift, key pivot
-write, value pivot read, value shift, and value pivot write. -/
+/-- In values mode (`valuesPresent = true`), if the key shift, the key pivot write,
+the value pivot read at `base + ok` and the value shift each return the given
+result, then the insertion trace is the composition, in order, of the key shift,
+key pivot write, value pivot read, value shift, and value pivot write traces. -/
 theorem binarysortShiftInsertTraced_values_phase_order
     (slice keyShifted keyResult valueShifted : SortSlice κ ν)
     (base : Int) (ok position : Nat) (pivot valuePivot : SortSliceEntry κ ν)
