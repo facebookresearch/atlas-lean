@@ -26,11 +26,12 @@ private theorem zero_iff (g : Stabilizer {0}) (x : ℕ) : g • x = (0 : ℕ) �
 
 -- The state 0 can carry a self-loop or be a deadlock, with the same labels and support.
 private def singletonModel (loop : Bool) : AtomicKripkeModel Symmetry ℕ ℕ ℕ where
+  nonempty_world := ⟨0⟩
   states := {x | x = 0}
   rel x y := x = 0 ∧ y = 0 ∧ loop = true
-  label x p := x = 0 ∧ p = 0
+  valuation x p := x = 0 ∧ p = 0
   rel_states := fun h => ⟨h.1, h.2.1⟩
-  label_state := fun h => h.1
+  valuation_state := fun h => h.1
   state_finite_support := fun x _ =>
     ⟨{x}, MulAction.supports_of_mem Symmetry (Finset.mem_singleton_self x)⟩
   proposition_finite_support := fun p =>
@@ -65,13 +66,38 @@ example : ¬(singletonModel false).IsDeterministic := by
 private theorem hasState : (singletonModel true).states.Nonempty := ⟨0, rfl⟩
 private def root : (singletonModel true).states := ⟨0, rfl⟩
 
-example : ((singletonModel true).toKripkeModel hasState).Satisfies root (.atom 0) :=
-  ((singletonModel true).toKripkeModel_atom hasState root 0).mpr ⟨rfl, rfl⟩
+example : ((singletonModel true).restrict hasState).Satisfies root (.atom 0) :=
+  ((singletonModel true).restrict_atom hasState root 0).mpr ⟨rfl, rfl⟩
 
-example : ¬((singletonModel true).toKripkeModel hasState).Satisfies root (.atom 1) := by
+example : ¬((singletonModel true).restrict hasState).Satisfies root (.atom 1) := by
   intro h
   exact (by decide : (1 : ℕ) ≠ 0)
-    (((singletonModel true).toKripkeModel_atom hasState root 1).mp h).2
+    (((singletonModel true).restrict_atom hasState root 1).mp h).2
+
+example : ((singletonModel true).restrict hasState).rel root root :=
+  ((singletonModel true).restrict_rel hasState root root).mpr ⟨rfl, rfl, rfl⟩
+
+-- The ambient Kripke type is nonempty, but it need not contribute any actual states.
+private def emptyModel : AtomicKripkeModel Symmetry ℕ ℕ ℕ where
+  nonempty_world := ⟨0⟩
+  states := ∅
+  rel _ _ := False
+  valuation _ _ := False
+  rel_states h := h.elim
+  valuation_state h := h.elim
+  state_finite_support _ h := h.elim
+  proposition_finite_support p := ⟨{p}, MulAction.supports_of_mem Symmetry (by simp)⟩
+  supported := ⟨∅, set_support_iff.mpr (fun _ _ => Iff.rfl),
+    supportsRelation_iff.mpr (fun _ _ _ => Iff.rfl),
+    supportsRelation_iff.mpr (fun _ _ _ => Iff.rfl)⟩
+
+example : ¬ emptyModel.states.Nonempty := by
+  rintro ⟨_, h⟩
+  exact h
+
+example : emptyModel.IsOrbitFinite := by
+  change OrbitFinite Symmetry ℕ (∅ : Set ℕ)
+  exact orbitFinite_of_finite (S := ∅) (set_support_iff.mpr (fun _ _ => Iff.rfl)) Set.finite_empty
 
 local instance : MulAction Symmetry Bool where
   smul _ b := b
@@ -83,16 +109,31 @@ private def branching : KripkeModel Bool Bool where
   rel x y := x = false ∨ y = true
   valuation x p := x = p
 
+private theorem trivialBool (g : Symmetry) (b : Bool) : g • b = b := rfl
+
 private def lifted : AtomicKripkeModel Symmetry ℕ Bool Bool :=
-  AtomicKripkeModel.ofClassical branching (fun _ _ => rfl) (fun _ _ => rfl)
+  AtomicKripkeModel.ofClassical ℕ branching trivialBool trivialBool
 
-private theorem ff : lifted.rel false false :=
-  (AtomicKripkeModel.ofClassical_rel (A := ℕ) branching (fun _ _ => rfl) (fun _ _ => rfl) _ _).mpr
-    (Or.inl rfl)
+private theorem lifted_base : lifted.toKripkeModel = branching :=
+  AtomicKripkeModel.ofClassical_toKripkeModel ℕ branching trivialBool trivialBool
 
-private theorem ft : lifted.rel false true :=
-  (AtomicKripkeModel.ofClassical_rel (A := ℕ) branching (fun _ _ => rfl) (fun _ _ => rfl) _ _).mpr
-    (Or.inl rfl)
+example : lifted.states = Set.univ :=
+  AtomicKripkeModel.ofClassical_states ℕ branching trivialBool trivialBool
+
+example : lifted.IsOrbitFinite :=
+  (AtomicKripkeModel.ofClassical_orbitFinite_iff ℕ branching trivialBool trivialBool).mpr
+    inferInstance
+
+example (K : Set Bool) : OrbitFinite Symmetry ℕ K ↔ K.Finite :=
+  orbitFinite_iff_finite_of_trivial trivialBool
+
+private theorem ff : lifted.toKripkeModel.rel false false := by
+  rw [lifted_base]
+  exact Or.inl rfl
+
+private theorem ft : lifted.toKripkeModel.rel false true := by
+  rw [lifted_base]
+  exact Or.inl rfl
 
 -- Both worlds are reachable from false, so existence alone is not determinism.
 example : ¬lifted.IsDeterministic := by
@@ -102,16 +143,14 @@ example : ¬lifted.IsDeterministic := by
   have ht : true = y := hu true ⟨(lifted.rel_states ft).2, ft⟩
   cases hf.trans ht.symm
 
-example : ¬lifted.rel true false := by
+example : ¬lifted.toKripkeModel.rel true false := by
+  rw [lifted_base]
   intro h
-  have hf := (AtomicKripkeModel.ofClassical_rel (A := ℕ) branching (fun _ _ => rfl)
-    (fun _ _ => rfl) true false).mp h
-  exact hf.elim Bool.noConfusion Bool.noConfusion
+  exact h.elim Bool.noConfusion Bool.noConfusion
 
-example : lifted.label true true ∧ ¬lifted.label true false := by
-  exact ⟨(AtomicKripkeModel.ofClassical_label (A := ℕ) branching (fun _ _ => rfl)
-    (fun _ _ => rfl) true true).mpr rfl,
-    fun h => Bool.noConfusion ((AtomicKripkeModel.ofClassical_label (A := ℕ) branching
-      (fun _ _ => rfl) (fun _ _ => rfl) true false).mp h)⟩
+example : lifted.toKripkeModel.valuation true true ∧
+    ¬lifted.toKripkeModel.valuation true false := by
+  rw [lifted_base]
+  exact ⟨rfl, Bool.noConfusion⟩
 
 end Cslib.Modal.Atomic.Tests

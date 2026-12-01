@@ -52,7 +52,8 @@ theorem set_support_iff [MulAction G X] {S : Finset A} {K : Set X} :
     rw [← he, Set.smul_mem_smul_set_iff]
     exact (hs g' x).symm
 
-/-- The support of a binary relation is the support of its graph under the diagonal action on
+variable (G) in
+/-- `S` supports a binary relation when it supports its graph under the diagonal action on
 pairs. -/
 def SupportsRelation [MulAction G X] [MulAction G P] (S : Finset A) (R : X → P → Prop) : Prop :=
   MulAction.Supports G (S : Set A) {p : X × P | R p.1 p.2}
@@ -60,11 +61,12 @@ def SupportsRelation [MulAction G X] [MulAction G P] (S : Finset A) (R : X → P
 /-- A relation is supported by `S` if applying the same element fixing `S` pointwise to both
 arguments leaves the relation unchanged. -/
 theorem supportsRelation_iff [MulAction G X] [MulAction G P] {S : Finset A} {R : X → P → Prop} :
-    SupportsRelation (G := G) S R ↔
+    SupportsRelation G S R ↔
       ∀ (g : fixingSubgroup G (S : Set A)) x p, R (g • x) (g • p) ↔ R x p := by
   rw [SupportsRelation, set_support_iff (X := X × P)]
   exact ⟨fun h g x p => h g (x, p), fun h g ⟨x, p⟩ => h g x p⟩
 
+variable (G A) in
 /-- A set is orbit-finite when it has a finite support `S` and a finite set of representatives
 in the set whose orbits under the subgroup fixing `S` pointwise cover it. -/
 @[expose] def OrbitFinite [MulAction G X] (K : Set X) : Prop :=
@@ -74,12 +76,12 @@ in the set whose orbits under the subgroup fixing `S` pointwise cover it. -/
 
 /-- Every finite supported set is orbit-finite, taking each member as a representative. -/
 theorem orbitFinite_of_finite [MulAction G X] {S : Finset A} {K : Set X}
-    (hS : MulAction.Supports G (S : Set A) K) (hK : K.Finite) : OrbitFinite (G := G) (A := A) K :=
+    (hS : MulAction.Supports G (S : Set A) K) (hK : K.Finite) : OrbitFinite G A K :=
   ⟨S, hS, K, hK, Set.Subset.rfl, fun x hx => ⟨x, hx, MulAction.mem_orbit_self x⟩⟩
 
 /-- If the group fixes every element of the carrier, orbit-finiteness is ordinary finiteness. -/
 theorem orbitFinite_iff_finite_of_trivial [MulAction G X] (h : ∀ (g : G) (x : X), g • x = x)
-    {K : Set X} : OrbitFinite (G := G) (A := A) K ↔ K.Finite := by
+    {K : Set X} : OrbitFinite G A K ↔ K.Finite := by
   constructor
   · rintro ⟨S, _, reps, hr, _, hcover⟩
     apply hr.subset
