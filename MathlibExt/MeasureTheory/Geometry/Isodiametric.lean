@@ -48,8 +48,8 @@ dimension `0` the unit ball is the whole space.
 ## Main declarations
 
 * `MathlibExt.EuclideanSpace.volume_le_of_dist_le`: a set whose points are pairwise at distance at
-  most `D` has volume at most `ENNReal.ofReal ((D / 2) ^ n) * ω_n`, which is `0` when `D < 0` (then
-  the set is empty) and, for `D ≥ 0`, the volume of a closed ball of radius `D / 2`.
+  most `D` has volume at most `ENNReal.ofReal ((D / 2) ^ n) * ω_n`; for `D ≥ 0` this is the volume
+  of a closed ball of radius `D / 2`, and for `D < 0` the set is empty.
 * `MathlibExt.EuclideanSpace.isodiametric_inequality`: the same bound in terms of the extended
   diameter, `volume s ≤ ω_n / 2 ^ n * ediam s ^ n`, valid in every dimension including `0`.
 * `MathlibExt.InnerProductSpace.isodiametric_inequality`: the same inequality in any
@@ -575,8 +575,9 @@ private theorem isCompact_closedConvexHull_of_dist_le {n : ℕ}
 
 /-- **Isodiametric inequality for a distance bound.** If all points of a set `s ⊆ ℝᵈ` are
 pairwise at distance at most `D`, then the (outer) volume of `s` is at most
-`ENNReal.ofReal ((D / 2) ^ d)` times the volume of the unit ball. This bound is `0` when `D < 0`
-(then `s` is empty), and for `D ≥ 0` it is the volume of a closed ball of radius `D / 2`. -/
+`ENNReal.ofReal ((D / 2) ^ d)` times the volume of the unit ball. If `D < 0`, then `s` is empty
+(each of its points is at distance `0` from itself), so the bound holds trivially; for `D ≥ 0` it
+is the volume of a closed ball of radius `D / 2`. -/
 theorem volume_le_of_dist_le (s : Set (EuclideanSpace ℝ (Fin d))) {D : ℝ}
     (hs : ∀ x ∈ s, ∀ y ∈ s, dist x y ≤ D) :
     volume s ≤ ENNReal.ofReal ((D / 2) ^ d) * volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) := by
