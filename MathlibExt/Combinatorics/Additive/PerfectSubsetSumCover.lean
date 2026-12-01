@@ -396,19 +396,6 @@ private theorem perfect_iff_sum_bijective {ι G : Type*} [Fintype ι] [AddCommGr
     obtain ⟨I, hI⟩ := hsurj g
     exact ⟨I, hI, fun J hJ => hinj (hJ.trans hI.symm)⟩
 
-/-- Translating by one point of a fiber identifies it with the kernel. -/
-private noncomputable def fiberEquiv {G Q : Type*} [AddCommGroup G] [AddCommGroup Q]
-    (π : G →+ Q) (hπ : Function.Surjective π) (q : Q) :
-    π.ker ≃ {x : G // π x = q} := by
-  let z := (hπ q).choose
-  have hz : π z = q := (hπ q).choose_spec
-  exact
-    { toFun := fun x => ⟨(x : G) + z, by rw [map_add, x.property, zero_add, hz]⟩
-      invFun := fun x => ⟨(x : G) - z, by rw [AddMonoidHom.mem_ker, map_sub, x.property, hz,
-        sub_self]⟩
-      left_inv := fun x => Subtype.ext (add_sub_cancel_right _ _)
-      right_inv := fun x => Subtype.ext (sub_add_cancel _ _) }
-
 /-- A kernel cover supplies the unique correction to a chosen quotient subset sum. -/
 private theorem bijective_split_sum_iff {G Q ι κ : Type*} [AddCommGroup G] [AddCommGroup Q]
     (π : G →+ Q) (hπ : Function.Surjective π) (s : ι → π.ker) (t : κ → G)
@@ -740,7 +727,7 @@ private theorem card_kernel_containing_cover {G Q : Type*} [AddCommGroup G] [Add
     Nat.pow_right_injective (by decide : 2 ≤ 2) ((cardinality_of_cover B).trans hQ)
   have hL (B : Cover Q) : Nat.card (Lifts π B) = 2 ^ (m * r) := by
     have hF (q : B.1) : Nat.card {x : G // π x = (q : Q)} = 2 ^ m :=
-      (Nat.card_congr (fiberEquiv π hπ (q : Q))).symm.trans hK
+      (Nat.card_congr (AddMonoidHom.fiberEquivKerOfSurjective hπ (q : Q))).trans hK
     change Nat.card (∀ q : B.1, {x : G // π x = (q : Q)}) = _
     rw [Nat.card_pi]
     simp only [hF, Finset.prod_const, Finset.card_univ, hsize, pow_mul]
