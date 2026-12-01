@@ -13,6 +13,7 @@ Topics added since this subject's fields were last revised.
 - [Futile Cycle Steady States](futile-cycle-steady-states/README.md)
 - [Conditional Logistic Matched Sets](conditional-logistic-matched-sets/README.md)
 - [General Markov Identifiability](general-markov-identifiability/README.md)
+- [Good Turing](good-turing/README.md)
 - [Gouy Chapman](gouy-chapman/README.md)
 - [Helfrich Sphere Stability](helfrich-sphere-stability/README.md)
 - [Injectivity Criterion](injectivity-criterion/README.md)
