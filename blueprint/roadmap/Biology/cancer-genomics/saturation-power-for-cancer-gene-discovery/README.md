@@ -7,3 +7,5 @@
 - [Saturation power eventually exceeds every target below one](eventually-le-saturation-power.md)
 - [Background mutation probability lies in the half-open unit interval](lawrence-p0-mem.md)
 - [Driver genes raise the per-patient mutation probability](lawrence-p0-lt-lawrence-p1.md)
+- [Somatic mutations, driver genes and tumour subtypes](somatic-mutations-drivers-and-subtypes/README.md)
+- [dN/dS of somatic mutations](dn-ds-of-somatic-mutations/README.md)

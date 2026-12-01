@@ -19,6 +19,7 @@ public import MathlibExt.GameTheory.SpragueGrundy
 public import MathlibExt.Combinatorics.MaximumNimFloorNonmultiple
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
+public import MathlibExt.Combinatorics.MaximumNimFloorDecomposition
 
 
 namespace MetaMathlibExt
@@ -274,25 +275,6 @@ public theorem josephusEliminationOrder_getLast? (k n : ℕ) (hk : 1 ≤ k) (hn 
 -- Lemma 4(ii) is proved as `maximumNim_not_dvd_mul_sub_of_ne` in
 -- `MathlibExt.Combinatorics.MaximumNimJosephus`, which this module publicly imports.
 
-/-- **Floor-rule Maximum Nim: Grundy reduction when $n = kt + u$.** Let $k$, $t$, $u$ and $n$ be
-natural numbers with $k \ge 2$, $t \ge 1$, $u \le k - 1$ and $n = kt + u$. Write $G(x)$ for the
-Grundy number of a pile of $x$ stones in Maximum Nim with rule function
-$f(y) = \lfloor y/k \rfloor$. Then for every natural number $i$ with $1 \le i \le n$ that is not
-divisible by $k$,
-$$G(nk - i) = G\bigl((n - t)k - (u + i - \lfloor i/k \rfloor)\bigr).$$
-
-The hypotheses force $i \le nk$ and $u + i - \lfloor i/k \rfloor \le (n - t)k$, so all
-subtractions are ordinary differences of natural numbers. The right side is read with the
-parentheses shown; read without them, as in the extracted statement, the equality is false.
-
-Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
-        INTEGERS 24 (2024), Article G5, Lemma 5(i) (`integers-2024-G5-lem-5`). -/
-public theorem_wanted maximumNimGrundy_mul_sub_eq_decomposition (k n t u i : ℕ)
-    (hk : 2 ≤ k) (ht : 1 ≤ t)
-    (hdecomp : n = k * t + u) (huk : u ≤ k - 1)
-    (hi : 1 ≤ i) (hin : i ≤ n) (hki : ¬k ∣ i) :
-    maximumNimGrundy (· / k) (n * k - i) =
-      maximumNimGrundy (· / k) ((n - t) * k - (u + i - i / k))
 
 -- Lemma 5(ii.2) is proved in `MathlibExt.Combinatorics.MaximumNimFloorIterate`,
 -- which this module publicly imports.
