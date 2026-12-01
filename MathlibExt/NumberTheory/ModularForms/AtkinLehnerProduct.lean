@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSlash
+public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSquare
 public import MathlibExt.NumberTheory.ModularForms.FrickeCuspForm
 
 /-!
@@ -16,12 +17,12 @@ public import MathlibExt.NumberTheory.ModularForms.FrickeCuspForm
 An Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N q` gives the matrix
 `W.mat = !![q a, b; q R, q]` with `N = q R` and `q a - R b = 1`. This file shows:
 
-* the product of the matrices of data at `q₁` and `q₂` is an element `γ` of `Γ₀(N)` times the
-  matrix of any datum at `q₁ q₂`, `W₁.mat · W₂.mat = γ · W.mat`
+* given data at `q₁` and `q₂` and also a datum `W` at `q₁ q₂`, the product of the matrices of the
+  first two is an element `γ` of `Γ₀(N)` times the matrix of `W`, `W₁.mat · W₂.mat = γ · W.mat`
   (`ModularForm.AtkinLehnerDatum.exists_alGL_mul_alGL_eq`), so the corresponding slashes compose on
-  forms on `Γ₀(N)` (`CuspForm.alSlash_alSlash_eq`);
+  forms on `Γ₀(N)` (`CuspForm.alSlash_alSlash_eq`); a datum at `q₁ q₂` need not exist;
 * a datum at `q` exists when `q ∣ N` and `q` is prime to `N / q`
-  (`ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`);
+  (`ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`, in `AtkinLehnerSquare`);
 * at `q = 1` the slash fixes forms on `Γ₀(N)` (`CuspForm.alSlash_eq_self_of_one`), and at `q = N`
   it is the Fricke operator `CuspForm.fricke` (`CuspForm.alSlash_eq_fricke`).
 
@@ -107,7 +108,8 @@ private lemma alProdSL_mem [NeZero N] {q₁ q₂ : ℕ} (W₁ : AtkinLehnerDatum
   refine Gamma0_mem.2 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ?_)
   exact ⟨_, rfl⟩
 
--- The matrices of data at `q₁` and `q₂` multiply to that of a datum at `q₁ q₂`, up to `Γ₀(N)`.
+-- Given data `W₁` at `q₁` and `W₂` at `q₂`, and also a datum `W` at `q₁ q₂`,
+-- `W₁ W₂ = γ W` for some `γ ∈ Γ₀(N)`, with `γ` on the left.
 theorem exists_alGL_mul_alGL_eq [NeZero N] {q₁ q₂ : ℕ} (W₁ : AtkinLehnerDatum N q₁)
     (W₂ : AtkinLehnerDatum N q₂) (W : AtkinLehnerDatum N (q₁ * q₂)) :
     ∃ γ ∈ Gamma0 N, W₁.alGL * W₂.alGL = SpecialLinearGroup.mapGL ℝ γ * W.alGL := by
@@ -117,19 +119,14 @@ theorem exists_alGL_mul_alGL_eq [NeZero N] {q₁ q₂ : ℕ} (W₁ : AtkinLehner
     ← Matrix.map_mul, ← Matrix.map_mul]
   exact congrArg (Matrix.map · (algebraMap ℤ ℝ)) (alProdMat_mul_mat W₁ W₂ W).symm
 
--- A datum at `q` exists when `q ∣ N` and `q` is prime to `N / q`.
-theorem nonempty_of_dvd_of_coprime {q : ℕ} (hq : q ∣ N) (h : q.Coprime (N / q)) :
-    Nonempty (AtkinLehnerDatum N q) := by
-  obtain ⟨u, v, huv⟩ := Nat.Coprime.isCoprime h
-  exact ⟨⟨N / q, (Nat.mul_div_cancel' hq).symm, u, -v, by linear_combination huv⟩⟩
-
 end ModularForm.AtkinLehnerDatum
 
 namespace CuspForm
 
 variable {N : ℕ} [NeZero N] {k : ℤ}
 
--- On forms on `Γ₀(N)`, the slashes by data at `q₁` and `q₂` compose to that at `q₁ q₂`.
+-- On forms on `Γ₀(N)`, given also a datum `W` at `q₁ q₂`, the slashes by data at `q₁` and `q₂`
+-- compose to the slash by `W`.
 theorem alSlash_alSlash_eq {q₁ q₂ : ℕ} (W₁ : AtkinLehnerDatum N q₁) (W₂ : AtkinLehnerDatum N q₂)
     (W : AtkinLehnerDatum N (q₁ * q₂)) (f : CuspForm (Gamma0 N) k) :
     alSlash W₂ k (alSlash W₁ k ⇑f) = alSlash W k ⇑f := by
