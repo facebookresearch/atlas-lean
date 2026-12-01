@@ -128,6 +128,11 @@ example (w : ℕ → ℕ → ℚ) (i : ℕ) : intervalCost w i (i + 1) = w i (i 
     omega
   simp [hIoc]
 
+-- `c(0, 2)` does not see the weights of the intervals that end after `2`.
+example (w : ℕ → ℕ → ℚ) :
+    intervalCost w 0 2 = intervalCost (fun i j => if j ≤ 2 then w i j else 0) 0 2 :=
+  intervalCost_congr fun _ _ _ _ h => by simp [h]
+
 -- A tree on two keys: the key `2` at the root and the key `1` as its left child, so the empty
 -- subtrees have depths `2, 2, 1` from the left.
 private def twoKeyTree : BinaryTree (Fin 2) :=
