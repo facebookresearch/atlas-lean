@@ -52,6 +52,8 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSum
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSecond
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibMulPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubOdd
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumSumFibStepMul
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 
 set_option autoImplicit false
 
@@ -80,42 +82,6 @@ theorem_wanted sum_fibStep_mul_succ (m n : ℕ) (hm : 1 ≤ m)
     ∑ j ∈ Finset.range (n - m + 1),
         fibStep m j * fibStep (m + 1) (n - m - j) =
       fibStep (m + 1) n - fibStep m n
-
-/-- **Iterated convolution of Fibonacci $m$-step and $(m+p)$-step numbers.** Let $F^{(k)}_j$ be
-the $j$-th Fibonacci $k$-step number: the sequence starts $F^{(k)}_0 = 0$, $F^{(k)}_1 = 1$, and each
-later term is the sum of the $k$ terms before it (terms of negative index being $0$). For all
-natural numbers $m$, $p$ and $n$ with $m \ge 1$ and $n \ge m$,
-
-$$\sum_{k=0}^{p-1} \sum_{j=0}^{n-m-k} F^{(m)}_j \, F^{(m+p)}_{n-m-k-j} =
-F^{(m+p)}_n - F^{(m)}_n,$$
-
-where an inner sum whose upper limit $n - m - k$ is negative counts as $0$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 3. -/
-theorem_wanted sum_sum_fibStep_mul (m p n : ℕ) (hm : 1 ≤ m)
-    (hn : m ≤ n) :
-    ∑ k ∈ Finset.range p, ∑ j ∈ Finset.range (n - m - k + 1),
-        fibStep m j * fibStep (m + p) (n - m - k - j) =
-      fibStep (m + p) n - fibStep m n
-
-/-- **Convolution of the $m$-step Fibonacci numbers with consecutive sums of the
-$(m+2)$-step ones.** Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$,
-$F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms before it, terms at negative
-indices being $0$). For all natural numbers $m \ge 1$ and $n \ge m$,
-$$\sum_{j=0}^{n-m-1} F^{(m)}_j \bigl(F^{(m+2)}_{n-m-j} + F^{(m+2)}_{n-m-j-1}\bigr) =
-F^{(m+2)}_n - F^{(m)}_n.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 4. -/
-theorem_wanted sum_fibStep_mul_add (m n : ℕ) (hm : 1 ≤ m)
-    (hn : m ≤ n) :
-    ∑ j ∈ Finset.range (n - m), fibStep m j *
-        (fibStep (m + 2) (n - m - j) +
-          fibStep (m + 2) (n - m - j - 1)) =
-      fibStep (m + 2) n - fibStep m n
 
 /-- **Convolution of the Fibonacci and tetranacci numbers.** Write $F_n$ and $Q_n$ for the
 Fibonacci and tetranacci numbers, that is, the Fibonacci $m$-step numbers $F^{(m)}_n$ for
