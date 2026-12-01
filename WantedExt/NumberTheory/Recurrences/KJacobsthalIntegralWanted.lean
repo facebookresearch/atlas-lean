@@ -40,7 +40,6 @@ public import MathlibExt.NumberTheory.Recurrences.KJacobsthalGeneratingFunction
 public import MathlibExt.NumberTheory.Recurrences.KJacobsthalIntegralCompanionKJacobsthalMulEqIntegral
 public import MathlibExt.NumberTheory.Recurrences.KJacobsthalIntegralCompanionKJacobsthalCatalan
 public import MathlibExt.NumberTheory.Recurrences.KJacobsthalBinet
-public import MathlibExt.NumberTheory.Recurrences.KJacobsthalIntegral
 
 namespace MetaMathlibExt
 
