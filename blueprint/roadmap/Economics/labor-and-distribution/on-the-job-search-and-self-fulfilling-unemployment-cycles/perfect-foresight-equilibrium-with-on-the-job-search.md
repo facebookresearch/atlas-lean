@@ -5,7 +5,7 @@ In the [two-rung job ladder with a choice of search intensity](two-rung-job-ladd
 1. the values satisfy the Bellman equations;
 2. $\omega_t = \Omega_t$ maximizes $\underline E_t$;
 3. free entry holds: $V_t = 0$;
-4. $\underline w_t$ makes $\underline E_t = U_t$ and $\bar w_t$ makes $\underline J_t = V_t$, which gives the wage formulas;
+4. $\underline w_t$ makes $\underline E_t = U_t$ and $\bar w_t$ makes $\underline J_t = V_t$;
 5. the stocks satisfy the laws of motion;
 6. $\lim_{t \to \infty}\theta_t$ is finite, and the initial stocks $u_0, \gamma_0, \xi_0$ are given.
 
