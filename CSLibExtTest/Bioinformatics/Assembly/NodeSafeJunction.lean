@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Bioinformatics.Assembly.NodeSafeJunction
+import Mathlib.Data.List.Rotate
 
 /-! # Boundary tests for node-safe junctions -/
 
@@ -20,10 +21,10 @@ private abbrev down : Bool × Bool := (true, false)
 private abbrev flipGraph (x y : Bool) := x ≠ y
 private abbrev fullGraph (_ _ : Bool) := True
 
-private theorem connected (x y : Bool) : Reaches flipGraph x y := by
+private theorem connected (x y : Bool) : Relation.ReflTransGen flipGraph x y := by
   by_cases h : x = y
-  · exact ⟨[], h⟩
-  · exact ⟨[(x, y)], rfl, h, rfl⟩
+  · exact h ▸ .refl
+  · exact .single h
 
 private theorem noCycleAfterCut : ¬ ∃ c, CycleAt (deleteEdge flipGraph up) false c := by
   rintro ⟨p, hw, hs⟩
@@ -91,10 +92,10 @@ private theorem uniqueWithLoops (p : List (Bool × Bool)) (h : WalkIn fullGraph 
 
 -- Uniqueness alone is insufficient, even on a strongly connected two-vertex graph.
 private theorem falseConverse :
-    (∀ x y, Reaches fullGraph x y) ∧
+    (∀ x y, Relation.ReflTransGen fullGraph x y) ∧
     (∀ p, WalkIn fullGraph false p true → IsPath (incidence Bool) p → p = [up]) ∧
     ¬ NodeSafe fullGraph up :=
-  ⟨fun x y => ⟨[(x, y)], rfl, trivial, rfl⟩, uniqueWithLoops, unsafeWithLoops⟩
+  ⟨fun _ _ => .single trivial, uniqueWithLoops, unsafeWithLoops⟩
 
 private theorem noEmptyCircle : ¬ IsCircle fullGraph [] := fun h => h.1 rfl
 
@@ -114,26 +115,41 @@ private theorem notEverywhereTogether : ¬ ∃ p, p ∈ [[(false, false)], [(tru
   · simpa using hx true
   · simpa using hx false
 
+-- A return through 3 need not occupy consecutive positions, even up to rotation.
+private abbrev tour : List (Nat × Nat) :=
+  [(0, 1), (1, 2), (2, 1), (1, 3), (3, 0), (0, 4), (4, 5), (5, 0)]
+
+private abbrev triangle : List (Nat × Nat) := [(3, 0), (0, 1), (1, 3)]
+
+private theorem noRotationInTour (k : Nat) : ¬ IsCircularSubwalk (triangle.rotate k) tour := by
+  rw [← List.rotate_mod triangle k]
+  let r : Fin 3 := ⟨k % 3, Nat.mod_lt _ (by decide)⟩
+  intro ⟨n, hn⟩
+  let s : Fin 8 := ⟨n % 8, Nat.mod_lt _ (by decide)⟩
+  have mismatch : ∀ (r : Fin 3) (s : Fin 8), ∃ i : Fin 3,
+      tour[(s.val + i.val) % 8]? ≠ (triangle.rotate r.val)[i.val]? := by decide
+  obtain ⟨i, hi⟩ := mismatch r s
+  have hlen : i.val < (triangle.rotate r.val).length := by simp
+  have h := hn i.val hlen
+  apply hi
+  rw [List.getElem?_eq_getElem hlen]
+  change tour[(n % 8 + i.val) % 8]? = _
+  rw [Nat.mod_add_mod]
+  change tour[(n + i.val) % 8]? = some (triangle.rotate (k % 3))[i.val] at h
+  exact h
+
 private theorem simpleReturnNotContiguous :
-    let tour : List (Nat × Nat) := [(0, 1), (1, 2), (2, 1), (1, 0)]
-    let c : List (Nat × Nat) := [(0, 1), (1, 0)]
-    CycleAt (fun a b => (a, b) ∈ tour) 0 c ∧ ¬ IsCircularSubwalk c tour := by
+    let G := fun a b => (a, b) ∈ tour
+    IsCircle G tour ∧ 3 ∈ tour.map Prod.fst ∧ CycleAt G 3 triangle ∧
+      ∀ k, ¬ IsCircularSubwalk (triangle.rotate k) tour := by
   dsimp only
-  constructor
-  · refine ⟨⟨rfl, by decide, rfl, by decide, rfl⟩, by decide, ?_, ?_, ?_⟩
-    · exact .cons_cons rfl (.singleton _)
-    · exact List.nodup_cons.mpr ⟨by decide, List.nodup_singleton _⟩
-    · intro e he
-      obtain rfl : e = (0, 1) := by simpa using he.symm
-      decide
-  · rintro ⟨k, hk⟩
-    have h₀ := hk 0 (by decide)
-    have h₁ := hk 1 (by decide)
-    simp only [List.length_cons, List.length_nil, Nat.zero_add, Nat.add_zero] at h₀ h₁
-    rw [Nat.add_mod k 1 4] at h₁
-    have hb := Nat.mod_lt k (by decide : 0 < 4)
-    generalize k % 4 = j at h₀ h₁ hb
-    rcases (show j = 0 ∨ j = 1 ∨ j = 2 ∨ j = 3 by omega) with rfl | rfl | rfl | rfl <;>
-      contradiction
+  refine ⟨⟨by decide, 0, ?_⟩, by decide, ⟨?_, by decide, ?_, ?_, ?_⟩, noRotationInTour⟩
+  · simp [WalkIn, tour]
+  · simp [WalkIn, tour]
+  · exact .cons_cons rfl (.cons_cons rfl (.singleton _))
+  · decide
+  · intro e he
+    obtain rfl : e = (3, 0) := by simpa [triangle] using he.symm
+    decide
 
 end Cslib.Bioinformatics.Assembly.NodeSafeJunction.Tests
