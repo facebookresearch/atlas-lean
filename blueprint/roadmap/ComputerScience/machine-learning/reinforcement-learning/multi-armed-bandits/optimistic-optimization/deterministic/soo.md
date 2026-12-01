@@ -40,3 +40,7 @@ number of expansions, as in the analysis of the sources. As in their pseudo-code
 
 - [Hierarchical partition](../hierarchical-partition.md)
 - [Exploration trees](../exploration-trees.md)
+- [Expanded nodes of an exploration tree](../expanded-nodes.md)
+- [Depth of a finite set of nodes](../depth-of-a-finite-set-of-nodes.md)
+- [An exploration tree is finite](../exploration-trees-are-finite.md)
+- [Number of expanded nodes of an exploration tree](../number-of-expanded-nodes.md)
