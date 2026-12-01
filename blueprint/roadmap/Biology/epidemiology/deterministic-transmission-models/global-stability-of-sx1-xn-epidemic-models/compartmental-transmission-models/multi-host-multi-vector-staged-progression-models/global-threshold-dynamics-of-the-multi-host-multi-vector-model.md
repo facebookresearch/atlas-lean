@@ -12,7 +12,7 @@ An equilibrium is *strongly endemic* if every infectious stage of every host spe
 
 1. If $\mathcal R_0^2(m,n,p)<1$, the disease-free equilibrium is globally asymptotically stable on the nonnegative orthant. No irreducibility assumption on $\mathcal N$ is needed.
 2. If $\mathcal R_0^2(m,n,p)>1$ and $\mathcal N$ is irreducible, there is a unique strongly endemic equilibrium.
-3. Whenever the strongly endemic equilibrium exists, it is globally asymptotically stable (on the region where the infection is present).
+3. If $\mathcal N$ is irreducible, the strongly endemic equilibrium, whenever it exists, is globally asymptotically stable on the region where the infection is present.
 
 So for an irreducible host-vector configuration the dynamics are a sharp dichotomy: either the pathogen dies out in all hosts and vectors, or it persists at a unique positive level in every host stage and every vector species.
 
