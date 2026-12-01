@@ -47,7 +47,7 @@ example : Module.finrank ℝ (submodule ℝ) = 0 :=
   finrank_submodule_of_finrank_le_one (by simp)
 
 example {R : ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ →ₗ[ℝ] ℝ} (hR : IsAlgebraicCurvatureTensor R) : R = 0 :=
-  eq_zero_of_finrank_le_one (by simp) hR
+  hR.eq_zero_of_finrank_le_one (by simp)
 
 -- The constant-curvature tensors lie in the subspace.
 example (c : ℝ) : constantCurvature (V := EuclideanSpace ℝ (Fin 3)) c ∈ submodule _ :=
