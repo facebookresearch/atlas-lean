@@ -2,7 +2,7 @@
 
 (Kurtz 1972.)
 
-Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set $S$ and reaction set $\rho$, let $\kappa \in \mathbb{R}^\rho$ be rate constants
 and $N$ a natural number, the system size. For a reaction $r$ with source complex
 $k = \mathrm{src}(r)$, the stochastic mass-action propensity of $r$ at system size $N$ in a state
