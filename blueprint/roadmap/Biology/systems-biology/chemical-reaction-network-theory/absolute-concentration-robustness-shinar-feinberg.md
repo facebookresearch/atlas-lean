@@ -4,8 +4,8 @@ Consider a mass-action reaction system whose network has deficiency one and whic
 
 ## Depends on
 
-- [Deficiency of a chemical reaction network](../../../Dynamics/smooth-dynamics/deficiency.md)
-- [Mass-action vector field](../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Deficiency of a chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md)
+- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

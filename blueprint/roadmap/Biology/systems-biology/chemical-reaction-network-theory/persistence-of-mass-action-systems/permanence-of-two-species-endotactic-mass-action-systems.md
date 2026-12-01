@@ -4,7 +4,7 @@ A reaction network is endotactic if for every direction $v$ the following holds 
 
 ## Depends on
 
-- [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md)
+- [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 
 ## Expansion
 

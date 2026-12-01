@@ -5,9 +5,9 @@ Gopalkrishnan, Miller and Shiu (2014) prove that every strongly endotactic react
 ## Depends on
 
 - [Complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
-- [Number of linkage classes of a reaction network](../../../Dynamics/smooth-dynamics/num-linkage-classes.md)
-- [Stoichiometric subspace](../../../Dynamics/smooth-dynamics/stoichiometric-subspace.md)
+- [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
+- [Number of linkage classes of a reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/num-linkage-classes.md)
+- [Stoichiometric subspace](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 - [Is Strongly Endotactic](../../not-yet-classified/strongly-endotactic-permanence/is-strongly-endotactic.md)
 
 ## Proof depends on
