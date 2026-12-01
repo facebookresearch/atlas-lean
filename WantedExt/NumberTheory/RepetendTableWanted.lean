@@ -309,18 +309,6 @@ public theorem_wanted pow_add_half_mod_eq_and_digit_add (n L b j : ℕ) [IsCycli
     b ^ (j + L / 2) % n = n - b ^ j % n ∧
       b ^ (j + 1) / n % b + b ^ (j + L / 2 + 1) / n % b = b ^ (L / 2 + 1) / n % b
 
-/-- **Two-row repetend tables of length $3$ have no matched columns.** For a natural number $n$,
-let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $3$
-modulo $n$, and let column $j$ be the multiset of the digits $\lfloor b^{j+1}/n \rfloor \bmod b$
-over these rows. If there are exactly two rows, then for all distinct $i, j < 3$ columns $i$ and
-$j$ are different.
-
-Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
-Article A26, Lemma 30 (`integers-2025-A26-lem-30`). -/
-public theorem_wanted repetend_columns_ne_of_card_two_of_three (n : ℕ) :
-    let B := (Finset.Ico 1 n).filter fun b => Nat.Coprime b n ∧ orderOf (b : ZMod n) = 3
-    B.card = 2 → ∀ i < 3, ∀ j < 3, i ≠ j →
-      (B.val.map fun b => b ^ (i + 1) / n % b) ≠ B.val.map fun b => b ^ (j + 1) / n % b
 
 /-- **Two-row repetend tables of length $4$ have no matched columns.** For a natural number $n$,
 let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $4$

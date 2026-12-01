@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.DivisorCountBound
 public import MathlibExt.NumberTheory.FloorDivisionCounts
 public import MathlibExt.NumberTheory.FloorQuotientDivisorSummatory
 public import MathlibExt.NumberTheory.FloorQuotientOddCount
+public import MathlibExt.NumberTheory.JacobiTwoSquareDivisors
 public import MathlibExt.NumberTheory.RoundQuotientOddCount
 public import MathlibExt.NumberTheory.RoundedQuotientLatticeDisc
 public import MathlibExt.NumberTheory.RoundedQuotientThresholdCounts
@@ -90,19 +91,6 @@ public theorem_wanted floorQuotientOddCount_asymptotic :
     Tendsto (fun n : ℕ => (floorQuotientOddCount n : ℝ) / n) atTop
       (𝓝 (Real.log 2))
 
-
-/-- **Jacobi's formula for the number of representations as a sum of two squares.** For every
-integer $n \ge 1$, the number $r_2(n)$ of pairs $(a, b) \in \mathbb{Z}^2$ with $a^2 + b^2 = n$
-equals $4\,(d_{1,4}(n) - d_{3,4}(n))$, where $d_{r,4}(n)$ is the number of positive divisors of
-$n$ congruent to $r$ modulo $4$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 16 (`jis-2024-24.2.5-thm-16`). -/
-public theorem_wanted card_sq_add_sq_eq (n : ℕ) (hn : 0 < n) :
-    (Nat.card {p : ℤ × ℤ // p.1 ^ 2 + p.2 ^ 2 = n} : ℤ) =
-      4 * (((n.divisors.filter (fun d : ℕ => d % 4 = 1)).card : ℤ) -
-        (n.divisors.filter (fun d : ℕ => d % 4 = 3)).card)
 
 /-- **The rounding sequence parity count drops by at most one.** For every natural number $n$,
 the rounding sequence parity count $\mathcal{R}$ satisfies
