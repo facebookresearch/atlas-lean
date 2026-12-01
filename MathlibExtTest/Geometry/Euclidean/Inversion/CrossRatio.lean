@@ -47,11 +47,32 @@ example :
       ((3 : ℝ) : OnePoint ℝ) = 3 / 2 := by
   norm_num [extendedEuclideanCrossRatio, Real.dist_eq]
 
--- Translations, dilations and homotheties are Möbius transformations.
+-- Translations, dilations by a positive factor and homotheties with a positive ratio are Möbius
+-- transformations.
 example (v : E) : IsMobius (OnePoint.map (fun x : E ↦ v + x)) := isMobius_translation v
 
 example (r : ℝ) (hr : 0 < r) : IsMobius (OnePoint.map (fun x : E ↦ r • x)) :=
   isMobius_dilation r hr
+
+example (a : E) : IsMobius (addSMulHomeomorph a 2 (by norm_num)).onePointCongr :=
+  isMobius_addSMulHomeomorph a 2 (by norm_num)
+
+-- The point scale of an inversion is `r` at `∞`, `1 / r` at the centre and `r / dist x a` at
+-- another finite point: for the circle of centre `0` and radius `2` in `ℝ`, it is `2` at `1`.
+example (a : E) (r : ℝ) : inversionPointScale a r ∞ = r := rfl
+
+example (a : E) (r : ℝ) : inversionPointScale a r (a : OnePoint E) = 1 / r := by
+  simp [inversionPointScale]
+
+example : inversionPointScale (0 : ℝ) 2 ((1 : ℝ) : OnePoint ℝ) = 2 := by
+  norm_num [inversionPointScale, Real.dist_eq]
+
+-- Inversion in that circle sends `1` to `4` and `3` to `4 / 3`, and scales their distance
+-- `2` by `2 · (2 / 3)`: `d(4, 4 / 3) = 8 / 3`.
+example : extendedEuclideanDistance (extendedInversion (0 : ℝ) 2 ((1 : ℝ) : OnePoint ℝ))
+    (extendedInversion (0 : ℝ) 2 ((3 : ℝ) : OnePoint ℝ)) = 8 / 3 := by
+  rw [extendedEuclideanDistance_extendedInversion (0 : ℝ) 2 (by norm_num)]
+  norm_num [inversionPointScale, Real.dist_eq]
 
 -- In finite dimension, a linear isometry followed by a dilation is a Möbius transformation.
 example [FiniteDimensional ℝ E] (orthogonal : E ≃ₗᵢ[ℝ] E) :
