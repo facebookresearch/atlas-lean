@@ -22,7 +22,9 @@ import Mathlib.RingTheory.Valuation.LocalSubring
 # The easy direction of the Néron–Ogg–Shafarevich criterion
 
 This file proves that prime-to-residue-characteristic torsion of an elliptic curve with good
-reduction is fixed by inertia, using the elementary valuation filtration at the origin.
+reduction is fixed by inertia, using the elementary valuation filtration at the origin. Along the
+way it shows that the points reducing to the origin form a subgroup
+(`MetaMathlibExt.nearOriginAddSubgroup`).
 -/
 
 namespace MetaMathlibExt
@@ -1350,6 +1352,61 @@ private lemma nos_no_torsion {K : Type*} [Field K] [DecidableEq K]
       rw [zero_sub, v.map_neg, v.map_mul, hnval, one_mul] at herr
       exact (lt_irrefl s herr).elim
 
+/-- A nonzero point near the origin has a parameter `z = -x/y` of positive valuation. -/
+private lemma nos_zero_lt_valuation_nosZ {K : Type*} [Field K] (W : WeierstrassCurve K)
+    (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
+    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) {P : WeierstrassCurve.Affine.Point W}
+    (hP : nosNear W A P) (hP0 : P ≠ 0) : 0 < A.valuation (nosZ W P) := by
+  cases P with
+  | zero => exact (hP0 rfl).elim
+  | some x y hp =>
+      change x ∉ A at hP
+      obtain ⟨hy, _, _⟩ := nos_local_coordinate_valuations W A ha₁ ha₂ ha₃ ha₄ ha₆ hP hp.1
+      have hz0 : -x / y ≠ 0 :=
+        div_ne_zero (neg_ne_zero.mpr fun hx ↦ hP (hx ▸ A.zero_mem)) hy
+      exact (A.valuation.ne_zero_iff.mpr hz0).bot_lt
+
+/-- **The points near the origin form a subgroup.** Let `W` be an elliptic curve over a field `K`
+and `A` a valuation subring of `K` containing the coefficients of `W`. Then the origin together
+with the affine points `(x, y)` with `x ∉ A`, the points that reduce to the origin, form a
+subgroup of the group of points of `W`.
+
+Source: J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., GTM 106, Springer, 2009,
+Proposition VII.2.2 (cited as stated); the proof by the local parameter `z = -x/y` at the origin
+is written out in this file. -/
+def nearOriginAddSubgroup {K : Type*} [Field K] [DecidableEq K] (W : WeierstrassCurve K)
+    [W.IsElliptic] (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
+    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) : AddSubgroup (WeierstrassCurve.Affine.Point W) where
+  carrier := {P | match P with
+    | .zero => True
+    | .some x _ _ => x ∉ A}
+  zero_mem' := trivial
+  add_mem' {P Q} hP hQ := by
+    by_cases hP0 : P = 0
+    · subst hP0; rwa [zero_add]
+    by_cases hQ0 : Q = 0
+    · subst hQ0; rwa [add_zero]
+    have hsP := nos_zero_lt_valuation_nosZ W A ha₁ ha₂ ha₃ ha₄ ha₆ hP hP0
+    have hsQ := nos_zero_lt_valuation_nosZ W A ha₁ ha₂ ha₃ ha₄ ha₆ hQ hQ0
+    rcases le_total (A.valuation (nosZ W Q)) (A.valuation (nosZ W P)) with h | h
+    · exact (nos_add_parameter W A ha₁ ha₂ ha₃ ha₄ ha₆ hP hQ hsP rfl h).1
+    · rw [add_comm]
+      exact (nos_add_parameter W A ha₁ ha₂ ha₃ ha₄ ha₆ hQ hP hsQ rfl h).1
+  neg_mem' {P} hP := by
+    cases P with
+    | zero => trivial
+    | some x y hp => exact hP
+
+/-- Membership in `MetaMathlibExt.nearOriginAddSubgroup`: an affine point `(x, y)` lies in it
+exactly when `x ∉ A`. -/
+theorem some_mem_nearOriginAddSubgroup {K : Type*} [Field K] [DecidableEq K]
+    (W : WeierstrassCurve K) [W.IsElliptic] (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A)
+    (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A) (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) {x y : K}
+    (h : W.toAffine.Nonsingular x y) :
+    WeierstrassCurve.Affine.Point.some x y h ∈ nearOriginAddSubgroup W A ha₁ ha₂ ha₃ ha₄ ha₆ ↔
+      x ∉ A :=
+  Iff.rfl
+
 private def nosIntegralCurve {K : Type*} [Field K] (W : WeierstrassCurve K)
     (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A)
     (ha₃ : W.a₃ ∈ A) (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) : WeierstrassCurve A :=
@@ -1739,6 +1796,38 @@ theorem good_reduction_torsion_unramified (R : Type*)
       · have hnear : nosNear W 𝒪 (WeierstrassCurve.Affine.Point.some x y hp) := hx
         have hP := nos_no_torsion W 𝒪 ha₁ ha₂ ha₃ ha₄ ha₆ n hn hnear hnP
         rw [hP, WeierstrassCurve.Affine.Point.map_zero]
+
+/-- **Torsion points whose order is a unit of a valuation subring are integral.** Let $K$ be a
+field with decidable equality, $A$ a valuation subring of $K$, and $W$ an elliptic curve over $K$
+(`[W.IsElliptic]`) whose coefficients $a_1, a_2, a_3, a_4, a_6$ lie in $A$. Let $n$ be a natural
+number that is a unit of $A$ (`(n : K) ∉ A.nonunits`). If an affine point $(x, y)$ of $W$
+satisfies $n \cdot (x, y) = 0$, then $x \in A$.
+
+This exposes the integrality step of `good_reduction_torsion_unramified` in this file. -/
+theorem x_mem_valuationSubring_of_nsmul_eq_zero {K : Type*} [Field K] [DecidableEq K]
+    (W : WeierstrassCurve K) [W.IsElliptic] (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A)
+    (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A) (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) {n : ℕ}
+    (hn : (n : K) ∉ A.nonunits) {x y : K} (h : WeierstrassCurve.Affine.Nonsingular W x y)
+    (htors : n • WeierstrassCurve.Affine.Point.some x y h = 0) : x ∈ A := by
+  by_contra hx
+  have hv : A.valuation ((n : A) : K) = 1 := by
+    rw [ValuationSubring.mem_nonunits_iff, not_lt] at hn
+    exact le_antisymm ((A.valuation_le_one_iff _).mpr (n : A).2) (by simpa using hn)
+  have hn' : ∃ u : A, (u : K) = (n : K) ∧ IsUnit u :=
+    ⟨(n : A), by simp, (A.valuation_eq_one_iff _).mpr hv⟩
+  have hP := nos_no_torsion W A ha₁ ha₂ ha₃ ha₄ ha₆ n hn' (P := .some x y h) hx htors
+  cases hP
+
+/-- **On a Weierstrass curve with coefficients in a valuation subring, an integral `x` has an
+integral `y`.** Let $K$ be a field, $A$ a valuation subring of $K$, and $W$ a Weierstrass curve
+over $K$ whose coefficients $a_1, a_2, a_3, a_4, a_6$ lie in $A$. If $(x, y)$ satisfies the
+Weierstrass equation of $W$ and $x \in A$, then $y \in A$: it is a root of a monic quadratic
+over $A$, and $A$ is integrally closed. -/
+theorem y_mem_valuationSubring_of_x_mem {K : Type*} [Field K] (W : WeierstrassCurve K)
+    (A : ValuationSubring K) (ha₁ : W.a₁ ∈ A) (ha₂ : W.a₂ ∈ A) (ha₃ : W.a₃ ∈ A)
+    (ha₄ : W.a₄ ∈ A) (ha₆ : W.a₆ ∈ A) {x y : K} (hxy : WeierstrassCurve.Affine.Equation W x y)
+    (hx : x ∈ A) : y ∈ A :=
+  nos_y_mem_of_x_mem W A ha₁ ha₂ ha₃ ha₄ ha₆ hx hxy
 
 end
 

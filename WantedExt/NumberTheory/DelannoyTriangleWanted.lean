@@ -53,6 +53,7 @@ public import MathlibExt.LinearAlgebra.Matrix.OrdinaryRiordanPascalLikeMatrix
 public import MathlibExt.NumberTheory.BinomialHarmonicExpansion
 public import MathlibExt.NumberTheory.DelannoyBinomialSum
 public import MathlibExt.NumberTheory.DelannoyBinomialCongruence
+public import MathlibExt.NumberTheory.DelannoyCentralTrinomialBridge
 public import MathlibExt.NumberTheory.DelannoyHarmonicCongruence
 public import MathlibExt.NumberTheory.DelannoyPrimeCube
 public import MathlibExt.NumberTheory.DelannoyPrimeCubeGeneralIndex
@@ -83,20 +84,6 @@ theorem_wanted sum_two_pow_div (p : ℕ) (hp : p.Prime)
       (∑ k ∈ Finset.Icc 1 (p - 1),
           (2 : ZMod p) ^ k * ((k : ZMod p) ^ 2)⁻¹) =
         -((Int.fermatQuotient p hp 2 h2p : ZMod p)) ^ 2
-
-/-- Bridge to the existing symmetric-case API: the constant
-term of `(a x⁻¹ + b + a x)ⁿ`
-(`MetaMathlibExt.centralTrinomial a b n`) is `T_n(b, a²)`.
-
-Source: Chahinaze Djadi and Hacène Belbachir,
-"Congruence Properties for the Delannoy Triangle
-Coefficients", Section 4; Nadav Kohen, *Density and
-Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Definitions. -/
-theorem_wanted centralTrinomial_eq_generalizedCentralTrinomial
-    (a b : ℤ) (n : ℕ) :
-    MetaMathlibExt.centralTrinomial a b n =
-      MetaMathlibExt.generalizedCentralTrinomial b (a ^ 2) n
 
 /-- **Lemma 12** (Sun, Theorem 1.2(i)): for an odd prime
 `p`, `b, c ∈ ℤ` and `m ≢ 0 (mod p)`,
