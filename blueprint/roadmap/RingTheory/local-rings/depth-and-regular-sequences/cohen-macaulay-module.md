@@ -8,8 +8,7 @@ Cohen–Macaulay* if $\operatorname{depth} M = \dim R$.
 The cited source sets $\dim \emptyset = -\infty$, the Krull dimension of the empty space, and
 gives the zero module depth $\infty$. A Noetherian local ring is a
 [Cohen–Macaulay local ring](cohen-macaulay-local-ring.md) when it is Cohen–Macaulay as a module
-over itself. Over a Noetherian ring that need not be local, a finitely generated module is called
-Cohen–Macaulay when all of its localizations at primes are.
+over itself.
 
 ## Expansion
 
@@ -28,7 +27,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 10.103 (Cohen-Macaulay modules), Definitions 10.103.1,
-  10.103.8 and 10.103.12, <https://stacks.math.columbia.edu/tag/00N2>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.103 (Cohen-Macaulay modules), Definitions 10.103.1
+  and 10.103.8, <https://stacks.math.columbia.edu/tag/00N2>.
 - The Stacks Project, version a04446e (28 July 2026), Section 10.72 (Depth), Definition 10.72.1, <https://stacks.math.columbia.edu/tag/00LI>.
 - The Stacks Project, version a04446e (28 July 2026), Section 5.10 (Krull dimension), Definition 5.10.1, <https://stacks.math.columbia.edu/tag/0055>.
