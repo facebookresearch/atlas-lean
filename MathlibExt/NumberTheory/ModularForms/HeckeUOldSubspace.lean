@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.RescaleHeckeT
+import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 
 /-!
@@ -40,27 +41,6 @@ namespace CuspForm
 
 variable {N : ℕ} {k : ℤ}
 
--- Cusp forms on `Γ₀(N)` with the same `q`-coefficients are equal.
-private theorem ext_qCoeff {f g : CuspForm (Gamma0 N) k} (h : qCoeff ⇑f = qCoeff ⇑g) :
-    f = g := by
-  have hΓ := one_mem_strictPeriods_Gamma0 N
-  have : Fact (IsCusp OnePoint.infty
-      ((Gamma0 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ))) :=
-    ⟨Subgroup.isCusp_of_mem_strictPeriods one_pos hΓ⟩
-  have hc : ∀ n, (UpperHalfPlane.qExpansion 1 ⇑f).coeff n =
-      (UpperHalfPlane.qExpansion 1 ⇑g).coeff n := congrFun h
-  refine DFunLike.ext f g fun τ => ?_
-  have hf := ModularForm.hasSum_qExpansion one_pos hΓ (f := f) τ
-  simp only [hc] at hf
-  exact hf.unique (ModularForm.hasSum_qExpansion one_pos hΓ (f := g) τ)
-
-private lemma qCoeff_smul (c : ℂ) (F : CuspForm (Gamma0 N) k) (n : ℕ) :
-    qCoeff ⇑(c • F) n = c * qCoeff ⇑F n := by
-  rw [FunLike.coe_smul]
-  simp only [qCoeff]
-  rw [ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods_Gamma0 N), PowerSeries.coeff_smul,
-    smul_eq_mul]
-
 private lemma qCoeff_add (F G : CuspForm (Gamma0 N) k) (n : ℕ) :
     qCoeff ⇑(F + G) n = qCoeff ⇑F n + qCoeff ⇑G n := by
   rw [FunLike.coe_add]
@@ -78,7 +58,7 @@ private lemma qCoeff_heckeULin_rescaleLin [NeZero N] {R d p : ℕ} (h : d * R �
 private lemma heckeULin_rescaleLin_of_dvd [NeZero N] {R d' p : ℕ} (hp0 : p ≠ 0)
     (h : p * d' * R ∣ N) (h' : d' * R ∣ N) (hpN : p ∣ N) (g : CuspForm (Gamma0 R) k) :
     heckeULin k hpN (rescaleLin h k g) = ((p : ℂ) ^ (k - 1)) • rescaleLin h' k g := by
-  refine ext_qCoeff (funext fun n => ?_)
+  refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma0 N) fun n => ?_
   rw [qCoeff_heckeULin_rescaleLin h hpN hp0, qCoeff_smul, qCoeff_rescaleLin]
   have hiff : p * d' ∣ n * p ↔ d' ∣ n := by
     rw [mul_comm n p]
@@ -92,7 +72,7 @@ private lemma heckeULin_rescaleLin_of_dvd [NeZero N] {R d' p : ℕ} (hp0 : p ≠
 private lemma heckeULin_rescaleLin_of_dvd_level [NeZero N] {R d p : ℕ} [NeZero R] (hp : p.Prime)
     (hpd : ¬ p ∣ d) (h : d * R ∣ N) (hpN : p ∣ N) (hpR : p ∣ R) (g : CuspForm (Gamma0 R) k) :
     heckeULin k hpN (rescaleLin h k g) = rescaleLin h k (heckeULin k hpR g) := by
-  refine ext_qCoeff (funext fun n => ?_)
+  refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma0 N) fun n => ?_
   have hcop : Nat.Coprime d p := ((Nat.Prime.coprime_iff_not_dvd hp).2 hpd).symm
   rw [qCoeff_heckeULin_rescaleLin h hpN hp.ne_zero, qCoeff_rescaleLin, coe_heckeULin_apply,
     qCoeff_heckeU _ (one_mem_strictPeriods_Gamma0 R) hp.ne_zero, coeffHeckeU_apply]
@@ -106,7 +86,7 @@ private lemma heckeULin_rescaleLin_add [NeZero N] {R d p : ℕ} [NeZero R] (hp :
     (g : CuspForm (Gamma0 R) k) :
     heckeULin k hpN (rescaleLin h k g) + rescaleLin h' k g =
       rescaleLin h k (heckeTLin k hp hpR g) := by
-  refine ext_qCoeff (funext fun n => ?_)
+  refine ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma0 N) fun n => ?_
   have hcop : Nat.Coprime d p := ((Nat.Prime.coprime_iff_not_dvd hp).2 hpd).symm
   rw [qCoeff_add, qCoeff_heckeULin_rescaleLin h hpN hp.ne_zero, qCoeff_rescaleLin,
     qCoeff_rescaleLin, coe_heckeTLin_apply,
