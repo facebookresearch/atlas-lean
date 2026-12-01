@@ -20,6 +20,7 @@ Compartmental, renewal and branching-process models of infectious disease transm
 - [Vector-borne disease models](vector-borne-disease-models/README.md)
 - [Epidemic games](epidemic-games/README.md)
 - [Fractional, spatial and discrete SIR-type models](fractional-spatial-and-discrete-sir-type-models/README.md)
+- [Disease burden, surveillance and intervention effects](burden-surveillance-and-intervention-effects/README.md)
 - [Stochastic and network epidemics](stochastic-and-network-epidemics/README.md)
 - [Stochastic differential epidemic models](stochastic-differential-epidemic-models/README.md)
 - [Deterministic compartmental models](deterministic-compartmental-models/README.md)
