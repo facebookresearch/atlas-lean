@@ -68,9 +68,9 @@ example (K : FiniteSubgraph) : cylinderProbability K {edge} {edge} = 0 :=
   cylinderProbability_eq_zero_of_mem_both K _ _ (Finset.mem_singleton_self edge)
     (Finset.mem_singleton_self edge)
 
-example : Cylinder {edge} {edge} = ∅ := by
+example : edgeCylinder {edge} {edge} = ∅ := by
   ext x
-  simp [Cylinder]
+  simp [edgeCylinder]
 
 private def e01 : EdgeCode := ⟨(0, 1), by decide⟩
 private def e02 : EdgeCode := ⟨(0, 2), by decide⟩

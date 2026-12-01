@@ -26,17 +26,30 @@ meta import Mathlib.Init
 # The graph-coded free spanning-forest cylinder law
 
 A graph on `ℕ` is coded by a symmetric Boolean matrix with a false diagonal.
-An unordered edge has a unique strictly increasing endpoint pair. Finite
-exhaustions keep track of the edge sets as well as the vertex sets: their
-members need not be induced subgraphs. The finite probabilities count uniform
-spanning trees satisfying both the inclusion and exclusion constraints of a
+An unordered edge has a unique strictly increasing endpoint pair. For the free law,
+finite exhaustions keep track of the edge sets as well as the vertex sets: their
+members need not be induced subgraphs. The finite probabilities count unweighted
+uniform spanning trees satisfying both the inclusion and exclusion constraints of a
 cylinder. `HasCylinderLaw` requires a connected exhaustion and states the limiting
 identities for a proposed law along every such exhaustion. It does not assert that
 a factor rule or a law exists.
 
-The model follows the definitions in `FreeUniformSpanningForest.lean`, lines
-12–139, from the OpenAI math benchmark (commit
-`3344da59991ed94f9ba711217b29c1d760badfa6`).
+The model follows `FreeUniformSpanningForest.lean`, lines 12–139, from the OpenAI
+math benchmark (commit `3344da59991ed94f9ba711217b29c1d760badfa6`). In contrast to
+its `HasFUSFLaw` predicate, `HasCylinderLaw` explicitly requires an exhaustion
+witness, so the limit condition cannot hold vacuously on a disconnected graph with
+no connected exhaustion. For a connected graph on `ℕ`, an exhaustion can be formed
+by adding each vertex and edge in turn, together with finite paths to a fixed
+vertex. This observation is not a formal existence result in this module.
+
+## References
+
+* R. Lyons and Y. Peres, *Probability on Trees and Networks*, Cambridge University Press, 2016,
+  [§10.1, pp. 339–342](https://rdlyons.pages.iu.edu/prbtree/book_corr.pdf#page=356),
+  for the free limit along connected subgraphs, inclusion–exclusion cylinders, and
+  independence of the exhaustion (Exercise 10.1).
+* I. Benjamini, R. Lyons, Y. Peres and O. Schramm, *Uniform spanning forests*,
+  Annals of Probability 29 (2001), 1–65, <https://doi.org/10.1214/aop/1008956321>.
 -/
 
 @[expose] public section
@@ -176,13 +189,14 @@ theorem cylinderProbability_eq_zero_of_mem_both (K : FiniteSubgraph)
 
 /-- The event that an edge configuration contains the required edges and avoids the
 forbidden ones. -/
-def Cylinder (required forbidden : Finset EdgeCode) : Set Configuration :=
+def edgeCylinder (required forbidden : Finset EdgeCode) : Set Configuration :=
   {x | (∀ e ∈ required, x e = true) ∧ ∀ e ∈ forbidden, x e = false}
 
 /-- Cylinder events pull back to measurable events when the individual edge bits are measurable. -/
-theorem measurableSet_preimage_cylinder {Ω : Type*} [MeasurableSpace Ω]
+theorem measurableSet_preimage_edgeCylinder {Ω : Type*} [MeasurableSpace Ω]
     (X : Ω → Configuration) (hX : ∀ e, Measurable (fun ω => X ω e))
-    (required forbidden : Finset EdgeCode) : MeasurableSet (X ⁻¹' Cylinder required forbidden) := by
+    (required forbidden : Finset EdgeCode) :
+    MeasurableSet (X ⁻¹' edgeCylinder required forbidden) := by
   have h (A : Finset EdgeCode) (b : Bool) : MeasurableSet {ω | ∀ e ∈ A, X ω e = b} := by
     have hEq : {ω | ∀ e ∈ A, X ω e = b} = ⋂ e ∈ A, (fun ω => X ω e) ⁻¹' {b} := by
       ext ω
@@ -218,7 +232,7 @@ def HasCylinderLaw {Ω : Type*} [MeasurableSpace Ω] (G : GraphCode) (μ : Measu
     (∀ e, Measurable (fun ω => X ω e)) ∧
     ∀ H : ℕ → FiniteSubgraph, IsConnectedExhaustion G H → ∀ required forbidden : Finset EdgeCode,
       Filter.Tendsto (fun n => cylinderProbability (H n) required forbidden) Filter.atTop
-        (𝓝 (μ (X ⁻¹' Cylinder required forbidden)))
+        (𝓝 (μ (X ⁻¹' edgeCylinder required forbidden)))
 
 /-- A rule works on `G` if, when the graph is connected and locally finite, applying it to
 IID uniform vertex labels produces the free forest cylinder law. -/
