@@ -35,9 +35,11 @@ private theorem root_iff (M : ℕ) (n E : ℝ) :
     unfold fastField
     ring, mul_eq_zero, sub_eq_zero]
 
-/-- At zero current on `0 ≤ E < 4`, the frozen-gate Karma field vanishes exactly on the
-zero-voltage branch or the graph of the gate power in (3.4) of Gonzalez Herrero et al.
-(2021). For a nonnegative gate the graph value is necessarily nonnegative. -/
+/-- For a natural exponent `M`, a real frozen gate `n` and a real voltage `0 ≤ E < 4`,
+`fastField M 0 n E = 0` if and only if `E = 0`, or `0 < E` and
+`n^M = 3/2 - 1/(2 * E * (1 - E/4))`. Equation (3.4) of Gonzalez Herrero et al. (2021)
+writes the nonzero branch using an `M`-th root. This power relation does not require
+`n ≥ 0` or `M > 0`, unlike the physical branch classification. -/
 public theorem zeroCurrent_eq_zero_iff {M : ℕ} {n E : ℝ} (hE : 0 ≤ E) (h4 : E < 4) :
     fastField M 0 n E = 0 ↔ E = 0 ∨ 0 < E ∧ n ^ M = 3 / 2 - 1 / (2 * E * (1 - E / 4)) := by
   rw [root_iff]
@@ -87,8 +89,8 @@ public theorem roots_of_gate_lt_one {M : ℕ} (hM : 0 < M) {n : ℝ} (hn : 0 ≤
     rw [h, mul_zero] at hfac
     linarith
 
-/-- At zero current and gate one, the dimensionless field factors with a simple root at
-zero and a double root at two, for every natural exponent. -/
+/-- At current `I = 0` and frozen gate `n = 1`, for every natural exponent `M` and real
+voltage `E`, the field factors as `fastField M 0 1 E = -(E/4) * (E - 2)^2`. -/
 public theorem fastField_gate_one (M : ℕ) (E : ℝ) : fastField M 0 1 E = -E / 4 * (E - 2) ^ 2 := by
   simp only [fastField, one_pow]
   ring
@@ -119,8 +121,9 @@ public theorem deriv_at_zero (M : ℕ) (n : ℝ) : deriv (fastField M 0 n) 0 = -
   rw [(hasDerivAt_fastField_voltage ..).deriv]
   ring
 
-/-- At a nonzero zero-current root in `0 < E < 4`, the derivative with respect to voltage
-at fixed gate has the following rational form, without singular division at the fold. -/
+/-- Fix any natural exponent `M` and real gate `n` at zero current. If the real voltage `E`
+satisfies `0 < E < 4` and `fastField M 0 n E = 0`, then the voltage derivative at that root
+is `deriv (fastField M 0 n) E = (1 - E/2)/(1 - E/4)`. -/
 public theorem deriv_at_nonzero_root {M : ℕ} {n E : ℝ} (hE : 0 < E) (h4 : E < 4)
     (hr : fastField M 0 n E = 0) : deriv (fastField M 0 n) E = (1 - E / 2) / (1 - E / 4) := by
   have h := ((root_iff ..).1 hr).resolve_left hE.ne'
