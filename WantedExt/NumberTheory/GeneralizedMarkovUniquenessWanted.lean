@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMem
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessStep
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
+public import MathlibExt.NumberTheory.GeneralizedMarkovPrimePowerDiscriminant
 
 namespace MetaMathlibExt
 
@@ -128,24 +129,6 @@ public theorem_wanted card_maxGenMarkovTriples_le {k b : ℕ}
         q.1 ≤ q.2 ∧ IsGenMarkovTriple k q.1 b q.2).card ≤
       2 ^ ((b.primeFactors.filter (· ≠ 2)).card - 1)
 
-/-- **Discriminant condition for prime-power generalized Markov numbers.** Let $p$ be an odd
-prime and $m \ge 2$, and suppose that some $k$-generalized Markov number $b$ equals $p^m$ or
-$2p^m$. Suppose moreover that either $k \ge 4$ is even and $p^2$ divides neither $k/2 + 1$ nor
-$k/2 - 1$, or $k$ is odd and $p^2$ divides neither $k + 2$ nor $k - 2$. Then $p$ does not
-divide $k^2 - 4$.
-
-As printed (without the Markov-number hypothesis) Proposition 4.16 is false: $k = 4$, $p = 3$
-satisfy the divisibility conditions ($9 \nmid 3$, $9 \nmid 1$) but $3 \mid 12$; the paper's
-proof assumes $b = p^m$ is a $k$-generalized Markov number and uses $m \ge 2$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 4.16 and its proof. -/
-public theorem_wanted not_dvd_sq_sub_four_of_genMarkovNumber_prime_pow {k p m b : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hm : 2 ≤ m) (hb : IsGenMarkovNumber k b)
-    (hbp : b = p ^ m ∨ b = 2 * p ^ m)
-    (hk : (4 ≤ k ∧ Even k ∧ ¬ p ^ 2 ∣ k / 2 + 1 ∧ ¬ p ^ 2 ∣ k / 2 - 1) ∨
-      (Odd k ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) + 2 ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) - 2)) :
-    ¬ (p : ℤ) ∣ (k : ℤ) ^ 2 - 4
 
 
 /-- **Uniqueness criterion for classical Markov numbers.** Let $b \ne 1, 2$ be a Markov number
