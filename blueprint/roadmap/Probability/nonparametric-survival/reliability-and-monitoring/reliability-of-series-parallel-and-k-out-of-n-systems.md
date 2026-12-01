@@ -12,13 +12,15 @@ $$P(T_{\mathrm{ser}} > t) = \prod_{e \in E} P(T_e > t) \qquad\text{and}\qquad P(
 
 ## Remarks
 
-- The series lifetime is $\min_e T_e$ and the parallel lifetime is $\max_e T_e$
+- The series lifetime is the minimum, and the parallel lifetime the maximum, of the lifetimes read in $[0, \infty]$
   ([series](../../not-yet-classified/part-14/system-lifetime/system-lifetime-series.md),
-  [parallel](../../not-yet-classified/part-14/system-lifetime/system-lifetime-parallel.md)), so the series system is up at
-  $t$ exactly when every component is, and the parallel system exactly when some component is
+  [parallel](../../not-yet-classified/part-14/system-lifetime/system-lifetime-parallel.md)), that is $\infty$ and $0$ for
+  an empty system ([series](../../not-yet-classified/part-14/system-lifetime/system-lifetime-series-empty.md),
+  [parallel](../../not-yet-classified/part-14/system-lifetime/system-lifetime-parallel-empty.md)), so the series system is
+  up at $t$ exactly when every component is, and the parallel system exactly when some component is
   ([up configurations](../../not-yet-classified/part-14/system-lifetime/lt-system-lifetime-iff.md)).
 
 ## Sources
 
-- NIST/SEMATECH, *e-Handbook of Statistical Methods*, Section 8.1.8.2 (Series model), Section 8.1.8.2, <https://www.itl.nist.gov/div898/handbook/apr/section1/apr182.htm>. The source states a special case or part of the statement; the rest is derived on this page.
-- NIST/SEMATECH, *e-Handbook of Statistical Methods*, Section 8.1.8.3 (Parallel or redundant model), Section 8.1.8.3, <https://www.itl.nist.gov/div898/handbook/apr/section1/apr183.htm>. The source states a special case or part of the statement; the rest is derived on this page.
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, Section 8.1.8.2 (Series model), Section 8.1.8.2, <https://www.itl.nist.gov/div898/handbook/apr/section1/apr182.htm>. The source states a special case or part of the statement.
+- NIST/SEMATECH, *e-Handbook of Statistical Methods*, Section 8.1.8.3 (Parallel or redundant model), Section 8.1.8.3, <https://www.itl.nist.gov/div898/handbook/apr/section1/apr183.htm>. The source states a special case or part of the statement.
