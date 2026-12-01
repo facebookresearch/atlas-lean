@@ -19,6 +19,7 @@ Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit 
 - [A unit-norm curve in $\mathbb{R}^3$ is orthogonal to its derivative](inner-deriv-self-eq-zero-of-norm-eq-one.md)
 - [An implicit function for $x^2y_1+e^x+y_2=0$ near $(1,-1)$](exists-implicit-function-sq-mul-add-exp.md)
 - [Change of variables to spherical coordinates](integral-comp-spherical-symm.md)
+- [Change of variables on an injective differentiable image](change-of-variables-on-an-injective-differentiable-image.md)
 - [Equal partial derivatives make a function constant on the lines `x + y = c`](apply-eq-apply-add-zero-of-fderiv-eq.md)
 - [Equal partial derivatives give a factor `x + y`, for a differentiable function](exists-continuous-mul-add-of-differentia.md)
 - [Equal partial derivatives give a factor $x+y$](exists-continuous-mul-add-of-fderiv-eq.md)
@@ -26,3 +27,7 @@ Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit 
 - [Smooth functions vanishing on the axes are $O(|x|\,|y|)$ near the origin](exists-abs-le-mul-abs-mul-abs-of-cont-di.md)
 - [Taylor's theorem with little-o remainder in several variables](taylor-is-little-o-multivariable.md)
 - [Implicit function theorem](implicit-function-theorem.md)
+
+## Sources
+
+- For change of oriented charts in top-form integration, see [the differential-geometry roadmap, §5.2](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1695-L1734).
