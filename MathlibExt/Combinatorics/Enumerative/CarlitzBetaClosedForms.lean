@@ -124,10 +124,13 @@ public theorem isCarlitzType_iff_sum_choose (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠
     let v (k : ℕ) : ℝ := (q - 1) ^ k * T k 0
     let a (n : ℕ) : ℝ := ∑ k ∈ range (n + 1), (n.choose k : ℝ) * v k
     have hv := (binomial_inversion_iff a v).mp (fun _ => rfl)
-    obtain ⟨U, hU, hUzero⟩ := IsCarlitzTypeWith.exists_with_eval_zero q a
+    let U (n : ℕ) (x : ℝ) : ℝ := ((q - 1) ^ n)⁻¹ *
+      ∑ k ∈ range (n + 1), (-1 : ℝ) ^ (n - k) * (n.choose k : ℝ) * a k * q ^ ((k : ℝ) * x)
+    have hU : IsCarlitzTypeWith q U a := fun _ _ => rfl
     have hzero (n : ℕ) : U n 0 = T n 0 := by
       calc
-        U n 0 = ((q - 1) ^ n)⁻¹ * v n := by rw [hUzero, hv n]
+        U n 0 = ((q - 1) ^ n)⁻¹ * v n := by
+          simp only [U, mul_zero, Real.rpow_zero, mul_one, ← hv n]
         _ = T n 0 := by
           rw [show v n = (q - 1) ^ n * T n 0 from rfl, ← mul_assoc,
             inv_mul_cancel₀ (pow_ne_zero n (sub_ne_zero.mpr hq1)), one_mul]
