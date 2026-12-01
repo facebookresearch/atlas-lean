@@ -65,7 +65,7 @@ checked against the published article or its accepted manuscript.
 - Maarten Janssen and Sandro Shelegia (2015). "Consumer Search and Double Marginalization". *American Economic Review, 105(6), 1683-1710*. <https://doi.org/10.1257/aer.20121317>
 - Andrew Rhodes (2015). "Multiproduct Retailing". *The Review of Economic Studies, 82(1), 360-390*. <https://doi.org/10.1093/restud/rdu032>
 - Mark Armstrong and Jidong Zhou (2016). "Search Deterrence". *The Review of Economic Studies, 83(1), 26-57*. <https://doi.org/10.1093/restud/rdv036>
-- José Luis Moraga‐González, Zsolt Sándor and Matthijs R. Wildenbeest (2017). "Prices and heterogeneous search costs". *The RAND Journal of Economics, 48(1), 125-146*. <https://doi.org/10.1111/1756-2171.12170> Stated here: [Sequential search market with heterogeneous search costs](consumer-search/heterogeneous-search-costs/sequential-search-with-heterogeneous-search-costs.md).
+- José Luis Moraga‐González, Zsolt Sándor and Matthijs R. Wildenbeest (2017). "Prices and heterogeneous search costs". *The RAND Journal of Economics, 48(1), 125-146*. <https://doi.org/10.1111/1756-2171.12170>
 - Michael Choi, Anovia Yifan Dai and Kyungmin Kim (2018). "Consumer Search and Price Competition". *Econometrica, 86(4), 1257-1281*. <https://doi.org/10.3982/ecta14837>
 
 ## Platforms and two-sided markets
