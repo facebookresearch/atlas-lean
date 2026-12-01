@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
 public import MathlibExt.Combinatorics.InfiniteWord.Tribonacci
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
+public import MathlibExt.Combinatorics.Enumerative.ExtraTribFiniteInversion
 
 /-!
 # Tribonacci analogues of Wythoff-array facts (statements)
@@ -252,22 +253,6 @@ public theorem_wanted tribonacciSucc_record_eventually_contains (α : ℝ)
         (tribonacciValue (0 :: R n) : ℝ) - α * n < tribonacciValue (0 :: R m) - α * m) N)).getD
       (Nat.nth (fun i => (tribonacci (i + 1) : ℝ) - α * tribonacci i < 0) (t - 1) - 3) 0 = 1
 
-/-- **Appending a zero to a non-canonical Tribonacci representation.** Let $T_0 = T_1 = 0$,
-$T_2 = 1$ and $T_{k+3} = T_{k+2} + T_{k+1} + T_k$ be the Tribonacci numbers, and for a digit
-word $u$, written most significant digit first, let $[u]_T$ be its Tribonacci value, in which
-the $i$-th digit from the right (counting from $0$) weighs $T_{i+3}$. Let $w$ be a digit word
-with all digits in $\{0, 1\}$ (three consecutive ones are allowed) and $[w]_T = n$, and let $v$
-be a Tribonacci representation of $n$. Then $[w0]_T = [v0]_T$, where $w0$ and $v0$ are $w$ and
-$v$ followed by the digit $0$; that is, $w0$ evaluates to the Tribonacci successor
-$\mathrm{out}(n) = [v0]_T$ of $n$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Lemma 12 (`jis-2025-25.5.4-lem-12`). -/
-public theorem_wanted tribonacciValue_cons_zero_of_noncanonical (w v : List ℕ) (n : ℕ)
-    (hw : ∀ d ∈ w, d ≤ 1) (hwn : tribonacciValue w = n) (hv : IsTribonacciRepr v n) :
-    tribonacciValue (0 :: w) = tribonacciValue (0 :: v)
-
 /-- **Wall, seed and pre-seed of the Trithoff array via the Tribonacci word.** Let
 $f_1 < f_2 < \cdots$ be the positive integers whose Tribonacci representation ends in $1$ (the
 first column of the Trithoff array). For each row $r \ge 1$ let $\mathrm{out}(f_r)$ and
@@ -353,36 +338,6 @@ public theorem_wanted extraTrib_difference_inverse (S : ℤ → ℤ) (hS : IsExt
     ((∃ Q : ℤ → ℤ, IsExtraTrib Q ∧ ∀ n, Q (n + 1) - Q n = S n) ↔
       ¬ ∃ k : ℤ, ∀ n, (Even (S n) ↔ (n - k) % 4 < 2))
 
-/-- **ExtraTribs cannot be inverted forever.** Let $S$ be an extraTrib. There is no sequence
-$S_0, S_1, S_2, \dots$ of functions $\mathbb{Z} \to \mathbb{Z}$ with $S_0 = S$ such that for
-every $k \ge 0$ the function $S_{k+1}$ is an extraTrib and a difference-inverse of $S_k$, that
-is, $S_{k+1}(n+1) - S_{k+1}(n) = S_k(n)$ for all $n \in \mathbb{Z}$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Theorem 10 (`jis-2025-25.5.4-thm-10`). -/
-public theorem_wanted extraTrib_not_infinitely_invertible (S : ℤ → ℤ) (hS : IsExtraTrib S) :
-    ¬ ∃ f : ℕ → ℤ → ℤ, f 0 = S ∧
-      ∀ k, IsExtraTrib (f (k + 1)) ∧ ∀ n, f (k + 1) (n + 1) - f (k + 1) n = f k n
-
-/-- **Row numbers of divisible extraTribs.** Let $S$ be an extraTrib and let $n$ be a natural
-number dividing every term $S(k)$, $k \in \mathbb{Z}$. Let $f_0 < f_1 < f_2 < \dots$ be the
-positive integers whose Tribonacci representation has least significant digit $1$ (the first
-column of the Trithoff array), let $r$ be a natural number, and let $w$ be a Tribonacci
-representation of $f_r$. For a digit list $v$ written least significant digit first, let
-$[v]_T$ be its value in the Tribonacci base and $0^j v$ be $v$ preceded by $j$ zeros in the
-least significant positions. If there is an integer $k_0$ with $S(k_0 + j) = [0^j w]_T$ for
-every natural number $j$, that is, the tail $S(k_0), S(k_0 + 1), \dots$ is row $r + 1$ of the
-Trithoff array, then $r + 1 \equiv 1 \pmod{n}$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Theorem 18 (`jis-2025-25.5.4-thm-18`). -/
-public theorem_wanted extraTrib_row_number_modEq_one (S : ℤ → ℤ) (hS : IsExtraTrib S) (n : ℕ)
-    (hn : ∀ k, (n : ℤ) ∣ S k) (r : ℕ) (w : List ℕ) (hw : IsTribonacciRepr w (Nat.nth (fun m => 0 < m
-        ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) r))
-    (k₀ : ℤ) (hrow : ∀ j : ℕ, S (k₀ + j) = tribonacciValue (List.replicate j 0 ++ w)) :
-    r + 1 ≡ 1 [MOD n]
 
 /-! ## Canonization of improper representations
 
