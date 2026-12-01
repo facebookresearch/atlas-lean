@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSlash
 public import MathlibExt.NumberTheory.ModularForms.FrickeNewSubspace
-public import MathlibExt.NumberTheory.ModularForms.NewformCoeffAtLevelPrimes
+public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSquare
 
 /-!
 # Atkin–Lehner operators on cusp forms for `Γ₀(N)`
