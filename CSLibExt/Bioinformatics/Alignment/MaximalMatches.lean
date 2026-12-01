@@ -38,8 +38,9 @@ Positions are zero-based: the match `(i, j, len)` pairs the window `R[i, i + len
   exactly `k * l` MEMs of length at least one, quadratically many; they are listed by
   `isMaximalMatch_flatten_replicate_iff`.
 * `isMaximalMatch_nil_iff_suffixArray`: the MEMs at a query position `j` are read off the suffix
-  array of `R`: their reference positions are the entries of the rows whose suffix starts with
-  `Q[j, j + L)`, and their lengths are longest-common-prefix lengths.
+  array of `R`: their reference positions are the entries of those rows whose suffix starts with
+  `Q[j, j + L)` that give a match maximal to the left, and their lengths are
+  longest-common-prefix lengths.
 * `isMaximalMatch_iff_saSearch`: a MEM is unique in a text exactly when the suffix-array interval
   of its string in that text has width one.
 
