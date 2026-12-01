@@ -293,7 +293,9 @@ public theorem opxD_empty (d : ℕ) (n : ℝ) : opxD d n ∅ = 0 := by
 
 open Set MeasureTheory
 
-private theorem opxD_add_lt.volume_le_opxD {d : ℕ} {n : ℝ} {S P : Set (Fin d → ℝ)}
+/-- **Volume of an open avoiding set.** If an open set $S$ is contained in $[0,n]^d$ and does not
+contain the pattern $P$, then its volume is at most $\mathrm{opx}(n,P,d)$. -/
+public theorem volumeReal_le_opxD {d : ℕ} {n : ℝ} {S P : Set (Fin d → ℝ)}
     (hS : IsOpen S) (hSn : S ⊆ Icc 0 (fun _ => n)) (hP : ¬ ContainsPatternD S P) :
     volume.real S ≤ opxD d n P := by
   unfold opxD
@@ -312,7 +314,7 @@ public theorem opxD_mono_of_containsPatternD {d : ℕ} (n : ℝ) {P Q : Set (Fin
     (h : ContainsPatternD Q P) : opxD d n P ≤ opxD d n Q := by
   apply Real.sSup_le _ (opxD_nonneg ..)
   rintro _ ⟨S, ⟨hS, hSn, hfree⟩, rfl⟩
-  apply opxD_add_lt.volume_le_opxD hS hSn
+  apply volumeReal_le_opxD hS hSn
   rintro ⟨g, hg, hgS⟩
   obtain ⟨f, hf, hfQ⟩ := h
   apply hfree
@@ -344,7 +346,7 @@ public theorem opxD_add_lt {d : ℕ} (hd : 2 ≤ d) (P : Set (Fin d → ℝ)) {n
   constructor
   · apply Real.sSup_le _ (opxD_nonneg ..)
     rintro _ ⟨S, ⟨hS, hSn, hP⟩, rfl⟩
-    exact opxD_add_lt.volume_le_opxD hS (hSn.trans hboxes) hP
+    exact volumeReal_le_opxD hS (hSn.trans hboxes) hP
   -- Cutting an open competitor down to the open inner cube preserves pattern avoidance.
   -- The discarded part lies in the shell between the two cubes.
   let U := univ.pi fun _ : Fin d => Ioo 0 n
@@ -366,7 +368,7 @@ public theorem opxD_add_lt {d : ℕ} (hd : 2 ≤ d) (P : Set (Fin d → ℝ)) {n
     apply Real.sSup_le _ (add_nonneg (opxD_nonneg ..) measureReal_nonneg)
     rintro _ ⟨S, ⟨hS, hSB, hP⟩, rfl⟩
     have hinner : volume.real (S ∩ U) ≤ opxD d n P := by
-      apply opxD_add_lt.volume_le_opxD (hS.inter hU) (inter_subset_right.trans hUn)
+      apply volumeReal_le_opxD (hS.inter hU) (inter_subset_right.trans hUn)
       rintro ⟨f, hf, himg⟩
       exact hP ⟨f, hf, fun p hp => (himg p hp).1⟩
     have houter : volume.real (S \ U) ≤ volume.real (B \ U) :=
@@ -1220,7 +1222,7 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
           ENNReal.toReal_ofReal hu.le, ENNReal.toReal_ofReal (by positivity)]
         simp only [ENNReal.toReal_natCast]
         ring
-    _ ≤ _ := opxD_add_lt.volume_le_opxD hSopen hSn hfreeS
+    _ ≤ _ := volumeReal_le_opxD hSopen hSn hfreeS
 
 /-- A relation on a finite type without `t × t` grids gives a set of cells of the same size,
 inside `{0, …, |V| - 1}²`, without `t × t` grids. -/

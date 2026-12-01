@@ -11,4 +11,6 @@
 - [Well-formed MAX CARDINALITY SMTI instances](well-formed.md)
 - [Feasible MAX CARDINALITY SMTI instances](max-cardinality-smtifeasible.md)
 - [The decision problem MAX CARDINALITY SMTI](max-cardinality-smtidec.md)
+- [MAX CARDINALITY SMTI belongs to NP](max-cardinality-smti-mem-np.md)
+- [SAT reduces to MAX CARDINALITY SMTI](sat-dec-poly-many-one-red-max-cardinalit.md)
 - [MAX CARDINALITY SMTI is NP-complete](max-cardinality-smti-np-complete.md)

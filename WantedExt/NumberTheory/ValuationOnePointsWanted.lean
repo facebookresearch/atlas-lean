@@ -17,6 +17,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import MathlibExt.NumberTheory.ValuationOnePoints
 public import MathlibExt.NumberTheory.ValuationOnePointsCardCommonLiftPadicValOfGradientsIndependent
+public import MathlibExt.NumberTheory.ValuationOnePointsUnivariate
 
 /-!
 # Points of valuation 1 for a polynomial in two variables
@@ -38,42 +39,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Few residues modulo $p^2$ with valuation above one.** Let $g \in \mathbb{Z}[x]$ be a
-non-zero polynomial of degree $d$ with non-zero discriminant. Then there is a natural number $P$
-such that for every prime $p \ge P$, at most $d$ integers $x$ with $0 \le x < p^2$ satisfy
-$p^2 \mid g(x)$.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Corollary 1
-(`integers-2026-A82-cor-1`). -/
-public theorem_wanted card_padicVal_gt_one_le_natDegree (g : Polynomial ℤ) (hg : g ≠ 0)
-    (hdisc : g.discr ≠ 0) :
-    ∃ P : ℕ, ∀ p : ℕ, p.Prime → P ≤ p →
-      ((Finset.range (p ^ 2)).filter fun x : ℕ => (p : ℤ) ^ 2 ∣ g.eval (x : ℤ)).card ≤ g.natDegree
-
-/-- **Number of points of valuation one modulo $p^2$.** Let $p$ be a prime and let
-$f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$. Suppose that for all integers
-$r, s \in \{0, \dots, p - 1\}$ with $p \mid f(r, s)$, the integers $f_x(r, s)$ and $f_y(r, s)$
-are not both divisible by $p$. Let $m$ be the number of pairs $(r, s)$ with $0 \le r, s < p$ and
-$p \mid f(r, s)$. Then the number of pairs $(x, y)$ with $0 \le x, y < p^2$, $p \mid f(x, y)$
-and $p^2 \nmid f(x, y)$ is $m p (p - 1)$.
-
-Without the hypothesis on $f_x$ and $f_y$ the count fails: for $f = x^2 - y^2$ and $p = 3$ one
-has $m = 5$, but only $24$ pairs, not $30$, have valuation $1$.
-
-Source: Krishnan Rajkumar and Shubham, *On the Distribution of Points of Valuation 1 for a
-Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82,
-Corollary 2 (`integers-2026-A82-cor-2`). -/
-public theorem_wanted card_padicVal_eq_one_mod_sq_eq {p : ℕ} (hp : p.Prime)
-    (f : MvPolynomial (Fin 2) ℤ)
-    (hns : ∀ r < p, ∀ s < p, (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] f →
-      ¬ ((p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 0 f) ∧
-        (p : ℤ) ∣ MvPolynomial.eval ![(r : ℤ), s] (MvPolynomial.pderiv 1 f))) :
-    ((Finset.range (p ^ 2) ×ˢ Finset.range (p ^ 2)).filter fun xy : ℕ × ℕ =>
-        (p : ℤ) ∣ MvPolynomial.eval ![(xy.1 : ℤ), xy.2] f ∧
-          ¬ (p : ℤ) ^ 2 ∣ MvPolynomial.eval ![(xy.1 : ℤ), xy.2] f).card =
-      ((Finset.range p ×ˢ Finset.range p).filter fun rs : ℕ × ℕ =>
-          (p : ℤ) ∣ MvPolynomial.eval ![(rs.1 : ℤ), rs.2] f).card * (p * (p - 1))
 
 /-- **Common lifts of two points with dependent gradients.** Let $p$ be a prime, let
 $f \in \mathbb{Z}[x, y]$ have partial derivatives $f_x$ and $f_y$, and let $(r_1, s_1)$ and
