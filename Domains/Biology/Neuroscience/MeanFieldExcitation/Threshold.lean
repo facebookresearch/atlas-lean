@@ -41,16 +41,17 @@ namespace Domains.Biology.Neuroscience.MeanFieldExcitation
 open Set Filter Function Real
 open scoped Topology
 
-/-- For connectivity `z > 0` and response probability `0 < p < 1`, this is the
-positive coefficient in the exponential form of the deterministic mean-field map. -/
+/-- For real connectivity `z` and response parameter `p`, the gain is `−z log(1 − p)`.
+It is positive in the mean-field model, where `z > 0` and `0 < p < 1`. -/
 @[expose] public noncomputable def gain (z p : ℝ) : ℝ := -z * log (1 - p)
 
-/-- One discrete mean-field update at gain `C`: with `C > 0` it maps an excited
-fraction in `[0,1]` to the next fraction. -/
+/-- At real gain `C` and state `q`, one update is `step C q = 1 − exp(−Cq)`. With
+`C > 0` and an excited fraction `q ∈ [0,1]`, this gives the next mean-field fraction. -/
 @[expose] public noncomputable def step (C q : ℝ) : ℝ := 1 - exp (-C * q)
 
-/-- Equation (2): when `p < 1`, the exponential update at the gain of `z,p` is the
-real-power update. The model uses `z > 0`, `0 < p < 1`, and `q ∈ [0,1]`. -/
+/-- For real `z` and `q` and any `p < 1`, putting `C = −z log(1 − p)` gives
+`step C q = 1 − exp(−Cq) = 1 − (1 − p)^(zq)`. The model in equation (2) uses `z > 0`,
+`0 < p < 1`, and `q ∈ [0,1]`. -/
 public theorem step_gain (z q : ℝ) {p : ℝ} (hp : p < 1) :
     step (gain z p) q = 1 - (1 - p) ^ (z * q) := by
   rw [step, gain, rpow_def_of_pos (sub_pos.mpr hp)]
@@ -224,8 +225,9 @@ private theorem exists_positive_fixed {C : ℝ} (hc : 1 < C) :
   exact ⟨r, ⟨ha.trans_le (ge_of_tendsto ht (.of_forall fun n => hm (Nat.zero_le n))),
     hf.eq ▸ step_lt_one C r⟩, hf⟩
 
-/-- Above unit gain there is a unique positive fixed fraction, strictly below one. Every
-initial fraction in `(0,1]` converges to that same equilibrium; zero remains fixed. -/
+/-- For `C > 1`, the map `f(q) = 1 − exp(−Cq)` has a fixed point `r ∈ (0,1)`. Every
+positive real `s` with `f(s) = s` equals `r`, and for every `q₀ ∈ (0,1]` the iterates
+`f^[n](q₀)` converge to `r` as `n → ∞`. -/
 public theorem active_regime {C : ℝ} (hc : 1 < C) :
     ∃ r ∈ Ioo (0 : ℝ) 1, IsFixedPt (step C) r ∧
       (∀ s : ℝ, 0 < s → IsFixedPt (step C) s → s = r) ∧
@@ -257,7 +259,8 @@ public theorem escape_from_silence {C : ℝ} (hc : 1 < C) : ∃ ε > 0, ∀ q �
   exact ⟨r / 2, by linarith [hr.1], fun q hq =>
     (ht q hq).eventually_const_lt (by linarith [hr.1])⟩
 
-/-- The derivative of the exponential mean-field update at any real state and gain. -/
+/-- For every real `C` and `q`, the function `x ↦ 1 − exp(−Cx)` has derivative
+`C exp(−Cq)` at `q`. -/
 public theorem hasDerivAt_step (C q : ℝ) : HasDerivAt (step C) (C * exp (-C * q)) q := by
   convert! (((hasDerivAt_exp _).comp q ((hasDerivAt_id q).const_mul (-C))).const_sub 1) using 1
   simp only [id_eq]
@@ -335,8 +338,8 @@ public theorem fixed_lt_of_probability_lt {z p t r s : ℝ} (hz : 0 < z) (hp : 0
   exact fixed_lt_of_gain_lt (gain_pos hz ⟨hp.trans hpt, ht⟩)
     (mul_lt_mul_of_neg_left hlog (neg_lt_zero.mpr hz)) hr hs hf hg
 
-/-- A positive fixed fraction of the power-law update satisfies the source's steady-level
-identity when `p < 1` (in the model `z > 0` and `0 < p < 1`). -/
+/-- For real `z` and `p < 1`, let `C = −z log(1 − p)`. If `r > 0` is a fixed point
+of `q ↦ 1 − exp(−Cq)`, then `(1 − r)^(1/r) = (1 − p)^z`. -/
 public theorem fixed_power_identity {z p r : ℝ} (hp : p < 1) (hr : 0 < r)
     (hf : IsFixedPt (step (gain z p)) r) : (1 - r) ^ (1 / r) = (1 - p) ^ z := by
   have he : 1 - r = exp (-(gain z p) * r) := by change 1 - exp _ = r at hf; linarith
@@ -355,11 +358,12 @@ public theorem equilibrium_lower_bound {C r : ℝ} (hC : 0 < C) (hr : 0 < r)
   have he : -C * r < 1 - C := by nlinarith [congrArg (C * ·) hf]
   linarith [exp_lt_exp.mpr he]
 
-/-- Critical mean connectivity at interior response probability `p`, in the units of `z`. -/
+/-- The critical mean connectivity for a response probability `0 < p < 1` is
+`criticalConnectivity p = −1 / log(1 − p)`. The formula defines a real value for every real `p`. -/
 @[expose] public noncomputable def criticalConnectivity (p : ℝ) : ℝ := -1 / log (1 - p)
 
-/-- For `0 < p < 1` the critical connectivity is positive, gives unit gain, and separates
-the positive-equilibrium regime from extinction. -/
+/-- For `0 < p < 1`, put `b = −1 / log(1 − p)` and `C(z) = −z log(1 − p)`. Then
+`b > 0`, `C(b) = 1`, and for every real `z`, `1 < C(z)` if and only if `b < z`. -/
 public theorem connectivity_threshold {p : ℝ} (hp : p ∈ Ioo 0 1) :
     0 < criticalConnectivity p ∧ gain (criticalConnectivity p) p = 1 ∧
       ∀ z : ℝ, 1 < gain z p ↔ criticalConnectivity p < z := by
