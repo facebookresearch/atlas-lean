@@ -23,7 +23,7 @@ it true that `f_m(n) = o(2^{n/2})`?
 Source: T. F. Bloom, Erdős Problems, Problem #877, https://www.erdosproblems.com/877 (status
 PROVED). UnsolvedMath record UM-30007069 (`EP-877`), dataset ulamai/UnsolvedMath v1.8.0.
 
-Sum-free is `IsSumFree` of the Green Problem 1 entry, reused here: no `x + y ∈ A` with `x, y ∈ A`
+Sum-free is `MetaMathlibExt.IsSumFree`, as in Green Problem 1: no `x + y ∈ A` with `x, y ∈ A`
 (`x = y` allowed). Maximality is within `{1, …, n}`. The open-ended 'estimate `f_m(n)`'
 (Balogh, Liu, Sharifzadeh and Treglown: `f_m(n) = 2^{(1/4 + o(1)) n}`) is not formalized. Compared
 with the formal-conjectures statement `ErdosProblems/877.lean` (equivalent; no code imported).
@@ -43,7 +43,7 @@ open scoped BigOperators
 
 namespace MathlibExt.Combinatorics.MaximalSumFreeSetsCountErdosProblem877Wanted
 
-open MathlibExt.Combinatorics.GreenProblem1LargeSumFreeWanted (IsSumFree)
+open MetaMathlibExt (IsSumFree)
 
 open Classical in
 /-- **Number of maximal sum-free subsets of $\{1, \dots, n\}$.** For a natural number $n$,

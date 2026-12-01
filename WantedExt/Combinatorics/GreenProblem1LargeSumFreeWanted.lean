@@ -21,6 +21,8 @@ public import MathlibExt.Combinatorics.Additive.SumFreeFinset
 
 namespace MathlibExt.Combinatorics.GreenProblem1LargeSumFreeWanted
 
+open MetaMathlibExt (IsSumFree)
+
 /-! Source record `GREEN-001__92`. -/
 
 /-- **Green's Problem 1 on large sum-free subsets.** The statement that there is a function

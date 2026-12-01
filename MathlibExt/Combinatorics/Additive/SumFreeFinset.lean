@@ -22,7 +22,7 @@ applies.
 
 @[expose] public section
 
-namespace MathlibExt.Combinatorics.GreenProblem1LargeSumFreeWanted
+namespace MetaMathlibExt
 
 /-- **Sum-free sets of natural numbers.** A finite set $S$ of natural numbers is sum-free if
 $x + y \notin S$ for all $x, y \in S$, where $x = y$ is allowed.
@@ -32,4 +32,4 @@ for trigonometric series, arXiv:2502.08624v1, abstract, https://arxiv.org/abs/25
 abbrev IsSumFree (s : Finset ℕ) : Prop :=
   MetaMathlibExt.IsSumFreeSet (s : Set ℕ)
 
-end MathlibExt.Combinatorics.GreenProblem1LargeSumFreeWanted
+end MetaMathlibExt

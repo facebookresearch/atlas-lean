@@ -11,7 +11,7 @@ module
 import MathlibExt.Combinatorics.Additive.MaximalSumFreeSetsCount
 
 open Finset
-open MathlibExt.Combinatorics.GreenProblem1LargeSumFreeWanted (IsSumFree)
+open MetaMathlibExt (IsSumFree)
 open MathlibExt.Combinatorics.MaximalSumFreeSetsCountErdosProblem877Wanted
 
 example :
