@@ -9,8 +9,8 @@ absolute singular cohomology.
 
 ## Depends on
 
-- [Relative singular homology](../singular-homology/relative-homology.md)
-- [Singular cohomology with coefficients](../singular-cohomology-coefficients.md)
+- [Relative singular homology](singular-homology/relative-homology.md)
+- [Singular cohomology with coefficients](singular-cohomology-coefficients.md)
 
 ## Sources
 

@@ -17,7 +17,7 @@ graded direct sum over the degrees.
 
 ## Depends on
 
-- [Singular cohomology with coefficients](../singular-cohomology-coefficients.md)
+- [Singular cohomology with coefficients](singular-cohomology-coefficients.md)
 
 ## Sources
 

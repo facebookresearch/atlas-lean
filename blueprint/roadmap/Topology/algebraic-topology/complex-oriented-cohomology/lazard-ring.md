@@ -6,7 +6,7 @@ Lazard's polynomiality theorem states that $L$ is a polynomial ring over $\mathb
 
 ## Depends on
 
-- [Commutative formal group laws](commutative-formal-group-law.md)
+- [Commutative formal group laws](../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
 
 ## Sources
 

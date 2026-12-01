@@ -1,7 +1,13 @@
 # Homology and cohomology
 
-Relative groups and excision lead to cellular computations and gluing. Cup products retain multiplicative information, and local coefficients record transport.
+Singular homology and cohomology of spaces and pairs, with coefficients: relative homology and the long exact sequence of a pair, good pairs and quotients, homotopy invariance and weak equivalences, the Eilenberg–Steenrod axioms, the Eilenberg–Zilber theorem, cap products, cohomology with compact supports, the Hurewicz maps from homotopy to homology, and the homology of CW complexes through solid light condensed abelian groups; orientations and duality of manifolds are in Orientation and duality of manifolds.
 
+- [Singular homology](singular-homology/README.md)
+- [Hurewicz theorem](hurewicz-theorem/README.md)
+- [Solid condensed homology of CW complexes](solid-condensed-homology-of-cw-complexes/README.md)
+- [Singular cohomology with coefficients in an abelian group](singular-cohomology-coefficients.md)
+- [Cap product of singular homology with singular cohomology](cap-product.md)
+- [Eilenberg-Zilber theorem: the singular chain complex of X × Y is chain homotopy equivalent to C(X) ⊗ C(Y)](eilenberg-zilber-theorem.md)
 - [Singular chain complex functor](singular-chain-complex-functor.md)
 - [Singular homology functor](singular-homology-functor.md)
 - [Small singular chains for a cover](small-singular-chains.md)
@@ -18,11 +24,3 @@ Relative groups and excision lead to cellular computations and gluing. Cup produ
 - [Local coefficient systems](local-coefficients.md)
 - [Singular homology with local coefficients](homology-with-local-coefficients.md)
 - [Singular cohomology with local coefficients](cohomology-with-local-coefficients.md)
-
-## Related pages
-
-- [Relative singular homology](../singular-homology/relative-homology.md)
-- [Singular cohomology with coefficients](../singular-cohomology-coefficients.md)
-- [Eilenberg–Zilber theorem](../eilenberg-zilber-theorem.md)
-- [Cap product](../cap-product.md)
-- [Poincaré duality for closed manifolds](../poincare-duality-theorem.md)

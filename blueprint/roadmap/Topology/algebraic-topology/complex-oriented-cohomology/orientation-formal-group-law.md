@@ -18,7 +18,7 @@ used above. The trivial line gives the identity; associativity and symmetry foll
 
 ## Depends on
 
-- [Commutative formal group laws](commutative-formal-group-law.md)
+- [Commutative formal group laws](../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
 - [Complex orientation](complex-orientation.md)
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Homotopy ring spectra](../stable-homotopy-theory/homotopy-ring-spectra.md)

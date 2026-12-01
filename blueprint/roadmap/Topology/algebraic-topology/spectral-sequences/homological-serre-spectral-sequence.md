@@ -14,19 +14,19 @@ In total degree $n$, the limiting entry at $(s,n-s)$ is the quotient of the imag
 
 ## Depends on
 
-- [Relative singular homology](../singular-homology/relative-homology.md)
+- [Relative singular homology](../homology-cohomology/singular-homology/relative-homology.md)
 - [Homology with local coefficients](../homology-cohomology/homology-with-local-coefficients.md)
 - [Serre fibrations](../homotopy-theory/serre-fibration.md)
-- [Spectral sequence pages and indexing](pages-and-indexing.md): the homological bidegrees determine which base and fibre groups can interact.
-- [Convergence and extensions](convergence-and-extensions.md): the limiting page gives the graded pieces of the homology of the total space.
+- [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md): the homological bidegrees determine which base and fibre groups can interact.
+- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md): the limiting page gives the graded pieces of the homology of the total space.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md): the coefficient of each cellular summand and its action along the boundary come from the fibration.
 - [Singular homology with coefficients](../homology-cohomology/singular-homology-functor.md): the abutment and the fibre homology use ordinary singular homology with coefficients in $R$.
 - [CW complexes](../homotopy-theory/cw-complex.md): the base skeleta and their characteristic cells give the stages and their successive pairs.
 
 ## Proof depends on
 
-- [Exact couples](exact-couples.md): the long exact sequences of consecutive stages assemble the first page and its connecting maps.
-- [Long exact sequence of a pair in singular homology](../singular-homology/homology-long-exact-sequence-pair.md): the lift-and-boundary formula, applied with coefficients in $R$, defines the connecting map for each skeletal pair.
+- [Exact couples](../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md): the long exact sequences of consecutive stages assemble the first page and its connecting maps.
+- [Long exact sequence of a pair in singular homology](../homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md): the lift-and-boundary formula, applied with coefficients in $R$, defines the connecting map for each skeletal pair.
 - [Excision in relative singular homology](../homology-cohomology/excision.md): it separates the relative groups into the contributions over individual cells.
 
 ## Expansion

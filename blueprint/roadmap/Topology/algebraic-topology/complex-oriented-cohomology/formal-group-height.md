@@ -6,7 +6,7 @@ For the additive law, $[p](T)=pT=0$, so the height is infinite. For the multipli
 
 ## Depends on
 
-- [Commutative formal group laws](commutative-formal-group-law.md)
+- [Commutative formal group laws](../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
 - [Isomorphism of formal group laws](../../../RingTheory/formal-power-series/power-series-quotients-and-subrings/homomorphisms-and-isomorphisms-of-formal-group-l/law-iso.md)
 
 ## Sources

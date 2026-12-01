@@ -16,7 +16,7 @@ The limiting ring has an associated graded multiplication. Even after recovering
 
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md): its bidegrees locate products and transgressions.
 - [The cup product](../homology-cohomology/cup-product.md): it supplies both the fibre pairing and the multiplication on the abutment.
-- [Convergence and extensions](convergence-and-extensions.md): passing from the associated graded ring to the cohomology ring can require further calculations.
+- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md): passing from the associated graded ring to the cohomology ring can require further calculations.
 
 ## Expansion
 

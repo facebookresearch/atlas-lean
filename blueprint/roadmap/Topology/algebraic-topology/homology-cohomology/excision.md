@@ -10,7 +10,7 @@ a chain in $X\setminus Z$.
 
 ## Depends on
 
-- [Relative singular homology](../singular-homology/relative-homology.md): form the quotient of singular chains of the two spaces.
+- [Relative singular homology](singular-homology/relative-homology.md): form the quotient of singular chains of the two spaces.
 - [Singular homology with coefficients](singular-homology-functor.md): use the coefficient group $G$ in the complexes giving the relative groups.
 
 ## Proof depends on

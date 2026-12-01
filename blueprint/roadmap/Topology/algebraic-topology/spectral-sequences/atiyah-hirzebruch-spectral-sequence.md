@@ -17,17 +17,17 @@ Serre and Atiyah–Hirzebruch both use a skeletal filtration. In the Atiyah–Hi
 ## Depends on
 
 - [Generalized homology represented by a spectrum](../stable-homotopy-theory/generalized-homology.md)
-- [Convergence and extensions](convergence-and-extensions.md): a finite skeletal filtration identifies the graded pieces and isolates the extension problem.
+- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md): a finite skeletal filtration identifies the graded pieces and isolates the extension problem.
 - [Spectra](../stable-homotopy-theory/spectra.md): a representing spectrum supplies the coefficient groups in all degrees.
-- [Spectral sequence pages and indexing](pages-and-indexing.md): the filtration and complementary degree index the two page complexes.
+- [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md): the filtration and complementary degree index the two page complexes.
 - [Cohomology represented by a spectrum](../stable-homotopy-theory/spectrum-cohomology.md): the represented theory supplies the cohomological abutment and the coefficient groups of the second page.
 - [CW complexes](../homotopy-theory/cw-complex.md): the skeleta give a finite filtration by cellular stages.
 - [Singular homology with coefficients](../homology-cohomology/singular-homology-functor.md): ordinary homology gives the homological second page.
-- [Singular cohomology](../singular-cohomology-coefficients.md): ordinary cohomology gives the cohomological second page.
+- [Singular cohomology](../homology-cohomology/singular-cohomology-coefficients.md): ordinary cohomology gives the cohomological second page.
 
 ## Proof depends on
 
-- [Exact couples](exact-couples.md): the long exact sequences of skeletal pairs produce the pages and connecting homomorphisms.
+- [Exact couples](../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md): the long exact sequences of skeletal pairs produce the pages and connecting homomorphisms.
 - [Cellular chains compute singular homology](../homology-cohomology/cellular-homology.md): the ordinary cellular differential identifies the homological second page.
 
 ## Expansion

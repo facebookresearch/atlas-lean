@@ -17,7 +17,7 @@ $H^{n+1}(X,A;G)$.
 ## Depends on
 
 - [Relative singular cohomology](relative-cohomology.md): the relative cochains are precisely the kernel of restriction to $A$.
-- [Singular cohomology with coefficients](../singular-cohomology-coefficients.md): both absolute cohomology terms are formed with the same coefficient group $G$.
+- [Singular cohomology with coefficients](singular-cohomology-coefficients.md): both absolute cohomology terms are formed with the same coefficient group $G$.
 - [Exactness of sequences of groups](../../../Algebra/modules/exact-sequence-groups.md): images and kernels agree at successive terms.
 
 ## Expansion
