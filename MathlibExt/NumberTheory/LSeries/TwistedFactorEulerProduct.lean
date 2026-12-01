@@ -25,7 +25,7 @@ converges absolutely and is the Euler product
 
 Both factors are multiplicative and bounded by `√n`; the first vanishes at `p^k`, `k ≥ 2`, and the
 second is completely multiplicative. The local series of the convolution is the product of the
-local series (`MetaMathlibExt.OesterleFundamentalIdentity.mk_convolution`), and the Euler
+local series (`LSeries.mk_convolution_prime_pow`), and the Euler
 product is Mathlib's `EulerProduct.eulerProduct_hasProd` for the terms of the L-series.
 
 ## Main results
@@ -229,7 +229,7 @@ theorem twistedFactorCoeff_eulerProduct {D : ℤ} (hD : D ≠ -1) (γ : ℕ →*
     exact (isMultiplicative_toAF _ (by simp [half1]) (fun m n h => half1_mul γ h)).mul
       (isMultiplicative_toAF _ (by simp [half2, kroneckerSym_one])
         (fun m n _ => half2_mul hD γ m n))
-  · rw [hconv, OesterleFundamentalIdentity.mk_convolution _ _ hp]
+  · rw [hconv, LSeries.mk_convolution_prime_pow _ _ hp]
     congr 1
     · ext k
       rcases k with _ | _ | k
