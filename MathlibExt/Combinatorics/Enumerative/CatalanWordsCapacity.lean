@@ -618,6 +618,98 @@ public theorem catalanCapacityDist_boundary (n : ℕ) (hn : 1 ≤ n) :
     rw [catalanMaxEndCapacityDist, wordsBoundedBy, filter_eq_self.mpr hbound]
     exact hdiag
 
+
+namespace catalanWords_zero_capacity_count
+
+open catalanCapacityDist_eval_zero
+
+-- Partition by last letter before evaluating the capacity polynomial.
+private theorem total_by_last (n : ℕ) :
+    capacityDist (catalanWords (n + 1)) =
+      ∑ i ∈ Finset.Icc 1 (n + 1), catalanCapacityDist (n + 1) i := by
+  simp_rw [catalanCapacityDist, wordsEndingIn_succ, capacityDist]
+  exact (Finset.sum_fiberwise_of_maps_to
+    (s := catalanWords (n + 1)) (t := Finset.Icc 1 (n + 1))
+    (g := fun w => w (Fin.last n)) (fun _ hw => letter_mem_Icc hw (Fin.last n))
+    (fun w => (Polynomial.X : ℤ[X]) ^ wordCapacity w)).symm
+
+-- The last letters at least two give the even Fibonacci number in the double-sum identity.
+private theorem eval_tail (n : ℕ) :
+    ∑ i ∈ Finset.Icc 2 (n + 2), (catalanCapacityDist (n + 2) i).eval 0 =
+      (Nat.fib (2 * (n + 1)) : ℤ) := by
+  rw [fib_two_mul_eq_sum_sum_choose_mul_fib_odd (n + 1) (by omega), Nat.cast_sum]
+  refine Finset.sum_nbij' (· - 1) (· + 1) ?_ ?_ ?_ ?_ ?_
+  · intro i hi
+    simp only [Finset.mem_Icc] at hi ⊢
+    omega
+  · intro j hj
+    simp only [Finset.mem_Icc] at hj ⊢
+    omega
+  · intro i hi
+    simp only [Finset.mem_Icc] at hi
+    omega
+  · intro j _
+    omega
+  · intro i hi
+    rw [Finset.mem_Icc] at hi
+    rw [catalanCapacityDist_eval_zero _ _ hi.1 hi.2, Nat.cast_sum]
+    rw [show n + 1 - (i - 1) + 1 = n + 2 - i + 1 by omega]
+    apply Finset.sum_congr rfl
+    intro m _
+    rw [show n + 1 - m - 1 = n + 2 - m - 2 by omega, show i - 1 - 1 = i - 2 by omega]
+
+private theorem eval_total (n : ℕ) :
+    (capacityDist (catalanWords (n + 1))).eval 0 = (Nat.fib (2 * n + 1) : ℤ) := by
+  induction n with
+  | zero =>
+    have h := (catalanCapacityDist_boundary 1 le_rfl).2.1
+    rw [total_by_last 0]
+    norm_num [h]
+  | succ n ih =>
+    have hsplit : (capacityDist (catalanWords (n + 2))).eval 0 =
+        ∑ i ∈ Finset.Icc 1 (n + 2), (catalanCapacityDist (n + 2) i).eval 0 := by
+      rw [total_by_last (n + 1), Polynomial.eval_finsetSum]
+    have hs : Finset.Icc 1 (n + 2) = insert 1 (Finset.Icc 2 (n + 2)) := by
+      ext i
+      simp only [Finset.mem_Icc, Finset.mem_insert]
+      omega
+    have hprev := (catalanCapacityDist_boundary (n + 2) (by omega)).1 (by omega)
+    rw [show n + 2 - 1 = n + 1 by omega] at hprev
+    rw [hsplit, hs, Finset.sum_insert (by simp), hprev, ih, eval_tail]
+    rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 2 by omega, Nat.fib_add_two]
+    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by omega, Nat.cast_add, add_comm]
+
+end catalanWords_zero_capacity_count
+
+open catalanWords_zero_capacity_count in
+/-- **Catalan words of capacity zero.** Let $F_k$ be the Fibonacci numbers, with $F_0 = 0$ and
+$F_1 = 1$. For $n \ge 1$, let $a(n, 1; q)$ be the capacity distribution on Catalan words of length
+$n$ ending in $1$, and let $a(n; q) = \sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ be the
+capacity distribution on the set $\mathcal{A}_n$ of all Catalan words of length $n$. Then
+$a(n, 1; 0)$, the number of Catalan words of length $n$ ending in $1$ with capacity $0$, is $1$ if
+$n = 1$ and $F_{2n-3}$ if $n \ge 2$, and $a(n; 0)$, the number of Catalan words of length $n$ with
+capacity $0$, is $F_{2n-1}$.
+
+The value $1$ for $n = 1$ is $F_{2n-3}$ under the convention $F_{-1} = 1$.
+
+Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
+to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 3 (`integers-2025-A5-thm-3`). -/
+public theorem catalanWords_zero_capacity_count (n : ℕ) (hn : 1 ≤ n) :
+    (catalanCapacityDist n 1).eval 0 = ((if n = 1 then 1 else Nat.fib (2 * n - 3) : ℕ) : ℤ) ∧
+      (capacityDist (catalanWords n)).eval 0 = (Nat.fib (2 * n - 1) : ℤ) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  refine ⟨?_, ?_⟩
+  · cases m with
+    | zero =>
+      have h := (catalanCapacityDist_boundary 1 le_rfl).2.1
+      simp [h]
+    | succ m =>
+      have h := (catalanCapacityDist_boundary (m + 2) (by omega)).1 (by omega)
+      rw [show m + 2 - 1 = m + 1 by omega] at h
+      rw [h, eval_total m, ite_eq_right (by omega : m + 1 + 1 ≠ 1),
+        show 2 * (m + 1 + 1) - 3 = 2 * m + 1 by omega]
+  · simpa only [show 2 * (m + 1) - 1 = 2 * m + 1 by omega] using eval_total m
+
 end
 
 end CatalanCapacity
