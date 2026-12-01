@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Additive.RealProgressionMembership
+public import MathlibExt.Combinatorics.Additive.RealProgressionFinsetFacts
 import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
