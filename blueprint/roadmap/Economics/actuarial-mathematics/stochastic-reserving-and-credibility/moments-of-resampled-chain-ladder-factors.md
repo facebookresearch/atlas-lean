@@ -4,7 +4,9 @@ In the setting of the [conditional-resampling estimator](conditional-resampling-
 
 $$\mathbb E\bigl[\hat f^{\mathcal D_K}_{j-1} \bigm| \mathcal D_K\bigr] = f_{j-1}, \qquad \mathbb E\bigl[(\hat f^{\mathcal D_K}_{j-1})^2 \bigm| \mathcal D_K\bigr] = f_{j-1}^2 + \frac{\sigma_{j-1}^2}{S_{j-1}}.$$
 
-Hence $\mathbb E\bigl[(\prod_{l=k^*}^{j-1} \hat f^{\mathcal D_K}_l - \prod_{l=k^*}^{j-1} f_l)^2 \bigm| \mathcal D_K\bigr] = \prod_{l=k^*}^{j-1}\bigl(f_l^2 + \sigma_l^2/S_l\bigr) - \prod_{l=k^*}^{j-1} f_l^2$.
+Hence
+
+$$\mathbb E\bigl[(\prod_{l=k^*}^{j-1} \hat f^{\mathcal D_K}_l - \prod_{l=k^*}^{j-1} f_l)^2 \bigm| \mathcal D_K\bigr] = \prod_{l=k^*}^{j-1}\bigl(f_l^2 + \sigma_l^2/S_l\bigr) - \prod_{l=k^*}^{j-1} f_l^2.$$
 
 ## Depends on
 
