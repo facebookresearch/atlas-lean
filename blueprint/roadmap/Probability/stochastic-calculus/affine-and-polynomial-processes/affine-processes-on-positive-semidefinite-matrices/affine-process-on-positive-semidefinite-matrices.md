@@ -12,7 +12,8 @@ $X$ is *affine* if
    $x \in S_d^+$; and
 2. its Laplace transform depends exponential-affinely on the initial state: there are functions $\phi : \mathbb{R}_+ \times S_d^+ \to \mathbb{R}_+$ and
    $\psi : \mathbb{R}_+ \times S_d^+ \to S_d^+$ with
-   $$P_te^{-\langle u, \cdot\rangle}(x) = \int_{S_d^+}e^{-\langle u, \xi\rangle}p_t(x, d\xi) = e^{-\phi(t, u) - \langle\psi(t, u), x\rangle}\qquad\text{for all } t \ge 0 \text{ and } u, x \in S_d^+ .$$
+
+    $$P_te^{-\langle u, \cdot\rangle}(x) = \int_{S_d^+}e^{-\langle u, \xi\rangle}p_t(x, d\xi) = e^{-\phi(t, u) - \langle\psi(t, u), x\rangle}\qquad\text{for all } t \ge 0 \text{ and } u, x \in S_d^+ .$$
 
 An affine process is *regular* if the derivatives $F(u) = \partial_t\phi(t, u)|_{t=0+}$ and $R(u) = \partial_t\psi(t, u)|_{t=0+}$ exist and are
 continuous at $u = 0$.
