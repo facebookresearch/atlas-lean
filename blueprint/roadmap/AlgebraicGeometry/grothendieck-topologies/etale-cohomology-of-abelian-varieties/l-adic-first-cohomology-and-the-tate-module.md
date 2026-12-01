@@ -63,7 +63,7 @@ count through the Picard group follows his Lemma III.9.2.
   and $\operatorname{Pic}(A)_{\ell^m}$ (its item 1)
 - [Torsion in the Picard group of an abelian variety](torsion-in-the-picard-group.md), for the
   $\ell^{2gm}$ elements of $\operatorname{Pic}(A)_{\ell^m}$
-- [Isogenies of abelian schemes](../../abelian-varieties/isogenies-of-abelian-schemes.md), for $\ell_A$ finite, étale and
+- [Isogenies of abelian schemes](../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for $\ell_A$ finite, étale and
   surjective (its item 2) and the $\ell^{2gm}$ points of $A_{\ell^m}(k)$ (its item 3)
 
 ## Sources

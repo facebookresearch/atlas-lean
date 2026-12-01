@@ -17,3 +17,4 @@ Curriculum guides listed on the field pages give prerequisites, a reading sequen
 - [Additive and abelian categories](additive-and-abelian-categories/README.md)
 - [Homological algebra](homological-algebra/README.md)
 - [Not yet classified](not-yet-classified/README.md)
+- [Condensed mathematics](condensed-mathematics/README.md)

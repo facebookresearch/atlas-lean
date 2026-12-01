@@ -23,7 +23,7 @@ $\alpha \in \mathfrak{U} \cap \mathrm{End}(J)$. Then:
 - [Hecke algebra of the Jacobian of a modular curve](hecke-algebra-of-the-modular-jacobian.md)
 - [The ideal $\mathfrak{U}$ of the Hecke algebra attached to an eigenform](ideal-of-the-hecke-algebra-attached-to-an-eigenform.md)
 - [Quotient of an abelian variety by an abelian subvariety](../../abelian-varieties/quotient-by-an-abelian-subvariety.md)
-- [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for $\mathrm{End}(J)$, $\mathrm{End}(A)$ and $\mathrm{Hom}(J, A)$
+- [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), for $\mathrm{End}(J)$, $\mathrm{End}(A)$ and $\mathrm{Hom}(J, A)$
 
 ## Proof depends on
 

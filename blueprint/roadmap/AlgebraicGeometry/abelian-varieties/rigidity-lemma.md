@@ -17,7 +17,7 @@ to geometric connectedness of integral fibres: over an imperfect field $k$, with
 \operatorname{Spec} k$ and $V = V' = \operatorname{Spec} L$ for a nontrivial finite purely
 inseparable extension $L$, the identity has a one-point image but does not factor through $S$, which
 has no morphism to $V'$. The lemma shows that
-[morphisms of abelian schemes preserving the zero section are homomorphisms](homomorphisms-of-abelian-schemes.md).
+[morphisms of abelian schemes preserving the zero section are homomorphisms](abelian-schemes/homomorphisms-of-abelian-schemes.md).
 
 ## Depends on
 

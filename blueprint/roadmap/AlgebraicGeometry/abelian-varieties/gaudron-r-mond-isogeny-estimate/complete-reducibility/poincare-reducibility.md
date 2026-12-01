@@ -42,7 +42,7 @@ estimate, over number fields and their extensions, for instance
 - [Quotient of an abelian variety by an abelian subvariety](../../quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 - [Isogeny of abelian schemes](../is-isogeny.md), for isogenies
-- [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md)
+- [Isogenies of abelian schemes](../../abelian-schemes/isogenies-of-abelian-schemes.md)
 
 ## Proof depends on
 

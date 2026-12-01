@@ -18,14 +18,14 @@ For 1, let $\bar k$ be an algebraic closure of $k$ containing $k^{\mathrm{sep}}$
 $A_{\bar k} \to A$ is surjective and $\mathcal{O}_A \to \mathcal{O}_A \otimes_k \bar k$ is injective,
 so it is an epimorphism in the category of schemes (Grothendieck, SGA 1, VIII 5.1 a)), and
 $\alpha \mapsto \alpha_{\bar k}$ is injective. The group scheme $A[\ell^n]$ is étale
-([Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), item 2), so its points over
+([Isogenies of abelian schemes](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), item 2), so its points over
 $\bar k$ are those over $k^{\mathrm{sep}}$, and $T_\ell(\alpha_{\bar k}) = T_\ell \alpha$. We may
 therefore assume $k$ algebraically closed. Then there are simple abelian subvarieties
 $A_1, \dots, A_r$ of $A$ such that the sum map $A_1 \times \dots \times A_r \to A$ is an isogeny
 ([Poincaré's complete reducibility theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/poincare-reducibility.md),
 which holds over any perfect field). If $T_\ell \alpha = 0$, then $\alpha$ kills $A_{\ell^n}(k)$ for every $n$, so the kernel of
 its restriction to $A_i$ contains the $\ell^{2 n \dim A_i}$ points of $A_i$ killed by $\ell^n$ for
-every $n$ ([Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), item 3), infinitely many
+every $n$ ([Isogenies of abelian schemes](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), item 3), infinitely many
 as $\dim A_i \ge 1$, and that restriction is $0$
 ([A homomorphism from a simple abelian variety with infinite kernel is zero](homomorphisms-from-simple-abelian-varieties.md)).
 So $\alpha$ vanishes on the image of the sum map, which is all of $A(k)$, and $\alpha = 0$ as $A$ is
@@ -39,9 +39,9 @@ with torsion-free cokernel, is
 ## Depends on
 
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
+- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), for
   the commutative group $\operatorname{Hom}(A, B)$
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for the groups
+- [Isogenies of abelian schemes](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for the groups
   $A_{\ell^n}(k^{\mathrm{sep}})$ of $\ell^n$-torsion points
 - [Map Linear Map](../../../../Algebra/not-yet-classified/tate-module/map-linear-map.md), for the
   $\mathbb{Z}_\ell$-linear map $T_\ell \alpha$ of Tate modules
@@ -52,7 +52,7 @@ with torsion-free cokernel, is
   for the isogeny from a product of simple abelian subvarieties, over the algebraically closed field $k$
 - [A homomorphism from a simple abelian variety with infinite kernel is zero](homomorphisms-from-simple-abelian-varieties.md),
   for the vanishing of $\alpha$ on each $A_i$ (its item 1)
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for the
+- [Isogenies of abelian schemes](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for the
   isogenies and the étale group schemes $A[\ell^n]$ (its items 1 and 2), and for the
   $\ell^{2gn}$ points of order dividing $\ell^n$ of an abelian variety of dimension $g$ over
   $k^{\mathrm{sep}}$ (its item 3): with them $T_\ell B$ is free over $\mathbb{Z}_\ell$, and when

@@ -49,7 +49,7 @@ linked below.
 
 - [Abelian scheme](abelian-scheme.md)
 - [Dual abelian variety](../dual-abelian-variety.md), for $\operatorname{Pic}^0$ and the fibres of $\hat A$
-- [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and the finite flat
+- [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md), for isogenies and the finite flat
   kernels whose Cartier duals appear
 - [Finite locally free group schemes and Cartier duality](../deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
   for the Cartier dual $\operatorname{Ker}(f)^D$ of a finite flat kernel

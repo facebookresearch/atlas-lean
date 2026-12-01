@@ -8,7 +8,7 @@ $$( \ , \ )_B \colon D_B \times Y_B \to \mathbb{C}$$
 
 denotes the resulting perfect $\mathbb{C}$-bilinear pairing.
 
-For a [homomorphism](../../abelian-varieties/homomorphisms-of-abelian-schemes.md) $\alpha \colon B \to B'$ of abelian varieties over
+For a [homomorphism](../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md) $\alpha \colon B \to B'$ of abelian varieties over
 $\mathbb{C}$, let $d\alpha \colon Y_B \to Y_{B'}$ be its differential at the origin and
 $\delta\alpha \colon D_{B'} \to D_B$ the pullback of holomorphic $1$-forms. They satisfy Shimura's relation (1.1):
 
@@ -21,7 +21,7 @@ $\mathbb{C}$-linearly to $\mathrm{Hom}(B, B') \otimes \mathbb{C}$. If $\alpha$ i
 ## Depends on
 
 - [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $\mathbb{C}$
-- [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for homomorphisms of abelian varieties
+- [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), for homomorphisms of abelian varieties
 
 ## Proof depends on
 

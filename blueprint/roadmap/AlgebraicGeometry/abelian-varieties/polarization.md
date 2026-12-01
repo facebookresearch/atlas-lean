@@ -13,7 +13,7 @@ it has degree $1$, that is, if it is an isomorphism. This is not quite the same 
 $\lambda = \varphi_L$ for an ample invertible sheaf $L$ on $A$ itself.
 
 For an abelian scheme $A \to S$ with [dual abelian scheme](abelian-schemes/dual-abelian-scheme.md) $A^t \to S$, a
-polarization is an [isogeny](isogenies-of-abelian-schemes.md) $\lambda \colon A \to A^t$ such that
+polarization is an [isogeny](abelian-schemes/isogenies-of-abelian-schemes.md) $\lambda \colon A \to A^t$ such that
 for every geometric point $s$ of $S$ there is an ample divisor $D$ on the fibre $A_s$ with
 $\lambda_s = \varphi_D$; it is principal if it is an isomorphism. A polarization is symmetric:
 $\lambda = \lambda^t \circ \kappa$, where $\lambda^t$ is the dual homomorphism and $\kappa \colon A
@@ -34,7 +34,7 @@ zero on $A_V$.
 - [Dual abelian variety](dual-abelian-variety.md), for $A^\vee$ and $\varphi_L$
 - [Dual abelian scheme](abelian-schemes/dual-abelian-scheme.md), for $A^t$, dual homomorphisms and biduality over a
   base
-- [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md), for isogenies and their degrees
+- [Isogenies of abelian schemes](abelian-schemes/isogenies-of-abelian-schemes.md), for isogenies and their degrees
 - [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian schemes
 
 ## Proof depends on

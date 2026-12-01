@@ -36,7 +36,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for the finite flat kernel of
+- [Isogenies of abelian schemes](../../abelian-schemes/isogenies-of-abelian-schemes.md), for the finite flat kernel of
   an isogeny (its item 1) and for $n_A$ and $A[n]$ (its item 2)
 
 ## Sources

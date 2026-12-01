@@ -3,12 +3,12 @@
 Let $k$ be an algebraically closed field, $A'$ a simple
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $k$, one whose only
 [abelian subvarieties](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md) are $0$ and $A'$, and
-$\beta \colon A' \to B$ a [homomorphism](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md) to an abelian
+$\beta \colon A' \to B$ a [homomorphism](../../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md) to an abelian
 variety $B$ over $k$.
 
 1. If the kernel of $\beta$ has infinitely many $k$-points, then $\beta = 0$.
 2. In particular, a nonzero endomorphism of $A'$ has finite kernel, so it is surjective and an
-   [isogeny](../../../abelian-varieties/isogenies-of-abelian-schemes.md).
+   [isogeny](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md).
 
 Milne uses 1 in the proof of his Lemma I.10.6, and 2 is his remark on the endomorphisms of a simple
 abelian variety; for a field that is not perfect, he notes that the geometric reducedness of the
@@ -31,9 +31,9 @@ This node is still to be broken down. A good expansion states and links:
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
 - [Quotient of an abelian variety by an abelian subvariety](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
-- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
+- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), for
   homomorphisms
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for isogenies
+- [Isogenies of abelian schemes](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for isogenies
 
 ## Sources
 

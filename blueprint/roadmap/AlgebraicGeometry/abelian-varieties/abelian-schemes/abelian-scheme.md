@@ -7,7 +7,7 @@ geometric fibre of $\pi$ is connected. A homomorphism of abelian schemes over $S
 group schemes over $S$. An **abelian variety** over a field $k$ is an abelian scheme over
 $\operatorname{Spec} k$. An **isogeny** $\varphi \colon A \to B$ of abelian schemes over $S$ is a
 homomorphism that is finite and surjective; that its kernel is then finite and flat over $S$ is a
-theorem, recorded with the [isogenies of abelian schemes](../isogenies-of-abelian-schemes.md).
+theorem, recorded with the [isogenies of abelian schemes](isogenies-of-abelian-schemes.md).
 
 As an explanatory comparison, not part of the definition: over a field this is Milne's definition of
 an abelian variety as a complete connected group variety, with his convention that varieties are

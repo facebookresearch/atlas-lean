@@ -23,7 +23,7 @@ Let $S$ be a scheme. The targets are:
    multiplication $m_H$ at $(e, e)$ is the addition of $\operatorname{Lie}(H)$; in particular
    multiplication by $n$ on a commutative $G$ has differential $n$.
 
-The page on [isogenies of abelian schemes](isogenies-of-abelian-schemes.md) uses them as follows. By
+The page on [isogenies of abelian schemes](abelian-schemes/isogenies-of-abelian-schemes.md) uses them as follows. By
 3 on the fibres and 1 over $S$, a surjective homomorphism of abelian schemes and multiplication by
 $n$ are flat; by 3, $n_A$ is étale on a fibre $A_s$ exactly when $n$ is invertible in $k(s)$ or
 $A_s$ has dimension $0$, and 2 passes from the fibres to $S$.

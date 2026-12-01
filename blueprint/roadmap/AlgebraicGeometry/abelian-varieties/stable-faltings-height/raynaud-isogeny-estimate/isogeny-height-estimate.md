@@ -4,7 +4,7 @@ Let $k$ be a number field and $A$, $A'$, $A_1$, $A_2$
 [abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $k$, and let
 $h_F$ be the [stable Faltings height](../faltings-height.md).
 
-1. If $\varphi \colon A \to A'$ is an [isogeny](../../isogenies-of-abelian-schemes.md), then
+1. If $\varphi \colon A \to A'$ is an [isogeny](../../abelian-schemes/isogenies-of-abelian-schemes.md), then
 
     $$\lvert h_F(A') - h_F(A) \rvert \le \frac{1}{2} \log \deg \varphi.$$
 
@@ -35,7 +35,7 @@ Item 2 is the [height of a product](faltings-height-of-a-product.md).
 ## Depends on
 
 - [Stable Faltings height](../faltings-height.md)
-- [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their degree
+- [Isogenies of abelian schemes](../../abelian-schemes/isogenies-of-abelian-schemes.md), for isogenies and their degree
 - [Dual abelian variety](../../dual-abelian-variety.md)
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties

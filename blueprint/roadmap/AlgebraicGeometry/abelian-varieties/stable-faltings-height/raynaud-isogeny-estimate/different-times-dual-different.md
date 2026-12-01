@@ -2,7 +2,7 @@
 
 Let $K$ be a number field or a local field as in [Extension of an isogeny to Néron
 models](extension-of-an-isogeny-to-neron-models.md), with ring of integers $\mathcal{O}$. Let $u_K
-\colon A \to B$ be an [isogeny](../../isogenies-of-abelian-schemes.md) of
+\colon A \to B$ be an [isogeny](../../abelian-schemes/isogenies-of-abelian-schemes.md) of
 [abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $K$,
 $u'_K \colon B^\vee \to A^\vee$ the dual isogeny between the [dual abelian
 varieties](../../dual-abelian-variety.md), and $d$ the common degree of $u_K$ and $u'_K$. Extend them

@@ -30,7 +30,7 @@ kernel of $s$ is isomorphic to $B \cap B'$ by $x \mapsto (x, -x)$, so it is fini
 closed as $B \times B'$ is proper, has dimension $\dim B + \dim B' \ge \dim A$, and $s$ is surjective
 as $A$ is irreducible; then $\dim B + \dim B' = \dim A$. A surjective homomorphism of abelian
 varieties with finite kernel is proper and flat
-([isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), item 1) with finite fibres,
+([isogenies of abelian schemes](../../abelian-schemes/isogenies-of-abelian-schemes.md), item 1) with finite fibres,
 hence finite, so $s$ is an isogeny.
 
 Milne compares the construction with the orthogonal complement $W^\perp$ of a subspace $W$ for a
@@ -55,7 +55,7 @@ positive definite form, the kernel of $V \to V^\vee \to W^\vee$: a
 - [$\phi_L$ on an abelian subvariety](phi-l-on-an-abelian-subvariety.md), for the finiteness of the
   kernel of $\imath^\vee \circ \phi_L \circ \imath$
 - [Dual abelian variety](../../dual-abelian-variety.md), for $\dim B^\vee = \dim B$ (its item 1)
-- [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for a surjective homomorphism
+- [Isogenies of abelian schemes](../../abelian-schemes/isogenies-of-abelian-schemes.md), for a surjective homomorphism
   as proper and flat (its item 1)
 - [Finite morphisms are the proper locally quasi-finite morphisms](../../../schemes-and-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
   for the finiteness of $s$

@@ -28,7 +28,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
-- [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and $3$-torsion
+- [Isogenies of abelian schemes](../abelian-schemes/isogenies-of-abelian-schemes.md), for isogenies and $3$-torsion
   points
 
 ## Sources

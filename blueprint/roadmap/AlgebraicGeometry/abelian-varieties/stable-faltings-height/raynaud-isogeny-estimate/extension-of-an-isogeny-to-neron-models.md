@@ -3,7 +3,7 @@
 Let $K$ be either a number field (the global case) or the fraction field of a complete discrete
 valuation ring of mixed characteristic whose residue field $k$ is perfect of characteristic $p > 0$
 (the local case), and let $\mathcal{O}$ be its ring of integers. Let $u_K \colon A \to B$ be an
-[isogeny](../../isogenies-of-abelian-schemes.md) of
+[isogeny](../../abelian-schemes/isogenies-of-abelian-schemes.md) of
 [abelian varieties](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension $g$
 over $K$, with kernel $M_K$ and degree $d = \# M_K(\bar K)$, for an algebraic closure $\bar K$ of
 $K$. Let $\mathcal{A}$ and $\mathcal{B}$ be the [Néron models](../../neron-model.md) of $A$ and $B$
@@ -57,7 +57,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Néron model of an abelian variety](../../neron-model.md)
 - [Extension of a morphism to Néron models](../../../not-yet-classified/neron-models/map.md), for $u$
-- [Isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md), for isogenies and their
+- [Isogenies of abelian schemes](../../abelian-schemes/isogenies-of-abelian-schemes.md), for isogenies and their
   degree
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties

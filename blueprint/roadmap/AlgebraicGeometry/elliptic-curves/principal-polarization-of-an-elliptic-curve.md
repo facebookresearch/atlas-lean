@@ -51,7 +51,7 @@ A good expansion has pages for:
 
 - [Line bundles on abelian varieties](../abelian-varieties/line-bundles-on-abelian-varieties.md), for Mumford's Riemann–Roch theorem $\chi(\mathcal{O}(D)) = (D^g)/g!$ and $\deg \varphi_L = \chi(L)^2$ (its item 2)
 - [Dual abelian variety](../abelian-varieties/dual-abelian-variety.md), for $\varphi_L$ being an isogeny when $L$ is ample (its item 2)
-- [Isogenies of abelian schemes](../abelian-varieties/isogenies-of-abelian-schemes.md), for the degree of an isogeny as the rank of $f_* \mathcal{O}$ (its item 1), so that an isogeny of degree $1$ is an isomorphism
+- [Isogenies of abelian schemes](../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for the degree of an isogeny as the rank of $f_* \mathcal{O}$ (its item 1), so that an isogeny of degree $1$ is an isomorphism
 
 ## Sources
 

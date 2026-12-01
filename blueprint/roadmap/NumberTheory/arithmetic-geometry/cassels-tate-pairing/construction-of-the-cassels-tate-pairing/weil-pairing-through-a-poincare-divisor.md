@@ -44,7 +44,7 @@ identified with its dual, and $P$, $Q$ correspond to $1/m$ and $\tau/m$, then $e
 
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee$ and the Poincaré bundle (its item 1)
-- [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for the kernels $A[m]$ and $A^\vee[m]$ of multiplication by $m$
+- [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for the kernels $A[m]$ and $A^\vee[m]$ of multiplication by $m$
 
 ## Proof depends on
 

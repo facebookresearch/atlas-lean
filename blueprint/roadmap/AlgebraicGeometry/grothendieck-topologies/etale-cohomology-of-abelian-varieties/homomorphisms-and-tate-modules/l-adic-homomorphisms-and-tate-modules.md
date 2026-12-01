@@ -37,7 +37,7 @@ $T_\ell B \cong \mathbb{Z}_\ell^{2h}$, and the injectivity gives $r \le 4 g h$.
 ## Depends on
 
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
+- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), for
   the group $\operatorname{Hom}(A, B)$
 - [Homomorphisms of abelian varieties are determined by their action on Tate modules](homomorphisms-of-abelian-varieties-and-tate-modules.md),
   for $T_\ell A$ and $T_\ell \alpha$
@@ -51,7 +51,7 @@ $T_\ell B \cong \mathbb{Z}_\ell^{2h}$, and the injectivity gives $r \le 4 g h$.
   proof)
 - [Divisibility of a homomorphism of abelian varieties is detected on Tate modules](divisibility-and-tate-modules.md),
   for the divisibility by $\ell$ in $\operatorname{Hom}(A, B)$
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for the $\ell^{2 g m}$ points of
+- [Isogenies of abelian schemes](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for the $\ell^{2 g m}$ points of
   $A$ killed by $\ell^m$ over $k^{\mathrm{sep}}$ and the surjectivity of multiplication by $\ell$
   (its items 2 and 3)
 

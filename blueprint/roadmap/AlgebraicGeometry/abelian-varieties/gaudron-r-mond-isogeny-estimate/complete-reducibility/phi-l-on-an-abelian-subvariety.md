@@ -41,7 +41,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Dual abelian variety](../../dual-abelian-variety.md), for the universal property of the Poincaré
   bundle (item 1), the finiteness of the kernel of $\phi_M$ for ample $M$ (item 2) and the defining
   property of dual homomorphisms (item 3)
-- [Homomorphisms of abelian schemes and commutativity](../../homomorphisms-of-abelian-schemes.md), for
+- [Homomorphisms of abelian schemes and commutativity](../../abelian-schemes/homomorphisms-of-abelian-schemes.md), for
   $\imath$ as a homomorphism of abelian varieties
 
 ## Sources

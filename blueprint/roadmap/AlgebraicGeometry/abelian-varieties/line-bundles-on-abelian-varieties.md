@@ -52,7 +52,7 @@ I.13.10–I.13.11 are the case of kernels of order prime to the characteristic.
 - [Dual abelian variety](dual-abelian-variety.md), for $A^\vee$, $\varphi_L$ and dual homomorphisms
 - [Theorem of the cube, theorem of the square and the seesaw principle](theorem-of-the-cube.md), for
   $K(L)$
-- [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md), for isogenies and their degrees
+- [Isogenies of abelian schemes](abelian-schemes/isogenies-of-abelian-schemes.md), for isogenies and their degrees
 - [Polarization](polarization.md), for the polarizations whose descent 4 describes
 
 ## Proof depends on
@@ -61,7 +61,7 @@ I.13.10–I.13.11 are the case of kernels of order prime to the characteristic.
   item 2), which gives the surjectivity in 1, and for the dual homomorphisms used in 1 and 4
 - [Theorem of the cube, theorem of the square and the seesaw principle](theorem-of-the-cube.md), for
   the theorem of the square and the group $K(L)$
-- [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md), for the degrees of isogenies and
+- [Isogenies of abelian schemes](abelian-schemes/isogenies-of-abelian-schemes.md), for the degrees of isogenies and
   of $n_A$, used in 2, 4 and 5
 - [Standard results of coherent cohomology on projective varieties](../birational-geometry/standard-results-of-coherent-cohomology.md),
   for the Riemann–Roch polynomial and Serre duality used in 2 and 3

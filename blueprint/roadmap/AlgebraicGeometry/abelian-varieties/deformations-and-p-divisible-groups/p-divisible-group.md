@@ -14,7 +14,7 @@ from one component to another.
 
 For an [abelian scheme](../abelian-schemes/abelian-scheme.md) $A \to S$ of relative dimension $g$, a locally constant
 function, the kernels $A[p^i]$ of multiplication by $p^i$, which are finite locally free of rank
-$p^{2gi}$ by the theorem on [isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), form a
+$p^{2gi}$ by the theorem on [isogenies of abelian schemes](../abelian-schemes/isogenies-of-abelian-schemes.md), form a
 $p$-divisible group $A[p^\infty]$ of height $2g$, and a homomorphism of abelian schemes induces a
 homomorphism of their $p$-divisible groups.
 
@@ -26,7 +26,7 @@ duality of the kernels of isogenies gives $(A[p^\infty])^t = A^t[p^\infty]$.
 ## Depends on
 
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for the $p$-divisible group of an abelian scheme
-- [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for the finite flat kernels
+- [Isogenies of abelian schemes](../abelian-schemes/isogenies-of-abelian-schemes.md), for the finite flat kernels
   $A[p^i]$ and their ranks
 - [Dual abelian scheme](../abelian-schemes/dual-abelian-scheme.md), for $A^t$ and the duality of kernels of isogenies
 - [Finite locally free group schemes and Cartier duality](finite-locally-free-group-schemes-and-cartier-duality.md),
@@ -35,11 +35,11 @@ duality of the kernels of isogenies gives $(A[p^\infty])^t = A^t[p^\infty]$.
 
 ## Proof depends on
 
-- [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for the kernels $A[p^i]$ of
+- [Isogenies of abelian schemes](../abelian-schemes/isogenies-of-abelian-schemes.md), for the kernels $A[p^i]$ of
   multiplication by $p^i$, finite locally free of rank $p^{2gi}$, which form $A[p^\infty]$
 - [Dual abelian scheme](../abelian-schemes/dual-abelian-scheme.md), for the duality of the kernels of an isogeny and
   of its dual, which gives $(A[p^\infty])^t = A^t[p^\infty]$
-- [Homomorphisms of abelian schemes and commutativity](../homomorphisms-of-abelian-schemes.md), for
+- [Homomorphisms of abelian schemes and commutativity](../abelian-schemes/homomorphisms-of-abelian-schemes.md), for
   the commutativity of $A$ (item 3), which makes the $A[p^i]$ commutative group schemes
 - [Finite locally free group schemes and Cartier duality](finite-locally-free-group-schemes-and-cartier-duality.md),
   for the quotients and ranks of finite locally free group schemes, which give the epimorphisms

@@ -9,7 +9,7 @@ sheaves $L$ on $A_{\bar K}$ and $M$ on $B_{\bar K}$. Write $\operatorname{Hom}_K
 of homomorphisms $A \to B$ defined over $K$, a free $\mathbb{Z}$-module of finite rank,
 $\operatorname{End}_K(X) = \operatorname{Hom}_K(X, X)$, and $\widehat\varphi \colon \widehat B \to
 \widehat A$ for the dual of $\varphi \in \operatorname{Hom}_K(A, B)$. The degree $\deg \varphi$ of a
-homomorphism is the order of its kernel if it is an [isogeny](../isogenies-of-abelian-schemes.md),
+homomorphism is the order of its kernel if it is an [isogeny](../abelian-schemes/isogenies-of-abelian-schemes.md),
 and $0$ otherwise; for an abelian variety $X$ over $K$ it extends to a homogeneous polynomial
 function of degree $2 \dim X$ on $\operatorname{End}_K(X) \otimes \mathbb{R}$.
 
@@ -69,7 +69,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
 - [Dual abelian variety](../dual-abelian-variety.md), for $\widehat A$, $\phi_L$ and dual homomorphisms
 - [Polarization](../polarization.md)
-- [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and their degree
+- [Isogenies of abelian schemes](../abelian-schemes/isogenies-of-abelian-schemes.md), for isogenies and their degree
 - [Last minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/last-minimum.md), for $\Lambda(\Gamma)$
 - [First minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum.md), for $\lambda(\Gamma)$
 

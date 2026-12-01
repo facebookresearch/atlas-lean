@@ -74,7 +74,7 @@ constructs $A^\vee$ instead as the quotient of $A$ by $K(L)$, after Mumford's *A
 - [Theorem of the cube, theorem of the square and the seesaw principle](theorem-of-the-cube.md), for
   the Mumford bundle, $K(L)$ and its finiteness for ample $L$
 - [Abelian varieties are projective](abelian-varieties-are-projective.md), for an ample line bundle
-- [Isogenies of abelian schemes](isogenies-of-abelian-schemes.md), for the kernels of isogenies and
+- [Isogenies of abelian schemes](abelian-schemes/isogenies-of-abelian-schemes.md), for the kernels of isogenies and
   their degrees
 - [Finite locally free group schemes and Cartier duality](deformations-and-p-divisible-groups/finite-locally-free-group-schemes-and-cartier-duality.md),
   for its item 3 (van der Geer–Moonen, Proposition (7.4)), applied to the quotient of $A$ by

@@ -39,7 +39,7 @@ identity.
 - [Pullback on Jacobians](../../../../AlgebraicGeometry/algebraic-curves/jacobians-of-compact-riemann-surfaces/pullback.md)
 - [Pushforward on Jacobians](../../../../AlgebraicGeometry/algebraic-curves/jacobians-of-compact-riemann-surfaces/pushforward.md)
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the double cosets $\Gamma \beta \Gamma$
-- [Homomorphisms of abelian schemes and commutativity](../../../../AlgebraicGeometry/abelian-varieties/homomorphisms-of-abelian-schemes.md), for endomorphisms of $J$
+- [Homomorphisms of abelian schemes and commutativity](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), for endomorphisms of $J$
 
 ## Proof depends on
 

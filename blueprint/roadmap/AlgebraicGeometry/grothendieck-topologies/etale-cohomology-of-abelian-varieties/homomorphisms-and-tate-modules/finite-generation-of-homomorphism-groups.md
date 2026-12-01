@@ -1,7 +1,7 @@
 # Homomorphism groups of abelian varieties are finitely generated
 
 For [abelian varieties](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) $A$ and $B$ over a field $k$, the group
-$\operatorname{Hom}(A, B)$ of [homomorphisms](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md) is a finitely
+$\operatorname{Hom}(A, B)$ of [homomorphisms](../../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md) is a finitely
 generated abelian group.
 
 Milne proves this in the course of his Theorem I.10.15, and in his 1986 survey through his Lemma
@@ -34,7 +34,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
+- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), for
   the group $\operatorname{Hom}(A, B)$
 
 ## Proof depends on
@@ -45,7 +45,7 @@ This node is still to be broken down. A good expansion states and links:
   for the nonzero endomorphisms of a simple abelian variety as isogenies (its item 2)
 - [Divisibility of a homomorphism of abelian varieties is detected on Tate modules](divisibility-and-tate-modules.md),
   for the linear independence of the $T_\ell e_i$
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for the degree of an isogeny
+- [Isogenies of abelian schemes](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for the degree of an isogeny
   and the $\ell^{2 g m}$ points of $A$ killed by $\ell^m$ over a separable closure (its item 3)
 
 ## Sources

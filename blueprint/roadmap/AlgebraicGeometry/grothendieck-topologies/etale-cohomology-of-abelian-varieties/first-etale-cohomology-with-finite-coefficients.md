@@ -34,7 +34,7 @@ with homomorphisms from $\pi_1(A, 0)$ is natural in the coefficients.
 - [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $H^1 = \operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), -)$, natural in the coefficients (its item
   2)
-- [Isogenies of abelian schemes](../../abelian-varieties/isogenies-of-abelian-schemes.md), for the $\ell^{2gm}$ points of
+- [Isogenies of abelian schemes](../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for the $\ell^{2gm}$ points of
   $A_{\ell^m}(k)$ (its item 3)
 
 ## Sources

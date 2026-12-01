@@ -2,7 +2,7 @@
 
 Let $A$ and $B$ be [abelian varieties](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a field $k$, $\ell$ a prime
 different from the characteristic of $k$, $n \ge 1$, and $\alpha \colon A \to B$ a
-[homomorphism](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), with
+[homomorphism](../../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), with
 $T_\ell \alpha \colon T_\ell A \to T_\ell B$ the induced map of
 [Tate modules](homomorphisms-of-abelian-varieties-and-tate-modules.md). If $T_\ell \alpha$ is
 divisible by $\ell^n$ in $\operatorname{Hom}_{\mathbb{Z}_\ell}(T_\ell A, T_\ell B)$, then $\alpha$ is
@@ -19,7 +19,7 @@ This node is still to be broken down. A good expansion states and links:
   every point there is the $n$-th component of some $t \in T_\ell A$, as multiplication by $\ell$
   maps $A_{\ell^{m+1}}(k^{\mathrm{sep}})$ onto $A_{\ell^m}(k^{\mathrm{sep}})$, and the $n$-th
   component of $\ell^n \psi(t)$ is $0$; hence $\alpha$ vanishes on the étale group scheme
-  $A[\ell^n]$ ([Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), items 2 and 3);
+  $A[\ell^n]$ ([Isogenies of abelian schemes](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), items 2 and 3);
 - that a homomorphism vanishing on the kernel $A[\ell^n]$ of the finite flat surjective
   homomorphism $\ell^n_A$ factors through it (Milne, Remark I.8.12, over an algebraically closed
   field, from the universal property of the quotient $A / A[\ell^n]$).
@@ -27,14 +27,14 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
+- [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), for
   the group $\operatorname{Hom}(A, B)$
 - [Homomorphisms of abelian varieties are determined by their action on Tate modules](homomorphisms-of-abelian-varieties-and-tate-modules.md),
   for $T_\ell A$ and $T_\ell \alpha$
 
 ## Proof depends on
 
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for $\ell^n_A$ finite, flat,
+- [Isogenies of abelian schemes](../../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for $\ell^n_A$ finite, flat,
   surjective and étale, with kernel $A[\ell^n]$ (its items 2 and 3)
 
 ## Sources

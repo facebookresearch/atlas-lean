@@ -14,7 +14,7 @@ be the Arakelov degree of $\omega_{\mathcal{A}} = \varepsilon^* \Omega^g_{\mathc
 with the metrics of the [stable Faltings height](../faltings-height.md).
 
 1. (Raynaud, Proposition 1.4.1.) If $u_K \colon A \to B$ is an
-   [isogeny](../../isogenies-of-abelian-schemes.md) of degree $d$ with
+   [isogeny](../../abelian-schemes/isogenies-of-abelian-schemes.md) of degree $d$ with
    [different](different-of-an-isogeny.md) $\mathcal{D}_u$, then
 
     $$\deg(\omega_{\mathcal{A}}) - \deg(\omega_{\mathcal{B}}) = \widehat{\deg}(\omega_u) =

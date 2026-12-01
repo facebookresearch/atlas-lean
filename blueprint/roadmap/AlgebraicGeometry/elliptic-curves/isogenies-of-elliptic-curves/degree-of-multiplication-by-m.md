@@ -17,7 +17,7 @@ It is separable if and only if $\operatorname{char}k$ does not divide $m$; in ch
 ## Proof depends on
 
 - [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md)
-- [Isogenies of abelian schemes](../../abelian-varieties/isogenies-of-abelian-schemes.md), its item 2 over $S=\operatorname{Spec}k$ with $g=1$
+- [Isogenies of abelian schemes](../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), its item 2 over $S=\operatorname{Spec}k$ with $g=1$
 - [The principal polarization of an elliptic curve](../principal-polarization-of-an-elliptic-curve.md), its item 1, for $E$ as an abelian variety of dimension $1$
 
 ## Expansion

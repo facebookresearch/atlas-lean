@@ -39,10 +39,10 @@ forces $f = 0$ as $\rho_n$ is surjective.
 
 ## Proof depends on
 
-- [Isogenies of abelian schemes](../../abelian-varieties/isogenies-of-abelian-schemes.md), for $n_A$ finite, étale and
+- [Isogenies of abelian schemes](../../abelian-varieties/abelian-schemes/isogenies-of-abelian-schemes.md), for $n_A$ finite, étale and
   surjective, with kernel the constant group scheme on the $n^{2g}$ points of $A_n(k)$ (its items 2
   and 3)
-- [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for the
+- [Homomorphisms of abelian schemes and commutativity](../../abelian-varieties/abelian-schemes/homomorphisms-of-abelian-schemes.md), for the
   commutativity of $A$
 - [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for the classification of finite étale coverings, the transitivity of the action on the fibre of a

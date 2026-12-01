@@ -31,7 +31,7 @@ $\widehat W_i$ are for the Rosati metrics of the polarizations $\phi_{L_i}$ and 
 L_i}$. Gaudron and Rémond identify a polarization with an ample sheaf that defines it (p. 2064).
 Then:
 
-1. There is an [isogeny](../isogenies-of-abelian-schemes.md) $A \to A''$ defined over $K$ of degree
+1. There is an [isogeny](../abelian-schemes/isogenies-of-abelian-schemes.md) $A \to A''$ defined over $K$ of degree
    at most
 
     $$(16g)^{2g}\, \Lambda^{4g} \prod_{i=1}^t V_i^{\,g_i n_i \min(2n_i, 4)}\,
@@ -95,7 +95,7 @@ This node is still to be broken down. A good expansion states and links:
 - [Zarhin's trick](../zarhin-trick.md), for the principal polarizations of $Z(A)$, $Z(A')$ and
   $Z(A_i)$
 - [Dual abelian variety](../dual-abelian-variety.md), for $\widehat C$
-- [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and their degree
+- [Isogenies of abelian schemes](../abelian-schemes/isogenies-of-abelian-schemes.md), for isogenies and their degree
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
 - [Polarization](../polarization.md), for the auxiliary polarizations $L_i$ and $\widehat L_i$
 
