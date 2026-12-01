@@ -11,6 +11,7 @@ module
 public import MathlibExt.Algebra.DirectSum.InternalGradeAlgebra
 public import MathlibExt.Algebra.Module.CommutingOpposite
 public import MathlibExt.Algebra.Polynomial.NatInterpolation
+public import Mathlib.Algebra.Polynomial.OfFn
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -33,12 +34,13 @@ namespace GradedScalarExamples
 private abbrev GF (_ : ℕ) := ℤ
 
 -- Select the native graded module action on the total direct sums.
-local instance : Module (DirectSum ℕ GF) (DirectSum ℕ GF) :=
-  DirectSum.Gmodule.module GF GF
+local instance : Module (DirectSum ℕ (fun _ : ℕ => ℤ))
+    (DirectSum ℕ (fun _ : ℕ => ℤ)) :=
+  DirectSum.Gmodule.module (fun _ : ℕ => ℤ) (fun _ : ℕ => ℤ)
 
-example : GradedAlgebra (DirectSum.algebraInternalGrade ℤ GF) := inferInstance
+example : GradedAlgebra (DirectSum.internalGrade ℤ ℕ GF) := inferInstance
 
-example : SetLike.GradedSMul (DirectSum.algebraInternalGrade ℤ GF)
+example : SetLike.GradedSMul (DirectSum.internalGrade ℤ ℕ GF)
     (DirectSum.internalGrade ℤ ℕ GF) := inferInstance
 
 example :
@@ -46,11 +48,9 @@ example :
         DirectSum.internalGrade ℤ ℕ GF 3 ∧
       DirectSum.of GF 1 (3 : ℤ) • DirectSum.of GF 2 (2 : ℤ) =
         DirectSum.of GF 3 (6 : ℤ) := by
-  letI : SetLike.GradedSMul (DirectSum.algebraInternalGrade ℤ GF)
-      (DirectSum.internalGrade ℤ ℕ GF) := inferInstance
   constructor
-  · have hx : DirectSum.of GF 1 (3 : ℤ) ∈ DirectSum.algebraInternalGrade ℤ GF 1 :=
-      (DirectSum.mem_algebraInternalGrade_iff ℤ GF _ 1).mpr ⟨3, rfl⟩
+  · have hx : DirectSum.of GF 1 (3 : ℤ) ∈ DirectSum.internalGrade ℤ ℕ GF 1 :=
+      (DirectSum.mem_internalGrade_iff ℤ ℕ GF _ 1).mpr ⟨3, rfl⟩
     have hy : DirectSum.of GF 2 (2 : ℤ) ∈ DirectSum.internalGrade ℤ ℕ GF 2 :=
       (DirectSum.mem_internalGrade_iff ℤ ℕ GF _ 2).mpr ⟨2, rfl⟩
     exact SetLike.GradedSMul.smul_mem hx hy
@@ -72,9 +72,9 @@ example :
       change (3 : ℤ) • (2 : ℤ) = (6 : ℤ)
       norm_num
 
-example : (Polynomial.ofFn 2 ![(2 : ℚ), 3]).coeff 1 = 3 :=
-  Polynomial.ofFn_coeff_eq_val_of_lt (n := 2) (i := 1)
-    ![(2 : ℚ), 3] (by decide)
+example : (Polynomial.ofFn 2 ![(2 : ℚ), 3]).coeff 1 = 3 := by
+  simpa using (Polynomial.ofFn_coeff_eq_val_of_lt (n := 2) (i := 1)
+    ![(2 : ℚ), 3] (by decide))
 
 example : Polynomial.finitePowerCombination 2 ![(2 : ℚ), 3] 2 = 8 := by
   norm_num [Polynomial.finitePowerCombination,
