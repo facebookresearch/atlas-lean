@@ -33,8 +33,10 @@ Lefschetz pair of length `2 n` (`ExteriorAlgebra.isLefschetzPair_lefschetzOp`), 
   only if `Lⁿ⁻ᵏ⁺¹ α = 0` (`ExteriorAlgebra.dualLefschetzOp_eq_zero_iff_pow_lefschetzOp_eq_zero`).
 
 The last point rests on a general fact about Lefschetz pairs, proved first: in every degree `k`,
-the primitive vectors are exactly those killed by `Lⁿ⁻ᵏ⁺¹` (both are `0` for `k > n`)
-(`Module.End.IsLefschetzPair.mem_lefschetzPrimitive_iff_pow_apply_eq_zero`).
+with `m = max(0, n - k + 1)` (the subtraction taken in `ℤ`), the primitive vectors are exactly the
+vectors `x` with `Lᵐ x = 0`
+(`Module.End.IsLefschetzPair.mem_lefschetzPrimitive_iff_pow_apply_eq_zero`). For `k > n` the
+exponent is `0`, so `Lᵐ` is the identity and both sides say `x = 0`.
 
 ## References
 
@@ -55,9 +57,11 @@ namespace Module.End.IsLefschetzPair
 variable {K A : Type*} [Field K] [CharZero K] [AddCommGroup A] [Module K A]
   {L Λ : Module.End K A} {grade : ℤ → Submodule K A} {n : ℕ}
 
-/-- **Primitive vectors are those killed by `Lⁿ⁻ᵏ⁺¹`.** For a Lefschetz pair `L`, `Λ` for `grade`
-and `x ∈ grade k`, `x` is primitive (`Λ x = 0`) if and only if `L ^ (n - k + 1) x = 0` (for
-`k > n` both sides say `x = 0`). -/
+/-- **Primitive vectors are those killed by `Lᵐ`, `m = max(0, n - k + 1)`.** For a Lefschetz pair
+`L`, `Λ` of length `2 n` for `grade` and `x ∈ grade k` (`k : ℤ`), `x` is primitive (`Λ x = 0`) if
+and only if `Lᵐ x = 0`, where `m = (n - k + 1).toNat = max(0, n - k + 1)`, the subtraction taken in
+`ℤ`. For `k ≤ n` this is `Lⁿ⁻ᵏ⁺¹ x = 0`; for `k > n` the exponent is `0`, so `Lᵐ` is the identity
+and both sides say `x = 0`. -/
 theorem mem_lefschetzPrimitive_iff_pow_apply_eq_zero (h : IsLefschetzPair L Λ grade n)
     {k : ℤ} {x : A} (hx : x ∈ grade k) :
     x ∈ lefschetzPrimitive Λ grade k ↔ (L ^ (n - k + 1).toNat) x = 0 := by
@@ -125,7 +129,9 @@ end Grade
 
 variable {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
 
-/-- Exterior powers of degree above the dimension vanish: `⋀ᵏ W = ⊥` if `finrank K W < k`. -/
+/-- For a finite-dimensional vector space `W`, exterior powers of degree above the dimension vanish:
+`⋀ᵏ W = ⊥` if `finrank K W < k`. (In infinite dimension `finrank K W = 0` by convention, but the
+exterior powers need not vanish.) -/
 theorem exteriorPower_eq_bot_of_finrank_lt [FiniteDimensional K W] {k : ℕ}
     (hk : finrank K W < k) : ⋀[K]^k W = ⊥ := by
   rw [← Submodule.finrank_eq_zero, exteriorPower.finrank_eq, Nat.choose_eq_zero_of_lt hk]
@@ -137,7 +143,9 @@ private theorem finrank_eq_two_mul : finrank K W = 2 * Fintype.card κ := by
   rw [finrank_eq_card_basis e, Fintype.card_sum, two_mul]
 
 /-- **`L` and `Λ` form a Lefschetz pair** for the grading of the exterior algebra by exterior
-powers. -/
+powers. For a basis `e` of `W` indexed by `n = Fintype.card κ` pairs, the pair has length `2 n`
+(the top degree), and its parameter is the number `n` of pairs. This does not require
+characteristic zero. -/
 theorem isLefschetzPair_lefschetzOp :
     End.IsLefschetzPair (lefschetzOp e) (dualLefschetzOp e) (exteriorGrade K W)
       (Fintype.card κ) where
@@ -175,21 +183,27 @@ theorem isLefschetzPair_lefschetzOp :
 
 variable [CharZero K]
 
-/-- **The Lefschetz decomposition of `⋀ᵏ W`.** `⋀ᵏ W` is the sum over `r` of the images under
-`Lʳ` of the primitive `(k - 2 r)`-vectors. -/
+/-- **The Lefschetz decomposition of `⋀ᵏ W`.** Let `K` be a field of characteristic zero and `e` a
+basis of `W` indexed by `n = Fintype.card κ` pairs, with Lefschetz operators `L = lefschetzOp e` and
+`Λ = dualLefschetzOp e`. Then `⋀ᵏ W` is the sum over `r : ℕ` of the images under `Lʳ` of the
+primitive `(k - 2 r)`-vectors, the degree `k - 2 r` computed in `ℤ`. -/
 theorem iSup_map_pow_lefschetzOp (k : ℕ) :
     ⨆ r : ℕ, (End.lefschetzPrimitive (dualLefschetzOp e) (exteriorGrade K W)
       (k - 2 * r)).map (lefschetzOp e ^ r) = ⋀[K]^k W := by
   simpa using (isLefschetzPair_lefschetzOp e).iSup_map_pow_lefschetzPrimitive k
 
-/-- **The Lefschetz decomposition of `⋀ᵏ W` is direct.** -/
+/-- **The Lefschetz decomposition of `⋀ᵏ W` is direct.** Let `K` be a field of characteristic zero
+and `e` a basis of `W` indexed by `n = Fintype.card κ` pairs, with Lefschetz operators
+`L = lefschetzOp e` and `Λ = dualLefschetzOp e`. Then the images under `Lʳ`, `r : ℕ`, of the
+primitive `(k - 2 r)`-vectors are independent. -/
 theorem iSupIndep_map_pow_lefschetzOp (k : ℕ) :
     iSupIndep fun r : ℕ => (End.lefschetzPrimitive (dualLefschetzOp e) (exteriorGrade K W)
       (k - 2 * r)).map (lefschetzOp e ^ r) :=
   (isLefschetzPair_lefschetzOp e).iSupIndep_map_pow_lefschetzPrimitive k
 
-/-- **Hard Lefschetz for the exterior algebra.** With `n = Fintype.card κ` pairs, for `k ≤ n`,
-`Lⁿ⁻ᵏ` maps `⋀ᵏ W` bijectively onto `⋀²ⁿ⁻ᵏ W`. -/
+/-- **Hard Lefschetz for the exterior algebra.** Let `K` be a field of characteristic zero and `e` a
+basis of `W` indexed by `n = Fintype.card κ` pairs, with Lefschetz operators `L = lefschetzOp e` and
+`Λ = dualLefschetzOp e`. For `k ≤ n`, `Lⁿ⁻ᵏ` maps `⋀ᵏ W` bijectively onto `⋀²ⁿ⁻ᵏ W`. -/
 theorem bijOn_pow_lefschetzOp {k : ℕ} (hk : k ≤ Fintype.card κ) :
     Set.BijOn (lefschetzOp e ^ (Fintype.card κ - k)) (⋀[K]^k W : Set (ExteriorAlgebra K W))
       (⋀[K]^(2 * Fintype.card κ - k) W) := by
@@ -198,14 +212,17 @@ theorem bijOn_pow_lefschetzOp {k : ℕ} (hk : k ≤ Fintype.card κ) :
   rwa [exteriorGrade_natCast, show (k : ℤ) + 2 * ((Fintype.card κ - k : ℕ) : ℤ) =
     ((2 * Fintype.card κ - k : ℕ) : ℤ) by omega, exteriorGrade_natCast] at this
 
-/-- Primitive `k`-vectors vanish for `k > n`, with `n = Fintype.card κ`. -/
-theorem eq_zero_of_dualLefschetzOp_eq_zero {k : ℕ} (hk : Fintype.card κ < k)
+/-- Let `K` be a field of characteristic zero and `e` a basis of `W` indexed by `n = Fintype.card κ`
+pairs, with Lefschetz operators `L = lefschetzOp e` and `Λ = dualLefschetzOp e`. For `k > n`, a
+`k`-vector `x` with `Λ x = 0` is zero. (On the whole algebra `Λ` has a nonzero kernel.) -/
+theorem eq_zero_of_dualLefschetzOp_eq_zero_of_lt {k : ℕ} (hk : Fintype.card κ < k)
     {x : ExteriorAlgebra K W} (hx : x ∈ ⋀[K]^k W) (hΛ : dualLefschetzOp e x = 0) : x = 0 :=
   (isLefschetzPair_lefschetzOp e).eq_zero_of_mem_lefschetzPrimitive_of_lt (j := k)
     ⟨by simpa using hx, hΛ⟩ (by omega)
 
-/-- **Primitive vectors.** With `n = Fintype.card κ`, for `k ≤ n` and `α ∈ ⋀ᵏ W`, `Λ α = 0` if and
-only if `Lⁿ⁻ᵏ⁺¹ α = 0`. -/
+/-- **Primitive vectors.** Let `K` be a field of characteristic zero and `e` a basis of `W` indexed
+by `n = Fintype.card κ` pairs, with Lefschetz operators `L = lefschetzOp e` and
+`Λ = dualLefschetzOp e`. For `k ≤ n` and `α ∈ ⋀ᵏ W`, `Λ α = 0` if and only if `Lⁿ⁻ᵏ⁺¹ α = 0`. -/
 theorem dualLefschetzOp_eq_zero_iff_pow_lefschetzOp_eq_zero {k : ℕ} (hk : k ≤ Fintype.card κ)
     {x : ExteriorAlgebra K W} (hx : x ∈ ⋀[K]^k W) :
     dualLefschetzOp e x = 0 ↔ (lefschetzOp e ^ (Fintype.card κ - k + 1)) x = 0 := by

@@ -81,7 +81,7 @@ example {k : ℕ} (hk : k ≤ n) {x : ExteriorAlgebra K W} (hx : x ∈ ⋀[K]^k 
 
 example {k : ℕ} (hk : n < k) {x : ExteriorAlgebra K W} (hx : x ∈ ⋀[K]^k W)
     (hΛ : dualLefschetzOp e x = 0) : x = 0 :=
-  eq_zero_of_dualLefschetzOp_eq_zero e (by simpa using hk) hx hΛ
+  eq_zero_of_dualLefschetzOp_eq_zero_of_lt e (by simpa using hk) hx hΛ
 
 -- The exterior powers above the dimension vanish.
 example [FiniteDimensional K W] {k : ℕ} (hk : Module.finrank K W < k) : ⋀[K]^k W = ⊥ :=
