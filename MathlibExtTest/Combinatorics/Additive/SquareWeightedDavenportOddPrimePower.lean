@@ -39,11 +39,13 @@ example : ∀ x : ZMod 9, ∃ i : Fin 4, squareOrZero i = x ^ 2 := by decide
 example : ∀ a b c d : Fin 4, (a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0 ∨ d ≠ 0) →
     squareOrZero a + squareOrZero b + squareOrZero c * 3 + squareOrZero d * 3 ≠ 0 := by decide
 
+-- The representative 7 (the square of 4 modulo 9) is included, but 16 is out of range.
+example : 7 ∈ zmodWeightReps (squareSet 9) ∧ 16 ∉ zmodWeightReps (squareSet 9) :=
+  ⟨mem_zmodWeightReps.mpr ⟨by decide, mem_squareSet_iff.mpr ⟨by decide, 4, by decide⟩⟩,
+    fun h => (by decide : ¬ (16 : ℕ) < 9) (mem_zmodWeightReps.mp h).1⟩
+
 -- Client of the bound at the smallest odd prime and smallest positive even exponent.
-example :
-    weightedDavenport (open Classical in
-      (Finset.range (3 ^ 2)).filter fun a => (a : ZMod (3 ^ 2)) ∈ squareSet (3 ^ 2))
-      (ZMod (3 ^ 2)) ≤ 5 :=
+example : weightedDavenport (zmodWeightReps (squareSet (3 ^ 2))) (ZMod (3 ^ 2)) ≤ 5 :=
   weightedDavenport_squareSet_oddPrimePower_le_five 3 2 (by decide) ⟨1, rfl⟩ (by decide)
     ⟨1, rfl⟩
 
