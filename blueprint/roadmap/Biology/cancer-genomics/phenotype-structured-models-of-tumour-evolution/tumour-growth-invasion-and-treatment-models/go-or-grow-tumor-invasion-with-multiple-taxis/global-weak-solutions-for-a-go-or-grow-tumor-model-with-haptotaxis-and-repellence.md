@@ -14,9 +14,9 @@ with homogeneous Neumann conditions for all three components and initial data $(
 
 $$A=\max\Big\{\sup_{\varepsilon\in(0,1)}\|p_{0\varepsilon}\|_{L^\infty(\Omega)},\,1-\frac\lambda\mu,\,\frac\gamma\mu\Big\},\qquad L=\max\Big\{\sup_{\varepsilon\in(0,1)}\|v_{0\varepsilon}\|_{L^\infty(\Omega)},\,1\Big\},\qquad B=\max\Big\{\sup_{\varepsilon\in(0,1)}\int_\Omega m_{0\varepsilon},\,\frac{\lambda A|\Omega|}{\gamma}\Big\},$$
 
-which are finite by the convergence of the data and bound $p_\varepsilon\le A$, $v_\varepsilon\le L$ and $\int_\Omega m_\varepsilon(\cdot,t)\le B$ for all $t$ and $\varepsilon$. The diffusivity satisfies (3.5): $D\in C^3([0,\infty)^3)\cap W^{2,\infty}\big([0,\infty)\times[0,A]\times[0,L]\big)$ and $0<C_2\le D(m,p,v)\le C_1$ there.
+which are finite by the convergence of the data and bound $p_\varepsilon\le A$, $v_\varepsilon\le L$ and $\int_\Omega m_\varepsilon(\cdot,t)\le B$ for all $t$ and $\varepsilon$. Assumption (3.5) on the diffusivity: for any $A>0$ and $L>0$ there exist positive constants $C_1$, $C_2$ such that $D\in C^3([0,\infty)^3)\cap W^{2,\infty}\big([0,\infty)\times[0,A]\times[0,L]\big)$ and $0<C_2\le D(m,p,v)\le C_1$ for all $(m,p,v)\in[0,\infty)\times[0,A]\times[0,L]$.
 
-**Theorem.** Let (3.5) hold with $A$, $L$ as above. If the repellence sensitivity is small, $0<c_2<\dfrac{4\gamma C_2}{\mu A^2}$, there is a global weak solution, which moreover satisfies
+**Theorem.** Let (3.5) hold for all $A,L>0$, and let $C_2$ be its constant for $A$, $L$ as above. If the repellence sensitivity is small, $0<c_2<\dfrac{4\gamma C_2}{\mu A^2}$, there is a global weak solution, which moreover satisfies
 
 $$m\in L^\infty\big((0,\infty);L^1(\Omega)\big),\qquad p,v\in L^\infty\big(\Omega\times(0,\infty)\big),$$
 

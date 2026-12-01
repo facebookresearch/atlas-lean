@@ -12,7 +12,7 @@
 1. the overlap graph can be computed by reading sequentially $(3+6l)n$ records;
 2. the irreducible arcs (that is, the string graph) can then be extracted from $G_O$ while reading or writing at most $3\,|E(G_O)|\,\lceil d/M\rceil$ records, where $d$ is the maximum indegree of $G_S$ and $M$ is the number of records that fit in main memory.
 
-Both stages access disk only by sequential scans, matching the I/O cost of the best external-memory algorithms that build the BWT, suffix array and LCP indexes themselves.
+The first stage's I/O cost matches that of BCRext, the most efficient known external-memory construction of the BWT, generalized suffix array and LCP array; both stages access disk only by sequential scans.
 
 ## Expansion
 

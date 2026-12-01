@@ -22,7 +22,7 @@ $$r_{\gamma_1}=\frac{q}{k_1+\mu}\Big[\frac{r_Apk_1}{s}+\frac{(1-p)k_1}{i}\Big]+\
 
 if $r_Q>r_{\gamma_1}$, more quarantine raises $R_c$. The threshold $r_{\gamma_1}$ can be negative (the source's display asserts $r_{\gamma_1}>0$, which fails for some parameters), in which case quarantine raises $R_c$ for every $r_Q\ge 0$.
 
-*(4)* *(Isolation threshold.)* Analogously, isolation of symptomatic individuals lowers $R_c$ iff $r_J$ is below an explicit threshold $r_{\gamma_2}$.
+*(4)* *(Isolation threshold.)* $\partial R_c/\partial\gamma_2<0$, i.e. isolation of symptomatic individuals has a positive population-level impact, iff $r_J<r_{\gamma_2}$, where $r_{\gamma_2}=\dfrac{j}{\sigma_3+\mu}=\dfrac{\delta+\sigma_4+\mu}{\sigma_3+\mu}$; if $r_J>r_{\gamma_2}$, more isolation raises $R_c$.
 
 ## Expansion
 

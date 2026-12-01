@@ -27,7 +27,7 @@ Every positive initial condition ends up, with positive probability, at each of 
 
 *(3) Genericity.* The non-zero invasion rate condition is generic: for any $\delta>0$, perturbing the $f_i$ by at most $\delta$ in sup norm, with $g$ unchanged, yields a system for which every ergodic measure has non-zero invasion rates.
 
-Together with the rock–paper–scissors criterion and the one- and two-species classifications (exactly four outcomes for two species), the long-run behavior from positive initial conditions falls, up to relabeling species, into $10$ types. One type is extinction of all species; the other nine have at least one persisting species. Each type is determined by the signs of finitely many invasion rates.
+Together with the rock–paper–scissors criterion and the one- and two-species classifications (exactly four outcomes for two species), the long-run behavior from positive initial conditions falls, up to relabeling species, into $10$ types. One type is extinction of all species; the other nine have at least one persisting species. Each type is characterized by the invasion rates (their signs and, for rock–paper–scissors systems, the sign of $\lambda_1(\mu_2)\lambda_2(\mu_3)\lambda_3(\mu_1)+\lambda_1(\mu_3)\lambda_2(\mu_1)\lambda_3(\mu_2)$).
 
 ## Depends on
 

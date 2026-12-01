@@ -9,14 +9,14 @@ The initial data are nonnegative: $w(0)=w_0\ge0$, $u(x,0)=u_0(x)\ge0$ and $v(0)=
 **Theorem.**
 1. *(Well-posedness)* For $u_0\in C^1([0,x^*])$ there is a unique global solution, and $w,u,v$ are uniformly bounded.
 2. *(Extinction)* If $\alpha(0)<0$, all solutions converge to zero exponentially.
-3. *(Persistence)* If $\alpha(0)>0$ and $w(0)>0$, solutions with positive data stay bounded away from zero.
+3. *(Persistence)* If $\alpha(0)>0$, $w(0)>0$ and $u_0\in C^1([0,x^*])$, solutions with positive data stay bounded away from zero.
 4. *(Steady state)* A strictly positive steady state exists iff $\alpha(0)>0$, and it is unique.
 
 **Stability.** If $g=g(x)$ does not depend on $v$, linearization gives the delay-type characteristic equation
 
 $$\lambda^2+\mu\lambda=\mu\bar v\,\alpha'(\bar v)\,e^{-\tau\lambda},\qquad \tau=\int_0^{x^*}\frac{ds}{g(s)},$$
 
-and for $1<\tau\bar v|\alpha'(\bar v)|<\pi/2$ a Hopf bifurcation occurs at a single value $\mu_0>0$ of the mature-cell death rate $\mu$; for each integer $j\ge1$ with $\tau\bar v|\alpha'(\bar v)|>2j\pi+\pi/2$, a further bifurcation occurs for at least one $\mu_j>0$. For the rates inherited from the discrete compartment model, $g(x,v)=2\bigl[1-\frac{a(x)}{1+kv}\bigr]p(x)$ with self-renewal fraction $a(0)=a_w>\frac12$, the steady state is locally linearly stable when $g$ is independent of $x$ and $p$ is constant; a non-decreasing proliferation rate can destabilize it.
+and for $1<\tau\bar v|\alpha'(\bar v)|<\pi/2$ a Hopf bifurcation occurs at a single value $\mu_0>0$ of the mature-cell death rate $\mu$; for each integer $j\ge1$ with $\tau\bar v|\alpha'(\bar v)|>2j\pi+\pi/2$, a further bifurcation occurs for at least one $\mu_j>0$. For the rates inherited from the discrete compartment model, $g(x,v)=2\bigl[1-\frac{a(x)}{1+kv}\bigr]p(x)$ and $\alpha(v)=p_w\bigl(\frac{2a_w}{1+kv}-1\bigr)$ with $p_w=p(0)$ and $a_w=a(0)>\frac12$ (stem-cell self-renewal fraction $a_w/(1+kv)$), the steady state is locally linearly stable when $g$ is independent of $x$ and $p$ is constant; a non-decreasing proliferation rate can destabilize it.
 
 ## Expansion
 
