@@ -29,10 +29,12 @@ with `↿g` of class `Cⁿ` on `s × ℂ` and `g p` supported in a fixed compact
 For the Cauchy–Green transform `T` of `MathlibExt.Analysis.Complex.CauchyGreen` we prove:
 
 * `(p, z) ↦ T (g p) z` is `Cⁿ` on `s × ℂ` (`Complex.contDiffOn_cauchyGreenTransform_param`);
-* its real derivative in a direction `v ∈ P × ℂ` is the transform of the derivative of `↿g` in that
-  direction (`Complex.fderiv_cauchyGreenTransform_param_apply`), and the same holds for Wirtinger
+* if `↿g` is (jointly) `C¹` on `s × ℂ`, that is, if `n ≥ 1`, its real derivative in a direction
+  `v ∈ P × ℂ` is the transform of the derivative of `↿g` in that direction
+  (`Complex.fderiv_cauchyGreenTransform_param_apply`), and the same holds for Wirtinger
   derivatives along `v` when `P` is a complex normed space
-  (`Complex.barDerivAlong_cauchyGreenTransform_param`);
+  (`Complex.barDerivAlong_cauchyGreenTransform_param`); for `n = 0` the transform is only
+  continuous;
 * for `n ≥ 1` and `p ∈ s`, `∂(T (g p))/∂z̄ = g p` (`Complex.barDeriv_cauchyGreenTransform_param`).
 
 ## References
