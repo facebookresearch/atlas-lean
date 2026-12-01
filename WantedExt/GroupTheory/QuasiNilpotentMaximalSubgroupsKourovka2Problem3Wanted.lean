@@ -41,6 +41,4 @@ object.
 -/
 
 
-
-
 end MathlibExt.GroupTheory.QuasiNilpotentMaximalSubgroupsKourovka2Problem3Wanted
