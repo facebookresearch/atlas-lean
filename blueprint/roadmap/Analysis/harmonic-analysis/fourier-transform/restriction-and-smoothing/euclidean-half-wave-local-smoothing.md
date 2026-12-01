@@ -6,6 +6,8 @@ On $\mathbb R^n$ use $\widehat f(\xi)=\int e^{-i x\cdot\xi}f(x)\,dx$ and inverse
 
 The angular-frequency Fourier convention, Euclidean norm, actual inverse multiplier integrals, and the product of spatial volume with time volume restricted to the closed interval.
 
+- [Angular-frequency wave multipliers](endpoint-wave-estimates/angular-frequency-wave-multipliers.md)
+
 ## Proof depends on
 
 Frequency-localized local smoothing for the conic phase, summation over frequency bands with the positive loss, and the zero-loss $L^2$ estimate by Plancherel.
