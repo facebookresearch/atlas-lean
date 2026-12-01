@@ -18,12 +18,17 @@ import Mathlib.Tactic.Ring
 /-!
 # Moments and symmetry of the null law of the Wilcoxon signed-rank statistic
 
-The subsets `S` of `{1, …, n}` have sum `∑ j ∈ S, j`, and the null law of the signed-rank statistic
-is the law of this sum for a uniformly random subset. Adding or omitting one element `a` of a
-finite set changes the sum of a subset by `0` or `a`, which turns the mean and the variance of the
-sum into recurrences in the size of the ground set. Taking complements `S ↦ {1, …, n} \ S` is an
-involution of the subsets that sends the sum `t` to `n (n + 1) / 2 - t`, which is the symmetry of
-the law.
+For independent paired differences with continuous laws symmetric about `0` whose absolute values
+are ranked without ties, the signs are independent fair coins. The signed-rank statistic is then
+the sum `∑ j ∈ S, j` over the random subset `S` of `{1, …, n}` that collects the ranks of the
+positive differences, and `S` is uniform. That identification of the law of the statistic is a
+separate statement (`measureReal_signedRankStatistic_eq`) and is not proved here: this module
+proves only facts about finite subsets, for the uniform measure on all subsets of `{1, …, n}`.
+
+Adding or omitting one element `a` of a finite set changes the sum of a subset by `0` or `a`,
+which turns the mean and the variance of the sum into recurrences in the size of the ground set.
+Taking complements `S ↦ {1, …, n} \ S` is an involution of the subsets that sends the sum `t` to
+`n (n + 1) / 2 - t`, which is the symmetry of the counts `c_n(t)`.
 
 ## References
 
