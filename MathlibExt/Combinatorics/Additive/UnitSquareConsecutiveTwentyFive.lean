@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
-import Mathlib.Logic.Equiv.Fin.Basic
 import MathlibExt.Combinatorics.Additive.UnitSquareWeightsTwentyFive
 
 /-!
@@ -48,24 +47,31 @@ private theorem signed_block_three (S : Fin 3 → ZMod 5) :
   have heq : ![S 0, S 1, S 2] = S := by ext i; fin_cases i <;> rfl
   simpa only [condition, heq] using h (S 0) (S 1) (S 2)
 
-private abbrev triplesEquiv : Fin 3 × Fin 3 ≃ Fin 9 := finProdFinEquiv
-
 private def tripleIndex (b : Fin 3) : Fin 3 ↪ Fin 9 where
-  toFun i := triplesEquiv (b, i)
-  inj' _ _ h := congrArg Prod.snd (triplesEquiv.injective h)
+  toFun i := ⟨3 * b.val + i.val, by omega⟩
+  inj' i j h := by
+    have hv := congrArg Fin.val h
+    change 3 * b.val + i.val = 3 * b.val + j.val at hv
+    exact Fin.ext (by omega)
 
-private abbrev tripleOf (i : Fin 9) : Fin 3 := (triplesEquiv.symm i).1
+private def tripleOf (i : Fin 9) : Fin 3 := ⟨i.val / 3, by omega⟩
 
-private abbrev offsetOf (i : Fin 9) : Fin 3 := (triplesEquiv.symm i).2
+private def offsetOf (i : Fin 9) : Fin 3 := ⟨i.val % 3, by omega⟩
 
-private theorem tripleOf_tripleIndex (b i : Fin 3) : tripleOf (tripleIndex b i) = b :=
-  congrArg Prod.fst (triplesEquiv.symm_apply_apply (b, i))
+private theorem tripleOf_tripleIndex (b i : Fin 3) : tripleOf (tripleIndex b i) = b := by
+  apply Fin.ext
+  change (3 * b.val + i.val) / 3 = b.val
+  omega
 
-private theorem offsetOf_tripleIndex (b i : Fin 3) : offsetOf (tripleIndex b i) = i :=
-  congrArg Prod.snd (triplesEquiv.symm_apply_apply (b, i))
+private theorem offsetOf_tripleIndex (b i : Fin 3) : offsetOf (tripleIndex b i) = i := by
+  apply Fin.ext
+  change (3 * b.val + i.val) % 3 = i.val
+  omega
 
-private theorem tripleIndex_decompose (i : Fin 9) : tripleIndex (tripleOf i) (offsetOf i) = i :=
-  triplesEquiv.apply_symm_apply i
+private theorem tripleIndex_decompose (i : Fin 9) : tripleIndex (tripleOf i) (offsetOf i) = i := by
+  apply Fin.ext
+  change 3 * (i.val / 3) + i.val % 3 = i.val
+  omega
 
 private theorem map_Icc_tripleIndex (b s t : Fin 3) :
     (Icc s t).map (tripleIndex b) = Icc (tripleIndex b s) (tripleIndex b t) := by
@@ -73,22 +79,22 @@ private theorem map_Icc_tripleIndex (b s t : Fin 3) :
   simp only [mem_map, mem_Icc, Fin.le_def]
   constructor
   · rintro ⟨j, ⟨h₁, h₂⟩, rfl⟩
-    change s.val + 3 * b.val ≤ j.val + 3 * b.val ∧ j.val + 3 * b.val ≤ t.val + 3 * b.val
+    change 3 * b.val + s.val ≤ 3 * b.val + j.val ∧ 3 * b.val + j.val ≤ 3 * b.val + t.val
     omega
   · rintro ⟨h₁, h₂⟩
-    change s.val + 3 * b.val ≤ i.val at h₁
-    change i.val ≤ t.val + 3 * b.val at h₂
+    change 3 * b.val + s.val ≤ i.val at h₁
+    change i.val ≤ 3 * b.val + t.val at h₂
     refine ⟨⟨i.val - 3 * b.val, by omega⟩, ⟨?_, ?_⟩, ?_⟩
     · dsimp; omega
     · dsimp; omega
     · apply Fin.ext
-      change (i.val - 3 * b.val) + 3 * b.val = i.val
+      change 3 * b.val + (i.val - 3 * b.val) = i.val
       omega
 
 private theorem mem_Icc_triples (s t : Fin 3) (i : Fin 9) :
     i ∈ Icc (tripleIndex s 0) (tripleIndex t 2) ↔ tripleOf i ∈ Icc s t := by
   simp only [mem_Icc, Fin.le_def]
-  change 0 + 3 * s.val ≤ i.val ∧ i.val ≤ 2 + 3 * t.val ↔
+  change 3 * s.val + 0 ≤ i.val ∧ i.val ≤ 3 * t.val + 2 ↔
     s.val ≤ i.val / 3 ∧ i.val / 3 ≤ t.val
   omega
 
@@ -115,8 +121,8 @@ private theorem unitSquareWeightedBlock_nine (S : Fin 9 → ZMod 25) :
     obtain ⟨s, t, hst, b, hb⟩ :=
       signed_block_three (fun i => ((S (tripleIndex j i)).val / 5 : ℕ))
     have hle : tripleIndex j s ≤ tripleIndex j t := by
-      change s.val + 3 * j.val ≤ t.val + 3 * j.val
-      exact Nat.add_le_add_right hst _
+      change 3 * j.val + s.val ≤ 3 * j.val + t.val
+      exact Nat.add_le_add_left hst _
     refine hasConsecutiveWeightedZeroSumSubseq_iff.mpr ⟨_, _, hle,
       (exists_unitSquareWeightedSum_zero_twentyFive_iff _ S).mpr ?_⟩
     have hall : ∀ i ∈ Icc (tripleIndex j s) (tripleIndex j t), (ZMod.cast (S i) : ZMod 5) = 0 := by
@@ -133,7 +139,7 @@ private theorem unitSquareWeightedBlock_nine (S : Fin 9 → ZMod 25) :
     obtain ⟨s, t, hst, b, hb⟩ :=
       signed_block_three (fun j => ∑ i : Fin 3, (ZMod.cast (S (tripleIndex j i)) : ZMod 5))
     have hle : tripleIndex s 0 ≤ tripleIndex t 2 := by
-      change 0 + 3 * s.val ≤ 2 + 3 * t.val
+      change 3 * s.val + 0 ≤ 3 * t.val + 2
       have : s.val ≤ t.val := hst
       omega
     refine hasConsecutiveWeightedZeroSumSubseq_iff.mpr ⟨_, _, hle,
@@ -147,6 +153,98 @@ private theorem unitSquareWeightedBlock_nine (S : Fin 9 → ZMod 25) :
     simp only [ite_eq_right hnot]
     rw [sum_Icc_triples]
     simpa only [tripleOf_tripleIndex, mul_sum] using hb
+
+private theorem sum_signs_ne_zero_of_one_two {ι : Type*} [DecidableEq ι] (J : Finset ι)
+    (f : ι → ZMod 5) (x y : ι) (hxy : x ≠ y) (hmem : x ∈ J ∨ y ∈ J)
+    (hf : ∀ i ∈ J, f i = if i = x then 1 else if i = y then 2 else 0) (b : ι → Bool) :
+    (∑ i ∈ J, (if b i then (-1 : ZMod 5) else 1) * f i) ≠ 0 := by
+  let sign (i : ι) : ZMod 5 := if b i then -1 else 1
+  change (∑ i ∈ J, sign i * f i) ≠ 0
+  have hsum : (∑ i ∈ J, sign i * f i) =
+      (if x ∈ J then sign x else 0) + (if y ∈ J then sign y * 2 else 0) := by
+    calc
+      ∑ i ∈ J, sign i * f i = ∑ i ∈ J,
+          ((if i = x then sign x else 0) + (if i = y then sign y * 2 else 0)) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [hf i hi]
+        by_cases hix : i = x
+        · subst i
+          simp [hxy]
+        · by_cases hiy : i = y
+          · subst i
+            simp [hix]
+          · simp [hix, hiy]
+      _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq']
+  rw [hsum]
+  have h : ∀ p q r s : Bool, p = true ∨ q = true →
+      (if p then (if r then (-1 : ZMod 5) else 1) else 0) +
+        (if q then (if s then (-1 : ZMod 5) else 1) * 2 else 0) ≠ 0 := by decide
+  simpa only [decide_eq_true_eq, sign] using
+    h (decide (x ∈ J)) (decide (y ∈ J)) (b x) (b y) (by simpa only [decide_eq_true_eq] using hmem)
+
+/- An eight-term obstruction from separated pairs modulo $25$. Suppose the residues modulo
+$5$ of a sequence of length eight are $1$ at index $2$, $2$ at index $5$, and zero elsewhere
+(indices start at zero). If the quotients by $5$ at the other indices are three copies of
+$(1,2)$ modulo $5$, then the sequence has no unit-square-weighted consecutive zero sum. -/
+private theorem not_hasConsecutiveUnitSquareWeightedZeroSum_of_separated_pairs
+    (S : Fin 8 → ZMod 25)
+    (hred : ∀ i, (ZMod.cast (S i) : ZMod 5) = if i = 2 then 1 else if i = 5 then 2 else 0)
+    (hquot : ∀ i : Fin 8, i ≠ 2 → i ≠ 5 →
+      (((S i).val / 5 : ℕ) : ZMod 5) = ((i.val % 3 + 1 : ℕ) : ZMod 5)) :
+    ¬ HasConsecutiveWeightedZeroSumSubseq (unitSquareSet 25) S := by
+  rw [hasConsecutiveWeightedZeroSumSubseq_iff]
+  rintro ⟨s, t, hst, hw⟩
+  obtain ⟨b, hb⟩ := (exists_unitSquareWeightedSum_zero_twentyFive_iff _ _).mp hw
+  by_cases hu : (2 : Fin 8) ∈ Finset.Icc s t ∨ (5 : Fin 8) ∈ Finset.Icc s t
+  · have hn : ¬ ∀ j ∈ Finset.Icc s t, (ZMod.cast (S j) : ZMod 5) = 0 := by
+      intro hz
+      rcases hu with h₂ | h₅
+      · have h := hz 2 h₂
+        rw [hred, ite_eq_left rfl] at h
+        exact (by decide : (1 : ZMod 5) ≠ 0) h
+      · have h := hz 5 h₅
+        rw [hred, ite_eq_right (by decide : (5 : Fin 8) ≠ 2), ite_eq_left rfl] at h
+        exact (by decide : (2 : ZMod 5) ≠ 0) h
+    simp only [ite_eq_right hn] at hb
+    exact sum_signs_ne_zero_of_one_two _ _ 2 5 (by decide) hu (fun i _ => hred i) b hb
+  · have havoid (i : Fin 8) (hi : i ∈ Finset.Icc s t) : i ≠ 2 ∧ i ≠ 5 :=
+      ⟨fun h => hu (Or.inl (h ▸ hi)), fun h => hu (Or.inr (h ▸ hi))⟩
+    have hz (i : Fin 8) (hi : i ∈ Finset.Icc s t) : (ZMod.cast (S i) : ZMod 5) = 0 := by
+      obtain ⟨h₂, h₅⟩ := havoid i hi
+      rw [hred, ite_eq_right h₂, ite_eq_right h₅]
+    simp only [ite_eq_left hz] at hb
+    -- An interval avoiding both units lies in one of the three adjacent pairs.
+    have h₂ : ¬(s.val ≤ 2 ∧ 2 ≤ t.val) := fun h => hu (Or.inl (Finset.mem_Icc.mpr h))
+    have h₅ : ¬(s.val ≤ 5 ∧ 5 ≤ t.val) := fun h => hu (Or.inr (Finset.mem_Icc.mpr h))
+    let x : Fin 8 := ⟨3 * (s.val / 3), by omega⟩
+    let y : Fin 8 := ⟨3 * (s.val / 3) + 1, by omega⟩
+    have hxy : x ≠ y := by
+      intro heq
+      have hv := congrArg Fin.val heq
+      dsimp [x, y] at hv
+      omega
+    have hpair (i : Fin 8) (hi : i ∈ Finset.Icc s t) : i = x ∨ i = y := by
+      obtain ⟨hsi, hit⟩ := Finset.mem_Icc.mp hi
+      have hsiv : s.val ≤ i.val := hsi
+      have hitv : i.val ≤ t.val := hit
+      have hv : i.val = x.val ∨ i.val = y.val := by
+        dsimp [x, y]
+        omega
+      exact hv.imp Fin.ext Fin.ext
+    have hss : s ∈ Finset.Icc s t := Finset.mem_Icc.mpr ⟨le_rfl, hst⟩
+    have hmem : x ∈ Finset.Icc s t ∨ y ∈ Finset.Icc s t := by
+      rcases hpair s hss with hs | hs
+      · exact Or.inl (hs ▸ hss)
+      · exact Or.inr (hs ▸ hss)
+    refine sum_signs_ne_zero_of_one_two _ _ x y hxy hmem (fun i hi => ?_) b hb
+    have hₓ : x.val % 3 = 0 := by dsimp [x]; omega
+    have hᵧ : y.val % 3 = 1 := by dsimp [y]; omega
+    change (((S i).val / 5 : ℕ) : ZMod 5) = if i = x then 1 else if i = y then 2 else 0
+    rw [hquot i (havoid i hi).1 (havoid i hi).2]
+    rcases hpair i hi with rfl | rfl
+    · simp [hₓ]
+    · simp [hᵧ, hxy.symm]
 
 private def badEight : Fin 8 → ZMod 25 := ![5, 10, 1, 5, 10, 2, 5, 10]
 
