@@ -17,6 +17,10 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 The squared reconstruction criterion is an ordinary squared Frobenius norm after multiplying
 on both sides by the positive square roots of the kernels. Positive components are indexed by
 the rank of this transformed matrix, which can be smaller than the data rank for singular kernels.
+`exists_gmd` constructs these positive components and proves both equations of Proposition 1.
+`exists_gmd_of_le_rank` attains Equation 3 for any number of columns up to the ranks of both
+kernels, completing the two frames and assigning zero to any remaining components. Those extra
+columns need not satisfy Proposition 1.
 
 Source: Y. Wang, T. W. Randolph, A. Shojaie and J. Ma, *The generalized matrix decomposition
 biplot and its application to microbiome data*, mSystems 4 (2019), e00504-19, Equation 3,
@@ -39,11 +43,8 @@ variable {U : Matrix (Fin n) (Fin q) ℝ} {V : Matrix (Fin p) (Fin q) ℝ} {S : 
 noncomputable def weightedFrobSq (H : Matrix (Fin n) (Fin n) ℝ) (R : Matrix (Fin p) (Fin p) ℝ)
     (X : Matrix (Fin n) (Fin p) ℝ) : ℝ := (X * R * Xᵀ * H).trace
 
-private theorem real_transpose {B : Matrix (Fin n) (Fin n) ℝ} (h : B.IsHermitian) : Bᵀ = B :=
-  (conjTranspose_eq_transpose_of_trivial B).symm.trans h.eq
-
 private theorem sqrt_transpose (B : Matrix (Fin n) (Fin n) ℝ) : (CFC.sqrt B)ᵀ = CFC.sqrt B :=
-  real_transpose (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg B)).isHermitian
+  (nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg B)).isHermitian.isSymm
 
 private theorem trace_gram (Y : Matrix (Fin n) (Fin p) ℝ) : (Y * Yᵀ).trace = frobSq Y := by
   simp [trace, diag, Matrix.mul_apply, frobSq, pow_two]
@@ -145,7 +146,7 @@ private theorem cross_swap (hH : H.IsHermitian) (hR : R.IsHermitian)
     (X Y : Matrix (Fin n) (Fin p) ℝ) :
     (Y * R * Xᵀ * H).trace = (X * R * Yᵀ * H).trace := by
   rw [← trace_transpose (Y * R * Xᵀ * H)]
-  simp only [transpose_mul, transpose_transpose, real_transpose hH, real_transpose hR]
+  simp only [transpose_mul, transpose_transpose, hH.isSymm.eq, hR.isSymm.eq]
   rw [trace_mul_comm H]; simp only [Matrix.mul_assoc]
 
 private theorem gram_diagonal (hU : Uᵀ * H * U = 1) (hV : Vᵀ * R * V = 1) :
@@ -405,17 +406,18 @@ theorem reconstruction_rank_le (U : Matrix (Fin n) (Fin q) ℝ) (S : Fin q → �
     (V : Matrix (Fin p) (Fin q) ℝ) : (U * diagonal S * Vᵀ).rank ≤ q :=
   (rank_mul_le_left _ _).trans (by simpa using (U * diagonal S).rank_le_card_width)
 
-/-- At identity kernels the very same factors give the ordinary truncated SVD, with its exact
-Frobenius error, including in the presence of tied singular values. -/
+/-- At identity kernels the canonical factors give the ordinary truncated SVD, with its ordered
+positive singular values and its exact Frobenius error, including when singular values coincide. -/
 theorem identity_gmd (X : Matrix (Fin n) (Fin p) ℝ) (hq : q ≤ X.rank) :
     ∃ (U : Matrix (Fin n) (Fin q) ℝ) (S : Fin q → ℝ) (V : Matrix (Fin p) (Fin q) ℝ),
-      Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ U * diagonal S * Vᵀ = truncSVD X q ∧
+      Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧ S = componentValues X q ∧ (∀ k, 0 < S k) ∧ Antitone S ∧
+      U * diagonal S * Vᵀ = truncSVD X q ∧
       weightedFrobSq 1 1 (X - U * diagonal S * Vᵀ) = singularTailSq X q := by
   have hw (Y : Matrix (Fin n) (Fin p) ℝ) : whiten 1 1 Y = Y := by simp [whiten, CFC.sqrt_one]
   have hr : q ≤ (whiten 1 1 X).rank := (hw X).symm ▸ hq
-  have hf := (canonical_feasible PosSemidef.one PosSemidef.one hr).1
+  obtain ⟨hf, hs, ha⟩ := canonical_feasible PosSemidef.one PosSemidef.one hr
   refine ⟨_, componentValues (whiten 1 1 X) q, _, by simpa using hf.1, by simpa using hf.2.1,
-    ?_, ?_⟩
+    congrArg (componentValues · q) (hw X), hs, ha, ?_, ?_⟩
   · exact (hw _).symm.trans ((whiten_canonical hr).trans (congrArg (truncSVD · q) (hw X)))
   · exact (canonical_optimal PosSemidef.one PosSemidef.one hr).1.trans
       (congrArg (singularTailSq · q) (hw X))
@@ -540,9 +542,10 @@ theorem variableShares_partition (hH : H.PosSemidef) (hf : IsGMDFeasible H 1 U S
   rw [← sum_variable_energies (by simpa using hf.2.1), ← full_energy_eq_sum hH hf hr,
     div_self ht.ne']
 
-/-- Existence of a generalized matrix decomposition (Equation 3 and Proposition 1). The same
-ordered, positive factors attain the global rank bound and satisfy both duality equations and
-the left eigenvector equation. The effective-rank bound allows semidefinite kernels. -/
+/-- **Positive-component GMD (Equation 3 and Proposition 1).** Up to the effective rank, the
+same ordered, positive factors attain the global rank bound and satisfy both duality equations
+and the left eigenvector equation, even for semidefinite kernels. For extra zero components use
+`exists_gmd_of_le_rank`, which asserts attainment without those vector equations. -/
 theorem exists_gmd (hH : H.PosSemidef) (hR : R.PosSemidef) (hq : q ≤ (whiten H R X).rank) :
     ∃ (U : Matrix (Fin n) (Fin q) ℝ) (S : Fin q → ℝ) (V : Matrix (Fin p) (Fin q) ℝ),
       IsGMDFeasible H R U S V ∧ (∀ k, 0 < S k) ∧ Antitone S ∧
@@ -564,5 +567,147 @@ theorem canonical_explainedFraction {k : ℕ} (hH : H.PosSemidef) (hq : q ≤ (w
   exact explainedFraction_mem_Icc hk hH ht
     (residual_eq_sub_component_energy hH.isHermitian isHermitian_one
       (canonical_feasible hH PosSemidef.one hq).1 (canonical_duality hH PosSemidef.one hq).1)
+
+private theorem extend_orthonormal {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] {r : ℕ} (hr : r ≤ q) (hq : q ≤ Module.finrank ℝ E)
+    {v : Fin r → E} (hv : Orthonormal ℝ v) :
+    ∃ w : Fin q → E, Orthonormal ℝ w ∧ ∀ i, w (i.castLE hr) = v i := by
+  classical
+  let d := Module.finrank ℝ E
+  let s : Set (Fin d) := {i | i.val < r}
+  let f : Fin d → E := fun i ↦ if hi : i.val < r then v ⟨i, hi⟩ else 0
+  let e : s → Fin r := fun i ↦ ⟨i.val, i.property⟩
+  have he : Function.Injective e := fun _ _ h ↦
+    Subtype.ext (Fin.ext (congrArg (Fin.val (n := r)) h))
+  have hf : Orthonormal ℝ (s.domRestrict f) := by
+    convert hv.comp e he using 1
+    funext i
+    have hi : i.val.val < r := i.property
+    simp only [Set.domRestrict_apply, f, dite_eq_left hi, Function.comp_apply, e]
+  obtain ⟨b, hb⟩ := hf.exists_orthonormalBasis_extension_of_card_eq (Fintype.card_fin d).symm
+  refine ⟨fun i ↦ b (i.castLE hq), b.orthonormal.comp _ (Fin.castLE_injective hq), ?_⟩
+  intro i
+  change b ((i.castLE hr).castLE hq) = _
+  rw [hb _ (show ((i.castLE hr).castLE hq) ∈ s from i.isLt)]
+  simp [f, i.isLt]
+
+private theorem euclidean_range_rank (A : Matrix (Fin n) (Fin p) ℝ) :
+    Module.finrank ℝ (toEuclideanLin A).range = A.rank :=
+  (A.rank_eq_finrank_range_toLin (EuclideanSpace.basisFun _ ℝ).toBasis
+    (EuclideanSpace.basisFun _ ℝ).toBasis).symm
+
+private theorem extend_weighted_frame {r : ℕ} {F : Matrix (Fin n) (Fin r) ℝ}
+    (hH : H.PosSemidef) (hF : Fᵀ * H * F = 1) (hr : r ≤ q) (hq : q ≤ H.rank) :
+    ∃ G : Matrix (Fin n) (Fin q) ℝ, Gᵀ * H * G = 1 ∧ ∀ i, G.col (i.castLE hr) = F.col i := by
+  classical
+  let T := toEuclideanLin (CFC.sqrt H)
+  let W := T.range
+  let x (i : Fin r) := WithLp.toLp 2 (F.col i)
+  let v (i : Fin r) : W := ⟨T (x i), x i, rfl⟩
+  have hdim : q ≤ Module.finrank ℝ W := by
+    have hs := rank_transpose_mul_self (CFC.sqrt H)
+    rw [sqrt_transpose, CFC.sqrt_mul_sqrt_self H hH.nonneg] at hs
+    exact (hq.trans hs.le).trans (euclidean_range_rank _).ge
+  have hv : Orthonormal ℝ v := by
+    rw [orthonormal_iff_ite]
+    intro i j
+    change inner ℝ (T (x i)) (T (x j)) = _
+    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    rw [weighted_gram hH] at hF
+    change ((CFC.sqrt H * F)ᵀ * (CFC.sqrt H * F)) j i = _
+    simp only [hF, Matrix.one_apply, eq_comm]
+  obtain ⟨w, hw, hwv⟩ := extend_orthonormal hr hdim hv
+  choose y hy using fun i ↦ (w i).property
+  let g (i : Fin q) := if hi : i.val < r then x ⟨i, hi⟩ else y i
+  have hg (i : Fin q) : T (g i) = (w i).val := by
+    dsimp only [g]; split_ifs with hi
+    · exact congrArg Subtype.val (hwv ⟨i, hi⟩).symm
+    · exact hy i
+  let G : Matrix (Fin n) (Fin q) ℝ := of fun a i ↦ g i a
+  refine ⟨G, ?_, fun i ↦ ?_⟩
+  · rw [weighted_gram hH]
+    ext i j
+    have hij := orthonormal_iff_ite.mp hw j i
+    change inner ℝ (w j).val (w i).val = _ at hij
+    rw [← hg, ← hg, EuclideanSpace.inner_eq_star_dotProduct, star_trivial] at hij
+    change ((CFC.sqrt H * G)ᵀ * (CFC.sqrt H * G)) i j = _ at hij
+    simp only [hij, Matrix.one_apply, eq_comm]
+  · funext a
+    change (g (i.castLE hr)) a = _
+    simp [g, x, i.isLt]
+
+private theorem component_zero {A : Matrix (Fin n) (Fin p) ℝ} (k : ℕ) (hk : A.rank ≤ k) :
+    (toEuclideanLin A).singularValues k = 0 :=
+  (toEuclideanLin A).singularValues_eq_zero_iff_le_finrank_range.mpr
+    ((euclidean_range_rank A).le.trans hk)
+
+private theorem pad_reconstruction {r : ℕ} (hr : r ≤ q) (s : ℕ → ℝ)
+    (hzero : ∀ k : Fin q, r ≤ k.val → s k = 0)
+    {P : Matrix (Fin n) (Fin r) ℝ} {Q : Matrix (Fin p) (Fin r) ℝ}
+    (hu : ∀ k, U.col (k.castLE hr) = P.col k) (hv : ∀ k, V.col (k.castLE hr) = Q.col k) :
+    U * diagonal (fun k ↦ s k.val) * Vᵀ = P * diagonal (fun k ↦ s k.val) * Qᵀ := by
+  ext i j
+  rw [Matrix.mul_apply, Matrix.mul_apply (M := P * diagonal _) (N := Qᵀ)]
+  simp only [mul_diagonal, transpose_apply]
+  let f (k : Fin q) := U i k * s k * V j k
+  calc
+    _ = ∑ k ∈ Finset.univ.image (Fin.castLE hr), f k := by
+      apply (Finset.sum_subset (Finset.subset_univ _) ?_).symm
+      intro k _ hk
+      have hkr : r ≤ k.val := by
+        by_contra! h
+        exact hk (Finset.mem_image.mpr ⟨⟨k, h⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+      simp [hzero k hkr]
+    _ = _ := by
+      rw [Finset.sum_image (Fin.castLE_injective hr).injOn]
+      exact Finset.sum_congr rfl fun k _ ↦ by
+        change U.col (k.castLE hr) i * s k * V.col (k.castLE hr) j = _
+        rw [hu, hv]; rfl
+
+private theorem tail_min_rank (A : Matrix (Fin n) (Fin p) ℝ) (q : ℕ) :
+    singularTailSq A (min q A.rank) = singularTailSq A q := by
+  rcases le_total q A.rank with h | h
+  · rw [min_eq_left h]
+  rw [min_eq_right h, singularTailSq_eq_sum_Ico, singularTailSq_eq_sum_Ico]
+  have hz (k : ℕ) (hk : A.rank ≤ k) : ∑ j ∈ Finset.Ico k p, (toEuclideanLin A).singularValues j ^
+      2 = 0 := Finset.sum_eq_zero fun j hj ↦ by
+    rw [component_zero j (hk.trans (Finset.mem_Ico.mp hj).1), zero_pow (by decide : 2 ≠ 0)]
+  rw [hz _ le_rfl, hz _ h]
+
+/-- **Attainment of Equation 3, including zero components.** If both kernels have rank at least
+`q`, their weighted orthonormal frames can be completed to `q` columns. The first
+`min q (whiten H R X).rank` columns are the positive canonical factors; all additional columns
+have value zero and do not change their reconstruction. The ordered singular values and global
+rank bound therefore persist. Unlike `exists_gmd`, this theorem makes no assertion of the
+unweighted vector equations of Proposition 1 for the freely completed zero components. -/
+theorem exists_gmd_of_le_rank (hH : H.PosSemidef) (hR : R.PosSemidef) (hqH : q ≤ H.rank)
+    (hqR : q ≤ R.rank) (X : Matrix (Fin n) (Fin p) ℝ) :
+    ∃ (U : Matrix (Fin n) (Fin q) ℝ) (S : Fin q → ℝ) (V : Matrix (Fin p) (Fin q) ℝ),
+      IsGMDFeasible H R U S V ∧ Antitone S ∧ S = componentValues (whiten H R X) q ∧
+      weightedFrobSq H R (X - U * diagonal S * Vᵀ) = singularTailSq (whiten H R X) q ∧
+      ∀ M : Matrix (Fin n) (Fin p) ℝ, M.rank ≤ q →
+        weightedFrobSq H R (X - U * diagonal S * Vᵀ) ≤ weightedFrobSq H R (X - M) := by
+  let A := whiten H R X
+  let r := min q A.rank
+  have hr : r ≤ A.rank := min_le_right ..
+  have hrq : r ≤ q := min_le_left ..
+  have hf := (canonical_feasible hH hR hr).1
+  obtain ⟨U, hU, hu⟩ := extend_weighted_frame hH hf.1 hrq hqH
+  obtain ⟨V, hV, hv⟩ := extend_weighted_frame hR hf.2.1 hrq hqR
+  let T := toEuclideanLin A
+  have hz (k : Fin q) (hk : r ≤ k.val) : T.singularValues k = 0 := by
+    apply component_zero
+    dsimp [r] at hk
+    omega
+  have hpad := pad_reconstruction hrq T.singularValues hz hu hv
+  have he : weightedFrobSq H R (X - U * diagonal (componentValues A q) * Vᵀ) =
+      singularTailSq A q := by
+    rw [show U * diagonal (componentValues A q) * Vᵀ = _ from hpad]
+    exact (canonical_optimal hH hR hr).1.trans (tail_min_rank A q)
+  refine ⟨U, componentValues A q, V, ⟨hU, hV, fun k ↦ T.singularValues_nonneg k⟩,
+    fun _ _ hij ↦ T.singularValues_antitone hij, rfl, he, fun M hm ↦ ?_⟩
+  rw [he, weightedFrobSq_eq_frobSq_sqrt hH hR, Matrix.mul_sub, Matrix.sub_mul]
+  exact singularTailSq_le_frobSq_sub _ _ ((rank_mul_le_left _ _).trans ((rank_mul_le_right _
+    M).trans hm))
 
 end Matrix.GeneralizedMatrixDecomposition
