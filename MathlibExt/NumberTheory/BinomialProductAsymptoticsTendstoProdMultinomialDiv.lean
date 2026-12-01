@@ -748,8 +748,8 @@ tends to $F_k$.
 The divergent asymptotic expansion (4) of the source is not part of this statement.
 
 Source: Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients
-Revisited*, INTEGERS 24 (2024), Article A59, Theorem 1 (Kellner 2009, Theorems 12 and
-13). -/
+Revisited*, INTEGERS 24 (2024), Article A59, equation (2), p. 1; $F_k$ is given by Theorem 1,
+equation (3), p. 2 (Kellner 2009, Theorems 12 and 13). -/
 public theorem tendsto_prod_factorial_mul_div (k : ℕ) (hk : 1 ≤ k) :
     Tendsto (fun n : ℕ => (∏ ν ∈ Finset.Icc 1 n, ((k * ν).factorial : ℝ)) /
         (glaisherKinkelinConstant ^ k * (2 * Real.pi) ^ ((1 : ℝ) / 4) *
