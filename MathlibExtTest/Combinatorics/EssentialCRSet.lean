@@ -78,3 +78,37 @@ example : ¬ ∃ C : ℕ → Set Empty, ∀ n, IsCRSet (C n) := by
   obtain ⟨r, hr⟩ := isCRSet_iff_fintype.mp (hC 0) (Fin 0)
   obtain ⟨_, _, s, _⟩ := hr fun _ => Fin.elim0
   exact Empty.elim s
+
+-- Check all three terms of the progression (1, 2), including the upper endpoint.
+example :
+    (∀ i : ℕ, i ≤ 2 → (· + (2 : ℕ+))^[i] 1 ∈ ({1, 3, 5} : Set ℕ+)) ∧
+      ¬ (∀ i : ℕ, i ≤ 2 → (· + (2 : ℕ+))^[i] 1 ∈ ({1, 3} : Set ℕ+)) := by
+  constructor
+  · intro i hi
+    have h : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+    rcases h with rfl | rfl | rfl
+    · exact Or.inl (by decide)
+    · exact Or.inr (Or.inl (by decide))
+    · exact Or.inr (Or.inr (by decide))
+  · intro h
+    rcases h 2 (by decide) with h₂ | h₂
+    · exact (by decide : (5 : ℕ+) ≠ 1) h₂
+    · exact (by decide : (5 : ℕ+) ≠ 3) h₂
+
+-- The third terms of (1, 2) and (2, 1) are 5 and 4. The third term of (3, 3) is 9.
+example :
+    let p : ℕ+ × ℕ+ := (1, 2)
+    let q : ℕ+ × ℕ+ := (2, 1)
+    (· + (p + q).2)^[2] (p + q).1 = 9 ∧
+      (· + p.2)^[2] p.1 = 5 ∧ (· + q.2)^[2] q.1 = 4 ∧ (5 : ℕ+) + 4 = 9 := by
+  decide
+
+-- The constant sequence of full sets supplies a client fixture via explicit one-row witnesses.
+example : IsEssentialCRSet {p : ℕ+ × ℕ+ | ∀ i ≤ 2, (· + p.2)^[i] p.1 ∈ (Set.univ : Set ℕ+)} := by
+  have h : IsEssentialCRSet (Set.univ : Set ℕ+) := by
+    apply (isEssentialCRSet_iff_exists_decreasing_sequence _).mpr
+    refine ⟨fun _ => Set.univ, antitone_const, fun _ => Set.Subset.rfl,
+      fun _ _ _ => ⟨0, fun _ _ => Set.mem_univ _⟩, fun _ => isCRSet_iff_fintype.mpr ?_⟩
+    intro κ _
+    exact ⟨1, fun _ => ⟨{0}, Finset.singleton_nonempty _, 1, fun _ => Set.mem_univ _⟩⟩
+  exact h.arithmeticProgressions_pnat 2
