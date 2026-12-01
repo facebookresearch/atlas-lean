@@ -14,7 +14,9 @@ where $\mathrm{score}_{c}(i,j',i')$ replaces the last term by $W(i'+1, c)$ (empt
 
 **Lemma.** If $i'_1$ dominates $i'_2$ with respect to $(i,j',d_{j',j})$, then $\mathrm{score}(i,j',i'_1,j) \le \mathrm{score}(i,j',i'_2,j)$ for every $j$. Hence the minimum defining $K(i,j)$ may be restricted to candidates, maintained in lists $L_i(j', d_{j',j})$ while $j$ increases.
 
-The sparsified algorithm runs in $O(n^3 L)$ time instead of $O(n^4)$, where $L = \max_i \sum_{j', d} |L_i(j', d)| \le n$, and keeps $O(n^2)$ space by storing lists only for small stem lengths.
+The sparsified algorithm runs in $O(n^3 L)$ time instead of $O(n^4)$, where $L = \max_i \sum_{j', d} |L_i(j', d)|$ is the largest total size of the candidate lists of one $i$, and keeps $O(n^2)$ space by storing lists only for small stem lengths.
+
+**Remark (source slip).** The source's complexity analysis adds "Obviously, $L \le n$". This does not hold: in its pseudo-code the first $i'$ tested for a list $L_i(j', d)$ always enters it, and for $S = G^mC^m$ ($n = 2m$) and $i = 1$ every pair $(j', d)$ with $2 \le j' \le m$ and $1 \le d \le m - j' + 1$ occurs with a non-empty range of tested $i'$, so $L \ge m(m-1)/2$. No bound on $L$ in terms of $n$ is claimed here.
 
 ## Depends on
 
@@ -22,7 +24,7 @@ The sparsified algorithm runs in $O(n^3 L)$ time instead of $O(n^4)$, where $L =
 
 ## Expansion
 
-Add $W(i'_2 + 1, j - d_{j',j})$ to both sides of the domination inequality. The right side then contains $W(i'_1 + 1, i'_2) + W(i'_2 + 1, j - d_{j',j})$, which is at least $W(i'_1 + 1, j - d_{j',j})$ by the triangle inequality $W(x,y) + W(y+1,z) \ge W(x,z)$ (concatenating optimal substructures is a feasible structure on $x..z$). This is the same mechanism as sparsified pseudoknot-free folding, adapted so that dominance is decided once per $(i, j', d_{j',j})$ and reused for all $j$. Empirically the sparsified implementation is two to four times faster on realistic lengths, with the speedup growing roughly linearly in $n$.
+Add $W(i'_2 + 1, j - d_{j',j})$ to both sides of the domination inequality. The right side then contains $W(i'_1 + 1, i'_2) + W(i'_2 + 1, j - d_{j',j})$, which is at least $W(i'_1 + 1, j - d_{j',j})$ by the triangle inequality $W(x,y) + W(y+1,z) \ge W(x,z)$ (concatenating optimal substructures is a feasible structure on $x..z$; the source's proof of the lemma prints this inequality with $\le$, a slip, since $W$ is a minimum free energy and its own argument gives $\ge$). This is the same mechanism as sparsified pseudoknot-free folding, adapted so that dominance is decided once per $(i, j', d_{j',j})$ and reused for all $j$. Empirically the sparsified implementation is two to four times faster on realistic lengths, with the speedup growing roughly linearly in $n$.
 
 ## Sources
 

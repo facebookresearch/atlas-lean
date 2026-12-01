@@ -4,7 +4,9 @@
 
 $$P[1..m-1] = Q[0..m-2] \ \Longrightarrow\ h(P)[1..w-1] = h(Q)[0..w-2],$$
 
-i.e. $h$ maps edges of the order-$m$ de Bruijn graph to edges of the order-$w$ de Bruijn graph. For a text $T \in \Sigma^n$ with $n \ge m$, its hash $h(T) \in \{0,1\}^{n-m+w}$ is the unique string with $h(T)[i..i+w-1] = h(T[i..i+m-1])$ for $0 \le i \le n-m$ (well defined because consecutive fingerprints overlap consistently). A hash $h$ is Hamming-aware if there is a function $\phi$ such that every pattern within Hamming distance $k$ of $P$ has its fingerprint within the set $\{h(P) \oplus z : z \in Z(\phi(k))\}$ of small Hamming radius around $h(P)$.
+i.e. $h$ maps edges of the order-$m$ de Bruijn graph to edges of the order-$w$ de Bruijn graph. For a text $T \in \Sigma^n$ with $n \ge m$, its hash $h(T) \in \{0,1\}^{n-m+w}$ is the unique string with $h(T)[i..i+w-1] = h(T[i..i+m-1])$ for $0 \le i \le n-m$ (well defined because consecutive fingerprints overlap consistently). A hash $h$ is Hamming-aware if there exist a set $\mathcal Z(k) \subseteq \{0,1\}^w$ with $|\mathcal Z(k)| \in O(c^k w^k)$ for some constant $c$, and a binary operation $\phi : \{0,1\}^w \times \{0,1\}^w \to \{0,1\}^w$ computable in $O(w)$ time, such that for every $P \in \Sigma^m$
+
+$$\{h(P') : P' \in \Sigma^m,\ d_H(P,P') \le k\} \subseteq h(P)\,\phi\,\mathcal Z(k) = \{\phi(h(P), z) : z \in \mathcal Z(k)\}.$$
 
 **Lemma (pattern matching through hashes).** If $h$ is a de Bruijn hash function and $P \in \Sigma^m$ occurs in $T$ at position $i$, then $h(P)$ occurs in $h(T)$ at position $i$. The converse can fail (false positives), so candidate positions found in $h(T)$ must be verified against $T$.
 
@@ -14,7 +16,7 @@ $$h^{\oplus}_{BS}(P) = \bigoplus_{i=0}^{\lceil m/w\rceil - 2} \alpha\big(P[iw..i
 
 the XOR of the encodings of consecutive length-$w$ blocks, the last block aligned to the end of $P$.
 
-**Proposition.** $h^{\oplus}_{BS}$ is a de Bruijn hash function, it is invariant under C-to-T and G-to-A substitutions (so one index serves both converted strands), and it is Hamming-aware with
+**Proposition.** $h^{\oplus}_{BS}$ is a de Bruijn hash function, it is invariant under C-to-T and G-to-A substitutions (so one index serves both converted strands), and it is Hamming-aware; in particular
 
 $$d_H(P_1,P_2) \le k \ \Longrightarrow\ d_H\big(h^{\oplus}_{BS}(P_1),\,h^{\oplus}_{BS}(P_2)\big) \le 2k.$$
 

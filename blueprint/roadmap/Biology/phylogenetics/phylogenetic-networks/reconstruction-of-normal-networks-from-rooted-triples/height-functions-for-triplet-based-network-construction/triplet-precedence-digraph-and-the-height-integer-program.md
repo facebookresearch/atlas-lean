@@ -6,7 +6,7 @@ For an integer $s$, the integer program $\mathrm{IP}(\tau, s)$ asks for integer 
 
 $$\text{maximize } \sum_{ij} h(i,j) \quad \text{subject to} \quad h(i,k) - h(i,j) \ge 1, \quad h(j,k) - h(i,j) \ge 1 \quad \text{for every } ij|k \in \tau,$$
 
-the constraints being the inequalities that a tree or network height function must satisfy for its consistent triplets.
+the constraints being the inequalities that a tree's height function satisfies on the triplets consistent with the tree. They motivate the integer program for networks too, but a network's height function need not satisfy them: in the source's Figure 7 the triplet $ij|k$ is consistent with a network $N$ although $h_N(i,j) = h_N(i,k) = 3$.
 
 **Theorem 3.** $G_\tau$ is acyclic if and only if $\mathrm{IP}(\tau, s)$ is feasible for some integer $s$; in that case the minimum feasible $s$ is $\ell + 1$, where $\ell$ is the length of a longest path in $G_\tau$, and $h_{G_\tau}$ is feasible for $\mathrm{IP}(\tau, \ell + 1)$.
 

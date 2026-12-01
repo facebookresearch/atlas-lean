@@ -14,7 +14,7 @@ $$\sum_{j=1}^{p} \mathrm{weight}(M[i_j]) - \gamma\, r(S).$$
 
 **Lemma 7 (conditional lower bound).** For every constant $\epsilon > 0$ there is no algorithm solving Problem 4 in $O(|H|^{1-\epsilon} N + |H| N^{1-\epsilon})$ time unless SETH is false.
 
-The gap-sensitive variant (Problem 5), which also subtracts a gap cost between consecutive anchors, admits the same $O(|H| N \log(|H|N))$ algorithm and the same lower bound.
+**Problem 5 (gap-sensitive).** Find a chain maximizing $\sum_{j=1}^{p} \mathrm{weight}(M[i_j]) - \sum_{j=2}^{p} \mathrm{gap}(M[i_{j-1}], M[i_j]) - \gamma\, r(S)$, where $\mathrm{gap}$ is the gap function of Chandra and Jain (2023, Problem 2a) with the haplotype paths as path cover: for anchors $s \prec s'$, $\mathrm{gap}(s, s') = \mathrm{gap}_G(s, s') + (s'.c - s.d - 1)$, and $\mathrm{gap}_G(s, s')$ is the minimum over $h \in \mathrm{haps}(s.v)$ of $\mathrm{dist2begin}(\mu_h, h) - \mathrm{dist2begin}(s.v, h) + D(\mu_h, s'.v) + s'.x - s.y - 1$, where $\mu_h$ is the last vertex of $H_h$ in $R^-(s'.v)$, $\mathrm{dist2begin}(v, h)$ is the number of characters of $H_h$ before $v$, and $D$ is the shortest-path distance in characters. Problem 5 admits the same $O(|H| N \log(|H|N))$ algorithm (extending the algorithm of Lemma 6, Supplemental Note S1) and the same lower bound (extending the reduction of Lemma 7).
 
 ## Depends on
 
@@ -31,4 +31,5 @@ Let $C(i,h)$ be the best score of a chain ending with anchor $i$ on haplotype $h
 
 ## Sources
 
-- G. Chandra, D. Gibney, C. Jain, "Haplotype-aware sequence alignment to pangenome graphs", Genome Research 34(9) (2024) 1265–1275, Methods (Definitions 1–2, Problems 4–5, Lemmas 4–11), <https://doi.org/10.1101/gr.279143.124>, PMCID PMC11529843.
+- G. Chandra, D. Gibney, C. Jain, "Haplotype-aware sequence alignment to pangenome graphs", Genome Research 34(9) (2024) 1265–1275, Methods (Definitions 1–2, Problems 4–5, Lemmas 4–11 and the paragraph after the proof of Lemma 7) and Supplemental Note S1, <https://doi.org/10.1101/gr.279143.124>, PMCID PMC11529843.
+- G. Chandra, C. Jain, "Sequence to graph alignment using gap-sensitive co-linear chaining", Research in Computational Molecular Biology (RECOMB 2023), Springer (2023), 58–73, Section 3 (Problems 2a–2c), preprint <https://doi.org/10.1101/2022.08.29.505691>.

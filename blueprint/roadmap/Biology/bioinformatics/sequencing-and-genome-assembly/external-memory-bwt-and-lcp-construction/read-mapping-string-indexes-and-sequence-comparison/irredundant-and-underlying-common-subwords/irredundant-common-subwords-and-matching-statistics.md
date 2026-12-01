@@ -8,9 +8,9 @@ Since $I_{s_1, s_2}$ is a subset of the maximal common subwords, $|I_{s_1, s_2}|
 
 **Proposition 1.** The matching statistics $l_{s_1}(i)$ can be computed by combining only the irredundant common subwords of $s_1$ and $s_2$: superimposing, on every occurrence $k$ of every $w \in I_{s_1, s_2}$ in $s_1$, the score vector $l_w[j] = |w| - j + 1$, one has
 
-$$l_{s_1}(i) = \max\{ l_w[j] : w \in I_{s_1, s_2}, \ k + j = i, \ k \text{ an occurrence of } w \text{ in } s_1 \},$$
+$$l_{s_1}(i) = \max\{ l_w[j] : w \in I_{s_1, s_2}, \ k + j - 1 = i, \ k \text{ an occurrence of } w \text{ in } s_1 \},$$
 
-and the irredundant common subwords suffice. Moreover, no irredundant subword with an occurrence in $s_1$ that is not covered by other common subwords can be omitted.
+where $j = 1, \dots, |w|$ and $k$ is the 1-based start position of the occurrence (the source's proof prints the index condition as $k + j = i$, which is off by one under these conventions), and the irredundant common subwords suffice. Moreover, no irredundant subword with an occurrence in $s_1$ that is not covered by other common subwords can be omitted.
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@
 
 $$P_1(\hat\lambda) = \min_{T \in \mathcal T(N)} \sum_{e \in E(T)} w_e(\hat\lambda), \qquad P_2(\hat\lambda) = \sum_{e \in E(N)} w_e(\hat\lambda),$$
 
-where $\mathcal T(N)$ is the set of trees displayed by $N$. The edge-sum (hardwired) score is $\min_{\hat\lambda} P_2(\hat\lambda)$. If $N$ has $r$ reticulations, the root has out-degree two, every tree vertex has out-degree two and every reticulate vertex out-degree one, every edge has an endpoint that is a tree vertex, and every tree vertex has a child that is not reticulate, then deleting one incoming edge per reticulation and suppressing degree-two vertices yields exactly $2^r$ displayed trees on the full leaf set.
+where $\mathcal T(N)$ is the set of trees displayed by $N$. The edge-sum (hardwired) score is $\min_{\hat\lambda} P_2(\hat\lambda)$. If $N$ has $r$ reticulations, the root has out-degree two, every tree vertex has out-degree two and every reticulate vertex out-degree one, every edge has an endpoint that is a tree vertex, and every tree vertex has a child that is not reticulate, then each of the $2^r$ ways of deleting one incoming edge per reticulation and suppressing degree-two vertices yields a tree on the full leaf set, so $N$ displays at most $2^r$ trees.
 
 **Lower bound.** Run Sankoff's recursion in post-order over $N$, letting each reticulate vertex take two possibly different states, one for each incoming edge, and counting its subtree once: for each reticulate vertex $w$ designate one incoming edge. Then $S_v(i) = \sum_{w} \min_j \big(c_{ij} + S_w(j)\big) + \sum_{w'} \min_j c_{ij}$, where $w$ ranges over the children of $v$ that are not reticulate or are reached by their designated edge, and $w'$ over the reticulate children reached by their other incoming edge. Then
 

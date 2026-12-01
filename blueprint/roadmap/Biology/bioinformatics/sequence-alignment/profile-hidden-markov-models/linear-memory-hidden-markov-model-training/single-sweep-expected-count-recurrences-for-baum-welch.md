@@ -1,6 +1,6 @@
 # Single-sweep expected-count recurrences for Baum–Welch
 
-**Setting.** An HMM with states $1,\dots,N$, transition probabilities $a_{i,j}$, emission probabilities $b_m(o)$ over symbols $\gamma \in \{1,\dots,D\}$, observations $o_1,\dots,o_T$, and forward variables $\alpha_t(m) = \Pr(o_1,\dots,o_t, q_t = m)$; $Q_{\max}$ is the maximum in-degree of a state.
+**Setting.** An HMM with states $1,\dots,N$, transition probabilities $a_{i,j}$, emission probabilities $b_m(o)$ over symbols $\gamma \in \{1,\dots,D\}$, observations $o_1,\dots,o_T$, and forward variables $\alpha_t(m) = \Pr(o_1,\dots,o_t, q_t = m)$; $Q$ is the number of free transition parameters and $Q_{\max}$ the maximum out-degree of a state.
 
 **Transition counts.** Let $t_{i,j}(t,m)$ be the sum, over state paths emitting $o_1,\dots,o_t$ and ending in $m$, of the path probability weighted by the number of $i\to j$ transitions it uses. Then $t_{i,j}(1,m) = 0$ and
 
@@ -14,7 +14,7 @@ $$e_i(\gamma,t,m) = \alpha_t(m)\,\mathbf 1[i = m]\,\mathbf 1[\gamma = o_t] + \su
 
 $$\hat a_{i,j} = \frac{t^{\mathrm{END}}_{i,j}}{\sum_{j'\in\mathrm{out}(i)} t^{\mathrm{END}}_{i,j'}}, \qquad \hat b_i(\gamma) = \frac{e^{\mathrm{END}}_i(\gamma)}{\sum_{\gamma'} e^{\mathrm{END}}_i(\gamma')}.$$
 
-Only the previous time slice is needed, so memory is $O(NQ)$ for transitions and $O(NED)$ for emissions ($E$ states with free emissions), independent of $T$, at time cost $O(TNQQ_{\max})$ and $O(TNEDQ_{\max})$. The mirror-image backward sweep with scaled backward probabilities $\tilde\beta_t = d_t\beta_t$ yields the same estimates, since every scaled count is the true count times the same factor $D_1$, which cancels in each ratio, and it also gives the initial-state estimate $\hat\pi_i \propto \alpha_1(i)\beta_1(i)$.
+Only the previous time slice is needed, so memory is $O(NQ)$ for transitions and $O(NED)$ for emissions ($E$ states with free emissions), independent of $T$, at time cost $O(TNQQ_{\max})$ and $O(TNEDQ_{\max})$. The mirror-image backward sweep with scaled backward probabilities $\tilde\beta_t(m) = D_t\beta_t(m)$, where $D_t = 1/\sum_{i=1}^N \beta_t(i)$ is computed recursively as $D_t = d_t D_{t+1}$ with $d_t = 1/\sum_{i=1}^N \bar\beta_t(i)$ and $\bar\beta_t(m) = \sum_{j=1}^N a_{m,j} b_j(o_{t+1}) \tilde\beta_{t+1}(j)$ (so that $\tilde\beta_t = d_t\bar\beta_t$), yields the same estimates, since every scaled count is the true count times the same factor $D_1$, which cancels in each ratio, and it also gives the initial-state estimate $\hat\pi_i \propto \alpha_1(i)\beta_1(i)$.
 
 ## Depends on
 
