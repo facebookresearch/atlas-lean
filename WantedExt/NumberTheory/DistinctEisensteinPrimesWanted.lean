@@ -66,12 +66,14 @@ theorem_wanted sum_distinct_of_doubling_seq_real
     ∀ m, a < m → ∃ S : Finset (ℕ × ℕ), ↑S ⊆ H ∧ ∑ z ∈ S, z = (m, b)
 
 /-- **Corollary 1**: the same with the roles of the
-coordinates exchanged: if `H ⊆ E` contains `y₁ω, y₂ω, …`
-for distinct positive integers `y_n` with
-`y_{n+1} ≤ 2 y_n`, and, for fixed `a`, every `a + mω`
-with `b < m ≤ b + y₁` is a sum of distinct elements of
-`H \ Y`, then so is every `a + mω` with `m > b`, as a
-sum of distinct elements of `H`.
+coordinates exchanged: let `H ⊆ E` contain `y₁ω, y₂ω, …`
+(the pairs `(0, y_n)`) for distinct positive integers
+`y_n` with `y_{n+1} ≤ 2 y_n`, and let `Y` be the set of
+these `y_nω`. If, for fixed `a`, every `a + mω` with
+`b < m ≤ b + y₁` is a sum of distinct elements of
+`H \ Y`, then every `a + mω` with `m > b` is a sum of
+distinct elements of `H`. The sequence is indexed from
+`0` (`y 0 = y₁`).
 
 Source: Elchin Hasanalizade, "Sums of Distinct
 Eisenstein Primes", INTEGERS 24 (2024), Article A57,
