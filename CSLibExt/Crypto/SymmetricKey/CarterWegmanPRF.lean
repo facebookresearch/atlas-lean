@@ -23,14 +23,18 @@ Theorem 7.9, which replaces `F` by a truly random function at the cost of a PRF 
 
 * The transcript wrapper `OracleComp.withLog` and eager sampling with transcripts
   (`OracleComp.map_evalLog_eq_runTape`, both in `CSLibExt.Crypto.Framework.Oracle`) turn the
-  forger's run against fresh uniform randomness per query, as `evalLog` runs it, into a run on
-  a uniform tape `Fin q → Rnd` drawn up front (`OracleComp.runTape`): the uniform tape is what
-  a PRF adversary with finite uniform coins can carry.
+  run of a forger making at most `q` queries on every path against fresh uniform randomness
+  per query, as `evalLog` runs it, into a run on a uniform tape `Fin q → Rnd` drawn up front
+  (`OracleComp.runTape`): the uniform tape is what a PRF adversary with finite uniform coins
+  can carry.
 * `CarterWegman.carterWegman H F`: the MAC, with `CarterWegman.carterWegman_correct`.
 * `CarterWegman.prfReduction H Q forge` is the PRF adversary `B_F` of the proof. With coins
   `(k₁, s, ρ)` it runs the forger on `s`, answers the `i`-th tagging query `m` with
-  `(ρᵢ, H(k₁, m) + O(ρᵢ))` by querying its oracle `O` at `ρᵢ`, and checks the forgery with one
-  more query. It makes at most `Q + 1` queries (`CarterWegman.isQueryBounded_prfReduction`).
+  `(ρᵢ, H(k₁, m) + O(ρᵢ))` by querying its oracle `O` at `ρᵢ`. One oracle query is made per
+  answered tagging query. If the forger returns a candidate within budget, one further query
+  checks it; if it requests another tag after the tape is exhausted, the reduction returns
+  `false` without that check. It makes at most `Q + 1` queries
+  (`CarterWegman.isQueryBounded_prfReduction`).
 * `CarterWegman.macStrongGame_carterWegman_eq_prfReal`: for a forger with uniform coins and at
   most `Q` tagging queries, the strong forgery experiment is the real world of the PRF experiment
   for `B_F` (Game 0 of the proof, equation (7.25)).
@@ -124,10 +128,11 @@ private theorem isQueryBounded_simTape_aux {KH M R T : Type*} [DecidableEq M] [D
       exact ih _ _
 
 /-- **`B_F` makes at most `Q + 1` queries**: for every forger, the PRF adversary makes one
-query per tagging query answered from its `Q` randomizers and one to check the forgery. The
-query count is the only cost the framework measures: `OracleComp` has no running time, so
-Boneh and Shoup's requirement that the reduction be an elementary wrapper is rendered by this
-bound and the form of the reduction. -/
+oracle query per answered tagging query. If the forger returns a candidate within budget,
+one further query checks it; if it requests another tag after the tape is exhausted, the
+reduction returns `false` without that check. The query count is the only cost the framework
+measures: `OracleComp` has no running time, so Boneh and Shoup's requirement that the
+reduction be an elementary wrapper is rendered by this bound and the form of the reduction. -/
 theorem isQueryBounded_prfReduction {KH M R T S : Type*} [DecidableEq M] [DecidableEq R]
     [Add T] [DecidableEq T] (H : KH → M → T) (Q : ℕ)
     (forge : S → OracleComp M (R × T) (M × (R × T))) (ω : KH × S × (Fin Q → R)) :
