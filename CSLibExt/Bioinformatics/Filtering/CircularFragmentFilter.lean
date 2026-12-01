@@ -82,27 +82,42 @@ variable {α : Type*}
 
 /-- **The doubled pattern.** For a pattern $x = x[0..m-1]$ (a list over $\alpha$), the doubled
 pattern is $x' = x[0..m-1]\,x[0..m-2]$: the pattern followed by itself without its last symbol.
-It has length $2m - 1$ when $m \ge 1$, and is empty when $x$ is. -/
+It has length $2m - 1$ when $m \ge 1$, and is empty when $x$ is.
+
+Source: C. Barton, C. S. Iliopoulos, S. P. Pissis, "Fast algorithms for approximate circular
+string matching", Algorithms for Molecular Biology 9 (2014) 9, Fact 1. -/
 def doubledPattern (x : List α) : List α :=
   x ++ x.dropLast
 
 /-- **Evenly spread cut points.** For natural numbers $m$, $k$ and $i$, the $i$-th cut point of
 the partition of a string of length $2m - 1$ into $2k + 4$ consecutive fragments is
-$c_i = \lfloor i(2m-1)/(2k+4) \rfloor$, where $2m - 1$ is read as $0$ when $m = 0$. -/
+$c_i = \lfloor i(2m-1)/(2k+4) \rfloor$, where $2m - 1$ is read as $0$ when $m = 0$. For
+$i < 2k + 4$ the fragment between $c_i$ and $c_{i+1}$ has length $\lfloor (2m-1)/(2k+4) \rfloor$ or
+$\lceil (2m-1)/(2k+4) \rceil$, the two lengths of the partition in the source's Lemma 3, which
+does not fix their order.
+
+Source: C. Barton, C. S. Iliopoulos, S. P. Pissis, "Fast algorithms for approximate circular
+string matching", Algorithms for Molecular Biology 9 (2014) 9, Lemma 3. -/
 def cutPoint (m k i : ℕ) : ℕ :=
   i * (2 * m - 1) / (2 * k + 4)
 
 /-- **The fragments of the doubled pattern.** For a pattern $x$ of length $m$ and natural numbers
 $k$ and $i < 2k + 4$, the $i$-th fragment is the factor $x'[c_i..c_{i+1}-1]$ of the doubled
 pattern $x'$ between the evenly spread cut points $c_i = \lfloor i(2m-1)/(2k+4) \rfloor$ and
-$c_{i+1}$. The fragments with $i \ge 2k + 4$ are empty. -/
+$c_{i+1}$. The fragments with $i \ge 2k + 4$ are empty.
+
+Source: C. Barton, C. S. Iliopoulos, S. P. Pissis, "Fast algorithms for approximate circular
+string matching", Algorithms for Molecular Biology 9 (2014) 9, Lemma 3. -/
 def fragment (x : List α) (k i : ℕ) : List α :=
   ((doubledPattern x).drop (cutPoint x.length k i)).take
     (cutPoint x.length k (i + 1) - cutPoint x.length k i)
 
 /-- **Strings within Hamming distance $k$.** For a natural number $k$ and strings $u$ and $v$ over
 $\alpha$, $u \equiv_k v$ when $u$ and $v$ have the same length and their Hamming distance, the
-number of positions at which they differ, is at most $k$. -/
+number of positions at which they differ, is at most $k$.
+
+Source: C. Barton, C. S. Iliopoulos, S. P. Pissis, "Fast algorithms for approximate circular
+string matching", Algorithms for Molecular Biology 9 (2014) 9, Background. -/
 def HammingLE [DecidableEq α] (k : ℕ) (u v : List α) : Prop :=
   ∃ h : u.length = v.length, hammingDist u.get (v.get ∘ Fin.cast h) ≤ k
 
@@ -112,7 +127,10 @@ instance [DecidableEq α] (k : ℕ) (u v : List α) : Decidable (HammingLE k u v
 /-- **Fragment hits.** For a pattern $x$, a natural number $k$ and a text $t$, the number of pairs
 $(i, q)$ with $0 \le i < 2k + 4$ and $0 \le q \le |t|$ such that the $i$-th fragment
 $x'[c_i..c_{i+1}-1]$ of $x$ occurs in $t$ at position $q$, that is, is a prefix of
-$t[q..|t|-1]$. -/
+$t[q..|t|-1]$.
+
+Source: C. Barton, C. S. Iliopoulos, S. P. Pissis, "Fast algorithms for approximate circular
+string matching", Algorithms for Molecular Biology 9 (2014) 9, proof of Theorem 2. -/
 def fragmentHits [DecidableEq α] (x : List α) (k : ℕ) (t : List α) : ℕ :=
   ∑ i ∈ range (2 * k + 4), #{q ∈ range (t.length + 1) | fragment x k i <+: t.drop q}
 

@@ -26,7 +26,8 @@ helper lemmas and the main theorem instantiated.
 
 @[expose] public section
 
-open Finset Cslib.Algorithms.Lean.StringMatching Cslib.Bioinformatics.Filtering.CircularFragmentFilter
+open Finset Cslib.Algorithms.Lean.StringMatching
+open Cslib.Bioinformatics.Filtering.CircularFragmentFilter
 
 namespace CSLibExtTest.Bioinformatics.Filtering.CircularFragmentFilter
 
