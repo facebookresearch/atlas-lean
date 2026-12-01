@@ -86,7 +86,7 @@ example : ((![1, 0, 0] : Fin 3 → ℝ) ᵥ* transientFine ^ 3) ᵥ* membership 
 
 example : invariantCompression fine weights membership ∈ Matrix.rowStochastic ℝ (Fin 2) := by
   refine invariantCompression_mem_rowStochastic weights_posDef membership_injective
-    intertwines fine_stochastic membership_one ?_
+    (one_vecMul_of_mem_rowStochastic fine_stochastic) membership_one ?_
   rw [invariantCompression_eq_of_mul_eq weights_posDef membership_injective intertwines]
   intro i j
   fin_cases i <;> fin_cases j <;> norm_num [coarse]
@@ -134,11 +134,40 @@ private theorem coarse_stochastic : coarse ∈ Matrix.rowStochastic ℝ (Fin 2) 
 example : invariantCompression coarse 1 mixed *ᵥ 1 = 1 ∧
     invariantCompression coarse 1 mixed ∉ Matrix.rowStochastic ℝ (Fin 2) := by
   constructor
-  · exact invariantCompression_mulVec_one Matrix.PosDef.one mixed_injective signed_intertwines
-      coarse_stochastic mixed_one
+  · exact invariantCompression_mulVec_one Matrix.PosDef.one mixed_injective
+      (one_vecMul_of_mem_rowStochastic coarse_stochastic) mixed_one
   · rw [invariantCompression_eq_of_mul_eq Matrix.PosDef.one mixed_injective signed_intertwines]
     intro h
     have h₁₁ := Matrix.nonneg_of_mem_rowStochastic h (i := 1) (j := 1)
     norm_num [signedCoarse] at h₁₁
+
+-- The span of this membership matrix is not invariant under `fine`, but row sums survive.
+private noncomputable def nonInvariantMembership : Matrix (Fin 3) (Fin 2) ℝ :=
+  !![1, 0; 1 / 2, 1 / 2; 0, 1]
+
+private theorem nonInvariantMembership_injective :
+    Function.Injective nonInvariantMembership.mulVec := by
+  intro x y h
+  funext i
+  fin_cases i
+  · simpa [nonInvariantMembership, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] using
+      congrFun h (0 : Fin 3)
+  · simpa [nonInvariantMembership, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] using
+      congrFun h (2 : Fin 3)
+
+example : (¬ ∃ Λ, fine * nonInvariantMembership = nonInvariantMembership * Λ) ∧
+    invariantCompression fine 1 nonInvariantMembership *ᵥ 1 = 1 := by
+  constructor
+  · rintro ⟨Λ, h⟩
+    have h₀ := congrFun (congrFun h (0 : Fin 3)) (0 : Fin 2)
+    have h₁ := congrFun (congrFun h (1 : Fin 3)) (0 : Fin 2)
+    have h₂ := congrFun (congrFun h (2 : Fin 3)) (0 : Fin 2)
+    norm_num [fine, nonInvariantMembership, Matrix.mul_apply, Fin.sum_univ_succ] at h₀ h₁ h₂
+    linarith only [h₀, h₁, h₂]
+  · apply invariantCompression_mulVec_one Matrix.PosDef.one nonInvariantMembership_injective
+      (one_vecMul_of_mem_rowStochastic fine_stochastic)
+    funext i
+    fin_cases i <;>
+      norm_num [nonInvariantMembership, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
 
 end InvariantCompressionTest
