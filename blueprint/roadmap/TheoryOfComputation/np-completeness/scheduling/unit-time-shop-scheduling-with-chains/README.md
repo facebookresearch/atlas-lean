@@ -5,6 +5,8 @@
 - [Well-formed instances of unit-time shop problems with chains](well-formed.md)
 - [Feasible instances of THREE-MACHINE UNIT-TIME FLOW SHOP WITH CHAINS, MINIMIZING LATE JOBS](f3-unit-chains-late-jobs-feasible.md)
 - [THREE-MACHINE UNIT-TIME FLOW SHOP WITH CHAINS, MINIMIZING LATE JOBS as a decision problem](f3-unit-chains-late-jobs-dec.md)
+- [FLOW SHOP `F3|p_ij=1;chains|ΣU_i` belongs to NP](f3-unit-chains-late-jobs-mem-np.md)
+- [SAT reduces to FLOW SHOP `F3|p_ij=1;chains|ΣU_i`](sat-dec-poly-many-one-red-f3-unit-chains.md)
 - [THREE-MACHINE UNIT-TIME FLOW SHOP WITH CHAINS, MINIMIZING LATE JOBS is NP-complete](f3-unit-chains-late-jobs-np-complete.md)
 - [Feasible instances of TWO-MACHINE UNIT-TIME OPEN SHOP WITH CHAINS, MINIMIZING LATE JOBS](o2-unit-chains-late-jobs-feasible.md)
 - [TWO-MACHINE UNIT-TIME OPEN SHOP WITH CHAINS, MINIMIZING LATE JOBS as a decision problem](o2-unit-chains-late-jobs-dec.md)
