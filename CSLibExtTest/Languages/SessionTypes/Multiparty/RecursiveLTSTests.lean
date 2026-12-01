@@ -10,13 +10,13 @@ module
 public import CSLibExt.Languages.SessionTypes.Multiparty.RecursiveLTS
 
 /-!
-# Synchronous LTS of guarded recursive global types: statement-stage fixtures
+# Synchronous LTS of guarded recursive global types: fixtures
 
 Kernel-checked constructor derivations and `cases` refutations over four roles, two payload
 sorts and two labels: a repeating loop steps by its message back to itself and not to its
 one-step unfolding; a later interaction of a prefix's sender does not step before the prefix,
 with or without recursion; choice congruence needs the same label in every branch; an empty
-choice has no step; and the loop has a three-step trace.
+choice has no step; and the loop has a three-step trace. Further fixtures use each theorem.
 -/
 
 @[expose] public section
@@ -72,9 +72,9 @@ def equal : Glob :=
 /-- `p→q{}`. -/
 def empty : Glob := .choice .p .q .nil
 
-/-! ## T24b: a recursion binder has no label of its own -/
+/-! ## A recursion binder has no label of its own -/
 
-/-- T24b: the loop steps by `p→q:U` to itself, and not to its one-step unfolding
+/-- The loop steps by `p→q:U` to itself, and not to its one-step unfolding
 `p→q:U.loop`. -/
 example : RecGlobalType.Step loop (.msg .p .q .U) loop ∧
     ¬ RecGlobalType.Step loop (.msg .p .q .U) (.msg .p .q .U loop) := by
@@ -84,9 +84,9 @@ example : RecGlobalType.Step loop (.msg .p .q .U) loop ∧
     cases h
     contradiction
 
-/-! ## T26: a prefix's sender cannot act ahead of the prefix -/
+/-! ## A prefix's sender cannot act ahead of the prefix -/
 
-/-- T26a: in `p→q:U.p→r:V.end` the prefix steps, then `p→r:V`; `p→r:V` shares the sender `p`
+/-- In `p→q:U.p→r:V.end` the prefix steps, then `p→r:V`; `p→r:V` shares the sender `p`
 with the prefix and has no first step. -/
 example : RecGlobalType.Step twoMsg (.msg .p .q .U) (.msg .p .r .V .end) ∧
     RecGlobalType.Step (.msg .p .r .V .end : Glob) (.msg .p .r .V) .end ∧
@@ -96,7 +96,7 @@ example : RecGlobalType.Step twoMsg (.msg .p .q .U) (.msg .p .r .V .end) ∧
   cases h
   contradiction
 
-/-- T26b: the same under recursion: `μt.p→q:U.p→r:V.t` steps by `p→q:U` and has no first
+/-- The same under recursion: `μt.p→q:U.p→r:V.t` steps by `p→q:U` and has no first
 `p→r:V` step. -/
 example : RecGlobalType.Step twoMsgLoop (.msg .p .q .U) (.msg .p .r .V twoMsgLoop) ∧
     ¬ ∃ G', RecGlobalType.Step twoMsgLoop (.msg .p .r .V) G' := by
@@ -107,9 +107,9 @@ example : RecGlobalType.Step twoMsgLoop (.msg .p .q .U) (.msg .p .r .V twoMsgLoo
     cases h
     contradiction
 
-/-! ## T27: choice congruence -/
+/-! ## Choice congruence -/
 
-/-- T27a: choice congruence needs the same label in every branch: `r→s{a:p→q:U.end,
+/-- Choice congruence needs the same label in every branch: `r→s{a:p→q:U.end,
 b:p→q:V.end}` has no `p→q:U` step, while `r→s{a:p→q:U.end, b:p→q:U.end}` has one. -/
 example : RecGlobalType.Step equal (.msg .p .q .U)
       (.choice .r .s (.cons .a .end (.cons .b .end .nil))) ∧
@@ -127,27 +127,27 @@ example : RecGlobalType.Step equal (.msg .p .q .U)
           cases h with
           | msgCongr h => cases h
 
-/-- T27b: the empty choice `p→q{}` has no step, for any label. -/
+/-- The empty choice `p→q{}` has no step, for any label. -/
 example : ¬ ∃ (ℓ : Lbl) (G' : Glob), RecGlobalType.Step empty ℓ G' := by
   rintro ⟨ℓ, G', h⟩
   cases h with
   | choice h => cases h
   | choiceCongr => contradiction
 
-/-! ## T28a: a three-step trace -/
+/-! ## A three-step trace -/
 
-/-- T28a: the loop has a three-step trace by `p→q:U` back to itself. -/
+/-- The loop has a three-step trace by `p→q:U` back to itself. -/
 example : RecGlobalType.lts.MTr loop [.msg .p .q .U, .msg .p .q .U, .msg .p .q .U] loop := by
   have h : RecGlobalType.lts.Tr loop (.msg .p .q .U) loop := .mu .msg
   exact .stepL h (.stepL h (.stepL h .refl))
 
-/-! ## FINAL fixtures
+/-! ## Fixtures for the theorems
 
-Fixtures that use the proved theorems, one or more for each: no step by induction on
-derivations (T17b, T17c), a prefix's receiver acting ahead (T26c), traces of every length
-(T28b), transport along regular-tree equality (T24c, T24d), local uniqueness (LU1),
-projection soundness on the loop and on a three-party loop (T6b, T22b), preservation of
-well-formedness (T22c), and F5 on the native two-buyer protocol (F5a-F5c). -/
+Fixtures that use the theorems, one or more for each: no step, by induction on derivations; a
+prefix's receiver acting ahead; traces of every length; transport along regular-tree
+equality; local determinism and uniqueness; projection soundness on the loop, for a given
+projection, and on a three-party loop; preservation of well-formedness; and agreement with
+finite steps on the native two-buyer protocol. -/
 
 /-- Local types of the examples. -/
 abbrev Loc := RecLocalType Role Pay Lab
@@ -155,8 +155,9 @@ abbrev Loc := RecLocalType Role Pay Lab
 /-- `E = μt.p→q{a:t, b:r→s:U.end}`. -/
 def E : Glob := .mu (.choice .p .q (.cons .a (.var 0) (.cons .b (.msg .r .s .U .end) .nil)))
 
-/-- T17b: `E` has no `r→s:U` step: in branch `b` that step needs one in branch `a`, which is
-`E` again, and derivations are finite. -/
+/-- `E` has no `r→s:U` step. Branch `b` can take that step on its own, but the enclosing
+choice takes it only if branch `a`, which is `E` again, takes it too, and derivations are
+finite. -/
 example : ¬ ∃ G', RecGlobalType.Step E (.msg .r .s .U) G' := by
   rintro ⟨G', h⟩
   refine RecGlobalType.Step.rec
@@ -183,7 +184,7 @@ example : ¬ ∃ G', RecGlobalType.Step E (.msg .r .s .U) G' := by
     cases h
     exact ih (Or.inl rfl) hl
 
-/-- T17c: the unguarded binder `μt.t` has no step: its only rule, the recursion rule, needs a
+/-- The unguarded binder `μt.t` has no step: its only rule, the recursion rule, needs a
 step of its one-step unfolding, which is itself. -/
 example : ¬ ∃ (ℓ : Lbl) (G' : Glob), RecGlobalType.Step (.mu (.var 0)) ℓ G' := by
   rintro ⟨ℓ, G', h⟩
@@ -205,7 +206,7 @@ example : ¬ ∃ (ℓ : Lbl) (G' : Glob), RecGlobalType.Step (.mu (.var 0)) ℓ 
   · intros
     trivial
 
-/-- T26c: a prefix's receiver cannot act ahead of the prefix either: `p→q:U.q→r:V.end` has no
+/-- A prefix's receiver cannot act ahead of the prefix either: `p→q:U.q→r:V.end` has no
 first `q→r:V` step. -/
 example : ¬ ∃ G', RecGlobalType.Step (.msg .p .q .U (.msg .q .r .V .end) : Glob)
     (.msg .q .r .V) G' := by
@@ -213,14 +214,14 @@ example : ¬ ∃ G', RecGlobalType.Step (.msg .p .q .U (.msg .q .r .V .end) : Gl
   cases h
   contradiction
 
-/-- T28b: the loop has a `p→q:U` trace of every length back to itself. -/
+/-- The loop has a `p→q:U` trace of every length back to itself. -/
 example : ∀ n, RecGlobalType.lts.MTr loop (List.replicate n (.msg .p .q .U)) loop := by
   intro n
   induction n with
   | zero => exact .refl
   | succ n ih => exact .stepL (.mu .msg) ih
 
-/-- T24c: transport along `loop ≃ p→q:U.loop`: the loop's step is matched by its one-step
+/-- Transport along `loop ≃ p→q:U.loop`: the loop's step is matched by its one-step
 unfolding, with tree-equal targets. -/
 example : ∃ H', RecGlobalType.Step (.msg .p .q .U loop : Glob) (.msg .p .q .U) H' ∧
     loop.TreeEq H' :=
@@ -232,7 +233,7 @@ example : ∃ H', RecGlobalType.Step (.msg .p .q .U loop : Glob) (.msg .p .q .U)
 /-- `μX.q!U;X`. -/
 def loopP : Loc := .mu (.send .q .U (.var 0))
 
-/-- T24d: local transport along `loopP ≃ q!U;loopP`. -/
+/-- Local transport along `loopP ≃ q!U;loopP`. -/
 example : ∃ T', RecLocalType.Step (.send .q .U loopP : Loc) (.send .q .U) T' ∧
     loopP.TreeEq T' :=
   RecLocalType.Step.treeEq_transport (T := loopP) (by decide) (by decide)
@@ -242,12 +243,17 @@ example : ∃ T', RecLocalType.Step (.send .q .U loopP : Loc) (.send .q .U) T' �
 /-- `q⊕{a:loopP, b:end}`. -/
 def selP : Loc := .select .q (.cons .a loopP (.cons .b .end .nil))
 
-/-- LU1: local uniqueness: every `q⊕a` step of `selP` reaches a type tree-equal to `loopP`. -/
+/-- Local uniqueness: every `q⊕a` step of `selP` reaches a type tree-equal to `loopP`. -/
 example (T : Loc) (h : RecLocalType.Step selP (.select .q .a) T) : T.TreeEq loopP :=
   RecLocalType.Step.treeEq_unique ((RecLocalType.labelsCheck_iff selP).1 (by decide)) h
     (.select (by simp [RecType.Branches.entries]))
 
-/-- T6b: projection soundness on the loop: `p`'s projection steps by `q!U` up to tree
+/-- Local determinism: every `q⊕a` step of `selP` reaches `loopP` itself. -/
+example (T : Loc) (h : RecLocalType.Step selP (.select .q .a) T) : T = loopP :=
+  RecLocalType.Step.deterministic ((RecLocalType.labelsCheck_iff selP).1 (by decide)) h
+    (.select (by simp [RecType.Branches.entries]))
+
+/-- Projection soundness on the loop: `p`'s projection steps by `q!U` up to tree
 equality, and the bystander `r` keeps its projection. -/
 example : (∃ T T', RecGlobalType.Projects .p loop T ∧ RecGlobalType.Projects .p loop T' ∧
       ∃ T'', T.Step (.send .q .U) T'' ∧ T''.TreeEq T') ∧
@@ -258,6 +264,17 @@ example : (∃ T T', RecGlobalType.Projects .p loop T ∧ RecGlobalType.Projects
   obtain ⟨T, T', h1, h2, h3, -, -⟩ := h .p
   obtain ⟨X, X', g1, g2, -, -, g3⟩ := h .r
   exact ⟨⟨T, T', h1, h2, h3 rfl⟩, X, X', g1, g2, g3 (by decide) (by decide)⟩
+
+/-- Projection soundness for a given projection: the computed projection of the loop onto `p`
+steps by `q!U` to a type tree-equal to a projection of the loop after its step. -/
+example : ∃ T T', loop.project? .p = some T ∧ RecGlobalType.Projects .p loop T' ∧
+    ∃ T'', T.Step (.send .q .U) T'' ∧ T''.TreeEq T' := by
+  obtain ⟨T, hT⟩ : ∃ T, loop.project? .p = some T := Option.isSome_iff_exists.1 (by decide)
+  obtain ⟨g1, g2, g3⟩ := RecGlobalType.project?_closed_guarded_labelsValid hT
+  obtain ⟨T', -, -, -, hT', h1, -, -⟩ := RecGlobalType.Projects.step_sound (by decide)
+    (.mu .msg : RecGlobalType.Step loop (.msg .p .q .U) loop) (RecGlobalType.project?_sound hT)
+    g1 g2 g3
+  exact ⟨T, T', hT, hT', h1 rfl⟩
 
 /-- Payload sorts of the three-party loop. -/
 inductive Pay3 where
@@ -275,7 +292,7 @@ def three : Glob3 := .mu (.msg .p .q .U (.msg .q .r .V (.msg .r .p .W (.var 0)))
 /-- `q→r:V.r→p:W.three`, the three-party loop after its first step. -/
 def threeAfter : Glob3 := .msg .q .r .V (.msg .r .p .W three)
 
-/-- T22b: projection soundness on the three-party loop: after `p→q:U`, `q`'s projection steps
+/-- Projection soundness on the three-party loop: after `p→q:U`, `q`'s projection steps
 by `p?U` up to tree equality, and the bystander `r` keeps its projection. -/
 example : (∃ T T', RecGlobalType.Projects .q three T ∧
       RecGlobalType.Projects .q threeAfter T' ∧ ∃ T'', T.Step (.recv .p .U) T'' ∧ T''.TreeEq T') ∧
@@ -287,7 +304,7 @@ example : (∃ T T', RecGlobalType.Projects .q three T ∧
   obtain ⟨X, X', g1, g2, -, -, g3⟩ := h .r
   exact ⟨⟨T, T', h1, h2, h3 rfl⟩, X, X', g1, g2, g3 (by decide) (by decide)⟩
 
-/-- T22c: the three-party loop stays well-formed after its first step. -/
+/-- The three-party loop stays well-formed after its first step. -/
 example : threeAfter.WellFormed :=
   RecGlobalType.WellFormed.step (G := three) (by decide) (.mu .msg)
 
@@ -334,11 +351,11 @@ def twoBuyerAfter : GlobalType TBRole TBSort TBLabel :=
               (.msg .seller .buyer2 .date .end))
             (.cons .quit .end .nil)))))
 
-/-- F5a: the two-buyer protocol's first message steps in the embedding. -/
+/-- The two-buyer protocol's first message steps in the embedding. -/
 example : twoBuyer.toRec.Step (.msg .buyer1 .seller .str) twoBuyerAfter.toRec :=
   GlobalType.step_toRec_iff.1 .msg
 
-/-- F5b: every embedded step of the two-buyer protocol by its first message lands in the image
+/-- Every embedded step of the two-buyer protocol by its first message lands in the image
 of the embedding, at the embedding of `twoBuyerAfter`. -/
 example (X : RecGlobalType TBRole TBSort TBLabel)
     (h : twoBuyer.toRec.Step (.msg .buyer1 .seller .str) X) : X = twoBuyerAfter.toRec := by
@@ -347,7 +364,7 @@ example (X : RecGlobalType TBRole TBSort TBLabel)
   | msg => rfl
   | msgCongr _ h1 => exact absurd rfl h1
 
-/-- F5c: the seller cannot answer before the request, natively or in the embedding. -/
+/-- The seller cannot answer before the request, natively or in the embedding. -/
 example : ¬ ∃ X, twoBuyer.toRec.Step (.msg .seller .buyer1 .int) X := by
   rintro ⟨X, h⟩
   obtain ⟨G', rfl⟩ := GlobalType.step_toRec_image h

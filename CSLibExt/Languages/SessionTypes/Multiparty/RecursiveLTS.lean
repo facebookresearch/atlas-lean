@@ -7,18 +7,18 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import CSLibExt.Languages.SessionTypes.Multiparty.LTS
 public import CSLibExt.Languages.SessionTypes.Multiparty.RecursiveProjection
+import MathlibExt.Data.List.Lookup
 
 /-!
 # Multiparty session types: synchronous LTS of guarded recursive global types
 
 Synchronous, participant-addressed transition systems of closed, action-guarded,
-equi-recursive global and local types, extending `Multiparty.LTS` with recursion. This is a
-source-qualified specialization of Honda, Yoshida and Carbone, *Multiparty Asynchronous
-Session Types*, JACM 63(1), 2016: guarded equi-recursion and plain merging (9:13, 9:22), and
-global and local types read as regular trees (Appendix A, 9:46-47). The source's
-asynchronous transitions, queues and channel indices (9:29-38) are not modelled.
+equi-recursive global and local types, extending `Multiparty.LTS` with recursion. The setting
+follows Honda, Yoshida and Carbone, *Multiparty Asynchronous Session Types*, JACM 63(1), 2016:
+guarded equi-recursive global types (9:13), read as regular trees (Appendix A, 9:46-47), and
+equi-recursive local types (9:22). The source's asynchronous transitions, queues and channel
+indices (9:29-38) are not modelled.
 
 The rules are those of `Multiparty.LTS`, with the same labels and actions:
 * a message or a chosen branch steps at the head;
@@ -30,21 +30,23 @@ The rules are those of `Multiparty.LTS`, with the same labels and actions:
   their own, and step derivations are finite (the relations are inductive).
 
 Projection soundness and preservation of well-formedness are stated for the projectability
-of `Multiparty.RecursiveProjection`: a conservative selection, not the source's printed
-clause for recursion, which rejects some protocols on purpose, for example
-`μt.p→s{again:t, exit:r→s:U.end}` for `r`. Soundness holds up to regular-tree equality.
+of `Multiparty.RecursiveProjection`, which is not the source's projection, Definition 4.1
+(9:22); the documentation of that module compares the two. Soundness holds up to regular-tree
+equality.
 
 Contents:
 * the global steps `RecGlobalType.Step` and `RecGlobalType.Branches.Step`, the local steps
   `RecLocalType.Step`, and both transition systems as `Cslib.LTS`;
-* transport of steps along regular-tree equality, and uniqueness of local steps up to it;
+* transport of steps along regular-tree equality, and determinism of the local steps of
+  label-valid types;
 * preservation of well-formedness, and projection soundness for the sender, the receiver and
-  every other role;
+  every other role, for every closed, guarded, label-valid projection;
 * agreement with the steps of finite global types under `GlobalType.toRec`.
 
 Project-specific, not from the source: the de Bruijn presentation and the theorem statements.
-No progress, fairness, completeness or maximal-projectability claim is made, and the source's
-coherence theorem (9:23) is not claimed verbatim.
+Preservation of well-formedness and projection soundness correspond to Proposition 4.4 (9:23)
+and to the only-if direction of Lemma 5.11 (9:31), and neither is claimed verbatim. No
+progress, fairness, completeness or maximal-projectability claim is made.
 -/
 
 @[expose] public section
@@ -57,9 +59,10 @@ namespace Cslib.SessionTypes
 
 mutual
 /-- Synchronous steps of recursive global types. A message or a chosen branch steps at the
-head. Under a message or choice prefix, an interaction steps when neither prefix participant
-occurs in the moving label; choice congruence also needs a nonempty branch list. A recursion
-binder steps as its one-step unfolding, with no label of its own. -/
+head. Under a message prefix, a step of the continuation lifts. Under a choice prefix, a step
+lifts when the branch list is nonempty and every branch steps by that same label. In both
+cases, neither prefix participant may occur in the moving label. A recursion binder steps as
+its one-step unfolding, with no label of its own. -/
 inductive RecGlobalType.Step {P S L : Type} :
     RecGlobalType P S L → GlobalType.Label P S L → RecGlobalType P S L → Prop where
   | msg {sender receiver : P} {payload : S} {next : RecGlobalType P S L} :
@@ -267,55 +270,44 @@ private theorem exists_of_forall₂_rev {α β : Type} {R : α → β → Prop} 
 
 /-! Branch lists -/
 
-/-- Global `lookup` is `List.lookup` on the entries. -/
-private theorem RecGlobalType.Branches.lookup_eq' {P S L : Type} [DecidableEq L] (l : L) :
-    ∀ (bs : RecGlobalType.Branches P S L), bs.lookup l = List.lookup l bs.entries
+/-- `lookup` is `List.lookup` on the entries. -/
+private theorem RecType.Branches.lookup_eq' {A C L : Type} [DecidableEq L] (l : L) :
+    ∀ (bs : RecType.Branches A C L), bs.lookup l = List.lookup l bs.entries
   | .nil => rfl
   | .cons label head tail => by
     by_cases hl : l = label
     · simp [RecType.Branches.lookup, RecType.Branches.entries, hl]
     · simp only [RecType.Branches.lookup, RecType.Branches.entries, lookup_cons_ite', hl,
         ↓reduceIte]
-      exact RecGlobalType.Branches.lookup_eq' l tail
+      exact RecType.Branches.lookup_eq' l tail
 
-/-- Local `lookup` is `List.lookup` on the entries. -/
-private theorem RecLocalType.Branches.lookup_eq' {P S L : Type} [DecidableEq L] (l : L) :
-    ∀ (ts : RecLocalType.Branches P S L), ts.lookup l = List.lookup l ts.entries
-  | .nil => rfl
-  | .cons label head tail => by
-    by_cases hl : l = label
-    · simp [RecType.Branches.lookup, RecType.Branches.entries, hl]
-    · simp only [RecType.Branches.lookup, RecType.Branches.entries, lookup_cons_ite', hl,
-        ↓reduceIte]
-      exact RecLocalType.Branches.lookup_eq' l tail
-
-/-- The entries of a global branch list are closed exactly when the list is. -/
-private theorem RecGlobalType.Branches.closedAt_iff' {P S L : Type} (b : Nat) :
-    ∀ (bs : RecGlobalType.Branches P S L),
+/-- The entries of a branch list are closed exactly when the list is. -/
+private theorem RecType.Branches.closedAt_iff' {A C L : Type} (b : Nat) :
+    ∀ (bs : RecType.Branches A C L),
       bs.closedAt b = true ↔ ∀ e ∈ bs.entries, e.2.closedAt b = true
   | .nil => by simp [RecType.Branches.closedAt, RecType.Branches.entries]
   | .cons l h t => by
     simp [RecType.Branches.closedAt, RecType.Branches.entries,
-      RecGlobalType.Branches.closedAt_iff' b t]
+      RecType.Branches.closedAt_iff' b t]
 
-/-- The entries of a global branch list are guarded exactly when the list is. -/
-private theorem RecGlobalType.Branches.guardedAt_iff' {P S L : Type} :
-    ∀ (bs : RecGlobalType.Branches P S L),
+/-- The entries of a branch list are guarded exactly when the list is. -/
+private theorem RecType.Branches.guardedAt_iff' {A C L : Type} :
+    ∀ (bs : RecType.Branches A C L),
       bs.guardedAt = true ↔ ∀ e ∈ bs.entries, e.2.guardedAt 0 = true
   | .nil => by simp [RecType.Branches.guardedAt, RecType.Branches.entries]
   | .cons l h t => by
     simp [RecType.Branches.guardedAt, RecType.Branches.entries,
-      RecGlobalType.Branches.guardedAt_iff' t]
+      RecType.Branches.guardedAt_iff' t]
 
-/-- A global branch list is label-valid exactly when its labels are distinct and its entries
-are label-valid. -/
-private theorem RecGlobalType.Branches.labelsValid_iff' {P S L : Type} :
-    ∀ (bs : RecGlobalType.Branches P S L),
+/-- A branch list is label-valid exactly when its labels are distinct and its entries are
+label-valid. -/
+private theorem RecType.Branches.labelsValid_iff' {A C L : Type} :
+    ∀ (bs : RecType.Branches A C L),
       bs.LabelsValid ↔ bs.labels.Nodup ∧ ∀ e ∈ bs.entries, e.2.LabelsValid
   | .nil => ⟨fun _ => ⟨by simp [RecType.Branches.labels, RecType.Branches.entries],
       by simp [RecType.Branches.entries]⟩, fun _ => .nil⟩
   | .cons l h t => by
-    have ih := RecGlobalType.Branches.labelsValid_iff' t
+    have ih := RecType.Branches.labelsValid_iff' t
     constructor
     · intro hv
       cases hv with
@@ -335,61 +327,10 @@ private theorem RecGlobalType.Branches.labelsValid_iff' {P S L : Type} :
       refine .cons hnd.1 (he (l, h) (by simp [RecType.Branches.entries]))
         (ih.2 ⟨hnd.2, fun e h' => he e (by simp [RecType.Branches.entries, h'])⟩)
 
-/-- The entries of a local branch list are closed exactly when the list is. -/
-private theorem RecLocalType.Branches.closedAt_iff' {P S L : Type} (b : Nat) :
-    ∀ (ts : RecLocalType.Branches P S L),
-      ts.closedAt b = true ↔ ∀ e ∈ ts.entries, e.2.closedAt b = true
-  | .nil => by simp [RecType.Branches.closedAt, RecType.Branches.entries]
-  | .cons l h t => by
-    simp [RecType.Branches.closedAt, RecType.Branches.entries,
-      RecLocalType.Branches.closedAt_iff' b t]
-
-/-- The entries of a local branch list are guarded exactly when the list is. -/
-private theorem RecLocalType.Branches.guardedAt_iff' {P S L : Type} :
-    ∀ (ts : RecLocalType.Branches P S L),
-      ts.guardedAt = true ↔ ∀ e ∈ ts.entries, e.2.guardedAt 0 = true
-  | .nil => by simp [RecType.Branches.guardedAt, RecType.Branches.entries]
-  | .cons l h t => by
-    simp [RecType.Branches.guardedAt, RecType.Branches.entries,
-      RecLocalType.Branches.guardedAt_iff' t]
-
-/-- A local branch list is label-valid exactly when its labels are distinct and its entries
-are label-valid. -/
-private theorem RecLocalType.Branches.labelsValid_iff' {P S L : Type} :
-    ∀ (ts : RecLocalType.Branches P S L),
-      ts.LabelsValid ↔ ts.labels.Nodup ∧ ∀ e ∈ ts.entries, e.2.LabelsValid
-  | .nil => ⟨fun _ => ⟨by simp [RecType.Branches.labels, RecType.Branches.entries],
-      by simp [RecType.Branches.entries]⟩, fun _ => .nil⟩
-  | .cons l h t => by
-    have ih := RecLocalType.Branches.labelsValid_iff' t
-    constructor
-    · intro hv
-      cases hv with
-      | cons hn hh ht =>
-        refine ⟨?_, ?_⟩
-        · simp only [RecType.Branches.labels, RecType.Branches.entries,
-            List.map_cons, List.nodup_cons] at hn ⊢
-          exact ⟨hn, (ih.1 ht).1⟩
-        · intro e he
-          simp only [RecType.Branches.entries, List.mem_cons] at he
-          rcases he with rfl | he
-          · exact hh
-          · exact (ih.1 ht).2 e he
-    · rintro ⟨hnd, he⟩
-      simp only [RecType.Branches.labels, RecType.Branches.entries, List.map_cons,
-        List.nodup_cons] at hnd
-      refine .cons hnd.1 (he (l, h) (by simp [RecType.Branches.entries]))
-        (ih.2 ⟨hnd.2, fun e h' => he e (by simp [RecType.Branches.entries, h'])⟩)
-
-/-- A global branch list is empty exactly when it has no entries. -/
-private theorem RecGlobalType.Branches.eq_nil_iff' {P S L : Type}
-    (bs : RecGlobalType.Branches P S L) : bs = .nil ↔ bs.entries = [] := by
+/-- A branch list is empty exactly when it has no entries. -/
+private theorem RecType.Branches.eq_nil_iff' {A C L : Type}
+    (bs : RecType.Branches A C L) : bs = .nil ↔ bs.entries = [] := by
   cases bs <;> simp [RecType.Branches.entries]
-
-/-- A local branch list is empty exactly when it has no entries. -/
-private theorem RecLocalType.Branches.eq_nil_iff' {P S L : Type}
-    (ts : RecLocalType.Branches P S L) : ts = .nil ↔ ts.entries = [] := by
-  cases ts <;> simp [RecType.Branches.entries]
 
 /-- Choosing one related local type for each entry of a global branch list. -/
 private theorem RecGlobalType.Branches.exists_local' {P S L : Type}
@@ -431,214 +372,6 @@ private theorem RecGlobalType.Branches.step_of_forall₂' {P S L : Type}
     obtain ⟨⟨hl, hs⟩, ht⟩ := hf
     subst hl
     exact .cons hs (RecGlobalType.Branches.step_of_forall₂' t t' ht)
-
-/-! Observation edges -/
-
-/-- Inversion of a global completion edge. -/
-private theorem RecGlobalType.obsEdge_done_inv' {P S L : Type} [DecidableEq L]
-    {G G' : RecGlobalType P S L} (h : RecType.ObsEdge G .done G') :
-    G.hnf = .end ∧ G' = G := by
-  cases h with
-  | done h => exact ⟨h, rfl⟩
-
-/-- Inversion of a global choice-head edge. -/
-private theorem RecGlobalType.obsEdge_choiceHead_inv' {P S L : Type} [DecidableEq L]
-    {G G' : RecGlobalType P S L} {p q : P}
-    (h : RecType.ObsEdge G (RecGlobalType.Obs.choiceHead p q) G') :
-    (∃ bs, G.hnf = RecGlobalType.choice p q bs) ∧ G' = G := by
-  cases h with
-  | choiceHead h => exact ⟨⟨_, h⟩, rfl⟩
-
-/-- Inversion of a local completion edge. -/
-private theorem RecLocalType.obsEdge_done_inv' {P S L : Type} [DecidableEq L]
-    {T T' : RecLocalType P S L} (h : RecType.ObsEdge T .done T') :
-    T.hnf = .end ∧ T' = T := by
-  cases h with
-  | done h => exact ⟨h, rfl⟩
-
-/-- Inversion of a local select-head edge. -/
-private theorem RecLocalType.obsEdge_selectHead_inv' {P S L : Type} [DecidableEq L]
-    {T T' : RecLocalType P S L} {q : P} (h : RecType.ObsEdge T (.selectHead q) T') :
-    (∃ ts, T.hnf = .select q ts) ∧ T' = T := by
-  cases h with
-  | choiceHead h => exact ⟨⟨_, h⟩, rfl⟩
-
-/-- Inversion of a local branch-head edge. -/
-private theorem RecLocalType.obsEdge_branchHead_inv' {P S L : Type} [DecidableEq L]
-    {T T' : RecLocalType P S L} {p : P} (h : RecType.ObsEdge T (.branchHead p) T') :
-    (∃ ts, T.hnf = .branch p ts) ∧ T' = T := by
-  cases h with
-  | choiceHead h => exact ⟨⟨_, h⟩, rfl⟩
-
-/-- Global types whose heads match, with tree-equal continuations, are tree-equal; no
-closedness is needed. -/
-private theorem RecGlobalType.treeEq_of_headMatch' {P S L : Type} [DecidableEq L]
-    {A B : RecGlobalType P S L} (h : RecType.HeadMatch RecType.TreeEq A.hnf B.hnf) :
-    A.TreeEq B := by
-  refine ⟨fun X Y => X.TreeEq Y ∨ (X = A ∧ Y = B), Or.inr ⟨rfl, rfl⟩, ?_⟩
-  intro X Y hr μ
-  rcases hr with hXY | ⟨rfl, rfl⟩
-  · exact ⟨fun X' hX => (_root_.Cslib.LTS.Bisimilarity.follow_fst hXY hX).imp
-      fun _ h => ⟨h.1, Or.inl h.2⟩, fun Y' hY => (_root_.Cslib.LTS.Bisimilarity.follow_snd hXY
-      hY).imp fun _ h => ⟨h.1, Or.inl h.2⟩⟩
-  generalize ha : X.hnf = a at h
-  generalize hb : Y.hnf = b at h
-  cases h with
-  | done =>
-    constructor
-    · intro X' hX
-      have hX' : RecType.ObsEdge X μ X' := hX
-      cases hX' with
-      | done _ => exact ⟨Y, RecType.ObsEdge.done hb, Or.inr ⟨rfl, rfl⟩⟩
-      | act h1 => rw [ha] at h1; cases h1
-      | choiceHead h1 => rw [ha] at h1; cases h1
-      | choice h1 _ => rw [ha] at h1; cases h1
-    · intro Y' hY
-      have hY' : RecType.ObsEdge Y μ Y' := hY
-      cases hY' with
-      | done _ => exact ⟨X, RecType.ObsEdge.done ha, Or.inr ⟨rfl, rfl⟩⟩
-      | act h1 => rw [hb] at h1; cases h1
-      | choiceHead h1 => rw [hb] at h1; cases h1
-      | choice h1 _ => rw [hb] at h1; cases h1
-  | @act _ n n' hn =>
-    constructor
-    · intro X' hX
-      have hX' : RecType.ObsEdge X μ X' := hX
-      cases hX' with
-      | done h1 => rw [ha] at h1; cases h1
-      | act h1 =>
-        rw [ha] at h1
-        cases h1
-        exact ⟨n', RecType.ObsEdge.act hb, Or.inl hn⟩
-      | choiceHead h1 => rw [ha] at h1; cases h1
-      | choice h1 _ => rw [ha] at h1; cases h1
-    · intro Y' hY
-      have hY' : RecType.ObsEdge Y μ Y' := hY
-      cases hY' with
-      | done h1 => rw [hb] at h1; cases h1
-      | act h1 =>
-        rw [hb] at h1
-        cases h1
-        exact ⟨n, RecType.ObsEdge.act ha, Or.inl hn⟩
-      | choiceHead h1 => rw [hb] at h1; cases h1
-      | choice h1 _ => rw [hb] at h1; cases h1
-  | @choice _ bs bs' hl hc =>
-    constructor
-    · intro X' hX
-      have hX' : RecType.ObsEdge X μ X' := hX
-      cases hX' with
-      | done h1 => rw [ha] at h1; cases h1
-      | act h1 => rw [ha] at h1; cases h1
-      | choiceHead h1 =>
-        rw [ha] at h1
-        cases h1
-        exact ⟨Y, RecType.ObsEdge.choiceHead hb, Or.inr ⟨rfl, rfl⟩⟩
-      | @choice next _ _ l h1 h2 =>
-        rw [ha] at h1
-        cases h1
-        obtain ⟨v, hv⟩ := (RecGlobalType.Branches.mem_labels_iff bs' l).1
-          ((hl l).1 ((RecGlobalType.Branches.mem_labels_iff bs l).2 ⟨_, h2⟩))
-        exact ⟨v, RecType.ObsEdge.choice hb hv, Or.inl (hc l _ v h2 hv)⟩
-    · intro Y' hY
-      have hY' : RecType.ObsEdge Y μ Y' := hY
-      cases hY' with
-      | done h1 => rw [hb] at h1; cases h1
-      | act h1 => rw [hb] at h1; cases h1
-      | choiceHead h1 =>
-        rw [hb] at h1
-        cases h1
-        exact ⟨X, RecType.ObsEdge.choiceHead ha, Or.inr ⟨rfl, rfl⟩⟩
-      | @choice next _ _ l h1 h2 =>
-        rw [hb] at h1
-        cases h1
-        obtain ⟨v, hv⟩ := (RecGlobalType.Branches.mem_labels_iff bs l).1
-          ((hl l).2 ((RecGlobalType.Branches.mem_labels_iff bs' l).2 ⟨_, h2⟩))
-        exact ⟨v, RecType.ObsEdge.choice ha hv, Or.inl (hc l v _ hv h2)⟩
-
-/-- Local types whose heads match, with tree-equal continuations, are tree-equal; no
-closedness is needed. -/
-private theorem RecLocalType.treeEq_of_headMatch' {P S L : Type} [DecidableEq L]
-    {A B : RecLocalType P S L} (h : RecType.HeadMatch RecType.TreeEq A.hnf B.hnf) :
-    A.TreeEq B := by
-  refine ⟨fun X Y => X.TreeEq Y ∨ (X = A ∧ Y = B), Or.inr ⟨rfl, rfl⟩, ?_⟩
-  intro X Y hr μ
-  rcases hr with hXY | ⟨rfl, rfl⟩
-  · exact ⟨fun X' hX => (_root_.Cslib.LTS.Bisimilarity.follow_fst hXY hX).imp
-      fun _ h => ⟨h.1, Or.inl h.2⟩, fun Y' hY => (_root_.Cslib.LTS.Bisimilarity.follow_snd hXY
-      hY).imp fun _ h => ⟨h.1, Or.inl h.2⟩⟩
-  generalize ha : X.hnf = a at h
-  generalize hb : Y.hnf = b at h
-  cases h with
-  | done =>
-    constructor
-    · intro X' hX
-      have hX' : RecType.ObsEdge X μ X' := hX
-      cases hX' with
-      | done _ => exact ⟨Y, RecType.ObsEdge.done hb, Or.inr ⟨rfl, rfl⟩⟩
-      | act h1 => rw [ha] at h1; cases h1
-      | choiceHead h1 => rw [ha] at h1; cases h1
-      | choice h1 _ => rw [ha] at h1; cases h1
-    · intro Y' hY
-      have hY' : RecType.ObsEdge Y μ Y' := hY
-      cases hY' with
-      | done _ => exact ⟨X, RecType.ObsEdge.done ha, Or.inr ⟨rfl, rfl⟩⟩
-      | act h1 => rw [hb] at h1; cases h1
-      | choiceHead h1 => rw [hb] at h1; cases h1
-      | choice h1 _ => rw [hb] at h1; cases h1
-  | @act _ n n' hn =>
-    constructor
-    · intro X' hX
-      have hX' : RecType.ObsEdge X μ X' := hX
-      cases hX' with
-      | done h1 => rw [ha] at h1; cases h1
-      | act h1 =>
-        rw [ha] at h1
-        cases h1
-        exact ⟨n', RecType.ObsEdge.act hb, Or.inl hn⟩
-      | choiceHead h1 => rw [ha] at h1; cases h1
-      | choice h1 _ => rw [ha] at h1; cases h1
-    · intro Y' hY
-      have hY' : RecType.ObsEdge Y μ Y' := hY
-      cases hY' with
-      | done h1 => rw [hb] at h1; cases h1
-      | act h1 =>
-        rw [hb] at h1
-        cases h1
-        exact ⟨n, RecType.ObsEdge.act ha, Or.inl hn⟩
-      | choiceHead h1 => rw [hb] at h1; cases h1
-      | choice h1 _ => rw [hb] at h1; cases h1
-  | @choice _ ts ts' hl hc =>
-    constructor
-    · intro X' hX
-      have hX' : RecType.ObsEdge X μ X' := hX
-      cases hX' with
-      | done h1 => rw [ha] at h1; cases h1
-      | act h1 => rw [ha] at h1; cases h1
-      | choiceHead h1 =>
-        rw [ha] at h1
-        cases h1
-        exact ⟨Y, RecType.ObsEdge.choiceHead hb, Or.inr ⟨rfl, rfl⟩⟩
-      | @choice next _ _ l h1 h2 =>
-        rw [ha] at h1
-        cases h1
-        obtain ⟨v, hv⟩ := (RecLocalType.Branches.mem_labels_iff ts' l).1
-          ((hl l).1 ((RecLocalType.Branches.mem_labels_iff ts l).2 ⟨_, h2⟩))
-        exact ⟨v, RecType.ObsEdge.choice hb hv, Or.inl (hc l _ v h2 hv)⟩
-    · intro Y' hY
-      have hY' : RecType.ObsEdge Y μ Y' := hY
-      cases hY' with
-      | done h1 => rw [hb] at h1; cases h1
-      | act h1 => rw [hb] at h1; cases h1
-      | choiceHead h1 =>
-        rw [hb] at h1
-        cases h1
-        exact ⟨X, RecType.ObsEdge.choiceHead ha, Or.inr ⟨rfl, rfl⟩⟩
-      | @choice next _ _ l h1 h2 =>
-        rw [hb] at h1
-        cases h1
-        obtain ⟨v, hv⟩ := (RecLocalType.Branches.mem_labels_iff ts l).1
-          ((hl l).2 ((RecLocalType.Branches.mem_labels_iff ts' l).2 ⟨_, h2⟩))
-        exact ⟨v, RecType.ObsEdge.choice ha hv, Or.inl (hc l v _ hv h2)⟩
 
 /-- Induction on global steps, with the branch-list part as an entrywise relation carrying
 the motive. -/
@@ -700,9 +433,9 @@ private theorem RecGlobalType.Step.good' {P S L : Type} {G G' : RecGlobalType P 
   · intro p q bs l n hm hc hg hl
     cases hl with
     | choice _ hb =>
-      exact ⟨(RecGlobalType.Branches.closedAt_iff' 0 bs).1 hc _ hm,
-        (RecGlobalType.Branches.guardedAt_iff' bs).1 hg _ hm,
-        ((RecGlobalType.Branches.labelsValid_iff' bs).1 hb).2 _ hm⟩
+      exact ⟨(RecType.Branches.closedAt_iff' 0 bs).1 hc _ hm,
+        (RecType.Branches.guardedAt_iff' bs).1 hg _ hm,
+        ((RecType.Branches.labelsValid_iff' bs).1 hb).2 _ hm⟩
   · intro p q u n n' ℓ _ ih _ _ _ _ hc hg hl
     cases hl with
     | act h =>
@@ -711,21 +444,21 @@ private theorem RecGlobalType.Step.good' {P S L : Type} {G G' : RecGlobalType P 
   · intro p q bs bs' ℓ hF hne _ _ _ _ hc hg hl
     cases hl with
     | choice _ hb =>
-      have hbc := (RecGlobalType.Branches.closedAt_iff' 0 bs).1 hc
-      have hbg := (RecGlobalType.Branches.guardedAt_iff' bs).1 hg
-      have hbl := (RecGlobalType.Branches.labelsValid_iff' bs).1 hb
+      have hbc := (RecType.Branches.closedAt_iff' 0 bs).1 hc
+      have hbg := (RecType.Branches.guardedAt_iff' bs).1 hg
+      have hbl := (RecType.Branches.labelsValid_iff' bs).1 hb
       have hgood : ∀ y ∈ bs'.entries, y.2.Closed ∧ y.2.Guarded ∧ y.2.LabelsValid := by
         intro y hy
         obtain ⟨x, hx, -, -, hM⟩ := exists_of_forall₂_rev hF y hy
         exact hM (hbc x hx) (hbg x hx) (hbl.2 x hx)
       have hlab : bs.labels = bs'.labels := map_fst_of_forall₂' hF
-      refine ⟨(RecGlobalType.Branches.closedAt_iff' 0 bs').2 fun y hy => (hgood y hy).1,
-        (RecGlobalType.Branches.guardedAt_iff' bs').2 fun y hy => (hgood y hy).2.1, .choice ?_
-        ((RecGlobalType.Branches.labelsValid_iff' bs').2
+      refine ⟨(RecType.Branches.closedAt_iff' 0 bs').2 fun y hy => (hgood y hy).1,
+        (RecType.Branches.guardedAt_iff' bs').2 fun y hy => (hgood y hy).2.1, .choice ?_
+        ((RecType.Branches.labelsValid_iff' bs').2
           ⟨hlab ▸ hbl.1, fun y hy => (hgood y hy).2.2⟩)⟩
       intro h0
       apply hne
-      rw [RecGlobalType.Branches.eq_nil_iff'] at h0 ⊢
+      rw [RecType.Branches.eq_nil_iff'] at h0 ⊢
       rw [h0] at hF
       exact List.forall₂_nil_right_iff.1 hF
   · intro b n ℓ _ ih hc hg hl
@@ -764,14 +497,14 @@ theorem RecGlobalType.Step.treeEq_transport {P S L : Type} [DecidableEq L]
     cases hl with
     | choice _ hb =>
       have hlook : bs.lookup l = some n := by
-        rw [RecGlobalType.Branches.lookup_eq']
-        exact lookup_eq_some_of_mem_of_nodup
-          ((RecGlobalType.Branches.labelsValid_iff' bs).1 hb).1 hm
+        rw [RecType.Branches.lookup_eq']
+        exact List.lookup_eq_some_of_mem_of_nodup
+          ((RecType.Branches.labelsValid_iff' bs).1 hb).1 hm
       obtain ⟨H', hE, hT⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hGH
         (RecType.ObsEdge.choice (RecGlobalType.hnf_choice' p q bs) hlook)
       obtain ⟨bsH, h1, h2⟩ := RecGlobalType.obsEdge_choice_inv hE
       have hm' : (l, H') ∈ bsH.entries := lookup_mem' l _ _
-        (by rw [← RecGlobalType.Branches.lookup_eq']; exact h2)
+        (by rw [← RecType.Branches.lookup_eq']; exact h2)
       exact ⟨H', RecGlobalType.Step.of_hnf (by rw [h1]; exact .choice hm'), hT⟩
   · intro p q u n n' ℓ _ ih h1 h2 h3 h4 hc hg hl H hl' hGH
     obtain ⟨H₁, hE, hT⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hGH
@@ -786,23 +519,25 @@ theorem RecGlobalType.Step.treeEq_transport {P S L : Type} [DecidableEq L]
         obtain ⟨H₁', hs₁, hT₁⟩ := ih hc hg hln hlH₁ hT
         refine ⟨.msg p q u H₁', RecGlobalType.Step.of_hnf
           (by rw [hH]; exact .msgCongr hs₁ h1 h2 h3 h4), ?_⟩
-        apply RecGlobalType.treeEq_of_headMatch'
+        apply RecType.treeEq_of_headMatch
         rw [RecGlobalType.hnf_msg', RecGlobalType.hnf_msg']
         exact .act hT₁
   · intro p q bs bs' ℓ hF _ h1 h2 h3 h4 hc hg hl H hl' hGH
     cases hl with
     | choice _ hb =>
-      have hbc := (RecGlobalType.Branches.closedAt_iff' 0 bs).1 hc
-      have hbg := (RecGlobalType.Branches.guardedAt_iff' bs).1 hg
-      have hbl := (RecGlobalType.Branches.labelsValid_iff' bs).1 hb
+      have hbc := (RecType.Branches.closedAt_iff' 0 bs).1 hc
+      have hbg := (RecType.Branches.guardedAt_iff' bs).1 hg
+      have hbl := (RecType.Branches.labelsValid_iff' bs).1 hb
       obtain ⟨H0, hE, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hGH
         (RecType.ObsEdge.choiceHead (RecGlobalType.hnf_choice' p q bs))
-      obtain ⟨⟨bsH, hH⟩, -⟩ := RecGlobalType.obsEdge_choiceHead_inv' hE
+      obtain ⟨bsH, hH⟩ : ∃ bsH, H.hnf = RecGlobalType.choice p q bsH := by
+        cases hE with
+        | choiceHead h => exact ⟨_, h⟩
       have hlH := RecGlobalType.labelsValid_hnf hl'
       rw [hH] at hlH
       cases hlH with
       | choice hneH hbH =>
-        have hbHl := (RecGlobalType.Branches.labelsValid_iff' bsH).1 hbH
+        have hbHl := (RecType.Branches.labelsValid_iff' bsH).1 hbH
         have hfwd : ∀ l A, bs.lookup l = some A → ∃ B, bsH.lookup l = some B ∧ A.TreeEq B :=
           fun l A hA => RecGlobalType.choice_lookup_of_treeEq' hGH
             (RecGlobalType.hnf_choice' p q bs) hH hA
@@ -814,17 +549,17 @@ theorem RecGlobalType.Step.treeEq_transport {P S L : Type} [DecidableEq L]
           (by
             intro e he
             have heB : bsH.lookup e.1 = some e.2 := by
-              rw [RecGlobalType.Branches.lookup_eq']
-              exact lookup_eq_some_of_mem_of_nodup hbHl.1 he
+              rw [RecType.Branches.lookup_eq']
+              exact List.lookup_eq_some_of_mem_of_nodup hbHl.1 he
             obtain ⟨A, hA, hAB⟩ := hbwd _ _ heB
             have hA' : List.lookup e.1 bs.entries = some A := by
-              rw [← RecGlobalType.Branches.lookup_eq']; exact hA
+              rw [← RecType.Branches.lookup_eq']; exact hA
             obtain ⟨A', hA'', hsA, hMA⟩ := labelLookup_forall₂ e.1 hF A hA'
             have hmA := lookup_mem' e.1 _ _ hA'
             obtain ⟨B', hsB, hT⟩ := hMA (hbc _ hmA) (hbg _ hmA) (hbl.2 _ hmA)
               (hbHl.2 _ he) hAB
             refine ⟨B', hsB, fun A'' hA''' => ?_⟩
-            rw [RecGlobalType.Branches.lookup_eq', hA''] at hA'''
+            rw [RecType.Branches.lookup_eq', hA''] at hA'''
             cases hA'''
             exact hT)
         have hstep : RecGlobalType.Branches.Step bsH ℓ bsH' :=
@@ -832,7 +567,7 @@ theorem RecGlobalType.Step.treeEq_transport {P S L : Type} [DecidableEq L]
             (hF'.imp fun _ _ h => ⟨h.1, h.2.1⟩)
         refine ⟨.choice p q bsH', RecGlobalType.Step.of_hnf
           (by rw [hH]; exact .choiceCongr hstep hneH h1 h2 h3 h4), ?_⟩
-        apply RecGlobalType.treeEq_of_headMatch'
+        apply RecType.treeEq_of_headMatch
         rw [RecGlobalType.hnf_choice', RecGlobalType.hnf_choice']
         refine .choice (fun l => ?_) (fun l A' B' hA' hB' => ?_)
         · have e1 : bs.labels = bs'.labels := map_fst_of_forall₂' hF
@@ -841,7 +576,7 @@ theorem RecGlobalType.Step.treeEq_transport {P S L : Type} [DecidableEq L]
             RecGlobalType.Branches.mem_labels_iff]
           exact ⟨fun ⟨A, hA⟩ => (hfwd l A hA).imp fun _ h => h.1,
             fun ⟨B, hB⟩ => (hbwd l B hB).imp fun _ h => h.1⟩
-        · rw [RecGlobalType.Branches.lookup_eq'] at hB'
+        · rw [RecType.Branches.lookup_eq'] at hB'
           obtain ⟨B, -, -, hQ⟩ := labelLookup_forall₂_rev l hF' B' hB'
           exact hQ A' hA'
   · intro b n ℓ _ ih hc hg hl H hl' hGH
@@ -870,65 +605,74 @@ theorem RecLocalType.Step.treeEq_transport {P S L : Type} [DecidableEq L]
     cases hl with
     | choice _ hb =>
       have hlook : ts.lookup l = some n := by
-        rw [RecLocalType.Branches.lookup_eq']
-        exact lookup_eq_some_of_mem_of_nodup ((RecLocalType.Branches.labelsValid_iff' ts).1 hb).1 hm
+        rw [RecType.Branches.lookup_eq']
+        exact List.lookup_eq_some_of_mem_of_nodup ((RecType.Branches.labelsValid_iff' ts).1 hb).1 hm
       obtain ⟨U', hE, hT⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hTU
         (RecType.ObsEdge.choice (RecLocalType.hnf_select' q ts) hlook)
       obtain ⟨tsU, h1, h2⟩ := RecLocalType.obsEdge_select_inv hE
       have hm' : (l, U') ∈ tsU.entries := lookup_mem' l _ _
-        (by rw [← RecLocalType.Branches.lookup_eq']; exact h2)
+        (by rw [← RecType.Branches.lookup_eq']; exact h2)
       exact ⟨U', RecLocalType.Step.of_hnf (by rw [h1]; exact .select hm'), hT⟩
   | @branch p ts l n hm =>
     cases hl with
     | choice _ hb =>
       have hlook : ts.lookup l = some n := by
-        rw [RecLocalType.Branches.lookup_eq']
-        exact lookup_eq_some_of_mem_of_nodup ((RecLocalType.Branches.labelsValid_iff' ts).1 hb).1 hm
+        rw [RecType.Branches.lookup_eq']
+        exact List.lookup_eq_some_of_mem_of_nodup ((RecType.Branches.labelsValid_iff' ts).1 hb).1 hm
       obtain ⟨U', hE, hT⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hTU
         (RecType.ObsEdge.choice (RecLocalType.hnf_branch' p ts) hlook)
       obtain ⟨tsU, h1, h2⟩ := RecLocalType.obsEdge_branch_inv hE
       have hm' : (l, U') ∈ tsU.entries := lookup_mem' l _ _
-        (by rw [← RecLocalType.Branches.lookup_eq']; exact h2)
+        (by rw [← RecType.Branches.lookup_eq']; exact h2)
       exact ⟨U', RecLocalType.Step.of_hnf (by rw [h1]; exact .branch hm'), hT⟩
   | mu _ ih =>
     exact ih (RecLocalType.closed_unfold hc) (RecLocalType.guarded_unfold hc hg)
       (RecLocalType.labelsValid_unfold hl) ((RecLocalType.treeEq_unfold hc hg).symm.trans hTU)
 
-/-- Local steps of a label-valid type are unique up to regular-tree equality: two steps by
-one action reach tree-equal targets. -/
-theorem RecLocalType.Step.treeEq_unique {P S L : Type} [DecidableEq L]
-    {T T₁ T₂ : RecLocalType P S L} {a : LocalType.Action P S L} (hl : T.LabelsValid)
-    (h₁ : T.Step a T₁) (h₂ : T.Step a T₂) : T₁.TreeEq T₂ := by
+/-- Local steps of a label-valid type are deterministic: two steps by one action reach the
+same type. -/
+theorem RecLocalType.Step.deterministic {P S L : Type} {T T₁ T₂ : RecLocalType P S L}
+    {a : LocalType.Action P S L} (hl : T.LabelsValid) (h₁ : T.Step a T₁) (h₂ : T.Step a T₂) :
+    T₁ = T₂ := by
+  classical
   induction h₁ generalizing T₂ with
   | send =>
     cases h₂
-    exact RecType.TreeEq.refl _
+    rfl
   | recv =>
     cases h₂
-    exact RecType.TreeEq.refl _
+    rfl
   | @select q ts l n hm =>
     cases h₂ with
     | select hm' =>
       cases hl with
       | choice _ hb =>
-        have hnd := ((RecLocalType.Branches.labelsValid_iff' ts).1 hb).1
-        have e1 := lookup_eq_some_of_mem_of_nodup hnd hm
-        rw [lookup_eq_some_of_mem_of_nodup hnd hm'] at e1
+        have hnd := ((RecType.Branches.labelsValid_iff' ts).1 hb).1
+        have e1 := List.lookup_eq_some_of_mem_of_nodup hnd hm
+        rw [List.lookup_eq_some_of_mem_of_nodup hnd hm'] at e1
         cases e1
-        exact RecType.TreeEq.refl _
+        rfl
   | @branch p ts l n hm =>
     cases h₂ with
     | branch hm' =>
       cases hl with
       | choice _ hb =>
-        have hnd := ((RecLocalType.Branches.labelsValid_iff' ts).1 hb).1
-        have e1 := lookup_eq_some_of_mem_of_nodup hnd hm
-        rw [lookup_eq_some_of_mem_of_nodup hnd hm'] at e1
+        have hnd := ((RecType.Branches.labelsValid_iff' ts).1 hb).1
+        have e1 := List.lookup_eq_some_of_mem_of_nodup hnd hm
+        rw [List.lookup_eq_some_of_mem_of_nodup hnd hm'] at e1
         cases e1
-        exact RecType.TreeEq.refl _
+        rfl
   | mu _ ih =>
     cases h₂ with
     | mu h₂ => exact ih (RecLocalType.labelsValid_unfold hl) h₂
+
+/-- Local steps of a label-valid type are unique up to regular-tree equality: two steps by
+one action reach tree-equal targets. This follows from `RecLocalType.Step.deterministic`. -/
+theorem RecLocalType.Step.treeEq_unique {P S L : Type} [DecidableEq L]
+    {T T₁ T₂ : RecLocalType P S L} {a : LocalType.Action P S L} (hl : T.LabelsValid)
+    (h₁ : T.Step a T₁) (h₂ : T.Step a T₂) : T₁.TreeEq T₂ := by
+  rw [RecLocalType.Step.deterministic hl h₁ h₂]
+  exact RecType.TreeEq.refl _
 
 /-! ## Well-formedness and projection -/
 
@@ -1152,9 +896,9 @@ private theorem RecLocalType.good_of_hnf_select' {P S L : Type} {T : RecLocalTyp
   rw [h] at hc' hg' hl'
   cases hl' with
   | choice _ hb =>
-    have hbl := (RecLocalType.Branches.labelsValid_iff' ts).1 hb
-    exact ⟨hbl.1, fun e he => ⟨(RecLocalType.Branches.closedAt_iff' 0 ts).1 hc' e he,
-      (RecLocalType.Branches.guardedAt_iff' ts).1 hg' e he, hbl.2 e he⟩⟩
+    have hbl := (RecType.Branches.labelsValid_iff' ts).1 hb
+    exact ⟨hbl.1, fun e he => ⟨(RecType.Branches.closedAt_iff' 0 ts).1 hc' e he,
+      (RecType.Branches.guardedAt_iff' ts).1 hg' e he, hbl.2 e he⟩⟩
 
 /-- The branches of a branch head of a good local type are good, with distinct labels. -/
 private theorem RecLocalType.good_of_hnf_branch' {P S L : Type} {T : RecLocalType P S L}
@@ -1167,9 +911,9 @@ private theorem RecLocalType.good_of_hnf_branch' {P S L : Type} {T : RecLocalTyp
   rw [h] at hc' hg' hl'
   cases hl' with
   | choice _ hb =>
-    have hbl := (RecLocalType.Branches.labelsValid_iff' ts).1 hb
-    exact ⟨hbl.1, fun e he => ⟨(RecLocalType.Branches.closedAt_iff' 0 ts).1 hc' e he,
-      (RecLocalType.Branches.guardedAt_iff' ts).1 hg' e he, hbl.2 e he⟩⟩
+    have hbl := (RecType.Branches.labelsValid_iff' ts).1 hb
+    exact ⟨hbl.1, fun e he => ⟨(RecType.Branches.closedAt_iff' 0 ts).1 hc' e he,
+      (RecType.Branches.guardedAt_iff' ts).1 hg' e he, hbl.2 e he⟩⟩
 
 /-- A select over good branches with distinct labels is good. -/
 private theorem RecLocalType.good_select' {P S L : Type} (q : P)
@@ -1177,9 +921,9 @@ private theorem RecLocalType.good_select' {P S L : Type} (q : P)
     (h : ∀ e ∈ ts.entries, e.2.Closed ∧ e.2.Guarded ∧ e.2.LabelsValid) :
     (RecLocalType.select q ts).Closed ∧ (RecLocalType.select q ts).Guarded ∧
       (RecLocalType.select q ts).LabelsValid :=
-  ⟨(RecLocalType.Branches.closedAt_iff' 0 ts).2 fun e he => (h e he).1,
-    (RecLocalType.Branches.guardedAt_iff' ts).2 fun e he => (h e he).2.1,
-    .choice hne ((RecLocalType.Branches.labelsValid_iff' ts).2 ⟨hnd, fun e he => (h e he).2.2⟩)⟩
+  ⟨(RecType.Branches.closedAt_iff' 0 ts).2 fun e he => (h e he).1,
+    (RecType.Branches.guardedAt_iff' ts).2 fun e he => (h e he).2.1,
+    .choice hne ((RecType.Branches.labelsValid_iff' ts).2 ⟨hnd, fun e he => (h e he).2.2⟩)⟩
 
 /-- A branch over good branches with distinct labels is good. -/
 private theorem RecLocalType.good_branch' {P S L : Type} (p : P)
@@ -1187,9 +931,9 @@ private theorem RecLocalType.good_branch' {P S L : Type} (p : P)
     (h : ∀ e ∈ ts.entries, e.2.Closed ∧ e.2.Guarded ∧ e.2.LabelsValid) :
     (RecLocalType.branch p ts).Closed ∧ (RecLocalType.branch p ts).Guarded ∧
       (RecLocalType.branch p ts).LabelsValid :=
-  ⟨(RecLocalType.Branches.closedAt_iff' 0 ts).2 fun e he => (h e he).1,
-    (RecLocalType.Branches.guardedAt_iff' ts).2 fun e he => (h e he).2.1,
-    .choice hne ((RecLocalType.Branches.labelsValid_iff' ts).2 ⟨hnd, fun e he => (h e he).2.2⟩)⟩
+  ⟨(RecType.Branches.closedAt_iff' 0 ts).2 fun e he => (h e he).1,
+    (RecType.Branches.guardedAt_iff' ts).2 fun e he => (h e he).2.1,
+    .choice hne ((RecType.Branches.labelsValid_iff' ts).2 ⟨hnd, fun e he => (h e he).2.2⟩)⟩
 
 /-- Projection soundness for global steps, for closed, guarded, label-valid types that are
 projectable onto every role, and for every good projection before the step. -/
@@ -1235,9 +979,9 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
     have hlook : bs.lookup l = some n := by
       cases hl with
       | choice _ hb =>
-        rw [RecGlobalType.Branches.lookup_eq']
-        exact lookup_eq_some_of_mem_of_nodup
-          ((RecGlobalType.Branches.labelsValid_iff' bs).1 hb).1 hm
+        rw [RecType.Branches.lookup_eq']
+        exact List.lookup_eq_some_of_mem_of_nodup
+          ((RecType.Branches.labelsValid_iff' bs).1 hb).1 hm
     refine ⟨hpq, fun r T hTc hTg hTl hT => ?_⟩
     by_cases hrp : r = p
     · subst hrp
@@ -1246,7 +990,7 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
       obtain ⟨B, hB⟩ := (RecLocalType.Branches.mem_labels_iff ts l).1
         ((hlab l).1 ((RecGlobalType.Branches.mem_labels_iff bs l).2 ⟨n, hlook⟩))
       have hBm : (l, B) ∈ ts.entries := lookup_mem' l _ _
-        (by rw [← RecLocalType.Branches.lookup_eq']; exact hB)
+        (by rw [← RecType.Branches.lookup_eq']; exact hB)
       obtain ⟨g1, g2, g3⟩ := (RecLocalType.good_of_hnf_select' hTc hTg hTl hts).2 _ hBm
       exact ⟨B, g1, g2, g3, hc l n B hlook hB, fun _ => ⟨B, RecLocalType.Step.of_hnf
         (by rw [hts]; exact .select hBm), RecType.TreeEq.refl _⟩, fun h => absurd h hpq,
@@ -1257,7 +1001,7 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
         obtain ⟨B, hB⟩ := (RecLocalType.Branches.mem_labels_iff ts l).1
           ((hlab l).1 ((RecGlobalType.Branches.mem_labels_iff bs l).2 ⟨n, hlook⟩))
         have hBm : (l, B) ∈ ts.entries := lookup_mem' l _ _
-          (by rw [← RecLocalType.Branches.lookup_eq']; exact hB)
+          (by rw [← RecType.Branches.lookup_eq']; exact hB)
         obtain ⟨g1, g2, g3⟩ := (RecLocalType.good_of_hnf_branch' hTc hTg hTl hts).2 _ hBm
         exact ⟨B, g1, g2, g3, hc l n B hlook hB, fun h => absurd h.symm hpq, fun _ => ⟨B,
           RecLocalType.Step.of_hnf (by rw [hts]; exact .branch hBm),
@@ -1281,7 +1025,7 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
         fun h => absurd h h1, fun h => absurd h h2, fun _ _ => ?_⟩
       refine (RecLocalType.treeEq_hnf hTc hTg).trans ?_
       rw [hT₁]
-      apply RecLocalType.treeEq_of_headMatch'
+      apply RecType.treeEq_of_headMatch
       rw [RecLocalType.hnf_send', RecLocalType.hnf_send']
       exact .act (hrel h1 h2)
     · by_cases hrq : r = q
@@ -1293,7 +1037,7 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
           fun h => absurd h h3, fun h => absurd h h4, fun _ _ => ?_⟩
         refine (RecLocalType.treeEq_hnf hTc hTg).trans ?_
         rw [hT₁]
-        apply RecLocalType.treeEq_of_headMatch'
+        apply RecType.treeEq_of_headMatch
         rw [RecLocalType.hnf_recv', RecLocalType.hnf_recv']
         exact .act (hrel h3 h4)
       · obtain ⟨T', g1, g2, g3, hP', hrel⟩ := ih' r T hTc hTg hTl
@@ -1304,12 +1048,12 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
     have hb : bs.LabelsValid := by
       cases hl with
       | choice _ hb => exact hb
-    have hbc := (RecGlobalType.Branches.closedAt_iff' 0 bs).1 hc
-    have hbg := (RecGlobalType.Branches.guardedAt_iff' bs).1 hg
-    have hbl := (RecGlobalType.Branches.labelsValid_iff' bs).1 hb
+    have hbc := (RecType.Branches.closedAt_iff' 0 bs).1 hc
+    have hbg := (RecType.Branches.guardedAt_iff' bs).1 hg
+    have hbl := (RecType.Branches.labelsValid_iff' bs).1 hb
     have hlook : ∀ x ∈ bs.entries, bs.lookup x.1 = some x.2 := fun x hx => by
-      rw [RecGlobalType.Branches.lookup_eq']
-      exact lookup_eq_some_of_mem_of_nodup hbl.1 hx
+      rw [RecType.Branches.lookup_eq']
+      exact List.lookup_eq_some_of_mem_of_nodup hbl.1 hx
     obtain ⟨x0, hx0⟩ : ∃ x, x ∈ bs.entries := by
       cases bs with
       | nil => exact absurd rfl hne
@@ -1319,7 +1063,7 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
       (RecGlobalType.projectable_choice_cont' hproj (hlook x0 hx0))
     have hne' : bs' ≠ .nil := by
       intro h0
-      rw [RecGlobalType.Branches.eq_nil_iff'] at h0
+      rw [RecType.Branches.eq_nil_iff'] at h0
       rw [h0] at hy0
       exact absurd hy0 List.not_mem_nil
     have hlab' : bs.labels = bs'.labels := map_fst_of_forall₂' hF
@@ -1339,7 +1083,7 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
           obtain ⟨C, hC⟩ := (RecLocalType.Branches.mem_labels_iff ts x.1).1
             ((hlab x.1).1 ((RecGlobalType.Branches.mem_labels_iff bs x.1).2 ⟨_, hlook x hx⟩))
           have hCm : (x.1, C) ∈ ts.entries := lookup_mem' x.1 _ _
-            (by rw [← RecLocalType.Branches.lookup_eq']; exact hC)
+            (by rw [← RecType.Branches.lookup_eq']; exact hC)
           obtain ⟨c1, c2, c3⟩ := hgood _ hCm
           obtain ⟨B, b1, b2, b3, hPB, -, -, hrel⟩ :=
             hM'.2 r C c1 c2 c3 (hcont x.1 x.2 C (hlook x hx) hC)
@@ -1351,8 +1095,8 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
       have hne2 : ts' ≠ .nil := by
         intro h0
         apply hne'
-        rw [RecGlobalType.Branches.eq_nil_iff']
-        rw [RecLocalType.Branches.eq_nil_iff'] at h0
+        rw [RecType.Branches.eq_nil_iff']
+        rw [RecType.Branches.eq_nil_iff'] at h0
         rw [h0] at hF2
         exact List.forall₂_nil_right_iff.1 hF2
       have hgood2 : ∀ z ∈ ts'.entries, z.2.Closed ∧ z.2.Guarded ∧ z.2.LabelsValid := by
@@ -1364,18 +1108,18 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
       refine ⟨.select q ts', s1, s2, s3, RecGlobalType.projects_select' (Ne.symm hpq)
         (fun l => by rw [hlab2]) (fun l A' B hA' hB => ?_), fun h => absurd h h1,
         fun h => absurd h h2, fun _ _ => ?_⟩
-      · rw [RecGlobalType.Branches.lookup_eq'] at hA'
+      · rw [RecType.Branches.lookup_eq'] at hA'
         obtain ⟨B0, hB0, -, hPB, -⟩ := labelLookup_forall₂ l hF2 A' hA'
-        rw [← RecLocalType.Branches.lookup_eq', hB] at hB0
+        rw [← RecType.Branches.lookup_eq', hB] at hB0
         cases hB0
         exact hPB
       · refine (RecLocalType.treeEq_hnf hTc hTg).trans ?_
         rw [hts]
-        apply RecLocalType.treeEq_of_headMatch'
+        apply RecType.treeEq_of_headMatch
         rw [RecLocalType.hnf_select', RecLocalType.hnf_select']
         refine .choice (fun l => ?_) (fun l C B hC hB => ?_)
         · rw [← hlab l, hlab', hlab2]
-        · rw [RecLocalType.Branches.lookup_eq'] at hB
+        · rw [RecType.Branches.lookup_eq'] at hB
           obtain ⟨A', -, -, -, hQ⟩ := labelLookup_forall₂_rev l hF2 B hB
           exact hQ C hC
     · by_cases hrq : r = q
@@ -1393,7 +1137,7 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
               ((hlab x.1).1 ((RecGlobalType.Branches.mem_labels_iff bs x.1).2
                 ⟨_, hlook x hx⟩))
             have hCm : (x.1, C) ∈ ts.entries := lookup_mem' x.1 _ _
-              (by rw [← RecLocalType.Branches.lookup_eq']; exact hC)
+              (by rw [← RecType.Branches.lookup_eq']; exact hC)
             obtain ⟨c1, c2, c3⟩ := hgood _ hCm
             obtain ⟨B, b1, b2, b3, hPB, -, -, hrel⟩ :=
               hM'.2 r C c1 c2 c3 (hcont x.1 x.2 C (hlook x hx) hC)
@@ -1405,8 +1149,8 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
         have hne2 : ts' ≠ .nil := by
           intro h0
           apply hne'
-          rw [RecGlobalType.Branches.eq_nil_iff']
-          rw [RecLocalType.Branches.eq_nil_iff'] at h0
+          rw [RecType.Branches.eq_nil_iff']
+          rw [RecType.Branches.eq_nil_iff'] at h0
           rw [h0] at hF2
           exact List.forall₂_nil_right_iff.1 hF2
         have hgood2 : ∀ z ∈ ts'.entries, z.2.Closed ∧ z.2.Guarded ∧ z.2.LabelsValid := by
@@ -1418,18 +1162,18 @@ private theorem RecGlobalType.Step.sound' {P S L : Type} [DecidableEq L]
         refine ⟨.branch p ts', s1, s2, s3, RecGlobalType.projects_branch' hpq
           (fun l => by rw [hlab2]) (fun l A' B hA' hB => ?_), fun h => absurd h h3,
           fun h => absurd h h4, fun _ _ => ?_⟩
-        · rw [RecGlobalType.Branches.lookup_eq'] at hA'
+        · rw [RecType.Branches.lookup_eq'] at hA'
           obtain ⟨B0, hB0, -, hPB, -⟩ := labelLookup_forall₂ l hF2 A' hA'
-          rw [← RecLocalType.Branches.lookup_eq', hB] at hB0
+          rw [← RecType.Branches.lookup_eq', hB] at hB0
           cases hB0
           exact hPB
         · refine (RecLocalType.treeEq_hnf hTc hTg).trans ?_
           rw [hts]
-          apply RecLocalType.treeEq_of_headMatch'
+          apply RecType.treeEq_of_headMatch
           rw [RecLocalType.hnf_branch', RecLocalType.hnf_branch']
           refine .choice (fun l => ?_) (fun l C B hC hB => ?_)
           · rw [← hlab l, hlab', hlab2]
-          · rw [RecLocalType.Branches.lookup_eq'] at hB
+          · rw [RecType.Branches.lookup_eq'] at hB
             obtain ⟨A', -, -, -, hQ⟩ := labelLookup_forall₂_rev l hF2 B hB
             exact hQ C hC
       · have hTx : ∀ x ∈ bs.entries, RecGlobalType.Projects r x.2 T := fun x hx =>
@@ -1473,11 +1217,30 @@ theorem RecGlobalType.WellFormed.step {P S L : Type} [DecidableEq P] [DecidableE
     (RecGlobalType.Step.sound' hs hc hg hl hG.projectable').2 r T g1 g2 g3 hT
   exact ⟨T', hT'⟩
 
+/-- Projection soundness for global steps, for a given projection, up to regular-tree
+equality. Let `G` be well-formed and step by `ℓ` to `G'`, and let `T` be a closed, guarded,
+label-valid projection of `G` onto `r`. Then `G'` has a closed, guarded, label-valid
+projection `T'` onto `r` such that: if `r` is the sender of `ℓ`, then `T` steps by the
+sender's action to a type tree-equal to `T'`; if `r` is the receiver, then `T` steps by the
+receiver's action to a type tree-equal to `T'`; for every other role, `T` and `T'` are
+tree-equal. -/
+theorem RecGlobalType.Projects.step_sound {P S L : Type} [DecidableEq P] [DecidableEq L]
+    {G G' : RecGlobalType P S L} {ℓ : GlobalType.Label P S L} {r : P} {T : RecLocalType P S L}
+    (hG : G.WellFormed) (hs : G.Step ℓ G') (hT : RecGlobalType.Projects r G T)
+    (hTc : T.Closed) (hTg : T.Guarded) (hTl : T.LabelsValid) :
+    ∃ T', T'.Closed ∧ T'.Guarded ∧ T'.LabelsValid ∧ RecGlobalType.Projects r G' T' ∧
+      (r = ℓ.sender → ∃ T'', T.Step ℓ.senderAction T'' ∧ T''.TreeEq T') ∧
+      (r = ℓ.receiver → ∃ T'', T.Step ℓ.receiverAction T'' ∧ T''.TreeEq T') ∧
+      (r ≠ ℓ.sender → r ≠ ℓ.receiver → T.TreeEq T') := by
+  obtain ⟨hc, hg, hl, -⟩ := id hG
+  exact (RecGlobalType.Step.sound' hs hc hg hl hG.projectable').2 r T hTc hTg hTl hT
+
 /-- Projection soundness for global steps, up to regular-tree equality. A step of a
 well-formed type has distinct sender and receiver, and every role has projections `T` before
 and `T'` after the step such that: the sender's `T` steps by the sender's action, and the
 receiver's `T` by the receiver's action, to a type tree-equal to `T'`; for every other role,
-`T` and `T'` are tree-equal. -/
+`T` and `T'` are tree-equal. `RecGlobalType.Projects.step_sound` gives the same for every
+closed, guarded, label-valid projection `T`, such as the computed one. -/
 theorem RecGlobalType.project_step_sound {P S L : Type} [DecidableEq P] [DecidableEq L]
     {G G' : RecGlobalType P S L} {ℓ : GlobalType.Label P S L} (hG : G.WellFormed)
     (hs : G.Step ℓ G') :
@@ -1487,11 +1250,10 @@ theorem RecGlobalType.project_step_sound {P S L : Type} [DecidableEq P] [Decidab
       (r = ℓ.receiver → ∃ T'', T.Step ℓ.receiverAction T'' ∧ T''.TreeEq T') ∧
       (r ≠ ℓ.sender → r ≠ ℓ.receiver → T.TreeEq T') := by
   obtain ⟨hc, hg, hl, -⟩ := id hG
-  obtain ⟨hsr, hsound⟩ := RecGlobalType.Step.sound' hs hc hg hl hG.projectable'
-  refine ⟨hsr, fun r => ?_⟩
+  refine ⟨(RecGlobalType.Step.sound' hs hc hg hl hG.projectable').1, fun r => ?_⟩
   obtain ⟨T, g1, g2, g3, hT⟩ :=
     RecGlobalType.exists_good_projection' hc hg hl (hG.projectable' r)
-  obtain ⟨T', -, -, -, hT', h1, h2, h3⟩ := hsound r T g1 g2 g3 hT
+  obtain ⟨T', -, -, -, hT', h1, h2, h3⟩ := hT.step_sound hG hs g1 g2 g3
   exact ⟨T, T', hT, hT', h1, h2, h3⟩
 
 /-! ## Agreement with finite steps -/
@@ -1632,7 +1394,7 @@ private theorem GlobalType.Step.ofRec' {P S L : Type} {X X' : RecGlobalType P S 
   · intro b n ℓ _ _ G hG
     cases G <;> simp [GlobalType.toRec] at hG
 
-/-- F5: the embedding of finite global types preserves and reflects steps. -/
+/-- The embedding of finite global types preserves and reflects steps. -/
 theorem GlobalType.step_toRec_iff {P S L : Type} {G G' : GlobalType P S L}
     {ℓ : GlobalType.Label P S L} : G.Step ℓ G' ↔ G.toRec.Step ℓ G'.toRec := by
   refine ⟨GlobalType.Step.toRec', fun h => ?_⟩
@@ -1640,7 +1402,7 @@ theorem GlobalType.step_toRec_iff {P S L : Type} {G G' : GlobalType P S L}
   rw [GlobalType.toRec_injective' hG''] at hs
   exact hs
 
-/-- F5: every step of an embedded finite global type lands in the image of the embedding. -/
+/-- Every step of an embedded finite global type lands in the image of the embedding. -/
 theorem GlobalType.step_toRec_image {P S L : Type} {G : GlobalType P S L}
     {ℓ : GlobalType.Label P S L} {X : RecGlobalType P S L} (h : G.toRec.Step ℓ X) :
     ∃ G' : GlobalType P S L, G'.toRec = X := by

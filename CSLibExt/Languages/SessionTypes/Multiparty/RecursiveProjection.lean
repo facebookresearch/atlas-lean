@@ -3780,21 +3780,6 @@ private theorem RecGlobalType.resolve_head_choice {P S L : Type} {G : RecGlobalT
   rw [h0] at hfst
   simpa using hfst.symm
 
-/-- A label of a list with distinct labels finds its entry. -/
-theorem lookup_eq_some_of_mem_of_nodup {L α : Type} [DecidableEq L] {l : L} {a : α} :
-    ∀ {entries : List (L × α)}, (entries.map Prod.fst).Nodup → (l, a) ∈ entries →
-      List.lookup l entries = some a
-  | [], _, h => by simp at h
-  | (l0, a0) :: rest, hnd, h => by
-    simp only [List.map_cons, List.nodup_cons] at hnd
-    rcases List.mem_cons.1 h with h | h
-    · simp only [Prod.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      simp
-    · have hl : l ≠ l0 := fun hl => hnd.1 (hl ▸ List.mem_map.2 ⟨(l, a), h, rfl⟩)
-      simp only [lookup_cons_ite', hl, ↓reduceIte]
-      exact lookup_eq_some_of_mem_of_nodup hnd.2 h
-
 /-- `RecType.Graph.sameLabels` holds when the label sets agree. -/
 private theorem sameLabels_of_iff {L α β : Type} [DecidableEq L] {entries : List (L × α)}
     {entries' : List (L × β)} (h : ∀ l, l ∈ entries.map Prod.fst ↔ l ∈ entries'.map Prod.fst) :
