@@ -253,22 +253,6 @@ public theorem_wanted tribonacciSucc_record_eventually_contains (α : ℝ)
         (tribonacciValue (0 :: R n) : ℝ) - α * n < tribonacciValue (0 :: R m) - α * m) N)).getD
       (Nat.nth (fun i => (tribonacci (i + 1) : ℝ) - α * tribonacci i < 0) (t - 1) - 3) 0 = 1
 
-/-- **Appending a zero to a non-canonical Tribonacci representation.** Let $T_0 = T_1 = 0$,
-$T_2 = 1$ and $T_{k+3} = T_{k+2} + T_{k+1} + T_k$ be the Tribonacci numbers, and for a digit
-word $u$, written most significant digit first, let $[u]_T$ be its Tribonacci value, in which
-the $i$-th digit from the right (counting from $0$) weighs $T_{i+3}$. Let $w$ be a digit word
-with all digits in $\{0, 1\}$ (three consecutive ones are allowed) and $[w]_T = n$, and let $v$
-be a Tribonacci representation of $n$. Then $[w0]_T = [v0]_T$, where $w0$ and $v0$ are $w$ and
-$v$ followed by the digit $0$; that is, $w0$ evaluates to the Tribonacci successor
-$\mathrm{out}(n) = [v0]_T$ of $n$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Lemma 12 (`jis-2025-25.5.4-lem-12`). -/
-public theorem_wanted tribonacciValue_cons_zero_of_noncanonical (w v : List ℕ) (n : ℕ)
-    (hw : ∀ d ∈ w, d ≤ 1) (hwn : tribonacciValue w = n) (hv : IsTribonacciRepr v n) :
-    tribonacciValue (0 :: w) = tribonacciValue (0 :: v)
-
 /-- **Wall, seed and pre-seed of the Trithoff array via the Tribonacci word.** Let
 $f_1 < f_2 < \cdots$ be the positive integers whose Tribonacci representation ends in $1$ (the
 first column of the Trithoff array). For each row $r \ge 1$ let $\mathrm{out}(f_r)$ and
