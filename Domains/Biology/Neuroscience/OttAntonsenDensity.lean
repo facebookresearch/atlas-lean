@@ -17,7 +17,8 @@ import MathlibExt.Analysis.Complex.PoissonIntegralDirichlet
 
 For a complex parameter `α` of norm strictly less than one, the normalized angular density in
 Eq. (8) is nonnegative, has mass one over a full period and has first moment `conj α` against
-`exp (θ * I)`. The disk Poisson formula for the constant and identity maps gives the two moments.
+`exp (θ * I)`. The rational form of Eq. (8) gives nonnegativity, and the disk Poisson formula for
+the constant and identity maps gives the two moments.
 
 ## References
 
@@ -26,13 +27,13 @@ Eq. (8) is nonnegative, has mass one over a full period and has first moment `co
   See §II, the angular normalization (p. 037113-2); §III, Eq. (5) and the Fourier expansion
   before Eq. (6) (p. 037113-2), and Eqs. (7)–(8) (p. 037113-3).
 * The disk Poisson formula is `DiffContOnCl.circleAverage_poissonKernel_smul` in Mathlib;
-  `MathlibExt.Analysis.Complex.PoissonIntegralDirichlet` supplies the nonnegativity and constant
-  average of the kernel.
+  `MathlibExt.Analysis.Complex.PoissonIntegralDirichlet` supplies the formula on a circle and the
+  constant average of the kernel.
 -/
 
-namespace WantedExt.Biology.Neuroscience.OttAntonsenWanted
-
 open Complex MeasureTheory
+
+namespace WantedExt.Biology.Neuroscience.OttAntonsenWanted
 
 @[expose] public section
 
@@ -44,6 +45,39 @@ noncomputable def poissonDensity (α : ℂ) (θ : ℝ) : ℝ :=
   poissonKernel 0 ((starRingEnd ℂ) α) (exp (θ * I)) / (2 * Real.pi)
 
 end
+
+end WantedExt.Biology.Neuroscience.OttAntonsenWanted
+
+namespace Domains.Biology.Neuroscience.OttAntonsenDensity
+
+open WantedExt.Biology.Neuroscience.OttAntonsenWanted (poissonDensity)
+
+/-- **Rational form of the Ott–Antonsen density.** Its numerator is one minus the squared
+modulus of `α`, and its denominator is `2π` times the squared modulus of `1 - α e^{iθ}`. -/
+public theorem poissonDensity_eq_div_norm_sq (α : ℂ) (θ : ℝ) :
+    poissonDensity α θ = (1 - ‖α‖ ^ 2) / (2 * Real.pi * ‖1 - α * exp (θ * I)‖ ^ 2) := by
+  let z := exp (θ * I)
+  have hz : ‖z‖ = 1 := norm_exp_ofReal_mul_I θ
+  have hθ : z ∈ Metric.sphere (0 : ℂ) 1 := by
+    simpa [Metric.mem_sphere, dist_zero_right] using hz
+  have hnorm : ‖z - (starRingEnd ℂ) α‖ = ‖1 - α * z‖ := by
+    have hunit : (starRingEnd ℂ) z * z = 1 := by
+      simp [Complex.conj_mul', hz]
+    calc
+      ‖z - (starRingEnd ℂ) α‖ = ‖(starRingEnd ℂ) (z - (starRingEnd ℂ) α)‖ :=
+        (norm_conj _).symm
+      _ = ‖((starRingEnd ℂ) z - α) * z‖ := by simp [hz]
+      _ = ‖1 - α * z‖ := by rw [sub_mul, hunit]
+  unfold poissonDensity
+  change poissonKernel 0 ((starRingEnd ℂ) α) z / (2 * Real.pi) = _
+  rw [poissonKernel_eq_of_mem_sphere hθ, sub_zero, norm_conj, one_pow, hnorm, div_div,
+    mul_comm (2 * Real.pi)]
+
+end Domains.Biology.Neuroscience.OttAntonsenDensity
+
+namespace WantedExt.Biology.Neuroscience.OttAntonsenWanted
+
+open Domains.Biology.Neuroscience.OttAntonsenDensity (poissonDensity_eq_div_norm_sq)
 
 /-- **Density and order-parameter moment** (Ott and Antonsen 2008, Eqs. (7)–(8)). For `‖α‖ < 1`
 the density `poissonDensity α` is nonnegative, has integral `1` over `[0, 2π]`, and its first
@@ -63,10 +97,9 @@ public theorem poissonDensity_moments (α : ℂ) (hα : ‖α‖ < 1) :
     simp [circleMap]
   refine ⟨?_, ?_, ?_⟩
   · intro θ
-    have hθ : exp (θ * I) ∈ Metric.sphere (0 : ℂ) 1 := by
-      rw [← hcircle]
-      exact circleMap_mem_sphere _ (by norm_num) _
-    exact div_nonneg (poissonKernel_nonneg hθ hball) (by positivity)
+    rw [poissonDensity_eq_div_norm_sq]
+    refine div_nonneg (sub_nonneg.mpr ?_) (by positivity)
+    nlinarith [mul_nonneg (norm_nonneg α) (sub_nonneg.mpr hα.le)]
   · simp_rw [poissonDensity, div_eq_inv_mul, intervalIntegral.integral_const_mul]
     simpa only [Real.circleAverage_def, smul_eq_mul, hcircle] using
       circleAverage_poissonKernel hball
