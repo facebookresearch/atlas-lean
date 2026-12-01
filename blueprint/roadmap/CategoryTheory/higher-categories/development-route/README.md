@@ -9,6 +9,6 @@ This chapter develops higher-category constructions and their comparison theorem
 - [Tricategories and the boundary of strictification](tricategories-gray-boundary.md)
 - [Strict higher categories and groupoids by dimension](strict-higher-categories-groupoids.md)
 
-- [Model-category development](../../../Topology/homotopical-algebra/model-category-development/README.md)
+- [Development of model categories](../../../Topology/homotopical-algebra/model-category-development/README.md)
 
 - [Higher-category semantics of complete Segal models](complete-segal-semantics/README.md)

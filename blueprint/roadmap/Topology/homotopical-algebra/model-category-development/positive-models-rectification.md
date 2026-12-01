@@ -1,132 +1,124 @@
 # Positive models and rectification
 
-Develop positive or positive flat stable structures for the supported symmetric spectra. State the level-zero cofibration rule and positive Omega-fibrant tests, and prove symmetric-power/orbit flatness and the replacement form of the unit axiom. The unit is not required to be positive cofibrant. Prove transfer to strict commutative objects and comparison with the chosen E-infinity operad only under the stated rectification hypotheses.
+Positive stable model structures on symmetric R-spectra support transferred models for strict commutative algebras and rectification from a concrete E-infinity operad. The positive cofibrations, the localization maps, symmetric orbit conditions and the replacement form of the unit axiom have distinct roles. The unit need not be positively cofibrant.
 
 ## Depends on
 
 - [Stable models for general T-spectra](stable-spectrum-models.md)
 - [Closed symmetric monoidal stable structure](stable-monoidal-structure.md)
-- [Quillen presentation comparisons and coherence](presentation-comparisons.md)
 - [Transfer to operadic algebras and modules](algebra-module-transfer.md)
 - [A concrete E-infinity operad and algebra model](concrete-e-infinity.md)
 
 ## Expansion
 
-Retain the following mathematical requirements and their distinct source hypotheses.
+- **10.1** Construct the positive and ordinary stable R-module structures under one of the two published source hypotheses, with their identity Quillen comparison.
 
-- **10.1** Provide positive or positive flat stable structures where they are needed for commutative algebra objects, together with comparison to the ordinary stable structure.
+- **10.2** Transfer strict commutative R-algebra models and rectify the concrete E-infinity operad under the stated symmetric orbit conditions.
 
-- **10.2** prove the appropriate transfer theorem for strict commutative algebras and the comparison with a concrete E-infinity operad under explicit rectification hypotheses.
+- **10.3** Give the change-of-operad Quillen equivalence when every profile of the operad map is a stable weak equivalence.
 
-- **10.3** Give a Quillen equivalence of algebra models where valid.
+- **10.4** Keep tensor-operadic algebras and strict commutative objects, and their actual comparison adjunction, explicit.
 
-- **10.4** Document the distinction between operadic algebras and strict commutative objects throughout these comparisons.
+- **10.5** Retain the degree-zero cofibration rule, positive Omega/internal-Hom tests, full symmetric-power/orbit conditions and both replacement-unit maps.
 
-- **10.5** Include the level-zero cofibration rule, positive Omega-fibrant tests, symmetric-power/orbit flatness, and the replacement form of the unit axiom.
-
-- **10.6** The unit is not required to be positive cofibrant.
+- **10.6** The positive tensor unit need not be cofibrant; use its cofibrant replacement in the unit law.
 
 ## Source-specific criteria
 
-### Positive-spectrum source alternatives
+### Two published hypotheses for the R-module target
 
-Use either of the following sufficient base hypotheses. In the first case, Let C be a complete and cocomplete closed symmetric monoidal model category. Tensor product preserves the required small colimits separately in each variable. C is h-monoidal and flat, pretty small, and tractable. H-monoidality means that for every cofibration i and every object Y, Y tensor i is an h-cofibration (its cobase-change functor preserves weak equivalences); when i is trivial, all cobase changes of Y tensor i are weak equivalences. Pretty smallness means the existence of an auxiliary cofibrantly generated model on the same category with the same weak equivalences, a subset of the chosen cofibrations, and a generating cofibration set whose domains and codomains are compact (finitely presentable). Taking the auxiliary model to be the original model is a sufficient producer when its generating domains/codomains are compact. Flatness means that y box i is a weak equivalence for every weak equivalence y and every cofibration i; in particular, tensor with a cofibrant object preserves arbitrary weak equivalences. Tractability means local presentability and cofibrant generation, with the (trivial) cofibrations generated, under weak saturation, by maps with cofibrant sources. Quasitractability refers to the latter cofibrant-source condition alone. For each m>=0 choose a tractable model on Sigma_m-objects in C. Its weak equivalences are exactly underlying weak equivalences; its cofibrations contain projective cofibrations and are contained in underlying cofibrations. For p,q>=0, induction from Sigma_p times Sigma_q to Sigma_(p+q) of the pushout product of two chosen cofibrations is again a chosen cofibration.
+Let \(\mathcal C\) be a complete and cocomplete closed symmetric monoidal model category, and let \(R\) be a commutative monoid in its symmetric sequences, with Day convolution. Use either of the following hypotheses.
 
-In the second case, Alternatively let C be closed symmetric monoidal, h-monoidal and flat, cellular, cofibrantly generated, quasitractable and strongly admissibly generated. H-monoidality means that for every cofibration i and every object Y, Y tensor i is an h-cofibration (its cobase-change functor preserves weak equivalences); when i is trivial, all cobase changes of Y tensor i are weak equivalences. Flatness means that y box i is a weak equivalence for every weak equivalence y and every cofibration i; in particular, tensor with a cofibrant object preserves arbitrary weak equivalences. Use the projective models on finite-group objects, and require each underlying degree R_n to be cofibrant. Cellularity includes the specified relative-smallness/compactness inputs and effective-monomorphism condition. In pointed CGWH the source producer uses compact generating domains and actual closed inclusions, including the pointed smash/quotient closure; it does not assert local presentability, combinatoriality or pretty smallness. Admissible generation means that the domains and codomains of chosen generating cofibrations are small relative to cell(Y tensor_(product Sigma_(n_r)) box_r(x_r^(box n_r))) for all finite families of cofibrations x_r and all equivariant Y. Strong admissible generation means that these sources and targets are compact relative to those same cell classes.
+1. **Tractable spectral context.** The category \(\mathcal C\) is h-monoidal, flat, pretty small and tractable. Choose admissible models on \(\Sigma_m\)-objects as in Pavlov–Scholbach, Definition 2.3.3(1)–(4): they are tractable, their weak equivalences are the underlying weak equivalences, their cofibrations lie between projective and underlying cofibrations, and induction of the pushout product along \(\Sigma_p\times\Sigma_q\subset\Sigma_{p+q}\) is a left Quillen bifunctor. No cofibrancy of the components of \(R\) is imposed in this case.
+2. **Cellular variant.** The category \(\mathcal C\) is h-monoidal, flat, cellular, cofibrantly generated, quasitractable and strongly admissibly generated. Use projective models on finite-group objects and assume that every underlying component \(R_m\), including \(R_0\), is cofibrant in \(\mathcal C\). These are the hypotheses of Pavlov–Scholbach, §9; Lemma 9.1 supplies the localization existence argument in place of combinatoriality.
 
-### Positive level models
+Here flatness means that \(y\mathbin\square i\) is weak whenever \(y\) is a weak equivalence and \(i\) a cofibration. H-monoidality controls arbitrary coefficient tensors of cofibrations as h-cofibrations, with the corresponding acyclic condition. Pretty smallness uses an auxiliary cofibrantly generated model with the same weak equivalences, fewer cofibrations, and generating cofibrations with compact domains and codomains. Tractability includes local presentability and the cofibrant-source generation condition; quasitractability retains the latter condition. Strong admissible generation requires compactness of the chosen generating cofibration domains and codomains relative to the finite-family equivariant tensor/pushout-product cell classes. See *Symmetric operads*, §2.1, Definition 2.3.1 and §9, and *Admissibility*, Definition 2.1.
 
-Let R be an actual commutative Day monoid in symmetric sequences over C; the intended choice is the specified S(T), for a cofibrant stabilizing object T. Work on its actual R-module spectrum carrier.
+These are assumptions on the base \(\mathcal C\). The conclusions below concern \(\mathrm{Mod}_R\), and the operadic transfer conclusion concerns \(\mathrm{Mod}_R^{s,+}\).
 
-Use the positive-spectrum source alternatives stated in Positive models and rectification.
+### Positive level models and the exact level-zero rule
 
-No assertion that ordinary suspension is a derived equivalence is contained in these hypotheses; ordinary stability needs the separate source criterion.
+The ordinary and positive level models on R-modules are transferred from the corresponding models on symmetric sequences. Positive generating free-R maps occur only in degrees \(m>0\); positive level weak equivalences and fibrations are tested only in those degrees. Their degree-zero components are unrestricted. See Definitions 3.1.3–3.1.5 and the level-model construction in the proof of Theorem 3.2.1, or Lemma 9.1 for the cellular case.
 
-Use the actual free/evaluation generator families on R-modules, with positive generators restricted to degrees n>0.
+A map of R-modules is a positive cofibration precisely when it is an ordinary cofibration and its level-zero component is an isomorphism. Here is the argument for arbitrary R. Every positive generating free-R map is an isomorphism at zero, and evaluation at zero preserves the cell colimits and retracts. Thus every positive cofibration is an ordinary cofibration and an isomorphism at zero. Conversely, factor an ordinary cofibration \(f\) with \(f_0\) an isomorphism as \(f=i\,p\), where \(i\) is a positive cofibration and \(p\) a positive level trivial fibration. Since \(i_0\) and \(f_0\) are isomorphisms, so is \(p_0\). Therefore \(p\) is an ordinary level trivial fibration. Lifting \(f\) against \(p\) exhibits \(f\) as an arrow retract of \(i\), proving the converse. For classical topological sphere spectra this rule is also stated explicitly in Mandell–May–Schwede–Shipley, Theorem 14.1.
 
-Then the positive level model exists. Its positive cofibrations are the corresponding ordinary cofibrations whose degree-zero component is an isomorphism. Positive level weak equivalences and fibrations are tested at n>0; their degree-zero components are unrestricted. The complete free-positive generator small-object arguments supply the actual factors.
+In particular, a positive cofibrant object has initial level zero. If \(R_0\) is noninitial, the tensor unit R is not positive cofibrant.
 
-### Positive stable models and positive Omega tests
+### The original stabilization maps and monoidal saturation
 
-Let R be an actual commutative Day monoid in symmetric sequences over C; the intended choice is the specified S(T), for a cofibrant stabilizing object T. Work on its actual R-module spectrum carrier.
+Write \(G_m\) for the symmetric-sequence functor placing a \(\Sigma_m\)-object in degree m. The ordinary free/evaluation adjunction is
 
-Use the positive-spectrum source alternatives stated in Positive models and rectification.
+\[
+F_m:\mathcal C\rightleftarrows\mathrm{Mod}_R:\operatorname{Ev}_m,
+\qquad F_m(X)=R\otimes G_m(\Sigma_m\cdot X),
+\]
 
-No assertion that ordinary suspension is a derived equivalence is contained in these hypotheses; ordinary stability needs the separate source criterion.
+where evaluation forgets both the R-module structure and the symmetric-group action. Let \(Q_{\mathcal C}R_m\to R_m\) be the base cofibrant replacement. Its ordinary adjoint defines the literal maps
 
-Localize the positive level model at the actual derived stabilization/free-spectrum maps specified by the source, including the source generator domains and codomains.
+\[
+\xi_m^R:F_m(Q_{\mathcal C}R_m)\longrightarrow R,
+\qquad m\geq0.
+\]
 
-Then the positive stable model exists with unchanged positive cofibrations. Fibrant objects are positively level-fibrant and local for the actual derived internal-Hom stabilization tests. In the free sphere S(T) specialization, the derived adjoint bonding maps give the appropriate positive T-Omega test at n>0, with no extra degree-zero fibrancy requirement. In the native S1 spectrum models these are the actual positive Omega spectra. Ordinary suspension stability requires its separate criterion.
+Both the ordinary and positive versions of Definition 3.1.6 use this entire family, including \(\xi_0^R\). Replacing \(Q_{\mathcal C}R_m\) by a projective equivariant replacement of the existing \(\Sigma_m\)-action changes the source family; such a replacement is not this definition. Remark 3.1.8 explains that the displayed ordinary adjoint computes the derived adjoint for positive degrees \(m\geq1\). That observation does not delete \(\xi_0^R\).
 
-### Ordinary/positive stable comparison and replacement units
+Define \(\mathrm{Mod}_R^{s}\) and \(\mathrm{Mod}_R^{s,+}\) by **symmetric monoidal** left Bousfield localization at these maps. By §2.1, the underlying localization uses the monoidal saturation: cofibrant replacements of the arrows \(\xi_m^R\) tensored with cofibrant R-modules. In the tractable case, one may tensor with the domains and codomains of the chosen generating cofibrations with cofibrant sources. Use the corresponding positive generators for the positive model. A plain localization at the displayed maps without this monoidal saturation is not the definition used in Theorems 3.2.1, 4.1 or 4.6.
 
-Let R be an actual commutative Day monoid in symmetric sequences over C; the intended choice is the specified S(T), for a cofibrant stabilizing object T. Work on its actual R-module spectrum carrier.
+### Fibrant objects and the positive Omega test
 
-Use the positive-spectrum source alternatives stated in Positive models and rectification.
+Theorem 3.2.1, with §9 for the cellular variant, constructs these monoidal localizations. Their cofibrations are unchanged. Fibrant objects W are level-fibrant in the selected ordinary or positive level model and satisfy
 
-No assertion that ordinary suspension is a derived equivalence is contained in these hypotheses; ordinary stability needs the separate source criterion.
+\[
+\mathbf R\underline{\mathrm{Hom}}_R(\xi_m^R,W)
+\quad\text{is a weak equivalence for every }m\geq0,
+\]
 
-Use the positive and ordinary stable R-module models on the same actual tensor category. Let X be positively cofibrant, and q:Q-positive(R)->R the actual positive cofibrant replacement of the tensor unit.
+where the derived internal Hom is computed in that selected level model. These are internal-Hom local tests, retaining all original indices.
 
-Then stable weak equivalences in the positive and ordinary models coincide, and the identity gives a Quillen equivalence with the actual monoidal unit comparison. The maps q tensor_R X and X tensor_R q are stable weak equivalences, supplying the replacement form of the unit axiom. If the degree-zero tensor unit is noninitial, R is not positively cofibrant because the initial-to-R degree-zero map is not an isomorphism.
+For \(R=S(T)=\operatorname{Sym}(G_1T)\) with T cofibrant, the free/evaluation adjunction identifies these tests with the corresponding derived adjoint bonding-map tests in positive degrees. For classical simplicial or topological symmetric \(S^1\)-spectra, this is the positive Omega-spectrum condition
+\(W_m\to\Omega W_{m+1}\) weak for \(m>0\), with no extra level-zero fibrancy requirement; see Mandell–May–Schwede–Shipley, Theorem 14.2.
 
-### Finite-group symmetric flatness
+The name “stable” in Definition 3.1.6 denotes this localization and does not by itself prove suspension stability for arbitrary R. Proposition 3.4.1 proves that suspension and loops are inverse Quillen equivalences when \(\mathcal C\) is pointed and \(R_1\) is weakly equivalent to \(S^1\otimes B\), where \(S^1\) is a cofibrant representative of the suspension of the tensor unit and B is cofibrant.
 
-Let R be an actual commutative Day monoid in symmetric sequences over C; the intended choice is the specified S(T), for a cofibrant stabilizing object T. Work on its actual R-module spectrum carrier.
+### Ordinary comparison and the replacement unit axiom
 
-Use the positive-spectrum source alternatives stated in Positive models and rectification.
+Proposition 3.3.1 identifies the ordinary and positive stable weak equivalences. The identity from the positive to the ordinary model is therefore a Quillen equivalence. This compares the two stable model structures on the same R-module category; it does not identify their level weak equivalences or their cofibrations.
 
-No assertion that ordinary suspension is a derived equivalence is contained in these hypotheses; ordinary stability needs the separate source criterion.
+Let \(q:Q^+R\to R\) be a positive stable cofibrant replacement of the tensor unit, and let X be positive cofibrant. The common stable weak class makes q an ordinary stable weak equivalence, and the level-zero rule makes X ordinarily cofibrant. Ordinary stable flatness from Proposition 3.4.2 then gives
 
-Use the actual positive stable cofibration class on R-modules, and every finite multi-index family of its cofibrations/trivial cofibrations.
+\[
+q\otimes_R X:Q^+R\otimes_R X\longrightarrow R\otimes_R X,
+\qquad
+X\otimes_R q:X\otimes_R Q^+R\longrightarrow X\otimes_R R
+\]
 
-Then for every equivariant weak equivalence y and finite positive-cofibration family v, y box_(product Sigma_(n_r)) box_r(v_r^(box n_r)) is a stable weak equivalence. For arbitrary equivariant Y, Y tensor_(product Sigma_(n_r)) box_r(v_r^(box n_r)) is an h-cofibration, acyclic when the v_r are trivial. These full orbit/pushout-product statements supply operadic acyclic-cell closure and symmetric flatness; ordinary flatness and the monoid axiom hold as well.
+as stable weak equivalences. Symmetry gives the second from the first. These are the replacement form of the positive **stable** unit axiom; no positive cofibrancy of R is required.
 
-### Strong admissibility and ordinary underlying cofibrancy
+### Full finite-group orbit conditions
 
-Let R be an actual commutative Day monoid in symmetric sequences over C; the intended choice is the specified S(T), for a cofibrant stabilizing object T. Work on its actual R-module spectrum carrier.
+Proposition 3.5.1 proves symmetric flatness and symmetric h-monoidality of \(\mathrm{Mod}_R^{s,+}\). Explicitly, for a nonempty finite family of positive cofibrations \(v_i\), positive multiplicities \(n_i\),
+\(G=\prod_i\Sigma_{n_i}\), and \(p=\mathop\square_i v_i^{\square n_i}\), the map
 
-Use the positive-spectrum source alternatives stated in Positive models and rectification.
+\[
+y\mathbin\square_G p
+\]
 
-No assertion that ordinary suspension is a derived equivalence is contained in these hypotheses; ordinary stability needs the separate source criterion.
+is a stable weak equivalence for every G-equivariant stable weak equivalence y. For an arbitrary G-equivariant coefficient Y, \(Y\otimes_G p\) is an h-cofibration, with the corresponding acyclic conclusion for families of trivial cofibrations. All coefficient actions and the complete product group are retained. The multi-index condition is needed for weak saturation, transfer and monoidal localization; see equations (3.5.2)–(3.5.3) and Remark 4.8. It is stronger than an assertion only about \(y\otimes_{\Sigma_n}X^{\otimes n}\).
 
-Let W be a small set of colors and O a W-colored tensor operad, with symmetric actions, substitution, units and all finite profiles, including empty profiles. Alg_O(C) means algebras with operations O(c_1,...,c_n;c) tensor A(c_1) tensor ... tensor A(c_n) -> A(c); it does not mean algebras using categorical-product powers.
+These positive orbit conditions do not assert that the entire outer equivariant spectrum arrow is projectively cofibrant in an ordinary action model. Nullary operations remain in the operads and their algebra constructions; they are not removed by using positive multiplicities in this orbit condition.
 
-Fix classes Y_n of equivariant sequence arrows for every finite multiplicity tuple. For each y in Y_n require y box (-) to preserve the chosen underlying (trivial) cofibrations. Require that induction of y_u box box_i h_i^(box n_i) from Sigma_u times (product Sigma_(n_i) semidirect product product Sigma_(t_i)^(n_i)) to Sigma_(u+sum n_i t_i) be a chosen (trivial) cofibration for all finite families of generating (trivial) h_i in degrees t_i>0. This is the full stronger positive finite-action condition.
+### Transfer, underlying cofibrancy and strict commutative rectification
 
-Require each actual profile component of the operadic unit map eta_O to be in the weak saturation cof(R tensor Y_n), including the empty and unary profiles.
+For a small set of colors W and a W-colored operad O **in R-modules**, Theorem 4.1 constructs a full transferred model on \(\operatorname{Alg}_O(\mathrm{Mod}_R)\), with weak equivalences and fibrations created in \((\mathrm{Mod}_R^{s,+})^W\). The tensor operations include empty profiles and constants. Theorem 4.1 with §9 has this same R-module target in the cellular case. In particular, the one-colored operad having R in every arity gives the model of strictly commutative R-algebras.
 
-Then forgetting a positively cofibrant O-algebra produces an ordinary, nonpositive cofibrant R-module; similarly, its cofibrations with cofibrant source become ordinary cofibrations. The conclusion is not positive underlying cofibrancy. The canonical stronger positive model construction provides a producer in the combinatorial case; its identification with a named classical positive-flat model requires a separate cofibration-class comparison.
+For the stronger underlying-cofibrancy assertion, impose Definition 2.3.3(5)'s strongly Y-admissible finite-action condition and require each component of the operadic unit map to lie in \(\operatorname{cof}(R\otimes Y)\). Theorem 4.4 then sends a positive cofibration of O-algebras with cofibrant source to an **ordinary** R-module cofibration. Its object consequence is ordinary underlying cofibrancy, not positive underlying cofibrancy. The empty and unary profiles are part of the unit-map hypothesis.
 
-### Strict commutative rectification
+For a map \(\psi:O\to P\) of operads in R-modules, Theorem 4.6 gives the extension/restriction Quillen adjunction between these positive stable algebra models. If every profile component of \(\psi\), including nullary profiles, is a weak equivalence in the common stable weak class, this is a Quillen equivalence. Applied to the full augmented Barratt–Eccles operad, it gives the comparison with strict commutative algebras of Example 4.7. Proposition 3.5.1 supplies the symmetric h-monoidality and symmetric flatness used by this theorem.
 
-Let R be an actual commutative Day monoid in symmetric sequences over C; the intended choice is the specified S(T), for a cofibrant stabilizing object T. Work on its actual R-module spectrum carrier.
-
-Use the positive-spectrum source alternatives stated in Positive models and rectification.
-
-No assertion that ordinary suspension is a derived equivalence is contained in these hypotheses; ordinary stability needs the separate source criterion.
-
-Let E be the actual enriched Barratt–Eccles operad, with its all-arity augmentation E->Comm a stable weak equivalence, including arity zero. Comm has the tensor unit in every arity with trivial actions and the actual commutative operadic composition.
-
-Then strict Comm-algebras have the full positive stable algebra model. Every actual map of operads with these created algebra models gives the change-of-operad extension/restriction Quillen adjunction. Along E->Comm it is a Quillen equivalence between the concrete E-infinity algebra model and the strict commutative algebra model. More generally, a map of admissible colored operads whose components satisfy the full symmetric-flat pushout-product condition gives a Quillen equivalence under the source tractability and filtered-colimit/strong-admissible-generation conditions. Aritywise contractibility alone is not the rectification hypothesis.
-
-### Related source criteria
-
-- See [stable monoidal structure](stable-monoidal-structure.md#source-specific-criteria).
+For comparison with the general operadic criterion, Pavlov–Scholbach's *Admissibility*, Theorem 7.5, assumes a tractable symmetric monoidal model category, with weak equivalences stable under filtered colimits or strong admissible generation, and admissibility of both operads. Its criterion is weakness of \(\psi\circ A\) for every cofibrant color-family A. Symmetric flatness together with symmetric h-monoidality is a sufficient source for that criterion. In the present R-spectrum context those properties are proved by Proposition 3.5.1; they are not replaced by aritywise contractibility alone. The cellular R-spectrum extension is covered separately by §9 of *Symmetric operads*.
 
 ## References
 
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Definition 2.3.3, Notation 2.3.5 and Definitions 3.1.3–3.1.5: https://arxiv.org/pdf/1410.5699
-- Mandell–May–Schwede–Shipley, *Model categories of diagram spectra*, Theorem 14.1: https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Definition 3.1.6 and Theorem 3.2.1: https://arxiv.org/pdf/1410.5699
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Appendix Lemma 9.1: https://arxiv.org/pdf/1410.5699
-- Mandell–May–Schwede–Shipley, *Model categories of diagram spectra*, Theorem 14.2: https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Proposition 3.3.1: https://arxiv.org/pdf/1410.5699
-- Schwede–Shipley, *Equivalences of monoidal model categories*, Theorem 7.2 proof, positive unit argument: https://arxiv.org/pdf/math/0209342
-- Mandell–May–Schwede–Shipley, *Model categories of diagram spectra*, Theorems 14.1–14.2: https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Proposition 3.5.1 and equations (3.5.2)–(3.5.3): https://arxiv.org/pdf/1410.5699
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Proposition 3.4.2 and Appendix Lemma 9.3: https://arxiv.org/pdf/1410.5699
-- Pavlov–Scholbach, *Homotopy theory of symmetric powers*, Theorem 4.3.7 and Propositions 7.5.3–7.5.4: https://arxiv.org/pdf/1510.04969
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Definition 2.3.3(5), Proposition 2.3.10 and Theorem 4.4: https://arxiv.org/pdf/1410.5699
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Theorems 4.1 and 4.6, Example 4.7: https://arxiv.org/pdf/1410.5699
-- Pavlov–Scholbach, *Admissibility and rectification of colored symmetric operads*, Theorem 7.5, corrected v4 statement: https://arxiv.org/pdf/1410.5675v4
+- D. Pavlov and J. Scholbach, *Symmetric operads in abstract symmetric spectra*, Journal of the Institute of Mathematics of Jussieu **18** (2019), 707–758: §2.1, Definitions 2.3.1, 2.3.3 and 3.1.3–3.1.6, Remark 3.1.8, Theorem 3.2.1, Propositions 3.3.1, 3.4.1–3.4.2 and 3.5.1, Theorems 4.1, 4.4 and 4.6, Example 4.7, and §9/Lemma 9.1. [Published article](https://doi.org/10.1017/S1474748017000202); [published author reprint](https://jakobscholbach.github.io/reprints/Symmetric%20operads%20in%20abstract%20symmetric%20spectra.pdf).
+- D. Pavlov and J. Scholbach, *Admissibility and rectification of colored symmetric operads*, Journal of Topology **11** (2018), 559–601: Definition 2.1, Remark 5.13 and Theorem 7.5. [Published article](https://doi.org/10.1112/topo.12008).
+- M. A. Mandell, J. P. May, S. Schwede and B. Shipley, *Model categories of diagram spectra*, Proceedings of the London Mathematical Society **82** (2001), 441–512: Theorems 14.1–14.2. [Published article](https://doi.org/10.1112/S0024611501012692); [author PDF](https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf).

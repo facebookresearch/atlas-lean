@@ -6,6 +6,6 @@ This chapter develops higher-category constructions and their comparison theorem
 - [Quasicategory cores, equivalences and lifting](quasicategory-core-equivalences.md)
 - [Segal and complete Segal-space presentations](complete-segal-presentations.md)
 
-- [Model-category development](../../homotopical-algebra/model-category-development/README.md)
+- [Development of model categories](../../homotopical-algebra/model-category-development/README.md)
 
 - [Complete multi-fold Segal model structures](multi-fold-segal-models.md)

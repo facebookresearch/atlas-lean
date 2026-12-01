@@ -1,6 +1,6 @@
 # Recursive hom objects and parallel cells
 
-For a fibrant complete (n + 1)-fold Segal object C and objects x and y, construct the n-fold hom object by the derived fibre of the actual endpoint map. Retain the ordered indexing category, scalar universe, local model and individual vertices. Its higher cells retain all dependent parallel-boundary data. Essential constancy is used through its comparison rather than replaced by literal constancy.
+For a fibrant complete (n + 1)-fold Segal space C and vertices x and y, construct the n-fold hom object as the homotopy fibre over (x,y) of the source–target map. Iterate this construction to define cells with their parallel boundaries. The resulting lower-height presentation retains its fibrancy, completeness and essential-constancy conditions.
 
 ## Depends on
 
@@ -18,6 +18,6 @@ For a fibrant complete (n + 1)-fold Segal object C and objects x and y, construc
 
 ## References
 
-- Damien Calaque and Claudia Scheimbauer, [*A note on the (∞, n)-category of cobordisms*](https://arxiv.org/abs/1509.08906v2), 2015, the n-fold Segal and symmetric monoidal constructions.
+- Damien Calaque and Claudia Scheimbauer, [*A note on the (∞,n)-category of cobordisms*](https://doi.org/10.2140/agt.2019.19.533), *Algebraic & Geometric Topology* 19 (2019), 533–655, Definition 2.17, for the hom object as a homotopy fibre; [published PDF](https://msp.org/agt/2019/19-2/agt-v19-n2-p01-p.pdf).
 - Theo Johnson-Freyd and Claudia Scheimbauer, [*(Op)lax natural transformations, twisted quantum field theories, and “even higher” Morita categories*](https://arxiv.org/abs/1502.06526v3), Appendix A.
 - Christopher Schommer-Pries, [*Dualizability in Low-Dimensional Higher Category Theory*](https://arxiv.org/abs/1308.3574v1), 2013.

@@ -16,21 +16,21 @@ Start with the hom and core constructions. The minimal Γ-operations and actual 
 
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
-- [Duals predicates on genuine higher categorical cells](target-duals-predicate.md)
+- [Duals predicates on higher categorical cells](target-duals-predicate.md)
 - [Recursive full dualizability on actual cells](recursive-full-dualizability.md)
 - [Relative lifting of full-dualizability witnesses](relative-witness-lifting.md)
 - [Fully dualizable Kan cores and structured preservation](fully-dualizable-core.md)
 
 ## Recognition and structured comparisons
 
-- [All-height Dwyer–Kan recognition and semantic transport](higher-dwyer-kan-recognition.md)
+- [Dwyer–Kan recognition for higher Segal models](higher-dwyer-kan-recognition.md)
 - [All-arity symmetric monoidal higher functor semantics](symmetric-monoidal-semantics.md)
-- [Coherent nerves, enriched bridges and strict fixtures](enriched-nerve-semantic-bridges.md)
+- [Coherent nerves and semantic comparisons](enriched-nerve-semantic-bridges.md)
 - [Model comparisons preserving higher categorical semantics](semantic-presentation-comparisons.md)
 
 ## Families and structured variants
 
-- [Straightening and dependent functor families](straightening-dependent-families.md)
+- [Straightening and base change for dependent families](straightening-dependent-families.md)
 - [Picard cores, group completion and connective spectra](picard-cores-spectra.md)
 - [Serre automorphisms, categorical actions and fixed points](serre-actions-fixed-points.md)
 

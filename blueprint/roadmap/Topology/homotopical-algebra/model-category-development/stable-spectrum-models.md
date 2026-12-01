@@ -44,11 +44,13 @@ Let V be a pointed left proper cellular closed symmetric monoidal model category
 
 ### Coordinate inversion and degree shifts
 
-For the constructed stable T-spectrum models above, the actual prolongation of T tensor (-) and the original left degree-shift functor are Quillen equivalences. Construct both derived inverse-shift comparisons, original units/counits and triangle laws, naturally on objects and morphisms. This is inversion of the specified tensor coordinate T; ordinary suspension stability requires the separate criterion below.
+For stable sequential spectra, the untwisted prolongation of the specified left Quillen coordinate G and the degree-raising left shift are Quillen equivalences. For stable symmetric T-spectra, use the tensor action by T and the symmetric degree-raising left shift. In each case the derived coordinate functor identifies naturally with the derived right shift, and the derived left shift with the derived right coordinate functor. These identifications give the inverse comparisons in the homotopy category. [Hovey, Theorems 3.9 and 8.10 and their proofs](https://doi.org/10.1016/S0022-4049(00)00172-9)
 
-### The separate ordinary suspension stability criterion
+### The ordinary suspension criterion
 
-Use a pointed closed symmetric monoidal model V and its constructed stable T-spectrum model with the actual derived V-module tensor. Assume T is cofibrant and is connected by specified weak comparison maps to a cofibrant model of the ordinary homotopy suspension of the tensor unit. Retain the tensor-unit replacement and the natural comparison between tensoring that suspension model and ordinary suspension of spectra. Prove that the derived ordinary suspension and loop adjunction is an equivalence. The coordinate comparison and its natural tensor maps are substantive source hypotheses; ordinary stability is the conclusion. More general R-spectrum contexts use the source's ordinary-stability criterion explicitly. Inversion of an arbitrary cofibrant T alone is not this result.
+In a pointed model category the ordinary derived suspension is the tensor with the simplicial circle in the canonical action of the homotopy category of pointed simplicial sets. Its right adjoint is the derived loop functor. To deduce ordinary stability from coordinate inversion, use a specified weak comparison of T with a cofibrant representative of the ordinary suspension of the coefficient tensor unit. Use the derived action to carry that comparison to the spectra, and identify the action by the suspended unit with ordinary suspension, naturally in the spectrum. The resulting natural isomorphism with the derived coordinate equivalence makes ordinary suspension and its right adjoint inverse equivalences. Hovey's compatibility of the homotopy simplicial action with the derived monoidal action applies to monoidal pointed simplicial model categories in Corollary 5.7.7. [Hovey, Corollary 5.7.7 and Definitions 6.1.1 and 7.1.1](https://doi.org/10.1090/surv/063)
+
+For symmetric spectra of pointed simplicial sets at T = S¹, the tensor comparison is the natural isomorphism between X smash F_0(K) and the prolongation of X smash K, for every pointed simplicial set K. The free spectrum F_0(S⁰) is the sphere unit. Taking K = S¹ identifies the derived coordinate action with ordinary suspension, and the symmetric coordinate Quillen equivalence gives ordinary stability. [Hovey–Shipley–Smith, Section 2.2, p. 163, and Theorem 3.1.14](https://doi.org/10.1090/S0894-0347-99-00320-3) [Hovey, Theorems 8.10–8.11](https://doi.org/10.1016/S0022-4049(00)00172-9)
 
 ### Left properness of the level models
 
@@ -76,12 +78,13 @@ Construct the complete closed-currying comparison for each ordered sphere power,
 
 ### Related source criteria
 
-- See [left bousfield localization](left-bousfield-localization.md#source-specific-criteria).
-- See [presentation comparisons](presentation-comparisons.md#source-specific-criteria).
+- See [Enriched and monoidal left Bousfield localization](left-bousfield-localization.md#source-specific-criteria).
+- See [Quillen presentation comparisons and coherence](presentation-comparisons.md#source-specific-criteria).
 
 ## References
 
 - Mark Hovey, [*Spectra and symmetric spectra in general model categories*](https://arxiv.org/abs/math/0004051v3).
-- Mark Hovey, *Model Categories*, AMS, 1999.
+- Mark Hovey, [*Model Categories*](https://doi.org/10.1090/surv/063), AMS, 1999, Corollary 5.7.7 and Definitions 6.1.1 and 7.1.1. [Readable text](https://doi.org/10.1090/surv/063)
+- Mark Hovey, Brooke Shipley and Jeff Smith, [*Symmetric spectra*](https://doi.org/10.1090/S0894-0347-99-00320-3), *Journal of the American Mathematical Society* 13 (2000), 149–208. [Readable published text](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/symm2.pdf)
 - Philip S. Hirschhorn, *Model Categories and Their Localizations*, AMS, 2003, with the author’s 2018-08-01 errata.
 - Mandell, May, Schwede and Shipley, [*Model categories of diagram spectra*](https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf), Sections 10 and 12.

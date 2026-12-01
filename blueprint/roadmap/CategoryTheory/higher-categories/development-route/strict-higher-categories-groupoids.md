@@ -1,6 +1,6 @@
 # Strict higher categories and groupoids by dimension
 
-Develop strict omega-categories and strict omega-groupoids with their face, identity, composition and interchange data. At finite dimension n use the full subcategories stabilized at n; at dimension omega use the ambient categories. Include dimension inclusions, truncation, strict maps and the forgetful functor from groupoids. Strict higher groupoids are a specified strict presentation and are not asserted to model every homotopy type.
+Develop strict omega-categories and strict omega-groupoids with their face, identity, composition and interchange data. The objects stabilized at finite dimension n have only identity cells above dimension n. The truncation here retains cells and operations up to dimension n and forgets higher-dimensional cells; dimension inclusion inserts identity higher cells. Include strict maps and the forgetful functor from groupoids. The strict groupoid presentation is distinct from a model of arbitrary homotopy types.
 
 ## Depends on
 
@@ -14,5 +14,5 @@ Develop strict omega-categories and strict omega-groupoids with their face, iden
 
 ## References
 
-- Tom Leinster, *Higher Operads, Higher Categories*, Cambridge University Press, 2004.
-- Ronald Brown and Philip J. Higgins, *The equivalence of ∞-groupoids and crossed complexes*, Cahiers de Topologie et Géométrie Différentielle Catégoriques 22 (1981), pp. 371–386.
+- Tom Leinster, *Higher Operads, Higher Categories*, Cambridge University Press, 2004, Section 1.4, Definition 1.4.8 and Proposition 1.4.12.
+- Ronald Brown and Philip J. Higgins, *The equivalence of ∞-groupoids and crossed complexes*, Cahiers de Topologie et Géométrie Différentielle Catégoriques 22 (1981), pp. 371–386, Sections 1 and 3 and Theorem 4.1.

@@ -1,13 +1,14 @@
 # Tricategories and the boundary of strictification
 
-Develop algebraic tricategories with independent object, one-, two- and three-cell universes. Retain full hom bicategories, pseudofunctorial composition, arbitrary weak unit pseudofunctors, associator/unitor adjoint equivalences and all coherence modifications and their naturalities. Construct the higher morphism levels and their composition, free and Gray presentations, Yoneda comparisons and unconditional Gray strictification. Gray strictification and strict three-category strictification have different ranges.
+Develop algebraic tricategories with objects, one-, two- and three-cells. Retain full hom bicategories, pseudofunctorial composition, arbitrary weak unit pseudofunctors, associator/unitor adjoint equivalences and all coherence modifications and their naturalities. Construct the higher morphism levels and their composition, free and Gray presentations, Yoneda comparisons and unconditional Gray strictification. Every tricategory is triequivalent to a Gray-category, while some tricategories are not triequivalent to any strict three-category.
 
 ## Depends on
 
 - [Biequivalence and bicategory strictification](biequivalence-strictification.md)
-- [Bicategories and two-cell composition](bicategories-and-two-cells.md)
+- [Bicategories and their two-cell composition](bicategories-and-two-cells.md)
 - [Pseudofunctors, transformations and modifications](pseudofunctors-transformations.md)
-- [Bicategorical adjunctions and mates](bicategorical-adjunctions-monads.md)
+- [Bicategorical adjunctions, mates and monads](bicategorical-adjunctions-monads.md)
+- [Strict higher categories and groupoids by dimension](strict-higher-categories-groupoids.md)
 
 ## Expansion
 
@@ -76,8 +77,8 @@ Develop algebraic tricategories with independent object, one-, two- and three-ce
 
 ### Admissible coherence and unconditional Gray strictification
 
-1. For the category-enriched two-graph X, the actual comparison Γ_X : F(F_B X) → F_G(F_2C X), its unconditional triequivalence and Gurski’s Lemmas 10.1.2–10.1.3.
-2. Free Gray and free tricategory three-thinness, admissibility and actual equality of every admissible diagram in the target.
+1. For the category-enriched two-graph X, the actual comparison Γ_X : F(F_B X) → F_G(F_2C X), its unconditional triequivalence with the strict factorization and graph extension of Gurski’s thesis Lemmas 10.1.2–10.1.3 (readable version dated 9 March 2007, p. 116); the unconditional triequivalence is Theorem 10.1.1 (p. 115).
+2. Free Gray and free tricategory three-thinness for two-locally discrete category-enriched two-graphs, admissibility and actual equality of every admissible diagram in the target (thesis Theorem 10.2.2 and Corollaries 10.2.3 and 10.2.5).
 3. The independent given-map coherence proof by strict replacement, factorization, three-thinness, equality transport and reflection.
 4. The evaluation on strings, chosen association cells and adjoint equivalences between evaluated global one-cells.
 5. Strict hom bicategories with identities, composition, whiskering, associators and unitors.
@@ -85,8 +86,8 @@ Develop algebraic tricategories with independent object, one-, two- and three-ce
 7. The canonical tensorator with its exact source and target.
 8. Tensorator naturality, identity, composition and whiskering laws.
 9. The complete Gray-category structure of the strictification, constructed from the preceding data.
-10. The full evaluation trihomomorphism and its triequivalence, as in Gurski’s Theorem 10.3.3.
-11. The full singleton trihomomorphism and its triequivalence, as in Gurski’s Theorem 10.3.5.
+10. The full evaluation trihomomorphism and its triequivalence, as in Gurski’s thesis Theorem 10.3.3 (readable version dated 9 March 2007, pp. 126–127).
+11. The full singleton trihomomorphism and its triequivalence, as in Gurski’s thesis Theorem 10.3.5 (the same version, pp. 128–129).
 12. The strict comparison of choices, identity on zero-, one- and two-cells and compatible with evaluation.
 13. The conditional strictification theorem from an explicitly given two-locally faithful map into a Gray-category.
 14. Unconditional strictification using the map constructed by the cubical Yoneda route, with no caller-supplied faithfulness or final coherence premise.
@@ -112,13 +113,14 @@ Develop algebraic tricategories with independent object, one-, two- and three-ce
 
 ## Monoidal and rotation-action interfaces
 
-- [Complete object-duality witnesses and the homotopy-category comparison](complete-segal-semantics/gamma-object-duality.md).
-- [Recursive full dualizability and the ambient-two evaluation criterion](complete-segal-semantics/recursive-full-dualizability.md).
-- [Actual structured-map constraints on every recursive hom layer](complete-segal-semantics/symmetric-monoidal-semantics.md).
-- [Serre equivalences, coherent SO(2) action and full natural-transformation fixed points](complete-segal-semantics/serre-actions-fixed-points.md).
+- [Minimal Γ-operations for object duality](complete-segal-semantics/gamma-object-duality.md).
+- [Recursive full dualizability on actual cells](complete-segal-semantics/recursive-full-dualizability.md).
+- [All-arity symmetric monoidal higher functor semantics](complete-segal-semantics/symmetric-monoidal-semantics.md).
+- [Serre automorphisms, categorical actions and fixed points](complete-segal-semantics/serre-actions-fixed-points.md).
 
 ## References
 
 - Robert Gordon, A. John Power and Ross Street, *Coherence for tricategories*, Memoirs of the American Mathematical Society 117, no. 558, 1995.
-- Nick Gurski, *An algebraic theory of tricategories*, Ph.D. thesis, University of Chicago, 2006.
-- Nick Gurski, *Coherence in Three-Dimensional Category Theory*, Cambridge Tracts in Mathematics 201, Cambridge University Press, 2013, including the free/coherence and strictification results of Chapter 10.
+- Nick Gurski, [*An algebraic theory of tricategories*](https://ncatlab.org/nlab/files/Gurski-AlgebraicTricategories.pdf), Ph.D. thesis, University of Chicago, 2006; readable version dated 9 March 2007. Definition 3.1.2 and Remarks 3.1.4–3.1.8 (pp. 23–28) give the complete adjoint-equivalence data, the four coherence modifications, the K5 and unit axioms, and the convention for inserted constraints. Theorem 10.1.1 and Lemmas 10.1.2–10.1.3 (pp. 115–117), Theorem 10.2.2 and Corollaries 10.2.3–10.2.5 (pp. 118–121), and Theorems 10.3.3 and 10.3.5 (pp. 126–129) are thesis-version locators.
+- Nick Gurski, [*Coherence in Three-Dimensional Category Theory*](https://doi.org/10.1017/CBO9781139542333), Cambridge Tracts in Mathematics 201, Cambridge University Press, 2013. Introduction, pp. 1–3; Chapters 4 and 6–10, especially Sections 10.1 (p. 157) and 10.4 (p. 162). [Published contents](https://assets.cambridge.org/97811070/34891/toc/9781107034891_toc.pdf) and [readable introduction](https://assets.cambridge.org/97811070/34891/excerpt/9781107034891_excerpt.pdf). In this book Section 10.3 is “A non-commuting diagram” and Section 10.4 is “Strictifying tricategories”; the thesis theorem numbers above are not asserted as book theorem numbers.
+- Nick Gurski, [*The monoidal structure of strictification*](https://www.maths.tcd.ie/EMIS/journals/TAC/volumes/28/1/28-01.pdf), Theory and Applications of Categories 28(1), 2013, pp. 1–23, Introduction (pp. 1–2): every tricategory is triequivalent to a Gray-category, and there are tricategories not triequivalent to strict three-categories.

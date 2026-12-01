@@ -1,6 +1,6 @@
 # A concrete E-infinity operad and algebra model
 
-Construct a specific E-infinity operad, such as Barratt-Eccles, in the selected enrichment. Include all arities, arity zero, units, substitution and symmetric actions. Prove contractibility of arities and freeness of the relevant symmetric-group actions, then connect those statements to projective cofibrancy, admissibility and the algebra model under the source hypotheses. A contractible collection alone is not an operad or a transfer theorem.
+The Barratt–Eccles operad supplies a specific operad with contractible unbased arities and free symmetric-group actions. Its simplicial, pointed topological and spectrum versions have different tensor units. The construction below retains arity zero, the operadic unit, symmetric actions, substitution and the augmentation to the commutative operad.
 
 ## Depends on
 
@@ -8,64 +8,88 @@ Construct a specific E-infinity operad, such as Barratt-Eccles, in the selected 
 
 ## Expansion
 
-Retain the following mathematical requirements and their distinct source hypotheses.
+- **8.1** Construct the Barratt–Eccles operad with contractible arities and free symmetric actions, then its algebra model under the selected admissibility hypotheses.
 
-- **8.1** Integrate a specific operad with contractible arities and free symmetric-group actions into the selected enrichment, then construct its algebra model structure under the appropriate admissibility hypotheses.
+- **8.2** Use the explicit chaotic-groupoid nerve and its skeletal free cells.
 
-- **8.2** Existing Barratt–Eccles constructions are a candidate entry point.
+- **8.3** Retain every arity, including zero, with substitution, symmetric actions, units and algebra operations.
 
-- **8.3** all arities, including arity zero, substitution, symmetric actions, units, and operadic algebra axioms are represented.
+- **8.4** Relate the free cells and contraction to ordinary projective profile cofibrancy, strong monoidal transport and the aritywise augmentation.
 
-- **8.4** Connect aritywise freeness/contractibility to the relevant cofibrancy and transfer results.
-
-- **8.5** Include change-of-operad adjunctions and their homotopical behavior.
+- **8.5** Apply the stated change-of-operad adjunction and rectification criterion to the transported operad in its actual R-module target.
 
 ## Source-specific criteria
 
-### The full Barratt–Eccles operad
+### The simplicial operad, including arity zero
 
-Work in simplicial sets with Cartesian product and the specified finite-set associative operad of linear orders. Use the codiscrete nerve functor W, whose q-simplices on a set X are tuples {0,…,q}→X.
+Let \(\mathrm{Assoc}(n)=\Sigma_n\) be the permutation operad in sets. For a nonempty set \(X\), let \(W(X)\) be the nerve of the category having object set \(X\) and exactly one morphism between each ordered pair of objects. Its \(q\)-simplices are \(X^{q+1}\); faces delete a coordinate and degeneracies repeat one. The functor \(W\) preserves Cartesian products, so
 
-Then the specified Barratt–Eccles operad is W(Assoc). Its arity-n q-simplices are tuples of permutations (Sigma_n)^(q+1), its faces/degeneracies omit/repeat coordinates, its left actions are diagonal, and substitution is coordinatewise permutation substitution. Its unit and all finite arities are part of the actual operad, including BE(0)=point. Retain the specified ambient universe of the operad.
+\[
+\mathrm{BE}=W(\mathrm{Assoc}),\qquad
+\mathrm{BE}(n)_q=(\Sigma_n)^{q+1}
+\]
 
-### Projective symmetric-group cofibrancy and contraction
+is a simplicial operad. The symmetric action is diagonal and substitution is permutation substitution in each coordinate. The augmentation \(\mathrm{BE}(n)\to *\) is a morphism of operads \(\mathrm{BE}\to\mathrm{Comm}\). These are the construction and formulas of Berger–Fresse, §1.1.5. In particular, \(\Sigma_0\) and \(\Sigma_1\) are trivial, so \(\mathrm{BE}(0)=\mathrm{BE}(1)=*\); nullary substitutions and the unary unit remain part of this operad.
 
-For each finite n, use the usual projective model on simplicial Sigma_n-objects, with underlying Kan–Quillen weak equivalences/fibrations and free Sigma_n-boundary generators. Use the actual all-degree freeness and explicit extra-degeneracy contraction of BE(n).
+### Free cells and projective cofibrancy
 
-Then BE(n) is projectively cofibrant and the actual augmentation BE(n)->point is a weak equivalence for every n>=0. This is the Sigma-cofibrant E-infinity criterion in the simplicial enrichment, with no omission of the nullary component.
+Fix \(n\geq0\), and equip simplicial \(\Sigma_n\)-objects with the projective Kan–Quillen model structure: weak equivalences and fibrations are detected after forgetting the action. Its generating cofibrations are
 
-### Monoidal transport of the operad
+\[
+\Sigma_n\times\partial\Delta[q]\longrightarrow
+\Sigma_n\times\Delta[q]\quad(q\geq0).
+\]
 
-Let H:sSet->C be a specified strong symmetric monoidal transport from Cartesian simplicial sets to the chosen tensor enrichment, preserving the required colimits and equivariant structures. For its homotopical assertion require its equivariant prolongations to be left Quillen in the ordinary action models. A concrete pointed-topological case is geometric realization followed by adjoining a disjoint basepoint.
+The diagonal action on \(\mathrm{BE}(n)_q\) is free: an element fixing a tuple fixes its first permutation. A tuple is nondegenerate precisely when consecutive permutations differ. Let \(N_q\) be this set of nondegenerate tuples. Each orbit has a unique representative whose first coordinate is the identity, obtained by left multiplication by \(w_0^{-1}\). The skeletal filtration has pushout squares
 
-For an internal spectrum operad, compose with the actual strong symmetric monoidal free-at-zero functor into the ordinary R-module spectrum model. Use cofibrant source unit/enrichment hypotheses that make this ordinary transport left Quillen; no left-Quillen assertion is made for the positive target unit.
+\[
+\begin{array}{ccc}
+\displaystyle\coprod_{N_q/\Sigma_n}\Sigma_n\times\partial\Delta[q]
+&\longrightarrow&\operatorname{sk}_{q-1}\mathrm{BE}(n)\\
+\downarrow&&\downarrow\\
+\displaystyle\coprod_{N_q/\Sigma_n}\Sigma_n\times\Delta[q]
+&\longrightarrow&\operatorname{sk}_q\mathrm{BE}(n).
+\end{array}
+\]
 
-Then H(BE), and its specified free-spectrum image when used, are actual all-arity tensor operads with transported symmetric actions/substitution/unit and augmentation to the commutative operad. The aritywise augmentation is a weak equivalence in the ordinary model under those homotopical transport hypotheses. The algebra action uses tensor powers, not categorical-product powers.
+Here \(\operatorname{sk}_{-1}=\varnothing\). The attaching maps are the faces of the original tuples, including their degenerate faces. Thus the initial map into \(\mathrm{BE}(n)\) is a relative cell complex of the displayed free boundary maps, proving projective cofibrancy. This argument applies at \(n=0\): the group is trivial, and only the unique nondegenerate vertex occurs. It gives collectionwise \(\Sigma\)-cofibrancy; it does not assert cofibrancy of the operad itself in a transferred model on operads.
 
-### Positive stable Barratt–Eccles algebra models
+After forgetting the action, inserting the identity permutation gives an extra degeneracy
+\((w_0,\ldots,w_q)\mapsto(1,w_0,\ldots,w_q)\), contracting the augmented simplicial set. Hence \(\mathrm{BE}(n)\to *\) is a Kan–Quillen weak equivalence for every \(n\). This contraction is nonequivariant when \(\Sigma_n\) is nontrivial; the augmentation itself is equivariant. The free-cell and contraction arguments spell out the cofibrancy and weak-contractibility consequences of Berger–Fresse's explicit construction.
 
-Let R be an actual commutative Day monoid in symmetric sequences over C; the intended choice is the specified S(T), for a cofibrant stabilizing object T. Work on its actual R-module spectrum carrier.
+### Realization, a disjoint basepoint and ordinary free-at-zero transport
 
-Use the positive-spectrum source alternatives stated in Positive models and rectification.
+Define
+\[
+H(K)=|K_+|\cong |K|_+.
+\]
+Adjoining a disjoint basepoint satisfies \((K\times L)_+\cong K_+\wedge L_+\) and sends the Cartesian unit to \(S^0\). Pointed geometric realization is strong symmetric monoidal for the smash product, as stated in Mandell–May–Schwede–Shipley, §19, first paragraph. Thus \(H\) is strong symmetric monoidal from Cartesian simplicial sets to based compactly generated spaces with smash product. The same section records the realization–singular unit and counit as weak equivalences and the detection of Serre fibrations and weak equivalences by singular complexes.
 
-No assertion that ordinary suspension is a derived equivalence is contained in these hypotheses; ordinary stability needs the separate source criterion.
+The realized free boundary cells are free equivariant CW cells. They prove projective cofibrancy of \(H(\mathrm{BE}(n))\). The augmentation is the weak equivalence
+\[
+|\mathrm{BE}(n)|_+\longrightarrow S^0;
+\]
+it is a weak equivalence to the tensor unit, with two components before taking based homotopy groups, rather than a contraction to the one-point based space. At arities zero and one it is an isomorphism of tensor units.
 
-Let O be the actual internal or external-enriched Barratt–Eccles operad just transported, with its full tensor operadic algebra category.
+For ordinary symmetric sphere spectra, compose \(H\) with the ordinary free-at-zero functor \(F_0\). The free-spectrum tensor formula and unit identify
+\[
+F_0(A)\wedge F_0(B)\cong F_0(A\wedge B),\qquad F_0(S^0)\cong\mathbb S.
+\]
+See Mandell–May–Schwede–Shipley, Lemma 1.8, the free-spectrum tensor formula in the proof of Proposition 8.8, and the free/evaluation adjunctions with the level and stable models of Theorems 6.5 and 9.2. This gives the internal spectrum operad \(F_0H(\mathrm{BE})\) and its augmentation to the operad having \(\mathbb S\) in every arity. The equivariant free cells give projective cofibrancy in the ordinary action models. Forgetting the symmetric action, the two ends of each topological augmentation are cofibrant, so the ordinary level left Quillen functor \(F_0\) preserves its weak equivalence. The resulting augmentation is aritywise an ordinary level, hence stable, weak equivalence, including arity zero.
 
-Then O-algebras have the full transferred positive stable model structure with weak equivalences and fibrations created in the chosen positive stable spectrum model. Ordinary-versus-positive equality of stable weak equivalences transports its aritywise augmentation comparison to this model when that comparison is used.
+No positive cofibrancy follows from this \(F_0\) argument. In the positive model, the sphere unit and these degree-zero free objects have noninitial level zero. A positive cofibrant object has initial level zero. In particular, \(F_0\) is not being used as a left Quillen functor into the positive model.
 
-### Related source criteria
+### Algebra models and rectification
 
-- See [positive models rectification](positive-models-rectification.md#source-specific-criteria).
+Let \((\Sigma\mathcal C,R)\) satisfy one of the two Pavlov–Scholbach source hypotheses in [Positive models and rectification](positive-models-rectification.md#source-specific-criteria). The target is the stable-positive **R-module** category \(\mathrm{Mod}_R^{s,+}\). Their Theorem 4.1, with §9 for the cellular variant, gives a full transferred model on algebras over every colored operad in this target. Proposition 3.5.1 supplies symmetric h-monoidality and symmetric flatness; these are the transfer and rectification hypotheses.
+
+For a compatible strong symmetric monoidal left Quillen transport H into the base \(\mathcal C\), use the ordinary degree-zero free R-module functor \(F_0^R\) to form \(O_R(n)=F_0^R H(\mathrm{BE}(n))\). Its unit and augmentation have target R in every arity. The preceding sphere-spectrum construction is the special case with the sphere monoid. The same ordinary free-cell and underlying augmentation argument applies in this R-module target; no positive cofibrancy is inferred.
+
+For the concrete augmented operad above, use its full tensor operations, including constants. Where its ordinary and positive stable models are the compared models of Proposition 3.3.1, their stable weak equivalences agree, so the same aritywise augmentation is weak in the positive stable model. Theorem 4.6 and Example 4.7 then identify extension/restriction along \(\mathrm{BE}\to\mathrm{Comm}\) as a Quillen equivalence of algebra models. For an external simplicial or topological operad action, use the external-action formulation of Pavlov–Scholbach, *Admissibility*, Remark 5.13 and §9.1, with its stated ambient hypotheses. Aritywise contractibility alone is not the admissibility or symmetric-flatness condition.
 
 ## References
 
-- Berger–Fresse, *Combinatorial operad actions on cochains*, Section 1.1.5, classical simplicial Barratt–Eccles operad: https://arxiv.org/pdf/math/0109158
-- Pavlov–Scholbach, *Admissibility and rectification of colored symmetric operads*, Section 9.1, explicit Barratt–Eccles construction: https://arxiv.org/pdf/1410.5675v4
-- Berger–Fresse, *Combinatorial operad actions on cochains*, Section 1.1.5: https://arxiv.org/pdf/math/0109158
-- Pavlov–Scholbach, *Admissibility and rectification of colored symmetric operads*, Section 9.1: https://arxiv.org/pdf/1410.5675v4
-- Spitzweck, *Operads, Algebras and Modules in General Model Categories*, Theorem 5, applicability to Sigma-cofibrant operads: https://arxiv.org/pdf/math/0101102
-- Pavlov–Scholbach, *Admissibility and rectification of colored symmetric operads*, Theorem 3.8 and Remark 5.13: https://arxiv.org/pdf/1410.5675v4
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Theorem 4.9: https://arxiv.org/pdf/1410.5699
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Theorem 4.1, Example 4.7 and Theorem 4.9: https://arxiv.org/pdf/1410.5699
-- Pavlov–Scholbach, *Admissibility and rectification of colored symmetric operads*, Remark 5.13: https://arxiv.org/pdf/1410.5675v4
+- C. Berger and B. Fresse, *Combinatorial operad actions on cochains*, Mathematical Proceedings of the Cambridge Philosophical Society **137** (2004), 135–174, §1.1.5. [Published article](https://doi.org/10.1017/S0305004103007138); [author manuscript](https://arxiv.org/pdf/math/0109158).
+- M. A. Mandell, J. P. May, S. Schwede and B. Shipley, *Model categories of diagram spectra*, Proceedings of the London Mathematical Society **82** (2001), 441–512, Lemma 1.8, Theorems 6.5 and 9.2, proof of Proposition 8.8, and §19. [Published article](https://doi.org/10.1112/S0024611501012692); [author PDF](https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf).
+- D. Pavlov and J. Scholbach, *Symmetric operads in abstract symmetric spectra*, Journal of the Institute of Mathematics of Jussieu **18** (2019), 707–758, Propositions 3.3.1 and 3.5.1, Theorems 4.1 and 4.6, Example 4.7, and §9. [Published article](https://doi.org/10.1017/S1474748017000202); [published author reprint](https://jakobscholbach.github.io/reprints/Symmetric%20operads%20in%20abstract%20symmetric%20spectra.pdf).
+- D. Pavlov and J. Scholbach, *Admissibility and rectification of colored symmetric operads*, Journal of Topology **11** (2018), 559–601, Remark 5.13, Theorem 7.5 and §9.1. [Published article](https://doi.org/10.1112/topo.12008).

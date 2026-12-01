@@ -1,6 +1,6 @@
 # Structured algebra under monoidal Quillen comparison
 
-Lift a suitable weak monoidal Quillen adjunction to tensor operadic algebra and module categories. Specify the actual operad transport and admissibility assumptions and prove the lifted adjunction and equivalence from their source cell comparisons. Retain operadic coherence and compare underlying derived functors. Transport of strict commutative objects carries additional hypotheses rather than being inferred from general operadic transfer.
+Lift monoidal Quillen adjunctions to operadic algebras and modules, retaining the specified operad maps, algebra actions and adjunctions. Separate the actual left adjoints from application of the underlying left functor to coefficients. Compare the underlying derived functors for each stated lift. The strict commutative case has additional hypotheses and, in the weak monoidal route, a zigzag of Quillen equivalences.
 
 ## Depends on
 
@@ -13,62 +13,85 @@ Lift a suitable weak monoidal Quillen adjunction to tensor operadic algebra and 
 
 ## Expansion
 
-Retain the following mathematical requirements and their distinct source hypotheses.
+- **12.1** Construct the specified operad, algebra, monoid and module adjunctions, with the original units, counits and underlying comparisons.
 
-- **12.1** Lift suitable monoidal Quillen adjunctions to operadic algebra and module categories.
+- **12.2** Prove lifted Quillen equivalences under the separate full-model and projectively Sigma-cofibrant semi-model hypotheses.
 
-- **12.2** specify operad transport and admissibility hypotheses, prove the lifted Quillen adjunction/equivalence, and compare underlying derived functors.
+- **12.3** Compare the underlying derived functors and weak scalar invariance using the stated unit, flatness and cell-retract conditions.
 
-- **12.3** Retain the operadic coherence needed for structured algebra; include the additional hypotheses for strict commutative algebra transport.
+Retain the derived identity and composition laws for the actual lifted Quillen functors. Treat strong commutative lifts and weak rectification zigzags separately, and require the appropriate point-set comparison data for scalar/base-change compatibility.
 
 ## Source-specific criteria
 
-### The actual lifted operadic adjunction
+### The specified operadic lift
 
-Let C,D be locally presentable closed symmetric monoidal categories with tensor preserving colimits, F:C<->D:G an adjunction, and G symmetric lax monoidal. Let W be small, O an operad in C and P an operad in D, with an actual map O->G(P).
+Let C and D be locally presentable closed symmetric monoidal categories, with tensor preserving colimits in each variable. Let F:C ⇄ D:G be an adjunction with G symmetric lax monoidal. Fix a set W of colors, a W-colored operad O in C, a W-colored operad P in D, and an operad map f:O → G(P).
 
-The tensor operadic algebra models exist on both sides with created weak equivalences/fibrations, and F<->G is Quillen. For the forward transported-operad version use the operad left adjoint F-Operad to the objectwise lax functor G; if F is merely weak monoidal it is not asserted to preserve operads objectwise.
+Applying G to a P-algebra and restricting its action along f defines a functor G_f:Alg_P(D) → Alg_O(C). Its action uses the finite tensor comparisons of G, including the nullary comparison. Adjoint lifting gives a left adjoint F_f. The right underlying square commutes, and the images of free algebras satisfy the natural free-functor comparison. The underlying left comparison χ_A:F(U A) → U(F_f A) is the coefficientwise adjunct of the structured unit A → G_f(F_f A).
 
-Then G with restriction along O->G(P) is the right adjoint of an actual lifted algebra functor F-Algebra, and the lifted pair is Quillen. Its underlying right functor is the actual G followed by the original action restriction, with full operadic coherence.
+If both algebra categories have full transferred models with weak equivalences and fibrations created by their colorwise forgetful functors, and F ⊣ G is Quillen, then F_f ⊣ G_f is Quillen. This is the lift of White–Yau, Definition 3.3.4 and equations (3.3.5)–(3.3.8); see also the proof of Pavlov–Scholbach, Theorem 8.10.
+
+For forward operad transport, use the operad left adjoint F_Oper to the coefficientwise lax operad functor G, and take f to be its unit O → G(F_Oper O). F_Oper and F_f are the constructed left adjoints. Application of a merely weak monoidal F to the underlying collection does not itself supply operad transport.
 
 ### Weak monoidal operadic Quillen equivalence
 
-Let F:C <-> D:G be a Quillen adjunction with G symmetric lax monoidal. Require the induced oplax maps F(X tensor Y)->F(X) tensor F(Y) to be weak equivalences for cofibrant X,Y, and F(Q1_C)->1_D to be a weak equivalence for a cofibrant replacement Q1_C->1_C. If an equivalence is asserted, also assume the underlying Quillen adjunction is a Quillen equivalence.
+Use the symmetric oplax structure on F induced by the given lax structure on G. Require its map F(X ⊗ Y) → F(X) ⊗ F(Y) to be a weak equivalence whenever X and Y are cofibrant. Choose a cofibrant replacement q:Q1_C → 1_C and require the composite
 
-Both C,D are tractable closed symmetric monoidal model categories. Tractability means local presentability and cofibrant generation, with the (trivial) cofibrations generated, under weak saturation, by maps with cofibrant sources. Quasitractability refers to the latter cofibrant-source condition alone. Assume weak equivalences are stable under filtered colimits, or the source C is strongly admissibly generated. Admissible generation means that the domains and codomains of chosen generating cofibrations are small relative to cell(Y tensor_(product Sigma_(n_r)) box_r(x_r^(box n_r))) for all finite families of cofibrations x_r and all equivariant Y. Strong admissible generation means that these sources and targets are compact relative to those same cell classes.
+F(Q1_C) → F(1_C) → 1_D
 
-Each of C,D is either left proper or has cofibrant tensor unit. The transferred profilewise models on the W-colored operads themselves exist, and O is cofibrant as an operad in that actual model. The two relevant algebra models are transferred full models; these operad/model existence inputs have the conventional symmetric-cell producer above.
+of F(q) with the induced oplax unit map, the adjunct of 1_C → G(1_D), to be a weak equivalence. An underlying Quillen equivalence is required for the equivalence conclusions. These are Pavlov–Scholbach, Definition 8.1, and White–Yau, Definition 2.3.6.
 
-Then the lifted pair Alg_O(C)<->Alg_(F-Operad O)(D) is a Quillen equivalence. The natural underlying comparison F(Q(U A))->U(F-Algebra A) is a weak equivalence for cofibrant structured A, so it compares the underlying derived functors. A distinct Sigma-cofibrant variant gives semi-model equivalence when both O,P are projectively Sigma-cofibrant, the adjoint O->G(P) has entrywise weak-equivalence mate F(O)->P, and generating cofibrations in C have cofibrant domains.
+Assume C and D are cofibrantly generated closed symmetric monoidal model categories whose cofibrations and trivial cofibrations are generated, under weak saturation, by maps with cofibrant sources. This is the tractability condition used in the published Pavlov–Scholbach paper, §2, p.564. The convention that “tractable” additionally means combinatorial adds local presentability; the published paragraph explicitly distinguishes that convention. Use the cofibrant-source and size conditions stated here for this criterion.
 
-### Weak monoidal module comparison
+Assume weak equivalences are stable under filtered colimits in both bases, or C is strongly admissibly generated. Each base must separately be left proper or have a cofibrant tensor unit. Admissible generation and strong admissible generation have the meanings of Pavlov–Scholbach, Definition 2.1(i)–(ii): the domains and codomains of chosen generating cofibrations are respectively small or ℵ₀-compact relative to cell(Y ⊗_(product Σ_(n_r)) □_r s_r^(□ n_r)), for finite families of cofibrations s_r, positive multiplicities n_r, and arbitrary equivariant coefficients Y.
 
-Let F:C <-> D:G be a Quillen adjunction with G symmetric lax monoidal. Require the induced oplax maps F(X tensor Y)->F(X) tensor F(Y) to be weak equivalences for cofibrant X,Y, and F(Q1_C)->1_D to be a weak equivalence for a cofibrant replacement Q1_C->1_C. If an equivalence is asserted, also assume the underlying Quillen adjunction is a Quillen equivalence.
+Assume the full transferred profilewise models on W-colored operads in C and D exist. Then F_Oper ⊣ G is a Quillen adjunction and is a Quillen equivalence when F ⊣ G is one. For an operad O cofibrant in that operad model, assume the relevant algebra operads are admissible with full transferred algebra models. The actual forward algebra adjunction
 
-The tensor units of C and D are cofibrant. Let A be a cofibrant associative monoid in C, and suppose the forgetful functors create full models on modules over A and over its actual transported monoid F-Monoid(A).
+Alg_O(C) ⇄ Alg_(F_Oper O)(D)
 
-For the fibrant-target version, additionally require weak scalar invariance in both bases and a fibrant target monoid; retain the actual source/target module model hypotheses.
+is a Quillen equivalence. For every cofibrant O-algebra A, the canonical underlying comparison F(Q(U A)) → U(F_f A) is a weak equivalence. The free-extension argument includes the initial unit operad and the chosen unit replacement; the underlying algebra comparison is computed through the nullary enveloping-operad identifications. These are Theorem 8.10(i)–(ii), its proof, and formula (8.16).
 
-Then the lifted adjunction of the specified module categories is a Quillen equivalence, and its natural underlying comparison F(U M)->U(F-Module M) is weak for cofibrant M. Its derived comparison respects scalar extension and identity/composition. The theorem with cofibrant units is not applied unchanged to a noncofibrant positive unit.
+There is also a distinct fibrant-target result, Theorem 8.10(iii): if P and G(P) are admissible, P is fibrant, and both bases admit rectification of the relevant operads, then the specified lift Alg_(G P)(C) ⇄ Alg_P(D) is a Quillen equivalence. Retain the standing hypotheses of Theorem 8.10 in this case as well.
 
-### Strict commutative transport through rectification
+### The projectively Σ-cofibrant semi-model variant
 
-Use source/target symmetric monoidal Quillen adjunctions and the full strict-commutative/E-infinity algebra models. In the strong symmetric monoidal route require the underlying adjunction to be a Quillen equivalence, the source operadic unit collection map to be a projective cofibration, plus the tractability, filtered-colimit/strong-generation and properness-or-cofibrant-unit hypotheses of the lifted algebra theorem.
+Use White–Yau's monoidal-model convention in Definition 2.1.1. Let C and D be cofibrantly generated such categories and F ⊣ G a weak symmetric monoidal Quillen equivalence as above. Fix a W-colored operad map f:O → G(P). Require O and P to be cofibrant in their projective symmetric-sequence models, and require the coefficientwise mate F(U O) → U P to be a weak equivalence at every profile, including the empty profile. Require every chosen generating cofibration in C to have a cofibrant domain.
 
-For a merely weak monoidal Quillen equivalence, use a cofibrant E-infinity operad for transport. Require the actual transported augmentation to the target Comm operad to be an aritywise weak equivalence, and require the full symmetric-flat pushout-product criterion for rectification in both bases: every operad-component weak equivalence y box_(product Sigma_(n_r)) box_r i_r^(box n_r) is weak for every finite family of cofibrations i_r.
+White–Yau, Theorem 4.3.2 and Proposition 4.3.1, give the lifted Quillen equivalence between the transferred semi-model categories of O-algebras and P-algebras, together with the underlying comparison for cofibrant algebras. The coefficientwise mate here is a map of collections; F(U O) denotes entrywise application of F. Semi-model lifting and trivial-cofibration factorization retain the cofibrant-source restriction of Definition 2.2.1. This conclusion does not assert a full transferred model structure.
 
-Then transport followed by the established E-infinity-to-Comm comparisons gives a Quillen equivalence of strict commutative algebra models, with the specified underlying derived functor comparisons. A strong symmetric monoidal F uses its actual objectwise Comm transport; a weak F uses the actual operad left adjoint and rectification, preserving the distinction between operadic and strict commutative structures.
+### Weak monoidal module comparison and scalar invariance
 
-### Related source criteria
+Let F ⊣ G be a weak monoidal Quillen equivalence of closed symmetric monoidal model categories, with both tensor units cofibrant. Use right modules for the Schwede–Shipley transport statements in this paragraph. Symmetry of the lax structure can be retained for the operadic applications. The monoid left adjoint F_Mon is the lift of §3.3 of Schwede–Shipley, *Equivalences of monoidal model categories*. A forgetful functor creating a model structure retains both conditions of Definition 3.2: weak equivalences and fibrations are created, and every cofibrant structured object is a retract of a cell object formed from free images of base cofibrations.
 
-- See [presentation comparisons](presentation-comparisons.md#source-specific-criteria).
+If the forgetful functors create model structures on monoids in both bases, F_Mon ⊣ G is itself a Quillen equivalence by Theorem 3.12(3). Retain those monoid models for the fibrant-target argument, which uses monoid cofibrant and fibrant replacements.
+
+For a cofibrant associative monoid A in C, assume the forgetful functors create full module models over A and over F_Mon(A). Then the actual lifted adjunction Mod_A(C) ⇄ Mod_(F_Mon A)(D) is a Quillen equivalence. The right functor applies G and then restricts along the monoid unit A → G(F_Mon A). For cofibrant M, the comparison F(U M) → U(F_Module M), obtained from that module unit, is weak. Theorem 3.12(1), Proposition 5.1 and the retract argument in its proof supply these assertions.
+
+For the fibrant-target version, require Quillen invariance in both bases in the sense of Definition 3.11: the module models exist for all monoids, and restriction and extension along every weak equivalence of monoids form a Quillen equivalence. For a fibrant target monoid B in D, retain the created full models over B and G(B). The specified lift Mod_(G B)(C) ⇄ Mod_B(D) is then a Quillen equivalence by Theorem 3.12(2). Its proof uses the commuting diagram of right Quillen restriction functors in §5.1, p.320. If G preserves weak equivalences of monoids and the module models are created for every monoid, the source also allows arbitrary B.
+
+Definition 3.11 gives a sufficient condition for right-module Quillen invariance: M ⊗_R − preserves weak equivalences of left R-modules for every cofibrant right R-module M. The left-module form is Schwede–Shipley, *Algebras and modules in monoidal model categories*, Theorem 4.3, p.500. Retain the standing hypotheses of Theorem 4.1: a cofibrantly generated monoidal model category, every object small relative to the whole category, and the monoid axiom. If − ⊗_R N preserves weak equivalences of right R-modules for every cofibrant left R-module N, then any weak equivalence R → S induces the derived restriction/extension equivalence of module homotopy categories. The commutative algebra variant, Theorem 4.4, additionally requires a cofibrant tensor unit.
+
+These module results retain their stated unit hypotheses. In particular, the two-cofibrant-unit comparison is not applied unchanged to a positive model whose tensor unit is noncofibrant. For the actual lifted Quillen functors, use the derived identity and composition constraints of [Quillen presentation comparisons and coherence](presentation-comparisons.md#full-derived-compositor-coherence). A comparison between scalar extension and a base-change lift additionally retains its actual point-set comparison square; individual Quillen equivalences alone do not specify that square.
+
+### Strict commutative transport
+
+For the strong route, retain the setup and standing hypotheses of Pavlov–Scholbach, Theorem 8.10, and require F to be strong symmetric oplax monoidal, with its induced structure compatible with the given G. Corollary 8.18 permits an operad O satisfying the projective collection cofibration condition U(η_O):U(1_C[1]) → U O, in place of cofibrancy of O as an operad. Assume the corresponding operads are admissible with full transferred algebra models.
+
+For strict commutative monoids, apply this with the one-color operad Comm_C and require U(η_Comm) to be a projective symmetric-collection cofibration in every arity. In particular this includes the nullary component. Strong F gives its objectwise Comm transport to Comm_D. The resulting actual algebra lift is a Quillen equivalence when F ⊣ G is one, with the underlying comparison of Corollary 8.18. Cofibrancy of the tensor unit alone does not replace the projective collection condition.
+
+For the weak route, choose an admissible operad E cofibrant as an operad in C, with an aritywise weak-equivalence augmentation E → Comm_C. Require an actual transported augmentation F_Oper(E) → Comm_D that is weak in every arity, including arity zero, and assume all algebra models used below are full transferred models. Retain the hypotheses of Theorem 8.10 for the middle algebra lift.
+
+Apply the rectification criterion separately in each base. Each must satisfy the tractability and filtered-colimit-or-strong-admissible-generation hypotheses of Theorem 7.5. Require symmetric h-monoidality and symmetric flatness of the corresponding augmentation; global symmetric flatness of each base is a sufficient condition. Symmetric flatness means that the maps y □_(product Σ_(n_r)) □_r i_r^(□ n_r) are weak for the relevant equivariant weak component maps y and every finite family of cofibrations i_r with positive multiplicities n_r, as in Definition 2.1(vii). Keep the nullary weak-equivalence requirements on the augmentation maps as well.
+
+The conclusion is the zigzag of Quillen equivalences
+
+Alg_Comm(C) ← Alg_E(C) → Alg_(F_Oper E)(D) → Alg_Comm(D),
+
+where the outside left Quillen functors are extension along the two augmentations and the middle functor is the actual operadic algebra lift. This uses Theorems 7.5 and 8.10; Proposition 9.1.1 records the E-infinity specialization. Retain the underlying derived comparisons for these individual legs. This construction does not identify their composite with a single strict-commutative left lift for a merely weak monoidal F.
 
 ## References
 
-- Pavlov–Scholbach, *Admissibility and rectification of colored symmetric operads*, Theorem 8.10 and its right-action formula: https://arxiv.org/pdf/1410.5675v4
-- White–Yau, *Homotopical Adjoint Lifting Theorem*, Definitions 3.3.4–3.3.6: https://arxiv.org/pdf/1606.01803
-- Pavlov–Scholbach, *Admissibility and rectification of colored symmetric operads*, Theorem 8.10 and formulas (8.11)–(8.16): https://arxiv.org/pdf/1410.5675v4
-- White–Yau, *Homotopical Adjoint Lifting Theorem*, Theorem 4.3.2: https://arxiv.org/pdf/1606.01803
-- Schwede–Shipley, *Equivalences of monoidal model categories*, Theorem 3.12 and Proposition 5.1: https://arxiv.org/pdf/math/0209342
-- Pavlov–Scholbach, *Admissibility and rectification of colored symmetric operads*, Corollary 8.18 and Theorem 8.10: https://arxiv.org/pdf/1410.5675v4
-- Pavlov–Scholbach, *Symmetric operads in abstract symmetric spectra*, Theorems 4.6 and 4.13: https://arxiv.org/pdf/1410.5699
+- Dmitri Pavlov and Jakob Scholbach, [*Admissibility and rectification of colored symmetric operads*](https://doi.org/10.1112/topo.12008), *Journal of Topology* **11** (2018), 559–601. Definition 2.1 and the tractability convention in §2; Proposition 6.3; Theorem 7.5; Definition 8.1, Theorem 8.10 and (8.11)–(8.16); Corollary 8.18; Proposition 9.1.1. [Published text](https://www.research.unipd.it/bitstream/11577/3440783/1/Pavlov%2c%20Scholbach.%20Admissibility%20and%20rectification%20of%20colored%20symmetric%20operads.pdf).
+- Stefan Schwede and Brooke Shipley, [*Equivalences of monoidal model categories*](https://doi.org/10.2140/agt.2003.3.287), *Algebraic & Geometric Topology* **3** (2003), 287–334. Definitions 3.1–3.2 and 3.6, §3.3, Definition 3.11, Theorem 3.12, Proposition 5.1 and the proof in §5.1. [Published text](https://www.maths.tcd.ie/EMIS/journals/UW/agt/ftp/main/2003/agt-3-11.pdf).
+- Stefan Schwede and Brooke E. Shipley, [*Algebras and modules in monoidal model categories*](https://doi.org/10.1112/S002461150001220X), *Proceedings of the London Mathematical Society* (3) **80** (2000), 491–511. Theorem 4.1 and Theorems 4.3–4.4. [Published text](https://www.math.uni-bonn.de/people/schwede/AlgebrasModules.pdf).
+- David White and Donald Yau, [*Homotopical Adjoint Lifting Theorem*](https://doi.org/10.1007/s10485-019-09560-2), *Applied Categorical Structures* **27** (2019), 385–426. Definitions 2.1.1, 2.2.1, 2.3.6 and 3.3.4; equations (3.3.5)–(3.3.8); Proposition 4.3.1 and Theorem 4.3.2. [Readable author version, v2](https://arxiv.org/pdf/1606.01803v2).
