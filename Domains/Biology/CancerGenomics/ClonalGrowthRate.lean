@@ -8,10 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.Probability.FiniteProbability
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-!
 # Clonal growth rates from serial cancer cell fractions
@@ -218,10 +215,12 @@ noncomputable def logRateStdError {m : ℕ} (t n : Fin m → ℝ) : Option ℝ :
     some (Real.sqrt (rssLine t y (olsIntercept t y) (olsSlope t y) / (((m : ℝ) - 2) * sxy t t)))
   else none
 
-/-- Joint posterior draws of the fractions induce a joint law of fitted rate and initial size.
-Using a constant volume instead of unit volume leaves the rate unchanged for each draw and
-multiplies the back-extrapolated size by that volume. The grid law `p` need not factor across
-visits. This is propagation of a given posterior, not a claim about frequentist coverage. -/
+/-- For each joint posterior draw of the fractions, a constant positive volume leaves the fitted
+rate unchanged and scales the size back-extrapolated from a chosen visit `first` by that volume.
+This identity holds on any time grid: `first` need not be the earliest visit, and the times may
+coincide. To estimate clone size at treatment start under the constant-rate model, use at least
+two distinct visit times to identify the OLS rate and choose the earliest visit as `first`.
+The posterior `p` need not factor across visits; no frequentist coverage is asserted. -/
 theorem posterior_rate_initialSize_volume {Ω : Type*} {m : ℕ} (p : PMF Ω) (t : Fin m → ℝ)
     (first : Fin m) {c : Ω → Fin m → ℝ} {A : Fin m → ℝ} {V : ℝ}
     (hc : ∀ ω i, 0 < c ω i) (hA : ∀ i, 0 < A i) (hV : 0 < V) :
