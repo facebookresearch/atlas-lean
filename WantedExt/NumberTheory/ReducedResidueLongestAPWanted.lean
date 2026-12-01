@@ -45,8 +45,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-open UniqueFactorizationMonoid
-
 /-- **Longest progressions of absolute least residues: prime powers.** Let $p$ be a prime and
 $r \ge 1$, with $r \ge 2$ when $p$ is odd. Then the length $g(p^r)$ of the longest arithmetic
 progression in the absolute least reduced residue system modulo $p^r$ is $p^{r-1}$.
@@ -71,7 +69,6 @@ public theorem_wanted absLeastAPLength_odd_squarefree {n : ℕ} (hn : 1 < n) (ho
     (absLeastAPLength n : ℤ) =
       ⌊((n.primeFactors.sup id : ℕ) : ℚ) -
         ((n.primeFactors.sup id : ℕ) + 1) / (2 * ((n / n.primeFactors.sup id : ℕ) : ℚ))⌋
-
 
 
 end
