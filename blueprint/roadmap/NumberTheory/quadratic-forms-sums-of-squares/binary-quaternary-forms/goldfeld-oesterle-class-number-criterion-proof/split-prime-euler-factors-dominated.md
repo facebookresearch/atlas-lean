@@ -19,14 +19,6 @@ The argument (recomputed). For $p \in S$, $(1 + p^{-s})/(1 - p^{-s}) = 1 + 2 \su
 $\nu_D(p^k) = 2$ for $k \ge 1$, as $\chi_D(p) = 1$. So on the $n$ whose prime factors lie in $S$,
 $g_S(n) = 2^{\omega(n)} = \nu_D(n)$ by multiplicativity, and elsewhere $g_S(n) = 0 \le \nu_D(n)$.
 
-## Depends on
-
-- [Values and Euler product of $|\mu| \star \chi_D$](dedekind-zeta-over-zeta-coefficients.md), for $\nu_D$
-
-## Proof depends on
-
-- [Values and Euler product of $|\mu| \star \chi_D$](dedekind-zeta-over-zeta-coefficients.md), for $\nu_D(p^k)$, multiplicativity and $\nu_D \ge 0$
-
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, the notation $A \ll B$ (§3, p. 314) and, for two split primes, the domination in the proof of Lemme 1 of §3.5 (p. 318), "(cf. 1.4)", [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/).
