@@ -56,6 +56,22 @@ example : (1 / 2 : ℝ) ^ 2 - (X : ℝ[X]).eval (1 / 2) = -(1 / 4) := by
         ∏ i : Fin 2, ((1 / 2 : ℝ) - reversedNodes i) := hr
     _ = -(1 / 4) := by norm_num [Fin.prod_univ_two, reversedNodes, Nat.factorial_succ]
 
+-- The same independently computed error holds for the canonical Lagrange interpolant.
+example : (1 / 2 : ℝ) ^ 2 - Lagrange.evalInterpolant reversedNodes (fun t => t ^ 2) (1 / 2) =
+    -(1 / 4) := by
+  have hf : ContDiffOn ℝ (2 : ℕ) (fun t : ℝ => t ^ 2) (Icc 0 1) :=
+    (contDiff_id.pow 2).contDiffOn
+  have hi (i : Fin 2) : reversedNodes i ∈ Icc (0 : ℝ) 1 := by
+    fin_cases i <;> norm_num [reversedNodes]
+  obtain ⟨ξ, _, hr⟩ := exists_lagrange_interpolation_error_eq (n := 1)
+    (by norm_num : (0 : ℝ) < 1) hf reversedNodes reversedNodes_injective hi
+    (by norm_num : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1)
+  rw [show iteratedDeriv (1 + 1) (fun t : ℝ => t ^ 2) ξ = 2 from squareSecond ξ] at hr
+  calc
+    _ = (2 / ((1 + 1 : ℕ).factorial : ℝ)) *
+        ∏ i : Fin 2, ((1 / 2 : ℝ) - reversedNodes i) := hr
+    _ = -(1 / 4) := by norm_num [Fin.prod_univ_two, reversedNodes, Nat.factorial_succ]
+
 -- At an interpolation node on the boundary an interior witness still exists.
 example : ∃ ξ ∈ Ioo (0 : ℝ) 1, (1 : ℝ) - (C 1 : ℝ[X]).eval 1 =
     iteratedDeriv 1 (fun t : ℝ => t) ξ * (1 - 1) := by

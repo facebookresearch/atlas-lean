@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.Analysis.Polynomial.Lagrange
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
@@ -92,8 +93,8 @@ private theorem iteratedDeriv_eval_top (p : ℝ[X]) (k : ℕ) (hk : p.natDegree 
   rw [heq]
   exact eval_C
 
-/-- **Error of polynomial interpolation.** Let `p` have degree at most `n` and agree
-with `f` at `n + 1` distinct nodes `y` in `[a, b]`. If `f` has `n + 1` continuous
+/-- **Error of polynomial interpolation.** Let `a < b`. Suppose `p` has degree at most `n` and
+agrees with `f` at `n + 1` distinct nodes `y` in `[a, b]`. If `f` has `n + 1` continuous
 derivatives on `[a, b]`, then at each `x` in the interval its error `f x - p.eval x`
 is the product of the differences `x - y i` times the `(n + 1)`-st derivative of `f`
 at some interior point, divided by `(n + 1)!`. -/
@@ -183,5 +184,31 @@ public theorem exists_interpolation_error_eq {n : ℕ} {a b : ℝ} (hab : a < b)
   refine ⟨ξ, hξ, ?_⟩
   rw [← hW, hder, mul_comm ((n + 1).factorial : ℝ) c, mul_div_cancel_right₀ _ hfac]
   exact hxc.symm
+
+/-- **Error formula for the Lagrange interpolant.** Let `a < b` and let `f` have `n + 1`
+continuous derivatives on `[a, b]`. Given `n + 1` distinct nodes `y` in that interval, at each
+`x ∈ [a, b]` the error `f x - Lagrange.evalInterpolant y f x` is the product of the differences
+`x - y i` times the `(n + 1)`-st derivative of `f` at some interior point, divided by `(n + 1)!`.
+This is the interpolation remainder formula in Levy, §3.7, Theorem 3.9, equation (3.27). -/
+public theorem exists_lagrange_interpolation_error_eq {n : ℕ} {a b : ℝ} (hab : a < b)
+    {f : ℝ → ℝ} (hf : ContDiffOn ℝ (n + 1 : ℕ) f (Icc a b))
+    (y : Fin (n + 1) → ℝ) (hy : Function.Injective y) (hyn : ∀ i, y i ∈ Icc a b)
+    {x : ℝ} (hx : x ∈ Icc a b) :
+    ∃ ξ ∈ Ioo a b, f x - Lagrange.evalInterpolant y f x =
+      (iteratedDeriv (n + 1) f ξ / ((n + 1).factorial : ℝ)) * ∏ i, (x - y i) := by
+  let p := Lagrange.interpolate Finset.univ y (fun i => f (y i))
+  have hp : p.natDegree ≤ n := by
+    by_cases hz : p = 0
+    · simp [hz]
+    have hd : p.degree < ((n + 1 : ℕ) : WithBot ℕ) := by
+      simpa only [Finset.card_univ, Fintype.card_fin] using
+        Lagrange.degree_interpolate_lt (s := Finset.univ) (fun i => f (y i)) hy.injOn
+    exact Nat.lt_succ_iff.mp ((natDegree_lt_iff_degree_lt hz).mpr hd)
+  have he (i : Fin (n + 1)) : p.eval (y i) = f (y i) :=
+    Lagrange.eval_interpolate_at_node (fun i => f (y i)) hy.injOn (Finset.mem_univ i)
+  obtain ⟨ξ, hξ, h⟩ := exists_interpolation_error_eq hab hf p hp y hy hyn he hx
+  change f x - (Lagrange.interpolate Finset.univ y (fun i => f (y i))).eval x = _ at h
+  rw [Lagrange.eval_interpolate_univ_eq_evalInterpolant] at h
+  exact ⟨ξ, hξ, h⟩
 
 end MathlibExt.Analysis.Numerical
