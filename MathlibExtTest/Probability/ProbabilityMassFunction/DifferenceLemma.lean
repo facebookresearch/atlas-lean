@@ -17,7 +17,7 @@ public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 * Four equally likely outcomes with `W₀ = {0, 1}`, `W₁ = {0}` and `Z = {1}`: the lemma applies,
   in both its `ℝ≥0∞` and its real form, and its bound `1/4` is attained.
 * Without `W₀ \ Z = W₁ \ Z` the bound fails: `{0}` and `∅` differ by `1/4`, while `Z = ∅`.
-* A null bad event: the two events have the same probability.
+* Two events that agree outside a null bad event have the same probability.
 * Two experiments on four equally likely coins, the first outputting the coin and the second
   outputting `0` on the coin `3`: they agree outside `{3}`, the lemma applies, and for the event
   `{3}` its bound `1/4` is attained; with the empty bad event the bound fails.

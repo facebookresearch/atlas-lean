@@ -15,7 +15,7 @@ public import MathlibExt.Probability.ProbabilityMassFunction.DifferenceLemma
 # The difference lemma for events, from the game form
 
 `advantage_le_winProb_of_eq_of_not_bad` is the difference lemma for games: outcome maps
-`A B F : Ω → Bool` on one probability space `μ`. Its event form is generic probability and
+`A B F : Ω → Bool` on one PMF `μ`. Its event form is generic probability and
 lives in `MathlibExt.Probability.ProbabilityMassFunction.DifferenceLemma`:
 `PMF.abs_toReal_toOuterMeasure_sub_le_of_sdiff_eq` (Shoup's Lemma 1 and Boneh and Shoup's
 Theorem 4.7: if `W₀ \ Z = W₁ \ Z`, then `|Pr[W₀] - Pr[W₁]| ≤ Pr[Z]`) and
