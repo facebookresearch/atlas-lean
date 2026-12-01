@@ -5,7 +5,9 @@ Let $C$, $U$, $\Delta_k$, $g$ and $\tilde U$ be as in [focus-weighted utility](f
 2. $\Delta_l(C) < f$ for every attribute $l \notin A(c')$.
 
 Then $\tilde U(c, C) > \tilde U(c', C)$ for every $c' \in C \setminus \{c\}$ with
+
 $$U(c') - U(c) < F\Big[\frac{g(F)}{g(f)} - 1\Big].$$
+
 In particular the decision maker chooses no such $c'$.
 
 ## Depends on
