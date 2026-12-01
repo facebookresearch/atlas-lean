@@ -218,8 +218,14 @@ def finishGallopRight? (fuel : Nat) (lt : BoolComparator κ)
 /-! ## Public transcriptions -/
 
 /--
-Transcription of CPython's `gallop_left`.  Equal keys take the left branch in
-both search phases, so the returned position is before the leftmost equal key.
+Transcription of CPython's `gallop_left`, searching the `n` cells of `slice` from `base`.
+It returns `none` unless `0 < n`, `hint < n` and `n ≤ PY_SSIZE_T_MAX`, or when a slice read
+or a phase fails.  Otherwise it reads the cell at `hint`; when that key is strictly less than
+`key` it gallops right from `hint`, else (including equal keys) it gallops left; it then
+finishes with `finishGallopLeft?` (a binary search unless exponential fuel ran out).
+The definition carries no guarantee about the result by itself: `gallopLeft_correct` shows
+that the result is the leftmost (lower-bound) position when the comparator is a strict weak
+order, a valid, sorted key source agrees with the slice, and `n ≤ PY_LIST_MAX`.
 -/
 def gallopLeft? (state : MergeState κ ν) (slice : SortSlice κ ν)
     (base : Int) (key : κ) (n hint : Nat) : Option GallopResult :=
@@ -247,8 +253,14 @@ def gallopLeft? (state : MergeState κ ν) (slice : SortSlice κ ν)
     none
 
 /--
-Transcription of CPython's `gallop_right`.  Equal keys take the right branch in
-both search phases, so the returned position is after the rightmost equal key.
+Transcription of CPython's `gallop_right`, searching the `n` cells of `slice` from `base`.
+It returns `none` unless `0 < n`, `hint < n` and `n ≤ PY_SSIZE_T_MAX`, or when a slice read
+or a phase fails.  Otherwise it reads the cell at `hint`; when `key` is strictly less than
+that key it gallops left from `hint`, else (including equal keys) it gallops right; it then
+finishes with `finishGallopRight?` (a binary search unless exponential fuel ran out).
+The definition carries no guarantee about the result by itself: `gallopRight_correct` shows
+that the result is the rightmost (upper-bound) position when the comparator is a strict weak
+order, a valid, sorted key source agrees with the slice, and `n ≤ PY_LIST_MAX`.
 -/
 def gallopRight? (state : MergeState κ ν) (slice : SortSlice κ ν)
     (base : Int) (key : κ) (n hint : Nat) : Option GallopResult :=

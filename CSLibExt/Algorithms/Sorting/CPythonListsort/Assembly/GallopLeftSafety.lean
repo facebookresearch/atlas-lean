@@ -40,13 +40,19 @@ theorem initializedTempPrefix_agreesWithSlice_of_eq_some
   simpa using
     (initializedTempPrefix_cells_of_eq_some storage count slice hresult).2
 
-/-- Public source-generic `gallop_left` safety theorem.
+/-- Source-generic `gallop_left` safety theorem.
 
-No consistency, transitivity, totality, or stability law is assumed of
-`state.key_compare`.  The traced evaluator succeeds without exhausting either
-fuel counter, returns an index at most `n`, emits no pending-stack pushes,
-records only signed in-bounds and live accesses, and erases exactly to the
-agreeing reviewed `gallopLeft?` call. -/
+Hypotheses: the searched prefix of `source` is valid (`source.ValidRange n`: its base is
+nonnegative, `[base, base + n)` lies within its extent, and each of its `n` cells is
+initialized); `source` is live (temporary backing not released; automatic for main data);
+`source` agrees with `slice` from `sliceBase` on `[0, n)` (`AgreesWithSlice`); and
+`0 < n`, `hint < n` and `n ≤ PY_LIST_MAX`.  No consistency, transitivity, totality, or
+stability law is assumed of `state.key_compare`.
+
+Conclusion: the traced evaluator returns some result without exhausting either fuel
+counter, with index at most `n`; its trace has no pending-stack pushes and only signed
+in-bounds and live accesses; and it erases exactly to
+`gallopLeft? state slice sliceBase key n hint`. -/
 theorem gallopLeft_safe (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
@@ -91,9 +97,12 @@ theorem gallopLeft_main_safe (state : MergeState κ ν)
   exact gallopLeft_safe state (.main slice base) slice base key n hint hvalid
     trivial (GallopKeySource.main_agreesWithSlice slice base n) hn hhint hnmax
 
-/-- Temporary-storage convenience form.  `hlive` is a substantive premise:
-the resulting trace contains real temporary-payload events and proves that
-none use `.released` backing. -/
+/-- Temporary-storage convenience form of `gallopLeft_safe`, with the same hypotheses for
+the temporary source `.temporary storage sourceBase` (its live premise is
+`storage.Live`) and the same conclusions.  The live-access conclusion
+`tempPayloadAccessesLive` says that no temporary-payload access in the trace uses
+`.released` backing; this theorem does not state that the trace contains such an
+access. -/
 theorem gallopLeft_temporary_safe (state : MergeState κ ν)
     (storage : TempStorage κ ν) (sourceBase : Int)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ) (n hint : Nat)

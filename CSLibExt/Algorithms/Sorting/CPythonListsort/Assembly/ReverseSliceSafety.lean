@@ -16,11 +16,12 @@ set_option autoImplicit true
 # Slice-reversal safety
 
 This module instruments the two physical phases of CPython's
-`sortslice_reverse`.  A key phase is always executed; a synchronized-values
-phase is executed from the same pre-state exactly when the explicit values
-mode is enabled.  Each phase performs the reviewed reversal itself through
-typed access wrappers, so the trace is produced by execution rather than
-attached to an independently computed result.
+`sortslice_reverse` in the Lean model.  The key phase always runs first; the
+synchronized-values phase runs, from the original slice rather than the key
+phase's result, only when the key phase succeeds and the explicit values mode is
+enabled.  Each phase performs the reversal itself through typed access wrappers,
+so the trace is produced by execution rather than attached to an independently
+computed result.
 -/
 
 namespace CPythonListsort
@@ -111,10 +112,12 @@ def reverseSliceTraced? (slice : SortSlice κ ν) (lo hi : Int) :
     TraceResult (ReverseSliceResult κ ν) :=
   reverseSlicePhaseTraced? .keys slice lo hi
 
-/-- Traced `sortslice_reverse`: complete key reversal first, then the complete
-synchronized-values reversal from the same pre-state when values are present.
-Both phases execute the paired snapshot update; the second phase's result is
-the same reviewed reversal, while its events represent the second C array. -/
+/-- Traced `sortslice_reverse` on the half-open range `[base, base + n)`: the key-phase
+reversal runs first.  If it fails, the whole call fails.  If it succeeds and `valuesPresent`
+is false, its result is returned.  If it succeeds and `valuesPresent` is true, the
+synchronized-values reversal runs from the original `slice` (not the key-phase result), and
+its result is returned; both phases perform the same paired snapshot update, and the second
+phase's events represent the second C array. -/
 def sortsliceReverseTraced? (valuesPresent : Bool)
     (slice : SortSlice κ ν) (base : Int) (n : Nat) :
     TraceResult (ReverseSliceResult κ ν) :=
@@ -536,10 +539,12 @@ structure ReverseSlicePhaseSafetyPost
   valuesMode : SortSlice.ValuesModeInvariant valuesPresent result.slice
   sizeEq : result.slice.entries.size = before.entries.size
 
-/-- Every source-valid physical `reverse_slice` terminates without exhausting
-its distance fuel, preserves extent and values mode, and records only in-bounds
-ordinary accesses.  A key phase is valid in either storage mode; a values phase
-is valid only when synchronized-values storage is present. -/
+/-- Safety of one physical `reverse_slice` phase.  If `0 ≤ lo ≤ hi ≤ slice.entries.size`,
+the phase is the key phase or `valuesPresent = true`, and every entry of `slice` matches
+`valuesPresent` (`SortSlice.ValuesModeInvariant`), then the traced phase returns a result
+satisfying `ReverseSlicePhaseSafetyPost`: no fuel exhaustion, all accesses in bounds,
+temporary accesses live, no pushes, erasure equal to `reverseSlice? slice lo hi`, and the
+result keeps the slice's size and values mode. -/
 theorem reverseSlicePhaseTraced_safe (phase : ReverseSlicePhase)
     (slice : SortSlice κ ν) (lo hi : Int) (valuesPresent : Bool)
     (hlo : 0 ≤ lo) (hhi : hi ≤ Int.ofNat slice.entries.size)
@@ -627,13 +632,17 @@ structure ReverseSliceSafetyPost
   valuesMode : SortSlice.ValuesModeInvariant valuesPresent result.slice
   sizeEq : result.slice.entries.size = before.entries.size
 
-/-- `sortslice_reverse` is adequate and safe on every valid half-open range.
-The optional second physical phase is controlled by the explicit C-pointer
-mode, never inferred from an individual entry.
+/-- Safety of `sortslice_reverse`.  If the range `[base, base + n)` is in bounds of `slice`
+(`SortSlice.RangeInBounds slice base n`) and every entry of `slice` matches `valuesPresent`
+(`SortSlice.ValuesModeInvariant valuesPresent slice`), then the traced call returns a result
+satisfying `ReverseSliceSafetyPost`: no fuel exhaustion, all accesses in bounds, temporary
+accesses live, no pushes, erasure equal to `sortsliceReverse? slice base n`, and the result
+keeps the slice's size and values mode.  The optional second physical phase is controlled by
+the explicit flag `valuesPresent`, never inferred from an individual entry.
 
 The `n = 0` case is an intentional totalization of the Lean model: CPython's
-body decrements its exclusive high pointer before testing it, while every
-reviewed C call site supplies a positive length.  Consequently the empty-range
+body decrements its exclusive high pointer before testing it, while CPython's
+call sites supply a positive length.  Consequently the empty-range
 case proved here is a model-domain extension, not a claim about executing the C
 body on a zero-length range. -/
 theorem sortsliceReverse_safe (valuesPresent : Bool) (slice : SortSlice κ ν)
@@ -734,8 +743,11 @@ theorem sortsliceReverse_safe (valuesPresent : Bool) (slice : SortSlice κ ν)
 
 /-! ## Exact event-order pins -/
 
-/-- One active swap records the left read, right read, left write, right write,
-and only then the recursive tail. -/
+/-- Trace order of one active swap.  If `lo < hi` and the left read, the right read, the
+left write and the right write of this iteration all succeed (with results `left`, `right`,
+`afterLeft`, `afterRight`), then the trace of one loop step with `fuel + 1` is the left
+read, right read, left write and right write traces, followed by the recursive tail's
+trace. -/
 theorem reverseSlicePhaseLoopTraced_swap_trace_order
     (fuel : Nat) (phase : ReverseSlicePhase) (slice : SortSlice κ ν)
     (lo hi : Int) (left right : SortSliceEntry κ ν)
@@ -757,8 +769,10 @@ theorem reverseSlicePhaseLoopTraced_swap_trace_order
   simp [reverseSlicePhaseLoopTraced?, hactive, TraceResult.trace_bind,
     hleft, hright, hafterLeft, hafterRight]
 
-/-- In values mode the complete key-array reversal trace precedes the complete
-synchronized-values reversal trace. -/
+/-- In values mode, if the key phase on `[base, base + n)` succeeds (returns some
+`keyResult`), the trace of `sortsliceReverseTraced? true` is the complete key-phase trace
+followed by the complete synchronized-values phase trace, both run on the original
+`slice`. -/
 theorem sortsliceReverseTraced_values_trace_order
     (slice : SortSlice κ ν) (base : Int) (n : Nat)
     (keyResult : ReverseSliceResult κ ν)

@@ -187,8 +187,14 @@ theorem preserve_consumed_update
     rw [← hsuffix]
     exact h.keys_eq
 
-/-- Consuming `consumed` keys and changing only that newly consumed interval
-advances the snapshot invariant to the shorter untouched suffix. -/
+/-- Step lemma for `ScanRemainderMatches`: advance the invariant from `scanned` to
+`scanned + consumed`.  Hypotheses: `ScanRemainderMatches input before scanned`;
+`consumed ≤ before.listlen.toNat - scanned`; `after` has the same `basekeys` and `listlen`
+as `before`; and `after.data` equals `before.data` outside the newly consumed interval
+`[before.basekeys + scanned, before.basekeys + scanned + consumed)` (same size, see
+`SortSlice.EqualOutsideRange`).  Conclusion: `ScanRemainderMatches input after
+(scanned + consumed)`, i.e. the remaining untouched suffix (unchanged when
+`consumed = 0`). -/
 theorem advance
     {input : Array α}
     {before after : MergeState (Occurrence α) ν} {scanned consumed : Nat}
@@ -233,8 +239,11 @@ end ScanRemainderMatches
 
 namespace ScanRemainderEntriesMatch
 
-/-- Whole-entry suffix agreement entails the original, approved key-only
-snapshot invariant. -/
+/-- Whole-entry suffix agreement implies the key-only invariant: given
+`ScanRemainderEntriesMatch source state scanned` (which includes
+`scanned ≤ state.listlen.toNat` and `state.basekeys + state.listlen.toNat` at most the
+sizes of both `state.data` and `source`), `ScanRemainderMatches` holds for the source
+keys `source.entries.map SortSliceEntry.key` at the same `scanned`. -/
 theorem toScanRemainderMatches
     {source : SortSlice κ ν} {state : MergeState (Occurrence κ) ν}
     {scanned : Nat} (h : ScanRemainderEntriesMatch source state scanned) :
@@ -268,8 +277,12 @@ theorem toScanRemainderMatches
       rw [sortSliceRangeKeys_tagSortSliceOccurrences]
       rfl
 
-/-- A mutation confined to the already-consumed prefix preserves the exact
-unscanned whole-entry suffix. -/
+/-- A mutation confined to the already-consumed prefix preserves the exact unscanned
+whole-entry suffix.  Hypotheses: `ScanRemainderEntriesMatch source before scanned`;
+`after` has the same `basekeys` and `listlen` as `before`; and `after.data` equals
+`before.data` outside `[before.basekeys, before.basekeys + scanned)` (same size, see
+`SortSlice.EqualOutsideRange`).  Conclusion:
+`ScanRemainderEntriesMatch source after scanned`. -/
 theorem preserve_consumed_update
     {source : SortSlice κ ν}
     {before after : MergeState (Occurrence κ) ν} {scanned : Nat}
@@ -294,8 +307,14 @@ theorem preserve_consumed_update
     rw [← hsuffix]
     exact h.entries_eq
 
-/-- Consuming `consumed` entries and changing only that consumed interval
-advances whole-entry suffix agreement to the remaining range. -/
+/-- Step lemma for `ScanRemainderEntriesMatch`: advance whole-entry suffix agreement from
+`scanned` to `scanned + consumed`.  Hypotheses:
+`ScanRemainderEntriesMatch source before scanned`;
+`consumed ≤ before.listlen.toNat - scanned`; `after` has the same `basekeys` and `listlen`
+as `before`; and `after.data` equals `before.data` outside the consumed interval
+`[before.basekeys + scanned, before.basekeys + scanned + consumed)` (same size, see
+`SortSlice.EqualOutsideRange`).  Conclusion:
+`ScanRemainderEntriesMatch source after (scanned + consumed)`. -/
 theorem advance
     {source : SortSlice κ ν}
     {before after : MergeState (Occurrence κ) ν}
@@ -363,10 +382,11 @@ theorem sortSliceRangeKeys_occurrenceInputSlice (input : Array α)
   simp [sortSliceRangeKeys, sortSliceRangeEntries, occurrenceInputSlice,
     Function.comp_def]
 
-/-- Initialization from a complete source slice establishes whole-entry
-unscanned agreement for either values mode.  `hasKeyfunc` is deliberately
-arbitrary: the tagged slice preserves every payload, so the theorem applies
-to both validated keyed and unkeyed inputs. -/
+/-- Initialization establishes whole-entry unscanned agreement: for any comparator, any
+`hasKeyfunc`, and any source slice with `source.entries.size ≤ PY_LIST_MAX`, the state
+built by `initialMergeState` on `tagSortSliceOccurrences source` satisfies
+`ScanRemainderEntriesMatch source _ 0`.  `hasKeyfunc` is deliberately arbitrary and no
+values-mode premise is needed: the tagged slice preserves every payload. -/
 theorem scanRemainderEntriesMatch_initial
     (keyCompare : BoolComparator (Occurrence κ)) (hasKeyfunc : Bool)
     (source : SortSlice κ ν) (hsize : source.entries.size ≤ PY_LIST_MAX) :
@@ -389,8 +409,10 @@ theorem scanRemainderEntriesMatch_initial
       entries_eq := ?_ }
   simp [initialMergeState, minrunInitTraced, hword]
 
-/-- Validated-input form of whole-entry initialization.  It runs
-`initialMergeState` with exactly the input's proof-carrying `hasKeyfunc` mode. -/
+/-- `ListSortInput` form of whole-entry initialization.  If
+`input.slice.entries.size ≤ PY_LIST_MAX`, the state built by `initialMergeState` with the
+input's own `hasKeyfunc` mode on `input.withOccurrenceKeys.slice` satisfies
+`ScanRemainderEntriesMatch input.slice _ 0`. -/
 theorem scanRemainderEntriesMatch_initial_listSortInput
     (keyCompare : BoolComparator (Occurrence κ))
     (input : ListSortInput κ ν)
@@ -402,8 +424,9 @@ theorem scanRemainderEntriesMatch_initial_listSortInput
     scanRemainderEntriesMatch_initial keyCompare input.hasKeyfunc
       input.slice hsize
 
-/-- `initialMergeState` establishes the complete unscanned snapshot invariant
-at `scanned = 0` for every source-admitted occurrence-carrying input. -/
+/-- For every unkeyed array `input` with `input.size ≤ PY_LIST_MAX` and any comparator,
+`initialMergeState` with `hasKeyfunc = false` on its canonical payload-free occurrence slice
+`occurrenceInputSlice input` satisfies `ScanRemainderMatches input _ 0`. -/
 theorem scanRemainderMatches_initial
     (keyCompare : BoolComparator (Occurrence α)) (input : Array α)
     (hsize : input.size ≤ PY_LIST_MAX) :

@@ -255,9 +255,11 @@ theorem stableEntryMerge_append_right_block
         simpa [stableEntryMerge] using congrArg (List.cons rightHead) ih
 termination_by left right => left.length + right.length
 
-/-- Pure stable merge correctness.  The input stability premise is the exact
-shared occurrence predicate on the concatenated adjacent runs; the output uses
-that same predicate and canonical sequence. -/
+/-- Pure stable merge correctness.  Hypotheses: `lt` is a strict weak order; `left` and
+`right` are each sorted (pairwise `DescendingRunSpec.SortedRelation lt`); and the
+concatenation `left ++ right` is a `StableOccurrencePermutation lt` of `canonical`.
+Conclusion: `stableOccurrenceMerge lt left right` is sorted in the same sense and is a
+`StableOccurrencePermutation lt` of the same `canonical`. -/
 theorem stableOccurrenceMerge_correct
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (canonical left right : List (Occurrence alpha))
@@ -272,9 +274,13 @@ theorem stableOccurrenceMerge_correct
   refine ⟨(stableOccurrenceMerge_perm_append lt left right).trans hstable.1, ?_⟩
   exact pairwise_stable_merge horder left right hleft hright hstable.2
 
-/-- Whole-entry form of pure stable merge correctness.  It simultaneously
-exports sorted keys, the shared occurrence-stability predicate, and a
-permutation of complete key/payload entries. -/
+/-- Whole-entry form of pure stable merge correctness.  Hypotheses: `lt` is a strict weak
+order; the keys of `left` and of `right` are each sorted (pairwise
+`DescendingRunSpec.SortedRelation lt`); and the concatenated keys are a
+`StableOccurrencePermutation lt` of `canonical`.  Conclusion: the keys of
+`stableEntryMerge lt left right` are sorted in the same sense and are a
+`StableOccurrencePermutation lt` of `canonical`, and the merged entries are a permutation
+of the complete key/payload entries of `left ++ right`. -/
 theorem stableEntryMerge_correct
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (canonical : List (Occurrence alpha))
@@ -390,9 +396,12 @@ theorem stableEntryMerge_snoc_right_of_all_not_lt
   subst suffixEntry
   exact hafter leftEntry hleft
 
-/-- Lift a strict comparison from the final element of a sorted right run to
-every entry of that run.  This packages the exact order algebra needed by an
-A-suffix gallop in the backward merge. -/
+/-- Lift a strict comparison from the final element of a sorted right run to every entry of
+that run.  Hypotheses: `lt` is a strict weak order; `right` is nonempty and sorted (no later
+key strictly before an earlier one); and the last key of `right` is strictly less than
+every key in `suffix`.  Conclusion: every key of `right` is strictly less than every key
+in `suffix`.  This packages the order algebra needed by an A-suffix gallop in the
+backward merge. -/
 theorem all_right_lt_suffix_of_pairwise_of_last_lt
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (right suffix : List (SortSliceEntry (Occurrence alpha) nu))
@@ -412,9 +421,12 @@ theorem all_right_lt_suffix_of_pairwise_of_last_lt
   exact horder.strict_of_not_reverse_of_strict hlastNotBefore
     (hboundary suffixEntry hsuffix)
 
-/-- Lift a non-strict comparison against the final element of a sorted left
-run to every earlier left entry.  Comparator-equivalent right suffix entries
-therefore remain after all equivalent left entries. -/
+/-- Lift a non-strict comparison against the final element of a sorted left run to every
+left entry.  Hypotheses: `lt` is a strict weak order; `left` is nonempty and sorted (no
+later key strictly before an earlier one); and no key in `suffix` is strictly less than
+the last key of `left`.  Conclusion: no key in `suffix` is strictly less than any key of
+`left`, so comparator-equivalent suffix entries remain after all equivalent left
+entries. -/
 theorem all_suffix_not_lt_left_of_pairwise_of_not_lt_last
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (left suffix : List (SortSliceEntry (Occurrence alpha) nu))

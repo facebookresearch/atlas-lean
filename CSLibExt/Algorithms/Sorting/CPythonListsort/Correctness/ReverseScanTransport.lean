@@ -142,9 +142,12 @@ structure ReverseScanTransportPost
 /-- Run the complete correctness theorem on the canonical reversed input and
 transport that exact execution to the actual reverse-mode occurrence labels.
 
-The premises are exactly the validated input, the order law required by
-functional correctness, and the size bounds of the nontrivial top-level scan
-branch. -/
+Hypotheses: `lt` is a strict weak order (`BoolStrictWeakOrder lt`) and the input size
+satisfies `2 ≤ input.slice.entries.size ≤ PY_LIST_MAX` (the nontrivial top-level scan
+branch); the input's values mode is carried by the `ListSortInput` structure itself.
+Conclusion: canonical and mirrored terminal, collapse and final results exist satisfying
+`ReverseScanTransportPost`, whose semantic facts stop at the collapsed state, before
+`finishListSort?` performs the final reversal. -/
 theorem reverseScanTransport_correct
     (lt : BoolComparator alpha) (horder : BoolStrictWeakOrder lt)
     (input : ListSortInput alpha nu)

@@ -160,11 +160,20 @@ private theorem mergeForceCollapseLoop_correct
                 (SortSlice.EqualOutsideRange.refl state.data state.basekeys
                   scanned) }
 
-/-- Functional correctness of the complete final collapse.
+/-- Functional correctness of the complete final collapse (`merge_force_collapse`).
 
-The only order hypothesis is the same strict weak order required by each
-delegated stable merge.  Storage liveness and representation premises are
-consumed by the safety component rather than retained as top-level conclusions.
+Hypotheses: `lt` is a strict weak order; `state.listlen.toNat ≤ PY_LIST_MAX`; the pending
+stack is nonempty; `PendingRunsCorrect lt input state scanned` (pending layout covering
+`scanned`, each run sorted, the scanned prefix a stable occurrence permutation of `input`);
+`state.data` is an entry permutation of `source` (`EntrySnapshotPermutation`); the
+temporary storage satisfies `TempStorageInv` and is live; every main entry matches the
+values flag `state.a.hasValues`; and `state.key_compare = occurrenceComparator lt`.
+
+Conclusion: some `result` satisfies `MergeForceCollapseCorrectnessPost`, which bundles the
+safety post `MergeForceCollapseSafetyPost`, `PendingRunsCorrect` and the entry permutation
+for the result state, the unchanged comparator, and equality of the main array outside
+the consumed range.  Storage liveness and representation premises are consumed by the
+safety component rather than retained as separate top-level conclusions.
 -/
 theorem mergeForceCollapse_correct
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
@@ -202,8 +211,11 @@ theorem mergeForceCollapse_correct
 
 namespace MergeForceCollapseCorrectnessPost
 
-/-- The unique final run covers the consumed prefix and carries the complete
-sorted, stable occurrence specification exported by `PendingRunsCorrect`. -/
+/-- Given a `MergeForceCollapseCorrectnessPost lt input source pre scanned result`, the
+result's pending stack is a single run `[run]` with base `pre.basekeys` and end
+`pre.basekeys + scanned`; its occurrence keys are sorted by `occurrenceComparator lt` and
+are a stable occurrence permutation of the canonical segment of `input` of length
+`scanned`. -/
 theorem finalRunCorrect
     {lt : BoolComparator alpha} {input : Array alpha}
     {source : SortSlice alpha nu}

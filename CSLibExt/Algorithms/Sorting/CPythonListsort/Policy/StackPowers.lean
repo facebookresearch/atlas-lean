@@ -101,8 +101,9 @@ theorem exactBoundaryPowers_singleton (basekeys : Nat) (listlen : PySSize)
     ExactBoundaryPowers basekeys listlen [run] := by
   simp [ExactBoundaryPowers]
 
-/-- The first label in a list with at least two runs is the exact power of
-that first boundary. -/
+/-- If a list `left :: right :: rest` of at least two runs satisfies
+`ExactBoundaryPowers basekeys listlen`, then the first run's stored power is
+`some (pendingBoundaryPower basekeys listlen left right)`, the exact power of the first boundary. -/
 theorem ExactBoundaryPowers.head {basekeys : Nat} {listlen : PySSize}
     {left right : PendingRun} {rest : List PendingRun}
     (h : ExactBoundaryPowers basekeys listlen (left :: right :: rest)) :
@@ -258,8 +259,9 @@ theorem ReadyToPush.current_powers {state : MergeState κ ν} {scanned : Nat}
     IncreasingPendingPowers state.pending.toList :=
   h.2.1
 
-/-- Before the unconditional push, all boundaries in the virtual post-push
-list already have their exact transcribed labels. -/
+/-- When the stack and `newRun` satisfy `ReadyToPush state scanned newRun`, every boundary
+of the virtual post-push list `state.pending.toList ++ [newRun]` already carries its exact
+transcribed label (`ExactBoundaryPowers state.basekeys state.listlen`), before the push. -/
 theorem ReadyToPush.virtual_boundary_powers {state : MergeState κ ν}
     {scanned : Nat} {newRun : PendingRun}
     (h : ReadyToPush state scanned newRun) :

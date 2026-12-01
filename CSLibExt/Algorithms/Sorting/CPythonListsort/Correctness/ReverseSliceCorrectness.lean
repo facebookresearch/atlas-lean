@@ -119,7 +119,8 @@ theorem getElem?_reverseRange_after (xs : Array α) (start stop k : Nat)
   · have hoff : ¬k - stop < xs.size - stop := by omega
     rw [ite_eq_right hoff, Array.getElem?_eq_none (Nat.le_of_not_gt hkSize)]
 
-/-- Reversing a valid range twice is the identity. -/
+/-- If `start ≤ stop ≤ xs.size`, reversing the range `[start, stop)` of `xs` twice returns
+`xs`. -/
 theorem reverseRange_involutive (xs : Array α) (start stop : Nat)
     (hstart : start ≤ stop) (hstop : stop ≤ xs.size) :
     reverseRangeEntries (reverseRangeEntries xs start stop) start stop = xs := by
@@ -151,7 +152,9 @@ theorem reverseRange_empty (xs : Array α) (start : Nat)
   · exact getElem?_reverseRange_after xs start start k le_rfl hstart
       (Nat.le_of_not_gt hk)
 
-/-- Reversing a range preserves the multiset of whole array entries. -/
+/-- If `start ≤ stop ≤ xs.size`, reversing the range `[start, stop)` of `xs` yields a list
+permutation of `xs.toList` (the multiset of whole entries is preserved).  Both bounds are
+hypotheses, although the proof uses only `start ≤ stop`. -/
 theorem reverseRange_perm (xs : Array α) (start stop : Nat)
     (hstart : start ≤ stop) (_hstop : stop ≤ xs.size) :
     (reverseRangeEntries xs start stop).toList.Perm xs.toList := by
@@ -463,8 +466,11 @@ structure SortsliceReverseCorrectnessPost
         second.fuelExhausted = false ∧
         second.slice = before
 
-/-- The synchronized traced evaluator returns the exact range reversal while
-retaining every safety, erasure, fuel, extent, and values-mode guarantee from
+/-- If the range `[base, base + n)` is in bounds of `slice`
+(`SortSlice.RangeInBounds slice base n`) and every entry of `slice` matches `valuesPresent`
+(`SortSlice.ValuesModeInvariant valuesPresent slice`), the synchronized traced evaluator
+returns a result satisfying `SortsliceReverseCorrectnessPost`: the exact range reversal,
+together with every safety, erasure, fuel, extent, and values-mode guarantee from
 `sortsliceReverse_safe`.  The proof deliberately recovers the untraced result
 through `ReverseSliceSafetyPost.exactErasure`, so correctness is about the same
 execution whose accesses were checked. -/
@@ -504,8 +510,10 @@ theorem sortsliceReverseTraced_correct
       base.toNat (base.toNat + n) k (by omega) hbaseStop hk
   · exact sortsliceReverse_involutive_from_result slice base n hrange result hraw
 
-/-- Executing a valid reversal twice succeeds both times and restores every
-whole key/payload entry. -/
+/-- If the range `[base, base + n)` is in bounds of `slice`
+(`SortSlice.RangeInBounds slice base n`), executing `sortsliceReverse?` on it twice succeeds
+both times, the second run does not exhaust its fuel, and it restores `slice` exactly
+(every whole key/payload entry). -/
 theorem sortsliceReverse_involutive
     (slice : SortSlice κ ν) (base : Int) (n : Nat)
     (hrange : SortSlice.RangeInBounds slice base n) :

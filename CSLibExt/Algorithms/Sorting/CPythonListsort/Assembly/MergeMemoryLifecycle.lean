@@ -149,7 +149,11 @@ theorem valuesMode_ofState_iff (mode : Bool) (state : MergeState κ ν) :
         (hmode i hiArray)
     simpa [ofState, List.getElem_map, Array.getElem_toList] using hpresent
 
-/-- Package an actual active state into the raw snapshot predicate. -/
+/-- Package an active state into the raw snapshot predicate: if the temporary storage
+satisfies `TempStorageInv state.a state.alloced` and is live, its values bit
+`state.a.hasValues` equals `mode`, and every main-array entry matches that bit
+(`SortSlice.ValuesModeInvariant state.a.hasValues state.data`), then
+`(ofState state).ActiveCore mode`. -/
 theorem activeCore_ofState (mode : Bool) (state : MergeState κ ν)
     (hInv : TempStorageInv state.a state.alloced)
     (hLive : state.a.Live)
@@ -167,10 +171,12 @@ end MergeMemorySnapshot
 
 namespace MergeMemoryCallEvent
 
-/-- The intermediate released snapshot which the C control flow exposes when
-`merge_getmem` leaves the signed-capacity reuse branch.  This is a raw
-observation constructor: the semantic lemmas below prove that its `some`
-case is exactly the state immediately after `mergeFreemem`. -/
+/-- Raw observation of the post-free snapshot which the C control flow passes through when
+`merge_getmem` leaves the signed-capacity reuse branch.  It is `none` when `need` is
+signed-at-most `state.alloced` (reuse), and otherwise
+`some (MergeMemorySnapshot.ofState (mergeFreemem state))`.  That snapshot shows released
+storage only for non-inline backing; for inline backing `mergeFreemem` leaves the state
+unchanged. -/
 def mergeMemoryIntermediateFree (state : MergeState κ ν) (need : PySSize) :
     Option MergeMemorySnapshot :=
   if need.sle state.alloced then none
@@ -314,9 +320,10 @@ private theorem actual_getmemValid
           frame.data.entries.toList.map fun entry => entry.value.isSome)
         hData
 
-/-- The concrete allocation embedded in a reviewed `merge_lo` call has the
-exact reuse-or-growth event shape; guard rejection is excluded by the
-request-bound certificate. -/
+/-- Given a `MergeLoSafetyPost` for this `merge_lo` call, the allocation recorded in
+`mergeLoMemoryCallEvent call result` satisfies `GetmemValid` (the exact reuse-or-growth
+event shape).  Guard rejection is excluded by the post's request bound
+`requestFacts.requestWithinLimit`. -/
 theorem mergeLoMemoryCallEvent_getmemValid
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (execution : TraceResult (MergeLoResult κ ν))
@@ -328,8 +335,10 @@ theorem mergeLoMemoryCallEvent_getmemValid
       call.na call.nb call.left.len call.right.len call.state.listlen
       post.requestFacts.requestWithinLimit
 
-/-- The concrete allocation embedded in a reviewed `merge_hi` call has the
-same exact reuse-or-growth shape. -/
+/-- Given a `MergeHiSafetyPost` for this `merge_hi` call, the allocation recorded in
+`mergeHiMemoryCallEvent call result` satisfies `GetmemValid` (the exact reuse-or-growth
+event shape).  Guard rejection is excluded by the post's request bound
+`requestFacts.requestWithinLimit`. -/
 theorem mergeHiMemoryCallEvent_getmemValid
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (execution : TraceResult (MergeHiResult κ ν))
@@ -352,8 +361,10 @@ def MergeStorageFrame (call : MergeMemoryCallEvent) : Prop :=
     call.afterMerge.mainValuePresent.length =
       call.afterGetmem.mainValuePresent.length
 
-/-- A successful allocation certificate packages an active snapshot in the
-same values mode as the incoming main array. -/
+/-- Given a `MergeGetmemStoragePost before need result` for an allocation, if the incoming
+storage values bit `before.a.hasValues` equals `mode` and every incoming main-array entry
+agrees with that bit (`SortSlice.ValuesModeInvariant before.a.hasValues before.data`), then
+the post-allocation snapshot satisfies `ActiveCore mode`. -/
 theorem activeCore_of_getmemStoragePost
     (mode : Bool) (before : MergeState κ ν) (need : PySSize)
     (result : MergeGetmemResult κ ν)
@@ -481,8 +492,10 @@ theorem valid_rejects_guardRejected (mode : Bool)
   intro hValid
   exact hValid.neverGuardRejected hRejected
 
-/-- The exported `merge_lo` storage frame is exactly the snapshot frame used
-by the lifecycle predicate. -/
+/-- Given a `MergeLoSafetyPost` for this `merge_lo` call, the recorded event satisfies
+`MergeStorageFrame`: the merge leaves the post-`merge_getmem` backing, values bit, cell
+count, `alloced` and physical-slot count unchanged (from the post's storage frame), and
+the main-array length unchanged (from its data-size and allocation facts). -/
 theorem mergeLoMemoryCallEvent_mergeStorageFrame
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (execution : TraceResult (MergeLoResult κ ν))
@@ -504,8 +517,10 @@ theorem mergeLoMemoryCallEvent_mergeStorageFrame
       List.length_map, Array.length_toList]
     rw [post.stableFrame.dataSize, post.allocationPost.data_eq]
 
-/-- The exported `merge_hi` storage frame is exactly the snapshot frame used
-by the lifecycle predicate. -/
+/-- Given a `MergeHiSafetyPost` for this `merge_hi` call, the recorded event satisfies
+`MergeStorageFrame`: the merge leaves the post-`merge_getmem` backing, values bit, cell
+count, `alloced` and physical-slot count unchanged (from the post's storage frame), and
+the main-array length unchanged (from its data-size and allocation facts). -/
 theorem mergeHiMemoryCallEvent_mergeStorageFrame
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (execution : TraceResult (MergeHiResult κ ν))
@@ -783,8 +798,10 @@ theorem mergeHiMemoryCallEvent_bounded
     rw [hFreedEq]
     exact physicalBound_of_mergeFreemem call.state hBeforeSnapshot
 
-/-- Direct reviewed-post projection of the complete bounded `merge_lo`
-record. -/
+/-- Given a `MergeLoSafetyPost` for this `merge_lo` call, an incoming values bit
+`call.state.a.hasValues = mode`, and the incoming physical-slot bound
+`call.state.a.physicalSlots ≤ PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES`, the recorded
+`merge_lo` event satisfies `Bounded`. -/
 theorem mergeLoMemoryCallEvent_bounded_of_post
     (mode : Bool) (pre : MergeState κ ν) (scanned i : Nat)
     (call : MergeAtCall κ ν)
@@ -800,8 +817,10 @@ theorem mergeLoMemoryCallEvent_bounded_of_post
       post hBit)
     hBefore
 
-/-- Direct reviewed-post projection of the complete bounded `merge_hi`
-record. -/
+/-- Given a `MergeHiSafetyPost` for this `merge_hi` call, an incoming values bit
+`call.state.a.hasValues = mode`, and the incoming physical-slot bound
+`call.state.a.physicalSlots ≤ PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES`, the recorded
+`merge_hi` event satisfies `Bounded`. -/
 theorem mergeHiMemoryCallEvent_bounded_of_post
     (mode : Bool) (pre : MergeState κ ν) (scanned i : Nat)
     (call : MergeAtCall κ ν)
@@ -827,9 +846,12 @@ def CleanupValid (mode : Bool) (before after : MergeMemorySnapshot) : Prop :=
   before.ActiveCore mode ∧ after.StorageInv ∧ after.ValuesMode mode ∧
     MergeMemoryCallEvent.IsFreedFrom before after
 
-/-- The real terminal `merge_freemem` transition satisfies the cleanup
-contract.  The post-state may retain stale `alloced`, but its released payload
-is empty and its physical-slot observation is zero. -/
+/-- The terminal `merge_freemem` transition satisfies `CleanupValid mode`, provided the
+storage satisfies `TempStorageInv state.a state.alloced`, is live, has values bit
+`state.a.hasValues = mode`, and every main-array entry matches that bit.  For inline
+backing `mergeFreemem` is a no-op, so the post-snapshot equals the pre-snapshot.  For
+non-inline backing the storage is released: the post-state may retain stale `alloced`, but
+its payload is empty and its physical-slot count is zero. -/
 theorem cleanupValid_ofState_mergeFreemem (mode : Bool)
     (state : MergeState κ ν)
     (hInv : TempStorageInv state.a state.alloced)
@@ -1013,8 +1035,9 @@ theorem mergeMemorySegment_compose (earlier later : AccessTrace)
     MergeMemoryCallChain.append hearlierChain hlaterChain⟩
   simp [AccessTrace.compose, hearlierEvents, hlaterEvents, List.map_append]
 
-/-- Prefixing a terminal lifecycle segment by a continuous helper segment
-preserves both exact event order and state-boundary continuity. -/
+/-- If `earlier` is a helper segment from `start` to `middle` (`MergeMemorySegment`) and
+`later` is a terminal tail from that same `middle` to `final` (`MergeMemoryTail`), then
+`earlier.compose later` is a terminal tail from `start` to `final`. -/
 theorem mergeMemoryTail_compose (earlier later : AccessTrace)
     (start middle final : MergeMemorySnapshot)
     (hearlier : earlier.MergeMemorySegment start middle)
@@ -1028,9 +1051,12 @@ theorem mergeMemoryTail_compose (earlier later : AccessTrace)
   simp [AccessTrace.compose, hearlierEvents, hlaterEvents, List.map_append,
     List.append_assoc]
 
-/-- Exact top-level shape: one initializer, zero or more directional calls,
-and one terminal cleanup.  `events` is the evaluator's literal trace field;
-there is no separately supplied history which could omit a call. -/
+/-- Top-level lifecycle of `trace` in values mode `mode`: `trace.memoryEvents` is exactly
+one `.initial initial` event, zero or more directional call events forming a continuous
+`MergeMemoryCallChain` from `initial`, and one terminal `.cleanup` event ending at `final`;
+`initial` satisfies `ActiveCore mode`, every call is `Valid mode` and `Bounded`, and the
+cleanup satisfies `CleanupValid mode`.  The conditions are stated on the trace's own
+`memoryEvents` field, not on a separately supplied history. -/
 def MergeMemoryLifecycle (mode : Bool)
     (initial final : MergeMemorySnapshot) (trace : AccessTrace) : Prop :=
   ∃ (calls : List MergeMemoryCallEvent)
@@ -1045,9 +1071,12 @@ def MergeMemoryLifecycle (mode : Bool)
     (∀ call ∈ calls, call.Bounded) ∧
     MergeMemoryEvent.CleanupValid mode cleanupBefore final
 
-/-- Assemble the headline lifecycle directly from the real tail trace.  The
-tail contributes exact chronology and boundary continuity; validity and the
-physical bound are checked over that same literal event list. -/
+/-- Assemble `MergeMemoryLifecycle mode initial final` for the augmented trace
+`(singletonMemoryEvent (.initial initial)).compose trace`, i.e. `trace` with one
+`.initial initial` event prepended.  Hypotheses: `trace` is a terminal tail from `initial`
+to `final` (`MergeMemoryTail`), `initial` satisfies `ActiveCore mode`, every event of
+`trace` is `Valid mode` (`memoryEventsValid`), and every call event of `trace` is
+`Bounded` (`mergeMemoryEventsBounded`). -/
 theorem mergeMemoryLifecycle_prepend_initial (mode : Bool)
     (initial final : MergeMemorySnapshot) (trace : AccessTrace)
     (hTail : trace.MergeMemoryTail initial final)

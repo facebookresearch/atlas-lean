@@ -128,8 +128,9 @@ def TempRangeInitialized (storage : TempStorage κ ν) (start : Int)
     ∃ entry, (TraceResult.tempPayloadRead? storage
       (start + Int.ofNat offset)).erase = some entry
 
-/-- Every initialized entry in a temporary range agrees with the explicit
-values-pointer mode. -/
+/-- Every cell of the temporary range `[start, start + count)` is initialized (its payload
+read returns an entry), and that entry matches the storage's values flag `storage.hasValues`
+(`SortSlice.EntryMatchesValuesMode`). -/
 def TempRangeValuesMode (storage : TempStorage κ ν) (start : Int)
     (count : Nat) : Prop :=
   ∀ offset : Nat, offset < count →
@@ -1382,9 +1383,11 @@ private theorem mainToTempValuesTraced_safe_of_bounds
   · exact MovementTraceSafe.map _ _
       (tempWrite_safe state.a tempDst entry htemp hlive)
 
-/-- Complete one-cell main-to-temporary contract.  In addition to totality it
-proves bounds, temporary liveness, absence of pushes, and non-exhaustion for
-the exact traced execution. -/
+/-- One-cell main-to-temporary copy contract.  If `tempDst` is in bounds of the temporary
+storage, `mainSrc` is in bounds of the main array, and the temporary storage is live, then
+the traced copy returns some `result`, its trace is `MovementTraceSafe` (all accesses in
+bounds, temporary accesses live, no pushes, no fuel exhaustion), and `result` keeps the
+`MergeMovementFrame` of `state`. -/
 theorem mainToTempCellTraced_safe (state : MergeState κ ν)
     (tempDst mainSrc : Int)
     (htemp : TempIndexInBounds state.a tempDst)
@@ -1730,8 +1733,11 @@ private theorem tempToMainMemcpyTraced_traceSafe_of_ranges
         apply MovementTraceSafe.bind _ _ keyResult hkeys hkeysSafe
         simpa only [hmode, Bool.true_eq, ↓reduceIte] using hvaluesSafe
 
-/-- Public totality and complete trace-safety contract for classified
-main-to-temporary bulk movement. -/
+/-- Totality and trace-safety contract for classified main-to-temporary bulk movement.  If
+the temporary range `[tempDst, tempDst + count)` and the main range
+`[mainSrc, mainSrc + count)` are in bounds and the temporary storage is live, then the
+traced copy returns some `result`, its trace is `MovementTraceSafe`, and `result` keeps the
+`MergeMovementFrame` of `state`. -/
 theorem mainToTempMemcpyTraced_safe
     (site : MergeMemcpySite) (permit : site.MainToTempPermit) (count : Nat)
     (state : MergeState κ ν) (tempDst mainSrc : Int)
@@ -1747,8 +1753,11 @@ theorem mainToTempMemcpyTraced_safe
   mainToTempMemcpyTraced_traceSafe_of_ranges site permit count state tempDst
     mainSrc htemp hmain hlive
 
-/-- Public totality and complete trace-safety contract for classified
-temporary-to-main bulk movement. -/
+/-- Totality and trace-safety contract for classified temporary-to-main bulk movement.  If
+the main range `[mainDst, mainDst + count)` and the temporary range
+`[tempSrc, tempSrc + count)` are in bounds, every cell of that temporary range is
+initialized, and the temporary storage is live, then the traced copy returns some `result`,
+its trace is `MovementTraceSafe`, and `result` keeps the `MergeMovementFrame` of `state`. -/
 theorem tempToMainMemcpyTraced_safe
     (site : MergeMemcpySite) (permit : site.TempToMainPermit) (count : Nat)
     (state : MergeState κ ν) (mainDst tempSrc : Int)
@@ -1815,8 +1824,11 @@ theorem mainToTempMemcpy_read_before_of_eq_some
         (mainToTempCell_read_of_ne state next tempDst mainSrc other hhead
           (by omega))
 
-/-- A successful forward main-to-temporary copy initializes every destination
-cell and records an entry matching the source list's explicit values mode. -/
+/-- If every main-array entry matches the temporary values flag `state.a.hasValues`
+(`SortSlice.ValuesModeInvariant state.a.hasValues state.data`) and the forward
+main-to-temporary copy of `count` cells returns `some result`, then every destination cell
+in `[tempDst, tempDst + count)` of `result.a` is initialized and matches the values flag of
+`result.a` (`TempRangeValuesMode`). -/
 theorem mainToTempMemcpy_valuesMode_of_eq_some
     (count : Nat) (state result : MergeState κ ν)
     (tempDst mainSrc : Int)
@@ -2115,9 +2127,10 @@ private theorem mainToTempValuesPhaseTraced_first_event
   simp only [mainToTempValuesPhaseTraced?, TraceResult.trace_bind, hcellResult]
   exact (mainToTempValuesTraced_event state tempDst mainSrc hmain.head).compose_left
 
-/-- Every nonempty valid main-to-temporary bulk execution has concrete main
-key and temporary-write events.  Values mode additionally witnesses the
-synchronized-values phase. -/
+/-- Event witnesses for a nonempty main-to-temporary bulk copy.  If the temporary range and
+the main range of `count + 1` cells are both in bounds and the temporary storage is live,
+the trace records a main input-key read and a temporary write; when
+`state.a.hasValues = true` it also records a synchronized-values read. -/
 theorem mainToTempMemcpyTraced_events
     (site : MergeMemcpySite) (permit : site.MainToTempPermit) (count : Nat)
     (state : MergeState κ ν) (tempDst mainSrc : Int)
@@ -2193,9 +2206,11 @@ private theorem tempToMainValuesPhaseTraced_first_event
   simp only [tempToMainValuesPhaseTraced?, TraceResult.trace_bind, hcellResult]
   exact (tempToMainValuesTraced_event state mainDst tempSrc hreadable).compose_left
 
-/-- Every nonempty valid temporary-to-main bulk execution has concrete
-temporary-read and main-key-write events, plus a synchronized-values write in
-values mode. -/
+/-- Event witnesses for a nonempty temporary-to-main bulk copy.  If the main range and the
+temporary range of `count + 1` cells are both in bounds, every cell of that temporary range
+is initialized, and the temporary storage is live, the trace records a temporary read and a
+main input-key write; when `state.a.hasValues = true` it also records a synchronized-values
+write. -/
 theorem tempToMainMemcpyTraced_events
     (site : MergeMemcpySite) (permit : site.TempToMainPermit) (count : Nat)
     (state : MergeState κ ν) (mainDst tempSrc : Int)
@@ -2673,9 +2688,14 @@ structure MainDataCopyDecrPost (state : MergeState κ ν) (dst src : Int)
   dstDecrement : result.dst = dst - 1
   srcDecrement : result.src = src - 1
 
-/-- A single main-to-main decrementing copy needs only bounds for the two
-dereferences.  No cursor-positivity premise is imposed: after copying index
-zero the exact signed post-cursor is the legal sentinel `-1`. -/
+/-- Contract for a single main-to-main decrementing copy.  If the temporary storage satisfies
+`TempStorageInv state.a state.alloced` and is live, every main entry matches the values
+flag `state.a.hasValues`, and both `dst` and `src` are in bounds of the main array, then a
+result satisfying `MainDataCopyDecrPost` exists: the traced copy succeeds with a
+`MovementTraceSafe` trace, erases to `mergeHiCopyDataDecr?`, keeps the movement frame,
+storage invariant, liveness and values mode, and decrements both cursors.  No
+cursor-positivity premise is imposed: after copying index zero the post-cursor is the
+sentinel `-1`. -/
 theorem mainDataCopyDecrTraced_safe (state : MergeState κ ν)
     (dst src : Int)
     (hinvariant : TempStorageInv state.a state.alloced)
@@ -2764,8 +2784,14 @@ structure MainDataMemmovePost (state result : MergeState κ ν)
                 src).trace.accesses
             else []
 
-/-- Total, bounds-safe, live, mode-preserving state wrapper around the
-overlap-safe `SortSlice.memmoveTraced?` contract. -/
+/-- State wrapper around the overlap-safe `SortSlice.memmoveTraced?` contract.  If the
+temporary storage satisfies `TempStorageInv state.a state.alloced` and is live, every main
+entry matches the values flag `state.a.hasValues`, and both main ranges
+`[dst, dst + count)` and `[src, src + count)` are in bounds, then a result satisfying
+`MainDataMemmovePost` exists: the traced move succeeds with a `MovementTraceSafe` trace,
+erases to `mainDataMemmove?`, keeps the movement frame, storage invariant, liveness and
+values mode, and its accesses are the key phase followed, in values mode, by the values
+phase, in the direction chosen by `SortSlice.memmoveDirection`. -/
 theorem mainDataMemmoveTraced_safe (state : MergeState κ ν)
     (dst src : Int) (count : Nat)
     (hinvariant : TempStorageInv state.a state.alloced)
