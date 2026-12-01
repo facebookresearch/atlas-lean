@@ -76,7 +76,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Studies optimal dividends under a bankruptcy constraint when the cash-flow drift is itself random (general drifts including Ornstein-Uhlenbeck and CIR).
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Chonghu Guan and Zuo Quan Xu (2024). "Optimal Ratcheting of Dividend Payout Under Brownian Motion Surplus". *SIAM Journal on Control and Optimization* 62(5):2590-2620. <https://doi.org/10.1137/23m159250x>
-  Solves the optimal dividend problem with a ratcheting (non-decreasing payout rate) constraint for drifted Brownian surplus: shows a constant payout is optimal when 2 mu c <= sigma^2 r (Theorem 2.2).
+  Solves the optimal dividend problem with a ratcheting (non-decreasing payout rate) constraint for drifted Brownian surplus, and studies when a constant payout rate is optimal.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 
 ## Optimal reinsurance
@@ -142,7 +142,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Shows, using general extreme value theory notions, that the CTE-based risk capital allocation rule is asymptotically proportional to the corresponding Value-at-Risk, so that VaR methodology transfers to CTE allocations.
   Reading: full text of the authors' accepted manuscript read.
 - Bin Wang and Ruodu Wang (2011). "The complete mixability and convex minimization problems with monotone marginal densities". *Journal of Multivariate Analysis* 102(10):1344-1360. <https://doi.org/10.1016/j.jmva.2011.05.002>
-  Introduces completely mixable distributions, proves monotone densities with moderate mean are completely mixable, and solves the minimization of E f(X1+...+Xn) for convex f with such marginals.
+  Introduces completely mixable distributions, proves monotone densities with moderate mean are completely mixable, and solves the minimization of the expectation of a convex function of the sum for such marginals.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Carole Bernard, Ludger Rüschendorf and Steven Vanduffel (2017). "Value‐at‐Risk Bounds With Variance Constraints". *Journal of Risk and Insurance* 84(3):923-959. <https://doi.org/10.1111/jori.12108>
   First published online 2015-12-11; issue year 2017.
@@ -323,7 +323,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Extends the stochastic Thiele equation and the Cantelli theorem to non-Markovian frameworks to resolve the circular dependence between cash flows and prospective reserves under contract modifications, with a recursive scheme for multiple modifications.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Jamaal Ahmad, Mogens Bladt and Christian Furrer (2023). "Aggregate Markov models in life insurance: Properties and valuation". *Insurance: Mathematics and Economics* 113:50-69. <https://doi.org/10.1016/j.insmatheco.2023.07.006>
-  Introduces aggregate Markov models (non-Markovian state processes obtained by aggregating a Markov chain) for multistate life insurance, gives an explicit characterization of the compensators of the transition counting processes (Theorem 4.3) and matrix representations via product integrals of expected accumulated cash flows and prospective reserves for duration-dependent payments, including incidental policyholder …
+  Introduces aggregate Markov models (non-Markovian state processes obtained by aggregating a Markov chain) for multistate life insurance, gives an explicit characterization of the compensators of the transition counting processes and matrix representations via product integrals of expected accumulated cash flows and prospective reserves for duration-dependent payments, including incidental policyholder …
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 
 ## Optimal insurance design and risk sharing
