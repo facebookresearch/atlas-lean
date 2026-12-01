@@ -43,8 +43,8 @@ Polynomial in Two Variables*, INTEGERS 26 (2026), Article A82, Corollary 1
 public theorem card_padicVal_gt_one_le_natDegree (g : Polynomial ℤ) (hg : g ≠ 0)
     (hdisc : g.discr ≠ 0) :
     ∃ P : ℕ, ∀ p : ℕ, p.Prime → P ≤ p →
-      ((Finset.range (p ^ 2)).filter fun x : ℕ =>
-        (p : ℤ) ^ 2 ∣ g.eval (x : ℤ)).card ≤ g.natDegree := by
+      ((Finset.range (p ^ 2)).filter fun x : ℕ => (p : ℤ) ^ 2 ∣ g.eval (x : ℤ)).card ≤ g.natDegree
+    := by
   by_cases hd : g.natDegree = 0
   · obtain ⟨a, rfl⟩ := natDegree_eq_zero.mp hd
     refine ⟨a.natAbs + 1, fun p _ hp => ?_⟩
