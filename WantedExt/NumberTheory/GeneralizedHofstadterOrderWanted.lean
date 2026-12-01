@@ -245,7 +245,6 @@ public theorem_wanted hofL_succ_comparison {k n j : ℕ} (hk : 1 ≤ k) (hn : 1 
       (hofL k)^[j] n < (hofL (k + 1))^[j + 1] n
 
 
-
 /-- **Comparing $L_{k+1}^{j+1}(1)$ with $L_k^j(1)$.** Let $x_k[0]\,x_k[1] \cdots$ be the fixed
 point, beginning with $k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every
 other letter $i$ to $i + 1$, let $L_k(n)$ be the length of the word
