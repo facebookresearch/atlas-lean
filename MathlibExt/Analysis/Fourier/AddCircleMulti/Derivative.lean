@@ -19,12 +19,19 @@ import Mathlib.MeasureTheory.Constructions.Pi
 /-!
 # Fourier coefficients of derivatives on the torus
 
-Throughout, `Ψ : (Fin D → ℝ) → ℂ` is smooth and supported in the open unit cube, and
-`MathlibExt.Analysis.Fourier.AddCircleMulti.periodize Ψ` is the induced function on the torus
-`UnitAddTorus (Fin D)`. This file computes the Fourier coefficients of the derivatives of `Ψ` and
-assembles them into a Sobolev energy identity. The support hypothesis is essential and the results
-say nothing about a smooth function that is genuinely `ℤᵈ`-periodic: for `Ψ x = x` the derivative
-rule already fails at `m = 0`.
+For `Ψ : (Fin D → ℝ) → ℂ`, `MathlibExt.Analysis.Fourier.AddCircleMulti.periodize Ψ` is the function
+on the torus `UnitAddTorus (Fin D)` obtained by reading each coordinate through its representative
+in `(0, 1]`. This file computes the Fourier coefficients of the derivatives of `Ψ` and assembles
+them into a Sobolev energy identity.
+
+The hypotheses differ between the results. The coefficient integral `mFourierCoeff_periodize`
+holds for every `Ψ`, and Parseval for each iterated derivative,
+`hasSum_sq_mFourierCoeff_periodize`, only needs `Ψ` smooth. The derivative rules and the energy
+identity also assume that `Ψ` is supported in the open unit cube. Their proofs integrate by parts
+on the cube, and the boundary terms cannot be dropped for an arbitrary smooth function: for the
+nonperiodic function `Ψ x = x` on `ℝ` the derivative rule fails at `m = 0`. The support hypothesis
+makes these boundary terms vanish. For a smooth `ℤᵈ`-periodic function they cancel instead, but
+that case is not treated here.
 
 The coordinate rule is `ĉ(∂Ψ/∂xⱼ)(m) = 2 π i mⱼ ĉ(Ψ)(m)`, proved by integration by parts on each
 one-dimensional slice of the cube; iterating it gives the factor `∏ₜ 2 π i m (v t)` for an
@@ -35,9 +42,9 @@ iterated derivative in the directions `v`. Combining this with Mathlib's Parseva
 
 the left-hand weight being comparable to the usual `(1 + 4π²|m|²)ˢ`: it lies between
 `2⁻ˢ (1 + 4π²|m|²)ˢ` and `(1 + 4π²|m|²)ˢ` (`sobolevWeight_le_one_add_pow`,
-`one_add_pow_le_sobolevWeight`), and is not equal to it for `s ≥ 2`. The sum over `v` runs over
-ordered tuples of directions, so a mixed derivative of multi-index `α` and order `k` is counted
-`k!/α!` times.
+`one_add_pow_le_sobolevWeight`), and differs from it in general for `s ≥ 2` (at `m = 0` both
+are `1`). The sum over `v` runs over ordered tuples of directions, so a mixed derivative of
+multi-index `α` and order `k` is counted `k!/α!` times.
 
 A separate section bounds the weighted tail on the lattice. Let `ρ, N > 0` and let the
 order-`(s+1)` weighted terms be summable. Summing the order-`s` weighted terms over the
