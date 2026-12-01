@@ -32,7 +32,9 @@ hydrostatic equilibrium `dP/dr = -G * m r * ρ r / r ^ 2` on `(0, α * ξ₁)` w
 `ξ ∈ (0, ξ₁)`.
 
 The equation of state is mechanical only: it ties pressure to density without reference to
-temperature. The structure depends on `K`, `ρc` and `G` only through `α` and `ρc`.
+temperature. The density `ρ` and the mass `m` depend on `K`, `ρc` and `G` only through `α` and
+`ρc`, so one solution `θ` describes every polytrope of index `n`; the pressure also carries the
+scale `K * ρc ^ (1 + 1 / n)`.
 
 Sources: O. R. Pols, [*Stellar Structure and Evolution*][pols], lecture notes, Utrecht University
 (2011), Section 4.1, Eqs. (4.1)–(4.7) and (4.12); MIT OpenCourseWare 8.284 *Modern Astrophysics*
