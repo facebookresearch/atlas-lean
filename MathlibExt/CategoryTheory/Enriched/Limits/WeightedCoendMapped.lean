@@ -18,8 +18,7 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 
 Only preservation of the selected object and relation coproducts and selected
 coequalizer is used. The enriched index remains plain; the target category and
-its object/Hom universes are independent. This supplies actual tensor-preserved
-coend descents and extensionality for nested Day convolution.
+its object/Hom universes are independent.
 -/
 
 @[expose] public section
@@ -38,13 +37,9 @@ variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V]
   {D : Type uD} [Category.{vD} D]
   (W : EnrichedFunctor V Aᵒᵖ V) (F : EnrichedFunctor V A V) (J : V ⥤ D)
 
-/-- The complete relation equations after applying the actual functor J. -/
+/-- The balancing equations after applying the functor `J`. -/
 abbrev Balanced {X : D} (q : ∀ a, J.obj (objects W F a) ⟶ X) : Prop :=
-  ∀ a b,
-    J.map ((α_ (W.obj (op b)) (a ⟶[V] b) (F.obj a)).inv ≫
-      (MonoidalClosed.uncurry (W.map (op b) (op a)) ⊗ₘ 𝟙 (F.obj a))) ≫ q a =
-    J.map ((W.obj (op b)) ◁
-      ((β_ (a ⟶[V] b) (F.obj a)).hom ≫ MonoidalClosed.uncurry (F.map a b))) ≫ q b
+  ∀ a b, J.map (face0 W F a b) ≫ q a = J.map (face1 W F a b) ≫ q b
 
 section Descent
 
