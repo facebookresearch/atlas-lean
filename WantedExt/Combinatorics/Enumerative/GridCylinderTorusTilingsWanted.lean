@@ -27,6 +27,7 @@ public import MathlibExt.Combinatorics.Enumerative.GridSecondReflectionTilings
 public import MathlibExt.Combinatorics.Enumerative.SquareGridSecondReflectionEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenEven
 public import MathlibExt.Combinatorics.Enumerative.RectangularTorusHalfTurnEvenOdd
+public import MathlibExt.Combinatorics.Enumerative.SquareGridDiagonalReflections
 
 namespace MetaMathlibExt
 
@@ -59,26 +60,6 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
         Journal of Integer Sequences 27 (2024), Article 24.6.1, Setting. -/
 public def cellR3 (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
   (c.2, -1 - c.1)
-
-/-- **Cell map of the diagonal reflection rf.** For a natural number $n$, the diagonal reflection
-$rf$ acts on the pairs $(x, y) \in \mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ (for
-$n \ge 1$, the cells of the $n \times n$ grid) by $(x, y) \mapsto (y, x)$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Setting. -/
-public def cellRF (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
-  (c.2, c.1)
-
-/-- **Cell map of the antidiagonal reflection r³f.** For a natural number $n$, the antidiagonal
-reflection $r^3 f$ acts on the pairs
-$(x, y) \in \mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$ (for $n \ge 1$, the cells of the
-$n \times n$ grid) by $(x, y) \mapsto (-1 - y, -1 - x)$, that is,
-$(x, y) \mapsto (n - 1 - y, n - 1 - x)$ modulo $n$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Setting. -/
-public def cellR3F (n : ℕ) (c : ZMod n × ZMod n) : ZMod n × ZMod n :=
-  (-1 - c.2, -1 - c.1)
 
 -- The number of fixed tilings, `fixedTilingCount`, is defined in
 -- `MathlibExt.Combinatorics.Enumerative.GridCylinderTorusTilings`, which this module imports.
@@ -267,34 +248,6 @@ public theorem_wanted squareGrid_r3_odd {T : Type*} [Fintype T] [DecidableEq T]
     (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 4 = 1) (hodd : Odd n) :
     fixedTilingCount (cellR3 n) σ =
       Fintype.card T ^ ((n ^ 2 - 1) / 4) * tileFixedCount σ 1
-
-/-- **Square-grid tilings fixed by the diagonal reflection $rf$.** Let $n$ be a positive integer,
-let $T$ be a finite set of tile designs, and let $\sigma$ be a permutation of $T$ with
-$\sigma^2 = 1$. Let $rf$ be the cell map $(x, y) \mapsto (y, x)$ of the $n \times n$ grid
-$(\mathbb{Z}/n\mathbb{Z})^2$. Then the number of tilings $F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$
-with $F(rf(c)) = \sigma(F(c))$ for every cell $c$ equals $|T|^{(n^2-n)/2} \, t^n$, where $t$ is
-the number of designs in $T$ fixed by $\sigma$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 24. -/
-public theorem_wanted squareGrid_rf {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) :
-    fixedTilingCount (cellRF n) σ =
-      Fintype.card T ^ ((n ^ 2 - n) / 2) * tileFixedCount σ 1 ^ n
-
-/-- **Square-grid tilings fixed by the diagonal reflection $r^3f$.** Let $n$ be a positive
-integer, let $T$ be a finite set of tile designs, and let $\sigma$ be a permutation of $T$ with
-$\sigma^2 = 1$. Let $r^3f$ be the cell map $(x, y) \mapsto (-1-y, -1-x)$ of the $n \times n$ grid
-$(\mathbb{Z}/n\mathbb{Z})^2$. Then the number of tilings $F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$
-with $F(r^3f(c)) = \sigma(F(c))$ for every cell $c$ equals $|T|^{(n^2-n)/2} \, t^n$, where $t$ is
-the number of designs in $T$ fixed by $\sigma$.
-
-Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
-        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 24. -/
-public theorem_wanted squareGrid_r3f {T : Type*} [Fintype T] [DecidableEq T]
-    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1) :
-    fixedTilingCount (cellR3F n) σ =
-      Fintype.card T ^ ((n ^ 2 - n) / 2) * tileFixedCount σ 1 ^ n
 
 -- The case of an odd modulus, `reflection_shift_solutions_odd`, and the case of an even modulus
 -- with odd `a.val`, `reflection_shift_solutions_even_odd`, are proved in
