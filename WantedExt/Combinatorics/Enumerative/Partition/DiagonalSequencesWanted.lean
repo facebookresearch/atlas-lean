@@ -32,20 +32,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Increments of the diagonal sequence.** Let $\alpha$ be a partition of $n$ with diagonal
-sequence $(d_k)_{k \ge 0}$, where $d_0 = 0$, and let $k \ge 0$. Then $d_{k+1} \le d_k + 1$, with
-equality if and only if $d_j = j$ for every $j$ with $1 \le j \le k + 1$. Moreover, if
-$d_{k+1} \le d_k$, then $d_{k+2} \le d_{k+1}$.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Lemma 1. -/
-public theorem_wanted diagonalSequence_succ_le_and_antitone {n : ℕ} (p : Nat.Partition n)
-    (k : ℕ) :
-    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k + 1 ∧
-      (diagonalSequence p.parts (k + 1) = diagonalSequence p.parts k + 1 ↔
-        ∀ j ∈ Finset.Icc 1 (k + 1), diagonalSequence p.parts j = j)) ∧
-    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k →
-      diagonalSequence p.parts (k + 2) ≤ diagonalSequence p.parts (k + 1))
 
 /-- **Existence and uniqueness of the diagonal normal form.** Write $v^{(m)}$ for $m$ copies of
 $v$. For every partition $\alpha$ of $n \ge 1$ there are an integer $q > 0$ and natural numbers
@@ -142,19 +128,6 @@ public theorem_wanted sum_sq_add_sum_sq_conjugate_eq {n : ℕ} (p : Nat.Partitio
         (β.parts.map (· ^ 2)).sum + ((conjugateParts β.parts).map (· ^ 2)).sum =
           (p.parts.map (· ^ 2)).sum + ((conjugateParts p.parts).map (· ^ 2)).sum
 
-/-- **Conjugation reverses majorization.** For partitions $\alpha$ and $\beta$ of $n$, with parts
-listed in decreasing order, $\alpha$ majorizes $\beta$ if and only if the conjugate partition
-$\beta^*$ majorizes the conjugate partition $\alpha^*$, again with parts listed in decreasing
-order.
-
-This is Theorem 7.B.5 of Marshall, Olkin and Arnold, as quoted in the source.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, proof of Proposition 5 (citing [4], Theorem 7.B.5). -/
-public theorem_wanted partitionMajorizes_iff_conjugate {n : ℕ} (α β : Nat.Partition n) :
-    PartitionMajorizes (α.parts.sort (· ≥ ·)) (β.parts.sort (· ≥ ·)) ↔
-      PartitionMajorizes ((conjugateParts β.parts).sort (· ≥ ·))
-        ((conjugateParts α.parts).sort (· ≥ ·))
 
 /-- **The diagonal class lies between the maximal and minimal partitions in majorization.** Let
 $p$ be a partition of $n$, let $q$ be a natural number and $s = (s_k)$ a sequence of natural

@@ -15,4 +15,9 @@ linearly ordered cancellative commutative monoid.
 
 ## Sources
 
-- B. Hassett, *Math 465 Lecture Notes*, Brown University, 2002, Lecture 2, Definition 2.2 (https://www.math.brown.edu/bhassett/teaching/465spring02/).
+- B. Hassett, *Math 465 Lecture Notes*, spring 2002, Lecture 2 (16 January 2002), Section 2.2, Definition 2.2 and
+  Remark 2.3, for monomial orders on $k[x_1, \ldots, x_n]$ (<https://www.math.brown.edu/bhassett/teaching/465spring02/465lec2.pdf>).
+- H. Sterk, *Algebra 3: algorithms in algebra*, lecture notes, 2003–2004, Section 1.3, Definitions 1.3.2 and 1.3.4,
+  pp. 3–4, for monomial orderings on $k[X_1, \ldots, X_n]$ (<https://sterk.win.tue.nl/algebra3/hoofd.pdf>).
+- Both sources take finitely many variables and do not list the componentwise condition, which follows from the
+  others: a well-order compatible with addition has $0$ as its least element.
