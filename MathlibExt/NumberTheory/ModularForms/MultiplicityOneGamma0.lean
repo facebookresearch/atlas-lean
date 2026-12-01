@@ -21,7 +21,7 @@ form `g` of the new subspace with `T_ℓ g = a_ℓ g` for every prime `ℓ ∤ N
 The form `h = g - a₁(g) f` is new, has the `T_ℓ`-eigenvalues of `f` and `a₁(h) = 0`. From
 `a_{mℓ}(h) + ℓ a_{m/ℓ}(h) = a_ℓ a_m(h)` and induction on `n`, `a_n(h) = 0` for every `n` prime to
 `N`. By Atkin and Lehner's main lemma (`CuspForm.mem_iSup_range_rescaleLin_of_qCoeff_eq_zero`), `h`
-is then old, so `h = 0` (`CuspForm.eq_zero_of_mem_oldSubmoduleGamma0`).
+is then old, so `h = 0` (`CuspForm.eq_zero_of_mem_oldSubmoduleGamma0_of_mem_newSubmoduleGamma0`).
 
 ## References
 
