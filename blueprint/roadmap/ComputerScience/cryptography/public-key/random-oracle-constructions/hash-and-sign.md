@@ -17,7 +17,8 @@ $$\mathrm{SIGadv}[A, \mathcal{S}'] \le \mathrm{SIGadv}[B_S, \mathcal{S}] + Q \cd
 ## Depends on
 
 - [Polynomial-query unforgeability of signatures](../../security-games/asymptotic-security/poly-query-sig-secure.md)
-- [Collision resistance and target collision resistance](../../hash-functions/collision-resistance-and-target-collision-resistance.md)
+- [Collision resistance](../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
+- [Target collision resistance](../../security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 
 ## Sources
 

@@ -10,9 +10,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCover
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Logic.Equiv.Fin.Basic
-import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple
+public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple
 
 /-!
 # Elements of order two among odd combinations
@@ -27,49 +25,14 @@ distinct nonzero element of order two.
 
 * John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power of 2*,
   Journal of Integer Sequences 28 (2025), Article 25.7.8, pp. 1–18, Lemma 18 (pp. 9–10).
-  The zero-sum step uses the odd replacements from the proof of Theorem 15(a) (p. 8) and
-  uses Lemma 11 (p. 6) via `isPerfectMCover_cons_oddMultiple` in
+  The zero-sum step uses the odd replacements from the proof of Theorem 15(a) (p. 8), via
+  `isPerfectMCover_one_zsmul` in
   `MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple`.
-* Reindexing uses `coverCount_reindex` from
-  `MathlibExt.Combinatorics.Additive.PerfectSubsetSumCover`.
 -/
 
 namespace MetaMathlibExt
 
 open PerfectSubsetSumCover
-
-private theorem isPerfectMCover_one_update_zsmul_odd {ι G : Type*} [Fintype ι] [DecidableEq ι]
-    [AddCommGroup G] [DecidableEq G] {s : ι → G} (hs : IsPerfectMCover 1 s) (i : ι)
-    {c : ℤ} (hc : Odd c) : IsPerfectMCover 1 (Function.update s i (c • s i)) := by
-  let _ : Nonempty ι := ⟨i⟩
-  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Fintype.card_pos (α := ι)).ne'
-  let e₀ : Fin (k + 1) ≃ ι := (Fintype.equivFinOfCardEq hk).symm
-  let e : Fin (k + 1) ≃ ι := (Equiv.swap 0 (e₀.symm i)).trans e₀
-  have he : e 0 = i := by simp [e]
-  let t : Fin k → G := fun j => s (e j.succ)
-  have hcons : s ∘ e = Fin.cons (s i) t := by
-    funext j
-    refine Fin.cases ?_ (fun l => ?_) j
-    · simp [he]
-    · simp [t]
-  have hupdate : Function.update s i (c • s i) ∘ e = Fin.cons (c • s i) t := by
-    funext j
-    refine Fin.cases ?_ (fun l => ?_) j
-    · simp [he]
-    · have hne : e l.succ ≠ i := by
-        rw [← he]
-        exact fun h => Fin.succ_ne_zero _ (e.injective h)
-      simp [hne, t]
-  have hbase : IsPerfectMCover (2 ^ 0) (Fin.cons (s i) t) := by
-    intro g
-    rw [← hcons, coverCount_reindex]
-    exact hs g
-  have hscaled := isPerfectMCover_cons_oddMultiple hbase (b := c • s i) (by
-    obtain ⟨j, hj⟩ := hc
-    exact ⟨j, by rw [hj, two_mul]⟩)
-  intro g
-  rw [← coverCount_reindex e, hupdate]
-  exact hscaled g
 
 private theorem eq_empty_of_sum_eq_zero_in_perfectCover {ι G : Type*} [Fintype ι] [AddCommGroup G]
     [DecidableEq G] {s : ι → G} (hs : IsPerfectMCover 1 s) {T : Finset ι}
@@ -84,35 +47,27 @@ private theorem oddCombination_ne_zero_of_nonzero_coeff {G : Type*}
     ∑ y ∈ A, c y • y ≠ 0 := by
   let B := A.filter fun y => c y ≠ 0
   let T := B.subtype (· ∈ S)
-  have hscaled (U : Finset S) (hU : U ⊆ T) :
-      IsPerfectMCover 1 (fun i : S => if i ∈ U then c i • (i : G) else (i : G)) := by
-    induction U using Finset.induction_on with
-    | empty => simpa [IsPerfectCover] using hS
-    | @insert i U hi ih =>
-      have hmem := Finset.mem_filter.mp (Finset.mem_subtype.mp (hU (Finset.mem_insert_self i U)))
-      have hodd := (hc i hmem.1).resolve_left hmem.2
-      have hprev := ih (Finset.Subset.trans (Finset.subset_insert i U) hU)
-      have hnew := isPerfectMCover_one_update_zsmul_odd hprev i hodd
-      convert hnew using 1
-      funext j
-      by_cases hji : j = i
-      · subst j
-        simp [hi]
-      · simp [hji]
+  let d (i : S) : ℤ := if i ∈ T then c i else 1
+  have hd (i : S) : Odd (d i) := by
+    by_cases hi : i ∈ T
+    · obtain ⟨hiA, hic⟩ := Finset.mem_filter.mp (Finset.mem_subtype.mp hi)
+      simpa only [d, ite_eq_left hi] using (hc i hiA).resolve_left hic
+    · simp [d, hi]
+  have hscaled := isPerfectMCover_one_zsmul hS d hd
   intro hzero
   have hfilter : ∑ y ∈ B, c y • y = ∑ y ∈ A, c y • y := by
     apply Finset.sum_subset (Finset.filter_subset _ _)
     intro y hy hyB
     have : c y = 0 := by simpa [B, hy] using hyB
     simp [this]
-  have hsum : ∑ i ∈ T, (if i ∈ T then c i • (i : G) else (i : G)) = 0 := by
+  have hsum : ∑ i ∈ T, d i • (i : G) = 0 := by
     calc
-      _ = ∑ i ∈ T, c i • (i : G) := Finset.sum_congr rfl fun i hi => by simp [hi]
+      _ = ∑ i ∈ T, c i • (i : G) := Finset.sum_congr rfl fun i hi => by simp [d, hi]
       _ = ∑ y ∈ B, c y • y := by
         exact Finset.sum_subtype_of_mem (fun y => c y • y)
           (fun _ hy => hA (Finset.mem_filter.mp hy).1)
       _ = 0 := hfilter.trans hzero
-  have hempty := eq_empty_of_sum_eq_zero_in_perfectCover (hscaled T (Finset.Subset.refl T)) hsum
+  have hempty := eq_empty_of_sum_eq_zero_in_perfectCover hscaled hsum
   have hxT : (⟨x, hA hx⟩ : S) ∈ T := Finset.mem_subtype.mpr (Finset.mem_filter.mpr ⟨hx, hcx⟩)
   simp [hempty] at hxT
 
