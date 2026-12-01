@@ -14,6 +14,7 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 
 - [Weighted double-cut-and-join distance](weighted-double-cut-and-join-distance/README.md)
 - [Distance estimation under the fragile breakage model](fragile-breakage-model-distance-estimation/README.md)
+- [Greedy breakpoint algorithm for sorting by reversals: further results](greedy-breakpoint-bound-for-unsigned-sorting-by-reversals-further-results.md)
 - [DCJ breakpoint cycles versus random transpositions](dcj-breakpoint-cycles-versus-random-transpositions.md)
 - [Expected breakpoints after random DCJ operations](expected-breakpoints-after-random-dcj-operations.md)
 - [Family-free genome rearrangement distances](family-free-genome-rearrangement-distances/README.md)
