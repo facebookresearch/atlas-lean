@@ -23,18 +23,18 @@ open scoped ArithmeticFunction.Moebius
 example :
     1 * |moebiusDivSum 1| ≤
       |mertensSum 1| + (1 / 1) * (∫ t in Set.Ioc (1 : ℝ) 1, |mertensSum t|) + 8 / 3 :=
-  balazard_lemma5 le_rfl
+  abs_moebiusDivSum_le_of_mertensSum le_rfl
 
 example :
     10 * |moebiusDivSum 10| ≤
       |mertensSum 10| + (1 / 10) * (∫ t in Set.Ioc (1 : ℝ) 10, |mertensSum t|) + 8 / 3 :=
-  balazard_lemma5 (by norm_num)
+  abs_moebiusDivSum_le_of_mertensSum (by norm_num)
 
 example :
     ∫ t in Set.Ioc (2 : ℝ) 4, t / (Real.log t) ^ (1 : ℝ) ≤
       (((1 : ℝ)⁻¹ / 2) * (1 / (2 * Real.exp 1 * Real.log 2) ^ ((1 : ℝ) / ((1 : ℝ) + 1)) +
         (1 : ℝ) ^ (1 / ((1 : ℝ) + 1))) ^ ((1 : ℝ) + 1)) * 4 ^ 2 / (Real.log 4) ^ (1 : ℝ) :=
-  bordelles_lemma6 (by norm_num) (by norm_num) (by norm_num)
+  integral_div_log_rpow_le (by norm_num) (by norm_num) (by norm_num)
 
 example : |mertensSum 40| ≤ 0.3 * 40 :=
   abs_mertensSum_le_three_tenths le_rfl
@@ -62,3 +62,19 @@ example
     (∀ x : ℝ, 1 < x →
       |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (μ n : ℝ) / n| < 546 / (Real.log x) ^ 2) :=
   summatory_moebius_div_bound_of_el_marraki hM1 hM2
+
+-- Concrete regression at `x = 5 / 2` (`⌊5/2⌋₊ = 2`, `μ(1) = 1`, `μ(2) = -1`):
+-- `M(5/2) = 1 - 1 = 0` and `m(5/2) = 1 - 1/2 = 1/2`.
+example : mertensSum (5 / 2) = 0 ∧ moebiusDivSum (5 / 2) = 1 / 2 := by
+  have hfl : ⌊(5 / 2 : ℝ)⌋₊ = 2 := by
+    rw [Nat.floor_eq_iff (by norm_num)]; norm_num
+  have h1 : (μ 1 : ℝ) = 1 := by simp
+  have h2 : (μ 2 : ℝ) = -1 := by
+    rw [ArithmeticFunction.moebius_apply_prime Nat.prime_two]; norm_num
+  unfold mertensSum moebiusDivSum
+  rw [hfl, show Finset.Icc 1 2 = {1, 2} by decide, Finset.sum_pair (by decide : 1 ≠ 2),
+    Finset.sum_pair (by decide : 1 ≠ 2), h1, h2]
+  norm_num
+
+example : ∑ k ∈ Finset.Icc 1 684, |∑ n ∈ Finset.Icc 1 k, (μ n : ℝ)| = 2232 :=
+  sum_abs_mertensSum_684

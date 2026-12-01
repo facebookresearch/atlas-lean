@@ -33,9 +33,9 @@ import Mathlib.Tactic.Ring
 This module proves three self-contained analytic and arithmetic tools used in explicit bounds for
 the summatory Möbius functions:
 
-* `balazard_lemma5`: Balazard (2012), Proposition 14 / Bordellès (2015), Lemma 5, bounding
+* `abs_moebiusDivSum_le_of_mertensSum`: Balazard (2012) / Bordellès (2015), Lemma 6, bounding
   $x |m(x)|$ in terms of $|M(x)|$ and $\frac{1}{x} \int_1^x |M(t)|\,dt + \frac{8}{3}$ for $x \ge 1$.
-* `bordelles_lemma6`: Bordellès (2015), Lemma 6, explicitly bounding
+* `integral_div_log_rpow_le`: Bordellès (2015), Lemma 7, explicitly bounding
   $\int_a^x t (\log t)^{-\alpha}\,dt$ for $x \ge a > 1$ and $\alpha > 0$.
 * `abs_mertensSum_le_three_tenths`: $|M(x)| \le 0.3 x$ for $x \ge 40$ via $n \leftrightarrow 2n$
   cancellation of odd integers.
@@ -78,14 +78,7 @@ private noncomputable def eps1Deriv (x : ℝ) : ℝ :=
   (((2 * r - 1) * x - r * (r - 1)) / x ^ 2) ^ 2
 
 private lemma abs_moebius_le_one (n : ℕ) : |(μ n : ℝ)| ≤ 1 := by
-  by_cases h : Squarefree n
-  · rw [ArithmeticFunction.moebius_apply_of_squarefree h]
-    push_cast
-    simp
-  · have h0 : μ n = 0 := by
-      unfold ArithmeticFunction.moebius
-      simp [h]
-    simp [h0]
+  exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
 
 private lemma sum_moebius_divisors_eq_zero {r : ℕ} (hr1 : r ≠ 1) (hr0 : r ≠ 0) :
     ∑ n ∈ r.divisors, (μ n : ℝ) = 0 := by
@@ -103,7 +96,10 @@ private lemma sum_moebius_divisors_eq_zero {r : ℕ} (hr1 : r ≠ 1) (hr0 : r �
     simp [ArithmeticFunction.zeta_apply, hdiv0]
   exact_mod_cast hZ
 
-/-! ### Step 1: MacLeod's Möbius identity `∑_{n ≤ x} μ(n) φ_k(x/n) = k (1 - 1/x)^{k - 1}` -/
+/-! ### Step 1: MacLeod's Möbius identity for real `x ≥ 1`
+
+For every real `x ≥ 1` (and every `k : ℕ`), `∑_{n ≤ x} μ(n) φ_k(x/n) = k (1 - 1/x)^{k - 1}`,
+and Step 2 below establishes `4/3 φ_3(x) - 1/3 φ_4(x) = x - 1 - ε₁(x)` for real `x ≥ 1`. -/
 
 private lemma sum_moebius_phiM (k : ℕ) {x : ℝ} (hx : 1 ≤ x) :
     ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (μ n : ℝ) * phiM k (x / n) =
@@ -187,7 +183,7 @@ private lemma sum_moebius_phiM (k : ℕ) {x : ℝ} (hx : 1 ≤ x) :
     rw [sum_moebius_divisors_eq_zero hr1 hr0, zero_mul]
   · intro h; exact absurd h1mem h
 
-/-! ### Step 2: Polynomial formulas for `φ_3`, `φ_4` and `4/3 φ_3 - 1/3 φ_4 = x - 1 - ε₁` -/
+/-! ### Step 2: Formulas for `φ_3`, `φ_4` and `4/3 φ_3 - 1/3 φ_4 = x - 1 - ε₁` (`x ≥ 1`) -/
 
 private lemma sum_Icc_nat_powers (N : ℕ) :
     (∑ j ∈ Finset.Icc 1 N, (j : ℝ) = (N : ℝ) * (N + 1) / 2) ∧
@@ -270,7 +266,7 @@ private lemma eps1Deriv_le_inv_sq {t : ℝ} (ht : 1 ≤ t) : eps1Deriv t ≤ 1 /
     exact pow_le_pow_left₀ (abs_nonneg _) h1 2
   simpa [div_pow, one_pow] using hsq
 
-/-- Explicit piecewise polynomial `eps1On k t` agreeing with `eps1 t` on `[k, k+1]`. -/
+-- Explicit rational formula on each unit interval `[k, k + 1]` agreeing with `eps1 t`.
 private noncomputable def eps1On (k : ℤ) (t : ℝ) : ℝ :=
   let r := t - (k : ℝ)
   1 / 3 - 1 / (3 * t) +
@@ -442,7 +438,7 @@ private lemma integral_eps1Deriv_eq_eps1 {y : ℝ} (hy : 1 ≤ y) :
           (intervalIntegrable_eps1Deriv hn1' hyn.le)
         rw [← hadd, h_nat, h2]; ring
 
-/-! ### Step 4: Balazard's Lemma 5 (`x |m(x)| ≤ |M(x)| + (1/x) ∫_1^x |M(t)| dt + 8/3`) -/
+/-! ### Step 4: Balazard's inequality (Bordellès Lemma 6) -/
 
 /-- **Balazard's inequality relating weighted and unweighted Möbius sums.** Let
 $M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$ (`mertensSum`) and
@@ -451,9 +447,9 @@ For every real $x \ge 1$,
 $$x |m(x)| \le |M(x)| + \frac{1}{x} \int_1^x |M(t)|\,dt + \frac{8}{3}.$$
 
 Source: Michel Balazard, *Elementary remarks on Möbius' function*, Proc. Steklov Inst. Math.
-276 (2012), 33–39, Proposition 14; Olivier Bordellès, *Some Explicit Estimates for the Möbius
-Function*, J. Integer Seq. 18 (2015), Article 15.11.1, Lemma 5. -/
-public theorem balazard_lemma5 {x : ℝ} (hx : 1 ≤ x) :
+276 (2012), 33–39; Olivier Bordellès, *Some Explicit Estimates for the Möbius
+Function*, J. Integer Seq. 18 (2015), Article 15.11.1, Lemma 6. -/
+public theorem abs_moebiusDivSum_le_of_mertensSum {x : ℝ} (hx : 1 ≤ x) :
     x * |moebiusDivSum x| ≤
       |mertensSum x| + (1 / x) * (∫ t in Set.Ioc (1 : ℝ) x, |mertensSum t|) + 8 / 3 := by
   change x * |m x| ≤ |M x| + (1 / x) * (∫ t in Set.Ioc (1 : ℝ) x, |M t|) + 8 / 3
@@ -646,7 +642,7 @@ public theorem balazard_lemma5 {x : ℝ} (hx : 1 ≤ x) :
   rw [abs_mul, abs_of_pos hx0] at htri
   linarith
 
-/-! ### Step 5: Bordellès's Lemma 6 (`∫_a^x t / (log t)^α dt ≤ C_α x² / (log x)^α`) -/
+/-! ### Step 5: Bordellès's logarithmic-power integral bound (Lemma 7) -/
 
 /-- **Bordellès's explicit bound for the logarithmic-power integral.** For real numbers
 $a > 1$, $\alpha > 0$, and $x \ge a$,
@@ -655,8 +651,8 @@ $$\int_a^x \frac{t\,dt}{(\log t)^\alpha} \le
     \alpha^{1/(\alpha+1)}\right)^{\alpha+1} \frac{x^2}{(\log x)^\alpha}.$$
 
 Source: Olivier Bordellès, *Some Explicit Estimates for the Möbius Function*,
-J. Integer Seq. 18 (2015), Article 15.11.1, Lemma 6. -/
-public theorem bordelles_lemma6 {a α x : ℝ} (ha : 1 < a) (hα : 0 < α) (hx : a ≤ x) :
+J. Integer Seq. 18 (2015), Article 15.11.1, Lemma 7. -/
+public theorem integral_div_log_rpow_le {a α x : ℝ} (ha : 1 < a) (hα : 0 < α) (hx : a ≤ x) :
     ∫ t in Set.Ioc a x, t / (Real.log t) ^ α ≤
       ((α⁻¹ / 2) * (α / (2 * Real.exp 1 * Real.log a) ^ (α / (α + 1)) +
         α ^ (1 / (α + 1))) ^ (α + 1)) * x ^ 2 / (Real.log x) ^ α := by
@@ -933,12 +929,7 @@ public theorem abs_mertensSum_le_three_tenths {x : ℝ} (hx : 40 ≤ x) :
   unfold mertensSum
   set N : ℕ := ⌊x⌋₊ with hN_def
   rw [sum_moebius_eq_odd_upper N]
-  have habs_le : ∀ n : ℕ, |(μ n : ℝ)| ≤ 1 := fun n => by
-    by_cases hsqf : Squarefree n
-    · rw [ArithmeticFunction.moebius_apply_of_squarefree hsqf]
-      push_cast; rw [abs_pow, abs_neg, abs_one, one_pow]
-    · have h0 : μ n = 0 := by unfold ArithmeticFunction.moebius; simp [hsqf]
-      simp [h0]
+  have habs_le : ∀ n : ℕ, |(μ n : ℝ)| ≤ 1 := abs_moebius_le_one
   have hcard : ((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)).card ≤ N / 4 + 2 := by
     have hinj : Set.InjOn (fun n : ℕ => n / 2)
         ↑((Finset.Ioc (N / 2) N).filter (fun n => n % 2 = 1)) := by
