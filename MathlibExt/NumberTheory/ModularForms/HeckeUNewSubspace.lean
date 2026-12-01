@@ -226,12 +226,6 @@ theorem petersson_heckeULin [NeZero N] (hp : p.Prime) (hpN : p ∣ N)
   have hinv : ∀ (F : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)}, γ ∈ Gamma0 N →
       ⇑F ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ γ = ⇑F := fun F _ hγ =>
     SlashInvariantFormClass.slash_action_eq F _ (Subgroup.mem_map_of_mem _ hγ)
-  have hpinv : ∀ (F G : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)}, γ ∈ Gamma0 N → ∀ τ : ℍ,
-      UpperHalfPlane.petersson 2 ⇑F ⇑G (γ • τ) = UpperHalfPlane.petersson 2 ⇑F ⇑G τ := by
-    intro F G γ hγ τ
-    rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
-    exact congrArg (fun φ => φ τ)
-      (congrArg₂ (UpperHalfPlane.petersson 2) (hinv F hγ) (hinv G hγ))
   have hr : H.relIndex (Gamma0 N) ≠ 0 := by
     have h := Subgroup.relIndex_mul_index hle
     exact left_ne_zero_of_mul (h ▸ Subgroup.FiniteIndex.index_ne_zero)
@@ -239,13 +233,19 @@ theorem petersson_heckeULin [NeZero N] (hp : p.Prime) (hpN : p ∣ N)
       ∫ τ in gammaFundamentalSet H,
         UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] heckeDiagMatrix p) τ := by
     rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle hG1 hH1
-      (fun γ hγ τ => hpinv _ g hγ τ)
+      (fun γ hγ τ => by
+        rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
+        exact congrArg (fun φ => φ τ)
+          (congrArg₂ (UpperHalfPlane.petersson 2) (hinv _ hγ) (hinv g hγ)))
       (petersson_eq_integral_gammaFundamentalSet _ g).1, setIntegral_heckeULin hp hpN]
   have h2 : H.relIndex (Gamma0 N) • petersson f (fricke N 2 (heckeULin 2 hpN (fricke N 2 g))) =
       p • ∫ τ in gammaFundamentalSet H,
         UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] heckeDiagMatrix p) τ := by
     rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle hG1 hH1
-      (fun γ hγ τ => hpinv f _ hγ τ)
+      (fun γ hγ τ => by
+        rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
+        exact congrArg (fun φ => φ τ)
+          (congrArg₂ (UpperHalfPlane.petersson 2) (hinv f hγ) (hinv _ hγ)))
       (petersson_eq_integral_gammaFundamentalSet f _).1, setIntegral_fricke_heckeULin_fricke hp hpN]
   rw [← h2, nsmul_eq_mul, nsmul_eq_mul] at h1
   exact mul_left_cancel₀ (Nat.cast_ne_zero.2 hr) h1
