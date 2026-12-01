@@ -53,25 +53,29 @@ set_option autoImplicit false
 
 namespace Cslib.SessionTypes
 
-/-- First entry with the given label in an association list, or `none`. -/
-def labelLookup {L α : Type} [DecidableEq L] (label : L) : List (L × α) → Option α
-  | [] => none
-  | (entryLabel, value) :: rest =>
-    if label = entryLabel then some value else labelLookup label rest
-
 /-- Same label set (as sets) of two labelled successor lists. -/
-def sameLabels {L α β : Type} [DecidableEq L] (branches : List (L × α))
+def Graph.sameLabels {L α β : Type} [DecidableEq L] (branches : List (L × α))
     (branches' : List (L × β)) : Bool :=
-  branches.all (fun entry => (labelLookup entry.1 branches').isSome) &&
-    branches'.all (fun entry => (labelLookup entry.1 branches).isSome)
+  branches.all (fun entry => (List.lookup entry.1 branches').isSome) &&
+    branches'.all (fun entry => (List.lookup entry.1 branches).isSome)
 
 /-- Successor pairs of two labelled successor lists, paired by label. -/
-def labelPairs {L α β : Type} [DecidableEq L] (branches : List (L × α))
+def Graph.labelPairs {L α β : Type} [DecidableEq L] (branches : List (L × α))
     (branches' : List (L × β)) : List (α × β) :=
   branches.filterMap fun entry =>
-    match labelLookup entry.1 branches, labelLookup entry.1 branches' with
+    match List.lookup entry.1 branches, List.lookup entry.1 branches' with
     | some next, some next' => some (next, next')
     | _, _ => none
+
+/-- `List.lookup` on a cons entry, as an `if` on the label. -/
+private theorem lookup_cons_ite' {L α : Type} [DecidableEq L] (label entryLabel : L)
+    (value : α) (rest : List (L × α)) :
+    List.lookup label ((entryLabel, value) :: rest) =
+      if label = entryLabel then some value else List.lookup label rest := by
+  by_cases h : label = entryLabel
+  · subst h
+    simp
+  · simp [List.lookup, beq_eq_false_iff_ne.2 h, h]
 
 /-! ## Global types -/
 
@@ -1187,7 +1191,7 @@ inductive RecGlobalType.Graph.Edge {P S L : Type} [DecidableEq L]
   | choice {position next : Fin graph.size} {sender receiver : P}
     {branches : List (L × Fin graph.size)} {label : L} :
     graph.head position = some (.choice sender receiver branches) →
-      labelLookup label branches = some next →
+      List.lookup label branches = some next →
         RecGlobalType.Graph.Edge graph position (.choice sender receiver label) next
 
 /-- The observation system of a global binding graph as a `Cslib.LTS`. -/
@@ -1790,7 +1794,7 @@ private theorem RecGlobalType.BranchCorr.lookup {P S L : Type} [DecidableEq L]
     ∀ (branches : RecGlobalType.Branches P S L) (targets : List (L × Nat)) (label : L)
       (next : RecGlobalType P S L), RecGlobalType.BranchCorr cl branches targets →
       branches.lookup label = some next →
-        ∃ target, labelLookup label targets = some target ∧ cl[target]? = some next
+        ∃ target, List.lookup label targets = some target ∧ cl[target]? = some next
   | .nil, _, _, _, _, h => by simp [RecGlobalType.Branches.lookup] at h
   | .cons _ _ _, [], _, _, hb, _ => hb.elim
   | .cons entryLabel head tail, (label', target) :: rest, label, next, hb, h => by
@@ -1798,40 +1802,40 @@ private theorem RecGlobalType.BranchCorr.lookup {P S L : Type} [DecidableEq L]
     by_cases hl : label = entryLabel
     · simp only [RecGlobalType.Branches.lookup, hl, ↓reduceIte, Option.some.injEq] at h
       subst h
-      exact ⟨target, by simp [labelLookup, hl], h1⟩
+      exact ⟨target, by simp [hl], h1⟩
     · simp only [RecGlobalType.Branches.lookup, hl, ↓reduceIte] at h
       obtain ⟨t, ht1, ht2⟩ := RecGlobalType.BranchCorr.lookup tail rest label next h2 h
-      exact ⟨t, by simp [labelLookup, hl, ht1], ht2⟩
+      exact ⟨t, by simp [lookup_cons_ite', hl, ht1], ht2⟩
 
-/-- The closure list entries match their labelled successors (`labelLookup` direction). -/
-private theorem RecGlobalType.BranchCorr.labelLookup {P S L : Type} [DecidableEq L]
+/-- The closure list entries match their labelled successors (`List.lookup` direction). -/
+private theorem RecGlobalType.BranchCorr.listLookup {P S L : Type} [DecidableEq L]
     {cl : List (RecGlobalType P S L)} :
     ∀ (branches : RecGlobalType.Branches P S L) (targets : List (L × Nat)) (label : L)
       (target : Nat), RecGlobalType.BranchCorr cl branches targets →
-      labelLookup label targets = some target →
+      List.lookup label targets = some target →
         ∃ next, branches.lookup label = some next ∧ cl[target]? = some next
-  | _, [], _, _, _, h => by simp [Cslib.SessionTypes.labelLookup] at h
+  | _, [], _, _, _, h => by simp at h
   | .nil, _ :: _, _, _, hb, _ => hb.elim
   | .cons entryLabel head tail, (label', target') :: rest, label, target, hb, h => by
     obtain ⟨rfl, h1, h2⟩ := hb
     by_cases hl : label = entryLabel
-    · simp only [Cslib.SessionTypes.labelLookup, hl, ↓reduceIte, Option.some.injEq] at h
+    · simp only [lookup_cons_ite', hl, ↓reduceIte, Option.some.injEq] at h
       subst h
       exact ⟨head, by simp [RecGlobalType.Branches.lookup, hl], h1⟩
-    · simp only [Cslib.SessionTypes.labelLookup, hl, ↓reduceIte] at h
-      obtain ⟨x, hx1, hx2⟩ := RecGlobalType.BranchCorr.labelLookup tail rest label target h2 h
+    · simp only [lookup_cons_ite', hl, ↓reduceIte] at h
+      obtain ⟨x, hx1, hx2⟩ := RecGlobalType.BranchCorr.listLookup tail rest label target h2 h
       exact ⟨x, by simp [RecGlobalType.Branches.lookup, hl, hx1], hx2⟩
 
-/-- `labelLookup` commutes with renaming the successors. -/
-private theorem labelLookup_map {L α β : Type} [DecidableEq L] (f : α → β) (label : L) :
+/-- `List.lookup` commutes with renaming the successors. -/
+private theorem lookup_map' {L α β : Type} [DecidableEq L] (f : α → β) (label : L) :
     ∀ (entries : List (L × α)),
-      labelLookup label (entries.map fun entry => (entry.1, f entry.2)) =
-        (labelLookup label entries).map f
+      List.lookup label (entries.map fun entry => (entry.1, f entry.2)) =
+        (List.lookup label entries).map f
   | [] => rfl
   | (entryLabel, value) :: rest => by
     by_cases hl : label = entryLabel
-    · simp [labelLookup, hl]
-    · simp [labelLookup, hl, labelLookup_map f label rest]
+    · simp [hl]
+    · simp [lookup_cons_ite', hl, lookup_map' f label rest]
 
 /-- Every position of the binding graph of a closed guarded type satisfies `NodeOk`. -/
 private theorem RecGlobalType.nodeOk_resolve {P S L : Type} {G : RecGlobalType P S L}
@@ -2046,7 +2050,7 @@ theorem RecGlobalType.resolve_adequate {P S L : Type} [DecidableEq L] {G : RecGl
         obtain ⟨x, hx1, hx2⟩ := RecGlobalType.BranchCorr.lookup _ ts _ _ hcorr hl
         refine ⟨⟨x % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩,
           .choice (by rw [hhead]; rfl) ?_, ?_⟩
-        · exact (labelLookup_map (fun index : Nat =>
+        · exact (lookup_map' (fun index : Nat =>
             (⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩ : Fin G.resolve.size)) _ ts).trans
             (by rw [hx1]; rfl)
         · simpa [Nat.mod_eq_of_lt (RecGlobalType.lt_of_closures hx2)] using hx2
@@ -2096,11 +2100,11 @@ theorem RecGlobalType.resolve_adequate {P S L : Type} [DecidableEq L] {G : RecGl
           RecGlobalType.Node.choice.injEq] at h1
         obtain ⟨rfl, rfl, rfl⟩ := h1
         obtain ⟨bs, h, hcorr, -⟩ := hmatch
-        have hl' := (labelLookup_map (fun index : Nat =>
+        have hl' := (lookup_map' (fun index : Nat =>
           (⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩ : Fin G.resolve.size)) _
           ts).symm.trans hl
         obtain ⟨x, hx1, hx2⟩ := Option.map_eq_some_iff.1 hl'
-        obtain ⟨y, hy1, hy2⟩ := RecGlobalType.BranchCorr.labelLookup bs ts _ x hcorr hx1
+        obtain ⟨y, hy1, hy2⟩ := RecGlobalType.BranchCorr.listLookup bs ts _ x hcorr hx1
         subst hx2
         exact ⟨y, .choice (hhnf.trans h) hy1,
           by simpa [Nat.mod_eq_of_lt (RecGlobalType.lt_of_closures hy2)] using hy2⟩
@@ -2119,8 +2123,8 @@ def RecGlobalType.Graph.pairCheck {P S L : Type} [DecidableEq P] [DecidableEq S]
     if sender = sender' ∧ receiver = receiver' ∧ payload = payload' then some [(next, next')]
     else none
   | some (.choice sender receiver branches), some (.choice sender' receiver' branches') =>
-    if sender = sender' ∧ receiver = receiver' ∧ sameLabels branches branches' = true then
-      some (labelPairs branches branches')
+    if sender = sender' ∧ receiver = receiver' ∧ Graph.sameLabels branches branches' = true then
+      some (Graph.labelPairs branches branches')
     else none
   | _, _ => none
 
@@ -2152,66 +2156,54 @@ def RecGlobalType.treeEqB {P S L : Type} [DecidableEq P] [DecidableEq S] [Decida
     [(graph.root, graph'.root)] []
 
 /-- A found label belongs to an entry. -/
-private theorem labelLookup_mem {L α : Type} [DecidableEq L] (label : L) :
-    ∀ (entries : List (L × α)) (value : α), labelLookup label entries = some value →
-      (label, value) ∈ entries
-  | [], _, h => by simp [labelLookup] at h
-  | (entryLabel, entryValue) :: rest, value, h => by
-    by_cases hl : label = entryLabel
-    · simp only [labelLookup, hl, ↓reduceIte, Option.some.injEq] at h
-      subst h hl
-      exact List.mem_cons_self
-    · simp only [labelLookup, hl, ↓reduceIte] at h
-      exact List.mem_cons_of_mem _ (labelLookup_mem label rest value h)
+private theorem lookup_mem' {L α : Type} [DecidableEq L] (label : L) :
+    ∀ (entries : List (L × α)) (value : α), List.lookup label entries = some value →
+      (label, value) ∈ entries := by
+  intro entries value h
+  obtain ⟨l₁, l₂, rfl, -⟩ := List.lookup_eq_some_iff.1 h
+  simp
 
 /-- The label of every entry is found. -/
-private theorem labelLookup_isSome_of_mem {L α : Type} [DecidableEq L] :
+private theorem lookup_isSome_of_mem' {L α : Type} [DecidableEq L] :
     ∀ (entries : List (L × α)) (entry : L × α), entry ∈ entries →
-      (labelLookup entry.1 entries).isSome = true
-  | [], _, h => by simp at h
-  | (entryLabel, entryValue) :: rest, entry, h => by
-    by_cases hl : entry.1 = entryLabel
-    · simp [labelLookup, hl]
-    · rcases List.mem_cons.1 h with rfl | h
-      · exact absurd rfl hl
-      · simp only [labelLookup, hl, ↓reduceIte]
-        exact labelLookup_isSome_of_mem rest entry h
+      (List.lookup entry.1 entries).isSome = true :=
+  fun _ entry h => List.lookup_isSome_iff.2 ⟨entry, h, by simp⟩
 
-/-- Members of `labelPairs` are successors found under one label. -/
+/-- Members of `Graph.labelPairs` are successors found under one label. -/
 private theorem mem_labelPairs {L α β : Type} [DecidableEq L] {entries : List (L × α)}
-    {entries' : List (L × β)} {pair : α × β} (h : pair ∈ labelPairs entries entries') :
-    ∃ label, labelLookup label entries = some pair.1 ∧
-      labelLookup label entries' = some pair.2 := by
-  unfold labelPairs at h
+    {entries' : List (L × β)} {pair : α × β} (h : pair ∈ Graph.labelPairs entries entries') :
+    ∃ label, List.lookup label entries = some pair.1 ∧
+      List.lookup label entries' = some pair.2 := by
+  unfold Graph.labelPairs at h
   obtain ⟨entry, -, he⟩ := List.mem_filterMap.1 h
   revert he
-  cases h1 : labelLookup entry.1 entries <;> cases h2 : labelLookup entry.1 entries' <;>
+  cases h1 : List.lookup entry.1 entries <;> cases h2 : List.lookup entry.1 entries' <;>
     simp only [reduceCtorEq, Option.some.injEq, false_implies]
   intro he
   subst he
   exact ⟨entry.1, h1, h2⟩
 
-/-- Successors found under one label are in `labelPairs`. -/
+/-- Successors found under one label are in `Graph.labelPairs`. -/
 private theorem labelPairs_mem {L α β : Type} [DecidableEq L] {entries : List (L × α)}
     {entries' : List (L × β)} {label : L} {a : α} {b : β}
-    (ha : labelLookup label entries = some a) (hb : labelLookup label entries' = some b) :
-    (a, b) ∈ labelPairs entries entries' := by
-  unfold labelPairs
-  refine List.mem_filterMap.2 ⟨(label, a), labelLookup_mem label entries a ha, ?_⟩
+    (ha : List.lookup label entries = some a) (hb : List.lookup label entries' = some b) :
+    (a, b) ∈ Graph.labelPairs entries entries' := by
+  unfold Graph.labelPairs
+  refine List.mem_filterMap.2 ⟨(label, a), lookup_mem' label entries a ha, ?_⟩
   simp [ha, hb]
 
-/-- `labelPairs` has at most one pair per entry of its first argument. -/
+/-- `Graph.labelPairs` has at most one pair per entry of its first argument. -/
 private theorem length_labelPairs_le {L α β : Type} [DecidableEq L] (entries : List (L × α))
-    (entries' : List (L × β)) : (labelPairs entries entries').length ≤ entries.length :=
+    (entries' : List (L × β)) : (Graph.labelPairs entries entries').length ≤ entries.length :=
   List.length_filterMap_le _ _
 
-/-- `sameLabels` compares the two label sets. -/
+/-- `Graph.sameLabels` compares the two label sets. -/
 private theorem sameLabels_iff {L α β : Type} [DecidableEq L] (entries : List (L × α))
     (entries' : List (L × β)) :
-    sameLabels entries entries' = true ↔
-      (∀ entry ∈ entries, (labelLookup entry.1 entries').isSome = true) ∧
-        ∀ entry ∈ entries', (labelLookup entry.1 entries).isSome = true := by
-  simp [sameLabels, List.all_eq_true]
+    Graph.sameLabels entries entries' = true ↔
+      (∀ entry ∈ entries, (List.lookup entry.1 entries').isSome = true) ∧
+        ∀ entry ∈ entries', (List.lookup entry.1 entries).isSome = true := by
+  simp [Graph.sameLabels, List.all_eq_true]
 
 /-- Following aliases never stops at an alias. -/
 private theorem RecGlobalType.Graph.follow_ne_alias {P S L : Type}
@@ -2238,7 +2230,7 @@ private theorem RecGlobalType.Graph.pairCheck_eq_some {P S L : Type} [DecidableE
     (∃ sender receiver targets targets',
       graph.head position = some (.choice sender receiver targets) ∧
       graph'.head position' = some (.choice sender receiver targets') ∧
-      sameLabels targets targets' = true ∧ next = labelPairs targets targets') := by
+      Graph.sameLabels targets targets' = true ∧ next = Graph.labelPairs targets targets') := by
   unfold RecGlobalType.Graph.pairCheck at h
   cases h1 : graph.head position with
   | none =>
@@ -2308,7 +2300,7 @@ private theorem RecGlobalType.Graph.pairCheck_forward {P S L : Type} [DecidableE
       simp only [Option.some.injEq, RecGlobalType.Node.choice.injEq] at h3
       obtain ⟨rfl, rfl, rfl⟩ := h3
       obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff _ ts').1 hl).1 _ (labelLookup_mem _ _ _ h4))
+        (((sameLabels_iff _ ts').1 hl).1 _ (lookup_mem' _ _ _ h4))
       exact ⟨b, .choice h2 hb, Or.inl (labelPairs_mem h4 hb)⟩
 
 /-- A successful head check answers every observation of the second node. -/
@@ -2350,7 +2342,7 @@ private theorem RecGlobalType.Graph.pairCheck_backward {P S L : Type} [Decidable
       simp only [Option.some.injEq, RecGlobalType.Node.choice.injEq] at h3
       obtain ⟨rfl, rfl, rfl⟩ := h3
       obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff ts _).1 hl).2 _ (labelLookup_mem _ _ _ h4))
+        (((sameLabels_iff ts _).1 hl).2 _ (lookup_mem' _ _ _ h4))
       exact ⟨a, .choice h2 ha, Or.inl (labelPairs_mem ha h4)⟩
 
 /-- Inversion of a completion edge of a global binding graph. -/
@@ -2381,7 +2373,7 @@ private theorem RecGlobalType.Graph.edge_choice_inv {P S L : Type} [DecidableEq 
     {graph : RecGlobalType.Graph P S L} {position next : Fin graph.size} {sender receiver : P}
     {label : L} (h : graph.Edge position (.choice sender receiver label) next) :
     ∃ targets, graph.head position = some (.choice sender receiver targets) ∧
-      labelLookup label targets = some next := by
+      List.lookup label targets = some next := by
   cases h with
   | choice h1 h2 => exact ⟨_, h1, h2⟩
 
@@ -2435,9 +2427,9 @@ private theorem RecGlobalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decid
         (RecGlobalType.Graph.Edge.choiceHead (graph := graph) h1)
       obtain ⟨ts', h2, -⟩ := RecGlobalType.Graph.edge_choiceHead_inv htr
       rw [h2]
-      have hsame : sameLabels ts ts' = true := by
+      have hsame : Graph.sameLabels ts ts' = true := by
         refine (sameLabels_iff ts ts').2 ⟨fun entry he => ?_, fun entry he => ?_⟩
-        · obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 (labelLookup_isSome_of_mem ts entry he)
+        · obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts entry he)
           obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
             (RecGlobalType.Graph.Edge.choice (graph := graph) h1 ha)
           obtain ⟨ts'', h3, h4⟩ := RecGlobalType.Graph.edge_choice_inv htr'
@@ -2446,7 +2438,7 @@ private theorem RecGlobalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decid
           subst h3
           rw [h4]
           rfl
-        · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (labelLookup_isSome_of_mem ts' entry he)
+        · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts' entry he)
           obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
             (RecGlobalType.Graph.Edge.choice (graph := graph') h2 hb)
           obtain ⟨ts'', h3, h4⟩ := RecGlobalType.Graph.edge_choice_inv htr'
@@ -2455,7 +2447,7 @@ private theorem RecGlobalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decid
           subst h3
           rw [h4]
           rfl
-      refine ⟨labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
+      refine ⟨Graph.labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
       obtain ⟨label, ha, hb⟩ := mem_labelPairs hp
       obtain ⟨y, htr', hxy⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
         (RecGlobalType.Graph.Edge.choice (graph := graph) h1 ha)
@@ -4017,11 +4009,11 @@ inductive RecLocalType.Graph.Edge {P S L : Type} [DecidableEq L]
       RecLocalType.Graph.Edge graph position (.branchHead peer) position
   | select {position next : Fin graph.size} {peer : P} {branches : List (L × Fin graph.size)}
     {label : L} :
-    graph.head position = some (.select peer branches) → labelLookup label branches = some next →
+    graph.head position = some (.select peer branches) → List.lookup label branches = some next →
       RecLocalType.Graph.Edge graph position (.select peer label) next
   | branch {position next : Fin graph.size} {peer : P} {branches : List (L × Fin graph.size)}
     {label : L} :
-    graph.head position = some (.branch peer branches) → labelLookup label branches = some next →
+    graph.head position = some (.branch peer branches) → List.lookup label branches = some next →
       RecLocalType.Graph.Edge graph position (.branch peer label) next
 
 /-- The observation system of a local binding graph as a `Cslib.LTS`. -/
@@ -4736,7 +4728,7 @@ private theorem RecLocalType.BranchCorr.lookup {P S L : Type} [DecidableEq L]
     ∀ (branches : RecLocalType.Branches P S L) (targets : List (L × Nat)) (label : L)
       (next : RecLocalType P S L), RecLocalType.BranchCorr cl branches targets →
       branches.lookup label = some next →
-        ∃ target, labelLookup label targets = some target ∧ cl[target]? = some next
+        ∃ target, List.lookup label targets = some target ∧ cl[target]? = some next
   | .nil, _, _, _, _, h => by simp [RecLocalType.Branches.lookup] at h
   | .cons _ _ _, [], _, _, hb, _ => hb.elim
   | .cons entryLabel head tail, (label', target) :: rest, label, next, hb, h => by
@@ -4744,28 +4736,28 @@ private theorem RecLocalType.BranchCorr.lookup {P S L : Type} [DecidableEq L]
     by_cases hl : label = entryLabel
     · simp only [RecLocalType.Branches.lookup, hl, ↓reduceIte, Option.some.injEq] at h
       subst h
-      exact ⟨target, by simp [labelLookup, hl], h1⟩
+      exact ⟨target, by simp [hl], h1⟩
     · simp only [RecLocalType.Branches.lookup, hl, ↓reduceIte] at h
       obtain ⟨t, ht1, ht2⟩ := RecLocalType.BranchCorr.lookup tail rest label next h2 h
-      exact ⟨t, by simp [labelLookup, hl, ht1], ht2⟩
+      exact ⟨t, by simp [lookup_cons_ite', hl, ht1], ht2⟩
 
-/-- The closure list entries match their labelled successors (`labelLookup` direction). -/
-private theorem RecLocalType.BranchCorr.labelLookup {P S L : Type} [DecidableEq L]
+/-- The closure list entries match their labelled successors (`List.lookup` direction). -/
+private theorem RecLocalType.BranchCorr.listLookup {P S L : Type} [DecidableEq L]
     {cl : List (RecLocalType P S L)} :
     ∀ (branches : RecLocalType.Branches P S L) (targets : List (L × Nat)) (label : L)
       (target : Nat), RecLocalType.BranchCorr cl branches targets →
-      labelLookup label targets = some target →
+      List.lookup label targets = some target →
         ∃ next, branches.lookup label = some next ∧ cl[target]? = some next
-  | _, [], _, _, _, h => by simp [Cslib.SessionTypes.labelLookup] at h
+  | _, [], _, _, _, h => by simp at h
   | .nil, _ :: _, _, _, hb, _ => hb.elim
   | .cons entryLabel head tail, (label', target') :: rest, label, target, hb, h => by
     obtain ⟨rfl, h1, h2⟩ := hb
     by_cases hl : label = entryLabel
-    · simp only [Cslib.SessionTypes.labelLookup, hl, ↓reduceIte, Option.some.injEq] at h
+    · simp only [lookup_cons_ite', hl, ↓reduceIte, Option.some.injEq] at h
       subst h
       exact ⟨head, by simp [RecLocalType.Branches.lookup, hl], h1⟩
-    · simp only [Cslib.SessionTypes.labelLookup, hl, ↓reduceIte] at h
-      obtain ⟨x, hx1, hx2⟩ := RecLocalType.BranchCorr.labelLookup tail rest label target h2 h
+    · simp only [lookup_cons_ite', hl, ↓reduceIte] at h
+      obtain ⟨x, hx1, hx2⟩ := RecLocalType.BranchCorr.listLookup tail rest label target h2 h
       exact ⟨x, by simp [RecLocalType.Branches.lookup, hl, hx1], hx2⟩
 
 /-- Every position of the binding graph of a closed guarded type satisfies `NodeOk`. -/
@@ -4985,7 +4977,7 @@ theorem RecLocalType.resolve_adequate {P S L : Type} [DecidableEq L] {T : RecLoc
         obtain ⟨x, hx1, hx2⟩ := RecLocalType.BranchCorr.lookup _ ts _ _ hcorr hl
         refine ⟨⟨x % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩,
           .select (by rw [hhead]; rfl) ?_, ?_⟩
-        · exact (labelLookup_map (fun index : Nat =>
+        · exact (lookup_map' (fun index : Nat =>
             (⟨index % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩ : Fin T.resolve.size)) _ ts).trans
             (by rw [hx1]; rfl)
         · simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hx2)] using hx2
@@ -5001,7 +4993,7 @@ theorem RecLocalType.resolve_adequate {P S L : Type} [DecidableEq L] {T : RecLoc
         obtain ⟨x, hx1, hx2⟩ := RecLocalType.BranchCorr.lookup _ ts _ _ hcorr hl
         refine ⟨⟨x % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩,
           .branch (by rw [hhead]; rfl) ?_, ?_⟩
-        · exact (labelLookup_map (fun index : Nat =>
+        · exact (lookup_map' (fun index : Nat =>
             (⟨index % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩ : Fin T.resolve.size)) _ ts).trans
             (by rw [hx1]; rfl)
         · simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hx2)] using hx2
@@ -5063,11 +5055,11 @@ theorem RecLocalType.resolve_adequate {P S L : Type} [DecidableEq L] {T : RecLoc
           RecLocalType.Node.select.injEq] at h1
         obtain ⟨rfl, rfl⟩ := h1
         obtain ⟨bs, h, hcorr, -⟩ := hmatch
-        have hl' := (labelLookup_map (fun index : Nat =>
+        have hl' := (lookup_map' (fun index : Nat =>
           (⟨index % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩ : Fin T.resolve.size)) _
           ts).symm.trans hl
         obtain ⟨x, hx1, hx2⟩ := Option.map_eq_some_iff.1 hl'
-        obtain ⟨y, hy1, hy2⟩ := RecLocalType.BranchCorr.labelLookup bs ts _ x hcorr hx1
+        obtain ⟨y, hy1, hy2⟩ := RecLocalType.BranchCorr.listLookup bs ts _ x hcorr hx1
         subst hx2
         exact ⟨y, .select (hhnf.trans h) hy1,
           by simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hy2)] using hy2⟩
@@ -5080,11 +5072,11 @@ theorem RecLocalType.resolve_adequate {P S L : Type} [DecidableEq L] {T : RecLoc
           RecLocalType.Node.branch.injEq] at h1
         obtain ⟨rfl, rfl⟩ := h1
         obtain ⟨bs, h, hcorr, -⟩ := hmatch
-        have hl' := (labelLookup_map (fun index : Nat =>
+        have hl' := (lookup_map' (fun index : Nat =>
           (⟨index % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩ : Fin T.resolve.size)) _
           ts).symm.trans hl
         obtain ⟨x, hx1, hx2⟩ := Option.map_eq_some_iff.1 hl'
-        obtain ⟨y, hy1, hy2⟩ := RecLocalType.BranchCorr.labelLookup bs ts _ x hcorr hx1
+        obtain ⟨y, hy1, hy2⟩ := RecLocalType.BranchCorr.listLookup bs ts _ x hcorr hx1
         subst hx2
         exact ⟨y, .branch (hhnf.trans h) hy1,
           by simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hy2)] using hy2⟩
@@ -5102,12 +5094,12 @@ def RecLocalType.Graph.pairCheck {P S L : Type} [DecidableEq P] [DecidableEq S]
   | some (.recv peer payload next), some (.recv peer' payload' next') =>
     if peer = peer' ∧ payload = payload' then some [(next, next')] else none
   | some (.select peer branches), some (.select peer' branches') =>
-    if peer = peer' ∧ sameLabels branches branches' = true then
-      some (labelPairs branches branches')
+    if peer = peer' ∧ Graph.sameLabels branches branches' = true then
+      some (Graph.labelPairs branches branches')
     else none
   | some (.branch peer branches), some (.branch peer' branches') =>
-    if peer = peer' ∧ sameLabels branches branches' = true then
-      some (labelPairs branches branches')
+    if peer = peer' ∧ Graph.sameLabels branches branches' = true then
+      some (Graph.labelPairs branches branches')
     else none
   | _, _ => none
 
@@ -5161,10 +5153,10 @@ private theorem RecLocalType.Graph.pairCheck_eq_some {P S L : Type} [DecidableEq
       graph'.head position' = some (.recv peer payload b) ∧ next = [(a, b)]) ∨
     (∃ peer targets targets', graph.head position = some (.select peer targets) ∧
       graph'.head position' = some (.select peer targets') ∧
-      sameLabels targets targets' = true ∧ next = labelPairs targets targets') ∨
+      Graph.sameLabels targets targets' = true ∧ next = Graph.labelPairs targets targets') ∨
     (∃ peer targets targets', graph.head position = some (.branch peer targets) ∧
       graph'.head position' = some (.branch peer targets') ∧
-      sameLabels targets targets' = true ∧ next = labelPairs targets targets') := by
+      Graph.sameLabels targets targets' = true ∧ next = Graph.labelPairs targets targets') := by
   unfold RecLocalType.Graph.pairCheck at h
   cases h1 : graph.head position with
   | none =>
@@ -5268,7 +5260,7 @@ private theorem RecLocalType.Graph.pairCheck_forward {P S L : Type} [DecidableEq
       simp only [Option.some.injEq, RecLocalType.Node.select.injEq] at h3
       obtain ⟨rfl, rfl⟩ := h3
       obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff _ ts').1 hl).1 _ (labelLookup_mem _ _ _ h4))
+        (((sameLabels_iff _ ts').1 hl).1 _ (lookup_mem' _ _ _ h4))
       exact ⟨b, .select h2 hb, Or.inl (labelPairs_mem h4 hb)⟩
     | branch h3 _ => rw [h1] at h3; cases h3
   · cases htr with
@@ -5287,7 +5279,7 @@ private theorem RecLocalType.Graph.pairCheck_forward {P S L : Type} [DecidableEq
       simp only [Option.some.injEq, RecLocalType.Node.branch.injEq] at h3
       obtain ⟨rfl, rfl⟩ := h3
       obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff _ ts').1 hl).1 _ (labelLookup_mem _ _ _ h4))
+        (((sameLabels_iff _ ts').1 hl).1 _ (lookup_mem' _ _ _ h4))
       exact ⟨b, .branch h2 hb, Or.inl (labelPairs_mem h4 hb)⟩
 
 /-- A successful local head check answers every observation of the second node. -/
@@ -5350,7 +5342,7 @@ private theorem RecLocalType.Graph.pairCheck_backward {P S L : Type} [DecidableE
       simp only [Option.some.injEq, RecLocalType.Node.select.injEq] at h3
       obtain ⟨rfl, rfl⟩ := h3
       obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff ts _).1 hl).2 _ (labelLookup_mem _ _ _ h4))
+        (((sameLabels_iff ts _).1 hl).2 _ (lookup_mem' _ _ _ h4))
       exact ⟨a, .select h2 ha, Or.inl (labelPairs_mem ha h4)⟩
     | branch h3 _ => rw [h1] at h3; cases h3
   · cases htr with
@@ -5369,7 +5361,7 @@ private theorem RecLocalType.Graph.pairCheck_backward {P S L : Type} [DecidableE
       simp only [Option.some.injEq, RecLocalType.Node.branch.injEq] at h3
       obtain ⟨rfl, rfl⟩ := h3
       obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff ts _).1 hl).2 _ (labelLookup_mem _ _ _ h4))
+        (((sameLabels_iff ts _).1 hl).2 _ (lookup_mem' _ _ _ h4))
       exact ⟨a, .branch h2 ha, Or.inl (labelPairs_mem ha h4)⟩
 
 /-- Inversion of a completion edge of a local binding graph. -/
@@ -5416,7 +5408,7 @@ private theorem RecLocalType.Graph.edge_select_inv {P S L : Type} [DecidableEq L
     {graph : RecLocalType.Graph P S L} {position next : Fin graph.size} {peer : P}
     {label : L} (h : graph.Edge position (.select peer label) next) :
     ∃ targets, graph.head position = some (.select peer targets) ∧
-      labelLookup label targets = some next := by
+      List.lookup label targets = some next := by
   cases h with
   | select h1 h2 => exact ⟨_, h1, h2⟩
 
@@ -5425,7 +5417,7 @@ private theorem RecLocalType.Graph.edge_branch_inv {P S L : Type} [DecidableEq L
     {graph : RecLocalType.Graph P S L} {position next : Fin graph.size} {peer : P}
     {label : L} (h : graph.Edge position (.branch peer label) next) :
     ∃ targets, graph.head position = some (.branch peer targets) ∧
-      labelLookup label targets = some next := by
+      List.lookup label targets = some next := by
   cases h with
   | branch h1 h2 => exact ⟨_, h1, h2⟩
 
@@ -5494,9 +5486,9 @@ private theorem RecLocalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decida
         (RecLocalType.Graph.Edge.selectHead (graph := graph) h1)
       obtain ⟨ts', h2, -⟩ := RecLocalType.Graph.edge_selectHead_inv htr
       rw [h2]
-      have hsame : sameLabels ts ts' = true := by
+      have hsame : Graph.sameLabels ts ts' = true := by
         refine (sameLabels_iff ts ts').2 ⟨fun entry he => ?_, fun entry he => ?_⟩
-        · obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 (labelLookup_isSome_of_mem ts entry he)
+        · obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts entry he)
           obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
             (RecLocalType.Graph.Edge.select (graph := graph) h1 ha)
           obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_select_inv htr'
@@ -5505,7 +5497,7 @@ private theorem RecLocalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decida
           subst h3
           rw [h4]
           rfl
-        · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (labelLookup_isSome_of_mem ts' entry he)
+        · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts' entry he)
           obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
             (RecLocalType.Graph.Edge.select (graph := graph') h2 hb)
           obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_select_inv htr'
@@ -5514,7 +5506,7 @@ private theorem RecLocalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decida
           subst h3
           rw [h4]
           rfl
-      refine ⟨labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
+      refine ⟨Graph.labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
       obtain ⟨label, ha, hb⟩ := mem_labelPairs hp
       obtain ⟨y, htr', hxy⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
         (RecLocalType.Graph.Edge.select (graph := graph) h1 ha)
@@ -5530,9 +5522,9 @@ private theorem RecLocalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decida
         (RecLocalType.Graph.Edge.branchHead (graph := graph) h1)
       obtain ⟨ts', h2, -⟩ := RecLocalType.Graph.edge_branchHead_inv htr
       rw [h2]
-      have hsame : sameLabels ts ts' = true := by
+      have hsame : Graph.sameLabels ts ts' = true := by
         refine (sameLabels_iff ts ts').2 ⟨fun entry he => ?_, fun entry he => ?_⟩
-        · obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 (labelLookup_isSome_of_mem ts entry he)
+        · obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts entry he)
           obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
             (RecLocalType.Graph.Edge.branch (graph := graph) h1 ha)
           obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_branch_inv htr'
@@ -5541,7 +5533,7 @@ private theorem RecLocalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decida
           subst h3
           rw [h4]
           rfl
-        · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (labelLookup_isSome_of_mem ts' entry he)
+        · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts' entry he)
           obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
             (RecLocalType.Graph.Edge.branch (graph := graph') h2 hb)
           obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_branch_inv htr'
@@ -5550,7 +5542,7 @@ private theorem RecLocalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decida
           subst h3
           rw [h4]
           rfl
-      refine ⟨labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
+      refine ⟨Graph.labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
       obtain ⟨label, ha, hb⟩ := mem_labelPairs hp
       obtain ⟨y, htr', hxy⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
         (RecLocalType.Graph.Edge.branch (graph := graph) h1 ha)
