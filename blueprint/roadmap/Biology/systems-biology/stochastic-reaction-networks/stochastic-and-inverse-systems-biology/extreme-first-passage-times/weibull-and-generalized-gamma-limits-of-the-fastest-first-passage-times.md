@@ -18,7 +18,7 @@ in particular $\mathbb E[T_N] \sim \Gamma(1 + 1/p)(AN)^{-1/p}$.
 
 ## Proof sketch
 
-$\mathbb P(T_N > t) = (1 - \mathbb P(\tau_1 \le t))^N$, so at the scale $t = s(AN)^{-1/p}$ one gets $(1 - As^p/N)^N \to e^{-s^p}$, the Weibull survival function; the $k$-th order statistic follows from the Poisson approximation of the number of $\tau_n \le t$. Moment convergence needs only finiteness of one moment because the large-$N$ minimum lives where the short-time asymptotics applies. In the slow regime the extreme time does not depend on the initial searcher distribution, but in the fast regime it depends on it critically: an initial density that is positive up to the target gives a power law (e.g. $p = 1/2$ in one dimension, so $\mathbb E[T_N] \propto N^{-2}$), whereas searchers starting at a positive distance give the Gumbel case with $\mathbb E[T_N] \propto 1/\ln N$.
+$\mathbb P(T_N > t) = (1 - \mathbb P(\tau_1 \le t))^N$, so at the scale $t = s(AN)^{-1/p}$ one has $\mathbb P(\tau_1 \le t) = (s^p/N)(1 + o(1))$ and $(1 - (s^p/N)(1 + o(1)))^N \to e^{-s^p}$, the Weibull survival function; the $k$-th order statistic follows from the Poisson approximation of the number of $\tau_n \le t$. Moment convergence needs only finiteness of one moment because the large-$N$ minimum lives where the short-time asymptotics applies. In the slow regime the extreme time does not depend on the initial searcher distribution, but in the fast regime it depends on it critically: an initial density that is positive up to the target gives a power law (e.g. $p = 1/2$ in one dimension, so $\mathbb E[T_N] \propto N^{-2}$), whereas searchers starting at a positive distance give the Gumbel case with $\mathbb E[T_N] \propto 1/\ln N$.
 
 ## Sources
 

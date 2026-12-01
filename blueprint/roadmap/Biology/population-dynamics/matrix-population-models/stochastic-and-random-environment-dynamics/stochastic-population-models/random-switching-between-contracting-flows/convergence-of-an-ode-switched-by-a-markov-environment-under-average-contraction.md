@@ -24,7 +24,7 @@ there is a critical rate $\beta_c > 0$ such that $\|X_t\| \to 0$ exponentially f
 
 ## Proof sketch
 
-Two copies of the process driven by the same environment path satisfy $\frac{d}{dt}\|X_t - Y_t\|^2 \le -2\rho(I_t)\|X_t - Y_t\|^2$, so $\|X_t - Y_t\|^2 \le \exp(-2\int_0^t \rho(I_s)\,ds)\|X_0 - Y_0\|^2$, and the ergodic theorem for $I$ turns the exponent into $-2t\sum_i \rho(i)\nu(i) + o(t)$: contraction on average forces synchronous coupling and hence uniqueness. Existence of the invariant law uses a Lyapunov function and a Harris-type theorem adapted to PDMPs. The counterexample shows why only the averaged contraction rate, not individual stability, controls the switched system.
+Two copies of the process driven by the same environment path satisfy $\frac{d}{dt}\|X_t - Y_t\|^2 \le -2\rho(I_t)\|X_t - Y_t\|^2$, so $\|X_t - Y_t\|^2 \le \exp(-2\int_0^t \rho(I_s)\,ds)\|X_0 - Y_0\|^2$, and the ergodic theorem for $I$ turns the exponent into $-2t\sum_i \rho(i)\nu(i) + o(t)$: contraction on average forces synchronous coupling and hence uniqueness. Existence of the invariant law uses a Lyapunov function and a Harris-type theorem adapted to PDMPs. The counterexample shows that stability of each field separately does not control the switched system (there the outcome depends on the switching rate); the averaged contraction condition of the theorem is a sufficient criterion for convergence.
 
 ## Sources
 

@@ -4,7 +4,7 @@
 
 $$(n)\to(n)(n)\ \text{at }\alpha_n,\qquad (n)\to\varnothing\ \text{at }\beta_n,\qquad (n)\to(n)(n+1)\ \text{at }\nu_n .$$
 
-The process starts from one type-1 cell, with $\lambda_1=\alpha_1-\beta_1>0$, conditioned on survival. Let $\lambda_n=\alpha_n-\beta_n$ be the net growth rates (of any sign for $n\ge2$), $\delta_n=\max_{i\le n}\lambda_i$ the running-maximum fitness, and $r_n=\#\{i\le n:\lambda_i=\delta_n\}$ the number of times it is attained. Let $Z_n(t)$ be the number of type-$n$ cells.
+The process starts from one type-1 cell, with $\lambda_1=\alpha_1-\beta_1>0$, conditioned on non-extinction of the type-1 population ($Z_1(t) > 0$ for all $t \ge 0$; Proposition 5.1). Let $\lambda_n=\alpha_n-\beta_n$ be the net growth rates (of any sign for $n\ge2$), $\delta_n=\max_{i\le n}\lambda_i$ the running-maximum fitness, and $r_n=\#\{i\le n:\lambda_i=\delta_n\}$ the number of times it is attained. Let $Z_n(t)$ be the number of type-$n$ cells.
 
 **Theorem.**
 

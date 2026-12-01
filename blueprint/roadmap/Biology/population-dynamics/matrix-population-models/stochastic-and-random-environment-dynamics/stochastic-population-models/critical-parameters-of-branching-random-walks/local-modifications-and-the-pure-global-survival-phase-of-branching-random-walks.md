@@ -12,7 +12,7 @@
 
 ## Proof sketch
 
-Extinction in $A$ versus elsewhere is decided by what the process does outside $A$, because a finite modification only changes how particles reproduce while inside $A$; this is why order relations between extinction probability vectors survive local modifications. When the modification raises reproduction locally enough that the population can survive locally, it survives at a rate that is no longer tied to escape to infinity, forcing $\lambda_w^* = \lambda_s^* < \lambda_w$; otherwise the modified process inherits the original global threshold. The epidemiological reading: locally boosting transmission on finitely many sites can create local persistence, but cannot change the threshold for global spread if a pure global survival phase remains.
+Extinction in $A$ versus elsewhere is decided by what the process does outside $A$, because a finite modification only changes how particles reproduce while inside $A$; this is why order relations between extinction probability vectors survive local modifications. By the corollary, either the modified walk survives locally at some $\lambda < \lambda_w$ (that is, $\lambda^*_s < \lambda_w$), which forces $\lambda^*_w = \lambda^*_s < \lambda_w$, or $\lambda^*_w \ge \lambda_w$, with equality whenever the original walk has a pure global survival phase ($\lambda_w < \lambda_s$). The epidemiological reading: locally boosting transmission on finitely many sites can create local persistence, but cannot change the threshold for global spread if a pure global survival phase remains.
 
 ## Sources
 

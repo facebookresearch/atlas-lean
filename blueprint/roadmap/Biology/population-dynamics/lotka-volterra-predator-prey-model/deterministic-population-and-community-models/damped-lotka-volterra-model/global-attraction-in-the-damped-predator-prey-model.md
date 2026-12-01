@@ -10,7 +10,7 @@ with $\alpha, \beta, \gamma, \delta, \sigma > 0$, replaces the prey growth term 
 
 $$p_* = \Big(\frac{\sigma}{\gamma},\ \frac{a}{\beta}\Big)$$
 
-attracts every trajectory starting at $x_0, y_0 > 0$. As $\gamma\delta$ decreases through $\alpha\sigma$, $p_*$ merges with the predator-free equilibrium $(\delta/\alpha, 0)$ and leaves the positive quadrant: a bifurcation from damped oscillations to predator extinction.
+attracts every trajectory starting at $x_0, y_0 > 0$. As $\gamma\delta$ decreases through $\alpha\sigma$, $p_*$ merges with the predator-free equilibrium $(\delta/\alpha, 0)$ and leaves the positive quadrant: a transcritical bifurcation to predator extinction.
 
 ## Proof sketch
 
