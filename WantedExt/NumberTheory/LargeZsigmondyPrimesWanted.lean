@@ -82,20 +82,6 @@ theorem_wanted padicValInt_homogenizedCyclotomic_odd {a b n p k : ℕ} (hb : 0 <
       (n ≠ k → (¬ ∃ β, 1 ≤ β ∧ n = p ^ β * k) →
         padicValInt p (homogenizedCyclotomic n a b) = 0)
 
-/-- **$2$-adic valuation of homogenized cyclotomic values.** Let $a > b$ be odd positive
-integers. Write $v_2$ for the $2$-adic valuation and $\Phi_n(a, b)$ for the homogenized
-cyclotomic value. Then for every positive integer $n$: $v_2(\Phi_n(a, b)) = v_2(a - b)$ if
-$n = 1$; $v_2(\Phi_n(a, b)) = v_2(a + b)$ if $n = 2$; $v_2(\Phi_n(a, b)) = 1$ if $n = 2^\beta$
-for some $\beta \ge 2$; and $v_2(\Phi_n(a, b)) = 0$ if $n$ is not a power of $2$.
-
-Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 3 (v)
-(quoted from reference [6]). -/
-theorem_wanted padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (hb : 0 < b) (hba : b < a)
-    (ha : Odd a) (hb' : Odd b) (hn : 0 < n) :
-    (n = 1 → padicValInt 2 (homogenizedCyclotomic n a b) = padicValInt 2 ((a : ℤ) - b)) ∧
-      (n = 2 → padicValInt 2 (homogenizedCyclotomic n a b) = padicValInt 2 ((a : ℤ) + b)) ∧
-      ((∃ β, 2 ≤ β ∧ n = 2 ^ β) → padicValInt 2 (homogenizedCyclotomic n a b) = 1) ∧
-      ((¬ ∃ β, n = 2 ^ β) → padicValInt 2 (homogenizedCyclotomic n a b) = 0)
 
 /-- **Prime divisors of homogenized cyclotomic values.** Let $a > b$ be coprime positive
 integers, let $n \ge 2$, let $\Phi_n(a, b)$ be the homogenized cyclotomic value, let $p$ be a

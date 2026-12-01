@@ -12,7 +12,14 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
-/-! # The complex half-angle beta integral -/
+/-!
+# Half-angle and whole-angle beta integrals
+
+The half-angle substitution evaluates the product of two complex powers. For a nonnegative
+integer cosine exponent `m` and a complex sine exponent `v` with `-1 < v.re`, reflection about
+`π / 2` gives the whole-angle integral: the two halves add for even `m` and cancel for odd `m`,
+including when the sine power is integrably singular at the endpoints.
+-/
 
 namespace MetaMathlibExt
 
@@ -140,5 +147,70 @@ public theorem integral_cos_half_cpow_mul_sin_half_cpow (u v : ℂ) (hu : -1 < u
   conv_rhs => enter [2, 1]; unfold gammaBinom
   rw [inv_div, show (u + v) / 2 - u / 2 = v / 2 by ring, ← hπ]
   ring
+
+/-- **Integral of $\cos^m x \, \sin^v x$ over $[0, \pi]$.** For every natural number $m$ and every
+complex number $v$ with $\operatorname{Re} v > -1$, the integral
+$\int_0^\pi \cos^m x \, \sin(x)^v \, dx$ equals
+$2^{-m-v} \pi \binom{m}{m/2} \binom{v}{v/2} \binom{(m+v)/2}{m/2}^{-1}$ if $m$ is even and $0$
+if $m$ is odd. Here $\sin(x)^v$ is the principal complex power of the nonnegative real $\sin x$
+and $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ is the generalized binomial
+coefficient of complex arguments.
+
+This is equation (11) of the source.
+
+Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
+Sums*, INTEGERS 26 (2026), Article A19, Lemma 1 (`integers-2026-A19-lem-1`). -/
+public theorem integral_cos_pow_mul_sin_cpow (m : ℕ) (v : ℂ) (hv : -1 < v.re) :
+    ∫ x in (0 : ℝ)..Real.pi, ((Real.cos x : ℂ)) ^ m * ((Real.sin x : ℂ)) ^ v =
+      if Even m then
+        (2 : ℂ) ^ (-(m : ℂ) - v) * Real.pi * gammaBinom m ((m : ℂ) / 2) *
+          gammaBinom v (v / 2) * (gammaBinom ((m + v) / 2) ((m : ℂ) / 2))⁻¹
+      else 0 := by
+  let f (x : ℝ) : ℂ := (Real.cos x : ℂ) ^ m * (Real.sin x : ℂ) ^ v
+  have hm : -1 < (m : ℂ).re := by
+    rw [Complex.natCast_re]
+    linarith [Nat.cast_nonneg (α := ℝ) m]
+  have hHalf : IntervalIntegrable (fun x : ℝ ↦ f (x / 2)) volume 0 π := by
+    simpa only [f, Complex.cpow_natCast] using (halfAngle_integrable_and_beta m v hm hv).1
+  have hUndo (x : ℝ) : 2 * x / 2 = x := by ring
+  have hLeft : IntervalIntegrable f volume 0 (π / 2) := by
+    simpa only [hUndo, zero_div] using hHalf.comp_mul_left (c := 2)
+  have hReflect (x : ℝ) : f (π - x) = (-1 : ℂ) ^ m * f x := by
+    simp only [f, Real.cos_pi_sub, Real.sin_pi_sub, Complex.ofReal_neg]
+    rw [← neg_one_mul (Real.cos x : ℂ), mul_pow, mul_assoc]
+  have hmid : π - π / 2 = π / 2 := by ring
+  have hReflected : IntervalIntegrable (fun x ↦ f (π - x)) volume (π / 2) π := by
+    simpa only [hmid, sub_zero] using (hLeft.comp_sub_left π).symm
+  have hReflectBack : (fun x ↦ (-1 : ℂ) ^ m * f (π - x)) = f := by
+    funext x
+    rw [← hReflect (π - x), sub_sub_cancel]
+  have hRight : IntervalIntegrable f volume (π / 2) π :=
+    hReflectBack ▸ hReflected.const_mul ((-1 : ℂ) ^ m)
+  have hReverse : (∫ x in (0 : ℝ)..π / 2, f (π - x)) = ∫ x in π / 2..π, f x := by
+    simpa only [hmid, sub_zero] using
+      (intervalIntegral.integral_comp_sub_left (a := 0) (b := π / 2) f π)
+  have hSplit : (∫ x in (0 : ℝ)..π, f x) =
+      (∫ x in (0 : ℝ)..π / 2, f x) + (-1 : ℂ) ^ m * (∫ x in (0 : ℝ)..π / 2, f x) := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals hLeft hRight, ← hReverse]
+    simp only [hReflect, intervalIntegral.integral_const_mul]
+  have hHalfArg (x : ℝ) : (1 / 2 : ℝ) * x = x / 2 := by ring
+  have hScale : (∫ x in (0 : ℝ)..π, f (x / 2)) =
+      (2 : ℂ) * (∫ x in (0 : ℝ)..π / 2, f x) := by
+    have hs := intervalIntegral.integral_comp_mul_left (a := 0) (b := π) (c := 1 / 2) f
+      (by norm_num)
+    simp only [hHalfArg, zero_div] at hs
+    simpa only [show (1 / 2 : ℝ)⁻¹ = 2 by norm_num, Complex.real_smul, Complex.ofReal_ofNat]
+      using hs
+  have hFormula : (∫ x in (0 : ℝ)..π, f (x / 2)) =
+      (2 : ℂ) ^ (-(m : ℂ) - v) * Real.pi * gammaBinom m ((m : ℂ) / 2) *
+        gammaBinom v (v / 2) * (gammaBinom ((m + v) / 2) ((m : ℂ) / 2))⁻¹ := by
+    simpa only [f, Complex.cpow_natCast] using integral_cos_half_cpow_mul_sin_half_cpow m v hm hv
+  change (∫ x in (0 : ℝ)..π, f x) = _
+  by_cases he : Even m
+  · have hsign : (-1 : ℂ) ^ m = 1 := by simpa only [one_pow] using he.neg_pow (1 : ℂ)
+    rw [ite_eq_left he, ← hFormula, hScale, hSplit, hsign, one_mul, two_mul]
+  · have ho : Odd m := (Nat.even_or_odd m).resolve_left he
+    have hsign : (-1 : ℂ) ^ m = -1 := by simpa only [one_pow] using ho.neg_pow (1 : ℂ)
+    rw [ite_eq_right he, hSplit, hsign, neg_one_mul, add_neg_cancel]
 
 end MetaMathlibExt
