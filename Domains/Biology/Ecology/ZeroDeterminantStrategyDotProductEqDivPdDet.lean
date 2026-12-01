@@ -119,3 +119,31 @@ public theorem dotProduct_eq_div_pdDet {p q : Fin 4 → ℝ} (hp : IsStrategy p)
   simpa only [pdDet, pdMatrix, mul_comm] using h.symm
 
 end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+
+namespace Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
+
+open Matrix Set WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+
+/-- **Adjusted cooperation after cooperation.** In either of X's previously cooperative
+outcomes, the adjusted cooperation probability is the strategy coordinate minus one. -/
+theorem pTilde_apply_of_lt_two (p : Fin 4 → ℝ) (i : Fin 4) (hi : i < 2) :
+    pTilde p i = -1 + p i := by
+  fin_cases i <;> first | rfl | norm_num at hi
+
+/-- **Adjusted cooperation after defection.** In either of X's previously defective
+outcomes, the adjusted cooperation probability is the strategy coordinate itself. -/
+theorem pTilde_apply_of_two_le (p : Fin 4 → ℝ) (i : Fin 4) (hi : 2 ≤ i) :
+    pTilde p i = p i := by
+  fin_cases i <;> first | rfl | norm_num at hi
+
+/-- **Feasibility bounds for memory-one strategies.** A strategy is feasible exactly when its
+coordinates are all nonnegative and at most one. -/
+theorem isStrategy_iff_bounds {p : Fin 4 → ℝ} :
+    IsStrategy p ↔ (∀ i, 0 ≤ p i) ∧ (∀ i, p i ≤ 1) := by
+  constructor
+  · intro hp
+    exact ⟨fun i => (hp i).1, fun i => (hp i).2⟩
+  · rintro ⟨h₀, h₁⟩ i
+    exact ⟨h₀ i, h₁ i⟩
+
+end Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
