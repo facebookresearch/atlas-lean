@@ -102,7 +102,6 @@ public theorem_wanted card_orderOf_eq_two_eq_two_pow_sub_one (n : ℕ) [NeZero n
     ∃ k : ℕ, (Finset.univ.filter fun u : (ZMod n)ˣ => orderOf u = 2).card = 2 ^ k - 1
 
 
-
 /-- **Long-division remainders and small bases of prime order.** Let $n$ and $L$ be primes and
 let $b$ be a natural number of multiplicative order $L$ modulo $n$. Suppose $m = 1$, or
 $2 \le m \le n - 1$ and $m$ has multiplicative order $L$ modulo $n$. Then removing $1$ from the
