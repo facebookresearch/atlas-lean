@@ -13,24 +13,27 @@ public import Mathlib.Topology.Algebra.MulAction
 public import MathlibExt.GroupTheory.GroupAction.CommutingAbelianAction
 
 /-!
-# Principal homogeneous sets with a commuting group action, classified by homomorphisms
+# Principal homogeneous sets with a commuting group action and their homomorphisms
 
 Let `G` be a group and `M` a commutative group acting on a nonempty set `X`, the two actions
 commuting, with `M` acting freely (`IsCancelSMul M X`) and transitively: `X` is a principal
-homogeneous set under `M` with a compatible action of `G`. Main's `MulAction.commutingHom G M X`
-is the homomorphism `G →* M` with `commutingHom G M X g • x = g • x`.
+homogeneous set under `M` with a compatible action of `G`. `MulAction.commutingHom G M X`, from
+`MathlibExt.GroupTheory.GroupAction.CommutingAbelianAction`, is the homomorphism `G →* M` with
+`commutingHom G M X g • x = g • x`.
 
+* Two such sets are isomorphic, by a bijection equivariant for both actions, exactly when their
+  homomorphisms agree (`MulAction.exists_equiv_iff_commutingHom_eq`).
+* Every homomorphism `ρ : G →* M` arises, from `M` with `G` acting through `ρ`
+  (`MulAction.TorsorOfHom`, `MulAction.commutingHom_torsorOfHom`). So the isomorphism classes
+  correspond to the homomorphisms `G →* M`.
 * If `G` and `X` are topological, `X` discrete and the action of `G` continuous, then
   `commutingHom G M X` is continuous for every topology on `M`
-  (`MulAction.continuous_commutingHom`).
-* Two such sets are isomorphic, by a bijection equivariant for both actions, exactly when their
-  homomorphisms agree (`MulAction.nonempty_equiv_iff_commutingHom_eq`), and every homomorphism
-  `ρ : G →* M` arises, from `M` with `G` acting through `ρ` (`MulAction.TorsorOfHom`,
-  `MulAction.commutingHom_torsorOfHom`). So the isomorphism classes correspond to the
-  homomorphisms `G →* M`, and, for a profinite `G` and finite discrete sets, to the continuous ones.
+  (`MulAction.continuous_commutingHom`). This file does not show that a continuous homomorphism
+  arises from a continuous action on a discrete set.
 
-For `G = π₁(X, x̄)` acting on the geometric fibre of a covering, this is the classification of
-torsors under a finite commutative group `M` by `Hom_cont(π₁(X, x̄), M)`.
+For `G = π₁(X, x̄)` acting on the geometric fibre of a covering, these results are the
+group-theoretic core of the classification of torsors under a finite commutative group `M` by
+`Hom_cont(π₁(X, x̄), M)`; the classification itself is not proved here.
 
 The hypotheses hold for Mathlib's multiplicative `Torsor M X` (`MulAction.isCancelSMul_of_torsor`,
 `MulAction.isPretransitive_of_torsor`, with `Torsor.nonempty`).
@@ -56,7 +59,7 @@ variable {M X : Type*} [Group M] [Torsor M X]
 
 -- Mathlib's multiplicative `Torsor M X` is a nonempty free transitive `M`-set. The results below
 -- take freeness (`IsCancelSMul`), transitivity and nonemptiness of an `M`-action directly, as
--- main's `commutingHom` does, since they need a second, commuting action of `G` and use no `SDiv`;
+-- `commutingHom` does, since they need a second, commuting action of `G` and use no `SDiv`;
 -- these two lemmas let them apply to a `Torsor M X` (with `Torsor.nonempty`).
 theorem isCancelSMul_of_torsor : IsCancelSMul M X :=
   ⟨fun a b c h => by rw [← smul_sdiv a c, h, smul_sdiv]⟩
@@ -90,26 +93,17 @@ theorem continuous_commutingHom [TopologicalSpace G] [TopologicalSpace X] [Discr
   rw [hφ]
   exact continuous_of_discreteTopology.comp (continuous_id.smul continuous_const)
 
-/-- **Principal homogeneous sets with a commuting action are classified by homomorphisms.** Let
-`G` be a group and `M` a commutative group, and let `X` and `Y` be nonempty sets on which `G` and
-`M` act by commuting actions, `M` freely (`IsCancelSMul`) and transitively. Write
-`ρ_X = MulAction.commutingHom G M X` and `ρ_Y = MulAction.commutingHom G M Y` for the
+/-- **Principal homogeneous sets with a commuting action are determined up to isomorphism by their
+homomorphisms.** Let `G` be a group and `M` a commutative group, and let `X` and `Y` be nonempty
+sets on which `G` and `M` act by commuting actions, `M` freely (`IsCancelSMul`) and transitively.
+Write `ρ_X = MulAction.commutingHom G M X` and `ρ_Y = MulAction.commutingHom G M Y` for the
 homomorphisms `G →* M` with `g • x = ρ_X g • x` and `g • y = ρ_Y g • y`. Then there is a bijection
-`X ≃ Y` equivariant for both actions exactly when `ρ_X = ρ_Y`. Every homomorphism `ρ : G →* M`
-arises, from `M` with `G` acting through `ρ` (`MulAction.commutingHom_torsorOfHom`), so the
-isomorphism classes of such sets correspond to the homomorphisms `G →* M`; for a topological `G`
-acting continuously on a discrete set, `ρ` is continuous (`MulAction.continuous_commutingHom`).
-
-For `G = π₁(S, a)` acting on the fibres of étale coverings of a connected scheme `S`, these sets
-are the fibres of the principal coverings of `S` with group `M`, and the correspondence gives the
-classification of torsors under a finite commutative group `M` by the continuous homomorphisms
-`π₁(S, a) → M`.
+`X ≃ Y` equivariant for both actions exactly when `ρ_X = ρ_Y`.
 
 Source: A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Exposé XI, §5,
 pp. 230–231 of the annotated edition (Documents Mathématiques 3, SMF, 2003), arXiv:math/0206203v2;
-for the statement, J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013), Example 11.3,
-p. 78. -/
-theorem nonempty_equiv_iff_commutingHom_eq {Y : Type*} [MulAction G Y] [MulAction M Y]
+J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013), Example 11.3, p. 78. -/
+theorem exists_equiv_iff_commutingHom_eq {Y : Type*} [MulAction G Y] [MulAction M Y]
     [SMulCommClass G M Y] [IsPretransitive M X] [IsCancelSMul M X] [Nonempty X]
     [IsPretransitive M Y] [IsCancelSMul M Y] [Nonempty Y] :
     (∃ e : X ≃ Y, (∀ (g : G) (x : X), e (g • x) = g • e x) ∧
@@ -143,6 +137,9 @@ theorem nonempty_equiv_iff_commutingHom_eq {Y : Type*} [MulAction G Y] [MulActio
       rw [hM, mul_smul]
 
 -- `M` with `G` acting through `ρ` by left multiplication, and `M` acting by left multiplication.
+-- `G` and `M` must be different types: for `G = M` the two instances below are both instances of
+-- `MulAction M (TorsorOfHom ρ)`, and instance search picks the action through `ρ`; supply the
+-- actions explicitly in that case.
 def TorsorOfHom (_ρ : G →* M) : Type _ := M
 
 namespace TorsorOfHom
