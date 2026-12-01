@@ -381,7 +381,8 @@ theorem nbJointFisherInfo_inv_quadForm [DecidableEq ι] [DecidableEq κ] (θ : �
   ring
 
 
-/-- The inverse of the block-diagonal matrix `[[A, 0], [0, d]]` is `[[A⁻¹, 0], [0, d⁻¹]]`. -/
+/-- For invertible `A` and `d ≠ 0`, the inverse of the block-diagonal matrix `[[A, 0], [0, d]]` is
+`[[A⁻¹, 0], [0, d⁻¹]]`. -/
 theorem inv_fromBlocks_zero_zero [DecidableEq κ] {A : Matrix κ κ ℝ} (hA : IsUnit A) {d : ℝ}
     (hd : d ≠ 0) :
     (fromBlocks A 0 0 (of fun _ _ : Unit => d))⁻¹ = fromBlocks A⁻¹ 0 0 (of fun _ _ => d⁻¹) := by
