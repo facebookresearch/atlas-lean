@@ -6,6 +6,8 @@ For each integer $n\geq2$, exponent $1\leq p\leq\infty$ and real $\delta>\max(n|
 
 Fourier multipliers on Schwartz data and the extended exponent $p$, including essential supremum at infinity.
 
+- [Angular-frequency wave multipliers](endpoint-wave-estimates/angular-frequency-wave-multipliers.md)
+
 ## Proof depends on
 - [Euclidean half-wave local smoothing](euclidean-half-wave-local-smoothing.md), for the strict-range multiplier estimates.
 
