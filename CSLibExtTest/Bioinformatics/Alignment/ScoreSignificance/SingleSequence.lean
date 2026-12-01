@@ -33,7 +33,8 @@ example : maxSegScore [1, -2, 3] = 3 := by norm_num [maxSegScore, walkMax]
 -- best run the whole list
 example : maxSegScore [2, -1, 2] = 3 := by norm_num [maxSegScore, walkMax]
 -- reflected walk `0, 1, 0, 3`
-example : lindley [1, -2, 3] = 3 := by norm_num [lindley]
+example : lindley [1, -2, 3] = 3 := by
+  norm_num [lindley, ProbabilityTheory.ReflectedWalk.endpoint]
 example : lindley [1, -2, 3] = walkMax [3, -2, 1] := lindley_eq_walkMax_reverse _
 example : maxSegScore [] = 0 := rfl
 -- boundary: no positive score
