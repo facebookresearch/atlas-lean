@@ -10,8 +10,9 @@ module
 
 import CSLibExt.Logics.BunchedImplications
 
-open Cslib.Logic.BI
+open Cslib Cslib.Logic.BI
 open Bunch
+open scoped Cslib
 
 namespace BunchedImplicationsTest
 
@@ -26,6 +27,12 @@ private def R : Bunch Nat := .formula r
 private def mixedContext : Bunch.Context Nat := .mulRight P (.addLeft .hole Q)
 
 example : mixedContext.plug R = .mul P (.add R Q) := rfl
+
+example : (mixedContext<[R] : Bunch Nat) = .mul P (.add R Q) := rfl
+
+example {Γ Δ : Bunch Nat} (h : Γ ≡ Δ) :
+    (mixedContext<[Γ] : Bunch Nat) ≡ (mixedContext<[Δ] : Bunch Nat) :=
+  (LawfulCongruence.covariant (r := CoherentEquiv (Atom := Nat))).elim mixedContext h
 
 example : CoherentEquiv (mixedContext.plug (.mul P .mulUnit)) (mixedContext.plug P) :=
   mixedContext.plug_congr (.trans (.mulComm P .mulUnit) (.mulUnitLeft P))
