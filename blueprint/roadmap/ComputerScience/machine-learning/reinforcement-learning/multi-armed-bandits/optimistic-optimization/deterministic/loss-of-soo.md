@@ -77,6 +77,7 @@ as $\delta$ is nonincreasing.
 - [Well-shaped cells](../well-shaped-cells.md)
 - [Near-optimality dimension](../near-optimality-dimension.md)
 - [Loss of a returned point](../loss.md)
+- [Loss when the maximum is attained](../loss-when-the-maximum-is-attained.md)
 - [Simultaneous optimistic optimization (SOO)](soo.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 - [Real powers with a nonpositive exponent reverse the order](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow-of-nonpos.md)
@@ -90,3 +91,4 @@ as $\delta$ is nonincreasing.
 - [Number of near-optimal cells at a given depth](../number-of-near-optimal-cells.md)
 - [Termwise comparison of finite sums](../../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
 - [Multiplying a finite sum by a constant](../../../../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md)
+- [Expanded nodes of an exploration tree](../expanded-nodes.md)

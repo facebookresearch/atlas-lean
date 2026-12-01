@@ -10,9 +10,13 @@ equivalently $y = X\alpha + g + \epsilon$ with $g \sim \mathrm{MVN}(0,\sigma_a^2
 
 $$\hat\gamma_\lambda = \arg\min_\gamma\{\|\tilde y - \tilde G_i\gamma\|_2^2 + \lambda\|\gamma\|_2^2\} = (\tilde G_i^\top\tilde G_i + \lambda I)^{-1}\tilde G_i^\top\tilde y,$$
 
-the MAP estimate under $\gamma_j \overset{\text{iid}}{\sim} N(0,1/\lambda)$, and keep the block predictors $W_i = (\tilde G_i\hat\gamma_{\lambda_1},\dots,\tilde G_i\hat\gamma_{\lambda_R})$. Stack $W = (W_1,\dots,W_B)$, an $N \times BR$ matrix with $BR \ll M$.
+which is the MAP estimate in the working model $\tilde y = \tilde G_i\gamma + \varepsilon$ with unit error variance, $\varepsilon_n \overset{\text{iid}}{\sim} N(0,1)$ (Supp. Eq. 11), and prior $\gamma_j \overset{\text{iid}}{\sim} N(0,1/\lambda)$ (Supp. Eq. 13); with error variance $\sigma^2$ the same prior would give the MAP with penalty $\sigma^2\lambda$ instead. Keep the block predictors $W_i = (\tilde G_i\hat\gamma_{\lambda_1},\dots,\tilde G_i\hat\gamma_{\lambda_R})$. Stack $W = (W_1,\dots,W_B)$, an $N \times BR$ matrix with $BR \ll M$. These full-data fits define the level-0 predictors; level 1 and the LOCO predictions below use their out-of-fold versions.
 
-**Step 1, level 1 (stacking).** With $W$ rescaled to unit-variance columns, fit $\hat\eta_\omega = (W^\top W + \omega I_{BR})^{-1}W^\top\tilde y$ for $\omega = BR(1-h_g^2)/h_g^2$ over a grid, choosing $\omega$ by $K$-fold cross-validation in which the level-0 predictors for each held-out fold are themselves fitted without that fold. Zeroing the entries of $\hat\eta$ for blocks on a chromosome gives the leave-one-chromosome-out (LOCO) polygenic prediction $\hat y^*_{\mathrm{LOCO}}$ for that chromosome.
+**Step 1, level 1 (stacking).** Split the individuals into $F$ folds (the source's $K$; renamed here to avoid a clash with the kinship matrix); $(\cdot)_{(k)}$ denotes fold $k$ and $(\cdot)_{(-k)}$ the data without it. The level-0 ridge fits are refitted on $\tilde y_{(-k)}, \tilde G_{i(-k)}$ and applied to fold $k$, giving out-of-sample block predictors $W^*_{i(k)}$ (Supp. Eqs. 20–22); let $W^*$ be the $N\times BR$ matrix of these out-of-fold predictors, with unit-variance columns. For $\omega = BR(1-h_g^2)/h_g^2$ over a grid, fit on the remaining folds
+
+$$\hat\eta_{\omega(-k)} = \big(W^{*\top}_{(-k)}W^*_{(-k)} + \omega I_{BR}\big)^{-1}W^{*\top}_{(-k)}\tilde y_{(-k)}, \qquad \hat y_{(k)} = W^*_{(k)}\hat\eta_{\omega(-k)}$$
+
+(Supp. Eqs. 23–24), and choose $\omega^\star$ minimizing $\frac1N\sum_{k=1}^F\|\tilde y_{(k)} - \hat y_{(k)}\|_2^2$ (Supp. Eq. 25). The polygenic prediction $\hat y^*$ is formed fold by fold from these out-of-fold fits at $\omega^\star$, not from a single fit to all $N$ individuals. For each chromosome, the leave-one-chromosome-out (LOCO) prediction for individuals in fold $k$ is $\hat y^*_{(k),\mathrm{LOCO}} = W^*_{(k)}\hat\eta^{\mathrm{LOCO}}_{\omega^\star(-k)}$, where $\hat\eta^{\mathrm{LOCO}}_{\omega^\star(-k)}$ is $\hat\eta_{\omega^\star(-k)}$ with the entries for blocks on that chromosome set to $0$ (Supp. Methods, LOCO predictions); stacking these over $k$ gives $\hat y^*_{\mathrm{LOCO}}$. This is an approximate LOCO scheme: the tested chromosome's SNPs are not removed before blocking.
 
 **Step 2 (association).** For a variant $g$ with $\tilde g = P_Xg$ and $\tilde y_{\mathrm{resid,LOCO}} = \tilde y - \hat y^*_{\mathrm{LOCO}}$, fit $\tilde y_{\mathrm{resid,LOCO}} = \tilde g\beta + \tilde\epsilon$ and use the score statistic
 
@@ -26,7 +30,7 @@ compared with $N(0,1)$ (with $N-C\approx N$ in practice), treating the polygenic
 
 ## Expansion
 
-Ridge regression on a block is the Gaussian-prior posterior mode, so a grid of $\lambda$ spans plausible per-block architectures; stacking learns how much of each block-level fit to trust. Removing the tested chromosome's blocks from the polygenic predictor avoids proximal contamination: if the tested SNP (or SNPs in LD with it) contributed to $\hat y^*$, the residual would absorb part of its effect and deflate the statistic.
+Ridge regression on a block is the Gaussian-prior posterior mode (with unit error variance), so a grid of $\lambda$ spans plausible per-block architectures; stacking learns how much of each block-level fit to trust. Removing the tested chromosome's blocks from the polygenic predictor avoids proximal contamination: if the tested SNP (or SNPs in LD with it) contributed to $\hat y^*$, the residual would absorb part of its effect and deflate the statistic.
 
 ## Sources
 
