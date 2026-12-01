@@ -1,6 +1,6 @@
 # Potential games
 
-A game has an exact potential when one function on strategy profiles tracks every player's unilateral change of cost. Its minimisers are pure Nash equilibria and improvement paths are finite. Rosenthal's theorem makes every congestion game a potential game, and in fair cost-sharing network design the potential sandwiches the network cost within a factor $H(k)$, so the price of stability is at most $H(k)$.
+A game has an exact potential when one function on strategy profiles tracks every player's unilateral change of cost. Its minimisers are pure Nash equilibria and improvement paths are finite. Rosenthal's theorem makes every congestion game a potential game, and in fair cost-sharing network design the potential sandwiches the network cost within a factor $H(k)$, so the price of stability is at most $H(k)$. Improvement paths in exact potential games are listed here too. For finitely many players with finite nonempty strategy sets, the minimiser and improvement-path results are also stated in their finite-game form.
 
 - [Pure Nash equilibrium](is-pure-nash.md)
 - [Exact potential](is-exact-potential.md)
@@ -28,6 +28,16 @@ A game has an exact potential when one function on strategy profiles tracks ever
 - [Price of stability of fair cost sharing is at most H(k)](exists-is-pure-nash-network-cost-le.md)
 - [Exact potential of a finite game](is-exact-potential-2.md)
 - [Pure Nash equilibrium of a finite game](is-pure-nash-2.md)
+- [Potential minimisers of a finite game are pure Nash equilibria](pure-nash-of-min-potential.md)
+- [Finite exact potential games have no infinite improvement path](no-infinite-improvement-path.md)
+- [Pure equilibria of potential games as local search](pure-equilibria-of-potential-games-as-local-search.md)
+- [Network Contagion and Influence](network-contagion-and-influence/README.md)
+- [Characterizations of Potential Games](potential-game-characterizations/README.md)
+- [Strong and Coalitional Equilibria](strong-and-coalitional-equilibria/README.md)
+
+## Subtopics
+
+- [Improvement paths in exact potential games](improvement-paths-in-exact-potential-games/README.md)
 
 ## Related topics
 

@@ -10,7 +10,7 @@ module
 
 import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModP
 
-/-! # Tests for digit congruences of Laurent constant terms -/
+/-! # Tests for constant terms modulo primes -/
 
 open MetaMathlibExt LaurentPolynomial
 
@@ -31,3 +31,32 @@ example :
     constantTermLinearCombination_small_last_digit 1 2 2 (by decide) (fun _ => 1)
       1 3 0 1 1 1 16 (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide)
+
+-- Zero has no digits, even when the Laurent polynomial itself is zero.
+example (p : ℕ) (hp : p.Prime) :
+    (linearLaurent 0 0 0 ^ 0).coeff 0 ≡ 1 [ZMOD p] ∧ centralTrinomial 0 0 0 ≡ 1 [ZMOD p] := by
+  simpa only [Nat.digits_zero, List.map_nil, List.prod_nil] using
+    constantTerm_linearLaurent_pow_digits 0 0 0 0 0 p 0 hp
+
+-- In base three, 11 is 102. Its digit 2 contributes the factor T₂ = 3.
+example : centralTrinomial 1 1 11 ≡ 0 [ZMOD 3] := by
+  have h₂ : centralTrinomial 1 1 2 = 3 :=
+    congrArg (fun values : List ℤ => values[2]!) centralTrinomial_one_one_values
+  refine (constantTerm_linearLaurent_pow_digits 1 1 1 1 1 3 11 (by decide)).2.trans ?_
+  rw [show Nat.digits 3 11 = [2, 0, 1] by decide]
+  simp [h₂, Int.ModEq]
+
+-- Characteristic two, with odd middle weight.
+example : centralTrinomial 1 (-1) 1 ^ 2 ≡ 1 [ZMOD 2] :=
+  centralTrinomial_prime_minus_one_sq 1 (-1) 2 (by decide) (by decide)
+
+-- The outer weight vanishes modulo five, though it is nonzero over ℤ.
+example : centralTrinomial 5 2 4 ^ 2 ≡ 1 [ZMOD 5] :=
+  centralTrinomial_prime_minus_one_sq 5 2 5 (by decide) (by decide)
+
+-- The discriminants are respectively a nonzero square and a nonsquare modulo five.
+example : centralTrinomial 1 0 4 ^ 2 ≡ 1 [ZMOD 5] :=
+  centralTrinomial_prime_minus_one_sq 1 0 5 (by decide) (by decide)
+
+example : centralTrinomial 1 1 4 ^ 2 ≡ 1 [ZMOD 5] :=
+  centralTrinomial_prime_minus_one_sq 1 1 5 (by decide) (by decide)

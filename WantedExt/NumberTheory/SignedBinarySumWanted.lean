@@ -14,22 +14,11 @@ public import Mathlib.Data.Int.ModEq
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.SPerfect
 public import MathlibExt.NumberTheory.SignedBinarySum
+public import MathlibExt.NumberTheory.SignedBinarySumExistsFinsetIsSPerfectAndNotIsSPerfectOfIsPrimePow
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- Integers with at least two distinct prime factors are `S`-perfect for some
-finite `S` with `#S ≤ τ(n) - 2`; prime powers are never `S`-perfect.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Proposition 3 (`jis-2024-24.7.5-prop-3`). "At least two prime
-factors" is read as at least two distinct prime factors, as the second claim
-(prime powers) requires. -/
-public theorem_wanted exists_finset_isSPerfect_and_not_isSPerfect_of_isPrimePow :
-    (∀ n : ℤ, 1 < n.natAbs.primeFactors.card →
-      ∃ S : Finset ℤ, S.card ≤ n.natAbs.divisors.card - 2 ∧ IsSPerfect (S : Set ℤ) n) ∧
-    (∀ n : ℤ, IsPrimePow n.natAbs → ∀ S : Set ℤ, ¬ IsSPerfect S n)
 
 /-- Monotonicity of `𝒫(S)` under unions and intersections of weight sets.
 

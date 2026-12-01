@@ -30,6 +30,9 @@ public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDerangementPolynomial
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDistribution
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsRecurrence
 public import MathlibExt.Combinatorics.Enumerative.Stirling
 public import MathlibExt.Combinatorics.Sequences.NewtonInequalities
 
@@ -38,68 +41,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Filter Polynomial Topology
-
-/-- **Permutations counted by cycles and fixed points.** For natural numbers $n$, $k$ and $j$,
-$a(n, k, j)$ is the number of permutations of $\{0, 1, \dots, n - 1\}$ with exactly $k$ cycles
-(fixed points counted as cycles of length one) and exactly $j$ fixed points.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Proposition 3 (definition of `a(n, k, j)`). -/
-public noncomputable def kPermFixedPointCount (n k j : ℕ) : ℕ :=
-  Fintype.card {σ : Equiv.Perm (Fin n) //
-    cycleQuotientCount σ = k ∧ Fintype.card (Function.fixedPoints σ) = j}
-
-/-- **A permutation has at most as many fixed points as cycles.** Write $a(n, k, j)$ for the number
-of permutations of an $n$-element set with exactly $k$ cycles (fixed points counted as cycles of
-length one) and exactly $j$ fixed points. If $k < j$, then $a(n, k, j) = 0$.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Proposition 3 (range `0 ≤ j ≤ k` of `a(n, k, j)`). -/
-public theorem kPermFixedPointCount_eq_zero_of_lt {n k j : ℕ} (h : k < j) :
-    kPermFixedPointCount n k j = 0 := by
-  unfold kPermFixedPointCount
-  rw [Fintype.card_eq_zero_iff]
-  exact ⟨fun ⟨σ, h1, h2⟩ => by rw [cycleQuotientCount_eq] at h1; omega⟩
-
-/-- **Counting the empty permutation.** Write $a(n, k, j)$ for the number of permutations of an
-$n$-element set with exactly $k$ cycles (fixed points counted as cycles of length one) and exactly
-$j$ fixed points. Then $a(0, 0, 0) = 1$: the empty permutation is the only permutation of the
-empty set, and it has no cycles and no fixed points.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Proposition 3 (definition of `a(n, k, j)`, value at
-`n = k = j = 0`). -/
-public theorem kPermFixedPointCount_zero_zero_zero : kPermFixedPointCount 0 0 0 = 1 := by
-  unfold kPermFixedPointCount
-  rw [Fintype.card_eq_one_iff]
-  refine ⟨⟨1, by rw [cycleQuotientCount_eq]; simp, by simp⟩,
-    fun x => Subtype.ext (Subsingleton.elim _ _)⟩
-
-/-- **Fixed points split off a derangement.** Write $a(n, k, j)$ for the number of permutations of
-an $n$-element set with exactly $k$ cycles (fixed points counted as cycles of length one) and
-exactly $j$ fixed points, and $d(m, i) = a(m, i, 0)$ for the number of derangements of an
-$m$-element set with $i$ cycles. For all natural numbers $n$, $k$ and $j$ with $j \le k$,
-$a(n, k, j) = \binom{n}{j} \, d(n - j, k - j)$, where $n - j$ is read as $0$ when $j > n$.
-
-The paper assumes $n \ge k \ge 1$; the identity holds for all $n$ and all $k \ge j$.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Proposition 3 (i) (`integers-2024-A54-prop-3`). -/
-public theorem_wanted kPermFixedPointCount_eq_choose_mul_derangement {n k j : ℕ} (hjk : j ≤ k) :
-    kPermFixedPointCount n k j = n.choose j * kPermFixedPointCount (n - j) (k - j) 0
-
-/-- **Recurrence for permutations counted by cycles and fixed points.** Write $a(n, k, j)$ for the
-number of permutations of an $n$-element set with exactly $k$ cycles (fixed points counted as
-cycles of length one) and exactly $j$ fixed points. For all natural numbers $n$, $k$ and $j$
-with $1 \le j \le k$, $j \, a(n, k, j) = n \, a(n - 1, k - 1, j - 1)$, where $n - 1$ is read as
-$0$ when $n = 0$.
-
-The paper assumes $n \ge k \ge 1$; the identity holds for all $n$.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Proposition 3 (iii) (`integers-2024-A54-prop-3`). -/
-public theorem_wanted mul_kPermFixedPointCount {n k j : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) :
-    j * kPermFixedPointCount n k j = n * kPermFixedPointCount (n - 1) (k - 1) (j - 1)
 
 /-- **Stirling numbers from fixed-point counts.** For natural numbers $n$, $k$ and $j$, let
 $a(n, k, j)$ be the number of permutations of an $n$-element set with exactly $k$ cycles (fixed
@@ -133,26 +74,6 @@ public theorem_wanted sum_mul_kPermFixedPointCount {n k : ℕ} (hk : 1 ≤ k) :
     ∑ j ∈ Finset.range (k + 1), j * kPermFixedPointCount n k j =
       n * Nat.stirlingFirst (n - 1) (k - 1)
 
-/-- **Variance of the number of fixed points of a permutation with a given number of cycles.**
-Write $a(n, k, j)$ for the number of permutations of an $n$-element set with exactly $k$ cycles
-(fixed points counted as cycles of length one) and exactly $j$ fixed points, $c(n, k)$ for the
-unsigned Stirling number of the first kind (the number of permutations of an $n$-element set
-with $k$ cycles), and $\mu_{n,k} = n \, c(n - 1, k - 1) / c(n, k)$. If $2 \le k \le n$, then
-$\frac{1}{c(n, k)} \sum_{j=0}^{k} j^2 \, a(n, k, j) - \mu_{n,k}^2 =
-\mu_{n,k} (1 + \mu_{n-1,k-1} - \mu_{n,k})$.
-
-Here $\mu_{n,k}$ is the mean number of fixed points of a uniformly random permutation of an
-$n$-element set with $k$ cycles, so the left side is the variance of that number.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Proposition 4 (`integers-2024-A54-prop-4`). -/
-public theorem_wanted kPermFixedPoint_variance {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) :
-    let μ : ℕ → ℕ → ℚ := fun n k =>
-      (n : ℚ) * Nat.stirlingFirst (n - 1) (k - 1) / Nat.stirlingFirst n k
-    (∑ j ∈ Finset.range (k + 1), (j : ℚ) ^ 2 * kPermFixedPointCount n k j) /
-        Nat.stirlingFirst n k - μ n k ^ 2 =
-      μ n k * (1 + μ (n - 1) (k - 1) - μ n k)
-
 /-- **Newton's inequalities.** Let $p(x) = \sum_{j=0}^{n} a_j x^j$ be a real polynomial of degree
 $n \ge 2$ that splits over $\mathbb{R}$, that is, all $n$ of its zeros, counted with
 multiplicity, are real. Then for every $j$ with $1 \le j \le n - 1$,
@@ -183,21 +104,6 @@ public theorem_wanted schur_factorial_hadamard_real_roots {f g : ℝ[X]}
     let h : ℝ[X] := ∑ k ∈ Finset.range (min f.natDegree g.natDegree + 1),
       C ((k.factorial : ℝ) * f.coeff k * g.coeff k) * X ^ k
     h.Splits
-
-/-- **Real-rootedness of the derangement cycle polynomial.** Write $a(m, k, j)$ for the number of
-permutations of an $m$-element set with exactly $k$ cycles (fixed points counted as cycles of
-length one) and exactly $j$ fixed points, so that $d(m, k) = a(m, k, 0)$ is the number of
-derangements of an $m$-element set with $k$ cycles. For every $n \ge 2$, the real polynomial
-$D_n(x) = \sum_{k=1}^{n} d(n + k, k) x^{k-1}$ has only real zeros.
-
-The terms with $k > n$ vanish, so the upper summation limit $n$ loses nothing.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Theorem 3 (`integers-2024-A54-thm-3`). -/
-public theorem_wanted derangementCyclePolynomial_real_roots {n : ℕ} (hn : 2 ≤ n) :
-    let D : ℝ[X] := ∑ k ∈ Finset.Icc 1 n,
-      C (kPermFixedPointCount (n + k) k 0 : ℝ) * X ^ (k - 1)
-    D.Splits
 
 /-- **Unimodality of fixed-point counts for permutations with a given number of cycles.** Write
 $a(n, k, j)$ for the number of permutations of an $n$-element set with exactly $k$ cycles (fixed

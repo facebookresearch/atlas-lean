@@ -24,7 +24,7 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.MultiprocessorSchedulingWanted
@@ -77,7 +77,8 @@ date `r(t)`. -/
 abbrev ParallelFixedMachinesReleaseDatesMakespanInstance :=
   MultiprocessorSchedulingInstance × List ℕ
 
-/-- The release date `r(t)` of task `t`. -/
+/-- The release date `r(t)` of task `t`: entry `t` of the list of release dates, read as `0` when
+the list has no entry `t`. -/
 def releaseDate (i : ParallelFixedMachinesReleaseDatesMakespanInstance) (t : Task i.1) : ℕ :=
   i.2.getD t 0
 

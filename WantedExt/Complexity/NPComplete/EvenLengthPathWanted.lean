@@ -18,7 +18,7 @@ Networks 14 (1984), 507-513, doi:10.1002/net.3230140403.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
 public import Cslib.Foundations.Data.List.IsChainFromTo
 public import Mathlib.Algebra.Group.Nat.Even
 public import Mathlib.Combinatorics.Digraph.Basic
@@ -64,7 +64,10 @@ reduction from every language in `NP`
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), the arc list (an entry `(u, v)` is the arc
-`u → v`), and the vertices `s` and `t`. -/
+`u → v`), and the vertices `s` and `t`. The raw type is any such tuple: the arc list may repeat
+an entry, list a loop `(u, u)` or an endpoint `≥ n`, and `s` and `t` are natural numbers that
+need not be below `n`; `WellFormed` asks for distinct entries, no loop, endpoints below `n`, and
+`s, t < n`. -/
 abbrev EvenLengthPathInstance := ℕ × List (ℕ × ℕ) × ℕ × ℕ
 
 /-- The directed graph of the instance on `Fin n`: `u → v` is an arc when `(u, v)` is listed. -/

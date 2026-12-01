@@ -23,6 +23,27 @@ example : fixedTilingCount (α := Fin 2) (T := Fin 3) id 1 = 9 := by
 example : fixedTilingCount (fun c : ZMod 3 => c + 1) (1 : Equiv.Perm (Fin 2)) = 2 := by
   decide +kernel
 
+-- A swap on three cells has one pair and one fixed cell. With the same swap on the designs,
+-- enumerate three fixed tilings independently of the restriction equivalence.
+example : fixedTilingCount (Equiv.swap (0 : Fin 3) 1) (Equiv.swap (0 : Fin 3) 1) = 3 := by
+  decide +kernel
+
+private def swapFirstTwo : Equiv.Perm (Fin 3) := Equiv.swap 0 1
+
+-- Choose design 1 at representative cell 0 and design 2 at fixed cell 2. Extension must
+-- use the swapped design 0 at cell 1, and restriction must recover the two choices.
+example :
+    let e := fixedTilingsEquiv swapFirstTwo (by
+        unfold Function.Involutive
+        decide +kernel) (fun c => c = 0)
+      (by decide +kernel) (by decide +kernel) swapFirstTwo (by
+        unfold Function.Involutive
+        decide +kernel)
+    let F := e.symm (fun _ => 1, fun _ => ⟨2, by decide +kernel⟩)
+    (F.val 0 = 1 ∧ F.val 1 = 0 ∧ F.val 2 = 2) ∧
+      (e F).1 ⟨0, rfl⟩ = 1 ∧ ((e F).2 ⟨2, by decide +kernel⟩).val = 2 := by
+  decide +kernel
+
 -- The 2 × 3 grid with two designs: all `2 ^ 6 = 64` tilings are fixed by the identity.
 example :
     fixedTilingCount (id : ZMod 2 × ZMod 3 → ZMod 2 × ZMod 3) (1 : Equiv.Perm (Fin 2)) = 64 := by
@@ -96,8 +117,33 @@ example : fixedTilingCount (cellR2 4 4) (1 : Equiv.Perm Empty) = 0 := by
   rw [squareGrid_r2_even 4 1 (one_pow 2) (by decide), Fintype.card_empty]
   decide
 
+-- At prime width 3, the zero shift fixes all eight binary tilings and each other shift fixes two.
+example : cylinderShiftSum 3 1 id (1 : Equiv.Perm (Fin 2)) = 12 := by
+  rw [cylinder_identity (n := 3) (m := 1) (σ := 1) (hσ := one_pow 1)]
+  decide +kernel
+
+-- At composite width 4 and height 2, the orders 1, 2 and 4 contribute `256`, `16` and `2 * 4`.
+example : cylinderShiftSum 4 2 id (1 : Equiv.Perm (Fin 2)) = 280 := by
+  rw [cylinder_identity (n := 4) (m := 2) (σ := 1) (hσ := one_pow 1)]
+  decide +kernel
+
+-- At width 1 only the zero shift occurs; the two cells are colored independently.
+example : cylinderShiftSum 1 2 id (1 : Equiv.Perm (Fin 3)) = 9 := by
+  rw [cylinder_identity (n := 1) (m := 2) (σ := 1) (hσ := one_pow 1)]
+  decide +kernel
+
 -- On the 2 × 2 torus the zero shift fixes 16 binary tilings and each other shift fixes four.
 example : torusShiftSum 2 2 id (1 : Equiv.Perm (Fin 2)) = 28 := by
+  decide +kernel
+
+-- On the 1 × 1 torus only the zero shift occurs, and each design gives one tiling.
+example : torusShiftSum 1 1 id (1 : Equiv.Perm (Fin 2)) = 2 := by
+  rw [squareTorus_identity 1 1 (one_pow 1)]
+  decide +kernel
+
+-- The square-torus divisor formula agrees with the direct 2 × 2 count above.
+example : torusShiftSum 2 2 id (1 : Equiv.Perm (Fin 2)) = 28 := by
+  rw [squareTorus_identity 2 1 (one_pow 1)]
   decide +kernel
 
 -- On the 2 × 3 torus the two shifts of order six each fix the two constant tilings.

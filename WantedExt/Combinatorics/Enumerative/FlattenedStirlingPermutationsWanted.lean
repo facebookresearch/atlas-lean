@@ -32,6 +32,10 @@ order `2`: `W(n+1, k+1) = W(n, k) + (2(k+1) + 1) W(n, k+1)`).
 Proved in `MathlibExt.Combinatorics.Enumerative.FlattenedStirlingTypeBRuns`, which this module
 imports: the number of runs of the word of a type `B` set partition
 (`MetaMathlibExt.wordRunCount_typeBFlattenedWord`).
+
+Proved in `MathlibExt.Combinatorics.Enumerative.DowlingExponentialGeneratingFunction`, which this
+module imports: the exponential generating function of the Dowling numbers
+(`MetaMathlibExt.hasSum_dowling_egf`).
 -/
 
 module
@@ -40,35 +44,18 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Order.Floor.Semiring
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Combinatorics.Enumerative.Stirling
+public import MathlibExt.Combinatorics.Enumerative.DowlingExponentialGeneratingFunction
+public import MathlibExt.Combinatorics.Enumerative.FlattenedPermutationRunRecurrence
 public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingTwoRuns
+public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingTypeBBijection
 public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingTypeBRuns
+public import MathlibExt.Combinatorics.Enumerative.FlattenedStirlingTypeBWord
 public import MathlibExt.Combinatorics.Enumerative.QRWhitneyNumbers
 public import MathlibExt.NumberTheory.QRDowlingPolynomial
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Recursion for flattened partitions by number of runs.** Let $f_{n,k}$ be the number of
-flattened partitions of length $n$ with exactly $k$ runs. For all $n \ge 1$ and $k \ge 2$,
-$$
-f_{n,k} = \sum_{m=1}^{n-2} \left( \binom{n-1}{m} - 1 \right) f_{m,k-1},
-$$
-where the sum is empty when $n \le 2$. Moreover $f_{n,1} = 1$ for every $n \ge 1$, and
-$f_{n,k} = 0$ whenever $2 \le n \le k$.
-
-This is the recursion of Nabawanda, Rakotondrajao, and Bamunoba as quoted in the paper.
-
-Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
-Permutations*, INTEGERS 24 (2024), Article A104, Theorem 1 (quoting
-Nabawanda et al., Theorem 1). -/
-public theorem_wanted flattenedPermRunCount_recursion :
-    (∀ n k : ℕ, 1 ≤ n → 2 ≤ k →
-      (flattenedPermRunCount n k : ℤ) =
-        ∑ m ∈ Finset.Icc 1 (n - 2),
-          (((n - 1).choose m : ℤ) - 1) * flattenedPermRunCount m (k - 1)) ∧
-    (∀ n : ℕ, 1 ≤ n → flattenedPermRunCount n 1 = 1) ∧
-    (∀ n k : ℕ, 2 ≤ n → n ≤ k → flattenedPermRunCount n k = 0)
 
 /-- **Flattened Stirling permutations and type $B$ set partitions.** For every natural number
 $n \ge 1$, the set of flattened Stirling permutations of order $n + 1$ is in bijection with the
@@ -103,15 +90,6 @@ public theorem_wanted isGreatest_flattenedStirling_runCount (n : ℕ) (hn : 1 �
         IsStirlingPermutation n w ∧ IsFlattenedWord w ∧ wordRunCount w = r}
       ⌈(2 * n : ℚ) / 3⌉₊
 
-/-- **Closed form for flattened Stirling permutations with two runs.** For every natural number
-$n \ge 1$, the number $|\mathrm{flat}_2(Q_{n+1})|$ of flattened Stirling permutations of order
-$n + 1$ with exactly two runs equals $3(2^n - 1) - 2n$.
-
-Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
-Permutations*, INTEGERS 24 (2024), Article A104, Corollary 2. -/
-public theorem_wanted flattenedStirlingRunCount_two_closed (n : ℕ) (hn : 1 ≤ n) :
-    (flattenedStirlingRunCount (n + 1) 2 : ℤ) = 3 * (2 ^ n - 1) - 2 * n
-
 /-- **A binomial–Stirling formula for flattened Stirling permutations.** For every natural number
 $n$, the number of flattened Stirling permutations of order $n + 1$ is
 $$
@@ -140,52 +118,6 @@ public theorem_wanted dowling_eq_sum (n : ℕ) (hn : 1 ≤ n) :
     qrDowlingNumber (QRWhitney.whitneySecond 2 1 1) n =
       ((∑ i ∈ Finset.range (n + 1), n.choose i *
         ∑ k ∈ Finset.range (n - i + 1), 2 ^ (n - i - k) * Nat.stirlingSecond (n - i) k : ℕ) : ℂ)
-
-/-- **Exponential generating function of the Dowling numbers.** For $n \ge 0$ let $D_n$ be the
-$n$-th Dowling number of the group of order $2$, that is, the $(q, r)$-Dowling number
-$D_n = \sum_{k=0}^{n} W_{2,1,1}(n, k)$ built from the $(q, r)$-Whitney numbers of the second
-kind with $m = 2$, $r = 1$, $q = 1$. Then for every complex number $x$ the series
-$\sum_{n \ge 0} D_n x^n / n!$ is summable with sum $\exp\bigl(x + (e^{2x} - 1)/2\bigr)$.
-
-Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
-Permutations*, INTEGERS 24 (2024), Article A104, Corollary 3, generating
-function. -/
-public theorem_wanted hasSum_dowling_egf (x : ℂ) :
-    HasSum (fun n : ℕ => qrDowlingNumber (QRWhitney.whitneySecond 2 1 1) n * x ^ n / n.factorial)
-      (Complex.exp (x + (Complex.exp (2 * x) - 1) / 2))
-
-/-- **The word of a type $B$ set partition is a flattened Stirling permutation.** For every
-natural number $n$ and every type $B$ set partition $P$ of $[-n, n] = \{-n, \dots, n\}$, the word
-$\varphi(P) = w_1 w_2 \cdots w_{2(n+1)}$ of $P$ is a Stirling permutation of order $n + 1$ and is
-flattened.
-
-Source: arXiv:2306.13034, Proposition 3.6; the INTEGERS record is truncated after
-"let `π_i = N_i P_i` be as in", and the statement is completed from the arXiv text.
-
-Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
-Permutations*, INTEGERS 24 (2024), Article A104, Proposition 1. -/
-public theorem_wanted typeBFlattenedWord_mem_flattenedStirling {n : ℕ}
-    (P : Finpartition (Finset.Icc (-(n : ℤ)) n)) (hP : IsTypeBSetPartition P) :
-    IsStirlingPermutation (n + 1) (typeBFlattenedWord P) ∧
-      IsFlattenedWord (typeBFlattenedWord P)
-
-/-- **The map $\varphi$ is a bijection from type $B$ set partitions onto flattened Stirling
-permutations.** For a natural number $n$, let $\varphi$ be the map of Buck et al.
-(Proposition 1) that sends a set partition $P$ of $\{-n, \dots, n\}$ to a word of length
-$2(n + 1)$ over the natural numbers, built from the zero block of $P$ and its Adler-labelled
-blocks with each element $i$ replaced by $|i| + 1$. Then $\varphi$ sends the set of type $B$
-set partitions of $\{-n, \dots, n\}$ bijectively onto the set of flattened Stirling
-permutations of order $n + 1$: $\varphi$ is injective on type $B$ set partitions, sends each
-of them to a flattened Stirling permutation of order $n + 1$, and every flattened Stirling
-permutation of order $n + 1$ is $\varphi(\pi)$ for some type $B$ set partition $\pi$ of
-$\{-n, \dots, n\}$.
-
-Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
-Permutations*, INTEGERS 24 (2024), Article A104, Theorem 3. -/
-public theorem_wanted bijOn_typeBFlattenedWord (n : ℕ) :
-    Set.BijOn (typeBFlattenedWord (n := n))
-      {P : Finpartition (Finset.Icc (-(n : ℤ)) n) | IsTypeBSetPartition P}
-      {w : Fin (2 * (n + 1)) → ℕ | IsStirlingPermutation (n + 1) w ∧ IsFlattenedWord w}
 
 end
 

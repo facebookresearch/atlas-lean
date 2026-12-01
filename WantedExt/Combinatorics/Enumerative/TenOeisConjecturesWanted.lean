@@ -13,17 +13,23 @@ Statements from Sela Fried, "Proofs of Ten Conjectures From the OEIS", *Journal 
 Sequences* 29 (2026), Article 26.1.8
 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.html>).
 
-Stated: Theorem 2 (a diagonal coefficient), Theorem 3 (triangular numbers near squares along
-`⌊n√2⌋`), Theorem 5 (arithmetic progressions of `[n]`), Theorem 6 (digit insertion and the digit
-sum), Theorem 7 (a binomial sum modulo `4`), Theorem 8 (the Bala-Somos parity conjectures from
-A067567 and A305123), Lemmas 9-11 and Theorem 12 (the ceiling of `cot (π / (2m))`),
-Theorem 14 and Corollary 15 (cevians), and Theorem 16 and Corollaries 17 and 21
-(intersections and regions in the two-fan construction). Theorems 18 and 20 and Corollary 19 stay
-blocked (see the source audit table).
+Stated: Theorem 2 (a diagonal coefficient), Theorem 5 (arithmetic progressions of `[n]`),
+Theorem 6 (digit insertion and the digit sum), Theorem 8
+(the Bala-Somos parity conjectures from A067567 and A305123), Lemmas 9-11 and Theorem 12 (the
+ceiling of `cot (π / (2m))`), Theorem 14 and Corollary 15 (cevians), and Theorem 16 and
+Corollaries 17 and 21 (intersections and regions in the two-fan construction). Theorems 18 and 20
+and Corollary 19 stay blocked (see the source audit table).
 
 Proved in `MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity`, which this
 module imports: Lemma 1 (`fried_alternating_binomial_identity`).
+Theorem 7 (a binomial sum modulo `4`, `bala_binomial_sum_odd_imp_mod_four`) is proved in
+`MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour`, which this
+module imports.
+Lemma 11 is proved in `MathlibExt.Combinatorics.Enumerative.CeilCotSingleton`.
 Theorem 13 (A285273) is proved in `MathlibExt.Combinatorics.Enumerative.RepeatingDecimalRatio`.
+`exists_sq_near_triangular_beatty_sqrt_two` (triangular numbers near squares along `⌊n√2⌋`) is
+proved in `MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqrtTwo`, which this
+module imports.
 -/
 module
 
@@ -42,8 +48,11 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Topology.Connected.Clopen
 public import MathlibExt.Combinatorics.AP.Basic
+public import MathlibExt.Combinatorics.Enumerative.CeilCotSingleton
 public import MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity
 public import MathlibExt.Combinatorics.Enumerative.RepeatingDecimalRatio
+public import MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqrtTwo
+public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour
 
 namespace MetaMathlibExt
 
@@ -89,17 +98,6 @@ public theorem_wanted coeff_diag_trinomial_product_eq_franel (n : ℕ) :
         (1 - X 0 + X 1 + X 2) ^ n).coeff (Finsupp.equivFunOnFinite.symm fun _ => n)) =
       (-1) ^ n * ∑ k ∈ Finset.range (n + 1), ((n.choose k : ℤ)) ^ 3
 
-/-- **Triangular numbers near squares along $\lfloor n\sqrt{2} \rfloor$.** For a natural number
-$n$ let $a = \lfloor n\sqrt{2} \rfloor$ (A001951) and $T_a = a(a+1)/2$. Then some integer $k$
-satisfies $|T_a - k^2| \le \lfloor a/2 \rfloor$; that is, the distance from $T_a$ to the nearest
-perfect square is at most $\lfloor a/2 \rfloor$.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 3 (`jis-2026-26.1.8-thm-3`). -/
-public theorem_wanted exists_sq_near_triangular_beatty_sqrt_two (n : ℕ) :
-    let a : ℕ := ⌊(n : ℝ) * Real.sqrt 2⌋₊
-    ∃ k : ℤ, |((a * (a + 1) / 2 : ℕ) : ℤ) - k ^ 2| ≤ (a / 2 : ℕ)
-
 /-- **Counting arithmetic progressions in $\{1, \dots, n\}$.** For every integer $n \ge 1$, the
 number of subsets $S \subseteq \{1, \dots, n\}$ with $|S| \ge 2$ that are arithmetic progressions,
 that is, $S = \{a, a + d, \dots, a + (|S| - 1)d\}$ for some natural numbers $a$ and $d \ge 1$,
@@ -130,19 +128,6 @@ public theorem_wanted card_digitInsertion_le_ten_mul_eq_digitSum (n : ℕ) (hn :
         fun p => ¬(p.1 = L.length ∧ p.2 = 0)).image fun p => Nat.ofDigits 10 (L.insertIdx p.1 p.2)
     (S.filter (· ≤ 10 * n)).card = L.sum
 
-/-- **Odd values of Bala's binomial sum are $1$ modulo $4$.** For a natural number $n$, let
-$a(n) = \sum_{k=0}^{n} \binom{2n+1}{n+k+1} (-2)^k$. If $a(n)$ is odd, then $a(n) \equiv 1 \pmod 4$.
-
-The paper's $a(n)$ is A026641 (the number of even-outdegree nodes in all ordered trees with $n$
-edges); its proof works with this binomial sum (Bala's formula, display (13)), which is taken as
-the definition here.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 7 (`jis-2026-26.1.8-thm-7`). -/
-public theorem_wanted bala_binomial_sum_odd_imp_mod_four (n : ℕ)
-    (h : Odd (∑ k ∈ Finset.range (n + 1), ((2 * n + 1).choose (n + k + 1) : ℤ) * (-2) ^ k)) :
-    (∑ k ∈ Finset.range (n + 1), ((2 * n + 1).choose (n + k + 1) : ℤ) * (-2) ^ k) % 4 = 1
-
 /-- **The ceiling of $\cot(\pi/(2m))$ rises in steps of $0$ or $1$.** For $m \ge 1$ let
 $g(m) = \lceil \cot(\pi/(2m)) \rceil$. Then for every $m \ge 1$, $g(m) \le g(m+1)$ and
 $g(m+1) - g(m) \in \{0, 1\}$; and for every integer $n \ge 1$, the number of $m \ge 1$ with
@@ -167,18 +152,6 @@ public theorem_wanted ncard_ceil_cot_le_eq_two_mul_sub_singletons (r : ℕ) (hr 
     let g : ℕ → ℤ := fun m => ⌈Real.cot (Real.pi / (2 * m))⌉
     let mult : ℕ → ℕ := fun j => {m : ℕ | 1 ≤ m ∧ g m = j}.ncard
     {m : ℕ | 2 ≤ m ∧ g m ≤ r}.ncard = 2 * r - ((Finset.Icc 1 r).filter fun j => mult j = 1).card
-
-/-- **Values taken once by the ceiling of $\cot(\pi/(2m))$.** For $m \ge 1$ let
-$g(m) = \lceil \cot(\pi/(2m)) \rceil$. Let $r \ge 1$ and $m \ge 2$ be integers. Then $m$ is the
-only integer $m' \ge 1$ with $g(m') = r$ if and only if $g(m-1) = r - 1$, $g(m) = r$ and
-$g(m+1) = r + 1$.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Lemma 11 (`jis-2026-26.1.8-lem-11`). -/
-public theorem_wanted ceil_cot_singleton_iff (r m : ℕ) (hr : 1 ≤ r) (hm : 2 ≤ m) :
-    let g : ℕ → ℤ := fun m => ⌈Real.cot (Real.pi / (2 * m))⌉
-    {m' : ℕ | 1 ≤ m' ∧ g m' = r} = {m} ↔
-      g (m - 1) = (r : ℤ) - 1 ∧ g m = r ∧ g (m + 1) = (r : ℤ) + 1
 
 /-- **Jeffery's conjecture on singletons of $\lfloor \cot(\pi/(2m)) \rfloor$.** Let
 $f(m) = \lfloor \cot(\pi / (2m)) \rfloor$ for nonzero integers $m$. Let $a_1 < a_2 < \cdots$ list
