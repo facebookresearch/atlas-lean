@@ -2,7 +2,7 @@
 
 For a pairwise coalescence time with survival function $R(t)>0$ and density $f(t)>0$, its instantaneous rate is $f(t)/R(t)$ and the reciprocal is $R(t)/f(t)$. In a single panmictic population, under the coalescent time convention in which the rate is the reciprocal relative size, this ratio has a population-size interpretation. The ratio itself is a functional of the observed law.
 
-Different histories can yield the same pairwise law. For instance, a mixture of exponential survivals $R(t)=\sum_i a_i e^{-\mu_i t}$ has time-varying hazard even though each component has a constant rate. A panmictic interpretation of such a curve can mistake heterogeneity for a size change. A sequentially Markov approximation helps compute likelihoods along a genome, but does not by itself restore identifiability.
+Different histories can yield the same pairwise law. For instance, a mixture of exponential survivals $R(t)=\sum_i a_i e^{-\mu_i t}$ has a time-varying hazard when at least two positive-weight components have distinct rates. If all positive-weight components have the same rate, the hazard is constant. A panmictic interpretation of such a curve can mistake heterogeneity for a size change. A sequentially Markov approximation helps compute likelihoods along a genome, but does not by itself restore identifiability.
 
 ## Depends on
 
