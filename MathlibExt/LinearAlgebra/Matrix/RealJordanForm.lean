@@ -11,8 +11,10 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import MathlibExt.LinearAlgebra.Matrix.JordanBlock
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Notation
+import MathlibExt.LinearAlgebra.Matrix.JordanNormalForm
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -37,9 +39,10 @@ open JordanNormalFormWanted (jordanBlock)
 def complexPair (a b : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![a, -b; b, a]
 
-/-- A real Jordan block for a chain of `k` conjugate pairs. The index `(i, j)` selects
-coordinate `j` in the `i`-th pair. Positivity of `b` is a convention for the normal form,
-not a requirement for constructing the matrix. -/
+/-- A real Jordan block for a chain of `k` conjugate pairs. The matrix has `complexPair a b`
+on each diagonal block, `I₂` on the first block superdiagonal, and zeros elsewhere. The index
+`(i, j)` selects coordinate `j` in the `i`-th pair. Positivity of `b` is a convention for the
+normal form, not a requirement for constructing the matrix. -/
 noncomputable def realJordanBlock (k : ℕ) (a b : ℝ) :
     Matrix (Fin k × Fin 2) (Fin k × Fin 2) ℝ :=
   (1 : Matrix (Fin k) (Fin k) ℝ) ⊗ₖ complexPair a b + jordanBlock k 0 ⊗ₖ 1
@@ -90,8 +93,7 @@ private theorem diagonal_pair_add_shift (k : ℕ) (μ : Fin 2 → ℂ) :
   split_ifs <;> simp_all [jordanBlock]
 
 /-- Extending scalars to `ℂ` splits the entire real block into ordinary Jordan blocks
-of the same chain length at `a + b I` and `a - b I`. The change of basis acts by the same
-two-dimensional eigenvector matrix at each position of the chain. -/
+of the same chain length at `a + b I` and `a - b I`. -/
 theorem realJordanBlock_complex_split (k : ℕ) (a b : ℝ) :
     ∃ P : Matrix (Fin k × Fin 2) (Fin k × Fin 2) ℂ, IsUnit P ∧
       (realJordanBlock k a b).map Complex.ofRealHom * P =
@@ -112,5 +114,25 @@ theorem realJordanBlock_complex_split (k : ℕ) (a b : ℝ) :
     rw [hmap, ← diagonal_pair_add_shift]
     simp only [add_mul, mul_add, ← Matrix.mul_kronecker_mul, one_mul, mul_one,
       complexPair_mul_eigenbasis]
+
+/-- A complex Jordan form of the complexification, with strictly positive block sizes. -/
+def IsComplexForm {n r : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (size : Fin r → ℕ)
+    (root : Fin r → ℂ) : Prop :=
+  (∀ i, 0 < size i) ∧
+    ∃ (e : (Σ i, Fin (size i)) ≃ Fin n) (P : (Matrix (Fin n) (Fin n) ℂ)ˣ),
+      A.map Complex.ofRealHom * P.val =
+        P.val * Matrix.reindex e e (Matrix.blockDiagonal' fun i => jordanBlock (size i) (root i))
+
+/-- Every real square matrix has a complex Jordan form after extension of scalars to `ℂ`. -/
+theorem exists_complexForm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
+    ∃ (r : ℕ) (size : Fin r → ℕ) (root : Fin r → ℂ), IsComplexForm A size root := by
+  obtain ⟨r, size, root, P, e, hsize, hP, h⟩ :=
+    JordanNormalFormWanted.exists_jordan_normal_form_of_splits
+      (A.map Complex.ofRealHom) (IsAlgClosed.splits _)
+  obtain ⟨U, rfl⟩ := hP
+  refine ⟨r, size, root, hsize, e, U, ?_⟩
+  have hInv : U.val⁻¹ * U.val = 1 :=
+    Matrix.nonsing_inv_mul (A := U.val) (Matrix.isUnits_det_units U)
+  rw [h, mul_assoc, hInv, mul_one]
 
 end MathlibExt.LinearAlgebra.Matrix.RealJordanForm

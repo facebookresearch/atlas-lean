@@ -8,19 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Batteries.Util.ProofWanted
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import MathlibExt.LinearAlgebra.Matrix.JordanNormalForm
-import MathlibExt.LinearAlgebra.Matrix.RealJordanForm
+public import Batteries.Util.ProofWanted
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import MathlibExt.LinearAlgebra.Matrix.RealJordanForm
 
 /-! # Real Jordan canonical form -/
+
+@[expose] public section
 
 namespace WantedExt.LinearAlgebra.RealJordanFormWanted
 
 open MathlibExt.LinearAlgebra.Matrix.JordanNormalFormWanted (jordanBlock)
-open MathlibExt.LinearAlgebra.Matrix.RealJordanForm (realJordanBlock)
+open MathlibExt.LinearAlgebra.Matrix.RealJordanForm (IsComplexForm realJordanBlock)
 
 /-- Data for one block in a real Jordan form, including the length of its chain. -/
 inductive Block
@@ -52,27 +52,6 @@ def IsRealForm {n r : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (blocks : Fin r → 
     ∃ (e : (Σ i, (blocks i).Index) ≃ Fin n) (P : (Matrix (Fin n) (Fin n) ℝ)ˣ),
       A * P.val = P.val * Matrix.reindex e e (Matrix.blockDiagonal' fun i => (blocks i).matrix)
 
-/-- A complex Jordan form of the complexification, with strictly positive block sizes. -/
-def IsComplexForm {n r : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (size : Fin r → ℕ)
-    (root : Fin r → ℂ) : Prop :=
-  (∀ i, 0 < size i) ∧
-    ∃ (e : (Σ i, Fin (size i)) ≃ Fin n) (P : (Matrix (Fin n) (Fin n) ℂ)ˣ),
-      A.map Complex.ofRealHom * P.val =
-        P.val * Matrix.reindex e e (Matrix.blockDiagonal' fun i => jordanBlock (size i) (root i))
-
-/-- The complex witnesses used to compare block multiplicities exist by the ordinary
-Jordan theorem over the algebraically closed field `ℂ`. -/
-theorem exists_complexForm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
-    ∃ (r : ℕ) (size : Fin r → ℕ) (root : Fin r → ℂ), IsComplexForm A size root := by
-  obtain ⟨r, size, root, P, e, hsize, hP, h⟩ :=
-    MathlibExt.LinearAlgebra.Matrix.JordanNormalFormWanted.exists_jordan_normal_form_of_splits
-      (A.map Complex.ofRealHom) (IsAlgClosed.splits _)
-  obtain ⟨U, rfl⟩ := hP
-  refine ⟨r, size, root, hsize, e, U, ?_⟩
-  have hInv : U.val⁻¹ * U.val = 1 :=
-    Matrix.nonsing_inv_mul (A := U.val) (Matrix.isUnits_det_units U)
-  rw [h, mul_assoc, hInv, mul_one]
-
 /-- Multiplicity of an exact block in a finite family. -/
 noncomputable def multiplicity {r : ℕ} (blocks : Fin r → Block) (B : Block) : ℕ := by
   classical
@@ -97,7 +76,7 @@ block at each of the two conjugate roots for every real conjugate-pair block.
 
 Source: J. Labute, *The real Jordan canonical form and the rational canonical form*,
 MATH 251, the theorem on the real Jordan canonical form. -/
-theorem_wanted real_jordan_form {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
+public theorem_wanted real_jordan_form {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
     (∃ (r : ℕ) (blocks : Fin r → Block), IsRealForm A blocks) ∧
     ∀ {r : ℕ} (blocks : Fin r → Block), IsRealForm A blocks →
       (∀ (a : ℝ) (k : ℕ), 0 < k →
@@ -121,7 +100,7 @@ extending scalars to `ℂ` are already similar over `ℝ`.
 
 Source: J. Labute, *The real Jordan canonical form and the rational canonical form*,
 MATH 251, Corollary 1. -/
-theorem_wanted real_similarity_of_complex_similarity {n : ℕ}
+public theorem_wanted real_similarity_of_complex_similarity {n : ℕ}
     (A B : Matrix (Fin n) (Fin n) ℝ)
     (h : ∃ P : (Matrix (Fin n) (Fin n) ℂ)ˣ,
       A.map Complex.ofRealHom * P.val = P.val * B.map Complex.ofRealHom) :
