@@ -932,4 +932,65 @@ theorem nodeAt_unique [DecidableEq α] (A : Fin R → Fin C → α) {p : List (S
     (hu : NodeAt A p u) (hv : NodeAt A p v) : u = v :=
   site_unique (RadixTrie.Valid.buildFrom (inputs A)) [] p u v hu hv
 
+private theorem shrink (A : Fin R → Fin C → α) {x y : Rectangle R} (hy : Coherent A y)
+    (hc : 2 ≤ x.rowIds.card) (hs : x.rowIds ⊆ y.rowIds) (hp : x.first < x.stop)
+    (hl : y.first ≤ x.first) (hr : x.stop ≤ y.stop) : Coherent A x :=
+  ⟨hc, hp, hr.trans hy.2.2.1, fun i hi j hj k lo up =>
+    hy.2.2.2 i (hs hi) j (hs hj) k (hl.trans lo) (up.trans_le hr)⟩
+
+/-- For a finite matrix, global maximality of a positive-width coherent rectangle with at
+least two rows is equivalent to forbidding three single steps: adding a missing row,
+adding the preceding column if it exists, and adding the next column. Coherence itself
+requires that the enlarged interval remain in bounds. -/
+theorem maximal_iff_no_step (A : Fin R → Fin C → α) (x : Rectangle R) :
+    Maximal A x ↔ Coherent A x ∧
+      (∀ i ∉ x.rowIds, ¬ Coherent A {x with rowIds := insert i x.rowIds}) ∧
+      (0 < x.first → ¬ Coherent A {x with first := x.first - 1}) ∧
+      ¬ Coherent A {x with stop := x.stop + 1} := by
+  constructor
+  · rintro ⟨hc, h⟩
+    refine ⟨hc, ?_, ?_, ?_⟩
+    · intro i hi hy
+      have eq := congrArg Rectangle.rowIds (h _ hy (Finset.subset_insert ..) le_rfl le_rfl)
+      exact hi (eq ▸ Finset.mem_insert_self i x.rowIds)
+    · intro hp hy
+      have eq := congrArg Rectangle.first (h _ hy (by rfl) (Nat.sub_le ..) le_rfl)
+      change x.first - 1 = x.first at eq
+      omega
+    · intro hy
+      have eq := congrArg Rectangle.stop (h _ hy (by rfl) le_rfl (Nat.le_succ _))
+      change x.stop + 1 = x.stop at eq
+      omega
+  · rintro ⟨hc, rowsMax, leftMax, rightMax⟩
+    refine ⟨hc, fun y hy hs hl hr => ?_⟩
+    have eq : y.rowIds = x.rowIds := by
+      refine Finset.Subset.antisymm (fun i hi => ?_) hs
+      by_contra hn
+      exact rowsMax i hn (shrink A hy (hc.1.trans (Finset.card_le_card (Finset.subset_insert ..)))
+        (Finset.insert_subset hi hs) hc.2.1 hl hr)
+    have lo : y.first = x.first := by
+      by_contra hn
+      apply leftMax (by omega)
+      apply shrink A (x := {x with first := x.first - 1}) hy hc.1 hs _ _ hr
+      · change x.first - 1 < x.stop
+        exact (Nat.sub_le ..).trans_lt hc.2.1
+      · change y.first ≤ x.first - 1
+        omega
+    have up : y.stop = x.stop := by
+      by_contra hn
+      exact rightMax (shrink A hy hc.1 hs (hc.2.1.trans (Nat.lt_succ_self _)) hl
+        (by change x.stop + 1 ≤ y.stop; omega))
+    cases x
+    cases y
+    simp_all
+
+/-- For an incoming one-symbol link between two nonroot matrix-trie branches, equal leaf
+counts are equivalent to equal original row-ID sets on the decoded rectangles. -/
+theorem link_leaf_count_eq_iff [DecidableEq α] (A : Fin R → Fin C → α)
+    {u p : List (Symbol R α)} (hp : p ∈ branchLabels A) (h : SuffixLink A u p) :
+    (leaves A u).card = (leaves A p).card ↔ (decode A u).rowIds = (decode A p).rowIds := by
+  change _ ↔ rows A u = rows A p
+  rw [← row_count A hp, ← row_count A h.1]
+  exact ⟨fun e => Finset.eq_of_subset_of_card_le (link_rows A hp h) e.ge, congrArg Finset.card⟩
+
 end Cslib.Bioinformatics.CCC
