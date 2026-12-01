@@ -26,4 +26,4 @@ Conformal and univalent maps: Riemann mapping, Koebe and Bloch theorems, Schwarz
 
 - [Circle-domain uniformization](circle-domain-uniformization.md)
 - [Circle-domain rigidity from a removable source boundary](removable-circle-domain-rigidity.md)
-- [Integral means and integrability of univalent functions](integral-means-and-integrability/README.md)
+- [Integral means and integrability](integral-means-and-integrability/README.md)
