@@ -40,6 +40,7 @@ public import MathlibExt.Combinatorics.Words.RelativePositionRuns
 public import MathlibExt.Combinatorics.Words.FibonacciSwitch
 public import MathlibExt.Combinatorics.Words.SubstitutionImageFrequency
 public import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
+public import MathlibExt.Combinatorics.Words.LetterFrequencyEquivalences
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -166,24 +167,6 @@ public theorem_wanted limsup_liminf_letterCount_div {w : ℕ → Bool} (hw : Bot
       liminf (fun m : ℕ => (letterCount w α m : ℝ) / m) atTop =
         liminf (fun n : ℕ => (n : ℝ) / letterPosition w α n) atTop
 
-open Filter Topology in
-/-- **Letter frequencies and the growth of the position functions.** Let $w$ be an infinite
-binary word over the letters $a$ and $b$ in which both letters occur infinitely often, and let
-$0 < d < 1$. For a letter $\alpha$, let $\#_\alpha(m)$ be the number of letters $\alpha$ among the
-first $m$ letters of $w$, and let $p_\alpha(n)$ be the position (counting from $0$) of the $n$-th
-occurrence of $\alpha$ in $w$. Then the following are equivalent: $\#_b(m)/m \to d$ as
-$m \to \infty$; $\#_a(m)/m \to 1 - d$; $p_b(n)/n \to 1/d$ as $n \to \infty$;
-$p_a(n)/n \to 1/(1 - d)$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 30
-(`jis-2025-25.1.5-thm-30`). -/
-public theorem_wanted letter_frequency_tfae {w : ℕ → Bool} (hw : BothLettersInfinite w) {d : ℝ}
-    (hd₀ : 0 < d) (hd₁ : d < 1) :
-    [Tendsto (fun m : ℕ => (letterCount w false m : ℝ) / m) atTop (𝓝 d),
-      Tendsto (fun m : ℕ => (letterCount w true m : ℝ) / m) atTop (𝓝 (1 - d)),
-      Tendsto (fun n : ℕ => (letterPosition w false n : ℝ) / n) atTop (𝓝 (1 / d)),
-      Tendsto (fun n : ℕ => (letterPosition w true n : ℝ) / n) atTop (𝓝 (1 / (1 - d)))].TFAE
 
 open Filter Topology in
 /-- **The frequency of $b$ from the growth of the relative position.** Let $w$ be an infinite
