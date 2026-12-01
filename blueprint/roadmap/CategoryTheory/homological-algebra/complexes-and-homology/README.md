@@ -72,4 +72,9 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Totalization on the actual diagrams with totals](totalization-on-the-actual-diagrams-with-totals/README.md)
 - [Transporting bicomplex models through totalization and homology](transporting-bicomplex-models-through-totalizati/README.md)
 - [Functors preserving homology](functors-preserving-homology/README.md)
-- [Homology theories: models, operations, and comparison](homology-theories-program/README.md)
+
+- [Derived balanced tensor hom](derived-balanced-tensor-hom.md)
+- [Balanced tensor complex](balanced-tensor-complex.md)
+
+- [Derived Hochschild homology, Morita invariance, and excision](derived-hochschild-morita-excision.md)
+- [Shuffle operations, Hodge pieces, and Harrison comparison](shuffle-hodge-harrison-methods.md)
