@@ -1,13 +1,13 @@
 
 # Stole–Zwiebel wage equation
 
-A firm with $n > 0$ workers, aggregate state $p > 0$ and idiosyncratic productivity $x > 0$ produces $p x F(n)$, where $F \colon (0, \infty) \to \mathbb R$ is differentiable. Hiring goes through vacancies that cost $c \ge 0$ each and are filled with probability $q \in (0, 1)$; unemployed workers find a job with probability $f \in [0, 1]$ and have flow value $b$; workers' bargaining power is $\eta \in (0, 1]$. Wages are set by Stole–Zwiebel bargaining, Nash bargaining over the marginal surplus with each worker treated as marginal.
+A firm with $n > 0$ workers, aggregate state $p > 0$ and idiosyncratic productivity $x > 0$ produces $p x F(n)$, where $F \colon (0, \infty) \to \mathbb R$ is differentiable. Hiring goes through vacancies that cost $c \ge 0$ each and are filled with probability $q \in (0, 1)$; unemployed workers find a job with probability $f \in [0, 1]$ and have flow value $b$; the discount factor is $\beta \in (0, 1)$, and workers' bargaining power is $\eta \in (0, 1]$. Wages are set by Stole–Zwiebel bargaining, Nash bargaining over the marginal surplus with each worker treated as marginal.
 
 A differentiable wage schedule $w \colon (0, \infty) \to \mathbb R$, $n \mapsto w(n)$, for given $(p, x)$ *solves the Stole–Zwiebel wage equation* if
 
-$$w(n) = \eta \Bigl[ p x F'(n) - w'(n)\, n + f \frac{c}{q} \Bigr] + (1 - \eta)\, b \quad \text{for all } n > 0,$$
+$$w(n) = \eta \Bigl[ p x F'(n) - w'(n)\, n + \beta f \frac{c}{q} \Bigr] + (1 - \eta)\, b \quad \text{for all } n > 0,$$
 
-and it satisfies the *boundary condition* $\lim_{n \to 0^+} w(n)\, n = 0$, that is, the wage bill does not explode as employment shrinks to zero.
+and it satisfies the *boundary condition* $\lim_{n \to 0^+} w(n)\, n = 0$ on the wage bill.
 
 ## Depends on
 

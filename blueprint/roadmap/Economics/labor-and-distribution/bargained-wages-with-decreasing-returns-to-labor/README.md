@@ -1,11 +1,11 @@
 
 # Bargained wages with decreasing returns to labor
 
-When a firm with decreasing returns bargains with each worker as if that worker were marginal (Stole–Zwiebel bargaining), the wage solves a first-order linear differential equation in firm size; with Cobb–Douglas production and a wage bill that stays bounded as employment shrinks, Elsby and Michaels's closed-form wage is its only solution.
+Elsby and Michaels write the Stole–Zwiebel wage of a firm with decreasing returns as a first-order linear differential equation in firm size; with Cobb–Douglas production and a wage bill that tends to zero as employment shrinks, their closed-form wage is its only solution.
 
 ## Idea
 
-With diminishing marginal product, a breakdown with one worker raises the marginal product, and hence the wage, of the others, so each worker's bargain depends on firm size and the wage satisfies $w = \eta [p x F'(n) - w'(n) n + f c/q] + (1 - \eta) b$. The equation is linear in $w$: the homogeneous solutions are multiples of $n^{-1/\eta}$, whose wage bill $n^{1 - 1/\eta}$ explodes as $n \to 0$, so the boundary condition removes them. For $F(n) = n^{\alpha}$ a power-function ansatz then gives the unique solution, in which decreasing returns ($\alpha < 1$) make the wage fall with firm size. The source's derivation of the differential equation from the bargaining game, and its characterization of the optimal hiring and firing policy, are not stated here.
+The Stole–Zwiebel wage equation $w = \eta [p x F'(n) - w'(n) n + \beta f c/q] + (1 - \eta) b$ is linear in $w$. Its homogeneous solutions are the multiples $K n^{-1/\eta}$, whose wage bill $K n^{1 - 1/\eta}$ does not tend to zero as $n \to 0^+$ unless $K = 0$, so the boundary condition removes them. For $F(n) = n^{\alpha}$ a power-function ansatz then gives the unique solution. The source derives the differential equation from the bargaining game (its Proposition 1, under its Assumption 1 and using its Proposition 2) and characterizes the optimal hiring and firing policy (its Proposition 2); those results are not stated here.
 
 ## Statements
 
