@@ -104,3 +104,39 @@ example : (nondecreasingDyckSubwordTotal [U, D, D] 3 : ℤ) =
       nondecreasingDyckSubwordTotal [U, D, D] 1 + 1 +
       nondecreasingDyckLastPeakCount 2 1 - nondecreasingDyckLastPeakCount 1 1 at h
   simpa only [hl₂, hl₁, Nat.cast_one, add_sub_cancel_right] using h
+
+-- The first two down steps do not mark; the third and fourth mark overlapping triples.
+example : dyckSubwordCount [D, D, D] [U, D] = 0 ∧
+    dyckSubwordCount [D, D, D] [U, U, D, D] = 0 ∧
+    dyckSubwordCount [D, D, D] [U, U, U, D, D, D] = 1 ∧
+    dyckSubwordCount [D, D, D] [U, U, U, U, D, D, D, D] = 2 := by decide
+
+-- An intervening up step keeps the two descents separate.
+example : dyckSubwordCount [D, D, D] [U, U, U, D, D, D, U, U, D, D] = 1 := by decide
+
+private theorem dddCoeff (n k : ℕ) (hn : n ≠ 0) :
+    (PowerSeries.coeff n (nondecreasingDyckSubwordBivariateGF [D, D, D])).coeff k =
+      (((nondecreasingDyckWords n).filter fun p =>
+        k = dyckSubwordCount [D, D, D] p.val.toList).card : ℤ) := by
+  simp [nondecreasingDyckSubwordBivariateGF, hn, Polynomial.coeff_X_pow]
+
+-- The semilength-four marking polynomial is 8 + 4y + y², not just a count of paths.
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, D, D])).coeff 0 = 8 := by
+  rw [dddCoeff 4 0 (by decide)]
+  decide +kernel
+
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, D, D])).coeff 1 = 4 := by
+  rw [dddCoeff 4 1 (by decide)]
+  decide +kernel
+
+example : (PowerSeries.coeff 4 (nondecreasingDyckSubwordBivariateGF [D, D, D])).coeff 2 = 1 := by
+  rw [dddCoeff 4 2 (by decide)]
+  decide +kernel
+
+-- Check the last inhomogeneous coefficient and the first homogeneous term.
+example : nondecreasingDyckSubwordTotal [D, D, D] 6 = 97 := by decide +kernel
+
+example : nondecreasingDyckSubwordTotal [D, D, D] 7 = 333 := by
+  have h := nondecreasingDyck_subword_DDD.2.2 7 (by decide)
+  norm_num [Nat.fib, lucasNumber] at h
+  omega
