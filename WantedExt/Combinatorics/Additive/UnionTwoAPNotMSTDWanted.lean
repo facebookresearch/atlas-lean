@@ -48,21 +48,6 @@ open Pointwise
 
 @[expose] public section
 
-/-- **The union of two separated arithmetic progressions is not an MSTD set.** For real numbers
-$x, d$ and a natural number $m$, write $J(x, m, d) = \{x + i d : i = 0, 1, \ldots, m\}$. Let
-$a, b, d_1, d_2$ be real numbers with $d_1 > 0$ and $d_2 > 0$, and let $m_1, m_2$ be natural
-numbers with $a + m_1 d_1 < b$, so that the largest element of $J(a, m_1, d_1)$ is less than the
-smallest element of $J(b, m_2, d_2)$. Then $J(a, m_1, d_1) \cup J(b, m_2, d_2)$ is not an MSTD
-set.
-
-Source: Manish Kumar, Mohan, and Ram Krishna Pandey, *The Union of Two Arithmetic Progressions
-with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58, Theorem 1
-(`integers-2026-A58-thm-1`). -/
-public theorem_wanted not_isMSTDSet_union_two_ap (a b d₁ d₂ : ℝ) (m₁ m₂ : ℕ) (hd₁ : 0 < d₁)
-    (hd₂ : 0 < d₂)
-    (hlt : a + m₁ * d₁ < b) :
-    ¬ IsMSTDSet (realAPSet a m₁ d₁ ∪ realAPSet b m₂ d₂)
-
 /-- **An interval and a later rational-step progression with no integer term are not MSTD.** Let
 $n \ge 3$ and $m$ be natural numbers, let $x > n - 1$ be a real number that is not a natural
 number, and let $d = s + p/q$, where $s, p, q$ are natural numbers with $0 < p < q$ and
