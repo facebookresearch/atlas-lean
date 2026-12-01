@@ -58,6 +58,29 @@ example (s : RankedTerm.Substitution arity) :
   RankedTerm.remainingArity_subst (fun x ↦ RankedTerm.remainingArity_encode (s x))
     (RankedTerm.remainingArity_encode (firstArg (.var 0)))
 
+/-- Decode a raw partial spine and substitute into the resulting ranked syntax. -/
+example :
+    (RankedTerm.decode arity (n := 1) (.node (.const .binary) (.var 0)) (by rfl)).subst
+      (fun x ↦ if x = 0 then atom else .var x) = firstArg atom := by
+  rfl
+
+/-- Different equations may have different ranks, as long as each pair agrees. -/
+example : RankedTerm.ArityCompatible arity
+    [(atom.encode, atom.encode), ((firstArg atom).encode, (firstArg atom).encode)] := by
+  intro e he
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl
+  · exact ⟨0, rfl, rfl⟩
+  · exact ⟨1, rfl, rfl⟩
+
+/-- Within a single equation, a full term and a partial spine do not agree in rank. -/
+example : ¬ RankedTerm.ArityCompatible arity [(atom.encode, (firstArg atom).encode)] := by
+  intro h
+  obtain ⟨n, hl, hr⟩ := h _ (List.mem_singleton_self _)
+  have h₀ : 0 = n := Option.some.inj hl
+  have h₁ : 1 = n := Option.some.inj hr
+  exact Nat.zero_ne_one (h₀.trans h₁.symm)
+
 private def decomposed : RankedTerm.System arity :=
   [(pair (.var 0) (call (.var 1)), pair atom (call (.var 0)))]
 
