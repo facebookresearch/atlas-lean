@@ -55,6 +55,6 @@ example {f : (Fin 2 → ℂ) → ℂ} (hf : Differentiable ℂ f)
 -- Negative degree: a continuous `f` with `f (c • z) = c⁻¹ * f z` vanishes.
 example {f : (Fin 2 → ℂ) → ℂ} (hf : Continuous f)
     (hhom : ∀ c : ℂ, c ≠ 0 → ∀ z, f (c • z) = c ^ (-1 : ℤ) * f z) : f = 0 :=
-  hf.eq_zero_of_forall_smul_eq_zpow_mul (by norm_num) hhom
+  hf.eq_zero_of_forall_smul_eq_zpow_mul_of_neg (by norm_num) hhom
 
 end MathlibExtTest.Analysis.Complex.HomogeneousEntire
