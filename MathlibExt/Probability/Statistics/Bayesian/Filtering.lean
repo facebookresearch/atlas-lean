@@ -29,7 +29,7 @@ history and the current state. Its factorizations identify the prediction and up
 as versions of the conditional laws. The Gaussian specialization is not formalized here.
 
 Reference: S. Särkkä, *Bayesian Filtering and Smoothing*, Cambridge University Press,
-2013, §§4.1–4.2, Definition 4.1, Properties 4.1–4.2 and Theorem 4.1 (equations (4.10)–(4.13)).
+2013, §§4.1–4.2, Definition 4.1, Properties 4.1–4.2, and Theorem 4.1 (equations (4.11)–(4.13)).
 -/
 
 @[expose] public section
@@ -50,8 +50,9 @@ theorem measurable_prediction (prior : Measure X) [SFinite prior] {d : X → Y �
     (hd : Measurable (Function.uncurry d)) : Measurable (prediction prior d) :=
   hd.lintegral_prod_left
 
-/-- **Prediction equation.** The composition of the prior and a kernel specified by a
-transition density has density `prediction prior d` with respect to the target measure. -/
+/-- **Prediction equation.** If `d` is jointly measurable, composing `prior` with the kernel
+having transition density `d` relative to `ν` yields a law with density `prediction prior d`
+relative to `ν`. The prior and reference measures are s-finite. -/
 theorem comp_withDensity_eq_prediction (prior : Measure X) [SFinite prior]
     (ν : Measure Y) [SFinite ν] {d : X → Y → ℝ≥0∞}
     (hd : Measurable (Function.uncurry d)) :
@@ -62,7 +63,8 @@ theorem comp_withDensity_eq_prediction (prior : Measure X) [SFinite prior]
   exact lintegral_lintegral_swap hd.aemeasurable
 
 omit [MeasurableSpace Y] in
-/-- Prediction written against a fixed reference measure instead of against the prior law. -/
+/-- For a fixed `y`, if `p` and the transition column `x ↦ d x y` are measurable, the
+prediction from `μ.withDensity p` is the integral of `x ↦ p x * d x y` against `μ`. -/
 theorem prediction_withDensity (μ : Measure X) {p : X → ℝ≥0∞} (hp : Measurable p)
     {d : X → Y → ℝ≥0∞} (y : Y) (hd : Measurable (fun x => d x y)) :
     prediction (μ.withDensity p) d y = ∫⁻ x, p x * d x y ∂μ := by
@@ -162,7 +164,7 @@ noncomputable def updatedLaw (n : ℕ) (predicted : Measure X) (y : Y) : Measure
   (M.evidence n predicted y)⁻¹ • M.weightedUpdate n predicted y
 
 omit [SFinite μ] [SFinite ν] in
-/-- A well-defined update has probability mass one. -/
+/-- If the evidence is nonzero and finite, the updated measure has mass one. -/
 theorem isProbabilityMeasure_updatedLaw (n : ℕ) (predicted : Measure X) (y : Y)
     (h₀ : M.evidence n predicted y ≠ 0) (hfin : M.evidence n predicted y ≠ ⊤) :
     IsProbabilityMeasure (M.updatedLaw n predicted y) := by
@@ -171,15 +173,16 @@ theorem isProbabilityMeasure_updatedLaw (n : ℕ) (predicted : Measure X) (y : Y
   exact ENNReal.inv_mul_cancel h₀ hfin
 
 omit [SFinite μ] [SFinite ν] in
-/-- The evidence density integrates the likelihood times the predictive density. -/
+/-- If the predictive law has measurable density `p`, the evidence at `y` is the
+integral of `p` times the likelihood of `y` against the state reference measure. -/
 theorem evidence_withDensity (n : ℕ) {p : X → ℝ≥0∞} (hp : Measurable p) (y : Y) :
     M.evidence n (μ.withDensity p) y = ∫⁻ x, p x * M.observation n x y ∂μ :=
   prediction_withDensity μ hp y (Measurable.of_uncurry_right (M.observation_measurable n))
 
 omit [SFinite μ] [SFinite ν] in
-/-- **Update equation.** For a prediction with density `p`, the updated measure has density
-`p` times the likelihood times the inverse evidence, using totalized `ℝ≥0∞` operations.
-This is a normalized probability density when the evidence is finite and nonzero. -/
+/-- **Update equation.** For a prediction with measurable density `p`, the updated measure
+has density `p` times the likelihood times the inverse evidence, using totalized `ℝ≥0∞`
+operations. This is a normalized probability density when the evidence is finite and nonzero. -/
 theorem updatedLaw_withDensity (n : ℕ) {p : X → ℝ≥0∞} (hp : Measurable p) (y : Y) :
     M.updatedLaw n (μ.withDensity p) y = μ.withDensity (fun x =>
       (M.evidence n (μ.withDensity p) y)⁻¹ * (p x * M.observation n x y)) := by
@@ -208,9 +211,10 @@ theorem joint_apply_prod_eq_lintegral_weightedUpdate (n : ℕ) (predicted : Meas
   exact lintegral_lintegral_swap (M.observation_measurable n).aemeasurable
 
 omit [SFinite μ] in
-/-- **Bayesian conditioning.** On a measurable rectangle the joint law of the next state
-and its observation integrates the normalized state updates against the observation law.
-Zero-evidence observations contribute no mass; infinite evidence is reference-null. -/
+/-- **Bayesian conditioning.** For a finite predicted measure, the joint law of the next
+state and its observation on a measurable rectangle integrates the normalized state updates
+against the observation law. Zero-evidence observations contribute no mass, and infinite
+evidence occurs only on a reference-null set. -/
 theorem joint_apply_prod_eq_lintegral_updatedLaw (n : ℕ) (predicted : Measure X)
     [IsFiniteMeasure predicted] {U : Set X} {V : Set Y}
     (hU : MeasurableSet U) (hV : MeasurableSet V) :
@@ -374,8 +378,10 @@ theorem advanceState_compProd (n : ℕ) (ρ : Measure H) (κ : Kernel H X)
 
 end HistoryKernels
 
-/-- Iteration of prediction and conditioning, starting at the prior. Observation `n`
-updates state `n + 1`. No conditional-law identification for the full history is asserted. -/
+/-- Iterate prediction and update from the prior. Observation `n` updates state `n + 1`.
+At the prefix `History.ofSequence observed n`, this is the kernel row in
+`filterKernel_ofSequence`; `jointHistory_eq_compProd` identifies that kernel as a version
+of the conditional law given the first `n` observations. -/
 noncomputable def filteringLaw (observed : ℕ → Y) (n : ℕ) : Measure X :=
   Nat.rec M.priorLaw (fun k law => M.updatedLaw k (M.predictedLaw k law) (observed k)) n
 
