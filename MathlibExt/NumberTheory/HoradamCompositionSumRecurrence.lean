@@ -59,7 +59,9 @@ Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Clas
 Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 2. -/
 public theorem toeplitzHessenberg_det_generatingFunction {K : Type*} [Field K]
     (a : ℕ → K) (ha0 : a 0 ≠ 0) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else toeplitzHessenbergDet a n) *
+    PowerSeries.mk (fun n => if n = 0 then 0 else
+        Matrix.det (fun i j : Fin n =>
+          if (j : ℕ) ≤ (i : ℕ) + 1 then a ((i : ℕ) + 1 - (j : ℕ)) else 0)) *
       (1 + PowerSeries.C (a 0)⁻¹ *
         PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i)) =
     -(PowerSeries.C (a 0)⁻¹ *
