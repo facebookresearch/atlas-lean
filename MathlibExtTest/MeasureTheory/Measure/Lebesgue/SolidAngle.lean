@@ -56,7 +56,7 @@ example {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimen
     solidAngle (Kᗮ.orthogonalProjectionOnto ⁻¹' W) = solidAngle W :=
   solidAngle_productCone hW hc
 
--- The positive half-line is a cone at the origin.
+-- The nonnegative half-line is a cone at the origin.
 example : IsConeAtOrigin (Set.Ici (0 : ℝ)) := fun t ht v => by
   simp only [Set.mem_Ici, smul_eq_mul]
   exact ⟨fun h => nonneg_of_mul_nonneg_right (by linarith) ht, fun h => mul_nonneg ht.le h⟩
