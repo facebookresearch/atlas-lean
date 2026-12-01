@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/SquareWeightedDavenportOddSquareLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0948d071a372c7fbea8cf69dc06ab91ee2a786b6224a1ccc23b70914bb513ec1", "rationale": "Move and prove the odd-square square-weighted Davenport lower bound from SquareWeightedZeroSumWanted (Paul and Paul, Theorem 26), using the public zmodWeightReps and mem_zmodWeightReps API. Also: Document and expose the existing two descent lemmas for reuse in the four-term obstruction."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Additive/SquareWeightedFourTermPattern.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5ac62aec5e4e83a056b21ca5d0a2bf74321bddf5750addc1c11e1ce62a1ebb11", "rationale": "Move and prove the statement and docstring of the four-term square-weighted obstruction (Lemma 25) from the wanted module."}
+  ]
+}
