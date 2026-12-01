@@ -325,12 +325,6 @@ public noncomputable def zeckAdicTruncVariation (r k : ℕ) (x : ℕ → Bool) :
   ∑ i ∈ Finset.Icc 2 k, ((zeckOdometer^[r] x i).toNat : ℤ) -
     ∑ i ∈ Finset.Icc 2 k, ((x i).toNat : ℤ)
 
-/-- **The truncated variation below digit two is zero.** For any shift $r$ and binary sequence
-$x$, the truncation of order $1$ contains no digits, so $\Delta_1^{(r)}(x)=0$. -/
-public theorem zeckAdicTruncVariation_order_one (r : ℕ) (x : ℕ → Bool) :
-    zeckAdicTruncVariation r 1 x = 0 := by
-  simp [zeckAdicTruncVariation]
-
 /-- **Change of the truncated variation at the next digit.** Let $r \in \mathbb{N}$, $k \ge 1$,
 let $x$ be a binary sequence, and let $T$ be the Zeckendorf odometer. Then
 $\Delta_{k+1}^{(r)}(x) = \Delta_k^{(r)}(x) + (T^r x)_{k+1} - x_{k+1}$, where each digit is
