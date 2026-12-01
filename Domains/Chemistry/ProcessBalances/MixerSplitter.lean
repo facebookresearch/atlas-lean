@@ -26,10 +26,16 @@ open scoped BigOperators
 
 namespace Domains.Chemistry.ProcessBalances.MixerSplitter
 
-/-- The ideal mixer adds species flows. Its positive-total outlet has component
-fractions given by the convex combination of positive-flow inlets, with weights
-proportional to their totals. A nonselective splitter conserves the inlet species
-flows and preserves composition at every positive-flow outlet.
+/-- Consider finitely many species, mixer inlets, and splitter outlets. Assume the
+inlet and feed species flows are nonnegative. For a stream with positive total flow,
+its composition is its species flow vector divided by its total.
+
+The ideal mixer's outlet is the sum of its inlets. If the outlet total is positive,
+its composition is a convex combination of the compositions of the positive-flow
+inlets, weighted by their shares of that total. A nonselective splitter assigns each
+outlet its nonnegative split fraction times the feed, with the fractions summing to one.
+The outlet species flows sum to the feed species flows. Each outlet with positive total
+flow has the feed's composition, and the feed total is then also positive.
 
 Source for the splitter balances: *Introduction to Chemical Engineering Processes*,
 Wikibooks, [How to Analyze a Recycle System](https://en.wikibooks.org/wiki/Introduction_to_Chemical_Engineering_Processes/How_to_Analyze_a_Recycle_System). -/
