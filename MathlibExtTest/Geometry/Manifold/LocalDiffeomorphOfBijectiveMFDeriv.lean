@@ -106,7 +106,7 @@ example : IsLocalDiffeomorph 𝓘(ℝ) 𝓘(ℝ) (∞ : ℕ∞ω) (fun t : ℝ �
 -- Edge case, exercising the converse direction of the characterisation: `t ↦ t³` is smooth but
 -- its derivative vanishes at `0`, so it is not a local diffeomorphism there.
 example : ¬ IsLocalDiffeomorphAt 𝓘(ℝ) 𝓘(ℝ) (∞ : ℕ∞ω) (fun t : ℝ ↦ t ^ 3) 0 := by
-  rw [isLocalDiffeomorphAt_iff_isInvertible_mfderiv (by simp)]
+  rw [isLocalDiffeomorphAt_iff_eventually_contMDiffAt_and_isInvertible_mfderiv (by simp)]
   rintro ⟨-, A, hA⟩
   have h0 : mfderiv 𝓘(ℝ) 𝓘(ℝ) (fun t : ℝ ↦ t ^ 3) 0 = 0 := by
     rw [mfderiv_eq_fderiv, (hasDerivAt_pow 3 (0 : ℝ)).hasFDerivAt.fderiv]
