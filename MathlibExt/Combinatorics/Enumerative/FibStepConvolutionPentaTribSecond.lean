@@ -28,13 +28,13 @@ formal power series identity by clearing the two denominators, then take the coe
   (second identity), p. 13, <https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.html>.
   The proof here uses the generating functions from Section 1, p. 2, directly, not the
   alternating sum formula cited in the paper's proof.
-* The Lean proof uses `FibStepGF.fibStepGF_denom` and `FibStepGF.coeff_shift` from
-  `FibStepConvolution`.
+* The Lean proof uses `one_sub_sum_X_pow_mul_fibStepGF` and `coeff_X_pow_mul_fibStepGF`
+  from `FibStepConvolution`.
 -/
 
 namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
-open PowerSeries FibStepGF
+open PowerSeries
 
 private lemma penta_trib_series :
     X ^ 7 * (C 2 * (fibStepGF 5 * fibStepGF 3)) =
@@ -45,13 +45,13 @@ private lemma penta_trib_series :
   let d₃ := 1 - x - x ^ 2 - x ^ 3
   let d₅ := d₃ - x ^ 4 - x ^ 5
   have h₃ : d₃ * fibStepGF 3 = x := by
-    have h := fibStepGF_denom 3
+    have h := one_sub_sum_X_pow_mul_fibStepGF 3
     rw [show Finset.Icc 1 3 = {1, 2, 3} by decide] at h
     convert h using 2
     simp [d₃, x]
     ring
   have h₅ : d₅ * fibStepGF 5 = x := by
-    have h := fibStepGF_denom 5
+    have h := one_sub_sum_X_pow_mul_fibStepGF 5
     rw [show Finset.Icc 1 5 = {1, 2, 3, 4, 5} by decide] at h
     convert h using 2
     simp [d₅, d₃, x]
@@ -96,8 +96,8 @@ public theorem two_mul_sum_penta_mul_trib' (n : ℕ) :
   have hzero : coeff (n + 7) ((X : PowerSeries ℚ) - X ^ 2 + X ^ 3) = 0 := by
     simp [coeff_X, coeff_X_pow, show n + 7 ≠ 1 by omega, show n + 7 ≠ 2 by omega,
       show n + 7 ≠ 3 by omega]
-  simp only [map_add, map_sub, map_neg, coeff_C_mul, coeff_succ_X_mul, coeff_shift,
-    hzero, add_zero] at h
+  simp only [map_add, map_sub, map_neg, coeff_C_mul, coeff_succ_X_mul,
+    coeff_X_pow_mul_fibStepGF, hzero, add_zero] at h
   simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, fibStepGF, coeff_mk] at h
   exact_mod_cast h
 

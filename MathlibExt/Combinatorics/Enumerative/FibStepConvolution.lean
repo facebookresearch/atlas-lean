@@ -186,12 +186,10 @@ theorem two_mul_sum_neg_one_pow_trib (n : ℕ) :
 
 open PowerSeries
 
-namespace FibStepGF
-
 /-- **Coefficient of a shifted Fibonacci step generating function.** For natural numbers
-`m`, `j` and `n`, the coefficient at `n` of $X^j F^{(m)}(X)$ is $F^{(m)}_{n-j}$.
-When `n < j`, the natural subtraction gives index zero, whose value is zero. -/
-lemma coeff_shift (m j n : ℕ) :
+`m`, `j` and `n`, the coefficient of $X^n$ in $X^j F^{(m)}(X)$ is the Fibonacci $m$-step
+number at index `n - j`, viewed in $\mathbb{Q}$. When `n < j`, this is zero. -/
+lemma coeff_X_pow_mul_fibStepGF (m j n : ℕ) :
     coeff n (X ^ j * fibStepGF m) = (fibStep m (n - j) : ℚ) := by
   rw [coeff_X_pow_mul']
   split_ifs with hj
@@ -199,12 +197,12 @@ lemma coeff_shift (m j n : ℕ) :
   · rw [Nat.sub_eq_zero_of_le (by omega)]
     rfl
 
-/-- **Denominator of the Fibonacci step generating function.** For every natural number `m`,
+/-- **Clearing the Fibonacci step generating-function denominator.** For every natural number `m`,
 multiplying the Fibonacci $m$-step generating function by $1 - \sum_{j=1}^m X^j$ gives $X$. -/
-lemma fibStepGF_denom (m : ℕ) :
+lemma one_sub_sum_X_pow_mul_fibStepGF (m : ℕ) :
     (1 - ∑ j ∈ Finset.Icc 1 m, X ^ j) * fibStepGF m = X := by
   ext n
-  simp only [sub_mul, one_mul, Finset.sum_mul, map_sub, map_sum, coeff_shift, coeff_X]
+  simp only [sub_mul, one_mul, Finset.sum_mul, map_sub, map_sum, coeff_X_pow_mul_fibStepGF, coeff_X]
   rw [fibStepGF, coeff_mk]
   have h0 : fibStep m 0 = 0 := rfl
   match n with
@@ -215,15 +213,11 @@ lemma fibStepGF_denom (m : ℕ) :
     simp [Finset.sum_eq_zero hz, show fibStep m 1 = 1 from rfl]
   | n + 2 => simp [fibStep_add_two m n]
 
-end FibStepGF
-
-open FibStepGF
-
 private lemma fibStepGF_sub_succ (m : ℕ) :
     fibStepGF m - fibStepGF (m + 1) =
       -(X ^ m) * fibStepGF m * fibStepGF (m + 1) := by
-  have hm := fibStepGF_denom m
-  have hs := fibStepGF_denom (m + 1)
+  have hm := one_sub_sum_X_pow_mul_fibStepGF m
+  have hs := one_sub_sum_X_pow_mul_fibStepGF (m + 1)
   rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1), pow_succ] at hs
   apply X_mul_cancel
   linear_combination fibStepGF (m + 1) * hm - fibStepGF m * hs
@@ -253,8 +247,8 @@ private lemma fibStepGF_sub_scaled (m p : ℕ) :
   calc
     _ = ((1 - X) * ((1 - ∑ j ∈ Finset.Icc 1 m, X ^ j) -
           (1 - ∑ j ∈ Finset.Icc 1 (m + p), X ^ j))) * fibStepGF m * fibStepGF (m + p) := by
-      linear_combination -((1 - X) * fibStepGF (m + p)) * fibStepGF_denom m +
-        (1 - X) * fibStepGF m * fibStepGF_denom (m + p)
+      linear_combination -((1 - X) * fibStepGF (m + p)) * one_sub_sum_X_pow_mul_fibStepGF m +
+        (1 - X) * fibStepGF m * one_sub_sum_X_pow_mul_fibStepGF (m + p)
     _ = _ := by rw [hshift, pow_succ]; ring
 
 /-- **A product identity for Fibonacci step generating functions of orders $m$, $m+p$,
@@ -443,8 +437,8 @@ private lemma fibStepGF_six_mul_two :
       fibStepGF 6 + X ^ 2 * fibStepGF 6 - X ^ 3 * fibStepGF 6 +
         3 * (X ^ 4 * fibStepGF 6) + X ^ 6 * fibStepGF 6 -
         fibStepGF 2 - X ^ 2 * fibStepGF 2 := by
-  have h₂ := fibStepGF_denom 2
-  have h₆ := fibStepGF_denom 6
+  have h₂ := one_sub_sum_X_pow_mul_fibStepGF 2
+  have h₆ := one_sub_sum_X_pow_mul_fibStepGF 6
   norm_num [Finset.sum_Icc_succ_top] at h₂ h₆
   apply X_mul_cancel
   linear_combination
@@ -471,7 +465,7 @@ theorem five_mul_sum_fibStep6_mul_fib (n : ℕ)
         fibStep 2 (n + 3) - fibStep 2 (n + 1) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
   have h := congrArg (coeff (k + 3 + 3) (R := ℚ)) fibStepGF_six_mul_two
-  simp only [map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul, coeff_shift] at h
+  simp only [map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul, coeff_X_pow_mul_fibStepGF] at h
   simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, fibStepGF, coeff_mk] at h
   apply Int.cast_injective (α := ℚ)
   push_cast
