@@ -49,7 +49,7 @@ private theorem multiplicityAt_sq : multiplicityAt (fun z : ℂ ↦ z ^ 2) 0 = 2
     rw [ha.analyticOrderAt_eq_natCast]
     exact ⟨fun _ ↦ 1, analyticAt_const, one_ne_zero, Eventually.of_forall fun z ↦ by simp⟩
   simp only [multiplicityAt, writtenInExtChartAt_model_space, extChartAt_model_space_eq_id]
-  simp [h]
+  simp [analyticOrderNatAt, h]
 
 example : IsRamificationPoint (fun z : ℂ ↦ z ^ 2) 0 := by
   simp [IsRamificationPoint, multiplicityAt_sq]
@@ -99,7 +99,7 @@ example : multiplicityAt (fun z : ℂ ↦ z ^ 2) 0 = 2 := by
   rfl
 
 -- A constant map: in any chart the order of vanishing of `z ↦ G z - G (e p)` is `⊤`, and the
--- multiplicity, its `toNat`, is `0`; computed here in the translation chart.
+-- multiplicity, its `analyticOrderNatAt`, is `0`; computed here in the translation chart.
 example (c : ℂ) :
     analyticOrderAt (fun z ↦ ((Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph ∘
         (fun _ : ℂ ↦ c) ∘ (Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph.symm) z -
@@ -114,9 +114,9 @@ example (c : ℂ) :
     simp only [Function.comp_apply, sub_self]
     exact analyticOrderAt_eq_top.mpr (Eventually.of_forall fun _ ↦ rfl)
   refine ⟨htop, ?_⟩
-  rw [multiplicityAt_eq_toNat_analyticOrderAt addRight_mem_maximalAtlas addRight_mem_maximalAtlas
+  rw [multiplicityAt_eq_analyticOrderNatAt addRight_mem_maximalAtlas addRight_mem_maximalAtlas
     (e := e) (e' := e) (by simp [e]) (by simp [e])
-    (Eventually.of_forall fun _ ↦ mdifferentiableAt_const), htop]
+    (Eventually.of_forall fun _ ↦ mdifferentiableAt_const), analyticOrderNatAt, htop]
   rfl
 
 -- The local normal form of `z ↦ z ^ 2` at `0`.

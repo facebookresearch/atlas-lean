@@ -20,18 +20,20 @@ import MathlibExt.Analysis.Complex.LocalNormalForm
 # Multiplicity and ramification of holomorphic maps
 
 Let `X` and `Y` be one-dimensional complex manifolds: topological spaces with `ChartedSpace ℂ`
-structures whose chart changes are complex differentiable (`IsManifold 𝓘(ℂ) 1`; analytic or
-smooth structures provide this instance). For a map `f : X → Y` and `p : X`, the multiplicity
-`RiemannSurface.multiplicityAt f p` is the order of vanishing at `chartAt ℂ p p` of
-`z ↦ F z - F (chartAt ℂ p p)`, where `F = writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) p f` is `f` read in the
-preferred charts at `p` and `f p`; it is `0` when `f` is constant near `p`. A ramification point
-is a point of multiplicity at least `2` (`RiemannSurface.IsRamificationPoint`).
+structures whose chart changes are complex differentiable (`IsManifold 𝓘(ℂ) 1`; analytic or smooth
+structures provide this instance). For a map `f : X → Y` and `p : X`, the multiplicity
+`RiemannSurface.multiplicityAt f p` is the order of vanishing, as a natural number (Mathlib's
+`analyticOrderNatAt`), at `chartAt ℂ p p` of `z ↦ F z - F (chartAt ℂ p p)`, where
+`F = writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) p f` is `f` read in the preferred charts at `p` and `f p`; it is
+`0` when `f` is constant near `p`. A ramification point is a point of multiplicity at least `2`
+(`RiemannSurface.IsRamificationPoint`).
 
 ## Main results
 
 For `f` holomorphic (`MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ)`) at every point near `p`:
 
-* `RiemannSurface.multiplicityAt_eq_toNat_analyticOrderAt`: the multiplicity can be computed in
+* `RiemannSurface.multiplicityAt_eq_analyticOrderNatAt` (with the unfolded form
+  `RiemannSurface.multiplicityAt_eq_toNat_analyticOrderAt`): the multiplicity can be computed in
   any charts of the maximal atlases around `p` and `f p`.
 * `RiemannSurface.one_le_multiplicityAt_iff`: `1 ≤ multiplicityAt f p` if and only if `f` is not
   constant near `p`.
@@ -59,18 +61,27 @@ For `f` holomorphic (`MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ)`) at every point nea
 open Set Filter Topology
 open scoped Manifold
 
+/-- An open partial homeomorphism `e` sends punctured neighbourhoods of a point `x` of its source to
+punctured neighbourhoods of `e x`. -/
+theorem OpenPartialHomeomorph.tendsto_nhdsNE {α β : Type*} [TopologicalSpace α]
+    [TopologicalSpace β] (e : OpenPartialHomeomorph α β) {x : α} (hx : x ∈ e.source) :
+    Tendsto e (𝓝[≠] x) (𝓝[≠] (e x)) :=
+  tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+    ((e.continuousAt hx).mono_left nhdsWithin_le_nhds) (e.eventually_ne_nhdsWithin hx)
+
 namespace RiemannSurface
 
 variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
   {Y : Type*} [TopologicalSpace Y] [ChartedSpace ℂ Y]
 
-/-- The multiplicity of `f : X → Y` at `p`: the order of vanishing at `chartAt ℂ p p` of
+/-- The multiplicity of `f : X → Y` at `p`, for `X` and `Y` charted on `ℂ`: Mathlib's
+`analyticOrderNatAt` (the order of vanishing as a natural number) at `chartAt ℂ p p` of
 `z ↦ F z - F (chartAt ℂ p p)`, where `F = writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) p f` is `f` read in the
-preferred charts at `p` and `f p`, as a natural number (`0` if `F` is constant near
-`chartAt ℂ p p`, and also `0` if `F` is not analytic at `chartAt ℂ p p`). -/
+preferred charts at `p` and `f p`. Following that convention it is `0` if `F` is constant near
+`chartAt ℂ p p`, and also `0` if `F` is not analytic at `chartAt ℂ p p`. -/
 noncomputable def multiplicityAt (f : X → Y) (p : X) : ℕ :=
-  (analyticOrderAt (fun z ↦ writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) p f z -
-    writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) p f (extChartAt 𝓘(ℂ) p p)) (extChartAt 𝓘(ℂ) p p)).toNat
+  analyticOrderNatAt (fun z ↦ writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) p f z -
+    writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) p f (extChartAt 𝓘(ℂ) p p)) (extChartAt 𝓘(ℂ) p p)
 
 /-- `p` is a ramification point of `f : X → Y` if the multiplicity of `f` at `p` is at least
 `2`. In particular a map that is constant near `p` has multiplicity `0` at `p`, so `p` is not a
@@ -87,7 +98,7 @@ private lemma writtenInExtChartAt_eq (f : X → Y) (p : X) :
 private lemma multiplicityAt_def (f : X → Y) (p : X) :
     multiplicityAt f p = (analyticOrderAt (fun z ↦ (chartAt ℂ (f p) ∘ f ∘ (chartAt ℂ p).symm) z -
       (chartAt ℂ (f p) ∘ f ∘ (chartAt ℂ p).symm) (chartAt ℂ p p)) (chartAt ℂ p p)).toNat := by
-  simp only [multiplicityAt, writtenInExtChartAt_eq]
+  simp only [multiplicityAt, analyticOrderNatAt, writtenInExtChartAt_eq]
   simp [mfld_simps]
 
 variable {f : X → Y} {p : X} {e : OpenPartialHomeomorph X ℂ} {e' : OpenPartialHomeomorph Y ℂ}
@@ -116,9 +127,10 @@ private lemma exists_isOpen_analyticOnNhd (he : e ∈ IsManifold.maximalAtlas �
     Function.comp_apply, id, e.right_inv hz.1] at h
   exact (h.differentiableAt univ_mem).differentiableWithinAt
 
-/-- **Holomorphic maps are analytic in charts.** Let `f` be holomorphic at every point near `p`.
-For charts `e` of the maximal atlas of `X` with `p ∈ e.source` and `e'` of the maximal atlas of
-`Y` with `f p ∈ e'.source`, `e' ∘ f ∘ e.symm` is analytic at `e p`. -/
+/-- **Holomorphic maps are analytic in charts.** Let `X` and `Y` be topological spaces with charts
+to `ℂ` (`ChartedSpace ℂ`), and let `f : X → Y` be holomorphic at every point near `p`. For charts
+`e` of the maximal atlas of `X` with `p ∈ e.source` and `e'` of the maximal atlas of `Y` with
+`f p ∈ e'.source`, `e' ∘ f ∘ e.symm` is analytic at `e p`. -/
 theorem analyticAt_comp_comp_symm (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 X)
     (he' : e' ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Y) (hp : p ∈ e.source) (hfp : f p ∈ e'.source)
     (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :
@@ -204,30 +216,40 @@ private lemma analyticOrderAt_chart_eq {e₁ e₂ : OpenPartialHomeomorph X ℂ}
   rw [← h, hF₂p]
   rfl
 
-/-- **Chart independence of the multiplicity.** Let `f` be holomorphic at every point near `p`.
-For any charts `e` of the maximal atlas of `X` with `p ∈ e.source` and `e'` of the maximal atlas of
-`Y` with `f p ∈ e'.source`, `multiplicityAt f p` is the order of vanishing at `e p` of
-`z ↦ G z - G (e p)`, where `G = e' ∘ f ∘ e.symm`, converted to a natural number by `ENat.toNat`.
-In particular, when `f` is constant near `p` this order is `⊤` and the multiplicity is `0`. -/
+/-- **Chart independence of the multiplicity.** Let `X` and `Y` be one-dimensional complex manifolds
+(`ChartedSpace ℂ` with `IsManifold 𝓘(ℂ) 1`), and let `f : X → Y` be holomorphic at every point near
+`p`. For any charts `e` of the maximal atlas of `X` with `p ∈ e.source` and `e'` of the maximal
+atlas of `Y` with `f p ∈ e'.source`, `multiplicityAt f p` is `analyticOrderNatAt` at `e p` of
+`z ↦ G z - G (e p)`, where `G = e' ∘ f ∘ e.symm`. In particular, when `f` is constant near `p` the
+order is `⊤` and the multiplicity is `0`. -/
+theorem multiplicityAt_eq_analyticOrderNatAt (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 X)
+    (he' : e' ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Y) (hp : p ∈ e.source) (hfp : f p ∈ e'.source)
+    (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :
+    multiplicityAt f p =
+      analyticOrderNatAt (fun z ↦ (e' ∘ f ∘ e.symm) z - (e' ∘ f ∘ e.symm) (e p)) (e p) := by
+  unfold analyticOrderNatAt
+  rw [multiplicityAt_def, analyticOrderAt_chart_eq he (chartAt_mem_maximalAtlas p) he'
+    (chartAt_mem_maximalAtlas (f p)) hp (mem_chart_source ℂ p) hfp (mem_chart_source ℂ (f p)) hf]
+
+/-- Let `X` and `Y` be one-dimensional complex manifolds (`ChartedSpace ℂ` with
+`IsManifold 𝓘(ℂ) 1`), and let `f : X → Y` be holomorphic at every point near `p`. For any charts `e`
+of the maximal atlas of `X` with `p ∈ e.source` and `e'` of the maximal atlas of `Y` with
+`f p ∈ e'.source`, `multiplicityAt f p` is `(analyticOrderAt (fun z ↦ G z - G (e p)) (e p)).toNat`,
+where `G = e' ∘ f ∘ e.symm`: `multiplicityAt_eq_analyticOrderNatAt` with `analyticOrderNatAt`
+unfolded. -/
 theorem multiplicityAt_eq_toNat_analyticOrderAt (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 X)
     (he' : e' ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Y) (hp : p ∈ e.source) (hfp : f p ∈ e'.source)
     (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :
     multiplicityAt f p =
-      (analyticOrderAt (fun z ↦ (e' ∘ f ∘ e.symm) z - (e' ∘ f ∘ e.symm) (e p)) (e p)).toNat := by
-  rw [multiplicityAt_def, analyticOrderAt_chart_eq he (chartAt_mem_maximalAtlas p) he'
-    (chartAt_mem_maximalAtlas (f p)) hp (mem_chart_source ℂ p) hfp (mem_chart_source ℂ (f p)) hf]
+      (analyticOrderAt (fun z ↦ (e' ∘ f ∘ e.symm) z - (e' ∘ f ∘ e.symm) (e p)) (e p)).toNat :=
+  multiplicityAt_eq_analyticOrderNatAt he he' hp hfp hf
 
 omit [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y] in
 /-- The preferred chart at `p` sends punctured neighbourhoods of `p` to punctured neighbourhoods of
-`chartAt ℂ p p`. -/
+`chartAt ℂ p p`: `OpenPartialHomeomorph.tendsto_nhdsNE` for the chart. -/
 theorem tendsto_chartAt_nhdsNE (p : X) :
-    Tendsto (chartAt ℂ p) (𝓝[≠] p) (𝓝[≠] (chartAt ℂ p p)) := by
-  have hp : p ∈ (chartAt ℂ p).source := mem_chart_source ℂ p
-  refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-    (((chartAt ℂ p).continuousAt hp).mono_left nhdsWithin_le_nhds) ?_
-  filter_upwards [nhdsWithin_le_nhds ((chartAt ℂ p).open_source.mem_nhds hp), self_mem_nhdsWithin]
-    with x hx hxp
-  exact fun h ↦ hxp ((chartAt ℂ p).injOn hx hp h)
+    Tendsto (chartAt ℂ p) (𝓝[≠] p) (𝓝[≠] (chartAt ℂ p p)) :=
+  (chartAt ℂ p).tendsto_nhdsNE (mem_chart_source ℂ p)
 
 omit [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y] in
 /-- Near `chartAt ℂ p p`, `f` read in the preferred charts is constant exactly when `f` is constant
@@ -272,20 +294,23 @@ private lemma one_le_toNat_iff {r : ℕ∞} (h : r ≠ 0) : 1 ≤ r.toNat ↔ r 
     simp only [ENat.toNat_natCast, ne_eq, ENat.natCast_ne_top, not_false_eq_true, iff_true]
     omega
 
-/-- **Positivity of the multiplicity.** Let `f` be holomorphic at every point near `p`. Then
-`1 ≤ multiplicityAt f p` if and only if `f` is not constant on any neighbourhood of `p`. -/
+/-- **Positivity of the multiplicity.** Let `X` and `Y` be one-dimensional complex manifolds
+(`ChartedSpace ℂ` with `IsManifold 𝓘(ℂ) 1`), and let `f : X → Y` be holomorphic at every point
+near `p`. Then `1 ≤ multiplicityAt f p` if and only if `f` is not constant on any neighbourhood of
+`p`. -/
 theorem one_le_multiplicityAt_iff (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :
     1 ≤ multiplicityAt f p ↔ ¬ ∀ᶠ x in 𝓝 p, f x = f p := by
   rw [multiplicityAt_def, ← eventually_chart_eq_iff hf.self_of_nhds.continuousAt,
     ← analyticOrderAt_eq_top]
   exact one_le_toNat_iff (analyticOrderAt_chart_ne_zero hf)
 
-/-- **Local normal form.** Let `f` be holomorphic at every point near `p` and not constant on any
-neighbourhood of `p`, and let `m = multiplicityAt f p`, `φ = chartAt ℂ p`, `ψ = chartAt ℂ (f p)`.
-There are an open set `s ∋ φ p` and a function `u : ℂ → ℂ`, analytic at every point of `s` and
-injective on `s`, with `u (φ p) = 0` and `deriv u (φ p) ≠ 0`, such that every `x ∈ φ.source` with
-`φ x ∈ s` satisfies `f x ∈ ψ.source` and `ψ (f x) = ψ (f p) + u (φ x) ^ m`: in the coordinate
-`u ∘ φ` near `p` and the coordinate `ψ - ψ (f p)` near `f p`, `f` is `ζ ↦ ζ ^ m`. -/
+/-- **Local normal form.** Let `X` and `Y` be one-dimensional complex manifolds (`ChartedSpace ℂ`
+with `IsManifold 𝓘(ℂ) 1`), and let `f : X → Y` be holomorphic at every point near `p` and not
+constant on any neighbourhood of `p`, and let `m = multiplicityAt f p`, `φ = chartAt ℂ p`,
+`ψ = chartAt ℂ (f p)`. There are an open set `s ∋ φ p` and a function `u : ℂ → ℂ`, analytic at every
+point of `s` and injective on `s`, with `u (φ p) = 0` and `deriv u (φ p) ≠ 0`, such that every
+`x ∈ φ.source` with `φ x ∈ s` satisfies `f x ∈ ψ.source` and `ψ (f x) = ψ (f p) + u (φ x) ^ m`: in
+the coordinate `u ∘ φ` near `p` and the coordinate `ψ - ψ (f p)` near `f p`, `f` is `ζ ↦ ζ ^ m`. -/
 theorem exists_eq_add_pow_multiplicityAt (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x)
     (hnc : ¬ ∀ᶠ x in 𝓝 p, f x = f p) :
     ∃ u : ℂ → ℂ, ∃ s : Set ℂ, IsOpen s ∧ chartAt ℂ p p ∈ s ∧ u (chartAt ℂ p p) = 0 ∧
@@ -344,7 +369,8 @@ private lemma mfderiv_eq_zero_iff (hfp : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f
     ext
     exact (h1 1).trans (by rw [h0, mul_zero]; rfl)
 
-/-- **Multiplicity one.** Let `f` be holomorphic at every point near `p`. Then
+/-- **Multiplicity one.** Let `X` and `Y` be one-dimensional complex manifolds (`ChartedSpace ℂ`
+with `IsManifold 𝓘(ℂ) 1`), and let `f : X → Y` be holomorphic at every point near `p`. Then
 `multiplicityAt f p = 1` if and only if `mfderiv 𝓘(ℂ) 𝓘(ℂ) f p ≠ 0`. -/
 theorem multiplicityAt_eq_one_iff (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :
     multiplicityAt f p = 1 ↔ mfderiv 𝓘(ℂ) 𝓘(ℂ) f p ≠ 0 := by
@@ -364,8 +390,9 @@ theorem multiplicityAt_eq_one_iff (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt �
     rw [hF.analyticOrderAt_sub_eq_one_of_deriv_ne_zero h0]
     rfl
 
-/-- **Ramification points.** Let `f` be holomorphic at every point near `p` and not constant on
-any neighbourhood of `p`. Then `p` is a ramification point of `f` if and only if
+/-- **Ramification points.** Let `X` and `Y` be one-dimensional complex manifolds (`ChartedSpace ℂ`
+with `IsManifold 𝓘(ℂ) 1`), and let `f : X → Y` be holomorphic at every point near `p` and not
+constant on any neighbourhood of `p`. Then `p` is a ramification point of `f` if and only if
 `mfderiv 𝓘(ℂ) 𝓘(ℂ) f p = 0`. -/
 theorem isRamificationPoint_iff (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x)
     (hnc : ¬ ∀ᶠ x in 𝓝 p, f x = f p) :
@@ -411,8 +438,9 @@ private lemma eventually_not_isRamificationPoint_of_not_eventually_eq
     hFx.analyticOrderAt_sub_eq_one_of_deriv_ne_zero hx]
   simp
 
-/-- **Ramification points are isolated.** Let `f` be holomorphic at every point near `p`. Then no
-point near `p` other than `p` is a ramification point of `f`. -/
+/-- **Ramification points are isolated.** Let `X` and `Y` be one-dimensional complex manifolds
+(`ChartedSpace ℂ` with `IsManifold 𝓘(ℂ) 1`), and let `f : X → Y` be holomorphic at every point near
+`p`. Then no point near `p` other than `p` is a ramification point of `f`. -/
 theorem eventually_not_isRamificationPoint
     (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :
     ∀ᶠ x in 𝓝[≠] p, ¬ IsRamificationPoint f x := by
@@ -428,8 +456,9 @@ theorem eventually_not_isRamificationPoint
     omega
   · exact eventually_not_isRamificationPoint_of_not_eventually_eq hf hnc
 
-/-- **Finiteness of the ramification set.** Let `X` be compact and `f : X → Y` holomorphic. Then `f`
-has finitely many ramification points. -/
+/-- **Finiteness of the ramification set.** Let `X` and `Y` be one-dimensional complex manifolds
+(`ChartedSpace ℂ` with `IsManifold 𝓘(ℂ) 1`), `X` compact, and let `f : X → Y` be holomorphic. Then
+`f` has finitely many ramification points. -/
 theorem finite_setOf_isRamificationPoint [CompactSpace X]
     (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f) : {p | IsRamificationPoint f p}.Finite := by
   have hU : ∀ p : X, {x | x ≠ p → ¬ IsRamificationPoint f x} ∈ 𝓝 p := fun p ↦
