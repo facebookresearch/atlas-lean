@@ -1,6 +1,6 @@
 # Separable guide potentials
 
-A guide potential built from a longitudinal profile and a time and transverse mode: its scalar potential vanishes, its vector potential is explicit, and its electric and magnetic fields follow from the potential formulas.
+A guide potential `A_y = a(x) f(t, z)` built from a transverse profile `a` and a mode `f` of time and the guide coordinate `z`: its scalar potential vanishes, its vector potential is explicit, and its electric and magnetic fields follow from the potential formulas.
 
 ## The separable guide potential
 

@@ -4,6 +4,8 @@
 
 ## The propagating TE10 mode
 
+The [cutoff wavenumber](../evanescent-te10-field-below-cutoff/cutoff-wavenumber.md), the [transverse profile](../evanescent-te10-field-below-cutoff/te10-profile.md), its [profile equation](../evanescent-te10-field-below-cutoff/te10-profile-profile-equation.md) and [smoothness](../evanescent-te10-field-below-cutoff/cont-diff-te10-profile.md), and the [field frozen at a time](../evanescent-te10-field-below-cutoff/field-at-time.md) are shared with the [evanescent field](../evanescent-te10-field-below-cutoff/README.md).
+
 - [Longitudinal factor of the propagating TE10 mode](te10-mode.md)
 - [Electric field of the TE10 mode](te10-electric-field.md)
 - [Magnetic field of the TE10 mode](te10-magnetic-field.md)

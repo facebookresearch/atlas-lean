@@ -1,6 +1,6 @@
 # Good-conductor approximation of the skin depth
 
-The good-conductor attenuation and skin depth approximate the exact forward root of a plane wave in a conducting medium with `ε, μ, σ, ω > 0`, with a relative error bounded by the ratio `ρ` of displacement to conduction current.
+The good-conductor attenuation `α0` and skin depth `δ0` approximate the attenuation constant `α` and the skin depth `δ` of a plane wave in a conducting medium with `ε, μ, σ, ω > 0`: the relative attenuation error `1 − α / α0` lies between `0` and the ratio `ρ = ω ε / σ` of displacement to conduction current, and `δ0 ≤ δ`, with `δ ≤ δ0 / (1 − ρ)` when `ρ < 1`.
 
 ## The forward root and the skin depth
 
