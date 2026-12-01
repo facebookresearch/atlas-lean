@@ -6,7 +6,7 @@ $$E(n)_*=\mathbb Z_{(p)}[v_1,\ldots,v_{n-1},v_n^{\pm1}].$$
 
 The map from $BP_*$ kills $v_i$ for $i>n$ and inverts $v_n$. The coefficient algebra is Landweber exact: the sequence $p,v_1,\ldots,v_{n-1}$ is regular, and multiplication by $v_n$ on the next quotient is invertible. Hence base change of $BP_*X$ along $BP_*\to E(n)_*$ defines a homology theory. Put $E(0)=H\mathbb Q$.
 
-The associated localization retains heights **at most** $n$. Inverting $v_n$ in this coefficient ring has not killed the lower generators or $p$; for example, $E(n)_*\otimes\mathbb Q$ is nonzero. The parentheses in $E(n)$ distinguish it from the completed deformation theory denoted by $E_n$.
+The [Bousfield class calculation](johnson-wilson-bousfield-class.md) shows that its localization retains heights **at most** $n$. Inverting $v_n$ in this coefficient ring has not killed the lower generators or $p$; for example, $E(n)_*\otimes\mathbb Q$ is nonzero. The parentheses in $E(n)$ distinguish it from the completed deformation theory denoted by $E_n$.
 
 ## Depends on
 

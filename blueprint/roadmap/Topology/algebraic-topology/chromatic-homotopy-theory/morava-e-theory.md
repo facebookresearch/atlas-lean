@@ -6,7 +6,7 @@ Morava $E$-theory realizes the deformation as an even periodic theory:
 
 $$E_{n,*}=W(k)[[u_1,\ldots,u_{n-1}]][u^{\pm1}],\qquad |u|=-2.$$
 
-Reducing these coefficients modulo the maximal ideal gives the even periodic residue theory, with the same acyclic spectra as $K(n)$. The completed theory $E_n$ itself is $K(n)$-local, but its coefficient ring still contains deformation and characteristic-zero information. For the Honda choice, the extended Morava stabilizer group combines automorphisms of the formal group with the Galois action; it acts on the Morava $E$-theory spectrum through the Goerss–Hopkins–Miller construction.
+Form the even periodic residue theory by taking successive cofibres of multiplication by the maximal ideal generators in $E_n$-modules. Its coefficients are the quotient by that ideal and it has the same acyclic spectra as $K(n)$. The completed theory $E_n$ itself is $K(n)$-local, but its coefficient ring still contains deformation and characteristic-zero information. For the Honda choice, the extended Morava stabilizer group combines automorphisms of the formal group with the Galois action; it acts on the Morava $E$-theory spectrum through the Goerss–Hopkins–Miller construction.
 
 ## Depends on
 
@@ -18,3 +18,4 @@ Reducing these coefficients modulo the maximal ideal gives the even periodic res
 
 - Jonathan Lubin and John Tate, [*Formal moduli for one-parameter formal Lie groups*](https://www.numdam.org/item/BSMF_1966__94__49_0/), *Bull. Soc. Math. France* **94** (1966), 49–59.
 - Jacob Lurie, [*Lubin–Tate Theory*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture21.pdf), Lecture 21, and [*Morava E-Theory and Morava K-Theory*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture22.pdf), Lecture 22.
+- Paul Goerss and Michael Hopkins, [“Moduli spaces of commutative ring spectra”](https://doi.org/10.1017/CBO9780511529955.009), in *Structured Ring Spectra*, Cambridge University Press, 2004, for realization and the stabilizer action.

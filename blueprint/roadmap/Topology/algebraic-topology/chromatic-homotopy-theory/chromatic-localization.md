@@ -1,8 +1,8 @@
 # Chromatic localization
 
-For a homology theory $E$, Bousfield localization $X\to L_E X$ is universal among maps from $X$ to $E$-local spectra and is an $E$-homology equivalence. An $E$-local spectrum receives no nonzero maps from $E$-acyclic spectra, in any suspension degree. Set $L_n=L_{E(n)}$. An $E(n)$-acyclic spectrum is one that is $K(i)$-acyclic for every $0\le i\le n$. Thus $L_n$ retains heights up to $n$, while $L_{K(n)}$ uses a single homology theory.
+For a homology theory $E$, Bousfield localization $X\to L_E X$ is universal among maps from $X$ to $E$-local spectra and is an $E$-homology equivalence. An $E$-local spectrum receives no nonzero maps from $E$-acyclic spectra, in any suspension degree. Set $L_n=L_{E(n)}$. The [Bousfield class calculation](johnson-wilson-bousfield-class.md) shows that $L_n$ retains heights up to $n$, while $L_{K(n)}$ uses a single homology theory.
 
-The transition maps form the tower $\cdots\to L_2X\to L_1X\to L_0X$. For $n\ge1$ its monochromatic layer is the fibre $M_nX=\operatorname{fib}(L_nX\to L_{n-1}X)$. The chromatic fracture square expresses $L_nX$ as the homotopy pullback of $L_{n-1}X$ and $L_{K(n)}X$ over $L_{n-1}L_{K(n)}X$. The overlap is needed: this procedure does not usually split the stable object into a direct sum of its heights.
+The transition maps form the tower $\cdots\to L_2X\to L_1X\to L_0X$. For $n\ge1$ its monochromatic layer is the fibre $M_nX=\operatorname{fib}(L_nX\to L_{n-1}X)$. The [chromatic fracture square](chromatic-fracture-square.md) explains how these two types of local information fit together.
 
 ## Depends on
 

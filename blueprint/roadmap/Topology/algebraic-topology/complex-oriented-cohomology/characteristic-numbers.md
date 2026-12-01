@@ -7,7 +7,7 @@ For example, let $H\subset\mathbb{CP}^i\times\mathbb{CP}^j$ be a smooth hypersur
 ## Depends on
 
 - [Chern classes in a complex oriented theory](chern-classes.md)
-- [Complex cobordism](complex-cobordism.md)
+- [Pontryagin–Thom identification of complex bordism](pontryagin-thom.md)
 
 ## Proof depends on
 

@@ -11,7 +11,8 @@ Use the dual tautological line as the universal bundle on $\mathbb{CP}^{\infty}$
 
 - [Cohomology represented by a spectrum](../stable-homotopy-theory/spectrum-cohomology.md)
 - [Ring spectra](../stable-homotopy-theory/ring-spectra.md)
-- [Cohomology of projective space](../homology-and-cohomology/projective-space-cohomology.md)
+- [Classifying complex vector bundles](complex-vector-bundle-classification.md)
+- [The integral cohomology ring of finite complex projective space](../homology-and-cohomology/projective-space-cohomology.md)
 
 ## Sources
 
