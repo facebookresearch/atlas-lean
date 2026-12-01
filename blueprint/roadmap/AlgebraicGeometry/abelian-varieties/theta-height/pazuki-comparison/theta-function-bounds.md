@@ -36,9 +36,9 @@ Proposition 5.5 (ii), with his constant $c(g)$, for every $g \ge 1$.
 
 This node is still to be broken down. A good expansion states and links David's Lemma 3.4
 (S. David, *Fonctions thêta et points de torsion des variétés abéliennes*, Compositio Math. 78
-(1991), 121–160), with the explicit constant obtained from P. Graftieaux, *Formal groups and the
-isogeny theorem*, Duke Math. J. 106 (2001), 81–121, equation (14), p. 101, and equation (17), p. 103
-(as cited by Pazuki, p. 42), and Proposition 5.5 (i) for the lower bound of the consequence.
+(1991), 121–160), with the explicit constant obtained, as Pazuki, p. 42, indicates, from P.
+Graftieaux, *Formal groups and the isogeny theorem*, Duke Math. J. 106 (2001), 81–121, equation (14),
+p. 101, and equation (17), p. 103, and Proposition 5.5 (i) for the lower bound of the consequence.
 
 ## Depends on
 

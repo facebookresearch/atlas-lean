@@ -36,9 +36,9 @@ by $\mathbb{Z}^g + \tau \mathbb{Z}^g$.
 
 This node is still to be broken down. Pazuki states the formula without proof, as an expression of
 the archimedean counterparts of the $\beta_{\mathfrak{p}}$ in terms of classical theta functions,
-and compares it with J.-B. Bost, *Périodes et isogénies des variétés abéliennes sur les corps de
-nombres (d'après D. Masser et G. Wüstholz)*, Séminaire Bourbaki, exposé 795, Astérisque 237
-(1996), Appendix C (as cited by Pazuki, p. 40). A good expansion states and links:
+and, on p. 40, compares it with J.-B. Bost, *Périodes et isogénies des variétés abéliennes sur les
+corps de nombres (d'après D. Masser et G. Wüstholz)*, Séminaire Bourbaki, exposé 795, Astérisque 237
+(1996), Appendix C. A good expansion states and links:
 
 - the $L^2$ metric of $\pi_* \overline{\mathcal{L}}$ at $\sigma$ in terms of the theta function, for
   the normalized Haar measure on $\mathbb{C}^g / (\mathbb{Z}^g + \tau_\sigma \mathbb{Z}^g)$;

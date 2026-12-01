@@ -47,15 +47,17 @@ This node is still to be broken down. A good expansion states and links:
   Riemann form of a polarization, a positive definite hermitian form on $V$ whose imaginary part is
   integral on $\Lambda$;
 - the symplectic normal form of the lattice for a principal polarization, which gives $\tau \in
-  \mathfrak{S}_g$ with $\Lambda = \mathbb{Z}^g + \tau \mathbb{Z}^g$ (Birkenhake–Lange, p. 213, as
-  cited by Pazuki, p. 30), and item 2, the description of the isomorphism classes of principally
+  \mathfrak{S}_g$ with $\Lambda = \mathbb{Z}^g + \tau \mathbb{Z}^g$ (for which Pazuki, p. 30, cites
+  C. Birkenhake and H. Lange, *Complex Abelian Varieties*, 2nd ed., Grundlehren 302, Springer, 2004,
+  p. 213), and item 2, the description of the isomorphism classes of principally
   polarized complex abelian varieties as $\operatorname{Sp}_{2g}(\mathbb{Z}) \backslash
   \mathfrak{S}_g$;
 - Siegel's theorem that every orbit of $\operatorname{Sp}_{2g}(\mathbb{Z})$ in $\mathfrak{S}_g$
-  meets $\mathfrak{F}_g$ (Igusa, Chapter V, §4, as cited by Pazuki, p. 25), which with items 1 and 2
+  meets $\mathfrak{F}_g$ (for which Pazuki, p. 25, cites J.-I. Igusa, *Theta functions*, Grundlehren
+  194, Springer, 1972, Chapter V, §4), which with items 1 and 2
   gives a period matrix in $\mathfrak{F}_g$, as Pazuki's Theorem 1.1 presupposes;
 - the description of the line bundles defining the polarization through the Riemann theta function
-  (Birkenhake–Lange, p. 213, as cited by Pazuki, p. 30).
+  (for which Pazuki, p. 30, cites Birkenhake–Lange, p. 213).
 
 ## Depends on
 
@@ -86,7 +88,3 @@ This node is still to be broken down. A good expansion states and links:
   the Siegel space onto the isomorphism classes of polarized abelian varieties of a given type
   (item 1), and $\operatorname{Sp}_{2g}(\mathbb{Z}) \backslash \mathfrak{S}_g$ as the space of
   isomorphism classes of principally polarized abelian varieties (item 2).
-- C. Birkenhake and H. Lange, *Complex Abelian Varieties*, 2nd ed., Grundlehren 302, Springer,
-  2004, p. 213, as cited by Pazuki, p. 30.
-- J.-I. Igusa, *Theta functions*, Grundlehren 194, Springer, 1972, Chapter V, §4, as cited by
-  Pazuki, p. 25.
