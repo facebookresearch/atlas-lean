@@ -59,25 +59,19 @@ private theorem opx_two_eq_four_of_gap {P : Set (ℝ × ℝ)} {p q : ℝ × ℝ}
     hClosed ▸ measureReal_mono hS (isCompact_Icc.prod isCompact_Icc).measure_ne_top
   have avoids : ¬ PointSetContainsPattern openSquare P := by
     intro h
-    unfold PointSetContainsPattern at h
-    obtain ⟨f, g, hf, hg, hmem⟩ := h
-    have hmp := mem_prod.mp (hmem p hp)
-    have hmq := mem_prod.mp (hmem q hq)
+    obtain ⟨f, g, hf, hg, hmem⟩ := pointSetContainsPattern_iff_monotoneOn.mp h
+    have hmp : f p.1 ∈ Ioo (0 : ℝ) 2 ∧ g p.2 ∈ Ioo (0 : ℝ) 2 := mem_prod.mp (hmem hp)
+    have hmq : f q.1 ∈ Ioo (0 : ℝ) 2 ∧ g q.2 ∈ Ioo (0 : ℝ) 2 := mem_prod.mp (hmem hq)
     rcases hgap with hx | hy
-    · have hx' := hf p hp q hq (by linarith)
+    · have hx' := hf (mem_image_of_mem Prod.fst hq) (mem_image_of_mem Prod.fst hp) (by linarith)
       linarith [(mem_Ioo.mp hmp.1).2, (mem_Ioo.mp hmq.1).1]
-    · have hy' := hg p hp q hq (by linarith)
+    · have hy' := hg (mem_image_of_mem Prod.snd hq) (mem_image_of_mem Prod.snd hp) (by linarith)
       linarith [(mem_Ioo.mp hmp.2).2, (mem_Ioo.mp hmq.2).1]
-  unfold opx
   apply le_antisymm
-  · apply Real.sSup_le _ (by norm_num)
-    rintro _ ⟨S, ⟨_, hS, _⟩, rfl⟩
-    exact hle hS
+  · exact (opx_le_iff (by norm_num)).2 fun _ _ hS _ => hle hS
   · rw [← hOpen]
-    refine le_csSup ⟨4, ?_⟩ ⟨openSquare,
-      ⟨isOpen_Ioo.prod isOpen_Ioo, prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self, avoids⟩, rfl⟩
-    rintro _ ⟨S, ⟨_, hS, _⟩, rfl⟩
-    exact hle hS
+    exact (opx_le_iff (opx_nonneg 2 P)).1 le_rfl (isOpen_Ioo.prod isOpen_Ioo)
+      (prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self) avoids
 
 -- The four concrete values are each computed without using invariance.
 example :
