@@ -51,7 +51,9 @@ most the larger B-value of its children.
 ## Depends on
 
 - [Tree of coverings](tree-of-coverings.md)
+- [Descendants of a node in a tree of coverings](descendants-of-a-node.md)
 - [Noisy evaluations](noisy-evaluations.md)
+- [Strategy](strategies-and-interaction/strategy.md)
 - [Cardinality of a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
 - [Sum over a finite set](../../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
