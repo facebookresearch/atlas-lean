@@ -18,7 +18,9 @@
 
     converge on every $[0, T]$ to the randomly forced harmonic oscillator
 
-    $$d\hat\xi = \rho\,\hat\eta\,dt, \qquad d\hat\eta = -\frac{r}{\rho}(1 - \rho)\hat\xi\,dt + r(1 - \rho)\,dW, \qquad \hat\xi(0) = \hat\eta(0) = 0.$$
+    $$d\hat\xi = \rho\,\hat\eta\,dt, \qquad d\hat\eta = -\frac{r}{\rho}(1 - \rho)\hat\xi\,dt + \sqrt{r(1 - \rho)}\,dW, \qquad \hat\xi(0) = \hat\eta(0) = 0.$$
+
+    (The source's display (37) prints the noise coefficient as $r(1-\rho)$; its proof applies the Ethier–Kurtz diffusion approximation with limiting quadratic-variation matrix $a = \operatorname{diag}(0, r(1-\rho))$, i.e. $\langle\hat\eta\rangle_t = r(1-\rho)\,t$, which is the coefficient $\sqrt{r(1-\rho)}$.)
 
 The finite system therefore oscillates around the endemic state with an almost deterministic period $2\pi/\sqrt{r(1-\rho)}$ (in the time unit $1/\sqrt{\lambda_N}$) and a randomly varying amplitude, although the deterministic limit converges to equilibrium.
 

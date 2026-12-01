@@ -1,6 +1,6 @@
 # Bursty gene expression: Markov chain to PDMP limit and stationary laws
 
-**Model.** In a cell of size $V$, protein copy number $N(t)$ is degraded at rate $r$ per molecule and produced in bursts: transcription events occur at rate $c(N/V)$, where $c : \mathbb{R}_+ \to \mathbb{R}_+$ is Lipschitz with constant $L_c$ (encoding feedback regulation), and each burst adds a geometric number $m \ge 1$ of proteins with $\mathbb{P}(m) \propto p_V^m q_V$, $p_V + q_V = 1$ (each short-lived mRNA is translated with probability $p_V$ before decaying). The concentration $X_V = N/V$ is then a *generalized density-dependent Markov chain* on $\{n/V\}$ with generator
+**Model.** In a cell of size $V$, protein copy number $N(t)$ is degraded at rate $r$ per molecule and produced in bursts: transcription events occur at rate $c(N/V)$, where $c : \mathbb{R}_+ \to \mathbb{R}_+$ is Lipschitz with constant $L_c$ (encoding feedback regulation), and each burst produces a geometric number $m \ge 0$ of proteins, $\mathbb{P}(m) = p_V^m q_V$, $p_V + q_V = 1$ (each short-lived mRNA is translated with probability $p_V$ before decaying), so jumps by $m \ge 1$ occur at rate $c(N/V)\,p_V^m q_V$ and a burst with $m = 0$ changes nothing. The concentration $X_V = N/V$ is then a *generalized density-dependent Markov chain* on $\{n/V\}$ with generator
 
 $$\mathcal A_V f\big(\tfrac nV\big) = rn\Big[f\big(\tfrac{n-1}{V}\big) - f\big(\tfrac nV\big)\Big] + c\big(\tfrac nV\big)\sum_{m\ge1} p_V^m q_V \Big[f\big(\tfrac{n+m}{V}\big) - f\big(\tfrac nV\big)\Big].$$
 
@@ -19,8 +19,8 @@ deterministic exponential decay interrupted by exponentially distributed concent
 
     and $X$ has the unique stationary density $p(x) = A\,x^{-1}\exp\!\big(-\lambda x + \frac1r\int_1^x \frac{c(y)}{y}dy\big)$, $x > 0$, with normalizing constants $A_V, A$. Moreover $\pi_V \Rightarrow \pi$.
 
-3. *(Constant burst rate.)* If $c \equiv c > 0$, $\pi_V$ is negative binomial, $\pi_V(n/V) = \frac{(c/r)_n}{n!}p_V^n(1-p_V)^{c/r}$, and $p$ is the Gamma density $\frac{\lambda^{c/r}}{\Gamma(c/r)}x^{c/r-1}e^{-\lambda x}$.
-4. *(Exponential ergodicity.)* For a $d$-dimensional PDMP with drift $F$ and burst kernels $\mu_i$ at rates $c_i(x)$, if $\langle F(x) - F(y), x - y\rangle \le -r|x-y|^2$ with $r > \sum_i L_{c_i}\int|x|\mu_i(dx)$, there is a unique stationary law $\pi$ with finite mean, and $W(\pi_t, \pi) \le W(\pi_0,\pi)\,e^{-\tilde r t}$ in Wasserstein distance, $\tilde r = r - \sum_i L_{c_i}\int x\,\mu_i(dx) > 0$.
+3. *(Constant burst rate.)* If $c \equiv c > 0$, $\pi_V$ is negative binomial, $\pi_V(n/V) = \frac{(c/r)_n}{n!}p_V^n(1-p_V)^{c/r}$, and $p$ is the Gamma density $\frac{\lambda^{c/r}}{\Gamma(c/r)}x^{c/r-1}e^{-\lambda x}$ (the source's Corollary 4.4 prints $\frac{1}{\Gamma(c/r)}x^{c/r-1}e^{-\lambda x}$, which integrates to $\lambda^{-c/r}$; the factor $\lambda^{c/r}$ is needed for normalization).
+4. *(Exponential ergodicity.)* For a $d$-dimensional PDMP with drift $F$ and burst kernels $\mu_i$ at rates $c_i(x)$, if $\langle F(x) - F(y), x - y\rangle \le -r|x-y|^2$ with $r > \sum_i L_{c_i}\int|x|\mu_i(dx)$, there is a unique stationary law $\pi$ with finite mean, and $W(\pi_t, \pi) \le W(\pi_0,\pi)\,e^{-\tilde r t}$ in Wasserstein distance, $\tilde r = r - \sum_i L_{c_i}\int|x|\,\mu_i(dx) > 0$. The source's Theorem 3.4 prints $\int x\,\mu_i(dx)$, which is a vector when $d>1$; the norm is meant, as in its hypothesis $r>\sum_i L_{c_i}\int|x|\,\mu_i(dx)$.
 
 ## Expansion
 

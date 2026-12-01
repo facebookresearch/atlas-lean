@@ -15,7 +15,7 @@ $$I(\lambda,x,t) = I_{\rm in}(\lambda)\exp\Big[-K_{BG}(\lambda)x - \sum_j k_j(\l
 **Niche differentiation index.** Define $\mathcal{I}_S(k_1,k_2) = \|k_1 - k_2\|_{L^1}/(\|k_1\|_{L^1} + \|k_2\|_{L^1}) \in [0,1]$.
 
 - If $\mathcal{I}_S = 1$ (disjoint absorption spectra), condition (P) alone implies the coexistence conclusions, since each species is then invisible to the other's light.
-- If $\mathcal{I}_S = 0$ (identical spectra), with $f_1 = f_2$ and $d_1 = d_2$: for $D_1 = D_2$ and $\alpha_1 < \alpha_2$ species 1 excludes species 2; for $D_1 < D_2$ and $\alpha_1 = \alpha_2 \ge [f_1(L,0,0) - d_1]L$ (strong sinking) the faster diffuser wins; in each case exclusion holds from all initial data, and other advection regimes can favor the slower diffuser instead.
+- If $\mathcal{I}_S = 0$ (identical spectra), with $f_1 = f_2$ and $d_1 = d_2$: for $D_1 = D_2$ and $\alpha_1 < \alpha_2$ species 1 excludes species 2; for $D_1 < D_2$, $d_1$ nondecreasing in $x$ and $\alpha_1 = \alpha_2 \ge f_1(0,0,0)\,L$ (strong sinking; the source's Theorem 4.4 prints $[f_1(L,0,0) - d_1]L$, but its proof uses $f(0,0,0)L$) the faster diffuser wins; in each case exclusion holds from all initial data, and other advection regimes can favor the slower diffuser instead.
 
 ## Expansion
 

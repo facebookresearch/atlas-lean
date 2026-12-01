@@ -16,7 +16,7 @@ $$0 < f(t) < \frac{f_0}{\beta^* f_0 + (1-\beta^* f_0)e^{-\tilde\beta t}},\qquad 
 
 so it is bounded (by about $1/\beta^*$ for large $t$); if $\lim_{t\to\infty} f(t)$ exists it equals $1$.
 
-**Theorem (characteristic roots).** Linearizing at $f = 1$ gives the characteristic function $h(s) = s + b\,[1 + \rho e^{-s}]$ with $b = \tilde\beta\beta^*$ and $\rho = \gamma/\beta$; let $B = \rho b e^{b}$. Then:
+**Theorem (characteristic roots).** Linearizing at $f = 1$ gives the characteristic function $h(s) = s + b\,[1 + \rho e^{-s}]$ with $b = \tilde\beta\beta^*$ and $\rho = \gamma/\beta$; let $B = \rho b e^{b}$, and assume $B > 1$ (the source's standing assumption (6.5), under which its Theorem 6.1 is stated). Then:
 
 1. all zeros of $h$ are simple;
 2. all zeros lie to the left of some vertical line $\operatorname{Re} s = p$;

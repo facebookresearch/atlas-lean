@@ -6,7 +6,7 @@
 
 1. *(Kendall, $d = 2$.)* $M = \begin{pmatrix} 1-a & a \\ b & 1-b \end{pmatrix}$ with $a, b \in [0,1]$ is embeddable if and only if $\det M > 0$, equivalently $0 \le a + b < 1$. The generator is then unique:
 
-    $$Q = -\frac{\log(1 - a - b)}{a + b}\, (M - \mathbb{1}).$$
+    $$Q = -\frac{\log(1 - a - b)}{a + b}\, (M - \mathbb{1})\qquad(Q = 0\ \text{if}\ a + b = 0).$$
 
 2. *($d = 3$, real cyclic case.)* If $M$ is cyclic with real spectrum, $M$ is embeddable if and only if all eigenvalues of $M$ are positive and the real matrix $Q = \log(\mathbb{1} + A) = \alpha A + \beta A^2$ (explicit $\alpha, \beta$ from the spectrum) is a generator; the embedding is then unique.
 3. *($d = 3$, complex case.)* If $\sigma(M) = \{1, \lambda, \bar\lambda\}$ with $\lambda \notin \mathbb{R}$, put $\mu = \lambda - 1$ and $z_k = \log\lambda + 2\pi i k$ for $k \in \mathbb{Z}$. The real logarithms of $M$ are exactly $R_k = \alpha_k A + \beta_k A^2$ with

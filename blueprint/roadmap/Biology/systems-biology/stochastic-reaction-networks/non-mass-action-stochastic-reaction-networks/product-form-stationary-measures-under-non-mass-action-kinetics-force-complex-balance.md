@@ -4,7 +4,7 @@
 
 $$\lambda_k(x) = \kappa_k \prod_{i=1}^m \theta_i(x_i)\,\theta_i(x_i - 1)\cdots\theta_i(x_i - y_{ki} + 1),$$
 
-where $\theta_i : \mathbb Z \to \mathbb R_{\ge 0}$ is the "rate of association" of species $i$ and $\theta_i(x) = 0$ for $x \le 0$. Mass action is $\theta_i(x) = x$. The associated deterministic model is mass-action $\dot x = \sum_k \kappa_k x^{y_k}(y_k' - y_k)$. If it has a complex-balanced equilibrium $c$, the stochastic model has the product-form stationary measure
+where $\theta_i : \mathbb Z \to \mathbb R_{\ge 0}$ is the "rate of association" of species $i$, $\theta_i(x) = 0$ for $x \le 0$ and $\theta_i(x) > 0$ for $x \ge 1$ (needed for the product-form measure below to be defined). Mass action is $\theta_i(x) = x$. The associated deterministic model is mass-action $\dot x = \sum_k \kappa_k x^{y_k}(y_k' - y_k)$. If it has a complex-balanced equilibrium $c$, the stochastic model has the product-form stationary measure
 
 $$\pi(x) = \prod_{i=1}^m \frac{c_i^{x_i}}{\theta_i(1)\cdots\theta_i(x_i)}, \qquad x \in \mathbb Z^m_{\ge 0}.$$
 

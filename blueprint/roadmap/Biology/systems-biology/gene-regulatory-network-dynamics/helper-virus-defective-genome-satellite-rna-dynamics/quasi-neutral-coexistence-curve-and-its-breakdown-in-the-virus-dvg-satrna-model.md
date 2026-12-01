@@ -1,13 +1,13 @@
 # Quasi-neutral coexistence curve and its breakdown in the helper virus–DVG–satellite RNA model
 
-**Model.** Let $V, S, D \ge 0$ be the densities of a helper virus, its satellite RNA and its defective viral genomes (DVGs) inside a cell, $p \in [0,1]$ the fraction of available viral RNA-dependent RNA polymerase, and $\Omega = 1 - V - S - D$ the free resources. With replication rates $\alpha, \beta, \gamma > 0$, DVG production fraction $\omega \in (0,1)$, RNA degradation $\varepsilon$, polymerase synthesis $\kappa$ and decay $\varepsilon_p$:
+**Model.** Let $V, S, D \ge 0$ be the densities of a helper virus, its satellite RNA and its defective viral genomes (DVGs) inside a cell, $p \in [0,1]$ the fraction of available viral RNA-dependent RNA polymerase, and $\Omega = 1 - V - S - D$ the free resources. With replication rates $\alpha, \beta, \gamma > 0$, DVG production fraction $\omega \in (0,1)$, RNA degradation $\varepsilon > 0$, polymerase synthesis $\kappa > 0$ and decay $\varepsilon_p > 0$:
 
 $$\dot V = \alpha(1-\omega)Vp\Omega - \varepsilon V,\quad \dot S = \beta S p\Omega - \varepsilon S,\quad \dot D = (\omega\alpha V + \gamma D)p\Omega - \varepsilon D,\quad \dot p = \kappa V(1-p) - \varepsilon_p p .$$
 
 **Results.**
 
 1. There are no periodic orbits in the biologically relevant region.
-2. *Satellite-free equilibria* $Q_1 = (V_1, 0, D_1, p_1)$ require $\alpha(1-\omega) > \max\{\gamma,\varepsilon\}$; at such an equilibrium $p_1\Omega(x_1) = \varepsilon/(\alpha(1-\omega))$.
+2. *Satellite-free equilibria* $Q_1 = (V_1, 0, D_1, p_1)$ require $\alpha(1-\omega) > \max\{\gamma,\varepsilon\}$; at such an equilibrium $p_1(1 - V_1 - D_1) = \varepsilon/(\alpha(1-\omega))$.
 3. *Coexistence equilibria* ($S \neq 0$) exist only if
 
     $$\alpha(1-\omega) = \beta \quad\text{and}\quad \beta > \gamma ;$$

@@ -9,7 +9,7 @@
 
     $$\Phi^{**}(N) \ge \sum_{k=1}^{n-1} a(k) + \binom{n}{2},$$
 
-    where $a(k)$ is the exponent of the highest power of $2$ dividing $k!$. Equality holds exactly for networks obtained from a maximally balanced tree by expanding inner vertices into triangles; if $\epsilon > 0$, the minimizer is a maximally balanced tree.
+    where $a(k)$ is the exponent of the highest power of $2$ dividing $k!$. If $\epsilon = 0$, equality holds exactly for the networks obtained from a maximally balanced tree by expanding any number of inner vertices into triangles; if $\epsilon > 0$, equality holds exactly for the maximally balanced tree, since each triangle raises the weight of its root from $1$ to $1+\epsilon$. (The source's Theorem E.13 prints 'achieved precisely if $N\in\mathcal N^{MB}_n$' together with 'if $N\in\mathcal N^{MB}_n$ and $\epsilon>0$, then $N$ is a maximally balanced tree'; its proof gives strict inequality for the non-tree members when $\epsilon>0$.)
 
 3. *(Maximum.)* For $N \in \mathcal{BN}_n$ (resp. $\mathcal{N}^{\le 2}_n$) with $n \ge 3$,
 

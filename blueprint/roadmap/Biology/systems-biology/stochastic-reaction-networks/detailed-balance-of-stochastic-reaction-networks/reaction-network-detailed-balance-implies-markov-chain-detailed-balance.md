@@ -12,7 +12,11 @@
 
 2. *(Sufficiency.)* If a reversible network has RNDB, its stochastic mass-action model has MCDB.
 3. *(Coincidence.)* If $r(\mathbf u) = 1$ for every reaction vector, RNDB and MCDB are equivalent.
-4. *(Not necessary in general.)* For $2A \rightleftharpoons A + B \rightleftharpoons 2B$, RNDB requires $k_2/k_{-2} = k_3/k_{-3}$, whereas MCDB holds for all rate constants.
+4. *(Not necessary in general.)* For $2A \underset{k_{-2}}{\overset{k_2}{\rightleftharpoons}} A + B \underset{k_{-3}}{\overset{k_3}{\rightleftharpoons}} 2B$, RNDB requires $k_2/k_{-2} = k_3/k_{-3}$, whereas MCDB holds for all rate constants.
+
+## Depends on
+
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

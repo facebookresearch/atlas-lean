@@ -1,6 +1,6 @@
 # Moment estimators of connection density in excitatory-inhibitory binary networks
 
-**Model.** Let $\theta_{ij}\sim\mathrm{Ber}(p)$, $1\le i,j\le N$, be i.i.d. (a directed Erdős–Rényi graph of synaptic connections). The neurons are split into excitatory and inhibitory sets $\mathcal P_+\sqcup\mathcal P_-=\{1,\dots,N\}$ with fractions $r^N_\pm=|\mathcal P_\pm|/N$ satisfying $|r^N_+-r_+|\vee|r^N_--r_-|\le K_0N^{-1}$ for some constants $r_\pm\in(0,1)$, $r_++r_-=1$, and a universal constant $K_0$ (for instance $|\mathcal P_+|=\lceil r_+N\rceil$ with $K_0=1$). Given $\theta$, the spike indicators $X_t=(X_{1,t},\dots,X_{N,t})\in\{0,1\}^N$ form a stationary Markov chain in which, given $X_{t-1}=x$, the $X_{i,t}$ are independent Bernoulli with
+**Model.** Let $\theta_{ij}\sim\mathrm{Ber}(p)$ with $p\in(0,1)$, $1\le i,j\le N$, be i.i.d. (a directed Erdős–Rényi graph of synaptic connections). The neurons are split into excitatory and inhibitory sets $\mathcal P_+\sqcup\mathcal P_-=\{1,\dots,N\}$ with fractions $r^N_\pm=|\mathcal P_\pm|/N$ satisfying $|r^N_+-r_+|\vee|r^N_--r_-|\le K_0N^{-1}$ for some constants $r_\pm\in(0,1)$, $r_++r_-=1$, and a universal constant $K_0$ (for instance $|\mathcal P_+|=\lceil r_+N\rceil$ with $K_0=1$). Given $\theta$, the spike indicators $X_t=(X_{1,t},\dots,X_{N,t})\in\{0,1\}^N$ form a stationary Markov chain in which, given $X_{t-1}=x$, the $X_{i,t}$ are independent Bernoulli with
 
 $$p_{\theta,i}(x)=\mu+(1-\lambda)\Big(\frac1N\sum_{j\in\mathcal P_+}\theta_{ij}x_j+\frac1N\sum_{j\in\mathcal P_-}\theta_{ij}(1-x_j)\Big),\qquad 0<\mu<\lambda<1 .$$
 
@@ -26,7 +26,7 @@ a root of $[4r_+r_--\kappa]u^2-8r_+r_-u+1=0$, the equation that $u=D$ satisfies 
 
 $$\Phi^{(-)}(m,v,w)=\Big(m\big(1-(r_+-r_-)\sqrt{\phi_1}\big)-r_-\sqrt{\phi_1},\ \ 1-\phi_2\sqrt{\phi_1},\ \ \phi_2^{-1}\Big)$$
 
-on $(0,1)\times(0,\infty)^2$ (on $\{w>m(1-m)\}$ there if $r_+=1/2$). This map is $C^1$. If $r_+\ge1/2$, or $\kappa(m,w)\ge4r_+r_-$ at the true $(m,w)$, then $\Phi^{(-)}(m,v,w)=(\mu,\lambda,p)$. So $\Phi^{(-)}(\hat m,\hat v,\hat w)$ estimates $(\mu,\lambda,p)$ with error probability at most $\frac K\varepsilon\big(\frac{\sqrt N}{T}+\frac1{\sqrt N}+\frac{(1-\lambda)^\Delta}{\Delta}+\sqrt{\Delta/T}\big)$; choosing $\Delta\asymp\log T$ gives the rate $N^{-1/2}+N^{1/2}/T+(\log T/T)^{1/2}$.
+on the open set $\mathcal M^\circ$ of $(m,v,w)\in(0,1)\times(0,\infty)^2$ (with $w>m(1-m)$ if $r_+=1/2$) where $(4r_+r_-)^2-4r_+r_-+\kappa(m,w)>0$ and $\phi_1>0$; there this map is $C^1$. The source asserts $C^1$ on all of $(0,1)\times(0,\infty)^2$, but for $r_+\ne1/2$ the square root is not real when $w<4r_+r_-\,m(1-m)$, and $\phi_2$ divides by $\phi_1=0$ where $d^{(-)}=1$. If $r_+\ge1/2$, or $\kappa(m,w)\ge4r_+r_-$ at the true $(m,w)$, then $\Phi^{(-)}(m,v,w)=(\mu,\lambda,p)$. So, when the true $(m,v,w)$ lies in $\mathcal M^\circ$, $\Phi^{(-)}(\hat m,\hat v,\hat w)$ estimates $(\mu,\lambda,p)$ with error probability at most $\frac K\varepsilon\big(\frac{\sqrt N}{T}+\frac1{\sqrt N}+\frac{(1-\lambda)^\Delta}{\Delta}+\sqrt{\Delta/T}\big)$; choosing $\Delta\asymp\log T$ gives the rate $N^{-1/2}+N^{1/2}/T+(\log T/T)^{1/2}$.
 
 ## Expansion
 

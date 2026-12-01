@@ -1,6 +1,6 @@
 # Loop-breaking criterion for marginally stable equilibria
 
-**Setting.** Consider a parameter-dependent biochemical network $\dot x=F(x,p)$, $x\in\mathbb R^n$, $p\in\mathcal P\subset\mathbb R^m$, and let $\mathcal M$ be the set of equilibrium–parameter pairs $\xi=(x^*,p)$. A *loop breaking* is a pair $(f,h)$ with $F(x,p)=f(x,h(x),p)$: cutting a feedback circuit turns the system into an open-loop system $\dot x=f(x,u,p)$, $y=h(x)$. Linearizing at $\xi$ gives $(A(\xi),B(\xi),C(\xi))$ with closed-loop Jacobian $A+BC$ and open-loop transfer function
+**Setting.** Consider a parameter-dependent biochemical network $\dot x=F(x,p)$, $x\in\mathbb R^n$, $p\in\mathcal P\subset\mathbb R^m$, and let $\mathcal M$ be the set of equilibrium–parameter pairs $\xi=(x^*,p)$, assumed (as in the source) to be a smooth connected manifold. A *loop breaking* is a pair $(f,h)$ with $F(x,p)=f(x,h(x),p)$: cutting a feedback circuit turns the system into an open-loop system $\dot x=f(x,u,p)$, $y=h(x)$. Linearizing at $\xi$ gives $(A(\xi),B(\xi),C(\xi))$ with closed-loop Jacobian $A+BC$ and open-loop transfer function
 
 $$G(\xi,s)=C(\xi)(sI-A(\xi))^{-1}B(\xi)=\frac{k(\xi)q(\xi,s)}{r(\xi,s)}.$$
 

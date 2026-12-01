@@ -8,7 +8,7 @@ is generically a smooth surface, and $\chi:\mathcal{M}\to\mathbb{R}^2$, $(x,\the
 
 **Bundles.** A rest point $x$ that is an attractor or an index-$1$ saddle is *pseudo-hyperbolic* if there are $a > b > 0$ such that exactly one eigenvalue of the Jacobian of $X_\theta$ at $x$ has real part $\ge -b$ and all others have real part $\le -a$; it then has a one-dimensional centre manifold whose tangent line varies smoothly with parameters. Index-$1$ saddles are always pseudo-hyperbolic, and attractors near a fold bifurcation are. A closed curve in $\mathcal M$ is *pseudo-hyperbolic* if each of its points is an index-$1$ saddle or a pseudo-hyperbolic attractor. At a fold point the one-dimensional centre manifold carries a definite flow direction, giving an orientation of its tangent line $\ell(\mathbf{x})$; along a closed curve $\Gamma\subset\mathcal{M}$ consisting of index-$1$ saddles or pseudo-hyperbolic attractors, the centre tangent lines form a line bundle $E^c_\Gamma\to\Gamma$, which is either a cylinder or a Möbius band. For a fold circle this is the *fold circle bundle* $\mathcal{C}_C$, and $C$ is called a *Möbius fold circle* if $\mathcal{C}_C$ is a Möbius band.
 
-**Statements (generic families).**
+**Statements (generic families; as in the source, assume each connected component of $\mathcal M$ is diffeomorphic to a disk, so every simple closed curve in $\mathcal M$ has a well-defined interior and exterior).**
 
 1. On a fold curve whose endpoints are not cusps, the number of cusps equals the number of switches of the fold orientation.
 2. $\mathcal{C}_C$ is a Möbius band if and only if $C$ contains an odd number of cusps.

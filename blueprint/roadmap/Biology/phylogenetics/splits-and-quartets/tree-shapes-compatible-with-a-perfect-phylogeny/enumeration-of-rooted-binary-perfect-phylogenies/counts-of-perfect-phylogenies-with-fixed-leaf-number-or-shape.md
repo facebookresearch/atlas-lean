@@ -12,7 +12,7 @@ $$b_{s,2} = \left\lfloor \frac s2 \right\rfloor, \qquad b_{s,3} = \left\lfloor \
 
 **Proposition (fixed shape).** If $T$ has one leaf, $N_{s,T} = 1$. If $T$ has root subtrees $T_\ell, T_r$ and $s \ge |T| \ge 2$,
 
-$$N_{s,T} = \begin{cases} \displaystyle\sum_{i=|T_\ell|}^{s-|T_r|} N_{i,T_\ell}\,N_{s-i,T_r}, & T_\ell \neq T_r,\\[1ex] \displaystyle\sum_{i=|T_\ell|}^{s-|T_r|} \tfrac12 N_{i,T_\ell}\,N_{s-i,T_r} + \tfrac12 N_{s/2,T_\ell}, & T_\ell = T_r. \end{cases}$$
+$$N_{s,T} = \begin{cases} \displaystyle\sum_{i=|T_\ell|}^{s-|T_r|} N_{i,T_\ell}\,N_{s-i,T_r}, & T_\ell \neq T_r,\\[1ex] \displaystyle\sum_{i=|T_\ell|}^{s-|T_r|} \tfrac12 N_{i,T_\ell}\,N_{s-i,T_r} + \tfrac12 N_{s/2,T_\ell}\,\mathbf{1}\{s \text{ even}\}, & T_\ell = T_r. \end{cases}$$
 
 For caterpillars, $g_{s,2} = \lfloor s/2 \rfloor$, $g_{s,n} = \sum_{i=n-1}^{s-1} g_{i,n-1}$ for $s \ge n \ge 3$, and
 

@@ -4,7 +4,7 @@
 
 $$\dot x_1=(u(t)-\varepsilon)x_1+m(x_2-x_1),\qquad \dot x_2=(-u(t)-\varepsilon)x_2+m(x_1-x_2),$$
 
-with $0\le\varepsilon\le1$ and $u$ of period $2T$, equal to $+1$ on $[0,T)$ and $-1$ on $[T,2T)$. Each patch alternates between growth rate $1-\varepsilon>0$ and $-(1+\varepsilon)<0$, out of phase with the other, so each patch alone is a sink (mean rate $-\varepsilon$). For $m>0$ both patches share a growth rate $\Delta(\varepsilon,m,T)=\lim_t\frac1t\ln x_i(t)$; *inflation* means $\Delta>0$.
+with $0<\varepsilon<1$ and $u$ of period $2T$, equal to $+1$ on $[0,T)$ and $-1$ on $[T,2T)$. Each patch alternates between growth rate $1-\varepsilon>0$ and $-(1+\varepsilon)<0$, out of phase with the other, so each patch alone is a sink (mean rate $-\varepsilon$). For $m>0$ both patches share a growth rate $\Delta(\varepsilon,m,T)=\lim_t\frac1t\ln x_i(t)$; *inflation* means $\Delta>0$.
 
 **Statements.**
 

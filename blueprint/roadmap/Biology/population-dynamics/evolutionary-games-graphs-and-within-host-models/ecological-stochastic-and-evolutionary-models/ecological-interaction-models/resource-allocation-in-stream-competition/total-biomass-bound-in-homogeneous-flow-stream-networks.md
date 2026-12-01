@@ -4,7 +4,7 @@
 
 **Homogeneous flow stream network.** $(G, f, L)$ is a homogeneous flow stream network if the connection matrix $L$ is irreducible, every edge $i \to j$ has a reverse edge $j \to i$, and the movement weight on an edge is $\ell_{ji} = d + q$ when it goes one level downstream and $d$ when it goes one level upstream, with constants $d, q > 0$ (random movement $d$, drift $q$). Write $L = dD + qQ$, with diagonal entries $\ell_{ii} = -\sum_{j \ne i} \ell_{ji}$.
 
-**Single-species model.** With growth rates $\mathbf r = (r_1, \dots, r_n) > \mathbf 0$ and a common carrying capacity $k > 0$,
+**Single-species model.** With growth rates $\mathbf r = (r_1, \dots, r_n) \ge \mathbf 0$, $\mathbf r \ne \mathbf 0$, and a common carrying capacity $k > 0$,
 
 $$\frac{du_i}{dt} = \sum_{j=1}^n (dD_{ij} + qQ_{ij})\,u_j + r_i u_i\Big(1 - \frac{u_i}{k}\Big), \qquad i = 1, \dots, n .$$
 

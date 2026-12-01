@@ -10,15 +10,15 @@ The optimization problems ask for the maximum score over all $S \subseteq X$ wit
 
 **Theorem 5.3 (Network-PD envelope).** Let $P$ be the set of inheritance proportions with $p(e_1) + p(e_2) = 1$ at each reticulation with incoming arcs $e_1, e_2$. For every $S \subseteq X$,
 
-$$\max_{p\in P}\mathrm{Network\text{-}PD}_{\mathcal{N},p}(S) = \mathrm{MaxWeightTree\text{-}PD}_{\mathcal{N}}(S), \qquad \min_{p\in P}\mathrm{Network\text{-}PD}_{\mathcal{N},p}(S) = \mathrm{MinWeightTree\text{-}PD}_{\mathcal{N}}(S),$$
+$$\max_{p\in P}\mathrm{Network\text{-}PD}_{\mathcal{N},p}(S) = \mathrm{MaxWeightTree\text{-}PD}_{\mathcal{N}}(S), \qquad \min_{p\in P}\mathrm{Network\text{-}PD}_{\mathcal{N},p}(S) \le \mathrm{MinWeightTree\text{-}PD}_{\mathcal{N}}(S),$$
 
-and (Corollary 5.4) the same identities hold for the $k$-subset maximization problems.
+and (Corollary 5.4) $\max_{p\in P}\text{Max-Network-PD}(\mathcal N,p,k) = \text{Max-MaxWeightTree-PD}(\mathcal N,k)$. The source also prints the two minimum statements as equalities (Theorem 5.3, whose minimisation proof is 'similar and omitted', and Corollary 5.4), but they fail: with root $\rho$ having children $t$ and leaf $d$, $t$ having children $u, v$, $u$ having children $r$ and leaf $a$, $v$ having children $r$ and leaf $b$, reticulation $r$ having child leaf $c$, $w(\rho,t)=1$ and all other weights $0$, one gets $\mathrm{Network\text{-}PD}(\{c\}) = 1-p(1-p)$, whose minimum $3/4$ at $p=1/2$ is below $\mathrm{MinWeightTree\text{-}PD}(\{c\}) = 1$.
 
 **Theorem 6.1.** Max-MaxWeightTree-PD is solvable in polynomial time on every phylogenetic network.
 
 **Theorems 7.1–7.4.** Computing a minimum-weight connecting tree for all of $X$ is NP-hard in general (7.1) but polynomial on tree-child networks (7.2); computing MinWeightTree-PD$_{\mathcal{N}}(S)$ for a given strict subset $S$ is NP-hard even on normal networks (7.3), the tree-child networks with no shortcut, i.e. no arc $(u,v)$ for which another directed path from $u$ to $v$ exists; and Max-MinWeightTree-PD is NP-hard (7.4).
 
-When features at a reticulation are replaced rather than added, true Network-PD lies between the two tree scores; the optimistic bound is easy to optimize, the pessimistic one is not.
+When features at a reticulation are replaced rather than added ($p\in P$), Network-PD never exceeds the MaxWeightTree score, an upper bound that is easy to optimize; MinWeightTree-PD is attained by a $0/1$ choice of $p$ but is not a lower bound for every $p\in P$, and it is hard to optimize.
 
 ## Depends on
 
@@ -27,7 +27,7 @@ When features at a reticulation are replaced rather than added, true Network-PD 
 
 ## Expansion
 
-Network-PD is linear in each reticulation's proportion pair once the others are fixed, so its extremes over $P$ occur at $0/1$ choices, which select exactly one incoming arc per reticulation, i.e. a connecting tree. Maximizing tree weight over $k$-subsets reduces to a maximum-weight flow: send $k$ units from the root through arcs of capacity $1$ (plus auxiliary root arcs of capacity $k$) to a sink attached to the leaves, with arc weights as profits; integral optimal flows give the optimal tree. The minimum-weight hardness comes from Exact Cover by 3-Sets: set vertices with weight-3 root arcs feeding element leaves force a minimum connecting tree to choose an exact cover. On tree-child networks every connecting tree for $X$ contains all tree arcs and one incoming arc per reticulation, so picking the lighter incoming arc independently is optimal.
+Once the other proportions are fixed, Network-PD is a quadratic in a reticulation's proportion $q$ with nonnegative $q^2$ coefficient (the source's $-D\,q(1-q)$ term with $D\ge0$), hence convex in $q$, so its maximum over $P$ occurs at $0/1$ choices, which select exactly one incoming arc per reticulation, i.e. a connecting tree; the minimum can occur at fractional $q$. Maximizing tree weight over $k$-subsets reduces to a maximum-weight flow: send $k$ units from the root through arcs of capacity $1$ (plus auxiliary root arcs of capacity $k$) to a sink attached to the leaves, with arc weights as profits; integral optimal flows give the optimal tree. The minimum-weight hardness comes from Exact Cover by 3-Sets: set vertices with weight-3 root arcs feeding element leaves force a minimum connecting tree to choose an exact cover. On tree-child networks every connecting tree for $X$ contains all tree arcs and one incoming arc per reticulation, so picking the lighter incoming arc independently is optimal.
 
 ## Sources
 

@@ -4,7 +4,7 @@
 
 $$A(n) = (1-n)\begin{pmatrix} R_0 & S_0\\ T_0 & P_0\end{pmatrix} + n\begin{pmatrix} R_1 & S_1 \\ T_1 & P_1\end{pmatrix},\qquad R_0 > T_0,\ S_0 > P_0,\ R_1 < T_1,\ S_1 < P_1,$$
 
-so cooperation dominates when $n=0$ and defection when $n=1$; $\pi_C(x,n), \pi_D(x,n)$ are the resulting expected payoffs. Strategies spread by pairwise imitation with an *imitation function* $g:\mathbb{R}\to(0,1]$, strictly increasing and $C^1$, and imitation intensity $\beta \ge 0$; cooperators improve and defectors degrade the environment:
+so cooperation dominates when $n=0$ and defection when $n=1$; $\pi_C(x,n), \pi_D(x,n)$ are the resulting expected payoffs. Strategies spread by pairwise imitation with an *imitation function* $g:\mathbb{R}\to(0,1]$, strictly increasing and $C^1$, and imitation intensity $\beta > 0$ (the source allows $\beta\ge0$, but at $\beta=0$ one has $\Delta\equiv0$ and $\dot x\equiv0$, so the theorems below fail); cooperators improve and defectors degrade the environment:
 
 $$\dot x = x(1-x)\big[g(\beta(\pi_C-\pi_D)) - g(\beta(\pi_D-\pi_C))\big],\qquad \dot n = \epsilon\, n(1-n)\big(-1 + (1+\theta)x\big),$$
 

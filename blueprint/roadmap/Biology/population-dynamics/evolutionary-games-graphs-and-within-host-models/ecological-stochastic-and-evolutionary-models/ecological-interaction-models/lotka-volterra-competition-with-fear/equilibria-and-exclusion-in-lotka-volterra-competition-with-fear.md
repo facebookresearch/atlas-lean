@@ -10,7 +10,7 @@ with positive intrinsic growth rates $a_i$, intraspecific competition $b_i$ and 
 
 $$b_1 b_2 > 2c_1c_2, \qquad k < \frac{b_1^2 a_2 - a_1 c_2 b_1}{a_1^2 c_2},$$
 
-and both roots satisfy $v^* < a_1/c_1$. Hence, unlike the classical model, fear permits bistability between an interior equilibrium and a boundary equilibrium.
+provided in addition that the quadratic has positive discriminant and both of its roots lie in $(0, a_1/c_1)$ (needed for $u^* > 0$; not implied by the two inequalities, which the source supplements with an extra hypothesis). Hence, unlike the classical model, fear permits bistability between an interior equilibrium and a boundary equilibrium.
 
 **Theorem (spatial competitive exclusion).** On a bounded domain $\Omega \subset \mathbb{R}^n$ with Neumann boundary conditions, diffusion rates $d_1, d_2 > 0$, flat positive initial data and a spatially varying fear function $k(x) \in C^1(\Omega)$ with $k \ge 0$ vanishing only on a null set, if
 

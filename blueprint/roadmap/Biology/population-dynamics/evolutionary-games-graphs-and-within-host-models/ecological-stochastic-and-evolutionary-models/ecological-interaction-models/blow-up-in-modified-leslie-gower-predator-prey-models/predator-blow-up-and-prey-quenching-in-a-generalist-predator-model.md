@@ -24,7 +24,7 @@ Locally, the interior equilibrium is asymptotically stable when $C>C_H$ and unde
 
 $$C_H=\frac{\big(\frac{E}{D}-A\big)^p\,(ADp+AD+DKp-Ep-E)}{E-AD},$$
 
-so bistability between a stable equilibrium or limit cycle (small data) and blow-up (large data) is possible.
+but this gives no bistability with blow-up: the interior equilibrium has $X^* = E/D - A$, so it exists only when $D < E/A$, where item 1 rules out blow-up (the source's bistability claim rests on its incorrect large-data blow-up statement).
 
 ## Sources
 
