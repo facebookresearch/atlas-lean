@@ -22,14 +22,23 @@ For one iterate, we identify `hofL k m` as the predecessor of the first index at
 `hofstadterF k` exceeds `m`. This uses the recurrence for `hofstadterF` and the formula
 for `hofL` in terms of its iterates, rather than first proving the general fibre theorem.
 
+For $k,k' ≥ 1$ and natural numbers $j,j'$, the insertions for the two parameter pairs
+turn pointwise comparison of the $j$-fold and $j'$-fold iterates of $L_k$ and $L_{k'}$
+into reverse comparison of the corresponding iterates of $F_k$ and $F_{k'}$. They also
+relate weak and strict comparisons at each natural number $n$ to comparisons evaluated
+at the images of $n$ under these iterates. In clause (d), as in the contrapositive of
+clause (c), the evaluation is at $F_k^j(n)$, not at $F_{k'}^{j'}(n)$.
+
 ## References
 
 * Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
   Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-  Corollary 3.2 (p. 11) and Proposition 4.2 (p. 12).
+  pp. 1–26, Corollary 3.2 (p. 11), Proposition 4.2 (p. 12), and Proposition 7.1 (p. 18).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf
 * Pierre Letouzey, *Coq/Rocq proofs about Hofstadter's function G*, `Article1.v`,
   `Cor_3_2` and `Fkj_Lkj`, https://github.com/letouzey/hofstadter_g/blob/main/Article1.v.
+* The same Rocq formalization, `Prop_7_1` and `Prop_7_1_a` through `Prop_7_1_d`,
+  <https://github.com/letouzey/hofstadter_g/blob/de2bc29a0b3a7dc1f57baf1131353856ee74ddf7/Article1.v>.
 -/
 
 namespace MetaMathlibExt
@@ -100,6 +109,55 @@ theorem hofstadterF_hofL_galoisInsertion {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
   | succ j ih =>
     rw [Function.iterate_succ (hofstadterF k), Function.iterate_succ' (hofL k)]
     exact hgc.compose ih
+
+/-- **Order of iterates of $L_k$ against order of iterates of $F_k$.** Let $F_k$ be the
+generalized Hofstadter function, let $x_k[0]\,x_k[1] \cdots$ be the fixed point, beginning with
+$k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every other letter $i$ to
+$i + 1$, let $L_k(n)$ be the length of the word $\tau_k(x_k[0] \cdots x_k[n-1])$, and write
+$f^j$ for the $j$-fold iterate of a function $f$. Let $k, k' \ge 1$ and $j, j' \ge 0$. Then
+$L_k^j(n) \le L_{k'}^{j'}(n)$ for every $n$ if and only if $F_{k'}^{j'}(n) \le F_k^j(n)$ for
+every $n$. Moreover, for every natural number $n$:
+(a) $L_k^j(n) \le L_{k'}^{j'}(n)$ if and only if $F_{k'}^{j'}(m) \le F_k^j(m)$ for
+$m = L_k^j(n)$;
+(b) $L_k^j(n) < L_{k'}^{j'}(n)$ if and only if $F_{k'}^{j'}(m) < F_k^j(m)$ for
+$m = L_{k'}^{j'}(n)$;
+(c) if $L_k^j(m) \le L_{k'}^{j'}(m)$ for $m = F_k^j(n)$, then $F_{k'}^{j'}(n) \le F_k^j(n)$;
+(d) if $F_k^j(n) < F_{k'}^{j'}(n)$, then $L_{k'}^{j'}(m) < L_k^j(m)$ for $m = F_k^j(n)$.
+
+In (d) the paper prints $m = F_{k'}^{j'}(n)$; its proof derives (d) as the contrapositive of
+(c), which gives $m = F_k^j(n)$. The printed form fails for $k = 1$, $j = 1$, $k' = 4$,
+$j' = 2$ and $n = 8$: $F_1(8) = 4 < F_4^2(8) = 5$, but $L_4^2(5) = L_1(5) = 10$.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Proposition 19 (`jis-2026-26.3.3-prop-19`). -/
+theorem hofL_iterate_le_iff_hofstadterF_iterate_le {k k' : ℕ} (hk : 1 ≤ k)
+    (hk' : 1 ≤ k') (j j' : ℕ) :
+    ((hofL k)^[j] ≤ (hofL k')^[j'] ↔ (hofstadterF k')^[j'] ≤ (hofstadterF k)^[j]) ∧
+      ∀ n,
+        ((hofL k)^[j] n ≤ (hofL k')^[j'] n ↔
+          (hofstadterF k')^[j'] ((hofL k)^[j] n) ≤ (hofstadterF k)^[j] ((hofL k)^[j] n)) ∧
+        ((hofL k)^[j] n < (hofL k')^[j'] n ↔
+          (hofstadterF k')^[j'] ((hofL k')^[j'] n) < (hofstadterF k)^[j] ((hofL k')^[j'] n)) ∧
+        ((hofL k)^[j] ((hofstadterF k)^[j] n) ≤ (hofL k')^[j'] ((hofstadterF k)^[j] n) →
+          (hofstadterF k')^[j'] n ≤ (hofstadterF k)^[j] n) ∧
+        ((hofstadterF k)^[j] n < (hofstadterF k')^[j'] n →
+          (hofL k')^[j'] ((hofstadterF k)^[j] n) < (hofL k)^[j] ((hofstadterF k)^[j] n)) := by
+  obtain ⟨hgc, hinv⟩ := hofstadterF_hofL_galoisInsertion hk j
+  obtain ⟨hgc', hinv'⟩ := hofstadterF_hofL_galoisInsertion hk' j'
+  have hle (n : ℕ) : (hofL k)^[j] n ≤ (hofL k')^[j'] n ↔
+      (hofstadterF k')^[j'] ((hofL k)^[j] n) ≤ (hofstadterF k)^[j] ((hofL k)^[j] n) := by
+    rw [hinv n]
+    exact (hgc' _ _).symm
+  have hlt (n : ℕ) : (hofL k)^[j] n < (hofL k')^[j'] n ↔
+      (hofstadterF k')^[j'] ((hofL k')^[j'] n) < (hofstadterF k)^[j] ((hofL k')^[j'] n) := by
+    simpa only [hinv' n, not_le] using not_congr (hgc ((hofL k')^[j'] n) n).symm
+  have hcomp (n : ℕ) : (hofL k)^[j] ((hofstadterF k)^[j] n) ≤
+      (hofL k')^[j'] ((hofstadterF k)^[j] n) → (hofstadterF k')^[j'] n ≤ (hofstadterF k)^[j] n :=
+    fun h => (hgc' _ _).2 ((hgc.le_u_l n).trans h)
+  refine ⟨⟨fun h n => hcomp n (h _), fun h n => (hle n).2 (h _)⟩,
+    fun n => ⟨hle n, hlt n, hcomp n, ?_⟩⟩
+  exact fun h => lt_of_not_ge (fun h' => (not_le_of_gt h) (hcomp n h'))
 
 end
 
