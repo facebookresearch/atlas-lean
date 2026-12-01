@@ -85936,7 +85936,7 @@
 "MetaMathlibExt.Complexity.NPComplete.MaximumCoverageLocation.maximumCoverageLocation_npComplete": "f2558f1bf8360b69",
 "MetaMathlibExt.Complexity.NPComplete.MaximumCoverageLocation.radius": "083a1c0bb43fb24f",
 "MetaMathlibExt.Complexity.NPComplete.MaximumCoverageLocation.walkLength": "55316caefaf6e89e",
-"MetaMathlibExt.Complexity.NPComplete.MaximumDistinguishedOnes.MaximumDistinguishedOnesFeasible": "9bb86eec8a60acaf",
+"MetaMathlibExt.Complexity.NPComplete.MaximumDistinguishedOnes.MaximumDistinguishedOnesFeasible": "feccf81b78916523",
 "MetaMathlibExt.Complexity.NPComplete.MaximumDistinguishedOnes.MaximumDistinguishedOnesInstance": "9ce3d1ebfa544323",
 "MetaMathlibExt.Complexity.NPComplete.MaximumDistinguishedOnes.WellFormed": "5449fd60c5d1774e",
 "MetaMathlibExt.Complexity.NPComplete.MaximumDistinguishedOnes.maximumDistinguishedOnesDec": "035c27ad66cecf0d",
