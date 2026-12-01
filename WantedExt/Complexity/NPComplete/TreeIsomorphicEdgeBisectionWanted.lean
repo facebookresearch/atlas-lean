@@ -18,7 +18,6 @@ communication (1982); no published proof was available to us).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -91,18 +90,12 @@ noncomputable def treeIsomorphicEdgeBisectionDec :
   | some i => decide (WellFormed i ∧ TreeIsomorphicEdgeBisectionFeasible i)
   | none => false
 
-/-- **ISOMORPHIC EDGE BISECTION OF TREES belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted treeIsomorphicEdgeBisection_mem_NP :
-    treeIsomorphicEdgeBisectionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to ISOMORPHIC EDGE BISECTION OF TREES.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Johnson, NP-completeness column (1982), comment to problem
-[2] (Graham and Robinson). -/
-public theorem_wanted satDec_polyManyOneRed_treeIsomorphicEdgeBisection :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec treeIsomorphicEdgeBisectionDec
+/-- **ISOMORPHIC EDGE BISECTION OF TREES is NP-complete.** Source: Johnson, NP-completeness
+column (1982), comment to problem [2] (Graham and Robinson). -/
+public theorem_wanted treeIsomorphicEdgeBisection_npComplete :
+    treeIsomorphicEdgeBisectionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L treeIsomorphicEdgeBisectionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TreeIsomorphicEdgeBisection

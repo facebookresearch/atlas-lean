@@ -10,6 +10,7 @@ The proof has two independent parts: [SECOND-ORDER COPELAND MANIPULATION (unique
 
 ## Depends on
 
+- [The SECOND-ORDER COPELAND MANIPULATION (unique winner) decision problem](second-order-copeland-manipulation-dec.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
