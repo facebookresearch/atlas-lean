@@ -2085,6 +2085,163 @@ theorem test_closed_range_slant :
   exact closed_range_of_mem_crossingEdges test_isSlab_slant_left hax hxb hc
     hcross
 
+/-- Face-trap/wall disjointness in general position: every face-trap
+carrier is disjoint from every wall carrier. -/
+theorem test_faceTrapList_disjoint_wallSet :
+    ∀ (W : Workspace), W.GeneralPosition →
+      ∀ T ∈ faceTrapList W, ∀ s ∈ wallSet W, Disjoint T.carrier s.carrier := by
+  intro W hGP T hT
+  rw [mem_faceTrapList] at hT
+  obtain ⟨e₁, e₂, a, b, hface, rfl⟩ := hT
+  exact slabTrap_carrier_disjoint_wallSet_of_stripCond hGP hface.2.1
+
+/-- The holed-workspace critical point `!₂[3, 2]` is free. -/
+private theorem sample_free_gpHole_crit :
+    (!₂[3, 2] : plane) ∈ gpHoleWorkspace.freeSpace := by
+  have h := test_stripCond_carrier_subset_gpHole merge_h1 merge_h2 merge_hnd
+  exact h.1 h.2
+
+/-- The holed-workspace critical point lies on no wall carrier. -/
+private theorem sample_notMem_wall_gpHole_crit :
+    ∀ s ∈ wallSet gpHoleWorkspace, (!₂[3, 2] : plane) ∉ s.carrier := by
+  intro s hs
+  have hsub := test_stripCond_carrier_subset_gpHole merge_h1 merge_h2 merge_hnd
+  have hdisj := test_stripCond_disjoint_gpHole merge_h1 merge_h2 merge_hnd s hs
+  exact Set.disjoint_left.mp hdisj hsub.2
+
+/-- The slant critical point `!₂[3, 3 / 2]` is free. -/
+private theorem sample_free_slant_crit :
+    (!₂[3, 3 / 2] : plane) ∈ slantTriWorkspace.freeSpace := by
+  have hfree : slantTriWorkspace.freeSpace = interior slantTriRegion := by
+    simp only [Workspace.freeSpace, slantTriWorkspace, slantTriPoly,
+      holeUnion_nil, Set.sdiff_empty]
+  rw [hfree, frontier_interior_eq]
+  simp only [slantTriInterior, Set.mem_ofPred_eq]
+  norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, slA_x, slA_y, slB_x, slB_y, slC_x, slC_y]
+
+/-- The holed point `!₂[13 / 4, 17 / 10]` is free. -/
+private theorem sample_free_gpHole_below_crit :
+    (!₂[13 / 4, 17 / 10] : plane) ∈ gpHoleWorkspace.freeSpace := by
+  have hfree : gpHoleWorkspace.freeSpace =
+      interior slantTriRegion \ holeUnion [hole2Poly] := by
+    simp [Workspace.freeSpace, gpHoleWorkspace, slantTriPoly, hole2Poly]
+  rw [hfree, Set.mem_sdiff]
+  constructor
+  · rw [frontier_interior_eq]
+    simp only [slantTriInterior, Set.mem_ofPred_eq]
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slA_x, slA_y, slB_x, slB_y, slC_x, slC_y]
+  · intro hcon
+    simp only [holeUnion, Set.union_empty] at hcon
+    obtain ⟨-, hsecond, -⟩ := hcon
+    simp only [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one] at hsecond
+    norm_num at hsecond
+
+/-- Above-vertex coverage at the holed critical point: `!₂[3, 2]` lies
+in a face-trap carrier. -/
+theorem test_mem_faceTrapList_carrier_gpHole_above_crit :
+    ∃ T ∈ faceTrapList gpHoleWorkspace, (!₂[3, 2] : plane) ∈ T.carrier := by
+  have hv : slB ∈ gpHoleWorkspace.allVertices := by
+    rw [allVertices_gpHole]
+    simp
+  have hvc : slB 0 = (!₂[3, 2] : plane) 0 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slB_x]
+  have hlt : slB 1 < (!₂[3, 2] : plane) 1 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slB_y]
+  rcases mem_faceTrapList_carrier_or_wallSet_of_above gpHole_gp
+      sample_free_gpHole_crit hv hvc hlt with hface | hwall
+  · exact hface
+  · obtain ⟨s, hs, hmem⟩ := hwall
+    exact absurd hmem (sample_notMem_wall_gpHole_crit s hs)
+
+/-- Above-vertex coverage at the slant critical point: `!₂[3, 3 / 2]`
+lies on a wall carrier. -/
+theorem test_mem_wallSet_carrier_slant_above_crit :
+    ∃ s ∈ wallSet slantTriWorkspace, (!₂[3, 3 / 2] : plane) ∈ s.carrier := by
+  have hv : slB ∈ slantTriWorkspace.allVertices := by
+    rw [allVertices_slantTri]
+    simp
+  have hvc : slB 0 = (!₂[3, 3 / 2] : plane) 0 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slB_x]
+  have hlt : slB 1 < (!₂[3, 3 / 2] : plane) 1 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slB_y]
+  rcases mem_faceTrapList_carrier_or_wallSet_of_above slant_gp
+      sample_free_slant_crit hv hvc hlt with hface | hwall
+  · obtain ⟨T, hT, hmemT⟩ := hface
+    obtain ⟨s, hs, hmemS⟩ := test_wallSet_cover_slant_above
+    have hdisj := test_faceTrapList_disjoint_wallSet slantTriWorkspace
+      slant_gp T hT s hs
+    exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
+  · exact hwall
+
+/-- Below-vertex coverage at the holed point: `!₂[13 / 4, 17 / 10]`
+lies on a wall carrier. -/
+theorem test_mem_wallSet_carrier_gpHole_below_crit :
+    ∃ s ∈ wallSet gpHoleWorkspace,
+      (!₂[13 / 4, 17 / 10] : plane) ∈ s.carrier := by
+  have hv : h2C ∈ gpHoleWorkspace.allVertices := by
+    rw [allVertices_gpHole]
+    simp
+  have hvc : h2C 0 = (!₂[13 / 4, 17 / 10] : plane) 0 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, h2C_x]
+  have hlt : (!₂[13 / 4, 17 / 10] : plane) 1 < h2C 1 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, h2C_y]
+  rcases mem_faceTrapList_carrier_or_wallSet_of_below gpHole_gp
+      sample_free_gpHole_below_crit hv hvc hlt with hface | hwall
+  · obtain ⟨T, hT, hmemT⟩ := hface
+    obtain ⟨s, hs, hmemS⟩ := test_wallSet_cover_gpHole_below
+    have hdisj := test_faceTrapList_disjoint_wallSet gpHoleWorkspace
+      gpHole_gp T hT s hs
+    exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
+  · exact hwall
+
+/-- Critical-line coverage at `!₂[3, 2]`: a face-trap carrier holds it. -/
+theorem test_mem_faceTrapList_carrier_gpHole_mem_critX :
+    ∃ T ∈ faceTrapList gpHoleWorkspace, (!₂[3, 2] : plane) ∈ T.carrier := by
+  have hv : slB ∈ gpHoleWorkspace.allVertices := by
+    rw [allVertices_gpHole]
+    simp
+  have hvc : slB 0 = (!₂[3, 2] : plane) 0 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slB_x]
+  have hc : (!₂[3, 2] : plane) 0 ∈ critX gpHoleWorkspace := by
+    rw [mem_critX]
+    exact ⟨slB, hv, hvc⟩
+  rcases mem_faceTrapList_carrier_or_wallSet_of_mem_critX gpHole_gp
+      sample_free_gpHole_crit hc with hface | hwall
+  · exact hface
+  · obtain ⟨s, hs, hmem⟩ := hwall
+    exact absurd hmem (sample_notMem_wall_gpHole_crit s hs)
+
+/-- Critical-line coverage at `!₂[3, 3 / 2]`: a wall carrier holds it. -/
+theorem test_mem_wallSet_carrier_slant_mem_critX :
+    ∃ s ∈ wallSet slantTriWorkspace, (!₂[3, 3 / 2] : plane) ∈ s.carrier := by
+  have hv : slB ∈ slantTriWorkspace.allVertices := by
+    rw [allVertices_slantTri]
+    simp
+  have hvc : slB 0 = (!₂[3, 3 / 2] : plane) 0 := by
+    norm_num [Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_fin_one, slB_x]
+  have hc : (!₂[3, 3 / 2] : plane) 0 ∈ critX slantTriWorkspace := by
+    rw [mem_critX]
+    exact ⟨slB, hv, hvc⟩
+  rcases mem_faceTrapList_carrier_or_wallSet_of_mem_critX slant_gp
+      sample_free_slant_crit hc with hface | hwall
+  · obtain ⟨T, hT, hmemT⟩ := hface
+    obtain ⟨s, hs, hmemS⟩ := test_wallSet_cover_slant_above
+    have hdisj := test_faceTrapList_disjoint_wallSet slantTriWorkspace
+      slant_gp T hT s hs
+    exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
+  · exact hwall
+
 #print axioms isOpen_slice
 #print axioms mem_segment_iff_edgeY
 #print axioms frontier_slice_subset
@@ -2139,5 +2296,8 @@ theorem test_closed_range_slant :
 #print axioms mem_crossingEdges_of_straddle_right
 #print axioms mem_crossingEdges_of_straddle_left
 #print axioms closed_range_of_mem_crossingEdges
+#print axioms mem_faceTrapList_carrier_or_wallSet_of_above
+#print axioms mem_faceTrapList_carrier_or_wallSet_of_below
+#print axioms mem_faceTrapList_carrier_or_wallSet_of_mem_critX
 
 end Cslib.Planning.MotionPlanning.VerticalDecompositionCellsTests
