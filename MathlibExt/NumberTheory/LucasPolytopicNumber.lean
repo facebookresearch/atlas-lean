@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Lucas-polytopic numbers
@@ -42,6 +43,15 @@ def lucasBracketAux (s t : ℝ) : ℕ → ℝ
   | 1 => 1
   | n + 2 => s * lucasBracketAux s t (n + 1) + t * lucasBracketAux s t n
 
+/-- **Initial values and recurrence of the Lucas brackets.** For arbitrary real parameters
+$s,t$, the first two brackets are $0,1$ and each subsequent bracket is
+$s$ times the previous one plus $t$ times the one before that. -/
+theorem lucasBracketAux_recurrence (s t : ℝ) :
+    lucasBracketAux s t 0 = 0 ∧ lucasBracketAux s t 1 = 1 ∧
+      ∀ n : ℕ, lucasBracketAux s t (n + 2) =
+        s * lucasBracketAux s t (n + 1) + t * lucasBracketAux s t n :=
+  ⟨rfl, rfl, fun _ => rfl⟩
+
 /-- **Nondegenerate Lucas parameters.** For real numbers $s$ and $t$, let $\{n\}_{s,t}$ be the
 sequence of real numbers with $\{0\}_{s,t} = 0$, $\{1\}_{s,t} = 1$ and
 $\{n+2\}_{s,t} = s\{n+1\}_{s,t} + t\{n\}_{s,t}$ for every natural number $n$. Nondegenerate
@@ -65,6 +75,12 @@ $\{1\}_{s,t} = 1$ and $\{n+2\}_{s,t} = s\{n+1\}_{s,t} + t\{n\}_{s,t}$ for every 
 number $n$. -/
 def lucasBracket (P : LucasParameters) : ℕ → ℝ
   | n => lucasBracketAux P.s P.t n
+
+/-- **Initial values of the nondegenerate Lucas brackets.** For nondegenerate parameters $(s,t)$,
+$\{0\}_{s,t}=0$ and $\{1\}_{s,t}=1$. -/
+theorem lucasBracket_initial (P : LucasParameters) :
+    lucasBracket P 0 = 0 ∧ lucasBracket P 1 = 1 :=
+  ⟨(lucasBracketAux_recurrence P.s P.t).1, (lucasBracketAux_recurrence P.s P.t).2.1⟩
 
 theorem lucasBracket_ne_zero (P : LucasParameters) {n : ℕ} (hn : n ≠ 0) :
     lucasBracket P n ≠ 0 :=
@@ -107,6 +123,21 @@ noncomputable def lucasnomial (P : LucasParameters) (n k : ℕ) : ℝ :=
 theorem lucasnomial_eq_zero_of_lt (P : LucasParameters) {n k : ℕ} (h : n < k) :
     lucasnomial P n k = 0 := by
   simp [lucasnomial, Nat.not_le.mpr h]
+
+/-- **Lucasnomial coefficients in column two.** For nondegenerate Lucas parameters $(s,t)$
+and every natural number $n$, $\binom{n+2}{2}_{s,t}=\{n+2\}_{s,t}\{n+1\}_{s,t}/s$. -/
+theorem lucasnomial_add_two_two (P : LucasParameters) (n : ℕ) :
+    lucasnomial P (n + 2) 2 = lucasBracket P (n + 2) * lucasBracket P (n + 1) / P.s := by
+  have htwo : lucasBracket P 2 = P.s := by
+    change lucasBracketAux P.s P.t 2 = P.s
+    obtain ⟨h₀, h₁, hrec⟩ := lucasBracketAux_recurrence P.s P.t
+    simpa only [zero_add, h₁, h₀, mul_one, mul_zero, add_zero] using hrec 0
+  have hfac : lucasFactorial P 2 = P.s := by
+    rw [lucasFactorial_succ P 1, lucasFactorial_succ P 0]
+    simp only [lucasFactorial_zero, zero_add, (lucasBracket_initial P).2, htwo, one_mul]
+  rw [lucasnomial, ite_eq_left (show 2 ≤ n + 2 by omega), Nat.add_sub_cancel, hfac,
+    lucasFactorial_succ P (n + 1), lucasFactorial_succ P n]
+  field_simp [P.s_ne_zero, lucasFactorial_ne_zero]
 
 /-- **Simplicial Lucas-polytopic numbers.** For nondegenerate Lucas parameters $(s, t)$ and
 natural numbers $n$ and $d$, the $n$-th simplicial $d$-Lucas-polytopic number is the
