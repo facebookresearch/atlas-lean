@@ -10,6 +10,7 @@ module
 public import MathlibExt.NumberTheory.ModularForms.NewSubspaceGamma0
 public import MathlibExt.NumberTheory.ModularForms.CuspFormRescale
 import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
+import MathlibExt.NumberTheory.ModularForms.QCoeffExt
 
 /-!
 # Rescaling commutes with the Hecke operators `T_ℓ`, `ℓ ∤ N`
@@ -39,21 +40,6 @@ open scoped MatrixGroups
 namespace CuspForm
 
 variable {N : ℕ} {k : ℤ}
-
--- Cusp forms on `Γ₀(N)` with the same `q`-coefficients are equal (as main's private
--- `ext_qCoeff` in `HeckeAlgebra.lean`).
-private theorem ext_qCoeff' {f g : CuspForm (Gamma0 N) k} (h : qCoeff ⇑f = qCoeff ⇑g) :
-    f = g := by
-  have hΓ := one_mem_strictPeriods_Gamma0 N
-  have : Fact (IsCusp OnePoint.infty
-      ((Gamma0 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ))) :=
-    ⟨Subgroup.isCusp_of_mem_strictPeriods one_pos hΓ⟩
-  have hc : ∀ n, (UpperHalfPlane.qExpansion 1 ⇑f).coeff n =
-      (UpperHalfPlane.qExpansion 1 ⇑g).coeff n := congrFun h
-  refine DFunLike.ext f g fun τ => ?_
-  have hf := ModularForm.hasSum_qExpansion one_pos hΓ (f := f) τ
-  simp only [hc] at hf
-  exact hf.unique (ModularForm.hasSum_qExpansion one_pos hΓ (f := g) τ)
 
 -- On coefficient sequences, `T_ℓ` commutes with `a ↦ (n ↦ c a_{n/d})` when `ℓ` and `d` are coprime.
 private theorem coeffHeckeT_rescale {ℓ d : ℕ} (hℓd : Nat.Coprime ℓ d) (c : ℂ) (a : ℕ → ℂ)
@@ -93,7 +79,8 @@ theorem heckeTLin_rescaleLin [NeZero N] {R d ℓ : ℕ} (h : d * R ∣ N) (hℓ 
   have hR : NeZero R := ⟨by
     rintro rfl
     exact NeZero.ne N (Nat.eq_zero_of_zero_dvd (mul_zero d ▸ h))⟩
-  refine ext_qCoeff' (funext fun n => ?_)
+  apply ModularFormClass.eq_of_forall_qCoeff_eq (one_mem_strictPeriods_Gamma0 N)
+  intro n
   rw [coe_heckeTLin_apply, qCoeff_heckeT _ (one_mem_strictPeriods_Gamma0 N) hℓ.ne_zero,
     qCoeff_rescaleLin]
   have hfun : qCoeff ⇑(rescaleLin h k g) =
