@@ -25,11 +25,12 @@ C. M. H. de Figueiredo, A. A. de Melo, D. Sasaki and A. Silva, "Revising Johnson
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PartitionIntoCliquesWanted
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
 
 @[expose] public section
 
@@ -46,7 +47,7 @@ integer `K ≤ |V|`.
 QUESTION: can `V` be partitioned into `k' ≤ K` disjoint sets `V₁, …, V_k'` such that each `Vᵢ`
 induces a complete subgraph of `G`?
 
-This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesWanted`) restricted to the
+This is PARTITION INTO CLIQUES ([GT15], `PartitionIntoCliquesDefs`) restricted to the
 degree-`k` graphs of Johnson's Table 1 (1985), "graphs in which no vertex has degree exceeding
 `k`", for a fixed `k`. Johnson lists the problem as NP-complete there; de Figueiredo, de Melo,
 Sasaki and Silva (2022) note that the reduction cited for that entry does not bound degrees and
@@ -56,18 +57,16 @@ their instances are instances of this problem for every fixed `k ≥ 3`, the ran
 below states. Membership in NP: the certificate is the partition.
 
 The instance, the graph, the well-formedness `0 < K ≤ |V|` and the question are those of
-`PartitionIntoCliquesWanted`; the restriction adds to the well-formedness that every vertex has
+`PartitionIntoCliquesDefs`; the restriction adds to the well-formedness that every vertex has
 degree at most `k`, with Mathlib's `SimpleGraph.degree` on the instance graph.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 open Classical in
@@ -87,13 +86,18 @@ noncomputable def partitionIntoCliquesMaxDegreeDec (k : ℕ) :
   | some i => decide (WellFormed k i ∧ PartitionIntoCliquesFeasible i)
   | none => false
 
-/-- **PARTITION INTO CLIQUES on graphs of maximum degree at most `k` is NP-complete for every
-fixed `k ≥ 3`.** Source: Johnson (1985), Table 1; Cerioli, Faria, Ferreira, Martinhon, Protti and
-Reed (2008); Garey and Johnson (1979), [GT15]. -/
-public theorem_wanted partitionIntoCliquesMaxDegree_npComplete (k : ℕ) (_hk : 3 ≤ k) :
-    partitionIntoCliquesMaxDegreeDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L (partitionIntoCliquesMaxDegreeDec k)
+/-- **PARTITION INTO CLIQUES on graphs of maximum degree at most `k` belongs to NP for every fixed
+`k ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted partitionIntoCliquesMaxDegree_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+    partitionIntoCliquesMaxDegreeDec k ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to PARTITION INTO CLIQUES on graphs of maximum degree at most `k` for every
+fixed `k ≥ 3`.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1985), Table 1; Cerioli, Faria, Ferreira,
+Martinhon, Protti and Reed (2008); Garey and Johnson (1979), [GT15]. -/
+public theorem_wanted satDec_polyManyOneRed_partitionIntoCliquesMaxDegree (k : ℕ) (_hk : 3 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (partitionIntoCliquesMaxDegreeDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegree

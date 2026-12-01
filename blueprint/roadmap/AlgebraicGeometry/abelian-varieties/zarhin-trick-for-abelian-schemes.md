@@ -1,8 +1,8 @@
 # Zarhin's trick for abelian schemes
 
 This node is still to be broken down. It covers the relative forms of
-[Zarhin's trick](zarhin-trick.md) for an [abelian scheme](abelian-scheme.md) $A$ over a base $S$,
-with [dual abelian scheme](dual-abelian-scheme.md) $A^t$. The targets are:
+[Zarhin's trick](zarhin-trick.md) for an [abelian scheme](abelian-schemes/abelian-scheme.md) $A$ over a base $S$,
+with [dual abelian scheme](abelian-schemes/dual-abelian-scheme.md) $A^t$. The targets are:
 
 1. (Moret-Bailly, after Deligne.) To every abelian scheme $A$ over a scheme $S$ with a
    [polarization](polarization.md) $\varphi \colon A \to A^t$ one can attach, canonically and
@@ -36,14 +36,14 @@ polarization, a bridge for which no source has yet been identified.
 
 ## Depends on
 
-- [Dual abelian scheme](dual-abelian-scheme.md)
+- [Dual abelian scheme](abelian-schemes/dual-abelian-scheme.md)
 - [Polarization](polarization.md), for polarizations of abelian schemes
 - [Theorem of the cube, theorem of the square and the seesaw principle](theorem-of-the-cube.md), for
   the Mumford bundle over a field; 2 needs its relative form over $R$, a page of the expansion
 
 ## Proof depends on
 
-- [Dual abelian scheme](dual-abelian-scheme.md), for the dual abelian scheme and dual homomorphisms
+- [Dual abelian scheme](abelian-schemes/dual-abelian-scheme.md), for the dual abelian scheme and dual homomorphisms
   over $S$, from which $(A \otimes M)^t \cong A^t \otimes M^*$ follows (Moret-Bailly, IX, 1.2)
 - [Lagrange's four-square theorem](../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md),
   for the representation of an integer as a sum of four squares in Moret-Bailly's IX, 1.4–1.6
