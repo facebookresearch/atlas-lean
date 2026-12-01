@@ -46,7 +46,8 @@ variable {K : Type u} [Field K] [DecidableEq (AlgebraicClosure K)] (W : Weierstr
 discrete representation `W.galoisPoints` of `Field.absoluteGaloisGroup K`, are discrete divisible
 for the set `{m | m ≠ 0}`: every point has an open stabilizer, and multiplication by every `m ≠ 0`
 is surjective. -/
-instance [W.IsElliptic] : W.galoisPoints.IsDiscreteDivisible {m | m ≠ 0} where
+instance instIsDiscreteDivisibleGaloisPoints [W.IsElliptic] :
+    W.galoisPoints.IsDiscreteDivisible {m | m ≠ 0} where
   isOpen_setOf_ρ_eq y :=
     (TopRep.ofDiscrete_isOpen_setOf_smul_eq_iff ℤ (Field.absoluteGaloisGroup K)
       (W.toAffine⁄(AlgebraicClosure K)).Point y).2
