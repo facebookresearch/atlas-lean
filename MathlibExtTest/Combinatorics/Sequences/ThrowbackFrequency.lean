@@ -37,7 +37,7 @@ namespace MetaMathlibExt.throwbackSequence_limiting_frequency
 
 private def oddInput (i : ℕ) : ℕ := 2 * i + 1
 
-/-- The first thirty leaders equal to three occur six steps apart. -/
+/-- Among the first thirty leaders, three occurs at times 1, 7, 13, 19 and 25. -/
 example : ((Finset.range 30).filter fun k => throwbackSequence oddInput k = 3) =
     {1, 7, 13, 19, 25} := by decide
 
