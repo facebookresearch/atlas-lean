@@ -17,7 +17,9 @@ public import MathlibExt.Combinatorics.Enumerative.GaleShapleyOneRound
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingDisjointProfiles
 public import MathlibExt.Combinatorics.Enumerative.GaleShapleySameTaste
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingHellCouples
+public import MathlibExt.Combinatorics.Enumerative.StableMatchingLatinSoulmates
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingOutcastProfiles
+public import MathlibExt.Combinatorics.Enumerative.StableMatchingOutsiders
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingSequences
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingSoulmates
 
@@ -32,28 +34,6 @@ namespace StableMatchingSequences
 open Finset Nat
 
 variable {n : ℕ}
-
-/-- **Outsiders without soulmate pairs.** Let $n$ and $k$ be natural numbers, where $n - k$ is
-read as $0$ when $k > n$. Consider the $n - k$ men $k, \dots, n - 1$ and the $n - k$ women
-$k, \dots, n - 1$ among $n$ men and $n$ women numbered from $0$, where each of these men ranks all
-$n$ women and each of these women ranks all $n$ men. The number of ways to choose these rankings
-so that no man and woman among them each rank the other first is
-$$\sum_{i=0}^{n-k} (-1)^i \binom{n-k}{i}^2 ((n-1)!)^{2i}\, i!\, (n!)^{2(n-k-i)}.$$
-
-This number is the paper's $S(k, n)$: the preferences of the remaining $k$ men and $k$ women are
-ignored.
-
-Source: Borodin et al., *Sequences of the Stable Matching Problem*, Journal of
-Integer Sequences 27 (2024), Article 24.2.2, Lemma 4
-(`jis-2024-24.2.2-lem-4`). -/
-public theorem_wanted outside_no_soulmates_card (n k : ℕ) :
-    (Nat.card {MW : (Fin (n - k) → Equiv.Perm (Fin n)) × (Fin (n - k) → Equiv.Perm (Fin n)) //
-        ∀ a b : Fin (n - k),
-          ¬ (((MW.1 a).symm ⟨k + b.val, by have := b.isLt; omega⟩ : ℕ) = 0 ∧
-            ((MW.2 b).symm ⟨k + a.val, by have := a.isLt; omega⟩ : ℕ) = 0)} : ℤ) =
-      ∑ i ∈ range (n - k + 1),
-        (-1 : ℤ) ^ i * ((n - k).choose i : ℤ) ^ 2 * ((n - 1)! : ℤ) ^ (2 * i) * (i ! : ℤ) *
-          (n ! : ℤ) ^ (2 * n - 2 * k - 2 * i)
 
 /-- **Number of profiles with exactly $k$ soulmate pairs.** For natural numbers $n$ and $k$, the
 number $F(k, n)$ of preference profiles for $n$ men and $n$ women with exactly $k$ soulmate pairs
@@ -76,23 +56,6 @@ public theorem_wanted soulmate_profiles_card (n k : ℕ) :
         ∑ i ∈ range (n - k + 1),
           (-1 : ℤ) ^ i * ((n - k).choose i : ℤ) ^ 2 * ((n - 1)! : ℤ) ^ (2 * i) * (i ! : ℤ) *
             (n ! : ℤ) ^ (2 * n - 2 * k - 2 * i)
-
-/-- **Profiles with Latin-square men's preferences, counted by soulmate pairs.** For all
-$n, k \in \mathbb{N}$, the number of preference profiles of $n$ men and $n$ women in which, for
-every position $r$, different men rank different women at position $r$ (the men's rankings form
-a Latin square), and which have exactly $k$ soulmate pairs, is
-$$L_n \binom{n}{k} (n-1)^{n-k} ((n-1)!)^n,$$
-where $L_n$ is the number of Latin squares of order $n$.
-
-Here $n - 1$ and $n - k$ are truncated subtractions in $\mathbb{N}$.
-
-Source: Borodin et al., *Sequences of the Stable Matching Problem*, Journal of
-Integer Sequences 27 (2024), Article 24.2.2, Theorem 8
-(`jis-2024-24.2.2-thm-8`). -/
-public theorem_wanted men_latin_soulmate_profiles_card (n k : ℕ) :
-    Nat.card {P : PreferenceProfile n //
-        (∀ r : Fin n, Function.Injective fun i => P.1 i r) ∧ soulmatePairCount P = k} =
-      latinSquareCount n * n.choose k * (n - 1) ^ (n - k) * ((n - 1)!) ^ n
 
 /-- **Mutually Latin profiles with $k$ soulmate pairs.** Let $n$ and $k$ be natural numbers and
 let $L_n$ be the number of Latin squares of order $n$. Call the men's preferences of a preference
