@@ -33,9 +33,13 @@ zero of `f` in `U` is isolated (`frequently_eq_zero_nhdsNE`); so the zero set in
 single point (`setOf_eq_zero_ne_singleton`). Likewise, in dimension at least `2` every
 nonempty fibre of an entire function `E → ℂ` is unbounded (`exists_eq_and_lt_norm`).
 
-Connectedness of the complement of the zero set is proved along complex lines: the restriction of
-`f` to a complex line is a holomorphic function of one variable, whose zeros are countable, and the
-complement of a countable set in a disc is path-connected. The statements in dimension `≥ 2` follow
+Connectedness of the complement of the zero set is proved along complex lines. Two points `x` and
+`y` of a small ball in `U` with `f x ≠ 0` and `f y ≠ 0` are joined inside the complex line through
+them, `t ↦ x + t (y - x)`. The restriction of `f` to that line is a holomorphic function of one
+variable that is not identically zero on the parameter disc, since it does not vanish at `t = 0`
+(the point `x`); this witness matters, as `f` may vanish identically on other lines (for instance
+`f (z₁, z₂) = z₁` on `z₁ = 0`). Its zeros are therefore countable, and the complement of a
+countable set in a disc is path-connected. The statements in dimension `≥ 2` follow
 from the Hartogs extension theorem of this library
 (`MathlibExt.Analysis.Complex.HartogsWanted.hartogs_extension`), applied to the inverse of `f`
 around the zero set, using that a punctured ball and the complement of a closed ball are connected

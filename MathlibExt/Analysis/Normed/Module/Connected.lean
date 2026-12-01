@@ -14,10 +14,12 @@ import Mathlib.Analysis.Convex.PathConnected
 /-!
 # Punctured balls and complements of closed balls are path-connected
 
-In a real normed space of dimension at least `2`, a punctured ball `ball x r \ {x}` and the
-complement of a closed ball are path-connected. Both are images of `sphere 0 1 ×ˢ I`, for an
+In a real normed space of dimension at least `2`, a punctured ball `ball x r \ {x}` of positive
+radius `r > 0` (for `r ≤ 0` it is empty) and the complement of a closed ball `closedBall x r` are
+path-connected. For `r > 0` and `r ≥ 0` respectively, both are images of `sphere 0 1 ×ˢ I`, for an
 interval `I ⊆ (0, ∞)`, under the polar-coordinates map `(u, s) ↦ x + s • u`, and the sphere is
-path-connected (`isPathConnected_sphere`).
+path-connected (`isPathConnected_sphere`). For `r < 0` the closed ball is empty, so its
+complement is the whole space, centre included.
 
 ## Main declarations
 
@@ -56,7 +58,8 @@ private theorem isPathConnected_setOf_norm_sub_mem (h : 1 < Module.rank ℝ G) (
   exact ((isPathConnected_sphere h 0 zero_le_one).prod hIc).image
     (continuous_const.add (continuous_snd.smul continuous_fst))
 
-/-- In a real normed space of dimension at least `2`, a punctured ball is path-connected. -/
+/-- In a real normed space of dimension at least `2`, a punctured ball `ball x r \ {x}` of positive
+radius `r` is path-connected. -/
 theorem isPathConnected_ball_diff_singleton (h : 1 < Module.rank ℝ G) (x : G) {r : ℝ}
     (hr : 0 < r) : IsPathConnected (ball x r \ {x}) := by
   have : ball x r \ {x} = {z | ‖z - x‖ ∈ Ioo 0 r} := by
@@ -66,13 +69,15 @@ theorem isPathConnected_ball_diff_singleton (h : 1 < Module.rank ℝ G) (x : G) 
   exact isPathConnected_setOf_norm_sub_mem h x (fun s hs => hs.1)
     (Convex.isPathConnected (convex_Ioo 0 r) (nonempty_Ioo.2 hr))
 
-/-- In a real normed space of dimension at least `2`, a punctured ball is connected. -/
+/-- In a real normed space of dimension at least `2`, a punctured ball `ball x r \ {x}` of positive
+radius `r` is connected. -/
 theorem isConnected_ball_diff_singleton (h : 1 < Module.rank ℝ G) (x : G) {r : ℝ} (hr : 0 < r) :
     IsConnected (ball x r \ {x}) :=
   (isPathConnected_ball_diff_singleton h x hr).isConnected
 
-/-- In a real normed space of dimension at least `2`, the complement of a closed ball is
-path-connected. -/
+/-- In a real normed space of dimension at least `2`, the complement of a closed ball
+`closedBall x r` is path-connected: for `r ≥ 0` it is `{z | r < ‖z - x‖}`, and for `r < 0` it is
+the whole space. -/
 theorem isPathConnected_compl_closedBall (h : 1 < Module.rank ℝ G) (x : G) (r : ℝ) :
     IsPathConnected (closedBall x r)ᶜ := by
   rcases lt_or_ge r 0 with hr | hr
@@ -86,8 +91,9 @@ theorem isPathConnected_compl_closedBall (h : 1 < Module.rank ℝ G) (x : G) (r 
   exact isPathConnected_setOf_norm_sub_mem h x (fun s hs => hr.trans_lt hs)
     (Convex.isPathConnected (convex_Ioi r) nonempty_Ioi)
 
-/-- In a real normed space of dimension at least `2`, the complement of a closed ball is
-connected. -/
+/-- In a real normed space of dimension at least `2`, the complement of a closed ball
+`closedBall x r` is connected: for `r ≥ 0` it is `{z | r < ‖z - x‖}`, and for `r < 0` it is the
+whole space. -/
 theorem isConnected_compl_closedBall (h : 1 < Module.rank ℝ G) (x : G) (r : ℝ) :
     IsConnected (closedBall x r)ᶜ :=
   (isPathConnected_compl_closedBall h x r).isConnected
