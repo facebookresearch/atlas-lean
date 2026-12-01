@@ -127,17 +127,23 @@ theorem measure_biUnion_le_mul_div_le (μ : Measure Ω) (p : Fin m → Ω → �
   congr 1
   exact Finset.sum_congr rfl fun j _ => by ring
 
+-- The event that the procedure rejects some hypothesis of `H0` is the union of their rejection
+-- events.
+omit [MeasurableSpace Ω] in
+theorem setOf_weightedBonferroniRejections_inter_nonempty (α : ℝ) (w : Fin m → ℝ)
+    (p : Fin m → Ω → ℝ) (H0 : Finset (Fin m)) :
+    {ω | (weightedBonferroniRejections α w (fun j => p j ω) ∩ H0).Nonempty} =
+      ⋃ j ∈ H0, {ω | p j ω ≤ α * w j / m} := by
+  ext ω
+  simp [Finset.Nonempty, and_comm]
+
 -- The weighted Bonferroni procedure rejects some true null with measure at most `α`.
 theorem measure_weightedBonferroni_familywiseError_le (μ : Measure Ω) (p : Fin m → Ω → ℝ)
     (H0 : Finset (Fin m)) (hnull : ∀ j ∈ H0, IsValidPValue μ (p j)) {w : Fin m → ℝ}
     (hw : ∀ j, 0 ≤ w j) (hsum : ∑ j, w j ≤ m) {α : ℝ} (hα₀ : 0 ≤ α) (hα₁ : α ≤ 1) :
     μ {ω | (weightedBonferroniRejections α w (fun j => p j ω) ∩ H0).Nonempty} ≤
       ENNReal.ofReal α := by
-  have hset : {ω | (weightedBonferroniRejections α w (fun j => p j ω) ∩ H0).Nonempty} =
-      ⋃ j ∈ H0, {ω | p j ω ≤ α * w j / m} := by
-    ext ω
-    simp [Finset.Nonempty, and_comm]
-  rw [hset]
+  rw [setOf_weightedBonferroniRejections_inter_nonempty]
   exact (measure_biUnion_le_mul_div_le μ p H0 hnull hw hsum hα₀ hα₁).trans
     (ENNReal.ofReal_le_ofReal (div_mul_sum_le hw hsum H0 hα₀))
 
@@ -163,10 +169,11 @@ where `x` is the vector of observed p-values (`weightedBonferroniRejections α w
 
 No assumption is made on the joint law of the p-values.
 
-Sources: Genovese, Roeder and Wasserman (2006), §5, Lemma 2, prove the family-wise error bound
-by this union bound in a model in which the null p-values are uniform and the weights have mean
-one and are independent of the p-values given which nulls are true; Kichaev et al. (2019),
-Material and Methods, Eq. 3, normalise their weights to mean one and apply this procedure. -/
+Sources: Genovese, Roeder and Wasserman (2006), §5, Lemma 2, prove by this union bound that the
+procedure controls the family-wise error rate at level `α`, in a model in which the null p-values
+are uniform and the weights have mean one and are independent of the p-values given which nulls
+are true; Kichaev et al. (2019), Material and Methods, Eq. 3, normalise their weights to mean one
+and apply this procedure. -/
 theorem weightedBonferroniRejections_spec (μ : Measure Ω) (p : Fin m → Ω → ℝ)
     (H0 : Finset (Fin m)) (hnull : ∀ j ∈ H0, IsValidPValue μ (p j)) (w : Fin m → ℝ)
     (hw : ∀ j, 0 ≤ w j) (hmean : (∑ j, w j) / m = 1) {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) :
@@ -187,12 +194,11 @@ theorem weightedBonferroniRejections_spec (μ : Measure Ω) (p : Fin m → Ω �
   have hsum : ∑ j, w j ≤ m := ((div_eq_one_iff_eq hm).1 hmean).le
   refine ⟨fun x j hwj => mem_weightedBonferroniRejections_iff_div_le hwj,
     ⟨fun x j hwj => by simp [hwj], fun j hj hwj => ?_⟩,
-    ⟨?_, measure_biUnion_le_mul_div_le μ p H0 hnull hw hsum hα₀.le hα₁.le,
+    ⟨setOf_weightedBonferroniRejections_inter_nonempty α w p H0,
+      measure_biUnion_le_mul_div_le μ p H0 hnull hw hsum hα₀.le hα₁.le,
       div_mul_sum_le hw hsum H0 hα₀.le⟩, weightedBonferroniRejections_one α⟩
-  · have h := hnull j hj 0 ⟨le_rfl, zero_le_one⟩
-    rw [ENNReal.ofReal_zero, nonpos_iff_eq_zero] at h
-    simpa [hwj] using h
-  · ext ω
-    simp [Finset.Nonempty, and_comm]
+  have h := hnull j hj 0 ⟨le_rfl, zero_le_one⟩
+  rw [ENNReal.ofReal_zero, nonpos_iff_eq_zero] at h
+  simpa [hwj] using h
 
 end MathlibExt.Probability.Statistics.MultipleTesting
