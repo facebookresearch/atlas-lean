@@ -50,34 +50,15 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Words.AvoidZZ1Z
 public import MathlibExt.NumberTheory.FloorSumCubeRoots
 public import MathlibExt.NumberTheory.SizeChooseTwoPow
+public import MathlibExt.NumberTheory.GreedyPowerOfTwoAverage
+public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountEqGenFun
+public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountLeThree
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.OeisConjecturesWanted
-
-/-- `b_{n,k}^{(m)}`: the number of integer points
-`(x_1, …, x_m)` with `max |x_i| ≤ k` and
-`∑ |x_i| = n`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Section 2. -/
-def latticeCountEq (m k n : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin m => Finset.Icc (-(k : ℤ)) k).filter
-    (fun x => ∑ i, |x i| = (n : ℤ))).card
-
-/-- `a_{n,k}^{(m)}`: the number of integer points
-`(x_1, …, x_m)` with `max |x_i| ≤ k` and
-`∑ |x_i| ≤ n`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Section 2. -/
-def latticeCountLe (m k n : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin m => Finset.Icc (-(k : ℤ)) k).filter
-    (fun x => ∑ i, |x i| ≤ (n : ℤ))).card
 
 /-- `b_{1,1}^{(2)} = 4`: the points `(±1, 0)`,
 `(0, ±1)`.
@@ -96,40 +77,6 @@ the OEIS", Journal of Integer Sequences 28 (2025),
 Article 25.4.3, Section 2. -/
 theorem latticeCountLe_three_one_one : latticeCountLe 3 1 1 = 7 := by
   decide +kernel
-
-/-- **Theorem 1**: the generating function of
-`b_{n,k}^{(m)}` in `n` is
-`B_k^{(m)}(x) = (1 + 2x(1 - x^k)/(1 - x))^m`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Theorem 1. -/
-theorem_wanted latticeCountEq_genFun (m k : ℕ) :
-    PowerSeries.mk (fun n => (latticeCountEq m k n : ℚ)) =
-      (1 + 2 * PowerSeries.X * (1 - PowerSeries.X ^ k) *
-        (1 - PowerSeries.X : PowerSeries ℚ)⁻¹) ^ m
-
-/-- **Corollary 2**: `3 a_{n,k}^{(3)}` equals
-`4n^3 + 6n^2 + 8n + 3` for `0 ≤ n < k`;
-`12k^3 - 36k^2n + 36kn^2 - 8n^3 + 6n^2 + 6k + 2n + 3`
-for `k ≤ n < 2k`;
-`-84k^3 + 108k^2n - 36kn^2 + 4n^3 - 72k^2 + 72nk
-  - 12n^2 - 6k + 8n + 3` for `2k ≤ n < 3k`; and
-`24k^3 + 36k^2 + 18k + 3` otherwise.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Corollary 2. -/
-theorem_wanted latticeCountLe_three (k n : ℕ) :
-    3 * (latticeCountLe 3 k n : ℤ) =
-      if n < k then 4 * (n : ℤ) ^ 3 + 6 * n ^ 2 + 8 * n + 3
-      else if n < 2 * k then
-        12 * (k : ℤ) ^ 3 - 36 * k ^ 2 * n + 36 * k * n ^ 2 - 8 * n ^ 3 +
-          6 * n ^ 2 + 6 * k + 2 * n + 3
-      else if n < 3 * k then
-        -84 * (k : ℤ) ^ 3 + 108 * k ^ 2 * n - 36 * k * n ^ 2 + 4 * n ^ 3 -
-          72 * k ^ 2 + 72 * n * k - 12 * n ^ 2 - 6 * k + 8 * n + 3
-      else 24 * (k : ℤ) ^ 3 + 36 * k ^ 2 + 18 * k + 3
 
 /-- The number `f_k(n)` of words `w` of length `n` over
 a `k`-letter alphabet in which no repeating letter
@@ -250,26 +197,5 @@ theorem_wanted tendsto_medianAbsDev_squares :
               listMedian ((List.range n).map fun j => ((j + 1 : ℕ) : ℚ) ^ 2)|) : ℚ) : ℝ) /
           (n : ℝ) ^ 2)
       Filter.atTop (nhds (Real.sqrt 3 / 8))
-
-/-- **Theorem 9** (corrected reading): let `a_1 = 1`
-and, for `n ≥ 2`, let `a_n` be the least positive
-integer distinct from `a_1, …, a_{n-1}` such that the
-average of `a_1, …, a_n` is a power of `2`. Then
-`a_n = (n + 1) 2^{n/2 - 1}` for even `n` and
-`a_n = 2^{(n-1)/2}` for odd `n`. As printed the
-condition reads "the average of `a_1, …, a_{n-1}`" and
-omits distinctness, which gives `a_2 = 1 ≠ 3`; the
-proof uses `s_n = n 2^ℓ` and "the distinctness
-condition".
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Theorem 9. -/
-theorem_wanted greedy_powTwo_average (a : ℕ → ℕ) (h1 : a 1 = 1)
-    (hgreedy : ∀ n, 2 ≤ n →
-      IsLeast {x : ℕ | 0 < x ∧ (∀ i ∈ Finset.Icc 1 (n - 1), a i ≠ x) ∧
-        ∃ ℓ : ℕ, (∑ i ∈ Finset.Icc 1 (n - 1), a i) + x = n * 2 ^ ℓ} (a n))
-    (n : ℕ) (hn : 1 ≤ n) :
-    a n = if Even n then (n + 1) * 2 ^ (n / 2 - 1) else 2 ^ ((n - 1) / 2)
 
 end MathlibExt.NumberTheory.OeisConjecturesWanted
