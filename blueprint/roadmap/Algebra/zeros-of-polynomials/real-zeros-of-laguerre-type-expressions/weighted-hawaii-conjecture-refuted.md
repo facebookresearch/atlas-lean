@@ -2,15 +2,16 @@
 
 Resolved false: `p(x) = (x² + 4)(x + 4)(x - 1)` has degree 4, simple real zeros `-4` and `1`, and
 two non-real zeros `±2i`, while `G₁ = 3(p′)² - 4 p p″ = 3(x - 6)²(3x + 2)²` has four real zeros
-counted with multiplicity, so the conjecture fails for `p`. Source: O. Katkova, M. Tyaglov and
-A. Vishnyakova, Some generalizations of the Hawaii conjecture and beyond, Complex Anal. Oper.
-Theory 19 (2025), DOI 10.1007/s11785-025-01664-z, arXiv:2406.00686, Conjecture 1.4 (B. Shapiro);
-resolution: M. Tyaglov and M. J. Atia, On the number of non-real zeroes of a homogeneous
-differential polynomial and a generalisation of the Laguerre inequalities, J. Math. Anal. Appl. 494
-(2021), no. 2, 124652, DOI 10.1016/j.jmaa.2020.124652, the count of four real zeros
-(Katkova–Tyaglov–Vishnyakova, Theorem C, for their quartic (2.1) with `a = 2`); and
-Katkova–Tyaglov–Vishnyakova, §3, (3.16), the factorisation, as `G₁ = 4 H_{3/4}[p]` with
-`H_κ[p] = κ(p′)² - p p″` (1.2).
+counted with multiplicity, so the conjecture fails for `p`. Source: B. Shapiro, Problems around
+polynomials: the good, the bad and the ugly..., Arnold Math. J. 1 (2015), arXiv:1503.05295,
+Conjecture 11; O. Katkova, M. Tyaglov and A. Vishnyakova, Some generalizations of the Hawaii
+conjecture and beyond, Complex Anal. Oper. Theory 19 (2025), DOI 10.1007/s11785-025-01664-z,
+arXiv:2406.00686, Conjecture 1.4 (B. Shapiro); resolution: M. Tyaglov and M. J. Atia, On the number
+of non-real zeroes of a homogeneous differential polynomial and a generalisation of the Laguerre
+inequalities, J. Math. Anal. Appl. 494 (2021), no. 2, 124652, DOI 10.1016/j.jmaa.2020.124652, the
+count of four real zeros (Katkova–Tyaglov–Vishnyakova, Theorem C, for their quartic (2.1) with
+`a = 2`); and Katkova–Tyaglov–Vishnyakova, §3, (3.16), the factorisation, as `G₁ = 4 H_{3/4}[p]`
+with `H_κ[p] = κ(p′)² - p p″` (1.2).
 
 ## Remarks
 
