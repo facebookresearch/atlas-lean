@@ -5,7 +5,7 @@ A static market in which heterogeneous sellers post prices, heterogeneous buyers
 
 ## Idea
 
-Complementarity in the match value pulls high types together, as in Becker's frictionless assignment, while search frictions push the other way: a high-type seller can raise the chance that her good sells by attracting many low-type buyers. The source compares the curvature of the match value with the function $a$ of the matching technology to decide when every equilibrium is positive assorted; those results are not stated here.
+The source compares the curvature of the match value with the function $a$ of the matching technology to decide when every equilibrium is positive assorted; those results are not stated here.
 
 ## Statements
 

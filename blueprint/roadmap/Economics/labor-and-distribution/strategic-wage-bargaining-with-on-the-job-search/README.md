@@ -5,7 +5,7 @@ Shimer studies a Burdett–Mortensen economy in which wages are bargained, not p
 
 ## Idea
 
-With on-the-job search a higher wage lowers the firm's value both directly and by changing how long the worker stays, and Shimer's motivation is that the usual axiomatic and alternating-offer bargaining solutions presume a convex set of feasible payoffs. The source therefore defines equilibrium through an explicit alternating-offer game with risk of breakdown. Its characterization of the equilibrium wage distributions is not stated here.
+Shimer's motivation is that the usual axiomatic and alternating-offer bargaining solutions presume a convex set of feasible payoffs. The source therefore defines equilibrium through an explicit alternating-offer game with risk of breakdown. Its characterization of the equilibrium wage distributions is not stated here.
 
 ## Statements
 
