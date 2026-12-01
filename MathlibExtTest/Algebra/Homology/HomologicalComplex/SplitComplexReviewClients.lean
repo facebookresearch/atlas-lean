@@ -46,7 +46,7 @@ namespace SplitComplexReviewClients.ContractibleRational
 
 private abbrev C := ModuleCat.{0} ℚ
 private abbrev Q : C := ModuleCat.of ℚ ℚ
-local instance : Linear ℤ C := ModuleCat.Algebra.instLinear
+local instance : Linear ℤ C := CategoryTheory.Linear.preadditiveIntLinear (C := C)
 
 private abbrev objects : ℕ → C
   | 0 => Q
@@ -102,9 +102,8 @@ private def scale (n : ℤ) : K ⟶ K := n • 𝟙 K
 private abbrev double : K ⟶ K := scale 2
 
 private lemma scale_component (n : ℤ) (i : ℕ) : (scale n).f i = n • 𝟙 (K.X i) := by
-  change (HomologicalComplex.eval C (.down ℕ) i).map (n • 𝟙 K) = n • 𝟙 (K.X i)
-  rw [CategoryTheory.Functor.map_zsmul,
-    (HomologicalComplex.eval C (.down ℕ) i).map_id K]
+  simpa only [scale, HomologicalComplex.id_f] using
+    HomologicalComplex.zsmul_f_apply n (𝟙 K : K ⟶ K) i
 
 private lemma double_comp : double ≫ double = scale 4 := by
   have hn : (2 : ℤ) * 2 = 4 := by norm_num
@@ -115,17 +114,15 @@ private def betweenScales (a b : ℤ) : Homotopy (scale a) (scale b) := by
   have hstart : scale a = (a - b) • (𝟙 K : K ⟶ K) + scale b := by
     change a • (𝟙 K : K ⟶ K) = (a - b) • 𝟙 K + b • 𝟙 K
     rw [← add_smul, sub_add_cancel]
-  have hfinish : (a - b) • (0 : K ⟶ K) + scale b = scale b := by
-    rw [smul_zero, zero_add]
+  let hs := (contraction.smul (R := ℤ) (a - b)).add (Homotopy.refl (scale b))
   exact (Homotopy.ofEq hstart).trans
-    (((contraction.smul (a - b)).add (Homotopy.refl (scale b))).trans
-      (Homotopy.ofEq hfinish))
+    (hs.trans (Homotopy.ofEq (by simp only [smul_zero, zero_add])))
 
 private lemma betweenScales_component (a b : ℤ) :
     (betweenScales a b).hom 0 1 = (a - b) • 𝟙 Q := by
   simp only [betweenScales, Homotopy.trans_hom, Homotopy.ofEq_hom,
     Homotopy.add_hom, Homotopy.smul_hom, Homotopy.refl_hom,
-    contraction_component, zero_add, add_zero]
+    contraction_component, Pi.zero_apply, zero_add, add_zero]
 
 private def retractHomotopy : Homotopy (𝟙 K) (double ≫ double) := by
   have hunit : (𝟙 K : K ⟶ K) = scale 1 := by
@@ -134,8 +131,10 @@ private def retractHomotopy : Homotopy (𝟙 K) (double ≫ double) := by
     ((betweenScales 1 4).trans (Homotopy.ofEq double_comp.symm))
 
 private lemma retract_component : retractHomotopy.hom 0 1 = (-3 : ℤ) • 𝟙 Q := by
-  simp only [retractHomotopy, Homotopy.trans_hom, Homotopy.ofEq_hom,
-    betweenScales_component, zero_add, add_zero]
+  have hcoef : (1 : ℤ) - 4 = -3 := by norm_num
+  simpa only [retractHomotopy, Homotopy.trans_hom, Homotopy.ofEq_hom,
+    betweenScales_component, Pi.zero_apply, zero_add, add_zero] using
+      congrArg (fun n : ℤ => n • (𝟙 Q : Q ⟶ Q)) hcoef
 
 private def equivalence : HomotopyEquiv K K where
   hom := double
@@ -174,7 +173,7 @@ private lemma rawThree_class_zero : K.moduleCatCycleClass 0 (3 : ℚ) rawThree_c
 example : IsSplitExact K ∧ (K.d 1 0).hom (3 : ℚ) = 3 ∧
     (contraction.hom 0 1).hom (3 : ℚ) = 3 := by
   refine ⟨splitExact, ?_, ?_⟩
-  · simp only [d10, ModuleCat.hom_id, LinearMap.id_apply]
+  · exact ConcreteCategory.congr_hom d10 (3 : ℚ)
   · simp only [contraction_component, ModuleCat.hom_id, LinearMap.id_apply]
 
 -- A nonidentity homotopy retract has a nonzero negative correction and a nonzero inverse.
@@ -195,7 +194,7 @@ example : IsSplit K ∧ (equivalenceSplitting.hom 0 1).hom (3 : ℚ) = 3 := by
 example : (3 : ℚ) ≠ 0 ∧ (K.d 1 0).hom (3 : ℚ) = 3 ∧
     K.moduleCatCycleClass 0 (3 : ℚ) rawThree_cycle = 0 := by
   refine ⟨by norm_num, ?_, rawThree_class_zero⟩
-  simp only [d10, ModuleCat.hom_id, LinearMap.id_apply]
+  exact ConcreteCategory.congr_hom d10 (3 : ℚ)
 
 private abbrev forgetQ : C ⥤ AddCommGrpCat := forget₂ C AddCommGrpCat
 private abbrev mappedK := (forgetQ.mapHomologicalComplex (ComplexShape.down ℕ)).obj K
@@ -358,12 +357,16 @@ private theorem acyclic : K.Acyclic := by
         exact isZero_zero C
 
 private lemma two_cycle : (K.sc 1).g (2 : ℤ) = 0 := by
-  change reduction.hom (2 : ℤ) = (0 : ZMod 2)
-  exact (reduction_apply 2).trans (by decide)
+  change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom (2 : ℤ) = 0
+  rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0]
+  exact (ConcreteCategory.congr_hom d_one_zero (2 : ℤ)).trans
+    ((reduction_apply 2).trans (by decide))
 
 private lemma six_cycle : (K.sc 1).g (6 : ℤ) = 0 := by
-  change reduction.hom (6 : ℤ) = (0 : ZMod 2)
-  exact (reduction_apply 6).trans (by decide)
+  change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom (6 : ℤ) = 0
+  rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0]
+  exact (ConcreteCategory.congr_hom d_one_zero (6 : ℤ)).trans
+    ((reduction_apply 6).trans (by decide))
 
 private def cycleTwo : K.cycles 1 := (K.sc 1).cyclesMk (2 : ℤ) two_cycle
 
@@ -404,7 +407,16 @@ private theorem not_split : ¬ IsSplit K := by
       t.hom (2 : ℤ) = t.hom ((1 : ℤ) + 1) := rfl
       _ = t.hom (1 : ℤ) + t.hom (1 : ℤ) := t.hom.map_add 1 1
       _ = 2 * t.hom (1 : ℤ) := (two_mul _).symm
-  simp only [twice_apply, mul_one, ht] at hv
+  have htwo : twice.hom (1 : ℤ) = (2 : ℤ) :=
+    (twice_apply 1).trans (mul_one 2)
+  have hpoint : twice.hom (t.hom (2 : ℤ)) = (2 : ℤ) :=
+    (congrArg (fun z : ℤ => twice.hom (t.hom z)) htwo).symm.trans (hv.trans htwo)
+  have hlinear : (4 : ℤ) * t.hom (1 : ℤ) = 2 := by
+    calc
+      (4 : ℤ) * t.hom (1 : ℤ) = 2 * (2 * t.hom (1 : ℤ)) := by ring
+      _ = 2 * t.hom (2 : ℤ) := congrArg (fun z : ℤ => 2 * z) ht.symm
+      _ = twice.hom (t.hom (2 : ℤ)) := (twice_apply _).symm
+      _ = 2 := hpoint
   omega
 
 example : K.Acyclic := acyclic
@@ -429,16 +441,21 @@ example : (K.toCycles 2 1).hom (1 : ℤ) = cycleTwo := incoming_cycle
 example : classTwo = 0 := classTwo_zero
 
 example : (K.sc 1).g (1 : ℤ) ≠ 0 := by
-  change reduction.hom (1 : ℤ) ≠ (0 : ZMod 2)
-  rw [reduction_apply]
-  exact (by decide : (1 : ZMod 2) ≠ 0)
+  change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom (1 : ℤ) ≠ 0
+  rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0]
+  have hvalue : (K.d 1 0).hom (1 : ℤ) = (1 : ZMod 2) :=
+    (ConcreteCategory.congr_hom d_one_zero (1 : ℤ)).trans (reduction_apply 1)
+  intro hz
+  exact (by decide : (1 : ZMod 2) ≠ 0) (hvalue.symm.trans hz)
 
 example : (coefficientThree.f 1).hom (2 : ℤ) = (6 : ℤ) := coefficientThree_two
 
 example : homologyMap coefficientThree 1 classTwo =
     K.moduleCatCycleClass 1 (6 : ℤ) six_cycle := by
   have h := moduleCatCycleClass_naturality coefficientThree 1 (2 : ℤ) two_cycle
-  simpa only [classTwo, coefficientThree_two] using h
+  have hvalue : (ConcreteCategory.hom (coefficientThree.f 1)) (2 : ℤ) = (6 : ℤ) := by
+    exact coefficientThree_two
+  simpa only [classTwo, hvalue] using h
 
 example : ¬ IsSplit K := not_split
 
@@ -556,11 +573,11 @@ private def splitting : Splitting K where
         | succ j =>
           change (0 : K.X (j + 2 + 1) ⟶ K.X (j + 2)) ≫ _ ≫ 0 = 0
           simp only [zero_comp, comp_zero]
-    · have hd : K.d i j = 0 := K.shape i j (by
-        change ¬ j + 1 = i
-        intro h
-        exact hij h.symm)
-      simp only [hd, zero_comp, comp_zero]
+    · change ChainComplex.of.d X differential i j ≫ inverseFamily j i ≫
+        ChainComplex.of.d X differential i j = ChainComplex.of.d X differential i j
+      have hd' : ChainComplex.of.d X differential i j = 0 :=
+        ChainComplex.of_d_ne X differential hij
+      simp only [hd', zero_comp, comp_zero]
 
 private theorem normalizedOutgoing : splitting.normalize.hom 0 1 = outgoingInverse := by
   rw [Splitting.normalize_hom, ChainComplex.next_nat_zero]
@@ -576,7 +593,9 @@ private theorem normalizedIncoming : splitting.normalize.hom 1 2 = incomingInver
   rw [Splitting.normalize_hom]
   rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0]
   simp only [Splitting.reflexive_hom]
-  rw [d10, d21]
+  have hd₀ : ChainComplex.of.d X differential 1 0 = outgoing := d10
+  have hd₁ : ChainComplex.of.d X differential 2 1 = incoming := d21
+  rw [hd₀, hd₁]
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   rintro ⟨a, b, c⟩
@@ -694,8 +713,10 @@ private def incomingCokernelIso : cokernel (K.d 2 1) ≅
     cokernel (K.d ((ComplexShape.down ℕ).prev 1) 1) :=
   cokernel.mapIso (K.d 2 1) (K.d ((ComplexShape.down ℕ).prev 1) 1)
     previousDegreeIso.symm (Iso.refl (K.X 1)) (by
-      simpa only [Iso.refl_hom, Category.comp_id, Iso.symm_hom] using
-        (K.XIsoOfEq_inv_comp_d (ChainComplex.prev ℕ 1) 1).symm)
+      have hp : (ComplexShape.down ℕ).prev 1 = 2 := ChainComplex.prev ℕ 1
+      have h := (K.XIsoOfEq_inv_comp_d hp 1).symm
+      change K.d 2 1 = previousDegreeIso.inv ≫ K.d ((ComplexShape.down ℕ).prev 1) 1 at h
+      simpa only [Iso.refl_hom, Category.comp_id, Iso.symm_hom] using h)
 
 private def incomingImageIso : IncomingImage ≅ CanonicalIncomingImage :=
   kernel.mapIso (cokernel.π (K.d 2 1))
@@ -713,8 +734,10 @@ private def outgoingCokernelIso : cokernel (K.d 1 0) ≅
     cokernel (K.d 1 ((ComplexShape.down ℕ).next 1)) :=
   cokernel.mapIso (K.d 1 0) (K.d 1 ((ComplexShape.down ℕ).next 1))
     (Iso.refl (K.X 1)) nextDegreeIso.symm (by
-      simpa only [Iso.refl_hom, Category.id_comp, Iso.symm_hom] using
-        K.d_comp_XIsoOfEq_inv (ChainComplex.next_nat_succ 0) 1)
+      have hn : (ComplexShape.down ℕ).next 1 = 0 := ChainComplex.next_nat_succ 0
+      have h := K.d_comp_XIsoOfEq_inv hn 1
+      change K.d 1 0 ≫ nextDegreeIso.inv = K.d 1 ((ComplexShape.down ℕ).next 1) at h
+      simpa only [Iso.refl_hom, Category.id_comp, Iso.symm_hom] using h)
 
 private def outgoingImageIso : OutgoingImage ≅ CanonicalOutgoingImage :=
   kernel.mapIso (cokernel.π (K.d 1 0))
@@ -740,7 +763,8 @@ private theorem outgoingImagePoint_quotient (c : ℚ) :
     outgoingComparison.hom (outgoingImageIso.hom.hom (outgoingImagePoint c)) = outgoingPoint c := by
   have h := ConcreteCategory.congr_hom
     (show Abelian.factorThruImage (K.d 1 0) ≫ outgoingImageIso.hom ≫ outgoingComparison =
-      cokernel.π (K.iCycles 1) from by rw [outgoingImageIso_factor, outgoingComparison_projection])
+      cokernel.π (K.iCycles 1) from by
+        rw [← Category.assoc, outgoingImageIso_factor, outgoingComparison_projection])
     ((0, (0, c)) : K.X 1)
   exact h
 
@@ -853,7 +877,14 @@ private theorem degreeCoordinates_inverse (a b c : ℚ) :
       rw [hb, hh, ho]
       rw [boundaryPoint_inclusion, classPoint_inclusion, outgoingPoint_section]
       change ((a, (0, 0)) + (0, (b, 0))) + (0, (0, c)) = (a, (b, c))
-      ext <;> simp
+      apply Prod.ext
+      · change (a + 0) + 0 = a
+        simp only [add_zero]
+      · apply Prod.ext
+        · change (0 + b) + 0 = b
+          simp only [zero_add, add_zero]
+        · change (0 + 0) + c = c
+          simp only [zero_add]
 
 example : (splitting.degreeDecompositionIso 1).inv.hom (degreeCoordinates 3 7 11) =
     ((3, (7, 11)) : K.X 1) := degreeCoordinates_inverse 3 7 11
@@ -875,10 +906,12 @@ example :
       boundaryInl.hom (boundaryPoint 3) + homologyInr.hom (classPoint 7) := by
   have hf := ConcreteCategory.congr_hom
     (biprod.inl_fst :
-      (biprod.inl : BoundaryHomology ⟶ _) ≫ biprod.fst = 𝟙 _)
+      (biprod.inl : BoundaryHomology ⟶ Degree) ≫
+        (biprod.fst : Degree ⟶ BoundaryHomology) = 𝟙 BoundaryHomology)
     (boundaryInl.hom (boundaryPoint 3) + homologyInr.hom (classPoint 7))
   have hg := ConcreteCategory.congr_hom
-    (biprod.inr_fst : (biprod.inr : Outgoing ⟶ _) ≫ biprod.fst = 0)
+    (biprod.inr_fst : (biprod.inr : Outgoing ⟶ Degree) ≫
+      (biprod.fst : Degree ⟶ BoundaryHomology) = 0)
     (outgoingPoint 11)
   change degreeFst.hom
     (degreeInl.hom (boundaryInl.hom (boundaryPoint 3) + homologyInr.hom (classPoint 7)) +
@@ -977,7 +1010,14 @@ private theorem imageCoordinates_inverse (a b c : ℚ) :
       rw [hb', boundaryImagePoint_inclusion, classPoint_inclusion, outgoingImagePoint_quotient,
         outgoingPoint_section]
       change ((a, (0, 0)) + (0, (b, 0))) + (0, (0, c)) = (a, (b, c))
-      ext <;> simp
+      apply Prod.ext
+      · change (a + 0) + 0 = a
+        simp only [add_zero]
+      · apply Prod.ext
+        · change (0 + b) + 0 = b
+          simp only [zero_add, add_zero]
+        · change (0 + 0) + c = c
+          simp only [zero_add]
 
 -- The raw homotopy component is fixed before its native null-homotopic map is used.
 private def correctionFamily : ∀ i j : ℕ, K.X i ⟶ K.X j
@@ -1008,8 +1048,9 @@ private def identityShearHomotopy : Homotopy (𝟙 K) shear where
   hom := correctionFamily
   zero := correctionFamily_zero
   comm i := by
-    change (𝟙 K).f i = dNext i correctionFamily + prevD i correctionFamily +
-      ((𝟙 K).f i - (dNext i correctionFamily + prevD i correctionFamily))
+    change (𝟙 (K.X i) : K.X i ⟶ K.X i) =
+      dNext i correctionFamily + prevD i correctionFamily +
+        (𝟙 (K.X i) - (dNext i correctionFamily + prevD i correctionFamily))
     abel
 
 private theorem shear_middle (x : K.X 1) : shear.f 1 x = (x.1 + x.2.1, (x.2.1, x.2.2)) := by
@@ -1024,8 +1065,8 @@ private theorem shear_two : shear.f 2 = 𝟙 (K.X 2) := by
   rw [ChainComplex.nullHomotopicMap_f_succ correctionFamily 1, d21]
   have hd : K.d 3 2 = 0 := ChainComplex.of_d X differential 2
   rw [hd]
-  change 𝟙 (K.X 2) - (incoming ≫ -middleProjection + 0 ≫ 0) = _
-  have hz : incoming ≫ -middleProjection = 0 := by
+  change 𝟙 (K.X 2) - (incoming ≫ (-middleProjection) + 0 ≫ 0) = _
+  have hz : incoming ≫ (-middleProjection) = 0 := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
@@ -1046,21 +1087,21 @@ private def shearEquivalence : HomotopyEquiv K K where
 
 private theorem retractInverse_value :
     ((splitting.ofHomotopyRetract (𝟙 K) shear retractHomotopy).hom 1 2).hom
-      ((3, (7, 11)) : K.X 1) = -4 := by
-  rw [Splitting.ofHomotopyRetract_hom, HomologicalComplex.id_f, shear_two,
-    Category.id_comp, Category.comp_id]
-  change (-middleProjection + incomingInverse).hom ((3, (7, 11)) : K.X 1) = -4
+      ((3, (7, 11)) : K.X 1) = (-4 : ℚ) := by
+  rw [Splitting.ofHomotopyRetract_hom]
+  change ((-middleProjection) + (𝟙 (K.X 1)) ≫ incomingInverse ≫ shear.f 2).hom
+    ((3, (7, 11)) : K.X 1) = (-4 : ℚ)
+  simp only [shear_two, Category.id_comp, Category.comp_id]
   change -(7 : ℚ) + 3 = -4
   norm_num
 
 private theorem equivalenceInverse_value :
     ((splitting.ofHomotopyEquiv shearEquivalence).hom 1 2).hom
-      ((3, (7, 11)) : K.X 1) = -4 := by
+      ((3, (7, 11)) : K.X 1) = (-4 : ℚ) := by
   rw [Splitting.ofHomotopyEquiv_hom]
-  change (-(-(-middleProjection)) + 𝟙 (K.X 1) ≫ incomingInverse ≫ shear.f 2).hom
-    ((3, (7, 11)) : K.X 1) = -4
-  rw [shear_two, Category.id_comp, Category.comp_id]
-  rw [neg_neg]
+  change (-(-(-middleProjection)) + (𝟙 (K.X 1)) ≫ incomingInverse ≫ shear.f 2).hom
+    ((3, (7, 11)) : K.X 1) = (-4 : ℚ)
+  simp only [shear_two, Category.id_comp, Category.comp_id, neg_neg]
   change -(7 : ℚ) + 3 = -4
   norm_num
 
@@ -1096,7 +1137,9 @@ example : shear ≠ 𝟙 K := by
   intro h
   have hf := congrArg (fun f : K ⟶ K => f.f 1 ((0, (1, 0)) : K.X 1)) h
   rw [shear_middle] at hf
-  exact (by decide : (1 : ℚ) ≠ 0) (congrArg Prod.fst hf)
+  have hc := congrArg Prod.fst hf
+  change (1 : ℚ) = 0 at hc
+  exact one_ne_zero hc
 
 example : identityShearHomotopy.hom 1 2 ((3, (7, 11)) : K.X 1) = (-7 : ℚ) := by
   change (-middleProjection).hom ((3, (7, 11)) : K.X 1) = -7
@@ -1116,7 +1159,7 @@ example :
     ((splitting.ofHomotopyRetract (𝟙 K) shear retractHomotopy).hom 1 2).hom
       ((3, (7, 11)) : K.X 1) ≠ (10 : ℚ) := by
   rw [retractInverse_value]
-  norm_num
+  exact (by decide : (-4 : ℚ) ≠ 10)
 
 end SplitComplexReviewClients.NonzeroDegreeDecomposition
 
@@ -1162,16 +1205,16 @@ private def H : Homotopy (0 : K ⟶ L) (0 : K ⟶ L) where
     · subst i
       subst j
       exact (hij (by rfl)).elim
-    · rfl
+    · subst i
+      rfl
     · rfl
   comm i := by
-    dsimp only [HomologicalComplex.dNext, HomologicalComplex.prevD] <;>
+    dsimp only [_root_.dNext, _root_.prevD] <;>
       simp only [HomologicalComplex.zero_f, K_d_zero, L_d_zero, zero_comp, comp_zero,
         zero_add, add_zero]
 
 private lemma H01 : H.hom 0 1 = eK.hom ≫ triple ≫ eL.inv := by
-  dsimp only [H, component]
-  simp only [dif_pos rfl]
+  simp [H, component]
 
 private def sourcePoint : K.X 0 := eK.inv.hom (1 : ℚ)
 private def targetPoint : L.X 1 := eL.inv.hom (1 : ℚ)
@@ -1280,7 +1323,13 @@ example : targetDecoder.hom
 /-- The all-index component-cycle theorem also covers an off-relation zero component. -/
 example : H.hom 0 0 sourcePoint = 0 ∧ (L.sc 0).g (H.hom 0 0 sourcePoint) = 0 := by
   refine ⟨?_, H.moduleCat_component_cycle (i := 0) (j := 0) sourcePoint source_cycle⟩
-  rw [H.zero 0 0 (by simp), ModuleCat.hom_zero, LinearMap.zero_apply]
+  have hz : H.hom 0 0 = (0 : K.X 0 ⟶ L.X 0) := H.zero 0 0 (by simp)
+  have hv : (H.hom 0 0).hom sourcePoint =
+      (0 : K.X 0 ⟶ L.X 0).hom sourcePoint :=
+    congrArg (fun f : K.X 0 ⟶ L.X 0 => f.hom sourcePoint) hz
+  have hzero : (0 : K.X 0 ⟶ L.X 0).hom sourcePoint = 0 := by
+    simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
+  exact hv.trans hzero
 
 end SplitComplexReviewClients.ConcreteHomotopyDegree
 
