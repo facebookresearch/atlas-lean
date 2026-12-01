@@ -29,11 +29,12 @@ a closed embedding (`TopRep.LevelCompactStructure.isClosedEmbedding_inclusion`).
 
 ## Implementation notes
 
-The invariants of a subgroup are `TopRep.subgroupInvariants`, an additive subgroup. Mathlib's
-`(A.ρ.restrict H.subtype).invariants` describes the same set
-(`TopRep.coe_subgroupInvariants_eq_invariants_restrict`) but does not elaborate for
-`A : TopRep ℤ G` without a local instance: instance synthesis finds `AddCommGroup.toIntModule` for
-the `ℤ`-module structure, which is not definitionally the representation's own.
+The invariants of a subgroup are `TopRep.subgroupInvariants`, an additive subgroup: Mathlib's
+`(A.ρ.restrict H.subtype).invariants`, as an additive subgroup
+(`TopRep.coe_subgroupInvariants_eq_invariants_restrict`). Its definition installs the
+representation's own `ℤ`-module structure locally: without it, instance synthesis finds
+`AddCommGroup.toIntModule` for the `ℤ`-module structure, which is not definitionally the
+representation's own. Callers use `TopRep.mem_subgroupInvariants` and need no local instance.
 -/
 
 @[expose] public section
@@ -44,38 +45,37 @@ universe u v
 
 variable {G : Type v} [Group G] (A : TopRep.{u} ℤ G)
 
-/-- The invariants `A^H` of a subgroup `H` of `G`, as an additive subgroup of `A`. -/
-def subgroupInvariants (H : Subgroup G) : AddSubgroup A where
-  carrier := {a | ∀ h ∈ H, A.ρ h a = a}
-  add_mem' {a b} ha hb := fun h hh ↦ by rw [map_add, ha h hh, hb h hh]
-  zero_mem' := fun _ _ ↦ map_zero _
-  neg_mem' {a} ha := fun h hh ↦ by rw [map_neg, ha h hh]
+/-- The invariants `A^H` of a subgroup `H` of `G`, as an additive subgroup of `A`: Mathlib's
+invariants of the restriction of `A.ρ` to `H`, for the representation's own `ℤ`-module structure. -/
+def subgroupInvariants (H : Subgroup G) : AddSubgroup A :=
+  letI : Module ℤ A := A.hV2
+  (A.ρ.restrict H.subtype).invariants.toAddSubgroup
 
 lemma mem_subgroupInvariants {H : Subgroup G} (a : A) :
-    a ∈ subgroupInvariants A H ↔ ∀ h ∈ H, A.ρ h a = a := Iff.rfl
+    a ∈ subgroupInvariants A H ↔ ∀ h ∈ H, A.ρ h a = a :=
+  ⟨fun ha h hh ↦ ha ⟨h, hh⟩, fun ha h ↦ ha h h.2⟩
 
 /-- `subgroupInvariants` is Mathlib's invariants of the restricted representation, for the
 representation's own `ℤ`-module structure. -/
 lemma coe_subgroupInvariants_eq_invariants_restrict (H : Subgroup G) :
     letI : Module ℤ A := A.hV2
-    (subgroupInvariants A H : Set A) = (A.ρ.restrict H.subtype).invariants := by
-  ext a
-  exact ⟨fun ha h ↦ ha h h.2, fun ha h hh ↦ ha ⟨h, hh⟩⟩
+    (subgroupInvariants A H : Set A) = (A.ρ.restrict H.subtype).invariants :=
+  rfl
 
 /-- The invariants are antitone in the subgroup. -/
 lemma subgroupInvariants_anti {H K : Subgroup G} (hHK : H ≤ K) :
-    subgroupInvariants A K ≤ subgroupInvariants A H :=
-  fun _ ha h hh ↦ ha h (hHK hh)
+    subgroupInvariants A K ≤ subgroupInvariants A H := fun a ha ↦
+  (mem_subgroupInvariants A a).2 fun h hh ↦ (mem_subgroupInvariants A a).1 ha h (hHK hh)
 
 /-- For subgroups `U`, `V` and `σ ∈ G` with `V ⊆ σ U σ⁻¹`, the map `A^U → A^V`, `a ↦ σ a`. -/
 def subgroupInvariantsConj {U V : Subgroup G} (σ : G)
     (hUV : V ≤ U.map (MulAut.conj σ).toMonoidHom) :
     subgroupInvariants A U →+ subgroupInvariants A V where
-  toFun a := ⟨A.ρ σ a, fun v hv ↦ by
+  toFun a := ⟨A.ρ σ a, (mem_subgroupInvariants A _).2 fun v hv ↦ by
     have key (g h : G) (x : A) : A.ρ g (A.ρ h x) = A.ρ (g * h) x := by simp [map_mul]
     obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.1 (hUV hv)
     rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, key, inv_mul_cancel_right, ← key,
-      a.2 w hw]⟩
+      (mem_subgroupInvariants A _).1 a.2 w hw]⟩
   map_zero' := Subtype.ext (map_zero _)
   map_add' _ _ := Subtype.ext (map_add _ _ _)
 

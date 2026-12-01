@@ -25,3 +25,20 @@ example {G : Type} [Group G] [TopologicalSpace G] (A : TopRep ℤ G)
   let := S.topology U
   let := S.topology V
   exact (S.isClosedEmbedding_inclusion hVU).isInducing
+
+-- For `σ : G` and open subgroups with `V ⊆ σ U σ⁻¹`, conjugation sends `a ∈ A^U` to `σ a ∈ A^V`.
+example {G : Type} [Group G] [TopologicalSpace G] (A : TopRep ℤ G) {U V : OpenSubgroup G}
+    (σ : G) (hUV : (V : Subgroup G) ≤ (U : Subgroup G).map (MulAut.conj σ).toMonoidHom)
+    (a : LevelInvariants A U) :
+    (show subgroupInvariants A (V : Subgroup G) from LevelInvariants.conj A σ hUV a).val =
+      A.ρ σ (show subgroupInvariants A (U : Subgroup G) from a).val :=
+  subgroupInvariantsConj_apply A σ hUV a
+
+-- The image of conjugation is invariant under `V`: for `v ∈ V`, `v (σ a) = σ a`.
+example {G : Type} [Group G] [TopologicalSpace G] (A : TopRep ℤ G) {U V : OpenSubgroup G}
+    (σ : G) (hUV : (V : Subgroup G) ≤ (U : Subgroup G).map (MulAut.conj σ).toMonoidHom)
+    (a : LevelInvariants A U) {v : G} (hv : v ∈ V) :
+    A.ρ v (A.ρ σ (show subgroupInvariants A (U : Subgroup G) from a).val) =
+      A.ρ σ (show subgroupInvariants A (U : Subgroup G) from a).val := by
+  rw [← subgroupInvariantsConj_apply A σ hUV a]
+  exact (mem_subgroupInvariants A _).1 (LevelInvariants.conj A σ hUV a).2 v hv
