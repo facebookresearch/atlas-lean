@@ -63,8 +63,8 @@ in the incidence graph, which permits only the closing vertex repetition. -/
 def CycleAt (G : V → V → Prop) (x : V) (p : List (V × V)) : Prop :=
   WalkIn G x p x ∧ IsPath (incidence V) p
 
-/-- Test a raw edge list for a singleton circular match with room for two vertex positions.
-On a positive closed walk this includes the closing edge; the test alone checks no incidence. -/
+/-- Test a raw edge list for a singleton circular match, without checking incidence.
+On a closed walk of length at least two the closing edge counts. A singleton loop never matches. -/
 def Occurs (e : V × V) (p : List (V × V)) : Prop :=
   2 ≤ p.length ∧ IsCircularSubwalk [e] p
 
