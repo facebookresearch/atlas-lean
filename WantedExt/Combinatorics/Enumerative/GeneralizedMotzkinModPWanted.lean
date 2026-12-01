@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Enumerative.A005717ZeroDensity
 public import MathlibExt.Combinatorics.Enumerative.CentralTrinomialPrimeSymmetry
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrinomial
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModP
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinPrimeSymmetry
 public import MathlibExt.Combinatorics.Enumerative.ConstantTermDigitCarry
 public import MathlibExt.Combinatorics.Enumerative.RiordanNumber
 public import MathlibExt.Data.Set.Density
@@ -48,22 +49,6 @@ public theorem_wanted generalizedMotzkin_recurrence (a b : ℤ) (n : ℕ) :
     (n + 4 : ℤ) * generalizedMotzkin a b (n + 2) =
       b * (2 * n + 5 : ℤ) * generalizedMotzkin a b (n + 1) -
         (b ^ 2 - 4 * a ^ 2) * (n + 1 : ℤ) * generalizedMotzkin a b n
-
-/-- **Reflection symmetry of generalized Motzkin numbers modulo $p$.** For integers $a$, $b$ let
-$M_r$ be the constant term of $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized Motzkin number.
-Let $p > 3$ be a prime and $k$ a natural number with $k \le (p - 3)/2$. Then
-$$
-M_{p-3-k} \equiv (b^2 - 4a^2)^{(p-3)/2 - k} \, M_k \pmod p.
-$$
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Theorem 2. -/
-public theorem_wanted generalizedMotzkin_mod_prime_symmetry
-    (a b : ℤ) (p k : ℕ) (hp : p.Prime) (hp3 : 3 < p)
-    (hk : k ≤ (p - 3) / 2) :
-    generalizedMotzkin a b (p - 3 - k) ≡
-      (b ^ 2 - 4 * a ^ 2) ^ ((p - 3) / 2 - k) * generalizedMotzkin a b k
-      [ZMOD p]
 
 /-- **Density one for zeros of shifted combinations of central trinomial coefficients.** Let
 $\alpha$ and $\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central
