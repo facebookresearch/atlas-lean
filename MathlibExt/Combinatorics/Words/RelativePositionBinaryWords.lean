@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Nth
+public import MathlibExt.Combinatorics.InfiniteWord.ThueMorse
 import Mathlib.Data.Bool.Basic
 
 /-!
@@ -16,7 +17,17 @@ import Mathlib.Data.Bool.Basic
 
 The letter `a` is encoded by `true` and `b` by `false`. Occurrences are numbered from one,
 and positions in the word from zero. In a word made of `ab` and `ba` blocks, each block
-contains the next occurrence of each letter.
+contains the next occurrence of each letter. Among words beginning with `a` and containing
+both letters infinitely often, only the Thue–Morse word agrees, under the encoding
+`a ↦ 1`, `b ↦ -1`, with its own relative position sequence.
+
+## References
+
+* Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
+  Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5. Sections 1–3 give the
+  definitions; Lemma 13 (p. 8) relates runs and gaps; Proposition 69 and Theorem 70 (p. 34)
+  compute the relative position for `ab` and `ba` blocks and characterize the Thue–Morse word.
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf
 -/
 
 namespace MetaMathlibExt
@@ -196,6 +207,23 @@ public theorem isSubstitutionImage_id (w : ℕ → Bool) :
   simp only [List.flatMap_singleton', List.length_ofFn] at hi ⊢
   simp [List.getD_eq_getElem?_getD, hi]
 
+-- Each preceding pair contributes exactly one occurrence of each letter.
+private theorem letterCount_two_mul {w : ℕ → Bool} {k : ℕ}
+    (h : ∀ i < k, w (2 * i) ≠ w (2 * i + 1)) (α : Bool) :
+    letterCount w α (2 * k) = k := by
+  induction k with
+  | zero => exact letterCount_zero w α
+  | succ k ih =>
+    have hop : w (2 * k + 1) = !w (2 * k) := Bool.eq_not_iff.mpr (h k (by omega)).symm
+    rw [Nat.mul_succ, letterCount_succ, letterCount_succ,
+      ih (fun i hi => h i (hi.trans (Nat.lt_succ_self k))), hop]
+    cases w (2 * k) <;> cases α <;> simp
+
+private theorem letterPosition_count_succ (w : ℕ → Bool) (i : ℕ) :
+    letterPosition w (w i) (letterCount w (w i) i + 1) = i := by
+  simpa only [letterPosition, Nat.add_sub_cancel, Nat.count_eq_card_filter_range, letterCount]
+    using Nat.nth_count (p := fun j => w j = w i) (n := i) rfl
+
 /-- **Relative positions of a word made of $ab$ and $ba$ blocks.** Let
 $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ such that every block
 $\ell_{2i} \ell_{2i+1}$ ($i \ge 0$) is $ab$ or $ba$, and let $r$ be its relative position
@@ -213,18 +241,11 @@ public theorem relativePosition_of_dimers {w : ℕ → Bool}
     relativePosition w n = if w (2 * (n - 1)) then 1 else -1 := by
   have opposite (k : ℕ) : w (2 * k + 1) = !w (2 * k) :=
     Bool.eq_not_iff.mpr (hdim k).symm
-  have count_blocks (α : Bool) (k : ℕ) : letterCount w α (2 * k) = k := by
-    induction k with
-    | zero => exact letterCount_zero w α
-    | succ k ih =>
-      rw [Nat.mul_succ, letterCount_succ, letterCount_succ, ih, opposite]
-      cases w (2 * k) <;> cases α <;> simp
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-  have pos (i : ℕ) : letterPosition w (w i) (letterCount w (w i) i + 1) = i := by
-    simpa only [letterPosition, Nat.add_sub_cancel, Nat.count_eq_card_filter_range, letterCount]
-      using Nat.nth_count (p := fun j => w j = w i) (n := i) rfl
-  have first := pos (2 * k)
-  have second := pos (2 * k + 1)
+  have first := letterPosition_count_succ w (2 * k)
+  have second := letterPosition_count_succ w (2 * k + 1)
+  have count_blocks (α : Bool) : letterCount w α (2 * k) = k :=
+    letterCount_two_mul (fun i _ => hdim i) α
   rw [count_blocks] at first
   rw [letterCount_succ, ite_eq_right (hdim k), Nat.add_zero, count_blocks] at second
   rw [opposite] at second
@@ -340,5 +361,77 @@ public theorem subword_run_iff_letterPosition_diff {w : ℕ → Bool}
       rw [show n - 1 + 1 = n by omega] at hwit
       exact (not_lt_of_ge hwit) hu
     simpa only [p, Bool.not_eq_true] using hno
+
+-- A pair cannot repeat a letter: its missing letter's next occurrence would be too far away.
+private theorem dimers_of_unit_relativePosition {w : ℕ → Bool} (hw : BothLettersInfinite w)
+    (hr : ∀ k, relativePosition w (k + 1) = 1 ∨ relativePosition w (k + 1) = -1)
+    (k : ℕ) : w (2 * k) ≠ w (2 * k + 1) := by
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
+    intro hs
+    have hc (α : Bool) : letterCount w α (2 * k) = k := letterCount_two_mul ih α
+    have here := letterPosition_count_succ w (2 * k)
+    rw [hc] at here
+    have hne : w (2 * k) ≠ !w (2 * k) := by cases w (2 * k) <;> decide
+    have hcount : letterCount w (!w (2 * k)) (2 * k + 1 + 1) = k := by
+      rw [letterCount_succ, letterCount_succ, ← hs, ite_eq_right hne, Nat.add_zero, hc]
+    have hInf : {i | w i = !w (2 * k)}.Infinite := by
+      cases w (2 * k)
+      · exact hw.1
+      · exact hw.2
+    have late : 2 * k + 1 + 1 ≤ letterPosition w (!w (2 * k)) (k + 1) := by
+      rw [letterPosition, Nat.add_sub_cancel]
+      apply (Nat.count_le_iff_le_nth hInf).mp
+      rw [Nat.count_eq_card_filter_range]
+      exact hcount.le
+    have hunit := hr k
+    rw [relativePosition] at hunit
+    cases hbit : w (2 * k) <;> simp only [hbit, Bool.not_true, Bool.not_false] at here late <;>
+      omega
+
+/-- **Characterization of the Thue–Morse word by its relative positions.** Let
+$w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that starts with $a$ and in
+which both letters occur infinitely often, and let $r$ be its relative position function. Then
+$r(n) = 1$ when $\ell_{n-1} = a$ and $r(n) = -1$ when $\ell_{n-1} = b$, for all $n \ge 1$, if and
+only if $w$ is the Thue–Morse word $t = abbabaab\cdots$ (the Thue–Morse sequence with $0$ read as
+$a$ and $1$ as $b$).
+
+Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
+Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 70
+(`jis-2025-25.1.5-thm-70`). -/
+public theorem relativePosition_self_coding_iff_thueMorse {w : ℕ → Bool}
+    (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
+    (∀ n, 1 ≤ n → relativePosition w n = if w (n - 1) then 1 else -1) ↔
+      w = (fun i => !thueMorse i) := by
+  have heven (i : ℕ) : thueMorse (2 * i) = thueMorse i := by
+    simpa using thueMorse_two i 0 (by decide)
+  have hodd (i : ℕ) : thueMorse (2 * i + 1) = !thueMorse i := by
+    simpa using thueMorse_two i 1 (by decide)
+  constructor
+  · intro h
+    have hd := dimers_of_unit_relativePosition hw fun k => by
+      rw [h (k + 1) (by omega)]
+      split <;> simp
+    have even (i : ℕ) : w (2 * i) = w i := by
+      have hs := (relativePosition_of_dimers hd (i + 1) (by omega)).symm.trans
+        (h (i + 1) (by omega))
+      rw [Nat.add_sub_cancel] at hs
+      cases he : w (2 * i) <;> cases hi : w i <;> simp [he, hi] at hs ⊢
+    have odd (i : ℕ) : w (2 * i + 1) = !w i :=
+      (Bool.eq_not_iff.mpr (hd i).symm).trans (congrArg Bool.not (even i))
+    funext i
+    induction i using Nat.strongRecOn with
+    | ind i ih =>
+      by_cases hi : i = 0
+      · simpa [hi] using h₀
+      have hm : w (i / 2) = !thueMorse (i / 2) := ih (i / 2) (by omega)
+      obtain he | ho : i = 2 * (i / 2) ∨ i = 2 * (i / 2) + 1 := by omega
+      · rw [he, even, heven, hm]
+      · rw [ho, odd, hodd, hm]
+  · rintro rfl n hn
+    have hd (i : ℕ) : (!thueMorse (2 * i)) ≠ (!thueMorse (2 * i + 1)) := by
+      rw [heven, hodd]
+      cases thueMorse i <;> decide
+    simpa only [heven] using relativePosition_of_dimers (w := fun i => !thueMorse i) hd n hn
 
 end MetaMathlibExt
