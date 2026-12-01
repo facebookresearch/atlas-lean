@@ -67,6 +67,7 @@ restricted form is again nondegenerate, and use induction on the dimension.
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 22:
   Example 22.2, Proposition 22.5 (c)–(e), Proposition 22.7, and the spans of symplectic basis
   vectors in Exercise 22.6 (in a general form).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
