@@ -52,19 +52,7 @@ private theorem fibAB_one_add_two_add (j : ℕ) :
 /-- The Lucas numbers on either side of an index add up to five times a Fibonacci number. -/
 private theorem lucasAB_one_add_two_add (j : ℕ) :
     lucasAB 1 1 (j + 2) + lucasAB 1 1 j = 5 * fibAB 1 1 (j + 1) := by
-  induction j using Nat.twoStepInduction with
-  | zero => norm_num [fibAB_add_two, lucasAB_add_two]
-  | one => norm_num [fibAB_add_two, lucasAB_add_two]
-  | more n ih1 ih2 =>
-    have i1 : lucasAB 1 1 (n + 2) + lucasAB 1 1 n = 5 * fibAB 1 1 (n + 1) := ih1
-    have i2 : lucasAB 1 1 (n + 3) + lucasAB 1 1 (n + 1) = 5 * fibAB 1 1 (n + 2) := ih2
-    have l4 : lucasAB 1 1 (n + 4) = 1 * lucasAB 1 1 (n + 3) + 1 * lucasAB 1 1 (n + 2) :=
-      lucasAB_add_two 1 1 (n + 2)
-    have l2 := lucasAB_add_two 1 1 n
-    have f3 : fibAB 1 1 (n + 3) = 1 * fibAB 1 1 (n + 2) + 1 * fibAB 1 1 (n + 1) :=
-      fibAB_add_two 1 1 (n + 1)
-    change lucasAB 1 1 (n + 4) + lucasAB 1 1 (n + 2) = 5 * fibAB 1 1 (n + 3)
-    linear_combination l4 - 5 * f3 + i2 + i1 + l2
+  linear_combination -disc_mul_fibAB 1 1 (by norm_num) j
 
 /-- **Alternating sums of Fibonacci and Lucas numbers.** Let $(F_n)$ and $(L_n)$ be the
 Fibonacci and Lucas numbers, that is, the $(1, 1)$-Fibonacci and $(1, 1)$-Lucas numbers, viewed
