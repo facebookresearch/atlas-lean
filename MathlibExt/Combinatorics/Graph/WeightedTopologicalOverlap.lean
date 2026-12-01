@@ -21,19 +21,23 @@ positive weight contribute. For distinct vertices the topological overlap adds t
 weight and divides by their smaller weighted degree plus one minus the direct weight.
 The diagonal convention is one, including for an isolated vertex.
 
-For nonconstant profiles on the same `n ≥ 2` observations and a real power `β ≥ 1`, the
+For nonconstant profiles on the same `n + 2` observations and a real power `β ≥ 1`, the
 unsigned empirical adjacency uses the absolute centered Pearson correlation to the power `β`
 off the diagonal and zero on it. Increasing the power suppresses a strictly weaker positive
 correlation magnitude *relative* to a stronger one; it need not increase either weight.
 
 ## References
 
+* B. Zhang and S. Horvath, *A general framework for weighted gene co-expression network
+  analysis* (2005), pp. 4–5, 7: absolute Pearson similarity, the power adjacency (3), and
+  the extension of topological overlap (4) to real weights in `[0,1]`,
+  <https://doi.org/10.2202/1544-6115.1128>.
 * K. L. Childs, R. M. Davidson and C. R. Buell, *Gene coexpression network analysis as a
   source of functional annotation for rice genes* (2011), Materials and Methods,
   <https://doi.org/10.1371/journal.pone.0022196> (unsigned soft thresholding).
 * A. M. Yip and S. Horvath, *Gene network interconnectedness and the generalized topological
   overlap measure* (2007), Methods, equation (7), <https://doi.org/10.1186/1471-2105-8-22>
-  (ordinary topological overlap, not the higher-order generalization).
+  (ordinary unweighted topological overlap and its diagonal convention).
 -/
 
 @[expose] public section
@@ -58,9 +62,10 @@ variable [Fintype V]
 /-- Sum of the incident weights in row `i` of a finite real matrix. -/
 noncomputable def connectivity (A : Matrix V V ℝ) (i : V) : ℝ := ∑ u, A i u
 
-/-- Topological overlap of a finite symmetric loopless matrix with entries in `[0,1]`:
-its diagonal is one; distinct vertices use the direct weight and the matrix-square entry.
-The formula is total for other real matrices, without the graph bounds there. -/
+/-- For a finite real matrix `A`, the overlap is one on the diagonal. For `i ≠ j` it is
+`((A * A) i j + A i j) / (min (connectivity A i) (connectivity A j) + 1 - A i j)`.
+For symmetric loopless weights in `[0,1]` this denominator is at least one; outside these
+hypotheses the formula still uses real division, so a zero denominator gives zero. -/
 noncomputable def overlap [DecidableEq V] (A : Matrix V V ℝ) (i j : V) : ℝ :=
   if i = j then 1 else
     ((A * A) i j + A i j) / (min (connectivity A i) (connectivity A j) + 1 - A i j)
@@ -136,8 +141,8 @@ private theorem square_nonneg (hn : ∀ u v, 0 ≤ A u v) (i j : V) : 0 ≤ (A *
   exact sum_nonneg fun u _ => mul_nonneg (hn i u) (hn u j)
 
 /-- Every topological overlap of a finite symmetric loopless real matrix with entries in
-`[0,1]` lies in `[0,1]`, with diagonal one even for isolated vertices. -/
-theorem overlap_mem_unit (h : IsWeightMatrix A) (i j : V) : overlap A i j ∈ Set.Icc 0 1 := by
+`[0,1]` lies in the closed interval `[0,1]`. -/
+theorem overlap_mem_Icc (h : IsWeightMatrix A) (i j : V) : overlap A i j ∈ Set.Icc 0 1 := by
   by_cases e : i = j
   · subst j; simp
   rw [overlap, ite_eq_right e]
@@ -169,8 +174,9 @@ theorem overlap_eq_zero_iff (hs : A.IsSymm) (hn : ∀ u v, 0 ≤ A u v) {i j : V
     rcases mul_ne_zero_iff.mp hne with ⟨h₁, h₂⟩
     exact hno ⟨u, (hn i u).lt_of_ne h₁.symm, (hn u j).lt_of_ne h₂.symm⟩
 
-/-- On a finite simple graph the off-diagonal topological overlap of its binary adjacency
-matrix counts actual common neighbors, adds the direct-edge indicator, and uses graph degrees. -/
+/-- For distinct vertices `i,j` of a finite simple graph, let `c` be their number of common
+neighbors and `e` their adjacency indicator (one for an edge, zero otherwise). Their binary
+topological overlap is `(c + e) / (min (deg i) (deg j) + 1 - e)`, with real division. -/
 theorem overlap_adjMatrix (G : SimpleGraph V) [DecidableRel G.Adj] {i j : V} (e : i ≠ j) :
     overlap (G.adjMatrix ℝ) i j =
       ((Fintype.card (G.commonNeighbors i j) : ℝ) + (if G.Adj i j then 1 else 0)) /
@@ -230,8 +236,9 @@ private theorem abs_pearson_le_one (x y : Profile n) : |x.pearson y| ≤ 1 := by
 
 variable [DecidableEq V]
 
-/-- Unsigned loopless adjacency for vertex profiles, each nonconstant on the same `n + 2`
-observations. For the soft-threshold model take real `β ≥ 1`; the formula accepts any exponent. -/
+/-- For vertex profiles nonconstant on the same `n + 2` observations, the unsigned adjacency
+is zero on the diagonal and `|(x i).pearson (x j)| ^ β` off the diagonal. The definition
+accepts any real power; the soft-threshold model uses `β ≥ 1`. -/
 noncomputable def adjacency (x : V → Profile n) (β : ℝ) : Matrix V V ℝ :=
   Matrix.of fun i j => if i = j then 0 else |(x i).pearson (x j)| ^ β
 
@@ -273,7 +280,7 @@ theorem empirical_overlap_spec [Fintype V] (x : V → Profile n) {β : ℝ} (hβ
       (overlap (adjacency x β) i j = 0 ↔ (x i).pearson (x j) = 0 ∧
         ¬ ∃ u, i ≠ u ∧ (x i).pearson (x u) ≠ 0 ∧ u ≠ j ∧ (x u).pearson (x j) ≠ 0)) := by
   have h := adjacency_isWeightMatrix x hβ
-  refine ⟨overlap_mem_unit h i j, fun e => ?_⟩
+  refine ⟨overlap_mem_Icc h i j, fun e => ?_⟩
   rw [overlap_eq_zero_iff h.symm (fun u v => (h.weight u v).1) e]
   have hz : adjacency x β i j = 0 ↔ (x i).pearson (x j) = 0 := by
     have ha := (h.weight i j).1
@@ -281,8 +288,9 @@ theorem empirical_overlap_spec [Fintype V] (x : V → Profile n) {β : ℝ} (hβ
   simp only [hz, adjacency_pos_iff x hβ, and_assoc]
 
 /-- For two off-diagonal pairs of nonconstant profiles on the same `n + 2` observations,
-with nonzero comparison correlation, the ratio of their unsigned adjacencies is the ratio of
-the correlation magnitudes raised to the common real power. For the model use `β ≥ 1`. -/
+with nonzero comparison correlation, the comparison adjacency is strictly positive. The ratio
+of the unsigned adjacencies is the ratio of the correlation magnitudes raised to their common
+real power. In particular this holds for model powers `β ≥ 1`. -/
 theorem adjacency_ratio (x : V → Profile n) (β : ℝ) {i j k l : V} (hij : i ≠ j) (hkl : k ≠ l)
     (hn : (x k).pearson (x l) ≠ 0) :
     0 < adjacency x β k l ∧ adjacency x β i j / adjacency x β k l =
@@ -291,26 +299,19 @@ theorem adjacency_ratio (x : V → Profile n) (β : ℝ) {i j k l : V} (hij : i 
   exact ⟨Real.rpow_pos_of_pos (abs_pos.mpr hn) β,
     (Real.div_rpow (abs_nonneg _) (abs_nonneg _) β).symm⟩
 
-end Profiles
-
-/-- For positive magnitudes `u < v`, their powered-weight ratio equals `(u/v)^β`, is positive
-at every real exponent, and strictly decreases as the exponent increases. In particular this
-applies to distinct positive Pearson magnitudes at most one and model powers at least one. -/
-theorem relative_suppression {u v : ℝ} (hu : 0 < u) (huv : u < v) :
-    (∀ β : ℝ, u ^ β / v ^ β = (u / v) ^ β ∧ 0 < u ^ β ∧ 0 < u ^ β / v ^ β) ∧
-      StrictAnti (fun β : ℝ => u ^ β / v ^ β) := by
-  have hv := hu.trans huv
-  have quotient (β : ℝ) := Real.div_rpow hu.le hv.le β
-  refine ⟨fun β => ⟨(quotient β).symm, Real.rpow_pos_of_pos hu β,
-    div_pos (Real.rpow_pos_of_pos hu β) (Real.rpow_pos_of_pos hv β)⟩, ?_⟩
+/-- For two off-diagonal pairs of nonconstant profiles on the same `n + 2` observations,
+if their empirical Pearson magnitudes satisfy `0 < |rᵢⱼ| < |rₖₗ|`, the ratio of their unsigned
+adjacencies strictly decreases as the real power increases, in particular for powers `β ≥ 1`. -/
+theorem strictAnti_adjacency_ratio (x : V → Profile n) {i j k l : V} (hij : i ≠ j) (hkl : k ≠ l)
+    (hp : 0 < |(x i).pearson (x j)|) (hlt : |(x i).pearson (x j)| < |(x k).pearson (x l)|) :
+    StrictAnti (fun β : ℝ => adjacency x β i j / adjacency x β k l) := by
+  have hv := hp.trans hlt
+  have ratio := adjacency_ratio x (i := i) (j := j) (k := k) (l := l)
   intro a b hab
-  simpa only [quotient] using
-    Real.rpow_lt_rpow_of_exponent_gt (div_pos hu hv) ((div_lt_one hv).2 huv) hab
+  change adjacency x b i j / adjacency x b k l < adjacency x a i j / adjacency x a k l
+  rw [(ratio b hij hkl (abs_pos.mp hv)).2, (ratio a hij hkl (abs_pos.mp hv)).2]
+  exact Real.strictAnti_rpow_of_base_lt_one (div_pos hp hv) ((div_lt_one hv).2 hlt) hab
 
-/-- With real `β ≥ 1` and a positive comparison magnitude `v`, a zero weight remains zero
-relative to `v`, and two copies of `v` have ratio one. The unit magnitude remains one. -/
-theorem relative_endpoints {v β : ℝ} (hv : 0 < v) (hβ : 1 ≤ β) :
-    (0 : ℝ) ^ β / v ^ β = 0 ∧ v ^ β / v ^ β = 1 ∧ (1 : ℝ) ^ β = 1 := by
-  simp [Real.zero_rpow (ne_of_gt (zero_lt_one.trans_le hβ)), (Real.rpow_pos_of_pos hv β).ne']
+end Profiles
 
 end WeightedTopologicalOverlap
