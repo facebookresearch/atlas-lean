@@ -10,8 +10,6 @@ module
 
 import Domains.Biology.Omics.WeightedNearestNeighbor
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
 
 /-!
 # Tests for modality weights and directed WNN similarity
@@ -26,6 +24,16 @@ noncomputable section
 namespace DomainsTest.Biology.Omics.WeightedNearestNeighbor
 
 open Domains.Biology.Omics.WeightedNearestNeighbor Finset
+
+-- A single modality still has a first neighbor, a prediction, and a kernel. None of the four
+-- normalized APIs should elaborate: there is no distinct modality for a cross prediction.
+example (D : Data Unit (fun _ => ℝ) 1 0) :
+    D.affinity () 0 (D.prediction () () 0) = 1 := by
+  fail_if_success let _ : ℝ := weightOf (fun _ _ : Unit => 0) ()
+  fail_if_success let _ : ℝ := D.modalityWeight 0 ()
+  fail_if_success let _ : ℝ := D.weightedAffinity 0 2
+  fail_if_success let _ : Prop := D.IsWNNNeighborhood 0 {2}
+  simp [Data.prediction_eq_average]
 
 private def profile (m : Bool) (i : Fin 3) : ℝ :=
   if i = 0 then 0 else if (i = 1) = (m = false) then 1 else 3

@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Normed.Affine.MazurUlam
-public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.AffineSpace.Centroid
 
 /-!
@@ -137,16 +137,20 @@ variable [Fintype M] [DecidableEq M]
 For two modalities the sum has one term; this is not the exponential of a sum of ratios. -/
 def rowMass (s : M → M → ℝ) (m : M) : ℝ := ∑ n ∈ univ.erase m, Real.exp (s m n)
 
-/-- Softmax over ordered pairs of distinct modalities, marginalized over the predicting modality. -/
-def weightOf (s : M → M → ℝ) (m : M) : ℝ := rowMass s m / ∑ p, rowMass s p
-
 variable [Nontrivial M]
 
 private theorem rowMass_pos (s : M → M → ℝ) (m : M) : 0 < rowMass s m :=
   sum_pos (fun _ _ => Real.exp_pos _) ((erase_nonempty (mem_univ m)).2 univ_nontrivial)
 
-private theorem totalMass_pos (s : M → M → ℝ) : 0 < ∑ p, rowMass s p :=
+/-- The total off-diagonal mass is strictly positive when there are two distinct modalities. -/
+theorem totalMass_pos (s : M → M → ℝ) : 0 < ∑ p, rowMass s p :=
   sum_pos (fun p _ => rowMass_pos s p) univ_nonempty
+
+/-- Softmax over ordered pairs of distinct modalities, summed over the predicting modality.
+At least two modalities are needed for the normalizing mass to be positive. -/
+def weightOf (s : M → M → ℝ) (m : M) : ℝ :=
+  let total : {x : ℝ // 0 < x} := ⟨∑ p, rowMass s p, totalMass_pos s⟩
+  rowMass s m / total.val
 
 /-- Every modality has a strictly interior weight when there are at least two modalities. -/
 theorem weightOf_mem_Ioo (s : M → M → ℝ) (m : M) : weightOf s m ∈ Set.Ioo 0 1 := by
@@ -204,7 +208,7 @@ theorem weightOf_false_lt_true_iff (s : Bool → Bool → ℝ) :
 
 namespace Data
 
-variable [∀ m, NormedSpace ℝ (E m)] [Fintype M] [DecidableEq M] (D : Data M E N k)
+variable [∀ m, NormedSpace ℝ (E m)] [Fintype M] [DecidableEq M] [Nontrivial M] (D : Data M E N k)
 
 /-- Modality `m`'s weight at focal cell `i`, obtained from its within/cross prediction ratios. -/
 def modalityWeight (i : Fin (N + 2)) (m : M) : ℝ := weightOf (D.affinityRatio i) m
@@ -212,8 +216,6 @@ def modalityWeight (i : Fin (N + 2)) (m : M) : ℝ := weightOf (D.affinityRatio 
 /-- The directed WNN edge score uses the focal cell's own weights and kernels. -/
 def weightedAffinity (i j : Fin (N + 2)) : ℝ :=
   ∑ m, D.modalityWeight i m * D.affinity m i (D.profile m j)
-
-variable [Nontrivial M]
 
 /-- The learned modality weights are strictly between zero and one. -/
 theorem modalityWeight_mem_Ioo (i : Fin (N + 2)) (m : M) : D.modalityWeight i m ∈ Set.Ioo 0 1 :=
@@ -273,7 +275,7 @@ theorem mem_candidates_iff (i j : Fin (N + 2)) :
   obtain ⟨m, a, _, ha⟩ := (D.mem_candidates_iff i i).mp h
   exact (D.rank m i a).property ha
 
-variable [DecidableEq M] [∀ m, NormedSpace ℝ (E m)]
+variable [DecidableEq M] [Nontrivial M] [∀ m, NormedSpace ℝ (E m)]
 
 /-- A possible outgoing neighborhood in the directed WNN graph: exactly `k + 1` candidates
 with greatest similarity *from* `i`. Ties at the cutoff allow more than one valid choice. -/
@@ -355,7 +357,7 @@ surjective isometries are affine, and the centroid coefficients sum to one. -/
   simp only [affinityRatio, predictionAffinity_mapIsometry]
   rfl
 
-variable [Fintype M] [DecidableEq M]
+variable [Fintype M] [DecidableEq M] [Nontrivial M]
 
 /-- A separate isometry in every modality preserves all learned weights at every cell. -/
 @[simp] theorem modalityWeight_mapIsometry (i : Fin (N + 2)) (m : M) :
