@@ -14,9 +14,9 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.NumberTheory.Bernoulli
 public import Mathlib.RingTheory.Binomial
 public import Mathlib.RingTheory.Polynomial.Pochhammer
-public import MathlibExt.Analysis.Ramanujan.Part1Ch5Entry10bEuleriansymmetry
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsBernoulliDerivatives
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsBernoulliSum
+public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsEulerNumberSum
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsEvenBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsFubiniIdentity
 public import MathlibExt.Combinatorics.Enumerative.AlzerRichardsHypergeometricSum
@@ -49,29 +49,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Finset Polynomial
-open MathlibExt.Analysis.Ramanujan.Part1Ch5.Entry10bEuleriansymmetry (chapter5EulerEven)
-
-/-- **Alzer–Richards identity for Euler numbers.** Let $n \ge 1$ be an integer. For integers
-$k, i \ge 0$ let $T(k, i) = 2^{-k} \sum_{j=0}^{k} \binom{k}{j} (k-2j)^i$ (with $0^0 = 1$), and
-let $E_k$ be the Euler numbers: $E_k = 0$ for odd $k$, and for even $k$ they are given by
-$E_0 = 1$ and $E_{2m} = -\sum_{s=0}^{m-1} \binom{2m}{2s} E_{2s}$ for $m \ge 1$. Then
-$$
-\sum_{k=0}^{n-1} \binom{n}{k} E_k \sum_{\nu=0}^{n+1} \binom{n+1}{\nu} T(\nu, n-k) +
-(2^{n+1} - 1) E_n = \sum_{k=0}^{n} \binom{n+1}{k+1} T(k, n).
-$$
-
-With these conventions $1/\cosh x = \sum_{k \ge 0} E_k x^k / k!$.
-
-Source: Horst Alzer and Kendall C. Richards, *Extensions of Some Combinatorial Identities and
-Various Related Results*, INTEGERS 25 (2025), Article A61, Theorem 6. -/
-theorem_wanted sum_eulerNumber_mul_sum_centralPowerSum {n : ℕ} (hn : 1 ≤ n)
-    (T : ℕ → ℕ → ℚ)
-    (hT : ∀ k n, T k n = (∑ j ∈ range (k + 1), (k.choose j : ℚ) * ((k : ℚ) - 2 * j) ^ n) / 2 ^ k) :
-    ∑ k ∈ range n, (n.choose k : ℚ) *
-        ((if k % 2 = 1 then 0 else chapter5EulerEven (k / 2) : ℤ) : ℚ) *
-        ∑ ν ∈ range (n + 2), ((n + 1).choose ν : ℚ) * T ν (n - k) +
-      (2 ^ (n + 1) - 1) * ((if n % 2 = 1 then 0 else chapter5EulerEven (n / 2) : ℤ) : ℚ) =
-    ∑ k ∈ range (n + 1), ((n + 1).choose (k + 1) : ℚ) * T k n
 
 /-- **Closed form of the shifted Alzer–Richards binomial sum.** Let $m \ge 1$ be an integer and
 $x$ a complex number, write $\binom{z}{k} = z(z-1)\cdots(z-k+1)/k!$ for complex $z$, and assume
