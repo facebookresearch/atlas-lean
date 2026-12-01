@@ -28,6 +28,9 @@ average of the stratum odds ratios with weights `B C / T`, equal to the common o
 strata share one, and equal to `1` exactly when `∑ A = ∑ E(A)`. Consistency of `R` under
 sparse-stratum or large-stratum asymptotics is a later result and is not stated here.
 
+The summary odds-ratio definition and its common-odds-ratio recovery theorem are defined and
+proved in `MathlibExt.Probability.Statistics.MantelHaenszel` and publicly imported here.
+
 Sources: N. Mantel and W. Haenszel, "Statistical aspects of the analysis of data from
 retrospective studies of disease", J. Natl. Cancer Inst. 22 (1959) 719–748, pp. 734–736.
 -/
@@ -39,23 +42,15 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.AbsoluteValue.Basic
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Ring
+public import Domains.Biology.StatisticalGenetics.AssociationTests.MantelHaenszelFixedMargin
 
 @[expose] public section
 
 namespace WantedExt.Biology.StatisticalGenetics.MantelHaenszelWanted
 
-/-- The fixed-margin null expectation `E(A) = N₁ M₁ / T = (A + B)(A + C) / (A + B + C + D)` of the
-exposed-case count of a 2 × 2 table. It is meaningful when the total `T` is positive; if `T = 0`,
-Lean's convention `x / 0 = 0` makes the value `0`. -/
-noncomputable def expectedCount (A B C D : ℝ) : ℝ :=
-  (A + B) * (A + C) / (A + B + C + D)
+open MathlibExt.Probability.Statistics.MantelHaenszel
 
-/-- The fixed-margin null variance `V(A) = N₁ N₂ M₁ M₂ / (T² (T - 1))` of the exposed-case count of
-a 2 × 2 table. It is meaningful when `T > 1`; if `T = 0` or `T = 1`, Lean's convention `x / 0 = 0`
-makes the value `0`. -/
-noncomputable def countVariance (A B C D : ℝ) : ℝ :=
-  (A + B) * (C + D) * (A + C) * (B + D) /
-    ((A + B + C + D) ^ 2 * (A + B + C + D - 1))
+
 
 /-- The Mantel–Haenszel summary chi-square `(∑_k A_k - ∑_k E(A_k))² / ∑_k V(A_k)`, without the
 continuity correction. It is meaningful when `∑_k V(A_k) > 0`; if that sum is `0`, Lean's convention
@@ -64,27 +59,7 @@ noncomputable def summaryChiSquare {K : ℕ} (A B C D : Fin K → ℝ) : ℝ :=
   (∑ k, A k - ∑ k, expectedCount (A k) (B k) (C k) (D k)) ^ 2 /
     ∑ k, countVariance (A k) (B k) (C k) (D k)
 
-/-- **Observed minus expected** (Mantel and Haenszel 1959, pp. 734 and 736). For a 2 × 2 table
-with real cells `A, B, C, D` and positive total `T = A + B + C + D`,
-`A - (A + B)(A + C) / T = (A D - B C) / T`.
 
-Source: Mantel and Haenszel (1959), p. 736. -/
-public theorem sub_expectedCount {A B C D : ℝ} (hT : 0 < A + B + C + D) :
-    A - expectedCount A B C D = (A * D - B * C) / (A + B + C + D) := by
-  rw [expectedCount, eq_div_iff hT.ne', sub_mul, div_mul_cancel₀ _ hT.ne']
-  ring
-
-/-- **Single-table corrected chi-square** (Mantel and Haenszel 1959, p. 734). For a 2 × 2 table
-with real cells `A, B, C, D`, positive margins `A + B`, `C + D`, `A + C`, `B + D` and total
-`T = A + B + C + D > 1`,
-`(|A - E(A)| - 1/2)² / V(A) = (|A D - B C| - T/2)² (T - 1) / ((A + B)(C + D)(A + C)(B + D))`.
-
-Source: Mantel and Haenszel (1959), p. 734. -/
-public theorem_wanted correctedChiSquare_eq {A B C D : ℝ} (hN₁ : 0 < A + B) (hN₂ : 0 < C + D)
-    (hM₁ : 0 < A + C) (hM₂ : 0 < B + D) (hT : 1 < A + B + C + D) :
-    (|A - expectedCount A B C D| - 1 / 2) ^ 2 / countVariance A B C D =
-      (|A * D - B * C| - (A + B + C + D) / 2) ^ 2 * (A + B + C + D - 1) /
-        ((A + B) * (C + D) * (A + C) * (B + D))
 
 /-- **`R` is a weighted average of stratum odds ratios** (Mantel and Haenszel 1959, p. 736). For
 `K ≥ 1` strata with real cells, positive totals `T_k` and `B_k C_k > 0` for every `k`, `R` equals

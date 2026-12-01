@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 # Tests for the Mantel–Haenszel summary odds ratio
 -/
 
-open WantedExt.Biology.StatisticalGenetics.MantelHaenszelWanted
+open MathlibExt.Probability.Statistics.MantelHaenszel
 
 -- The stratum totals are 5 and 9, and both stratum odds ratios are 2.
 example : summaryOddsRatio ![2, 3] ![1, 1] ![1, 3] ![1, 2] = 2 := by
