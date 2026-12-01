@@ -59,8 +59,8 @@ def allT (p : Formula Atom) : Formula Atom := .imp (all p) p
 /-- Positive introspection for universal necessity. -/
 def allFour (p : Formula Atom) : Formula Atom := .imp (all p) (all (all p))
 
-/-- Truth at one world implies that it is possible at every world. -/
-def allFive (p : Formula Atom) : Formula Atom := .imp p (all (some p))
+/-- Axiom B for the universal box: truth here implies universal necessity of possibility. -/
+def allB (p : Formula Atom) : Formula Atom := .imp p (all (some p))
 
 /-- Universal necessity implies ordinary necessity. -/
 def allBox (p : Formula Atom) : Formula Atom := .imp (all p) (.box p)
@@ -158,7 +158,7 @@ inductive Derivable (Λ : Set (Formula Atom)) : Formula Atom → Prop
   | ku (p q) : Derivable Λ (allK p q)
   | t (p) : Derivable Λ (allT p)
   | four (p) : Derivable Λ (allFour p)
-  | five (p) : Derivable Λ (allFive p)
+  | b (p) : Derivable Λ (allB p)
   | interaction (p) : Derivable Λ (allBox p)
   | extra {p} : p ∈ Λ → Derivable Λ p
   | mp {p q} : Derivable Λ (.imp p q) → Derivable Λ p → Derivable Λ q
@@ -182,7 +182,7 @@ structure IsNormal (L : Set (Formula Atom)) : Prop where
   /-- Positive introspection for the universal box. -/
   four : ∀ p, allFour p ∈ L
   /-- Universal necessity of universal possibility from truth. -/
-  five : ∀ p, allFive p ∈ L
+  b : ∀ p, allB p ∈ L
   /-- Universal necessity implies ordinary necessity. -/
   interaction : ∀ p, allBox p ∈ L
   /-- Modus ponens. -/
@@ -201,7 +201,7 @@ theorem IsNormal.of_variable_axioms {L : Set (Formula Atom)} {a b : Atom} (hab :
     (htaut : ∀ {p}, Tautology p → p ∈ L)
     (hk : boxK (.atom a) (.atom b) ∈ L) (hku : allK (.atom a) (.atom b) ∈ L)
     (ht : allT (.atom a) ∈ L) (hfour : allFour (.atom a) ∈ L)
-    (hfive : allFive (.atom a) ∈ L) (hinteraction : allBox (.atom a) ∈ L)
+    (hB : allB (.atom a) ∈ L) (hinteraction : allBox (.atom a) ∈ L)
     (hmp : ∀ {p q}, Hybrid.Formula.imp p q ∈ L → p ∈ L → q ∈ L)
     (hnec : ∀ {p}, p ∈ L → Hybrid.Formula.box p ∈ L)
     (hnecAll : ∀ {p}, p ∈ L → all p ∈ L)
@@ -221,7 +221,7 @@ theorem IsNormal.of_variable_axioms {L : Set (Formula Atom)} {a b : Atom} (hab :
     simpa only [ha, hb] using h
   · exact fun p ↦ hsubst (fun _ ↦ p) ht
   · exact fun p ↦ hsubst (fun _ ↦ p) hfour
-  · exact fun p ↦ hsubst (fun _ ↦ p) hfive
+  · exact fun p ↦ hsubst (fun _ ↦ p) hB
   · exact fun p ↦ hsubst (fun _ ↦ p) hinteraction
 
 namespace Derivable
@@ -235,7 +235,7 @@ theorem isNormal (Λ : Set (Formula Atom)) : IsNormal {p | Derivable Λ p} where
   ku := Derivable.ku
   t := Derivable.t
   four := Derivable.four
-  five := Derivable.five
+  b := Derivable.b
   interaction := Derivable.interaction
   mp := Derivable.mp
   nec := Derivable.nec
@@ -251,7 +251,7 @@ theorem least {L : Set (Formula Atom)} (hL : IsNormal L) (hΛ : Λ ⊆ L)
   | ku p q => exact hL.ku p q
   | t p => exact hL.t p
   | four p => exact hL.four p
-  | five p => exact hL.five p
+  | b p => exact hL.b p
   | interaction p => exact hL.interaction p
   | extra h => exact hΛ h
   | mp _ _ ih₁ ih₂ => exact hL.mp ih₁ ih₂
@@ -269,7 +269,7 @@ theorem sound (hp : Derivable Λ p) (r : World → World → Prop)
   | ku _ _ => exact fun _ _ _ hpq hp y _ ↦ hpq y trivial (hp y trivial)
   | t _ => exact fun _ _ x h ↦ h x trivial
   | four _ => exact fun _ _ _ h _ _ z _ ↦ h z trivial
-  | five p =>
+  | b p =>
     intro hn v x hx y _
     exact (satisfies_some ⟨hn, r, v⟩ y p).mpr ⟨x, hx⟩
   | interaction _ => exact fun _ _ _ hp y _ ↦ hp y trivial
