@@ -10,6 +10,7 @@ module
 
 import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
+import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 
 open MetaMathlibExt
 
@@ -27,3 +28,14 @@ example (P : Set (Fin 0 → ℝ)) : opxD 0 (-1) P ≤ opxD 0 0 P :=
 -- For the empty pattern, there are no admissible open sets in either cube.
 example : opxD 3 1 ∅ ≤ opxD 3 2 ∅ :=
   opxD_mono_left ∅ (by norm_num)
+
+-- A single point forbids every nonempty competitor in both squares, so both areas are zero.
+example : opx 2 {(0, 0)} ≤ opx 3 {(0, 0)} ∧ opx 3 {(0, 0)} < opx 2 {(0, 0)} + 6 := by
+  rw [(osat_singleton_and_opx_singleton 2 (0, 0)).2,
+    (osat_singleton_and_opx_singleton 3 (0, 0)).2]
+  norm_num
+
+example (P : Set (ℝ × ℝ)) : opx 2 P ≤ opx 3 P ∧ opx 3 P < opx 2 P + 6 := by
+  have h := opx_add_lt P (n := 2) (δ := 1) (by norm_num) (by norm_num) (by norm_num)
+  norm_num at h
+  exact h

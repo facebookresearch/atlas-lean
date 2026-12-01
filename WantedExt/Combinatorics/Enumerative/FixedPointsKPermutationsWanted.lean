@@ -30,8 +30,10 @@ public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDerangementPolynomial
 public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDistribution
 public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsRecurrence
+public import MathlibExt.Combinatorics.Enumerative.NewtonInequalitiesRealRoots
 public import MathlibExt.Combinatorics.Enumerative.Stirling
 public import MathlibExt.Combinatorics.Sequences.NewtonInequalities
 
@@ -73,19 +75,6 @@ public theorem_wanted sum_mul_kPermFixedPointCount {n k : ℕ} (hk : 1 ≤ k) :
     ∑ j ∈ Finset.range (k + 1), j * kPermFixedPointCount n k j =
       n * Nat.stirlingFirst (n - 1) (k - 1)
 
-/-- **Newton's inequalities.** Let $p(x) = \sum_{j=0}^{n} a_j x^j$ be a real polynomial of degree
-$n \ge 2$ that splits over $\mathbb{R}$, that is, all $n$ of its zeros, counted with
-multiplicity, are real. Then for every $j$ with $1 \le j \le n - 1$,
-$$a_j^2 \ge \frac{j + 1}{j} \cdot \frac{n - j + 1}{n - j} \, a_{j-1} a_{j+1}.$$
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Theorem 1 (`integers-2024-A54-thm-1`). -/
-public theorem_wanted newton_inequality_of_real_roots {p : ℝ[X]} {n : ℕ} (hn : 2 ≤ n)
-    (hdeg : p.natDegree = n) (hsplit : p.Splits) {j : ℕ} (hj : 1 ≤ j)
-    (hjn : j ≤ n - 1) :
-    ((j + 1 : ℝ) / j) * (((n : ℝ) - j + 1) / ((n : ℝ) - j)) *
-        (p.coeff (j - 1) * p.coeff (j + 1)) ≤ p.coeff j ^ 2
-
 /-- **Schur's composition theorem for real-rooted polynomials.** Let $f = \sum_k a_k x^k$ and
 $g = \sum_k c_k x^k$ be real polynomials that split over $\mathbb{R}$, and suppose that the zeros
 of $g$ are either all $\le 0$ or all $\ge 0$. Let $d = \min(\deg f, \deg g)$, where the zero
@@ -103,21 +92,6 @@ public theorem_wanted schur_factorial_hadamard_real_roots {f g : ℝ[X]}
     let h : ℝ[X] := ∑ k ∈ Finset.range (min f.natDegree g.natDegree + 1),
       C ((k.factorial : ℝ) * f.coeff k * g.coeff k) * X ^ k
     h.Splits
-
-/-- **Real-rootedness of the derangement cycle polynomial.** Write $a(m, k, j)$ for the number of
-permutations of an $m$-element set with exactly $k$ cycles (fixed points counted as cycles of
-length one) and exactly $j$ fixed points, so that $d(m, k) = a(m, k, 0)$ is the number of
-derangements of an $m$-element set with $k$ cycles. For every $n \ge 2$, the real polynomial
-$D_n(x) = \sum_{k=1}^{n} d(n + k, k) x^{k-1}$ has only real zeros.
-
-The terms with $k > n$ vanish, so the upper summation limit $n$ loses nothing.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Theorem 3 (`integers-2024-A54-thm-3`). -/
-public theorem_wanted derangementCyclePolynomial_real_roots {n : ℕ} (hn : 2 ≤ n) :
-    let D : ℝ[X] := ∑ k ∈ Finset.Icc 1 n,
-      C (kPermFixedPointCount (n + k) k 0 : ℝ) * X ^ (k - 1)
-    D.Splits
 
 /-- **Unimodality of fixed-point counts for permutations with a given number of cycles.** Write
 $a(n, k, j)$ for the number of permutations of an $n$-element set with exactly $k$ cycles (fixed
