@@ -1,3 +1,0 @@
-# Stop
-
-Exclusive upper endpoint.

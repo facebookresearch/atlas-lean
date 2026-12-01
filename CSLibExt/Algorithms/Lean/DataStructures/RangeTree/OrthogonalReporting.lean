@@ -582,7 +582,8 @@ private theorem catalogCutoff_probes_le (a : Array β) (q : β → Bool) (h : Na
       rw [Nat.pow_succ]
       have hp : 0 < 2 ^ h := Nat.two_pow_pos h
       omega
-  have hgo (fuel lo hi : Nat) (hb : hi ≤ a.size) : (catalogCutoffGo a q fuel lo hi hb).2 ≤ fuel := by
+  have hgo (fuel lo hi : Nat) (hb : hi ≤ a.size) :
+      (catalogCutoffGo a q fuel lo hi hb).2 ≤ fuel := by
     induction fuel generalizing lo hi with
     | zero => simp [catalogCutoffGo]
     | succ fuel ih =>
@@ -887,7 +888,7 @@ private theorem span_all (xs : List β) : span xs 0 xs.length = xs := by simp [s
 
 private theorem span_eq_filter (xs : List β) (p : β → Bool) (a b s n : Nat)
     (h : ∀ j (hj : j < xs.length), p xs[j] = decide (a ≤ j ∧ j < b))
-    (hdis : b ≤ a ∨ s+n ≤ a ∨ b ≤ s) : (span xs s n).filter p = [] := by
+    (hdis : b ≤ a ∨ s + n ≤ a ∨ b ≤ s) : (span xs s n).filter p = [] := by
   rw [List.filter_eq_nil_iff]
   intro x hx
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hx
@@ -900,7 +901,7 @@ private theorem span_eq_filter (xs : List β) (p : β → Bool) (a b s n : Nat)
 
 private theorem span_filter_full (xs : List β) (p : β → Bool) (a b s n : Nat)
     (h : ∀ j (hj : j < xs.length), p xs[j] = decide (a ≤ j ∧ j < b))
-    (hin : a ≤ s ∧ s+n ≤ b) : (span xs s n).filter p = span xs s n := by
+    (hin : a ≤ s ∧ s + n ≤ b) : (span xs s n).filter p = span xs s n := by
   rw [List.filter_eq_self]
   intro x hx
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hx
@@ -935,16 +936,16 @@ private def Tree.cells (width : σ → Nat) (linkWidth : τ → Nat) : Tree σ �
   | .fork x links l r => 1 + width x + linkWidth links + l.cells width linkWidth +
     r.cells width linkWidth
 
-private theorem halves_le (h n : Nat) (hn : n ≤ 2^(h+1)) :
+private theorem halves_le (h n : Nat) (hn : n ≤ 2 ^ (h + 1)) :
     n/2 ≤ 2^h ∧ n-n/2 ≤ 2^h := by
   rw [Nat.pow_succ] at hn
   omega
 
 private theorem Tree.cells_build_le (data : Nat → Nat → σ) (links : Nat → Nat → τ)
     (width : σ → Nat) (linkWidth : τ → Nat) (limit scale : Nat)
-    (hb : ∀ s n, s+n ≤ limit → 0 < n →
+    (hb : ∀ s n, s + n ≤ limit → 0 < n →
       1 + width (data s n) + linkWidth (links s n) ≤ n * scale)
-    (h s n : Nat) (hn : s+n ≤ limit) :
+    (h s n : Nat) (hn : s + n ≤ limit) :
     (Tree.build data links h s n).cells width linkWidth ≤ n * scale * (h+1) := by
   induction h generalizing s n with
   | zero =>
@@ -991,7 +992,9 @@ private def Run.empty (search : Nat) : Run β := ⟨id, search, by simp, by simp
 private def Run.combine (l r : Run β) : Run β where
   emit tail := l.emit (r.emit tail)
   search := l.search + r.search
-  prepend tail := by rw [l.prepend (r.emit tail), r.prepend tail, l.prepend (r.emit ([], 0)), List.append_assoc]
+  prepend tail := by
+    rw [l.prepend (r.emit tail), r.prepend tail, l.prepend (r.emit ([], 0)),
+      List.append_assoc]
   counted tail := by
     have hr := r.counted tail
     have hl := l.counted (r.emit tail)
@@ -1001,7 +1004,8 @@ private def Run.extra (r : Run β) (k : Nat) : Run β := { r with search := r.se
 
 @[simp] private theorem Run.points_empty (cost : Nat) : (Run.empty cost : Run β).points = [] := rfl
 
-@[simp] private theorem Run.points_extra (r : Run β) (k : Nat) : (r.extra k).points = r.points := rfl
+@[simp] private theorem Run.points_extra (r : Run β) (k : Nat) :
+    (r.extra k).points = r.points := rfl
 
 @[simp] private theorem Run.points_combine (l r : Run β) :
     (l.combine r).points = l.points ++ r.points := by
@@ -1045,14 +1049,14 @@ private theorem Tree.walk_build_perm
     (emit : σ → S → Run β) (transfer : τ → S → S × S) (a b limit : Nat)
     (ok : Nat → Nat → S → Prop) (target : Nat → Nat → List β)
     (hzero : ∀ s, target s 0 = [])
-    (hout : ∀ s n, s+n ≤ limit → positionAction a b ⟨s,n⟩ = .skip → target s n = [])
-    (hin : ∀ s n st, s+n ≤ limit → 0 < n → ok s n st → positionAction a b ⟨s,n⟩ = .emit →
+    (hout : ∀ s n, s + n ≤ limit → positionAction a b ⟨s, n⟩ = .skip → target s n = [])
+    (hin : ∀ s n st, s + n ≤ limit → 0 < n → ok s n st → positionAction a b ⟨s, n⟩ = .emit →
       (emit (data s n) st).points.Perm (target s n))
-    (hnext : ∀ s n st, s+n ≤ limit → ok s n st →
-      ok s (n/2) (transfer (links s n) st).1 ∧
-      ok (s+n/2) (n-n/2) (transfer (links s n) st).2)
-    (hcat : ∀ s n, target s (n/2) ++ target (s+n/2) (n-n/2) = target s n)
-    (h s n : Nat) (st : S) (hn : n ≤ 2^h) (hs : s+n ≤ limit) (hst : ok s n st) :
+    (hnext : ∀ s n st, s + n ≤ limit → ok s n st →
+      ok s (n / 2) (transfer (links s n) st).1 ∧
+      ok (s + n / 2) (n - n / 2) (transfer (links s n) st).2)
+    (hcat : ∀ s n, target s (n / 2) ++ target (s + n / 2) (n - n / 2) = target s n)
+    (h s n : Nat) (st : S) (hn : n ≤ 2 ^ h) (hs : s + n ≤ limit) (hst : ok s n st) :
     ((Tree.build data links h s n).walk emit transfer a b s n st).points.Perm (target s n) := by
   induction h generalizing s n st with
   | zero =>
@@ -1092,7 +1096,8 @@ private theorem Tree.walk_build_perm
         have pl := ih s (n/2) _ hl (by omega) sl
         have pr := ih (s+n/2) (n-n/2) _ hr (by omega) sr
         rw [← hcat s n]
-        simp only [Tree.build, hz, ho, ite_false, Tree.walk, hc, Run.points_extra, Run.points_combine]
+        simp only [Tree.build, hz, ho, ite_false, Tree.walk, hc, Run.points_extra,
+          Run.points_combine]
         exact pl.append pr
 
 end Traversal
@@ -1104,8 +1109,8 @@ variable {σ : Type t} {τ : Type r} {S : Type w}
 private theorem Tree.walk_build_search_le
     (data : Nat → Nat → σ) (links : Nat → Nat → τ)
     (emit : σ → S → Run β) (transfer : τ → S → S × S) (a b limit budget : Nat)
-    (hemit : ∀ s n st, s+n ≤ limit → 0 < n → (emit (data s n) st).search ≤ budget)
-    (h s n : Nat) (st : S) (hn : n ≤ 2^h) (hs : s+n ≤ limit) :
+    (hemit : ∀ s n st, s + n ≤ limit → 0 < n → (emit (data s n) st).search ≤ budget)
+    (h s n : Nat) (st : S) (hn : n ≤ 2 ^ h) (hs : s + n ≤ limit) :
     ((Tree.build data links h s n).walk emit transfer a b s n st).search ≤
       positionVisits a b h ⟨s,n⟩ * (budget+1) := by
   induction h generalizing s n st with
@@ -1113,9 +1118,9 @@ private theorem Tree.walk_build_search_le
     by_cases hz : n = 0
     · simp [Tree.build, Tree.walk, hz, Run.empty, positionVisits_zero]
     have hp := hemit s n st hs (by omega)
-    by_cases hc : positionAction a b ⟨s,n⟩ = .emit <;>
-      simp [Tree.build, Tree.walk, hz, hc, positionVisits_zero, Run.empty, Run.extra]
-    exact hp
+    by_cases hc : positionAction a b ⟨s, n⟩ = .emit
+    · simpa [Tree.build, Tree.walk, hz, hc, positionVisits_zero, Run.empty, Run.extra] using hp
+    · simp [Tree.build, Tree.walk, hz, hc, positionVisits_zero, Run.empty]
   | succ h ih =>
     by_cases hz : n = 0
     · subst n
@@ -1163,7 +1168,7 @@ private def bounds (key : β → α) (a : Array β) (q : α × α) : (Nat × Nat
   ((l.1, r.1), l.2 + r.2)
 
 private theorem bounds_probes_le (key : β → α) (a : Array β) (q : α × α)
-    {h : Nat} (hn : a.size ≤ 2^h) : (bounds key a q).2 ≤ 2*(h+1) := by
+    {h : Nat} (hn : a.size ≤ 2 ^ h) : (bounds key a q).2 ≤ 2*(h+1) := by
   have hl := catalogCutoff_probes_le a (catalogBelow key q.1) h hn
   have hu := catalogCutoff_probes_le a (catalogThrough key q.2) h hn
   change (catalogLower key a q.1).2 ≤ _ at hl
@@ -1187,7 +1192,7 @@ private theorem closed_eq_position (key : β → α) (q : α × α) (xs : List �
 
 private theorem span_filter_skip (xs : List β) (p : β → Bool) (a b s n : Nat)
     (hp : ∀ j (hj : j < xs.length), p xs[j] = decide (a ≤ j ∧ j < b))
-    (hc : positionAction a b ⟨s,n⟩ = .skip) : (span xs s n).filter p = [] := by
+    (hc : positionAction a b ⟨s, n⟩ = .skip) : (span xs s n).filter p = [] := by
   by_cases hn : n = 0
   · simp [hn, span]
   apply span_eq_filter _ _ _ _ _ _ hp
@@ -1226,7 +1231,9 @@ private def Nested.cells (base : δ → Nat) : Nat → Nested β δ → Nat
 
 private theorem Nested.query_perm (baseBuild : List β → δ) (baseQuery : δ → Run β)
     (key : Nat → β → α) (p : β → Bool)
-    (h : Nat) (hbase : ∀ xs, xs.length ≤ 2^h → (baseQuery (baseBuild xs)).points.Perm (xs.filter p)) (qs : List (α × α)) (j : Nat) (xs : List β) (hn : xs.length ≤ 2^h) :
+    (h : Nat)
+    (hbase : ∀ xs, xs.length ≤ 2 ^ h → (baseQuery (baseBuild xs)).points.Perm (xs.filter p))
+    (qs : List (α × α)) (j : Nat) (xs : List β) (hn : xs.length ≤ 2 ^ h) :
     (query baseQuery key qs j (build baseBuild key h qs.length j xs)).points.Perm
       (xs.filter (boxMatch key p j qs)) := by
   induction qs generalizing j xs with
@@ -1264,7 +1271,8 @@ private theorem Nested.query_perm (baseBuild : List β → δ) (baseQuery : δ �
       (by simp) hcat h 0 ys.length () (by simpa [hl] using hn) (by simp) trivial
     have hexec : (query baseQuery key (q::qs) j
         (build baseBuild key h (q::qs).length j xs)).points.Perm (target 0 ys.length) := by
-      change ((Tree.build _ _ h 0 ys.length).walk _ _ r.1.1 r.1.2 0 ys.toArray.size ()).points.Perm _
+      change ((Tree.build _ _ h 0 ys.length).walk _ _ r.1.1 r.1.2 0 ys.toArray.size
+        ()).points.Perm _
       simpa using exec
     apply hexec.trans
     simpa [target, boxMatch, span_all, List.filter_filter, tail, Bool.and_comm] using
@@ -1279,8 +1287,8 @@ private theorem scale_pow_pos (h d : Nat) : 0 < scale h ^ d := by
 
 private theorem Nested.query_search_le (baseBuild : List β → δ) (baseQuery : δ → Run β)
     (key : Nat → β → α) (h power : Nat)
-    (hbase : ∀ xs, xs.length ≤ 2^h → (baseQuery (baseBuild xs)).search ≤ scale h ^ power)
-    (qs : List (α × α)) (j : Nat) (xs : List β) (hn : xs.length ≤ 2^h) :
+    (hbase : ∀ xs, xs.length ≤ 2 ^ h → (baseQuery (baseBuild xs)).search ≤ scale h ^ power)
+    (qs : List (α × α)) (j : Nat) (xs : List β) (hn : xs.length ≤ 2 ^ h) :
     (query baseQuery key qs j (build baseBuild key h qs.length j xs)).search ≤
       scale h ^ (power + qs.length) := by
   induction qs generalizing j xs with
@@ -1318,9 +1326,11 @@ private theorem Nested.query_search_le (baseBuild : List β → δ) (baseQuery :
 
 private theorem Nested.cells_le (baseBuild : List β → δ) (baseCells : δ → Nat)
     (key : Nat → β → α) (h power factor : Nat) (hf : 0 < factor)
-    (hbase : ∀ xs, xs.length ≤ 2^h → baseCells (baseBuild xs) ≤ xs.length * (factor * scale h ^ power))
-    (d j : Nat) (xs : List β) (hn : xs.length ≤ 2^h) :
-    cells baseCells d (build baseBuild key h d j xs) ≤ xs.length * (factor * scale h ^ (power + d)) := by
+    (hbase : ∀ xs, xs.length ≤ 2 ^ h →
+      baseCells (baseBuild xs) ≤ xs.length * (factor * scale h ^ power))
+    (d j : Nat) (xs : List β) (hn : xs.length ≤ 2 ^ h) :
+    cells baseCells d (build baseBuild key h d j xs) ≤
+      xs.length * (factor * scale h ^ (power + d)) := by
   induction d generalizing j xs with
   | zero => exact hbase xs hn
   | succ d ih =>
@@ -1488,7 +1498,7 @@ private def lineQuery (key : β → α) (q : α × α) (i : Line β) : Run β :=
 private def lineCells (i : Line β) : Nat := i.1.size + i.2.cells (fun _ => 0) (fun _ => 0)
 
 private theorem line_perm (h : Nat) (key : β → α) (q : α × α) (xs : List β)
-    (hn : xs.length ≤ 2^h) :
+    (hn : xs.length ≤ 2 ^ h) :
     (lineQuery key q (lineBuild h key xs)).points.Perm (xs.filter (closed key q)) := by
   let yz := sorted key xs
   have hl : yz.length = xs.length := (sorted_perm key xs).length_eq
@@ -1511,7 +1521,8 @@ private theorem line_perm (h : Nat) (key : β → α) (q : α × α) (xs : List 
   have hcat (s n : Nat) : target s (n/2) ++ target (s+n/2) (n-n/2) = target s n := by
     have he : n/2 + (n-n/2) = n := by omega
     simp only [target, ← List.filter_append, span_append, he]
-  have ht := Tree.walk_build_perm Prod.mk (fun _ _ => ()) (lineEmit yz.toArray) (fun _ _ => ((), ()))
+  have ht := Tree.walk_build_perm Prod.mk (fun _ _ => ()) (lineEmit yz.toArray)
+    (fun _ _ => ((), ()))
     r.1.1 r.1.2 yz.length (fun _ _ _ => True) target (by simp [target, span]) hout hin (by simp)
     hcat h 0 yz.length () (by simpa [hl] using hn) (by simp) True.intro
   have hq : (lineQuery key q (lineBuild h key xs)).points.Perm (target 0 yz.length) := by
@@ -1522,7 +1533,7 @@ private theorem line_perm (h : Nat) (key : β → α) (q : α × α) (xs : List 
   simpa [target, span_all] using (sorted_perm key xs).filter (closed key q)
 
 private theorem line_search_le (h : Nat) (key : β → α) (q : α × α) (xs : List β)
-    (hn : xs.length ≤ 2^h) : (lineQuery key q (lineBuild h key xs)).search ≤ scale h := by
+    (hn : xs.length ≤ 2 ^ h) : (lineQuery key q (lineBuild h key xs)).search ≤ scale h := by
   let yz := sorted key xs
   have hyz : yz.length ≤ 2^h := by simpa [yz, (sorted_perm key xs).length_eq] using hn
   let r := bounds key yz.toArray q
@@ -1622,24 +1633,29 @@ private theorem bounds_eq_last (ky : β → α) (qy : α × α) (zs : List (β �
     (bounds (fun x : β × Nat => ky x.1) zs.toArray qy).1 = lastRanks ky qy zs := by
   have hs' : zs.toArray.toList.Pairwise (fun x y => ky x.1 ≤ ky y.1) := by simpa using hs
   apply Prod.ext
-  · simpa [bounds, lastRanks] using (catalogLower_spec (fun x : β × Nat => ky x.1) zs.toArray qy.1 hs').1
-  · simpa [bounds, lastRanks] using (catalogUpper_spec (fun x : β × Nat => ky x.1) zs.toArray qy.2 hs').1
+  · simpa [bounds, lastRanks] using
+      (catalogLower_spec (fun x : β × Nat => ky x.1) zs.toArray qy.1 hs').1
+  · simpa [bounds, lastRanks] using
+      (catalogUpper_spec (fun x : β × Nat => ky x.1) zs.toArray qy.2 hs').1
 
 private theorem plane_emit_perm (ky : β → α) (qy : α × α) (zs : List (β × Nat))
     (hs : zs.Pairwise (fun x y => ky x.1 ≤ ky y.1)) :
-    (planeEmit zs.toArray (lastRanks ky qy zs)).points = (zs.map Prod.fst).filter (closed ky qy) := by
+    (planeEmit zs.toArray (lastRanks ky qy zs)).points =
+      (zs.map Prod.fst).filter (closed ky qy) := by
   rw [← bounds_eq_last ky qy zs hs]
   have hs' : zs.toArray.toList.Pairwise (fun x y => ky x.1 ≤ ky y.1) := by simpa using hs
-  change (runSlice zs.toArray Prod.fst (bounds (fun x : β × Nat => ky x.1) zs.toArray qy).1).points = _
+  change (runSlice zs.toArray Prod.fst
+    (bounds (fun x : β × Nat => ky x.1) zs.toArray qy).1).points = _
   rw [runSlice_points]
-  change (((zs.toArray.toList.drop (catalogLower (fun x : β × Nat => ky x.1) zs.toArray qy.1).1).take
+  change (((zs.toArray.toList.drop
+    (catalogLower (fun x : β × Nat => ky x.1) zs.toArray qy.1).1).take
     ((catalogUpper (fun x : β × Nat => ky x.1) zs.toArray qy.2).1 -
     (catalogLower (fun x : β × Nat => ky x.1) zs.toArray qy.1).1))).map Prod.fst = _
   rw [catalogClosedSlice_eq_filter _ _ _ _ hs', List.filter_map]
   rfl
 
 private theorem plane_perm (h : Nat) (kx ky : β → α) (qx qy : α × α) (xs : List β)
-    (hn : xs.length ≤ 2^h) :
+    (hn : xs.length ≤ 2 ^ h) :
     (planeQuery kx ky qx qy (planeBuild h kx ky xs)).points.Perm
       (xs.filter (fun p => closed kx qx p && closed ky qy p)) := by
   let xx := sorted kx xs
@@ -1686,7 +1702,8 @@ private theorem plane_perm (h : Nat) (kx ky : β → α) (qx qy : α × α) (xs 
   have hst : ok 0 xx.length (bounds (fun x : β × Nat => ky x.1) (data 0 xx.length) qy).1 :=
     bounds_eq_last ky qy _ (ys_pairwise ky xx 0 xx.length)
   have ht := Tree.walk_build_perm data links planeEmit followBoth rx.1.1 rx.1.2 xx.length ok target
-    (by simp [target, span]) hout hin hnext hcat h 0 xx.length _ (by simpa [hl] using hn) (by simp) hst
+    (by simp [target, span]) hout hin hnext hcat h 0 xx.length _
+    (by simpa [hl] using hn) (by simp) hst
   have hq : (planeQuery kx ky qx qy (planeBuild h kx ky xs)).points.Perm (target 0 xx.length) := by
     change ((Tree.build data links h 0 xx.length).walk planeEmit followBoth rx.1.1 rx.1.2 0
       xx.toArray.size (bounds (fun x : β × Nat => ky x.1) (data 0 xx.length) qy).1).points.Perm _
@@ -1696,7 +1713,7 @@ private theorem plane_perm (h : Nat) (kx ky : β → α) (qx qy : α × α) (xs 
     hxx.filter (fun p => closed kx qx p && closed ky qy p)
 
 private theorem plane_search_le (h : Nat) (kx ky : β → α) (qx qy : α × α) (xs : List β)
-    (hn : xs.length ≤ 2^h) :
+    (hn : xs.length ≤ 2 ^ h) :
     (planeQuery kx ky qx qy (planeBuild h kx ky xs)).search ≤ scale h := by
   let xx := sorted kx xs
   have hl : xx.length = xs.length := (sorted_perm kx xs).length_eq
@@ -1728,9 +1745,11 @@ private theorem plane_cells_le (h : Nat) (kx ky : β → α) (xs : List β) :
   have hl' (s n : Nat) (hn : s+n ≤ xx.length) : (data s n).size = n := by
     simp [data, ys_length ky xx s n hn]
   have hx := Tree.cells_build_le data links Array.size (fun c => c.1.size + c.2.size) xx.length 6
-    (fun s n hn hp => by simp [links, leftLinks, rightLinks, hl' s n hn, ys_length ky xx s n hn]; omega)
+    (fun s n hn hp => by simp [links, leftLinks, rightLinks, hl' s n hn,
+      ys_length ky xx s n hn]; omega)
     h 0 xx.length (by simp)
-  change xx.toArray.size + (data 0 xx.length).size + (Tree.build data links h 0 xx.length).cells _ _ ≤ _
+  change xx.toArray.size + (data 0 xx.length).size +
+    (Tree.build data links h 0 xx.length).cells _ _ ≤ _
   rw [show xx.toArray.size = xx.length by simp, hl' 0 _ (by simp), ← hl]
   refine (Nat.add_le_add_left hx _).trans ?_
   let m := xx.length
@@ -1791,7 +1810,8 @@ structure OrdinaryIndex (α : Type u) (β : Type v) (d : Nat) where
 /-- Prepare an ordinary index, sorting by the current coordinate at each level. No preprocessing
 time bound is asserted. -/
 def OrdinaryIndex.build (key : Nat → β → α) (d : Nat) (xs : List β) : OrdinaryIndex α β d :=
-  ⟨key, Nested.build (lineBuild (heightBudget xs.length) (key d)) key (heightBudget xs.length) d 0 xs⟩
+  ⟨key, Nested.build (lineBuild (heightBudget xs.length) (key d)) key
+    (heightBudget xs.length) d 0 xs⟩
 
 /-- Count the occupied catalog slots and tree records of the prepared ordinary index. A slot
 holds a point reference; the coordinates of the input points are not copied into every slot. -/
@@ -1836,7 +1856,8 @@ permutation of exactly the input occurrences in the closed box. With `n` inputs,
 and `B = reportingScale n`, occupied storage is at most `n * (3 * B ^ qs.length)` and work at most
 `B ^ (qs.length + 1) + k`. This includes an empty front (one dimension), an empty input, and a
 singleton input. The charge counts probes, visits of the balanced position tree, and one indexed
-read and cons per output occurrence in the reporting traversal, not preprocessing or evaluator time. -/
+read and cons per output occurrence in the reporting traversal,
+not preprocessing or evaluator time. -/
 theorem ordinaryRangeReporting (key : Nat → β → α) (xs : List β) (qs : List (α × α))
     (last : α × α) :
     let i := OrdinaryIndex.build key qs.length xs
@@ -1851,12 +1872,14 @@ theorem ordinaryRangeReporting (key : Nat → β → α) (xs : List β) (qs : Li
     exact Nat.le_pow_clog (by decide) _
   let k := key qs.length
   let b := lineBuild h k
-  have hp := Nested.query_perm b (lineQuery k last) key (closed k last) h (line_perm h k last) qs 0 xs hn
+  have hp := Nested.query_perm b (lineQuery k last) key (closed k last) h (line_perm h k last)
+    qs 0 xs hn
   have hc := Nested.cells_le b lineCells key h 0 3 (by decide) (by
     intro ys _; simpa only [Nat.pow_zero, Nat.mul_one] using line_cells_le h k ys) qs.length 0 xs hn
   have hw := Nested.query_search_le b (lineQuery k last) key h 1 (by
     intro ys hy; simpa only [Nat.pow_one] using line_search_le h k last ys hy) qs 0 xs hn
-  dsimp only [OrdinaryIndex.build, OrdinaryIndex.cells, OrdinaryIndex.report, Result.work, reportingScale]
+  dsimp only [OrdinaryIndex.build, OrdinaryIndex.cells, OrdinaryIndex.report, Result.work,
+    reportingScale]
   refine ⟨?_, by simpa only [Nat.zero_add] using hc, ?_⟩
   · have hb : inBox key (qs ++ [last]) = boxMatch key (closed k last) 0 qs := by
       funext x
@@ -1892,13 +1915,16 @@ theorem layeredRangeReporting (key : Nat → β → α) (xs : List β) (qs : Lis
   let b := planeBuild h kx ky
   let q := planeQuery kx ky penultimate last
   have hc := Nested.cells_le b planeCells key h 1 1 (by decide) (by
-    intro ys _; simpa only [Nat.pow_one, Nat.one_mul] using plane_cells_le h kx ky ys) qs.length 0 xs hn
+    intro ys _; simpa only [Nat.pow_one, Nat.one_mul] using plane_cells_le h kx ky ys)
+    qs.length 0 xs hn
   have hw := Nested.query_search_le b q key h 1 (by
-    intro ys hy; simpa only [Nat.pow_one] using plane_search_le h kx ky penultimate last ys hy) qs 0 xs hn
+    intro ys hy; simpa only [Nat.pow_one] using plane_search_le h kx ky penultimate last ys hy)
+    qs 0 xs hn
   -- The generic traversal needs correctness only for subcatalogs of at most the root size.
   have hp := Nested.query_perm b q key (fun x => closed kx penultimate x && closed ky last x)
     h (fun ys hy => plane_perm h kx ky penultimate last ys hy) qs 0 xs hn
-  dsimp only [LayeredIndex.build, LayeredIndex.cells, LayeredIndex.report, Result.work, reportingScale]
+  dsimp only [LayeredIndex.build, LayeredIndex.cells, LayeredIndex.report, Result.work,
+    reportingScale]
   refine ⟨?_, by simpa only [Nat.one_mul, Nat.add_comm 1 qs.length] using hc, ?_⟩
   · have hb : inBox key (qs ++ [penultimate, last]) =
         boxMatch key (fun x => closed kx penultimate x && closed ky last x) 0 qs := by
@@ -1912,7 +1938,8 @@ theorem layeredRangeReporting (key : Nat → β → α) (xs : List β) (qs : Lis
     apply Nat.add_le_add_right
     simpa only [Run.finish, Nat.add_comm 1 qs.length] using hw
 
-/-- The one-dimensional specialization uses at most `3 * n` occupied slots and tree records, and at most
+/-- The one-dimensional specialization uses at most `3 * n` occupied slots and tree records,
+and at most
 `10 (1 + ⌈log₂ n⌉) + k` charged work, and reports exactly the occurrences in the closed interval. -/
 theorem oneDimensionalRangeReporting (key : β → α) (xs : List β) (interval : α × α) :
     let i := OrdinaryIndex.build (fun _ => key) 0 xs
