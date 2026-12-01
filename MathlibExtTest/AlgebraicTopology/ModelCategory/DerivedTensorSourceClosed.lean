@@ -54,3 +54,4 @@ example (d : GeneratedFunctorialReplacements.Data (C := C))
   change MonoidalClosed.curry ((e.inv ▷ Y) ≫ g) =
     MonoidalClosed.curry g ≫ ((derivedInternalHom d).map e.inv.op).app Z
   rw [← MonoidalClosed.curry_pre_app, MonoidalHo.ihom_pre_eq d e.inv]
+  rfl
