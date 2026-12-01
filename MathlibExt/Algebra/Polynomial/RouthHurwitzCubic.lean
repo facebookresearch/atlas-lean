@@ -17,8 +17,10 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity.Basic
 
 /-!
-# Routh–Hurwitz criterion for cubic polynomials
+# Routh–Hurwitz criteria for real polynomials
 
+A real polynomial is strictly Hurwitz when all of its complex roots have negative real part.
+For a monic quadratic this is equivalent to positivity of the linear and constant coefficients.
 We factor a monic real cubic at a real root and use the sum and product of the two roots of
 its real quadratic factor to test their real parts.
 
@@ -26,12 +28,12 @@ its real quadratic factor to test their real parts.
 
 * K. J. Åström and R. M. Murray, *Feedback Systems: An Introduction for Scientists and Engineers*,
   2nd ed., Princeton University Press, 2021. In the authors' electronic edition v3.1.5,
-  see §2.2, p. 2-10, condition (2.18):
+  see §2.2, p. 2-10, for the quadratic criterion and the cubic condition (2.18):
   <https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-principles_24Jul2020.pdf>.
 -/
 
-/-- A real polynomial is strictly Hurwitz when all of its complex roots lie in the open
-left half-plane. -/
+/-- **Strict Hurwitz condition for real polynomials.** A real polynomial is Hurwitz when
+all of its complex roots lie in the open left half-plane. -/
 @[expose] public def Polynomial.IsHurwitz (p : Polynomial ℝ) : Prop :=
   ∀ z : ℂ, Polynomial.aeval z p = 0 → z.re < 0
 
@@ -101,7 +103,8 @@ private theorem quadratic_neg_re_iff (b c : ℝ) :
     · rw [sub_eq_zero.mp htw]
       exact hneg.2
 
-/-- The strict Hurwitz criterion for a monic real quadratic in polynomial form. -/
+/-- **Strict Routh–Hurwitz criterion for a monic real quadratic.** All complex roots of
+`X ^ 2 + C b * X + C c` lie in the open left half-plane if and only if `0 < b` and `0 < c`. -/
 public theorem _root_.Polynomial.isHurwitz_monicQuadratic_iff (b c : ℝ) :
     (Polynomial.X ^ 2 + Polynomial.C b * Polynomial.X + Polynomial.C c).IsHurwitz ↔
       0 < b ∧ 0 < c := by
