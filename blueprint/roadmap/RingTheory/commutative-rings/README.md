@@ -10,3 +10,6 @@ Ideals of commutative rings and the operations on them: generation, sums, produc
 - [Products of congruences modulo powers of an ideal](mul-prod-sub-mem-pow-of-sub-mem-sq-of-na.md)
 - [Radicals of a principal ideal and its annihilator in a reduced ring](radical-span-inf-radical-annihilator-eq.md)
 - [Decomposing a Noetherian ring into rings with connected spectrum](exists-complete-orthogonal-idempotents-f.md)
+- [Undergraduate ring theory: a reading guide](undergraduate-ring-theory-reading-guide.md)
+- [Ideal of a ring](ideal.md)
+- [Quotient ring of a commutative ring by an ideal](quotient-ring.md)
