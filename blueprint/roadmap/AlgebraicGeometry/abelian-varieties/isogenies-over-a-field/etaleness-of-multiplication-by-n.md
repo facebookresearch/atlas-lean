@@ -24,7 +24,7 @@ n as a Galois covering", item 1).
 
 - [Homomorphisms of abelian schemes and commutativity](../homomorphisms-of-abelian-schemes.md), for
   the commutativity of $A$, which makes $n_A$ a homomorphism
-- [Flatness and étaleness criteria for homomorphisms of group schemes](../flatness-and-etaleness-criteria-for-group-schemes.md),
+- [Flatness and étaleness criteria for homomorphisms of group schemes](../flatness-and-etaleness-criteria-steps/flatness-and-etaleness-criteria-for-group-schemes.md),
   for the étaleness of a homomorphism of smooth group schemes whose differential at the identity is an
   isomorphism, and the differential $n$ of multiplication by $n$ (its item 3)
 
