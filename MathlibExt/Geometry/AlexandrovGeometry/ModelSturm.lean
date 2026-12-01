@@ -34,8 +34,9 @@ on `(0, b)`.
   `w / sn_κ ^ 2` is monotone on `(0, b)` and `sn_κ (t) ^ 2 P (0) ≤ w (t)`.
 * `AlexandrovGeometry.le_modelSin_sq_mul_of_mul_sub_mul_nonpos`: if instead
   `sn_κ ψ - cs_κ w ≤ 0` on `(0, b)`, then `w (t) ≤ sn_κ (t) ^ 2 P (0)`.
-* `AlexandrovGeometry.antitoneOn_integral_div_integral_modelSin_pow`: if `Θ / sn_κ ^ m` is antitone
-  on `(0, b]` (now with `b < π / √κ` when `κ > 0`), then
+* `AlexandrovGeometry.antitoneOn_integral_div_integral_modelSin_pow`: for `m : ℕ` and `Θ`
+  continuous on `[0, b]`, if `Θ / sn_κ ^ m` is antitone on `(0, b]` (now with `b < π / √κ` when
+  `κ > 0`), then
   `R ↦ (∫ t in 0..R, Θ t) / (∫ t in 0..R, sn_κ t ^ m)` is antitone on `(0, b]`.
 
 ## References
@@ -69,7 +70,7 @@ theorem monotoneOn_div_modelSin_sq_of_energy_inequality (hb : 0 < κ → b ≤ R
     MonotoneOn (fun s ↦ w s / modelSin κ s ^ 2) (Ioo 0 b) :=
   monotoneOn_div_sq_of_energy_inequality hw hψ (fun s _ ↦ hasDerivAt_modelSin κ s)
     (fun s _ ↦ hasDerivAt_modelCos κ s) hw₀
-    (hasDerivAt_modelCos κ 0).continuousAt.continuousWithinAt hw0 (modelCos_zero_right κ)
+    (hasDerivAt_modelCos κ 0).continuousAt.continuousWithinAt hw0
     (fun _ hs ↦ modelSin_pos_of_mem_Ioo hb hs) hwpos hcs hP
 
 /-- **Lower bound by the model sine.** Let `b ≤ π / √κ` if `κ > 0`. Let `w' = 2 ψ` and `ψ' = P` on
