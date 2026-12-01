@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.Graph.ArcNetworkWalk
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import MathlibExt.Probability.ProbabilityMassFunction.MapBind
 import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Abundance fibers of a fixed reference transcriptome
@@ -27,9 +28,11 @@ On a fixed finite panel of distinct source-to-sink paths, two units must be dist
 **relative molecule counts**. In the latter model, finite nonnegative fragment affinities have
 positive column sums (effective lengths); selection weights each copy fraction by this length,
 and emission divides the affinity by that same length. When the affinities factor through finite
-contiguous-path incidence with nonnegative shared coefficients, equal copy totals imply equal
-fragment laws and iid likelihoods, even at unequal lengths. For direct sampling weights, a
-sufficient condition is factorization of the normalized conditional probabilities instead.
+contiguous-path incidence with nonnegative shared coefficients, positive-proportional phasing
+totals of the copy fractions give equal fragment laws and iid likelihoods, even at unequal
+lengths. Equal raw phasing totals need not fix total copy number, so normalizing molecule
+counts gives a ray of fractional profiles, not just a single fractional profile. For direct
+sampling weights, factorization of the normalized conditional probabilities suffices instead.
 Support alone is insufficient. Each coordinate in one anchored simplex fiber fills an attained
 interval; this is neither a sampling confidence interval nor a description of all maximizers.
 -/
@@ -155,7 +158,8 @@ theorem likelihood_eq_of_totals_eq [Fintype I] [DecidableEq E] (P : Panel V E J 
 /-- For nonnegative unit-sum transcript coordinates, intersect the finite standard simplex with
 all contiguous-pattern total constraints. Units are those of the anchor: sampling probabilities
 when anchored at a selection distribution, relative copy fractions when anchored at molecule
-counts. -/
+counts. This fixes the fractional profile exactly. When comparing raw copies of different total
+mass, use `proportionalFiber` for their normalized fractions instead. -/
 def fiber [DecidableEq E] (P : Panel V E J I) (c : StdSimplex ℝ J) : Set (J → ℝ) :=
   range (fun t : StdSimplex ℝ J ↦ (t.weights : J → ℝ)) ∩
     (incidence P).mulVec ⁻¹' {incidence P *ᵥ c.weights}
@@ -180,22 +184,39 @@ theorem isCompact_fiber [DecidableEq E] (P : Panel V E J I) (c : StdSimplex ℝ 
   · exact isCompact_range (StdSimplex.isEmbedding_toFun_comp_weights ℝ J).continuous
   · exact isClosed_singleton.preimage (continuous_const.matrix_mulVec continuous_id)
 
+omit [Fintype J] in
+private theorem convex_weights_range [Finite J] :
+    Convex ℝ (range (fun t : StdSimplex ℝ J ↦ (t.weights : J → ℝ))) := by
+  let _ := Fintype.ofFinite J
+  rw [StdSimplex.range_toFun_comp_weights]
+  apply Convex.inter
+  · apply convex_iInter
+    intro j
+    exact (convex_Ici (0 : ℝ)).linear_preimage (LinearMap.proj j : (J → ℝ) →ₗ[ℝ] ℝ)
+  · intro x hx y hy a b _ _ hab
+    change ∑ j, (a * x j + b * y j) = 1
+    change ∑ j, x j = 1 at hx
+    change ∑ j, y j = 1 at hy
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hx, hy, mul_one, mul_one, hab]
+
 /-- For finite reference transcripts, the nonnegative unit-sum weights with the same phasing
 incidence totals as a feasible anchor form a convex set in real coordinate space. -/
 theorem convex_fiber [DecidableEq E] (P : Panel V E J I) (c : StdSimplex ℝ J) :
     Convex ℝ (fiber P c) := by
-  apply Convex.inter
-  · rw [StdSimplex.range_toFun_comp_weights]
-    apply Convex.inter
-    · apply convex_iInter
-      intro j
-      exact (convex_Ici (0 : ℝ)).linear_preimage (LinearMap.proj j : (J → ℝ) →ₗ[ℝ] ℝ)
-    · intro x hx y hy a b _ _ hab
-      change ∑ j, (a * x j + b * y j) = 1
-      change ∑ j, x j = 1 at hx
-      change ∑ j, y j = 1 at hy
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hx, hy, mul_one, mul_one, hab]
-  · exact (convex_singleton (𝕜 := ℝ) _).linear_preimage (incidence P).mulVecLin
+  apply convex_weights_range.inter
+  exact (convex_singleton (𝕜 := ℝ) _).linear_preimage (incidence P).mulVecLin
+
+omit [Fintype J] in
+private theorem coordinate_image_of_compact_convex {S : Set (J → ℝ)} (hn : S.Nonempty)
+    (hc : IsCompact S) (hv : Convex ℝ S) (j : J) :
+    ∃ x ∈ S, ∃ y ∈ S, x j ≤ y j ∧ (fun w ↦ w j) '' S = Icc (x j) (y j) := by
+  obtain ⟨x, hx, hlo⟩ := hc.exists_isMinOn hn (continuous_apply j).continuousOn
+  obtain ⟨y, hy, hhi⟩ := hc.exists_isMaxOn hn (continuous_apply j).continuousOn
+  refine ⟨x, hx, y, hy, isMinOn_iff.mp hlo y hy, subset_antisymm ?_ ?_⟩
+  · rintro _ ⟨w, hw, rfl⟩
+    exact ⟨isMinOn_iff.mp hlo w hw, isMaxOn_iff.mp hhi w hw⟩
+  · exact (hv.linear_image (LinearMap.proj j : (J → ℝ) →ₗ[ℝ] ℝ)).ordConnected.out
+      (mem_image_of_mem _ hx) (mem_image_of_mem _ hy)
 
 /-- Among nonnegative unit-sum weights on finite reference transcripts having the same phasing
 incidence totals as the anchor, the values at any chosen transcript fill a closed interval.
@@ -203,15 +224,8 @@ Both endpoints are realized by feasible weights and may coincide. -/
 theorem coordinate_image_fiber [DecidableEq E] (P : Panel V E J I) (c : StdSimplex ℝ J) (j : J) :
     ∃ x ∈ fiber P c, ∃ y ∈ fiber P c, x j ≤ y j ∧
       (fun w ↦ w j) '' fiber P c = Icc (x j) (y j) := by
-  have hn : (fiber P c).Nonempty := ⟨_, weights_mem_fiber P c⟩
-  have hc := isCompact_fiber P c
-  obtain ⟨x, hx, hlo⟩ := hc.exists_isMinOn hn (continuous_apply j).continuousOn
-  obtain ⟨y, hy, hhi⟩ := hc.exists_isMaxOn hn (continuous_apply j).continuousOn
-  refine ⟨x, hx, y, hy, isMinOn_iff.mp hlo y hy, subset_antisymm ?_ ?_⟩
-  · rintro _ ⟨w, hw, rfl⟩
-    exact ⟨isMinOn_iff.mp hlo w hw, isMaxOn_iff.mp hhi w hw⟩
-  · exact ((convex_fiber P c).linear_image (LinearMap.proj j : (J → ℝ) →ₗ[ℝ] ℝ)).ordConnected.out
-      (mem_image_of_mem _ hx) (mem_image_of_mem _ hy)
+  exact coordinate_image_of_compact_convex ⟨_, weights_mem_fiber P c⟩ (isCompact_fiber P c)
+    (convex_fiber P c) j
 
 /-- If a transcript sampling distribution globally maximizes the iid likelihood on a finite
 reference panel, every sampling distribution in its fiber is another maximizer, provided the
@@ -223,6 +237,69 @@ theorem optimal_on_fiber [Fintype I] [DecidableEq E] (P : Panel V E J I) {K : J 
     IsMaxOn (likelihood K reads) univ d := by
   have h := likelihood_eq_of_totals_eq P hK reads (c := d) (d := c) hd.2
   exact isMaxOn_iff.mpr fun w hw ↦ h.symm ▸ isMaxOn_iff.mp hc w hw
+
+/-! ## Copy fractions at variable total molecular abundance -/
+
+/-- Relative copy fractions whose phasing totals lie on the anchor's nonnegative ray. The simplex
+is in molecule-fraction units, not transcript-selection probabilities or absolute copy counts.
+The zero scale is harmless under a factored affinity model with positive effective lengths. -/
+def proportionalFiber [DecidableEq E] (P : Panel V E J I) (τ : StdSimplex ℝ J) : Set (J → ℝ) :=
+  range (fun t : StdSimplex ℝ J ↦ (t.weights : J → ℝ)) ∩
+    (incidence P).mulVec ⁻¹' ((fun r : ℝ ↦ r • (incidence P *ᵥ τ.weights)) '' Ici 0)
+
+/-- Scaling a copy-fraction vector by a positive total `s` gives absolute copies. Comparing
+its raw phasing totals with the anchor scaled by `t` is equivalent to comparing the fractional
+profiles with scale `t / s` (in particular for positive anchor totals `t`). -/
+theorem raw_totals_eq_iff [DecidableEq E] (P : Panel V E J I) (σ τ : StdSimplex ℝ J)
+    {s t : ℝ} (hs : 0 < s) :
+    incidence P *ᵥ (s • (σ.weights : J → ℝ)) = incidence P *ᵥ (t • (τ.weights : J → ℝ)) ↔
+      incidence P *ᵥ σ.weights = (t / s) • (incidence P *ᵥ τ.weights) := by
+  rw [mulVec_smul, mulVec_smul]
+  constructor
+  · intro h
+    funext i
+    have hi := congrFun h i
+    change s * _ = t * _ at hi
+    change _ = t / s * _
+    field_simp [hs.ne']
+    linarith
+  · intro h
+    rw [h, smul_smul, mul_div_cancel₀ t hs.ne']
+
+/-- In a finite reference panel, equal phasing totals of nonnegative unit-sum coordinates are
+one special case of proportional totals (scale one), including at zero coordinates. -/
+theorem fiber_subset_proportionalFiber [DecidableEq E] (P : Panel V E J I) (τ : StdSimplex ℝ J) :
+    fiber P τ ⊆ proportionalFiber P τ := by
+  intro w hw
+  exact ⟨hw.1, 1, zero_le_one, (one_smul ℝ _).trans (Set.mem_singleton_iff.mp hw.2).symm⟩
+
+/-- The simplex section with phasing totals on the nonnegative ray of a finite reference panel's
+anchor is compact in relative molecule-fraction coordinates, including zero scales. -/
+theorem isCompact_proportionalFiber [DecidableEq E] (P : Panel V E J I) (τ : StdSimplex ℝ J) :
+    IsCompact (proportionalFiber P τ) := by
+  apply IsCompact.inter_right
+  · exact isCompact_range (StdSimplex.isEmbedding_toFun_comp_weights ℝ J).continuous
+  · apply IsClosed.preimage (continuous_const.matrix_mulVec continuous_id)
+    exact isClosedMap_smul_left (𝕜 := ℝ) _ _ isClosed_Ici
+
+/-- The simplex of finite transcript copy fractions restricted to a fixed nonnegative ray of
+phasing totals is convex: the ray is a linear image of the nonnegative reals. -/
+theorem convex_proportionalFiber [DecidableEq E] (P : Panel V E J I) (τ : StdSimplex ℝ J) :
+    Convex ℝ (proportionalFiber P τ) := by
+  apply convex_weights_range.inter
+  exact ((convex_Ici (0 : ℝ)).linear_image
+    (LinearMap.toSpanSingleton ℝ _ (incidence P *ᵥ τ.weights))).linear_preimage
+      (incidence P).mulVecLin
+
+/-- Among finite nonnegative unit-sum molecular copy fractions whose phasing totals are on the
+anchor's nonnegative ray, each transcript coordinate fills an interval with both endpoints
+attained. The endpoints may coincide; they are in copy-fraction units, not absolute copies. -/
+theorem coordinate_image_proportionalFiber [DecidableEq E] (P : Panel V E J I)
+    (τ : StdSimplex ℝ J) (j : J) : ∃ x ∈ proportionalFiber P τ, ∃ y ∈ proportionalFiber P τ,
+      x j ≤ y j ∧ (fun w ↦ w j) '' proportionalFiber P τ = Icc (x j) (y j) :=
+  coordinate_image_of_compact_convex
+    ⟨_, fiber_subset_proportionalFiber P τ (weights_mem_fiber P τ)⟩
+    (isCompact_proportionalFiber P τ) (convex_proportionalFiber P τ) j
 
 /-! ## Relative molecular abundances and effective lengths -/
 
@@ -355,8 +432,9 @@ theorem copyLikelihood_eq_of_totals_eq [DecidableEq E] [Fintype I] (U : Affinity
   rw [U.copyLaw_eq_of_totals_eq P hu h]
 
 /-- For a finite factored per-copy affinity model with positive effective lengths, if one
-nonnegative unit-sum copy vector globally maximizes the iid likelihood, all molecular copy
-fractions in its incidence fiber do too. This need not exhaust the global maximizers. -/
+nonnegative unit-sum copy vector globally maximizes the iid likelihood, fractions with its
+exact phasing totals do too. This scale-one case need not exhaust its proportional fiber or all
+global maximizers. -/
 theorem copyOptimal_on_fiber [DecidableEq E] [Fintype I] (U : Affinity Z J) (P : Panel V E J I)
     {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P) (reads : List Z)
     {τ σ : StdSimplex ℝ J} (hτ : IsMaxOn (U.copyLikelihood reads) univ τ)
@@ -430,6 +508,86 @@ theorem copyLaw_ofConditional (K : J → PMF Z) (τ : StdSimplex ℝ J) :
     rw [conditional_apply, length_ofConditional, div_one]
     rfl
   simpa only [ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)] using congrArg ENNReal.ofReal hm
+
+private theorem scales_mass [DecidableEq E] [Fintype I] (U : Affinity Z J) (P : Panel V E J I)
+    {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P)
+    {σ τ : StdSimplex ℝ J} {r : ℝ} (h : incidence P *ᵥ σ.weights = r • (incidence P *ᵥ τ.weights)) :
+    U.mass *ᵥ σ.weights = r • (U.mass *ᵥ τ.weights) ∧ U.totalMass σ = r * U.totalMass τ := by
+  have hn : U.mass *ᵥ σ.weights = r • (U.mass *ᵥ τ.weights) := by
+    rw [hu, ← mulVec_mulVec, ← mulVec_mulVec, h, mulVec_smul]
+  refine ⟨hn, ?_⟩
+  simp only [totalMass_eq_sum, hn, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+
+/-- With positive effective lengths and finite nonnegative affinities factoring through phasing
+incidence, a copy-fraction vector belongs to the anchor's proportional fiber exactly when its
+phasing profile is a *positive* multiple of the anchor profile. Zero scale cannot occur. -/
+theorem mem_proportionalFiber_iff [DecidableEq E] [Fintype I] (U : Affinity Z J)
+    (P : Panel V E J I) {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P)
+    (σ τ : StdSimplex ℝ J) : (σ.weights : J → ℝ) ∈ proportionalFiber P τ ↔
+      ∃ r > (0 : ℝ), incidence P *ᵥ σ.weights = r • (incidence P *ᵥ τ.weights) := by
+  constructor
+  · rintro ⟨_, r, hr, h⟩
+    have ht := (U.scales_mass P hu h.symm).2
+    refine ⟨r, lt_of_le_of_ne hr ?_, h.symm⟩
+    rintro rfl
+    exact (U.totalMass_pos σ).ne' (by simpa only [zero_mul] using ht)
+  · rintro ⟨r, hr, h⟩
+    exact ⟨⟨σ, rfl⟩, r, hr.le, h.symm⟩
+
+/-- Fix a positive total copy count `t` for the anchor. With finite factored nonnegative
+affinities and positive effective lengths, a relative molecule vector belongs to its proportional
+fiber exactly when some positive total copy count for that vector reproduces the anchor's
+absolute phasing totals. No equality of the two total molecule counts is assumed. -/
+theorem mem_proportionalFiber_iff_raw [DecidableEq E] [Fintype I] (U : Affinity Z J)
+    (P : Panel V E J I) {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P)
+    (σ τ : StdSimplex ℝ J) {t : ℝ} (ht : 0 < t) :
+    (σ.weights : J → ℝ) ∈ proportionalFiber P τ ↔ ∃ s > (0 : ℝ),
+      incidence P *ᵥ (s • (σ.weights : J → ℝ)) = incidence P *ᵥ (t • (τ.weights : J → ℝ)) := by
+  rw [U.mem_proportionalFiber_iff P hu]
+  constructor
+  · rintro ⟨r, hr, h⟩
+    refine ⟨t / r, div_pos ht hr, (raw_totals_eq_iff P σ τ (div_pos ht hr)).2 ?_⟩
+    rwa [show t / (t / r) = r by field_simp]
+  · rintro ⟨s, hs, h⟩
+    exact ⟨t / s, div_pos ht hs, (raw_totals_eq_iff P σ τ hs).1 h⟩
+
+/-- Positive-proportional phasing totals of finite relative molecular copy fractions give equal
+fragment laws when finite nonnegative affinities factor through incidence and all transcript
+effective lengths are positive. Both the unnormalized outcome masses and their sum scale. -/
+theorem copyLaw_eq_of_proportional [DecidableEq E] [Fintype I] (U : Affinity Z J)
+    (P : Panel V E J I)
+    {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P)
+    {σ τ : StdSimplex ℝ J} {r : ℝ} (hr : 0 < r)
+    (h : incidence P *ᵥ σ.weights = r • (incidence P *ᵥ τ.weights)) :
+    U.copyLaw σ = U.copyLaw τ := by
+  obtain ⟨hn, hd⟩ := U.scales_mass P hu h
+  apply PMF.ext
+  intro z
+  have hm : (U.copyLaw σ z).toReal = (U.copyLaw τ z).toReal := by
+    rw [copyLaw_mass, copyLaw_mass, hn, hd, Pi.smul_apply, smul_eq_mul, mul_div_mul_left _ _ hr.ne']
+  simpa only [ENNReal.ofReal_toReal (PMF.apply_ne_top _ _)] using congrArg ENNReal.ofReal hm
+
+/-- With finite factored nonnegative affinities and positive effective lengths, relative molecule
+fractions in one proportional phasing fiber give equal likelihoods for each finite iid sample. -/
+theorem copyLikelihood_eq_on_proportionalFiber [DecidableEq E] [Fintype I] (U : Affinity Z J)
+    (P : Panel V E J I) {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P)
+    (reads : List Z) {σ τ : StdSimplex ℝ J} (h : (σ.weights : J → ℝ) ∈ proportionalFiber P τ) :
+    U.copyLikelihood reads σ = U.copyLikelihood reads τ := by
+  obtain ⟨r, hr, he⟩ := (U.mem_proportionalFiber_iff P hu σ τ).mp h
+  change (reads.map fun z ↦ (U.copyLaw σ z).toReal).prod = _
+  rw [U.copyLaw_eq_of_proportional P hu hr he]
+  rfl
+
+/-- With finite factored nonnegative affinities and positive effective lengths, if a relative
+molecular copy vector globally maximizes the iid likelihood, every copy fraction in its
+proportional phasing fiber also maximizes it. Other global maximizers need not be in the fiber. -/
+theorem copyOptimal_on_proportionalFiber [DecidableEq E] [Fintype I] (U : Affinity Z J)
+    (P : Panel V E J I) {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P)
+    (reads : List Z) {σ τ : StdSimplex ℝ J} (hτ : IsMaxOn (U.copyLikelihood reads) univ τ)
+    (hσ : (σ.weights : J → ℝ) ∈ proportionalFiber P τ) :
+    IsMaxOn (U.copyLikelihood reads) univ σ := by
+  have he := U.copyLikelihood_eq_on_proportionalFiber P hu reads hσ
+  exact isMaxOn_iff.mpr fun w hw ↦ he.symm ▸ isMaxOn_iff.mp hτ w hw
 
 end Affinity
 

@@ -307,4 +307,128 @@ example : IsMaxOn (switchAffinity.copyLikelihood []) univ offDiag :=
   switchAffinity.copyOptimal_on_fiber panel (φ := coefficients) rfl [] (τ := diag)
     (isMaxOn_iff.mpr fun _ _ ↦ le_rfl) ⟨⟨offDiag, rfl⟩, equal_totals.symm⟩
 
+namespace VariableCopyTotal
+
+-- The two measured junctions occupy one, two, and one positions in the three references.
+private def route3 (j : Fin 3) : List (Fin 5) := ![[0, 4], [0, 1, 2], [3, 2]] j
+
+private def panel3 : Panel (Fin 4) (Fin 5) (Fin 3) (Fin 2) where
+  tail := ![0, 1, 2, 0, 1]
+  head := ![1, 2, 3, 2, 3]
+  start := 0
+  finish := 3
+  endpoints_ne := by decide
+  source := by decide
+  sink := by decide
+  forward := ⟨Fin.val, by decide⟩
+  path := route3
+  valid j := by fin_cases j <;> simp [route3, IsArcWalk, List.isChain_cons_cons]
+  distinct := by decide +kernel
+  pattern i := [if i = 0 then 0 else 2]
+  phasing i := by
+    fin_cases i
+    · exact ⟨by decide, 0, 1, by simp [IsArcWalk]⟩
+    · exact ⟨by decide, 2, 3, by simp [IsArcWalk]⟩
+
+private theorem entry3 (i : Fin 2) (j : Fin 3) : incidence panel3 i j =
+    if (i = 0 ∧ j ≠ 2) ∨ (i = 1 ∧ j ≠ 0) then 1 else 0 := by
+  fin_cases i <;> fin_cases j <;> rfl
+
+private theorem totals3 (w : Fin 3 → ℝ) : incidence panel3 *ᵥ w = ![w 0 + w 1, w 1 + w 2] := by
+  funext i
+  fin_cases i <;> norm_num [mulVec, dotProduct, Fin.sum_univ_three, entry3]
+
+private noncomputable def u : Affinity (Fin 2) (Fin 3) where
+  mass := incidence panel3
+  nonneg i j := by unfold incidence; split_ifs <;> norm_num
+  column_pos j := by
+    fin_cases j <;> rw [Fin.sum_univ_two] <;> norm_num [entry3]
+
+private theorem factored : u.mass = (1 : Matrix (Fin 2) (Fin 2) ℝ≥0).map (fun x ↦ (x : ℝ)) *
+    incidence panel3 := by
+  have hm : (1 : Matrix (Fin 2) (Fin 2) ℝ≥0).map (fun x ↦ (x : ℝ)) = 1 := by
+    ext i j
+    by_cases h : i = j <;> simp [Matrix.map_apply, Matrix.one_apply, h]
+  rw [hm, Matrix.one_mul]
+  rfl
+
+private noncomputable def outer : StdSimplex ℝ (Fin 3) :=
+  .duple 0 2 (s := 1 / 2) (t := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
+
+private noncomputable def middle : StdSimplex ℝ (Fin 3) := .single 1
+
+private theorem scaled : incidence panel3 *ᵥ middle.weights = (2 : ℝ) •
+    (incidence panel3 *ᵥ outer.weights) := by
+  rw [totals3, totals3]
+  funext i
+  fin_cases i <;> norm_num [middle, outer, Finsupp.single_apply]
+
+private theorem on_ray : (middle.weights : Fin 3 → ℝ) ∈ proportionalFiber panel3 outer :=
+  (u.mem_proportionalFiber_iff panel3 factored middle outer).2 ⟨2, by norm_num, scaled⟩
+
+-- The law agrees even though one phasing profile is twice the other in molecule-fraction units.
+example : u.copyLaw middle = u.copyLaw outer :=
+  u.copyLaw_eq_of_proportional panel3 factored (by norm_num : (0 : ℝ) < 2) scaled
+
+-- At raw total 1/2 the middle-only copies satisfy exactly the same constraints as the outer
+-- mixture at raw total 1. But the normalized middle-only fraction is outside the equality fiber.
+example : incidence panel3 *ᵥ ((1 / 2 : ℝ) • (middle.weights : Fin 3 → ℝ)) =
+      incidence panel3 *ᵥ ((1 : ℝ) • (outer.weights : Fin 3 → ℝ)) ∧
+    (middle.weights : Fin 3 → ℝ) ∉ fiber panel3 outer := by
+  constructor
+  · apply (raw_totals_eq_iff panel3 middle outer (by norm_num : (0 : ℝ) < 1 / 2)).2
+    convert scaled using 1
+    norm_num
+  · intro h
+    have he : incidence panel3 *ᵥ middle.weights = incidence panel3 *ᵥ outer.weights := h.2
+    rw [totals3, totals3] at he
+    have h0 := congrFun he 0
+    norm_num [middle, outer, Finsupp.single_apply] at h0
+
+-- The effective lengths of the three *actual* references are 1, 2, 1; either mixture gives
+-- fragment probability 1/2 at both phasing rows.
+example : (∀ j, u.length j = (![1, 2, 1] : Fin 3 → ℝ) j) ∧
+    ∀ z, (u.copyLaw middle z).toReal = 1 / 2 := by
+  constructor
+  · intro j
+    change ∑ z, incidence panel3 z j = _
+    rw [Fin.sum_univ_two]
+    fin_cases j <;> norm_num [entry3]
+  · intro z
+    rw [Affinity.copyLaw_mass, Affinity.totalMass_eq_sum]
+    change (incidence panel3 *ᵥ middle.weights) z / ∑ q, (incidence panel3 *ᵥ middle.weights) q = _
+    rw [totals3, Fin.sum_univ_two]
+    fin_cases z <;> norm_num [middle, Finsupp.single_apply]
+
+-- Exact totals on the unit simplex force the middle reference to have zero copy fraction.
+example : (fun x ↦ x 1) '' fiber panel3 outer = Icc (0 : ℝ) 0 := by
+  rw [Icc_self]
+  apply subset_antisymm
+  · rintro _ ⟨_, ⟨⟨w, rfl⟩, he⟩, rfl⟩
+    have ht : incidence panel3 *ᵥ w.weights = incidence panel3 *ᵥ outer.weights := he
+    rw [totals3, totals3] at ht
+    have h0 := congrFun ht 0
+    have h1 := congrFun ht 1
+    have hs := w.total_of_fintype
+    rw [Fin.sum_univ_three] at hs
+    norm_num [outer, Finsupp.single_apply] at h0 h1
+    change w.weights 1 = 0
+    linarith
+  · rintro x rfl
+    exact ⟨_, weights_mem_fiber panel3 outer, by norm_num [outer, Finsupp.single_apply]⟩
+
+-- Allowing the raw total molecule count to vary gives the entire unit interval instead.
+example : (fun x ↦ x 1) '' proportionalFiber panel3 outer = Icc (0 : ℝ) 1 := by
+  have hz : (0 : ℝ) ∈ (fun x ↦ x 1) '' proportionalFiber panel3 outer :=
+    ⟨_, fiber_subset_proportionalFiber _ _ (weights_mem_fiber _ _), by
+      norm_num [outer, Finsupp.single_apply]⟩
+  have ho : (1 : ℝ) ∈ (fun x ↦ x 1) '' proportionalFiber panel3 outer :=
+    ⟨_, on_ray, by norm_num [middle, Finsupp.single_apply]⟩
+  refine subset_antisymm ?_ (((convex_proportionalFiber panel3 outer).linear_image
+    (LinearMap.proj 1 : (Fin 3 → ℝ) →ₗ[ℝ] ℝ)).ordConnected.out hz ho)
+  rintro _ ⟨_, ⟨⟨w, rfl⟩, _⟩, rfl⟩
+  exact ⟨w.weights_nonneg 1, w.weights_apply_le_one 1⟩
+
+end VariableCopyTotal
+
 end DomainsTest.Biology.Transcriptomics.ReferenceAbundanceFiber
