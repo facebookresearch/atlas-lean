@@ -19,9 +19,9 @@ Let `f = ∑ aₙ qⁿ` be a normalized newform of weight `2` on `Γ₀(N)` (`Cu
 
 * The form `W_N f` is new, so its trace to level `M` vanishes
   (`CuspForm.trace_eq_zero_of_mem_newSubmoduleGamma0`).
-* If `p² ∣ N`, conjugating that trace by `W_M` gives `U_p f = a_p f`
-  (`CuspForm.trace_fricke_slash_frickeGL_of_sq_dvd`), so `a_p = 0`
-  (`CuspForm.IsGamma0Newform.qCoeff_eq_zero_of_sq_dvd`).
+* If `p² ∣ N`, conjugating that trace by `W_M` gives `0 = U_p f = a_p f`: the first equality is
+  `CuspForm.trace_fricke_slash_frickeGL_of_sq_dvd` applied to the vanishing trace, the second the
+  eigenform equation. So `a_p = 0` (`CuspForm.IsGamma0Newform.qCoeff_eq_zero_of_sq_dvd`).
 * If `p ∥ N`, it gives `U_p f + f ∣ W = 0` for an Atkin–Lehner datum `W`
   (`CuspForm.trace_fricke_slash_frickeGL_of_atkinLehnerDatum`), so `f ∣ W = -a_p f`
   (`CuspForm.IsGamma0Newform.alSlash_eq_neg_smul`). The square of the matrix `!![p a, b; N, p]` of
@@ -37,8 +37,9 @@ Let `f = ∑ aₙ qⁿ` be a normalized newform of weight `2` on `Γ₀(N)` (`Cu
   Theorem 11.1.10(2)(b), p. 96 (statement only, printed for level `MN` and a character `ε` mod
   `MN/q`: `a_q = 0` if `q² ∣ MN`, and `a_q² = ε(q) q^{k-2}` if `q² ∤ MN`). The case here is `k = 2`
   with `ε` trivial.
-* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level* (2022), §3.3.1(1), p. 6: for a
-  new eigenform of level `Nℓ` with `ℓ ∤ N`, `w_ℓ f = ε(f) f` with `ε(f) = ±1` and
+* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6: for a new
+  eigenform of level `Nℓ` with `ℓ ∤ N`, `w_ℓ f = ε(f) f` with `ε(f) = ±1` and
   `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}` (statement, citing Atkin–Lehner).
 -/
 
@@ -175,7 +176,8 @@ the eigenvalue of the Atkin–Lehner involution `W_p` on `f`.
 Here `f` is a `CuspForm.IsGamma0Newform` on `Γ₀(N)`, `aₙ` is `ModularFormClass.qCoeff f n`, and
 `p ∥ N` is `¬ p ^ 2 ∣ N`. `W_p` is the slash `ModularForm.alSlash W 2` by the matrix
 `!![p a, b; N, p]` of an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N p`, with
-`p a - (N / p) b = 1`; such a datum exists when `p ∥ N`, and the statement holds for each one. -/
+`p a - (N / p) b = 1`, and the statement holds for each such datum. That a datum exists when
+`p ∥ N` is not part of this statement. -/
 theorem qCoeff_of_prime_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
     (p ^ 2 ∣ N → qCoeff ⇑f p = 0) ∧
       (¬ p ^ 2 ∣ N → (qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1) ∧
