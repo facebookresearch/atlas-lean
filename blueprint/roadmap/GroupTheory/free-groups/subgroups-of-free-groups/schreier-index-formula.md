@@ -8,6 +8,8 @@ Equivalently $r=1+n(k-1)$ with the subtraction taken in the integers. This formu
 
 ## Depends on
 
+- [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md), for $[F:H]$
+
 - [Free group](../free-group.md)
 - [Subgroup](../../group-basics/subgroup.md)
 
@@ -17,7 +19,7 @@ The prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Reuse Nielsen–Schreier for freeness; separate the count of vertices and edges in the finite-index Schreier graph and the maximal-tree basis count. Avoid truncated natural subtraction at rank zero.
+Reuse the [Nielsen–Schreier theorem](../free-groups-and-actions-on-trees/nielsen-schreier-theorem.md) for freeness; separate the count of vertices and edges in the finite-index Schreier graph and the maximal-tree basis count. Avoid truncated natural subtraction at rank zero.
 
 ## Sources
 
