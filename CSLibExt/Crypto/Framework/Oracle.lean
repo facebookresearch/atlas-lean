@@ -376,6 +376,48 @@ theorem evalLog_relabel {X' : Type*} (e : X → X') (O' : X' → PMF Y) :
       evalLog_relabel e O' (k _)]
     rfl
 
+/-- **Recording the transcript in the output.** For a list `pre` of `(query, answer)` pairs and an
+oracle computation `c`, the computation `withLog pre c` asks the same queries as `c`, receives the
+same answers, and outputs the output of `c` together with `pre` followed by the transcript of
+`c`, the list of its `(query, answer)` pairs in order. -/
+def withLog {X Y α : Type*} (pre : List (X × Y)) :
+    OracleComp X Y α → OracleComp X Y (α × List (X × Y))
+  | .pure a => .pure (a, pre)
+  | .liftBind x k => .liftBind x fun y => withLog (pre ++ [(x, y)]) (k y)
+
+/-- **The recorded transcript is the `evalLog` transcript.** Against a randomized oracle `O`, the
+output distribution of `withLog pre c` is the distribution of the output and transcript of `c`
+under `evalLog O`, with `pre` prepended to the transcript. -/
+theorem evalPMF_withLog {X Y α : Type*} (O : X → PMF Y) (pre : List (X × Y))
+    (c : OracleComp X Y α) :
+    FreeM.evalPMF O (withLog pre c) = (evalLog O c).map fun p => (p.1, pre ++ p.2) := by
+  induction c generalizing pre with
+  | pure a =>
+    change PMF.pure (a, pre) = _
+    simp [evalLog, PMF.pure_map]
+  | liftBind x k ih =>
+    change (O x).bind (fun y => FreeM.evalPMF O (withLog (pre ++ [(x, y)]) (k y))) = _
+    rw [evalLog_liftBind, PMF.map_bind]
+    congr 1
+    funext y
+    rw [ih, PMF.map_comp]
+    congr 1
+    funext p
+    simp [Function.comp_apply, List.append_assoc]
+
+/-- Recording the transcript asks no extra query. -/
+theorem isQueryBounded_withLog {X Y α : Type*} {q : ℕ} (pre : List (X × Y))
+    {c : OracleComp X Y α} (hc : FreeM.IsQueryBounded q c) :
+    FreeM.IsQueryBounded q (withLog pre c) := by
+  induction c generalizing q pre with
+  | pure a => trivial
+  | liftBind x k ih =>
+    cases q with
+    | zero => exact hc.elim
+    | succ q =>
+      intro y
+      exact ih y _ (hc y)
+
 end OracleComp
 
 /-! ### Stateful deterministic oracles -/
@@ -654,6 +696,33 @@ theorem evalPMF_eq_runTape (e : M → Rnd → C) (d : α) {q : ℕ} {c : OracleC
   congr 1
   funext ρ
   exact (comp_runTape PMF.pure e d (fun a _ _ => a) c q ρ).symm
+
+/-- **Eager sampling with transcripts.** Let `c` make at most `q` queries along every path, and
+let the oracle answer each query `x` by `e x r` for a fresh uniform `r` in a finite nonempty
+type. Post-processing the output and transcript of `c` under `evalLog` by `g` gives the same
+distribution as running `withLog [] c` on a uniform tape `ρ : Fin q → Rnd` drawn up front, the
+`i`-th query `x` being answered by `e x (ρ i)`, and applying `g` to its output. The default `d`
+is the result if the tape runs out, which the query bound rules out. -/
+theorem map_evalLog_eq_runTape {X Y Rnd α γ : Type*} [Fintype Rnd] [Nonempty Rnd]
+    (e : X → Rnd → Y) (g : α × List (X × Y) → γ) (d : γ) {q : ℕ} {c : OracleComp X Y α}
+    (hc : FreeM.IsQueryBounded q c) :
+    (evalLog (fun x => (Cslib.Probability.PMF.uniformOfFintype Rnd).map (e x)) c).map g =
+      (Cslib.Probability.PMF.uniformOfFintype (Fin q → Rnd)).map fun ρ =>
+        runTape e d (fun a _ _ => g a) (withLog [] c) q ρ := by
+  have hfun : (fun p : α × List (X × Y) => (p.1, [] ++ p.2)) = id := by
+    funext p
+    simp
+  have hWl : FreeM.evalPMF (fun x => (Cslib.Probability.PMF.uniformOfFintype Rnd).map (e x))
+      (withLog [] c) = evalLog (fun x => (Cslib.Probability.PMF.uniformOfFintype Rnd).map (e x))
+      c := by
+    rw [evalPMF_withLog, hfun, PMF.map_id]
+  have hQ : FreeM.IsQueryBounded q (withLog [] c) := isQueryBounded_withLog [] hc
+  have hmain := evalPMF_bind_eq_runTape (e := e) (d := PMF.pure d) (K := PMF.pure ∘ g)
+    (K' := fun a _ _ => PMF.pure (g a)) (fun a n _ => PMF.bind_const _ _) hQ
+  rw [← hWl, ← PMF.bind_pure_comp, hmain, ← PMF.bind_pure_comp]
+  congr 1
+  funext ρ
+  exact (comp_runTape PMF.pure e d (fun a _ _ => g a) (withLog [] c) q ρ).symm
 
 end Eager
 
