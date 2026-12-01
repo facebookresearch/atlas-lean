@@ -53,7 +53,7 @@ def rc (c : α → α) (w : List α) : List α := (w.map c).reverse
     rc c (rc c w) = w := by
   simp [rc, List.map_reverse, List.map_map, Function.comp_def, hc _]
 
-/-- At odd length a fixed word would have a fixed middle letter. -/
+/-- If the complement fixes no letter, no odd-length word equals its reverse complement. -/
 theorem rc_ne_of_odd {c : α → α} (hf : ∀ a, c a ≠ a) {w : List α} {n : ℕ}
     (hw : w.length = 2 * n + 1) : rc c w ≠ w := by
   intro h
