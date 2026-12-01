@@ -1133,8 +1133,8 @@ class Git:
         self.size_oracle = None  # oids -> their sizes, from the remote, before downloading (see prefetch)
         self.admitted: dict[str, int] = {}  # the blobs this run has downloaded, or is about to, and their sizes
         self.cache = Cache()  # in memory unless main() gives it a file
-        self.version: str | None = None  # git's own, which a merge's result depends on
         self.merges = 0  # the merges asked for, cached ones too: the work that bounds a search
+        self.version: str | None = None  # git's own, which a merge's result depends on
         self.config_id: str | None = None  # the clone's configuration, likewise
         # The trees it merges come from pull requests: their .gitattributes may name a merge driver.
         # Git reads no global or system configuration, where such a driver could be defined, and gets
@@ -2789,9 +2789,10 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
     first, and the entries behind it then merge on top of it. So `head` is also merged onto the queue
     without each distinct union of the left-out entries' blocker sets. A left-out entry that no
     explored queue keeps cannot be checked, nor can any when the blocker searches would take more
-    than MAX_ADMISSION_MERGES merges or the unions number more than MAX_ALTERNATIVES: the count of
-    left-out entries is then `unexplored`, and `unexplored_why` says which bound. Every entry whose
-    own changes touch the pins counts, merged or not."""
+    than MAX_ADMISSION_MERGES merges or the unions number more than MAX_ALTERNATIVES (the searches
+    stop as soon as they do): the count of left-out entries is then `unexplored`, and
+    `unexplored_why` says which bound. Every entry whose own changes touch the pins counts, merged
+    or not."""
     # An entry changes the pins if its own diff does, if a simulated merge of it does, or, when it
     # merges nowhere, if its diff from any of its best merge bases with main does.
     pin_files: dict[int, set] = {e["number"]: {path for _, _, path in changes[e["head"]]} & set(PIN_FILES)
@@ -2834,6 +2835,7 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
         candidate["partial"] = before
     result["candidate"] = candidate
     blockers: dict[int, frozenset] = {}
+    leaves: list[frozenset] = []  # the unions of the blocker sets so far: any of them may leave first
     searched = git.merges
     for record, entry in queue["skipped"]:
         if git.merges - searched >= MAX_ADMISSION_MERGES:
@@ -2849,12 +2851,13 @@ def simulate(git: Git, main: str, entries: list[dict], head: str, changes: dict[
                                                unadmitted=True))
         else:
             blockers[entry["number"]] = admitted[0]
-    leaves = blocker_unions(list(dict.fromkeys(blockers.values())), MAX_ALTERNATIVES)  # any may leave first
-    if leaves is None:
-        candidate["unexplored"] = len(queue["skipped"])
-        candidate["unexplored_why"] = (f"the entries they conflict with may leave in more than the {MAX_ALTERNATIVES} "
-                                       "combinations that preflight explores")
-        return finish()
+            unions = blocker_unions(list(dict.fromkeys(blockers.values())), MAX_ALTERNATIVES)
+            if unions is None:  # more blocker sets only add unions: the rest need no search
+                candidate["unexplored"] = len(queue["skipped"])
+                candidate["unexplored_why"] = (f"the entries they conflict with may leave in more than the "
+                                               f"{MAX_ALTERNATIVES} combinations that preflight explores")
+                return finish()
+            leaves = unions
     positions = {e["number"]: e["position"] for e in entries}
     seen: set[tuple] = set()  # the alternative merges recorded
     for leave in leaves:

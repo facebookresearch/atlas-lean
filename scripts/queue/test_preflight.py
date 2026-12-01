@@ -2954,6 +2954,40 @@ class GitTests(unittest.TestCase):
         self.assertFalse(checks["freshness"]["ok"])  # queues it did not explore may run other code
         self.assertFalse(checks["duplicates"]["ok"])  # nor were they read for names
 
+    def test_searches_stop_once_the_unions_are_too_many(self):
+        """The unions only grow with each blocker set, so the searches stop at the first set that takes them past
+        31: a seventh left-out entry behind six independent blockers is never searched."""
+        r = self.remote
+        blockers = [(320 + i, r.pull(320 + i, {f"m{i}.txt": "blocker\n"})) for i in range(6)]
+        late = [(330 + i, r.pull(330 + i, {f"m{i}.txt": "late\n"})) for i in range(6)]
+        late.append((336, r.pull(336, {"m0.txt": "later\n"})))
+        head = r.pull(340, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        self.fetch(340)
+        main = self.git.rev_parse("refs/preflight/main")
+        with self.searches() as made:
+            result, _ = self.simulate(main, self.queue_of(blockers + late), head)
+        self.assertEqual([n for n, _ in made], list(range(330, 336)))
+        candidate = result["candidate"]
+        self.assertEqual((candidate["unexplored"], candidate["alternatives"]), (7, {}))
+        self.assertIn("more than the 31 combinations", candidate["unexplored_why"])
+
+    def test_a_search_merges_only_the_entries_up_to_its_own(self):
+        """Ten entries behind a left-out entry cost its search nothing: it merges the blocker and the entry,
+        finds the blocker, then merges the entry alone, 5 merges in all."""
+        r = self.remote
+        blocker = r.pull(350, {"n.txt": "blocker\n"})
+        left_out = r.pull(351, {"n.txt": "late\n"})
+        behind = [(352 + i, r.pull(352 + i, {f"behind{i}.txt": "behind\n"})) for i in range(10)]
+        head = r.pull(365, {"MathlibExt/N.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"})
+        self.fetch(365)
+        main = self.git.rev_parse("refs/preflight/main")
+        with self.searches() as made:
+            result, _ = self.simulate(main, self.queue_of([(350, blocker), (351, left_out)] + behind), head)
+        self.assertEqual(made, [(351, 5)])
+        self.assertEqual(list(result["candidate"]["alternatives"]), ["without #350"])
+        self.assertEqual(result["candidate"]["alternatives"]["without #350"]["entries"],
+                         ["#351"] + [f"#{n}" for n in range(352, 362)])
+
     def test_more_than_five_left_out_with_unknown_and_removed_entries(self):
         """Among six left-out entries, one that the queue removes for sure is no obstacle, but one whose
         blockers the search cannot find still fails the check."""
