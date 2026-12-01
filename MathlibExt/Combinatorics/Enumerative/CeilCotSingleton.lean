@@ -29,7 +29,7 @@ any two consecutive steps on this range.
 
 * Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29 (2026),
   Article 26.1.8, pp. 1–23, Lemma 9 (p. 13) and Lemma 11 (p. 14).
-* The derivative computation uses `Real.hasDerivAt_cot` from
+* The derivative computation uses `MetaMathlibExt.hasDerivAt_cot` from
   `MathlibExt.NumberTheory.WatsonCotangentDerivatives`.
 -/
 
@@ -151,7 +151,7 @@ private theorem cot_two_step_lt {x : ℝ} (hx : 1 ≤ x) :
         (by positivity : (2 : ℝ) * y ≠ 0) using 1
       simp only [zero_mul, zero_sub]
       field_simp
-    have hc := Real.hasDerivAt_cot hs
+    have hc := hasDerivAt_cot hs
     have hcot : -(1 + cot (θ y) ^ 2) = -1 / sin (θ y) ^ 2 := by
       rw [cot_eq_cos_div_sin]
       field_simp
