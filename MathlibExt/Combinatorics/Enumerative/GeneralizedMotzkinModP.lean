@@ -24,6 +24,13 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrin
 For a prime `p` and a Laurent polynomial supported in the interval from `-1` to `1`, appending
 a base-`p` digit to the exponent multiplies the constant term modulo `p` by its digit factor.
 Iterating gives the product over all digits, including for the central trinomial coefficients.
+
+## Main statements
+
+* `centralTrinomial_prime_minus_one_sq`: the square of the central trinomial coefficient at
+  index `p - 1` is `1` modulo `p` when the discriminant is nonzero modulo `p`.
+* `prime_dvd_motzkin_prime_minus_two_iff`: a prime `p` divides the Motzkin number at index
+  `p - 2` exactly when `p ≡ 1 [MOD 3]`.
 -/
 
 namespace MetaMathlibExt
