@@ -22,11 +22,18 @@ private inductive Predicate : List Bool → Type
 
 private def signature : Signature Bool := ⟨Constant, Predicate⟩
 
+private def carrier : Bool → Type
+  | false => Bool
+  | true => Unit
+
 private def interpretation (b : Bool) : Interpretation signature where
-  carrier _ := Bool
-  nonemptyCarrier _ := ⟨false⟩
+  Carrier := carrier
+  nonempty_carrier s := by
+    cases s with
+    | false => exact ⟨false⟩
+    | true => exact ⟨()⟩
   function f _ := by cases f; exact b
-  relation r inputs := by cases r; exact inputs 0 = true
+  RelMap r inputs := by cases r; exact inputs 0 = true
 
 private def theory (b : Bool) : BackgroundTheory signature where
   interpretations := {interpretation b}
@@ -34,7 +41,12 @@ private def theory (b : Bool) : BackgroundTheory signature where
 
 private abbrev NoVariables : Bool → Type := fun _ ↦ Empty
 
-private def constant : Term signature NoVariables [] false :=
+private def assignment (s : Bool) : Unit → carrier s :=
+  match s with
+  | false => fun _ ↦ false
+  | true => fun _ ↦ ()
+
+private def constant {Δ : List Bool} : Term signature NoVariables Δ false :=
   .app Constant.value (fun i ↦ Fin.elim0 i)
 
 private def statement : Formula signature NoVariables [] :=
@@ -59,18 +71,53 @@ private def openStatement : Formula signature (fun _ ↦ Unit) [] :=
 
 example : ¬ (theory true).Valid openStatement := by
   intro h
-  have hf : (false : Bool) = true := h (interpretation true) rfl (fun _ _ ↦ false)
+  have hf : (false : Bool) = true := h (interpretation true) rfl assignment
   cases hf
 
--- Quantification binds a variable of its stated sort.
-private def boundStatement : Formula signature NoVariables [] :=
-  .all true (.equal (.bound BoundVariable.zero) (.bound BoundVariable.zero))
+-- A value equal to the constant exists, but the universally quantified formula fails.
+example : ¬ (theory true).Valid (.all false (.equal (.bound .zero) constant)) := by
+  intro h
+  have hf : (false : Bool) = true :=
+    h (interpretation true) rfl (fun _ x ↦ Empty.elim x) false
+  cases hf
 
-example : (theory false).Valid boundStatement := by
+-- Comparing the inner and outer bound variables separates the two carriers.
+private def allEqual (s : Bool) : Formula signature NoVariables [] :=
+  .all s (.all s (.equal (.bound .zero) (.bound (.succ .zero))))
+
+example : (theory false).Valid (allEqual true) := by
   intro M hM _
   have h : M = interpretation false := hM
   subst M
-  intro a
-  rfl
+  intro a b
+  exact @Subsingleton.elim Unit inferInstance b a
+
+example : ¬ (theory false).Valid (allEqual false) := by
+  intro h
+  have hf : (false : Bool) = true :=
+    h (interpretation false) rfl (fun _ x ↦ Empty.elim x) true false
+  cases hf
+
+-- Equalities to the constant in the inner scope still see the outer value.
+example : ¬ (theory true).Valid
+    (.all false (.all true (.equal (.bound (.succ .zero)) constant))) := by
+  intro h
+  have hf : (false : Bool) = true :=
+    h (interpretation true) rfl (fun _ x ↦ Empty.elim x) false ()
+  cases hf
+
+private def falsum : Formula signature NoVariables [] := .falsum
+
+example : ¬ (theory false).Valid falsum := by
+  intro h
+  exact h (interpretation false) rfl (fun _ x ↦ Empty.elim x)
+
+example : (theory false).Valid (.implies falsum statement) := by
+  intro _ _ _ h
+  exact h.elim
+
+example : ¬ (theory true).Valid (.implies statement falsum) := by
+  intro h
+  exact h (interpretation true) rfl (fun _ x ↦ Empty.elim x) rfl
 
 end TypedBackgroundTheoryTest
