@@ -16,14 +16,17 @@ public import MathlibExt.RingTheory.Etale.AdjoinRootPowSub
 /-!
 # The scheme of `l`-th roots of unity over a scheme
 
-For a scheme `X` and `l : ℕ`, `rootsOfUnityScheme X l` is `μ_{l,X} = X ×_ℤ Spec ℤ[t]/(tˡ - 1)`,
-with its projection `rootsOfUnitySchemeHom X l` to `X`. If `l` is invertible on `X`, this
+For a scheme `X` and `l : ℕ`, `rootsOfUnityScheme X l` is `X ×_ℤ Spec ℤ[t]/(tˡ - 1)`, with its
+projection `rootsOfUnitySchemeHom X l` to `X`. For `l ≥ 1` this is the scheme `μ_{l,X}` of `l`-th
+roots of unity over `X`; for `l = 0` the relation `t⁰ - 1 = 0` is trivial and it is the affine line
+`𝔸¹_X`, not the kernel `μ₀` of the zeroth-power map on units. If `l ≥ 1` is invertible on `X`, the
 projection is finite and étale (`isFinite_and_etale_rootsOfUnitySchemeHom`).
 
-The map `X → Spec ℤ` is taken through the global sections, `X → Spec Γ(X, ⊤) → Spec ℤ`. Over
-`Spec Γ(X, ⊤)` the fibre product is `Spec (Γ(X, ⊤) ⊗[ℤ] ℤ[t]/(tˡ - 1))`, which is
-`Γ(X, ⊤)[t]/(tˡ - 1)` (Mathlib's `AdjoinRoot.tensorAlgEquiv`), finite étale over `Γ(X, ⊤)` when `l`
-is a unit there (`AdjoinRoot.etale_and_finite_X_pow_sub_C_of_isUnit`); `μ_{l,X} → X` is its base
+The map `X → Spec ℤ` is the unique one (`AlgebraicGeometry.specZIsTerminal`); it factors through
+the global sections, `X → Spec Γ(X, ⊤) → Spec ℤ`. Over `Spec Γ(X, ⊤)` the fibre product is
+`Spec (Γ(X, ⊤) ⊗[ℤ] ℤ[t]/(tˡ - 1))`, which is `Γ(X, ⊤)[t]/(tˡ - 1)` (Mathlib's
+`AdjoinRoot.tensorAlgEquiv`), finite étale over `Γ(X, ⊤)` when `l` is a unit there
+(`AdjoinRoot.etale_and_finite_X_pow_sub_C_of_isUnit`); `rootsOfUnitySchemeHom X l` is its base
 change along `X → Spec Γ(X, ⊤)`.
 -/
 
@@ -37,20 +40,17 @@ open scoped TensorProduct
 /-- The `ℤ`-algebra `ℤ[t]/(tˡ - 1)`. -/
 abbrev rootsOfUnityAlgebra (l : ℕ) : Type := AdjoinRoot (X ^ l - C (1 : ℤ))
 
-/-- The map `X → Spec ℤ`, through the global sections. -/
-def toSpecZ (X : Scheme.{0}) : X ⟶ Spec (CommRingCat.of ℤ) :=
-  X.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap ℤ Γ(X, ⊤)))
-
 /-- The map `Spec ℤ[t]/(tˡ - 1) → Spec ℤ`. -/
 def specRootsOfUnityAlgebra (l : ℕ) :
     Spec (CommRingCat.of (rootsOfUnityAlgebra l)) ⟶ Spec (CommRingCat.of ℤ) :=
   Spec.map (CommRingCat.ofHom (algebraMap ℤ (rootsOfUnityAlgebra l)))
 
-/-- The scheme `μ_{l,X} = X ×_ℤ Spec ℤ[t]/(tˡ - 1)` of `l`-th roots of unity over `X`. -/
+/-- The scheme `X ×_ℤ Spec ℤ[t]/(tˡ - 1)` over `X`. For `l ≥ 1` it is the scheme `μ_{l,X}` of
+`l`-th roots of unity over `X`; for `l = 0` it is the affine line over `X`. -/
 def rootsOfUnityScheme (X : Scheme.{0}) (l : ℕ) : Scheme.{0} :=
-  pullback (toSpecZ X) (specRootsOfUnityAlgebra l)
+  pullback (specZIsTerminal.from X) (specRootsOfUnityAlgebra l)
 
-/-- The projection `μ_{l,X} → X`. -/
+/-- The projection `X ×_ℤ Spec ℤ[t]/(tˡ - 1) → X`, which is `μ_{l,X} → X` for `l ≥ 1`. -/
 def rootsOfUnitySchemeHom (X : Scheme.{0}) (l : ℕ) : rootsOfUnityScheme X l ⟶ X :=
   pullback.fst _ _
 
@@ -64,7 +64,7 @@ theorem isFinite_rootsOfUnitySchemeHom [NeZero l] : IsFinite (rootsOfUnityScheme
     rw [specRootsOfUnityAlgebra, IsFinite.SpecMap_iff]
     exact RingHom.finite_algebraMap.2 this
   exact MorphismProperty.of_isPullback (P := @IsFinite)
-    (IsPullback.of_hasPullback (toSpecZ X) (specRootsOfUnityAlgebra l)).flip hg
+    (IsPullback.of_hasPullback (specZIsTerminal.from X) (specRootsOfUnityAlgebra l)).flip hg
 
 -- If `l` is a unit in a commutative ring `R`, then `R ⊗[ℤ] ℤ[t]/(tˡ - 1)` is étale over `R`.
 theorem etale_tensor_rootsOfUnityAlgebra (R : Type) [CommRing R] (hl : IsUnit (l : R)) :
@@ -110,17 +110,19 @@ theorem etale_rootsOfUnitySchemeHom (hl : IsUnit (l : Γ(X, ⊤))) :
     exact @Etale.etale_comp _ _ _ _ _ h3 hk
   -- `μ_{l,X} → X` is the base change of that along `X → Spec Γ(X, ⊤)`
   have hsq : IsPullback
-      (pullback.lift (pullback.fst (toSpecZ X) (specRootsOfUnityAlgebra l) ≫ X.toSpecΓ)
-        (pullback.snd (toSpecZ X) (specRootsOfUnityAlgebra l))
-        (by rw [Category.assoc]; exact pullback.condition))
-      (pullback.fst (toSpecZ X) (specRootsOfUnityAlgebra l))
+      (pullback.lift (pullback.fst (specZIsTerminal.from X) (specRootsOfUnityAlgebra l) ≫
+          X.toSpecΓ)
+        (pullback.snd (specZIsTerminal.from X) (specRootsOfUnityAlgebra l))
+        (by rw [Category.assoc]; exact specZIsTerminal.hom_ext _ _))
+      (pullback.fst (specZIsTerminal.from X) (specRootsOfUnityAlgebra l))
       (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap ℤ Γ(X, ⊤))))
         (specRootsOfUnityAlgebra l)) X.toSpecΓ := by
     refine IsPullback.of_right (h₁₂ := pullback.snd _ (specRootsOfUnityAlgebra l))
       (h₂₂ := Spec.map (CommRingCat.ofHom (algebraMap ℤ Γ(X, ⊤))))
       (v₁₃ := specRootsOfUnityAlgebra l) ?_ (by simp) (IsPullback.of_hasPullback _ _).flip
-    rw [pullback.lift_snd]
-    exact (IsPullback.of_hasPullback (toSpecZ X) (specRootsOfUnityAlgebra l)).flip
+    rw [pullback.lift_snd, show X.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap ℤ Γ(X, ⊤))) =
+      specZIsTerminal.from X from specZIsTerminal.hom_ext _ _]
+    exact (IsPullback.of_hasPullback (specZIsTerminal.from X) (specRootsOfUnityAlgebra l)).flip
   exact MorphismProperty.of_isPullback (P := @Etale) hsq hh
 
 /-- **The scheme of `l`-th roots of unity is finite étale.** Let `X` be a scheme and `l ≥ 1` an
