@@ -15,6 +15,7 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Tactic.FinCases
 import MathlibExt.Combinatorics.Enumerative.MotzkinCentralTrinomial
+import MathlibExt.Combinatorics.Enumerative.MotzkinHumpPeakHeight
 
 /-! # Restricted smooth words and grand Motzkin numbers
 
@@ -117,17 +118,12 @@ private def splitWalk (n h : ℕ) : Walk (n + 1) h ≃ Σ b : { b // Follows h b
     · exact Subtype.ext ((congrFun ht 0).trans hw)
     · exact ht
 
--- The codes 0, 1 and 2 stand for a down, horizontal and up step, respectively.
-private def step (a : Fin 3) : ℤ := (a.val : ℤ) - 1
-
-private def displacement {n : ℕ} (w : Fin n → Fin 3) : ℤ := ∑ i, step (w i)
-
 -- Only the total displacement is bounded; intermediate heights are unrestricted.
 private def Band (n h : ℕ) :=
-  { w : Fin n → Fin 3 // -(h : ℤ) ≤ displacement w ∧ displacement w ≤ h }
+  { w : Fin n → Fin 3 // -(h : ℤ) ≤ motzkinPrefixHeight w n ∧ motzkinPrefixHeight w n ≤ h }
 
 private def StepChoice (h : ℕ) (z : ℤ) :=
-  { a : Fin 3 // -(h : ℤ) ≤ step a + z ∧ step a + z ≤ h }
+  { a : Fin 3 // -(h : ℤ) ≤ motzkinStep a + z ∧ motzkinStep a + z ≤ h }
 
 private def NextChoice (h : ℕ) (z : ℤ) :=
   { b : ℕ // Follows h b ∧ -(b : ℤ) ≤ z ∧ z ≤ b }
@@ -140,14 +136,14 @@ private noncomputable def stepChoiceEquiv (h : ℕ) (z : ℤ) : StepChoice h z �
     refine Equiv.ofBijective (fun a => ⟨1, ?_⟩) ⟨?_, ?_⟩
     · rcases a.property with ⟨hl, hu⟩
       have ha := a.val.isLt
-      simp only [Follows, Nat.cast_zero, Nat.cast_one, neg_zero, step] at hl hu ⊢
+      simp only [Follows, Nat.cast_zero, Nat.cast_one, neg_zero, motzkinStep_eq_sub_one] at hl hu ⊢
       omega
     · intro a b _
       apply Subtype.ext
       apply Fin.ext
       have ha := a.property
       have hb := b.property
-      simp only [step, Nat.cast_zero, neg_zero] at ha hb
+      simp only [motzkinStep_eq_sub_one, Nat.cast_zero, neg_zero] at ha hb
       omega
     · intro b
       have hb : b.val = 1 := by
@@ -157,19 +153,21 @@ private noncomputable def stepChoiceEquiv (h : ℕ) (z : ℤ) : StepChoice h z �
       have hz := b.property.2
       rw [hb] at hz
       refine ⟨⟨⟨(1 - z).toNat, by omega⟩, ?_⟩, Subtype.ext hb.symm⟩
-      simp only [step, Nat.cast_zero, neg_zero]
+      simp only [motzkinStep_eq_sub_one, Nat.cast_zero, neg_zero]
       omega
   | succ h =>
-    let next (a : Fin 3) : ℤ := (h + 1 : ℕ) + if z < 0 then step a else -step a
+    let next (a : Fin 3) : ℤ := (h + 1 : ℕ) + if z < 0 then motzkinStep a else -motzkinStep a
     have hnext (a : Fin 3) : 0 ≤ next a := by
       have ha := a.isLt
-      by_cases hz : z < 0 <;> simp only [next, hz, ite_true, ite_false, step] <;> omega
+      by_cases hz : z < 0 <;>
+        simp only [next, hz, ite_true, ite_false, motzkinStep_eq_sub_one] <;> omega
     refine Equiv.ofBijective (fun a => ⟨(next a.val).toNat, ?_⟩) ⟨?_, ?_⟩
     · have ha := a.val.isLt
       have hb := Int.toNat_of_nonneg (hnext a.val)
       have hs := a.property
       by_cases hz : z < 0 <;>
-        simp only [Follows, next, hz, ite_true, ite_false, step] at hb hs ⊢ <;> omega
+        simp only [Follows, next, hz, ite_true, ite_false, motzkinStep_eq_sub_one] at hb hs ⊢ <;>
+        omega
     · intro a b hab
       have hab' := congrArg Subtype.val hab
       change (next a.val).toNat = (next b.val).toNat at hab'
@@ -177,7 +175,8 @@ private noncomputable def stepChoiceEquiv (h : ℕ) (z : ℤ) : StepChoice h z �
         rw [← Int.toNat_of_nonneg (hnext a.val), ← Int.toNat_of_nonneg (hnext b.val), hab']
       apply Subtype.ext
       apply Fin.ext
-      by_cases hz : z < 0 <;> simp only [next, hz, ite_true, ite_false, step] at heq <;> omega
+      by_cases hz : z < 0 <;>
+        simp only [next, hz, ite_true, ite_false, motzkinStep_eq_sub_one] at heq <;> omega
     · intro b
       have hb := b.property.1
       have hz' := b.property.2
@@ -186,26 +185,30 @@ private noncomputable def stepChoiceEquiv (h : ℕ) (z : ℤ) : StepChoice h z �
         by_cases hz : z < 0 <;> simp only [Follows, k, hz, ite_true, ite_false] at hb ⊢ <;> omega
       refine ⟨⟨⟨k.toNat, hk⟩, ?_⟩, ?_⟩
       · by_cases hz : z < 0 <;>
-          simp only [Follows, step, k, hz, ite_true, ite_false] at hb ⊢ <;> omega
+          simp only [Follows, motzkinStep_eq_sub_one, k, hz, ite_true, ite_false] at hb ⊢ <;> omega
       · apply Subtype.ext
         change (next ⟨k.toNat, hk⟩).toNat = b.val
         by_cases hz : z < 0 <;>
-          simp only [Follows, next, step, k, hz, ite_true, ite_false] at hb ⊢ <;> omega
+          simp only [Follows, next, motzkinStep_eq_sub_one, k, hz, ite_true, ite_false] at hb ⊢ <;>
+          omega
 
 private def splitBand (n h : ℕ) : Band (n + 1) h ≃
-    Σ w : Fin n → Fin 3, StepChoice h (displacement w) :=
+    Σ w : Fin n → Fin 3, StepChoice h (motzkinPrefixHeight w n) :=
   ((Fin.consEquiv (fun _ : Fin (n + 1) => Fin 3)).symm.trans (Equiv.prodComm _ _)).subtypeEquiv
-    (fun w => by simp only [displacement, Fin.sum_univ_succ]; rfl) |>.trans
-      (Equiv.subtypeProdEquivSigmaSubtype _)
+    (fun w => by
+      have hw := motzkinPrefixHeight_cons_succ (w 0) (Fin.tail w) n
+      rw [Fin.cons_self_tail] at hw
+      simp only [hw]
+      rfl) |>.trans (Equiv.subtypeProdEquivSigmaSubtype _)
 
 private def swapNextChoice (n h : ℕ) : (Σ b : { b // Follows h b }, Band n b.val) ≃
-    Σ w : Fin n → Fin 3, NextChoice h (displacement w) where
+    Σ w : Fin n → Fin 3, NextChoice h (motzkinPrefixHeight w n) where
   toFun x := ⟨x.2.val, ⟨x.1.val, x.1.property, x.2.property⟩⟩
   invFun x := ⟨⟨x.2.val, x.2.property.1⟩, ⟨x.1, x.2.property.2⟩⟩
 
 private noncomputable def walkEquivBand : (n h : ℕ) → Walk n h ≃ Band n h
   | 0, h =>
-    { toFun := fun _ => ⟨Fin.elim0, by simp [displacement]⟩
+    { toFun := fun _ => ⟨Fin.elim0, by simp⟩
       invFun := fun _ => ⟨fun _ => h, rfl, Fin.elim0⟩
       left_inv := fun w => Subtype.ext (funext (fun i => by
         have hi : i = 0 := Fin.eq_zero i
@@ -215,9 +218,9 @@ private noncomputable def walkEquivBand : (n h : ℕ) → Walk n h ≃ Band n h
     Walk (n + 1) h ≃ Σ b : { b // Follows h b }, Walk n b.val := splitWalk n h
     _ ≃ Σ b : { b // Follows h b }, Band n b.val :=
       Equiv.sigmaCongrRight fun b => walkEquivBand n b.val
-    _ ≃ Σ w : Fin n → Fin 3, NextChoice h (displacement w) := swapNextChoice n h
-    _ ≃ Σ w : Fin n → Fin 3, StepChoice h (displacement w) :=
-      Equiv.sigmaCongrRight fun w => (stepChoiceEquiv h (displacement w)).symm
+    _ ≃ Σ w : Fin n → Fin 3, NextChoice h (motzkinPrefixHeight w n) := swapNextChoice n h
+    _ ≃ Σ w : Fin n → Fin 3, StepChoice h (motzkinPrefixHeight w n) :=
+      Equiv.sigmaCongrRight fun w => (stepChoiceEquiv h (motzkinPrefixHeight w n)).symm
     _ ≃ Band (n + 1) h := (splitBand n h).symm
 
 -- A bridge has twice as many moving steps as up steps.
@@ -228,11 +231,14 @@ private def upPositions {n : ℕ} (w : Fin n → Fin 3) : Finset (Fin n) :=
   Finset.univ.filter fun i => w i = 2
 
 private theorem displacement_eq_cards {n : ℕ} (w : Fin n → Fin 3) :
-    displacement w = 2 * ((upPositions w).card : ℤ) - (movingPositions w).card := by
+    motzkinPrefixHeight w n = 2 * ((upPositions w).card : ℤ) - (movingPositions w).card := by
+  rw [← motzkinPrefixHeight_total]
   calc
-    displacement w = ∑ i, ((if w i = 2 then 2 else 0) - (if w i ≠ 1 then 1 else 0) : ℤ) := by
+    (∑ i, motzkinStep (w i)) =
+        ∑ i, ((if w i = 2 then 2 else 0) - (if w i ≠ 1 then 1 else 0) : ℤ) := by
       apply Finset.sum_congr rfl
       intro i _
+      rw [motzkinStep_eq_sub_one]
       generalize w i = a
       fin_cases a <;> decide
     _ = _ := by
