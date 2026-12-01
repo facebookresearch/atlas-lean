@@ -257,10 +257,6 @@ public theorem_wanted opx_horizontal_segments_isBigO {k : ℕ} (a b y : Fin k �
     (fun n : ℝ => opx n (⋃ i, Set.Icc (a i) (b i) ×ˢ {y i})) =O[Filter.atTop] (fun n : ℝ => n)
 
 
-
-
-
-
 /-- **Inverse Ackermann function.** For a natural number $n$, the inverse Ackermann function
 $\alpha(n)$ is the least natural number $k$ with $n \le A(k, k)$, where $A$ is the two-argument
 Ackermann function, given for all natural numbers $m$ and $j$ by $A(0, j) = j + 1$,

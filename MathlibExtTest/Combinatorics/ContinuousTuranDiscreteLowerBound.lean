@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Algebra.Order.Floor.DivStep
 import MathlibExt.Combinatorics.ContinuousTuranAvoidance
 import MathlibExt.Combinatorics.ContinuousTuranDiscreteLowerBound
 
@@ -49,7 +50,7 @@ example : (1 / 16 : ℝ) ≤ opx 1 P := by
   have hI : I ⊆ Icc (0 : ℝ) 1 := fun _ hx =>
     ⟨hx.1.le, hx.2.le.trans (by norm_num)⟩
   have hfree : ¬ PointSetContainsPattern (I ×ˢ I) P := by
-    apply ContinuousTuran.not_pointSetContainsPattern_of_fst_gap
+    apply not_pointSetContainsPattern_of_fst_gap
       (p := (0, 0)) (q := (1 / 2, 0)) (a := 0) (b := 1 / 4)
     · simp
     · simp
@@ -60,7 +61,7 @@ example : (1 / 16 : ℝ) ≤ opx 1 P := by
     rw [measureReal_def, Measure.volume_eq_prod, Measure.prod_prod, ENNReal.toReal_mul]
     norm_num [I, Real.volume_Ioo]
   rw [← harea]
-  exact ContinuousTuran.volume_real_le_opx_of_avoids (isOpen_Ioo.prod isOpen_Ioo)
+  exact volume_real_le_opx_of_avoids (isOpen_Ioo.prod isOpen_Ioo)
     (prod_mono hI hI) hfree
 
 -- The same pattern also serves as a client of the asymptotic theorem.

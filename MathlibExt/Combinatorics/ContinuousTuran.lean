@@ -17,6 +17,7 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.NumberTheory.Bertrand
+import MathlibExt.Algebra.Order.Floor.DivStep
 
 /-!
 # Continuous Turán numbers in finite dimensions
@@ -1093,18 +1094,6 @@ private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0
   calc volume.real S ≤ t * ((4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) + c * n ^ 2) := hreal
     _ = t * c * n ^ 2 + t * (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by ring
 
-
-/-- **Scaled natural floors are strictly ordered after a full step.** If $u > 0$, $a \ge 0$,
-and $a + u \le b$, then $\lfloor a/u\rfloor_+ < \lfloor b/u\rfloor_+$. -/
-public theorem _root_.Nat.floor_div_lt_floor_div_of_add_le {a b u : ℝ}
-    (hu : 0 < u) (ha : 0 ≤ a) (hab : a + u ≤ b) :
-    ⌊a / u⌋₊ < ⌊b / u⌋₊ := by
-  have h1 : a / u + 1 ≤ b / u := by
-    rw [div_add_one hu.ne', div_le_div_iff_of_pos_right hu]
-    exact hab
-  calc ⌊a / u⌋₊ < ⌊a / u⌋₊ + 1 := Nat.lt_succ_self _
-    _ = ⌊a / u + 1⌋₊ := (Nat.floor_add_one (div_nonneg ha hu.le)).symm
-    _ ≤ ⌊b / u⌋₊ := Nat.floor_le_floor h1
 
 /-- A set of cells `E ⊆ {0, …, M - 1}²` without a `t × t` grid (`t ≤ 3`) gives an open subset of
 `[0, M u]³`, made of boxes `(i u, (i + 1) u) × (0, M u) × (j u, (j + 1) u)` for `(i, j) ∈ E`, that
