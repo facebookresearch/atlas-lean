@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.Combinatorics.Enumerative.WeightedSchreier
 public import MathlibExt.Combinatorics.Enumerative.WeightedSchreierSmallOffset
+public import MathlibExt.Combinatorics.Enumerative.WeightedSchreierSplit
 
 /-!
 # Weighted Schreier-type sets and the Fibonacci sequence
@@ -33,16 +34,6 @@ Proposition 3.1.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Diagonal weighted Schreier counts.** For every natural number $n \ge 1$, the weighted
-Schreier count satisfies $a_{n,n} = 2F_n$, where $F_n$ is the $n$-th Fibonacci number
-($F_0 = 0$, $F_1 = 1$).
-
-Source: Hùng Việt Chu and Zachary Louis Vasseur, *Weighted Schreier-type Sets and the
-Fibonacci Sequence*, The Fibonacci Quarterly 62 (2024), no. 4, Theorem 1.1
-(`fq-2024-chu08302024rev-thm-1.1`). -/
-public theorem_wanted weightedSchreierCount_diag {n : ℕ} (hn : 1 ≤ n) :
-    weightedSchreierCount n n = 2 * Nat.fib n
 
 /-- **Weighted Schreier counts on and above the diagonal.** Let $a_{k,n}$ be the weighted
 Schreier count and let $F_n$ denote the Fibonacci numbers, with $F_0 = 0$ and $F_1 = 1$. For all
