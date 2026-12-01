@@ -37,6 +37,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.PaperfoldingReducedComplexity
+public import MathlibExt.Combinatorics.PaperfoldingReducedComplexityModFourThree
 public import MathlibExt.Combinatorics.ThueMorseReducedComplexity
 
 set_option autoImplicit false
@@ -113,17 +114,5 @@ theorem_wanted rhoRed_paperfolding_mod_eight (n : ℕ) (hn : 2 ≤ n) :
       rhoRed paperfoldingSeq n = 4) ∧
     (n % 8 = 3 ∨ n % 8 = 5 ∨ n % 8 = 7 →
       rhoRed paperfoldingSeq n = 6)
-
-/-- **Reduced abelian complexity of the paperfolding word at lengths 3 mod 4.** Let $f$ be the
-regular paperfolding sequence and let $\rho^{\mathrm{ab,red}}_f(n)$ be the number of reductions
-of length-$n$ factors of $f$, counted up to rearrangement of their letters. For every natural
-number $n \equiv 3 \pmod 4$, $\rho^{\mathrm{ab,red}}_f(n) = 5$.
-
-Source: John M. Campbell, James D. Currie, and Narad
-Rampersad, "Reduced Complexities for Sequences Over Finite
-Alphabets", Theorem 3. -/
-theorem_wanted rhoAbRed_paperfolding_mod_four_three (n : ℕ)
-    (h : n % 4 = 3) :
-    rhoAbRed paperfoldingSeq n = 5
 
 end MathlibExt.Combinatorics.ReducedComplexitiesWanted
