@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Order.Defs.Unbundled
+public import Cslib.Foundations.Syntax.Congruence
 
 /-!
 # Formulas and bunches of BI
@@ -19,8 +19,12 @@ operation, and the two operations are not related by distributivity. This module
 formulas, one-hole bunch contexts, the coherent equivalence and its setoid, and the
 translation of a raw bunch to its associated formula. It does not define derivability.
 
-See Galmiche, Méry and Pym, *The Semantics of BI and Resource Tableaux*,
-[§2](https://doi.org/10.1017/S0960129505004858).
+The syntax and coherent equivalence come from [O'Hearn and Pym, *The logic of bunched
+implications*, §2][bi]. We use the notation and bunch-to-formula translation of
+[Galmiche, Méry and Pym, §2][tableaux].
+
+[bi]: https://doi.org/10.2307/421090
+[tableaux]: https://doi.org/10.1017/S0960129505004858
 -/
 
 @[expose] public section
@@ -90,13 +94,11 @@ inductive CoherentEquiv : Bunch Atom → Bunch Atom → Prop where
   | mulCongr {Γ Γ' Δ Δ' : Bunch Atom} : CoherentEquiv Γ Γ' → CoherentEquiv Δ Δ' →
       CoherentEquiv (.mul Γ Δ) (.mul Γ' Δ')
 
-instance : IsEquiv (Bunch Atom) CoherentEquiv :=
-  IsEquiv.of_equivalence ⟨CoherentEquiv.refl, CoherentEquiv.symm, CoherentEquiv.trans⟩
+instance : HasContext (Bunch Atom) where
+  Context := Context Atom
+  fill := Context.plug
 
-/-- The setoid of bunches modulo coherent equivalence. -/
-def coherentSetoid (Atom : Type*) : Setoid (Bunch Atom) where
-  r := CoherentEquiv
-  iseqv := Equivalence.of_isEquiv CoherentEquiv
+instance : DefaultCongruence (Bunch Atom) (CoherentEquiv (Atom := Atom)) := ⟨⟩
 
 /-- Replacing the selected occurrence by a coherently equivalent bunch preserves coherence. -/
 theorem Context.plug_congr (C : Context Atom) {Γ Δ : Bunch Atom} (h : CoherentEquiv Γ Δ) :
@@ -107,6 +109,17 @@ theorem Context.plug_congr (C : Context Atom) {Γ Δ : Bunch Atom} (h : Coherent
   | addRight left _ ih => exact .addCongr (.refl left) ih
   | mulLeft _ right ih => exact .mulCongr ih (.refl right)
   | mulRight left _ ih => exact .mulCongr (.refl left) ih
+
+instance : LawfulCongruence (CoherentEquiv (Atom := Atom)) where
+  toIsEquiv := IsEquiv.of_equivalence ⟨CoherentEquiv.refl, CoherentEquiv.symm, CoherentEquiv.trans⟩
+  elim := by
+    intro C _ _ h
+    exact Context.plug_congr C h
+
+/-- The setoid of bunches modulo coherent equivalence. -/
+def coherentSetoid (Atom : Type*) : Setoid (Bunch Atom) where
+  r := CoherentEquiv
+  iseqv := Equivalence.of_isEquiv CoherentEquiv
 
 /-- The formula of a raw bunch: additive nodes become conjunction and truth, multiplicative
 nodes become tensor and its unit. Association follows the tree rather than a normalization. -/
