@@ -207,8 +207,10 @@ theorem petersson_fricke_fricke [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
   rw [petersson_eq_integral, petersson_eq_integral, hpt]
   exact (setIntegral_gammaFundamentalSet_comp_smul hneg hneg (frickeGL N)
     (fun γ hγ => exists_frickeGL_mul_eq N hγ) (fun δ hδ => exists_frickeGL_mul_eq' hδ)
-    fun δ hδ τ => petersson_smul_eq_of_slash_eq (slash_mapGL_eq f hδ) (slash_mapGL_eq g hδ)
-      τ).symm
+    fun δ hδ τ => by
+      rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
+      exact congrArg (fun φ => φ τ)
+        (congrArg₂ (UpperHalfPlane.petersson 2) (slash_mapGL_eq f hδ) (slash_mapGL_eq g hδ))).symm
 
 -- `W_N` is self-adjoint on `S₂(Γ₀(N))`.
 private lemma petersson_fricke_left [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
