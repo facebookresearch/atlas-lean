@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.EndpointMapMultigraph.TriangleExpansion
+import MathlibExt.Combinatorics.Matching.TriangleExpansion
 import Mathlib.Tactic.NormNum
 
 /-! Triangle expansion of a two-vertex multigraph with three parallel edges. -/

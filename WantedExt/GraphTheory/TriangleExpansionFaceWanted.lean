@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Convex.MinimalFace
-public import MathlibExt.Combinatorics.EndpointMapMultigraph.TriangleExpansion
+public import MathlibExt.Combinatorics.Matching.TriangleExpansion
 
 /-!
 # The perfect-matching face under triangle expansion
