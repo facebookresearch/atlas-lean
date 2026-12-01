@@ -28,6 +28,7 @@ public import MathlibExt.Algebra.Polynomial.ChebyshevCTrace
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerTopCoefficient
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerChebyshevApproximation
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerPositivity
 
 /-!
 # Pairs of intertwined integer sequences (Kassel–Reutenauer)
@@ -104,15 +105,6 @@ public theorem kasselReutenauerPoly_three : kasselReutenauerPoly 3 = X ^ 2 + X -
   rw [Chebyshev.C_one, Chebyshev.C_two]
   ring
 
-/-- **Positivity of the Kassel–Reutenauer polynomials at integers $N \ge 2$.** For every $n \ge 1$
-and every integer $N \ge 2$, the Kassel–Reutenauer polynomial $\bar P_n$ satisfies
-$\bar P_n(N) > 0$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.1
-(`jis-2026-26.4.4-prop-1`). -/
-public theorem_wanted kasselReutenauerPoly_eval_pos (n : ℕ) (hn : 1 ≤ n) (N : ℤ) (hN : 2 ≤ N) :
-    0 < (kasselReutenauerPoly n).eval N
 
 /-- **Multiplicativity at roots of unity of order at most 4.** Let $q \in \mathbb{C}$ be a primitive
 $d$-th root of unity with $d \in \{1, 2, 3, 4\}$, and let $\bar P_n$ be the Kassel–Reutenauer
