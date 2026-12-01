@@ -53,8 +53,9 @@ def Enabled (edit : Edit) (M : KripkeModel World Atom) (a b : World) : Prop :=
   | .delete | .reverse => M.rel a b
   | .add => ¬ M.rel a b
 
-/-- Edit the ordered pair `(a, b)`, leaving the worlds and the valuation intact.
-For a swap, the insertion follows the deletion, so swapping a self-loop preserves it. -/
+/-- Update the accessibility relation `R` while keeping the worlds and valuation unchanged.
+Deletion removes `(a, b)`, insertion adds `(a, b)`, and reversal removes `(a, b)` before
+adding `(b, a)`. In particular, reversing a self-loop preserves it. -/
 def update (edit : Edit) (M : KripkeModel World Atom) (a b : World) :
     KripkeModel World Atom :=
   { M with rel := fun x y =>
@@ -73,7 +74,7 @@ def update (edit : Edit) (M : KripkeModel World Atom) (a b : World) :
     (delete.update M a b).rel x y ↔ M.rel x y ∧ ¬ (x = a ∧ y = b) :=
   Iff.rfl
 
-/-- Inserting an edge makes the indicated ordered pair accessible. -/
+/-- The relation after insertion is the old relation together with exactly the pair `(a, b)`. -/
 @[simp] theorem add_rel (M : KripkeModel World Atom) (a b x y : World) :
     (add.update M a b).rel x y ↔ M.rel x y ∨ (x = a ∧ y = b) :=
   Iff.rfl
