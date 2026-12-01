@@ -25,6 +25,3 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [Cell-cycle-coupled two-state transcription](cell-cycle-coupled-two-state-transcription/README.md)
 - [First passage under signal inactivation](first-passage-under-signal-inactivation/README.md)
 - [Probability flow inference from cross-sectional snapshots](probability-flow-inference-from-cross-sectional-snapshots/README.md)
-- [Aggregation of the chemical master equation](aggregation-of-the-chemical-master-equation/README.md)
-- [Condensation in the generalized Poland–Scheraga model](condensation-in-the-generalized-poland-scheraga-model/README.md)
-- [Stationary distributions of stochastic reaction networks](stationary-distributions-of-stochastic-reaction-networks/README.md)

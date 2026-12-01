@@ -11,5 +11,5 @@ Population models of cells in tissue and disease: bone-cell dynamics, CAR T-cell
 - [Stochastic multistage cell lineage models](stochastic-multistage-cell-lineage-models/README.md)
 - [Age-structured cell division rates from intermitotic times](age-structured-cell-division-rates-from-intermitotic-times/README.md)
 - [Ovarian follicle population dynamics](ovarian-follicle-population-dynamics/README.md)
-- [Self-renewal-structured clonal selection](self-renewal-structured-clonal-selection/README.md)
+- [Self-renewal-structured clonal selection](../../phenotype-structured-population-models/self-renewal-structured-clonal-selection/README.md)
 - [Stochastic models of ovarian follicle activation](stochastic-models-of-ovarian-follicle-activation/README.md)

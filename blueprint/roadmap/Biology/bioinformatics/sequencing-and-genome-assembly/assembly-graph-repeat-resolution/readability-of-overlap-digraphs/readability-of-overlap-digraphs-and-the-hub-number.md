@@ -19,7 +19,7 @@ An overlap labelling induces the decomposition $w(e)=\mathrm{ov}_\ell(e)$; for e
 
 ## Proof depends on
 
-- [König's line coloring theorem](../../../../GraphTheory/graph-coloring/part-01/edge-coloring/konig-line-coloring.md)
+- [König's line coloring theorem](../../../../../GraphTheory/graph-coloring/part-01/edge-coloring/konig-line-coloring.md)
 
 ## Sources
 
