@@ -2,15 +2,14 @@
 
 In an [industry with investment, entry and exit](industry-dynamics-with-entry-and-exit.md), an *oblivious
 equilibrium* is a strategy that depends only on a firm's own state, together with a constant entry rate, such that
-the strategy is optimal for a firm that treats the industry state as fixed at its long-run expected value
-$\tilde s_{\mu,\lambda}(x) = \lambda\sum_{k \ge 0} P_\mu^k(x_e, x)$, and entry earns nonpositive expected value, zero
+the strategy is optimal for a firm that treats the industry state as fixed at the long-run expected industry state
+$\tilde s_{\mu,\lambda}$ defined there, and entry earns nonpositive expected value, zero
 whenever the entry rate is positive.
 
 ## Idea
 
 Computing a Markov perfect equilibrium requires a value function over all industry states. An oblivious strategy
-depends only on the firm's own state, and its optimality is judged against the industry state fixed at its long-run
-expected value, so each firm's problem is posed on its own state space alone.
+depends only on the firm's own state, and its optimality is judged against the fixed state $\tilde s_{\mu,\lambda}$, so each firm's problem is posed on its own state space alone.
 
 ## Statements
 

@@ -8,7 +8,7 @@ subject to the consumer's participation, as she perceives it when signing.
 ## Idea
 
 At the moment of use the consumer weighs the present cost of using the good against its delayed benefit with the
-extra discount $\beta$, so she uses it when $c \le \beta\delta b - p$; when signing she expects to use it when
+extra discount $\beta$, so she uses it when $c \le \beta\delta b - p$, using it when indifferent; when signing she expects to use it when
 $c \le \hat\beta\delta b - p$, which includes every cost at which she will use it, since $\hat\beta \ge \beta$. The firm
 chooses the per-use price and the lump-sum fee knowing both rules, and the participation constraint is evaluated with
 the expected one.

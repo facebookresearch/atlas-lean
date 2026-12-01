@@ -9,8 +9,7 @@ and its *demand manifold* is the set
 
 $$\Omega_{p_0} = \{(\varepsilon(x), \rho(x)) : x \in X_{p_0}\},$$
 
-taken at the outputs $x \in X_{p_0}$ where these expressions are defined. For a CES inverse demand
-$p_0(x) = \beta x^{-1/\sigma}$, with $\beta, \sigma > 0$, the set is the single point $(\sigma, 1 + 1/\sigma)$.
+taken at the outputs $x \in X_{p_0}$ where these expressions are defined.
 
 ## Depends on
 
@@ -22,5 +21,5 @@ None.
 
 ## Sources
 
-- M. Mrázová and J. P. Neary, "Not so demanding: demand structure and firm behavior", *American Economic Review* 107(12):3835–3874, 2017, <https://doi.org/10.1257/aer.20160175>, Section II.A, Definition 1 and equation (8), and the CES point-manifold of Section II.A–B. The accepted
+- M. Mrázová and J. P. Neary, "Not so demanding: demand structure and firm behavior", *American Economic Review* 107(12):3835–3874, 2017, <https://doi.org/10.1257/aer.20160175>, Section II.A, Definition 1 and equation (8). The accepted
   manuscript was read; see the evidence ledger for its version.

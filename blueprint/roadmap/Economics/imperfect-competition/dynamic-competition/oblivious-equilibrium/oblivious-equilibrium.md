@@ -2,10 +2,10 @@
 
 In an [industry with investment, entry and exit](industry-dynamics-with-entry-and-exit.md), a strategy
 $\mu = (\iota, \rho)$ is *oblivious* when $\iota(x, s)$ and $\rho(x, s)$ do not depend on $s$, and an entry rate
-function is oblivious when it is a constant $\lambda \ge 0$; write $\tilde M$ and $\tilde\Lambda$ for these sets. If
-all firms use $\mu \in \tilde M$, each firm's quality evolves as a transient Markov chain with $k$-step transition
-subprobabilities $P_\mu^k$, and the long-run expected industry state is
-$\tilde s_{\mu, \lambda}(x) = \lambda \sum_{k \ge 0} P_\mu^k(x_e, x)$. The *oblivious value function* of a firm that
+function is oblivious when it is a constant $\lambda \ge 0$; write $\tilde M$ and $\tilde\Lambda$ for these sets. For
+$\mu \in \tilde M$ let $P_\mu^k(x, x')$ be the probability that a firm in state $x$ that follows $\mu$ is still in the
+industry, in state $x'$, after $k$ periods, and define the *long-run expected industry state*
+$\tilde s_{\mu, \lambda}(x) = \lambda \sum_{k \ge 0} P_\mu^k(x_e, x) \in [0, \infty]$. The *oblivious value function* of a firm that
 follows $\mu' \in \tilde M$ is
 
 $$\tilde V(x \mid \mu', \mu, \lambda) = \mathbb{E}_{\mu'}\Bigl[\sum_{k = t}^{\tau_i} \beta^{k - t}\bigl(\pi(x_{ik}, \tilde s_{\mu, \lambda}) - d\,\iota_{ik}\bigr) + \beta^{\tau_i - t}\phi_{i,\tau_i} \Bigm| x_{it} = x\Bigr],$$

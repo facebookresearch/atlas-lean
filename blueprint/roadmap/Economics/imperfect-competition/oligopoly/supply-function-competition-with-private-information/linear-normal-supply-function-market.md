@@ -14,8 +14,7 @@ and if there are several the one with the largest volume is chosen. Seller $i$'s
 $p\,X(s_i, p) - C(X(s_i, p); \theta_i)$, and it maximizes its expected profit conditional on $s_i$ and $p$. A *supply
 function equilibrium* (SFE) is a symmetric linear Bayesian equilibrium of this game: all sellers use
 $X(s_i, p) = b - a s_i + c p$ for constants $a, b, c$, and each seller's schedule maximizes its conditional expected
-profit, price by price, given the others' schedules. With such rivals' strategies and $1 + \beta(n - 1)c > 0$, seller
-$i$ faces the residual inverse demand $p = I_i - d\,x_i$, where $d = (\beta^{-1} + (n - 1)c)^{-1}$.
+profit, price by price, given the others' schedules.
 
 ## Depends on
 

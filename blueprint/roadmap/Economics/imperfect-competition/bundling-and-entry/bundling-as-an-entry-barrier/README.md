@@ -7,11 +7,10 @@ both firms produce at zero marginal cost.
 
 ## Idea
 
-If the incumbent sold good $B$ separately at a price above the entrant's price $p_e$, the entrant's buyers would be
-the consumers with $\alpha_B \ge p_e$, a strip of the unit square of valuations. Against a bundle of the two goods at
+Against a bundle of the two goods at
 price $x$, a consumer buys the entrant's good only when $\alpha_B \ge p_e$ and $\alpha_A \le x - p_e$ (up to ties): the
 consumer must value the entrant's good above its price and the rest of the bundle below what the bundle charges for
-it, a box rather than a strip.
+it, a rectangle in the unit square of valuations.
 
 ## Statements
 

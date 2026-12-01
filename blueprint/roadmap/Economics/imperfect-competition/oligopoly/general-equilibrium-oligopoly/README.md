@@ -1,17 +1,14 @@
 # General equilibrium oligopoly with common ownership
 
-$J$ firms produce one consumer good from labor supplied by workers and are owned by diversified shareholders; a firm's
-manager maximizes the share-weighted average of its owners' indirect utilities, which amounts to maximizing its own
-real profit plus a weight $\lambda$ times its rivals' real profits. Prices clear the goods and labor markets given the
+$J$ firms produce one consumer good from labor supplied by workers and are owned by diversified shareholders; each firm's
+objective is its own real profit plus a weight $\lambda$, which depends on the diversification of portfolios and on the
+number of firms, times its rivals' real profits. Prices clear the goods and labor markets given the
 firms' plans, and the plans form a Cournot–Nash equilibrium against the resulting price function.
 
 ## Idea
 
-Common ownership makes each firm partly internalize its rivals' profits, with a weight $\lambda$ that rises with
-portfolio diversification $\phi$ and with concentration $1/J$, from $0$ when owners hold only their own firm to $1$ when
-portfolios are fully diversified. Embedding this in general equilibrium, with firms that recognize how their plans
-move wages and prices, lets market power in the labor and product markets affect aggregate employment and the labor
-share.
+Common ownership enters through the weight $\lambda$ on rivals' profits. The model embeds this objective in general
+equilibrium, with firms that recognize how their plans move wages and prices.
 
 ## Statements
 

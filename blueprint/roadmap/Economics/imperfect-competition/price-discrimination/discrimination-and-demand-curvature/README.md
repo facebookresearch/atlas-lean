@@ -3,13 +3,13 @@
 A monopolist with constant marginal cost sells in two separate markets with independent, decreasing, twice
 differentiable demands and strictly concave profit functions. Under full discrimination it charges each market's
 profit-maximizing price; under uniform pricing it charges the single price that maximizes total profit, at which both
-markets are served. The market whose discriminatory price is below the uniform price is the weak market, the other
-the strong market; the convexity of direct demand is $\alpha(p) = -p\,q''(p)/q'(p)$, and social welfare is consumer
+markets are served. When the discriminatory prices lie on opposite sides of the uniform price, the market with the
+lower one is the weak market and the other the strong market; the convexity of direct demand is $\alpha(p) = -p\,q''(p)/q'(p)$, and social welfare is consumer
 surplus plus profit.
 
 ## Idea
 
-By the definition of the weak and strong markets, full discrimination lowers the price in the weak market and
+When they exist, by their definition, full discrimination lowers the price in the weak market and
 raises it in the strong one, compared with the uniform price. The setting fixes the objects, the convexity of demand
 among them, in which the source states conditions for discrimination to raise or to lower welfare.
 
