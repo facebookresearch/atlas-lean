@@ -26,6 +26,7 @@ public import MathlibExt.Combinatorics.Words.RightSpecialFactors
 public import MathlibExt.Combinatorics.Words.ThueMorseQuarto
 public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitFormula
 public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDFAO
+public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
 public import MathlibExt.Combinatorics.Words.MetaAutomaticOneDFAO
 
 namespace MetaMathlibExt
@@ -132,16 +133,6 @@ public theorem_wanted rightSpecial_count_regular (k : ℕ) (a : ℕ → Bool)
       ∀ C : ℕ, (∀ n, (rightSpecialFactors a n).ncard ≤ C) →
         IsKAutomaticSequence k (fun n => Fin.ofNat (C + 1) (rightSpecialFactors a n).ncard)
 
-/-- **Factor complexity of the Thue–Morse Quarto word versus Thue–Morse.** Let $\mathcal{Q}$ be
-the Thue–Morse Quarto sequence and $t$ the Thue–Morse sequence, with factor complexities
-$p_{\mathcal{Q}}$ and $p_t$. For every natural number $n$, let $J_n$ be the set of length-$n$
-factors of $\mathcal{Q}$ that are not factors of $t$. Then $p_{\mathcal{Q}}(n) = p_t(n) + |J_n|$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 30 (`jis-2026-26.4.1-prop-30`). -/
-public theorem_wanted thueMorseQuarto_complexity_eq (n : ℕ) :
-    wordFactorComplexity thueMorseQuarto n = wordFactorComplexity thueMorse n +
-      (InfiniteWord.factorSet thueMorseQuarto n \ InfiniteWord.factorSet thueMorse n).ncard
 
 /-- **Factor complexity of the Thue–Morse Quarto word at powers of two.** Let $\mathcal{Q}$ be
 the Thue–Morse Quarto sequence and $t$ the Thue–Morse sequence, with factor complexities
