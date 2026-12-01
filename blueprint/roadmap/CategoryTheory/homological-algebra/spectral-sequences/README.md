@@ -20,3 +20,5 @@ Spectral objects and spectral sequences, their pages and convergence, and the sp
 - [The zero stage of the partial-total filtration](the-zero-stage-of-the-partial-total-filtration/README.md)
 - [Uniform steps of the partial-total filtration](uniform-steps-of-the-partial-total-filtration/README.md)
 - [Spectral-sequence core for an increasing homological filtration](core-e-increasing-homological-nat.md)
+
+- [Filtered convergence comparisons](filtered-convergence-comparisons.md)
