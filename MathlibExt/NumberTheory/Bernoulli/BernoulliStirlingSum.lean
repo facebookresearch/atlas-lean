@@ -11,9 +11,9 @@ module
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.NumberTheory.Bernoulli
 public import MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst
-import MathlibExt.Combinatorics.Enumerative.StirlingDescPochhammer
 import MathlibExt.NumberTheory.Bernoulli.BernoulliPolynomialFallingFactorial
 import MathlibExt.NumberTheory.Bernoulli.KanekoBernoulliStirling
+import MathlibExt.NumberTheory.Bernoulli.StirlingHarmonic
 import MathlibExt.NumberTheory.Bernoulli.StirlingInversion
 
 /-!
@@ -34,7 +34,8 @@ delta at $k=n-1$.
   §2, Formula (2.2), cited by Farhi for the falling-factorial expression.
 - Benjamin Schreyer, *Rigged Horse Numbers and their Modular Periodicity*, Journal of Integer
   Sequences 28 (2025), Article 25.4.1, Proposition 2, used via
-  `MetaMathlibExt.descPochhammer_eq_sum_signedStirlingFirst`.
+  `MetaMathlibExt.coeff_descPochhammer_rat` in
+  `MathlibExt.NumberTheory.Bernoulli.StirlingHarmonic`.
 -/
 
 namespace MathlibExt.NumberTheory.BernoulliSecondKindWanted
@@ -78,13 +79,7 @@ public theorem sum_stirlingSecond_signed_div_delta (n k : ℕ)
   have hn : 1 ≤ n := hk.trans hkn
   have hk0 : k ≠ 0 := by omega
   have hcoeff (i : ℕ) : (descPochhammer ℚ i).coeff k = (signedStirlingFirst i k : ℚ) := by
-    rw [← descPochhammer_map (Int.castRingHom ℚ), Polynomial.coeff_map,
-      descPochhammer_eq_sum_signedStirlingFirst]
-    simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-      mul_ite, mul_one, mul_zero]
-    by_cases h : k ≤ i
-    · simp [h]
-    · simp [h, signedStirlingFirst_eq_zero_of_lt (Nat.lt_of_not_ge h)]
+    simp [coeff_descPochhammer_rat, signedStirlingFirst_apply]
   -- Take the nonconstant coefficient in the Bernoulli discrete antiderivative.
   have hBern := congrArg (fun p : Polynomial ℚ => p.coeff k) (bernoulli_poly_eq n)
   simp only [Polynomial.coeff_add, Polynomial.coeff_C, ite_eq_right hk0, zero_add,
