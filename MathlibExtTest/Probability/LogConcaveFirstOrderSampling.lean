@@ -134,6 +134,74 @@ example : Measurable (twoQueries.run reply) := by
     exact (measurable_const.mul hc).smul measurable_const
   exact (hc.mul hc).prodMk hg
 
+-- Compute the gradient and its derivative on the whole Euclidean space, not just on a line.
+private theorem gradient_scaled_norm_sq {d : ℕ} (c : ℝ) (x : Point d) :
+    gradient (fun y : Point d ↦ c * ‖y‖ ^ 2) x = (c * 2) • x := by
+  let I := ContinuousLinearMap.id ℝ (Point d)
+  have hId : HasFDerivAt (fun y : Point d ↦ y) I x := hasFDerivAt_id x
+  have hInner : HasFDerivAt (fun y : Point d ↦ inner ℝ y y)
+      ((fderivInnerCLM ℝ (x, x)).comp (I.prod I)) x := hId.inner ℝ hId
+  have hFun : (fun y : Point d ↦ inner ℝ y y) = (fun y ↦ ‖y‖ ^ 2) :=
+    funext real_inner_self_eq_norm_sq
+  have hLinear : (fderivInnerCLM ℝ (x, x)).comp (I.prod I) =
+      (2 : ℝ) • InnerProductSpace.toDual ℝ (Point d) x := by
+    ext v
+    simp only [I, ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
+      ContinuousLinearMap.id_apply, fderivInnerCLM_apply, two_smul, add_apply,
+      InnerProductSpace.toDual_apply_apply, real_inner_comm v x]
+  rw [hFun, hLinear] at hInner
+  apply HasGradientAt.gradient
+  rw [hasGradientAt_iff_hasFDerivAt, map_smul, mul_smul]
+  exact hInner.const_smul c
+
+private theorem hessian_scaled_norm_sq {d : ℕ} (c : ℝ) (x v : Point d) :
+    inner ℝ v (fderiv ℝ (gradient (fun y : Point d ↦ c * ‖y‖ ^ 2)) x v) =
+      (c * 2) * ‖v‖ ^ 2 := by
+  let T := (c * 2) • ContinuousLinearMap.id ℝ (Point d)
+  have hGrad : gradient (fun y : Point d ↦ c * ‖y‖ ^ 2) = fun y ↦ T y := by
+    funext y
+    simpa [T] using gradient_scaled_norm_sq c y
+  have hT : HasFDerivAt (fun y : Point d ↦ T y) T x := T.hasFDerivAt
+  rw [hGrad, hT.fderiv]
+  change inner ℝ v ((c * 2) • v) = _
+  rw [real_inner_smul_right, real_inner_self_eq_norm_sq]
+
+private theorem admissible_scaled_norm_sq (d : ℕ) (c : ℝ) (hl : 1 ≤ c * 2) (hu : c * 2 ≤ 2) :
+    Admissible (fun x : Point d ↦ c * ‖x‖ ^ 2) where
+  smooth := by
+    simpa only [smul_eq_mul] using
+      (contDiff_norm_sq ℝ : ContDiff ℝ 2 (fun x : Point d ↦ ‖x‖ ^ 2)).const_smul c
+  value_zero := by simp
+  gradient_zero := by rw [gradient_scaled_norm_sq, smul_zero]
+  hessian_bounds x v := by
+    rw [hessian_scaled_norm_sq]
+    have hnorm : 0 ≤ ‖v‖ ^ 2 := sq_nonneg _
+    exact ⟨by simpa only [one_mul] using mul_le_mul_of_nonneg_right hl hnorm,
+      mul_le_mul_of_nonneg_right hu hnorm⟩
+
+-- The inclusive lower and upper bounds are attained in every dimension.
+example (d : ℕ) : Admissible (fun x : Point d ↦ ‖x‖ ^ 2 / 2) := by
+  simpa only [div_eq_inv_mul, mul_one] using
+    admissible_scaled_norm_sq d (1 / 2) (by norm_num) (by norm_num)
+
+example (d : ℕ) : Admissible (fun x : Point d ↦ ‖x‖ ^ 2) := by
+  simpa only [one_mul] using admissible_scaled_norm_sq d 1 (by norm_num) (by norm_num)
+
+-- With Hessian (1/2)I, the lower bound fails in a nonzero direction.
+example : ¬ Admissible (fun x : Point 1 ↦ ‖x‖ ^ 2 / 4) := by
+  intro hV
+  have hScaled : Admissible (fun x : Point 1 ↦ (1 / 4 : ℝ) * ‖x‖ ^ 2) := by
+    simpa only [div_eq_inv_mul, mul_one] using hV
+  have he : e ≠ 0 := by
+    intro h
+    have hcoord := coord_on_line 1
+    simp [h] at hcoord
+  have hnorm : 0 < ‖e‖ ^ 2 := pow_pos (norm_pos_iff.mpr he) 2
+  have hLower := (hScaled.hessian_bounds 0 e).1
+  rw [hessian_scaled_norm_sq] at hLower
+  have hSmall : (1 / 4 : ℝ) * 2 < 1 := by norm_num
+  exact (not_le_of_gt ((mul_lt_iff_lt_one_left hnorm).2 hSmall)) hLower
+
 -- In dimension zero the Hessian condition is vacuous and volume has mass one.
 private theorem zeroDimAdmissible : Admissible (fun _ : Point 0 ↦ (0 : ℝ)) where
   smooth := contDiff_const
@@ -149,9 +217,10 @@ private theorem zeroDimAdmissible : Admissible (fun _ : Point 0 ↦ (0 : ℝ)) w
 example : IsProbabilityMeasure (gibbsMeasure (fun _ : Point 0 ↦ 0)) :=
   zeroDimAdmissible.isProbabilityMeasure_gibbsMeasure
 
-example : partition (fun _ : Point 0 ↦ 0) = 1 := by
-  rw [partition_eq, volume_euclideanSpace_eq_dirac]
-  simp [gibbsDensity_eq]
+example : gibbsMeasure (fun _ : Point 0 ↦ 0) = Measure.dirac 0 := by
+  change (volume : Measure (Point 0)).tilted (fun _ ↦ -(0 : ℝ)) = _
+  rw [volume_euclideanSpace_eq_dirac]
+  exact tilted_const _ _
 
 example {d : ℕ} {V : Point d → ℝ} (hV : Admissible V) :
     IsProbabilityMeasure (gibbsMeasure V) := hV.isProbabilityMeasure_gibbsMeasure
