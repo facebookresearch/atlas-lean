@@ -131,4 +131,24 @@ example : modelLevel.coarseMatrix = (1 / 4 : ℝ) • !![2, -1; -1, 2] := by
     norm_num [TwoGridLevel.coarseMatrix, modelLevel, fullWeighting1D, linearProlongation1D,
       Matrix.mul_apply, Fin.sum_univ_succ]
 
+-- Unit determinant is enough for the exact bottom-level solve over the integers.
+example : let A : Matrix (Fin 1) (Fin 1) ℤ := !![-1]
+    let hA : IsUnit A.det := by
+      rw [Matrix.det_fin_one]
+      norm_num [A]
+    (MultigridHierarchy.base A hA).vCycle ![6] ![99] = ![-6] := by
+  dsimp only
+  let A : Matrix (Fin 1) (Fin 1) ℤ := !![-1]
+  have hA : IsUnit A.det := by
+    rw [Matrix.det_fin_one]
+    norm_num [A]
+  let u := (MultigridHierarchy.base A hA).vCycle ![6] ![99]
+  have he := MultigridHierarchy.base_mulVec_vCycle A hA ![6] ![99]
+  have h₀ := congrFun he (0 : Fin 1)
+  change (A *ᵥ u) (0 : Fin 1) = 6 at h₀
+  funext i
+  fin_cases i
+  change u 0 = -6
+  simpa [A, Matrix.mulVec, dotProduct, Fin.sum_univ_succ] using congrArg Neg.neg h₀
+
 end Matrix
