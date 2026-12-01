@@ -2,7 +2,7 @@
 
 A neural code is convex if convex open sets realize it, and a good-cover code if open sets, possibly empty, whose nonempty intersections are all contractible realize it.
 
-Let $\mathcal{C}$ be a [neural code](neural-codes-and-their-realizations.md) on $n$ neurons. Then $\mathcal{C}$ is *convex* if it is realized by a collection of [convex](../../../Geometry/convex-geometry/convex-set.md) open sets in some $\mathbb{R}^d$, and a *good-cover code* if it is realized by a collection $\mathcal{U}$ of open sets, possibly empty, such that every nonempty intersection of sets in $\mathcal{U}$, single sets included, is [contractible](../../../Topology/algebraic-topology/contractibility-and-local-contractibility/contractible-space.md); such a $\mathcal{U}$ is a *good cover*. The sets may be empty because a neuron in no codeword forces $U_i = \emptyset$ in every realization; the source's Definition 2.3 asks for contractible sets, but its proofs check only nonempty intersections (Propositions 3.2 and 3.10).
+Let $\mathcal{C}$ be a [neural code](neural-codes-and-their-realizations.md) on $n$ neurons. Then $\mathcal{C}$ is *convex* if it is realized by a collection of [convex](../../../Geometry/convex-geometry/convex-set.md) open sets in some $\mathbb{R}^d$, and a *good-cover code* if it is realized by a collection $\mathcal{U}$ of open sets, possibly empty, such that every nonempty intersection of sets in $\mathcal{U}$, single sets included, is [contractible](../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md); such a $\mathcal{U}$ is a *good cover*. The sets may be empty because a neuron in no codeword forces $U_i = \emptyset$ in every realization; the source's Definition 2.3 asks for contractible sets, but its proofs check only nonempty intersections (Propositions 3.2 and 3.10).
 
 Convex codes are good-cover codes (Proposition 2.15). The converse fails: a code on five neurons is a good-cover code but not convex (Lienkaemper, Shiu and Woodstock; Proposition 2.16).
 
@@ -10,7 +10,7 @@ Convex codes are good-cover codes (Proposition 2.15). The converse fails: a code
 
 - [Neural codes and their realizations](neural-codes-and-their-realizations.md)
 - [Convex set](../../../Geometry/convex-geometry/convex-set.md)
-- [Contractible space](../../../Topology/algebraic-topology/contractibility-and-local-contractibility/contractible-space.md)
+- [Contractible space](../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md)
 
 ## Proof depends on
 
