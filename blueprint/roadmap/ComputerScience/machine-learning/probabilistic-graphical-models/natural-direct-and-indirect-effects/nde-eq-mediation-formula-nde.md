@@ -18,4 +18,7 @@ and positivity on the support: `P(W = w) > 0` implies `P(X = x*, W = w) > 0`, an
 
 `NDE(x, x*; Y) = ∑_{w,z} [E(g(Y) | x, z, w) - E(g(Y) | x*, z, w)] P(z | x*, w) P(w)`.
 
+Under these positivity conditions, every term with a nonzero factor `P(z | x*, w) P(w)` conditions
+only on events of positive probability, so the formula's convention for events of weight `0` does
+not enter. No premise that `W` is unaffected by the treatment (A-1 of P14, Corollary 1) is needed.
 Neither source states positivity.
