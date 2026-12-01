@@ -3,7 +3,7 @@
 (Kurtz 1972; Ethier–Kurtz 1986, ch. 11, §2.)
 
 Let $(\Omega, P)$ be a probability space, $G$ a
-[chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with finite
+[chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with finite
 species set $S$ and finite reaction set $\rho$, and $\kappa \in \mathbb{R}^\rho$ nonnegative rate
 constants. For each natural number $N$ and each reaction $r$ let $Y_{N,r}$ be a unit-rate
 [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md) on
@@ -19,7 +19,7 @@ Let $x \colon \mathbb{R} \to \mathbb{R}^S$ solve the deterministic mass-action s
 every $t \ge 0$, with a two-sided derivative also at $t = 0$, where
 $f(u) = \sum_r \kappa_r \bigl(\prod_s u_s^{\mathrm{src}(r)_s}\bigr) \zeta_r$, with
 $\zeta_r = \mathrm{prod}(r) - \mathrm{src}(r)$, is the
-[mass-action vector field](../../../Dynamics/smooth-dynamics/mass-action-field.md). Write
+[mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md). Write
 $D_N(t) = \|X_N(t)/N - x(t)\|_1$ for the [deviation](deviation.md), and suppose that
 $P(D_N(0) \ge \delta) \to 0$ as $N \to \infty$ for every $\delta > 0$. Then for every real $T$ and
 every $\varepsilon > 0$,
