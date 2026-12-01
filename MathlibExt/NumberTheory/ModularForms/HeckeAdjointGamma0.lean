@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.NumberTheory.ModularForms.PeterssonPositive
+public import MathlibExt.NumberTheory.ModularForms.PeterssonSesquilinear
 public import MathlibExt.NumberTheory.ModularForms.PeterssonSlashMove
 
 /-!
@@ -42,10 +42,6 @@ private lemma glZ_congr {A B : Matrix (Fin 2) (Fin 2) ℤ} (e : A = B) (hA : A.d
 private lemma det_coe_ne_zero (γ : SL(2, ℤ)) : (γ : Matrix (Fin 2) (Fin 2) ℤ).det ≠ 0 := by
   simp
 
-private lemma slash_mapGL_eq (f : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
-    ⇑f ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ γ = ⇑f :=
-  SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hγ)
-
 private lemma neg_one_mem_Gamma0' : (-1 : SL(2, ℤ)) ∈ Gamma0 N :=
   Gamma0_mem.2 (by simp)
 
@@ -53,7 +49,8 @@ private lemma neg_one_mem_H :
     (-1 : SL(2, ℤ)) ∈ Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne :=
   ⟨neg_one_mem_Gamma0', Subgroup.neg_one_mem_adjoinNegOne _⟩
 
--- `petersson 2 (f ∣ b) g` is integrable on every fundamental set, for `det b > 0`.
+-- `petersson 2 (f ∣ b) g` is integrable on the fundamental set of every finite-index subgroup
+-- `K ≤ SL(2, ℤ)`, for `det b > 0`.
 private lemma intL [NeZero N] (f g : CuspForm (Gamma0 N) 2) {b : GL (Fin 2) ℝ}
     (h : (0 : ℝ) < (GeneralLinearGroup.det b : ℝ)) (K : Subgroup SL(2, ℤ)) [K.FiniteIndex] :
     IntegrableOn (UpperHalfPlane.petersson 2 (⇑f ∣[(2 : ℤ)] b) ⇑g) (gammaFundamentalSet K) := by
@@ -121,7 +118,8 @@ private lemma slash_adjugate_upperInt (g : CuspForm (Gamma0 N) 2) (j : ℕ) :
   rw [glZ_congr (adjugate_fin_two_of_one_zero_eq_mul (p : ℤ) (j : ℤ)) _ hTD,
     map_intMatrixToGL_mul (det_coe_ne_zero T)
     (det_ne_zero hp (det_diagInt p)), map_intMatrixToGL_coe_eq_mapGL T (det_coe_ne_zero T),
-    SlashAction.slash_mul, slash_mapGL_eq g hT]
+    SlashAction.slash_mul, SlashInvariantFormClass.slash_action_eq g _
+      (Subgroup.mem_map_of_mem _ hT)]
 
 -- **The two remaining integrals agree.** `∫_{D_H} petersson f (g ∣ diag(1, p)) =
 -- ∫_{D_H} petersson f (g ∣ diag(p, 1))`, from `diag(p, 1) γ' = γ diag(1, p)` with
@@ -162,7 +160,8 @@ private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
       ← map_intMatrixToGL_mul _ _ hDγ', ← map_intMatrixToGL_mul _ _ hγΔ]
     exact glZ_congr e hDγ' hγΔ
   have hslash : ⇑g ∣[(2 : ℤ)] Δ = (⇑g ∣[(2 : ℤ)] D) ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ γ' := by
-    rw [← SlashAction.slash_mul, hGL, SlashAction.slash_mul, slash_mapGL_eq g hγ]
+    rw [← SlashAction.slash_mul, hGL, SlashAction.slash_mul,
+      SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hγ)]
   have hdet : (0 : ℝ) < (GeneralLinearGroup.det (SpecialLinearGroup.mapGL ℝ γ') : ℝ) := by
     rw [GeneralLinearGroup.val_det_apply, SpecialLinearGroup.mapGL_coe_matrix,
       (SpecialLinearGroup.map (algebraMap ℤ ℝ) γ').2]
@@ -170,7 +169,8 @@ private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
   have hpt : (fun τ => UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] D)
       (SpecialLinearGroup.mapGL ℝ γ' • τ)) = UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] Δ) := by
     funext τ
-    rw [← petersson_slash_of_det_pos hdet, slash_mapGL_eq f hγ', hslash]
+    rw [← petersson_slash_of_det_pos hdet,
+      SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hγ'), hslash]
   have hN2 : ((CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne).Normal := inferInstance
   have hmem : ∀ γ₀ ∈ H, γ' * γ₀ * γ'⁻¹ ∈ H := fun γ₀ h =>
     ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hγ' h.1) (Subgroup.inv_mem _ hγ'),
@@ -246,11 +246,12 @@ $$\langle T_p f, g \rangle = \langle f, T_p g \rangle$$
 for the Petersson pairing `⟨f, g⟩ = ∫_{Γ₀(N) \ ℍ} conj(f) g y² dμ` (`CuspForm.petersson`) and
 the Hecke operator `T_p f = Σ_{j < p} f ∣₂ !![1, j; 0, p] + f ∣₂ diag(p, 1)` (`CuspForm.heckeTLin`).
 
-The proof follows Milne's level-one argument, adapted to `Γ₀(N)`. On the fundamental set of
-`Γ₀(N) ⊓ ±Γ(p²)`, each slash moves across the pairing as the slash by the adjugate, via the
-fundamental sets of `Γ₀(N) ⊓ ±Γ(p)` and its conjugate. The adjugates turn
-`⟨T_p f, g⟩` into `p + 1` copies of one integral, and the same holds for `⟨T_p g, f⟩`, whose
-conjugate it is.
+The proof follows Milne's level-one argument, adapted to `Γ₀(N)`. Write `H = Γ₀(N) ⊓ ±Γ(p²)`. On
+the fundamental set of `H`, each slash moves across the pairing as the slash by the adjugate, via
+the fundamental sets of `Γ₀(N) ⊓ ±Γ(p)` and its conjugate. The adjugates turn
+`[Γ₀(N) : H] • ⟨T_p f, g⟩` into `p + 1` copies of one integral over the fundamental set of `H`, and
+`[Γ₀(N) : H] • ⟨T_p g, f⟩` into `p + 1` copies of its conjugate; conjugate symmetry and cancelling
+the nonzero index `[Γ₀(N) : H]` give the identity.
 
 Milne, *Modular Functions and Modular Forms*, v1.31, Lemma 5.22 (p. 76), Theorem 5.23 and
 Lemma 5.24 (p. 77), at level one. -/
@@ -266,8 +267,9 @@ theorem petersson_heckeTLin [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ 
           (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := by
     intro f g
     rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle neg_one_mem_Gamma0'
-      neg_one_mem_H (fun γ hγ τ => petersson_smul_eq_of_slash_eq (slash_mapGL_eq _ hγ)
-        (slash_mapGL_eq g hγ) τ)
+      neg_one_mem_H (fun γ hγ τ => petersson_smul_eq_of_slash_eq
+        (SlashInvariantFormClass.slash_action_eq _ _ (Subgroup.mem_map_of_mem _ hγ))
+        (SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hγ)) τ)
       (petersson_eq_integral_gammaFundamentalSet _ g).1, setIntegral_heckeTLin hp hpN]
   have hconj : starRingEnd ℂ (∫ τ in gammaFundamentalSet H, UpperHalfPlane.petersson 2 ⇑g
       (⇑f ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ) =
