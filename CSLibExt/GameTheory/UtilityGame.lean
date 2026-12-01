@@ -18,10 +18,10 @@ Each player chooses one element from its finite strategy set. Social value is a 
 which elements are chosen, regardless of who chose them or how many players chose each one.
 Dropping a player removes its *choice*, not an element also chosen by another player.
 
-A valid utility game has submodular social value, pays the players no more in total than the
-social value, and pays each player at least its marginal contribution. A basic utility game
-is valid and pays precisely the marginal contribution. Monotonicity of social value is a
-separate condition.
+A valid utility game has submodular social value on the union of all players' action sets,
+pays the players no more in total than the social value, and pays each player at least its
+marginal contribution. A basic utility game is valid and pays precisely the marginal
+contribution. Monotonicity on the same union is a separate condition.
 
 ## References
 
@@ -55,8 +55,15 @@ variable {ι A : Type*} (G : UtilityGame ι A)
 /-- A profile chooses one available element for each player. -/
 abbrev Profile := ∀ i, {a : A // a ∈ G.actions i}
 
-/-- The game is monotone if enlarging the set of selected elements never lowers its value. -/
-def IsMonotone : Prop := Monotone G.socialValue
+/-- The ground elements that occur in at least one player's action set. -/
+abbrev Available := {a : A // ∃ i, a ∈ G.actions i}
+
+/-- Social value restricted to finite sets of elements available to at least one player. -/
+def availableValue (s : Finset G.Available) : ℝ :=
+  G.socialValue (s.map ⟨Subtype.val, Subtype.val_injective⟩)
+
+/-- A game is monotone if social value never falls when a set of available elements grows. -/
+def IsMonotone : Prop := Monotone G.availableValue
 
 variable [Fintype ι] [DecidableEq A]
 
@@ -85,11 +92,11 @@ def chosenWithout (s : G.Profile) (i : ι) : Finset A :=
 def marginalValue (s : G.Profile) (i : ι) : ℝ :=
   G.profileValue s - G.socialValue (G.chosenWithout s i)
 
-/-- A valid game has diminishing returns, bounds total payoffs by social value, and gives
-players at least their marginal contributions at every profile. -/
+/-- A valid game has diminishing returns on available elements, bounds total payoffs by
+social value, and gives players at least their marginal contributions at every profile. -/
 structure IsValid : Prop where
-  /-- Social value has diminishing returns. -/
-  submodular : Cslib.Algorithms.Lean.MaxNTimesCoverage.IsSubmodular G.socialValue
+  /-- Social value has diminishing returns on the union of the players' action sets. -/
+  submodular : Cslib.Algorithms.Lean.MaxNTimesCoverage.IsSubmodular G.availableValue
   /-- The total payoff is at most the profile's social value. -/
   sum_payoff_le (s : G.Profile) : ∑ i, G.toStrategicGame.payoff i s ≤ G.profileValue s
   /-- Every player's payoff is at least the value it adds. -/

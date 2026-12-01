@@ -102,8 +102,13 @@ private noncomputable def complementarity : UtilityGame Bool Bool :=
 
 example : ¬complementarity.IsValid := by
   intro h
-  have hs := h.submodular ∅ {false} true (empty_subset _) (by simp)
-  norm_num [complementarity, constantPayoffGame] at hs
+  let a : complementarity.Available := ⟨false, ⟨false, mem_univ _⟩⟩
+  let b : complementarity.Available := ⟨true, ⟨false, mem_univ _⟩⟩
+  have ab : b ≠ a := by
+    intro e
+    exact Bool.noConfusion (congrArg Subtype.val e)
+  have hs := h.submodular ∅ {a} b (empty_subset _) (by simpa using ab)
+  norm_num [UtilityGame.availableValue, complementarity, constantPayoffGame, a, b] at hs
 
 example : (fixed 0).IsBasic := by
   refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
@@ -120,5 +125,67 @@ example : (fixed 0).IsBasic := by
     norm_num
 
 example : (fixed 1).IsMonotone := fun _ _ _ => le_rfl
+
+private noncomputable def restrictedValue (S : Finset (Fin 3)) : ℝ :=
+  if 2 ∈ S then (if 1 ∈ S then 1 else -1) else 0
+
+private noncomputable def restrictedGame : UtilityGame Unit (Fin 3) where
+  actions := fun _ => {0, 1}
+  toStrategicGame := {
+    payoff := fun _ _ => 0
+    strategy_nonempty := fun _ => ⟨⟨0, by simp⟩⟩ }
+  socialValue := restrictedValue
+
+private theorem available_ne_two (a : restrictedGame.Available) : a.val ≠ 2 := by
+  obtain ⟨_i, hi⟩ := a.property
+  change a.val ∈ ({0, 1} : Finset (Fin 3)) at hi
+  intro h
+  rw [h] at hi
+  exact (by decide : (2 : Fin 3) ∉ ({0, 1} : Finset (Fin 3))) hi
+
+private theorem restrictedGame_availableValue (S : Finset restrictedGame.Available) :
+    restrictedGame.availableValue S = 0 := by
+  change restrictedValue (S.map ⟨Subtype.val, Subtype.val_injective⟩) = 0
+  unfold restrictedValue
+  apply ite_eq_right
+  intro h
+  obtain ⟨a, _, ha⟩ := mem_map.mp h
+  exact available_ne_two a ha
+
+private theorem restrictedGame_selected_value (s : restrictedGame.Profile) (T : Finset Unit) :
+    restrictedValue (T.image fun i => (s i).val) = 0 := by
+  unfold restrictedValue
+  apply ite_eq_right
+  intro h
+  obtain ⟨i, _, hi⟩ := mem_image.mp h
+  exact available_ne_two ⟨(s i).val, ⟨i, (s i).property⟩⟩ hi
+
+-- The value is zero on the available ground set but violates both laws on the ambient type.
+example : restrictedGame.IsValid := by
+  constructor
+  · intro S T a _ _
+    simp only [restrictedGame_availableValue, sub_self, le_refl]
+  · intro s
+    change (∑ _i : Unit, (0 : ℝ)) ≤ restrictedValue (univ.image fun i => (s i).val)
+    rw [restrictedGame_selected_value]
+    simp
+  · intro s i
+    change restrictedValue (univ.image fun j => (s j).val) -
+      restrictedValue ((univ.erase i).image fun j => (s j).val) ≤ 0
+    rw [restrictedGame_selected_value, restrictedGame_selected_value, sub_zero]
+
+example : restrictedGame.IsMonotone := by
+  intro S T _
+  simp only [restrictedGame_availableValue, le_refl]
+
+example : ¬Monotone restrictedGame.socialValue := by
+  intro h
+  have hh := h (empty_subset ({2} : Finset (Fin 3)))
+  norm_num [restrictedGame, restrictedValue] at hh
+
+example : ¬Cslib.Algorithms.Lean.MaxNTimesCoverage.IsSubmodular restrictedGame.socialValue := by
+  intro h
+  have hh := h ∅ {1} 2 (empty_subset _) (by decide)
+  norm_num [restrictedGame, restrictedValue] at hh
 
 end UtilityGameTests
