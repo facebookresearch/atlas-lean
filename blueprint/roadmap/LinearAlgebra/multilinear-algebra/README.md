@@ -15,3 +15,8 @@ Multilinear and alternating maps, tensor products of modules and of families of 
 - [The first coordinate of a tensor power](the-first-coordinate-of-a-tensor-power/README.md)
 - [Base change for exterior contraction](contract-left-base-change.md)
 - [Restriction of scalars for alternating maps](restrict-scalars.md)
+- [The determinant pairing on simple wedges](determinant-pairing-on-simple-wedges.md)
+- [Perfectness of the complementary-degree wedge pairing](perfect-wedge-pairing.md)
+- [The Hodge star of a perfect bilinear form](hodge-star-of-a-perfect-bilinear-form.md)
+- [The Euclidean Hodge star in an oriented orthonormal coframe](euclidean-hodge-star-on-covectors.md)
+- [The Hodge star under orthogonal pullback](hodge-star-under-orthogonal-pullback.md)

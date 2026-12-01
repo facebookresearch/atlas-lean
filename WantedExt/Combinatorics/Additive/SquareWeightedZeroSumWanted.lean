@@ -19,6 +19,7 @@ public import Mathlib.Algebra.Squarefree.Basic
 public import MathlibExt.Combinatorics.Additive.WeightedDavenport
 public import MathlibExt.Combinatorics.Additive.SquareSetPrimePowerCount
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
 
 namespace MetaMathlibExt
@@ -37,19 +38,6 @@ $\mathbb{Z}/n\mathbb{Z}$ of integers modulo $n$.
 Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
 Sequences 27 (2024), Article 24.6.6, Introduction. -/
 public def unitSet (n : ℕ) : Set (ZMod n) := {x | IsUnit x}
-
-/-- **Consecutive weighted zero-sum subsequences.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$ and let
-$S = (x_1, \dots, x_k)$ be a sequence in $\mathbb{Z}/n\mathbb{Z}$. Then $S$ has an $A$-weighted
-zero-sum consecutive subsequence if there are indices $1 \le l \le h \le k$ and weights
-$a_l, \dots, a_h \in A$ with $\sum_{i=l}^{h} a_i x_i = 0$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Introduction. -/
-public def HasConsecutiveWeightedZeroSumSubseq {n k : ℕ} (A : Set (ZMod n))
-    (S : Fin k → ZMod n) : Prop :=
-  ∃ J : Finset (Fin k), J.Nonempty ∧
-    (∃ lo hi : ℕ, J = Finset.univ.filter fun i => lo ≤ i.1 ∧ i.1 ≤ hi) ∧
-    ∃ a : Fin k → ZMod n, (∀ i ∈ J, a i ∈ A) ∧ ∑ i ∈ J, a i * S i = 0
 
 /-- **Representatives of a set of residues.** Let $n$ be a natural number and $A$ a subset of
 $\mathbb{Z}_n$. The representatives of $A$ form the finite set of natural numbers $a$ with
@@ -74,30 +62,6 @@ public theorem mem_zmodWeightReps {n : ℕ} {A : Set (ZMod n)} {a : ℕ} :
     a ∈ zmodWeightReps A ↔ a < n ∧ (a : ZMod n) ∈ A := by
   classical
   simp [zmodWeightReps]
-
-/-- **Lengths forcing a consecutive weighted zero sum.** Let $n$ be a natural number and $A$ a
-subset of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. This is the set of positive integers $k$ such
-that every sequence $(x_1, \dots, x_k)$ of elements of $\mathbb{Z}_n$ has a nonempty block of
-consecutive terms $x_i, \dots, x_j$ with weights $a_i, \dots, a_j \in A$ such that
-$a_i x_i + \dots + a_j x_j = 0$. Its least element, or $0$ when it is empty, is the $A$-weighted
-consecutive constant $C_A$ of $\mathbb{Z}_n$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Introduction. -/
-public def weightedConsecutiveDefiningSet (n : ℕ) (A : Set (ZMod n)) : Set ℕ :=
-  {k | 0 < k ∧ ∀ S : Fin k → ZMod n, HasConsecutiveWeightedZeroSumSubseq A S}
-
-/-- **Weighted consecutive zero-sum constant.** Let $n$ be a natural number and $A$ a subset of
-$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. The $A$-weighted consecutive constant $C_A$ of
-$\mathbb{Z}_n$ is the least positive integer $k$ such that every sequence $(x_1, \dots, x_k)$ of
-elements of $\mathbb{Z}_n$ has a nonempty block of consecutive terms $x_i, \dots, x_j$ with
-weights $a_i, \dots, a_j \in A$ such that $a_i x_i + \dots + a_j x_j = 0$; it is $0$ when no
-such $k$ exists.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Introduction. -/
-public noncomputable def weightedConsecutiveConstant (n : ℕ) (A : Set (ZMod n)) : ℕ :=
-  sInf (weightedConsecutiveDefiningSet n A)
 
 /-- **Weighted zero-sum subsequences are monotone in the weight set.** Let
 $A \subseteq B \subseteq \mathbb{Z}/n\mathbb{Z}$ and let $S$ be a finite sequence in
@@ -146,36 +110,6 @@ public theorem_wanted squareSet_primePower_decomposition (p r : ℕ) (hp : p.Pri
     let pieces : Fin (l + 1) → Set (ZMod (p ^ r)) := fun k =>
       ((p : ZMod (p ^ r)) ^ (2 * (k : ℕ))) • unitSquareSet (p ^ r)
     squareSet (p ^ r) = ⋃ k, pieces k ∧ Set.PairwiseDisjoint Set.univ pieces
-
-/-- **Prime-power bound for the square-weighted consecutive constant.** Let $n \ge 2$, let $p$ be a
-prime dividing $n$ and let $r = v_p(n)$ be the exponent of $p$ in $n$. For a natural number $m$,
-write $S(m)$ for the set of nonzero squares in $\mathbb{Z}_m = \mathbb{Z}/m\mathbb{Z}$ and
-$C_{S(m)}$ for the $S(m)$-weighted consecutive constant of $\mathbb{Z}_m$. Then
-$C_{S(n)} \le C_{S(p^r)}$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Corollary 8. -/
-public theorem_wanted weightedConsecutiveConstant_squareSet_le_primePower (n p r : ℕ)
-    (hn : 2 ≤ n) (hp : p.Prime) (hpn : p ∣ n) (hval : n.factorization p = r) :
-    weightedConsecutiveConstant n (squareSet n) ≤
-      weightedConsecutiveConstant (p ^ r) (squareSet (p ^ r))
-
-/-- **Square-weighted zero sums lift from $p$ to odd powers $p^r$.** Let $p \ge 2$ be a natural
-number and $r$ an odd natural number. Write $S(m)$ for the set of nonzero squares in
-$\mathbb{Z}_m$. Let $x_1, \dots, x_k$ be a sequence in $\mathbb{Z}_{p^r}$ whose reduction
-$\bar x_1, \dots, \bar x_k$ modulo $p$ has an $S(p)$-weighted zero sum, that is, there are
-$b_1, \dots, b_k \in S(p)$ with $\sum_i b_i \bar x_i = 0$. Then there are
-$a_1, \dots, a_k \in S(p^r)$ with $\sum_i a_i x_i = 0$.
-
-This is at least as strong as the reading with weights in $U(p)^2$, the squares of units of
-$\mathbb{Z}_p$, because $U(p)^2 \subseteq S(p)$; the two agree for prime $p$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 9. -/
-public theorem_wanted squareWeightedZeroSum_of_reduction_oddPower (p r k : ℕ)
-    (hp : 2 ≤ p) (hr : Odd r) (T : Fin k → ZMod (p ^ r))
-    (hT : HasWeightedZeroSum (squareSet p) (fun i => (ZMod.cast (T i) : ZMod p))) :
-    HasWeightedZeroSum (squareSet (p ^ r)) T
 
 /-- **Three-term sequences without square-weighted zero-sum subsequences.** Let $p$ be a prime and
 $r$ a nonzero even natural number, and write $S(m)$ for the set of nonzero squares in
@@ -482,19 +416,6 @@ public theorem_wanted weightedConsecutiveConstant_squareSet_oddSquare_largePrime
     (hp : p.Prime) (hpSeven : 7 ≤ p) (hdiv : p ^ 4 ∣ n) :
     (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
       weightedConsecutiveConstant n (squareSet n) = 5
-
-/-- **Four unit terms force a unit-square-weighted zero sum modulo a power of 5.** Let $r \ge 1$
-and let $U(5^r)^2$ be the set of squares of units of $\mathbb{Z}/5^r\mathbb{Z}$. If a sequence
-$s_1, \dots, s_k$ in $\mathbb{Z}/5^r\mathbb{Z}$ has at least four terms, at distinct positions,
-that are units, then there are $a_1, \dots, a_k \in U(5^r)^2$ with
-$a_1 s_1 + \dots + a_k s_k = 0$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 36. -/
-public theorem_wanted unitSquareWeightedZeroSum_modFivePower_of_four_units (r k : ℕ)
-    (hr : 0 < r) (S : Fin k → ZMod (5 ^ r))
-    (hunits : ∃ J : Finset (Fin k), 4 ≤ J.card ∧ ∀ i ∈ J, IsUnit (S i)) :
-    HasWeightedZeroSum (unitSquareSet (5 ^ r)) S
 
 /-- **Square-weighted consecutive constant of $5^r$ for even $r \ge 4$ is at most seven.** Let
 $r \ge 4$ be an even natural number. Write $S(5^r)$ for the set of nonzero squares in
