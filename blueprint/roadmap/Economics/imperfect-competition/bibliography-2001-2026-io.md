@@ -34,7 +34,7 @@ checked against the published article or its accepted manuscript.
 - Paul Heidhues and Botond Kőszegi (2008). "Competition and Price Variation When Consumers Are Loss Averse". *American Economic Review, 98(4), 1245-1268*. <https://doi.org/10.1257/aer.98.4.1245>
 - Michael D. Grubb (2009). "Selling to Overconfident Consumers". *American Economic Review, 99(5), 1770-1807*. <https://doi.org/10.1257/aer.99.5.1770>
 - Michele Piccione and Ran Spiegler (2012). "Price Competition Under Limited Comparability". *The Quarterly Journal of Economics, 127(1), 97-135*. <https://doi.org/10.1093/qje/qjr053>
-- Evgeny Zhelobodko, Sergey Kokovin, Mathieu Parenti and Jacques-François Thisse (2012). "Monopolistic Competition: Beyond the Constant Elasticity of Substitution". *Econometrica, 80(6), 2765-2784*. <https://doi.org/10.3982/ecta9986>
+- Evgeny Zhelobodko, Sergey Kokovin, Mathieu Parenti and Jacques-François Thisse (2012). "Monopolistic Competition: Beyond the Constant Elasticity of Substitution". *Econometrica, 80(6), 2765-2784*. <https://doi.org/10.3982/ecta9986> Stated here: [Monopolistic competition with additive preferences](monopolistic-competition/additive-preferences/monopolistic-competition-with-additive-preferences.md); [Markup equals the relative love for variety](monopolistic-competition/additive-preferences/markup-equals-relative-love-for-variety.md).
 - Xavier Gabaix, David Laibson, Deyuan Li, Hongyi Li, Sidney Resnick and Casper G. de Vries (2016). "The impact of competition on prices with numerous firms". *Journal of Economic Theory, 165(None), 1-24*. <https://doi.org/10.1016/j.jet.2016.04.001>
 - Jidong Zhou (2017). "Competitive Bundling". *Econometrica, 85(1), 145-172*. <https://doi.org/10.3982/ecta14251>
 
