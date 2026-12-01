@@ -16,23 +16,12 @@ public import Mathlib.Tactic.Ring
 public import MathlibExt.NumberTheory.GenLeonardo
 public import WantedExt.NumberTheory.LeonardoPWanted
 public import MathlibExt.NumberTheory.GenLeonardoGenLeonardoBinomialAlternating
+public import MathlibExt.NumberTheory.GenLeonardoEqLeonardoPKOne
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Generalized Leonardo numbers as Leonardo $p$-numbers with $p = 1$.** For all natural numbers
-$k$ and $n$, the generalized Leonardo number $L_{k,n}$ equals the generalized Leonardo $p$-number
-$\mathcal{L}_{1,k}(n)$; both sequences start with $1, 1$ and satisfy the recurrence
-$a_{n+2} = a_{n+1} + a_n + k$.
-
-Source: Kuhapatanakul, *Note on the Generalized Leonardo Numbers*,
-Fibonacci Quarterly 62.3 (2024), introduction; Kusrini, Putra, and
-Kuhapatanakul, *On Generalized Leonardo p-Numbers*, Journal of
-Integer Sequences 27 (2024), Article 24.4.6. -/
-public theorem_wanted genLeonardo_eq_leonardoPK_one (k n : ℕ) :
-    genLeonardo (k : ℤ) n
-      = MathlibExt.NumberTheory.LeonardoPWanted.leonardoPK 1 k n
 
 /-- **Product of a generalized Leonardo number and its dual.** Let $k$ be an integer, and let
 $L_{k,n}$ and $M_{k,n}$ denote the generalized Leonardo numbers and the dual generalized Leonardo
