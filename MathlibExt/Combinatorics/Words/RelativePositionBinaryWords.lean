@@ -401,8 +401,8 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, T
 (`jis-2025-25.1.5-thm-70`). -/
 public theorem relativePosition_self_coding_iff_thueMorse {w : ℕ → Bool}
     (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
-    (∀ n, 1 ≤ n → relativePosition w n = if w (n - 1) then 1 else -1) ↔
-      w = (fun i => !thueMorse i) := by
+    (∀ n, 1 ≤ n → relativePosition w n = if w (n - 1) then 1 else -1) ↔ w = (fun i => !thueMorse i)
+    := by
   constructor
   · intro h
     have hd := dimers_of_unit_relativePosition hw fun k => by
