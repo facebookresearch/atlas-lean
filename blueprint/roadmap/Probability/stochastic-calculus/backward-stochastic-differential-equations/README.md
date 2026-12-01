@@ -8,6 +8,7 @@ A backward stochastic differential equation $Y_t = \xi + \int_t^T g(s, Y_s, Z_s)
 - [Comparison theorem for one-dimensional BSDEs](bsde-comparison.md)
 - [Existence and uniqueness for BSDEs with Lipschitz generators](bsde-exists-unique.md)
 - [Nonlinear Feynman–Kac formula, classical case](bsde-feynman-kac-of-classical.md)
+- [Numerical schemes for BSDEs](numerical-schemes/README.md)
 
 ## Related topics
 
