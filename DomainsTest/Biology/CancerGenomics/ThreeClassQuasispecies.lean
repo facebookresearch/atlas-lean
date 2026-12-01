@@ -14,7 +14,7 @@ import Domains.Biology.CancerGenomics.ThreeClassQuasispecies
 
 open Matrix Polynomial Domains.Biology.CancerGenomics.ThreeClassQuasispecies
 
-namespace DomainsTest.Biology.CancerGenomics.ThreeClassQuasispeciesTests
+namespace DomainsTest.Biology.CancerGenomics.ThreeClassQuasispecies
 
 local notation "rates" => (![6, 3, 1] : Fin 3 → ℝ)
 local notation "neutral" => (![6, 2, 2] : Fin 3 → ℝ)
@@ -99,4 +99,4 @@ private theorem neutral_interior_spectrum :
   norm_num at polys ⊢
   exact polys
 
-end DomainsTest.Biology.CancerGenomics.ThreeClassQuasispeciesTests
+end DomainsTest.Biology.CancerGenomics.ThreeClassQuasispecies
