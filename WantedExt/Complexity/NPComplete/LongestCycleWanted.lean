@@ -15,6 +15,7 @@ M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), LONGEST CY
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -34,11 +35,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- **Instances of LONGEST CYCLE.** An instance of LONGEST CYCLE is a triple $(n, E, K)$ of a
@@ -84,15 +83,18 @@ noncomputable def longestCycleDec :
   | some i => decide (WellFormed i ∧ LongestCycleFeasible i)
   | none => false
 
-/-- **LONGEST CYCLE is NP-complete.** The decision problem LONGEST CYCLE belongs to NP, and every
-decision problem in NP has a polynomial-time many-one reduction to LONGEST CYCLE.
+/-- **LONGEST CYCLE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted longestCycle_mem_NP :
+    longestCycleDec ∈ Cslib.Complexity.NP
 
-Source: M. R. Garey and D. S. Johnson, *Computers and
+/-- **SAT reduces to LONGEST CYCLE.** The reduction is polynomial-time and preserves the decision
+on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
 Intractability* (1979), LONGEST CYCLE. -/
-public theorem_wanted longestCycle_npComplete :
-    longestCycleDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L longestCycleDec
+public theorem_wanted satDec_polyManyOneRed_longestCycle :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec longestCycleDec
 
 end MetaMathlibExt.Complexity.NPComplete.LongestCycle
