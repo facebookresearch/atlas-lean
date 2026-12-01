@@ -1,0 +1,6 @@
+# Compositional and microbiome data
+
+Models for relative abundances and microbiome counts: proportionality and log-ratio methods for compositional data, zero-inflated count models, and microbial association and correlation estimates.
+
+- [Proportionality on relative gene expression](proportionality-on-relative-gene-expression/README.md)
+- [Zero-inflated Poisson factor model for microbiome read counts](zero-inflated-poisson-factor-model-for-microbiome-counts.md)
