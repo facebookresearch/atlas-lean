@@ -37,6 +37,22 @@ example (ξ : Space 1) (hξ : ‖ξ‖ = 1) : halfWaveSymbol 1 ξ = Complex.exp 
 example (f : Space n → ℂ) (x : Space n) : halfWave 0 f x = fourierInv (fourier f) x := by
   simp [halfWave, multiplier, halfWaveSymbol]
 
+-- Nonzero time checks that the symbol is actually applied to the transformed input.
+example (f : Space n → ℂ) :
+    halfWave 1 f =
+      fourierInv (fun ξ ↦ Complex.exp (-(↑‖ξ‖ * Complex.I)) * fourier f ξ) := by
+  simp [halfWave, multiplier, halfWaveSymbol]
+
+-- A non-unit frequency distinguishes the linear wave phase from a quadratic phase.
+example (ξ : Space 1) (hξ : ‖ξ‖ = 2) :
+    halfWaveSymbol 1 ξ = Complex.exp (-((2 : ℂ) * Complex.I)) := by
+  simp [halfWaveSymbol, hξ]
+
+-- With nonzero frequency and log power one, the square root cannot be dropped.
+example (ξ : Space 1) (hξ : ‖ξ‖ = 2) :
+    logBesselSymbol 0 1 ξ = Real.log (2 + Real.sqrt 5) := by
+  norm_num [logBesselSymbol, besselSymbol, hξ, Real.rpow_one]
+
 example (ξ : Space n) : besselSymbol (-2) ξ = (1 + ‖ξ‖ ^ 2)⁻¹ := by
   have h : 0 ≤ 1 + ‖ξ‖ ^ 2 := add_nonneg zero_le_one (sq_nonneg _)
   rw [besselSymbol, neg_div, div_self two_ne_zero, Real.rpow_neg h, Real.rpow_one]
