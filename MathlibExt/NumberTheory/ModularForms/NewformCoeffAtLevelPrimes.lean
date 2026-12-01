@@ -65,7 +65,7 @@ private lemma scalar_eq_of_smul_eq_smul (hf : IsGamma0Newform f) {c d : ℂ} (h 
   simp only [qCoeff_smul, hf.2.1, mul_one] at h1
   exact h1
 
--- If `p² ∣ N` then `a_p = 0`.
+-- For a prime `p` with `p² ∣ N`, `a_p = 0`.
 theorem qCoeff_eq_zero_of_sq_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
     (h2 : p ^ 2 ∣ N) : qCoeff ⇑f p = 0 := by
   obtain ⟨c, hc⟩ := h2
@@ -82,7 +82,7 @@ theorem qCoeff_eq_zero_of_sq_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prim
   refine hf.scalar_eq_of_smul_eq_smul (DFunLike.coe_injective ?_)
   rw [← key, zero_smul, FunLike.coe_zero]
 
--- For an Atkin–Lehner datum `W` at `p`, `f ∣ W = -a_p f`.
+-- For a prime `p` and an Atkin–Lehner datum `W` at `p`, `f ∣ W = -a_p f`.
 theorem alSlash_eq_neg_smul (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
     (W : AtkinLehnerDatum N p) : alSlash W 2 ⇑f = -qCoeff ⇑f p • ⇑f := by
   have hR0 : W.R ≠ 0 := fun h => NeZero.ne N (by rw [W.hM, h, mul_zero])
@@ -109,7 +109,7 @@ private lemma alSlash_alSlash {p : ℕ} (hp : p.Prime) (W : AtkinLehnerDatum N p
     SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ (alSqSL_mem W)),
     sub_self, zpow_zero, one_smul]
 
--- If `p ∥ N` then `a_p = ±1`, given an Atkin–Lehner datum at `p`.
+-- For a prime `p` with `p ∥ N`, `a_p = ±1`, given an Atkin–Lehner datum at `p`.
 private lemma qCoeff_eq_one_or_eq_neg_one_of_atkinLehnerDatum (hf : IsGamma0Newform f) {p : ℕ}
     (hp : p.Prime) (W : AtkinLehnerDatum N p) : qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1 := by
   have hdet : 0 < (GeneralLinearGroup.det W.alGL : ℝ) := by
@@ -124,22 +124,15 @@ private lemma qCoeff_eq_one_or_eq_neg_one_of_atkinLehnerDatum (hf : IsGamma0Newf
   rw [← mul_self_eq_one_iff, ← neg_mul_neg]
   exact hf.scalar_eq_of_smul_eq_smul h3
 
--- An Atkin–Lehner datum at `p` exists when `p ∥ N`.
-omit [NeZero N] in
-private lemma nonempty_atkinLehnerDatum {p : ℕ} (hp : p.Prime) (hpN : p ∣ N)
-    (h2 : ¬ p ^ 2 ∣ N) : Nonempty (AtkinLehnerDatum N p) := by
-  obtain ⟨R, hR⟩ := hpN
-  have hcop : p.Coprime R := (Nat.Prime.coprime_iff_not_dvd hp).2 fun ⟨c, hc⟩ =>
-    h2 ⟨c, by rw [hR, hc]; ring⟩
-  obtain ⟨u, v, huv⟩ := Nat.Coprime.isCoprime hcop
-  exact ⟨⟨R, hR, u, -v, by linear_combination huv⟩⟩
-
--- If `p ∥ N` then `a_p = ±1`.
+-- For a prime `p` with `p ∥ N`, `a_p = ±1`. A datum at `p` exists by
+-- `ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`, as `p` is prime to `N / p`.
 theorem qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd (hf : IsGamma0Newform f)
     {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) (h2 : ¬ p ^ 2 ∣ N) :
     qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1 :=
   hf.qCoeff_eq_one_or_eq_neg_one_of_atkinLehnerDatum hp
-    (nonempty_atkinLehnerDatum hp hpN h2).some
+    (AtkinLehnerDatum.nonempty_of_dvd_of_coprime hpN
+      ((Nat.Prime.coprime_iff_not_dvd hp).2 fun ⟨c, hc⟩ =>
+        h2 ⟨c, by rw [← Nat.mul_div_cancel' hpN, hc]; ring⟩)).some
 
 /-- **Hecke eigenvalues of a newform at primes dividing the level.** Let `f = ∑ aₙ qⁿ` be a
 normalized newform of weight `2` and level `N`, and let `p` be a prime dividing `N`. If `p² ∣ N`
@@ -162,7 +155,7 @@ theorem qCoeff_of_prime_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime) (h
       (fun h => by rw [h, neg_neg]) (fun h => by rw [h]),
       hf.alSlash_eq_neg_smul hp W, (neg_neg _).symm⟩⟩⟩
 
--- `a_p ∈ {0, 1, -1}` for `p ∣ N`.
+-- `a_p ∈ {0, 1, -1}` for a prime `p ∣ N`.
 private lemma qCoeff_eq_zero_or_one_or_neg_one (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
     (hpN : p ∣ N) : qCoeff ⇑f p = 0 ∨ qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1 := by
   by_cases h2 : p ^ 2 ∣ N

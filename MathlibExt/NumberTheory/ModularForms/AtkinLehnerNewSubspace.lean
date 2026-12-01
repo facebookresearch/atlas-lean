@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerCuspForm
+public import MathlibExt.NumberTheory.ModularForms.NewSubspaceGamma0
 
 /-!
 # Atkin–Lehner operators on the old and new subspaces of `S_k(Γ₀(N))`

@@ -14,7 +14,7 @@ open CongruenceSubgroup ModularForm Matrix
 
 namespace MathlibExtTest.TraceFrickeHeckeU
 
--- `p ∣ M`, `N = pM`: the Fricke-conjugated trace is `U_p`.
+-- For a prime `p ∣ M` and `N = pM`: the Fricke-conjugated trace is `U_p`.
 example {p M N : ℕ} [NeZero N] [NeZero M] (hp : p.Prime) (hNM : N = p * M) (hpM : p ∣ M)
     (f : CuspForm (Gamma0 N) 2) :
     ⇑(CuspForm.trace (Subgroup.map (SpecialLinearGroup.mapGL ℝ) (Gamma0 M))
@@ -22,7 +22,7 @@ example {p M N : ℕ} [NeZero N] [NeZero M] (hp : p.Prime) (hNM : N = p * M) (hp
       ⇑(CuspForm.heckeULin 2 (Dvd.intro M hNM.symm) f) :=
   CuspForm.trace_fricke_slash_frickeGL_of_sq_dvd hp hNM hpM f
 
--- `p ∤ M`: it is `U_p` plus the Atkin–Lehner slash.
+-- For a prime `p ∤ M`, with an Atkin–Lehner datum: it is `U_p` plus the Atkin–Lehner slash.
 example {p N : ℕ} [NeZero N] (hp : p.Prime) (W : AtkinLehnerDatum N p) [NeZero W.R]
     (f : CuspForm (Gamma0 N) 2) :
     ⇑(CuspForm.trace (Subgroup.map (SpecialLinearGroup.mapGL ℝ) (Gamma0 W.R))
