@@ -1,6 +1,6 @@
 # Regret of HOO
 
-Let $(P_{h,i})$ be a [tree of coverings](tree-of-coverings.md) of a measurable space $\mathcal X$, $\nu_1 > 0$ and
+Let $(P_{h,i})$ be a [tree of coverings](trees-of-coverings/tree-of-coverings.md) of a measurable space $\mathcal X$, $\nu_1 > 0$ and
 $0 < \rho < 1$, and let $\ell$ be a [dissimilarity](dissimilarity.md) on $\mathcal X$ such that the regions
 [shrink geometrically](geometrically-shrinking-regions.md) with constants $\nu_1$, $\rho$ and some $\nu_2 > 0$. Let
 $\nu$ be a Markov kernel from $\mathcal X$ to $[0, 1]$ whose mean-payoff function $f$ is
@@ -76,7 +76,7 @@ $I_{h-1}$ of their two children (the cardinality of a union of two finite sets, 
 
 ## Depends on
 
-- [Tree of coverings](tree-of-coverings.md)
+- [Tree of coverings](trees-of-coverings/tree-of-coverings.md)
 - [Dissimilarity](dissimilarity.md)
 - [Geometrically shrinking regions](geometrically-shrinking-regions.md)
 - [Noisy evaluations](noisy-evaluations.md)
@@ -95,9 +95,10 @@ $I_{h-1}$ of their two children (the cardinality of a union of two finite sets, 
 - [Regions of small suboptimality](regions-of-small-suboptimality.md)
 - [Plays below a suboptimal node by HOO](plays-below-a-suboptimal-node-by-hoo.md)
 - [Packing number](packing-number.md)
-- [Descendants of a node in a tree of coverings](descendants-of-a-node.md)
-- [The region of a descendant lies in the region of the node](regions-of-descendants.md)
-- [The regions of each depth cover the space](regions-of-each-depth-cover-the-space.md)
+- [Descendants of a node in a tree of coverings](trees-of-coverings/descendants-of-a-node.md)
+- [The region of a descendant lies in the region of the node](trees-of-coverings/regions-of-descendants.md)
+- [Descendants of a node through its children](trees-of-coverings/descendants-through-children.md)
+- [The regions of each depth cover the space](trees-of-coverings/regions-of-each-depth-cover-the-space.md)
 - [Open ball of a dissimilarity](open-ball-of-a-dissimilarity.md)
 - [An open ball of a dissimilarity contains its center](open-ball-of-a-dissimilarity-contains-its-center.md)
 - [The mean-payoff function is measurable with values in the unit interval](mean-payoff-function-is-measurable.md)
