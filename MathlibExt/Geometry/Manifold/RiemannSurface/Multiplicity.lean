@@ -207,7 +207,8 @@ private lemma analyticOrderAt_chart_eq {e₁ e₂ : OpenPartialHomeomorph X ℂ}
 /-- **Chart independence of the multiplicity.** Let `f` be holomorphic at every point near `p`.
 For any charts `e` of the maximal atlas of `X` with `p ∈ e.source` and `e'` of the maximal atlas of
 `Y` with `f p ∈ e'.source`, `multiplicityAt f p` is the order of vanishing at `e p` of
-`z ↦ G z - G (e p)`, where `G = e' ∘ f ∘ e.symm`. -/
+`z ↦ G z - G (e p)`, where `G = e' ∘ f ∘ e.symm`, converted to a natural number by `ENat.toNat`.
+In particular, when `f` is constant near `p` this order is `⊤` and the multiplicity is `0`. -/
 theorem multiplicityAt_eq_toNat_analyticOrderAt (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 X)
     (he' : e' ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Y) (hp : p ∈ e.source) (hfp : f p ∈ e'.source)
     (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :

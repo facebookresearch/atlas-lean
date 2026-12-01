@@ -98,6 +98,27 @@ example : multiplicityAt (fun z : ℂ ↦ z ^ 2) 0 = 2 := by
     Eventually.of_forall fun z ↦ by simp [e, Homeomorph.addRight_symm]; ring⟩]
   rfl
 
+-- A constant map: in any chart the order of vanishing of `z ↦ G z - G (e p)` is `⊤`, and the
+-- multiplicity, its `toNat`, is `0`; computed here in the translation chart.
+example (c : ℂ) :
+    analyticOrderAt (fun z ↦ ((Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph ∘
+        (fun _ : ℂ ↦ c) ∘ (Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph.symm) z -
+      ((Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph ∘ (fun _ : ℂ ↦ c) ∘
+        (Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph.symm)
+          ((Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph 0))
+      ((Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph 0) = ⊤ ∧
+    multiplicityAt (fun _ : ℂ ↦ c) 0 = 0 := by
+  set e := (Homeomorph.addRight (1 : ℂ)).toOpenPartialHomeomorph
+  have htop : analyticOrderAt (fun z ↦ (e ∘ (fun _ : ℂ ↦ c) ∘ e.symm) z -
+      (e ∘ (fun _ : ℂ ↦ c) ∘ e.symm) (e 0)) (e 0) = ⊤ := by
+    simp only [Function.comp_apply, sub_self]
+    exact analyticOrderAt_eq_top.mpr (Eventually.of_forall fun _ ↦ rfl)
+  refine ⟨htop, ?_⟩
+  rw [multiplicityAt_eq_toNat_analyticOrderAt addRight_mem_maximalAtlas addRight_mem_maximalAtlas
+    (e := e) (e' := e) (by simp [e]) (by simp [e])
+    (Eventually.of_forall fun _ ↦ mdifferentiableAt_const), htop]
+  rfl
+
 -- The local normal form of `z ↦ z ^ 2` at `0`.
 example : ∃ u : ℂ → ℂ, ∃ s : Set ℂ, IsOpen s ∧ chartAt ℂ (0 : ℂ) 0 ∈ s ∧
     u (chartAt ℂ (0 : ℂ) 0) = 0 ∧
