@@ -108,7 +108,10 @@ def WellFormed (i : IteratedWeakDominanceInstance) : Prop :=
     (if i.2.2.2.1 then i.2.2.2.2 < i.2.1 else i.2.2.2.2 < i.1)
 
 /-- Some sequence of iterated weak dominance steps, starting from the whole game, reaches a
-state in which the distinguished strategy has been eliminated. -/
+state in which the distinguished strategy has been eliminated: no surviving strategy of its
+player has its index. When that index is not a strategy of its player (at least `m` for the row
+player, at least `n` for the column player), the empty sequence qualifies, so the condition
+holds vacuously. -/
 def IteratedWeakDominanceFeasible (i : IteratedWeakDominanceInstance) : Prop :=
   ∃ S, Relation.ReflTransGen (EliminationStep i) (Finset.univ, Finset.univ) S ∧
     if i.2.2.2.1 then ∀ c ∈ S.2, (c : ℕ) ≠ i.2.2.2.2 else ∀ r ∈ S.1, (r : ℕ) ≠ i.2.2.2.2
