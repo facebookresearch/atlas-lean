@@ -10,6 +10,7 @@ module
 
 import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
+import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 
 open MetaMathlibExt
 

@@ -27,6 +27,7 @@ public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Computability.Ackermann
 public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 
+public import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 namespace MetaMathlibExt
 
 @[expose] public section
