@@ -23,6 +23,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryFloorUpper
+public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionPrimitiveRoot
 
 /-!
 # Irreducibility of polynomials with coefficients in an arithmetic progression
@@ -68,21 +69,6 @@ public theorem_wanted arithProgPoly_four_not_mul_quadratics {a d : ℕ} (hd : 0 
     ¬ ∃ g h : ℤ[X], g.natDegree = 2 ∧ h.natDegree = 2 ∧
       ∑ i ∈ Finset.range 5, C ((a : ℤ) + i * d) * X ^ (4 - i) = g * h
 
-/-- **Irreducibility when $d$ has a primitive-root prime factor.** Let $m \ge 2$ with $m + 1$
-prime, and let $a$, $d$ be coprime positive integers. Suppose $d$ has a prime divisor $p$ that is
-not divisible by $m + 1$ and whose residue modulo $m + 1$ has multiplicative order $m$ (that is,
-$p$ is a primitive root modulo $m + 1$). Then the polynomial
-$a x^m + (a + d) x^{m-1} + \cdots + (a + (m - 1)d) x + (a + md)$ is irreducible in
-$\mathbb{Z}[x]$.
-
-Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
-Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Proposition 6
-(`integers-2026-A92-prop-6`). -/
-public theorem_wanted arithProgPoly_irreducible_of_primitiveRoot {m a d p : ℕ} (hm : 2 ≤ m)
-    (hprime : (m + 1).Prime) (ha : 0 < a) (hd : 0 < d) (hcop : Nat.Coprime a d)
-    (hp : p.Prime) (hpd : p ∣ d) (hpm : ¬ (m + 1) ∣ p)
-    (hroot : orderOf (p : ZMod (m + 1)) = m) :
-    Irreducible (∑ i ∈ Finset.range (m + 1), C ((a : ℤ) + i * d) * X ^ (m - i))
 
 
 /-- **Exact floor at a power of the auxiliary root (single exponent).** Let $m \ge 2$, let $a$,

@@ -197,9 +197,9 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
    Pull request runs of Blueprint Pages never save the Mathlib graph; a run on
    main does, and later pull request runs restore what it saved. The cache key
    includes the pins, so after a bump every Blueprint Pages run builds the
-   graph again until a run on main has saved it. Without a dispatch, that is
-   the daily build at 03:17 UTC. Like the daily build, a dispatched run on main
-   also publishes the site when Pages publishing is enabled.
+   graph again until a run on main has saved it. Without a dispatch, the next
+   scheduled run is at 03:17, 09:17, 15:17 or 21:17 UTC. Both scheduled and
+   dispatched runs on main publish the site when Pages publishing is enabled.
 
    The queue removes any pull request whose merge group fails on the new
    toolchain, and its timeline says why. Its author merges main, fixes it, and
