@@ -24,5 +24,3 @@
 - [Trap spaces and motif-avoidant attractors](trap-spaces-and-motif-avoidant-attractors/README.md)
 - [Three stage model of protein production](three-stage-model-of-protein-production/README.md)
 - [Time-series model rejection for regulatory networks](time-series-model-rejection-for-regulatory-networks/README.md)
-- [Asynchronous Boolean network dynamics](asynchronous-boolean-network-dynamics/README.md)
-- [Random circuit perturbation](random-circuit-perturbation/README.md)
