@@ -26,6 +26,15 @@ The form `f ∣ W_Q` is new (`CuspForm.atkinLehner_mem_newSubmoduleGamma0`) and 
 As `W_Q` is an involution in weight two (`CuspForm.atkinLehner_atkinLehner`) and `a₁(f) = 1`,
 `c² = 1`. This is the argument of `CuspForm.IsGamma0Newform.exists_fricke_eq_neg_smul` for a general
 exact divisor `Q`.
+
+## References
+
+* C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
+  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, p. 112, `f ∣ W_Q = ±f` for the
+  normalized weight-two newform `f` on `Γ₀(N)` of p. 110 and every `Q ∣ N` with
+  `gcd(Q, N/Q) = 1`; p. 114, the matrix of `W_Q`, of determinant `Q`.
+* M. Corato Zanarella, *Atkin-Lehner Theory* (2018), Theorem 3.6 (multiplicity one, the step from
+  equal Hecke eigenvalues to a multiple of `f`), for `Γ₁(N)`.
 -/
 
 @[expose] public section
