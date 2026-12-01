@@ -60,8 +60,8 @@ def RecType.Graph.sameLabels {L α β : Type} [DecidableEq L] (branches : List (
   branches.all (fun entry => (List.lookup entry.1 branches').isSome) &&
     branches'.all (fun entry => (List.lookup entry.1 branches).isSome)
 
-/-- Successor pairs of two labelled successor lists: for each entry of the first list whose
-label occurs in the second, one pair with the first matching entry of the second. -/
+/-- Successor pairs of two labelled successor lists: for each left entry whose label
+occurs on the right, emit the pair of first values for that label in the two lists. -/
 def RecType.Graph.labelPairs {L α β : Type} [DecidableEq L] (branches : List (L × α))
     (branches' : List (L × β)) : List (α × β) :=
   branches.filterMap fun entry =>
@@ -359,8 +359,8 @@ def RecType.leadingMus {A C L : Type} : RecType A C L → Nat
   | _ => 0
 
 /-- Head normal form: unfold once per leading binder. The bound is structural (the number of
-leading binders of the presentation), not a chosen fuel. It exposes a head only for closed
-guarded input (`hnf_ne_mu`, `hnf_ne_var`). -/
+leading binders of the presentation), not a chosen fuel. On closed guarded input it exposes
+an `end`, action or choice head (`hnf_ne_mu`, `hnf_ne_var`). -/
 def RecType.hnf {A C L : Type} (G : RecType A C L) : RecType A C L :=
   RecType.unfold^[G.leadingMus] G
 
@@ -802,8 +802,9 @@ def RecType.TreeEq {A C L : Type} [DecidableEq L] :
     RecType A C L → RecType A C L → Prop :=
   _root_.Cslib.LTS.HomBisimilarity RecType.obsLTS
 
-/-- Exact correspondence of two heads for a relation on continuations: same constructor and
-head; equal label sets, compared as sets; related continuations for every label. -/
+/-- Exact correspondence of two heads for a relation on continuations: `end` matches
+`end`; actions need equal heads and `R`-related continuations; choices need equal heads
+and label sets, with `R` on the two first-match continuations for each label. -/
 inductive RecType.HeadMatch {A C L : Type} [DecidableEq L]
     (R : RecType A C L → RecType A C L → Prop) :
     RecType A C L → RecType A C L → Prop where
@@ -2158,9 +2159,9 @@ def RecType.Graph.explore {A C L : Type} [DecidableEq A] [DecidableEq C]
 /-- Decision procedure for `TreeEq` on closed guarded recursive types
 (`treeEqB_iff`); it checks neither closedness, guardedness nor label validity. It explores
 the pairs of graph nodes reachable from the two roots, starting with no pair marked checked.
-The exploration bound is derived from the two graph sizes: each pair is checked once and
-pushes at most one successor pair per branch entry of the first node (a repeated label can
-push a duplicate pair). -/
+The exploration bound is derived from the two graph sizes: each pair is checked once.
+Matching actions push one continuation pair; matching choices push one pair per branch
+entry of the first resolved choice head; matched completions push none. -/
 def RecType.treeEqB {A C L : Type} [DecidableEq A] [DecidableEq C] [DecidableEq L]
     (G G' : RecType A C L) : Bool :=
   let graph := G.resolve
