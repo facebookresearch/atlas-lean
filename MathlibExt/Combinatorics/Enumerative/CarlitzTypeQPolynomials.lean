@@ -71,17 +71,6 @@ public def IsCarlitzTypeWith (q : ℝ) (T : ℕ → ℝ → ℝ) (a : ℕ → �
   ∀ n x, T n x = ((q - 1) ^ n)⁻¹ *
     ∑ k ∈ range (n + 1), (-1 : ℝ) ^ (n - k) * (n.choose k : ℝ) * a k * q ^ ((k : ℝ) * x)
 
-/-- **A Carlitz-type sequence with prescribed coefficients.** For a real parameter $q$ and
-real coefficients $a_k$, there is a Carlitz-type sequence with those coefficients whose value
-at $x = 0$ in degree $n$ is the signed binomial sum of the coefficients through $n$, multiplied
-by the inverse of $(q - 1)^n$ (with the inverse of zero taken as zero). -/
-public theorem IsCarlitzTypeWith.exists_with_eval_zero (q : ℝ) (a : ℕ → ℝ) :
-    ∃ T, IsCarlitzTypeWith q T a ∧ ∀ n, T n 0 = ((q - 1) ^ n)⁻¹ *
-      ∑ k ∈ range (n + 1), (-1 : ℝ) ^ (n - k) * (n.choose k : ℝ) * a k := by
-  let T (n : ℕ) (x : ℝ) : ℝ := ((q - 1) ^ n)⁻¹ *
-    ∑ k ∈ range (n + 1), (-1 : ℝ) ^ (n - k) * (n.choose k : ℝ) * a k * q ^ ((k : ℝ) * x)
-  exact ⟨T, fun _ _ => rfl, fun n => by simp only [T, mul_zero, Real.rpow_zero, mul_one]⟩
-
 /-- **The zeroth term of a Carlitz-type sequence.** Let $q$ be a real number. If $(T_n)$ is a
 Carlitz-type $q$-polynomial sequence with associated real sequence $(a_k)$, then $T_0(x) = a_0$
 for every real $x$.
