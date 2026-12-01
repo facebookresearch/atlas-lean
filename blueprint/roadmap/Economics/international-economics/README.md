@@ -2,6 +2,7 @@
 
 Trade between countries and the prices that link them: comparative advantage and Ricardian gains from trade, the Stolper–Samuelson theorem, tariffs, and real exchange rates.
 
+- [Chaney's model of trade with heterogeneous firms](chaney-model-of-trade-with-heterogeneous-firms/README.md)
 - [Comparative advantage and heterogeneous firms](comparative-advantage-and-heterogeneous-firms/README.md)
 - [Distributional gains from trade](distributional-gains-from-trade/README.md)
 - [Fréchet frontier of knowledge](frechet-frontier-of-knowledge/README.md)

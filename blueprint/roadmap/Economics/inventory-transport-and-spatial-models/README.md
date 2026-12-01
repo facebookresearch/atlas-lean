@@ -14,3 +14,4 @@ Quantitative models of stocks and of movement in space: inventory dynamics with 
 - [Deterministic yield](deterministic-yield/README.md)
 - [Agglomeration and firm selection in cities](agglomeration-and-firm-selection-in-cities/README.md)
 - [Internal geography and international trade](internal-geography-and-trade/README.md)
+- [Urban structure and growth](urban-structure-and-growth/README.md)
