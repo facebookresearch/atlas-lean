@@ -4,7 +4,7 @@ Because MPR space can be exponentially large and diverse, it is summarized by a 
 
 $$\mathrm{WAD}(\mathcal C) = \frac{\sum_i |C_i|\,\mu_i}{\sum_i |C_i|}, \qquad \mathrm{WAS}(\mathcal C) = \frac{\sum_i |C_i|\,\sigma_i}{\sum_i |C_i|} .$$
 
-**Initialization.** Descend $L$ levels from the sources of the reconciliation graph, branching over every event choice; each level-$L$ partial traversal together with all nodes reachable from its leaves is an initial cluster. The smallest $L$ giving at least the desired number $N$ of clusters is used; at full depth the clusters are single MPRs.
+**Initialization.** Descend $L$ levels from the sources of the reconciliation graph, branching over every event choice; each level-$L$ partial traversal together with all nodes reachable from its leaves is an initial cluster. The smallest $L$ giving at least the desired number of clusters is used; $N$ denotes the number of initial clusters this produces, which may exceed the desired number. At full depth the clusters are single MPRs.
 
 **Agglomeration.** Repeatedly merge the pair of clusters whose union most decreases WAD (or most increases WAS), merging their subgraphs.
 
