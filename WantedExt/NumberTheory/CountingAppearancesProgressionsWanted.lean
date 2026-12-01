@@ -41,6 +41,10 @@ integers for two distinct primes, are in
 The bordered matrix and its determinant, `freeCount`, and the proved
 count of free integers for two distinct primes are in
 `MathlibExt.NumberTheory.CountingAppearancesProgressionsFreeCount`, which this module imports.
+Lemma 6, the count of available integers for three distinct primes
+(`availableCount_three_primes`), is proved in
+`MathlibExt.NumberTheory.CountingAppearancesProgressionsAvailableCountThreePrimes`, which this
+module imports.
 -/
 module
 
@@ -57,6 +61,7 @@ public import MathlibExt.NumberTheory.CountingAppearancesProgressionsFreeCount
 public import MathlibExt.NumberTheory.CountingAppearancesProgressionsAvailableCountDistinctPrimes
 public import MathlibExt.NumberTheory.CountingAppearancesProgressionsOccupiedRecurrence
 public import MathlibExt.NumberTheory.CountingAppearancesProgressionsFreeCountSucc
+public import MathlibExt.NumberTheory.CountingAppearancesProgressionsAvailableCountThreePrimes
 
 set_option autoImplicit false
 
@@ -79,19 +84,5 @@ theorem_wanted onesDiagDet_firstPrimes_recurrence (k : ℕ)
       borderedOnesDiagDet (firstPrimes (k - 1)) +
         ((Nat.nth Nat.Prime (k - 1) : ℤ) - 1) *
           onesDiagDet (firstPrimes (k - 1))
-
-/-- **Available integers for three distinct primes.** Let $p$, $q$, $s$ be pairwise distinct
-primes and let $r_1, r_2, r_3$ be any natural numbers. Call an integer $n$ available if it satisfies
-at most one of the congruences $n \equiv r_1 \pmod p$, $n \equiv r_2 \pmod q$ and
-$n \equiv r_3 \pmod s$. Then the number of available integers $n$ with $1 \le n \le pqs$ equals
-$A_3(p, q, s)$, the determinant of the $3 \times 3$ matrix with diagonal entries $p, q, s$ and all
-other entries $1$.
-
-Source: Florian Pausinger, "Counting Appearances of Integers in
-Sets of Arithmetic Progressions", Lemma 6. -/
-theorem_wanted availableCount_three_primes (p q s : ℕ)
-    (hp : p.Prime) (hq : q.Prime) (hs : s.Prime) (hpq : p ≠ q)
-    (hps : p ≠ s) (hqs : q ≠ s) (r : Fin 3 → ℕ) :
-    (availableCount ![p, q, s] r : ℤ) = onesDiagDet ![p, q, s]
 
 end MathlibExt.NumberTheory.CountingAppearancesProgressionsWanted
