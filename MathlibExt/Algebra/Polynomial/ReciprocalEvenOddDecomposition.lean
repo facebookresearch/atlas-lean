@@ -197,14 +197,15 @@ number $\ell$ such that $h_e$ and $h_o$ are reciprocal, $\ell$ is odd and positi
 $\deg h_e = k$, $\deg h_o = \max(k - \ell, 0)$, $h(x) = h_e(x^2) + x^\ell h_o(x^2)$ and
 $h_e(0)\,h_o(0) \ne 0$.
 
-Since $\ell$ is odd, $h_e(x^2)$ is the even part of $h$, and $h_o(0) \ne 0$ then determines
-$\ell$ and $h_o$; so this amounts to a unique triple $(h_e, h_o, \ell)$.
+The statement gives nested uniqueness. The coefficient argument in fact determines the whole
+triple at once: the even coefficients give $h_e$, the least odd exponent with a nonzero
+coefficient gives $\ell$, and the coefficients at $\ell + 2i$ give those of $h_o$.
 
 Source: Pradipto Banerjee and Amit Kundu, "On an
 Irreducibility Question Concerning Palindromic
 Non-cyclotomic 0,1-Polynomials", INTEGERS 24 (2024),
 Article A71, Lemma 1. -/
-theorem existsUnique_evenOdd_reciprocal_of_irreducible_rat (h : ℤ[X]) (k : ℕ)
+theorem existsUnique_evenOdd_reciprocal (h : ℤ[X]) (k : ℕ)
     (_hirr : Irreducible (h.map (Int.castRingHom ℚ))) (hrec : IsReciprocalPoly h)
     (hdeg : h.natDegree = 2 * k)
     (hnsq : ¬ ∃ g : ℤ[X], h = g.comp (X ^ 2)) :
@@ -214,21 +215,5 @@ theorem existsUnique_evenOdd_reciprocal_of_irreducible_rat (h : ℤ[X]) (k : ℕ
         h = he.comp (X ^ 2) + X ^ l * ho.comp (X ^ 2) ∧
         he.eval 0 * ho.eval 0 ≠ 0 :=
   existsUnique_evenOdd_reciprocal_aux h k hrec hdeg hnsq
-
-/-- The even–odd decomposition for a polynomial irreducible in $\mathbb{Z}[x]$.
-For the version with irreducibility over $\mathbb{Q}$, see
-`existsUnique_evenOdd_reciprocal_of_irreducible_rat`. -/
-theorem existsUnique_evenOdd_reciprocal (h : ℤ[X]) (k : ℕ)
-    (hirr : Irreducible h) (hrec : IsReciprocalPoly h)
-    (hdeg : h.natDegree = 2 * k)
-    (hnsq : ¬ ∃ g : ℤ[X], h = g.comp (X ^ 2)) :
-    ∃! he : ℤ[X], ∃! ho : ℤ[X], ∃! l : ℕ,
-      IsReciprocalPoly he ∧ IsReciprocalPoly ho ∧ Odd l ∧ 0 < l ∧
-        he.natDegree = k ∧ ho.natDegree = k - l ∧
-        h = he.comp (X ^ 2) + X ^ l * ho.comp (X ^ 2) ∧
-        he.eval 0 * ho.eval 0 ≠ 0 := by
-  -- Keep the original named argument for compatibility; the coefficient proof does not need it.
-  have _ := hirr
-  exact existsUnique_evenOdd_reciprocal_aux h k hrec hdeg hnsq
 
 end MathlibExt.Algebra.PalindromicZeroOneWanted

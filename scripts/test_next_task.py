@@ -111,6 +111,7 @@ class Site:
     def __init__(self, tasks: dict | None = None, open_pages=(OPEN_PULLS,), merged: dict | None = None, unindexed=(),
                  moves: dict | None = None) -> None:
         self.pages = {next_task.TASKS: json.dumps(tasks or TASKS).encode()}
+        self.open_pages = open_pages
         for number, rows in enumerate(open_pages, 1):
             self.pages[f"{OPEN}{number}"] = json.dumps(rows).encode()
         self.merged = dict(MERGED_PULLS if merged is None else merged)
@@ -121,12 +122,30 @@ class Site:
         self.searched: list[tuple[str, int, int]] = []
         self.asked: list[list[int]] = []
         self.listings: list[str | None] = []
+        self.open_listings: list[str | None] = []
+
+    @classmethod
+    def pull_page(cls, rows: list[dict], more: bool, cursor: str | None) -> bytes:
+        return json.dumps({"data": {"repository": {"pullRequests": {
+            "pageInfo": {"endCursor": cursor, "hasNextPage": more}, "nodes": [cls.graphql(row) for row in rows],
+        }}}}).encode()
+
+    def open_listing(self, sent: dict) -> bytes:
+        variables, query = sent["variables"], sent["query"]
+        assert (variables["owner"], variables["name"]) == ("facebookresearch", "atlas-lean")
+        assert "orderBy: {field: CREATED_AT, direction: ASC}" in query and "baseRefName:" not in query
+        after = variables["after"]
+        self.open_listings.append(after)
+        at = int(after) if after is not None else 0
+        return self.pull_page(self.open_pages[at], at + 1 < len(self.open_pages), str(at + 1))
 
     def __call__(self, url: str, token: str | None = None, media: str | None = None,
                  data: bytes | None = None) -> bytes:
         self.read.append((url, token))
         if url == next_task.GRAPHQL:
             sent = json.loads(data)
+            if "pullRequests(states: [OPEN]" in sent["query"]:
+                return self.open_listing(sent)
             return self.listing(sent) if "pullRequests(states: [MERGED]" in sent["query"] else self.graphql_answer(sent)
         if url.startswith(next_task.API):
             self.media.append(media)
@@ -219,13 +238,12 @@ class Picking(unittest.TestCase):
                                               {"node_id": "Algebra/t8", "pull_requests": [3]}])
         self.assertEqual((result["ready"], result["taken"], result["free"]), (8, 4, 4))
         self.assertEqual((result["commit"], result["autoform_ref"]), ("c" * 40, "a" * 40))
-        # One page of open pull requests, one of those merged into main by their last update, and one of the search,
-        # as each holds fewer than a full page, then the merged pull request found: open and merged pull requests come
-        # with their bodies as GitHub renders them.
+        # Read open PRs, the recent merged tail, the merge search, and then the matching merged PR.
         read = [(SEARCH if url.startswith(SEARCH) else url, token) for url, token in site.read]
-        self.assertEqual(read, [(next_task.TASKS, None), (OPEN + "1", "secret"), (next_task.GRAPHQL, "secret"),
+        self.assertEqual(read, [(next_task.TASKS, None), (next_task.GRAPHQL, "secret"), (next_task.GRAPHQL, "secret"),
                                 (SEARCH, "secret"), (next_task.GRAPHQL, "secret")])
-        self.assertEqual(site.media, [next_task.RENDERED, None])
+        self.assertEqual(site.media, [None])
+        self.assertEqual(site.open_listings, [None])
         self.assertEqual(site.listings, [None])
         self.assertEqual(site.asked, [[4]])
 
@@ -259,7 +277,38 @@ class Picking(unittest.TestCase):
         site = Site(open_pages=(filler, [pull(7, body=ITEMS[0]["article_id"].upper())]))
         _, out, _ = run(site, "--json", env=TOKEN)
         self.assertIn({"node_id": "Algebra/t1", "pull_requests": [7]}, json.loads(out)["taken_by"])
-        self.assertEqual([url for url, _ in site.read if url.startswith(OPEN)], [OPEN + "1", OPEN + "2"])
+        self.assertEqual(site.open_listings, [None, "1"])
+
+    def test_closing_an_earlier_pull_request_does_not_hide_a_later_claim(self) -> None:
+        first = [pull(number) for number in range(1, 101)]
+        claim = pull(101, body=ITEMS[0]["article_id"])
+
+        class ClosingSite(Site):
+            opened = first + [claim]
+
+            def __call__(self, url, token=None, media=None, data=None):
+                if url.startswith(OPEN):
+                    # REST uses offsets into the remaining open PRs.
+                    page = int(url.removeprefix(OPEN))
+                    rows = self.opened[(page - 1) * 100:page * 100]
+                    self.close_earlier_pull()
+                    return json.dumps(rows).encode()
+                return super().__call__(url, token, media, data)
+
+            def close_earlier_pull(self):
+                self.opened = [row for row in self.opened if row["number"] != 100]
+
+            def open_listing(self, sent):
+                variables = sent["variables"]
+                after = variables["after"]
+                current = [row for row in self.opened if after is None or row["number"] > int(after)]
+                page = current[:100]
+                self.close_earlier_pull()
+                return self.pull_page(page, len(current) > 100, str(page[-1]["number"]))
+
+        code, out, err = run(ClosingSite(merged={}), "--json", env=TOKEN)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn({"node_id": "Algebra/t1", "pull_requests": [101]}, json.loads(out)["taken_by"])
 
     def test_merged_pull_requests_are_searched_by_merge_time_up_to_now(self) -> None:
         # However they were merged, by the queue, a squash, a rebase or as part of another pull request, and however
@@ -790,12 +839,11 @@ class Requests(unittest.TestCase):
     def test_the_token_goes_to_the_github_api_only(self) -> None:
         sent = self.requests({"GH_TOKEN": "secret"})
         self.assertEqual([request.full_url.partition("?")[0] + "?" for request in sent],
-                         [next_task.TASKS + "?", OPEN.partition("?")[0] + "?", next_task.GRAPHQL + "?", SEARCH])
+                         [next_task.TASKS + "?", next_task.GRAPHQL + "?", next_task.GRAPHQL + "?", SEARCH])
         self.assertIsNone(sent[0].get_header("Authorization"))
         for request in sent[1:]:
             self.assertEqual(request.get_header("Authorization"), "Bearer secret")
-        self.assertEqual([request.get_header("Accept") for request in sent[1:]],
-                         [next_task.RENDERED, "application/vnd.github+json", "application/vnd.github+json"])
+        self.assertEqual([request.get_header("Accept") for request in sent[1:]], ["application/vnd.github+json"] * 3)
         self.assertEqual(self.requests({"GITHUB_TOKEN": "other"})[1].get_header("Authorization"), "Bearer other")
 
     def test_merged_pull_requests_are_asked_of_graphql_with_the_token(self) -> None:
@@ -1004,6 +1052,291 @@ class Graph(unittest.TestCase):
         self.assertIn("6 nodes to expand; pull requests take 2 of them, so 4 are free.", out)
         self.assertIn("expand: Node Algebra/groups/sylow-applications", out)
         self.assertIn("Read its page's `## Expansion` section first", out)
+
+
+def placed(number: int, phase: str, declaration: str, node_id: str) -> dict:
+    """A task at *node_id*, elsewhere in the graph than Algebra."""
+    return dict(item(number, phase, declaration), node_id=node_id, article_path=f"blueprint/roadmap/{node_id}.md")
+
+
+# Tasks in three areas. #31 and #32 end with one name, in two areas and two phases; #33 is held by its article id;
+# the Algebra tasks are statements, which come before every proof, so they are the first N of all the tasks.
+AREAS = [
+    item(41, "statement", "Ext.alg1"),
+    item(42, "statement", "Ext.alg2"),
+    item(43, "statement", "Ext.alg3"),
+    placed(31, "statement", "BioExt.Pop.fixation_time", "Biology/population-genetics/fixation"),
+    placed(32, "proof", "ChemExt.Kinetics.fixation_time", "Chemistry/kinetics/fixation"),
+    placed(33, "proof", "BioExt.Pop.drift", "Biology/population-genetics/drift"),
+    placed(34, "proof", "BioExt.Epi.r0_bound", "Biology/epidemiology/r0"),
+    placed(35, "proof", "BioExt.PopX.other", "Biology/population-genetics-extra/other"),
+    placed(36, "proof", "BioXExt.thing", "BiologyX/thing"),
+    placed(37, "statement", "BioExt.Pop.wright", "Biology/population-genetics/wright"),
+]
+AREA_TASKS = dict(TASKS, items=AREAS)
+AREA_PULLS = [
+    # The last component that #31 and #32 share, in code: it would take either alone, so it takes neither.
+    pull(51, title="Prove `fixation_time`", body=None),
+    pull(52, body=f"Tasks: {AREAS[5]['article_id']}"),
+]
+AREA_GRAPH = dict(GRAPH, nodes=[
+    node("Biology/population-genetics/selection"),
+    node("Biology/epidemiology/sir"),         # an open pull request's branch names it
+    node("Chemistry/kinetics/rates"),
+    node("BiologyX/other"),
+])
+AREA_GRAPH_PULLS = [pull(53, "Graph work", "", branch="expand/Biology/epidemiology/sir")]
+
+
+def areas(*args: str) -> tuple[int, dict | str, str]:
+    """next_task.py run with *args* on AREA_TASKS, AREA_PULLS and AREA_GRAPH_PULLS, with its JSON read back when it
+    printed JSON. The site serves AREA_GRAPH too, but only arguments that list the graph (--graph, --type graph or
+    all) read it."""
+    site = Site(tasks=AREA_TASKS, open_pages=(AREA_PULLS + AREA_GRAPH_PULLS,), merged={})
+    site.pages[next_task.GRAPH_TASKS] = json.dumps(AREA_GRAPH).encode()
+    code, out, err = run(site, *args, env=TOKEN)
+    return code, (json.loads(out) if code == 0 and "--json" in args else out), err
+
+
+def ids(rows: list[dict]) -> list[str]:
+    return [row["node_id"] for row in rows]
+
+
+def refused(site: Site, *args: str) -> tuple[object, str]:
+    """The exit code with which next_task.py's arguments stop it, and what it printed to say why."""
+    err = io.StringIO()
+    with mock.patch.object(next_task, "request", site), mock.patch.dict(os.environ, TOKEN, clear=True), \
+            redirect_stdout(io.StringIO()), redirect_stderr(err):
+        try:
+            next_task.main(list(args))
+        except SystemExit as stop:
+            return stop.code, err.getvalue()
+    return None, err.getvalue()
+
+
+class Selecting(unittest.TestCase):
+    def test_an_end_two_areas_share_stays_ambiguous_when_only_one_is_selected(self) -> None:
+        for args in (("--domain", "Biology"), ("--domain", "Chemistry"), ("--type", "statement"),
+                     ("--type", "proof"), ("--domain", "Biology", "--type", "statement")):
+            code, result, err = areas("--json", "-n", "20", *args)
+            self.assertEqual((code, err), (0, ""), args)
+            shown = ids(result["next"])
+            self.assertNotIn("Biology/population-genetics/fixation", ids(result["taken_by"]), args)
+            self.assertNotIn("Chemistry/kinetics/fixation", ids(result["taken_by"]), args)
+            self.assertTrue({"Biology/population-genetics/fixation", "Chemistry/kinetics/fixation"} & set(shown), args)
+        # Matched against the selected tasks alone, the name would have taken each of them: the selection must not
+        # be what the pull requests are matched against.
+        self.assertEqual(next_task.taken([AREAS[3]], AREA_PULLS), {"Biology/population-genetics/fixation": [51]})
+        self.assertEqual(next_task.taken([AREAS[4]], AREA_PULLS), {"Chemistry/kinetics/fixation": [51]})
+
+    def test_a_task_held_by_its_article_id_stays_out_of_its_domain(self) -> None:
+        code, result, _ = areas("--json", "-n", "20", "--domain", "Biology/population-genetics")
+        self.assertEqual(code, 0)
+        self.assertNotIn("Biology/population-genetics/drift", ids(result["next"]))
+        self.assertIn({"node_id": "Biology/population-genetics/drift", "pull_requests": [52]}, result["taken_by"])
+        self.assertEqual(result["selection"], {"domains": ["Biology/population-genetics"], "type": "formalization",
+                                               "ready": 3, "taken": 1, "free": 2})
+
+    def test_the_selection_is_made_before_the_first_n_are_taken(self) -> None:
+        # The three Algebra statements are the first three of all the tasks.
+        code, result, _ = areas("--json", "-n", "3")
+        self.assertEqual(ids(result["next"]), ["Algebra/t41", "Algebra/t42", "Algebra/t43"])
+        code, result, _ = areas("--json", "-n", "3", "--domain", "Biology")
+        self.assertEqual(code, 0)
+        # Statements first, then proofs, in tasks.json's order, as without the selection.
+        self.assertEqual(ids(result["next"]), ["Biology/population-genetics/fixation",
+                                               "Biology/population-genetics/wright", "Biology/epidemiology/r0"])
+        self.assertEqual(sorted(result["priority"]), sorted(ids(result["next"])))
+        code, result, _ = areas("--json", "-n", "1", "--domain", "Chemistry", "--type", "proof")
+        self.assertEqual(ids(result["next"]), ["Chemistry/kinetics/fixation"])
+        # The nodes too: the first free node of all is in Biology.
+        code, result, _ = areas("--json", "-n", "1", "--type", "graph")
+        self.assertEqual(ids(result["graph"]["next"]), ["Biology/population-genetics/selection"])
+        code, result, _ = areas("--json", "-n", "1", "--type", "graph", "--domain", "Chemistry")
+        self.assertEqual(ids(result["graph"]["next"]), ["Chemistry/kinetics/rates"])
+
+    def test_a_domain_is_a_start_of_node_ids_that_ends_at_a_slash_compared_without_case(self) -> None:
+        cases = {
+            ("Biology",): ["Biology/population-genetics/fixation", "Biology/population-genetics/wright",
+                           "Biology/epidemiology/r0", "Biology/population-genetics-extra/other"],
+            ("biology",): ["Biology/population-genetics/fixation", "Biology/population-genetics/wright",
+                           "Biology/epidemiology/r0", "Biology/population-genetics-extra/other"],
+            ("Biology/population-genetics",): ["Biology/population-genetics/fixation",
+                                               "Biology/population-genetics/wright"],
+            ("Biology/epidemiology/r0",): ["Biology/epidemiology/r0"],
+            ("Bio",): [], ("Biology/population",): [], ("BiologyX",): ["BiologyX/thing"],
+            # Of several domains, in tasks.json's order, whatever the order of the domains.
+            ("Biology/epidemiology", "Chemistry"): ["Chemistry/kinetics/fixation", "Biology/epidemiology/r0"],
+        }
+        for domains, expected in cases.items():
+            args = [part for name in domains for part in ("--domain", name)]
+            code, result, err = areas("--json", "-n", "20", *args)
+            self.assertEqual((code, err), (0, ""), domains)
+            self.assertEqual(ids(result["next"]), expected, domains)
+            self.assertEqual(result["selection"]["domains"], list(domains))
+            self.assertEqual(result["selection"]["free"], len(expected), domains)
+        # A domain given twice, in any case, is one domain, as first written.
+        code, result, _ = areas("--json", "--domain", "Chemistry", "--domain", "chemistry", "--domain", "CHEMISTRY")
+        self.assertEqual(result["selection"]["domains"], ["Chemistry"])
+        self.assertEqual(ids(result["next"]), ["Chemistry/kinetics/fixation"])
+
+    def test_a_domain_that_is_no_start_of_a_node_id_is_refused_before_anything_is_read(self) -> None:
+        for name in ("", "/", "/Biology", "Biology/", "Biology//genetics", " Biology", "Biology /genetics"):
+            site = Site(tasks=AREA_TASKS)
+            code, err = refused(site, "--domain", "Chemistry", "--domain", name)
+            self.assertEqual(code, 2, name)
+            self.assertIn("expected a node id or the start of one", err, name)
+            self.assertEqual(site.read, [], name)
+        self.assertEqual(refused(Site(), "--domain")[0], 2)
+
+    def test_a_domain_and_a_priority_area_take_the_same_names_each_with_its_own_error(self) -> None:
+        names = {"Biology": True, "Biology/population-genetics": True, "biology/x y": True, "": False, "/": False,
+                 "/Biology": False, "Biology/": False, "Biology//x": False, " Biology": False, "Biology /x": False}
+        for name, good in names.items():
+            self.assertEqual(next_task.area_name(name), good, name)
+            code, err = refused(Site(tasks=AREA_TASKS), "--domain", name)
+            if good:
+                self.assertIsNone(code, name)
+            else:
+                self.assertEqual(code, 2, name)
+                self.assertIn("expected a node id or the start of one", err, name)
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "priorities.json"
+                path.write_text(json.dumps({"schema": next_task.PRIORITIES_SCHEMA, "default": 1, "weights": {name: 2}}))
+                if good:
+                    self.assertEqual(next_task.load_priorities(path)["weights"], {name: 2})
+                else:
+                    with self.assertRaisesRegex(next_task.Failure, "is not a node id or the start of one"):
+                        next_task.load_priorities(path)
+
+    def test_within(self) -> None:
+        self.assertTrue(next_task.within("Biology/a", []))
+        self.assertTrue(next_task.within("Biology/a", ["BIOLOGY"]))
+        self.assertTrue(next_task.within("Biology", ["Biology"]))
+        self.assertFalse(next_task.within("Biology", ["Biology/a"]))
+        self.assertFalse(next_task.within("BiologyX/a", ["Biology"]))
+        self.assertTrue(next_task.within("Chemistry/a", ["Biology", "Chemistry"]))
+
+    def test_a_type_keeps_one_kind_of_task(self) -> None:
+        code, result, _ = areas("--json", "-n", "20", "--type", "statement")
+        self.assertEqual(code, 0)
+        self.assertEqual(ids(result["next"]), ["Algebra/t41", "Algebra/t42", "Algebra/t43",
+                                               "Biology/population-genetics/fixation",
+                                               "Biology/population-genetics/wright"])
+        self.assertEqual(result["selection"], {"domains": [], "type": "statement", "ready": 5, "taken": 0, "free": 5})
+        self.assertNotIn("graph", result)
+        code, result, _ = areas("--json", "-n", "20", "--type", "proof", "--domain", "Biology")
+        self.assertEqual(ids(result["next"]), ["Biology/epidemiology/r0", "Biology/population-genetics-extra/other"])
+        self.assertEqual(result["selection"], {"domains": ["Biology"], "type": "proof", "ready": 3, "taken": 1,
+                                               "free": 2})
+
+    def test_type_graph_prints_only_the_nodes_and_type_all_both(self) -> None:
+        code, result, err = areas("--json", "-n", "20", "--type", "graph", "--domain", "Biology")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual((result["next"], result["priority"]), ([], {}))
+        self.assertEqual(result["selection"], {"domains": ["Biology"], "type": "graph", "ready": 0, "taken": 0,
+                                               "free": 0})
+        graph = result["graph"]
+        self.assertEqual(ids(graph["next"]), ["Biology/population-genetics/selection"])
+        self.assertEqual(graph["selection"], {"to_expand": 2, "taken": 1, "free": 1})
+        self.assertEqual((graph["to_expand"], graph["taken"], graph["free"]), (4, 1, 3))
+        self.assertEqual(graph["taken_by"], [{"node_id": "Biology/epidemiology/sir", "pull_requests": [53]}])
+        # all is --graph, with the selection: N tasks and N nodes.
+        code, every, _ = areas("--json", "-n", "2", "--type", "all")
+        code, legacy, _ = areas("--json", "-n", "2", "--graph")
+        self.assertEqual(every.pop("selection"), {"domains": [], "type": "all", "ready": 10, "taken": 1, "free": 9})
+        self.assertEqual(every["graph"].pop("selection"), {"to_expand": 4, "taken": 1, "free": 3})
+        self.assertEqual(every, legacy)
+        self.assertEqual((len(legacy["next"]), len(legacy["graph"]["next"])), (2, 2))
+        self.assertEqual(areas("--json", "-n", "2", "--graph", "--type", "all")[1], areas("--json", "-n", "2",
+                                                                                         "--type", "all")[1])
+        # --domain with --graph keeps both kinds, as all.
+        code, result, _ = areas("--json", "--graph", "--domain", "Chemistry")
+        self.assertEqual(result["selection"]["type"], "all")
+        self.assertEqual((ids(result["next"]), ids(result["graph"]["next"])),
+                         (["Chemistry/kinetics/fixation"], ["Chemistry/kinetics/rates"]))
+
+    def test_graph_with_another_type_is_refused_before_anything_is_read(self) -> None:
+        for kind in ("statement", "proof", "graph"):
+            site = graph_site()
+            code, err = refused(site, "--graph", "--type", kind)
+            self.assertEqual(code, 2)
+            self.assertIn(f"does not go with --type {kind}", err)
+            self.assertEqual(site.read, [])
+        self.assertEqual(refused(Site(), "--type", "statements")[0], 2)
+
+    def test_the_counts_of_all_the_tasks_stay_and_the_selection_has_its_own(self) -> None:
+        code, plain, _ = areas("--json", "-n", "20", "--graph")
+        self.assertNotIn("selection", plain)
+        self.assertNotIn("selection", plain["graph"])
+        for args in (("--graph", "--domain", "Biology"), ("--type", "proof"), ("--type", "graph"),
+                     ("--type", "all", "--domain", "Nowhere"), ("--domain", "Chemistry", "--type", "statement")):
+            code, result, _ = areas("--json", "-n", "20", *args)
+            self.assertEqual(code, 0, args)
+            self.assertIn("selection", result)
+            self.assertEqual("graph" in result, "proof" not in args and "statement" not in args, args)
+            for key in ("ready", "taken", "free", "taken_by", "commit", "commit_date"):
+                self.assertEqual(result[key], plain[key], (args, key))
+            if "graph" in result:
+                for key in ("to_expand", "taken", "free", "taken_by"):
+                    self.assertEqual(result["graph"][key], plain["graph"][key], (args, key))
+        code, result, _ = areas("--json", "--domain", "Nowhere")
+        self.assertEqual((result["next"], result["selection"]["ready"], result["selection"]["free"]), ([], 0, 0))
+
+    def test_lists_from_two_builds_still_stop_a_selection(self) -> None:
+        for args in (("--type", "graph"), ("--type", "all"), ("--graph", "--domain", "Algebra")):
+            code, out, err = run(graph_site(dict(GRAPH, commit="d" * 40)), *args, env=TOKEN)
+            self.assertEqual((code, out), (1, ""), args)
+            self.assertIn("run this script again in a few minutes", err)
+        # Without the graph, it is not read.
+        site = graph_site(dict(GRAPH, commit="d" * 40))
+        self.assertEqual(run(site, "--type", "proof", env=TOKEN)[0], 0)
+        self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+
+    def test_the_graph_types_read_this_repositorys_pull_requests_only(self) -> None:
+        for kind in ("graph", "all"):
+            site = graph_site()
+            code, err = refused(site, "--type", kind, "--repo", "someone/fork")
+            self.assertEqual(code, 2)
+            self.assertIn(f"--type {kind} lists this repository's graph", err)
+            self.assertEqual(site.read, [])
+        self.assertEqual(run(Site(), "--type", "proof", "--repo", REPO, env=TOKEN)[0], 0)
+
+    def test_the_text_says_what_it_selected(self) -> None:
+        code, out, _ = areas("-n", "1", "--domain", "Biology", "--domain", "Chemistry", "--type", "proof")
+        self.assertEqual(code, 0)
+        self.assertIn("10 ready tasks at cccccccccccc; pull requests take 1 of them, so 9 are free.\n"
+                      "Selected the proofs under Biology, Chemistry: 4 ready; pull requests take 1 of them, so 3 are "
+                      "free.\n", out)
+        self.assertIn("proof: Task 32", out)
+        self.assertEqual(out.count("\n  article id"), 1)
+        code, out, _ = areas("-n", "5", "--type", "graph", "--domain", "Biology")
+        self.assertNotIn("Selected the tasks", out)
+        self.assertNotIn("\n  article id", out)
+        self.assertIn("4 nodes to expand; pull requests take 1 of them, so 3 are free.\nSelected the nodes under "
+                      "Biology: 2 to expand; pull requests take 1 of them, so 1 are free.", out)
+        self.assertIn("expand: Node Biology/population-genetics/selection", out)
+        code, out, _ = areas("-n", "1")
+        self.assertNotIn("Selected", out)
+
+
+class Abbreviations(unittest.TestCase):
+    def test_every_abbreviation_of_an_older_option_still_names_it(self) -> None:
+        # Python's argparse takes any unambiguous start of a long option. --domain and --type must not take one
+        # away: --t named --tasks, the only option then starting so.
+        with tempfile.TemporaryDirectory() as folder:
+            tasks, priorities = Path(folder) / "tasks.json", Path(folder) / "priorities.json"
+            tasks.write_text(json.dumps(TASKS))
+            priorities.write_text(json.dumps({"schema": next_task.PRIORITIES_SCHEMA, "default": 1, "weights": {}}))
+            older = {"--count": ["2"], "--json": [], "--tasks": [str(tasks)], "--priorities": [str(priorities)],
+                     "--repo": [REPO], "--graph": []}
+            for option, value in older.items():
+                expected = run(graph_site(), "--json", option, *value, env=TOKEN)
+                self.assertEqual(expected[0], 0, option)
+                for end in range(3, len(option)):
+                    spellings = [[option[:end], *value]] + ([[f"{option[:end]}={value[0]}"]] if value else [])
+                    for spelling in spellings:
+                        self.assertEqual(run(graph_site(), "--json", *spelling, env=TOKEN), expected, spelling)
 
 
 if __name__ == "__main__":

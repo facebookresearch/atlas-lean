@@ -24,7 +24,10 @@ example : ∃! he : ℤ[X], ∃! ho : ℤ[X], ∃! l : ℕ,
       he.eval 0 * ho.eval 0 ≠ 0 := by
   have hdeg : (cyclotomic 3 ℤ).natDegree = 2 * 1 := by
     rw [natDegree_cyclotomic, Nat.totient_prime Nat.prime_three]
-  refine existsUnique_evenOdd_reciprocal _ 1 (cyclotomic.irreducible (by decide)) ?_ hdeg ?_
+  have hirr : Irreducible ((cyclotomic 3 ℤ).map (Int.castRingHom ℚ)) := by
+    rw [map_cyclotomic_int]
+    exact cyclotomic.irreducible_rat (by decide)
+  refine existsUnique_evenOdd_reciprocal _ 1 hirr ?_ hdeg ?_
   · apply (isReciprocalPoly_iff _).mpr
     ext n
     rw [coeff_reverse, hdeg]
@@ -69,8 +72,7 @@ example : ∃! he : ℤ[X], ∃! ho : ℤ[X], ∃! l : ℕ,
   have hdeg : scaledCyclotomic.natDegree = 2 * 1 := by
     rw [scaledCyclotomic, natDegree_C_mul (by norm_num), natDegree_cyclotomic,
       Nat.totient_prime Nat.prime_three]
-  refine existsUnique_evenOdd_reciprocal_of_irreducible_rat _ 1
-    scaledCyclotomic_irreducible_rat ?_ hdeg ?_
+  refine existsUnique_evenOdd_reciprocal _ 1 scaledCyclotomic_irreducible_rat ?_ hdeg ?_
   · apply (isReciprocalPoly_iff _).mpr
     ext n
     rw [coeff_reverse, hdeg]

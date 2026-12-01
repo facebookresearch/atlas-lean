@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
-import all MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
+import MathlibExt.Combinatorics.Words.FibonacciFactorization
 
 /-!
 # Limit of the upper Wythoff unsum gap words
@@ -22,26 +22,24 @@ namespace MetaMathlibExt
 
 namespace upperWythoffUnsumPalindrome_tendsto
 
-open upperWythoffUnsumPalindrome_reverse
-
--- At level n + 1 the last block is W_{n+3}, a central word flanked by threes.
-private theorem palindrome_eq_enclosed (n : ℕ) :
-    upperWythoffUnsumPalindrome (n + 3) = enclosed (central (n + 1)) := by
-  have hj : 2 * n + 4 < (blocks (n + 1)).length := by rw [blocks_length]; omega
-  rw [upperWythoffUnsumPalindrome, show 2 * (n + 3) - 2 = 2 * n + 4 by omega, word_eq_block hj]
-  have hs : (blocks n).length ≤ 2 * n + 4 := by rw [blocks_length]; omega
-  simp [blocks, List.getElem_append_right hs, blocks_length,
-    show 2 * n + 4 - (2 * n + 3) = 1 by omega]
-
 -- The center of W_{n+4} starts with the entire coded (n + 2)-nd Fibonacci word.
 private theorem digit (n k : ℕ) (hk : k < (fibWord (n + 2)).length) :
     (upperWythoffUnsumPalindrome (n + 4))[k + 1]? = some (if fibInf k then 3 else 5) := by
-  have hlen : k < (letters (n + 2)).length := by simpa [letters] using hk
-  have hbit : (fibWord (n + 2))[k] = fibInf k := by simpa [hk] using fibInf_agrees _ _ hk
-  rw [palindrome_eq_enclosed (n + 1)]
-  simp only [enclosed, central, List.cons_append, List.getElem?_cons_succ, List.append_assoc,
-    List.getElem?_append_left hlen]
-  simp [letters, hk, hbit]
+  have hcenter : k < (fibWord (n + 3)).length - 2 := by
+    have h := fibWord_length (n + 1)
+    rw [fibWord_add_two (n + 1), List.length_append]
+    change k < (fibWord (n + 2)).length + (fibWord (n + 1)).length - 2
+    omega
+  have hk' : k < (fibWord (n + 3)).length := by omega
+  have htake : k < (((fibWord (n + 3)).map fun b => if b then 3 else 5).take
+      ((fibWord (n + 3)).length - 2)).length := by
+    simp only [List.length_take, List.length_map, Nat.lt_min]
+    exact ⟨hcenter, hk'⟩
+  have hbit : (fibWord (n + 3))[k] = fibInf k := by simpa [hk'] using fibInf_agrees _ _ hk'
+  rw [upperWythoffUnsumPalindrome_eq_fibWord (n + 2)]
+  simp only [List.cons_append, List.getElem?_cons_succ, List.getElem?_append_left htake,
+    List.getElem?_take_of_lt hcenter, List.getElem?_map]
+  simp [hk', hbit]
 
 end upperWythoffUnsumPalindrome_tendsto
 

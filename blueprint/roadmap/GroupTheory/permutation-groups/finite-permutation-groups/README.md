@@ -4,13 +4,22 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 
 - [2-closures of permutation groups](2-closures-of-permutation-groups/README.md)
 - [Bases of permutation groups](bases-of-permutation-groups/README.md)
+- [Derangements in transitive groups](derangements-in-transitive-groups/README.md)
+- [Frobenius groups](frobenius-groups/README.md)
 - [Guralnick–Thompson conjecture](guralnick-thompson-conjecture/README.md)
+- [Intersections of conjugate soluble subgroups](intersections-of-conjugate-soluble-subgroups/README.md)
 - [Largest orbits of linear group actions](largest-orbits-of-linear-group-actions/README.md)
 - [Normal coverings of symmetric groups](normal-coverings-of-symmetric-groups/README.md)
 - [Orders of products in symmetric groups](orders-of-products-in-symmetric-groups/README.md)
 - [Poles of group actions](poles-of-group-actions/README.md)
 - [Regular orbits of linear groups](regular-orbits-of-linear-groups/README.md)
+- [Suborbits of primitive groups](suborbits-of-primitive-groups/README.md)
 - [A subgroup stabilizing a subset has order dividing its size](card-stabilizer-dvd-card.md)
 - [Burnside's lemma with a uniform fixed-point count](card-add-mul-card-sub-one-eq-card-orbits.md)
 - [Frobenius's theorem on the Frobenius kernel](frobenius-kernel-is-normal.md)
 - [Orders of finite $5$-transitive permutation groups](five-transitive-card-classification.md)
+
+## In Mathlib
+
+- [Burnside's lemma: counting orbits by fixed points](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Quotient.lean#L267 "MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group")
+- [Class formula for a finite group acting on a finite set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/CardCommute.lean#L48 "MulAction.card_eq_sum_card_group_div_card_stabilizer'")
