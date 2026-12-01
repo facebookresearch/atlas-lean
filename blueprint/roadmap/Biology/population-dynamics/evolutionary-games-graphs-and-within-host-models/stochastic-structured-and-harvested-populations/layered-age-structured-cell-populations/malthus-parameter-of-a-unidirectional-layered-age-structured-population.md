@@ -12,7 +12,7 @@ $$ \int_0^\infty e^{-\lambda_js}\,b_j(s)e^{-\int_0^sb_j(u)\,du}\,ds=\frac{1}{2p_
 
 so $\lambda_j$ has the sign of $p_S^{(j)}-\tfrac12$ and $\lambda_J>0$; for constant rates $\lambda_j=(2p_S^{(j)}-1)b_j$. Assume the maximum $\lambda=\max_j\lambda_j$ is attained at a unique leading layer $c$, and $\lambda_j>-\liminf_{a\to\infty}b_j(a)$ for all $j$.
 
-**Theorem.** The block-triangular renewal system, to which Perron–Frobenius and Krein–Rutman arguments do not apply directly, still has a unique first eigentriple $(\lambda,N,\phi)$, with $N\in L^1(\mathbb R_+)^J$ the stable age distribution and $\phi\in C_b(\mathbb R_+)^J$ the adjoint eigenfunction, and its eigenvalue is the Malthus parameter $\lambda=\max_j\lambda_j$. Every solution satisfies, layer by layer,
+**Theorem.** The block-triangular renewal system, to which Perron–Frobenius and Krein–Rutman arguments do not apply directly, still has a unique first eigentriple $(\lambda,N,\phi)$ normalized by $\langle\langle N,1\rangle\rangle = \sum_{j=1}^J \int_0^\infty N^{(j)}(a)\,da = 1$ and $\langle\langle N,\phi\rangle\rangle = \sum_{j=1}^J \int_0^\infty N^{(j)}(a)\phi^{(j)}(a)\,da = 1$, with $N\in L^1(\mathbb R_+)^J$ nonnegative (the stable age distribution) and $\phi\in C_b(\mathbb R_+)^J$ nonnegative (the adjoint eigenfunction), and its eigenvalue is the Malthus parameter $\lambda=\max_j\lambda_j$. Every solution satisfies, layer by layer,
 
 $$ \big\langle|e^{-\lambda t}\rho^{(j)}(t,\cdot)-\eta N^{(j)}|,\hat\phi^{(j)}\big\rangle\le\sum_{k=1}^je^{-\mu_jt}\beta_k^{(j)}(t)\,\big\langle|\rho_0^{(k)}-\eta N^{(k)}|,\hat\phi^{(k)}\big\rangle, $$
 

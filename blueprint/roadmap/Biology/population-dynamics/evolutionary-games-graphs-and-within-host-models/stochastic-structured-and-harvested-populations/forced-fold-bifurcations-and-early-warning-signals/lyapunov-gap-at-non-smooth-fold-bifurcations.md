@@ -14,7 +14,7 @@ $$
 \lim_{\beta \nearrow \beta_c} \lambda(x^s_\beta) = \lambda(x^s_{\beta_c}) < 0 ,
 $$
 
-and analogously the exponent of $x^u_\beta$ stays bounded away from $0$. If the fold bifurcation is smooth, then $\lim_{\beta\nearrow\beta_c} \lambda(x^s_\beta) = 0$. The same dichotomy holds for general parameter families of forced monotone $C^2$ flows with concave fibre maps satisfying the saddle-node framework of Anagnostopoulou and Jäger.
+and analogously $\lim_{\beta \nearrow \beta_c} \lambda(x^u_\beta) = \lambda(x^u_{\beta_c}) > 0$. If the fold bifurcation is smooth, then $\lim_{\beta\nearrow\beta_c} \lambda(x^s_\beta) = \lim_{\beta\nearrow\beta_c} \lambda(x^u_\beta) = 0$. The same dichotomy holds for general parameter families of forced monotone $C^2$ flows with concave fibre maps satisfying the saddle-node framework of Anagnostopoulou and Jäger.
 
 ## Expansion
 
