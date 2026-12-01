@@ -11,13 +11,15 @@ firms imitate and the productivity distribution stays Pareto.
 Firms below a reservation productivity stop producing for a period and copy the technology of a randomly drawn
 producer. This truncates the distribution from below each period, so growth comes from the least productive firms
 catching up. A truncated Pareto distribution is again Pareto with the same tail, which is what lets the economy grow
-along a balanced path.
+along a balanced path. A planner who internalizes that imitation improves the pool others copy from would choose the
+faster growth factor $(\beta\alpha/(\alpha-1))^{1/(\gamma-1)}$.
 
 ## Statements
 
 - [Balanced growth with a Pareto productivity distribution](balanced-growth-with-pareto-productivity.md)
+- [Planner growth factor with a Pareto productivity distribution](planner-growth-factor-with-pareto-productivity.md)
 - [Imitation economy with heterogeneous firms](imitation-economy-with-heterogeneous-firms.md) — the model
 
 ## Sources
 
-- J. Perla and C. Tonetti, "Equilibrium imitation and growth", *Journal of Political Economy* 122(1):52–76, 2014, <https://doi.org/10.1086/674362>, Section II.
+- J. Perla and C. Tonetti, "Equilibrium imitation and growth", *Journal of Political Economy* 122(1):52–76, 2014, <https://doi.org/10.1086/674362>, Sections II–III and Appendix A.
