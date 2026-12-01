@@ -6,6 +6,7 @@ The Riemann integral via tagged partitions, iterated-integral formulas, moments,
 - [Integral of a derivative on an ordered interval](integral-of-a-derivative-on-an-ordered-interval.md)
 - [Areas between cosine powers](areas-between-cosine-powers/README.md)
 - [Calculus for the Riemann–Stieltjes integral](calculus-for-the-riemann-stieltjes-integral/README.md)
+- [Conservative curve integrals](conservative-curve-integrals/README.md)
 - [Improper integrals](improper-integrals/README.md)
 - [Integrals of 1/(1 + uⁿ)](integrals-of-1-1-u/README.md)
 - [Integrals of cosⁿx sin nx](integrals-of-cos-x-sin-nx/README.md)
