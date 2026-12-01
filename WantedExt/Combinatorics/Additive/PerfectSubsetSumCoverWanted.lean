@@ -192,22 +192,6 @@ public theorem_wanted exists_perfectCover_subfamily_zmod {n m : ℕ} {ι : Type*
     ∃ T : Finset ι, IsPerfectMCover 1 (fun i : T => s i)
 
 
-/-- **Perfect covers containing a perfect cover of a subgroup.** Let $G$ be an abelian group of
-order $2^n$ and $H$ a subgroup of order $2^m$. Then the number of perfect covers of $G$ that
-contain a perfect cover of $H$ is $2^{m(n-m)} \cdot C(G/H) \cdot C(H)$, where $C(K)$ denotes the
-number of perfect covers of a group $K$.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Lemma 17
-(`jis-2025-25.7.8-lem-17`). -/
-public theorem_wanted card_perfectCover_superset_subgroup {G : Type*} [AddCommGroup G]
-    [DecidableEq G] [Fintype G] {n m : ℕ} (hG : Fintype.card G = 2 ^ n) (H : AddSubgroup G)
-    (hH : Nat.card H = 2 ^ m) [DecidableEq (G ⧸ H)] :
-    Nat.card {S : Finset G // IsPerfectCover S ∧
-        ∃ A : Finset H, IsPerfectCover A ∧ A.map (Function.Embedding.subtype _) ⊆ S} =
-      2 ^ (m * (n - m)) * count (G ⧸ H) * count H
-
-
 /-- **Elements of order $2$ in perfect covers of $\mathbb{Z}_{2^m} \oplus \mathbb{Z}_{2^n}$.**
 Let $m, n$ be natural numbers with $m + n > 0$. Every perfect cover of
 $\mathbb{Z}_{2^m} \oplus \mathbb{Z}_{2^n}$ contains an element of order $2$.

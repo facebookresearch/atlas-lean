@@ -1,4 +1,4 @@
-# Equidistribution of prime-degree torus packets
+# Prime-degree torus packets
 
 Complete packets of diagonal orbits of unimodular lattices of fixed prime degree.
 
