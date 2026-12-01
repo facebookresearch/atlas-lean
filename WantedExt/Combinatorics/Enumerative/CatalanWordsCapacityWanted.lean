@@ -17,6 +17,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.NumberTheory.TrinomialCoefficient
+public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothWordCount
 
 namespace MetaMathlibExt
 
@@ -34,14 +35,6 @@ public theorem wordCapacity_figure_one :
     wordCapacity ![1, 2, 2, 3, 4, 1, 1, 2, 3, 2, 1, 2, 3, 2, 3] = 10 := by
   decide
 
-/-- **Restricted smooth words.** For $n \ge 0$, the set $\mathcal{R}^{\ast}_n$ of restricted smooth
-words of length $n$ consists of the smooth words of length $n$ in which no two adjacent letters
-are both equal to $1$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 4, definition of restricted smooth words. -/
-public def restrictedSmoothWords (n : ℕ) : Finset (Fin n → ℕ) :=
-  (smoothWords n).filter fun w => ∀ i j : Fin n, j.val = i.val + 1 → ¬(w i = 1 ∧ w j = 1)
 
 /-- **Capacity distribution of smooth words ending in their largest letter.** For $n, i \ge 0$,
 $s(n, i; q)$ is the polynomial $\sum_w q^{\operatorname{cap}(w)} \in \mathbb{Z}[q]$, where $w$ runs
@@ -636,14 +629,6 @@ public theorem_wanted restrictedSmoothWords_zero_capacity_count (n : ℕ) (hn : 
         (capacityDist (restrictedSmoothWords n)).eval 0 =
           if n ≤ 2 then 1 else if n = 3 then 3 else (n + 2) * 2 ^ (n - 4)
 
-/-- **Restricted smooth words are counted by grand Motzkin numbers.** For every $n \ge 1$, the
-number of restricted smooth words of length $n$ is the grand Motzkin number $G_{n-1}$, that is,
-the central trinomial coefficient: the coefficient of $X^{n-1}$ in $(1 + X + X^2)^{n-1}$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 11 (`integers-2025-A5-thm-11`). -/
-public theorem_wanted card_restrictedSmoothWords (n : ℕ) (hn : 1 ≤ n) :
-    (restrictedSmoothWords n).card = trinomialCoefficient (n - 1) (n - 1)
 
 end
 
