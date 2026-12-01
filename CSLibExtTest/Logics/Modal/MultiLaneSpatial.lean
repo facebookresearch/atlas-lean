@@ -40,7 +40,7 @@ private def snapshot : TrafficSnapshot 2 ℕ where
     have hne : c ≠ 0 := fun e => h (Set.mem_singleton_iff.mpr e)
     simp [hne] at hc
 
--- Distinct owners perceive different lengths of exactly the same car.
+-- Distinct owners can perceive different lengths of the same car.
 private def sensor : Sensor 2 ℕ := fun owner _ _ =>
   if owner = 0 then ⟨2, by norm_num⟩ else ⟨1, by norm_num⟩
 
@@ -297,7 +297,7 @@ example : ¬ (Formula.vertical zeroWidth zeroWidth).Satisfies snapshot sensor wi
   rw [← hcover] at h0
   exact Finset.notMem_empty _ h0
 
--- The width of a full view is one greater than any lane index on the road.
+-- The width of a full view is greater than every lane index on the road.
 example : (Formula.all .lane (.imp (.eq (.var .here) .width) .bot)).Satisfies
     snapshot sensor wideView emptyAssignment := by
   intro i h
