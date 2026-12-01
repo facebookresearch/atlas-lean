@@ -33,7 +33,7 @@ by the member, both for the Lucas sequence and for any recurrence with the same 
 * Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
   Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, pp. 1–41,
   Theorem 1.1 and Section 2, especially Theorem 2.5 (p. 13), which uses Theorem 2.4
-  (pp. 12–13) for the closure of the period set.
+  (p. 12) for the closure of the period set.
 -/
 
 namespace MetaMathlibExt
@@ -330,8 +330,10 @@ public theorem secondOrder_sum_formula (params : LucasSequenceParams)
 open lucasUPeriod_isPeriod_of_secondOrder in
 /-- **Return of the Lucas pair.** For a Lucas sequence with integer parameters $P,Q$ with
 $Q\ne0$, a natural index $r$ is divisible by the minimal period modulo a natural number $m$
-exactly when $m \mid U_r$ and $m \mid U_{r+1}-1$. For $m=0$, these are integer equalities. -/
-public theorem lucasU_period_dvd_iff_return (params : LucasSequenceParams) (m r : ℕ) :
+exactly when $m \mid U_r$ and $m \mid U_{r+1}-1$. For $m=0$, these are integer equalities.
+The period is $0$ if the pair never returns at a positive index (for $m>0$, exactly when
+$\gcd(m,Q)>1$). In that case both sides hold only for $r=0$. -/
+public theorem lucasUPeriod_dvd_iff (params : LucasSequenceParams) (m r : ℕ) :
     lucasUPeriod params m ∣ r ↔
       ((m : ℤ) ∣ lucasU params r) ∧ (m : ℤ) ∣ lucasU params (r + 1) - 1 := by
   let u (k : ℕ) : ZMod m := lucasU params k
@@ -360,10 +362,10 @@ public theorem mem_lucasAverageSet_iff_return_and_dvd_sum (params : LucasSequenc
         (m : ℤ) ∣ ∑ i ∈ Finset.Icc 1 m, lucasU params i := by
   constructor
   · rintro ⟨⟨hpos, hcop, hperiod⟩, hsum⟩
-    obtain ⟨hzero, hone⟩ := (lucasU_period_dvd_iff_return params m m).mp hperiod
+    obtain ⟨hzero, hone⟩ := (lucasUPeriod_dvd_iff params m m).mp hperiod
     exact ⟨hpos, hcop, hzero, hone, hsum⟩
   · rintro ⟨hpos, hcop, hzero, hone, hsum⟩
-    exact ⟨⟨hpos, hcop, (lucasU_period_dvd_iff_return params m m).mpr ⟨hzero, hone⟩⟩, hsum⟩
+    exact ⟨⟨hpos, hcop, (lucasUPeriod_dvd_iff params m m).mpr ⟨hzero, hone⟩⟩, hsum⟩
 
 /-- **Integral averages from two Lucas sums.** For integer parameters $P,Q$ with $Q\ne0$ and
 natural $m$, every recurrence with these parameters has its first $m$ terms from index $1$
@@ -416,7 +418,7 @@ private theorem dvd_sum_Icc_of_mem_lucasAverageSet (params : LucasSequenceParams
   have hbase : (m : ℤ) ∣ B u m := by rwa [hB]
   -- Shifting a full Lucas block only changes its two endpoint terms.
   have hshift : (m : ℤ) ∣ B (fun k => u (k + 1)) m := by
-    have hreturn := ((lucasU_period_dvd_iff_return params m m).mp hperiod).2
+    have hreturn := ((lucasUPeriod_dvd_iff params m m).mp hperiod).2
     have heq : B (fun k => u (k + 1)) m = B u m + (u (m + 1) - 1) := by
       have h := Finset.sum_range_succ' (fun i => u (i + 1)) m
       rw [Finset.sum_range_succ] at h
@@ -480,8 +482,8 @@ public theorem lcm_mem_lucasAverageSet (params : LucasSequenceParams) (m n r : �
   have hnl : n ∣ l := Nat.dvd_lcm_right m n
   have hdvd {z : ℤ} (hmz : (m : ℤ) ∣ z) (hnz : (n : ℤ) ∣ z) : (l : ℤ) ∣ z :=
     Int.natCast_dvd.mpr (Nat.lcm_dvd (Int.natCast_dvd.mp hmz) (Int.natCast_dvd.mp hnz))
-  have hmlucas := ((lucasU_period_dvd_iff_return params m l).mp (hm.1.2.2.trans hml))
-  have hnlucas := ((lucasU_period_dvd_iff_return params n l).mp (hn.1.2.2.trans hnl))
+  have hmlucas := ((lucasUPeriod_dvd_iff params m l).mp (hm.1.2.2.trans hml))
+  have hnlucas := ((lucasUPeriod_dvd_iff params n l).mp (hn.1.2.2.trans hnl))
   have hcop : IsCoprime (l : ℤ) params.q := by
     have h : IsCoprime ((m : ℤ) * n) params.q := hm.1.2.1.mul_left hn.1.2.1
     exact h.of_isCoprime_of_dvd_left (by exact_mod_cast Nat.lcm_dvd_mul m n)
