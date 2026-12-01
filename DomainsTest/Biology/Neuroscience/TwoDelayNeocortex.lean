@@ -9,6 +9,8 @@ module
 
 import Domains.Biology.Neuroscience.TwoDelayNeocortex
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Linarith
 
@@ -53,7 +55,7 @@ example : fderiv ℝ (field lags firing 1 (3 / 2) 1 1) (.const _ (1, 1)) sample 
   have h : HasDerivAt firing 4 (1 * 1) := by
     convert (hasDerivAt_id (1 : ℝ)).add (hasDerivAt_pow 3 (1 : ℝ)) using 1 <;>
       first | rfl | norm_num
-  rw [(has_fderiv_at_field lags 1 (3 / 2) 1 1 1 4 4 h h).fderiv]
+  rw [(hasFDerivAt_field lags 1 (3 / 2) 1 1 1 4 4 h h).fderiv]
   norm_num [historyOperator_apply, sample, lags, Delays.now, Delays.selfTime, Delays.crossTime]
 
 -- With self-gain 1 and cross-gain 2, a nonzero constant mode is symmetric, not antisymmetric.
@@ -117,5 +119,20 @@ example : IsSolution τ (historyOperator lags (1 : ℂ) ((-2 : ℝ) : ℂ))
   apply (mode_iff_factors lags 1 (k₂ := -2) (by norm_num) 0 (1, -1) (by simp)).mpr
   right
   norm_num [diagonal, crossTerm]
+
+-- All four entries, including the signs of both cross terms, at arbitrary real gains.
+example (d : Delays) (k₁ k₂ : ℝ) (z : ℂ) :
+    let A := characteristic d k₁ k₂ z
+    A 0 0 = diagonal d k₁ z ∧ A 0 1 = -crossTerm d k₂ z ∧
+      A 1 0 = -crossTerm d k₂ z ∧ A 1 1 = diagonal d k₁ z := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+-- Unequal coordinates ensure this tests the full action, not just a symmetry eigendirection.
+example (d : Delays) (k₁ k₂ : ℝ) (z : ℂ) :
+    (characteristic d k₁ k₂ z).mulVec ![2, 3] =
+      ![2 * diagonal d k₁ z - 3 * crossTerm d k₂ z,
+        3 * diagonal d k₁ z - 2 * crossTerm d k₂ z] := by
+  ext i
+  fin_cases i <;> simp [characteristic, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
 
 end DomainsTest.Biology.Neuroscience.TwoDelayNeocortex
