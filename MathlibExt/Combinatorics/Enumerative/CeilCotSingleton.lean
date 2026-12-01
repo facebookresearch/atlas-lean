@@ -265,8 +265,8 @@ Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Intege
 public theorem ncard_ceil_cot_le_eq_two_mul_sub_singletons (r : ℕ) (hr : 1 ≤ r) :
     let g : ℕ → ℤ := fun m => ⌈Real.cot (Real.pi / (2 * m))⌉
     let mult : ℕ → ℕ := fun j => {m : ℕ | 1 ≤ m ∧ g m = j}.ncard
-    {m : ℕ | 2 ≤ m ∧ g m ≤ r}.ncard =
-      2 * r - ((Finset.Icc 1 r).filter fun j => mult j = 1).card := by
+    {m : ℕ | 2 ≤ m ∧ g m ≤ r}.ncard = 2 * r - ((Finset.Icc 1 r).filter fun j => mult j = 1).card
+    := by
   classical
   intro g mult
   let fiber (j : ℕ) : Set ℕ := {m | 1 ≤ m ∧ g m = j}
