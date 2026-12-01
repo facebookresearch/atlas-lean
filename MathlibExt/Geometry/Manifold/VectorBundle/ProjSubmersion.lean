@@ -104,7 +104,7 @@ theorem surjective_mfderiv_proj (z : TotalSpace F V) :
   rw [mfderiv_proj]
   exact fun w ↦ ⟨(w, 0), rfl⟩
 
-variable [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle 𝕜 F V]
+variable [∀ x, AddCommMonoid (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle 𝕜 F V]
   [ContMDiffVectorBundle n F V IB] [IsManifold IB n B]
 
 /-- Let `V` be a `C^n` vector bundle with model fiber `F` over a `C^n` manifold `B`. Then at each
