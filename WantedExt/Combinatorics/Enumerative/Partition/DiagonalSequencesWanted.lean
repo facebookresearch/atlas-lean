@@ -32,20 +32,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Increments of the diagonal sequence.** Let $\alpha$ be a partition of $n$ with diagonal
-sequence $(d_k)_{k \ge 0}$, where $d_0 = 0$, and let $k \ge 0$. Then $d_{k+1} \le d_k + 1$, with
-equality if and only if $d_j = j$ for every $j$ with $1 \le j \le k + 1$. Moreover, if
-$d_{k+1} \le d_k$, then $d_{k+2} \le d_{k+1}$.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Lemma 1. -/
-public theorem_wanted diagonalSequence_succ_le_and_antitone {n : ℕ} (p : Nat.Partition n)
-    (k : ℕ) :
-    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k + 1 ∧
-      (diagonalSequence p.parts (k + 1) = diagonalSequence p.parts k + 1 ↔
-        ∀ j ∈ Finset.Icc 1 (k + 1), diagonalSequence p.parts j = j)) ∧
-    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k →
-      diagonalSequence p.parts (k + 2) ≤ diagonalSequence p.parts (k + 1))
 
 /-- **Existence and uniqueness of the diagonal normal form.** Write $v^{(m)}$ for $m$ copies of
 $v$. For every partition $\alpha$ of $n \ge 1$ there are an integer $q > 0$ and natural numbers
@@ -85,18 +71,6 @@ public theorem_wanted diagonalMaxPartition_spec (n q : ℕ) (hq : 0 < q) (s : �
     (∀ i ∈ Finset.Ico 1 q, s i =
       (diagonalMaxPartition q s).getD (i - 1) 0 - (diagonalMaxPartition q s).getD i 0 - 1) ∧
     s q = (diagonalMaxPartition q s).getD (q - 1) 0 - 1
-
-/-- **Counting diagonal sequences.** For every natural number $n$, including $n = 0$, the number
-of distinct diagonal sequences of partitions of $n$ equals the number of partitions of $n$ into
-distinct parts, and the number of partitions of $n$ into distinct parts equals the number of
-partitions of $n$ into odd parts.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Corollary 2. -/
-public theorem_wanted ncard_diagonalSequences_eq_card_distincts (n : ℕ) :
-    (Set.range fun p : Nat.Partition n => diagonalSequence p.parts).ncard =
-        (Nat.Partition.distincts n).card ∧
-      (Nat.Partition.distincts n).card = (Nat.Partition.odds n).card
 
 /-- **Repeated parts and large gaps in a diagonal class.** Let $q \ge 0$ and
 $s_1, \dots, s_q \ge 0$ be natural numbers, write $v^{(m)}$ for $m$ copies of $v$, and let
