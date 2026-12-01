@@ -358,6 +358,15 @@ example : (run (lruStrategy 2 ([] : List ℕ)) [0, 1, 2]).map Prod.snd =
     [.miss 0 none, .miss 1 none, .miss 2 (some 0)] :=
   rfl
 
+-- a hit refreshes recency: on `0 1 0 2 1` the evictions are `1` then `0`
+example : (run (lruStrategy 2 ([] : List ℕ)) [0, 1, 0, 2, 1]).map Prod.snd =
+    [.miss 0 none, .miss 1 none, .hit 0, .miss 2 (some 1), .miss 1 (some 0)] :=
+  rfl
+
+-- the initial cache fixes the initial recency order: from `[0, 1]`, `2` evicts `1`
+example : (run (lruStrategy 2 [0, 1]) [2]).map Prod.snd = [.miss 2 (some 1)] :=
+  rfl
+
 -- a miss on `0` and then a hit on `0` is feasible from the empty cache and costs one miss
 example : (pagingProblem 2 e2).feasible [(0, .miss 0 none), (0, .hit 0)] ∧
     (pagingProblem 2 e2).cost [(0, .miss 0 none), (0, .hit 0)] = 1 := by

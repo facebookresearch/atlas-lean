@@ -71,8 +71,9 @@ In the framework (`listUpdateProblem M`, `mtfStrategy M`), `mtf_strictCompetitiv
 `StrictCompetitive (listUpdateProblem M) (mtfStrategy M) 2`, and
 `listUpdate_additiveLowerBound hnd hM` is
 `AdditiveLowerBound (listUpdateProblem M) (2 * M.length / (M.length + 1))`. Sleator and Tarjan's
-exact inequality, which counts paid and free exchanges separately, is not stated here; its
-potential form is `mtfCost_add_inv_le_free`.
+exact inequality, which counts paid and free exchanges separately, is not stated here.
+`mtfCost_add_inv_le_free` is the potential form of the weaker bound `mtfCost_le_free`, in which
+paid exchanges are counted twice and no free-exchange term appears.
 
 ## Paging
 
