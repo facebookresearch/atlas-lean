@@ -1,21 +1,23 @@
 # Goldfeld's class number criterion
 
-Let $E$ be an elliptic curve over $\mathbb{Q}$ of conductor $N$ whose $L$-function $L_E(s)$ comes from a cusp form for $\Gamma_0(N)$ (Goldfeld
-assumes complex multiplication, or this modularity), and suppose that $L_E(s)$ has a zero of order $g$ at $s = 1$. Then for every real
-primitive Dirichlet character $\chi \pmod d$ with $\gcd(d, N) = 1$ and $d$ larger than an explicit double exponential in $N$ and $g$,
-$L(1, \chi)$ is bounded below by an effectively computable constant times a power of $\log d$ with exponent $g - \mu - 1$, up to a
-factor smaller than any power of $\log d$, where $\mu \in \{1, 2\}$ is chosen with $\chi(-N) = (-1)^{g - \mu}$; the constants are
-independent of $g$, $N$ and $d$. For $g \ge 3$ this gives, through the class number formula, an effective lower bound for the class
-number $h(-d)$ tending to infinity with $d$.
+Let $E$ be an elliptic curve over $\mathbb{Q}$ of conductor $N$ that has complex multiplication, or whose $L$-function $L_E(s)$
+comes from a cusp form for $\Gamma_0(N)$, and suppose that $L_E(s)$ has a zero of order $g$ at $s = 1$. Then there are constants
+$c_1, c_2 > 0$, effectively computable and independent of $g$, $N$ and $d$, such that for every real primitive Dirichlet character
+$\chi \pmod d$ with $\gcd(d, N) = 1$ and $d > \exp\exp(c_1 N g^3)$,
+
+$$L(1, \chi) > \frac{c_2}{g^{4g} N^{13}} \cdot \frac{(\log d)^{g - \mu - 1} \exp\bigl(-21 g^{1/2} (\log \log d)^{1/2}\bigr)}{\sqrt d},$$
+
+where $\mu \in \{1, 2\}$ is chosen so that $\chi(-N) = (-1)^{g - \mu}$. When $\chi$ is the character of an imaginary quadratic
+field of discriminant $-d$, $d > 4$, the class number formula $h(-d) = \sqrt d\, L(1, \chi)/\pi$ turns this into an effective lower
+bound for $h(-d)$, which tends to infinity with $d$ when $g - \mu - 1 \ge 1$, for instance when $g \ge 3$ and $\mu = 1$.
 
 This is Goldfeld's Theorem 1 (1976). [Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion.md) is the simplified, effective form of
 the method used for the effective class number bounds.
 
 ## Expansion
 
-This node is still to be broken down, and its statement still has to be made exact. A good expansion states and links:
+This node is still to be broken down. A good expansion states and links:
 
-- the exact inequality of Goldfeld's Theorem 1 (p. 624), quoted under Sources, as the statement;
 - the reduction to [Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion.md) through
   [the conditions satisfied by newforms vanishing to order at least three](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md), Oesterlé's §4,
   for the case of a weight-two newform;
