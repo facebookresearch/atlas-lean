@@ -32,8 +32,9 @@ natural exponent $m$.
 * Fatima Zohra Bensaci, Rachid Boumahdi, and Laala Khaldi, *Finite Sums Involving Fibonacci and
   Lucas Numbers*, Journal of Integer Sequences 27 (2024), Article 24.7.2, Theorem 5 and
   Corollaries 6, 7, 9, and 10.
-* P. F. Byrd, *New relations between Fibonacci and Bernoulli numbers*, Fibonacci Quarterly
-  13 (1975), 59–69, for the single binomial sum credited to Byrd in Corollary 10.
+* P. F. Byrd, *Relations between Euler and Lucas numbers*, Fibonacci Quarterly 13 (1975),
+  111–114, Eq. (15), for the single binomial sum of Corollary 10 (the paper's bracket there
+  cites Byrd's Fibonacci–Bernoulli article instead).
 -/
 
 set_option autoImplicit false
