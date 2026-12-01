@@ -16,9 +16,10 @@ public import DomainsTest.Biology.PopulationGenetics.Coalescent.LambdaPartitionC
 
 For two Bolthausen–Sznitman genes driven by `rootSteps`, which merge after time `1` and stay at
 the root: `ℓ_{2,1} = 2`, `ℓ_{2,2} = 0` and `ℓ_{2,0} = 0`, which add up to the total length `2`;
-given these steps the number of singleton mutations is Poisson with mean `2 θ`, and no mutation
-is carried by both genes. In general `ℓ_{n,1}` is the external length, the genealogy keeps its
-law when the mutations are added, and a zero mutation rate puts no mutation anywhere.
+given these steps the number of singleton mutations is Poisson with mean `2 μ`, for a mutation rate
+`μ` per lineage per unit time, and no mutation is carried by both genes. In general `ℓ_{n,1}` is
+the external length, the genealogy keeps its law when the mutations are added, and a zero mutation
+rate puts no mutation anywhere.
 -/
 
 @[expose] public section
@@ -73,20 +74,20 @@ example : familyLength volume 2 0 rootSteps = 0 :=
 /-! ### The site frequency spectrum -/
 
 /-- Adding the mutations leaves the law of the genealogy unchanged. -/
-example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) (θ : ℝ≥0) :
-    (sfsMeasure Λ n θ).fst = inputMeasure Λ n :=
-  fst_sfsMeasure Λ n θ
+example (Λ : Measure I) [IsFiniteMeasure Λ] (n : ℕ) (μ : ℝ≥0) :
+    (sfsMeasure Λ n μ).fst = inputMeasure Λ n :=
+  fst_sfsMeasure Λ n μ
 
 /-- Bolthausen–Sznitman, two genes, `rootSteps`: given these steps, the number of mutations carried
-by exactly one gene is Poisson with mean `θ ℓ_{2,1} = 2 θ`. -/
-example (θ : ℝ≥0) :
-    (familySFSKernel volume 2 θ rootSteps).map (fun N => N 1) = poissonMeasure (θ * 2) := by
+by exactly one gene is Poisson with mean `μ ℓ_{2,1} = 2 μ`. -/
+example (μ : ℝ≥0) :
+    (familySFSKernel volume 2 μ rootSteps).map (fun N => N 1) = poissonMeasure (μ * 2) := by
   rw [map_familySFSKernel_apply, familyLength_rootSteps_one]
   rfl
 
 /-- Bolthausen–Sznitman, two genes, `rootSteps`: no mutation is carried by both genes. -/
-example (θ : ℝ≥0) :
-    (familySFSKernel volume 2 θ rootSteps).map (fun N => N 2) = Measure.dirac 0 := by
+example (μ : ℝ≥0) :
+    (familySFSKernel volume 2 μ rootSteps).map (fun N => N 2) = Measure.dirac 0 := by
   rw [map_familySFSKernel_apply, familyLength_eq_zero_of_le volume le_rfl rootSteps,
     ENNReal.toNNReal_zero, mul_zero, poissonMeasure_zero]
 

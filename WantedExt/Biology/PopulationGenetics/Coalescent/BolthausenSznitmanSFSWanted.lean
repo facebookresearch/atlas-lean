@@ -29,9 +29,11 @@ The Bolthausen–Sznitman coalescent is the Λ-coalescent with `Λ` uniform on `
 `Domains.Biology.PopulationGenetics.Coalescent.LambdaPartitionCoalescent`, driven by steps of law
 `inputMeasure volume n`. `ℓ_{n,b}` (`LambdaPartitionSFS.familyLength volume n b`) is the total
 length of the branches that subtend exactly `b` of the `n` genes. Under the infinite-sites model
-with mutations at rate `θ` per unit branch length, the number `SFS_{n,b}` of mutations carried by
-exactly `b` genes is, given the genealogy, Poisson with mean `θ ℓ_{n,b}`, independently over `b`;
-`LambdaPartitionSFS.sfsMeasure volume n θ` is the joint law of the genealogy and of
+with mutations at rate `μ` per lineage per unit time (per unit branch length), the number
+`SFS_{n,b}` of mutations carried by exactly `b` genes is, given the genealogy, Poisson with mean
+`μ ℓ_{n,b}`, independently over `b`. This `μ` is the source's `θ`, and `θ / 2` in the convention
+`θ = 4Nu` of `Domains/Biology/README.md` (as in `LambdaSFS.expectedSFS`);
+`LambdaPartitionSFS.sfsMeasure volume n μ` is the joint law of the genealogy and of
 `N = (SFS_{n,b})_b`, whose points are `(ω, N)`.
 
 Kersting, Siri-Jégousse and Wences (2019) compute the first two moments of the spectrum through
@@ -43,7 +45,7 @@ for `b > n / 2` with its limit (Theorem 4.1, Corollary 4.2), with the function `
 `siteFrequencySpectrum_bolthausenSznitman` collects these results; it differs from the source in
 two places, which its documentation explains: on the diagonal `b₁ = b₂` of the second moments,
 where the source's formula lacks a factor `2` on its `L₂` term, and in Corollary 3.6, whose limit is
-`1` and not `θ`.
+`1` and not the source's `θ`.
 
 The statement does not include Theorem 2.1 and Corollary 2.2 of the source, the expected spectrum
 `∫_I f₁(u) du` of the coalescent of an infinite population: they concern the
@@ -73,24 +75,25 @@ Wences 2019, Theorem 3.1, Corollary 3.2, Theorem 3.4 (i)–(iii), Corollary 3.6,
 Corollary 4.2). For the Bolthausen–Sznitman coalescent (`Λ = volume` on `[0, 1]`) of a sample of
 `n` genes, driven by steps `ω` of law `inputMeasure volume n`, let `ℓ_{n,b}`
 (`familyLength volume n b`, in `ℝ≥0∞`) be the total length of the branches that subtend exactly
-`b` genes. For a mutation rate `θ > 0`, under `sfsMeasure volume n θ`, whose points are `(ω, N)`,
-let `SFS_{n,b} = N b`, read in `ℝ`: given `ω`, independent Poisson counts with means
-`θ ℓ_{n,b}(ω)`, the numbers of mutations carried by exactly `b` genes under infinite-sites
-mutation at rate `θ` per unit branch length.
+`b` genes. For a mutation rate `μ > 0` per lineage per unit time (the source's `θ`; `θ / 2` in
+the convention of `Domains/Biology/README.md`), under `sfsMeasure volume n μ`, whose points are
+`(ω, N)`, let `SFS_{n,b} = N b`, read in `ℝ`: given `ω`, independent Poisson counts with means
+`μ ℓ_{n,b}(ω)`, the numbers of mutations carried by exactly `b` genes under infinite-sites
+mutation at rate `μ` per unit branch length.
 Expectations of lengths are integrals in `ℝ≥0∞` (`∫⁻`), so that their finiteness is part of the
 statement; those of counts are Bochner integrals, and `cov[·, ·; ·]` is Mathlib's covariance. With
 the integrals `L₁`, `L₂`, `L₃`, the density `f₁` and the function `G(x) = (1 + e^x) / (π² + x²)` of
 `BolthausenSznitmanSFS`, and `c(b₁, b₂) = 2` if `b₁ = b₂` and `1` otherwise:
 
 1. (exact moments; Theorem 3.1, Corollary 3.2) for `1 ≤ b ≤ n - 1`, `E[ℓ_{n,b}] = n L₁(n, b)` and
-   `E[SFS_{n,b}] = θ n L₁(n, b)`; for `1 ≤ b₁ ≤ b₂ ≤ n - 1`,
+   `E[SFS_{n,b}] = μ n L₁(n, b)`; for `1 ≤ b₁ ≤ b₂ ≤ n - 1`,
    `E[ℓ_{n,b₁} ℓ_{n,b₂}] = c(b₁, b₂) n L₂(n, b₁, b₂) + n L₃(n, b₁, b₂) 1{b₁ + b₂ ≤ n}` and
-   `Cov(SFS_{n,b₁}, SFS_{n,b₂}) = θ² (c(b₁, b₂) n L₂(n, b₁, b₂) + n L₃(n, b₁, b₂) 1{b₁ + b₂ ≤ n} -
-   n² L₁(n, b₁) L₁(n, b₂)) + θ n L₁(n, b₁) 1{b₁ = b₂}`;
-2. (asymptotic spectrum; Theorem 3.4 (i)–(iii)) as `n → ∞`: `(log n / n) E[SFS_{n,1}] → θ`; for
+   `Cov(SFS_{n,b₁}, SFS_{n,b₂}) = μ² (c(b₁, b₂) n L₂(n, b₁, b₂) + n L₃(n, b₁, b₂) 1{b₁ + b₂ ≤ n} -
+   n² L₁(n, b₁) L₁(n, b₂)) + μ n L₁(n, b₁) 1{b₁ = b₂}`;
+2. (asymptotic spectrum; Theorem 3.4 (i)–(iii)) as `n → ∞`: `(log n / n) E[SFS_{n,1}] → μ`; for
    a sequence `b_n` with `b_n ≥ 2` (eventually) and `b_n / n → 0`,
-   `(b_n (b_n - 1) / n) log²(n / b_n) E[SFS_{n,b_n}] → θ`; and for `u ∈ (0, 1)` and `b_n / n → u`,
-   `n E[SFS_{n,b_n}] → θ f₁(u)`;
+   `(b_n (b_n - 1) / n) log²(n / b_n) E[SFS_{n,b_n}] → μ`; and for `u ∈ (0, 1)` and `b_n / n → u`,
+   `n E[SFS_{n,b_n}] → μ f₁(u)`;
 3. (law of large numbers; Corollary 3.6) for a sequence `b_n` with `b_n ≥ 1` (eventually) and
    `b_n = o(√n / log n)`, `SFS_{n,b_n} / E[SFS_{n,b_n}] → 1` in `L²`: the `L²` norm of
    `SFS_{n,b_n} / E[SFS_{n,b_n}] - 1` (`eLpNorm · 2`) tends to `0`;
@@ -109,8 +112,8 @@ a block of size `b₁` lies inside a block of size `b₂`, whereas for `b₁ = b
 same one and the times `t₁ > t₂` contribute as much again. For instance `ℓ_{2,1} = 2 T` with `T`
 exponential of mean `1`, so `E[ℓ_{2,1}²] = 8 = 2 · 2 L₂(2, 1, 1) + 2 L₃(2, 1, 1)`, as
 `L₂(2, 1, 1) = 1` and `L₃(2, 1, 1) = 2`, while the source's formula gives `6`. In part 3 the source
-states the limit `θ`; the ratio has mean `1`, and the source's proof shows
-`Var(SFS_{n,b_n}) = o(E[SFS_{n,b_n}]²)`, which is convergence to `1` in `L²`. The condition
+states the limit `θ`, its mutation rate (here `μ`); the ratio has mean `1`, and the source's proof
+shows `Var(SFS_{n,b_n}) = o(E[SFS_{n,b_n}]²)`, which is convergence to `1` in `L²`. The condition
 `n / 2 < b_n` in part 4 is the standing assumption of the source's Section 4, under which
 Corollary 4.2 is derived from Theorem 4.1; for `u > 1 / 2` it holds eventually anyway. At small
 `n` the conventions `Real.log 0 = 0` and `x / 0 = 0` apply, and `SFS_{n,b} = 0` for `b ≥ n`; they
@@ -121,38 +124,38 @@ Bolthausen-Sznitman Coalescent", arXiv:1910.01732v1 (2019), Theorem 3.1, Corolla
 Theorem 3.4 (i)–(iii), Corollary 3.6, Theorem 4.1 and Corollary 4.2 (Theorem 3.1, Corollary 3.2,
 Theorem 3.5 (i)–(iii), Corollary 3.7, Theorem 4.1 and Corollary 4.2 of ALEA Lat. Am. J. Probab.
 Math. Stat. 18 (2021), 1483–1505, doi:10.30757/alea.v18-53). -/
-theorem_wanted siteFrequencySpectrum_bolthausenSznitman (θ : ℝ≥0) (hθ : 0 < θ) :
+theorem_wanted siteFrequencySpectrum_bolthausenSznitman (μ : ℝ≥0) (hμ : 0 < μ) :
     -- 1. Theorem 3.1 and Corollary 3.2: first moments
     (∀ n b : ℕ, 1 ≤ b → b < n →
       ∫⁻ ω, familyLength volume n b ω ∂inputMeasure volume n =
           ENNReal.ofReal (n * L₁ n b) ∧
-        ∫ x, (x.2 b : ℝ) ∂sfsMeasure volume n θ = (θ : ℝ) * n * L₁ n b) ∧
+        ∫ x, (x.2 b : ℝ) ∂sfsMeasure volume n μ = (μ : ℝ) * n * L₁ n b) ∧
     -- 1. Theorem 3.1 and Corollary 3.2: second moments and covariances, with the factor `2` of
     -- the diagonal `b₁ = b₂` on the `L₂` term
     (∀ n b₁ b₂ : ℕ, 1 ≤ b₁ → b₁ ≤ b₂ → b₂ < n →
       ∫⁻ ω, familyLength volume n b₁ ω * familyLength volume n b₂ ω ∂inputMeasure volume n =
           ENNReal.ofReal ((if b₁ = b₂ then 2 else 1) * n * L₂ n b₁ b₂ +
             if b₁ + b₂ ≤ n then n * L₃ n b₁ b₂ else 0) ∧
-        cov[fun x => (x.2 b₁ : ℝ), fun x => (x.2 b₂ : ℝ); sfsMeasure volume n θ] =
-          (θ : ℝ) ^ 2 * ((if b₁ = b₂ then 2 else 1) * n * L₂ n b₁ b₂ +
+        cov[fun x => (x.2 b₁ : ℝ), fun x => (x.2 b₂ : ℝ); sfsMeasure volume n μ] =
+          (μ : ℝ) ^ 2 * ((if b₁ = b₂ then 2 else 1) * n * L₂ n b₁ b₂ +
               (if b₁ + b₂ ≤ n then n * L₃ n b₁ b₂ else 0) - (n : ℝ) ^ 2 * L₁ n b₁ * L₁ n b₂) +
-            if b₁ = b₂ then (θ : ℝ) * n * L₁ n b₁ else 0) ∧
+            if b₁ = b₂ then (μ : ℝ) * n * L₁ n b₁ else 0) ∧
     -- 2. Theorem 3.4 (i): singletons
-    Tendsto (fun n : ℕ => Real.log n / n * ∫ x, (x.2 1 : ℝ) ∂sfsMeasure volume n θ) atTop
-      (𝓝 (θ : ℝ)) ∧
+    Tendsto (fun n : ℕ => Real.log n / n * ∫ x, (x.2 1 : ℝ) ∂sfsMeasure volume n μ) atTop
+      (𝓝 (μ : ℝ)) ∧
     -- 2. Theorem 3.4 (ii): `b ≥ 2` and `b / n → 0`
     (∀ b : ℕ → ℕ, (∀ᶠ n in atTop, 2 ≤ b n) → Tendsto (fun n => (b n : ℝ) / n) atTop (𝓝 0) →
       Tendsto (fun n : ℕ => (b n : ℝ) * ((b n : ℝ) - 1) / n * Real.log ((n : ℝ) / b n) ^ 2 *
-          ∫ x, (x.2 (b n) : ℝ) ∂sfsMeasure volume n θ) atTop (𝓝 (θ : ℝ))) ∧
+          ∫ x, (x.2 (b n) : ℝ) ∂sfsMeasure volume n μ) atTop (𝓝 (μ : ℝ))) ∧
     -- 2. Theorem 3.4 (iii): `b / n → u ∈ (0, 1)`
     (∀ u ∈ Set.Ioo (0 : ℝ) 1, ∀ b : ℕ → ℕ, Tendsto (fun n => (b n : ℝ) / n) atTop (𝓝 u) →
-      Tendsto (fun n : ℕ => (n : ℝ) * ∫ x, (x.2 (b n) : ℝ) ∂sfsMeasure volume n θ) atTop
-        (𝓝 ((θ : ℝ) * f₁ u))) ∧
+      Tendsto (fun n : ℕ => (n : ℝ) * ∫ x, (x.2 (b n) : ℝ) ∂sfsMeasure volume n μ) atTop
+        (𝓝 ((μ : ℝ) * f₁ u))) ∧
     -- 3. Corollary 3.6: law of large numbers in `L²`, with the limit `1`
     (∀ b : ℕ → ℕ, (∀ᶠ n in atTop, 1 ≤ b n) →
       (fun n : ℕ => (b n : ℝ)) =o[atTop] (fun n : ℕ => Real.sqrt n / Real.log n) →
       Tendsto (fun n : ℕ => eLpNorm (fun x => (x.2 (b n) : ℝ) /
-          (∫ y, (y.2 (b n) : ℝ) ∂sfsMeasure volume n θ) - 1) 2 (sfsMeasure volume n θ))
+          (∫ y, (y.2 (b n) : ℝ) ∂sfsMeasure volume n μ) - 1) 2 (sfsMeasure volume n μ))
         atTop (𝓝 0)) ∧
     -- 4. Theorem 4.1: the law of `ℓ_{n,b}` for `n / 2 < b < n`
     (∀ n b : ℕ, n < 2 * b → b < n → ∀ s : ℝ, 0 ≤ s →
