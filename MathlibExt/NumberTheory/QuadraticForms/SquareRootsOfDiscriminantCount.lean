@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.QuadraticForms.SplitPrimeClassNumberBound
+import all MathlibExt.NumberTheory.QuadraticForms.SplitPrimeClassNumberBound
 public import MathlibExt.NumberTheory.LSeries.QuadraticZetaQuotientCoefficients
 
 /-!
@@ -20,8 +21,7 @@ For a fundamental discriminant `D` and `n ≥ 1`, the number of `β` modulo `2n`
 Writing `β = 2c + ε` with `ε ≡ D (mod 2)` turns the count into the number of roots modulo `n` of
 `c² + εc + (ε - D)/4`, a polynomial of discriminant `D`. That count is multiplicative by the
 Chinese remainder theorem. At a prime power `p^k` with `k ≥ 1` there are two roots if
-`χ_D(p) = 1` (a root `c` and `-c - ε`; a root exists by
-`MetaMathlibExt.exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one`), none if `χ_D(p) = -1`,
+`χ_D(p) = 1` (a root `c` and `-c - ε`; a root exists by Hensel's lemma), none if `χ_D(p) = -1`,
 and, if `p ∣ D`, one root for `k = 1` and none for `k ≥ 2`.
 
 ## Main results
