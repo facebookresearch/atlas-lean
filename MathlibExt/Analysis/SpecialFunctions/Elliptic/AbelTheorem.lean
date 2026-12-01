@@ -47,14 +47,15 @@ For existence, a ratio of products of such functions with balanced shifts is inv
 `a i` by a lattice vector, `∑ a - ∑ b` lies in `ℤω₁`, which is the balance condition. A divisor is
 written as two such families, its zeros and its poles repeated with multiplicity.
 
-For necessity, let `P = ∏ θ_{a i}` and `Q = ∏ θ_{b j}`. The function `f Q / P` has no zeros and no
-poles, so its normal form `H` (`toMeromorphicNFOn`) is entire and nowhere zero, invariant under
-`z ↦ z + ω₁` and multiplied by `exp (C z + E)` under `z ↦ z + τω₁`, with `C` proportional to the
-difference of the cardinalities and `E` determined by `∑ a - ∑ b`. The derivative of the logarithmic
-derivative `G = H' / H` is entire and doubly periodic, hence constant by Liouville's theorem; so `G`
-is affine, then constant by its periodicity, which forces `C = 0`, and `H z = H 0 · exp (G 0 · z)`.
-Comparing the two factors of automorphy of this exponential gives `∑ a - ∑ b ∈ Λ`. The degree part
-also follows from ATLAS's `PeriodPair.IsEllipticFunction.finsum_meromorphicOrderAt_eq_zero`.
+For necessity, let `P = ∏ θ_{a i}` and `Q = ∏ θ_{b j}`. The function `f Q / P` has meromorphic order
+zero at every point (as a raw function it may still vanish where `P` and `Q` do), so its normal form
+`H` (`toMeromorphicNFOn`) is entire and nowhere zero, invariant under `z ↦ z + ω₁` and multiplied by
+`exp (C z + E)` under `z ↦ z + τω₁`, with `C` proportional to the difference of the cardinalities
+and `E` determined by `∑ a - ∑ b`. The derivative of the logarithmic derivative `G = H' / H` is
+entire and doubly periodic, hence constant by Liouville's theorem; so `G` is affine, then constant
+by its periodicity, which forces `C = 0`, and `H z = H 0 · exp (G 0 · z)`. Comparing the two factors
+of automorphy of this exponential gives `∑ a - ∑ b ∈ Λ`. The degree part also follows from ATLAS's
+`PeriodPair.IsEllipticFunction.finsum_meromorphicOrderAt_eq_zero`.
 
 ## References
 
@@ -500,7 +501,7 @@ private theorem card_eq_and_sum_sub_sum_mem {f : ℂ → ℂ} (hf : L.IsElliptic
     Finset.univ.analyticAt_fun_prod fun i _ => analyticAt_thetaL L (a i) y
   have hQan : ∀ y, AnalyticAt ℂ Q y := fun y =>
     Finset.univ.analyticAt_fun_prod fun j _ => analyticAt_thetaL L (b j) y
-  -- The quotient `h = f Q / P` has no zeros and no poles.
+  -- The quotient `h = f Q / P` has meromorphic order zero at every point.
   set h : ℂ → ℂ := f * Q / P
   have hhz : ∀ z, h z = f z * Q z / P z := fun z => rfl
   have hmer : MeromorphicOn h Set.univ := fun y _ =>

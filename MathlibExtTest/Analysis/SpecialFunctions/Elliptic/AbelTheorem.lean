@@ -16,14 +16,15 @@ namespace MathlibExtTest.Analysis.SpecialFunctions.Elliptic.AbelTheorem
 
 open PeriodPair
 
--- Zeros at `p` and `-p` and a double pole at `0` (the divisor of `℘ - ℘(p)`).
+-- The formal divisor `[p] + [-p] - 2[0]`: the divisor of `℘ - ℘(p)` when `p ∉ Λ`; when `p ∈ Λ` it
+-- cancels to zero.
 example (L : PeriodPair) (p : ℂ) :
     ∃ f : ℂ → ℂ, L.IsEllipticFunction f ∧ ∀ z, meromorphicOrderAt f z =
       ((Nat.card {i // z - ![p, -p] i ∈ L.lattice} : ℤ) -
         Nat.card {i // z - ![0, 0] i ∈ L.lattice} : ℤ) :=
   exists_isEllipticFunction_meromorphicOrderAt_eq L _ _ (by simp [Fin.sum_univ_two])
 
--- The same divisor as a finitely supported function on the torus.
+-- The same formal divisor as a finitely supported function on the torus.
 example (L : PeriodPair) (p : ℂ ⧸ L.lattice) :
     ∃ f : ℂ → ℂ, L.IsEllipticFunction f ∧ ∀ z, meromorphicOrderAt f z =
       (Finsupp.single p 1 + Finsupp.single (-p) 1 - Finsupp.single 0 2 : ℂ ⧸ L.lattice →₀ ℤ)
@@ -51,8 +52,8 @@ example (L : PeriodPair) :
     (by simp)
   exact ⟨f, hf, fun z => by simpa using h z⟩
 
--- Necessity: an elliptic function with simple zeros at `p` and `q` and simple poles at `r` and
--- `s` satisfies `p + q - r - s ∈ Λ`.
+-- Necessity: an elliptic function whose divisor is `[p] + [q] - [r] - [s]`, with multiplicities
+-- counted as in `hord` and no other zeros or poles, satisfies `p + q - r - s ∈ Λ`.
 example (L : PeriodPair) (f : ℂ → ℂ) (hf : L.IsEllipticFunction f) (p q r s : ℂ)
     (hord : ∀ z, meromorphicOrderAt f z =
       ((Nat.card {i // z - ![p, q] i ∈ L.lattice} : ℤ) -
