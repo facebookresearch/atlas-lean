@@ -25,11 +25,14 @@ multiplication by `i`.
 ## Main definitions
 
 * `AlmostComplexStructure V`: an `ℝ`-linear map `J : V →ₗ[ℝ] V` with `J (J v) = -v`, coerced to a
-  function; `-J` is again one (the conjugate structure).
+  function; `-J` is again one (the conjugate structure), and `J ↦ -J` is an involution
+  (`InvolutiveNeg`).
 * `AlmostComplexStructure.toLinearEquiv`: `J` as an element of `GL(V)`, with inverse `-J`.
+* `AlmostComplexStructure.toAlgHom`: the `ℝ`-algebra homomorphism `ℂ →ₐ[ℝ] Module.End ℝ V`
+  sending `i` to `J`, from Mathlib's `Complex.lift`.
 * `AlmostComplexStructure.complexModule`: the `Module ℂ V` structure
-  `(a + b i) • v = a • v + b • J v`. It is a `def`, not an instance, since `V` may carry other
-  complex structures.
+  `(a + b i) • v = a • v + b • J v`, pulled back along `toAlgHom`. It is a `def`, not an
+  instance, since `V` may carry other complex structures.
 * `AlmostComplexStructure.ofComplexModule W`: multiplication by `i` on a complex vector space `W`
   whose complex structure extends its real one (`IsScalarTower ℝ ℂ W`; for a bare `Module ℂ W`
   this is Mathlib's restricted real structure).
@@ -99,17 +102,16 @@ theorem apply_apply (v : V) : J (J v) = -v :=
 theorem toLinearMap_comp_self : J.toLinearMap ∘ₗ J.toLinearMap = -LinearMap.id :=
   LinearMap.ext J.apply_apply
 
-/-- The conjugate almost complex structure `-J`. -/
-instance : Neg (AlmostComplexStructure V) where
+/-- The conjugate almost complex structure `-J`; conjugating twice gives `J` back. -/
+instance : InvolutiveNeg (AlmostComplexStructure V) where
   neg J := ⟨-J.toLinearMap, fun v => by simp⟩
+  neg_neg J := ext fun v => by
+    change -(-(J v)) = J v
+    rw [_root_.neg_neg]
 
 @[simp]
 theorem neg_apply (v : V) : (-J) v = -J v :=
   rfl
-
-@[simp]
-theorem neg_neg : -(-J) = J :=
-  ext fun v => by simp
 
 /-- An almost complex structure is a linear automorphism, with inverse `-J`. -/
 def toLinearEquiv : V ≃ₗ[ℝ] V where
@@ -144,35 +146,26 @@ theorem eq_zero_of_apply_eq_smul {v : V} {c : ℝ} (hv : J v = c • v) : v = 0 
     rw [add_smul, one_smul, h2, neg_add_cancel]
   exact (smul_eq_zero.mp h).resolve_left (by nlinarith)
 
+/-- The `ℝ`-algebra homomorphism `ℂ →ₐ[ℝ] Module.End ℝ V` sending `i` to `J`, given by Mathlib's
+`Complex.lift` (the universal property of `ℂ` for an element squaring to `-1`):
+`a + b i ↦ a • id + b • J`. -/
+def toAlgHom : ℂ →ₐ[ℝ] Module.End ℝ V :=
+  Complex.lift ⟨J.toLinearMap, J.toLinearMap_comp_self⟩
+
+theorem toAlgHom_apply (z : ℂ) (v : V) : J.toAlgHom z v = z.re • v + z.im • J v :=
+  rfl
+
+@[simp]
+theorem toAlgHom_I : J.toAlgHom Complex.I = J.toLinearMap :=
+  Complex.liftAux_apply_I _ J.toLinearMap_comp_self
+
 /-- **An almost complex structure makes `V` a complex vector space**, with
-`(a + b i) • v = a • v + b • J v`. This is a `def`, not an instance. Under
-`letI := J.complexModule`, results that need the complex structure to extend the real one
-(`IsScalarTower ℝ ℂ V`) need `J.isScalarTower` as well. -/
+`(a + b i) • v = a • v + b • J v`: the module structure pulled back along `J.toAlgHom`. This is a
+`def`, not an instance. Under `letI := J.complexModule`, results that need the complex structure
+to extend the real one (`IsScalarTower ℝ ℂ V`) need `J.isScalarTower` as well. -/
 @[instance_reducible]
-def complexModule : Module ℂ V where
-  smul z v := z.re • v + z.im • J v
-  smul_zero z := by
-    change z.re • (0 : V) + z.im • J 0 = 0
-    simp
-  smul_add z x y := by
-    change z.re • (x + y) + z.im • J (x + y) = (z.re • x + z.im • J x) + (z.re • y + z.im • J y)
-    rw [map_add]
-    module
-  one_smul v := by
-    change (1 : ℂ).re • v + (1 : ℂ).im • J v = v
-    simp
-  mul_smul z w v := by
-    change (z * w).re • v + (z * w).im • J v =
-      z.re • (w.re • v + w.im • J v) + z.im • J (w.re • v + w.im • J v)
-    simp only [Complex.mul_re, Complex.mul_im, map_add, map_smul, apply_apply]
-    module
-  zero_smul v := by
-    change (0 : ℂ).re • v + (0 : ℂ).im • J v = 0
-    simp
-  add_smul z w v := by
-    change (z + w).re • v + (z + w).im • J v = (z.re • v + z.im • J v) + (w.re • v + w.im • J v)
-    simp only [Complex.add_re, Complex.add_im]
-    module
+def complexModule : Module ℂ V :=
+  Module.compHom V J.toAlgHom.toRingHom
 
 /-- The scalar multiplication of `J.complexModule`: `(a + b i) • v = a • v + b • J v`. -/
 theorem complexModule_smul (z : ℂ) (v : V) :
@@ -196,12 +189,13 @@ theorem complexModule_ofReal_smul (r : ℝ) (v : V) :
 theorem isScalarTower : letI := J.complexModule; IsScalarTower ℝ ℂ V := by
   let := J.complexModule
   refine ⟨fun r z v => ?_⟩
-  rw [complexModule_smul, complexModule_smul, Complex.real_smul, Complex.re_ofReal_mul,
-    Complex.im_ofReal_mul, mul_smul, mul_smul, ← smul_add]
+  change J.toAlgHom (r • z) v = r • J.toAlgHom z v
+  rw [map_smul]
+  rfl
 
 /-- **The real dimension is twice the complex dimension**: for an almost complex structure `J` on
-`V`, `dim_ℝ V = 2 dim_ℂ V`, where `V` is a complex vector space through `J.complexModule`. For
-infinite-dimensional `V` both sides are `0`. -/
+`V`, `dim_ℝ V = 2 dim_ℂ V`, where `V` is a complex vector space through `J.complexModule`. In
+infinite dimension, both `Module.finrank` values are zero by convention. -/
 theorem finrank_eq_two_mul :
     Module.finrank ℝ V = 2 * (letI := J.complexModule; Module.finrank ℂ V) := by
   let := J.complexModule
