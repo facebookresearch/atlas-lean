@@ -12,6 +12,8 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 The source calls $M$ a "separable subfactor" without naming its ambient factor. Its two displayed embeddings have codomain $N^{\mathcal U}$; no additional ambient inclusion is assumed here.
 
+Here $(\varphi_n)_n$ is a sequence of maps indexed by $n$, not the matrix amplifications of a single map; $\Phi$ denotes the induced map on $N^{\mathcal U}$ postulated by the question.
+
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
@@ -23,7 +25,7 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution. Keep this question non-dispatchable until that work is complete.
+Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
 
 ## Sources
 

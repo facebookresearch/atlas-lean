@@ -12,12 +12,13 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 Use [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md).
 
-Use the named operator-algebraic objects and hypotheses in the question; no additional separability or finiteness hypothesis is implicit in this import.
+No separability or finiteness hypotheses beyond those in the question are assumed.
 
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Thompson's group F](../../../../../GroupTheory/geometric-group-theory/branch-and-thompson-groups/thompson-s-group-f/thompson-f.md)
 
 ## Proof depends on
 
@@ -25,7 +26,7 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution. Keep this question non-dispatchable until that work is complete.
+Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
 
 ## Sources
 
