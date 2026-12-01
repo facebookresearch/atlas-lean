@@ -255,8 +255,6 @@ public theorem_wanted unique_parkingFunction_statEnc_iff (n : ℕ)
       (IsAstarTstar w) ∨ IsTstarDstar w
 
 
-
-
 set_option quotPrecheck false in
 /-- Ascent set (1-based positions) of a word `x : List ℕ`. -/
 local notation "ascList" x:max =>
@@ -285,33 +283,6 @@ public theorem_wanted ascentToDescentRearrangement_bijOn (y : List ℕ) (I : Fin
     Set.BijOn ascentToDescentRearrangement {x | x.Perm y ∧ ascList x = I}
       {x | x.Perm y ∧ desList x = I}
 
-/-- **Flicking valleyless-tieless parking functions.** Identify a parking function $f$ of length
-$m$ with the word $(f(0) + 1, \dots, f(m-1) + 1)$. A word $(a_1, \dots, a_m)$ has a tie if
-$a_k = a_{k+1}$ for some $k$, a peak if $a_{k-1} < a_k > a_{k+1}$ for some $k$, and a valley if
-$a_{k-1} > a_k < a_{k+1}$ for some $k$. For $1 \le i \le m$, let
-$\mathrm{flick}_i(x_1, \dots, x_m) = (x_i, x_{i-1}, \dots, x_1, x_m, x_{m-1}, \dots, x_{i+1})$,
-the block $x_m, \dots, x_{i+1}$ being empty when $i = m$. Let $D$ be the set of parking
-functions $(a_1, \dots, a_{n+1})$ with no valleys and no ties such that $a_1 = 1$ and
-$a_{n+1} > 1$, and let $\varphi$ send $v \in D$ to $\mathrm{flick}_i(v)$, where $i$ is the
-position of the strictly largest entry of $v$. Then $\varphi$ is a bijection from $D$ onto the
-set of parking functions $(b_1, \dots, b_{n+1})$ with no peaks and no ties such that
-$b_1 > b_{n+1}$.
-
-The paper's domain condition $a_{i+1} > 1$ is a typo for $a_{n+1} > 1$, its domain in the same
-display.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Proposition 37 (`jis-2024-24.8.6-prop-37`). -/
-public theorem_wanted valleyless_tieless_flick_bijOn (n : ℕ) :
-    ∃ φ : (Fin (n + 1) → Fin (n + 1)) → Fin (n + 1) → Fin (n + 1),
-      (∀ v ∈ vtpfSet (n + 1), v 0 = 0 → v (Fin.last n) ≠ 0 → ∀ p : Fin (n + 1),
-        (∀ j, j ≠ p → v j < v p) →
-        φ v = fun q => if h : q.val ≤ p.val then v ⟨p.val - q.val, by have := p.isLt; omega⟩
-          else v ⟨n + 1 + p.val - q.val, by have := q.isLt; omega⟩) ∧
-      Set.BijOn φ {v | v ∈ vtpfSet (n + 1) ∧ v 0 = 0 ∧ v (Fin.last n) ≠ 0}
-        {g | g ∈ ptpfSet (n + 1) ∧ g (Fin.last n) < g 0}
 
 set_option quotPrecheck false in
 /-- The two-row Young diagram of shape `(n, n)`. -/
