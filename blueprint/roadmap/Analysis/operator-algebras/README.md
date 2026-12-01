@@ -24,6 +24,6 @@ Banach algebras and C*- and von Neumann algebras: exponentials and product formu
 - [Traces, finiteness and regularity](traces-finiteness-and-regularity/README.md)
 - [Pure infiniteness](pure-infiniteness/README.md)
 - [Similarity and representation problems](similarity-and-representation-problems/README.md)
-- [Generation and invariants of finite von Neumann algebras](finite-von-neumann-generation-and-invariants/README.md)
+- [Generation and invariants of finite von Neumann algebras](generation-and-invariants-of-finite-von-neumann/README.md)
 - [Weighted shifts and invariant projections](weighted-shifts-and-invariant-projections/README.md)
 - [Norm estimates, stability and cohomology](norm-estimates-stability-and-cohomology/README.md)
