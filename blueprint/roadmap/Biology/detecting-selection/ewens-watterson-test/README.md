@@ -11,6 +11,5 @@
 - [Cauchy's count by number of cycles](sum-cycle-type-weight-eq-stirling-first.md)
 - [Law of the number of alleles](num-alleles-prob-eq.md)
 - [The Ewens–Watterson conditional law](ewens-cond-prob-eq-stirling-first.md)
-- [Validity of a discrete upper-tail p-value](sum-upper-tail-le.md)
 - [Conditional validity of the Ewens–Watterson test](sum-cond-upper-pvalue-le-cond.md)
 - [Validity of the Ewens–Watterson test](sum-cond-upper-pvalue-le.md)

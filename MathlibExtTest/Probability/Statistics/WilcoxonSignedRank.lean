@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Probability.Statistics.WilcoxonSignedRank
 
+open MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 open WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
 
 -- The empty family has exactly one subset, with sum zero.

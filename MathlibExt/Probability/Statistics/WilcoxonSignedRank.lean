@@ -10,18 +10,15 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Powerset
+public import MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 
 /-! # Subset counts for the Wilcoxon signed-rank test -/
 
 namespace WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
 
-@[expose] public section
+open MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 
-/-- **Number of subsets with a given sum.** The number `c_n(t)` of subsets of `{1, …, n}` with
-sum `t`. -/
-def subsetSumCount (n t : ℕ) : ℕ :=
-  ((Finset.univ : Finset (Finset (Fin n))).filter
-    fun S : Finset (Fin n) => (∑ j ∈ S, ((j : ℕ) + 1)) = t).card
+@[expose] public section
 
 private def rankSum (S : Finset ℕ) : ℕ := ∑ j ∈ S, (j + 1)
 

@@ -17,6 +17,13 @@ public import Mathlib.Basic.Real.Basic
 This file formalizes the definitions in Orozco López,
 *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*:
 <https://cs.uwaterloo.ca/journals/JIS/VOL28/Orozco/oroz2.tex>.
+
+## References
+
+* Ronald Orozco López, *Simplicial d-Polytopic Numbers Defined on Lucas Sequences*,
+  Journal of Integer Sequences 28 (2025), Article 25.5.6, pp. 1–19, §2 (Lucas factorials).
+* The factorial successor law was previously `factorial_succ` in
+  `MathlibExt.NumberTheory.LucasnomialSum` and `MathlibExt.NumberTheory.LucasTetrahedralRecurrence`.
 -/
 
 @[expose] public section
@@ -34,6 +41,15 @@ def lucasBracketAux (s t : ℝ) : ℕ → ℝ
   | 0 => 0
   | 1 => 1
   | n + 2 => s * lucasBracketAux s t (n + 1) + t * lucasBracketAux s t n
+
+/-- **Initial values and recurrence of the auxiliary Lucas brackets.** For arbitrary real
+parameters $s$ and $t$, the sequence starts at $0,1$ and each next term is $s$ times the
+preceding term plus $t$ times the term before it. -/
+theorem lucasBracketAux_recurrence (s t : ℝ) :
+    lucasBracketAux s t 0 = 0 ∧ lucasBracketAux s t 1 = 1 ∧
+      ∀ n : ℕ, lucasBracketAux s t (n + 2) =
+        s * lucasBracketAux s t (n + 1) + t * lucasBracketAux s t n :=
+  ⟨rfl, rfl, fun _ => rfl⟩
 
 /-- **Nondegenerate Lucas parameters.** For real numbers $s$ and $t$, let $\{n\}_{s,t}$ be the
 sequence of real numbers with $\{0\}_{s,t} = 0$, $\{1\}_{s,t} = 1$ and
@@ -59,6 +75,12 @@ number $n$. -/
 def lucasBracket (P : LucasParameters) : ℕ → ℝ
   | n => lucasBracketAux P.s P.t n
 
+/-- **Initial Lucas brackets.** For nondegenerate Lucas parameters, the brackets at indices
+$0$ and $1$ are $0$ and $1$, respectively. -/
+theorem lucasBracket_zero_one (P : LucasParameters) :
+    lucasBracket P 0 = 0 ∧ lucasBracket P 1 = 1 :=
+  ⟨(lucasBracketAux_recurrence P.s P.t).1, (lucasBracketAux_recurrence P.s P.t).2.1⟩
+
 theorem lucasBracket_ne_zero (P : LucasParameters) {n : ℕ} (hn : n ≠ 0) :
     lucasBracket P n ≠ 0 :=
   P.bracket_ne_zero n hn
@@ -69,6 +91,18 @@ real number $\{n\}_{s,t}! = \prod_{k=1}^{n} \{k\}_{s,t}$, the product of
 $\{1\}_{s,t}, \dots, \{n\}_{s,t}$; for $n = 0$ it is the empty product $1$. -/
 def lucasFactorial (P : LucasParameters) (n : ℕ) : ℝ :=
   ∏ k ∈ Finset.range n, lucasBracket P (k + 1)
+
+/-- **Lucas factorial at zero.** For nondegenerate Lucas parameters $(s,t)$,
+$\{0\}_{s,t}! = 1$. -/
+@[simp]
+theorem lucasFactorial_zero (P : LucasParameters) : lucasFactorial P 0 = 1 :=
+  Finset.prod_empty
+
+/-- **Lucas factorial at a successor.** For nondegenerate Lucas parameters $(s,t)$ and every
+natural number $n$, $\{n+1\}_{s,t}! = \{n\}_{s,t}!\,\{n+1\}_{s,t}$. -/
+theorem lucasFactorial_succ (P : LucasParameters) (n : ℕ) :
+    lucasFactorial P (n + 1) = lucasFactorial P n * lucasBracket P (n + 1) :=
+  Finset.prod_range_succ _ _
 
 theorem lucasFactorial_ne_zero (P : LucasParameters) (n : ℕ) :
     lucasFactorial P n ≠ 0 := by
@@ -83,6 +117,13 @@ $$\binom{n}{k}_{s,t} = \frac{\{n\}_{s,t}!}{\{k\}_{s,t}! \{n-k\}_{s,t}!}$$
 when $k \le n$, and $\binom{n}{k}_{s,t} = 0$ when $k > n$. -/
 noncomputable def lucasnomial (P : LucasParameters) (n k : ℕ) : ℝ :=
   if k ≤ n then lucasFactorial P n / (lucasFactorial P k * lucasFactorial P (n - k)) else 0
+
+/-- **Lucasnomial quotient in range.** For nondegenerate Lucas parameters and $k\le n$, the
+Lucasnomial coefficient is the $n$-th Lucas factorial divided by the product of the $k$-th
+and $(n-k)$-th Lucas factorials. -/
+theorem lucasnomial_of_le (P : LucasParameters) {n k : ℕ} (h : k ≤ n) :
+    lucasnomial P n k = lucasFactorial P n / (lucasFactorial P k * lucasFactorial P (n - k)) :=
+  ite_eq_left h
 
 @[simp]
 theorem lucasnomial_eq_zero_of_lt (P : LucasParameters) {n k : ℕ} (h : n < k) :
