@@ -27,8 +27,13 @@ characterization is stated separately from the already proved zero-radius case.
   equations (48)–(49) (duality and attainment by a thin SVD product).
 * T. Pethick et al., *Training Deep Learning Models with Norm-Constrained LMOs*, ICML 2025,
   [arXiv:2502.07529v2](https://arxiv.org/abs/2502.07529v2), equation (2) and Table 1
-  (linear minimization over a spectral norm ball). The full minimizer set and its
-  least-Frobenius-norm member are derived in the article, not stated in these sources.
+  (linear minimization over a spectral norm ball).
+* B. Recht, M. Fazel, and P. A. Parrilo, *Guaranteed Minimum-Rank Solutions of Linear Matrix
+  Equations via Nuclear Norm Minimization*, SIAM Review 52 (2010), 471–501,
+  [arXiv:0706.4138v1](https://arxiv.org/abs/0706.4138v1), §2, Proposition 2.1 and equation (2.9).
+  The subdifferential formula (credited there to Watson) gives the full optimizer set for the
+  dual pairing. The squared Frobenius norm identity and the least-norm conclusion are derived
+  in the planned article.
 -/
 
 set_option autoImplicit false
@@ -68,9 +73,12 @@ theorem_wanted spectral_ball_linear_minimization (hm : 0 < m) (hn : 0 < n)
     IsLeast (frobeniusPairing G '' spectralBall (Fin m) (Fin n) ρ) (-ρ * nuclearNorm G) ∧
     (0 < ρ → ((spectralMinimizers G ρ).Subsingleton ↔ G.rank = min m n))
 
-/-- At positive radius every minimizer is a scaled negative polar factor plus a scaled
-complement block. The columns of `U₀` and `V₀` are orthonormal frames for the left and right
-nullspaces: their dimensions are the nullities and they are killed by `Gᵀ` and `G`. -/
+/-- Let `G` be a real `m × n` matrix of rank `r`, with `m, n ≥ 1`, and let `ρ > 0`.
+Suppose `U₀` and `V₀` have orthonormal columns, with `m - r` and `n - r` columns respectively,
+and satisfy `Gᵀ * U₀ = 0` and `G * V₀ = 0`. The minimizers of the trace pairing with `G`
+over the closed spectral ball of radius `ρ` are exactly `-ρ` times the sum of the canonical
+polar factor of `G` and `U₀ * Z * V₀ᵀ`, as `Z` ranges over real `(m - r) × (n - r)`
+matrices with spectral norm at most one. -/
 theorem_wanted spectral_minimizers_eq_complement_image (hm : 0 < m) (hn : 0 < n)
     (G : Matrix (Fin m) (Fin n) ℝ) (ρ : ℝ) (hρ : 0 < ρ)
     (U₀ : Matrix (Fin m) (Fin (m - G.rank)) ℝ)
@@ -81,8 +89,12 @@ theorem_wanted spectral_minimizers_eq_complement_image (hm : 0 < m) (hn : 0 < n)
       (fun Z ↦ (-ρ) • (G.polarFactor + U₀ * Z * V₀ᵀ)) ''
         spectralBall (Fin (m - G.rank)) (Fin (n - G.rank)) 1
 
-/-- The squared Frobenius norm of the polar factor plus a complementary block is the rank
-plus the squared Frobenius norm of the block. The self-pairings express these squared norms. -/
+/-- Let `G` be a real `m × n` matrix of rank `r`, with `m, n ≥ 1`. Suppose `U₀` and `V₀`
+have orthonormal columns, with `m - r` and `n - r` columns respectively, and satisfy
+`Gᵀ * U₀ = 0` and `G * V₀ = 0`. For every real `(m - r) × (n - r)` matrix `Z`, the
+squared Frobenius norm of the canonical polar factor of `G` plus `U₀ * Z * V₀ᵀ` is `r`
+plus the squared Frobenius norm of `Z`. The self-pairings are the traces of `Tᵀ * T`
+and `Zᵀ * Z`, where `T` denotes that sum. -/
 theorem_wanted polar_complement_frobenius_sq (hm : 0 < m) (hn : 0 < n)
     (G : Matrix (Fin m) (Fin n) ℝ)
     (U₀ : Matrix (Fin m) (Fin (m - G.rank)) ℝ)
