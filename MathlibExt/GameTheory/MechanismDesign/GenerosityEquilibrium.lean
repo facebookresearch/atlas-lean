@@ -30,8 +30,11 @@ are the two quadratic roots (coinciding when `θ = 4`). Above the threshold the 
 contracts small deviations, whereas the lower root expands them. The upper root is strictly
 increasing in `θ` on `[4, ∞)` and tends to one. This is the model without service differentiation.
 
-## Reference
+## References
 
+* M. Feldman, C. Papadimitriou, J. Chuang and I. Stoica, "Free-riding and whitewashing in
+  peer-to-peer systems", *IEEE Journal on Selected Areas in Communications* 24(5), 2006,
+  pp. 1010–1019, §II, equations (1)–(2) and Claim 1 (uniform-type case).
 * M. Babaioff, J. Chuang and M. Feldman, "Incentives in peer-to-peer systems", in
   *Algorithmic Game Theory*, Cambridge University Press, 2007, §23.3.1, pp. 597–599,
   Figure 23.2(a) and Claim 23.1.
@@ -86,13 +89,19 @@ private theorem response_eq_self_iff {θ x : ℝ} (hθ : 0 < θ) (hx : 0 < x) :
     have hv : 1 / (θ * x) = 1 - x := (div_eq_iff hp.ne').2 (by nlinarith only [h])
     rw [hv, sub_sub_cancel, max_eq_right hx.le]
 
-/-- Half the gap between the two positive equilibrium fractions when `4 ≤ θ`. -/
+/-- Half the gap between the positive equilibrium fractions for `4 ≤ θ`.
+The square root is zero for `0 < θ < 4`, is `1 / 2` at `θ = 0` by totalized division,
+and exceeds `1 / 2` when `θ < 0`. -/
 noncomputable def rootGap (θ : ℝ) : ℝ := Real.sqrt (1 / 4 - 1 / θ)
 
-/-- Lower branch of the positive equilibria, defined by the quadratic formula. -/
+/-- The lower positive equilibrium for `4 ≤ θ`, given by the quadratic formula.
+Outside that range the formula gives `1 / 2` for `0 < θ < 4`, zero at `θ = 0`,
+and a negative value for `θ < 0`. -/
 noncomputable def lower (θ : ℝ) : ℝ := 1 / 2 - rootGap θ
 
-/-- Upper branch of the positive equilibria, defined by the quadratic formula. -/
+/-- The upper positive equilibrium for `4 ≤ θ`, given by the quadratic formula.
+Outside that range the formula gives `1 / 2` for `0 < θ < 4`, one at `θ = 0`,
+and a value greater than one for `θ < 0`. -/
 noncomputable def upper (θ : ℝ) : ℝ := 1 / 2 + rootGap θ
 
 private theorem quarterBound {θ : ℝ} (hθ : 4 ≤ θ) : 1 / θ ≤ 1 / 4 :=
@@ -121,7 +130,8 @@ private theorem factor {θ : ℝ} (hθ : 4 ≤ θ) (x : ℝ) :
     _ = (x - 1 / 2) ^ 2 - rootGap θ ^ 2 := by unfold lower upper; ring
     _ = _ := by rw [gap_sq hθ]; ring
 
-/-- The positive equilibria are exactly the two roots once the upper type is at least four. -/
+/-- For a positive maximum type, a fraction is a positive equilibrium if and only if
+`4 ≤ θ` and it equals one of the two quadratic roots. -/
 theorem positive_equilibrium_iff {θ x : ℝ} (hθ : 0 < θ) :
     0 < x ∧ IsEquilibrium θ x ↔ 4 ≤ θ ∧ (x = lower θ ∨ x = upper θ) := by
   constructor
@@ -154,7 +164,7 @@ theorem positive_equilibrium_iff {θ x : ℝ} (hθ : 0 < θ) :
 theorem lower_lt_half_and_half_lt_upper {θ : ℝ} (hθ : 4 < θ) : lower θ < 1 / 2 ∧ 1 / 2 < upper θ :=
   ⟨sub_lt_self _ (gap_pos hθ), lt_add_of_pos_right _ (gap_pos hθ)⟩
 
-/-- Below the threshold there is no equilibrium other than zero. -/
+/-- If `0 < θ` and `θ < 4`, every equilibrium contribution fraction is zero. -/
 theorem equilibrium_eq_zero_of_lt_four {θ x : ℝ} (hθ : 0 < θ) (hθ' : θ < 4)
     (h : IsEquilibrium θ x) : x = 0 := by
   by_contra hne
