@@ -101,9 +101,9 @@ public lemma oddPolarScalarEval_neg (q : Polynomial ℝ) (x : ℝ) :
     oddPolarScalarEval q (-x) = -oddPolarScalarEval q x := by
   simp [oddPolarScalarEval]
 
-/-- An odd matrix polynomial acts entrywise on the diagonal of any thin factorization with
-orthonormal columns. The diagonal is allowed to be signed, so the identity applies again after a
-previous odd step changes the signs. -/
+/-- For a factorization $U\operatorname{diag}(d)V^{\mathsf T}$ with orthonormal columns in both
+$U$ and $V$, the odd matrix polynomial leaves the two factors fixed and applies its scalar
+polynomial to each $d_i$. The diagonal entries may be signed. -/
 public lemma oddPolarPolynomialEval_factorization {r : Type*} [Fintype r] [DecidableEq r]
     (q : Polynomial ℝ) (U : Matrix m r ℝ) (V : Matrix n r ℝ)
     (d : r → ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) :
@@ -150,8 +150,9 @@ public lemma oddPolarPolynomialEval_factorization {r : Type*} [Fintype r] [Decid
           ring
         rw [h]
 
-/-- Repeated exact odd steps iterate the scalar polynomial on every diagonal entry of a thin
-factorization. This also holds if intervening steps produce negative or zero entries. -/
+/-- For a factorization $U\operatorname{diag}(d)V^{\mathsf T}$ with orthonormal columns in both
+$U$ and $V$, repeated odd steps leave $U$ and $V$ fixed and iterate the scalar polynomial on
+each $d_i$. This also holds if intervening steps produce negative or zero entries. -/
 public lemma oddPolarPolynomialEval_iterate_factorization {r : Type*} [Fintype r] [DecidableEq r]
     (q : Polynomial ℝ) (U : Matrix m r ℝ) (V : Matrix n r ℝ)
     (d : r → ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (k : ℕ) :
@@ -196,8 +197,9 @@ public lemma polarNewtonSchulzScalar_neg (x : ℝ) :
   simp only [← oddPolarScalarEval_newtonSchulz, oddPolarScalarEval_neg]
 
 omit [DecidableEq n] in
-/-- The matrix Newton–Schulz iteration acts by the scalar Newton–Schulz iteration on each
-value of a thin diagonal factorization, without any sign assumption on the diagonal. -/
+/-- For a factorization $U\operatorname{diag}(d)V^{\mathsf T}$ with orthonormal columns in both
+$U$ and $V$, the matrix Newton–Schulz iteration leaves the two factors fixed and applies the
+scalar iteration to each $d_i$. There is no sign assumption on $d$. -/
 public lemma polarNewtonSchulz_iterate_factorization {r : Type*} [Fintype r] [DecidableEq r]
     (U : Matrix m r ℝ) (V : Matrix n r ℝ) (d : r → ℝ)
     (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (k : ℕ) :
