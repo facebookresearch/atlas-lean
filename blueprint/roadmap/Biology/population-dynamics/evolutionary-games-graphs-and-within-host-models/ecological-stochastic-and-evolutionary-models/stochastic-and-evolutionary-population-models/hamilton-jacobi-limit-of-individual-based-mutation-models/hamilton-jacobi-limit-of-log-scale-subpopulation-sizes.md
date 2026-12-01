@@ -10,7 +10,7 @@ $$\beta^K_i(t)=\frac{\log N^K_i(t\log K)}{\log K}\qquad(\beta^K_i(t)=0\text{ if 
 
 so that subpopulation $i$ has size $K^{\beta^K_i(t)}$ at time $t\log K$. Let $\widetilde\beta^K_t$ be the piecewise-linear interpolation of $(\beta^K_i(t))_i$ on $\mathbb T$.
 
-**Assumptions.** $b,d,p$ are Lipschitz on $\mathbb T$ with $b>d$ and $p>0$ (every clone is supercritical); $G\ge0$ is continuous with $\int G=1$, finite exponential moments of all orders and monotone tails; $N^K_i(0)\ge K^{a_1}$ for some $a_1>0$; $K^{-a_2/4}\ll\delta_K\ll1/\log K$ for some $a_2<a_1$; and the initial exponents are Lipschitz in $i\delta_K$ with probability tending to $1$.
+**Assumptions.** $b,d,p$ are Lipschitz on $\mathbb T$ with $b>d$ and $p>0$ (every clone is supercritical); $G\ge0$ is continuous with $\int G=1$, finite exponential moments of all orders and monotone tails; $N^K_i(0)\ge K^{a_1}$ for some $a_1>0$; $K^{-a_2/4}\ll\delta_K\ll1/\log K$ for some $a_2<a_1$; and the initial exponents are Lipschitz with a constant independent of $K$ (Assumption 2.2 of the source): there is $A>0$ with $\lim_{K\to\infty}\mathbb P\big(\sup_{i\neq j}|\beta^K_i(0)-\beta^K_j(0)|/\rho(i\delta_K,j\delta_K)>A\big)=0$, where $\rho(x,y)=\min(|x-y|,1-|x-y|)$ is the distance on $\mathbb T$.
 
 **Statement.** If $\widetilde\beta^K_0$ converges in probability, uniformly on $\mathbb T$, to a deterministic $\beta_0\in C(\mathbb T)$, then for every $T>0$, $\widetilde\beta^K$ converges in probability in the Skorokhod space $\mathbb D([0,T],C(\mathbb T))$ to the unique Lipschitz viscosity solution of
 

@@ -18,7 +18,7 @@ and $\liminf_t H_t \log\log(\#A_t)/\log(\#A_t) \ge 1$. Moreover, almost surely $
 
 **Proposition (bounded degree).** If $G$ is a supercritical Galton–Watson tree as in the previous theorem that has bounded degree (its offspring law is bounded), then for every $\varepsilon > 0$ there is $\gamma_c > 0$ such that for all $\gamma > \gamma_c$, almost surely $\limsup_t M_t/t \le \varepsilon$.
 
-So although the reached set always grows, on the line the infected region is only of logarithmic length infinitely often and empty infinitely often, while on trees with exponential growth the infected set itself grows at least linearly.
+So although the reached set always grows, on the line the longest red path is eventually at most of order $\log t/\log\log t$, reaches that order infinitely often, and is empty infinitely often, while on supercritical Galton–Watson trees the red set grows almost linearly: its longest red path is at least of order $t/\log t$ and its largest red cluster at least of order $t/\log\log t$.
 
 ## Expansion
 

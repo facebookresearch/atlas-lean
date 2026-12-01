@@ -14,13 +14,13 @@ has a unique solution $(\delta,\sigma,\gamma)\in(1/\sqrt2,\infty)\times(0,\infty
 
 $$\frac1N\sum_{i=1}^N\delta_{x^\star_i}\ \longrightarrow\ \mathcal L\Big(\big(1+\gamma/\delta^2\big)\big(\sigma\bar Z+\bar r\big)_+\Big).$$
 
-In particular $\sup_\varphi \lim_{N\to\infty}\frac1N\sum_{i=1}^N\varphi(x^\star_i)=\gamma$ almost surely, the supremum over continuous $\varphi:\mathbb R\to[0,1]$ with $\varphi(0)=0$, and surviving abundances follow a truncated, shifted Gaussian mixture. Since $\mathbf 1_{\{x>0\}}$ is not continuous, this does not show that the fraction $\|\mathbf x^\star_N\|_0/N$ of surviving species converges to $\gamma$; that is open.
+In particular $\sup_\varphi \lim_{N\to\infty}\frac1N\sum_{i=1}^N\varphi(x^\star_i)=\gamma$ almost surely, the supremum over continuous $\varphi:\mathbb R\to[0,1]$ with $\varphi(0)=0$, and the restriction of the limit law to $(0,\infty)$, of mass $\gamma$, is the image under $x\mapsto(1+\gamma/\delta^2)x$ of the mixture over $\bar r\sim\bar\mu$ of the restrictions of $\mathcal N(\bar r,\sigma^2)$ to $(0,\infty)$. Since $\mathbf 1_{\{x>0\}}$ is not continuous, this does not show that the fraction $\|\mathbf x^\star_N\|_0/N$ of surviving species converges to $\gamma$, which the source calls open (Remark 4), nor does it identify the limiting empirical law of the positive coordinates of $\mathbf x^\star_N$.
 
 **Theorem (Wishart interactions).** Let $\Sigma_N=B_N^TB_N/(\kappa P)$ with $B_N$ a $P\times N$ standard Gaussian matrix, $N/P\to c\in(0,\infty)$ and $\kappa>(1+\sqrt c)^2$. With $(\delta,\tau,\gamma)$ the unique solution of
 
 $$\kappa=(\delta+c\gamma)\Big(1+\frac1\delta\Big),\qquad \tau^2=\frac c{\delta^2}\mathbb E\big(\tau\bar Z+\bar r\big)_+^2,\qquad \gamma=\mathbb P\big[\tau\bar Z+\bar r>0\big],$$
 
-the empirical law of $\mathbf x^\star_N$ converges almost surely to $\mathcal L\big((1+1/\delta)(\tau\bar Z+\bar r)_+\big)$.
+the empirical law of $\mathbf x^\star_N$ converges almost surely in Wasserstein-2 distance (in $\mathcal P_2(\mathbb R)$) to $\mathcal L\big((1+1/\delta)(\tau\bar Z+\bar r)_+\big)$.
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # Filter-averaged extinction threshold for SIR models with hidden states
 
-**Model.** Let $\alpha(t)\in[0,1]$ be the (unobserved) fraction of hidden-state individuals that are infected, a Markov-Feller signal with unique invariant measure $\mu^*$ whose transition probabilities converge in total variation, $\lim_{t\to\infty}\|P(t,x,\cdot)-\mu^*\|_{\mathrm{TV}}=0$ for every $x\in[0,1]$ (Assumption 2.2 of the source). It is observed only through $dy(t)=g(\alpha(t))\,dt+dW(t)$, and $\Pi_t(\cdot)=\mathbb{P}[\alpha(t)\in\cdot\mid\mathcal{F}^y_t]$ is the nonlinear (Fujisaki-Kallianpur-Kunita) filter. With independent Brownian motions $B_1,B_2$,
+**Model.** Let $\alpha(t)\in[0,1]$ be the (unobserved) fraction of hidden-state individuals that are infected, a Markov-Feller signal with unique invariant measure $\mu^*$ whose transition probabilities converge in total variation, $\lim_{t\to\infty}\|P(t,x,\cdot)-\mu^*\|_{\mathrm{TV}}=0$ for every $x\in[0,1]$ (Assumption 2.2 of the source). It is observed only through $dy(t)=g(\alpha(t))\,dt+dW(t)$ with $g:[0,1]\to\mathbb{R}$ continuous, and $\Pi_t(\cdot)=\mathbb{P}[\alpha(t)\in\cdot\mid\mathcal{F}^y_t]$ is the nonlinear (Fujisaki-Kallianpur-Kunita) filter. Throughout (standing assumptions of the source, Section 2), $B_1,B_2,W$ are mutually independent standard Brownian motions, $\alpha$ is independent of $(B_1,B_2,W)$, $a_1,b_1,b_2>0$ and $\sigma_1,\sigma_2\neq0$, and
 
 $$\begin{aligned}
 dS&=\Big[a_1-b_1S-I\!\int_0^1\! f(x,S,I)\,\Pi_t(dx)-I\!\int_0^1\! x\,h(x,S,I)\,\Pi_t(dx)\Big]dt+\sigma_1S\,dB_1,\\

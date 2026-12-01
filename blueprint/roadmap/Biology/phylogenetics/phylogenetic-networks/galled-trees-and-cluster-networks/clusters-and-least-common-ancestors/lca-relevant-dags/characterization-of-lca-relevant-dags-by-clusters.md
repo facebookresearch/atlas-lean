@@ -14,7 +14,7 @@
 2. $G$ is LCA-relevant if and only if no two adjacent vertices have the same cluster.
 3. The following are equivalent: (a) $G$ is lca-relevant; (b) $G$ has strong (CL); (c) $G$ satisfies (PCC) and is LCA-relevant; (d) $G$ satisfies (PCC) and distinct vertices have distinct clusters; (e) $C_G(u)\subseteq C_G(v)\iff u\preceq_G v$ for all $u,v$.
 4. $G$ has strong (CL) if and only if it is the regular DAG $\mathscr{H}(\mathfrak{C}_G)$ with $\ell\ge 0$ shortcuts added. Consequently, $G$ is regular if and only if it is shortcut-free and lca-relevant.
-5. For every set system $\mathfrak{C}$ on $X$ containing $X$ and all singletons and not containing $\emptyset$, there is a phylogenetic lca-relevant DAG $G$ with $\mathfrak{C}_G=\mathfrak{C}$.
+5. For every *grounded* set system $\mathfrak{C}$ on $X$ (one containing all singletons $\{x\}$, $x\in X$, and not containing $\emptyset$; $X$ itself need not belong to $\mathfrak{C}$), there is a phylogenetic lca-relevant DAG $G$ with $\mathfrak{C}_G=\mathfrak{C}$; here $G$ is *phylogenetic* if no vertex has out-degree $1$ and in-degree at most $1$.
 
 ## Expansion
 

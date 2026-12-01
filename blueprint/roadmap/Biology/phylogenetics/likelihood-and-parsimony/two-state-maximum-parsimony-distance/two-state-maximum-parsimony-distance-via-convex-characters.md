@@ -15,7 +15,7 @@ A character is *convex* on $T$ if the minimal subtrees spanning its states are v
     Moreover $f_c$ has a unique optimal extension to $T$, its natural covering extension.
 
 2. *(Matching correspondence.)* Covering convex characters of $T$ with at least two taxa per state are in bijection with matchings of $T_c$, and it suffices to consider legal matchings.
-3. *(Counting bound.)* The maximum number of legal matchings in a tree with $m$ nodes is $O(\alpha^m)$ with $\alpha = (13384 + 8\sqrt{2793745})^{1/22} \approx 1.5895$.
+3. *(Counting bound.)* The maximum number of legal matchings in a tree with $m$ nodes and maximum degree $3$ (the standing assumption of Section 5 of the source, satisfied by the core tree $T_c$ of a binary phylogenetic tree) is $O(\alpha^m)$ with $\alpha = (13384 + 8\sqrt{2793745})^{1/22} \approx 1.5895$.
 4. *(Algorithm.)* $d^2_{MP}(T, T')$ can be computed in $O(\alpha^{n} \cdot \mathrm{poly}(n))$ time, improving the $O^*(\phi^n)$ bound ($\phi$ the golden ratio) that follows from item 1 alone and the trivial $O^*(2^n)$.
 
 The same enumeration of convex characters, combined with fixed-parameter branching, computes an unrooted maximum agreement forest of $T, T'$ in $O^*(2.2973^n)$ time and a rooted one in $O^*(2.0649^n)$ time.
