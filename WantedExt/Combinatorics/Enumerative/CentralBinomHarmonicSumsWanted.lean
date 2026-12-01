@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Enumerative.CentralBinomHarmonicSums
 public import MathlibExt.Combinatorics.Enumerative.RStirlingSecond
 public import MathlibExt.Combinatorics.Enumerative.StirlingSecondExpDeriv
 public import MathlibExt.NumberTheory.Harmonic.OddHarmonic
+public import MathlibExt.Combinatorics.Enumerative.CentralBinomEvenHarmonicRecurrence
 
 /-!
 # Sums of central binomial coefficients with harmonic and odd harmonic numbers
@@ -70,37 +71,6 @@ public theorem_wanted centralBinomPowSum_oddHarmonic_recursion (n : ℕ) :
               ((r.choose (j + 1) : ℕ) : ℚ) * (-1) ^ (j + 1) *
                 centralBinomPowSum oddHarmonic (r - j) n
 
-/-- **Recurrence for central binomial sums with harmonic numbers of even index.** For a natural
-number $n$, let $H_m = \sum_{i=1}^{m} 1/i$ be the harmonic numbers, $c_n = \binom{2n}{n}/4^n$,
-and for natural $r$ let $S_r(n) = \sum_{k=0}^{n} \binom{2k}{k} 4^{-k} k^r$ and
-$S_r^{2H}(n) = \sum_{k=0}^{n} \binom{2k}{k} 4^{-k} k^r H_{2k}$, with $0^0 = 1$. Then
-$$S_0^{2H}(n) = c_n \big((2n+1) H_{2n} - (4n+1)\big) + 1;$$
-for every $r \ge 1$
-$$(2r+1) S_r^{2H}(n) = n^r c_n \Big((2n+1) H_{2n} + n + \frac{3}{2}\Big) + (-1)^r -
-\frac{3}{2} S_r(n) + 2 \sum_{j=1}^{r-1} \binom{r}{j+1} (-1)^{j+1} S_{r-j}^{2H}(n) -
-\sum_{j=0}^{r} \binom{r+1}{j} (-1)^{r-j} S_j(n);$$
-and
-$$S_1^{2H}(n) = \frac{1}{9} c_n \big(3n(2n+1) H_{2n} - 4n^2 + 7n + 3\big) - \frac{1}{3}.$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
-Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
-Theorem 3 (`integers-2026-A109-thm-3`). -/
-public theorem_wanted centralBinomPowSum_harmonic_two_mul_recursion (n : ℕ) :
-    centralBinomPowSum (fun k => harmonic (2 * k)) 0 n =
-        (n.centralBinom : ℚ) / 4 ^ n * ((2 * n + 1) * harmonic (2 * n) - (4 * n + 1)) + 1 ∧
-      (∀ r : ℕ, 1 ≤ r →
-        (2 * r + 1) * centralBinomPowSum (fun k => harmonic (2 * k)) r n =
-          (n : ℚ) ^ r * ((n.centralBinom : ℚ) / 4 ^ n) *
-                ((2 * n + 1) * harmonic (2 * n) + n + 3 / 2) +
-              (-1) ^ r - 3 / 2 * centralBinomPowSum 1 r n +
-            2 * ∑ j ∈ Icc 1 (r - 1),
-              ((r.choose (j + 1) : ℕ) : ℚ) * (-1) ^ (j + 1) *
-                centralBinomPowSum (fun k => harmonic (2 * k)) (r - j) n -
-            ∑ j ∈ range (r + 1),
-              (((r + 1).choose j : ℕ) : ℚ) * (-1) ^ (r - j) * centralBinomPowSum 1 j n) ∧
-      centralBinomPowSum (fun k => harmonic (2 * k)) 1 n =
-        1 / 9 * ((n.centralBinom : ℚ) / 4 ^ n) *
-            (3 * n * (2 * n + 1) * harmonic (2 * n) - 4 * n ^ 2 + 7 * n + 3) - 1 / 3
 
 /-- **Power sums of $\binom{t}{k}(H_t - H_{t-k})$ in r-Stirling form.** Let $t$ be a complex
 number that is not an integer. For complex $x$ write $\binom{x}{k} = x(x-1)\cdots(x-k+1)/k!$,
