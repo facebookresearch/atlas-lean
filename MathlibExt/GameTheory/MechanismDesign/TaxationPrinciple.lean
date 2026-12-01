@@ -21,12 +21,13 @@ value minus its price among the outcomes that they can obtain. Prices outside th
 irrelevant. The report types may differ by agent; valuation domains are obtained by taking
 `V i` to be a subtype of `A → ℝ` and `value i` to be its coercion.
 
-The dominant-strategy condition is Definition 9.15 of N. Nisan, “Introduction to mechanism
-design (for computer scientists)”, *Algorithmic Game Theory*, Cambridge University Press,
-2007, p. 218. For the taxation principle and the restriction to attainable outcomes, see
-S. Dobzinski, “Computational Efficiency Requires Simple Taxation”, arXiv:1604.01971v1,
-Appendix A.3, Proposition A.3 and the following discussion (p. 15). The proof here makes
-no finiteness or nonemptiness assumption on report types or outcomes.
+N. Nisan, “Introduction to mechanism design (for computer scientists)”, *Algorithmic Game
+Theory*, Cambridge University Press, 2007, Definition 9.15 (p. 218) gives the dominant-strategy
+condition, and §9.5.1, Proposition 9.27 (p. 226) gives the characterization and its proof.
+For the outcome-price direction specialized to combinatorial auctions and its menu reading,
+see also S. Dobzinski, “Computational Efficiency Requires Simple Taxation”,
+arXiv:1604.01971v1, Appendix A.3, Proposition A.3 and the discussion that follows (p. 15).
+The proof here makes no finiteness or nonemptiness assumption on report types or outcomes.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign.Taxation
@@ -80,8 +81,9 @@ def HasTaxationMenus (value : ∀ i, V i → A → ℝ) (f : (∀ j, V j) → A)
 
 variable {value : ∀ i, V i → A → ℝ} {f : (∀ j, V j) → A} {p : (∀ j, V j) → ι → ℝ}
 
-/-- A truthful mechanism charges the same price for two reports that give the same outcome
-when the other agents' reports are fixed. -/
+/-- In a dominant-strategy incentive compatible quasilinear mechanism, two reports by
+agent `i` that yield the same outcome incur the same payment from `i`, with all other
+reports held fixed. This is the necessity of condition (i) in Nisan (2007), Proposition 9.27. -/
 theorem payment_eq_of_outcome_eq
     (hs : IsDominantStrategyIncentiveCompatible (quasilinearUtility value)
       (fun b ↦ (f b, p b))) (i : ι) (others : OtherReports V i) (v w : V i)
@@ -92,8 +94,9 @@ theorem payment_eq_of_outcome_eq
   simp only [quasilinearUtility, update_reportProfile, reportProfile_self, ← heq] at hv hw
   exact le_antisymm ((sub_le_sub_iff_left _).1 hv) ((sub_le_sub_iff_left _).1 hw)
 
-/-- **Taxation principle.** A direct quasilinear mechanism is dominant-strategy incentive
-compatible if and only if it has a taxation menu for each agent and profile of other reports. -/
+/-- **Taxation principle** (Nisan, 2007, §9.5.1, Proposition 9.27, p. 226).
+A direct quasilinear mechanism is dominant-strategy incentive compatible if and only if it
+has a taxation menu for each agent and profile of other reports. -/
 theorem taxationPrinciple_iff :
     IsDominantStrategyIncentiveCompatible (quasilinearUtility value) (fun b ↦ (f b, p b)) ↔
       HasTaxationMenus value f p := by
