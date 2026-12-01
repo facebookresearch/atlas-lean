@@ -14,8 +14,8 @@ public import MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
 
 Let `k` be a field and `X` a topological space, with the abelian source data supplied by
 `CompactSheafSource k X`. If the terms of a cochain complex of ind-sheaves vanish outside
-an interval, its cohomology under the canonical derived-category functor `Q` vanishes
-outside the same interval.
+an interval, its cohomology under the canonical derived-category functor `Q` is bounded:
+it vanishes outside some interval.
 
 ## References
 
