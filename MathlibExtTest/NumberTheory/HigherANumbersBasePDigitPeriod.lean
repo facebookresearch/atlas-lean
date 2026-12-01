@@ -12,11 +12,12 @@ import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
 import Mathlib.Tactic.NormNum
 
 /-!
-# Tests for periods and delays of base-`p` digits
+# Tests for periods, delays and fractional parts in base `p`
 
-Compute the first two copies of the alternating base-5 block of `2/3` and the relevant
-scaled denominators. For the binary expansion of `4`, prove directly that every digit after
-index `k = -2` agrees with the next and compute the mismatch at `k = -2`.
+For `2/3` in base 5, compute the repeating digits and fractional parts and check both averages
+in Lemma 6 independently. Compute the period and delay of `2/3` and `10/3` from scaled denominators.
+For `10/3`, check the fractional-part shift at its negative delay and one step before it.
+For `4` in base 2, check the repeating zero digits and the last nonzero digit.
 -/
 
 namespace MathlibExtTest.NumberTheory.HigherANumbersBasePDigitPeriod
@@ -65,15 +66,16 @@ private theorem binary_four_tail (k : ℤ) (hk : -1 ≤ k) :
   rw [hf _ (by omega), hf _ hk]
 
 -- Starting one step earlier includes the last nonzero digit of 4.
-example : basePDigit 2 4 (-(-1 : ℤ)) = 0 ∧ basePDigit 2 4 (-(-2 : ℤ)) = 1 := by
-  simp only [basePDigit_neg_eq_floor_emod]
+example : basePDigit 2 4 1 = 0 ∧ basePDigit 2 4 2 = 1 := by
+  have hdigit (j : ℤ) : basePDigit 2 4 j = ⌊(4 : ℚ) * 2 ^ (-j)⌋ % 2 := by
+    simpa only [neg_neg, Nat.cast_ofNat] using basePDigit_neg_eq_floor_emod 2 4 (-j)
+  simp only [hdigit]
   decide +kernel
 
 -- A client converts the independently proved tail into a bound on the delay and period.
 example : basePPeriod 2 4 ∣ 1 ∧ basePDelay 2 4 ≤ -2 :=
   (basePDigit_eventually_periodic_iff 2 (x := 4) (by decide) (-2) (L := 1) (by decide)).mp
     binary_four_tail
-
 
 private instance : Fact (Nat.Prime 5) := ⟨by decide⟩
 

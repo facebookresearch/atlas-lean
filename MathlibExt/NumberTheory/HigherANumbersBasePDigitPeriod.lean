@@ -151,8 +151,8 @@ public lemma basePDigitAverage_eq_sum_Ico (p : ℕ) (x : ℚ) :
         (basePDigit p x (-(n + 1)) : ℚ)) / basePPeriod p x := by
   rw [basePDigitAverage]
   congr 1
-  rw [sum_Ico_add' (fun k : ℤ ↦ (basePDigit p x (-k) : ℚ))]
-  congr 1
+  rw [sum_Ico_add' (fun k : ℤ ↦ (basePDigit p x (-k) : ℚ)),
+    Int.Icc_eq_finset_map, Int.Ico_eq_finset_map]
 
 /-- **Periodicity and average of the fractional parts of $x p^n$.** Let $p$ be a prime and $x$ a
 positive rational. Write $\lbrace t \rbrace$ for the fractional part of $t$, $D_x = -v_p(x)$ for
