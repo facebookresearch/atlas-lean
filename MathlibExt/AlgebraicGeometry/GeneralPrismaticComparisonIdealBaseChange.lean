@@ -26,7 +26,7 @@ Reference: Bhatt--Scholze, arXiv:1905.08229v4, Lemma 3.5.
 
 @[expose] public noncomputable section
 
-namespace WantedExt.AlgebraicGeometry.GeneralPrismaticComparison
+namespace MathlibExt.AlgebraicGeometry.GeneralPrismaticComparison
 
 open CategoryTheory CategoryTheory.Limits
 open MathlibExt.RingTheory MathlibExt.RingTheory.BoundedPrisms
@@ -368,4 +368,4 @@ public theorem idealBaseChange
   exact rigidity_from_jacobson p Q.ring (P.ideal.map f.hom) Q.ideal f.ideal Q.cartier
     (complete_le_jacobson Q.ring (completionIdeal p Q.ideal) Q.complete) (image_p_mem p P Q f)
 
-end WantedExt.AlgebraicGeometry.GeneralPrismaticComparison
+end MathlibExt.AlgebraicGeometry.GeneralPrismaticComparison
