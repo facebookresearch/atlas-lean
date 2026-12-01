@@ -19,10 +19,11 @@ $H$ steps left at depth $0$ from the root, each on the statistics the previous o
 
 ## Remarks
 
-Kocsis and Szepesvári plan in a finite-horizon MDP, which UCT accesses only through such a simulator. They scale the
-returns of the planning horizon to lie in $[0, 1]$. The
-scaling is an assumption of results about UCT, not part of its definition: under it, every table in the law after any
-number of episodes has each total between $0$ and its count ([Episodes bounded Totals](episodes-bounded-totals.md)), so
+Kocsis and Szepesvári plan in a finite-horizon MDP, which UCT accesses only through such a simulator. They assume that
+the payoff at every node, the return of the path from it to the horizon, lies in $[0, 1]$, as when rewards in $[0, 1]$
+are divided by the horizon. That every possible return of at most $H$ steps, from any state, lies in $[0, 1]$ is an
+assumption of results about UCT, not part of its definition: under it, every table in the law after any number of
+episodes has each total between $0$ and its count ([Episodes bounded Totals](episodes-bounded-totals.md)), so
 every mean lies in $[0, 1]$ ([Mean mem](mean-mem.md)).
 
 ## Sources
