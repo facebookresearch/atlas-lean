@@ -24,13 +24,14 @@ import Mathlib.Tactic.Ring
 # Average consensus for weighted undirected multigraphs
 
 For fixed endpoint maps and real edge weights, the consensus equation is the Euclidean-space
-ODE `x' = -Lx`, where `L` is the weighted graph Laplacian. Pairing with any vector in the
-kernel of `L` gives a conserved quantity. The constant vector gives conservation of the
-average, and component indicators give conservation on each connected component. The
-Laplacian Rayleigh bound gives exponential decay of the disagreement at the algebraic
-connectivity rate. On a connected graph with positive weights and no loops, trajectories
-converge to their initial average, and each entry of the matrix exponential tends to
-`1 / |V|`. Distinct component averages prevent convergence to any constant state.
+ODE `x' = -Lx` on the closed half-line, where `L` is the weighted graph Laplacian. Pairing
+with any vector in the kernel of `L` gives a conserved quantity; the constant vector gives
+conservation of the average. With nonnegative weights and at least one vertex, the Laplacian
+Rayleigh bound controls the disagreement by `exp (-λ₂ * t)`, where `λ₂` is the algebraic
+connectivity. On a loopless graph with positive weights, each component average is conserved,
+and unequal component averages obstruct convergence to a constant state. If the graph is also
+connected and has at least two vertices, trajectories converge to the constant vector at their
+initial average, and each entry of the matrix exponential tends to `1 / |V|`.
 
 ## Reference
 
