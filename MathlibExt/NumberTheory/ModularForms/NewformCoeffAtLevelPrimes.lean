@@ -10,6 +10,7 @@ module
 public import MathlibExt.NumberTheory.ModularForms.TraceFrickeHeckeU
 public import MathlibExt.NumberTheory.ModularForms.TraceGamma0New
 public import MathlibExt.NumberTheory.ModularForms.NewformHeckeUFrickeEigen
+public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSquare
 import MathlibExt.NumberTheory.ModularForms.NormalizedEigenform
 
 /-!
@@ -98,40 +99,8 @@ theorem alSlash_eq_neg_smul (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
   rw [neg_smul]
   exact (neg_eq_of_add_eq_zero_right key.symm).symm
 
--- `!![p a, b; N, p]² = p · γ₀` with `γ₀ = !![p a² + M b, b (a + 1); N (a + 1), M b + p]`.
-def alSqSL {p : ℕ} (W : AtkinLehnerDatum N p) : SL(2, ℤ) :=
-  ⟨!![(p : ℤ) * W.a ^ 2 + W.R * W.b, W.b * (W.a + 1); (p : ℤ) * W.R * (W.a + 1),
-      (W.R : ℤ) * W.b + p],
-    by rw [det_fin_two_of]; linear_combination ((p : ℤ) * W.a - W.R * W.b + 1) * W.bezout⟩
-
-omit [NeZero N] in
-private lemma coe_alSqSL {p : ℕ} (W : AtkinLehnerDatum N p) :
-    ((alSqSL W : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) =
-      !![(p : ℤ) * W.a ^ 2 + W.R * W.b, W.b * (W.a + 1); (p : ℤ) * W.R * (W.a + 1),
-        (W.R : ℤ) * W.b + p] := rfl
-
-omit [NeZero N] in
--- `γ₀ = alSqSL W` lies in `Γ₀(N)`: its bottom-left entry is `N (a + 1)`.
-lemma alSqSL_mem {p : ℕ} (W : AtkinLehnerDatum N p) : alSqSL W ∈ Gamma0 N := by
-  have hNZ : (N : ℤ) = p * W.R := by exact_mod_cast W.hM
-  refine Gamma0_mem.2 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ?_)
-  rw [coe_alSqSL, hNZ]
-  exact ⟨W.a + 1, rfl⟩
-
--- In `GL₂(ℝ)`, the square of the matrix of `W` is `γ₀ = alSqSL W` times the scalar `p`.
-lemma alGL_mul_alGL {p : ℕ} (hp0 : (p : ℝ) ≠ 0) (W : AtkinLehnerDatum N p) :
-    W.alGL * W.alGL =
-      SpecialLinearGroup.mapGL ℝ (alSqSL W) *
-        GeneralLinearGroup.scalar (Fin 2) (Units.mk0 _ hp0) := by
-  ext a b
-  rw [Units.val_mul, Units.val_mul, AtkinLehnerDatum.alGL_coe, AtkinLehnerDatum.mat.eq_1,
-    SpecialLinearGroup.mapGL_coe_matrix, SpecialLinearGroup.map_apply_coe, coe_alSqSL,
-    show ((GeneralLinearGroup.scalar (Fin 2) (Units.mk0 (p : ℝ) hp0) : GL (Fin 2) ℝ) :
-      Matrix (Fin 2) (Fin 2) ℝ) = Matrix.scalar (Fin 2) (p : ℝ) from rfl]
-  fin_cases a <;> fin_cases b <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply, Matrix.natCast_apply] <;> ring
-
--- `W_p` is an involution on `S₂(Γ₀(N))`.
+-- `W_p` is an involution on `S₂(Γ₀(N))`, as `!![p a, b; N, p]² = p · alSqSL W` with
+-- `alSqSL W ∈ Γ₀(N)` (`AtkinLehnerSquare`).
 private lemma alSlash_alSlash {p : ℕ} (hp : p.Prime) (W : AtkinLehnerDatum N p)
     (g : CuspForm (Gamma0 N) 2) : alSlash W 2 (alSlash W 2 ⇑g) = ⇑g := by
   have hp0 : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hp.ne_zero
