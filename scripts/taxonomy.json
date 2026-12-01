@@ -1075,6 +1075,7 @@
   "CSLibExt/Algorithms/Networking/NetworkCalculusConcatenation": {"to": "ComputerScience/computer-systems", "title": "Network calculus"},
   "CSLibExt/Algorithms/Quantum/AdversaryOutputCondition": {"to": "ComputerScience/quantum-algorithms", "title": "Adversary output condition"},
   "CSLibExt/Algorithms/Quantum/QueryOracle": {"to": "ComputerScience/quantum-algorithms", "title": "Quantum query oracle"},
+  "CSLibExt/Databases/BagRelationalAlgebra": {"to": "ComputerScience/databases", "title": "Bags and nulls"},
   "CSLibExt/Foundations/Control/Monad/Free/Handlers": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Effect-handling lambda calculus"},
   "CSLibExt/Languages/ContextualEquivalence": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "CSLibExt/Languages/ContextualEquivalencePCF": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
