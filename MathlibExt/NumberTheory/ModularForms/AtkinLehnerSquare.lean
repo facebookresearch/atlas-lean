@@ -20,6 +20,9 @@ For an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N p`, with matrix 
 * `CuspForm.IsGamma0Newform.alSqSL_mem`: `γ₀ ∈ Γ₀(N)`;
 * `CuspForm.IsGamma0Newform.alGL_mul_alGL`: in `GL(2, ℝ)`, the square of the matrix of `W` is
   `γ₀` times the scalar `p`.
+
+It also shows that a datum at `q` exists when `q ∣ N` and `q` is prime to `N / q`
+(`ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`).
 -/
 
 @[expose] public section
@@ -28,6 +31,18 @@ set_option autoImplicit false
 
 open Matrix CongruenceSubgroup ModularForm
 open scoped MatrixGroups
+
+namespace ModularForm.AtkinLehnerDatum
+
+variable {N : ℕ}
+
+-- A datum at `q` exists when `q ∣ N` and `q` is prime to `N / q`.
+theorem nonempty_of_dvd_of_coprime {q : ℕ} (hq : q ∣ N) (h : q.Coprime (N / q)) :
+    Nonempty (AtkinLehnerDatum N q) := by
+  obtain ⟨u, v, huv⟩ := Nat.Coprime.isCoprime h
+  exact ⟨⟨N / q, (Nat.mul_div_cancel' hq).symm, u, -v, by linear_combination huv⟩⟩
+
+end ModularForm.AtkinLehnerDatum
 
 namespace CuspForm
 
