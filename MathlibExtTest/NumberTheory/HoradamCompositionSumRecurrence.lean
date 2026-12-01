@@ -15,6 +15,36 @@ open scoped BigOperators
 
 namespace MetaMathlibExt
 
+section
+
+open PowerSeries
+
+private def detSample (n : ℕ) : ℚ :=
+  if n = 0 then 2 else if n = 1 then 3 else if n = 2 then 5 else 0
+
+private noncomputable def detSeries : PowerSeries ℚ :=
+  mk fun n => if n = 0 then 0 else
+    Matrix.det (fun i j : Fin n =>
+      if (j : ℕ) ≤ (i : ℕ) + 1 then detSample ((i : ℕ) + 1 - (j : ℕ)) else 0)
+
+private noncomputable def scaledSeries : PowerSeries ℚ :=
+  C (detSample 0)⁻¹ * rescale (-detSample 0) (mk fun i => if i = 0 then 0 else detSample i)
+
+-- The determinant coefficients are 0, 3, and 3² - 2·5 = -1; the rescaled coefficients
+-- are 0, -3, and 10. The degree-two convolution on the left is 3·(-3) + (-1)·1 = -10.
+example : coeff 2 (detSeries * (1 + scaledSeries)) = -10 ∧ coeff 2 (-scaledSeries) = -10 := by
+  constructor
+  · rw [coeff_mul, Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ]
+    norm_num [detSeries, scaledSeries, coeff_C_mul, coeff_one, detSample]
+    erw [Matrix.det_fin_one, Matrix.det_fin_two]
+    norm_num [Fin.val_zero, Fin.val_one]
+  · norm_num [scaledSeries, coeff_C_mul, detSample]
+
+example : detSeries * (1 + scaledSeries) = -scaledSeries :=
+  toeplitzHessenberg_det_generatingFunction detSample (by norm_num [detSample])
+
+end
+
 private noncomputable def weightedSum (q d e : ℂ) (m : ℕ) : ℂ :=
   ∑ c : Composition m, d ^ (m - c.length) *
     ∏ i : Fin c.length, ((q + e) * (c.blocksFun i : ℂ) - e)
@@ -57,6 +87,51 @@ example : weightedSum 1 1 2 3 = 16 := by
 example : weightedSum 0 (-2) (-3) 5 =
     (-4) * weightedSum 0 (-2) (-3) 4 + 2 * weightedSum 0 (-2) (-3) 3 := by
   have h := horadam_composition_sum_recurrence 3 0 (-4) 2 (by norm_num) (by norm_num) 5 (by decide)
+  norm_num [weightedSum] at h ⊢
+  exact h
+
+private def sampleHoradam : ℕ → ℕ
+  | 0 => 2
+  | 1 => 1
+  | n + 2 => 3 * sampleHoradam (n + 1) + sampleHoradam n
+
+-- Compute the first three positive-index terms using only the sequence recurrence.
+example : sampleHoradam 1 = 1 ∧ sampleHoradam 2 = 5 ∧ sampleHoradam 3 = 16 := by
+  decide
+
+-- Independently enumerate [3], [1,2], [2,1], [1,1,1]; the weights are 7, 4, 4, 1.
+private lemma weightedSum_three_direct : weightedSum 1 1 2 3 = 16 := by
+  let a : Composition 3 := Composition.single 3 (by decide)
+  let b : Composition 3 := (Composition.ones 1).append (Composition.single 2 (by decide))
+  let c : Composition 3 := (Composition.single 2 (by decide)).append (Composition.ones 1)
+  let d : Composition 3 := Composition.ones 3
+  have ha : a ∉ ({b, c, d} : Finset (Composition 3)) := by decide +revert
+  have hb : b ∉ ({c, d} : Finset (Composition 3)) := by decide +revert
+  have hc : c ∉ ({d} : Finset (Composition 3)) := by decide +revert
+  have allComps : (Finset.univ : Finset (Composition 3)) = {a, b, c, d} := by
+    symm
+    apply Finset.eq_of_subset_of_card_le (Finset.subset_univ _)
+    simp [Finset.card_insert_of_notMem, ha, hb, hc, composition_card]
+  have blockProd (x : Composition 3) :
+      ∏ i : Fin x.length, ((1 + 2) * (x.blocksFun i : ℂ) - 2) =
+        (x.blocks.map (fun j : ℕ => (1 + 2) * (j : ℂ) - 2)).prod := by
+    rw [← x.ofFn_blocksFun, List.map_ofFn, List.prod_ofFn]
+    rfl
+  simp only [weightedSum, one_pow, one_mul, blockProd, allComps, Finset.sum_insert ha,
+    Finset.sum_insert hb, Finset.sum_insert hc, Finset.sum_singleton]
+  norm_num [a, b, c, d, Composition.single_blocks, Composition.ones_blocks,
+    Composition.append_blocks]
+
+example : weightedSum 1 1 2 1 = 1 ∧ weightedSum 1 1 2 2 = 5 ∧ weightedSum 1 1 2 3 = 16 :=
+  ⟨weightedSum_one, weightedSum_two, weightedSum_three_direct⟩
+
+example : (sampleHoradam 3 : ℂ) = weightedSum 1 1 2 3 := by
+  have hrec (k : ℕ) : (sampleHoradam (k + 2) : ℂ) =
+      3 * (sampleHoradam (k + 1) : ℂ) + 1 * (sampleHoradam k : ℂ) := by
+    simp [sampleHoradam]
+  have h := horadam_eq_composition_sum 2 1 3 1 (by norm_num) (by norm_num)
+    (fun k => (sampleHoradam k : ℂ)) (by norm_num [sampleHoradam]) (by norm_num [sampleHoradam])
+    hrec 3 (by decide)
   norm_num [weightedSum] at h ⊢
   exact h
 
