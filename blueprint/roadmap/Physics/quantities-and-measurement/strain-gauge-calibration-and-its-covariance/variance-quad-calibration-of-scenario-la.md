@@ -21,6 +21,4 @@ $$
 $$
 
 the [Hessian bound](quad-calibration-vec-hessian-le.md) $2\,|c_2|$ applied scenario by scenario.
-Neither conclusion needs all of these hypotheses: the variance identity holds for any real weights
-summing to one, and the bound holds with equality for every voltage. The bound is pointwise; it is
-not a bound on the variance terms.
+The bound is pointwise; it is not a bound on the variance terms.
