@@ -121,7 +121,7 @@ theorem_wanted josephus_next_high_extremal (k ne : ℕ) (hk : 2 ≤ k) (hne : 2 
       ∀ n, ne + 1 ≤ n → n ≤ ne' →
         (MetaMathlibExt.josephus k n : ℤ) = k * ((n : ℤ) - ne') + MetaMathlibExt.josephus k ne'
 
-/-- **Corollary 11** (first two formulas): for a low extremal point `ň ≥ 2k - 3`, with
+/-- **Corollary 11** (first two formulas): for `k ≥ 2` and a low extremal point `ň ≥ 2k - 3`, with
 `ř = ň mod (k - 1)` and `č = 1` if `ř < J_k(ň)`, else `0`, the next low extremal
 point is `ň' = (kň - ř)/(k - 1) - č + 1`, with
 `J_k(ň') = k - ň' + J_k(ň) + k⌊(ň - J_k(ň))/(k - 1)⌋`. The corollary's last
