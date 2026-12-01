@@ -21,15 +21,15 @@ This is Shimura's (1.2).
 - [Adjointness of pullback and differential](pullback-and-composition.md)
 - [Surjectivity of the differential of a surjective homomorphism](surjections-and-pullback.md)
 - [Quotient of an abelian variety by an abelian subvariety](../../abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md), for $C = \mathrm{Ker}(\nu)$ with $\nu$ surjective
+- [Tangent spaces of an abelian subvariety and of the quotient](one-forms-and-hecke-operators-steps/tangent-spaces-of-an-abelian-subvariety-and-the-quotient.md),
+  for the exact sequence $0 \to Y_C \to Y_B \to Y_A \to 0$, so that $Y_C = \mathrm{Ker}(d\nu)$
 
-## Expansion
+## Proof sketch
 
-This node is still to be broken down. A good expansion states and links:
-
-- the exact sequence $0 \to Y_C \to Y_B \to Y_A \to 0$, the second map being $d\nu$: the kernel of $d\nu$ is the
-  tangent space of $\mathrm{Ker}(\nu) = C$, an abelian subvariety, and $d\nu$ is surjective because $\nu$ is;
-- the identification, by (1.1) and the perfectness of the pairings, of the annihilator of $\delta\nu(D_A)$ in $Y_B$
-  with the kernel of $d\nu$.
+For $v \in Y_B$, the adjointness of pullback and differential, Shimura's (1.1), gives
+$(\delta\nu\, u, v)_B = (u, d\nu\, v)_A$ for all $u \in D_A$, and as $( \ , \ )_A$ is perfect, $v$ is orthogonal to
+$\delta\nu(D_A)$ if and only if $d\nu\, v = 0$. So the right-hand side of (1.2) is the kernel of $d\nu$, which is $Y_C$ by the
+exact sequence $0 \to Y_C \to Y_B \to Y_A$.
 
 ## Sources
 

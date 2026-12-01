@@ -24,6 +24,12 @@ $\ker\alpha$ is required.
 - [Perfectness of the evaluation pairing](invariant-forms-and-evaluation.md)
 - [Adjointness of pullback and differential](pullback-and-composition.md)
 
+## Remarks
+
+For a surjective $\alpha$ the surjectivity of $d\alpha$ also follows from the smoothness of $\ker\alpha$, as in
+[The differential and the kernel of a surjective homomorphism of complex abelian varieties](one-forms-and-hecke-operators-steps/surjective-homomorphisms-are-surjective-on-tangent-spaces.md);
+the adjointness and the perfectness of the pairings then give the injectivity of $\delta\alpha$.
+
 ## Sources
 
 - A. Huber and G. Wüstholz, *Transcendence and Linear Relations of 1-Periods*, Cambridge Tracts

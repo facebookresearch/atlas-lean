@@ -36,15 +36,30 @@ In particular $\dim A' = m\,[K : \mathbb{Q}]$.
 - [The splitting $\mathbb{C} \otimes_{\mathbb{Q}} K \cong \mathbb{C}^I$, $c \otimes a \mapsto (c a^\sigma)_\sigma$](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/sep-closed-alg-equiv.md)
 - [Distributivity of the tensor product over direct sums](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/direct-sums.md)
 - [Number of embeddings of $K$ into $\mathbb{C}$](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/alg-hom-card-eq-finrank-of-is-sep-closed.md)
+- [Tangent space at the origin of an abelian variety over $\mathbb{Q}$ and of its complexification](one-forms-and-hecke-operators-steps/one-forms-of-an-abelian-variety-over-q.md),
+  for $Y_{A'} = \mathbb{C} \otimes_{\mathbb{Q}} T_0(A')$
+- [Bijectivity of the evaluation homomorphism](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/sep-closed-tensor-hom-bijective.md),
+  for the isomorphism $\mathbb{C} \otimes_{\mathbb{Q}} K \to \mathbb{C}^I$, $c \otimes a \mapsto (c\, a^\sigma)_{\sigma \in I}$
 
-## Expansion
+## Proof sketch
 
-This node is still to be broken down. A good expansion states and links:
+Let $Y_{A'}$ be the tangent space of $A'_{\mathbb{C}}$ at the origin and $T_0(A')$ that of $A'$, a $\mathbb{Q}$-vector space. By
+evaluation at the origin and the adjointness of pullback and differential, Shimura's (1.1), $D_{A'}$ is the dual of $Y_{A'}$,
+and $\delta\beta$ is the transpose of $d\beta$ for $\beta \in \mathrm{End}(A')$. As $Y_{A'} = \mathbb{C} \otimes_{\mathbb{Q}} T_0(A')$, the $\mathbb{Q}$-linear forms on $T_0(A')$, extended
+$\mathbb{C}$-linearly, form a $\mathbb{Q}$-subspace $D_{A', \mathbb{Q}}$ of $D_{A'}$, the $1$-forms defined over $\mathbb{Q}$, with
+$D_{A'} = \mathbb{C} \otimes_{\mathbb{Q}} D_{A', \mathbb{Q}}$ and $\dim_{\mathbb{Q}} D_{A', \mathbb{Q}} = \dim_{\mathbb{Q}} T_0(A') = \dim A'$. An
+endomorphism $\beta$ defined over $\mathbb{Q}$ is the extension of scalars of an endomorphism $\beta_0$ of $A'$, and
+$d\beta$ is the $\mathbb{C}$-linear extension of the differential of $\beta_0$ at the origin, which preserves $T_0(A')$; so
+$\delta\beta$ preserves $D_{A', \mathbb{Q}}$.
 
-- the $\mathbb{Q}$-structure $D_{A'} = \mathbb{C} \otimes_{\mathbb{Q}} D_{A', \mathbb{Q}}$ given by the $1$-forms defined over $\mathbb{Q}$, which is
-  stable under $\delta\beta$ for every endomorphism $\beta$ defined over $\mathbb{Q}$;
-- for each $a \in K$, the existence of an integer $n \ne 0$ with $n\theta'(a) \in \theta'(K) \cap \mathrm{End}(A')$,
-  and the $K$-vector space structure of finite dimension $m$ on $D_{A', \mathbb{Q}}$ given by $\delta\theta'$.
+Every element of $\mathrm{End}(A') \otimes \mathbb{Q}$ has a positive integer multiple in $\mathrm{End}(A')$; so for $a \in K$ some
+$n \ge 1$ has $\theta'(n a) = n\, \theta'(a) \in \theta'(K) \cap \mathrm{End}(A')$, which is defined over $\mathbb{Q}$, and
+$\delta\theta'(a) = n^{-1} \delta\theta'(n a)$ preserves the $\mathbb{Q}$-structure $D_{A', \mathbb{Q}}$. As $K$ is commutative and
+$\delta$ reverses products, $a \mapsto \delta\theta'(a)$ is a homomorphism of $\mathbb{Q}$-algebras, unital as
+$\theta'(1) = \mathrm{id}_{A'}$, which makes $D_{A', \mathbb{Q}}$ a $K$-vector space, of some finite dimension $m$, so
+$D_{A', \mathbb{Q}} \cong K^m$ and $\dim A' = m\,[K : \mathbb{Q}]$. Then
+$D_{A'} \cong \mathbb{C} \otimes_{\mathbb{Q}} K^m \cong (\mathbb{C}^I)^m$, compatibly with the action of $K$, which on the
+$\sigma$-th coordinate of each factor is multiplication by $a^\sigma$; the corresponding basis vectors are the $w_{\sigma j}$.
 
 ## Sources
 

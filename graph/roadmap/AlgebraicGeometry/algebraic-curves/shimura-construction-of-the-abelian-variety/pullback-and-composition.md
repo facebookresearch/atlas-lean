@@ -43,8 +43,29 @@ $K$ acts on the values of the linear maps via $K\subseteq\mathbb C$.
 - [Interchanging tensor factors](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
 - [Linear maps out of an extension of scalars](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md)
 
+## Proof sketch
+
+The adjointness is the definition of the pullback at the origin, $(\alpha^*u)_0=u_0\circ d\alpha$, as $\alpha(0)=0$. The
+additivity of $d$ comes from the differential at $(0,0)$ of the group law $m:B'\times B'\to B'$, which is the addition of
+$Y_{B'}$, applied to $\alpha+\alpha'=m\circ(\alpha,\alpha')$. It carries over to $\delta$ by the adjointness and the
+perfectness of the pairings: for $u\in D_{B'}$ and $v\in Y_B$,
+
+$$
+(\delta(\alpha+\alpha')\,u,v)_B=(u,d\alpha\,v+d\alpha'\,v)_{B'}=(\delta\alpha\,u+\delta\alpha'\,u,v)_B .
+$$
+
+The rules for composition are the chain rule at the origin and $(\beta\circ\alpha)^*=\alpha^*\circ\beta^*$. As $\delta$ is
+additive with values in complex vector spaces, it extends uniquely $K$-linearly to $\operatorname{Hom}(B,B')\otimes K$, and
+the extensions still reverse composition.
+
 ## Sources
 
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), <https://www.jmilne.org/math/CourseNotes/AV.pdf>:
+  Chapter I, proof of Theorem 7.2, p. 33 (the differential at the origin is additive in the homomorphism, which is not
+  quite obvious).
+- J. S. Milne, "Abelian varieties", in *Arithmetic Geometry* (G. Cornell and J. H. Silverman, eds.), Springer, 1986,
+  103–150, <https://www.jmilne.org/math/articles/1986b.pdf>: proof of Theorem 8.2, p. 116 (the same, with a reference to
+  Mumford, §4, p. 42).
 - A. Huber and G. Wüstholz, *Transcendence and Linear Relations of 1-Periods*, Cambridge Tracts
   in Mathematics 227, Cambridge University Press, 2022, §5.1 (functoriality and adjointness for
   invariant forms), §2.3 and §8.1.1, proof of Lemma 8.4 (additivity as part of exactness of the
