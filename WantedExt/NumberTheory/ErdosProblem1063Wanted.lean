@@ -66,7 +66,7 @@ def expBound : Prop :=
 
 /--
 Resolved true per erdosproblems.com/1063 (checked 2026-10-22), which records every formalized clause
-(the clauses other than this target are not proved here): for k ≥ 2 and n ≥ 2k some n - i (i < k)
+(the other clauses are not part of this statement): for k ≥ 2 and n ≥ 2k some n - i (i < k)
 fails to divide C(n, k) (Erdős and Selfridge; proof in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9,
 n_5 = 12 (listed without attribution); n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤ k·lcm(1, ...,
 k-1) ≤ e^((1+o(1))k) for k ≥ 3 (Cambie, recorded on the page). The source's request to estimate n_k
@@ -81,7 +81,7 @@ public theorem_wanted existsException_holds : existsException
 
 /--
 Resolved true per erdosproblems.com/1063 (checked 2026-10-22), which records every formalized clause
-(the clauses other than this target are not proved here): for k ≥ 2 and n ≥ 2k some n - i (i < k)
+(the other clauses are not part of this statement): for k ≥ 2 and n ≥ 2k some n - i (i < k)
 fails to divide C(n, k) (Erdős and Selfridge; proof in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9,
 n_5 = 12 (listed without attribution); n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤ k·lcm(1, ...,
 k-1) ≤ e^((1+o(1))k) for k ≥ 3 (Cambie, recorded on the page). The source's request to estimate n_k
@@ -95,7 +95,7 @@ public theorem_wanted smallValues_holds : smallValues
 
 /--
 Resolved true per erdosproblems.com/1063 (checked 2026-10-22), which records every formalized clause
-(the clauses other than this target are not proved here): for k ≥ 2 and n ≥ 2k some n - i (i < k)
+(the other clauses are not part of this statement): for k ≥ 2 and n ≥ 2k some n - i (i < k)
 fails to divide C(n, k) (Erdős and Selfridge; proof in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9,
 n_5 = 12 (listed without attribution); n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤ k·lcm(1, ...,
 k-1) ≤ e^((1+o(1))k) for k ≥ 3 (Cambie, recorded on the page). The source's request to estimate n_k
@@ -110,7 +110,7 @@ public theorem_wanted cambieBound_holds : cambieBound
 
 /--
 Resolved true per erdosproblems.com/1063 (checked 2026-10-22), which records every formalized clause
-(the clauses other than this target are not proved here): for k ≥ 2 and n ≥ 2k some n - i (i < k)
+(the other clauses are not part of this statement): for k ≥ 2 and n ≥ 2k some n - i (i < k)
 fails to divide C(n, k) (Erdős and Selfridge; proof in Monier [Mo85]); n_2 = 4, n_3 = 6, n_4 = 9,
 n_5 = 12 (listed without attribution); n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤ k·lcm(1, ...,
 k-1) ≤ e^((1+o(1))k) for k ≥ 3 (Cambie, recorded on the page). The source's request to estimate n_k
