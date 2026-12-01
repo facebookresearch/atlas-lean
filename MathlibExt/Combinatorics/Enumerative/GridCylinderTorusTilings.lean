@@ -38,6 +38,9 @@ two for even `n` and odd `a.val`, and none when both are even.
 
 * `MetaMathlibExt.fixedTilingCount`: the number of maps `F : α → T` with `F (φ c) = σ (F c)`
   for every `c : α`.
+* `MetaMathlibExt.fixedTilingsEquiv`: for involutions on cells with decidable equality and
+  on tile designs, restrict a fixed tiling to a decidably chosen representative of each
+  two-cycle and to each fixed cell.
 * `MetaMathlibExt.torusShiftSum`: the sum of the fixed-tiling counts over all torus shifts.
 
 ## Main results
@@ -78,6 +81,9 @@ quotients `-(j + 1)` and `k - (j + 1)`, and both residues solve the equation bec
   Journal of Integer Sequences 27 (2024), Article 24.6.1; arXiv:2311.13072v2, Theorem 2.1.2
   (the tilings of the grid fixed by the identity), Theorem 2.2.2, Equation (7) (the tilings of
   the square grid fixed by the identity) and Lemma 3.0.1.
+* The published Theorem 20 (p. 12) supplies the orbit argument for `fixedTilingsEquiv`.
+  Its Lean construction was moved from `squareGrid_r2_odd.restrictEquiv` in
+  `MathlibExt.Combinatorics.Enumerative.SquareGridR2Odd`.
 -/
 
 namespace MetaMathlibExt
@@ -106,6 +112,83 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
 @[expose] public def fixedTilingCount {α T : Type*} [Fintype α] [DecidableEq α]
     [Fintype T] [DecidableEq T] (φ : α → α) (σ : Equiv.Perm T) : ℕ :=
   Fintype.card {F : α → T // ∀ c, F (φ c) = σ (F c)}
+
+/-- **Tilings fixed by an involution via orbit representatives.** Let $\alpha$ be a type of
+cells with decidable equality and let $T$ be a type of tile designs. Let
+$\varphi : \alpha \to \alpha$ and a permutation $\sigma$ of $T$ both be involutions. Let
+$p$ be a decidable predicate on $\alpha$ with $\neg p(c)$ when $\varphi(c)=c$ and
+$p(\varphi(c)) \iff \neg p(c)$ when $\varphi(c)\ne c$. Restriction gives a bijection
+
+$$\{F : \alpha \to T \mid \forall c,\, F(\varphi(c))=\sigma(F(c))\} \simeq
+(\{c \mid p(c)\} \to T) \times (\{c \mid \varphi(c)=c\} \to \{d \mid \sigma(d)=d\}).$$
+-/
+@[expose] public def fixedTilingsEquiv {α T : Type*} [DecidableEq α]
+    (φ : α → α) (hφ : Function.Involutive φ)
+    (p : α → Prop) [DecidablePred p]
+    (hfixed : ∀ c, φ c = c → ¬ p c)
+    (hflip : ∀ c, φ c ≠ c → (p (φ c) ↔ ¬ p c))
+    (σ : Equiv.Perm T) (hσ : Function.Involutive σ) :
+    {F : α → T // ∀ c, F (φ c) = σ (F c)} ≃
+      ((Subtype p → T) × ({c // φ c = c} → {d : T // σ d = d})) := by
+  let extend (f : Subtype p → T) (g : {c // φ c = c} → {d : T // σ d = d}) (c : α) : T :=
+    if h : p c then f ⟨c, h⟩
+    else if hfix : φ c = c then (g ⟨c, hfix⟩).1
+    else σ (f ⟨φ c, (hflip c hfix).2 h⟩)
+  refine
+    { toFun := fun F =>
+        (fun c => F.1 c, fun c => ⟨F.1 c, by
+          have h := F.2 c
+          rw [c.2] at h
+          exact h.symm⟩)
+      invFun := fun fg => ⟨extend fg.1 fg.2, ?_⟩
+      left_inv := ?_
+      right_inv := ?_ }
+  · intro c
+    by_cases hp : p c
+    · have hne : φ c ≠ c := fun he => hfixed c he hp
+      have hnp : ¬ p (φ c) := fun h => (hflip c hne).1 h hp
+      have hne3 : φ (φ c) ≠ φ c := by rw [hφ c]; exact Ne.symm hne
+      have h1 : extend fg.1 fg.2 c = fg.1 ⟨c, hp⟩ := by simp [extend, hp]
+      have h2 : extend fg.1 fg.2 (φ c) = σ (fg.1 ⟨c, hp⟩) := by
+        simp [extend, hnp, hφ c, Ne.symm hne]
+      rw [h2, h1]
+    · by_cases hfix : φ c = c
+      · have hnp : ¬ p (φ c) := by rwa [hfix]
+        have h1 : extend fg.1 fg.2 c = (fg.2 ⟨c, hfix⟩).1 := by simp [extend, hp, hfix]
+        have h2 : extend fg.1 fg.2 (φ c) = (fg.2 ⟨c, hfix⟩).1 := by
+          simp [extend, hp, hfix]
+        rw [h2, h1]
+        exact (fg.2 ⟨c, hfix⟩).2.symm
+      · have hpφ : p (φ c) := (hflip c hfix).2 hp
+        have h1 : extend fg.1 fg.2 c = σ (fg.1 ⟨φ c, hpφ⟩) := by simp [extend, hp, hfix]
+        have h2 : extend fg.1 fg.2 (φ c) = fg.1 ⟨φ c, hpφ⟩ := by simp [extend, hpφ]
+        rw [h2, h1, hσ]
+  · intro F
+    apply Subtype.ext
+    funext c
+    by_cases hp : p c
+    · simp [extend, hp]
+    · by_cases hfix : φ c = c
+      · have h1 : extend (fun c => F.1 c)
+            (fun c => ⟨F.1 c, by have h := F.2 c; rw [c.2] at h; exact h.symm⟩) c =
+            F.1 c := by simp [extend, hp, hfix]
+        exact h1
+      · have hpφ : p (φ c) := (hflip c hfix).2 hp
+        have h1 : extend (fun c => F.1 c)
+            (fun c => ⟨F.1 c, by have h := F.2 c; rw [c.2] at h; exact h.symm⟩) c =
+            σ (F.1 (φ c)) := by simp [extend, hp, hfix]
+        dsimp only
+        rw [h1]
+        have h := F.2 (φ c)
+        rw [hφ c] at h
+        exact h.symm
+  · rintro ⟨f, g⟩
+    apply Prod.ext
+    · funext ⟨c, hp⟩
+      simp [extend, hp]
+    · funext ⟨c, hfix⟩
+      apply Subtype.ext
+      simp [extend, hfixed c hfix, hfix]
 
 /-- **Cylinder shift sum.** Let $T$ be a finite set of tile designs, let $n, m \ge 1$, let $g$ be
 a map from the cells $\mathbb{Z}/n \times \mathbb{Z}/m$ to themselves, and let $\sigma$ be a
@@ -338,6 +421,24 @@ public theorem rectangularTorus_identity {T : Type*} [Fintype T] [DecidableEq T]
       exact rectangularTorus_identity.sum_by_order m
         (fun c => ∑ d ∈ n.divisors, d.totient * count c d)
     _ = _ := by simp only [Finset.mul_sum, mul_assoc, count]
+
+/-- **Square-torus fixed points of the identity.** Let $n$ be a positive integer, let $T$ be a
+finite set of tile designs, and let $\sigma$ be the identity permutation of $T$. Let $S$ be the
+sum, over all shifts $v \in (\mathbb{Z}/n\mathbb{Z})^2$, of the number of tilings
+$F : (\mathbb{Z}/n\mathbb{Z})^2 \to T$ with $F(c + v) = \sigma(F(c))$ for every cell $c$. Then
+$S = \sum_{d_1 \mid n} \sum_{d_2 \mid n} \varphi(d_1) \, \varphi(d_2) \,
+|T|^{n^2/\operatorname{lcm}(d_1, d_2)}$, where $d_1$ and $d_2$ run over the positive divisors of
+$n$ and $\varphi$ is Euler's totient function.
+
+Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylinder, and Torus*,
+        Journal of Integer Sequences 27 (2024), Article 24.6.1, Theorem 38. -/
+public theorem squareTorus_identity {T : Type*} [Fintype T] [DecidableEq T]
+    (n : ℕ) [NeZero n] (σ : Equiv.Perm T) (hσ : σ ^ 1 = 1) :
+    torusShiftSum n n id σ =
+      ∑ d₁ ∈ n.divisors, ∑ d₂ ∈ n.divisors,
+        Nat.totient d₁ * Nat.totient d₂ *
+          Fintype.card T ^ (n ^ 2 / Nat.lcm d₁ d₂) := by
+  simpa only [pow_two] using rectangularTorus_identity n n σ hσ
 
 /-- **Solution of $x = -1-x-a$ modulo odd $n$.** Let $n$ be a positive odd integer and
 $a \in \mathbb{Z}/n$. Then the set of $x \in \mathbb{Z}/n$ with $x = -1-x-a$ is the singleton

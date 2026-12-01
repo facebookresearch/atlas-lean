@@ -1,0 +1,54 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Mathlib.Tactic.NormNum
+import MathlibExt.NumberTheory.GibonacciPolynomialPowerSumsLucasCubeOddIndex
+
+/-!
+# Tests for cubic sums with odd-index Lucas polynomial denominators
+
+At `x = 2`, compute the first two terms of each series using the public polynomial recurrence.
+Check that they equal the corresponding total minus the uncanceled tail, without using the
+series theorem. Also check both conclusions through the public API at `x = 2`.
+The finite-sum checks adapt the test layout in
+`MathlibExtTest.NumberTheory.GibonacciPolynomialPowerSumsCubeOddIndex`.
+-/
+
+namespace MathlibExtTest.NumberTheory.GibonacciPolynomialPowerSumsLucasCubeOddIndex
+
+open MetaMathlibExt Polynomial
+
+local notation "F" => fun n : ℕ ↦ aeval (2 : ℝ) (generalizedFibonacciPolynomial 0 1 X 1 n)
+local notation "L" => fun n : ℕ ↦ aeval (2 : ℝ) (generalizedFibonacciPolynomial 2 X X 1 n)
+
+-- The shift by one leaves the boundary cubes at indices 2 and 6.
+example : (14 * L 9 + 6 * L 3) / (L 3 ^ 2 + 8) ^ 3 +
+    (14 * L 15 + 6 * L 5) / (L 5 ^ 2 + 8) ^ 3 = 1 / 216 - 1 / L 6 ^ 3 := by
+  norm_num [generalizedFibonacciPolynomial_add_two, map_ofNat]
+
+-- The shift by two leaves two initial cubes and two tail cubes, scaled by 1/8.
+example : (70 * F 9 - 6 * F 3) / (L 3 ^ 2 - 32) ^ 3 +
+    (70 * F 15 - 6 * F 5) / (L 5 ^ 2 - 32) ^ 3 =
+    43 / 2744 - (1 / L 5 ^ 3 + 1 / L 7 ^ 3) / 8 := by
+  norm_num [generalizedFibonacciPolynomial_add_two, map_ofNat]
+
+example : ∑' n : ℕ, (14 * L (6 * (n + 1) + 3) + 6 * L (2 * (n + 1) + 1)) /
+    (L (2 * (n + 1) + 1) ^ 2 + 8) ^ 3 = 1 / 216 := by
+  have h := (tsum_lucasPoly_cube_odd_index (by norm_num : 0 < (2 : ℝ))).1
+  norm_num [add_assoc] at h ⊢
+  exact h
+
+example : ∑' n : ℕ, (70 * F (6 * (n + 1) + 3) - 6 * F (2 * (n + 1) + 1)) /
+    (L (2 * (n + 1) + 1) ^ 2 - 32) ^ 3 = 43 / 2744 := by
+  have h := (tsum_lucasPoly_cube_odd_index (by norm_num : 0 < (2 : ℝ))).2
+  norm_num at h ⊢
+  exact h
+
+end MathlibExtTest.NumberTheory.GibonacciPolynomialPowerSumsLucasCubeOddIndex

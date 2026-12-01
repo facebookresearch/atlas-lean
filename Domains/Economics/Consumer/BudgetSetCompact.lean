@@ -51,6 +51,12 @@ finitely many goods `ι` whose cost at prices `p` does not exceed wealth `w`. -/
 def nonnegBudgetSet {ι : Type*} [Fintype ι] (p : ι → ℝ) (w : ℝ) : Set (ι → ℝ) :=
   {x | 0 ≤ x ∧ p ⬝ᵥ x ≤ w}
 
+/-- **Membership in a nonnegative budget set.** A bundle is in `nonnegBudgetSet p w` exactly
+when it is coordinatewise nonnegative and its cost `p ⬝ᵥ x` is at most `w`. -/
+theorem mem_nonnegBudgetSet {ι : Type*} [Fintype ι] {p x : ι → ℝ} {w : ℝ} :
+    x ∈ nonnegBudgetSet p w ↔ 0 ≤ x ∧ p ⬝ᵥ x ≤ w :=
+  Iff.rfl
+
 /-- Under strictly positive prices every affordable nonnegative bundle buys at most `w / p i`
 units of good `i`. -/
 theorem nonnegBudgetSet_subset_Icc {ι : Type*} [Fintype ι] {p : ι → ℝ} {w : ℝ}
@@ -59,11 +65,11 @@ theorem nonnegBudgetSet_subset_Icc {ι : Type*} [Fintype ι] {p : ι → ℝ} {w
   obtain ⟨hx0, hcost⟩ := hx
   refine Set.mem_Icc.mpr ⟨hx0, fun i => ?_⟩
   have h1 : p i * x i ≤ p ⬝ᵥ x := by
-    show p i * x i ≤ ∑ j, p j * x j
+    change p i * x i ≤ ∑ j, p j * x j
     exact Finset.single_le_sum (fun j _ => mul_nonneg (le_of_lt (hp j)) (hx0 j))
       (Finset.mem_univ i)
   have h2 : p i * x i ≤ w := le_trans h1 hcost
-  show x i ≤ w / p i
+  change x i ≤ w / p i
   rw [le_div_iff₀ (hp i)]
   calc x i * p i = p i * x i := mul_comm _ _
     _ ≤ w := h2
@@ -74,7 +80,7 @@ theorem isCompact_nonnegBudgetSet {ι : Type*} [Fintype ι] {p : ι → ℝ} {w 
   have hmul : ∀ i : ι, Continuous fun x : ι → ℝ => p i * x i :=
     fun i => continuous_const.mul (continuous_apply i)
   have hcont : Continuous fun x : ι → ℝ => p ⬝ᵥ x := by
-    show Continuous fun x : ι → ℝ => ∑ i, p i * x i
+    change Continuous fun x : ι → ℝ => ∑ i, p i * x i
     exact continuous_finsetSum _ fun i _ => hmul i
   have h1 : IsClosed {x : ι → ℝ | 0 ≤ x} := isClosed_le continuous_const continuous_id
   have h2 : IsClosed {x : ι → ℝ | p ⬝ᵥ x ≤ w} := isClosed_le hcont continuous_const

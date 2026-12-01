@@ -44,6 +44,7 @@ public import MathlibExt.NumberTheory.Recurrences.FloorPowBinomialSum
 public import MathlibExt.NumberTheory.Recurrences.GFPFibSumChoose
 public import MathlibExt.NumberTheory.Recurrences.GFPLucasCatalan
 public import MathlibExt.NumberTheory.Recurrences.OddBinomialAlternatingSum
+public import MathlibExt.NumberTheory.Recurrences.WebbParberryBinomial
 
 namespace MetaMathlibExt
 
@@ -71,17 +72,7 @@ public theorem_wanted gfp_lucas_eq_sum_choose {α p₀ : ℤ} (hα : α * p₀ =
       ∑ i ∈ range (n / 2 + 1),
         ((n * (n - i).choose i / (n - i) : ℕ) : ℤ[X]) * d ^ (n - 2 * i) * g ^ i
 
-/-- **Webb–Parberry binomial identity.** For natural numbers $m < n$,
-$$\binom{n-m-1}{m} = 2^{2m-n+1} \sum_{j=m}^{\lfloor (n-1)/2 \rfloor} \binom{j}{m} \binom{n}{2j+1},$$
-an identity of rational numbers in which the exponent $2m-n+1$ may be negative.
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Lemma 3.2 (1) (`fq-2024-florez11012023-lem-3.2`). -/
-public theorem_wanted choose_sub_sub_one_eq_two_zpow_mul_sum {m n : ℕ} (hmn : m < n) :
-    ((n - m - 1).choose m : ℚ) =
-      (2 : ℚ) ^ (2 * (m : ℤ) - n + 1) *
-        ∑ j ∈ Icc m ((n - 1) / 2), (j.choose m : ℚ) * (n.choose (2 * j + 1) : ℚ)
+-- The Webb–Parberry identity is proved in the imported `WebbParberryBinomial` module.
 
 /-- **Catalan identity for Fibonacci-type generalized Fibonacci polynomials.** Let $d$ and $g$ be
 polynomials with integer coefficients, and let $F_n$ be the generalized Fibonacci polynomials
@@ -96,26 +87,6 @@ public theorem_wanted gfp_fib_catalan (d g : ℤ[X]) (n : ℕ) :
     2 ^ (n - 1) * generalizedFibonacciPolynomial 0 1 d g n =
       ∑ i ∈ range ((n - 1) / 2 + 1),
         (n.choose (2 * i + 1) : ℤ[X]) * d ^ (n - 2 * i - 1) * (4 * g + d ^ 2) ^ i
-
-/-- **Generating function of the floor-exponent binomial sums.** Let $R$ be a commutative ring,
-$t \in R$ and $\ell \ge 1$ an integer, and for $n \ge 0$ let
-$T_\ell(n; t) = \sum_{i=0}^{n} \binom{n}{i} t^{\lfloor i/\ell \rfloor}$. Then in the ring $R[[x]]$
-of formal power series,
-$$\Big(\sum_{n \ge 0} T_\ell(n; t)\, x^n\Big) \big((1-x)^\ell - t x^\ell\big)
-  = \sum_{k=0}^{\ell-1} \Big(\sum_{i=0}^{k} (-1)^i \binom{i+\ell-k-1}{i}\Big) x^k.$$
-
-So the generating function of the $T_\ell(n; t)$ is this polynomial divided by the series
-$(1-x)^\ell - t x^\ell$, which is invertible since its constant term is $1$.
-
-Source: Maribel Diaz Noguera, Rigoberto Flórez, José L. Ramírez, and Martha Romero Rojas,
-*Catalan Identities for Generalized Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024),
-Article florez11012023, Theorem 4.4 (`fq-2024-florez11012023-thm-4.4`). -/
-public theorem_wanted floorPowBinomialSum_generatingFunction {R : Type*} [CommRing R] (t : R)
-    {ℓ : ℕ} (hℓ : 1 ≤ ℓ) :
-    PowerSeries.mk (fun n => ∑ i ∈ range (n + 1), (n.choose i : R) * t ^ (i / ℓ)) *
-        ((1 - PowerSeries.X) ^ ℓ - PowerSeries.C t * PowerSeries.X ^ ℓ) =
-      ∑ k ∈ range ℓ, PowerSeries.C (∑ i ∈ range (k + 1),
-        (-1 : R) ^ i * ((i + ℓ - k - 1).choose i : R)) * PowerSeries.X ^ k
 
 /-- **Generating function of the binomial section sums.** Let $R$ be a commutative ring, $t \in R$,
 and let $\ell$ and $s$ be natural numbers with $s < \ell$. Put

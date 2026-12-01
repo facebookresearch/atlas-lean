@@ -33,9 +33,12 @@ private theorem scale_deriv {I : Set ℝ} {f : ℝ → ℝ} {α τ s d : ℝ}
     simpa only [mul_one] using hid.const_mul τ
   exact (h.comp s htime (fun _ hu => hu)).const_mul α
 
-/-- A componentwise species balance on `I` is equivalent to the rescaled balance on
-`{s | τ * s ∈ I}`. The forward direction is the chain rule and the reverse uses
-the inverse conversions. The same identity applies to mass instead of amount.
+/-- Let `α > 0` convert the amount unit and `τ > 0` convert time by `t = τ * s`.
+The new amount of species `i` at time `s` is `α * n i (τ * s)`; each of its three rates is
+`(α * τ) * F i (τ * s)` for the corresponding original rate `F`. The componentwise balance
+with derivatives within `I` holds if and only if the rescaled balance with derivatives within
+`{s | τ * s ∈ I}` holds. The forward implication uses the chain rule, and the reverse uses the
+inverse conversions. The same identity applies to mass instead of amount.
 
 Source for the species balance: Rawlings and Ekerdt, *Chemical Reactor Analysis and
 Design Fundamentals*, 2nd ed., seventh printing, §4.3, Equation 4.36 (p. 127). -/

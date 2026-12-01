@@ -18,6 +18,8 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Blackwell approachability](blackwell-approachability/README.md)
 - [Adaptive heuristics](adaptive-heuristics/README.md)
 - [Mean field games](mean-field-games/README.md)
+- [Mixed equilibrium support condition](mixed-equilibrium-support-condition/README.md)
+- [Extensive-form, repeated and Bayesian games](extensive-form-repeated-and-bayesian-games/README.md)
 - [Best-response (support) condition](best-response-condition.md)
 - [Explicit encoding and size of finite games](explicit-encoding-and-size-of-finite-games.md)
 - [Equilibrium search problems](equilibrium-search-problems.md)
@@ -36,7 +38,6 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 
 ## Research directions
 
-- [Undiscounted equilibria of multiplayer stochastic games](undiscounted-equilibria-of-stochastic-games.md)
 - [Polynomial-time approximate Nash equilibria in bimatrix games](polynomial-time-approximate-nash-equilibria-in-bimatrix-games.md)
 - [Optimal rate of sequential calibration](optimal-rate-of-sequential-calibration.md)
 
