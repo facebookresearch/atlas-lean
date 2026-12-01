@@ -6,6 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Mathlib/Analysis/Fourier/AddCircleMulti.lean` (Mathlib), the three local instances normalising the
+measure on `UnitAddCircle` (its `MeasureSpace`, Haar measure and probability measure instances):
+Copyright (c) 2023 David Loeffler. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: David Loeffler
+-/
+
 module
 
 public import Mathlib.Analysis.Fourier.AddCircleMulti
@@ -70,7 +80,7 @@ Rellich-type compactness arguments.
 * `MathlibExt.Analysis.Fourier.AddCircleMulti.hasSum_weight_periodize`: the weighted Sobolev energy
   identity, summed over ordered direction tuples.
 * `MathlibExt.Analysis.Fourier.AddCircleMulti.sobolevWeight_le_one_add_pow` and
-  `one_add_pow_le_sobolevWeight`: the weight is comparable to `(1 + ρ E m)ˢ`.
+  `one_add_pow_le_sobolevWeight`: for `ρ ≥ 0`, the weight is comparable to `(1 + ρ E m)ˢ`.
 * `MathlibExt.Analysis.Fourier.AddCircleMulti.sobolevWeight_tsum_tail_le` and
   `sobolevWeight_tsum_subtype_tail_le`: the weighted tail bound on the lattice.
 
@@ -98,10 +108,12 @@ def latticeEnergy (m : d → ℤ) : ℝ :=
   ∑ j, (m j : ℝ) ^ 2
 
 /-- The Sobolev weight `∑_{k ≤ s} (ρ E m)ᵏ` of order `s` at a frequency `m`, where
-`E m = latticeEnergy m`. It is comparable to the usual Sobolev weight `(1 + ρ E m)ˢ`, lying
-between `2⁻ˢ (1 + ρ E m)ˢ` and `(1 + ρ E m)ˢ` (`sobolevWeight_le_one_add_pow`,
-`one_add_pow_le_sobolevWeight`), but not equal to it for `s ≥ 2`. `hasSum_weight_periodize`
-identifies the weighted coefficient sum with a sum of `L²` energies of derivatives. -/
+`E m = latticeEnergy m`, for any real `ρ`. For `ρ ≥ 0` it is comparable to the usual Sobolev
+weight `(1 + ρ E m)ˢ`, lying between `2⁻ˢ (1 + ρ E m)ˢ` and `(1 + ρ E m)ˢ`
+(`sobolevWeight_le_one_add_pow`, `one_add_pow_le_sobolevWeight`), and differs from it in general
+for `s ≥ 2` (at `m = 0` both are `1`). For `ρ = (2π)²` and `Ψ` smooth and supported in the open
+unit cube, `hasSum_weight_periodize` identifies the weighted sum of the squared moduli of the
+Fourier coefficients of `periodize Ψ` with a sum of `L²` energies of derivatives of `Ψ`. -/
 def sobolevWeight (ρ : ℝ) (s : ℕ) (m : d → ℤ) : ℝ :=
   ∑ k ∈ Finset.range (s + 1), (ρ * latticeEnergy m) ^ k
 
@@ -124,7 +136,8 @@ theorem sobolevWeight_succ (ρ : ℝ) (s : ℕ) (m : d → ℤ) :
   unfold sobolevWeight
   rw [Finset.sum_range_succ]
 
-/-- The weight of order `s + 1` is `1 + ρ E m` times the weight of order `s`. -/
+/-- The weights of consecutive orders satisfy the recurrence
+`sobolevWeight ρ (s + 1) m = 1 + ρ E m * sobolevWeight ρ s m`. -/
 theorem sobolevWeight_succ_eq_one_add (ρ : ℝ) (s : ℕ) (m : d → ℤ) :
     sobolevWeight ρ (s + 1) m = 1 + (ρ * latticeEnergy m) * sobolevWeight ρ s m := by
   induction s with
@@ -176,7 +189,7 @@ theorem sobolevWeight_le_inv_mul_sobolevWeight_succ {ρ : ℝ} (hρ : 0 ≤ ρ) 
   rw [heq]
   exact mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr ht.le)
 
-/-- The Sobolev weight is at most the usual weight `(1 + ρ E m)ˢ`. -/
+/-- For `ρ ≥ 0`, the Sobolev weight is at most the usual weight `(1 + ρ E m)ˢ`. -/
 theorem sobolevWeight_le_one_add_pow {ρ : ℝ} (hρ : 0 ≤ ρ) (s : ℕ) (m : d → ℤ) :
     sobolevWeight ρ s m ≤ (1 + ρ * latticeEnergy m) ^ s := by
   have hx : 0 ≤ ρ * latticeEnergy m := mul_nonneg hρ (latticeEnergy_nonneg m)
@@ -190,8 +203,8 @@ theorem sobolevWeight_le_one_add_pow {ρ : ℝ} (hρ : 0 ≤ ρ) (s : ℕ) (m : 
     exact_mod_cast Nat.choose_pos (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))
   nlinarith [pow_nonneg hx k]
 
-/-- The usual weight `(1 + ρ E m)ˢ` is at most `2ˢ` times the Sobolev weight, so the two are
-comparable up to a constant depending only on `s`. -/
+/-- For `ρ ≥ 0`, the usual weight `(1 + ρ E m)ˢ` is at most `2ˢ` times the Sobolev weight, so
+the two are comparable up to a constant depending only on `s`. -/
 theorem one_add_pow_le_sobolevWeight {ρ : ℝ} (hρ : 0 ≤ ρ) (s : ℕ) (m : d → ℤ) :
     (1 + ρ * latticeEnergy m) ^ s ≤ 2 ^ s * sobolevWeight ρ s m := by
   have hx : 0 ≤ ρ * latticeEnergy m := mul_nonneg hρ (latticeEnergy_nonneg m)
@@ -204,8 +217,8 @@ theorem one_add_pow_le_sobolevWeight {ρ : ℝ} (hρ : 0 ≤ ρ) (s : ℕ) (m : 
   have h2 : (s.choose k : ℝ) ≤ 2 ^ s := by exact_mod_cast Nat.choose_le_two_pow s k
   nlinarith [pow_nonneg hx k]
 
-/-- Summability at order `s + 1` implies summability at order `s`, since the weights increase
-with the order. -/
+/-- For `ρ ≥ 0`, summability at order `s + 1` implies summability at order `s`, since the
+weights are then nonnegative and increase with the order. -/
 theorem sobolevWeight_summable_of_succ {c : (d → ℤ) → ℂ} {ρ : ℝ} {s : ℕ}
     (hρ : 0 ≤ ρ)
     (hsumm : Summable fun m => sobolevWeight ρ (s + 1) m * ‖c m‖ ^ 2) :
@@ -219,8 +232,8 @@ theorem sobolevWeight_summable_of_succ {c : (d → ℤ) → ℂ} {ρ : ℝ} {s :
       (by positivity)
   · exact hsumm
 
-/-- The order-`s` weighted terms, cut down to the frequencies of energy above `N` and set to zero
-elsewhere, form a summable family whenever the order-`(s+1)` terms do. -/
+/-- For `ρ ≥ 0`, the order-`s` weighted terms, cut down to the frequencies of energy above `N` and
+set to zero elsewhere, form a summable family whenever the order-`(s+1)` terms do. -/
 theorem sobolevWeight_summable_tail_of_succ {c : (d → ℤ) → ℂ} {ρ N : ℝ} {s : ℕ}
     (hρ : 0 ≤ ρ)
     (hsumm : Summable fun m => sobolevWeight ρ (s + 1) m * ‖c m‖ ^ 2) :
@@ -991,9 +1004,9 @@ theorem memLp_periodize {Φ : (Fin D → ℝ) → ℂ} (hΦ : Continuous Φ) :
     have hj := (AddCircle.equivIoc 1 0 (z j)).2
     exact Set.Ioc_subset_Icc_self (by simpa using hj))
 
-/-- **Parseval for each iterated derivative.** For `Ψ` smooth, the squared Fourier coefficients of
-the function `periodize (iteratedDirDeriv k Ψ v)` sum to the `L²` norm squared of that derivative
-over the unit cube. -/
+/-- **Parseval for each iterated derivative.** For `Ψ` smooth, the squared moduli of the Fourier
+coefficients of the function `periodize (iteratedDirDeriv k Ψ v)` sum to the `L²` norm squared of
+that derivative over the unit cube. -/
 theorem hasSum_sq_mFourierCoeff_periodize {Ψ : (Fin D → ℝ) → ℂ}
     (hΨ : ContDiff ℝ ∞ Ψ)
     (k : ℕ) (v : Fin k → Fin D) :
@@ -1047,9 +1060,9 @@ private theorem sum_prod_pow {k : ℕ} (a : Fin D → ℝ) :
         rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- **Weighted Sobolev energy identity.** For `Ψ` smooth and supported in the open unit cube, the
-sum over frequencies of `sobolevWeight (2π)² s m` times the squared Fourier coefficient of the
-periodisation of `Ψ` equals the sum over orders `k ≤ s` and over ordered tuples of directions of
-the `L²` norms squared of the iterated derivatives over the unit cube. -/
+sum over frequencies of `sobolevWeight (2π)² s m` times the squared modulus of the Fourier
+coefficient of the periodisation of `Ψ` equals the sum over orders `k ≤ s` and over ordered tuples
+of directions of the `L²` norms squared of the iterated derivatives over the unit cube. -/
 theorem hasSum_weight_periodize {Ψ : (Fin D → ℝ) → ℂ}
     (hΨ : ContDiff ℝ ∞ Ψ)
     (hsupp : Function.support Ψ ⊆ Set.pi Set.univ (fun _ => Set.Ioo (0 : ℝ) 1))
