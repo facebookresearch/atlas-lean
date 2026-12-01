@@ -1910,6 +1910,26 @@ class FolderRemoval(Vault):
                                                      **fields}
         return base
 
+    def base_tree(self, annotations: dict[Path, dict], files: dict[str, str | None] | None = None) -> cards.BaseTree:
+        """The base commit's blueprint, as a folder: the checkout's, with the roadmap files ``files`` (path below
+        roadmap/ -> text, or None for one the base did not have) as the base had them, and the base's ``annotations``
+        as its links."""
+        self.write()
+        folder = self.tmp / "base" / "blueprint"
+        shutil.rmtree(folder.parent, ignore_errors=True)
+        shutil.copytree(wiki.VAULT, folder)
+        for path, text in (files or {}).items():
+            target = folder / "roadmap" / path
+            if text is None:
+                target.unlink()
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text)
+        for links in (folder / "links").glob("*.jsonl"):
+            links.unlink()
+        (folder / "links" / "base.jsonl").write_text("".join(json.dumps(row) + "\n" for row in annotations.values()))
+        return cards.BaseTree(folder=folder)
+
     def ledger(self, frozen: list[dict], fragments: dict[str, list[dict]] | None = None,
                published: bool = True) -> card_moves.BaseLedger | None:
         """Write the ledger, its frozen file and fragments; the base's ledger is all of it when ``published`` (rows of
@@ -1940,19 +1960,45 @@ class FolderRemoval(Vault):
         return (f"{cards.MOVES}: {address} ({af(number)}) is gone, and no row moves it; an article keeps its address "
                 "or moves with its row")
 
+    def rendered(self) -> tuple[Path, dict[str, dict]]:
+        """The site source the installed Autoform's render writes for the checkout's blueprint, as the wiki job runs it
+        (the pinned Autoform, `.github/autoform-ref`), and the entries of its search index, as the hook reads them."""
+        from autoform_cli.ui.render import render_site
+
+        coverage = wiki.VAULT / "coverage" / "README.md"
+        if not coverage.exists():
+            coverage.parent.mkdir(parents=True, exist_ok=True)
+            coverage.write_text("# Coverage\n\n| Area | Coverage | Evidence |\n| --- | --- | --- |\n"
+                                "| Algebra | MAPPED | Local |\n")
+        docs = self.tmp / "site-src"
+        shutil.rmtree(docs, ignore_errors=True)
+        render_site(wiki.VAULT, docs, lean_root=wiki.ROOT)
+        hook = load_hook()
+        return docs, hook.read_index(json.loads((docs / hook.INDEX).read_text()))
+
     def published(self) -> tuple[dict[str, str], dict[str, str], object]:
-        """What the site hook publishes for the checkout as built: render's index of its roadmap (cards.render_index),
-        the roadmap as the site source, the ledger's files and the replacements the annotations give; its explorer
-        table, the target of each folder notice by folder, and the site."""
+        """What the site hook publishes for the checkout as built: render's index of its roadmap and the site source
+        render writes (rendered), the ledger's files and the replacements the annotations give; its explorer table, the
+        target of each folder notice by folder, and the site, the folders render leaves out being the hook's reading of
+        the roadmap (unpublished_folders), as assemble passes it. The routes the check of the cards replays, on render's
+        index as Autoform's graph gives it (cards.site_routes), are the hook's own there, and no folder is one the site
+        serves though render does not index it."""
         hook = load_hook()
         files, problems = card_moves.read_ledger(wiki.ROOT / "scripts")
         self.assertEqual(problems, [])
         ledger = hook.read_ledger([(path, data.decode()) for path, data in files])
+        annotations = cards.read_annotations()
         replacements = {row["id"]: ("folder" if page.name == "README.md" else "page", cards.node_id(page))
-                        for page, row in cards.read_annotations().items()
+                        for page, row in annotations.items()
                         if isinstance(row.get("id"), str) and page.is_file()}
+        docs, entries = self.rendered()
+        unpublished = hook.unpublished_folders(wiki.ROADMAP)
+        found, served = hook.routes(ledger, hook.Pages(entries), replacements,
+                                    lambda folder: (docs / hook.ROOT / folder / "README.md").is_file(), unpublished)
+        self.assertEqual(served, frozenset())
+        self.assertEqual(cards.site_routes(files, annotations, cards.load_graph()), (found, None))
         site = hook.Site()
-        hook.redirects(site, ledger, hook.Pages(cards.render_index(hook.ROOT)), replacements, wiki.VAULT)
+        hook.redirects(site, ledger, hook.Pages(entries), replacements, docs, unpublished)
         script = site.files.get(hook.SCRIPT, "")
         table = json.loads(script.split("var moves = ", 1)[1].split(", own = ", 1)[0]) if script else {}
         notices = {path[len("roadmap/"):-len("/README.md")]: re.search(r'<p><a href="([^"]+)">Continue', text).group(1)
@@ -2160,17 +2206,83 @@ class EmptiedFolders(FolderRemoval):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("# Not an article\n")
                 errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base)
+                index = cards.render_index(cards.load_graph())
                 if visible:
                     self.assertIn(self.gone(f"{g}/e", 93), errors)
-                    self.assertEqual(cards.render_index()[f"{g}/e/q"]["kind"], "scope")
+                    self.assertEqual(index[f"{g}/e/q"]["kind"], "scope")
                 else:
                     self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e", 93, g, "card-moves.jsonl:1")]))
-                    self.assertEqual(cards.render_index()[f"{g}/e/q"]["kind"], "node")
-                    self.assertFalse([node for node in cards.render_index() if "/." in node])
+                    self.assertEqual(index[f"{g}/e/q"]["kind"], "node")
+                    self.assertFalse([node for node in index if "/." in node])
                     table, notices, _ = self.published()
                     self.assertEqual((table[f"{g}/e"], notices[f"{g}/e"]), (g, "../index.html"))
                 self.doCleanups()
                 self.setUp()
+
+    def unpublished_below(self, published: bool) -> list[dict]:
+        """The page e/s/u/x moved to live/x by an earlier change; e/s/u, unpublished unless ``published``, keeps its
+        folder page with nothing below it, and so does e/s; e's folder page is the change's to remove."""
+        g = self.g
+        self.folder(f"{g}/live/README.md", "Live", ["x.md"], {"id": af(91)})
+        self.leaf(f"{g}/live/x.md", 92, facts=None)
+        # A published page links no unpublished one: Autoform refuses that.
+        self.folder(f"{g}/e/s/README.md", "S", ["u/README.md"] if published else [], {"id": af(94)})
+        self.page(f"{g}/e/s/u/README.md", ("" if published else "---\npublished: false\n---\n\n") + "# U\n",
+                  {"id": af(95)})
+        return [{"page": f"{g}/e/s/u/x", "to": f"{g}/live/x", "article_id": af(92)}]
+
+    def test_a_folder_removed_above_an_unpublished_folder_keeps_a_route(self) -> None:
+        # e's folder page goes; e/s keeps its own, and so does e/s/u, unpublished, with nothing below it. Render leaves
+        # e/s/u out of the site, so e/s holds nothing render publishes and is a page-only folder, which the search for
+        # gone folders goes on past: e keeps a route, to groups, which the check names. On render's own index and
+        # site source the hook keeps the same routes (published), and no folder is one the site serves that render
+        # does not index. e/s/u, which render leaves out, gets nothing from the row of the page that left it: no notice,
+        # no old explorer page, no explorer rewrite, and neither does the page-only e/s, which it never made a scope;
+        # the page keeps its own notice and rewrite, which its row records.
+        g = self.g
+        rows = self.unpublished_below(published=False)
+        base = self.base(gone={f"{g}/e/README.md": {"id": af(93)}})
+        tree = self.base_tree(base, {f"{g}/e/README.md": "# E\n\n- [s](s/README.md)\n"})
+        errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base, base_tree=tree)
+        self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e", 93, g, "card-moves.jsonl:1")]))
+        table, notices, site = self.published()
+        self.assertEqual(table, {f"{g}/e": g, f"{g}/e/s/u/x": f"{g}/live/x"})
+        self.assertEqual(notices, {f"{g}/e": "../index.html"})
+        self.assertEqual(sorted(path for path in site.files if path.startswith("dependencies/scopes/")),
+                         [f"dependencies/scopes/{g}/e.md"])
+        self.assertIn(f"roadmap/{g}/e/s/u/x.md", site.files)
+
+    def test_with_that_folder_published_the_removal_stays_refused(self) -> None:
+        # The control: e/s/u published, render indexes e/s as a scope, which holds the address e/s/u/x: the hook keeps
+        # no route for e, and the check refuses the removal of its folder page.
+        g = self.g
+        rows = self.unpublished_below(published=True)
+        base = self.base(gone={f"{g}/e/README.md": {"id": af(93)}})
+        tree = self.base_tree(base, {f"{g}/e/README.md": "# E\n\n- [s](s/README.md)\n"})
+        errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base, base_tree=tree)
+        self.assertEqual(errors, [f"{cards.MOVES}: {g}/e ({af(93)}) is emptied and its folder page is gone, but the "
+                                  "site hook's replay of the ledger keeps no route for its old address, though "
+                                  "card-moves.jsonl:1 leaves an address below it: keep its folder page"])
+        table, notices, _ = self.published()
+        self.assertEqual((table, notices), ({f"{g}/e/s/u/x": f"{g}/live/x"}, {}))
+
+    def test_an_unpublished_folder_is_none_of_render_s_index(self) -> None:
+        # p's only folder below it, p/u, is unpublished, and a page left p/u/x: render indexes p as a page-only folder
+        # and leaves p/u out, and so does the index the check replays the hook on; their routes agree (published). The
+        # row of x gives p/u no folder identity, no old explorer page and no explorer rewrite, and p, never a scope, no
+        # old explorer page; x keeps its own notice and rewrite.
+        g = self.g
+        self.folder(f"{g}/live/README.md", "Live", ["x.md"], {"id": af(91)})
+        self.leaf(f"{g}/live/x.md", 92, facts=None)
+        self.folder(f"{g}/p/README.md", "P", [], {"id": af(96)})
+        self.page(f"{g}/p/u/README.md", "---\npublished: false\n---\n\n# U\n", {"id": af(95)})
+        self.base()
+        self.ledger([{"page": f"{g}/p/u/x", "to": f"{g}/live/x", "article_id": af(92)}])
+        index = cards.render_index(cards.load_graph())
+        self.assertEqual((index[f"{g}/p"]["kind"], f"{g}/p/u" in index), ("node", False))
+        table, notices, site = self.published()
+        self.assertEqual((table, notices), ({f"{g}/p/u/x": f"{g}/live/x"}, {}))
+        self.assertEqual(sorted(site.files), ["javascripts/atlas-card-moves.js", f"roadmap/{g}/p/u/x.md"])
 
     def test_both_folder_pages_removed_lead_to_their_parent(self) -> None:
         g = self.g
@@ -2195,19 +2307,22 @@ class EmptiedFolders(FolderRemoval):
         self.assertEqual((table, notices), ({f"{g}/e/q": f"{g}/e", f"{g}/e/q/x": f"{g}/live/x"},
                                             {f"{g}/e/q": "../index.html"}))
 
+
     def test_an_unpublished_folder_below_holds_nothing_the_site_publishes(self) -> None:
         # e's folder page goes; s's stays, and holds only s/u, whose folder page says `published: false`; the only row
         # leaves s/u/x. Render leaves s/u out of the site, so s holds nothing it publishes and render indexes it as a
         # node at its own page: the hook's search for gone folders goes on past s, and e keeps a route, to groups. The
-        # check finds it so, on Autoform's graph, s/u having no entry in the index it replays the hook on.
+        # check finds it so, on Autoform's graph, s/u having no entry in the index it replays the hook on. It runs
+        # against the base's tree, as a check against a base needs it, where s/u said `published: false` already.
         g = self.g
         self.folder(f"{g}/live/README.md", "Live", ["x.md"], {"id": af(91)})
         self.leaf(f"{g}/live/x.md", 92)
         self.folder(f"{g}/e/s/README.md", "S", [], {"id": af(95)})
         self.page(f"{g}/e/s/u/README.md", "---\npublished: false\n---\n# U\n", {"id": af(96)})
         base = self.base(gone={f"{g}/e/README.md": {"id": af(93)}})
+        tree = self.base_tree(base, {f"{g}/e/README.md": "# E\n\n- [s](s/README.md)\n"})
         rows = [{"page": f"{g}/e/s/u/x", "to": f"{g}/live/x", "article_id": af(92)}]
-        errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base)
+        errors, warnings = cards.check(base_ledger=self.ledger(rows), base_annotations=base, base_tree=tree)
         self.assertEqual((errors, warnings), ([], [self.note(f"{g}/e", 93, g, "card-moves.jsonl:1")]))
         index = cards.render_index()
         self.assertEqual((index[f"{g}/e/s"]["kind"], index[f"{g}/e/s"]["path"]), ("node", f"roadmap/{g}/e/s/index.html"))
@@ -2223,9 +2338,8 @@ class EmptiedFolders(FolderRemoval):
         errors = cards.check(base_ledger=self.ledger(rows), base_annotations=base)[0]
         said = [error for error in errors if f"{g}/e (" in error]
         self.assertEqual(len(said), 1, errors)
-        self.assertTrue(said[0].startswith(f"{cards.MOVES}: {g}/e ({af(93)}) is emptied and its folder page is gone, "
-                                           "but where the site hook would lead its old address cannot be told: "
-                                           "Autoform cannot load the wiki: "), said)
+        self.assertTrue(said[0].startswith(f"{cards.MOVES}: {g}/e ({af(93)}) is gone, and no row moves it; whether its "
+                                           "folder page may go cannot be told: Autoform cannot load the wiki: "), said)
 
 
 class StrictSideCases(FolderRemoval):
@@ -2414,12 +2528,392 @@ class StrictSideCases(FolderRemoval):
                 self.setUp()
 
 
-class RenderIndex(Vault):
-    """cards.render_index, the index the check replays the site hook with, is render's as pinned Autoform writes it:
-    the kinds and folder documents below, and, for every entry, what the hook reads of it (Pages), compared with a
-    render of this very layout by the Autoform installed, the pinned one, so that a pin whose render indexes folders
-    otherwise fails here. Hidden entries change nothing, and a folder whose folder page says `published: false` has no
-    entry, with all it holds."""
+class UnpublishedSinceTheBase(FolderRemoval):
+    """A change that leaves out of the site a folder the base did not leave out, as its folder page or one above it
+    comes to say `published: false`, whether or not a row of the ledger touches it, is refused by the check against its
+    base when it drops what the base served: the check builds both sites, by render's own routes and the hook's own
+    output, and names every document and fragment the base served at that folder, below it and in the explorer pages
+    of the folders above it, and every explorer selection that selected an article at the base and selects none now
+    (unpublished_since_base), with the remedy, preserving them or a maintainer naming the retirements. A change that
+    drops nothing the base served passes; so does a folder left out at the base already. A row leading into a folder
+    render leaves out is an error naming the row; and when the hook's replay fails, or the base's tree is not given,
+    what the site would stop serving cannot be told, which is an error too."""
+
+    UNPUBLISHED = "---\npublished: false\n---\n\n"
+
+    def layout(self, delayed: bool, left_out_before: bool, left_out_now: bool, z: str = "p/z", x: str = "x",
+               k: bool = False, z_page_before: bool = True) -> tuple[list[str], str]:
+        """p holds the folder ``z`` (below the topic), which held the boxed theorem ``x`` (below z); x moved to
+        live/y, in this change or, when ``delayed``, in an earlier one; z says `published: false` at the base when
+        ``left_out_before``, and now when ``left_out_now``; it has no folder page at the base unless ``z_page_before``.
+        With ``k``, z holds the page k, which an earlier change moved old-w to. The check's errors, and where the row of
+        x is."""
+        g = self.g
+        zz, xx = f"{g}/{z}", f"{g}/{z}/{x}"
+        self.folder(f"{g}/live/README.md", "Live", ["k.md", "y.md"], {"id": af(91)})
+        self.leaf(f"{g}/live/k.md", 90)
+        self.leaf(f"{g}/live/y.md", 21)
+        # A published page links no unpublished one: Autoform refuses that. A folder page lists its own folder's pages.
+        listed = "z/README.md" if z == "p/z" else None
+        self.folder(f"{g}/p/README.md", "P", [] if left_out_now or listed is None else [listed], {"id": af(30)})
+        k_line = "\n- [k](k.md)\n" if k else ""
+        self.page(f"{zz}/README.md", (self.UNPUBLISHED if left_out_now else "") + "# Z\n" + k_line, {"id": af(31)})
+        rows = []
+        if k:
+            self.leaf(f"{zz}/k.md", 22, facts=None)
+            rows.append({"page": f"{g}/old-w", "to": f"{zz}/k", "article_id": af(22)})
+        row = {"page": xx, "to": f"{g}/live/y", "article_id": af(21)}
+        base_p = "# P\n\n" + ("" if left_out_before or listed is None else f"- [z]({listed})\n")
+        base_z = None if not z_page_before else (self.UNPUBLISHED if left_out_before else "") + "# Z\n" + k_line
+        if delayed:
+            known = self.ledger([*rows, row])
+            base = self.base()
+            files = {f"{zz}/README.md": base_z, f"{g}/p/README.md": base_p}
+            where = f"card-moves.jsonl:{len(rows) + 1}"
+        else:
+            known = self.ledger(rows, {"20261128T010000Z-x.jsonl": [row]}, published=False)
+            if rows:
+                known = card_moves.BaseLedger({card_moves.FROZEN: card_moves.blob_id(
+                    (wiki.ROOT / "scripts" / cards.MOVES).read_bytes())})
+            base = self.base(moved={f"{g}/live/y.md": f"{xx}.md"})
+            listing = f"- [{x.replace('/', '-')}]({x}.md)\n" if "/" not in x else ""
+            title = x.rsplit("/", 1)[-1]
+            files = {f"{zz}/README.md": None if base_z is None else base_z + "\n" + listing,
+                     f"{xx}.md": (wiki.ROADMAP / g / "live" / "y.md").read_text().replace("# y", f"# {title}"),
+                     f"{g}/live/y.md": None, f"{g}/live/README.md": "# Live\n\n- [k](k.md)\n",
+                     f"{g}/p/README.md": base_p}
+            where = "scripts/card-moves.d/20261128T010000Z-x.jsonl:1"
+        if not z_page_before:
+            base.pop((wiki.ROADMAP / zz / "README.md").resolve(), None)
+        errors, _ = cards.check(base_ledger=known, base_annotations=base, base_tree=self.base_tree(base, files))
+        return errors, where
+
+    def refusal(self, folders: list[str], addresses: list[str], selections: list[str] = ()) -> str:
+        """The check's refusal of a change that leaves ``folders`` out of the site and drops ``addresses`` and the
+        explorer selections of ``selections`` (all below the topic)."""
+        g = self.g
+        parts = [f"the addresses {', '.join(addresses)}"] if addresses else []
+        if selections:
+            parts.append("the explorer selections " + ", ".join(f"#node={g}/{address}" for address in selections))
+        return (f"{cards.MOVES}: the change leaves out of the site {' and '.join(f'{g}/{f}' for f in folders)}, whose "
+                f"folder page or one above it says `published: false`, and so drops what the base served: "
+                f"{'; '.join(parts)}; preserve them, keeping it published, or a maintainer names which of them are "
+                "intentionally retired before the change lands")
+
+    def four(self, z: str = "p/z", fragment: str = "x") -> list[str]:
+        g = self.g
+        return [f"dependencies/scopes/{g}/p.html", f"dependencies/scopes/{g}/{z}.html", f"roadmap/{g}/{z}/index.html",
+                f"roadmap/{g}/{z}/index.html#{fragment}"]
+
+    def test_unpublishing_a_folder_a_statement_leaves_in_the_same_change_is_refused(self) -> None:
+        # At the base z is published, a scope holding the boxed x, and p is a scope for z. The change moves x out and
+        # makes z say published: false: z's page with x's box, z's explorer page and p's, which stops being a scope,
+        # would all go, and the explorer could select z no more; x is selected through its rewrite, to live/y.
+        errors, _ = self.layout(delayed=False, left_out_before=False, left_out_now=True)
+        self.assertEqual(errors, [self.refusal(["p/z"], self.four(), ["p/z"])])
+
+    def test_so_is_unpublishing_it_after_an_earlier_change_moved_the_statement(self) -> None:
+        # x moved out of z in an earlier change, whose row the base has: at the base z's page holds x's old anchor, and
+        # p is a scope for z. The change only makes z say published: false, and the same would go.
+        errors, _ = self.layout(delayed=True, left_out_before=False, left_out_now=True)
+        self.assertEqual(errors, [self.refusal(["p/z"], self.four(), ["p/z"])])
+
+    def test_a_folder_with_no_folder_page_at_the_base_served_what_the_hook_wrote(self) -> None:
+        # z had no folder page at the base: x had moved out of it, and the hook served z's notice with x's old anchor,
+        # z's old explorer page and its explorer rewrite, to p, and the old explorer page of p, a page-only folder. The
+        # change only adds z's folder page, saying published: false: all of it would go, and `#node=…/p/z`, which the
+        # rewrite led to p, would select nothing.
+        errors, _ = self.layout(delayed=True, left_out_before=False, left_out_now=True, z_page_before=False)
+        self.assertEqual(errors, [self.refusal(["p/z"], self.four(), ["p/z"])])
+
+    def test_the_published_folder_above_is_found_through_a_directory_with_no_folder_page(self) -> None:
+        # z is p/filing/z, filing having no folder page: z's parent is p, a scope for z at the base, whose explorer
+        # page would go.
+        errors, _ = self.layout(delayed=False, left_out_before=False, left_out_now=True, z="p/filing/z")
+        self.assertEqual(errors, [self.refusal(["p/filing/z"], self.four("p/filing/z"), ["p/filing/z"])])
+
+    def test_a_box_s_fragment_is_render_s_own(self) -> None:
+        # x is z/filing/x, filing having no folder page: render boxes it on z's page as `filing-x`, which would go.
+        errors, _ = self.layout(delayed=False, left_out_before=False, left_out_now=True, x="filing/x")
+        self.assertEqual(errors, [self.refusal(["p/z"], self.four(fragment="filing-x"), ["p/z"])])
+
+    def test_a_row_into_a_folder_the_change_leaves_out_is_refused(self) -> None:
+        # An earlier change moved old-w to z/k, a page z holds. The change only makes z say published: false: k is
+        # left out, the row of old-w leads to no published statement, and the hook would keep no moved address at all.
+        # The check names that row, and says what the site would stop serving cannot be told.
+        g = self.g
+        errors, _ = self.layout(delayed=True, left_out_before=False, left_out_now=True, k=True)
+        self.assertEqual(errors, [self.into("card-moves.jsonl:1", f"{g}/old-w moves to {g}/p/z/k"), self.replay(
+            f"the page {g}/old-w leads to {g}/p/z/k, which is no published statement", "p/z")])
+
+    def test_a_retirement_replaced_in_a_folder_render_leaves_out_is_refused(self) -> None:
+        # The change retires the statement s, replaced by r, a page of u, which says published: false.
+        g = self.g
+        self.folder(f"{g}/live/README.md", "Live", ["k.md"], {"id": af(91)})
+        self.leaf(f"{g}/live/k.md", 90)
+        self.page(f"{g}/u/README.md", self.UNPUBLISHED + "# U\n\n- [r](r.md)\n", {"id": af(42)})
+        self.leaf(f"{g}/u/r.md", 41)
+        row = {"statement": af(40), "page": f"{g}/live/s", "replaced_by": af(41)}
+        known = self.ledger([], {"20261128T010000Z-s.jsonl": [row]}, published=False)
+        base = self.base(gone={f"{g}/live/s.md": {"id": af(40)}})
+        tree = self.base_tree(base, {f"{g}/live/s.md": "# s\n\nA statement.\n",
+                                     f"{g}/live/README.md": "# Live\n\n- [k](k.md)\n- [s](s.md)\n"})
+        errors, _ = cards.check(base_ledger=known, base_annotations=base, base_tree=tree)
+        self.assertEqual(errors, [self.into("scripts/card-moves.d/20261128T010000Z-s.jsonl:1",
+                                            f"the statement retired at {g}/live/s is replaced by {g}/u/r")])
+
+    def into(self, where: str, what: str) -> str:
+        return (f"{where}: {what}, which render leaves out of the site, its folder page or one above it saying "
+                "`published: false`: the site hook would keep no moved address; keep it published, or move it on "
+                "with a row of its own to an address the site publishes")
+
+    def replay(self, problem: str, folder: str) -> str:
+        return (f"{cards.MOVES}: the site hook would keep no moved address once the change is built "
+                f"(scripts/card-moves.jsonl: {problem}), so what the site would stop serving of {self.g}/{folder}, "
+                "which the change leaves out of the site, cannot be told")
+
+    def rowless(self, children: bool, flag: str = "p/z") -> list[str]:
+        """No row at all: p holds z, which holds the boxed theorem x when ``children``; the change only makes the folder
+        page of ``flag`` say `published: false`. The check's errors."""
+        g = self.g
+        self.folder(f"{g}/live/README.md", "Live", ["k.md"], {"id": af(91)})
+        self.leaf(f"{g}/live/k.md", 90)
+        self.folder(f"{g}/p/README.md", "P", [], {"id": af(30)})
+        self.page(f"{g}/p/z/README.md", "# Z\n" + ("\n- [x](x.md)\n" if children else ""), {"id": af(31)})
+        if children:
+            self.leaf(f"{g}/p/z/x.md", 21)
+        known = self.ledger([])
+        base = self.base()
+        files = {f"{g}/p/README.md": "# P\n\n- [z](z/README.md)\n", f"{g}/{flag}/README.md":
+                 (wiki.ROADMAP / g / flag / "README.md").read_text()}
+        (wiki.ROADMAP / g / flag / "README.md").write_text(self.UNPUBLISHED + files[f"{g}/{flag}/README.md"])
+        return cards.check(base_ledger=known, base_annotations=base, base_tree=self.base_tree(base, files))[0]
+
+    def test_unpublishing_a_folder_with_no_row_is_refused(self) -> None:
+        # No row: z, published at the base with the boxed x, says published: false now. Its page and box, its explorer
+        # page and p's would go, and the explorer could select neither z nor x.
+        errors = self.rowless(children=True)
+        self.assertEqual(errors, [self.refusal(["p/z"], self.four(), ["p/z", "p/z/x"])])
+
+    def test_so_is_one_that_only_stops_its_parent_being_a_scope(self) -> None:
+        # z holds nothing: p's explorer page, which p had as a scope for z, z's page and its selection would go.
+        g = self.g
+        errors = self.rowless(children=False)
+        self.assertEqual(errors, [self.refusal(["p/z"], [f"dependencies/scopes/{g}/p.html",
+                                                         f"roadmap/{g}/p/z/index.html"], ["p/z"])])
+
+    def test_so_is_a_flag_above_a_public_folder(self) -> None:
+        # p says published: false: z, public at the base, is left out with it, and all of both would go; the topic
+        # above, which holds live too, stays a scope.
+        g = self.g
+        errors = self.rowless(children=True, flag="p")
+        self.assertEqual(errors, [self.refusal(["p"], [
+            f"dependencies/scopes/{g}/p.html", f"dependencies/scopes/{g}/p/z.html", f"roadmap/{g}/p/index.html",
+            f"roadmap/{g}/p/z/index.html", f"roadmap/{g}/p/z/index.html#x"], ["p", "p/z", "p/z/x"])])
+
+    def ancestor_box(self, unpublish: bool = True, unrelated: bool = False, elsewhere: bool = False) -> list[str]:
+        """No row at the base: p, published, holds the page keep and, through filing, a directory with no folder page,
+        the boxed theorem x, which render boxes on p's page as `filing-x`. The change adds filing's folder page, saying
+        `published: false` when ``unpublish``; with ``unrelated``, it also renames a heading of p's own text and moves
+        the boxed theorem w, which render boxed on p's page through other, a directory with no folder page, to live;
+        with ``elsewhere``, it adds a folder n saying `published: false`, with a page. The check's errors."""
+        g = self.g
+        self.folder(f"{g}/live/README.md", "Live", ["k.md"] + (["w.md"] if unrelated else []), {"id": af(91)})
+        self.leaf(f"{g}/live/k.md", 90)
+        notes = "\n## Notes\n\nOn p.\n"
+        self.page(f"{g}/p/README.md", "# P\n\n- [keep](keep.md)\n" + (notes.replace("Notes", "Remarks") if unrelated
+                                                                   else notes), {"id": af(30)})
+        self.leaf(f"{g}/p/keep.md", 32, facts=None)
+        self.leaf(f"{g}/p/filing/x.md", 21)
+        files: dict[str, str | None] = {f"{g}/p/README.md": "# P\n\n- [keep](keep.md)\n" + notes}
+        new = []
+        if unpublish:
+            self.page(f"{g}/p/filing/README.md", self.UNPUBLISHED + "# Filing\n\n- [x](x.md)\n", {"id": af(33)})
+            new.append(f"{g}/p/filing/README.md")
+        if elsewhere:
+            self.page(f"{g}/n/README.md", self.UNPUBLISHED + "# N\n\n- [m](m.md)\n", {"id": af(50)})
+            self.leaf(f"{g}/n/m.md", 51)
+            new += [f"{g}/n/README.md", f"{g}/n/m.md"]
+        if unrelated:
+            self.leaf(f"{g}/live/w.md", 41)
+            row = {"page": f"{g}/p/other/w", "to": f"{g}/live/w", "article_id": af(41)}
+            known = self.ledger([], {"20261128T010000Z-w.jsonl": [row]}, published=False)
+            base = self.base(moved={f"{g}/live/w.md": f"{g}/p/other/w.md"})
+            files.update({f"{g}/p/other/w.md": (wiki.ROADMAP / g / "live" / "w.md").read_text(),
+                          f"{g}/live/w.md": None, f"{g}/live/README.md": "# Live\n\n- [k](k.md)\n"})
+        else:
+            known = self.ledger([])
+            base = self.base()
+        for path in new:
+            base.pop((wiki.ROADMAP / path).resolve())
+            files[path] = None
+        return cards.check(base_ledger=known, base_annotations=base, base_tree=self.base_tree(base, files))[0]
+
+    def test_a_box_on_a_published_page_above_is_named(self) -> None:
+        # The reviewer's case: no row; the change only adds filing's folder page, saying published: false. p stays, and
+        # so does its page, but x's box on it, `filing-x`, would go, and the explorer could select x no more.
+        g = self.g
+        self.assertEqual(self.ancestor_box(), [self.refusal(["p/filing"], [f"roadmap/{g}/p/index.html#filing-x"],
+                                                            ["p/filing/x"])])
+
+    def test_but_not_what_goes_from_that_page_for_another_reason(self) -> None:
+        # The same change also renames a heading of p's own text and moves w, boxed on p's page as `other-w`, out of
+        # p, whose old box the hook does not keep there (the known limitation of moves through a directory with no
+        # folder page): neither is what leaving filing out drops, and neither is named.
+        g = self.g
+        self.assertEqual(self.ancestor_box(unrelated=True), [
+            self.refusal(["p/filing"], [f"roadmap/{g}/p/index.html#filing-x"], ["p/filing/x"])])
+
+    def test_and_a_box_that_stays_is_no_loss(self) -> None:
+        # filing stays published; the change leaves out a new folder n elsewhere, which served nothing: x's box on p's
+        # page stays, and nothing is asked.
+        self.assertEqual(self.ancestor_box(unpublish=False, elsewhere=True), [])
+
+    def test_so_is_what_the_hook_served_above_for_a_statement_that_left(self) -> None:
+        # x left filing in an earlier change, and p holds nothing since: at the base the hook served filing's notice,
+        # with x's old anchor, filing's old explorer page and its rewrite to p, and p's old explorer page. The change
+        # only adds filing's folder page, saying published: false: all of them would go; x's own notice and rewrite
+        # stay.
+        g = self.g
+        self.folder(f"{g}/live/README.md", "Live", ["k.md", "y.md"], {"id": af(91)})
+        self.leaf(f"{g}/live/k.md", 90)
+        self.leaf(f"{g}/live/y.md", 21)
+        self.page(f"{g}/p/README.md", "# P\n", {"id": af(30)})
+        self.page(f"{g}/p/filing/README.md", self.UNPUBLISHED + "# Filing\n", {"id": af(33)})
+        known = self.ledger([{"page": f"{g}/p/filing/x", "to": f"{g}/live/y", "article_id": af(21)}])
+        base = self.base()
+        base.pop((wiki.ROADMAP / g / "p" / "filing" / "README.md").resolve())
+        tree = self.base_tree(base, {f"{g}/p/filing/README.md": None})
+        self.assertEqual(cards.check(base_ledger=known, base_annotations=base, base_tree=tree)[0], [self.refusal(
+            ["p/filing"], [f"dependencies/scopes/{g}/p.html", f"dependencies/scopes/{g}/p/filing.html",
+                           f"roadmap/{g}/p/filing/index.html", f"roadmap/{g}/p/filing/index.html#x"], ["p/filing"])])
+
+    def test_unpublishing_what_the_base_never_served_passes(self) -> None:
+        # n is new, saying published: false, with a page: the base served nothing there.
+        g = self.g
+        self.folder(f"{g}/live/README.md", "Live", ["k.md"], {"id": af(91)})
+        self.leaf(f"{g}/live/k.md", 90)
+        self.page(f"{g}/n/README.md", self.UNPUBLISHED + "# N\n\n- [m](m.md)\n", {"id": af(50)})
+        self.leaf(f"{g}/n/m.md", 51)
+        known = self.ledger([])
+        base = self.base()
+        for path in (f"{g}/n/README.md", f"{g}/n/m.md"):
+            base.pop((wiki.ROADMAP / path).resolve())
+        tree = self.base_tree(base, {f"{g}/n/README.md": None, f"{g}/n/m.md": None})
+        self.assertEqual(cards.check(base_ledger=known, base_annotations=base, base_tree=tree)[0], [])
+
+    def test_unpublishing_that_keeps_every_route_passes(self) -> None:
+        # z, a card retired in an earlier change for live/c and kept as a plain folder holding nothing, says published:
+        # false now. Its page becomes the hook's notice for the retirement, which leads to live/c, and the explorer
+        # selects live/c for z through its rewrite: everything the base served there is served, and nothing is asked.
+        g = self.g
+        self.card(f"{g}/live/c", 6, 7, ["m"])
+        self.leaf(f"{g}/live/c/m.md", 7)
+        self.folder(f"{g}/live/README.md", "Live", ["c/README.md"], {"id": af(91)})
+        self.page(f"{g}/z/README.md", self.UNPUBLISHED + "# Z\n", {"id": af(5)})
+        known = self.ledger([{"card": af(5), "folder": f"{g}/z", "replaced_by": af(6)}])
+        base = self.base()
+        tree = self.base_tree(base, {f"{g}/z/README.md": "# Z\n"})
+        self.assertEqual(cards.check(base_ledger=known, base_annotations=base, base_tree=tree)[0], [])
+
+    def test_a_selection_that_resolves_to_the_same_article_is_no_loss(self) -> None:
+        # The statement A was retired at p/old for B at live/y in an earlier change; the change moves B to p/old. At the
+        # base `#node=…/p/old` selected B through the rewrite, now directly. u, left out throughout, holds what an
+        # earlier row moved out: it is no change of publication, and nothing is asked.
+        g = self.g
+        self.folder(f"{g}/live/README.md", "Live", ["k.md"], {"id": af(91)})
+        self.leaf(f"{g}/live/k.md", 90)
+        self.folder(f"{g}/p/README.md", "P", ["old.md"], {"id": af(30)})
+        self.leaf(f"{g}/p/old.md", 41)
+        self.page(f"{g}/u/README.md", self.UNPUBLISHED + "# U\n", {"id": af(42)})
+        self.leaf(f"{g}/live/q.md", 43)
+        retired = {"statement": af(40), "page": f"{g}/p/old", "replaced_by": af(41)}
+        out_of_u = {"page": f"{g}/u/q", "to": f"{g}/live/q", "article_id": af(43)}
+        moved = {"page": f"{g}/live/y", "to": f"{g}/p/old", "article_id": af(41)}
+        known = self.ledger([retired, out_of_u], {"20261128T010000Z-y.jsonl": [moved]})
+        known = card_moves.BaseLedger({card_moves.FROZEN: card_moves.blob_id(
+            (wiki.ROOT / "scripts" / cards.MOVES).read_bytes())})
+        base = self.base(moved={f"{g}/p/old.md": f"{g}/live/y.md"})
+        y = (wiki.ROADMAP / g / "p" / "old.md").read_text().replace("# old", "# y")
+        tree = self.base_tree(base, {f"{g}/p/old.md": None, f"{g}/live/y.md": y, f"{g}/p/README.md": "# P\n",
+                                     f"{g}/live/README.md": "# Live\n\n- [k](k.md)\n- [y](y.md)\n"})
+        self.assertEqual(cards.check(base_ledger=known, base_annotations=base, base_tree=tree)[0], [])
+
+    def test_a_selection_is_lost_only_when_it_selected_an_article_and_selects_none(self) -> None:
+        served = lambda ids, rewrites: cards.Served(set(), set(), {}, set(ids), rewrites)  # noqa: E731
+        before = served({"a", "b", "live"}, {"r": "live", "gone": "nowhere"})
+        after = served({"live", "b2"}, {"b": "b2", "r": "missing"})
+        everything = lambda address: True  # noqa: E731
+        # a selected itself and now nothing: lost; b selected itself and now b2 through a working rewrite: kept; r
+        # selected live through the rewrite and now leads nowhere: lost; gone never selected anything: no loss.
+        self.assertEqual(cards.lost_selections(before, after, everything), ["a", "r"])
+        self.assertEqual(cards.lost_selections(before, after, lambda address: address == "b"), [])
+
+    def test_a_folder_that_stays_published_or_was_left_out_already_is_no_error(self) -> None:
+        for delayed in (False, True):
+            for before, now in ((False, False), (True, True)):
+                with self.subTest(delayed=delayed, left_out_before=before, left_out_now=now):
+                    self.setUp()
+                    errors, _ = self.layout(delayed=delayed, left_out_before=before, left_out_now=now)
+                    self.assertEqual(errors, [])
+
+    def test_the_base_is_read_from_git(self) -> None:
+        # The base commit of a repository: its whole blueprint, extracted, its folder pages, and whether the ledger,
+        # annotations and renames the check is given are that commit's; the base commit of a GitHub Actions run of a
+        # pull request, from its event.
+        g = self.g
+        self.layout(delayed=True, left_out_before=False, left_out_now=True)
+        git = ["git", "-C", str(wiki.ROOT), "-c", "user.name=Test", "-c", "user.email=test@example.com"]
+        subprocess.run([*git, "init", "-q"], check=True)
+        subprocess.run([*git, "add", "blueprint", "scripts/card-moves.jsonl"], check=True)
+        subprocess.run([*git, "commit", "-qm", "base"], check=True)
+        commit = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+        tree = cards.BaseTree(commit=commit)
+        self.assertEqual((tree.blueprint() / "roadmap" / g / "live" / "y.md").read_text(),
+                         (wiki.ROADMAP / g / "live" / "y.md").read_text())
+        self.assertEqual(tree.folder_pages({f"{g}/p/z", f"{g}/p/nothing"}),
+                         {f"{g}/p/z": (wiki.ROADMAP / g / "p" / "z" / "README.md").read_text(), f"{g}/p/nothing": None})
+        ledger, problems = card_moves.base_from_folder(wiki.ROOT / "scripts")
+        renames = self.tmp / "renames.tsv"
+        renames.write_text("")
+        self.assertEqual((problems, tree.mismatches(ledger, wiki.VAULT / "links", renames)), ([], []))
+        (wiki.VAULT / "links" / "extra.jsonl").write_text("\n")
+        renames.write_text(f"M\tblueprint/roadmap/{g}/p/z/README.md\n")
+        other = card_moves.BaseLedger({card_moves.FROZEN: card_moves.blob_id(b"")})
+        self.assertEqual(tree.mismatches(other, wiki.VAULT / "links", renames),
+                         [f"the base move ledger given (--base-ledger) is not the base commit {commit}'s",
+                          f"the base annotations given (--base-links) are not the base commit {commit}'s",
+                          f"the renames given (--renames) are not Git's comparison of the base commit {commit} with "
+                          "the commit checked out"])
+        with self.assertRaises(OSError):
+            cards.BaseTree(commit="0" * 40).mismatches(ledger, wiki.VAULT / "links", renames)
+        event = self.tmp / "event.json"
+        event.write_text(json.dumps({"pull_request": {"base": {"sha": commit}, "head": {"sha": "1" * 40}}}))
+        with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event)}):
+            self.assertEqual((cards.event_base_commit(), cards.event_commit("head")), (commit, "1" * 40))
+            self.assertEqual(cards.compared(commit, False), f"checked against the base commit {commit} (the pull "
+                             f"request event), on the checkout {commit}, the pull request's head being {'1' * 40}")
+        with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(self.tmp / "none.json")}):
+            self.assertIsNone(cards.event_base_commit())
+
+    def test_without_the_base_s_tree_it_cannot_be_told(self) -> None:
+        g = self.g
+        self.layout(delayed=True, left_out_before=False, left_out_now=True)
+        errors, _ = cards.check(base_ledger=self.ledger([{"page": f"{g}/p/z/x", "to": f"{g}/live/y",
+                                                          "article_id": af(21)}]), base_annotations=self.base())
+        self.assertEqual(errors, [
+            f"{cards.MOVES}: render leaves {g}/p/z out of the site, its folder page saying `published: false`; whether "
+            "the base published it, and what the site would stop serving, cannot be told without the base commit "
+            "(--base-commit)"])
+
+
+class RenderIndex(FolderRemoval):
+    """cards.render_index, the index the check replays the site hook with, built from Autoform's graph of the
+    checkout, is the one the installed Autoform's render writes, the pinned one the wiki job runs, on what route
+    resolution reads (hooks/card_pages.py's Pages): the same entries, kinds and folder documents, and so the same
+    statements, scopes and folder pages; and the kinds and folder documents of a layout are pinned, a folder whose
+    folder page says `published: false` having no entry, with all it holds. Render runs here, so that a bump of
+    `.github/autoform-ref` that changes how render indexes the roadmap fails this test rather than passing it unseen."""
 
     def test_render_index_matches_a_pinned_render(self) -> None:
         g = "Algebra/groups"
@@ -2474,6 +2968,79 @@ class RenderIndex(Vault):
             return {node: (pages.leaf(node), pages.folder(node), pages.folder_page(node)) for node in pages.entries}
 
         self.assertEqual(read(hook.Pages(entries)), read(hook.Pages(written)))
+
+
+    def test_render_index_matches_the_installed_render(self) -> None:
+        g = self.g
+        unpublished = "---\npublished: false\n---\n\n"
+        self.folder(f"{g}/p/README.md", "P", [])
+        self.folder(f"{g}/q/README.md", "Q", ["a.md"])
+        self.leaf(f"{g}/q/a.md", 4, facts=None)
+        self.folder(f"{g}/r/README.md", "R", [], {"extensions": {"org.autoform": {"navigation": "transparent"}}})
+        self.folder(f"{g}/s/README.md", "S", ["u/README.md"])
+        self.folder(f"{g}/s/u/README.md", "U", [])
+        self.folder(f"{g}/v/README.md", "V", ["b.md"], {"extensions": {"org.autoform": {"navigation": "transparent"}}})
+        self.leaf(f"{g}/v/b.md", 9, facts=None)
+        self.folder(f"{g}/w/sub/README.md", "Sub", ["c.md"])
+        self.leaf(f"{g}/w/sub/c.md", 11, facts=None)
+        self.leaf(f"{g}/q/x.md", 12)
+        # A boxed statement in a directory with no folder page: render boxes it on q's page, as `filing-c`.
+        self.leaf(f"{g}/q/filing/c.md", 15)
+        # A folder whose only folder below it is unpublished, and an unpublished folder holding a page and a folder.
+        self.folder(f"{g}/t/README.md", "T", [])
+        self.page(f"{g}/t/u/README.md", unpublished + "# U\n")
+        self.page(f"{g}/n/README.md", unpublished + "# N\n\n- [d](d.md)\n- [m](m/README.md)\n")
+        self.leaf(f"{g}/n/d.md", 13, facts=None)
+        self.folder(f"{g}/n/m/README.md", "M", [])
+        # The setting as Autoform reads it: quoted, in any case, `no`; a comment and `yes` publish.
+        self.page(f"{g}/k/README.md", '---\npublished: "no"\n---\n\n# K\n')
+        self.page(f"{g}/j/README.md", "---\npublished: 'False'\n---\n\n# J\n")
+        self.page(f"{g}/h/README.md", "---\n# published: false\npublished: yes\n---\n\n# H\n")
+        self.write()
+        # Hidden entries, which render leaves out at any depth.
+        for hidden in ("q/.scratch/README.md", "q/.draft.md", "p/.notes/x.md", ".hidden/README.md"):
+            path = wiki.ROADMAP / g / hidden
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("# Hidden\n")
+        hook = load_hook()
+        docs, rendered = self.rendered()
+        graph = cards.load_graph()
+        built = cards.render_index(graph, hook.ROOT)
+
+        def read(entries: dict[str, dict]) -> dict[str, tuple]:
+            pages = hook.Pages(entries)
+            return {node: (entry["kind"], pages.leaf(node), pages.folder(node), pages.folder_page(node),
+                           entry["path"].removeprefix("../") if pages.folder_page(node) else None)
+                    for node, entry in entries.items()}
+
+        self.assertEqual(read(built), read(rendered))
+        # The layout has each shape: a scope; folder pages that hold nothing published below them, plain and
+        # transparent, which render indexes as nodes at their own pages; a statement; and nothing of an unpublished
+        # folder, nor of a hidden entry, nor of a directory without a folder page.
+        self.assertEqual({node: read(rendered)[node][:4] for node in (f"{g}/s", f"{g}/t", f"{g}/r", f"{g}/q/x")},
+                         {f"{g}/s": ("scope", False, True, True), f"{g}/t": ("node", False, False, True),
+                          f"{g}/r": ("node", False, False, True), f"{g}/q/x": ("node", True, False, False)})
+        self.assertFalse([node for node in rendered if node.startswith((f"{g}/t/u", f"{g}/n", f"{g}/k", f"{g}/j"))
+                          or "/." in node or node == f"{g}/w"])
+        self.assertEqual(len(graph.unpublished), 4)
+        # Where render publishes each article, its document and fragment, and each explorer page, as the check of the
+        # cards reads them from the pinned renderer (cards.render_routes): render's own, article for article.
+        targets, explorer = cards.render_routes(graph)
+        index = {node["id"]: node["route"] for node in json.loads((docs / hook.INDEX).read_text())["nodes"]}
+        self.assertEqual({node: f"../{document}" + (f"#{fragment}" if fragment else "")
+                          for node, (document, fragment) in targets.items()}, index)
+        self.assertEqual(targets[f"{g}/q/filing/c"], (f"roadmap/{g}/q/index.html", "filing-c"))
+        written = {path.relative_to(docs).as_posix()[:-3] + ".html" for path in (docs / "dependencies").rglob("*.md")
+                   if path.parent.name in ("scopes", "chapters") or "scopes" in path.parts}
+        self.assertEqual(written, {page for node, page in explorer.items() if node != hook.ROOT})
+        # The hook's reading of the setting, which decides what it publishes for a folder render leaves out and the
+        # check replays, is Autoform's, folder for folder: the folder or one above it is in Graph.unpublished.
+        said = hook.unpublished_folders(wiki.ROADMAP)
+        folders = {node: any(folder in found.path.parents for folder in graph.unpublished)
+                   for node, found in graph.nodes.items() if found.path.name == "README.md" and node != hook.ROOT}
+        self.assertEqual({node: said(node) for node in folders}, folders)
+        self.assertEqual(sorted(node for node, out in folders.items() if out),
+                         [f"{g}/j", f"{g}/k", f"{g}/n", f"{g}/n/m", f"{g}/t/u"])
 
 
 class InMathlib(Vault):

@@ -244,14 +244,15 @@ python scripts/cards.py moves build/card-moves.json
 python scripts/cards.py rollup build/cards.json --dependencies build/lean-dependencies.json \
   --registry build/mathlib-registry.json \
   [--base-ledger <a folder with the base commit's card-moves.jsonl and card-moves.d/> \
-   --base-links <its blueprint/links/> --renames <git diff --name-status -M BASE HEAD -- blueprint/roadmap>]
+   --base-links <its blueprint/links/> --renames <git diff --name-status -M BASE HEAD -- blueprint/roadmap> \
+   [--base-commit SHA]]
 ```
 
 ## Move ledger
 
-The move ledger records, one JSON object per line, never rewritten, every change that retires an address, but the
-removal of an emptied plain folder's page, which the check accepts with no row (below); paths are Autoform ids, below
-`roadmap/` and without `.md`:
+The move ledger records, one JSON object per line, never rewritten, every change that retires an address but one,
+the removal of an emptied plain folder's page, which the check accepts with no row (below); its paths are Autoform
+ids, below `roadmap/` and without `.md`:
 
 - a moved statement page: `{"page": "<old path>", "to": "<new path>", "article_id": "af_..."}`;
 - a moved or renamed folder that keeps its id: `{"folder": "<old path>", "to": "<new path>", "article_id": "af_..."}`;
@@ -408,17 +409,47 @@ owns what, the base's rows being published history:
   to nothing, since its replacements may take its prose; an address that changed hands is a retired card's or
   statement's, held by its final replacement; a new article takes an `id` no article ever had;
 - but the folder page of an emptied plain folder, one that holds no page at any depth once the change is made (no
-  file a page row can name, whatever folder pages are left below it; hidden files and directories, which render
-  leaves out, hold none), may go with no row of its own when the file itself is removed, not its annotation row
-  alone; no other article, page or folder, nor any file holds its address; a row of the ledger, the frozen file's
-  or a fragment's, published or new, leaves an address below it; and the site keeps a route for its old address,
-  which the check finds by replaying the ledger with the site hook's own resolution on render's index of the
-  checkout, built from Autoform's graph of it as render builds it (a folder whose folder page says
-  `published: false`, which render leaves out of the site, is left out with all it holds). A warning then says
-  where that route leads, as a row says it (a folder row, or the retirement of the card the folder was) or as the
-  hook infers it, in the ledger's order. Otherwise its folder page stays: another article holding its address is
-  said, and with no row below it the check says its old address would lead nowhere only when the site would keep
-  no route for it either;
+  article of Autoform's graph of the checkout below it but folder pages, published or not; hidden files and
+  directories, which Autoform leaves out, hold none), may go with no row of its own when the file itself is
+  removed, not its annotation row alone; no other article, page or folder, nor any file holds its address; a row of
+  the ledger, the frozen file's or a fragment's, published or new, leaves an address below it; and the site keeps a
+  route for its old address, which the check finds by replaying the ledger with the site hook's own resolution on
+  render's index as Autoform's graph gives it, the folders render publishes, an unpublished one and all it holds
+  left out, and with the hook's own reading of `published: false`, which gives a folder render leaves out no
+  fallback (below). A warning then says where that route leads, as a row says it (a folder row, or the retirement
+  of the card the folder was) or as the hook infers it, in the ledger's order. Otherwise its folder page stays:
+  another article holding its address is said, and with no row below it the check says its old address would lead
+  nowhere only when the site would keep no route for it either;
+- a row of the ledger, published or new, that leads into a folder render leaves out of the site, as its folder page
+  or the folder page of a folder above it says `published: false` (a move's new address, or a retirement's final
+  replacement), and that no later row moves on from, is an error naming the row, since the site hook would then
+  keep no moved address; and an unpublication that drops routes the base served is refused until they are preserved
+  or a maintainer names the intentional retirements. That is any folder render leaves out of the site now and did
+  not at the base, whether or not a row of the ledger touches it: the check builds both sites, the base's from the
+  base commit's own blueprint, ledger and annotations and the change's, each with render's own routes (each
+  article's page, or its box and fragment on the page of the folder that holds it, through any directory with no
+  folder page), explorer pages and search index as the pinned renderer gives them for Autoform's graph, and the
+  site hook's own notices, old anchors, old explorer pages and rewrite table; and it names what the base served at
+  that folder, below it and in the explorer pages of the folders above it, which may stop being scopes without it,
+  and the change's does not, whatever folder pages the base had: each document; each fragment in a document there,
+  and each fragment of what it holds wherever its document is, the box of an article there on the page of a
+  published folder above it, through a directory with no folder page, and each element the site hook served for an
+  old address there, but no other fragment of a page above, such as a heading of its own; and each explorer
+  selection `#node=<address>` that selected an article at the base, directly or through the rewrite table, and
+  selects none now. A selection that selects an article either way is no loss, nor is a rewrite that gives way to
+  the address itself. An unpublication that keeps everything the base served, and a folder the base left out
+  already, pass. The site hook's replay of the ledger on the change must succeed. The base commit is the pull
+  request's base, which the card job's run takes from its event, as it reads the base's ledger and annotations, and
+  `--base-commit` names otherwise; the check verifies that the ledger, annotations and renames it is given are that
+  commit's, and prints the base commit it compared against, the commit it ran on (a pull request run's test merge)
+  and the pull request's head. A local run takes every base input, the ledger, the annotations, the renames and the
+  base commit, from that same commit, never a later main. Without the base commit, or when the hook's replay fails
+  or either site cannot be built, what the site would stop serving cannot be told, and that is an error too. These
+  errors are enforced by review, since `check the cards` does not gate a merge: for a change that can leave out of
+  the site an address it serves, a reviewer needs this check's result against the pull request's actual base and
+  the reviewed head, and a check skipped, unreadable, run without that base or against another one, is no pass.
+  Before such a change lands, its errors are resolved, or a maintainer explicitly names which of the listed routes
+  are intentionally retired; the site keeps no retired route, as it serves nothing render leaves out;
 - every card of the base that is no card any more, gone or declassified, has its retirement (a
   declassified folder may keep its `id` as a plain folder).
 
@@ -493,6 +524,24 @@ a retirement may be replaced by it. Such a folder holds its own address but not 
 it still gets its fallback. A folder page the site source has though render does not index it is kept as well, and
 what is bound to it leads to the nearest folder above it whose page render publishes, since the explorer cannot
 select it. No explorer link to an address render publishes, whatever holds it, is rewritten.
+A folder that render leaves out of the site, as its folder page or the folder page of a folder above it says
+`published: false`, takes no fallback: a row of an address below it shows where that address went, not that the
+folder ever had a public page, so such rows make no notice, no old explorer page and no explorer rewrite for it, and
+give no page-only folder above it an old explorer page. It is still bound like any gone folder, so the search for
+the gone folders above it goes on, and a published one keeps its fallback. A route a valid row names directly is
+kept, though the folder that holds its address is left out, even one left out all along: the old address of a moved
+statement, with its notice and explorer rewrite, and the old address of a moved folder or a retired card. Such a
+route is content-free compatibility the row asks for, not evidence that the address was ever published: it makes no
+inferred page for the folders above it, publishes none of what render leaves out, and never leads to an unpublished
+destination: a move whose new address render leaves out, that no later row moves on, or a retirement whose final
+replacement render leaves out, makes the hook keep no moved address, and the check of the cards names the row
+(below). The hook reads the setting as Autoform does, from the folder pages of the checkout's roadmap, and the check
+of the cards reads it through the hook. The hook sees only the tree it builds, so it cannot keep an address that a
+change leaves out of the site: the check refuses an unpublication that drops what the base served (below). A known
+limitation, for a separate change: the hook puts a moved statement's old box anchor on the page of the folder its
+old address names, so a statement that render boxed on a folder's page through a directory with no folder page, such
+as `z/filing/x` boxed on `z`'s page as `#filing-x`, keeps its notice and its explorer rewrite when it moves, but not
+that old anchor, though `z` stays published; the check still names that anchor when unpublishing `z` drops it.
 The replay keeps apart what held each folder address at each
 point of the history and the route each old folder address keeps. What a folder row or a card's retirement says of a
 folder is its route, whatever their order in the ledger, and no fallback replaces it; a folder that no row speaks of
