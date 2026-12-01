@@ -20,7 +20,8 @@ An arc-only fitting instance consists of a finite labeled directed graph, nonneg
 junction coverages and one real penalty per junction. Forward and backward adjustments are
 priced separately; free boundary arcs and saturated demand arcs account for conservation.
 For strictly ranked networks and continuous nondecreasing penalties on nonnegative errors,
-optimal loads are realized by weighted source-to-sink paths. Only junctions contribute cost:
+optimal loads are realized by weighted source-to-sink paths. Off a DAG the route domain is
+arc-simple terminal walks (trails), which may revisit vertices. Only junctions contribute cost:
 isolated vertices are both sources and sinks but carry no original arc throughput.
 
 Source: A. I. Tomescu, A. Kuosmanen, R. Rizzi and V. Mäkinen, *A novel min-cost flow
@@ -353,8 +354,9 @@ absolute deviation. Its raw value is defined for arbitrary real inputs. -/
 noncomputable def junctionFit (c : E → ℝ) (f : E → ℝ → ℝ) (x : E → ℝ) : ℝ :=
   ∑ e, f e |x e - c e|
 
-/-- The junction-only fit of a finite tuple of paths: each traversal contributes the path's
-weight to its arc. Weighted feasible families have nonnegative real weights. -/
+/-- The junction-only fit of a finite tuple of arc-simple terminal walks with real weights:
+each traversal contributes the walk's weight to its arc. Weights are nonnegative for a
+feasible family. Off a DAG the walks may revisit vertices. -/
 noncomputable def pathFit {P : Type*} [Fintype P] (c : E → ℝ) (f : E → ℝ → ℝ)
     (p : P → TerminalPath tail head) (w : P → ℝ) : ℝ :=
   junctionFit c f (edgeVolume (fun i => (p i).edges) w)
@@ -449,10 +451,10 @@ private theorem collect_routes {P : Type*} [Fintype P] [Fintype (TerminalPath ta
   simp [ite_mul]
 
 omit [Fintype V] [DecidableEq V] in
-/-- For real coverage targets on a finite labeled graph, and penalties continuous and
-nondecreasing on nonnegative errors, a finite nonnegatively weighted tuple of terminal paths
-minimizes junction fit among all such tuples. Neither positivity of coverages nor convexity
-is needed. An empty route set or an empty arc set is allowed. -/
+/-- For real coverage targets on a finite labeled graph and penalties continuous and
+nondecreasing on nonnegative errors, some finite tuple of arc-simple terminal walks with
+nonnegative real weights minimizes junction fit among all such tuples. These trails may
+revisit vertices; on a DAG they are vertex-simple paths. Empty arc and route sets are allowed. -/
 theorem exists_path_minimum [Finite V] (tail head : E → V) (c : E → ℝ)
     (f : E → ℝ → ℝ) (hf : ∀ e, MonotoneOn (f e) (Set.Ici 0))
     (hcont : ∀ e, ContinuousOn (f e) (Set.Ici 0)) :
@@ -507,8 +509,9 @@ def IsOptimal (tail head : E → V) (c : E → ℝ) (f : E → ℝ → ℝ) (z :
 
 /-- For nonnegative real coverage on a finite labeled network, any optimal offset
 for penalties nondecreasing on nonnegative arguments projects to a load with minimum fit
-among all nonnegative internally balanced loads. In particular every compatible weighted
-terminal-path decomposition has that minimum fit. No strict monotonicity is required. -/
+among all nonnegative internally balanced loads. Any decomposition of those loads into
+nonnegatively weighted arc-simple terminal walks has that minimum fit. Existence of such a
+decomposition is not asserted here for graphs with cycles. -/
 theorem optimal_projection {f : E → ℝ → ℝ} {z : Arc tail head c → ℝ}
     (hc : ∀ e, 0 ≤ c e) (hf : ∀ e, MonotoneOn (f e) (Set.Ici 0))
     (hz : IsOptimal tail head c f z) :

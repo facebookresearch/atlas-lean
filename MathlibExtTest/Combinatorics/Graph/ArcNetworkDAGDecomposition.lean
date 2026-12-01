@@ -19,8 +19,34 @@ private def twoTail (_ : Bool) : Bool := false
 private def twoHead (_ : Bool) : Bool := true
 private def twoRank (v : Bool) : ℕ := if v then 1 else 0
 
-/-- On two parallel labeled arcs, positive loads on both cannot be covered by just one
-terminal path. The support bound in the decomposition theorem is sharp on this network. -/
+private theorem parallel_length_one (q : TerminalPath twoTail twoHead) : q.edges.length = 1 := by
+  obtain ⟨o, d, l, hs, ht, h, _⟩ := q
+  cases l with
+  | nil =>
+    have hod := h.1 rfl
+    subst d
+    cases o <;> first | exact False.elim (hs false rfl) | exact False.elim (ht true rfl)
+  | cons a l =>
+    cases l with
+    | nil => rfl
+    | cons b l => exact absurd (List.isChain_cons_cons.mp h.2.2.1).1 Bool.noConfusion
+
+/-- On two parallel labeled arcs with loads one and two, every finite family realizing
+those loads has at least two members, even if arbitrary real weights are allowed. -/
+private theorem parallel_lower_bound {n : ℕ} (p : Fin n → TerminalPath twoTail twoHead)
+    (w : Fin n → ℝ)
+    (he : edgeVolume (fun i => (p i).edges) w = fun e => if e then 2 else 1) : 2 ≤ n := by
+  by_contra! h
+  interval_cases n
+  · have h₀ := congrFun he false
+    norm_num [edgeVolume] at h₀
+  · have h₀ := congrFun he false
+    have h₁ := congrFun he true
+    obtain ⟨a, ha⟩ := List.length_eq_one_iff.mp (parallel_length_one (p 0))
+    cases a <;> simp [edgeVolume, ha] at h₀ h₁
+
+/-- On the two parallel labeled arcs, loads one and two have a realization by exactly
+two positively weighted terminal paths, attaining the lower bound. -/
 private theorem parallel_two : ∃ (p : Fin 2 → TerminalPath twoTail twoHead) (w : Fin 2 → ℝ),
     (∀ i, 0 < w i) ∧ edgeVolume (fun i => (p i).edges) w = fun e => if e then 2 else 1 := by
   let x : Bool → ℝ := fun e => if e then 2 else 1
@@ -31,25 +57,9 @@ private theorem parallel_two : ∃ (p : Fin 2 → TerminalPath twoTail twoHead) 
   obtain ⟨k, p, w, hk, hw, he⟩ := exists_terminalPath_decomposition twoRank
     (tail := twoTail) (head := twoHead) (fun _ => Nat.zero_lt_one) hf
   have bound : k ≤ 2 := hk.trans ((Finset.card_filter_le ..).trans_eq (by decide))
-  have length_one (q : TerminalPath twoTail twoHead) : q.edges.length = 1 := by
-    obtain ⟨o, d, l, hs, ht, h, _⟩ := q
-    cases l with
-    | nil =>
-      have hod := h.1 rfl
-      subst d
-      cases o <;> first | exact False.elim (hs false rfl) | exact False.elim (ht true rfl)
-    | cons a l =>
-      cases l with
-      | nil => rfl
-      | cons b l => exact absurd (List.isChain_cons_cons.mp h.2.2.1).1 Bool.noConfusion
-  interval_cases k
-  · have h := congrFun he false
-    norm_num [edgeVolume, x] at h
-  · have h₁ := congrFun he false
-    have h₂ := congrFun he true
-    obtain ⟨a, ha⟩ := List.length_eq_one_iff.mp (length_one (p 0))
-    cases a <;> simp [edgeVolume, ha, x] at h₁ h₂
-  · exact ⟨p, w, fun i => (hw i).1, he⟩
+  have lower := parallel_lower_bound p w he
+  obtain rfl : k = 2 := le_antisymm bound lower
+  exact ⟨p, w, fun i => (hw i).1, he⟩
 
 /-- With no labeled arcs, any real load has an empty decomposition, even when the unique
 vertex is both a source and a sink. -/
@@ -64,7 +74,7 @@ private theorem empty_arcs (x : Empty → ℝ) :
   exact ⟨p, w, he⟩
 
 /-- A positive loop and a disconnected isolated vertex give a nonnegative balanced load
-which no family of terminal paths can realize once strict increase of rank is dropped. -/
+which no family of arc-simple terminal walks can realize without the strict-rank hypothesis. -/
 private theorem disconnected_cycle :
     let endpoint := fun _ : Unit => true
     IsTerminalFlow endpoint endpoint (fun _ => 1) ∧
