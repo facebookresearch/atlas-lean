@@ -14,9 +14,9 @@ namespace Cslib.Bioinformatics.Assembly.ContigBreaking.Tests
 
 private abbrev emptyG : Digraph (Fin 0) := ⊥
 
-private def emptyN : Network emptyG where
-  rank v := v.elim0
-  rising := fun {a} ↦ a.elim0
+private theorem emptyN : Network emptyG where
+  acyclic := Digraph.IsTopologicalOrder.isAcyclic (σ := finCongr (Fintype.card_fin 0).symm)
+    (fun {u} ↦ u.elim0)
   atSource v := v.elim0
   atSink v := v.elim0
   balance v := v.elim0
@@ -38,9 +38,9 @@ private theorem empty_optimum : Sufficient (∅ : Finset (Edge emptyG)) :=
 private abbrev bow : Digraph (Fin 5) := Digraph.mk' fun a b ↦
   (a < 2 && b == 2) || (a == 2 && 2 < b)
 
-private def bowN : Network bow where
-  rank x := Fintype.card_fin 5 ▸ x
-  rising := by decide
+private theorem bowN : Network bow where
+  acyclic := Digraph.IsTopologicalOrder.isAcyclic (σ := finCongr (Fintype.card_fin 5).symm)
+    (by unfold Digraph.IsTopologicalOrder; decide)
   atSource := by simp only [Source, Nat.card_eq_fintype_card]; decide
   atSink := by simp only [Sink, Nat.card_eq_fintype_card]; decide
   balance := by simp only [Source, Sink, Nat.card_eq_fintype_card]; decide
@@ -125,5 +125,39 @@ private theorem uncut_chain_is_one_piece : Fragment chainPaths ∅ [0, 1, 2] := 
 
 private theorem cut_chain_has_no_intact_pair : ¬Fragment chainPaths allChain [0, 1] :=
   fun h ↦ (List.isChain_pair.mp h.2.1).choose_spec (by simp [allChain])
+
+-- A rising rank need not be a bijection: distinct incomparable vertices can share a value.
+-- Conversely, any canonical topological order supplies a rank in the same finite interval.
+private theorem acyclic_iff_exists_rising_rank {V : Type*} [Fintype V] (G : Digraph V) :
+    G.IsAcyclic ↔ ∃ r : V → Fin (Fintype.card V), ∀ ⦃u v⦄, G.Adj u v → r u < r v := by
+  constructor
+  · intro h
+    obtain ⟨σ, hσ⟩ := h.exists_isTopologicalOrder
+    exact ⟨σ, hσ⟩
+  · rintro ⟨r, hr⟩
+    have chain : ∀ {u v}, Relation.TransGen G.Adj u v → r u < r v := by
+      intro u v huv
+      induction huv with
+      | single e => exact hr e
+      | tail _ e ih => exact ih.trans (hr e)
+    exact fun v loop ↦ (lt_irrefl (r v)) (chain loop)
+
+private theorem no_cyclic_network : ¬Network Digraph.cycle3 :=
+  fun h ↦ Digraph.not_isAcyclic_cycle3 h.acyclic
+
+-- The characterization accepts a rank that identifies the two bow-tie sources.
+private abbrev tiedRank (v : Fin 5) : Fin (Fintype.card (Fin 5)) :=
+  (finCongr (Fintype.card_fin 5).symm) (if v < 2 then 0 else v)
+
+private theorem tied_rank_client : bow.IsAcyclic ∧ tiedRank 0 = tiedRank 1 := by
+  refine ⟨(acyclic_iff_exists_rising_rank bow).2 ⟨tiedRank, ?_⟩, rfl⟩
+  decide
+
+-- The non-local optimization goal is attained by a member of the real sufficient family.
+private theorem exists_minimum_sufficient_bow :
+    ∃ R : Finset (Edge bow), Sufficient R ∧
+      ∀ Q : Finset (Edge bow), Sufficient Q → R.card ≤ Q.card := by
+  obtain ⟨r, hr⟩ := exists_minimum_branchCut bow
+  exact ⟨r, (minimum_branchCut_iff_minimum_sufficient bowN r).1 hr⟩
 
 end Cslib.Bioinformatics.Assembly.ContigBreaking.Tests

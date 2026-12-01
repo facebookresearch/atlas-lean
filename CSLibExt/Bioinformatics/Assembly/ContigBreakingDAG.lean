@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Combinatorics.Digraph.Basic
+public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.List.Infix
@@ -19,12 +19,12 @@ import Mathlib.Data.Nat.Find
 # Sufficient breaking sets in directed acyclic graphs
 
 Lam, Hall, Clum and Rao, *BIGMAC: breaking inaccurate genomes and merging assembled contigs
-for long read metagenomic assembly* (2016), Propositions 1 and 4,
+for long read metagenomic assembly* (2016), Proposition 1 and the arguments of Propositions 3–4,
 <https://doi.org/10.1186/s12859-016-1288-y>. Vertices are the alphabet, so tests for agreement
 use contiguous vertex words, not edge identifiers. `Digraph` gives at most one edge between
-ordered endpoints. A strict topological rank excludes cycles. Sources and sinks have degree
-one on their nonempty side; interior vertices are balanced. No contraction hypothesis is needed
-in this restricted model. The parallel-edge case and running time are not addressed.
+ordered endpoints. We characterize sufficient cuts for finite acyclic digraphs without isolated
+vertices, with unit-degree terminals and balanced interior vertices. No contraction hypothesis
+is needed in this model. The parallel-edge case and running time are not addressed.
 -/
 
 @[expose] public section
@@ -33,7 +33,7 @@ namespace Cslib.Bioinformatics.Assembly.ContigBreaking
 
 variable {V : Type*}
 
-/-- Predecessors and successors are vertices, not edge copies. -/
+/-- The incoming neighbors (predecessors) of a vertex, as vertices rather than edge copies. -/
 abbrev Pred (G : Digraph V) (v : V) := {x // G.Adj x v}
 
 /-- The outgoing neighbors of a vertex. -/
@@ -45,12 +45,11 @@ def Source (G : Digraph V) (v : V) : Prop := ∀ x, ¬G.Adj x v
 /-- A vertex with no outgoing edge. -/
 def Sink (G : Digraph V) (v : V) : Prop := ∀ y, ¬G.Adj v y
 
-/-- A topologically ranked simple digraph with no isolates, unit terminals and balanced interior. -/
-structure Network (G : Digraph V) [Fintype V] where
-  /-- A topological numbering; unrelated vertices may share a rank. -/
-  rank : V → Fin (Fintype.card V)
-  /-- Each edge increases the rank strictly. -/
-  rising : ∀ {a b}, G.Adj a b → rank a < rank b
+/-- A finite simple digraph is an admissible network if it is acyclic, has no isolated vertices,
+has unit-degree terminals, and has equal in- and out-degree at every interior vertex. -/
+structure Network (G : Digraph V) [Fintype V] : Prop where
+  /-- No vertex is reachable from itself by a positive-length directed walk. -/
+  acyclic : G.IsAcyclic
   /-- A source has precisely one outgoing edge (in particular it is not isolated). -/
   atSource : ∀ v, Source G v → Nat.card (Succ G v) = 1
   /-- A sink has precisely one incoming edge. -/
@@ -163,22 +162,24 @@ private def routedCover {G : Digraph V} [Fintype V] (N : Network G) (P : Wiring 
     obtain ⟨hw, hz⟩ := half_valid (fun t ↦ (turn_inc t).2) hs
     exact ⟨by simp, .cons_cons i hw, by simpa, hz⟩
   partition := by
+    obtain ⟨σ, hσ⟩ := N.acyclic.exists_isTopologicalOrder
     intro a b i
     obtain ⟨l, hl, ul⟩ := half_unique (adj := fun c b ↦ G.Adj b c)
-      (fun x ↦ (N.rank x).val) (turn_left P)
-      (fun t ↦ ⟨(turn_inc t).1, notSource (turn_inc t).1, N.rising (turn_inc t).1⟩) b a i
+      (fun x ↦ (σ x).val) (turn_left P)
+      (fun t ↦ ⟨(turn_inc t).1, notSource (turn_inc t).1, hσ (turn_inc t).1⟩) b a i
     obtain ⟨r, hr, ur⟩ := half_unique (adj := G.Adj)
-      (fun x ↦ Fintype.card V - (N.rank x).val) (turn_right P)
+      (fun x ↦ Fintype.card V - (σ x).val) (turn_right P)
       (fun {u v w} t ↦ ⟨(turn_inc t).2, notSink (turn_inc t).2, by
-        have h : (N.rank v).val < (N.rank w).val := N.rising (turn_inc t).2
-        have := (N.rank w).isLt
+        have h : (σ v).val < (σ w).val := hσ (turn_inc t).2
+        have := (σ w).isLt
         omega⟩) a b i
     refine ⟨(l.reverse, r), (contexts_iff turn_inc ..).2 ⟨by simpa using hl, i, hr⟩, ?_⟩
     rintro ⟨s, t⟩ h
     obtain ⟨hs, _, ht⟩ := (contexts_iff turn_inc ..).1 h
     exact Prod.ext (by simpa using congrArg List.reverse (ul s.reverse hs)) (ur t ht)
 
-/-- Every admissible graph has a genuine edge-partition cover, even when it has no vertices. -/
+/-- Every finite simple DAG without isolates, with unit-degree terminals and balanced interior,
+admits a source–sink trail cover partitioning its edges, including when the graph is empty. -/
 theorem exists_cover {G : Digraph V} [Fintype V] (N : Network G) : Nonempty (Cover G) :=
   ⟨routedCover N (wiring N)⟩
 
@@ -232,7 +233,7 @@ private theorem refines_trans {G : Digraph V} {R : Finset (Edge G)} {A B C : Cov
   exact ⟨u, hu, hst.trans htu⟩
 
 /-- Proposition 1: it suffices to compare against one specified member of the cover family. -/
-theorem sufficient_iff_from {G : Digraph V} (R : Finset (Edge G)) (C : Cover G) :
+theorem sufficient_iff_forall_consistent {G : Digraph V} (R : Finset (Edge G)) (C : Cover G) :
     Sufficient R ↔ ∀ D, Consistent R C D := by
   refine ⟨fun h ↦ h C, fun h A B ↦ ?_⟩
   exact ⟨refines_trans (h A).2 (h B).1, refines_trans (h B).2 (h A).1⟩
@@ -359,35 +360,41 @@ private theorem branchCut_of_sufficient {G : Digraph V} [Fintype V] (N : Network
   obtain ⟨u, ⟨_, _, q, r, hu, _⟩, hsu⟩ := (ok (routedCover N A) (routedCover N B)).1 s hs
   exact tb (turn_of_triple N B hu ((htr.trans hsu).trans ⟨q, r, rfl⟩))
 
-/-- Proposition 4's feasible-family characterization: pairwise consistency of the cut covers
-is equivalent to cutting an entire side of each branching vertex. -/
+/-- On a finite simple DAG without isolates, with unit-degree terminals and balanced interior, a
+cut is sufficient exactly when it removes an entire side of each branching vertex. The proofs of
+Propositions 3 (sufficiency) and 4 (necessity) give the two directions in this restricted model. -/
 theorem sufficient_iff_branchCut {G : Digraph V} [Fintype V] (N : Network G) (R : Finset (Edge G)) :
     Sufficient R ↔ BranchCut R :=
   ⟨branchCut_of_sufficient N, fun h C D ↦
     ⟨refines_of_branchCut N h C D, refines_of_branchCut N h D C⟩⟩
 
-/-- The combinatorial and semantic constraints select exactly the same cuts. -/
-theorem feasible_families_eq {G : Digraph V} [Fintype V] (N : Network G) :
+/-- On a finite simple DAG without isolates, with unit-degree terminals and balanced interior,
+the local branch constraints and pairwise consistency of cut covers select the same edge sets. -/
+theorem setOf_branchCut_eq_setOf_sufficient {G : Digraph V} [Fintype V] (N : Network G) :
     {R : Finset (Edge G) | BranchCut R} = {R | Sufficient R} :=
   Set.ext fun R ↦ (sufficient_iff_branchCut N R).symm
 
-/-- Equations 1 and 2 have a common attained optimum. Every optimizer of the local constraints
-is sufficient and minimizes cardinality among all sufficient cuts. -/
-theorem minimum_sufficient_cut {G : Digraph V} [Fintype V] (N : Network G) :
-    (∃ R : Finset (Edge G), BranchCut R ∧ ∀ Q : Finset (Edge G), BranchCut Q → R.card ≤ Q.card) ∧
-    ∀ R : Finset (Edge G),
-      (BranchCut R ∧ ∀ Q : Finset (Edge G), BranchCut Q → R.card ≤ Q.card) ↔
-      (Sufficient R ∧ ∀ Q : Finset (Edge G), Sufficient Q → R.card ≤ Q.card) := by
+/-- On any finite simple digraph, a cut of minimum cardinality satisfying all branch constraints
+exists: cutting every edge is feasible, even if the graph is empty. -/
+theorem exists_minimum_branchCut (G : Digraph V) [Finite V] :
+    ∃ R : Finset (Edge G), BranchCut R ∧ ∀ Q : Finset (Edge G), BranchCut Q → R.card ≤ Q.card := by
   classical
-  let F := {R : Finset (Edge G) | BranchCut R}
+  let := Fintype.ofFinite V
   have all : BranchCut (Finset.univ : Finset (Edge G)) := fun _ _ _ ↦ .inl (by simp)
-  have ex : ∃ n, ∃ R ∈ F, R.card = n := ⟨_, _, all, rfl⟩
+  have ex : ∃ n, ∃ R : Finset (Edge G), BranchCut R ∧ R.card = n := ⟨_, _, all, rfl⟩
   obtain ⟨r, hr, er⟩ := Nat.find_spec ex
-  refine ⟨⟨r, hr, fun q hq ↦ er ▸ Nat.find_min' ex ⟨q, hq, rfl⟩⟩, ?_⟩
-  change ∀ R, (R ∈ F ∧ ∀ Q ∈ F, _) ↔ (R ∈ {Q | Sufficient Q} ∧ ∀ Q ∈ {Q | Sufficient Q}, _)
-  rw [show F = _ from feasible_families_eq N]
-  intro R
-  exact Iff.rfl
+  exact ⟨r, hr, fun q hq ↦ er ▸ Nat.find_min' ex ⟨q, hq, rfl⟩⟩
+
+/-- On a finite simple DAG without isolates, with unit-degree terminals and balanced interior,
+minimizing cut cardinality under the local branch constraints (Eq. 2) is equivalent to
+minimizing it among all sufficient cuts (Eq. 1). -/
+theorem minimum_branchCut_iff_minimum_sufficient {G : Digraph V} [Fintype V] (N : Network G)
+    (R : Finset (Edge G)) :
+    (BranchCut R ∧ ∀ Q : Finset (Edge G), BranchCut Q → R.card ≤ Q.card) ↔
+      (Sufficient R ∧ ∀ Q : Finset (Edge G), Sufficient Q → R.card ≤ Q.card) := by
+  change (R ∈ {Q | BranchCut Q} ∧ ∀ Q ∈ {Q | BranchCut Q}, _) ↔
+    (R ∈ {Q | Sufficient Q} ∧ ∀ Q ∈ {Q | Sufficient Q}, _)
+  rw [setOf_branchCut_eq_setOf_sufficient N]
 
 private theorem starting_edge {G : Digraph V} (C : Cover G) {a : V} {w : List V}
     (hw : w ∈ C.paths) (head : w.head? = some a) : ∃ b t, w = a :: b :: t ∧ G.Adj a b := by
@@ -400,8 +407,8 @@ private theorem starting_edge {G : Digraph V} (C : Cover G) {a : V} {w : List V}
     | nil => simp at len
     | cons b t => exact ⟨b, t, rfl, (List.isChain_cons_cons.mp chain).1⟩
 
-/-- The words of an edge partition start exactly once at each source. Thus indexing by sources
-counts actual trails, rather than counting all ways of ordering a cover. -/
+/-- For a cover of a finite simple DAG without isolates, with unit-degree terminals and
+balanced interior, exactly one word starts at each source. -/
 theorem Cover.unique_start {G : Digraph V} [Fintype V] (N : Network G) (C : Cover G)
     {a : V} (ha : Source G a) : ∃! w, w ∈ C.paths ∧ w.head? = some a := by
   obtain ⟨⟨b, i⟩, only⟩ := Nat.card_eq_one_iff_exists.mp (N.atSource a ha)
@@ -429,7 +436,8 @@ private theorem ending_edge {G : Digraph V} (C : Cover G) {b : V} {w : List V}
     have hc : (p ++ [a, b]).IsChain G.Adj := by simpa using chain
     exact ⟨a, p, by simp, List.isChain_pair.mp hc.right_of_append⟩
 
-/-- Dually, every sink terminates exactly one word of any cover. -/
+/-- For a cover of a finite simple DAG without isolates, with unit-degree terminals and
+balanced interior, exactly one word ends at each sink. -/
 theorem Cover.unique_end {G : Digraph V} [Fintype V] (N : Network G) (C : Cover G)
     {b : V} (hb : Sink G b) : ∃! w, w ∈ C.paths ∧ w.getLast? = some b := by
   obtain ⟨⟨a, i⟩, only⟩ := Nat.card_eq_one_iff_exists.mp (N.atSink b hb)
