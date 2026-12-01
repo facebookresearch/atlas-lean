@@ -10,5 +10,4 @@ Metric relations for tetrahedra and other solids, and trigonometry on the sphere
 - [Metric relations in tetrahedra and simplices](tetrahedra-and-simplices/README.md)
 - [Volumes of solids](volumes-of-solids/README.md)
 - [Rigidity of convex polyhedra](rigidity-of-convex-polyhedra/README.md)
-- [Spherical law of sines](spherical-law-of-sines.md)
 - [Reading guide to solid and spherical geometry](reading-guide.md)
