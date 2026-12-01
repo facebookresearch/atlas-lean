@@ -57,16 +57,16 @@ open CongruenceSubgroup ModularFormClass
 
 namespace CuspForm
 
--- The old subspace of `S_k(Γ₀(N))`: for `N ≥ 1`, the span of the forms `g ∣[k] diag(d, 1)`,
--- that is `z ↦ d^(k-1) g(dz)` (`CuspForm.rescaleLin`), for every `R ≠ N` and `d` with `d R ∣ N`
--- and every cusp form `g` of weight `k` on `Γ₀(R)`.
+/-- The old subspace of `S_k(Γ₀(N))`: for `N ≥ 1`, the span of the forms `g ∣[k] diag(d, 1)`,
+that is `z ↦ d^(k-1) g(dz)` (`CuspForm.rescaleLin`), for every `R ≠ N` and `d` with `d R ∣ N`
+and every cusp form `g` of weight `k` on `Γ₀(R)`. -/
 noncomputable def oldSubmoduleGamma0 (N : ℕ) [NeZero N] (k : ℤ) :
     Submodule ℂ (CuspForm (Gamma0 N) k) :=
   ⨆ (R : ℕ) (d : ℕ) (h : d * R ∣ N) (_ : R ≠ N), LinearMap.range (rescaleLin h k)
 
--- The new subspace of `S_k(Γ₀(N))`: for `N ≥ 1`, the cusp forms `f` of weight `k` on `Γ₀(N)`
--- orthogonal to the old subspace (`CuspForm.oldSubmoduleGamma0`) for the Petersson pairing,
--- `⟨h, f⟩ = 0` for every old form `h`.
+/-- The new subspace of `S_k(Γ₀(N))`: for `N ≥ 1`, the cusp forms `f` of weight `k` on `Γ₀(N)`
+orthogonal to the old subspace (`CuspForm.oldSubmoduleGamma0`) for the Petersson pairing,
+`⟨h, f⟩ = 0` for every old form `h`. -/
 noncomputable def newSubmoduleGamma0 (N : ℕ) [NeZero N] (k : ℤ) :
     Submodule ℂ (CuspForm (Gamma0 N) k) where
   carrier := {f | ∀ h ∈ oldSubmoduleGamma0 N k, petersson h f = 0}
@@ -119,10 +119,10 @@ theorem petersson_eq_zero_of_mem_newSubmoduleGamma0 {f h : CuspForm (Gamma0 N) k
     (hf : f ∈ newSubmoduleGamma0 N k) (hh : h ∈ oldSubmoduleGamma0 N k) : petersson f h = 0 := by
   rw [petersson_conj_symm, hf h hh, map_zero]
 
--- Normalized newforms of weight two on `Γ₀(N)`: for `N ≥ 1`, a cusp form `f = ∑ aₙ qⁿ` of
--- weight `2` on `Γ₀(N)` is a normalized newform when it lies in the new subspace
--- (`CuspForm.newSubmoduleGamma0`), `a₁ = 1`, and `T_ℓ f = a_ℓ f` for every prime `ℓ ∤ N`
--- (`CuspForm.heckeTLin`). Here `aₙ` is `ModularFormClass.qCoeff f n`.
+/-- Normalized newforms of weight two on `Γ₀(N)`: for `N ≥ 1`, a cusp form `f = ∑ aₙ qⁿ` of
+weight `2` on `Γ₀(N)` is a normalized newform when it lies in the new subspace
+(`CuspForm.newSubmoduleGamma0`), `a₁ = 1`, and `T_ℓ f = a_ℓ f` for every prime `ℓ ∤ N`
+(`CuspForm.heckeTLin`). Here `aₙ` is `ModularFormClass.qCoeff f n`. -/
 def IsGamma0Newform (f : CuspForm (Gamma0 N) 2) : Prop :=
   f ∈ newSubmoduleGamma0 N 2 ∧ qCoeff f 1 = 1 ∧
     ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N), heckeTLin 2 hℓ hℓN f = qCoeff f ℓ • f
