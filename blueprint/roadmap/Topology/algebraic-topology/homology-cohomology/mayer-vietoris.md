@@ -22,7 +22,16 @@ sequence of the two small-chain summands.
 ## Proof depends on
 
 - [Small singular chains for a cover](small-singular-chains.md): replace the small-chain subcomplex by the singular complex of $X$ on homology.
-- [The long exact homology sequence of a short exact sequence of complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md): apply it to the sequence with terms the chains of $U\cap V$, the sum of the chains of $U$ and $V$, and the small chains of $X$.
+
+## Proof sketch
+
+At the chain level, the map from $U\cap V$ inserts a chain with
+opposite signs in the two summands, and the map to small chains
+adds the summands. For the connecting map, split a small cycle into
+its two summands and take the boundary of the first. The two
+boundaries have opposite signs and are supported on the intersection.
+The same split-and-boundary formula gives exactness by lifting cycles
+and changing the lifts by intersection chains.
 
 ## Sources
 

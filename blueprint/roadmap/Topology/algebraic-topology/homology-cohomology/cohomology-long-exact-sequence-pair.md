@@ -20,9 +20,15 @@ $H^{n+1}(X,A;G)$.
 - [Singular cohomology with coefficients](../singular-cohomology-coefficients.md): both absolute cohomology terms are formed with the same coefficient group $G$.
 - [Exactness of sequences of groups](../../../Algebra/modules/exact-sequence-groups.md): images and kernels agree at successive terms.
 
-## Proof depends on
+## Expansion
 
-- [The long exact homology sequence of a short exact sequence of complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md): restricting cochains to $A$ is surjective in each degree by extension by zero, and the connecting map of the resulting short exact sequence of cochain complexes increases degree.
+Establish the degreewise surjectivity of restriction by extending
+cochains by zero. Lifts of a cocycle differ by a relative cochain, so
+their coboundaries define the same relative class. Then prove exactness
+at each of the three kinds of term: subtract an extended coboundary
+when restriction is cohomologically zero, subtract a relative cochain
+when the connecting class is zero, and restrict a primitive when a
+relative class has become zero in absolute cohomology.
 
 ## Sources
 

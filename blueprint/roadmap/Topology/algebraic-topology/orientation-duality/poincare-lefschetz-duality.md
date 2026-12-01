@@ -26,7 +26,7 @@ ordinary Poincaré duality.
 ## Proof depends on
 
 - [The cohomology long exact sequence of a pair](../homology-cohomology/cohomology-long-exact-sequence-pair.md): compare it by capping to the homology sequence at the boundary.
-- [The long exact homology sequence of a short exact sequence of complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md): the short exact sequence of relative chains with coefficients in $R$ supplies the homology sequence.
+- [Long exact sequence of a pair in singular homology](../singular-homology/homology-long-exact-sequence-pair.md): its lift-and-boundary formula is the integral model for the comparison.
 
 ## Expansion
 
@@ -34,7 +34,9 @@ Use a boundary collar to identify relative cohomology with compactly
 supported cohomology of the interior, and apply Poincaré duality for
 manifolds without boundary with compact supports. For the other cap map,
 compare the long exact sequences with duality on the boundary and apply
-the five lemma. The comparison needs the result that the connecting
+the five lemma. Construct the homology sequence with coefficients in
+$R$ by using the split inclusion of the boundary chains in each degree.
+The comparison needs the result that the connecting
 map sends the relative fundamental class to the boundary fundamental
 class, with the induced orientation.
 
