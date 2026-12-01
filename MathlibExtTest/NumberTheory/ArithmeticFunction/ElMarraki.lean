@@ -23,12 +23,12 @@ open scoped ArithmeticFunction.Moebius ArithmeticFunction.vonMangoldt
 example :
     ∑ n ∈ Finset.Icc 1 ⌊(1600 : ℝ)⌋₊, |(μ n : ℝ)| / n <
       (6 / Real.pi ^ 2) * Real.log 1600 + 1.166 :=
-  sum_abs_moebius_div_le le_rfl
+  sum_abs_moebius_div_lt le_rfl
 
 example :
     ∑ k ∈ Finset.Icc 1 ⌊Real.exp 20⌋₊, |Λ k - 1| / (k : ℝ) <
       2 * Real.log (Real.exp 20) - 2 * Real.log (Real.log (Real.exp 20)) :=
-  sum_abs_vonMangoldt_sub_one_div_le le_rfl
+  sum_abs_vonMangoldt_sub_one_div_lt le_rfl
 
 example :
     M 10 = M 2 - N 2 / Real.log 2 + N 10 / Real.log 10 +
@@ -52,3 +52,23 @@ example {B R v0 : ℝ} (hB : 0 < B) (hR : 1 < R)
     ∃ C : ℝ, 0 < C ∧ ∃ x0 : ℝ, 2 ≤ x0 ∧
       ∀ x : ℝ, x0 ≤ x → |M x| ≤ C * x / (Real.log x) ^ 3 :=
   mertens_all_powers_of_el_marraki_pnt hB hR hrho 3
+
+-- Convention-sensitive regression: `rho (-1) = 0` (natural-number floor vanishes on negatives).
+example : rho (-1) = 0 := by
+  unfold rho Chebyshev.psi
+  have hfl : ⌊(-1 : ℝ)⌋₊ = 0 := Nat.floor_eq_zero.mpr (by norm_num)
+  simp [hfl]
+
+-- Boundary check of the 3-term hyperbola identity at `x = y = 1` (`N 1 = 0, M 1 = 1, rho 1 = -1`).
+example :
+    -N 1 - 1 =
+      (∑ k ∈ Finset.Icc 1 ⌊(1 : ℝ)⌋₊, (Λ k - 1) * M (1 / k)) +
+      (∑ j ∈ Finset.Icc 1 ⌊(1 : ℝ) / 1⌋₊, (μ j : ℝ) * rho (1 / j)) -
+      rho 1 * M (1 / 1) ∧
+    N 1 = 0 ∧ M 1 = 1 ∧ rho 1 = -1 := by
+  refine ⟨el_marraki_lemma3 le_rfl one_pos, ?_, ?_, ?_⟩
+  · unfold N; simp
+  · unfold M; simp
+  · unfold rho Chebyshev.psi
+    rw [show ⌊(1 : ℝ)⌋₊ = 1 by norm_num]
+    simp

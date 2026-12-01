@@ -21,6 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
@@ -49,28 +50,8 @@ namespace MetaMathlibExt.ElMarraki
 open scoped ArithmeticFunction.Moebius ArithmeticFunction.vonMangoldt
 open MeasureTheory
 
-private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) := by
-  intro s _
-  have hpre : (fun u : ℝ => ⌊u⌋₊) ⁻¹' s = ⋃ n ∈ s, (fun u : ℝ => ⌊u⌋₊) ⁻¹' {n} := by
-    ext u; simp
-  rw [hpre]
-  refine MeasurableSet.biUnion (Set.to_countable s) fun n _ => ?_
-  rcases eq_or_ne n 0 with rfl | hn0
-  · have hset : (fun u : ℝ => ⌊u⌋₊) ⁻¹' {0} = Set.Iio 1 := by
-      ext u; simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_Iio, Nat.floor_eq_zero]
-    rw [hset]; exact measurableSet_Iio
-  · have hset : (fun u : ℝ => ⌊u⌋₊) ⁻¹' {n} = Set.Ico (n : ℝ) ((n + 1 : ℕ) : ℝ) := by
-      ext u; simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_Ico]
-      constructor
-      · intro h; subst h
-        have hu0 : 0 ≤ u := by
-          by_contra hlt; push Not at hlt
-          exact hn0 (Nat.floor_eq_zero.mpr (by linarith))
-        exact ⟨Nat.floor_le hu0, by push_cast; exact Nat.lt_floor_add_one u⟩
-      · rintro ⟨h1, h2⟩
-        have hu0 : 0 ≤ u := le_trans (Nat.cast_nonneg n) h1
-        exact (Nat.floor_eq_iff hu0).mpr ⟨h1, by push_cast at h2; exact h2⟩
-    rw [hset]; exact measurableSet_Ico
+private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) :=
+  Nat.measurable_floor
 
 
 /-! ### Part 1: El Marraki Lemma 4 (Versions 1 & 2) -/
@@ -78,11 +59,14 @@ private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) := by
 /-- **Bilinear hyperbola bound for $|N(x)|$.** Let
 $M(u) = \sum_{1 \le n \le \lfloor u \rfloor} \mu(n)$ (`M`),
 $N(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n) \log n$ (`N`), and
-$\rho(v) = \psi(v) - \lfloor v \rfloor$ (`rho`). Given real $x \ge 1$, $y \ge e^{20}$ with
-$x/y \ge 1600$, constants $A, B > 0$, and positive nondecreasing functions $g$ on $[x/y, \infty)$
-and $h$ on $[y, \infty)$ such that $|M(u)| \le A u / g(u)$ for $u \ge x/y$ and
-$|\rho(v)| \le B v / h(v)$ for $v \ge y$, establishes El Marraki's explicit upper bound for
-$|N(x)|$.
+$\rho(v) = \psi(v) - \max(0, \lfloor v \rfloor)$ (`rho`, equal to $\psi(v) - \lfloor v \rfloor$
+for $v \ge 0$). Given real $x \ge 1$, $y \ge e^{20}$ with $x/y \ge 1600$, constants $A, B > 0$,
+and positive nondecreasing functions $g$ on $[x/y, \infty)$ and $h$ on $[y, \infty)$ such that
+$|M(u)| \le A u / g(u)$ for $u \ge x/y$ and $|\rho(v)| \le B v / h(v)$ for $v \ge y$, we have
+$$|N(x)| < 2x \left( \frac{A \log y}{g(x/y)} + \frac{3 B \log(x/y)}{\pi^2 h(y)} -
+  \frac{A \log\log y}{g(x/y)} \left(1 - \frac{1}{\log\log y}
+  \left(\frac{0.583 B g(x/y)}{A h(y)} + \frac{B}{2 h(y)} +
+    \frac{g(x/y)}{2 A x}\right)\right) \right).$$
 
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Lemma 4, eq. (3.6). -/
@@ -187,8 +171,8 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
           mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
       _ = A * B * x / (h y * g (x / y)) := by field_simp
   -- Plug in eq. (3.1) and Lemma 1 (2.1)
-  have h31 := sum_abs_vonMangoldt_sub_one_div_le hy20
-  have h21 := sum_abs_moebius_div_le hxy1600
+  have h31 := sum_abs_vonMangoldt_sub_one_div_lt hy20
+  have h21 := sum_abs_moebius_div_lt hxy1600
   have hS1_lt : |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)| <
       (A * x / g (x / y)) * (2 * Real.log y - 2 * Real.log (Real.log y)) := by
     have hmul := mul_lt_mul_of_pos_left h31 (by positivity : 0 < A * x / g (x / y))
@@ -293,7 +277,8 @@ private theorem el_marraki_lemma4_drop_k0 {x y A B : ℝ} {g h : ℝ → ℝ}
 /-! ### Part 2: Proposition 5 & Lemma 6 (Power-of-log `N(x)` step) -/
 
 /-- **Auxiliary envelope function in El Marraki's Proposition 5.** For real parameters
-$A, B, \alpha, \beta, D, q$, defines
+$A, B, \alpha, \beta, D, q$ (intended for $D > 0$ and $q < 1$, with Lean's total real division and
+real powers outside that domain), defines
 $$f(q) = \frac{2 A D}{(1 - q)^\alpha} + \frac{6 B}{\pi^2 D^\beta} (1 - q).$$ -/
 @[expose] public noncomputable def elMarrakiF (A B α β D q : ℝ) : ℝ :=
   2 * A * D / (1 - q) ^ α + (6 * B / (Real.pi ^ 2 * D ^ β)) * (1 - q)
@@ -365,13 +350,16 @@ private lemma elMarrakiF_le_max {A B α β D q0 q : ℝ}
   exact le_of_mul_le_mul_left hfinal hq0_pos
 
 /-- **El Marraki's power-of-logarithm step for $|N(x)|$.** Let $M$, $N$, $\rho$ be as in
-`ElMarraki.Identities` and let `elMarrakiF` be the auxiliary function $f(q)$. Given
-$0 \le \alpha < \beta$, $A, B > 0$, $D > 1$, $T > e$ with $\beta \le T$, $x \ge e^T$, and
-bounds $|M(u)| \le A u / (\log u)^\alpha$ for $u \ge u_0$ and
-$|\rho(v)| \le B v / (\log v)^\beta$ for $v \ge v_0$, together with the explicit threshold
-conditions at $y = \exp(D (\log x)^{(\alpha+1)/(\beta+1)})$, we have
-$|N(x)| < \max(f(0), f(D / T^{(\beta-\alpha)/(\beta+1)})) \cdot
-  x / (\log x)^{(\alpha\beta-1)/(\beta+1)}$.
+`ElMarraki.Identities` and let $f(q) = \mathrm{elMarrakiF}(A, B, \alpha, \beta, D, q)$.
+Let $0 \le \alpha < \beta$ (with $\beta > 0$), $A, B > 0$, $D > 1$, $T > e$, and $x \ge e^T$.
+Put $r = (\beta - \alpha)/(\beta + 1)$, $y = \exp(D (\log x)^{(\alpha+1)/(\beta+1)})$, and
+$z = x / y$. Assume $|M(u)| \le A u / (\log u)^\alpha$ for all $u \ge u_0$,
+$|\rho(v)| \le B v / (\log v)^\beta$ for all $v \ge v_0$, and the explicit threshold conditions:
+$0.8 B \le A D^\beta (\log D) T^r$, $D / T^r < 1$, $y \ge \max(e^{20}, v_0)$,
+$z \ge \max(1600, u_0)$, $1/(2x) < 0.017 B / (\log y)^\beta$, and
+$2.5 A \le (\log z)^\alpha$. Then
+$$|N(x)| < \max\bigl(f(0), f(D / T^r)\bigr) \cdot
+  \frac{x}{(\log x)^{(\alpha\beta-1)/(\beta+1)}}.$$
 
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 5 and Lemma 6, eq. (4.1). -/
@@ -542,7 +530,8 @@ public theorem el_marraki_prop5 {α β A B D u0 v0 T x : ℝ}
 
 /-! ### Part 3: Proposition 7 (Stieltjes `N(x) → M(x)` upgrade) -/
 
--- Helper: `u ↦ (log u)^p / u^c` is antitone on `[exp T, ∞)` for `0 < p`, `0 < c`, `p ≤ c * T`.
+/-- For real $p > 0$, $c > 0$, and $T$ with $p \le c T$, the function
+$u \mapsto (\log u)^p / u^c$ is antitone on $[e^T, \infty)$. -/
 public lemma antitoneOn_log_rpow_div_rpow {p c T : ℝ} (hp : 0 < p) (hc : 0 < c) (hT : p ≤ c * T) :
     AntitoneOn (fun u : ℝ => (Real.log u) ^ p / u ^ c) (Set.Ici (Real.exp T)) := by
   have hT_pos : 0 < T := by nlinarith
@@ -1156,10 +1145,15 @@ private lemma monotoneOn_log_div_loglog_sq :
 set_option maxHeartbeats 400000 in
 -- Multi-term algebraic and real-power verification for Proposition 8.
 /-- **El Marraki's zero-free-region induction step for $|N(x)|$.** Let $M$, $N$, $\rho$ be as
-in `ElMarraki.Identities`. Given $\alpha \in \mathbb{N}$, $A, B > 0$, $R > 1$, $T \ge 2e^2$, and
-$x \ge e^T$, assuming $|M(u)| \le A u (\log \log u)^{2\alpha} / (\log u)^\alpha$ for $u \ge u_0$
-and $|\rho(v)| \le B v (\log v / R)^{1/4} / \exp(\sqrt{\log v / R})$ for $v \ge v_0$, together
-with the explicit threshold conditions at $y = \exp(R w^2)$, proves
+in `ElMarraki.Identities`. Let $\alpha \in \mathbb{N}$, $A, B > 0$, $R > 1$, and $x \ge e^T$.
+Put $s = \log\log x$, $w = (\alpha + 1) s - 2\alpha \log s$, $y = \exp(R w^2)$, and
+$z = x / y$. Assume $|M(u)| \le A u (\log\log u)^{2\alpha} / (\log u)^\alpha$ for all
+$u \ge u_0$, $|\rho(v)| \le B v (\log v / R)^{1/4} / \exp(\sqrt{\log v / R})$ for all
+$v \ge v_0$, and the explicit threshold conditions:
+$T \ge 2e^2$, $T \ge 4 R^2 (\alpha + 1)^4$,
+$T \ge (0.8 B \sqrt{\alpha + 1} / (A \log R))^{5/4}$, $y \ge \max(e^{20}, v_0)$,
+$z \ge \max(1600, u_0)$, $1/(2x) < 0.017 B \sqrt{w}\, e^{-w}$, and
+$2.5 A \le (\log z)^\alpha / (\log\log z)^{2\alpha}$. Then
 $$|N(x)| < \Bigl(2^{\alpha+1} A R (\alpha+1)^2 +
   \frac{6 B \sqrt{\alpha+1}}{\pi^2 (\log T)^{3/2}}\Bigr)
   \frac{x (\log \log x)^{2\alpha+2}}{(\log x)^\alpha}.$$

@@ -38,14 +38,18 @@ Proves the unconditional convolution identities and elementary partial-sum estim
 M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), 407–433:
 
-* `el_marraki_lemma3`: Hyperbola identity (3.4) linking $N(x) = \sum_{n \le x} \mu(n) \log n$,
-  $M(x) = \sum_{n \le x} \mu(n)$, and $\rho(x) = \psi(x) - \lfloor x \rfloor$.
+* `el_marraki_lemma3`: Hyperbola identity (3.4) linking
+  $N(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n) \log n$,
+  $M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$, and
+  $\rho(x) = \psi(x) - \max(0, \lfloor x \rfloor)$.
 * `el_marraki_eq35`: Partial-summation recovery identity (3.5) expressing $M(x)$ in terms of
   $N(x)$ and $\int_C^x \frac{N(u)}{u (\log u)^2}\,du$ for $1 < C \le x$.
-* `sum_abs_moebius_div_le`: El Marraki Lemma 1 (2.1),
-  $\sum_{n \le x} |\mu(n)| / n < (6 / \pi^2) \log x + 1.166$ for $x \ge 1600$.
-* `sum_abs_vonMangoldt_sub_one_div_le`: El Marraki equation (3.1),
-  $\sum_{k \le y} |\Lambda(k) - 1| / k < 2 \log y - 2 \log \log y$ for $y \ge e^{20}$.
+* `sum_abs_moebius_div_lt`: El Marraki Lemma 1 (2.1),
+  $\sum_{1 \le n \le \lfloor x \rfloor} |\mu(n)| / n < (6 / \pi^2) \log x + 1.166$
+  for $x \ge 1600$.
+* `sum_abs_vonMangoldt_sub_one_div_lt`: El Marraki equation (3.1),
+  $\sum_{1 \le k \le \lfloor y \rfloor} |\Lambda(k) - 1| / k < 2 \log y - 2 \log \log y$
+  for $y \ge e^{20}$.
 -/
 
 namespace MetaMathlibExt.ElMarraki
@@ -54,58 +58,36 @@ open scoped ArithmeticFunction.Moebius ArithmeticFunction.vonMangoldt
 open MeasureTheory
 
 /-- **Summatory Möbius (Mertens) function.** For a real number $x$,
-$M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$, where $\mu$ is the Möbius function. -/
+$M(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n)$, where $\mu$ is the Möbius function
+(empty sum, equal to $0$, for $x < 1$). -/
 @[expose] public noncomputable def M (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (μ n : ℝ)
 
 /-- **Logarithmically weighted Möbius summatory function.** For a real number $x$,
 $N(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n) \log n$, where $\mu$ is the Möbius
-function. -/
+function (empty sum, equal to $0$, for $x < 1$). -/
 @[expose] public noncomputable def N (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, (μ n : ℝ) * Real.log n
 
 /-- **Chebyshev prime-power remainder.** For a real number $x$,
-$\rho(x) = \psi(x) - \lfloor x \rfloor$, where $\psi(x) = \sum_{1 \le n \le \lfloor x \rfloor}
-\Lambda(n)$ is Chebyshev's second function (`Chebyshev.psi`). -/
+$\rho(x) = \psi(x) - \max(0, \lfloor x \rfloor)$ (using the natural-number floor
+$\lfloor x \rfloor_+$, so $\rho(x) = \psi(x) - \lfloor x \rfloor$ for $x \ge 0$ and
+$\rho(x) = 0$ for $x < 1$), where $\psi(x) = \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n)$
+is Chebyshev's second function (`Chebyshev.psi`). -/
 @[expose] public noncomputable def rho (x : ℝ) : ℝ :=
   Chebyshev.psi x - (⌊x⌋₊ : ℝ)
 
 /-- **Squarefree counting function.** For a real number $x$,
 $Q(x) = \sum_{1 \le n \le \lfloor x \rfloor} |\mu(n)|$, counting the squarefree positive
-integers at most $\lfloor x \rfloor$. -/
+integers at most $\lfloor x \rfloor$ (equal to $0$ for $x < 1$). -/
 @[expose] public noncomputable def Q (x : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)|
 
 private lemma abs_moebius_le_one (n : ℕ) : |(μ n : ℝ)| ≤ 1 := by
-  by_cases hsqf : Squarefree n
-  · rw [ArithmeticFunction.moebius_apply_of_squarefree hsqf]
-    push_cast
-    rw [abs_pow, abs_neg, abs_one, one_pow]
-  · have hμ0 : μ n = 0 := by unfold ArithmeticFunction.moebius; simp [hsqf]
-    simp [hμ0]
+  exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
 
-private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) := by
-  intro s _
-  have hpre : (fun u : ℝ => ⌊u⌋₊) ⁻¹' s = ⋃ n ∈ s, (fun u : ℝ => ⌊u⌋₊) ⁻¹' {n} := by
-    ext u; simp
-  rw [hpre]
-  refine MeasurableSet.biUnion (Set.to_countable s) fun n _ => ?_
-  rcases eq_or_ne n 0 with rfl | hn0
-  · have hset : (fun u : ℝ => ⌊u⌋₊) ⁻¹' {0} = Set.Iio 1 := by
-      ext u; simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_Iio, Nat.floor_eq_zero]
-    rw [hset]; exact measurableSet_Iio
-  · have hset : (fun u : ℝ => ⌊u⌋₊) ⁻¹' {n} = Set.Ico (n : ℝ) ((n + 1 : ℕ) : ℝ) := by
-      ext u; simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_Ico]
-      constructor
-      · intro h; subst h
-        have hu0 : 0 ≤ u := by
-          by_contra hlt; push Not at hlt
-          exact hn0 (Nat.floor_eq_zero.mpr (by linarith))
-        exact ⟨Nat.floor_le hu0, by push_cast; exact Nat.lt_floor_add_one u⟩
-      · rintro ⟨h1, h2⟩
-        have hu0 : 0 ≤ u := le_trans (Nat.cast_nonneg n) h1
-        exact (Nat.floor_eq_iff hu0).mpr ⟨h1, by push_cast at h2; exact h2⟩
-    rw [hset]; exact measurableSet_Ico
+private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) :=
+  Nat.measurable_floor
 
 /-! ### Part 1: Dirichlet convolution identity `μ * Λ = -(μ · log)` and Hyperbola Lemma 3 -/
 
@@ -332,11 +314,11 @@ private lemma psi_eq_sum_Icc_one (t : ℝ) :
 /-- **El Marraki's hyperbola identity for the logarithmically weighted Möbius sum.** Let
 $M(u) = \sum_{1 \le n \le \lfloor u \rfloor} \mu(n)$ (`M`),
 $N(x) = \sum_{1 \le n \le \lfloor x \rfloor} \mu(n) \log n$ (`N`), and
-$\rho(v) = \psi(v) - \lfloor v \rfloor$ (`rho`), where $\mu$ is the Möbius function and $\Lambda$
-is the von Mangoldt function. For every real $x \ge 1$ and $y > 0$,
-$$-N(x) - 1 = \sum_{k \le y} (\Lambda(k) - 1) M(x/k) + \sum_{n \le x/y} \mu(n) \rho(x/n)
-  - M(x/y)\rho(y) - \sum_{n \le x/y} \mu(n)(\lfloor x/n \rfloor - \lfloor y \rfloor)
-  - \lfloor y \rfloor M(x/y).$$
+$\rho(v) = \psi(v) - \max(0, \lfloor v \rfloor)$ (`rho`, equal to $\psi(v) - \lfloor v \rfloor$
+for $v \ge 0$), where $\mu$ is the Möbius function and $\Lambda$ is the von Mangoldt function.
+For every real $x \ge 1$ and $y > 0$,
+$$-N(x) - 1 = \sum_{1 \le k \le \lfloor y \rfloor} (\Lambda(k) - 1) M(x/k) +
+  \sum_{1 \le j \le \lfloor x/y \rfloor} \mu(j) \rho(x/j) - \rho(y) M(x/y).$$
 
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Lemma 3, eq. (3.4). -/
@@ -1136,7 +1118,7 @@ $$\sum_{1 \le n \le \lfloor x \rfloor} \frac{|\mu(n)|}{n} < \frac{6}{\pi^2} \log
 
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Lemma 1, eq. (2.1). -/
-public theorem sum_abs_moebius_div_le {x : ℝ} (hx : 1600 ≤ x) :
+public theorem sum_abs_moebius_div_lt {x : ℝ} (hx : 1600 ≤ x) :
     ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, |(μ n : ℝ)| / n < (6 / Real.pi ^ 2) * Real.log x + 1.166 := by
   have hC0 : (0 : ℝ) < 1600 := by norm_num
   have hderiv : ∀ u ∈ Set.Icc (1600 : ℝ) x,
@@ -1760,7 +1742,7 @@ $$\sum_{1 \le k \le \lfloor y \rfloor} \frac{|\Lambda(k) - 1|}{k} < 2 \log y - 2
 
 Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majorations asymptotiques
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), eq. (3.1). -/
-public theorem sum_abs_vonMangoldt_sub_one_div_le {y : ℝ} (hy : Real.exp 20 ≤ y) :
+public theorem sum_abs_vonMangoldt_sub_one_div_lt {y : ℝ} (hy : Real.exp 20 ≤ y) :
     ∑ k ∈ Finset.Icc 1 ⌊y⌋₊, |Λ k - 1| / k < 2 * Real.log y - 2 * Real.log (Real.log y) := by
   have he1 : 2.7182818283 < Real.exp 1 := Real.exp_one_gt_d9
   have hexp9_gt : 8100 < Real.exp 9 := by
