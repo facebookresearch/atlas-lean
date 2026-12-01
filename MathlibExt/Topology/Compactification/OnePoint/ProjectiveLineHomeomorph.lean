@@ -81,7 +81,8 @@ private theorem tendsto_inv_nhds_zero :
   · refine tendsto_pure_left.2 fun s hs => ?_
     simpa using mem_of_mem_nhds hs
 
-/-- The map `OnePoint 𝕜 → ℙ 𝕜 (𝕜²)`, `t ↦ [t : 1]`, `∞ ↦ [1 : 0]`, is continuous. -/
+/-- For a proper nontrivially normed field `𝕜`, the map `OnePoint 𝕜 → ℙ 𝕜 (𝕜²)`, `t ↦ [t : 1]`,
+`∞ ↦ [1 : 0]`, is continuous. -/
 theorem continuous_equivProjectivization : Continuous (equivProjectivization 𝕜) := by
   have hcoe : Continuous fun t : 𝕜 => Projectivization.mk 𝕜 ![t, 1] (by simp) :=
     Projectivization.continuous_mk (by fun_prop) _
@@ -103,7 +104,8 @@ theorem continuous_equivProjectivization : Continuous (equivProjectivization �
     rw [continuousAt_coe]
     exact hcoe.continuousAt
 
-/-- The map `ℙ 𝕜 (𝕜²) → OnePoint 𝕜`, `[v₀ : v₁] ↦ v₀ / v₁` (`∞` if `v₁ = 0`), is continuous. -/
+/-- For a proper nontrivially normed field `𝕜`, the map `ℙ 𝕜 (𝕜²) → OnePoint 𝕜`,
+`[v₀ : v₁] ↦ v₀ / v₁` (`∞` if `v₁ = 0`), is continuous. -/
 theorem continuous_equivProjectivization_symm : Continuous (equivProjectivization 𝕜).symm := by
   rw [Projectivization.continuous_iff]
   set h : {v : Fin 2 → 𝕜 // v ≠ 0} → OnePoint 𝕜 := fun u =>
