@@ -4,7 +4,7 @@ Left Bousfield localization inverts a specified set of maps by testing against l
 
 ## Depends on
 
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Diagram model structures and realization](diagram-models-realization.md)
 
 ## Expansion
@@ -19,7 +19,7 @@ Retain the following mathematical requirements and their distinct source hypothe
 
 - **14.4** Include stability criteria using closure under derived shifts.
 
-- **14.5** Derive accessibility and recognition inputs from conventional sufficient hypotheses so consumers can instantiate the existing localization constructor.
+- **14.5** Derive accessibility and recognition conditions from conventional sufficient hypotheses, and construct the corresponding localized model structure.
 
 ## Source-specific criteria
 
@@ -53,7 +53,7 @@ Let C be an ordinary stable model category and assume L_S C exists. Derived loop
 
 ### Related source criteria
 
-- See [Functorial factorization and replacement](functorial-replacements.md#source-specific-criteria).
+- See [Weak preservation, replacement choices and accessibility](functorial-replacements.md#source-specific-criteria).
 - See [Stable models for general T-spectra](stable-spectrum-models.md#source-specific-criteria).
 
 ## References

@@ -4,9 +4,11 @@ Let C be a closed symmetric monoidal model category and T a cofibrant stabilizin
 
 ## Depends on
 
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Diagram model structures and realization](diagram-models-realization.md)
 - [Enriched and monoidal left Bousfield localization](left-bousfield-localization.md)
+- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
+- [Simplicial set](../../simplicial-homotopy-theory/simplicial-set.md)
 
 ## Expansion
 
@@ -16,7 +18,7 @@ Retain the following mathematical requirements and their distinct source hypothe
 
 - **1.2** Include evaluation/free adjunctions and extensionality for morphisms.
 
-- **1.3** For the existing symmetric carrier, construct and use the commutative sphere Day monoid `S(T)` and its module presentation.
+- **1.3** For symmetric T-spectra, construct and use the commutative sphere Day monoid `S(T)` and its module presentation.
 
 - **1.4** construct the actual stable model structures under explicit hypotheses; identify cofibrations, weak equivalences, and fibrations.
 
@@ -40,7 +42,7 @@ Let V be a pointed cofibrantly generated closed symmetric monoidal model categor
 
 ### Stable model existence from cellular hypotheses
 
-Let V be a pointed left proper cellular closed symmetric monoidal model category and T cofibrant. Use the original projective sequential and symmetric T-spectrum level models, their actual free/evaluation adjunctions and generating domains/codomains. Construct stable models by localization at the actual free maps F(n+1)(T tensor QA) to F(n)(QA), for every generating domain or codomain A and its original cofibrant approximation QA; retain the symmetric block actions. Prove the existence hypotheses for this localization from these conventional cellular inputs. Cofibrations are unchanged, weak equivalences are the derived local maps, and fibrant objects are level-fibrant spectra whose original adjoint bonding maps to internal Hom(T,-) are weak equivalences. Identify the level-to-stable Quillen adjunction, free stabilization maps and full original factorization/replacement data. The target localization record and its model laws are outputs.
+Let V be a pointed left proper cellular closed symmetric monoidal model category and T cofibrant. Use the original projective sequential and symmetric T-spectrum level models, their actual free/evaluation adjunctions and generating domains/codomains. Construct stable models by localization at the actual free maps F(n+1)(T tensor QA) to F(n)(QA), for every generating domain or codomain A and its original cofibrant approximation QA; retain the symmetric block actions. Prove the existence hypotheses for this localization from these conventional cellular inputs. Cofibrations are unchanged, weak equivalences are the derived local maps, and fibrant objects are level-fibrant spectra whose original adjoint bonding maps to internal Hom(T,-) are weak equivalences. Identify the level-to-stable Quillen adjunction, free stabilization maps and full original factorization/replacement data. The stated hypotheses imply the localized model structure and its model-category axioms.
 
 ### Coordinate inversion and degree shifts
 
@@ -58,11 +60,11 @@ Let V be a pointed left proper closed symmetric monoidal model category and T co
 
 ### Cellularity of the original free level generators
 
-Let V be a pointed left proper cellular closed symmetric monoidal model category and T cofibrant. Retain the original cellular generating families, their compact/small domains and codomains, and the actual common-rank source-Hom conditions used by the constructed T-spectrum level models. Prove the cellular source conditions for those same sequential and symmetric level models: the actual free generating sources satisfy the required compactness and smallness on their original cell chains, the original cofibrations satisfy the cellular effective-monomorphism condition, and the models are left proper. Preserve the original free/evaluation maps, ordinal shapes and colimit cocones. Target cellularity is a conclusion.
+Let V be a pointed left proper cellular closed symmetric monoidal model category and T cofibrant. Retain the original cellular generating families, their compact/small domains and codomains, and the actual common-rank source-Hom conditions used by the constructed T-spectrum level models. Prove the cellular source conditions for those same sequential and symmetric level models: the actual free generating sources satisfy the required compactness and smallness on their original cell chains, the original cofibrations satisfy the cellular effective-monomorphism condition, and the models are left proper. Preserve the original free/evaluation maps, ordinal shapes and colimit cocones. These properties give cellularity of the projective level models.
 
 ### The original free stabilization/Omega dictionary
 
-Let V and T satisfy the original pointed left proper cellular T-spectrum source hypotheses, with the constructed projective level models and their actual free/evaluation adjunctions. For every original generating domain or codomain A and its original cofibrant approximation QA, construct the small family of actual maps F(n+1)(T tensor QA) to F(n)(QA), retaining all symmetric block actions. Prove that an original level-fibrant spectrum is local for this same family exactly when each original adjoint bonding map to internal Hom(T,-) is a base weak equivalence. Retain all original degrees, generator endpoints, replacements and mapping comparisons. No stable model or Omega/local-fibrant dictionary is an input.
+Let V and T satisfy the original pointed left proper cellular T-spectrum source hypotheses, with the constructed projective level models and their actual free/evaluation adjunctions. For every original generating domain or codomain A and its original cofibrant approximation QA, construct the small family of actual maps F(n+1)(T tensor QA) to F(n)(QA), retaining all symmetric block actions. Prove that an original level-fibrant spectrum is local for this same family exactly when each original adjoint bonding map to internal Hom(T,-) is a base weak equivalence. Retain all original degrees, generator endpoints, replacements and mapping comparisons. The localization existence theorem and this equivalence characterize the stable model and its fibrant objects.
 
 ### All higher native stabilization families
 

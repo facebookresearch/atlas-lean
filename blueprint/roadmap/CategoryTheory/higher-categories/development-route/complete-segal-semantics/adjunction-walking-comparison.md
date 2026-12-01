@@ -4,8 +4,12 @@ In a strict 2-category, an adjunction specified by its adjoints, unit, counit an
 
 ## Depends on
 
-- [Bicategorical adjunctions, mates and monads](../bicategorical-adjunctions-monads.md)
 - [Enriched categories and full functor mapping objects](../../../enriched-categories/development-route/enriched-functor-mapping.md)
+- [Adjunction in a bicategory](../bicategorical-prerequisites/adjunctions.md)
+- [Strict bicategory](../bicategorical-prerequisites/strict-bicategories.md)
+- [Simplicial set](../../../../Topology/simplicial-homotopy-theory/simplicial-set.md)
+- [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-complex.md)
+- [Quasicategory](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
 
 ## Expansion
 

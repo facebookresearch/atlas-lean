@@ -7,6 +7,7 @@ For admissible algebra objects, develop left modules, right modules and bimodule
 - [Closed symmetric monoidal stable structure](stable-monoidal-structure.md)
 - [Transfer to operadic algebras and modules](algebra-module-transfer.md)
 - [Replacement preserving algebraic structure](structured-replacements.md)
+- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion
 
@@ -44,7 +45,7 @@ Hovey Proposition 4.3.1 then gives the complete derived adjunction of two variab
 
 ### Derived associativity and regular units
 
-For three composable bimodules, prove the two middle-scalar tensor criteria. The two intermediate tensor outputs are cofibrant, so their actual Q counits give weak tensor comparisons. The original associator between the un-replaced intermediate tensors then induces the derived associator. This is the Q-counit construction in the proof of Hovey Theorem 4.3.2, applied to the distinct bimodule categories. The source and intermediate replacement choices remain part of the comparisons.
+For three composable bimodules, prove the two middle-scalar tensor criteria. The two intermediate tensor objects are cofibrant, so their actual Q counits give weak tensor comparisons. The original associator between the un-replaced intermediate tensors then induces the derived associator. This is the Q-counit construction in the proof of Hovey Theorem 4.3.2, applied to the distinct bimodule categories. The source and intermediate replacement choices remain part of the comparisons.
 
 The regular (A,A)-bimodule A is the ordinary relative unit. It need not be cofibrant over A tensor A-opposite. For the derived unit, use the actual replacement Q(A) -> A and prove both of its tensor whiskerings weak on cofibrant bimodules before composing with the original unitors. Hovey Definition 4.2.6 states these two replacement-unit conditions, and Theorem 4.3.2 explains the resulting unit maps. A cofibrant ambient unit together with underlying cofibrancy of A is one sufficient route through the one-sided modules. The actual free-generator and colimit/retract calculation must show that forgetting a cofibrant bimodule to either one-sided module preserves cofibrancy; the regular one-sided module is free on the cofibrant ambient unit. The one-sided tensor Quillen law then applies to the actual forgotten Q(A) -> A map between cofibrant one-sided endpoints. This proves the replacement-unit maps without requiring A to be a cofibrant diagonal bimodule. Otherwise an actual flatness/replacement-unit producer is required.
 

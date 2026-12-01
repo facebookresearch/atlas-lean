@@ -5,10 +5,14 @@ Develop algebraic tricategories with objects, one-, two- and three-cells. Retain
 ## Depends on
 
 - [Biequivalence and bicategory strictification](biequivalence-strictification.md)
-- [Bicategories and their two-cell composition](bicategories-and-two-cells.md)
-- [Pseudofunctors, transformations and modifications](pseudofunctors-transformations.md)
-- [Bicategorical adjunctions, mates and monads](bicategorical-adjunctions-monads.md)
+- [Bicategory](bicategories-and-two-cells.md)
+- [Pseudofunctor](pseudofunctors-transformations.md)
 - [Strict higher categories and groupoids by dimension](strict-higher-categories-groupoids.md)
+- [Adjunction in a bicategory](bicategorical-prerequisites/adjunctions.md)
+- [Adjoint equivalence in a bicategory](bicategorical-prerequisites/adjoint-equivalences.md)
+- [Strong transformation between pseudofunctors](bicategorical-prerequisites/transformations/strong-between-pseudo.md)
+- [Modifications of strong transformations between pseudofunctors](bicategorical-prerequisites/transformations/modifications-pseudo-strong.md)
+- [Bicategory of pseudofunctors and strong transformations](bicategorical-prerequisites/transformations/pseudo-bicategory.md)
 
 ## Expansion
 
@@ -90,7 +94,7 @@ Develop algebraic tricategories with objects, one-, two- and three-cells. Retain
 11. The full singleton trihomomorphism and its triequivalence, as in Gurski’s thesis Theorem 10.3.5 (the same version, pp. 128–129).
 12. The strict comparison of choices, identity on zero-, one- and two-cells and compatible with evaluation.
 13. The conditional strictification theorem from an explicitly given two-locally faithful map into a Gray-category.
-14. Unconditional strictification using the map constructed by the cubical Yoneda route, with no caller-supplied faithfulness or final coherence premise.
+14. Strictification for every tricategory using the two-locally faithful map constructed by the cubical Yoneda route.
 
 ### Object-bijective Gray coherence
 
@@ -104,7 +108,7 @@ Develop algebraic tricategories with objects, one-, two- and three-cells. Retain
 
 ### Tricategory endpoints and separation examples
 
-1. The full universe-polymorphic tricategory of bicategories, pseudofunctors, strong transformations and modifications, with the right-first convention compared explicitly to the default one.
+1. The tricategory of bicategories, pseudofunctors, strong transformations and modifications with independently chosen object, one-cell and two-cell universes, with the right-first composition convention compared explicitly to the left-first one.
 2. For every algebraic tricategory T, a Gray-category Gr(T), actual evaluation and singleton trihomomorphisms, and both triequivalence proofs.
 3. A weak quasi-inverse to every triequivalence and the resulting symmetric equivalence relation on tricategories.
 4. A bicharacter delooping that is not triequivalent to the tricategory underlying any strict three-category, in either direction.

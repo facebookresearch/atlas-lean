@@ -4,7 +4,7 @@ For suitable small indexing categories, construct projective, injective and Reed
 
 ## Depends on
 
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 
 ## Expansion
 
@@ -28,7 +28,7 @@ For a small ordinary index J and a cofibrantly generated model category C permit
 
 ### Original Reedy latching and matching corners
 
-Let J be a small Reedy category with its actual degree function, direct/inverse subcategories and unique factorization, and let C be an actual model category with the needed diagram limits and colimits. Construct its Reedy model on J-diagrams with objectwise weak equivalences, latching-corner cofibrations and matching-corner fibrations. Retain all caller latching/matching cones, original maps, functorial factors and comparison naturalities. For enriched or generalized Reedy variants state their extra equivariance and freeness hypotheses separately.
+Let J be a small Reedy category with its actual degree function, direct/inverse subcategories and unique factorization, and let C be an actual model category with the needed diagram limits and colimits. Construct its Reedy model on J-diagrams with objectwise weak equivalences, latching-corner cofibrations and matching-corner fibrations. Retain the chosen latching and matching cones, their maps, functorial factors and comparison naturalities. For enriched or generalized Reedy variants state their extra equivariance and freeness hypotheses separately.
 
 ### Reedy realization and actual bar cofibrancy
 

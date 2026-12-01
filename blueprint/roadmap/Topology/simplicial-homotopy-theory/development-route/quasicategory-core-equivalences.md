@@ -5,6 +5,9 @@ For a quasicategory C, define its maximal Kan core as the simplicial subset whos
 ## Depends on
 
 - [Simplicial categories and coherent nerve presentations](simplicial-category-presentations.md)
+- [Quasicategory](../quasi-category.md)
+- [Kan complex](../kan-complex.md)
+- [Simplicial set](../simplicial-set.md)
 
 ## Expansion
 

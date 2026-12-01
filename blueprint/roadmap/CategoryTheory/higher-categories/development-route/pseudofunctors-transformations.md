@@ -1,18 +1,7 @@
-# Pseudofunctors, transformations and modifications
+# Pseudofunctor
 
-Develop lax, oplax and pseudofunctors between bicategories, with their unit and composition constraints and their naturality, associativity and unit laws. Include lax and pseudonatural transformations, modifications, whiskering and composition, retaining the hom-categories of transformations and modifications.
-
-## Depends on
-
-- [Bicategories and their two-cell composition](bicategories-and-two-cells.md)
-
-## Expansion
-
-1. Lax/oplax/pseudo variance and the actual constraint maps.
-2. Transformations and modifications, with composition and whiskering.
-3. Functor bicategories and the coherence of transformation composition.
+For bicategories B and C, a pseudofunctor F assigns objects and one-cells and a functor on each hom-category. It has specified isomorphisms F(1_a) ≅ 1_(F a) and F(f ≫ g) ≅ F(f) ≫ F(g). Its action on two-cells preserves vertical composition and identities; it preserves both whiskerings, associators and unitors through these comparison isomorphisms.
 
 ## References
 
-- Jean Bénabou, *Introduction to bicategories*, Lecture Notes in Mathematics 47, Springer, 1967.
-- Tom Leinster, *Higher Operads, Higher Categories*, Cambridge University Press, 2004, Definitions 1.5.8, 1.5.10 and 1.5.12 and the functor-bicategory construction in Section 1.5.
+- [CategoryTheory.Pseudofunctor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Bicategory/Functor/Pseudofunctor.lean#L56 "CategoryTheory.Pseudofunctor"), Mathlib v4.36.0.

@@ -5,7 +5,7 @@ Let C be a complete and cocomplete closed symmetric monoidal model category with
 ## Depends on
 
 - [Stable models for general T-spectra](stable-spectrum-models.md)
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Closed symmetric monoidal stable structure](stable-monoidal-structure.md)
 
 ## Expansion
@@ -20,7 +20,7 @@ Retain the following mathematical requirements and their distinct source hypothe
 
 - **7.4** State clearly when the theorem produces a full model structure and when it produces a semi-model structure.
 
-- **7.5** Provide producers of the source-smallness and cell-closure inputs for the intended spectrum models, alongside the existing conditional transfer machinery.
+- **7.5** Derive source-smallness and cell-closure conditions for the intended spectrum models and use them in the transfer theorem.
 
 ## Source-specific criteria
 

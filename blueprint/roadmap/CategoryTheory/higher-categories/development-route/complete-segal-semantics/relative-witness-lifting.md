@@ -11,7 +11,7 @@ Establish the witness-shape presentations, their cofibrations and this record in
 - [Minimal Γ-operations for object duality](gamma-object-duality.md)
 - [Actual adjunctions and walking-adjunction comparisons](adjunction-walking-comparison.md)
 - [Recursive full dualizability on actual cells](recursive-full-dualizability.md)
-- [Functorial factorization and replacement](../../../../Topology/homotopical-algebra/model-category-development/functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](../../../../Topology/homotopical-algebra/model-category-development/functorial-replacements.md)
 - [Diagram model structures and realization](../../../../Topology/homotopical-algebra/model-category-development/diagram-models-realization.md)
 
 ## Expansion

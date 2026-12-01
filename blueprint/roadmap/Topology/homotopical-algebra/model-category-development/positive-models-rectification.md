@@ -8,6 +8,7 @@ Positive stable model structures on symmetric R-spectra support transferred mode
 - [Closed symmetric monoidal stable structure](stable-monoidal-structure.md)
 - [Transfer to operadic algebras and modules](algebra-module-transfer.md)
 - [A concrete E-infinity operad and algebra model](concrete-e-infinity.md)
+- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion
 
@@ -60,7 +61,7 @@ where evaluation forgets both the R-module structure and the symmetric-group act
 \qquad m\geq0.
 \]
 
-Both the ordinary and positive versions of Definition 3.1.6 use this entire family, including \(\xi_0^R\). Replacing \(Q_{\mathcal C}R_m\) by a projective equivariant replacement of the existing \(\Sigma_m\)-action changes the source family; such a replacement is not this definition. Remark 3.1.8 explains that the displayed ordinary adjoint computes the derived adjoint for positive degrees \(m\geq1\). That observation does not delete \(\xi_0^R\).
+Both the ordinary and positive versions of Definition 3.1.6 use this entire family, including \(\xi_0^R\). Replacing \(Q_{\mathcal C}R_m\) by a projective equivariant replacement of the given \(\Sigma_m\)-action changes the source family; such a replacement is not this definition. Remark 3.1.8 explains that the displayed ordinary adjoint computes the derived adjoint for positive degrees \(m\geq1\). That observation does not delete \(\xi_0^R\).
 
 Define \(\mathrm{Mod}_R^{s}\) and \(\mathrm{Mod}_R^{s,+}\) by **symmetric monoidal** left Bousfield localization at these maps. By §2.1, the underlying localization uses the monoidal saturation: cofibrant replacements of the arrows \(\xi_m^R\) tensored with cofibrant R-modules. In the tractable case, one may tensor with the domains and codomains of the chosen generating cofibrations with cofibrant sources. Use the corresponding positive generators for the positive model. A plain localization at the displayed maps without this monoidal saturation is not the definition used in Theorems 3.2.1, 4.1 or 4.6.
 

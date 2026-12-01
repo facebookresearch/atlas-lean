@@ -5,9 +5,10 @@ Compare sequential, symmetric and other spectrum presentations by Quillen adjunc
 ## Depends on
 
 - [Stable models for general T-spectra](stable-spectrum-models.md)
-- [Functorial factorization and replacement](functorial-replacements.md)
+- [Weak preservation, replacement choices and accessibility](functorial-replacements.md)
 - [Derived mapping objects and stable invariants](derived-mappings.md)
 - [Closed symmetric monoidal stable structure](stable-monoidal-structure.md)
+- [Quillen equivalence](../quillen-equivalences-and-their-recognition/is-quillen-equivalence.md)
 
 ## Expansion
 
