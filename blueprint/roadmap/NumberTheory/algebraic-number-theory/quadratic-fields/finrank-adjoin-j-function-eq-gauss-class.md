@@ -29,4 +29,3 @@ $x^2 + ny^2$*, 2nd ed., Wiley (2013), Theorems 2.8 and 7.7).
 ## Sources
 
 - Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in $\mathbb{C}^n$*, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, [§2·1, pp. 612–613](https://doi.org/10.1017/S0305004125101825): the discriminant of a singular modulus is defined on p. 612, and the degree formula is stated on p. 613.
-- David A. Cox, *Primes of the form* $x^2 + ny^2$*: Fermat, class field theory, and complex multiplication*, 3rd ed., AMS Chelsea Publishing, Providence, RI, 2022, Theorem 11.1 and Proposition 13.2, as cited by Fowler (§2·1, p. 613) for the integrality and irreducibility of the class equation behind the degree formula.

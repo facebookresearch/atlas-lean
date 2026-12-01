@@ -58,6 +58,3 @@ Each page states its result precisely, with its locator in those notes.
   $j$-invariants of the curves with complex multiplication by $\mathcal{O}$, which are the tori
   $\mathbb{C}/\mathfrak{b}$ for proper $\mathcal{O}$-ideals $\mathfrak{b}$), Theorem 20.12 (integer
   coefficients) with its proof, and Corollary 20.13 (integrality of $j$).
-- David A. Cox, *Primes of the form* $x^2 + ny^2$*: Fermat, class field theory, and complex multiplication*, 3rd ed., AMS Chelsea Publishing, Providence, RI, 2022, Theorem 11.1 and Proposition 13.2, as cited by Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in* $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, [§2·1, p. 613](https://doi.org/10.1017/S0305004125101825), for
-  $H_\Delta(z) = \prod_{i=1}^{n} (z - x_i) \in \mathbb{Z}[z]$, the product over all the distinct singular
-  moduli $x_1, \ldots, x_n$ of discriminant $\Delta$.

@@ -33,9 +33,3 @@ $K$, so $H_{\mathcal{O}}$ is irreducible over $\mathbb{Q}$ too.
 
 - Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT OpenCourseWare, Fall 2025, [Lecture 21](https://ocw.mit.edu/courses/18-783-elliptic-curves-fall-2025/mit18_783_f25_lec21.pdf), Corollary 21.2 (irreducibility over $K$, and
   $\mathrm{Gal}(K(j(E))/K) \simeq C(\mathcal{O})$) and its proof.
-- David A. Cox, *Primes of the form* $x^2 + ny^2$*: Fermat, class field theory, and complex multiplication*, 3rd ed., AMS Chelsea Publishing, Providence, RI, 2022, Theorem 11.1 and Proposition 13.2, as cited by Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in* $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, [§2·1, p. 613](https://doi.org/10.1017/S0305004125101825), for $H_\Delta \in \mathbb{Z}[z]$
-  irreducible over $\mathbb{Q}$ and over $\mathbb{Q}(\sqrt{\Delta})$, from which Fowler deduces
-  $[\mathbb{Q}(x) : \mathbb{Q}] = [\mathbb{Q}(\sqrt{\Delta}, x) : \mathbb{Q}(\sqrt{\Delta})] = h(\Delta)$ for a
-  singular modulus $x$ of discriminant $\Delta$.
-- David A. Cox, *Primes of the form* $x^2 + ny^2$, Wiley, New York, 1989, Proposition 13.2, as cited by Yuri Bilu, Florian Luca and Amalia Pizarro-Madariaga, *Rational products of singular moduli*, J. Number Theory 158 (2016), 397–410, [arXiv:1410.1806](https://arxiv.org/abs/1410.1806), proof of Proposition 2.5 (numbered as in the arXiv
-  version), for the set of conjugates of $j(\tau)$ being $\{j(\mathcal{A}) : \mathcal{A} \in \mathrm{Cl}(\mathcal{O})\}$.

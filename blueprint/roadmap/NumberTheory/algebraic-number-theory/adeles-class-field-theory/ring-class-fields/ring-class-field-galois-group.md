@@ -68,13 +68,3 @@ Each page states its result precisely, with its locator in those notes.
   Multiplication) and Corollary 21.2. Sutherland's $\Psi$ sends $\sigma$ to the class $\alpha_\sigma$ with
   $j(E)^\sigma = \alpha_\sigma j(E)$, and $[\mathfrak{c}]$ acts by $j(\mathfrak{b}) \mapsto
   j(\mathfrak{c}^{-1}\mathfrak{b})$ (§20.3), which gives the formula above.
-- David A. Cox, *Primes of the form* $x^2 + ny^2$*: Fermat, class field theory, and complex multiplication*, 3rd ed., AMS Chelsea Publishing, Providence, RI, 2022, Lemma 9.3 and Theorem 11.1, as cited by Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in* $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, [§2·1, p. 613](https://doi.org/10.1017/S0305004125101825), for
-  $\mathbb{Q}(\sqrt{\Delta}, x)$ being Galois over $\mathbb{Q}(\sqrt{\Delta})$ and over $\mathbb{Q}$, with
-  $\mathrm{Gal}(\mathbb{Q}(\sqrt{\Delta}, x)/\mathbb{Q}(\sqrt{\Delta})) \cong \mathrm{cl}(\Delta)$, for a singular
-  modulus $x$ of discriminant $\Delta$.
-- David A. Cox, *Primes of the form* $x^2 + ny^2$, Wiley, New York, 1989, Corollary 11.37, as cited by David Cox, John McKay and Peter Stevenhagen, *Principal moduli and class fields*, Bull. London Math. Soc. 36 (2004), 3–12, [arXiv:math/0311202](https://arxiv.org/abs/math/0311202), §1, for the same action in a special case: $\sigma_\beta(j(\tau_\alpha)) = j(\tau_\gamma)$ (they state it
-  for every $f \in \mathbb{Q}(j)$ with $f(\tau_\alpha)$ finite, here $f = j$) when the lattices $I_\alpha = [\tau_\alpha, 1]$,
-  $I_\beta$, $I_\gamma$ attached to elliptic elements $\alpha, \beta, \gamma$ of order 2 of
-  $\Gamma_0(n)^\dagger \setminus \Gamma_0(n)$ have the same order and $[I_\alpha I_\beta^{-1}] = [I_\gamma]$,
-  where $\sigma_\beta$ corresponds to $[I_\beta]$ under the Artin isomorphism from $C(\mathcal{O})$ onto
-  the Galois group of their ring class field, defined through class field theory.
