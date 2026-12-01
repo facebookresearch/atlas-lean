@@ -9,3 +9,4 @@ This page records the statement as a proposition. Its resolution: [Cancellation 
 ## Sources
 
 - AimPL: Sarnak's conjecture, Section 5, Problem 5.1.
+- A. P. Mangerel, On a Goldbach-type problem for the Liouville function, Int. Math. Res. Not. IMRN 2024, doi:10.1093/imrn/rnae149, Theorem 1.2.
