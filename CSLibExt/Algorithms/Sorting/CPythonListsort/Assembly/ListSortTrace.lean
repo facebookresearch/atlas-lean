@@ -57,9 +57,11 @@ theorem listSortInitialReverseTraced_keyed (state : MergeState κ ν)
       sortsliceReverseTraced? true state.data 0 inputSize := by
   simp [listSortInitialReverseTraced?, hMode]
 
-/-- In keyed mode, the initial reverse executes the complete keys phase before
-the complete synchronized-values phase; both phases start from the same paired
-snapshot, matching the representation abstraction used by the model. -/
+/-- In values mode (`state.a.hasValues = true`), if the traced keys phase of the
+reverse over `[0, inputSize)` returns some result `keyResult`, the trace of the
+initial reverse is the complete keys-phase trace followed by the complete
+values-phase trace.  Both phases are traced from the same paired snapshot
+`state.data`, matching the representation abstraction used by the model. -/
 theorem listSortInitialReverseTraced_trace_keyed (state : MergeState κ ν)
     (inputSize : Nat) (hMode : state.a.hasValues = true)
     (keyResult : ReverseSliceResult κ ν)
@@ -313,11 +315,17 @@ def listSortAfterExtensionTraced?
       else
         failFromFoundNewRunTraced? found reverse inputSize
 
-/-- On the successful post-extension path, the actual scan trace places the
-formed-run observation after every policy event emitted by `found_new_run` and
-before every event emitted by the recursive continuation.  The event retains
-the natural-run length and adaptive-minrun target separately from the physical
-run length that was pushed. -/
+/-- Policy-event stream of the post-extension continuation on its successful
+path.  Hypotheses: the extension result is `(state, runLength, false)` (no
+fuel exhaustion during extension), `runLength ≠ 0` and
+`runLength ≤ remaining`, the traced `found_new_run` returns `found`, and
+`found` has return code `0` and is not fuel-exhausted.  Conclusion: the
+continuation's policy events are those of `found_new_run`, then one formed-run
+observation for the run `[lo, lo + runLength)` with depth after the push
+`found.state.pending.size + 1`, then the policy events of `next` on the pushed
+state.  The observation retains the natural-run length and adaptive-minrun
+target separately from the physical run length that was pushed.  Only the
+policy-event stream is described; other trace streams are not ordered here. -/
 theorem listSortAfterExtensionTraced_policyEvents_of_success
     (next : MergeState κ ν → Nat → Nat →
       TraceResult (ListSortImplResult κ ν))
@@ -384,9 +392,15 @@ def listSortAfterCount? (next : MergeState κ ν → Nat → Nat →
       listSortAfterExtension? next lo remaining reverse inputSize
         (state, runLength, false)
 
-/-- Traced continuation after `count_run`; a short run delegates directly to
-the genuine traced `binarysort` before entering the exported post-extension
-continuation. -/
+/-- Traced continuation after `count_run`, the twin of `listSortAfterCount?`.
+If the count reports fuel exhaustion, it runs the cleanup with return code
+`-1` and the exhaustion flag.  If the counted length is `0` or exceeds
+`remaining`, it fails.  Otherwise it advances the minrun state with
+`minrun_next`; if the run length is signed-less-than the new minrun, it runs
+the traced `binarysort` to extend the run to `force` elements and, only if
+that call returns a result, enters `listSortAfterExtensionTraced?` with the
+extended run and binarysort's exhaustion flag.  A run that is not shorter
+than the minrun enters `listSortAfterExtensionTraced?` unchanged. -/
 def listSortAfterCountTraced?
     (next : MergeState κ ν → Nat → Nat →
       TraceResult (ListSortImplResult κ ν))
@@ -416,8 +430,12 @@ def listSortAfterCountTraced?
         (state, runLength, false)
 
 /-- The traced run-discovery loop.  Its recursive shape and branch order mirror
-`listSortScan?`; every local trace is composed at the point where the matching
-C helper runs. -/
+`listSortScan?`.  The traces of the modeled C helpers (`count_run`,
+`binarysort`, `found_new_run`, `merge_force_collapse`) and of the common
+`succeed`/`fail` cleanup are composed where those operations run;
+`minrun_next` is evaluated untraced.  The formed-run observation recorded with
+each pushed run, the fuel argument and the fuel-exhaustion marking are
+model-only instrumentation with no C counterpart. -/
 def listSortScanTraced? :
     Nat → MergeState κ ν → Nat → Nat → Bool → Nat →
       TraceResult (ListSortImplResult κ ν)
@@ -474,8 +492,10 @@ def listSortImplTraced? (lt : BoolComparator κ) (reverse hasKeyfunc : Bool)
   else
     TraceResult.failure
 
-/-- Every source-admitted raw top-level execution begins with exactly the
-snapshot of the state returned by `initialMergeState`.  The theorem is stated
+/-- If `input.entries.size ≤ PY_LIST_MAX`, then for any comparator, reverse flag
+and key-function flag, the first merge-memory event of the traced top-level
+execution `listSortImplTraced?` is the snapshot of the state returned by
+`initialMergeState`.  The theorem is stated
 as a head equality so later lifecycle proofs need not unfold any scan branch. -/
 theorem listSortImplTraced_initial_event_head
     (lt : BoolComparator κ) (reverse hasKeyfunc : Bool)
@@ -523,8 +543,12 @@ theorem erase_finishListSortTraced (state : MergeState κ ν) (reverse : Bool)
   · rw [ite_eq_right hreverse, ite_eq_right hreverse]
     simp [TraceResult.pure, TraceResult.erase]
 
-/-- The initial two-phase physical reverse forgets to the paired-snapshot
-semantic reverse used by the raw transcription. -/
+/-- For every state and input size, erasing the trace of the initial traced
+reverse gives `sortsliceReverse? state.data 0 inputSize`, the paired-snapshot
+semantic reverse used by the raw transcription.  The traced reverse follows
+the state's values mode: keys phase then values phase when
+`state.a.hasValues = true`, a single phase otherwise; success is not
+assumed. -/
 @[simp]
 theorem erase_listSortInitialReverseTraced (state : MergeState κ ν)
     (inputSize : Nat) :

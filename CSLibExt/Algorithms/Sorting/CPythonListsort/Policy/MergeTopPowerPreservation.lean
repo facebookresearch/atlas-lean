@@ -26,9 +26,16 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
-/-- Three consecutive pending-run records inherit the complete boundary-power
-geometry theorem.  The hypotheses deliberately expose the ordinary-natural
-layout facts that callers obtain from `PendingLayout`. -/
+/-- Boundary-power geometry for three consecutive pending runs `left`, `middle`,
+`right`.  Hypotheses: `listlen` is nonnegative and at most `PY_LIST_MAX`,
+`basekeys ≤ left.base`, the runs are adjacent (`left.endIndex = middle.base`,
+`middle.endIndex = right.base`), all three lengths are positive, and
+`right.endIndex ≤ basekeys + listlen`.  Conclusion: the two boundary powers
+`pLM` and `pMR` differ; if `pLM < pMR`, merging `middle` with `right` leaves the
+power of `left`'s boundary equal to `pLM`; if `pMR < pLM`, merging `left` with
+`middle` leaves the power of the boundary with `right` equal to `pMR`.  The
+hypotheses are the natural-number layout facts callers obtain from
+`PendingLayout`. -/
 theorem pendingBoundaryPower_geometry
     (basekeys : Nat) (listlen : PySSize)
     (left middle right : PendingRun)
@@ -212,8 +219,11 @@ theorem IncreasingPendingPowers.power_lt_last
   exact increasingPowers_lt_last_aux runs last powers p hmap hstrict hlastPower
     run hrun q hrunPower
 
-/-- If only the last boundary changes, exact labels on the untouched prefix
-can be transported by supplying that one new boundary equality. -/
+/-- Replacing the top two runs `left`, `right` by their merge
+`{ left with len := left.len + right.len }` preserves exact boundary powers: if
+`ExactBoundaryPowers` holds for `before ++ [previous, left, right]` and
+`previous.power` is the boundary power of `previous` with the merged run, then
+`ExactBoundaryPowers` holds for `before ++ [previous, merged]`. -/
 theorem ExactBoundaryPowers.replace_last_boundary
     {basekeys : Nat} {listlen : PySSize}
     {before : List PendingRun} {previous left right : PendingRun}
@@ -264,8 +274,19 @@ theorem PendingRunsCover.last_end_eq
       simp only [List.cons_append, PendingRunsCover] at h
       exact ih h.2.2.2.2
 
-/-- A top merge taken under the strict PowerSort guard preserves both the
-steady-state powered prefix and the fixed prospective boundary power. -/
+/-- A successful top merge taken under the strict PowerSort guard preserves the
+powered prefix and the prospective boundary power of the new run.
+Hypotheses: `state.listlen ≤ PY_LIST_MAX`; `PendingLayout state scanned` and
+`PoweredPrefix state`; the pending stack is `before ++ [left, right]`; the new
+run `newRun` starts at `basekeys + scanned`, has a nonnegative and positive
+length, fits (`scanned + newRun.len ≤ listlen`) and is not on the stack;
+`left.power = some pInternal` with `pInternal` the boundary power of `left` and
+`right`; `q` is the boundary power of `right` and `newRun` and `q < pInternal`;
+and `mergeAt?` at index `size - 2` returns `result` with return code `0` and no
+fuel exhaustion.  Conclusion: the new stack is `before ++ [merged]` with
+`merged.power = some pInternal`, `PendingLayout result.state scanned` and
+`PoweredPrefix result.state` hold, and `q` is the boundary power of `merged`
+and `newRun` in the result state. -/
 theorem mergeTop_preserves_poweredPrefix
     (state : MergeState κ ν) (scanned : Nat)
     (before : List PendingRun) (left right newRun : PendingRun)

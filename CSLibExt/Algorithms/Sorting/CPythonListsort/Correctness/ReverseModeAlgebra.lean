@@ -99,8 +99,9 @@ theorem Sorted.reverse_swapped
   rw [Sorted, Array.toList_reverse, List.pairwise_reverse]
   simpa [Sorted, swappedComparator] using h
 
-/-- Inside the admitted origin interval, mirroring strictly reverses origin
-order. -/
+/-- If `earlier < later` and `later < size`, then
+`mirrorOrigin size later < mirrorOrigin size earlier`: on origins below `size`,
+mirroring strictly reverses origin order. -/
 theorem mirrorOrigin_lt_mirrorOrigin
     {size earlier later : Nat} (hearlier : earlier < later)
     (hlater : later < size) :
@@ -117,9 +118,11 @@ theorem mirrorOrigin_lt_mirrorOrigin_iff
     mirrorOrigin_of_lt size right hright]
   omega
 
-/-- A sequence with descending origins inside each comparator-equivalence
-class.  This is the natural intermediate stability contract after origin
-mirroring but before CPython's final whole-array reversal. -/
+/-- `output` is a permutation of `canonical` (`output.Perm canonical`), and any
+two occurrences of `output` whose values are equivalent under `lt` appear with
+descending origins: the earlier one has the larger origin.  This is the
+intermediate stability contract after origin mirroring but before CPython's
+final whole-array reversal. -/
 def ReverseStableOccurrencePermutation (lt : BoolComparator α)
     (canonical output : List (Occurrence α)) : Prop :=
   output.Perm canonical ∧
@@ -147,8 +150,11 @@ theorem reverse
 
 end ReverseStableOccurrencePermutation
 
-/-- Mirroring every in-range origin changes ordinary occurrence stability into
-reverse occurrence stability, without changing the sequence order. -/
+/-- If `output` is a `StableOccurrencePermutation lt` of `canonical` and every
+origin in `canonical` is below `size`, then mirroring every origin with
+`mirrorOccurrence size` in both sequences gives a
+`ReverseStableOccurrencePermutation lt` of the mirrored canonical sequence.  The
+sequence order is unchanged. -/
 theorem StableOccurrencePermutation.mirror
     {lt : BoolComparator α} {size : Nat}
     {canonical output : List (Occurrence α)}
@@ -171,8 +177,11 @@ theorem StableOccurrencePermutation.mirror
         (hCanonicalOrigins later (h.1.mem_iff.mp hlater))
     exact hmirrored.map (mirrorOccurrence size) (fun _ _ relation => relation)
 
-/-- Mirroring carried origins is invisible to sortedness; reversing the
-mirrored array therefore yields sortedness for the swapped value comparator. -/
+/-- If an occurrence array is sorted by the value comparator
+`occurrenceComparator lt`, then for any `size`, mirroring its origins with
+`mirrorOccurrence size` and reversing the array gives an array sorted by
+`occurrenceComparator (swappedComparator lt)`.  Mirroring is invisible to
+sortedness because the comparator reads only values. -/
 theorem Sorted.mirror_reverse_swapped
     {lt : BoolComparator α} {size : Nat}
     {entries : Array (Occurrence α)}
@@ -396,8 +405,12 @@ theorem stable_reversedSource_mirror
     exact hperm.trans (tagOccurrences xs).toList.reverse_perm
   · exact hmirrored.2
 
-/-- CPython's final whole-array reversal turns the mirrored intermediate
-result into an ordinary stable result for the requested swapped comparator. -/
+/-- If `output` is a `StableOccurrencePermutation lt` of the tagged reversed
+input `(tagOccurrences xs.reverse).toList`, then mirroring its origins with
+`mirrorOccurrence xs.size` and reversing the sequence gives a
+`StableOccurrencePermutation (swappedComparator lt)` of the tagged original input
+`(tagOccurrences xs).toList`.  This models CPython's final whole-array reversal
+in reverse mode. -/
 theorem stable_reversedSource_mirror_reverse
     {lt : BoolComparator α} {xs : Array α}
     {output : List (Occurrence α)}
@@ -408,8 +421,11 @@ theorem stable_reversedSource_mirror_reverse
       (output.map (mirrorOccurrence xs.size)).reverse := by
   exact (stable_reversedSource_mirror h).reverse
 
-/-- Mirroring every carried origin and then reversing the sequence turns
-forward occurrence stability into stability for the swapped comparator.
+/-- If `output` is a `StableOccurrencePermutation lt` of `canonical`, every
+origin in `canonical` is below `size`, and `canonicalFinal` equals the mirrored
+and reversed canonical sequence `(canonical.map (mirrorOccurrence size)).reverse`,
+then mirroring every origin of `output` and reversing the sequence gives a
+`StableOccurrencePermutation (swappedComparator lt)` of `canonicalFinal`.
 
 `canonicalFinal` names the desired original canonical sequence.  Reverse-mode
 assembly supplies its equality with the mirrored/reversed canonical sequence

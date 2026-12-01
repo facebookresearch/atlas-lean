@@ -88,8 +88,10 @@ private theorem ofNat64_toNat_of_lt {x : Nat} (hx : x < 2 ^ 64) :
     (BitVec.ofNat 64 x).toNat = x := by
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hx]
 
-/-- The exact power at an internal node is below the logarithmic inverse-size
-bound for every positive leaf in that node's span. -/
+/-- If the internal node `.merge power left right` satisfies
+`PowerValid listBase listLength base`, then for every length `leafLength` with
+`0 < leafLength ≤ left.totalLength + right.totalLength` (the node's span),
+`power < logb 2 (listLength.toNat / leafLength) + 2` over the reals. -/
 theorem PowerValid.nodePower_lt_logb
     {listBase base : Nat} {listLength : PySSize}
     {power : Nat} {left right : MergeTree}
@@ -309,7 +311,11 @@ theorem PowerMergePlanValid.mergeCost_le_entropy_add_two_of_profile
       simpa [MergePlan.leavesWithDepth] using
         hvalid.1.leaf_depth_bound hvalid.2
 
-/-- Source-order form of the same bound, `M ≤ H₂ · n + 2n`. -/
+/-- If `PowerMergePlanValid listBase listLength plan` holds, then
+`M ≤ H₂ · n + 2n`, where `M = plan.mergeCost`, `n = listLength.toNat` and
+`H₂ = hvalid.runProfile.entropy` is the base-two entropy of the plan's
+run-length fractions.  This is `PowerMergePlanValid.mergeCost_le_entropy_add_two`
+with the product written in the other order. -/
 theorem PowerMergePlanValid.mergeCost_le_entropy_mul_add_two
     {listBase : Nat} {listLength : PySSize} {plan : MergePlan}
     (hvalid : PowerMergePlanValid listBase listLength plan) :

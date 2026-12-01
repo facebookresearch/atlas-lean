@@ -44,9 +44,10 @@ theorem mergeAt_bindOptionAcross_some {α : Type w} {β : Type x}
     (value : α) (next : α → Option β) :
     bindOptionAcross (some value) next = next value := rfl
 
-/-- Observable result of `merge_at`.  Fuel exhaustion comes only from a
-bounded nested gallop or merge transcription and is kept separate from the C
-return code. -/
+/-- Observable result of `merge_at`: the state after the call, C's return code,
+and `fuelExhausted`, which records fuel exhaustion reported by the nested
+trimming gallops or the nested `merge_lo`/`merge_hi` transcription.  The flag is
+kept separate from the C return code. -/
 structure MergeAtResult (κ : Type u) (ν : Type v) where
   state : MergeState κ ν
   returnCode : Int
@@ -133,10 +134,13 @@ structure MergeAtCall (κ : Type u) (ν : Type v) where
   trimA : GallopResult
   trimB : GallopResult
 
-/-- The observable continuation selected after `merge_at` has updated the
-pending stack and completed both trimming gallops.  Keeping the two merge
-continuations explicit makes the exact state and request at the subsequent
-`merge_getmem` call available to assembly proofs. -/
+/-- The continuation selected by `prepareMergeAt?` after it has updated the
+pending stack.  `finished` carries the `merge_at` result when preparation ends
+during trimming (a trimming gallop exhausts its fuel, or a trimmed run is
+empty); only `mergeLo` and `mergeHi` follow both trimming gallops, and they
+carry the merge request.  Keeping the two merge continuations explicit makes
+the exact state and request at the subsequent `merge_getmem` call available to
+assembly proofs. -/
 inductive MergeAtPreparation (κ : Type u) (ν : Type v) where
   | finished (result : MergeAtResult κ ν)
   | mergeLo (call : MergeAtCall κ ν)
@@ -306,8 +310,14 @@ set_option linter.flexible false in
 set_option maxHeartbeats 5000000 in
 -- The proof follows every nested option, early-return, and dispatch branch.
 set_option maxRecDepth 10000 in
-/-- A real `merge_lo` continuation exported by `prepareMergeAt?` carries the
-exact pre-call frame, monotone gallop trimming, and the source branch test. -/
+/-- If `prepareMergeAt? pre i` returns the `merge_lo` continuation `call`, then
+`MergeAtCallsiteEvidence pre i call` holds and `call.na ≤ call.nb` (the branch
+test selecting `merge_lo`).  The evidence records: the runs selected at `i` and
+`i + 1`, `ssa` and `ssb`, the unchanged frame fields of `pre` and the merged
+pending stack, the reads of the first B and last A entries, the two trimming
+gallops (`trimA` from `gallopRight?`, `trimB` from `gallopLeft?`), the
+remainders `na = left.len - trimA.index` and `nb = trimB.index`, and
+`0 < na`, `0 < nb`. -/
 theorem prepareMergeAt_lo_callsite_of_eq_some
     (pre : MergeState κ ν) (i : Nat) (call : MergeAtCall κ ν)
     (h : prepareMergeAt? pre i = some (.mergeLo call)) :

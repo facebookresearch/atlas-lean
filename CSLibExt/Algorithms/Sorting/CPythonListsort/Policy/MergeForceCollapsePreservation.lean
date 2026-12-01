@@ -128,9 +128,11 @@ private theorem mergeForceCollapseLoop_preserves_pendingLayout
         rcases List.length_eq_one_iff.mp hlength with ⟨run, hruns⟩
         exact ⟨rfl, rfl, rfl, hlayout, run, hruns⟩
 
-/-- A successful, non-fuel-exhausted execution of the transcribed
-`merge_force_collapse` preserves the original structural frame and pending
-layout and leaves exactly one run covering the same scanned prefix.
+/-- If the pending stack is nonempty, `PendingLayout state scanned` holds, and
+the transcribed `merge_force_collapse` returns `result` with return code `0`
+and no fuel exhaustion, then `result.state` keeps `listlen`, `basekeys` and the
+data size, satisfies `PendingLayout result.state scanned`, and has exactly one
+pending run, which starts at `basekeys` and ends at `basekeys + scanned`.
 
 This theorem is conditional policy preservation, not termination or safety;
 it assumes no comparator law. -/

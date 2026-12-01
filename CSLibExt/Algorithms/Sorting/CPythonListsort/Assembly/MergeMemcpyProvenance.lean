@@ -131,8 +131,13 @@ every reachable declaration in the `CPythonListsort` namespace.  The tagged
 call-site audit treats the five classified bulk wrappers as boundaries.  A
 second raw-primitive audit traverses through the four memcpy wrappers and
 permits exactly one direct `SortSlice.memmove?` reference: the implementation
-of `mergeDataMemmove?`.  Thus adding, deleting, duplicating, retagging, or
-bypassing an actual evaluator call site makes this module fail to compile.
+of `mergeDataMemmove?`.  Thus, within the declarations reachable from
+`mergeLo?` and `mergeHi?`, adding, deleting, duplicating, moving to another
+owner, or retagging an application of one of the five classified bulk
+wrappers, passing a nonliteral tag, or referencing raw `SortSlice.memmove?`
+outside `mergeDataMemmove?` makes this module fail to compile.  The audit does
+not detect bulk moves written without these wrappers or the raw primitive (for
+example, direct loops of one-cell copies).
 -/
 
 open Lean Elab Command

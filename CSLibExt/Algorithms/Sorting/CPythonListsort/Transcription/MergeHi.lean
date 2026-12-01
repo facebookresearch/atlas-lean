@@ -22,8 +22,11 @@ machine.  Modeled assertion or bounds failures return `none`.  Exhaustion of
 the explicit loop or of a nested gallop is instead observable through
 `fuelExhausted`, while rejection by `merge_getmem` retains C's `-1` result.
 
-Equality selects B while filling backward, leaving the equal A entry before it
-in final forward order.  Galloping retains C's `na == 0` and `nb == 0` branches
+In the ordinary loop, each step copies A's entry backward when the comparator
+reports B's key less than A's (`key_compare` on B's key and A's key returns
+true), and copies B's entry otherwise.  For a comparator that is false on equal
+keys, equal keys therefore select B, the choice that keeps the equal A entry
+earlier in forward order.  Galloping retains C's `na == 0` and `nb == 0` branches
 for inconsistent but total comparators, including the `na - k` and `nb - k`
 conversions from insertion indices to backward block lengths.
 
@@ -208,7 +211,11 @@ def mergeHiMemcpyDataToTemp?
       let state ← mergeHiCopyDataToTemp? state dst src
       mergeHiMemcpyDataToTemp? site hDirection count state (dst + 1) (src + 1)
 
-/-- Forward bulk copy from temporary storage to distinct main data.  No raw
+/-- Forward bulk copy of `count` entries from temporary storage to the distinct
+main data, one cell at a time with `mergeHiCopyTempToData?`; it returns `none`
+if any one-cell copy fails.  The caller supplies a call-site tag `site` with a
+proof `hDirection` that its backings are a main destination and a temporary
+source (the gallop or final temporary-to-main copy of `merge_hi`).  No raw
 recursive temp-to-data memcpy helper exists below this tagged interface.  The
 one-cell primitive is hardwired temporary-to-data and also models ordinary
 `sortslice_copy`. -/
@@ -316,8 +323,10 @@ def MergeHiTempPrefixInitialized (storage : TempStorage κ ν)
     (count : Nat) : Prop :=
   MergeHiTempRangeInitialized storage 0 count
 
-/-- The pinned initial `sortslice_memcpy` initializes the entire temporary
-prefix that subsequent straight and galloping reads may inspect. -/
+/-- If the initial main-to-temporary copy (the pinned initial
+`sortslice_memcpy`, `mergeHiMemcpyDataToTemp? .initialDataToTemp rfl count state
+0 src`) returns `some state'`, then every temporary cell in `[0, count)` of
+`state'.a` reads an initialized entry (`MergeHiTempPrefixInitialized`). -/
 theorem mergeHiInitialDataToTemp_prefixInitialized
     (count : Nat) (state state' : MergeState κ ν) (src : Int)
     (hcopy : mergeHiMemcpyDataToTemp? .initialDataToTemp rfl count state 0 src =
@@ -938,10 +947,15 @@ theorem mergeHiLoop_straight_copyB_equation
   rw [mergeHiLoop?]
   simp [hactive, hmoreB, hright, hleft, iflt, hcompare]
 
-/-- Stable-equality specialization of the B-copy equation: when equal keys do
-not compare less than themselves, backward merging selects B, increments B's
-streak, and resets A's streak.  This leaves the equal A entry earlier in final
-forward order. -/
+/-- Equal-keys specialization of the straight-phase B-copy step equation.
+Hypotheses: both runs are nonempty (`na ≠ 0`, `nb ≠ 0`), `nb ≠ 1`, the
+temporary read at `ssb` returns `right`, the main read at `ssa` returns `left`,
+`right.key = left.key`, and `key_compare left.key left.key = false`.  Then one
+straight step (with fuel `fuel + 1`) copies B's entry backward, increments B's
+streak, resets A's streak, decrements `nb`, switches to galloping (raising
+`minGallop` by one) when the new B streak is not signed-less-than `minGallop`
+(`mergeHiCountAtLeast`), and continues with `fuel`.
+The final forward order is not stated here. -/
 theorem mergeHiLoop_straight_equal_keys_equation
     (fuel : Nat) (cursor : MergeHiCursor κ ν) (aCount bCount : Nat)
     (right left : SortSliceEntry κ ν)

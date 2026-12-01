@@ -18,8 +18,9 @@ set_option autoImplicit true
 
 The C structure mixes pointers, signed machine words, an active prefix of a
 fixed-size stack, and temporary storage whose slots may be uninitialized. The
-model keeps those observable distinctions while replacing pointers by indices
-into one shared `SortSlice` store.
+model keeps those observable distinctions while replacing pointers into the
+list by indices into one shared main `SortSlice` (`data`); pending-run bases
+index that main slice.  The temporary merge buffer (`a`) is a separate store.
 -/
 
 namespace CPythonListsort
@@ -70,8 +71,11 @@ def MergeMemcpyBackings.Distinct (backings : MergeMemcpyBackings) : Prop :=
 /-- Temporary merge storage. The outer `Option` represents an allocated slot
 whose C contents have not yet been initialized; an entry's own optional value
 represents the independent `a.values == NULL` choice. The raw structure admits
-arbitrary field combinations; `TempStorageInv` in the adjacent support module
-characterizes the representation states reachable from `merge_init`. -/
+arbitrary field combinations.  `TempStorageInv` in the adjacent support module
+states representation conditions on cells, backing, mode and `alloced` that
+reachable states are meant to satisfy (`mergeInitTemp_inv` proves them for the
+storage built by `merge_init`); it does not characterize the reachable
+states. -/
 structure TempStorage (κ : Type u) (ν : Type v) where
   cells : Array (Option (SortSliceEntry κ ν))
   backing : TempBacking

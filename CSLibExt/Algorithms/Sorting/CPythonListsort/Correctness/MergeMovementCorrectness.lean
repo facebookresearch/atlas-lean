@@ -1316,8 +1316,14 @@ theorem mergeHiInitialDataToTemp_materialized_source_of_eq_some
       (mergeHiTempRead_ofNat state'.a i).symm
     _ = state.data.read? (src + Int.ofNat i) := by simpa using hcopied
 
-/-- Relative to a materialized temporary prefix, a successful `merge_hi`
-temporary-to-main block copy writes the exact selected temporary subrange. -/
+/-- Hypotheses: the `merge_hi` temporary-to-main block copy of `count` entries
+from `tempSrc` to `dst` returns `some state'`; the first `tempCount` temporary
+cells of `state.a` are initialized and materialize as the slice `materialized`
+(`initializedTempPrefix?`); `0 ≤ tempSrc`; and
+`tempSrc.toNat + count ≤ tempCount`, so `[tempSrc, tempSrc + count)` lies inside
+the materialized prefix.  Conclusion: `materialized` has size `tempCount`, and
+for each `i < count` the main read of `state'` at `dst + i` equals entry
+`tempSrc.toNat + i` of `materialized`. -/
 theorem mergeHiMemcpyTempToData_materialized_source_of_eq_some
     (site : MergeHiMemcpyCallsite)
     (hDirection : site.backings =
