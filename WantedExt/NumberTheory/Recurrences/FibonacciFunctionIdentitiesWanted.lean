@@ -160,30 +160,6 @@ public theorem_wanted gibonacci_candido_derivative_identity
         G (k + 2) ^ 2 * (G k * (G (k + 1) + G (k - 1)) +
           G (k + 1) * (G (k + 2) + G k) - G (k + 2) * (G (k + 3) + G (k + 1))) = 0
 
-/-- **Companion of Melham's sum-of-squares identity for gibonacci sequences.** Let
-$G : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$, satisfy $G_{j+2} = G_{j+1} + G_j$ for
-every integer $j$, and let $F_m$ be the Fibonacci numbers. Then for every natural number $n$ and
-every integer $k$ (the sums below are empty when $n = 0$),
-$$
-6 \Bigl(\sum_{j=0}^{2n-1} G_{j+k}^2\Bigr)
-\Bigl(\sum_{j=0}^{2n-1} G_{j+k} (G_{j+k+1} + G_{j+k-1})\Bigr) =
-F_{2n}^2 \bigl(G_{k+n-2}^3 (G_{k+n-1} + G_{k+n-3}) + 4 G_{k+n-1}^3 (G_{k+n} + G_{k+n-2}) +
-4 G_{k+n}^3 (G_{k+n+1} + G_{k+n-1}) + G_{k+n+1}^3 (G_{k+n+2} + G_{k+n})\bigr).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 8
-(`jis-2024-24.6.2-prop-8`). -/
-public theorem_wanted gibonacci_sum_sq_mul_sum_lucas_like
-    (G : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (n : ℕ) (k : ℤ) :
-    6 * (∑ j ∈ Finset.range (2 * n), G (j + k) ^ 2) *
-        (∑ j ∈ Finset.range (2 * n), G (j + k) * (G (j + k + 1) + G (j + k - 1))) =
-      (Nat.fib (2 * n) : ℝ) ^ 2 *
-        (G (k + n - 2) ^ 3 * (G (k + n - 1) + G (k + n - 3)) +
-          4 * G (k + n - 1) ^ 3 * (G (k + n) + G (k + n - 2)) +
-          4 * G (k + n) ^ 3 * (G (k + n + 1) + G (k + n - 1)) +
-          G (k + n + 1) ^ 3 * (G (k + n + 2) + G (k + n)))
-
 
 /-- **Alternating Fibonacci and Lucas sums from the Gelin–Cesàro identity.** Let $F_m$ and $L_m$
 denote the Fibonacci and Lucas numbers. For every natural number $n$,
@@ -399,24 +375,6 @@ public theorem_wanted gibonacci_gelin_cesaro_two_sequence
         2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 0 * (H (r + 2) + H r) +
         2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 1 * (H (r + 1) + H (r - 1))
 
-/-- **Lucas-weighted identity for two gibonacci sequences.** Let $F_m$ be the Fibonacci numbers
-extended to all integers $m$ ($F_0 = 0$, $F_1 = 1$, $F_{m+2} = F_{m+1} + F_m$) and
-$L_m = F_{m-1} + F_{m+1}$ the Lucas numbers, and let $G, H \colon \mathbb{Z} \to \mathbb{R}$
-satisfy $G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$. Then for
-all integers $r$, $s$, $t$,
-$$L_r (G_0 H_{s+t-1} + G_1 H_{s+t}) - (-1)^r G_{s-r} (H_{t+1} + H_{t-1})
-= H_{r+t} (G_{s+1} + G_{s-1}).$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 44
-(`jis-2024-24.6.2-prop-44`). -/
-public theorem_wanted lucas_mul_gibonacci_seed_sub_eq
-    (L : ℤ → ℝ) (hL : ∀ m : ℤ, L m = Int.fib (m - 1) + Int.fib (m + 1))
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (r s t : ℤ) :
-    L r * (G 0 * H (s + t - 1) + G 1 * H (s + t)) -
-        (-1 : ℝ) ^ r * G (s - r) * (H (t + 1) + H (t - 1)) =
-      H (r + t) * (G (s + 1) + G (s - 1))
 
 /-- **Two-sequence Catalan-type identity for gibonacci sequences.** Let $F_m$ be the Fibonacci
 numbers, extended to all integers $m$ by $F_{m+2} = F_{m+1} + F_m$, and let $G$ and $H$ be
