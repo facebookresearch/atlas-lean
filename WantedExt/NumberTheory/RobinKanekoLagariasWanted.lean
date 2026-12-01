@@ -297,7 +297,6 @@ public theorem_wanted exists_bound_mul_prod_sq_lt_exp_eulerMascheroni_mul_log_lo
           log (log ((primorial (Nat.nth Nat.Prime k) : ℝ) / Nat.nth Nat.Prime (j - 1)))
 
 
-
 end
 
 end MetaMathlibExt
