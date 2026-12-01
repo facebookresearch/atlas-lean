@@ -14,7 +14,7 @@ for every $T > 0$. It is the $L^2(D_T)$ limit, as the cell size $h \to 0$, of a 
 
 $$\min\Big\{\rho(0), \frac{r_-}{d_+}\Big\} \le \rho_h(t) \le \max\Big\{\rho(0), \frac{r_+}{d_-}\Big\}, \qquad t \ge 0.$$
 
-An implicit time discretisation with step $\Delta t < 1/(r_+ + d_+\bar\rho + d_+\bar\rho^2)$, where $\bar\rho$ is the upper mass bound, also has a unique non-negative solution converging as $\Delta t \to 0$.
+An implicit time discretisation of the finite-volume system with step $\Delta t < 1/\big(\sqrt{r_+ + d_+\bar\rho} + \sqrt{d_+\bar\rho}\big)^2$ (Eq. (41)), where $\bar\rho = \max\{\rho_h(0), r_+/d_-\}$ is the upper mass bound, also has a unique non-negative solution, and for each fixed $h$ its piecewise-constant interpolants converge strongly in $(L^2(0,T))^N$, $N$ the number of cells, to the solution of the semi-discrete scheme (16)–(17) as $\Delta t \to 0$ (Theorem 15).
 
 ## Expansion
 

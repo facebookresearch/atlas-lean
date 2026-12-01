@@ -8,17 +8,23 @@ $f$ is negative on $(1/3, 1)$ and decreases monotonically.
 
 **Theorem 1.** As $N \to \infty$, $\ln P(\text{error}) \sim f(p)\, N$.
 
-**Theorem 3 (finite-$N$ bounds).** For every $N$, $\ln P(\text{error})$ is bounded below and above by $f$-type expressions $-2c'\ln c' - (1-2c')\ln(1-2c') + c'\ln p + (1-c')\ln\frac{1-p}{2}$ times $N$, with explicit $O(\ln N)$ and $O(1/N)$ corrections from a bounded Stirling formula, where $c'$ is the nearest number to $c$ with $c'N$ an integer.
+**Theorem 3 (finite-$N$ bounds).** Under the conditions of Theorem 1, write $\phi(x) = -2x\ln x - (1-2x)\ln(1-2x) + x\ln p + (1-x)\ln\frac{1-p}{2}$ (so $f(p) = \phi(c)$), and let $c'$ be the nearest number to $c$ with $c'N$ an integer. For every $N$,
+
+$$\ln P(\text{error}) \ge \phi(c')\,N - \ln N - \ln\bigl(4\pi c'(1-2c')^{1/2}\bigr) - \frac{2-3c'}{12c'(1-2c')}\,\frac1N + \frac{1}{12N+1},$$
+
+$$\ln P(\text{error}) \le \max_x \Bigl\{\phi(x)\,N + \ln\frac{N+1}{3} - \ln\bigl(2\pi x(1-2x)^{1/2}\bigr) + \frac{1}{12N} - \frac{2}{12xN+1} + \frac{1}{12(1-2x)N+1}\Bigr\}.$$
+
+The proof uses a bounded version of Stirling's formula.
 
 **Theorem 6 (sample complexity under the multispecies coalescent).** If the internal branch of the species tree has length $l$ coalescent units, then $p = 1 - \tfrac23 e^{-l}$, and the minimum number of gene trees for ASTRAL to return the correct species tree with probability at least $1 - \epsilon$ satisfies, as $\epsilon \to 0$,
 
 $$N \sim g(l) \ln \epsilon, \qquad g(l) = \frac{1}{f\big(1 - \tfrac23 e^{-l}\big)}, \qquad g(l) \sim -\tfrac43\, l^{-2} \ \ (l \to 0).$$
 
-**Theorem 5 (many taxa).** For a species tree $S$ on $n$ taxa and a positively correlated gene evolution process (the multispecies coalescent is one), $\ln P(\text{error}) \sim \alpha N$ with
+**Theorem 5 (many taxa).** Let $S$ be a species tree on $n$ taxa, and assume that for every species quartet the gene evolution process gives the correct topology with probability $> 1/3$ and the two incorrect topologies with equal probability (as in the Setting; true under the multispecies coalescent). Assume also that the process is **positively correlated**: for every internal branch $x$ of $S$, dividing the leaves into clades $A_x, B_x, C_x, D_x$, and any two species quartets $(a_1,b_1,c_1,d_1)$ and $(a_2,b_2,c_2,d_2)$ with one species from each clade, $P[\mathcal E_1 \cap \mathcal E_2] \ge P[\mathcal E_1]\,P[\mathcal E_2]$, where $\mathcal E_i$ is the event that the gene tree restricted to quartet $i$ has topology $((a_i,b_i),(c_i,d_i))$, and likewise for the other two corresponding topologies. The multispecies coalescent is positively correlated. Then $\ln P(\text{error}) \sim \alpha N$ with
 
 $$\max_x f(p_x)\, |A_x||B_x||C_x||D_x| \le \alpha \le f(p_{\min}),$$
 
-where $x$ ranges over internal branches of $S$, $A_x, B_x, C_x, D_x$ are the four clades around $x$, $p_x$ is the correct-topology probability attached to $x$ in the paper's Equation (2), and $p_{\min}$ is the smallest correct-topology probability over all species quartets.
+where $x$ ranges over internal branches of $S$, $p_x = \max_{a \in A_x,\, b \in B_x,\, c \in C_x,\, d \in D_x} P(\text{correct topology for quartet } (a,b,c,d))$ (the paper's Equation (2)), and $p_{\min}$ is the smallest correct-topology probability over all species quartets.
 
 ## Expansion
 

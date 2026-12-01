@@ -28,7 +28,7 @@ At steady state the scaled net fluxes of an M-network must all be equal, since t
 
 ## Proof depends on
 
-- [LaSalle's invariance principle](../../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
+- [LaSalle's invariance principle](../../../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
 
 ## Sources
 

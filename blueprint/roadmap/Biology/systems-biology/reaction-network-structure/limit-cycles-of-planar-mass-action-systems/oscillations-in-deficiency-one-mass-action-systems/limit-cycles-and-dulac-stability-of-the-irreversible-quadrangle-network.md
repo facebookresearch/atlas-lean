@@ -19,16 +19,16 @@ The deficiency-one theorem gives uniqueness and nondegeneracy of the equilibrium
 
 $$\frac{\operatorname{div}(hf, hg)}{h} = \sum_{i=1}^4 (\alpha - a_i)(a_i - a_{i+1})\kappa_i x^{a_i - 1}y^{b_i} + \sum_{i=1}^4 (\beta - b_i)(b_i - b_{i+1})\kappa_i x^{a_i}y^{b_i - 1},$$
 
-and the ordering conditions are exactly those under which $\alpha, \beta$ can be chosen to make every coefficient nonpositive and some negative. Irreversible chains of three reactions and three separate reactions, which have deficiency one but fall outside the deficiency-one theorem, can likewise have centers (via reversibility $\dot x = f(x,y)$, $\dot y = -f(y,x)$), homoclinic loops, and up to four limit cycles.
+and the ordering conditions are exactly those under which $\alpha, \beta$ can be chosen to make every coefficient nonpositive and some negative. Irreversible chains of three reactions, which are still covered by the deficiency-one theorem, can have three limit cycles around an unstable equilibrium (Proposition 3, Corollary 1), reversible centers (Proposition 4) and, for suitable exponents, a bounded region of closed orbits enclosed by a homoclinic orbit (Proposition 5). Three separate irreversible reactions typically have deficiency one but are not covered by the deficiency-one theorem; they can have reversible centers (Proposition 6) and Liénard centers (Proposition 7), while four limit cycles there are only conjectured, on numerical evidence about the focal values (Section 5.1).
 
 ## Depends on
 
-- [Weakly reversible reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
+- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 
 ## Proof depends on
 
-- [Poincaré–Bendixson theorem](../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/poincare-bendixson.md)
+- [Poincaré–Bendixson theorem](../../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/poincare-bendixson.md)
 
 ## Sources
 
-- B. Boros, J. Hofbauer, "Oscillations in planar deficiency-one mass-action systems", Journal of Dynamics and Differential Equations (2024), Section 2 (Definitions 1–4, Theorems 1–3), Section 3 (quadrangle: Sections 3.1–3.3, Proposition 1) and Sections 4–5 (Propositions 4–7), <https://doi.org/10.1007/s10884-021-10051-z>, PMCID PMC10901957.
+- B. Boros, J. Hofbauer, "Oscillations in planar deficiency-one mass-action systems", Journal of Dynamics and Differential Equations (2024), Section 2 (Definitions 1–4, Theorems 1–3), Section 3 (quadrangle: Sections 3.1–3.3, Proposition 1) and Sections 4–5 (Propositions 2–7, Corollary 1), <https://doi.org/10.1007/s10884-021-10051-z>, PMCID PMC10901957.

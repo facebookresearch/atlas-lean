@@ -38,7 +38,7 @@ hyperflows, which do not give sums of KL divergences of uniform sign.
 
 ## Depends on
 
-- [Horn–Jackson inequality](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-nonpos.md)
+- [Horn–Jackson inequality](../../complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-nonpos.md)
 
 ## Expansion
 

@@ -19,7 +19,7 @@ where $\int_0^\infty z$ is the expected cumulative duration of blood-stage infec
 $$\frac{g I_M^*}{b(1 - I_M^*)} = 1 - \exp\left\{-a I_M^* \int_0^\infty z(s)\,ds\right\}.$$
 
 1. If $\mathcal R < 1$, the disease-free equilibrium $I_M^* = 0$ is uniformly asymptotically stable and no endemic equilibrium exists.
-2. If $\mathcal R > 1$, there is exactly one endemic equilibrium $I_M^* > 0$, and it is uniformly asymptotically stable when $I_M^*$ exceeds an explicit lower bound depending on $b/(b+g)$ and $\mathcal R$.
+2. If $\mathcal R > 1$, there is exactly one endemic equilibrium $I_M^* > 0$, and it is uniformly asymptotically stable if $I_M^* > \big(1 + \beta' - \sqrt{(1 - \beta')^2 + 4\beta'/\mathcal R}\big)/2$, where $\beta' = b/(b+g)$. The source writes the threshold parameter as $R_0 = \sqrt{\mathcal R}$ (Eq. (27)), so its $1/R_0^2$ in Theorem 4.1 and Eq. (34) is $1/\mathcal R$ here; substituting the equilibrium equation (32) into Brauer's criterion (33) gives exactly this bound.
 
 ## Depends on
 
@@ -31,4 +31,4 @@ The reduction uses the closed form of $I_H(t) = 1 - H(1,0,t)$ from the generatin
 
 ## Sources
 
-- S. Mehra, J. M. McCaw, P. G. Taylor, "Superinfection and the hypnozoite reservoir for Plasmodium vivax: a general framework", Journal of Mathematical Biology 88 (2024) 7, Eqs. (7)–(12), (21)–(28), Theorems 3.2 and 4.1, <https://doi.org/10.1007/s00285-023-02014-3>, PMCID PMC10692056.
+- S. Mehra, J. M. McCaw, P. G. Taylor, "Superinfection and the hypnozoite reservoir for Plasmodium vivax: a general framework", Journal of Mathematical Biology 88 (2024) 7, Eqs. (7)–(12), (21)–(28), Theorems 3.2 and 4.1, Appendix B (Eqs. (32)–(34)), <https://doi.org/10.1007/s00285-023-02014-3>, PMCID PMC10692056.

@@ -16,8 +16,8 @@ $$[\Phi]_{kl} = \begin{cases} u_0\,(t_{k+1} - t_k), & l = 0,\\[4pt] u_l\, \dfrac
 
 ## Proof depends on
 
-- [Parseval's identity on the circle](../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
-- [Carleson's theorem](../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/carleson-ae-tendsto.md)
+- [Parseval's identity on the circle](../../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
+- [Carleson's theorem](../../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/carleson-ae-tendsto.md)
 
 ## Expansion
 
