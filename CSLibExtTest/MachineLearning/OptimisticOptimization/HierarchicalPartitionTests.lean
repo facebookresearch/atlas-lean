@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.MachineLearning.OptimisticOptimization.HierarchicalPartition
-import Mathlib.Basic.Real.Basic
+public import CSLibExt.MachineLearning.OptimisticOptimization.HierarchicalPartition
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Set.Lattice.Image
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -29,6 +29,9 @@ namespace CSLibExtTest.MachineLearning.OptimisticOptimization
 open Set Cslib.MachineLearning.OptimisticOptimization
 
 /-! ## The dyadic partition of `[0, 1)` -/
+
+-- The partition and its cells are public, for the tests of trees of coverings.
+public section
 
 /-- The midpoint `(2 i + 1) 2^{-(h+1)}` of the dyadic interval `[i 2^{-h}, (i + 1) 2^{-h})`, a point
 of `[0, 1)`. -/
@@ -82,6 +85,8 @@ theorem dyadic_cell (h : ℕ) (i : Fin (2 ^ h)) :
   ext x
   simp only [dyadic, mem_ofPred_eq, mem_preimage, mem_Ico]
   rw [div_le_iff₀ (by positivity), lt_div_iff₀ (by positivity), mul_comm (2 ^ h : ℝ)]
+
+end
 
 /-- The children of the root are `[0, 1/2)` and `[1/2, 1)`. -/
 example : dyadic.cell 1 0 = Subtype.val ⁻¹' Ico 0 (1 / 2) ∧
