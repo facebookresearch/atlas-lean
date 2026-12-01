@@ -62,7 +62,7 @@ example [FiniteDimensional ℝ E] (orthogonal : E ≃ₗᵢ[ℝ] E) :
 example {f : OnePoint E → OnePoint E} (hf : IsMobius f) (w x y z : OnePoint E) :
     extendedEuclideanCrossRatio (f w) (f x) (f y) (f z) =
       extendedEuclideanCrossRatio w x y z :=
-  hf.preserves_extendedCrossRatio w x y z
+  hf.extendedEuclideanCrossRatio_eq w x y z
 
 -- A Möbius transformation fixing the point at infinity restricts to a similarity of `E`.
 example {f : OnePoint E → OnePoint E} (hf : IsMobius f) (hinfty : f ∞ = ∞) :
