@@ -21,5 +21,5 @@ The proof reduces the halting problem for two-counter machines (Minsky): is ther
 
 ## Sources
 
-- S. Linker and M. Hilscher, "Proof Theory of a Multi-Lane Spatial Logic", *Logical Methods in Computer Science* 11(3), 2015, paper 4, <https://doi.org/10.2168/LMCS-11(3:4)2015>; numbers from arXiv:1504.06986v2, <https://arxiv.org/abs/1504.06986v2>: Section 3: Proposition 3.1 with its proof (pp. 14–15), whose satisfying model sets the sensor function, and Theorem 3.2, with the remark following it.
+- S. Linker and M. Hilscher, "Proof Theory of a Multi-Lane Spatial Logic", *Logical Methods in Computer Science* 11(3), 2015, paper 4, <https://doi.org/10.2168/LMCS-11(3:4)2015>; numbers from arXiv:1504.06986v2, <https://arxiv.org/abs/1504.06986v2>: Section 3: Proposition 3.1 (p. 13) with its proof (pp. 13–15), whose satisfying model sets the sensor function (pp. 14–15), and Theorem 3.2, with the remark following it.
 - C. Zhou, M. R. Hansen and P. Sestoft, "Decidability and undecidability results for duration calculus", in *STACS 93*, Lecture Notes in Computer Science 665, Springer, 1993, pp. 58–68, <https://doi.org/10.1007/3-540-56503-5_8>: the encoding of two-counter machines adapted in the proof; not read directly here: this clause rests on its statement in the arXiv copy of the first source above (Section 3).
