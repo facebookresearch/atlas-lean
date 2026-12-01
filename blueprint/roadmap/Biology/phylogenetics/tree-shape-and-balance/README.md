@@ -14,3 +14,8 @@ Shape statistics of rooted trees: balance indices and their metaconcepts, extrem
 - [Multi-type ERM and Yule trees](multi-type-erm-and-yule-trees/README.md)
 - [Protracted speciation](protracted-speciation/README.md)
 - [Sampled trees of epidemics with age-dependent removal](sampled-trees-of-epidemics-with-age-dependent-removal/README.md)
+- [Birth–death parameter symmetries](birth-death-parameter-symmetries/README.md)
+- [Cherries and pitchforks in random phylogenetic trees](cherries-and-pitchforks-in-random-trees/README.md)
+- [Integer vector encodings of tree topologies](integer-vector-encodings-of-tree-topologies/README.md)
+- [Pattern occurrences in random phylogenetic trees](pattern-occurrences-in-random-phylogenetic-trees/README.md)
+- [Phase-type diversification models](phase-type-diversification-models/README.md)
