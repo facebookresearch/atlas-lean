@@ -1141,8 +1141,8 @@ class MoveRecordTests(unittest.TestCase):
         self.assertEqual(record.notes, ({}, []))
 
     def test_a_shallow_checkout_fetches_main_s_history_without_blobs(self):
-        # As CI checks out a pull request's merge commit alone: the base by its id, then main's chain since
-        # HISTORY_SINCE without blobs, then each blob it reads, all from `origin`.
+        # As CI checks out a pull request's merge commit alone: the base by its id, then main's whole history without
+        # blobs, which reaches PAGES_SINCE, then each blob it reads, all from `origin`.
         repo = self.repo
         c0 = repo.commit(START)
         base = repo.commit(MOVED, [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")])

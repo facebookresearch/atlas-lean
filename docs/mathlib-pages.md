@@ -258,11 +258,14 @@ also prints, as advice that never fails: the index routes that vanish without a
 row, the routes whose owner changes, and topics of one scope that share a
 folder name.
 
-A pull request that changes the record alone does not build the site, so it
-carries in its text the receipt of `python scripts/build_mathlib_pages.py
-check-moves --base <base> --graph <graph>` for its exact head, which reviewers
-check against the pull request and the CI artifact; the daily build judges its
-rows again at their introducing commit whenever it can. `check-moves` judges
+A pull request that changes the record builds the site, and its Mathlib pages
+job judges the new rows strictly against the base commit; that build is
+advisory, and merge groups do not run it. When it did not run, the pull
+request carries in its text the receipt of `python
+scripts/build_mathlib_pages.py check-moves --base <base> --graph <graph>` for
+its exact head, which reviewers check against the pull request and the CI
+artifact. `main`'s build, every six hours, judges its rows again at their
+introducing commit whenever it can. `check-moves` judges
 the head commit's tree alone, never the working tree. With `--graph`, a
 `mathlib-graph` artifact as a directory or as the ZIP CI serves, it is a
 verification of record only when the graph has nodes (in a ZIP, exactly one
@@ -354,8 +357,9 @@ head, the base and the graph.
 its notices, `OUT.notices.json`, and its report, `OUT.report.json`
 (`site-full.notices.json` and `site-full.report.json` in CI); `--report` writes
 the same report elsewhere too. The receipt lists every row with its state, the
-live plan's reservations and index routes, and each notice with the SHA-256 of
-its page, and records the build's inputs: the checkout's HEAD, the pull
+live plan's reservations, the count of its index routes and the SHA-256 of
+those routes with their owners, and each notice with the SHA-256 of its page,
+and records the build's inputs: the checkout's HEAD, the pull
 request's base, whether it is an offline replay, the site's commit, the graph's
 producer, pin and file digests, the taxonomy, the script, the modules with a
 page and the record's entries. The report names the receipt by its SHA-256 and

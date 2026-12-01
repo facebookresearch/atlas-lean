@@ -3,7 +3,7 @@
 
     python scripts/build_mathlib_pages.py build [--strict-links] [--report REPORT.json] [--offline-replay]
         SITE GRAPH OUT
-    python scripts/build_mathlib_pages.py check [--offline-replay] SITE GRAPH OUT
+    python scripts/build_mathlib_pages.py check [--report REPORT.json] [--offline-replay] SITE GRAPH OUT
     python scripts/build_mathlib_pages.py moves (--base REV | --at COMMIT) (--graph GRAPH | --modules LIST)
         [--write SLUG [--now YYYYMMDDTHHMMSSZ]]
     python scripts/build_mathlib_pages.py check-moves --base REV (--graph GRAPH | --modules LIST)
@@ -23,9 +23,10 @@ notices next to OUT (OUT.notices.json), and its report (OUT.report.json), which 
 receipt's rows with the record as it reads it and, on a pull request that changes the record, checks its new rows. Both
 refuse a graph of another commit than the checkout's, unless --offline-replay, outside CI, which certifies nothing.
 `moves` proposes rows for the index routes a change removes and writes them to a new fragment; `check-moves` judges the
-head commit's new rows as a pull request's check does, for a pull request that changes the record alone, which the
-workflow does not build: with --graph a verification of record (exit 0, 1, or 4 when the record cannot be established),
-with --modules advice (exit 3) (docs/mathlib-pages.md#moved-index-pages).
+head commit's new rows as a pull request's check does, for a pull request whose site CI did not build (a change to the
+record builds it, and its Mathlib pages job judges the new rows against the base): with --graph a verification of
+record (exit 0, 1, or 4 when the record cannot be established), with --modules advice (exit 3)
+(docs/mathlib-pages.md#moved-index-pages).
 
 The pages' chrome (header, navigation, footer) comes from MkDocs with the site's own theme: MkDocs renders a
 placeholder page for each Mathlib page and the declarations are put in afterwards, since MkDocs would take hours
@@ -2707,9 +2708,10 @@ def receipt_inputs(graph: Graph, graph_dir: Path, site_commit: str | None, taxon
 
 def notice_receipt(moves: MoveRecord, inputs: dict, live: Admission, notices: dict[str, Notice]) -> dict:
     """The receipt of a build's notices, written outside OUT (receipt_path): its inputs, every row with its state and,
-    for a verified row, its witness's position on main's chain, the live plan's reservations and index routes, and each
-    notice with the SHA-256 of its page. The check holds OUT to it, whatever it can read again of the record's history:
-    this is the build's own intent, not a verdict kept across builds."""
+    for a verified row, its witness's position on main's chain, the live plan's reservations, the count of its index
+    routes and the SHA-256 of those routes with their owners (plan_digest), and each notice with the SHA-256 of its
+    page. The check holds OUT to it, whatever it can read again of the record's history: this is the build's own
+    intent, not a verdict kept across builds."""
     rows = []
     for verdict in moves.verdicts:
         row = verdict.row
@@ -3486,7 +3488,8 @@ def moves_command(args: argparse.Namespace) -> int:
 
 def check_moves_command(args: argparse.Namespace) -> int:
     """The pull request's check of its new rows, run by their author on the head commit, whose tree alone is read: the
-    receipt a pull request that changes the record alone carries, as the workflow does not build it.
+    receipt a pull request that changes the record carries when its site build, whose Mathlib pages job judges the new
+    rows against the base, did not run.
 
     With --graph, a verification of record: the graph is node-bearing, its producer commit is read and is the head or a
     commit of main's first-parent chain, its Mathlib pin is the one that commit's manifest pins, and its universe
