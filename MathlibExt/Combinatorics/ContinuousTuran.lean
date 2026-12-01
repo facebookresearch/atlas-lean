@@ -1094,7 +1094,10 @@ private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0
     _ = t * c * n ^ 2 + t * (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by ring
 
 
-private theorem floor_lt_floor_of_add_le {a b u : ℝ} (hu : 0 < u) (ha : 0 ≤ a) (hab : a + u ≤ b) :
+/-- **Scaled floors of separated real numbers.** If $u > 0$, $a \ge 0$ and $a + u \le b$,
+then the natural-number floor of $a/u$ is strictly smaller than that of $b/u$. -/
+public theorem _root_.MetaMathlibExt.floor_lt_floor_of_add_le {a b u : ℝ}
+    (hu : 0 < u) (ha : 0 ≤ a) (hab : a + u ≤ b) :
     ⌊a / u⌋₊ < ⌊b / u⌋₊ := by
   have h1 : a / u + 1 ≤ b / u := by
     rw [div_add_one hu.ne', div_le_div_iff_of_pos_right hu]
