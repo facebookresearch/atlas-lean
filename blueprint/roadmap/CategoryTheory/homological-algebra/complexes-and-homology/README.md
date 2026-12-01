@@ -72,3 +72,6 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Totalization on the actual diagrams with totals](totalization-on-the-actual-diagrams-with-totals/README.md)
 - [Transporting bicomplex models through totalization and homology](transporting-bicomplex-models-through-totalizati/README.md)
 - [Functors preserving homology](functors-preserving-homology/README.md)
+
+- [Derived balanced tensor hom](derived-balanced-tensor-hom.md)
+- [Balanced tensor complex](balanced-tensor-complex.md)
