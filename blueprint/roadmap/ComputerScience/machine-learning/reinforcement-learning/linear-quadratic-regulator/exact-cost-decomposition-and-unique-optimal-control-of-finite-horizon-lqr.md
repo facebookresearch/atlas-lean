@@ -12,7 +12,7 @@ $$J_T(x_0, u) = x_0^\top M_T x_0 + \sum_{t=0}^{T-1} \big(u_t + K_{T-1-t} x_t\big
 
 $$x_t^\top Q x_t + u_t^\top R u_t + V_j(x_{t+1}) = V_{j+1}(x_t) + (u_t + K_j x_t)^\top S_j (u_t + K_j x_t).$$
 
-Summing over $t < T$, the terms $V_j(x_{t+1})$ for $t < T - 1$ cancel against $V_{j+1}(x_{t+1})$, and $V_0(x_T) = x_T^\top Q_f x_T$, which gives the identity.
+Summing over $t < T$, each left-hand term $V_{T-1-t}(x_{t+1})$ with $t < T - 1$ cancels against the right-hand term $V_{T-(t+1)}(x_{t+1})$ of step $t + 1$, and $V_0(x_T) = x_T^\top Q_f x_T$, which gives the identity.
 
 ## Remarks
 
