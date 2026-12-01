@@ -24,10 +24,11 @@ A function `f : (Fin n → ℂ) → ℂ` is *homogeneous of degree `k`* if `f (c
 all `c : ℂ` and `z`. Homogeneous polynomials of degree `k` define homogeneous entire functions of
 degree `k` (Mathlib's `MvPolynomial.IsHomogeneous.eval_smul`), and we prove the converse:
 
-* `Differentiable.eq_inv_factorial_mul_iteratedFDeriv_zero`: an entire function `f` of `n` complex
-  variables that is homogeneous of degree `k` satisfies `f z = (k!)⁻¹ Dᵏf(0)(z, …, z)`;
-* `Differentiable.exists_isHomogeneous_eval_eq`: hence `f` is the evaluation of a homogeneous
-  polynomial of degree `k`;
+* `Differentiable.eq_inv_factorial_mul_iteratedFDeriv_zero_of_homogeneous`: an entire function
+  `f` of `n` complex variables that is homogeneous of degree `k` satisfies
+  `f z = (k!)⁻¹ Dᵏf(0)(z, …, z)`;
+* `Differentiable.exists_isHomogeneous_eq_eval_of_homogeneous`: hence `f` is the evaluation of a
+  homogeneous polynomial of degree `k`;
 * `Complex.homogeneousEntireEquiv`: evaluation is a linear equivalence from the homogeneous
   polynomials of degree `k` in `n` variables onto the homogeneous entire functions of degree `k`
   (`Complex.homogeneousEntire`);
@@ -41,8 +42,10 @@ in `z`. Smoothness of entire functions of several variables comes from ATLAS's
 
 ## References
 
-* D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer (2005), proofs of
-  Proposition 2.4.1 and Corollary 2.4.2 (here for entire homogeneous functions on `ℂⁿ`).
+* D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer (2005), proof of
+  Proposition 2.4.1 (here for entire homogeneous functions on `ℂⁿ`).
+  `Continuous.eq_zero_of_forall_smul_eq_zpow_mul` is the analogue for functions of Corollary 2.4.2,
+  which Huybrechts deduces from Proposition 2.4.1 and Exercise 2.2.5.
 * Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
@@ -90,7 +93,7 @@ open MvPolynomial
 /-- **A homogeneous entire function is determined by its `k`-th derivative at `0`.** If
 `f : (Fin n → ℂ) → ℂ` is complex differentiable on all of `ℂⁿ` and `f (c • z) = c ^ k * f z` for all
 `c : ℂ` and `z`, then `f z = (k!)⁻¹ Dᵏf(0)(z, …, z)` for every `z`. -/
-theorem Differentiable.eq_inv_factorial_mul_iteratedFDeriv_zero {n k : ℕ}
+theorem Differentiable.eq_inv_factorial_mul_iteratedFDeriv_zero_of_homogeneous {n k : ℕ}
     {f : (Fin n → ℂ) → ℂ} (hf' : Differentiable ℂ f)
     (hhom : ∀ (c : ℂ) z, f (c • z) = c ^ k * f z) (z : Fin n → ℂ) :
     f z = ((k.factorial : ℂ))⁻¹ * iteratedFDeriv ℂ k f 0 (fun _ => z) := by
@@ -116,8 +119,9 @@ theorem Differentiable.eq_inv_factorial_mul_iteratedFDeriv_zero {n k : ℕ}
 /-- **Homogeneous entire functions are homogeneous polynomials.** If `f : (Fin n → ℂ) → ℂ` is
 complex differentiable on all of `ℂⁿ` and `f (c • z) = c ^ k * f z` for all `c : ℂ` and `z`, then
 `f` is the evaluation of a homogeneous polynomial of degree `k` (namely of
-`z ↦ (k!)⁻¹ Dᵏf(0)(z, …, z)`, `Differentiable.eq_inv_factorial_mul_iteratedFDeriv_zero`). -/
-theorem Differentiable.exists_isHomogeneous_eval_eq {n k : ℕ} {f : (Fin n → ℂ) → ℂ}
+`z ↦ (k!)⁻¹ Dᵏf(0)(z, …, z)`,
+`Differentiable.eq_inv_factorial_mul_iteratedFDeriv_zero_of_homogeneous`). -/
+theorem Differentiable.exists_isHomogeneous_eq_eval_of_homogeneous {n k : ℕ} {f : (Fin n → ℂ) → ℂ}
     (hf : Differentiable ℂ f) (hhom : ∀ (c : ℂ) z, f (c • z) = c ^ k * f z) :
     ∃ p : MvPolynomial (Fin n) ℂ, p.IsHomogeneous k ∧ ∀ z, f z = eval z p := by
   classical
@@ -129,7 +133,7 @@ theorem Differentiable.exists_isHomogeneous_eval_eq {n k : ℕ} {f : (Fin n → 
   · have := (IsHomogeneous.prod univ (fun i => X (r i)) (fun _ => 1)
       fun i _ => isHomogeneous_X ℂ (r i)).C_mul (((k.factorial : ℂ))⁻¹ * m (fun i => e (r i)))
     simpa only [sum_const, card_univ, Fintype.card_fin, smul_eq_mul, mul_one] using this
-  · rw [hf.eq_inv_factorial_mul_iteratedFDeriv_zero hhom z]
+  · rw [hf.eq_inv_factorial_mul_iteratedFDeriv_zero_of_homogeneous hhom z]
     have hz : z = ∑ j, z j • e j := by
       ext i
       simp [e, Pi.single_apply]
@@ -159,14 +163,14 @@ def homogeneousEntireEquiv (n k : ℕ) :
     ⟨fun p q hpq => Subtype.ext <| MvPolynomial.funext fun z =>
       congrFun (congrArg Subtype.val hpq) z,
     fun f => by
-      obtain ⟨p, hp, hfp⟩ := f.2.1.exists_isHomogeneous_eval_eq f.2.2
+      obtain ⟨p, hp, hfp⟩ := f.2.1.exists_isHomogeneous_eq_eval_of_homogeneous f.2.2
       refine ⟨⟨p, (mem_homogeneousSubmodule _ _).mpr hp⟩, Subtype.ext <| _root_.funext fun z => ?_⟩
       exact (hfp z).symm⟩
 
 /-- The homogeneous entire function attached to a homogeneous polynomial `p` is
 `z ↦ eval z p`. -/
 @[simp]
-theorem homogeneousEntireEquiv_apply (n k : ℕ)
+theorem homogeneousEntireEquiv_apply {n k : ℕ}
     (p : homogeneousSubmodule (Fin n) ℂ k) (z : Fin n → ℂ) :
     (homogeneousEntireEquiv n k p : (Fin n → ℂ) → ℂ) z = eval z (p : MvPolynomial (Fin n) ℂ) :=
   rfl
@@ -174,7 +178,7 @@ theorem homogeneousEntireEquiv_apply (n k : ℕ)
 /-- The homogeneous polynomial attached to a homogeneous entire function `f` evaluates to `f`:
 `eval z ((homogeneousEntireEquiv n k).symm f) = f z`. -/
 @[simp]
-theorem eval_homogeneousEntireEquiv_symm_apply (n k : ℕ) (f : homogeneousEntire n k)
+theorem eval_homogeneousEntireEquiv_symm_apply {n k : ℕ} (f : homogeneousEntire n k)
     (z : Fin n → ℂ) :
     eval z ((homogeneousEntireEquiv n k).symm f : MvPolynomial (Fin n) ℂ) =
       (f : (Fin n → ℂ) → ℂ) z := by
