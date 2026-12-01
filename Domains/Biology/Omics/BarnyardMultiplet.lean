@@ -19,6 +19,7 @@ public import Mathlib.Probability.HasLaw
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Order.Interval.Set.Nat
+import MathlibExt.Probability.Distributions.PoissonGamma
 
 /-!
 # Barnyard estimator of the multiplet rate
@@ -82,8 +83,9 @@ significant counts from both species.
 ## References
 
 * G. X. Y. Zheng et al., "Massively parallel digital transcriptional profiling of single cells",
-  Nature Communications 8 (2017), 14049, <https://doi.org/10.1038/ncomms14049>, Discussion and
-  Methods ("Alignment, barcode assignment and UMI counting").
+  Nature Communications 8 (2017), 14049, <https://doi.org/10.1038/ncomms14049>, Results
+  ("Technical demonstration with cell lines and synthetic RNAs"), Discussion and Methods
+  ("Alignment, barcode assignment and UMI counting").
 -/
 
 @[expose] public section
@@ -126,42 +128,26 @@ private lemma cond_real_apply {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω
   rw [measureReal_def, cond_apply hs, ENNReal.toReal_mul, ENNReal.toReal_inv, measureReal_def,
     measureReal_def]
 
-private lemma poissonMeasure_real_Ici_one (r : ℝ≥0) : Po(r).real (Ici 1) = 1 - exp (-r) := by
-  have h : Ici (1 : ℕ) = ({0} : Set ℕ)ᶜ := by
-    ext n
-    simp [Nat.one_le_iff_ne_zero]
-  rw [h, probReal_compl_eq_one_sub (measurableSet_singleton 0), poissonMeasure_real_singleton]
-  simp
-
-private lemma poissonMeasure_real_Ici_two (r : ℝ≥0) :
-    Po(r).real (Ici 2) = 1 - exp (-r) - r * exp (-r) := by
-  have h : Ici (2 : ℕ) = ({0} ∪ {1} : Set ℕ)ᶜ := by
-    ext n
-    simp only [mem_Ici, mem_compl_iff, mem_union, mem_singleton_iff]
-    omega
-  rw [h, probReal_compl_eq_one_sub ((measurableSet_singleton 0).union (measurableSet_singleton 1)),
-    measureReal_union (by simp) (measurableSet_singleton 1), poissonMeasure_real_singleton,
-    poissonMeasure_real_singleton]
-  simp only [pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one, div_one, pow_one,
-    Nat.factorial_one]
-  ring
-
 /-- **Multiplet fraction under Poisson loading.** If the number `N` of cells captured in a partition
 is Poisson with mean `r > 0`, the multiplet fraction, the probability `m(r) = Pr(N ≥ 2 | N ≥ 1)`
 that a partition with at least one cell holds two or more, is `1 - r / (e^r - 1)`. Here `r` is a
 nonnegative real, and `Po(r)[|Ici 1]` is the Poisson law conditioned on `N ≥ 1`.
 
-G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049, Results and Discussion, model the loading of
-cells into partitions as Poisson. -/
+G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049, Results ("Technical demonstration with cell
+lines and synthetic RNAs") and Discussion, model the loading of cells into partitions as
+Poisson. -/
 theorem multiplet_fraction_poisson {r : ℝ≥0} (hr : 0 < r) :
     Po(r)[|Ici 1].real (Ici 2) = 1 - r / (exp r - 1) := by
-  rw [cond_real_apply measurableSet_Ici, Ici_inter_Ici, poissonMeasure_real_Ici_one,
-    show (1 : ℕ) ⊔ 2 = 2 from rfl, poissonMeasure_real_Ici_two]
+  rw [cond_real_apply measurableSet_Ici, Ici_inter_Ici, show (1 : ℕ) ⊔ 2 = 2 from rfl,
+    poissonMeasure_real_Ici, poissonMeasure_real_Ici]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, pow_zero, pow_one, Nat.factorial_zero,
+    Nat.factorial_one, Nat.cast_one, div_one, mul_one, zero_add]
   have hr' : (0 : ℝ) < r := hr
   have h1 : 0 < exp (r : ℝ) - 1 := by linarith [add_one_lt_exp hr'.ne']
   have h2 : 0 < exp (r : ℝ) := exp_pos _
   rw [exp_neg]
   field_simp
+  ring
 
 private lemma strictAntiOn_div_exp_sub_one :
     StrictAntiOn (fun r : ℝ => r / (exp r - 1)) (Ioi 0) := by
@@ -179,7 +165,7 @@ private lemma strictAntiOn_div_exp_sub_one :
 lowering the mean number of cells per partition lowers the multiplet fraction.
 
 Poisson loading of cells is the model of G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049,
-Results and Discussion. -/
+Results ("Technical demonstration with cell lines and synthetic RNAs") and Discussion. -/
 theorem strictMonoOn_multiplet_fraction_poisson :
     StrictMonoOn (fun r : ℝ≥0 => Po(r)[|Ici 1].real (Ici 2)) (Ioi 0) := by
   intro a (ha : 0 < a) b (hb : 0 < b) hab
@@ -230,7 +216,7 @@ private lemma abs_one_sub_div_exp_sub_one_sub_le {r : ℝ} (hr0 : 0 < r) (hr1 : 
 over the nonnegative reals.
 
 Poisson loading of cells is the model of G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049,
-Results and Discussion. -/
+Results ("Technical demonstration with cell lines and synthetic RNAs") and Discussion. -/
 theorem multiplet_fraction_poisson_sub_isBigO :
     (fun r : ℝ≥0 => Po(r)[|Ici 1].real (Ici 2) - ((r : ℝ) / 2 - (r : ℝ) ^ 2 / 12)) =O[𝓝[>] 0]
       fun r => (r : ℝ) ^ 3 := by
@@ -302,10 +288,10 @@ theorem setBernoulli_real_mixed (p : I) {j : ℕ} (hj : j ≠ 0) :
     sdiff_self] at hcompl
   linarith
 
-/-- **Doublets are the least visible multiplets.** For `0 ≤ p ≤ 1`, the probability
-`h_2(p) = 1 - p ^ 2 - (1 - p) ^ 2` that a partition of two cells is mixed equals `2p(1 - p)`, and
-for every `j ≥ 2` it is at most the probability `h_j(p) = 1 - p ^ j - (1 - p) ^ j` that a partition
-of `j` cells is mixed.
+/-- **A doublet is mixed with probability `2p(1 - p)`, at most that of any multiplet.** For
+`0 ≤ p ≤ 1`, the probability `h_2(p) = 1 - p ^ 2 - (1 - p) ^ 2` that a partition of two cells is
+mixed equals `2p(1 - p)`, and for every `j ≥ 2` it is at most the probability
+`h_j(p) = 1 - p ^ j - (1 - p) ^ j` that a partition of `j` cells is mixed.
 
 The two-species mixing experiment is that of G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049,
 Results, "Technical demonstration with cell lines and synthetic RNAs". -/
@@ -457,8 +443,9 @@ expected fraction `x` of these barcodes that are mixed, holding cells of both sp
 `E[x] = Σ_{j ≥ 2} Pr(N = j | N ≥ 1) h_j(p)`, where `h_j(p) = 1 - p ^ j - (1 - p) ^ j`; the sum is
 written over `j + 2` for `j ≥ 0`.
 
-The estimate of the multiplet rate from mixed barcodes is that of G. X. Y. Zheng et al.,
-Nat. Commun. 8 (2017), 14049, Methods, "Alignment, barcode assignment and UMI counting". -/
+G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049, Methods, "Alignment, barcode assignment and
+UMI counting", define the multiplet rate of human–mouse mixtures as twice the rate of cell barcodes
+with significant counts from both species. -/
 theorem integral_mixed_fraction {μ : Measure ℕ} {p : I} {K : ℕ} (hK : K ≠ 0)
     {N : Fin K → Ω → ℕ} {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k))
     (hAm : ∀ k, Measurable (A k)) (hN : ∀ k, HasLaw (N k) μ[|Ici 1] P)
@@ -517,18 +504,19 @@ theorem integral_mixed_fraction {μ : Measure ℕ} {p : I} {K : ℕ} (hK : K ≠
   · intro k _
     exact (integrable_const 1).indicator (hmeas k)
 
-/-- **The mixed-barcode fraction bounds the multiplet rate.** Let the number `N` of cells in a
-partition have a probability law `μ` on `ℕ`, and observe `K ≥ 1` cell barcodes, each from a
-partition that holds at least one cell: the `k`-th has `N k` cells, where `N k` has the law
-`μ[|Ici 1]`, and given `N k = j`, the set `A k` of its species-A cells among its cells
-`0, …, j - 1` has the law `setBer(Iio j, p)`, with `0 < p < 1`; the barcodes need not be
+/-- **The expected mixed-barcode fraction is at least `2p(1 - p)` times the multiplet rate.** Let
+the number `N` of cells in a partition have a probability law `μ` on `ℕ`, and observe `K ≥ 1` cell
+barcodes, each from a partition that holds at least one cell: the `k`-th has `N k` cells, where
+`N k` has the law `μ[|Ici 1]`, and given `N k = j`, the set `A k` of its species-A cells among its
+cells `0, …, j - 1` has the law `setBer(Iio j, p)`, with `0 < p < 1`; the barcodes need not be
 independent. Then the expected fraction `x` of these barcodes that are mixed, holding cells of both
 species, satisfies `E[x] ≥ 2p(1 - p) m`, where `m = Pr(N ≥ 2 | N ≥ 1)` is the multiplet rate, with
 equality exactly when no partition holds three or more cells, in the sense that
 `Pr(N ≥ 3) = 0`.
 
-The estimate of the multiplet rate from mixed barcodes is that of G. X. Y. Zheng et al.,
-Nat. Commun. 8 (2017), 14049, Methods, "Alignment, barcode assignment and UMI counting". -/
+G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049, Methods, "Alignment, barcode assignment and
+UMI counting", define the multiplet rate of human–mouse mixtures as twice the rate of cell barcodes
+with significant counts from both species. -/
 theorem le_integral_mixed_fraction {μ : Measure ℕ} [IsProbabilityMeasure μ] {p : I}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {K : ℕ} (hK : K ≠ 0) {N : Fin K → Ω → ℕ}
     {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k)) (hAm : ∀ k, Measurable (A k))
@@ -552,8 +540,10 @@ of these barcodes that are mixed, holding cells of both species. Then the barnya
 the multiplets are doublets, in the sense that `Pr(N ≥ 3) = 0`, and biased upward, `E[m̂] > m`,
 otherwise.
 
-The estimate of the multiplet rate from mixed barcodes is that of G. X. Y. Zheng et al.,
-Nat. Commun. 8 (2017), 14049, Methods, "Alignment, barcode assignment and UMI counting". -/
+For `p = 1 / 2`, `m̂ = 2x` is the estimate of G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049,
+Methods, "Alignment, barcode assignment and UMI counting", who define the multiplet rate of
+human–mouse mixtures as twice the rate of cell barcodes with significant counts from both
+species. -/
 theorem integral_barnyardEstimator {μ : Measure ℕ} [IsProbabilityMeasure μ] {p : I}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {K : ℕ} (hK : K ≠ 0) {N : Fin K → Ω → ℕ}
     {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k)) (hAm : ∀ k, Measurable (A k))
@@ -576,9 +566,9 @@ theorem integral_barnyardEstimator {μ : Measure ℕ} [IsProbabilityMeasure μ] 
     rw [lt_div_iff₀ hc, mul_comm]
     exact lt_of_le_of_ne hle fun h => h3 (heq.1 h.symm)
 
-/-- **Under Poisson loading the barnyard estimator always overcounts.** Let the number `N` of cells
-in a partition be Poisson with mean `r > 0`, and observe `K ≥ 1` cell barcodes, each from a
-partition that holds at least one cell: the `k`-th has `N k` cells, where `N k` has the law
+/-- **Under Poisson loading the barnyard estimator is strictly biased upward.** Let the number `N`
+of cells in a partition be Poisson with mean `r > 0`, and observe `K ≥ 1` cell barcodes, each from
+a partition that holds at least one cell: the `k`-th has `N k` cells, where `N k` has the law
 `Po(r)[|Ici 1]`, and given `N k = j`, the set `A k` of its species-A cells among its cells
 `0, …, j - 1` has the law `setBer(Iio j, p)`, with `0 < p < 1`; the barcodes need not be
 independent. Let `x` be the fraction of these barcodes that are mixed, holding cells of both
@@ -586,8 +576,10 @@ species. Partitions of three or more cells have positive probability, so `E[x] >
 and the barnyard estimate `m̂ = x / (2p(1 - p))` satisfies `E[m̂] > m(r)`, where
 `m(r) = 1 - r / (e^r - 1)` is the multiplet fraction.
 
-The estimate of the multiplet rate from mixed barcodes is that of G. X. Y. Zheng et al.,
-Nat. Commun. 8 (2017), 14049, Methods, "Alignment, barcode assignment and UMI counting". -/
+For `p = 1 / 2`, `m̂ = 2x` is the estimate of G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049,
+Methods, "Alignment, barcode assignment and UMI counting", who define the multiplet rate of
+human–mouse mixtures as twice the rate of cell barcodes with significant counts from both
+species. -/
 theorem lt_integral_barnyardEstimator_of_poisson {r : ℝ≥0} (hr : 0 < r) {p : I}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {K : ℕ} (hK : K ≠ 0) {N : Fin K → Ω → ℕ}
     {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k)) (hAm : ∀ k, Measurable (A k))
