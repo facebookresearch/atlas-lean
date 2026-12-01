@@ -12,7 +12,7 @@ with $c_1(i) < 1$, rather than as the random walk with drift of the ordinary Lee
 
 $$\log m(x, t, i) = \log m(x, T, i) + B(x)\bigl[K(t) - K(T)\bigr] + b(x, i)\bigl[k(t, i) - k(T, i)\bigr], \qquad t > T.$$
 
-The model is designed so that only the common factor carries a long-run trend, which makes the forecasts of the populations coherent, that is, non-divergent.
+Li and Lee designed the model so that only the common factor carries a long-run trend, with the aim of coherent, that is non-divergent, forecasts for the populations of the group.
 
 ## Depends on
 
