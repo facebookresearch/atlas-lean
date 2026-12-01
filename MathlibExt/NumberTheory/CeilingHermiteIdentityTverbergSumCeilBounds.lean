@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumRoundBounds
-import MathlibExt.NumberTheory.TverbergSumConst
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Sharp bounds for Tverberg's ceiling sum
@@ -31,6 +31,21 @@ half-integer, so no shift is needed to transfer the equality cases.
 -/
 
 namespace MetaMathlibExt
+
+/-- **Tverberg's sum of a constant tuple.** For any rounding function `F`, constant integer
+coordinate `a`, natural modulus `m` and integer shift `k`, the contribution of subsets of size `j`
+is the term at numerator `k + j * a` weighted by the sign and the binomial coefficient. -/
+public theorem tverbergSum_const_eq_sum (ℓ : ℕ) (F : ℝ → ℤ) (a : ℤ) (m : ℕ) (k : ℤ) :
+    tverbergSum F (fun _ : Fin ℓ => a) m k =
+      ∑ j ∈ Finset.range (ℓ + 1), (ℓ.choose j : ℤ) *
+        ((-1) ^ (ℓ - j) * F (((k + (j : ℤ) * a : ℤ) : ℝ) / m)) := by
+  unfold tverbergSum
+  rw [← Finset.powerset_univ, Finset.sum_powerset]
+  simp only [Finset.sum_const, nsmul_eq_mul, Finset.card_univ, Fintype.card_fin]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simpa only [Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using
+    (Finset.sum_powersetCard j (Finset.univ : Finset (Fin ℓ))
+      (fun d => (-1 : ℤ) ^ (ℓ - d) * F (((k + (d : ℤ) * a : ℤ) : ℝ) / m)))
 
 private theorem ceil_div_eq_round_shift (A : ℤ) {m : ℕ} (hm : 0 < m) :
     ⌈(A : ℝ) / m⌉ = round (((A + ((m - 1) / 2 : ℕ) : ℤ) : ℝ) / m) := by
