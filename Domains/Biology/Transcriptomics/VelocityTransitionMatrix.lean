@@ -33,17 +33,15 @@ the state-change vector `x j - x i`, an inverse temperature `σ` and a weight `l
 
 ## Main results
 
-For `A ≥ 0` in which every cell has a neighbour, and `0 ≤ lam ≤ 1`:
-
-* `transitionMatrix_rowStochastic_and_support`: `P` is row-stochastic, and `0 < P i j` iff
-  `0 < A i j`.
-* `transitionMatrix_irreducible_and_closed_classes`: for symmetric `A`, `P` is irreducible iff
-  the graph is connected, and each connected component of the graph is a closed communicating
-  class of `P`.
-* `velocityKernel_monotone_and_limits`: `(P_v)_ij` is strictly increasing in `c_ij` when `i` has
-  at least two neighbours and `σ > 0`, equals `1` when `j` is the only neighbour of `i`, and, as
-  `σ → ∞` and as `σ → 0⁺`, tends to the uniform distribution on the neighbours of maximal
-  correlation and on all the neighbours respectively.
+* `transitionMatrix_rowStochastic_and_support`: for `A ≥ 0` in which every cell has a neighbour
+  and `0 ≤ lam ≤ 1`, `P` is row-stochastic, and `0 < P i j` iff `0 < A i j`.
+* `transitionMatrix_irreducible_and_closed_classes`: if moreover `A` is symmetric, `P` is
+  irreducible iff the graph is connected, and each connected component of the graph is a closed
+  communicating class of `P`.
+* `velocityKernel_monotone_and_limits`: for a neighbour `j` of `i`, `(P_v)_ij` is strictly
+  increasing in `c_ij` when `i` has at least two neighbours and `σ > 0`, equals `1` when `j` is
+  the only neighbour of `i`, and, as `σ → ∞` and as `σ → 0⁺`, tends to its value under the uniform
+  distribution on the neighbours of maximal correlation and on all the neighbours respectively.
 
 ## Implementation notes
 
