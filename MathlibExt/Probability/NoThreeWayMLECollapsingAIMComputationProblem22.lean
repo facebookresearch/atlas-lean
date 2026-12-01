@@ -42,7 +42,11 @@ open Function
 
 /-- The maximum likelihood estimate of the `I × J × K` table of counts `n` exists under the no
 3-way interaction model: some table with strictly positive real cells has the same two-way margins
-as `n` (Haberman's criterion: the margins lie in the relative interior of the marginal cone). -/
+as `n`. This is Haberman's criterion: under Poisson sampling, multinomial sampling, or product
+multinomial sampling with the fixed margins on a face of the model, the MLE exists if and only if
+such a table exists (Eriksson–Fienberg–Rinaldo–Sullivant, Theorem 2, credited there to Haberman),
+and such a table exists exactly when the margins lie in the relative interior of the marginal cone
+(not proved here; their Cor. 3 and its proof; Theorem 1 and Corollary 2 in arXiv:math/0405044). -/
 def MLEExists {I J K : ℕ} (n : Fin I → Fin J → Fin K → ℕ) : Prop :=
   ∃ m : Fin I → Fin J → Fin K → ℝ, (∀ i j k, 0 < m i j k) ∧
     (∀ i j, ∑ k, m i j k = ∑ k, (n i j k : ℝ)) ∧
