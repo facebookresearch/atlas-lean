@@ -1,5 +1,8 @@
 # Étaleness through the fibres
 
+This node is still to be broken down: the statement is precise, but no settling source for it has
+been read (see Expansion).
+
 Let $S$ be a scheme, $X$ and $Y$ schemes locally of finite presentation over $S$ and
 $f \colon X \to Y$ a flat morphism over $S$. Then $f$ is étale at a point $x$ of a fibre $X_s$ if
 and only if $f_s \colon X_s \to Y_s$ is étale at $x$.
@@ -21,6 +24,16 @@ maximal ideal of $\mathcal{O}_{S,s}$.
 ## Proof depends on
 
 - [Étaleness of a flat algebra at a prime](etaleness-of-a-flat-algebra-at-a-prime.md)
+
+## Expansion
+
+A good expansion cites a source that states this relative form, for a flat morphism $f \colon X \to
+Y$ over $S$ and its base change $f_s \colon X_s \to Y_s$, at a fixed locator. The Stacks project's
+Lemma 29.37.15 (Tag 02GU) states only the form for one morphism $f \colon X \to S$ (étale at $x$ if
+and only if flat at $x$ with fibre $X_s$ étale at $x$), which is
+[étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md);
+Section 29.37 (Tag 02GH) has no relative form. The page's proof sketch applies that form to $f$ and
+to $f_s$ and identifies their fibres, a step no read source states.
 
 ## Sources
 
