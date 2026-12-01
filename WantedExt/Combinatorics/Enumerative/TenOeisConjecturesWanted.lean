@@ -113,18 +113,6 @@ public theorem_wanted ncard_arithProg_eq_sum_divisorSummatory (n : ℕ) (hn : 1 
       ∑ m ∈ Finset.range n, ∑ k ∈ Finset.Icc 1 m, m / k
 
 
-/-- **The ceiling of $\cot(\pi/(2m))$ rises in steps of $0$ or $1$.** For $m \ge 1$ let
-$g(m) = \lceil \cot(\pi/(2m)) \rceil$. Then for every $m \ge 1$, $g(m) \le g(m+1)$ and
-$g(m+1) - g(m) \in \{0, 1\}$; and for every integer $n \ge 1$, the number of $m \ge 1$ with
-$g(m) = n$ is $1$ or $2$.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Lemma 9 (`jis-2026-26.1.8-lem-9`). -/
-public theorem_wanted ceil_cot_pi_div_two_mul_steps :
-    let g : ℕ → ℤ := fun m => ⌈Real.cot (Real.pi / (2 * m))⌉
-    (∀ m, 1 ≤ m → g m ≤ g (m + 1)) ∧ (∀ m, 1 ≤ m → g (m + 1) - g m ∈ ({0, 1} : Set ℤ)) ∧
-      ∀ n : ℕ, 1 ≤ n → {m : ℕ | 1 ≤ m ∧ g m = n}.ncard ∈ ({1, 2} : Set ℕ)
-
 /-- **Counting $m$ with $\lceil \cot(\pi/(2m)) \rceil \le r$.** Let
 $g(m) = \lceil \cot(\pi / (2m)) \rceil$ for integers $m \ge 1$, and call an integer $j$ a
 singleton if exactly one integer $m \ge 1$ satisfies $g(m) = j$. For an integer $r \ge 1$, let
