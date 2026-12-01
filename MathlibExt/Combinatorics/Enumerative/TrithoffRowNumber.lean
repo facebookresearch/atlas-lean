@@ -18,7 +18,8 @@ public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 
 If the Tribonacci representation of `n` ends in one, its one-based row number is `n` minus
 the value of the remaining digits. The Tribonacci recurrence also gives a weighted digit
-sum for that row number.
+sum for that row number. If every term of an extraTrib is divisible by `n`, the one-based row
+number of its tail is `1` modulo `n`.
 -/
 
 namespace MetaMathlibExt
@@ -264,8 +265,8 @@ private theorem value_replicate_zero_append (w : List ℕ) (j k : ℕ) :
     congr 1
     omega
 
-/-- Row numbers of divisible extraTribs are read from the difference between the first row entry
-and the preceding entry in the same two-sided recurrence. -/
+/-- For any digit word, twice its value plus its once-shifted value equals its twice-shifted
+value plus the digit sum weighted by `Tᵢ + Tᵢ₊₁`. -/
 private theorem row_weight_eq_of_shifts (w : List ℕ) :
     value w 0 + value w 0 + value w 1 = value w 2 +
       ∑ i ∈ Finset.range w.length, w.getD i 0 * (tribonacci i + tribonacci (i + 1)) := by
