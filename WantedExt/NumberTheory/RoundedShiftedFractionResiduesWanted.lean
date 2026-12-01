@@ -140,20 +140,6 @@ public theorem_wanted gauss_circle_asymptotic :
       |(Nat.card {p : ℤ × ℤ // ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤ x} : ℝ) -
           Real.pi * x| ≤ C * Real.sqrt x
 
-/-- **Asymptotic density of odd rounded quotients.** There is a constant $C$ such that the
-rounding sequence parity count $\mathcal{R}_n$ satisfies $|\mathcal{R}_n - (\pi/2 - 1)n| \le
-C\sqrt{n}$ for every natural number $n \ge 1$; moreover $\mathcal{R}_n / n \to \pi/2 - 1$ as
-$n \to \infty$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 21 (`jis-2024-24.2.5-prop-21`). -/
-public theorem_wanted roundQuotientOddCount_asymptotic :
-    (∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(roundQuotientOddCount n : ℝ) - (Real.pi / 2 - 1) * n| ≤
-        C * Real.sqrt n) ∧
-    Tendsto (fun n : ℕ => (roundQuotientOddCount n : ℝ) / n) atTop
-      (𝓝 (Real.pi / 2 - 1))
 
 /-- **Floor-sum formulas for the shifted floor residue counts.** Let $n$ and $m$ be natural
 numbers with $m \ge 2$, and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$,
