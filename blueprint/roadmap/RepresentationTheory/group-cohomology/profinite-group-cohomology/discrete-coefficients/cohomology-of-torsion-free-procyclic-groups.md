@@ -40,4 +40,16 @@ trivial module $\mathbb{Z}$, which is not $S$-torsion, $A_0 = 0$ and $H^1(G, \ma
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §7, the procyclic groups before
-  Proposition (1.7.7), and Proposition (1.7.7) with its proof, pp. 78–79.
+  Proposition (1.7.7), and Proposition (1.7.7) with its proof, pp. 78–79:
+
+  > (1.7.7) Proposition. Let $G = \prod_{p \in S} \mathbb{Z}_p$ be a torsion-free procyclic group and let $A$ be a
+  > discrete $G$-module. (i) If $A$ is $S$-torsion, then $H^1(G, A) \cong A_G$. (ii) If $A$ is torsion or
+  > $S$-divisible, then $H^n(G, A) = 0$ for $n \ge 2$.
+  >
+  > (from the proof) Let $N_n = 1 + \sigma + \dots + \sigma^{n-1}$. … where
+  > $A_0 = \{a \in A \mid N_n a = 0 \text{ for some } n \in \mathbb{N}(S)\}$. The isomorphism
+  > $H^1(G, A) \cong A_0/(\sigma - 1)A$ is given by associating to a 1-cocycle $x \colon G \to A$ the value
+  > $x(\sigma)$. If $A$ is $S$-torsion, then $A_0 = A$.
+
+  The closing remarks of the statement are consequences: for finite $A$ the kernel and the cokernel of
+  $\sigma - 1$ have the same order, and for the trivial module $\mathbb{Z}$, $N_n a = na$, so $A_0 = 0$.

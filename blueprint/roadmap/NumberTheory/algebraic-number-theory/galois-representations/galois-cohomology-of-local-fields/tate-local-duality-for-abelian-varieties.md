@@ -5,7 +5,7 @@ abelian variety over a local field of characteristic $0$ and that of its dual, f
 *Arithmetic Duality Theorems*, Chapter I, §3.
 
 Let $k$ be a finite extension of $\mathbb{Q}_p$, with absolute Galois group $G_k$, let $A$ be an
-[abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md) over $k$ and let
+[abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over $k$ and let
 $A^\vee$ be its [dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md).
 Write $H^r(k, A) = H^r(G_k, A(\bar k))$, and identify $H^2(k, \mathbb{G}_m) = H^2(G_k, \bar k^\times)$ with
 $\mathbb{Q}/\mathbb{Z}$ by the local invariant map.
@@ -61,7 +61,7 @@ A good expansion has pages for:
 
 ## Depends on
 
-- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-scheme.md), for abelian varieties over a field
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over a field
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee$ and, in its item 3, the identification of $A^\vee[n]$ with the Cartier dual of $A[n]$ that defines $e_n$
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for multiplication by $n$ as a finite étale surjection in characteristic $0$, which makes the Kummer sequences exact on $\bar k$-points
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the invariant maps $H^2(k, \mathbb{G}_m) \cong \mathbb{Q}/\mathbb{Z}$ and $H^2(\mathbb{R}, \mathbb{G}_m) \cong \tfrac12\mathbb{Z}/\mathbb{Z}$ (its item 2)

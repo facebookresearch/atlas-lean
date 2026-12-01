@@ -23,4 +23,14 @@ action, since the factors of a composition series are simple.
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §6, the remarks on simple modules
-  before Corollary (1.6.13), pp. 70–71, and Corollary (1.6.13) with its proof, p. 71.
+  before Corollary (1.6.13), pp. 70–71, and Corollary (1.6.13) with its proof, p. 71:
+
+  > Recall that a $G$-module $A \ne 0$ is said to be simple if it does not contain any submodule other than $0$ and
+  > $A$ itself. … We conclude that a simple module is finite and there exists a unique prime number $p$ such that
+  > $pA = 0$.
+  >
+  > (1.6.13) Corollary. Let $G$ be a pro-$p$-group. Then every discrete simple $p$-primary $G$-module $A$ is
+  > isomorphic to $\mathbb{Z}/p\mathbb{Z}$ (with trivial $G$-action). In particular, if $A$ is a $p$-primary
+  > $G$-module, then $A = 0$ if and only if $A^G = 0$.
+
+  The composition series in the second paragraph follows, its factors being simple.

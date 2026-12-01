@@ -37,3 +37,7 @@ for every closed subgroup $H$ and all $n > 0$.
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §2, Proposition (1.2.1), p. 12;
   §3, Definition (1.3.5) and the induced modules after it, p. 31, and Proposition (1.3.7) with its proof,
   p. 32.
+- J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
+  Chapter I, Remark 0.11, p. 8, with induction from the trivial subgroup.
+- R. Sharifi, *Group and Galois Cohomology*, lecture notes, <https://www.math.ucla.edu/~sharifi/groupcoh.pdf>:
+  Proposition 1.6.7, for finite $G$.

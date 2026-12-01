@@ -39,4 +39,17 @@ This node is still to be broken down. A good expansion states and links:
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §9, Definition (1.9.3), p. 86;
   Lemma (1.9.4) to Corollary (1.9.7), pp. 86–89; Lemma (1.9.8) and Proposition (1.9.9), p. 90; the universal
-  norms and Lemma (1.9.11), pp. 90–91.
+  norms and Lemma (1.9.11), pp. 90–91. The definition, p. 86:
+
+  > (1.9.3) Definition (Tate cohomology). Let $G$ be a profinite group and let $A$ be a discrete $G$-module. For
+  > $i > 0$, we set $\hat H^i(G, A) = H^i(G, A)$. For $i \le 0$, we set
+  > $\hat H^i(G, A) = \varprojlim_{U,\ \mathrm{def}} \hat H^i(G/U, A^U)$, where $U$ runs through the open normal
+  > subgroups of $G$.
+
+  The degree-$0$ levels $\hat H^0(G/U, A^U) \cong A^G / N_{G/U} A^U$ are the identifications before (1.9.3), p. 86.
+  For the universal norms, pp. 90–91:
+
+  > the exact sequences $(\ast)$ $0 \longrightarrow N_{G/U} A^U \longrightarrow A^G \longrightarrow \hat H^0(G/U, A^U) \longrightarrow 0$, …
+  > induce exact sequences $0 \longrightarrow N_G A \longrightarrow A^G \longrightarrow \hat H^0(G, A)$, … where we have
+  > set $N_G A = \varprojlim_U N_{G/U} A^U = \bigcap_U N_{G/U} A^U$, … The group $N_G A$ is called the group of
+  > universal norms.

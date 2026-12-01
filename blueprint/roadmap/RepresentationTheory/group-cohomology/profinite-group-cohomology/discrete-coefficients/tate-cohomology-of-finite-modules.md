@@ -25,4 +25,7 @@ $$
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
   (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter I, §9, Proposition (1.9.15) and its
-  proof, p. 96.
+  proof, p. 96:
+
+  > (1.9.15) Proposition. Let $A$ be a finite $G$-module. Assume that $\ell^\infty \mid \#G$ for all prime numbers
+  > $\ell$ dividing the order of $A$. Then $\hat H^0(G, A) = A^G$ and $\hat H^i(G, A) = 0$ for all $i \le -1$.

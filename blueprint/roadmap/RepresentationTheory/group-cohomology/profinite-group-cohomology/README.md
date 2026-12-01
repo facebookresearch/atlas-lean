@@ -18,3 +18,16 @@ treat cohomological dimension and duality.
 - [Properties of cohomological dimension](properties-of-cohomological-dimension.md)
 - [Cohomological dimension of a field and the multiplicative group](cohomological-dimension-of-fields.md)
 - [Dualizing modules and the abstract duality theorems](dualizing-modules-and-duality-theorems.md)
+
+## Sources
+
+- J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
+  (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapters I–III and VI, at the locators on the
+  pages below.
+- J. S. Milne, *Class Field Theory*, version 4.03 (2020), <https://www.jmilne.org/math/CourseNotes/CFT.pdf>:
+  Chapter II, Proposition 4.2, p. 87.
+- J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
+  Chapter I, Theorem 0.3, p. 5.
+- J. Bellaïche, *An introduction to the conjecture of Bloch and Kato*, Clay Mathematics Institute summer school,
+  2009, <http://virtualmath1.stanford.edu/~conrad/BSDseminar/refs/BKintro.pdf>: §2.1.1, Proposition 2.1 and
+  Lemmas 2.1–2.4, pp. 14–16.
