@@ -24,9 +24,10 @@ variance and does not increase the skewness:
   when `Var X > 0`, since `x ↦ log (1 + x)` is a contraction of `[0, ∞)`;
 * `variance_log_one_add_le_mul`: `Var (log (1 + X)) ≤ 4 (1 + log (1 + m)²) Var X / (1 + m)²`
   with `m = E X`;
-* `variance_log_one_add_poissonMeasure_pos`, `tendsto_variance_log_one_add_poissonMeasure`: for
-  a Poisson count of mean `r`, whose variance is `r`, the variance of `log (1 + N)` is positive
-  for `r > 0` and tends to `0` as `r → ∞`, so it still depends on the mean;
+* `variance_log_one_add_poissonMeasure_pos`, `tendsto_variance_log_one_add_poissonMeasure`,
+  `not_exists_variance_log_one_add_poissonMeasure_eq_const`: for a Poisson count `N` of mean
+  `r`, whose variance is `r`, the variance of `log (1 + N)` is positive for `r > 0` and tends to
+  `0` as `r → ∞`, so it is not constant in the mean;
 * `skewness_log_one_add_le`: the skewness of `log (1 + X)` is at most that of `X`. This is van
   Zwet's comparison of skewness under a convex transformation, for the convex inverse
   `y ↦ exp y - 1`; it can be an equality, as for every two-point distribution.
@@ -309,6 +310,19 @@ theorem tendsto_variance_log_one_add_poissonMeasure :
   calc 4 * (1 + Real.log (1 + ↑r) ^ 2) * ↑r * (1 + ↑r)
       ≤ 4 * (1 + Real.log (1 + ↑r) ^ 2) * (1 + r) * (1 + ↑r) := by gcongr
     _ = 4 * (1 + Real.log (1 + ↑r) ^ 2) * (1 + ↑r) ^ 2 := by ring
+
+/-- **The variance of `log (1 + N)` for a Poisson count depends on the mean.** No constant `c`
+is the variance of `log (1 + N)` for every Poisson count `N` of positive mean `r`. -/
+theorem not_exists_variance_log_one_add_poissonMeasure_eq_const :
+    ¬ ∃ c : ℝ, ∀ r : ℝ≥0, 0 < r → Var[fun n : ℕ => Real.log (1 + n); poissonMeasure r] = c := by
+  rintro ⟨c, hc⟩
+  have hlim : Tendsto (fun _ : ℝ≥0 => c) atTop (𝓝 0) :=
+    tendsto_variance_log_one_add_poissonMeasure.congr' <|
+      (eventually_gt_atTop 0).mono fun r hr => hc r hr
+  have hc0 : c = 0 := tendsto_nhds_unique tendsto_const_nhds hlim
+  have := variance_log_one_add_poissonMeasure_pos (r := 1) one_pos
+  rw [hc 1 one_pos, hc0] at this
+  exact lt_irrefl 0 this
 
 /-! ### Skewness -/
 
