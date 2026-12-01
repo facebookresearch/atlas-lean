@@ -22,8 +22,9 @@ import Mathlib.Tactic.Linarith
 On a finite nonempty digraph with no loops, opposite edges, or transitive directed triangles,
 choose `0 < δ < 1/2`, threshold `1/2`, ramp parameter `δ/8` and weights
 `(wₛ,wₜ,wₚ,wₘ) = (1,0,1/2−δ/2,−1/2−δ/2)`. A kick of `7δ/8` toward the successor of an edge
-lies strictly inside the Euclidean `δ`-ball about the old vertex state. The old active cell
-crosses both ramp boundaries in finite time; all other cells except the successor remain off.
+lies strictly inside the open Euclidean `δ`-ball about the old vertex state, whereas the source’s
+`δ` kick lies on its boundary. The old active cell crosses both ramp boundaries in finite time;
+all cells except the old cell and its successor remain off.
 This gives a forward trajectory to the successor, not a converse or an infimal threshold.
 
 Source: Ashwin and Postlethwaite, *Excitable networks for finite state computation with continuous
@@ -58,7 +59,7 @@ theorem spectator_types (hG : Admissible G) (e : G.Adj k l) {j : V} (hk : j ≠ 
   have noTT := fun (h : G.Adj j k) (h' : G.Adj j l) ↦ hG.triangle h h' e
   by_cases h₁ : G.Adj k j <;> by_cases h₂ : G.Adj j k <;>
     by_cases h₃ : G.Adj l j <;> by_cases h₄ : G.Adj j l <;>
-    simp_all [weight, hG.opposite]
+    simp_all [weight, graphWeight, hG.opposite]
 
 private theorem spectator_forcing (hG : Admissible G) (e : G.Adj k l) (hd : δ < 1 / 2)
     {j : V} (hk : j ≠ k) (hl : j ≠ l) {u : ℝ} (hu : u ∈ Icc 0 1) (hδ : 0 < δ) :
@@ -133,8 +134,11 @@ private theorem old_passage {z : ℝ → ℝ} (hd : 0 < δ) (hδ : δ < 1 / 2) (
     fun _ ht ↦ ⟨before ht.2 hzb hL, stay ht.1 hza.le (by linarith)⟩,
     fun _ ht ↦ stay ht hzb.le hL⟩
 
-/-- The perturbation of column `k` in the single successor coordinate `l`. Its signed magnitude
-is `7δ/8`, in cell-state units. -/
+/-- For a prescribed edge on a finite loopless digraph without opposite edges or transitive
+triangles, take `0 < δ < 1/2` and parameters (9)–(10). Appendix B's `δ` kick lies on the boundary
+of Appendix A's open Euclidean ball. Raising only the successor coordinate `l` by `7δ/8`
+stays inside the ball and reaches `1/2 + 3δ/8`, strictly above the upper breakpoint `1/2 + δ/4`.
+The formula itself is defined for any two vertex labels. -/
 noncomputable def kick (G : Digraph V) (δ : ℝ) (k l i : V) : ℝ := by
   classical
   exact column G δ k i + if i = l then 7 * δ / 8 else 0
@@ -163,7 +167,7 @@ private theorem forcing_sum [Fintype V] (hkl : k ≠ l) (y : V → ℝ) {u : ℝ
     · subst j
       simp [hl, hkl.symm]
     simp [hj, hj', ho j hj hj']
-  simp [field, term, Finset.sum_add_distrib]
+  simp [field_apply, term, Finset.sum_add_distrib]
 
 /-- On a finite digraph without loops, opposite edges or transitive triangles, fix `0 < δ < 1/2`
 with threshold `1/2`, ramp parameter `δ/8` and weights `(1,0,1/2−δ/2,−1/2−δ/2)`. For an edge
@@ -183,8 +187,8 @@ theorem passage_drift [Fintype V] (hG : Admissible G) (hd : 0 < δ) (hδ : δ < 
   have hk := hf k
   have he := hf l
   have huu := activation_mem δ (y k)
-  simp only [weight, hG.loop, hG.opposite e, e, hkl, hkl.symm, ↓reduceIte, add_zero,
-    zero_add, one_mul] at hk he
+  simp only [weight, graphWeight, hG.loop, hG.opposite e, e, hkl, hkl.symm, ↓reduceIte, add_zero,
+    zero_add, sub_zero, one_mul] at hk he
   refine ⟨fun h ↦ by linarith [huu.2], fun h ↦ by linarith [huu.2], ?_, ?_⟩
   · nlinarith [mul_nonneg (by linarith : 0 ≤ 1 / 2 - δ / 2) huu.1]
   · intro j hj hl'
@@ -233,8 +237,10 @@ theorem exists_edge_passage [Fintype V] (hG : Admissible G) (hd : 0 < δ) (hδ :
   have hkl : k ≠ l := fun h ↦ hG.loop l (h ▸ e)
   have wkk : weight G δ k k = 1 := column_self hG δ k
   have wll : weight G δ l l = 1 := column_self hG δ l
-  have wkl : weight G δ k l = -1 / 2 - δ / 2 := by simp [weight, hkl, e, hG.opposite e]
-  have wlk : weight G δ l k = 1 / 2 - δ / 2 := by simp [weight, hkl.symm, e, hG.opposite e]
+  have wkl : weight G δ k l = -1 / 2 - δ / 2 := by
+    simp [weight, graphWeight, hkl, e, hG.opposite e]
+  have wlk : weight G δ l k = 1 / 2 - δ / 2 := by
+    simp [weight, graphWeight, hkl.symm, e, hG.opposite e]
   obtain ⟨z, hz₀, hz⟩ := old_cell δ
   let u (t : ℝ) := activation δ (z t)
   let F (i : V) (t : ℝ) := weight G δ i k * u t + weight G δ i l
