@@ -9,12 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Finset.Sort
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunction
 import Mathlib.Combinatorics.Enumerative.DyckWord
-import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.List.OfFn
 import Mathlib.Order.Fin.Basic
+import Mathlib.Data.List.Sort
+import Mathlib.Tactic.FinCases
+import MathlibExt.Combinatorics.Enumerative.LuckyCarsIncreasing
+import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
 
 /-!
 # Peakless-tieless parking functions and Dyck words
@@ -27,6 +32,11 @@ step goes down. The parking inequalities are exactly the Dyck prefix inequalitie
 these also imply the inequalities at even lengths. Sorting the marked preferences on each side
 of zero recovers the parking function.
 
+For nondecreasing parking functions of any length, the tie-and-value map orders the tie
+positions decreasingly and then the distinct preferences increasingly. The output is
+peakless and tieless. Equal outputs determine the same tie positions and successive
+distinct preferences; equal Catalan counts then give surjectivity.
+
 ## References
 
 * Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
@@ -34,6 +44,11 @@ of zero recovers the parking function.
   Journal of Integer Sequences 27 (2024), Article 24.8.6, pp. 1–34, Corollary 31.
   The proof here uses a direct Dyck-word bijection rather than the paper's bijection with
   nondecreasing parking functions.
+  Definitions 27–28 and Example 29 (p. 20) give the tie-and-value map and a concrete
+  computation; Theorem 30 (pp. 20–21) proves its bijectivity. For surjectivity we
+  instead combine the existing count above with Lemma 23 (p. 17), formalized in
+  `MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord` as
+  `exists_dyckWord_nondecreasing_parkingFunction_bijOn`.
 -/
 
 namespace MetaMathlibExt
@@ -395,5 +410,392 @@ public theorem card_peakless_tieless_parkingFunction (n : ℕ) (hn : 1 ≤ n) :
     obtain ⟨e⟩ := rankSets_equiv_parking n
     rw [← Fintype.card_coe, ← DyckWord.card_dyckWord_semilength_eq_catalan]
     exact Fintype.card_congr (e.symm.trans ((rankSetsEquivSlotSets n).trans (slotSetsEquivDyck n)))
+
+@[expose] public section
+
+/-- **Tie-and-value map.** Let $n \in \mathbb{N}$ and $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$.
+The ties of $f$ are the positions $i \in \{1, \dots, n-1\}$ with $f(i-1) = f(i)$, and its values
+are the elements of the image of $f$. Form the list of the ties in decreasing order followed by
+the values in increasing order. Then $\varphi_n(f) : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ is the
+map whose value at $k$ is the entry of this list at position $k$ (counting from $0$), or $k$
+itself if the list has at most $k$ entries.
+
+For nondecreasing $f$ the list has exactly $n$ entries. In the paper's one-based notation,
+$\varphi$ sends $\alpha = (a_1, \dots, a_n)$ to its tie set $\{j + 1 : a_j = a_{j+1}\}$ in
+decreasing order followed by its value set in increasing order.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, the function `φ` of
+Theorem 30 (`jis-2024-24.8.6-thm-30`), defined as in arXiv:2312.16786v1, Definition 4.2. -/
+public def peaklessTielessOfNondecreasing (n : ℕ) (f : Fin n → Fin n) : Fin n → Fin n :=
+  fun k =>
+    ((List.finRange n).reverse.filter (fun i => (List.finRange n).any fun j =>
+        Nat.beq (j.val + 1) i.val && Nat.beq (f j).val (f i).val) ++
+      (List.finRange n).filter (fun v => (List.finRange n).any fun i =>
+        Nat.beq (f i).val v.val)).getD k.val k
+
+/-- **Example of the tie-and-value map.** For $n = 6$, the tie-and-value map $\varphi$ sends
+$(0, 0, 1, 2, 3, 3)$ to $(5, 1, 0, 1, 2, 3)$; in the paper's one-based values this reads
+$\varphi(1, 1, 2, 3, 4, 4) = (6, 2, 1, 2, 3, 4)$.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, the function `φ` of
+Theorem 30, Example (arXiv:2312.16786v1, Example 4.3). -/
+public theorem peaklessTielessOfNondecreasing_example :
+    peaklessTielessOfNondecreasing 6 ![0, 0, 1, 2, 3, 3] = ![5, 1, 0, 1, 2, 3] := by
+  funext k
+  fin_cases k <;> rfl
+
+end
+
+set_option quotPrecheck false in
+local notation "ndpfSet" n:max =>
+  Finset.filter (fun f : Fin n → Fin n => IsParkingFunction n f ∧ Monotone f) Finset.univ
+
+namespace PeaklessTieless
+
+variable {n : ℕ}
+
+private def tie (f : Fin n → Fin n) (i : Fin n) : Bool :=
+  (List.finRange n).any fun j => Nat.beq (j.val + 1) i.val && Nat.beq (f j).val (f i).val
+
+private def ties (f : Fin n → Fin n) : List (Fin n) :=
+  (List.finRange n).reverse.filter (tie f)
+
+private def starts (f : Fin n → Fin n) : List (Fin n) :=
+  (List.finRange n).filter fun i => !tie f i
+
+private def values (f : Fin n → Fin n) : List (Fin n) :=
+  (List.finRange n).filter fun v => (List.finRange n).any fun i => Nat.beq (f i).val v.val
+
+private lemma tie_iff {f : Fin n → Fin n} {i : Fin n} :
+    tie f i = true ↔ ∃ j : Fin n, j.val + 1 = i.val ∧ f j = f i := by
+  simp [tie, List.any_eq_true, Fin.ext_iff]
+
+private lemma tie_iff_pred {f : Fin n → Fin n} {i j : Fin n} (h : j.val + 1 = i.val) :
+    tie f i = true ↔ f j = f i := by
+  rw [tie_iff]
+  constructor
+  · rintro ⟨k, hk, he⟩
+    have : k = j := Fin.ext (by omega)
+    simpa only [this] using he
+  · exact fun he => ⟨j, h, he⟩
+
+private lemma mem_ties {f : Fin n → Fin n} {i : Fin n} : i ∈ ties f ↔ tie f i = true := by
+  simp [ties]
+
+private lemma mem_starts {f : Fin n → Fin n} {i : Fin n} : i ∈ starts f ↔ tie f i = false := by
+  simp [starts]
+
+private lemma mem_values {f : Fin n → Fin n} {v : Fin n} : v ∈ values f ↔ ∃ i, f i = v := by
+  simp [values, List.any_eq_true, Fin.ext_iff]
+
+private lemma lt_on_starts {f : Fin n → Fin n} (hf : Monotone f) {j i : Fin n} (hji : j < i)
+    (hi : i ∈ starts f) : f j < f i := by
+  let p : Fin n := ⟨i.val - 1, by have := i.isLt; omega⟩
+  have hp : p.val + 1 = i.val := by
+    simp only [p, Fin.lt_def] at hji ⊢
+    omega
+  have hjp : j ≤ p := by
+    simp only [Fin.le_iff_val_le_val, Fin.lt_def, p] at hji ⊢
+    omega
+  have hne : f p ≠ f i := by
+    simpa only [mem_starts.mp hi, Bool.false_eq_true, false_iff] using tie_iff_pred (f := f) hp
+  have hpi : p ≤ i := by
+    change i.val - 1 ≤ i.val
+    omega
+  exact (hf hjp).trans_lt (lt_of_le_of_ne (hf hpi) hne)
+
+private lemma values_eq_map_starts {f : Fin n → Fin n} (hf : Monotone f) :
+    values f = (starts f).map f := by
+  have hfin := (List.sortedLT_finRange n).pairwise
+  have hs : (starts f).Pairwise (· < ·) := hfin.filter _
+  have hmap : ((starts f).map f).Pairwise (· < ·) := by
+    rw [List.pairwise_iff_getElem] at hs ⊢
+    intro i j hi hj hij
+    simp only [List.getElem_map]
+    exact lt_on_starts hf (hs i j (by simpa using hi) (by simpa using hj) hij) (List.getElem_mem _)
+  have hv : (values f).Pairwise (· < ·) := hfin.filter _
+  apply List.Perm.eq_of_pairwise (fun _ _ _ _ hab hba => (lt_asymm hab hba).elim) hv hmap
+  apply (List.perm_ext_iff_of_nodup (hv.imp fun h => ne_of_lt h) (hmap.imp fun h => ne_of_lt h)).2
+  intro v
+  rw [mem_values, List.mem_map]
+  refine ⟨?_, fun ⟨i, _, hi⟩ => ⟨i, hi⟩⟩
+  rintro ⟨i, hi⟩
+  have hex : ∃ k : ℕ, ∃ hk : k < n, f ⟨k, hk⟩ = v := ⟨i.val, i.isLt, hi⟩
+  obtain ⟨hk, he⟩ := Nat.find_spec hex
+  let k : Fin n := ⟨Nat.find hex, hk⟩
+  refine ⟨k, mem_starts.mpr (Bool.eq_false_iff.mpr ?_), he⟩
+  rintro ht
+  obtain ⟨j, hj, hjf⟩ := tie_iff.mp ht
+  exact Nat.find_min hex (show j.val < Nat.find hex by change j.val < k.val; omega)
+    ⟨j.isLt, hjf.trans he⟩
+
+private lemma tieValue_perm {f : Fin n → Fin n} (hf : Monotone f) :
+    (ties f ++ values f).Perm (List.ofFn fun i => if tie f i then i else f i) := by
+  let g (i : Fin n) := if tie f i then i else f i
+  have ht : (ties f).Perm ((List.finRange n).filter (tie f)) := by
+    exact (List.reverse_perm _).filter _
+  have ht' : (((List.finRange n).filter (tie f)).map g) = (List.finRange n).filter (tie f) := by
+    rw [← List.map_id (List.filter (tie f) (List.finRange n))] at ⊢
+    simp only [List.map_map, Function.comp_id]
+    exact List.map_congr_left fun i hi => by simp [g, (List.mem_filter.mp hi).2]
+  have hs : (starts f).map g = (starts f).map f := by
+    exact List.map_congr_left fun i hi => by simp [g, mem_starts.mp hi]
+  rw [values_eq_map_starts hf, ← hs]
+  change (ties f ++ (starts f).map g).Perm (List.ofFn g)
+  have hmap : (List.finRange n).map g = List.ofFn g := by
+    rw [List.finRange, List.map_ofFn]
+    rfl
+  rw [← hmap]
+  have h := ((List.filter_append_perm (tie f) (List.finRange n)).map g)
+  rw [List.map_append, ht'] at h
+  exact (ht.append_right _).trans h
+
+private lemma tieValue_length {f : Fin n → Fin n} (hf : Monotone f) :
+    (ties f ++ values f).length = n := (tieValue_perm hf).length_eq.trans List.length_ofFn
+
+private lemma ties_descending (f : Fin n → Fin n) : (ties f).Pairwise (· > ·) := by
+  apply List.Pairwise.filter
+  rw [List.pairwise_reverse]
+  exact (List.sortedLT_finRange n).pairwise
+
+private lemma values_ascending (f : Fin n → Fin n) : (values f).Pairwise (· < ·) :=
+  (List.sortedLT_finRange n).pairwise.filter _
+
+private lemma sort_tie_positions (f : Fin n → Fin n) :
+    (Finset.univ.filter (fun i => ∃ j : Fin n, j.val + 1 = i.val ∧ f j = f i)).sort (· ≥ ·) =
+      ties f := by
+  have hs : (ties f).toFinset =
+      Finset.univ.filter (fun i => ∃ j : Fin n, j.val + 1 = i.val ∧ f j = f i) := by
+    ext i
+    simp [mem_ties, tie_iff]
+  have h := ties_descending f
+  rw [← hs]
+  exact (List.toFinset_sort (· ≥ ·) (h.imp fun ht => ne_of_gt ht)).2 (h.imp fun ht => ht.le)
+
+private lemma sort_distinct_values (f : Fin n → Fin n) :
+    (Finset.univ.image f).sort = values f := by
+  have hs : (values f).toFinset = Finset.univ.image f := by
+    ext i
+    simp [mem_values]
+  have h := values_ascending f
+  rw [← hs]
+  exact (List.toFinset_sort (· ≤ ·) (h.imp fun ht => ne_of_lt ht)).2 (h.imp fun ht => ht.le)
+
+/-- **Computing the tie-and-value map as a word.** For a nondecreasing preference map, its
+output word is the decreasing sort of the set of tie positions followed by the increasing
+sort of the image of the preference map. -/
+public theorem ofFn_peaklessTielessOfNondecreasing {n : ℕ} {f : Fin n → Fin n} (hf : Monotone f) :
+    List.ofFn (peaklessTielessOfNondecreasing n f) =
+      (Finset.univ.filter (fun i => ∃ j : Fin n, j.val + 1 = i.val ∧ f j = f i)).sort (· ≥ ·) ++
+        (Finset.univ.image f).sort := by
+  rw [sort_tie_positions, sort_distinct_values]
+  apply List.ext_getElem (by simp [tieValue_length hf])
+  intro i hi hj
+  rw [List.getElem_ofFn]
+  change (ties f ++ values f).getD i ⟨i, by simpa using hi⟩ = _
+  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]
+
+private lemma ofFn_tieValue {f : Fin n → Fin n} (hf : Monotone f) :
+    List.ofFn (peaklessTielessOfNondecreasing n f) = ties f ++ values f := by
+  simpa only [sort_tie_positions, sort_distinct_values] using
+    ofFn_peaklessTielessOfNondecreasing hf
+
+private lemma zero_notMem_ties (f : Fin (n + 1) → Fin (n + 1)) : 0 ∉ ties f := by
+  simp [mem_ties, tie_iff]
+
+private lemma values_eq_zero_cons {f : Fin (n + 1) → Fin (n + 1)} (hf : f 0 = 0) :
+    ∃ vs, values f = 0 :: vs := by
+  let p (v : Fin (n + 1)) := (List.finRange (n + 1)).any fun i => Nat.beq (f i).val v.val
+  have hp : p 0 = true := by
+    exact List.any_eq_true.mpr ⟨0, by simp, by simp [hf]⟩
+  change ∃ vs, (List.finRange (n + 1)).filter p = 0 :: vs
+  exact ⟨_, by rw [List.finRange_succ, List.filter_cons, ite_eq_left hp]⟩
+
+private lemma tieValue_shape {f : Fin (n + 1) → Fin (n + 1)} (hf : Monotone f) (h0 : f 0 = 0) :
+    ∃ p, StrictAntiOn (peaklessTielessOfNondecreasing (n + 1) f) (Set.Iic p) ∧
+      StrictMonoOn (peaklessTielessOfNondecreasing (n + 1) f) (Set.Ici p) := by
+  let g := peaklessTielessOfNondecreasing (n + 1) f
+  let xs := ties f
+  let ys := values f
+  have hlen : (xs ++ ys).length = n + 1 := tieValue_length hf
+  have hlist : List.ofFn g = xs ++ ys := ofFn_tieValue hf
+  obtain ⟨vs, hvs⟩ := values_eq_zero_cons h0
+  have hys : ys = 0 :: vs := hvs
+  let p : Fin (n + 1) := ⟨xs.length, by simp [hys] at hlen; omega⟩
+  have hg (i : Fin (n + 1)) : g i = (xs ++ ys)[i.val]'(by rw [hlen]; exact i.isLt) := by
+    have h := List.getElem_of_eq hlist (i := i.val) (by rw [List.length_ofFn]; exact i.isLt)
+    rw [List.getElem_ofFn] at h
+    exact h
+  have hp : g p = 0 := by
+    rw [hg, List.getElem_append_right (by rfl)]
+    simp [p, hys]
+  have hleft (i : Fin (n + 1)) (hi : i < p) : g i = xs[i.val]'hi := by
+    rw [hg, List.getElem_append_left hi]
+  refine ⟨p, ?_, ?_⟩
+  · intro i hi j hj hij
+    change j ≤ p at hj
+    change g j < g i
+    rcases hj.eq_or_lt with rfl | hj
+    · rw [hp, hleft i hij]
+      exact Fin.pos_iff_ne_zero.mpr fun he => zero_notMem_ties f (he ▸ List.getElem_mem _)
+    · rw [hleft i (hij.trans hj), hleft j hj]
+      exact (ties_descending f).rel_get_of_lt hij
+  · intro i hi j _ hij
+    change p ≤ i at hi
+    change g i < g j
+    rw [hg, hg, List.getElem_append_right hi, List.getElem_append_right (hi.trans hij.le)]
+    apply (values_ascending f).rel_get_of_lt
+    change i.val - xs.length < j.val - xs.length
+    change i.val < j.val at hij
+    change xs.length ≤ i.val at hi
+    omega
+
+private lemma tieValue_mapsTo (n : ℕ) :
+    Set.MapsTo (peaklessTielessOfNondecreasing (n + 1)) ↑(ndpfSet (n + 1)) ↑(ptpfSet (n + 1)) := by
+  intro f hf
+  simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hf ⊢
+  have hle := (isParkingFunction_iff_le_id_of_monotone hf.2).1 hf.1
+  have hz : f 0 = 0 := le_antisymm (hle 0) (Fin.zero_le _)
+  let g := peaklessTielessOfNondecreasing (n + 1) f
+  obtain ⟨p, hl, hr⟩ := tieValue_shape hf.2 hz
+  refine ⟨?_, ?_, ?_⟩
+  · let u (i : Fin (n + 1)) := if tie f i then i else f i
+    have hu (i) : u i ≤ i := by
+      dsimp only [u]
+      split <;> simp [hle]
+    have hperm : (List.ofFn g).Perm (List.ofFn u) := by
+      rw [show List.ofFn g = ties f ++ values f from ofFn_tieValue hf.2]
+      exact tieValue_perm hf.2
+    apply (isParkingFunction_iff_card_filter_le _ _).2
+    intro k
+    have he := hperm.countP_eq (fun j => decide (j ≤ k))
+    simp only [List.countP_ofFn, decide_eq_true_eq] at he
+    change k.val + 1 ≤ (Finset.univ.filter fun i => g i ≤ k).card
+    rw [he]
+    have hid : IsParkingFunction (n + 1) (id : Fin (n + 1) → Fin (n + 1)) :=
+      (isParkingFunction_iff_le_id_of_monotone monotone_id).2 fun _ => le_rfl
+    exact ((isParkingFunction_iff_card_filter_le _ _).1 hid k).trans <|
+      Finset.card_le_card (Finset.monotone_filter_right _ fun i _ hi => (hu i).trans hi)
+  · intro i j hij
+    have hij' : i < j := by change i.val < j.val; omega
+    by_cases h : p ≤ i
+    · exact (hr h (h.trans hij'.le) hij').ne
+    · have h' : j ≤ p := by
+        simp only [not_le, Fin.lt_def] at h
+        change j.val ≤ p.val
+        omega
+      exact (hl (hij'.le.trans h') h' hij').ne'
+  · intro i j k hij hjk hh
+    have hij' : i < j := by change i.val < j.val; omega
+    have hjk' : j < k := by change j.val < k.val; omega
+    have h : p ≤ j := le_of_not_gt fun h =>
+      (hl (hij'.le.trans h.le) h.le hij').not_gt hh.1
+    exact (hr h (h.trans hjk'.le) hjk').not_gt hh.2
+
+private lemma eq_of_ties_eq_of_values_eq {f g : Fin (n + 1) → Fin (n + 1)}
+    (hf : Monotone f) (hg : Monotone g) (hf0 : f 0 = 0) (hg0 : g 0 = 0)
+    (ht : ties f = ties g) (hv : values f = values g) : f = g := by
+  have hTie (i : Fin (n + 1)) : tie f i = tie g i := by
+    have h := Iff.trans (mem_ties (f := f) (i := i)).symm
+      (ht ▸ mem_ties (f := g) (i := i))
+    exact Bool.eq_iff_iff.mpr h
+  have hValue (a : Fin (n + 1)) : (∃ i, f i = a) ↔ ∃ i, g i = a := by
+    rw [← mem_values, ← mem_values, hv]
+  funext i
+  induction i using Fin.induction with
+  | zero => exact hf0.trans hg0.symm
+  | succ i ih =>
+    have h (hij : f i.castSucc = f i.succ) : g i.castSucc = g i.succ := by
+      have hh := (tie_iff_pred (f := f) (i := i.succ) (j := i.castSucc) rfl).2 hij
+      rw [hTie] at hh
+      exact (tie_iff_pred rfl).1 hh
+    have h' (hij : g i.castSucc = g i.succ) : f i.castSucc = f i.succ := by
+      have hh := (tie_iff_pred (f := g) (i := i.succ) (j := i.castSucc) rfl).2 hij
+      rw [← hTie] at hh
+      exact (tie_iff_pred rfl).1 hh
+    by_cases hrep : f i.castSucc = f i.succ
+    · exact hrep.symm.trans (ih.trans (h hrep))
+    have hlt : f i.castSucc < f i.succ := lt_of_le_of_ne (hf i.castSucc_le_succ) hrep
+    have hlt' : g i.castSucc < g i.succ := lt_of_le_of_ne (hg i.castSucc_le_succ) (hrep ∘ h')
+    apply le_antisymm
+    · apply le_of_not_gt
+      intro hgi
+      obtain ⟨j, hj⟩ := (hValue _).2 ⟨i.succ, rfl⟩
+      have : j < i.succ := lt_of_not_ge fun hj' => hgi.not_ge (hj ▸ hf hj')
+      have hle : j ≤ i.castSucc := by
+        simp only [Fin.lt_def, Fin.le_iff_val_le_val, Fin.val_castSucc, Fin.val_succ] at *
+        omega
+      exact hlt'.not_ge (ih ▸ hj ▸ hf hle)
+    · apply le_of_not_gt
+      intro hfi
+      obtain ⟨j, hj⟩ := (hValue _).1 ⟨i.succ, rfl⟩
+      have : j < i.succ := lt_of_not_ge fun hj' => hfi.not_ge (hj ▸ hg hj')
+      have hle : j ≤ i.castSucc := by
+        simp only [Fin.lt_def, Fin.le_iff_val_le_val, Fin.val_castSucc, Fin.val_succ] at *
+        omega
+      exact hlt.not_ge (ih.symm ▸ hj ▸ hg hle)
+
+private lemma ties_eq_takeWhile {f : Fin (n + 1) → Fin (n + 1)} (h0 : f 0 = 0) :
+    (ties f ++ values f).takeWhile (· != 0) = ties f := by
+  obtain ⟨vs, hvs⟩ := values_eq_zero_cons h0
+  rw [hvs, List.takeWhile_append_of_pos]
+  · simp
+  · intro i hi
+    simpa using (show i ≠ 0 by rintro rfl; exact zero_notMem_ties f hi)
+
+private lemma tieValue_injOn (n : ℕ) :
+    Set.InjOn (peaklessTielessOfNondecreasing (n + 1)) ↑(ndpfSet (n + 1)) := by
+  intro f hf g hg h
+  simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hf hg
+  have hf0 : f 0 = 0 := le_antisymm
+    ((isParkingFunction_iff_le_id_of_monotone hf.2).1 hf.1 0) (Fin.zero_le _)
+  have hg0 : g 0 = 0 := le_antisymm
+    ((isParkingFunction_iff_le_id_of_monotone hg.2).1 hg.1 0) (Fin.zero_le _)
+  have he : ties f ++ values f = ties g ++ values g := by
+    rw [← ofFn_tieValue hf.2, ← ofFn_tieValue hg.2, h]
+  have ht : ties f = ties g := by
+    rw [← ties_eq_takeWhile hf0, he, ties_eq_takeWhile hg0]
+  have hv := List.append_cancel_left (ht ▸ he)
+  exact eq_of_ties_eq_of_values_eq hf.2 hg.2 hf0 hg0 ht hv
+
+end PeaklessTieless
+
+/-- **Nondecreasing and peakless-tieless parking functions are in bijection.** For every
+$n \in \mathbb{N}$, the tie-and-value map $\varphi$ is a bijection from the nondecreasing parking
+functions of length $n$ onto the peakless-tieless parking functions of length $n$, that is, the
+parking functions $(a_1, \dots, a_n)$ with $a_i \ne a_{i+1}$ for all $1 \le i \le n - 1$ and no $i$
+with $a_{i-1} < a_i > a_{i+1}$.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 30
+(`jis-2024-24.8.6-thm-30`; arXiv:2312.16786v1, Theorem 4.4). -/
+public theorem peaklessTielessOfNondecreasing_bijOn (n : ℕ) :
+    Set.BijOn (peaklessTielessOfNondecreasing n) ↑(ndpfSet n) ↑(ptpfSet n) := by
+  cases n with
+  | zero =>
+    have h (f : Fin 0 → Fin 0) : IsParkingFunction 0 f ∧ Monotone f :=
+      ⟨(isParkingFunction_iff_card_filter_le _ _).2 (fun i => Fin.elim0 i), fun i => Fin.elim0 i⟩
+    refine ⟨?_, fun _ _ _ _ _ => Subsingleton.elim _ _, ?_⟩
+    · intro f _
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨(h _).1, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
+    · intro g _
+      have hg : g ∈ ndpfSet 0 := by
+        simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using h g
+      exact ⟨g, hg, Subsingleton.elim _ _⟩
+  | succ n =>
+    have hm := PeaklessTieless.tieValue_mapsTo n
+    have hi := PeaklessTieless.tieValue_injOn n
+    have hcard : (ndpfSet (n + 1)).card = (ptpfSet (n + 1)).card := by
+      obtain ⟨g, -, hg⟩ := exists_dyckWord_nondecreasing_parkingFunction_bijOn (n + 1)
+      rw [card_peakless_tieless_parkingFunction _ (Nat.succ_pos _), ← Fintype.card_coe,
+        ← DyckWord.card_dyckWord_semilength_eq_catalan]
+      exact Fintype.card_congr hg.equiv.symm
+    exact ⟨hm, hi, Finset.surjOn_of_injOn_of_card_le _ hm hi hcard.ge⟩
 
 end MetaMathlibExt

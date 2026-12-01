@@ -11,7 +11,8 @@ Replace $w = u^\beta$ in the challenge by an independent element (DDH), so the c
 - [Cramer–Shoup encryption scheme](cramer-shoup-scheme.md)
 - [Public-key CCA experiment](../../../security-games/generic-security-games/pub-cca-game.md)
 - [Advantage of a DDH distinguisher](../../elgamal-encryption/ddh-advantage.md)
-- [Collision resistance and target collision resistance](../../../hash-functions/collision-resistance-and-target-collision-resistance.md)
+- [Collision resistance](../../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
+- [Target collision resistance](../../../security-games/collision-resistant-and-target-collision-resista/target-collision-resistant.md)
 
 ## Proof depends on
 

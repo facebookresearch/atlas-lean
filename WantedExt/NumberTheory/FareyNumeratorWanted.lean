@@ -51,6 +51,8 @@ public import MathlibExt.NumberTheory.FareyNumeratorPeriod
 public import MathlibExt.NumberTheory.FareyNumeratorPrimePow
 public import MathlibExt.NumberTheory.FareyNumeratorSum
 public import MathlibExt.NumberTheory.FareyNumeratorCountTwoMul
+public import MathlibExt.NumberTheory.FareyRankInvFormula
+public import MathlibExt.NumberTheory.FareyRankTwoDivPeriod
 
 set_option autoImplicit false
 
@@ -58,16 +60,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.FareyNumeratorWanted
 
-/-- The paper's `I_n(x) = |F_n^x|`: the number of
-fractions of the Farey sequence `F_n`, with `0/1`
-excluded, strictly below `x`. For `x = 1/k` this is
-the rank of `1/k` in `F_n`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Sections 1 and 2.1. -/
-def fareyRank (n : ℕ) (x : ℚ) : ℕ :=
-  ((Farey.fareyFinset n).filter (fun q => 0 < q ∧ q < x)).card
 
 /-- `F_5` has `1/5, 1/4, 1/3, 2/5` below `1/2`, so
 `I_5(1/2) = 4`.
@@ -79,21 +71,6 @@ listing of `F_5`). -/
 theorem fareyRank_five_half : fareyRank 5 (1 / 2) = 4 := by
   decide +kernel
 
-
-/-- **Theorem 2**: for `0 < k ≤ n`, with `q = ⌊n/k⌋`,
-`I_n(1/k) = n ∑_{j ≤ q} φ(j)/j - k Φ(q)
-  - ∑_{j ≤ q} ∑_{d ∣ j} μ(d) {n/d}`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Theorem 2. -/
-theorem_wanted fareyRank_inv_formula (k n : ℕ)
-    (hk : 0 < k) (hkn : k ≤ n) :
-    (fareyRank n (1 / (k : ℚ)) : ℚ) =
-      (n : ℚ) * ∑ j ∈ Finset.Icc 1 (n / k), (Nat.totient j : ℚ) / j -
-        (k : ℚ) * ∑ j ∈ Finset.Icc 1 (n / k), (Nat.totient j : ℚ) -
-        ∑ j ∈ Finset.Icc 1 (n / k), ∑ d ∈ j.divisors,
-          (ArithmeticFunction.moebius d : ℚ) * (((n % d : ℕ) : ℚ) / d)
 
 /-- **Corollary 6**: for positive `c`, `k`, `p`, with
 `L = lcm(1, …, c)`, `k' = k + p L` and
@@ -156,25 +133,5 @@ theorem_wanted fareyRank_two_div_formula (k n : ℕ)
         ∑ j ∈ Finset.Icc 1 (2 * n / k), ∑ d ∈ j.divisors,
           (ArithmeticFunction.moebius d : ℚ) * (((n % d : ℕ) : ℚ) / d)
 
-/-- **Corollary 8**, second part: for odd `k > 2`,
-positive even `c` and positive `p`, with
-`L = lcm(1, …, c)`, `k' = k + p L`, `n = ck/2` and
-`n' = ck'/2`,
-`I_{n'}(2/k') = I_n(2/k) + ((k' - k)/2) A(c)`, where
-`A(c) = c ∑_{j ≤ c} φ(j)/j - Φ(c)` (`k' - k` written
-`p * L`).
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 8. -/
-theorem_wanted fareyRank_two_div_add_lcm (c k p : ℕ)
-    (hk : Odd k) (hk2 : 2 < k) (hc : Even c) (hc0 : 0 < c)
-    (hp : 0 < p) :
-    let L := (Finset.Icc 1 c).lcm id
-    (fareyRank (c * (k + p * L) / 2) (2 / ((k + p * L : ℕ) : ℚ)) : ℚ) =
-      fareyRank (c * k / 2) (2 / (k : ℚ)) +
-        ((p * L : ℕ) : ℚ) / 2 *
-          ((c : ℚ) * ∑ j ∈ Finset.Icc 1 c, (Nat.totient j : ℚ) / j -
-            ∑ j ∈ Finset.Icc 1 c, (Nat.totient j : ℚ))
 
 end MathlibExt.NumberTheory.FareyNumeratorWanted
