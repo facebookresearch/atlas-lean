@@ -11,19 +11,15 @@ module
 public import Mathlib.RingTheory.Nilpotent.GeometricallyReduced
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.RingTheory.PowerBasis
-import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
-import Mathlib.FieldTheory.Perfect
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.RingTheory.TensorProduct.Free
-import Mathlib.Tactic
 
 /-!
 # A geometrically reduced algebraic field extension is separable
 
 Let `L/k` be an algebraic field extension. If `L` is geometrically reduced over `k`, that is,
-`k̄ ⊗[k] L` is reduced for an algebraic closure `k̄` of `k`, then `L/k` is separable
-(`Algebra.IsSeparable.of_isGeometricallyReduced`). This is the converse of Mathlib's
-`Algebra.instIsReducedTensorProductOfIsAlgebraicOfIsGeometricallyReduced` for fields.
+`k̄ ⊗[k] L` is reduced for an algebraic closure `k̄` of `k` (Mathlib's
+`Algebra.isGeometricallyReduced_field_iff`), then `L/k` is separable
+(`Algebra.IsSeparable.of_isGeometricallyReduced`).
 
 For `x ∈ L` with inseparable minimal polynomial `f`, the image of `f` over `k̄` is not squarefree,
 `f = g² q` with `g` not a unit, and `h = g q` has degree less than that of `f`. In
@@ -34,6 +30,12 @@ contradiction.
 ## Main results
 
 * `Algebra.IsSeparable.of_isGeometricallyReduced`.
+
+## References
+
+* The Stacks project, Lemma 10.44.2 (Tag 030W), (4) ⇒ (1), for a field extension in characteristic
+  `p > 0`, with Lemma 10.44.4 (Tag 030V), (4) ⇔ (5), for the definition of geometric reducedness
+  through `k̄`.
 -/
 
 @[expose] public section
@@ -44,17 +46,16 @@ open scoped TensorProduct IntermediateField
 namespace Algebra
 
 -- For a power basis `pb` of `E` over `k` whose generator has an inseparable minimal polynomial,
--- `K ⊗[k] E` is not reduced for an algebraically closed extension `K` of `k`: `h(1 ⊗ gen)` is a
--- nonzero element of square zero, for `h = g q` where `f = g² q` over `K`.
+-- `K ⊗[k] E` is not reduced for a perfect extension `K` of `k`: `h(1 ⊗ gen)` is a nonzero
+-- element of square zero, for `h = g q` where `f = g² q` over `K`.
 theorem not_isReduced_tensorProduct_of_not_separable {k E : Type*} [Field k] [CommRing E]
-    [Algebra k E] (K : Type*) [Field K] [Algebra k K] [IsAlgClosed K] (pb : PowerBasis k E)
+    [Algebra k E] (K : Type*) [Field K] [Algebra k K] [PerfectField K] (pb : PowerBasis k E)
     (hsep : ¬ (minpoly k pb.gen).Separable) : ¬ IsReduced (K ⊗[k] E) := by
   intro hred
   set f := minpoly k pb.gen with hf
   have hf0 : f ≠ 0 := minpoly.ne_zero pb.isIntegral_gen
   set F := f.map (algebraMap k K) with hF
   have hF0 : F ≠ 0 := Polynomial.map_ne_zero hf0
-  have := IsAlgClosed.perfectField K
   have hFsep : ¬ Squarefree F := by
     rwa [← PerfectField.separable_iff_squarefree, Polynomial.separable_map]
   obtain ⟨g, ⟨q, hq⟩, hgu⟩ : ∃ g, g * g ∣ F ∧ ¬ IsUnit g := by
@@ -108,7 +109,11 @@ theorem not_isReduced_tensorProduct_of_not_separable {k E : Type*} [Field k] [Co
 /-- **A geometrically reduced algebraic field extension is separable.** Let `L/k` be an algebraic
 extension of fields such that `L` is geometrically reduced over `k`
 (`Algebra.IsGeometricallyReduced k L`: `k̄ ⊗[k] L` is reduced for the algebraic closure `k̄` of
-`k`). Then `L/k` is separable. -/
+`k`). Then `L/k` is separable.
+
+Source: the Stacks project, Lemma 10.44.2 (Tag 030W), (4) ⇒ (1), with Lemma 10.44.4 (Tag 030V)
+for geometric reducedness through `k̄`; in characteristic `0` the statement is immediate. -/
+@[stacks 030W]
 theorem IsSeparable.of_isGeometricallyReduced {k L : Type*} [Field k] [Field L] [Algebra k L]
     [Algebra.IsAlgebraic k L] [Algebra.IsGeometricallyReduced k L] : Algebra.IsSeparable k L := by
   refine ⟨fun x => ?_⟩
