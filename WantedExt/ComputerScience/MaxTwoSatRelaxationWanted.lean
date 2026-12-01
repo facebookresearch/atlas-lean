@@ -37,13 +37,18 @@ public theorem_wanted relaxationValue_isGreatest_and_upper_bound (F : Instance n
     IsGreatest F.relaxationValues F.relaxationValue ∧
       ∀ a : Fin n → Bool, F.satisfiedWeight a ≤ F.relaxationValue
 
-/-- A matrix is feasible for the relaxation if and only if it is the Gram matrix of a family
-of unit vectors in dimension `n + 1`. Consequently the two formulations have the same
-feasible objective values. -/
-public theorem_wanted sdpFeasible_iff_exists_unit_vectors
-    (Y : Matrix (Option (Fin n)) (Option (Fin n)) ℝ) :
-    MathlibExt.Combinatorics.Optimization.GoemansWilliamson.SDPFeasible Y ↔
-      ∃ v : Option (Fin n) → EuclideanSpace ℝ (Fin (n + 1)),
-        (∀ i, ‖v i‖ = 1) ∧ Matrix.gram ℝ v = Y
-
 end Cslib.Algorithms.SAT.MaxSAT.GoemansWilliamson.Instance
+
+namespace MathlibExt.Combinatorics.Optimization.GoemansWilliamson
+
+/-- For a finite index type `ι` and `m ≥ Fintype.card ι`, a real matrix `Y` is positive
+semidefinite with unit diagonal if and only if `Y` is the Gram matrix of a family of unit
+vectors in `ℝ^m`. Goemans and Williamson use the number of indices as the dimension
+(§2, p. 1120); larger dimensions allow zero padding. For MAX-2SAT the index type is
+`Option (Fin n)`, so there are `n + 1` indices including the reference. -/
+public theorem_wanted sdpFeasible_iff_exists_unit_vectors {ι : Type*} [Fintype ι] {m : ℕ}
+    (hm : Fintype.card ι ≤ m) (Y : Matrix ι ι ℝ) :
+    SDPFeasible Y ↔
+      ∃ v : ι → EuclideanSpace ℝ (Fin m), (∀ i, ‖v i‖ = 1) ∧ Matrix.gram ℝ v = Y
+
+end MathlibExt.Combinatorics.Optimization.GoemansWilliamson
