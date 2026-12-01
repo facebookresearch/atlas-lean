@@ -14,4 +14,4 @@ $H_{a,b} \otimes \mathbb{Q}_p$ is isomorphic to $M_2(\mathbb{Q}_p)$.
 - Bjorn Poonen, *Characterizing integers among rational numbers with a universal-existential
   formula*, Amer. J. Math. 131 (2009), no. 3, 675–682; author's version with the corrections of
   April 15, 2019 to the proof of Lemma 2.3, <https://math.mit.edu/~poonen/papers/ae.pdf>: §2, p. 2
-  (definitions of $H_{a,b}$ and $\Delta_{a,b}$), proof of Lemma 2.1, pp. 2–3, and Theorem 3.1, p. 4.
+  (definitions of $H_{a,b}$ and $\Delta_{a,b}$), and proof of Lemma 2.1, pp. 2–3.

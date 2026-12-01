@@ -22,19 +22,6 @@ $p \in \Delta_{a,b}$. Then $s$ and $t - n - s$ lie in $S_{a,b}(\mathbb{Q}_p)$ fo
 Lemma 2.1 (part 2 for $p \in \Delta_{a,b}$, part 1 otherwise), hence in $S_{a,b}$ by Lemma 2.2, and
 $t = s + (t - n - s) + n \in T_{a,b}$.
 
-## Depends on
-
-- [The sets $T_{a,b}$](integrality-sets.md)
-- [The ramified primes of the quaternion algebra $H_{a,b}$](../../../../Algebra/associative-algebras/splitting-of-quaternion-algebras/quaternion-algebra-ramified-primes.md), for $\Delta_{a,b}$
-- [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers.md)
-
-## Proof depends on
-
-- [Reduced-trace sets over $\mathbb{Q}_p$](local-reduced-trace-sets.md), Lemma 2.1
-- [Hasse principle for the reduced-trace sets](hasse-principle-for-reduced-trace-sets.md), Lemma 2.2
-- [Every element of a finite field with more than 11 elements is a sum of two elements of $U_q$](../../../../FieldTheory/finite-fields/sums-of-two-irreducible-quadratic-traces.md), Lemma 2.3
-- [Ramification of $H_{a,b}$ at a prime is detected by the Hilbert symbol](../../../../Algebra/associative-algebras/splitting-of-quaternion-algebras/ramification-and-the-hilbert-symbol.md) and [the Hilbert symbol of two $p$-adic units is trivial for odd $p$](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/hilbert-symbols-of-p-adic-integer-units/hilbert-symbol-units-eq-one-of-odd.md), for the finiteness of $\Delta_{a,b}$
-
 ## Sources
 
 - Bjorn Poonen, *Characterizing integers among rational numbers with a universal-existential
