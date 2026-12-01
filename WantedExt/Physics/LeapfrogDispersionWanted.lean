@@ -30,8 +30,10 @@ is the velocity `v_{n + 1/2}`. Put `θ = 2 * arcsin (ω * h / 2)` and `ωₕ = �
 * `ωₕ > ω`: the numerical solution runs ahead in phase;
 * `2 * arcsin (u / 2) / u = 1 + u ^ 2 / 24 + 3 * u ^ 4 / 640 + O (u ^ 6)` as `u → 0⁺`, which is
   `ωₕ = ω * (1 + (ω h) ^ 2 / 24 + 3 * (ω h) ^ 4 / 640 + O ((ω h) ^ 6))` for `u = ω * h`;
-* after `N` steps, `T = N * h`, the computed phase exceeds the exact phase `ω * T` by
-  `(ωₕ - ω) * T = ω ^ 3 * h ^ 2 * T / 24 + O (ω ^ 5 * h ^ 4 * T)`, with an absolute constant `C`
+* after `N` steps, `T = N * h`, the accumulated phase advance `N * θ` exceeds the exact one
+  `ω * T` by `(ωₕ - ω) * T = ω ^ 3 * h ^ 2 * T / 24 + O (ω ^ 5 * h ^ 4 * T)`, which is strictly
+  positive for `N > 0` and zero for `N = 0`; this excess is not the absolute phase of the
+  trajectory, which includes the initial phase `φ`. There is an absolute constant `C`
   in `|(ωₕ - ω) * T - ω ^ 3 * h ^ 2 * T / 24| ≤ C * ω ^ 5 * h ^ 4 * T`, valid for all `ω, h, N`
   with `0 < ω`, `0 < h`, `ω * h < 2`.
 
