@@ -8,6 +8,7 @@ Mathematical models of natural resources and the environment: optimal extraction
 - [Climate–economy models](climate-economy-models/README.md)
 - [Averting multiple catastrophes](averting-multiple-catastrophes/README.md)
 - [Catastrophic risk and fat tails](catastrophic-risk-and-fat-tails/README.md)
+- [Structural uncertainty and fat tails](structural-uncertainty-and-fat-tails/README.md)
 - [Emission quotas in general equilibrium](emission-quota-equilibrium/README.md)
 - [Dynamics of emissions trading](emissions-trading-dynamics/README.md)
 - [Climate agreements as repeated games](climate-agreements/README.md)
