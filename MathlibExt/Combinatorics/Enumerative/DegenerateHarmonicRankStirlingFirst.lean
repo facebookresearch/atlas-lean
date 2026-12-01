@@ -31,9 +31,9 @@ in degree at least `i`, so the rank sum can be read in order of coefficient degr
   numbers*, Indian J. Pure Appl. Math. (2025), https://doi.org/10.1007/s13226-025-00800-x;
   D. S. Kim and T. Kim, *A note on a new type of degenerate Bernoulli numbers*, Russ. J. Math.
   Phys. 27 (2020), pp. 227–235; T. Kim and D. S. Kim, *Degenerate r-associated Stirling Numbers*,
-  arXiv:2206.10194v1 (2022); and T. Kim, D. S. Kim, H. Y. Kim and J. Kwon, *Some identities on
-  truncated polynomials associated with degenerate Bell polynomials*, Adv. Difference Equ.
-  (2021), pp. 1–19.
+  arXiv:2206.10194v1 (2022); and T. Kim and D. S. Kim, *Some Identities on Truncated Polynomials
+  Associated with Degenerate Bell Polynomials*, Russian Journal of Mathematical Physics 28(3)
+  (2021), pp. 342–355. https://doi.org/10.1134/S1061920821030079
 -/
 
 namespace MetaMathlibExt

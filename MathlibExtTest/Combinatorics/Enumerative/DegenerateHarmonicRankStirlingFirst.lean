@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.DegenerateHarmonicRankStirlingFirst
-import MathlibExt.Combinatorics.Enumerative.DegenerateStirlingFirstValues
 import Mathlib.Tactic.NormNum
 
 namespace MetaMathlibExt
@@ -37,29 +36,32 @@ private theorem rank_values :
       generalizedDegenerateHarmonic_zero, harmonic_one] at h₁ h₂
     linarith
 
--- At λ = α = n = 2, independently compute both sums, including the negative k = 2, i = 1 term.
-example :
+-- The existing alternating shifted sum recovers the first two weights from the rank values.
+private theorem weight_one : generalizedFallingFactorial (1 : ℝ) 2 1 = 1 := by
+  have h := degenerateHarmonicRank_shifted_exp_weighted_sum (lam := 2) (α := 2)
+    (by norm_num) (by norm_num) 0
+  norm_num [sum_range_succ, degenerateHarmonicRank_zero_right, harmonic_one] at h
+  linarith
+
+private theorem weight_two : generalizedFallingFactorial (1 : ℝ) 2 2 = -1 := by
+  have h := degenerateHarmonicRank_shifted_exp_weighted_sum (lam := 2) (α := 2)
+    (by norm_num) (by norm_num) 1
+  norm_num [sum_range_succ, rank_values.1, rank_values.2, weight_one] at h
+  linarith
+
+-- Compute the rank sum independently, including the nonzero rank-one contribution.
+private theorem rank_sum :
     (∑ k ∈ Icc 1 2, generalizedFallingFactorial (1 : ℝ) 2 k / k.factorial *
-      degenerateHarmonicRank 2 2 2 (k - 1)) = 1 / 4 ∧
+      degenerateHarmonicRank 2 2 2 (k - 1)) = 1 / 4 := by
+  have hI : Icc (1 : ℕ) 2 = {1, 2} := by decide
+  norm_num [hI, rank_values.1, rank_values.2, weight_one, weight_two]
+
+-- Apply the public theorem to obtain the Stirling sum at the same instance.
+example :
     (∑ k ∈ Icc 1 2, ∑ i ∈ Icc 1 k,
       (-1 : ℝ) ^ (k + i) * generalizedFallingFactorial 1 2 i * degenerateStirlingFirst 2 k i /
-        ((2 : ℝ) ^ k * k.factorial)) = 1 / 4 := by
-  have hI₁ : Icc (1 : ℕ) 1 = {1} := by decide
-  have hI₂ : Icc (1 : ℕ) 2 = {1, 2} := by decide
-  have hS : degenerateStirlingFirst 2 2 1 = 1 := by
-    rw [degenerateStirlingFirst_one_right _ (by decide : 0 < 2), choose_two_two]
-    norm_num
-  constructor <;>
-    norm_num [hI₁, hI₂, rank_values.1, rank_values.2, hS, generalizedFallingFactorial_eq_prod_range,
-      Finset.prod_range_succ, degenerateStirlingFirst_self (by norm_num : (2 : ℝ) ≠ 0)]
-
--- Apply the public theorem at a genuinely two-rank instance.
-example :
-    ∑ k ∈ Icc 1 2, generalizedFallingFactorial (1 : ℝ) 2 k / k.factorial *
-      degenerateHarmonicRank 2 2 2 (k - 1) =
-    ∑ k ∈ Icc 1 2, ∑ i ∈ Icc 1 k,
-      (-1 : ℝ) ^ (k + i) * generalizedFallingFactorial 1 2 i * degenerateStirlingFirst 2 k i /
-        ((2 : ℝ) ^ k * k.factorial) :=
-  degenerateHarmonicRank_exp_sum_eq_stirlingFirst (by norm_num) (by norm_num) (by decide)
+        ((2 : ℝ) ^ k * k.factorial)) = 1 / 4 :=
+  (degenerateHarmonicRank_exp_sum_eq_stirlingFirst (lam := 2) (α := 2) (n := 2)
+    (by norm_num) (by norm_num) (by decide)).symm.trans rank_sum
 
 end MetaMathlibExt
