@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.HyperbolicStripIntegral
+public import MathlibExt.NumberTheory.ModularForms.UpperHalfPlaneStripMeasure
 public import MathlibExt.NumberTheory.ModularForms.EisensteinSeriesGamma0Unfolding
 
 /-!
@@ -44,7 +45,7 @@ lemma lintegral_strip_eq_iterated_of_continuous {G : ℍ → ℝ≥0∞} (hG : C
       rw [ofComplex_apply_of_im_pos w.2]
     rw [he]
     exact hG.comp (UpperHalfPlane.isEmbedding_coe.continuous_iff.2 continuous_subtype_val)
-  have hl := lintegral_strip_eq_iterated H hHm
+  have hl := setLIntegral_strip_eq_Ioc hHm
   have hz : ∀ z : ℍ, H z = G z := fun z => by
     rw [hH, Set.piecewise_eq_of_mem _ _ _ (show (z : ℂ) ∈ U from z.im_pos)]
     simp [ofComplex_apply]
@@ -78,11 +79,15 @@ lemma integral_strip_eq_iterated_of_continuous {Φ : ℍ → ℂ} (hΦ : Continu
   have hz : ∀ z : ℍ, H z = Φ z := fun z => by
     rw [hH, Set.piecewise_eq_of_mem _ _ _ (show (z : ℂ) ∈ U from z.im_pos)]
     simp [ofComplex_apply]
-  have hfin' : ∫⁻ z in ModularGroup.strip, ‖H z‖ₑ ≠ ⊤ := by simpa [hz] using hfin
-  have hl := integral_strip_eq_iterated H hHm hfin'
+  have hIO : IntegrableOn (fun z : ℍ => H z) ModularGroup.strip := by
+    simp only [hz]
+    exact ⟨hΦ.measurable.aestronglyMeasurable, hfin.lt_top⟩
+  have hl := setIntegral_strip_eq hIO
   simp_rw [hz] at hl
   rw [hl]
   refine setIntegral_congr_fun measurableSet_Ioi fun y hy => ?_
+  -- `0 ≤ x < 1` and `0 < x ≤ 1` differ by a null set
+  refine (setIntegral_congr_set Ico_ae_eq_Ioc).trans ?_
   refine setIntegral_congr_fun measurableSet_Ioc fun x _ => ?_
   have hpos : (x + y * Complex.I : ℂ) ∈ U := by simpa [hU] using hy
   simp only [hH, Set.piecewise_eq_of_mem _ _ _ hpos]
