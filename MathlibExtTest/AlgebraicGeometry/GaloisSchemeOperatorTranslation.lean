@@ -23,6 +23,10 @@ namespace GaloisSchemeOperatorTranslationTest
 
 variable {k : Type} [Field k] (K : Type) [Field K] [Algebra k K] (A : AbelianScheme (Spec (.of k)))
 
+/-- The underlying morphism of schemes of `galoisSchemeOperatorOver` is `galoisSchemeOperator`. -/
+example (σ : K ≃ₐ[k] K) :
+    (galoisSchemeOperatorOver K A σ).left = galoisSchemeOperator A.model K σ := rfl
+
 /-- Item 1 of the page, both halves: `α` commutes with `n_{A_K}` and twists translations. -/
 example (σ : K ≃ₐ[k] K) (n : ℤ)
     (b : 𝟙_ (Over (Spec (.of K))) ⟶ (A.baseChange (fieldMap k K)).model) :
