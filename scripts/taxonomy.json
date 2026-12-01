@@ -184,7 +184,7 @@
   },
   "Biology": {
    "title": "Mathematical Biology",
-   "description": "Mathematical biology models populations, genomes, and biochemical networks, from coalescents and reaction dynamics to the algorithms that read biological sequences.",
+   "description": "Mathematical biology models populations, genomes, biochemical networks and physiological systems, from coalescents and reaction dynamics to metabolism, organ function and the algorithms that read biological sequences.",
    "fields": [
     {"slug": "population-genetics", "title": "Population genetics", "description": "Mathematical models of allele frequencies in populations under random mating, selection, mutation, migration and genetic drift, including the Wright–Fisher and Moran models and their diffusion limits.", "msc": ["92D10", "92D15", "60J70"], "subfields": [
      {"slug": "diffusion-theory", "title": "Diffusion theory", "description": "The Wright–Fisher diffusion as the continuum limit of allele-frequency dynamics: generator and semigroup, fixation probabilities, absorption and sojourn times, mutation and stationary laws, allele age and the Poisson random field."},
@@ -230,17 +230,20 @@
      {"slug": "identifiability-and-inference", "title": "Identifiability and inference", "description": "Identifiability, reparametrization and experiment design for biochemical and compartmental models, flux profiling, and inference of networks and interventions from data."},
      {"slug": "stochastic-biochemical-dynamics", "title": "Stochastic biochemical dynamics", "description": "Biochemical systems as Markov processes and their approximations: linear noise approximation, laws of large numbers for enzyme kinetics, compartmentalized networks, copolymerization and parameter sensitivities."},
      {"slug": "regulatory-and-signalling-circuits", "title": "Regulatory and signalling circuits", "description": "Gene regulatory, signalling and cellular circuits: Boolean and multivalued logical networks, homeostasis in input–output networks, dose response, circadian and lateral-inhibition oscillators, ribosome flow, enzyme kinetics at low substrate and cell-aggregate mechanics."},
-     {"slug": "enzyme-kinetics", "title": "Enzyme kinetics", "description": "Enzyme mechanisms and their reduced rate laws: the Michaelis–Menten mechanism and a rigorous quasi-steady-state approximation, reversible Michaelis–Menten kinetics, and zero-order ultrasensitivity of covalent modification cycles in the Goldbeter–Koshland model."},
+     {"slug": "enzyme-kinetics", "title": "Enzyme kinetics", "description": "Enzyme mechanisms and their reduced rate laws: the Michaelis–Menten mechanism and a rigorous quasi-steady-state approximation, diagnostic plots and inhibition classes, reversible Michaelis–Menten kinetics, and zero-order ultrasensitivity of covalent modification cycles in the Goldbeter–Koshland model."},
      {"slug": "metabolic-networks", "title": "Metabolic networks and constraint-based models", "description": "Steady-state flux analysis of metabolic networks: flux cones with their elementary-vector and conformal decompositions, projected flux cones, flux coupling, the thermodynamic loop law, yield and specific-flux optimization, growth balance analysis, isotope-labeling (cumomer) networks, glycan assembly in the Golgi and the design of microbial consortia."},
      {"slug": "network-control-and-stability", "title": "Control and stability of biological networks", "description": "Controllability, stability and feedback control of biological interaction networks: structural controllability with nodal dynamics, driver nodes of minimum dominating sets in single and multilayer networks, passivity-based stability of gene regulatory networks and intein-based integral feedback controllers."},
      {"slug": "parameter-estimation-for-dynamic-models", "title": "Parameter estimation for dynamic models", "description": "Statistical estimation of the parameters of deterministic and stochastic models of biochemical and population dynamics from time-course data: one-step Newton-corrected estimators that match nonlinear least squares in ODE models, and piecewise approximate Bayesian computation on the transition-wise factorisation of the posterior of a discretely observed Markov process."}
     ]},
-    {"slug": "biochemistry", "title": "Biochemistry", "description": "Molecular binding, allostery and folding, membrane equilibria, biomaterials and controlled release, with source-qualified immune and nucleic-acid therapeutic findings. Mathematical model results remain distinct from empirical observations and research questions.", "msc": ["92C40", "92C50"], "subfields": [
-     {"slug": "molecular-foundations", "title": "Molecular foundations", "description": "Undergraduate and graduate models of ligand binding, cooperativity and allostery, folding and hybridization thermodynamics, membrane equilibria and optical measurement."},
+    {"slug": "biochemistry", "title": "Biochemistry", "description": "Amino-acid chemistry, molecular binding, allostery and folding, membrane equilibria, metabolic stoichiometry and bioenergetics, biomolecular measurements, biomaterials and controlled release, with source-qualified immune and nucleic-acid therapeutic findings. Mathematical model results remain distinct from empirical observations and research questions.", "msc": ["92C40", "92C50"], "subfields": [
+     {"slug": "molecular-foundations", "title": "Molecular foundations", "description": "Undergraduate and graduate models of amino-acid charge and titration, ligand binding, cooperativity and allostery, folding and hybridization thermodynamics, membrane equilibria, optical measurement and laboratory techniques."},
+     {"slug": "metabolism-and-bioenergetics", "title": "Metabolism and bioenergetics", "description": "Central metabolic pathways and their carbon, redox and ATP accounting, with explicit system boundaries and energetic conventions; ATP hydrolysis, oxidative phosphorylation and adenylate energy charge."},
      {"slug": "biomaterials-and-transport", "title": "Biomaterials and transport", "description": "Polymer networks and swelling, solute transport and release, degradable and responsive materials, tissue adhesion and fracture, with model assumptions and experimental scope distinguished."},
      {"slug": "immune-and-nucleic-acid-engineering", "title": "Immune and nucleic-acid engineering", "description": "Non-procedural pathway concepts and source-qualified preclinical findings in local immunomodulation, cancer therapy and nucleic-acid delivery, with structural-nanomedicine research questions."}
     ]},
-    {"slug": "pharmacokinetics", "title": "Pharmacokinetics and pharmacodynamics", "description": "Compartment models of drug absorption, distribution and elimination, linear and saturable, under bolus, infusion and repeated dosing; dose–response laws, reference models for drug combinations and models of concentration measurements. Enzyme kinetics as such is under Systems biology.", "msc": ["92C45", "92C50", "62P10"], "subfields": []},
+    {"slug": "physiology", "title": "Physiology", "description": "Muscle mechanics, cardiovascular flow and pressure, pulmonary ventilation and gas exchange, and endocrine feedback, separating empirical physiological relations from the consequences of specified models.", "msc": ["92C10", "92C30", "92C35"], "subfields": []},
+    {"slug": "microbiology", "title": "Microbiology", "description": "Bacterial batch-culture growth phases, balanced exponential growth and generation time, with the measurement and culture conditions of each model made explicit.", "msc": ["92D25", "92C45"], "subfields": []},
+    {"slug": "pharmacokinetics", "title": "Pharmacokinetics and pharmacodynamics", "description": "Compartment models of drug absorption, distribution and elimination, linear and saturable, under bolus, infusion and repeated dosing; receptor occupancy and response, dose–response laws, reference models for drug combinations and models of concentration measurements. Enzyme kinetics as such is under Systems biology.", "msc": ["92C45", "92C50", "62P10"], "subfields": []},
     {"slug": "population-dynamics", "title": "Population and evolutionary dynamics", "description": "Differential-equation and matrix models of population growth, structure, species interaction and evolutionary change, such as logistic growth, predator–prey systems, metapopulations, replicator dynamics, quasispecies and Leslie matrices, and the life tables and direct standardization of demography.", "msc": ["92D25", "92D15", "91A22"], "subfields": [
      {"slug": "evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games, graph dynamics and within-host models", "description": "Stochastic and game-theoretic models of evolution and of populations inside hosts: Moran processes and games on graphs, with amplifiers of selection and fixation probabilities and times; repeated games and the evolution of cooperation; and models of viruses and tumours within a host, of competing microbes and of replicators in protocells."}
     ]},
@@ -1075,6 +1078,7 @@
   "CSLibExt/Algorithms/Networking/NetworkCalculusConcatenation": {"to": "ComputerScience/computer-systems", "title": "Network calculus"},
   "CSLibExt/Algorithms/Quantum/AdversaryOutputCondition": {"to": "ComputerScience/quantum-algorithms", "title": "Adversary output condition"},
   "CSLibExt/Algorithms/Quantum/QueryOracle": {"to": "ComputerScience/quantum-algorithms", "title": "Quantum query oracle"},
+  "CSLibExt/Databases/BagRelationalAlgebra": {"to": "ComputerScience/databases", "title": "Bags and nulls"},
   "CSLibExt/Foundations/Control/Monad/Free/Handlers": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Effect-handling lambda calculus"},
   "CSLibExt/Languages/ContextualEquivalence": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
   "CSLibExt/Languages/ContextualEquivalencePCF": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
@@ -1911,6 +1915,7 @@
   "CSLibExt/Algorithms/Lean/DataStructures/RedBlackTree/Delete": {"to": "ComputerScience/data-structures/search-trees", "title": "Red–black tree"},
   "CSLibExt/Algorithms/Lean/DataStructures/RedBlackTree/DeleteBalanced": {"to": "ComputerScience/data-structures/search-trees", "title": "Red–black tree"},
   "CSLibExt/Algorithms/Lean/DataStructures/SegmentTree": {"to": "ComputerScience/data-structures/range-query-structures", "title": "Segment tree"},
+  "CSLibExt/Algorithms/Lean/DataStructures/SegmentTree/QueryVisits": {"to": "ComputerScience/data-structures/range-query-structures", "title": "Segment tree"},
   "CSLibExt/Algorithms/Lean/DataStructures/SinglyLinkedList": {"to": "ComputerScience/data-structures/linear-structures", "title": "Singly linked list"},
   "CSLibExt/Algorithms/Lean/DataStructures/SkipList": {"to": "ComputerScience/data-structures/search-trees", "title": "Skip list"},
   "CSLibExt/Algorithms/Lean/DataStructures/SkipList/Erase": {"to": "ComputerScience/data-structures/search-trees", "title": "Skip list"},
@@ -4492,7 +4497,7 @@
   "Mathlib/AlgebraicGeometry/Morphisms/ClosedImmersion": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Closed and open immersions"},
   "Mathlib/AlgebraicGeometry/Morphisms/Constructors": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Zariski-local properties of morphisms"},
   "Mathlib/AlgebraicGeometry/Morphisms/Descent": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Flat descent for properties of morphisms"},
-  "Mathlib/AlgebraicGeometry/Morphisms/Etale": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Étale morphisms"},
+  "Mathlib/AlgebraicGeometry/Morphisms/Etale": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Etale morphisms"},
   "Mathlib/AlgebraicGeometry/Morphisms/Finite": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Finite morphisms"},
   "Mathlib/AlgebraicGeometry/Morphisms/FinitePresentation": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Morphisms of finite type and finite presentation"},
   "Mathlib/AlgebraicGeometry/Morphisms/FiniteType": {"to": "AlgebraicGeometry/schemes-and-morphisms", "title": "Morphisms of finite type and finite presentation"},
@@ -11887,6 +11892,7 @@
   "Domains/Economics/Finance/ForwardPriceBounds": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Forward price bounds under trading frictions"},
   "Domains/Economics/Finance/FundedFTAP": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Fundamental theorem of asset pricing and state prices"},
   "Domains/Economics/Finance/FuturesMarginAccount": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Futures margin accounts"},
+  "Domains/Economics/Finance/GlostenMilgrom": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Glosten–Milgrom model"},
   "Domains/Economics/Finance/GrowingPerpetuity": {"to": "Economics/interest-theory-and-fixed-income", "title": "Growing perpetuities"},
   "Domains/Economics/Finance/HansenJagannathanBound": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Hansen–Jagannathan bound"},
   "Domains/Economics/Finance/Immunization": {"to": "Economics/interest-theory-and-fixed-income", "title": "Redington immunization"},
@@ -16886,7 +16892,9 @@
   "MathlibExt/Probability/Statistics/MannWhitneyAUC": {"to": "Probability/hypothesis-testing", "title": "Mann–Whitney statistic and ROC area"},
   "MathlibExt/Probability/Statistics/Measurement/AbilityMLE": {"to": "Probability/statistical-estimation", "title": "Item response models"},
   "MathlibExt/Probability/Statistics/Measurement/ContinuousLatentTrait": {"to": "Probability/statistical-estimation", "title": "Item response models"},
+  "MathlibExt/Probability/Statistics/Measurement/CorrelatedTwoFactor": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/DIFVersusImpact": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
+  "MathlibExt/Probability/Statistics/Measurement/FactorDegreesOfFreedom": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/GaussianLatentMean": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/ItemResponse": {"to": "Probability/statistical-estimation", "title": "Item response models"},
   "MathlibExt/Probability/Statistics/Measurement/OneFactorIdentification": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
@@ -17578,6 +17586,7 @@
   "PhyslibExt/CondensedMatter/Bonding/PairPotentials": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Interatomic pair potentials"},
   "PhyslibExt/CondensedMatter/CrystalPacking": {"to": "Geometry/packings-and-coverings", "title": "Crystal packing and interstitial holes"},
   "PhyslibExt/CondensedMatter/Crystallography/BravaisLattice": {"to": "Geometry/discrete-geometry", "title": "Bravais lattices and lattice relabeling"},
+  "PhyslibExt/CondensedMatter/Crystallography/CubicPlaneSpacing": {"to": "Geometry/discrete-geometry", "title": "Metric tensors, Miller indices and interplanar spacing"},
   "PhyslibExt/CondensedMatter/Crystallography/CubicSpacing": {"to": "Geometry/discrete-geometry", "title": "Metric tensors, Miller indices and interplanar spacing"},
   "PhyslibExt/CondensedMatter/Crystallography/MillerIndices": {"to": "Geometry/discrete-geometry", "title": "Metric tensors, Miller indices and interplanar spacing"},
   "PhyslibExt/CondensedMatter/Crystallography/ReciprocalLattice": {"to": "Geometry/discrete-geometry", "title": "Reciprocal lattices and Brillouin zones"},
