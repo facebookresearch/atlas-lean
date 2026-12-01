@@ -9,7 +9,8 @@ $H_{a,b} \otimes \mathbb{Q}_p$ (Lemma 2.1), the Hasse principle for rational num
 quadratic forms (Lemma 2.2) and a point count on curves over finite fields
 ([Lemma 2.3](../../../../FieldTheory/finite-fields/sums-of-two-irreducible-quadratic-traces.md)) show
 that $T_{a,b} = S_{a,b} + S_{a,b} + \{0, 1, \dots, 2309\}$ is the set of rational numbers integral at
-every prime that ramifies in $H_{a,b}$ (Lemma 2.5). Intersecting over $a, b > 0$ gives $\mathbb{Z}$
+every prime that ramifies in $H_{a,b}$ when $a > 0$ or $b > 0$ (Lemma 2.5). Intersecting over
+$a, b > 0$ gives $\mathbb{Z}$
 (Lemma 2.7). Theorem 3.1 writes this intersection with 2 universal and 17 existential quantifiers,
 and the proof of Theorem 4.1 reduces the existential quantifiers to seven.
 
