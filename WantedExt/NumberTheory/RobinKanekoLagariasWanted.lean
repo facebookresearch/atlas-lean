@@ -154,16 +154,6 @@ public theorem_wanted harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
     harmonicExtension x < log x + eulerMascheroniConstant + 1 / (2 * x)
 
 
-/-- **Upper bound for $H(x) \log H(x)$.** With $H$ the real extension of the harmonic numbers and
-$\log$ the natural logarithm, every real $x \ge 4$ satisfies
-$$H(x) \log H(x) < \frac{x^2}{x + 6/\pi^2}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 9 (`integers-2026-A86-lem-9`).
--/
-public theorem_wanted harmonicExtension_mul_log_lt (x : ℝ) (hx : 4 ≤ x) :
-    harmonicExtension x * log (harmonicExtension x) < x ^ 2 / (x + 6 / π ^ 2)
-
 /-- **Lower bound for the derivative $H'(x)$.** With $H$ the real extension of the harmonic numbers
 and $\log$ the natural logarithm, every real $x \ge 4$ satisfies
 $$H'(x) > \frac{H(x) \log H(x)}{x^2}.$$
