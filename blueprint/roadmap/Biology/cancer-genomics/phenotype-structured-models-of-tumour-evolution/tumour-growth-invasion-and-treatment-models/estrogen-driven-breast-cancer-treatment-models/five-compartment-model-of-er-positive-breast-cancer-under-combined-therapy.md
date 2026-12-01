@@ -10,7 +10,7 @@ $$\dot I=s+\frac{rIT}{o+T}-g_2IT-mI-\frac{l_3IE}{g+E}(1-k)+\frac{p_MIM}{j_M+M},$
 
 $$\dot E=p(1-k)-\theta E,\qquad \dot M=v_M(t)-n_MM+\frac{\chi MI}{\xi+I}.$$
 
-Here $k\in[0,1]$ is the efficacy of endocrine therapy (blocking estrogen production and action), $d$ is the ketogenic-diet dose modulating tumor growth, $m_d$ is the tumor death rate due to nutrient starvation, $l_1NE$ is estrogen-induced transformation of normal cells (DNA damage), $d_1TN/(1+\epsilon T)$ is saturated tumor damage to normal tissue, $s$ is the immune source, the Michaelis–Menten terms describe tumor-stimulated immune recruitment and immunotherapy activation, and $v_M$ is the immunotherapy dosing schedule.
+Here $k\in[0,1]$ is the efficacy of endocrine therapy (blocking estrogen production and action), $d$ is the ketogenic-diet dose modulating tumor growth, $m_d$ is the tumor death rate due to nutrient starvation, $l_1NE$ is estrogen-induced transformation of normal cells (DNA damage), $d_1TN/(1+\epsilon T)$ is saturated tumor damage to normal tissue, $s$ is the immune source, the Michaelis–Menten terms describe tumor-stimulated immune recruitment and immunotherapy activation, and $v_M$ is the immunotherapy dosing schedule. As in the source's Remark 1, all parameters are non-negative, with $\theta>0$, and $v_M(t)\ge0$.
 
 **Results.**
 1. The system has a unique solution, and $\mathbb R^5_+$ is positively invariant.

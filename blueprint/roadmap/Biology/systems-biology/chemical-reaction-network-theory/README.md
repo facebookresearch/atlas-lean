@@ -24,5 +24,3 @@
 - [Kinetic proofreading](kinetic-proofreading/README.md)
 - [Persistence of mass-action systems](persistence-of-mass-action-systems/README.md)
 - [Robust Lyapunov functions of biochemical networks](robust-lyapunov-functions-of-biochemical-networks/README.md)
-- [Laplacian formulation of detailed-balanced reaction networks](laplacian-formulation-of-detailed-balanced-reaction-networks/README.md)
-- [Synthesis–degradation dynamics on Laplacian digraphs](synthesis-degradation-dynamics-on-laplacian-digraphs/README.md)

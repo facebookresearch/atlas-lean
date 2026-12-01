@@ -11,7 +11,7 @@ Only susceptible prey reproduce. Write $\bar h = \frac1\omega\int_0^\omega h$.
 - S2) $f$ is nonnegative and $C^1$.
 - S3) $x\mapsto f(x,y,z)$ is nondecreasing.
 - S4) $z\mapsto f(x,y,z)$ and $y\mapsto f(x,y,z)$ are nonincreasing.
-- S5) For all $(x,y,z)$: $f+z\,\partial_zf>0$, $\ \bar\eta+\bar a\,\partial_yf>0$ and $\ \overline{\theta\eta}+\overline{\gamma a}\,\partial_yf>0$.
+- S5) For all $(x,y,z)$: $f+z\,\partial_zf\ge0$, $\ \bar\eta+\bar a\,\partial_yf\ge0$ and $\ \overline{\theta\eta}+\overline{\gamma a}\,\partial_yf\ge0$.
 - S6) $\bar\Lambda>0$, $\bar\mu>0$ and $\bar b>0$.
 - S7) There are $\alpha\ge1$ and $K>0$ with $f(x,0,0)\le Kx^\alpha$.
 - S9) For each $\lambda\in(0,1]$ and all sufficiently small $\varepsilon_1,\varepsilon_2,\varepsilon_3,\varepsilon_4\ge0$, the disease-free system

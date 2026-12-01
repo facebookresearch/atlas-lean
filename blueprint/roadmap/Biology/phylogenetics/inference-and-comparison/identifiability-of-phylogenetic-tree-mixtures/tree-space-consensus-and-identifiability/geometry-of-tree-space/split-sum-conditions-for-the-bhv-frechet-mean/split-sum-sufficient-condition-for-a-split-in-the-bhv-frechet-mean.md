@@ -10,7 +10,7 @@ $$\sigma(s,\mathcal T)=\sum_{T\in\mathcal T}|s|_T-\sum_{x\in E(\mathcal T)\cap X
 - if $s\in E(\mathcal T)$ is incompatible with some split of the mean, then $\sigma(s,\mathcal T)<0$;
 - if $s\in E(\mathcal T)$ is compatible with all splits of the mean but not in it, then $\sigma(s,\mathcal T)\le0$.
 
-**Remarks.** The condition is not necessary: there are four trees in $\mathbb T_5$ with no split of positive split sum whose mean is not the star tree, and two trees $T_1$ (one split $s_1$ of weight $6$) and $T_2$ (two splits of weights $3,4$, both incompatible with $s_1$) where $\sigma(s_1)=-1$. Every split of the mean occurs in some input tree, and a split occurring in some trees and compatible with all the others is always in the mean; along a split common to all trees the mean splits into the means of the two sides joined by an edge of averaged weight.
+**Remarks.** The condition is not necessary: there are four trees in $\mathbb T_5$ with no split of positive split sum whose mean is not the star tree, and two trees $T_1$ (one split $s_1$ of weight $6$) and $T_2$ (two splits of weights $3,4$, both incompatible with $s_1$) where $\sigma(s_1)=-1$ although the mean is the tree whose only split is $s_1$, of weight $1/2$. Every split of the mean occurs in some input tree, and a split occurring in some trees and compatible with all the others is always in the mean; along a split common to all trees the mean splits into the means of the two sides joined by an edge of averaged weight.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Fast extinction of the Markovian network SIRS epidemic
 
-**Model.** Individuals are the nodes of a connected undirected graph $G$ on $N$ nodes with symmetric adjacency matrix $A$ and spectral radius $\lambda_1(A)$. Each node is in state $S$, $I$ or $R$; as a continuous-time Markov chain on $\{S,I,R\}^N$, a susceptible node is infected at rate $\beta\sum_ja_{ij}\mathbf 1\{X_j=I\}$, an infected node recovers at rate $\delta$, a recovered node loses immunity at rate $\gamma$, and (optionally) a susceptible node is vaccinated, moving to $R$, at rate $\sigma\ge 0$. All infection-free configurations form a closed class, which the chain enters in finite time almost surely. Write $\tau=\beta/\delta$.
+**Model.** Individuals are the nodes of a connected undirected graph $G$ on $N$ nodes with symmetric adjacency matrix $A$ and spectral radius $\lambda_1(A)$. Each node is in state $S$, $I$ or $R$; as a continuous-time Markov chain on $\{S,I,R\}^N$, a susceptible node is infected at rate $\beta\sum_ja_{ij}\mathbf 1\{X_j=I\}$, an infected node recovers at rate $\delta$, a recovered node loses immunity at rate $\gamma$, and (optionally) a susceptible node is vaccinated, moving to $R$, at rate $\sigma\ge 0$. All infection-free configurations form a closed class, which the chain enters in finite time almost surely. Write $Y(t)=(X_1(t),\dots,X_N(t))$ for the state of the chain and $\tau=\beta/\delta$.
 
 **Proposition (persistence bound).** With $\sigma=0$, for every initial configuration and all $t\ge 0$,
 

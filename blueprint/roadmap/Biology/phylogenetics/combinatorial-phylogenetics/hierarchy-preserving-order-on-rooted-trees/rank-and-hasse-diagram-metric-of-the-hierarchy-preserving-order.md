@@ -6,7 +6,7 @@ $$f(T)=\sum_{A\in P(T)}\bigl(|A|-1\bigr).$$
 
 **Theorem.** Let $n\ge2$; items 4 and 5 assume $n\ge3$.
 
-1. *(Local move)* $d_{\rm HP}(T,T')=1$ iff one tree is obtained from the other by replacing two distinct inclusion-maximal subclusters $A,B$ of a cluster $V$ by their union, i.e. $T'=T^V_{A\cup B}$ or $T=T'^V_{A\cup B}$.
+1. *(Local move)* $d_{\rm HP}(T,T')=1$ iff one tree is obtained from the other by replacing two distinct inclusion-maximal subclusters $A,B$ of a cluster $V$ with $A\cup B\ne V$ by their union (adding the cluster $A\cup B$ and deleting whichever of $A,B$ is not a singleton), i.e. $T'=T^V_{A\cup B}$ or $T=T'^V_{A\cup B}$.
 2. *(Graded poset)* If $T\le_{\rm HP}T'$ then $d_{\rm HP}(T,T')=f(T')-f(T)$; in general $|f(T)-f(T')|\le d_{\rm HP}(T,T')\le f(T)+f(T')$.
 3. *(Range of the rank)* $0\le f(T)\le\frac{(n-1)(n-2)}2$, with $0$ only for the star tree, the maximum attained by caterpillars, and every intermediate integer attained; so $\le_{\rm HP}$ is graded with rank function $f$.
 4. *(Diameter, $n\ge3$)* $\frac{(n-1)(n-2)}2+1\le\Delta_{\rm HP}\le(n-1)(n-2)$.
@@ -19,7 +19,7 @@ $d_{\rm HP}$ is a cluster-similarity metric: trees at small distance share most 
 
 ## Expansion
 
-Each up-move $T\to T^V_{A\cup B}$ creates the cluster $A\cup B$ inside $V$ and raises $\sum(|A|-1)$ by exactly one, so every saturated chain between comparable trees has length $f(T')-f(T)$. Going from $T$ down to the star tree and up to $T'$ gives the upper bound $f(T)+f(T')$, and the caterpillar maximizes $f$, giving the diameter bounds.
+Each up-move $T\to T^V_{A\cup B}$ creates the cluster $A\cup B$ inside $V$, deletes whichever of $A,B$ is not a singleton, and raises $\sum(|A|-1)$ by exactly one, so every saturated chain between comparable trees has length $f(T')-f(T)$. Going from $T$ down to the star tree and up to $T'$ gives the upper bound $f(T)+f(T')$, and the caterpillar maximizes $f$, giving the diameter bounds.
 
 ## Depends on
 

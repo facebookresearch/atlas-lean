@@ -14,7 +14,7 @@ $$R_c=\frac{\beta}{a}\Big[\frac{r_Q\gamma_1}{q}+\frac{r_Apk_1}{s}+\frac{(1-p)k_1
 
 *(1)* The disease-free equilibrium is locally and globally asymptotically stable if $R_c<1$ and unstable if $R_c>1$.
 
-*(2)* A unique endemic equilibrium exists iff $R_c>1$, and it is locally asymptotically stable (forward transcritical bifurcation at $R_c=1$).
+*(2)* A unique endemic equilibrium exists iff $R_c>1$. The bifurcation at $R_c=1$ is forward transcritical, so for $R_c>1$ sufficiently close to $1$ the endemic equilibrium is locally asymptotically stable. (The source's Theorem 3.4 states local stability for every $R_c>1$, but its proof is a center-manifold argument at $R_c=1$, which covers only a neighbourhood of the threshold.)
 
 *(3)* *(Quarantine threshold.)* $\partial R_c/\partial\gamma_1<0$, i.e. quarantining exposed individuals has a positive population-level impact, iff $r_Q<r_{\gamma_1}$, where
 
