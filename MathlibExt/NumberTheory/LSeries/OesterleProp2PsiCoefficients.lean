@@ -189,7 +189,7 @@ theorem norm_convolution_liouville_le_sqrt_mul_zetaTwoSqCoeffs {N : ℕ} {a : �
   have hloc : ∀ p : ℕ, p.Prime → ∀ k : ℕ, G (p ^ k) =
       ∑ x ∈ Finset.HasAntidiagonal.antidiagonal k, a (p ^ x.1) * ((-1) ^ x.2 * a (p ^ x.2)) := by
     intro p hp k
-    have h := congrArg (PowerSeries.coeff k) (OesterleFundamentalIdentity.mk_convolution a b hp)
+    have h := congrArg (PowerSeries.coeff k) (LSeries.mk_convolution_prime_pow a b hp)
     rw [PowerSeries.coeff_mk, PowerSeries.coeff_mul] at h
     rw [hGdef, toAF_mul_apply, h]
     refine Finset.sum_congr rfl fun x _ => ?_
