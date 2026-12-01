@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Tactic.LinearCombination
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
@@ -52,7 +53,9 @@ private lemma twoPowGF_denom : (1 - 2 * X) * twoPowGF = 1 := by
 private lemma denom_geom (k : ℕ) :
     (1 - X) * (1 - ∑ j ∈ Finset.Icc 1 k, (X : PowerSeries ℚ) ^ j) =
       1 - 2 * X + X ^ (k + 1) := by
-  rw [mul_sub, mul_one, fibStepGF_mul_geometric]
+  have h := geom_sum_Ico_mul_neg (X : PowerSeries ℚ) (show 1 ≤ k + 1 by omega)
+  rw [Finset.Ico_add_one_right_eq_Icc] at h
+  rw [mul_sub, mul_one, mul_comm, h]
   ring
 
 /-- The generating-function identity for two consecutive orders. -/
