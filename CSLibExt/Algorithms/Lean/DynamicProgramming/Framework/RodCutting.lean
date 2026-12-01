@@ -61,14 +61,14 @@ def dpProblem [AddCommMonoid α] [LinearOrder α] (prices : Vector α n) :
             exact ⟨i, trivial, Fin.ext (by simp)⟩)
   cost j := j.val
 
-/-- The provider's revenue table, indexed by rod length. -/
-abbrev table [AddCommMonoid α] [LinearOrder α] (prices : Vector α n) :
+/-- The extended bottom-up revenue table, indexed by rod length. -/
+private abbrev table [AddCommMonoid α] [LinearOrder α] (prices : Vector α n) :
     Fin (n + 1) → α :=
   fun j => (extendedBottomUpCutRod prices).ret.1[j.val]
 
 /-- If addition preserves the order (`IsOrderedAddMonoid α`), the table entry for the
 empty rod is zero. -/
-theorem table_zero [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
+private theorem table_zero [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
     (prices : Vector α n) : table prices 0 = 0 := by
   obtain ⟨c, hc⟩ := (extendedBottomUpCutRod_correct prices 0 (Nat.zero_le n)).1
   have h0 : (0 : Fin (n + 1)).val = 0 := by simp
@@ -78,7 +78,7 @@ theorem table_zero [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
 /-- If addition preserves the order (`IsOrderedAddMonoid α`), the table entry at length `j`
 bounds every first-cut candidate `prices[i] + table (j - (i + 1))`. The proof builds a
 composition attaining each candidate; the theorem itself states only the inequality. -/
-theorem candidate_le_table [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
+private theorem candidate_le_table [AddCommMonoid α] [LinearOrder α] [IsOrderedAddMonoid α]
     (prices : Vector α n) (j : Fin (n + 1)) (i : Fin j.val) :
     prices[i.val]'(by omega) + table prices ⟨j.val - (i.val + 1), by omega⟩
       ≤ table prices j := by
@@ -199,8 +199,7 @@ theorem dpProblem_memo_time [AddCommMonoid α] [LinearOrder α]
   rw [(dpProblem prices).memo_time (Fin.last n)]
   have hreach : (dpProblem prices).reach (Fin.last n) = Finset.univ := by
     ext y
-    simp only [DynamicProgramming.Problem.reach, Finset.mem_filter,
-      Finset.mem_univ, true_and, iff_true]
+    simp only [DynamicProgramming.Problem.mem_reach, Finset.mem_univ, iff_true]
     exact reach_last_aux prices (n - y.val) y
       (Nat.add_sub_cancel' (Fin.is_le y))
   rw [hreach]

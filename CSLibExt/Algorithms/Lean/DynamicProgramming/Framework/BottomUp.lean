@@ -11,7 +11,6 @@ module
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
 public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic
 
 @[expose] public section
 
@@ -25,12 +24,11 @@ schedule. A topological order is the special case of a duplicate-free schedule t
 enumerates the intended subproblems.
 
 Evaluation processes the list left to right and charges the transition cost once
-per occurrence, so a repeated subproblem is charged again. Starting from the empty
-table, it returns the solution at every listed subproblem (`bottomUp_ret`); from any
-table, its cost is the sum of transition costs over the occurrences (`bottomUp_time`),
-and over a duplicate-free list covering a finite subproblem type it is the sum over all
-subproblems (`bottomUp_time_univ`). The memoized evaluator is a sibling module, not
-claimed here.
+per occurrence, so a repeated subproblem is charged again. From any initial table, it
+returns the solution at every listed subproblem (`bottomUp_ret`), and its cost is the
+sum of transition costs over the occurrences (`bottomUp_time`); over a duplicate-free
+list covering a finite subproblem type it is the sum over all subproblems
+(`bottomUp_time_univ`). The memoized evaluator is a sibling module, not claimed here.
 -/
 
 namespace Cslib.Algorithms.Lean.DynamicProgramming
@@ -125,14 +123,14 @@ private theorem bottomUp_ret_aux [DecidableEq S] [Inhabited V]
       simp only [Problem.bottomUp, TimeM.ret_bind]
       exact hfin
 
-/-- Bottom-up evaluation along a dependency schedule, starting from the empty table,
-computes the solution at every listed subproblem. -/
+/-- Bottom-up evaluation along a dependency schedule, from any initial table, computes the
+solution at every listed subproblem: each dependency of an occurrence is written earlier in
+the same pass. -/
 theorem bottomUp_ret [DecidableEq S] [Inhabited V] {order : List S}
-    (h : IsDependencySchedule P.deps order) :
-    ∀ x ∈ order, (P.bottomUp order fun _ => none).ret x = some (P.solution x) := by
+    (h : IsDependencySchedule P.deps order) (T : S → Option V) :
+    ∀ x ∈ order, (P.bottomUp order T).ret x = some (P.solution x) := by
   intro x hx
-  exact P.bottomUp_ret_aux [] order (fun _ => none) h
-    (fun y hy => by simp at hy) x hx
+  exact P.bottomUp_ret_aux [] order T h (fun y hy => by simp at hy) x hx
 
 /-- From any initial table, bottom-up evaluation costs exactly the sum of transition costs
 over the occurrences of the list: a repeated subproblem is charged once per occurrence. No
