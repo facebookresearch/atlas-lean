@@ -60,8 +60,9 @@ and [the differential of a product](differential-of-a-product-of-morphisms.md).
   Étude locale des schémas et des morphismes de schémas, troisième partie*, Publications
   Mathématiques de l'IHÉS 28 (1966): Théorème (11.3.10) (critère de platitude par fibres), in the
   case 2° (morphisms locally of finite presentation), with $\mathcal{F} = \mathcal{O}_X$.
-- The Stacks project, <https://stacks.math.columbia.edu>: More on Morphisms, Theorem 37.16.2
-  (Tag 039C); Morphisms of Schemes, Lemma 29.37.15 (Tag 02GU).
+- The Stacks project: More on Morphisms, Theorem 37.16.2,
+  <https://stacks.math.columbia.edu/tag/039C>; Morphisms of Schemes, Lemma 29.37.15,
+  <https://stacks.math.columbia.edu/tag/02GU>.
 - D. Robert, *Theory of abelian varieties and their moduli spaces*, draft book (version of 7 March
   2023), <https://www.math.u-bordeaux.fr/~damienrobert/pro/publications/books/avtheory.pdf>: the
   proof of Proposition 2.3.15, pp. 16–17, and Proposition B.1.4 with its proof.

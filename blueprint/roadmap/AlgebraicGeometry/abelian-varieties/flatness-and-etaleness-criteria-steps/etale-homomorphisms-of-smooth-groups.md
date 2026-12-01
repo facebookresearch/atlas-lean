@@ -18,7 +18,10 @@ $df_e \colon \operatorname{Lie}(G) \to \operatorname{Lie}(H)$ at the identity is
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md),
+  for étaleness at the identity
+
+Its other inputs are listed under Expansion.
 
 ## Expansion
 

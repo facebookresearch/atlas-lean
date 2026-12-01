@@ -1,11 +1,11 @@
-# Flatness and étaleness criteria
+# Flatness and etaleness criteria
 
 The fibrewise criterion of flatness, the description of étale morphisms through flatness and their
 fibres, and, over a field, the flatness of surjective homomorphisms onto smooth group schemes and the
 criterion for étaleness through the differential at the identity. The page on
 [isogenies of abelian schemes](../isogenies-of-abelian-schemes.md) uses them as follows: by the
 criteria over a field on the fibres and the fibrewise criterion over $S$, a surjective homomorphism
-of abelian schemes and multiplication by $n$ are flat; by the differential, $n_A$ is étale on a
+of abelian schemes and multiplication by $n \ge 1$ are flat; by the differential, $n_A$ is étale on a
 fibre $A_s$ exactly when $n$ is invertible in $k(s)$ or $A_s$ has dimension $0$; and étaleness
 passes from the fibres to $S$.
 

@@ -18,4 +18,6 @@ structure morphism is of finite type.
 ## Sources
 
 - The Stacks project, <https://stacks.math.columbia.edu>: Groupoid Schemes, Section 39.4
-  (Tag 022R), Definitions 39.4.1 and 39.4.5.
+  (Tag 022R), Definitions 39.4.1 and 39.4.5, and the two paragraphs after Definition 39.4.1 (the
+  identity and inverse morphisms $e$ and $i$, which make $G$ a group object over $S$, and a
+  homomorphism as a morphism over $S$ compatible with the multiplications).

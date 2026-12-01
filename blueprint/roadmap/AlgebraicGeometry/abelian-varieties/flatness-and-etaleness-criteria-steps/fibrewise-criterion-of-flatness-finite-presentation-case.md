@@ -10,7 +10,10 @@ is essentially of finite presentation and flat over $R$, and $M$ is flat over $S
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Fibrewise criterion of flatness for Noetherian local rings](fibrewise-criterion-of-flatness-noetherian-case.md),
+  for the case reached by Noetherian approximation
+
+Its other inputs are listed under Expansion.
 
 ## Expansion
 
