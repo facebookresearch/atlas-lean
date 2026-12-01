@@ -128,19 +128,6 @@ public theorem_wanted sum_sq_add_sum_sq_conjugate_eq {n : ℕ} (p : Nat.Partitio
         (β.parts.map (· ^ 2)).sum + ((conjugateParts β.parts).map (· ^ 2)).sum =
           (p.parts.map (· ^ 2)).sum + ((conjugateParts p.parts).map (· ^ 2)).sum
 
-/-- **Conjugation reverses majorization.** For partitions $\alpha$ and $\beta$ of $n$, with parts
-listed in decreasing order, $\alpha$ majorizes $\beta$ if and only if the conjugate partition
-$\beta^*$ majorizes the conjugate partition $\alpha^*$, again with parts listed in decreasing
-order.
-
-This is Theorem 7.B.5 of Marshall, Olkin and Arnold, as quoted in the source.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, proof of Proposition 5 (citing [4], Theorem 7.B.5). -/
-public theorem_wanted partitionMajorizes_iff_conjugate {n : ℕ} (α β : Nat.Partition n) :
-    PartitionMajorizes (α.parts.sort (· ≥ ·)) (β.parts.sort (· ≥ ·)) ↔
-      PartitionMajorizes ((conjugateParts β.parts).sort (· ≥ ·))
-        ((conjugateParts α.parts).sort (· ≥ ·))
 
 /-- **The diagonal class lies between the maximal and minimal partitions in majorization.** Let
 $p$ be a partition of $n$, let $q$ be a natural number and $s = (s_k)$ a sequence of natural
