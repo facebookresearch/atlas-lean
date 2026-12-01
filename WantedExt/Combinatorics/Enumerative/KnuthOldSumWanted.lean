@@ -13,6 +13,7 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import MathlibExt.Analysis.SpecialFunctions.HalfAngleBetaIntegral
 public import MathlibExt.Combinatorics.Enumerative.AlternatingBinomialPolynomial
 public import MathlibExt.Combinatorics.Enumerative.AlternatingCentralBinomialConvolution
 public import MathlibExt.Combinatorics.Enumerative.AlternatingCentralBinomialSum
@@ -21,6 +22,8 @@ public import MathlibExt.Combinatorics.Enumerative.AlternatingWeightedCentralBin
 public import MathlibExt.Combinatorics.Enumerative.CatalanBernstein
 public import MathlibExt.Combinatorics.Enumerative.CentralBinomialBernstein
 public import MathlibExt.Combinatorics.Enumerative.CosinePowerIntegral
+public import MathlibExt.Combinatorics.Enumerative.KnuthAlternatingBinomialPowers
+public import MathlibExt.Combinatorics.Enumerative.OddCatalanBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.ParityWeightedBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.TouchardCatalanIdentity
 public import MathlibExt.Combinatorics.KnuthEvenBinomialReciprocal
@@ -47,20 +50,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 open Finset
-
-/-- **Generalized binomial coefficient of complex arguments.** For complex numbers $u$ and $v$, the
-generalized binomial coefficient is
-$$
-\binom{u}{v} = \frac{\Gamma(u+1)}{\Gamma(v+1)\,\Gamma(u-v+1)},
-$$
-where $\Gamma$ is taken to be $0$ at the non-positive integers (its poles) and division by $0$
-gives $0$. In particular $\binom{u}{v} = 0$ whenever $v$ or $u - v$ is a negative integer, and at
-natural arguments $\binom{u}{v}$ is the ordinary binomial coefficient.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Section 2, equation (7). -/
-public noncomputable def gammaBinom (u v : ℂ) : ℂ :=
-  Complex.Gamma (u + 1) / (Complex.Gamma (v + 1) * Complex.Gamma (u - v + 1))
 
 /-- **The generalized binomial coefficient at natural arguments.** For all natural numbers $n$
 and $k$, the generalized binomial coefficient of complex arguments at $(n, k)$, namely
@@ -129,26 +118,6 @@ Sums*, INTEGERS 26 (2026), Article A19, Lemma 1 (`integers-2026-A19-lem-1`). -/
 public theorem_wanted integral_sin_half_cpow (u : ℂ) (hu : -1 < u.re) :
     ∫ x in (0 : ℝ)..Real.pi, ((Real.sin (x / 2) : ℂ)) ^ u =
       (2 : ℂ) ^ (-u) * Real.pi * gammaBinom u (u / 2)
-
-/-- **Integral of $\cos^u(x/2)\sin^v(x/2)$ over $[0, \pi]$.** For all complex numbers $u$ and $v$
-with $\operatorname{Re} u > -1$ and $\operatorname{Re} v > -1$,
-$$
-\int_0^\pi \cos(x/2)^u \sin(x/2)^v \, dx =
-2^{-u-v} \pi \binom{u}{u/2} \binom{v}{v/2} \binom{(u+v)/2}{u/2}^{-1},
-$$
-where the powers are principal complex powers of the nonnegative reals $\cos(x/2)$ and
-$\sin(x/2)$, and $\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ is the generalized
-binomial coefficient of complex arguments.
-
-This is equation (10) of the source.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Lemma 1 (`integers-2026-A19-lem-1`). -/
-public theorem_wanted integral_cos_half_cpow_mul_sin_half_cpow (u v : ℂ) (hu : -1 < u.re)
-    (hv : -1 < v.re) :
-    ∫ x in (0 : ℝ)..Real.pi, ((Real.cos (x / 2) : ℂ)) ^ u * ((Real.sin (x / 2) : ℂ)) ^ v =
-      (2 : ℂ) ^ (-u - v) * Real.pi * gammaBinom u (u / 2) * gammaBinom v (v / 2) *
-        (gammaBinom ((u + v) / 2) (u / 2))⁻¹
 
 /-- **Integral of $\cos^m x \, \sin^v x$ over $[0, \pi]$.** For every natural number $m$ and every
 complex number $v$ with $\operatorname{Re} v > -1$, the integral
@@ -286,31 +255,6 @@ Sums*, INTEGERS 26 (2026), Article A19, Proposition 1 (`integers-2026-A19-prop-1
 public theorem_wanted sum_choose_odd_div_two_mul_add_one (n : ℕ) :
     ∑ k ∈ Icc 1 ((n + 1) / 2), (n.choose (2 * k - 1) : ℚ) / (2 * k + 1) =
       2 ^ (n + 1) / (n + 2) - 2 ^ n / (n + 1)
-
-/-- **Odd-index binomial sum of Catalan numbers.** Write $C_m = \binom{2m}{m}/(m+1)$ for the
-$m$-th Catalan number. For every natural number $n$,
-$$\sum_{k=1}^{\lceil n/2 \rceil} \binom{n}{2k-1} \frac{2^n}{2^{2k}} C_k =
-\frac{1}{2} C_{n+2} - C_{n+1}.$$
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Proposition 1 (`integers-2026-A19-prop-1`). -/
-public theorem_wanted sum_choose_odd_two_pow_mul_catalan (n : ℕ) :
-    ∑ k ∈ Icc 1 ((n + 1) / 2), (n.choose (2 * k - 1) : ℚ) * 2 ^ n / 2 ^ (2 * k) * catalan k =
-      catalan (n + 2) / 2 - catalan (n + 1)
-
-/-- **Alternating binomial sum of $2^{k+m}/(k+m+1)$.** For all natural numbers $m$ and $n$, the
-rational number $S = \sum_{k=0}^{n} (-1)^k \binom{n}{k} \frac{2^{k+m}}{k+m+1}$ satisfies
-$$S = \sum_{k=0}^{\lfloor m/2 \rfloor} \frac{\binom{m}{2k}}{2k+n+1}$$
-when $n$ is even, and
-$$S = -\sum_{k=1}^{\lfloor (m+1)/2 \rfloor} \frac{\binom{m}{2k-1}}{2k+n}$$
-when $n$ is odd.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Proposition 2 (`integers-2026-A19-prop-2`). -/
-public theorem_wanted sum_neg_one_pow_choose_two_pow_div_add_one (m n : ℕ) :
-    ∑ k ∈ range (n + 1), (-1 : ℚ) ^ k * (n.choose k : ℚ) * 2 ^ (k + m) / (k + m + 1) =
-      if Even n then ∑ k ∈ range (m / 2 + 1), (m.choose (2 * k) : ℚ) / (2 * k + n + 1)
-      else -∑ k ∈ Icc 1 ((m + 1) / 2), (m.choose (2 * k - 1) : ℚ) / (2 * k + n)
 
 /-! ## Complements of Knuth's old sum -/
 

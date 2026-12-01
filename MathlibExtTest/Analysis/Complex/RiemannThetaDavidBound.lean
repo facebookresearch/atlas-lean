@@ -38,22 +38,23 @@ example : (1 / 2 : ℝ) ^ (((2 : ℕ) : ℝ) ^ 3 / 2 + 4) ≤ Siegel.davidC₀ 2
 
 -- The bound at `z = 0`.
 example {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ Siegel.fundamentalDomain g) :
-    Siegel.thetaNorm τ 0 ^ 2 ≤
-      (2 / (1 - Real.exp (-π * (Siegel.davidC₀ g * (√3 / 2))))) ^ (2 * g) *
-        (τ.map im).det ^ (1 / 2 : ℝ) :=
+    Siegel.thetaNorm τ 0 ^ 2 ≤ Siegel.davidThetaConst g * (τ.map im).det ^ (1 / 2 : ℝ) :=
   Siegel.thetaNorm_sq_le_pow_mul_det_rpow hτ 0
+
+-- The constant written out.
+example : Siegel.davidThetaConst g =
+    (2 / (1 - Real.exp (-π * (Siegel.davidC₀ g * (√3 / 2))))) ^ (2 * g) :=
+  rfl
 
 -- For `g = 0` the constant is `1`.
 example {τ : Matrix (Fin 0) (Fin 0) ℂ} (hτ : τ ∈ Siegel.fundamentalDomain 0) (z : Fin 0 → ℂ) :
     Siegel.thetaNorm τ z ^ 2 ≤ (τ.map im).det ^ (1 / 2 : ℝ) := by
-  simpa using Siegel.thetaNorm_sq_le_pow_mul_det_rpow hτ z
+  simpa [Siegel.davidThetaConst] using Siegel.thetaNorm_sq_le_pow_mul_det_rpow hτ z
 
 -- Theta constants with characteristic.
 example {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ Siegel.fundamentalDomain g)
     (m₁ m₂ : Fin g → ℝ) :
-    Siegel.thetaCharNorm m₁ m₂ τ ^ 2 ≤
-      (2 / (1 - Real.exp (-π * (Siegel.davidC₀ g * (√3 / 2))))) ^ (2 * g) *
-        (τ.map im).det ^ (1 / 2 : ℝ) :=
+    Siegel.thetaCharNorm m₁ m₂ τ ^ 2 ≤ Siegel.davidThetaConst g * (τ.map im).det ^ (1 / 2 : ℝ) :=
   Siegel.thetaCharNorm_sq_le_pow_mul_det_rpow hτ m₁ m₂
 
 -- The existence form: one constant for all `τ ∈ 𝔉_g` and all `z`.
