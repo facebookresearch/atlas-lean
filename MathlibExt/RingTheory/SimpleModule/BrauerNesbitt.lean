@@ -14,12 +14,16 @@ import Mathlib.Algebra.CharP.Frobenius
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-!
-# Brauer–Nesbitt over an algebraically closed field, semisimple multiplicity form
+# The Brauer–Nesbitt theorem over an algebraically closed field
 
 Let `K` be an algebraically closed field, `A` a `K`-algebra, `S 0, …, S (r - 1)` pairwise
 non-isomorphic simple `A`-modules of finite dimension over `K`, and `X ⊆ A` a subset spanning `A`
 over `K`. If every `a ∈ X` has the same characteristic polynomial on `⊕ᵢ S i ^ e i` and on
 `⊕ᵢ S i ^ f i`, then `e = f` (`Module.End.multiplicity_eq_of_charpoly_eq`).
+Hence two `A`-modules of finite dimension over `K` on which every `a ∈ X` has the same
+characteristic polynomial have the same composition factors, with the same multiplicities
+(`Module.End.exists_equiv_compositionSeries_of_charpoly_eq`), by the product formula
+`Module.End.charpoly_eq_prod_compositionSeries` over a composition series.
 
 The proof is Wiese's: cancel the common factors; the traces then give `e i = f i` in `K`, by the
 linear independence of the characters (`Module.End.linearIndependent_trace_of_isSimpleModule`); in
@@ -222,5 +226,120 @@ theorem multiplicity_eq_of_charpoly_eq (hS : ∀ i j, Nonempty (S i ≃ₗ[A] S 
       Fintype.card_fin]
   rw [← hpow, ← hpow]
   exact h a ha
+
+/-- **The Brauer–Nesbitt theorem over an algebraically closed field: equal composition factors.**
+Let `K` be an algebraically closed field, `A` a `K`-algebra, `M` and `N` two `A`-modules of finite
+dimension over `K`, and `X ⊆ A` a subset spanning `A` over `K`. If every `a ∈ X` has the same
+characteristic polynomial on `M` and on `N`, then `M` and `N` have the same composition factors,
+with the same multiplicities: for composition series `s` of `M` and `t` of `N`, both running from
+`⊥` to `⊤`, there is a
+bijection `σ` between their indices such that each factor `s (i + 1) / s i` is isomorphic to
+`t (σ i + 1) / t (σ i)`.
+
+Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
+version of 13 February 2012, Theorem 2.4.6 and its proof, p. 36, over a splitting field, with the
+hypothesis on a spanning set as in Remark 2.4.7 (iii), p. 37. -/
+theorem exists_equiv_compositionSeries_of_charpoly_eq {M N : Type*} [AddCommGroup M] [Module A M]
+    [Module K M] [IsScalarTower K A M] [FiniteDimensional K M] [AddCommGroup N] [Module A N]
+    [Module K N] [IsScalarTower K A N] [FiniteDimensional K N] {X : Set A}
+    (hX : Submodule.span K X = ⊤)
+    (h : ∀ a ∈ X, (DistribSMul.toLinearMap K M a).charpoly =
+      (DistribSMul.toLinearMap K N a).charpoly)
+    (s : CompositionSeries (Submodule A M)) (hs₀ : s.head = ⊥) (hs : s.last = ⊤)
+    (t : CompositionSeries (Submodule A N)) (ht₀ : t.head = ⊥) (ht : t.last = ⊤) :
+    ∃ σ : Fin s.length ≃ Fin t.length, ∀ i, Nonempty
+      ((↥(s i.succ) ⧸ Submodule.comap (Submodule.subtype (s i.succ)) (s i.castSucc)) ≃ₗ[A]
+        (↥(t (σ i).succ) ⧸
+          Submodule.comap (Submodule.subtype (t (σ i).succ)) (t (σ i).castSucc))) := by
+  classical
+  -- the factors are simple, hence quotients of `A`
+  have hsim : ∀ i : Fin s.length, IsSimpleModule A
+      (↥(s i.succ) ⧸ Submodule.comap (Submodule.subtype (s i.succ)) (s i.castSucc)) :=
+    fun i => (covBy_iff_quot_is_simple (s.step i).le).1 (s.step i)
+  have hsimt : ∀ j : Fin t.length, IsSimpleModule A
+      (↥(t j.succ) ⧸ Submodule.comap (Submodule.subtype (t j.succ)) (t j.castSucc)) :=
+    fun j => (covBy_iff_quot_is_simple (t.step j).le).1 (t.step j)
+  choose Js _ es using fun i => isSimpleModule_iff_quot_maximal.1 (hsim i)
+  choose Jt _ et using fun j => isSimpleModule_iff_quot_maximal.1 (hsimt j)
+  let ι := Fin s.length ⊕ Fin t.length
+  let J : ι → Submodule A A := Sum.elim Js Jt
+  -- isomorphism classes of the quotients `A / J i`
+  let rel : Setoid ι :=
+    { r := fun i j => Nonempty ((A ⧸ J i) ≃ₗ[A] (A ⧸ J j))
+      iseqv := ⟨fun _ => ⟨LinearEquiv.refl A _⟩, fun ⟨e⟩ => ⟨e.symm⟩,
+        fun ⟨e⟩ ⟨e'⟩ => ⟨e.trans e'⟩⟩ }
+  let Q := Quotient rel
+  let eQ := Fintype.equivFin Q
+  let r := Fintype.card Q
+  let S : Fin r → Type _ := fun c => A ⧸ J (eQ.symm c).out
+  let cls : ι → Fin r := fun i => eQ ⟦i⟧
+  have hcls : ∀ i, Nonempty ((A ⧸ J i) ≃ₗ[A] S (cls i)) := fun i => by
+    obtain ⟨e⟩ := Quotient.mk_out (s := rel) i
+    have hi : eQ.symm (eQ ⟦i⟧) = ⟦i⟧ := eQ.symm_apply_apply _
+    simp only [S, cls]
+    rw [hi]
+    exact ⟨e.symm⟩
+  have hJs : ∀ i, Nonempty ((A ⧸ J (Sum.inl i)) ≃ₗ[A]
+      (↥(s i.succ) ⧸ Submodule.comap (Submodule.subtype (s i.succ)) (s i.castSucc))) :=
+    fun i => (es i).map LinearEquiv.symm
+  have hJt : ∀ j, Nonempty ((A ⧸ J (Sum.inr j)) ≃ₗ[A]
+      (↥(t j.succ) ⧸ Submodule.comap (Submodule.subtype (t j.succ)) (t j.castSucc))) :=
+    fun j => (et j).map LinearEquiv.symm
+  -- the family `S` of representatives
+  have hfin : ∀ i, FiniteDimensional K (A ⧸ J i) := by
+    rintro (i | j)
+    · obtain ⟨e⟩ := hJs i
+      exact Module.Finite.equiv (e.symm.restrictScalars K)
+    · obtain ⟨e⟩ := hJt j
+      exact Module.Finite.equiv (e.symm.restrictScalars K)
+  have hsimJ : ∀ i, IsSimpleModule A (A ⧸ J i) := by
+    rintro (i | j)
+    · obtain ⟨e⟩ := hJs i
+      exact IsSimpleModule.congr e
+    · obtain ⟨e⟩ := hJt j
+      exact IsSimpleModule.congr e
+  have : ∀ c, FiniteDimensional K (S c) := fun c => hfin _
+  have : ∀ c, IsSimpleModule A (S c) := fun c => hsimJ _
+  have hS : ∀ c c', Nonempty (S c ≃ₗ[A] S c') → c = c' := fun c c' he =>
+    eQ.symm.injective (Quotient.out_equiv_out.1 he)
+  -- the characteristic polynomials as products over the classes
+  set χ : A → Fin r → K[X] := fun a c => (DistribSMul.toLinearMap K (S c) a).charpoly
+  have hfac : ∀ a i, (DistribSMul.toLinearMap K (A ⧸ J i) a).charpoly = χ a (cls i) :=
+    fun a i => charpoly_eq_of_linearEquiv (hcls i).some a
+  let e : Fin r → ℕ := fun c => (Finset.univ.filter fun i => cls (Sum.inl i) = c).card
+  let f : Fin r → ℕ := fun c => (Finset.univ.filter fun j => cls (Sum.inr j) = c).card
+  have hM : ∀ a, (DistribSMul.toLinearMap K M a).charpoly = ∏ c, χ a c ^ e c := fun a => by
+    rw [charpoly_eq_prod_compositionSeries s hs₀ hs a, ← Finset.prod_fiberwise Finset.univ
+      (fun i => cls (Sum.inl i))]
+    refine Finset.prod_congr rfl fun c _ => ?_
+    rw [← Finset.prod_const]
+    refine Finset.prod_congr rfl fun i hi => ?_
+    rw [← charpoly_eq_of_linearEquiv (hJs i).some a, hfac, (Finset.mem_filter.1 hi).2]
+  have hN : ∀ a, (DistribSMul.toLinearMap K N a).charpoly = ∏ c, χ a c ^ f c := fun a => by
+    rw [charpoly_eq_prod_compositionSeries t ht₀ ht a, ← Finset.prod_fiberwise Finset.univ
+      (fun j => cls (Sum.inr j))]
+    refine Finset.prod_congr rfl fun c _ => ?_
+    rw [← Finset.prod_const]
+    refine Finset.prod_congr rfl fun j hj => ?_
+    rw [← charpoly_eq_of_linearEquiv (hJt j).some a, hfac, (Finset.mem_filter.1 hj).2]
+  have hef : e = f := eq_of_prod_pow_eq S hS hX _ e f rfl fun a ha => by
+    rw [← hM, ← hN]
+    exact h a ha
+  -- match the indices class by class
+  have hcard : ∀ c, Fintype.card {i // cls (Sum.inl i) = c} =
+      Fintype.card {j // cls (Sum.inr j) = c} := fun c => by
+    rw [Fintype.card_subtype, Fintype.card_subtype]
+    exact congrFun hef c
+  let σ : Fin s.length ≃ Fin t.length :=
+    Equiv.ofFiberEquiv fun c => Fintype.equivOfCardEq (hcard c)
+  have hσ : ∀ i, cls (Sum.inr (σ i)) = cls (Sum.inl i) := fun i =>
+    Equiv.ofFiberEquiv_map (f := fun i => cls (Sum.inl i)) (g := fun j => cls (Sum.inr j)) _ i
+  refine ⟨σ, fun i => ?_⟩
+  obtain ⟨e₁⟩ := hJs i
+  obtain ⟨e₂⟩ := hcls (Sum.inl i)
+  obtain ⟨e₃⟩ := hcls (Sum.inr (σ i))
+  obtain ⟨e₄⟩ := hJt (σ i)
+  rw [hσ i] at e₃
+  exact ⟨e₁.symm.trans (e₂.trans (e₃.symm.trans e₄))⟩
 
 end Module.End

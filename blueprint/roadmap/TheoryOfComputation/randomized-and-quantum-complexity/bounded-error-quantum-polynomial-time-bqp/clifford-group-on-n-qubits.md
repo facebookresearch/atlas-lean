@@ -1,7 +1,7 @@
 # The Clifford group on $n$ qubits
 
 The $n$-qubit Clifford group is the group of unitaries $U$ on $(\mathbb{C}^2)^{\otimes n}$ that map the
-[Pauli group](pauli-group-on-n-qubits.md) to itself under conjugation,
+[Pauli group](../../../QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-group-on-n-qubits.md) to itself under conjugation,
 
 $$\mathcal{C}_n = \{\, U : U \mathcal{P}_n U^* = \mathcal{P}_n \,\}.$$
 
@@ -13,7 +13,7 @@ circuits; that these gates lie in $\mathcal{C}_n$ is a separate result (see Rela
 
 ## Depends on
 
-- [The Pauli group on $n$ qubits](pauli-group-on-n-qubits.md)
+- [The Pauli group on $n$ qubits](../../../QuantumInformation/quantum-error-correction/stabilizer-formalism/pauli-group-on-n-qubits.md)
 
 ## Related topics
 
