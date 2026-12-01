@@ -6,11 +6,11 @@ Let $G_k$ be the de Bruijn graph of order $k$ over an alphabet of size $\sigma$ 
 
 $$df = 2\bigl(1 - SP(U_{k,w})\bigr). \tag{3}$$
 
-**Existence of sparse sets.** Let $C = (c_0, \dots, c_{\ell-1})$ be a simple cycle of length $\ell > 3$ in $G_{k-1}$. Its edges form a chordless cycle $C' = (c_0', \dots, c_{\ell-1}')$ in $G_k$. For $w \le 2(\ell-1)$ the set
+**Existence of sparse sets.** Let $C = (c_0, \dots, c_{\ell-1})$ be a simple cycle of length $\ell > 3$ in $G_{k-1}$. Its edges form a chordless cycle $C' = (c_0', \dots, c_{\ell-1}')$ in $G_k$. For $2 \le w \le \ell - 2$ or $\ell \le w \le 2(\ell - 1)$ the set
 
 $$U_{k,w} = \bigl(V(G_k) \setminus C'\bigr) \cup \{c_i' : w \mid i\}$$
 
-is a universal hitting set with $SP(U_{k,w}) > 0$. Taking $C$ to be a Hamiltonian cycle of $G_{k-1}$ gives, for every $k$ with $\sigma^{k-1} > 3$ and every $w \le 2(\sigma^{k-1}-1)$, a universal hitting set with positive sparsity; under the Theorem's equal-likelihood assumption, the minimizer scheme ordered by it has density factor strictly below $2$ by (3).
+is a universal hitting set with $SP(U_{k,w}) > 0$ (the published Section 3.5 states $w \le 2(\ell - 1)$, which includes $w = 1$, where $U_{k,1} = V(G_k)$ gives $SP = 0$, and $w = \ell - 1$, where a cycle without chords or loops in $G_{k-1}$ gives $SP = 0$). Taking $C$ to be a Hamiltonian cycle of $G_{k-1}$ gives, for every $k$ with $\sigma^{k-1} > 3$ and every $w$ with $2 \le w \le \sigma^{k-1} - 2$ or $\sigma^{k-1} \le w \le 2(\sigma^{k-1} - 1)$, a universal hitting set with positive sparsity; under the Theorem's equal-likelihood assumption, the minimizer scheme ordered by it has density factor strictly below $2$ by (3).
 
 ## Depends on
 
