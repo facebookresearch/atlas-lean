@@ -15,12 +15,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Characteristic matrix of the fixed-delay Kuramoto phase equation
 
-Consider `N ≥ 2` oscillators with common natural angular frequency, positive gain, a loopless
-directed binary graph and fixed nonnegative edge-specific delays. Along a common affine solution
-with matching history, the real history derivative extends complex linearly. Its linear delay
-equation has a nonzero exponential mode at `z` exactly when the characteristic matrix at `z`
-has zero determinant. The constant phase vector lies in the kernel at zero; neither simplicity
-of the neutral mode nor a nonlinear stability criterion follows.
+For finite binary directed coupling with common natural frequency, positive gain and fixed
+nonnegative edge-specific lags, the real history derivative at a common affine slope extends
+complex linearly. The complex linear delay equation admits a nonzero exponential amplitude at
+`z` exactly when the characteristic determinant vanishes. Along a common affine solution with
+matching initial history this is its variational equation. Self-inputs contribute their own
+delayed exponential on the diagonal. In the physical specialization with `N ≥ 2` and no loops,
+the diagonal simplifies to Eq. (17) and the all-ones vector gives a neutral mode. This does not
+establish its simplicity or nonlinear stability.
 
 Source: S. H. Park and J. Lefebvre, *Synchronization and resilience in the Kuramoto white
 matter network model with adaptive state-dependent delays* (2020), Eqs. (16)–(17),
@@ -35,18 +37,20 @@ open MathlibExt.Analysis.ODE.DelayInstability Matrix
 
 variable {N : ℕ} (G : Network N)
 
-/-- Assume `N ≥ 2` oscillators with common real natural frequency, positive gain, loopless
-directed binary coupling and fixed nonnegative edge-specific lags. On an embedded real
-history, the complex-linear operator at any common affine slope agrees with the real
-derivative. -/
+/-- For finite directed binary coupling with common real natural frequency `ω₀`, positive gain
+`g` and fixed nonnegative edge lags `τᵢⱼ`, the complex-linear map at any affine slope `Ω`,
+applied to an embedded real history, is the complex embedding of its real derivative on that
+history. -/
 theorem linearField_ofReal (Ω : ℝ) (ψ : G.History ℝ) (i : Fin N) :
     G.linearField ℂ Ω (⟨fun s j => (ψ s j : ℂ), by fun_prop⟩ : G.History ℂ) i =
       (G.linearField ℝ Ω ψ i : ℂ) := by
   simp [linearField, edgeDiff, Complex.real_smul]
 
-/-- The complex characteristic matrix for `N ≥ 2` oscillators with common natural frequency,
-positive gain, loopless directed binary coupling and fixed nonnegative delays, at common
-slope `Ω` and spectral parameter `z`. Each incoming column uses its own delayed exponential. -/
+/-- For finite directed binary coupling with common real natural frequency `ω₀`, positive gain
+`g` and fixed nonnegative edge lags `τᵢⱼ`, set `cᵢⱼ = (g/N) cos(Ω τᵢⱼ)` on active incoming
+edges and zero otherwise. At common slope `Ω` and exponent `z`, `Mᵢᵢ = z + ∑ⱼ cᵢⱼ − cᵢᵢ
+exp(−τᵢᵢ z)`. For `j ≠ i`, `Mᵢⱼ = −cᵢⱼ exp(−τᵢⱼ z)`. Without a self-edge at `i` the last term
+on its diagonal vanishes, giving the printed Eq. (17). -/
 noncomputable def characteristicMatrix (Ω : ℝ) (z : ℂ) : Matrix (Fin N) (Fin N) ℂ :=
   diagonal (fun i => z + ∑ j ∈ G.incoming i,
     ((G.gain / N * Real.cos (Ω * G.lag i j) : ℝ) : ℂ)) -
@@ -54,29 +58,29 @@ noncomputable def characteristicMatrix (Ω : ℝ) (z : ℂ) : Matrix (Fin N) (Fi
     ((G.gain / N * Real.cos (Ω * G.lag i j) : ℝ) : ℂ) * Complex.exp (-(G.lag i j : ℝ) * z)
     else 0
 
-/-- Assume `N ≥ 2` oscillators with common real natural frequency, positive gain, loopless
-directed binary coupling and fixed nonnegative edge-specific lags. The diagonal entry at slope
-`Ω` and exponent `z` is `z` plus the total incoming cosine coefficient; there is no delayed
-self-term. -/
-theorem characteristicMatrix_diag (Ω : ℝ) (z : ℂ) (i : Fin N) :
+/-- For finite directed binary coupling with common real natural frequency `ω₀`, positive gain
+`g` and fixed nonnegative edge lags `τᵢⱼ`, suppose row `i` has no self-input. At common slope
+`Ω` and exponent `z`, its diagonal entry is `z + (g/N) ∑_{j ∈ incoming i} cos(Ω τᵢⱼ)`. Other
+rows need not be loopless. -/
+theorem characteristicMatrix_diag (Ω : ℝ) (z : ℂ) (i : Fin N) (hi : i ∉ G.incoming i) :
     G.characteristicMatrix Ω z i i = z + ∑ j ∈ G.incoming i,
       ((G.gain / N * Real.cos (Ω * G.lag i j) : ℝ) : ℂ) := by
-  simp [characteristicMatrix, G.no_self]
+  simp [characteristicMatrix, hi]
 
-/-- Assume `N ≥ 2` oscillators with common real natural frequency, positive gain, loopless
-directed binary coupling and fixed nonnegative edge-specific lags. At common slope `Ω` and
-exponent `z`, an off-diagonal incoming edge contributes its negative cosine coefficient times
-its own delayed exponential; an absent edge contributes zero. -/
+/-- For finite directed binary coupling with common real natural frequency `ω₀`, positive gain
+`g` and fixed nonnegative edge lags `τᵢⱼ`, for `i ≠ j` the entry at slope `Ω` and exponent
+`z` is `−(g/N) cos(Ω τᵢⱼ) exp(−τᵢⱼ z)` if `j` is an incoming neighbor of `i`, and zero
+otherwise. Self-edges elsewhere do not change this formula. -/
 theorem characteristicMatrix_offDiag (Ω : ℝ) (z : ℂ) {i j : Fin N} (h : i ≠ j) :
     G.characteristicMatrix Ω z i j = if j ∈ G.incoming i then
       -(((G.gain / N * Real.cos (Ω * G.lag i j) : ℝ) : ℂ) *
         Complex.exp (-(G.lag i j : ℝ) * z)) else 0 := by
   by_cases he : j ∈ G.incoming i <;> simp [characteristicMatrix, h, he]
 
-/-- Assume `N ≥ 2` oscillators with common real natural frequency, positive gain, loopless
-directed binary coupling and fixed nonnegative edge-specific lags. At any common affine slope,
-applying the characteristic matrix to a complex amplitude gives exactly the residual of its
-exponential path in the complexified linear equation. -/
+/-- For finite directed binary coupling with common real natural frequency `ω₀`, positive gain
+`g` and fixed nonnegative edge lags `τᵢⱼ`, at any common affine slope `Ω`, multiplying a
+complex amplitude `v` by the matrix at `z` gives `z v` minus the complexified history
+derivative on the segment `s ↦ exp(sz)v`. This includes any delayed self-input. -/
 theorem characteristicMatrix_mulVec (Ω : ℝ) (z : ℂ) (v : Fin N → ℂ) :
     G.characteristicMatrix Ω z *ᵥ v = z • v - G.linearField ℂ Ω (expSegment G.radius z v) := by
   rw [characteristicMatrix, Matrix.sub_mulVec]
@@ -95,19 +99,20 @@ theorem characteristicMatrix_mulVec (Ω : ℝ) (z : ℂ) (v : Fin N → ℂ) :
   intro j _
   ring
 
-/-- For a finite loopless directed binary network of `N ≥ 2` oscillators with common natural
-frequency, positive gain and fixed nonnegative lags, an exponential path solves the complex
-linear delay equation at common affine slope `Ω` iff its amplitude is in the matrix kernel. -/
+/-- For finite directed binary coupling with common real natural frequency `ω₀`, positive gain
+`g` and fixed nonnegative edge lags `τᵢⱼ`, the path `t ↦ exp(tz)v` solves the complex linear
+delay equation at common affine slope `Ω` exactly when the characteristic matrix at `z` kills
+`v`. No self-edge exclusion is needed. -/
 theorem isSolution_exp_iff_mulVec (Ω : ℝ) (z : ℂ) (v : Fin N → ℂ) :
     IsSolution G.radius (G.linearField ℂ Ω) (expSolution z v) ↔
       G.characteristicMatrix Ω z *ᵥ v = 0 := by
   rw [isSolution_expSolution_iff, G.characteristicMatrix_mulVec, sub_eq_zero, eq_comm]
 
-/-- For `N ≥ 2` oscillators with common natural frequency, positive gain, directed binary
-coupling without loops and fixed nonnegative edge lags, the linear equation from the derivative
-at common affine slope `Ω` admits an exponential solution of exponent `z` and nonzero amplitude
-exactly when its characteristic determinant vanishes. Along a synchronized solution this is its
-variational equation; no attraction, stability or simplicity is asserted. -/
+/-- For finite directed binary coupling with common real natural frequency `ω₀`, positive gain
+`g` and fixed nonnegative edge lags `τᵢⱼ`, the linear equation at common affine slope `Ω` has
+an exponential solution with exponent `z` and nonzero amplitude exactly when `det M(z) = 0`.
+Along an affine solution with matching initial history this linear equation is its
+variational equation. No simplicity, attraction or stability is asserted. -/
 theorem exists_expSolution_iff_det (Ω : ℝ) (z : ℂ) :
     (∃ v : Fin N → ℂ, v ≠ 0 ∧ IsSolution G.radius (G.linearField ℂ Ω) (expSolution z v)) ↔
       (G.characteristicMatrix Ω z).det = 0 := by
@@ -130,9 +135,10 @@ theorem exists_expSolution_iff_det (Ω : ℝ) (z : ℂ) :
     by_contra hv
     exact h v hv hz
 
-/-- Assume `N ≥ 2` oscillators with common real natural frequency, positive gain, loopless
-directed binary coupling and fixed nonnegative edge-specific lags. The zero-exponent matrix
-kills the all-ones vector at every common affine slope, independently of connectivity. -/
+/-- For finite directed binary coupling with common real natural frequency `ω₀`, positive gain
+`g` and fixed nonnegative edge lags `τᵢⱼ`, the matrix at exponent zero kills the all-ones
+vector at every common affine slope. A self-edge contributes equal and opposite terms on this
+vector. When there is at least one oscillator, this vector is nonzero. -/
 theorem characteristicMatrix_zero_one (Ω : ℝ) :
     G.characteristicMatrix Ω 0 *ᵥ (1 : Fin N → ℂ) = 0 := by
   rw [G.characteristicMatrix_mulVec]
