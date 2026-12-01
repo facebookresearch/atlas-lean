@@ -1,6 +1,6 @@
 # The Herbrand function through i_G
 
-Let a finite group $G$ act by ring automorphisms on a discrete valuation ring $B$ with maximal ideal $\mathfrak{m}_B$, fixing the image of a commutative ring $A$, and let $x$ generate $B$ as an $A$-algebra. Let $i_G$ be the function of [The function i_G of a finite Galois extension of local fields](the-function-i-g.md) for $x$, $\varphi$ the Herbrand function of [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md) at $P = \mathfrak{m}_B$, and $g_0 = |G_0|$ the order of the ramification group of index $0$ at $\mathfrak{m}_B$. Then for every real $u \ge -1$
+Let a finite group $G$ act by ring automorphisms on a discrete valuation ring $B$ with maximal ideal $\mathfrak{m}_B$, fixing the image of a commutative ring $A$, and let $x$ generate $B$ as an $A$-algebra. Let $i_G$ be the function of [The function i_G of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/the-function-i-g.md) for $x$, $\varphi$ the Herbrand function of [The Herbrand function of a finite Galois extension of local fields](../herbrand-s-function-and-the-upper-numbering/the-herbrand-function.md) at $P = \mathfrak{m}_B$, and $g_0 = |G_0|$ the order of the ramification group of index $0$ at $\mathfrak{m}_B$. Then for every real $u \ge -1$
 
 $$\varphi(u) = \frac{1}{g_0} \sum_{s \in G} \min\{i_G(s), u + 1\} - 1,$$
 

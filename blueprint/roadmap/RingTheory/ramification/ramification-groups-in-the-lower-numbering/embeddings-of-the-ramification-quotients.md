@@ -11,7 +11,7 @@ which does not depend on the choice of $\pi_L$.
 
 ## Depends on
 
-- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md), for the groups $G_i$
+- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for the groups $G_i$
 - [Quotients of the unit filtration of a local field](quotients-of-the-unit-filtration.md), for the groups $U_L^i/U_L^{i+1}$
 
 ## Proof depends on

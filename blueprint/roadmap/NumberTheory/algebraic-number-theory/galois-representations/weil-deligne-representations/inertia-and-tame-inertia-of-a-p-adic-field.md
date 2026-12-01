@@ -28,9 +28,9 @@ sequence $1 \to T_\ell(\mu(\bar k)) \to G_{K,\ell} \to \operatorname{Gal}(\bar k
 
 ## Proof depends on
 
-- [Structure of the quotients of the ramification filtration](../../discriminants-ramification/lower-numbering-of-ramification-groups/structure-of-the-ramification-quotients.md), for the injection of $G_0/G_1$ into the multiplicative group of the residue field, in each finite Galois extension
-- [Wild inertia is a p-group with a cyclic complement in the inertia group](../../discriminants-ramification/lower-numbering-of-ramification-groups/wild-inertia-and-a-tame-complement.md), for the fact that $G_1$ is a $p$-group, in each finite Galois extension
-- [Compatibility of the tame character in towers](../../discriminants-ramification/lower-numbering-of-ramification-groups/tame-character-in-towers.md), for the restriction maps $\mu_N(\bar k) \to \mu_{N'}(\bar k)$, $\varepsilon \mapsto \varepsilon^{N/N'}$, of the inverse limit
+- [Structure of the quotients of the ramification filtration](../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/structure-of-the-ramification-quotients.md), for the injection of $G_0/G_1$ into the multiplicative group of the residue field, in each finite Galois extension
+- [Wild inertia is a p-group with a cyclic complement in the inertia group](../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/wild-inertia-and-a-tame-complement.md), for the fact that $G_1$ is a $p$-group, in each finite Galois extension
+- [Compatibility of the tame character in towers](../../../../RingTheory/ramification/decomposition-and-inertia-groups/tame-character-in-towers.md), for the restriction maps $\mu_N(\bar k) \to \mu_{N'}(\bar k)$, $\varepsilon \mapsto \varepsilon^{N/N'}$, of the inverse limit
 
 ## Sources
 

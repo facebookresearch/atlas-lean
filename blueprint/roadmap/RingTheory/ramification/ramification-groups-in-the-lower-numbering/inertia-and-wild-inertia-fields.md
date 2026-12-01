@@ -9,14 +9,14 @@ $p$ if and only if $E \subseteq L_1$.
 
 ## Depends on
 
-- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md), for $G_0$, $G_1$, $L_0$ and $L_1$
-- [Maximal unramified subextension](../maximal-unramified-subextension/maximal-unramified-subextension.md), for the maximal unramified subextension of $L/K$ relative to $\mathcal{O}_K$
+- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for $G_0$, $G_1$, $L_0$ and $L_1$
+- [Maximal unramified subextension](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md), for the maximal unramified subextension of $L/K$ relative to $\mathcal{O}_K$
 
 ## Proof depends on
 
-- [Ramification index one and the inertia field](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-idx-eq-one-iff-le-inertia-f.md), for $e(E/K) = 1 \iff E \subseteq L_0$, which with the separability of the residue extensions gives the statement for $L_0$
-- [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), for $|G_0| = e(L/K)$, the residue extension being separable, applied to $L/K$ and to $L/E$
-- [Ramification groups of a subgroup](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-subgroup.md), for the inertia and wild inertia groups $H_0 = G_0 \cap H$ and $H_1 = G_1 \cap H$ of $H = \operatorname{Gal}(L/E)$
+- [Ramification index one and the inertia field](../decomposition-and-inertia-groups/ramification-idx-eq-one-iff-le-inertia-f.md), for $e(E/K) = 1 \iff E \subseteq L_0$, which with the separability of the residue extensions gives the statement for $L_0$
+- [Order of the inertia group](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/card-inertia-eq-ramification-idx-in-mul.md), for $|G_0| = e(L/K)$, the residue extension being separable, applied to $L/K$ and to $L/E$
+- [Ramification groups of a subgroup](ramification-groups-of-a-subgroup.md), for the inertia and wild inertia groups $H_0 = G_0 \cap H$ and $H_1 = G_1 \cap H$ of $H = \operatorname{Gal}(L/E)$
 - [Wild inertia is a p-group with a cyclic complement in the inertia group](wild-inertia-and-a-tame-complement.md), for $G_1$ the normal $p$-subgroup of $G_0$ of index prime to $p$, so that $e(E/K) = (G_0 : H_0)$ is prime to $p$ exactly when $H_0 \supseteq G_1$
 
 ## Sources

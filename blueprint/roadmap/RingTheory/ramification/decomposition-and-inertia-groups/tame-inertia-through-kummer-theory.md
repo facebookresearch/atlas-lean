@@ -22,11 +22,11 @@ $L_1 = L^{G_1}$, and let $N = (G_0 : G_1) = [L_1 : L_0]$. Then:
    $\operatorname{Gal}(k_L/k_K)$ on $\mu_N(k_L)$.
 
 Here $\theta_0 \colon G_0/G_1 \hookrightarrow k_L^\times$ is the embedding of
-[Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md),
+[Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md),
 $s \mapsto s(\pi)/\pi \bmod \mathfrak{m}$ for a uniformizer $\pi$ of the upper field, and $[\varepsilon]$, the root of
 unity of item 2, is the Teichmüller representative of $\varepsilon$. For a finite residue field, the existence of
 such a homomorphism with cyclic image is
-[Tame character of the inertia group at a maximal ideal](../../../../RingTheory/ramification/decomposition-and-inertia-groups/exists-monoid-hom-inertia-residue-field.md).
+[Tame character of the inertia group at a maximal ideal](../decomposition-and-inertia-groups/exists-monoid-hom-inertia-residue-field.md).
 
 Item 4 corrects Fontaine–Ouyang, who print "The homomorphism $\theta_0$ is the canonical isomorphism
 $\operatorname{Gal}(L_1/L_0) \xrightarrow{\sim} \mu_N(k_L)$, $g \mapsto \varepsilon$ if $g\alpha = [\varepsilon]\alpha$"
@@ -46,19 +46,19 @@ gives $\kappa(g) = \bar\zeta_3 \ne \bar\zeta_3^{2}$ in $\mathbb{F}_4$; indeed $\
 
 ## Depends on
 
-- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md), for $G_0$, $G_1$, $L_0$ and $L_1$
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md), for $\theta_0$
+- [Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md), for $G_0$, $G_1$, $L_0$ and $L_1$
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for $\theta_0$
 
 ## Proof depends on
 
-- [Structure of the quotients of the ramification filtration](structure-of-the-ramification-quotients.md), for $G_0/G_1$ cyclic of order $N$ prime to $p$ embedded in $\mu(k_L)$ by $\theta_0$
-- [Hensel's lemma for complete discrete valuation rings](../../../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/exists-is-root-sub-mem-maximal-ideal-of.md), for the roots of unity $[\varepsilon]$ in $L_0$, the polynomial $X^N - 1$ being separable modulo $\mathfrak{m}_{L_0}$ as $N$ is prime to $p$
-- [Kummer theory for abelian extensions of exponent dividing n](../../../../FieldTheory/galois-theory/kummer-theory.md), for $L_1 = L_0(\alpha)$ with $\alpha^N \in L_0$ for the cyclic extension $L_1/L_0$ of degree $N$
-- [Residue Galois group as the quotient by inertia](../../../../RingTheory/ramification/decomposition-and-inertia-groups/residue-galois-group-as-the-quotient-by-inertia.md), for $\operatorname{Gal}(L_1/K)/\operatorname{Gal}(L_1/L_0) \cong \operatorname{Aut}(k_L/k_K)$ in item 5
-- [Ramification groups of a subgroup](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-subgroup.md), for the ramification groups of $L/L_0$, whose quotient $\operatorname{Gal}(L_1/L_0)$ is totally and tamely ramified of degree $N$, so that for the uniformizer $\varpi$ of $L_0$ that the source chooses in item 3, $N v_{L_1}(\alpha) = v_{L_1}(\varpi) = N$ and $\alpha$ is a uniformizer of $L_1$, and for the inertia group $G_1 \cap G_0 = G_1$ of $L/L_1$
-- [Order of the inertia group](../card-inertia-eq-ramification-idx-in-mul.md), for $e(L/L_1) = (G_1 : 1)$ in item 4, and $(G_0 : 1) = e(L/K)$, which makes $\operatorname{Aut}(k_L/k_K)$ of order $[k_L : k_K]$, so that it is $\operatorname{Gal}(k_L/k_K)$ in item 5
-- [Wild inertia is a p-group with a cyclic complement in the inertia group](wild-inertia-and-a-tame-complement.md), for $(G_1 : 1)$ a power of $p$ in item 4
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md), for $\theta_0$ independent of the uniformizer, applied to $L/K$ with $\pi_L$ and to $L_1/L_0$ with $\alpha$, in item 4
+- [Structure of the quotients of the ramification filtration](../ramification-groups-in-the-lower-numbering/structure-of-the-ramification-quotients.md), for $G_0/G_1$ cyclic of order $N$ prime to $p$ embedded in $\mu(k_L)$ by $\theta_0$
+- [Hensel's lemma for complete discrete valuation rings](../../valuation-rings/henselian-rings-and-hensel-s-lemma/exists-is-root-sub-mem-maximal-ideal-of.md), for the roots of unity $[\varepsilon]$ in $L_0$, the polynomial $X^N - 1$ being separable modulo $\mathfrak{m}_{L_0}$ as $N$ is prime to $p$
+- [Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory.md), for $L_1 = L_0(\alpha)$ with $\alpha^N \in L_0$ for the cyclic extension $L_1/L_0$ of degree $N$
+- [Residue Galois group as the quotient by inertia](../ramification-groups-in-the-lower-numbering/residue-galois-group-as-the-quotient-by-inertia.md), for $\operatorname{Gal}(L_1/K)/\operatorname{Gal}(L_1/L_0) \cong \operatorname{Aut}(k_L/k_K)$ in item 5
+- [Ramification groups of a subgroup](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-subgroup.md), for the ramification groups of $L/L_0$, whose quotient $\operatorname{Gal}(L_1/L_0)$ is totally and tamely ramified of degree $N$, so that for the uniformizer $\varpi$ of $L_0$ that the source chooses in item 3, $N v_{L_1}(\alpha) = v_{L_1}(\varpi) = N$ and $\alpha$ is a uniformizer of $L_1$, and for the inertia group $G_1 \cap G_0 = G_1$ of $L/L_1$
+- [Order of the inertia group](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/card-inertia-eq-ramification-idx-in-mul.md), for $e(L/L_1) = (G_1 : 1)$ in item 4, and $(G_0 : 1) = e(L/K)$, which makes $\operatorname{Aut}(k_L/k_K)$ of order $[k_L : k_K]$, so that it is $\operatorname{Gal}(k_L/k_K)$ in item 5
+- [Wild inertia is a p-group with a cyclic complement in the inertia group](../ramification-groups-in-the-lower-numbering/wild-inertia-and-a-tame-complement.md), for $(G_1 : 1)$ a power of $p$ in item 4
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for $\theta_0$ independent of the uniformizer, applied to $L/K$ with $\pi_L$ and to $L_1/L_0$ with $\alpha$, in item 4
 
 ## Sources
 

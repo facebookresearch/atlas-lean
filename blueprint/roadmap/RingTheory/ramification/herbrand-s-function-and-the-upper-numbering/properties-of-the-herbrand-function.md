@@ -2,7 +2,7 @@
 
 Let $L/K$ be a finite Galois extension of complete discretely valued fields whose residue fields are perfect of
 characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$, and $\varphi_{L/K}$ and $G_u$ as on
-[The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md). The function
+[The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md). The function
 $\varphi_{L/K} \colon [-1, +\infty) \to [-1, +\infty)$ is continuous, piecewise linear, increasing and concave, and:
 
 1. $\varphi_{L/K}(0) = 0$ and $\varphi_{L/K}(-1) = -1$;
@@ -17,12 +17,12 @@ and piecewise linear. Write $\psi_{L/K} \colon [-1, +\infty) \to [-1, +\infty)$ 
 
 ## Depends on
 
-- [The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md), for $\varphi_{L/K}$ and $G_u$
+- [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md), for $\varphi_{L/K}$ and $G_u$
 
 ## Proof depends on
 
-- [The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md), for the formulas (1.40) on each interval $[m, m + 1]$
-- [Ramification groups form a decreasing filtration by normal subgroups](../lower-numbering-of-ramification-groups/ramification-groups-form-a-decreasing-filtration.md), for $G_{i+1} \subseteq G_i$, which makes the slopes decrease, and $G_i = \{1\}$ for large $i$, which makes the slope $1/g_0 > 0$ for large $u$ and $\varphi_{L/K}$ onto $[-1, +\infty)$
+- [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md), for the formulas (1.40) on each interval $[m, m + 1]$
+- [Ramification groups form a decreasing filtration by normal subgroups](../ramification-groups-in-the-lower-numbering/ramification-groups-form-a-decreasing-filtration.md), for $G_{i+1} \subseteq G_i$, which makes the slopes decrease, and $G_i = \{1\}$ for large $i$, which makes the slope $1/g_0 > 0$ for large $u$ and $\varphi_{L/K}$ onto $[-1, +\infty)$
 
 ## Sources
 

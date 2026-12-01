@@ -2,7 +2,7 @@
 
 Let $K$ be a finite extension of $\mathbb{Q}_p$, $\bar K$ an algebraic closure, $G_K = \operatorname{Gal}(\bar K/K)$, and
 $I_K \supseteq P_K$ its inertia and wild inertia groups, as on
-[Inertia and tame inertia of a p-adic field](../../galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md).
+[Inertia and tame inertia of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md).
 Let $(G_K^v)_{v \ge -1}$ be the upper numbering filtration of the Galois extension $\bar K/K$, as on
 [Upper numbering of an infinite Galois extension of a local field](upper-numbering-of-an-infinite-galois-extension.md).
 Then:
@@ -19,13 +19,13 @@ the union of the closed subgroups $G_K^v$, $v > 0$, need not be closed, and the 
 ## Depends on
 
 - [Upper numbering of an infinite Galois extension of a local field](upper-numbering-of-an-infinite-galois-extension.md), for the groups $G_K^v$
-- [Inertia and tame inertia of a p-adic field](../../galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for $I_K$ and $P_K$
+- [Inertia and tame inertia of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for $I_K$ and $P_K$
 
 ## Proof depends on
 
 - [Upper numbering of an infinite Galois extension of a local field](upper-numbering-of-an-infinite-galois-extension.md), for $\bigcap_v G_K^v = 1$ and the image of $G_K^v$ in each $\operatorname{Gal}(L'/K)$ being $\operatorname{Gal}(L'/K)^v$
 - [Upper numbering of the ramification groups of a finite Galois extension](upper-numbering-of-a-finite-galois-extension.md), for $\operatorname{Gal}(L'/K)^v = \operatorname{Gal}(L'/K)_{\psi(v)}$, which is $\operatorname{Gal}(L'/K)_0$ for $-1 < v \le 0$ and lies in $\operatorname{Gal}(L'/K)_1$ for $v > 0$, with equality for small $v > 0$
-- [The inertia and wild inertia fields as maximal subextensions](../lower-numbering-of-ramification-groups/inertia-and-wild-inertia-fields.md), for the images of $I_K$ and $P_K$ in $\operatorname{Gal}(L'/K)$ being $\operatorname{Gal}(L'/K)_0$ and $\operatorname{Gal}(L'/K)_1$, as $K^{\mathrm{ur}} \cap L'$ and $K^{\mathrm{tame}} \cap L'$ are the maximal unramified and tamely ramified subextensions of $L'/K$
+- [The inertia and wild inertia fields as maximal subextensions](../ramification-groups-in-the-lower-numbering/inertia-and-wild-inertia-fields.md), for the images of $I_K$ and $P_K$ in $\operatorname{Gal}(L'/K)$ being $\operatorname{Gal}(L'/K)_0$ and $\operatorname{Gal}(L'/K)_1$, as $K^{\mathrm{ur}} \cap L'$ and $K^{\mathrm{tame}} \cap L'$ are the maximal unramified and tamely ramified subextensions of $L'/K$
 
 ## Sources
 

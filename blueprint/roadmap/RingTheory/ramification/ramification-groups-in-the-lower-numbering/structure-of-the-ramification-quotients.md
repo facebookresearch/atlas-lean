@@ -13,7 +13,7 @@ Here $\theta_i \colon G_i/G_{i+1} \hookrightarrow U_L^i/U_L^{i+1}$ are the embed
 
 ## Depends on
 
-- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md), for the groups $G_i$
+- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for the groups $G_i$
 - [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md), for $\theta_0$
 
 ## Proof depends on

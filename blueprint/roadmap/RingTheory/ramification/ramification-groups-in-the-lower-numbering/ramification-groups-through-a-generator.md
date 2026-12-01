@@ -4,7 +4,7 @@ Let $B$ be a discrete valuation ring with maximal ideal $\mathfrak{m}_B$ and nor
 group $G$ act on $B$ by ring automorphisms fixing the image of a commutative ring $A$, and let $x \in B$ generate $B$ as
 an $A$-algebra. Then for every integer $i$ and $\sigma \in G$, $\sigma$ lies in the ramification group $G_i$ of $G$ at
 $\mathfrak{m}_B$, as on
-[Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md),
+[Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md),
 if and only if
 
 $$v_B(\sigma(x) - x) \ge \max(i + 1, 0),$$

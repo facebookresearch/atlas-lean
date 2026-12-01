@@ -2,7 +2,7 @@
 
 Let a group $G$ act on a commutative ring $B$ by ring automorphisms, $P$ an ideal of $B$, $H$ a subgroup of $G$ acting
 on $B$ by restriction, and $G_i$ and $H_i$ the ramification groups of $G$ and of $H$ at $P$, as on
-[Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md).
+[Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md).
 Then for every integer $i$ the image of $H_i$ in $G$ is
 
 $$H_i = G_i \cap H.$$

@@ -9,7 +9,7 @@ $A/\mathfrak{p}$-algebra $B/\mathfrak{m}_B$ induces an isomorphism
 $$G_{-1}/G_0 = G/G_0 \xrightarrow{\ \sim\ } \operatorname{Aut}_{A/\mathfrak{p}}(B/\mathfrak{m}_B),$$
 
 where $G_0$ is the inertia subgroup, the ramification group of index $0$ at $\mathfrak{m}_B$ of
-[Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md).
+[Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md).
 
 For a finite Galois extension $L/K$ of complete discretely valued fields whose residue fields $k_L \supseteq k_K$ are
 perfect of characteristic $p > 0$, $G = \operatorname{Gal}(L/K)$, $B = \mathcal{O}_L$, $A = \mathcal{O}_K$ and

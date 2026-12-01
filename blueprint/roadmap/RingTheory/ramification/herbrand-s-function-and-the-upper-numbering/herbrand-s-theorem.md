@@ -4,7 +4,7 @@ Let $A \to C \to B$ be a tower of commutative rings with $B$ and $C$ discrete va
 
 $$v = \varphi_{L/K'}(u)$$
 
-and $\varphi_{L/K'}$ is the Herbrand function of $\ker \pi$ acting on $B$, as on [The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md). The source states this for $u \ge -1$; for $u < -1$ both sides are the whole group.
+and $\varphi_{L/K'}$ is the Herbrand function of $\ker \pi$ acting on $B$, as on [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md). The source states this for $u \ge -1$; for $u < -1$ both sides are the whole group.
 
 ## Sources
 

@@ -8,7 +8,7 @@ For a finite Galois extension $L/K$ of complete discretely valued fields whose r
 
 - $i_G(s) = \inf_{b \in B} v_B(s(b) - b)$ (`IsDiscreteValuationRing.iG_eq_iInf`), so that $i_G$ does not depend on the generator $x$ (`IsDiscreteValuationRing.iG_eq_iG`);
 - $i_G(1) = +\infty$ (`IsDiscreteValuationRing.iG_one`, for any $x$);
-- $i_G(s) \ge i + 1$ if and only if $s \in G_i$, for every integer $i \ge -1$, with $G_i$ as on [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md) at the maximal ideal (`IsDiscreteValuationRing.le_iG_iff_mem_ramificationGroup`, which is [Ramification groups through a generator of the ring of integers](ramification-groups-through-a-generator.md) with $i_G$ unfolded);
+- $i_G(s) \ge i + 1$ if and only if $s \in G_i$, for every integer $i \ge -1$, with $G_i$ as on [Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md) at the maximal ideal (`IsDiscreteValuationRing.le_iG_iff_mem_ramificationGroup`, which is [Ramification groups through a generator of the ring of integers](../ramification-groups-in-the-lower-numbering/ramification-groups-through-a-generator.md) with $i_G$ unfolded);
 - $i_G(tst^{-1}) = i_G(s)$ (`IsDiscreteValuationRing.iG_conj`);
 - $i_G(st) \ge \min\{i_G(s), i_G(t)\}$ (`IsDiscreteValuationRing.min_iG_le_iG_mul`, for any $x$).
 
