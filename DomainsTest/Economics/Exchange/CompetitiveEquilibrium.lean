@@ -17,9 +17,6 @@ import Mathlib.Tactic.NormNum
 
 namespace MathlibExt.Economics.ExchangeEconomy
 
-open Matrix
-open scoped BigOperators
-
 private def twoGoods : ExchangeEconomy Unit (Fin 2) where
   endowment _ := ![2, 9]
   utility _ x := x 0
