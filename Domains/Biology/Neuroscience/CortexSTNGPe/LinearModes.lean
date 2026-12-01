@@ -22,10 +22,11 @@ For the common positive relaxation time and nonnegative delay of Chen et al. (20
 [§2.1, (3)–(18), (24)–(25)](https://doi.org/10.1155/2020/8824760), the delayed Jacobian
 at a four-sigmoid equilibrium has two feedback loops and a feed-forward cortical projection.
 Its characteristic determinant factors independently of the feed-forward entry when the other
-entries are fixed. The cortical factor admits a positive imaginary frequency for some lag
-exactly above a strict gain threshold. Both sine and cosine matter: the principal arcsine
-in (18) picks the wrong quadrant near threshold. Two zero-delay coefficients in (25) differ
-from the expansion of the actual determinant. The STN–GPe eliminant is only necessary;
+entries are fixed. For decay `s=1/τ` and cortical feedback product `c<0`, a positive cortical
+frequency exists at some nonnegative delay exactly when `−c>s²`; then it is `√(−c−s²)`.
+Both sine and cosine matter: (18)'s principal arcsine loses the quadrant for `s²<−c<2s²`.
+In (25) the quadratic coefficient starts with `6s²`, not `4s²`, and the constant coefficient
+contains `+a₂₂cs`, not `−a₂₂cs`. The STN–GPe eliminant is only necessary;
 there need not be four admissible frequencies, and (16) can divide by zero. These linear
 mode results do not establish a nonlinear Hopf bifurcation, a stability interval, oscillation
 in patients, or any empirical fit. They do not cover the separate delays and times of (1).
@@ -219,6 +220,7 @@ theorem cortical_root_iff {s c ω T : ℝ} (hs : 0 < s) (hc : c < 0) (hw : 0 < �
     rw [hj, show 2 * Real.pi * (j : ℝ) = (j : ℤ) * (2 * Real.pi) by push_cast; ring,
       Real.cos_add_int_mul_two_pi, Real.sin_add_int_mul_two_pi, hcos, hsin]
     constructor <;> field_simp [hc.ne]
+
 /-- For positive decay and negative cortical loop product, some nonnegative common delay
 admits a positive cortical frequency iff `−c > s²`. The only possible positive frequency is
 `√(−c−s²)`; equality at threshold does not give a positive frequency. -/

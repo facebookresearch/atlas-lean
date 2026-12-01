@@ -76,8 +76,8 @@ def response (P : Params) (i : Fin 4) (u : ℝ) : ℝ :=
   P.maximum i / (1 + (P.maximum i - P.baseline i) / P.baseline i *
     Real.exp (-4 * u / P.maximum i))
 
-/-- Rate-dependent sigmoid slope at output rate `x`; it is the input derivative only when
-`x` is the response to that input, in particular at a fixed point of (3). -/
+/-- The rate-dependent slope formula for (2), defined on all real `x`. At the output of
+the sigmoid it equals the derivative with respect to its input. -/
 def slope (P : Params) (i : Fin 4) (x : ℝ) : ℝ := 4 / P.maximum i * x * (1 - x / P.maximum i)
 
 private theorem maximum_pos (P : Params) (i : Fin 4) : 0 < P.maximum i :=
@@ -146,8 +146,8 @@ theorem constant_solution_iff (P : Params) {T : ℝ} (hT : 0 ≤ T) (x : Fin 4 �
     rw [he]
     exact hasDerivAt_const t x
 
-/-- The delayed coefficient matrix at rates `x`. It is the delayed Jacobian at an
-equilibrium only when `x` satisfies the four fixed-point equations. -/
+/-- The signed rows of (3) scaled by the output-rate slope formula and by `1/τ`. At a
+four-response equilibrium these are the delayed coefficients of the history derivative. -/
 def delayedMatrix (P : Params) (x : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   fun i j => (slope P i (x i) / P.tau) * weights P i j
 
