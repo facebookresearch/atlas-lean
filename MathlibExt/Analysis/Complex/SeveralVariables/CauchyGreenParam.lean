@@ -17,12 +17,14 @@ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 # Wirtinger derivatives along a direction, and the Cauchy–Green transform with parameters
 
 For a complex normed space `E`, `f : E → ℂ`, `v : E` and `x : E`, the *Wirtinger derivative of `f`
-along `v`* is `Complex.barDerivAlong f v x = ½ (Df(x) v + i Df(x) (i v))`, where `Df(x)` is the
-real derivative. For `E = ℂⁿ` and `v` the `j`-th basis vector this is `∂f/∂z̄ⱼ`; for `E = ℂ` and
-`v = 1` it is the one-variable `barDeriv` (`Complex.barDerivAlong_one`). We prove that it vanishes
-at points of complex differentiability, the sum and Leibniz rules, that it is additive and
-conjugate-linear in `v` (`Complex.barDerivAlong_smul_right`), that it is smooth when `f` is, and
-that two such derivatives commute for `C²` functions (`Complex.barDerivAlong_comm`).
+along `v`* is `Complex.barDerivAlong f v x = ½ (Df(x) v + i Df(x) (i v))`, where `Df(x)` is the real
+derivative (the same function as Physlib's `Physlib.Wirtinger.dWirtingerAntiDir f v x`). For
+`E = ℂⁿ`, `v` the `j`-th basis vector and `f` real differentiable at `x`, this is the classical
+`∂f/∂z̄ⱼ` at `x`; for `E = ℂ` and `v = 1` it is the one-variable `barDeriv`, with no hypothesis
+(`Complex.barDerivAlong_one`). We prove that it vanishes at points of complex differentiability, the
+sum and Leibniz rules, that it is additive and conjugate-linear in `v`
+(`Complex.barDerivAlong_smul_right`), that it is smooth when `f` is, and that two such derivatives
+commute for `C²` functions (`Complex.barDerivAlong_comm`).
 
 Then let `g : P → ℂ → ℂ` depend on a parameter `p` in an open set `s` of a real normed space `P`,
 with `↿g` of class `Cⁿ` on `s × ℂ` and `g p` supported in a fixed compact set `k ⊆ ℂ` for `p ∈ s`.
@@ -33,9 +35,10 @@ For the Cauchy–Green transform `T` of `MathlibExt.Analysis.Complex.CauchyGreen
   `v ∈ P × ℂ` is the transform of the derivative of `↿g` in that direction
   (`Complex.fderiv_cauchyGreenTransform_param_apply`), and the same holds for Wirtinger
   derivatives along `v` when `P` is a complex normed space
-  (`Complex.barDerivAlong_cauchyGreenTransform_param`); for `n = 0` the transform is only
-  continuous;
-* for `n ≥ 1` and `p ∈ s`, `∂(T (g p))/∂z̄ = g p` (`Complex.barDeriv_cauchyGreenTransform_param`).
+  (`Complex.barDerivAlong_cauchyGreenTransform_param`); for `n = 0` the first result gives
+  continuity;
+* if `↿g` is (jointly) `C¹` on `s × ℂ`, with `g p` supported in `k` for `p ∈ s` (here `s` need not
+  be open), then `∂(T (g p))/∂z̄ = g p` for `p ∈ s` (`Complex.barDeriv_cauchyGreenTransform_param`).
 
 ## References
 
@@ -61,9 +64,10 @@ section BarDerivAlong
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- The *Wirtinger derivative along `v`* of `f : E → ℂ` at `x`:
-`½ (Df(x) v + i Df(x) (i v))`, where `Df(x)` is the real derivative of `f` at `x` (taken to be `0`
-when `f` is not real differentiable at `x`). For `v` the `j`-th basis vector of `ℂⁿ` this is
+/-- The *Wirtinger derivative along `v`* of `f : E → ℂ` at `x`: `½ (Df(x) v + i Df(x) (i v))`, where
+`Df(x)` is the real derivative of `f` at `x` (taken to be `0` when `f` is not real differentiable at
+`x`). This is the same function as Physlib's `Physlib.Wirtinger.dWirtingerAntiDir f v x`. At points
+where `f` is real differentiable and for `v` the `j`-th basis vector of `ℂⁿ`, it is the classical
 `∂f/∂z̄ⱼ`. -/
 def barDerivAlong (f : E → ℂ) (v : E) (x : E) : ℂ :=
   (2 : ℂ)⁻¹ * (fderiv ℝ f x v + I * fderiv ℝ f x (I • v))
@@ -284,9 +288,9 @@ theorem fderiv_cauchyGreenTransform_param_apply (hs : IsOpen s) (hk : IsCompact 
   exact convolution_precompR_apply (ContinuousLinearMap.mul ℝ ℂ)
     locallyIntegrable_cauchyGreenKernel hsupp' hcont' z v
 
-/-- **The parameterised transform solves the `∂̄`-equation.** With the hypotheses of
-`Complex.contDiffOn_cauchyGreenTransform_param` and `↿g` of class `C¹` on `s × ℂ`, for `p ∈ s`
-and every `z`, `∂(T (g p))/∂z̄ (z) = g p z`. -/
+/-- **The parameterised transform solves the `∂̄`-equation.** Let `k ⊆ ℂ` be compact and
+`g : P → ℂ → ℂ` with `↿g` of class `C¹` on `s × ℂ` and `g p w = 0` for `p ∈ s`, `w ∉ k` (the set `s`
+need not be open). Then for `p ∈ s` and every `z`, `∂(T (g p))/∂z̄ (z) = g p z`. -/
 theorem barDeriv_cauchyGreenTransform_param (hk : IsCompact k)
     (hgs : ∀ p ∈ s, ∀ w ∉ k, g p w = 0) (hg : ContDiffOn ℝ 1 ↿g (s ×ˢ univ)) {p : P}
     (hp : p ∈ s) (z : ℂ) : barDeriv (cauchyGreenTransform (g p)) z = g p z := by
