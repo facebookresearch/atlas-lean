@@ -16,6 +16,7 @@ for any $i \in (\mathbb{Z}/q\mathbb{Z})^\times$ of multiplicative order $p$.
 - [Abelian group](../../group-basics/abelian-group.md), for the nonabelian condition
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md), for the cyclic factors
 - [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md), for an element $i$ of multiplicative order $p$
+- [Group given by generators and relations](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md), for the presentation
 
 ## Proof depends on
 
