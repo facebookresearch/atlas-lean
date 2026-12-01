@@ -10,8 +10,9 @@ module
 
 public import MathlibExt.Combinatorics.Additive.RealProgressionMembership
 import MathlibExt.Combinatorics.Additive.CoprimeDenominatorProgressions
+import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPNatOfTwoMulSubOneLe
+import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapLargeDiff
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # An interval and an overlapping progression of denominator other than two
@@ -28,94 +29,11 @@ in the reverse direction are disjoint from these and suffice to cover the remain
   with Different Common Differences Is Not an MSTD Set*, INTEGERS 26 (2026), Article A58,
   pp. 1–24, Lemma 15 (pp. 14–15) and Lemma 18 (iii).
   https://math.colgate.edu/~integers/aa58/aa58.pdf
-* The conversion from nonnegative natural to integer exclusion adapts `not_int_of_not_nat`
-  from `UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapLargeDiff.lean`.
-  The reflection and counting arguments parallel `interval_add_ap_eq`, `ap_add_ap` and
-  `ap_sub_lower_bound` in `UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPNatOfTwoMulSubOneLe.lean`.
 -/
 
 namespace MetaMathlibExt
 
 open scoped Pointwise
-
-private theorem ne_intCast_of_nonneg_not_mem_nat {y : ℝ} (hy : 0 ≤ y)
-    (h : y ∉ Set.range ((↑) : ℕ → ℝ)) (k : ℤ) : y ≠ k := by
-  rintro rfl
-  have hk : 0 ≤ k := by exact_mod_cast hy
-  exact h ⟨k.toNat, by exact_mod_cast Int.toNat_of_nonneg hk⟩
-
-private theorem card_add_interval_eq_card_sub (A : Finset ℝ) (n : ℕ) :
-    (A + realIntervalSet n).card = (A - realIntervalSet n).card := by
-  classical
-  let c : ℝ := ((n - 1 : ℕ) : ℝ)
-  have reflect {y : ℝ} (hy : y ∈ realIntervalSet n) : c - y ∈ realIntervalSet n := by
-    obtain ⟨i, hi, rfl⟩ := mem_realIntervalSet_iff.mp hy
-    exact mem_realIntervalSet_iff.mpr ⟨n - 1 - i, by omega, Nat.cast_sub (by omega)⟩
-  have h : (A - realIntervalSet n).image (· + c) = A + realIntervalSet n := by
-    ext z
-    constructor
-    · rintro hz
-      obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hz
-      obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_sub.mp hw
-      exact Finset.mem_add.mpr ⟨a, ha, c - b, reflect hb, by ring⟩
-    · rintro hz
-      obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
-      exact Finset.mem_image.mpr ⟨a - (c - b), Finset.mem_sub.mpr
-        ⟨a, ha, c - b, reflect hb, rfl⟩, by ring⟩
-  rw [← h, Finset.card_image_of_injective _ (add_left_injective c)]
-
-private theorem card_progression_add_le (x : ℝ) (m d : ℕ) (hd : (d : ℝ) ≠ 0) :
-    (realAPSet x m (d : ℝ) + realAPSet x m (d : ℝ)).card ≤ 2 * m + 1 := by
-  classical
-  calc
-    _ ≤ (realAPSet (2 * x) (2 * m) (d : ℝ)).card := by
-      apply Finset.card_le_card
-      intro z hz
-      obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hz
-      obtain ⟨i, hi, rfl⟩ := mem_realAPSet_iff.mp ha
-      obtain ⟨j, hj, rfl⟩ := mem_realAPSet_iff.mp hb
-      exact mem_realAPSet_iff.mpr ⟨i + j, by omega, by push_cast; ring⟩
-    _ = _ := card_realAPSet _ _ hd
-
--- The two translates of the progression by 0 and 1 already provide enough differences.
-private theorem card_interval_sub_progression_ge (n m d : ℕ) (x : ℝ) (hn : 2 ≤ n) (hd : 2 ≤ d) :
-    2 * m + 1 ≤ (realIntervalSet n - realAPSet x m (d : ℝ)).card := by
-  classical
-  let J := realAPSet x m (d : ℝ)
-  let P := J.image (fun y => -y)
-  let Q := J.image (fun y => 1 - y)
-  have hsub : P ∪ Q ⊆ realIntervalSet n - J := by
-    intro z hz
-    rcases Finset.mem_union.mp hz with hp | hq
-    · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hp
-      exact Finset.mem_sub.mpr ⟨0, mem_realIntervalSet_iff.mpr ⟨0, by omega, by simp⟩,
-        y, hy, zero_sub y⟩
-    · obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hq
-      exact Finset.mem_sub.mpr ⟨1, mem_realIntervalSet_iff.mpr ⟨1, by omega, by simp⟩, y, hy, rfl⟩
-  have hdisj : Disjoint P Q := by
-    rw [Finset.disjoint_left]
-    intro z hzP hzQ
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hzP
-    obtain ⟨b, hb, heq⟩ := Finset.mem_image.mp hzQ
-    obtain ⟨i, _, rfl⟩ := mem_realAPSet_iff.mp ha
-    obtain ⟨j, _, rfl⟩ := mem_realAPSet_iff.mp hb
-    have h : (((j : ℤ) - (i : ℤ)) * (d : ℤ) : ℝ) = 1 := by
-      push_cast
-      linarith
-    have h' : ((j : ℤ) - (i : ℤ)) * (d : ℤ) = 1 := by exact_mod_cast h
-    have hd1 : (d : ℤ) ∣ 1 := ⟨(j : ℤ) - i, by rw [mul_comm, h']⟩
-    have hle := Int.le_of_dvd (by decide : (0 : ℤ) < 1) hd1
-    omega
-  have hd0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hcard := Finset.card_le_card hsub
-  rw [Finset.card_union_of_disjoint hdisj] at hcard
-  have hP : P.card = m + 1 := by
-    rw [Finset.card_image_of_injective _ neg_injective, card_realAPSet _ _ hd0]
-  have hQ : Q.card = m + 1 := by
-    rw [Finset.card_image_of_injective _ (sub_right_injective (b := (1 : ℝ))),
-      card_realAPSet _ _ hd0]
-  change 2 * m + 1 ≤ (realIntervalSet n - J).card
-  omega
 
 /-- **An interval and an overlapping progression with small integer step are not MSTD.** Let
 $n \ge 3$, $m \ge 2$ and $d$ be natural numbers with $2 \le d \le n - 1$, and let $x$ be a real
@@ -143,8 +61,8 @@ public theorem not_isMSTDSet_intervalAP_overlap_of_den_ne_two (n m d : ℕ) (x :
     · have hnat : x ∉ Set.range ((↑) : ℕ → ℝ) ∧ 2 * x ∉ Set.range ((↑) : ℕ → ℝ) := by
         simpa using add_mul_not_mem_nat_of_coprime_den x 0 s 0 p 0 q 1
           hc (Nat.coprime_one_right q) (by omega) hx (by simp) 0 0
-      exact ⟨ne_intCast_of_nonneg_not_mem_nat hx₀.le hnat.1,
-        ne_intCast_of_nonneg_not_mem_nat (by linarith) hnat.2⟩
+      exact ⟨not_int_of_not_nat x hx₀.le hnat.1,
+        not_int_of_not_nat (2 * x) (by linarith) hnat.2⟩
   let I := realIntervalSet n
   let J := realAPSet x m (d : ℝ)
   let A := I ∪ J
@@ -153,11 +71,11 @@ public theorem not_isMSTDSet_intervalAP_overlap_of_den_ne_two (n m d : ℕ) (x :
     intro z hz hz'
     obtain ⟨a, ha, b, hb, hab⟩ := Finset.mem_sub.mp hz
     obtain ⟨c, hc, e, he, hce⟩ := Finset.mem_sub.mp hz'
-    obtain ⟨i, _, rfl⟩ := mem_realIntervalSet_iff.mp hb
-    obtain ⟨j, _, rfl⟩ := mem_realIntervalSet_iff.mp hc
+    obtain ⟨i, _, rfl⟩ := mem_realIntervalSet.mp hb
+    obtain ⟨j, _, rfl⟩ := mem_realIntervalSet.mp hc
     obtain ⟨k, _, rfl⟩ := mem_realAPSet_iff.mp he
     rcases Finset.mem_union.mp ha with ha | ha
-    · obtain ⟨l, _, rfl⟩ := mem_realIntervalSet_iff.mp ha
+    · obtain ⟨l, _, rfl⟩ := mem_realIntervalSet.mp ha
       apply hxZ.1 ((j : ℤ) - k * d - l + i)
       push_cast
       linarith
@@ -179,15 +97,15 @@ public theorem not_isMSTDSet_intervalAP_overlap_of_den_ne_two (n m d : ℕ) (x :
   have hsum_le := Finset.card_union_le (A + I) (J + J)
   have hdiff_ge := Finset.card_le_card hsub
   rw [Finset.card_union_of_disjoint hdisj] at hdiff_ge
-  rw [card_add_interval_eq_card_sub A n] at hsum_le
-  change ((A + I) ∪ (J + J)).card ≤ (A - I).card + (J + J).card at hsum_le
+  have hAI : (A + I).card = (A - I).card := card_add_realIntervalSet_eq_card_sub A n
+  rw [hAI] at hsum_le
   have hd0 : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hJJ := card_progression_add_le x m d hd0
-  have hIJ := card_interval_sub_progression_ge n m d x (by omega) hd₁
+  have hJJ : (J + J).card = 2 * m + 1 := card_realAPSet_add_self x m d hd0
+  have hIJ : 2 * m + 2 ≤ (I - J).card := by
+    rw [← Finset.card_neg (I - J), sub_eq_add_neg, neg_add_rev, neg_neg, ← sub_eq_add_neg]
+    exact two_mul_add_two_le_card_realAPSet_sub_realIntervalSet n x m d (by omega) hd₁
   change ¬ (A - A).card < (A + A).card
   rw [hsum]
-  change (J + J).card ≤ 2 * m + 1 at hJJ
-  change 2 * m + 1 ≤ (I - J).card at hIJ
   omega
 
 end MetaMathlibExt
