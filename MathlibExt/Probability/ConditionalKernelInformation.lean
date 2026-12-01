@@ -7,114 +7,34 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-The conditional information, exposed experiment and fresh average definitions adapt
-`lean/ComparatorChallenges/GaussianReplacement.lean` (lines 96–103, 230–235, 303–316)
+The exposed and fresh experiment laws and their width average adapt
+`lean/ComparatorChallenges/GaussianReplacement.lean` (lines 230–235, 303–317),
 in openai/math at 3344da59991ed94f9ba711217b29c1d760badfa6.
-The conditional information definition also adapts
-`lean/ComparatorChallenges/PosteriorReplicas.lean` (lines 74–77, 258–262) at the same pin.
-Both files are licensed under the Apache License, Version 2.0 (Apache-2.0).
-File-history authors for both: Anonymous. Neither file contains its own copyright notice.
+Licensed under the Apache License, Version 2.0 (see `lean/LICENSE` in openai/math).
+Authors: OpenAI (project attribution in `lean/formalization.yaml` at the cited revision).
+File-history author: Anonymous. No copyright holder is stated in the cited source file
+or in the pinned repository's license files.
 -/
 
 module
 
-public import Mathlib.InformationTheory.KullbackLeibler.Basic
-public import Mathlib.Probability.Kernel.Composition.Prod
-public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
+public import MathlibExt.InformationTheory.MeasureConditionalMutualInformation
 public import MathlibExt.Probability.SubsphereRegressionModel
-import Mathlib.Probability.Kernel.Disintegration.Unique
 
 /-!
-# Conditional information from marginal kernels
+# Conditional information in noiseless Gaussian regression
 
-For a finite law of `(Z, A, B)`, the reference law has the same `Z` marginal and, given
-`Z`, the product of the two conditional marginals. Conditional mutual information is the
-extended KL divergence of the given law from that reference law, in nats. The conditioning
-space is merely measurable. In noiseless Gaussian regression we condition on both the rows
-and their exact labels, for either an actual row law or a law with independent fresh rows.
+Condition on the rows and their exact labels, for either an actual row law or a law with
+independent fresh rows. The quantities are conditional mutual information for probability
+laws and use the unnormalized conditional KL quantity for general finite laws.
 -/
 
 public section
 
-open Filter MeasureTheory ProbabilityTheory
-open scoped ENNReal ProbabilityTheory RealInnerProductSpace
+open InformationTheory MeasureTheory ProbabilityTheory
+open scoped ENNReal RealInnerProductSpace
 
 namespace MathlibExt.Probability
-
-section Kernel
-
-variable {Z A B : Type*} [MeasurableSpace Z] [MeasurableSpace A] [MeasurableSpace B]
-
-/-- Replacing either factor kernel by an almost-everywhere equal s-finite kernel leaves its
-product with the other factor unchanged after composition with the base measure. -/
-theorem compProd_prod_congr {μ : Measure Z} {κA ηA : Kernel Z A} {κB ηB : Kernel Z B}
-    [IsSFiniteKernel κA] [IsSFiniteKernel ηA] [IsSFiniteKernel κB] [IsSFiniteKernel ηB]
-    (hA : κA =ᵐ[μ] ηA) (hB : κB =ᵐ[μ] ηB) :
-    μ ⊗ₘ (κA ×ₖ κB) = μ ⊗ₘ (ηA ×ₖ ηB) := by
-  apply Measure.compProd_congr
-  filter_upwards [hA, hB] with z hzA hzB
-  rw [Kernel.prod_apply, Kernel.prod_apply, hzA, hzB]
-
-/-- Almost-everywhere equal joint kernels give the same composition-product after taking
-products of their respective marginals. -/
-theorem compProd_prod_marginals_congr {μ : Measure Z} {κ η : Kernel Z (A × B)}
-    [IsSFiniteKernel κ] [IsSFiniteKernel η] (h : κ =ᵐ[μ] η) :
-    μ ⊗ₘ (κ.fst ×ₖ κ.snd) = μ ⊗ₘ (η.fst ×ₖ η.snd) := by
-  apply compProd_prod_congr
-  · filter_upwards [h] with z hz
-    rw [Kernel.fst_apply, Kernel.fst_apply, hz]
-  · filter_upwards [h] with z hz
-    rw [Kernel.snd_apply, Kernel.snd_apply, hz]
-
-variable [StandardBorelSpace A] [StandardBorelSpace B]
-
-/-- Conditional mutual information in nats: KL divergence from the composition-product
-of the conditioning marginal with the product of the two marginals of `Q.condKernel`.
-If the pair space is empty the value is zero. -/
-@[expose] noncomputable def conditionalMutualInformation
-    (Q : Measure (Z × (A × B))) [IsFiniteMeasure Q] : ℝ≥0∞ := by
-  classical
-  exact if h : Nonempty (A × B) then
-    letI : Nonempty (A × B) := h
-    InformationTheory.klDiv Q (Q.fst ⊗ₘ (Q.condKernel.fst ×ₖ Q.condKernel.snd))
-  else 0
-
-/-- Conditional information is zero when there are no pairs. -/
-theorem conditionalMutualInformation_of_isEmpty
-    (Q : Measure (Z × (A × B))) [IsFiniteMeasure Q] [IsEmpty (A × B)] :
-    conditionalMutualInformation Q = 0 := by
-  have h : ¬ Nonempty (A × B) := fun ⟨p⟩ ↦ isEmptyElim p
-  simp only [conditionalMutualInformation, dite_eq_right h]
-
-variable [Nonempty (A × B)]
-
-/-- On a nonempty pair space the definition uses the two marginals of Mathlib's
-conditional kernel. -/
-theorem conditionalMutualInformation_eq_klDiv
-    (Q : Measure (Z × (A × B))) [IsFiniteMeasure Q] :
-    conditionalMutualInformation Q =
-      InformationTheory.klDiv Q (Q.fst ⊗ₘ (Q.condKernel.fst ×ₖ Q.condKernel.snd)) := by
-  simp only [conditionalMutualInformation, dite_eq_left (inferInstance : Nonempty (A × B))]
-
-/-- For a finite law (in particular a probability law), the conditional information is
-unchanged by replacing its marginal kernels on a `Q.fst`-null set. -/
-theorem conditionalMutualInformation_eq_klDiv_of_ae_eq
-    (Q : Measure (Z × (A × B))) [IsFiniteMeasure Q]
-    (κA : Kernel Z A) (κB : Kernel Z B) [IsSFiniteKernel κA] [IsSFiniteKernel κB]
-    (hA : Q.condKernel.fst =ᵐ[Q.fst] κA) (hB : Q.condKernel.snd =ᵐ[Q.fst] κB) :
-    conditionalMutualInformation Q = InformationTheory.klDiv Q (Q.fst ⊗ₘ (κA ×ₖ κB)) := by
-  rw [conditionalMutualInformation_eq_klDiv Q, compProd_prod_congr hA hB]
-
-/-- Any finite disintegration of `Q` can be used instead of the chosen conditional kernel. -/
-theorem conditionalMutualInformation_eq_klDiv_of_disintegration
-    (Q : Measure (Z × (A × B))) [IsFiniteMeasure Q]
-    (κ : Kernel Z (A × B)) [IsFiniteKernel κ] (hκ : Q = Q.fst ⊗ₘ κ) :
-    conditionalMutualInformation Q =
-      InformationTheory.klDiv Q (Q.fst ⊗ₘ (κ.fst ×ₖ κ.snd)) := by
-  have h : κ =ᵐ[Q.fst] Q.condKernel := eq_condKernel_of_measure_eq_compProd κ hκ
-  rw [conditionalMutualInformation_eq_klDiv Q, compProd_prod_marginals_congr h.symm]
-
-end Kernel
 
 namespace SubsphereRegression
 
@@ -155,16 +75,18 @@ theorem measurable_exposedJointMap {d k : ℕ} {W : Type*} [MeasurableSpace W] :
     (measurable_rowLabels (d := d) (k := k)).comp (measurable_snd.prodMk hs)
   exact (measurable_snd.prodMk hlabels).prodMk measurable_fst
 
-/-- The information between signal and state given the rows and their exact labels, computed
-from the pushforward of the actual finite law, without any independence assumption. -/
+/-- The conditional KL quantity for signal and state given the rows and their exact labels,
+computed from the actual joint law without assuming independence. It is conditional mutual
+information for a probability law and is unnormalized for a general finite measure. -/
 @[expose] noncomputable def exposedInformation {d k : ℕ} {W : Type*}
     [MeasurableSpace W] [StandardBorelSpace W]
     (P : Measure ((Signal d × W) × Rows k d)) [IsFiniteMeasure P] : ℝ≥0∞ := by
   letI : CompactSpace (Signal d) := Metric.sphere.compactSpace 0 1
   exact conditionalMutualInformation (P.map exposedJointMap)
 
-/-- Exposed information after adjoining `k` independent standard Gaussian rows to a finite
-signal–state law. -/
+/-- The conditional KL quantity after adjoining `k` independent standard Gaussian rows.
+It is conditional mutual information when the signal–state law is a probability measure;
+otherwise it is unnormalized and retains the mass of that law. -/
 @[expose] noncomputable def freshInformation {d : ℕ} {W : Type*}
     [MeasurableSpace W] [StandardBorelSpace W]
     (P : Measure (Signal d × W)) [IsFiniteMeasure P] (k : ℕ) : ℝ≥0∞ :=
@@ -176,7 +98,7 @@ signal–state law. -/
 /-- The last width used in the fresh average, `⌊d/2⌋`. -/
 @[expose] def hybridLast (d : ℕ) : ℕ := d / 2
 
-/-- The source denominator: subtract the first width from the last in `ℕ`, then add one.
+/-- The width-average denominator: subtract the first width from the last in `ℕ`, then add one.
 In particular, it is one even when the width interval is empty. -/
 @[expose] def hybridCount (d : ℕ) : ℕ := hybridLast d - hybridFirst d + 1
 
