@@ -67,7 +67,7 @@ H^{−p−q}(Cone(F_(p−1) → F_p)), for p,q ≥ 0.
 It is the complete spectral object's interval homology after total
 chain degree n is reindexed as cochain degree −n. -/
 abbrev horizontalFirstPageRelativeHomology (p q : ℕ) : C :=
-  ((horizontalCompleteFiltrationSpectralObject K).H (-(p : ℤ) - q)).obj
+  ((partialTotalSpectralObject K).H (-(p : ℤ) - q)).obj
     (ComposableArrows.mk₁ (homOfLE (horizontalFirstPageIndex_le p)))
 
 /-- For a nonnegative homological bicomplex K in an abelian
@@ -78,7 +78,7 @@ lower filtration stage. -/
 noncomputable def horizontalFirstPageXIso (p q : ℕ) :
     ((horizontalFirstQuadrantSpectralSequence K).page 1).X (p, q) ≅
       horizontalFirstPageRelativeHomology K p q :=
-  (horizontalCompleteFiltrationSpectralObject K).spectralSequenceFirstPageXIso
+  (partialTotalSpectralObject K).spectralSequenceFirstPageXIso
     CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
     (p, q)
     (horizontalFirstPageLowerIndex p)

@@ -33,12 +33,16 @@ open CategoryTheory Limits
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 universe v u
 
 namespace HomologicalComplex₂
+
+private abbrev canonicalFiniteMapOfBicomplex {D : Type*} [Category* D] [Preadditive D]
+  [HasZeroObject D] [HasFiniteCoproducts D]
+    {K L : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)} (f : K ⟶ L) (n : ℕ)
+      := K.partialTotalHom f n
+
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasFiniteCoproducts C]
@@ -131,7 +135,7 @@ omit [HasZeroObject C] in
 theorem horizontalTotalFiltrationDiagramFunctor_map_app
     (f : K ⟶ L) (n : ℕ) :
     (horizontalTotalFiltrationDiagramFunctor.map f).app n =
-      horizontalFilteredTotalComplexMapOfBicomplex f n :=
+      canonicalFiniteMapOfBicomplex f n :=
   rfl
 
 /-- Let C be preadditive with a zero object and finite coproducts. Let R_K(n)=G_{e(n)}(K) and
@@ -153,7 +157,7 @@ noncomputable def horizontalCompleteTotalFiltrationNatRestrictionNatIso :
             (n : ℤ) (Int.natCast_nonneg n)).hom =
         (horizontalCompleteFilteredTotalComplexFiniteIso K
             (n : ℤ) (Int.natCast_nonneg n)).hom ≫
-          horizontalFilteredTotalComplexMapOfBicomplex f n
+          canonicalFiniteMapOfBicomplex f n
       simpa only [Int.toNat_natCast] using
         (horizontalCompleteFilteredTotalComplexFiniteIso_naturality f
           (n : ℤ) (Int.natCast_nonneg n)).symm)

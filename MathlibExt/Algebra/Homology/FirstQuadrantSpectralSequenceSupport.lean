@@ -47,13 +47,32 @@ universe v u
 
 namespace HomologicalComplex₂
 
+private abbrev canonicalCompletedStage {D : Type*} [Category* D] [Preadditive D] [HasZeroObject
+  D] [HasFiniteCoproducts D]
+    (K : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (i : EInt) :=
+      K.partialTotalEIntFiltration.obj i
+
+private abbrev canonicalCompletedMap {D : Type*} [Category* D] [Preadditive D] [HasZeroObject D]
+  [HasFiniteCoproducts D]
+    (K : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)) {i j : EInt} (h : i ≤
+      j) :=
+  K.partialTotalEIntFiltration.map (homOfLE h)
+
+private lemma canonicalCompletedStage_coe_of_neg {D : Type*} [Category* D] [Preadditive D]
+  [HasZeroObject D] [HasFiniteCoproducts D]
+    (K : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (a : ℤ) (ha : a < 0) :
+    K.partialTotalEIntFiltration.obj (a : EInt) = 0 := by
+  change CategoryTheory.Functor.nonnegativeIntObj K.partialTotalFunctor a = 0
+  rw [CategoryTheory.Functor.nonnegativeIntObj, if_neg (by omega)]
+
+
 variable {C : Type u} [Category.{v} C] [Abelian C]
   (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
     (ComplexShape.down ℕ))
 
 noncomputable instance horizontalCompleteFilteredTotalMap_mono
     {i j : EInt} (h : i ≤ j) :
-    Mono (horizontalCompleteFilteredTotalMap K h) :=
+    Mono (canonicalCompletedMap K h) :=
   mono_of_mono_fac (horizontalCompleteFilteredTotalMap_toTotal K h)
 
 /-- For a nonnegative homological bicomplex K in an abelian
@@ -67,7 +86,7 @@ theorem horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg
       (horizontalTotalFiltration K).toMonoOver.obj a.toNat
     else horizontalCompleteFilteredTotalZeroMonoOver K).arrow).f t)
   rw [ite_eq_left ha]
-  change IsIso ((horizontalFilteredTotalComplexToTotal K a.toNat).f t)
+  change IsIso ((partialTotalι K a.toNat).f t)
   exact (horizontalFilteredTotalIsoOfLE K a.toNat t ht).isIso_hom
 
 /-- For a nonnegative homological bicomplex K in an abelian
@@ -79,14 +98,14 @@ theorem horizontalCompleteFilteredTotalMap_f_isIso_of_toTotal
     {i j : EInt} (h : i ≤ j) (t : ℕ)
     [hi : IsIso ((horizontalCompleteFilteredTotalToTotal K i).f t)]
     [hj : IsIso ((horizontalCompleteFilteredTotalToTotal K j).f t)] :
-    IsIso ((horizontalCompleteFilteredTotalMap K h).f t) := by
-  have hcomp : IsIso ((horizontalCompleteFilteredTotalMap K h).f t ≫
+    IsIso ((canonicalCompletedMap K h).f t) := by
+  have hcomp : IsIso ((canonicalCompletedMap K h).f t ≫
       (horizontalCompleteFilteredTotalToTotal K j).f t) := by
     rw [← HomologicalComplex.comp_f,
       horizontalCompleteFilteredTotalMap_toTotal]
     infer_instance
   exact @IsIso.of_isIso_comp_right _ _ _ _ _
-    ((horizontalCompleteFilteredTotalMap K h).f t)
+    ((canonicalCompletedMap K h).f t)
     ((horizontalCompleteFilteredTotalToTotal K j).f t) hj hcomp
 
 /-- For a nonnegative homological bicomplex K in an abelian
@@ -95,11 +114,11 @@ isomorphism, then its extended cochain component in degree −t
 is an isomorphism. Here i≤j in EInt and t∈ℕ. -/
 theorem horizontalCompleteFiltrationCochainDiagram_map_f_isIso
     {i j : EInt} (h : i ≤ j) (t : ℕ)
-    [hmap : IsIso ((horizontalCompleteFilteredTotalMap K h).f t)] :
+    [hmap : IsIso ((canonicalCompletedMap K h).f t)] :
     IsIso (((horizontalCompleteFiltrationCochainDiagram K).map
       (homOfLE h)).f (-(t : ℤ))) := by
   change IsIso ((HomologicalComplex.extendMap
-    (horizontalCompleteFilteredTotalMap K h)
+    (canonicalCompletedMap K h)
       ComplexShape.embeddingDownNat).f (-(t : ℤ)))
   rw [HomologicalComplex.extendMap_f _ _
     (i := t) (i' := -(t : ℤ)) (by simp)]
@@ -116,23 +135,23 @@ noncomputable instance horizontalCompleteFiltrationCochainDiagram_map_mono
       rw [Int.toNat_of_nonneg (by lia)]
       lia
     change Mono ((HomologicalComplex.extendMap
-      (horizontalCompleteFilteredTotalMap K h)
+      (canonicalCompletedMap K h)
         ComplexShape.embeddingDownNat).f (-(t : ℤ)))
     rw [HomologicalComplex.extendMap_f _ _
       (i := t) (i' := -(t : ℤ)) (by simp)]
     infer_instance
   · have hzpos : 0 < z := by lia
     have hsource : IsZero
-        (((horizontalCompleteFilteredTotalComplex K i).extend
+        (((canonicalCompletedStage K i).extend
           ComplexShape.embeddingDownNat).X z) :=
-      (horizontalCompleteFilteredTotalComplex K i).isZero_extend_X
+      (canonicalCompletedStage K i).isZero_extend_X
         ComplexShape.embeddingDownNat z (fun t ht => by
           simp only [ComplexShape.embeddingDownNat_f] at ht
           lia)
     have htarget : IsZero
-        (((horizontalCompleteFilteredTotalComplex K j).extend
+        (((canonicalCompletedStage K j).extend
           ComplexShape.embeddingDownNat).X z) :=
-      (horizontalCompleteFilteredTotalComplex K j).isZero_extend_X
+      (canonicalCompletedStage K j).isZero_extend_X
         ComplexShape.embeddingDownNat z (fun t ht => by
           simp only [ComplexShape.embeddingDownNat_f] at ht
           lia)
@@ -169,7 +188,7 @@ theorem horizontalCompleteFiltrationSpectralObject_H_isZero_of_epi_f
     {i j : EInt} (h : i ≤ j) (n : ℤ)
     [hfEpi : Epi (((horizontalCompleteFiltrationCochainDiagram K).map
       (homOfLE h)).f n)] :
-    IsZero (((horizontalCompleteFiltrationSpectralObject K).H n).obj
+    IsZero (((partialTotalSpectralObject K).H n).obj
       (ComposableArrows.mk₁ (homOfLE h))) := by
   let f := (horizontalCompleteFiltrationCochainDiagram K).map (homOfLE h)
   let M := CochainComplex.mappingCone f
@@ -185,8 +204,8 @@ theorem horizontalCompleteFiltrationCochainDiagram_obj_isZero_of_neg
     (a : ℤ) (ha : a < 0) :
     IsZero ((horizontalCompleteFiltrationCochainDiagram K).obj (a : EInt)) := by
   change IsZero ((ComplexShape.embeddingDownNat.extendFunctor C).obj
-    (horizontalCompleteFilteredTotalComplex K (a : EInt)))
-  rw [horizontalCompleteFilteredTotalComplex_coe_of_neg K a ha]
+    (canonicalCompletedStage K (a : EInt)))
+  rw [canonicalCompletedStage_coe_of_neg K a ha]
   exact (ComplexShape.embeddingDownNat.extendFunctor C).map_isZero
     HomologicalComplex.isZero_zero
 
@@ -199,7 +218,7 @@ theorem horizontalCompleteFiltrationSpectralObject_H_isZero_of_obj_isZero
     (hi : IsZero ((horizontalCompleteFiltrationCochainDiagram K).obj i))
     (hj : IsZero ((horizontalCompleteFiltrationCochainDiagram K).obj j))
     (n : ℤ) :
-    IsZero (((horizontalCompleteFiltrationSpectralObject K).H n).obj
+    IsZero (((partialTotalSpectralObject K).H n).obj
       (ComposableArrows.mk₁ (homOfLE h))) := by
   let f := (horizontalCompleteFiltrationCochainDiagram K).map (homOfLE h)
   let M := CochainComplex.mappingCone f
@@ -228,7 +247,7 @@ theorem horizontalCompleteFiltrationSpectralObject_isZero_i₀_le
     (_hn : n =
       CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.deg pq + 1)
     (hrr' : r + 1 = r') (hr : 1 ≤ r) :
-    IsZero (((horizontalCompleteFiltrationSpectralObject K).H n).obj
+    IsZero (((partialTotalSpectralObject K).H n).obj
       (ComposableArrows.mk₁ (homOfLE
         (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₀_le
           r r' pq hrr' hr)))) := by
@@ -260,7 +279,7 @@ theorem horizontalCompleteFiltrationSpectralObject_isZero_i₃_le
     (hn : n =
       CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.deg pq - 1)
     (hrr' : r + 1 = r') (hr : 1 ≤ r) :
-    IsZero (((horizontalCompleteFiltrationSpectralObject K).H n).obj
+    IsZero (((partialTotalSpectralObject K).H n).obj
       (ComposableArrows.mk₁ (homOfLE
         (CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat.i₃_le
           r r' pq hrr' hr)))) := by
@@ -301,7 +320,7 @@ theorem horizontalCompleteFiltrationSpectralObject_isZero_i₃_le
     change IsIso ((horizontalCompleteFilteredTotalToTotal K
       (@WithBotTop.coe ℤ b)).f t)
     exact horizontalCompleteFilteredTotalToTotal_f_isIso_of_nonneg K b hb t htb
-  have hmap : IsIso ((horizontalCompleteFilteredTotalMap K hij).f t) :=
+  have hmap : IsIso ((canonicalCompletedMap K hij).f t) :=
     horizontalCompleteFilteredTotalMap_f_isIso_of_toTotal K hij t
       (hi := hsrc) (hj := htgt)
   have hco : IsIso (((horizontalCompleteFiltrationCochainDiagram K).map
@@ -323,7 +342,7 @@ theorem horizontalCompleteFiltrationSpectralObject_isZero_i₃_le
   exact hz
 
 noncomputable instance horizontalCompleteFiltrationSpectralObject_hasSpectralSequence :
-    (horizontalCompleteFiltrationSpectralObject K).HasSpectralSequence
+    (partialTotalSpectralObject K).HasSpectralSequence
       CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat where
   isZero_H_obj_mk₁_i₀_le :=
     horizontalCompleteFiltrationSpectralObject_isZero_i₀_le K
@@ -339,7 +358,7 @@ horizontal filtration stages. -/
 noncomputable def horizontalFirstQuadrantSpectralSequence :
     SpectralSequence C
       (fun r => ComplexShape.spectralSequenceNat ⟨-r, r - 1⟩) 1 :=
-  (horizontalCompleteFiltrationSpectralObject K).spectralSequence
+  (partialTotalSpectralObject K).spectralSequence
     CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
 
 end HomologicalComplex₂

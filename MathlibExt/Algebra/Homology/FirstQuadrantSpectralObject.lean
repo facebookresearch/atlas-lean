@@ -54,13 +54,13 @@ in cochain degree −n and zero in positive cochain degrees. The maps F_i → F_
 horizontal-stage inclusions for i≤j. -/
 noncomputable def horizontalFiltrationCochainDiagram :
     ℕ ⥤ CochainComplex C ℤ :=
-  (horizontalTotalFiltration K).diagram ⋙
+  K.partialTotalFunctor ⋙
     ComplexShape.embeddingDownNat.extendFunctor C
 
 @[simp]
 theorem horizontalFiltrationCochainDiagram_obj (k : ℕ) :
     (horizontalFiltrationCochainDiagram K).obj k =
-      (horizontalFilteredTotalComplex K k).extend
+      (K.partialTotal k).extend
         ComplexShape.embeddingDownNat :=
   rfl
 
@@ -68,7 +68,7 @@ theorem horizontalFiltrationCochainDiagram_map
     {k l : ℕ} (h : k ≤ l) :
     (horizontalFiltrationCochainDiagram K).map (homOfLE h) =
       HomologicalComplex.extendMap
-        (horizontalFilteredTotalComplexMap K h)
+        (K.partialTotalMap h)
         ComplexShape.embeddingDownNat :=
   rfl
 

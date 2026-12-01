@@ -9,7 +9,7 @@ isogenies of bounded degree; and Raynaud's estimate removes the auxiliary height
 - [Isogeny of abelian schemes](is-isogeny.md)
 - [The Gaudron–Rémond constant](gaudron-remond-kappa.md)
 - [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md)
-- [Autissier's matrix lemma](autissier-matrix-lemma.md)
+- [Autissier's matrix lemma](autissier-matrix-lemma-proof/README.md)
 - [Gaudron–Rémond period theorem](period-theorem.md)
 - [Field of definition of the endomorphisms of a product of isogenous abelian varieties](silverberg-field-of-definition.md)
 - [Last minimum of a lattice of homomorphisms from an abelian subvariety](last-minimum-from-an-abelian-subvariety.md)

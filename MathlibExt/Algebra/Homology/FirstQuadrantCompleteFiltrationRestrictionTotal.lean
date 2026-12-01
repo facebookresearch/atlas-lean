@@ -32,8 +32,6 @@ open CategoryTheory Limits
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 universe v u
 
@@ -102,7 +100,7 @@ theorem horizontalTotalFiltrationDiagramToTotal_app_app
     (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
       (ComplexShape.down ℕ)) (n : ℕ) :
     ((horizontalTotalFiltrationDiagramToTotal (C := C)).app K).app n =
-      horizontalFilteredTotalComplexToTotal K n :=
+      partialTotalι K n :=
   rfl
 
 /-- Let C be preadditive with a zero object and finite coproducts. For a first-quadrant bicomplex K,

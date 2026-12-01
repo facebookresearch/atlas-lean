@@ -38,6 +38,17 @@ universe v u
 
 namespace HomologicalComplex₂
 
+private abbrev canonicalCompletedStage {D : Type*} [Category* D] [Preadditive D] [HasZeroObject
+  D] [HasFiniteCoproducts D]
+    (K : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (i : EInt) :=
+      K.partialTotalEIntFiltration.obj i
+
+private abbrev canonicalFiniteMapOfBicomplex {D : Type*} [Category* D] [Preadditive D]
+  [HasZeroObject D] [HasFiniteCoproducts D]
+    {K L : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)} (f : K ⟶ L) (n : ℕ)
+      := K.partialTotalHom f n
+
+
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasFiniteCoproducts C] [CategoryWithHomology C]
 variable {K L : HomologicalComplex₂ C (ComplexShape.down ℕ)
@@ -106,7 +117,7 @@ theorem
       (ComplexShape.down ℕ)) (i : ℕ) :
     ((horizontalCompleteTotalFiltrationNatRestrictionHomologyDiagramFunctor
       n).obj K).obj i =
-      (horizontalCompleteFilteredTotalComplex K
+      (canonicalCompletedStage K
         ((i : ℤ) : EInt)).homology n :=
   rfl
 
@@ -116,7 +127,7 @@ theorem horizontalTotalFiltrationHomologyDiagramFunctor_obj_obj
     (n : ℕ) (K : HomologicalComplex₂ C (ComplexShape.down ℕ)
       (ComplexShape.down ℕ)) (i : ℕ) :
     ((horizontalTotalFiltrationHomologyDiagramFunctor n).obj K).obj i =
-      (horizontalFilteredTotalComplex K i).homology n :=
+      (partialTotal K i).homology n :=
   rfl
 
 omit [HasZeroObject C] in
@@ -144,7 +155,7 @@ theorem horizontalTotalFiltrationHomologyDiagramFunctor_map_app
     (n : ℕ) (f : K ⟶ L) (i : ℕ) :
     ((horizontalTotalFiltrationHomologyDiagramFunctor n).map f).app i =
       HomologicalComplex.homologyMap
-        (horizontalFilteredTotalComplexMapOfBicomplex f i) n :=
+        (canonicalFiniteMapOfBicomplex f i) n :=
   rfl
 
 omit [HasZeroObject C] in
@@ -200,7 +211,7 @@ theorem horizontalTotalFiltrationHomologyDiagramToTotal_app_app
     ((horizontalTotalFiltrationHomologyDiagramToTotal
       (C := C) n).app K).app i =
       HomologicalComplex.homologyMap
-        (horizontalFilteredTotalComplexToTotal K i) n :=
+        (partialTotalι K i) n :=
   rfl
 
 /-- Let C be preadditive with a zero object, finite coproducts and homology for chain complexes. For

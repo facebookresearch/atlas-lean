@@ -40,8 +40,6 @@ attribute [local instance] hasBinaryBiproducts_of_finite_biproducts
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 universe v u
 
@@ -51,6 +49,11 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasFiniteCoproducts C]
 variable {K L : HomologicalComplex₂ C (ComplexShape.down ℕ)
   (ComplexShape.down ℕ)}
+
+private noncomputable abbrev canonicalCompleteConeFunctor
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :=
+  (horizontalCompleteFiltrationCochainDiagram K).mapComposableArrows 1 ⋙
+    HomotopyCategory.composableArrowsFunctor C
 
 /-- For a preadditive category C with a zero object and finite
 coproducts, a map f : K → L of nonnegative homological bicomplexes
@@ -82,8 +85,8 @@ Its endpoint maps are F_a(f) and F_b(f), and their commuting square
 is the naturality of the filtration diagram. -/
 noncomputable def horizontalCompleteFiltrationMappingConeNatTrans
     (f : K ⟶ L) :
-    horizontalCompleteFiltrationMappingConeFunctor K ⟶
-      horizontalCompleteFiltrationMappingConeFunctor L where
+    canonicalCompleteConeFunctor K ⟶
+      canonicalCompleteConeFunctor L where
   app D :=
     let η := horizontalCompleteFiltrationCochainDiagramNatTrans f
     CochainComplex.mappingCone.map
@@ -93,7 +96,7 @@ noncomputable def horizontalCompleteFiltrationMappingConeNatTrans
       (η.naturality (D.map' 0 1))
   naturality X Y φ := by
     let η := horizontalCompleteFiltrationCochainDiagramNatTrans f
-    dsimp [horizontalCompleteFiltrationMappingConeFunctor]
+    dsimp [canonicalCompleteConeFunctor, HomotopyCategory.composableArrowsFunctor]
     rw [← CochainComplex.mappingCone.map_comp,
       ← CochainComplex.mappingCone.map_comp]
     congr 1
@@ -113,39 +116,35 @@ theorem horizontalCompleteFiltrationMappingConeNatTrans_app
           (D.map' 0 1)) :=
   rfl
 
-private noncomputable def functorMappingConeCompTriangleMap
+private noncomputable def nativeConeCompTriangleMap
     {F G : EInt ⥤ CochainComplex C ℤ} (η : F ⟶ G)
     {i j k : EInt} (a : i ⟶ j) (b : j ⟶ k) :
-    functorMappingConeCompTriangle F a b ⟶
-      functorMappingConeCompTriangle G a b :=
-  Triangle.homMk _ _
-    (CochainComplex.mappingCone.map
-      (F.map a) (G.map a) (η.app i) (η.app j) (η.naturality a))
-    (CochainComplex.mappingCone.map
-      (F.map (a ≫ b)) (G.map (a ≫ b))
-      (η.app i) (η.app k) (η.naturality (a ≫ b)))
-    (CochainComplex.mappingCone.map
-      (F.map b) (G.map b) (η.app j) (η.app k) (η.naturality b))
-    (by
-      dsimp [functorMappingConeCompTriangle]
-      rw [← CochainComplex.mappingCone.map_comp,
-        ← CochainComplex.mappingCone.map_comp]
-      congr 1
-      · simp
-      · exact η.naturality b)
-    (by
-      dsimp [functorMappingConeCompTriangle]
-      rw [← CochainComplex.mappingCone.map_comp,
-        ← CochainComplex.mappingCone.map_comp]
-      congr 1
-      · exact η.naturality a
-      · simp)
-    (by
-      have h := CochainComplex.mappingConeCompTriangle_mor₃_naturality
-        (F.map a) (F.map b) (G.map a) (G.map b)
-          (homMk₂ (η.app i) (η.app j) (η.app k)
-            (η.naturality a) (η.naturality b))
-      simpa [functorMappingConeCompTriangle] using h.symm)
+    CochainComplex.mappingConeCompTriangle (F.map a) (F.map b) ⟶
+      CochainComplex.mappingConeCompTriangle (G.map a) (G.map b) := by
+  have hm : (F.map a ≫ F.map b) ≫ η.app k =
+      η.app i ≫ (G.map a ≫ G.map b) := by
+    rw [Category.assoc, η.naturality b, ← Category.assoc, η.naturality a, Category.assoc]
+  refine Triangle.homMk _ _
+    (CochainComplex.mappingCone.map (F.map a) (G.map a)
+      (η.app i) (η.app j) (η.naturality a))
+    (CochainComplex.mappingCone.map (F.map a ≫ F.map b) (G.map a ≫ G.map b)
+      (η.app i) (η.app k) hm)
+    (CochainComplex.mappingCone.map (F.map b) (G.map b)
+      (η.app j) (η.app k) (η.naturality b)) ?_ ?_ ?_
+  · dsimp [CochainComplex.mappingConeCompTriangle]
+    rw [← CochainComplex.mappingCone.map_comp, ← CochainComplex.mappingCone.map_comp]
+    congr 1
+    · simp only [Category.id_comp, Category.comp_id]
+    · exact η.naturality b
+  · dsimp [CochainComplex.mappingConeCompTriangle]
+    rw [← CochainComplex.mappingCone.map_comp, ← CochainComplex.mappingCone.map_comp]
+    congr 1
+    · exact η.naturality a
+    · simp only [Category.id_comp, Category.comp_id]
+  · have h := CochainComplex.mappingConeCompTriangle_mor₃_naturality
+      (F.map a) (F.map b) (G.map a) (G.map b)
+        (homMk₂ (η.app i) (η.app j) (η.app k) (η.naturality a) (η.naturality b))
+    exact h.symm
 
 /-- For a bicomplex map f : K → L in a preadditive category
 with a zero object and finite coproducts, the complete filtration
@@ -164,14 +163,16 @@ noncomputable def horizontalCompleteFiltrationTriangulatedSpectralObjectMap
     let F := horizontalCompleteFiltrationCochainDiagram K
     let G := horizontalCompleteFiltrationCochainDiagram L
     let η := horizontalCompleteFiltrationCochainDiagramNatTrans f
-    let τ := functorMappingConeCompTriangleMap η a b
+    let τ := nativeConeCompTriangleMap η a b
     have h := ((HomotopyCategory.quotient C
       (ComplexShape.up ℤ)).mapTriangle.map τ).comm₃
     simpa [F, G, η, τ,
       CategoryTheory.Triangulated.SpectralObject.δ,
+      CategoryTheory.Triangulated.SpectralObject.precomp,
       horizontalCompleteFiltrationTriangulatedSpectralObject,
+      HomotopyCategory.spectralObjectMappingCone,
       horizontalCompleteFiltrationMappingConeNatTrans,
-      functorMappingConeCompTriangleMap] using h
+      nativeConeCompTriangleMap] using h
 
 @[simp]
 theorem horizontalCompleteFiltrationTriangulatedSpectralObjectMap_hom_app
@@ -195,8 +196,8 @@ triangulated interval-cone morphism gives the map between their
 abelian spectral objects. Its interval groups and connecting
 morphisms are those of the complete horizontal filtration. -/
 noncomputable def horizontalCompleteFiltrationSpectralObjectMap (f : K ⟶ L) :
-    horizontalCompleteFiltrationSpectralObject K ⟶
-      horizontalCompleteFiltrationSpectralObject L :=
+    K.partialTotalSpectralObject ⟶
+      L.partialTotalSpectralObject :=
   (CategoryTheory.Triangulated.SpectralObject.mapHomologicalFunctorFunctor
     (HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) 0) EInt).map
       (horizontalCompleteFiltrationTriangulatedSpectralObjectMap f)

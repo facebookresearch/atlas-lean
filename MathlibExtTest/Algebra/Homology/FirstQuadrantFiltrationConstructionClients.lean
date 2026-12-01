@@ -11,19 +11,17 @@ module
 public import MathlibExt.Algebra.Homology.FirstQuadrantCompleteFiltration
 
 /-!
-# Clients of the complete horizontal-filtration construction
+# The complete filtration packages canonical partial-total stages
 
-The actual filtration diagram has zero bottom and negative stages, agrees
-with the natural-number filtration at nonnegative stages, and includes its
-top stage by the identity on the total complex. Its transitions preserve
-the structural inclusions into the total complex.
+The five structural cases retain their mathematical scope in the canonical stage model:
+zero bottom and negative cuts, the ordinary stage at a nonnegative cut, the identity top
+inclusion, and compatible transition maps. Concrete coordinates and signed connecting maps
+are tested in the companion value client.
 -/
-
-@[expose] public section
 
 noncomputable section
 
-universe v u
+universe u v
 
 open CategoryTheory CategoryTheory.Limits HomologicalComplex₂
 
@@ -32,33 +30,28 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
 
 example : (horizontalCompleteTotalFiltration K).diagram.obj (⊥ : EInt) =
-    (HomologicalComplex.zero : ChainComplex C ℕ) := by
-  change horizontalCompleteFilteredTotalComplex K ⊥ = _
-  exact horizontalCompleteFilteredTotalComplex_bot K
+    (0 : ChainComplex C ℕ) := by
+  change K.partialTotalEIntFiltration.obj ⊥ = _
+  exact K.partialTotalEIntFiltration_obj_bot
 
 example : (horizontalCompleteTotalFiltration K).diagram.obj ((-1 : ℤ) : EInt) =
-    (HomologicalComplex.zero : ChainComplex C ℕ) := by
-  simpa only [horizontalCompleteTotalFiltration_diagram_obj] using
-    horizontalCompleteFilteredTotalComplex_coe_of_neg K (-1) (by decide)
+    (0 : ChainComplex C ℕ) := by
+  change CategoryTheory.Functor.nonnegativeIntObj K.partialTotalFunctor (-1) = 0
+  rw [CategoryTheory.Functor.nonnegativeIntObj, if_neg (by decide)]
 
 example (a : ℤ) (ha : 0 ≤ a) :
-    (horizontalCompleteTotalFiltration K).diagram.obj (a : EInt) =
-      horizontalFilteredTotalComplex K a.toNat := by
-  simpa only [horizontalCompleteTotalFiltration_diagram_obj] using
-    horizontalCompleteFilteredTotalComplex_coe_of_nonneg K a ha
+    (horizontalCompleteTotalFiltration K).diagram.obj (a : EInt) = K.partialTotal a.toNat := by
+  change CategoryTheory.Functor.nonnegativeIntObj K.partialTotalFunctor a = _
+  rw [CategoryTheory.Functor.nonnegativeIntObj, if_pos ha]
 
 example : (horizontalCompleteTotalFiltration K).ι.app (⊤ : EInt) =
     𝟙 (K.total (ComplexShape.down ℕ)) := by
-  change horizontalCompleteFilteredTotalToTotal K ⊤ = _
-  exact horizontalCompleteFilteredTotalToTotal_top K
+  rfl
 
 example {i j : EInt} (h : i ≤ j) :
     (horizontalCompleteTotalFiltration K).diagram.map (homOfLE h) ≫
         (horizontalCompleteTotalFiltration K).ι.app j =
-      (horizontalCompleteTotalFiltration K).ι.app i := by
-  change horizontalCompleteFilteredTotalMap K h ≫
-      horizontalCompleteFilteredTotalToTotal K j =
-    horizontalCompleteFilteredTotalToTotal K i
-  exact horizontalCompleteFilteredTotalMap_toTotal K h
+      (horizontalCompleteTotalFiltration K).ι.app i :=
+  horizontalCompleteFilteredTotalMap_toTotal K h
 
 end

@@ -33,6 +33,15 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits HomologicalComplex₂
 open scoped ZeroObject
 
+namespace HomologicalComplex₂
+
+private abbrev canonicalCompletedStage {D : Type*} [Category* D] [Preadditive D] [HasZeroObject
+  D] [HasFiniteCoproducts D]
+    (K : HomologicalComplex₂ D (ComplexShape.down ℕ) (ComplexShape.down ℕ)) (i : EInt) :=
+      K.partialTotalEIntFiltration.obj i
+
+end HomologicalComplex₂
+
 namespace FirstQuadrantRestrictionClassTests
 
 private abbrev C := ModuleCat.{0} ℚ
@@ -76,7 +85,7 @@ private lemma cell_isZero (p q : ℕ) (h : p + q ≠ 0) : IsZero ((K.X p).X q) :
       (isZero_zero _)
 
 private abbrev T := K.total (ComplexShape.down ℕ)
-private abbrev F := horizontalCompleteFilteredTotalComplex K ((0 : ℤ) : EInt)
+private abbrev F := canonicalCompletedStage K ((0 : ℤ) : EInt)
 private abbrev inclusion := horizontalCompleteFilteredTotalToTotal K ((0 : ℤ) : EInt)
 
 private lemma total_d10 : T.d 1 0 = 0 := by
@@ -87,9 +96,8 @@ private lemma total_d10 : T.d 1 0 = 0 := by
   exact (cell_isZero pq.val.1 pq.val.2 (by omega)).eq_of_src _ _
 
 private lemma filtered_d10 : F.d 1 0 = 0 := by
-  change horizontalFilteredTotalD K 0 1 0 = 0
-  dsimp only [horizontalFilteredTotalD]
-  rw [total_d10, zero_comp, comp_zero]
+  apply (cancel_mono (inclusion.f 0)).1
+  rw [← inclusion.comm 1 0, total_d10, comp_zero, zero_comp]
 
 private def totalInput : Q ⟶ T.X 0 :=
   K.ιTotal (ComplexShape.down ℕ) 0 0 0 rfl
@@ -106,14 +114,19 @@ private def totalRecover : T.X 0 ⟶ Q :=
 private lemma totalInput_recover : totalInput ≫ totalRecover = 𝟙 Q := by
   exact K.ι_totalDesc _ 0 0 rfl
 
-private def filteredInput : Q ⟶ F.X 0 := by
-  change Q ⟶ horizontalFilteredTotalObj K 0 0
-  exact horizontalFilteredTotalι K 0 0 ⟨⟨(0, 0), rfl⟩, by decide⟩
+private def filteredInput : Q ⟶ F.X 0 :=
+  K.partialTotalComponent 0 (0 : Fin 1) 0 0 rfl ≫
+    (K.partialTotalEIntFiltrationObjIso 0).inv.f 0
 
 private lemma filteredInput_toTotal : filteredInput ≫ inclusion.f 0 = totalInput := by
-  change horizontalFilteredTotalι K 0 0 ⟨⟨(0, 0), rfl⟩, by decide⟩ ≫
-    horizontalFilteredTotalToTotal K 0 0 = totalInput
-  exact horizontalFilteredTotalι_toTotal K 0 0 _
+  have hi := HomologicalComplex.congr_hom
+    (K.partialTotalEIntFiltrationObjIso_inv_comp_toTop 0) 0
+  simp only [HomologicalComplex.comp_f] at hi
+  change K.partialTotalComponent 0 (0 : Fin 1) 0 0 rfl ≫
+      (K.partialTotalEIntFiltrationObjIso 0).inv.f 0 ≫
+      (K.partialTotalEIntFiltration.map
+        (homOfLE (show ((0 : ℤ) : EInt) ≤ ⊤ by simp))).f 0 = totalInput
+  rw [Category.assoc, hi, K.partialTotalComponent_comp_partialTotalι]
 
 private abbrev totalDouble := total.map double (ComplexShape.down ℕ)
 private abbrev filteredDouble :=
@@ -213,9 +226,9 @@ private lemma filteredClass_double :
         _ filtered_cycle _ _ filteredInput_double
     _ = _ := rawClass_precomp _ _ _ _
 
-private def restriction : F.homology 0 ⟶ (horizontalFilteredTotalComplex K 0).homology 0 :=
+private def restriction : F.homology 0 ⟶ (partialTotal K 0).homology 0 :=
   ((horizontalCompleteTotalFiltrationNatRestrictionHomologyNatIso (C := C) 0).hom.app K).app 0
-private def finiteToTotal : (horizontalFilteredTotalComplex K 0).homology 0 ⟶ T.homology 0 :=
+private def finiteToTotal : (partialTotal K 0).homology 0 ⟶ T.homology 0 :=
   ((horizontalTotalFiltrationHomologyDiagramToTotal (C := C) 0).app K).app 0
 
 private lemma restriction_toTotal :

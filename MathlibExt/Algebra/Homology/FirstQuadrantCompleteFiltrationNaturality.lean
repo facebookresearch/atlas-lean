@@ -33,8 +33,6 @@ open CategoryTheory Limits
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 
 universe v u
 
@@ -45,57 +43,42 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable {K L : HomologicalComplex₂ C (ComplexShape.down ℕ)
   (ComplexShape.down ℕ)}
 
-/-- Let C be preadditive with a zero object and finite coproducts, f:K→L a morphism of
-first-quadrant bicomplexes, and i∈ℤ∪{⊥,⊤}. This is the pair consisting of the induced chain map
-G_i(f):G_i(K)→G_i(L) and the equality G_i(f)≫ι_i^L=ι_i^K≫Tot f. The map is zero at bottom or
-negative finite cuts, the finite horizontal-stage map at a≥0, and the total map at top. -/
+/-- The map on a canonical completed stage, together with its natural square to the full total.
+At finite nonnegative indices it is the partialTotalHom map transported by the existing
+integer-extension charts; the bottom/negative maps are zero and the top map is Tot f. -/
 noncomputable def horizontalCompleteFilteredTotalComplexMapOfBicomplexData
     (f : K ⟶ L) (i : EInt) :
-    { g : horizontalCompleteFilteredTotalComplex K i ⟶
-        horizontalCompleteFilteredTotalComplex L i //
+    { g : K.partialTotalEIntFiltration.obj i ⟶ L.partialTotalEIntFiltration.obj i //
       g ≫ horizontalCompleteFilteredTotalToTotal L i =
-        horizontalCompleteFilteredTotalToTotal K i ≫
-          total.map f (ComplexShape.down ℕ) } := by
+        horizontalCompleteFilteredTotalToTotal K i ≫ total.map f (ComplexShape.down ℕ) } := by
   induction i using WithBotTop.rec with
   | bot =>
       refine ⟨0, ?_⟩
-      change (0 : (HomologicalComplex.zero : ChainComplex C ℕ) ⟶
-          (HomologicalComplex.zero : ChainComplex C ℕ)) ≫ 0 =
+      change (0 : (0 : ChainComplex C ℕ) ⟶ (0 : ChainComplex C ℕ)) ≫ 0 =
         0 ≫ total.map f (ComplexShape.down ℕ)
-      simp
+      simp only [zero_comp, comp_zero]
   | coe a =>
       by_cases ha : 0 ≤ a
-      · simp only [horizontalCompleteFilteredTotalComplex,
-          horizontalCompleteFilteredTotalToTotal,
-          horizontalCompleteFilteredTotalMonoOver,
-          WithBotTop.rec_coe]
-        rw [ite_eq_left ha, ite_eq_left ha]
-        refine ⟨horizontalFilteredTotalComplexMapOfBicomplex f a.toNat, ?_⟩
-        change horizontalFilteredTotalComplexMapOfBicomplex f a.toNat ≫
-            horizontalFilteredTotalComplexToTotal L a.toNat =
-          horizontalFilteredTotalComplexToTotal K a.toNat ≫
+      · let eK := CategoryTheory.Functor.nonnegativeIntObjIso K.partialTotalFunctor a ha
+        let eL := CategoryTheory.Functor.nonnegativeIntObjIso L.partialTotalFunctor a ha
+        refine ⟨eK.hom ≫ K.partialTotalHom f a.toNat ≫ eL.inv, ?_⟩
+        change (eK.hom ≫ K.partialTotalHom f a.toNat ≫ eL.inv) ≫
+            (eL.hom ≫ L.partialTotalι a.toNat) =
+          (eK.hom ≫ K.partialTotalι a.toNat) ≫ total.map f (ComplexShape.down ℕ)
+        simp only [Category.assoc, Iso.inv_hom_id_assoc, K.partialTotalHom_ι_naturality]
+      · refine ⟨0, ?_⟩
+        change 0 ≫ CategoryTheory.Functor.nonnegativeIntToTopMap L.partialTotalFunctor
+            (L.total (ComplexShape.down ℕ)) L.partialTotalToTotal a =
+          CategoryTheory.Functor.nonnegativeIntToTopMap K.partialTotalFunctor
+            (K.total (ComplexShape.down ℕ)) K.partialTotalToTotal a ≫
             total.map f (ComplexShape.down ℕ)
-        exact horizontalFilteredTotalComplexMapOfBicomplex_toTotal
-          f a.toNat
-      · simp only [horizontalCompleteFilteredTotalComplex,
-          horizontalCompleteFilteredTotalToTotal,
-          horizontalCompleteFilteredTotalMonoOver,
-          WithBotTop.rec_coe]
-        rw [ite_eq_right ha, ite_eq_right ha]
-        refine ⟨0, ?_⟩
-        change (0 : (HomologicalComplex.zero : ChainComplex C ℕ) ⟶
-            (HomologicalComplex.zero : ChainComplex C ℕ)) ≫ 0 =
-          0 ≫ total.map f (ComplexShape.down ℕ)
-        simp
+        rw [CategoryTheory.Functor.nonnegativeIntToTopMap_of_neg _ _ _ a (by omega),
+          zero_comp, zero_comp]
   | top =>
-      simp only [horizontalCompleteFilteredTotalComplex,
-        horizontalCompleteFilteredTotalToTotal,
-        horizontalCompleteFilteredTotalMonoOver,
-        WithBotTop.rec_top]
       refine ⟨total.map f (ComplexShape.down ℕ), ?_⟩
       change total.map f (ComplexShape.down ℕ) ≫ 𝟙 _ =
         𝟙 _ ≫ total.map f (ComplexShape.down ℕ)
-      simp
+      simp only [Category.comp_id, Category.id_comp]
 
 /-- For a morphism f:K→L of bicomplexes of shape (down ℕ,down ℕ) in a preadditive category with a
 zero object and finite coproducts, and a cut i∈ℤ∪{⊥,⊤}, this is the induced chain map
@@ -103,8 +86,8 @@ G_i(f):G_i(K)→G_i(L). It is the zero map at bottom and negative finite cuts, t
 horizontal-stage map at nonnegative integer cuts, and Tot f at top. -/
 noncomputable def horizontalCompleteFilteredTotalComplexMapOfBicomplex
     (f : K ⟶ L) (i : EInt) :
-    horizontalCompleteFilteredTotalComplex K i ⟶
-      horizontalCompleteFilteredTotalComplex L i :=
+    K.partialTotalEIntFiltration.obj i ⟶
+      L.partialTotalEIntFiltration.obj i :=
   (horizontalCompleteFilteredTotalComplexMapOfBicomplexData f i).1
 
 /-- Let C be preadditive with a zero object and finite coproducts, f:K→L a first-quadrant bicomplex
@@ -126,17 +109,17 @@ negative stages and the top total complex. -/
 theorem horizontalCompleteFilteredTotalComplexMapOfBicomplex_naturality
     (f : K ⟶ L) {i j : EInt} (h : i ≤ j) :
     horizontalCompleteFilteredTotalComplexMapOfBicomplex f i ≫
-        horizontalCompleteFilteredTotalMap L h =
-      horizontalCompleteFilteredTotalMap K h ≫
+        L.partialTotalEIntFiltration.map (homOfLE h) =
+      K.partialTotalEIntFiltration.map (homOfLE h) ≫
         horizontalCompleteFilteredTotalComplexMapOfBicomplex f j := by
   apply (cancel_mono
     (horizontalCompleteFilteredTotalToTotal L j)).1
   calc
     (horizontalCompleteFilteredTotalComplexMapOfBicomplex f i ≫
-          horizontalCompleteFilteredTotalMap L h) ≫
+          L.partialTotalEIntFiltration.map (homOfLE h)) ≫
         horizontalCompleteFilteredTotalToTotal L j =
       horizontalCompleteFilteredTotalComplexMapOfBicomplex f i ≫
-        (horizontalCompleteFilteredTotalMap L h ≫
+        (L.partialTotalEIntFiltration.map (homOfLE h) ≫
           horizontalCompleteFilteredTotalToTotal L j) :=
       Category.assoc _ _ _
     _ = horizontalCompleteFilteredTotalComplexMapOfBicomplex f i ≫
@@ -145,19 +128,19 @@ theorem horizontalCompleteFilteredTotalComplexMapOfBicomplex_naturality
     _ = horizontalCompleteFilteredTotalToTotal K i ≫
         total.map f (ComplexShape.down ℕ) :=
       horizontalCompleteFilteredTotalComplexMapOfBicomplex_toTotal f i
-    _ = (horizontalCompleteFilteredTotalMap K h ≫
+    _ = (K.partialTotalEIntFiltration.map (homOfLE h) ≫
           horizontalCompleteFilteredTotalToTotal K j) ≫
         total.map f (ComplexShape.down ℕ) := by
       rw [horizontalCompleteFilteredTotalMap_toTotal]
-    _ = horizontalCompleteFilteredTotalMap K h ≫
+    _ = K.partialTotalEIntFiltration.map (homOfLE h) ≫
         (horizontalCompleteFilteredTotalToTotal K j ≫
           total.map f (ComplexShape.down ℕ)) :=
       Category.assoc _ _ _
-    _ = horizontalCompleteFilteredTotalMap K h ≫
+    _ = K.partialTotalEIntFiltration.map (homOfLE h) ≫
         (horizontalCompleteFilteredTotalComplexMapOfBicomplex f j ≫
           horizontalCompleteFilteredTotalToTotal L j) := by
       rw [horizontalCompleteFilteredTotalComplexMapOfBicomplex_toTotal]
-    _ = (horizontalCompleteFilteredTotalMap K h ≫
+    _ = (K.partialTotalEIntFiltration.map (homOfLE h) ≫
           horizontalCompleteFilteredTotalComplexMapOfBicomplex f j) ≫
         horizontalCompleteFilteredTotalToTotal L j :=
       (Category.assoc _ _ _).symm
