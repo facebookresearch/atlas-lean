@@ -157,8 +157,9 @@ private lemma det_alGL_pos (W : AtkinLehnerDatum N Q) :
   rw [AtkinLehnerDatum.val_det_alGL]
   exact_mod_cast W.q_pos
 
--- The Atkin–Lehner operator `f ↦ f ∣[k] W` on cusp forms for `Γ₀(N)`; for `Q = N` it agrees with
--- `CuspForm.fricke` (`CuspForm.alSlash_eq_fricke`).
+/-- The Atkin–Lehner operator `f ↦ f ∣[k] W` on cusp forms of weight `k` for `Γ₀(N)`, for an
+Atkin–Lehner datum `W` at an exact divisor `Q` of `N`, as a `ℂ`-linear map; for `Q = N` it agrees
+with `CuspForm.fricke` (`CuspForm.alSlash_eq_fricke`). -/
 noncomputable def atkinLehner (W : AtkinLehnerDatum N Q) (k : ℤ) :
     CuspForm (Gamma0 N) k →ₗ[ℂ] CuspForm (Gamma0 N) k where
   toFun f := CuspForm.mcast rfl (CuspForm.translate f W.alGL) W.toConjAct_alGL_inv_smul.symm
