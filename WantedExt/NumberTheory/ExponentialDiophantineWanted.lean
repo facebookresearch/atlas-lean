@@ -61,21 +61,6 @@ theorem_wanted pow_add_pow_eq_sq (p a x y z : ℕ)
     (hap : p ∣ a + 1) (h : p ^ x + (p + a) ^ y = z ^ 2) :
     x = 0 ∧ y = 1 ∧ z ^ 2 = p + a + 1
 
-/-- **Theorem 7**: if `p > 3` and `p + a` are odd primes
-with `a ≡ 2 (mod 4)`, `a ≡ -1 (mod p)` and `(a/p) = -1`,
-then `p^x + (p + a)^y = z^2` has no solution in positive
-integers (`z > 0` is automatic and not assumed; `p + a`
-is odd because `a` is even and `p` is odd).
-
-Source: Shalini Choudhury and Naba Kanta Sarma, "On the
-Diophantine Equations `(p+a)^x + p^y = z^2` and
-`(p+a)^x - p^y = z^2` where `p` and `p+a` Are Odd
-Primes", INTEGERS 26 (2026), Article A87, Theorem 7 (`integers-2026-A87-thm-7`). -/
-theorem_wanted pow_add_pow_ne_sq_of_legendreSym (p a : ℕ)
-    [Fact p.Prime] (hp3 : 3 < p) (hpa : (p + a).Prime)
-    (ha4 : a % 4 = 2) (hap : p ∣ a + 1)
-    (hleg : legendreSym p a = -1) (x y z : ℕ) (hx : 0 < x)
-    (hy : 0 < y) : p ^ x + (p + a) ^ y ≠ z ^ 2
 
 /-- **Theorem 8**: let `p ≡ -1 (mod 4)`, `p ≠ 3`, and
 `p + a` be primes with `a ≡ 2 (mod 4)` (so `a > 0`),
