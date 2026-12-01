@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.Additive.ModularSchurNumbers
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberVanishing
 public import MathlibExt.Combinatorics.Additive.SingletonSumFreeMod
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberPrime
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberTwo
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberPrimePowerLowerBound
 
 /-!
@@ -40,19 +41,6 @@ public theorem_wanted modularSchurNumber_lt_of_modEq (m k l a : ℕ) (hk : 0 < k
     modularSchurNumber m k l < a
 
 
-
-/-- **Modular Schur numbers modulo $2$.** For all positive integers $k$ and $l$, the modular
-Schur number $S_2(k, l)$ equals $0$ when $l$ is odd and equals $1$ when $l$ is even.
-
-The source quotes this result from its reference [4], Chappelon, Revuelta Marchena and Sanz
-Domínguez, *Modular Schur numbers* (2013).
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Theorem 1
-(`integers-2025-A62-thm-1`). -/
-public theorem_wanted modularSchurNumber_two (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
-    (l ≡ 1 [MOD 2] → modularSchurNumber 2 k l = 0) ∧
-      (l ≡ 0 [MOD 2] → modularSchurNumber 2 k l = 1)
 
 /-- **Modular Schur numbers modulo 3.** Let $k$ and $l$ be positive integers and let $S_3(k, l)$
 be the generalized Schur number modulo $3$. If $l \equiv 1 \pmod 3$, then $S_3(k, l) = 0$.
