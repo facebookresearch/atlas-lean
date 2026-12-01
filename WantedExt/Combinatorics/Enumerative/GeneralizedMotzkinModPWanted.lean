@@ -18,6 +18,8 @@ public import MathlibExt.Combinatorics.Enumerative.A005717ZeroDensity
 public import MathlibExt.Combinatorics.Enumerative.CentralTrinomialPrimeSymmetry
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrinomial
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModP
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinPrimeSymmetry
+public import MathlibExt.Combinatorics.Enumerative.ConstantTermDigitCarry
 public import MathlibExt.Combinatorics.Enumerative.RiordanNumber
 public import MathlibExt.Data.Set.Density
 
@@ -47,61 +49,6 @@ public theorem_wanted generalizedMotzkin_recurrence (a b : ℤ) (n : ℕ) :
     (n + 4 : ℤ) * generalizedMotzkin a b (n + 2) =
       b * (2 * n + 5 : ℤ) * generalizedMotzkin a b (n + 1) -
         (b ^ 2 - 4 * a ^ 2) * (n + 1 : ℤ) * generalizedMotzkin a b n
-
-/-- **Reflection symmetry of generalized Motzkin numbers modulo $p$.** For integers $a$, $b$ let
-$M_r$ be the constant term of $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized Motzkin number.
-Let $p > 3$ be a prime and $k$ a natural number with $k \le (p - 3)/2$. Then
-$$
-M_{p-3-k} \equiv (b^2 - 4a^2)^{(p-3)/2 - k} \, M_k \pmod p.
-$$
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Theorem 2. -/
-public theorem_wanted generalizedMotzkin_mod_prime_symmetry
-    (a b : ℤ) (p k : ℕ) (hp : p.Prime) (hp3 : 3 < p)
-    (hk : k ≤ (p - 3) / 2) :
-    generalizedMotzkin a b (p - 3 - k) ≡
-      (b ^ 2 - 4 * a ^ 2) ^ ((p - 3) / 2 - k) * generalizedMotzkin a b k
-      [ZMOD p]
-
-/-- **Primes dividing the Motzkin number $M_{p-2}$.** A prime $p$ divides the Motzkin number
-$M_{p-2} = M^{(1,1)}_{p-2}$ if and only if $p \equiv 1 \pmod 3$.
-
-For $p = 2$ both sides are false, since $M_0 = 1$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Proposition 3. -/
-public theorem_wanted prime_dvd_motzkin_prime_minus_two_iff
-    (p : ℕ) (hp : p.Prime) :
-    generalizedMotzkin 1 1 (p - 2) ≡ 0 [ZMOD p] ↔ p ≡ 1 [MOD 3]
-
-/-- **Digit decomposition of shifted sums of constant terms modulo a prime.** Let $\alpha, \beta,
-\gamma$ be integers with $\alpha \ne 0$ or $\gamma \ne 0$, let $a_r$ be the constant term of
-$(\alpha x^{-1} + \beta + \gamma x)^r$, let $p$ be a prime, let $h < p$ be a natural number, let
-$c_0, c_1, \ldots$ be integers, and let $b_r = \sum_{i=0}^{h} c_i a_{r+i}$. Let $q, k$ be natural
-numbers, let $m, n_0 < p$ be natural numbers with $m \ne p - 1$, put
-$n = ((qp + m) p^k + p^k - 1) p + n_0$ (in base $p$: the digits of $q$, then $m$, then $k$ digits
-$p - 1$, then $n_0$), and let $C = \min(h, p - n_0 - 1)$. Then
-$$b_n \equiv a_q \Big( a_m a_{p-1}^k \sum_{i=0}^{C} c_i a_{n_0+i} +
-a_{m+1} \sum_{i=p-n_0}^{h} c_i a_{i-(p-n_0)} \Big) \pmod p,$$
-where the last sum is empty when $h < p - n_0$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Lemma 1. -/
-public theorem_wanted constantTermLinearCombination_digit_decomposition
-    (α β γ : ℤ) (hdegree : α ≠ 0 ∨ γ ≠ 0) (c : ℕ → ℤ)
-    (h p q m k n₀ n : ℕ) (hp : p.Prime) (hph : h < p)
-    (hm : m < p) (hn₀ : n₀ < p) (hmne : m ≠ p - 1)
-    (hn : n = ((q * p + m) * p ^ k + (p ^ k - 1)) * p + n₀) :
-    let a := fun r : ℕ => (linearLaurent α β γ ^ r).coeff 0
-    let b := fun r : ℕ => ∑ i ∈ Finset.range (h + 1), c i * a (r + i)
-    let C := min h (p - n₀ - 1)
-    b n ≡ a q *
-      (a m * a (p - 1) ^ k *
-          (∑ i ∈ Finset.range (C + 1), c i * a (n₀ + i)) +
-        a (m + 1) *
-          (∑ i ∈ Finset.Icc (p - n₀) h, c i * a (i - (p - n₀))))
-      [ZMOD p]
 
 /-- **Density one for zeros of shifted combinations of central trinomial coefficients.** Let
 $\alpha$ and $\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central
