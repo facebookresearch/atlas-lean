@@ -11,12 +11,10 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.Analysis.ODE.ExponentialGrowth
 import MathlibExt.Analysis.ODE.TimeStepping.EulerStability
 
 /-!
@@ -24,7 +22,8 @@ import MathlibExt.Analysis.ODE.TimeStepping.EulerStability
 
 The exact flow of `x' = -a * x` decays for `a > 0`, even when sampled at
 arbitrarily large positive time steps. The explicit Euler sequence instead
-has three regimes: decay, critical alternation, and divergence in absolute value.
+has three regimes: decay, critical alternation, and, for nonzero initial values,
+divergence in absolute value.
 
 ## References
 
@@ -36,24 +35,6 @@ has three regimes: decay, critical alternation, and divergence in absolute value
 open Filter Topology
 
 namespace MathlibExt.Analysis.ODE.TimeStepping
-
-private theorem exact_decay_formula {a : ℝ} {x : ℝ → ℝ}
-    (hx : ∀ t, HasDerivAt x (-a * x t) t) (t : ℝ) :
-    x t = Real.exp (-a * t) * x 0 := by
-  have hd (s : ℝ) : HasDerivAt (fun r : ℝ => Real.exp (a * r) * x r) 0 s := by
-    have he : HasDerivAt (fun r : ℝ => Real.exp (a * r)) (Real.exp (a * s) * a) s := by
-      simpa only [id_eq, mul_one] using ((hasDerivAt_id s).const_mul a).exp
-    have hz : Real.exp (a * s) * a * x s + Real.exp (a * s) * (-a * x s) = 0 := by
-      ring
-    simpa only [hz] using he.fun_mul (hx s)
-  have hc := is_const_of_deriv_eq_zero (fun s => (hd s).differentiableAt)
-    (fun s => (hd s).deriv) t 0
-  change Real.exp (a * t) * x t = Real.exp (a * 0) * x 0 at hc
-  calc
-    x t = Real.exp (-a * t) * (Real.exp (a * t) * x t) := by
-      rw [← mul_assoc, ← Real.exp_add, show -a * t + a * t = 0 by ring,
-        Real.exp_zero, one_mul]
-    _ = Real.exp (-a * t) * x 0 := by rw [hc]; simp
 
 /-- **Exact decay versus explicit Euler.** Let `a` and the step `h` be positive.
 A family `v x₀` of Euler sequences for `x' = -a * x`, starting from `x₀`, has
@@ -79,7 +60,20 @@ public theorem scalarDecay_euler_vs_exact {a h : ℝ} (ha : 0 < a) (hh : 0 < h)
     | succ n ih => rw [hstep, ih, pow_succ]; ring
   refine ⟨hp, ?_, ?_, ?_, ?_⟩
   · intro x hx
-    have he := exact_decay_formula hx
+    let path : ℝ → ℝ := fun t => Real.exp (-a * t) * x 0
+    have hpath0 : path 0 = x 0 := by simp [path]
+    have hpath (t : ℝ) : HasDerivAt path (-a * path t) t := by
+      have hexp : HasDerivAt (fun s : ℝ => Real.exp (-a * s))
+          (Real.exp (-a * t) * -a) t := by
+        simpa only [id_eq, mul_one] using ((hasDerivAt_id t).const_mul (-a)).exp
+      have hmul : Real.exp (-a * t) * -a * x 0 = -a * path t := by
+        dsimp [path]
+        ring
+      simpa only [hmul] using hexp.mul_const (x 0)
+    have he (t : ℝ) : x t = Real.exp (-a * t) * x 0 := by
+      have hp := ExponentialGrowth.eq_expGrowthPath_of_hasDerivAt hpath t
+      rw [hpath0] at hp
+      exact (ExponentialGrowth.eq_expGrowthPath_of_hasDerivAt hx t).trans hp.symm
     have hlin : Tendsto (fun t : ℝ => a * t) atTop atTop :=
       (tendsto_const_mul_atTop_of_pos ha).mpr tendsto_id
     have hdec := Real.tendsto_exp_neg_atTop_nhds_zero.comp hlin
