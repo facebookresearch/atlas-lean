@@ -13,7 +13,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 open Filter Function Topology
-open MathlibExt.Biology.PopulationGenetics.Classical
+open Domains.Biology.PopulationGenetics.Classical.IntrogressedGeneFlow
 
 -- A test-only iteration of the two update equations, not an evaluation of the closed forms.
 private noncomputable def step (q s : ℝ) (z : ℝ × ℝ) : ℝ × ℝ :=
