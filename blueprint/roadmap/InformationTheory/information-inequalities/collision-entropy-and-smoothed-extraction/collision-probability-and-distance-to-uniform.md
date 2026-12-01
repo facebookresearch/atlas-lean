@@ -16,8 +16,13 @@ The following elementary facts are derived here and are not stated in the cited 
 
 ## Depends on
 
-- [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
+- [Collision probability](../../../ComputerScience/cryptography/randomness-extraction/collision-probability.md)
 - [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+
+## Proof depends on
+
+- [Collision probability as a sum of squares](../../../ComputerScience/cryptography/randomness-extraction/collision-probability-eq-sum-sq.md)
+- [Min-entropy](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Sources
 

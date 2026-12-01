@@ -2660,6 +2660,7 @@
   "CSLibExt/Crypto/PublicKey/Rabin": {"to": "ComputerScience/cryptography/public-key", "title": "Rabin cryptosystem"},
   "CSLibExt/Crypto/PublicKey/SemanticSecurity": {"to": "ComputerScience/cryptography/security-games", "title": "Semantic security and indistinguishability"},
   "CSLibExt/Crypto/PublicKey/Trapdoor": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
+  "CSLibExt/Crypto/RandomnessExtraction": {"to": "ComputerScience/cryptography", "title": "Randomness extraction"},
   "CSLibExt/Crypto/Signatures/Lamport": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lamport signature"},
   "CSLibExt/Crypto/Signatures/MerkleSignatures": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Merkle signature scheme"},
   "CSLibExt/Crypto/SymmetricKey/CBCMAC": {"to": "ComputerScience/cryptography/symmetric-key", "title": "CBC-MAC"},
