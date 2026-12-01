@@ -11,7 +11,6 @@ module
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.ConditionalProbability
 import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -52,7 +51,12 @@ vanishes.
 
 ## Main results
 
-* `numberNeededToVaccinate_le`: if `S ≥ 0` and `D, C > 0`, then `NNV_surgical ≤ 1 / (335 D C)`.
+* `integral_sum_indicator_inter_eq_mul`: the expected number of fatal infections over `n` days is
+  `n D C`.
+* `procedureMortality_eq_measureReal_sub`: `S = I R` is the excess of the probability of death
+  over the baseline risk.
+* `numberNeededToVaccinate_le_one_div`: if `S ≥ 0` and `D, C > 0`, then
+  `NNV_surgical ≤ 1 / (335 D C)`.
 * `community_div_numberNeededToVaccinate`: the ratio of the two numbers is
   `NNV_community / NNV_surgical = (S + 335 D C) / (365 D C)`.
 * `numberNeededToVaccinate_lt_community_iff`: if `S ≥ 0` and `D, C > 0`, then
@@ -62,6 +66,10 @@ vanishes.
   strictly decreasing in the incidence on `D > 0` and in the case fatality on `C > 0`.
 * `strictAntiOn_community_div_numberNeededToVaccinate`: if `S > 0` and `C > 0`, the ratio
   `NNV_community / NNV_surgical` is strictly decreasing in the incidence on `D > 0`.
+
+The file does not model a vaccine that is less than fully protective, nor the probability that
+the individual dies of the infection within the year, which for independent days is
+`1 - (1 - D C) ^ 365` rather than `365 D C`.
 -/
 
 @[expose] public section
@@ -84,11 +92,13 @@ the infection risk entirely, is
 `NNV_surgical = 1 / (S + 335 D C)`,
 
 the reciprocal of the expected infection deaths per person-year `S + 335 D C`: the `30`-day
-window contributes the excess probability of death `S`, and the remaining `365 - 30 = 335` days
-the expected `335 D C` fatal infections of the community risk. Without the procedure, the `365`
-days of community risk give the number `NNV_community = 1 / (365 D C)`
-(`numberNeededToVaccinate.community`). The formulas are read for all real `D`, `C`, `I` and `R`,
-with `x / 0 = 0` when a denominator vanishes.
+window contributes the excess `S` of the probability of death over the baseline risk
+(`procedureMortality_eq_measureReal_sub`), and the remaining `365 - 30 = 335` days the expected
+number `335 D C` of fatal infections of the community risk
+(`integral_sum_indicator_inter_eq_mul`). Without the procedure, the `365` days of community risk
+give the number `NNV_community = 1 / (365 D C)` (`numberNeededToVaccinate.community`). The
+formulas are read for all real `D`, `C`, `I` and `R`, with `x / 0 = 0` when a denominator
+vanishes.
 
 COVIDSurg Collaborative and GlobalSurg Collaborative, *SARS-CoV-2 vaccination modelling for safe
 surgery to save lives: data from an international prospective cohort study*, Br. J. Surg. 108
@@ -115,15 +125,16 @@ variable {D C I R : ℝ}
 /-- **Expected number of fatal infections over `n` days.** Let `μ` be a probability measure.
 Suppose that on each day `i` of `n` days an individual acquires an infection, the measurable event
 `infected i`, with probability `D`, and that the infection is fatal, the measurable event
-`fatal i`, with conditional probability `C` given `infected i`: the case fatality. Then the
-expected number of days on which the individual acquires a fatal infection,
-`𝔼[∑ i, 1_{infected i ∩ fatal i}]`, is `n D C`. The events need not be independent: this is
-linearity of expectation. With `n = 365` the expected number of fatal infections over a year is
-`365 D C`; with `n = 335`, over the days of a year outside a `30`-day window, it is `335 D C`.
+`fatal i`, with conditional probability `C` given `infected i`: the case fatality (a conditional
+probability given an event of probability `0` is `0`). Then the expected number of days on which
+the individual acquires a fatal infection, `𝔼[∑ i, 1_{infected i ∩ fatal i}]`, is `n D C`. The
+events need not be independent: this is linearity of expectation. With `n = 365` the expected
+number of fatal infections over a year is `365 D C`; with `n = 335`, over the days of a year
+outside a `30`-day window, it is `335 D C`.
 
 COVIDSurg Collaborative and GlobalSurg Collaborative, Br. J. Surg. 108 (2021), 1056–1063,
-Methods: the expected infection deaths `D × 365 × C` and `D × 335 × C` of the two displayed
-equations for the number needed to vaccinate. -/
+Methods: the terms `D × 365 × C` and `D × 335 × C` of the two displayed equations for the number
+needed to vaccinate. -/
 theorem integral_sum_indicator_inter_eq_mul {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] {n : ℕ} {infected fatal : Fin n → Set Ω}
     (hinfected : ∀ i, MeasurableSet (infected i)) (hfatal : ∀ i, MeasurableSet (fatal i))
@@ -173,8 +184,8 @@ with an added procedural risk satisfies `NNV_surgical = 1 / (S + 335 D C) ≤ 1 
 
 COVIDSurg Collaborative and GlobalSurg Collaborative, Br. J. Surg. 108 (2021), 1056–1063,
 Methods. -/
-theorem numberNeededToVaccinate_le (hS : 0 ≤ procedureMortality I R) (hD : 0 < D) (hC : 0 < C) :
-    numberNeededToVaccinate D C I R ≤ 1 / (335 * D * C) := by
+theorem numberNeededToVaccinate_le_one_div (hS : 0 ≤ procedureMortality I R) (hD : 0 < D)
+    (hC : 0 < C) : numberNeededToVaccinate D C I R ≤ 1 / (335 * D * C) := by
   rw [numberNeededToVaccinate]
   exact one_div_le_one_div_of_le (by positivity) (by linarith)
 

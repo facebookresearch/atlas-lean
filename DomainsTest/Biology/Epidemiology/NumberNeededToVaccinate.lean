@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.Epidemiology.NumberNeededToVaccinate
 import Mathlib.Probability.UniformOn
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 
 /-! # Regressions for the number needed to vaccinate with an added procedural risk -/
@@ -39,7 +40,7 @@ example : numberNeededToVaccinate (1 / 1000) (1 / 100) (1 / 50) (1 / 10) = 20000
 -- The bound `NNV_surgical ≤ 1 / (335 D C) = 20000 / 67` holds, and it is strict here.
 example : numberNeededToVaccinate (1 / 1000) (1 / 100) (1 / 50) (1 / 10) ≤
     1 / (335 * (1 / 1000) * (1 / 100)) :=
-  numberNeededToVaccinate_le (by norm_num [procedureMortality]) (by norm_num) (by norm_num)
+  numberNeededToVaccinate_le_one_div (by norm_num [procedureMortality]) (by norm_num) (by norm_num)
 
 example : numberNeededToVaccinate (1 / 1000) (1 / 100) (1 / 50) (1 / 10) <
     1 / (335 * (1 / 1000) * (1 / 100)) := by
