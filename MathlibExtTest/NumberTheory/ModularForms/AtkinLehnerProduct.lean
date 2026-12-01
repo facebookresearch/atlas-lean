@@ -16,13 +16,13 @@ namespace MathlibExtTest.AtkinLehnerProduct
 
 variable {N : ℕ} [NeZero N]
 
--- Two data multiply to a third, up to `Γ₀(N)`.
+-- Given also a datum `W` at `q₁ q₂`, `W₁ W₂ = γ W` for some `γ ∈ Γ₀(N)`.
 example {q₁ q₂ : ℕ} (W₁ : AtkinLehnerDatum N q₁) (W₂ : AtkinLehnerDatum N q₂)
     (W : AtkinLehnerDatum N (q₁ * q₂)) :
     ∃ γ ∈ Gamma0 N, W₁.alGL * W₂.alGL = SpecialLinearGroup.mapGL ℝ γ * W.alGL :=
   W₁.exists_alGL_mul_alGL_eq W₂ W
 
--- The slashes compose on cusp forms of any weight.
+-- The slashes compose on cusp forms of any weight, given also a datum `W` at `q₁ q₂`.
 example {k : ℤ} {q₁ q₂ : ℕ} (W₁ : AtkinLehnerDatum N q₁) (W₂ : AtkinLehnerDatum N q₂)
     (W : AtkinLehnerDatum N (q₁ * q₂)) (f : CuspForm (Gamma0 N) k) :
     alSlash W₂ k (alSlash W₁ k ⇑f) = alSlash W k ⇑f :=
