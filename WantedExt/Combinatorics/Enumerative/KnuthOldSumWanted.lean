@@ -28,6 +28,7 @@ public import MathlibExt.Combinatorics.Enumerative.OddCatalanBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.ParityWeightedBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.TouchardCatalanIdentity
 public import MathlibExt.Combinatorics.KnuthEvenBinomialReciprocal
+public import MathlibExt.Analysis.SpecialFunctions.HalfAngleCosineIntegral
 
 /-!
 # Knuth's old sum, generalizations and related sums
@@ -86,22 +87,6 @@ public theorem gammaBinom_zero_right (u : ℂ) (hu : -1 < u.re) : gammaBinom u 0
 
 /-! ## Lemma 1: the integrals -/
 
-/-- **Integral of a complex power of $\cos(x/2)$ over $[0, \pi]$.** For every complex number $u$
-with $\operatorname{Re} u > -1$,
-$$
-\int_0^\pi \cos(x/2)^u \, dx = 2^{-u} \pi \binom{u}{u/2},
-$$
-where $\cos(x/2)^u$ is the principal complex power of the nonnegative real $\cos(x/2)$ and
-$\binom{a}{b} = \Gamma(a+1)/(\Gamma(b+1)\,\Gamma(a-b+1))$ is the generalized binomial coefficient
-of complex arguments.
-
-This is the first equality of equation (8) of the source.
-
-Source: Kunle Adegoke, *A Short Proof of Knuth's Old Sum, Generalizations and Related
-Sums*, INTEGERS 26 (2026), Article A19, Lemma 1 (`integers-2026-A19-lem-1`). -/
-public theorem_wanted integral_cos_half_cpow (u : ℂ) (hu : -1 < u.re) :
-    ∫ x in (0 : ℝ)..Real.pi, ((Real.cos (x / 2) : ℂ)) ^ u =
-      (2 : ℂ) ^ (-u) * Real.pi * gammaBinom u (u / 2)
 
 /-- **Integral of $\sin(x/2)$ to a complex power over $[0, \pi]$.** For every complex number $u$
 with $\operatorname{Re} u > -1$,

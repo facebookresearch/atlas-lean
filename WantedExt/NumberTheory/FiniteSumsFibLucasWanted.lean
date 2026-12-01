@@ -62,6 +62,7 @@ public import MathlibExt.NumberTheory.EulerLucasBinomialSum
 public import MathlibExt.NumberTheory.ForwardDiffPow
 public import MathlibExt.NumberTheory.GenocchiNumber
 public import MathlibExt.NumberTheory.LucasSequence
+public import MathlibExt.Combinatorics.Enumerative.GarabedianGenocchiFormula
 
 set_option autoImplicit false
 
@@ -332,20 +333,5 @@ theorem_wanted two_sqrt5_pow_mul_add (q m : ℕ) (hq : 1 ≤ q)
               ∏ i, ((j i).val.factorial : ℝ)) *
             ∏ i, genLucasCoeff (j i).val
 
-/-- **Genocchi numbers via Stirling numbers of the second kind.** For every natural number
-$n \ge 1$, the Genocchi number $G_n$ satisfies, in $\mathbb{Q}$,
-$$
-\frac{G_n}{n} = \sum_{j=0}^{n-1} (-1)^j \frac{j!}{2^j} S(n-1, j),
-$$
-where $S(n-1, j)$ are the Stirling numbers of the second kind.
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Theorem 22. -/
-theorem_wanted genocchiNumber_div_eq_sum (n : ℕ) (hn : 1 ≤ n) :
-    genocchiNumber n / (n : ℚ) =
-      ∑ j ∈ Finset.range n, (-1 : ℚ) ^ j *
-        (j.factorial : ℚ) / 2 ^ j *
-        (Nat.stirlingSecond (n - 1) j : ℚ)
 
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
