@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.Optimization.MaxDiversitySoftClustering
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
 
 /-! # Exact examples and boundary cases for maximum-diversity soft clustering -/
 
@@ -48,11 +46,13 @@ example : 0 < diversity id tilted := by
   norm_num [observed, expected, batchSize_id, sum_filter, Fin.sum_univ_two, tilted,
     show (univ : Finset (Fin 2)) = {0, 1} by decide] at bad
 
--- Unequal batch sizes (2 and 1) and unequal cluster masses (2 and 1) detect swapped axes.
+-- Batch margins (2, 1) differ from cluster margins (7/4, 5/4). Transposing the observed
+-- table swaps 1/2 and 1/4; replacing it by the independent table also fails these checks.
 example : let b : Fin 3 → Fin 2 := ![0, 0, 1]
-    let r : Fin 2 → Fin 3 → ℝ := ![![3/4, 3/4, 1/2], ![1/4, 1/4, 1/2]]
-    observed b r 0 0 = 3/2 ∧ expected b r 0 0 = 4/3 ∧
-      (∑ k, observed b r 0 k) = 2 ∧ (∑ a, expected b r a 1) = 1 := by
+    let r : Fin 2 → Fin 3 → ℝ := ![![3/4, 3/4, 1/4], ![1/4, 1/4, 3/4]]
+    observed b r 0 1 = 1/2 ∧ observed b r 1 0 = 1/4 ∧ observed b r 0 1 ≠ observed b r 1 0 ∧
+      expected b r 0 1 = 5/6 ∧ expected b r 1 0 = 7/12 ∧
+      (∑ k, observed b r 0 k) = 2 ∧ (∑ a, expected b r a 1) = 5/4 := by
   have h0 : batchSize (![0, 0, 1] : Fin 3 → Fin 2) 0 = 2 := by decide +kernel
   have h1 : batchSize (![0, 0, 1] : Fin 3 → Fin 2) 1 = 1 := by decide +kernel
   norm_num [observed, expected, Fin.sum_univ_two, Fin.sum_univ_three, sum_filter, h0, h1]
@@ -122,5 +122,30 @@ example : let Z : Fin 2 → ℝ := ![1, -1]
     NormedSpace.normalize (resultant Z r) = 1 ∧
       (∑ i, r i * ‖Z i - 1‖ ^ 2) = 1 ∧ (∑ i, r i * ‖Z i - (-1)‖ ^ 2) = 3 := by
   norm_num [NormedSpace.normalize, resultant, Fin.sum_univ_two, Real.norm_eq_abs, smul_eq_mul]
+
+open Filter Topology
+
+-- Away from zero temperature the costs differ; at infinite temperature every coordinate is 1/3.
+example (k : Fin 3) : Tendsto (fun σ => assignment σ (![2, -1, 4] : Fin 3 → ℝ) k)
+    atTop (𝓝 (1/3 : ℝ)) := by
+  simpa [one_div] using assignment_tendsto_atTop (![2, -1, 4] : Fin 3 → ℝ) k
+
+-- Unique minimum at the middle coordinate: the entire cold limiting column is (0, 1, 0).
+example (k : Fin 3) : Tendsto (fun σ => assignment σ (![2, -1, 4] : Fin 3 → ℝ) k)
+    (𝓝[>] 0) (𝓝 ((![0, 1, 0] : Fin 3 → ℝ) k)) := by
+  have hs : minimizers (![2, -1, 4] : Fin 3 → ℝ) = {1} := by
+    ext j
+    fin_cases j <;> norm_num [minimizers, Fin.forall_fin_succ]
+  have h := assignment_tendsto_zero_right (![2, -1, 4] : Fin 3 → ℝ) k
+  fin_cases k <;> norm_num [hs, Fin.forall_fin_succ] at h ⊢ <;> exact h
+
+-- Two minimizers at a nonzero cost: neither arbitrary tie-breaking nor all-cluster uniformity.
+example (k : Fin 3) : Tendsto (fun σ => assignment σ (![2, 1, 1] : Fin 3 → ℝ) k)
+    (𝓝[>] 0) (𝓝 ((![0, 1/2, 1/2] : Fin 3 → ℝ) k)) := by
+  have hs : minimizers (![2, 1, 1] : Fin 3 → ℝ) = {1, 2} := by
+    ext j
+    fin_cases j <;> norm_num [minimizers, Fin.forall_fin_succ]
+  have h := assignment_tendsto_zero_right (![2, 1, 1] : Fin 3 → ℝ) k
+  fin_cases k <;> norm_num [hs, Fin.forall_fin_succ] at h ⊢ <;> exact h
 
 end MaxDiversitySoftClusteringTest

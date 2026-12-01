@@ -10,11 +10,8 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Module.Normalize
-public import MathlibExt.Analysis.Convex.StdSimplexWeights
+public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
 import Mathlib.InformationTheory.KullbackLeibler.KLFun
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-!
 # Maximum-diversity soft clustering
@@ -224,25 +221,19 @@ theorem objective_eq_sum_cells (σ θ : ℝ) (batch : I → B) {Z : I → V} {Y 
 
 /-- Boltzmann update: normalize the positive weights `exp (-c k / σ)` over clusters. -/
 def assignment (σ : ℝ) (c : K → ℝ) : K → ℝ :=
-  Convexity.StdSimplex.normalizeWeights (fun k => exp (-c k / σ))
-
-private theorem partition_pos [Nonempty K] (σ : ℝ) (c : K → ℝ) :
-    0 < ∑ k, exp (-c k / σ) := sum_pos (fun _ _ => exp_pos _) univ_nonempty
+  Real.softmax (fun k => -c k / σ)
 
 /-- The normalized update is strictly positive and sums to one. -/
 theorem assignment_feasible [Nonempty K] (σ : ℝ) (c : K → ℝ) :
-    (∀ k, 0 < assignment σ c k) ∧ ∑ k, assignment σ c k = 1 := by
-  refine ⟨fun k => ?_, Convexity.StdSimplex.sum_normalizeWeights (fun k => (exp_pos _).le)⟩
-  rw [assignment, Convexity.StdSimplex.normalizeWeights_of_pos (partition_pos σ c)]
-  exact div_pos (exp_pos _) (partition_pos σ c)
+    (∀ k, 0 < assignment σ c k) ∧ ∑ k, assignment σ c k = 1 :=
+  ⟨Real.softmax_pos _, Real.sum_softmax _⟩
 
 private theorem cellObjective_partition [Nonempty K] {σ : ℝ} (hσ : 0 < σ) (c p : K → ℝ)
     (hp : ∑ k, p k = 1) : cellObjective σ c p =
       σ * (∑ k, p k * log (p k / assignment σ c k)) - σ * log (∑ k, exp (-c k / σ)) := by
   let A := ∑ k, exp (-c k / σ)
-  have hlog k : log (assignment σ c k) = -c k / σ - log A := by
-    rw [assignment, Convexity.StdSimplex.normalizeWeights_of_pos (partition_pos σ c),
-      log_div (exp_pos _).ne' (partition_pos σ c).ne', log_exp]
+  have hlog k : log (assignment σ c k) = -c k / σ - log A :=
+    Real.log_softmax (fun j => -c j / σ) k
   have hterm k : p k * c k + σ * (p k * log (p k)) =
       σ * (p k * log (p k / assignment σ c k)) - p k * (σ * log A) := by
     by_cases hk : p k = 0
@@ -252,8 +243,9 @@ private theorem cellObjective_partition [Nonempty K] {σ : ℝ} (hσ : 0 < σ) (
       ring
   simp only [cellObjective, hterm, sum_sub_distrib, ← mul_sum, ← sum_mul, hp, one_mul, A]
 
-/-- Against the Gibbs update, the excess objective is exactly `σ` times KL, including when a
-competing assignment has zero coordinates. -/
+/-- An algebraic identity for any column `p` summing to one. If `p` is nonnegative as in
+`assignment_minimizes`, the excess is `σ` times the nonnegative KL divergence, including at
+simplex boundary points. -/
 theorem cellObjective_gap [Nonempty K] {σ : ℝ} (hσ : 0 < σ) (c p : K → ℝ)
     (hp : ∑ k, p k = 1) : cellObjective σ c p - cellObjective σ c (assignment σ c) =
       σ * ∑ k, p k * log (p k / assignment σ c k) := by
@@ -277,7 +269,7 @@ theorem assignment_minimizes [Nonempty K] {σ : ℝ} (hσ : 0 < σ) (c p : K →
 
 /-- The closed-form assignment for one selected batch row: a Boltzmann distance weight times
 `(E / O) ^ θ`, normalized over clusters. A one-hot covariate selects exactly this factor. -/
-theorem assignment_frozen_eq [Nonempty K] {σ : ℝ} (hσ : 0 < σ) (θ : ℝ) (z : V) (Y : K → V)
+theorem assignment_frozen_eq {σ : ℝ} (hσ : 0 < σ) (θ : ℝ) (z : V) (Y : K → V)
     {o e : K → ℝ} (ho : ∀ k, 0 < o k) (he : ∀ k, 0 < e k) (k : K) :
     assignment σ (frozenCost σ θ z Y o e) k =
       (exp (-(2 * (1 - ⟪Y k, z⟫)) / σ) * (e k / o k) ^ θ) /
@@ -289,8 +281,51 @@ theorem assignment_frozen_eq [Nonempty K] {σ : ℝ} (hσ : 0 < σ) (θ : ℝ) (
     congr 1
     field_simp
     ring
-  rw [assignment, Convexity.StdSimplex.normalizeWeights_of_pos (partition_pos σ _)]
-  simp only [hw]
+  simp only [assignment, Real.softmax, hw]
+
+open Filter Topology
+
+/-- With costs held fixed, infinite temperature gives the uniform distribution on all clusters. -/
+theorem assignment_tendsto_atTop [Nonempty K] (c : K → ℝ) (k : K) :
+    Tendsto (fun σ => assignment σ c k) atTop (𝓝 (Fintype.card K : ℝ)⁻¹) := by
+  have hw (j : K) : Tendsto (fun σ : ℝ => exp (-c j / σ)) atTop (𝓝 1) := by
+    have hz : Tendsto (fun σ : ℝ => -c j / σ) atTop (𝓝 0) := by
+      simpa [div_eq_mul_inv] using (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul (-c j)
+    simpa only [Function.comp_def, Real.exp_zero] using (Real.continuous_exp.tendsto 0).comp hz
+  have hsum := tendsto_finsetSum univ (fun j _ => hw j)
+  simpa [assignment, Real.softmax, Pi.div_def] using (hw k).div hsum (by simp)
+
+/-- The full set of cost minimizers, not an arbitrary tie-breaking choice. -/
+def minimizers (c : K → ℝ) : Finset K := univ.filter (fun j => ∀ l, c j ≤ c l)
+
+/-- As temperature decreases to zero from above, fixed costs give equal mass to all minimizers
+and zero mass to every other cluster. In particular, a unique minimizer receives mass one.
+With `θ = 0` and fixed centroids these costs are precisely the squared distances (§2.1). -/
+theorem assignment_tendsto_zero_right [Nonempty K] (c : K → ℝ) (k : K) :
+    Tendsto (fun σ => assignment σ c k) (𝓝[>] (0 : ℝ))
+      (𝓝 (if ∀ j, c k ≤ c j then ((minimizers c).card : ℝ)⁻¹ else 0)) := by
+  classical
+  obtain ⟨m, _, hm⟩ := exists_min_image univ c univ_nonempty
+  have hmin j := hm j (mem_univ j)
+  let w := fun (σ : ℝ) (j : K) => exp ((c m - c j) / σ)
+  let a := fun j => if ∀ l, c j ≤ c l then (1 : ℝ) else 0
+  have hw j : Tendsto (fun σ => w σ j) (𝓝[>] 0) (𝓝 (a j)) := by
+    by_cases hj : ∀ l, c j ≤ c l
+    · simp [w, a, hj, le_antisymm (hmin j) (hj m)]
+    · have hlt : c m < c j := lt_of_le_of_ne (hmin j) fun h => hj (h ▸ hmin)
+      have hn := tendsto_inv_nhdsGT_zero.const_mul_atTop_of_neg (sub_neg.mpr hlt)
+      simpa [w, a, hj, div_eq_mul_inv, Function.comp_def] using Real.tendsto_exp_atBot.comp hn
+  have hcard : ∑ j, a j = ((minimizers c).card : ℝ) := by simp [a, sum_boole, minimizers]
+  have hmSet : m ∈ minimizers c := mem_filter.mpr ⟨mem_univ m, hmin⟩
+  have hpos : 0 < (minimizers c).card := card_pos.mpr ⟨m, hmSet⟩
+  have hsum := tendsto_finsetSum univ (fun j _ => hw j)
+  have hnz : ∑ j, a j ≠ 0 := hcard ▸ Nat.cast_ne_zero.mpr hpos.ne'
+  have hlim := (hw k).div hsum hnz
+  have shift (σ : ℝ) : assignment σ c k = w σ k / ∑ j, w σ j := by
+    rw [assignment, ← Real.softmax_add_const (fun j => -c j / σ) (c m / σ)]
+    have harg j : -c j / σ + c m / σ = (c m - c j) / σ := by ring
+    simp only [Real.softmax, w, harg]
+  simpa only [shift, Pi.div_def, hcard, a, ite_div, one_div, zero_div] using hlim
 
 /-- For fixed assignments `r` to one cluster, its unnormalized centroid is the weighted sum. -/
 def resultant (Z : I → V) (r : I → ℝ) : V := ∑ i, r i • Z i
