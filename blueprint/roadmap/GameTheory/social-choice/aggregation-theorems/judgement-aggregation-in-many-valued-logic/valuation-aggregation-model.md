@@ -21,4 +21,4 @@ None; this page states definitions, which have no proof.
 
 ## Sources
 
-- M. Pauly and M. van Hees, "Logical Constraints on Judgement Aggregation", *Journal of Philosophical Logic* 35(6) (2006), 569–585, <https://doi.org/10.1007/s10992-005-9011-x>. Section 3 (valuations, literals, agendas, aggregation functions, anonymity, decision methods, systematicity) and Section 4 (IIA, dictatorship, responsiveness, atomic closure, weak responsiveness).
+- M. Pauly and M. van Hees, "Logical Constraints on Judgement Aggregation", *Journal of Philosophical Logic* 35(6) (2006), 569–585, <https://doi.org/10.1007/s10992-005-9011-x>; published version, in the University of Groningen repository: <https://pure.rug.nl/ws/files/9850537/journalphillogic.pdf>. Section 3 (valuations, literals, agendas, aggregation functions, anonymity, decision methods, systematicity) and Section 4 (IIA, dictatorship, responsiveness, atomic closure, weak responsiveness).

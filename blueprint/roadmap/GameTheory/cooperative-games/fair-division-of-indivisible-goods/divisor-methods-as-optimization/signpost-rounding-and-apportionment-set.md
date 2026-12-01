@@ -18,4 +18,4 @@ None; this page states definitions, which have no proof.
 
 ## Sources
 
-- N. Gaffke and F. Pukelsheim, "Divisor methods for proportional representation systems: An optimization approach to vector and matrix apportionment problems", *Mathematical Social Sciences* 56 (2008), 166–184, <https://doi.org/10.1016/j.mathsocsci.2008.01.004>. Sections 2–5 (signpost sequences and rounding rules, vector problems and the house size assumption, the apportionment set and the max–min inequality, the goal function of problem (V)).
+- N. Gaffke and F. Pukelsheim, "Divisor methods for proportional representation systems: An optimization approach to vector and matrix apportionment problems", *Mathematical Social Sciences* 56 (2008), 166–184, <https://doi.org/10.1016/j.mathsocsci.2008.01.004>; published version, deposited on F. Pukelsheim's University of Augsburg page: <https://www.math.uni-augsburg.de/htdocs/emeriti/pukelsheim/2008b.pdf>. Sections 2–5 (signpost sequences and rounding rules, vector problems and the house size assumption, the apportionment set and the max–min inequality, the goal function of problem (V)).

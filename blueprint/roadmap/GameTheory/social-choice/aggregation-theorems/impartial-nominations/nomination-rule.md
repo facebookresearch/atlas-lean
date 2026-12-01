@@ -17,4 +17,4 @@ None; this page states definitions, which have no proof.
 
 ## Sources
 
-- R. Holzman and H. Moulin, "Impartial Nominations for a Prize", *Econometrica* 81(1) (2013), 173–196, <https://doi.org/10.3982/ECTA10523>. Section 1.2, Definition 1 and the axioms stated there.
+- R. Holzman and H. Moulin, "Impartial Nominations for a Prize", *Econometrica* 81(1) (2013), 173–196, <https://doi.org/10.3982/ECTA10523>; published version, on R. Holzman's Technion page: <https://holzman.technion.ac.il/files/2012/09/ecta10523.pdf>. Section 1.2 (the model, impartiality and the two unanimity axioms) and Section 3, p. 185 (anonymous ballots).

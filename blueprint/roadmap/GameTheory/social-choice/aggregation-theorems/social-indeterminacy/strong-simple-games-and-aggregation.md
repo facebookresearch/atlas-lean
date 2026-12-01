@@ -16,4 +16,4 @@ None; this page states definitions, which have no proof.
 
 ## Sources
 
-- G. Kalai, "Social Indeterminacy", *Econometrica* 72(5) (2004), 1565–1581, <https://doi.org/10.1111/j.1468-0262.2004.00543.x>. Section 1 (simple games), Definitions 1.2 and 1.4, and the description of neutral social welfare functions by strong simple games. The source calls tournaments "asymmetric relations".
+- G. Kalai, "Social Indeterminacy", *Econometrica* 72(5) (2004), 1565–1581, <https://doi.org/10.1111/j.1468-0262.2004.00543.x>; published version, on G. Kalai's page: <https://gilkalai.wordpress.com/wp-content/uploads/2009/05/indeterminacy.pdf>. Section 1 (simple games), Definitions 1.2 and 1.4, and the description of neutral social welfare functions by strong simple games. The source calls tournaments "asymmetric relations".
