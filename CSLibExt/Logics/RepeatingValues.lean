@@ -21,7 +21,8 @@ The data domain `D` is a parameter here. The source fixes an infinite domain, so
 satisfiability and game problems are the cases with `D` infinite (for example, `ℕ`).
 
 The grammar, satisfaction clauses, and games are from Figueira, Majumdar, and Praveen,
-[*Playing with Repetitions in Data Words Using Energy Games*](https://arxiv.org/abs/1802.07435v7),
+[*Playing with Repetitions in Data Words Using Energy Games*](https://doi.org/10.23638/LMCS-16(3:1)2020),
+LMCS 16(3):1 (2020). With the [arXiv numbering](https://arxiv.org/abs/1802.07435v7), see
 §§2–3 and Table 1; the single-sided restriction is from §5. Positions are zero-based.
 The decidability and undecidability theorems are outside the scope of these definitions.
 -/
@@ -119,9 +120,10 @@ inductive Formula (B : Type u) (X : Type v) where
   | atom : B → Formula B X
   /-- Truth, also used as an unrestricted obligation guard. -/
   | top : Formula B X
-  /-- Compare current `x` with `y` at a signed position offset from the current one. -/
+  /-- Test equality of the current `x` and `y` at a signed offset from the current position. -/
   | offsetEq : X → ℤ → X → Formula B X
-  /-- Find a strict witness in the selected direction, satisfying the guard and comparison. -/
+  /-- Find a strictly earlier or later witness satisfying the guard; compare the current `x`
+  with `y` at that witness. -/
   | obligation : Direction → Comparison → X → Formula B X → X → Formula B X
   /-- Negation. -/
   | neg : Formula B X → Formula B X
@@ -138,8 +140,22 @@ inductive Formula (B : Type u) (X : Type v) where
 
 variable {B : Type u} {X : Type v} {D : Type w}
 
-/-- Truth at a valid position of a finite or infinite LRV model. Outside the model every
-formula is false, including negations. An offset does not wrap around a boundary. -/
+/-- Truth in a finite or infinite LRV word, at a zero-based position (Figueira, Majumdar,
+and Praveen, Table 1). Every formula is false outside the word, including negations.
+
+* An atom reads its current Boolean value, and `top` holds at every valid position.
+* `offsetEq x d y` tests equality of the current `x` and `y` at the signed offset `d`, with
+  no wraparound and with both positions in range.
+* `obligation` requires a strictly earlier or later position satisfying the guard there.
+  The specified equality or disequality compares `x` here to `y` at that witness; either
+  comparison requires an actual witness.
+* Negation reverses truth at a valid position; conjunction requires both operands there.
+* Next and previous require the adjacent position, failing at the finite end or at zero,
+  respectively.
+* Until finds a witness of the right operand at or after the current position; its left
+  operand must hold from the current position through the point just before the witness.
+  Since finds a witness at or before the current position and tests the left operand
+  strictly after the witness through the current position. -/
 def Formula.Satisfies (s : Word (Valuation B X D)) : Formula B X → ℕ → Prop
   | .atom q, i => ∃ a, s.lookup i = some a ∧ a.bool q = true
   | .top, i => s.Valid i
@@ -159,8 +175,8 @@ def Formula.Satisfies (s : Word (Valuation B X D)) : Formula B X → ℕ → Pro
   | .since p q, i =>
       s.Valid i ∧ ∃ j ≤ i, q.Satisfies s j ∧ ∀ k, j < k → k ≤ i → p.Satisfies s k
 
-/-- The syntax of the future propositional fragment embeds by translating the existing LTL
-constructors to the corresponding LRV constructors without adding data tests. -/
+/-- Translate LTL atoms, truth, negation, conjunction, next and until to their LRV counterparts.
+The output tree keeps the same nesting and introduces no data tests. -/
 def Formula.ofLTL : Cslib.LTL.Formula B → Formula B X
   | .atom a => .atom a
   | .top => .top

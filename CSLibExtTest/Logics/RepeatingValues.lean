@@ -81,6 +81,22 @@ example : (Formula.since (.neg .top) (.atom ())).Satisfies word 0 := by
   exact ⟨Word.valid_of_lookup at0, 0, Nat.le_refl _,
     Formula.satisfies_atom.mpr ⟨a, at0, rfl⟩, fun k hk hk' => by omega⟩
 
+-- The translation retains the syntax tree, not merely its truth on infinite words.
+example : (Formula.ofLTL (.until (.next (.atom false)) (.atom true)) : Formula Bool Unit) =
+    .until (.next (.atom false)) (.atom true) := rfl
+
+-- Conjunction and next can be true at an in-range position.
+example : (Formula.conj .top (.next (.atom ())) : Formula Unit Unit).Satisfies word 1 := by
+  simp only [Formula.Satisfies]
+  exact ⟨Word.valid_of_lookup at1, Word.valid_of_lookup at1, c, at2, rfl⟩
+
+example : (Formula.until .top (.atom ()) : Formula Unit Unit).Satisfies word 1 := by
+  simp only [Formula.Satisfies]
+  refine ⟨Word.valid_of_lookup at1, 2, by decide, ⟨c, at2, rfl⟩, fun k hlo hhi => ?_⟩
+  have hk : k = 1 := by omega
+  subst k
+  exact Word.valid_of_lookup at1
+
 private def env : Game.EnvStrategy Empty Empty Unit Unit ℕ :=
   fun past => ⟨Empty.elim, fun _ => past.length + 10⟩
 
