@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.ModelTheory.PrenexReduction
 public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 public import Mathlib.Algebra.Field.Subfield.Defs
 public import Mathlib.Basic.Real.Basic
@@ -35,9 +36,6 @@ namespace FirstOrder.ScalarPresburger
 
 universe u
 variable {C : Type u} {n : ℕ}
-
-/-- The ring `ℤ[α]` of integer polynomial expressions in a fixed real scalar. -/
-abbrev AlphaCoefficients (α : ℝ) : Subalgebra ℤ ℝ := Algebra.adjoin ℤ {α}
 
 /-- An affine expression in `n` variables, with its constant term kept separately. -/
 structure Affine (C : Type u) (n : ℕ) where
@@ -67,21 +65,12 @@ def Matrix.Realize (coe : C → ℝ) (x : Fin n → ℤ) : Matrix C n → Prop
   | .neg p => ¬p.Realize coe x
   | .conj p q => p.Realize coe x ∧ q.Realize coe x
 
-/-- Universal and existential are the two kinds of quantifier block. -/
-inductive Quantifier where
-  /-- All integer tuples in a block. -/
-  | all
-  /-- Some integer tuple in a block. -/
-  | ex
-  deriving DecidableEq
-
 /-- A quantifier together with the number of integer variables it binds. -/
 structure Block where
   /-- Universal or existential quantification. -/
-  quantifier : Quantifier
+  quantifier : Language.PrenexQuantifier
   /-- Number of variables in the block. -/
   width : ℕ
-  deriving DecidableEq
 
 /-- A formula in prenex form with `n` remaining free slots. A block appends its variables
 on the right of the tuple supplied to its body. -/
@@ -99,10 +88,8 @@ def Prenex.prefix : {n : ℕ} → Prenex C n → List Block
 /-- The formula holds for the given free tuple, quantifying each full block over `ℤ`. -/
 def Prenex.Realize (coe : C → ℝ) : {n : ℕ} → Prenex C n → (Fin n → ℤ) → Prop
   | _, .matrix p, x => p.Realize coe x
-  | _, .block b p, x =>
-    match b.quantifier with
-    | .all => ∀ y : Fin b.width → ℤ, p.Realize coe (Fin.append x y)
-    | .ex => ∃ y : Fin b.width → ℤ, p.Realize coe (Fin.append x y)
+  | _, .block b p, x => b.quantifier.Holds fun y : Fin b.width → ℤ =>
+      p.Realize coe (Fin.append x y)
 
 /-- A closed prenex formula whose adjacent blocks alternate in quantifier kind. -/
 structure Sentence (C : Type u) where
@@ -115,7 +102,7 @@ structure Sentence (C : Type u) where
 def Sentence.TrueIn (s : Sentence C) (coe : C → ℝ) : Prop := s.formula.Realize coe Fin.elim0
 
 /-- An α-Presburger sentence has coefficients in the ring `ℤ[α]`. -/
-abbrev AlphaSentence (α : ℝ) := Sentence (AlphaCoefficients α)
+abbrev AlphaSentence (α : ℝ) := Sentence (Algebra.adjoin ℤ {α})
 
 /-- A `K`-Presburger sentence has coefficients in the real subfield `K`. -/
 abbrev SubfieldSentence (K : Subfield ℝ) := Sentence K
@@ -154,23 +141,20 @@ theorem Matrix.realize_toFormula (coe : C → ℝ) (x : Fin n → ℤ) (p : Matr
   | conj p q ihp ihq =>
     simpa only [toFormula, Realize, Language.Formula.realize_inf] using and_congr ihp ihq
 
-/-- The two sets of slots in a block body are the outer variables and the new block variables. -/
-def splitSlots (n k : ℕ) : Fin (n + k) → Fin n ⊕ Fin k :=
-  Fin.addCases Sum.inl Sum.inr
-
 private theorem append_eq_sumElim {k : ℕ} (x : Fin n → ℤ) (y : Fin k → ℤ) :
-    Sum.elim x y ∘ splitSlots n k = Fin.append x y := by
+    Sum.elim x y ∘ finSumFinEquiv.symm = Fin.append x y := by
   funext i
   refine Fin.addCases (fun l => ?_) (fun r => ?_) i
-  · simp [splitSlots]
-  · simp [splitSlots]
+  · simp
+  · simp
 
 /-- Translate a prenex formula to first-order syntax, binding exactly the appended variables
 at each block. -/
 noncomputable def Prenex.toFormula : {n : ℕ} → Prenex C n → (language C).Formula (Fin n)
   | _, .matrix p => p.toFormula
   | n, .block b p =>
-    let body := p.toFormula.relabel (splitSlots n b.width)
+    let split : Fin (n + b.width) ≃ Fin n ⊕ Fin b.width := finSumFinEquiv.symm
+    let body := p.toFormula.relabel split
     match b.quantifier with
     | .all => body.iAlls (Fin b.width)
     | .ex => body.iExs (Fin b.width)
@@ -187,12 +171,12 @@ theorem Prenex.realize_toFormula (coe : C → ℝ) (p : Prenex C n) (x : Fin n �
     | mk q k =>
       cases q with
       | all =>
-        simp only [toFormula, Realize, Language.Formula.realize_iAlls,
-          Language.Formula.realize_relabel, append_eq_sumElim]
+        simp only [toFormula, Realize, Language.PrenexQuantifier.Holds,
+          Language.Formula.realize_iAlls, Language.Formula.realize_relabel, append_eq_sumElim]
         exact forall_congr' (fun y => ih (Fin.append x y))
       | ex =>
-        simp only [toFormula, Realize, Language.Formula.realize_iExs,
-          Language.Formula.realize_relabel, append_eq_sumElim]
+        simp only [toFormula, Realize, Language.PrenexQuantifier.Holds,
+          Language.Formula.realize_iExs, Language.Formula.realize_relabel, append_eq_sumElim]
         exact exists_congr (fun y => ih (Fin.append x y))
 
 /-- The corresponding closed Mathlib sentence. -/
