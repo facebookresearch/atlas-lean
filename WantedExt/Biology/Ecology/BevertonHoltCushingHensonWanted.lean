@@ -40,6 +40,8 @@ public import Domains.Biology.Ecology.BevertonHoltCushingHenson
 
 namespace WantedExt.Biology.Ecology.BevertonHoltCushingHensonWanted
 
+open Domains.Biology.Ecology.BevertonHoltCushingHenson (orbit)
+
 open Finset Filter Topology
 
 /-- **Global convergence of the autonomous Beverton–Holt equation**: for `ν > 1`, `K > 0` and

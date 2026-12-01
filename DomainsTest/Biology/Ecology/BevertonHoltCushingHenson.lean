@@ -17,7 +17,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 open Filter Topology
-open WantedExt.Biology.Ecology.BevertonHoltCushingHensonWanted
+open Domains.Biology.Ecology.BevertonHoltCushingHenson
 
 private noncomputable def capacity (t : ℕ) : ℝ := if t % 2 = 0 then 1 else 2
 

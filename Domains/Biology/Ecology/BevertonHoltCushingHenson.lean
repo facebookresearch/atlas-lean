@@ -47,7 +47,7 @@ same argument covers constant carrying capacity with `p = 1`.
 
 @[expose] public section
 
-namespace WantedExt.Biology.Ecology.BevertonHoltCushingHensonWanted
+namespace Domains.Biology.Ecology.BevertonHoltCushingHenson
 
 open Filter Topology
 
@@ -195,4 +195,4 @@ theorem exists_unique_periodic_attractor {ν : ℝ} (hν : 1 < ν) {p : ℕ}
     rw [pow_two]
     exact mul_le_mul (hlower hx₀ n) (hlower hy₀ n) (hb i).le (inv_pos.mpr hx).le
 
-end WantedExt.Biology.Ecology.BevertonHoltCushingHensonWanted
+end Domains.Biology.Ecology.BevertonHoltCushingHenson
