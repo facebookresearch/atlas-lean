@@ -39,7 +39,8 @@ private theorem noCycleAfterCut : ¬ ∃ c, CycleAt (deleteEdge flipGraph up) fa
     | true => exact hw.2.1.2 rfl
 
 private theorem safeTwoCycle : NodeSafe flipGraph up :=
-  (nodeSafe_iff_no_cycle connected (by decide : flipGraph false true) (by decide)).mpr
+  (nodeSafe_iff_exists_vertex_without_cycle_after_delete connected
+    (by decide : flipGraph false true) (by decide)).mpr
     ⟨false, noCycleAfterCut⟩
 
 private theorem closingOccurrence : Occurs up [down, up] := by

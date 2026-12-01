@@ -60,8 +60,8 @@ in the incidence graph, which permits only the closing vertex repetition. -/
 def CycleAt (G : V → V → Prop) (x : V) (p : List (V × V)) : Prop :=
   WalkIn G x p x ∧ IsPath (incidence V) p
 
-/-- Test a raw edge list for a singleton circular match, without checking incidence.
-On a closed walk of length at least two the closing edge counts. A singleton loop never matches. -/
+/-- On any raw edge list, a singleton circular match requires at least two positions; incidence
+is not checked. On a closed walk with two or more positions, the closing edge counts. -/
 def Occurs (e : V × V) (p : List (V × V)) : Prop :=
   2 ≤ p.length ∧ IsCircularSubwalk [e] p
 
@@ -280,7 +280,8 @@ theorem avoiding_reconstruction_iff [Finite V] (hne : e.1 ≠ e.2) :
 /-- In a finite strongly connected directed graph, a given non-loop
 edge is node-safe for positive circular reconstruction families if and only if deleting it
 leaves a vertex on no positive simple cycle. Loops at other vertices are allowed. -/
-theorem nodeSafe_iff_no_cycle [Finite V] (hG : ∀ x y, Relation.ReflTransGen G x y)
+theorem nodeSafe_iff_exists_vertex_without_cycle_after_delete [Finite V]
+    (hG : ∀ x y, Relation.ReflTransGen G x y)
     (he : G e.1 e.2) (hne : e.1 ≠ e.2) :
     NodeSafe G e ↔ ∃ x, ¬ ∃ c, CycleAt (deleteEdge G e) x c := by
   classical
@@ -318,12 +319,13 @@ private theorem cycle_iff_companion : (∃ c, CycleAt G x c) ↔
 /-- A non-loop edge of a finite strongly connected directed graph is node-safe precisely when,
 after deletion, some vertex has no loop and the
 only vertex mutually reachable with it is itself (a singleton strongly connected component). -/
-theorem nodeSafe_iff_singleton_component [Finite V] (hG : ∀ x y, Relation.ReflTransGen G x y)
+theorem nodeSafe_iff_exists_loopless_singleton_component_after_delete [Finite V]
+    (hG : ∀ x y, Relation.ReflTransGen G x y)
     (he : G e.1 e.2) (hne : e.1 ≠ e.2) :
     NodeSafe G e ↔ ∃ x, ¬ deleteEdge G e x x ∧
       ∀ y, Relation.ReflTransGen (deleteEdge G e) x y →
         Relation.ReflTransGen (deleteEdge G e) y x → y = x := by
-  rw [nodeSafe_iff_no_cycle hG he hne]
+  rw [nodeSafe_iff_exists_vertex_without_cycle_after_delete hG he hne]
   apply exists_congr
   intro x
   rw [cycle_iff_companion]
@@ -384,7 +386,8 @@ theorem path_unique_of_nodeSafe [Finite V] (hG : ∀ x y, Relation.ReflTransGen 
   by_contra hdiff
   have ha : e ∉ p := fun hm => hdiff (path_eq_singleton hw hp hm)
   have hdetour := walk_iff_reflTransGen.mp ⟨p, erase_iff.mpr ⟨hw, ha⟩⟩
-  obtain ⟨x, _, hsingle⟩ := (nodeSafe_iff_singleton_component hG hs.1 hne).mp hs
+  obtain ⟨x, _, hsingle⟩ :=
+    (nodeSafe_iff_exists_loopless_singleton_component_after_delete hG hs.1 hne).mp hs
   have := nontrivial_of_ne e.1 e.2 hne
   obtain ⟨y, hy⟩ := exists_ne x
   exact hy (hsingle y (bypass (hG x y) hdetour) (bypass (hG y x) hdetour))
@@ -399,9 +402,10 @@ theorem nodeSafe_iff_unique_path_and_certificate [Finite V]
       ∃ x, Certifies G e x := by
   constructor
   · intro hs
-    obtain ⟨x, hx⟩ := (nodeSafe_iff_no_cycle hG he hne).mp hs
+    obtain ⟨x, hx⟩ := (nodeSafe_iff_exists_vertex_without_cycle_after_delete hG he hne).mp hs
     exact ⟨fun _ => path_unique_of_nodeSafe hG hne hs, x, (certifies_iff_no_cycle hne).mpr hx⟩
   · rintro ⟨_, x, hx⟩
-    exact (nodeSafe_iff_no_cycle hG he hne).mpr ⟨x, (certifies_iff_no_cycle hne).mp hx⟩
+    exact (nodeSafe_iff_exists_vertex_without_cycle_after_delete hG he hne).mpr
+      ⟨x, (certifies_iff_no_cycle hne).mp hx⟩
 
 end Cslib.Bioinformatics.Assembly.NodeSafeJunction
