@@ -39,6 +39,7 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import MathlibExt.Probability.Distributions.ChiSquare
 public import MathlibExt.Probability.Statistics.KruskalWallisBounds
+public import MathlibExt.Probability.Statistics.KruskalWallisRankSumMoments
 public import MathlibExt.Probability.Statistics.Measurement.Scales
 
 @[expose] public section
@@ -49,29 +50,6 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open MathlibExt.Probability.Statistics.Measurement (sampleRank)
 
 variable {C N : ℕ}
-
-/-- **Average over rankings.** The average of `f` over all `N!` rankings (the null
-distribution). -/
-noncomputable def permAverage (f : Equiv.Perm (Fin N) → ℝ) : ℝ :=
-  (∑ σ, f σ) / (N.factorial : ℝ)
-
-/-- **Null moments of the rank sums.**
-For an assignment `g` of `N ≥ 2` positions to `C` samples of sizes `n_i ≥ 1`, under the uniform
-law on rankings, `E R_i = n_i (N + 1)/2`, `Var R_i = n_i (N - n_i)(N + 1)/12`, and for `i ≠ j`,
-`Cov(R_i, R_j) = -n_i n_j (N + 1)/12`.
-
-Sources: W. H. Kruskal and W. A. Wallis, "Use of ranks in one-criterion variance analysis", J. Amer.
-Statist. Assoc. 47 (1952) 583–621, Section 3; W. H. Kruskal, "A nonparametric test for the several
-sample problem", Ann. Math. Statist. 23 (1952) 525–540, p. 527. -/
-public theorem_wanted rankSum_moments (g : Fin N → Fin C) (hN : 2 ≤ N)
-    (hn : ∀ i, 0 < sampleSize g i) :
-    (∀ i, permAverage (fun σ => (rankSum g σ i : ℝ)) = sampleSize g i * (N + 1) / 2) ∧
-      (∀ i, permAverage (fun σ => ((rankSum g σ i : ℝ) - sampleSize g i * (N + 1) / 2) ^ 2) =
-        sampleSize g i * (N - sampleSize g i) * (N + 1) / 12) ∧
-      ∀ i j, i ≠ j → permAverage (fun σ =>
-          ((rankSum g σ i : ℝ) - sampleSize g i * (N + 1) / 2) *
-            ((rankSum g σ j : ℝ) - sampleSize g j * (N + 1) / 2)) =
-        -(sampleSize g i * sampleSize g j * (N + 1) / 12)
 
 /-- **Null mean and variance of `H`.** For an assignment `g` of
 `N ≥ 2` positions to `C` samples of sizes `n_i ≥ 1`, under the uniform law on rankings,
