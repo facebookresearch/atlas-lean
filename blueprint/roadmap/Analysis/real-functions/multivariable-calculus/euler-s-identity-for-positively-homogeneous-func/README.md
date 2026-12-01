@@ -1,5 +1,7 @@
 # Euler's identity for positively homogeneous functions
 
+- [Euler's identity in coordinates](sum-mul-fderiv-single.md)
+
 ## B. Euler's identity
 
 - [Euler's homogeneous function theorem](sum-mul-deriv-axis.md)
