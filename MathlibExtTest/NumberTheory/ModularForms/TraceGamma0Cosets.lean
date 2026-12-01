@@ -22,6 +22,21 @@ example {𝒢 ℋ : Subgroup (GL (Fin 2) ℝ)} [𝒢.IsFiniteRelIndex ℋ] {k : 
     ⇑(CuspForm.trace ℋ f) = ∑ i, ⇑f ∣[k] s i :=
   CuspForm.coe_trace_eq_sum_slash s hs hinj hsurj f
 
+-- The same for a slash-invariant form.
+example {𝒢 ℋ : Subgroup (GL (Fin 2) ℝ)} [𝒢.IsFiniteRelIndex ℋ] {k : ℤ}
+    (s : Fin 3 → GL (Fin 2) ℝ) (hs : ∀ i, s i ∈ ℋ) (hinj : ∀ i j, s i * (s j)⁻¹ ∈ 𝒢 → i = j)
+    (hsurj : ∀ h ∈ ℋ, ∃ i, s i * h ∈ 𝒢) (f : SlashInvariantForm 𝒢 k) :
+    ⇑(SlashInvariantForm.trace ℋ f) = ∑ i, ⇑f ∣[k] s i :=
+  SlashInvariantForm.coe_trace_eq_sum_slash s hs hinj hsurj f
+
+-- It applies to Mathlib's trace of a modular form, `ModularForm.trace`.
+example {𝒢 ℋ : Subgroup (GL (Fin 2) ℝ)} [𝒢.IsFiniteRelIndex ℋ] {k : ℤ}
+    (s : Fin 3 → GL (Fin 2) ℝ) (hs : ∀ i, s i ∈ ℋ) (hinj : ∀ i j, s i * (s j)⁻¹ ∈ 𝒢 → i = j)
+    (hsurj : ∀ h ∈ ℋ, ∃ i, s i * h ∈ 𝒢) (f : ModularForm 𝒢 k) :
+    ⇑(ModularForm.trace ℋ f) = ∑ i, ⇑f ∣[k] s i := by
+  rw [ModularForm.coe_trace, ← SlashInvariantForm.coe_trace ℋ f]
+  exact SlashInvariantForm.coe_trace_eq_sum_slash s hs hinj hsurj f
+
 -- `p ∣ M`: the `p` lower unipotent representatives.
 example {p M N : ℕ} [NeZero N] [NeZero M] (hp : p.Prime) (hNM : N = p * M) (hpM : p ∣ M)
     (g : CuspForm (Gamma0 N) 2) :
