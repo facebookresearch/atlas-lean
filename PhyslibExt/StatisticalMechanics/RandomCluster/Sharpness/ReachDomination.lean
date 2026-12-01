@@ -14,30 +14,27 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.ReachBoxCr
 # Cluster-measurable observables and reach domination
 
 Observables that depend only on the cluster of the frontier, and the resulting frontier-connection
-property and covariance lower bound.
+property and reach bound.
 
 ## i. Overview
 
 `IncidentCluster endU endV X B e'` says that `e'` meets the open cluster of `B`. A
 `ClusterMeasurable` observable depends only on the edges of this cluster; connection indicators are
 cluster measurable (`clusterMeasurable_indicatorConn`). For such observables, `PrefixCoversCluster`
-implies `FrontierConn` (`frontierConn_of_clusterMeasurable`).
-`os_cov_lower_bound_from_clusterMeasurable` is conditional on `PrefixCoversCluster` and the
-connection bounds. Part of the revealment bounds for the OSSS covariance lower bound: the revealment
-of an edge is bounded by the probability that it is connected to the frontier of the exploration.
+implies `FrontierConn` (`frontierConn_of_clusterMeasurable`). Part of the revealment bounds for the
+OSSS covariance lower bound: the revealment of an edge is bounded by the probability that it is
+connected to the frontier of the exploration.
 
 ## ii. Key results
 
 - `frontierConn_of_clusterMeasurable`: `PrefixCoversCluster` ⇒ `FrontierConn` for cluster-measurable
   `f`.
-- `os_cov_lower_bound_from_clusterMeasurable`: covariance lower bound, conditional on
-  `PrefixCoversCluster` and connection bounds.
 
 ## iii. Table of contents
 
 - A. Incident clusters
 - B. Cluster-measurable observables
-- C. Frontier connection and covariance bounds
+- C. Frontier connection and reach bounds
 
 ## iv. References
 
@@ -162,7 +159,7 @@ lemma clusterMeasurable_indicatorConn (endU endV : E → V) (B C : Set V) :
       exact hX ⟨x, hxC, (connOpenSet_iff_of_agree hagree).mp hconn⟩
     rw [ite_eq_right hw, ite_eq_right hX]
 
-/-! ## C. Frontier connection and covariance bounds -/
+/-! ## C. Frontier connection and reach bounds -/
 
 /-- The proposition that, in every configuration `X`, every edge `e' ≠ e` incident to the cluster
   of `B` in `X` comes before `e` in the order `σ`. -/
@@ -224,38 +221,6 @@ lemma reachProb_le_connBox_of_clusterMeasurable {μ : ConfigSpace E → ℝ}
                     then (1 : ℝ) else 0) :=
   reachProb_le_connBox hμ0 σ f hinj hcoh hadj k e
     (frontierConn_of_clusterMeasurable σ endU endV (vertexBoundary d k) e hfmeas hcover)
-
--- The unused instance binder is part of the signature; removing it changes the statement.
-set_option linter.unusedDecidableInType false in
-lemma os_cov_lower_bound_from_clusterMeasurable {μ : ConfigSpace E → ℝ}
-    (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1) (hFKG : FKGLatticeCondition μ)
-    (hmono : IsMonotonicMeasure μ)
-    {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ} (hf : Monotone f) (hf0 : 0 ≤ f)
-    (hf1 : ∀ ω, f ω ≤ 1) (hidem : ∀ ω, f ω * f ω = f ω)
-    {edge : E → Sym2 (Site d)} (hinj : Function.Injective edge)
-    {endU endV : E → Site d} (hcoh : ∀ e, edge e = s(endU e, endV e))
-    (hadj : ∀ e, (hypercubicLattice d).Adj (endU e) (endV e))
-    (k : ℕ) (D : ℝ) (hDpos : 0 < D)
-    [∀ e X, Decidable (ConnectedToSet d (liftCfg edge X) (endU e) (vertexBoundary d k))]
-    [∀ e X, Decidable (ConnectedToSet d (liftCfg edge X) (endV e) (vertexBoundary d k))]
-    [∀ e X, Decidable (ConnOpenSet endU endV X (endU e) (vertexBoundary d k))]
-    [∀ e X, Decidable (ConnOpenSet endU endV X (endV e) (vertexBoundary d k))]
-    (hfmeas : ClusterMeasurable f endU endV (vertexBoundary d k))
-    (hcover : ∀ e, PrefixCoversCluster σ endU endV (vertexBoundary d k) e)
-    (hbox : ∀ e,
-      Lindeberg.mean μ
-          (fun X => if ConnectedToSet d (liftCfg edge X) (endU e) (vertexBoundary d k)
-                    then (1 : ℝ) else 0)
-        + Lindeberg.mean μ
-          (fun X => if ConnectedToSet d (liftCfg edge X) (endV e) (vertexBoundary d k)
-                    then (1 : ℝ) else 0) ≤ D) :
-    Lindeberg.mean μ f * (1 - Lindeberg.mean μ f) / D
-      ≤ ∑ e, Lindeberg.cov μ f (Lindeberg.coord e) :=
-  os_cov_lower_bound_from_box_crossing hpos hμ1 hFKG hmono σ hf hf0 hf1 hidem
-    hinj hcoh hadj k D hDpos
-    (fun e => frontierConn_of_clusterMeasurable σ endU endV (vertexBoundary d k) e
-      hfmeas (hcover e))
-    hbox
 
 end Lattice
 
