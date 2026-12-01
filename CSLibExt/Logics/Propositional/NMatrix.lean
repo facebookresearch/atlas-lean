@@ -20,13 +20,15 @@ are not evaluated by independent choices.
 The signature is indexed by arity, including arity zero. We use Mathlib's terms over
 the corresponding function-only language as propositional formulas. This file defines
 consequence, theorem existence and equivalence and proves the extension property for
-partial valuations. It does not assert complexity or decidability bounds.
+partial valuations. The cited paper fixes the variables to `ℕ`; our predicates name
+the variable type explicitly, since changing it can change the decision problem.
+This file does not assert complexity or decidability bounds.
 
 ## References
 
 * C. Caleiro, P. Filipe, and S. Marcelino, *Equivalence of finite non-deterministic
   logical matrices is undecidable*, Studia Logica (2025),
-  <https://doi.org/10.1007/s11225-025-10212-x>, arXiv:2412.14057v1, §§2.2–2.3.
+  <https://doi.org/10.1007/s11225-025-10212-x>, arXiv:2412.14057v1, §§2.1–2.3.
 -/
 
 @[expose] public section
@@ -149,8 +151,9 @@ def Entails (M : NMatrix S V) (Γ : Set (Formula S α)) (q : Formula S α) : Pro
   ∀ f, M.IsValuation f → (∀ p ∈ Γ, f p ∈ M.designated) → f q ∈ M.designated
 
 /-- On an argument-closed set containing the sequent, consequence can be checked locally. -/
-theorem entails_iff_isPrevaluation (M : NMatrix S V) {A Γ : Set (Formula S α)} {q : Formula S α}
-    (hA : ArgumentClosed A) (hΓ : Γ ⊆ A) (hq : q ∈ A) :
+theorem entails_iff_forall_isPrevaluation (M : NMatrix S V)
+    {A Γ : Set (Formula S α)} {q : Formula S α} (hA : ArgumentClosed A)
+    (hΓ : Γ ⊆ A) (hq : q ∈ A) :
     M.Entails Γ q ↔
       ∀ f, M.IsPrevaluation A f → (∀ p ∈ Γ, f p ∈ M.designated) → f q ∈ M.designated := by
   constructor
@@ -161,11 +164,16 @@ theorem entails_iff_isPrevaluation (M : NMatrix S V) {A Γ : Set (Formula S α)}
   · intro h f hf hleft
     exact h f (fun s xs _ => hf s xs) hleft
 
-/-- The theorem-existence predicate of the matrix, for variable type `α`. -/
+/-- The matrix has a theorem if some formula over variables `α` follows from no premises.
+The cited theorem-existence problem takes `α = ℕ`. If there are neither variables nor nullary
+connectives, there are no formulas, so this predicate is false. -/
 def HasTheorem (M : NMatrix S V) (α : Type w') : Prop :=
   ∃ q : Formula S α, M.Entails ∅ q
 
-/-- Matrices of the same signature are equivalent if they induce the same consequence relation. -/
+/-- Matrices of the same signature are equivalent over `α` if they induce the same consequence
+relation on formulas with variables in `α`. The cited equivalence problem takes `α = ℕ`.
+Equivalence over a finite variable type can be strictly weaker: conjunction and disjunction
+have the same consequences with one variable but can be distinguished with two. -/
 def Equivalent (M : NMatrix S V) (M' : NMatrix S W) (α : Type w') : Prop :=
   ∀ (Γ : Set (Formula S α)) (q : Formula S α), M.Entails Γ q ↔ M'.Entails Γ q
 
