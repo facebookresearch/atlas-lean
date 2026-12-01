@@ -33,10 +33,10 @@ section “Bioenergetic Implications”. <https://doi.org/10.1073/pnas.101109910
 
 namespace Domains.Biology.Biochemistry.PhosphorylationOxygenRatio
 
-/-- **P/O observation.** The molar amounts in one observation: the external ADP
-phosphorylated to ATP and the oxygen atoms reduced to water. The denominator counts
-atoms, not oxygen molecules. If the observation is attributed to a single donor, use
-an interval in which that donor is the sole electron source. -/
+/-- **P/O observation.** The molar amounts in one observation: the nonnegative amount of
+external ADP phosphorylated to ATP and the positive amount of oxygen atoms reduced to water.
+The denominator counts atoms, not oxygen molecules. A donor-specific interpretation requires
+that the donor is the sole electron source in the observation. -/
 structure Observation where
   /-- Moles of external ADP phosphorylated to ATP. -/
   phosphorylatedADP : ℝ
@@ -96,9 +96,9 @@ theorem perDonor_eq_mul_poRatio (o : Observation) {oxygenMolecules electrons don
       (mul_div_mul_left _ _ hPairs.ne').symm
     _ = _ := mul_div_assoc _ _ _
 
-/-- **P/O for a one-pair donor.** If each molecule of the sole donor supplies one electron
-pair to oxygen (as for NADH oxidized to NAD⁺ or succinate oxidized to fumarate), the yield
-per mole of oxidized donor is its P/O ratio. -/
+/-- **P/O for a one-pair donor.** Suppose there are two oxygen atoms and four transferred
+electrons per oxygen molecule reduced to water. If each molecule of the sole donor supplies
+one electron pair to oxygen, the yield per mole of oxidized donor is its P/O ratio. -/
 theorem perOnePairDonor_eq_poRatio (o : Observation) {oxygenMolecules electrons donors : ℝ}
     (hAtoms : o.oxygenAtoms = 2 * oxygenMolecules) (hElectrons : electrons = 4 * oxygenMolecules)
     (hDonor : electrons = 2 * donors) : o.phosphorylatedADP / donors = o.poRatio := by
