@@ -30,11 +30,27 @@ example (x : S²) :
   rw [sphereAngleMetricSpace_dist]
   exact angle_self_neg_of_ne_zero (ne_zero_of_mem_unit_sphere x)
 
--- The angle metric on `S²` induces the usual topology.
+-- The angle metric on `S²` induces the usual topology, uniformity and bornology, definitionally.
 example :
     ((sphereAngleMetricSpace (EuclideanSpace ℝ (Fin 3))).toPseudoMetricSpace.toUniformSpace
       ).toTopologicalSpace = (inferInstance : TopologicalSpace S²) :=
-  topology_sphereAngleMetricSpace
+  rfl
+
+example :
+    (sphereAngleMetricSpace (EuclideanSpace ℝ (Fin 3))).toPseudoMetricSpace.toUniformSpace =
+      (inferInstance : UniformSpace S²) :=
+  rfl
+
+example :
+    (sphereAngleMetricSpace (EuclideanSpace ℝ (Fin 3))).toPseudoMetricSpace.toBornology =
+      (inferInstance : Bornology S²) :=
+  rfl
+
+-- So subspace facts apply to the angle metric without rewriting: `S²` is compact for it.
+example :
+    @CompactSpace S²
+      (sphereAngleMetricSpace _).toPseudoMetricSpace.toUniformSpace.toTopologicalSpace :=
+  inferInstance
 
 -- The antipodal map of `S²` preserves angles, hence comes from a unique linear isometry
 -- (namely `-id`).
@@ -47,8 +63,13 @@ example : ∃! F : EuclideanSpace ℝ (Fin 3) →ₗᵢ[ℝ] EuclideanSpace ℝ 
 
 -- The isomorphism with the orthogonal group undoes the restriction to the sphere.
 example (F : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3)) :
-    sphereAngleIsometryGroupMulEquiv (LinearIsometryEquiv.toSphereAngleIsometryGroup F) = F :=
-  sphereAngleIsometryGroupMulEquiv_toSphereAngleIsometryGroup F
+    sphereIsometryEquivMulEquiv (LinearIsometryEquiv.toSphereIsometryEquiv F) = F :=
+  sphereIsometryEquivMulEquiv_toSphereIsometryEquiv F
+
+-- Isometries of the sphere preserve angles.
+example (f : S² ≃ᵢ S²) (x y : S²) :
+    angle (f x : EuclideanSpace ℝ (Fin 3)) (f y) = angle (x : EuclideanSpace ℝ (Fin 3)) y :=
+  angle_map_of_isometry f.isometry x y
 
 -- A chord is at most the corresponding arc.
 example (x y : S²) :
@@ -74,10 +95,10 @@ example (F : EuclideanSpace ℝ (Fin 3) →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3
     F = LinearIsometry.id :=
   linearIsometry_ext_sphere h
 
--- The orthogonal map attached to an angle-preserving permutation agrees with it on the sphere.
-example (f : sphereAngleIsometryGroup (EuclideanSpace ℝ (Fin 3))) (x : S²) :
-    sphereAngleIsometryGroupMulEquiv f (x : EuclideanSpace ℝ (Fin 3)) =
-      ((f : Equiv.Perm S²) x : EuclideanSpace ℝ (Fin 3)) := by
+-- The orthogonal map attached to an isometry of the sphere agrees with it on the sphere.
+example (f : S² ≃ᵢ S²) (x : S²) :
+    sphereIsometryEquivMulEquiv f (x : EuclideanSpace ℝ (Fin 3)) =
+      (f x : EuclideanSpace ℝ (Fin 3)) := by
   simp
 
 end MathlibExtTest.Geometry.Spherical.AngleMetric
