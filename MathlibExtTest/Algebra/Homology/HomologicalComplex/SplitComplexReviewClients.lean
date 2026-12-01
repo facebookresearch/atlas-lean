@@ -61,10 +61,10 @@ private abbrev K : ChainComplex C ℕ :=
   ChainComplex.of objects differential (by intro n; cases n <;> simp [differential])
 
 private lemma d10 : K.d 1 0 = 𝟙 Q := by
-  simpa only [K, differential] using ChainComplex.of_d objects differential (0 : ℕ)
+  exact ChainComplex.of_d objects differential (0 : ℕ)
 
 private lemma d21 : K.d 2 1 = 0 := by
-  simpa only [K, differential] using ChainComplex.of_d objects differential (1 : ℕ)
+  exact ChainComplex.of_d objects differential (1 : ℕ)
 
 private def contractingData (i j : ℕ) : K.X i ⟶ K.X j :=
   if h : i = 0 ∧ j = 1 then by
@@ -103,24 +103,34 @@ private abbrev double : K ⟶ K := scale 2
 
 private lemma scale_component (n : ℤ) (i : ℕ) : (scale n).f i = n • 𝟙 (K.X i) := by
   change (HomologicalComplex.eval C (.down ℕ) i).map (n • 𝟙 K) = n • 𝟙 (K.X i)
-  rw [Functor.map_zsmul, Functor.map_id]
+  rw [CategoryTheory.Functor.map_zsmul,
+    (HomologicalComplex.eval C (.down ℕ) i).map_id K]
 
 private lemma double_comp : double ≫ double = scale 4 := by
-  simp only [double, scale, Preadditive.zsmul_comp, Category.id_comp, smul_smul]
+  have hn : (2 : ℤ) * 2 = 4 := by norm_num
+  simpa only [double, scale, Preadditive.zsmul_comp, Category.id_comp, smul_smul] using
+    congrArg (fun n : ℤ => n • (𝟙 K : K ⟶ K)) hn
 
-private def betweenScales (a b : ℤ) : Homotopy (scale a) (scale b) :=
-  (Homotopy.ofEq (by
-      simp only [scale, ← add_smul, sub_add_cancel])).trans
+private def betweenScales (a b : ℤ) : Homotopy (scale a) (scale b) := by
+  have hstart : scale a = (a - b) • (𝟙 K : K ⟶ K) + scale b := by
+    change a • (𝟙 K : K ⟶ K) = (a - b) • 𝟙 K + b • 𝟙 K
+    rw [← add_smul, sub_add_cancel]
+  have hfinish : (a - b) • (0 : K ⟶ K) + scale b = scale b := by
+    rw [smul_zero, zero_add]
+  exact (Homotopy.ofEq hstart).trans
     (((contraction.smul (a - b)).add (Homotopy.refl (scale b))).trans
-      (Homotopy.ofEq (by simp only [smul_zero, zero_add])))
+      (Homotopy.ofEq hfinish))
 
 private lemma betweenScales_component (a b : ℤ) :
     (betweenScales a b).hom 0 1 = (a - b) • 𝟙 Q := by
-  simp [betweenScales, Homotopy.trans, Homotopy.ofEq, Homotopy.add,
-    Homotopy.smul, contraction_component]
+  simp only [betweenScales, Homotopy.trans_hom, Homotopy.ofEq_hom,
+    Homotopy.add_hom, Homotopy.smul_hom, Homotopy.refl_hom,
+    contraction_component, zero_add, add_zero]
 
-private def retractHomotopy : Homotopy (𝟙 K) (double ≫ double) :=
-  (Homotopy.ofEq (by simp only [scale, one_smul])).trans
+private def retractHomotopy : Homotopy (𝟙 K) (double ≫ double) := by
+  have hunit : (𝟙 K : K ⟶ K) = scale 1 := by
+    rw [scale, one_smul]
+  exact (Homotopy.ofEq hunit).trans
     ((betweenScales 1 4).trans (Homotopy.ofEq double_comp.symm))
 
 private lemma retract_component : retractHomotopy.hom 0 1 = (-3 : ℤ) • 𝟙 Q := by
@@ -139,10 +149,16 @@ private def retractSplitting : Splitting K :=
 private def equivalenceSplitting : Splitting K := sourceSplitting.ofHomotopyEquiv equivalence
 
 private lemma retract_inverse_component : retractSplitting.hom 0 1 = 𝟙 Q := by
-  simpa only [d10, Category.id_comp, Category.comp_id] using retractSplitting.d_h_d 1 0
+  have h : K.d 1 0 ≫ retractSplitting.hom 0 1 ≫ K.d 1 0 = K.d 1 0 :=
+    retractSplitting.d_h_d 1 0
+  rw [d10] at h
+  simpa only [Category.id_comp, Category.comp_id] using h
 
 private lemma equivalence_inverse_component : equivalenceSplitting.hom 0 1 = 𝟙 Q := by
-  simpa only [d10, Category.id_comp, Category.comp_id] using equivalenceSplitting.d_h_d 1 0
+  have h : K.d 1 0 ≫ equivalenceSplitting.hom 0 1 ≫ K.d 1 0 = K.d 1 0 :=
+    equivalenceSplitting.d_h_d 1 0
+  rw [d10] at h
+  simpa only [Category.id_comp, Category.comp_id] using h
 
 private lemma rawThree_cycle : ((K.sc 0).g).hom (3 : ℚ) = 0 := by
   have hg : (K.sc 0).g = 0 := K.shape 0 _ (by simp [ComplexShape.down_Rel])
@@ -188,22 +204,23 @@ private abbrev mappedNormalizedContraction :=
   sourceSplitting.mappedContractingHomotopy acyclicK forgetQ
 
 private lemma normalized_source_component : sourceSplitting.normalize.hom 0 1 = 𝟙 Q := by
-  have hd := sourceSplitting.normalize.d_h_d 1 0
-  simp only [d10, Category.id_comp, Category.comp_id] at hd
-  exact hd
+  have hd : K.d 1 0 ≫ sourceSplitting.normalize.hom 0 1 ≫ K.d 1 0 = K.d 1 0 :=
+    sourceSplitting.normalize.d_h_d 1 0
+  rw [d10] at hd
+  simpa only [Category.id_comp, Category.comp_id] using hd
 
 private lemma mapped_normalized_component :
     mappedNormalizedContraction.hom 0 1 = 𝟙 (forgetQ.obj Q) := by
   rw [HomologicalComplex.Splitting.mappedContractingHomotopy_hom,
-    normalized_source_component, Functor.map_id]
+    normalized_source_component, forgetQ.map_id Q]
 
 /-- An additive coefficient functor maps the actual contraction with a nonzero component. -/
-example : (mappedContraction.hom 0 1).hom (3 : ℚ) = 3 ∧
+example : (mappedContraction.hom 0 1).hom (3 : ℚ) = (3 : ℚ) ∧
     mappedContraction.hom 0 1 ≠ 0 := by
   have hm : mappedContraction.hom 0 1 = 𝟙 (forgetQ.obj Q) := by
-    rw [Homotopy.mapIdZero_hom, contraction_component, Functor.map_id]
+    rw [Homotopy.mapIdZero_hom, contraction_component, forgetQ.map_id Q]
   refine ⟨?_, ?_⟩
-  · rw [hm]
+  · exact ConcreteCategory.congr_hom hm (3 : ℚ)
   · intro h
     have hv := ConcreteCategory.congr_hom hm (3 : ℚ)
     rw [h] at hv
@@ -216,10 +233,10 @@ example : HomologicalComplex.IsSplitExact mappedK ∧ mappedK.Acyclic := by
   exact ⟨hs, hs.2⟩
 
 /-- The mapped normalized splitting contraction retains the independently determined inverse. -/
-example : (mappedNormalizedContraction.hom 0 1).hom (3 : ℚ) = 3 ∧
+example : (mappedNormalizedContraction.hom 0 1).hom (3 : ℚ) = (3 : ℚ) ∧
     (mappedK.sc 0).Exact := by
   refine ⟨?_, sourceSplitting.exact_map_at_of_additive acyclicK forgetQ 0⟩
-  rw [mapped_normalized_component]
+  exact ConcreteCategory.congr_hom mapped_normalized_component (3 : ℚ)
 
 end SplitComplexReviewClients.ContractibleRational
 
@@ -230,6 +247,8 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
 namespace SplitComplexReviewClients.NonSplitAcyclicInteger
+
+open scoped ZeroObject
 
 private abbrev C := ModuleCat.{0} ℤ
 private abbrev Z := ModuleCat.of ℤ ℤ
@@ -254,10 +273,10 @@ private lemma twice_reduction : twice ≫ reduction = 0 := by
   apply LinearMap.ext
   intro z
   change reduction.hom (twice.hom z) = 0
-  rw [twice_apply, reduction_apply]
-  norm_num
+  rw [twice_apply, reduction_apply, Int.cast_mul]
+  rw [show ((2 : ℤ) : ZMod 2) = 0 by decide, zero_mul]
 
-private def term : ℕ → C
+private abbrev term : ℕ → C
   | 0 => T
   | 1 => Z
   | 2 => Z
@@ -292,34 +311,36 @@ private lemma exact_zero : K.ExactAt 0 := by
   apply (K.exactAt_iff' (i := 1) (j := 0) (k := 0) (by simp) (by simp)).mpr
   apply (K.sc' 1 0 0).moduleCat_exact_iff.mpr
   intro x _
-  obtain ⟨z, hz⟩ := ZMod.intCast_surjective x
+  change ZMod 2 at x
+  obtain ⟨z, hz⟩ :=
+    (ZMod.intCast_surjective : Function.Surjective (Int.cast : ℤ → ZMod 2)) x
   refine ⟨z, ?_⟩
-  change (K.d 1 0).hom z = x
-  rw [d_one_zero, reduction_apply]
-  exact hz
+  have hv : reduction.hom z = x := (reduction_apply z).trans hz
+  exact hv
 
 private lemma exact_one : K.ExactAt 1 := by
   apply (K.exactAt_iff' (i := 2) (j := 1) (k := 0) (by simp) (by simp)).mpr
   apply (K.sc' 2 1 0).moduleCat_exact_iff.mpr
   intro z hz
-  change (K.d 1 0).hom z = 0 at hz
-  rw [d_one_zero, reduction_apply] at hz
-  obtain ⟨a, ha⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd z 2).mp hz
+  change ℤ at z
+  have hr : reduction.hom z = 0 := by exact hz
+  have hcast : (z : ZMod 2) = 0 := (reduction_apply z).symm.trans hr
+  obtain ⟨a, ha⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd z 2).mp hcast
   refine ⟨a, ?_⟩
-  change (K.d 2 1).hom a = z
-  rw [d_two_one, twice_apply]
-  exact ha.symm
+  have hv : twice.hom a = z := (twice_apply a).trans ha.symm
+  exact hv
 
 private lemma exact_two : K.ExactAt 2 := by
   apply (K.exactAt_iff' (i := 3) (j := 2) (k := 1) (by simp) (by simp)).mpr
   apply (K.sc' 3 2 1).moduleCat_exact_iff.mpr
   intro z hz
-  change (K.d 2 1).hom z = 0 at hz
-  rw [d_two_one, twice_apply] at hz
-  have hz0 : z = 0 := by omega
+  change ℤ at z
+  have ht : twice.hom z = 0 := by exact hz
+  have hz' : (2 : ℤ) * z = 0 := (twice_apply z).symm.trans ht
+  have hz0 : z = 0 := (mul_eq_zero.mp hz').resolve_left (by decide)
   refine ⟨0, ?_⟩
-  change (K.d 3 2).hom 0 = z
-  rw [map_zero, hz0]
+  have hzero : (K.d 3 2).hom 0 = (0 : ℤ) := (K.d 3 2).hom.map_zero
+  exact hzero.trans hz0.symm
 
 private theorem acyclic : K.Acyclic := by
   intro n
@@ -337,14 +358,12 @@ private theorem acyclic : K.Acyclic := by
         exact isZero_zero C
 
 private lemma two_cycle : (K.sc 1).g (2 : ℤ) = 0 := by
-  change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom (2 : ℤ) = 0
-  rw [show (ComplexShape.down ℕ).next 1 = 0 by simp, d_one_zero, reduction_apply]
-  norm_num
+  change reduction.hom (2 : ℤ) = (0 : ZMod 2)
+  exact (reduction_apply 2).trans (by decide)
 
 private lemma six_cycle : (K.sc 1).g (6 : ℤ) = 0 := by
-  change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom (6 : ℤ) = 0
-  rw [show (ComplexShape.down ℕ).next 1 = 0 by simp, d_one_zero, reduction_apply]
-  norm_num
+  change reduction.hom (6 : ℤ) = (0 : ZMod 2)
+  exact (reduction_apply 6).trans (by decide)
 
 private def cycleTwo : K.cycles 1 := (K.sc 1).cyclesMk (2 : ℤ) two_cycle
 
@@ -352,23 +371,22 @@ private def classTwo : K.homology 1 := K.moduleCatCycleClass 1 (2 : ℤ) two_cyc
 
 private lemma incoming_cycle : (K.toCycles 2 1).hom (1 : ℤ) = cycleTwo := by
   apply (ModuleCat.mono_iff_injective (K.iCycles 1)).mp inferInstance
-  change (K.iCycles 1).hom ((K.toCycles 2 1).hom (1 : ℤ)) =
-    (K.iCycles 1).hom ((K.sc 1).cyclesMk (2 : ℤ) two_cycle)
-  rw [HomologicalComplex.moduleCat_iCycles_cyclesMk]
   have h := ConcreteCategory.congr_hom (K.toCycles_i 2 1) (1 : ℤ)
-  change (K.iCycles 1).hom ((K.toCycles 2 1).hom (1 : ℤ)) = (K.d 2 1).hom 1 at h
-  rw [d_two_one, twice_apply, mul_one] at h
-  exact h
+  have hvalue : (K.iCycles 1).hom ((K.toCycles 2 1).hom (1 : ℤ)) = (2 : ℤ) := by
+    change (K.iCycles 1).hom ((K.toCycles 2 1).hom (1 : ℤ)) = twice.hom 1 at h
+    exact h.trans ((twice_apply 1).trans (mul_one 2))
+  have hcycle : (K.iCycles 1).hom cycleTwo = (2 : ℤ) :=
+    K.moduleCat_iCycles_cyclesMk 1 (2 : ℤ) two_cycle
+  exact hvalue.trans hcycle.symm
 
 private lemma classTwo_zero : classTwo = 0 := by
   have h := ConcreteCategory.congr_hom (K.toCycles_comp_homologyπ 2 1) (1 : ℤ)
   change (K.homologyπ 1).hom ((K.toCycles 2 1).hom (1 : ℤ)) = 0 at h
-  rw [incoming_cycle] at h
-  exact h
+  exact (congrArg (K.homologyπ 1).hom incoming_cycle).symm.trans h
 
 private def coefficientThree : K ⟶ K := (3 : ℤ) • 𝟙 K
 
-private lemma coefficientThree_two : (coefficientThree.f 1).hom (2 : ℤ) = 6 := by
+private lemma coefficientThree_two : (coefficientThree.f 1).hom (2 : ℤ) = (6 : ℤ) := by
   change (3 : ℤ) • (2 : ℤ) = 6
   norm_num
 
@@ -376,11 +394,16 @@ private theorem not_split : ¬ IsSplit K := by
   rintro ⟨s⟩
   let t : Z ⟶ Z := s.hom 1 2
   have h : twice ≫ t ≫ twice = twice := by
-    simpa only [d_two_one] using s.d_h_d 2 1
+    have hs : K.d 2 1 ≫ s.hom 1 2 ≫ K.d 2 1 = K.d 2 1 := s.d_h_d 2 1
+    rw [d_two_one] at hs
+    exact hs
   have hv := ConcreteCategory.congr_hom h (1 : ℤ)
   change twice.hom (t.hom (twice.hom (1 : ℤ))) = twice.hom (1 : ℤ) at hv
   have ht : t.hom (2 : ℤ) = 2 * t.hom (1 : ℤ) := by
-    simpa only [zsmul_eq_mul, mul_one] using t.hom.map_smul (2 : ℤ) (1 : ℤ)
+    calc
+      t.hom (2 : ℤ) = t.hom ((1 : ℤ) + 1) := rfl
+      _ = t.hom (1 : ℤ) + t.hom (1 : ℤ) := t.hom.map_add 1 1
+      _ = 2 * t.hom (1 : ℤ) := (two_mul _).symm
   simp only [twice_apply, mul_one, ht] at hv
   omega
 
@@ -399,23 +422,23 @@ example : cycleTwo ≠ 0 := by
   have hv := K.moduleCat_iCycles_cyclesMk 1 (2 : ℤ) two_cycle
   change (K.iCycles 1).hom cycleTwo = (2 : ℤ) at hv
   rw [h, map_zero] at hv
-  norm_num at hv
+  exact (by decide : (0 : ℤ) ≠ 2) hv
 
 example : (K.toCycles 2 1).hom (1 : ℤ) = cycleTwo := incoming_cycle
 
 example : classTwo = 0 := classTwo_zero
 
 example : (K.sc 1).g (1 : ℤ) ≠ 0 := by
-  change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom (1 : ℤ) ≠ 0
-  rw [show (ComplexShape.down ℕ).next 1 = 0 by simp, d_one_zero, reduction_apply]
-  norm_num
+  change reduction.hom (1 : ℤ) ≠ (0 : ZMod 2)
+  rw [reduction_apply]
+  exact (by decide : (1 : ZMod 2) ≠ 0)
 
-example : (coefficientThree.f 1).hom (2 : ℤ) = 6 := coefficientThree_two
+example : (coefficientThree.f 1).hom (2 : ℤ) = (6 : ℤ) := coefficientThree_two
 
 example : homologyMap coefficientThree 1 classTwo =
     K.moduleCatCycleClass 1 (6 : ℤ) six_cycle := by
-  simpa only [coefficientThree_two] using
-    moduleCatCycleClass_naturality coefficientThree 1 (2 : ℤ) two_cycle
+  have h := moduleCatCycleClass_naturality coefficientThree 1 (2 : ℤ) two_cycle
+  simpa only [classTwo, coefficientThree_two] using h
 
 example : ¬ IsSplit K := not_split
 
@@ -434,6 +457,8 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
 namespace SplitComplexReviewClients.NonzeroDegreeDecomposition
+
+open scoped ZeroObject
 
 private abbrev MC := ModuleCat.{0} ℚ
 private abbrev Q := ModuleCat.of ℚ ℚ
@@ -463,7 +488,7 @@ private def differential : ∀ n, X (n + 1) ⟶ X n
   | 1 => incoming
   | _ + 2 => 0
 
-private def K : ChainComplex MC ℕ := ChainComplex.of X differential (by
+private abbrev K : ChainComplex MC ℕ := ChainComplex.of X differential (by
   intro n
   cases n with
   | zero =>
@@ -511,7 +536,10 @@ private def splitting : Splitting K where
   d_h_d i j := by
     by_cases hij : i = j + 1
     · subst i
-      rw [ChainComplex.of_d]
+      change ChainComplex.of.d X differential (j + 1) j ≫
+        inverseFamily j (j + 1) ≫ ChainComplex.of.d X differential (j + 1) j =
+          ChainComplex.of.d X differential (j + 1) j
+      simp only [ChainComplex.of_d]
       cases j with
       | zero =>
         apply ModuleCat.hom_ext
@@ -527,13 +555,12 @@ private def splitting : Splitting K where
           rfl
         | succ j =>
           change (0 : K.X (j + 2 + 1) ⟶ K.X (j + 2)) ≫ _ ≫ 0 = 0
-          rw [zero_comp, zero_comp]
+          simp only [zero_comp, comp_zero]
     · have hd : K.d i j = 0 := K.shape i j (by
         change ¬ j + 1 = i
         intro h
         exact hij h.symm)
-      rw [hd]
-      rw [zero_comp, zero_comp]
+      simp only [hd, zero_comp, comp_zero]
 
 private theorem normalizedOutgoing : splitting.normalize.hom 0 1 = outgoingInverse := by
   rw [Splitting.normalize_hom, ChainComplex.next_nat_zero]
@@ -564,7 +591,9 @@ private theorem cycleRetraction_coordinates (x : K.X 1) :
   rcases x with ⟨a, b, c⟩
   change (K.iCycles 1).hom ((splitting.cyclesRetraction 1).hom (a, (b, c))) =
     (a, (b, c)) - (0, (0, c)) at h
-  simpa only [Prod.sub_mk, sub_zero, sub_self] using h
+  have hc : ((a, (b, c)) : ℚ × (ℚ × ℚ)) - (0, (0, c)) = (a, (b, 0)) := by
+    ext <;> simp
+  exact h.trans hc
 
 private theorem incomingProjection_coordinates (x : K.X 1) :
     (prevD 1 splitting.normalize.hom).hom x = (x.1, (0, 0)) := by
@@ -587,10 +616,19 @@ private theorem cyclePoint_inclusion (a b : ℚ) :
 private def classPoint (b : ℚ) : K.homology 1 :=
   (K.homologyπ 1).hom (cyclePoint 0 b)
 
-private def boundaryLift : Q ⟶ kernel (K.homologyπ 1) :=
+private abbrev Boundary : MC := kernel (K.homologyπ 1)
+private abbrev Outgoing : MC := cokernel (K.iCycles 1)
+private abbrev IncomingImage : MC := Abelian.image (K.d 2 1)
+private abbrev CanonicalIncomingImage : MC :=
+  Abelian.image (K.d ((ComplexShape.down ℕ).prev 1) 1)
+private abbrev OutgoingImage : MC := Abelian.image (K.d 1 0)
+private abbrev CanonicalOutgoingImage : MC :=
+  Abelian.image (K.d 1 ((ComplexShape.down ℕ).next 1))
+
+private def boundaryLift : Q ⟶ Boundary :=
   kernel.lift (K.homologyπ 1) (K.toCycles 2 1) (K.toCycles_comp_homologyπ 2 1)
 
-private def boundaryPoint (a : ℚ) : kernel (K.homologyπ 1) := boundaryLift.hom a
+private def boundaryPoint (a : ℚ) : Boundary := boundaryLift.hom a
 
 private theorem boundaryPoint_inclusion (a : ℚ) :
     (K.iCycles 1).hom ((kernel.ι (K.homologyπ 1)).hom (boundaryPoint a)) =
@@ -598,7 +636,9 @@ private theorem boundaryPoint_inclusion (a : ℚ) :
   have h := ConcreteCategory.congr_hom
     (kernel.lift_ι (K.homologyπ 1) (K.toCycles 2 1)
       (K.toCycles_comp_homologyπ 2 1)) a
+  change (kernel.ι (K.homologyπ 1)).hom (boundaryPoint a) = (K.toCycles 2 1).hom a at h
   have hd := ConcreteCategory.congr_hom (K.toCycles_i 2 1) a
+  change (K.iCycles 1).hom ((K.toCycles 2 1).hom a) = (K.d 2 1).hom a at hd
   rw [d21] at hd
   exact (congrArg (K.iCycles 1).hom h).trans hd
 
@@ -606,14 +646,19 @@ private theorem classPoint_inclusion (b : ℚ) :
     (splitting.homologyInclusionComponent 1).hom (classPoint b) = (0, (b, 0)) := by
   have h := ConcreteCategory.congr_hom
     (splitting.homologyπ_homologyInclusionComponent 1) (cyclePoint 0 b)
+  change (splitting.homologyInclusionComponent 1).hom (classPoint b) =
+    (K.iCycles 1).hom (cyclePoint 0 b) -
+      (prevD 1 splitting.normalize.hom).hom ((K.iCycles 1).hom (cyclePoint 0 b)) at h
   rw [cyclePoint_inclusion] at h
   have hi := incomingProjection_coordinates ((0, (b, 0)) : K.X 1)
   change (splitting.homologyInclusionComponent 1).hom (classPoint b) =
     (0, (b, 0)) - (prevD 1 splitting.normalize.hom).hom (0, (b, 0)) at h
   rw [hi] at h
-  simpa only [Prod.sub_mk, sub_zero] using h
+  have hc : ((0, (b, 0)) : ℚ × (ℚ × ℚ)) - (0, (0, 0)) = (0, (b, 0)) := by
+    ext <;> simp
+  exact h.trans hc
 
-private def outgoingPoint (c : ℚ) : cokernel (K.iCycles 1) :=
+private def outgoingPoint (c : ℚ) : Outgoing :=
   (cokernel.π (K.iCycles 1)).hom (0, (0, c))
 
 private theorem outgoingPoint_section (c : ℚ) :
@@ -623,18 +668,21 @@ private theorem outgoingPoint_section (c : ℚ) :
   rw [Homotopy.dNext_succ_chainComplex, d10, normalizedOutgoing] at h
   exact h
 
-private def boundaryImagePoint (a : ℚ) : Abelian.image (K.d 2 1) :=
-  (Abelian.factorThruImage (K.d 2 1)).hom a
+private def previousDegreeIso : K.X ((ComplexShape.down ℕ).prev 1) ≅ Q :=
+  K.XIsoOfEq (ChainComplex.prev ℕ 1)
+private def nextDegreeIso : K.X ((ComplexShape.down ℕ).next 1) ≅ Q :=
+  K.XIsoOfEq (ChainComplex.next_nat_succ 0)
 
+private def boundaryImagePoint (a : ℚ) : IncomingImage :=
+  (Abelian.factorThruImage (K.d 2 1)).hom a
 private theorem boundaryImagePoint_inclusion (a : ℚ) :
     (Abelian.image.ι (K.d 2 1)).hom (boundaryImagePoint a) = (a, (0, 0)) := by
   have h := ConcreteCategory.congr_hom (Abelian.image.fac (K.d 2 1)) a
   rw [d21] at h
   exact h
 
-private def outgoingImagePoint (c : ℚ) : Abelian.image (K.d 1 0) :=
-  (Abelian.factorThruImage (K.d 1 0)).hom (0, (0, c))
-
+private def outgoingImagePoint (c : ℚ) : OutgoingImage :=
+  (Abelian.factorThruImage (K.d 1 0)).hom ((0, (0, c)) : K.X 1)
 private theorem outgoingImagePoint_inclusion (c : ℚ) :
     (Abelian.image.ι (K.d 1 0)).hom (outgoingImagePoint c) = c := by
   have h := ConcreteCategory.congr_hom (Abelian.image.fac (K.d 1 0))
@@ -642,13 +690,59 @@ private theorem outgoingImagePoint_inclusion (c : ℚ) :
   rw [d10] at h
   exact h
 
+private def incomingCokernelIso : cokernel (K.d 2 1) ≅
+    cokernel (K.d ((ComplexShape.down ℕ).prev 1) 1) :=
+  cokernel.mapIso (K.d 2 1) (K.d ((ComplexShape.down ℕ).prev 1) 1)
+    previousDegreeIso.symm (Iso.refl (K.X 1)) (by
+      simpa only [Iso.refl_hom, Category.comp_id, Iso.symm_hom] using
+        (K.XIsoOfEq_inv_comp_d (ChainComplex.prev ℕ 1) 1).symm)
+
+private def incomingImageIso : IncomingImage ≅ CanonicalIncomingImage :=
+  kernel.mapIso (cokernel.π (K.d 2 1))
+    (cokernel.π (K.d ((ComplexShape.down ℕ).prev 1) 1))
+    (Iso.refl (K.X 1)) incomingCokernelIso (by
+      simp only [incomingCokernelIso, cokernel.mapIso, cokernel.map, cokernel.π_desc,
+        Iso.refl_hom, Category.id_comp])
+
+private theorem incomingImageIso_inclusion : incomingImageIso.hom ≫
+    Abelian.image.ι (K.d ((ComplexShape.down ℕ).prev 1) 1) = Abelian.image.ι (K.d 2 1) := by
+  simp only [incomingImageIso, kernel.mapIso, kernel.map, Abelian.image.ι, kernel.lift_ι,
+    Iso.refl_hom, Category.comp_id]
+
+private def outgoingCokernelIso : cokernel (K.d 1 0) ≅
+    cokernel (K.d 1 ((ComplexShape.down ℕ).next 1)) :=
+  cokernel.mapIso (K.d 1 0) (K.d 1 ((ComplexShape.down ℕ).next 1))
+    (Iso.refl (K.X 1)) nextDegreeIso.symm (by
+      simpa only [Iso.refl_hom, Category.id_comp, Iso.symm_hom] using
+        K.d_comp_XIsoOfEq_inv (ChainComplex.next_nat_succ 0) 1)
+
+private def outgoingImageIso : OutgoingImage ≅ CanonicalOutgoingImage :=
+  kernel.mapIso (cokernel.π (K.d 1 0))
+    (cokernel.π (K.d 1 ((ComplexShape.down ℕ).next 1)))
+    nextDegreeIso.symm outgoingCokernelIso (by
+      simp only [outgoingCokernelIso, cokernel.mapIso, cokernel.map, cokernel.π_desc, Iso.symm_hom])
+
+private theorem outgoingImageIso_factor :
+    Abelian.factorThruImage (K.d 1 0) ≫ outgoingImageIso.hom =
+      Abelian.factorThruImage (K.d 1 ((ComplexShape.down ℕ).next 1)) := by
+  apply (cancel_mono (Abelian.image.ι (K.d 1 ((ComplexShape.down ℕ).next 1)))).mp
+  simp only [Category.assoc, outgoingImageIso, kernel.mapIso, kernel.map, Abelian.image.ι,
+    kernel.lift_ι, ← Category.assoc, Abelian.image.fac, Iso.symm_hom]
+  exact K.d_comp_XIsoOfEq_inv (ChainComplex.next_nat_succ 0) 1
+
+private abbrev outgoingComparison : CanonicalOutgoingImage ⟶ Outgoing :=
+  (outgoingImageCokernelIso K 1).hom
+private theorem outgoingComparison_projection :
+    Abelian.factorThruImage (K.d 1 ((ComplexShape.down ℕ).next 1)) ≫ outgoingComparison =
+      cokernel.π (K.iCycles 1) := outgoingImageCokernelIso_π_hom K 1
+
 private theorem outgoingImagePoint_quotient (c : ℚ) :
-    (outgoingImageCokernelIso K 1).hom.hom (outgoingImagePoint c) = outgoingPoint c := by
-  have hnext : (ComplexShape.down ℕ).next 1 = 0 := ChainComplex.next_nat_succ 0
-  have hmap : Abelian.factorThruImage (K.d 1 0) ≫
-      (outgoingImageCokernelIso K 1).hom = cokernel.π (K.iCycles 1) := by
-    simpa only [hnext] using outgoingImageCokernelIso_π_hom K 1
-  exact ConcreteCategory.congr_hom hmap ((0, (0, c)) : K.X 1)
+    outgoingComparison.hom (outgoingImageIso.hom.hom (outgoingImagePoint c)) = outgoingPoint c := by
+  have h := ConcreteCategory.congr_hom
+    (show Abelian.factorThruImage (K.d 1 0) ≫ outgoingImageIso.hom ≫ outgoingComparison =
+      cokernel.π (K.iCycles 1) from by rw [outgoingImageIso_factor, outgoingComparison_projection])
+    ((0, (0, c)) : K.X 1)
+  exact h
 
 private theorem boundaryPoint_nonzero : boundaryPoint 1 ≠ 0 := by
   intro h
@@ -684,15 +778,23 @@ section CanonicalDegree
 
 -- These are the choices used by degreeDecompositionIso itself.
 local instance instBoundaryHomologyBiproduct :
-    HasBinaryBiproduct (kernel (K.homologyπ 1)) (K.homology 1) :=
+    HasBinaryBiproduct Boundary (K.homology 1) :=
   splitting.hasBoundaryHomologyBiproduct 1
+private abbrev BoundaryHomology : MC := Boundary ⊞ K.homology 1
 local instance instDegreeDecompositionBiproduct :
-    HasBinaryBiproduct (kernel (K.homologyπ 1) ⊞ K.homology 1) (cokernel (K.iCycles 1)) :=
+    HasBinaryBiproduct (BoundaryHomology) Outgoing :=
   splitting.hasDegreeDecompositionBiproduct 1
+
+private abbrev Degree : MC := BoundaryHomology ⊞ Outgoing
+private abbrev boundaryInl : Boundary ⟶ BoundaryHomology := biprod.inl
+private abbrev homologyInr : K.homology 1 ⟶ BoundaryHomology := biprod.inr
+private abbrev degreeInl : BoundaryHomology ⟶ Degree := biprod.inl
+private abbrev outgoingInr : Outgoing ⟶ Degree := biprod.inr
+private abbrev degreeFst : Degree ⟶ BoundaryHomology := biprod.fst
 
 example :
     (splitting.cyclesBoundaryHomologyIso 1).inv.hom
-      (biprod.inl.hom (boundaryPoint 3) + biprod.inr.hom (classPoint 7)) =
+      (boundaryInl.hom (boundaryPoint 3) + homologyInr.hom (classPoint 7)) =
         cyclePoint 3 7 := by
   apply (ModuleCat.mono_iff_injective (K.iCycles 1)).mp inferInstance
   have hb := ConcreteCategory.congr_hom (splitting.cyclesBoundaryHomologyIso_inl_inv 1)
@@ -701,6 +803,14 @@ example :
     (classPoint 7)
   have hs := ConcreteCategory.congr_hom (splitting.homologyCycleSection_iCycles 1)
     (classPoint 7)
+  change (splitting.cyclesBoundaryHomologyIso 1).inv.hom
+    (boundaryInl.hom (boundaryPoint 3)) =
+      (kernel.ι (K.homologyπ 1)).hom (boundaryPoint 3) at hb
+  change (splitting.cyclesBoundaryHomologyIso 1).inv.hom
+    (homologyInr.hom (classPoint 7)) =
+      (splitting.homologyCycleSection 1).hom (classPoint 7) at hh
+  change (K.iCycles 1).hom ((splitting.homologyCycleSection 1).hom (classPoint 7)) =
+    (splitting.homologyInclusionComponent 1).hom (classPoint 7) at hs
   rw [(splitting.cyclesBoundaryHomologyIso 1).inv.hom.map_add, hb, hh]
   rw [(K.iCycles 1).hom.map_add, hs, boundaryPoint_inclusion, classPoint_inclusion,
     cyclePoint_inclusion]
@@ -708,9 +818,9 @@ example :
   ext <;> simp
 
 private def degreeCoordinates (a b c : ℚ) :
-    (kernel (K.homologyπ 1) ⊞ K.homology 1) ⊞ cokernel (K.iCycles 1) :=
-  biprod.inl.hom (biprod.inl.hom (boundaryPoint a) + biprod.inr.hom (classPoint b)) +
-    biprod.inr.hom (outgoingPoint c)
+    Degree :=
+  degreeInl.hom (boundaryInl.hom (boundaryPoint a) + homologyInr.hom (classPoint b)) +
+    outgoingInr.hom (outgoingPoint c)
 
 private theorem degreeCoordinates_inverse (a b c : ℚ) :
     (splitting.degreeDecompositionIso 1).inv.hom (degreeCoordinates a b c) =
@@ -722,16 +832,23 @@ private theorem degreeCoordinates_inverse (a b c : ℚ) :
   have ho := ConcreteCategory.congr_hom (splitting.degreeDecompositionIso_outgoing_inv 1)
     (outgoingPoint c)
   change (splitting.degreeDecompositionIso 1).inv.hom
-    (biprod.inl.hom (biprod.inl.hom (boundaryPoint a) + biprod.inr.hom (classPoint b)) +
-      biprod.inr.hom (outgoingPoint c)) = _
+    (degreeInl.hom (boundaryInl.hom (boundaryPoint a))) =
+      (K.iCycles 1).hom ((kernel.ι (K.homologyπ 1)).hom (boundaryPoint a)) at hb
+  change (splitting.degreeDecompositionIso 1).inv.hom
+    (degreeInl.hom (homologyInr.hom (classPoint b))) =
+      (splitting.homologyInclusionComponent 1).hom (classPoint b) at hh
+  change (splitting.degreeDecompositionIso 1).inv.hom
+    (outgoingInr.hom (outgoingPoint c)) =
+      (splitting.outgoingCokernelSection 1).hom (outgoingPoint c) at ho
+  change (splitting.degreeDecompositionIso 1).inv.hom
+    (degreeInl.hom (boundaryInl.hom (boundaryPoint a) + homologyInr.hom (classPoint b)) +
+      outgoingInr.hom (outgoingPoint c)) = _
   let e := splitting.degreeDecompositionIso 1
-  let il : kernel (K.homologyπ 1) ⊞ K.homology 1 ⟶
-      (kernel (K.homologyπ 1) ⊞ K.homology 1) ⊞ cokernel (K.iCycles 1) := biprod.inl
   calc
-    _ = e.inv.hom (il.hom (biprod.inl.hom (boundaryPoint a))) +
-          e.inv.hom (il.hom (biprod.inr.hom (classPoint b))) +
-          e.inv.hom (biprod.inr.hom (outgoingPoint c)) := by
-      rw [e.inv.hom.map_add, il.hom.map_add, e.inv.hom.map_add]
+    _ = e.inv.hom (degreeInl.hom (boundaryInl.hom (boundaryPoint a))) +
+          e.inv.hom (degreeInl.hom (homologyInr.hom (classPoint b))) +
+          e.inv.hom (outgoingInr.hom (outgoingPoint c)) := by
+      rw [e.inv.hom.map_add, degreeInl.hom.map_add, e.inv.hom.map_add]
     _ = (a, (b, c)) := by
       rw [hb, hh, ho]
       rw [boundaryPoint_inclusion, classPoint_inclusion, outgoingPoint_section]
@@ -753,39 +870,49 @@ example : (splitting.degreeDecompositionIso 1).hom.hom ((3, (7, 11)) : K.X 1) =
   exact hi
 
 example :
-    (biprod.fst :
-      (kernel (K.homologyπ 1) ⊞ K.homology 1) ⊞ cokernel (K.iCycles 1) ⟶ _).hom
+    degreeFst.hom
       (degreeCoordinates 3 7 11) =
-      biprod.inl.hom (boundaryPoint 3) + biprod.inr.hom (classPoint 7) := by
-  let pf : (kernel (K.homologyπ 1) ⊞ K.homology 1) ⊞ cokernel (K.iCycles 1) ⟶
-      kernel (K.homologyπ 1) ⊞ K.homology 1 := biprod.fst
+      boundaryInl.hom (boundaryPoint 3) + homologyInr.hom (classPoint 7) := by
   have hf := ConcreteCategory.congr_hom
     (biprod.inl_fst :
-      (biprod.inl : kernel (K.homologyπ 1) ⊞ K.homology 1 ⟶ _) ≫ biprod.fst = 𝟙 _)
-    (biprod.inl.hom (boundaryPoint 3) + biprod.inr.hom (classPoint 7))
+      (biprod.inl : BoundaryHomology ⟶ _) ≫ biprod.fst = 𝟙 _)
+    (boundaryInl.hom (boundaryPoint 3) + homologyInr.hom (classPoint 7))
   have hg := ConcreteCategory.congr_hom
-    (biprod.inr_fst : (biprod.inr : cokernel (K.iCycles 1) ⟶ _) ≫ biprod.fst = 0)
+    (biprod.inr_fst : (biprod.inr : Outgoing ⟶ _) ≫ biprod.fst = 0)
     (outgoingPoint 11)
-  change biprod.fst.hom
-    (biprod.inl.hom (biprod.inl.hom (boundaryPoint 3) + biprod.inr.hom (classPoint 7)) +
-      biprod.inr.hom (outgoingPoint 11)) = _
-  rw [pf.hom.map_add, hf, hg, add_zero]
+  change degreeFst.hom
+    (degreeInl.hom (boundaryInl.hom (boundaryPoint 3) + homologyInr.hom (classPoint 7)) +
+      outgoingInr.hom (outgoingPoint 11)) = _
+  change degreeFst.hom (degreeInl.hom
+    (boundaryInl.hom (boundaryPoint 3) + homologyInr.hom (classPoint 7))) =
+      boundaryInl.hom (boundaryPoint 3) + homologyInr.hom (classPoint 7) at hf
+  change degreeFst.hom (outgoingInr.hom (outgoingPoint 11)) = 0 at hg
+  rw [degreeFst.hom.map_add, hf, hg, add_zero]
 
 end CanonicalDegree
 
 section CanonicalTerm
 
 local instance instCyclesOutgoingBiproduct :
-    HasBinaryBiproduct (K.cycles 1) (cokernel (K.iCycles 1)) :=
+    HasBinaryBiproduct (K.cycles 1) Outgoing :=
   splitting.hasCyclesOutgoingBiproduct 1
 
+private abbrev TermCoordinates : MC := K.cycles 1 ⊞ Outgoing
+private abbrev termCyclesInl : K.cycles 1 ⟶ TermCoordinates := biprod.inl
+private abbrev termOutgoingInr : Outgoing ⟶ TermCoordinates := biprod.inr
+
 example : (splitting.termCyclesOutgoingIso 1).inv.hom
-    (biprod.inl.hom (cyclePoint 3 7) + biprod.inr.hom (outgoingPoint 11)) =
+    (termCyclesInl.hom (cyclePoint 3 7) + termOutgoingInr.hom (outgoingPoint 11)) =
       ((3, (7, 11)) : K.X 1) := by
   have hc := ConcreteCategory.congr_hom (splitting.termCyclesOutgoingIso_inl_inv 1)
     (cyclePoint 3 7)
   have ho := ConcreteCategory.congr_hom (splitting.termCyclesOutgoingIso_inr_inv 1)
     (outgoingPoint 11)
+  change (splitting.termCyclesOutgoingIso 1).inv.hom
+    (termCyclesInl.hom (cyclePoint 3 7)) = (K.iCycles 1).hom (cyclePoint 3 7) at hc
+  change (splitting.termCyclesOutgoingIso 1).inv.hom
+    (termOutgoingInr.hom (outgoingPoint 11)) =
+      (splitting.outgoingCokernelSection 1).hom (outgoingPoint 11) at ho
   rw [(splitting.termCyclesOutgoingIso 1).inv.hom.map_add, hc, ho,
     cyclePoint_inclusion, outgoingPoint_section]
   change ((3, (7, 0)) : ℚ × (ℚ × ℚ)) + (0, (0, 11)) = (3, (7, 11))
@@ -793,42 +920,61 @@ example : (splitting.termCyclesOutgoingIso 1).inv.hom
 
 end CanonicalTerm
 
+private abbrev ImageHomology : MC := CanonicalIncomingImage ⊞ K.homology 1
+private abbrev ImageDegree : MC := ImageHomology ⊞ CanonicalOutgoingImage
+private abbrev imageBoundaryInl : CanonicalIncomingImage ⟶ ImageHomology := biprod.inl
+private abbrev imageHomologyInr : K.homology 1 ⟶ ImageHomology := biprod.inr
+private abbrev imageDegreeInl : ImageHomology ⟶ ImageDegree := biprod.inl
+private abbrev imageOutgoingInr : CanonicalOutgoingImage ⟶ ImageDegree := biprod.inr
+
 private def imageCoordinates (a b c : ℚ) :
-    (Abelian.image (K.d 2 1) ⊞ K.homology 1) ⊞ Abelian.image (K.d 1 0) :=
-  biprod.inl.hom (biprod.inl.hom (boundaryImagePoint a) + biprod.inr.hom (classPoint b)) +
-    biprod.inr.hom (outgoingImagePoint c)
+    ImageDegree :=
+  imageDegreeInl.hom
+    (imageBoundaryInl.hom (incomingImageIso.hom.hom (boundaryImagePoint a)) +
+      imageHomologyInr.hom (classPoint b)) +
+    imageOutgoingInr.hom (outgoingImageIso.hom.hom (outgoingImagePoint c))
 
 private theorem imageCoordinates_inverse (a b c : ℚ) :
     (splitting.imageDegreeDecompositionIso 1).inv.hom (imageCoordinates a b c) =
       (a, (b, c)) := by
   have hb := ConcreteCategory.congr_hom
-    (splitting.imageDegreeDecompositionIso_boundary_inv 1) (boundaryImagePoint a)
+    (splitting.imageDegreeDecompositionIso_boundary_inv 1)
+      (incomingImageIso.hom.hom (boundaryImagePoint a))
   have hh := ConcreteCategory.congr_hom
     (splitting.imageDegreeDecompositionIso_homology_inv 1) (classPoint b)
   have ho := ConcreteCategory.congr_hom
-    (splitting.imageDegreeDecompositionIso_outgoing_inv 1) (outgoingImagePoint c)
+    (splitting.imageDegreeDecompositionIso_outgoing_inv 1)
+      (outgoingImageIso.hom.hom (outgoingImagePoint c))
   change (splitting.imageDegreeDecompositionIso 1).inv.hom
-    (biprod.inl.hom (biprod.inl.hom (boundaryImagePoint a))) =
-      (Abelian.image.ι (K.d 2 1)).hom (boundaryImagePoint a) at hb
+    (imageDegreeInl.hom (imageBoundaryInl.hom (incomingImageIso.hom.hom (boundaryImagePoint a)))) =
+      (Abelian.image.ι (K.d ((ComplexShape.down ℕ).prev 1) 1)).hom
+        (incomingImageIso.hom.hom (boundaryImagePoint a)) at hb
   change (splitting.imageDegreeDecompositionIso 1).inv.hom
-    (biprod.inr.hom (outgoingImagePoint c)) =
+    (imageDegreeInl.hom (imageHomologyInr.hom (classPoint b))) =
+      (splitting.homologyInclusionComponent 1).hom (classPoint b) at hh
+  change (splitting.imageDegreeDecompositionIso 1).inv.hom
+    (imageOutgoingInr.hom (outgoingImageIso.hom.hom (outgoingImagePoint c))) =
       (splitting.outgoingCokernelSection 1).hom
-        ((outgoingImageCokernelIso K 1).hom.hom (outgoingImagePoint c)) at ho
+        (outgoingComparison.hom (outgoingImageIso.hom.hom (outgoingImagePoint c))) at ho
   change (splitting.imageDegreeDecompositionIso 1).inv.hom
-    (biprod.inl.hom
-      (biprod.inl.hom (boundaryImagePoint a) + biprod.inr.hom (classPoint b)) +
-      biprod.inr.hom (outgoingImagePoint c)) = _
+    (imageDegreeInl.hom
+      (imageBoundaryInl.hom (incomingImageIso.hom.hom (boundaryImagePoint a)) +
+        imageHomologyInr.hom (classPoint b)) +
+      imageOutgoingInr.hom (outgoingImageIso.hom.hom (outgoingImagePoint c))) = _
   let e := splitting.imageDegreeDecompositionIso 1
-  let il : Abelian.image (K.d 2 1) ⊞ K.homology 1 ⟶
-      (Abelian.image (K.d 2 1) ⊞ K.homology 1) ⊞ Abelian.image (K.d 1 0) := biprod.inl
   calc
-    _ = e.inv.hom (il.hom (biprod.inl.hom (boundaryImagePoint a))) +
-          e.inv.hom (il.hom (biprod.inr.hom (classPoint b))) +
-          e.inv.hom (biprod.inr.hom (outgoingImagePoint c)) := by
-      rw [e.inv.hom.map_add, il.hom.map_add, e.inv.hom.map_add]
+    _ = e.inv.hom (imageDegreeInl.hom
+          (imageBoundaryInl.hom (incomingImageIso.hom.hom (boundaryImagePoint a)))) +
+          e.inv.hom (imageDegreeInl.hom (imageHomologyInr.hom (classPoint b))) +
+          e.inv.hom (imageOutgoingInr.hom (outgoingImageIso.hom.hom (outgoingImagePoint c))) := by
+      rw [e.inv.hom.map_add, imageDegreeInl.hom.map_add, e.inv.hom.map_add]
     _ = (a, (b, c)) := by
       rw [hb, hh, ho]
-      rw [boundaryImagePoint_inclusion, classPoint_inclusion, outgoingImagePoint_quotient,
+      have hb' := ConcreteCategory.congr_hom incomingImageIso_inclusion (boundaryImagePoint a)
+      change (Abelian.image.ι (K.d ((ComplexShape.down ℕ).prev 1) 1)).hom
+        (incomingImageIso.hom.hom (boundaryImagePoint a)) =
+          (Abelian.image.ι (K.d 2 1)).hom (boundaryImagePoint a) at hb'
+      rw [hb', boundaryImagePoint_inclusion, classPoint_inclusion, outgoingImagePoint_quotient,
         outgoingPoint_section]
       change ((a, (0, 0)) + (0, (b, 0))) + (0, (0, c)) = (a, (b, c))
       ext <;> simp
@@ -871,7 +1017,7 @@ private theorem shear_middle (x : K.X 1) : shear.f 1 x = (x.1 + x.2.1, (x.2.1, x
   rw [ChainComplex.nullHomotopicMap_f_succ correctionFamily 0, d10, d21]
   rcases x with ⟨a, b, c⟩
   change (a, (b, c)) - (0 + (-b, (0, 0))) = (a + b, (b, c))
-  simp only [zero_add, Prod.sub_mk, sub_neg_eq_add, sub_zero]
+  ext <;> simp [sub_neg_eq_add]
 
 private theorem shear_two : shear.f 2 = 𝟙 (K.X 2) := by
   change 𝟙 (K.X 2) - (Homotopy.nullHomotopicMap correctionFamily).f 2 = _
@@ -983,6 +1129,8 @@ open CategoryTheory CategoryTheory.Limits HomologicalComplex
 
 namespace SplitComplexReviewClients.ConcreteHomotopyDegree
 
+open scoped ZeroObject
+
 private abbrev C := ModuleCat.{0} ℚ
 private abbrev Q : C := ModuleCat.of ℚ ℚ
 private abbrev down := ComplexShape.down ℕ
@@ -1006,7 +1154,7 @@ private def component (i j : ℕ) : K.X i ⟶ L.X j := by
     · exact 0
   · exact 0
 
-private def H : Homotopy (0 : K ⟶ L) 0 where
+private def H : Homotopy (0 : K ⟶ L) (0 : K ⟶ L) where
   hom := component
   zero i j hij := by
     dsimp only [component]
@@ -1017,9 +1165,9 @@ private def H : Homotopy (0 : K ⟶ L) 0 where
     · rfl
     · rfl
   comm i := by
-    dsimp only [HomologicalComplex.dNext, HomologicalComplex.prevD]
-    simp only [HomologicalComplex.zero_f, K_d_zero, L_d_zero, zero_comp, comp_zero,
-      zero_add, add_zero]
+    dsimp only [HomologicalComplex.dNext, HomologicalComplex.prevD] <;>
+      simp only [HomologicalComplex.zero_f, K_d_zero, L_d_zero, zero_comp, comp_zero,
+        zero_add, add_zero]
 
 private lemma H01 : H.hom 0 1 = eK.hom ≫ triple ≫ eL.inv := by
   dsimp only [H, component]
@@ -1044,35 +1192,59 @@ private abbrev targetDecoder : L.homology 1 ⟶ Q :=
 private lemma class_coordinate (M : ChainComplex C ℕ) (i : ℕ) [M.HasHomology i]
     (hz : ∀ a b, M.d a b = 0) (x : M.X i) (hx : (M.sc i).g x = 0) :
     (zeroDifferentialHomologyIso M i hz).hom.hom (moduleCatCycleClass M i x hx) = x := by
-  have h := ConcreteCategory.congr_hom (zeroDifferentialClassMap_homologyIso M i hz) x
-  rw [zeroDifferentialClassMap_eq_moduleCatCycleClass] at h
-  exact h
+  let z : M.X i ⟶ M.homology i := zeroDifferentialClassMap M i hz
+  let e : M.homology i ≅ M.X i := zeroDifferentialHomologyIso M i hz
+  have hm : z ≫ e.hom = 𝟙 (M.X i) := zeroDifferentialClassMap_homologyIso M i hz
+  have hv : e.hom.hom (z.hom x) = x := by
+    exact ConcreteCategory.congr_hom hm x
+  have hc : z.hom x = moduleCatCycleClass M i x hx :=
+    zeroDifferentialClassMap_eq_moduleCatCycleClass M i hz x
+  exact (congrArg e.hom.hom hc).symm.trans hv
 
 private lemma source_value : sourceDecoder.hom sourceClass = 1 := by
+  have hc : (zeroDifferentialHomologyIso K 0 K_d_zero).hom.hom sourceClass = sourcePoint :=
+    class_coordinate K 0 K_d_zero sourcePoint source_cycle
+  have hu : eK.hom.hom sourcePoint = (1 : Q) := by
+    have h := ConcreteCategory.congr_hom eK.inv_hom_id (1 : Q)
+    change eK.hom.hom sourcePoint = (1 : Q) at h
+    exact h
   change eK.hom.hom ((zeroDifferentialHomologyIso K 0 K_d_zero).hom.hom sourceClass) = 1
-  rw [sourceClass, class_coordinate]
-  exact ConcreteCategory.congr_hom eK.inv_hom_id (1 : ℚ)
+  exact (congrArg eK.hom.hom hc).trans hu
 private lemma target_value : targetDecoder.hom targetClass = 1 := by
+  have hc : (zeroDifferentialHomologyIso L 1 L_d_zero).hom.hom targetClass = targetPoint :=
+    class_coordinate L 1 L_d_zero targetPoint target_cycle
+  have hu : eL.hom.hom targetPoint = (1 : Q) := by
+    have h := ConcreteCategory.congr_hom eL.inv_hom_id (1 : Q)
+    change eL.hom.hom targetPoint = (1 : Q) at h
+    exact h
   change eL.hom.hom ((zeroDifferentialHomologyIso L 1 L_d_zero).hom.hom targetClass) = 1
-  rw [targetClass, class_coordinate]
-  exact ConcreteCategory.congr_hom eL.inv_hom_id (1 : ℚ)
+  exact (congrArg eL.hom.hom hc).trans hu
 
 private lemma H_source_point : H.hom 0 1 sourcePoint = (3 : ℚ) • targetPoint := by
-  rw [H01]
-  change eL.inv.hom (triple.hom (eK.hom.hom sourcePoint)) = (3 : ℚ) • targetPoint
-  have he : eK.hom.hom sourcePoint = 1 := ConcreteCategory.congr_hom eK.inv_hom_id (1 : ℚ)
-  rw [he]
-  change eL.inv.hom ((3 : ℚ) • (1 : ℚ)) = (3 : ℚ) • eL.inv.hom (1 : ℚ)
-  exact eL.inv.hom.map_smul 3 1
+  have hm : H.hom 0 1 sourcePoint =
+      eL.inv.hom (triple.hom (eK.hom.hom sourcePoint)) :=
+    ConcreteCategory.congr_hom H01 sourcePoint
+  have he : eK.hom.hom sourcePoint = (1 : Q) := by
+    have h := ConcreteCategory.congr_hom eK.inv_hom_id (1 : Q)
+    change eK.hom.hom sourcePoint = (1 : Q) at h
+    exact h
+  have ht : triple.hom (1 : Q) = (3 : ℚ) • (1 : Q) := rfl
+  calc
+    H.hom 0 1 sourcePoint = eL.inv.hom (triple.hom (eK.hom.hom sourcePoint)) := hm
+    _ = eL.inv.hom (triple.hom (1 : Q)) :=
+      congrArg (fun z : Q => eL.inv.hom (triple.hom z)) he
+    _ = eL.inv.hom ((3 : ℚ) • (1 : Q)) := congrArg eL.inv.hom ht
+    _ = (3 : ℚ) • eL.inv.hom (1 : Q) := eL.inv.hom.map_smul (3 : ℚ) (1 : Q)
+    _ = (3 : ℚ) • targetPoint := rfl
 
 private lemma actual_degree_map : H.homologyDegreeMap (show down.Rel 1 0 from rfl)
     sourceClass = (3 : ℚ) • targetClass := by
-  have h := H.homologyDegreeMap_moduleCatCycleClass
+  have h := H.homologyDegreeMap_moduleCatCycleClass (i := 0) (j := 1)
     (show down.Rel 1 0 from rfl) sourcePoint source_cycle
   change H.homologyDegreeMap (show down.Rel 1 0 from rfl) sourceClass =
     moduleCatCycleClass L 1 (H.hom 0 1 sourcePoint) _ at h
   rw [H_source_point] at h
-  exact h.trans (moduleCatCycleClass_smul L 1 3 targetPoint target_cycle)
+  exact h.trans (moduleCatCycleClass_smul L 1 (3 : ℚ) targetPoint target_cycle)
 
 /-- Both independently constructed unit classes are nonzero in their native homology. -/
 example : sourceDecoder.hom sourceClass = 1 ∧ targetDecoder.hom targetClass = 1 ∧
@@ -1080,11 +1252,11 @@ example : sourceDecoder.hom sourceClass = 1 ∧ targetDecoder.hom targetClass = 
   refine ⟨source_value, target_value, ?_, ?_⟩
   · intro h
     have hv := source_value
-    rw [h, map_zero] at hv
+    rw [h, sourceDecoder.hom.map_zero] at hv
     exact zero_ne_one hv
   · intro h
     have hv := target_value
-    rw [h, map_zero] at hv
+    rw [h, targetDecoder.hom.map_zero] at hv
     exact zero_ne_one hv
 
 /-- The public concrete homotopy class formula computes the nonzero degree map as three. -/
@@ -1093,16 +1265,21 @@ example : targetDecoder.hom
       H.homologyDegreeMap (show down.Rel 1 0 from rfl) sourceClass ≠ 0 := by
   have hv : targetDecoder.hom
       (H.homologyDegreeMap (show down.Rel 1 0 from rfl) sourceClass) = 3 := by
-    rw [actual_degree_map, map_smul, target_value]
-    rfl
+    rw [actual_degree_map]
+    calc
+      targetDecoder.hom ((3 : ℚ) • targetClass) =
+          (3 : ℚ) • targetDecoder.hom targetClass :=
+        targetDecoder.hom.map_smul (3 : ℚ) targetClass
+      _ = (3 : ℚ) • (1 : Q) := congrArg (fun z : Q => (3 : ℚ) • z) target_value
+      _ = 3 := by norm_num
   refine ⟨hv, ?_⟩
   intro h
-  rw [h, map_zero] at hv
+  rw [h, targetDecoder.hom.map_zero] at hv
   exact (by norm_num : (0 : ℚ) ≠ 3) hv
 
 /-- The all-index component-cycle theorem also covers an off-relation zero component. -/
 example : H.hom 0 0 sourcePoint = 0 ∧ (L.sc 0).g (H.hom 0 0 sourcePoint) = 0 := by
-  refine ⟨?_, H.moduleCat_component_cycle sourcePoint source_cycle⟩
+  refine ⟨?_, H.moduleCat_component_cycle (i := 0) (j := 0) sourcePoint source_cycle⟩
   rw [H.zero 0 0 (by simp), ModuleCat.hom_zero, LinearMap.zero_apply]
 
 end SplitComplexReviewClients.ConcreteHomotopyDegree
