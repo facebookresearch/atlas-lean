@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Logics.RepeatingValues
-meta import Mathlib.Tactic.Linter.Style -- shake: keep
 
 namespace Cslib.Logic.LRV.Tests
 

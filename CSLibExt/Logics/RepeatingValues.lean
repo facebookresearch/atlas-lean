@@ -17,11 +17,13 @@ A finite or infinite word assigns Boolean values and data values at every positi
 Besides propositional temporal operators, LRV has signed-offset equality tests and
 strictly future or past data obligations with a formula at the witnessing position.
 For games the environment moves first in each round, and the system sees that move.
+The data domain `D` is a parameter here. The source fixes an infinite domain, so its
+satisfiability and game problems are the cases with `D` infinite (for example, `ℕ`).
 
 The grammar, satisfaction clauses, and games are from Figueira, Majumdar, and Praveen,
 [*Playing with Repetitions in Data Words Using Energy Games*](https://arxiv.org/abs/1802.07435v7),
-§§2–3 and Table 1. Positions here are zero-based. This file does not prove the paper's
-decidability or undecidability theorems.
+§§2–3 and Table 1; the single-sided restriction is from §5. Positions are zero-based.
+The decidability and undecidability theorems are outside the scope of these definitions.
 -/
 
 @[expose] public section
@@ -278,7 +280,8 @@ def Formula.AllData (P : X → Prop) : Formula B X → Prop
   | .neg p | .next p | .prev p => p.AllData P
   | .conj p q | .until p q | .since p q => p.AllData P ∧ q.AllData P
 
-/-- Only the system's data variables occur; environment Boolean variables are still allowed. -/
+/-- The single-sided restriction of Figueira, Majumdar, and Praveen (§5) allows only the system's
+ data variables. Environment Boolean variables are still allowed. -/
 def Formula.SingleSided {E S : Type*} (p : Formula B (Sum E S)) : Prop :=
   p.AllData fun x => match x with
     | .inl _ => False
@@ -340,7 +343,8 @@ theorem play_sys_data (e : EnvStrategy BE BS XE XS D) (s : SysStrategy BE BS XE 
   rfl
 
 /-- A system strategy wins if its induced infinite play satisfies the formula at the initial
-position for every environment strategy. -/
+position for every environment strategy. The source considers this condition over infinite
+`D`; the definition also admits finite data domains. -/
 def Wins (p : Formula (Sum BE BS) (Sum XE XS)) (s : SysStrategy BE BS XE XS D) : Prop :=
   ∀ e : EnvStrategy BE BS XE XS D, p.Satisfies (.infinite (play e s)) 0
 
@@ -349,7 +353,8 @@ theorem wins_iff {p : Formula (Sum BE BS) (Sum XE XS)} {s : SysStrategy BE BS XE
     Wins p s ↔ ∀ e : EnvStrategy BE BS XE XS D, p.Satisfies (.infinite (play e s)) 0 := by
   simp only [Wins]
 
-/-- The winning-strategy existence problem asks whether some system strategy wins. -/
+/-- Some system strategy wins over `D`. The winning-strategy existence problem of Figueira,
+Majumdar, and Praveen (§3) is the case where `D` is infinite, such as `ℕ`. -/
 def HasWinningStrategy (D : Type w) (p : Formula (Sum BE BS) (Sum XE XS)) : Prop :=
   ∃ s : SysStrategy BE BS XE XS D, Wins p s
 
