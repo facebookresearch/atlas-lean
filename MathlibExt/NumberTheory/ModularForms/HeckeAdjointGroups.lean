@@ -15,21 +15,22 @@ public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 
 For `M : ℕ`, the group `±Γ(M)` of the `γ ∈ SL(2, ℤ)` with `γ` or `-γ` in the principal congruence
 subgroup `Γ(M)` is Mathlib's `Subgroup.adjoinNegOne` applied to `Γ(M)`; this file adds that it is
-normal, and of finite index for `M ≠ 0`. For an integral matrix `A`,
-`CongruenceSubgroup.conjByIntMatrix A G` is the group of the `δ ∈ SL(2, ℤ)` with `A γ = δ A` for
-some `γ ∈ G`, the part of `A G A⁻¹` in `SL(2, ℤ)`.
+normal, and of finite index for `M ≠ 0`. For `g ∈ GL(2, ℚ)` whose matrix is an integral matrix `A`,
+with image `α` in `GL(2, ℝ)`, Mathlib's `CongruenceSubgroup.conjGL G α⁻¹` is the part of
+`α G α⁻¹` in `SL(2, ℤ)`: `CongruenceSubgroup.mem_conjGL_inv_iff` says that `δ ∈ SL(2, ℤ)` lies in
+it exactly when `A γ = δ A` for some `γ ∈ G`.
 
 For a prime `p` not dividing `N` and an upper triangular integral `A` of determinant `p`, such as
 the representatives `diag(p, 1)` and `!![1, j; 0, p]` of the right cosets of `Γ₀(N)` in
 `Γ₀(N) diag(1, p) Γ₀(N)`:
 
-* `CongruenceSubgroup.exists_Gamma0_mul_eq`, `CongruenceSubgroup.conjByIntMatrix_le_Gamma0`: the
+* `CongruenceSubgroup.exists_Gamma0_mul_eq`, `CongruenceSubgroup.conjGL_inv_le_Gamma0`: the
   conjugate of `Γ₀(N) ⊓ ±Γ(p)` by `A` lies in `Γ₀(N)`;
-* `CongruenceSubgroup.le_conjByIntMatrix`: it contains `Γ₀(N) ⊓ ±Γ(p²)`.
+* `CongruenceSubgroup.le_conjGL_inv`: it contains `Γ₀(N) ⊓ ±Γ(p²)`.
 
-These are the group-theoretic inputs to the self-adjointness of the Hecke operators `T_p`, `p ∤ N`,
-for the Petersson product on cusp forms for `Γ₀(N)` (`CuspForm.petersson_heckeTLin`): the integral
-over a fundamental set of `Γ₀(N)` is computed on the smaller groups and transported by `A`.
+These are the group-theoretic inputs to a proof of the self-adjointness of the Hecke operators
+`T_p`, `p ∤ N`, for the Petersson product on cusp forms for `Γ₀(N)`: the integral over a
+fundamental set of `Γ₀(N)` is computed on the smaller groups and transported by `A`.
 -/
 
 @[expose] public section
@@ -51,43 +52,33 @@ instance (M : ℕ) : ((Gamma M).adjoinNegOne).Normal where
 instance (M : ℕ) [NeZero M] : ((Gamma M).adjoinNegOne).FiniteIndex :=
   Subgroup.finiteIndex_of_le (Gamma M).le_adjoinNegOne
 
--- For an integral matrix `A` and `G ≤ SL(2, ℤ)`, the `δ ∈ SL(2, ℤ)` with `A γ = δ A` for some
--- `γ ∈ G`: the elements of `SL(2, ℤ)` in the conjugate `A G A⁻¹` when `det A ≠ 0`.
-def conjByIntMatrix (A : Matrix (Fin 2) (Fin 2) ℤ) (G : Subgroup SL(2, ℤ)) : Subgroup SL(2, ℤ) where
-  carrier := {δ | ∃ γ ∈ G, A * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * A}
-  mul_mem' := by
-    rintro δ₁ δ₂ ⟨γ₁, h₁, e₁⟩ ⟨γ₂, h₂, e₂⟩
-    refine ⟨γ₁ * γ₂, mul_mem h₁ h₂, ?_⟩
-    simp only [SpecialLinearGroup.coe_mul]
-    rw [← Matrix.mul_assoc, e₁, Matrix.mul_assoc, e₂, Matrix.mul_assoc]
-  one_mem' := ⟨1, one_mem G, by simp⟩
-  inv_mem' := by
-    rintro δ ⟨γ, h, e⟩
-    refine ⟨γ⁻¹, inv_mem h, ?_⟩
-    have hγ : (γ : Matrix (Fin 2) (Fin 2) ℤ) * ((γ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) = 1 :=
-      congrArg Subtype.val (mul_inv_cancel γ)
-    have hδ : ((δ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * (δ : Matrix (Fin 2) (Fin 2) ℤ) = 1 :=
-      congrArg Subtype.val (inv_mul_cancel δ)
-    calc A * ((γ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ)
-        = ((δ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * δ * A *
-            ((γ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) := by
-          rw [hδ, Matrix.one_mul]
-      _ = ((δ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * (A * γ) *
-            ((γ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) := by
-          rw [e]; simp only [Matrix.mul_assoc]
-      _ = ((δ⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) * A := by
-          rw [Matrix.mul_assoc, Matrix.mul_assoc, hγ, Matrix.mul_one]
+-- For `g ∈ GL(2, ℚ)` whose matrix is the integral matrix `A`, `δ ∈ SL(2, ℤ)` lies in
+-- `conjGL G α⁻¹`, `α` the image of `g` in `GL(2, ℝ)`, exactly when `A γ = δ A` for some `γ ∈ G`.
+theorem mem_conjGL_inv_iff {A : Matrix (Fin 2) (Fin 2) ℤ} {g : GL (Fin 2) ℚ}
+    (hg : (g : Matrix (Fin 2) (Fin 2) ℚ) = A.map (Int.cast : ℤ → ℚ)) {G : Subgroup SL(2, ℤ)}
+    {δ : SL(2, ℤ)} :
+    δ ∈ conjGL G (GeneralLinearGroup.map (Rat.castHom ℝ) g)⁻¹ ↔
+      ∃ γ ∈ G, A * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * A := by
+  have hα : ((GeneralLinearGroup.map (Rat.castHom ℝ) g : GL (Fin 2) ℝ) :
+      Matrix (Fin 2) (Fin 2) ℝ) = A.map (Int.castRingHom ℝ) := by
+    ext i k
+    rw [GeneralLinearGroup.map_apply, hg]
+    simp
+  rw [mem_conjGL]
+  refine exists_congr fun γ => and_congr_right fun _ => ?_
+  rw [inv_inv, mul_assoc, eq_inv_mul_iff_mul_eq, Units.ext_iff, Units.val_mul, Units.val_mul, hα]
+  change A.map (Int.castRingHom ℝ) * (γ : Matrix (Fin 2) (Fin 2) ℤ).map (Int.castRingHom ℝ) =
+      (δ : Matrix (Fin 2) (Fin 2) ℤ).map (Int.castRingHom ℝ) * A.map (Int.castRingHom ℝ) ↔ _
+  rw [← Matrix.map_mul, ← Matrix.map_mul]
+  exact (Matrix.map_injective (f := ⇑(Int.castRingHom ℝ)) Int.cast_injective).eq_iff
 
--- Membership in `conjByIntMatrix A G`.
-theorem mem_conjByIntMatrix {A : Matrix (Fin 2) (Fin 2) ℤ} {G : Subgroup SL(2, ℤ)} {δ : SL(2, ℤ)} :
-    δ ∈ conjByIntMatrix A G ↔
-      ∃ γ ∈ G, A * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * A :=
-  Iff.rfl
-
--- `-1 ∈ conjByIntMatrix A G` when `-1 ∈ G`.
-theorem neg_one_mem_conjByIntMatrix {A : Matrix (Fin 2) (Fin 2) ℤ} {G : Subgroup SL(2, ℤ)}
-    (h : (-1 : SL(2, ℤ)) ∈ G) : (-1 : SL(2, ℤ)) ∈ conjByIntMatrix A G :=
-  ⟨-1, h, by simp⟩
+-- `-1 ∈ conjGL G g` when `-1 ∈ G`, as `-1` is central in `GL(2, ℝ)`.
+theorem neg_one_mem_conjGL {G : Subgroup SL(2, ℤ)} (h : (-1 : SL(2, ℤ)) ∈ G)
+    (g : GL (Fin 2) ℝ) : (-1 : SL(2, ℤ)) ∈ conjGL G g := by
+  rw [mem_conjGL]
+  refine ⟨-1, h, ?_⟩
+  have h1 : SpecialLinearGroup.toGL (-1 : SL(2, ℝ)) = -1 := Units.ext (by simp)
+  simp [h1]
 
 variable {N p : ℕ} {A : Matrix (Fin 2) (Fin 2) ℤ}
 
@@ -175,10 +166,14 @@ theorem exists_Gamma0_mul_eq (hA : A 1 0 = 0) (hdet : A.det = p) (hp : p.Prime) 
     rw [← e, neg_neg]
 
 -- The conjugate of `Γ₀(N) ⊓ ±Γ(p)` by an upper triangular integral `A` of determinant `p`, for a
--- prime `p` not dividing `N`, lies in `Γ₀(N)`.
-theorem conjByIntMatrix_le_Gamma0 (hA : A 1 0 = 0) (hdet : A.det = p) (hp : p.Prime)
-    (hpN : ¬ p ∣ N) : conjByIntMatrix A (Gamma0 N ⊓ (Gamma p).adjoinNegOne) ≤ Gamma0 N := by
-  rintro δ ⟨γ, hγ, e⟩
+-- prime `p` not dividing `N`, lies in `Γ₀(N)`; here `g ∈ GL(2, ℚ)` has matrix `A`.
+theorem conjGL_inv_le_Gamma0 {g : GL (Fin 2) ℚ}
+    (hg : (g : Matrix (Fin 2) (Fin 2) ℚ) = A.map (Int.cast : ℤ → ℚ)) (hA : A 1 0 = 0)
+    (hdet : A.det = p) (hp : p.Prime) (hpN : ¬ p ∣ N) :
+    conjGL (Gamma0 N ⊓ (Gamma p).adjoinNegOne) (GeneralLinearGroup.map (Rat.castHom ℝ) g)⁻¹ ≤
+      Gamma0 N := by
+  intro δ hδ
+  obtain ⟨γ, hγ, e⟩ := (mem_conjGL_inv_iff hg).1 hδ
   obtain ⟨δ', hδ', e'⟩ := exists_Gamma0_mul_eq hA hdet hp hpN hγ
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
   suffices h : δ = δ' from h ▸ hδ'
@@ -228,15 +223,19 @@ private theorem exists_mul_eq_of_mem_Gamma (hA : A 1 0 = 0) (hdet : A.det = p) (
   exact Dvd.dvd.mul_left hY10 _
 
 -- (C2) For a prime `p` not dividing `N` and an upper triangular integral `A` of determinant `p`,
--- the conjugate of `Γ₀(N) ⊓ ±Γ(p)` by `A` contains `Γ₀(N) ⊓ ±Γ(p²)`.
-theorem le_conjByIntMatrix (hA : A 1 0 = 0) (hdet : A.det = p) (hp : p.Prime) (hpN : ¬ p ∣ N) :
+-- the conjugate of `Γ₀(N) ⊓ ±Γ(p)` by `A` contains `Γ₀(N) ⊓ ±Γ(p²)`; here `g ∈ GL(2, ℚ)` has
+-- matrix `A`.
+theorem le_conjGL_inv {g : GL (Fin 2) ℚ}
+    (hg : (g : Matrix (Fin 2) (Fin 2) ℚ) = A.map (Int.cast : ℤ → ℚ)) (hA : A 1 0 = 0)
+    (hdet : A.det = p) (hp : p.Prime) (hpN : ¬ p ∣ N) :
     Gamma0 N ⊓ (Gamma (p ^ 2)).adjoinNegOne ≤
-      conjByIntMatrix A (Gamma0 N ⊓ (Gamma p).adjoinNegOne) := by
+      conjGL (Gamma0 N ⊓ (Gamma p).adjoinNegOne)
+        (GeneralLinearGroup.map (Rat.castHom ℝ) g)⁻¹ := by
   rintro δ ⟨h0, h | h⟩
   · obtain ⟨γ, ⟨hγ0, hγ⟩, e⟩ := exists_mul_eq_of_mem_Gamma hA hdet hp hpN h0 h
-    exact ⟨γ, ⟨hγ0, Or.inl hγ⟩, e⟩
+    exact (mem_conjGL_inv_iff hg).2 ⟨γ, ⟨hγ0, Or.inl hγ⟩, e⟩
   · obtain ⟨γ, ⟨hγ0, hγ⟩, e⟩ := exists_mul_eq_of_mem_Gamma hA hdet hp hpN (neg_mem_Gamma0 h0) h
-    refine ⟨-γ, ⟨neg_mem_Gamma0 hγ0, Or.inr (by simpa using hγ)⟩, ?_⟩
+    refine (mem_conjGL_inv_iff hg).2 ⟨-γ, ⟨neg_mem_Gamma0 hγ0, Or.inr (by simpa using hγ)⟩, ?_⟩
     simp only [SpecialLinearGroup.coe_neg, Matrix.mul_neg, Matrix.neg_mul] at e ⊢
     rw [e, neg_neg]
 
