@@ -62,8 +62,9 @@ $\log_k n = 0$, that is, when $n \le 1$ or $k \le 1$. -/
 noncomputable def phraseCountEps (k n : ℕ) : ℝ :=
   2 * (1 + Real.logb k (Real.logb k (k * n))) / Real.logb k n
 
-/-- Weighted count with a cover: if `ws` has pairwise distinct entries and every entry shorter
-than `m` lies in the finite set `S`, then `m · |ws| ≤ |ws.flatten| + ∑_{w ∈ S} (m - |w|)`. -/
+/-- **Distinct words with a cover.** If `ws` is a list of pairwise distinct words and every
+entry shorter than `m` lies in the finite set `S`, then
+`m · |ws| ≤ |ws.flatten| + ∑_{w ∈ S} max(m - |w|, 0)`. -/
 theorem mul_length_le_add_sum_of_cover {A : Type u} {ws : List (List A)}
     (hws : ws.Nodup) (m : ℕ) (S : Finset (List A)) (hS : ∀ w ∈ ws, w.length < m → w ∈ S) :
     m * ws.length ≤ ws.flatten.length + ∑ w ∈ S, (m - w.length) := by
@@ -400,8 +401,9 @@ theorem eventually_one_sub_phraseCountEps_mul_logb_pos {k : ℕ} (hk : 2 ≤ k) 
   have hpos : (0 : ℝ) < 1 - phraseCountEps k n := by linarith
   exact mul_pos hpos hn2
 
-/-- From the counting bound at every `m` (hypothesis `h`) and positivity of
-`(1 - ε_n) log_k n` (hypothesis `hpos`), with `ε_n = phraseCountEps k n`:
+/-- **Phrase-count bound from the counting inequality.** Let `k`, `c` and `n` be natural
+numbers with `m c ≤ n + 2 k ^ m` for every `m` (hypothesis `h`). If
+`(1 - ε_n) log_k n > 0` (hypothesis `hpos`), where `ε_n = phraseCountEps k n`, then
 `c < n / ((1 - ε_n) log_k n)`. -/
 theorem length_lt_div_of_forall_mul_le {k c n : ℕ}
     (h : ∀ m : ℕ, m * c ≤ n + 2 * k ^ m)
