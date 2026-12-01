@@ -14,11 +14,11 @@ public import CSLibExt.Algorithms.Lean.Online.OnlineAudit
 # Tests for the index of classic competitive results
 
 Each `example` that ends in a provider's name restates a declaration listed in
-`CSLibExt/Algorithms/Lean/Online/OnlineAudit.lean` with its hypotheses, so that a provider change
-that adds or changes a hypothesis, a conclusion or a definition breaks this file. Each algorithm is
-also checked on one concrete input: break-even ski rental on a season of five days,
-move-to-front on three requests, greedy matching on the tight example, Next Fit on three items
-and LRU against the optimum on six requests.
+`CSLibExt/Algorithms/Lean/Online/OnlineAudit.lean` with its hypotheses, so the examples check
+that the displayed theorem applications still typecheck and that the listed concrete inputs
+have the stated results. Each algorithm is also checked on one concrete input: break-even ski
+rental on a season of five days, move-to-front on three requests, greedy matching on the tight
+example, Next Fit on three items and LRU against the optimum on six requests.
 -/
 
 set_option autoImplicit false
@@ -251,7 +251,8 @@ example {sizes : List ℝ} {B : ℕ} {a : ℕ → ℕ} (hfeas : FeasibleAssignme
     nextFitBins sizes ≤ 2 * B :=
   nextFit_le_two_mul_of_feasible hfeas
 
--- `1/2, 3/5, 1/2`: every item overflows the open bin, so Next Fit opens three bins
+-- `1/2, 3/5, 1/2`: the first item opens a bin; `3/5` and the last `1/2` each overflow the
+-- open bin (both sums are `11/10`), so Next Fit opens three bins
 example : nextFitBins [1 / 2, 3 / 5, 1 / 2] = 3 := by
   have h1 : ¬ (2 : ℝ)⁻¹ + 3 / 5 ≤ 1 := by norm_num
   have h2 : ¬ (3 / 5 : ℝ) + (2 : ℝ)⁻¹ ≤ 1 := by norm_num
