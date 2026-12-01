@@ -13,15 +13,6 @@ import MathlibExt.Analysis.Convex.StdSimplexWeights
 
 open MathlibExt.GameTheory Convexity LemkeHowsonWanted
 
-/-- The expected payoff against a pure column is the weighted column sum. -/
-theorem bilinPayoff_single_right' {M N : Type*} [Fintype M] [Fintype N]
-    (C : M → N → ℝ) (x : StdSimplex ℝ M) (j : N) :
-    bilinPayoff C x (StdSimplex.single j) = ∑ i, x.weights i * C i j := by
-  classical
-  rw [bilinPayoff_eq_right]
-  simp only [StdSimplex.weights_single, Finsupp.single_apply, ite_mul, one_mul, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-
 /-- The leader's payoff matrix in Conitzer and Sandholm's example: `!![2, 4; 1, 3]`. -/
 noncomputable def leaderA : Fin 2 → Fin 2 → ℝ :=
   fun i j => (![![2, 4], ![1, 3]] i : Fin 2 → ℝ) j
@@ -55,14 +46,14 @@ example : IsGreatest (commitmentPayoffs leaderA followerB) (7 / 2 : ℝ) := by
         norm_num [halfMix_weights_apply, followerB_apply]
       · rw [Fin.sum_univ_two, Fin.sum_univ_two]
         norm_num [halfMix_weights_apply, followerB_apply]
-    · rw [bilinPayoff_single_right', Fin.sum_univ_two]
+    · rw [bilinPayoff_single_right, Fin.sum_univ_two]
       norm_num [halfMix_weights_apply, leaderA_apply]
   · rintro v ⟨x, j, hj, hv⟩
     have hsum := x.total_fin_two
     have h0 : 0 ≤ x.weights 0 := x.weights_nonneg 0
     have h1 : 0 ≤ x.weights 1 := x.weights_nonneg 1
     simp only [bestResponses₂, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-    rw [bilinPayoff_single_right', Fin.sum_univ_two] at hv
+    rw [bilinPayoff_single_right, Fin.sum_univ_two] at hv
     fin_cases j
     · have hle := hj 1
       rw [Fin.sum_univ_two, Fin.sum_univ_two] at hle
@@ -82,7 +73,7 @@ example (A B : Fin 1 → Fin 1 → ℝ) : commitmentPayoffs A B = {A 0 0} := by
   constructor
   · rintro ⟨x, j, -, hv⟩
     have hj : j = 0 := Subsingleton.elim j 0
-    rw [bilinPayoff_single_right'] at hv
+    rw [bilinPayoff_single_right] at hv
     simp only [Set.mem_singleton_iff]
     rw [← hv]
     simp [Finset.univ_unique, hj]
@@ -93,11 +84,11 @@ example (A B : Fin 1 → Fin 1 → ℝ) : commitmentPayoffs A B = {A 0 0} := by
       intro j'
       have : j' = 0 := Subsingleton.elim j' 0
       simp [this]
-    · rw [bilinPayoff_single_right']
+    · rw [bilinPayoff_single_right]
       simp [Finset.univ_unique, hv]
 
 /-- In the constant `2 × 2` game where the leader always gets `1`, the optimistic commitment
-value `1` is attained and bounds every Nash payoff (the theorem applied at a fixed type). -/
+value is attained and bounds every Nash payoff (the theorem applied at a fixed type). -/
 example : ∃ v, IsGreatest (commitmentPayoffs (fun _ _ => (1 : ℝ) : Fin 2 → Fin 2 → ℝ) (fun _ _ => 0)) v ∧
     ∀ x y, IsBimatrixNash (fun _ _ => (1 : ℝ) : Fin 2 → Fin 2 → ℝ) (fun _ _ => 0) x y →
       bilinPayoff (fun _ _ => (1 : ℝ) : Fin 2 → Fin 2 → ℝ) x y ≤ v :=

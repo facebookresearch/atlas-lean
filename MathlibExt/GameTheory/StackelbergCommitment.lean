@@ -67,8 +67,8 @@ private theorem isClosed_bestResponse_preimage {M N : Type*} [Fintype M] [Fintyp
   rw [heq]
   exact isClosed_iInter fun j' => isClosed_le (continuous_colPayoff B j') (continuous_colPayoff B j)
 
-/-- Helper: the expected payoff against a pure column is the pure-column payoff. -/
-private theorem bilinPayoff_single_right {M N : Type*} [Fintype M] [Fintype N]
+/-- The expected payoff against a pure column is the pure-column payoff. -/
+public theorem bilinPayoff_single_right {M N : Type*} [Fintype M] [Fintype N]
     (C : M → N → ℝ) (x : StdSimplex ℝ M) (j : N) :
     bilinPayoff C x (StdSimplex.single j) = ∑ i, x.weights i * C i j := by
   classical
