@@ -120,7 +120,7 @@ theorem eq_of_kroneckerSym_eq_one_of_le_oesterleU {D : ℤ}
     simp only [m']
     split_ifs with h0
     · rw [h0]; exact ⟨by norm_num, by rw [pow_zero]; linarith⟩
-    · obtain ⟨-, h2, h3, -⟩ := oesterleM_spec (Nat.pos_of_ne_zero h0)
+    · obtain ⟨-, h2, h3, -⟩ := oesterleM_spec h
       exact ⟨h2, (h3 d hd).2⟩
   -- the coefficients `ν`
   have hfund : IsFundamentalDiscriminant D := hD.2
