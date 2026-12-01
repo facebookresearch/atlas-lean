@@ -2,6 +2,8 @@
 
 - [Well-formed instances of CONCURRENT TASK SCHEDULING ON THREE PROCESSORS](well-formed.md)
 - [CONCURRENT TASK SCHEDULING ON THREE PROCESSORS as a decision problem](concurrent-task-scheduling-three-process.md)
+- [CONCURRENT TASK SCHEDULING ON THREE PROCESSORS belongs to NP](concurrent-task-scheduling-three-process-2-2.md)
+- [SAT reduces to CONCURRENT TASK SCHEDULING ON THREE PROCESSORS](sat-dec-poly-many-one-red-concurrent-tas.md)
 - [CONCURRENT TASK SCHEDULING ON THREE PROCESSORS is NP-complete](concurrent-task-scheduling-three-process-2.md)
 - [Chain precedence (resource scheduling)](is-chains.md)
 - [Well-formed instances of TWO-PROCESSOR SCHEDULING WITH CHAINS AND ONE UNIT RESOURCE](well-formed-2.md)
