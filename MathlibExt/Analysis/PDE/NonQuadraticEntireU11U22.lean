@@ -28,7 +28,10 @@ positive. Following Mooney and Savin, take the separated product `u(x₁, x₂) 
 To solve `f f'' = 1`, use the inverse `g` of the primitive of `s ↦ exp (s² / 2)` vanishing
 at zero, and take `f(x) = exp (g(x)² / 2)`. The inverse is defined and smooth on all of `ℝ`
 since the primitive has derivative at least one. The horizontal second derivative of `u`
-is not constant, so `u` is not quadratic.
+is not constant, so `u` is not quadratic. In the published article, Corollary 1 rules out
+a global quadratic bound for any non-quadratic entire solution in the elliptic branch.
+The rate $|x|^2 \log |x|$ along the diagonals is specific to the construction in §4,
+not a claim of the corollary or of the Lean theorem.
 
 ## References
 
@@ -71,13 +74,13 @@ def entireSolutionsQuadratic : Prop :=
 end
 
 /-- **Horizontal second derivative of a separated product.** Only the first factor is
- differentiated. -/
+differentiated. -/
 public lemma d11_mul_separated (f g : ℝ → ℝ) (x : ℝ × ℝ) :
     d11 (fun p => f p.1 * g p.2) x = iteratedDeriv 2 f x.1 * g x.2 :=
   iteratedDeriv_mul_const_field f (g x.2)
 
 /-- **Vertical second derivative of a separated product.** Only the second factor is
- differentiated. -/
+differentiated. -/
 public lemma d22_mul_separated (f g : ℝ → ℝ) (x : ℝ × ℝ) :
     d22 (fun p => f p.1 * g p.2) x = f x.1 * iteratedDeriv 2 g x.2 :=
   iteratedDeriv_const_mul_field (f x.1) g
@@ -201,8 +204,7 @@ private lemma one_lt_profile_one : 1 < profile 1 := by
 
 /-- **Non-quadratic entire solution.** There is a smooth, coordinate-convex, non-quadratic
 entire solution of `u₁₁u₂₂ = 1`; hence the growth condition in AimPL Problem 1.45 cannot be
-removed. Separately, Mooney and Savin's Corollary 1.2 implies that a non-quadratic solution in this
-class cannot satisfy a global quadratic bound on `|u|`.
+removed.
 
 Sources: AimPL: Nonlinear PDEs in real and complex geometry, §1, Problem 1.45 (Xiangwen Zhang),
 https://aimpl.org/nonlinpdegeom/1/; C. Mooney and O. Savin, *Regularity results for the equation
