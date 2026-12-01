@@ -2,7 +2,9 @@
 
 Let $E$ be a Hausdorff locally convex space over $\mathbb K=\mathbb R$ or $\mathbb C$.
 For a continuous seminorm $p$, let $E_p$ be the Banach completion of $E/\ker p$ with its
-induced norm. A map $S:X\to Y$ between Banach spaces is nuclear if
+induced norm. A map $S:X\to Y$ between Banach spaces over $\mathbb K$ is nuclear if there exist
+scalars $\lambda_j\in\mathbb K$, continuous linear functionals $\phi_j\in X'$ with
+the continuous-dual operator norm, and vectors $y_j\in Y$ such that, for every $x\in X$,
 
 $$Sx=\sum_{j\ge0}\lambda_j\phi_j(x)y_j,\qquad
   \sum_j|\lambda_j|<\infty,\quad\|\phi_j\|\le1,\quad\|y_j\|\le1.$$
