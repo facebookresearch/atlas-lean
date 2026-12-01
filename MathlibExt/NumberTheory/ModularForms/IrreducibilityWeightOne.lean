@@ -36,10 +36,10 @@ eigenvalues `a p` (written through the action of `T_p` on `q`-expansions), the s
 `∑_{p ∤ N} |a_p|² p^{-s} ≤ log (1/(s-1)) + C` for `s` near `1`, `s > 1`.
 
 This is (5.1.1) of Deligne–Serre for `k = 1`, deduced there from the analytic properties of the
-Rankin–Selberg series; it is not in Lean.
+Rankin–Selberg series.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, Proposition 5.1 and (5.1.1), pp. 514–515. -/
+7 (1974), 507–530, Proposition 5.1 and (5.1.1), p. 518. -/
 def Rankin511 : Prop :=
   ∀ (N : ℕ) [NeZero N] (ε : DirichletCharacter ℂ N) (f : ModularForm (Gamma1 N) 1),
     (∃ g : CuspForm (Gamma1 N) 1, ⇑g = ⇑f) → f ≠ 0 → ModularForm.HasNebentypus ε f →
@@ -122,7 +122,7 @@ field theory. Either way, with `prime_sums_near_one`,
 replaces Deligne–Serre's use of `ε(-1) = -1`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.7, pp. 526–527; §8.3, p. 525; (5.1.1), p. 515. -/
+7 (1974), 507–530, §8.7, pp. 526–527; §8.3, p. 525; Proposition 5.1 and (5.1.1), p. 518. -/
 theorem not_stable_line_of_weight_one (hCheb : UniformBoundModL.ChebotarevDensity)
     (hR : Rankin511) {N : ℕ} [NeZero N] {ε : DirichletCharacter ℂ N} (f : ModularForm (Gamma1 N) 1)
     (hcusp : ∃ g : CuspForm (Gamma1 N) 1, ⇑g = ⇑f) (hf0 : f ≠ 0)
