@@ -26,10 +26,15 @@ For a complex-valued multiplicative arithmetic function satisfying the same iden
 prime `p` with the square value at `p` and at every positive power of each smaller prime, the
 square value also holds at every power of `p` with exponent at least two.
 
+The value of `f 4` determines the values at powers of two. If `f 4 = 0`, then
+`f (2 ^ r) = 0` for every `r ≥ 2`. Otherwise, `f (2 ^ r) = 2 ^ (2 * r)` for every
+`r ≥ 1`.
+
 ## References
 
 * Poo-Sung Park, *On the Parallelogram Uniqueness of Square Numbers for Multiplicative Functions*,
-  INTEGERS 24 (2024), Article A108, pp. 1–8, Theorem 1, using Table 1 and Theorems 3–6.
+  INTEGERS 24 (2024), Article A108, Theorems 1, 3, and 4. The proof of Theorem 1
+  uses Table 1 and Theorems 3–6.
 * The prime induction reuses `parallelogram_multiplicative_sq_add_one` from
   `ParallelogramSquareUniqueness`, `parallelogram_multiplicative_prime_one_mod_four` from
   `ParallelogramSquareUniquenessParallelogramMultiplicativePrimeOneModFour`, and
