@@ -21,7 +21,7 @@ An Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N q` gives the matrix
   (`ModularForm.AtkinLehnerDatum.exists_alGL_mul_alGL_eq`), so the corresponding slashes compose on
   forms on `Γ₀(N)` (`CuspForm.alSlash_alSlash_eq`);
 * a datum at `q` exists when `q ∣ N` and `q` is prime to `N / q`
-  (`ModularForm.AtkinLehnerDatum.nonempty_of_coprime`);
+  (`ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`);
 * at `q = 1` the slash fixes forms on `Γ₀(N)` (`CuspForm.alSlash_eq_self_of_one`), and at `q = N`
   it is the Fricke operator `CuspForm.fricke` (`CuspForm.alSlash_eq_fricke`).
 
@@ -118,7 +118,7 @@ theorem exists_alGL_mul_alGL_eq [NeZero N] {q₁ q₂ : ℕ} (W₁ : AtkinLehner
   exact congrArg (Matrix.map · (algebraMap ℤ ℝ)) (alProdMat_mul_mat W₁ W₂ W).symm
 
 -- A datum at `q` exists when `q ∣ N` and `q` is prime to `N / q`.
-theorem nonempty_of_coprime {q : ℕ} (hq : q ∣ N) (h : q.Coprime (N / q)) :
+theorem nonempty_of_dvd_of_coprime {q : ℕ} (hq : q ∣ N) (h : q.Coprime (N / q)) :
     Nonempty (AtkinLehnerDatum N q) := by
   obtain ⟨u, v, huv⟩ := Nat.Coprime.isCoprime h
   exact ⟨⟨N / q, (Nat.mul_div_cancel' hq).symm, u, -v, by linear_combination huv⟩⟩
