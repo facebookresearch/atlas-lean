@@ -41,6 +41,7 @@ public import MathlibExt.Combinatorics.Words.FibonacciSwitch
 public import MathlibExt.Combinatorics.Words.SubstitutionImageFrequency
 public import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
 public import MathlibExt.Combinatorics.Words.LetterFrequencyEquivalences
+public import MathlibExt.Combinatorics.Words.FibonacciDeletion
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -219,18 +220,6 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
 
 
 
-/-- **Relative position of the deleted Fibonacci word.** Let $f = abaababaabaab\cdots$ be the
-Fibonacci word, the fixed point of $a \mapsto ab$, $b \mapsto a$. Let $D(f)$ be the word obtained
-from $f$ by deleting its first $b$ and then the first $a$ of the result, and for an infinite
-word $v$ over $\{a, b\}$ let $r_v(n) = p_b(n) - p_a(n)$, where $p_a(n)$ and $p_b(n)$ are the
-positions of the $n$-th $a$ and the $n$-th $b$ in $v$. Then $r_{D(f)}(n) = n + 1$ for every
-$n \ge 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 43
-(`jis-2025-25.1.5-thm-43`). -/
-public theorem_wanted relativePosition_deletion_fibonacciWord (n : ℕ) (hn : 1 ≤ n) :
-    relativePosition (deletion (fun i => !fibInf i)) n = n + 1
 
 /-- **Relative position of iterated deletions of the Fibonacci word.** Let
 $f = abaababaabaab\cdots$ be the Fibonacci word, the fixed point of $a \mapsto ab$,
