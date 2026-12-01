@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
 import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIteration
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
@@ -15,6 +16,12 @@ import Mathlib.Tactic.NormNum
 /-! # Odd polar polynomial iteration checks -/
 
 open Matrix Polynomial
+
+-- Check that a plain import exposes the zero rule, including in an empty dimension.
+example : (0 : Matrix (Fin 0) (Fin 2) ℝ).polarFactor = 0 := Matrix.polarFactor_zero
+
+-- With general dimensions, `simp` needs the public zero rule.
+example (m n : ℕ) : (0 : Matrix (Fin m) (Fin n) ℝ).polarFactor = 0 := by simp
 
 -- The odd polynomial acts on this rectangular row as expected.
 example : oddPolarPolynomialEval (monomial 1 1) (!![1, 2] : Matrix (Fin 1) (Fin 2) ℝ) =
