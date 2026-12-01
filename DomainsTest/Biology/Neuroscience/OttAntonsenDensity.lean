@@ -12,6 +12,7 @@ import Domains.Biology.Neuroscience.OttAntonsenDensity
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 open Complex MeasureTheory WantedExt.Biology.Neuroscience.OttAntonsenWanted
+open Domains.Biology.Neuroscience.OttAntonsenDensity
 
 -- The off-center check distinguishes the conjugate center from the unconjugated one.
 private theorem density_special_values :
@@ -19,11 +20,11 @@ private theorem density_special_values :
     poissonDensity (I / 2) (Real.pi / 2) = (1 / 3 : ℝ) / (2 * Real.pi) := by
   constructor
   · funext θ
-    simp [poissonDensity, poissonKernel_def]
-  · rw [poissonDensity, poissonKernel_def]
+    simp [poissonDensity_eq_div_norm_sq, one_div]
+  · rw [poissonDensity_eq_div_norm_sq]
     push_cast
-    rw [exp_pi_div_two_mul_I]
-    simp only [sub_zero, map_div₀, map_ofNat, conj_I, ← normSq_eq_norm_sq]
+    rw [exp_pi_div_two_mul_I, mul_comm (2 * Real.pi), ← div_div]
+    simp only [← normSq_eq_norm_sq]
     norm_num [Complex.normSq_apply, Complex.div_re, Complex.div_im]
 
 example (θ : ℝ) : 0 < poissonDensity 0 θ := by
