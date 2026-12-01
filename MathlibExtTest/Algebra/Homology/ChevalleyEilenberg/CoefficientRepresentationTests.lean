@@ -240,4 +240,91 @@ example : transportedData.d 1 ≠ differential ℤ Mat 1 := by
   have hbad : (1 : ℤ) = -1 := hpos.symm.trans (hv.trans hneg)
   exact (by decide : (1 : ℤ) ≠ -1) hbad
 
+private abbrev bundledH0 := coefficientHomologyFunctor ℤ Mat 0
+private abbrev bundledCoinvariants := coefficientCoinvariantsFunctor ℤ Mat
+private def bundledTrace : M ⟶ T := LieModuleCat.ofHom traceMap
+
+private def trivialH0Class (a : ℤ) : bundledH0.obj T :=
+  (coefficientComplex ℤ Mat T).isoHomologyι₀.inv
+    ((coefficientComplex ℤ Mat T).pOpcycles 0
+      (exteriorPower.ιMulti ℤ 0 (Fin.elim0 : Fin 0 → Mat) ⊗ₜ[ℤ] a))
+
+private def trivialCoinvariant (a : ℤ) : bundledCoinvariants.obj T :=
+  ULift.up (LieSubmodule.Quotient.mk
+    (N := ⁅(⊤ : LieIdeal ℤ Mat), (⊤ : LieSubmodule ℤ Mat T)⁆) a)
+
+/-- The existing integer coefficient module has an actual zero action submodule. -/
+private lemma trivialRelationsZero :
+    (⁅(⊤ : LieIdeal ℤ Mat), (⊤ : LieSubmodule ℤ Mat T)⁆).toSubmodule = ⊥ := by
+  have h : ⁅(⊤ : LieIdeal ℤ Mat), (⊤ : LieSubmodule ℤ Mat T)⁆ = ⊥ := by
+    apply (LieSubmodule.lie_eq_bot_iff
+      (⊤ : LieSubmodule ℤ Mat T) (⊤ : LieIdeal ℤ Mat)).2
+    intro _ _ _ _
+    rfl
+  exact congrArg LieSubmodule.toSubmodule h
+
+/-- Read the native quotient by this zero action, independently of the tested comparison. -/
+private def readTrivialCoinvariants : bundledCoinvariants.obj T →ₗ[ℤ] ℤ :=
+  ((⁅(⊤ : LieIdeal ℤ Mat), (⊤ : LieSubmodule ℤ Mat T)⁆).toSubmodule.quotEquivOfEqBot
+    trivialRelationsZero).toLinearMap.comp ULift.moduleEquiv.toLinearMap
+
+private lemma readTrivialCoinvariants_mk (a : ℤ) :
+    readTrivialCoinvariants (trivialCoinvariant a) = a := by
+  change (⁅(⊤ : LieIdeal ℤ Mat), (⊤ : LieSubmodule ℤ Mat T)⁆).toSubmodule.quotEquivOfEqBot
+    trivialRelationsZero (LieSubmodule.Quotient.mk
+      (N := ⁅(⊤ : LieIdeal ℤ Mat), (⊤ : LieSubmodule ℤ Mat T)⁆) a) = a
+  exact Submodule.quotEquivOfEqBot_apply_mk _ _ a
+
+private def homologyTraceRoute : bundledH0.obj M ⟶ bundledCoinvariants.obj T :=
+  bundledH0.map bundledTrace ≫ ((coefficientHomologyZeroNatIso ℤ Mat).app T).hom
+
+private def coinvariantTraceRoute : bundledH0.obj M ⟶ bundledCoinvariants.obj T :=
+  ((coefficientHomologyZeroNatIso ℤ Mat).app M).hom ≫ bundledCoinvariants.map bundledTrace
+
+private lemma homologyTraceRoute_class (m : Mat) :
+    homologyTraceRoute.hom (cl m) = trivialCoinvariant (traceMap m) := by
+  have hm : (bundledH0.map bundledTrace).hom (cl m) = trivialH0Class (traceMap m) :=
+    coefficientHomologyMap_zero_class ℤ Mat Mat traceMap m
+  have hq : ((coefficientHomologyZeroNatIso ℤ Mat).app T).hom (trivialH0Class (traceMap m)) =
+      trivialCoinvariant (traceMap m) := coefficientHomologyZeroNatIso_class ℤ Mat T (traceMap m)
+  change ((coefficientHomologyZeroNatIso ℤ Mat).app T).hom
+    ((bundledH0.map bundledTrace).hom (cl m)) = _
+  exact (congrArg ((coefficientHomologyZeroNatIso ℤ Mat).app T).hom hm).trans hq
+
+private lemma coinvariantTraceRoute_class (m : Mat) :
+    coinvariantTraceRoute.hom (cl m) = trivialCoinvariant (traceMap m) := by
+  have hm : ((coefficientHomologyZeroNatIso ℤ Mat).app M).hom (cl m) =
+      ULift.up (LieSubmodule.Quotient.mk
+        (N := ⁅(⊤ : LieIdeal ℤ Mat), (⊤ : LieSubmodule ℤ Mat M)⁆) m) :=
+    coefficientHomologyZeroNatIso_class ℤ Mat M m
+  change (bundledCoinvariants.map bundledTrace).hom
+    (((coefficientHomologyZeroNatIso ℤ Mat).app M).hom (cl m)) = _
+  exact (congrArg (bundledCoinvariants.map bundledTrace).hom hm).trans
+    (coefficientCoinvariantsFunctor_map_mk ℤ Mat bundledTrace m)
+
+private lemma trace_identity_value : traceMap (1 : Mat) = 2 := by
+  change Matrix.trace (1 : Mat) = 2
+  decide
+
+/-- Both bundled naturality routes through the nonidentity trace map read the same nonzero two. -/
+example : homologyTraceRoute = coinvariantTraceRoute ∧
+    readTrivialCoinvariants (homologyTraceRoute.hom (cl (1 : Mat))) = 2 ∧
+    readTrivialCoinvariants (coinvariantTraceRoute.hom (cl (1 : Mat))) = 2 ∧
+    homologyTraceRoute.hom (cl (1 : Mat)) ≠ 0 ∧
+    coinvariantTraceRoute.hom (cl (1 : Mat)) ≠ 0 := by
+  have hl : readTrivialCoinvariants (homologyTraceRoute.hom (cl (1 : Mat))) = 2 := by
+    simpa only [homologyTraceRoute_class, readTrivialCoinvariants_mk] using trace_identity_value
+  have hr : readTrivialCoinvariants (coinvariantTraceRoute.hom (cl (1 : Mat))) = 2 := by
+    simpa only [coinvariantTraceRoute_class, readTrivialCoinvariants_mk] using trace_identity_value
+  refine ⟨?_, hl, hr, ?_, ?_⟩
+  · exact (coefficientHomologyZeroNatIso ℤ Mat).hom.naturality bundledTrace
+  · intro h
+    have hv := hl
+    rw [h, map_zero] at hv
+    exact (by decide : (0 : ℤ) ≠ 2) hv
+  · intro h
+    have hv := hr
+    rw [h, map_zero] at hv
+    exact (by decide : (0 : ℤ) ≠ 2) hv
+
 end MathlibExtTest.CoefficientRepresentation
