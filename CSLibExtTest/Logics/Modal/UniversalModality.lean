@@ -44,7 +44,9 @@ example : ((all (.box (.atom 0)) : Formula ℕ).subst fun _ ↦ (.bot : Formula 
 
 example (p : Formula ℕ) : allBox p ∈ Ku ℕ := Derivable.interaction p
 
-example (p : Formula ℕ) : allFive p ∈ Ku ℕ := Derivable.five p
+example (p : Formula ℕ) : allB p ∈ Ku ℕ := Derivable.b p
+
+example (p : Formula ℕ) : allB p = .imp p (all (some p)) := rfl
 
 example (p : Formula ℕ) : all (.box (.imp p p)) ∈ Ku ℕ :=
   Derivable.necAll (Derivable.nec (Derivable.tautology fun _ h ↦ h))
@@ -70,7 +72,7 @@ example : boxFour (.atom 0 : Formula ℕ) ∉ Ku ℕ := by
 example (p : Formula ℕ) : allK (some p) (.box p) ∈ Ku ℕ := by
   let h := Ku.isNormal ℕ
   have h' : IsNormal (Ku ℕ) := IsNormal.of_variable_axioms (a := 0) (b := 1)
-    (by decide) h.tautology (h.k _ _) (h.ku _ _) (h.t _) (h.four _) (h.five _)
+    (by decide) h.tautology (h.k _ _) (h.ku _ _) (h.t _) (h.four _) (h.b _)
     (h.interaction _) h.mp h.nec h.necAll h.subst
   exact h'.ku (some p) (.box p)
 
