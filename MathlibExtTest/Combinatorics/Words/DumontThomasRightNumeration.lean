@@ -90,3 +90,84 @@ example : ∃ (k : ℕ) (s : ℕ → List Bool × Bool),
   exact ⟨1, s, hs.1, rfl, (heq 1 (by decide)).symm, (heq 0 (by decide)).symm⟩
 
 end MetaMathlibExt.dumontThomas_numeration.Tests
+
+namespace MetaMathlibExt.dumontThomas_numeration_rightPeriodic.Tests
+
+private def phaseSwap (b : Bool) : List Bool := [!b, !b]
+
+attribute [local irreducible] morphExtend morphIterate IsSubstitution
+  IsAdmissibleSequence IsLetterAdmissibleSequence
+
+private theorem swapTwice : morphIterate phaseSwap 2 [false] = [false, false, false, false] := by
+  rw [show (2 : ℕ) = 1 + 1 by rfl, morphIterate_succ_right, morphExtend_singleton,
+    show (1 : ℕ) = 0 + 1 by rfl, morphIterate_succ_right, morphIterate_zero]
+  change morphExtend phaseSwap ([true] ++ [true]) = _
+  rw [morphExtend_append]
+  simp [morphExtend_singleton, phaseSwap]
+
+private theorem phase_nil (k : ℕ) : morphIterate phaseSwap k [] = [] := by
+  induction k with
+  | zero => exact morphIterate_zero phaseSwap _
+  | succ k ih => rw [morphIterate_succ, ih, morphExtend_nil]
+
+-- The first letter changes at one step, so the two-step fixture is not a fixed point.
+example : morphIterate phaseSwap 1 [false] ≠ [false, false] := by
+  rw [show (1 : ℕ) = 0 + 1 by rfl, morphIterate_succ_right, morphIterate_zero,
+    morphExtend_singleton]
+  decide
+
+private theorem grows : Filter.Tendsto (fun k => (morphIterate phaseSwap k [false]).length)
+    Filter.atTop Filter.atTop := by
+  refine Filter.tendsto_atTop_atTop.mpr fun m => ⟨m, fun k hk => ?_⟩
+  have htwo : ∀ b, (phaseSwap b).length = 2 := fun _ => rfl
+  rw [morphIterate_length_of_uniform htwo]
+  simpa only [List.length_singleton, Nat.mul_one] using hk.trans Nat.lt_two_pow_self.le
+
+private theorem twoPeriodic (n i : ℕ)
+    (hi : i < (morphIterate phaseSwap 2 ((List.range n).map fun _ => false)).length) :
+    (morphIterate phaseSwap 2 ((List.range n).map fun _ => false))[i] = false := by
+  have h (m : ℕ) : ∀ b ∈ morphIterate phaseSwap 2 (List.replicate m false), b = false := by
+    induction m with
+    | zero => simp [phase_nil]
+    | succ m ih =>
+      rw [List.replicate_succ, show false :: List.replicate m false =
+        [false] ++ List.replicate m false by rfl, morphIterate_append, swapTwice]
+      intro b hb
+      rcases List.mem_append.mp hb with hl | hr
+      · simpa using hl
+      · exact ih b hr
+  have he : ((List.range n).map fun _ => false) = List.replicate n false := by simp
+  apply h n
+  rw [← he]
+  exact List.getElem_mem hi
+
+private theorem substitution : IsSubstitution phaseSwap :=
+  IsSubstitution.of_nonempty_images (fun _ => by simp [phaseSwap]) grows
+
+private def periodPath : ℕ → List Bool × Bool
+  | 0 => ([false], false)
+  | _ + 1 => ([], true)
+
+private theorem periodPath_admissible :
+    IsLetterAdmissibleSequence phaseSwap false periodPath 1 := by
+  apply IsLetterAdmissibleSequence.of_top_prefix
+  · apply IsAdmissibleSequence.of_prefixes
+    intro i hi
+    obtain rfl : i = 0 := by omega
+    exact ⟨[], rfl⟩
+  · exact ⟨[true], rfl⟩
+
+-- The leading single word is empty but the top period is not. The normalized depth is 2.
+example : ∃ k s, IsLetterAdmissibleSequence phaseSwap false s (k - 1) ∧
+    k = 2 ∧ s 1 = ([], true) ∧ s 0 = ([false], false) := by
+  obtain ⟨k, s, hs, hu⟩ :=
+    dumontThomas_numeration_rightPeriodic phaseSwap substitution false grows (fun _ => false)
+      rfl 2 (by decide) twoPeriodic 1 (by decide)
+  have hrep : (List.range 1).map (fun _ => false) =
+      ((List.range 2).reverse.map fun j => morphIterate phaseSwap j (periodPath j).1).flatten := by
+    change [false] = morphIterate phaseSwap 1 [] ++ (morphIterate phaseSwap 0 [false] ++ [])
+    rw [phase_nil, morphIterate_zero, List.nil_append, List.append_nil]
+  obtain ⟨rfl, he⟩ := hu 2 periodPath ⟨dvd_rfl, periodPath_admissible, by decide, hrep⟩
+  exact ⟨2, s, hs.2.1, rfl, (he 1 (by decide)).symm, (he 0 (by decide)).symm⟩
+
+end MetaMathlibExt.dumontThomas_numeration_rightPeriodic.Tests
