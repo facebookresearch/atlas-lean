@@ -52,8 +52,9 @@ def Statement : Prop :=
       ContainsCompleteTripartite1LL A ell
 
 /--
-Resolved true: Sárközy proved the complete-tripartite conclusion, in fact with part size growing
-on the order of log n / log log n. Source: Gábor N. Sárközy, Complete tripartite subgraphs in
+Resolved true: this follows from Sárközy's Theorem 1, which is stronger: for all large `n` it gives
+parts of size `⌊c log n / log log n⌋`, for an absolute `c > 0`, where this statement fixes `ℓ`.
+That growing size is not proved here. Source: Gábor N. Sárközy, Complete tripartite subgraphs in
 the coprime graph of integers, Discrete Mathematics 202 (1999), 227–238,
 https://doi.org/10.1016/S0012-365X(98)00359-8; T. F. Bloom, Erdős Problem #883,
 erdosproblems.com, https://www.erdosproblems.com/883. Moved from
