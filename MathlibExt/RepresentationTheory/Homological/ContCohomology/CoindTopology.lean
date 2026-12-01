@@ -38,9 +38,9 @@ variable {k : Type u} {G : Type v} [Ring k] [TopologicalSpace k] [Group G] [Topo
 
 namespace TopRep
 
-/-- If `G` is locally compact and the action map `G × X → X` of a topological representation `X`
-is jointly continuous, then the action map `G × C(G, X) → C(G, X)` of `X.coind₁`,
-`(g, F) ↦ (x ↦ g • F (g⁻¹ * x))`, is jointly continuous. -/
+/-- If `G` is a locally compact topological group and the action map `G × X → X` of a topological
+representation `X` is jointly continuous, then the action map `G × C(G, X) → C(G, X)` of
+`X.coind₁`, `(g, F) ↦ (x ↦ g • F (g⁻¹ * x))`, is jointly continuous. -/
 theorem continuous_coind₁_smul [LocallyCompactSpace G] {X : TopRep k G}
     (h : Continuous fun p : G × X ↦ X.ρ p.1 p.2) :
     Continuous fun p : G × X.coind₁ ↦ X.coind₁.ρ p.1 p.2 := by
@@ -50,7 +50,7 @@ theorem continuous_coind₁_smul [LocallyCompactSpace G] {X : TopRep k G}
       (continuous_fst.snd.prodMk (continuous_fst.fst.inv.mul continuous_snd)))
   exact h.comp this
 
--- Joint continuity of the action passes to every term of the resolution.
+-- For locally compact `G`, joint continuity of the action passes to every term of the resolution.
 theorem continuous_resolutionX_smul [LocallyCompactSpace G] {X : TopRep k G}
     (h : Continuous fun p : G × X ↦ X.ρ p.1 p.2) :
     ∀ n, Continuous fun p : G × resolutionX X n ↦ (resolutionX X n).ρ p.1 p.2

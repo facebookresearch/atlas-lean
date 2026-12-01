@@ -204,10 +204,10 @@ for isolated singularities, the points of a set `S ⊆ Ω` with no accumulation 
 lies in `Ω`, with no singularity on `γ`. Then only finitely many singularities lie inside `γ`, and
 `(2πi)⁻¹ ∫_γ f(z) dz = ∑_{a ∈ S inside γ} Res_{z = a} f(z)`.
 
-Positive orientation is the hypothesis `n(γ, z) = 1` for `z` inside `γ`. For a simple closed
-curve the Jordan curve theorem gives `n(γ, z) = ±1` inside, and the orientation fixes the sign;
-with orientation stated this way the proof does not use simplicity. Connectedness of `Ω`,
-`S ⊆ Ω` and simplicity of `γ` are kept because the source states them; the proof does not use
+Positive orientation is the hypothesis `n(γ, z) = 1` for `z` inside `γ`. For a simple closed curve
+the Jordan curve theorem gives `n(γ, z) = ±1` inside, and the orientation fixes the sign (neither is
+proved here); with orientation stated this way the proof does not use simplicity. Connectedness of
+`Ω`, `S ⊆ Ω` and simplicity of `γ` are kept because the source states them; the proof does not use
 them (see `Complex.two_pi_I_inv_mul_curveIntegral_eq_finsum_residue_of_windingNumber_eq_one`). -/
 public theorem two_pi_I_inv_mul_curveIntegral_eq_finsum_residue {Ω S : Set ℂ} {f : ℂ → ℂ} {x : ℂ}
     (hΩ : IsOpen Ω) (_hΩconn : IsConnected Ω) (_hSΩ : S ⊆ Ω)
