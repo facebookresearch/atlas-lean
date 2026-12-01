@@ -2324,6 +2324,7 @@
   "CSLibExt/Algorithms/Networking/DistanceVector": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Routing protocols"},
   "CSLibExt/Algorithms/Networking/JainFairness": {"to": "ComputerScience/computer-systems", "title": "Congestion control"},
   "CSLibExt/Algorithms/Networking/NetworkCalculusMinPlus": {"to": "ComputerScience/computer-systems", "title": "Network calculus"},
+  "CSLibExt/Algorithms/Numerical/FixedPointFIR": {"to": "InformationTheory/signal-processing", "title": "Fixed-point FIR filters"},
   "CSLibExt/Algorithms/NumericalLinearAlgebra/CommunicationLowerBound": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Communication lower bounds"},
   "CSLibExt/Algorithms/NumericalLinearAlgebra/GMRES": {"to": "LinearAlgebra/matrix-decompositions", "title": "GMRES"},
   "CSLibExt/Algorithms/NumericalLinearAlgebra/LeastSquaresQR": {"to": "LinearAlgebra/matrix-decompositions", "title": "Linear least squares"},
