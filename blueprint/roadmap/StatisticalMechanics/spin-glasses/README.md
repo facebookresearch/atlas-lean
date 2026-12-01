@@ -12,7 +12,7 @@ established the upper bound by Gaussian interpolation.
 
 - [The hierarchical cavity formula for diluted Ising pressure](diluted-ising-cavity-formula.md)
 - [Orthogonally invariant Ising spin glasses](orthogonally-invariant-ising/README.md)
-- [Variational formulas for random perceptrons](random-perceptrons/README.md)
+- [Random perceptrons](random-perceptrons/README.md)
 
 - [Poisson-diluted Ising energy and conditional cavity weights](poisson-diluted-ising-law.md)
 - [Zero-temperature SK Brownian control value](zero-temperature-sk-control-model.md)
