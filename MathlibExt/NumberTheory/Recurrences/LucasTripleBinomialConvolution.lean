@@ -18,7 +18,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.DixonSummation
 import MathlibExt.NumberTheory.Recurrences.LucasAlternatingSquaredBinomialSum
-import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 
 /-!
 # Lucas convolution with triple binomial weights
@@ -38,8 +37,9 @@ and addition argument to the asymmetric Dixon sum with parameters $(n,n,3n)$.
   binary form invariants*, Research in the Mathematical Sciences 6 (2019), Article 26,
   Section 3, Proposition 5 (Dixon's summation). We use its factorial-normalized form
   `dixon_summation_invFact` from `MathlibExt.Combinatorics.DixonSummation`.
-* The reflection argument for the alternating weight follows
-  `lucasU_lucasV_sum_choose_cube_alternating` in
+* The alternating case uses `sum_mul_lucasU_mul_lucasV_of_symm` from
+  `MathlibExt.NumberTheory.Recurrences.LucasAlternatingSquaredBinomialSum`. Its weight reflection
+  follows `lucasU_lucasV_sum_choose_cube_alternating` in
   `MathlibExt.NumberTheory.Recurrences.LucasDixonBinomialSum`.
 * Vladimir V. Kruchinin and Maria Y. Perminova, *Identities and Hadamard Product of the Generalized
   Fibonacci, Lucas, Catalan, and Harmonic Numbers*, Journal of Integer Sequences 28 (2025),
@@ -165,7 +165,6 @@ private theorem tripleDixonWeight_sum (n : ℕ) :
   unfold tripleDixonWeight
   exact_mod_cast hq
 
-open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted (two_mul_lucasU_add) in
 set_option backward.proofsInPublic true in
 /-- **Alternating triple-binomial convolution of U and V.** Let $p$ be an integer and let $U$ and
 $V$ be the Lucas sequences $U(p, -1)$ and $V(p, -1)$, so that $U_0 = 0$, $U_1 = 1$, $V_0 = 2$,
@@ -194,26 +193,15 @@ public theorem lucasU_lucasV_sum_choose_triple_alternating (p : ℤ) (n : ℕ) :
       rw [show 2 * n + (2 * n - k) = 4 * n - k by omega, Nat.choose_symm (by omega)]
     simp only [a, tripleDixonWeight, hs, h₁, h₂, Nat.choose_symm hk]
     ac_rfl
-  have hrefl :
-      ∑ k ∈ range (2 * n + 1), a k * lucasV P k * lucasU P (2 * n - k) =
-        ∑ k ∈ range (2 * n + 1), a k * lucasU P k * lucasV P (2 * n - k) := by
-    rw [← sum_range_reflect]
-    refine sum_congr rfl fun k hk => ?_
-    have hkn := mem_range_succ_iff.mp hk
-    rw [Nat.add_sub_cancel, Nat.sub_sub_self hkn, hsymm k hkn]
-    ac_rfl
   change (∑ k ∈ range (2 * n + 1), a k * lucasU P k * lucasV P (2 * n - k)) = _
-  apply mul_left_cancel₀ (two_ne_zero (α := ℤ))
   calc
-    _ = ∑ k ∈ range (2 * n + 1), a k *
-          (lucasU P k * lucasV P (2 * n - k) + lucasV P k * lucasU P (2 * n - k)) := by
-      rw [two_mul]
-      simp only [mul_add, ← mul_assoc, sum_add_distrib, hrefl]
-    _ = ∑ k ∈ range (2 * n + 1), a k * (2 * lucasU P (2 * n)) := by
+    _ = ∑ k ∈ range (2 * n + 1), a k * lucasU P (2 * n - k) * lucasV P k := by
+      rw [← sum_range_reflect]
       refine sum_congr rfl fun k hk => ?_
-      rw [← two_mul_lucasU_add, Nat.add_sub_cancel' (mem_range_succ_iff.mp hk)]
-    _ = _ := by
-      rw [← sum_mul, show ∑ k ∈ range (2 * n + 1), a k = _ from tripleDixonWeight_sum n]
-      ac_rfl
+      have hkn := mem_range_succ_iff.mp hk
+      rw [Nat.add_sub_cancel, Nat.sub_sub_self hkn, hsymm k hkn]
+    _ = (∑ k ∈ range (2 * n + 1), a k) * lucasU P (2 * n) :=
+      sum_mul_lucasU_mul_lucasV_of_symm P (2 * n) a hsymm
+    _ = _ := by rw [show ∑ k ∈ range (2 * n + 1), a k = _ from tripleDixonWeight_sum n]
 
 end MetaMathlibExt
