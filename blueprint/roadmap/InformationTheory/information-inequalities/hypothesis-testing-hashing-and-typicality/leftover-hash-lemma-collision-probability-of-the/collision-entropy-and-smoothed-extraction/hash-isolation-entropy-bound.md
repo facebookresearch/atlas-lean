@@ -22,11 +22,11 @@ The following forms for an arbitrary hash family are derived here and are not st
 
 ## Depends on
 
-- [Conditional entropy of a finite joint law](../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
+- [Conditional entropy of a finite joint law](../../../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
 
 ## Proof depends on
 
-- [Universal hash family](../../../ComputerScience/data-structures/hashing/universal-hashing/is-universal.md)
+- [Universal hash family](../../../../../ComputerScience/data-structures/hashing/universal-hashing/is-universal.md)
 
 ## Sources
 

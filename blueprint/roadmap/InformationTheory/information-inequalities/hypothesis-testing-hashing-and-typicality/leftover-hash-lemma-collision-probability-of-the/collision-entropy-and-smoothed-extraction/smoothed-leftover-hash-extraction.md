@@ -16,13 +16,13 @@ The following smoothing forms for an arbitrary hash family are derived here and 
 
 ## Depends on
 
-- [Conditional entropy of a finite joint law](../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Conditional entropy of a finite joint law](../../../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/finite-conditional-entropy.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
-- [Leftover hash lemma with side information](../../../ComputerScience/cryptography/randomness-extraction/leftover-hash-lemma-with-side-information.md)
-- [Universal hash family](../../../ComputerScience/data-structures/hashing/universal-hashing/is-universal.md)
+- [Leftover hash lemma with side information](../../../../../ComputerScience/cryptography/randomness-extraction/leftover-hash-lemma-with-side-information.md)
+- [Universal hash family](../../../../../ComputerScience/data-structures/hashing/universal-hashing/is-universal.md)
 - [Concentration of conditional information in independent samples](concentration-of-conditional-information.md)
 
 ## Sources
