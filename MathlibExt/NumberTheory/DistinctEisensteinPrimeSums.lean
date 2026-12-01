@@ -43,11 +43,14 @@ namespace MathlibExt.NumberTheory.DistinctEisensteinPrimesWanted
 
 open Finset
 
-/-- The primes of `E` in the paper's classification,
-writing `a + bω` as `(a, b)`: type I, `b = 0` and `a` a
+/-- The paper's three types of primes of `E`, writing
+`a + bω` as `(a, b)`: type I, `b = 0` and `a` a
 rational prime `≡ 2 (mod 3)`; type II, `a = 0` and `b` a
 rational prime `≡ 2 (mod 3)`; type III, `a, b > 0` and
-the norm `a² - ab + b²` prime.
+the norm `a² - ab + b²` prime. These types do not cover
+every Eisenstein prime lying in `E`: `2 + 2ω`, an
+associate of the prime `2` (norm `4`), is of none of
+them (not proved here).
 
 Source: Elchin Hasanalizade, "Sums of Distinct
 Eisenstein Primes", INTEGERS 24 (2024), Article A57,
