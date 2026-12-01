@@ -81,34 +81,6 @@ public theorem_wanted exists_twoAdic_oddPart_factorial_limit :
 
 
 /--
-**The unstable translation constant equals $-zw$.** Write $\operatorname{od}(n)$ for the odd part
-of a natural number $n$, $(2^e-1)!!$ for the product of the odd numbers from $1$ to $2^e-1$,
-$\operatorname{uns}(e,d) = \lfloor \operatorname{od}((2^e)!)/2^{e+1} \rfloor \bmod 2^d$ and
-$\operatorname{stab}(e+1,d) = \lfloor \operatorname{od}((2^{e+d})!)/2^{e+1} \rfloor \bmod 2^d$.
-Let $K$, $z$ and $w$ be $2$-adic integers such that, with congruences in $\mathbb{Z}_2$,
-$\operatorname{uns}(e,d) + K \equiv \operatorname{stab}(e+1,d) \pmod{2^d}$ for all natural
-numbers $d < e$, $z \equiv \operatorname{od}((2^{e-1})!) \pmod{2^e}$ for all $e \ge 3$, and
-$w \equiv \lfloor ((2^e-1)!! - 1)/2^e \rfloor \pmod{2^{e-1}}$ for all $e \ge 3$. Then $K = -zw$.
-
-The three hypotheses are the defining properties of $K$ (Theorem 1), $z$ (Corollary 8) and $w$
-(the definition after Corollary 10).
-
-Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-Sequences 29 (2026), Article 26.3.1, Theorem 14.
--/
-public theorem_wanted unstable_translation_eq_neg_product
-    (K z w : ℤ_[2])
-    (hK : ∀ d e : ℕ, d < e →
-      (2 : ℤ_[2]) ^ d ∣ (unstableBits e d : ℤ_[2]) + K - (stableBits (e + 1) d : ℤ_[2]))
-    (hz : ∀ e : ℕ, 3 ≤ e →
-      (2 : ℤ_[2]) ^ e ∣ z - (oddPart (Nat.factorial (2 ^ (e - 1))) : ℤ_[2]))
-    (hw : ∀ e : ℕ, 3 ≤ e →
-      (2 : ℤ_[2]) ^ (e - 1) ∣ w -
-        (↑(((oddDoubleFactorial e : ℤ) - 1) / (2 : ℤ) ^ e) : ℤ_[2])) :
-    K = -z * w
-
-
-/--
 **Powers of shifted products over the odd numbers below $2^e$.** For all integers $A$ and $B$ and
 all natural numbers $j$ and $e$ with $e \ge 2$, let $S_e$ be the set of odd integers $i$ with
 $1 \le i < 2^e$. Then
