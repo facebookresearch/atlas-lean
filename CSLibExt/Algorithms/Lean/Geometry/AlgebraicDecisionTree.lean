@@ -19,8 +19,10 @@ import Mathlib.Tactic.SplitIfs
 Each test evaluates a polynomial directly on the real input. Unlike an algebraic computation
 tree, this model has no separate arithmetic nodes or saved intermediate values.
 
-See D. M. Mount, *CMSC 754: Computational Geometry*, Spring 2020, Lecture 3,
-“Lower Bound (Optional),” pp. 20–21.
+See D. G. Kirkpatrick and R. Seidel, “The ultimate planar convex hull algorithm?”,
+*SIAM Journal on Computing* 15(1) (1986), 287–299, §5, p. 295,
+<https://doi.org/10.1137/0215021>, and D. M. Mount, *CMSC 754: Computational Geometry*,
+Spring 2020, Lecture 3, “Lower Bound (Optional),” pp. 20–21.
 -/
 
 namespace Cslib.Algorithms.Lean.Geometry
