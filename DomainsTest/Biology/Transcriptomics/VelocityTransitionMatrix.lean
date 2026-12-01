@@ -86,7 +86,7 @@ example (c : Matrix (Fin 3) (Fin 3) ℝ) (σ : ℝ) : velocityKernel path c σ 0
   velocityKernel_eq_one c σ path_neighbours_zero
 
 /-- Hence every transition matrix on the path moves the end cell `0` to `1` with probability
-`1`, as the row sums to `1` and has support `{1}`. -/
+`1`: so do its velocity and similarity kernels. -/
 example (x v : Fin 3 → Fin 2 → ℝ) (σ lam : ℝ) : transitionMatrix x v path σ lam 0 1 = 1 := by
   rw [transitionMatrix_apply, velocityKernel_eq_one _ σ path_neighbours_zero,
     similarityKernel_apply, Fin.sum_univ_three]
@@ -118,7 +118,7 @@ example : (1 : ℝ) / 2 <
 /-- As `σ → 0⁺` the middle cell's velocity probabilities become uniform on its two neighbours. -/
 example (c : Matrix (Fin 3) (Fin 3) ℝ) :
     Tendsto (fun σ => velocityKernel path c σ 1 2) (𝓝[>] 0) (𝓝 (1 / 2)) := by
-  have h := tendsto_velocityKernel_nhdsGT_zero c (show 0 < path 1 2 by simp [path])
+  have h := (velocityKernel_monotone_and_limits c (show 0 < path 1 2 by simp [path])).2.2.2.2
   rwa [path_card_one, Nat.cast_ofNat, ← one_div] at h
 
 /-- As `σ → ∞` the middle cell, with correlation `0` towards `0` and `1` towards `2`, moves to

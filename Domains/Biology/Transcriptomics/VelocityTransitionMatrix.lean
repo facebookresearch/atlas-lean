@@ -393,14 +393,13 @@ theorem velocityKernel_eq_one (c : Matrix ι ι ℝ) (σ : ℝ) {i j : ι}
   have hij : 0 < A i j := by simpa using h.ge (mem_singleton_self j)
   rw [velocityKernel_apply, ite_eq_left hij, h, sum_singleton, div_self (Real.exp_pos _).ne']
 
-theorem tendsto_velocityKernel_nhdsGT_zero (c : Matrix ι ι ℝ) {i j : ι} (hij : 0 < A i j) :
-    Tendsto (fun σ => velocityKernel A c σ i j) (𝓝[>] 0) (𝓝 (#{l | 0 < A i l} : ℝ)⁻¹) := by
+theorem tendsto_velocityKernel_nhds_zero (c : Matrix ι ι ℝ) {i j : ι} (hij : 0 < A i j) :
+    Tendsto (fun σ => velocityKernel A c σ i j) (𝓝 0) (𝓝 (#{l | 0 < A i l} : ℝ)⁻¹) := by
   have hcont : Continuous fun σ : ℝ =>
       Real.exp (σ * c i j) / ∑ l with 0 < A i l, Real.exp (σ * c i l) :=
     (by fun_prop : Continuous fun σ : ℝ => Real.exp (σ * c i j)).div (by fun_prop)
       fun σ => (sum_exp_pos hij c σ).ne'
   simp_rw [velocityKernel_apply, ite_eq_left hij]
-  refine tendsto_nhdsWithin_of_tendsto_nhds ?_
   convert hcont.tendsto 0 using 2
   simp
 
@@ -496,7 +495,8 @@ theorem velocityKernel_monotone_and_limits (c : Matrix ι ι ℝ) {i j : ι} (hi
     Tendsto (fun σ => velocityKernel A c σ i j) (𝓝[>] 0) (𝓝 (#{l | 0 < A i l} : ℝ)⁻¹) :=
   ⟨fun _ hσ h2 => velocityKernel_strictMono c hσ hij h2, fun h σ => velocityKernel_eq_one c σ h,
     fun ⟨_, hil, hlt⟩ => tendsto_velocityKernel_atTop_of_lt c hij hil hlt,
-    tendsto_velocityKernel_atTop_of_max c hij, tendsto_velocityKernel_nhdsGT_zero c hij⟩
+    tendsto_velocityKernel_atTop_of_max c hij,
+    (tendsto_velocityKernel_nhds_zero c hij).mono_left nhdsWithin_le_nhds⟩
 
 end Velocity
 
