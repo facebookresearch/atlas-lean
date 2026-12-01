@@ -18,6 +18,8 @@ import Mathlib.Tactic.Ring
 This file gives closed forms for $\sum_{j=1}^{n} m^j V^{(r,s)}_j(x, y)$ over a field, for natural
 numbers $r \ge 1$, $s$ and $n \ge r - 1$ and field elements $m, x, y$ for which
 $1 - mx - m^{r+1}y \ne 0$. The alternating sum is the case $m = -1$.
+Abbad and Belbachir define the companion family for $1 \le s \le r$ (§1, pp. 1–2);
+Theorem 5's weighted sum formula holds here for every natural number $s$.
 
 The proofs reduce both sums to `sum_rLucasPolynomial`. Scaling the initial values and the
 recurrence gives $m^j V^{(r,s)}_j(x, y) = V^{(r,s)}_j(m x, m^{r+1} y)$, without dividing by $m$.
