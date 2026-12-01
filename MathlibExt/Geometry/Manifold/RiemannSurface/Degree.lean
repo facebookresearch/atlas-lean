@@ -20,9 +20,11 @@ import Mathlib.Topology.LocallyConstant.Basic
 
 For `X`, `Y` with `ChartedSpace ℂ` structures, `f : X → Y` and `y : Y`,
 `RiemannSurface.fiberDegree f y` is the sum of the multiplicities
-`RiemannSurface.multiplicityAt f x` over the fibre `f ⁻¹' {y}` (as a `finsum`, so `0` for an
-infinite fibre). The results below are for one-dimensional complex manifolds
-(`IsManifold 𝓘(ℂ) 1`).
+`RiemannSurface.multiplicityAt f x` over the fibre `f ⁻¹' {y}`, as a `finsum`: it is `0` when
+infinitely many points of the fibre have nonzero multiplicity. An infinite fibre alone does not
+force this (points where `f` is locally constant have multiplicity `0`); under the hypotheses of the
+main results below every fibre is finite. The results below are for one-dimensional complex
+manifolds (`IsManifold 𝓘(ℂ) 1`).
 
 ## Main results
 
@@ -59,7 +61,9 @@ variable {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X]
   {Y : Type*} [TopologicalSpace Y] [ChartedSpace ℂ Y]
 
 /-- The fibre degree of `f : X → Y` over `y`: the sum of the multiplicities of `f` at the points
-of `f ⁻¹' {y}` (`0` if this fibre is infinite). -/
+of `f ⁻¹' {y}`, as a `finsum`, so `0` if infinitely many of these multiplicities are nonzero. If
+the fibre is infinite but only finitely many of its multiplicities are nonzero, the fibre degree is
+the sum of those. -/
 noncomputable def fiberDegree (f : X → Y) (y : Y) : ℕ :=
   ∑ᶠ x ∈ f ⁻¹' {y}, multiplicityAt f x
 
