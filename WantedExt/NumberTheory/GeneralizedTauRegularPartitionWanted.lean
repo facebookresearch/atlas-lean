@@ -196,7 +196,6 @@ public theorem_wanted ramanujanTau_succ_modEq_pentagonal_sum_twentythree (n : â„
       [ZMOD 23]
 
 
-
 /-- **$\tau_{-k}$ and partition convolutions modulo a prime.** Let $l$ be an odd prime, let $k$ be a
 natural number with $2 \le k < l$, let $n$ be a natural number, and write $p(s)$ for the number of
 partitions of $s$. Then
