@@ -5,6 +5,8 @@
 - [Well-formed instances of MAXIMUM K-PLEX](maximum-kplex-well-formed.md)
 - [Feasible instances of MAXIMUM K-PLEX](maximum-kplex-feasible.md)
 - [MAXIMUM K-PLEX as a decision problem](maximum-kplex-dec.md)
+- [MAXIMUM K-PLEX belongs to NP for every fixed positive integer `k`](maximum-kplex-mem-np.md)
+- [SAT reduces to MAXIMUM K-PLEX for every fixed positive integer `k`](sat-dec-poly-many-one-red-maximum-kplex.md)
 - [MAXIMUM K-PLEX is NP-complete for every fixed k ≥ 1](maximum-kplex-np-complete.md)
 - [Instances of s-CLUB](sclub-instance.md)
 - [Well-formed instances of s-CLUB](sclub-well-formed.md)

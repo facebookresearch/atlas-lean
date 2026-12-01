@@ -142,4 +142,58 @@ example :
   tsum_baseAdic_parametric_multisection 4 (by decide) 2 spike
     (hasSum_spikeLower 2).summable (hasSum_spikeUpper 2).summable
 
+private def topWeight (j : ℕ) : ℂ := 3 - 5 * (j : ℂ)
+
+private theorem hasSum_spikeWeightedUpper : HasSum (fun x : ℕ × ℕ =>
+    topWeight x.1 * spike (4 * (x.2 + 1) * 4 ^ x.1)) 1 := by
+  have h : (3 : ℂ) + (-2) = 1 := by norm_num
+  rw [← h]
+  refine ((hasSum_ite_eq ((0, 7) : ℕ × ℕ) (3 : ℂ)).add
+    (hasSum_ite_eq ((1, 1) : ℕ × ℕ) (-2 : ℂ))).congr_fun fun x => ?_
+  simp only [spike, upper_index_eq]
+  by_cases h₀ : x = (0, 7)
+  · subst x
+    norm_num [topWeight]
+  · by_cases h₁ : x = (1, 1)
+    · subst x
+      norm_num [topWeight]
+    · simp [h₀, h₁]
+
+-- The unique lower term contributes 2² = 4; the two upper terms contribute 3 and −2.
+example :
+    (∑' x : ℕ × ℕ, (∑ i : Fin 3, (2 : ℂ) ^ x.1 *
+      spike ((4 * (x.2 + 1) - (i + 1)) * 4 ^ x.1)
+        + topWeight x.1 * spike (4 * (x.2 + 1) * 4 ^ x.1))) = 5 := by
+  have h : (2 : ℂ) ^ 2 + 1 = 5 := by norm_num
+  simpa only [Finset.mul_sum, h] using ((hasSum_spikeRows 2).add hasSum_spikeWeightedUpper).tsum_eq
+
+-- Independently compute the right-hand series: its only nonzero term is at m + 1 = 32.
+example : (∑' m : ℕ, ((2 : ℂ) ^ padicValNat 4 (m + 1) +
+    ∑ j ∈ Finset.range (padicValNat 4 (m + 1)), topWeight j) * spike (m + 1)) = 5 := by
+  refine ((hasSum_ite_eq 31 (5 : ℂ)).congr_fun fun m => ?_).tsum_eq
+  by_cases hm : m = 31
+  · subst m
+    have hval : padicValNat 4 32 = 2 := by
+      rw [Nat.padicValNat_def]
+      exact multiplicity_eq_of_dvd_of_not_dvd (by decide) (by decide)
+    norm_num [spike, hval, topWeight, Finset.sum_range_succ]
+  · have hne : m + 1 ≠ 32 := by omega
+    simp [spike, hm, hne]
+
+-- A coefficient at index 2 has valuation zero, so the upper-weight sum is empty.
+example : (2 : ℂ) ^ padicValNat 4 2 +
+    ∑ j ∈ Finset.range (padicValNat 4 2), topWeight j = 1 := by
+  have hval : padicValNat 4 2 = 0 :=
+    Nat.padicValNat_def.trans (multiplicity_eq_zero_of_not_dvd (by decide))
+  simp [hval]
+
+example :
+    ∑' x : ℕ × ℕ, (∑ i : Fin 3, (2 : ℂ) ^ x.1 *
+      spike ((4 * (x.2 + 1) - (i + 1)) * 4 ^ x.1)
+        + topWeight x.1 * spike (4 * (x.2 + 1) * 4 ^ x.1)) =
+      ∑' m : ℕ, ((2 : ℂ) ^ padicValNat 4 (m + 1) +
+        ∑ j ∈ Finset.range (padicValNat 4 (m + 1)), topWeight j) * spike (m + 1) :=
+  tsum_baseAdic_weighted_multisection 4 (by decide) (fun j => 2 ^ j) topWeight spike
+    (hasSum_spikeLower 2).summable hasSum_spikeWeightedUpper.summable
+
 end MetaMathlibExt
