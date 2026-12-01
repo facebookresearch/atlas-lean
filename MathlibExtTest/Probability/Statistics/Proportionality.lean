@@ -40,7 +40,7 @@ private theorem mean (f : Fin 4 → ℝ) :
 private theorem score (f g : Fin 4 → ℝ) : proportionality law f g =
     2 * (law[f * g] - law[f] * law[g]) /
       ((law[f ^ 2] - law[f] ^ 2) + (law[g ^ 2] - law[g] ^ 2)) := by
-  rw [proportionality_eq_covariance MemLp.of_discrete MemLp.of_discrete,
+  rw [proportionality_covariance_formula MemLp.of_discrete MemLp.of_discrete,
     covariance_eq_sub MemLp.of_discrete MemLp.of_discrete, variance_eq_sub MemLp.of_discrete,
     variance_eq_sub MemLp.of_discrete]
 
@@ -133,7 +133,7 @@ private theorem off_support :
     proportionality supported f g = 1 ∧ ¬ ∃ c : ℝ, ∀ i, f i - g i = c := by
   dsimp only
   constructor
-  · rw [proportionality_eq_covariance MemLp.of_discrete MemLp.of_discrete,
+  · rw [proportionality_covariance_formula MemLp.of_discrete MemLp.of_discrete,
       covariance_eq_sub MemLp.of_discrete MemLp.of_discrete]
     norm_num [variance_eq_sub MemLp.of_discrete, mean_supported, Pi.pow_apply, Pi.mul_apply,
       Matrix.cons_val]
