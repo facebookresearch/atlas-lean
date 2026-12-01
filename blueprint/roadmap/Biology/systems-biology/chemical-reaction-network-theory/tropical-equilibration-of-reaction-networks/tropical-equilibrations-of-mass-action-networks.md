@@ -8,10 +8,12 @@ $$
 
 **Definition (equilibration).** Reactions $j \ne j'$ are *equilibrated on species $i$* at the exponent vector $\mathbf{a}$ if (i) $\mu_j = \mu_{j'}$; (ii) they act on $i$ with opposite signs, $(\boldsymbol\beta_j - \boldsymbol\alpha_j)_i (\boldsymbol\beta_{j'} - \boldsymbol\alpha_{j'})_i < 0$; and (iii) $\mu_k \ge \mu_j$ for every other reaction $k$ that changes species $i$. A *tropical equilibration* is an $\mathbf{a}$ at which every species is equilibrated.
 
+**Definition (permanence; Definition 3.1 of the source).** The system is *permanent* if there are constants $C_- > 0$ and $C_+ > 0$, renormalization exponents $\mathbf a$ and a time $T_0(\mathbf x(0))$, all independent of $\epsilon$ as $\epsilon \to 0$, such that the renormalized concentrations satisfy $C_- < \bar x_i(t) < C_+$ for all $t > T_0(\mathbf x(0))$ and every $i$.
+
 **Results.**
 1. *(Geometry.)* For each species $i$ let $f_i(\mathbf{a}) = \min_j (\gamma_j + \langle \mathbf{a}, \boldsymbol\alpha_j\rangle)$ over reactions changing $i$. The non-linearity locus of the min-plus polynomial $f_i$ (where the minimum is attained at least twice) is in bijection with the tropical hypersurface of the right-hand side $P_i(\mathbf{x})$; tropical equilibrations are the points of the intersection of these loci over all $i$ at which the two minimizing monomials have opposite signs.
 2. *(Necessity.)* If a tropically truncated system (keeping only dominant monomials in each equation) is permanent, then each of its equations has at least two terms, one production and one degradation term; this is why equilibrated pairs of opposite sign are required.
-3. *(Approximation.)* If the full system is permanent, the solutions $x$ of the full system and $\hat x$ of its complete or two-term tropicalization (each right-hand side replaced by its dominant monomials) from the same initial data satisfy $|x(t) - \hat x(t)| < C_1 \epsilon^{\gamma} e^{bt}$ for some $\gamma > 0$ and constants $C_1, b$.
+3. *(Approximation.)* If the full system is permanent, the solutions $x$ of the full system and $\hat x$ of its complete or two-term tropicalization (each right-hand side replaced by its dominant monomials) from the same initial data satisfy $|x(t) - \hat x(t)| < C_1 \epsilon^{\gamma} e^{bt}$, where $\gamma > 0$ and the constants $C_1, b > 0$ are independent of $\epsilon$, for all sufficiently small $\epsilon$ (Proposition 3.2); for a fixed $\epsilon$ the bound says nothing, its content is the uniformity in $\epsilon$.
 
 ## Proof sketch
 

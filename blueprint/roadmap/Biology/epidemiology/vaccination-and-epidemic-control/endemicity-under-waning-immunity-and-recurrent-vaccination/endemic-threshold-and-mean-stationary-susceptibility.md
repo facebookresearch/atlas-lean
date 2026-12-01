@@ -6,7 +6,7 @@ $$
 R_0 = \int_0^\infty \mathbb{E}[\lambda(a)]\,da < \infty .
 $$
 
-As the population size $N \to \infty$, the age-structured densities $I(t,a)$, $S(t,a)$ of infectious and susceptible individuals converge to the unique weak solution of a McKean–Vlasov/transport PDE system.
+If moreover $\lambda(a) \le \lambda_{\max}$ almost surely for all $a \ge 0$ (the source's Theorem 1), then as the population size $N \to \infty$ the empirical age distributions of infectious and susceptible individuals converge in distribution to densities $I(t,a)$, $S(t,a)$ obtained from the solution of a McKean–Vlasov equation, and these densities solve a transport PDE system. That PDE system has a unique weak solution when, in addition, the densities of $T_I$ and $T_V$ and an explicit function of the initial age profiles are bounded (the source's Proposition 1).
 
 **Statement.** Let $\mu_I$ and $\mu_V$ be the hazard rates of $T_I$ and $T_V$.
 
@@ -27,7 +27,7 @@ $$
 An endemic equilibrium exists whenever $R_0\Sigma > 1$. If $\sigma$ is deterministic, or of SIRS type $\sigma(a) = \mathbf 1_{\{a \ge T_R\}}$ with $\mathbb{E}[T_R] < \infty$, then $F_e$ is increasing and there is a unique endemic equilibrium if and only if $R_0\Sigma > 1$, and none otherwise.
 4. *Optimal dose timing.* Write $\Phi(t) = \int_0^t \mathbb{E}[\sigma(a)]\,da$, a convex function, so $\Sigma = \mathbb{E}[\Phi(T_V)]/\mathbb{E}[T_V]$. Among vaccination policies using the same number of doses per unit time, $\mathbb{E}[T_V] = m$, Jensen's inequality gives $\Sigma \ge \Phi(m)/m$, with equality for evenly spaced doses $T_V \equiv m$. More generally, if $T_1 \preceq T_2$ in the convex order (same mean, less dispersed), then $\Sigma_1 \le \Sigma_2$; and scaling $T_V \mapsto mT_V$ makes $\Sigma$ increasing in $m$.
 
-Thus recurrent vaccination prevents endemicity exactly when it lowers the stationary mean susceptibility below $1/R_0$, and regular schedules are the most dose-efficient way to do so.
+Thus, under the hypotheses of item 3 ($\sigma$ deterministic or of SIRS type), recurrent vaccination prevents an endemic equilibrium exactly when it lowers the stationary mean susceptibility to $\Sigma \le 1/R_0$ (at $\Sigma = 1/R_0$ there is none). For general random $\sigma$ the source proves only that an endemic equilibrium exists when $\Sigma > 1/R_0$ and leaves the converse open (its Section 3.2). Regular schedules are the most dose-efficient way to lower $\Sigma$.
 
 ## Depends on
 

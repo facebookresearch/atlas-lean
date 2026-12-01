@@ -25,7 +25,7 @@ $$
 F_1(A)=\frac{1}{\beta^2}+\Big(A\big(1-\tfrac{\nu_\tau}{\beta}\big)-\frac{R_\tau}{\beta}-\frac{1}{\beta^2}\Big)e^{-\beta(R_\tau+\nu_\tau A)} .
 $$
 
-**Proposition (Fernandez–Tanzi, Proposition 3.1).** Under (C), $F_1$ has a unique globally attracting fixed point $A_{\mathrm{FP}}$ (in $[A_0(\tau),A_\tau]$ with $A_\tau=R_\tau/(\beta-\nu_\tau)$). Assume also (O). Then, for the return map $F_N$ of the $N$-oscillator system and its fixed point $(0,\dots,0,A_{\mathrm{FP}})$ (the fully synchronized periodic orbit):
+**Proposition (Fernandez–Tanzi, Proposition 3.1).** Under (C), $F_1$ has a unique globally attracting fixed point $A_{\mathrm{FP}}$ (in $[A_0(\tau),A_\tau]$, where $A_0(\tau)=\big(1-(1+\beta\tau)e^{-\beta\tau}\big)/\beta^2$ is the lower end of the domain $A\ge A_0(\tau)$ of $F_1$ and $A_\tau=R_\tau/(\beta-\nu_\tau)$; source Section 3.1). Assume also (O). Then, for the return map $F_N$ of the $N$-oscillator system and its fixed point $(0,\dots,0,A_{\mathrm{FP}})$ (the fully synchronized periodic orbit):
 
 1. if $\tau=0$, the synchronized orbit is **unstable** in $(\mathbb{R}^+)^N$ for every $N\ge 2$;
 2. there is $\tau_0>0$ such that for every $\tau\in(0,\tau_0)$ and every $N\ge 2$, the synchronized orbit is **locally asymptotically stable**.

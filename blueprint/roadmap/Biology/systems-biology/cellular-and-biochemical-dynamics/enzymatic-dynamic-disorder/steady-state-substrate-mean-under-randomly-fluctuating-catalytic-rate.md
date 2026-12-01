@@ -20,7 +20,7 @@ $$
 \frac{k_{\rm in}}{\mathbb E_\pi[\gamma]}=\lim_{c\to\infty}m_{\rm eq}(c)\ \le\ m_{\rm eq}(c)\ \le\ \lim_{c\to0}m_{\rm eq}(c)=k_{\rm in}\,\mathbb E_\pi\Big[\frac1\gamma\Big].
 $$
 
-Irreducibility is needed for the fast limit: for $Q = 0$, $\gamma \in \{1, 2\}$ and $\pi = (\tfrac12, \tfrac12)$, $m_{\rm eq}(c) = \tfrac34 k_{\rm in}$ for every $c$, not $k_{\rm in}/\mathbb E_\pi[\gamma] = \tfrac23 k_{\rm in}$. So slow conformational fluctuations raise the mean substrate level up to the Jensen gap $\mathbb E_\pi[1/\gamma]-1/\mathbb E_\pi[\gamma]$. This stochastic amplification is set by the relative speed $c$ alone.
+Irreducibility is needed for the fast limit: for $Q = 0$, $\gamma \in \{1, 2\}$ and $\pi = (\tfrac12, \tfrac12)$, $m_{\rm eq}(c) = \tfrac34 k_{\rm in}$ for every $c$, not $k_{\rm in}/\mathbb E_\pi[\gamma] = \tfrac23 k_{\rm in}$. So slow conformational fluctuations raise the mean substrate level above its deterministic value $k_{\rm in}/\mathbb E_\pi[\gamma]$ by up to $k_{\rm in}\big(\mathbb E_\pi[1/\gamma]-1/\mathbb E_\pi[\gamma]\big)$, the Jensen gap times the inflow rate. This stochastic amplification is set by the relative speed $c$ alone.
 
 ## Proof sketch
 

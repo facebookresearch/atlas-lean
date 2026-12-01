@@ -15,9 +15,11 @@ and the dephasing $\big(\tilde\theta^\varepsilon_t - \theta(x_0) - \varepsilon^{
 
 $$\sigma^2 = \frac1T\int_0^T D\theta(q_s)\,G(q_s)G(q_s)^{\top}D\theta(q_s)^{\top}\,ds, \qquad b = \frac1{2T}\int_0^T \mathrm{tr}\big(G(q_s)G(q_s)^{\top}D^2\theta(q_s)\big)\,ds.$$
 
-2. *Drift dominance on longer time scales.* There is $c > 0$ such that if $\varepsilon^2 t_\varepsilon \to \infty$ and $e^{-c\varepsilon^{-2}}t_\varepsilon \to 0$, then the winding number $\mathcal{W}_\varepsilon(t) = \lfloor \tilde\theta^\varepsilon/T \rfloor$ satisfies, in probability,
+2. *Drift dominance on longer time scales.* There is $c > 0$ such that if $\varepsilon^2 t_\varepsilon \to \infty$ and $e^{-c\varepsilon^{-2}}t_\varepsilon \to 0$, then the winding number $\mathcal{W}_\varepsilon(t) = \lfloor \tilde\vartheta^\varepsilon(t)/T \rfloor$ for $t < \tau_{\varepsilon,W}$, with $\mathcal{W}_\varepsilon(t) = \infty$ for $t \ge \tau_{\varepsilon,W}$, satisfies, in probability,
 
 $$\lim_{\varepsilon\to 0}\frac{\mathcal{W}_\varepsilon(t_\varepsilon) - t_\varepsilon/T}{\varepsilon^2 t_\varepsilon/T} = b.$$
+
+Here $\tilde\vartheta^\varepsilon(s)$ is the continuous lift of $\theta\big(X^\varepsilon_{\cdot\wedge\tau_{\varepsilon,W}}\big)$ at the unscaled time $s$, so that $\tilde\theta^\varepsilon_t = \tilde\vartheta^\varepsilon(\varepsilon^{-2}t)$. The source defines $\mathcal{W}_\varepsilon(t)$ as "the lower integer part of $\tilde\theta^\varepsilon/T$", with $\tilde\theta^\varepsilon$ its notation for the lift at time $\varepsilon^{-2}t$; read literally, $\mathcal{W}_\varepsilon(t_\varepsilon) \approx \varepsilon^{-2}t_\varepsilon/T$ and the ratio above would diverge like $\varepsilon^{-4}$, so the lift at time $t$ is meant: over times $t_\varepsilon \gg \varepsilon^{-2}$ the phase advances by $t_\varepsilon + b\varepsilon^2 t_\varepsilon + O_{\mathbb P}(\varepsilon\sqrt{t_\varepsilon})$.
 
 In addition (Proposition 4.1 of the source), if $\operatorname{dist}(X^\varepsilon_0, M) \le \varepsilon^{\beta_0}$ for some $\beta_0 \in (0,1)$ and all small $\varepsilon$, then for every $\beta_1 \in (0, \beta_0)$ and every positive $\zeta < 2(1 - \beta_1)$,
 

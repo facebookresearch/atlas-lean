@@ -19,7 +19,7 @@ $$
 
 A state is **acceptable** if $\nu\ge0$ and $\Delta\ge0$ (correlations are limits of variances).
 
-**Theorem (Touboul–Ermentrout, Theorem 2).** The one-population infinite-size model has no acceptable stable fixed point with $\Delta>0$. Precisely, a fixed point with $\Delta\ne0$ requires $wf'(s^*)=\alpha$ at $s^*=w\nu^*+I$; if $f''(s^*)\ne0$ it is unique on that line,
+**Theorem (Touboul–Ermentrout, Theorem 2).** The one-population infinite-size model has no acceptable asymptotically stable fixed point with $\Delta>0$; in particular none is exponentially stable, the stability notion the source's proof uses ("This fixed point is never exponentially stable"). Lyapunov stability is not excluded in the degenerate case below. Precisely, a fixed point with $\Delta\ne0$ requires $wf'(s^*)=\alpha$ at $s^*=w\nu^*+I$; if $f''(s^*)\ne0$ it is unique on that line,
 
 $$
 \Delta^*=\frac{2\big(\alpha\nu^*-f(s^*)\big)}{w^2f''(s^*)},
@@ -31,9 +31,9 @@ $$
 \begin{pmatrix}\tfrac12 f^{(3)}(s^*)w^3\Delta^* & \tfrac12 f''(s^*)w^2\\ 2f''(s^*)w^2\Delta^* & 0\end{pmatrix}
 $$
 
-has determinant $-f''(s^*)^2w^4\Delta^*<0$ whenever $\Delta^*>0$, so the fixed point is a saddle; if $f''(s^*)=0$ and also $\alpha\nu^*=f(s^*)$, there is a line of non-hyperbolic fixed points with a zero eigenvalue, while if $f''(s^*)=0$ and $\alpha\nu^*\ne f(s^*)$ there is no fixed point with $\Delta\ne0$ (for logistic $f$, $\alpha=1$, $w=4$, $I=0$: $wf'(0)=1$ and $f''(0)=0$, but $\dot\nu=f(0)=\tfrac12$ on the line $\nu=0$).
+has determinant $-f''(s^*)^2w^4\Delta^*<0$ whenever $\Delta^*>0$, so the fixed point is a saddle; if $f''(s^*)=0$ and also $\alpha\nu^*=f(s^*)$, there is a line of non-hyperbolic fixed points with a zero eigenvalue, while if $f''(s^*)=0$ and $\alpha\nu^*\ne f(s^*)$ there is no fixed point with $\Delta\ne0$ (for logistic $f$, $\alpha=1$, $w=4$, $I=0$: $wf'(0)=1$ and $f''(0)=0$, but $\dot\nu=f(0)=\tfrac12$ on the line $\nu=0$). In the degenerate case the line can be acceptable and attracting: for logistic $f$, $\alpha=1$, $w=4$ and $I=-2$, the point $s^*=0$ has $wf'(0)=\alpha$, $f''(0)=0$ and $\alpha\nu^*=f(0)=\tfrac12$, so every $(\tfrac12,\Delta)$ is a fixed point; since $f^{(3)}(0)=-\tfrac18$, the Jacobian there is $\mathrm{diag}(-4\Delta,0)$, so for $\Delta>0$ the line is normally attracting and its points are Lyapunov stable but not asymptotically stable.
 
-**Consequence.** By Poincaré index arguments there are no acceptable limit cycles either (a cycle in $\{\Delta>0\}$ would have to enclose fixed points of total index $+1$, but all such points are saddles of index $-1$). Hence in one population the only stable behaviors are the uncorrelated stable equilibria of the scalar WC equation; genuinely correlation-induced attractors (new cycles with roughly half the WC period, extra bistability) require at least two populations.
+**Consequence.** Assume $f''(s^*)\ne0$ at every $s^*$ with $wf'(s^*)=\alpha$. By Poincaré index arguments there are then no acceptable limit cycles either (a cycle in $\{\Delta>0\}$ would have to enclose fixed points of total index $+1$, but all such points are saddles of index $-1$). Hence, under this assumption, in one population the only stable behaviors are the uncorrelated stable equilibria of the scalar WC equation (in the degenerate example above, the Lyapunov stable points of the attracting line with $\Delta>0$ are a further, non-generic exception); genuinely correlation-induced attractors (new cycles with roughly half the WC period, extra bistability) require at least two populations.
 
 ## Depends on
 

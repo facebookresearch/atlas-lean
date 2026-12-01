@@ -25,7 +25,7 @@ $$
 and $T^f=\frac{\delta(c+bA^f)}{\omega\beta(A^f)}$, $I^f=\frac{(c+bA^f)V^t}{\omega}$.
 4. Without ADE ($\beta_1=0$) this is the unique stable equilibrium, with $T=\frac{\Lambda}{\mu+\beta_0V^t}$, $I=\frac{\beta_0\Lambda V^t}{\delta(\mu+\beta_0V^t)}$ and $A=\frac{c\,\beta_0(V^{is}-V^t)}{b(\mu+\beta_0V^t)}$.
 
-So the steady viral load $\sigma/a$ is set by the antibody response alone, whatever the neutralizing power. Weak neutralization (small $b$) or ADE ($\beta_1>0$) changes the antibody level and the infected-cell burden needed to hold it, and they leave different immune signatures on the way to clearance or progression.
+**Remark (dependence on $b$ and $\beta_1$).** The steady viral load $\sigma/a$ is set by the antibody response alone, whatever the neutralizing power. Without ADE ($\beta_1=0$), item 4 shows that a smaller $b$ raises the antibody level, $A\propto1/b$, while $T$ and $I$ do not depend on $b$. With ADE ($\beta_1>0$), the $T$ and $I$ equations give $I^f=\frac{\beta(A^f)\Lambda V^t}{\delta(\mu+\beta(A^f)V^t)}$, which depends on $A^f$; since $b$ and $\beta_1$ both enter the quadratic for $A^f$, they change both the antibody level and the infected-cell burden.
 
 ## Proof sketch
 

@@ -12,7 +12,7 @@ Inputs are taken with covariance
 
 $$\mathbf C = \begin{pmatrix} v+\delta_1 & \pm c & \cdots & \pm c\\ \pm c & v+\delta_2 & \cdots & \pm c\\ \vdots & & \ddots & \vdots\\ \pm c & \pm c & \cdots & v+\delta_n\end{pmatrix}, \qquad \delta_1 \ge \delta_2 \ge \dots \ge \delta_n \ge 0,$$
 
-where the $\delta_j$ are input biases (some inputs more variable than others) and $\pm c$ the background correlations; for $2 \le k \le n$ the input has *bias loss of order $k$* if $\delta_1 = \dots = \delta_k$.
+where the $\delta_j$ are input biases (some inputs more variable than others) and $\pm c$ the background correlations; for $2 \le k \le n$ the input has *bias loss of order $k$* if exactly the $k$ leading biases coincide, $\delta_1 = \dots = \delta_k > \delta_{k+1}$ (or $\delta_1 = \dots = \delta_n$ when $k = n$).
 
 **Equilibria.** $\mathbf w$ is an equilibrium iff $\mathbf E\mathbf C\mathbf w = (\mathbf w^\top\mathbf C\mathbf w)\mathbf w$, i.e. $\mathbf w$ is an eigenvector of $\mathbf E\mathbf C$ normalized in the $\mathbf C$-norm $\|\mathbf w\|_{\mathbf C} = \sqrt{\mathbf w^\top\mathbf C\mathbf w}$, with eigenvalue $\lambda_{\mathbf w} = \|\mathbf w\|_{\mathbf C}^2$. Without crosstalk ($q = 1$) these are the principal components of the input, and learning extracts the leading one.
 
@@ -22,8 +22,16 @@ where the $\delta_j$ are input biases (some inputs more variable than others) an
 
 $$\epsilon_j^* = \frac{-c}{v + \delta_j - c}, \qquad 0 < \epsilon_1^* < \epsilon_2^* < \dots < \epsilon_n^*,$$
 
-are where the auxiliary functions $f_j(\epsilon)$ locating the eigenvalues of $\mathbf E\mathbf C$ change sign ($f_j > 0$ iff $\epsilon > \epsilon_j^*$). If moreover $v + \delta_n > (n-1)|c|$, so that $\epsilon_n^* < 1/n$, then as $\epsilon$ increases from $0$ to $1/n$ it crosses all of them in order (without this condition it crosses, in order, those $\epsilon_j^*$ that lie below $1/n$), and between consecutive critical values the eigenvalues interlace differently with the diagonal values $(q-\epsilon)(v + \delta_j - c)$.
-3. For $\epsilon < \epsilon_1^*$ and $2 \le k \le n$, a bias loss of order $k$ ($\delta_1 = \dots = \delta_k$) produces a leading eigenvalue of multiplicity $k-1$ for $\mathbf E\mathbf C$. For $k = 2$ this eigenvalue is simple, so the learned direction stays unique; for $3 \le k \le n$ its multiplicity is at least $2$, so the learned direction is no longer unique.
+are where the auxiliary functions $f_j(\epsilon) = \epsilon(v + \delta_j - c) + c$ change sign ($f_j > 0$ iff $\epsilon > \epsilon_j^*$); in $\mathbf E\mathbf C - \lambda\mathbf I$ every off-diagonal entry of column $j$ equals $f_j$ and the $j$-th diagonal entry is $q(v + \delta_j - c) + c - \lambda$. Put $\lambda_j = (q-\epsilon)(v + \delta_j - c)$, so that $\lambda_1 > \dots > \lambda_n$ and $\det(\mathbf E\mathbf C - \lambda_j\mathbf I) = f_j(q-\epsilon)^{n-1}\prod_{i\ne j}(\delta_i - \delta_j)$. If moreover $v + \delta_n > (n-1)|c|$, so that $\epsilon_n^* < 1/n$, then as $\epsilon$ increases from $0$ to $1/n$ it crosses all of them in order (without this condition it crosses, in order, those $\epsilon_j^*$ that lie below $1/n$), and the eigenvalues interlace with the $\lambda_j$ as follows (the three cases of the source's Appendix 2):
+
+$$\begin{aligned}
+&0 \le \epsilon < \epsilon_1^*: && \xi_n < \lambda_n < \xi_{n-1} < \lambda_{n-1} < \dots < \lambda_2 < \xi_1 < \lambda_1,\\
+&\epsilon_p^* < \epsilon < \epsilon_{p+1}^*\ (1 \le p \le n-1): && \xi_n < \lambda_n < \dots < \xi_{p+1} < \lambda_{p+1} < \lambda_p < \xi_p < \dots < \lambda_1 < \xi_1,\\
+&\epsilon_n^* < \epsilon < 1/n: && \lambda_n < \xi_n < \lambda_{n-1} < \xi_{n-1} < \dots < \lambda_1 < \xi_1.
+\end{aligned}$$
+
+So at each $\epsilon_j^*$ the root $\xi_j$ passes through $\lambda_j$; at $\epsilon_1^*$ the leading root moves above the largest diagonal value. The source's display of this covariance matrix prints the off-diagonal entries as $-c$, but its Appendix 2 writes $\mathbf C = c\mathbf M + (v-c)\mathbf I + \sum_j\delta_j\mathbf A_j$ ($\mathbf M$ the all-ones matrix, $\mathbf A_j$ the $j$-th diagonal unit matrix) and its numerical example takes $c = -0.2$, so the off-diagonal entries are $c < 0$, as used here.
+3. When all off-diagonal covariances equal a common value $c < 0$, $\epsilon < \epsilon_1^* = -c/(v + \delta_1 - c)$ and $2 \le k \le n$, a bias loss of order $k$ ($\delta_1 = \dots = \delta_k > \delta_{k+1}$, or $k = n$) makes $(q-\epsilon)(v + \delta_1 - c)$ the leading eigenvalue of $\mathbf E\mathbf C$, with multiplicity $k-1$ (the source's Proposition 3.2 and the theorem closing its Appendix 2). The strict inequality $\delta_k > \delta_{k+1}$ matters: for $n = 3$, $c = -0.2$, $v = 1$, $\delta = (0, 0, 0)$ and $\epsilon = 0.05$, the leading eigenvalue $1.02$ is double, as for a bias loss of order $3$. For $k = 2$ this eigenvalue is simple, so the learned direction stays unique; for $3 \le k \le n$ its multiplicity is at least $2$, so the learned direction is no longer unique.
 
 ## Proof sketch
 

@@ -6,7 +6,7 @@ $$
 \Lambda_t=\lambda^\infty(I_t,R_t)+\int_0^tQ_se^{-r(t-s)}\,dC_s,\qquad \lambda^\infty(i,\rho)=\lambda_0+i\log\alpha+\rho\log\beta,
 $$
 
-with $\alpha>1$ and $\beta,\lambda_0,r>0$. The $Q_n$ are i.i.d. nonnegative marks (quarantine levels of successive infecteds), independent of everything else. Each infected recovers after an independent $\mathrm{Exp}(\mu)$ time. Then $(I_t,R_t,\Lambda_t)$ is Markov, and the joint transform
+with $\alpha>1$ and $\lambda_0,r>0$, and either $\beta\ge1$, or $0<\beta<1$ with the process stopped before the baseline $\lambda^\infty(I_t,R_t)$ becomes negative (the source's Section 2: for $\beta<1$ and many recoveries the baseline "might become negative and this is not permitted"). The $Q_n$ are i.i.d. positive marks, $\mathbb P(Q\le0)=0$ (the source's assumption that $Q$ has no atom at $0$), (quarantine levels of successive infecteds), independent of everything else. Each infected recovers after an independent $\mathrm{Exp}(\mu)$ time. Then $(I_t,R_t,\Lambda_t)$ is Markov, and the joint transform
 
 $$
 \varphi(t,z,w,s)=\mathbb E\big[z^{I_t}w^{R_t}e^{-s\Lambda_t}\big],\qquad |z|,|w|\le1,\ s\ge0,
