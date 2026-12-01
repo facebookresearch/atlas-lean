@@ -11,7 +11,6 @@ module
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import Mathlib.Combinatorics.SimpleGraph.VertexCover
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Compatible mutation patterns as a minimum-weight vertex cover
