@@ -35,8 +35,9 @@ theory of weight-two newforms in one conjunction.
   `!![p β, 1; N γ, p]` with `p² β - N γ = p`; and, in the proof of Lemma 5.1 (citing its
   reference [1, Theorem 3]), on a primitive form `W_p f = λ(p) f` with `λ(p) = ±1` and
   `U_p f = -λ(p) p^{k-1} f`, in weight `2k`.
-* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level* (2022), §3.3.1, p. 6: the
-  statement `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
+* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6: the statement
+  `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1, p. 96: the
   definition of the Atkin–Lehner operators `W^M_q`.
 
@@ -138,8 +139,8 @@ an eigenfunction of the Hecke operators $T_p$ for $p \nmid N$, with $a_1 = 1$. T
 
 Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $U_p$ is `heckeULin 2 hpN`,
 and $a_p$ is `qCoeff ⇑f p`. With $(W_N f)(\tau) = N^{-1} \tau^{-2} f(-1/(N\tau))$ the Fricke
-involution `fricke N 2`, item 2 is `fricke N 2 f = -ε • f`. Items 2, 3 and 4 share the one
-$\varepsilon$ of item 2. -/
+involution `fricke N 2`, item 2 is `fricke N 2 f = -ε • f`. Items 2 and 4 use the same
+$\varepsilon$. -/
 theorem atkinLehner_properties (hf : IsGamma0Newform f) :
     ((∀ p, p.Prime → ∀ hpN : p ∣ N, heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
         f.IsNormalizedEigenform) ∧
