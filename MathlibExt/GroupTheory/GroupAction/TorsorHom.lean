@@ -22,7 +22,7 @@ homogeneous set under `M` with a compatible action of `G`. `MulAction.commutingH
 `commutingHom G M X g • x = g • x`.
 
 * Two such sets are isomorphic, by a bijection equivariant for both actions, exactly when their
-  homomorphisms agree (`MulAction.exists_equiv_iff_commutingHom_eq`).
+  homomorphisms agree (`MulAction.exists_equivariant_equiv_iff_commutingHom_eq`).
 * Every homomorphism `ρ : G →* M` arises, from `M` with `G` acting through `ρ`
   (`MulAction.TorsorOfHom`, `MulAction.commutingHom_torsorOfHom`). So the isomorphism classes
   correspond to the homomorphisms `G →* M`.
@@ -31,9 +31,10 @@ homogeneous set under `M` with a compatible action of `G`. `MulAction.commutingH
   (`MulAction.continuous_commutingHom`). This file does not show that a continuous homomorphism
   arises from a continuous action on a discrete set.
 
-For `G = π₁(X, x̄)` acting on the geometric fibre of a covering, these results are the
-group-theoretic core of the classification of torsors under a finite commutative group `M` by
-`Hom_cont(π₁(X, x̄), M)`; the classification itself is not proved here.
+For `G = π₁(S, s̄)` acting on the geometric fibres of the coverings of a connected scheme `S`, these
+results are the group-theoretic core of the classification of torsors under a finite commutative
+group `M` by `Hom_cont(π₁(S, s̄), M)` (Milne, Example 11.3, p. 78, for the étale application); the
+classification itself is not proved here.
 
 The hypotheses hold for Mathlib's multiplicative `Torsor M X` (`MulAction.isCancelSMul_of_torsor`,
 `MulAction.isPretransitive_of_torsor`, with `Torsor.nonempty`).
@@ -43,8 +44,8 @@ The hypotheses hold for Mathlib's multiplicative `Torsor M X` (`MulAction.isCanc
 * A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Exposé XI, §5,
   pp. 230–231 of the annotated edition (Documents Mathématiques 3, SMF, 2003),
   arXiv:math/0206203v2.
-* J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013), Example 11.3, p. 78,
-  <https://www.jmilne.org/math/CourseNotes/LEC.pdf>.
+* J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013), Example 11.3, p. 78, for the
+  étale application, <https://www.jmilne.org/math/CourseNotes/LEC.pdf>.
 -/
 
 @[expose] public section
@@ -62,7 +63,7 @@ variable {M X : Type*} [Group M] [Torsor M X]
 -- `commutingHom` does, since they need a second, commuting action of `G` and use no `SDiv`;
 -- these two lemmas let them apply to a `Torsor M X` (with `Torsor.nonempty`).
 theorem isCancelSMul_of_torsor : IsCancelSMul M X :=
-  ⟨fun a b c h => by rw [← smul_sdiv a c, h, smul_sdiv]⟩
+  ⟨fun _ _ c h => smul_right_cancel c h⟩
 
 -- See `isCancelSMul_of_torsor`.
 theorem isPretransitive_of_torsor : IsPretransitive M X :=
@@ -79,7 +80,11 @@ theorem bijective_smul_of_isCancelSMul {M X : Type*} [Group M] [MulAction M X]
 variable {G M X : Type*} [Group G] [CommGroup M] [MulAction G X] [MulAction M X]
   [SMulCommClass G M X]
 
--- For a continuous action of `G` on a discrete `X`, `commutingHom G M X` is continuous.
+/-- **The homomorphism of a continuous action on a discrete set is continuous.** Let `G` be a group
+with a topology and `M` a commutative group with any topology, acting by commuting actions on a
+nonempty discrete space `X`, `M` freely (`IsCancelSMul`) and transitively, and `G` continuously
+(`ContinuousSMul G X`). Then the homomorphism `MulAction.commutingHom G M X : G →* M` is
+continuous. -/
 theorem continuous_commutingHom [TopologicalSpace G] [TopologicalSpace X] [DiscreteTopology X]
     [ContinuousSMul G X] [TopologicalSpace M] [IsPretransitive M X] [IsCancelSMul M X]
     [Nonempty X] : Continuous (commutingHom G M X) := by
@@ -102,8 +107,9 @@ homomorphisms `G →* M` with `g • x = ρ_X g • x` and `g • y = ρ_Y g •
 
 Source: A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Exposé XI, §5,
 pp. 230–231 of the annotated edition (Documents Mathématiques 3, SMF, 2003), arXiv:math/0206203v2;
-J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013), Example 11.3, p. 78. -/
-theorem exists_equiv_iff_commutingHom_eq {Y : Type*} [MulAction G Y] [MulAction M Y]
+for the étale application, J. S. Milne, *Lectures on Étale Cohomology*, version 2.21 (2013),
+Example 11.3, p. 78. -/
+theorem exists_equivariant_equiv_iff_commutingHom_eq {Y : Type*} [MulAction G Y] [MulAction M Y]
     [SMulCommClass G M Y] [IsPretransitive M X] [IsCancelSMul M X] [Nonempty X]
     [IsPretransitive M Y] [IsCancelSMul M Y] [Nonempty Y] :
     (∃ e : X ≃ Y, (∀ (g : G) (x : X), e (g • x) = g • e x) ∧
@@ -136,10 +142,13 @@ theorem exists_equiv_iff_commutingHom_eq {Y : Type*} [MulAction G Y] [MulAction 
     · change aX.symm (m • x) • y₀ = m • (aX.symm x • y₀)
       rw [hM, mul_smul]
 
--- `M` with `G` acting through `ρ` by left multiplication, and `M` acting by left multiplication.
--- `G` and `M` must be different types: for `G = M` the two instances below are both instances of
--- `MulAction M (TorsorOfHom ρ)`, and instance search picks the action through `ρ`; supply the
--- actions explicitly in that case.
+/-- **The principal homogeneous set of a homomorphism.** For a group `G`, a commutative group `M`
+and a homomorphism `ρ : G →* M`, `TorsorOfHom ρ` is `M`, on which `M` acts by left multiplication
+and `G` acts through `ρ` by left multiplication, `g • x = ρ g * x`; the instances below show that it
+is nonempty, that the two actions commute and that `M` acts freely and transitively. `G` and `M`
+must be different types: for `G = M` the two actions are both instances of
+`MulAction M (TorsorOfHom ρ)`, and instance search picks the action through `ρ`; supply the actions
+explicitly in that case. -/
 def TorsorOfHom (_ρ : G →* M) : Type _ := M
 
 namespace TorsorOfHom
@@ -155,14 +164,15 @@ instance : Nonempty (TorsorOfHom ρ) := ⟨(1 : M)⟩
 instance : SMulCommClass G M (TorsorOfHom ρ) :=
   ⟨fun g m (x : M) => show ρ g * (m * x) = m * (ρ g * x) from mul_left_comm _ _ _⟩
 
-instance : IsPretransitive M (TorsorOfHom ρ) :=
-  ⟨fun (x y : M) => ⟨y * x⁻¹, show y * x⁻¹ * x = y from inv_mul_cancel_right _ _⟩⟩
+instance : IsPretransitive M (TorsorOfHom ρ) := inferInstanceAs (IsPretransitive M M)
 
 instance : IsCancelSMul M (TorsorOfHom ρ) := inferInstanceAs (IsCancelSMul M M)
 
 end TorsorOfHom
 
--- The homomorphism of `TorsorOfHom ρ` is `ρ`.
+/-- **Every homomorphism arises.** For a group `G`, a commutative group `M` and a homomorphism
+`ρ : G →* M`, the homomorphism `MulAction.commutingHom G M (TorsorOfHom ρ)` attached to
+`TorsorOfHom ρ` is `ρ`. -/
 theorem commutingHom_torsorOfHom (ρ : G →* M) : commutingHom G M (TorsorOfHom ρ) = ρ := by
   ext g
   apply IsCancelSMul.right_cancel _ _ (show TorsorOfHom ρ from (1 : M))
