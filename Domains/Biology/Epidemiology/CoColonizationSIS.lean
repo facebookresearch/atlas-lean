@@ -12,11 +12,11 @@ public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Topology.Order.Basic
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Topology.Order.MonotoneConvergence
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -55,8 +55,8 @@ It is `-β k T*/2`, as follows from the `J_i` equation in (6).
 * `endemic_equilibrium_iff`: this is the only aggregate equilibrium with `T ≠ 0`.
 * `IsSolution.double_eq_of_stationary`: the algebraic formula for co-colonization at equilibrium.
 * `IsSolution.neutral_single_total`: exact relaxation of the total singles on the endemic slice.
-* `IsSolution.total_sub_one`, `IsSolution.total_eq_one`: relaxation to unit population and
-  preservation of unit population when it holds initially.
+* `IsSolution.total_sub_one`, `IsSolution.total_eq_one`: relaxation to unit population when
+  `m > 0`, and preservation of unit population whenever it holds initially.
 * `IsSolution.neutral_modes`: conservation of `z_i` and exponential decay of `H_i` on the
   endemic slice where total singles are at equilibrium.
 * `IsPhysicalSolution.neutral_tendsto_frequencies`: common limiting strain frequencies for
@@ -430,44 +430,19 @@ theorem neutral_modes (h : IsSolution β γ d (fun _ _ => k) S I I₂)
 
 end IsSolution
 
+open MeasureTheory in
 private theorem exists_tendsto_of_deriv_exp_bound {f f' : ℝ → ℝ} {C b : ℝ}
     (hb : 0 < b) (hd : ∀ s, 0 ≤ s → HasDerivAt f (f' s) s)
     (hbound : ∀ s, 0 ≤ s → |f' s| ≤ C * Real.exp (-b * s)) :
     ∃ L, Tendsto f atTop (𝓝 L) := by
-  let r := fun s => (C / b) * Real.exp (-b * s)
-  have hr (s : ℝ) : HasDerivAt r (-(C * Real.exp (-b * s))) s := by
-    exact ((((hasDerivAt_id' s).const_mul (-b)).exp).const_mul (C / b)).congr_deriv
-      (by field_simp [hb.ne'])
-  -- Adding and subtracting the remaining exponential tail gives monotone bounds.
-  have upper : AntitoneOn (fun s => f s + r s) (Ici 0) :=
-    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Ici 0)
-      (fun s hs => ((hd s hs).add (hr s)).continuousAt.continuousWithinAt)
-      (fun s hs => ((hd s (interior_subset hs)).add (hr s)).hasDerivWithinAt)
-      (fun s hs => sub_nonpos.mpr ((abs_le.mp (hbound s (interior_subset hs))).2))
-  have lower : MonotoneOn (fun s => f s - r s) (Ici 0) :=
-    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
-      (fun s hs => ((hd s hs).sub (hr s)).continuousAt.continuousWithinAt)
-      (fun s hs => ((hd s (interior_subset hs)).sub (hr s)).hasDerivWithinAt)
-      (fun s hs => sub_nonneg.mpr ((abs_le.mp (hbound s (interior_subset hs))).1))
-  have hC : 0 ≤ C := by
-    simpa using (abs_nonneg (f' 0)).trans (hbound 0 le_rfl)
-  let g := fun s : ℝ => f (max s 0) + r (max s 0)
-  have hg : Antitone g := fun s t hst =>
-    upper (le_max_right s 0) (le_max_right t 0) (max_le_max_right 0 hst)
-  have hgB : BddBelow (range g) := by
-    refine ⟨f 0 - r 0, ?_⟩
-    rintro _ ⟨s, rfl⟩
-    have hlow := lower (le_refl (0 : ℝ)) (le_max_right s 0) (le_max_right s 0)
-    have hnonneg : 0 ≤ r (max s 0) := by dsimp [r]; positivity
-    dsimp only [g]
-    linarith
-  have hlim := (tendsto_atTop_ciInf hg hgB).congr' (f₂ := fun s => f s + r s) (by
-    filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs
-    simp [g, max_eq_left hs])
-  have hr0 : Tendsto r atTop (𝓝 0) := by
-    simpa [r] using (tendsto_exp_neg_mul hb).const_mul (C / b)
-  refine ⟨⨅ i, g i, ?_⟩
-  simpa only [sub_zero, add_sub_cancel_right] using hlim.sub hr0
+  have hdom := (integrableOn_exp_mul_Ioi (a := -b) (neg_neg_of_pos hb) 0).const_mul C
+  have hInt : IntegrableOn (deriv f) (Ioi 0) := hdom.mono'
+    (aestronglyMeasurable_deriv f _) <|
+    (ae_restrict_iff' measurableSet_Ioi).2 <| Eventually.of_forall fun t ht => by
+      rw [Real.norm_eq_abs, (hd t ht.le).deriv]
+      exact hbound t ht.le
+  exact ⟨_, tendsto_limUnder_of_hasDerivAt_of_integrableOn_Ioi
+    (fun t ht => (hd t ht.le).congr_deriv (hd t ht.le).deriv.symm) hInt⟩
 
 namespace IsPhysicalSolution
 

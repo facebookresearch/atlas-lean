@@ -191,11 +191,48 @@ example :
     norm_num [H, x, y, modeSingle, mode_carriage, modeSign, modeExp]
   exact ⟨hm.1, h₀, h₀ ▸ hm.2⟩
 
-/-- A neutral transient with `I(0) ≠ I*` also satisfies the physical solution hypotheses. -/
-private theorem physical_neutral_transient :
-    IsPhysicalSolution (N := 1) 2 (3 / 4) (1 / 4) (fun _ _ => 1) (fun _ => 1 / 2)
-      (fun t _ => (1 + Real.exp (-2 * t)) / 4) (fun t _ _ => (1 - Real.exp (-2 * t)) / 4) where
-  toIsSolution := neutral_transient
+/-- The two neutral strains have unequal weights, `1/4` and `3/4`. -/
+private noncomputable def splitWeight (i : Fin 2) : ℝ := if i = 0 then 1 / 4 else 3 / 4
+
+/-- Split the total singles of the one-strain transient by the strain weights. -/
+private noncomputable def splitSingle (t : ℝ) (i : Fin 2) : ℝ :=
+  splitWeight i * ((1 + Real.exp (-2 * t)) / 4)
+
+/-- Split the total doubles by the product of the ordered strains' weights. -/
+private noncomputable def splitDouble (t : ℝ) (i j : Fin 2) : ℝ :=
+  (splitWeight i * splitWeight j) * ((1 - Real.exp (-2 * t)) / 4)
+
+private theorem split_carriage (t : ℝ) (i : Fin 2) :
+    carriage splitSingle splitDouble t i = splitWeight i / 2 := by
+  norm_num [carriage, splitSingle, splitDouble, Fin.sum_univ_two,
+    show splitWeight 0 = 1 / 4 by norm_num [splitWeight],
+    show splitWeight 1 = 3 / 4 by norm_num [splitWeight]]
+  ring
+
+private theorem split_aggregate (t : ℝ) : colonized splitSingle splitDouble t = 1 / 2 := by
+  norm_num [colonized, splitSingle, splitDouble, splitWeight, Fin.sum_univ_two]
+  ring
+
+/-- A two-strain physical solution with unequal strain shares and initially no doubles. -/
+private theorem split_solution :
+    IsPhysicalSolution 2 (3 / 4) (1 / 4) (fun _ _ => 1) (fun _ => 1 / 2)
+      splitSingle splitDouble where
+  toIsSolution := {
+    hasDerivAt_susceptible := fun t _ => (hasDerivAt_const t (1 / 2 : ℝ)).congr_deriv (by
+      norm_num [Fin.sum_univ_two, split_carriage, splitWeight])
+    hasDerivAt_single := fun t _ i => by
+      have he := ((hasDerivAt_id' t).const_mul (-2 : ℝ)).exp
+      refine (((he.const_add 1).div_const 4).const_mul (splitWeight i)).congr_deriv ?_
+      norm_num [split_carriage, splitSingle, Fin.sum_univ_two,
+        show splitWeight 0 = 1 / 4 by norm_num [splitWeight],
+        show splitWeight 1 = 3 / 4 by norm_num [splitWeight]]
+      ring
+    hasDerivAt_double := fun t _ i j => by
+      have he := ((hasDerivAt_id' t).const_mul (-2 : ℝ)).exp
+      refine (((he.const_sub 1).div_const 4).const_mul (splitWeight i * splitWeight j))
+        |>.congr_deriv ?_
+      norm_num [split_carriage, splitSingle, splitDouble]
+      ring }
   strains_pos := by norm_num
   transmission_nonneg := by norm_num
   clearance_nonneg := by norm_num
@@ -203,23 +240,51 @@ private theorem physical_neutral_transient :
   exit_pos := by norm_num
   factors_pos _ _ := by norm_num
   susceptible_nonneg _ _ := by norm_num
-  single_nonneg _ _ _ := by positivity
-  double_nonneg t ht _ _ := by
-    exact div_nonneg (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (by linarith))) (by norm_num)
-  initial_total := by norm_num [colonized, Fin.sum_univ_one]
+  single_nonneg t _ i := by
+    have hi : 0 ≤ splitWeight i := by unfold splitWeight; split <;> norm_num
+    unfold splitSingle
+    positivity
+  double_nonneg t ht i j := by
+    have hw (l : Fin 2) : 0 ≤ splitWeight l := by unfold splitWeight; split <;> norm_num
+    have he : Real.exp (-2 * t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+    exact mul_nonneg (mul_nonneg (hw i) (hw j)) (div_nonneg (sub_nonneg.mpr he) (by norm_num))
+  initial_total := by norm_num [split_aggregate]
 
-/-- The common-frequency limit applies to the physical trajectory with no initial doubles. -/
-example : Filter.Tendsto (fun t : ℝ => (1 + Real.exp (-2 * t)) / 4)
-    Filter.atTop (𝓝 (1 / 4)) := by
-  have h := (physical_neutral_transient.neutral_tendsto_frequencies (by norm_num)
-    (fun t _ => by norm_num [colonized, Fin.sum_univ_one]; ring)).1
-  norm_num [Fin.sum_univ_one] at h
-  simpa only [neg_mul] using h
+/-- Total singles start at `1/2`, not the equilibrium value `1/4`. -/
+example : (∑ i, splitSingle 0 i) = 1 / 2 := by
+  norm_num [splitSingle, splitWeight, Fin.sum_univ_two]
+
+/-- Both strains have the same three limiting shares for their respective weights. -/
+example :
+    Filter.Tendsto (fun t => ∑ i, splitSingle t i) Filter.atTop (𝓝 (1 / 4)) ∧
+    ∀ i : Fin 2,
+      Filter.Tendsto (fun t => carriage splitSingle splitDouble t i / (1 / 2))
+        Filter.atTop (𝓝 (splitWeight i)) ∧
+      Filter.Tendsto (fun t => splitSingle t i / (1 / 4)) Filter.atTop (𝓝 (splitWeight i)) ∧
+      Filter.Tendsto (fun t => (carriage splitSingle splitDouble t i - splitSingle t i) / (1 / 4))
+        Filter.atTop (𝓝 (splitWeight i)) := by
+  have h := split_solution.neutral_tendsto_frequencies (by norm_num)
+    (fun t _ => by norm_num [split_aggregate])
+  obtain ⟨hI, z, _, hz⟩ := h
+  refine ⟨?_, fun i => ?_⟩
+  · norm_num at hI ⊢
+    exact hI
+  have hi := hz i
+  norm_num at hi
+  obtain ⟨_, hJ, hsingle, hdouble⟩ := hi
+  have hconst : Filter.Tendsto (fun t => carriage splitSingle splitDouble t i / (1 / 2))
+      Filter.atTop (𝓝 (splitWeight i)) := by
+    have he (t : ℝ) : carriage splitSingle splitDouble t i / (1 / 2) = splitWeight i := by
+      rw [split_carriage]
+      ring
+    simpa only [he] using (tendsto_const_nhds (x := splitWeight i) :
+      Filter.Tendsto (fun _ : ℝ => splitWeight i) Filter.atTop (𝓝 (splitWeight i)))
+  have hzi := tendsto_nhds_unique hJ hconst
+  simpa [hzi] using And.intro hJ (And.intro hsingle hdouble)
 
 /-- The initially normalized physical transient stays normalized. -/
 example (t : ℝ) (ht : 0 ≤ t) :
-    (1 / 2 : ℝ) + colonized (N := 1) (fun s _ => (1 + Real.exp (-2 * s)) / 4)
-      (fun s _ _ => (1 - Real.exp (-2 * s)) / 4) t = 1 :=
-  physical_neutral_transient.total_eq_one ht
+    (1 / 2 : ℝ) + colonized splitSingle splitDouble t = 1 :=
+  split_solution.total_eq_one ht
 
 end DomainsTest.Biology.Epidemiology.CoColonizationSIS
