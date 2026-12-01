@@ -41,9 +41,11 @@ namespace WeierstrassCurve.Affine
 variable {K : Type u} [Field K] (W' : Affine K) (L : Type u) [Field L] [Algebra K L]
   [DecidableEq L]
 
--- The Kummer sequence `0 → W'[m](L) → W'(L) → W'(L) → 0`, whose maps are the inclusion of the
--- `m`-torsion and multiplication by `m`, as a short complex of discrete objects of
--- `TopRep ℤ Gal(L/K)`.
+/-- The Kummer sequence `0 → W'[m](L) → W'(L) → W'(L) → 0` of the Weierstrass curve `W'` over `K`,
+for a field extension `L` of `K` and a natural number `m`, as a short complex in
+`TopRep ℤ Gal(L/K)`: its first map is the inclusion `W'.torsionTopRepι L m` of the `m`-torsion
+points with coordinates in `L`, and its second map is multiplication by `m`,
+`W'.pointsTopRepZSMul L m`, on the points with coordinates in `L`. -/
 noncomputable def kummerShortComplex (m : ℕ) : ShortComplex (TopRep.{u} ℤ Gal(L/K)) :=
   ShortComplex.mk (W'.torsionTopRepι L m) (W'.pointsTopRepZSMul L m) (by
     ext P
@@ -77,14 +79,19 @@ namespace WeierstrassCurve
 
 variable {K : Type u} [Field K] (W : WeierstrassCurve K) [DecidableEq (AlgebraicClosure K)]
 
--- The Kummer sequence of `W` over `AlgebraicClosure K`, as a short complex in
--- `TopRep ℤ (Field.absoluteGaloisGroup K)`.
+/-- The Kummer sequence of the Weierstrass curve `W` over `K` with coordinates in
+`AlgebraicClosure K`, as a short complex in `TopRep ℤ (Field.absoluteGaloisGroup K)`: the short
+complex `W.toAffine.kummerShortComplex (AlgebraicClosure K) m`, formed by the inclusion of the
+`m`-torsion points and multiplication by `m`. -/
 noncomputable abbrev kummerShortComplex (m : ℕ) :
     ShortComplex (TopRep.{u} ℤ (Field.absoluteGaloisGroup K)) :=
   W.toAffine.kummerShortComplex (AlgebraicClosure K) m
 
--- For an elliptic curve and `m ≠ 0`, the Kummer sequence over `AlgebraicClosure K` satisfies
--- `TopRep.ContShortExact`.
+/-- Let `W` be an elliptic curve over a field `K` and let `m ≠ 0` be a natural number. Then the
+Kummer sequence `0 → W[m] → W(AlgebraicClosure K) → W(AlgebraicClosure K) → 0` of discrete objects
+of `TopRep ℤ (Field.absoluteGaloisGroup K)`, formed by the inclusion of the `m`-torsion points and
+multiplication by `m` on the points with coordinates in `AlgebraicClosure K`, satisfies
+`TopRep.ContShortExact`. -/
 theorem kummer_contShortExact [W.IsElliptic] {m : ℕ} (hm : m ≠ 0) :
     TopRep.ContShortExact (W.kummerShortComplex m) :=
   W.toAffine.kummerShortComplex_contShortExact (AlgebraicClosure K) hm
