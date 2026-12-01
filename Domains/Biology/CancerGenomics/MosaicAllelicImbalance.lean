@@ -96,14 +96,16 @@ inductive MosaicEvent
 namespace MosaicEvent
 
 /-- The number of copies of the allele `A` in a cell carrying the alteration: `1` after a loss and
-`2` after a copy-neutral loss of heterozygosity or a gain. -/
+`2` after a copy-neutral loss of heterozygosity or a gain, as in the abnormal genotypes `A`, `AA`
+and `AAB` of Jacobs et al. (2012, Supplementary Note, Table 1). -/
 def alteredCopiesA : MosaicEvent → ℕ
   | loss => 1
   | cnLOH => 2
   | gain => 2
 
 /-- The number of copies of the allele `B` in a cell carrying the alteration: `0` after a loss or
-a copy-neutral loss of heterozygosity and `1` after a gain. -/
+a copy-neutral loss of heterozygosity and `1` after a gain, as in the abnormal genotypes `A`, `AA`
+and `AAB` of Jacobs et al. (2012, Supplementary Note, Table 1). -/
 def alteredCopiesB : MosaicEvent → ℕ
   | loss => 0
   | cnLOH => 0
@@ -111,37 +113,44 @@ def alteredCopiesB : MosaicEvent → ℕ
 
 /-- The mean number of copies of the allele `A` per cell in a sample in which a fraction `c` of
 cells carries the alteration `e` and the other cells are normal: `(1 - c) + c a`, as a normal cell
-carries one copy of `A` and an altered cell `a = e.alteredCopiesA` copies. -/
+carries one copy of `A` and an altered cell `a = e.alteredCopiesA` copies (Jacobs et al. 2012,
+Supplementary Note, Table 1, a mixture of normal cells with frequency `1 - c` and abnormal cells
+with frequency `c`). -/
 def copiesA (e : MosaicEvent) (c : ℝ) : ℝ := (1 - c) + c * e.alteredCopiesA
 
 /-- The mean number of copies of the allele `B` per cell in a sample in which a fraction `c` of
 cells carries the alteration `e` and the other cells are normal: `(1 - c) + c b`, as a normal cell
-carries one copy of `B` and an altered cell `b = e.alteredCopiesB` copies. -/
+carries one copy of `B` and an altered cell `b = e.alteredCopiesB` copies (Jacobs et al. 2012,
+Supplementary Note, Table 1, a mixture of normal cells with frequency `1 - c` and abnormal cells
+with frequency `c`). -/
 def copiesB (e : MosaicEvent) (c : ℝ) : ℝ := (1 - c) + c * e.alteredCopiesB
 
 /-- The mean total number of copies of the site per cell in a sample in which a fraction `c` of
 cells carries the alteration `e` and the other cells are normal: the mixture copy number
-`c (a + b) + 2 (1 - c)` of the ABSOLUTE model, with `a + b` copies in an altered cell. It is
+`c (a + b) + 2 (1 - c)` of the ABSOLUTE model, with `a + b` copies in an altered cell, which is the
+ploidy `2 - c`, `2` or `2 + c` of Jacobs et al. (2012, Supplementary Note, Table 1). It is
 `copiesA e c + copiesB e c` (`copiesA_add_copiesB`). -/
 def totalCopies (e : MosaicEvent) (c : ℝ) : ℝ :=
   mixCopy c ((e.alteredCopiesA : ℝ) + e.alteredCopiesB)
 
 /-- The B-allele frequency (BAF) of the site in a sample in which a fraction `c` of cells carries
 the alteration `e` and the other cells are normal, under an idealized linear-intensity model: the
-share `copiesB e c / totalCopies e c` of the allele copies that are `B`, which is the allelic
-fraction `germlineAF` of the ABSOLUTE model for the heterozygous allele `B`. -/
+share `copiesB e c / totalCopies e c` of the allele copies that are `B` (Jacobs et al. 2012,
+Supplementary Note, Table 1), which is the allelic fraction `germlineAF` of the ABSOLUTE model for
+the heterozygous allele `B`. -/
 noncomputable def baf (e : MosaicEvent) (c : ℝ) : ℝ :=
   germlineAF c ((e.alteredCopiesA : ℝ) + e.alteredCopiesB) e.alteredCopiesB
 
 /-- The log₂ R ratio (LRR) of the site in a sample in which a fraction `c` of cells carries the
 alteration `e` and the other cells are normal, under an idealized linear-intensity model: the
 logarithm to base `2` of the total intensity relative to that of a normal diploid site,
-`log₂ (totalCopies e c / 2)`. -/
+`log₂ (totalCopies e c / 2)`, which is `log₂ ((2 - c) / 2)`, `0` or `log₂ ((2 + c) / 2)` as in
+Jacobs et al. (2012, Supplementary Note, Table 1). -/
 noncomputable def logR (e : MosaicEvent) (c : ℝ) : ℝ := Real.logb 2 (totalCopies e c / 2)
 
 /-- The allelic imbalance `|ΔBAF| = |BAF - 1/2|` of the site in a sample in which a fraction `c`
-of cells carries the alteration `e`: the deviation of its B-allele frequency `baf e c` from the
-value `1/2` of a normal heterozygous site. -/
+of cells carries the alteration `e`: the absolute deviation of its B-allele frequency `baf e c`
+from the value `1/2` of a normal heterozygous site (Loh et al. 2018, Methods). -/
 noncomputable def allelicImbalance (e : MosaicEvent) (c : ℝ) : ℝ := |baf e c - 1 / 2|
 
 /-- The cell fraction read off a measured allelic imbalance `d = |ΔBAF|` once the event type is
@@ -190,11 +199,15 @@ private theorem totalCopies_pos (e : MosaicEvent) {c : ℝ} (hc : c ∈ Icc (0 :
     0 < totalCopies e c := by
   obtain ⟨h0, h1⟩ := hc
   cases e
-  · rw [totalCopies_loss]; linarith
-  · rw [totalCopies_cnLOH]; norm_num
-  · rw [totalCopies_gain]; linarith
+  · rw [totalCopies_loss]
+    linarith
+  · rw [totalCopies_cnLOH]
+    norm_num
+  · rw [totalCopies_gain]
+    linarith
 
-/-- Below `1/2` by the closed form: the B-allele frequency of each event, for `c ∈ [0, 1]`. -/
+/-- For `c ∈ [0, 1]`, the B-allele frequency of each event lies below `1/2` by the closed form of
+its imbalance. -/
 private theorem baf_eq (e : MosaicEvent) {c : ℝ} (hc : c ∈ Icc (0 : ℝ) 1) :
     baf e c = 1 / 2 - imbalance e c := by
   obtain ⟨h0, h1⟩ := hc
