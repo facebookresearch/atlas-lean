@@ -13,7 +13,6 @@ public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -112,8 +111,7 @@ private theorem sum_snd_snd (c : Sym2 V → ℝ) (u v : V) :
 
 /-- **Entries of the weighted dart Laplacian.** With weight `w(d.edge) / 2` on each dart, the
 diagonal entry at `u` is `∑_{y ~ u} w s(u, y)`, an entry at adjacent `u ≠ v` is `-w s(u, v)`,
-every other entry is `0`. (Promoted unchanged from the private lemma in
-`KirchhoffEffectiveResistance.lean`.) -/
+every other entry is `0`. -/
 theorem laplacian_dart_apply (w : Sym2 V → ℝ) (u v : V) :
     laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2) u v =
       if u = v then ∑ y ∈ G.neighborFinset u, w s(u, y)
@@ -152,10 +150,10 @@ theorem laplacian_dart_apply (w : Sym2 V → ℝ) (u v : V) :
       simp only [hadj, hadj', ↓reduceIte]
       ring
 
-/-- **Degree-minus-adjacency form.** The weighted dart Laplacian is `D - W`, `W u v = w s(u, v)`
-on adjacent pairs and `0` otherwise, `D` the diagonal of weighted degrees `∑_v W u v`
-(Spielman, SAGT draft of 2 April 2025, §1.2.3 and the remark after (3.3)). No sign condition;
-values of `w` off the edges of `G` do not matter. -/
+/-- **Degree-minus-adjacency form.** The weighted dart Laplacian is `D - W`, `W u v = w s(u, v)` on
+adjacent pairs and `0` otherwise, `D` the diagonal of weighted degrees `∑_v W u v` (D. A. Spielman,
+*Spectral and Algebraic Graph Theory*, draft of 2 April 2025, §1.2.3 and the remark after (3.3)). No
+sign condition; values of `w` off the edges of `G` do not matter. -/
 theorem laplacian_dart_eq_diagonal_sub (w : Sym2 V → ℝ) :
     laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2) =
       diagonal (fun u => ∑ v, if G.Adj u v then w s(u, v) else 0) -
@@ -187,16 +185,18 @@ theorem laplacian_dart_eq_diagonal_sub (w : Sym2 V → ℝ) :
       ring
 
 /-- **Positive semidefiniteness.** Weights nonnegative on the edges of `G` give a positive
-semidefinite Laplacian (Spielman, Fact 1.3.3, stated there for positive weights). -/
+semidefinite Laplacian (D. A. Spielman, *Spectral and Algebraic Graph Theory*, draft of 2 April
+2025, Fact 1.3.3, stated there for positive weights). -/
 theorem posSemidef_laplacian_dart {w : Sym2 V → ℝ} (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e) :
     (laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2)).PosSemidef := by
   apply posSemidef_laplacian
   intro d
   exact div_nonneg (hw d.edge d.edge_mem) (by norm_num)
 
-/-- **Kernel, zero weights allowed.** For `w` nonnegative on the edges of `G`, `L x = 0` iff `x`
-is constant on each component of `G.deleteEdges {e | w e ≤ 0}`, the positive-weight edges.
-Generalizes the kernel step of Spielman's proof of Lemma 3.1.1. -/
+/-- **Kernel, zero weights allowed.** For `w` nonnegative on the edges of `G`, `L x = 0` iff `x` is
+constant on each component of `G.deleteEdges {e | w e ≤ 0}`, the positive-weight edges. Generalizes
+the kernel step of the proof of Lemma 3.1.1 of D. A. Spielman, *Spectral and Algebraic Graph
+Theory*, draft of 2 April 2025. -/
 theorem laplacian_dart_mulVec_eq_zero_iff {w : Sym2 V → ℝ} (hw : ∀ e ∈ G.edgeSet, 0 ≤ w e)
     (x : V → ℝ) :
     laplacian (fun d : G.Dart => d.fst) (fun d => d.snd) (fun d => w d.edge / 2) *ᵥ x = 0 ↔
