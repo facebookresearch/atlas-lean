@@ -7,6 +7,8 @@ Let $S$ be a finite set of points of $\mathbb R^2$ containing at least two disti
 
 Write $M(S)$ for the set of points that can occur after finitely many such operations. Coincident circles do not allow arbitrary points to be marked; tangencies, which give a single intersection, are permitted. Either point of a two-point intersection can be marked. No line-drawing, arbitrary-point or limiting operation is allowed. The compass need not preserve its opening when moved.
 
+## Related models
+
 The companion [straightedge-and-compass closure](straightedge-and-compass-closure.md) also permits drawing lines and intersecting them with lines or circles.
 
 ## Depends on
