@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSe
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne
 public import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicSums
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageThree
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -700,24 +701,6 @@ public theorem_wanted isLeast_lucasAverageSet_of_six_dvd (params : LucasSequence
     IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} n ∧
     IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} n ∧ lucasAllAveragesIntegral params n
 
-/-- **Multiples of $3$ in the average set when $P \equiv -1$ and $Q \equiv 1$.** Let $(P, Q)$ be a
-nondegenerate Lucas pair with Lucas sequence $U$, period set $S(U)$ and average set $S'(U)$. Let
-$n \ge 1$ be divisible by $3$, and suppose that $P \equiv -1$ and $Q \equiv 1 \pmod{\ell}$ for
-every prime $\ell$ dividing $n$. Then $n$ is the least element of $S'(U)$ divisible by $n$ and the
-least element of $S(U)$ divisible by $n$, and $n$ divides $w_1 + \dots + w_n$ for every integer
-sequence $w$ with $w_{j+2} = P w_{j+1} - Q w_j$ for all $j$.
-
-In the paper's notation $a = P$ and $b = -Q$, and the hypotheses read $a \equiv -1$ and
-$b \equiv -1 \pmod{\operatorname{rad}(n)}$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.22
-(`integers-2024-A36-thm-2-22`). -/
-public theorem_wanted isLeast_lucasAverageSet_of_three_dvd (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (n : ℕ) (hn : 0 < n) (h3 : 3 ∣ n)
-    (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → params.p ≡ -1 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
-    IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} n ∧
-    IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} n ∧ lucasAllAveragesIntegral params n
 
 /-- **Multiples of $4$ in the average set when $P \equiv 0$ and $Q \equiv 1$.** Let $(P, Q)$ be a
 nondegenerate Lucas pair with Lucas sequence $U$, period set $S(U)$ and average set $S'(U)$. Let
