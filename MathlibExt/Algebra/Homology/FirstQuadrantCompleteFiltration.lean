@@ -97,6 +97,28 @@ noncomputable def horizontalCompleteTotalFiltration :
 theorem horizontalCompleteTotalFiltration_diagram_eq :
     (horizontalCompleteTotalFiltration K).diagram = K.partialTotalEIntFiltration := rfl
 
+/-- The packaged completed stage is the canonical EInt-extension object. -/
+@[simp]
+theorem horizontalCompleteTotalFiltration_diagram_obj (i : EInt) :
+    (horizontalCompleteTotalFiltration K).diagram.obj i = K.partialTotalEIntFiltration.obj i := rfl
+
+/-- The completed subobject carrier is the canonical EInt-extension object. -/
+@[simp]
+theorem horizontalCompleteTotalFiltration_toMonoOver_obj_left (i : EInt) :
+    ((horizontalCompleteTotalFiltration K).toMonoOver.obj i).obj.left =
+      K.partialTotalEIntFiltration.obj i := rfl
+
+/-- The completed packaged transition is the canonical EInt-extension map. -/
+theorem horizontalCompleteTotalFiltration_diagram_map {i j : EInt} (h : i ≤ j) :
+    (horizontalCompleteTotalFiltration K).diagram.map (homOfLE h) =
+      K.partialTotalEIntFiltration.map (homOfLE h) := rfl
+
+/-- The completed filtration inclusion is its existing map to the full total. -/
+@[simp]
+theorem horizontalCompleteTotalFiltration_ι_app (i : EInt) :
+    (horizontalCompleteTotalFiltration K).ι.app i =
+      horizontalCompleteFilteredTotalToTotal K i := rfl
+
 /-- At a nonnegative finite cut a, degree n is the full total whenever n≤a.toNat.
 The comparison uses the canonical finite-stage chart and the explicit degreewise retraction. -/
 noncomputable def horizontalCompleteFilteredTotalEvalIsoOfLE

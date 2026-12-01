@@ -57,6 +57,20 @@ theorem horizontalTotalFiltration_diagram_eq :
 theorem horizontalTotalFiltration_ι_app (p : ℕ) :
     (horizontalTotalFiltration K).ι.app p = K.partialTotalι p := rfl
 
+/-- The packaged natural stage is the canonical partial total. -/
+@[simp]
+theorem horizontalTotalFiltration_diagram_obj (p : ℕ) :
+    (horizontalTotalFiltration K).diagram.obj p = K.partialTotal p := rfl
+
+/-- The subobject carrier of each packaged stage is the canonical partial total. -/
+@[simp]
+theorem horizontalTotalFiltration_toMonoOver_obj_left (p : ℕ) :
+    ((horizontalTotalFiltration K).toMonoOver.obj p).obj.left = K.partialTotal p := rfl
+
+/-- The packaged transition is the canonical inclusion between partial totals. -/
+theorem horizontalTotalFiltration_diagram_map {p q : ℕ} (h : p ≤ q) :
+    (horizontalTotalFiltration K).diagram.map (homOfLE h) = K.partialTotalMap h := rfl
+
 /-- Once n≤p, evaluation of the packaged stage inclusion is an isomorphism in degree n. -/
 noncomputable def horizontalTotalFiltrationEvalIsoOfLE (p n : ℕ) (h : n ≤ p) :
     ((horizontalTotalFiltration K).obj p).X n ≅ (K.total (ComplexShape.down ℕ)).X n :=
