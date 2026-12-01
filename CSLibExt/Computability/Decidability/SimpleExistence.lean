@@ -17,7 +17,8 @@ import Mathlib.Order.Interval.Finset.Nat
 # Existence of a simple set
 
 Post's construction. Write `W_{e,s}` for the finite set of numbers on which the `e`-th program
-halts within `s` steps (`Nat.Partrec.Code.evaln`). Call `x` *chosen for `e`* at stage `s` when
+is accepted at stage `s`, that is, `Nat.Partrec.Code.evaln s` returns `some` on it (the stage
+bounds both the input and the recursion depth; it is not a count of execution steps). Call `x` *chosen for `e`* at stage `s` when
 `s` is the first stage at which `W_{e,s}` contains a number above `2 e`, and `x` is the least such
 number of `W_{e,s}`. The set `S` of all numbers chosen for some `e` is recursively enumerable,
 because the condition "chosen for `e` at stage `s`" is primitive recursive. At most one number is
@@ -61,7 +62,7 @@ private theorem exists_enumRE_of_rePred {A : ℕ → Prop} (hA : REPred A) :
   · intro h
     exact Part.dom_iff_mem.2 ⟨(), Part.mem_assert h (Part.mem_some_iff.2 rfl)⟩
 
-/-- `T e s y` holds when the `e`-th program halts on `y` within `s` steps. -/
+/-- `T e s y` holds when `Nat.Partrec.Code.evaln s` returns `some` on the `e`-th program and the input `y`, that is, `y` lies in `W_{e,s}`. -/
 private def T (e s y : ℕ) : Bool :=
   (Code.evaln s (Denumerable.ofNat Code e) y).isSome
 
