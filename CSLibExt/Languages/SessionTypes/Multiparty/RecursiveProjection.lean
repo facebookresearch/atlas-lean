@@ -13,13 +13,12 @@ public import CSLibExt.Languages.SessionTypes.Multiparty.RecursiveTypes
 # Multiparty session types: projection of guarded recursive global types
 
 Projection of closed, action-guarded, equi-recursive global types onto participants, for the
-synchronous, participant-addressed fragment of `Multiparty.Projection`. This is a
-source-qualified specialization of Honda, Yoshida and Carbone, *Multiparty Asynchronous
-Session Types*, JACM 63(1), 2016: guarded equi-recursion and plain merging (9:13, 9:22), and
-global and local types read as regular trees (Appendix A, 9:46-47).
+synchronous, participant-addressed fragment of `Multiparty.Projection`. The setting follows
+Honda, Yoshida and Carbone, *Multiparty Asynchronous Session Types*, JACM 63(1), 2016:
+guarded equi-recursive global types (9:13), read as regular trees (Appendix A, 9:46-47), and
+equi-recursive local types (9:22).
 
-The projectability predicate is a conservative selection, not the source's printed clause for
-recursion. It is stated on the regular tree, with three conditions:
+Projectability is stated on the regular tree, with three conditions:
 * dormant anchoring: a continuation from which no action of the role is reachable projects
   to `end`, before any merging;
 * role-local productivity: the role-silent part below every reachable continuation is
@@ -28,8 +27,19 @@ recursion. It is stated on the regular tree, with three conditions:
   up to regular-tree equality, with no union, subtyping or label dropping.
 
 A principal self-interaction has no rule, so a reachable one makes its principal
-unprojectable. The selection rejects some protocols on purpose, for example
-`μt.p→s{again:t, exit:r→s:U.end}` for `r`.
+unprojectable.
+
+This is not the source's projection, Definition 4.1 (9:22), which maps `μt.G` to `μt.(G↾p)`
+when `G↾p ≠ end` and to `end` otherwise, and requires every branch of a choice between other
+roles to project identically:
+* dormant anchoring accepts protocols that Definition 4.1 rejects:
+  `r→p:U.p→q{a:μt.p→q:U.t, b:end}` projects onto `r` to `p!U.end` here, while Definition 4.1
+  projects branch `a` onto `r` to `μt.t` and branch `b` to `end`, so its projection onto `r`
+  is undefined;
+* the inductive silent part rejects silent cycles that a purely coinductive reading on regular
+  trees would accept: `μt.p→s{again:t, exit:r→s:U.end}` has no projection onto `r` here, while
+  that reading gives `s!U.end`; Definition 4.1 rejects it too, since its branches project onto
+  `r` to `t` and to `s!U.end`.
 
 Contents:
 * participants, `Involved`, `Dormant`, `SilentStep` and `Productive`;
@@ -38,9 +48,10 @@ Contents:
   `resolve`, and the instance `decidableWellFormed`;
 * agreement with the finite projection of `Multiparty.Projection`.
 
-Project-specific, not from the source: the de Bruijn presentation, the graph algorithms and
-the theorem statements. No progress, completeness or maximal-projectability claim is made,
-and the source's projection theorem is not claimed verbatim.
+Project-specific, not from the source: the de Bruijn presentation, the projectability
+predicate, the graph algorithms and the theorem statements. No progress, completeness or
+maximal-projectability claim is made, and the source's projection theorem is not claimed
+verbatim.
 -/
 
 @[expose] public section
@@ -160,21 +171,6 @@ private theorem RecGlobalType.labelsValid_hnf {P S L : Type} {G : RecGlobalType 
   | succ n ih =>
     rw [Function.iterate_succ_apply]
     exact ih (RecGlobalType.labelsValid_unfold hl)
-
-/-- The head normal form of a closed guarded type is a completion, a message or a choice. -/
-private theorem RecGlobalType.hnf_cases' {P S L : Type} {G : RecGlobalType P S L}
-    (hc : G.Closed) (hg : G.Guarded) :
-    G.hnf = .end ∨ (∃ p q u next, G.hnf = .msg p q u next) ∨
-      ∃ p q bs, G.hnf = RecGlobalType.choice p q bs := by
-  have h1 := RecGlobalType.hnf_ne_mu hc hg
-  have h2 := RecGlobalType.hnf_ne_var hc hg
-  generalize G.hnf = x at h1 h2 ⊢
-  cases x with
-  | «end» => exact Or.inl rfl
-  | act hd' n => obtain ⟨p, q, u⟩ := hd'; exact Or.inr (Or.inl ⟨p, q, u, n, rfl⟩)
-  | choice hd' b => obtain ⟨p, q⟩ := hd'; exact Or.inr (Or.inr ⟨p, q, b, rfl⟩)
-  | mu body => exact absurd rfl (h1 body)
-  | var i => exact absurd rfl (h2 i)
 
 /-- A closed guarded type. -/
 private def RecGlobalType.Good {P S L : Type} (G : RecGlobalType P S L) : Prop :=
@@ -1161,16 +1157,6 @@ private theorem RecGlobalType.Graph.mem_reachFrom {P S L : Type}
     | base hx => exact hc.2.1 _ hx
     | step _ hy ih => exact hc.2.2 _ ih _ hy
 
-/-- `List.lookup` on a cons entry, as an `if` on the label. -/
-private theorem lookup_cons_ite' {L α : Type} [DecidableEq L] (label entryLabel : L)
-    (value : α) (rest : List (L × α)) :
-    List.lookup label ((entryLabel, value) :: rest) =
-      if label = entryLabel then some value else List.lookup label rest := by
-  by_cases h : label = entryLabel
-  · subst h
-    simp
-  · simp [List.lookup, beq_eq_false_iff_ne.2 h, h]
-
 /-- A type and a node of a global binding graph are bisimilar observation states. -/
 private abbrev RecGlobalType.Graph.Sim {P S L : Type} [DecidableEq L]
     (graph : RecGlobalType.Graph P S L) (G : RecGlobalType P S L) (x : Fin graph.size) : Prop :=
@@ -1208,7 +1194,7 @@ private theorem RecGlobalType.Graph.sim_head {P S L : Type} [DecidableEq L]
         graph.Sim G_l x_l) ∧
       ∀ l x_l, List.lookup l targets = some x_l → ∃ G_l, bs.lookup l = some G_l ∧
         graph.Sim G_l x_l := by
-  rcases RecGlobalType.hnf_cases' hc hg with h1 | ⟨p, q, u, n, h1⟩ | ⟨p, q, bs, h1⟩
+  rcases RecType.hnf_cases hc hg with h1 | ⟨⟨p, q, u⟩, n, h1⟩ | ⟨⟨p, q⟩, bs, h1⟩
   · obtain ⟨y, hy, -⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
       (RecType.ObsEdge.done (G := G) h1)
     rcases RecGlobalType.Graph.edge_inv hy with ⟨-, h2, -⟩ | ⟨_, _, _, h2, -⟩ |
@@ -1253,19 +1239,6 @@ private theorem RecGlobalType.Graph.sim_head {P S L : Type} [DecidableEq L]
           exact ⟨G_l, h5, hs⟩
     · cases h2
 
-/-- A found label belongs to an entry. -/
-private theorem labelLookup_mem' {L α : Type} [DecidableEq L] (label : L) :
-    ∀ (entries : List (L × α)) (value : α), List.lookup label entries = some value →
-      (label, value) ∈ entries
-  | [], _, h => by simp at h
-  | (entryLabel, entryValue) :: rest, value, h => by
-    by_cases hl : label = entryLabel
-    · simp only [lookup_cons_ite', hl, ↓reduceIte, Option.some.injEq] at h
-      subst h hl
-      exact List.mem_cons_self
-    · simp only [lookup_cons_ite', hl, ↓reduceIte] at h
-      exact List.mem_cons_of_mem _ (labelLookup_mem' label rest value h)
-
 /-- The successors of a graph node: the continuation of its message, or a continuation of its
 choice found by label. -/
 private theorem RecGlobalType.Graph.mem_succs {P S L : Type} [DecidableEq L]
@@ -1288,7 +1261,7 @@ private theorem RecGlobalType.Graph.mem_succs {P S L : Type} [DecidableEq L]
       · rintro ⟨e, -, he⟩
         exact ⟨p, q, targets, e.1, rfl, rfl, rfl, he⟩
       · rintro ⟨_, _, _, l, rfl, rfl, rfl, hl⟩
-        exact ⟨(l, y), labelLookup_mem' l targets y hl, hl⟩
+        exact ⟨(l, y), lookup_mem' l targets y hl, hl⟩
     | «alias» t => simp
 
 /-- A continuation step of a type is matched by a successor of a bisimilar node. -/
@@ -2230,8 +2203,8 @@ private theorem RecGlobalType.ProjLeaf.no_silent_path {P S L : Type} [DecidableE
       exact ih _ _ (RecGlobalType.Branches.mem_entries_of_lookup _ _ _ hv)
         ⟨fun n => f (n + 1), rfl, fun n => hf (n + 1)⟩
 
-/-- A projectable type is role-locally productive. -/
-private theorem RecGlobalType.productive_of_projects {P S L : Type} [DecidableEq L] {r : P}
+/-- A type with a projection onto `r` is role-locally productive for `r`. -/
+theorem RecGlobalType.productive_of_projects {P S L : Type} [DecidableEq L] {r : P}
     {G : RecGlobalType P S L} {T : RecLocalType P S L} (h : RecGlobalType.Projects r G T) :
     G.Productive r := by
   obtain ⟨R, hRG, hR⟩ := h
@@ -2265,8 +2238,8 @@ private theorem RecGlobalType.projects_silentChoice' {P S L : Type} [DecidableEq
   · exact RecGlobalType.projects_of_projLeaf hR
       (h2 l G_l (RecGlobalType.Branches.mem_entries_of_lookup _ _ _ hl))
 
-/-- Every continuation reachable from a projected type is projected. -/
-private theorem RecGlobalType.projects_canReach {P S L : Type} [DecidableEq L] {r : P}
+/-- If `G` has a projection onto `r`, so does every continuation reachable from `G`. -/
+theorem RecGlobalType.projects_canReach {P S L : Type} [DecidableEq L] {r : P}
     {G G' : RecGlobalType P S L} {T : RecLocalType P S L} (h : RecGlobalType.Projects r G T)
     (hr : RecGlobalType.obsLTS.CanReach G G') : ∃ T', RecGlobalType.Projects r G' T' := by
   obtain ⟨R, hRG, hR⟩ := h
@@ -2522,278 +2495,6 @@ theorem RecGlobalType.productiveB_iff {P S L : Type} [DecidableEq P] [DecidableE
     · exact (hnxt (s 0).1 (s 0).2).2.1
     · exact ⟨(hnxt (s n).1 (s n).2).2.1, (hnxt (s n).1 (s n).2).2.2⟩
 
-mutual
-/-- Closedness is monotone in the number of enclosing binders. -/
-private theorem RecLocalType.closedAt_mono' {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (m n : Nat), m ≤ n → G.closedAt m = true →
-      G.closedAt n = true
-  | .end, _, _, _, _ => rfl
-  | .send _ _ next, m, n, h, hc => RecLocalType.closedAt_mono' next m n h hc
-  | .recv _ _ next, m, n, h, hc => RecLocalType.closedAt_mono' next m n h hc
-  | .select _ branches, m, n, h, hc => RecLocalType.Branches.closedAt_mono' branches m n h hc
-  | .branch _ branches, m, n, h, hc => RecLocalType.Branches.closedAt_mono' branches m n h hc
-  | .mu body, m, n, h, hc => RecLocalType.closedAt_mono' body (m + 1) (n + 1) (by omega) hc
-  | .var _, _, _, h, hc => by
-    simp only [RecType.closedAt, decide_eq_true_eq] at hc ⊢
-    omega
-
-/-- Closedness of branch lists is monotone in the number of enclosing binders. -/
-private theorem RecLocalType.Branches.closedAt_mono' {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (m n : Nat), m ≤ n →
-      branches.closedAt m = true → branches.closedAt n = true
-  | .nil, _, _, _, _ => rfl
-  | .cons _ head tail, m, n, h, hc => by
-    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc ⊢
-    exact ⟨RecLocalType.closedAt_mono' head m n h hc.1,
-      RecLocalType.Branches.closedAt_mono' tail m n h hc.2⟩
-end
-
-mutual
-/-- Shifting does not change a type closed under at most `cutoff` binders. -/
-private theorem RecLocalType.liftAt_of_closedAt' {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (bound cutoff : Nat), bound ≤ cutoff →
-      G.closedAt bound = true → G.liftAt cutoff = G
-  | .end, _, _, _, _ => rfl
-  | .send _ _ next, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.send _ _ next).liftAt cutoff = .send _ _ (next.liftAt cutoff)
-      from rfl, RecLocalType.liftAt_of_closedAt' next bound cutoff h hc]
-  | .recv _ _ next, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.recv _ _ next).liftAt cutoff = .recv _ _ (next.liftAt cutoff)
-      from rfl, RecLocalType.liftAt_of_closedAt' next bound cutoff h hc]
-  | .select _ branches, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.select _ branches).liftAt cutoff =
-      .select _ (branches.liftAt cutoff) from rfl,
-      RecLocalType.Branches.liftAt_of_closedAt' branches bound cutoff h hc]
-  | .branch _ branches, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.branch _ branches).liftAt cutoff =
-      .branch _ (branches.liftAt cutoff) from rfl,
-      RecLocalType.Branches.liftAt_of_closedAt' branches bound cutoff h hc]
-  | .mu body, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.mu body).liftAt cutoff = .mu (body.liftAt (cutoff + 1)) from rfl,
-      RecLocalType.liftAt_of_closedAt' body (bound + 1) (cutoff + 1) (by omega) hc]
-  | .var index, bound, cutoff, h, hc => by
-    simp only [RecType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecType.liftAt]
-    have h1 : ¬ cutoff ≤ index := by omega
-    simp only [h1, ↓reduceIte]
-
-/-- Shifting does not change a branch list closed under at most `cutoff` binders. -/
-private theorem RecLocalType.Branches.liftAt_of_closedAt' {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (bound cutoff : Nat), bound ≤ cutoff →
-      branches.closedAt bound = true → branches.liftAt cutoff = branches
-  | .nil, _, _, _, _ => rfl
-  | .cons _ head tail, bound, cutoff, h, hc => by
-    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
-    rw [show (RecLocalType.Branches.cons _ head tail).liftAt cutoff =
-      .cons _ (head.liftAt cutoff) (tail.liftAt cutoff) from rfl,
-      RecLocalType.liftAt_of_closedAt' head bound cutoff h hc.1,
-      RecLocalType.Branches.liftAt_of_closedAt' tail bound cutoff h hc.2]
-end
-
-mutual
-/-- Simultaneous substitution of closed types for the free indices (index `depth + j` becomes
-`env[j]`); bound indices below `depth` are kept. -/
-private def RecLocalType.envSubst {P S L : Type} :
-    Nat → List (RecLocalType P S L) → RecLocalType P S L → RecLocalType P S L
-  | _, _, .end => .end
-  | depth, env, .send peer payload next =>
-    .send peer payload (RecLocalType.envSubst depth env next)
-  | depth, env, .recv peer payload next =>
-    .recv peer payload (RecLocalType.envSubst depth env next)
-  | depth, env, .select peer branches =>
-    .select peer (RecLocalType.Branches.envSubst depth env branches)
-  | depth, env, .branch peer branches =>
-    .branch peer (RecLocalType.Branches.envSubst depth env branches)
-  | depth, env, .mu body => .mu (RecLocalType.envSubst (depth + 1) env body)
-  | depth, env, .var index =>
-    if index < depth then .var index else env.getD (index - depth) (.var index)
-
-/-- Simultaneous substitution in every continuation of a branch list. -/
-private def RecLocalType.Branches.envSubst {P S L : Type} :
-    Nat → List (RecLocalType P S L) → RecLocalType.Branches P S L →
-      RecLocalType.Branches P S L
-  | _, _, .nil => .nil
-  | depth, env, .cons label head tail =>
-    .cons label (RecLocalType.envSubst depth env head)
-      (RecLocalType.Branches.envSubst depth env tail)
-end
-
-mutual
-/-- Substitution of closed types closes the free indices. -/
-private theorem RecLocalType.closedAt_envSubst {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (depth : Nat) (env : List (RecLocalType P S L)),
-      G.closedAt (depth + env.length) = true → (∀ w ∈ env, w.closedAt 0 = true) →
-        (RecLocalType.envSubst depth env G).closedAt depth = true
-  | .end, _, _, _, _ => rfl
-  | .send _ _ next, depth, env, hc, he =>
-    RecLocalType.closedAt_envSubst next depth env hc he
-  | .recv _ _ next, depth, env, hc, he =>
-    RecLocalType.closedAt_envSubst next depth env hc he
-  | .select _ branches, depth, env, hc, he =>
-    RecLocalType.Branches.closedAt_envSubst branches depth env hc he
-  | .branch _ branches, depth, env, hc, he =>
-    RecLocalType.Branches.closedAt_envSubst branches depth env hc he
-  | .mu body, depth, env, hc, he =>
-    RecLocalType.closedAt_envSubst body (depth + 1) env (by
-      have : depth + 1 + env.length = depth + env.length + 1 := by omega
-      rw [this]
-      exact hc) he
-  | .var index, depth, env, hc, he => by
-    simp only [RecType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.envSubst]
-    by_cases h1 : index < depth
-    · simp only [h1, ↓reduceIte, RecType.closedAt, decide_eq_true_eq]
-    · simp only [h1, ↓reduceIte]
-      have h2 : index - depth < env.length := by omega
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2, Option.getD_some]
-      exact RecLocalType.closedAt_mono' _ 0 depth (Nat.zero_le _)
-        (he _ (List.getElem_mem h2))
-
-/-- Substitution of closed types in a branch list. -/
-private theorem RecLocalType.Branches.closedAt_envSubst {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (depth : Nat) (env : List (RecLocalType P S L)),
-      branches.closedAt (depth + env.length) = true → (∀ w ∈ env, w.closedAt 0 = true) →
-        (RecLocalType.Branches.envSubst depth env branches).closedAt depth = true
-  | .nil, _, _, _, _ => rfl
-  | .cons _ head tail, depth, env, hc, he => by
-    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecLocalType.Branches.envSubst, RecType.Branches.closedAt,
-      Bool.and_eq_true]
-    exact ⟨RecLocalType.closedAt_envSubst head depth env hc.1 he,
-      RecLocalType.Branches.closedAt_envSubst tail depth env hc.2 he⟩
-end
-
-mutual
-/-- Substitution does not change a type with no free index at or above `index`. -/
-private theorem RecLocalType.substAt_of_closedAt' {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (bound index : Nat) (value : RecLocalType P S L),
-      G.closedAt bound = true → bound ≤ index → G.substAt index value = G
-  | .end, _, _, _, _, _ => rfl
-  | .send _ _ next, bound, index, value, hc, h => by
-    simp only [RecType.substAt, RecLocalType.substAt_of_closedAt' next bound index value hc h]
-  | .recv _ _ next, bound, index, value, hc, h => by
-    simp only [RecType.substAt, RecLocalType.substAt_of_closedAt' next bound index value hc h]
-  | .select _ branches, bound, index, value, hc, h => by
-    simp only [RecType.substAt,
-      RecLocalType.Branches.substAt_of_closedAt' branches bound index value hc h]
-  | .branch _ branches, bound, index, value, hc, h => by
-    simp only [RecType.substAt,
-      RecLocalType.Branches.substAt_of_closedAt' branches bound index value hc h]
-  | .mu body, bound, index, value, hc, h => by
-    simp only [RecType.substAt,
-      RecLocalType.substAt_of_closedAt' body (bound + 1) (index + 1) _ hc (by omega)]
-  | .var other, bound, index, value, hc, h => by
-    simp only [RecType.closedAt, decide_eq_true_eq] at hc
-    have h1 : other < index := by omega
-    simp only [RecType.substAt, h1, ↓reduceIte]
-
-/-- Substitution does not change a closed branch list. -/
-private theorem RecLocalType.Branches.substAt_of_closedAt' {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (bound index : Nat) (value : RecLocalType P S L),
-      branches.closedAt bound = true → bound ≤ index → branches.substAt index value = branches
-  | .nil, _, _, _, _, _ => rfl
-  | .cons _ head tail, bound, index, value, hc, h => by
-    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecType.Branches.substAt,
-      RecLocalType.substAt_of_closedAt' head bound index value hc.1 h,
-      RecLocalType.Branches.substAt_of_closedAt' tail bound index value hc.2 h]
-end
-
-mutual
-/-- Substituting for the innermost free index after a simultaneous substitution of the outer
-ones is the simultaneous substitution of all of them. -/
-private theorem RecLocalType.substAt_envSubst {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (depth : Nat) (value : RecLocalType P S L)
-      (env : List (RecLocalType P S L)),
-      G.closedAt (depth + 1 + env.length) = true → value.closedAt 0 = true →
-        (∀ w ∈ env, w.closedAt 0 = true) →
-          (RecLocalType.envSubst (depth + 1) env G).substAt depth value =
-            RecLocalType.envSubst depth (value :: env) G
-  | .end, _, _, _, _, _, _ => rfl
-  | .send _ _ next, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.envSubst, RecType.substAt,
-      RecLocalType.substAt_envSubst next depth value env hc hv he]
-  | .recv _ _ next, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.envSubst, RecType.substAt,
-      RecLocalType.substAt_envSubst next depth value env hc hv he]
-  | .select _ branches, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.envSubst, RecType.substAt,
-      RecLocalType.Branches.substAt_envSubst branches depth value env hc hv he]
-  | .branch _ branches, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.envSubst, RecType.substAt,
-      RecLocalType.Branches.substAt_envSubst branches depth value env hc hv he]
-  | .mu body, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.envSubst, RecType.substAt,
-      RecLocalType.liftAt_of_closedAt' value 0 0 le_rfl hv]
-    rw [RecLocalType.substAt_envSubst body (depth + 1) value env (by
-      have : depth + 1 + 1 + env.length = depth + 1 + env.length + 1 := by omega
-      rw [this]
-      exact hc) hv he]
-  | .var index, depth, value, env, hc, hv, he => by
-    simp only [RecType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.envSubst]
-    by_cases h1 : index < depth
-    · have h2 : index < depth + 1 := by omega
-      simp only [h2, h1, ↓reduceIte, RecType.substAt]
-    · by_cases h2 : index = depth
-      · subst h2
-        simp [RecType.substAt]
-      · have h3 : ¬ index < depth + 1 := by omega
-        have h4 : index - (depth + 1) < env.length := by omega
-        have h5 : index - depth = index - (depth + 1) + 1 := by omega
-        simp only [h3, h1, ↓reduceIte, h5]
-        rw [List.getD_cons_succ, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h4,
-          Option.getD_some]
-        exact RecLocalType.substAt_of_closedAt' _ 0 depth value
-          (he _ (List.getElem_mem h4)) (Nat.zero_le _)
-
-/-- The same composition for a branch list. -/
-private theorem RecLocalType.Branches.substAt_envSubst {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (depth : Nat) (value : RecLocalType P S L)
-      (env : List (RecLocalType P S L)),
-      branches.closedAt (depth + 1 + env.length) = true → value.closedAt 0 = true →
-        (∀ w ∈ env, w.closedAt 0 = true) →
-          (RecLocalType.Branches.envSubst (depth + 1) env branches).substAt depth value =
-            RecLocalType.Branches.envSubst depth (value :: env) branches
-  | .nil, _, _, _, _, _, _ => rfl
-  | .cons _ head tail, depth, value, env, hc, hv, he => by
-    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecLocalType.Branches.envSubst, RecType.Branches.substAt,
-      RecLocalType.substAt_envSubst head depth value env hc.1 hv he,
-      RecLocalType.Branches.substAt_envSubst tail depth value env hc.2 hv he]
-end
-
-mutual
-/-- Substituting an empty environment does not change a type with no free index. -/
-private theorem RecLocalType.envSubst_nil {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (depth : Nat), G.closedAt depth = true →
-      RecLocalType.envSubst depth [] G = G
-  | .end, _, _ => rfl
-  | .send _ _ next, depth, hc => by
-    simp only [RecLocalType.envSubst, RecLocalType.envSubst_nil next depth hc]
-  | .recv _ _ next, depth, hc => by
-    simp only [RecLocalType.envSubst, RecLocalType.envSubst_nil next depth hc]
-  | .select _ branches, depth, hc => by
-    simp only [RecLocalType.envSubst, RecLocalType.Branches.envSubst_nil branches depth hc]
-  | .branch _ branches, depth, hc => by
-    simp only [RecLocalType.envSubst, RecLocalType.Branches.envSubst_nil branches depth hc]
-  | .mu body, depth, hc => by
-    simp only [RecLocalType.envSubst, RecLocalType.envSubst_nil body (depth + 1) hc]
-  | .var index, depth, hc => by
-    simp only [RecType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.envSubst, hc, ↓reduceIte]
-
-/-- Substituting an empty environment in a branch list. -/
-private theorem RecLocalType.Branches.envSubst_nil {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (depth : Nat), branches.closedAt depth = true →
-      RecLocalType.Branches.envSubst depth [] branches = branches
-  | .nil, _, _ => rfl
-  | .cons _ head tail, depth, hc => by
-    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecLocalType.Branches.envSubst, RecLocalType.envSubst_nil head depth hc.1,
-      RecLocalType.Branches.envSubst_nil tail depth hc.2]
-end
-
 /-- `stackIndex` finds a position of the stack holding the node. -/
 private theorem RecGlobalType.Graph.stackIndex_some {P S L : Type}
     {graph : RecGlobalType.Graph P S L} {z : Fin graph.size} :
@@ -2876,7 +2577,7 @@ private inductive RecGlobalType.Graph.RBMem {P S L : Type} [DecidableEq P] [Deci
     (∀ i (hi : i < stk.length) (he : i < env.length),
       RecGlobalType.Graph.RBMem graph r active stk[i] env[i]) →
     RecGlobalType.Graph.RBMem graph r active z
-      ((graph.readback r active fuel stk z).envSubst 0 env)
+      ((graph.readback r active fuel stk z).substEnv 0 env)
 
 /-- Members of the readback family are closed. -/
 private theorem RecGlobalType.Graph.RBMem.closed {P S L : Type} [DecidableEq P] [DecidableEq L]
@@ -2885,7 +2586,7 @@ private theorem RecGlobalType.Graph.RBMem.closed {P S L : Type} [DecidableEq P] 
     (h : RecGlobalType.Graph.RBMem graph r active z a) : a.closedAt 0 = true := by
   induction h with
   | @mk fuel stk env z _ hlen _ _ ih =>
-    apply RecLocalType.closedAt_envSubst
+    apply RecType.closedAt_substEnv
     · rw [Nat.zero_add, ← hlen]
       exact RecGlobalType.Graph.readback_closedAt graph r active fuel stk z
     · intro w hw
@@ -2901,7 +2602,7 @@ private theorem RecGlobalType.Graph.RBMem.canonical {P S L : Type} [DecidableEq 
       z ∉ stk ∧ stk.Nodup ∧ stk.length = env.length ∧ fuel + stk.length = graph.size + 1 ∧
       (∀ i (hi : i < stk.length) (he : i < env.length),
         RecGlobalType.Graph.RBMem graph r active stk[i] env[i]) ∧
-      a = (graph.readback r active fuel stk z).envSubst 0 env := by
+      a = (graph.readback r active fuel stk z).substEnv 0 env := by
   induction h with
   | @mk fuel stk env z hnd hlen hfuel hmem ih =>
     by_cases hz : z ∈ stk
@@ -2919,7 +2620,7 @@ private theorem RecGlobalType.Graph.RBMem.canonical {P S L : Type} [DecidableEq 
       obtain ⟨f', s', e', h1, h2, h3, h4, h5, h6⟩ := ih i hil hie
       refine ⟨f', s', e', hiz ▸ h1, h2, h3, h4, h5, ?_⟩
       rw [hrb]
-      simp only [RecLocalType.envSubst, Nat.not_lt_zero, ↓reduceIte, Nat.sub_zero]
+      simp only [RecType.substEnv, Nat.not_lt_zero, ↓reduceIte, Nat.sub_zero]
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hie, Option.getD_some]
       rw [hiz] at h6
       exact h6
@@ -2958,22 +2659,22 @@ private theorem RecGlobalType.Graph.readback_branches_unfold {P S L : Type} [Dec
     ∀ (targets : List (L × Fin graph.size)),
       (∀ l, (((targets.foldr (fun entry rest => RecLocalType.Branches.cons entry.1
         (graph.readback r active fuel stk (graph.rep r active entry.2)) rest)
-        RecLocalType.Branches.nil).envSubst 1 env).substAt 0 a).lookup l =
+        RecLocalType.Branches.nil).substEnv 1 env).substAt 0 a).lookup l =
           (List.lookup l targets).map fun t =>
-            (graph.readback r active fuel stk (graph.rep r active t)).envSubst 0 (a :: env)) ∧
+            (graph.readback r active fuel stk (graph.rep r active t)).substEnv 0 (a :: env)) ∧
       (((targets.foldr (fun entry rest => RecLocalType.Branches.cons entry.1
         (graph.readback r active fuel stk (graph.rep r active entry.2)) rest)
-        RecLocalType.Branches.nil).envSubst 1 env).substAt 0 a).labels =
+        RecLocalType.Branches.nil).substEnv 1 env).substAt 0 a).labels =
           targets.map Prod.fst
   | [] => ⟨fun l => rfl, rfl⟩
   | (l0, t0) :: rest => by
     obtain ⟨ih1, ih2⟩ := RecGlobalType.Graph.readback_branches_unfold graph r active fuel stk env
       a ha henv hlen rest
-    have hcomp := RecLocalType.substAt_envSubst
+    have hcomp := RecType.substAt_substEnv
       (graph.readback r active fuel stk (graph.rep r active t0)) 0 a env
       (by rw [Nat.zero_add, Nat.add_comm, ← hlen]
           exact RecGlobalType.Graph.readback_closedAt graph r active fuel stk _) ha henv
-    simp only [List.foldr_cons, RecLocalType.Branches.envSubst, RecType.Branches.substAt]
+    simp only [List.foldr_cons, RecType.Branches.substEnv, RecType.Branches.substAt]
     refine ⟨fun l => ?_, ?_⟩
     · by_cases hl : l = l0
       · subst hl
@@ -2994,15 +2695,6 @@ private theorem labelLookup_isSome_iff {L α : Type} [DecidableEq L] (l : L) :
     · simp only [lookup_cons_ite', hl, ↓reduceIte, List.map_cons, List.mem_cons, false_or]
       exact labelLookup_isSome_iff l rest
 
-/-- Successors found under one label of both lists are in `RecType.Graph.labelPairs`. -/
-private theorem labelPairs_mem' {L α β : Type} [DecidableEq L] {entries : List (L × α)}
-    {entries' : List (L × β)} {label : L} {a : α} {b : β}
-    (ha : List.lookup label entries = some a) (hb : List.lookup label entries' = some b) :
-    (a, b) ∈ RecType.Graph.labelPairs entries entries' := by
-  unfold RecType.Graph.labelPairs
-  refine List.mem_filterMap.2 ⟨(label, a), labelLookup_mem' label entries a ha, ?_⟩
-  simp [ha, hb]
-
 /-- `RecType.Graph.sameLabels` compares the label sets. -/
 private theorem sameLabels_spec {L α β : Type} [DecidableEq L] {entries : List (L × α)}
     {entries' : List (L × β)} (h : RecType.Graph.sameLabels entries entries' = true) (l : L) :
@@ -3012,10 +2704,10 @@ private theorem sameLabels_spec {L α β : Type} [DecidableEq L] {entries : List
   constructor
   · intro hl
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
-    exact h.1 (l, v) (labelLookup_mem' l entries v hv)
+    exact h.1 (l, v) (lookup_mem' l entries v hv)
   · intro hl
     obtain ⟨v, hv⟩ := Option.isSome_iff_exists.1 hl
-    exact h.2 (l, v) (labelLookup_mem' l entries' v hv)
+    exact h.2 (l, v) (lookup_mem' l entries' v hv)
 
 /-- The possible results of a successful local head check. -/
 private theorem RecGlobalType.Graph.localPairCheck_some {P S L : Type} [DecidableEq P]
@@ -3134,7 +2826,7 @@ private theorem RecGlobalType.Graph.RBMem.step {P S L : Type} [DecidableEq P] [D
       z ∉ stk ∧ stk.Nodup ∧ stk.length = env.length ∧ f + (stk.length + 1) = graph.size + 1 ∧
       (∀ i (hi : i < stk.length) (he : i < env.length),
         RecGlobalType.Graph.RBMem graph r active stk[i] env[i]) ∧
-      a = (graph.readback r active (f + 1) stk z).envSubst 0 env := by
+      a = (graph.readback r active (f + 1) stk z).substEnv 0 env := by
   obtain ⟨fuel, stk, env, hz, hnd, hlen, hfuel, hmem, rfl⟩ := h.canonical
   have hcard := (List.nodup_cons.2 ⟨hz, hnd⟩).length_le_card
   rw [Fintype.card_fin, List.length_cons] at hcard
@@ -3163,7 +2855,7 @@ private theorem RecGlobalType.Graph.RBMem.cont {P S L : Type} [DecidableEq P] [D
     (hmem : ∀ i (hi : i < stk.length) (he : i < env.length),
       RecGlobalType.Graph.RBMem graph r active stk[i] env[i]) (y : Fin graph.size) :
     RecGlobalType.Graph.RBMem graph r active y
-      ((graph.readback r active f (z :: stk) y).envSubst 0 (a :: env)) := by
+      ((graph.readback r active f (z :: stk) y).substEnv 0 (a :: env)) := by
   refine .mk (List.nodup_cons.2 ⟨hz, hnd⟩) (by simp [hlen]) (by simp only [List.length_cons]; omega)
     fun i hi he => ?_
   cases i with
@@ -3182,7 +2874,7 @@ private theorem RecGlobalType.Graph.RBMem.hnf_end {P S L : Type} [DecidableEq P]
     rcases hn with hn | hn | ⟨t, hn⟩ <;>
       simp only [RecGlobalType.Graph.readback, (RecGlobalType.Graph.stackIndex_none stk).2 hz, hn]
   rw [hrb]
-  simp [RecLocalType.envSubst, RecType.hnf, RecType.leadingMus]
+  simp [RecType.substEnv, RecType.hnf, RecType.leadingMus]
 
 /-- A member at a send node unfolds to a send whose continuation is a member at the
 representative of the next node. -/
@@ -3196,21 +2888,21 @@ private theorem RecGlobalType.Graph.RBMem.hnf_send {P S L : Type} [DecidableEq P
   obtain ⟨f, stk, env, hz, hnd, hlen, hf, hmem, ha⟩ := h.step
   have henv := RecGlobalType.Graph.RBMem.env_closed hlen hmem
   set X := graph.readback r active f (z :: stk) (graph.rep r active n)
-  have ha2 : a = .mu (.send q u (X.envSubst 1 env)) := by
+  have ha2 : a = .mu (.send q u (X.substEnv 1 env)) := by
     rw [ha]
     simp only [RecGlobalType.Graph.readback, (RecGlobalType.Graph.stackIndex_none stk).2 hz, hn,
-      RecLocalType.envSubst, X]
+      RecType.substEnv, X]
   have hX : X.closedAt (0 + 1 + env.length) = true := by
     have := RecGlobalType.Graph.readback_closedAt graph r active f (z :: stk)
       (graph.rep r active n)
     simpa [hlen, Nat.add_comm] using this
-  refine ⟨X.envSubst 0 (a :: env), ?_, h.cont hz hnd hlen hf hmem _⟩
-  calc a.hnf = (RecLocalType.mu (.send q u (X.envSubst 1 env))).hnf := by rw [← ha2]
-    _ = .send q u ((X.envSubst 1 env).substAt 0 (.mu (.send q u (X.envSubst 1 env)))) :=
+  refine ⟨X.substEnv 0 (a :: env), ?_, h.cont hz hnd hlen hf hmem _⟩
+  calc a.hnf = (RecLocalType.mu (.send q u (X.substEnv 1 env))).hnf := by rw [← ha2]
+    _ = .send q u ((X.substEnv 1 env).substAt 0 (.mu (.send q u (X.substEnv 1 env)))) :=
       RecGlobalType.Graph.hnf_mu_send q u _
-    _ = .send q u ((X.envSubst 1 env).substAt 0 a) := by rw [ha2]
-    _ = .send q u (X.envSubst 0 (a :: env)) := by
-      rw [RecLocalType.substAt_envSubst X 0 a env hX h.closed henv]
+    _ = .send q u ((X.substEnv 1 env).substAt 0 a) := by rw [ha2]
+    _ = .send q u (X.substEnv 0 (a :: env)) := by
+      rw [RecType.substAt_substEnv X 0 a env hX h.closed henv]
 
 /-- A member at a receive node unfolds to a receive whose continuation is a member at the
 representative of the next node. -/
@@ -3224,21 +2916,21 @@ private theorem RecGlobalType.Graph.RBMem.hnf_recv {P S L : Type} [DecidableEq P
   obtain ⟨f, stk, env, hz, hnd, hlen, hf, hmem, ha⟩ := h.step
   have henv := RecGlobalType.Graph.RBMem.env_closed hlen hmem
   set X := graph.readback r active f (z :: stk) (graph.rep r active n)
-  have ha2 : a = .mu (.recv p u (X.envSubst 1 env)) := by
+  have ha2 : a = .mu (.recv p u (X.substEnv 1 env)) := by
     rw [ha]
     simp only [RecGlobalType.Graph.readback, (RecGlobalType.Graph.stackIndex_none stk).2 hz, hn,
-      RecLocalType.envSubst, X]
+      RecType.substEnv, X]
   have hX : X.closedAt (0 + 1 + env.length) = true := by
     have := RecGlobalType.Graph.readback_closedAt graph r active f (z :: stk)
       (graph.rep r active n)
     simpa [hlen, Nat.add_comm] using this
-  refine ⟨X.envSubst 0 (a :: env), ?_, h.cont hz hnd hlen hf hmem _⟩
-  calc a.hnf = (RecLocalType.mu (.recv p u (X.envSubst 1 env))).hnf := by rw [← ha2]
-    _ = .recv p u ((X.envSubst 1 env).substAt 0 (.mu (.recv p u (X.envSubst 1 env)))) :=
+  refine ⟨X.substEnv 0 (a :: env), ?_, h.cont hz hnd hlen hf hmem _⟩
+  calc a.hnf = (RecLocalType.mu (.recv p u (X.substEnv 1 env))).hnf := by rw [← ha2]
+    _ = .recv p u ((X.substEnv 1 env).substAt 0 (.mu (.recv p u (X.substEnv 1 env)))) :=
       RecGlobalType.Graph.hnf_mu_recv p u _
-    _ = .recv p u ((X.envSubst 1 env).substAt 0 a) := by rw [ha2]
-    _ = .recv p u (X.envSubst 0 (a :: env)) := by
-      rw [RecLocalType.substAt_envSubst X 0 a env hX h.closed henv]
+    _ = .recv p u ((X.substEnv 1 env).substAt 0 a) := by rw [ha2]
+    _ = .recv p u (X.substEnv 0 (a :: env)) := by
+      rw [RecType.substAt_substEnv X 0 a env hX h.closed henv]
 
 /-- A member at a select node unfolds to a select whose labels and continuations follow the
 node's targets. -/
@@ -3257,17 +2949,17 @@ private theorem RecGlobalType.Graph.RBMem.hnf_select {P S L : Type} [DecidableEq
   set B := ts.foldr (fun entry rest => RecLocalType.Branches.cons entry.1
     (graph.readback r active f (z :: stk) (graph.rep r active entry.2)) rest)
     RecLocalType.Branches.nil
-  have ha2 : a = .mu (.select q (B.envSubst 1 env)) := by
+  have ha2 : a = .mu (.select q (B.substEnv 1 env)) := by
     rw [ha]
     simp only [RecGlobalType.Graph.readback, (RecGlobalType.Graph.stackIndex_none stk).2 hz, hn,
-      RecLocalType.envSubst, B]
+      RecType.substEnv, B]
   obtain ⟨hlook, hlab⟩ := RecGlobalType.Graph.readback_branches_unfold graph r active f
     (z :: stk) env a h.closed henv (by simp [hlen]) ts
-  refine ⟨(B.envSubst 1 env).substAt 0 a, ?_, fun l => ?_, fun l c hc => ?_, fun l t ht => ?_⟩
-  · calc a.hnf = (RecLocalType.mu (.select q (B.envSubst 1 env))).hnf := by rw [← ha2]
-      _ = .select q ((B.envSubst 1 env).substAt 0 (.mu (.select q (B.envSubst 1 env)))) :=
+  refine ⟨(B.substEnv 1 env).substAt 0 a, ?_, fun l => ?_, fun l c hc => ?_, fun l t ht => ?_⟩
+  · calc a.hnf = (RecLocalType.mu (.select q (B.substEnv 1 env))).hnf := by rw [← ha2]
+      _ = .select q ((B.substEnv 1 env).substAt 0 (.mu (.select q (B.substEnv 1 env)))) :=
         RecGlobalType.Graph.hnf_mu_select q _
-      _ = .select q ((B.envSubst 1 env).substAt 0 a) := by rw [ha2]
+      _ = .select q ((B.substEnv 1 env).substAt 0 a) := by rw [ha2]
   · rw [hlab]
   · rw [hlook l] at hc
     obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.1 hc
@@ -3291,17 +2983,17 @@ private theorem RecGlobalType.Graph.RBMem.hnf_branch {P S L : Type} [DecidableEq
   set B := ts.foldr (fun entry rest => RecLocalType.Branches.cons entry.1
     (graph.readback r active f (z :: stk) (graph.rep r active entry.2)) rest)
     RecLocalType.Branches.nil
-  have ha2 : a = .mu (.branch p (B.envSubst 1 env)) := by
+  have ha2 : a = .mu (.branch p (B.substEnv 1 env)) := by
     rw [ha]
     simp only [RecGlobalType.Graph.readback, (RecGlobalType.Graph.stackIndex_none stk).2 hz, hn,
-      RecLocalType.envSubst, B]
+      RecType.substEnv, B]
   obtain ⟨hlook, hlab⟩ := RecGlobalType.Graph.readback_branches_unfold graph r active f
     (z :: stk) env a h.closed henv (by simp [hlen]) ts
-  refine ⟨(B.envSubst 1 env).substAt 0 a, ?_, fun l => ?_, fun l c hc => ?_, fun l t ht => ?_⟩
-  · calc a.hnf = (RecLocalType.mu (.branch p (B.envSubst 1 env))).hnf := by rw [← ha2]
-      _ = .branch p ((B.envSubst 1 env).substAt 0 (.mu (.branch p (B.envSubst 1 env)))) :=
+  refine ⟨(B.substEnv 1 env).substAt 0 a, ?_, fun l => ?_, fun l c hc => ?_, fun l t ht => ?_⟩
+  · calc a.hnf = (RecLocalType.mu (.branch p (B.substEnv 1 env))).hnf := by rw [← ha2]
+      _ = .branch p ((B.substEnv 1 env).substAt 0 (.mu (.branch p (B.substEnv 1 env)))) :=
         RecGlobalType.Graph.hnf_mu_branch p _
-      _ = .branch p ((B.envSubst 1 env).substAt 0 a) := by rw [ha2]
+      _ = .branch p ((B.substEnv 1 env).substAt 0 a) := by rw [ha2]
   · rw [hlab]
   · rw [hlook l] at hc
     obtain ⟨t, ht, rfl⟩ := Option.map_eq_some_iff.1 hc
@@ -3379,7 +3071,7 @@ private theorem RecGlobalType.Graph.rbMem_treeEq {P S L : Type} [DecidableEq P] 
         fun l A B hA hB => ?_
       obtain ⟨t, ht, hA'⟩ := hc1 l A hA
       obtain ⟨t', ht', hB'⟩ := hc2 l B hB
-      exact ⟨_, _, hA', hB', Or.inr (hnext _ (List.mem_map.2 ⟨(t, t'), labelPairs_mem' ht ht',
+      exact ⟨_, _, hA', hB', Or.inr (hnext _ (List.mem_map.2 ⟨(t, t'), labelPairs_mem ht ht',
         rfl⟩))⟩
     · obtain ⟨bs, hbs, hl1, hc1, -⟩ := ha.hnf_branch h1
       obtain ⟨bs', hbs', hl2, hc2, -⟩ := hb.hnf_branch h2
@@ -3388,7 +3080,7 @@ private theorem RecGlobalType.Graph.rbMem_treeEq {P S L : Type} [DecidableEq P] 
         fun l A B hA hB => ?_
       obtain ⟨t, ht, hA'⟩ := hc1 l A hA
       obtain ⟨t', ht', hB'⟩ := hc2 l B hB
-      exact ⟨_, _, hA', hB', Or.inr (hnext _ (List.mem_map.2 ⟨(t, t'), labelPairs_mem' ht ht',
+      exact ⟨_, _, hA', hB', Or.inr (hnext _ (List.mem_map.2 ⟨(t, t'), labelPairs_mem ht ht',
         rfl⟩))⟩
 
 /-- Successors followed when collecting leaves. -/
@@ -3688,7 +3380,7 @@ private theorem RecGlobalType.Graph.rbMem_root {P S L : Type} [DecidableEq P] [D
   have h := RecGlobalType.Graph.RBMem.mk (graph := graph) (r := r) (active := active)
     (fuel := graph.size + 1) (stk := []) (env := []) (z := z) List.nodup_nil rfl (by simp)
     (fun i hi => absurd hi (by simp))
-  rwa [RecLocalType.envSubst_nil _ 0
+  rwa [RecType.substEnv_nil _ 0
     (RecGlobalType.Graph.readback_closedAt graph r active (graph.size + 1) [] z)] at h
 
 /-- Soundness on a bisimilar graph: if the graph passes the three checks of `project?`, the
@@ -3945,15 +3637,6 @@ private theorem RecGlobalType.branchTargets_fst {P S L : Type} :
     simp only [RecType.branchTargets, List.map_cons,
       RecGlobalType.branchTargets_fst (start + head.nodeCount) rest]
 
-/-- The labels of a label-valid global branch list are distinct. -/
-private theorem RecGlobalType.Branches.labels_nodup {P S L : Type} :
-    ∀ {bs : RecGlobalType.Branches P S L}, bs.LabelsValid → bs.labels.Nodup
-  | .nil, _ => List.nodup_nil
-  | .cons _ _ _, .cons hl _ ht => by
-    simp only [RecType.Branches.labels, RecType.Branches.entries,
-      List.map_cons] at hl ⊢
-    exact List.nodup_cons.2 ⟨hl, RecGlobalType.Branches.labels_nodup ht⟩
-
 mutual
 /-- The choice nodes of a label-valid type have distinct, nonempty target labels. -/
 private theorem RecGlobalType.rawNodes_choice {P S L : Type} :
@@ -3973,7 +3656,7 @@ private theorem RecGlobalType.rawNodes_choice {P S L : Type} :
       · simp only [RecType.Node.choice.injEq, Prod.mk.injEq, and_assoc] at h
         obtain ⟨rfl, rfl, rfl⟩ := h
         rw [RecGlobalType.branchTargets_fst]
-        refine ⟨RecGlobalType.Branches.labels_nodup hb, fun h0 => hne ?_⟩
+        refine ⟨RecType.Branches.labels_nodup_of_labelsValid _ hb, fun h0 => hne ?_⟩
         have : (RecType.branchTargets (start + 1) bs.entries).map Prod.fst = [] := by
           rw [h0]
           rfl
@@ -4083,17 +3766,6 @@ private theorem labelLookup_of_mem {L α : Type} [DecidableEq L] {l : L} {a : α
     · have hl : l ≠ l0 := fun hl => hnd.1 (hl ▸ List.mem_map.2 ⟨(l, a), h, rfl⟩)
       simp only [lookup_cons_ite', hl, ↓reduceIte]
       exact labelLookup_of_mem hnd.2 h
-
-/-- Pairs found by `RecType.Graph.labelPairs` are the successors of one label in both lists. -/
-private theorem mem_labelPairs {L α β : Type} [DecidableEq L] {entries : List (L × α)}
-    {entries' : List (L × β)} {a : α} {b : β} (h : (a, b) ∈
-        RecType.Graph.labelPairs entries entries') :
-    ∃ l, List.lookup l entries = some a ∧ List.lookup l entries' = some b := by
-  unfold RecType.Graph.labelPairs at h
-  obtain ⟨⟨l, a'⟩, -, he⟩ := List.mem_filterMap.1 h
-  refine ⟨l, ?_⟩
-  revert he
-  cases List.lookup l entries <;> cases List.lookup l entries' <;> simp
 
 /-- `RecType.Graph.sameLabels` holds when the label sets agree. -/
 private theorem sameLabels_of_iff {L α β : Type} [DecidableEq L] {entries : List (L × α)}
@@ -4890,11 +4562,6 @@ private theorem GlobalType.hnf_toRec {P S L : Type} (G : GlobalType P S L) :
     G.toRec.hnf = G.toRec := by
   cases G <;> rfl
 
-/-- Embedded finite local types are their own head normal form. -/
-private theorem LocalType.hnf_toRec {P S L : Type} (t : LocalType P S L) :
-    t.toRec.hnf = t.toRec := by
-  cases t <;> rfl
-
 /-- Lookup commutes with the embedding of global branch lists. -/
 private theorem GlobalType.Branches.lookup_toRec {P S L : Type} [DecidableEq L] (l : L) :
     ∀ (bs : GlobalType.Branches P S L), bs.toRec.lookup l = (bs.lookup l).map GlobalType.toRec
@@ -4905,39 +4572,6 @@ private theorem GlobalType.Branches.lookup_toRec {P S L : Type} [DecidableEq L] 
     split
     · rfl
     · exact GlobalType.Branches.lookup_toRec l tl
-
-/-- Lookup commutes with the embedding of local branch lists. -/
-private theorem LocalType.Branches.lookup_toRec {P S L : Type} [DecidableEq L] (l : L) :
-    ∀ (ts : LocalType.Branches P S L), ts.toRec.lookup l = (ts.lookup l).map LocalType.toRec
-  | .nil => rfl
-  | .cons label hd tl => by
-    simp only [LocalType.Branches.toRec, RecType.Branches.lookup,
-      LocalType.Branches.lookup]
-    split
-    · rfl
-    · exact LocalType.Branches.lookup_toRec l tl
-
-/-- The embedding keeps the labels of global branch lists. -/
-private theorem GlobalType.Branches.labels_toRec' {P S L : Type} :
-    ∀ (bs : GlobalType.Branches P S L), bs.toRec.labels = bs.labels
-  | .nil => rfl
-  | .cons label hd tl => by
-    have ih := GlobalType.Branches.labels_toRec' tl
-    simp only [GlobalType.Branches.toRec, RecType.Branches.labels,
-      RecType.Branches.entries, GlobalType.Branches.labels, GlobalType.Branches.entries,
-      List.map_cons] at ih ⊢
-    rw [ih]
-
-/-- The embedding keeps the labels of local branch lists. -/
-private theorem LocalType.Branches.labels_toRec' {P S L : Type} :
-    ∀ (ts : LocalType.Branches P S L), ts.toRec.labels = ts.labels
-  | .nil => rfl
-  | .cons label hd tl => by
-    have ih := LocalType.Branches.labels_toRec' tl
-    simp only [LocalType.Branches.toRec, RecType.Branches.labels,
-      RecType.Branches.entries, LocalType.Branches.labels, LocalType.Branches.entries,
-      List.map_cons] at ih ⊢
-    rw [ih]
 
 /-- Entries of an embedded global branch list are embedded entries. -/
 private theorem GlobalType.Branches.mem_entries_toRec {P S L : Type} {l : L}
@@ -5397,7 +5031,7 @@ private theorem GlobalType.claimA {P S L : Type} [DecidableEq P] [DecidableEq S]
           obtain ⟨tsB, hB', hlab, hcont⟩ := RecLocalType.treeEq_select hB rfl
           obtain ⟨hl1, hl2⟩ := GlobalType.Branches.projectBranches_spec hts
           refine .select rfl (fun hq => h2 hq.symm) hB' (fun l => ?_) fun l G_l B_l hG hBl => ?_
-          · rw [GlobalType.Branches.labels_toRec', ← hl1, ← LocalType.Branches.labels_toRec']
+          · rw [GlobalType.Branches.labels_toRec, ← hl1, ← LocalType.Branches.labels_toRec]
             exact hlab l
           · rw [GlobalType.Branches.lookup_toRec] at hG
             obtain ⟨g_l, hgl, rfl⟩ := Option.map_eq_some_iff.1 hG
@@ -5415,7 +5049,7 @@ private theorem GlobalType.claimA {P S L : Type} [DecidableEq P] [DecidableEq S]
           obtain ⟨tsB, hB', hlab, hcont⟩ := RecLocalType.treeEq_branch hB rfl
           obtain ⟨hl1, hl2⟩ := GlobalType.Branches.projectBranches_spec hts
           refine .branch rfl (fun hp => h1 hp.symm) hB' (fun l => ?_) fun l G_l B_l hG hBl => ?_
-          · rw [GlobalType.Branches.labels_toRec', ← hl1, ← LocalType.Branches.labels_toRec']
+          · rw [GlobalType.Branches.labels_toRec, ← hl1, ← LocalType.Branches.labels_toRec]
             exact hlab l
           · rw [GlobalType.Branches.lookup_toRec] at hG
             obtain ⟨g_l, hgl, rfl⟩ := Option.map_eq_some_iff.1 hG
@@ -5576,8 +5210,8 @@ private theorem GlobalType.Branches.claimB {P S L : Type} [DecidableEq P] [Decid
       · exact GlobalType.Branches.claimB tl ht l g hm T h
 end
 
-/-- F1: on label-well-formed finite global types, the recursive projection is defined exactly
-when the finite one is. -/
+/-- On label-well-formed finite global types, the recursive projection is defined exactly when
+the finite one is. -/
 theorem GlobalType.project?_toRec_isSome {P S L : Type} [DecidableEq P] [DecidableEq S]
     [DecidableEq L] {G : GlobalType P S L} (hG : G.LabelsWellFormed) (r : P) :
     (G.toRec.project? r).isSome = (G.project r).isSome := by
@@ -5597,8 +5231,8 @@ theorem GlobalType.project?_toRec_isSome {P S L : Type} [DecidableEq P] [Decidab
       rw [hn] at this
       cases this
 
-/-- F2: on label-well-formed finite global types, a finite projection is computed by the
-recursive projection, up to regular-tree equality. -/
+/-- On label-well-formed finite global types, a finite projection is computed by the recursive
+projection, up to regular-tree equality. -/
 theorem GlobalType.project?_toRec {P S L : Type} [DecidableEq P] [DecidableEq S]
     [DecidableEq L] {G : GlobalType P S L} (hG : G.LabelsWellFormed) {r : P}
     {t : LocalType P S L} (h : G.project r = some t) :
@@ -5606,7 +5240,7 @@ theorem GlobalType.project?_toRec {P S L : Type} [DecidableEq P] [DecidableEq S]
   exact RecGlobalType.project?_complete (GlobalType.toRec_closed G) (GlobalType.toRec_guarded G)
     ((GlobalType.labelsValid_toRec_iff G).2 hG) (GlobalType.projects_toRec hG h)
 
-/-- F3: the embedding is well-formed exactly when the finite global type is. -/
+/-- The embedding is well-formed exactly when the finite global type is. -/
 theorem GlobalType.wellFormed_toRec_iff {P S L : Type} [DecidableEq P] [DecidableEq S]
     [DecidableEq L] (G : GlobalType P S L) : G.toRec.WellFormed ↔ G.WellFormed := by
   constructor
