@@ -21,10 +21,10 @@ equi-recursive local types (9:22).
 Projectability is stated on the regular tree, with three conditions:
 * dormant anchoring: a continuation from which no action of the role is reachable projects
   to `end`, before any merging;
-* role-local productivity: the role-silent part below every reachable continuation is
-  finite, because the silent rules of `ProjLeaf` are inductive;
-* plain merging: every branch of a silent choice projects to one shared local type, compared
-  up to regular-tree equality, with no union, subtyping or label dropping.
+* role-local productivity: after stopping at dormant nodes, there is no infinite silent path
+  through non-dormant continuations, because the silent rules of `ProjLeaf` are inductive;
+* plain merging: at a non-dormant silent choice, every branch entry projects to one shared
+  local type, compared up to regular-tree equality, with no union, subtyping or label dropping.
 
 A principal self-interaction has no rule, so a reachable one makes its principal
 unprojectable.
@@ -683,10 +683,11 @@ def RecGlobalType.Productive {P S L : Type} [DecidableEq L] (r : P)
 
 /-! ## The reference projection relation -/
 
-/-- One layer of projection onto `r`, with continuations related by `R`. The leaf rules
-anchor dormant continuations to `end` and project the actions of `r`; the silent rules are
-inductive, so the silent part is finite. A silent choice needs every branch to project to the
-same local type `T` (plain merging). There is no rule for a principal self-interaction. -/
+/-- One layer of projection onto `r`, with continuations related by `R`. The dormant rule
+anchors a dormant continuation to `end` without checking below it, and the other leaf rules
+project the actions of `r`; the silent rules are inductive, so the silent part is finite. At
+a non-dormant silent choice, `silentChoice` checks every branch entry against the same local
+type `T` (plain merging). There is no rule for a principal self-interaction. -/
 inductive RecGlobalType.ProjLeaf {P S L : Type} [DecidableEq L]
     (R : RecGlobalType P S L → RecLocalType P S L → Prop) (r : P) :
     RecGlobalType P S L → RecLocalType P S L → Prop where
@@ -742,16 +743,18 @@ def RecGlobalType.WellFormed {P S L : Type} [DecidableEq P] [DecidableEq L]
 
 /-! ## Graph computation of projection
 
-All graph computations read nodes through `Graph.head`, so the edges they follow are exactly
-the observation edges of `Graph.obsLTS`, which `resolve_adequate` relates to the tree. -/
+All graph computations read nodes through `Graph.head`. The message and label-continuation
+edges they follow are observation edges of `Graph.obsLTS`, which `resolve_adequate` relates
+to the tree. -/
 
 /-- The nodes of a graph, in order. -/
 def RecGlobalType.Graph.nodes {P S L : Type} (graph : RecGlobalType.Graph P S L) :
     List (Fin graph.size) :=
   List.finRange graph.size
 
-/-- Targets of the observation edges of a node other than self-loops: the continuation of a
-message, and the continuation that `List.lookup` finds for each label of a choice. -/
+/-- Message and label-continuation edges of a node: the continuation of a message, and, for
+each choice entry, the first continuation that `List.lookup` finds for its label. The `done`
+and `choiceHead` observations are omitted. -/
 def RecGlobalType.Graph.succs {P S L : Type} [DecidableEq L] (graph : RecGlobalType.Graph P S L)
     (position : Fin graph.size) : List (Fin graph.size) :=
   match graph.head position with
@@ -765,8 +768,9 @@ def RecGlobalType.Graph.maxOut {P S L : Type} (graph : RecGlobalType.Graph P S L
     (next : Fin graph.size → List (Fin graph.size)) : Nat :=
   graph.nodes.foldl (fun bound position => max bound (next position).length) 0
 
-/-- Worklist closure under `next`: every node popped from the worklist is recorded once and
-its successors are pushed; `fuel` bounds the steps. -/
+/-- Worklist closure under `next`: only previously unseen nodes are expanded; each unseen
+node popped from the worklist is recorded once and its successors are pushed. Nodes already
+in the initial `seen` list are trusted and skipped. `fuel` bounds the steps. -/
 def RecGlobalType.Graph.closure {P S L : Type} (graph : RecGlobalType.Graph P S L)
     (next : Fin graph.size → List (Fin graph.size)) :
     Nat → List (Fin graph.size) → List (Fin graph.size) → List (Fin graph.size)
@@ -813,13 +817,15 @@ def RecGlobalType.Graph.activeNodes {P S L : Type} [DecidableEq P] [DecidableEq 
   graph.nodes.filter fun position =>
     (graph.reachFrom graph.succs [position]).any (graph.involvedB r)
 
-/-- Silent nodes at which `r` is not dormant, given the list of such nodes `active`. -/
+/-- A silent node that belongs to the supplied `active` list. For
+`active = graph.activeNodes r`, these are the silent nodes at which `r` is not dormant. -/
 def RecGlobalType.Graph.activeSilentB {P S L : Type} [DecidableEq P]
     (graph : RecGlobalType.Graph P S L) (r : P) (active : List (Fin graph.size))
     (position : Fin graph.size) : Bool :=
   active.contains position && graph.silentB r position
 
-/-- Role-silent edges between nodes at which `r` is not dormant. -/
+/-- Role-silent edges from a supplied-active silent node to successors that also belong to
+the supplied `active` list. -/
 def RecGlobalType.Graph.silentSuccs {P S L : Type} [DecidableEq P] [DecidableEq L]
     (graph : RecGlobalType.Graph P S L) (r : P) (active : List (Fin graph.size))
     (position : Fin graph.size) : List (Fin graph.size) :=
@@ -837,29 +843,34 @@ def RecGlobalType.Graph.productiveB {P S L : Type} [DecidableEq P] [DecidableEq 
       !(graph.reachFrom (graph.silentSuccs r active)
         (graph.silentSuccs r active position)).contains position
 
-/-- Successors followed when collecting the silent leaves of a node: only silent nodes at
-which `r` is not dormant are expanded. -/
+/-- Successors followed when collecting the silent leaves of a node: only supplied-active
+silent nodes are expanded. -/
 def RecGlobalType.Graph.leafSuccs {P S L : Type} [DecidableEq P] [DecidableEq L]
     (graph : RecGlobalType.Graph P S L) (r : P) (active : List (Fin graph.size))
     (position : Fin graph.size) : List (Fin graph.size) :=
   if graph.activeSilentB r active position then graph.succs position else []
 
-/-- The leaves of the silent part below a node: the first nodes, along role-silent paths,
-that are dormant for `r` or involve `r`. A node that is not silent is its own leaf. -/
+/-- The leaves of the silent part below a node, relative to the supplied `active` list:
+the first reached nodes that are not supplied-active silent nodes. For
+`active = graph.activeNodes r`, these are the first dormant or `r`-involving nodes; a node
+that is not supplied-active and silent is its own leaf. -/
 def RecGlobalType.Graph.leaves {P S L : Type} [DecidableEq P] [DecidableEq L]
     (graph : RecGlobalType.Graph P S L) (r : P) (active : List (Fin graph.size))
     (position : Fin graph.size) : List (Fin graph.size) :=
   (graph.reachFrom (graph.leafSuccs r active) [position]).filter fun leaf =>
     !graph.activeSilentB r active leaf
 
-/-- The representative leaf of a node. -/
+/-- The representative leaf of a node: its first leaf, or the starting position itself if
+`leaves` finds no leaf. -/
 def RecGlobalType.Graph.rep {P S L : Type} [DecidableEq P] [DecidableEq L]
     (graph : RecGlobalType.Graph P S L) (r : P) (active : List (Fin graph.size))
     (position : Fin graph.size) : Fin graph.size :=
   (graph.leaves r active position).headD position
 
-/-- The local node of a leaf for `r`: `end` where `r` is dormant, else the action of `r`;
-`none` for a principal self-interaction or a silent node. -/
+/-- The local node of a position relative to the supplied `active` list: `end` where the
+position is not in `active`; where it is in `active`, the action of `r` at its head, or
+`none` for a principal self-interaction or a silent node. For
+`active = graph.activeNodes r`, positions outside `active` are dormant for `r`. -/
 def RecGlobalType.Graph.localNode {P S L : Type} [DecidableEq P]
     (graph : RecGlobalType.Graph P S L) (r : P) (active : List (Fin graph.size))
     (position : Fin graph.size) : Option (RecLocalType.Node P S L (Fin graph.size)) :=
@@ -874,8 +885,12 @@ def RecGlobalType.Graph.localNode {P S L : Type} [DecidableEq P]
       else if r = q then some (.branch p targets) else none
     | _ => none
 
-/-- Head check of two leaves: `none` when their local nodes differ, else the pairs of
-representative leaves of their continuations, paired by label. -/
+/-- Compare the head data of two leaves: `none` when either local node is missing or the
+heads are incompatible. Matching `end` heads give no continuation pairs; matching send or
+receive heads require equal peer and sort, and matching choice heads require equal peer and
+label set. Successful action and choice checks return pairs of representative leaves of the
+continuations, paired by first label lookup for choices; the continuation positions need
+not agree. -/
 def RecGlobalType.Graph.localPairCheck {P S L : Type} [DecidableEq P] [DecidableEq S]
     [DecidableEq L] (graph : RecGlobalType.Graph P S L) (r : P)
     (active : List (Fin graph.size)) (a b : Fin graph.size) :
@@ -898,8 +913,10 @@ def RecGlobalType.Graph.localPairCheck {P S L : Type} [DecidableEq P] [Decidable
     else none
   | _, _ => none
 
-/-- Explore the pairs of leaves reachable from a worklist by matching local nodes, checking
-each pair once; `false` on a mismatch or when `fuel` runs out first. -/
+/-- Explore the pairs of leaves reachable from a worklist by matching local nodes. Only
+previously unseen pairs are checked, each once; pairs in the initial `seen` list are trusted
+and skipped. Returns `false` on a mismatch of an unseen pair or when `fuel` runs out first.
+Callers that perform a full check start with an empty `seen` list. -/
 def RecGlobalType.Graph.localExplore {P S L : Type} (graph : RecGlobalType.Graph P S L)
     (check : Fin graph.size → Fin graph.size → Option (List (Fin graph.size × Fin graph.size))) :
     Nat → List (Fin graph.size × Fin graph.size) → List (Fin graph.size × Fin graph.size) → Bool
@@ -933,7 +950,10 @@ def RecGlobalType.Graph.stackIndex {P S L : Type} {graph : RecGlobalType.Graph P
 
 /-- Read back the local tree of a leaf as a local type: each action node becomes a binder
 over its action, a node already on the stack becomes the variable of its binder, and a
-dormant leaf becomes `end`. The bound `fuel` is the stack depth. -/
+dormant leaf becomes `end`. Here `fuel` is the remaining budget: zero returns `end` before
+checking stack membership; with positive fuel, a repeated position returns its variable,
+and reading a fresh action consumes one unit. The full readback in `project?` maintains
+`fuel + stack.length = graph.size + 1`. -/
 def RecGlobalType.Graph.readback {P S L : Type} [DecidableEq P] [DecidableEq L]
     (graph : RecGlobalType.Graph P S L) (r : P) (active : List (Fin graph.size)) :
     Nat → List (Fin graph.size) → Fin graph.size → RecLocalType P S L
@@ -2224,7 +2244,8 @@ private theorem RecGlobalType.projects_silentMsg' {P S L : Type} [DecidableEq L]
       (.dormant (RecGlobalType.Dormant.succ hd (Or.inl ⟨_, _, _, hG⟩)) hT)
   · exact RecGlobalType.projects_of_projLeaf hR h2
 
-/-- Projections continue along every branch of a choice silent for the role. -/
+/-- Projections continue along the continuation found by label lookup at a choice silent for
+the role. -/
 private theorem RecGlobalType.projects_silentChoice' {P S L : Type} [DecidableEq L]
     {r p q : P} {G G_l : RecGlobalType P S L} {bs : RecGlobalType.Branches P S L} {l : L}
     {T : RecLocalType P S L} (h : RecGlobalType.Projects r G T) (hG : G.hnf =
@@ -5312,7 +5333,8 @@ theorem RecGlobalType.Projects.inv_silentMsg {P S L : Type} [DecidableEq L] {r p
     (hq : r ≠ q) : RecGlobalType.Projects r G' T := by
   exact RecGlobalType.projects_silentMsg' h hG hp hq
 
-/-- Inversion at a choice silent for `r`: every branch has the same projection. -/
+/-- Inversion at a choice silent for `r`: the continuation found by label lookup has the
+same projection. -/
 theorem RecGlobalType.Projects.inv_silentChoice {P S L : Type} [DecidableEq L] {r p q : P}
     {G G_l : RecGlobalType P S L} {bs : RecGlobalType.Branches P S L} {l : L}
     {T : RecLocalType P S L} (h : RecGlobalType.Projects r G T)
