@@ -28,6 +28,9 @@ $(x,z-y,z+y)$, and $(1/x,-y/x^2,z/x^2)$ is the inverse of $(x,y,z)$.
 * Roberto Amato, *Some relations among Pythagorean triples*, International Journal of Mathematics
   and Computer Science 16 (2021), no. 1, pp. 143–147. The 2024 article credits this work for the
   corresponding product formula on positive integral triples.
+* The proofs of associativity, commutativity, and infinitude in `ratPythagoreanTriples_commGroup`
+  adapt the corresponding arguments in `MetaMathlibExt.intPythagoreanTriples_commMonoid`
+  (`MathlibExt/NumberTheory/IntPythagoreanTriples.lean`, lines 67–77).
 -/
 
 namespace MetaMathlibExt
