@@ -211,6 +211,70 @@ example (s : UnitSphere 1) (rows : Rows 1 0) :
     split_joint _ _ (measurableSet_successEvent _ _ _)]
   simp [alignedError, oppositeError, splitWeight, Real.pi_pos.not_ge]
 
+private noncomputable def transitionSplit (s : UnitSphere 1) : FiniteKernelLearner 1 1 1 where
+  initial := PMF.pure (false, 0)
+  transition _ _ _ := splitCoin.map (fun b ↦ (b, splitState b))
+  output _ := Measure.dirac s
+  output_probability _ := by infer_instance
+
+private def splitDestination (b : Bool) : RunState 1 1 := destination 1 (b, splitState b)
+
+private theorem transitionSplit_run (s : UnitSphere 1) (obs : Fin 1 → Observation 1) :
+    (transitionSplit s).run obs 1 = splitCoin.map splitDestination := by
+  rw [run_succ _ _ 0 (by decide : 0 < 1), run_zero]
+  simp [transitionSplit, step_active, ← PMF.bind_pure_comp,
+    Function.comp_def, splitDestination]
+
+-- Unlike the initial-mixture test, this run starts active and consumes a row.
+example (s : UnitSphere 1) (rows : Rows 1 1) :
+    (transitionSplit s).run (labelledRows s rows) 1 (.inr (1, 0)) =
+      ((1 / 4 : ℝ≥0) : ℝ≥0∞) ∧
+    (transitionSplit s).run (labelledRows s rows) 1 (.inl 1) =
+      ((3 / 4 : ℝ≥0) : ℝ≥0∞) := by
+  classical
+  rw [transitionSplit_run]
+  simp only [PMF.map_apply, tsum_fintype, Fintype.sum_bool]
+  simp [splitCoin, splitWeight, splitDestination, splitState]
+
+open scoped Classical in
+private theorem transitionSplit_tagMass (s : UnitSphere 1) (obs : Fin 1 → Observation 1)
+    (p : Tag 1 1) :
+    (transitionSplit s).jointLaw obs (Prod.fst ⁻¹' {p}) =
+      (if ((1, 0) : Tag 1 1) = p then (splitWeight true : ℝ≥0∞) else 0) +
+      (if ((1, 1) : Tag 1 1) = p then (splitWeight false : ℝ≥0∞) else 0) := by
+  classical
+  rw [jointLaw_apply _ _ ((measurableSet_singleton p).preimage measurable_fst),
+    transitionSplit_run]
+  let mass (q : RunState 1 1) : ℝ≥0∞ := if terminalTag q = p then 1 else 0
+  have h (q : RunState 1 1) :
+      (transitionSplit s).output (terminalTag q)
+        ((fun y ↦ (terminalTag q, y)) ⁻¹' (Prod.fst ⁻¹' {p})) = mass q := by
+    change Measure.dirac s ((fun y ↦ (terminalTag q, y)) ⁻¹' (Prod.fst ⁻¹' {p})) = mass q
+    have hm : Measurable (fun y : UnitSphere 1 ↦ (terminalTag q, y)) := by fun_prop
+    rw [Measure.dirac_apply' _ (hm ((measurableSet_singleton p).preimage measurable_fst))]
+    simp [Set.indicator, mass]
+  simp only [h, PMF.map_apply, tsum_fintype, Finset.sum_mul]
+  rw [Finset.sum_comm, Fintype.sum_bool]
+  have hsum (b : Bool) :
+      (∑ q, (@ite ℝ≥0∞ (q = splitDestination b) (Classical.propDecidable _) (splitCoin b) 0) *
+        mass q) = splitCoin b * mass (splitDestination b) := by
+    rw [Finset.sum_eq_single (splitDestination b)]
+    · rw [ite_eq_left rfl]
+    · intro q _ hq
+      rw [ite_eq_right hq, zero_mul]
+    · simp
+  rw [hsum true, hsum false]
+  simp [splitDestination, splitState, splitCoin, mass, Fin.last]
+
+-- An active terminal branch and a stopped terminal branch both retain their state labels.
+example (s : UnitSphere 1) (rows : Rows 1 1) :
+    (transitionSplit s).jointLaw (labelledRows s rows) (Prod.fst ⁻¹' {(1, 0)}) =
+      ((1 / 4 : ℝ≥0) : ℝ≥0∞) ∧
+    (transitionSplit s).jointLaw (labelledRows s rows) (Prod.fst ⁻¹' {(1, 1)}) =
+      ((3 / 4 : ℝ≥0) : ℝ≥0∞) := by
+  classical
+  simp [transitionSplit_tagMass, splitWeight]
+
 open scoped Classical in
 private theorem stopAtStart_mass (out s : UnitSphere 1) (rows : Rows 1 2)
     (ε : ℝ) (tags : Set (Tag 1 2)) :
