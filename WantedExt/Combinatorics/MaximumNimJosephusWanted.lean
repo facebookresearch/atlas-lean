@@ -276,26 +276,8 @@ public theorem josephusEliminationOrder_getLast? (k n : ℕ) (hk : 1 ≤ k) (hn 
 -- `MathlibExt.Combinatorics.MaximumNimJosephus`, which this module publicly imports.
 
 
--- Lemma 5(ii.2) is proved in `MathlibExt.Combinatorics.MaximumNimFloorIterate`,
+-- Lemma 5(ii.2) and (ii.3) are proved in `MathlibExt.Combinatorics.MaximumNimFloorIterate`,
 -- which this module publicly imports.
-
-/-- **Floor-rule Maximum Nim: (t+1)-step Grundy reduction when k = nt + h.** Let $n$, $t$, $h$ be
-natural numbers with $t \ge 1$ and $1 \le h \le n$, and let $k = nt + h$. Write $G(x)$ for the
-Grundy number of a pile of $x$ stones in Maximum Nim with rule function
-$f(y) = \lfloor y/k \rfloor$, let $F(x) = \lfloor (k-1)x/k \rfloor$, and let $F^{t+1}$ be the
-$(t+1)$-fold iterate of $F$. Then for every natural number $i$ with $1 \le i \le h - 1$,
-$$G(nk - i) = G(F^{t+1}(nk - i)) = G((n - 1)k - (n - h + i)).$$
-
-Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
-        INTEGERS 24 (2024), Article G5, Lemma 5(ii.3) (`integers-2024-G5-lem-5`). -/
-public theorem_wanted maximumNimGrundy_mul_sub_eq_succ_iterate_F (k n t h i : ℕ)
-    (ht : 1 ≤ t) (hh : 1 ≤ h)
-    (hdecomp : k = n * t + h) (hhn : h ≤ n) (hi : 1 ≤ i) (hih : i ≤ h - 1) :
-    let F := fun x => (k - 1) * x / k
-    maximumNimGrundy (· / k) (n * k - i) =
-        maximumNimGrundy (· / k) (Nat.iterate F (t + 1) (n * k - i)) ∧
-      maximumNimGrundy (· / k) (Nat.iterate F (t + 1) (n * k - i)) =
-        maximumNimGrundy (· / k) ((n - 1) * k - (n - h + i))
 
 /-- **Josephus elimination positions as Maximum Nim Grundy numbers.** Let $k \ge 2$ and
 $1 \le m \le n$. Write $o_n(m)$ for the position, counting from $1$, at which $m$ appears in the
