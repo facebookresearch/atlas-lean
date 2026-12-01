@@ -66,4 +66,33 @@ example : (lunarLevelCount 1 oneDigit : ℝ) ≤
   lunarLevelCount_le_of_not_mem_lunarHoeffdingExtremalSet oneDigit_mul
     ((oneDigit_nonextremal_iff 3).mpr le_rfl) (by decide) (by decide)
 
+private def lowerFactorLeft : Finset (Fin 10) := {0, 1}
+private def lowerFactorRight : Finset (Fin 10) := {0, 2}
+private def lowerProduct : Finset (Fin 10) := {0, 1, 2, 3}
+
+private def binaryWord (s : Finset (Fin 10)) (i : Fin 10) : Fin 2 :=
+  if i ∈ s then 1 else 0
+
+-- This concrete product stays within half a digit of its center, but the factors fall below
+-- their center by a full digit. Use the public support formulas, not the bound under test.
+example :
+    |(lunarLevelCount 1 (binaryWord lowerProduct) : ℝ) - 9 / 2| = 1 / 2 ∧
+    (lunarLevelCount 1 (binaryWord lowerFactorLeft) : ℝ) +
+      lunarLevelCount 1 (binaryWord lowerFactorRight) = 4 ∧
+    binaryWord lowerProduct ∈ lunarHoeffdingExtremalSet 2 9 1 := by
+  have hprod : maxMinMul (digitSeq (binaryWord lowerFactorLeft))
+      (digitSeq (binaryWord lowerFactorRight)) = digitSeq (binaryWord lowerProduct) :=
+    (maxMinMul_digitSeq_binary_support_eq_iff lowerFactorLeft lowerFactorRight lowerProduct).mpr
+      (by decide)
+  have hc : lunarLevelCount 1 (binaryWord lowerProduct) = 4 :=
+    (lunarLevelCount_binary_support lowerProduct).trans (by decide)
+  have hleft : lunarLevelCount 1 (binaryWord lowerFactorLeft) = 2 :=
+    (lunarLevelCount_binary_support lowerFactorLeft).trans (by decide)
+  have hright : lunarLevelCount 1 (binaryWord lowerFactorRight) = 2 :=
+    (lunarLevelCount_binary_support lowerFactorRight).trans (by decide)
+  refine ⟨by norm_num [hc, abs_of_nonpos], by norm_num [hleft, hright], ?_⟩
+  by_contra h
+  have hfactors := (not_mem_lunarHoeffdingExtremalSet_iff.mp h 1 (by decide) (by decide)).2 _ _ hprod
+  norm_num [hleft, hright] at hfactors
+
 end MathlibExtTest.Combinatorics.Additive.MaxMinIndecomposabilityLunarLevelBound
