@@ -21,6 +21,8 @@ algorithms are in the subfolders [Deterministic case](deterministic/README.md) a
 - [Local smoothness around a maximizer](local-smoothness-around-a-maximizer.md)
 - [Bounded diameters of the cells](bounded-diameters.md)
 - [Well-shaped cells](well-shaped-cells.md)
+- [Set of ε-optimal points](epsilon-optimal-points.md)
+- [Near-optimality condition](near-optimality-condition.md)
 - [Near-optimality dimension](near-optimality-dimension.md)
 - [Loss of a returned point](loss.md)
 - [Loss when the maximum is attained](loss-when-the-maximum-is-attained.md)

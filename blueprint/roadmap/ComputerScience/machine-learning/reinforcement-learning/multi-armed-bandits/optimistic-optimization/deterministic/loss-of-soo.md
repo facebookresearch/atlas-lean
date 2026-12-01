@@ -6,7 +6,7 @@ $f \colon \mathcal X \to \mathbb{R}$ be [locally smooth around a maximizer](../l
 $x^*$ with respect to $\ell$, with maximum $f^* = f(x^*)$. Let $\delta$
 [bound the diameters of the cells](../bounded-diameters.md), let the cells be [well shaped](../well-shaped-cells.md) for
 $\ell$ and $\delta$ with constant $\nu > 0$, and let $d \ge 0$ and $C > 0$ satisfy the
-[$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-dimension.md) for $f$. Let $H \ge 1$ and
+[$\nu$-near-optimality condition up to $\delta(0)$](../near-optimality-condition.md) for $f$. Let $H \ge 1$ and
 $n \ge 1$ be integers, and let $h(n)$ be the smallest integer $h \ge 0$ such that
 
 $$
@@ -75,7 +75,7 @@ as $\delta$ is nonincreasing.
 - [Local smoothness around a maximizer](../local-smoothness-around-a-maximizer.md)
 - [Bounded diameters of the cells](../bounded-diameters.md)
 - [Well-shaped cells](../well-shaped-cells.md)
-- [Near-optimality dimension](../near-optimality-dimension.md)
+- [Near-optimality condition](../near-optimality-condition.md)
 - [Loss of a returned point](../loss.md)
 - [Loss when the maximum is attained](../loss-when-the-maximum-is-attained.md)
 - [Simultaneous optimistic optimization (SOO)](soo.md)
