@@ -17,9 +17,10 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 
 For `φ` holomorphic on an open set `Ω` containing a path `γ` that is differentiable at almost every
 time, `∫_{φ ∘ γ} f(w) dw = ∫_γ f(φ(z)) φ′(z) dz` (`Complex.curveIntegral_map'_eq_comp_mul_deriv`).
-Almost-everywhere differentiability covers piecewise differentiable curves, which may have corners.
-Contour integrals are Mathlib's `curveIntegral` of the 1-form `f z • ContinuousLinearMap.id ℂ ℂ`, as
-in `MathlibExt/Analysis/Complex/ContourIntegral.lean`, and `φ ∘ γ` is `Path.map'`.
+Almost-everywhere differentiability covers piecewise differentiable curves, which may have corners
+(not proved here). Contour integrals are Mathlib's `curveIntegral` of the 1-form
+`f z • ContinuousLinearMap.id ℂ ℂ`, as in `MathlibExt/Analysis/Complex/ContourIntegral.lean`, and
+`φ ∘ γ` is `Path.map'`.
 
 Mathlib's `curveIntegral` has reversal, concatenation, segments and linearity, but no change of
 variables. The proof rewrites both sides as interval integrals and applies the chain rule at almost
@@ -42,8 +43,8 @@ namespace Complex
 
 /-- **Change of variables in a complex line integral.**
 Let `φ` be holomorphic on an open set `Ω` and let `γ` be a curve in `Ω`, differentiable at almost
-every time (this covers piecewise differentiable curves, which may have corners). Then for every
-`f : ℂ → ℂ`,
+every time (this covers piecewise differentiable curves, which may have corners; not proved
+here). Then for every `f : ℂ → ℂ`,
 $$\int_{\varphi(\gamma)} f(w)\,dw = \int_\gamma f(\varphi(z))\,\varphi'(z)\,dz.$$
 The image curve `φ(γ)` is the path `γ.map' _`, and the 1-form `f(w) dw` is
 `f w • ContinuousLinearMap.id ℂ ℂ`. A region in the source is a connected open set; the formula

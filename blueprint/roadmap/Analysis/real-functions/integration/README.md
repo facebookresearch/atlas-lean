@@ -11,6 +11,7 @@ The Riemann integral via tagged partitions, iterated-integral formulas, moments,
 - [A function continuous on $[0,1]$ with vanishing moments is zero on $[0,1]$](eq-on-zero-of-integral-mul-pow-eq-zero.md)
 - [Bhandari's arcsine-over-sine integral](arcsin-div-sin-integral.md)
 - [Cauchy's formula for the twice-iterated integral](interval-integral-interval-integral-eq-i.md)
+- [Derivative of an interval integral at the upper endpoint](derivative-of-an-interval-integral-at-the-upper-endpoint.md)
 - [Integral of $1/(a + b\cos\theta)$ over a period](integral-one-div-add-mul-cos-eq.md)
 - [Integral of the squared sinc function over the half-line](integral-sin-div-sq-ioi-eq-pi-div-two.md)
 - [Serret's integral](integral-log-one-add-div-one-add-sq.md)
@@ -22,3 +23,7 @@ The Riemann integral via tagged partitions, iterated-integral formulas, moments,
 - [Elementary derivatives and integrals](elementary-derivatives-and-integrals/README.md)
 
 - [Gaussian integrals with exponential weights](gaussian-integrals-with-exponential-weights/README.md)
+
+## Sources
+
+- [Tau Ceti’s geometric measure theory roadmap, G1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricMeasureTheory/README.md#L106-L139): application of endpoint differentiation to the arc-length coordinate of a regular curve.
