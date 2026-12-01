@@ -11,7 +11,7 @@ module
 public import Domains.Biology.PopulationGenetics.Coalescent.SupercriticalSampling
 
 /-!
-# Tests for Schweinsberg's supercritical sampling model
+# Tests for the supercritical sampling model
 
 Two individuals (`N = 2`). With one potential offspring each (`x = (1, 1)`), the sample is all
 of them in random order: each bijection has weight `1 / 2` and the constant map weight `0`. With
