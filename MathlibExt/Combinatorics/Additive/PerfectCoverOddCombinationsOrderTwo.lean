@@ -38,7 +38,10 @@ namespace MetaMathlibExt
 
 open PerfectSubsetSumCover
 
-private theorem isPerfectMCover_one_update_zsmul_odd {ι G : Type*} [Fintype ι] [DecidableEq ι]
+/-- **Odd replacement in an indexed perfect cover.** In a finite indexed perfect $1$-cover
+of an abelian group, replacing one entry by an odd integer multiple of itself preserves
+perfectness. -/
+public theorem isPerfectMCover_one_update_zsmul_odd {ι G : Type*} [Fintype ι] [DecidableEq ι]
     [AddCommGroup G] [DecidableEq G] {s : ι → G} (hs : IsPerfectMCover 1 s) (i : ι)
     {c : ℤ} (hc : Odd c) : IsPerfectMCover 1 (Function.update s i (c • s i)) := by
   let _ : Nonempty ι := ⟨i⟩
