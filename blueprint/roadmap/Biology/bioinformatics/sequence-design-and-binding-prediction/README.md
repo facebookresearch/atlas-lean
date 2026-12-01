@@ -6,4 +6,5 @@ Models that score, predict or select biological sequences for experiments and va
 - [Heteroscedastic models for binding affinity prediction](heteroscedastic-models-for-binding-affinity-prediction/README.md)
 - [Peptide vaccine population coverage](peptide-vaccine-population-coverage/README.md)
 - [Similarity-aware data splitting](similarity-aware-data-splitting/README.md)
+- [Batch optimization for array dna synthesis](batch-optimization-for-array-dna-synthesis/README.md)
 - [DNA origami scaffold routing](dna-origami-scaffold-routing/README.md)
