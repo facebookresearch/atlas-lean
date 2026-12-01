@@ -1,12 +1,12 @@
 # Bounded order of semisimple subgroups of GL₂(F_ℓ) with few characteristic polynomials
 
-Let $\eta$ and $M$ be nonnegative real numbers. A subgroup $G$ of $\mathrm{GL}_2(\mathbb{F}_\ell)$, for a prime $\ell$,
+Let $\eta$ and $M$ be real numbers. A subgroup $G$ of $\mathrm{GL}_2(\mathbb{F}_\ell)$, for a prime $\ell$,
 satisfies the condition $C(\eta, M)$ if there is a subset $H$ of $G$ with $|H| \ge (1 - \eta)\,|G|$ such that the set of
 polynomials $\det(1 - hT)$, $h \in H$, has at most $M$ elements; here $|X|$ is the cardinality of a finite set $X$.
 
-Let $\eta < 1/2$ and $M \ge 0$. There is a constant $A = A(\eta, M)$ such that for every prime $\ell$ and every
-[semisimple subgroup](semisimple-subgroups-of-gl2-over-a-prime-field.md) $G$ of $\mathrm{GL}_2(\mathbb{F}_\ell)$ satisfying
-$C(\eta, M)$,
+Let $\eta < 1/2$ and $M$ be real numbers. There is a constant $A = A(\eta, M)$ such that for every prime $\ell$ and
+every [semisimple subgroup](semisimple-subgroups-of-gl2-over-a-prime-field.md) $G$ of $\mathrm{GL}_2(\mathbb{F}_\ell)$
+(every $G$-stable line of $\mathbb{F}_\ell^2$ has a $G$-stable complement) satisfying $C(\eta, M)$,
 
 $$|G| \le A.$$
 
@@ -31,21 +31,14 @@ cases.
   elements with the same image differ by $\pm 1$, has order at most $120$; at most $120$ elements of $G$ have a given
   determinant, a fortiori a given characteristic polynomial, so $(1 - \eta)|G| \le 120M$ and $|G| \le 120M/(1 - \eta)$.
 
-The remark on $\ell = 2$ in (c) is added here: Deligne and Serre state the index $2$ without restriction.
-
-## Depends on
-
-- [Semisimple subgroups of GL₂ over a prime field](semisimple-subgroups-of-gl2-over-a-prime-field.md), for the definition of a semisimple subgroup of $\mathrm{GL}_2(\mathbb{F}_\ell)$
-
-## Proof depends on
-
-- [Semisimple subgroups of GL₂ over a prime field](semisimple-subgroups-of-gl2-over-a-prime-field.md), for the four cases
+The remark on $\ell = 2$ in (c) is added here: Deligne and Serre state the index $2$ without restriction. Deligne and
+Serre take $\eta$ and $M$ nonnegative (§7.1); for $\eta < 0$ or $M < 0$ no subgroup satisfies $C(\eta, M)$.
 
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
   [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §7.1 and the condition $C(\eta, M)$, p. 523
-  ("Il existe une partie H de G telle que |H| ≧ (1 − η)|G|, et que l'ensemble des polynômes det(1 − hT), h ∈ H, ait au
+  ("Soient η et M deux nombres positifs" … "Il existe une partie H de G telle que |H| ≧ (1 − η)|G|, et que l'ensemble des polynômes det(1 − hT), h ∈ H, ait au
   plus M éléments"); Proposition 7.2 and its proof, cases (a)–(d), p. 524 ("Soient η < 1/2 et M ≧ 0. Il existe une
   constante A = A(η, M) telle que, pour tout nombre premier l, et tout sous-groupe semi-simple G de
   $\mathbf{GL}_2(\mathbf{F}_l)$ satisfaisant à C(η, M), on ait |G| ≦ A").
