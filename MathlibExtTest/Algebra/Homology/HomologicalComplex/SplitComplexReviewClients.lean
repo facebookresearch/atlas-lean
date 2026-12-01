@@ -360,13 +360,13 @@ private lemma two_cycle : (K.sc 1).g (2 : ℤ) = 0 := by
   change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom (2 : ℤ) = 0
   rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0]
   exact (ConcreteCategory.congr_hom d_one_zero (2 : ℤ)).trans
-    ((reduction_apply 2).trans (by decide))
+    ((reduction_apply 2).trans (by decide : ((2 : ℤ) : ZMod 2) = 0))
 
 private lemma six_cycle : (K.sc 1).g (6 : ℤ) = 0 := by
   change (K.d 1 ((ComplexShape.down ℕ).next 1)).hom (6 : ℤ) = 0
   rw [show (ComplexShape.down ℕ).next 1 = 0 from ChainComplex.next_nat_succ 0]
   exact (ConcreteCategory.congr_hom d_one_zero (6 : ℤ)).trans
-    ((reduction_apply 6).trans (by decide))
+    ((reduction_apply 6).trans (by decide : ((6 : ℤ) : ZMod 2) = 0))
 
 private def cycleTwo : K.cycles 1 := (K.sc 1).cyclesMk (2 : ℤ) two_cycle
 
@@ -748,10 +748,32 @@ private def outgoingImageIso : OutgoingImage ≅ CanonicalOutgoingImage :=
 private theorem outgoingImageIso_factor :
     Abelian.factorThruImage (K.d 1 0) ≫ outgoingImageIso.hom =
       Abelian.factorThruImage (K.d 1 ((ComplexShape.down ℕ).next 1)) := by
+  have hι : outgoingImageIso.hom ≫
+      Abelian.image.ι (K.d 1 ((ComplexShape.down ℕ).next 1)) =
+      Abelian.image.ι (K.d 1 0) ≫ nextDegreeIso.inv := by
+    simp only [outgoingImageIso, kernel.mapIso, kernel.map, Abelian.image.ι,
+      kernel.lift_ι, Iso.symm_hom]
+  have hn : (ComplexShape.down ℕ).next 1 = 0 := ChainComplex.next_nat_succ 0
+  have hd := K.d_comp_XIsoOfEq_inv hn 1
+  change K.d 1 0 ≫ nextDegreeIso.inv = K.d 1 ((ComplexShape.down ℕ).next 1) at hd
   apply (cancel_mono (Abelian.image.ι (K.d 1 ((ComplexShape.down ℕ).next 1)))).mp
-  simp only [Category.assoc, outgoingImageIso, kernel.mapIso, kernel.map, Abelian.image.ι,
-    kernel.lift_ι, ← Category.assoc, Abelian.image.fac, Iso.symm_hom]
-  exact K.d_comp_XIsoOfEq_inv (ChainComplex.next_nat_succ 0) 1
+  calc
+    (Abelian.factorThruImage (K.d 1 0) ≫ outgoingImageIso.hom) ≫
+        Abelian.image.ι (K.d 1 ((ComplexShape.down ℕ).next 1)) =
+        Abelian.factorThruImage (K.d 1 0) ≫
+          (outgoingImageIso.hom ≫
+            Abelian.image.ι (K.d 1 ((ComplexShape.down ℕ).next 1))) := Category.assoc _ _ _
+    _ = Abelian.factorThruImage (K.d 1 0) ≫
+        (Abelian.image.ι (K.d 1 0) ≫ nextDegreeIso.inv) :=
+      congrArg (fun f => Abelian.factorThruImage (K.d 1 0) ≫ f) hι
+    _ = (Abelian.factorThruImage (K.d 1 0) ≫ Abelian.image.ι (K.d 1 0)) ≫
+        nextDegreeIso.inv := (Category.assoc _ _ _).symm
+    _ = K.d 1 0 ≫ nextDegreeIso.inv :=
+      congrArg (fun f => f ≫ nextDegreeIso.inv) (Abelian.image.fac (K.d 1 0))
+    _ = K.d 1 ((ComplexShape.down ℕ).next 1) := hd
+    _ = Abelian.factorThruImage (K.d 1 ((ComplexShape.down ℕ).next 1)) ≫
+        Abelian.image.ι (K.d 1 ((ComplexShape.down ℕ).next 1)) :=
+      (Abelian.image.fac (K.d 1 ((ComplexShape.down ℕ).next 1))).symm
 
 private abbrev outgoingComparison : CanonicalOutgoingImage ⟶ Outgoing :=
   (outgoingImageCokernelIso K 1).hom
@@ -1137,9 +1159,10 @@ example : shear ≠ 𝟙 K := by
   intro h
   have hf := congrArg (fun f : K ⟶ K => f.f 1 ((0, (1, 0)) : K.X 1)) h
   rw [shear_middle] at hf
-  have hc := congrArg Prod.fst hf
-  change (1 : ℚ) = 0 at hc
-  exact one_ne_zero hc
+  have hid : (𝟙 K).f 1 ((0, (1, 0)) : K.X 1) = ((0, (1, 0)) : K.X 1) := rfl
+  have hc := congrArg Prod.fst (hf.trans hid)
+  have hc' : (1 : ℚ) = 0 := by exact hc
+  exact one_ne_zero hc'
 
 example : identityShearHomotopy.hom 1 2 ((3, (7, 11)) : K.X 1) = (-7 : ℚ) := by
   change (-middleProjection).hom ((3, (7, 11)) : K.X 1) = -7
@@ -1212,6 +1235,8 @@ private def H : Homotopy (0 : K ⟶ L) (0 : K ⟶ L) where
     dsimp only [_root_.dNext, _root_.prevD] <;>
       simp only [HomologicalComplex.zero_f, K_d_zero, L_d_zero, zero_comp, comp_zero,
         zero_add, add_zero]
+    change (0 : K.X i ⟶ L.X i) = 0 + 0
+    exact (zero_add (0 : K.X i ⟶ L.X i)).symm
 
 private lemma H01 : H.hom 0 1 = eK.hom ≫ triple ≫ eL.inv := by
   simp [H, component]
