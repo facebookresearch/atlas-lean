@@ -8,10 +8,7 @@ $$
 \operatorname{Hom}_A(K, E) \cong H^d_{\mathfrak m}(A),
 $$
 
-the top [local cohomology](local-cohomology.md) of $A$. When $A$ has a normalized
-[dualizing complex](dualizing-complex.md) $\omega_A^\bullet$, the dualizing module
-$\omega_A = H^{-d}(\omega_A^\bullet)$ is a canonical module; unlike the dualizing module, the
-definition makes sense without a dualizing complex.
+the top [local cohomology](local-cohomology.md) of $A$.
 
 ## Expansion
 
@@ -30,7 +27,13 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Local duality theorem](matlis-and-local-duality.md)
 - [Matlis duality](matlis-duality.md)
 
+## Remarks
+
+- When $A$ has a normalized [dualizing complex](dualizing-complex.md) $\omega_A^\bullet$, the dualizing module
+  $\omega_A = H^{-d}(\omega_A^\bullet)$ is a canonical module; unlike the dualizing module, the definition makes
+  sense without a dualizing complex (Stacks Section 47.19).
+
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 47.19 (Dualizing modules), <https://stacks.math.columbia.edu/tag/0DW3>.
-- J. Jeffries, *Math 615: Local Cohomology*, lecture notes, University of Michigan, Winter 2018, Chapter 4, Definition 4.23, <https://jack-jeffries.github.io/UM/LCnotes.pdf>.
+- J. Jeffries, *Math 615: Local Cohomology*, lecture notes, University of Michigan, Winter 2018, Chapter 4, Definition 4.23 (for Cohen–Macaulay rings), <https://jack-jeffries.github.io/UM/LCnotes.pdf>.

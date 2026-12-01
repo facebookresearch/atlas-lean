@@ -9,9 +9,13 @@ $$
 \in \{0, 1, \ldots, \infty\}.
 $$
 
-For $R$ Noetherian and $M$ nonzero and finitely generated it is the supremum of the lengths of
-$M$-regular sequences in $\mathfrak m$ ([`IsLocalRing.depth_eq_sSup_length_isRegular`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Depth/Basic.lean#L367 "IsLocalRing.depth_eq_sSup_length_isRegular")), which is how
-the cited source defines it.
+As for the $\mathfrak m$-depth, $M$ lies in a universe in which $R$ is small.
+
+## Remarks
+
+- For $R$ Noetherian and $M$ nonzero and finitely generated the depth is the supremum of the lengths of
+  $M$-regular sequences in $\mathfrak m$ ([`IsLocalRing.depth_eq_sSup_length_isRegular`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Depth/Basic.lean#L367 "IsLocalRing.depth_eq_sSup_length_isRegular")), which is how the
+  cited source defines it.
 
 ## Sources
 

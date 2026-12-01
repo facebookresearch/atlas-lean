@@ -16,10 +16,11 @@ of monomial ideals cannot increase forever because $k[x_1, \ldots, x_n]$ is Noet
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: multivariate polynomial rings; ideals of a ring.
+A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: multivariate polynomial rings; ideals of a ring; S-polynomials ([`MonomialOrder.sPolynomial`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/MonomialOrder.lean#L1167 "MonomialOrder.sPolynomial")).
 
 ## Depends on
 
+- [Monomial order](monomial-order.md)
 - [Gröbner basis](is-groebner-basis.md)
 - [Division algorithm for multivariate polynomials](division-algorithm.md)
 

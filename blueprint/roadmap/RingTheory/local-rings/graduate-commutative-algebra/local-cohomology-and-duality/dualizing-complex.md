@@ -10,10 +10,9 @@ $A$-modules such that
    quasi-isomorphism.
 
 When $(A, \mathfrak m, \kappa)$ is local, a dualizing complex is *normalized* if
-$R\operatorname{Hom}_A(\kappa, \omega_A^\bullet) \cong \kappa[0]$. A normalized dualizing complex is
-unique up to isomorphism, and every dualizing complex of a local ring is a shift of a normalized
-one. Every complete Noetherian local ring has one, and its *dualizing module* is
-$\omega_A = H^{-\dim A}(\omega_A^\bullet)$.
+$R\operatorname{Hom}_A(\kappa, \omega_A^\bullet) \cong \kappa[0]$, where $\kappa$ is the residue field. The
+*dualizing module* of a Noetherian local ring with a normalized dualizing complex
+$\omega_A^\bullet$ is $\omega_A = H^{-\dim A}(\omega_A^\bullet)$.
 
 ## Expansion
 
@@ -22,6 +21,14 @@ A good expansion of this node links, under Depends on, each notion its statement
 ## Depends on
 
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
+- [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
+- [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
+
+## Remarks
+
+- A normalized dualizing complex is unique up to isomorphism, and every dualizing complex of a Noetherian local
+  ring is a shift of a normalized one (Stacks Section 47.16).
+- Every complete Noetherian local ring has a dualizing complex (Stacks Lemma 47.22.4), and so a normalized one.
 
 ## Sources
 

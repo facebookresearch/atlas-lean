@@ -2,9 +2,9 @@
 
 Local cohomology $H^i_I(M)$ measures how far a module is from being $I$-power torsion. Over a
 Noetherian ring it is the colimit of $\operatorname{Ext}^i(R/I^n, M)$, it detects depth as the
-first nonvanishing index, and it vanishes above the dimension of the support. Over a Noetherian
-local ring the injective hull $E$ of the residue field gives Matlis duality, and a dualizing
-complex gives local duality, which identifies local cohomology with the Matlis dual of
+first nonvanishing index, and it vanishes above the dimension of the support. Over a complete
+Noetherian local ring the injective hull $E$ of the residue field gives Matlis duality, and over a
+Noetherian local ring a dualizing complex gives local duality, which identifies local cohomology with the Matlis dual of
 $\operatorname{Ext}$ into the dualizing complex.
 
 - [Local cohomology of a module](local-cohomology.md)

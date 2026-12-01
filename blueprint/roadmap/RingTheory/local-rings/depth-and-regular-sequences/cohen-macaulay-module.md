@@ -6,7 +6,7 @@ $\operatorname{depth} M$ is its [depth](local-depth.md) over $R$. It is *maximal
 Cohen–Macaulay* if $\operatorname{depth} M = \dim R$.
 
 The cited source sets $\dim \emptyset = -\infty$, the Krull dimension of the empty space, and
-gives the zero module depth $\infty$; so the zero module is not Cohen–Macaulay. A Noetherian local ring is a
+gives the zero module depth $\infty$. A Noetherian local ring is a
 [Cohen–Macaulay local ring](cohen-macaulay-local-ring.md) when it is Cohen–Macaulay as a module
 over itself. Over a Noetherian ring that need not be local, a finitely generated module is called
 Cohen–Macaulay when all of its localizations at primes are.
@@ -21,6 +21,10 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Support of a module](../../modules/module-support.md)
 - [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
+
+## Remarks
+
+- With these conventions the zero module is not Cohen–Macaulay.
 
 ## Sources
 

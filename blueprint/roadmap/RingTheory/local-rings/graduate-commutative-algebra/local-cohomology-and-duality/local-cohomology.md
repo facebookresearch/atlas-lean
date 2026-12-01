@@ -10,8 +10,10 @@ $$
 the colimit over the powers $J^t$, $t \ge 0$ (the term $t = 0$ is zero), along the maps induced by the surjections
 $R/J^{t+1} \to R/J^t$.
 
-Over a Noetherian ring it depends only on the radical of $J$: ideals with the same radical give
-isomorphic local cohomology functors ([`localCohomology.isoOfSameRadical`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/LocalCohomology.lean#L262 "localCohomology.isoOfSameRadical")).
+## Remarks
+
+- Over a Noetherian ring local cohomology depends only on the radical of $J$: ideals with the same radical give
+  isomorphic local cohomology functors ([`localCohomology.isoOfSameRadical`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/LocalCohomology.lean#L262 "localCohomology.isoOfSameRadical")).
 
 ## Sources
 

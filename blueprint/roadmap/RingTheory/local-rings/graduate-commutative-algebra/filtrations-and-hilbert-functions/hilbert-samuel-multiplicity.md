@@ -11,11 +11,7 @@ $$
 which exists because $n \mapsto \ell_R(M/I^nM)$ agrees for large $n$ with a polynomial
 ([The Hilbert–Samuel function is eventually polynomial](hilbert-samuel-polynomial.md)) whose
 degree is $\dim M \le d$.
-It is a nonnegative integer, and $e(I; M) = 0$ exactly when $\dim M < \dim R$. One writes
-$e(I) = e(I; R)$ and calls $e(R) = e(\mathfrak m)$ the multiplicity of $R$.
-
-For example $e(R) = \ell_R(R)$ when $R$ is Artinian, and $e(R) = 1$ when $R$ is regular; the ring
-$k[x, y]/(x^2, xy)$ localized at $(x, y)$ has multiplicity $1$ without being regular.
+One writes $e(I) = e(I; R)$ and calls $e(R) = e(\mathfrak m)$ the multiplicity of $R$.
 
 ## Expansion
 
@@ -27,6 +23,12 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [The Hilbert–Samuel function is eventually polynomial](hilbert-samuel-polynomial.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
+
+## Remarks
+
+- $e(I; M)$ is a nonnegative integer, and $e(I; M) = 0$ exactly when $\dim M < \dim R$.
+- $e(R) = \ell_R(R)$ when $R$ is Artinian, and $e(R) = 1$ when $R$ is regular; the ring $k[x, y]/(x^2, xy)$
+  localized at $(x, y)$ has multiplicity $1$ without being regular.
 
 ## Sources
 
