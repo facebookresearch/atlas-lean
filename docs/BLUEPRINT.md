@@ -966,7 +966,11 @@ the batch's base writes it (above), so that it is no candidate any more. A link
 to the declaration that states the page, whose page only needs restating to
 match it (dropping a hypothesis the declaration does without, say), is no reason
 to close the batch: open a page-problem issue for the page, as for a page to
-check.
+check. For each page released for a split, the reviewer checks that the
+declaration the release names as the one its split links the page to is the one
+that split pull request's diff links it to: a release that names another may
+release the declaration that states the page, giving it a page of its own,
+which the split would then credit a second time.
 
 A batch is never updated. When `verify`, run from an up-to-date `main`, fails,
 or when the merge queue removes the batch, close it and make the next one from
