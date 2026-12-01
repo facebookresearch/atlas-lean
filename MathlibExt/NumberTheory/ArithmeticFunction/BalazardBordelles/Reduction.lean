@@ -29,9 +29,9 @@ import MathlibExt.NumberTheory.ArithmeticFunction.BalazardBordelles.SmallRange
 /-!
 # Reduction of Bordellès's explicit bounds on $\sum_{n \le x} \mu(n)/n$ to El Marraki's bounds
 
-Combines `balazard_lemma5`, `bordelles_lemma6`, the kernel-verified small-range bounds on
-$(1, 6000]$, and the exact integral `integral_Ioc_abs_mertensSum_685`
-($\int_1^{685} |M(t)|\,dt = 2232$) to deduce both inequalities of Bordellès (2015), Theorem `t1`,
+Combines `abs_moebiusDivSum_le_of_mertensSum`, `integral_div_log_rpow_le`, the kernel-verified
+small-range bounds on $(1, 6000]$, and the exact integral `integral_Ioc_abs_mertensSum_685`
+($\int_1^{685} |M(t)|\,dt = 2232$) to deduce both inequalities of Bordellès (2015), Theorem 1,
 from El Marraki's two explicit bounds on $|M(t)|$.
 -/
 
@@ -70,10 +70,7 @@ private lemma integrableOn_abs_M {a b : ℝ} :
       ≤ ∑ n ∈ Finset.Icc 1 ⌊t⌋₊, |(μ n : ℝ)| := Finset.abs_sum_le_sum_abs _ _
     _ ≤ ∑ _n ∈ Finset.Icc 1 ⌊t⌋₊, (1 : ℝ) := by
         refine Finset.sum_le_sum fun n _ => ?_
-        by_cases h : Squarefree n
-        · simp [ArithmeticFunction.moebius_apply_of_squarefree h]
-        · have : μ n = 0 := by unfold ArithmeticFunction.moebius; simp [h]
-          simp [this]
+        exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
     _ = (⌊t⌋₊ : ℝ) := by simp
     _ ≤ (⌊b⌋₊ : ℝ) := by exact_mod_cast Nat.floor_mono ht.2
 
@@ -112,7 +109,7 @@ private lemma integral_Ioc_abs_M_div_log_pow {α C T x : ℝ}
     have h := hM t ht.1.le
     simpa [mul_div_assoc] using h
   rw [MeasureTheory.integral_const_mul] at hmono
-  exact hmono.trans (mul_le_mul_of_nonneg_left (bordelles_lemma6 hT hα hTx) hC)
+  exact hmono.trans (mul_le_mul_of_nonneg_left (integral_div_log_rpow_le hT hα hTx) hC)
 
 /-! ### Elementary log and monotonicity bounds for the numerical assembly -/
 
@@ -135,6 +132,30 @@ private lemma log_685_gt : (6.529 : ℝ) < Real.log 685 := by
   have hprod : Real.exp 1 ^ 6 * Real.exp (0.529 : ℝ) < (2.7182818286 : ℝ) ^ 6 * 1.6975 :=
     mul_lt_mul'' hp6 hfrac (by positivity) (by positivity)
   have hnum : (2.7182818286 : ℝ) ^ 6 * 1.6975 < 685 := by norm_num
+  linarith
+
+private lemma bordelles_const_alpha_one_le :
+    ((1 : ℝ)⁻¹ / 2) *
+      (1 / (2 * Real.exp 1 * Real.log 685) ^ ((1 : ℝ) / ((1 : ℝ) + 1)) +
+        (1 : ℝ) ^ (1 / ((1 : ℝ) + 1))) ^ ((1 : ℝ) + 1) ≤ 0.683 := by
+  have h2e_gt : 35.4 < 2 * Real.exp 1 * Real.log 685 := by
+    have he := Real.exp_one_gt_d9
+    have h685 := log_685_gt
+    nlinarith
+  have hpow_half : (2 * Real.exp 1 * Real.log 685) ^ ((1 : ℝ) / ((1 : ℝ) + 1)) =
+      Real.sqrt (2 * Real.exp 1 * Real.log 685) := by
+    rw [show (1 : ℝ) / ((1 : ℝ) + 1) = (1 / 2 : ℝ) by norm_num, Real.sqrt_eq_rpow]
+  have hsqrt_gt : 5.94 < Real.sqrt (2 * Real.exp 1 * Real.log 685) := by
+    rw [Real.lt_sqrt (by norm_num)]; linarith
+  have hinv_lt : 1 / Real.sqrt (2 * Real.exp 1 * Real.log 685) < 1 / 5.94 :=
+    one_div_lt_one_div_of_lt (by norm_num) hsqrt_gt
+  have h1pow : (1 : ℝ) ^ (1 / ((1 : ℝ) + 1)) = 1 := Real.one_rpow _
+  have hexp2 : (1 : ℝ) + 1 = (2 : ℕ) := by norm_num
+  rw [hpow_half, h1pow, hexp2, Real.rpow_natCast]
+  have hbase_nn : 0 ≤ 1 / Real.sqrt (2 * Real.exp 1 * Real.log 685) + 1 := by positivity
+  have hbase_lt : 1 / Real.sqrt (2 * Real.exp 1 * Real.log 685) + 1 < 1 / 5.94 + 1 := by linarith
+  have hsq_lt := pow_lt_pow_left₀ hbase_lt hbase_nn (by norm_num : 2 ≠ 0)
+  norm_num at hsq_lt ⊢
   linarith
 
 private lemma log_6000_lt : Real.log 6000 < 8.7 := by
@@ -282,18 +303,19 @@ public theorem integral_Ioc_abs_mertensSum_685 :
   norm_num at h
   rw [h, sum_abs_mertensSum_684]
 
-/-- **Reduction of Bordellès (2015) Theorem `t1` to El Marraki's Mertens bounds.** Let
+/-- **Reduction of Bordellès (2015) Theorem 1 to El Marraki's Mertens bounds.** Let
 $M(t) = \sum_{1 \le n \le \lfloor t \rfloor} \mu(n)$ (`mertensSum`). Assuming
 $|M(t)| \le 0.10917\, t / \log t$ for all $t \ge 685$ and
 $|M(t)| \le 362.7\, t / (\log t)^2$ for all $t > 1$, we have:
 1. $|\sum_{1 \le n \le \lfloor x \rfloor} \mu(n) / n| < 0.19 / \log x$ for all $x \ge 33$, and
 2. $|\sum_{1 \le n \le \lfloor x \rfloor} \mu(n) / n| < 546 / (\log x)^2$ for all $x > 1$.
 
-This avoids MacLeod's linear bound by combining `balazard_lemma5`, `bordelles_lemma6`, the
-small-range bounds on $(1, 6000]$, and the exact integral $\int_1^{685} |M(t)|\,dt = 2232$.
+This avoids MacLeod's linear bound by combining `abs_moebiusDivSum_le_of_mertensSum`,
+`integral_div_log_rpow_le`, the small-range bounds on $(1, 6000]$, and the exact integral
+$\int_1^{685} |M(t)|\,dt = 2232$.
 
 Source: Olivier Bordellès, *Some Explicit Estimates for the Möbius Function*,
-J. Integer Seq. 18 (2015), Article 15.11.1, Theorem (`t1`). -/
+J. Integer Seq. 18 (2015), Article 15.11.1, Theorem 1. -/
 public theorem summatory_moebius_div_bound_of_el_marraki
     (hM1 : ∀ t : ℝ, 685 ≤ t → |mertensSum t| ≤ 0.10917 * t / Real.log t)
     (hM2 : ∀ t : ℝ, 1 < t → |mertensSum t| ≤ 362.7 * t / (Real.log t) ^ 2) :
@@ -311,34 +333,12 @@ public theorem summatory_moebius_div_bound_of_el_marraki
     have hlogx_gt : 8.69 < Real.log x :=
       lt_trans log_6000_gt (Real.log_lt_log (by norm_num) hx6000)
     have hlogx_pos : 0 < Real.log x := by linarith
-    have hbal := balazard_lemma5 (by linarith : (1 : ℝ) ≤ x)
+    have hbal := abs_moebiusDivSum_le_of_mertensSum (by linarith : (1 : ℝ) ≤ x)
     have hsplit := integral_Ioc_abs_M_split (T := 685) (x := x) (by norm_num) (by linarith)
     have hmain_int := integral_Ioc_abs_M_div_log_pow (α := 1) (C := 0.10917) (T := 685) (x := x)
       (by norm_num) (by norm_num) (by norm_num) (by linarith)
       (fun t ht => by simpa [Real.rpow_one] using hM1 t ht)
-    have hC1_le : ((1 : ℝ)⁻¹ / 2) *
-        (1 / (2 * Real.exp 1 * Real.log 685) ^ ((1 : ℝ) / ((1 : ℝ) + 1)) +
-          (1 : ℝ) ^ (1 / ((1 : ℝ) + 1))) ^ ((1 : ℝ) + 1) ≤ 0.683 := by
-      have h2e_gt : 35.4 < 2 * Real.exp 1 * Real.log 685 := by
-        have he := Real.exp_one_gt_d9
-        have h685 := log_685_gt
-        nlinarith
-      have hpow_half : (2 * Real.exp 1 * Real.log 685) ^ ((1 : ℝ) / ((1 : ℝ) + 1)) =
-          Real.sqrt (2 * Real.exp 1 * Real.log 685) := by
-        rw [show (1 : ℝ) / ((1 : ℝ) + 1) = (1 / 2 : ℝ) by norm_num, Real.sqrt_eq_rpow]
-      have hsqrt_gt : 5.94 < Real.sqrt (2 * Real.exp 1 * Real.log 685) := by
-        rw [Real.lt_sqrt (by norm_num)]; linarith
-      have hinv_lt : 1 / Real.sqrt (2 * Real.exp 1 * Real.log 685) < 1 / 5.94 :=
-        one_div_lt_one_div_of_lt (by norm_num) hsqrt_gt
-      have h1pow : (1 : ℝ) ^ (1 / ((1 : ℝ) + 1)) = 1 := Real.one_rpow _
-      have hexp2 : (1 : ℝ) + 1 = (2 : ℕ) := by norm_num
-      rw [hpow_half, h1pow, hexp2, Real.rpow_natCast]
-      have hbase_nn : 0 ≤ 1 / Real.sqrt (2 * Real.exp 1 * Real.log 685) + 1 := by positivity
-      have hbase_lt : 1 / Real.sqrt (2 * Real.exp 1 * Real.log 685) + 1 < 1 / 5.94 + 1 := by
-        linarith
-      have hsq_lt := pow_lt_pow_left₀ hbase_lt hbase_nn (by norm_num : 2 ≠ 0)
-      norm_num at hsq_lt ⊢
-      linarith
+    have hC1_le := bordelles_const_alpha_one_le
     have htail_div :
         (∫ t in Set.Ioc (685 : ℝ) x, |M t|) / x ≤ 0.10917 * 0.683 * x / Real.log x := by
       rw [Real.rpow_one] at hmain_int
@@ -418,32 +418,13 @@ public theorem summatory_moebius_div_bound_of_el_marraki
     exact lt_trans hexp ((Real.lt_log_iff_exp_lt (div_pos hxpos hlogx_pos)).mp hlogT_gt)
   have hT_lt_x : T < x := by
     simp only [T]; exact div_lt_self hxpos (by linarith)
-  have hbal := balazard_lemma5 (by linarith : (1 : ℝ) ≤ x)
+  have hbal := abs_moebiusDivSum_le_of_mertensSum (by linarith : (1 : ℝ) ≤ x)
   have hsplit1 := integral_Ioc_abs_M_split (T := T) (x := x) (by linarith) hT_lt_x.le
   have hsplit2 := integral_Ioc_abs_M_split (T := 685) (x := T) (by norm_num) (by linarith)
   have hmid_int := integral_Ioc_abs_M_div_log_pow (α := 1) (C := 0.10917) (T := 685) (x := T)
     (by norm_num) (by norm_num) (by norm_num) (by linarith)
     (fun t ht => by simpa [Real.rpow_one] using hM1 t ht)
-  have hC1_le : ((1 : ℝ)⁻¹ / 2) *
-      (1 / (2 * Real.exp 1 * Real.log 685) ^ ((1 : ℝ) / ((1 : ℝ) + 1)) +
-        (1 : ℝ) ^ (1 / ((1 : ℝ) + 1))) ^ ((1 : ℝ) + 1) ≤ 0.683 := by
-    have h2e_gt : 35.4 < 2 * Real.exp 1 * Real.log 685 := by
-      have he := Real.exp_one_gt_d9; have h685 := log_685_gt; nlinarith
-    have hpow_half : (2 * Real.exp 1 * Real.log 685) ^ ((1 : ℝ) / ((1 : ℝ) + 1)) =
-        Real.sqrt (2 * Real.exp 1 * Real.log 685) := by
-      rw [show (1 : ℝ) / ((1 : ℝ) + 1) = (1 / 2 : ℝ) by norm_num, Real.sqrt_eq_rpow]
-    have hsqrt_gt : 5.94 < Real.sqrt (2 * Real.exp 1 * Real.log 685) := by
-      rw [Real.lt_sqrt (by norm_num)]; linarith
-    have hinv_lt : 1 / Real.sqrt (2 * Real.exp 1 * Real.log 685) < 1 / 5.94 :=
-      one_div_lt_one_div_of_lt (by norm_num) hsqrt_gt
-    have h1pow : (1 : ℝ) ^ (1 / ((1 : ℝ) + 1)) = 1 := Real.one_rpow _
-    have hexp2 : (1 : ℝ) + 1 = (2 : ℕ) := by norm_num
-    rw [hpow_half, h1pow, hexp2, Real.rpow_natCast]
-    have hbase_nn : 0 ≤ 1 / Real.sqrt (2 * Real.exp 1 * Real.log 685) + 1 := by positivity
-    have hbase_lt : 1 / Real.sqrt (2 * Real.exp 1 * Real.log 685) + 1 < 1 / 5.94 + 1 := by linarith
-    have hsq_lt := pow_lt_pow_left₀ hbase_lt hbase_nn (by norm_num : 2 ≠ 0)
-    norm_num at hsq_lt ⊢
-    linarith
+  have hC1_le := bordelles_const_alpha_one_le
   have hmid_div : (∫ t in Set.Ioc (685 : ℝ) T, |M t|) / x ≤
       0.001 * x / (Real.log x) ^ 2 := by
     rw [Real.rpow_one] at hmid_int

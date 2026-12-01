@@ -134,10 +134,7 @@ public theorem abs_sum_moebius_div_le_one (N : ℕ) :
           refine Finset.sum_le_sum fun n hn => ?_
           have hn0 : 0 < n := by linarith [(Finset.mem_Icc.mp hn).1]
           have hμ : |(μ n : ℝ)| ≤ 1 := by
-            by_cases h : Squarefree n
-            · simp [ArithmeticFunction.moebius_apply_of_squarefree h]
-            · have : μ n = 0 := by unfold ArithmeticFunction.moebius; simp [h]
-              simp [this]
+            exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := n)
           have hfrac : |(N : ℝ) / n - ((N / n : ℕ) : ℝ)| ≤ 1 := by
             have hnr : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn0
             have hle : ((N / n : ℕ) : ℝ) ≤ (N : ℝ) / n := by
@@ -363,12 +360,10 @@ private lemma stepBound_sound {n : ℕ} {lo hi : ℤ} (hn1 : 1 ≤ n) (hnlt : n 
     linarith
   have hμ_eq : muFast n = (μ n : ℤ) := muFast_eq hn1 hnlt
   have hμ_cases : μ n = 1 ∨ μ n = -1 ∨ μ n = 0 := by
-    by_cases hsq : Squarefree n
-    · rw [ArithmeticFunction.moebius_apply_of_squarefree hsq]
-      rcases Nat.even_or_odd (ArithmeticFunction.cardFactors n) with ⟨k, hk⟩ | ⟨k, hk⟩
-      · left; rw [hk, ← two_mul, pow_mul]; norm_num
-      · right; left; rw [hk, pow_add, pow_mul]; norm_num
-    · right; right; unfold ArithmeticFunction.moebius; simp [hsq]
+    rcases ArithmeticFunction.moebius_eq_or (n := n) with h0 | h1 | hm1
+    · exact Or.inr (Or.inr h0)
+    · exact Or.inl h1
+    · exact Or.inr (Or.inl hm1)
   unfold stepBound
   rw [hμ_eq]
   rcases hμ_cases with h1 | hneg | h0
