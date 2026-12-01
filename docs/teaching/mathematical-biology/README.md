@@ -24,3 +24,23 @@ This is a bibliography, not a count of formalized theorems. Links labeled “cit
 - [Mathematical neuroscience](mathematical-neuroscience.md)
 - [Systems biology](systems-biology.md)
 - [Microbial community statistics](https://github.com/facebookresearch/atlas-lean/blob/a581238f36d5c7e548f13bb5dbcd29d2660cce63/docs/teaching/microbial-community-statistics.md)
+
+## Biochemistry reading lists
+
+- [Deterministic enzyme kinetics and reaction networks](enzyme-kinetics-and-reaction-networks.md)
+- [Stochastic biochemical kinetics](stochastic-biochemical-kinetics.md)
+- [Metabolic network mathematics and bioenergetics](metabolic-network-mathematics.md)
+- [Biochemical signaling and feedback](biochemical-signaling-and-feedback.md)
+- [Molecular biophysics](molecular-biophysics.md)
+- [Spatial biochemistry](spatial-biochemistry.md)
+
+## Physiology reading lists
+
+- [Cellular and cardiac electrophysiology](cellular-and-cardiac-electrophysiology.md)
+- [Circulatory and microvascular hemodynamics](circulatory-and-microvascular-hemodynamics.md)
+- [Respiratory physiology](respiratory-physiology.md)
+- [Renal and epithelial transport](renal-and-epithelial-transport.md)
+- [Endocrine and metabolic homeostasis](endocrine-and-metabolic-homeostasis.md)
+- [Muscle and tissue biomechanics](muscle-and-tissue-biomechanics.md)
+- [Gastrointestinal physiology](gastrointestinal-physiology.md)
+- [Hematopoietic and cellular homeostasis](hematopoietic-and-cellular-homeostasis.md)
