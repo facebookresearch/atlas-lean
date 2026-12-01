@@ -19,6 +19,11 @@ private theorem squareSet_nine : squareSet 9 = {1, 4, 7} := by
   revert x
   decide
 
+-- Four is an allowed representative, but ten is not (even though its residue is a square).
+example : (4 : ℕ) ∈ zmodWeightReps (squareSet 9) ∧ (10 : ℕ) ∉ zmodWeightReps (squareSet 9) := by
+  simp only [mem_zmodWeightReps, squareSet_nine, Set.mem_insert_iff, Set.mem_singleton_iff]
+  decide
+
 -- After padding omitted positions with zero, check the witness `[1, 1, 3, 3]` modulo nine.
 example (a b c d : ZMod 9)
     (ha : a ∈ insert 0 (squareSet 9)) (hb : b ∈ insert 0 (squareSet 9))
@@ -28,9 +33,7 @@ example (a b c d : ZMod 9)
   revert a b c d
   decide
 
-open Classical in
-example : 5 ≤ weightedDavenport ((Finset.range 9).filter fun a => (a : ZMod 9) ∈ squareSet 9)
-    (ZMod 9) :=
+example : 5 ≤ weightedDavenport (zmodWeightReps (squareSet 9)) (ZMod 9) :=
   weightedDavenport_squareSet_oddSquare_lowerBound 9 (by decide) ⟨4, rfl⟩ ⟨3, rfl⟩
 
 end MetaMathlibExt

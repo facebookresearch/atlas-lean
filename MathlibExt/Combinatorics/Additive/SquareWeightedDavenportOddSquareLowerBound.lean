@@ -100,7 +100,6 @@ private theorem pow_dvd_roots_of_two_scaled_square_pairs {p u v d : ℕ} (hp : p
       Nat.mul_dvd_mul_iff_left (pow_pos hp.pos _)] at h
     simpa only [pow_succ', Nat.mul_dvd_mul_iff_left hp.pos] using ih a' b' c' e' h
 
-open Classical in
 /-- **The square-weighted Davenport constant of an odd square is at least five.** Let $n \ge 2$
 be an odd perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$
 be the set of integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the
@@ -110,8 +109,7 @@ Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, 
 Sequences 27 (2024), Article 24.6.6, Theorem 26. -/
 public theorem weightedDavenport_squareSet_oddSquare_lowerBound (n : ℕ)
     (hn : 2 ≤ n) (hnOdd : Odd n) (hsquare : IsSquare n) :
-    5 ≤ weightedDavenport ((Finset.range n).filter fun a => (a : ZMod n) ∈ squareSet n)
-      (ZMod n) := by
+    5 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n) := by
   have hn0 : n ≠ 0 := by omega
   let : NeZero n := ⟨hn0⟩
   obtain ⟨m, hm⟩ := hsquare
@@ -119,15 +117,14 @@ public theorem weightedDavenport_squareSet_oddSquare_lowerBound (n : ℕ)
   let d := ∏ p ∈ n.primeFactors, p
   let t : Fin 4 → ℕ := ![u.val, v.val, d * u.val, d * v.val]
   let s : List (ZMod n) := [t 0, t 1, t 2, t 3]
-  have hfree : IsWeightedZeroSumFree
-      ((Finset.range n).filter fun a => (a : ZMod n) ∈ squareSet n) s := by
+  have hfree : IsWeightedZeroSumFree (zmodWeightReps (squareSet n)) s := by
     intro I hI a ha hsum
     have hget (i : Fin 4) : s.get i = (t i : ZMod n) := by fin_cases i <;> rfl
     -- Pad the chosen roots by zero outside the selected positions.
     have hroot (i : Fin 4) : ∃ r : ℕ,
         (r : ZMod n) ^ 2 = if i ∈ I then (a i : ZMod n) else 0 := by
       by_cases hi : i ∈ I
-      · obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (Finset.mem_filter.mp (ha i hi)).2
+      · obtain ⟨-, y, hy⟩ := mem_squareSet_iff.mp (mem_zmodWeightReps.mp (ha i hi)).2
         exact ⟨y.val, by simp [hi, hy]⟩
       · exact ⟨0, by simp [hi]⟩
     choose r hr using hroot
@@ -146,7 +143,7 @@ public theorem weightedDavenport_squareSet_oddSquare_lowerBound (n : ℕ)
       have hzero : ((r i : ZMod n) ^ 2) = 0 := by
         rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff, hm, ← pow_two]
         exact pow_dvd_pow_of_dvd hmi 2
-      exact (mem_squareSet_iff.mp (Finset.mem_filter.mp (ha i hi)).2).1
+      exact (mem_squareSet_iff.mp (mem_zmodWeightReps.mp (ha i hi)).2).1
         ((ite_eq_left hi ▸ hr i).symm.trans hzero)
     rw [Nat.dvd_iff_prime_pow_dvd_dvd] at hmissing
     push Not at hmissing
