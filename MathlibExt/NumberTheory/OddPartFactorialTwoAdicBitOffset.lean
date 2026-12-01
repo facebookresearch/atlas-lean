@@ -20,12 +20,16 @@ For natural numbers `d < e`, one 2-adic constant translates the first `d` unstab
 `od((2^e)!)` to the stable bits in the same positions, modulo `2^d`. We construct the
 constant as the negative product of the limit of the odd factorial parts and the limit of
 the normalized odd double factorials. As in Davis's proof, taking differences at consecutive
-indices before summing reduces the calculation to a geometric sum.
+indices before summing reduces the calculation to a geometric sum. If $z,w$ satisfy the
+factorial-limit and normalized odd-double-factorial-limit congruences at every $e \ge 3$,
+then $zw$ is congruent to the normalized consecutive factorial difference modulo $2^{e-1}$
+at every such exponent, by the same dyadic step.
 
 ## References
 
 * Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-  Sequences 29 (2026), Article 26.3.1, pp. 1–10, Theorem 1 (p. 3), proof (pp. 6–7).
+  Sequences 29 (2026), Article 26.3.1, pp. 1–10, Theorem 1 (p. 3), proof (pp. 6–7), and
+  Theorem 12 (p. 6), using Lemma 5 (p. 4), Corollary 8 (p. 5), and Definition 11 (p. 6).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Davis/davis9.pdf
 * Donald M. Davis, *Binomial Coefficients Involving Infinite Powers of Primes*, American
   Mathematical Monthly 121 (2014), pp. 734–737, Corollary 1.2 (the factorial limit).
@@ -165,5 +169,48 @@ public theorem exists_twoAdic_unstable_add_eq_stable :
   rw [map_add, map_neg, map_mul, map_natCast, map_natCast, unstableBits_eq, stableBits_eq,
     show e + 1 + d - 1 = e + d by omega, ZMod.natCast_mod, ZMod.natCast_mod]
   simpa only [hpow, zero_sub, neg_mul, one_mul, hcast, Nat.add_zero, c] using (hq d).symm
+
+
+/--
+**Normalized difference of odd parts of dyadic factorials.** Write $\mathrm{od}(n)$ for the odd
+part of $n$, $(2^e-1)!!$ for the product of the odd numbers from $1$ to $2^e-1$, and
+$\lfloor x \rfloor$ for the floor of $x$; congruences are taken in the $2$-adic integers
+$\mathbb{Z}_2$. Let $z, w \in \mathbb{Z}_2$ satisfy $z \equiv \mathrm{od}((2^{e-1})!) \pmod{2^e}$
+for every $e \ge 3$ and $w \equiv \lfloor ((2^e-1)!! - 1)/2^e \rfloor \pmod{2^{e-1}}$ for every
+$e \ge 3$. Then for every $e \ge 3$,
+$$\lfloor (\mathrm{od}((2^e)!) - \mathrm{od}((2^{e-1})!))/2^e \rfloor \equiv zw \pmod{2^{e-1}}.$$
+
+Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
+Sequences 29 (2026), Article 26.3.1, Theorem 12.
+-/
+public theorem oddPart_factorial_difference_congr_product
+    (z w : ℤ_[2])
+    (hz : ∀ e : ℕ, 3 ≤ e →
+      (2 : ℤ_[2]) ^ e ∣ z - (oddPart (Nat.factorial (2 ^ (e - 1))) : ℤ_[2]))
+    (hw : ∀ e : ℕ, 3 ≤ e →
+      (2 : ℤ_[2]) ^ (e - 1) ∣ w -
+        (↑(((oddDoubleFactorial e : ℤ) - 1) / (2 : ℤ) ^ e) : ℤ_[2]))
+    (e : ℕ) (he : 3 ≤ e) :
+    (2 : ℤ_[2]) ^ (e - 1) ∣
+      (↑(((oddPart (Nat.factorial (2 ^ e)) : ℤ) -
+          (oddPart (Nat.factorial (2 ^ (e - 1))) : ℤ)) / (2 : ℤ) ^ e) : ℤ_[2]) - z * w := by
+  let A := oddFactorial (e - 1)
+  let B := normalizedOddDoubleFactorial e
+  have hstep : oddFactorial e = A * oddDoubleFactorial e := by
+    simpa only [Nat.sub_add_cancel (by omega : 1 ≤ e)] using oddFactorial_succ (e - 1)
+  -- Cancel the exact division in the integers, before casting to the 2-adic integers.
+  have hfactor : ((oddFactorial e : ℤ) - (A : ℤ)) / (2 : ℤ) ^ e = (A : ℤ) * B := by
+    rw [hstep, Nat.cast_mul, ← mul_sub_one]
+    rw [show (oddDoubleFactorial e : ℤ) - 1 = (2 : ℤ) ^ e * B from
+      (Int.mul_ediv_cancel' (oddDoubleFactorial_normalized_congr e he).1).symm,
+      mul_left_comm, Int.mul_ediv_cancel_left _ (by positivity)]
+  change _ ∣ (↑(((oddFactorial e : ℤ) - (A : ℤ)) / (2 : ℤ) ^ e) : ℤ_[2]) - z * w
+  rw [hfactor, Int.cast_mul, Int.cast_natCast]
+  have hz' : (2 : ℤ_[2]) ^ (e - 1) ∣ z - (A : ℤ_[2]) :=
+    (pow_dvd_pow _ (Nat.sub_le e 1)).trans (hz e he)
+  have hw' : (2 : ℤ_[2]) ^ (e - 1) ∣ w - (B : ℤ_[2]) := hw e he
+  rw [show (A : ℤ_[2]) * (B : ℤ_[2]) - z * w =
+    -((z - (A : ℤ_[2])) * w + (A : ℤ_[2]) * (w - (B : ℤ_[2]))) by ring]
+  exact dvd_neg.mpr (dvd_add (dvd_mul_of_dvd_left hz' _) (dvd_mul_of_dvd_right hw' _))
 
 end MetaMathlibExt

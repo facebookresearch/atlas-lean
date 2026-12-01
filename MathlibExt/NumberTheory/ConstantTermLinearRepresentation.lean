@@ -27,6 +27,18 @@ It transfers a dilation of exponents from one factor of a constant term to the o
 Under Kohen's defining congruence for $\tilde P$, the constant terms of $P^n$ and $\tilde P^n$
 agree modulo $p$ for every $n$. The powers of the zero-digit matrix stabilize at the matrix
 unit indexed by the origin.
+
+For a prime $p$ and fixed variable count and degree bound, a constant term of a power of an
+integer Laurent polynomial is divisible by $p$ somewhere only if this occurs in a uniformly
+bounded prefix. The existence proof here uses finiteness of the reduced polynomials, rather
+than the explicit automaton bound in the source.
+
+## References
+
+* Nadav Kohen, *A Linear Representation for Constant Term Sequences mod $p^a$ with
+  Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026),
+  Article 26.4.2, pp. 1–18, especially Proposition 12 (p. 9).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Kohen/kohen9.pdf
 -/
 
 namespace MetaMathlibExt
@@ -546,6 +558,62 @@ public theorem exists_constantTerm_pow_dvd_iff_tilde {r p a ℓ : ℕ} (hp : p.P
     simpa only [pow_zero, add_zero, mul_one, cartier_one (pow_ne_zero ℓ hp.ne_zero),
       ← pow_mul, Nat.mul_comm n] using constantTerm_pow_mul_modEq_tilde hp ha P Pt hPt 1 n 0
   exact ⟨exists_congr fun n => (same n).dvd_iff, fun n => (same n).dvd_iff.mp⟩
+
+/-- **Divisibility of constant terms of powers is decided on a bounded prefix.** Let $p$ be a
+prime, let $r$ and $d$ be natural numbers, and write $\operatorname{ct}[F]$ for the constant term
+of a Laurent polynomial $F$ and $\deg F$ for the largest absolute value of an exponent of a single
+variable in a monomial occurring in $F$ ($0$ if $F = 0$). There is a natural number $B$ such that
+for every Laurent polynomial $P$ in $r$ variables with integer coefficients and $\deg P \le d$, if
+$p$ divides $\operatorname{ct}[P^n]$ for some natural number $n$, then $p$ divides
+$\operatorname{ct}[P^{n_0}]$ for some natural number $n_0 < B$.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Proposition 12 (`jis-2026-26.4.2-prop-12`). -/
+public theorem exists_bound_constantTerm_pow_dvd {p : ℕ} (hp : p.Prime) (r d : ℕ) :
+    ∃ B : ℕ, ∀ P : AddMonoidAlgebra ℤ (Fin r → ℤ), laurentDeg P ≤ d →
+      (∃ n, (p : ℤ) ∣ (P ^ n).coeff 0) → ∃ n₀ < B, (p : ℤ) ∣ (P ^ n₀).coeff 0 := by
+  classical
+  let T := Fintype.piFinset fun _ : Fin r => Finset.Icc (-(d : ℤ)) d
+  let A := AddMonoidAlgebra (ZMod p) (Fin r → ℤ)
+  let QBox := {Q : A // ∀ j ∉ T, Q.coeff j = 0}
+  let : NeZero p := ⟨hp.ne_zero⟩
+  -- The coefficients on the box determine the entire reduced polynomial.
+  let : Finite QBox := Finite.of_injective
+    (fun (Q : QBox) (j : T) => Q.val.coeff j) (by
+      intro Q R h
+      apply Subtype.ext
+      apply AddMonoidAlgebra.ext
+      apply Finsupp.ext
+      intro j
+      by_cases hj : j ∈ T
+      · exact congrFun h ⟨j, hj⟩
+      · rw [Q.property j hj, R.property j hj])
+  let := Fintype.ofFinite QBox
+  -- Take a bound exceeding the first hit for every reduced polynomial that has a hit.
+  let hits (Q : QBox) (n : ℕ) : Prop := (Q.val ^ n).coeff 0 = 0
+  let first (Q : QBox) : ℕ := if h : ∃ n, hits Q n then Nat.find h else 0
+  refine ⟨Finset.univ.sup first + 1, ?_⟩
+  intro P hP h
+  let reduce := AddMonoidAlgebra.mapRingHom (Fin r → ℤ) (Int.castRingHom (ZMod p))
+  have hsupport (j : Fin r → ℤ) (hj : j ∉ T) : (reduce P).coeff j = 0 := by
+    have hPj : P.coeff j = 0 := by
+      by_contra hne
+      apply hj
+      refine Fintype.mem_piFinset.mpr fun i => Finset.mem_Icc.mpr ?_
+      have hi := (laurentDeg_le_iff P d).mp hP j (Finsupp.mem_support_iff.mpr hne) i
+      omega
+    simp [reduce, hPj]
+  let Q : QBox := ⟨reduce P, hsupport⟩
+  have hcast (n : ℕ) : hits Q n ↔ (p : ℤ) ∣ (P ^ n).coeff 0 := by
+    change ((reduce P) ^ n).coeff 0 = 0 ↔ _
+    rw [← map_pow reduce P n, AddMonoidAlgebra.coeff_mapRingHom]
+    exact ZMod.intCast_zmod_eq_zero_iff_dvd ((P ^ n).coeff 0) p
+  have hQ : ∃ n, hits Q n := by
+    obtain ⟨n, hn⟩ := h
+    exact ⟨n, (hcast n).mpr hn⟩
+  refine ⟨first Q, Nat.lt_succ_of_le (Finset.le_sup (Finset.mem_univ Q)), (hcast _).mp ?_⟩
+  simpa only [first, dite_eq_left hQ] using Nat.find_spec hQ
 
 end
 

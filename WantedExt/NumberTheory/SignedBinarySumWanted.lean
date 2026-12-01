@@ -88,13 +88,6 @@ public theorem_wanted isSPerfect_neg_one_one_mul_prime_pow (n : ℤ) (p : ℕ) (
     (IsSPerfect {-1, 1} n → ∀ k, 1 ≤ k → IsSPerfect {-1, 1} (n * p ^ k)) ∧
     (IsSPerfect {-1, 1} (n * p) → ∀ k, 1 ≤ k → IsSPerfect {-1, 1} (n * p ^ (2 * k - 1)))
 
-/-- If `n` is `{-1, 1}`-perfect, then so is `2 n`.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Lemma 14 (`jis-2024-24.7.5-lem-14`). Stated for all integers
-`n`; the paper's proof does not use the sign of `n`. -/
-public theorem_wanted isSPerfect_neg_one_one_two_mul (n : ℤ) (h : IsSPerfect {-1, 1} n) :
-    IsSPerfect {-1, 1} (2 * n)
 
 /-- Even `{-1, 1}`-perfect numbers: if `d ≥ 1` is odd and not a square, then
 `2^k d` is `{-1, 1}`-perfect for all sufficiently large `k`; conversely, if
