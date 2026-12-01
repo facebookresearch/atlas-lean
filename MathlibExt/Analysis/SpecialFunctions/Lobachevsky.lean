@@ -43,17 +43,18 @@ used here is the improper integral of the classical definition.
 * `Real.hasSum_lobachevsky`: the Fourier series `Л(θ) = ½ ∑_{n ≥ 1} sin(2nθ) / n²`, and
   `Real.lobachevsky_eq_chapter9Clausen`: `Л(θ)` is half the Clausen function `∑ sin (2nθ) / n²`
   of `MathlibExt.Analysis.Ramanujan.Part1Ch9.Entry13Bernoulligen`.
-* `Real.lobachevsky_add_add_le_three_mul` and
-  `Real.lobachevsky_add_add_eq_three_mul_iff`: for `α, β, γ ≥ 0` with `α + β + γ = π`,
-  `Л(α) + Л(β) + Л(γ) ≤ 3 Л(π/3)`, with equality only at `α = β = γ = π/3`; and
-  `Real.range_lobachevsky_add_add`: for positive such angles these sums fill `(0, 3 Л(π/3)]`.
+* `Real.lobachevsky_add_lobachevsky_add_lobachevsky_le` and
+  `Real.lobachevsky_add_lobachevsky_add_lobachevsky_eq_iff`: for `α, β, γ ≥ 0` with
+  `α + β + γ = π`, `Л(α) + Л(β) + Л(γ) ≤ 3 Л(π/3)`, with equality exactly at `α = β = γ = π/3`; and
+  `Real.setOf_lobachevsky_add_lobachevsky_add_lobachevsky_eq_Ioc`: for positive such angles these
+  sums fill `(0, 3 Л(π/3)]`.
 
 ## References
 
-* J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, Graduate Texts in Mathematics 149,
-  Springer, §10.4 (the Lobachevsky function: continuity, periodicity and oddness, the derivative,
-  the multiplication formula, the Fourier series, and the Lobachevsky-function part of the
-  maximization of `Л(α) + Л(β) + Л(γ)` over the angles of a triangle).
+* J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, 3rd ed., Graduate Texts in Mathematics
+  149, Springer, 2019, §10.4 (the Lobachevsky function: continuity, periodicity and oddness, the
+  derivative, the multiplication formula, the Fourier series, and the Lobachevsky-function part of
+  the maximization of `Л(α) + Л(β) + Л(γ)` over the angles of a triangle).
 * Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
@@ -590,15 +591,16 @@ private theorem angleSum_pos {p : ℝ × ℝ} (ha : 0 < p.1) (hb : 0 < p.2) (hc 
 
 /-- For nonnegative angles `α, β, γ` with `α + β + γ = π`, the Lobachevsky function satisfies
 `Л(α) + Л(β) + Л(γ) ≤ 3 Л(π/3)`. -/
-theorem lobachevsky_add_add_le_three_mul {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ)
-    (h : α + β + γ = π) :
+theorem lobachevsky_add_lobachevsky_add_lobachevsky_le {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) (h : α + β + γ = π) :
     lobachevsky α + lobachevsky β + lobachevsky γ ≤ 3 * lobachevsky (π / 3) := by
   have := angleSum_le_and_eq_iff.1 (α, β) ⟨hα, hβ, by linarith⟩
   simpa [angleSum, show π - α - β = γ by linarith] using this
 
 /-- For nonnegative angles `α, β, γ` with `α + β + γ = π`, the equality
-`Л(α) + Л(β) + Л(γ) = 3 Л(π/3)` for the Lobachevsky function holds only for `α = β = γ = π/3`. -/
-theorem lobachevsky_add_add_eq_three_mul_iff {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
+`Л(α) + Л(β) + Л(γ) = 3 Л(π/3)` for the Lobachevsky function holds if and only if
+`α = β = γ = π/3`. -/
+theorem lobachevsky_add_lobachevsky_add_lobachevsky_eq_iff {α β γ : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hγ : 0 ≤ γ) (h : α + β + γ = π) :
     lobachevsky α + lobachevsky β + lobachevsky γ = 3 * lobachevsky (π / 3) ↔
       α = π / 3 ∧ β = π / 3 ∧ γ = π / 3 := by
@@ -613,22 +615,22 @@ theorem lobachevsky_add_add_eq_three_mul_iff {α β γ : ℝ} (hα : 0 ≤ α) (
 
 /-- For positive angles `α, β, γ` with `α + β + γ = π`, the Lobachevsky function satisfies
 `Л(α) + Л(β) + Л(γ) > 0`. -/
-theorem lobachevsky_add_add_pos {α β γ : ℝ} (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ)
-    (h : α + β + γ = π) : 0 < lobachevsky α + lobachevsky β + lobachevsky γ := by
+theorem lobachevsky_add_lobachevsky_add_lobachevsky_pos {α β γ : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (hγ : 0 < γ) (h : α + β + γ = π) : 0 < lobachevsky α + lobachevsky β + lobachevsky γ := by
   have := angleSum_pos (p := (α, β)) hα hβ (by simp; linarith)
   simpa [angleSum, show π - α - β = γ by linarith] using this
 
 /-- The values of `Л(α) + Л(β) + Л(γ)`, for the Lobachevsky function `Л` and positive angles
 `α, β, γ` with `α + β + γ = π`, are exactly the numbers in `(0, 3 Л(π/3)]`. -/
-theorem range_lobachevsky_add_add :
+theorem setOf_lobachevsky_add_lobachevsky_add_lobachevsky_eq_Ioc :
     {v | ∃ α β γ : ℝ, 0 < α ∧ 0 < β ∧ 0 < γ ∧ α + β + γ = π ∧
       v = lobachevsky α + lobachevsky β + lobachevsky γ} = Ioc 0 (3 * lobachevsky (π / 3)) := by
   have hpi := pi_pos
   ext v
   constructor
   · rintro ⟨α, β, γ, ha, hb, hc, hs, rfl⟩
-    exact ⟨lobachevsky_add_add_pos ha hb hc hs,
-      lobachevsky_add_add_le_three_mul ha.le hb.le hc.le hs⟩
+    exact ⟨lobachevsky_add_lobachevsky_add_lobachevsky_pos ha hb hc hs,
+      lobachevsky_add_lobachevsky_add_lobachevsky_le ha.le hb.le hc.le hs⟩
   · rintro ⟨hv0, hv1⟩
     set g : ℝ → ℝ := fun t ↦ angleSum (t * (π / 3), t * (π / 3)) with hg
     have hgc : Continuous g := continuous_angleSum.comp (by fun_prop)

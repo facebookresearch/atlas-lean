@@ -65,16 +65,16 @@ equilateral ones. -/
 example : lobachevsky (π / 2) + lobachevsky (π / 4) + lobachevsky (π / 4) <
     3 * lobachevsky (π / 3) := by
   have hpi := pi_pos
-  have hle := lobachevsky_add_add_le_three_mul (α := π / 2) (β := π / 4) (γ := π / 4)
-    (by positivity) (by positivity) (by positivity) (by ring)
+  have hle := lobachevsky_add_lobachevsky_add_lobachevsky_le (α := π / 2) (β := π / 4)
+    (γ := π / 4) (by positivity) (by positivity) (by positivity) (by ring)
   refine lt_of_le_of_ne hle fun h ↦ ?_
-  have := ((lobachevsky_add_add_eq_three_mul_iff (by positivity) (by positivity) (by positivity)
-    (by ring)).1 h).1
+  have := ((lobachevsky_add_lobachevsky_add_lobachevsky_eq_iff (by positivity) (by positivity)
+    (by positivity) (by ring)).1 h).1
   linarith
 
 example : 3 * lobachevsky (π / 3) ∈ {v | ∃ α β γ : ℝ, 0 < α ∧ 0 < β ∧ 0 < γ ∧
     α + β + γ = π ∧ v = lobachevsky α + lobachevsky β + lobachevsky γ} := by
-  rw [range_lobachevsky_add_add]
+  rw [setOf_lobachevsky_add_lobachevsky_add_lobachevsky_eq_Ioc]
   exact ⟨by linarith [lobachevsky_pi_div_three_pos], le_rfl⟩
 
 /-! The integral, the product formula and the characterization by the derivative. -/
@@ -111,7 +111,8 @@ example : 0 ≤ lobachevsky (π / 4) := by
 
 example : 0 < lobachevsky (π / 2) + lobachevsky (π / 3) + lobachevsky (π / 6) := by
   have hpi := pi_pos
-  exact lobachevsky_add_add_pos (by positivity) (by positivity) (by positivity) (by ring)
+  exact lobachevsky_add_lobachevsky_add_lobachevsky_pos (by positivity) (by positivity)
+    (by positivity) (by ring)
 
 example (θ : ℝ) : lobachevsky θ =
     MathlibExt.Analysis.Ramanujan.Part1Ch9.Entry13Bernoulligen.chapter9Clausen 2 (2 * θ) / 2 :=
