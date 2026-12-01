@@ -35,9 +35,9 @@ those numbered mean and covariance formulas.
 
 @[expose] public section
 
-namespace WantedExt.Biology.StatisticalGenetics.PearsonAitkenLawleySelectionWanted
+namespace ProbabilityTheory
 
-open MeasureTheory ProbabilityTheory Set
+open MeasureTheory Set
 open scoped ENNReal
 
 variable {Ω : Type*} [MeasurableSpace Ω] {p q : ℕ}
@@ -103,4 +103,4 @@ theorem indepFun_and_map_residual_selected (μ : Measure Ω) [IsProbabilityMeasu
     rw [hrect s t hs ht, hresidual t ht]
   · rw [Measure.map_apply hE ht, Measure.map_apply hE ht, hresidual t ht]
 
-end WantedExt.Biology.StatisticalGenetics.PearsonAitkenLawleySelectionWanted
+end ProbabilityTheory

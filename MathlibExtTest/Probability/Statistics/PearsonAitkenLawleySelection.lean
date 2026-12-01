@@ -15,7 +15,6 @@ import Mathlib.Tactic.NormNum
 namespace MathlibExtTest.Probability.Statistics.PearsonAitkenLawleySelection
 
 open MeasureTheory ProbabilityTheory Set
-open WantedExt.Biology.StatisticalGenetics.PearsonAitkenLawleySelectionWanted
 open scoped ENNReal NNReal
 
 private noncomputable def coin (a b : ℝ≥0) : Measure Bool :=
