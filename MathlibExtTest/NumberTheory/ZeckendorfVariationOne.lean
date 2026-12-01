@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Order.Filter.AtTopBot.Basic
+import MathlibExt.NumberTheory.ZeckendorfTruncationBoundary
 import MathlibExt.NumberTheory.ZeckendorfVariationOne
 
 open Filter MetaMathlibExt
@@ -155,7 +156,8 @@ example : zeckAdicTruncVariation 1 2 oddCylinder = -1 ∧
   have step (k : ℕ) (hk : 1 ≤ k) := zeckAdicTruncVariation_succ 1 oddCylinder hk
   simp only [Function.iterate_one, hbits] at step
   have h2 : zeckAdicTruncVariation 1 2 oddCylinder = -1 := by
-    simpa [oddCylinder, zeckAdicTruncVariation_order_one] using step 1 (by decide)
+    simpa [oddCylinder, zeckAdicTruncVariation_eq_zero_of_le_one 1 oddCylinder le_rfl] using
+      step 1 (by decide)
   have h3 : zeckAdicTruncVariation 1 3 oddCylinder = -1 := by
     simpa [oddCylinder, h2] using step 2 (by decide)
   have h4 : zeckAdicTruncVariation 1 4 oddCylinder = -2 := by

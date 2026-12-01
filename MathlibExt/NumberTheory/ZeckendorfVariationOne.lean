@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.ZeckendorfNewInformationZone
 import Mathlib.Order.Filter.AtTopBot.Basic
+import MathlibExt.NumberTheory.ZeckendorfTruncationBoundary
 
 /-!
 # Existence of the Zeckendorf digit-sum variation for shift one
@@ -207,7 +208,7 @@ public theorem zeckAdicVariation_one_of_mem_cylinder_odd {x : ℕ → Bool}
   have hlow (k : ℕ) (hk : 1 ≤ k) (hk' : k ≤ 2 * d + 2) :
       zeckAdicTruncVariation 1 k x = -((k / 2 : ℕ) : ℤ) := by
     induction k, hk using Nat.le_induction with
-    | base => simpa using zeckAdicTruncVariation_order_one 1 x
+    | base => simpa using zeckAdicTruncVariation_eq_zero_of_le_one 1 x le_rfl
     | succ k hk ih =>
       rw [zeckAdicTruncVariation_succ 1 x hk, Function.iterate_one, hbelow _ (by omega),
         ih (by omega)]
