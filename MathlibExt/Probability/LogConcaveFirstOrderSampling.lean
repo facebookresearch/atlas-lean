@@ -36,8 +36,9 @@ transcript. A query fills exactly one slot with a value-gradient pair; the other
 are unchanged, including the zero padding in all not-yet-written slots. For a fixed
 potential the output law is the pushforward of the seed probability measure.
 
-The Gibbs measure is defined by the exact partition integral. Along each ray, the
-lower Hessian bound implies $V(x) \ge \|x\|^2/2$. Thus the density is dominated by an
+The Gibbs measure is defined by the exact partition integral. For an admissible
+potential, the lower Hessian bound along each ray, together with $V(0)=0$ and
+$\nabla V(0)=0$, gives $V(x) \ge \|x\|^2/2$. Thus the density is dominated by an
 integrable Gaussian on Euclidean space. Positivity and finiteness of the partition
 then give a probability measure for every admissible potential.
 -/
