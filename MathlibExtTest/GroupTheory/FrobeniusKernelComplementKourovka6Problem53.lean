@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GroupTheory.Frobenius
+import MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53
 import Mathlib.Algebra.Group.Pi.Lemmas
 import Mathlib.GroupTheory.SpecificGroups.Dihedral
 
