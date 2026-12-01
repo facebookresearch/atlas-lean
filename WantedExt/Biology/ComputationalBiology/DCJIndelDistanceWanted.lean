@@ -63,7 +63,7 @@ parity of its number of runs, and the genome of its run at an end (`RunAtEndIn`,
 the `δ = 2P + 3Q + 2T + S + 2M + N` of the source's Theorem 1
 (`Domains.Biology.ComputationalBiology.DCJIndelRecombinations`).
 
-**Theorem** (`dcjIndel_distance`). Let `c` be the number of `AB`-cycles and `i` the number of
+**Theorem** (`dcj_indel_distance`). Let `c` be the number of `AB`-cycles and `i` the number of
 `AB`-paths of `R(A, B)`. Then
 1. `d^id_DCJ(A, B) ≤ |SA ∩ SB| - c - i/2 + Σ_C λ(C)` (Lemma 1 of the source);
 2. if both genomes are circular, `d^id_DCJ(A, B) = |SA ∩ SB| - c + Σ_C λ(C)`;
@@ -327,7 +327,7 @@ and every cycle `C` has `Λ(C) ≤ 1` runs or an even number of runs, so that `�
 
 Source: L. Bohnenkämper, M. D. V. Braga, D. Doerr and J. Stoye, Journal of Computational Biology
 28 (2021), Lemma 1, Section 3.3, Theorem 1 and Section 6. -/
-theorem_wanted dcjIndel_distance (SA SB : Finset (Fin N)) (A B : SimpleGraph (Fin (2 * N)))
+theorem_wanted dcj_indel_distance (SA SB : Finset (Fin N)) (A B : SimpleGraph (Fin (2 * N)))
     (hA : IsGenomeOn SA A) (hB : IsGenomeOn SB B) (hS : SA ∪ SB = Finset.univ) :
     ∃ d : ℕ, IsDCJIndelDistance SA SB A B d ∧
       2 * (d : ℤ) ≤ 2 * (SA ∩ SB).card - 2 * numABCycles SA SB A B - numABPaths SA SB A B +

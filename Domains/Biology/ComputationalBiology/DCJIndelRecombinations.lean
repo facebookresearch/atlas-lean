@@ -28,20 +28,21 @@ Biology 18 (2011)).
 * **Path types.** A path of `R(A, B)` is an `AA`-, `BB`- or `AB`-path by the genomes of its two
   ends, and an `AB`-path is read from its end in `A`. For recombinations, DCJs that cut two
   paths, only the parity of a path's number of runs and the genome of its first run matter. The
-  source writes `A` (resp. `ℬ`) for a nonempty sequence of runs with an odd number of runs that
-  starts and ends with a run in `A` (resp. in `B`), `Aℬ` and `ℬA` for sequences with an even
-  number of runs, and `ε` for no run. `PathType` lists the eight types that the deducting
-  recombinations use: `AAAℬ` (`≡ AAℬA`), `AAA`, `AAℬ`, `BBAℬ` (`≡ BBℬA`), `BBA`, `BBℬ`, `ABAℬ`
-  and `ABℬA`, which Table 3 writes `W`, `W̄`, `W̲`, `M`, `M̄`, `M̲`, `Z` and `N`.
+  source writes `𝒜` (resp. `ℬ`) for an odd number of runs that starts and ends with a run in `A`
+  (resp. in `B`), `𝒜ℬ` and `ℬ𝒜` for an even, nonzero number of runs that starts with a run in `A`
+  and in `B` respectively, and `ε` for no run. `PathType` lists the eight types that the deducting
+  recombinations use: `AA𝒜ℬ` (`≡ AAℬ𝒜`), `AA𝒜`, `AAℬ`, `BB𝒜ℬ` (`≡ BBℬ𝒜`), `BB𝒜`, `BBℬ`, `AB𝒜ℬ`
+  and `ABℬ𝒜`, which Table 3 writes `W`, `W̄`, `W̲`, `M`, `M̄`, `M̲`, `Z` and `N`.
 * **Deducting recombinations.** Table 3 lists the groups of chained recombinations whose sources
-  are paths of the diagram and which lower the upper bound of the DCJ-indel distance
-  (`RecombinationGroup`, `table3`), in six families `𝒫, 𝒬, 𝒯, 𝒮, ℳ, 𝒩` (`Family`) whose groups
-  lower it by `2, 3, 2, 1, 2, 1` respectively. The groups are applied greedily, in the order of
-  the table, each as often as the paths that the groups before it leave allow (`greedyCopies`).
-  This gives the numbers `P, Q, T, S, M, N` of groups of each family (`familyCount`) and the
-  deduction `δ = 2P + 3Q + 2T + S + 2M + N` of the source's Theorem 1 (`deduction`).
+  are paths of the diagram and whose total DCJ-indel cost `Δd` is negative, so that they lower
+  the upper bound of the DCJ-indel distance (`RecombinationGroup`, `table3`). They come in six
+  families `𝒫, 𝒬, 𝒯, 𝒮, ℳ, 𝒩` (`Family`), whose groups have `Δd = -2, -3, -2, -1, -2, -1`
+  respectively. The groups are applied greedily, in the order of the table, each as often as the
+  paths that the groups before it leave allow (`greedyCopies`). This gives the numbers
+  `P, Q, T, S, M, N` of groups of each family (`familyCount`) and the deduction
+  `δ = 2P + 3Q + 2T + S + 2M + N` of the source's Theorem 1 (`deduction`).
 
-The source prints the label of the last group of family `𝒮`, which uses two `BBAℬ`-paths, as `S`;
+The source prints the label of the last group of family `𝒮`, which uses two `BB𝒜ℬ`-paths, as `S`;
 it is the counterpart `MM` of the group `WW`, and its sources and deduction are read from the
 table.
 -/
@@ -59,22 +60,22 @@ def indelPotentialOfRuns (r : ℕ) : ℕ :=
 use, by the genomes of the path's ends and by its runs, an `AB`-path being read from its end in
 `A`. -/
 inductive PathType
-  /-- `AAAℬ` (`≡ AAℬA`, written `W`): an `AA`-path with an even, nonzero number of runs. -/
+  /-- `AA𝒜ℬ` (`≡ AAℬ𝒜`, written `W`): an `AA`-path with an even, nonzero number of runs. -/
   | aaAB
-  /-- `AAA` (`W̄`): an `AA`-path with an odd number of runs, its first and last runs in `A`. -/
+  /-- `AA𝒜` (`W̄`): an `AA`-path with an odd number of runs, its first and last runs in `A`. -/
   | aaA
   /-- `AAℬ` (`W̲`): an `AA`-path with an odd number of runs, its first and last runs in `B`. -/
   | aaB
-  /-- `BBAℬ` (`≡ BBℬA`, written `M`): a `BB`-path with an even, nonzero number of runs. -/
+  /-- `BB𝒜ℬ` (`≡ BBℬ𝒜`, written `M`): a `BB`-path with an even, nonzero number of runs. -/
   | bbAB
-  /-- `BBA` (`M̄`): a `BB`-path with an odd number of runs, its first and last runs in `A`. -/
+  /-- `BB𝒜` (`M̄`): a `BB`-path with an odd number of runs, its first and last runs in `A`. -/
   | bbA
   /-- `BBℬ` (`M̲`): a `BB`-path with an odd number of runs, its first and last runs in `B`. -/
   | bbB
-  /-- `ABAℬ` (`Z`): an `AB`-path with an even, nonzero number of runs whose run at its end in
+  /-- `AB𝒜ℬ` (`Z`): an `AB`-path with an even, nonzero number of runs whose run at its end in
   `A` is in `A`. -/
   | abAB
-  /-- `ABℬA` (`N`): an `AB`-path with an even, nonzero number of runs whose run at its end in
+  /-- `ABℬ𝒜` (`N`): an `AB`-path with an even, nonzero number of runs whose run at its end in
   `A` is in `B`. -/
   | abBA
   deriving DecidableEq
@@ -85,17 +86,17 @@ instance : Fintype PathType where
 
 /-- The six families `𝒫, 𝒬, 𝒯, 𝒮, ℳ, 𝒩` of groups of chained recombinations of Table 3. -/
 inductive Family
-  /-- `𝒫`: groups that lower the distance by `2` (one recombination). -/
+  /-- `𝒫`: the group `WM`, one recombination with `Δd = -2`. -/
   | P
-  /-- `𝒬`: groups that lower the distance by `3`. -/
+  /-- `𝒬`: groups with `Δd = -3`. -/
   | Q
-  /-- `𝒯`: groups that lower the distance by `2`. -/
+  /-- `𝒯`: groups with `Δd = -2`. -/
   | T
-  /-- `𝒮`: groups that lower the distance by `1`. -/
+  /-- `𝒮`: groups with `Δd = -1`. -/
   | S
-  /-- `ℳ`: groups that lower the distance by `2`. -/
+  /-- `ℳ`: groups with `Δd = -2`. -/
   | M
-  /-- `𝒩`: groups that lower the distance by `1`. -/
+  /-- `𝒩`: groups with `Δd = -1`. -/
   | N
   deriving DecidableEq
 

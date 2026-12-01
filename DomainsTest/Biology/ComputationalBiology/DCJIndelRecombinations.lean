@@ -39,8 +39,8 @@ example : table3.all fun g => g.sources.length = match g.family with
     | .Q | .M => 4
     | .T | .N => 3 := by decide
 
-/-- `w` paths of type `AAAℬ`, `wb` of type `AAA`, `wu` of type `AAℬ`, `m` of type `BBAℬ`, `mb` of
-type `BBA`, `mu` of type `BBℬ`, `z` of type `ABAℬ` and `n` of type `ABℬA`. -/
+/-- `w` paths of type `AA𝒜ℬ`, `wb` of type `AA𝒜`, `wu` of type `AAℬ`, `m` of type `BB𝒜ℬ`, `mb` of
+type `BB𝒜`, `mu` of type `BBℬ`, `z` of type `AB𝒜ℬ` and `n` of type `ABℬ𝒜`. -/
 def paths (w wb wu m mb mu z n : ℕ) : PathType → ℕ
   | .aaAB => w
   | .aaA => wb
@@ -53,7 +53,7 @@ def paths (w wb wu m mb mu z n : ℕ) : PathType → ℕ
 
 /-! ## Copies of one group -/
 
--- `WWM̄M̲` (two `AAAℬ`, one `BBA`, one `BBℬ`) fits twice into five `AAAℬ`, three `BBA` and two
+-- `WWM̄M̲` (two `AA𝒜ℬ`, one `BB𝒜`, one `BBℬ`) fits twice into five `AA𝒜ℬ`, three `BB𝒜` and two
 -- `BBℬ` paths.
 example : (⟨.Q, [.aaAB, .aaAB, .bbA, .bbB]⟩ : RecombinationGroup).maxCopies
     (paths 5 0 0 0 3 2 0 0) = 2 := by decide
@@ -62,8 +62,8 @@ example : (⟨.Q, [.aaAB, .aaAB, .bbA, .bbB]⟩ : RecombinationGroup).maxCopies
 example : (⟨.P, [.aaAB, .bbAB]⟩ : RecombinationGroup).maxCopies (paths 4 0 0 0 0 0 0 0) = 0 := by
   decide
 
--- The greedy application consumes the paths: after `WM` uses the one `BBAℬ`, `WW` uses two of
--- the three `AAAℬ` left and nothing is left for the second `WW`.
+-- The greedy application consumes the paths: after `WM` uses the one `BB𝒜ℬ`, `WW` uses two of
+-- the three `AA𝒜ℬ` left and nothing is left for the second `WW`.
 example : greedyCopies [⟨.P, [.aaAB, .bbAB]⟩, ⟨.S, [.aaAB, .aaAB]⟩, ⟨.S, [.aaAB, .aaAB]⟩]
     (paths 4 0 0 1 0 0 0 0) = [1, 1, 0] := by decide
 
@@ -76,11 +76,11 @@ example : deduction (paths 0 5 0 0 0 0 0 0) = 0 := by decide
 
 example : deduction (paths 0 0 0 0 0 4 0 0) = 0 := by decide
 
--- Figure 3 of the source: an `AAAℬ`-path and a `BBAℬ`-path, one group `WM` of `𝒫`.
+-- Figure 3 of the source: an `AA𝒜ℬ`-path and a `BB𝒜ℬ`-path, one group `WM` of `𝒫`.
 example : familyCount (paths 1 0 0 1 0 0 0 0) .P = 1 ∧ deduction (paths 1 0 0 1 0 0 0 0) = 2 := by
   decide
 
--- Figure 4 of the source: two `AAAℬ`-paths, a `BBA`-path and a `BBℬ`-path, one group `WWM̄M̲`
+-- Figure 4 of the source: two `AA𝒜ℬ`-paths, a `BB𝒜`-path and a `BBℬ`-path, one group `WWM̄M̲`
 -- of `𝒬`, deduction three.
 example : familyCount (paths 2 0 0 0 1 1 0 0) .Q = 1 ∧ deduction (paths 2 0 0 0 1 1 0 0) = 3 := by
   decide
@@ -98,7 +98,7 @@ example : familyCount (paths 0 0 1 0 1 0 2 0) .M = 1 ∧ deduction (paths 0 0 1 
 example : familyCount (paths 0 1 0 0 0 0 0 2) .N = 1 ∧ deduction (paths 0 1 0 0 0 0 0 2) = 1 := by
   decide
 
--- The families in the table's order: `WM` first, then `WW` on the two `AAAℬ`-paths left.
+-- The families in the table's order: `WM` first, then `WW` on the two `AA𝒜ℬ`-paths left.
 example : familyCount (paths 3 0 0 1 0 0 0 0) .P = 1 ∧ familyCount (paths 3 0 0 1 0 0 0 0) .S = 1 ∧
     deduction (paths 3 0 0 1 0 0 0 0) = 3 := by decide
 
