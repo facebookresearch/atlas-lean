@@ -98,9 +98,10 @@ theorem one_add_rationalValue_eq {n d : Polynomial ℝ} {z : ℂ} (hz : aeval z 
   simp only [rationalValue, map_add, add_div, div_self hz]
 
 /-- The real number `Δ` is the endpoint difference of a continuous argument of `g` on
-`[a,b]`. The nonvanishing and phase identities are required on the entire closed interval. -/
+`[a,b]`, with `a ≤ b`. Nonvanishing and the phase identity are required on the entire
+closed interval. On a singleton this forces `Δ = 0`. -/
 def IsArgumentChange (g : ℝ → ℂ) (a b Δ : ℝ) : Prop :=
-  ∃ q : ℝ → ℝ, ContinuousOn q (Icc a b) ∧
+  a ≤ b ∧ ∃ q : ℝ → ℝ, ContinuousOn q (Icc a b) ∧
     (∀ t ∈ Icc a b, g t ≠ 0 ∧ Complex.exp ((q t : ℂ) * Complex.I) = g t / (‖g t‖ : ℂ)) ∧
     q b - q a = Δ
 

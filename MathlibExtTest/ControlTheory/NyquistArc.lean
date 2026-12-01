@@ -46,4 +46,19 @@ example : (2 : ℂ) ∈ indentedInterior {Complex.I} 3 1 := by
     norm_num [Complex.normSq_apply, Complex.sub_re, Complex.sub_im]
   nlinarith [norm_nonneg ((2 : ℂ) - Complex.I)]
 
+-- An empty reversed interval cannot give a vacuous argument change for a zero function.
+example : ¬ IsArgumentChange (fun _ => (0 : ℂ)) 1 0 7 := by
+  intro h
+  exact (by norm_num : ¬ (1 : ℝ) ≤ 0) h.1
+
+-- A nonvanishing singleton has change zero, and cannot have a nonzero change.
+example : IsArgumentChange (fun _ => (1 : ℂ)) 2 2 0 := by
+  refine ⟨le_rfl, fun _ => 0, continuous_const.continuousOn, ?_, by simp⟩
+  intro t ht
+  simp
+
+example : ¬ IsArgumentChange (fun _ => (1 : ℂ)) 2 2 1 := by
+  rintro ⟨_, q, _, _, h⟩
+  simp at h
+
 end ControlTheory.NyquistArc
