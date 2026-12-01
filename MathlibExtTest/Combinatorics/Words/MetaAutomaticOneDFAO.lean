@@ -9,44 +9,45 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Words.MetaAutomaticOneDFAO
-import MathlibExt.Combinatorics.Words.MetaAutomaticOneInitialValues
 
 namespace MetaMathlibExt
 
 private def testStep (q d : ℕ) : ℕ :=
   ([[0, 1, 1, 2], [1, 2, 3, 0], [2, 3, 0, 1], [3, 0, 2, 3]].getD q []).getD d 0
 
-private theorem value_two : metaAutomaticOne 2 = true := by
-  obtain ⟨h0, h1⟩ := metaAutomaticOne_initial_values
-  simpa [h0, h1] using (metaAutomaticOne_rec 0).2.2.1
-
-private theorem value_six : metaAutomaticOne 6 = true := by
-  simpa [metaAutomaticOne_initial_values.2, value_two] using (metaAutomaticOne_rec 1).2.2.1
-
--- Check the MSD table against the independent recurrence, exercising all four states.
+-- The defining recurrence with initial values 0 and 1 gives these outputs.
+-- The words visit all four states and distinguish the two digit orders.
 example :
     [0, 1, 2, 3, 6, 7, 14, 25].map (fun n =>
       decide (((Nat.digits 4 n).reverse.foldl testStep 0) % 2 = 1)) =
-    [0, 1, 2, 3, 6, 7, 14, 25].map metaAutomaticOne := by
-  obtain ⟨h0, h1⟩ := metaAutomaticOne_initial_values
+    [false, true, true, false, true, false, false, false] := by decide
+
+-- Check the table against the sequence using only its public balance and recurrence theorems.
+example :
+    [2, 3, 8, 9, 13].map (fun n =>
+      decide (((Nat.digits 4 n).reverse.foldl testStep 0) % 2 = 1)) =
+    [2, 3, 8, 9, 13].map metaAutomaticOne := by
+  have h2 : metaAutomaticOne 2 = true := by
+    have h := metaAutomaticOne_balanced 0
+    have r := (metaAutomaticOne_rec 0).2.2.1
+    cases h0 : metaAutomaticOne 0 <;> cases h1 : metaAutomaticOne 1 <;> simp_all
   have h3 : metaAutomaticOne 3 = false := by
-    simpa [h0, h1] using (metaAutomaticOne_rec 0).2.2.2
-  have h7 : metaAutomaticOne 7 = false := by
-    simpa [h1, value_two] using (metaAutomaticOne_rec 1).2.2.2
-  have h14 : metaAutomaticOne 14 = false := by
-    simpa [h3, h7] using (metaAutomaticOne_rec 3).2.2.1
-  have h25 : metaAutomaticOne 25 = false := by
-    simpa [value_six] using (metaAutomaticOne_rec 6).2.1 (by decide)
-  simp only [List.map_cons, List.map_nil, h0, h1, value_two, h3, value_six, h7, h14, h25]
+    have h := (metaAutomaticOne_rec 0).2.2.2
+    rw [← (metaAutomaticOne_rec 0).2.2.1] at h
+    simpa [h2] using h
+  have h8 : metaAutomaticOne 8 = true := ((metaAutomaticOne_rec 2).1 (by decide)).trans h2
+  have h9 : metaAutomaticOne 9 = false := by
+    simpa [h2] using (metaAutomaticOne_rec 2).2.1 (by decide)
+  have h13 : metaAutomaticOne 13 = true := by
+    simpa [h3] using (metaAutomaticOne_rec 3).2.1 (by decide)
+  simp only [List.map_cons, List.map_nil, h2, h3, h8, h9, h13]
   decide
 
--- The LSD words for zero and six still give the correct outputs when padded with high zeros.
+-- The LSD words for zero and six give the recurrence's values even with high zero padding.
 example :
     ([[], [0, 0], [2, 1], [2, 1, 0, 0]] : List (List ℕ)).map (fun ds =>
       decide (ds.foldr (fun d q => testStep q d) 0 % 2 = 1)) =
-    [metaAutomaticOne 0, metaAutomaticOne 0, metaAutomaticOne 6, metaAutomaticOne 6] := by
-  rw [metaAutomaticOne_initial_values.1, value_six]
-  decide
+    [false, false, true, true] := by decide
 
 example : IsKAutomaticSequence 4 metaAutomaticOne := metaAutomaticOne_dfao.1
 
