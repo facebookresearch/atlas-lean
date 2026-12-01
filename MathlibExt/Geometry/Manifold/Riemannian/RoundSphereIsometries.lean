@@ -28,6 +28,10 @@ generally the orthogonal group acts transitively on orthonormal frames.
 * `LinearIsometryEquiv.isIsometryDiffeomorph_sphereDiffeomorph` and
   `LinearIsometryEquiv.sphereDiffeomorph_mem_isometryGroup`: this diffeomorphism is an isometry
   of the round metric, i.e. an element of `Manifold.isometryGroup roundSphereMetric`.
+* `LinearIsometryEquiv.sphereDiffeomorphHom n` and `LinearIsometryEquiv.sphereIsometryHom n`: the
+  restriction is a group homomorphism into the self-diffeomorphisms of the sphere, and into its
+  isometry group (`LinearIsometryEquiv.sphereDiffeomorph_one`,
+  `LinearIsometryEquiv.sphereDiffeomorph_mul`); this is the action of the orthogonal group.
 * `exists_sphereDiffeomorph_frame`: for points `p` and `q` of the sphere and orthonormal frames
   `b` of the tangent space at `p` and `b'` of the tangent space at `q`, for the round metric, some
   linear isometry `A` of `E` satisfies `A p = q` and sends `b` to `b'` by the differential of
@@ -119,6 +123,47 @@ round metric. -/
 theorem sphereDiffeomorph_mem_isometryGroup (A : E ≃ₗᵢ[ℝ] E) :
     A.sphereDiffeomorph n ∈ Manifold.isometryGroup (roundSphereMetric (E := E) (n := n)) :=
   (Manifold.mem_isometryGroup _ _).2 A.isIsometryDiffeomorph_sphereDiffeomorph
+
+variable (n) in
+/-- The restriction to the unit sphere of `E`, where `finrank ℝ E = n + 1`, as a group
+homomorphism from the linear isometries of `E` to the self-diffeomorphisms of the sphere:
+`(A * B).sphereDiffeomorph n = A.sphereDiffeomorph n * B.sphereDiffeomorph n`, with `A * B` the
+composite `p ↦ A (B p)`. -/
+def sphereDiffeomorphHom : (E ≃ₗᵢ[ℝ] E) →* (sphere (0 : E) 1 ≃ₘ^∞⟮𝓡 n, 𝓡 n⟯ sphere (0 : E) 1) where
+  toFun A := A.sphereDiffeomorph n
+  map_one' := Diffeomorph.ext fun _ ↦ rfl
+  map_mul' _ _ := Diffeomorph.ext fun _ ↦ rfl
+
+@[simp]
+theorem sphereDiffeomorphHom_apply (A : E ≃ₗᵢ[ℝ] E) :
+    sphereDiffeomorphHom n A = A.sphereDiffeomorph n :=
+  rfl
+
+/-- The restriction of the identity to the unit sphere is the identity. -/
+@[simp]
+theorem sphereDiffeomorph_one : (1 : E ≃ₗᵢ[ℝ] E).sphereDiffeomorph n = 1 :=
+  (sphereDiffeomorphHom n).map_one
+
+/-- The restriction of the composite `A * B` (first `B`, then `A`) to the unit sphere is the
+composite of the restrictions, in the same order. -/
+@[simp]
+theorem sphereDiffeomorph_mul (A B : E ≃ₗᵢ[ℝ] E) :
+    (A * B).sphereDiffeomorph n = A.sphereDiffeomorph n * B.sphereDiffeomorph n :=
+  (sphereDiffeomorphHom n).map_mul A B
+
+variable (n) in
+/-- The action of the orthogonal group of `E` on the round sphere by isometries, where
+`finrank ℝ E = n + 1`: restriction to the unit sphere, as a group homomorphism from the linear
+isometries of `E` to the isometry group of the round metric. -/
+def sphereIsometryHom :
+    (E ≃ₗᵢ[ℝ] E) →* Manifold.isometryGroup (roundSphereMetric (E := E) (n := n)) :=
+  (sphereDiffeomorphHom n).codRestrict _ sphereDiffeomorph_mem_isometryGroup
+
+@[simp]
+theorem coe_sphereIsometryHom_apply (A : E ≃ₗᵢ[ℝ] E) :
+    (sphereIsometryHom n A : sphere (0 : E) 1 ≃ₘ^∞⟮𝓡 n, 𝓡 n⟯ sphere (0 : E) 1) =
+      A.sphereDiffeomorph n :=
+  rfl
 
 end LinearIsometryEquiv
 
