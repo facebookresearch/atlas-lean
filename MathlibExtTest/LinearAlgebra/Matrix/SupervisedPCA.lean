@@ -115,10 +115,10 @@ private theorem asymmetric_feature : ¬ (featureMatrix data asymmetric).IsHermit
 
 private theorem empty_sample (K L : Matrix (Fin 0) (Fin 0) ℝ) : hsic K L = 0 := by simp [hsic, trace]
 private theorem one_sample (K L : Matrix (Fin 1) (Fin 1) ℝ) : hsic K L = 0 := by simp [hsic]
-private theorem centering_one : centering 1 = 0 := by
+private theorem centering_one : Matrix.SupervisedPCA.centering 1 = 0 := by
   ext i j
   fin_cases i; fin_cases j
-  norm_num [centering, vecMulVec_apply]
+  norm_num [Matrix.SupervisedPCA.centering, Matrix.centering]
 
 private theorem no_components {p : ℕ} (Q : Matrix (Fin p) (Fin p) ℝ) (U : Matrix (Fin p) (Fin 0) ℝ) :
     Uᵀ * U = 1 ∧ (Uᵀ * Q * U).trace = 0 := ⟨Subsingleton.elim _ _, by simp [trace]⟩
