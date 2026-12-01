@@ -10,7 +10,7 @@ with $\alpha, \beta, \gamma, c > 0$ and $b \in \mathbb{R}$. The functions are $2
 
 Assume identical POs, $\omega_i = \omega$. In phase differences $\phi_i = \theta_i - \theta_0$ the system has the equilibria $P_k = (\Phi_k, \omega, \Psi_k)$, $k = 0, \dots, n$, where $\Phi_k$ has $k$ entries $0$ and $n - k$ entries $\pi$, and $\Psi_k$ has the corresponding $k$ entries $c + \gamma$ and $n - k$ entries $c$ (with $\binom{n}{k}$ copies of each by permutation symmetry). $P_n$ is full in-phase synchronization; $P_1$ is a winner-take-all (WTA) state in which exactly one PO is in phase with the CO at amplitude $c + \gamma$ and all others are in antiphase at amplitude $c$.
 
-**Theorem.** For identical POs, either $P_n$ is the stable equilibrium ($b > 0$), or the $n$ WTA points $P_1$ are stable while the no-winner point $P_0$ is stable along $2n$ directions and neutral along one ($b < 0$); every $P_k$ with $2 \le k \le n - 1$ is a saddle whenever $b \ne 0$. Precisely, for $n \ge 2$,
+**Theorem.** For identical POs, the system can have either the stable equilibrium $P_n$ ($b > 0$), or $n$ stable WTA points $P_1$ while the no-winner point $P_0$ is stable along $2n$ directions and neutral along one ($b < 0$); every $P_k$ with $2 \le k \le n - 1$ is a saddle whenever $b \ne 0$. Precisely, for $n \ge 2$,
 
 - $P_n$ is stable if $b > 0$, $(c+\gamma) f'(0) + b\,g'(0) > 0$ and $\alpha (c+\gamma) f'(0) > 0$;
 - $P_1$ is stable if $b < 0$, $(c+\gamma) f'(0) + n\,b\,g'(0) > 0$ and $\alpha (c+\gamma) f'(0) > 0$.
