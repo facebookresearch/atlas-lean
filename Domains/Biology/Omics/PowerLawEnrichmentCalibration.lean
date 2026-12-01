@@ -9,9 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Normed.Lp.PiLp
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Data.Matrix.Mul
 import Mathlib.Topology.Instances.Matrix
 
 /-!
