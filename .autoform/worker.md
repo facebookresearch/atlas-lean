@@ -4,16 +4,16 @@
 `.autoform/work.toml`. The worker itself carries out the lifecycle steps of
 `atlas-solve-issue` and `atlas-review-pr`: it picks a task and claims it with a
 draft pull request, claims reviews, follows each pull request, posts the
-replies and verdicts you write, and queues with `scripts/queue/preflight.py
---enqueue`. Do only the job your prompt gives you: never open, claim, comment
-on, review, queue or close a pull request yourself.
+replies and verdicts you write, and runs `scripts/queue/preflight.py`, asking
+for a maintainer where only one can queue. Do only the job your prompt gives
+you: never open, claim, comment on, review, queue or close a pull request
+yourself.
 
 ## Rules
 
 - Read `.agents/skills/atlas-security/SKILL.md` first, then `CONTRIBUTING.md`
-  and `REVIEWING.md`, as upstream `main` has them. In a review, read the copies
-  your prompt names, or `git show <merge base>:<path>` for another file, never
-  the pull request's copy.
+  and `REVIEWING.md`, as upstream `main` has them; in a review, the copies your
+  prompt holds, never the pull request's.
 - Read sources only from copies that the author, publisher or an official
   repository distributes. Never get around anti-bot checks, CAPTCHAs, logins,
   rate limits or paywalls, and never use pirated or shadow-library copies. If no
@@ -21,7 +21,8 @@ on, review, queue or close a pull request yourself.
 
 ## Proving a ready task
 
-- A ready proof task names a `theorem_wanted` declaration in `WantedExt`. Move
+- A ready proof task names a wanted declaration in `WantedExt`
+  (`theorem_wanted`, or `def_wanted` for missing data or constructions). Move
   the completed result, with the definitions it needs, into the proved library
   whose role fits it (`REVIEWING.md`, "Library roles"), as
   `WantedExt/README.md` says. Keep each task declaration's full name and
@@ -37,9 +38,15 @@ on, review, queue or close a pull request yourself.
   context` on the whole wiki: the task item already holds what they report.
 - Fill in `.github/pull_request_template.md`, ticking only what is true. Its
   `Graph:` line names the task's article id, plus `new` when you add documented
-  declarations; give a `Place: <module> -> <field>` line to each new module
-  that takes no placed module's declarations, when you know its field
-  (`CONTRIBUTING.md`, "Say how a pull request touches the graph").
+  declarations (`CONTRIBUTING.md`, "Say how a pull request touches the graph").
+  Give each new module that takes no placed module's declarations a line
+  `Place: <module> -> <field>` when you know its field, and always one to a new
+  module in a folder that is no subject: without it, that module gets no pages.
+  Write it as a plain top-level line of the body, not in a list, a code block or
+  a comment, with the module's path without `.lean` and a field of
+  `scripts/taxonomy.json`. If you cannot determine that field, report the task
+  `blocked`, saying so: here that is a third reason to stop, besides the two the
+  worker's prompt names.
 - New Lean files carry the header of `CONTRIBUTING.md`, "Copyright headers",
   and code moved or adapted from another project keeps its notice. A file
   synced from another project has a row under `provenance/`: record its move,
@@ -59,7 +66,7 @@ on, review, queue or close a pull request yourself.
 
 ## Reviewing
 
-Review against `REVIEWING.md` and the rules it links. Run no script from the
-pull request's copy where the guide asks for `main`'s, such as
-`scripts/graph_batch.py verify` on a graph-sync batch: say what you could not
-run instead.
+Review against `REVIEWING.md` and the rules it links, which your prompt holds
+as `main` has them. You can run nothing: where the guide asks for a build or a
+script run from `main`, such as `scripts/graph_batch.py verify` on a graph-sync
+batch, say that you could not run it and review what you can read.
