@@ -153,8 +153,8 @@ theorem commute_lambdaIntegralHeckeT (hε : ∀ d, ε d ∈ O) (hT : IsHeckeFami
   rw [e1, e2]
   exact heckeSeq_comm hp.pos hp'.pos ((Nat.coprime_primes hp hp').mpr hpp) _ _ _ n
 
-/-- The Hecke operator `T_p` on the forms of type `(k, ε)`, `p ∤ N` prime: main's `heckeTGamma1`,
-which is `ℂ`-linear there because its `q`-coefficients (1.6.1) are. -/
+/-- The Hecke operator `T_p` on the forms of type `(k, ε)`, `p ∤ N` prime:
+`ModularForm.heckeTGamma1`, which is `ℂ`-linear there because its `q`-coefficients (1.6.1) are. -/
 noncomputable def heckeTypeOp [NeZero N] (ε : DirichletCharacter ℂ N) {p : ℕ} (hp : p.Prime)
     (hpN : ¬p ∣ N) :
     ModularForm.typeSubmodule N (k : ℤ) ε →ₗ[ℂ] ModularForm.typeSubmodule N (k : ℤ) ε where
@@ -191,7 +191,8 @@ noncomputable def heckeFamily [NeZero N] (ε : DirichletCharacter ℂ N) (p : �
         (Submodule.exists_isCompl (ModularForm.typeSubmodule N (k : ℤ) ε)).choose_spec
   else 0
 
--- The Hecke family built from main's `heckeTGamma1` satisfies `IsHeckeFamily` in weight `k ≥ 1`.
+-- The Hecke family built from `ModularForm.heckeTGamma1` satisfies `IsHeckeFamily` in weight
+-- `k ≥ 1`.
 theorem isHeckeFamily_heckeFamily [NeZero N] (hk : 1 ≤ k) (ε : DirichletCharacter ℂ N) :
     IsHeckeFamily ε (heckeFamily N k ε) := by
   intro p hp hpN f hf
