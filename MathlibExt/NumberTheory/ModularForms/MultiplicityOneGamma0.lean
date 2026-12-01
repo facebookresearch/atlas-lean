@@ -111,7 +111,7 @@ theorem IsGamma0Newform.eq_smul_of_mem_newSubmoduleGamma0 [NeZero N]
   have hold : h ∈ oldSubmoduleGamma0 N 2 :=
     iSup_range_rescaleLin_prime_le_oldSubmoduleGamma0
       (mem_iSup_range_rescaleLin_of_qCoeff_eq_zero (qCoeff_eq_zero_of_coprime _ hTh h1))
-  exact sub_eq_zero.1 (eq_zero_of_mem_oldSubmoduleGamma0 hold hnew)
+  exact sub_eq_zero.1 (eq_zero_of_mem_oldSubmoduleGamma0_of_mem_newSubmoduleGamma0 hold hnew)
 
 end CuspForm
 

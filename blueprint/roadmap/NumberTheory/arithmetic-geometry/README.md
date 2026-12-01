@@ -14,6 +14,7 @@ Rational points of varieties over number fields: torsion and rank of elliptic cu
 - [Mordell–Weil rank of an elliptic curve](mordell-weil-rank-of-an-elliptic-curve.md)
 - [Heegner points on $X_0(N)$](heegner-points-on-x0-n/README.md)
 - [Gross–Zagier formula for the Heegner point](gross-zagier-formula.md)
+- [Gross–Zagier: a weight-two newform whose $L$-function vanishes to order three](gross-zagier-triple-zero-twist-37.md)
 - [Gross–Zagier–Zhang formula: when the Heegner point has infinite order](gross-zagier-zhang-formula.md)
 - [Complex conjugation and the trace of the Heegner point](complex-conjugation-and-the-trace/README.md)
 - [Kolyvagin's descent](kolyvagin-descent/README.md)
