@@ -14,6 +14,9 @@ automata as continuous shift-commuting maps are in
 - [Cellular automata on groups](group-foundations/README.md): configurations, finite patterns, local rules,
   the Curtis–Hedlund–Lyndon theorem, reversibility, and finite witnesses of information loss.
 
+- [The amenable Garden-of-Eden theorem](amenable-garden-of-eden/README.md): Følner sequences, pattern entropy,
+  the counting proof of surjectivity iff pre-injectivity, and surjunctivity.
+
 The group conventions specialize to the lattice model below.
 
 ## Lattice automata and computation
