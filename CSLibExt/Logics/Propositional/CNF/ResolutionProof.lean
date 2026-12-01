@@ -997,7 +997,7 @@ private theorem ResolutionProof.subWidth_resolve (p : ResolutionProof) (i : Nat)
   simp only [hp, dite_eq_left (⟨hj, hk⟩ : j < i ∧ k < i)]
 
 /-- Every position of a checked proof has a tree derivation of its stored
-clause, with matching node count and occurrence width. -/
+clause, with node count `p.subSize i` and occurrence width `p.subWidth i`. -/
 theorem ResolutionProof.exists_treeDerivation_at {F : CNF} {p : ResolutionProof}
     {C : CNFClause} (hcheck : ResolutionProof.check F p C = true) (i : Nat)
     (hi : i < p.size) :
@@ -1154,7 +1154,8 @@ private theorem ResolutionProof.subSize_eq_one_add_sum {F : CNF}
           rw [ResolutionProof.subSize_resolve p i x j k c hp hj hk]
           omega
 
-/-- In a checked tree-like proof, the root subtree spans every step. -/
+/-- In a checked tree-like proof, the subtree node count at the last position,
+`p.subSize (p.size - 1)`, equals the number of steps `p.size`. -/
 theorem ResolutionProof.subSize_last {F : CNF} {p : ResolutionProof}
     {C : CNFClause} (hcheck : ResolutionProof.check F p C = true)
     (htree : p.TreeLike) : p.subSize (p.size - 1) = p.size := by
