@@ -71,7 +71,7 @@ example : ∃ p : Fin 1 → ℝ, tinyMarket.SatisfiesEquilibriumConditions p ![!
 
 /-- In the one-good market the equilibrium price from the marginal rates is `4`: every buyer's
 rate is `4`, so the rate bounds pin the price, and the good is fully sold. -/
-example : ∃ p : Fin 1 → ℝ, p = fun _ => (4 : ℝ) ∧
+example : ∃ p : Fin 1 → ℝ, p = (fun _ => (4 : ℝ)) ∧
     (∀ i j, tinyMarket.budget i * tinyMarket.utility i j /
       (tinyMarket.utility i ⬝ᵥ (![![1 / 4], ![3 / 4]] : Fin 2 → Fin 1 → ℝ) i) ≤ p j) ∧
     (∀ j, ∑ i, (![![1 / 4], ![3 / 4]] : Fin 2 → Fin 1 → ℝ) i j = 1) := by
