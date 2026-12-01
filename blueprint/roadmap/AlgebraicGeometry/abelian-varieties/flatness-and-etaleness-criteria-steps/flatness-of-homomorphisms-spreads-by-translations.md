@@ -34,7 +34,11 @@ finite type over a field, from the affine Noetherian case,
 the translations of a group scheme over a field by its points, and their compatibility with a
 homomorphism; and the
 [density of rational points over an algebraically closed field](../../schemes-and-morphisms/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md)
-in the closed subsets of a scheme locally of finite type.
+in the closed subsets of a scheme locally of finite type. It also cites a source that states this
+page's form, a homomorphism flat at one point is flat, at a fixed locator: none has been read. D.
+Robert's Proposition B.1.4, third item (p. 86), states a different form (for $G'$ reduced, $f$ is
+faithfully flat if and only if it is surjective, and flat if and only if $f(G^\circ) = G'^\circ$),
+and its proof (p. 87) argues "by generic flatness and transitivity", not by translations.
 
 ## Sources
 
