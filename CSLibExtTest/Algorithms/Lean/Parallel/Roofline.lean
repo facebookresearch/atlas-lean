@@ -13,7 +13,21 @@ import Mathlib.Tactic.NormNum
 
 open Cslib.Algorithms.Lean.Parallel
 
--- Two operations in one byte give intensity 2, below the ridge at 4. The bandwidth roof is 6.
+-- Compute the minimum directly, without invoking either regime theorem. The intensities
+-- 2, 4, and 5 are below, at, and above the ridge 12 / 3, respectively.
+example : rooflineModel 12 3 (by norm_num) (by norm_num) (2 / 1) (by norm_num) = 6 := by
+  rw [rooflineModel_eq_min]
+  norm_num [min_def]
+
+example : rooflineModel 12 3 (by norm_num) (by norm_num) (8 / 2) (by norm_num) = 12 := by
+  rw [rooflineModel_eq_min]
+  norm_num [min_def]
+
+example : rooflineModel 12 3 (by norm_num) (by norm_num) (10 / 2) (by norm_num) = 12 := by
+  rw [rooflineModel_eq_min]
+  norm_num [min_def]
+
+-- Regime clients. Two operations in one byte fall below the ridge, with bandwidth roof 6.
 example : rooflineModel 12 3 (by norm_num) (by norm_num) (2 / 1) (by norm_num) = 6 := by
   have intensity_eq : (2 : ℝ) / 1 = 2 := by norm_num
   have below : (2 : ℝ) / 1 < 12 / 3 := by norm_num
