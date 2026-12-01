@@ -17,6 +17,7 @@ public import MathlibExt.Combinatorics.Additive.WeightedDavenportPrimePow
 public import MathlibExt.Combinatorics.Additive.WeightedDavenportZModProdSelf
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 public import MathlibExt.Combinatorics.Additive.WeightedDavenportPrimePowConst
+public import MathlibExt.Combinatorics.Additive.WeightedDavenportPrimeAvoiding
 
 namespace MetaMathlibExt
 
@@ -35,20 +36,6 @@ public theorem_wanted weightedDavenport_zmod_arithmeticProgression (n a : ℕ) (
     weightedDavenport ((Finset.range (n ⌈/⌉ 2)).image (fun i => (a + i) % n)) (ZMod n) =
       ((2 : ℕ) : ℕ∞)
 
-/-- **Weighted Davenport constant of $\mathbb{Z}/n\mathbb{Z}$ for the weights prime to $p$.** Let
-$n$ be a positive integer, $p$ a prime dividing $n$ and $k = v_p(n)$ the exponent of $p$ in $n$.
-For the weight set $A = \{a \in \{1, \dots, n - 1\} : p \nmid a\}$, the $A$-weighted Davenport
-constant of $\mathbb{Z}/n\mathbb{Z}$ is $D_A(\mathbb{Z}/n\mathbb{Z}) = k + 1$.
-
-This is Xia's theorem. Without the hypothesis $p \mid n$ the formula fails: for $n = 10$ and
-$p = 3$ one has $v_3(10) = 0$ but $D_A(\mathbb{Z}/10\mathbb{Z}) = 2$.
-
-Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
-Constants*, INTEGERS 26 (2026), Article A89, Theorem 2 (`integers-2026-A89-thm-2`). -/
-public theorem_wanted weightedDavenport_zmod_not_dvd_prime (n p : ℕ) (hp : p.Prime)
-    (hpn : p ∣ n) (hn : 0 < n) :
-    weightedDavenport ((Finset.Icc 1 (n - 1)).filter (fun a => ¬ p ∣ a)) (ZMod n) =
-      ((padicValNat p n + 1 : ℕ) : ℕ∞)
 
 /-- **Olson's theorem for groups of rank at most two.** For positive integers $h$ and $k$ with
 $h \mid k$, the Davenport constant $D(G) = D_{\{1\}}(G)$ of
