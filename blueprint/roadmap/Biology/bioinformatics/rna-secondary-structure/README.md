@@ -16,6 +16,7 @@ Dynamic programming over RNA secondary structures: Nussinov base-pair maximizati
 - [Order of saturated RNA secondary structures](order-of-saturated-rna-secondary-structures/README.md)
 - [Penner–Waterman poset of $k$-noncrossing RNA structures](penner-waterman-poset-of-k-noncrossing-rna-structures/README.md)
 - [Symmetric arc diagrams of RNA structures](symmetric-arc-diagrams-of-rna-structures/README.md)
+- [RNA and protein structure combinatorics](rna-and-protein-structure-combinatorics/README.md)
 - [Affix-array search for RNA sequence-structure patterns](affix-array-search-for-rna-sequence-structure-patterns/README.md)
 - [Algebraic dynamic programming](algebraic-dynamic-programming/README.md)
 - [Algebraic trees for pseudoknotted RNA structures](algebraic-trees-for-pseudoknotted-rna-structures/README.md)
