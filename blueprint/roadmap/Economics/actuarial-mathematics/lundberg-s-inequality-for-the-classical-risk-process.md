@@ -8,7 +8,7 @@ With this convention $U_{S_n} = u + c S_n - \sum_{i=1}^{n} X_i$ includes the $n$
 
 ## Depends on
 
-- [Existence and uniqueness of the adjustment coefficient](existence-and-uniqueness-of-the-adjustment-coefficient.md): the exponent $R$.
+- [Existence and uniqueness of the adjustment coefficient](the-adjustment-coefficient/existence-and-uniqueness-of-the-adjustment-coefficient.md): the exponent $R$.
 - [Exponential interarrivals give a Poisson process](../../Probability/point-processes/poisson-processes/is-poisson-process-count.md): the arrival construction and counting convention used here.
 
 ## Expansion
