@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.RiordanArraySum
 public import MathlibExt.Combinatorics.Enumerative.SprugnoliBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingColumn
 public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingSquare
+public import MathlibExt.Combinatorics.Enumerative.TrinomialAlternatingWeightedDiagonal
 public import MathlibExt.Combinatorics.Enumerative.TrinomialBinomialTransform
 public import MathlibExt.Combinatorics.Enumerative.TrinomialBinet
 public import MathlibExt.Combinatorics.Enumerative.TrinomialConvolution
@@ -126,28 +127,6 @@ public theorem_wanted sum_trinomialCoefficient_arith_prog_alternating (n x b : �
         Real.cos (Real.pi * ((n : ℝ) - x) * (1 + 2 * j) / b) *
           (1 + 2 * Real.cos (Real.pi * (2 * j + 1) / b)) ^ n
 
-/-- **Sums of squares and products of trinomial coefficients with even index.** Write
-$\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$. For
-every $n \in \mathbb{N}$ let $c_n = \binom{n}{n/2}_2$ if $n$ is even and $c_n = 0$ if $n$ is odd.
-Then
-$$\sum_{k=0}^{n} \binom{n}{2k}_2^2 = \frac{1}{2}\binom{2n}{2n}_2 + \frac{1}{2}\binom{n}{n}_2$$
-and
-$$\sum_{k=0}^{\lfloor n/2 \rfloor} \binom{n}{n-2k}_2 \binom{n}{2k}_2 =
-\frac{1}{2}\binom{2n}{n}_2 + \frac{1}{2} c_n.$$
-
-For odd $n$ the paper's $\binom{n}{n/2}_2$ is read as $0$: the floor reading fails, e.g. at
-$n = 1$ the left side is $1$ while $\frac{1}{2}\binom{2}{1}_2 + \frac{1}{2}\binom{1}{0}_2 = 3/2$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 26 (`jis-2025-25.3.5-thm-26`). -/
-public theorem_wanted sum_trinomialCoefficient_even_sq (n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1), (trinomialCoefficient n (2 * k) : ℚ) ^ 2 =
-        (trinomialCoefficient (2 * n) (2 * n) : ℚ) / 2 + (trinomialCoefficient n n : ℚ) / 2 ∧
-      ∑ k ∈ Finset.range (n / 2 + 1),
-          (trinomialCoefficient n (n - 2 * k) : ℚ) * trinomialCoefficient n (2 * k) =
-        (trinomialCoefficient (2 * n) n : ℚ) / 2 +
-          (if Even n then (trinomialCoefficient n (n / 2) : ℚ) else 0) / 2
-
 /-- **Weighted diagonal sums of trinomial coefficients by coefficient extraction.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$,
 $[t^m]\,g$ for the coefficient of $t^m$ in a power series $g$, and $f_k = [t^k]\,f$. For every
@@ -164,19 +143,6 @@ public theorem_wanted sum_trinomialCoefficient_diagonal_weighted (n : ℕ) (hn :
         (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * coeff k f =
       coeff (2 * n) ((1 - X + X ^ 2) ^ (n - 1) * (3 - 4 * X + 2 * X ^ 2) * (1 - X)⁻¹ *
         f.subst (X ^ 3 * ((1 - X + X ^ 2) * (1 - X))⁻¹))
-
-/-- **Alternating weighted diagonal sum of trinomial coefficients.** Write $\binom{n}{k}_2$ for
-the trinomial coefficient, the coefficient of $t^k$ in $(1+t+t^2)^n$. For every integer $n > 0$
-let $S_n = \sum_{k=0}^{\lfloor 2n/3 \rfloor} \binom{n-k}{k}_2 \frac{n}{n-k} (-1)^k$, a rational
-number. Then $S_n = 1$ if $n \equiv 1$ or $n \equiv 3 \pmod 4$, $S_n = -1$ if
-$n \equiv 2 \pmod 4$, and $S_n = 3$ if $n \equiv 0 \pmod 4$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Corollary 35 (`jis-2025-25.3.5-cor-35`). -/
-public theorem_wanted sum_trinomialCoefficient_diagonal_alternating (n : ℕ) (hn : 0 < n) :
-    let S := ∑ k ∈ Finset.range (2 * n / 3 + 1),
-      (trinomialCoefficient (n - k) k : ℚ) * n / (n - k : ℕ) * (-1) ^ k
-    (n % 4 = 1 ∨ n % 4 = 3 → S = 1) ∧ (n % 4 = 2 → S = -1) ∧ (n % 4 = 0 → S = 3)
 
 /-- **Trinomial coefficients along lines from a square-root series.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$, and

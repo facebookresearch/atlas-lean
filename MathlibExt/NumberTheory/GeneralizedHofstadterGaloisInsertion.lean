@@ -39,6 +39,9 @@ clause (c), the evaluation is at $F_k^j(n)$, not at $F_{k'}^{j'}(n)$.
   `Cor_3_2` and `Fkj_Lkj`, https://github.com/letouzey/hofstadter_g/blob/main/Article1.v.
 * The same Rocq formalization, `Prop_7_1` and `Prop_7_1_a` through `Prop_7_1_d`,
   <https://github.com/letouzey/hofstadter_g/blob/de2bc29a0b3a7dc1f57baf1131353856ee74ddf7/Article1.v>.
+* In Letouzey, Li, and Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H,
+  and Beyond*, Theorem 7.4 (p. 20) follows by applying Proposition 7.1 (p. 18) to the
+  comparison of the iterates of $L_k$ in Corollary 7.3 (p. 20).
 -/
 
 namespace MetaMathlibExt
@@ -158,6 +161,18 @@ theorem hofL_iterate_le_iff_hofstadterF_iterate_le {k k' : ℕ} (hk : 1 ≤ k)
   refine ⟨⟨fun h n => hcomp n (h _), fun h n => (hle n).2 (h _)⟩,
     fun n => ⟨hle n, hlt n, hcomp n, ?_⟩⟩
   exact fun h => lt_of_not_ge (fun h' => (not_le_of_gt h) (hcomp n h'))
+
+/-- **Iterates of consecutive Hofstadter functions are ordered.** For every $k \ge 1$, $j \ge 0$
+and $n \ge 0$, $F_k^j(n) \le F_{k+1}^j(n)$, where $F_k$ is the generalized Hofstadter function and
+$F_k^j$ is its $j$-fold iterate.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Theorem 7.4 (p. 20) (`jis-2026-26.3.3-thm-22`). -/
+theorem hofstadterF_iterate_le_succ {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
+    (hofstadterF k)^[j] ≤ (hofstadterF (k + 1))^[j] :=
+  (hofL_iterate_le_iff_hofstadterF_iterate_le (hk.trans (Nat.le_succ k)) hk j j).1.mp
+    (hofL_iterate_succ_le hk j)
 
 end
 

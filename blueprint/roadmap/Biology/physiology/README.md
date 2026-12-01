@@ -10,3 +10,14 @@ universal mathematical theorems.
 - [Circulation](circulation/README.md)
 - [Respiration and gas transport](respiration/README.md)
 - [Endocrine feedback](endocrine-feedback/README.md)
+
+## Further mathematical reading
+
+- [Ion-channel populations and electrical waves in tissue](cellular-and-cardiac-electrophysiology-reading-guide.md)
+- [From a pressure–flow law to a distributed vessel model](circulatory-and-microvascular-hemodynamics-reading-guide.md)
+- [Adaptation of an equilibrium versus compensation of a trajectory](endocrine-and-metabolic-homeostasis-reading-guide.md)
+- [Peristaltic flow and entrainment of electrical rhythms](gastrointestinal-physiology-reading-guide.md)
+- [From age-structured populations to delay and renewal equations](hematopoietic-and-cellular-homeostasis-reading-guide.md)
+- [Microstructural transport and macroscopic stress](muscle-and-tissue-biomechanics-reading-guide.md)
+- [Renal transport: forward balances and inverse spectral estimation](renal-and-epithelial-transport-reading-guide.md)
+- [Bulk ventilation versus flow heterogeneity](respiratory-physiology-reading-guide.md)
