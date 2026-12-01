@@ -26,29 +26,38 @@ Eq. 1), and the fraction of reads from allele 1, the B-allele frequency `BAF`, i
 fraction of a heterozygous germline variant present in `n₁` copies per cancer cell at that copy
 number (Carter et al. 2012, Eq. 11):
 
-* `2 ^ logR = copyRatio ρ ψ (n₁ + n₂) = (ρ (n₁ + n₂) + 2 (1 - ρ)) / (ρ ψ + 2 (1 - ρ))`;
-* `BAF = germlineAF ρ (n₁ + n₂) n₁ = (ρ n₁ + (1 - ρ)) / (ρ (n₁ + n₂) + 2 (1 - ρ))`.
+* `2 ^ logR = copyRatio ρ ψ (n₁ + n₂) = (ρ * (n₁ + n₂) + 2 * (1 - ρ)) / (ρ * ψ + 2 * (1 - ρ))`;
+* `BAF = germlineAF ρ (n₁ + n₂) n₁ = (ρ * n₁ + (1 - ρ)) / (ρ * (n₁ + n₂) + 2 * (1 - ρ))`.
+
+These are Eqs. 1 and 2 of ASCAT (Van Loo et al. 2010) with `γ = 1`, allele 1 as their B allele
+and `ψ` as their tumour ploidy `ψ_t`.
 
 LOHHLA (McGranahan et al. 2017, STAR Methods, Step 5) inverts these relations to estimate the
-copy numbers of the two homologous HLA alleles. With `D = 2 (1 - ρ) + ρ ψ`, multiplying them gives
-`BAF 2 ^ logR D = ρ n₁ + (1 - ρ)` and `(1 - BAF) 2 ^ logR D = ρ n₂ + (1 - ρ)`, which are linear
-in the copy numbers. In the archived full text of the source (PMC5720478) the exponent `logR`
-of the second equation sits on `BAF - 1`, as `2 (BAF - 1) ^ logR`; the equation stated here has
-`(BAF - 1) 2 ^ logR`, which is what inverting the model gives, as for allele 1.
+copy numbers of the two homologous HLA alleles. With `D = 2 * (1 - ρ) + ρ * ψ`, multiplying them
+gives `BAF * 2 ^ logR * D = ρ * n₁ + (1 - ρ)` and `(1 - BAF) * 2 ^ logR * D = ρ * n₂ + (1 - ρ)`,
+which are linear in the copy numbers, so that `n₁ = (ρ - 1 + BAF * 2 ^ logR * D) / ρ` and
+`n₂ = (ρ - 1 - (BAF - 1) * 2 ^ logR * D) / ρ`. In the archived full text of McGranahan et al.
+(PMC5720478) the second of these equations reads
+`n₂ = (ρ - 1 - 2 * (BAF - 1) ^ logR * (2 * (1 - ρ) + ρ * ψ)) / ρ`, with the exponent `logR` on
+`BAF - 1`. Inverting Eqs. 1 and 2 of Van Loo et al. (2010) gives `(BAF - 1) * 2 ^ logR` there,
+as it gives the `BAF * 2 ^ logR` of the source's equation for allele 1.
 
 ## Main results
 
 * `alleleCopyNumber_of_logR_baf`: for `0 < ρ ≤ 1` and `0 < ψ`, the total copy number
-  `ρ (n₁ + n₂) + 2 (1 - ρ)` is positive exactly when `ρ < 1` or `(n₁, n₂) ≠ (0, 0)`; on the
+  `ρ * (n₁ + n₂) + 2 * (1 - ρ)` is positive exactly when `ρ < 1` or `(n₁, n₂) ≠ (0, 0)`; on the
   pairs of natural numbers where it is positive, `(n₁, n₂) ↦ (logR, BAF)` is injective, and
-  `n₁ = (ρ - 1 + BAF 2 ^ logR D) / ρ`, `n₂ = (ρ - 1 - (BAF - 1) 2 ^ logR D) / ρ` and
-  `n₁ + n₂ = (2 ^ logR D - 2 (1 - ρ)) / ρ`.
+  `n₁ = (ρ - 1 + BAF * 2 ^ logR * D) / ρ`, `n₂ = (ρ - 1 - (BAF - 1) * 2 ^ logR * D) / ρ` (as
+  inverting Van Loo et al. 2010, Eqs. 1 and 2, gives it) and
+  `n₁ + n₂ = (2 ^ logR * D - 2 * (1 - ρ)) / ρ`.
 
 ## References
 
 * N. McGranahan et al., *Allele-specific HLA loss and immune escape in lung cancer evolution*,
   Cell 171 (2017), 1259–1271, STAR Methods, LOHHLA algorithm, Steps 4–5.
   <https://doi.org/10.1016/j.cell.2017.10.001>
+* P. Van Loo et al., *Allele-specific copy number analysis of tumors*, Proc. Natl. Acad. Sci.
+  USA 107 (2010), 16910–16915, Eqs. 1 and 2 (ASCAT). <https://doi.org/10.1073/pnas.1009843107>
 * S. L. Carter et al., *Absolute quantification of somatic DNA alterations in human cancer*,
   Nat. Biotechnol. 30 (2012), 413–421 (Eqs. 1, 11).
 -/
@@ -59,8 +68,8 @@ namespace Domains.Biology.CancerGenomics.AlleleSpecificCopyNumber
 
 open MathlibExt.Biology.CancerGenomics.Absolute
 
-/- The recovery formulas, for real copy numbers: `2 ^ logR D` is the total copy number
-`ρ (x₁ + x₂) + 2 (1 - ρ)`, and `BAF` times it is `ρ x₁ + (1 - ρ)`. -/
+/- The recovery formulas, for real copy numbers: `2 ^ logR * (2 * (1 - ρ) + ρ * ψ)` is the total
+copy number `ρ * (x₁ + x₂) + 2 * (1 - ρ)`, and `BAF` times it is `ρ * x₁ + (1 - ρ)`. -/
 private theorem copyNumber_eq_of_logR_baf {ρ ψ x₁ x₂ logR baf : ℝ} (hρ0 : 0 < ρ)
     (hD : 0 < mixCopy ρ ψ) (hT : 0 < mixCopy ρ (x₁ + x₂))
     (hR : (2 : ℝ) ^ logR = copyRatio ρ ψ (x₁ + x₂)) (hB : baf = germlineAF ρ (x₁ + x₂) x₁) :
@@ -83,17 +92,23 @@ private theorem copyNumber_eq_of_logR_baf {ρ ψ x₁ x₂ logR baf : ℝ} (hρ0
 `0 < ψ`, and let the cancer cells carry `n₁` copies of allele 1 and `n₂` copies of allele 2,
 natural numbers, at a site where the diploid normal cells are heterozygous. Then:
 
-* the total copy number `mixCopy ρ (n₁ + n₂) = ρ (n₁ + n₂) + 2 (1 - ρ)` is positive exactly when
-  `ρ < 1` or `n₁` and `n₂` are not both `0`;
+* the total copy number `mixCopy ρ (n₁ + n₂) = ρ * (n₁ + n₂) + 2 * (1 - ρ)` is positive exactly
+  when `ρ < 1` or `n₁` and `n₂` are not both `0`;
 * on the pairs `(n₁, n₂)` where it is positive, the map `(n₁, n₂) ↦ (logR, BAF)`, that is
   `(n₁, n₂) ↦ (Real.logb 2 (copyRatio ρ ψ (n₁ + n₂)), germlineAF ρ (n₁ + n₂) n₁)`, is injective,
-  where `copyRatio ρ ψ (n₁ + n₂) = (ρ (n₁ + n₂) + 2 (1 - ρ)) / (ρ ψ + 2 (1 - ρ))` and
-  `germlineAF ρ (n₁ + n₂) n₁ = ((1 - ρ) + ρ n₁) / (ρ (n₁ + n₂) + 2 (1 - ρ))`;
+  where `copyRatio ρ ψ (n₁ + n₂) = (ρ * (n₁ + n₂) + 2 * (1 - ρ)) / (ρ * ψ + 2 * (1 - ρ))` and
+  `germlineAF ρ (n₁ + n₂) n₁ = ((1 - ρ) + ρ * n₁) / (ρ * (n₁ + n₂) + 2 * (1 - ρ))`;
 * for such a pair, all real `logR` and `BAF` with `2 ^ logR = copyRatio ρ ψ (n₁ + n₂)` and
   `BAF = germlineAF ρ (n₁ + n₂) n₁` satisfy
-  `n₁ = (ρ - 1 + BAF 2 ^ logR (2 (1 - ρ) + ρ ψ)) / ρ`,
-  `n₂ = (ρ - 1 - (BAF - 1) 2 ^ logR (2 (1 - ρ) + ρ ψ)) / ρ` and
-  `n₁ + n₂ = (2 ^ logR (2 (1 - ρ) + ρ ψ) - 2 (1 - ρ)) / ρ`. -/
+  `n₁ = (ρ - 1 + BAF * 2 ^ logR * (2 * (1 - ρ) + ρ * ψ)) / ρ`,
+  `n₂ = (ρ - 1 - (BAF - 1) * 2 ^ logR * (2 * (1 - ρ) + ρ * ψ)) / ρ` and
+  `n₁ + n₂ = (2 ^ logR * (2 * (1 - ρ) + ρ * ψ) - 2 * (1 - ρ)) / ρ`.
+
+The two model equations are Eqs. 1 and 2 of ASCAT (P. Van Loo et al., *Allele-specific copy
+number analysis of tumors*, Proc. Natl. Acad. Sci. USA 107 (2010), 16910–16915,
+<https://doi.org/10.1073/pnas.1009843107>) with `γ = 1`, allele 1 as their B allele and `ψ` as
+their tumour ploidy `ψ_t`, and the formula for `n₂` is what inverting them gives; the archived
+full text of McGranahan et al. prints that formula with the exponent `logR` on `BAF - 1`. -/
 theorem alleleCopyNumber_of_logR_baf {ρ ψ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) (hψ : 0 < ψ) :
     (∀ n₁ n₂ : ℕ, 0 < mixCopy ρ (n₁ + n₂) ↔ ρ < 1 ∨ ¬(n₁ = 0 ∧ n₂ = 0)) ∧
     Set.InjOn
