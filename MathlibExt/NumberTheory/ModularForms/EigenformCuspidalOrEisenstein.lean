@@ -27,7 +27,8 @@ namespace MetaMathlibExt.EisensteinBasis
 
 variable {N : ℕ} {ε : DirichletCharacter ℂ N}
 
--- The Hecke operator `T_p` of type `(k, ε)` on sequences of coefficients.
+/-- The Hecke operator `T_p` of type `(k, ε)` on sequences of coefficients:
+`c ↦ (n ↦ c(pn) + ε(p) p^{k-1} c(n/p))`, the last term zero unless `p ∣ n`. -/
 noncomputable def heckeOp (N k : ℕ) (ε : DirichletCharacter ℂ N) (p : ℕ) :
     (ℕ → ℂ) →ₗ[ℂ] (ℕ → ℂ) where
   toFun c n := c (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) * (if p ∣ n then c (n / p) else 0)
@@ -35,7 +36,7 @@ noncomputable def heckeOp (N k : ℕ) (ε : DirichletCharacter ℂ N) (p : ℕ) 
   map_smul' x c := by
     funext n; simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; split_ifs <;> ring
 
--- The sequence with its `0`-th term replaced by `0`.
+/-- The sequence `c` with its `0`-th term replaced by `0`. -/
 def trunc (c : ℕ → ℂ) : ℕ → ℂ := fun n => if n = 0 then 0 else c n
 
 theorem heckeOp_trunc_zero {k p : ℕ} (c : ℕ → ℂ) : heckeOp N k ε p (trunc c) 0 = 0 := by
