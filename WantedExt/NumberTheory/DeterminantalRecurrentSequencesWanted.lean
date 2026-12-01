@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.HoradamCompositionSumRecurrence
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.NumberTheory.PellPellLucasCompositionSumsSqrtTwo
+public import MathlibExt.NumberTheory.FibonacciPellCompositionSums
 
 namespace MetaMathlibExt
 
@@ -75,28 +76,6 @@ public theorem_wanted toeplitzHessenberg_det_linear_mul_pow_generatingFunction
         PowerSeries.C (a * d ^ 2 * (a - c)) * X ^ 2) =
     PowerSeries.C d * X * (PowerSeries.C (b + c) + PowerSeries.C (a * c * d) * X)
 
-/-- **Composition-sum formulas for $F_{2n}$, $F_{3n-1}$ and $P_{n-1}$.** Let $F_k$ be the
-Fibonacci numbers and $P_k$ the Pell numbers. For every $n \ge 1$, with each sum running over all
-compositions $(c_1, \dots, c_r)$ of $n$ (tuples of positive integers with
-$c_1 + \dots + c_r = n$),
-$F_{2n} = \sum \prod_{i=1}^{r} c_i$,
-$F_{3n-1} = 2^{n-1} \sum \prod_{i=1}^{r} \frac{2 c_i - 1}{2^{c_i - 1}}$ and
-$P_{n-1} = 2^{n-1} \sum \prod_{i=1}^{r} \frac{c_i - 1}{2^{c_i - 1}}$.
-
-In the last sum only compositions with no part equal to $1$ contribute; the source writes it as
-a multinomial sum over $2s_1 + 3s_2 + \dots + n s_{n-1} = n$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Proposition 1. -/
-public theorem_wanted fib_pell_composition_sums (n : ℕ) (hn : 1 ≤ n) :
-    (Nat.fib (2 * n) : ℚ) =
-        ∑ c : Composition n, ∏ i : Fin c.length, (c.blocksFun i : ℚ) ∧
-      (Nat.fib (3 * n - 1) : ℚ) = 2 ^ (n - 1) *
-        ∑ c : Composition n, ∏ i : Fin c.length,
-          (2 * (c.blocksFun i : ℚ) - 1) / 2 ^ (c.blocksFun i - 1) ∧
-      (pellNumber (n - 1) : ℚ) = 2 ^ (n - 1) *
-        ∑ c : Composition n, ∏ i : Fin c.length,
-          ((c.blocksFun i : ℚ) - 1) / 2 ^ (c.blocksFun i - 1)
 
 /-- **A composition sum with weights $(c_i + 1) 2^{c_i - 2}$ in terms of Fibonacci and Lucas
 numbers.** Let $F_k$ be the Fibonacci numbers and $L_k$ the Lucas numbers. For every $n \ge 1$,
