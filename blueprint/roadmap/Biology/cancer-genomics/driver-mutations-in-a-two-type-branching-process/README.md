@@ -3,3 +3,13 @@
 Discrete-time branching models of a tumour that acquires one additional driver mutation, with exponential or density-limited resident growth.
 
 - [Survival probability of a tumour lineage in a discrete-time branching process](survival-probability-of-a-tumour-lineage-in-a-discrete-time-branching-process.md)
+
+## Subtopics
+
+- [Neutral mutations in exponentially growing tumours](neutral-mutations-in-exponentially-growing-tumours/README.md)
+- [Quasispecies model of tumorigenesis](quasispecies-model-of-tumorigenesis/README.md)
+- [Competing evolutionary paths on a type graph](competing-evolutionary-paths-on-a-type-graph/README.md)
+- [Multistage progression from homeostatic tissue](multistage-progression-from-homeostatic-tissue/README.md)
+- [Mutability landscapes of tumour subclones](mutability-landscapes-of-tumour-subclones/README.md)
+- [Subtype-specific pathway linear progression](subtype-specific-pathway-linear-progression/README.md)
+- [Stochastic models of tumour growth and mutation](stochastic-models-of-tumour-growth-and-mutation/README.md)
