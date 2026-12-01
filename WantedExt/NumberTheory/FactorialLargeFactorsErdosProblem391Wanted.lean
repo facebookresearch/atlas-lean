@@ -48,9 +48,10 @@ def largestLeastFactorDeficit : Prop :=
     (largestLeastFactor n : ℝ) / n ≤ 1 / Real.exp 1 - c / Real.log n
 
 /--
-Resolved true: Alexeev, Conway, Rosenfeld, Sutherland, Tao, Uhr and Ventullo proved `t(n)/n = 1/e -
-c₀/log n + O((log n)^{-1-c})` with `c₀ = 0.3044…`, so `t(n)/n → 1/e`; erdosproblems.com/391 lists
-the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem #391,
+Resolved true: Alexeev, Conway, Rosenfeld, Sutherland, Tao, Uhr and Ventullo proved `t(n)/n → 1/e`,
+as a consequence of the sharper asymptotic `t(n)/n = 1/e - c₀/log n + O((log n)^{-1-c})` with
+`c₀ = 0.3044…`, which is not proved here; erdosproblems.com/391 lists the problem as proved. Source:
+T. F. Bloom, Erdős Problems, Problem #391,
 https://www.erdosproblems.com/391 (status PROVED (LEAN)); resolution: B. Alexeev, E. Conway, M.
 Rosenfeld, A. Sutherland, T. Tao, M. Uhr and K. Ventullo, Decomposing a factorial into large
 factors, arXiv:2503.20170 (2025), t(n)/n = 1/e - c₀/log n + O((log n)^{-1-c}) with c₀ = 0.3044…
@@ -59,8 +60,9 @@ factors, arXiv:2503.20170 (2025), t(n)/n = 1/e - c₀/log n + O((log n)^{-1-c}) 
 public theorem_wanted largestLeastFactorRatioTendsto_holds : largestLeastFactorRatioTendsto
 
 /--
-Resolved true: the same asymptotic gives `t(n)/n ≤ 1/e - c/log n` for all large `n` and any `0 < c <
-c₀` (erdosproblems.com/391). Source: T. F. Bloom, Erdős Problems, Problem #391,
+Resolved true: by the same asymptotic (erdosproblems.com/391), `t(n)/n ≤ 1/e - c/log n` holds for
+some `c > 0` and infinitely many `n`. The asymptotic gives more, not proved here: the bound holds
+for every `0 < c < c₀` and all large `n`. Source: T. F. Bloom, Erdős Problems, Problem #391,
 https://www.erdosproblems.com/391 (status PROVED (LEAN)); resolution: B. Alexeev, E. Conway, M.
 Rosenfeld, A. Sutherland, T. Tao, M. Uhr and K. Ventullo, Decomposing a factorial into large
 factors, arXiv:2503.20170 (2025), t(n)/n = 1/e - c₀/log n + O((log n)^{-1-c}) with c₀ = 0.3044…

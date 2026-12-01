@@ -20,4 +20,4 @@ $P_{h+1, 2i}$, which is the relation used here and in its analysis.
 
 ## Depends on
 
-- [σ-algebra](../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
+- [σ-algebra](../../../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
