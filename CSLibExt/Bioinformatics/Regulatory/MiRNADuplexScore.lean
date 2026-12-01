@@ -20,7 +20,8 @@ microRNA from one before taking any local alignment. Only paired residues are we
 opening or extending a gap is independent of the position.
 
 We compute the exact affine-gap optimum. This is the mathematical score, not a reproduction of
-miRanda 1.0's shortcut for gap extension, its free-energy calculation, or its conservation filter.
+miRanda 1.0's shortcut for gap extension. The reporting stage takes measured or calculated energy
+and aligned orthologous-site observations as inputs; it does not predict either from the score.
 
 Source: B. John, A. J. Enright, A. Aravin, T. Tuschl, C. Sander and D. S. Marks,
 “Human MicroRNA Targets”, PLoS Biology 2(11) (2004), e363, Materials and Methods,
@@ -78,6 +79,8 @@ private theorem mem_intervals {α : Type*} {u v xs ys : List α} :
   · rintro ⟨⟨l, r, rfl⟩, ⟨l', r', rfl⟩⟩
     exact ⟨l ++ u, l' ++ v, ⟨r, by simp⟩, ⟨r', by simp⟩, ⟨l, rfl⟩, ⟨l', rfl⟩⟩
 
+-- The corresponding bound in SequenceAlignment is private; keep this proof local rather than
+-- changing that prerequisite's public API just to expose its fold lemma.
 private theorem le_listMax_of_member {x : ℤ} {l : List ℤ} (h : x ∈ l) : x ≤ listMax l := by
   induction l with
   | nil => simp at h
@@ -463,5 +466,189 @@ theorem siteScore_isGreatest (w : ℕ → ℤ) (o e : ℤ) (m target : List Base
     IsGreatest {z | ∃ A, IsLocalAlignment A (m.zipIdx 1) (target.reverse.zipIdx 1) ∧
       affineScore (weightedPair w) o e A = z} (siteScore w o e m target) :=
   tableMax_isGreatest ..
+
+/-! ## Filtering and reporting scored sites -/
+
+/-- The species pairs for which John et al. give identity thresholds. -/
+inductive Comparison where
+  | humanMouse | humanRat | zebrafishFugu
+  deriving DecidableEq, Repr
+
+/-- Evidence for a counterpart of this same miRNA site. The two positions refer to columns in
+aligned UTRs (not the transcript positions used for reporting). Counts use the supplied site
+alignment; `orthologousUTRs` records whether the UTRs belong to orthologous genes. -/
+structure SiteComparison where
+  /-- The reference and counterpart species being compared. -/
+  species : Comparison
+  /-- Whether the two aligned UTRs belong to orthologous genes. -/
+  orthologousUTRs : Bool
+  /-- Position of the reference hit in the aligned UTR coordinates. -/
+  referenceColumn : ℕ
+  /-- Position of the counterpart hit in the same aligned coordinate system. -/
+  counterpartColumn : ℕ
+  /-- Number of identical residues in the site comparison. -/
+  identical : ℕ
+  /-- Number of residues compared, the denominator of the sequence identity. -/
+  compared : ℕ
+  deriving DecidableEq, Repr
+
+/-- The raw site-score and formation-energy gates, before conservation. Energy is supplied in
+kcal/mol as an exact rational; both published inequalities are strict. -/
+def candidateSite (score : ℤ) (energy : ℚ) : Bool := decide (90 < score ∧ energy < -17)
+
+/-- An orthologous counterpart must be within ten aligned residues and meet the inclusive
+identity threshold: 90 percent for human–mouse or human–rat, 70 percent for zebrafish–fugu.
+Empty or inconsistent identity counts do not witness conservation. -/
+def conserved (v : SiteComparison) : Bool :=
+  let pct := match v.species with
+    | .humanMouse | .humanRat => 90
+    | .zebrafishFugu => 70
+  v.orthologousUTRs && decide (v.referenceColumn ≤ v.counterpartColumn + 10 ∧
+    v.counterpartColumn ≤ v.referenceColumn + 10 ∧ 0 < v.compared ∧ v.identical ≤ v.compared ∧
+    pct * v.compared ≤ 100 * v.identical)
+
+/-- One scored reference-transcript hit with its formation energy and counterpart observations.
+`position` is a nucleotide coordinate on `transcript`; unlike `referenceColumn`, it is local to
+that transcript rather than to a cross-species alignment. -/
+structure Hit (Transcript MiRNA : Type*) where
+  /-- The reference transcript on which this hit occurs. -/
+  transcript : Transcript
+  /-- The microRNA paired at this site. -/
+  mirna : MiRNA
+  /-- Nucleotide position of the site on the reference transcript. -/
+  position : ℕ
+  /-- Complementarity score for the site, for example `duplexScore` on its duplex. -/
+  score : ℤ
+  /-- Free energy of formation of the aligned duplex, in kcal/mol. -/
+  energy : ℚ
+  /-- Site observations for the same or homologous miRNA in the comparison species. -/
+  counterparts : List SiteComparison
+  deriving DecidableEq, Repr
+
+variable {T M : Type*}
+
+/-- A predicted hit passes both candidate thresholds and has at least one conserved counterpart.
+In particular, human–mouse and human–rat evidence are alternatives, not joint requirements. -/
+def retained (h : Hit T M) : Bool := candidateSite h.score h.energy && h.counterparts.any conserved
+
+/-- The complete filter, with no ranking or suppression yet. -/
+theorem retained_iff (h : Hit T M) : retained h = true ↔
+    90 < h.score ∧ h.energy < -17 ∧ ∃ v ∈ h.counterparts, conserved v = true := by
+  simp [retained, candidateSite, List.any_eq_true, and_assoc]
+
+/-- Rank by decreasing score, then increasing energy. Equal score and energy give equal rank. -/
+def ranksBefore (a b : Hit T M) : Bool :=
+  decide (b.score < a.score ∨ (a.score = b.score ∧ a.energy ≤ b.energy))
+
+private theorem ranks_trans (a b c : Hit T M) : ranksBefore a b → ranksBefore b c →
+    ranksBefore a c := by
+  simp only [ranksBefore, decide_eq_true_eq]
+  rintro (h | ⟨h, he⟩) (k | ⟨k, ke⟩)
+  · exact Or.inl (k.trans h)
+  · exact Or.inl (k ▸ h)
+  · exact Or.inl (h ▸ k)
+  · exact Or.inr ⟨h.trans k, he.trans ke⟩
+
+private theorem ranks_total (a b : Hit T M) : (ranksBefore a b || ranksBefore b a) = true := by
+  simp only [ranksBefore, Bool.or_eq_true, decide_eq_true_eq]
+  rcases lt_trichotomy a.score b.score with h | h | h
+  · exact Or.inr (Or.inl h)
+  · rcases le_total a.energy b.energy with he | he
+    · exact Or.inl (Or.inr ⟨h, he⟩)
+    · exact Or.inr (Or.inr ⟨h.symm, he⟩)
+  · exact Or.inl (Or.inl h)
+
+/-- Retained hits in descending score order, using lower energy to break score ties. -/
+def rankedHits (hits : List (Hit T M)) : List (Hit T M) :=
+  (hits.filter retained).mergeSort ranksBefore
+
+/-- Ranking orders the retained hits by both keys. -/
+theorem rankedHits_ordered (hits : List (Hit T M)) : (rankedHits hits).Pairwise
+    (fun a b => ranksBefore a b = true) := List.pairwise_mergeSort ranks_trans ranks_total _
+
+/-- No hit is introduced or lost at the ranking stage except those rejected by the filter. -/
+theorem mem_rankedHits {h : Hit T M} {hits : List (Hit T M)} :
+    h ∈ rankedHits hits ↔ h ∈ hits ∧ retained h = true := by
+  rw [rankedHits, List.mem_mergeSort, List.mem_filter]
+
+/-- Competing hits come from different miRNAs on the same transcript at the same position or
+within 25 nucleotides, inclusive. This is a distance between sites, not an interval overlap. -/
+def competes [DecidableEq T] [DecidableEq M] (a b : Hit T M) : Bool :=
+  decide (a.transcript = b.transcript ∧ a.mirna ≠ b.mirna ∧
+    a.position ≤ b.position + 25 ∧ b.position ≤ a.position + 25)
+
+variable [DecidableEq T] [DecidableEq M]
+
+/-- Scan a ranked list. Keep its first hit, remove the hits competing with it, and repeat on the
+remaining list. Thus suppression is by a reported hit, not by a transitive proximity cluster. -/
+def suppressNearby : List (Hit T M) → List (Hit T M)
+  | [] => []
+  | h :: hs => h :: suppressNearby (hs.filter fun t => !competes h t)
+termination_by hs => hs.length
+decreasing_by
+  apply Nat.lt_succ_of_le
+  simpa using List.length_filter_le (fun t : {t // t ∈ hs} => !competes h t.val) hs.attach
+
+private theorem suppress_sublist (l : List (Hit T M)) : (suppressNearby l).Sublist l := by
+  cases l with
+  | nil => rw [suppressNearby]
+  | cons h hs =>
+    rw [suppressNearby]
+    exact ((suppress_sublist _).trans List.filter_sublist).cons_cons h
+termination_by l.length
+decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le ..)
+
+private theorem suppress_separated (l : List (Hit T M)) :
+    (suppressNearby l).Pairwise (fun a b => competes a b = false) := by
+  cases l with
+  | nil => rw [suppressNearby]; exact .nil
+  | cons h hs =>
+    rw [suppressNearby, List.pairwise_cons]
+    refine ⟨fun x hx => ?_, suppress_separated _⟩
+    have hm := (suppress_sublist _).subset hx
+    simpa using (List.mem_filter.mp hm).2
+termination_by l.length
+decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le ..)
+
+private theorem suppress_covers {h : Hit T M} (l : List (Hit T M))
+    (hl : l.Pairwise (fun a b => ranksBefore a b = true)) (hh : h ∈ l) :
+    h ∈ suppressNearby l ∨
+    ∃ w ∈ suppressNearby l, competes w h = true ∧ ranksBefore w h = true := by
+  cases heq : l with
+  | nil => simp [heq] at hh
+  | cons x xs =>
+    rw [heq] at hh hl
+    rw [suppressNearby]
+    rcases List.mem_cons.mp hh with rfl | hm
+    · exact Or.inl List.mem_cons_self
+    · obtain ⟨hx, hxs⟩ := List.pairwise_cons.mp hl
+      by_cases hc : competes x h = true
+      · exact Or.inr ⟨x, List.mem_cons_self, hc, hx h hm⟩
+      · have hmem : h ∈ xs.filter (fun t => !competes x t) := by simp [hm, hc]
+        rcases suppress_covers _ (hxs.sublist List.filter_sublist) hmem with hp | ⟨w, hw, hc', hr⟩
+        · exact Or.inl (List.mem_cons_of_mem _ hp)
+        · exact Or.inr ⟨w, List.mem_cons_of_mem _ hw, hc', hr⟩
+termination_by l.length
+decreasing_by rw [heq]; exact Nat.lt_succ_of_le (List.length_filter_le ..)
+
+/-- Report retained sites in rank order, suppressing competing hits within 25 nucleotides of
+an already reported hit. The paper does not specify what to do with equal ranks or overlapping
+neighborhoods; here ties keep input order and only retained winners suppress other hits. -/
+def reportHits (hits : List (Hit T M)) : List (Hit T M) := suppressNearby (rankedHits hits)
+
+/-- Every reported hit is retained, and reporting preserves the two-key ranking. -/
+theorem reportHits_sublist (hits : List (Hit T M)) : (reportHits hits).Sublist (rankedHits hits) :=
+  suppress_sublist _
+
+/-- Two reported hits cannot compete. -/
+theorem reportHits_separated (hits : List (Hit T M)) :
+    (reportHits hits).Pairwise (fun a b => competes a b = false) := suppress_separated _
+
+/-- Every retained input hit is reported or directly suppressed by a reported, at-least-as-good
+competitor. A rejected hit or a hit that was itself suppressed cannot suppress another. -/
+theorem reportHits_covers {h : Hit T M} {hits : List (Hit T M)} (hm : h ∈ hits)
+    (hr : retained h = true) : h ∈ reportHits hits ∨
+    ∃ w ∈ reportHits hits, competes w h = true ∧ ranksBefore w h = true :=
+  suppress_covers _ (rankedHits_ordered _) (mem_rankedHits.mpr ⟨hm, hr⟩)
 
 end CSLibExt.Bioinformatics.Regulatory.MiRNADuplexScore
