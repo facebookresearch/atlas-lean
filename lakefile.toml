@@ -53,6 +53,12 @@ name = "WantedExt"
 globs = ["WantedExt.+"]
 leanOptions = { weak.linter.privateModule = false }
 
+# Source-reviewed open conjectures, each stated as a `def` of type `Prop`, never
+# assumed or proved. Not a default target: the graph and wiki do not read it.
+[[lean_lib]]
+name = "OpenConjectures"
+globs = ["OpenConjectures.+"]
+
 # Tests and diagnostics for MathlibExt. `lake test` builds this library.
 [[lean_lib]]
 name = "MathlibExtTest"
@@ -75,4 +81,10 @@ leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModul
 [[lean_lib]]
 name = "PhyslibExtTest"
 globs = ["PhyslibExtTest.+"]
+leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModule = false, pp.mvars.anonymous = false }
+
+# Tests and diagnostics for OpenConjectures.
+[[lean_lib]]
+name = "OpenConjecturesTest"
+globs = ["OpenConjecturesTest.+"]
 leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModule = false, pp.mvars.anonymous = false }

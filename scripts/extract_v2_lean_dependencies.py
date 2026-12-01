@@ -614,7 +614,7 @@ def lean_index():
     """The Lean index of the project's sources, as lean-facts reads it."""
     from autoform_cli.lean import index_project
 
-    return index_project(BLUEPRINT.parent, exclude_roots=("v1", "Atlas"))
+    return index_project(BLUEPRINT.parent, exclude_roots=("v1", "Atlas", "OpenConjectures", "OpenConjecturesTest"))
 
 
 def expression_uses(row: dict | None, statement: bool) -> list[str]:

@@ -53,7 +53,7 @@ run_check() {
 
 check_structure() {
   local path
-  for path in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt scripts; do
+  for path in CSLibExt CSLibExtTest MathlibExt MathlibExtTest PhyslibExt PhyslibExtTest Domains DomainsTest WantedExt OpenConjectures OpenConjecturesTest scripts; do
     if [[ ! -d "$path" ]]; then
       echo "missing required directory: $path" >&2
       return 1
@@ -65,7 +65,8 @@ check_structure() {
     scripts/check_diagnostics.sh scripts/check_health.sh \
     scripts/check_declaration_collisions.sh scripts/check_declaration_collisions.lean \
     scripts/list_v2_modules.sh \
-    scripts/check_lake_surface.py scripts/check_copyright.py scripts/test_scripts.sh; do
+    scripts/check_lake_surface.py scripts/check_copyright.py scripts/test_scripts.sh \
+    scripts/check_open_conjectures_provenance.py provenance/open-conjectures.json; do
     if [[ ! -f "$path" ]]; then
       echo "missing required file: $path" >&2
       return 1
@@ -92,10 +93,14 @@ if [[ "$scope" == all || "$scope" == preflight ]]; then
   # Scoped to files synced from formal-math (see provenance/README.md): files without a manifest
   # row are ignored, so only a PR that changes or deletes a synced file must record it.
   run_check "formal-math sync manifest" python3 scripts/check_formal_math_sync.py
+  # Every OpenConjectures source must have a reviewed provenance record (fails closed).
+  run_check "OpenConjectures provenance" python3 scripts/check_open_conjectures_provenance.py
 fi
 
 if [[ "$scope" == all || "$scope" == build ]]; then
   run_check "compiler diagnostics" scripts/check_diagnostics.sh
+  # Each OpenConjectures module's compiled definitions of type Prop must equal its record's statements.
+  run_check "OpenConjectures statement binding" python3 scripts/check_open_conjectures_provenance.py --compiled
   # This check loads every module the compiled-policy audit checks into one environment,
   # so that modules which do not load together fail the build. It needs the .olean files
   # that the build above writes and nothing that the audit produces, so it runs first: the
