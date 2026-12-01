@@ -12,5 +12,5 @@ equals
 $$-\Big(\frac{Q}{V} + k\Big) x + \frac{Q}{V}\, u,$$
 
 the field of the [stirred-tank linear system](cstr-linear-system.md) with output gain $1$ at state
-$x$ and input $u$. The correspondence is exact: there is no linearisation remainder. The algebra
-uses only the steady-pair equation; the positivity conditions are the physical domain.
+$x$ and input $u$. The correspondence is exact: there is no linearisation remainder. $V > 0$,
+$Q > 0$ and $k \ge 0$ are the physical domain.

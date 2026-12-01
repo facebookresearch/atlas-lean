@@ -249,8 +249,7 @@ lemma hasDerivWithinAt_compliance_Icc {kmin kmax k : ℝ} (hkmin : 0 < kmin)
 /-! ## D. Feasible directions -/
 
 /-- Feasible directions at the design `k` for the interval `[kmin, kmax]`: the `d` with
-`k + t * d ∈ [kmin, kmax]` for every step `0 < t ≤ ε`, for some `ε > 0`. For a design outside
-`[kmin, kmax]`, in particular for an empty interval, no direction is feasible. -/
+`k + t * d ∈ [kmin, kmax]` for every step `0 < t ≤ ε`, for some `ε > 0`. -/
 def feasibleDirections (kmin kmax k : ℝ) : Set ℝ :=
   {d | ∃ ε > 0, ∀ t ∈ Set.Ioc (0 : ℝ) ε, k + t * d ∈ Set.Icc kmin kmax}
 
