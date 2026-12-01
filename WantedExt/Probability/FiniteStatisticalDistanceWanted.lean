@@ -29,8 +29,9 @@ distances. More generally, revealing that sample makes the distance exactly the 
 conditional distance, whose square is bounded by the expected square. Hiding a mixture's index
 bounds its distance to a fixed law by the average distance from the components. An absolutely
 `B`-bounded score changes its expectation by at most `2 * B` times the distance, and the sum of
-the pointwise minimum masses is one minus the distance. The last two algebraic bounds use only
-the hypotheses indicated: a bounded score, or two weight vectors of total mass one. -/
+the pointwise minimum masses is one minus the distance. In the proved library,
+`abs_score_difference_le` also applies to arbitrary real weights, and `sum_min_eq_one_sub_tvDist`
+also applies to signed weights of total mass one. -/
 theorem_wanted finiteStatisticalDistance_productsAndSharedSamples
     {ι σ α : Type*} {A : ι → Type*} [Fintype ι] [DecidableEq ι] [Fintype σ] [Fintype α]
     [∀ i, Fintype (A i)] :
@@ -59,9 +60,12 @@ theorem_wanted finiteStatisticalDistance_productsAndSharedSamples
       (∀ s, 0 ≤ π s) → (∑ s, π s) = 1 →
       (∀ s a, 0 ≤ K s a) → (∀ s, (∑ a, K s a) = 1) → (∀ a, 0 ≤ q a) → (∑ a, q a) = 1 →
       tvDist (mixtureMass π K) q ≤ ∑ s, π s * tvDist (K s) q) ∧
-    (∀ (p q g : α → ℝ) (B : ℝ), (∀ a, |g a| ≤ B) →
+    (∀ (p q g : α → ℝ) (B : ℝ),
+      (∀ a, 0 ≤ p a) → (∑ a, p a) = 1 → (∀ a, 0 ≤ q a) → (∑ a, q a) = 1 →
+      (∀ a, |g a| ≤ B) →
       |(∑ a, p a * g a) - ∑ a, q a * g a| ≤ 2 * B * tvDist p q) ∧
-    (∀ (p q : α → ℝ), (∑ a, p a) = 1 → (∑ a, q a) = 1 →
+    (∀ (p q : α → ℝ),
+      (∀ a, 0 ≤ p a) → (∑ a, p a) = 1 → (∀ a, 0 ≤ q a) → (∑ a, q a) = 1 →
       (∑ a, min (p a) (q a)) = 1 - tvDist p q)
 
 end WantedExt.Probability.FiniteStatisticalDistanceWanted
