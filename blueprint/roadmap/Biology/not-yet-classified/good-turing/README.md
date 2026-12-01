@@ -1,4 +1,4 @@
-# The Good–Turing estimate of the missing mass
+# Good Turing
 
 - [Sample Prob](sample-prob.md)
 - [Count](count.md)
