@@ -34,10 +34,8 @@ argument, so the results also apply to arbitrary real data. We use `a ≤ b`, th
 of the proof of Lemma 1: the middle segment may be empty but need not be.
 
 `loss_eq_sub_gains` is the expansion of the residuals. `maximizers_ordered` and
-`loss_minimal_iff` characterize all optimal pairs. `scanCuts_spec` applies these results
-to two running-sum scans: `scanCuts_reads` counts exactly `2 * n` sample accesses, with a
-fixed number of arithmetic operations and comparisons per observation. This is linear work
-under unit-cost indexed access and arithmetic, not a bit-complexity bound for exact rationals.
+`loss_minimal_iff` characterize all optimal pairs. The identity `firstGain_reverse_neg`
+expresses a suffix gain as a prefix gain on the reversed, negated observations.
 -/
 
 @[expose] public section
@@ -214,80 +212,9 @@ theorem loss_minimal_iff (x : ℕ → ℝ) {n a b : ℕ} (hab : a ≤ b) (hb : b
     ((EReal.bot_lt_zero.trans_le c0).ne') ((EReal.bot_lt_zero.trans_le dn).ne') h
   exact ⟨fun u hu => (hcmax u hu).trans_eq hc, fun v hv => (hdmax v hv).trans_eq hd'⟩
 
-/-! ### Computing the cuts with running totals -/
-
-/-- State after a prefix scan: its running total, the length of a maximizing prefix, and its
-finite gain. The empty prefix is the initial incumbent with gain zero. -/
-structure ScanState (K : Type*) where
-  total : K
-  cut : ℕ
-  gain : K
-
-/-- Incorporate one observation `v` at prefix length `k`. Nonpositive totals never compete;
-a tie keeps the earlier cut. The score of the incumbent is cached, not recomputed. -/
-def ScanState.update {K : Type} [Field K] [LinearOrder K] (st : ScanState K) (k : ℕ) (v : K) :
-    ScanState K :=
-  let t := st.total + v
-  let g := t ^ 2 / k
-  if 0 < t ∧ st.gain < g then ⟨t, k, g⟩ else ⟨t, st.cut, st.gain⟩
-
-/-- Read the first `k` observations in order. The `StateM` counter charges one unit at each
-actual input access. Each iteration makes one fixed-size state update, independent of `k`. -/
-def scan {K : Type} [Field K] [LinearOrder K] (x : ℕ → K) : ℕ → StateM ℕ (ScanState K)
-  | 0 => pure ⟨0, 0, 0⟩
-  | k + 1 => do
-    let st ← scan x k
-    let v ← (fun reads => (x k, reads + 1) : StateM ℕ K)
-    pure (st.update (k + 1) v)
-
-/-- Exact number of input accesses: the scan adds `k` to any starting counter. This is an
-arithmetic-operation model, not a bit-complexity or a machine-time bound. -/
-theorem scan_reads {K : Type} [Field K] [LinearOrder K] (x : ℕ → K) (k reads : ℕ) :
-    ((scan x k).run reads).2 = reads + k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => exact congrArg Nat.succ ih
-
-/-- The scan's cached total is the actual prefix sum, and its cached gain is the first gain at
-its reported cut, maximal among *all* cuts seen so far. -/
-theorem scan_spec (x : ℕ → ℝ) (k reads : ℕ) :
-    let st := ((scan x k).run reads).1
-    st.total = ∑ i ∈ range k, x i ∧ st.cut ≤ k ∧ (st.gain : EReal) = firstGain x st.cut ∧
-      ∀ u ≤ k, firstGain x u ≤ st.gain := by
-  induction k with
-  | zero =>
-    change (0 : ℝ) = _ ∧ 0 ≤ 0 ∧ ((0 : ℝ) : EReal) = firstGain x 0 ∧ ∀ u ≤ 0, firstGain x u ≤ 0
-    simp
-  | succ k ih =>
-    let st := ((scan x k).run reads).1
-    obtain ⟨ht, hc, hg, hm⟩ := ih
-    let t := st.total + x k
-    let g := t ^ 2 / (k + 1 : ℕ)
-    have ht' : t = ∑ i ∈ range (k + 1), x i := by rw [sum_range_succ, ← ht]
-    have hnew : firstGain x (k + 1) = if 0 < t then (g : EReal) else ⊥ := by
-      simp [firstGain, endGain, ← ht', g]
-    have step : ((scan x (k + 1)).run reads).1 = st.update (k + 1) (x k) := rfl
-    dsimp only
-    rw [step]
-    by_cases hw : 0 < t ∧ st.gain < g
-    · have hup : st.update (k+1) (x k) = ⟨t, k+1, g⟩ := ite_eq_left hw
-      rw [hup]
-      refine ⟨ht', le_rfl, (hnew.trans (ite_eq_left hw.1)).symm, fun u hu => ?_⟩
-      rcases Nat.eq_or_lt_of_le hu with rfl | hu
-      · exact (hnew.trans (ite_eq_left hw.1)).le
-      · exact (hm u (by omega)).trans (EReal.coe_le_coe_iff.mpr hw.2.le)
-    · have hup : st.update (k+1) (x k) = ⟨t, st.cut, st.gain⟩ := ite_eq_right hw
-      rw [hup]
-      refine ⟨ht', hc.trans (Nat.le_succ k), hg, fun u hu => ?_⟩
-      rcases Nat.eq_or_lt_of_le hu with rfl | hu
-      · rw [hnew]
-        split_ifs with hp
-        · exact EReal.coe_le_coe_iff.mpr (le_of_not_gt (fun h => hw ⟨hp, h⟩))
-        · exact bot_le
-      · exact hm u (by omega)
-
-/-- Negating the observations in reverse order turns each admissible suffix into an admissible
-prefix of complementary length, with exactly the same gain. -/
+/-- For `k ≤ n`, the prefix of length `k` of the reversed, negated sample has the same gain
+as the suffix starting at cut `n - k`, also of length `k`. This includes empty ends and
+inadmissible ends (both gains are `⊥` in the latter case). -/
 theorem firstGain_reverse_neg (x : ℕ → ℝ) {n k : ℕ} (hk : k ≤ n) :
     firstGain (fun i => -x (n - 1 - i)) k = lastGain x n (n - k) := by
   have hr : (∑ i ∈ range k, x (n - 1 - i)) = ∑ i ∈ Ico (n - k) n, x i := by
@@ -297,43 +224,5 @@ theorem firstGain_reverse_neg (x : ℕ → ℝ) {n k : ℕ} (hk : k ≤ n) :
       simpa [Nat.Ico_zero_eq_range] using
         (sum_Ico_reflect x 0 (m := k) (n := m) hk)
   simp [firstGain, lastGain, sum_neg_distrib, hr, Nat.sub_sub_self hk]
-
-/-- Scan from the left and from the right, reversing signs on the second scan. The returned
-pair uses cut coordinates in the original sample, and both scans charge the same counter. -/
-def scanCuts {K : Type} [Field K] [LinearOrder K] (x : ℕ → K) (n : ℕ) : StateM ℕ (ℕ × ℕ) := do
-  let left ← scan x n
-  let right ← scan (fun i => -x (n - 1 - i)) n
-  pure (left.cut, n - right.cut)
-
-/-- The two scans together make exactly `2 * n` input accesses. -/
-theorem scanCuts_reads {K : Type} [Field K] [LinearOrder K] (x : ℕ → K) (n reads : ℕ) :
-    ((scanCuts x n).run reads).2 = reads + 2 * n := by
-  change ((scan (fun i => -x (n - 1 - i)) n).run ((scan x n).run reads).2).2 = _
-  rw [scan_reads, scan_reads]
-  omega
-
-/-- The cuts actually returned by the two scans attain the independent maxima and globally
-minimize the direct three-segment loss among ordered cuts. -/
-theorem scanCuts_spec (x : ℕ → ℝ) (n reads : ℕ) :
-    let (a, b) := ((scanCuts x n).run reads).1
-    a ≤ b ∧ b ≤ n ∧ (∀ u ≤ n, firstGain x u ≤ firstGain x a) ∧
-      (∀ v ≤ n, lastGain x n v ≤ lastGain x n b) ∧
-      ∀ u v, u ≤ v → v ≤ n → loss x n a b ≤ loss x n u v := by
-  let y := fun i => -x (n - 1 - i)
-  let l := (scan x n).run reads
-  let r := (scan y n).run l.2
-  obtain ⟨_, ha, hga, hma⟩ := scan_spec x n reads
-  obtain ⟨_, hk, hgk, hmk⟩ := scan_spec y n l.2
-  have h₁ (u : ℕ) (hu : u ≤ n) : firstGain x u ≤ firstGain x l.1.cut := (hma u hu).trans_eq hga
-  have h₃ (v : ℕ) (hv : v ≤ n) : lastGain x n v ≤ lastGain x n (n - r.1.cut) := by
-    have h := (hmk (n - v) (Nat.sub_le ..)).trans_eq hgk
-    change firstGain (fun i => -x (n - 1 - i)) (n - v) ≤
-      firstGain (fun i => -x (n - 1 - i)) r.1.cut at h
-    have hk' : r.1.cut ≤ n := hk
-    simpa only [firstGain_reverse_neg x (Nat.sub_le ..), firstGain_reverse_neg x hk',
-      Nat.sub_sub_self hv] using h
-  have hb := Nat.sub_le n r.1.cut
-  exact ⟨maximizers_ordered x ha hb h₁ h₃, hb, h₁, h₃,
-    fun _ _ => loss_minimal_of_maximizers x ha hb h₁ h₃⟩
 
 end MathlibExt.Probability.Statistics.SignConstrainedSegmentation
