@@ -25,6 +25,7 @@ public import MathlibExt.NumberTheory.RobinKanekoLagariasExpFiveDivLogBoundLt
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicMulLogDivMonotoneOn
 public import MathlibExt.NumberTheory.HarmonicExtensionNatCast
 public import MathlibExt.NumberTheory.HarmonicExtensionLogBound
+public import MathlibExt.NumberTheory.RobinKanekoLagariasLeastCounterexampleSuperabundant
 
 namespace MetaMathlibExt
 
@@ -207,24 +208,6 @@ Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Proposition 2
 public theorem_wanted exp_harmonicExtension_mul_log_div_monotoneOn :
     MonotoneOn (fun x : ℝ => exp (harmonicExtension x) * log (harmonicExtension x) / x)
       (Set.Ici 4)
-
-/-- **A least counterexample to the Kaneko–Lagarias inequality is superabundant.** Let
-$\sigma(n)$ be the sum of the divisors of $n$, $H_n = 1 + \frac{1}{2} + \cdots + \frac{1}{n}$ the
-$n$-th harmonic number and $\log$ the natural logarithm. Let $n_0 > 60$ be a natural number for
-which the Kaneko–Lagarias inequality $\sigma(n_0) < e^{H_{n_0}} \log H_{n_0}$ fails, while
-$\sigma(n) < e^{H_n} \log H_n$ holds for every natural number $n$ with $60 < n < n_0$. Then $n_0$
-is superabundant: $\sigma(m)/m < \sigma(n_0)/n_0$ for every natural number $m$ with $1 \le m < n_0$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 9 (`integers-2026-A86-thm-9`).
--/
-public theorem_wanted least_kaneko_lagarias_counterexample_superabundant (n₀ : ℕ) (hn₀ : 60 < n₀)
-    (hfail : ¬ (ArithmeticFunction.sigma 1 n₀ : ℝ) <
-      exp (harmonic n₀ : ℝ) * log (harmonic n₀ : ℝ))
-    (hleast : ∀ n : ℕ, 60 < n → n < n₀ →
-      (ArithmeticFunction.sigma 1 n : ℝ) < exp (harmonic n : ℝ) * log (harmonic n : ℝ)) :
-    ∀ m : ℕ, 1 ≤ m → m < n₀ →
-      (ArithmeticFunction.sigma 1 m : ℝ) / m < (ArithmeticFunction.sigma 1 n₀ : ℝ) / n₀
 
 /-- **Mertens-type bound for a product over the first primes with one prime omitted.** Let
 $p_\ell$ be the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B \approx 0.2615$
