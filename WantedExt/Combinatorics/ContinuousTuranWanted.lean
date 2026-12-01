@@ -27,6 +27,7 @@ public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Computability.Ackermann
 public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 
+public import MathlibExt.Combinatorics.ContinuousTuranProjection
 namespace MetaMathlibExt
 
 @[expose] public section
@@ -555,16 +556,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opxD_continuousOn {d : ℕ} (P : Set (Fin d → ℝ)) :
     ContinuousOn (fun n => opxD d n P) (Set.Ioi 0)
 
-/-- **Projection bound for the d-dimensional continuous Turán number.** Let $d$ be a natural
-number, $n$ a real number and $P \subseteq \mathbb{R}^{d+1}$, and let $\Pr(P)$ be the subset of
-$\mathbb{R}^d$ obtained by dropping the last coordinate of every point of $P$. Writing
-$\mathrm{opx}(n, Q, k)$ for the $k$-dimensional continuous Turán number, we have
-$n \cdot \mathrm{opx}(n, \Pr(P), d) \le \mathrm{opx}(n, P, d + 1)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.5
-(`integers-2024-A1-lem-5-5`); `Pr(P)` as defined before it. -/
-public theorem_wanted mul_opxD_init_le {d : ℕ} (n : ℝ) (P : Set (Fin (d + 1) → ℝ)) :
-    n * opxD d n (Fin.init '' P) ≤ opxD (d + 1) n P
 
 /-- **Patterns with a constant last coordinate.** Let $P \subseteq \mathbb{R}^{d+1}$ be a set
 whose points all have the same last coordinate, and let $\mathrm{Pr}(P) \subseteq \mathbb{R}^d$ be
