@@ -199,7 +199,7 @@ theorem hausdorffMeasure_eq_smul_volume (d : ℕ) :
   exact hausdorffMeasure_le d s
 
 /-- A closed Euclidean ball of radius `r ≥ 0` in `ℝᵈ` has `d`-dimensional Hausdorff measure
-`(2r) ^ d`, the `d`-th power of its diameter. -/
+`(2r) ^ d`. -/
 theorem hausdorffMeasure_closedBall {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) {r : ℝ} (hr : 0 ≤ r) :
     μH[d] (closedBall x r) = ENNReal.ofReal (2 * r) ^ d := by
   have hω0 : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ 0 :=

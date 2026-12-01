@@ -39,8 +39,11 @@ same length, so by Fubini the volume is unchanged (for other sets it may differ,
 `[0, 1] ∪ [2, 3]` becomes `[-3/2, 3/2]`). The construction never increases distances and keeps
 compact convex sets compact and convex. After it has been applied along all `n` axes the set is
 symmetric under `x ↦ -x`, so if its points are pairwise at distance at most `D` it lies in the
-closed ball of radius `D / 2` about the origin. An arbitrary set is first replaced by its closed
-convex hull, which is compact, convex and satisfies the same distance bound.
+closed ball of radius `D / 2` about the origin. A set whose points are pairwise at distance at
+most a finite `D` is first replaced by its closed convex hull, which is then bounded, hence
+compact, convex and satisfies the same distance bound. In `isodiametric_inequality` a set of
+infinite diameter is handled separately: in positive dimension the right-hand side is `⊤`, and in
+dimension `0` the unit ball is the whole space.
 
 ## Main declarations
 
