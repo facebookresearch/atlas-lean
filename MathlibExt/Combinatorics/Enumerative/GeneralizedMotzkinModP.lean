@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Algebra.BigOperators.ModEq
+import Mathlib.Algebra.BigOperators.Ring.List
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.FieldTheory.Finite.Basic
@@ -31,6 +32,16 @@ Iterating gives the product over all digits, including for the central trinomial
   index `p - 1` is `1` modulo `p` when the discriminant is nonzero modulo `p`.
 * `prime_dvd_motzkin_prime_minus_two_iff`: a prime `p` divides the Motzkin number at index
   `p - 2` exactly when `p ≡ 1 [MOD 3]`.
+
+## References
+
+* Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
+  [INTEGERS 26 (2026), Article A22](https://math.colgate.edu/~integers/aa22/aa22.pdf),
+  pp. 1–18, Proposition 4 (pp. 8–9), Lemma 1 (pp. 9–10), Corollary 3 (p. 11), and the
+  nonvanishing observation following Corollary 3 (p. 12).
+* Joel A. Henningsen and Armin Straub, *Generalized Lucas congruences and linear p-schemes*,
+  Advances in Applied Mathematics 141 (2022), Article 102409, 20 pp., Corollary 3.1,
+  cited by Kohen for the digit-product congruence. https://doi.org/10.1016/j.aam.2022.102409
 -/
 
 namespace MetaMathlibExt
@@ -193,6 +204,27 @@ public theorem constantTerm_linearLaurent_pow_digits (α β γ a b : ℤ) (p n :
         simpa only [Nat.div_add_mod'] using
           step.trans ((ih (m / p) (Nat.div_lt_self (Nat.pos_of_ne_zero hm) hp.one_lt)).mul_right _)
   exact ⟨digits α β γ n, digits a b a n⟩
+
+/-- **Nonvanishing of central trinomial coefficients from their base-$p$ digits.** Let $a,b$
+be integers and let $p$ be prime. If $T^{(a,b)}_r$ is nonzero modulo $p$ for every $r < p$,
+then $T^{(a,b)}_n$ is nonzero modulo $p$ for every natural number $n$.
+
+Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
+INTEGERS 26 (2026), Article A22, p. 12 (observation following Corollary 3). -/
+public theorem centralTrinomial_mod_prime_ne_zero
+    (a b : ℤ) (p n : ℕ) (hp : p.Prime)
+    (hT : ∀ r < p, ¬(centralTrinomial a b r ≡ 0 [ZMOD p])) :
+    ¬(centralTrinomial a b n ≡ 0 [ZMOD p]) := by
+  let : Fact p.Prime := ⟨hp⟩
+  have h := (constantTerm_linearLaurent_pow_digits a b a a b p n hp).2
+  rw [← ZMod.intCast_eq_intCast_iff] at h ⊢
+  change _ = Int.castRingHom (ZMod p) (((p.digits n).map (centralTrinomial a b)).prod) at h
+  rw [map_list_prod, List.map_map] at h
+  rw [Int.cast_zero, h]
+  refine List.prod_ne_zero fun hz => ?_
+  obtain ⟨d, hd, htd⟩ := List.mem_map.mp hz
+  apply hT d (Nat.digits_lt_base hp.one_lt hd)
+  exact (ZMod.intCast_eq_intCast_iff _ _ _).mp (htd.trans Int.cast_zero.symm)
 
 section
 
