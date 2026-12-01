@@ -30,10 +30,12 @@ is a consequence of the bounds, not a separate declaration here.
 
 namespace SimpleGraph
 
-/-- For every fixed $s \ge 6$ there is one constant $C > 0$ such that for each $\varepsilon > 0$
-and all sufficiently large natural $t$, the classical Ramsey number $R(s,t)$ lies between
-$t^{s-1}/(\log t)^{s-2+\varepsilon}$ and $C t^{s-1}/(\log t)^{s-2}$. The logarithms are natural.
+/-- The September 2026 preprint cited below claims the following bounds for fixed $s \ge 6$.
+There is one constant $C > 0$ such that for each $\varepsilon > 0$ and all sufficiently large
+natural $t$, the classical Ramsey number $R(s,t)$ lies between $t^{s-1}/(\log t)^{s-2+\varepsilon}$
+and $C t^{s-1}/(\log t)^{s-2}$. The logarithms are natural.
 The lower bound has coefficient one; only its logarithmic exponent involves $\varepsilon$.
+This declaration states the two inequalities without a Lean proof.
 
 Source: OpenAI, *Sharp Logarithmic Exponents for Fixed Off-Diagonal Ramsey Numbers*,
 September 24, 2026, [Theorem 1.1, p. 2][paper] (the two inequalities). The [pinned comparator's
