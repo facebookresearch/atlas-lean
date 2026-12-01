@@ -381,11 +381,12 @@ public def IsSimpleClosedPolygon (N : ℕ) (v : ℕ → ℂ) : Prop :=
     segment ℝ (v i) (v (i + 1)) ∩ segment ℝ (v j) (v (j + 1)) ⊆
       ({v i, v (i + 1)} : Set ℂ) ∩ {v j, v (j + 1)}
 
-/-- The number `μ(P)` of interior angles greater than `π` of a closed polygon:
+/-- The reflex count `μ(P)` of a closed polygon:
 the number of vertices `v (k + 1)`, `k < N`, at which the turn
 `Im(conj (v (k + 1) - v k) * (v (k + 2) - v (k + 1)))` has sign opposite to the
-orientation given by the shoelace sum `∑ Im(conj (v i) * v (i + 1))`. For a
-non-self-intersecting polygon these are exactly the reflex vertices.
+orientation given by the shoelace sum `∑ Im(conj (v i) * v (i + 1))` (for a
+non-self-intersecting polygon these are exactly the reflex vertices, those with
+interior angle greater than `π`; a classical fact, not proved here).
 
 Source: Anderson, Woodall and Zaharescu, *Arithmetic Polygons and Sums of
 Consecutive Squares*, INTEGERS 26 (2026), Article A1, Section 3 (definition of `µ` before
@@ -397,7 +398,9 @@ public noncomputable def polygonReflexCount (N : ℕ) (v : ℕ → ℂ) : ℕ :=
 
 /-- Characteristic example: the `3`-`4`-`5` right triangle with `O` at the
 origin (sides `3`, `4`, `5` in order) is a non-self-intersecting arithmetic
-polygon with `a = 2` and no reflex angle.
+polygon with `a = 2` and reflex count `μ(P) = 0`: at no vertex does the turn
+have sign opposite to the orientation (for a non-self-intersecting polygon this
+means no reflex angle; a classical fact, not proved here).
 
 Source: Anderson, Woodall and Zaharescu, *Arithmetic Polygons and Sums of
 Consecutive Squares*, INTEGERS 26 (2026), Article A1, Section 1 and proof of Theorem 4. -/

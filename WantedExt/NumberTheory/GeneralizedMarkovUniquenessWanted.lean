@@ -19,6 +19,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovDiscriminant
 public import MathlibExt.NumberTheory.GeneralizedMarkovModuloFour
 public import MathlibExt.NumberTheory.GeneralizedMarkovEquation
 public import MathlibExt.NumberTheory.GeneralizedMarkovEvenParameter
+public import MathlibExt.NumberTheory.GeneralizedMarkovTwoSquares
 public import MathlibExt.NumberTheory.GeneralizedMarkovVietaEq
 public import MathlibExt.NumberTheory.GeneralizedSecondMarkovVieta
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMulEMul
@@ -146,18 +147,6 @@ public theorem_wanted not_dvd_sq_sub_four_of_genMarkovNumber_prime_pow {k p m b 
       (Odd k ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) + 2 ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) - 2)) :
     ¬ (p : ℤ) ∣ (k : ℤ) ^ 2 - 4
 
-/-- **2-generalized Markov triples are squares of Markov triples.** If $(a, b, c)$ is a Markov
-triple, that is, a $0$-generalized Markov triple, then $(a^2, b^2, c^2)$ is a $2$-generalized
-Markov triple. Conversely, for every $2$-generalized Markov triple $(A, B, C)$ there is a Markov
-triple $(a, b, c)$ with $A = a^2$, $B = b^2$ and $C = c^2$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 4.17 (citing Gyoda and
-Matsushita, Theorem 2.9). -/
-public theorem_wanted genMarkovTriple_two_iff_sq :
-    (∀ a b c : ℕ, IsGenMarkovTriple 0 a b c → IsGenMarkovTriple 2 (a ^ 2) (b ^ 2) (c ^ 2)) ∧
-      ∀ A B C : ℕ, IsGenMarkovTriple 2 A B C →
-        ∃ a b c : ℕ, A = a ^ 2 ∧ B = b ^ 2 ∧ C = c ^ 2 ∧ IsGenMarkovTriple 0 a b c
 
 /-- **Uniqueness criterion for classical Markov numbers.** Let $b \ne 1, 2$ be a Markov number
 (a $0$-generalized Markov number). If the congruence $x^2 + 1 \equiv 0 \pmod{b}$ has at most
@@ -216,17 +205,6 @@ public theorem_wanted wideGenMarkovTree_isGenMarkovTriple_and_twice (k : ℕ) :
       (∃! w, wideGenMarkovTree k (false :: w) = (a, b, c)) ∧
         ∃! w, wideGenMarkovTree k (true :: w) = (a, b, c)
 
-/-- **Vertices of the generalized Markov tree.** For every natural number $k$, every vertex of
-the $k$-generalized Markov tree $MT(k)$ is a $k$-generalized Markov triple, and for every
-$k$-generalized Markov triple $(a, b, c)$ with $a < b$ and $c < b$ there is exactly one path $w$
-such that the vertex of $MT(k)$ at $w$ is $(a, b, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 2.2. -/
-public theorem_wanted genMarkovTree_isGenMarkovTriple_and_once (k : ℕ) :
-    (∀ w, IsGenMarkovTriple k (genMarkovTree k w).1 (genMarkovTree k w).2.1
-      (genMarkovTree k w).2.2) ∧
-    ∀ a b c, IsGenMarkovTriple k a b c → a < b → c < b → ∃! w, genMarkovTree k w = (a, b, c)
 
 /-- **The root induced solution of the generalized second Markov equation.** For every natural
 number $k$, the triple $(3 + 2k, 3 + 2k, 3 + 2k)$, the image of $(1, 1, 1)$ under
