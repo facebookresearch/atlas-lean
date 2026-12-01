@@ -60,6 +60,22 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public noncomputable def relativePosition (w : ℕ → Bool) (n : ℕ) : ℤ :=
   (letterPosition w false n : ℤ) - letterPosition w true n
 
+/-- **Relative position from matching occurrence counts.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$
+be an infinite word over $\{a, b\}$, with `true` encoding $a$ and `false` encoding $b$. Let
+$k \ge 0$ and suppose $\ell_i = a$ and $\ell_j = b$, with exactly $k$ occurrences of $a$ before
+position $i$ and exactly $k$ occurrences of $b$ before position $j$. Then the relative position
+function $r(n) = p_b(n) - p_a(n)$ satisfies $r(k + 1) = j - i$. -/
+public theorem relativePosition_succ_eq_sub_of_count {w : ℕ → Bool} {k i j : ℕ}
+    (hi : w i = true) (hj : w j = false)
+    (hci : Nat.count (fun m => w m = true) i = k)
+    (hcj : Nat.count (fun m => w m = false) j = k) :
+    relativePosition w (k + 1) = (j : ℤ) - i := by
+  have pa := Nat.nth_count (p := fun m => w m = true) hi
+  have pb := Nat.nth_count (p := fun m => w m = false) hj
+  rw [hci] at pa
+  rw [hcj] at pb
+  simp only [relativePosition, letterPosition, Nat.add_sub_cancel, pa, pb]
+
 /-- **Position of the first occurrence of the initial letter.** If an infinite binary word $w$
 starts with the letter $\alpha$, then the first occurrence of $\alpha$ in $w$ is at position $0$,
 that is, $p_\alpha(1) = 0$.
