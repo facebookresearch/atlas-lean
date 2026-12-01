@@ -2,11 +2,12 @@
 
 Let $C$ and $D$ be circles in the Euclidean plane with $D$ inside $C$: the radius of $D$ is positive and $|O_C O_D| + r_D < r_C$. From every point of $C$ there are exactly two lines tangent to $D$, and each meets $C$ in a second point. Call a sequence $Y_0, Y_1, \dots, Y_n$ of points of $C$ a *Poncelet path* if for each $i < n$ the points $Y_i \ne Y_{i+1}$ span a line tangent to $D$, and for each $0 < i < n$ the lines $Y_{i-1} Y_i$ and $Y_i Y_{i+1}$ are the two different tangents from $Y_i$. Let $n \ge 3$. If there is a Poncelet path with $Y_n = Y_0$ whose lines $Y_{n-1} Y_n$ and $Y_0 Y_1$ are the two different tangents from $Y_0$, then every Poncelet path $Y'_0, \dots, Y'_n$ of length $n$ also satisfies $Y'_n = Y'_0$, with $Y'_{n-1} Y'_n$ and $Y'_0 Y'_1$ the two tangents from $Y'_0$.
 
-In words: if one closed $n$-gon is inscribed in $C$ and circumscribed about $D$, then such an $n$-gon closes from every starting point of $C$. For $n = 3$ the condition is Euler's relation $|O_C O_D|^2 = r_C^2 - 2 r_C r_D$, and for $n = 4$ it is [Fuss's relation](../polygons/tangential-and-bicentric-quadrilaterals/fuss-theorem.md).
+In words: if one closed $n$-gon is inscribed in $C$ and circumscribed about $D$, then such an $n$-gon closes from every starting point of $C$. For $n = 3$ the condition is [Euler's relation](../triangle-geometry/euler-oi.md) $|O_C O_D|^2 = r_C^2 - 2 r_C r_D$, and for $n = 4$ it is [Fuss's relation](../polygons/tangential-and-bicentric-quadrilaterals/fuss-theorem.md).
 
 ## Depends on
 
-None among the pages; Poncelet paths are defined in the statement.
+- [Euler's theorem on the circumcenter–incenter distance](../triangle-geometry/euler-oi.md): the condition for $n = 3$ named after the statement.
+- [Fuss's theorem](../polygons/tangential-and-bicentric-quadrilaterals/fuss-theorem.md): the condition for $n = 4$ named after the statement.
 
 ## Proof depends on
 

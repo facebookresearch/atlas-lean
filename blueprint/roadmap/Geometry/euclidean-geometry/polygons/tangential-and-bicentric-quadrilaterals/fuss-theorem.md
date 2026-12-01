@@ -4,13 +4,13 @@ Call a quadrilateral $ABCD$ of the Euclidean plane *convex* if its diagonals $AC
 
 $$\frac{1}{(R - x)^2} + \frac{1}{(R + x)^2} = \frac{1}{r^2} .$$
 
-Equivalently $(R^2 - x^2)^2 = 2 r^2 (R^2 + x^2)$, and hence $R \ge \sqrt{2}\, r$. Conversely, two circles one inside the other whose radii and distance of centers satisfy the relation carry a convex bicentric quadrilateral (Byerly, 1909), and then, by [Poncelet's porism](../../circles-and-conics/poncelet-porism-circles.md), one through every point of the outer circle. The triangle analogue is [Euler's relation](../../triangle-geometry/euler-oi.md) $x^2 = R^2 - 2Rr$.
+Equivalently $(R^2 - x^2)^2 = 2 r^2 (R^2 + x^2)$, and hence $R \ge \sqrt{2}\, r$. Conversely, two circles one inside the other whose radii and distance of centers satisfy the relation carry a convex bicentric quadrilateral (Byerly, 1909), and then one through every point of the outer circle (Johnson, §124, Corollary). The triangle analogue is [Euler's relation](../../triangle-geometry/euler-oi.md) $x^2 = R^2 - 2Rr$.
 
 Proof sketch: the classical proof combines the angle bisectors through $I$, the supplementary opposite angles of the cyclic quadrilateral and the power of $I$ with respect to the circumcircle, which Mathlib states as [`EuclideanGeometry.Sphere.mul_dist_eq_abs_power`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L255 "EuclideanGeometry.Sphere.mul_dist_eq_abs_power").
 
 ## Depends on
 
-None among the pages; bicentric quadrilaterals are defined in the statement.
+- [Euler's theorem on the circumcenter–incenter distance](../../triangle-geometry/euler-oi.md): the triangle analogue named after the statement.
 
 ## Proof depends on
 

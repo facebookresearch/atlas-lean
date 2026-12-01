@@ -14,7 +14,7 @@ Concentric circles are excluded only because they need no inversion; circles tha
 
 ## Depends on
 
-None among the pages; inversions and circles are defined in the statement.
+- [Radical axis theorem](../radical-axes-and-coaxal-circles/radical-axis-theorem.md): the point $L$ where the radical axis meets the line of centers.
 
 ## Proof depends on
 
