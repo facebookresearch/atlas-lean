@@ -23,6 +23,53 @@ private def upper : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; 0, 0]
 private def lower : Matrix (Fin 2) (Fin 2) ℝ := !![0, 0; 1, 0]
 private def e₀ : Fin 2 → ℝ := ![1, 0]
 
+private lemma exp_of_square_zero (M : Matrix (Fin 2) (Fin 2) ℝ) (hM : M * M = 0) (t : ℝ) :
+    exp (t • M) = 1 + t • M := by
+  have hsq : (t • M) ^ 2 = 0 := by
+    rw [pow_two, smul_mul_assoc, mul_smul_comm, hM, smul_zero, smul_zero]
+  rw [exp_eq_tsum ℝ]
+  change (∑' n : ℕ, ((n.factorial : ℝ)⁻¹) • (t • M) ^ n) = _
+  rw [tsum_eq_sum (s := Finset.range 2)]
+  · simp [Finset.sum_range_succ]
+  · intro k hk
+    have hle : 2 ≤ k := Nat.le_of_not_gt fun h ↦ hk (Finset.mem_range.mpr h)
+    obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le hle
+    simp only [pow_add, hsq, zero_mul, smul_zero]
+
+private lemma upper_square : upper * upper = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [upper, Matrix.mul_apply, Fin.sum_univ_two]
+
+private lemma lower_square : lower * lower = 0 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [lower, Matrix.mul_apply, Fin.sum_univ_two]
+
+-- These exact noncommuting actions distinguish the order of the factors and the coefficient sign.
+example : lieStep upper lower 1 *ᵥ e₀ = ![2, 1] := by
+  change (exp ((1 : ℝ) • upper) * exp ((1 : ℝ) • lower)) *ᵥ e₀ = _
+  rw [exp_of_square_zero upper upper_square, exp_of_square_zero lower lower_square]
+  funext i
+  fin_cases i <;>
+    norm_num [upper, lower, e₀, Matrix.mulVec, dotProduct, Matrix.mul_apply, Fin.sum_univ_two,
+      Matrix.one_apply]
+
+example : strangStep upper lower 1 *ᵥ e₀ = ![3 / 2, 1] := by
+  change (exp (((1 : ℝ) / 2) • upper) * exp ((1 : ℝ) • lower) *
+    exp (((1 : ℝ) / 2) • upper)) *ᵥ e₀ = _
+  rw [exp_of_square_zero upper upper_square, exp_of_square_zero lower lower_square]
+  funext i
+  fin_cases i <;>
+    norm_num [upper, lower, e₀, Matrix.mulVec, dotProduct, Matrix.mul_apply, Fin.sum_univ_two,
+      Matrix.one_apply]
+
+example : lieCoefficient upper lower *ᵥ e₀ = ![1 / 2, 0] := by
+  funext i
+  fin_cases i <;>
+    norm_num [lieCoefficient, upper, lower, e₀, Matrix.mulVec, dotProduct, Matrix.mul_apply,
+      Fin.sum_univ_two]
+
 private lemma commutator_on_e₀ : (upper * lower - lower * upper) *ᵥ e₀ ≠ 0 := by
   intro hz
   have h := congrFun hz (0 : Fin 2)
