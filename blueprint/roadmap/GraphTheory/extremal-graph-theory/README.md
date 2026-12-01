@@ -26,4 +26,4 @@ How many edges or copies of a subgraph a graph can have while avoiding a forbidd
 - [Kővári–Sós–Turán bound](kovari-sos-turan.md)
 - [Monomial graphs of girth eight](monomial-graph-girth-eight-classificatio.md)
 
-- [Compactness of forbidden graph families](compactness-of-forbidden-families/README.md)
+- [Compactness of forbidden families](compactness-of-forbidden-families/README.md)
