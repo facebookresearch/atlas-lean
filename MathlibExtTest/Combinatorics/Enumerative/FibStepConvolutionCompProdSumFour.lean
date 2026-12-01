@@ -50,7 +50,7 @@ local macro "compute_fib_coefficients" : tactic =>
 example : 2 * compProdSum (fun (i : Fin 4) k => fibStep (![2, 3, 4, 5] i) k) 3 = 0 := by
   apply Int.cast_injective (α := ℚ)
   push_cast
-  rw [coeff_compProdSum_fibStep, Fin.prod_univ_four]
+  rw [cast_compProdSum_fibStep, Fin.prod_univ_four]
   change 2 * coeff 3 (fibStepGF 2 * fibStepGF 3 * fibStepGF 4 * fibStepGF 5) = 0
   norm_num [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_range_succ,
     constantCoeff_fibStepGF]
@@ -66,7 +66,7 @@ example : fibStep 5 12 - fibStep 5 11 + fibStep 5 10 + fibStep 3 11 + fibStep 3 
 example : 2 * compProdSum (fun (i : Fin 4) k => fibStep (![2, 3, 4, 5] i) k) 4 = 2 := by
   apply Int.cast_injective (α := ℚ)
   push_cast
-  rw [coeff_compProdSum_fibStep, Fin.prod_univ_four]
+  rw [cast_compProdSum_fibStep, Fin.prod_univ_four]
   change 2 * coeff 4 (fibStepGF 2 * fibStepGF 3 * fibStepGF 4 * fibStepGF 5) = 2
   norm_num [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_range_succ,
     constantCoeff_fibStepGF]

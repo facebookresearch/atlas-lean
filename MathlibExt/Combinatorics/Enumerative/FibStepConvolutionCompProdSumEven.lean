@@ -39,8 +39,9 @@ has an explicit linear expression in the four sequences for `n ≥ 5`.
 Robert Frontczak and Karol Gryszka, "General Convolution Sums Involving Fibonacci $m$-Step
 Numbers", *Journal of Integer Sequences* 27 (2024), Article 24.8.8, pp. 1–29. The even
 convolution is Theorem 35, equation (38) (p. 21); the four-fold convolution is Theorem 32
-(p. 20). Its proof compares coefficients after clearing the generating-function denominators
-from §1 (p. 2).
+(p. 20). The four-fold identity is proved here by clearing the four generating-function
+denominators (§1, p. 2) and comparing coefficients; the source derives it from Theorem 31,
+equation (36), with $m = 2$.
 <https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=20>.
 -/
 
@@ -267,7 +268,7 @@ private lemma prod_diff_eq (l m : ℕ) :
 /-- **Composition-product sums as generating-function coefficients.** The sum over compositions
 of `t` of the product of Fibonacci step numbers of orders `s` is the degree-`t` coefficient of
 the product of their generating functions. -/
-lemma coeff_compProdSum_fibStep (r : ℕ) (s : Fin r → ℕ) (t : ℕ) :
+lemma cast_compProdSum_fibStep {r : ℕ} (s : Fin r → ℕ) (t : ℕ) :
     ((compProdSum (fun j k => fibStep (s j) k) t : ℤ) : ℚ) =
       coeff t (∏ j : Fin r, fibStepGF (s j)) := by
   have h := coeff_prod_mk_aux r (fun j k => ((fibStep (s j) k : ℤ) : ℚ)) t t le_rfl
@@ -317,7 +318,7 @@ theorem compProdSum_even (l m n : ℕ) (hl : 1 ≤ l)
         fibStep (m + 2 * j.val + 1) k - fibStep (m + 2 * j.val) k) n
     := by
   apply Int.cast_injective (α := ℚ)
-  rw [coeff_compProdSum_fibStep, coeff_compProdSum_diff, prod_diff_eq]
+  rw [cast_compProdSum_fibStep, coeff_compProdSum_diff, prod_diff_eq]
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le' hn
   rw [Nat.add_sub_cancel, PowerSeries.coeff_X_pow_mul]
 
@@ -385,7 +386,7 @@ theorem two_mul_compProdSum_four (n : ℕ) (hn : 5 ≤ n) :
   rw [hs]
   apply Int.cast_injective (α := ℚ)
   push_cast
-  rw [coeff_compProdSum_fibStep, Fin.prod_univ_four]
+  rw [cast_compProdSum_fibStep, Fin.prod_univ_four]
   exact h
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
