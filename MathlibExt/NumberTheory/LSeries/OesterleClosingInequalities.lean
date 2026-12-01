@@ -251,7 +251,7 @@ theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' 
     have := norm_partialEuler_le_of_three_quarters_le hC2' hV1 hshape hs
     rwa [hpart U s (by linarith), hG1] at this
   · -- (3.5.5)
-    have hU1 : 1 ≤ U := ((oesterleM_spec hh).2.2.1 d hd4).1.le
+    have hU1 : 1 ≤ U := ((oesterleM_spec _).2.2.1 d hd4).1.le
     have hC1' : ∑ q ∈ reducedFormsOfDiscriminant (-(d : ℤ)), ((q.1 : ℝ))⁻¹ ≤
         α₁ * ∏ p ∈ (d : ℤ).natAbs.primeFactors.erase ((d : ℤ).natAbs.primeFactors.sup id),
           (1 + 1 / (p : ℝ)) := by
