@@ -86,7 +86,8 @@ public theorem generalizedPolyBernoulliB_eq_coeff (D : LandenData) (β γ : Fin 
 
 private noncomputable def bernoulliCoeffMap (D : LandenData) (w : Fin D.s → ℝ) (n : ℕ) :
     ℝ⟦X⟧ →ₗ[ℝ] ℝ :=
-  let hz : HasSubst (landenExpVariable D) := .of_constantCoeff_zero' (by simp [landenExpVariable])
+  let hz : HasSubst (landenExpVariable D) :=
+    .of_constantCoeff_zero' (constantCoeff_landenExpVariable D)
   ((n + 1).factorial : ℝ) •
     (coeff (n + 1) ∘ₗ (substAlgHom hz).toLinearMap ∘ₗ weightedIntegral (D.formSeries w))
 
