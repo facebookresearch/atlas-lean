@@ -249,21 +249,30 @@ theorem run_lruStrategy [Inhabited α] (k : ℕ) (c₀ σ : List α) :
 /-- **Cost of the LRU strategy.** For every capacity $k$, legal cache $c_0$ and request sequence
 $\sigma$, the cost of the LRU strategy from $c_0$ on $\sigma$ in paging with capacity $k$ from
 $c_0$ is the number of misses of the trace that LRU with capacity $k$ emits when serving $\sigma$
--/
-private theorem cost_run_lruStrategy [Inhabited α] (k : ℕ) (c₀ : LegalCache α k)
-    (σ : List α) :
-    (pagingProblem k c₀).cost (run (lruStrategy k c₀.1) σ) =
-      (misses (lruTrace k c₀.1 σ) : ℝ) := by
-  simp only [pagingProblem, run_lruStrategy]
-
-/-- **Cost of the LRU strategy.** For every capacity $k$, legal cache $c_0$ and request sequence
-$\sigma$, the cost of the LRU strategy from $c_0$ on $\sigma$ in paging with capacity $k$ from
-$c_0$ is the number of misses of the trace that LRU with capacity $k$ emits when serving $\sigma$
 from $c_0$. -/
 theorem algCost_lruStrategy [Inhabited α] (k : ℕ) (c₀ : LegalCache α k) (σ : List α) :
     algCost (pagingProblem k c₀) (lruStrategy k c₀.1) σ = (misses (lruTrace k c₀.1 σ) : ℝ) := by
   change (misses ((run (lruStrategy k c₀.1) σ).map Prod.snd) : ℝ) = _
   rw [run_lruStrategy]
+
+/-- **The LRU strategy is feasible.** For every capacity $k$ and legal cache $c_0$, the LRU
+strategy from $c_0$ produces a feasible trace of paging with capacity $k$ from $c_0$ on every
+request sequence. -/
+theorem lruStrategy_feasible [Inhabited α] (k : ℕ) (c₀ : LegalCache α k) :
+    StrategyFeasible (pagingProblem k c₀) (lruStrategy k c₀.1) := by
+  intro σ _
+  obtain ⟨hmtr, hreq, -⟩ := lruTrace_spec (k := k) c₀.1 σ c₀.2.1 c₀.2.2
+  refine ⟨⟨lruCache k c₀.1 σ, ?_⟩, ?_⟩
+  · rw [run_lruStrategy]
+    exact hmtr
+  · have e : (run (lruStrategy k c₀.1) σ).map (fun x => x.2.request)
+        = ((run (lruStrategy k c₀.1) σ).map Prod.snd).map CacheEvent.request := by
+      rw [List.map_map]
+      rfl
+    have h : (run (lruStrategy k c₀.1) σ).map (fun x => x.2.request)
+        = (run (lruStrategy k c₀.1) σ).map Prod.fst := by
+      rw [e, run_lruStrategy, hreq, run_map_fst]
+    exact List.map_inj_left.1 h
 
 
 end Cslib.Algorithms.Lean.Online.CompetitiveFramework
