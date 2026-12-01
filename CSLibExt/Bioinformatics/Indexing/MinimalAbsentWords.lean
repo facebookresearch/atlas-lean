@@ -108,7 +108,8 @@ def neighborWindow (y : List α) (slot : Fin y.length × Bool) : ℕ × ℕ :=
 /-- For a finite text over a linearly ordered alphabet, the candidate `(start, length)` pairs
 come from each actual suffix-array row. Use one plus its LCP with either neighbor (zero at an
 outer boundary); discard lengths extending past the text rather than truncating the prefix.
-Different rows or sides can give the same candidate. -/
+Both sides of one row can give the same pair. Different rows have different starts, but can spell
+the same tail and yield the same decoded word when the same letter is prepended. -/
 def candidateSlots (y : List α) : Finset (ℕ × ℕ) :=
   (Finset.univ.image (neighborWindow y)).filter (fun q => q.1 + q.2 ≤ y.length)
 
