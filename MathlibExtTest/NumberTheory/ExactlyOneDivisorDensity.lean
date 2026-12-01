@@ -44,4 +44,11 @@ example : deltaOne 1 8 < deltaOne 1 7 := by
     density_of_count 7 60 20 (by decide) (by decide) (by decide)]
   norm_num
 
+-- The residues 0, 2, 3, and 4 include one double hit at 0, so the natural density is one half.
+example : (exactlyOneDivisorIn 1 4).HasDensity (1 / 2) := by
+  have h := hasDensity_exactlyOneDivisorIn 1 4
+  rw [density_of_count 4 6 3 (by decide) (by decide) (by decide)] at h
+  norm_num at h ⊢
+  exact h
+
 example : exactlyOneDivisorDensityAntitoneAtOne := exactlyOneDivisorDensityAntitoneAtOne_holds
