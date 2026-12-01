@@ -15,7 +15,7 @@ public import Mathlib.Analysis.MellinTransform
 # A uniform bound for the completed Epstein zeta function minus its poles
 
 For `w` in the upper half-plane, the entire part `Λ₀` of the completed Epstein zeta function of
-`Q_w(m, n) = |m + nw|²/Im w` (the `Λ₀` of main's `binaryThetaFEPair w`, equal to
+`Q_w(m, n) = |m + nw|²/Im w` (the `Λ₀` of `binaryThetaFEPair w`, equal to
 `Λ_w(s) + 1/s + 1/(1 - s)`) satisfies `|Λ₀(s)| ≤ C (Im w)^A` for `Im w ≥ y₀` and
 `σ₀ ≤ Re s ≤ σ₁`, with `C` and `A` depending only on `y₀`, `σ₀` and `σ₁`: the bound is uniform
 in `Re w` and in `Im s`.
