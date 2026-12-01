@@ -36,7 +36,8 @@ theorem conj_h (r : ℕ) (α β : ℂ) :
     starRingEnd ℂ (h r α β) = h r (starRingEnd ℂ α) (starRingEnd ℂ β) := by
   simp [completeHomogeneousTwo, map_sum, map_mul, map_pow]
 
--- The coefficients of the generating function: the coefficient identity of #12880.
+-- The coefficients of the generating function: the coefficient identity of
+-- `PowerSeries.mk_completeHomogeneousTwo_mul`.
 theorem sum_antidiagonal_eq (α β γ δ : ℂ) (r : ℕ) :
     ∑ x ∈ Finset.HasAntidiagonal.antidiagonal r, h x.1 α β * h x.1 γ δ *
       coeff x.2 ((1 - C (α * γ) * X) * (1 - C (α * δ) * X) * (1 - C (β * γ) * X) *
