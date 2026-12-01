@@ -16,8 +16,9 @@ Cushing and Henson (2002) conjectured, for a `p`-periodic sequence of carrying c
 positive `p`-periodic solution, which attracts every positive solution, and (2) its average is
 strictly smaller than the average carrying capacity unless `K` is constant (the environment is
 deleterious). Elaydi and Sacker proved the first conjecture and, with Kon and Kocic
-independently, the second; Stević (2006) gave a short proof of the second. They are recorded
-here as theorems.
+independently, the second; Stević (2006) gave a short proof of the second. This module re-exports
+the map, orbit, and proved periodic-attractor theorem from
+`Domains.Biology.Ecology.BevertonHoltCushingHenson`. The other two statements below remain wanted.
 
 Sources: J. M. Cushing and S. M. Henson, "A periodically forced Beverton–Holt equation",
 J. Difference Equ. Appl. 8 (2002) 1119–1120; S. Elaydi and R. J. Sacker, "Nonautonomous
