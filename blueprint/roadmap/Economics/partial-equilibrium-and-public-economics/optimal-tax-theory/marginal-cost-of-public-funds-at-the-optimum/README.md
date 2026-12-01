@@ -8,7 +8,7 @@ changes, and the marginal cost of public funds is the value $\eta$ of a unit of 
 
 The traditional marginal cost of public funds compares public funds with the private marginal utility of income alone, which makes it
 depend on how the tax system is normalized and on uncompensated elasticities. Counting the revenue effects of income transfers in the
-value of private income fixes both problems: the measure compares a unit of public funds with a unit of private income transferred
+value of private income is designed to avoid both problems: the measure compares a unit of public funds with a unit of private income transferred
 through the non-distortionary lump sum.
 
 ## Statements

@@ -6,9 +6,8 @@ Diamond–Mirrlees economy whose labor choices are discrete.
 
 ## Idea
 
-Treating occupations as goods with prices (the after-tax incomes) makes the income tax a set of differentiated commodity taxes. The
-discreteness of occupation choices makes individual demands jump, but when no positive mass of workers is indifferent between
-occupations the jumps average out in aggregate demand.
+Treating occupations as goods with prices (the after-tax incomes) makes the income tax a set of differentiated commodity taxes, with
+labor choices that are discrete rather than continuous.
 
 ## Statements
 

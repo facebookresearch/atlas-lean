@@ -9,8 +9,8 @@ more than $\log(\theta/(1+\theta))/\log(1-\varepsilon)$ employees report truthfu
 
 Third-party reporting works because it puts tax information into business records that many people inside the firm
 know. Collusion between a firm and its employees could defeat it, but a collusive agreement is fragile: the chance that
-someone reveals the records grows with firm size and tends to one. Low fines and low audit rates then suffice to deter
-evasion in large firms, which explains why governments of economies with large modern firms can collect high taxes.
+someone reveals the records grows with firm size and tends to one. Under the model's conditions, low fines then suffice to
+deter evasion in large firms.
 
 ## Statements
 
