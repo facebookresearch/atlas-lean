@@ -49,10 +49,10 @@ It equals the log-odds coefficient of the no-feedback model `p = 1 / 2`,
 `u = (n + 1 / 2) / (N + 1)`.
 
 This file fixes the half-smoothed RSJ convention, the natural-logarithm base
-(the book below writes `log` without fixing a base; a change of base is a
-positive constant factor and preserves signs, zeros and rankings, but the
-numeric identities here use one base on both sides) and the `p = 1 / 2`,
-`u = (n + 1 / 2) / (N + 1)` model.
+(the book below writes `log` without fixing a base; changing to another base
+greater than one multiplies the scores by a positive constant and preserves
+rankings, but the numeric identities here use one base on both sides) and the
+`p = 1 / 2`, `u = (n + 1 / 2) / (N + 1)` model.
 
 ## Main declarations
 

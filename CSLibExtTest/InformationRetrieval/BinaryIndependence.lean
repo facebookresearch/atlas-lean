@@ -59,8 +59,8 @@ theorem bimTwo_hQ : ∀ t ∉ ({0} : Finset (Fin 2)), bimTwo.p t = bimTwo.u t :=
   · simp at ht
   · simp [bimTwo]
 
-/-- Documents that agree on the query term have the same posterior, `3 / 4`, whatever the
-neutral term; a document without the query term has posterior `1 / 4`. -/
+/-- Documents containing the query term `0` have posterior `3 / 4`, documents lacking it
+have posterior `1 / 4`, regardless of the neutral term `1`. -/
 example : bimTwo.posterior ![true, true] = 3 / 4 ∧ bimTwo.posterior ![true, false] = 3 / 4 ∧
     bimTwo.posterior ![false, false] = 1 / 4 := by
   refine ⟨?_, ?_, ?_⟩ <;>
