@@ -67,7 +67,8 @@ private theorem partialTotal_degree_hom_ext (p n : ℕ) {Y : C}
     have he : e.f i' = i := rfl
     apply (cancel_epi ((K.stupidTruncXIso e he).inv.f j)).1
     have hc := h i' j hij
-    dsimp only [partialTotalComponent] at hc
+    unfold partialTotalComponent at hc
+    dsimp only at hc
     simpa only [eqToHom_refl, Category.id_comp, Category.comp_id, Category.assoc] using hc
   · have hz : IsZero (((K.firstStupidTrunc p).X i).X j) := by
       apply (HomologicalComplex.eval C (ComplexShape.down ℕ) j).map_isZero
@@ -99,6 +100,7 @@ theorem totalToHorizontalFilteredTotal_comp_toTotal_of_le (p n : ℕ) (h : n ≤
       𝟙 ((K.total (ComplexShape.down ℕ)).X n) := by
   apply HomologicalComplex₂.total.hom_ext
   intro i j hij
+  change i + j = n at hij
   have hi : i ≤ p := by omega
   rw [← Category.assoc, ιTotal_totalToHorizontalFilteredTotal, dif_pos hi,
     K.partialTotalComponent_comp_partialTotalι]
