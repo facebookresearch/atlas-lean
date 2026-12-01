@@ -22,7 +22,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.GroupTheory.PresentedGroup
 public import Mathlib.GroupTheory.Solvable
-public import MathlibExt.GroupTheory.SolvableLERFBaumslagSolitarKourovka16Problem2
+public import MathlibExt.GroupTheory.OneRelatorLocallyEmbeddableFiniteKourovka3Problem15
 
 @[expose] public section
 
@@ -40,8 +40,6 @@ products and preservation of `1` and inverses). One-relator groups are `Presente
 FreeGroup (Fin n)`; in (b) the group defined by `r` in the variety of soluble groups of derived
 length at most `k` is `F_n / (F_n^(k) ⟨⟨r⟩⟩)`, and the claim is stated for every `k`.
 -/
-
-
 
 /-- Kourovka 3.15(b) (M. I. Kargapolov): for every `k`, every group defined by one relation in the
 variety of soluble groups of derived length at most `k`, i.e. `F_n / (F_n^(k) ⟨⟨r⟩⟩)`, is
