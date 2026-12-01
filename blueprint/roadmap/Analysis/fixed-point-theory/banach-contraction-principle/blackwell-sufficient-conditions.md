@@ -12,8 +12,6 @@ Then $T$ is a [contracting map](contracting-with.md) with constant $\beta$: $\lV
 
 ## Proof depends on
 
-- [Contracting map](contracting-with.md)
-
 The proof uses only the two conditions: since $f \le g + \lVert f - g \rVert$ pointwise, monotonicity and discounting give $Tf \le T(g + \lVert f - g \rVert) \le Tg + \beta\lVert f - g \rVert$ pointwise, and exchanging $f$ and $g$ gives the bound on $\lVert Tf - Tg \rVert$; it cites no outside theorem.
 
 ## Sources

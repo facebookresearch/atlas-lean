@@ -15,8 +15,6 @@ So under directed search, where competition pins down the utility a seller must 
 
 ## Proof depends on
 
-- [Meeting technologies and full-trade selling mechanisms](meeting-technology-and-full-trade-mechanisms.md)
-
 The proof is a direct computation: full trade gives $\pi^m_n = 1 - n u^m_n$, the probabilities $P_n$ sum to one, and the consistency condition $n P_n(\lambda) = \lambda Q_n(\lambda)$ turns $\sum_n P_n(\lambda)\, n u^m_n$ into $\lambda U(m, \lambda)$; it uses no outside theorem.
 
 ## Sources
