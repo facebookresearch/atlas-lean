@@ -11,8 +11,8 @@ module
 public import MathlibExt.Probability.Distributions.PoissonKernel
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Probability.Moments.Basic
 
 /-!
 # Variance and skewness of `log (1 + X)`
@@ -28,20 +28,23 @@ variance and does not increase the skewness:
   `not_exists_variance_log_one_add_poissonMeasure_eq_const`: for a Poisson count `N` of mean
   `r`, whose variance is `r`, the variance of `log (1 + N)` is positive for `r > 0` and tends to
   `0` as `r → ∞`, so it is not constant in the mean;
-* `skewness_log_one_add_le`: the skewness of `log (1 + X)` is at most that of `X`. In the convex
-  transformation order of van Zwet (1964), `log (1 + X)`, a concave increasing function of `X`,
-  is less skewed to the right than `X`; this compares their moment skewnesses. The inequality can
-  be an equality, as for every two-point distribution.
+* `skewness_log_one_add_le`, `skewness_log_one_add_lt`: for `X ≥ 0` in `L³`, the skewness of
+  `log (1 + X)` is at most that of `X`, and strictly smaller unless `X` takes at most two values
+  almost surely; for a two-point distribution the two are equal. The inequality is the
+  third-moment case of van Zwet (1964), Theorem 2.2.1, for `φ y = exp y - 1`.
 
-The core of the last result is `integral_pow_three_le_integral_comp_pow_three`: if `V = h U`
-with `h` strictly increasing, `h x - x` changing sign as a quadratic `(x - x₁) (x - x₂)` does,
-and `U`, `V` have the same first two moments, then `E U³ ≤ E V³`, since the cubic
-`Q x = ∫ (x - x₁) (x - x₂)` satisfies `Q u ≤ Q (h u)` for every `u`.
+The core of the last results is `integral_pow_three_le_integral_comp_pow_three` (and its strict
+form `integral_pow_three_lt_integral_comp_pow_three`): if `V = h U` with `h` strictly
+increasing, `h x - x` changing sign as a quadratic `(x - x₁) (x - x₂)` does, and `U`, `V` have
+the same first two moments, then `E U³ ≤ E V³`, since the cubic `Q` with
+`Q' x = (x - x₁) (x - x₂)` satisfies `Q u ≤ Q (h u)` for every `u`, strictly where `h u ≠ u`.
 
 ## References
 
 * W. R. van Zwet, *Convex Transformations of Random Variables*, Mathematical Centre Tracts 7,
-  Mathematisch Centrum, Amsterdam, 1964.
+  Mathematisch Centrum, Amsterdam, 1964, Theorem 2.2.1.
+* A. Eberl and B. Klar, *On the skewness order of van Zwet and Oja*, Math. Methods Statist. 28
+  (2019), no. 4, which states van Zwet's Theorem 2.2.1.
 * M. D. Luecken and F. J. Theis, *Current best practices in single-cell RNA-seq analysis: a
   tutorial*, Mol. Syst. Biol. 15 (2019), e8746, "Normalization".
 -/
@@ -51,11 +54,7 @@ and `U`, `V` have the same first two moments, then `E U³ ≤ E V³`, since the 
 open MeasureTheory Filter Topology Set
 open scoped NNReal ENNReal
 
-namespace ProbabilityTheory
-
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-
-/-! ### Elementary bounds -/
+namespace Real
 
 lemma abs_log_one_add_sub_log_one_add_le {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     |Real.log (1 + x) - Real.log (1 + y)| ≤ |x - y| := by
@@ -91,9 +90,15 @@ lemma abs_log_one_add_sub_log_one_add_lt {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ 
     nlinarith
   linarith
 
+end Real
+
+namespace ProbabilityTheory
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+
 -- The square of `log (1 + x) - log (1 + m)` is at most `(1 + log (1 + m)²)` times the square of
 -- `2 (x - m) / (1 + m)`, for `x, m ≥ 0`.
-lemma sq_log_one_add_sub_le {x m : ℝ} (hx : 0 ≤ x) (hm : 0 ≤ m) :
+private lemma sq_log_one_add_sub_le {x m : ℝ} (hx : 0 ≤ x) (hm : 0 ≤ m) :
     (Real.log (1 + x) - Real.log (1 + m)) ^ 2 ≤
       (1 + Real.log (1 + m) ^ 2) * (2 * (x - m) / (1 + m)) ^ 2 := by
   have ha : 0 < 1 + x := by linarith
@@ -137,7 +142,7 @@ lemma sq_log_one_add_sub_le {x m : ℝ} (hx : 0 ≤ x) (hm : 0 ≤ m) :
 
 /-! ### Variance of `log (1 + X)` -/
 
-lemma aestronglyMeasurable_log_one_add {X : Ω → ℝ} (hX : AEStronglyMeasurable X P) :
+private lemma aestronglyMeasurable_log_one_add {X : Ω → ℝ} (hX : AEStronglyMeasurable X P) :
     AEStronglyMeasurable (fun ω => Real.log (1 + X ω)) P :=
   (Real.measurable_log.comp_aemeasurable (aemeasurable_const.add hX.aemeasurable))
     |>.aestronglyMeasurable
@@ -158,7 +163,7 @@ theorem variance_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : 
         refine integral_mono_of_nonneg (Eventually.of_forall fun _ => sq_nonneg _)
           ((hX.sub (memLp_const _)).integrable_sq) ?_
         filter_upwards [h0] with ω hω
-        exact sq_le_sq.mpr (abs_log_one_add_sub_log_one_add_le hω hm)
+        exact sq_le_sq.mpr (Real.abs_log_one_add_sub_log_one_add_le hω hm)
     _ = Var[X; P] := (variance_eq_integral hX.aestronglyMeasurable.aemeasurable).symm
 
 /-- **`log (1 + X)` strictly damps a positive variance.** For a square-integrable random
@@ -173,7 +178,7 @@ theorem variance_log_one_add_lt [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : 
   have hgi : Integrable g P := (hX.sub (memLp_const _)).integrable_sq
   have hfg : f ≤ᵐ[P] g := by
     filter_upwards [h0] with ω hω
-    exact sq_le_sq.mpr (abs_log_one_add_sub_log_one_add_le hω hm)
+    exact sq_le_sq.mpr (Real.abs_log_one_add_sub_log_one_add_le hω hm)
   have hfm : AEStronglyMeasurable f P := (hY.sub aestronglyMeasurable_const).pow 2
   have hfi : Integrable f P := hgi.mono' hfm (by
     filter_upwards [hfg] with ω hω
@@ -193,7 +198,7 @@ theorem variance_log_one_add_lt [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : 
         simpa [Function.support] using hcon
       filter_upwards [h1, h0] with ω hω hω0
       by_contra hne
-      have := abs_log_one_add_sub_log_one_add_lt hω0 hm hne
+      have := Real.abs_log_one_add_sub_log_one_add_lt hω0 hm hne
       have hlt : f ω < g ω := sq_lt_sq.mpr this
       simp only [Pi.sub_apply] at hω
       linarith
@@ -325,23 +330,95 @@ theorem not_exists_variance_log_one_add_poissonMeasure_eq_const :
 /-! ### Skewness -/
 
 /-- The skewness of a real random variable `X` under `μ`: its third central moment
-`E (X - E X)³` divided by the cube `√(Var X)³` of its standard deviation, which makes it `0`
-when the variance is `0`. -/
+`centralMoment X 3 μ = E (X - E X)³` divided by the cube `√(Var X)³` of its standard deviation,
+which makes it `0` when the variance is `0`. -/
 noncomputable def skewness (X : Ω → ℝ) (μ : Measure Ω) : ℝ :=
-  μ[fun ω => (X ω - μ[X]) ^ 3] / √(Var[X; μ]) ^ 3
+  centralMoment X 3 μ / √(Var[X; μ]) ^ 3
 
-lemma integrable_pow_three_of_memLp [IsProbabilityMeasure P] {U : Ω → ℝ} (hU : MemLp U 3 P) :
-    Integrable (fun ω => U ω ^ 3) P := by
+private lemma integrable_pow_three_of_memLp [IsProbabilityMeasure P] {U : Ω → ℝ}
+    (hU : MemLp U 3 P) : Integrable (fun ω => U ω ^ 3) P := by
   have hU' : MemLp U ((3 : ℕ) : ℝ≥0∞) P := by simpa using hU
   refine (hU'.integrable_norm_pow (by norm_num)).mono' (hU.aestronglyMeasurable.pow 3)
     (Eventually.of_forall fun ω => ?_)
   simp [norm_pow]
 
-/-- **Third moments under an increasing transformation.** Let `h : ℝ → ℝ` be
-strictly increasing, and let `x₁`, `x₂` be such that `0 ≤ (x - x₁) * (x - x₂)` wherever
-`x < h x` and `(x - x₁) * (x - x₂) ≤ 0` wherever `h x < x`. If `U` and `h ∘ U` are in `L³` on a
-probability space and have the same mean and the same second moment, then
-`E U³ ≤ E (h U)³`. -/
+-- The cubic whose derivative is `(x - x₁) * (x - x₂)`.
+private noncomputable def cubicQ (x₁ x₂ x : ℝ) : ℝ :=
+  x ^ 3 / 3 - (x₁ + x₂) / 2 * x ^ 2 + x₁ * x₂ * x
+
+-- `Q u < Q (h u)` wherever `h u ≠ u`, when `h` is strictly increasing and `h x - x` has the sign
+-- of `(x - x₁) * (x - x₂)`. Writing `a`, `b` for `u` and `h u` in increasing order and `m` for
+-- their midpoint, `Q b - Q a = (b - a) * (p m + (b - a) ^ 2 / 12)` with
+-- `p x = (x - x₁) * (x - x₂)`; `p m ≥ 0` when `u < h u`, and `p ≤ 0` on `(h u, u)` otherwise.
+private lemma cubicQ_lt_cubicQ_of_ne {h : ℝ → ℝ} (hh : StrictMono h) {x₁ x₂ : ℝ}
+    (hpos : ∀ x, x < h x → 0 ≤ (x - x₁) * (x - x₂))
+    (hneg : ∀ x, h x < x → (x - x₁) * (x - x₂) ≤ 0) {u : ℝ} (hu : h u ≠ u) :
+    cubicQ x₁ x₂ u < cubicQ x₁ x₂ (h u) := by
+  rcases lt_or_gt_of_ne hu with hlt | hgt
+  · -- `h u < u`: the points `x`, `y` at an eighth from either end of `(h u, u)`
+    set a := h u
+    set b := u
+    have hx : h ((7 * a + b) / 8) < (7 * a + b) / 8 :=
+      (hh (show (7 * a + b) / 8 < b by linarith)).trans (by linarith)
+    have hy : h ((a + 7 * b) / 8) < (a + 7 * b) / 8 :=
+      (hh (show (a + 7 * b) / 8 < b by linarith)).trans (by linarith)
+    have px := hneg _ hx
+    have py := hneg _ hy
+    have key : cubicQ x₁ x₂ b - cubicQ x₁ x₂ a = (b - a) *
+        ((((7 * a + b) / 8 - x₁) * ((7 * a + b) / 8 - x₂) +
+          ((a + 7 * b) / 8 - x₁) * ((a + 7 * b) / 8 - x₂)) / 2 -
+            9 * (b - a) ^ 2 / 64 + (b - a) ^ 2 / 12) := by
+      simp only [cubicQ]
+      ring
+    have hL : 0 < b - a := by linarith
+    have hin : (((7 * a + b) / 8 - x₁) * ((7 * a + b) / 8 - x₂) +
+        ((a + 7 * b) / 8 - x₁) * ((a + 7 * b) / 8 - x₂)) / 2 -
+          9 * (b - a) ^ 2 / 64 + (b - a) ^ 2 / 12 < 0 := by nlinarith
+    have := mul_neg_of_pos_of_neg hL hin
+    linarith
+  · -- `u < h u`: the midpoint `m` of `(u, h u)` has `m < h m`
+    set a := u
+    set b := h u
+    have hm : (a + b) / 2 < h ((a + b) / 2) :=
+      (show (a + b) / 2 < b by linarith).trans (hh (show a < (a + b) / 2 by linarith))
+    have pm := hpos _ hm
+    have key : cubicQ x₁ x₂ b - cubicQ x₁ x₂ a = (b - a) *
+        (((a + b) / 2 - x₁) * ((a + b) / 2 - x₂) + (b - a) ^ 2 / 12) := by
+      simp only [cubicQ]
+      ring
+    have hL : 0 < b - a := by linarith
+    have := mul_pos hL (show 0 < ((a + b) / 2 - x₁) * ((a + b) / 2 - x₂) + (b - a) ^ 2 / 12 by
+      positivity)
+    linarith
+
+private lemma cubicQ_le_cubicQ {h : ℝ → ℝ} (hh : StrictMono h) {x₁ x₂ : ℝ}
+    (hpos : ∀ x, x < h x → 0 ≤ (x - x₁) * (x - x₂))
+    (hneg : ∀ x, h x < x → (x - x₁) * (x - x₂) ≤ 0) (u : ℝ) :
+    cubicQ x₁ x₂ u ≤ cubicQ x₁ x₂ (h u) := by
+  by_cases hu : h u = u
+  · rw [hu]
+  · exact (cubicQ_lt_cubicQ_of_ne hh hpos hneg hu).le
+
+private lemma integral_cubicQ [IsProbabilityMeasure P] (x₁ x₂ : ℝ) {W : Ω → ℝ}
+    (hW : MemLp W 3 P) :
+    Integrable (fun ω => cubicQ x₁ x₂ (W ω)) P ∧ P[fun ω => cubicQ x₁ x₂ (W ω)] =
+      P[fun ω => W ω ^ 3] / 3 - (x₁ + x₂) / 2 * P[fun ω => W ω ^ 2] + x₁ * x₂ * P[W] := by
+  have i1 : Integrable W P := hW.integrable (by norm_num)
+  have i2 : Integrable (fun ω => W ω ^ 2) P :=
+    (hW.mono_exponent (by norm_num : (2 : ℝ≥0∞) ≤ 3)).integrable_sq
+  have i3 : Integrable (fun ω => W ω ^ 3) P := integrable_pow_three_of_memLp hW
+  have j1 : Integrable (fun ω => W ω ^ 3 / 3 - (x₁ + x₂) / 2 * W ω ^ 2) P :=
+    (i3.div_const 3).sub (i2.const_mul _)
+  have j2 : Integrable (fun ω => x₁ * x₂ * W ω) P := i1.const_mul _
+  refine ⟨j1.add j2, ?_⟩
+  simp only [cubicQ]
+  rw [integral_add j1 j2, integral_sub (i3.div_const 3) (i2.const_mul _), integral_div,
+    integral_const_mul, integral_const_mul]
+
+/-- **Third moments under an increasing transformation.** Let `h : ℝ → ℝ` be strictly
+increasing, and let `x₁`, `x₂` be such that `0 ≤ (x - x₁) * (x - x₂)` wherever `x < h x` and
+`(x - x₁) * (x - x₂) ≤ 0` wherever `h x < x`. If `U` and `h ∘ U` are in `L³` on a probability
+space and have the same mean and the same second moment, then `E U³ ≤ E (h U)³`. -/
 theorem integral_pow_three_le_integral_comp_pow_three [IsProbabilityMeasure P] {U : Ω → ℝ}
     {h : ℝ → ℝ} (hh : StrictMono h) {x₁ x₂ : ℝ}
     (hpos : ∀ x, x < h x → 0 ≤ (x - x₁) * (x - x₂))
@@ -350,55 +427,42 @@ theorem integral_pow_three_le_integral_comp_pow_three [IsProbabilityMeasure P] {
     (h1 : P[fun ω => h (U ω)] = P[U])
     (h2 : P[fun ω => h (U ω) ^ 2] = P[fun ω => U ω ^ 2]) :
     P[fun ω => U ω ^ 3] ≤ P[fun ω => h (U ω) ^ 3] := by
-  set Q : ℝ → ℝ := fun x => x ^ 3 / 3 - (x₁ + x₂) / 2 * x ^ 2 + x₁ * x₂ * x with hQ
-  have hQd (x : ℝ) : HasDerivAt Q ((x - x₁) * (x - x₂)) x := by
-    have := (((hasDerivAt_pow 3 x).div_const 3).sub
-      ((hasDerivAt_pow 2 x).const_mul ((x₁ + x₂) / 2))).add ((hasDerivAt_id x).const_mul (x₁ * x₂))
-    convert this using 1
-    · funext y
-      simp only [hQ, Pi.add_apply, Pi.sub_apply, id_eq]
-    · push_cast
-      ring
-  have hQcont : Continuous Q := by
-    simp only [hQ]
-    fun_prop
-  have hQpt (u : ℝ) : Q u ≤ Q (h u) := by
-    rcases le_or_gt u (h u) with hu | hu
-    · have hmono : MonotoneOn Q (Icc u (h u)) := by
-        refine monotoneOn_of_deriv_nonneg (convex_Icc _ _) hQcont.continuousOn
-          (fun x _ => (hQd x).differentiableAt.differentiableWithinAt) fun x hx => ?_
-        rw [interior_Icc] at hx
-        rw [(hQd x).deriv]
-        exact hpos x (hx.2.trans (hh hx.1))
-      exact hmono (left_mem_Icc.mpr hu) (right_mem_Icc.mpr hu) hu
-    · have hanti : AntitoneOn Q (Icc (h u) u) := by
-        refine antitoneOn_of_deriv_nonpos (convex_Icc _ _) hQcont.continuousOn
-          (fun x _ => (hQd x).differentiableAt.differentiableWithinAt) fun x hx => ?_
-        rw [interior_Icc] at hx
-        rw [(hQd x).deriv]
-        exact hneg x ((hh hx.2).trans hx.1)
-      exact hanti (left_mem_Icc.mpr hu.le) (right_mem_Icc.mpr hu.le) hu.le
-  have hexp (W : Ω → ℝ) (hW : MemLp W 3 P) :
-      Integrable (fun ω => Q (W ω)) P ∧ P[fun ω => Q (W ω)] =
-        P[fun ω => W ω ^ 3] / 3 - (x₁ + x₂) / 2 * P[fun ω => W ω ^ 2] + x₁ * x₂ * P[W] := by
-    have i1 : Integrable W P := hW.integrable (by norm_num)
-    have i2 : Integrable (fun ω => W ω ^ 2) P :=
-      (hW.mono_exponent (by norm_num : (2 : ℝ≥0∞) ≤ 3)).integrable_sq
-    have i3 : Integrable (fun ω => W ω ^ 3) P := integrable_pow_three_of_memLp hW
-    have j1 : Integrable (fun ω => W ω ^ 3 / 3 - (x₁ + x₂) / 2 * W ω ^ 2) P :=
-      (i3.div_const 3).sub (i2.const_mul _)
-    have j2 : Integrable (fun ω => x₁ * x₂ * W ω) P := i1.const_mul _
-    refine ⟨j1.add j2, ?_⟩
-    simp only [hQ]
-    rw [integral_add j1 j2, integral_sub (i3.div_const 3) (i2.const_mul _), integral_div,
-      integral_const_mul, integral_const_mul]
-  obtain ⟨iQU, eQU⟩ := hexp U hU
-  obtain ⟨iQV, eQV⟩ := hexp (fun ω => h (U ω)) hV
-  have hmono := integral_mono iQU iQV fun ω => hQpt (U ω)
+  obtain ⟨iQU, eQU⟩ := integral_cubicQ (P := P) x₁ x₂ hU
+  obtain ⟨iQV, eQV⟩ := integral_cubicQ (P := P) x₁ x₂ hV
+  have hmono := integral_mono iQU iQV fun ω => cubicQ_le_cubicQ hh hpos hneg (U ω)
   rw [eQU, eQV, h1, h2] at hmono
   linarith
 
-lemma exists_sign_quadratic_of_convexOn {D : ℝ → ℝ} (hD : ConvexOn ℝ univ D)
+/-- **Third moments under an increasing transformation, strictly.** Under the hypotheses of
+`integral_pow_three_le_integral_comp_pow_three`, if moreover `h (U ω) ≠ U ω` on a set of positive
+probability, then `E U³ < E (h U)³`. -/
+theorem integral_pow_three_lt_integral_comp_pow_three [IsProbabilityMeasure P] {U : Ω → ℝ}
+    {h : ℝ → ℝ} (hh : StrictMono h) {x₁ x₂ : ℝ}
+    (hpos : ∀ x, x < h x → 0 ≤ (x - x₁) * (x - x₂))
+    (hneg : ∀ x, h x < x → (x - x₁) * (x - x₂) ≤ 0)
+    (hU : MemLp U 3 P) (hV : MemLp (fun ω => h (U ω)) 3 P)
+    (h1 : P[fun ω => h (U ω)] = P[U])
+    (h2 : P[fun ω => h (U ω) ^ 2] = P[fun ω => U ω ^ 2])
+    (hne : ¬ ∀ᵐ ω ∂P, h (U ω) = U ω) :
+    P[fun ω => U ω ^ 3] < P[fun ω => h (U ω) ^ 3] := by
+  obtain ⟨iQU, eQU⟩ := integral_cubicQ (P := P) x₁ x₂ hU
+  obtain ⟨iQV, eQV⟩ := integral_cubicQ (P := P) x₁ x₂ hV
+  set F : Ω → ℝ := fun ω => cubicQ x₁ x₂ (h (U ω)) - cubicQ x₁ x₂ (U ω) with hF
+  have hF0 : 0 ≤ᵐ[P] F := Eventually.of_forall fun ω => by
+    simp only [hF, Pi.zero_apply, sub_nonneg]
+    exact cubicQ_le_cubicQ hh hpos hneg (U ω)
+  have hpos' : 0 < P[F] := by
+    rw [integral_pos_iff_support_of_nonneg_ae hF0 (iQV.sub iQU), pos_iff_ne_zero]
+    intro hzero
+    apply hne
+    rw [measure_eq_zero_iff_ae_notMem] at hzero
+    filter_upwards [hzero] with ω hω
+    by_contra hneq
+    exact hω (ne_of_gt (sub_pos.mpr (cubicQ_lt_cubicQ_of_ne hh hpos hneg hneq)))
+  rw [hF, integral_sub iQV iQU, eQU, eQV, h1, h2] at hpos'
+  linarith
+
+private lemma exists_sign_quadratic_of_convexOn {D : ℝ → ℝ} (hD : ConvexOn ℝ univ D)
     (hlo : BddBelow {x | D x < 0}) (hhi : BddAbove {x | D x < 0}) :
     ∃ x₁ x₂ : ℝ, (∀ x, 0 < D x → 0 ≤ (x - x₁) * (x - x₂)) ∧
       (∀ x, D x < 0 → (x - x₁) * (x - x₂) ≤ 0) := by
@@ -430,14 +494,65 @@ lemma exists_sign_quadratic_of_convexOn {D : ℝ → ℝ} (hD : ConvexOn ℝ uni
       nlinarith
   · exact ⟨0, 0, fun x _ => by nlinarith [sq_nonneg x], fun x hx => absurd ⟨x, hx⟩ hne⟩
 
-/-- **`log (1 + X)` does not increase the skewness.** For a random variable `X ≥ 0` in `L³` on a
-probability space with `Var X > 0`, the skewness of `log (1 + X)` is at most that of `X`.
-Equality can hold, as for a two-point distribution. In the convex transformation order of van
-Zwet (1964), `log (1 + X)` is less skewed to the right than `X`; this is the corresponding
-inequality between moment skewnesses. -/
-theorem skewness_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 3 P)
+-- A strictly convex function on `ℝ` vanishes at most at two points.
+private lemma exists_zeros_subset_pair_of_strictConvexOn {D : ℝ → ℝ}
+    (hD : StrictConvexOn ℝ univ D) : ∃ a b : ℝ, ∀ u, D u = 0 → u = a ∨ u = b := by
+  have three (p q r : ℝ) (hpq : p < q) (hqr : q < r) (hp : D p = 0) (hq : D q = 0)
+      (hr : D r = 0) : False := by
+    have := hD.lt_on_openSegment (mem_univ p) (mem_univ r) (hpq.trans hqr).ne
+      (by rw [openSegment_eq_Ioo (hpq.trans hqr)]; exact ⟨hpq, hqr⟩)
+    rw [hp, hq, hr, max_self] at this
+    exact lt_irrefl 0 this
+  have distinct (p q r : ℝ) (hp : D p = 0) (hq : D q = 0) (hr : D r = 0) (hpq : p ≠ q)
+      (hqr : q ≠ r) (hpr : p ≠ r) : False := by
+    rcases lt_or_gt_of_ne hpq with h1 | h1 <;> rcases lt_or_gt_of_ne hqr with h2 | h2 <;>
+      rcases lt_or_gt_of_ne hpr with h3 | h3
+    · exact three p q r h1 h2 hp hq hr
+    · linarith
+    · exact three p r q h3 h2 hp hr hq
+    · exact three r p q h3 h1 hr hp hq
+    · exact three q p r h1 h3 hq hp hr
+    · exact three q r p h2 h3 hq hr hp
+    · linarith
+    · exact three r q p h2 h1 hr hq hp
+  by_cases h1 : ∃ a, D a = 0
+  · obtain ⟨a, ha⟩ := h1
+    by_cases h2 : ∃ b, D b = 0 ∧ b ≠ a
+    · obtain ⟨b, hb, hba⟩ := h2
+      refine ⟨a, b, fun u hu => ?_⟩
+      by_contra hcon
+      push Not at hcon
+      exact distinct a b u ha hb hu hba.symm (Ne.symm hcon.2) (Ne.symm hcon.1)
+    · push Not at h2
+      exact ⟨a, a, fun u hu => Or.inl (by by_contra hne; exact hne (h2 u hu))⟩
+  · push Not at h1
+    exact ⟨0, 0, fun u hu => absurd hu (h1 u)⟩
+
+-- An almost surely constant variable has skewness `0`.
+private lemma skewness_eq_zero_of_ae_eq_const [IsProbabilityMeasure P] {Z : Ω → ℝ} {c : ℝ}
+    (hZ : ∀ᵐ ω ∂P, Z ω = c) : skewness Z P = 0 := by
+  have hEZ : P[Z] = c := by
+    rw [integral_congr_ae hZ]
+    simp
+  have hcm : centralMoment Z 3 P = 0 := by
+    simp only [centralMoment, Pi.sub_apply, Pi.pow_apply]
+    rw [integral_eq_zero_of_ae]
+    filter_upwards [hZ] with ω hω
+    simp [hω, hEZ]
+  simp [skewness, hcm]
+
+-- The standardization behind `skewness_log_one_add_le` and `skewness_log_one_add_lt`: with
+-- `U` the standardized `log (1 + X)`, the standardized `X` is `h U` for the strictly increasing
+-- and strictly convex `h u = (exp (E Y + σ_Y u) - 1 - E X) / σ_X`.
+private lemma skewness_log_one_add_aux [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 3 P)
     (h0 : ∀ᵐ ω ∂P, 0 ≤ X ω) (hvar : 0 < Var[X; P]) :
-    skewness (fun ω => Real.log (1 + X ω)) P ≤ skewness X P := by
+    ∃ (U : Ω → ℝ) (h : ℝ → ℝ) (x₁ x₂ a b c d : ℝ), StrictMono h ∧
+      (∀ x, x < h x → 0 ≤ (x - x₁) * (x - x₂)) ∧ (∀ x, h x < x → (x - x₁) * (x - x₂) ≤ 0) ∧
+      MemLp U 3 P ∧ MemLp (fun ω => h (U ω)) 3 P ∧
+      P[fun ω => h (U ω)] = P[U] ∧ P[fun ω => h (U ω) ^ 2] = P[fun ω => U ω ^ 2] ∧
+      skewness (fun ω => Real.log (1 + X ω)) P = P[fun ω => U ω ^ 3] ∧
+      skewness X P = P[fun ω => h (U ω) ^ 3] ∧
+      (∀ u, h u = u → u = a ∨ u = b) ∧ (∀ᵐ ω ∂P, X ω = c + d * h (U ω)) := by
   set Y : Ω → ℝ := fun ω => Real.log (1 + X ω) with hYdef
   have hXm := hX.aestronglyMeasurable
   have hYm : AEStronglyMeasurable Y P := aestronglyMeasurable_log_one_add hXm
@@ -482,7 +597,6 @@ theorem skewness_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : 
     simp only [hhdef, hUdef]
     rw [show mY + sY * ((Y ω - mY) / sY) = Y ω by field_simp; ring, hω]
     ring
-  -- standardized moments
   have hU3 : MemLp U 3 P := ((hY.sub (memLp_const mY)).const_mul sY⁻¹).ae_eq
     (Eventually.of_forall fun ω => by simp [hUdef, div_eq_inv_mul])
   have hV3' : MemLp (fun ω => (X ω - mX) / sX) 3 P :=
@@ -508,13 +622,16 @@ theorem skewness_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : 
   have hEV2 : P[fun ω => h (U ω) ^ 2] = 1 := by
     rw [integral_congr_ae (hhU.mono fun ω hω => by rw [hω])]
     exact hint2 X hX2 sX hsX2 hsX
-  -- the transformation and its sign pattern
   have hh : StrictMono h := fun a b hab => by
     simp only [hhdef]
     gcongr
-  have hD : ConvexOn ℝ univ (fun u => h u - u) := by
-    refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
-    have key := convexOn_exp.2 (mem_univ (mY + sY * x)) (mem_univ (mY + sY * y)) ha hb hab
+  have hD : StrictConvexOn ℝ univ (fun u => h u - u) := by
+    refine ⟨convex_univ, fun x _ y _ hxy a b ha hb hab => ?_⟩
+    have hne : mY + sY * x ≠ mY + sY * y := by
+      intro heq
+      exact hxy (mul_left_cancel₀ hsY.ne' (by linarith))
+    have key := strictConvexOn_exp.2 (mem_univ (mY + sY * x)) (mem_univ (mY + sY * y)) hne ha hb
+      hab
     simp only [smul_eq_mul] at key ⊢
     have harg : a * (mY + sY * x) + b * (mY + sY * y) = mY + sY * (a * x + b * y) := by
       linear_combination mY * hab
@@ -529,8 +646,8 @@ theorem skewness_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : 
       subst hb'
       field_simp
       ring
-    have : 0 ≤ (a * Real.exp (mY + sY * x) + b * Real.exp (mY + sY * y) -
-        Real.exp (mY + sY * (a * x + b * y))) / sX := div_nonneg (by linarith) hsX.le
+    have : 0 < (a * Real.exp (mY + sY * x) + b * Real.exp (mY + sY * y) -
+        Real.exp (mY + sY * (a * x + b * y))) / sX := div_pos (by linarith) hsX
     linarith
   have hlo : BddBelow {u | h u - u < 0} := by
     refine ⟨-(1 + mX) / sX, fun u hu => ?_⟩
@@ -558,19 +675,67 @@ theorem skewness_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : 
       rw [le_div_iff₀ hsX]
       linarith
     linarith
-  obtain ⟨x₁, x₂, hpos, hneg⟩ := exists_sign_quadratic_of_convexOn hD hlo hhi
-  have hmain := integral_pow_three_le_integral_comp_pow_three hh
-    (fun x hx => hpos x (by simpa using hx)) (fun x hx => hneg x (by simpa using hx)) hU3 hV3
-    (by rw [hEV, hEU]) (by rw [hEV2, hEU2])
-  -- the skewnesses are the standardized third moments
+  obtain ⟨x₁, x₂, hpos, hneg⟩ := exists_sign_quadratic_of_convexOn hD.convexOn hlo hhi
+  obtain ⟨a, b, hab⟩ := exists_zeros_subset_pair_of_strictConvexOn hD
   have hskY : skewness Y P = P[fun ω => U ω ^ 3] := by
-    simp only [skewness, hUdef, div_pow]
+    simp only [skewness, centralMoment, Pi.sub_apply, Pi.pow_apply, hUdef, div_pow]
     rw [integral_div]
   have hskX : skewness X P = P[fun ω => h (U ω) ^ 3] := by
     rw [integral_congr_ae (hhU.mono fun ω hω => by rw [hω])]
-    simp only [skewness, div_pow]
+    simp only [skewness, centralMoment, Pi.sub_apply, Pi.pow_apply, div_pow]
     rw [integral_div]
+  refine ⟨U, h, x₁, x₂, a, b, mX, sX, hh, fun x hx => hpos x (by simpa using hx),
+    fun x hx => hneg x (by simpa using hx), hU3, hV3, by rw [hEV, hEU], by rw [hEV2, hEU2], hskY,
+    hskX, fun u hu => hab u (by simp [hu]), ?_⟩
+  filter_upwards [hhU] with ω hω
+  rw [hω]
+  field_simp
+  ring
+
+/-- **`log (1 + X)` does not increase the skewness.** For a random variable `X ≥ 0` in `L³` on a
+probability space, the skewness of `log (1 + X)` is at most that of `X`; both are `0` when the
+variance of `X` is `0`. Equality can hold, as for every two-point distribution
+(`skewness_log_one_add_lt` gives strict inequality for all others). Van Zwet (1964),
+Theorem 2.2.1, shows that a convex, non-decreasing, non-constant transformation does not
+decrease the standardized odd central moments; this is its third-moment case for the convex
+increasing `φ y = exp y - 1`, as `X = φ (log (1 + X))`, proved here directly for every
+nonnegative `X` in `L³`, discrete counts included. -/
+theorem skewness_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 3 P)
+    (h0 : ∀ᵐ ω ∂P, 0 ≤ X ω) :
+    skewness (fun ω => Real.log (1 + X ω)) P ≤ skewness X P := by
+  rcases (variance_nonneg X P).lt_or_eq with hvar | hvar
+  · obtain ⟨U, h, x₁, x₂, -, -, -, -, hh, hpos, hneg, hU3, hV3, h1, h2, hskY, hskX, -, -⟩ :=
+      skewness_log_one_add_aux hX h0 hvar
+    rw [hskY, hskX]
+    exact integral_pow_three_le_integral_comp_pow_three hh hpos hneg hU3 hV3 h1 h2
+  · have hae := ae_eq_integral_of_variance_eq_zero (hX.mono_exponent (by norm_num)) hvar.symm
+    rw [skewness_eq_zero_of_ae_eq_const hae,
+      skewness_eq_zero_of_ae_eq_const (c := Real.log (1 + P[X])) (by
+        filter_upwards [hae] with ω hω
+        rw [hω])]
+
+/-- **`log (1 + X)` reduces the skewness strictly unless `X` takes at most two values.** For a
+random variable `X ≥ 0` in `L³` on a probability space that is not almost surely equal to one of
+two values (`X ω = a ∨ X ω = b`), the skewness of `log (1 + X)` is strictly smaller than that of
+`X`. -/
+theorem skewness_log_one_add_lt [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 3 P)
+    (h0 : ∀ᵐ ω ∂P, 0 ≤ X ω) (htwo : ∀ a b : ℝ, ¬ ∀ᵐ ω ∂P, X ω = a ∨ X ω = b) :
+    skewness (fun ω => Real.log (1 + X ω)) P < skewness X P := by
+  have hvar : 0 < Var[X; P] := by
+    refine lt_of_le_of_ne (variance_nonneg _ _) fun h => htwo (P[X]) (P[X]) ?_
+    filter_upwards [ae_eq_integral_of_variance_eq_zero (hX.mono_exponent (by norm_num))
+      h.symm] with ω hω
+    exact Or.inl hω
+  obtain ⟨U, h, x₁, x₂, a, b, c, d, hh, hpos, hneg, hU3, hV3, h1, h2, hskY, hskX, hfix, hXU⟩ :=
+    skewness_log_one_add_aux hX h0 hvar
   rw [hskY, hskX]
-  exact hmain
+  refine integral_pow_three_lt_integral_comp_pow_three hh hpos hneg hU3 hV3 h1 h2 fun hall => ?_
+  apply htwo (c + d * a) (c + d * b)
+  filter_upwards [hall, hXU] with ω hω hωX
+  rcases hfix (U ω) hω with hua | hub
+  · left
+    rw [hωX, hω, hua]
+  · right
+    rw [hωX, hω, hub]
 
 end ProbabilityTheory
