@@ -8,8 +8,6 @@ $\mathbb{Q}_\ell$-vector spaces. For a discrete module it is the
 
 - [Continuous cohomology](continuous-cohomology.md)
 - [The long exact sequence of continuous cohomology](long-exact-sequence-for-continuous-cohomology.md)
-- [The first derived limit of a tower](first-derived-limit-of-a-tower.md)
-- [Mittag-Leffler towers have vanishing first derived limit](mittag-leffler-towers-have-vanishing-lim-one.md)
 - [Continuous cohomology of a countable inverse limit of finite modules](continuous-cohomology-of-a-countable-inverse-limit.md)
 - [Continuous cohomology as an inverse limit over finite levels](continuous-cohomology-as-an-inverse-limit.md)
 - [No divisible subgroups modulo finitely generated submodules](no-divisible-subgroups-modulo-finitely-generated-submodules.md)
@@ -17,3 +15,5 @@ $\mathbb{Q}_\ell$-vector spaces. For a discrete module it is the
 - [Finite generation of ℓ-adic cohomology](finite-generation-of-l-adic-cohomology.md)
 - [Rational ℓ-adic cohomology](rational-l-adic-cohomology.md)
 - [Ranks of ℓ-adic cohomology](ranks-of-l-adic-cohomology.md)
+
+See [Sequential derived limits](../../../../GroupTheory/abelian-groups/sequential-derived-limits/README.md) for inverse systems of abelian groups.
