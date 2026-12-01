@@ -14,7 +14,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Gives precise asymptotic estimates for finite-horizon ruin probability when reserves are invested in a risky asset and both insurance and financial risks are heavy tailed, confirming that the ruin probability is determined by whichever risk has the heavier tail; includes tail results for sums and products of independent heavy-tailed variables.
   Reading: abstract read; full text not consulted for this entry.
 - Hansjörg Albrecher and Onno J. Boxma (2004). "A ruin model with dependence between claim sizes and claim intervals". *Insurance: Mathematics and Economics* 35(2):245-254. <https://doi.org/10.1016/j.insmatheco.2003.09.009>
-  Generalizes the classical ruin model to a setting in which the distribution of the time until the next claim depends on the previous claim size, and derives exact analytical expressions for the Laplace transform of the ruin function.
+  Studies a generalization of the classical ruin model in which the distribution of the time until the next claim depends on the previous claim size, and the Laplace transform of the ruin function in that model.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Claudia Klüppelberg, Andreas E. Kyprianou and Ross A. Maller (2004). "Ruin probabilities and overshoots for general Lévy insurance risk processes". *The Annals of Applied Probability* 14(4):1766-1801. <https://doi.org/10.1214/105051604000000927>
   Formulates the insurance risk process as a general Levy process drifting to -infinity and proves general theorems for the ruin probability and the asymptotic overshoot law over a high level when the positive Levy-measure or ladder-height tail is subexponential or convolution equivalent, extending random-walk and compound Poisson results.
@@ -76,7 +76,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Studies optimal dividends under a bankruptcy constraint when the cash-flow drift is itself random (general drifts including Ornstein-Uhlenbeck and CIR).
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Chonghu Guan and Zuo Quan Xu (2024). "Optimal Ratcheting of Dividend Payout Under Brownian Motion Surplus". *SIAM Journal on Control and Optimization* 62(5):2590-2620. <https://doi.org/10.1137/23m159250x>
-  Solves the optimal dividend problem with a ratcheting (non-decreasing payout rate) constraint for drifted Brownian surplus, and studies when a constant payout rate is optimal.
+  Studies the optimal dividend problem with a ratcheting (non-decreasing payout rate) constraint for drifted Brownian surplus, including when a constant payout rate is optimal.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 
 ## Optimal reinsurance
@@ -109,7 +109,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   With the insurer's risk measured by a distortion risk measure and a general premium principle (including expected value and Wang), obtains explicit optimal reinsurance for increasing ceded and retained losses and interprets the optimum as a balance between the risk measure and the premium.
   Reading: abstract read; full text not consulted for this entry.
 - Hirbod Assa (2015). "On optimal reinsurance policy with distortion risk measures and premiums". *Insurance: Mathematics and Economics* 61:70-75. <https://doi.org/10.1016/j.insmatheco.2014.11.007>
-  Introduces marginal indemnification functions, shows the insurer's, reinsurer's and social planner's problems share one formulation under distortion risk measures and premiums, and proves the optimal marginal indemnification takes only the values 0 and 1.
+  Studies optimal reinsurance under distortion risk measures and distortion premiums through marginal indemnification functions, treating the insurer's, the reinsurer's and a social planner's problems in one formulation.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Jun Cai, Christiane Lemieux and Fangda Liu (2016). "OPTIMAL REINSURANCE FROM THE PERSPECTIVES OF BOTH AN INSURER AND A REINSURER". *ASTIN Bulletin* 46(3):815-849. <https://doi.org/10.1017/asb.2015.23>
   First published online 2015-12-14; issue year 2016.
@@ -142,7 +142,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Shows, using general extreme value theory notions, that the CTE-based risk capital allocation rule is asymptotically proportional to the corresponding Value-at-Risk, so that VaR methodology transfers to CTE allocations.
   Reading: full text of the authors' accepted manuscript read.
 - Bin Wang and Ruodu Wang (2011). "The complete mixability and convex minimization problems with monotone marginal densities". *Journal of Multivariate Analysis* 102(10):1344-1360. <https://doi.org/10.1016/j.jmva.2011.05.002>
-  Introduces completely mixable distributions, proves monotone densities with moderate mean are completely mixable, and solves the minimization of the expectation of a convex function of the sum for such marginals.
+  Studies completely mixable distributions, including monotone densities, and the minimization of the expectation of a convex function of a sum with such marginals.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Carole Bernard, Ludger Rüschendorf and Steven Vanduffel (2017). "Value‐at‐Risk Bounds With Variance Constraints". *Journal of Risk and Insurance* 84(3):923-959. <https://doi.org/10.1111/jori.12108>
   First published online 2015-12-11; issue year 2017.
@@ -176,7 +176,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Extends weighted premiums to weighted risk capital allocations, studying properties and computations via Stein-type covariance decompositions.
   Reading: abstract read; full text not consulted for this entry.
 - Andreas Tsanakas (2009). "To split or not to split: Capital allocation with convex risk measures". *Insurance: Mathematics and Economics* 44(2):268-277. <https://doi.org/10.1016/j.insmatheco.2008.03.007>
-  Proposes Aumann-Shapley allocation for convex risk measures, gives explicit formulas for distortion-exponential measures, and shows convex measures can create an incentive for infinite fragmentation.
+  Studies Aumann-Shapley capital allocation for convex risk measures, including distortion-exponential measures, and the incentives such measures create for splitting a portfolio.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Jan Dhaene, Andreas Tsanakas, Emiliano A. Valdez and Steven Vanduffel (2012). "Optimal Capital Allocation Principles". *Journal of Risk and Insurance* 79(1):1-28. <https://doi.org/10.1111/j.1539-6975.2011.01408.x>
   First published online 2011-3-3; issue year 2012.
@@ -188,7 +188,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Proposes two-step market evaluation, characterizes it axiomatically, and proves every time-consistent and market-consistent evaluation with continuous stock prices is of this form, with g-expectation characterizations.
   Reading: abstract read; full text not consulted for this entry.
 - Daniel Bauer and George Zanjani (2016). "The Marginal Cost of Risk, Risk Measures, and Capital Allocation". *Management Science* 62(5):1431-1457. <https://doi.org/10.1287/mnsc.2015.2190>
-  Reverses the usual approach by deriving the marginal cost of risk from economic fundamentals for a profit-maximizing institution and then identifying the risk measure that delivers it; the implied measure depends on context and on claimants' risk preferences over default states and need not satisfy the usual axioms.
+  Studies the marginal cost of risk of a profit-maximizing institution, derived from economic fundamentals, and the risk measure that delivers it, including its dependence on context and on claimants' risk preferences over default states.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - M. Lindholm, R. Richman, A. Tsanakas and M.V. Wüthrich (2022). "DISCRIMINATION-FREE INSURANCE PRICING". *ASTIN Bulletin* 52(1):55-89. <https://doi.org/10.1017/asb.2021.23>
   First published online 2021-10-7; issue year 2022.
@@ -230,7 +230,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Develops a likelihood-based micro-level reserving model using position dependent marked Poisson processes for occurrence, reporting delay, payments and settlement.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Andrei L. Badescu, X. Sheldon Lin and Dameng Tang (2016). "A marked Cox model for the number of IBNR claims: Theory". *Insurance: Mathematics and Economics* 69:29-37. <https://doi.org/10.1016/j.insmatheco.2016.03.016>
-  Models the claim arrival process with reporting delays as a marked Cox process (Erlang-hidden-Markov intensity); proves that the reported and IBNR claim processes are again marked Cox processes with explicitly converted intensities and marks, that the discretely observed counts follow Pascal-HMMs preserving the arrival-epoch information (order-statistics property), and derives closed-form autocorrelations and count …
+  Models the claim arrival process with reporting delays as a marked Cox process with an Erlang hidden-Markov intensity, and studies the resulting reported and IBNR claim processes and the discretely observed claim counts, including their autocorrelations.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 
 ## Credibility theory
@@ -300,7 +300,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Prices a guaranteed participating policy with surrender option via recursive binomial formula and decomposes it into components.
   Reading: abstract read; full text not consulted for this entry.
 - Moshe A. Milevsky and Thomas S. Salisbury (2006). "Financial valuation of guaranteed minimum withdrawal benefits". *Insurance: Mathematics and Economics* 38(1):21-38. <https://doi.org/10.1016/j.insmatheco.2005.06.012>
-  Values GMWBs under static and dynamic policyholder behaviour; the static case decomposes into a Quanto Asian put plus term-certain annuity, the dynamically rational (optimal lapse) case leads to an optimal stopping problem akin to an American put with a non-traditional fee structure.
+  Studies the valuation of guaranteed minimum withdrawal benefits under static and dynamic policyholder behaviour, relating the static case to Asian-type options and the dynamically rational (optimal lapse) case to an optimal stopping problem.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Daniel Bauer, Alexander Kling and Jochen Russ (2008). "A Universal Pricing Framework for Guaranteed Minimum Benefits in Variable Annuities". *ASTIN Bulletin* 38(2):621-651. <https://doi.org/10.2143/ast.38.2.2033356>
   First published online 2015-4-17; issue year 2008.
@@ -320,10 +320,10 @@ One hundred refereed research papers published between December 2001 and Novembe
   Presents a forward integro-differential equation for expected cash flows in semi-Markov life insurance and modifies it to include surrender and free-policy behaviour.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Marcus C. Christiansen and Boualem Djehiche (2020). "Nonlinear reserving and multiple contract modifications in life insurance". *Insurance: Mathematics and Economics* 93:187-195. <https://doi.org/10.1016/j.insmatheco.2020.05.004>
-  Extends the stochastic Thiele equation and the Cantelli theorem to non-Markovian frameworks to resolve the circular dependence between cash flows and prospective reserves under contract modifications, with a recursive scheme for multiple modifications.
+  Studies extensions of the stochastic Thiele equation and the Cantelli theorem to non-Markovian frameworks, for the circular dependence between cash flows and prospective reserves under contract modifications, with a recursive scheme for multiple modifications.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Jamaal Ahmad, Mogens Bladt and Christian Furrer (2023). "Aggregate Markov models in life insurance: Properties and valuation". *Insurance: Mathematics and Economics* 113:50-69. <https://doi.org/10.1016/j.insmatheco.2023.07.006>
-  Introduces aggregate Markov models (non-Markovian state processes obtained by aggregating a Markov chain) for multistate life insurance, gives an explicit characterization of the compensators of the transition counting processes and matrix representations via product integrals of expected accumulated cash flows and prospective reserves for duration-dependent payments, including incidental policyholder …
+  Introduces aggregate Markov models (non-Markovian state processes obtained by aggregating a Markov chain) for multistate life insurance, and studies the compensators of their transition counting processes and matrix representations of expected accumulated cash flows and prospective reserves for duration-dependent payments.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 
 ## Optimal insurance design and risk sharing
@@ -349,7 +349,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   Gives a systematic treatment of risk-sharing rules for insurance losses based on a list of properties, establishes which candidate rules (including conditional mean and the new quantile risk-sharing rule) satisfy them, and gives construction methods.
   Reading: abstract read; full text not consulted for this entry.
 - Xiaoqing Liang, Ruodu Wang and Virginia R. Young (2022). "Optimal insurance to maximize RDEU under a distortion-deviation premium principle". *Insurance: Mathematics and Economics* 104:35-59. <https://doi.org/10.1016/j.insmatheco.2022.01.007>
-  For an RDEU-maximizing buyer facing a distortion-deviation premium principle, proves necessary and sufficient conditions for the optimal indemnity and analyzes three orderings between buyer and seller distortions to determine when no insurance or deductible insurance is optimal.
+  Studies optimal indemnities for a rank-dependent expected utility buyer facing a distortion-deviation premium principle, including how orderings between the buyer's and the seller's distortions bear on when no insurance or deductible insurance is optimal.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 
 ## Insurance markets under adverse selection
@@ -361,11 +361,11 @@ One hundred refereed research papers published between December 2001 and Novembe
   Shows competitive equilibria in RS economy exist but are not incentive efficient due to a consumption externality; markets for consumption rights restore welfare theorems.
   Reading: full text of the published version read.
 - Pierre-André Chiappori, Bruno Jullien, Bernard Salanié and François Salanié (2006). "Asymmetric information in insurance: general testable implications". *The RAND Journal of Economics* 37(4):783-798. <https://doi.org/10.1111/j.1756-2171.2006.tb00057.x>
-  Proves that the positive correlation between coverage and ex post risk extends to general setups (competitive markets, public risk aversion), giving testable implications that the paper also takes to data.
+  Studies whether the positive correlation between coverage and ex post risk extends to general insurance market setups, such as competitive markets and public risk aversion, and the testable implications that follow.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Nick Netzer and Florian Scheuer (2014). "A GAME THEORETIC FOUNDATION OF COMPETITIVE EQUILIBRIA WITH ADVERSE SELECTION". *International Economic Review* 55(2):399-422. <https://doi.org/10.1111/iere.12054>
-  Constructs a game for competitive markets with adverse selection, proves subgame perfect equilibrium exists, and shows Miyazaki-Wilson contracts are the unique robust outcome.
+  Studies a game-theoretic foundation of competitive insurance markets with adverse selection, including the existence of subgame perfect equilibria and the role of Miyazaki-Wilson contracts.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
 - Alex Gershkov, Benny Moldovanu, Philipp Strack and Mengxi Zhang (2023). "Optimal Insurance: Dual Utility, Random Losses, and Adverse Selection". *American Economic Review* 113(10):2581-2614. <https://doi.org/10.1257/aer.20221247>
-  Generalizes the classical monopoly insurance problem under adverse selection (Stiglitz 1977) to random loss distributions possibly correlated with the agent's private risk parameter, with agents having dual-utility (Yaari) risk-averse preferences; characterizes optimal menus, which consist of several deductible-premium pairs or coverage-limit-premium pairs.
+  Studies a generalization of the classical monopoly insurance problem under adverse selection (Stiglitz 1977) to random loss distributions possibly correlated with the agent's private risk parameter, for agents with dual-utility (Yaari) risk-averse preferences, and the structure of optimal menus of deductible or coverage-limit contracts.
   Reading: full text of a working-paper or preprint version read; the published version was not consulted.
