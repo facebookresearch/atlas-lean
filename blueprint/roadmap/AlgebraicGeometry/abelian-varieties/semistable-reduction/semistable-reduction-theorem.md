@@ -105,11 +105,10 @@ A good expansion states and links the following steps of Conrad's proof, which t
 - A. Silverberg and Yu. G. Zarhin, "Semistable reduction and torsion subgroups of abelian
   varieties", *Ann. Inst. Fourier* 45 (1995), 403–420, <https://doi.org/10.5802/aif.1459>: §3,
   pp. 404–405, the Néron model and Definition 3.1 (ii) (semistable reduction: $X_v^0$ is an extension
-  of an abelian variety by an affine torus); Theorem 3.4, pp. 405–406 (the theorem as stated here),
-  whose proof they cite as Proposition 3.6 of SGA 7 I, Exp. IX.
-- A. Grothendieck, "Modèles de Néron et monodromie", Exposé IX in *Groupes de monodromie en géométrie
-  algébrique* (SGA 7 I), Lecture Notes in Mathematics 288, Springer, 1972, 313–523: Théorème 3.6,
-  which Silverberg and Zarhin cite as Proposition 3.6 (p. 406).
+  of an abelian variety by an affine torus); Theorem 3.4, pp. 405–406 (the theorem as stated here), whose proof on
+  p. 406 refers to Proposition 3.6 of their reference [7], A. Grothendieck, "Modèles de Néron et monodromie", in
+  *Groupes de monodromie en géométrie algébrique* (SGA 7 I), Lecture Notes in Mathematics 288, Springer, 1972,
+  pp. 313–523.
 - B. Conrad, "Semistable reduction for abelian varieties", seminar notes, Stanford, 2011,
   <http://math.stanford.edu/~conrad/mordellsem/Notes/L13.pdf>: §2, Definition 2.10 (tori); §3, the
   definition of semi-abelian varieties and Theorem 3.1 (descent of the torus); §4, the definition of
