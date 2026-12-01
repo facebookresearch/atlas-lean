@@ -57,6 +57,17 @@ example : {t | 3 ≤ t ∧ (5 : ℝ) < logViralLoad 3 5 9 10 t} = Ioo (11 / 3) (
     (by norm_num)).2]
   norm_num
 
+-- At the culture threshold, `ℓ = 6`, the window is the closure `[4, 10]` of the infectious window,
+-- which it contains: the boundary case of `ℓ ≤ 6`.
+example : {t | 3 ≤ t ∧ (6 : ℝ) ≤ logViralLoad 3 5 9 10 t} = Icc 4 10 := by
+  rw [(detectable_window (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)).1]
+  norm_num
+
+example : {t | 6 < logViralLoad 3 5 9 10 t} ⊆ {t | 3 ≤ t ∧ (6 : ℝ) < logViralLoad 3 5 9 10 t} :=
+  (infectious_window (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.1.2
+    le_rfl
+
 -- At the endpoint `a₅ = 11 / 3` the viral load equals the limit: the closed window contains it,
 -- the set of times above the limit does not.
 example : logViralLoad 3 5 9 10 (11 / 3) = 5 := by norm_num [logViralLoad]

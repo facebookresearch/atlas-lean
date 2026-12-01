@@ -256,19 +256,15 @@ theorem detectable_window (h₀ : t₀ < tp) (hf : tp < tf) (hvp : 6 < vp) (hℓ
       {t | t₀ ≤ t ∧ ℓ < logViralLoad t₀ tp vp tf t} =
         Ioo (t₀ + (ℓ - 3) * (tp - t₀) / (vp - 3)) (tp + (vp - ℓ) * (tf - tp) / (vp - 6)) := by
   obtain ⟨ht₀, -, -⟩ := window_bounds h₀ hf hvp hℓ hℓvp
-  refine ⟨?_, ?_⟩
-  · rw [← setOf_le_logViralLoad h₀ hf hvp hℓ hℓvp]
-    ext t
-    refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
-    have h' : t ∈ {t | ℓ ≤ logViralLoad t₀ tp vp tf t} := h
-    rw [setOf_le_logViralLoad h₀ hf hvp hℓ hℓvp] at h'
-    exact ht₀.trans h'.1
-  · rw [← setOf_lt_logViralLoad h₀ hf hvp hℓ hℓvp]
-    ext t
-    refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
-    have h' : t ∈ {t | ℓ < logViralLoad t₀ tp vp tf t} := h
-    rw [setOf_lt_logViralLoad h₀ hf hvp hℓ hℓvp] at h'
-    exact ht₀.trans h'.1.le
+  constructor
+  · ext t
+    have h := Set.ext_iff.1 (setOf_le_logViralLoad h₀ hf hvp hℓ hℓvp) t
+    simp only [mem_ofPred_eq, mem_Icc] at h ⊢
+    exact ⟨fun ht => h.1 ht.2, fun ht => ⟨ht₀.trans ht.1, h.2 ht⟩⟩
+  · ext t
+    have h := Set.ext_iff.1 (setOf_lt_logViralLoad h₀ hf hvp hℓ hℓvp) t
+    simp only [mem_ofPred_eq, mem_Ioo] at h ⊢
+    exact ⟨fun ht => h.1 ht.2, fun ht => ⟨ht₀.trans ht.1.le, h.2 ht⟩⟩
 
 theorem setOf_six_lt_logViralLoad (h₀ : t₀ < tp) (hf : tp < tf) (hvp : 6 < vp) :
     {t | 6 < logViralLoad t₀ tp vp tf t} = Ioo (t₀ + 3 * (tp - t₀) / (vp - 3)) tf := by
