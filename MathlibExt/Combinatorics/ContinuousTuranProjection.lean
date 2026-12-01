@@ -24,6 +24,9 @@ nonnegativity, beyond the positive side lengths in the source.
 
 * Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, pp. 1–37,
   Lemma 5.5 and the definition of $\Pr(P)$, p. 25. <https://math.colgate.edu/~integers/y1/y1.pdf>
+* The supremum comparison uses `volumeReal_le_opxD` from
+  `MathlibExt.Combinatorics.ContinuousTuran`, the former private helper
+  `opxD_add_lt.volume_le_opxD` used by the increment bound.
 -/
 
 namespace MetaMathlibExt
@@ -76,9 +79,6 @@ public theorem mul_opxD_init_le {d : ℕ} (n : ℝ) (P : Set (Fin (d + 1) → �
   apply (le_div_iff₀ hn).mpr
   change volume.real S * n ≤ opxD (d + 1) n P
   rw [mul_comm, ← hvol]
-  refine le_csSup ?_ ⟨T, ⟨hT, hTn, hfreeT⟩, rfl⟩
-  refine ⟨volume.real (Icc (0 : Fin (d + 1) → ℝ) (fun _ => n)), ?_⟩
-  rintro _ ⟨U, ⟨_, hUn, _⟩, rfl⟩
-  exact measureReal_mono hUn isCompact_Icc.measure_ne_top
+  exact volumeReal_le_opxD hT hTn hfreeT
 
 end MetaMathlibExt
