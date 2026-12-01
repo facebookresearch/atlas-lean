@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Probability.Statistics.WeightedGaussianObservation
 public import MathlibExt.Probability.Statistics.Nonparametric.EmpiricalCDFPointwise
+public import MathlibExt.Probability.Causality.CausalIdentification
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
@@ -18,7 +20,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 The continuous placement model and descriptive scores of K. Sahlin et al., *BESST — Efficient
 scaffolding of large fragmented assemblies* (2014), doi:10.1186/1471-2105-15-281, Methods,
 Theorem 1 and Additional file 1 §§2.1–2.2. Lengths use the same physical units throughout.
-The edge score is not a calibrated test or an assembly guarantee.
+For a positive library variance the SD is computed from the normalized finite placement law.
+Agreement in empirical shape alone does not guarantee acceptance: the spread ratio must also pass.
+This is a descriptive edge score, not a calibrated test or an assembly guarantee. Both arrays are
+centered in the gap-facing frame, correcting the raw-mean reading of the paper's first transform.
+For at least two valid paired placements the measured spread uses the same pairs and divisor `n-1`;
+this is an estimator convention, not a claim that the source proves unbiasedness.
 -/
 
 @[expose] public noncomputable section
@@ -83,8 +90,69 @@ private theorem placement_pos (L : Lengths) {x : ℝ} (hx : x ∈ Ioo L.a L.e) :
 def placementMeasure (L : Lengths) : Measure ℝ :=
   (volume.restrict (Ioc L.a L.e)).withDensity (fun x => ENNReal.ofReal (placement L x))
 
-private theorem ae_bounds (L : Lengths) : ∀ᵐ x ∂placementMeasure L, x ∈ Ioc L.a L.e :=
-  (withDensity_absolutelyContinuous _ _).ae_le (ae_restrict_mem measurableSet_Ioc)
+/-- Relative Gaussian mass at displacement `d` for a prior `P` on gap-excluded link lengths.
+It is a positive normalizer for finite nonzero `P` and `v > 0`; the zero prior gives zero. -/
+def shiftedGaussianMass (P : Measure ℝ) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) : ℝ :=
+  gaussianMixtureDensity P v (μ - d)
+
+/-- At an observed length `x` and gap `d`, the reflected location likelihood is the physical
+library density at insert length `x + d` (for a positive library variance). -/
+theorem gaussianPDFReal_reflected_location (μ : ℝ) (v : ℝ≥0) (x d : ℝ) :
+    gaussianPDFReal x v (μ - d) = gaussianPDFReal μ v (x + d) := by
+  simp only [gaussianPDFReal_def]
+  rw [show (μ - d - x) ^ 2 = (x + d - μ) ^ 2 by ring]
+
+/-- Law of the gap-excluded observation under a positive-variance Gaussian library and a
+finite nonzero placement measure `P`. For other inputs this is the totalized Gaussian tilt. -/
+abbrev weightedGaussianObservation (P : Measure ℝ) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :=
+  gaussianLocationPosterior P v (μ - d)
+
+/-- For a finite nonzero placement measure and positive library variance the ratio gives
+the expectation of any posterior-integrable observable. As a totalized identity it holds for
+all `P` and `h`, without implying a probability interpretation at zero mass. -/
+theorem integral_weightedGaussianObservation (P : Measure ℝ) (μ : ℝ) (v : ℝ≥0) [NeZero v]
+    (d : ℝ) (h : ℝ → ℝ) : (∫ x, h x ∂weightedGaussianObservation P μ v d) =
+      (∫ x, h x * gaussianPDFReal μ v (x + d) ∂P) / shiftedGaussianMass P μ v d := by
+  rw [integral_gaussianLocationPosterior, shiftedGaussianMass]
+  simp_rw [gaussianPDFReal_reflected_location]
+
+/-- Mean gap-excluded observation under a finite nonzero placement measure and positive library
+variance. Differentiation in the gap, rather than the Gaussian observation, reverses the sign. -/
+theorem integral_weightedGaussianObservation_id (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P]
+    (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
+    (∫ x, x ∂weightedGaussianObservation P μ v d) = μ - d -
+      v * deriv (shiftedGaussianMass P μ v) d / shiftedGaussianMass P μ v d := by
+  rw [integral_gaussianLocationPosterior_id, gaussianPosteriorMean_eq_add_mul_deriv_log,
+    ((hasDerivAt_gaussianMixtureDensity P (v := v) (μ - d)).log
+      (gaussianMixtureDensity_pos P (v := v) (μ - d)).ne').deriv]
+  have hd : deriv (shiftedGaussianMass P μ v) d = -deriv (gaussianMixtureDensity P v) (μ - d) :=
+    deriv_comp_const_sub _ _ _
+  rw [hd, (hasDerivAt_gaussianMixtureDensity P (v := v) _).deriv, shiftedGaussianMass]
+  ring
+
+/-- For finite nonzero placement mass and positive library variance, reflection of the Gaussian
+observation coordinate preserves the second logarithmic derivative in the variance formula. -/
+theorem variance_weightedGaussianObservation (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P]
+    (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
+    Var[id; weightedGaussianObservation P μ v d] = v * (1 + v *
+      deriv (deriv fun k => log (shiftedGaussianMass P μ v k)) d) := by
+  rw [variance_gaussianLocationPosterior, gaussianPosteriorSecondMoment_sub_sq_eq]
+  let f := fun y => log (gaussianMixtureDensity P v y)
+  have h : deriv (fun k => log (shiftedGaussianMass P μ v k)) = fun k => -deriv f (μ - k) :=
+    funext fun k => deriv_comp_const_sub f μ k
+  rw [h, deriv.fun_neg, deriv_comp_const_sub, neg_neg]
+
+/-- For finite placement mass and positive library variance, differentiate the normalizing
+integral in the gap by integrating the physical PDF's first derivative. -/
+theorem hasDerivAt_shiftedGaussianMass (P : Measure ℝ) [IsFiniteMeasure P]
+    (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) : HasDerivAt (shiftedGaussianMass P μ v)
+      (∫ x, (μ - (x + d)) / v * gaussianPDFReal μ v (x + d) ∂P) d := by
+  apply ((hasDerivAt_gaussianMixtureDensity P (v := v) (μ - d)).comp_const_sub μ d).congr_deriv
+  rw [← integral_neg]
+  apply integral_congr_ae
+  filter_upwards with x
+  rw [gaussianPDFReal_reflected_location]
+  ring
 
 private theorem prior_mass (L : Lengths) : placementMeasure L univ =
     ENNReal.ofReal (∫ x in L.a..L.e, placement L x) := by
@@ -273,8 +341,7 @@ theorem observation_variance (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (
   have h₂ : HasDerivAt (fun k => deriv g k / g k)
       ((boundaryDensity L μ v d * g d - deriv g d * deriv g d) / g d ^ 2) d :=
     (hasDerivAt_deriv_mass L μ v d).div (h₁ d) (hpos d).ne'
-  rw [variance_weightedGaussianObservation _
-    ((ae_bounds L).mono fun _ hx => Ioc_subset_Icc_self hx)]
+  rw [variance_weightedGaussianObservation]
   change ↑v * (1 + ↑v * deriv (deriv fun k => log (g k)) d) = _
   rw [hlog, h₂.deriv]
   field_simp [(hpos d).ne']
@@ -348,26 +415,99 @@ theorem edgeScore_spec {s t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (ht : t ∈ Icc 
     exact ⟨iff_of_true (by linarith) h, Or.inr ⟨hsum, by linarith [hs.2, ht.2]⟩⟩
   · exact ⟨iff_of_false (fun hn => hn rfl) h, Or.inl rfl⟩
 
-/-- Score raw paired positions using the two printed BESST coordinate transforms: reflect the
-first coordinate around the end of the first contig and subtract its raw sample mean; subtract
-the second sample's mean from the second coordinate. No pairs yield zero by convention. -/
-def linkScore (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d observed : ℝ) (firstIsShort : Bool)
-    {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
-  if hn : n = 0 then 0 else
-    haveI : NeZero n := ⟨hn⟩
-    let firstLength : ℝ := if firstIsShort then L.short else L.long
-    edgeScore (variation (observationSpread L μ v d) observed)
-      (dispersity (fun i => (firstLength - x i) - (∑ j, x j) / n)
-        (fun i => y i - (∑ j, y j) / n))
+open MathlibExt.Probability.Causality (popMean popVar)
 
-/-- The model score is either zero or strictly above one and at most two. -/
-theorem linkScore_range (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d observed : ℝ)
-    (firstIsShort : Bool) {n : ℕ} (x y : Fin n → ℝ) :
-    linkScore L μ v d observed firstIsShort x y ∈ ({0} : Set ℝ) ∪ Ioc 1 2 := by
-  by_cases hn : n = 0
+private theorem mean_add {n : ℕ} [NeZero n] (x : Fin n → ℝ) (c : ℝ) :
+    popMean (fun i => x i + c) = popMean x + c := by
+  have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
+  simp only [popMean, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  field_simp
+
+/-- Reflecting a nonempty sample about any origin `m` and then subtracting the mean of the
+*reflected* sample gives `mean(x) - xᵢ`, independently of `m`. Subtracting the raw mean after
+reflection instead would leave a residual offset `m - 2 mean(x)`. -/
+theorem center_reflection {n : ℕ} [NeZero n] (x : Fin n → ℝ) (m : ℝ) (i : Fin n) :
+    (m - x i) - popMean (fun j => m - x j) = popMean x - x i := by
+  have hn : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n)
+  simp only [popMean, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  field_simp
+  ring
+
+/-- Descriptive shape similarity of nonempty paired coordinates: center the first sample after
+reflection and center the second without reflection, then compare their empirical CDFs. -/
+def pairedDispersity {n : ℕ} [NeZero n] (x y : Fin n → ℝ) : ℝ :=
+  dispersity (fun i => popMean x - x i) (fun i => y i - popMean y)
+
+/-- Independently translating either nonempty coordinate sample leaves its centered shape
+and hence the descriptive dispersity unchanged. -/
+theorem pairedDispersity_translate {n : ℕ} [NeZero n] (x y : Fin n → ℝ) (a b : ℝ) :
+    pairedDispersity (fun i => x i + a) (fun i => y i + b) = pairedDispersity x y := by
+  unfold pairedDispersity
+  rw [mean_add, mean_add]
+  simp
+
+private theorem var_translate {n : ℕ} [NeZero n] (z : Fin n → ℝ) (a : ℝ) :
+    popVar (fun i => z i + a) = popVar z := by simp [popVar, mean_add]
+
+/-- Sample standard deviation of paired gap-excluded observations, using divisor `n-1` for
+`n ≥ 2` and explicitly returning zero otherwise. Measure `x` from the first contig's outer end
+and `y` from the second contig's gap-facing end, in the same length units and using consistent
+fragment endpoints. On a first contig of length `m` the observed length is `(m-xᵢ)+yᵢ`;
+its sample SD is that of `yᵢ-xᵢ`, since `m` is constant. -/
+def pairedSpread {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
+  if 2 ≤ n then √(popVar fun i => y i - x i) else 0
+
+/-- For at least two pairs, the observed SD equals the square root of the `n-1` variance of
+the *actual sums* of the two gap-facing distances; the first-contig length `m` cancels. -/
+theorem pairedSpread_eq_distances {n : ℕ} (hn : 2 ≤ n) (x y : Fin n → ℝ) (m : ℝ) :
+    pairedSpread x y = √(popVar fun i => (m - x i) + y i) := by
+  have : NeZero n := ⟨by omega⟩
+  rw [pairedSpread, ite_eq_left hn, show (fun i => (m - x i) + y i) =
+    (fun i => (y i - x i) + m) from funext fun i => by ring, var_translate]
+
+/-- Changing the two coordinate origins changes every observed link length by the same
+constant. It cannot change the sample SD; this also holds under the small-sample convention. -/
+theorem pairedSpread_translate {n : ℕ} (x y : Fin n → ℝ) (a b : ℝ) :
+    pairedSpread (fun i => x i + a) (fun i => y i + b) = pairedSpread x y := by
+  by_cases hn : 2 ≤ n
+  · have : NeZero n := ⟨by omega⟩
+    rw [pairedSpread, pairedSpread, ite_eq_left hn, ite_eq_left hn,
+      show (fun i => y i + b - (x i + a)) = (fun i => (y i - x i) + (b - a)) from
+        funext fun i => by ring, var_translate]
+  · simp [pairedSpread, hn]
+
+/-- Score a paired array for feasible contig/read lengths, library mean `μ`, positive library
+variance `v` and a supplied gap estimate `d` (not fitted here). Coordinates `x` increase from
+the first contig's outer end toward the gap, `y` from the second contig's gap-facing end away
+from it. The same pairs give the `n-1` sample SD of gap-excluded lengths and the centered CDFs.
+Compare that SD with the modeled conditional observation spread. Fewer than two pairs or zero
+spread score zero. The numerical function does not validate read alignments or coordinates. -/
+def linkScore (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ)
+    {n : ℕ} (x y : Fin n → ℝ) : ℝ :=
+  if hn : 2 ≤ n then
+    haveI : NeZero n := ⟨by omega⟩
+    edgeScore (variation (observationSpread L μ v d) (pairedSpread x y)) (pairedDispersity x y)
+  else 0
+
+/-- Independently translating the positions on either contig leaves the complete raw-pair
+score unchanged for fixed feasible lengths, positive library variance and supplied gap. -/
+theorem linkScore_translate (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ)
+    {n : ℕ} (x y : Fin n → ℝ) (a b : ℝ) :
+    linkScore L μ v d (fun i => x i + a) (fun i => y i + b) = linkScore L μ v d x y := by
+  by_cases hn : 2 ≤ n
+  · simp [linkScore, hn, pairedSpread_translate, pairedDispersity_translate]
   · simp [linkScore, hn]
-  · rw [linkScore, dite_eq_right hn]
-    have : NeZero n := ⟨hn⟩
+
+/-- For feasible contig/read lengths and positive library variance the raw-pair edge score is
+zero or in `(1,2]`, without any independence or accuracy assumption. -/
+theorem linkScore_range (L : Lengths) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ)
+    {n : ℕ} (x y : Fin n → ℝ) : linkScore L μ v d x y ∈ ({0} : Set ℝ) ∪ Ioc 1 2 := by
+  by_cases hn : 2 ≤ n
+  · rw [linkScore, dite_eq_left hn]
+    have : NeZero n := ⟨by omega⟩
     exact (edgeScore_spec (variation_mem _ _) (dispersity_mem _ _)).2
+  · simp [linkScore, hn]
 
 end Domains.Biology.ComputationalBiology.ScaffoldEdgeScore
