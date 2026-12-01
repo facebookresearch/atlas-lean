@@ -4,7 +4,7 @@
 
 $$\dot x_k = f_k x_k - x_k \sum_{l} f_l x_l,$$
 
-and at time $t_i$ a fraction $\varepsilon \ll 1$ of clone $p_i$ becomes clone $i$. Cells are sampled at time $t_{n+1}$ with observed clone counts $a_0, \dots, a_n > 0$ (multinomial given $x(t_{n+1})$; positivity is needed for the logarithms below). Waiting times between consecutive events have mean $1/\theta$, where the mutation rates have mean $\theta$; the normal clone has fitness $f_0 = 1$.
+and at time $t_i$ a fraction $\varepsilon \ll 1$ of clone $p_i$ becomes clone $i$. Cells are sampled at time $t_{n+1}$ with observed clone counts $a_0, \dots, a_n > 0$ (multinomial given $x(t_{n+1})$; positivity is needed for the logarithms below). In the source's likelihood model (Eq. (4)), ordering the events as $\sigma_1, \dots, \sigma_n$ with $\sigma_{n+1} = n+1$ (sampling), each consecutive interval $t_{\sigma_{j+1}} - t_{\sigma_j}$ ($j = 1, \dots, n$) contributes a time factor $\mathrm{Pois}(t_{\sigma_{j+1}} - t_{\sigma_j};\, 1/\theta_{\sigma_j})$ of mean $1/\theta_{\sigma_j}$, taken as in the source to achieve its maximum at spacing $1/\theta_{\sigma_j}$, while the mutation rates $\theta_1, \dots, \theta_n$ are independent normal with mean $\theta$ and standard deviation $\nu$ (hence maximized at $\theta_i = \theta$); the time and rate likelihoods are the products of these factors, and the normal clone has fitness $f_0 = 1$.
 
 **Two-clone reduction.** For any two clones $i, j$, the relative abundance $y_i = x_i / (x_i + x_j)$ again obeys a two-type replicator equation, so if $y_i = \varepsilon$ at time $0$,
 
@@ -24,7 +24,7 @@ where $A_i$ is the set of ancestors of $i$ including $i$. Maximum-likelihood inf
 
 ## Expansion
 
-The time and rate factors are maximized at their means: consecutive events spaced by $1/\theta$, all rates equal to $\theta$. The multinomial factor is maximized when $x_i(t_{n+1}) = a_i / \sum_l a_l$, which implies $y_i(t_{n+1}) = a_i / (a_i + a_{p_i})$ for each clone and its parent. Inserting the two-clone solution with elapsed time $t_{n+1} - t_i = (n - \mu_i + 1)/\theta$ gives
+With the source's normal rate factors maximized at $\theta_i = \theta$ and its time factors taken maximal at spacing $1/\theta_{\sigma_j} = 1/\theta$, consecutive events are spaced by $1/\theta$ with $t_{\sigma_1} = 0$ and all rates equal to $\theta$. The multinomial factor is maximized when $x_i(t_{n+1}) = a_i / \sum_l a_l$, which implies $y_i(t_{n+1}) = a_i / (a_i + a_{p_i})$ for each clone and its parent. Inserting the two-clone solution with elapsed time $t_{n+1} - t_i = (n - \mu_i + 1)/\theta$ gives
 
 $$f_{p_i} - f_i = \frac{\theta}{n - \mu_i + 1} \log\!\left(\frac{\varepsilon}{1 - \varepsilon} \cdot \frac{a_{p_i}}{a_i}\right),$$
 
