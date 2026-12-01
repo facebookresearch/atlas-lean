@@ -99,7 +99,7 @@ theorem adjugate_mul_eq_of_mul_eq {A : Matrix (Fin 2) (Fin 2) ℤ} (hp0 : p ≠ 
 
 -- Slashing both factors of the pointwise weight-2 Petersson product by `b` with `det b > 0` moves
 -- the point by `b`.
-theorem petersson_slash_of_det_pos {b : GL (Fin 2) ℝ}
+theorem _root_.UpperHalfPlane.petersson_slash_of_det_pos {b : GL (Fin 2) ℝ}
     (hb : (0 : ℝ) < (GeneralLinearGroup.det b : ℝ)) (F G : ℍ → ℂ) (τ : ℍ) :
     petersson 2 (F ∣[(2 : ℤ)] b) (G ∣[(2 : ℤ)] b) τ = petersson 2 F G (b • τ) := by
   rw [UpperHalfPlane.petersson_slash, UpperHalfPlane.σ, ite_eq_left hb]
@@ -124,15 +124,6 @@ private lemma continuous_slash (f : CuspForm (Gamma0 N) 2) (b : GL (Fin 2) ℝ) 
   rw [← CuspForm.coe_translate f b]
   exact (CuspForm.translate f b).holo'.continuous
 
-private lemma volume_gfs_ne_top (K : Subgroup SL(2, ℤ)) [K.FiniteIndex] :
-    volume (gammaFundamentalSet K) ≠ ⊤ := by
-  have := Fintype.ofFinite (SL(2, ℤ) ⧸ K)
-  unfold gammaFundamentalSet
-  refine ne_top_of_le_ne_top ?_ (measure_iUnion_fintype_le volume _)
-  refine ENNReal.sum_ne_top.2 fun q _ => ?_
-  rw [measure_smul]
-  exact ModularGroup.volume_fd_lt_top.ne
-
 -- `petersson 2 (f ∣ b₁) (g ∣ b₂)` is integrable on the fundamental set of every finite-index
 -- subgroup `K ≤ SL(2, ℤ)`, for `det bᵢ > 0`.
 theorem integrableOn_petersson_slash [NeZero N] (f g : CuspForm (Gamma0 N) 2)
@@ -141,7 +132,8 @@ theorem integrableOn_petersson_slash [NeZero N] (f g : CuspForm (Gamma0 N) 2)
     IntegrableOn (petersson 2 (⇑f ∣[(2 : ℤ)] b₁) (⇑g ∣[(2 : ℤ)] b₂)) (gammaFundamentalSet K) := by
   obtain ⟨C₁, hC₁⟩ := bdd_slash f h₁
   obtain ⟨C₂, hC₂⟩ := bdd_slash g h₂
-  exact Measure.integrableOn_of_bounded (volume_gfs_ne_top K)
+  exact Measure.integrableOn_of_bounded
+    (GammaFundamentalSet.volume_gammaFundamentalSet_lt_top K).ne
     (UpperHalfPlane.petersson_continuous 2 (continuous_slash f b₁)
       (continuous_slash g b₂)).aestronglyMeasurable
     (Filter.Eventually.of_forall fun τ =>
@@ -149,11 +141,6 @@ theorem integrableOn_petersson_slash [NeZero N] (f g : CuspForm (Gamma0 N) 2)
 
 private lemma one_det_pos : (0 : ℝ) < (GeneralLinearGroup.det (1 : GL (Fin 2) ℝ) : ℝ) := by
   simp
-
--- A cusp form on `Γ₀(N)` is invariant under `Γ₀(N)`.
-private lemma slash_mapGL_eq (f : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 N) :
-    ⇑f ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ γ = ⇑f :=
-  SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hγ)
 
 -- `petersson 2 F G` is invariant under `γ ∈ SL(2, ℤ)` when `F` and `G` are.
 theorem petersson_smul_eq_of_slash_eq {F G : ℍ → ℂ} {γ : SL(2, ℤ)}
@@ -204,9 +191,10 @@ private lemma invariant_left (h₁ : A.det ≠ 0) (f g : CuspForm (Gamma0 N) 2) 
         petersson 2 (⇑f ∣[(2 : ℤ)] glZ A h₁) ⇑g τ := by
   intro γ hγ τ
   obtain ⟨δ, hδ, e⟩ := exists_Gamma0_mul_eq hA hdet hp hpN hγ
-  refine petersson_smul_eq_of_slash_eq ?_ (slash_mapGL_eq g hγ.1) τ
+  refine petersson_smul_eq_of_slash_eq ?_
+    (SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hγ.1)) τ
   rw [← SlashAction.slash_mul, map_intMatrixToGL_mul_mapGL _ e, SlashAction.slash_mul,
-    slash_mapGL_eq f hδ]
+    SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hδ)]
 
 -- `petersson 2 f (g ∣ adj A)` is invariant under the conjugate of `Γ₀(N) ⊓ ±Γ(p)` by `A`,
 -- for an upper triangular integral `A` of determinant `p`, `p` a prime not dividing `N`.
@@ -218,10 +206,12 @@ theorem petersson_slash_adjugate_smul_eq (h₂ : A.adjugate.det ≠ 0)
         petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate h₂) τ := by
   rintro δ ⟨γ, hγ, e⟩ τ
   refine petersson_smul_eq_of_slash_eq
-    (slash_mapGL_eq f (conjByIntMatrix_le_Gamma0 hA hdet hp hpN ⟨γ, hγ, e⟩)) ?_ τ
+    (SlashInvariantFormClass.slash_action_eq f _
+      (Subgroup.mem_map_of_mem _ (conjByIntMatrix_le_Gamma0 hA hdet hp hpN ⟨γ, hγ, e⟩))) ?_ τ
   rw [← SlashAction.slash_mul,
     map_intMatrixToGL_mul_mapGL _ (adjugate_mul_eq_of_mul_eq hp.ne_zero hdet e),
-    SlashAction.slash_mul, slash_mapGL_eq g hγ.1]
+    SlashAction.slash_mul, SlashInvariantFormClass.slash_action_eq g _
+      (Subgroup.mem_map_of_mem _ hγ.1)]
 
 include hA hdet hp hpN in
 /-- **Moving one coset representative across the Petersson pairing.** Let `p` be a prime not
