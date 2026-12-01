@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.Combinatorics.ContinuousTuranAvoidance
 import MathlibExt.Combinatorics.ContinuousTuranDiscreteLowerBound
 
-open MetaMathlibExt
+open MetaMathlibExt MeasureTheory Set
 
 -- There are no avoiding competitors for the empty pattern, even on a nonempty grid.
 example : patternEx 2 ∅ = 0 ∧ opx 2 ∅ = 0 :=
@@ -29,10 +30,40 @@ example : ⌊(1 / 4 : ℝ) / (1 / 2)⌋₊ = 0 ∧ ⌊(3 / 4 : ℝ) / (1 / 2)⌋
     norm_num
 
 example : ⌊(1 / 4 : ℝ) / (1 / 2)⌋₊ < ⌊(3 / 4 : ℝ) / (1 / 2)⌋₊ :=
-  floor_lt_floor_of_add_le (by norm_num) (by norm_num) (by norm_num)
+  Nat.floor_div_lt_floor_div_of_add_le (by norm_num) (by norm_num) (by norm_num)
 
--- A nondegenerate client with two points in one row and a fractional column gap.
+local notation "P" => ({(0, 0), (1 / 2, 0)} : Set (ℝ × ℝ))
+
+-- The one-cell grid cannot contain two distinct points. Its singleton is optimal.
+example : patternEx 1 P = 1 := by
+  apply le_antisymm (by simpa only [one_pow] using patternEx_le_sq 1 P)
+  apply one_le_patternEx_of_nontrivial (by decide)
+  refine ⟨(0, 0), by simp, (1 / 2, 0), by simp, ?_⟩
+  intro h
+  have hfst := congrArg Prod.fst h
+  norm_num at hfst
+
+-- Compute the area of a specific avoiding open square without the transference theorem.
+example : (1 / 16 : ℝ) ≤ opx 1 P := by
+  let I := Ioo (0 : ℝ) (1 / 4)
+  have hI : I ⊆ Icc (0 : ℝ) 1 := fun _ hx =>
+    ⟨hx.1.le, hx.2.le.trans (by norm_num)⟩
+  have hfree : ¬ PointSetContainsPattern (I ×ˢ I) P := by
+    apply ContinuousTuran.not_pointSetContainsPattern_of_fst_gap
+      (p := (0, 0)) (q := (1 / 2, 0)) (a := 0) (b := 1 / 4)
+    · simp
+    · simp
+    · norm_num
+    · norm_num
+    · exact fun _ hz => hz.1
+  have harea : volume.real (I ×ˢ I) = (1 / 16 : ℝ) := by
+    rw [measureReal_def, Measure.volume_eq_prod, Measure.prod_prod, ENNReal.toReal_mul]
+    norm_num [I, Real.volume_Ioo]
+  rw [← harea]
+  exact ContinuousTuran.volume_real_le_opx_of_avoids (isOpen_Ioo.prod isOpen_Ioo)
+    (prod_mono hI hI) hfree
+
+-- The same pattern also serves as a client of the asymptotic theorem.
 example :
-    (fun n : ℕ => (patternEx n {(0, 0), (1 / 2, 0)} : ℝ)) =O[Filter.atTop]
-      (fun n : ℕ => opx n {(0, 0), (1 / 2, 0)}) :=
+    (fun n : ℕ => (patternEx n P : ℝ)) =O[Filter.atTop] (fun n : ℕ => opx n P) :=
   patternEx_isBigO_opx ((Set.finite_singleton _).insert _)

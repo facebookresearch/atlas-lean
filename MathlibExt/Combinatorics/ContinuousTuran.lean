@@ -1094,9 +1094,9 @@ private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0
     _ = t * c * n ^ 2 + t * (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by ring
 
 
-/-- **Scaled floors of separated real numbers.** If $u > 0$, $a \ge 0$ and $a + u \le b$,
-then the natural-number floor of $a/u$ is strictly smaller than that of $b/u$. -/
-public theorem _root_.MetaMathlibExt.floor_lt_floor_of_add_le {a b u : ℝ}
+/-- **Scaled natural floors are strictly ordered after a full step.** If $u > 0$, $a \ge 0$,
+and $a + u \le b$, then $\lfloor a/u\rfloor_+ < \lfloor b/u\rfloor_+$. -/
+public theorem _root_.Nat.floor_div_lt_floor_div_of_add_le {a b u : ℝ}
     (hu : 0 < u) (ha : 0 ≤ a) (hab : a + u ≤ b) :
     ⌊a / u⌋₊ < ⌊b / u⌋₊ := by
   have h1 : a / u + 1 ≤ b / u := by
@@ -1197,7 +1197,7 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
       have hlt : (((k : ℕ) : ℝ) - 1) * r < (((k' : ℕ) : ℝ) - 1) * r := by nlinarith
       have h := hf 0 (P k' k) (hP _ _) (P k k) (hP _ _) (by simpa [P] using hlt)
       simp only [P, Matrix.cons_val_zero] at h
-      refine floor_lt_floor_of_add_le hu (hcell k k).2.1.le ?_
+      refine Nat.floor_div_lt_floor_div_of_add_le hu (hcell k k).2.1.le ?_
       nlinarith
     have hmonoZ : StrictMono fun l : Fin t => ⌊f 2 ((((l : ℕ) : ℝ) + 1) * c) / u⌋₊ := by
       intro l l' hll
@@ -1205,7 +1205,7 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
       have hlt : (((l : ℕ) : ℝ) + 1) * c < (((l' : ℕ) : ℝ) + 1) * c := by nlinarith
       have h := hf 2 (P l l') (hP _ _) (P l l) (hP _ _) (by simpa [P] using hlt)
       simp only [P, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at h
-      refine floor_lt_floor_of_add_le hu (hcell l l).2.2.le ?_
+      refine Nat.floor_div_lt_floor_div_of_add_le hu (hcell l l).2.2.le ?_
       nlinarith
     classical
     refine hfree (Finset.univ.image fun k : Fin t => ⌊f 0 ((((k : ℕ) : ℝ) - 1) * r) / u⌋₊)
