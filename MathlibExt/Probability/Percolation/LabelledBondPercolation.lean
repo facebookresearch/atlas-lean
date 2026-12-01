@@ -42,9 +42,12 @@ labels are separate Bernoulli coordinates. Only the projection to a simple conne
 forgets loops and identifies parallel endpoints. `BondGraph.reachable_iff_openSteps` relates the
 simple graph to finite sequences of retained steps, including the empty sequence.
 
-The thresholds below are definitions by evaluation of the bond measure on events. No event
-measurability theorem, identification of the uniform coupling's marginals with the bond law,
-or phase-transition theorem is asserted here.
+The law is evaluated as outer mass unless the event is known to be measurable. The existence
+threshold uses positive outer mass, and the two-point kernel uses the real-valued outer mass of
+connection. They have the usual probability interpretation for measurable events. The uniqueness
+threshold instead uses mass zero of the complement, so it asserts almost-sure uniqueness without
+requiring a measurability hypothesis. No event measurability theorem, identification of the uniform
+coupling's marginals with the bond law, or phase-transition theorem is asserted here.
 
 ## References
 
@@ -107,8 +110,8 @@ structure Aut where
   /-- The endpoints of the image label are the images of the original endpoints. -/
   preserves : ∀ e, G.ends (edge e) = Sym2.map vertex (G.ends e)
 
-/-- There is a finite set of representatives for the vertex orbits of label-preserving
-incidence automorphisms. -/
+/-- There is a finite set of vertex orbit representatives for automorphisms that permute vertices
+and labels while preserving incidence. -/
 def QuasiTransitive : Prop :=
   ∃ S : Finset V, ∀ x : V, ∃ y ∈ S, ∃ a : G.Aut, a.vertex y = x
 
@@ -182,20 +185,24 @@ def percolates : Set (Set E) := {ω | (G.infiniteClusters ω).Nonempty}
 /-- The event that there is exactly one infinite cluster as a set of vertices. -/
 def uniqueInfiniteCluster : Set (Set E) := {ω | ∃! C, C ∈ G.infiniteClusters ω}
 
-/-- The infimum in `[0, 1]` of parameters giving positive mass to the existence event. -/
+/-- The infimum in `[0, 1]` of parameters giving positive outer mass to the existence event.
+For a measurable event this is positive probability. -/
 noncomputable def pc : unitInterval :=
   sInf {p | 0 < setBernoulli (Set.univ : Set E) p G.percolates}
 
-/-- The infimum in `[0, 1]` of parameters at which the uniqueness event has mass one. -/
+/-- The infimum in `[0, 1]` of parameters with almost-sure uniqueness, expressed by zero outer
+mass of the nonuniqueness event. This does not require the event to be measurable. -/
 noncomputable def pu : unitInterval :=
-  sInf {p | setBernoulli (Set.univ : Set E) p G.uniqueInfiniteCluster = 1}
+  sInf {p | setBernoulli (Set.univ : Set E) p (G.uniqueInfiniteCluster)ᶜ = 0}
 
-/-- The real-valued connection probability at the pair `(x, y)`. -/
+/-- The real-valued outer mass of the connection event at `(x, y)`. This is the connection
+probability when the event is measurable. -/
 noncomputable def twoPoint (p : unitInterval) (x y : V) : ℝ :=
   (setBernoulli (Set.univ : Set E) p {ω | y ∈ G.cluster ω x}).toReal
 
 /-- A continuous complex linear operator has the two-point kernel if its value on the unit
-vector at each `y` has coordinate `x` equal to the connection probability at `(x, y)`. -/
+vector at each `y` has coordinate `x` equal to `twoPoint p x y`: the connection outer mass,
+which is the connection probability for measurable events. -/
 def HasKernel (p : unitInterval) (T : ComplexL2 V →L[ℂ] ComplexL2 V) : Prop := by
   classical
   exact ∀ x y, (T (lp.single 2 y (1 : ℂ))) x = (G.twoPoint p x y : ℂ)
@@ -246,8 +253,9 @@ lemma finite_vertexBoundary (hG : G.LocallyFinite) (A : Finset V) :
   exact Set.mem_iUnion.2 ⟨x, Set.mem_iUnion.2 ⟨hx, Set.mem_iUnion.2 ⟨e,
     Set.mem_iUnion.2 ⟨hxe, Sym2.mem_toFinset.mpr hye⟩⟩⟩⟩
 
-/-- The infimum of the boundary-to-volume ratios over finite nonempty sets. On locally finite
-labelled graphs the boundaries are finite, so `Set.ncard` is their ordinary cardinality. -/
+/-- The infimum of `Set.ncard` boundary size divided by vertex-set size over finite nonempty
+sets. For locally finite labelled graphs this is the ordinary boundary-to-volume infimum.
+In general an infinite boundary contributes a ratio of zero by the convention for `Set.ncard`. -/
 noncomputable def vertexExpansion : ℝ :=
   sInf {r | ∃ A : Finset V, A.Nonempty ∧ r = (G.vertexBoundary A).ncard / (A.card : ℝ)}
 
