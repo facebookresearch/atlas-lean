@@ -37,7 +37,8 @@ than the explicit automaton bound in the source.
 
 * Nadav Kohen, *A Linear Representation for Constant Term Sequences mod $p^a$ with
   Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026),
-  Article 26.4.2, pp. 1–18, especially Proposition 12 (p. 9).
+  Article 26.4.2, pp. 1–18, especially Lemma 4 (pp. 4–5), Proposition 12 (p. 9) and
+  Lemma 25 (p. 13).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Kohen/kohen9.pdf
 -/
 
@@ -138,6 +139,42 @@ private theorem laurentDeg_pow_le {R : Type*} [Semiring R] {r : ℕ}
 
 end laurentCartier_pow_mul_single_eq_sum
 
+/-!
+## Degree bounds for iterated Cartier steps
+
+For a prime $p$, natural $a$, and Laurent polynomials $\tilde P$ and $Q_0$ over
+$\mathbb Z/p^a\mathbb Z$, every finite list of digits $k < p$ gives iterates of
+$Q \mapsto \Lambda_p(\tilde P^k Q)$ starting at $Q_0$ of degree at most
+$\max(\deg \tilde P - 1, \deg Q_0)$. The proof uses only bounds on exponent vectors
+in the support, so the same argument works over the integers and also covers $a=0$.
+-/
+
+private theorem laurentDeg_foldl_laurentCartier_le_of_ne_zero {R : Type*} [Semiring R]
+    {r p : ℕ} (hp : p ≠ 0)
+    (P Q : AddMonoidAlgebra R (Fin r → ℤ)) (ks : List ℕ) (hks : ∀ k ∈ ks, k < p) :
+    laurentDeg (ks.foldl (fun R k => laurentCartier p (P ^ k * R)) Q) ≤
+      max (laurentDeg P - 1) (laurentDeg Q) := by
+  let m := max (laurentDeg P - 1) (laurentDeg Q)
+  have hP : laurentDeg P ≤ m + 1 := by dsimp [m]; omega
+  refine ks.foldlRecOn (motive := fun R => laurentDeg R ≤ m) _ (le_max_right _ _) ?_
+  intro R hR k hk
+  apply (laurentDeg_le_iff _ _).2
+  intro j hj i
+  rw [Finsupp.mem_support_iff, coeff_laurentCartier hp, ← Finsupp.mem_support_iff] at hj
+  obtain ⟨a, ha, b, hb, hab⟩ :=
+    Finset.mem_add.mp (AddMonoidAlgebra.support_coeff_mul_subset _ _ hj)
+  have ha' := (laurentDeg_le_iff _ _).1
+    (laurentCartier_pow_mul_single_eq_sum.laurentDeg_pow_le P k) a ha i
+  have hb' := (laurentDeg_le_iff _ _).1 hR b hb i
+  apply Nat.le_of_lt_succ
+  apply Nat.lt_of_mul_lt_mul_left
+  calc
+    p * (j i).natAbs = ((a + b) i).natAbs := by rw [hab]; simp [Int.natAbs_mul]
+    _ ≤ (a i).natAbs + (b i).natAbs := Int.natAbs_add_le _ _
+    _ ≤ k * (m + 1) + m := Nat.add_le_add (ha'.trans (Nat.mul_le_mul_left k hP)) hb'
+    _ < (k + 1) * (m + 1) := by rw [Nat.succ_mul]; omega
+    _ ≤ p * (m + 1) := Nat.mul_le_mul_right _ (hks k hk)
+
 /-- **Degree bound for the Rowland–Zeilberger states.** Let $p$ be a prime and let $P$ and $Q$
 be Laurent polynomials in $r$ variables with integer coefficients. Write $\deg F$ for the largest
 absolute value of an exponent of a variable occurring in $F$, and $\Lambda_p$ for the operator
@@ -152,27 +189,27 @@ Lemma 4 (`jis-2026-26.4.2-lem-4`). -/
 public theorem laurentDeg_foldl_laurentCartier_le {r p : ℕ} (hp : p.Prime)
     (P Q : AddMonoidAlgebra ℤ (Fin r → ℤ)) (ks : List ℕ) (hks : ∀ k ∈ ks, k < p) :
     laurentDeg (ks.foldl (fun R k => laurentCartier p (P ^ k * R)) Q) ≤
-      max (laurentDeg P - 1) (laurentDeg Q) := by
-  let m := max (laurentDeg P - 1) (laurentDeg Q)
-  have hP : laurentDeg P ≤ m + 1 := by dsimp [m]; omega
-  refine ks.foldlRecOn (motive := fun R => laurentDeg R ≤ m) _ (le_max_right _ _) ?_
-  intro R hR k hk
-  apply (laurentDeg_le_iff _ _).2
-  intro j hj i
-  rw [Finsupp.mem_support_iff, coeff_laurentCartier hp.ne_zero, ← Finsupp.mem_support_iff] at hj
-  obtain ⟨a, ha, b, hb, hab⟩ :=
-    Finset.mem_add.mp (AddMonoidAlgebra.support_coeff_mul_subset _ _ hj)
-  have ha' := (laurentDeg_le_iff _ _).1
-    (laurentCartier_pow_mul_single_eq_sum.laurentDeg_pow_le P k) a ha i
-  have hb' := (laurentDeg_le_iff _ _).1 hR b hb i
-  apply Nat.le_of_lt_succ
-  apply Nat.lt_of_mul_lt_mul_left
-  calc
-    p * (j i).natAbs = ((a + b) i).natAbs := by rw [hab]; simp [Int.natAbs_mul]
-    _ ≤ (a i).natAbs + (b i).natAbs := Int.natAbs_add_le _ _
-    _ ≤ k * (m + 1) + m := Nat.add_le_add (ha'.trans (Nat.mul_le_mul_left k hP)) hb'
-    _ < (k + 1) * (m + 1) := by rw [Nat.succ_mul]; omega
-    _ ≤ p * (m + 1) := Nat.mul_le_mul_right _ (hks k hk)
+      max (laurentDeg P - 1) (laurentDeg Q) :=
+  laurentDeg_foldl_laurentCartier_le_of_ne_zero hp.ne_zero P Q ks hks
+
+/-- **Degree bound for the Rowland–Zeilberger states mod $p^a$.** Let $p$ be a prime, let $a$
+be a natural number, and let $\tilde P$ and $Q_0$ be Laurent polynomials in $r$ variables with
+coefficients in $\mathbb{Z}/p^a\mathbb{Z}$. Write $\deg F$ for the largest absolute value of an
+exponent of a variable occurring in $F$, and $\Lambda_p$ for the operator that keeps the terms
+whose exponents are all multiples of $p$ and substitutes $x_s^p \mapsto x_s$. For every finite
+list $k_1, \dots, k_n$ of natural numbers with each $k_t < p$, starting from $Q_0$ and applying
+$Q \mapsto \Lambda_p(\tilde P^{k_t} Q)$ for $t = 1, \dots, n$ in turn gives a Laurent polynomial
+of degree at most $\max(\deg \tilde P - 1, \deg Q_0)$.
+
+Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
+Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
+Lemma 25 (`jis-2026-26.4.2-lem-25`). -/
+public theorem laurentDeg_foldl_laurentCartier_le_zmod {r p a : ℕ} (hp : p.Prime)
+    (Pt Q₀ : AddMonoidAlgebra (ZMod (p ^ a)) (Fin r → ℤ)) (ks : List ℕ)
+    (hks : ∀ k ∈ ks, k < p) :
+    laurentDeg (ks.foldl (fun R k => laurentCartier p (Pt ^ k * R)) Q₀) ≤
+      max (laurentDeg Pt - 1) (laurentDeg Q₀) :=
+  laurentDeg_foldl_laurentCartier_le_of_ne_zero hp.ne_zero Pt Q₀ ks hks
 
 open laurentCartier_pow_mul_single_eq_sum in
 /-- **Cartier operator applied to a power times a monomial.** Let $p$ be a prime and $P$ a
