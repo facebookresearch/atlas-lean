@@ -50,6 +50,7 @@ without the smoothness of the remainder coefficients in `x`.
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem C.15 (Taylor's theorem),
   first-order case; its second-order case is used in the proof of Proposition 3.2.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
