@@ -10,7 +10,7 @@ module
 
 import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
 
-open MetaMathlibExt
+open MetaMathlibExt PowerSeries
 
 private abbrev AdmissibleWords : Set (List ℕ) :=
   {w | (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a}
@@ -71,3 +71,19 @@ example (a b : ℚ) :
 example : Set.BijOn (Finsupp.linearCombination ℚ oozToBZ)
     (Finsupp.supported ℚ ℚ AdmissibleWords) (Finsupp.supported ℚ ℚ AdmissibleWords) :=
   bijOn_linearCombination_oozToBZ
+
+-- The coefficient at (3, 2) comes from binom(2, 1) * binom(2, 1).
+example : oozToBZ [4, 3] [3, 2] = 4 := by
+  norm_num [oozToBZ_cons_apply, oozToBZTail_apply, Finset.mem_Icc, Nat.choose]
+
+-- Compute both constant terms independently at the smallest admissible nonempty index.
+example : coeff 0 (oozQMZV [2]) = coeff 0 ((oozToBZ [2]).sum fun w c => c • bzQMZV w) := by
+  have hBZ : coeff 0 (bzQMZV [2]) = 0 := by
+    rw [coeff_bzQMZV_eq_coeff_partial [2] (by simp) (M := 1) (by decide)]
+    have hempty : Finset.Ioo 0 1 = ∅ := by decide
+    simp [qMZVPartial_cons, hempty]
+  rw [coeff_zero_oozQMZV_cons, oozToBZ_two, Finsupp.sum_single_index (by simp), one_smul, hBZ]
+
+-- Exercise the public change of basis at this index.
+example : oozQMZV [2] = bzQMZV [2] := by
+  simpa [oozToBZ_two] using oozQMZV_eq_sum_bzQMZV_oozToBZ [2] (by simp) (by simp)
