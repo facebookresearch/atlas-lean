@@ -16,3 +16,30 @@ open MetaMathlibExt.DeligneSerre67
 example (O : Subring ℂ) (ε : DirichletCharacter ℂ 4) (hε : ∀ d, ε d ∈ O) :
     ε (3 : ZMod 4) * (3 : ℂ) ^ (2 - 1) ∈ O := by
   simpa using mem_e (k := 2) hε 3
+
+-- For `p ∤ n`, the coefficient of `q^n` in `f | T_p` is `a_{pn}(f)`: the second term of (1.6.1)
+-- is absent.
+example {N k : ℕ} (ε : DirichletCharacter ℂ N)
+    (f : ModularForm (CongruenceSubgroup.Gamma1 N) (k : ℤ)) {p n : ℕ} (h : ¬p ∣ n) :
+    heckeCoeff N ε f p n = ModularFormClass.qCoeff f (p * n) := by
+  simp [heckeCoeff, h]
+
+-- For a prime `p ∤ Nℓ`, the eigenvalue `a p` lies in the field `k_f`.
+example (O : Subring ℂ) [IsLocalRing O] (N ℓ : ℕ) (ε : DirichletCharacter ℂ N)
+    (a : ℕ → IsLocalRing.ResidueField O) {p : ℕ} (hp : p.Prime) (hpN : ¬p ∣ N * ℓ) :
+    a p ∈ kf O N ℓ ε a :=
+  Subfield.subset_closure ⟨p, hp, hpN, Or.inl rfl⟩
+
+-- `repOf ρ` acts on column vectors: `σ` sends `v` to `ρ(σ) *ᵥ v`.
+example {F : Type} [Field F] (ρ : GQ →* GL (Fin 2) F) (σ : GQ) (v : Fin 2 → F) :
+    repOf ρ σ v = Matrix.mulVec (ρ σ : Matrix (Fin 2) (Fin 2) F) v :=
+  rfl
+
+-- The zero form is never a datum: a datum is `≢ 0` modulo `𝔪`.
+example (O : Subring ℂ) [IsLocalRing O] (N ℓ k : ℕ) (ε : DirichletCharacter ℂ N)
+    (a : ℕ → IsLocalRing.ResidueField O) :
+    ¬IsDatum O N ℓ k ε 0 a := by
+  rintro ⟨-, -, -, -, ⟨n, hn⟩, -⟩
+  apply hn
+  refine ⟨0, Ideal.zero_mem _, ?_⟩
+  simp [UpperHalfPlane.qExpansion_zero]
