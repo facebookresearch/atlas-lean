@@ -19,8 +19,10 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 On the unit sphere `Metric.sphere (0 : E) 1` of a real inner product space `E`, the angle
 `InnerProductGeometry.angle x y` between two points is a metric, the *angle metric* (or great-circle
 distance), and it induces the usual topology of the sphere. A self-map of the sphere preserving
-angles is the restriction of a unique linear isometry of `E`, and the isometries of the angle
-metric form a group isomorphic to `E ≃ₗᵢ[ℝ] E`.
+angles is the restriction of a unique linear isometry of `E`, and the surjective isometries of the
+angle metric, the angle-preserving permutations of the sphere, form a group isomorphic to
+`E ≃ₗᵢ[ℝ] E`. Surjectivity matters in infinite dimension: the right shift on the real Hilbert
+space of square-summable sequences preserves angles on the unit sphere but is not surjective.
 
 The metric is given as a definition, `InnerProductGeometry.sphereAngleMetricSpace`, not as an
 instance: the sphere keeps the metric induced from `E` (the chord distance).
