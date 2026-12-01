@@ -20,8 +20,10 @@ the quotient by it, `PeriodPair.NegQuotient L`, is homeomorphic to the Riemann s
 function: the class of `z` goes to `℘(z)`, and to `∞` when `z` is a lattice point.
 
 The map is well defined because `℘` is even and `L`-periodic, surjective because `℘` takes every
-value (`PeriodPair.exists_weierstrassP_eq`), and injective because `℘(z) = ℘(w)` only for
-`w ≡ ±z` (`PeriodPair.weierstrassP_eq_weierstrassP_iff`). It is continuous: `℘` is continuous
+value (`PeriodPair.exists_weierstrassP_eq`), and injective because, for `z` and `w` off the
+lattice, `℘(z) = ℘(w)` only for `w ≡ ±z` (`PeriodPair.weierstrassP_eq_weierstrassP_iff`): the
+finite fibres are the classes off the lattice modulo sign, and the fibre over `∞` is the single
+lattice class. It is continuous: `℘` is continuous
 off the lattice and tends to infinity at lattice points, where it has a pole of order `2`
 (`PeriodPair.order_weierstrassP`). A continuous bijection from the compact space `NegQuotient L`
 to the Hausdorff space `OnePoint ℂ` is a homeomorphism.
@@ -33,7 +35,8 @@ sphere are not used.
 
 * `PeriodPair.negSetoid`, `PeriodPair.NegQuotient`.
 * `PeriodPair.tendsto_cobounded_weierstrassP`.
-* `PeriodPair.weierstrassPOnePoint`, the map `z ↦ ℘(z)` into `OnePoint ℂ`, with
+* `PeriodPair.weierstrassPOnePoint`, the map into `OnePoint ℂ` equal to `℘` off the lattice and
+  to `∞` on it, with
   `PeriodPair.continuous_weierstrassPOnePoint`.
 * `PeriodPair.negQuotientHomeomorph : L.NegQuotient ≃ₜ OnePoint ℂ`.
 
