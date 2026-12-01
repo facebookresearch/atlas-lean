@@ -14,14 +14,14 @@ import all CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace
 /-!
 # Vertical decomposition cells tests
 
-Slice facts for `CSLibExt.Planning.MotionPlanning.VerticalDecompositionCells`:
-`edgeY` values on a diagonal edge and its vertical-edge totalization,
-segment membership cases (including outside the abscissa range and a
-reversed edge), slice-frontier finiteness plus slice membership checks
-at `x = 1` on the slanted-triangle workspace, and crossing-edge lists,
-`affineEdge` values, and slab-trapezoid carriers on the same fixture.
-Fixtures come from the
-`CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace` test module.
+Tests for `CSLibExt.Planning.MotionPlanning.VerticalDecompositionCells`:
+`edgeY` values and segment membership, slice frontiers and crossing
+edges, slab and strip cells and their merging across critical lines,
+maximal face strips and the enumerated face list (membership,
+uniqueness, disjointness, no duplicates), extremal frontier heights and
+nearby samples, and exact coverage on and off critical lines, on the
+slant-triangle and holed fixtures from
+`CSLibExtTest.Planning.MotionPlanning.PolygonalWorkspace`.
 -/
 
 section
@@ -1541,7 +1541,7 @@ theorem test_consecFreeAt_pair_unique_slant : ∀ e₁' e₂',
 theorem test_faceTrap_carrier_nonempty_slant :
     (faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
       test_isFaceTrap_slant).carrier.Nonempty :=
-  faceTrap_carrier_nonempty test_isFaceTrap_slant
+  VTrap.carrier_nonempty _
 
 /-- Crossing edges at `x = 7 / 2` on the slant triangle. -/
 private theorem crossing_slant_right :
@@ -2281,7 +2281,6 @@ theorem test_mem_wallSet_carrier_slant_mem_critX :
 #print axioms mem_faceQuadruples
 #print axioms mem_faceTrapList
 #print axioms consecFreeAt_pair_unique
-#print axioms faceTrap_carrier_nonempty
 #print axioms eq_of_mem_faceTrap_carriers
 #print axioms faceTrapOf_carrier_disjoint
 #print axioms faceTrapList_nodup

@@ -12,14 +12,17 @@ public import CSLibExt.Algorithms.Lean.Geometry.AnySegmentsIntersect
 public import CSLibExt.Planning.MotionPlanning.VerticalDecompositionWalls
 
 /-!
-# Vertical decomposition: vertical slices of free space
+# Vertical decomposition: slices, face cells, and coverage
 
-Vertical slices of free space, the first step toward assembling the trapezoidal
-cells of LaValle's vertical decomposition (Planning Algorithms, Sec. 6.2.2)
-from the vertex walls.
-This module proves slice foundations and packages slab regions between two
-edges as trapezoidal cells; the full cell enumeration, exact coverage, and
-the uniform count come later.
+Vertical slices of free space and the trapezoidal cells of LaValle's
+vertical decomposition (Planning Algorithms, Sec. 6.2.2), built from
+the vertex walls. This module proves the slice foundations, packages
+slab and strip regions between two edges as trapezoidal cells,
+enumerates the maximal face strips in a duplicate-free list with
+distinct face cells disjoint, and proves exact coverage: every
+free-space point lies in a listed face cell or on a vertex wall.
+Assembling the decomposition structure and the uniform cell count
+come later.
 -/
 
 @[expose] public section
@@ -276,7 +279,10 @@ theorem affineEdge_apply (e : plane × plane) (x : ℝ) :
   rw [edgeY_eq]
   ring
 
-/-- Trapezoid cell over `[a, b]` between the lines of two edges. -/
+/-- Trapezoid cell over `[a, b]` between the two edge lines. For a
+non-vertical edge the boundary is its supporting line; for a vertical
+edge it totalizes to the constant height of the first endpoint, as in
+`affineEdge`. -/
 noncomputable def slabTrap (a b : ℝ) (eBot eTop : plane × plane)
     (hab : a < b) (h1 : edgeY eBot a ≤ edgeY eTop a)
     (h2 : edgeY eBot b ≤ edgeY eTop b)
@@ -599,31 +605,15 @@ theorem edgeY_lt_of_slab {W : Workspace} {a b x₁ x₂ : ℝ}
 
 /-- Slices of bounded free space are bounded above. -/
 theorem bddAbove_slice (W : Workspace) (x : ℝ) : BddAbove (slice W x) := by
-  obtain ⟨C, hC⟩ := Metric.isBounded_iff.mp (isBounded_freeSpace W)
-  by_cases hne : (slice W x).Nonempty
-  · obtain ⟨y₀, hy₀⟩ := hne
-    refine ⟨y₀ + C, fun y hy => ?_⟩
-    have h1 : (!₂[x, y] : plane) ∈ W.freeSpace := mem_slice.mp hy
-    have h2 : (!₂[x, y₀] : plane) ∈ W.freeSpace := mem_slice.mp hy₀
-    have hdist := hC h1 h2
-    rw [dist_mkPoint_left] at hdist
-    have hle : y - y₀ ≤ C := (abs_le.mp hdist).2
-    linarith
-  · exact ⟨0, fun y hy => absurd ⟨y, hy⟩ hne⟩
+  obtain ⟨R, hR⟩ := free_ycoord_bound W
+  refine ⟨R, fun y hy => ?_⟩
+  exact le_of_lt (hR _ (mem_slice.mp hy))
 
 /-- Slices of bounded free space are bounded below. -/
 theorem bddBelow_slice (W : Workspace) (x : ℝ) : BddBelow (slice W x) := by
-  obtain ⟨C, hC⟩ := Metric.isBounded_iff.mp (isBounded_freeSpace W)
-  by_cases hne : (slice W x).Nonempty
-  · obtain ⟨y₀, hy₀⟩ := hne
-    refine ⟨y₀ - C, fun y hy => ?_⟩
-    have h1 : (!₂[x, y] : plane) ∈ W.freeSpace := mem_slice.mp hy
-    have h2 : (!₂[x, y₀] : plane) ∈ W.freeSpace := mem_slice.mp hy₀
-    have hdist := hC h1 h2
-    rw [dist_mkPoint_left] at hdist
-    have hle : -C ≤ y - y₀ := (abs_le.mp hdist).1
-    linarith
-  · exact ⟨0, fun y hy => absurd ⟨y, hy⟩ hne⟩
+  obtain ⟨R, hR⟩ := free_ycoord_lower W
+  refine ⟨R, fun y hy => ?_⟩
+  exact le_of_lt (hR _ (mem_slice.mp hy))
 
 /-- Slice membership agrees at two heights that avoid the frontier and
 have no frontier height strictly between them. -/
@@ -940,51 +930,8 @@ theorem slabTrap_carrier_subset_of_slab {W : Workspace} {a b : ℝ}
     (hmem : ∃ p ∈ (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier,
       p ∈ W.freeSpace) :
     (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier ⊆ W.freeSpace := by
-  have hconv : Convex ℝ (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier := by
-    intro x hx y hy s t hs ht hst
-    rw [mem_slabTrap_carrier] at hx hy ⊢
-    obtain ⟨hax0, hx0b, hxlow, hxup⟩ := hx
-    obtain ⟨hay0, hy0b, hylow, hyup⟩ := hy
-    have h0 : (s • x + t • y) 0 = s * x 0 + t * y 0 := by
-      simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    have h1c : (s • x + t • y) 1 = s * x 1 + t * y 1 := by
-      simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-    have combo_lt : ∀ {p q r w : ℝ}, p < q → r < w →
-        s * p + t * r < s * q + t * w := by
-      intro p q r w hpq hrw
-      have h1' : s * p ≤ s * q :=
-        mul_le_mul_of_nonneg_left (le_of_lt hpq) hs
-      have h2' : t * r ≤ t * w :=
-        mul_le_mul_of_nonneg_left (le_of_lt hrw) ht
-      rcases eq_or_ne s 0 with rfl | hsne
-      · have ht1 : t = 1 := by linarith
-        subst ht1
-        simp only [zero_mul, one_mul, zero_add]
-        exact hrw
-      · have hspos : 0 < s := lt_of_le_of_ne hs (Ne.symm hsne)
-        have h1'' : s * p < s * q := mul_lt_mul_of_pos_left hpq hspos
-        linarith
-    have edgeY_combo : ∀ (e : plane × plane) (u v : ℝ),
-        edgeY e (s * u + t * v) = s * edgeY e u + t * edgeY e v := by
-      intro e u v
-      rw [edgeY_eq, edgeY_eq, edgeY_eq]
-      simp only [mul_div_assoc]
-      linear_combination (e.1 0 * ((e.2 1 - e.1 1) / (e.2 0 - e.1 0)) -
-        e.1 1) * hst
-    rw [h0, h1c]
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · have h := combo_lt hax0 hay0
-      have heq : s * a + t * a = a := by linear_combination a * hst
-      rw [heq] at h
-      exact h
-    · have h := combo_lt hx0b hy0b
-      have heq : s * b + t * b = b := by linear_combination b * hst
-      rw [heq] at h
-      exact h
-    · rw [edgeY_combo]
-      exact combo_lt hxlow hylow
-    · rw [edgeY_combo]
-      exact combo_lt hxup hyup
+  have hconv : Convex ℝ (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier :=
+    VTrap.convex_carrier _
   have hfront_of : ∀ q : plane, q ∈ closure W.freeSpace →
       q ∉ W.freeSpace → q ∈ frontier W.freeSpace := by
     intro q hcl hns
@@ -1283,58 +1230,6 @@ private theorem straddle_c_of_mem_crossingEdges_both {W : Workspace}
       (lt_irrefl _)
   · exact Or.inr ⟨lt_trans h01 hx₀c, lt_trans hc₁ h12⟩
 
-/-- Slab-trapezoid carriers are convex. -/
-private theorem convex_slabTrap_carrier {a b : ℝ}
-    {eBot eTop : plane × plane} {hab : a < b}
-    {h1 : edgeY eBot a ≤ edgeY eTop a}
-    {h2 : edgeY eBot b ≤ edgeY eTop b}
-    {hnd : edgeY eBot a < edgeY eTop a ∨ edgeY eBot b < edgeY eTop b} :
-    Convex ℝ (slabTrap a b eBot eTop hab h1 h2 hnd).carrier := by
-  intro x hx y hy s t hs ht hst
-  rw [mem_slabTrap_carrier] at hx hy ⊢
-  obtain ⟨hax0, hx0b, hxlow, hxup⟩ := hx
-  obtain ⟨hay0, hy0b, hylow, hyup⟩ := hy
-  have h0 : (s • x + t • y) 0 = s * x 0 + t * y 0 := by
-    simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  have h1c : (s • x + t • y) 1 = s * x 1 + t * y 1 := by
-    simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
-  have combo_lt : ∀ {p q r w : ℝ}, p < q → r < w →
-      s * p + t * r < s * q + t * w := by
-    intro p q r w hpq hrw
-    have h1' : s * p ≤ s * q :=
-      mul_le_mul_of_nonneg_left (le_of_lt hpq) hs
-    have h2' : t * r ≤ t * w :=
-      mul_le_mul_of_nonneg_left (le_of_lt hrw) ht
-    rcases eq_or_ne s 0 with rfl | hsne
-    · have ht1 : t = 1 := by linarith
-      subst ht1
-      simp only [zero_mul, one_mul, zero_add]
-      exact hrw
-    · have hspos : 0 < s := lt_of_le_of_ne hs (Ne.symm hsne)
-      have h1'' : s * p < s * q := mul_lt_mul_of_pos_left hpq hspos
-      linarith
-  have edgeY_combo : ∀ (e : plane × plane) (u v : ℝ),
-      edgeY e (s * u + t * v) = s * edgeY e u + t * edgeY e v := by
-    intro e u v
-    rw [edgeY_eq, edgeY_eq, edgeY_eq]
-    simp only [mul_div_assoc]
-    linear_combination (e.1 0 * ((e.2 1 - e.1 1) / (e.2 0 - e.1 0)) -
-      e.1 1) * hst
-  rw [h0, h1c]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have h := combo_lt hax0 hay0
-    have heq : s * a + t * a = a := by linear_combination a * hst
-    rw [heq] at h
-    exact h
-  · have h := combo_lt hx0b hy0b
-    have heq : s * b + t * b = b := by linear_combination b * hst
-    rw [heq] at h
-    exact h
-  · rw [edgeY_combo]
-    exact combo_lt hxlow hylow
-  · rw [edgeY_combo]
-    exact combo_lt hxup hyup
-
 private theorem eq_endpoint_of_mem_segment_samePoly {vs : List plane}
     (hsimple : PolySimple vs) {e' e : plane × plane} {i' i : ℕ}
     {hi' : i' < (cyclicEdges vs).length}
@@ -1484,7 +1379,7 @@ theorem slabTrap_carrier_subset_of_merge {W : Workspace}
   have hright := hslab_right_of_merge hac hslab
   have hconv : Convex ℝ
       (slabTrap a b e₁ e₂ (lt_trans hac hcb) h1 h2 hnd).carrier :=
-    convex_slabTrap_carrier
+    VTrap.convex_carrier _
   have hfront_of : ∀ q : plane, q ∈ closure W.freeSpace →
       q ∉ W.freeSpace → q ∈ frontier W.freeSpace := by
     intro q hcl hns
@@ -2655,30 +2550,6 @@ theorem consecFreeAt_pair_unique {W : Workspace} {x y : ℝ}
     · exact (hconsec e₂' hm₂' ⟨lt_trans h1 h2', hcmp⟩).elim
   exact ⟨hlow, hhigh⟩
 
-/-- Face cells are nonempty: the strip's free height at a slab midpoint
-gives a carrier point. -/
-theorem faceTrap_carrier_nonempty {W : Workspace}
-    {e₁ e₂ : plane × plane} {a b : ℝ}
-    (h : IsFaceTrap W e₁ e₂ a b) :
-    (faceTrapOf W e₁ e₂ a b h).carrier.Nonempty := by
-  have hsc : StripCond W e₁ e₂ a b := h.2.1
-  obtain ⟨ha, hb, hab, hinter, -⟩ := hsc
-  obtain ⟨a₁, hslab, ha₁b⟩ := exists_isSlab_right ha hb hab
-  have haa₁ : a < a₁ := hslab.2.2.1
-  have hnone : ∀ c ∈ critX W, ¬ (a < c ∧ c < a₁) := hslab.2.2.2
-  have ham : a < (a + a₁) / 2 := by linarith
-  have hma₁ : (a + a₁) / 2 < a₁ := by linarith
-  have hmb : (a + a₁) / 2 < b := lt_of_lt_of_le hma₁ ha₁b
-  have hmnc : (a + a₁) / 2 ∉ critX W :=
-    fun hmem => hnone _ hmem ⟨ham, hma₁⟩
-  obtain ⟨-, -, -, -, -, y, -, hylo, hyhi⟩ := hinter _ ham hmb hmnc
-  refine ⟨(!₂[(a + a₁) / 2, y] : plane), ?_⟩
-  rw [mem_faceTrapOf_carrier]
-  have hp0 : ((!₂[(a + a₁) / 2, y] : plane)) 0 = (a + a₁) / 2 := rfl
-  have hp1 : ((!₂[(a + a₁) / 2, y] : plane)) 1 = y := rfl
-  rw [hp0, hp1]
-  exact ⟨ham, hmb, hylo, hyhi⟩
-
 /-- Two face cells sharing a carrier point arise from the same edge pair
 and abscissa bounds. -/
 theorem eq_of_mem_faceTrap_carriers {W : Workspace}
@@ -2843,7 +2714,7 @@ theorem faceTrapList_nodup {W : Workspace} :
   dsimp only at hab
   obtain ⟨-, -, -, -, ha_trap⟩ := mem_faceQuadruples.mp hqa
   obtain ⟨-, -, -, -, hb_trap⟩ := mem_faceQuadruples.mp hqb
-  obtain ⟨p, hp⟩ := faceTrap_carrier_nonempty ha_trap
+  obtain ⟨p, hp⟩ := VTrap.carrier_nonempty _
   have hcar : (faceTrapOf W qa.1 qa.2.1 qa.2.2.1 qa.2.2.2 ha_trap).carrier =
       (faceTrapOf W qb.1 qb.2.1 qb.2.2.1 qb.2.2.2 hb_trap).carrier :=
     congrArg VTrap.carrier hab
@@ -3101,13 +2972,6 @@ theorem exists_straddle_of_mem_frontier {W : Workspace}
   · exact Or.inr ⟨lt_of_le_of_ne h1 hright,
       lt_of_le_of_ne h2 (fun h => hleft h.symm)⟩
 
-private theorem dist_mkPoint_horizontal (x₁ : ℝ) (p : plane) :
-    dist (!₂[x₁, p 1] : plane) p = |x₁ - p 0| := by
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]
-  simp only [Real.dist_eq]
-  change √(|x₁ - p 0| ^ 2 + |p 1 - p 1| ^ 2) = |x₁ - p 0|
-  simp [Real.sqrt_sq_eq_abs]
-
 /-- A free-space point has a nearby free sample to the right preserving
 all strict edge-height comparisons. -/
 theorem exists_sample_right {W : Workspace} {p : plane}
@@ -3163,9 +3027,10 @@ theorem exists_sample_right {W : Workspace} {p : plane}
   refine ⟨p 0 + δ / 2, by linarith, by linarith, ?_, ?_, ?_⟩
   · apply hball_o
     rw [Metric.mem_ball]
-    have h := dist_mkPoint_horizontal (p 0 + δ / 2) p
-    rw [habs (δ / 2), abs_of_pos hpos2] at h
-    rw [h]
+    have h := dist_mkPoint (p 0 + δ / 2) p
+    have hneg : p 0 - (p 0 + δ / 2) = -(δ / 2) := by ring
+    rw [hneg, abs_neg, abs_of_pos hpos2] at h
+    rw [dist_comm, h]
     linarith
   · intro e he hlt
     have hmem : p 0 + δ / 2 ∈ Metric.ball (p 0) δe := by
@@ -3235,9 +3100,10 @@ theorem exists_sample_left {W : Workspace} {p : plane}
   refine ⟨p 0 - δ / 2, by linarith, by linarith, ?_, ?_, ?_⟩
   · apply hball_o
     rw [Metric.mem_ball]
-    have h := dist_mkPoint_horizontal (p 0 - δ / 2) p
-    rw [habs (δ / 2), abs_of_pos hpos2] at h
-    rw [h]
+    have h := dist_mkPoint (p 0 - δ / 2) p
+    have hpos : p 0 - (p 0 - δ / 2) = δ / 2 := by ring
+    rw [hpos, abs_of_pos hpos2] at h
+    rw [dist_comm, h]
     linarith
   · intro e he hlt
     have hmem : p 0 - δ / 2 ∈ Metric.ball (p 0) δe := by
