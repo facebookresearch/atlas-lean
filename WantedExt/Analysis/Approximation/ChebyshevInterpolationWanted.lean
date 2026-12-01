@@ -111,17 +111,5 @@ theorem_wanted exists_equioscillates_of_continuousOn {f : ℝ → ℝ} {a b : �
     ∃ (p : ℝ[X]) (E σ : ℝ) (x : ℕ → ℝ),
       MathlibExt.Analysis.Approximation.Equioscillation.Equioscillates f a b n p E σ x
 
-/-- **Chebyshev interpolants are near-best** (ATAP Theorem 16.1): for `n ≥ 1`, if a polynomial
-`q` of degree `≤ n` satisfies `|f - q| ≤ E` on `[-1, 1]`, then the Chebyshev interpolant
-`p_n` of the real function `f` satisfies `|f - p_n| ≤ (2 + (2/π) log(n + 1)) E` there.
-Taking `q` the best approximation gives the usual form `‖f - p_n‖ ≤ (2 + (2/π) log(n + 1))
-‖f - p_n^*‖`. -/
-theorem_wanted abs_sub_chebInterp_le_of_near_best {f : ℝ → ℝ} {n : ℕ} (hn : 1 ≤ n)
-    {q : ℝ[X]} (hq : q.natDegree ≤ n) {E : ℝ}
-    (hE : ∀ y ∈ Set.Icc (-1 : ℝ) 1, |f y - q.eval y| ≤ E) {x : ℝ}
-    (hx : x ∈ Set.Icc (-1) 1) :
-    |f x - (Lagrange.interpolate (Finset.univ : Finset (Fin (n + 1)))
-        (fun j => Chebyshev.node n j) (fun j => f (Chebyshev.node n j))).eval x| ≤
-      (2 + 2 / π * Real.log (n + 1)) * E
 
 end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
