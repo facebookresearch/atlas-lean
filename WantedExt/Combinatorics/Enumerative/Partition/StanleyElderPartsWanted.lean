@@ -96,7 +96,6 @@ public theorem_wanted nColor_oddParts_eq_sum_sigmaOdd (m : ℕ) (hm : 1 ≤ m) :
       ∑ k ∈ Finset.Icc 1 m, sigmaOdd k * (nColorPartitions (m - k)).card
 
 
-
 /-- **Odd divisor sums count the parts of distinct $n$-color partitions.** Call an $n$-color
 partition distinct when no colored part occurs more than once. For $m \ge 1$, let $C_o(D, m)$
 (resp. $C_e(D, m)$) be the total number of parts over the distinct $n$-color partitions of $m$

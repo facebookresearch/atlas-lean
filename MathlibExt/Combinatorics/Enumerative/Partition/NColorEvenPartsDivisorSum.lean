@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import MathlibExt.Combinatorics.Enumerative.Partition.NColorDivisorWeights
 
 /-!
 # Divisor sums for selected parts of n-color partitions
@@ -173,7 +172,7 @@ public theorem nColor_evenParts_eq_sum_sigmaEven (m : ℕ) (hm : 1 ≤ m) :
       ∑ k ∈ Finset.Icc 1 m, sigmaEven k * (nColorPartitions (m - k)).card := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hm
   refine (sum_selectedParts_eq_sum Even (n + 1)).trans (sum_congr rfl fun j _ => ?_)
-  exact NColorParts.sum_evenDivisors_mul j _
+  rw [sigmaEven, Finset.sum_mul]
 
 /-- **Parts in a residue class over n-color partitions as a divisor sum.** Let $r$ and $k$ be
 natural numbers with $0 < k < r$. For $i \ge 0$ let $C(k \bmod r, i)$ be the total number of
