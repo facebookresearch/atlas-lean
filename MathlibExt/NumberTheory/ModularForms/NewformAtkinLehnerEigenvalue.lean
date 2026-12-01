@@ -48,19 +48,19 @@ namespace CuspForm
 
 variable {N : ℕ}
 
-/-- **Atkin–Lehner eigenvalues of a weight-two newform.** Let `f` be a normalized newform of
-weight `2` on `Γ₀(N)`, let `Q ∣ N` with `gcd(Q, N/Q) = 1`, and let `w_Q` be the Atkin–Lehner
-involution of `X₀(N)`; for `Q = N` it is the Fricke involution `w_N`. Then
-`w_Q^* ω_f = ε_Q ω_f` for a sign `ε_Q ∈ {1, -1}`, where `ω_f = 2πi f(z) dz`; for `Q = N`, `ε_N` is
-the Fricke eigenvalue `ε` of `f`.
+/-- **Atkin–Lehner eigenvalues of a weight-two newform.** Let `N ≥ 1`, let `f` be a normalized
+newform of weight `2` on `Γ₀(N)` (`CuspForm.IsGamma0Newform f`), and let
+`W : ModularForm.AtkinLehnerDatum N Q` be an Atkin–Lehner datum, acting by its matrix
+`W.mat = !![Q a, b; N, Q]` of determinant `Q`; such a datum exists exactly when `Q ∣ N` and
+`gcd(Q, N/Q) = 1` (`ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`). Then for every `W`
+there is `ε = ±1` with `alSlash W 2 ⇑f = ε • ⇑f`; if `Q = N`, also `fricke N 2 f = ε • f`, so
+`ε` is then the Fricke eigenvalue of `f`, in the convention of
+`CuspForm.IsGamma0Newform.fricke_eigenvalue`.
 
-Here `w_Q` is given by an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N Q`, acting by its
-matrix `W.mat = !![Q a, b; N, Q]` of determinant `Q`; such a datum exists exactly when `Q ∣ N` and
-`gcd(Q, N/Q) = 1` (`ModularForm.AtkinLehnerDatum.nonempty_of_dvd_of_coprime`). In weight two,
-`(f ∣[2] W)(z) dz = f(W • z) d(W • z)`, so `w_Q^* ω_f = ε_Q ω_f` is
-`ModularForm.alSlash W 2 ⇑f = ε_Q • ⇑f`. The newform is `CuspForm.IsGamma0Newform f`, and the
-Fricke eigenvalue is that of `CuspForm.fricke N 2`, as in
-`CuspForm.IsGamma0Newform.fricke_eigenvalue`. -/
+Interpretation, not formalized by this declaration: on `X₀(N)`, `W` induces the Atkin–Lehner
+involution `w_Q` (the Fricke involution `w_N` for `Q = N`), and in weight two
+`(f ∣[2] W)(z) dz = f(W • z) d(W • z)`, so the slash identity reads `w_Q^* ω_f = ε ω_f` for
+`ω_f = 2πi f(z) dz`. -/
 theorem IsGamma0Newform.atkinLehner_eigenvalue [NeZero N] {f : CuspForm (Gamma0 N) 2}
     (hf : IsGamma0Newform f) {Q : ℕ} (W : AtkinLehnerDatum N Q) :
     ∃ ε : ℂ, (ε = 1 ∨ ε = -1) ∧ alSlash W 2 ⇑f = ε • ⇑f ∧ (Q = N → fricke N 2 f = ε • f) := by
