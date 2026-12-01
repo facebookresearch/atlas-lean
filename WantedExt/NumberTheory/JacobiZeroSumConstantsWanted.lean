@@ -36,11 +36,11 @@ Definitions follow the paper. For a weight-set `A ⊆ ℤ_n`, a sequence `(x_1, 
 such that every sequence of length `k` in `ℤ_n` has an `A`-weighted zero-sum
 (nonempty) subsequence; `C_A(n)` is the same with a subsequence of consecutive terms.
 Both are stated with `IsLeast` on the corresponding set (local notation below), so no
-new definition is introduced. `U(n)` is the unit group, `U(n)²` its squares,
-`S(n) = {x ∈ U(n) : (x/n) = 1}` and `L(n;p) = {x ∈ U(n) : (x/n) = (x/p)}` with the
-Jacobi symbol `jacobiSym`; `f_{n,m}` is `ZMod.castHom`. The paper assumes `n` odd from
-Section 2 on (the Jacobi symbol is defined for odd `n`); this is a hypothesis wherever
-`S(n)` or `L(n;p)` appears and is not already implied. `Ω` is
+new definition is introduced. `U(n)` is the unit group and `U(n)²` its squares.
+The sets `S(n)` and `L(n;p)` are `MetaMathlibExt.jacobiOneSet n` and
+`MetaMathlibExt.jacobiEqSet n p`, respectively. The reduction `f_{n,m}` is `ZMod.castHom`.
+The paper assumes `n` odd from Section 2 on (the Jacobi symbol is defined for odd `n`);
+this is a hypothesis wherever `S(n)` or `L(n;p)` appears and is not already implied. `Ω` is
 `ArithmeticFunction.cardFactors`.
 -/
 
@@ -78,15 +78,7 @@ set_option quotPrecheck false in
 /-- `U(n)²`, the squares of units of `ℤ_n`. -/
 local notation "unitSqSet" n:max => {x : ZMod n | ∃ y : ZMod n, IsUnit y ∧ y ^ 2 = x}
 
-set_option quotPrecheck false in
-/-- `S(n) = {x ∈ U(n) : (x/n) = 1}`. -/
-local notation "jacobiOneSet" n:max =>
-  {x : ZMod n | IsUnit x ∧ jacobiSym ((x.val : ℕ) : ℤ) n = 1}
 
-set_option quotPrecheck false in
-/-- `L(n;p) = {x ∈ U(n) : (x/n) = (x/p)}`. -/
-local notation "jacobiEqSet" n:max p:max =>
-  {x : ZMod n | IsUnit x ∧ jacobiSym ((x.val : ℕ) : ℤ) n = jacobiSym ((x.val : ℕ) : ℤ) p}
 
 /-- **Unit-weighted zero-sum constants of $\mathbb{Z}_n$.** Let $n$ be a positive integer, let
 $U(n)$ be the set of units of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and let $\Omega(n)$ be the
