@@ -842,6 +842,7 @@ batch may write a new row, and git takes two such changes as one conflict:
 `make` and `verify` try that merge for each release, reading the links file as
 the sync does, and `make`'s warning and the description name each split whose
 refresh conflicts.
+
 When a candidate is gone or deprecated on `main` by then, as a later pull
 request in the batch renamed it, the batch also withholds what the pull requests
 that took it away added, in any module, of its sort, in the page's topic or in
