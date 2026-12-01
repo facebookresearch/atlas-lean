@@ -6,7 +6,7 @@ $$
 W = \mathbb{E}_0\int_0^\infty B(\theta_t, M_t) e^{-rt}\, dt - \mathbb{E}_0\, K e^{-r\tilde T}.
 $$
 
-The value functions $W^N(\theta, M)$ before adoption and $W^A(\theta, M)$ after adoption satisfy
+The source's Bellman system for the value functions $W^N(\theta, M)$ before adoption and $W^A(\theta, M)$ after adoption is
 
 $$
 rW^N = -\theta M^2 + (\beta E_0 - \delta M) W^N_M + \alpha\theta W^N_\theta + \tfrac12\sigma_1^2\theta^2 W^N_{\theta\theta} + \tfrac12\sigma_2^2 W^N_{MM},
@@ -16,7 +16,7 @@ $$
 rW^A = -\theta M^2 - \delta M W^A_M + \alpha\theta W^A_\theta + \tfrac12\sigma_1^2\theta^2 W^A_{\theta\theta} + \tfrac12\sigma_2^2 W^A_{MM},
 $$
 
-with $W^A(0, M) = W^N(0, M) = 0$. The free boundary $\theta^\ast(M)$, above which the policy is adopted, satisfies value matching, $W^N(\theta^\ast, M) = W^A(\theta^\ast, M) - K$, and smooth pasting in both $\theta$ and $M$.
+with $W^A(0, M) = W^N(0, M) = 0$. The source determines the free boundary $\theta^\ast(M)$, above which the policy is adopted, by value matching, $W^N(\theta^\ast, M) = W^A(\theta^\ast, M) - K$, and smooth pasting in both $\theta$ and $M$. This page does not claim that the value functions of the stopping problem solve this system.
 
 ## Depends on
 

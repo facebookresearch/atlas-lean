@@ -10,7 +10,7 @@ $$
 
 A player who always contributes her current liability, $q_i(t) = \ell_i(t)$, applies the strategy of *linear compensation* (LinC).
 
-Liabilities always sum to $Q^\star$, so total contributions stay at the target and only their distribution reacts to past shortfalls; excess contributions are not counted. When everybody complies, all shortfalls are zero and the targets are played forever.
+Liabilities always sum to $Q^\star$, since the deviations of the shortfalls from their mean sum to zero. So when all players contribute their liabilities, total contributions stay at the target and only their distribution reacts to past shortfalls; excess contributions are not counted. When everybody complies, all shortfalls are zero and the targets are played forever.
 
 ## Depends on
 

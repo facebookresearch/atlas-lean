@@ -12,17 +12,13 @@ $$
 
 where $E_t$ is carbon emissions. Cumulative emissions $F_t$ satisfy $dF_t = E_t\,dt$, and temperature is approximated by $T_t - T_0 \approx \beta F_t$ with climate sensitivity $\beta$. The Hotelling case is $J_t \equiv 0$ and $\sigma_R = 0$.
 
-*Damages.* The logarithm of damages is $\log D = \Gamma(\beta F) + \zeta_D(Z) \cdot (F, 1)$, with $\zeta_D$ two-dimensional, so that
-
-$$
-d\log D_t = \Gamma'(\beta F_t)\,\beta E_t\,dt + d\zeta_D(Z_t) \cdot (F_t, 1) + \zeta_D(Z_t) \cdot (E_t, 0)\,dt.
-$$
+*Damages.* The logarithm of damages is $\log D = \Gamma(\beta F) + \zeta_D(Z) \cdot (F, 1)$, with $\zeta_D$ two-dimensional.
 
 In the source's illustration $\Gamma(y) = \gamma_1 y + \frac12\gamma_2 y^2$ for $0 \le y < \bar\gamma$ and $\Gamma(y) = \gamma_1 y + \frac12\gamma_2 y^2 + \frac12\gamma_2^+(y - \bar\gamma)^2$ for $y \ge \bar\gamma$, with $\gamma_2^+ \ge 0$.
 
 *Preferences.* With subjective discount rate $\delta > 0$ and $0 < \kappa < 1$, the instantaneous contribution to social utility is $\delta(1 - \kappa)(\log C_t - \log D_t) + \delta\kappa \log E_t$, so damages reduce the material consumption component.
 
-*Planner's problem without ambiguity.* Let the state $X_t$ collect $\log K_t$, $\log R_t$, $\log D_t$, $F_t$ and $Z_t$, with $dX_t = \mu_X(X_t, A_t)\,dt + \sigma_X(X_t)\,dW_t$ and $\sigma_X'\sigma_X$ nonsingular. The actions $A_t$ are $I_t/K_t$, $J_t/K_t$ and $E_t/R_t$, with realized values $i$, $j$, $e$. The value function $V$ satisfies the Hamilton–Jacobi–Bellman equation
+*Planner's problem without ambiguity.* Let the state $X_t$ collect $\log K_t$, $\log R_t$, $\log D_t$, $F_t$ and $Z_t$, with $dX_t = \mu_X(X_t, A_t)\,dt + \sigma_X(X_t)\,dW_t$ and $\sigma_X'\sigma_X$ nonsingular. The actions $A_t$ are $I_t/K_t$, $J_t/K_t$ and $E_t/R_t$, with realized values $i$, $j$, $e$. The source's Hamilton–Jacobi–Bellman equation for the value function $V$ is
 
 $$
 0 = \max_{a \in \mathcal{A}} \Big\{-\delta V(x) + \delta(1 - \kappa)\big[\log(\alpha - i - j) + k - d\big] + \delta\kappa(\log e + r) + \frac{\partial V}{\partial x}(x) \cdot \mu_X(x, a) + \tfrac12 \operatorname{trace}\Big[\sigma_X(x)'\frac{\partial^2 V}{\partial x\,\partial x'}(x)\,\sigma_X(x)\Big]\Big\},
@@ -40,4 +36,4 @@ None.
 
 ## Sources
 
-- M. Barnett, W. Brock and L. P. Hansen, "Pricing uncertainty induced by climate change", *Review of Financial Studies* 33(3):1024–1066, 2020, <https://doi.org/10.1093/rfs/hhz144>; authors' final main text (author website file dated January 30, 2020): Section 2 (information, state evolution, Remark 2.1, the climate approximation (1), consumption damages (2)–(3)) and Section 3 (the HJB equation (4)).
+- M. Barnett, W. Brock and L. P. Hansen, "Pricing uncertainty induced by climate change", *Review of Financial Studies* 33(3):1024–1066, 2020, <https://doi.org/10.1093/rfs/hhz144>; authors' final main text (author website file dated January 30, 2020): Section 2 (information, state evolution, Remark 2.1, the climate approximation (1), consumption damages and their parametrization (3)) and Section 3 (the HJB equation (4)).
