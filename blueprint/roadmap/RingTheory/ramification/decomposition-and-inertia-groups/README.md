@@ -23,3 +23,5 @@
 ## The tame character of an inertia group
 
 - [Tame character of the inertia group at a maximal ideal](exists-monoid-hom-inertia-residue-field.md)
+- [The tame inertia quotient through Kummer theory](tame-inertia-through-kummer-theory.md)
+- [Compatibility of the tame character in towers](tame-character-in-towers.md)
