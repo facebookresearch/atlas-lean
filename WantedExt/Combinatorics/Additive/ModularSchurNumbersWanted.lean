@@ -10,9 +10,11 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Additive.LinearCongruenceSolutions
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberOneClass
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumbers
 public import MathlibExt.Combinatorics.Additive.ModularSchurNumberVanishing
 public import MathlibExt.Combinatorics.Additive.SingletonSumFreeMod
+public import MathlibExt.Combinatorics.Additive.ModularSchurNumberPrime
 
 /-!
 # Wanted results on modular Schur numbers
@@ -48,18 +50,6 @@ public theorem_wanted le_modularSchurNumber_prime_pow (p i k l : ℕ) (hp : p.Pr
     (hl : 0 < l) (hlp : ¬ l ≡ 1 [MOD p]) (hk : 1 ≤ k) (hkp : k ≤ p - 1) :
     k ≤ modularSchurNumber (p ^ i) k l
 
-/-- **Modular Schur numbers modulo a prime.** Let $p$ be a prime and let $l$ be a positive integer
-with $l \ge p - 1$ and $l \not\equiv 1 \pmod p$. Then the generalized Schur number modulo $p$
-satisfies $S_p(k, l) = k$ for every natural number $k$ with $1 \le k \le p - 1$, and
-$S_p(k, l) = p - 1$ for every natural number $k \ge p - 1$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Corollary 8
-(`integers-2025-A62-cor-8`). -/
-public theorem_wanted modularSchurNumber_prime (p l : ℕ) (hp : p.Prime) (hl : 0 < l)
-    (hlp1 : p - 1 ≤ l) (hlp : ¬ l ≡ 1 [MOD p]) :
-    (∀ k, 1 ≤ k → k ≤ p - 1 → modularSchurNumber p k l = k) ∧
-      (∀ k, p - 1 ≤ k → modularSchurNumber p k l = p - 1)
 
 /-- **Modular Schur numbers modulo $2$.** For all positive integers $k$ and $l$, the modular
 Schur number $S_2(k, l)$ equals $0$ when $l$ is odd and equals $1$ when $l$ is even.
@@ -88,17 +78,6 @@ public theorem_wanted modularSchurNumber_three (k l : ℕ) (hk : 0 < k) (hl : 0 
     (l ≡ 1 [MOD 3] → modularSchurNumber 3 k l = 0) ∧
       (¬ l ≡ 1 [MOD 3] →
         (k = 1 → modularSchurNumber 3 k l = 1) ∧ (2 ≤ k → modularSchurNumber 3 k l = 2))
-
-/-- **When the one-class modular Schur number equals one.** Let $l$ and $m$ be natural numbers with
-$l \ge 2$, $m \ge 2$ and $l \not\equiv 1 \pmod m$. Then the generalized Schur number $S_m(1, l)$
-modulo $m$ equals $1$ if and only if $l = 2$ or $2l \ge m + 1$.
-
-Source: Jourdan D'orville, Kai An Sim, Kok Bin Wong, and Chee Kit Ho, *Modular
-Generalizations of Schur Numbers*, INTEGERS 25 (2025), Article A62, Theorem 5
-(`integers-2025-A62-thm-5`). -/
-public theorem_wanted modularSchurNumber_one_eq_one_iff (l m : ℕ) (hl : 2 ≤ l) (hm : 2 ≤ m)
-    (hlm : ¬ l ≡ 1 [MOD m]) :
-    modularSchurNumber m 1 l = 1 ↔ l = 2 ∨ m + 1 ≤ 2 * l
 
 /-- **Modular Schur numbers modulo 4.** Let $k$ and $l$ be positive integers and let $S_4(k, l)$
 be the generalized Schur number modulo $4$. If $l \equiv 1 \pmod 4$, then $S_4(k, l) = 0$.

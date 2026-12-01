@@ -57,25 +57,6 @@ theorem_wanted sylvester_sq_add_one_dvd_sub
       (sylvesterNumber n : ℤ) -
         (-1 : ℤ) ^ (n - k) * (sylvesterNumber k : ℤ)
 
-/-- **Sylvester numbers of odd index modulo 10.** Let $(S_n)_{n \ge 0}$ be the Sylvester
-sequence, $S_0 = 2$ and $S_{n+1} = S_n^2 - S_n + 1$. For every $i \ge 1$,
-$S_{2i+1} \equiv 3 \pmod{10}$.
-
-Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Proposition 2, congruence (9),
-odd indices. -/
-theorem_wanted sylvester_odd_index_mod_ten
-    (i : ℕ) (hi : 1 ≤ i) :
-    sylvesterNumber (2 * i + 1) % 10 = 3
-
-/-- **The only triangular Sylvester number is $3$.** Let $S_n$ denote the $n$-th Sylvester
-number. A natural number $x$ equals $S_n$ for some $n$ and satisfies $2x = m(m + 1)$ for some
-natural number $m \ge 1$ if and only if $x = 3$.
-
-Source: Abderrahim Makki Naciri, "A Note on Sylvester's Sequence", Corollary 1(b). -/
-theorem_wanted triangular_sylvester_values_eq :
-    {x : ℕ | ∃ n m : ℕ, 1 ≤ m ∧ x = sylvesterNumber n ∧
-      2 * x = m * (m + 1)} = {3}
-
 /-- **No Sylvester number is perfect.** For every natural number $n$, the $n$-th Sylvester number
 $S_n$ is not a perfect number.
 
