@@ -136,7 +136,6 @@ public theorem_wanted fib_cube_mul_sum_choose_lucas_pow (k n : ℕ) :
         (Nat.fib ((2 * n + 1) * k) : ℝ) * (lucasNumber k : ℝ) ^ 2)
 
 
-
 /-- **Alternating Fibonacci and Lucas sums from the Gelin–Cesàro identity.** Let $F_m$ and $L_m$
 denote the Fibonacci and Lucas numbers. For every natural number $n$,
 $$
