@@ -27,7 +27,8 @@ namespace OesterleFundamentalIdentity
 `h = h(D)` be its class number and let `p` be a prime with `χ_D(p) = 1`. Then
 `p ≥ (|D| / 4)^{1/h}`.
 
-This is `p^h ≥ |D|/4` (`natAbs_le_four_mul_pow_gaussClassNumber_of_kroneckerSym_eq_one`)
+This is `p^h ≥ |D|/4`
+(`natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one`)
 taken to the power `1/h`.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
@@ -36,7 +37,9 @@ exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, Lemme 1, part 2 (p.
 theorem natAbs_div_four_rpow_inv_gaussClassNumber_le {D : ℤ} (hD : D < 0)
     (h4 : D % 4 = 0 ∨ D % 4 = 1) {p : ℕ} (hp : p.Prime) (hk : kroneckerSym D p = 1) :
     ((D.natAbs : ℝ) / 4) ^ (1 / (gaussClassNumber D : ℝ)) ≤ p := by
-  have hle := natAbs_le_four_mul_pow_gaussClassNumber_of_kroneckerSym_eq_one hD h4 hp hk
+  have hle :=
+    natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one
+      hD h4 hp hk
   have hp1 : (1 : ℝ) ≤ p := by exact_mod_cast hp.one_lt.le
   rcases Nat.eq_zero_or_pos (gaussClassNumber D) with h0 | hpos
   · rw [h0, Nat.cast_zero, div_zero, Real.rpow_zero]
