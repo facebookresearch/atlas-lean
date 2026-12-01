@@ -17,19 +17,25 @@ import Mathlib.Algebra.Group.Fin.Basic
 /-!
 # Dense Gap refinement of collection Burrows–Wheeler transforms
 
-In the dense pass of Egidi, Louza, Manzini and Telles (2019), each occurrence of a source
+In the dense Gap pass, each occurrence of a source
 identifier consumes the next character of that source's transform. The pass distributes the
 identifiers, not the suffix positions, stably into character buckets. We distinguish the
 ordered end markers and retain the local row order even for ties at a truncated context.
 The executable functions accept raw lists. The ordering, BWT, LCP and completion guarantees
 are for genuine subcollection transforms (`sourceBWTs`), not arbitrary symbol streams.
 
-Reference: *External memory BWT and LCP computation for sequence collections with applications*,
-Algorithms for Molecular Biology 14:6, equations (1)–(3), Property 1 and Phase 2,
+Holt and McMillan introduced the multi-string BWT merge (*Merging of multi-string BWTs with
+applications*, Bioinformatics 30(24), 3524–3531, 2014,
+<https://doi.org/10.1093/bioinformatics/btu584>).
+Egidi and Manzini extended it to LCP merging in *Lightweight BWT and LCP Merging via the Gap
+Algorithm* (SPIRE 2017, LNCS 10508, 176–190, <https://doi.org/10.1007/978-3-319-67428-5_15>).
+The specification here follows equations (1)–(3), Property 1 and Phase 2 of Egidi, Louza,
+Manzini and Telles, *External memory BWT and LCP computation for sequence collections with
+applications*, Algorithms for Molecular Biology 14:6, 2019,
 <https://doi.org/10.1186/s13015-019-0140-0>. No external-memory or time bound is asserted.
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.Bioinformatics.Indexing.GapMerge
 
@@ -40,9 +46,11 @@ variable {m σ k : Nat}
 /-- A row records a string and a suffix start, including the position of its terminator. -/
 abbrev Row (w : Fin m → List (Fin σ)) := (i : Fin m) × Fin ((w i).length + 1)
 
-private def marker (i : Fin m) : Fin (m + σ) := ⟨i.val, by omega⟩
+/-- Encode a word’s end marker by its global word index, below all ordinary letters. -/
+def marker (i : Fin m) : Fin (m + σ) := ⟨i.val, by omega⟩
 
-private def letter (a : Fin σ) : Fin (m + σ) := ⟨m + a.val, by omega⟩
+/-- Embed an ordinary alphabet symbol above the collection’s `m` distinct end markers. -/
+def letter (a : Fin σ) : Fin (m + σ) := ⟨m + a.val, by omega⟩
 
 /-- The suffix stops at its own end marker; markers are strictly below every ordinary symbol. -/
 def context (w : Fin m → List (Fin σ)) (r : Row w) : List (Fin (m + σ)) :=
@@ -52,10 +60,12 @@ def context (w : Fin m → List (Fin σ)) (r : Row w) : List (Fin (m + σ)) :=
 def preceding (w : Fin m → List (Fin σ)) (r : Row w) : Fin (m + σ) :=
   if h : r.2.val = 0 then marker r.1 else letter ((w r.1)[r.2.val - 1]'(by have := r.2.isLt; omega))
 
-private def rows (w : Fin m → List (Fin σ)) : List (Row w) :=
+/-- Enumerate every tagged suffix start, including each word’s terminator, in input order. -/
+def rows (w : Fin m → List (Fin σ)) : List (Row w) :=
   (List.finRange m).flatMap fun i => (List.finRange ((w i).length + 1)).map (Sigma.mk i)
 
-private def ordered {α β : Type*} [LinearOrder β] (key : α → β) (xs : List α) : List α :=
+/-- Stably sort a list by its key, using the linear order on keys. -/
+def ordered {α β : Type*} [LinearOrder β] (key : α → β) (xs : List α) : List α :=
   xs.mergeSort fun a b => decide (key a ≤ key b)
 
 /-- Actual source transforms. Each subcollection is sorted independently and retains global
@@ -64,7 +74,8 @@ def sourceBWTs (w : Fin m → List (Fin σ)) (source : Fin m → Fin k) (s : Fin
     List (Fin (m + σ)) :=
   (ordered (context w) ((rows w).filter fun r => source r.1 == s)).map (preceding w)
 
-private def slice {α : Type*} (src : α → Fin k) (s : Fin k) (xs : List α) :=
+/-- Keep the elements with the requested source ID, in their original order. -/
+def slice {α : Type*} (src : α → Fin k) (s : Fin k) (xs : List α) :=
   xs.filter fun x => src x == s
 
 /-- Raw interleaving representation: concatenation gives the source requests in order.
@@ -72,7 +83,9 @@ On genuine input, `levels` groups the requests into nonempty equal-prefix blocks
 The type itself also admits empty blocks and arbitrary request counts. -/
 abbrev Blocks (k : Nat) := List (List (Fin k))
 
-private def scan {α : Type*} (q : Fin k → List α) : List (Fin k) →
+/-- Consume requests in order, returning successful (source, item) pairs and remaining
+streams. Skip requests to exhausted streams. -/
+def scan {α : Type*} (q : Fin k → List α) : List (Fin k) →
     List (Fin k × α) × (Fin k → List α)
   | [] => ([], q)
   | s :: z =>
@@ -113,7 +126,7 @@ private def distribute {d : Nat} (q : Fin k → List (Fin d)) : Blocks k → Fin
 Skip requests to exhausted sources; empty old blocks contribute no segment. Each nonempty
 segment keeps encounter order. On genuine streams and their previous `levels` state, the
 segments in character order are the next prefix blocks. -/
-def pass {d : Nat} (q : Fin k → List (Fin d)) (z : Blocks k) : Blocks k :=
+@[no_expose] def pass {d : Nat} (q : Fin k → List (Fin d)) (z : Blocks k) : Blocks k :=
   (List.finRange d).flatMap (distribute q z)
 
 private theorem scatter_spec {d : Nat} (q : Fin k → List (Fin d)) (acc : Fin d → List (Fin k))
@@ -159,9 +172,21 @@ private def seed {α : Type*} (q : Fin k → List α) : Blocks k :=
 
 /-- Run exactly `h` dense passes, starting with one request per input symbol in source order.
 For genuine subcollection BWTs the result is the depth-`h` prefix partition. -/
-def levels {d : Nat} (q : Fin k → List (Fin d)) : Nat → Blocks k
+@[no_expose] def levels {d : Nat} (q : Fin k → List (Fin d)) : Nat → Blocks k
   | 0 => seed q
   | h + 1 => pass q (levels q h)
+
+/-- Depth zero requests every symbol once in consecutive source runs. A nonempty input has
+one initial block; an empty family of symbols has no blocks. -/
+theorem levels_zero {d : Nat} (q : Fin k → List (Fin d)) :
+    levels q 0 = [((List.finRange k).flatMap fun s => (q s).map fun _ => s)].filter
+      (!·.isEmpty) := by
+  rw [levels, seed]
+
+/-- Applying one dense pass to the state at depth `h` yields the state at depth `h + 1`.
+This transition also holds for raw streams without asserting that they are BWTs. -/
+theorem pass_levels {d : Nat} (q : Fin k → List (Fin d)) (h : Nat) :
+    pass q (levels q h) = levels q (h + 1) := by rw [levels]
 
 private theorem scan_spec {α β : Type*} (src : α → Fin k) (val : α → β)
     (xs : List α) (tail : Fin k → List β) :
@@ -347,7 +372,8 @@ private theorem sort_pw {α β : Type*} [LinearOrder β] (key : α → β) (xs :
 private theorem sort_perm {α β : Type*} [LinearOrder β] (key : α → β) (xs : List α) :
     (ordered key xs).Perm xs := List.mergeSort_perm ..
 
-private def wordSrc {w : Fin m → List (Fin σ)} (g : Fin m → Fin k) (a : Row w) := g a.1
+/-- Read a tagged suffix row’s source subcollection from its word’s assignment. -/
+def wordSrc {w : Fin m → List (Fin σ)} (g : Fin m → Fin k) (a : Row w) := g a.1
 
 /-- Fully sorted tagged rows of one specified input subcollection. -/
 def localRows (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) (s : Fin k) :=
@@ -495,7 +521,9 @@ private theorem levels_groups (w : Fin m → List (Fin σ)) (g : Fin m → Fin k
     rw [levels, ih, pass_eq, inp, scanBlocks_spec, projected_blocks]
     simp [groups, List.map_map, Function.comp_def, wordSrc, leftRow, bs]
 
-private def cells {α : Type*} (bs : List (List α)) : List Bool :=
+/-- Mark the first entry of each nonempty raw block and no other entry. Empty blocks
+contribute no cells. -/
+def cells {α : Type*} (bs : List (List α)) : List Bool :=
   bs.flatMap fun b => match b with | [] => [] | _ :: t => true :: t.map (fun _ => false)
 
 private theorem cells_cons {α : Type*} (b : List α) (bs : List (List α)) :
@@ -618,7 +646,8 @@ private theorem short_eq_iff (w : Fin m → List (Fin σ)) {a b : Row w} (ne : a
   rw [List.take_of_length_le ha, List.take_of_length_le hb] at e
   exact ne (context_inj w e)
 
-private def adjacent {α β : Type*} (f : α → α → β) : List α → List β
+/-- Apply `f` to consecutive pairs in order; lists of length zero or one give no entries. -/
+def adjacent {α β : Type*} (f : α → α → β) : List α → List β
   | x :: y :: xs => f x y :: adjacent f (y :: xs)
   | _ => []
 
@@ -772,7 +801,7 @@ private def size {α : Type*} (q : Fin k → List α) := ((List.finRange k).flat
 as pass fuel. Each bit still unset after a pass increments its counter. For genuine inputs
 `sourceBWTs w g`, `merge_correct` proves that this fuel suffices and the output is the merged
 BWT and adjacent LCPs. Other streams may return an unfinished state without a failure flag. -/
-def merge {d : Nat} (q : Fin k → List (Fin d)) : Result k d :=
+@[no_expose] def merge {d : Nat} (q : Fin k → List (Fin d)) : Result k d :=
   let z := seed q
   loop q (size q) 0 z ((interiorBits z).map fun _ => 0)
 

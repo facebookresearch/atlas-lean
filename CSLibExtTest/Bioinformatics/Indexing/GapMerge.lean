@@ -85,4 +85,50 @@ private def words : List (List (Fin 2)) := [[], [0], [1], [0,0], [0,1], [1,0], [
   let q : Fin 1 → List (Fin 2) := fun _ => [1]
   return decode q z == [1] && pass q z == [[0]] && interiorBits z == [true]
 
+-- Specification clients: these are proofs in a module with ordinary import visibility,
+-- not interpreter checks. In particular a client can supply its own sorted source streams
+-- to the merge theorem and interpret its output using individual word positions.
+section SpecificationClients
+
+variable {m σ k : Nat} (w : Fin m → List (Fin σ)) (g : Fin m → Fin k)
+
+example (r : Row w) : (context w r).length = (w r.1).length - r.2.val + 1 := by
+  unfold context
+  simp
+
+example (i : Fin m) : (preceding w ⟨i, 0⟩).val = i.val := by
+  simp [preceding, marker]
+
+example (i : Fin m) (p : Fin (w i).length) :
+    (preceding w ⟨i, p.succ⟩).val = m + (w i)[p.val].val := by
+  simp [preceding, letter]
+
+example : localRows w g = fun s =>
+    (((rows w).filter (fun r => g r.1 == s)).mergeSort
+      (fun a b => decide (context w a ≤ context w b))) := rfl
+
+example : fullRows w = (rows w).mergeSort fun a b => decide (context w a ≤ context w b) := rfl
+
+example : (merge (fun s => (localRows w g s).map (preceding w))).bwt =
+    (fullRows w).map (preceding w) := congrArg Result.bwt (merge_correct w g)
+
+example : (merge (sourceBWTs w g)).lcps =
+    adjacent (fun a b => lcp (context w a) (context w b)) (fullRows w) :=
+  congrArg Result.lcps (merge_correct w g)
+
+example (a b : Fin k) : interiorBits [[a, b], [], [a]] = [false, true] := rfl
+
+example {α : Type*} (q : Fin k → List α) (s : Fin k) (a : α) (rest : List α)
+    (hs : q s = a :: rest) : decode q [[s]] = [a] := by
+  simp [decode, scan, hs]
+
+example (a : Fin σ) : (singleCode (σ := σ) ⊥).val = 0 ∧
+    (singleCode (σ := σ) (↑a)).val = 1 + a.val := ⟨rfl, rfl⟩
+
+example (h : Nat) : interiorBits (pass (sourceBWTs w g) (levels (sourceBWTs w g) h)) =
+    (interiorLCP w).map (fun n => decide (n < h + 1)) := by
+  rw [pass_levels, interiorBits_levels]
+
+end SpecificationClients
+
 end CslibTest.Bioinformatics.Indexing.GapMerge
