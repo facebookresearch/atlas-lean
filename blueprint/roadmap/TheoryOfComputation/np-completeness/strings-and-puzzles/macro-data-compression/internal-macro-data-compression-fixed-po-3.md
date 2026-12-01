@@ -12,6 +12,22 @@ For $h \in \mathbb{N}$, the INTERNAL MACRO DATA COMPRESSION decision problem wit
 
 Let $h$ be a natural number with $h \ge 2$. Then the INTERNAL MACRO DATA COMPRESSION decision problem with fixed pointer cost $h$ belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [INTERNAL MACRO DATA COMPRESSION belongs to NP for every fixed pointer cost `h ≥ 2`](internal-macro-data-compression-fixed-po-3-2.md), and [SAT reduces to INTERNAL MACRO DATA COMPRESSION for every fixed pointer cost `h ≥ 2`](sat-dec-poly-many-one-red-internal-macro.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [The INTERNAL MACRO DATA COMPRESSION decision problem with a fixed pointer cost](internal-macro-data-compression-fixed-po-2.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [INTERNAL MACRO DATA COMPRESSION belongs to NP for every fixed pointer cost `h ≥ 2`](internal-macro-data-compression-fixed-po-3-2.md)
+- [SAT reduces to INTERNAL MACRO DATA COMPRESSION for every fixed pointer cost `h ≥ 2`](sat-dec-poly-many-one-red-internal-macro.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [SR23] INTERNAL MACRO DATA COMPRESSION, comment: "Remains NP-complete even if $h$ is any fixed integer 2 or greater."

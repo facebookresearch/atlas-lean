@@ -5,6 +5,8 @@
 - [Well-formed instances of ADDITION CHAIN FOR A SEQUENCE](well-formed.md)
 - [Feasible instances of ADDITION CHAIN FOR A SEQUENCE](addition-chain-sequence-feasible.md)
 - [ADDITION CHAIN FOR A SEQUENCE as a decision problem](addition-chain-sequence-dec.md)
+- [ADDITION CHAIN FOR A SEQUENCE belongs to NP](addition-chain-sequence-mem-np.md)
+- [SAT reduces to ADDITION CHAIN FOR A SEQUENCE](sat-dec-poly-many-one-red-addition-chain.md)
 - [ADDITION CHAIN FOR A SEQUENCE is NP-complete](addition-chain-sequence-np-complete.md)
 - [Instances of MINIMUM LENGTH GENERATOR SEQUENCE](minimum-length-generator-sequence-instan.md)
 - [Lookup in a list of values with a default](apply.md)
