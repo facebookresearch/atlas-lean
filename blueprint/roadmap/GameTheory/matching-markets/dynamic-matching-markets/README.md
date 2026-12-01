@@ -4,6 +4,7 @@ Matching markets in which agents arrive over time and matches, once formed, are 
 
 - [Dynamically stable matching](dynamically-stable-matching/README.md)
 - [Optimal dynamic matching](optimal-dynamic-matching/README.md)
+- [Dynamic kidney exchange](dynamic-kidney-exchange/README.md)
 
 ## Related topics
 
@@ -13,3 +14,4 @@ Matching markets in which agents arrive over time and matches, once formed, are 
 
 - Laura Doval, "Dynamically stable matching", Theoretical Economics 17 (2022), 687–724. <https://doi.org/10.3982/TE4187>
 - Mariagiovanna Baccara, SangMok Lee and Leeat Yariv, "Optimal dynamic matching", Theoretical Economics 15 (2020), 1221–1278. <https://doi.org/10.3982/TE3740>
+- M. Utku Ünver, "Dynamic kidney exchange", Review of Economic Studies 77 (2010), 372–414. <https://doi.org/10.1111/j.1467-937X.2009.00575.x>

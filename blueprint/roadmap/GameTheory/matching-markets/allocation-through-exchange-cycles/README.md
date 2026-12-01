@@ -4,6 +4,7 @@ Allocation of indivisible goods without money in which agents are matched by cle
 
 - [Trading cycles](trading-cycles/README.md)
 - [Multi-hospital kidney exchange](multi-hospital-kidney-exchange/README.md)
+- [Dual-donor organ exchange](dual-donor-organ-exchange/README.md)
 
 ## Related topics
 
@@ -14,3 +15,4 @@ Allocation of indivisible goods without money in which agents are matched by cle
 
 - Marek Pycia and M. Utku Ünver, "Incentive compatible allocation and exchange of discrete resources", Theoretical Economics 12 (2017), 287–329. <https://doi.org/10.3982/TE2201>
 - Itai Ashlagi and Alvin E. Roth, "Free riding and participation in large scale, multi-hospital kidney exchange", Theoretical Economics 9 (2014), 817–863. <https://doi.org/10.3982/TE1357>
+- Haluk Ergin, Tayfun Sönmez and M. Utku Ünver, "Dual-donor organ exchange", Econometrica 85 (2017), 1645–1671. <https://doi.org/10.3982/ECTA13971>

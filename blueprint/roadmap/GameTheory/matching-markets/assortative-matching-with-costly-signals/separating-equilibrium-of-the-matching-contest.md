@@ -1,7 +1,9 @@
 # Separating equilibrium of the matching contest
 
 In the [matching contest](matching-contests-with-costly-signals.md) with $n \ge k \ge 2$, write $f_{(i,m)}$ for the density of the $i$-th lowest of $m$ independent draws from $F$, with $f_{(0,m)} = 0$, and $g_{(i,m)}$ likewise for $G$. Write $\mathbb E X_{(i,n)}$ and $\mathbb E Y_{(j,k)}$ for the expected $i$-th lowest of $n$ draws from $F$ and $j$-th lowest of $k$ draws from $G$. Let
+
 $$\beta(x) = \int_0^x s \Big[\sum_{i=n-k+1}^{n-1} \big(f_{(i-1,n-1)}(s) - f_{(i,n-1)}(s)\big)\, \mathbb E Y_{(k-n+i,k)}\Big]\, ds + \int_0^x s\, f_{(n-1,n-1)}(s)\, \mathbb E Y_{(k,k)}\, ds,$$
+
 and let $\gamma$ be the women's function obtained in the same way, $\gamma(y) = \int_0^y s \big[\sum_{i=1}^{k-1} \big(g_{(i-1,k-1)}(s) - g_{(i,k-1)}(s)\big)\, \mathbb E X_{(n-k+i,n)}\big]\, ds + \int_0^y s\, g_{(k-1,k-1)}(s)\, \mathbb E X_{(n,n)}\, ds$. Then $\beta$ and $\gamma$ are strictly increasing, and the profile in which every man signals $\beta(x)$ and every woman signals $\gamma(y)$ is a symmetric strictly separating equilibrium of the matching contest.
 
 The source writes $\gamma$ only as "the analogously derived signalling function"; the formula above is that derivation for women, every one of whom is matched since $n \ge k$. The source states only $n \ge k$. With $k = 1$ the formula gives $\gamma \equiv 0$, and with $n = 1$ also $\beta \equiv 0$, so the equilibrium is not strictly separating; this page therefore assumes $k \ge 2$.
