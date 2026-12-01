@@ -92,6 +92,16 @@ example (x v : Fin 3 → Fin 2 → ℝ) (σ lam : ℝ) : transitionMatrix x v pa
     similarityKernel_apply, Fin.sum_univ_three]
   simp [path]
 
+/-- Every transition matrix on the path with `lam ∈ [0, 1]` is row-stochastic, and never moves
+the end cell `0` to the other end `2`, which is not its neighbour. -/
+example (x v : Fin 3 → Fin 2 → ℝ) (σ lam : ℝ) (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) :
+    transitionMatrix x v path σ lam ∈ rowStochastic ℝ (Fin 3) ∧
+      transitionMatrix x v path σ lam 0 2 = 0 := by
+  obtain ⟨hP, hpos⟩ := transitionMatrix_rowStochastic_and_support x v path_nonneg path_neighbour σ
+    hlam₀ hlam₁
+  refine ⟨hP, le_antisymm (not_lt.1 fun h => ?_) (nonneg_of_mem_rowStochastic hP)⟩
+  simpa [path] using (hpos 0 2).1 h
+
 /-- The middle cell, with correlation `0` towards `0` and `1` towards `2`: at `σ = 1` it moves
 to `2` with velocity probability `e / (1 + e)`. -/
 example : velocityKernel path !![0, 0, 0; 0, 0, 1; 0, 0, 0] 1 1 2 =
