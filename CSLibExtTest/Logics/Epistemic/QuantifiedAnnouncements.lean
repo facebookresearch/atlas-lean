@@ -26,7 +26,7 @@ private def uninformed : Set Bool := {a | a = true}
 
 private def knows (kind : Kind) : Formula Bool Bool kind := .know true (.static atFalse)
 
-private theorem model_isS5 : IsS5 model := by
+private theorem model_isS5 : model.IsS5 := by
   intro a
   cases a
   · exact ⟨fun _ ↦ rfl, fun h ↦ h.symm, fun h h' ↦ h.trans h'⟩
@@ -112,7 +112,13 @@ example : ¬ Valid (.static atFalse : APAL Bool Bool) :=
 example : (Formula.announce (.static atFalse) (.static ⟨.know true (.atom false), trivial⟩) :
     APAL Bool Bool).Realize model false := fun _ _ hv _ ↦ hv.2
 
--- A nested guard is evaluated in the current restriction, not the original model.
+-- The inner guard becomes true only in the restriction, so it must enforce the false postcondition.
+example : ¬ (Formula.announce (.static atFalse)
+    (.announce (.static ⟨.know true (.atom false), trivial⟩) (.static falsity)) :
+    APAL Bool Bool).Realize model false :=
+  fun h ↦ h rfl (fun _ hv _ ↦ hv.2)
+
+-- The inner announcement's truth set is evaluated in the current restriction.
 example : (Formula.announce (.static atFalse)
     (.announce (.static ⟨.know true (.atom false), trivial⟩)
       (.neg (.know true (.static falsity)))) : APAL Bool Bool).Realize model false :=

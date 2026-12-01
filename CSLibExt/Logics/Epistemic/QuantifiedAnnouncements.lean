@@ -111,18 +111,14 @@ def Formula.RealizeAt (M : Model World Atom Agent) :
 def Formula.Realize (φ : Formula Atom Agent kind) (M : Model World Atom Agent) (w : World) : Prop :=
   φ.RealizeAt M (fun _ ↦ True) w
 
-/-- An epistemic model is S5 when every agent's accessibility relation is an equivalence. -/
-def IsS5 (M : Model World Atom Agent) : Prop :=
-  ∀ a, Equivalence (M.rel a)
-
 /-- A formula is satisfiable if it holds at a world of an S5 model. We take the carrier in
 the maximum of the atom and agent universes. -/
 def Satisfiable {Atom : Type u} {Agent : Type v} (φ : Formula Atom Agent kind) : Prop :=
-  ∃ (V : Type (max u v)) (M : Model V Atom Agent), IsS5 M ∧ ∃ w : V, φ.Realize M w
+  ∃ (V : Type (max u v)) (M : Model V Atom Agent), M.IsS5 ∧ ∃ w : V, φ.Realize M w
 
 /-- A formula is valid if it holds at every world in every S5 model whose carrier is in the
 maximum of the atom and agent universes. -/
 def Valid {Atom : Type u} {Agent : Type v} (φ : Formula Atom Agent kind) : Prop :=
-  ∀ (V : Type (max u v)) (M : Model V Atom Agent), IsS5 M → ∀ w : V, φ.Realize M w
+  ∀ (V : Type (max u v)) (M : Model V Atom Agent), M.IsS5 → ∀ w : V, φ.Realize M w
 
 end Cslib.Epistemic.QuantifiedAnnouncements
