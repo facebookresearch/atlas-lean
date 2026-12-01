@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import MathlibExt.Analysis.SpecialFunctions.Gamma.BinetLogGamma
 
 open MetaMathlibExt
@@ -28,6 +29,6 @@ example :
           (1 / 2 - 1 / 2) * Real.exp (-x) / x) =
       -(1 / 2 * Real.log 2) := by
   have h := integral_exp_div_one_sub_exp_sub_eq_log_Gamma (N := 2) zero_lt_two
-  rw [one_div, Real.Gamma_one_half_eq, Real.log_sqrt Real.pi_pos.le,
+  rw [Real.Gamma_one_half_eq, Real.log_sqrt Real.pi_pos.le,
     Real.log_mul two_ne_zero Real.pi_pos.ne'] at h
   linarith
