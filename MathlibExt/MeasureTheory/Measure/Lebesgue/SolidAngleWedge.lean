@@ -25,15 +25,19 @@ The wedge spanned by two vectors `u, v` of a real inner product space is Mathlib
 a two-dimensional inner product space the wedge spanned by nonzero vectors `u, v` with
 `0 < angle u v < π` has normalised solid angle `angle u v / (2 * π)` (`solidAngle_hull_pair`),
 where `angle` is Mathlib's unoriented angle `InnerProductGeometry.angle`. Consequently, for a
-submodule `K` of a finite-dimensional space whose orthogonal complement is two-dimensional, the
-dihedral wedge of vectors whose orthogonal projection to `Kᗮ` lies in the wedge of `u, v ∈ Kᗮ` has
-solid angle `angle u v / (2 * π)` (`solidAngle_preimage_hull_pair`).
+submodule `K` of a finite-dimensional space whose orthogonal complement is two-dimensional, and
+for such nonzero `u, v` in `Kᗮ` with `0 < angle u v < π`, the dihedral wedge of vectors whose
+orthogonal projection to `Kᗮ` lies in the wedge of `u, v` has solid angle `angle u v / (2 * π)`
+(`solidAngle_preimage_hull_pair`).
 
-For the planar computation we choose the orientation in which the area form of `(u, v)` is
-`sin (angle u v)`, and orthonormal coordinates with first axis `u / ‖u‖`. In these coordinates the
-wedge is the cone hull of `(1, 0)` and `(cos θ, sin θ)`, `θ = angle u v`, which differs from the
-polar sector of angles `(0, θ)` by its two boundary rays, a null set; polar coordinates give its
-Gaussian mass as `θ` times a radial factor, against `2 * π` times that factor for the whole plane.
+For the planar computation we first replace `u, v` by the unit directions `u / ‖u‖, v / ‖v‖`,
+which span the same wedge and make the same angle, and choose the orientation in which the area
+form of these two unit vectors is `sin (angle u v)` (for non-unit vectors the area form also
+carries the factor `‖u‖ ‖v‖`), and orthonormal coordinates with first axis `u / ‖u‖`. In these
+coordinates the wedge is the cone hull of `(1, 0)` and `(cos θ, sin θ)`, `θ = angle u v`, which
+differs from the polar sector of angles `(0, θ)` by its two boundary rays, a null set; polar
+coordinates give its Gaussian mass as `θ` times a radial factor, against `2 * π` times that factor
+for the whole plane.
 
 ## Main declarations
 
@@ -291,7 +295,7 @@ private theorem coe_hull_pair_eq_image (u v : E) :
   · rintro ⟨p, -, rfl⟩
     exact ⟨p.1 ^ 2, p.2 ^ 2, sq_nonneg _, sq_nonneg _, rfl⟩
 
-/-- The cone hull of two vectors is measurable (it is σ-compact). -/
+/-- The cone hull of two vectors is Borel measurable (it is σ-compact). -/
 theorem measurableSet_hull_pair [MeasurableSpace E] [BorelSpace E] (u v : E) :
     MeasurableSet ((PointedCone.hull ℝ {u, v} : PointedCone ℝ E) : Set E) := by
   have hs : IsSigmaCompact ((PointedCone.hull ℝ {u, v} : PointedCone ℝ E) : Set E) := by
