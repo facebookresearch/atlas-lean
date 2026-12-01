@@ -10,8 +10,6 @@ module
 
 public import CSLibExt.Bioinformatics.Alignment.MaximalMatches
 public meta import CSLibExt.Bioinformatics.Alignment.MaximalMatches
-public import Mathlib.Data.Char
-public meta import Mathlib.Data.Char
 
 /-!
 # Maximal exact and maximal unique match tests
