@@ -29,6 +29,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranRectangleAlteration
 
 public import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 public import MathlibExt.Combinatorics.ContinuousTuranProjection
+public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 namespace MetaMathlibExt
 
 @[expose] public section
