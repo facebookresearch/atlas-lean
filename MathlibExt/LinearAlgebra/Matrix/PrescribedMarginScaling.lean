@@ -7,11 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Topology.Instances.Real.Lemmas
 public import MathlibExt.LinearAlgebra.Matrix.SinkhornMargins
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Matrix.Basic
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
@@ -78,7 +79,8 @@ lemma scaledTable_pos_iff_of_pos {A : Matrix (Fin m) (Fin n) ℝ}
   · intro hA
     exact mul_pos (mul_pos (ha i) hA) (hb j)
 
-/-- Positive diagonal feasibility implies feasibility with the original support. -/
+/-- For an entrywise nonnegative kernel, feasibility by positive diagonal scaling implies
+feasibility by a nonnegative table with the original positive support. -/
 lemma HasPositiveMarginScaling.hasSameSupportMargins {A : Matrix (Fin m) (Fin n) ℝ}
     {r : Fin m → ℝ} {c : Fin n → ℝ} (h : HasPositiveMarginScaling A r c)
     (hA : ∀ i j, 0 ≤ A i j) : HasSameSupportMargins A r c := by
@@ -94,7 +96,8 @@ lemma HasSameSupportMargins.sum_eq {A : Matrix (Fin m) (Fin n) ℝ}
   obtain ⟨B, -, -, hB⟩ := h
   exact hB.sum_eq
 
-/-- Same-support feasibility with positive margins rules out zero rows and columns of the kernel. -/
+/-- If an entrywise nonnegative kernel has a feasible table on the same support with strictly
+positive row and column targets, then each row and column total of the kernel is positive. -/
 lemma HasSameSupportMargins.totals_pos {A : Matrix (Fin m) (Fin n) ℝ}
     {r : Fin m → ℝ} {c : Fin n → ℝ} (h : HasSameSupportMargins A r c)
     (hA : ∀ i j, 0 ≤ A i j) (hr : ∀ i, 0 < r i) (hc : ∀ j, 0 < c j) :
@@ -215,7 +218,8 @@ private lemma cycle_denominators_pos {A : Matrix (Fin m) (Fin n) ℝ}
   rw [hstep]
   exact (scaledTable_totals_pos h hA hr hc ha' hb).2
 
-/-- Under same-support feasibility and positive targets, all accumulated factors are positive. -/
+/-- If an entrywise nonnegative kernel has a feasible table on the same support with strictly
+positive row and column targets, every accumulated row and column factor is positive. -/
 lemma HasSameSupportMargins.marginScalingFactors_pos {A : Matrix (Fin m) (Fin n) ℝ}
     {r : Fin m → ℝ} {c : Fin n → ℝ} (h : HasSameSupportMargins A r c)
     (hA : ∀ i j, 0 ≤ A i j) (hr : ∀ i, 0 < r i) (hc : ∀ j, 0 < c j) (k : ℕ) :
@@ -229,7 +233,8 @@ lemma HasSameSupportMargins.marginScalingFactors_pos {A : Matrix (Fin m) (Fin n)
     exact ⟨fun i => mul_pos (div_pos (hr i) (hrow i)) (ha i),
       fun j => mul_pos (div_pos (hc j) (hcol j)) (hb j)⟩
 
-/-- Same-support feasibility ensures that every row and column normalization is defined. -/
+/-- If an entrywise nonnegative kernel has a feasible table on the same support with strictly
+positive row and column targets, all row and column normalizations have positive denominators. -/
 lemma HasSameSupportMargins.marginScalingDefined {A : Matrix (Fin m) (Fin n) ℝ}
     {r : Fin m → ℝ} {c : Fin n → ℝ} (h : HasSameSupportMargins A r c)
     (hA : ∀ i j, 0 ≤ A i j) (hr : ∀ i, 0 < r i) (hc : ∀ j, 0 < c j) :
@@ -244,5 +249,17 @@ lemma colTotals_marginScalingTable_succ {A : Matrix (Fin m) (Fin n) ℝ}
     colTotals (marginScalingTable A r c (k + 1)) = c := by
   rw [marginScalingTable_succ]
   exact colTotals_scaleColumns _ _ (fun j => ((h k).2 j).ne')
+
+open Filter Topology in
+/-- Every normalization has a positive denominator, and the scaled tables and both vectors
+of accumulated factors converge. All limiting row and column factors are strictly positive. -/
+def MarginScalingConverges (A : Matrix (Fin m) (Fin n) ℝ)
+    (r : Fin m → ℝ) (c : Fin n → ℝ) : Prop :=
+  MarginScalingDefined A r c ∧
+    ∃ (B : Matrix (Fin m) (Fin n) ℝ) (a : Fin m → ℝ) (b : Fin n → ℝ),
+      (∀ i, 0 < a i) ∧ (∀ j, 0 < b j) ∧
+      Tendsto (marginScalingTable A r c) atTop (𝓝 B) ∧
+      Tendsto (fun k => (marginScalingFactors A r c k).1) atTop (𝓝 a) ∧
+      Tendsto (fun k => (marginScalingFactors A r c k).2) atTop (𝓝 b)
 
 end SinkhornMargins
