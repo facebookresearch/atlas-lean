@@ -6,6 +6,8 @@
 - [Feasible Steiner tree instances](steiner-tree-feasible.md)
 - [The STEINER TREE decision problem](steiner-tree-dec.md)
 - [STEINER TREE is NP-complete](steiner-tree-np-complete.md)
+- [SAT reduces to STEINER TREE](sat-dec-poly-many-one-red-steiner-tree.md)
+- [STEINER TREE belongs to NP](steiner-tree-mem-np.md)
 
 ## Related topics
 
