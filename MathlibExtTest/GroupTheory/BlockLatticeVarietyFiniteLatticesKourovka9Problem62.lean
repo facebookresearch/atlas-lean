@@ -14,6 +14,15 @@ import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Order.Setoid.Basic
 
+/-!
+# Regression tests for Kourovka Notebook Problem 9.62
+
+## References
+
+The five-point partition computation adapts `partition_counterexample` from
+`MathlibExt.GroupTheory.BlockLatticeVarietyKourovka11Problem93` by relabeling the points.
+-/
+
 open MathlibExt.GroupTheory.BlockLatticeVarietyKourovka11Problem93Wanted
 open MathlibExt.GroupTheory.BlockLatticeVarietyFiniteLatticesKourovka9Problem62Wanted
 open scoped Pointwise
