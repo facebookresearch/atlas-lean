@@ -9,5 +9,5 @@ Project, Grothendieck's SGA 1, Exposés V and XI, and Milne's *Lectures on Étal
 and 11.
 
 - [The étale fundamental group and first étale cohomology with finite coefficients](etale-fundamental-group-and-first-cohomology.md)
-- [Finite étale coverings of a connected scheme form a Galois category](finite-etale-coverings-form-a-galois-category.md)
-- [Torsors under a finite group and first étale cohomology](etale-torsors-and-first-cohomology.md)
+- [Finite étale coverings of a connected scheme form a Galois category](galois-category-of-finite-etale-coverings/README.md)
+- [Torsors under a finite group and first étale cohomology](torsors-and-first-etale-cohomology/README.md)
