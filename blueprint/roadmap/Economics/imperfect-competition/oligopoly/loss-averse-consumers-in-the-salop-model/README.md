@@ -15,7 +15,8 @@ recent expectations about the purchase as that reference point.
 ## Statements
 
 - [Reference-dependent utility of a Salop consumer](reference-dependent-utility-of-a-salop-consumer.md)
+- [Market equilibrium with loss-averse consumers](market-equilibrium-with-loss-averse-consumers.md): personal equilibrium, market equilibrium, focal-price and interior equilibria
 
 ## Sources
 
-- P. Heidhues and B. Kőszegi, "Competition and price variation when consumers are loss averse", *American Economic Review* 98(4):1245–1268, 2008, <https://doi.org/10.1257/aer.98.4.1245>, Section I.A.
+- P. Heidhues and B. Kőszegi, "Competition and price variation when consumers are loss averse", *American Economic Review* 98(4):1245–1268, 2008, <https://doi.org/10.1257/aer.98.4.1245>, Sections I.A and I.C.
