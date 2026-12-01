@@ -23,7 +23,7 @@ the overall reaction obtained by firing $r_1$ and then $r_2$: species produced b
 
 ## Depends on
 
-- [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
+- [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 - [Reversible networks are weakly reversible](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-weakly-reversible-of-reversible.md)
 
 ## Expansion

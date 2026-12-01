@@ -14,7 +14,7 @@ The one-reaction atoms, and the arithmetic criterion for multistationarity of a 
 
 - [Lifting multistationarity from subnetworks and embedded networks](lifting-multistationarity-from-subnetworks-and-embedded-networks.md)
 - [Multistationarity of fully open networks with one non-flow reaction](../multistationarity-of-fully-open-networks/multistationarity-of-fully-open-networks-with-one-non-flow-reaction.md)
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

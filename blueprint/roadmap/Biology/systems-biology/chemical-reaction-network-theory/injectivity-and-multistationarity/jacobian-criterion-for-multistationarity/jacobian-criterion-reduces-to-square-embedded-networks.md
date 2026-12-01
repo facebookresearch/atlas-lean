@@ -16,8 +16,8 @@ Moreover one may first delete inflows, outflows, generalized inflows, one-specie
 
 ## Depends on
 
-- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/mass-action-field.md)
-- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
+- [Mass-action vector field](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 
 ## Expansion
 

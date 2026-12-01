@@ -22,7 +22,7 @@ and $\mathcal V$ is a Lyapunov function for the ODE above at $\tilde c$. With $d
 
 - [Product-form stationary measures under non-mass-action kinetics force complex balance](product-form-stationary-measures-under-non-mass-action-kinetics-force-complex-balance.md)
 - [Complex-balanced concentrations](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Proof depends on
 

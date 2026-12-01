@@ -24,7 +24,7 @@ The network is *strongly concordant* if there do not exist $\alpha \in \ker L$ a
 ## Depends on
 
 - [Boundary, eigenvalue and instability consequences of concordance and discordance](../concordant-reaction-networks/boundary-and-eigenvalue-consequences-of-concordance.md)
-- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/is-weakly-reversible.md)
+- [Weakly reversible reaction network](../../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 
 ## Expansion
 
