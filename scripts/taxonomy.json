@@ -1067,6 +1067,7 @@
   "CSLibExt/Algorithms/Lean/Finance/RationalTree": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Exact Rational Linear Algebra"},
   "CSLibExt/Algorithms/Lean/GameTree/Expectimax": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Markov decision processes"},
   "CSLibExt/Algorithms/Lean/GameTree/KnuthMoore": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Alpha–beta pruning"},
+  "CSLibExt/Algorithms/Lean/GameTree/KnuthMooreCritical": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Alpha–beta pruning"},
   "CSLibExt/Algorithms/Lean/GameTree/KnuthMooreLowerBound": {"to": "ComputerScience/heuristic-search-and-planning", "title": "Alpha–beta pruning"},
   "CSLibExt/Algorithms/Lean/Graph/ArcNetworkIntegral": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "Integral flows in arc networks"},
   "CSLibExt/Algorithms/Lean/Graph/SEMAdapter": {"to": "ComputerScience/graph-algorithms/traversal-and-connectivity", "title": "DAG-supported coefficient matrices of linear structural equation models"},
