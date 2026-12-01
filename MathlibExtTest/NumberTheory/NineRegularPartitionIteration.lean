@@ -12,6 +12,15 @@ import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 import MathlibExt.NumberTheory.GeneralizedTauPartitionSum
 import MathlibExt.NumberTheory.NineRegularPartitionIteration
 
+/-!
+# Tests for 9-regular partition congruences
+
+## References
+
+- The proof of `univ_eq_partitionsThree` adapts the partition-cardinality recurrence argument
+  in `univ_eq_partitionsFive` from `MathlibExtTest.NumberTheory.RamanujanTauModTwentyFive`.
+-/
+
 namespace MetaMathlibExt.card_nine_regular_iterate_modEq
 
 private abbrev regularCount (n : ℕ) : ℤ := (Nat.Partition.restricted n (¬ 9 ∣ ·)).card
@@ -42,8 +51,6 @@ private def partitionsThree : Finset (Nat.Partition 3) :=
   {⟨{3}, by simp, by decide⟩, ⟨{2, 1}, by simp, by decide⟩,
     ⟨{1, 1, 1}, by simp, by decide⟩}
 
--- Use the partition-cardinality recurrence to check that this list is exhaustive,
--- as in the five-partition check in `MathlibExtTest.NumberTheory.RamanujanTauModTwentyFive`.
 private theorem univ_eq_partitionsThree : Finset.univ = partitionsThree := by
   have h₂ := Nat.Partition.mul_card_eq_sum 2
   simp [show Finset.Icc 1 2 = {1, 2} by decide] at h₂
