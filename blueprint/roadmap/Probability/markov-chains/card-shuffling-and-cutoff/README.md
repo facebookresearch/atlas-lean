@@ -11,4 +11,4 @@
 - [Distance to uniformity of a random walk on a finite group](walk-dist-to-uniform.md)
 - [Step law from a uniform pair of positions](pair-step-law.md)
 
-- [Thorp shuffle and coordinate sweeps](thorp-sweeps/README.md)
+- [Thorp sweeps](thorp-sweeps/README.md)
