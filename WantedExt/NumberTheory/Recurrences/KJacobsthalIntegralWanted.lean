@@ -32,8 +32,14 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.NumberTheory.Recurrences.JacobsthalEvenOddIntegral
+public import MathlibExt.NumberTheory.Recurrences.JacobsthalLucasOffsetIntegral
 public import MathlibExt.NumberTheory.Recurrences.JacobsthalOffsetIntegral
 public import MathlibExt.NumberTheory.Recurrences.KJacobsthal
+public import MathlibExt.NumberTheory.Recurrences.KJacobsthalGeneratingFunction
+public import MathlibExt.NumberTheory.Recurrences.KJacobsthalIntegralCompanionKJacobsthalMulEqIntegral
+public import MathlibExt.NumberTheory.Recurrences.KJacobsthalIntegralCompanionKJacobsthalCatalan
+public import MathlibExt.NumberTheory.Recurrences.KJacobsthalBinet
 
 namespace MetaMathlibExt
 
@@ -46,21 +52,6 @@ local notation "jL[" k ", " n "]" => (lucasV (kJacobsthalParams k) n : ℝ)
 /-- `Δ[k] = √(k² + 8)`. -/
 local notation "Δ[" k "]" => Real.sqrt ((k : ℝ) ^ 2 + 8)
 
-/-- **Binet-type identities for k-Jacobsthal numbers.** Let $k$ and $n$ be natural numbers, let
-$J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal and
-$k$-Jacobsthal–Lucas numbers, and let $\Delta_k = \sqrt{k^2 + 8}$ and $\sigma_k = (k + \Delta_k)/2$.
-Then, in $\mathbb{R}$, $j_{k,n} + \Delta_k J_{k,n} = 2\sigma_k^n$ and
-$j_{k,n} - \Delta_k J_{k,n} = 2(-2)^n / \sigma_k^n$, and, in $\mathbb{Z}$,
-$j_{k,n}^2 - (k^2 + 8) J_{k,n}^2 = (-2)^{n+2}$.
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Lemma 1 (`integers-2025-A74-lem-1`). -/
-public theorem_wanted kJacobsthal_binet_identities (k n : ℕ) :
-    jL[k, n] + Δ[k] * J[k, n] = 2 * ((k + Δ[k]) / 2) ^ n ∧
-      jL[k, n] - Δ[k] * J[k, n] = 2 * (-2) ^ n / ((k + Δ[k]) / 2) ^ n ∧
-      lucasV (kJacobsthalParams k) n ^ 2 - ((k : ℤ) ^ 2 + 8) * lucasU (kJacobsthalParams k) n ^ 2 =
-        (-2) ^ (n + 2)
 
 /-- **Addition formulas for k-Jacobsthal numbers.** Let $k$, $m$ and $n$ be natural numbers and
 let $J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal and
@@ -164,25 +155,6 @@ public theorem_wanted jacobsthal_mul_eq_integral (ℓ n : ℕ) :
     (lucasU (kJacobsthalParams 1) (ℓ * n) : ℝ) =
       n * J[1, ℓ] / 2 ^ n * ∫ x in (-1 : ℝ)..1, (jL[1, ℓ] + 3 * J[1, ℓ] * x) ^ ((n : ℤ) - 1)
 
-/-- **Integral formulas for even- and odd-indexed Jacobsthal numbers.** Let $J_n = U_n(1, -2)$ be
-the Jacobsthal numbers ($J_0 = 0$, $J_1 = 1$, $J_{n+2} = J_{n+1} + 2J_n$). For every natural
-number $n$, in $\mathbb{R}$,
-$$
-J_{2n} = \frac{n}{2^n} \int_{-1}^{1} (5 + 3x)^{n-1}\,dx \quad\text{and}\quad
-J_{2n+1} = \frac{1}{2^{n+1}} \int_{-1}^{1} \bigl(n + 5 + 3(n+1)x\bigr)(5 + 3x)^{n-1}\,dx,
-$$
-where $(5 + 3x)^{n-1}$ is an integer power (for $n = 0$ it is $(5 + 3x)^{-1}$).
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Corollary 2 (`integers-2025-A74-cor-2`). -/
-public theorem_wanted jacobsthal_even_odd_eq_integral (n : ℕ) :
-    (lucasU (kJacobsthalParams 1) (2 * n) : ℝ) =
-        n / 2 ^ n * ∫ x in (-1 : ℝ)..1, (5 + 3 * x) ^ ((n : ℤ) - 1) ∧
-      (lucasU (kJacobsthalParams 1) (2 * n + 1) : ℝ) =
-        1 / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
-          (n + 5 + 3 * (n + 1) * x) * (5 + 3 * x) ^ ((n : ℤ) - 1)
-
 /-- **Integral representation of the Jacobsthal-Lucas numbers at multiples of an index.** Let
 $J_m = U_m(1, -2)$ be the Jacobsthal numbers and $j_m = V_m(1, -2)$ the Jacobsthal-Lucas numbers
 ($j_0 = 2$, $j_1 = 1$, $j_{m+2} = j_{m+1} + 2j_m$). For all natural numbers $\ell$ and $n$, in
@@ -201,97 +173,7 @@ public theorem_wanted jacobsthalLucas_mul_eq_integral (ℓ n : ℕ) :
       1 / 2 ^ n * ∫ x in (-1 : ℝ)..1,
         (jL[1, ℓ] + 3 * (n + 1) * J[1, ℓ] * x) * (jL[1, ℓ] + 3 * J[1, ℓ] * x) ^ ((n : ℤ) - 1)
 
-/-- **Integral representation of the Jacobsthal-Lucas numbers along arithmetic progressions.**
-Let $J_m = U_m(1, -2)$ be the Jacobsthal numbers and $j_m = V_m(1, -2)$ the Jacobsthal-Lucas
-numbers ($j_0 = 2$, $j_1 = 1$, $j_{m+2} = j_{m+1} + 2j_m$). For all natural numbers $\ell$, $n$
-and $r$, in $\mathbb{R}$,
-$$
-j_{\ell n + r} = \frac{1}{2^{n+1}} \int_{-1}^{1}
-\bigl(9n J_\ell J_r + j_\ell j_r + 3(n+1) J_\ell j_r\,x\bigr)(j_\ell + 3J_\ell x)^{n-1}\,dx,
-$$
-where $(j_\ell + 3J_\ell x)^{n-1}$ is an integer power (for $n = 0$ it is the reciprocal).
 
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Corollary 5 (`integers-2025-A74-cor-5`). -/
-public theorem_wanted jacobsthalLucas_mul_add_eq_integral (ℓ n r : ℕ) :
-    (lucasV (kJacobsthalParams 1) (ℓ * n + r) : ℝ) =
-      1 / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
-        (9 * n * J[1, ℓ] * J[1, r] + jL[1, ℓ] * jL[1, r] +
-            3 * (n + 1) * J[1, ℓ] * jL[1, r] * x) * (jL[1, ℓ] + 3 * J[1, ℓ] * x) ^ ((n : ℤ) - 1)
-
-/-- **Companion $k$-Jacobsthal numbers via Lucas sequences.** For a natural number $k$ and
-integers $a, b$, let $\mathcal{J}_{k,n}(a, b)$ be the companion $k$-Jacobsthal numbers, and let
-$J_{k,n} = U_n(k, -2)$ and $j_{k,n} = V_n(k, -2)$ be the $k$-Jacobsthal and $k$-Jacobsthal–Lucas
-numbers, the Lucas sequences $U$ and $V$ with parameters $(P, Q) = (k, -2)$. Then for every
-natural number $n$, $2\,\mathcal{J}_{k,n}(a, b) = a\,j_{k,n} + (2b - ak)\,J_{k,n}$.
-
-The source states this as $\mathcal{J}_{k,n} = \tfrac{a}{2} j_{k,n} + \tfrac{2b - ak}{2} J_{k,n}$.
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Theorem 9 (`integers-2025-A74-thm-9`). -/
-public theorem_wanted two_mul_companionKJacobsthal (k : ℕ) (a b : ℤ) (n : ℕ) :
-    2 * companionKJacobsthal k a b n =
-      a * lucasV (kJacobsthalParams k) n + (2 * b - a * k) * lucasU (kJacobsthalParams k) n
-
-/-- **Generating function of the companion $k$-Jacobsthal numbers.** For every natural number $k$
-and all integers $a, b$, the companion $k$-Jacobsthal numbers $\mathcal{J}_{k,n} =
-\mathcal{J}_{k,n}(a, b)$ satisfy, in the ring $\mathbb{Z}[[x]]$ of formal power series,
-$$\Bigl(\sum_{n \ge 0} \mathcal{J}_{k,n} x^n\Bigr)(1 - kx - 2x^2) = a + (b - ak)x.$$
-
-This is the identity $\sum_{n \ge 0} \mathcal{J}_{k,n} x^n = \frac{a + (b - ak)x}{1 - kx - 2x^2}$
-with the denominator cleared.
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Theorem 10 (`integers-2025-A74-thm-10`). -/
-public theorem_wanted companionKJacobsthal_generatingFunction (k : ℕ) (a b : ℤ) :
-    PowerSeries.mk (companionKJacobsthal k a b) *
-        (1 - PowerSeries.C (k : ℤ) * PowerSeries.X - PowerSeries.C 2 * PowerSeries.X ^ 2) =
-      PowerSeries.C a + PowerSeries.C (b - a * k) * PowerSeries.X
-
-/-- **Catalan's identity for the companion $k$-Jacobsthal numbers.** Let $k$ be a natural number,
-$a, b$ integers, $\mathcal{J}_{k,m} = \mathcal{J}_{k,m}(a, b)$ the companion $k$-Jacobsthal numbers
-and $J_{k,m} = U_m(k, -2)$ the $k$-Jacobsthal numbers. For all natural numbers $r \le n$,
-$$
-\mathcal{J}_{k,n-r}\,\mathcal{J}_{k,n+r} - \mathcal{J}_{k,n}^2 =
-\bigl(a^2 (k^2 + 8) - (2b - ak)^2\bigr)\,(-2)^{n-r-2}\,J_{k,r}^2
-$$
-in $\mathbb{Q}$, where $(-2)^{n-r-2}$ is an integer power.
-
-With $\Delta_k = \sqrt{k^2 + 8}$, the first factor on the right equals
-$(2b - ak + a\Delta_k)(ak - 2b + a\Delta_k)$, the form in which the source states it.
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Theorem 11 (`integers-2025-A74-thm-11`). -/
-public theorem_wanted companionKJacobsthal_catalan (k : ℕ) (a b : ℤ) (n r : ℕ) (hrn : r ≤ n) :
-    ((companionKJacobsthal k a b (n - r) * companionKJacobsthal k a b (n + r) -
-        companionKJacobsthal k a b n ^ 2 : ℤ) : ℚ) =
-      ((a ^ 2 * ((k : ℤ) ^ 2 + 8) - (2 * b - a * k) ^ 2 : ℤ) : ℚ) *
-        (-2 : ℚ) ^ ((n : ℤ) - r - 2) * (lucasU (kJacobsthalParams k) r : ℚ) ^ 2
-
-/-- **Integral representation of the companion $k$-Jacobsthal numbers.** Let $k$, $\ell$, $n$ be
-natural numbers and $a, b$ integers. Write $\mathcal{J}_{k,m} = \mathcal{J}_{k,m}(a, b)$ for the
-companion $k$-Jacobsthal numbers, $J_{k,m} = U_m(k, -2)$ and $j_{k,m} = V_m(k, -2)$ for the
-$k$-Jacobsthal and $k$-Jacobsthal-Lucas numbers, and $\Delta_k = \sqrt{k^2 + 8}$. Then, in
-$\mathbb{R}$,
-$$
-\mathcal{J}_{k,\ell n} = \frac{1}{2^{n+1}} \int_{-1}^{1}
-\bigl(a\,j_{k,\ell} + (2b - ak)\,n\,J_{k,\ell} + a(n+1)\Delta_k J_{k,\ell}\,x\bigr)
-\bigl(j_{k,\ell} + \Delta_k J_{k,\ell}\,x\bigr)^{n-1}\,dx,
-$$
-where the power $n - 1$ is an integer power (for $n = 0$ it is the reciprocal).
-
-Source: Weerayuth Nilsrakoo and Achariya Nilsrakoo, *An Integral Representation of k-Jacobsthal and
-k-Jacobsthal-Lucas Numbers*, INTEGERS 25 (2025), Article A74,
-Theorem 12 (`integers-2025-A74-thm-12`). -/
-public theorem_wanted companionKJacobsthal_mul_eq_integral (k ℓ n : ℕ) (a b : ℤ) :
-    (companionKJacobsthal k a b (ℓ * n) : ℝ) =
-      1 / 2 ^ (n + 1) * ∫ x in (-1 : ℝ)..1,
-        (a * jL[k, ℓ] + (2 * b - a * k) * n * J[k, ℓ] +
-            a * (n + 1) * Δ[k] * J[k, ℓ] * x) * (jL[k, ℓ] + Δ[k] * J[k, ℓ] * x) ^ ((n : ℤ) - 1)
 
 end
 

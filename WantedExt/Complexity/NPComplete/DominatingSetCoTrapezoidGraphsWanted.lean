@@ -26,7 +26,7 @@ public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Basic.Real.Basic
-public import WantedExt.Complexity.NPComplete.DominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetDefs
 
 @[expose] public section
 
@@ -47,7 +47,7 @@ lines are `y = 1` and `y = 0` in `ℝ × ℝ`; vertex `v` gets the trapezoid wit
 `convexHull`) of its four corners (`trapezoid`), and two distinct vertices are adjacent exactly
 when their trapezoids meet (`IsTrapezoidGraph`). The complement of `G` is Mathlib's `Gᶜ`.
 
-This is the restriction of DOMINATING SET ([GT2], `DominatingSetWanted`) to co-trapezoid graphs.
+This is the restriction of DOMINATING SET ([GT2], `DominatingSetDefs`) to co-trapezoid graphs.
 The instance type, the graph and the question are the parent's
 (`DominatingSet.DominatingSetInstance`, `DominatingSet.Graph`,
 `DominatingSet.DominatingSetFeasible`); `WellFormed` is the parent's plus the restriction and
@@ -64,8 +64,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- The trapezoid between the lines `y = 1` and `y = 0` with top side `[a, b]` and bottom side
-`[c, d]`: the convex hull of its corners `(a, 1)`, `(b, 1)`, `(c, 0)`, `(d, 0)`. -/
+/-- The trapezoid between the lines `y = 1` and `y = 0` whose top side joins `(a, 1)` and
+`(b, 1)` and whose bottom side joins `(c, 0)` and `(d, 0)`: the convex hull of these four corners.
+No order of the endpoints is assumed; `a ≤ b` and `c ≤ d` are imposed only in `IsTrapezoidGraph`.
+-/
 def trapezoid (a b c d : ℝ) : Set (ℝ × ℝ) :=
   convexHull ℝ {(a, 1), (b, 1), (c, 0), (d, 0)}
 
