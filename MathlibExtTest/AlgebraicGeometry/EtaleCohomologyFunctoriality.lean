@@ -39,4 +39,8 @@ noncomputable example {Y X : Scheme.{0}} (g : Y ⟶ X) :
     (pullback g).obj (constantUnit X) ≅ constantUnit Y :=
   constantUnitPullbackIso g
 
+-- Inverse image along an isomorphism `α` is direct image along `α⁻¹`.
+noncomputable example {Y X : Scheme.{0}} (α : Y ≅ X) : pullback α.hom ≅ pushforward α.inv :=
+  pullbackIsoPushforwardInv α
+
 end EtaleCohomologyFunctorialityTest
