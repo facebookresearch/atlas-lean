@@ -14,7 +14,7 @@ The median problem asks, for three genomes $\Pi_1,\Pi_2,\Pi_3$, for a genome $M$
 
 ## Depends on
 
-- [Double-cut-and-join distance formula](../double-cut-and-join-distance/dcj-distance.md)
+- [Double-cut-and-join distance formula](../../double-cut-and-join-distance/dcj-distance.md)
 - [Breakpoint median and halving by maximum-weight perfect matching](breakpoint-median-and-halving-by-maximum-weight-perfect-matching.md)
 
 ## Expansion
