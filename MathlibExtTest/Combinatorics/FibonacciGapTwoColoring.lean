@@ -1,0 +1,56 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.Combinatorics.FibonacciGapTwoColoring
+import Mathlib.NumberTheory.Real.GoldenRatio
+import Mathlib.Tactic.Linarith
+
+/-! # Tests for the six-term Fibonacci-gap coloring -/
+
+namespace MetaMathlibExt
+
+private def threeGapAP (a : ℕ+) (i : Fin 6) : ℕ+ :=
+  ⟨(a : ℕ) + (i : ℕ) * 3, by have := a.pos; omega⟩
+
+private lemma threeGapAP_isDAP (a : ℕ+) : IsDAP positiveFibonacciSet 6 (threeGapAP a) := by
+  refine (isDAP_iff _ _ _).mpr ⟨a, 3, ?_, fun _ => rfl⟩
+  exact (mem_positiveFibonacciSet_iff 3).mpr ⟨4, by decide, by decide⟩
+
+-- In the six-term progression starting at 1 with gap 3, the scaled fractional parts
+-- at the second and third terms (4 and 7) lie in different halves of the unit interval.
+example : IsDAP positiveFibonacciSet 6 (threeGapAP 1) ∧
+    Int.fract (((2 + Real.goldenConj) / 5) * (threeGapAP 1 1 : ℕ)) < 1 / 2 ∧
+    1 / 2 ≤ Int.fract (((2 + Real.goldenConj) / 5) * (threeGapAP 1 2 : ℕ)) := by
+  refine ⟨threeGapAP_isDAP 1, ?_⟩
+  let α : ℝ := (2 + Real.goldenConj) / 5
+  change Int.fract (α * 4) < 1 / 2 ∧ 1 / 2 ≤ Int.fract (α * 7)
+  have hs₁ : (11 / 5 : ℝ) < √5 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
+  have hs₂ : √5 < (23 / 10 : ℝ) := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have hα₁ : (27 / 100 : ℝ) < α := by
+    dsimp [α, Real.goldenConj]
+    linarith only [hs₂]
+  have hα₂ : α < 28 / 100 := by
+    dsimp [α, Real.goldenConj]
+    linarith only [hs₁]
+  have h₄ : ⌊α * 4⌋ = 1 := Int.floor_eq_iff.mpr (by
+    simp only [Int.cast_one]
+    constructor <;> linarith only [hα₁, hα₂])
+  have h₇ : ⌊α * 7⌋ = 1 := Int.floor_eq_iff.mpr (by
+    simp only [Int.cast_one]
+    constructor <;> linarith only [hα₁, hα₂])
+  simp only [Int.fract, h₄, h₇, Int.cast_one]
+  constructor <;> linarith only [hα₁, hα₂]
+
+-- Client example: one coloring rules out all six-term progressions of gap 3.
+example : ∃ c : ℕ+ → Fin 2, ∀ a : ℕ+, ¬ IsMonochromatic c (threeGapAP a) := by
+  obtain ⟨c, hc⟩ := fibonacci_two_coloring_avoids_six_term_AP
+  exact ⟨c, fun a h => hc ⟨threeGapAP a, h, threeGapAP_isDAP a⟩⟩
+
+end MetaMathlibExt

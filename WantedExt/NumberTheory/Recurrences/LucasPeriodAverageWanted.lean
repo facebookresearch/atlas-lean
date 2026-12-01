@@ -41,6 +41,8 @@ and the definition `lucasAllAveragesIntegral` is defined, in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums`.
 The theorem `lucasU_sum_dvd_iff_of_p_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne`.
+The theorem `secondOrder_sum_formula` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
 The paper writes the recurrence as `W (n + 2) = a * W (n + 1) + b * W n` with discriminant
 `D = a ^ 2 + 4 * b`. This module uses the repository convention of `lucasU`: parameters
@@ -188,39 +190,6 @@ public theorem_wanted lucasUPeriod_lcm (params : LucasSequenceParams) (m n : ℕ
       (lucasURestrictedPeriod params)^[i] (Nat.lcm m n) =
           Nat.lcm ((lucasURestrictedPeriod params)^[i] m)
             ((lucasURestrictedPeriod params)^[i] n)
-
-/-- **Sum formula for second-order recurrences.** Let $P, Q$ be integers with $Q \ne 0$ and
-$P^2 - 4Q \ne 0$, let $U = U(P, Q)$ be their Lucas sequence, write $a = P$ and $b = -Q$, and let
-$w$ be an integer sequence with $w_{k+2} = a w_{k+1} + b w_k$ for all $k \ge 0$. For $n \ge 0$
-let $B(n) = w_1 + \dots + w_n$, and for $n > 0$ let $\pi_U(n)$ be the period of $U$ modulo $n$:
-the least $r > 0$ with $U_r \equiv 0$ and $U_{r+1} \equiv 1 \pmod n$, or $0$ if there is none.
-If $a + b - 1 \ne 0$, then for every $n \ge 0$
-
-$$(a + b - 1) B(n) = w_{n+1} - w_1 + b (w_n - w_0),$$
-
-and for every $n > 0$ coprime to $b$ and every $r \ge 0$ divisible by $\pi_U(n)$, $n$ divides
-$w_{r+1} - w_1 + b (w_r - w_0)$. If $a + b - 1 = 0$, then for every $n \ge 0$
-
-$$(-b - 1) B(n) = (w_1 - w_0) U_{n+1} - n (w_1 + b w_0) + w_0 - w_1.$$
-
-The congruence $K(s) \equiv 0 \pmod n$ claimed in part (ii) of the source, for the source's
-quantity $K(s)$, is false as printed and is omitted: for $(a, b) = (-6, 7)$, $w = U$ and $n = 3$
-one has $\gcd(3, 7) = 1$ and $\pi_U(3) = 2$, but $K(2) = 40$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.2
-(`integers-2024-A36-thm-2-2`). -/
-public theorem_wanted secondOrder_sum_formula (params : LucasSequenceParams)
-    (hD : params.p ^ 2 - 4 * params.q ≠ 0) (w : ℕ → ℤ)
-    (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
-    (params.p - params.q - 1 ≠ 0 →
-      (∀ n, (params.p - params.q - 1) * ∑ i ∈ Finset.Icc 1 n, w i =
-        w (n + 1) - w 1 - params.q * (w n - w 0)) ∧
-      ∀ n r : ℕ, 0 < n → IsCoprime (n : ℤ) params.q → lucasUPeriod params n ∣ r →
-        (n : ℤ) ∣ w (r + 1) - w 1 - params.q * (w r - w 0)) ∧
-    (params.p - params.q - 1 = 0 →
-      ∀ n : ℕ, (params.q - 1) * ∑ i ∈ Finset.Icc 1 n, w i =
-        (w 1 - w 0) * lucasU params (n + 1) - n * (w 1 - params.q * w 0) + w 0 - w 1)
 
 /-- **Sum of the first $n$ terms of a Lucas sequence.** Let $U$ be the Lucas sequence
 $U_0 = 0$, $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with integer parameters $P$ and $Q \ne 0$,
