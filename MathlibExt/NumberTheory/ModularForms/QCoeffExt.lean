@@ -30,13 +30,15 @@ removed and the names restated in Mathlib style.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.CuspFormConj
+import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 
 /-!
 # Modular forms are determined by their `q`-expansion coefficients
 
 A modular form for a group with `1` as a strict period is determined by its
 `q`-expansion coefficients `ModularFormClass.qCoeff`. The proof compares the
-two `q`-expansions given by `ModularForm.hasSum_qExpansion`.
+two `q`-expansions given by `ModularForm.hasSum_qExpansion`. For cusp forms on `Γ₀(N)`, the
+coefficients are linear for scalar multiplication (`CuspForm.qCoeff_smul`).
 
 ## Main results
 
@@ -64,3 +66,16 @@ public theorem eq_of_forall_qCoeff_eq [ModularFormClass F Γ k] {f g : F}
   exact hf.unique hg
 
 end ModularFormClass
+
+namespace CuspForm
+
+/-- The `q`-expansion coefficients of a cusp form on `Γ₀(N)` are linear in the form
+with respect to scalar multiplication. -/
+public theorem qCoeff_smul {N : ℕ} {k : ℤ} (c : ℂ)
+    (f : CuspForm (CongruenceSubgroup.Gamma0 N) k) (n : ℕ) :
+    ModularFormClass.qCoeff ⇑(c • f) n = c * ModularFormClass.qCoeff ⇑f n := by
+  unfold ModularFormClass.qCoeff
+  rw [FunLike.coe_smul, ModularForm.qExpansion_smul one_pos
+    (CongruenceSubgroup.one_mem_strictPeriods_Gamma0 N) c f, map_smul, smul_eq_mul]
+
+end CuspForm
