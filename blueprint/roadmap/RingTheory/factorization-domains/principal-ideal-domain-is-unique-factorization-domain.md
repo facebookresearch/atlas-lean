@@ -1,6 +1,6 @@
 # Every principal ideal domain is a unique factorization domain
 
-Let $R$ be a principal ideal domain. Then $R$ is a unique factorization domain. Every ascending chain of ideals of $R$ is eventually constant, because the union of the chain is principal and its generator lies in one of the ideals; so every nonzero nonunit is a product of irreducible elements. In a principal ideal domain every irreducible element $p$ is prime: if $p \nmid a$, then $1$ is a greatest common divisor of $p$ and $a$, so $1 = rp + sa$ for some $r, s$, and $p \mid ab$ gives $p \mid b = brp + sab$. Primality of the irreducible elements gives uniqueness of the factorizations. The converse fails: $\mathbb{Z}[X]$ is a unique factorization domain but not a principal ideal domain.
+Let $R$ be a principal ideal domain. Then $R$ is a unique factorization domain. Every ascending chain of ideals of $R$ is eventually constant, because the union of the chain is principal and its generator lies in one of the ideals; so every nonzero nonunit is a product of irreducible elements. In a principal ideal domain every irreducible element $p$ is prime: if $p \nmid a$, then $1$ is a greatest common divisor of $p$ and $a$, so $1 = rp + sa$ for some $r, s$, and $p \mid ab$ gives $p \mid b = brp + sab$. Primality of the irreducible elements gives uniqueness of the factorizations.
 
 ## Sources
 
