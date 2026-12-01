@@ -71,7 +71,7 @@ $3/2$), and the proof ($p_i \le q_i$) gives $\le$.
 Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
 Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 1
 (`integers-2026-A86-lem-1`). -/
-theorem sigma_div_lt_totient_ratio_le_prod_primes (k j : ℕ) (hj : 1 ≤ j)
+public theorem sigma_div_lt_totient_ratio_le_prod_primes (k j : ℕ) (hj : 1 ≤ j)
     (hjk : j ≤ k) (q α : Fin k → ℕ) (hq : StrictMono q) (hqp : ∀ i, (q i).Prime)
     (hqj : ∀ i, q i ≠ Nat.nth Nat.Prime (j - 1)) (hα : ∀ i, 1 ≤ α i) :
     let n := ∏ i, q i ^ α i
