@@ -85,7 +85,7 @@ example (u₀ v₀ : EuclideanSpace ℝ (Fin 1)) :
   have hA : IsStarNormal (-(1 : Matrix (Fin 1) (Fin 1) ℝ)) := ⟨by
     change star (-(1 : Matrix (Fin 1) (Fin 1) ℝ)) * (-1) = (-1) * star (-1)
     simp⟩
-  have h := norm_sub_le_exp_of_normal (t₀ := 3) (t₁ := 4) (t₂ := 5) (β := -1) hA
+  have h := norm_sub_le_exp_of_isStarNormal (t₀ := 3) (t₁ := 4) (t₂ := 5) (β := -1) hA
     (fun _ hμ ↦ eigenvalue_neg_identity hμ)
     (fun t _ ↦ (decay_deriv u₀ t).hasDerivWithinAt)
     (fun t _ ↦ (decay_deriv v₀ t).hasDerivWithinAt) (by norm_num) (by norm_num)
@@ -142,6 +142,6 @@ private theorem circle_deriv (t : ℝ) :
     fin_cases i <;> simp [circle, rotation, e₀, e₁, Matrix.mulVec, dotProduct]
 
 example : AreContractive 0 circle (fun _ ↦ 0) :=
-  areContractive_of_normal rotation_normal (fun _ hμ ↦ rotation_eigenvalue_re hμ)
+  areContractive_of_isStarNormal rotation_normal (fun _ hμ ↦ rotation_eigenvalue_re hμ)
     (fun t _ ↦ (circle_deriv t).hasDerivWithinAt)
     (fun t _ ↦ by simpa using (hasDerivAt_const t (0 : EuclideanSpace ℝ (Fin 2))).hasDerivWithinAt)

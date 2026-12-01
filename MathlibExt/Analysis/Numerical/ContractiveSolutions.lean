@@ -31,9 +31,10 @@ factor.
 
 * Endre Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes,
   Mathematical Institute, University of Oxford, 2 March 2022, §5, inequality (91) and
-  Definition 14, p. 59. In the definition, both solutions are evaluated at the later
-  time on the left-hand side. The spectral estimate (91) in the Euclidean norm needs
-  more than negative eigenvalue real parts; here it is proved for normal matrices.
+  Definition 14, p. 59. The printed left-hand side is `‖u(x₂) − v(x₁)‖`; the
+  intended distance, used here, is `‖u(x₂) − v(x₂)‖`. The spectral estimate (91) in the
+  Euclidean norm needs more than negative eigenvalue real parts; here it is proved for
+  normal matrices.
   <https://people.maths.ox.ac.uk/suli/nsodes.pdf>
 -/
 
@@ -193,12 +194,12 @@ private theorem inner_apply_le_of_normal {m : ℕ} {A : Matrix (Fin m) (Fin m) �
     _ ≤ β * ‖complexCoordinates x‖ ^ 2 := re_inner_apply_le_of_normal hT hTβ _
     _ = β * ‖x‖ ^ 2 := by rw [hnorm]
 
-/-- **Spectral separation bound for a normal linear ODE.** Two solutions of `y' = Ay` on
-`[t₀, ∞)` for a real normal matrix `A` separate by
-at most the factor `exp ((t₂ - t₁) * β)` between times `t₁` and `t₂`, where `β` is any
-upper bound for the real parts of the eigenvalues of the complexification of `A`.
-The equation is required on the closed half-line in the within-derivative sense. -/
-theorem norm_sub_le_exp_of_normal {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
+/-- **Spectral separation bound for a normal linear ODE.** Let `u` and `v` solve `y' = Ay`
+on the closed half-line `[t₀, ∞)` in the within-derivative sense, for a real normal matrix `A`.
+For all `t₀ ≤ t₁ ≤ t₂`, their distance at `t₂` is at most `exp ((t₂ - t₁) * β)` times
+that at `t₁`, where `β` is any upper bound on the real parts of the eigenvalues of the
+complexification of `A`. -/
+theorem norm_sub_le_exp_of_isStarNormal {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
     {t₀ t₁ t₂ β : ℝ} {u v : ℝ → EuclideanSpace ℝ (Fin m)}
     (hA : IsStarNormal A)
     (hβ : ∀ μ, Module.End.HasEigenvalue (A.map (algebraMap ℝ ℂ)).toEuclideanLin μ → μ.re ≤ β)
@@ -215,10 +216,11 @@ theorem norm_sub_le_exp_of_normal {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
     exact (hu t ht).sub (hv t ht)
   · exact fun t _ ↦ inner_apply_le_of_normal hA hβ (u t - v t)
 
-/-- **Contractivity for a normal linear ODE.** A real normal matrix whose complex eigenvalues
-have nonpositive real part has contractive solution pairs in the Euclidean norm. In particular,
-strict negativity of all real parts suffices. -/
-theorem areContractive_of_normal {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
+/-- **Contractivity for a normal linear ODE.** Suppose `A` is a real normal matrix and all
+its complex eigenvalues have nonpositive real parts. Any two solutions of `y' = Ay` on
+`[t₀, ∞)`, in the within-derivative sense on the closed half-line, are contractive there
+in the Euclidean norm. In particular, strictly negative real parts suffice. -/
+theorem areContractive_of_isStarNormal {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
     {t₀ : ℝ} {u v : ℝ → EuclideanSpace ℝ (Fin m)}
     (hA : IsStarNormal A)
     (hARe : ∀ μ, Module.End.HasEigenvalue (A.map (algebraMap ℝ ℂ)).toEuclideanLin μ → μ.re ≤ 0)
@@ -229,6 +231,6 @@ theorem areContractive_of_normal {m : ℕ} {A : Matrix (Fin m) (Fin m) ℝ}
     AreContractive t₀ u v := by
   intro t₁ h₁ t₂ _ h₁₂
   simpa only [mul_zero, Real.exp_zero, one_mul] using
-    norm_sub_le_exp_of_normal hA hARe hu hv h₁ h₁₂
+    norm_sub_le_exp_of_isStarNormal hA hARe hu hv h₁ h₁₂
 
 end MathlibExt.Analysis.Numerical
