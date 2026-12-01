@@ -11,8 +11,7 @@ import Domains.Biology.StatisticalGenetics.AssociationTests.OddsRatioCollapsibil
 import Mathlib.Tactic.NormNum
 
 open Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
-  (odds_eq_iff marginalOddsRatio_eq_of_no_assoc)
-open WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted (odds)
+  (odds odds_eq_iff marginalOddsRatio_eq_of_no_assoc)
 
 private noncomputable def risks (x _z : Bool) : ℝ :=
   if x then 1 / 2 else 1 / 4
