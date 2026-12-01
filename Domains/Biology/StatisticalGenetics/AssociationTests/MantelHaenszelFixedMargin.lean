@@ -48,6 +48,22 @@ noncomputable def countVariance (A B C D : ℝ) : ℝ :=
   (A + B) * (C + D) * (A + C) * (B + D) /
     ((A + B + C + D) ^ 2 * (A + B + C + D - 1))
 
+/-- **Cross-multiplied fixed-margin expectation.** For a real table with nonzero total `T`,
+`E(A) T` is the product of the first row and first column margins. -/
+theorem expectedCount_mul_total {A B C D : ℝ} (hT : A + B + C + D ≠ 0) :
+    expectedCount A B C D * (A + B + C + D) = (A + B) * (A + C) := by
+  rw [expectedCount, div_mul_cancel₀ _ hT]
+
+/-- **Cross-multiplied fixed-margin variance.** For a real table with total `T > 1`,
+`V(A) T² (T - 1)`, with the normalizing factors grouped together, is the product of
+its four margins. -/
+theorem countVariance_mul_normalizer {A B C D : ℝ} (hT : 1 < A + B + C + D) :
+    countVariance A B C D * ((A + B + C + D) ^ 2 * (A + B + C + D - 1)) =
+      (A + B) * (C + D) * (A + C) * (B + D) := by
+  have hTpos : 0 < A + B + C + D := zero_lt_one.trans hT
+  rw [countVariance, div_mul_cancel₀ _
+    (mul_ne_zero (pow_ne_zero _ hTpos.ne') (sub_pos.mpr hT).ne')]
+
 /-- **Observed minus expected** (Mantel and Haenszel 1959, pp. 734 and 736). For a 2 × 2 table
 with real cells `A, B, C, D` and positive total `T = A + B + C + D`,
 `A - (A + B)(A + C) / T = (A D - B C) / T`.
@@ -55,7 +71,7 @@ with real cells `A, B, C, D` and positive total `T = A + B + C + D`,
 Source: Mantel and Haenszel (1959), p. 736. -/
 public theorem sub_expectedCount {A B C D : ℝ} (hT : 0 < A + B + C + D) :
     A - expectedCount A B C D = (A * D - B * C) / (A + B + C + D) := by
-  rw [expectedCount, eq_div_iff hT.ne', sub_mul, div_mul_cancel₀ _ hT.ne']
+  rw [eq_div_iff hT.ne', sub_mul, expectedCount_mul_total hT.ne']
   ring
 
 /-- **Single-table corrected chi-square** (Mantel and Haenszel 1959, p. 734). For a 2 × 2 table
@@ -70,7 +86,9 @@ public theorem correctedChiSquare_eq {A B C D : ℝ} (hN₁ : 0 < A + B) (hN₂ 
       (|A * D - B * C| - (A + B + C + D) / 2) ^ 2 * (A + B + C + D - 1) /
         ((A + B) * (C + D) * (A + C) * (B + D)) := by
   have hTpos : 0 < A + B + C + D := zero_lt_one.trans hT
-  rw [sub_expectedCount hTpos, abs_div, abs_of_pos hTpos, countVariance]
+  have hnorm := mul_ne_zero (pow_ne_zero 2 hTpos.ne') (sub_pos.mpr hT).ne'
+  have hvar := (eq_div_iff hnorm).mpr (countVariance_mul_normalizer hT)
+  rw [sub_expectedCount hTpos, abs_div, abs_of_pos hTpos, hvar]
   field_simp [hN₁.ne', hN₂.ne', hM₁.ne', hM₂.ne', hTpos.ne', (sub_pos.mpr hT).ne']
 
 end WantedExt.Biology.StatisticalGenetics.MantelHaenszelWanted

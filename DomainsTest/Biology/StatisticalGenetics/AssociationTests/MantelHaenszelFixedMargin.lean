@@ -27,7 +27,17 @@ private theorem table_moments :
     expectedCount 4 2 1 3 = 3 ∧ countVariance 4 2 1 3 = 2 / 3 ∧
     expectedCount 2 4 3 1 = 3 ∧ countVariance 2 4 3 1 = 2 / 3 ∧
     expectedCount 2 2 2 2 = 2 ∧ countVariance 2 2 2 2 = 4 / 7 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [expectedCount, countVariance]
+  have expect (A B C D x : ℝ) (hT : A + B + C + D ≠ 0)
+      (hx : (A + B) * (A + C) = x * (A + B + C + D)) : expectedCount A B C D = x :=
+    mul_right_cancel₀ hT ((expectedCount_mul_total hT).trans hx)
+  have variance (A B C D x : ℝ) (hT : 1 < A + B + C + D)
+      (hN : (A + B + C + D) ^ 2 * (A + B + C + D - 1) ≠ 0)
+      (hx : (A + B) * (C + D) * (A + C) * (B + D) =
+        x * ((A + B + C + D) ^ 2 * (A + B + C + D - 1))) : countVariance A B C D = x :=
+    mul_right_cancel₀ hN ((countVariance_mul_normalizer hT).trans hx)
+  refine ⟨expect 4 2 1 3 3 ?_ ?_, variance 4 2 1 3 (2 / 3) ?_ ?_ ?_,
+    expect 2 4 3 1 3 ?_ ?_, variance 2 4 3 1 (2 / 3) ?_ ?_ ?_,
+    expect 2 2 2 2 2 ?_ ?_, variance 2 2 2 2 (4 / 7) ?_ ?_ ?_⟩ <;> norm_num
 
 example : (|4 - expectedCount 4 2 1 3| - 1 / 2) ^ 2 / countVariance 4 2 1 3 = 3 / 8 ∧
     ((|(4 : ℝ) * 3 - 2 * 1| - 10 / 2) ^ 2 * (10 - 1)) / (6 * 4 * 5 * 5) = 3 / 8 := by
