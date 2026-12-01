@@ -33,7 +33,8 @@ clause (c), the evaluation is at $F_k^j(n)$, not at $F_{k'}^{j'}(n)$.
 
 * Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
   Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-  pp. 1–26, Corollary 3.2 (p. 11), Proposition 4.2 (p. 12), and Proposition 7.1 (p. 18).
+  pp. 1–26, Theorem 3.1(a)–(b) (pp. 8–9), Corollary 3.2 (p. 11), Proposition 4.2 (p. 12),
+  and Proposition 7.1 (p. 18).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf
 * Pierre Letouzey, *Coq/Rocq proofs about Hofstadter's function G*, `Article1.v`,
   `Cor_3_2` and `Fkj_Lkj`, https://github.com/letouzey/hofstadter_g/blob/main/Article1.v.
@@ -109,6 +110,40 @@ theorem hofstadterF_hofL_galoisInsertion {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
   | succ j ih =>
     rw [Function.iterate_succ (hofstadterF k), Function.iterate_succ' (hofL k)]
     exact hgc.compose ih
+
+/-- **Fibres of the iterated Hofstadter functions.** Let $k \ge 1$ and $j \ge 0$. Let $F_k$ be the
+generalized Hofstadter function, let $x_k[0]\,x_k[1] \cdots$ be the fixed point, beginning with
+$k$, of the substitution $\tau_k$ that sends $k$ to $k\,1$ and every other letter $i$ to $i + 1$,
+let $L_k(m)$ be the length of the word $\tau_k(x_k[0] \cdots x_k[m-1])$, and write $f^j$ for the
+$j$-fold iterate of a function $f$. Then for every $n \ge 1$, the set of $m$ with $F_k^j(m) = n$
+is the interval $L_k^j(n-1) < m \le L_k^j(n)$; and for every $m \ge 1$,
+$L_k^j(F_k^j(m) - 1) < m \le L_k^j(F_k^j(m))$.
+
+Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
+Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+Theorem 6 (`jis-2026-26.3.3-thm-6`). -/
+theorem hofstadterF_iterate_preimage_eq_Ioc {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
+    (∀ n, 1 ≤ n →
+      (hofstadterF k)^[j] ⁻¹' {n} = Set.Ioc ((hofL k)^[j] (n - 1)) ((hofL k)^[j] n)) ∧
+      (∀ m, 1 ≤ m →
+        (hofL k)^[j] ((hofstadterF k)^[j] m - 1) < m ∧ m ≤ (hofL k)^[j] ((hofstadterF k)^[j] m)) :=
+  by
+    have hgc := (hofstadterF_hofL_galoisInsertion hk j).1
+    have hfibre (n : ℕ) (hn : 1 ≤ n) :
+        (hofstadterF k)^[j] ⁻¹' {n} = Set.Ioc ((hofL k)^[j] (n - 1)) ((hofL k)^[j] n) := by
+      ext m
+      simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_Ioc]
+      rw [← not_le, ← hgc m (n - 1), ← hgc m n]
+      omega
+    refine ⟨hfibre, fun m hm => ?_⟩
+    have hpos : 1 ≤ (hofstadterF k)^[j] m := by
+      cases j with
+      | zero => simpa only [Function.iterate_zero_apply] using hm
+      | succ j => exact (hofstadterF_iterate_basic (Nat.succ_pos j) hk).2.2.1 m hm
+    have hmem : m ∈ (hofstadterF k)^[j] ⁻¹' {(hofstadterF k)^[j] m} := by
+      simp only [Set.mem_preimage, Set.mem_singleton_iff]
+    rw [hfibre _ hpos] at hmem
+    exact Set.mem_Ioc.mp hmem
 
 /-- **Order of iterates of $L_k$ against order of iterates of $F_k$.** Let $F_k$ be the
 generalized Hofstadter function, let $x_k[0]\,x_k[1] \cdots$ be the fixed point, beginning with
