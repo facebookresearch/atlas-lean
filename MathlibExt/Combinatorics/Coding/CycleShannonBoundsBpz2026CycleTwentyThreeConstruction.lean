@@ -186,7 +186,7 @@ inequality in $[0, \infty]$.
 
 Source: BPZ, arXiv:2607.29681, exact twenty-three-cycle root rate. -/
 theorem bpz2026CycleTwentyThreeLowerBound :
-    ENNReal.rpow (bpzC23Pi512.code.toNat : ENNReal) ((2048 : ℝ)⁻¹) ≤ shannonCapacityCycle 23 :=
+  ENNReal.rpow (bpzC23Pi512.code.toNat : ENNReal) ((2048 : ℝ)⁻¹) ≤ shannonCapacityCycle 23 :=
   cycleConstruction_implies_lowerBound 23 2048 _ (by decide) bpz2026CycleTwentyThreeConstruction
 
 end MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
