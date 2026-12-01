@@ -22,7 +22,11 @@ Let `X` be a scheme and `M` a type. On the small étale site of `X`:
   locally constant `M`-valued functions is a sheaf. Through main's
   `AlgebraicGeometry.Scheme.constantHomEquiv`, it is the functor of points `U ↦ Hom_X(U, ∐_M X)`
   of the constant `X`-scheme on `M` (`AlgebraicGeometry.Scheme.Etale.locallyConstantPresheafIso`),
-  which is a sheaf because the small étale site is subcanonical.
+  which is a sheaf because the small étale site is subcanonical. Unlike
+  `AlgebraicGeometry.Scheme.locallyConstantPresheaf` in `ConstantGroupScheme`, a presheaf of
+  groups on the category of all `X`-schemes (with no topology, for a multiplicative group), this is
+  the presheaf of locally constant functions on the small étale site, for any type `M`; on objects
+  it is that presheaf composed with `Etale.forget X` and the forgetful functor.
 * `AlgebraicGeometry.Scheme.Etale.constantSheafIsoLocallyConstant`: **the constant sheaf on `M` is
   the sheaf of locally constant functions**. The inclusion of the constant presheaf is locally
   injective (an empty `U` is covered by the empty family) and locally surjective (a locally constant
@@ -95,7 +99,11 @@ section Types
 variable (X) (M : Type u)
 
 /-- The presheaf `U ↦ LocallyConstant U M` of locally constant `M`-valued functions on the small
-étale site of `X`, with restriction by composition. -/
+étale site of `X`, with restriction by composition. Unlike
+`AlgebraicGeometry.Scheme.locallyConstantPresheaf` in `ConstantGroupScheme`, a presheaf of groups on
+the category of all `X`-schemes (with no topology, for a multiplicative group), it lives on the
+small étale site and takes any type `M`; on objects it is that presheaf composed with
+`Etale.forget X` and the forgetful functor. -/
 @[simps]
 def locallyConstantPresheaf : X.Etaleᵒᵖ ⥤ Type u where
   obj U := LocallyConstant U.unop.left M
