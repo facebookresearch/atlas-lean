@@ -21,6 +21,16 @@ so `W_ℓ ≡ diag(1, Q) (mod ℓ)`. A datum at a level divisible by `N` is `γ 
 `W_ℓ` acts on forms for `Γ₀(N)` as `W` does. Then `diag(ℓ, 1) W_ℓ = γ W_ℓ diag(ℓ, 1)` and
 `!![1, j; 0, ℓ] W_ℓ = γ W_ℓ !![1, j'; 0, ℓ]` with `γ ∈ Γ₀(N)` and `j' ≡ Q j (mod ℓ)`, which
 permutes the coset representatives of `T_ℓ`.
+
+## References
+
+* H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
+  Mathematics 101, American Mathematical Society, 2004; author's version, pp. 17–18: the
+  involution `w_N` of (2.12) on `S₂^new(N)` commutes with the Hecke operators in `T₀`, those `T_n`
+  with `(n, N) = 1` (p. 15): the case `Q = N`, in weight two and on the new subspace.
+* C. Delaunay, *Critical and ramification points of the modular parametrization of an elliptic
+  curve*, J. Théor. Nombres Bordeaux 17 (2005), 109–124: §2, pp. 112 and 114, the Atkin–Lehner
+  operator `W_Q` for `Q ∣ N` with `gcd(Q, N/Q) = 1` and its matrix.
 -/
 
 @[expose] public section
