@@ -18,7 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import MathlibExt.Algebra.Polynomial.RouthHurwitzCubic
 import Mathlib.Tactic.FinCases
 
@@ -291,23 +291,6 @@ about the scalar rest on this actual spatial mode, at the specified nonnegative 
     (τ : ℝ≥0) (z : ℂ) : Prop :=
   ∃ b : Fin 3 → ℂ, b ≠ 0 ∧ SolvesVariation G p e τ (wave m z b)
 
-private theorem nonzero_kernel_iff (M : Matrix (Fin 3) (Fin 3) ℂ) :
-    (∃ b, b ≠ 0 ∧ M *ᵥ b = 0) ↔ M.det = 0 := by
-  classical
-  have hinj : Function.Injective M.mulVec ↔ M.det ≠ 0 := by
-    rw [Matrix.mulVec_injective_iff_isUnit, M.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-  constructor
-  · rintro ⟨b, hb, hz⟩
-    by_contra h
-    exact hb (hinj.mpr h (hz.trans M.mulVec_zero.symm))
-  · intro h
-    by_contra! hall
-    apply (hinj.mp ?_) h
-    intro a b hab
-    apply sub_eq_zero.mp
-    by_contra hne
-    exact hall (a - b) hne (by rw [Matrix.mulVec_sub, hab, sub_self])
-
 /-- For a scalar rest on an actual nonzero graph eigenfunction, at any nonnegative delay,
 a nonzero exponential amplitude exists exactly at the zeros of the delayed modal determinant. -/
 theorem isExponent_iff {G : Network n} (m : SpatialMode G) (p : Parameters) (e : Rest p)
@@ -316,8 +299,8 @@ theorem isExponent_iff {G : Network n} (m : SpatialMode G) (p : Parameters) (e :
       (z + voltageShift p e m.eigenvalue) * (z + recoveryShift p m.eigenvalue) * (z + p.r) +
         (2 * p.d * e.x : ℝ) * (z + p.r) +
         (p.r * p.s : ℝ) * (z + recoveryShift p m.eigenvalue) * Complex.exp (-z * τ) = 0 := by
-  simp only [IsExponent, wave_solves_iff, nonzero_kernel_iff]
-  rw [Matrix.det_fin_three]
+  simp only [IsExponent, wave_solves_iff]
+  rw [Matrix.exists_mulVec_eq_zero_iff, Matrix.det_fin_three]
   apply eq_iff_eq_cancel_right.mpr
   simp [characteristic]
   ring
