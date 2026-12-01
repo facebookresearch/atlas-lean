@@ -79,6 +79,15 @@ namespace WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 @[expose] def payoffX (R S T P : ℝ) : Fin 4 → ℝ :=
   ![R, S, T, P]
 
+/-- **X's payoff after mutual cooperation.** The `CC` coordinate of X's payoff vector is `R`. -/
+theorem payoffX_apply_zero (R S T P : ℝ) : payoffX R S T P 0 = R := rfl
+
+/-- **X's payoff after unilateral defection.** The `DC` coordinate of X's payoff vector is `T`. -/
+theorem payoffX_apply_two (R S T P : ℝ) : payoffX R S T P 2 = T := rfl
+
+/-- **X's payoff after mutual defection.** The `DD` coordinate of X's payoff vector is `P`. -/
+theorem payoffX_apply_three (R S T P : ℝ) : payoffX R S T P 3 = P := rfl
+
 /-- **X cannot fix her own score** (Press and Dyson 2012, eq. (10)). If `T > R > P > S` and a
 memory-one strategy `p` satisfies `p̃ = α S_X + γ 1` for reals `α, γ`, then `α = 0` and `p` is
 the singular strategy `(1, 1, 0, 0)`.
@@ -89,17 +98,21 @@ theorem own_score_singular {R S T P α γ : ℝ} (hTR : R < T) (hRP : P < R)
     (hzd : pTilde p = fun i => α * payoffX R S T P i + γ) :
     α = 0 ∧ p = ![1, 1, 0, 0] := by
   have _ := hPS
+  obtain ⟨hp_nonneg, hp_le_one⟩ := isStrategy_iff_bounds.mp hp
   have hcc : -1 + p 0 = α * R + γ := by
-    simpa [pTilde, payoffX] using congrFun hzd (0 : Fin 4)
+    simpa only [pTilde_apply_of_lt_two p 0 (by decide), payoffX_apply_zero] using
+      congrFun hzd (0 : Fin 4)
   have hdc : p 2 = α * T + γ := by
-    simpa [pTilde, payoffX] using congrFun hzd (2 : Fin 4)
+    simpa only [pTilde_apply_of_two_le p 2 (by decide), payoffX_apply_two] using
+      congrFun hzd (2 : Fin 4)
   have hdd : p 3 = α * P + γ := by
-    simpa [pTilde, payoffX] using congrFun hzd (3 : Fin 4)
+    simpa only [pTilde_apply_of_two_le p 3 (by decide), payoffX_apply_three] using
+      congrFun hzd (3 : Fin 4)
   have hcc_nonpos : α * R + γ ≤ 0 := by
     rw [← hcc]
-    linarith only [(hp 0).2]
-  have hdc_nonneg : 0 ≤ α * T + γ := hdc ▸ (hp 2).1
-  have hdd_nonneg : 0 ≤ α * P + γ := hdd ▸ (hp 3).1
+    linarith only [hp_le_one 0]
+  have hdc_nonneg : 0 ≤ α * T + γ := hdc ▸ hp_nonneg 2
+  have hdd_nonneg : 0 ≤ α * P + γ := hdd ▸ hp_nonneg 3
   have hα_nonneg : 0 ≤ α := by
     by_contra! hα
     have hprod := mul_pos_of_neg_of_neg hα (sub_neg.mpr hTR)
@@ -111,8 +124,17 @@ theorem own_score_singular {R S T P α γ : ℝ} (hTR : R < T) (hRP : P < R)
   have hα := le_antisymm hα_nonpos hα_nonneg
   have hγ : γ = 0 := le_antisymm
     (by simpa [hα] using hcc_nonpos) (by simpa [hα] using hdc_nonneg)
+  have hzero (i : Fin 4) : pTilde p i = 0 := by
+    simp only [hzd, hα, zero_mul, hγ, add_zero]
   refine ⟨hα, funext fun i => ?_⟩
-  have hi : pTilde p i = 0 := by simp [hzd, hα, hγ]
-  fin_cases i <;> simp [pTilde] at hi ⊢ <;> linarith only [hi]
+  fin_cases i
+  · have hi := (pTilde_apply_of_lt_two p 0 (by decide)).symm.trans (hzero 0)
+    change p 0 = 1
+    linarith only [hi]
+  · have hi := (pTilde_apply_of_lt_two p 1 (by decide)).symm.trans (hzero 1)
+    change p 1 = 1
+    linarith only [hi]
+  · exact (pTilde_apply_of_two_le p 2 (by decide)).symm.trans (hzero 2)
+  · exact (pTilde_apply_of_two_le p 3 (by decide)).symm.trans (hzero 3)
 
 end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
