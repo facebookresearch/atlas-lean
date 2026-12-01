@@ -37,6 +37,7 @@ The `c < 2` limitation is a separate established target. The definition
 `SparseImpliesPropertyB` and the proved pairs optimum `pairsOptimumOne_holds` are
 in `MathlibExt.Combinatorics.SetFamily.SparsePropertyB` and re-exported here. -/
 
+
 /-- The historical positive claim: some diverging sparsity constant forces
 property B (disproved). -/
 def mainPositive : Prop :=
@@ -49,6 +50,7 @@ def disprovedMain : Prop := ¬ mainPositive
 /-- Every sparsity constant forcing property B is below `2` (established). -/
 def constantBelowTwo : Prop :=
   ∀ (t : ℕ) (c : ℝ), SparseImpliesPropertyB t c → c < 2
+
 
 /--
 Resolved false: Answered negatively per erdosproblems.com/1022: 'This is false, and c_t < 2 for
@@ -80,5 +82,6 @@ Lovasz (c_2 = 1, reported by Erdos in [Er71]), per erdosproblems.com/1022,
 https://www.erdosproblems.com/1022. Moved from `OpenConjectures/GraphTheory/ErdosProblem1022`.
 -/
 public theorem_wanted constantBelowTwo_holds : constantBelowTwo
+
 
 end MathlibExt.GraphTheory.ErdosProblem1022Wanted

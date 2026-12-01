@@ -31,9 +31,11 @@ example : ∀ A ∈ mixedFamily, ∃ x ∈ A, ∃ y ∈ A, (x == 1) ≠ (y == 1)
 
 private def triangle : Finset (Finset (Fin 3)) := {{0, 1}, {1, 2}, {2, 0}}
 
--- The triangle meets the weak bound everywhere, with equality on the full vertex set.
+-- The triangle meets the weak bound, attains equality on all vertices, and meets the
+-- strict sparsity bound with constant 2 on every nonempty vertex set.
 example : (∀ X : Finset (Fin 3), (triangle.filter (· ⊆ X)).card ≤ X.card) ∧
-    (triangle.filter (· ⊆ univ)).card = 3 := by
+    (triangle.filter (· ⊆ univ)).card = 3 ∧
+    (∀ X : Finset (Fin 3), X.Nonempty → (triangle.filter (· ⊆ X)).card < 2 * X.card) := by
   decide
 
 -- Exhaust all two-colourings of the triangle.
@@ -41,7 +43,3 @@ example : ¬ ∃ colour : Fin 3 → Fin 2, ∀ A ∈ triangle, ∃ x ∈ A, ∃ 
   decide
 
 example : pairsOptimumOne := pairsOptimumOne_holds
-
--- The proved optimum excludes this specific larger sparsity constant.
-example : ¬ SparseImpliesPropertyB 2 2 :=
-  not_sparseImpliesPropertyB_two_of_one_lt (by norm_num)
