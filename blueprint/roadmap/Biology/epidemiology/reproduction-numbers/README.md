@@ -11,5 +11,7 @@ The basic reproduction number and how it is computed: next-generation matrices a
 - [Minimax distribution of susceptibles in metapopulations](minimax-distribution-of-susceptibles-in-metapopulations/README.md)
 - [Ordering of reproduction numbers in household epidemic models](ordering-of-reproduction-numbers-in-household-epidemic-models/README.md)
 - [Residence-times multipatch SIS model](residence-times-multipatch-sis-model/README.md)
+- [Growth rate and staged infection periods](growth-rate-and-staged-infection-periods/README.md)
+- [Multiplicative regression for the effective reproduction number](multiplicative-regression-for-the-effective-reproduction-number/README.md)
 - [Generation interval contraction](generation-interval-contraction/README.md)
 - [Perron–Frobenius growth rate of transport SEIR models](perron-frobenius-growth-rate-of-transport-seir-models/README.md)
