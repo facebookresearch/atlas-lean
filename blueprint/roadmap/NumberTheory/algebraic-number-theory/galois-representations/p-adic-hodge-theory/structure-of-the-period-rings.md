@@ -59,11 +59,13 @@ A good expansion has pages for:
 
 - [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for the twists $\mathbb{Q}_p(r)$ of item 3
 - [Weakly admissible filtered (φ, N)-modules](weakly-admissible-filtered-phi-n-modules.md), for $\varphi$-modules over $K_0$ and their Newton numbers in item 5
-- [Cohomology of profinite groups](../../../../RepresentationTheory/group-cohomology/cohomology-of-profinite-groups.md), for continuous cochain cohomology of topological modules (its item 5), whose forms for $C$-representations item 1 states
+- [Continuous cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochain cohomology of topological modules, whose forms for $C$-representations item 1 states
 
 ## Proof depends on
 
 - [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md), for the lower numbering, on which the ramification estimates behind item 1 are built (Fontaine–Ouyang, §§1.3–1.4)
+- [Change of group for continuous cochain cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/change-of-group-for-continuous-cochain-cohomology.md), for the inflation and restriction maps for $C$-representations in item 1
+- [Vanishing of cohomology on modules uniquely divisible by the primes dividing the order](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/vanishing-on-modules-uniquely-divisible-by-the-order.md), for the vanishing of finite-group cohomology on $\mathbb{Q}$-vector spaces in item 1
 
 ## Expansion
 
