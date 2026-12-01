@@ -46,8 +46,9 @@ attained, by three susceptible genotypes with penetrances `t`, `t` and `(4 + 3 �
   Methods (the relation `P(G) = P(MS) / P(MS | G)`) and the proof of Proposition #1 (the
   size-biased law, the variance identity and the quadratic in `x`),
   <https://doi.org/10.1371/journal.pone.0246157>. The paper states the two ranges as
-  `x' / 2 < x̄ ≤ x'` and `0 < x̄ < x' / 2`; the boundary case `x̄ = x' / 2`, the characterisation
-  of `x̄ = x'` and the example are derived results.
+  `x' / 2 < x̄ ≤ x'` and `0 < x̄ < x' / 2`; the closed ranges, the equivalence of `x̄ = x' / 2`
+  with `σ_X² = (x' / 2)²`, the characterisation of `x̄ = x'` and the example are derived
+  results.
 -/
 
 @[expose] public section
@@ -638,8 +639,9 @@ second, respectively the third, coordinate is `true`) in which the boundary `x̄
 attained: all three genotypes are susceptible, `x̄ = (2 + √2) · t`, `x' = (4 + 2 · √2) · t`,
 `x̄ = x' / 2`, and the third penetrance `(4 + 3 · √2) · t` exceeds `x'`.
 
-The paper states the ranges as `x' / 2 < x̄ ≤ x'` and `0 < x̄ < x' / 2`; the boundary case, the
-characterisation of `x̄ = x'` and the example are derived results.
+The paper states the ranges as `x' / 2 < x̄ ≤ x'` and `0 < x̄ < x' / 2`; the closed ranges, the
+equivalence of `x̄ = x' / 2` with `σ_X² = (x' / 2)²`, the characterisation of `x̄ = x'` and the
+example are derived results.
 
 Source: D. S. Goodin, P. Khankhanian, P.-A. Gourraud, N. Vince, PLoS ONE 16(3) (2021) e0246157,
 Methods and the proof of Proposition #1. -/
