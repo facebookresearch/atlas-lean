@@ -15,8 +15,8 @@ $\operatorname{Spec} \mathcal{O}_K$, then the global sections $H^0(\mathcal{A},
 ## Expansion
 
 This node is still to be broken down. A good expansion states and links Moret-Bailly's results
-*Pinceaux de variétés abéliennes*, Astérisque 129 (1985), VI.3.4 and VI.2.2, from which Pazuki, p. 34,
-deduces the statement.
+*Pinceaux de variétés abéliennes*, Astérisque 129 (1985), VI.3.4 and VI.2.2, from which Pazuki deduces
+the statement in the proof of his Theorem 3.4.
 
 ## Depends on
 

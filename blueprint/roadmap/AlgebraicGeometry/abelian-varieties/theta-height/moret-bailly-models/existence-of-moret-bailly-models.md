@@ -17,10 +17,10 @@ reduction theorem (Remark 3.3).
 This node is still to be broken down. A good expansion states and links:
 
 - the [semistable reduction theorem](../../semistable-reduction-theorem.md), which gives a finite
-  extension over which $A$ has semi-abelian reduction everywhere (Pazuki, p. 33, cites Moret-Bailly,
-  *Pinceaux de variétés abéliennes*, Astérisque 129 (1985), Theorem 3.5, p. 58);
-- the proof, for which Pazuki, p. 34, refers to J.-B. Bost, *Intrinsic heights of stable varieties
-  and abelian varieties*, Duke Math. J. 82 (1996), 21–70, §4.3.2.
+  extension over which $A$ has semi-abelian reduction everywhere (Pazuki's Remark 3.3 cites
+  Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985), Theorem 3.5, p. 58);
+- the proof, for which Pazuki, in the proof of his Theorem 3.4, refers to J.-B. Bost, *Intrinsic
+  heights of stable varieties and abelian varieties*, Duke Math. J. 82 (1996), 21–70, §4.3.2.
 
 ## Depends on
 

@@ -47,17 +47,17 @@ This node is still to be broken down. A good expansion states and links:
   Riemann form of a polarization, a positive definite hermitian form on $V$ whose imaginary part is
   integral on $\Lambda$;
 - the symplectic normal form of the lattice for a principal polarization, which gives $\tau \in
-  \mathfrak{S}_g$ with $\Lambda = \mathbb{Z}^g + \tau \mathbb{Z}^g$ (for which Pazuki, p. 30, cites
+  \mathfrak{S}_g$ with $\Lambda = \mathbb{Z}^g + \tau \mathbb{Z}^g$ (for which Pazuki, §2.3.4, cites
   C. Birkenhake and H. Lange, *Complex Abelian Varieties*, 2nd ed., Grundlehren 302, Springer, 2004,
   p. 213), and item 2, the description of the isomorphism classes of principally
   polarized complex abelian varieties as $\operatorname{Sp}_{2g}(\mathbb{Z}) \backslash
   \mathfrak{S}_g$;
 - Siegel's theorem that every orbit of $\operatorname{Sp}_{2g}(\mathbb{Z})$ in $\mathfrak{S}_g$
-  meets $\mathfrak{F}_g$ (for which Pazuki, p. 25, cites J.-I. Igusa, *Theta functions*, Grundlehren
-  194, Springer, 1972, Chapter V, §4), which with items 1 and 2
+  meets $\mathfrak{F}_g$ (Pazuki, §2.1, refers to J.-I. Igusa, *Theta functions*, Grundlehren 194,
+  Springer, 1972, V.4, for $\mathfrak{F}_g$ as the usual fundamental domain), which with items 1 and 2
   gives a period matrix in $\mathfrak{F}_g$, as Pazuki's Theorem 1.1 presupposes;
 - the description of the line bundles defining the polarization through the Riemann theta function
-  (for which Pazuki, p. 30, cites Birkenhake–Lange, p. 213).
+  (for which Pazuki, §2.3.4, cites Birkenhake–Lange, p. 213).
 
 ## Depends on
 

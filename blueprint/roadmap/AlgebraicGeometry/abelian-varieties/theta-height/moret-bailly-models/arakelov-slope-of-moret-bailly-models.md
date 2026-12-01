@@ -28,10 +28,11 @@ Faltings height uses.
 ## Expansion
 
 This node is still to be broken down. A good expansion states and links the proof, for which Pazuki,
-p. 34, refers to J.-B. Bost, *Intrinsic heights of stable varieties and abelian varieties*, Duke Math.
-J. 82 (1996), 21–70, §4.3.2; on p. 33 he cites, for the results of Moret-Bailly behind it,
-*Pinceaux de variétés abéliennes*, Astérisque 129 (1985), and *Sur l'équation fonctionnelle de la
-fonction thêta de Riemann*, Compositio Math. 75 (1990), 203–217.
+in the proof of his Theorem 3.4, refers to J.-B. Bost, *Intrinsic heights of stable varieties and
+abelian varieties*, Duke Math. J. 82 (1996), 21–70, §4.3.2; in §3.2 he attributes the properties of
+Moret-Bailly models behind it to Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129
+(1985), and *Sur l'équation fonctionnelle de la fonction thêta de Riemann*, Compositio Math. 75
+(1990), 203–217.
 
 ## Depends on
 
