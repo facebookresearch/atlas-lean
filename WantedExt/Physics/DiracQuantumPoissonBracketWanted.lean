@@ -23,8 +23,9 @@ Then for all `u₁ v₁ u₂ v₂ : A`,
 
 Sources: C. Martín González, J. Repka and J. Sánchez-Ortega, *Automorphisms, σ-biderivations and
 σ-commuting maps of triangular algebras*, arXiv:1312.3980v2, Lemma 5.11(i) with `σ` the identity,
-credited there to Brešar and Benković; P. A. M. Dirac, *The fundamental equations of quantum
-mechanics*, Proceedings of the Royal Society of London A 109 (1925), 642–653. -/
+credited there to Brešar and Benković. The original, P. A. M. Dirac, *The fundamental equations of
+quantum mechanics*, Proceedings of the Royal Society of London A 109 (1925), 642–653, is cited for
+attribution only and was not consulted. -/
 public theorem_wanted dirac_quantum_poissonBracket_identity {R A : Type*} [CommRing R] [Ring A]
     [Algebra R A] (B : A →ₗ[R] A →ₗ[R] A)
     (hLeft : ∀ x y z : A, B (x * y) z = B x z * y + x * B y z)
