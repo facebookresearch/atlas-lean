@@ -9,11 +9,8 @@ on cusp forms of weight $2$ for $\Gamma_0(N)$, and $f \ne 0$, so
 $a_p \langle f, f \rangle = \langle T_p f, f \rangle = \langle f, T_p f \rangle = \overline{a_p} \langle f, f \rangle$ with $\langle f, f \rangle > 0$. This uses,
 for the Petersson pairing, its conjugate symmetry and sesquilinearity, its positivity, its independence of the
 fundamental set of $\Gamma_0(N)$ over which it is integrated, and the adjointness of $T_p$ for $p \nmid N$, from the double
-coset $\Gamma_0(N) \alpha_p \Gamma_0(N) = \Gamma_0(N)\, p \alpha_p^{-1} \Gamma_0(N)$; of these, `main` has only the definition and the
-additivity of the pairing in its first argument. The adjointness is the page "Hecke operators $T_p$, $p \nmid N$, are
-self-adjoint for the Petersson product on $S_2(\Gamma_0(N))$" (af_67732636abc61b8cc40f8dc9,
-`hecke-operators/hecke-operator-tp-self-adjoint.md`, in an unpublished change), which this page should link once it is on
-`main`.
+coset $\Gamma_0(N) \alpha_p \Gamma_0(N) = \Gamma_0(N)\, p \alpha_p^{-1} \Gamma_0(N)$: the
+[self-adjointness of the Hecke operators $T_p$, $p \nmid N$, for the Petersson product on $S_2(\Gamma_0(N))$](../../hecke-operators/hecke-operator-tp-self-adjoint.md).
 
 For a newform the values of $a_p$ at the primes $p \mid N$, which are real too, come from the
 [Atkin–Lehner theory](atkin-lehner-theory-of-weight-two-newforms.md) of newforms.

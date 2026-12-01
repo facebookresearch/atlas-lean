@@ -20,11 +20,9 @@ interpolating by the Phragmén–Lindelöf principle between a line to the left 
 $\operatorname{Re} w = 3 + \varepsilon$, where $T$ is bounded by absolute convergence, gives the exponential type less than $\pi/2$.
 The coefficients satisfy $|a_n| = O(n)$, as for every cusp form of weight $2$, which gives the absolute convergence.
 
-Rankin's theorem on the convolution of two cusp forms (af_403e768dff22051eb087cc42), the unfolding identity
-(af_2052bb637a8263c54d935f3d) and the continuation of the Eisenstein series of $\Gamma_0(N)$ at $\infty$
-(af_f570b52b01021e2126b0ce86) are pages of the open pull request #11384, in
-`deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-the-rankin-selberg-continuation/`; this page should
-link the first two when #11384 merges.
+Rankin's theorem is proved by unfolding: the Petersson integral of $|f|^2 y^2$ against the Eisenstein series of
+$\Gamma_0(N)$ at $\infty$ is, up to $\Gamma$-factors, $T(w)$, so $T$ inherits the meromorphic continuation of that
+Eisenstein series and its simple pole, whose residue is a constant times $\langle f, f \rangle$.
 
 The exponential type above is what the [symmetric square](symmetric-square-of-weight-two-newform.md) needs.
 
