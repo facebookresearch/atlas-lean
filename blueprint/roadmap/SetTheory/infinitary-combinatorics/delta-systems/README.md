@@ -1,4 +1,4 @@
-# Δ-system lemmas
+# Delta-system lemmas
 
 Large families of small sets contain large [Δ-systems](../is-delta-system.md), subfamilies whose members pairwise intersect in one common root. The finite form gives, for example, that a product of topological spaces satisfies the countable chain condition whenever all its finite subproducts do (Monk, Theorem 21.31); the general form allows members of any size below $\kappa$ under a cardinal arithmetic hypothesis.
 
