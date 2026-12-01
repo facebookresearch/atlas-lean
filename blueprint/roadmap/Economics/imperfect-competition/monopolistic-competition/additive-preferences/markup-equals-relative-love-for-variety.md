@@ -1,8 +1,9 @@
 # Markup equals the relative love for variety
 
 In [monopolistic competition with additive preferences](monopolistic-competition-with-additive-preferences.md), fix $\lambda > 0$ and let $\bar q > 0$ be a local
-maximizer of the profit $\pi$: $\pi(q) \le \pi(\bar q)$ for all $q > 0$ near $\bar q$. Write $\bar x = \bar q / L$ and
-$\bar p = u'(\bar x)/\lambda$ for the price of the variety, and suppose $\bar p \ne 0$. Then
+maximizer of the profit $\pi$ on $q > 0$: $\pi(q) \le \pi(\bar q)$ for all $q > 0$ near $\bar q$. Write $\bar x = \bar q / L$
+and $\bar p = u'(\bar x)/\lambda$ for the price at which the output $\bar q$ sells in the firm's profit, and suppose
+$\bar p \ne 0$. Then
 
 $$u'(\bar x) + \bar x\,u''(\bar x) = \lambda\,V'(\bar q),$$
 

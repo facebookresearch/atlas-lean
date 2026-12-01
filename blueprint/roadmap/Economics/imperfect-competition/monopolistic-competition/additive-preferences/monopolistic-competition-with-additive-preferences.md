@@ -17,9 +17,12 @@ Each firm treats as a parameter the aggregate
 
 $$\lambda = \frac{1}{E} \int_0^N x_i\,u'(x_i)\,di$$
 
-and chooses its output $q_i \ge 0$ to maximize its profit
+and chooses its output $q_i \ge 0$ to maximize its profit. For $q_i > 0$ the variety sells at the price
+$u'(q_i/L)/\lambda$, and the profit is
 
-$$\pi(q_i) = \frac{u'(q_i/L)}{\lambda}\,q_i - V(q_i) - F.$$
+$$\pi(q_i) = \frac{u'(q_i/L)}{\lambda}\,q_i - V(q_i) - F;$$
+
+a firm that produces nothing has cost $C(0) = 0$ and sells nothing.
 
 A *free-entry equilibrium* consists of an output $\bar q$ such that no firm finds it profitable to change its output, a
 mass of firms $\bar N$ satisfying labor market clearing $\bar N\,C(\bar q) = LE$, and a value $\bar\lambda$ of $\lambda$ at which
