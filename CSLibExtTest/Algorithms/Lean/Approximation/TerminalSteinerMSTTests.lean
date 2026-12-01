@@ -24,10 +24,12 @@ namespace Cslib.Algorithms.Lean.Approximation.TerminalSteinerMST
 
 open scoped BigOperators NNReal
 open SimpleGraph
+open Cslib.Algorithms.Lean.MinimumSpanningTree (IsMinimumSpanningTree)
 
 private noncomputable def exampleCosts : Costs (Fin 4) where
   weight x y := if x = y then 0 else if x = 3 ∨ y = 3 then 1 else 2
   symmetric x y := by simp [eq_comm, or_comm]
+  weight_self x := by simp
 
 private def terminals : Finset (Fin 4) := Finset.univ.erase 3
 private def ambient : Finset (Fin 4) := Finset.univ
@@ -36,6 +38,9 @@ private def hub : ambient := ⟨3, Finset.mem_univ _⟩
 
 example : exampleCosts.edgeCost s(0, 1) = 2 ∧ exampleCosts.edgeCost s(3, 1) = 1 := by
   norm_num [exampleCosts]
+
+example (x : Fin 4) : exampleCosts.edgeCost s(x, x) = 0 := by
+  rw [Costs.edgeCost_mk, exampleCosts.weight_self]
 
 example (x y z : Fin 4) :
     exampleCosts.weight x z ≤ exampleCosts.weight x y + exampleCosts.weight y z := by
@@ -70,7 +75,9 @@ private theorem terminalGraphCost {G : SimpleGraph terminals} (hG : G.IsTree) :
     have hy : y.val ≠ 3 := (Finset.mem_erase.mp y.property).1
     simp [exampleCosts, hx, hy, mt Subtype.ext (G.ne_of_adj hxy)]
 
-example : exampleCosts.IsMST (starGraph rootTerminal) := by
+example : IsMinimumSpanningTree (exampleCosts.completeEdgeWeight terminals)
+    (starGraph rootTerminal) := by
+  rw [exampleCosts.isMinimumSpanningTree_iff_graphCost]
   refine ⟨isTree_starGraph _, ?_⟩
   intro U hU
   rw [terminalGraphCost (isTree_starGraph _), terminalGraphCost hU]
@@ -123,9 +130,11 @@ private theorem cost_gt_three_of_edge {G : SimpleGraph ambient} (hG : G.IsTree)
     norm_num [exampleCosts, ambientZero, ambientOne]⟩
 
 -- Both stars span the same vertex set; only the cheaper one can be minimum.
-example : ¬exampleCosts.IsMST (starGraph ambientZero) := by
+example : ¬ IsMinimumSpanningTree (exampleCosts.completeEdgeWeight ambient)
+    (starGraph ambientZero) := by
   intro h
-  have hle := h.2 (starGraph hub) (isTree_starGraph _)
+  have hle := (exampleCosts.isMinimumSpanningTree_iff_graphCost.mp h).2
+    (starGraph hub) (isTree_starGraph _)
   rw [hubGraphCost] at hle
   exact (not_lt_of_ge hle) (cost_gt_three_of_edge (isTree_starGraph _)
     (starGraph_center_adj (by decide)))
