@@ -58,7 +58,7 @@ example : ∃ Φ : MvPowerSeries (Fin 1) ℂ, HasL1Bound (fun _ => 1) Φ ∧
   obtain ⟨Φ, hΦ, hlim⟩ := exists_l1Limit_of_geometric (fun _ => one_pos)
     (fun K => ∑ k ∈ Finset.range K, Y ^ k)
     (fun K => hasL1Bound_finset_sum _ hr0 fun k _ => hY.pow hr0 k)
-    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num) zero_le_one (fun k => by
+    (by norm_num : (1 / 2 : ℝ) < 1) (fun k => by
       rw [Finset.sum_range_succ, add_sub_cancel_left, one_mul]
       exact (l1Norm_pow_le hr0 hY k).trans (pow_le_pow_left₀ (l1Norm_nonneg hr0 Y) hYn k))
   refine ⟨Φ, hΦ, fun K => ?_⟩
@@ -66,7 +66,7 @@ example : ∃ Φ : MvPowerSeries (Fin 1) ℂ, HasL1Bound (fun _ => 1) Φ ∧
 
 /-! Series with finite weighted norm form a subring: `X₀ ^ 2 - 3 X₁` belongs to it. -/
 
-example (R : Fin 2 → ℝ) (hR : ∀ i, 0 < R i) :
+example (R : Fin 2 → ℝ) (hR : ∀ i, 0 ≤ R i) :
     (MvPowerSeries.X 0 ^ 2 - MvPowerSeries.C 3 * MvPowerSeries.X 1 : MvPowerSeries (Fin 2) ℂ) ∈
       l1Subring R hR :=
   sub_mem (pow_mem (hasL1Bound_X 0 R) 2) (mul_mem (hasL1Bound_C 3 R) (hasL1Bound_X 1 R))
