@@ -5,7 +5,7 @@ This node is still to be broken down: the statement is precise, but its proof is
 Let $k$ be a field and $f \colon G \to H$ a homomorphism of group schemes of finite type over $k$.
 If $f$ is flat at one point of $G$, then $f$ is flat.
 
-After base change to an algebraic closure $\bar k$, which is faithfully flat and so neither creates
+**Proof sketch.** After base change to an algebraic closure $\bar k$, which is faithfully flat and so neither creates
 nor destroys flatness, the flat locus of $f_{\bar k}$ is open and nonempty, so it contains a
 $\bar k$-point $h$. Since $f(g g') = f(g) f(g')$, left translation by a $\bar k$-point $g$ of
 $G_{\bar k}$ is compatible with left translation by $f(g)$ on $H_{\bar k}$, and both are
@@ -40,6 +40,7 @@ in the closed subsets of a scheme locally of finite type.
 
 - D. Robert, *Theory of abelian varieties and their moduli spaces*, draft book (version of 7 March
   2023), <https://www.math.u-bordeaux.fr/~damienrobert/pro/publications/books/avtheory.pdf>:
-  Proposition B.1.4, third item, and its proof ("by generic flatness and transitivity").
+  Proposition B.1.4, third item, p. 86, and its proof, p. 87 ("by generic flatness and
+  transitivity").
 - The Stacks project, <https://stacks.math.columbia.edu>: Groupoid Schemes, Lemma 39.6.2
   (Tag 047H), for the translations of a group scheme.

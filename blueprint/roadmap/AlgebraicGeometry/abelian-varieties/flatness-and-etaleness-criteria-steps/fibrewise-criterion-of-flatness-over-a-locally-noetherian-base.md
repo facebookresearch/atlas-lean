@@ -6,7 +6,7 @@ every point $s \in S$, the base change $f_s \colon X_s \to Y_s$ of $f$ to the fi
 flat. This is the case of the Stacks project's Lemma 37.16.3 where $X$ and $Y$ are locally of
 finite type over $S$, so that $X$ and $Y$ are locally Noetherian.
 
-Flatness of $f_s$ follows from that of $f$, as $f_s$ is the base change of $f$ along $Y_s \to Y$.
+**Proof sketch.** Flatness of $f_s$ follows from that of $f$, as $f_s$ is the base change of $f$ along $Y_s \to Y$.
 Conversely, on affine opens $\operatorname{Spec} B \to \operatorname{Spec} A \to
 \operatorname{Spec} R$ the rings $A$ and $B$ are Noetherian, $B$ is flat over $R$ and the maps
 $\kappa(\mathfrak p) \otimes_R A \to \kappa(\mathfrak p) \otimes_R B$ are flat. At a prime

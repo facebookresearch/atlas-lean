@@ -4,7 +4,7 @@ Let $k$ be a field and $f \colon G \to H$ a homomorphism of group schemes of fin
 with $H$ reduced. If $f$ is surjective, then $f$ is faithfully flat. In particular a surjective
 homomorphism onto a smooth group scheme over $k$ is flat.
 
-An open subset of $H$ meeting only one irreducible component of $H$ is integral, as $H$ is
+**Proof sketch.** An open subset of $H$ meeting only one irreducible component of $H$ is integral, as $H$ is
 reduced, and by
 [generic flatness](../../../RingTheory/not-yet-classified/exists-ne-zero-flat-localization-tensor.md)
 $f$ is flat over a nonempty open subset of it; as $f$ is surjective this gives a point of $G$ at
@@ -30,8 +30,9 @@ flat everywhere.
 
 - D. Robert, *Theory of abelian varieties and their moduli spaces*, draft book (version of 7 March
   2023), <https://www.math.u-bordeaux.fr/~damienrobert/pro/publications/books/avtheory.pdf>:
-  Proposition B.1.4, third item ("If $G'$ is reduced, then $f$ is faithfully flat $\Leftrightarrow$
-  $f$ is surjective"), and its proof; Proposition 2.3.15 and its proof, p. 16, which uses it on
-  the fibres.
+  Proposition B.1.4, third item, p. 86 ("If $G'$ is reduced, then $f$ is faithfully flat
+  $\Leftrightarrow$ $f$ is surjective"), and its proof, p. 87 ("by generic flatness and
+  transitivity $f$ is fppf if it is surjective"); Proposition 2.3.15 and its proof, p. 16, which
+  uses it on the fibres.
 - The Stacks project, <https://stacks.math.columbia.edu>: Morphisms of Schemes, Proposition 29.28.1
   (Tag 052A), generic flatness.

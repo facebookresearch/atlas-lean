@@ -2,24 +2,25 @@
 
 This node is still to be broken down: the statement is precise, but its proof is not.
 
-Let $k$ be a field and $f \colon G \to H$ a homomorphism of smooth group schemes of finite type
-over $k$. Then $f$ is étale if and only if its differential
-$df_e \colon \operatorname{Lie}(G) \to \operatorname{Lie}(H)$ at the identity is an isomorphism.
+Let $k$ be a field, $A$ an abelian variety over $k$ and $n > 0$ an integer. Then multiplication
+$n_A \colon A \to A$ by $n$ is étale if and only if its differential $(d n_A)_0 = n$ on
+$T_0 A$ is an isomorphism, that is, if and only if the characteristic of $k$ does not divide $n$.
 
 ## Depends on
 
-- [Group schemes over a base](group-schemes-over-a-base.md), for homomorphisms of group schemes
+- [Abelian scheme](../abelian-scheme.md), for abelian varieties, the abelian schemes over
+  $\operatorname{Spec} k$
 - [Tangent space at the identity of a group scheme](tangent-space-at-the-identity.md), for the
   differential
 - [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
   étaleness
-- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
-  for smooth group schemes
 
 ## Proof depends on
 
 - [Étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md),
   for étaleness at the identity
+- [Differential of a product of morphisms](differential-of-a-product-of-morphisms.md), for
+  $(d n_A)_0 = n$
 
 Its other inputs are listed under Expansion.
 
@@ -30,11 +31,12 @@ $k$-rational point exactly when its map on tangent spaces there is an isomorphis
 cotangent spaces of the local rings (the Stacks project, Varieties, Section 33.16, Tag 0B28) and
 [étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md);
 and the passage from the identity to every point by translations, after base change to an algebraic
-closure, as for [flatness](flatness-of-homomorphisms-spreads-by-translations.md) ("by homogeneity"
-in Milne's proof).
+closure ("by homogeneity" in Milne's proof).
 
 ## Sources
 
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
-  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: the proof of Theorem I.7.2, p. 33 ("$n_A$ is
-  etale at $0$, and hence (by homogeneity) at every point").
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.0 (16 March 2008),
+  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Theorem I.7.2 and its proof, p. 33
+  ("$(d n_A)_0 = n$ \[…\] this is an isomorphism if $\operatorname{char}(k)$ does not divide $n$,
+  and it is zero otherwise. In the first case, $n_A$ is etale at $0$, and hence (by homogeneity) at
+  every point; in the second it isn't").

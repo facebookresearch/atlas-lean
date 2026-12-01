@@ -20,7 +20,7 @@ Let $S$ be a scheme.
    \beta)$ has differential $d\alpha_e + d\beta_e$ at the identity; in particular multiplication by
    $n$ on a commutative $G$ has differential $n$.
 
-Item 1 is the [fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md); item 2 is
+**Proof sketch.** Item 1 is the [fibrewise criterion of flatness](fibrewise-criterion-of-flatness.md); item 2 is
 [étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md)
 and [étaleness through the fibres](etaleness-through-the-fibres.md); item 3 is
 [the flatness of surjective homomorphisms onto reduced groups](surjective-homomorphisms-onto-reduced-groups-are-flat.md)
@@ -56,16 +56,12 @@ and [the differential of a product](differential-of-a-product-of-morphisms.md).
 
 ## Sources
 
-- A. Grothendieck, avec la collaboration de J. Dieudonné, *Éléments de géométrie algébrique IV.
-  Étude locale des schémas et des morphismes de schémas, troisième partie*, Publications
-  Mathématiques de l'IHÉS 28 (1966): Théorème (11.3.10) (critère de platitude par fibres), in the
-  case 2° (morphisms locally of finite presentation), with $\mathcal{F} = \mathcal{O}_X$.
 - The Stacks project: More on Morphisms, Theorem 37.16.2,
   <https://stacks.math.columbia.edu/tag/039C>; Morphisms of Schemes, Lemma 29.37.15,
   <https://stacks.math.columbia.edu/tag/02GU>.
 - D. Robert, *Theory of abelian varieties and their moduli spaces*, draft book (version of 7 March
   2023), <https://www.math.u-bordeaux.fr/~damienrobert/pro/publications/books/avtheory.pdf>: the
   proof of Proposition 2.3.15, pp. 16–17, and Proposition B.1.4 with its proof.
-- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.0 (16 March 2008),
   <https://www.jmilne.org/math/CourseNotes/AV.pdf>: the proof of Theorem I.7.2, p. 33 (the
   differential of $n_A$, its additivity and étaleness by homogeneity).
