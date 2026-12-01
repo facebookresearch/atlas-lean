@@ -14,8 +14,8 @@ public import MathlibExt.Combinatorics.AP.Basic
 # Counting arithmetic progressions in an initial segment
 
 An arithmetic progression in `{1, …, n}` with at least two elements is determined by its first
-term `a`, its difference `d ≥ 1` and the number `j ≥ 1` of steps, and these data occur exactly
-when `a + j * d ≤ n`. The map `(a, d, j) ↦ (a + j * d - 1, d, j)` sends them bijectively onto the
+term `a`, its difference `d ≥ 1` and the number `j ≥ 1` of steps. The parameter triples are
+exactly the positive integers `a, d, j` satisfying `a + j * d ≤ n`. The map `(a, d, j) ↦ (a + j * d - 1, d, j)` sends them bijectively onto the
 triples `(m, d, j)` with `m < n` and `j * d ≤ m`, whose number for fixed `m` is
 `∑_{k = 1}^{m} ⌊m / k⌋`.
 
