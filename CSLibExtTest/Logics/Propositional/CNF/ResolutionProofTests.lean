@@ -284,6 +284,57 @@ theorem reject_forwardParent :
     forwardP.check [] [(0, false), (0, true)] = false := by
   decide
 
+/-- Tautological single-clause formula for the parent-bound exhibits. -/
+def boundF : CNF := [[(0, false), (0, true)]]
+
+/-- Resolve step whose left parent index equals the step itself. -/
+def boundLeftP : Cslib.Logic.LegacyPL.CNF.ResolutionProof :=
+  #[ResolutionStep.leaf [(0, false), (0, true)],
+    ResolutionStep.resolve 0 1 0 [(0, false), (0, true)]]
+
+/-- A self left-parent index fails only the left-parent bound. -/
+theorem reject_boundLeft :
+    boundLeftP.check boundF [(0, false), (0, true)] = false := by
+  decide
+
+/-- Resolve step whose right parent index equals the step itself. -/
+def boundRightP : Cslib.Logic.LegacyPL.CNF.ResolutionProof :=
+  #[ResolutionStep.leaf [(0, false), (0, true)],
+    ResolutionStep.resolve 0 0 1 [(0, false), (0, true)]]
+
+/-- A self right-parent index fails only the right-parent bound. -/
+theorem reject_boundRight :
+    boundRightP.check boundF [(0, false), (0, true)] = false := by
+  decide
+
+/-- Formula whose left clause lacks the positive pivot literal. -/
+def pivotPosF : CNF := [[(1, true)], [(0, false), (2, true)]]
+
+/-- Resolve step missing the positive pivot in the left parent. -/
+def pivotPosP : Cslib.Logic.LegacyPL.CNF.ResolutionProof :=
+  #[ResolutionStep.leaf [(1, true)],
+    ResolutionStep.leaf [(0, false), (2, true)],
+    ResolutionStep.resolve 0 0 1 [(1, true), (2, true)]]
+
+/-- A missing positive pivot fails only that membership guard. -/
+theorem reject_pivotPos :
+    pivotPosP.check pivotPosF [(1, true), (2, true)] = false := by
+  decide
+
+/-- Formula whose right clause lacks the negative pivot literal. -/
+def pivotNegF : CNF := [[(0, true), (1, true)], [(2, true)]]
+
+/-- Resolve step missing the negative pivot in the right parent. -/
+def pivotNegP : Cslib.Logic.LegacyPL.CNF.ResolutionProof :=
+  #[ResolutionStep.leaf [(0, true), (1, true)],
+    ResolutionStep.leaf [(2, true)],
+    ResolutionStep.resolve 0 0 1 [(1, true), (2, true)]]
+
+/-- A missing negative pivot fails only that membership guard. -/
+theorem reject_pivotNeg :
+    pivotNegP.check pivotNegF [(1, true), (2, true)] = false := by
+  decide
+
 /-- Formula for the resolvent-order exhibit. -/
 def orderF : CNF :=
   [[(0, true), (1, true)], [(0, false), (2, true)]]
@@ -345,5 +396,9 @@ theorem emptyClause_width : emptyClauseP.width = 0 := by
 #print axioms sample_treeDerivation
 #print axioms encoder_roundtrip
 #print axioms interleaved_treeDerivation
+#print axioms reject_boundLeft
+#print axioms reject_boundRight
+#print axioms reject_pivotPos
+#print axioms reject_pivotNeg
 
 end CSLibExtTest.Logics.Propositional.CNF.ResolutionProof
