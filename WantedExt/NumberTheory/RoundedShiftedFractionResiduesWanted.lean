@@ -90,20 +90,6 @@ public theorem_wanted floorQuotientOddCount_asymptotic :
     Tendsto (fun n : ℕ => (floorQuotientOddCount n : ℝ) / n) atTop
       (𝓝 (Real.log 2))
 
-/-- **Asymptotics of the ceiling parity count.** Let $\mathcal{C}_n$ be the number of integers
-$k$ with $1 \le k \le n$ for which $\lceil n/k \rceil$ is odd. There is a real constant $C$ such
-that $|\mathcal{C}_n - (1 - \log 2)\, n| \le C \sqrt{n}$ for every integer $n \ge 1$, and
-$\mathcal{C}_n / n \to 1 - \log 2$ as $n \to \infty$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Corollary 10 (`jis-2024-24.2.5-cor-10`). -/
-public theorem_wanted ceilQuotientOddCount_asymptotic :
-    (∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(ceilQuotientOddCount n : ℝ) - (1 - Real.log 2) * n| ≤
-        C * Real.sqrt n) ∧
-    Tendsto (fun n : ℕ => (ceilQuotientOddCount n : ℝ) / n) atTop
-      (𝓝 (1 - Real.log 2))
 
 /-- **Divisor-sum formula for the rounding sequence parity count.** For a positive integer $k$
 and $r \in \{1, 3\}$, let $d_{r,4}(k)$ be the number of positive divisors of $k$ congruent to
@@ -154,20 +140,6 @@ public theorem_wanted gauss_circle_asymptotic :
       |(Nat.card {p : ℤ × ℤ // ((p.1 : ℝ) ^ 2 + (p.2 : ℝ) ^ 2) ≤ x} : ℝ) -
           Real.pi * x| ≤ C * Real.sqrt x
 
-/-- **Asymptotic density of odd rounded quotients.** There is a constant $C$ such that the
-rounding sequence parity count $\mathcal{R}_n$ satisfies $|\mathcal{R}_n - (\pi/2 - 1)n| \le
-C\sqrt{n}$ for every natural number $n \ge 1$; moreover $\mathcal{R}_n / n \to \pi/2 - 1$ as
-$n \to \infty$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Proposition 21 (`jis-2024-24.2.5-prop-21`). -/
-public theorem_wanted roundQuotientOddCount_asymptotic :
-    (∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(roundQuotientOddCount n : ℝ) - (Real.pi / 2 - 1) * n| ≤
-        C * Real.sqrt n) ∧
-    Tendsto (fun n : ℕ => (roundQuotientOddCount n : ℝ) / n) atTop
-      (𝓝 (Real.pi / 2 - 1))
 
 /-- **Floor-sum formulas for the shifted floor residue counts.** Let $n$ and $m$ be natural
 numbers with $m \ge 2$, and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$,
