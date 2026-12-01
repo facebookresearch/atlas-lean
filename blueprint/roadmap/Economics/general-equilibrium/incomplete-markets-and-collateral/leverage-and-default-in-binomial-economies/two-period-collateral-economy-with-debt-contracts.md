@@ -10,7 +10,7 @@ $$c_0 - e^h_0 + p\,(y - y^h_{0*}) \le \sum_{j \in J} \varphi_j \pi_j, \qquad c_s
 
 A *collateral equilibrium* consists of prices $(p, \pi) \in \mathbb{R}_+ \times \mathbb{R}^J_+$ and plans $(c^h, y^h, \varphi^h) \in B_h(p, \pi)$ such that $\sum_h (c^h_0 - e^h_0) = 0$, $\sum_h (c^h_s - e^h_s) = \sum_h y^h d_s$ for every $s \in S_T$, $\sum_h (y^h - y^h_{0*}) = 0$, $\sum_h \varphi^h_j = 0$ for every $j \in J$, and each $(c^h, y^h, \varphi^h)$ maximizes $U_h$ over $B_h(p, \pi)$.
 
-The economy is *binomial* if $S_T = \{U, D\}$; then $j^* = d_D$, the largest promise that never defaults, is the *max min* debt contract.
+The economy is *binomial* if $S_T = \{U, D\}$; then $j^* = \min\{d_U, d_D\}$, the largest promise that never defaults, is the *max min* debt contract. The source labels the states so that $d_D \le d_U$ (Section 3.2.1, the paragraph before the theorem, and its footnote 13, which also sets aside $d_D = 0$ and $d_D = d_U$ and assumes $0 < d_D < d_U$); with that labelling $j^* = d_D$.
 
 ## Depends on
 

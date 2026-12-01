@@ -1,6 +1,6 @@
 # Binomial no-default theorem
 
-In a binomial [two-period collateral economy with debt contracts](two-period-collateral-economy-with-debt-contracts.md), with $0 < d_D < d_U$, suppose that the max min contract $j^* = d_D$ belongs to $J$, and let $\bigl((p, \pi), (c^h, y^h, \varphi^h)_{h \in H}\bigr)$ be a collateral equilibrium.
+In a binomial [two-period collateral economy with debt contracts](two-period-collateral-economy-with-debt-contracts.md), with the states labelled so that $0 < d_D < d_U$, as the source assumes, so that the max min contract is $j^* = \min\{d_U, d_D\} = d_D$, suppose that $j^*$ belongs to $J$, and let $\bigl((p, \pi), (c^h, y^h, \varphi^h)_{h \in H}\bigr)$ be a collateral equilibrium.
 
 **Theorem.** There are $\bar y^h \ge 0$ and $\bar\varphi^h \in \mathbb{R}^J$ with $\bar\varphi^h_j = 0$ for every $j \ne j^*$ such that $\bigl((p, \pi), (c^h, \bar y^h, \bar\varphi^h)_{h \in H}\bigr)$ is a collateral equilibrium. In it only the contract $j^*$, which never defaults, is traded, and prices and consumptions are those of the given equilibrium.
 
