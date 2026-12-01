@@ -34,7 +34,7 @@ This node is still to be broken down. A good expansion states and links:
 - [The Weil pairing through a Poincaré divisor](weil-pairing-through-a-poincare-divisor.md)
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for the Cartier duality of $A[m]$ and $A^\vee[m]$ (its item 3)
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for $\mathrm{Br}(k) = H^2(k, \bar k^\times)$ (its item 2)
-- [Cohomology of profinite groups](../../../../RepresentationTheory/group-cohomology/cohomology-of-profinite-groups.md), for cup products (its item 3)
+- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md), for cup products
 
 ## Proof depends on
 
