@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.SierpinskiRieselRepdigits
 public import Mathlib.Data.Set.Finite.Basic
-import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne
+import MathlibExt.NumberTheory.RepunitLemmas
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.FieldTheory.Finite.Basic
@@ -33,8 +33,9 @@ paired with the nonzero classes and `-1` modulo `641`, paired with the zero clas
   Article A12, pp. 7–8, Theorem 3.11 and Corollary 3.12.
   https://math.colgate.edu/~integers/aa12/aa12.pdf
 * The proof uses `repunit_eq_sum` and `repunit_ge_length` from
+  `MathlibExt.NumberTheory.RepunitLemmas`. The finite residue-class check follows
+  `isRiesel_of_residues` in
   `MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne`.
-  The finite residue-class check follows that module's `isRiesel_of_residues`.
 -/
 
 namespace MetaMathlibExt
