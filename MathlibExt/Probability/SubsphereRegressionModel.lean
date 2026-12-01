@@ -317,16 +317,20 @@ theorem run_succ_of_le (L : FixedStream E J T) (s : E) (x : Fin T → E) {i : �
     L.run s x (i + 1) = L.run s x i := by
   rw [run, dite_eq_right (Nat.not_lt.mpr hi)]
 
-/-- **Terminal output law.** Mix the ambient output measures using the PMF at the horizon,
-conditional on the signal and row array. See `SubsphereCurrent.lean`, lines 258–259. -/
+/-- **Terminal output law.** When the state type has measurable singletons, the setting of
+`outputLaw_apply` and `isProbabilityMeasure_outputLaw`, this is the mixture of the ambient output
+measures by the PMF at the horizon, conditional on the signal and row array. For other
+σ-algebras on the state type, `Measure.bind` gives no meaningful value. See
+`SubsphereCurrent.lean`, lines 258–259. -/
 noncomputable def outputLaw [MeasurableSpace J] (L : FixedStream E J T) (s : E) (x : Fin T → E) :
     Measure E :=
   (L.run s x T).toMeasure.bind L.output
 
 variable [MeasurableSpace J] [MeasurableSingletonClass J]
 
-/-- **Terminal output mass.** On a finite state type, a measurable event has mass equal to the
-sum of its statewise masses weighted by the terminal state probabilities. -/
+/-- **Terminal output mass.** On a finite state type with measurable singletons, a measurable
+event has mass equal to the sum of its statewise masses weighted by the terminal state
+probabilities. -/
 theorem outputLaw_apply [Fintype J] (L : FixedStream E J T) (s : E) (x : Fin T → E) {B : Set E}
     (hB : MeasurableSet B) :
     L.outputLaw s x B = ∑ q, L.run s x T q * L.output q B := by
