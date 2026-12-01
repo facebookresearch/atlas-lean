@@ -16,11 +16,13 @@ import MathlibExt.Analysis.ODE.GronwallIntegral
 /-!
 # Finite-time mean-kernel approximation for two interacting populations
 
-On the line times the unit circle, compare a continuous mild solution of the scaled-kernel
-field with a lifted line solution using the fiber means. The kernels have Lebesgue × Haar
-probability mass one; the firing laws take values in `[0,1]` and are Lipschitz. The estimate is
-in the sum of component sup norms, allows different initial data, and retains its exponential
-factor at every finite time. Forward invariance of the unit box is not a compact-attractor claim.
+Compare a continuous mild solution on the line times the unit circle with a lifted line solution.
+Its line kernels are Haar probability averages on integrable phase slices, which exist for
+Lebesgue-almost every displacement; on nonintegrable slices the representatives are zero. The
+spatial kernels are nonnegative with Lebesgue × Haar probability mass one. Firing laws take
+values in `[0,1]` and are Lipschitz. The estimate uses the sum of component sup distances, allows
+different initial data, and retains the finite-time exponential factor. Forward invariance of
+the unit box is not a compact-attractor claim.
 
 Source: K. Kolodina et al., *Pattern formation in a 2-population homogenized neuronal network
 model* (2021), equations (4), (14)–(19), Theorem 1 and Appendix A.
@@ -50,14 +52,16 @@ def Circuit.speed (N : Circuit) (p : Bool) : ℝ := if p then N.tau⁻¹ else 1
 private theorem Circuit.speed_pos (N : Circuit) (p : Bool) : 0 < N.speed p := by
   cases p <;> simp [speed, N.tau_pos]
 
-/-- Net spatial input to the target population: excitatory convolution minus inhibitory
-convolution, using either the original scaled kernels or their lifted fiber means. -/
+/-- Net input to a target population: excitatory convolution minus inhibitory convolution,
+using the original scaled kernels or their lifted line representatives. Each representative is
+the Haar fiber mean almost everywhere in space and zero on nonintegrable phase slices. -/
 def Circuit.drive (N : Circuit) (a : Bool) (u : Bool → Site →ᵇ ℝ) (p : Bool) (z : Site) : ℝ :=
   (N.kernel false p).input a (N.firing false) (u false) z -
   (N.kernel true p).input a (N.firing true) (u true) z
 
-/-- With nonnegative normalized scaled kernels or their fiber means and firing rates in `[0,1]`,
-the net input to either target is in `[-1,1]`, not necessarily in `[0,1]`. -/
+/-- With nonnegative normalized kernels and firing rates in `[0,1]`, net input to either target
+is in `[-1,1]`, not necessarily `[0,1]`. This holds for the scaled kernels and their lifted
+Haar-mean representatives, which use zero on nonintegrable phase slices (a spatial null set). -/
 theorem Circuit.drive_mem (N : Circuit) (a : Bool) (u : Bool → Site →ᵇ ℝ) (p : Bool) (z : Site) :
     N.drive a u p z ∈ Icc (-1) 1 := by
   have he := (N.kernel false p).input_mem a (N.firing false) (u false) z
@@ -65,8 +69,9 @@ theorem Circuit.drive_mem (N : Circuit) (a : Bool) (u : Bool → Site →ᵇ ℝ
   exact ⟨by dsimp [drive]; linarith [he.1, hi.2], by dsimp [drive]; linarith [he.2, hi.1]⟩
 
 /-- A mild solution on `[0,T]` is componentwise sup-norm continuous and satisfies the pointwise
-variation-of-constants equation with the actual integrable, exponentially weighted signed drive.
-The Boolean selects scaled kernels (`false`) or lifted fiber means (`true`). -/
+variation-of-constants equation with the integrable, exponentially weighted signed drive.
+The Boolean selects scaled kernels (`false`) or lifted Haar-mean representatives (`true`),
+which use zero on nonintegrable phase slices, a Lebesgue-null set of spatial displacements. -/
 structure Circuit.IsMild (N : Circuit) (a : Bool) (T : ℝ) (u : ℝ → Bool → Site →ᵇ ℝ) : Prop where
   continuous : ∀ p, ContinuousOn (fun t => u t p) (Icc 0 T)
   integrable : ∀ p t, t ∈ Icc 0 T → ∀ z, IntervalIntegrable
@@ -81,9 +86,10 @@ private theorem exp_weight_integral (r t : ℝ) :
   simpa [neg_mul, mul_neg] using intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := t)
     (fun s _ => hd s) (by apply Continuous.intervalIntegrable; fun_prop)
 
-/-- For either population of a continuous mild solution on `[0,T]` with normalized nonnegative
-kernels, firing range `[0,1]` and positive decay time, the sup distance from its freely decaying
-initial field is at most `1 − exp(−t/τₚ)`. This also holds for the lifted mean-kernel system. -/
+/-- For either population of a continuous mild solution on `[0,T]`, nonnegative normalized
+kernels, firing range `[0,1]` and positive decay times give a sup distance of at most
+`1 − exp(−t/τₚ)` from the freely decaying initial field. This holds for the scaled kernels and
+for the lifted Haar-mean representatives, zero on the spatial null set of nonintegrable slices. -/
 theorem Circuit.IsMild.decay {N : Circuit} {a p : Bool} {T t : ℝ} {u : ℝ → Bool → Site →ᵇ ℝ}
     (h : N.IsMild a T u) (ht : t ∈ Icc 0 T) :
     dist (u t p) (exp (-N.speed p * t) • u 0 p) ≤ 1 - exp (-N.speed p * t) := by
@@ -115,8 +121,9 @@ theorem Circuit.IsMild.unit_box {N : Circuit} {a p : Bool} {T t : ℝ}
 maximum of them. Both states are bounded continuous fields on the line times the unit circle. -/
 def separation (u v : Bool → Site →ᵇ ℝ) : ℝ := dist (u false) (v false) + dist (u true) (v true)
 
-/-- Sum of the two incoming L¹ errors for the target, between the scaled kernels and their
-lifted Haar means (first index source, second target). -/
+/-- Sum of the incoming excitatory and inhibitory product L¹ errors for the target (first index
+source, second target). Each compares a scaled kernel to the lift of its Haar fiber average,
+represented by zero on the Lebesgue-null set of nonintegrable phase slices. -/
 def Circuit.defect (N : Circuit) (p : Bool) : ℝ :=
   (N.kernel false p).error + (N.kernel true p).error
 
@@ -205,16 +212,19 @@ private theorem component_comparison {N : Circuit} {T t : ℝ} {u v : ℝ → Bo
   rw [hu.eqn p t ht z, hv.eqn p t ht z, add_sub_add_comm, ← mul_sub]
   exact (abs_add_le _ _).trans (add_le_add hA hJ')
 
-/-- Net input in the line comparison system: ordinary line convolutions with the two incoming
-fiber-mean kernels, with excitatory source positive and inhibitory source negative. -/
+/-- Net input in the line system: the excitatory line convolution minus the inhibitory one.
+Each kernel is the Haar probability average on integrable phase slices (Lebesgue-almost every
+displacement) and zero on nonintegrable slices. -/
 def Circuit.lineDrive (N : Circuit) (v : Bool → ℝ →ᵇ ℝ) (p : Bool) (x : ℝ) : ℝ :=
   convolution (N.kernel false p).mean (fun y => (N.firing false).rate (v false y))
     (ContinuousLinearMap.mul ℝ ℝ) volume x -
   convolution (N.kernel true p).mean (fun y => (N.firing true).rate (v true y))
     (ContinuousLinearMap.mul ℝ ℝ) volume x
 
-/-- The one-dimensional mild equation uses actual line convolutions with the fiber means.
-Both line potentials are sup-norm continuous on `[0,T]`, with integrable Duhamel integrands. -/
+/-- The one-dimensional mild equation uses ordinary line convolutions. The kernels are Haar
+probability averages on integrable phase slices and zero on the null set of displacements with
+nonintegrable slices. Both potentials are sup-norm continuous on `[0,T]`, with integrable
+Duhamel integrands. -/
 structure Circuit.IsLineMild (N : Circuit) (T : ℝ) (v : ℝ → Bool → ℝ →ᵇ ℝ) : Prop where
   continuous : ∀ p, ContinuousOn (fun t => v t p) (Icc 0 T)
   integrable : ∀ p t, t ∈ Icc 0 T → ∀ x, IntervalIntegrable (fun s =>
@@ -222,8 +232,9 @@ structure Circuit.IsLineMild (N : Circuit) (T : ℝ) (v : ℝ → Bool → ℝ �
   eqn : ∀ p t, t ∈ Icc 0 T → ∀ x, v t p x = exp (-N.speed p * t) * v 0 p x +
     ∫ s in (0 : ℝ)..t, N.speed p * exp (N.speed p * (s - t)) * N.lineDrive (v s) p x
 
-/-- A norm-continuous mild solution of the one-dimensional fiber-mean convolution equations
-lifts to a mild solution with the mean kernels on the line times the probability unit circle. -/
+/-- A norm-continuous mild solution of the line equations lifts to a mild solution on the line
+times the unit circle. Both systems use the same representative of each Haar probability fiber
+mean: its finite value on integrable slices, zero on nonintegrable slices (a spatial null set). -/
 theorem Circuit.IsLineMild.lift {N : Circuit} {T : ℝ} {v : ℝ → Bool → ℝ →ᵇ ℝ}
     (hv : N.IsLineMild T v) : N.IsMild true T (fun s p => liftLine (v s p)) where
   continuous p := (BoundedContinuousFunction.continuous_compContinuous
@@ -234,13 +245,14 @@ theorem Circuit.IsLineMild.lift {N : Circuit} {T : ℝ} {v : ℝ → Bool → �
     simp only [drive, Projection.mean_input_lift]
     exact hv.eqn p t ht z.1
 
-/-- **Finite-time mean-kernel estimate.** For a sup-norm continuous mild solution of the
-excitatory-minus-inhibitory two-scale field and a continuous mild solution of its line mean
-system on `[0,T]`, `T ≥ 0`, the sum of component sup distances is bounded by its initial value
-plus `T` times the sum of the incoming L¹ kernel errors weighted by inverse decay times, all
-multiplied by the Gronwall exponential. Scaled nonnegative densities have mass one for Lebesgue
-× probability Haar; each rate maps into `[0,1]`. The exponential uses the larger of the rate
-Lipschitz bounds and inverse decay times `1,1/τ` with `τ>0`. Initial fields need not agree.
+/-- **Finite-time mean-kernel estimate.** Compare sup-norm continuous mild solutions of the
+two-scale excitatory-minus-inhibitory field and its line system on `[0,T]`, `T ≥ 0`. The
+nonnegative scaled kernels have unit mass for Lebesgue times Haar probability; their line
+representatives are Haar averages on integrable phase slices and zero on the Lebesgue-null set
+of nonintegrable slices. Let `Lₑ,Lᵢ` bound the Lipschitz constants of the rates into `[0,1]`.
+The sum of component sup distances is at most its initial value plus `T` times the sum of incoming
+L¹ kernel errors weighted by inverse decay times `1,1/τ`, all multiplied by
+`exp((1 + 1/τ) · max(Lₑ,Lᵢ) · T)`, with `τ > 0`. Initial fields need not agree.
 Kolodina et al., Theorem 1, equations (17)–(19). -/
 theorem finite_time_mean_kernel {N : Circuit} {T : ℝ} (hT : 0 ≤ T)
     {u : ℝ → Bool → Site →ᵇ ℝ} {v : ℝ → Bool → ℝ →ᵇ ℝ}
