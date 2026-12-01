@@ -20,15 +20,20 @@ import Mathlib.Geometry.Manifold.MFDeriv.Basic
 /-!
 # The projection of a vector bundle is a submersion
 
-Let `V → B` be a fiber bundle over a manifold `B` modelled on `EB`, whose model fiber `F` is a
-normed space over a nontrivially normed field `𝕜`. A chart of the total space has values in
-`EB × F`, and its first coordinate is the matching chart of `B` applied to the base point, so in
-coordinates the projection forgets the fiber coordinate (`Bundle.writtenInExtChartAt_proj`).
-Consequently the tangent map of the projection at any point is `ContinuousLinearMap.fst 𝕜 EB F`
-(`Bundle.mfderiv_proj`), and it is onto (`Bundle.surjective_mfderiv_proj`). For a `C^n` vector
-bundle over a `C^n` manifold this makes the projection a `C^n` submersion
-(`Bundle.isSubmersion_proj`), whose complement can be taken to be `F`
-(`Bundle.isSubmersionOfComplement_proj`).
+Let `V → B` be a fiber bundle over a manifold `B` with model `IB : ModelWithCorners 𝕜 EB HB`,
+whose model fiber `F` is a normed space over a nontrivially normed field `𝕜`. The extended chart
+of the total space at a point `z` has values in `EB × F`, and its first coordinate is obtained by
+applying the extended chart of `B` at `π z` to the base point. So, read in these extended charts,
+the projection is the first projection `(u, v) ↦ u` of `EB × F` (`Bundle.writtenInExtChartAt_proj`).
+
+* Differentiating this identity, the tangent map of the projection at any point is
+  `ContinuousLinearMap.fst 𝕜 EB F` (`Bundle.mfderiv_proj`), and it is onto
+  (`Bundle.surjective_mfderiv_proj`).
+* For a `C^n` vector bundle over a `C^n` manifold, the same identity, for the charts at `z` and
+  at `π z` (which belong to the maximal atlases), exhibits the projection at `z` as a `C^n`
+  submersion with the explicit complement `F` (`Bundle.isSubmersionAtOfComplement_proj`,
+  `Bundle.isSubmersionOfComplement_proj`), hence as a `C^n` submersion
+  (`Bundle.isSubmersion_proj`). This proof does not use the surjectivity of the tangent map.
 
 ## References
 
@@ -52,9 +57,9 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {B : Type*} {F : Type*}
   [TopologicalSpace B] [ChartedSpace HB B] [TopologicalSpace (TotalSpace F V)]
   [∀ x, TopologicalSpace (V x)] [FiberBundle F V] {n : ℕ∞ω}
 
-/-- Read through the chart of the total space at `z` and the chart of the base at `π z`, the
-projection of a fiber bundle sends each point `y` of the target of the first chart to its first
-coordinate `y.1`. -/
+/-- Read through the extended chart of the total space at `z` and the extended chart of the base
+at `π z`, the projection of a fiber bundle sends each point `y` of the target of the first chart
+(a subset of `EB × F`) to its first coordinate `y.1`. -/
 theorem writtenInExtChartAt_proj (z : TotalSpace F V) {y : EB × F}
     (hy : y ∈ (extChartAt (IB.prod 𝓘(𝕜, F)) z).target) :
     writtenInExtChartAt (IB.prod 𝓘(𝕜, F)) IB z (π F V) y = y.1 := by
@@ -104,7 +109,8 @@ variable [∀ x, AddCommGroup (V x)] [∀ x, Module 𝕜 (V x)] [VectorBundle �
 
 /-- Let `V` be a `C^n` vector bundle with model fiber `F` over a `C^n` manifold `B`. Then at each
 point `z` of the total space the projection is a `C^n` submersion with complement `F` (witnessed
-by the charts at `z` and `π z`, where it becomes the coordinate map `(u, v) ↦ u`). -/
+by the charts at `z` and `π z`, in whose extended charts it is the first projection
+`(u, v) ↦ u` of `EB × F`). -/
 theorem isSubmersionAtOfComplement_proj (z : TotalSpace F V) :
     Manifold.IsSubmersionAtOfComplement F (IB.prod 𝓘(𝕜, F)) IB n (π F V) z := by
   refine Manifold.IsSubmersionAtOfComplement.mk_of_continuousAt
