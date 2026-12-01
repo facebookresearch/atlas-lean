@@ -105,7 +105,7 @@ theorem iSup_range_rescaleLin_prime_le_oldSubmoduleGamma0 :
 -- A form that is both old and new is zero: the `Γ₀`, trivial-character analogue of the same
 -- statement for `CuspForm.MemNewSubspace` and `CuspForm.peterssonGamma1` on `Γ₁(N)`
 -- (`PrimitiveFormsTypeKEpsilon`).
-theorem eq_zero_of_mem_oldSubmoduleGamma0 {f : CuspForm (Gamma0 N) k}
+theorem eq_zero_of_mem_oldSubmoduleGamma0_of_mem_newSubmoduleGamma0 {f : CuspForm (Gamma0 N) k}
     (hold : f ∈ oldSubmoduleGamma0 N k) (hnew : f ∈ newSubmoduleGamma0 N k) : f = 0 := by
   by_contra hf
   have hpos := (petersson_self_pos hf).2
@@ -115,7 +115,8 @@ theorem eq_zero_of_mem_oldSubmoduleGamma0 {f : CuspForm (Gamma0 N) k}
 -- A new form is orthogonal to every old form on the right as well: the `Γ₀`, trivial-character
 -- analogue of the same statement for `CuspForm.MemNewSubspace` and `CuspForm.peterssonGamma1` on
 -- `Γ₁(N)` (`PrimitiveFormsTypeKEpsilon`).
-theorem petersson_eq_zero_of_mem_newSubmoduleGamma0 {f h : CuspForm (Gamma0 N) k}
+theorem petersson_eq_zero_of_mem_newSubmoduleGamma0_of_mem_oldSubmoduleGamma0
+    {f h : CuspForm (Gamma0 N) k}
     (hf : f ∈ newSubmoduleGamma0 N k) (hh : h ∈ oldSubmoduleGamma0 N k) : petersson f h = 0 := by
   rw [petersson_conj_symm, hf h hh, map_zero]
 
