@@ -18,8 +18,9 @@ import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 A label records the position that is free and the letters at all the other positions. Thus
 labels distinguish two omissions at different positions even when the remaining words coincide.
-For positive word length and a finite alphabet with at least two letters, these substitution
-stars minimize both the number of labels and the number assigned to each word.
+For positive word length and a finite alphabet with at least two letters, substitution stars
+minimize both the total number of labels and the number assigned to each word among all
+`(1,2)`-sensitive assignments.
 
 Source: K. Chen and M. Shao, *Locality-sensitive bucketing functions for the edit distance*,
 Algorithms for Molecular Biology 18, 7 (2023), Lemmas 1–5 and Theorem 1,
@@ -33,8 +34,9 @@ namespace Cslib.Bioinformatics.Alignment.SensitiveBucketing
 
 open Cslib.Algorithms.Lean
 
-/-- A bucketing assigns common labels at distances at most `near` and disjoint label sets at
- distances at least `far`, measured by unit-cost Levenshtein distance on the ordered words. -/
+/-- A bucketing of fixed-length words is `(near, far)`-sensitive if `near < far`, every pair at
+unit-cost Levenshtein distance at most `near` shares a label, and every pair at distance at least
+`far` has disjoint label sets. -/
 structure IsSensitive {α β : Type*} [DecidableEq α] {n : ℕ} (near far : ℕ)
     (f : (Fin n → α) → Set β) : Prop where
   lt : near < far
@@ -43,8 +45,9 @@ structure IsSensitive {α β : Type*} [DecidableEq α] {n : ℕ} (near far : ℕ
   far_disjoint : ∀ x y, far ≤ (editDistance (List.ofFn x) (List.ofFn y)).ret.distance →
     Disjoint (f x) (f y)
 
-/-- Packing bound (Lemma 1): separated neighbors of a common center require distinct labels
-at the center. No finiteness restriction on the label space or the assigned sets is needed. -/
+/-- Packing bound (Lemma 1). For a `(d₁, d₂)`-sensitive assignment `f`, let every word of `X`
+lie within edit distance `d₁` of `s`, and distinct words of `X` be at distance at least `d₂`.
+Then `s` has at least as many labels as there are words in `X`, in extended natural cardinality. -/
 theorem IsSensitive.packing_bound {α β : Type*} [DecidableEq α] {n d₁ d₂ : ℕ}
     {f : (Fin n → α) → Set β} (hf : IsSensitive d₁ d₂ f) (s : Fin n → α)
     (X : Set (Fin n → α))
@@ -64,7 +67,7 @@ ordered tuple of letters at the other positions. Here the word length is `k + 1`
 def stars {α : Type*} {k : ℕ} (x : Fin (k + 1) → α) : Set (Fin (k + 1) × (Fin k → α)) :=
   {b | b.1.removeNth x = b.2}
 
-/-- Each word belongs to exactly one substitution star per coordinate. -/
+/-- A word of length `k + 1` belongs to exactly `k + 1` substitution stars, one per coordinate. -/
 theorem encard_stars {α : Type*} {k : ℕ} (x : Fin (k + 1) → α) :
     (stars x).encard = ↑(k + 1) := by
   let e : ↥(stars x) ≃ Fin (k + 1) :=
@@ -74,7 +77,8 @@ theorem encard_stars {α : Type*} {k : ℕ} (x : Fin (k + 1) → α) :
       right_inv := fun _ ↦ rfl }
   exact (ENat.card_congr e).trans (by rw [ENat.card_eq_coe_fintype_card, Fintype.card_fin])
 
-/-- A substitution star contains exactly one word for each possible letter in its free slot. -/
+/-- A substitution star on words of length `k + 1` contains exactly `ENat.card α` words in
+extended natural cardinality: one for each alphabet letter in its free slot. -/
 theorem encard_star_fiber {α : Type*} {k : ℕ} (b : Fin (k + 1) × (Fin k → α)) :
     {x | b ∈ stars x}.encard = ENat.card α := by
   rcases b with ⟨i, z⟩
@@ -116,8 +120,8 @@ theorem stars_sensitive (α : Type*) [DecidableEq α] (k : ℕ) :
     have := (stars_inter_iff x y).mp ⟨_, hx, hy⟩
     omega
 
-/-- Every sensitive assignment gives each word at least its length in distinct labels
-(Lemma 2), even if the assignment takes values in an infinite label space. -/
+/-- Over an alphabet with at least two letters, every `(1,2)`-sensitive assignment gives each
+word of length `n` at least `n` distinct labels (Lemma 2). The label space may be infinite. -/
 theorem IsSensitive.membership_lower_bound {α β : Type*} [DecidableEq α] [Nontrivial α]
     {n : ℕ} {f : (Fin n → α) → Set β} (hf : IsSensitive 1 2 f) (s : Fin n → α) :
     ↑n ≤ (f s).encard := by
@@ -159,8 +163,9 @@ private theorem clique_axis {α : Type*} {k : ℕ} (X : Set (Fin (k + 1) → α)
     exact ⟨i, fun u hu v hv j hj ↦ (fixed u hu j hj).symm.trans (fixed v hv j hj)⟩
   · exact ⟨0, fun x hx y hy j _ ↦ of_not_not fun hij ↦ h ⟨x, hx, y, hy, j, hij⟩⟩
 
-/-- A bucket of any `(1,2)`-sensitive assignment contains at most one alphabet's worth of
-words. Its members agree off a single common coordinate, not merely pairwise off some coordinate. -/
+/-- For words of positive length `k + 1`, each bucket of a `(1,2)`-sensitive assignment
+contains at most `ENat.card α` words in extended natural cardinality. The proof uses the fact
+that all its members agree outside one common coordinate. -/
 theorem IsSensitive.fiber_upper_bound {α β : Type*} [DecidableEq α] {k : ℕ}
     {f : (Fin (k + 1) → α) → Set β} (hf : IsSensitive 1 2 f) (b : β) :
     {x | b ∈ f x}.encard ≤ ENat.card α := by
@@ -176,8 +181,10 @@ theorem IsSensitive.fiber_upper_bound {α β : Type*} [DecidableEq α] {k : ℕ}
   · exact he
   · exact hi x x.property y y.property j h
 
-/-- The total-label lower bound (Lemma 3). Count word–label incidences in two ways:
-every word has at least `k + 1` labels and every label contains at most `card α` words. -/
+/-- Total-label lower bound (Lemma 3). For words of length `k + 1` over a finite alphabet of
+size `q > 1`, every `(1,2)`-sensitive assignment has at least `(k + 1) * q^k` labels in its label
+space. The proof counts word–label incidences: each word has at least `k + 1` labels and each
+label contains at most `q` words. -/
 theorem IsSensitive.label_lower_bound {α β : Type*} [DecidableEq α] [Fintype α] [Nontrivial α]
     {k : ℕ} {f : (Fin (k + 1) → α) → Set β} (hf : IsSensitive 1 2 f) :
     ↑((k + 1) * Fintype.card α ^ k) ≤ ENat.card β := by
@@ -225,10 +232,11 @@ private theorem numbered_stars (α : Type*) [DecidableEq α] [Fintype α] (k : �
 
 universe v
 
-/-- Optimal `(1,2)`-sensitive bucketing (Chen–Shao, Theorem 1). At length `n ≥ 1` over an
-alphabet of size `q > 1`, a single assignment to `n * q^(n-1)` numbered labels has exactly
-`n` labels per word and `q` words per label. No other sensitive assignment, even with arbitrary
-label names, has fewer total labels or fewer labels at any word. -/
+/-- Optimal `(1,2)`-sensitive bucketing (Chen–Shao, Theorem 1 and Lemma 4(i)). For length
+`n ≥ 1` over a finite alphabet of size `q > 1`, one `(1,2)`-sensitive assignment to
+`n * q^(n-1)` numbered labels gives each word exactly `n` labels and puts exactly `q` words in
+each bucket. No `(1,2)`-sensitive assignment has fewer total labels or fewer labels at any word,
+even with arbitrary label names. -/
 theorem optimal_bucketing (α : Type*) [DecidableEq α] [Fintype α] (hq : 1 < Fintype.card α)
     (n : ℕ) (hn : 0 < n) :
     (∃ f : (Fin n → α) → Set (Fin (n * Fintype.card α ^ (n - 1))),
