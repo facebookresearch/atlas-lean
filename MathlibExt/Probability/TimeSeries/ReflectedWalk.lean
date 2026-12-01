@@ -11,16 +11,21 @@ module
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.IdentDistrib
 import Mathlib.Probability.IdentDistribIndep
-import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 
 /-!
 # Reflected random walks
 
+Starting at `W₀ = 0`, the Lindley recursion updates by `W_{k+1} = max 0 (W_k + Z_k)`.
 With independent increments of the same law, reversing the increments preserves their joint
-law. The reflected endpoint therefore has the same distribution as the maximum of the forward
-partial sums, including the initial sum of zero. This is the finite-horizon identity used in
-Lemma 2 of Durno et al., *Expanding the boundaries of local similarity analysis*, BMC Genomics
-14 (Suppl 1), S3 (2013), DOI: 10.1186/1471-2164-14-S1-S3, with the common-law assumption explicit.
+law. The recursion value `W_n` therefore has the same distribution as the maximum of the
+forward partial sums, including the initial sum of zero.
+
+See O. Boxma, O. Kella and M. Mandjes, *On fluctuation-theoretic decompositions via Lindley-type
+recursions*, Stochastic Processes and their Applications 165 (2023), 316–336,
+DOI: 10.1016/j.spa.2023.09.004, §3, equations (15)–(16) and Remark 4. Durno et al.,
+*Expanding the boundaries of local similarity analysis*, BMC Genomics 14 (Suppl 1), S3 (2013),
+DOI: 10.1186/1471-2164-14-S1-S3, Lemma 2, use the identity in local similarity analysis;
+the common-law hypothesis needed for reversal is explicit here.
 
 The deterministic recurrences come from the `SingleSequence` module in
 `CSLibExt/Bioinformatics/Alignment/ScoreSignificance`. The existing declarations there retain
@@ -106,9 +111,13 @@ private theorem measurable_endpoint_ofFn (n : ℕ) :
     simpa only [List.ofFn_succ_last, endpoint_concat, Function.comp_def, Pi.add_apply] using
       measurable_const.max ((ih.comp hrestr).add (measurable_pi_apply (Fin.last n)))
 
-/-- For a finite family of independent identically distributed real increments, the endpoint
-reflected at zero and the maximum of the forward prefix sums have the same distribution.
-The empty prefix is included, so this also covers a horizon of zero. -/
+/-- Let `Z₀, …, Z_{n-1}` be independent, identically distributed real increments. Start the
+reflected walk at `W₀ = 0` and set `W_{k+1} = max 0 (W_k + Z_k)`. Then `W_n` has the same
+distribution as `max_{0 ≤ k ≤ n} S_k`, where `S_k` is the sum of the first `k` increments.
+The empty sum `S₀ = 0` is included, so the statement also covers `n = 0`.
+
+See Boxma, Kella and Mandjes (2023), §3, equations (15)–(16) and Remark 4,
+DOI: 10.1016/j.spa.2023.09.004. -/
 theorem identDistrib_endpoint_prefixMax {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {n : ℕ} (Z : Fin n → Ω → ℝ)
     (hIndep : iIndepFun Z μ) (hLaw : ∀ i j, IdentDistrib (Z i) (Z j) μ μ) :
