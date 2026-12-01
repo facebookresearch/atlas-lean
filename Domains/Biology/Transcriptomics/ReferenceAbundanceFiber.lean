@@ -46,8 +46,9 @@ open scoped ENNReal NNReal
 
 /-- Fixed distinct reference paths and nonempty phasing paths in one arc-labelled network.
 A strictly increasing vertex rank along arcs certifies acyclicity. A phasing path need not occur
-in the reference panel. The endpoints of all transcript paths are the same designated start and
-finish. The path and pattern indices are restricted to finite types where sums are taken. -/
+in the reference panel. All transcript paths share a designated start and finish. These vertices
+are distinct. No junction enters the start or leaves the finish. The path and pattern
+indices are restricted to finite types where sums are taken. -/
 structure Panel (V E J I : Type*) where
   /-- Initial vertex of a junction. -/
   tail : E → V
@@ -461,7 +462,7 @@ theorem copyLaw_eq_of_length_eq (U : Affinity Z J) (τ : StdSimplex ℝ J) {L : 
 omit [Fintype J] in
 /-- If finite per-copy affinities factor through phasing incidence with shared nonnegative
 coefficients and all effective lengths equal one positive constant, the *normalized* conditional
-emissions also factor through those rows. Equal effective lengths are sufficient, not necessary. -/
+emissions also factor through those rows. Equal effective lengths are sufficient. -/
 theorem factorsThrough_of_length_eq [Fintype I] [DecidableEq E] (U : Affinity Z J)
     (P : Panel V E J I) {φ : Matrix Z I ℝ≥0} (hu : U.mass = φ.map (fun x ↦ (x : ℝ)) * incidence P)
     {L : ℝ} (hL : 0 < L) (hlen : ∀ j, U.length j = L) : FactorsThrough U.conditional P := by
