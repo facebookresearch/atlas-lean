@@ -41,6 +41,41 @@ theorem reset_single_eq_zero (v : ClockValuation (Fin 1)) :
   rw [ClockValuation.reset_apply_mem _ _ _ (by simp)]
   rfl
 
+/-- The nested `and`/`not` constraint has bound `3` at clock `1`. -/
+theorem bound_and_not_at_one :
+    (ClockConstraint.and (.le (0 : Fin 2) 2) (.not (.lt 1 3))).bound 1 = 3 := by
+  decide
+
+/-- The nested `and`/`not` constraint has bound `2` at clock `0`. -/
+theorem bound_and_not_at_zero :
+    (ClockConstraint.and (.le (0 : Fin 2) 2) (.not (.lt 1 3))).bound 0 = 2 := by
+  decide
+
+/-- A negative constant contributes bound `0`. -/
+theorem bound_le_neg_at_zero :
+    (ClockConstraint.le (0 : Fin 2) (-1)).bound 0 = 0 := by
+  decide
+
+/-- An absent clock contributes bound `0`. -/
+theorem bound_le_absent_at_one :
+    (ClockConstraint.le (0 : Fin 2) 5).bound 1 = 0 := by
+  decide
+
+/-- The `or` constraint takes the max bound `4` at clock `0`. -/
+theorem bound_or :
+    (ClockConstraint.or (.le (0 : Fin 2) 1) (.lt 0 4)).bound 0 = 4 := by
+  decide
+
+/-- The `tt` constraint has bound `0` at clock `0`. -/
+theorem bound_tt :
+    (ClockConstraint.tt : ClockConstraint (Fin 2)).bound 0 = 0 := by
+  decide
+
+/-- The `ff` constraint has bound `0` at clock `0`. -/
+theorem bound_ff :
+    (ClockConstraint.ff : ClockConstraint (Fin 2)).bound 0 = 0 := by
+  decide
+
 /-- A two-location timer: location `0` requires `x ≤ 2`, and the single edge fires
 past `x ≥ 1`, resetting the clock. -/
 def lightTimer : TimedAutomaton (Fin 2) (Fin 1) (Fin 1) where
@@ -117,7 +152,7 @@ theorem lightTimer_step_after_delay (a : Fin 1) :
     rw [ClockValuation.shift_apply, zero_val]
     norm_num [NNReal.coe_div]
   · show (ClockConstraint.ge x 1).Sat ((ClockValuation.zero (Fin 1)).shift (3 / 2))
-    rw [ClockConstraint.Sat_ge]
+    rw [ClockConstraint.sat_ge]
     rw [ClockValuation.shift_apply, zero_val]
     norm_num [NNReal.coe_div]
   · show (lightTimer.invariant 1).Sat
@@ -146,7 +181,7 @@ theorem lightTimer_no_step_after_half (a : Fin 1)
   rintro ⟨g, r, hTr, -, hguard, -, -⟩
   rw [lightTimer_trans] at hTr
   obtain ⟨-, -, rfl, -, -⟩ := hTr
-  rw [ClockConstraint.Sat_ge] at hguard
+  rw [ClockConstraint.sat_ge] at hguard
   rw [ClockValuation.shift_apply, zero_val] at hguard
   norm_num [NNReal.coe_div] at hguard
 
@@ -193,7 +228,7 @@ theorem eqOneTimer_fires_from_one (a : Fin 1) :
   · show (ClockConstraint.tt).Sat ((ClockValuation.zero (Fin 1)).shift 1)
     exact True.intro
   · show (ClockConstraint.eq x 1).Sat ((ClockValuation.zero (Fin 1)).shift 1)
-    rw [ClockConstraint.Sat_eq, shift_val]
+    rw [ClockConstraint.sat_eq, shift_val]
     norm_num
   · show (ClockConstraint.tt).Sat
       (((ClockValuation.zero (Fin 1)).shift 1).reset {x})
@@ -212,7 +247,7 @@ theorem eqOneTimer_not_from_zero (a : Fin 1)
   rintro ⟨g, r, hTr, -, hguard, -, -⟩
   rw [eqOneTimer_trans] at hTr
   obtain ⟨-, -, rfl, -, -⟩ := hTr
-  rw [ClockConstraint.Sat_eq, zero_val] at hguard
+  rw [ClockConstraint.sat_eq, zero_val] at hguard
   norm_num at hguard
 
 /-- Guard `x = 0` with a full reset and vacuous invariants. -/
@@ -242,7 +277,7 @@ theorem eqZeroTimer_not_from_one (a : Fin 1)
   rintro ⟨g, r, hTr, -, hguard, -, -⟩
   rw [eqZeroTimer_trans] at hTr
   obtain ⟨-, -, rfl, -, -⟩ := hTr
-  rw [ClockConstraint.Sat_eq, shift_val] at hguard
+  rw [ClockConstraint.sat_eq, shift_val] at hguard
   norm_num at hguard
 
 /-- A single-location automaton with the nonconvex invariant `¬(1 ≤ x ∧ x ≤ 2)`
@@ -268,7 +303,7 @@ theorem nonconvex_endpoints_valid :
     (nonconvexTimer.invariant 0).Sat (ClockValuation.zero (Fin 1)) ∧
       (nonconvexTimer.invariant 0).Sat
         ((ClockValuation.zero (Fin 1)).shift 3) := by
-  simp only [nonconvexTimer_invariant, ClockConstraint.Sat, ClockConstraint.Sat_ge]
+  simp only [nonconvexTimer_invariant, ClockConstraint.Sat, ClockConstraint.sat_ge]
   constructor
   · intro h
     rw [zero_val] at h
@@ -289,7 +324,7 @@ theorem nonconvex_no_delay_three
     norm_num [NNReal.coe_div]
   have h := hmid (3 / 2) hle
   rw [nonconvexTimer_invariant] at h
-  simp only [ClockConstraint.Sat, ClockConstraint.Sat_ge] at h
+  simp only [ClockConstraint.Sat, ClockConstraint.sat_ge] at h
   rw [shift_val] at h
   refine h ⟨?_, ?_⟩
   · norm_num [NNReal.coe_div]
@@ -302,7 +337,7 @@ theorem nonconvex_delay_half :
   refine ⟨rfl, rfl, fun t ht => ?_⟩
   show (nonconvexTimer.invariant 0).Sat ((ClockValuation.zero (Fin 1)).shift t)
   rw [nonconvexTimer_invariant]
-  simp only [ClockConstraint.Sat, ClockConstraint.Sat_ge]
+  simp only [ClockConstraint.Sat, ClockConstraint.sat_ge]
   rw [ClockValuation.shift_apply, zero_val]
   intro h
   obtain ⟨h1, -⟩ := h
@@ -342,7 +377,7 @@ theorem negGuard_fires_from_zero (a : Fin 1) :
   · show (ClockConstraint.tt).Sat (ClockValuation.zero (Fin 1))
     exact True.intro
   · show (ClockConstraint.ge x (-1)).Sat (ClockValuation.zero (Fin 1))
-    rw [ClockConstraint.Sat_ge, zero_val]
+    rw [ClockConstraint.sat_ge, zero_val]
     norm_num
   · show (ClockConstraint.tt).Sat ((ClockValuation.zero (Fin 1)).reset {x})
     exact True.intro
@@ -640,9 +675,29 @@ theorem endpointTimer_delay_three_halves :
   push_cast
   linarith
 
+/-- Instantiates the interface from `Finite` instances alone, no enumeration chosen. -/
+def genericFiniteAutomaton {Loc Act Clock : Type*} [Finite Loc] [Finite Act]
+    [Finite Clock] [DecidableEq Clock] : TimedAutomaton Loc Act Clock where
+  initial := ∅
+  invariant := fun _ => ClockConstraint.tt
+  Trans := fun _ _ _ _ _ => False
+  ceil := fun _ => 0
+  ceil_guard := by
+    rintro _ _ _ _ _ ⟨⟩
+  ceil_invariant := by
+    intro _ _
+    exact Nat.zero_le 0
+
 #print axioms zero_val
 #print axioms shift_val
 #print axioms reset_single_eq_zero
+#print axioms bound_and_not_at_one
+#print axioms bound_and_not_at_zero
+#print axioms bound_le_neg_at_zero
+#print axioms bound_le_absent_at_one
+#print axioms bound_or
+#print axioms bound_tt
+#print axioms bound_ff
 #print axioms lightTimer_invariant_zero
 #print axioms lightTimer_invariant_one
 #print axioms lightTimer_trans
