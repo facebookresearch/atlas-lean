@@ -3,7 +3,7 @@
 Populations under demographic and environmental randomness: branching processes and branching random walks, random switching and catastrophes, stochastic predator–prey and food-chain models, and simulation of individual-based models.
 
 - [Ancestral reproductive bias in branching processes](ancestral-reproductive-bias-in-branching-processes/README.md)
-- [Bet hedging in fluctuating environments](bet-hedging-in-fluctuating-environments/README.md)
+- [Bet hedging in fluctuating environments](../../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/bet-hedging-in-fluctuating-environments/README.md)
 - [Critical parameters of branching random walks](critical-parameters-of-branching-random-walks/README.md)
 - [Fast-migration reduction of stochastic metapopulation models](fast-migration-reduction-of-stochastic-metapopulation-models/README.md)
 - [Growth models under binomial catastrophes](growth-models-under-binomial-catastrophes/README.md)
