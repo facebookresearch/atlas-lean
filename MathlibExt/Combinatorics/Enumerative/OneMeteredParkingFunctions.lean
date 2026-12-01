@@ -18,6 +18,8 @@ import Mathlib.Tactic.LinearCombination
 This file proves the Lucas-type recursion `meteredParkingCount_one_recursion` for the number
 `meteredParkingCount 1 m n` of 1-metered `(m, n)`-parking functions, and the Binet formula
 `meteredParkingCount_one_binet` when `m ≤ n + 1` and `2 < n`.
+It also shows that for `1 ≤ m ≤ j < k ≤ n` in one-based numbering, the last car parks in
+spot `j` in as many 1-metered `(m, n)`-parking functions as it parks in spot `k`.
 
 In the 1-metered scheme a car parks in its preferred spot unless the previous car holds that spot;
 then it parks in the next spot, or fails if there is none. Counting the 1-metered parking functions
@@ -450,5 +452,29 @@ public theorem meteredParkingCount_one_three {n : ℕ} (hn : 2 ≤ n) :
   have hscaled : n * meteredParkingCount 1 2 n + n = n ^ 3 := by
     simpa only [Nat.mul_add, Nat.mul_one, pow_succ' n 2] using congrArg (n * ·) htwo
   omega
+
+/-- **Equal last-spot counts for 1-metered parking functions.** Let $1 \le m \le j < k \le n$
+and number the spots $1, \dots, n$. The number of $1$-metered $(m, n)$-parking functions whose
+last car parks in spot $j$ equals the number of those whose last car parks in spot $k$.
+
+Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
+Functions*, INTEGERS 25 (2025), Article A73, Lemma 2 (`integers-2025-A73-lem-2`). -/
+public theorem one_metered_last_spot_card_eq {m n j k : ℕ} (hm : 1 ≤ m) (hmj : m ≤ j)
+    (hjk : j < k) (hkn : k ≤ n) :
+    (Finset.univ.filter fun f : Fin m → Fin n => IsMeteredParkingFunction 1 f ∧
+        (meteredOutcome 1 n (List.ofFn fun i => (f i : ℕ))).getLast? = some (some (j - 1))).card =
+      (Finset.univ.filter fun f : Fin m → Fin n => IsMeteredParkingFunction 1 f ∧
+        (meteredOutcome 1 n (List.ofFn fun i => (f i : ℕ))).getLast? = some (some (k - 1))).card
+    := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
+  -- Each last-spot count equals the number of successful runs with one fewer car.
+  have hcard (q : ℕ) (hmq : m ≤ q) (hqn : q < n) :
+      (Finset.univ.filter fun f : Fin (m + 1) → Fin n => IsMeteredParkingFunction 1 f ∧
+        (meteredOutcome 1 n (List.ofFn fun i => (f i : ℕ))).getLast? = some (some q)).card =
+      meteredParkingCount 1 m n := by
+    simpa only [meteredParkingCount_one_binet.lastSpotCount, meteredParkingCount_one_binet.lastSpot,
+      Option.bind_id_eq_join, Option.join_eq_some_iff] using
+      meteredParkingCount_one_binet.lastSpotCount_succ_eq n m q hmq hqn
+  exact (hcard (j - 1) (by omega) (by omega)).trans (hcard (k - 1) (by omega) (by omega)).symm
 
 end MetaMathlibExt
