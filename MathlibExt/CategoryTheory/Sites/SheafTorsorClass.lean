@@ -19,7 +19,7 @@ extension class (`CategoryTheory.ShortComplex.ShortExact.extClass`) of the short
 `0 → M → E_P → R → 0` of `CategoryTheory.SheafTorsor.extensionSequence`.
 
 * `CategoryTheory.SheafTorsor.torsorClass_comp_mk₀`: for a map of torsors `P → P'` equivariant
-  along an endomorphism `α` of `M`, `[P] ∘ α = [P']`, that is `α_* [P] = [P']`;
+  along a map `α : M ⟶ M'` of coefficient sheaves, `[P] ∘ α = [P']`, that is `α_* [P] = [P']`;
 * `CategoryTheory.SheafTorsor.torsorClass_eq_of_hom`: isomorphic (indeed, any two related by a
   morphism) torsors have the same class;
 * `CategoryTheory.SheafTorsor.torsorClass_twist`: for an automorphism `s` of `M`, the twisted
@@ -45,14 +45,15 @@ namespace SheafTorsor
 
 section Map
 
-variable {T T' : SheafTorsor M} (α : M ⟶ M) (φ : T.P ⟶ T'.P)
+variable {M' : Sheaf J (ModuleCat.{max u v} R)} {T : SheafTorsor M} {T' : SheafTorsor M'}
+  (α : M ⟶ M') (φ : T.P ⟶ T'.P)
   (hφ : ∀ (U : Cᵒᵖ) (p : T.P.obj.obj U) (m : M.obj.obj U),
     φ.hom.app U (T.act U p m) = T'.act U (φ.hom.app U p) ((α.hom.app U).hom m))
 
 /-- On `M(U) × R[P(U)]`, the map `(m, g) ↦ (α m, φ_* g)` attached to a map of torsors `φ`
-equivariant along `α`. -/
+equivariant along a map `α : M ⟶ M'` of coefficient sheaves. -/
 noncomputable def extensionMapAux (U : Cᵒᵖ) :
-    (M.obj.obj U × (T.P.obj.obj U →₀ R)) →ₗ[R] (M.obj.obj U × (T'.P.obj.obj U →₀ R)) :=
+    (M.obj.obj U × (T.P.obj.obj U →₀ R)) →ₗ[R] (M'.obj.obj U × (T'.P.obj.obj U →₀ R)) :=
   (α.hom.app U).hom.prodMap (Finsupp.lmapDomain R R (φ.hom.app U))
 
 include hφ in
@@ -111,7 +112,7 @@ noncomputable def extensionSequenceMap : T.extensionSequence ⟶ T'.extensionSeq
   τ₃ := 𝟙 _
   comm₁₂ := by
     have hnat : (sheafifyIso (J := J) (M := M)).inv ≫ (presheafToSheaf J _).map α.hom =
-        α ≫ sheafifyIso.inv := by
+        α ≫ (sheafifyIso (J := J) (M := M')).inv := by
       rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
       exact (sheafificationAdjunction J (ModuleCat.{max u v} R)).counit.naturality α
     change α ≫ sheafifyIso.inv ≫ (presheafToSheaf J _).map T'.extensionPresheafι =
@@ -140,9 +141,10 @@ noncomputable def torsorClass (T : SheafTorsor M) :
     Abelian.Ext.{t} ((constantSheaf J (ModuleCat.{max u v} R)).obj (ModuleCat.of R R)) M 1 :=
   T.extensionSequence_shortExact.extClass
 
-/-- For a map of torsors `φ : P ⟶ P'` equivariant along an endomorphism `α` of `M`, the class of
-`P'` is `α_*` of the class of `P`. -/
-theorem torsorClass_comp_mk₀ {T T' : SheafTorsor M} (α : M ⟶ M) (φ : T.P ⟶ T'.P)
+/-- For a map of torsors `φ : P ⟶ P'` equivariant along a map `α : M ⟶ M'` of coefficient
+sheaves, the class of `P'` is `α_*` of the class of `P`. -/
+theorem torsorClass_comp_mk₀ {M' : Sheaf J (ModuleCat.{max u v} R)} {T : SheafTorsor M}
+    {T' : SheafTorsor M'} (α : M ⟶ M') (φ : T.P ⟶ T'.P)
     (hφ : ∀ (U : Cᵒᵖ) (p : T.P.obj.obj U) (m : M.obj.obj U),
       φ.hom.app U (T.act U p m) = T'.act U (φ.hom.app U p) ((α.hom.app U).hom m)) :
     T.torsorClass.comp (Abelian.Ext.mk₀ α) (zero_add 1) = T'.torsorClass := by
