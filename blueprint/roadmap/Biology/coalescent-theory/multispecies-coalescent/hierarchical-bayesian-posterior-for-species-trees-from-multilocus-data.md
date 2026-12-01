@@ -8,7 +8,7 @@ prior. The hierarchical model draws $S$ from a prior density $P(S)$, then the ge
 given $S$ with the
 [multispecies coalescent density](gene-tree-density-under-the-multispecies-coalescent-with-branch-population-functions.md)
 $P(g_i \mid S)$, then the alignments independently given the gene trees with the
-[Felsenstein likelihood](../../phylogenetics/felsenstein-s-pruning-algorithm/likelihood.md)
+[Felsenstein likelihood](../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
 $P(d_i \mid g_i)$ of alignment $i$ under a substitution model (the product of its site likelihoods).
 The joint posterior then has the unnormalized kernel
 
@@ -41,7 +41,7 @@ population size, extant or ancestral, has the same prior.
 ## Depends on
 
 - [Gene tree density under the multispecies coalescent with branch population functions](gene-tree-density-under-the-multispecies-coalescent-with-branch-population-functions.md)
-- [Site likelihood of a phylogenetic tree](../../phylogenetics/felsenstein-s-pruning-algorithm/likelihood.md)
+- [Site likelihood of a phylogenetic tree](../../phylogenetics/likelihood-and-parsimony/felsenstein-s-pruning-algorithm/likelihood.md)
 
 ## Expansion
 

@@ -24,6 +24,9 @@ public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitMask
 public import MathlibExt.Combinatorics.Words.RegularSequence
 public import MathlibExt.Combinatorics.Words.RightSpecialFactors
 public import MathlibExt.Combinatorics.Words.ThueMorseQuarto
+public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitFormula
+public import MathlibExt.Combinatorics.Words.MetaAutomaticTwoDFAO
+public import MathlibExt.Combinatorics.Words.ThueMorseQuartoFactors
 
 namespace MetaMathlibExt
 
@@ -125,37 +128,7 @@ public theorem_wanted metaAutomaticTwo_affine (s : ℕ → Bool × Bool)
     ∃ δ : Fin 4 → Fin 4 → Fin 4, ∃ τ : Fin 4 → Bool, ∀ n,
       metaAutomaticTwo n = τ ((Nat.digits 4 n).reverse.foldl (fun q d => δ q (Fin.ofNat 4 d)) 0)
 
-/-- **A four-state automaton computing $\mathcal{M}_2$.** Let
-$\delta : \{0, 1, 2, 3\} \times \{0, 1, 2, 3\} \to \{0, 1, 2, 3\}$ be the map for which the word
-$\delta(q, 0)\,\delta(q, 1)\,\delta(q, 2)\,\delta(q, 3)$ is $0132$ for $q = 0$, $2310$ for $q = 1$,
-$3201$ for $q = 2$ and $1023$ for $q = 3$. For every natural number $n$, the meta-automatic
-sequence $\mathcal{M}_2$, read as taking values in $\{0, 1\}$, satisfies
-$\mathcal{M}_2(n) = q \bmod 2$, where $q$ is the state reached from the state $0$ by reading the
-base-$4$ digits of $n$ with $\delta$, most significant digit first (for $n = 0$ no digit is read,
-so $q = 0$).
 
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 22 (`jis-2026-26.4.1-thm-22`). -/
-public theorem_wanted metaAutomaticTwo_dfao (n : ℕ) :
-    metaAutomaticTwo n = decide (((Nat.digits 4 n).reverse.foldl
-      (fun q d => ([[0, 1, 3, 2], [2, 3, 1, 0], [3, 2, 0, 1], [1, 0, 2, 3]].getD q []).getD d 0)
-      0) % 2 = 1)
-
-/-- **Digit formula for $\mathcal{M}_2$.** For a natural number $n$ and $k \ge 0$, let
-$d_k = \lfloor n / 4^k \rfloor \bmod 4$ be the $k$-th base-$4$ digit of $n$, and write
-$d_k = 2 j_k + i_k$ with $i_k, j_k \in \{0, 1\}$. Let $c_k = i_k + j_k$ if $k \equiv 0 \pmod 3$,
-$c_k = j_k$ if $k \equiv 1 \pmod 3$, and $c_k = i_k$ if $k \equiv 2 \pmod 3$. Then the
-meta-automatic sequence $\mathcal{M}_2$, read as taking values in $\{0, 1\}$, satisfies
-$\mathcal{M}_2(n) = (c_0 + c_1 + \cdots + c_n) \bmod 2$.
-
-The digits $d_k$ with $k > n$ vanish, so the sum runs over all base-$4$ digits of $n$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Theorem 25 (`jis-2026-26.4.1-thm-25`). -/
-public theorem_wanted metaAutomaticTwo_digit_formula (n : ℕ) :
-    metaAutomaticTwo n = decide ((∑ k ∈ Finset.range (n + 1),
-      (if k % 3 = 0 then n / 4 ^ k % 4 % 2 + n / 4 ^ k % 4 / 2
-        else if k % 3 = 1 then n / 4 ^ k % 4 / 2 else n / 4 ^ k % 4 % 2)) % 2 = 1)
 
 /-- **Right-special factor counts of automatic sequences are regular.** Let $k$ be a natural
 number and $a$ an infinite binary word that is $k$-automatic, and for each $n$ let
@@ -175,16 +148,6 @@ public theorem_wanted rightSpecial_count_regular (k : ℕ) (a : ℕ → Bool)
       ∀ C : ℕ, (∀ n, (rightSpecialFactors a n).ncard ≤ C) →
         IsKAutomaticSequence k (fun n => Fin.ofNat (C + 1) (rightSpecialFactors a n).ncard)
 
-/-- **Factor complexity of the Thue–Morse Quarto word versus Thue–Morse.** Let $\mathcal{Q}$ be
-the Thue–Morse Quarto sequence and $t$ the Thue–Morse sequence, with factor complexities
-$p_{\mathcal{Q}}$ and $p_t$. For every natural number $n$, let $J_n$ be the set of length-$n$
-factors of $\mathcal{Q}$ that are not factors of $t$. Then $p_{\mathcal{Q}}(n) = p_t(n) + |J_n|$.
-
-Source: John M. Campbell and Benoît Cloitre, *Meta-Automatic Sequences*, Journal of
-Integer Sequences 29 (2026), Article 26.4.1, Proposition 30 (`jis-2026-26.4.1-prop-30`). -/
-public theorem_wanted thueMorseQuarto_complexity_eq (n : ℕ) :
-    wordFactorComplexity thueMorseQuarto n = wordFactorComplexity thueMorse n +
-      (InfiniteWord.factorSet thueMorseQuarto n \ InfiniteWord.factorSet thueMorse n).ncard
 
 /-- **Factor complexity of the Thue–Morse Quarto word at powers of two.** Let $\mathcal{Q}$ be
 the Thue–Morse Quarto sequence and $t$ the Thue–Morse sequence, with factor complexities
