@@ -17,3 +17,4 @@ Laws with densities, with their moments and tails: beta, gamma, exponential, chi
 - [Multivariate normal distribution](multivariate-normal-distribution/README.md)
 - [Poisson–Gamma duality](poisson-gamma-duality/README.md)
 - [Weibull distribution](weibull-distribution/README.md)
+- [Truncation selection on Gaussian scores](truncation-selection-on-gaussian-scores/README.md)

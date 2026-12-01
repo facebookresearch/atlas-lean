@@ -18,6 +18,7 @@
 - [Four-gamete condition for binary characters](four-gametes.md)
 - [Split of a binary character](char-split.md)
 - [The four-gamete test](compatible-iff-not-four-gametes.md)
+- [Split decomposition](split-decomposition/README.md)
 
 ## Splits of unrooted binary trees
 

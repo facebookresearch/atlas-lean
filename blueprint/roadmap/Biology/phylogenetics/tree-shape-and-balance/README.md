@@ -14,3 +14,4 @@ Shape statistics of rooted trees: balance indices and their metaconcepts, extrem
 - [Multi-type ERM and Yule trees](multi-type-erm-and-yule-trees/README.md)
 - [Protracted speciation](protracted-speciation/README.md)
 - [Sampled trees of epidemics with age-dependent removal](sampled-trees-of-epidemics-with-age-dependent-removal/README.md)
+- [Cherries in random phylogenetic trees](cherries-in-random-phylogenetic-trees/README.md)

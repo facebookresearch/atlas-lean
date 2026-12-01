@@ -24,7 +24,7 @@ with threshold $T_{\mathrm{offspring}} = \Phi^{-1}(1 - K_{\mathrm{offspring}})$ 
 - [Prevalence of the threshold model](../prevalence.md): $K = 1 - \Phi(T)$
 - [Standard normal density at the threshold](../threshold-density.md): $\varphi(T)$
 - [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md): conditioning the joint law on $\mathrm{PRS}_o$
-- [Response to truncation selection on a Gaussian score](../../../../Probability/not-yet-classified/part-06/gaussian-selection/conditional-mean-shift-standardized-uppe.md): the Pearson–Aitken update for an affected relative
+- [Response to truncation selection on a Gaussian score](../../../../Probability/distributions/continuous/truncation-selection-on-gaussian-scores/conditional-mean-shift-standardized-uppe.md): the Pearson–Aitken update for an affected relative
 - [Standard normal CDF](../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md): $\Phi$ in the predicted risk
 
 ## Expansion

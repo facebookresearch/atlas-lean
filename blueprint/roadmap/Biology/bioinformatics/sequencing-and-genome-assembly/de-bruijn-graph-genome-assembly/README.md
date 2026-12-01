@@ -10,3 +10,4 @@
 - [The (k-1)-mer walk of a string spells the string](spell-kmers.md)
 - [Every Eulerian trail spells a string with the same k-mer multiset](kmers-spell-perm.md)
 - [Repeat-limited versus coverage-limited threshold for shotgun assembly](repeat-limited-vs-coverage-limited-threshold-for-optimal-shotgun-assem.md)
+- [Strings with the same q-gram composition](qgram/README.md)
