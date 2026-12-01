@@ -8,3 +8,8 @@ Enzyme mechanisms and their reduced rate laws: the Michaelis–Menten mechanism 
 - [Goldbeter–Koshland ultrasensitivity](goldbeter-koshland-ultrasensitivity/README.md)
 
 - [Quasi-steady-state binding in cell-free gene expression](quasi-steady-state-binding-in-cell-free-gene-expression/README.md)
+- [Identifiability of ERK phosphorylation kinetics](identifiability-of-erk-phosphorylation-kinetics/README.md)
+- [Futile cycles and processive phosphorylation](futile-cycles-and-processive-phosphorylation/README.md)
+- [Selkov glycolytic oscillator](selkov-glycolytic-oscillator/README.md)
+- [Speed-coefficient model reduction](speed-coefficient-model-reduction/README.md)
+- [Steady states of post-translational modification systems](steady-states-of-post-translational-modification-systems/README.md)

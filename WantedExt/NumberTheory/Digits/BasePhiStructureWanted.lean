@@ -12,7 +12,9 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Data.List.Destutter
 public import Mathlib.Data.Nat.Fib.Zeckendorf
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
+public import MathlibExt.NumberTheory.Digits.BasePhiLucasFib
 public import WantedExt.NumberTheory.Digits.BasePhiRepresentationsWanted
+public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
 
 /-!
 # The structure of base phi expansions
@@ -39,94 +41,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Base phi expansion.** Let $\varphi$ be the golden ratio. A finite set $S$ of integers, read as
-the positions of the digits $1$ of a finite expansion with digits $0$ and $1$, is a base phi
-expansion of the natural number $N$ when it is a Bergman expansion (no two digits $1$ are
-adjacent: $i \in S$ implies $i + 1 \notin S$) and its value $\sum_{i \in S} \varphi^i$ equals $N$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 1 (definition of `β(N)`). -/
-def IsBasePhiExpansion (N : ℕ) (S : Finset ℤ) : Prop :=
-  IsBergmanExpansion S ∧ basePhiValue S = N
-
-/-- **Base phi expansion of zero.** The empty set of positions, the expansion with no digit $1$, is
-a base phi expansion of $0$: it has no two adjacent digits $1$, and its value, the empty sum, is
-equal to $0$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 1. -/
-theorem isBasePhiExpansion_zero : IsBasePhiExpansion 0 ∅ := by
-  refine ⟨fun i hi => by simp at hi, ?_⟩
-  simp [basePhiValue]
-
-/-- **Base phi expansion of one.** The set $\{0\}$, read as the positions of the digits $1$, is a
-base phi expansion of $1$: the expansion with a single digit $1$ at position $0$ has no two
-adjacent digits $1$, and its value $\varphi^0$ equals $1$, where $\varphi$ is the golden ratio.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Table 1. -/
-theorem isBasePhiExpansion_one : IsBasePhiExpansion 1 {0} := by
-  refine ⟨fun i hi => by simp at hi ⊢; omega, ?_⟩
-  simp [basePhiValue]
-
-/-- **Digit block of an expansion.** Let $S$ be a finite set of integers, read as the positions of
-the digits $1$ of an expansion with digits $d_i$, so $d_i = 1$ if $i \in S$ and $d_i = 0$
-otherwise. For an integer $k$ and a finite word $w = w_0 w_1 \cdots w_{m-1}$ over the natural
-numbers, $w$ occurs as a digit block of $S$ at position $k$ when the digits
-$d_k d_{k-1} \cdots d_{k-m+1}$, read from the highest position down, are the letters of $w$: for
-every $i < m$, $d_{k-i} = 1$ holds exactly when $w_i = 1$. A letter $1$ stands for the digit $1$
-and any other letter for the digit $0$; the empty word occurs at every position.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Sections 6 and 7 (digit blocks `d_{m-1} ⋯ d_0` and
-`d_{-1} ⋯ d_{-m}`). -/
-def HasDigitBlock (S : Finset ℤ) : ℤ → List ℕ → Prop
-  | _, [] => True
-  | k, b :: w => (k ∈ S ↔ b = 1) ∧ HasDigitBlock S (k - 1) w
-
-/-- **The empty digit block occurs everywhere.** For every finite set $S$ of integers, read as the
-positions of the digits $1$ of an expansion, and every integer $k$, the empty word occurs as a
-digit block of $S$ at position $k$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 6. -/
-theorem hasDigitBlock_nil (S : Finset ℤ) (k : ℤ) : HasDigitBlock S k [] := trivial
-
-/-- **Peeling off the leading letter of a digit block.** Let $S$ be a finite set of integers, read
-as the positions of the digits $1$ of an expansion. For every integer $k$, every natural number
-$b$ and every finite word $w$ over the natural numbers, the word $bw$ (the letter $b$ followed by
-$w$) occurs as a digit block of $S$ at position $k$ if and only if both $k \in S$ holds exactly
-when $b = 1$, and $w$ occurs as a digit block of $S$ at position $k - 1$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 6. -/
-theorem hasDigitBlock_cons (S : Finset ℤ) (k : ℤ) (b : ℕ) (w : List ℕ) :
-    HasDigitBlock S k (b :: w) ↔ (k ∈ S ↔ b = 1) ∧ HasDigitBlock S (k - 1) w :=
-  Iff.rfl
-
-/-- **Occurrence set of a digit block.** For an integer $k$ and a word $w = w_1 w_2 \cdots w_\ell$
-of natural numbers, the occurrence set of $w$ at position $k$ is the set of natural numbers $N$
-that have a base phi expansion $S$ (the set of positions of its digits $1$) whose digits
-$d_k d_{k-1} \cdots d_{k-\ell+1}$ spell $w$: for each $j = 1, \dots, \ell$, the position
-$k - j + 1$ lies in $S$ if and only if $w_j = 1$.
-
-The paper's $R_w$, the set of $N$ whose expansion has the end block $w$ at positions
-$\ell - 1, \dots, 0$, is the case $k = \ell - 1$, and $R_{\cdot w}$, the set of $N$ whose digits at
-positions $-1, \dots, -\ell$ spell $w$, is the case $k = -1$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Sections 6 and 7 (occurrence sequences `R_w`). -/
-def basePhiOccurrences (k : ℤ) (w : List ℕ) : Set ℕ :=
-  {N | ∃ S, IsBasePhiExpansion N S ∧ HasDigitBlock S k w}
-
-/-- **A base phi expansion of 1 ends in the digit 1.** The number $1$ lies in the occurrence
-set of the one-letter digit block $1$ placed at position $0$ (the paper's $R_1$): some base phi
-expansion of $1$ has the digit $1$ at position $0$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 6. -/
-theorem one_mem_basePhiOccurrences_one : 1 ∈ basePhiOccurrences 0 [1] :=
-  ⟨{0}, isBasePhiExpansion_one, by simp [HasDigitBlock]⟩
 
 /-- **Generalized Beatty sequence.** Let $\varphi$ be the golden ratio. For integers $p, q, r$, the
 generalized Beatty sequence $V(p, q, r)$ is the integer sequence defined for every natural number
@@ -287,32 +201,6 @@ public theorem_wanted basePhi_no_end_block_one_zeros_one (m : ℕ) (hm : 2 ≤ m
     (S : Finset ℤ) (hS : IsBasePhiExpansion N S) :
     ¬ HasDigitBlock S (2 * m + 1) (1 :: List.replicate (2 * m) 0 ++ [1])
 
-/-- **End blocks $u1 \cdot 0$ and $u0 \cdot 0$ of consecutive numbers.** Let $u$ be a nonempty
-word of length $m - 1$, read as the digits $d_{m-1} \cdots d_1$ (a letter $1$ is a digit $1$,
-any other letter a digit $0$), such that the word $u1$ has no two adjacent letters $1$. Then
-for every $N \ge 1$, some base phi expansion of $N$ has digits
-$d_{m-1} \cdots d_1 d_0 \cdot d_{-1} = u1 \cdot 0$ if and only if some base phi expansion of
-$N - 1$ has digits $d_{m-1} \cdots d_1 d_0 \cdot d_{-1} = u0 \cdot 0$.
-
-The hypothesis that $u1$ has no $11$ is the paper's implicit standing assumption on digit blocks:
-for $u = 1$ the block $11 \cdot 0$ never occurs, while $10 \cdot 0$ occurs in the expansion
-$10 \cdot 01$ of $2$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 7 (`integers-2024-A24-lem-7`). -/
-public theorem_wanted basePhi_end_block_one_iff_pred (u : List ℕ) (hu : u ≠ [])
-    (hz : List.IsChain (fun a b => ¬ (a = 1 ∧ b = 1)) (u ++ [1])) (N : ℕ) (hN : 1 ≤ N) :
-    N ∈ basePhiOccurrences u.length (u ++ [1, 0]) ↔
-      N - 1 ∈ basePhiOccurrences u.length (u ++ [0, 0])
-
-/-- **Lucas numbers from Fibonacci numbers.** For every natural number $n$,
-$F_n + 3F_{n+1} = L_{n+2}$, where $F_j$ is the $j$-th Fibonacci number ($F_0 = 0$, $F_1 = 1$) and
-$L_j$ is the $j$-th Lucas number ($L_0 = 2$, $L_1 = 1$).
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 9 (`integers-2024-A24-lem-9`). -/
-public theorem_wanted fib_add_three_mul_fib_succ_eq_lucasNumber (n : ℕ) :
-    Nat.fib n + 3 * Nat.fib (n + 1) = lucasNumber (n + 2)
 
 /-- **Border words and codes of Lucas numbers.** Let $n \ge 1$, and write $F_k$ for the Fibonacci
 numbers and $L_k$ for the Lucas numbers. Let $S_1, S_2, S_3, S_4$ be base phi expansions (sets
@@ -923,23 +811,6 @@ public theorem_wanted xi_canonical_splitting_coding :
         ((List.flatMap (fun c : Char => if c = 'a' then ['a', 'a', 'b'] else ['a', 'b']))^[n]
           ['b']).flatMap (fun c : Char => if c = 'a' then [5, 4] else [3, 4])
 
-/-- **Trident splitting at an even Lucas number.** Let $n \ge 1$ and let $L_{2n}$ be the $2n$-th
-Lucas number. If $S_1$, $S_2$ and $S_3$ are base phi expansions of $L_{2n} - 1$, $L_{2n}$ and
-$L_{2n} + 1$ respectively, each given as the set of positions of its digits $1$, then the
-negative positions $i < 0$ of $S_1$, of $S_2$ and of $S_3$ are the same.
-
-In the paper's terms, the last number $L_{2n} - 1$ of the Lucas interval $\Lambda_{2n-1}$ and the
-first two numbers $L_{2n}$, $L_{2n} + 1$ of $\Lambda_{2n}$ form a trident: three consecutive
-numbers $N$, $N + 1$, $N + 2$ with $\beta^-(N) = \beta^-(N+1) = \beta^-(N+2)$, where $\beta^-$ is
-the negative part of the base phi expansion.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 8 (`integers-2024-A24-lem-8`). -/
-public theorem_wanted basePhi_trident_splitting (n : ℕ) (hn : 1 ≤ n) (S₁ S₂ S₃ : Finset ℤ)
-    (h₁ : IsBasePhiExpansion (lucasNumber (2 * n) - 1) S₁)
-    (h₂ : IsBasePhiExpansion (lucasNumber (2 * n)) S₂)
-    (h₃ : IsBasePhiExpansion (lucasNumber (2 * n) + 1) S₃) :
-    S₁.filter (· < 0) = S₂.filter (· < 0) ∧ S₂.filter (· < 0) = S₃.filter (· < 0)
 
 /-- **The codes of the negative parts follow the golden rotation.** Let $n \ge 1$, write $\varphi$
 for the golden ratio, $F_k$ for the Fibonacci numbers and $L_k$ for the Lucas numbers, and let

@@ -48,7 +48,7 @@ Double the outer disc along its boundary, with the second half oppositely orient
 ## Proof depends on
 
 - [The orientable polygon relation](../classification-of-surfaces/orientable-rel.md) for the genus-two character calculation.
-- [Fundamental group of the circle](../../algebraic-topology/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md) for the seam detected in an annulus.
+- [Fundamental group of the circle](../../algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md) for the seam detected in an annulus.
 
 ## Sources
 
