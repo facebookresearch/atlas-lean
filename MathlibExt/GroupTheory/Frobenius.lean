@@ -46,6 +46,7 @@ public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.Group.Subgroup.Ker
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.GroupTheory.Complement
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Algebra.Group.Pi.Lemmas
@@ -613,11 +614,77 @@ def IsFrobeniusGroup {G : Type*} [Group G] (F H : Subgroup G) : Prop :=
     (∀ g : G, g ∉ H → H ⊓ H.map (MulAut.conj g).toMonoidHom = ⊥) ∧
     ∀ x : G, (x ∈ F ∧ x ≠ 1) ↔ ∀ g : G, x ∉ H.map (MulAut.conj g).toMonoidHom
 
+/-- **Frobenius groups from unique kernel conjugators.** Let `F` be a nontrivial normal subgroup
+with nontrivial complement `H`. If each element outside `F` can be conjugated into `H` by a unique
+element of `F`, then `F` and `H` are the kernel and complement of a Frobenius group. -/
+theorem IsFrobeniusGroup.of_unique_kernel_conjugator {G : Type*} [Group G] {F H : Subgroup G}
+    (hF : F.Normal) (hFH : F.IsComplement' H) (hF₀ : F ≠ ⊥) (hH₀ : H ≠ ⊥)
+    (huniq : ∀ x ∉ F, ∃! f : F, (f : G)⁻¹ * x * f ∈ H) : IsFrobeniusGroup F H := by
+  have hinf : F ⊓ H = ⊥ := hFH.disjoint.eq_bot
+  have eq_one {x : G} (hxF : x ∈ F) (hxH : x ∈ H) : x = 1 := by
+    have hx : x ∈ F ⊓ H := ⟨hxF, hxH⟩
+    rwa [hinf, Subgroup.mem_bot] at hx
+  refine ⟨hF, hinf, hFH.sup_eq_top, hF₀, hH₀, ?_, ?_⟩
+  · intro g hg
+    refine le_antisymm (fun x hx => ?_) bot_le
+    apply Subgroup.mem_bot.mpr
+    by_contra hx₁
+    obtain ⟨y, hy, he⟩ := Subgroup.mem_map.mp hx.2
+    change g * y * g⁻¹ = x at he
+    obtain ⟨⟨f, k⟩, hfk, -⟩ := (Subgroup.isComplement'_def.mp hFH).existsUnique g
+    change (f : G) * k = g at hfk
+    have hfx : (f : G)⁻¹ * x * f ∈ H := by
+      rw [← he, ← hfk, mul_inv_rev]
+      have h : (f : G)⁻¹ * ((f : G) * k * y * ((k : G)⁻¹ * (f : G)⁻¹)) * f =
+          (k : G) * y * (k : G)⁻¹ := by group
+      rw [h]
+      exact H.mul_mem (H.mul_mem k.property hy) (H.inv_mem k.property)
+    obtain ⟨f₀, _, hf₀⟩ := huniq x (fun hxF => hx₁ (eq_one hxF hx.1))
+    have h1 : (1 : F) = f₀ := hf₀ 1 (by simpa using hx.1)
+    have hff : f = 1 := (hf₀ f hfx).trans h1.symm
+    exact hg (by rw [← hfk, hff]; simp)
+  · intro x
+    constructor
+    · rintro ⟨hx, hx₁⟩ g h
+      obtain ⟨y, hy, he⟩ := Subgroup.mem_map.mp h
+      change g * y * g⁻¹ = x at he
+      have hyF : y ∈ F := by
+        have he' : g⁻¹ * x * (g⁻¹)⁻¹ = y := by
+          rw [← he]
+          group
+        exact he' ▸ hF.conj_mem x hx g⁻¹
+      exact hx₁ (by simpa [eq_one hyF hy] using he.symm)
+    · intro hx
+      refine ⟨?_, ?_⟩
+      · by_contra h
+        obtain ⟨f, hf, -⟩ := huniq x h
+        apply hx f
+        refine ⟨(f : G)⁻¹ * x * f, hf, ?_⟩
+        change (f : G) * ((f : G)⁻¹ * x * f) * (f : G)⁻¹ = x
+        group
+      · rintro rfl
+        exact hx 1 (Subgroup.one_mem _)
+
 end MathlibExt.GroupTheory.FrobeniusGroupShared
+
+namespace Int
+
+/-- **Multiplicative shift difference.** For a group-valued sequence on the integers,
+multiply it pointwise by the inverse of its translate by `n`. -/
+def mulShiftDifference {C : Type*} [Group C] (n : ℤ) (u : ℤ → C) : ℤ → C :=
+  u * (fun i => u (i - n))⁻¹
+
+/-- **Value of the multiplicative shift difference.** At index `i`, multiply the value of the
+sequence at `i` by the inverse of its value at `i - n`, in that order. -/
+theorem mulShiftDifference_apply {C : Type*} [Group C] (n : ℤ) (u : ℤ → C) (i : ℤ) :
+    mulShiftDifference n u i = u i * (u (i - n))⁻¹ := rfl
+
+end Int
 
 namespace MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53Wanted
 
 open SemidirectProduct
+open scoped Pointwise
 open MathlibExt.GroupTheory.FrobeniusGroupShared (IsFrobeniusGroup)
 
 /-- Kourovka 6.53 (V. P. Shunkov), first answer: every group embeds into the kernel of some
@@ -669,10 +736,11 @@ private def shift : Multiplicative ℤ →* MulAut (leftBounded C) where
     exact congrArg f.val (by omega)
 
 private def difference (n : ℤ) (u : leftBounded C) : leftBounded C :=
-  u * (shift (Multiplicative.ofAdd n) u)⁻¹
+  ⟨Int.mulShiftDifference n u.val, (u * (shift (Multiplicative.ofAdd n) u)⁻¹).property⟩
 
 private lemma difference_apply (n : ℤ) (u : leftBounded C) (i : ℤ) :
-    (difference n u).val i = u.val i * (u.val (i - n))⁻¹ := rfl
+    (difference n u).val i = u.val i * (u.val (i - n))⁻¹ :=
+  Int.mulShiftDifference_apply n u.val i
 
 -- Set the solution to 1 below m and work forward by steps of n.
 private def solveDifference (f : ℤ → C) (m n : ℤ) (hn : 0 < n) (i : ℤ) : C :=
@@ -759,75 +827,41 @@ private lemma shift_frobenius [Nontrivial C] :
       exact left_inr n
     · intro h
       exact ⟨g.right, SemidirectProduct.ext h.symm (right_inr g.right)⟩
-  have conj_right (g : ShiftGroup C) (n : Multiplicative ℤ) :
-      (MulAut.conj g (inr n : ShiftGroup C)).right = n := by
-    simp [MulAut.conj_apply, mul_comm]
-  have hd (n : Multiplicative ℤ) (hn : n ≠ 1) :
-      Function.Bijective (difference (C := C) n.toAdd) :=
-    difference_bijective (fun e => hn (Multiplicative.toAdd.injective e))
-  let : Nontrivial (leftBounded C) := (delta_injective (C := C) 0).nontrivial
-  refine ⟨MonoidHom.normal_ker _, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · refine le_antisymm (fun g hg => ?_) bot_le
-    exact Subgroup.mem_bot.mpr (SemidirectProduct.ext ((hH g).mp hg.2) ((hF g).mp hg.1))
-  · apply top_unique
-    intro g _
-    rw [← inl_left_mul_inr_right g]
-    refine (F ⊔ H).mul_mem ?_ ?_
-    · exact (show F ≤ F ⊔ H from le_sup_left) ((hF _).mpr (right_inl g.left))
-    · exact (show H ≤ F ⊔ H from le_sup_right) ⟨g.right, rfl⟩
-  · obtain ⟨u, hu⟩ := exists_ne (1 : leftBounded C)
-    intro he
-    change F = ⊥ at he
-    have hmem : (inl u : ShiftGroup C) ∈ F := (hF _).mpr (right_inl u)
-    rw [he, Subgroup.mem_bot] at hmem
-    exact hu (by simpa using congrArg SemidirectProduct.left hmem)
-  · intro he
-    change H = ⊥ at he
+  let f (u : leftBounded C) : F := ⟨inl u, (hF _).mpr (right_inl u)⟩
+  have hf (x : F) : f x.val.left = x := by
+    apply Subtype.ext
+    exact SemidirectProduct.ext (left_inl _) ((right_inl _).trans ((hF _).mp x.property).symm)
+  apply IsFrobeniusGroup.of_unique_kernel_conjugator (MonoidHom.normal_ker _)
+  · apply Subgroup.isComplement'_of_disjoint_and_mul_eq_univ
+    · refine disjoint_iff_inf_le.mpr fun g hg => ?_
+      exact Subgroup.mem_bot.mpr (SemidirectProduct.ext ((hH g).mp hg.2) ((hF g).mp hg.1))
+    · apply Set.eq_univ_of_forall
+      intro g
+      exact Set.mem_mul.mpr ⟨inl g.left, (f g.left).property, inr g.right,
+        ⟨g.right, rfl⟩, inl_left_mul_inr_right g⟩
+  · let : Nontrivial (leftBounded C) := (delta_injective (C := C) 0).nontrivial
+    rw [Subgroup.ne_bot_iff_exists_ne_one]
+    obtain ⟨u, hu⟩ := exists_ne (1 : leftBounded C)
+    exact ⟨f u, fun h => hu (congrArg (fun x : F => x.val.left) h)⟩
+  · rw [Subgroup.ne_bot_iff_exists_ne_one]
     let z := Multiplicative.ofAdd (1 : ℤ)
-    have hmem : (inr z : ShiftGroup C) ∈ H := ⟨z, rfl⟩
-    rw [he, Subgroup.mem_bot] at hmem
-    have hz : z = 1 := by simpa using congrArg SemidirectProduct.right hmem
-    exact (by decide : z ≠ 1) hz
-  · intro g hg
-    refine le_antisymm (fun x hx => ?_) bot_le
-    obtain ⟨n, h⟩ := Subgroup.mem_map.mp hx.2
-    obtain ⟨z, rfl⟩ := h.1
-    have he : (inr z : ShiftGroup C) = x :=
-      SemidirectProduct.ext ((hH x).mp hx.1).symm
-        ((conj_right g z).symm.trans (congrArg SemidirectProduct.right h.2))
-    by_cases hz : z = 1
-    · exact Subgroup.mem_bot.mpr (he.symm.trans (hz ▸ map_one inr))
-    · have hc : g * inr z = inr z * g := by
-        have hh := congrArg (· * g) (h.2.trans he.symm)
-        simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_assoc,
-          inv_mul_cancel, mul_one] using hh
-      have hl : g.left = shift z g.left := by
-        simpa only [mul_left, left_inr, right_inr, map_one, mul_one, one_mul]
-          using congrArg SemidirectProduct.left hc
-      have hu : difference z.toAdd g.left = difference z.toAdd 1 := by
-        change g.left * (shift z g.left)⁻¹ = 1 * (shift z 1)⁻¹
-        simp only [← hl, mul_inv_cancel, map_one, inv_one, mul_one]
-      exact (hg ((hH g).mpr ((hd z hz).1 hu))).elim
-  · intro x
-    constructor
-    · rintro ⟨hx, hne⟩ g hmem
-      obtain ⟨_, ⟨z, rfl⟩, h⟩ := Subgroup.mem_map.mp hmem
-      have hz : z = 1 := (conj_right g z).symm.trans
-        ((congrArg SemidirectProduct.right h).trans ((hF x).mp hx))
-      exact hne (by simpa [hz] using h.symm)
-    · intro hx
-      refine ⟨(hF x).mpr ?_, ?_⟩
-      · by_contra hn
-        obtain ⟨u, hu⟩ := (hd x.right hn).2 x.left
-        apply hx (inl u)
-        refine ⟨inr x.right, ⟨x.right, rfl⟩, ?_⟩
-        change MulAut.conj (inl u : ShiftGroup C) (inr x.right) = x
-        apply SemidirectProduct.ext _ (conj_right _ _)
-        change u * (shift x.right u)⁻¹ = x.left at hu
-        simpa only [MulAut.conj_apply, ← map_inv, mul_left, mul_right, left_inl, left_inr,
-          right_inl, right_inr, map_one, mul_one, one_mul] using hu
-      · rintro rfl
-        exact hx 1 (Subgroup.one_mem _)
+    refine ⟨⟨inr z, ⟨z, rfl⟩⟩, fun h => ?_⟩
+    exact (by decide : z ≠ 1) (by simpa using congrArg (fun x : H => x.val.right) h)
+  · intro x hx
+    have hne : x.right.toAdd ≠ 0 := fun h => hx ((hF _).mpr (Multiplicative.toAdd.injective h))
+    have hd := difference_bijective (C := C) hne
+    obtain ⟨u, hu⟩ := hd.2 x.left
+    have hiff (v : leftBounded C) :
+        (f v : ShiftGroup C)⁻¹ * x * (f v : ShiftGroup C) ∈ H ↔
+          difference x.right.toAdd v = x.left := by
+      change (inl v : ShiftGroup C)⁻¹ * x * inl v ∈ H ↔ difference x.right.toAdd v = x.left
+      change _ ↔ v * (shift x.right v)⁻¹ = x.left
+      rw [hH, ← map_inv, mul_left, mul_left, mul_right, left_inl, right_inl, map_one,
+        MulAut.one_apply, one_mul, mul_assoc, inv_mul_eq_iff_eq_mul, mul_one,
+        mul_inv_eq_iff_eq_mul, eq_comm, left_inl]
+    refine ⟨f u, (hiff u).mpr hu, fun y hy => ?_⟩
+    have he : y.val.left = u := hd.1 ((hiff _).mp (hf y ▸ hy) |>.trans hu.symm)
+    rw [← hf y, he]
 
 /-- **Every group embeds in a Frobenius kernel (Kourovka 6.53).** Every group embeds into the
 kernel of some Frobenius group, the first answer of the Kourovka Archive to Problem 6.53
