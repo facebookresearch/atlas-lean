@@ -6,7 +6,7 @@ $$
 \Lambda^s_t = -\,\mathbb{E}_t \sum_{j \ge 0} \beta^j \frac{U'(C_{t+j})}{U'(C_t)} \frac{\partial F_{0,t+j}}{\partial S_{t+j}} \frac{\partial S_{t+j}}{\partial E_{it}}, \qquad i < I_g,
 $$
 
-evaluated along a solution of the planner's problem and counted positive when carbon lowers output; it is the same for all dirty sources.
+evaluated along a solution of the planner's problem and counted positive when carbon lowers output. It is the same for all dirty sources, because one unit of each dirty energy emits one unit of carbon, so $\partial S_{t+j}/\partial E_{it}$ does not depend on $i < I_g$.
 
 The specialized assumptions are:
 

@@ -2,11 +2,11 @@
 
 Let $X = [0,1]^{\mathbb{N}}$ be the set of infinite utility streams $x = (x_1, x_2, \dots)$ with each $x_n \in [0,1]$, where $\mathbb{N} = \{1, 2, \dots\}$ and $x_n$ is the utility of generation $n$. For streams $x, y$ write $y \ge x$ if $y_n \ge x_n$ for every $n$, $y > x$ if $y \ge x$ and $y \ne x$, and $y \gg x$ if $y_n > x_n$ for every $n$.
 
-A *finite permutation* is a bijection $\sigma : \mathbb{N} \to \mathbb{N}$ with $\sigma(n) = n$ for all but finitely many $n$; they form a countable group $\mathbb{F}$ under composition. For $\sigma \in \mathbb{F}$ let $T_\sigma : X \to X$ be the map $(T_\sigma x)_n = x_{\sigma(n)}$.
+A *finite permutation* is a bijection $\sigma : \mathbb{N} \to \mathbb{N}$ with $\sigma(n) = n$ for all but finitely many $n$; they form a group $\mathbb{F}$ under composition, since compositions and inverses of finite permutations again fix all but finitely many $n$, and $\mathbb{F}$ is countable as the union over $n$ of the finite groups of permutations moving only $1, \dots, n$. For $\sigma \in \mathbb{F}$ let $T_\sigma : X \to X$ be the map $(T_\sigma x)_n = x_{\sigma(n)}$.
 
 A *preference relation* on $X$ is a complete and transitive binary relation $\succeq$ on $X$; $\succ$ denotes its asymmetric part and $\sim$ its symmetric part.
 
-- $\succeq$ *displays intergenerational equity* if, for all $x, y \in X$ and all $\sigma, \tau \in \mathbb{F}$, $y \succ x$ holds if and only if $T_\tau y \succ T_\sigma x$. For a complete and transitive relation this is equivalent to $x \sim T_\sigma x$ for every $x \in X$ and every $\sigma \in \mathbb{F}$, and also to the same condition for transpositions $\sigma$ alone.
+- $\succeq$ *displays intergenerational equity* if, for all $x, y \in X$ and all $\sigma, \tau \in \mathbb{F}$, $y \succ x$ holds if and only if $T_\tau y \succ T_\sigma x$.
 - $\succeq$ *respects the weak Pareto ordering* if $y \gg x$ implies $y \succ x$, and *respects the strong Pareto ordering* if $y > x$ implies $y \succ x$.
 - $\succeq$ is *ethical* if it displays intergenerational equity and respects the weak Pareto ordering.
 
