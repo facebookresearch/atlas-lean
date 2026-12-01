@@ -1,4 +1,4 @@
-# A surjective cellular automaton cannot increase alphabet size
+# Surjective cellular automata over countable amenable groups cannot increase alphabet size
 
 Let $G$ be a countable amenable group, let $A,B$ be finite nonempty alphabets, and let $\tau:A^G\to B^G$ be a surjective cellular automaton. Then $|B|\le |A|$.
 
@@ -21,7 +21,7 @@ Since both cardinalities are positive, strict monotonicity of the logarithm yiel
 
 ## Proof depends on
 
-- [The countable Følner criterion](countable-folner-criterion.md)
+- [The countable Følner criterion](../../../../GroupTheory/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
 - [Entropy of the full shift](entropy-of-full-shift.md)
 - [Cellular automata do not increase pattern entropy](entropy-does-not-increase.md)
 

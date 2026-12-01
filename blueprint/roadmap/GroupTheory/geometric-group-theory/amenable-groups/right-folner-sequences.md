@@ -11,7 +11,7 @@ The definition places no nesting or exhaustion condition on $(F_n)$.
 
 ## Depends on
 
-- [Amenable group (Følner condition)](../../../../GroupTheory/geometric-group-theory/amenable-groups/is-amenable.md)
+None.
 
 ## Proof depends on
 
