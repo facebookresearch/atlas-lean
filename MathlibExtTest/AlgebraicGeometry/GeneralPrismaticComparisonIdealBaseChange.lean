@@ -23,7 +23,7 @@ public noncomputable section
 namespace MathlibExtTest.AlgebraicGeometry.GeneralPrismaticComparisonIdealBaseChange
 
 open CategoryTheory MathlibExt.RingTheory.BoundedPrisms
-open WantedExt.AlgebraicGeometry.GeneralPrismaticComparison
+open MathlibExt.AlgebraicGeometry.GeneralPrismaticComparison
 
 example (P Q : Prism.{0} 2) (f : P ⟶ Q) (d : P.ring)
     (hd : P.ideal = Ideal.span {d}) : Q.ideal = Ideal.span {f.hom d} := by
