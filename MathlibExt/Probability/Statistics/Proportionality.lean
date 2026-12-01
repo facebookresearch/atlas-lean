@@ -280,9 +280,7 @@ theorem log_sub_log_div_common {Z : Ω → ℝ} (hX : ∀ᵐ ω ∂μ, 0 < X ω)
 /-- On a probability space, let `X` and `Y` be almost surely positive with square-integrable
 logs. Dividing them by strictly positive deterministic constants, possibly different, preserves
 the proportionality of their logs. The equality of totalized quotients holds even when both log
-variances vanish, without assigning the value a statistical interpretation there. In contrast, the
-finite-law test `ProportionalityTest.sharedRandomDivisor` exhibits a shared random divisor that
-changes the coefficient from `0` to `2/3`. -/
+variances vanish, without assigning the value a statistical interpretation there. -/
 theorem proportionality_log_div_const (hX : ∀ᵐ ω ∂μ, 0 < X ω) (hY : ∀ᵐ ω ∂μ, 0 < Y ω)
     (hA : MemLp (Real.log ∘ X) 2 μ) (hB : MemLp (Real.log ∘ Y) 2 μ)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
