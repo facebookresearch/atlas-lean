@@ -3,6 +3,39 @@
   "library": "OpenConjectures",
   "entries": [
     {
+      "path": "OpenConjectures/Combinatorics/IncreasingTripleSequences/Statement.lean",
+      "imported_sha256": "bbb956d5f3a7ed02d27a11871fae9d894a1aa994b255b822398864e450f5d798",
+      "statements": [
+        "OpenConjectures.Combinatorics.IncreasingTripleSequences.conjecture"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c057e4b79bf5ef7d596d03c8ba12085e7be72f41",
+          "path": "FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/Arxiv/1609.08688/sIncreasingrTuples.lean",
+          "sha256": "5815d10673efc54de4248ed0c3391ca9fafb4025b5ac5f5b0fb4a33f77d76e3f",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.Combinatorics.IncreasingTripleSequences.conjecture"
+        ],
+        "sources": [
+          {
+            "citation": "W. T. Gowers and J. Long, The length of an s-increasing sequence of r-tuples, arXiv:1609.08688v2, Definitions1.1–1.2, Problem1.3 and Conjecture1.8 (p.5).",
+            "url": "https://arxiv.org/abs/1609.08688v2"
+          }
+        ],
+        "comparison": "Two distinct coordinates increase strictly, and List.Pairwise requires all earlier/later pairs, not only adjacent ones. Coordinates lie in{1,...,n}. The tests prove the length set nonempty, bounded by n^3 and its natural supremum attained, including n=0,1. source_exponent identifies (sqrt n)^3 with n^(3/2); source_claim proves that the closed universal conjecture is equivalent to the source bound for every admissible sequence. The retrieved paper states the conjecture; present-day openness is not established."
+      }
+    },
+    {
       "path": "OpenConjectures/NumberTheory/AndricaPrimeGapConjecture/Statement.lean",
       "imported_sha256": "f3cccfedaa042ee9249c50555f304603275fcedfd9d37b778309e96eb7db4235",
       "statements": [
