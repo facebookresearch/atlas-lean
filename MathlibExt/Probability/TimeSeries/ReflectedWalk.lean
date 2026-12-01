@@ -39,6 +39,9 @@ namespace ProbabilityTheory.ReflectedWalk
 def endpoint {R : Type*} [Zero R] [Add R] [Max R] (zs : List R) : R :=
   zs.foldl (fun q z => max 0 (q + z)) 0
 
+@[simp] theorem endpoint_nil {R : Type*} [Zero R] [Add R] [Max R] :
+    endpoint ([] : List R) = 0 := rfl
+
 def prefixMax {R : Type*} [Zero R] [Add R] [Max R] (zs : List R) : R :=
   zs.foldr (fun z q => max 0 (z + q)) 0
 

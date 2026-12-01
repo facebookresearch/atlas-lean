@@ -32,6 +32,8 @@ example : walkMax [1, -2, 3] = 2 := by norm_num [walkMax]
 example : maxSegScore [1, -2, 3] = 3 := by norm_num [maxSegScore, walkMax]
 -- best run the whole list
 example : maxSegScore [2, -1, 2] = 3 := by norm_num [maxSegScore, walkMax]
+-- Keep the empty-list simplification available through the public wrapper.
+example : lindley ([] : List ℝ) = 0 := by simp [lindley]
 -- reflected walk `0, 1, 0, 3`
 example : lindley [1, -2, 3] = 3 := by
   norm_num [lindley, ProbabilityTheory.ReflectedWalk.endpoint]
