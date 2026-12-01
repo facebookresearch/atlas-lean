@@ -21,7 +21,7 @@ private theorem concrete_union (x : ℝ) :
   classical
   ext y
   simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton,
-    mem_realIntervalSet_iff, mem_realAPSet_iff]
+    mem_realIntervalSet, mem_realAPSet_iff]
   constructor
   · rintro (⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩) <;> interval_cases i <;> norm_num
   · rintro (rfl | rfl | rfl | rfl | rfl | rfl)
