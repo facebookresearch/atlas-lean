@@ -9,7 +9,7 @@ Each voter's ranking gives a triple of pairwise votes that are not all equal, an
 ## Statements
 
 - [Kalai's formula for the probability of a Condorcet winner](kalais-formula-for-condorcet-winners.md)
-- [Probability of a rational outcome for low-influence rules](rational-outcome-probability-bound.md): majority's noise stability bounds every low-influence rule
+- [Probability of a rational outcome for low-influence rules](rational-outcome-probability-bound.md): majority's noise stability bounds every odd rule whose influences are all small
 
 ## Sources
 

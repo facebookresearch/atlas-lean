@@ -4,7 +4,7 @@ A unanimous, independent and non-dictatorial social welfare function for $n \ge 
 
 ## Idea
 
-Tang and Lin observe that [Arrow's impossibility theorem](../../arrow-s-impossibility-theorem/README.md) follows by induction from a single finite base case. Deleting a well-chosen alternative, or merging two voters by letting one copy the other, keeps unanimity and independence of irrelevant alternatives and, for a suitable choice, non-dictatorship. Iterating reduces every case to two voters and three alternatives, which they verify by computer.
+Tang and Lin observe that [Arrow's impossibility theorem](../../arrow-s-impossibility-theorem/README.md) follows by induction from a single finite base case. Their Lemmas 1 and 2 turn a counterexample for $m + 1$ alternatives into one for $m$, and one for $n + 1$ voters into one for $n$, by explicit constructions given in the source; iterating reduces every case to two voters and three alternatives, which the source checks by computer.
 
 ## Statements
 
@@ -13,4 +13,4 @@ Tang and Lin observe that [Arrow's impossibility theorem](../../arrow-s-impossib
 
 ## Sources
 
-- F. Lin and P. Tang, "Computer-Aided Proofs of Arrow's and Other Impossibility Theorems", *Proceedings of the 23rd AAAI Conference on Artificial Intelligence* (AAAI 2008), the version read here; journal version P. Tang and F. Lin, "Computer-aided proofs of Arrow's and other impossibility theorems", *Artificial Intelligence* (2009), <https://doi.org/10.1016/j.artint.2009.02.005>.
+- F. Lin and P. Tang, "Computer-Aided Proofs of Arrow's and Other Impossibility Theorems", *Proceedings of the 23rd AAAI Conference on Artificial Intelligence* (AAAI 2008), the version read here, on F. Lin's page: <https://cse.hkust.edu.hk/faculty/flin/papers/arrow-aaai08.pdf>; journal version P. Tang and F. Lin, "Computer-aided proofs of Arrow's and other impossibility theorems", *Artificial Intelligence* (2009), <https://doi.org/10.1016/j.artint.2009.02.005>.

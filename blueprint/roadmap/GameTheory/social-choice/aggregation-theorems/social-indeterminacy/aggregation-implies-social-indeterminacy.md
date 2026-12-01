@@ -16,4 +16,4 @@ By McGarvey's theorem some profile of $n_0$ strict orders realizes $R$ as its st
 
 ## Sources
 
-- G. Kalai, "Social Indeterminacy", *Econometrica* 72(5) (2004), 1565–1581, <https://doi.org/10.1111/j.1468-0262.2004.00543.x>. Theorem 1.5, derived from Theorem 2.1 and Corollary 2.2 (Section 2.2) with McGarvey's theorem; the remark after Corollary 2.2 notes that monotonicity is not needed.
+- G. Kalai, "Social Indeterminacy", *Econometrica* 72(5) (2004), 1565–1581, <https://doi.org/10.1111/j.1468-0262.2004.00543.x>; published version, on G. Kalai's page: <https://gilkalai.wordpress.com/wp-content/uploads/2009/05/indeterminacy.pdf>. Theorem 1.5, derived from Theorem 2.1 and Corollary 2.2 (Section 2.2) with McGarvey's theorem; the remark after Corollary 2.2 notes that monotonicity is not needed.

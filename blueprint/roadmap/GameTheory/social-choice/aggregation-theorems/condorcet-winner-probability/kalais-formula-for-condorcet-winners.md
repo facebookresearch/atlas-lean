@@ -6,6 +6,8 @@ $$\frac34 - \frac34\,\mathrm{Stab}_{-1/3}[f],$$
 
 where $\mathrm{Stab}_\rho$ is the noise stability on the Boolean cube.
 
+## Remarks
+
 Having a Condorcet winner is the same as the three pairwise outcomes not forming a cycle.
 
 ## Depends on

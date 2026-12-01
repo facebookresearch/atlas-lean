@@ -12,4 +12,4 @@ None beyond the statement prerequisites; the source's proof of Theorem 3 reruns 
 
 ## Sources
 
-- M. Pauly and M. van Hees, "Logical Constraints on Judgement Aggregation", *Journal of Philosophical Logic* 35(6) (2006), 569–585, <https://doi.org/10.1007/s10992-005-9011-x>. Theorem 3.
+- M. Pauly and M. van Hees, "Logical Constraints on Judgement Aggregation", *Journal of Philosophical Logic* 35(6) (2006), 569–585, <https://doi.org/10.1007/s10992-005-9011-x>; published version, in the University of Groningen repository: <https://pure.rug.nl/ws/files/9850537/journalphillogic.pdf>. Theorem 3.

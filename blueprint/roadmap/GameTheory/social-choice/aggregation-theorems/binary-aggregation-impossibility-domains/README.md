@@ -13,4 +13,4 @@ In this model individuals report feasible binary evaluations of several issues a
 
 ## Sources
 
-- E. Dokow and R. Holzman, "Aggregation of binary evaluations", *Journal of Economic Theory* 145(2) (2010), 495–511, <https://doi.org/10.1016/j.jet.2007.10.004>.
+- E. Dokow and R. Holzman, "Aggregation of binary evaluations", *Journal of Economic Theory* 145(2) (2010), 495–511, <https://doi.org/10.1016/j.jet.2007.10.004>; published version, on R. Holzman's Technion page: <https://holzman.net.technion.ac.il/files/2012/09/jetagg.pdf>.

@@ -8,8 +8,8 @@ Every voting rule $F$ for three voters and two candidates has $\Delta^3_2(F) > 1
 
 ## Proof depends on
 
-None beyond the statement prerequisites; the proof of Proposition 1 exhibits two utility profiles with sum $5$ per voter that induce the same rankings but in which different candidates have the larger total utility.
+None beyond the statement prerequisites; the proof of Proposition 1 uses the utilities $(3, 2)$, $(0, 5)$, $(3, 2)$ of voters $1, 2, 3$ for candidates $1, 2$, with totals $6$ and $9$, against a rule electing candidate $1$, and $(5, 0)$, $(0, 5)$, $(5, 0)$, with totals $10$ and $5$, against a rule electing candidate $2$; both induce only the ranking profile above.
 
 ## Sources
 
-- A. D. Procaccia and J. S. Rosenschein, "The Distortion of Cardinal Preferences in Voting", in *Cooperative Information Agents X* (CIA 2006), Lecture Notes in Artificial Intelligence 4149, Springer, 2006, 317–331, <https://doi.org/10.1007/11839354_23>. Proposition 1.
+- A. D. Procaccia and J. S. Rosenschein, "The Distortion of Cardinal Preferences in Voting", in *Cooperative Information Agents X* (CIA 2006), Lecture Notes in Artificial Intelligence 4149, Springer, 2006, 317–331, <https://doi.org/10.1007/11839354_23>; published version, on A. D. Procaccia's page: <https://procaccia.info/wp-content/uploads/2020/02/distortion.pdf>. Proposition 1.

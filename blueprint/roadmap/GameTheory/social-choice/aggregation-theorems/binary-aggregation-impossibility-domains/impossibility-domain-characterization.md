@@ -16,4 +16,4 @@ None beyond the statement prerequisites; the source's proof (Section 3, Claims 3
 
 ## Sources
 
-- E. Dokow and R. Holzman, "Aggregation of binary evaluations", *Journal of Economic Theory* 145(2) (2010), 495–511, <https://doi.org/10.1016/j.jet.2007.10.004>. Theorem 2.2, with the definitions of Section 2.
+- E. Dokow and R. Holzman, "Aggregation of binary evaluations", *Journal of Economic Theory* 145(2) (2010), 495–511, <https://doi.org/10.1016/j.jet.2007.10.004>; published version, on R. Holzman's Technion page: <https://holzman.net.technion.ac.il/files/2012/09/jetagg.pdf>. Theorem 2.2, with the definitions of Section 2.

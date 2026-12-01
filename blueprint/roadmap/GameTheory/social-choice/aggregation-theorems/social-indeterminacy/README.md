@@ -13,4 +13,4 @@ McGarvey showed that simple majority can realize every tournament as a majority 
 
 ## Sources
 
-- G. Kalai, "Social Indeterminacy", *Econometrica* 72(5) (2004), 1565–1581, <https://doi.org/10.1111/j.1468-0262.2004.00543.x>.
+- G. Kalai, "Social Indeterminacy", *Econometrica* 72(5) (2004), 1565–1581, <https://doi.org/10.1111/j.1468-0262.2004.00543.x>; published version, on G. Kalai's page: <https://gilkalai.wordpress.com/wp-content/uploads/2009/05/indeterminacy.pdf>.
