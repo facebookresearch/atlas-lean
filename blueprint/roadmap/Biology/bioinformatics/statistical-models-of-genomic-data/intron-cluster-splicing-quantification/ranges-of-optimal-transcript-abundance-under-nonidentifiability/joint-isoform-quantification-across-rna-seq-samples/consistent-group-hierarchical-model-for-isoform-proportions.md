@@ -32,11 +32,11 @@ $\alpha^{(t)}_j$ is the conditional posterior mean $\mathbb{E}(\alpha_j \mid \ma
 
 ## Depends on
 
-- [Dirichlet distribution](../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof depends on
 
-- [Dirichlet–multinomial conjugacy](../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-categorical-seq-kernel-dirichl.md)
+- [Dirichlet–multinomial conjugacy](../../../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/conjugate-priors/posterior-categorical-seq-kernel-dirichl.md)
 
 ## Sources
 
