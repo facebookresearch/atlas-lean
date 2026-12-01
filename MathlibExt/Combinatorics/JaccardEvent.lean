@@ -106,7 +106,8 @@ noncomputable instance : MetricSpace (Event μ) where
     change 1 - μ.real (s.carrier ∩ t.carrier) / μ.real (s.carrier ∪ t.carrier) = 0 at h
     exact (div_eq_one_iff_eq (s.union_pos t).ne').mp (sub_eq_zero.mp h).symm
 
-/-- Distance is one minus the conditional probability of intersection given union. -/
+/-- For nonempty clopen events under a finite measure positive on nonempty open sets,
+distance is one minus the mass of intersection divided by the positive mass of union. -/
 theorem dist_eq (s t : Event μ) : dist s t =
     1 - μ.real (s.carrier ∩ t.carrier) / μ.real (s.carrier ∪ t.carrier) := rfl
 

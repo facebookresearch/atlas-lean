@@ -18,6 +18,8 @@ public import MathlibExt.Combinatorics.JaccardEvent
 Letters are indexed by `Fin 4` in the order A,C,G,T, so `Fin.rev` interchanges the
 complementary pairs. Finite words are sampled from the same two-sided i.i.d. sequence,
 allowing aligned models of different widths to be compared in a single sample space.
+Zero-padding preserves score-event probabilities for any i.i.d. letter law. Reverse complementation
+preserves the score distribution when complementary letters have equal probability.
 
 Source: Vorontsov, Kulakovskiy and Makeev, *Jaccard index based similarity measure to compare
 transcription factor binding site models* (2013), Appendix, doi:10.1186/1748-7188-8-23.
@@ -119,7 +121,8 @@ private theorem map_complement (p : PMF (Fin 4)) (hs : ∀ a, p a.rev = p a) :
   rw [h, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
     PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), hs]
 
-/-- Every shift and reverse-complement frame preserves the two-sided i.i.d. law. -/
+/-- If `p a.rev = p a` for every letter `a`, every shift and reverse-complement frame preserves
+the two-sided i.i.d. law with letter distribution `p`. Zero-probability letters are allowed. -/
 theorem frame_preserving_law (p : PMF (Fin 4)) (hs : ∀ a, p a.rev = p a) (g : DihedralGroup 0) :
     MeasurePreserving (frame g) (infinitePi fun _ : ℤ => p.toMeasure)
       (infinitePi fun _ : ℤ => p.toMeasure) := by
@@ -146,7 +149,8 @@ theorem frame_preserving_law (p : PMF (Fin 4)) (hs : ∀ a, p a.rev = p a) (g : 
     rw [infinitePi_map_pi _ (fun _ => measurable_of_finite Fin.rev)]
     simp_rw [map_complement p hs]
 
-/-- In particular, alignments preserve the background used by the word-set metric. -/
+/-- Every alignment preserves the two-sided i.i.d. background of the word-set metric: its
+letter law has full support and gives equal probability to complementary letters. -/
 theorem frame_preserving (B : Background) (g : DihedralGroup 0) :
     MeasurePreserving (frame g) B.sequence B.sequence := frame_preserving_law B.law B.strand g
 
@@ -181,7 +185,8 @@ private theorem mass_preimage (B : Background) (g : DihedralGroup 0)
     B.sequence.real (frame g ⁻¹' s) = B.sequence.real s := by
   rw [← map_measureReal_apply (frame_preserving B g).measurable hs, (frame_preserving B g).map_eq]
 
-/-- The infinite dihedral group acts isometrically for the fixed-alignment distance. -/
+/-- Under a full-support, complement-symmetric i.i.d. law, shifts and reverse complements
+act by isometries of the fixed-alignment Jaccard metric on nonempty clopen events. -/
 def alignment (B : Background) : DihedralGroup 0 →*
     (JaccardLattice.Event B.sequence ≃ᵢ JaccardLattice.Event B.sequence) where
   toFun g := {
@@ -270,8 +275,8 @@ theorem wordMass_pad {w : ℕ} (p : PMF (Fin 4)) (l r : ℕ) (W : Fin w → Fin 
   exact wordMass_preimage_inner p l r {u | score W u ∈ s}
 
 
-/-- In a common finite window, padding both threshold sets preserves their joint hit probability
-and the probability of a hit by at least one model. No support or strand assumption is needed. -/
+/-- For any i.i.d. letter law, common zero-padding preserves both the probability of passing
+both thresholds and that of passing at least one. No support or strand assumption is needed. -/
 theorem wordMass_pad_inter_union {w : ℕ} (p : PMF (Fin 4)) (l r : ℕ)
     (U V : Fin w → Fin 4 → ℝ) (a b : ℝ) :
     let S := {u | a ≤ score U u}
@@ -291,8 +296,8 @@ theorem wordMass_pad_inter_union {w : ℕ} (p : PMF (Fin 4)) (l r : ℕ)
   rw [hU, hV, ← preimage_inter, ← preimage_union, wordMass_preimage_inner, wordMass_preimage_inner]
   exact ⟨rfl, rfl⟩
 
-/-- Appendix Lemma 3 for arbitrary i.i.d. backgrounds: when union mass is positive,
-the padded union still has positive mass and the conditional Jaccard ratio is unchanged. -/
+/-- For any i.i.d. background with positive union mass, common zero-padding preserves that
+positivity and the conditional Jaccard ratio (Lemma 3, proved in the Appendix). -/
 theorem jaccardRatio_pad {w : ℕ} (p : PMF (Fin 4)) (l r : ℕ)
     (U V : Fin w → Fin 4 → ℝ) (a b : ℝ) :
     let S := {u | a ≤ score U u}
@@ -315,8 +320,9 @@ private theorem rc_score_eq {w : ℕ} (W : Fin w → Fin 4 → ℝ) (x : ℤ →
   congr 2
   omega
 
-/-- Strand symmetry makes every score fiber and threshold tail invariant under reversal and
-complementation together. Letters of zero probability are allowed. -/
+/-- Under an i.i.d. law giving equal probabilities to complementary letters, reverse
+complementation preserves the probability of every score fiber and threshold tail. Letters of
+zero probability are allowed. -/
 theorem wordMass_reverseComplement {w : ℕ} (p : PMF (Fin 4)) (hs : ∀ a, p a.rev = p a)
     (W : Fin w → Fin 4 → ℝ) (s : Set ℝ) :
     wordMass p {x | score (reverseComplement W) x ∈ s} =
@@ -363,7 +369,9 @@ theorem Model.event_pad (B : Background) (M : Model) (l r : ℕ) :
   change x (↑(l + i.val) : ℤ) = x ((l : ℤ) + i.val)
   rw [Nat.cast_add]
 
-/-- Common zero-padding does not change the fixed-alignment Jaccard distance (Appendix Lemma 3). -/
+/-- For nonempty threshold models under a full-support, strand-symmetric i.i.d. law, common
+zero-padding leaves their fixed-alignment Jaccard distance unchanged (Lemma 3, proved in the
+Appendix). -/
 theorem dist_event_pad (B : Background) (M N : Model) (l r : ℕ) :
     dist ((M.pad l r).event B) ((N.pad l r).event B) = dist (M.event B) (N.event B) := by
   rw [Model.event_pad, Model.event_pad, IsometryEquiv.dist_eq]
@@ -378,8 +386,9 @@ def Model.reverseComplement (M : Model) : Model where
     refine ⟨fun i => (u i.rev).rev, ?_⟩
     simpa only [score_reverseComplement, Fin.rev_rev] using hu
 
-/-- Reflecting the sequence through the last column realizes the reverse-complement matrix
-on threshold events, including when the width is zero. -/
+/-- Reading the window backwards and complementing each letter realizes the reverse-complement
+matrix on threshold events: column `j` reads position `w - 1 - j`, a reflection about the
+window center. At width zero there are no positions to read. -/
 theorem Model.event_reverseComplement (B : Background) (M : Model) :
     M.reverseComplement.event B = alignment B (.sr (Int.sub 1 M.width)) (M.event B) := by
   apply Subtype.ext
@@ -389,8 +398,9 @@ theorem Model.event_reverseComplement (B : Background) (M : Model) :
     M.threshold ≤ score M.matrix (frame (.sr (Int.sub 1 M.width)) x ∘ origin M.width)
   rw [rc_score_eq]
 
-/-- In a common finite window and without a shift, the fixed distance is exactly the ratio
-formula on the two finite threshold word sets, with their original background weights. -/
+/-- For two nonempty threshold sets in a common window without a shift, the fixed distance
+is one minus the background mass of their intersection divided by that of their union. The
+full-support i.i.d. background makes the denominator positive. -/
 theorem dist_same_window (B : Background) {w : ℕ} (U V : Fin w → Fin 4 → ℝ) (a b : ℝ)
     (hu : ∃ u, a ≤ score U u) (hv : ∃ v, b ≤ score V v) :
     let M : Model := ⟨w, U, a, hu⟩
@@ -407,7 +417,8 @@ theorem wordMass_uniform {w : ℕ} (p : PMF (Fin 4)) {c : ℝ} (hc : ∀ a, (p a
     (s : Set (Fin w → Fin 4)) : wordMass p s = s.toFinite.toFinset.card * c ^ w := by
   simp [wordMass, bgLik, hc]
 
-/-- At a uniform background the fixed distance is the ordinary cardinality Jaccard distance. -/
+/-- For two nonempty threshold sets of the same width, in a common window without a shift,
+a uniform i.i.d. background gives the ordinary cardinality Jaccard distance. -/
 theorem dist_uniform (B : Background) {c : ℝ} (hc : ∀ a, (B.law a).toReal = c)
     {w : ℕ} (U V : Fin w → Fin 4 → ℝ) (a b : ℝ)
     (hu : ∃ u, a ≤ score U u) (hv : ∃ v, b ≤ score V v) :
