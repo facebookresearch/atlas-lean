@@ -13,9 +13,9 @@ public import MathlibExt.InformationTheory.SegmentationEntropy
 /-!
 # Computing segmentation entropy by merging boundaries
 
-For two segmentations of a common nonempty sequence, the union of their boundary sets determines
-both conditional entropies (Haiminen, Mannila and Terzi, *Comparing segmentations by applying
-randomization techniques*, Methods, Lemma 1, <https://doi.org/10.1186/1471-2105-8-171>).
+For segmentations `P` and `Q` of the same nonempty sequence, let `U` be their union refinement.
+Then `H(P | Q) = H(U) − H(Q)` and `H(Q | P) = H(U) − H(P)` in bits at a uniform position.
+Haiminen, Mannila and Terzi, Methods, Lemma 1, <https://doi.org/10.1186/1471-2105-8-171>.
 
 The merge charges a pair: one three-way comparison per pair of heads examined, and one cursor
 advance per consumed endpoint. The separate weight passes charge one `negMulLog` contribution per
