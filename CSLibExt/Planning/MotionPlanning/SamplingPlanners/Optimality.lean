@@ -14,6 +14,7 @@ public import Mathlib.Topology.Homotopy.Path
 public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 public import Mathlib.Data.Set.Finite.List
+public import Mathlib.Data.List.GetD
 
 /-!
 # Robust optimality and graph costs for sampling-based planners
@@ -751,18 +752,6 @@ noncomputable def rrtStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace
   graphBestCost (fun σ => pathLength σ) (rrtStar O radiusOf start (rawPrefix N ω)).1
     (rrtStar O radiusOf start (rawPrefix N ω)).2.1 start T
 
-/-- `List.getD` agrees with `getElem` on valid indices. -/
-private theorem getD_eq_getElem_of_lt {α : Type*} (l : List α) (m : ℕ) (d : α)
-    (h : m < l.length) : l.getD m d = l[m]'h := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  exact Option.getD_some
-
-/-- `List.getD` returns the default on out-of-range indices. -/
-private theorem getD_eq_default_of_le {α : Type*} (l : List α) (m : ℕ) (d : α)
-    (h : l.length ≤ m) : l.getD m d = d := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none_iff.mpr h]
-  exact Option.getD_none
-
 /-- The first vertex of a `PPath` is its source. -/
 private theorem verts_get_zero {C : Type} {Es : List (C × C)} {u v : C} {k : ℕ}
     (p : PPath Es u v k) (h : 0 < p.verts.length) : p.verts[0]'h = u := by
@@ -788,11 +777,6 @@ private theorem verts_get_last {C : Type} {Es : List (C × C)} {u v : C} {k : �
     simp only [PPath.verts_step, List.getElem_append_right h1, hlen]
     simp
 
-/-- `List.ofFn` over `Fin (n + 1)` splits off the last value. -/
-private theorem ofFn_append_last {α : Type} (n : ℕ) (f : Fin (n + 1) → α) :
-    List.ofFn f = List.ofFn (fun i : Fin n => f i.castSucc) ++ [f (Fin.last n)] := by
-  rw [List.ofFn_succ', List.concat_eq_append]
-
 /-- Reading a fixed list entry by `List.getD` is measurable. -/
 private theorem measurable_getD_apply {α : Type*} [MeasurableSpace α] (m : ℕ) (d : α) :
     Measurable fun l : List α => l.getD m d := by
@@ -801,14 +785,14 @@ private theorem measurable_getD_apply {α : Type*} [MeasurableSpace α] (m : ℕ
   · have eqn : ∀ v : Fin n → α, (List.ofFn v).getD m d = v ⟨m, h⟩ := by
       intro v
       have hlen : m < (List.ofFn v).length := by rw [List.length_ofFn]; omega
-      rw [getD_eq_getElem_of_lt (List.ofFn v) m d hlen]
+      rw [List.getD_eq_getElem (List.ofFn v) d hlen]
       rw [List.getElem_ofFn]
     simp only [eqn]
     exact measurable_pi_apply _
   · have eqn : ∀ v : Fin n → α, (List.ofFn v).getD m d = d := by
       intro v
       have hlen : (List.ofFn v).length ≤ m := by rw [List.length_ofFn]; omega
-      exact getD_eq_default_of_le (List.ofFn v) m d hlen
+      exact List.getD_eq_default (List.ofFn v) d hlen
     simp only [eqn]
     exact measurable_const
 
@@ -1024,7 +1008,7 @@ private theorem exists_ppath_of_walk {C : Type} (Es : List (C × C)) (start : C)
         exact hChain' (⟨k - 1, by omega⟩ : Fin (k + 1)) (⟨k, by omega⟩ : Fin (k + 1))
           (by change k - 1 + 1 = k; omega)
     have hget : Es.getD (L.getD k 0) (start, start) = Es[L.getD k 0]'hlenK :=
-      getD_eq_getElem_of_lt Es (L.getD k 0) (start, start) hlenK
+      List.getD_eq_getElem Es (start, start) hlenK
     have hmem : ((if k = 0 then start
         else (Es.getD (L.getD (k - 1) 0) (start, start)).2),
         (if k + 1 = 0 then start
@@ -1042,8 +1026,14 @@ private theorem exists_ppath_of_walk {C : Type} (Es : List (C × C)) (start : C)
         = (fun t : Fin (k + 1 + 1) => (if t.val = 0 then start
           else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))
           (Fin.last (k + 1)) := rfl
-    have hsnoc := ofFn_append_last (k + 1) (fun t : Fin (k + 1 + 1) =>
-      (if t.val = 0 then start else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))
+    have hsnoc : List.ofFn (fun t : Fin (k + 1 + 1) =>
+        (if t.val = 0 then start
+          else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))
+        = List.ofFn (fun i : Fin (k + 1) => (if i.castSucc.val = 0 then start
+          else (Es.getD (L.getD (i.castSucc.val - 1) 0) (start, start)).2))
+          ++ [(if (Fin.last (k + 1)).val = 0 then start
+            else (Es.getD (L.getD ((Fin.last (k + 1)).val - 1) 0) (start, start)).2)] := by
+      rw [List.ofFn_succ', List.concat_eq_append]
     refine ⟨p.step hmem, ?_⟩
     rw [PPath.verts_step, hpverts, hfun, hlast, ← hsnoc]
 
@@ -1072,10 +1062,10 @@ private theorem exists_walk_idx_of_ppath {C : Type} {Es : List (C × C)} {start 
       intro t ht
       have hlen : L'.length = kk + 1 := by rw [hLdef, List.length_ofFn]
       have ht' : t < L'.length := by rw [hlen]; exact ht
-      rw [hLdef, getD_eq_getElem_of_lt _ _ _ ht']
+      rw [hLdef, List.getD_eq_getElem _ _ ht']
       exact List.getElem_ofFn ht'
     have hgm : Es.getD m (start, start) = (w, v) := by
-      rw [getD_eq_getElem_of_lt _ _ _ hm]
+      rw [List.getD_eq_getElem _ _ hm]
       exact heq
     have hgm1 : (Es.getD m (start, start)).1 = w := by simp only [hgm]
     have hgm2 : (Es.getD m (start, start)).2 = v := by simp only [hgm]
@@ -1164,8 +1154,14 @@ private theorem exists_walk_idx_of_ppath {C : Type} {Es : List (C × C)} {start 
       congr 1
       funext i
       exact hweq _ (by change i.val ≤ kk; have h := i.2; omega)
-    have hsnoc := ofFn_append_last (kk + 1) (fun t : Fin (kk + 1 + 1) =>
-      (if t.val = 0 then start else (Es.getD (L'.getD (t.val - 1) 0) (start, start)).2))
+    have hsnoc : List.ofFn (fun t : Fin (kk + 1 + 1) =>
+        (if t.val = 0 then start
+          else (Es.getD (L'.getD (t.val - 1) 0) (start, start)).2))
+        = List.ofFn (fun i : Fin (kk + 1) => (if i.castSucc.val = 0 then start
+          else (Es.getD (L'.getD (i.castSucc.val - 1) 0) (start, start)).2))
+          ++ [(if (Fin.last (kk + 1)).val = 0 then start
+            else (Es.getD (L'.getD ((Fin.last (kk + 1)).val - 1) 0) (start, start)).2)] := by
+      rw [List.ofFn_succ', List.concat_eq_append]
     refine ⟨L', hLen', hHead', hChain', ?_⟩
     rw [PPath.verts_step, ← hverts, hsnoc, hofeq]
     congr 1
@@ -1370,8 +1366,9 @@ theorem measurable_graphBestCost_pathLength {E : Type} [NormedAddCommGroup E]
   rw [heq]
   exact Measurable.ite hset hcost measurable_const
 
-/-- With measurable oracles, the sPRM length process is measurable for
-every measurable terminal set. -/
+/-- In a Borel, second-countable, standard Borel space, with
+measurable oracles, the sPRM length process is measurable for every
+measurable terminal set. -/
 theorem measurable_sprmBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (start : E) {T : Set E}
@@ -1381,8 +1378,9 @@ theorem measurable_sprmBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace �
   · exact (measurable_sprmVertices hO start).comp (measurable_rawPrefix N)
   · exact (measurable_sprmEdges hO start).comp (measurable_rawPrefix N)
 
-/-- With measurable oracles, the PRM* length process is measurable for
-every measurable terminal set. -/
+/-- In a Borel, second-countable, standard Borel space, with
+measurable oracles, the PRM* length process is measurable for every
+measurable terminal set. -/
 theorem measurable_prmStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : E)
@@ -1393,8 +1391,9 @@ theorem measurable_prmStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpac
   · exact (measurable_prmStarVertices hO start).comp (measurable_rawPrefix N)
   · exact (measurable_prmStarEdges hO radiusOf start).comp (measurable_rawPrefix N)
 
-/-- With measurable oracles, the RRT length process is measurable for
-every measurable terminal set. -/
+/-- In a Borel, second-countable, standard Borel space, with
+measurable oracles, the RRT length process is measurable for every
+measurable terminal set. -/
 theorem measurable_rrtBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (start : E) {T : Set E}
@@ -1404,8 +1403,9 @@ theorem measurable_rrtBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace �
   · exact ((measurable_rrt hO start).comp (measurable_rawPrefix N)).fst
   · exact ((measurable_rrt hO start).comp (measurable_rawPrefix N)).snd
 
-/-- With measurable oracles, the RRT* length process is measurable for
-every measurable terminal set. -/
+/-- In a Borel, second-countable, standard Borel space, with
+measurable oracles, the RRT* length process is measurable for every
+measurable terminal set. -/
 theorem measurable_rrtStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : E)
@@ -1417,16 +1417,18 @@ theorem measurable_rrtStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpac
   · exact (((measurable_rrtStar hO radiusOf start).comp
       (measurable_rawPrefix N)).snd).fst
 
-/-- With measurable oracles, the sPRM length process into the closure
-of the goal is measurable; the goal itself need not be measurable. -/
+/-- In a Borel, second-countable, standard Borel space, with
+measurable oracles, the sPRM length process into the closure of the
+goal is measurable; the goal itself need not be measurable. -/
 theorem measurable_sprmBestCost_closure {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (start : E) (goal : Set E)
     (N : ℕ) : Measurable (sprmBestCost O start (closure goal) N) := by
   exact measurable_sprmBestCost hO start isClosed_closure.measurableSet N
 
-/-- With measurable oracles, the PRM* length process into the closure
-of the goal is measurable; the goal itself need not be measurable. -/
+/-- In a Borel, second-countable, standard Borel space, with
+measurable oracles, the PRM* length process into the closure of the
+goal is measurable; the goal itself need not be measurable. -/
 theorem measurable_prmStarBestCost_closure {E : Type} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
     [StandardBorelSpace E] [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O)
@@ -1434,16 +1436,18 @@ theorem measurable_prmStarBestCost_closure {E : Type} [NormedAddCommGroup E]
     Measurable (prmStarBestCost O radiusOf start (closure goal) N) := by
   exact measurable_prmStarBestCost hO radiusOf start isClosed_closure.measurableSet N
 
-/-- With measurable oracles, the RRT length process into the closure
-of the goal is measurable; the goal itself need not be measurable. -/
+/-- In a Borel, second-countable, standard Borel space, with
+measurable oracles, the RRT length process into the closure of the
+goal is measurable; the goal itself need not be measurable. -/
 theorem measurable_rrtBestCost_closure {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [StandardBorelSpace E]
     [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O) (start : E) (goal : Set E)
     (N : ℕ) : Measurable (rrtBestCost O start (closure goal) N) := by
   exact measurable_rrtBestCost hO start isClosed_closure.measurableSet N
 
-/-- With measurable oracles, the RRT* length process into the closure
-of the goal is measurable; the goal itself need not be measurable. -/
+/-- In a Borel, second-countable, standard Borel space, with
+measurable oracles, the RRT* length process into the closure of the
+goal is measurable; the goal itself need not be measurable. -/
 theorem measurable_rrtStarBestCost_closure {E : Type} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
     [StandardBorelSpace E] [DecidableEq E] {O : Oracles E} (hO : OraclesMeasurable O)
