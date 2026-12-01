@@ -43,9 +43,13 @@ namespace MathlibExt.Analysis.ODE.TimeVaryingVariationOfConstants
 
 variable {n m : ℕ}
 
-/-- **Transition formula with forcing.** Given a fundamental matrix `X`, an input matrix `B`,
-and an input vector `u`, propagate the initial vector from `t₀` to `t` and add the oriented
-integral of the transported forcing `Φ(t,s) B(s) u(s)` from `t₀` to `t`. -/
+/-- **Transition formula with forcing.** For a matrix curve `X`, an input matrix `B`, an input
+`u` and initial data `(t₀, x₀)`, this is
+$x(t) = X(t)X(t₀)^{-1}x₀ + \int_{t₀}^{t} X(t)X(s)^{-1}B(s)u(s)\,ds$.
+The integral is oriented, so reversing the integration bounds changes its sign. The inverse
+of a singular matrix is zero and the integral is zero when the integrand is not
+interval-integrable. The formula therefore defines a function even without the solution
+hypotheses of `variationOfConstants_isSolution`. -/
 noncomputable def variationOfConstants (X : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (u : ℝ → Fin m → ℝ) (t₀ : ℝ)
     (x₀ : Fin n → ℝ) (t : ℝ) : Fin n → ℝ :=
@@ -82,7 +86,7 @@ private theorem homogeneous_unique {A : ℝ → Matrix (Fin n) (Fin n) ℝ} {t�
 /-- **Independence of the fundamental matrix.** If `X` and `Y` solve the same continuous
 homogeneous matrix equation and both are invertible at the starting time `s`, then
 `X(t) X(s)⁻¹ = Y(t) Y(s)⁻¹` for every `t`. -/
-theorem transition_eq_of_fundamental {A X Y : ℝ → Matrix (Fin n) (Fin n) ℝ}
+theorem _root_.ControlTheory.transition_eq_of_fundamental {A X Y : ℝ → Matrix (Fin n) (Fin n) ℝ}
     (hA : Continuous A) (hX : ∀ t, HasDerivAt X (A t * X t) t)
     (hY : ∀ t, HasDerivAt Y (A t * Y t) t) (s t : ℝ)
     (hiX : IsUnit (X s).det) (hiY : IsUnit (Y s).det) : transition X t s = transition Y t s := by
@@ -102,7 +106,7 @@ theorem transition_eq_of_fundamental {A X Y : ℝ → Matrix (Fin n) (Fin n) ℝ
   simpa only [Matrix.mulVec_single_one, Matrix.col_apply] using congrFun (congrFun hcol t) i
 
 /-- **Variation of constants on the real line.** For continuous `A`, `B` and `u`, and any
-invertible fundamental matrix `X` of `x' = A(t)x`, the transition formula with forcing
+invertible fundamental matrix `X` of `x' = A(t)x`, `variationOfConstants X B u t₀ x₀`
 starts at `x₀` at time `t₀` and is the unique solution of `x' = A(t)x + B(t)u(t)` on the real
 line, including times before `t₀`. -/
 theorem variationOfConstants_isSolution {A X : ℝ → Matrix (Fin n) (Fin n) ℝ}
@@ -160,7 +164,7 @@ theorem variationOfConstants_isSolution {A X : ℝ → Matrix (Fin n) (Fin n) �
 
 /-- **Existence for continuous time-varying linear systems.** Every continuous real `A` admits
 an invertible fundamental matrix `X` normalized at the initial time `t₀`. For continuous `B`
-and `u`, its transition integral is the unique solution from any initial vector `x₀`. -/
+and `u`, `variationOfConstants X B u t₀ x₀` is the unique solution from any initial vector `x₀`. -/
 theorem exists_variationOfConstants (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (u : ℝ → Fin m → ℝ)
     (hA : Continuous A) (hB : Continuous B) (hu : Continuous u) (t₀ : ℝ) :
@@ -213,10 +217,11 @@ private theorem solution_unique_on_Icc {A : ℝ → Matrix (Fin n) (Fin n) ℝ}
 
 /-- **Variation of constants on a compact interval.** Let `A`, `B` and `u` be continuous on
 `[a,b]` and let `t₀` belong to that interval. There is an invertible fundamental matrix of the
-homogeneous equation on `[a,b]`, normalized at `t₀`. For every `x₀`, its transition formula
+homogeneous equation on `[a,b]`, normalized at `t₀`. For every `x₀`, `variationOfConstants`
 starts at `x₀` and solves `x' = A(t)x + B(t)u(t)` within `[a,b]`, with one-sided derivatives
-at its endpoints. Every other solution from `x₀` agrees on `[a,b]`. The result also applies
-when the interval is a singleton, using a derivative within that set. -/
+at the endpoints of a nonsingleton interval. Every other solution from `x₀` agrees on `[a,b]`.
+If `a = b`, the derivative conditions within the singleton impose no restriction; only the
+initial value constrains the solution there. -/
 theorem exists_variationOfConstants_on_Icc (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (B : ℝ → Matrix (Fin n) (Fin m) ℝ) (u : ℝ → Fin m → ℝ) {a b t₀ : ℝ}
     (ht₀ : t₀ ∈ Icc a b) (hA : ContinuousOn A (Icc a b))
@@ -268,7 +273,8 @@ theorem exists_variationOfConstants_on_Icc (A : ℝ → Matrix (Fin n) (Fin n) �
 /-- **Independence of the fundamental matrix on an interval.** If two matrix solutions of the
 same continuous homogeneous equation on `[a,b]` are invertible at `s`, they have the same
 transition from `s` to every `t` in `[a,b]`. Only derivatives within the interval are needed. -/
-theorem transition_eq_of_fundamental_on_Icc {A X Y : ℝ → Matrix (Fin n) (Fin n) ℝ}
+theorem _root_.ControlTheory.transition_eq_of_fundamental_on_Icc
+    {A X Y : ℝ → Matrix (Fin n) (Fin n) ℝ}
     {a b s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hA : ContinuousOn A (Icc a b))
     (hX : ∀ q ∈ Icc a b, HasDerivWithinAt X (A q * X q) (Icc a b) q)
     (hY : ∀ q ∈ Icc a b, HasDerivWithinAt Y (A q * Y q) (Icc a b) q)
@@ -293,10 +299,50 @@ theorem transition_eq_of_fundamental_on_Icc {A X Y : ℝ → Matrix (Fin n) (Fin
     (by rw [transition_self, transition_self]) (hd X hX _) (hd Y hY _) ht
   simpa only [Matrix.mulVec_single_one, Matrix.col_apply] using congrFun hcol i
 
+/-- **Variation of constants for a prescribed fundamental matrix on an interval.** Let `A`,
+`B` and `u` be continuous on `[a,b]`, let `t₀` lie in that interval, and let `X` be any
+invertible fundamental matrix there. Then `variationOfConstants X B u t₀ x₀` starts at `x₀`
+and solves `x' = A(t)x + B(t)u(t)` using derivatives within `[a,b]`. Every other such solution
+from `x₀` agrees on the interval. The formula needs no regularity of the input data outside
+`[a,b]`, and its integral is oriented even when `t < t₀`. -/
+theorem variationOfConstants_isSolution_on_Icc {A X : ℝ → Matrix (Fin n) (Fin n) ℝ}
+    {B : ℝ → Matrix (Fin n) (Fin m) ℝ} {u : ℝ → Fin m → ℝ} {a b t₀ : ℝ}
+    (ht₀ : t₀ ∈ Icc a b) (hA : ContinuousOn A (Icc a b))
+    (hB : ContinuousOn B (Icc a b)) (hu : ContinuousOn u (Icc a b))
+    (hX : ∀ t ∈ Icc a b, HasDerivWithinAt X (A t * X t) (Icc a b) t)
+    (hi : ∀ t ∈ Icc a b, IsUnit (X t).det) (x₀ : Fin n → ℝ) :
+    let x := variationOfConstants X B u t₀ x₀
+    x t₀ = x₀ ∧
+      (∀ t ∈ Icc a b, HasDerivWithinAt x ((A t).mulVec (x t) + (B t).mulVec (u t))
+        (Icc a b) t) ∧
+      ∀ y : ℝ → Fin n → ℝ, y t₀ = x₀ →
+        (∀ t ∈ Icc a b, HasDerivWithinAt y ((A t).mulVec (y t) + (B t).mulVec (u t))
+          (Icc a b) t) → EqOn y x (Icc a b) := by
+  obtain ⟨Y, _, hY, hj, hy⟩ := exists_variationOfConstants_on_Icc A B u ht₀ hA hB hu
+  let x := variationOfConstants X B u t₀ x₀
+  let y := variationOfConstants Y B u t₀ x₀
+  obtain ⟨hy₀, hy', huniq⟩ := hy x₀
+  have heq : EqOn x y (Icc a b) := by
+    intro t ht
+    unfold x y variationOfConstants
+    rw [transition_eq_of_fundamental_on_Icc ht₀ ht hA hX hY (hi _ ht₀) (hj _ ht₀)]
+    congr 1
+    apply intervalIntegral.integral_congr
+    intro s hs
+    have hs' := uIcc_subset_Icc ht₀ ht hs
+    change (transition X t s).mulVec ((B s).mulVec (u s)) =
+      (transition Y t s).mulVec ((B s).mulVec (u s))
+    rw [transition_eq_of_fundamental_on_Icc hs' ht hA hX hY (hi _ hs') (hj _ hs')]
+  refine ⟨(heq ht₀).trans hy₀, fun t ht => ?_, fun z hz₀ hz => (huniq z hz₀ hz).trans heq.symm⟩
+  have hd := (hy' t ht).congr_of_mem heq ht
+  change HasDerivWithinAt x ((A t).mulVec (y t) + (B t).mulVec (u t)) (Icc a b) t at hd
+  rw [← heq ht] at hd
+  exact hd
+
 /-- **Constant coefficients give the exponential transition.** If `X` solves `X' = M X`
 for a constant real matrix `M` and is invertible at `s`, then its transition from `s` to `t`
 is `exp ((t - s) • M)`. This also holds for `t < s`. -/
-theorem transition_eq_exp_of_constant (M : Matrix (Fin n) (Fin n) ℝ)
+theorem _root_.ControlTheory.transition_eq_exp_of_constant (M : Matrix (Fin n) (Fin n) ℝ)
     (X : ℝ → Matrix (Fin n) (Fin n) ℝ) (hX : ∀ r, HasDerivAt X (M * X r) r)
     (s t : ℝ) (hi : IsUnit (X s).det) :
     transition X t s = NormedSpace.exp ((t - s) • M) := by
