@@ -35,7 +35,8 @@ ulamai/UnsolvedMath v1.8.0.
 A compact space is a compact Hausdorff space (bicompactum), as in the Archive's argument, which maps
 the Čech compactification of a discrete space onto `X`; `ℤ` carries its discrete topology. Mathlib
 proves Nöbeling's theorem for profinite spaces (`LocallyConstant.freeOfProfinite`); the statement
-for all compact Hausdorff spaces is in neither Mathlib nor MathlibExt.
+for all compact Hausdorff spaces, `continuousIntegerFunctionsFreeAbelian_holds`, is proved in
+`MathlibExt.Topology.LocallyConstant` and re-exported by this module.
 -/
 
 
