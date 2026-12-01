@@ -21,9 +21,10 @@ weight and each genome have a nonnegative integer number of copies of that inter
 fractions are nonnegative and sum to one. When their mixture has positive weighted copy total,
 a read samples individual copies with mass proportional to cell fraction times interval weight.
 Projection gives interval probabilities; the histogram of any fixed number of independent reads
-has their multinomial law. Varying the cell fractions gives exactly the convex hull of the
-normalized weighted columns of positive total. A zero column remains in the cell population but
-contributes no reads. These sampling statements do not require an ordering or an upper copy bound.
+from this law is multinomial. Fix both the copy table and the positive interval weights. Varying
+only the nonnegative unit-sum cell fractions with positive mixed total gives exactly the convex
+hull of the normalized weighted columns of positive total. A zero column can have positive cell
+fraction but supplies no reads. No ordering or upper copy bound is required.
 
 Source: L. Oesper, A. Mahmoody and B. J. Raphael, *THetA: inferring intra-tumor heterogeneity
 from high-throughput DNA sequencing data*, Genome Biology 14:R80 (2013), Materials and methods,
@@ -45,16 +46,16 @@ structure Profile (m n : ℕ) where
   /-- Positive weight shared by all copies of an interval. -/
   weight : Fin (m + 1) → {x : ℝ // 0 < x}
 
-/-- The raw normalized weighting operation divides each weighted coordinate by their weighted sum.
-It describes read probabilities on a finite nonempty interval set only for nonnegative inputs,
-strictly positive interval weights, and strictly positive weighted sum. At zero sum this real
-quotient is zero, not a probability distribution. -/
+/-- On a finite nonempty interval set this raw real quotient divides each `w[j] x[j]` by their
+sum. Nonnegative products with positive sum suffice for a probability vector; individual weights
+may then be zero. The read model uses strictly positive interval weights and nonnegative copy
+amounts of positive weighted total. At zero sum the raw result is zero, not a probability law. -/
 def weightAndNormalize {m : ℕ} (w x : Fin (m + 1) → ℝ) (j : Fin (m + 1)) : ℝ :=
   w j * x j / ∑ k, w k * x k
 
-/-- On a finite nonempty interval set, multiplying all inputs by a positive scalar does not
-change the normalized weighted vector. The raw quotient identity is algebraic; its probability
-interpretation needs positive interval weights, nonnegative inputs, and positive weighted sum. -/
+/-- On a finite nonempty interval set, multiplying the entire input vector by a positive scalar
+does not change its normalized weighted vector. This raw quotient identity holds for arbitrary
+real weights and inputs, including when their weighted sum is zero. -/
 theorem weightAndNormalize_scale {m : ℕ} (w x : Fin (m + 1) → ℝ) {a : ℝ} (ha : 0 < a) :
     weightAndNormalize w (a • x) = weightAndNormalize w x := by
   funext j
@@ -239,8 +240,9 @@ theorem countLaw_eq_multinomial (hT : 0 < P.total μ) (N : ℕ) :
   simpa only [he, Function.comp_apply, Function.eval] using h.map_eq
 
 /-- Two finite nonempty copy tables on the same intervals may have different genome counts.
-With positive interval weights, nonnegative unit-sum cell fractions and positive mixed totals in
-both, equal projected interval probabilities give equal whole count laws for every sample size. -/
+Each has positive interval weights, nonnegative unit-sum cell fractions and positive mixed total.
+If their interval probabilities agree, then for every common sample size `N`, sampling `N` reads
+independently from each profile's own copy law gives the same whole interval-count law. -/
 theorem countLaw_eq_of_intervalProb_eq {n' : ℕ} (Q : Profile m n')
     (η : StdSimplex ℝ (Fin (n' + 1))) (hT : 0 < P.total μ) (hU : 0 < Q.total η)
     (he : P.intervalProb μ hT = Q.intervalProb η hU) (N : ℕ) :
@@ -321,8 +323,9 @@ private theorem source_sum (hT : 0 < P.total μ) :
   simp [le_antisymm (not_lt.mp hz) (P.column_nonneg h)]
 
 /-- For a finite nonempty copy table with positive interval weights and nonnegative unit-sum
-cell fractions of positive mixed total `T`, the projected probability vector combines exactly
-the positive-total normalized columns with coefficients `μ[h] t[h] / T` (possibly zero). -/
+cell fractions of positive mixed total `T`, the projected probability vector is a convex
+combination of the normalized weighted columns of positive total. Their read-origin coefficients
+are `μ[h] t[h] / T` and may vanish. -/
 theorem intervalProb_eq_combination (hT : 0 < P.total μ) :
     P.intervalProb μ hT = ∑ h : {h // 0 < P.columnTotal h},
       (μ.weights h * P.columnTotal h / P.total μ) • P.normalizedColumn h := by
@@ -336,10 +339,11 @@ theorem intervalProb_eq_combination (hT : 0 < P.total μ) :
   · intro h hz
     simp [P.coordinate_zero hz j]
 
-/-- For finite nonempty genome and interval indices, positive interval weights, and any
-nonnegative unit-sum coefficients on the strictly positive-total columns, there are unit-sum
-cell fractions realizing them as read-origin fractions. The witness assigns zero cell fraction
-to every zero-total column and has strictly positive mixed total. -/
+/-- Fix a nonnegative integer copy table on finite nonempty genome and interval sets and fix
+strictly positive interval weights. Any nonnegative unit-sum read shares on positive-total
+columns are realized by nonnegative unit-sum cell fractions with positive mixed total: divide
+those shares by their column totals, set zero elsewhere, and renormalize. This constructs one
+witness; it does not recover an original cell fraction on a zero-total column. -/
 theorem exists_cellFractions (readShare : StdSimplex ℝ {h // 0 < P.columnTotal h}) :
     ∃ (η : StdSimplex ℝ (Fin (n + 1))) (hT : 0 < P.total η),
       (∀ h, P.columnTotal h = 0 → η.weights h = 0) ∧
@@ -384,11 +388,11 @@ theorem exists_cellFractions (readShare : StdSimplex ℝ {h // 0 < P.columnTotal
   · rw [P.intervalProb_eq_combination η hp]
     simp_rw [origin]
 
-/-- For a fixed nonnegative integer copy table on finite nonempty genome and interval sets and
-strictly positive interval weights, the attainable interval probability vectors are precisely
-the convex hull of the normalized columns of positive weighted total. Cell fractions range over
-the closed simplex, excluding only mixtures of zero read mass; an entirely zero table gives
-an empty image, not a uniform law. -/
+/-- Fix a nonnegative integer copy table and strictly positive interval weights on finite
+nonempty genome and interval sets. As nonnegative unit-sum cell fractions vary over mixtures
+of positive weighted total, the interval probability vectors form exactly the convex hull of
+the weighted columns divided by their own strictly positive totals. Zero-total columns give no
+vertices; an entirely zero table has empty image, not a uniform law. -/
 theorem attainable_eq_convexHull :
     {p | ∃ (η : StdSimplex ℝ (Fin (n + 1))) (hT : 0 < P.total η), P.intervalProb η hT = p} =
       convexHull ℝ (Set.range P.normalizedColumn) := by
