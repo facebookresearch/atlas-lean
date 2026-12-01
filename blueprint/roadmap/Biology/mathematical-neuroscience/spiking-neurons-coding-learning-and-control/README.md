@@ -19,3 +19,5 @@ Spiking and threshold neurons and the statistics of spike trains: coincidence de
 - [Turing completeness of STDP networks](turing-completeness-of-stdp-networks/README.md)
 - [Variational sensitivity of rhythmic motor systems](variational-sensitivity-of-rhythmic-motor-systems/README.md)
 - [First-passage times of neuron models](neuronal-first-passage-times/README.md)
+- [Spiking network dynamics](spiking-network-dynamics/README.md)
+- [Single-neuron dynamics and excitability](single-neuron-dynamics-and-excitability/README.md)

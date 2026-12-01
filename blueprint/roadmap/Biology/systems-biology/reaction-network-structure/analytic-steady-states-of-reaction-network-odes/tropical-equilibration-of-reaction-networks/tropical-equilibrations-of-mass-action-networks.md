@@ -21,7 +21,7 @@ When rates and concentrations live on well-separated scales, each species' equat
 
 ## Related topics
 
-- [Chemical reaction network theory](../README.md)
+- [Chemical reaction network theory](../../../chemical-reaction-network-theory/README.md)
 
 ## Sources
 

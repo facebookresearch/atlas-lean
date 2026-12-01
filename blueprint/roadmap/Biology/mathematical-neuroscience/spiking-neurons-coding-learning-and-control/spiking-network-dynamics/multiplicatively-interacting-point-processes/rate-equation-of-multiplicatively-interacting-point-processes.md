@@ -33,7 +33,7 @@ Because rates are exponentials of linear functionals of the spike counts, a spik
 
 ## Related topics
 
-- [Lotka–Volterra predator–prey model](../../../population-dynamics/lotka-volterra-predator-prey-model/README.md)
+- [Lotka–Volterra predator–prey model](../../../../population-dynamics/lotka-volterra-predator-prey-model/README.md)
 
 ## Sources
 

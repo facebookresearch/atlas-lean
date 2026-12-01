@@ -24,7 +24,7 @@ Conjugating by $Q$ makes the drift a damped rotation. Removing the rotation with
 
 ## Related topics
 
-- [Leaky integrate-and-fire neuron](../../leaky-integrate-and-fire-neuron/README.md)
+- [Leaky integrate-and-fire neuron](../../../leaky-integrate-and-fire-neuron/README.md)
 
 ## Sources
 

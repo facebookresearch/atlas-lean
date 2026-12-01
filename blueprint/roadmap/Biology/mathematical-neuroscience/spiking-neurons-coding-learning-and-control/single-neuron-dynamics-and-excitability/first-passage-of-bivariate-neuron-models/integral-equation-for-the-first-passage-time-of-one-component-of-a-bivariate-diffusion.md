@@ -24,7 +24,7 @@ This is the bivariate analogue of the Fortet equation: to be above $S$ at time $
 
 ## Related topics
 
-- [Leaky integrate-and-fire neuron](../../leaky-integrate-and-fire-neuron/README.md)
+- [Leaky integrate-and-fire neuron](../../../leaky-integrate-and-fire-neuron/README.md)
 
 ## Sources
 

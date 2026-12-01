@@ -24,7 +24,7 @@ With the formula, steady-state sensitivities need no long Monte Carlo runs. Both
 
 ## Depends on
 
-- [Stationary finite state projection for the chemical master equation](../stationary-finite-state-projection-for-the-chemical-master-equation.md)
+- [Stationary finite state projection for the chemical master equation](../../../stochastic-reaction-networks/stationary-finite-state-projection-for-the-chemical-master-equation.md)
 
 ## Proof sketch
 
@@ -32,7 +32,7 @@ Write $\Psi(x,t)=\mathbb E_x f(X_\theta(t))$. The finite-time sensitivity has th
 
 ## Related topics
 
-- [Stochastic reaction networks](../README.md)
+- [Stochastic reaction networks](../../../stochastic-reaction-networks/README.md)
 
 ## Sources
 

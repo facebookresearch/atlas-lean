@@ -21,7 +21,7 @@ $$\sqrt{N}(\tau_N - \tau) \Rightarrow -\frac{\nabla\phi(X(\tau))\cdot Z(\tau)}{\
 
 ## Proof depends on
 
-- [Gronwall inequality (integral form)](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality (integral form)](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Proof sketch
 
