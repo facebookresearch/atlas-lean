@@ -97,7 +97,6 @@ public theorem_wanted inclExclLikeSum_roundDown_extrema {n : ℕ} (hn : 2 ≤ n)
         2 ^ (n - 2)
 
 
-
 /-- **Sharp bounds for two-term tail sums of Tverberg's ceiling sum.** For integers $a, b$ and
 natural numbers $m, K$, let
 $T(a, b, m, K) = \sum_{k=1}^{K} f^{(\lceil \cdot \rceil)}((a, b), m, k)$, where
