@@ -174,10 +174,13 @@ private theorem repress_mem (s : ProfileSite) {c : ℝ} (hc : c ∈ Set.Ico (0 :
   linarith [mul_lt_mul_of_pos_left hc.2 (factor_pos s),
     mul_le_mul_of_nonneg_left s.air.property.2 h]
 
-/-- Predicted depleted fraction after processing sites from distal to proximal, starting at zero. -/
+/-- Predicted depleted fraction after processing sites on tandem 3'-UTR isoforms from distal to
+proximal, starting at zero; this biological interpretation assumes nested site-bearing isoform
+populations rather than arbitrary overlapping isoforms. -/
 def depletion (sites : List ProfileSite) : ℝ := sites.foldl (fun c s => s.repress c) 0
 
-/-- TargetScan7 cumulative weighted context++ score of an ordered isoform profile. -/
+/-- TargetScan7 cumulative weighted context++ score of an ordered tandem 3'-UTR isoform profile
+processed from distal to proximal. -/
 def cumulativeWeightedScore (sites : List ProfileSite) : ℝ := Real.logb 2 (1 - depletion sites)
 
 /-- Weighted score of an isolated site: the unaffected fraction retains all of its expression. -/
@@ -273,8 +276,9 @@ theorem cumulativeWeightedScore_le_of_sublist {xs ys : List ProfileSite} (h : xs
       exact (factor_pos s).le
     · exact fun t hmem => repress_le_of_le s (hd t (List.mem_cons_of_mem _ hmem)) (hs t hmem)
 
-/-- For sites sharing the same affected fraction `a`, unaffected molecules retain expression `1`,
-while the affected molecules multiply all site factors. In particular the order then drops out. -/
+/-- Under the tandem 3'-UTR nesting assumption, sites with equal affected fraction `a` occur on the
+same affected isoform population (up to zero-abundance isoforms): unaffected molecules retain
+expression `1`, affected molecules multiply all site factors, and processing order drops out. -/
 theorem remaining_eq_of_constant_air (sites : List ProfileSite) (a : AIR)
     (h : ∀ s ∈ sites, s.air = a) :
     1 - depletion sites = 1 - (a : ℝ) + a * (2 : ℝ) ^ (sites.map (fun s => (s.score : ℝ))).sum := by
