@@ -23,6 +23,11 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] {e : ι → V} (he : Orthonor
     (Matrix.of fun i j => ⟪I (e i), e j⟫_ℝ).det ≤ 1 :=
   he.det_inner_map_apply_le_one I
 
+-- The bound on the absolute value, for any linear isometry and any orthonormal family.
+example {ι : Type*} [Fintype ι] [DecidableEq ι] {e : ι → V} (he : Orthonormal ℝ e) :
+    |(Matrix.of fun i j => ⟪I (e i), e j⟫_ℝ).det| ≤ 1 :=
+  he.abs_det_inner_map_apply_le_one I
+
 -- For the identity isometry the matrix is the identity, and the bound is attained.
 example {ι : Type*} [Fintype ι] [DecidableEq ι] {e : ι → V} (he : Orthonormal ℝ e) :
     (Matrix.of fun i j => ⟪(LinearIsometry.id : V →ₗᵢ[ℝ] V) (e i), e j⟫_ℝ).det = 1 := by
