@@ -70,7 +70,10 @@ noncomputable def weightedWiredActiveTheta
       (FK.betaParams J beta) q)
     (crossIndG (boxActiveEdge d n) 0 n)
 
-/-- The OSSS denominator: four times the maximal summed connection probability from a box site. -/
+/-- The OSSS denominator: four times the maximum, over sites `x` of the box of radius `n`, of the
+  average over `j < n` of the probability, under the wired random-cluster measure on the box with
+  edge parameters `1 - exp(-β J e)` and cluster weight `q`, that `x` is connected by open edges of
+  the box to the sites at sup-norm distance `j` from `x` (the value is `0` when `n = 0`). -/
 noncomputable def weightedWiredActiveDenom
     (d n : ℕ) (J : Sym2 (boxVerts d n) → ℝ) (q beta : ℝ) : ℝ := by
   classical

@@ -19,7 +19,7 @@ weight duality with a defect factor.
 
 ## i. Overview
 
-`torusDualConfig` opens the quarter-turn image of an edge when the edge is closed. Clusters of the
+`torusDualConfig` opens an edge exactly when its quarter-turn image is closed. Clusters of the
 dual are faces, and the signed Euler relation gives `torus_weight_duality_signed`: primal weight at
 `p` equals dual weight at the dual parameter times `q ^ defect`. The `q`-sandwich
 `torus_weight_q_sandwich` and `torus_normalized_event_comparison` are conditional on
@@ -55,8 +55,8 @@ open StatMech.Onsager
 
 /-! ## A. Dual configuration -/
 
-/-- The quarter-turn dual configuration: the image of an edge is open exactly when the edge is
-  closed. -/
+/-- The quarter-turn dual configuration: an edge `e` is open exactly when its image under the
+  quarter turn `(x, y) ↦ (y, -x)` is closed in `ω`. -/
 def torusDualConfig (L : ℕ)
     (ω : ConfigSpace (Sym2 (ZMod L × ZMod L))) :
     ConfigSpace (Sym2 (ZMod L × ZMod L)) :=
@@ -309,7 +309,8 @@ lemma torus_weight_duality_of_defect (L : ℕ) [Fact (2 < L)]
         torusDualWeight L (dualParam p q) q K * q ^ δ := by
   rw [torus_weight_duality_signed L K hK hp hp1 hq, hδ, zpow_natCast]
 
-/-- Every spanning subgraph of the torus has geometric defect `0`, `1` or `2`. -/
+/-- The proposition that every spanning subgraph of the torus has geometric defect `0`, `1` or
+  `2`. -/
 def TorusDefectClassified (L : ℕ) [Fact (2 < L)] : Prop :=
   ∀ K : SimpleGraph (ZMod L × ZMod L), K ≤ onsTorusGraph L →
     torusGeometricDefect L K = 0 ∨ torusGeometricDefect L K = 1 ∨
