@@ -13,33 +13,45 @@ import MathlibExt.Combinatorics.Enumerative.Partition.FrobeniusPartitionsFourRep
 /-!
 # Tests for the parity of Frobenius partitions of `4n + 1`
 
-Independent checks count fixed rows at weights one and five. The forward client obtains a
-pentagonal index at weight one, and the reverse client uses `-1` at weight twenty-one.
+An independent enumeration of row pairs checks the odd case at weight one and the even case
+at weight nine. A client also uses the negative pentagonal index `-1` at weight twenty-one.
 -/
 
 namespace MathlibExtTest.Combinatorics.Enumerative.Partition
 
 open MetaMathlibExt
 
--- The only bounded odd-part partition of 1 is 1.
-private theorem weight_one_odd : frobeniusPartitionRepCount 4 1 % 2 = 1 := by
-  have h := frobeniusPartitionRepCount_mod_two 4 1
-  rw [Nat.ModEq] at h
-  exact h.trans (by decide +kernel)
+-- List the sums of rows of length `r` and sum at most `budget`, once per row.
+-- The final argument is the largest allowed entry; each entry occurs at most four times.
+private def rowSums (r budget : ℕ) : ℕ → List ℕ
+  | 0 => if r ≤ 4 then [0] else []
+  | i + 1 => (List.range (min r 4 + 1)).flatMap fun copies =>
+      let weight := copies * (i + 1)
+      if weight ≤ budget then
+        (rowSums (r - copies) (budget - weight) i).map (weight + ·)
+      else []
 
-example : ∃ k : ℤ, 5 * k * (3 * k + 1) = 0 := by
-  have hOdd : frobeniusPartitionRepCount 4 (4 * 0 + 1) % 2 = 1 := by
-    simpa only [Nat.mul_zero, Nat.zero_add] using weight_one_odd
-  obtain ⟨k, hk⟩ := (frobeniusPartitionRepCount_four_four_mul_add_one_mod_two 0).1 hOdd
-  exact ⟨k, hk.symm.trans (by decide)⟩
+-- Count ordered row pairs of the same length whose sums add to `n - r`.
+private def referenceCount (n : ℕ) : ℕ :=
+  ((List.range (n + 1)).map fun r =>
+    let budget := n - r
+    let sums := rowSums r budget budget
+    (sums.map fun a => (sums.filter fun b => a + b == budget).length).sum).sum
 
--- The bounded odd-part partitions of 5 are 5 and 3 + 1 + 1, but not five ones.
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-example : frobeniusPartitionRepCount 4 5 % 2 = 0 := by
-  have h := frobeniusPartitionRepCount_mod_two 4 5
-  rw [Nat.ModEq] at h
-  exact h.trans (by decide +kernel)
+example : referenceCount 1 = 1 ∧ referenceCount 9 = 142 := by decide +kernel
+
+example : frobeniusPartitionRepCount 4 (4 * 0 + 1) % 2 = referenceCount 1 % 2 := by
+  rw [show referenceCount 1 % 2 = 1 by decide +kernel]
+  exact (frobeniusPartitionRepCount_four_four_mul_add_one_mod_two 0).2 ⟨0, by decide⟩
+
+example : frobeniusPartitionRepCount 4 (4 * 2 + 1) % 2 = referenceCount 9 % 2 := by
+  rw [show referenceCount 9 % 2 = 0 by decide +kernel]
+  have hNotOdd : ¬ frobeniusPartitionRepCount 4 (4 * 2 + 1) % 2 = 1 := by
+    intro hOdd
+    obtain ⟨k, hk⟩ := (frobeniusPartitionRepCount_four_four_mul_add_one_mod_two 2).1 hOdd
+    rw [mul_assoc] at hk
+    omega
+  omega
 
 example : frobeniusPartitionRepCount 4 (4 * 5 + 1) % 2 = 1 :=
   (frobeniusPartitionRepCount_four_four_mul_add_one_mod_two 5).2 ⟨-1, by decide⟩
