@@ -68,14 +68,14 @@ example : medianContigDepth 2 (![0, 1, 3] : Fin 3 → Fin 6) ![![0, 1], ![1, 5]]
   simp [medianContigDepth, List.ofFn_succ, h0, h1, List.insertionSort_nil]
   norm_num
 
-/-- With reads as long as the genome, every read covers every base. -/
-lemma depth_self {N : ℕ} (starts : Fin N → Fin 2) (x : Fin 2) : depth 2 starts x = N := by
+-- With reads as long as the genome, every read covers every base.
+private lemma depth_self {N : ℕ} (starts : Fin N → Fin 2) (x : Fin 2) : depth 2 starts x = N := by
   have h : (Finset.univ.filter fun j => Covers 2 2 (starts j) x) = Finset.univ :=
     Finset.filter_true_of_mem fun j _ => Nat.mod_lt _ two_pos
   simp [depth, h]
 
-/-- So a contig of one base collapsing the two positions has median depth `2 N`. -/
-lemma medianContigDepth_self {N : ℕ} (starts : Fin N → Fin 2) :
+-- So a contig of one base collapsing the two positions has median depth `2 N`.
+private lemma medianContigDepth_self {N : ℕ} (starts : Fin N → Fin 2) :
     medianContigDepth 2 starts (fun (_ : Fin 1) (c : Fin 2) => c) = 2 * N := by
   simp [medianContigDepth, contigDepth, depth_self, List.insertionSort_nil]
 
