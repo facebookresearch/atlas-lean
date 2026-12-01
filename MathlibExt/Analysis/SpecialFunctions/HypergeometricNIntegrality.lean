@@ -199,7 +199,9 @@ def NIntegral (α β : Multiset ℚ) : Prop :=
 
 /-- The count `λₚ = #{i : p ∤ den αᵢ} - #{j : p ∤ den βⱼ}`.  For a
 rational number `t`, `p ∤ t.den` is equivalent to `t ∈ ℤₚ`, which is
-the form used by Delaygue–Rivoal–Roques, §2.1. -/
+the form used in §2.1 of E. Delaygue, T. Rivoal and J. Roques, *On Dwork's `p`-adic
+formal congruences theorem and hypergeometric mirror maps*, Mem. Amer. Math. Soc. 246 (2017),
+no. 1163. -/
 noncomputable def lambda (α β : Multiset ℚ) (p : ℕ) : ℤ :=
   ((α.filter fun t => ¬ p ∣ t.den).card : ℤ) -
     ((β.filter fun t => ¬ p ∣ t.den).card : ℤ)

@@ -1,5 +1,18 @@
 # Continuum balances
 
+## B.1. The one-dimensional integral balance
+
+- [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md)
+
+## B.2. Divergence-form diffusion with variable diffusivity
+
+- [Product rule for the diffusion term](deriv-mul-deriv.md)
+- [The term `D' ∂ₓu` cannot be dropped](deriv-id-mul-deriv-sq.md)
+
+## B.3. Several dimensions, conditional on the divergence theorem
+
+- [Integral balance in divergence form](has-deriv-at-set-integral-of-divergence.md)
+
 ## C.2. Separated heat modes
 
 - [Has Deriv At heat Mode time](has-deriv-at-heat-mode-time.md)
@@ -13,7 +26,3 @@
 ## D. Energy decay and uniqueness for the Dirichlet heat equation
 
 - [The heat energy is nonnegative](heat-energy-nonneg.md)
-- [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md)
-- [Product rule for the diffusion term](deriv-mul-deriv.md)
-- [The term `D' ∂ₓu` cannot be dropped](deriv-id-mul-deriv-sq.md)
-- [Integral balance in divergence form](has-deriv-at-set-integral-of-divergence.md)

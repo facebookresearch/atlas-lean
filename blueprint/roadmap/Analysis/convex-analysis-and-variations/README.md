@@ -16,7 +16,6 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [First-order conditions for convexity and optimality](first-order-conditions-for-convexity/README.md)
 - [Gradient descent](gradient-descent/README.md)
 - [Lagrange duality](lagrange-duality/README.md)
-- [Linear convergence of gradient descent](linear-convergence-of-gradient-descent/README.md)
 - [Lipschitz regularization by inf-convolution](lipschitz-regularization-by-inf-convolution/README.md)
 - [Lower complexity bounds for first-order methods](lower-complexity-bounds-for-first-order-methods/README.md)
 - [Minimizers of attractive–repulsive energies](minimizers-of-attractive-repulsive-energies/README.md)

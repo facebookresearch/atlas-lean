@@ -51,9 +51,7 @@
 - [Squared Frobenius norm](frob-sq-eq-norm-sq.md)
 - [Singular Seq](singular-seq.md)
 - [Singular Tail Sq](singular-tail-sq.md)
-- [Eckart–Young, Frobenius lower bound](singular-tail-sq-le-frob-sq-sub.md)
 - [Eckart–Young, attainment](exists-rank-le-frob-sq-sub-eq.md)
-- [Eckart–Young, the tail is the minimum squared Frobenius error](is-least-frob-sq-sub.md)
 - [Frob Sq eq sum sq singular Seq](frob-sq-eq-sum-sq-singular-seq.md)
 - [Whitening form](is-least-frob-sq-whitened.md)
 

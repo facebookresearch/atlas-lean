@@ -9,8 +9,8 @@
 ## Inserting one point into a finite set
 
 - [The next element of a finite set](exists-next.md)
-- [Prod cells eq erase](prod-cells-eq-erase.md)
-- [Prod cells insert](prod-cells-insert.md)
+- [Splitting a cell product at the next point](prod-cells-eq-erase.md)
+- [Cell products after inserting a point](prod-cells-insert.md)
 - [Splitting a cell sum at the next point](sum-cells-eq-erase.md)
 - [Cell sums after inserting a point](sum-cells-insert.md)
 
