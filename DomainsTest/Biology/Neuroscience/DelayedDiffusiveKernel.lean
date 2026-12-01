@@ -26,10 +26,7 @@ private def model : Field where
   η := 1
   offset_nonneg := le_rfl
   horizon := by norm_num
-  leak_pos := by norm_num
-  diffusion_pos := by norm_num
   decay_pos := by norm_num
-  amplitude_ne := one_ne_zero
 
 private def left : Site := ⟨-1, by constructor <;> norm_num⟩
 private def right : Site := ⟨1, by constructor <;> norm_num⟩
@@ -38,14 +35,27 @@ private theorem extremeDelay : (sampleTime model left right : ℝ) = -2 ∧
     (sampleTime model left left : ℝ) = 0 := by norm_num [sampleTime, model, left, right]
 
 private theorem identityLaw : HasFDerivAt (input model id continuous_id)
-    (variation ℝ model 1) 0 := input_hasFDerivAt model continuous_id rfl (hasDerivAt_id 0)
+    (variation ℝ model 1) 0 := input_hasFDerivAt model continuous_id (hasDerivAt_id 0)
 
 private theorem cubicLaw : HasFDerivAt (input model (fun v => v + v ^ 3) (by fun_prop))
     (variation ℝ model 1) 0 := by
-  apply input_hasFDerivAt _ _ (by norm_num)
+  apply input_hasFDerivAt
   convert (hasDerivAt_id (0 : ℝ)).add ((hasDerivAt_id (0 : ℝ)).pow 3) using 1
   · rfl
   · norm_num
+
+private theorem affineWithoutDiffusion (α : ℝ) :
+    let p : Field := { model with α := α, d := 0 }
+    HasFDerivAt (input p (fun v => 3 + 2 * v) (by fun_prop)) (variation ℝ p 2) 0 := by
+  apply input_hasFDerivAt
+  simpa using (((hasDerivAt_id (0 : ℝ)).const_mul 2).const_add 3)
+
+private theorem absentComponent (α : ℝ) (x : Site) :
+    let p : Field := { model with α := α, d := 0, η := 0 }
+    ∀ φ : History p.h ℝ, input p (fun v => 3 + 2 * v) (by fun_prop) φ x = 0 := by
+  intro p φ
+  rw [input_apply]
+  simp [p, Set.IccExtend]
 
 private theorem leftEven : variation ℂ model 1 (modeHistory model 0
     (fun y => cosh (2 * y)) (by fun_prop)) left =
