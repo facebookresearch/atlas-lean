@@ -111,7 +111,10 @@ theorem barDerivAlong_fun_sub {f g : E → ℂ} {x : E} (hf : DifferentiableAt �
   simp only [barDerivAlong, fderiv_fun_sub hf hg, sub_apply]
   ring
 
-/-- The Leibniz rule for Wirtinger derivatives. -/
+/-- **Leibniz rule for Wirtinger derivatives.** If `f, g : E → ℂ` are real differentiable at `x`,
+then
+`barDerivAlong (fun y => f y * g y) v x = f x * barDerivAlong g v x + g x * barDerivAlong f v x` for
+every `v`. -/
 theorem barDerivAlong_fun_mul {f g : E → ℂ} {x : E} (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) (v : E) :
     barDerivAlong (fun y => f y * g y) v x =
@@ -182,8 +185,8 @@ theorem barDerivAlong_comp_clm {F : Type*} [NormedAddCommGroup F] [NormedSpace �
   simp only [barDerivAlong, h.fderiv, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.coe_restrictScalars', map_smul]
 
-/-- On a product `P × ℂ`, the Wirtinger derivative along `(0, 1)` is the one-variable `∂/∂z̄` in
-the second variable. -/
+/-- If `F : P × ℂ → ℂ` is real differentiable at `(p, w)`, its Wirtinger derivative along `(0, 1)`
+at `(p, w)` is the one-variable `∂/∂z̄` of `w' ↦ F (p, w')` at `w`. -/
 theorem barDerivAlong_zero_one {P : Type*} [NormedAddCommGroup P] [NormedSpace ℂ P]
     {F : P × ℂ → ℂ} {p : P} {w : ℂ} (hF : DifferentiableAt ℝ F (p, w)) :
     barDerivAlong F (0, 1) (p, w) = barDeriv (fun w' => F (p, w')) w := by
@@ -226,9 +229,9 @@ section Param
 variable {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P] {g : P → ℂ → ℂ} {s : Set P}
   {k : Set ℂ}
 
-/-- **Smooth dependence on parameters.** Let `s` be open in `P`, `k ⊆ ℂ` compact, and
-`g : P → ℂ → ℂ` with `↿g` of class `Cⁿ` on `s × ℂ` and `g p w = 0` for `p ∈ s`, `w ∉ k`. Then
-`(p, z) ↦ T (g p) z` is `Cⁿ` on `s × ℂ`, where `T` is the Cauchy–Green transform. -/
+/-- **Smooth dependence of the Cauchy–Green transform on parameters.** Let `s` be open in `P`,
+`k ⊆ ℂ` compact, and `g : P → ℂ → ℂ` with `↿g` of class `Cⁿ` on `s × ℂ` and `g p w = 0` for `p ∈ s`,
+`w ∉ k`. Then `(p, z) ↦ T (g p) z` is `Cⁿ` on `s × ℂ`, where `T` is the Cauchy–Green transform. -/
 theorem contDiffOn_cauchyGreenTransform_param {n : ℕ∞} (hs : IsOpen s) (hk : IsCompact k)
     (hgs : ∀ p ∈ s, ∀ w ∉ k, g p w = 0) (hg : ContDiffOn ℝ n ↿g (s ×ˢ univ)) :
     ContDiffOn ℝ n (fun q : P × ℂ => cauchyGreenTransform (g q.1) q.2) (s ×ˢ univ) :=
