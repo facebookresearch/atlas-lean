@@ -11,3 +11,4 @@
 - [Mean curvature of the unit sphere](level-set-mean-curvature-sphere.md)
 - [Reading the Gaussian curvature of a graph from its slopes](graph-curvature-from-boundary-slope.md)
 - [Hyperplanes have zero mean curvature](level-set-mean-curvature-affine.md)
+- [Minimal surfaces in Euclidean three-space](minimal-surfaces/README.md)
