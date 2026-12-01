@@ -69,7 +69,7 @@ Generalizations with two functors (dialgebras) are developed in this wiki under 
 
 ### 8. Modules over a monad and bar constructions (elective)
 
-A left module over $T$ is a functor $M$ with an action $TM \Rightarrow M$, and right modules are dual. The two-sided bar construction $B(M, T, N)$ is a simplicial object built from these actions, and it gives the free resolution of an algebra. This wiki develops the theory as follows:
+A left module over $T$ is a functor $N$ with an action $TN \Rightarrow N$; a right module $M$ has an action $MT \Rightarrow M$. The general two-sided bar construction $B(M,T,N)$ is a simplicial object with degree-$n$ term $MT^nN$, built from the module actions, multiplication and unit. For a $T$-algebra $A$, the regular-right-module specialization $B(T,T,A)$ is the augmented free bar resolution of $A$: its terms are free $T$-algebras, and the unit gives a contraction after forgetting the algebra structure. May, Section 9, Construction 9.6 and Proposition 9.8, treats the construction and its regular specialization. This wiki develops the abstract monadic theory as follows:
 
 - [Left and right module functors for a monad](../left-and-right-module-functors-for-a-monad/README.md)
 - [Two-sided monadic bar construction: levelwise core and elementary operators](../two-sided-monadic-bar-construction-levelwise-cor/README.md)
@@ -106,4 +106,5 @@ Source for the background on triples: Barr–Wells, Section 3.1.
 ## Sources
 
 - Michael Barr and Charles Wells, *Toposes, Triples and Theories*, Grundlehren der mathematischen Wissenschaften 278, Springer, 1985; reprinted in Reprints in Theory and Applications of Categories 12 (2005). Chapter 3, Sections 3.1–3.7, and Chapter 9, Sections 9.1–9.4.
+- J. P. May, [*The Geometry of Iterated Loop Spaces*](https://www.math.uchicago.edu/~may/BOOKS/geom_iter.pdf), Lecture Notes in Mathematics 271, Springer, 1972. Section 9, Construction 9.6 and Proposition 9.8.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for each declaration linked above.
