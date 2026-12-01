@@ -14,12 +14,12 @@ algebras remain valid cases there.
 ## Depends on
 
 - [Extended-weight GNS models](extended-weight-gns-models.md)
-- [Extended positive weights](../../not-yet-classified/weight/weight.md)
+- [Extended positive weights](../../../not-yet-classified/weight/weight.md)
 
 ## Proof depends on
 
-- [Positive adjoint squares](../../not-yet-classified/weight/left-square.md)
-- [Unitary from a coefficient-linear isometry](../../not-yet-classified/unitary/of-linear-isometry-equiv.md)
+- [Positive adjoint squares](../../../not-yet-classified/weight/left-square.md)
+- [Unitary from a coefficient-linear isometry](../../../not-yet-classified/unitary/of-linear-isometry-equiv.md)
 
 ## Expansion
 

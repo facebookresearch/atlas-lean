@@ -17,7 +17,7 @@ sigma-unitality assumption is imposed.
 
 ## Depends on
 
-- [Right Hilbert C-star modules](norm-compatible-right-cstar-modules.md)
+- [Right Hilbert C-star modules](../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
 - [Adjointable endomorphism algebra](../../not-yet-classified/adjointable/end.md)
 
 ## Proof depends on

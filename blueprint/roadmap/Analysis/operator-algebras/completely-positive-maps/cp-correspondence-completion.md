@@ -18,7 +18,7 @@ and $E$ are retained. Null and zero cases are included.
 ## Depends on
 
 - [Completely positive tensor form](cp-induced-module-tensor-form.md)
-- [Right Hilbert C-star modules](norm-compatible-right-cstar-modules.md)
+- [Right Hilbert C-star modules](../gns-construction/hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md)
 
 ## Proof depends on
 
