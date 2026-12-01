@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Omics.CellularNeighborhoods
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
 
 /-!
 # Planar window and clustering checks
