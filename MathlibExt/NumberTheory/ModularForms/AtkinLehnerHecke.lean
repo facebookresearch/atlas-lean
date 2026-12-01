@@ -147,20 +147,6 @@ private lemma heckeUpper_mul_eq (Q R x y ℓ j' m : ℤ) (hb : Q * x - R * ℓ *
   · linear_combination (-(ℓ * (Q * (R * ℓ)))) * hb
   · linear_combination (-(ℓ * Q)) * hb
 
-private lemma val_heckeUpperMatrix_eq_algebraMap {ℓ : ℕ} (hℓ : ℓ ≠ 0) (j : ℕ) :
-    (heckeUpperMatrix ℓ j : Matrix (Fin 2) (Fin 2) ℝ) =
-      (!![1, (j : ℤ); 0, (ℓ : ℤ)]).map (algebraMap ℤ ℝ) := by
-  rw [val_heckeUpperMatrix hℓ]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp
-
-private lemma val_heckeDiagMatrix_eq_algebraMap {ℓ : ℕ} (hℓ : ℓ ≠ 0) :
-    (heckeDiagMatrix ℓ : Matrix (Fin 2) (Fin 2) ℝ) =
-      (!![(ℓ : ℤ), 0; 0, 1]).map (algebraMap ℤ ℝ) := by
-  rw [val_heckeDiagMatrix hℓ]
-  ext a b
-  fin_cases a <;> fin_cases b <;> simp
-
 private lemma heckeDiagMatrix_mul_alGL (W : AtkinLehnerDatum N Q) {ℓ : ℕ} [NeZero (N * ℓ)]
     (hℓ : ℓ ≠ 0) {x y : ℤ} (h : (Q : ℤ) * x - ((W.R * ℓ : ℕ) : ℤ) * (ℓ * y) = 1) :
     ∃ γ ∈ Gamma0 N, heckeDiagMatrix ℓ * (heckeDatum W ℓ x y h).alGL =
@@ -176,8 +162,8 @@ private lemma heckeDiagMatrix_mul_alGL (W : AtkinLehnerDatum N Q) {ℓ : ℕ} [N
     refine mul_right_cancel₀ hne ?_
     linear_combination -h'
   refine ⟨⟨_, hdet⟩, Gamma0_mem.2 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ⟨1 - ℓ, ?_⟩),
-    mul_alGL_eq_of_mat _ (val_heckeDiagMatrix_eq_algebraMap hℓ)
-      (val_heckeDiagMatrix_eq_algebraMap hℓ) key⟩
+    mul_alGL_eq_of_mat _ (val_heckeDiagMatrix_eq_map hℓ)
+      (val_heckeDiagMatrix_eq_map hℓ) key⟩
   simp [heckeDiagConj, W.hM_int]
 
 private lemma heckeUpperMatrix_mul_alGL (W : AtkinLehnerDatum N Q) {ℓ : ℕ} [NeZero (N * ℓ)]
@@ -198,7 +184,7 @@ private lemma heckeUpperMatrix_mul_alGL (W : AtkinLehnerDatum N Q) {ℓ : ℕ} [
     linear_combination -h'
   refine ⟨⟨_, hdet⟩, Gamma0_mem.2 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2
     ⟨ℓ * (W.R * ℓ * j' + ℓ - 1), ?_⟩), mul_alGL_eq_of_mat _
-      (val_heckeUpperMatrix_eq_algebraMap hℓ j) (val_heckeUpperMatrix_eq_algebraMap hℓ j') key⟩
+      (val_heckeUpperMatrix_eq_map hℓ j) (val_heckeUpperMatrix_eq_map hℓ j') key⟩
   simp [heckeUpperConj, W.hM_int]
 
 -- The Atkin–Lehner operator commutes with the Hecke operators `T_ℓ`, `ℓ ∤ N`, in every weight;
