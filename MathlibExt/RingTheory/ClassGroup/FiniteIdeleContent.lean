@@ -206,9 +206,14 @@ private theorem assocIdeal_mul (x y : (FiniteAdeleRing R K)ˣ) :
   intro v
   rw [expAt_mul, zpow_add₀ (coeIdeal_asIdeal_ne_zero R K v)]
 
-private theorem fractionalIdeal_eq_of_count_eq {I J : FractionalIdeal R⁰ K}
+/-- **A nonzero fractional ideal is determined by its `𝔭`-adic orders.** Over a Dedekind domain
+`R` with fraction field `K`, two nonzero fractional ideals `I` and `J` with
+`FractionalIdeal.count K v I = FractionalIdeal.count K v J` for every height-one prime `v` (a
+nonzero prime ideal of `R`) are equal. -/
+theorem fractionalIdeal_eq_of_count_eq {I J : FractionalIdeal R⁰ K}
     (hI : I ≠ 0) (hJ : J ≠ 0)
-    (h : ∀ v : HeightOneSpectrum R, FractionalIdeal.count K v I = FractionalIdeal.count K v J) :
+    (h : ∀ v : HeightOneSpectrum R,
+      FractionalIdeal.count K v I = FractionalIdeal.count K v J) :
     I = J :=
   calc I = ∏ᶠ v : HeightOneSpectrum R, (v.asIdeal : FractionalIdeal R⁰ K) ^
         (FractionalIdeal.count K v I) :=
@@ -239,7 +244,10 @@ public def contentHom : (FiniteAdeleRing R K)ˣ →* ClassGroup R where
         (Units.mk0 (assocIdeal R K x) (assocIdeal_ne_zero R K x)) :=
   rfl
 
-private theorem count_spanSingleton_eq_neg_log_valuation (v : HeightOneSpectrum R) (u : Kˣ) :
+/-- **The `𝔭`-adic order of a principal fractional ideal.** Over a Dedekind domain `R` with
+fraction field `K`, for a height-one prime `v` (a nonzero prime ideal of `R`) and a unit `u` of
+`K`, the `v`-adic order of the principal fractional ideal `(u)` is `ord_v(u) = -log v(u)`. -/
+theorem count_spanSingleton_eq_neg_log_valuation (v : HeightOneSpectrum R) (u : Kˣ) :
     FractionalIdeal.count K v (FractionalIdeal.spanSingleton R⁰ (u : K)) =
       -log (v.valuation K (u : K)) := by
   classical

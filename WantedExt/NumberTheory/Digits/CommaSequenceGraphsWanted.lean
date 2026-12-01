@@ -40,17 +40,6 @@ public theorem_wanted two_commaChildren_iff (b : ℕ) (hb : 2 ≤ b) :
         ∃ d i : ℕ, 1 ≤ d ∧ d ≤ b - 2 ∧
           Nat.digits b n = [b - 1 - d, d] ++ List.replicate i (b - 1) ++ [d])
 
-/-- **The comma-child graph has an infinite path.** For every base $b \ge 2$ there is a sequence
-$a_0, a_1, \dots$ of positive integers such that for every $i$ there is a comma candidate digit
-$y$ of $a_i$ in base $b$ with $a_{i+1} = a_i + b\,(a_i \bmod b) + y$, that is, each $a_{i+1}$ is
-a comma-child of $a_i$.
-
-Source: Éric Angelini, Michael S. Branicky, Giovanni Resta, N. J. A. Sloane, and
-David W. Wilson, *The Comma Sequence: A Simple Sequence with Bizarre Properties*, The Fibonacci
-Quarterly 62 (2024), no. 3, Theorem 5.6 (`fq-2024-sloane05302024-thm-5.6`). -/
-public theorem_wanted exists_infinite_commaChild_path (b : ℕ) (hb : 2 ≤ b) :
-    ∃ a : ℕ → ℕ, (∀ i, 0 < a i) ∧
-      ∀ i, ∃ y : Fin b, IsCommaCandidate b (a i) y ∧ a (i + 1) = a i + b * (a i % b) + y.val
 
 /-- **There is a unique infinite comma-child path from 1 in base 3.** There is exactly one
 sequence $a_0, a_1, \dots$ of natural numbers with $a_0 = 1$ such that for every $i$ there is a
