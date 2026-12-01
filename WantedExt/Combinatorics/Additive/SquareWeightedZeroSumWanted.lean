@@ -23,6 +23,7 @@ public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
 public import MathlibExt.Combinatorics.Additive.UnitSquareConsecutiveTwentyFive
 public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddPrimePower
+public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddSquareLowerBound
 
 namespace MetaMathlibExt
 
@@ -294,16 +295,6 @@ public theorem_wanted no_squareWeightedSubseq_fourTerm_pattern (p r : ℕ)
     ¬HasWeightedZeroSumSubseq (squareSet (p ^ r))
       ![u * w₁, u * w₂, (p : ZMod (p ^ r)) * w₁, (p : ZMod (p ^ r)) * w₂]
 
-/-- **The square-weighted Davenport constant of an odd square is at least five.** Let $n \ge 2$
-be an odd perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$
-be the set of integers $a$ with $0 \le a < n$ whose residue modulo $n$ lies in $S(n)$. Then the
-$A$-weighted Davenport constant $D_{S(n)}$ of $\mathbb{Z}_n$ is at least $5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 26. -/
-public theorem_wanted weightedDavenport_squareSet_oddSquare_lowerBound (n : ℕ)
-    (hn : 2 ≤ n) (hnOdd : Odd n) (hsquare : IsSquare n) :
-    5 ≤ weightedDavenport (zmodWeightReps (squareSet n)) (ZMod n)
 
 /-- **Three unit-square cosets sum to every residue modulo an odd prime power.** Let $p$ be an
 odd prime, let $r \ge 1$, and let $A = U(p^r)^2$ be the set of squares of units of
