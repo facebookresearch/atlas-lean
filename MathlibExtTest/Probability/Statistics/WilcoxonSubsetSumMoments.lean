@@ -11,7 +11,7 @@ module
 import MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 import Mathlib.Tactic.Linarith
 
-open WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
+open MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 
 namespace MathlibExtTest.Probability.Statistics.WilcoxonSubsetSumMoments
 

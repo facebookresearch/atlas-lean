@@ -37,7 +37,7 @@ Taking complements `S ↦ {1, …, n} \ S` is an involution of the subsets that 
 
 @[expose] public section
 
-namespace WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
+namespace MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
 
 /-- **Number of subsets with a given sum.** The number `c_n(t)` of subsets of `{1, …, n}` with
 sum `t`. -/
@@ -170,4 +170,4 @@ public theorem subsetSum_moments_symm (n : ℕ) :
     · intro S _
       simp
 
-end WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
+end MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments
