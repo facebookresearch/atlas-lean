@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/KnuthGammaBernstein.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5069a58f63df9c99923e487a03f940d1bc777c80838f8bf6f39e8c3fd9d34f0b", "rationale": "Move and prove Adegoke’s generalized Bernstein identity (Theorem 15, equation (50)), preserving its name, statement and source docstring. The statement comes from WantedExt/Combinatorics/Enumerative/KnuthOldSumWanted.lean. Also: Move and prove Adegoke’s Simons-type identity (Proposition 7, equation (62)) using the existing polynomial moments, preserving its statement and docstring. Also: Derive the Simons polynomial identity from Mathlib’s shifted Legendre reflection instead of a separate coefficient proof. Also: Prove the even-index gamma-binomial sum (Adegoke, Corollary 2, equation (16)) at zero and use the reciprocal API for its moments."}
+  ]
+}
