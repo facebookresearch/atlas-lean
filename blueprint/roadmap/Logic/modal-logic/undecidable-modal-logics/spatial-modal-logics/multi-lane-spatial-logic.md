@@ -28,4 +28,4 @@ The chop operators make MLSL a two-dimensional relative of Duration Calculus and
 
 ## Sources
 
-- S. Linker and M. Hilscher, "Proof Theory of a Multi-Lane Spatial Logic", *Logical Methods in Computer Science* 11(3), 2015, paper 4, <https://doi.org/10.2168/LMCS-11(3:4)2015>; numbers from arXiv:1504.06986v2, <https://arxiv.org/abs/1504.06986v2>: Definitions 2.1, 2.5, 2.6, 2.10, 2.11, 2.13 to 2.15 and Remark 2.7; Section 3, the proof of Proposition 3.1 (pp. 14–15), for the sensor function of a satisfying model.
+- S. Linker and M. Hilscher, "Proof Theory of a Multi-Lane Spatial Logic", *Logical Methods in Computer Science* 11(3), 2015, paper 4, <https://doi.org/10.2168/LMCS-11(3:4)2015>; numbers from arXiv:1504.06986v2, <https://arxiv.org/abs/1504.06986v2>: Definitions 2.1, 2.5, 2.6, 2.10, 2.11, 2.13 to 2.15 and Remark 2.7; Section 3, Proposition 3.1 (p. 13) and its proof. The source does not define satisfiability; this page reads it from Proposition 3.1 and its proof, whose satisfying model chooses the sensor function (pp. 14–15).
