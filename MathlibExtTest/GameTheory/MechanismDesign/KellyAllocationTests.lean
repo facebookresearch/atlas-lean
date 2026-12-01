@@ -13,6 +13,7 @@ import Mathlib.Tactic.NormNum
 
 namespace MathlibExtTest.GameTheory.MechanismDesign.Kelly
 
+open MathlibExt.GameTheory.MechanismDesign
 open MathlibExt.GameTheory.MechanismDesign.Kelly
 open MathlibExt.GameTheory.MechanismDesign.Kelly.Model
 open scoped NNReal
@@ -21,8 +22,9 @@ private def linearModel : Model (Fin 2) where
   capacity := 12
   capacity_pos := by norm_num
   utility := fun _ x ↦ x
-  admissible := fun _ ↦
-    ⟨concaveOn_id (convex_Ici 0), strictMono_id.strictMonoOn _, differentiableOn_id⟩
+
+example : IsAdmissibleUtility (fun (x : ℝ) ↦ x) :=
+  ⟨concaveOn_id (convex_Ici 0), strictMono_id.strictMonoOn _, differentiableOn_id⟩
 
 private def unequalBids (i : Fin 2) : ℝ≥0 := if i = 0 then 2 else 6
 
@@ -62,6 +64,44 @@ private theorem competitive : linearModel.IsPriceTakingEquilibrium clearingBids 
 
 example : linearModel.IsSocialOptimum (linearModel.allocation clearingBids) :=
   linearModel.isSocialOptimum_of_isPriceTakingEquilibrium _ competitive
+
+example : linearModel.welfare (fun i ↦ if i = 0 then 3 else 9) = 12 := by
+  norm_num [welfare, VCG.welfare, linearModel, Fin.sum_univ_two]
+
+-- The welfare maximizer must do more than satisfy the capacity constraint.
+example : ¬ linearModel.IsSocialOptimum (fun _ ↦ 1) := by
+  intro h
+  have hbetter := h.2 (linearModel.allocation clearingBids)
+    (linearModel.allocation_isFeasible clearingBids)
+  norm_num [welfare, VCG.welfare, linearModel, allocation, clearingTotal, clearingBids,
+    Fin.sum_univ_two] at hbetter
+
+private def satiatedModel : Model (Fin 2) :=
+  { linearModel with utility := fun i x ↦ min x (clearingBids i : ℝ) }
+
+-- A user's utility becomes constant above the target share and is not admissible.
+example : ¬ IsAdmissibleUtility (satiatedModel.utility 0) := by
+  intro h
+  have hmono : StrictMonoOn (satiatedModel.utility 0) (Set.Ici 0) := h.2.1
+  have ha : (3 : ℝ) ∈ Set.Ici 0 := by norm_num
+  have hb : (4 : ℝ) ∈ Set.Ici 0 := by norm_num
+  have hlt := hmono ha hb (by norm_num)
+  norm_num [satiatedModel, clearingBids, min_def] at hlt
+
+private theorem satiatedCompetitive : satiatedModel.IsPriceTakingEquilibrium clearingBids := by
+  have hp : satiatedModel.price clearingBids = 1 := clearingPrice
+  have ha (i : Fin 2) : satiatedModel.allocation clearingBids i = (clearingBids i : ℝ) := by
+    rw [allocation_eq_bid_div_price, hp, div_one]
+  refine ⟨by rw [hp]; norm_num, ?_⟩
+  intro i w
+  rw [payoff, hp, ha, div_one]
+  change min (w : ℝ) ↑(clearingBids i) - (w : ℝ) ≤
+    min (clearingBids i : ℝ) ↑(clearingBids i) - (clearingBids i : ℝ)
+  rw [min_self, sub_self, sub_nonpos]
+  exact min_le_left _ _
+
+example : satiatedModel.IsSocialOptimum (satiatedModel.allocation clearingBids) :=
+  satiatedModel.isSocialOptimum_of_isPriceTakingEquilibrium _ satiatedCompetitive
 
 -- The same bid profile is not a Nash equilibrium: user 0 can bid 1, get 12/11, and pay 1.
 private theorem reducedTotal : totalBid (Function.update clearingBids 0 1) = 11 := by
