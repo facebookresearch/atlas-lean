@@ -36,12 +36,16 @@ result is asserted here.
 
 @[expose] public section
 
-namespace ProbabilityTheory.FracMinHash
+namespace ProbabilityTheory
 
 open MeasureTheory Finset
 open scoped unitInterval ProbabilityTheory
 
 set_option autoImplicit false
+
+open MathlibExt.Probability.Causality MathlibExt.Probability.Sampling
+
+namespace FracMinHash
 
 /-- For a finite query, the fraction of retained labels that are also in `B`.
 An empty retained set is scored zero before division. -/
@@ -59,8 +63,6 @@ private theorem atom {α : Type*} [Fintype α] (p : unitInterval) (T : Finset α
   rw [setBernoulli_real_singleton p (Set.subset_univ _) (Set.toFinite _),
     Set.ncard_sdiff' (Set.subset_univ _)]
   simp [N, Nat.card_eq_fintype_card]
-
-open MathlibExt.Probability.Causality MathlibExt.Probability.Sampling
 
 private theorem mix {α : Type*} [Fintype α] (p : unitInterval) (f : Set α → ℝ) :
     ∫ S, f S ∂setBer(Set.univ, p) =
@@ -80,9 +82,13 @@ private theorem mix {α : Type*} [Fintype α] (p : unitInterval) (f : Set α →
   change _ = _ * (_ / ((N α).choose k : ℝ))
   field_simp
 
-/-- With `N` finite query labels independently retained at rate `0 ≤ p ≤ 1`, the probability of
-a nonempty sketch is `1 - (1-p)^N`. This includes `N = 0` and both endpoint rates. -/
-theorem prob_nonempty {α : Type*} [Fintype α] (p : unitInterval) :
+end FracMinHash
+
+open FracMinHash
+
+/-- For independent retention with probability `0 ≤ p ≤ 1` on a finite type of cardinality `N`,
+the probability that the random subset is nonempty is `1 - (1-p)^N`. This includes `N = 0`. -/
+theorem setBernoulli_univ_real_nonempty {α : Type*} [Fintype α] (p : unitInterval) :
     (setBer((Set.univ : Set α), p)).real {S | S.Nonempty} =
       1 - (1 - (p : ℝ)) ^ Fintype.card α := by
   have he : {S : Set α | S.Nonempty} = ({∅} : Set (Set α))ᶜ := by
@@ -90,16 +96,21 @@ theorem prob_nonempty {α : Type*} [Fintype α] (p : unitInterval) :
   rw [he, measureReal_compl (measurableSet_singleton _)]
   simp [Set.ncard_univ, Nat.card_eq_fintype_card]
 
+namespace FracMinHash
+
 private theorem size_mass {α : Type*} [Fintype α] (p : unitInterval) (k : ℕ) :
     (setBer((Set.univ : Set α), p)).real {S | S.ncard = k} = mass (N α) p k := by
   have h := map_ncard_setBernoulli_real_singleton (Set.toFinite (Set.univ : Set α)) p k
   rw [map_measureReal_apply (by fun_prop) (measurableSet_singleton _)] at h
   simpa [mass, N, Set.ncard_univ, Nat.card_eq_fintype_card, Set.preimage_singleton] using h
 
-/-- For `N` finite query labels independently retained at rate `0 ≤ p ≤ 1`, condition on a
-sketch size `k` of positive probability. Each particular `k`-subset then has conditional
-probability `1 / choose(N,k)`. -/
-theorem cond_size_singleton {α : Type*} [Fintype α] (p : unitInterval) (T : Finset α)
+end FracMinHash
+
+/-- For the Bernoulli random subset of a finite type of cardinality `N` with rate `0 ≤ p ≤ 1`,
+let `T` be a fixed subset of size `k`. If size `k` has positive probability, the conditional
+probability of exactly `T` given that size is `1 / choose(N,k)`. -/
+theorem cond_ncard_setBernoulli_univ_real_singleton {α : Type*} [Fintype α]
+    (p : unitInterval) (T : Finset α)
     (h : 0 < (setBer((Set.univ : Set α), p)).real {S | S.ncard = T.card}) :
     (cond (setBer(Set.univ, p)) {S : Set α | S.ncard = T.card}).real {(T : Set α)} =
       1 / ((Fintype.card α).choose T.card : ℝ) := by
@@ -113,6 +124,8 @@ theorem cond_size_singleton {α : Type*} [Fintype α] (p : unitInterval) (T : Fi
   have ⟨hc, hp⟩ := mul_ne_zero_iff.mp hl
   change _ = 1 / ((N α).choose T.card : ℝ)
   field_simp [hc, hp, hq]
+
+namespace FracMinHash
 
 private noncomputable def mark {α : Type*} (B : Finset α) (i : α) : ℝ := by
   classical exact if i ∈ B then 1 else 0
@@ -139,7 +152,10 @@ private theorem positive_sum (n : ℕ) (p : unitInterval) :
 
 /-- For a nonempty finite query with independent retention probability `0 ≤ p ≤ 1`, the
 zero-on-empty ratio has mean `c * (1 - (1-p)^N)`, where `c` is true containment and `N`
-is the query size. Both zero and full overlap are allowed. -/
+is the query size. Both zero and full overlap are allowed.
+
+Source: M. Rahman Hera, N. T. Pierce-Ward and D. Koslicki, *Genome Research* 33 (2023),
+Theorem 1, https://doi.org/10.1101/gr.277651.123. -/
 theorem integral_ratio {α : Type*} [Fintype α]
     (p : unitInterval) (B : Finset α) (_hN : 0 < Fintype.card α) :
     ∫ S, ratio B S ∂setBer(Set.univ, p) =
@@ -164,7 +180,10 @@ noncomputable def corrected {α : Type*} [Fintype α]
   ratio B S / (1 - (1 - (p : ℝ)) ^ Fintype.card α)
 
 /-- For a nonempty finite query of known size and independent retention at rate `0 < p ≤ 1`,
-the corrected ratio has mean equal to the fraction of query labels in `B`. -/
+the corrected ratio has mean equal to the fraction of query labels in `B`.
+
+Source: M. Rahman Hera, N. T. Pierce-Ward and D. Koslicki, *Genome Research* 33 (2023),
+Theorem 2, Eq. (4), https://doi.org/10.1101/gr.277651.123. -/
 theorem integral_corrected {α : Type*} [Fintype α]
     (p : unitInterval) (hp : 0 < (p : ℝ)) (B : Finset α)
     (hN : 0 < Fintype.card α) :
@@ -472,7 +491,10 @@ private lemma linearized_eq {α : Type*} [Fintype α]
 
 /-- Source Theorem 3: for a nonempty finite query of size `N` with independent retention at
 rate `0 < p ≤ 1`, the variance of the *linearization* is exactly `nm(1-p)/(pN³)`. Here `n`
-and `m` count marked and unmarked query labels. This is not the exact variance of the ratio. -/
+and `m` count marked and unmarked query labels. This is not the exact variance of the ratio.
+
+Source: M. Rahman Hera, N. T. Pierce-Ward and D. Koslicki, *Genome Research* 33 (2023),
+Theorem 3, https://doi.org/10.1101/gr.277651.123. -/
 theorem variance_linearized {α : Type*} [Fintype α]
     (p : unitInterval) (hp : 0 < (p : ℝ)) (B : Finset α)
     (hN : 0 < Fintype.card α) :
@@ -492,7 +514,10 @@ theorem variance_linearized {α : Type*} [Fintype α]
 
 /-- Source Corollary 1: for a nonempty finite query with independent retention at rate
 `0 < p ≤ 1`, dividing the affine statistic by the nonempty-sketch probability `z` divides its
-variance by `z²`. This is the variance of the corrected linearization, not of `corrected`. -/
+variance by `z²`. This is the variance of the corrected linearization, not of `corrected`.
+
+Source: M. Rahman Hera, N. T. Pierce-Ward and D. Koslicki, *Genome Research* 33 (2023),
+Corollary 1, https://doi.org/10.1101/gr.277651.123. -/
 theorem variance_linearized_corrected {α : Type*} [Fintype α]
     (p : unitInterval) (hp : 0 < (p : ℝ)) (B : Finset α)
     (hN : 0 < Fintype.card α) :
@@ -533,10 +558,13 @@ theorem variance_corrected {α : Type*} [Fintype α]
   unfold corrected
   simp only [div_eq_mul_inv, variance_mul_const, inv_pow]
 
-/-- On a finite ambient type, restrict a common Bernoulli mask with independent retention
-probability `0 ≤ p ≤ 1` to the labels of a finite query `A`. Its law on the query subtype is
-the Bernoulli set law with the same rate, including when `A` is empty. -/
-theorem map_query {α : Type*} [Finite α] (p : unitInterval) (A : Finset α) :
+end FracMinHash
+
+/-- On a finite ambient type, restrict a Bernoulli random subset with rate `0 ≤ p ≤ 1` to
+a finset `A` by taking the preimage under subtype inclusion. The resulting law is the
+Bernoulli set measure on the subtype at the same rate, also when `A` is empty. -/
+theorem map_preimage_subtype_val_setBernoulli_univ {α : Type*} [Finite α]
+    (p : unitInterval) (A : Finset α) :
     (setBer((Set.univ : Set α), p)).map (fun S => (Subtype.val : A → α) ⁻¹' S) =
       setBer((Set.univ : Set A), p) := by
   classical
@@ -548,6 +576,8 @@ theorem map_query {α : Type*} [Finite α] (p : unitInterval) (A : Finset α) :
   have hh := congrArg (Measure.map (fun t : (↥A → Prop) => {i | t i})) h
   rw [Measure.map_map Measurable.of_discrete Measurable.of_discrete] at hh
   exact hh
+
+namespace FracMinHash
 
 /-- For finite sets `A` and `B` in any ambient type and any common mask `S`, the ratio on the
 query labels divides the size of the intersection of the two sketches by the query sketch
@@ -577,7 +607,10 @@ theorem ratio_query {α : Type*} (A B : Finset α) (S : Set α) :
 /-- In a finite ambient type, sketch a nonempty finite query `A` and any finite reference `B`
 with the same mask of independent retention probability `0 ≤ p ≤ 1`. The expected
 zero-on-empty ratio is true containment times the nonempty-query-sketch probability.
-No nonemptiness or proper-overlap assumption is needed for `B`. -/
+No nonemptiness or proper-overlap assumption is needed for `B`.
+
+Source: M. Rahman Hera, N. T. Pierce-Ward and D. Koslicki, *Genome Research* 33 (2023),
+Theorem 1, https://doi.org/10.1101/gr.277651.123. -/
 theorem integral_sketch_containment {α : Type*} [Finite α]
     [DecidableEq α] (p : unitInterval) (A B : Finset α)
     (hA : A.Nonempty) :
@@ -595,41 +628,45 @@ theorem integral_sketch_containment {α : Type*} [Finite α]
     _ = ∫ S : Set α, ratio M (Subtype.val ⁻¹' S) ∂setBer(Set.univ, p) := by
       exact integral_congr_ae (.of_forall (fun S => (ratio_query A B S).symm))
     _ = ∫ S, ratio M S ∂setBer(Set.univ, p) := by
-      rw [← map_query p A, integral_map Measurable.of_discrete.aemeasurable
+      rw [← map_preimage_subtype_val_setBernoulli_univ p A,
+        integral_map Measurable.of_discrete.aemeasurable
         Integrable.of_finite.aestronglyMeasurable]
     _ = _ := by rw [integral_ratio _ _ hN, hmc, Fintype.card_coe]
 
-/-- With `N` finite query labels independently retained at rate `0 ≤ p ≤ 1`, sketch size has
-the binomial law with parameters `N` and `p`, including `N = 0`. This is a pushforward of
-the actual Bernoulli set law, not an assumption about counts. -/
-theorem map_size {α : Type*} [Fintype α] (p : unitInterval) :
+end FracMinHash
+
+/-- The pushforward of the Bernoulli set measure on a finite type of cardinality `N` by
+`Set.ncard` is the binomial distribution with parameters `N` and `0 ≤ p ≤ 1`, including `N = 0`. -/
+theorem map_ncard_setBernoulli_univ {α : Type*} [Fintype α] (p : unitInterval) :
     (setBer((Set.univ : Set α), p)).map Set.ncard = Bin(Fintype.card α, p) := by
   refine Measure.ext_of_measureReal_singleton fun k => ?_
   rw [map_measureReal_apply Measurable.of_discrete (measurableSet_singleton _),
     Set.preimage_singleton, size_mass, binomial_real_singleton]; rfl
 
-/-- With `N` finite query labels independently retained at rate `0 ≤ p ≤ 1`, the expected
-sketch size is `p*N`, including the empty query. -/
-theorem integral_size {α : Type*} [Fintype α] (p : unitInterval) :
+/-- A Bernoulli random subset of a finite type of cardinality `N` at rate `0 ≤ p ≤ 1` has
+expected cardinality `p*N`, including when the ambient type is empty. -/
+theorem integral_ncard_setBernoulli_univ {α : Type*} [Fintype α] (p : unitInterval) :
     (∫ S : Set α, (S.ncard : ℝ) ∂setBer(Set.univ, p)) = (p : ℝ) * Fintype.card α := by
   apply integral_of_hasLaw_binomial (n := Fintype.card α) (p := p)
   refine ⟨Measurable.of_discrete.aemeasurable, ?_⟩
-  rw [← map_size (α := α) p, Measure.map_map Measurable.of_discrete Measurable.of_discrete]
+  rw [← map_ncard_setBernoulli_univ (α := α) p,
+    Measure.map_map Measurable.of_discrete Measurable.of_discrete]
   rfl
 
-/-- On a finite ambient population, let `B` mark the labels of interest. Under a common
-Bernoulli mask with independent retention at rate `0 ≤ p ≤ 1`, their expected retained count
-is `p*|B|`. This includes an empty marked set. -/
-theorem integral_overlap {α : Type*} [Finite α] (p : unitInterval) (B : Finset α) :
+/-- For a Bernoulli random subset of a finite ambient type with rate `0 ≤ p ≤ 1`, the
+expected cardinality of its intersection with a fixed finset `B` is `p*|B|`, including `B = ∅`. -/
+theorem integral_ncard_inter_finset_setBernoulli_univ {α : Type*} [Finite α]
+    (p : unitInterval) (B : Finset α) :
     (∫ S : Set α, ((S ∩ (B : Set α)).ncard : ℝ) ∂setBer(Set.univ, p)) = (p : ℝ) * B.card := by
   classical
   have he (S : Set α) : (S ∩ (B : Set α)).ncard = ((Subtype.val : B → α) ⁻¹' S).ncard := by
     rw [← Set.ncard_image_of_injective _ Subtype.val_injective]
     congr 1; ext; simp
   simp_rw [he]
-  have h := integral_size (α := B) p
-  rw [← map_query p B, integral_map Measurable.of_discrete.aemeasurable
+  have h := integral_ncard_setBernoulli_univ (α := B) p
+  rw [← map_preimage_subtype_val_setBernoulli_univ p B,
+    integral_map Measurable.of_discrete.aemeasurable
     Integrable.of_finite.aestronglyMeasurable, Fintype.card_coe] at h
   exact h
 
-end ProbabilityTheory.FracMinHash
+end ProbabilityTheory

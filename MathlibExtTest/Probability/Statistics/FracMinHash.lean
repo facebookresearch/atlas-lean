@@ -82,7 +82,7 @@ private theorem endpoint_one : ∫ S, ratio hit S ∂setBer(Set.univ, (1 : unitI
 
 private theorem empty_population (p : unitInterval) :
     (setBer((Set.univ : Set (Fin 0)), p)).real {S | S.Nonempty} = 0 := by
-  rw [prob_nonempty]; simp
+  rw [setBernoulli_univ_real_nonempty]; simp
 
 private theorem empty_ratio : ratio hit ∅ = 0 := by simp [ratio]
 
@@ -109,6 +109,26 @@ private theorem conditional_one :
     rw [map_measureReal_apply Measurable.of_discrete (measurableSet_singleton _)] at hmass
     rw [show {S : Set (Fin 2) | S.ncard = hit.card} = Set.ncard ⁻¹' {hit.card} from rfl, hmass]
     norm_num [hit, half, Set.ncard_univ, Nat.card_eq_fintype_card]
-  simpa [hit] using cond_size_singleton half hit h
+  simpa [hit] using cond_ncard_setBernoulli_univ_real_singleton half hit h
+
+-- These are ordinary importing-module clients of the general random-subset API.
+private theorem empty_restriction (p : unitInterval) :
+    (setBer((Set.univ : Set (Fin 2)), p)).map
+      (fun S => (Subtype.val : ↥(∅ : Finset (Fin 2)) → Fin 2) ⁻¹' S) =
+      setBer((Set.univ : Set ↥(∅ : Finset (Fin 2))), p) :=
+  map_preimage_subtype_val_setBernoulli_univ p ∅
+
+private theorem empty_size_law (p : unitInterval) :
+    (setBer((Set.univ : Set (Fin 0)), p)).map Set.ncard = Measure.dirac 0 := by
+  rw [map_ncard_setBernoulli_univ]; simp [binomial_zero]
+
+private theorem all_labels_retained :
+    (∫ S : Set (Fin 3), (S.ncard : ℝ) ∂setBer(Set.univ, (1 : unitInterval))) = 3 := by
+  rw [integral_ncard_setBernoulli_univ]; norm_num
+
+private theorem no_intersection_at_zero :
+    (∫ S : Set (Fin 2), ((S ∩ (hit : Set (Fin 2))).ncard : ℝ)
+      ∂setBer(Set.univ, (0 : unitInterval))) = 0 := by
+  rw [integral_ncard_inter_finset_setBernoulli_univ]; norm_num
 
 end ProbabilityTheory.FracMinHashTest
