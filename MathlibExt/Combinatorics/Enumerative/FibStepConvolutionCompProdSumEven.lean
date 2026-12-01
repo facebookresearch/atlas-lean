@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
+public import MathlibExt.NumberTheory.PellNumberRecurrence
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
@@ -32,7 +33,8 @@ identities over the pairs expresses the product of the differences as a monomial
 the product of all `2 * l` consecutive generating functions. Comparing coefficients,
 identified with the composition sums `compProdSum`, gives the even convolution identity for
 `l, m ≥ 1` and `n ≥ l * (m + l - 1)`. The four-fold specialization of orders 2, 3, 4 and 5
-has an explicit linear expression in the four sequences for `n ≥ 5`.
+has an explicit linear expression in the four sequences for `n ≥ 5`. The same coefficient
+method gives the Pell–Fibonacci–tribonacci triple convolution for every natural number `n`.
 
 ## References
 
@@ -43,6 +45,12 @@ convolution is Theorem 35, equation (38) (p. 21); the four-fold convolution is T
 denominators (§1, p. 2) and comparing coefficients; the source derives it from Theorem 31,
 equation (36), with $m = 2$.
 <https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=20>.
+The Pell–Fibonacci–tribonacci identity is Corollary 23, equation (27) (p. 15),
+<https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.pdf#page=15>. Its proof
+here clears three denominators directly, as in the four-fold proof `fibStepGF_four` below;
+the Pell denominator uses the recurrence in Theorem 21 (p. 14), by the same coefficient argument
+as for `jacGF_denom` in `FibStepConvolutionSumJacobsthalMulTrib`. The paper instead starts
+from Theorem 21 and uses a Pell–tribonacci convolution.
 -/
 
 @[expose] public section
@@ -265,16 +273,36 @@ private lemma prod_diff_eq (l m : ℕ) :
     rw [hLHS, hRHS, ih, diff_single, shift_succ, pow_add]
     ring
 
+private lemma cast_compProdSum_eq_coeff_prod {r : ℕ} (g : Fin r → ℕ → ℤ) (n : ℕ) :
+    (compProdSum g n : ℚ) = coeff n (∏ j, PowerSeries.mk (fun k => (g j k : ℚ))) := by
+  unfold compProdSum
+  push_cast
+  exact (coeff_prod_mk_aux r (fun j k => (g j k : ℚ)) n n le_rfl).symm
+
 /-- **Composition-product sums as generating-function coefficients.** The sum over compositions
 of `t` of the product of Fibonacci step numbers of orders `s` is the degree-`t` coefficient of
 the product of their generating functions. -/
 lemma cast_compProdSum_fibStep {r : ℕ} (s : Fin r → ℕ) (t : ℕ) :
     ((compProdSum (fun j k => fibStep (s j) k) t : ℤ) : ℚ) =
       coeff t (∏ j : Fin r, fibStepGF (s j)) := by
-  have h := coeff_prod_mk_aux r (fun j k => ((fibStep (s j) k : ℤ) : ℚ)) t t le_rfl
-  unfold compProdSum fibStepGF at ⊢
-  push_cast at ⊢
-  exact h.symm
+  rw [cast_compProdSum_eq_coeff_prod]
+  refine congrArg (coeff t) (Finset.prod_congr rfl ?_)
+  intro j _
+  ext k
+  simpa only [coeff_mk, pow_zero, one_mul, Nat.sub_zero] using
+    (coeff_X_pow_mul_fibStepGF (s j) 0 k).symm
+
+/-- **Splitting off the first part of a composition.** The composition-product sum for a tuple
+with head sequence `a` and tail `g` sums `a k` times the composition-product sum for `g` at
+`n - k`, over `0 ≤ k ≤ n`. -/
+lemma compProdSum_cons {r : ℕ} (a : ℕ → ℤ) (g : Fin r → ℕ → ℤ) (n : ℕ) :
+    compProdSum (Fin.cons (α := fun _ => ℕ → ℤ) a g) n =
+      ∑ k ∈ Finset.range (n + 1), a k * compProdSum g (n - k) := by
+  apply Int.cast_injective (α := ℚ)
+  push_cast
+  rw [cast_compProdSum_eq_coeff_prod, Fin.prod_univ_succ, coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp only [cast_compProdSum_eq_coeff_prod, Fin.cons_zero, Fin.cons_succ, coeff_mk]
 
 private lemma coeff_compProdSum_diff (l m t : ℕ) :
     ((compProdSum (fun (j : Fin l) k =>
@@ -388,5 +416,78 @@ theorem two_mul_compProdSum_four (n : ℕ) (hn : 5 ≤ n) :
   push_cast
   rw [cast_compProdSum_fibStep, Fin.prod_univ_four]
   exact h
+
+private noncomputable def pellGF : PowerSeries ℚ :=
+  PowerSeries.mk fun n => (MetaMathlibExt.pellNumber n : ℚ)
+
+private lemma pellGF_denom : (1 - 2 * X - X ^ 2) * pellGF = X := by
+  have h : (1 - 2 * X - X ^ 2) * pellGF = pellGF - 2 * (X * pellGF) - X ^ 2 * pellGF := by
+    ring
+  rw [h]
+  ext n
+  rcases n with _ | _ | n
+  · simp [pellGF, MetaMathlibExt.pellNumber_initial]
+  · norm_num [pellGF, MetaMathlibExt.pellNumber_initial, coeff_succ_X_mul, coeff_X_pow_mul']
+  · simp [map_sub, coeff_succ_X_mul, coeff_X_pow_mul', pellGF,
+      show 2 ≤ n + 1 + 1 by omega, show n + 1 + 1 - 2 = n by omega,
+      MetaMathlibExt.pellNumber_succ_succ, coeff_X]
+
+-- Shifting by three leaves only the degree-one correction in the closed form.
+private lemma pellGF_mul_fibStepGF_two_three :
+    2 * (X ^ 3 * (pellGF * (fibStepGF 2 * fibStepGF 3))) =
+      X ^ 2 * pellGF - fibStepGF 3 - X * fibStepGF 3 + 2 * (X * fibStepGF 2) + X := by
+  let Dp : PowerSeries ℚ := 1 - 2 * X - X ^ 2
+  let D (m : ℕ) : PowerSeries ℚ := 1 - ∑ j ∈ Finset.Icc 1 m, X ^ j
+  have hp : Dp * pellGF = X := pellGF_denom
+  have hD (m : ℕ) : D m * fibStepGF m = X := one_sub_sum_X_pow_mul_fibStepGF m
+  have nonzero {d f : PowerSeries ℚ} (h : d * f = X) : d ≠ 0 := by
+    intro hd
+    exact (X_ne_zero (R := ℚ)) (by simpa [hd] using h.symm)
+  apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero (nonzero hp) (nonzero (hD 2))) (nonzero (hD 3)))
+  calc
+    _ = 2 * X ^ 3 * ((Dp * pellGF) * (D 2 * fibStepGF 2) * (D 3 * fibStepGF 3)) := by ring
+    _ = X ^ 2 * D 2 * D 3 * (Dp * pellGF) - (1 + X) * Dp * D 2 * (D 3 * fibStepGF 3) +
+        2 * X * Dp * D 3 * (D 2 * fibStepGF 2) + X * Dp * D 2 * D 3 := by
+      simp only [hp, hD]
+      norm_num [Dp, D, Finset.sum_Icc_succ_top]
+      ring
+    _ = _ := by ring
+
+/-- **Closed form for the Pell–Fibonacci–tribonacci triple convolution.** Write $\mathcal{P}_n$
+for the Pell numbers, $F_n$ for the Fibonacci numbers and $T_n$ for the tribonacci numbers (the
+Fibonacci $m$-step numbers $F^{(m)}_n$ with $m = 2$ and $m = 3$). For every integer $n \ge 0$,
+$2 \sum \mathcal{P}_{k_1} F_{k_2} T_{k_3} = \mathcal{P}_{n+1} - T_{n+3} - T_{n+2} + 2F_{n+2}$,
+where the sum runs over all triples $(k_1, k_2, k_3)$ of nonnegative integers with
+$k_1 + k_2 + k_3 = n$.
+
+The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Corollary 23. -/
+theorem two_mul_compProdSum_pell_fib_trib (n : ℕ) :
+    2 * compProdSum
+        (fun i k => ![fun t => (MetaMathlibExt.pellNumber t : ℤ),
+          fibStep 2, fibStep 3] i k) n =
+      (MetaMathlibExt.pellNumber (n + 1) : ℤ) - fibStep 3 (n + 3) -
+        fibStep 3 (n + 2) + 2 * fibStep 2 (n + 2) := by
+  have h := congrArg (coeff (n + 3) (R := ℚ)) pellGF_mul_fibStepGF_two_three
+  have hc (m t : ℕ) : coeff t (fibStepGF m) = (fibStep m t : ℚ) := by
+    simpa only [pow_zero, one_mul, Nat.sub_zero] using coeff_X_pow_mul_fibStepGF m 0 t
+  simp only [map_add, map_sub, coeff_ofNat_mul, coeff_X_pow_mul', le_add_self, ↓reduceIte,
+    Nat.add_sub_cancel, show n + 3 - 2 = n + 1 by omega, coeff_succ_X_mul, hc, pellGF,
+    coeff_mk, coeff_X, show n + 3 ≠ 1 by omega, add_zero] at h
+  have hs : (fun i k => ![fun t => (MetaMathlibExt.pellNumber t : ℤ), fibStep 2, fibStep 3] i k) =
+      Fin.cons (α := fun _ => ℕ → ℤ) (fun t => (MetaMathlibExt.pellNumber t : ℤ))
+        (fun (i : Fin 2) k => fibStep (![2, 3] i) k) := by
+    funext i k
+    fin_cases i <;> rfl
+  rw [hs, compProdSum_cons]
+  apply Int.cast_injective (α := ℚ)
+  push_cast
+  simp only [cast_compProdSum_fibStep, Fin.prod_univ_two, show ![2, 3] (0 : Fin 2) = 2 from rfl,
+    show ![2, 3] (1 : Fin 2) = 3 from rfl]
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at h
+  simpa only [coeff_mk] using h
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
