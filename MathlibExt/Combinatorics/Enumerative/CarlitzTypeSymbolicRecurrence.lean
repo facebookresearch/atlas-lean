@@ -26,7 +26,7 @@ The product condition includes `r = 0`, in which case `P(0) = 0` and `a 0` is un
 ## References
 
 * Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-  Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, pp. 1–28,
+  Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, pp. 1–29,
   Theorem 2.5 (statement p. 11, proof pp. 11–12), Theorem 2.1 (pp. 5–8) and Eq. (1.3) (p. 3).
   https://math.colgate.edu/~integers/aa85/aa85.pdf
 * `MathlibExt.Combinatorics.Enumerative.CarlitzBetaClosedForms` supplies the binomial expansion
