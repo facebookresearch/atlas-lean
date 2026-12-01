@@ -4,9 +4,9 @@ Call a quadrilateral $ABCD$ of the Euclidean plane *convex* if its diagonals $AC
 
 $$[PAB] + [PCD] = [PBC] + [PDA]$$
 
-if and only if $P$ lies on the line $MN$, the Newton line of $ABCD$.
+if and only if $P$ lies on the line $MN$.
 
-Equivalently, the two sums are each half the area of $ABCD$ exactly on the Newton line. For a parallelogram every point of the region satisfies the equation.
+Equivalently, the two sums are each half the area of $ABCD$ exactly on the line $MN$. For a parallelogram every point of the region satisfies the equation.
 
 Proof sketch: with $ABCD$ oriented counterclockwise, the signed form $f(P)$ of $[PAB] + [PCD] - [PBC] - [PDA]$ is affine in $P$ and equals the unsigned form on the closed region, where all four triangles have the orientation of $ABCD$; $f$ vanishes at $M$ and $N$, and it is not identically zero unless $ABCD$ is a parallelogram, so its zero set is the line $MN$.
 

@@ -6,7 +6,7 @@ The theorem holds for every hexagon whose side lines are tangent to a nondegener
 
 ## Depends on
 
-None among the pages; the convex hexagon and its tangent circle are defined in the statement.
+- [Pascal's theorem in an affine plane](../pascal-s-and-pappus-s-hexagon-theorems/pascal-theorem.md): the remark after the statement reads the theorem as the projective dual of Pascal's theorem.
 
 ## Proof depends on
 

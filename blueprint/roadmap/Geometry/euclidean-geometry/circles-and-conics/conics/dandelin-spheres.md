@@ -10,7 +10,9 @@ $$E \cap K = \{X \in E : |XF_1| + |XF_2| = 2a\},$$
 
 and for $i = 1, 2$ there is a sphere with center on the axis $\{S + t v : t > 0\}$ that touches $E$ exactly at $F_i$ and is tangent to every ray $\{S + t w : t \ge 0\} \subseteq K$ of the cone. So the section is an ellipse whose foci are the points where the two inscribed spheres touch the plane.
 
-Proof (Dandelin): from a point of $E \cap K$, the segment to $F_i$ and the segment along the generator to the circle where the $i$-th sphere touches the cone are tangent segments to the same sphere, hence equal, and the two circles cut every generator a constant distance apart. When the section is not a circle, that is, when $E$ is not perpendicular to the axis, the planes of the two circles meet $E$ in the two directrices; for $E$ perpendicular to the axis the section is a circle, $F_1 = F_2$ is its center, and these parallel planes do not meet $E$. Planes at an angle less than $\theta$ with the axis give hyperbolas, and planes at the angle $\theta$ give parabolas.
+## Proof sketch
+
+Dandelin's argument: from a point of $E \cap K$, the segment to $F_i$ and the segment along the generator to the circle where the $i$-th sphere touches the cone are tangent segments to the same sphere, hence equal, and the two circles cut every generator a constant distance apart. When the section is not a circle, that is, when $E$ is not perpendicular to the axis, the planes of the two circles meet $E$ in the two directrices; for $E$ perpendicular to the axis the section is a circle, $F_1 = F_2$ is its center, and these parallel planes do not meet $E$. Planes at an angle less than $\theta$ with the axis give hyperbolas, and planes at the angle $\theta$ give parabolas.
 
 ## Depends on
 
@@ -18,7 +20,7 @@ None among the pages; the cone, the plane and the ellipse are defined in the sta
 
 ## Proof depends on
 
-None among the pages; Dandelin's argument in the statement's last paragraph uses the equality of tangent segments from a point to a sphere, which Mathlib proves in any dimension.
+- [Focus–directrix property of the ellipse](ellipse-focus-directrix.md): the directrices of a section that is not a circle, named in the proof sketch. The rest of the proof sketch uses the equality of tangent segments from a point to a sphere, which Mathlib proves in any dimension.
 
 ## Sources
 

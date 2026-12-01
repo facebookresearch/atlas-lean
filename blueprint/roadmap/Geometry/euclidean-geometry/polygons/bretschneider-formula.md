@@ -8,7 +8,7 @@ The same holds with the angles at $B$ and $D$, since the four angles sum to $2\p
 
 ## Depends on
 
-None among the pages; the quadrilateral, its sides, angles and area are defined in the statement.
+- [Brahmagupta's formula](brahmagupta-area.md): the cyclic case named after the statement.
 
 ## Proof depends on
 
