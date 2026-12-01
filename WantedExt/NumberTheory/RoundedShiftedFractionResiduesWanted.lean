@@ -15,6 +15,7 @@ public import MathlibExt.NumberTheory.AlternatingReciprocalIntegral
 public import MathlibExt.NumberTheory.AlternatingSumFloorDiv
 public import MathlibExt.NumberTheory.CeilQuotientOddCount
 public import MathlibExt.NumberTheory.DivisorCountBound
+public import MathlibExt.NumberTheory.DivisorSummatoryAsymptotic
 public import MathlibExt.NumberTheory.FloorDivisionCounts
 public import MathlibExt.NumberTheory.FloorQuotientDivisorSummatory
 public import MathlibExt.NumberTheory.FloorQuotientOddCount
@@ -63,20 +64,6 @@ public theorem shiftedFloorResidueCount_modulus_one (n : ℕ) (α ν : ℝ)
   unfold shiftedFloorResidueCount
   rw [Finset.filter_true_of_mem (fun k _ => by simp [Int.ModEq])]
   simp
-
-/-- **Dirichlet's asymptotic for the divisor summatory function.** Let $\tau(m)$ be the number of
-positive divisors of $m$, let $D(x) = \sum_{1 \le m \le x} \tau(m)$ for real $x$, and let
-$\gamma$ be the Euler–Mascheroni constant. There is a real constant $C$ such that
-$|D(x) - (x \log x + (2\gamma - 1)\, x)| \le C \sqrt{x}$ for every real $x \ge 1$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Theorem 6 (`jis-2024-24.2.5-thm-6`). -/
-public theorem_wanted divisor_summatory_asymptotic :
-    ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x →
-      |(∑ m ∈ Finset.Icc 1 ⌊x⌋₊, (m.divisors.card : ℝ)) -
-          (x * Real.log x + (2 * Real.eulerMascheroniConstant - 1) * x)| ≤
-        C * Real.sqrt x
 
 /-- **Asymptotics of the floor parity count.** Let $\mathcal{F}_n$ be the number of integers $k$
 with $1 \le k \le n$ for which $\lfloor n/k \rfloor$ is odd. There is a real constant $C$ such
