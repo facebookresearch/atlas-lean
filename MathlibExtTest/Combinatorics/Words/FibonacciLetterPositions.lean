@@ -73,36 +73,39 @@ private theorem deleted_initial_letter (i : ℕ) (hi : i < 6) :
   rw [deletion_of_head_ab h₀ h₁]
   exact congrArg Bool.not (initial_letter (i + 2) (by omega))
 
-private theorem deleted_position (α : Bool) (n p : ℕ) (hp : p < 6)
+private theorem deleted_nth_at (α : Bool) (k p : ℕ) (hp : p < 6)
     (hletter : (!initial.getD (p + 2) false) = α)
-    (hcount : Nat.count (fun i => (!initial.getD (i + 2) false) = α) p = n - 1) :
-    letterPosition (deletion (fun i => !fibInf i)) α n = p := by
+    (hcount : Nat.count (fun i => (!initial.getD (i + 2) false) = α) p = k) :
+    Nat.nth (fun i => deletion (fun j => !fibInf j) i = α) k = p := by
   have hc : Nat.count (fun i => deletion (fun j => !fibInf j) i = α) p =
       Nat.count (fun i => (!initial.getD (i + 2) false) = α) p :=
     le_antisymm
       (Nat.count_mono_left fun i hi h => by simpa only [deleted_initial_letter i (hi.trans hp)] using h)
       (Nat.count_mono_left fun i hi h => by simpa only [deleted_initial_letter i (hi.trans hp)] using h)
-  rw [letterPosition, ← hcount, ← hc]
+  rw [← hcount, ← hc]
   exact Nat.nth_count ((deleted_initial_letter p hp).trans hletter)
 
-private theorem deleted_relativePosition (n a b : ℕ)
-    (ha : letterPosition (deletion (fun i => !fibInf i)) true n = a)
-    (hb : letterPosition (deletion (fun i => !fibInf i)) false n = b) :
-    relativePosition (deletion (fun i => !fibInf i)) n = (b : ℤ) - a := by
-  rw [relativePosition, ha, hb]
+-- The public API has no general lemma relating the relative position of a word to
+-- its `Nat.nth` ranks. Only this bridge unfolds the two definitions; the prefix
+-- computations use `Nat.count` and `Nat.nth_count` with the word kept opaque.
+private theorem relativePosition_of_nth_at {w : ℕ → Bool} (n a b : ℕ)
+    (ha : Nat.nth (fun i => w i = true) (n - 1) = a)
+    (hb : Nat.nth (fun i => w i = false) (n - 1) = b) :
+    relativePosition w n = (b : ℤ) - a := by
+  simp only [relativePosition, letterPosition, ha, hb]
 
 -- The suffix starts `aababa`: the first two `a` positions are 0 and 1, and the
 -- first two `b` positions are 2 and 4. Compute the integer differences separately.
 example : relativePosition (deletion (fun i => !fibInf i)) 1 = (1 : ℤ) + 1 := by
-  rw [deleted_relativePosition 1 0 2
-    (deleted_position true 1 0 (by decide) (by decide) (by decide))
-    (deleted_position false 1 2 (by decide) (by decide) (by decide))]
+  rw [relativePosition_of_nth_at 1 0 2
+    (deleted_nth_at true 0 0 (by decide) (by decide) (by decide))
+    (deleted_nth_at false 0 2 (by decide) (by decide) (by decide))]
   decide
 
 example : relativePosition (deletion (fun i => !fibInf i)) 2 = (2 : ℤ) + 1 := by
-  rw [deleted_relativePosition 2 1 4
-    (deleted_position true 2 1 (by decide) (by decide) (by decide))
-    (deleted_position false 2 4 (by decide) (by decide) (by decide))]
+  rw [relativePosition_of_nth_at 2 1 4
+    (deleted_nth_at true 1 1 (by decide) (by decide) (by decide))
+    (deleted_nth_at false 1 4 (by decide) (by decide) (by decide))]
   decide
 
 -- Client check at another occurrence.
