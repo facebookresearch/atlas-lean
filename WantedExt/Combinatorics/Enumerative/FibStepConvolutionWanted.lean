@@ -315,23 +315,6 @@ theorem_wanted compProdSum_fib_trib_tetra (n : ℕ) :
       fibStep 4 (n + 4) + fibStep 4 (n + 2) - fibStep 3 (n + 5) +
         fibStep 2 (n + 3)
 
-/-- **Triple convolution of the tribonacci, tetranacci and pentanacci numbers.** Write $T_n$,
-$Q_n$ and $P_n$ for the Fibonacci $m$-step numbers $F^{(m)}_n$ with $m = 3, 4, 5$ respectively.
-For every integer $n \ge 7$,
-$2 \sum T_{k_1} Q_{k_2} P_{k_3} = P_n + P_{n-2} + P_{n-4} + T_n - T_{n-2} - 2Q_n$, where the sum
-runs over all triples $(k_1, k_2, k_3)$ of nonnegative integers with $k_1 + k_2 + k_3 = n - 7$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 27. -/
-theorem_wanted two_mul_compProdSum_trib_tetra_penta (n : ℕ)
-    (hn : 7 ≤ n) :
-    2 * compProdSum
-        (fun i k => ![fibStep 3, fibStep 4, fibStep 5] i k) (n - 7) =
-      fibStep 5 n + fibStep 5 (n - 2) + fibStep 5 (n - 4) +
-        fibStep 3 n - fibStep 3 (n - 2) - 2 * fibStep 4 n
 
 /-- **Triple convolution of the Fibonacci 2-, 4- and 5-step numbers.** Let $F_j$, $Q_j$ and $P_j$
 be the Fibonacci $2$-, $4$- and $5$-step numbers, where the Fibonacci $k$-step numbers start
