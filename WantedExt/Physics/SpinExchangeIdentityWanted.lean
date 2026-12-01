@@ -44,9 +44,10 @@ for the span of `↑ ⊗ ↓ - ↓ ⊗ ↑`. Then:
 That the coupling in a given magnetic material has a particular sign is an empirical matter.
 
 Source: "Pauli matrices", Wikipedia, section "Relation with the permutation operator" (revision
-1385026714); P. A. M. Dirac, *Quantum mechanics of many-electron systems*, Proceedings of the Royal
-Society of London A 123 (1929), 714–733; W. Heisenberg, *Zur Theorie des Ferromagnetismus*,
-Zeitschrift für Physik 49 (1928), 619–636. -/
+1385026714). The originals, P. A. M. Dirac, *Quantum mechanics of many-electron systems*,
+Proceedings of the Royal Society of London A 123 (1929), 714–733, and W. Heisenberg, *Zur Theorie
+des Ferromagnetismus*, Zeitschrift für Physik 49 (1928), 619–636, are cited for attribution only and
+were not consulted. -/
 public theorem_wanted spin_exchange_identity (ħ : ℝ) (P : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
     (hP : ∀ u v : Fin 2 → ℂ, P *ᵥ (fun p => u p.1 * v p.2) = fun p => v p.1 * u p.2) :
     let σ : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ := ![!![0, 1; 1, 0], !![0, -I; I, 0], !![1, 0; 0, -1]]
