@@ -1,6 +1,6 @@
 # Lowest-exposure-first vaccine allocation is asymptotically optimal at high $R_0$
 
-**Model.** A population is split into $n$ groups with population fractions $N_j>0$, $\sum_j N_j=1$. Let $C_{jk}\ge 0$ be the mean contact rate of a member of group $j$ with members of group $k$, $\sigma_j>0$ the relative susceptibility and $\eta_j>0$ the relative infectivity of group $j$ ($\sigma_1=\eta_1=1$), and set $D_{jk}=\sigma_j\eta_k C_{jk}/N_k$. A leaky vaccine multiplies susceptibility by $\varepsilon\in(0,1)$. With $S_j,V_j,I_j,R_j$ the unvaccinated-susceptible, vaccinated, infected and recovered fractions in group $j$,
+**Model.** A population is split into $n$ groups with population fractions $N_j>0$, $\sum_j N_j=1$. Let $C_{jk}\ge 0$ be the mean contact rate of a member of group $j$ with members of group $k$, where the contact matrix $C$ is irreducible and has no zero row (so every $e_j>0$ and every $z_k\to N_k$ as $\beta\to\infty$, as the source's proof uses), $\sigma_j>0$ the relative susceptibility and $\eta_j>0$ the relative infectivity of group $j$ ($\sigma_1=\eta_1=1$), and set $D_{jk}=\sigma_j\eta_k C_{jk}/N_k$. A leaky vaccine multiplies susceptibility by $\varepsilon\in(0,1)$. With $S_j,V_j,I_j,R_j$ the unvaccinated-susceptible, vaccinated, infected and recovered fractions in group $j$,
 
 $$S_j'=-\beta S_j\sum_{k}D_{jk}I_k,\qquad V_j'=-\varepsilon\beta V_j\sum_{k}D_{jk}I_k,\qquad I_j'=\beta\,(S_j+\varepsilon V_j)\sum_{k}D_{jk}I_k-\gamma I_j,\qquad R_j'=\gamma I_j .$$
 
@@ -20,7 +20,7 @@ proportional to the infection hazard of a member of group $j$ placed in a fully 
 
 $$1-Z(\beta,\vec v)=\big(1+O(e^{-c\beta})\big)\sum_{j=1}^{n}\Big[v_j\exp\Big(-\varepsilon\frac{\beta}{\gamma}e_j\Big)+(N_j-v_j)\exp\Big(-\frac{\beta}{\gamma}e_j\Big)\Big].$$
 
-In particular, for $\vec v=\vec v^{\,*}$ below, $\frac{1-Z(\beta,\vec v^{\,*})}{\sum_j v^*_j\exp(-\varepsilon\beta e_j/\gamma)}=1+O(e^{-c\beta})$.
+In particular, for $v>0$ and $\vec v=\vec v^{\,*}$ below, $\frac{1-Z(\beta,\vec v^{\,*})}{\sum_j v^*_j\exp(-\varepsilon\beta e_j/\gamma)}=1+O(e^{-c\beta})$.
 
 The source's Lemma 1 (Lemma 2 in its Appendix A, "uniformly in $\vec v\in V$") prints $\frac{1-Z(\beta,\vec v)}{\sum_{j=1}^n v_j\exp[-\varepsilon\frac{\beta}{\gamma}\cdot e_j]}=1+O(e^{-c\beta})$ for every admissible $\vec v$. That form drops the unvaccinated survivors and fails for some allocations: with $n=2$, $e_1=1<e_2=4$, $\varepsilon=1/2$ and $\vec v=(0,v)$, group 1 keeps at least $N_1e^{-\beta/\gamma}$ survivors (as $z_k\le N_k$), while the denominator is $ve^{-2\beta/\gamma}$, so the ratio tends to infinity. The page states the corrected form above, which keeps both terms; the theorem below is not affected.
 

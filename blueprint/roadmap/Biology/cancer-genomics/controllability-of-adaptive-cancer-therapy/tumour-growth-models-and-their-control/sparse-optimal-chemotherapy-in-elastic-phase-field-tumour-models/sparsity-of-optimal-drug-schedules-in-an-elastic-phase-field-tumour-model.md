@@ -1,6 +1,6 @@
 # Sparsity of optimal drug schedules in an elastic phase-field tumour model
 
-**State system.** On a bounded domain $\Omega \subset \mathbb R^d$ ($d = 2,3$) with boundary split into a clamped part $\Gamma_D$ and a traction part $\Gamma_N$, let $\varphi$ be a phase field ($\varphi = 1$ tumour, $\varphi = -1$ healthy tissue), $\mu$ the chemical potential, $\sigma$ the nutrient and $\mathbf u$ the displacement with strain $\mathcal E(\mathbf u) = \tfrac12(\nabla\mathbf u + \nabla\mathbf u^\top)$. In $Q = \Omega\times(0,T)$:
+**State system.** On a bounded domain $\Omega \subset \mathbb R^d$ ($d = 2,3$) whose boundary is of class $C^{1,1}$ or which is convex, with boundary split into relatively open parts $\Gamma_D$ (clamped) and $\Gamma_N$ (traction) of positive surface measure, let $\varphi$ be a phase field ($\varphi = 1$ tumour, $\varphi = -1$ healthy tissue), $\mu$ the chemical potential, $\sigma$ the nutrient and $\mathbf u$ the displacement with strain $\mathcal E(\mathbf u) = \tfrac12(\nabla\mathbf u + \nabla\mathbf u^\top)$. In $Q = \Omega\times(0,T)$:
 
 $$\varphi_t = \Delta\mu + U(\varphi,\sigma,\mathcal E(\mathbf u)), \qquad \mu = -\Delta\varphi + \Psi'(\varphi) - \chi\sigma - \mathcal C(\mathcal E(\mathbf u) - \bar{\mathcal E} - \varphi\mathcal E^*) : \mathcal E^*,$$
 

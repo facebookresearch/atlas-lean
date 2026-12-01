@@ -18,7 +18,7 @@ and the environment obeys $\dot M = \nu_1 I_H + \nu_2 I_F + \nu_3 I_D - \mu_4 M$
 
 $$\mathcal{R}_e = \frac{R_{33} + R_{21} + \sqrt{R_{21}^2 - 2R_{33}R_{21} + 4R_{31}R_{23} + R_{33}^2}}{2},$$
 
-with $R_{21} = \frac{\kappa_1\theta_2\gamma}{\mu_2(\mu_2+\gamma)(\sigma_2+\mu_2)}$, $R_{23} = \frac{\kappa_2\theta_2 a_3}{\mu_2}$, $R_{31} = \frac{(1-u_1-u_2)\psi_1\theta_3\gamma}{(1+\rho_1)\mu_3(\mu_2+\gamma)(\sigma_2+\mu_2)}$, $R_{33} = \frac{(1-u_1-u_2)\psi_2\theta_3 a_3}{(1+\rho_2)\mu_3}$ and $a_3 = \frac{\gamma}{(\mu_3+\gamma_1+\gamma_2+u_4)(\sigma_3+\mu_3)}$, as printed; $\mathcal{R}_0$ is its value without controls. (The source obtains it as the spectral radius of $FV^{-1}$ for its (14)–(15), whose $F$ has a zero column for $M$; the spectral radius of the full next-generation matrix with the environmental route can differ.)
+with $R_{21} = \frac{\kappa_1\theta_2\gamma}{\mu_2(\mu_2+\gamma)(\sigma_2+\mu_2)}$, $R_{23} = \frac{\kappa_2\theta_2 a_3}{\mu_2}$, $R_{31} = \frac{(1-u_1-u_2)\psi_1\theta_3\gamma}{(1+\rho_1)\mu_3(\mu_2+\gamma)(\sigma_2+\mu_2)}$, $R_{33} = \frac{(1-u_1-u_2)\psi_2\theta_3 a_3}{(1+\rho_2)\mu_3}$ and $a_3 = \frac{\gamma_1}{(\mu_3+\gamma_1+\gamma_2+u_4)(\sigma_3+\mu_3)}$ (correcting the printed (16), which writes $\gamma$ in the numerator although the source's $V$ in (15) has $-\gamma_1$ in the $I_D$ row); $\mathcal{R}_0$ is its value without controls. (The source obtains it as the spectral radius of $FV^{-1}$ for its (14)–(15), whose $F$ has a zero column for $M$; the spectral radius of the full next-generation matrix with the environmental route can differ.)
 
 **Theorem.**
 
