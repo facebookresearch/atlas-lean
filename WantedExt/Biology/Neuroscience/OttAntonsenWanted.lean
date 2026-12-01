@@ -51,6 +51,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Analysis.Complex.Poisson
 public import Mathlib.Probability.Distributions.Cauchy
+public import Domains.Biology.Neuroscience.OttAntonsenOrder
 
 @[expose] public section
 
@@ -76,11 +77,6 @@ complex) frequency `w` and forcing `F`: `-(1/2)(F α² - F̄) - i (w - Ω) α`. 
 noncomputable def ansatzField (Ω : ℝ) (w F α : ℂ) : ℂ :=
   -(1 / 2) * (F * α ^ 2 - (starRingEnd ℂ) F) - I * (w - Ω) * α
 
-/-- The right-hand side of the order-parameter equation (14) for the Lorentzian frequency density
-with `Δ = 1` centred at `ω₀`, with coupling `K` and drive `Λ` at frequency `Ω`:
-`-(1/2)((K r + Λ)‾ r² - (K r + Λ)) - (1 + i (Ω - ω₀)) r`. -/
-noncomputable def orderField (K Λ Ω ω₀ : ℝ) (r : ℂ) : ℂ :=
-  -(1 / 2) * ((starRingEnd ℂ) (K * r + Λ) * r ^ 2 - (K * r + Λ)) - (1 + I * (Ω - ω₀)) * r
 
 /-- The strict-real-boundary subclass of the functions on Ott and Antonsen's invariant manifold
 (Section III): bounded by `1` and continuous on the closed lower half-plane, holomorphic on the
@@ -174,15 +170,5 @@ theorem_wanted exists_order_parameter_invariant (K Λ Ω ω₀ : ℝ) (α₀ : �
         ∀ t, 0 ≤ t → Admissible (fun w => α w t) ∧
           (starRingEnd ℂ) (r t) = ∫ ω : ℝ, α ω t * (cauchyPDFReal ω₀ 1 ω : ℂ)
 
-/-- **The Kuramoto reduction** (Ott and Antonsen 2008, Eq. (10)). Let `K` and `ω₀` be real, and
-let `r` solve Eq. (14) without drive and in the frame rotating at `ω₀`
-(`r' = orderField K 0 ω₀ ω₀ r` at `t`), with `r t ≠ 0`. Then `ρ = |r|` satisfies
-`ρ' = -(1 - K/2) ρ - (K/2) ρ³` at `t`, and the phase `r / |r|` has derivative `0` at `t`.
-
-Source: Ott and Antonsen (2008), Eq. (10). -/
-theorem_wanted hasDerivAt_norm_order (K ω₀ : ℝ) (r : ℝ → ℂ) (t : ℝ)
-    (hr : HasDerivAt r (orderField K 0 ω₀ ω₀ (r t)) t) (hr0 : r t ≠ 0) :
-    HasDerivAt (fun s => ‖r s‖) (-(1 - K / 2) * ‖r t‖ - K / 2 * ‖r t‖ ^ 3) t ∧
-      HasDerivAt (fun s => r s / (‖r s‖ : ℂ)) 0 t
 
 end WantedExt.Biology.Neuroscience.OttAntonsenWanted
