@@ -72,6 +72,55 @@ private theorem flat_isolate : IsOptimal t h c (fun _ _ => 0) exampleOffset ∧
   refine ⟨⟨hfeas, fun y _ => by simp [offsetCost]⟩, ?_⟩
   norm_num [project, Pi.add_apply, Pi.sub_apply, Function.comp_def, amount_example, c]
 
+private def unitRoute : TerminalPath t h where
+  origin := 0
+  dest := 1
+  edges := [()]
+  source := fun _ => by decide +revert
+  sink := fun _ => by decide +revert
+  walk := walk_singleton rfl rfl
+  nodup := List.nodup_singleton _
+
+/-- For one arc of unit coverage and penalty `1 + error`, the attained nonnegative
+terminal family has fit one and its optimal canonical offset costs two. -/
+private theorem attained_unit_costs :
+    ∃ (k : ℕ) (p : Fin k → TerminalPath t h) (w : Fin k → ℝ), (∀ i, 0 ≤ w i) ∧
+      let z := lift t h c (edgeVolume (fun i => (p i).edges) w)
+      IsOptimal t h c (fun _ x => 1 + x) z ∧
+      pathFit c (fun _ x => 1 + x) p w = 1 ∧ offsetCost (fun _ x => 1 + x) z = 2 := by
+  let f := fun (_ : Unit) (x : ℝ) => 1 + x
+  have hm (e : Unit) : MonotoneOn (f e) (Set.Ici 0) := fun _ _ _ _ hxy => add_le_add le_rfl hxy
+  obtain ⟨k, p, w, hw, ho, hcost, hmin⟩ := exists_optimal_offset (tail := t) (head := h)
+    Fin.val (fun _ => Nat.zero_lt_one) c (fun _ => zero_le_one) f hm
+    (fun _ => (continuous_const.add continuous_id).continuousOn)
+  have up := hmin 1 (fun _ => unitRoute) (fun _ => 1) (fun _ => zero_le_one)
+  have exactFit : pathFit c f (fun _ : Fin 1 => unitRoute) (fun _ => 1) = 1 := by
+    norm_num [pathFit, junctionFit, edgeVolume, unitRoute, c, f]
+  rw [exactFit] at up
+  have low : 1 ≤ pathFit c f p w := by
+    simp [pathFit, junctionFit, f, abs_nonneg]
+  have he := le_antisymm up low
+  refine ⟨k, p, w, hw, ho, he, ?_⟩
+  rw [hcost, he]
+  norm_num [f]
+
+/-- For the feasible flat-cost example with an isolated vertex, the junction theorem
+balances original source and sink throughput, even though the free return carries two.
+The unit-route decomposition attains fit no larger than any nonnegative competitor. -/
+private theorem flat_junction_client :
+    IsTerminalFlow t h (project c exampleOffset) ∧
+      (∑ v, if ∀ a, h a ≠ v then ∑ e, if t e = v then project c exampleOffset e else 0 else 0) =
+      (∑ v, if ∀ a, t a ≠ v then ∑ e, if h e = v then project c exampleOffset e else 0 else 0) ∧
+      ∀ (n : ℕ) (q : Fin n → TerminalPath t h) (u : Fin n → ℝ), (∀ i, 0 ≤ u i) →
+        pathFit c (fun _ _ => 0) (fun _ : Fin 1 => unitRoute) (fun _ => 1) ≤
+          pathFit c (fun _ _ => 0) q u := by
+  have hh := junctions_of_optimal_offset (c := c) (fun _ => zero_le_one) (fun _ _ _ _ _ _ => le_rfl)
+    flat_isolate.1
+  refine ⟨hh.1, hh.2.1, hh.2.2 1 _ _ ?_⟩
+  funext e
+  cases e
+  simpa [edgeVolume, unitRoute] using flat_isolate.2.2.2.1.symm
+
 private def src (e : Bool) : Fin 3 := if e then 1 else 0
 private def dst (e : Bool) : Fin 3 := if e then 2 else 1
 private def cov (e : Bool) : ℝ := if e then 1 else 0
