@@ -156,28 +156,6 @@ public theorem slowANimReduction_eq_min (n : ℕ) (A : Finset ℕ) (hA : A ⊆ F
       (reduced_cap_of_play hA ht i)
   · exact hpi.trans hM
 
--- Reading a legal list as a play accounts for every token spent on each stack.
-private theorem play_of_legalSeq {n : ℕ} {A : Finset ℕ} {p : Fin n → ℕ}
-    {ss : List (Finset (Fin n))} (h : SlowANimLegalSeq A p ss) :
-    ∃ q, Play A p q ∧ ∀ i : Fin n, q i + ss.countP (fun S => decide (i ∈ S)) = p i := by
-  induction ss generalizing p with
-  | nil => exact ⟨p, .refl, by simp⟩
-  | cons S ss ih =>
-    rw [SlowANimLegalSeq] at h
-    obtain ⟨hne, hcard, hpos, htail⟩ := h
-    have step : slowANimAfter p S ∈ slowANimMoves A p := by
-      simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter]
-      exact ⟨S, ⟨Finset.mem_univ _, hne, hcard, hpos⟩, rfl⟩
-    obtain ⟨q, hq, hcount⟩ := ih htail
-    refine ⟨q, hq.head step, fun i => ?_⟩
-    have hi' := hcount i
-    by_cases hi : i ∈ S
-    · have hp := hpos i hi
-      simp [slowANimAfter, hi] at hi'
-      simp [hi]
-      omega
-    · simpa [slowANimAfter, hi] using hi'
-
 /-- **Legal move sequences depend only on the reduction.** Let $A \subseteq \{1, \dots, n\}$ and
 let $p$ be a position of Slow$A$-Nim on $n$ stacks, with reduction $r(p)$. A finite sequence of
 moves, each given by its set of stacks, is legal from $r(p)$ if and only if it is legal from $p$.
@@ -196,15 +174,10 @@ public theorem slowANimLegalSeq_reduction_iff (n : ℕ) (A : Finset ℕ)
   · intro h
     refine (slowANimLegalSeq_iff_countP_le hAz _ _).mpr
       ⟨((slowANimLegalSeq_iff_countP_le hAz _ _).mp h).1, fun i => ?_⟩
-    obtain ⟨q, hq, hcount⟩ := play_of_legalSeq h
-    obtain ⟨t, ht, hterminal⟩ := terminal_descendant A q
-    obtain ⟨_, hbounds, _⟩ := play_budget ht 0 (fun _ _ => Nat.zero_le _)
-    have hmin := Nat.sInf_le (s := (fun u : Fin n → ℕ => u i) '' {u | Play A p u ∧
-      slowANimMoves A u = ∅}) (show t i ∈ _ from ⟨t, ⟨hq.trans ht, hterminal⟩, rfl⟩)
-    have hlo := hmin.trans (hbounds i).1
+    obtain ⟨q, hq, hcount⟩ := h.exists_reachable
+    have hreserve := unplayable_le_of_reachable hq i
+    have hle := slowANimReduction_le A p i
     have hspent := hcount i
-    unfold slowANimReduction
-    simp only [Play] at hlo
     omega
 
 end MetaMathlibExt
