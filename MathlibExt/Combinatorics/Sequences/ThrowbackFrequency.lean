@@ -368,8 +368,9 @@ private theorem position_stays {X : ℕ → ℕ} (hinj : Function.Injective X)
   obtain ⟨i, hi, he⟩ := stays (le_refl x) ⟨0, Nat.zero_le _, ha⟩ t ht
   exact (position_eq hinj hx he).trans_le hi
 
--- Above the cutoff x, the leader removes one entry before x unless it is x
--- itself. At such a return, x is placed at index x, after every smaller value.
+-- Above the cutoff x, the leader removes one entry before x unless it is x itself.
+-- When x leads again, it is placed at index x. The hclean hypothesis ensures that
+-- every smaller value is before it after reinsertion.
 private theorem rankAt_balance {X : ℕ → ℕ} (hinj : Function.Injective X)
     {x t : ℕ} (hx : x ∈ Set.range X) (hp : position hx t ≤ x)
     (hclean : ∀ i, x ≤ i → x ≤ row X (t + 1) i) :
