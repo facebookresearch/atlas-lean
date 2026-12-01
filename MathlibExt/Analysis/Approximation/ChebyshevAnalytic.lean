@@ -15,7 +15,6 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecificLimits.Normed
-import MathlibExt.Analysis.Approximation.ChebyshevProjectionTail
 
 /-!
 # Chebyshev coefficients of analytic functions
