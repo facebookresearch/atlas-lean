@@ -69,8 +69,9 @@ example : baf gain 1 = 1 / 3 := by
   norm_num [baf, MathlibExt.Biology.CancerGenomics.Absolute.germlineAF,
     MathlibExt.Biology.CancerGenomics.Absolute.mixCopy, alteredCopiesA, alteredCopiesB]
 
-/-- In every cell, a gain moves the BAF by a third of what a loss or a copy-neutral loss of
-heterozygosity does (Jacobs et al. 2012, Results): `1/6` against `1/2`. -/
+/-- When every cell is altered, a gain moves the BAF by a third of what a loss or a copy-neutral
+loss of heterozygosity does, `1/6` against `1/2`: the ratio Jacobs et al. (2012, Results) quote for
+the magnitudes of the BAF differences of these events. -/
 example : allelicImbalance gain 1 = allelicImbalance cnLOH 1 / 3 ∧
     allelicImbalance gain 1 = allelicImbalance loss 1 / 3 := by
   rw [(allelicImbalance_spec.1 1 ⟨by norm_num, le_rfl⟩).2.2.2,
