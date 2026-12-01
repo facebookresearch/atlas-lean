@@ -18,9 +18,9 @@ Let `V` be a finite-dimensional vector space over a field `K` with an involution
 `B` be an anisotropic sesquilinear form on `V` (`B x x = 0` only for `x = 0`). Let
 `p i`, `q i` be idempotent endomorphisms that are self-adjoint for `B`, where the `p i`
 commute with each other, the `q i` commute with each other, and `p i` commutes with `q j`
-whenever `j ≠ i` (`p i` and `q i` need not commute). Then
+whenever `j ≠ i` (`p i` and `q i` need not commute). Then, for a finite set `s` of indices,
 
-`(⨅ i, range (p i)) ⊓ (⨆ i, range (q i)) ≤ ⨆ i, (range (q i) ⊓ ⨅ j, range (p j))`.
+`(⨅ i ∈ s, range (p i)) ⊓ (⨆ i ∈ s, range (q i)) ≤ ⨆ i ∈ s, (range (q i) ⊓ ⨅ j ∈ s, range (p j))`.
 
 For averaging projections of subgroups `H i`, `K i` of a finite group acting on a complex
 representation, this says `V ^ H ∩ Σ V ^ (K i) = Σ V ^ ⟨H, K i⟩` with `H = ⨆ H i`, the
