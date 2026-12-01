@@ -8,9 +8,10 @@ proved by showing that CH holds in the constructible universe $L$; the second is
 (1963), proved by forcing. Both are relative consistency statements: each is an implication between
 consistency assertions, not a proof of the consistency of ZFC.
 
-The existence of a countable transitive model of ZFC is a stronger hypothesis than the consistency
-of ZFC, so a forcing argument that starts from such a model does not by itself give the implication
-from the consistency of ZFC; the second half is derived from the consistency of ZFC alone. The truth
+A countable transitive model of ZFC is a standard model, and the existence of a standard model of
+ZFC is a stronger hypothesis than the consistency of ZFC, so a forcing argument that starts from a
+countable transitive model does not by itself give the implication from the consistency of ZFC; the
+second half is derived from the consistency of ZFC alone. The truth
 of CH inside one model of set theory, such as the
 [continuum hypothesis](continuum-hypothesis.md) for the cardinals of a fixed universe, is a
 different, semantic statement and does not express independence.
@@ -32,7 +33,10 @@ different, semantic statement and does not express independence.
 - P. Koellner, *The continuum hypothesis*, Stanford Encyclopedia of Philosophy, first published
   22 May 2013, §1, Theorems 1.1 (Gödel 1938) and 1.2 (Cohen 1963).
   <https://plato.stanford.edu/entries/continuum-hypothesis/>
-- T. Y. Chow, "A beginner's guide to forcing", preprint, version 2 (2008), Section 3.3 and its
+- T. Y. Chow, "A beginner's guide to forcing", in T. Y. Chow and D. C. Isaksen (eds.),
+  *Communicating Mathematics*, Contemporary Mathematics 479, American Mathematical Society, 2009,
+  pp. 25–40, <https://doi.org/10.1090/conm/479/09340>, cited from the accepted version,
+  <https://arxiv.org/abs/0712.1320v2>: Section 3.3 and its
   footnote 3 (standard and transitive models; the existence of a standard model of ZFC is a stronger
   assumption than the consistency of ZFC) and Section 7 (forcing over a countable standard transitive
-  model). <https://arxiv.org/abs/0712.1320>
+  model).

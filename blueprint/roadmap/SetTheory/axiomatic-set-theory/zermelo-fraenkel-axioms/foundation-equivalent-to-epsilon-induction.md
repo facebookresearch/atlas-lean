@@ -5,7 +5,9 @@ the sentences
 
 $$\forall \vec z\,\bigl[\forall x\,\bigl(\forall y\,(y \in x \to \varphi(y, \vec z)) \to \varphi(x, \vec z)\bigr) \to \forall x\,\varphi(x, \vec z)\bigr],$$
 
-one for each formula $\varphi(x, \vec z)$ of the language of set theory. Then ZF and the theory obtained from ZF by
+one for each formula $\varphi(x, \vec z)$ of the language of set theory, where $\vec z$ lists the free
+variables of $\varphi$ other than $x$, $y$ is a variable that does not occur in $\varphi$, and
+$\varphi(y, \vec z)$ is the result of replacing the free occurrences of $x$ in $\varphi$ by $y$. Then ZF and the theory obtained from ZF by
 replacing Foundation with the $\in$-induction schema derive the same sentences: each axiom of either theory is derivable in the other.
 
 ## Depends on
