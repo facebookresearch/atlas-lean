@@ -14,7 +14,7 @@ $$B_k^{(rd)}=\bigcup_{j=1}^{N}\mathrm{Grid}\big(\alpha_{(j)}\big),$$
 
 and they are exactly the maximal clean compact peg permutations of distance at most $k$.
 
-**Theorem (basis length, reversals).** Every element of the clean compact peg basis of the decorated ball $\hat B_k^{(rd)}$ has length at most $2k+1$; in particular this basis is finite. For $k=1$ it is $\{1^-2^-,\ 2^+1^\bullet,\ 2^\bullet1^+\}$.
+**Theorem (basis length, reversals).** For every $k\ge1$, every element of the clean compact peg basis of the decorated ball $\hat B_k^{(rd)}$ has length at most $2k+1$; in particular this basis is finite. For $k=1$ it is $\{1^-2^-,\ 2^+1^\bullet,\ 2^\bullet1^+\}$.
 
 **Theorem (prefix reversals).** The generating set of $B_k^{(prd)}$ (its maximal clean compact peg permutations) has exactly $k!$ elements, and every clean compact peg basis permutation of $\hat B_k^{(prd)}$ has length at most $k+2$; length $k+2$ occurs only for the exceptional peg permutations of the source's Theorem 3.5, which with $n=k+2$ are
 

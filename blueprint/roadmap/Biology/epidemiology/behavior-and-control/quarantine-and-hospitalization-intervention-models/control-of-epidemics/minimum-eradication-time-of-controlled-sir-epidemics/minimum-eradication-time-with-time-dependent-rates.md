@@ -22,13 +22,11 @@ in $(0,\infty)\times(\mu,\infty)\times(0,\infty)$.
 
 3. If moreover the rates are constant, $\beta\equiv\beta_0$ and $\gamma\equiv\gamma_0$, after time $\frac{1}{2\overline\gamma}\log(\mu_0/\mu)$, then $u$ is locally semiconcave.
 
-The key fact behind item 2 is that, for the given rate functions, starting from $I(0)\ge\mu_0$, every local extremum of $I$ along every controlled trajectory stays above $\mu_1$, so once $I$ drops below a threshold $\mu\le\mu_1$ it can never return above it.
-
 ## Expansion
 
 1. Continuity of the flow in the data (with the weak-$*$ topology on controls) and existence of optimal controls give the semicontinuity and the dynamic programming principle.
 2. The dynamic programming principle yields the sub- and supersolution properties in the usual way; the Hamiltonian is convex in $\partial_x u$ through the term $x(\partial_x u)_+$, which encodes the optimal bang-bang vaccination choice.
-3. For the given rate functions, a compactness argument over initial states and controls bounds the critical values of $I$ from below by some $\mu_1>0$, ruling out oscillations across small thresholds; uniqueness follows from a comparison principle with the given boundary data.
+3. Uniqueness follows from a comparison principle with the given boundary data. The source derives item 2 from its Proposition 5, a lower bound $\mu_1>0$ on the critical values of $I$ along all controlled trajectories started with $I\ge\mu_0$; its proof reduces a positive starting time to time $0$ with shifted rates and then argues by compactness for fixed rates, which gives no bound uniform in the starting time. Over all starting times no such bound exists for some admissible rates: with rates in $[1,2]$, alternate decay phases ($\beta=1$, $\gamma=2$) of growing length $k$ with growth phases ($\beta=2$, $\gamma=1$); started at the $k$-th decay phase with $I=0.01$ and $S\ge0.99$, a trajectory has a local minimum of $I$ at most $0.01e^{-k}$. The page therefore does not state Proposition 5.
 
 ## Sources
 

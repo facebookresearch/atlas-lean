@@ -8,7 +8,9 @@ $$\delta^*=\lim_{t\to\infty}\frac{\log n_t}{t}\ge0, \qquad \gamma^*=\frac{\delta
 
 **Theorem (universal limit).** With $\xi=(\beta-s)/(1-s)$, for $|s|<1$,
 
-$$\lim_{t\to\infty}\frac{a_t}{n_t}\Bigl(\mathbb{E}\bigl[s^{Y_t}\bigr]-\beta\Bigr) = -\sum_{k\ge1}\frac{\xi^k}{\gamma^*+k}.$$
+$$\lim_{t\to\infty}\frac{a_t}{n_t}\Bigl(\mathbb{E}\bigl[s^{Y_t}\bigr]-\beta\Bigr) = \begin{cases}\dfrac{1}{\gamma^*}\Bigl(1-{}_2F_1\bigl(1,\gamma^*;1+\gamma^*;\xi\bigr)\Bigr), & \gamma^*>0,\\ \log(1-\xi), & \gamma^*=0,\end{cases}$$
+
+with principal branches (for $|s|<1$, $\xi=1-(1-\beta)/(1-s)$ never lies in $[1,\infty)$). When $|\xi|<1$, for example for real $s\in(-1,(1+\beta)/2)$, the right-hand side equals $-\sum_{k\ge1}\xi^k/(\gamma^*+k)$. The source writes this series for all $|s|<1$, but it diverges when $|\xi|>1$; for $\beta=0$ and $s=0.9$, $\xi=-9$.
 
 Consequently, as $t\to\infty$:
 

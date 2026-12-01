@@ -14,7 +14,7 @@ where $M_{kj}$ is the contact rate between classes, $\lambda$ the transmission p
 
 $$\theta_k = \frac{v_k - L_f^2 h_k}{L_{g_k}L_f h_k}, \qquad v_k = -\alpha^k_2 z_{2k} - \alpha^k_1 z_{1k},$$
 
-with $\alpha^k_1, \alpha^k_2 > 0$, yields the linear closed loop $\ddot I_k + \alpha^k_2\dot I_k + \alpha^k_1 I_k = 0$. As long as the state remains in $\mathcal{D}$, $I_k(t) \le C_k I_k(0)e^{-\mu_k t}$ for some $C_k, \mu_k > 0$, and $S_k, R_k, D_k$ converge. If moreover, with $\Gamma = \max_k(\gamma_{R_k} + \gamma_{D_k})$,
+with $\alpha^k_1, \alpha^k_2 > 0$, yields the linear closed loop $\ddot I_k + \alpha^k_2\dot I_k + \alpha^k_1 I_k = 0$. As long as the state remains in $\mathcal{D}$, $I_k(t) \le C_k\big(I_k(0) + |\dot I_k(0)|\big)e^{-\mu_k t}$ for some $C_k, \mu_k > 0$ (the source prints $C_k I_k(0)e^{-\mu_k t}$, which fails for $n \ge 2$: with $I_k(0) = 0$ and some $M_{kj}I_j(0) > 0$ one has $\dot I_k(0) > 0$, so $I_k(t) > 0$ for small $t > 0$), and $S_k, R_k, D_k$ converge. If moreover, with $\Gamma = \max_k(\gamma_{R_k} + \gamma_{D_k})$,
 
 $$\alpha^k_1 > (\gamma_{R_k} + \gamma_{D_k})\Big(\Gamma + \sum_j M_{kj}\Big), \qquad \alpha^k_2 = \gamma_{R_k} + \gamma_{D_k} + \Gamma + \sum_j M_{kj},$$
 

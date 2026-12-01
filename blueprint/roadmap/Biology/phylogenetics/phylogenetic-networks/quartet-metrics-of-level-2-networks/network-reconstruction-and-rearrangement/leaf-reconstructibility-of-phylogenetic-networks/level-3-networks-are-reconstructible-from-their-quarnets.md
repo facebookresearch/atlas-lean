@@ -6,7 +6,7 @@ $$ Q(N)=\{N\} \text{ if } |X|=4, \qquad Q(N)=\bigcup_{x\in X} Q(N^{\mathcal P}_x
 
 with isomorphic networks identified. $N$ is *reconstructible from its quarnets* if every phylogenetic network $N'$ with $Q(N')\cong Q(N)$ is isomorphic to $N$.
 
-**Theorem.** Let $\mathcal N$ be a class of phylogenetic networks with at least five leaves such that, for each member with at least six leaves, every $N^{\mathcal P}_x$ is again (isomorphic to) a member of $\mathcal N$. Then every member of $\mathcal N$ is determined by its family $\{N^{\mathcal P}_x\}$ if and only if every member is reconstructible from its quarnets. The class of level-$3$ networks with at least five leaves and the class of decomposable networks with at least five leaves both have the first property. Consequently every level-$3$ phylogenetic network is reconstructible from its quarnets.
+**Theorem.** Let $\mathcal N$ be a class of phylogenetic networks with at least five leaves such that, for each member with at least six leaves, every $N^{\mathcal P}_x$ is again (isomorphic to) a member of $\mathcal N$. Then every member of $\mathcal N$ is determined by its family $\{N^{\mathcal P}_x\}$ if and only if every member is reconstructible from its quarnets. The class of level-$3$ networks with at least five leaves and the class of decomposable networks with at least five leaves both have the first property. Consequently every level-$3$ phylogenetic network with at least four leaves is reconstructible from its quarnets (for exactly four leaves this is immediate from $Q(N)=\{N\}$, and for fewer leaves $Q(N)$ is not defined).
 
 ## Depends on
 

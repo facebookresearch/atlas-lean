@@ -38,7 +38,7 @@ $$
 R(0) = \int_0^L c(b)\,\Gamma(b) \int_0^b \frac{\beta(\sigma)}{\Gamma(\sigma)} \exp\Big(-\int_0^\sigma \Theta^\star(\eta)\,d\eta\Big)\,d\sigma\,db ;
 $$
 
-then the disease-free equilibrium is locally exponentially stable if $R(0) \le 1$ and unstable if $R(0) > 1$, in which case the endemic equilibrium is locally exponentially stable.
+then the disease-free equilibrium is locally exponentially stable if $R(0) < 1$ and unstable if $R(0) > 1$ (the source's Corollary 1 says exponentially stable for $R(0) \le 1$, but at $R(0) = 1$ the linearized infected equation has the eigenvalue $0$), in which case the endemic equilibrium is locally exponentially stable.
 
 ## Expansion
 

@@ -12,7 +12,7 @@ $$y_k'=\sum_{i=0}^{k}y_if_\infty(i)\,e^{-a}\frac{a^{k-i}}{(k-i)!}-y_k\sum_{i\ge0
 
 Solutions are taken with initial data in $E=\{y\in\ell^1:\ y_k\ge0\ \text{for all }k,\ \sum_ky_k=1\}$, which is positively invariant; all statements below about the infinite system concern such solutions. Let $I(f_\infty)$ be the set of $i$ with $f_\infty(i)e^{-a}>1$ and $f_\infty(i)>f_\infty(j)$ for all $j>i$, listed $i_1<\dots<i_N$. For each $i\in I(f_\infty)$ there is exactly one stationary probability vector $\rho^i$, and $\rho^i_0=\dots=\rho^i_{i-1}=0<\rho^i_i$.
 
-**Theorem (basins in the infinite system).** A solution satisfies $y_k(t)\to\rho^{i_h}_k$ for all $k$ iff $y_0(0)=\dots=y_{i_{h-1}}(0)=0$ and $\max_{i_{h-1}<i\le i_h}y_i(0)>0$; then $y(t)\to\rho^{i_h}$ in $\ell^1$. Otherwise $y_k(t)\to0$ for every $k$.
+**Theorem (basins in the infinite system).** A solution satisfies $y_k(t)\to\rho^{i_h}_k$ for all $k$ iff $y_0(0)=\dots=y_{i_{h-1}}(0)=0$ and $\max_{i_{h-1}<i\le i_h}y_i(0)>0$, with the convention $i_0=-1$ (so for $h=1$ the vanishing condition is empty); then $y(t)\to\rho^{i_h}$ in $\ell^1$. Otherwise $y_k(t)\to0$ for every $k$.
 
 **Theorem (convergence of trajectories).** Let $x$ solve the finite system with $x(0)$ in the simplex and $y$ solve the infinite system with $y(0)\in E$. If $x_k(0)\to y_k(0)$ for every $k$ in the regime above, then $\sup_{0\le t\le T}|x_k(t)-y_k(t)|\to0$ for every $k$ and $T>0$.
 

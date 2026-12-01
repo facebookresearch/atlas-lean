@@ -15,7 +15,7 @@ with targets $\varphi_\Omega\in L^2(\Omega)$, $\varphi_Q\in L^2(Q)$, nonnegative
 **Theorem.** For $\varepsilon\in(0,\varepsilon_0)$ and $\tau\in(0,1)$, under A1–A7 and (2.13) (and $f\in C^2_b(\mathbb R)$ for the last two items):
 
 - the identification problem has a minimizer;
-- the control-to-state map $(P,\chi,\eta,C)\mapsto(\varphi,\mu,\sigma)$ is Fréchet differentiable, its derivative being the solution of the linearized system;
+- the control-to-state map $(P,\chi,\eta,C)\mapsto(\varphi,\mu,\sigma)$, from $\mathbb R^4$ into $X=\big(H^1(0,T;L^2(\Omega))\cap L^\infty(0,T;H^1(\Omega))\big)\times\big(L^\infty(0,T;L^2(\Omega))\cap L^2(0,T;H^1(\Omega))\big)^2$, is Fréchet differentiable at every point of $\mathcal U_{ad}$ (Theorem 3.3), its derivative being the solution of the linearized system;
 - every optimal $(\bar P,\bar\chi,\bar\eta,\bar C)$ with state $(\bar\varphi,\bar\mu,\bar\sigma)$ and adjoint state $(p,q,r)$ satisfies the variational inequality
 
 $$ \int_Q(P-\bar P)\bar\sigma f(\bar\varphi)p+\int_Q(\chi-\bar\chi)\bar\sigma q-\int_Q(\eta-\bar\eta)\Delta\bar\varphi\,r-\int_Q(C-\bar C)\bar\sigma f(\bar\varphi)r+\alpha_P(\bar P-P_*)(P-\bar P)+\alpha_\chi(\bar\chi-\chi_*)(\chi-\bar\chi)+\alpha_\eta(\bar\eta-\eta_*)(\eta-\bar\eta)+\alpha_C(\bar C-C_*)(C-\bar C)\ge0 $$

@@ -8,11 +8,13 @@ accepting the update and decreasing $\epsilon$ when the cost decreases enough, a
 
 **Theorem.**
 
-1. (Sufficient decrease.) If $u^k,u^{k+1}\in\mathcal U_{ad}$ (the admissible set of the companion page: values in $R_U$, each component of total variation at most $M$), then for the accepted penalty $\epsilon>0$,
+1. (Sufficient decrease.) If $u^k,u^{k+1}\in\mathcal U_{ad}$ (the admissible set of the companion page: values in $R_U$, each component of total variation at most $M$) and the update is accepted by the test of the method, then
 
-$$J(f^{k+1},u^{k+1})-J(f^k,u^k)\le-\epsilon\,\|u^{k+1}-u^k\|^2_{L^2(0,T)^3}.$$
+$$J(f^{k+1},u^{k+1})-J(f^k,u^k)\le-\mu\,\|u^{k+1}-u^k\|^2_{L^2(0,T)^3}.$$
 
-2. If all iterates lie in $\mathcal U_{ad}$ and the acceptance threshold is fixed, $\epsilon=\mu$, then the costs $J(f^k,u^k)$ decrease and converge to a limit $J^*\ge\inf J$, and $\|u^{k+1}-u^k\|_{L^2}\to0$.
+The source's Theorem 4.1 claims this bound with the current penalty $\epsilon$ in place of $\mu$ for every $\epsilon>0$. Its proof applies its Lemma 3.2 with the old state $f^k$, whereas the exact identity is $J(f^{k+1},u^{k+1})-J(f^k,u^k)=\int_0^T\big[H(t,f^{k+1},q^k,u^{k+1})-H(t,f^{k+1},q^k,u^k)\big]dt$. The two differ by a term of order $\|u^{k+1}-u^k\|^2$ with no sign, which the penalty dominates only for large $\epsilon$ (this is why the method increases $\epsilon$ until the test passes).
+
+2. If all accepted iterates lie in $\mathcal U_{ad}$, then along them the costs $J(f^k,u^k)$ decrease and converge to a limit $J^*\ge\inf J$, and $\|u^{k+1}-u^k\|_{L^2}\to0$ (sum the bound of item 1; the source's Theorem 4.2 derives this for $\epsilon=\mu$ from its Theorem 4.1).
 3. ($L^2$–$L^1$ costs.) If $\ell(u)=\frac{\beta_2}{2}|u|^2+\beta_1|u|_1$ with $\beta_1,\beta_2>0$, write $H=\frac{\beta_2}{2}|w|^2+\beta_1|w|_1-r(w)$, and suppose $r$ is Lipschitz from $L^2$ to $L^2$ with constant $C_r$. If $\beta_2>C_r$, then for every $\epsilon>0$ the SQH update is a contraction, so $u^k$ converges strongly in $L^2$ to a unique fixed point $u^*$, which satisfies the Pontryagin minimum principle.
 
 ## Expansion

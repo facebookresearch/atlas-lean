@@ -23,7 +23,7 @@ $$
 E_1^> = \{ (x, y) \in (x^-, \infty) \times (y^-, \infty) : y > r^-(x) \},
 $$
 
-and the bistable parameter region is its image under $G_1$. Explicit formulas are also given for shifted Hill functions $(1 + \lambda z^a)/(1 + z^a)$, $\lambda \in [0, 1)$, where the threshold becomes $\rho = ab\,\phi(\lambda_1)\phi(\lambda_2) \ge 1$ with $\phi(\lambda) = (1 - \sqrt{\lambda})/(1 + \sqrt{\lambda})$.
+and, by the alternative above, $G_1(E_1^>)$ lies in the bistable region and the complement of its closure in the monostable region; the source leaves the number of equilibria on the boundary of $G_1(E_1^>)$ open (captions of its parameter-space figures). Explicit formulas are also given for shifted Hill functions $(1 + \lambda z^a)/(1 + z^a)$, $\lambda \in [0, 1)$, where the threshold becomes $\rho = ab\,\phi(\lambda_1)\phi(\lambda_2) \ge 1$ with $\phi(\lambda) = (1 - \sqrt{\lambda})/(1 + \sqrt{\lambda})$.
 
 ## Depends on
 

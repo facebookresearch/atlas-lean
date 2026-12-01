@@ -9,7 +9,7 @@
 $$s(n) = \sum_{\substack{n_a + n_b = n \\ n/2 < n_a \le 2^{k-1},\; n_b \ge 2^{k-2}}} s(n_a)\,s(n_b) + f(n), \qquad f(n) = \begin{cases} 0 & n \text{ odd},\\ \binom{s(n/2)+1}{2} & n \text{ even}. \end{cases}$$
 
 3. (Uniqueness) The Sackin minimizer is unique if and only if $n \in \{2^m - 1, 2^m, 2^m + 1\}$ for some $m \in \mathbb{N}$.
-4. (Ordered trees) The number of rooted binary ordered trees with $n$ leaves and minimal Sackin index is
+4. (Ordered trees) For $n \ge 2$ (at $n = 1$ the value $k = 0$ makes the binomial below undefined, and the one-leaf tree is the only tree), the number of rooted binary ordered trees with $n$ leaves and minimal Sackin index is
 
 $$ot(n) = \binom{2^{k-1}}{n - 2^{k-1}},$$
 

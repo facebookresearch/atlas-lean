@@ -22,7 +22,7 @@ $$F(t_2) = \tau + \frac{\sigma_f(t_2 - t_1^*)}{\sigma_s - \sigma_f} + \frac{1}{\
 
 $$w_b(t_2) = \int_{t_2}^{t_2 + G(t_2)} \frac{\sigma_f x(r) - 1}{y(r)}\,dr$$
 
-along the trajectory of the control with switching times $t_1^*$, $t_2$, $t_2 + G(t_2)$. Then $\mu^* = G(t_2^*)$, and: if $w_b(t_c) \le 0$, $t_2^*$ is the unique zero of $w_b$ in $(t_1^*, t_c)$ (Case 2.1); if $0 < w_b(t_c) \le 1/(\gamma K)$, then $t_2^* = t_c$ (Case 2.2); if $w_b(t_c) > 1/(\gamma K)$, $t_2^*$ is the unique $t \in (t_c, t_f)$ with $w_b(t) = 1/(\gamma K)$ (Case 2.3).
+along the trajectory of the control with switching times $t_1^*$, $t_2$, $t_2 + G(t_2)$. Then $\mu^* = G(t_2^*)$, and: if $w_b(t_c) \le 0$, $t_2^*$ is the unique zero of $w_b$ in $(t_1^*, t_c]$ (Case 2.1; the source's Theorem IV.1 prints the open interval, but its proof gives $(t_1^*, t_c]$, and $w_b(t_c) = 0$ yields $t_2^* = t_c$); if $0 < w_b(t_c) \le 1/(\gamma K)$, then $t_2^* = t_c$ (Case 2.2); if $w_b(t_c) > 1/(\gamma K)$, $t_2^*$ is the unique $t \in (t_c, t_f)$ with $w_b(t) = 1/(\gamma K)$ (Case 2.3).
 
 ## Expansion
 

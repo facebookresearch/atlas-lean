@@ -14,7 +14,7 @@
 
 ## Expansion
 
-All statements reduce to one-dimensional birth–death chains by coupling: a lower comparison chain with birth/death ratio at least $s>1$ above $Nx^*$ is a random walk with drift towards $N$ there, so started at $Nx>Nx^*$ it reaches $N$ before $Nx^*$ with probability $1-O(s^{-N(x-x^*)})$. Near $x=1$ the ratio $Z^+/Z^-$ is close to $F(1,0)/\max(G(1,0),H(1,0))$, which exceeds $1$ for a strict Nash equilibrium, giving the drift region. Applied to the iterated prisoner's dilemma with the three reactive strategies always-defect, almost tit-for-tat and generous tit-for-tat, these bounds show cooperators fix with probability close to $1$ from a large region of initial frequencies once $N$ is large.
+All statements reduce to one-dimensional birth–death chains by coupling: a lower comparison chain with birth/death ratio at least $s>1$ above $Nx^*$ is a random walk with drift towards $N$ there, so started at $Nx>Nx^*$ it reaches $N$ before $Nx^*$ with probability $1-O(s^{-N(x-x^*)})$. Near $x=1$ the ratio $Z^+_{ij}/Z^-_{ij}=f_{ij}(N-i)/\big(jg_{ij}+(N-i-j)h_{ij}\big)$ is a weighted average of $f_{ij}/g_{ij}$ and $f_{ij}/h_{ij}$, hence at least approximately $F(1,0)/\max(G(1,0),H(1,0))$, which exceeds $1$ for a strict Nash equilibrium, giving the drift region. Applied to the iterated prisoner's dilemma with the three reactive strategies always-defect, almost tit-for-tat and generous tit-for-tat, these bounds show cooperators fix with probability close to $1$ from a large region of initial frequencies once $N$ is large.
 
 ## Sources
 

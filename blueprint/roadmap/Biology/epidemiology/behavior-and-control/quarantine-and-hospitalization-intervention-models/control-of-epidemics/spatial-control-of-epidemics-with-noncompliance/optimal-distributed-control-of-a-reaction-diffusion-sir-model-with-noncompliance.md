@@ -13,7 +13,7 @@ and symmetrically for the noncompliant classes ($S^*$ gains $(1-\xi)b$ and $(\ba
 **Theorem.**
 
 1. (Global well-posedness.) For nonnegative bounded data and admissible controls, the unique local classical solution stays bounded in every $L^p(Q_t)$, $p<\infty$, and then in $L^\infty(Q_t)$ on every finite time interval; hence it exists globally in time.
-2. (Control-to-state map.) The control-to-state map $\mathcal{M}:u\mapsto y=(S,I,R,S^*,I^*,R^*)$ on $L^p$ admissible controls is Lipschitz for $p\ge2$, weak-to-strong continuous into $L^{\max_i p^i_s}(Q_T)^6$ for $p\ge\max\{2,\max_i p^i_s\}$, and Fréchet differentiable into $[L^{p/2}(Q_T)]^6$, the derivative in direction $h$ solving the linearized system $y_t-D\Delta y=F_u h+F_y y$ with zero initial data.
+2. (Control-to-state map.) The control-to-state map $\mathcal{M}:u\mapsto y=(S,I,R,S^*,I^*,R^*)$ on $L^p$ admissible controls is Lipschitz for $p>2$, weak-to-strong continuous into $L^{\max_i p^i_s}(Q_T)^6$ for $p>\max\{2,\max_i p^i_s\}$, and Fréchet differentiable into $[L^{p/2}(Q_T)]^6$, the derivative in direction $h$ solving the linearized system $y_t-D\Delta y=F_u h+F_y y$ with zero initial data.
 3. (Existence and optimality.) For cost functionals (the source's (9))
 
 $$\mathcal{J}(y,u)=\sum_{i=1}^{m_s}\frac{\lambda_i}{p^i_s}\|p_i(y)\|^{p^i_s}_{L^{p^i_s}(Q_T)}+\sum_{i=1}^{m_c}\frac{\zeta_i}{2}\|q_i(u)\|^2_{L^2(Q_T)},$$

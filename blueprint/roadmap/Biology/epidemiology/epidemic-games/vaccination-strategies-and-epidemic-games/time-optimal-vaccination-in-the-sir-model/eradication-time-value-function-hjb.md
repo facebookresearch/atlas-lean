@@ -8,7 +8,7 @@ with admissible controls $\mathcal{A} = \{ r \in L^\infty([0,\infty)) : 0 \le r(
 
 $$u^r(x,y) = \inf\{ t > 0 : I^r(t) = \mu \}, \qquad x \ge 0,\ y \ge \mu,$$
 
-is finite, and the value function is $u(x,y) = \min_{r \in \mathcal{A}} u^r(x,y)$.
+is finite for $y > \mu$, and for $y = \mu$ with $\beta x > \gamma$ (then $I^r$ first rises above $\mu$ and later returns to it). For $y = \mu$ and $0 \le x \le \gamma/\beta$ the set in the infimum is empty, because $I^r$ drops below $\mu$ at once; there one sets $u^r(x,\mu) := 0$, the value the source assigns when it states the boundary condition $u(x,\mu) = 0$ below. The value function is $u(x,y) = \min_{r \in \mathcal{A}} u^r(x,y)$.
 
 **Theorem.**
 
