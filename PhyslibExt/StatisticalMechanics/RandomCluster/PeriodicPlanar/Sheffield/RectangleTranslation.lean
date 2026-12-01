@@ -269,8 +269,8 @@ lemma PeriodicPlaneEmbedding.rectSideConnectionEvent_translate_measureReal_eq
   exact P.infiniteSetConnectionWithin_translate_measureReal_eq
     mu hTI z (E.rectVertices a b c d) S side
 
-/-- Left-side connection probabilities are invariant under lattice translations of the rectangle and
-the source. -/
+/-- For a translation-invariant measure `mu`, left-side connection probabilities are invariant under
+lattice translations of the rectangle and the source. -/
 lemma PeriodicPlaneEmbedding.rectLeftConnection_translate_measureReal_eq
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V)))
@@ -289,8 +289,8 @@ lemma PeriodicPlaneEmbedding.rectLeftConnection_translate_measureReal_eq
   exact E.rectSideConnectionEvent_translate_measureReal_eq mu hTI z
     a b c d S (E.rectLeftBoundaryVertices a b c d)
 
-/-- Right-side connection probabilities are invariant under lattice translations of the rectangle
-and the source. -/
+/-- For a translation-invariant measure `mu`, right-side connection probabilities are invariant
+under lattice translations of the rectangle and the source. -/
 lemma PeriodicPlaneEmbedding.rectRightConnection_translate_measureReal_eq
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V)))
@@ -309,8 +309,8 @@ lemma PeriodicPlaneEmbedding.rectRightConnection_translate_measureReal_eq
   exact E.rectSideConnectionEvent_translate_measureReal_eq mu hTI z
     a b c d S (E.rectRightBoundaryVertices a b c d)
 
-/-- Bottom-side connection probabilities are invariant under lattice translations of the rectangle
-and the source. -/
+/-- For a translation-invariant measure `mu`, bottom-side connection probabilities are invariant
+under lattice translations of the rectangle and the source. -/
 lemma PeriodicPlaneEmbedding.rectBottomConnection_translate_measureReal_eq
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V)))
@@ -329,8 +329,8 @@ lemma PeriodicPlaneEmbedding.rectBottomConnection_translate_measureReal_eq
   exact E.rectSideConnectionEvent_translate_measureReal_eq mu hTI z
     a b c d S (E.rectBottomBoundaryVertices a b c d)
 
-/-- Top-side connection probabilities are invariant under lattice translations of the rectangle and
-the source. -/
+/-- For a translation-invariant measure `mu`, top-side connection probabilities are invariant under
+lattice translations of the rectangle and the source. -/
 lemma PeriodicPlaneEmbedding.rectTopConnection_translate_measureReal_eq
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V)))

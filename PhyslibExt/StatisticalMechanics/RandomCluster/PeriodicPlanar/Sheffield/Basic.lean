@@ -996,8 +996,10 @@ lemma PeriodicGraph.cluster_infinite_configTranslate
 /-! ## D. FKG and the square-root trick -/
 
 omit [DecidableEq V] [Countable V] in
-/-- The square-root trick applied twice to four increasing events. See also
-`StatMech.TwoDim.zhg_sqrt_trick_four` (equal probabilities, positive association). -/
+/-- The square-root trick applied twice to four measurable increasing events `A`, `B`, `C`, `D`
+under a positively associated probability measure: the largest of their probabilities is at least
+`1 - (1 - μ(A ∪ B ∪ C ∪ D)) ^ (1/4)`. See also `StatMech.TwoDim.zhg_sqrt_trick_four` (equal
+probabilities, positive association). -/
 lemma four_event_sqrt_trick
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (hFKG : Universality.PositivelyAssociated mu) {A B C D : Set (ConfigSpace (Sym2 V))}
@@ -1033,8 +1035,8 @@ lemma four_event_sqrt_trick
         (max (mu.real C) (mu.real D)))
 
 omit [DecidableEq V] [Countable V] in
-/-- If the union of four increasing events has probability tending to one under an FKG measure, so
-does the largest of the four probabilities. -/
+/-- If the union of four sequences of measurable increasing events has probability tending to one
+under a positively associated probability measure, so does the largest of the four probabilities. -/
 lemma four_event_max_tendsto_one
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (hFKG : Universality.PositivelyAssociated mu)
@@ -1989,8 +1991,11 @@ lemma matchedCrossingEvents_disjoint
   have hdisj := D.no_openRectWalkArc_crossing omega p q hpNotNil hqNotNil
   exact Set.disjoint_left.mp hdisj htCore (hcross.symm ▸ hsCore)
 
-/-- The probabilities of matched primal horizontal and dual vertical crossings sum to at most
-one. -/
+/-- For a periodic planar dual pair whose primal and dual edge arcs stay within `B > 0`, in each
+coordinate, of their first endpoints, a probability measure `mu` and a rectangle with
+`a + 5B < b - 5B` and `c + 5B < d - 5B`, the probability of a primal horizontal crossing of
+`[a, b] × [c + 4B, d - 4B]` plus the probability of a dual vertical crossing of
+`[a + 4B, b - 4B] × [c, d]` is at most one. -/
 lemma matchedCrossing_measureReal_add_le_one
     (D : PeriodicPlanarDualPair P Pdual)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]

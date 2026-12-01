@@ -691,9 +691,9 @@ structure PeriodicPlaneEmbedding.BoundaryBandSeed
         (E.rectTopBoundaryVertices
           (-(radiusTop : Real)) radiusTop (-(radiusTop : Real)) 0))
 
-/-- FKG, translation invariance, a.s. existence and uniqueness of the infinite cluster: the orbit
-box of radius `N` has boundary-band seeds for any grid size with score `P(orbit box hits ∞)² -
-δ`. -/
+/-- FKG, translation invariance, a.s. existence and uniqueness of the infinite cluster: for `δ > 0`,
+the orbit box of radius `N` has boundary-band seeds for any grid size with score
+`P(orbit box hits ∞)² - δ`. -/
 lemma PeriodicPlaneEmbedding.exists_orbitBox_boundaryBandSeed
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
@@ -1554,8 +1554,8 @@ lemma PeriodicPlaneEmbedding.NormalBoundaryBandSeed.top_translate_to_rect
     exact hp'.trans_le (measureReal_mono
       (E.rectTopConnectionEvent_mono_otherBounds _ ha hb hc))
 
-/-- FKG, translation invariance, a.s. existence and uniqueness of the infinite cluster: the orbit
-box of radius `N` has normal boundary-band seeds for any margin with score
+/-- FKG, translation invariance, a.s. existence and uniqueness of the infinite cluster: for `δ > 0`,
+the orbit box of radius `N` has normal boundary-band seeds for any margin with score
 `P(orbit box hits ∞)² - δ`. -/
 lemma PeriodicPlaneEmbedding.exists_orbitBox_normalBoundaryBandSeed
     (E : PeriodicPlaneEmbedding P)

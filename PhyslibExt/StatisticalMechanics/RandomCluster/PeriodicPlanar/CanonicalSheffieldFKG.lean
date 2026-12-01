@@ -155,7 +155,7 @@ lemma PeriodicGraph.iInter_bufferedSetBoundaryCylinder
     exact ⟨⟨x, hxlevel⟩, hxS, y, hybd, hxy⟩
 
 /-- FKG under the free limit for the events that the finite sets `S` and `T` meet an infinite
-cluster. Assumes `q ≥ 1`. -/
+cluster. Assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_setHitsInfinite
     (P : PeriodicGraph V) {p q : Real}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 <= q)
@@ -552,7 +552,7 @@ lemma PeriodicPlaneEmbedding.rectSideConnectionEvent_eq_finiteWitnessInfinite
     exact ⟨x, hx, hxinf, y, hy, hxy⟩
 
 /-- FKG for rectangle side-connection events under the free buffered infinite-volume FK measure.
-Assumes `q ≥ 1`. -/
+Assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma PeriodicPlaneEmbedding.freeBufferedInfiniteVolume_fkg_rectSideConnection
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 <= q)
@@ -579,7 +579,7 @@ lemma PeriodicPlaneEmbedding.freeBufferedInfiniteVolume_fkg_rectSideConnection
   exact hfkg
 
 /-- FKG for rectangle side-connection events under the wired buffered infinite-volume FK measure.
-Assumes `q ≥ 1`. -/
+Assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma PeriodicPlaneEmbedding.wiredBufferedInfiniteVolume_fkg_rectSideConnection
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 <= q)

@@ -336,7 +336,7 @@ def FreeDualPercolates
   0 < D.freeDualPercolationProbability p q
 
 /-- The wired dual percolation probability at `p*` equals the free dual percolation probability at
-`p`. Assumes `q ≥ 1`. -/
+`p`. Assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma wiredPercolationProbability_dualParam
     (D : PeriodicPlanarDualPair P Pdual) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
@@ -385,9 +385,10 @@ lemma dualNoCoexistence_iff_freeDual
 
 /-! ## E. The critical relation -/
 
-/-- Conditional critical-point duality for a dual pair: free dual percolation below `pc` and
-no-coexistence of wired primal and free dual percolation give `pc* = (pc)*` and
-`pc / (1 - pc) · pc* / (1 - pc*) = q`. Assumes `q ≥ 1`. -/
+/-- Conditional critical-point duality for a dual pair: for `q ≥ 1` and critical points `pc`, `pc*`
+of the primal and dual graphs in `(0, 1)`, if the free dual model percolates at every `p ∈ (0, pc)`
+and, at every `p ∈ (0, 1)`, the wired primal and free dual models do not both percolate, then
+`pc* = dualParam pc q` and `pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
 lemma dualCritical_relation_of_freeDual
     (D : PeriodicPlanarDualPair P Pdual) {q : ℝ}
     (hpc : P.criticalPoint q ∈ Ioo (0 : ℝ) 1)

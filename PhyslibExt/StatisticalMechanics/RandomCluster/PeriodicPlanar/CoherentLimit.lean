@@ -514,7 +514,9 @@ lemma PeriodicGraph.wiredBufferedMeasure_real_cylinder
   exact wiredFkPMF_toMeasure_toReal_generic (P.bufferedGraph m)
     (P.bufferedBoundary m) hp hp1 hq _
 
-/-- For `q ≥ 1`, free buffered measures increase in the box index on increasing cylinder events. -/
+/-- For `0 < p < 1` and `q ≥ 1`, free buffered measures increase in the box index on increasing
+cylinder events: for `N ≤ m`, an increasing cylinder event of the buffered box of radius `N` is at
+least as likely under the free buffered measure of index `m + 1` as under that of index `m`. -/
 lemma PeriodicGraph.freeBufferedMeasure_step_cylinder
     (P : PeriodicGraph V) {N m : ℕ} (hNm : N ≤ m)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)

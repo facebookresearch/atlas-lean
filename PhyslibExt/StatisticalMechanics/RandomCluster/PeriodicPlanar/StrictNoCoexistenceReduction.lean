@@ -98,8 +98,9 @@ lemma dualCritical_crossBounds_of_sharpness_strictNoCoexistence
     have hprimal : primalPercolates r := hsharpPrimal.2 r hr hpcr
     exact hstrict r hr p hp hrp ⟨hprimal, hdual⟩
 
-/-- Conditional critical-point duality: off-critical sharpness of both models, dual subcritical
-coverage and strict no-coexistence give `pc* = (pc)*` and `pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
+/-- Conditional critical-point duality: for `pc`, `pc*` in `(0, 1)` and `q > 0`, off-critical
+sharpness of both models at `pc` and `pc*`, dual subcritical coverage at `pc` and strict
+no-coexistence give `pc* = dualParam pc q` and `pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
 lemma dualCritical_relation_of_sharpness_strictNoCoexistence
     {primalPercolates dualPercolates : Real → Prop}
     {pc pcDual q : Real}

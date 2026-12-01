@@ -740,10 +740,11 @@ lemma PeriodicPlaneEmbedding.horizontalCrossing_ge_preferredSide_transfer
 /-! ## E. The fourth-root bound for the dominant side -/
 
 omit [DecidableEq V] [Countable V] in
-/-- Square-root trick for four increasing events under an FKG measure, in the case where `A` is the
-most likely: `1 - (1 - μ(A ∪ B ∪ C ∪ D))^{1/4} ≤ μ(A)`. See also `four_event_sqrt_trick` (stronger:
-bounds the maximum) and `zhg_sqrt_trick_four` (equal probabilities). Reference: G. Grimmett,
-*Percolation* (1999). -/
+/-- Square-root trick for four measurable increasing events under a positively associated
+probability measure, in the case where `A` is the most likely:
+`1 - (1 - μ(A ∪ B ∪ C ∪ D))^{1/4} ≤ μ(A)`. See also `four_event_sqrt_trick` (stronger: bounds the
+maximum) and `zhg_sqrt_trick_four` (equal probabilities). Reference: G. Grimmett, *Percolation*
+(1999). -/
 lemma four_event_sqrt_trick_of_dominant
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (hFKG : Universality.PositivelyAssociated mu) {A B C D : Set (ConfigSpace (Sym2 V))}

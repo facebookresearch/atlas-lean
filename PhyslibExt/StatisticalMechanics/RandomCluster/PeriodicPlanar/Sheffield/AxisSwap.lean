@@ -340,10 +340,10 @@ lemma PeriodicPlaneEmbedding.exists_cofinal_horizontalCrossing_tendsto_one_of_un
   intro k
   exact measureReal_le_one
 
-/-- Dual version of `exists_cofinal_horizontalCrossing_tendsto_one_of_unique`: under FKG for the
-dual measure, translation invariance and almost-sure existence and uniqueness of the dual infinite
-cluster, dual horizontal crossings of tall rectangles have probability tending to one along a
-sequence of heights. -/
+/-- Dual version of `exists_cofinal_horizontalCrossing_tendsto_one_of_unique`: under positive
+association (FKG) and almost-sure existence and uniqueness of the infinite cluster for the dual
+measure, and translation invariance of `mu`, dual horizontal crossings of tall rectangles have
+probability tending to one along a sequence of heights. -/
 lemma PeriodicPlanarDualPair.exists_cofinal_complementaryDual_horizontalCrossing_tendsto_one
     {W : Type*} [DecidableEq W] [Countable W]
     {Pdual : PeriodicGraph W}

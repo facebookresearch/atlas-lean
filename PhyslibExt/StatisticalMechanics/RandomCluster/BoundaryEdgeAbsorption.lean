@@ -472,8 +472,9 @@ lemma innerBoundaryReach_of_outerBoundaryReach
             exact ⟨x, hcross x b hab.1 hb, .refl x⟩
   exact go walk root rfl hy
 
-/-- Along an adjacency-preserving box embedding, a root joined to the outer boundary is joined to
-the inner boundary in the restricted configuration. -/
+/-- Along an adjacency-preserving box embedding whose image avoids the outer boundary, and such that
+every inner vertex with a neighbour outside the image lies on the inner boundary, a root joined to
+the outer boundary is joined to the inner boundary in the restricted configuration. -/
 lemma outerRootBoundaryEvent_subset_innerRestrict
     (hadj : ocd_AdjMatch Gin Gout incl)
     (hmargin : ∀ x, ¬ bdryOut (incl x))

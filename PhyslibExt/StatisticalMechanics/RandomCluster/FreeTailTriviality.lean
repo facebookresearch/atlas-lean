@@ -74,9 +74,11 @@ variable {Vin Vout : Type*} [Fintype Vin] [DecidableEq Vin]
 
 /-! ## A. Positive correlation with events outside a box -/
 
-/-- For `q ≥ 1`, the free inner probability of an increasing event `A`, times the outer
-boundary-condition probability of an event `B` depending only on edges outside the inner graph,
-is at most the outer probability of both. -/
+/-- For `0 < p < 1`, `q ≥ 1`, an injective map `ιV` from the vertices of an inner graph to those of
+an outer graph that matches adjacency, and a wiring `C` of the outer graph, the free inner
+probability of an increasing event `A`, times the outer probability with wiring `C` of an event `B`
+depending only on edges outside the image of the inner graph, is at most the outer probability of
+both. -/
 lemma freeInner_mul_outside_le_bcProb
     (Gin : SimpleGraph Vin) [DecidableRel Gin.Adj]
     (Gout : SimpleGraph Vout) [DecidableRel Gout.Adj]
@@ -150,8 +152,9 @@ lemma freeInner_mul_outside_le_bcProb
 
 variable {d : ℕ}
 
-/-- Under an FK-DLR measure, the free box probability of an increasing event times the probability
-of an event depending only on edges outside the box is at most the probability of both. Assumes
+/-- Under an FK-DLR measure, for box radii `N < m`, the free probability on the box of radius `N` of
+an increasing event times the probability of an event of the box of radius `m` depending only on
+edges outside the box of radius `N` is at most the probability of both. Assumes `0 < p < 1` and
 `q ≥ 1`. -/
 lemma isFKDLR_freeMass_mul_outside_le_generalQ
     {N m : ℕ} (hNm : N < m) {p q : ℝ} (hp : 0 < p) (hp1 : p < 1)
@@ -261,7 +264,8 @@ lemma exteriorCylinder_realise_in_box
   rw [hrestr]
 
 /-- Under an FK-DLR measure, the free box probability of an increasing event times the probability
-of an event measurable outside the box is at most the probability of both. Assumes `q ≥ 1`. -/
+of an event measurable outside the box is at most the probability of both. Assumes `0 < p < 1` and
+`q ≥ 1`. -/
 lemma isFKDLR_freeMass_mul_exterior_le_generalQ
     (N : ℕ) {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (phi : ProbabilityMeasure (ConfigSpace (Sym2 (Site d))))
@@ -352,8 +356,8 @@ lemma isFKDLR_freeMass_mul_exterior_le_generalQ
 
 /-! ## B. Tail triviality -/
 
-/-- For `q ≥ 1`, a tail event and an increasing box event are positively correlated under the
-free infinite-volume measure. -/
+/-- For `0 < p < 1` and `q ≥ 1`, a tail event and an increasing box event are positively correlated
+under the free infinite-volume measure. -/
 lemma freeInfiniteVolume_tail_box_product_le_generalQ
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (s : Set (ConfigSpace (Sym2 (Site d))))
@@ -406,8 +410,8 @@ lemma freeInfiniteVolume_tail_box_product_le_generalQ
     hconv.mul_const (mu.real s)
   exact le_of_tendsto hprod (Filter.eventually_atTop.mpr ⟨N, hbound⟩)
 
-/-- For `q ≥ 1`, the free infinite-volume measure is dominated on clopen increasing events by its
-conditioning on any tail event of positive probability. -/
+/-- For `0 < p < 1` and `q ≥ 1`, the free infinite-volume measure is dominated on clopen increasing
+events by its conditioning on any tail event of positive probability. -/
 lemma freeInfiniteVolume_le_cond_tail_clopen_generalQ
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     {s : Set (ConfigSpace (Sym2 (Site d)))}
@@ -441,8 +445,8 @@ lemma freeInfiniteVolume_le_cond_tail_clopen_generalQ
   rw [inv_mul_eq_div]
   exact (le_div_iff₀ hs_pos).mpr hprod
 
-/-- For `q ≥ 1`, every tail event has probability `0` or `1` under the free infinite-volume
-measure. -/
+/-- For `0 < p < 1` and `q ≥ 1`, every tail event has probability `0` or `1` under the free
+infinite-volume measure. -/
 theorem freeInfiniteVolume_tail_trivial_generalQ
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (s : Set (ConfigSpace (Sym2 (Site d))))
@@ -484,7 +488,8 @@ theorem freeInfiniteVolume_tail_trivial_generalQ
 
 /-! ## C. Ergodicity and uniqueness of the infinite cluster -/
 
-/-- For `q ≥ 1` and `d ≥ 1`, the free infinite-volume measure is translation-ergodic. -/
+/-- For `0 < p < 1`, `q ≥ 1` and `d ≥ 1`, the free infinite-volume measure is translation-ergodic.
+-/
 theorem freeInfiniteVolume_isErgodic_generalQ
     (hd : 1 ≤ d) {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     StatMech.ConfigSpace.IsErgodic (G := Multiplicative (Site d))
@@ -505,8 +510,8 @@ theorem freeInfiniteVolume_isErgodic_generalQ
     rw [measure_univ]
     exact heq.trans ht1
 
-/-- For `q ≥ 1` and `d ≥ 1`, the free infinite-volume measure has almost surely zero or one
-infinite clusters, and never two or more. -/
+/-- For `0 < p < 1`, `q ≥ 1` and `d ≥ 1`, the free infinite-volume measure has almost surely zero or
+one infinite clusters, and never two or more. -/
 theorem freeInfinite_canonical_uniqueness
     (hd : 1 ≤ d) {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     ((freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _)

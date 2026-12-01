@@ -131,9 +131,9 @@ lemma PeriodicGraph.hasUniqueInfiniteCluster_measure_eq_one_of_zero_or_one
   · subst k
     rwa [P.numInfiniteClusters_eq_one_event] at hk
 
-/-- On a connected periodic planar graph with `q ≥ 1`, if the root percolates with positive
-probability under the free buffered infinite-volume measure, then almost surely there is exactly one
-infinite cluster. -/
+/-- On a connected periodic planar graph with `0 < p < 1` and `q ≥ 1`, if the root percolates with
+positive probability under the free buffered infinite-volume measure, then almost surely there is
+exactly one infinite cluster. -/
 lemma PeriodicPlaneEmbedding.freeBufferedInfiniteVolume_hasUniqueInfiniteCluster_measure_eq_one
     (E : PeriodicPlaneEmbedding P) (hconn : P.graph.Connected)
     {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
@@ -295,9 +295,9 @@ lemma dualMeasure_hasUniqueInfiniteCluster_measure_eq_one
       (D.dualMeasure_numInfiniteClusters_zero_or_one hconn mu herg hpattern)
       hinfinite
 
-/-- On a connected dual graph with `q ≥ 1`, if the dual configuration percolates with positive
-probability under the free primal buffered infinite-volume measure, then almost surely the dual
-configuration has exactly one infinite cluster. -/
+/-- On a connected dual graph with `0 < p < 1` and `q ≥ 1`, if the dual configuration percolates
+with positive probability under the free primal buffered infinite-volume measure, then almost surely
+the dual configuration has exactly one infinite cluster. -/
 lemma freeBufferedInfiniteVolume_dual_hasUniqueInfiniteCluster_measure_eq_one
     (D : PeriodicPlanarDualPair P Pdual)
     (hconnDual : Pdual.graph.Connected)

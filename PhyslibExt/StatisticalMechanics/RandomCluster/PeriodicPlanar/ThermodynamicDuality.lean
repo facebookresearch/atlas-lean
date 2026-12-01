@@ -197,9 +197,11 @@ lemma exists_common_weak_dual_limits
 variable {V W : Type*} [DecidableEq V] [DecidableEq W]
   [Countable V] [Countable W]
 
-/-- Conditional on the finite-volume exchange `hfinite` for every `n`, the buffered wired
-infinite-volume measure of the dual graph is the image of the buffered free infinite-volume measure
-of the primal graph. Assumes `q ≥ 1`. -/
+/-- For a periodic graph and a dual periodic graph, parameters `0 < p < 1`, `0 < p* < 1`, `q ≥ 1`
+and `q* ≥ 1`, and a bijection between their edges: if, for every `n`, the buffered wired measure of
+the dual graph at `(p*, q*)` is the image of the buffered free measure of the primal graph at
+`(p, q)` under the dual-configuration map, then the same holds for the buffered infinite-volume
+measures. -/
 lemma PeriodicGraph.free_wired_bufferedInfiniteVolume_dual
     (P : PeriodicGraph V) (Pdual : PeriodicGraph W)
     (edgeDual : Sym2 V ≃ Sym2 W)
@@ -225,9 +227,11 @@ lemma PeriodicGraph.free_wired_bufferedInfiniteVolume_dual
     (P.freeBufferedMeasure_weakConverges hp hp1 hq)
     (Pdual.wiredBufferedMeasure_weakConverges hpDual hpDual1 hqDual)
 
-/-- Conditional on the finite-volume exchange `hfinite` for every `n`, the buffered free
-infinite-volume measure of the dual graph is the image of the buffered wired infinite-volume measure
-of the primal graph. Assumes `q ≥ 1`. -/
+/-- For a periodic graph and a dual periodic graph, parameters `0 < p < 1`, `0 < p* < 1`, `q ≥ 1`
+and `q* ≥ 1`, and a bijection between their edges: if, for every `n`, the buffered free measure of
+the dual graph at `(p*, q*)` is the image of the buffered wired measure of the primal graph at
+`(p, q)` under the dual-configuration map, then the same holds for the buffered infinite-volume
+measures. -/
 lemma PeriodicGraph.wired_free_bufferedInfiniteVolume_dual
     (P : PeriodicGraph V) (Pdual : PeriodicGraph W)
     (edgeDual : Sym2 V ≃ Sym2 W)

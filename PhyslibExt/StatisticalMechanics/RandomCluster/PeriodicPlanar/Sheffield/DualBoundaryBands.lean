@@ -759,8 +759,8 @@ lemma exists_pairedUniformConnectorRadii_with_commonHalfWidthData
 
 /-- Reductio step: if the free-buffered infinite-volume FK measure has a.s. both a unique primal and
 a unique dual infinite cluster (the coexistence that Sheffield's theorem excludes), then matched
-primal and dual band data exist on common squares with scores tending to one. Also assumes `q ≥
-1`. -/
+primal and dual band data exist on common squares with scores tending to one. Also assumes
+`0 < p < 1` and `q ≥ 1`. -/
 lemma PeriodicPlanarDualPair.exists_canonicalMatchedBoundaryBands_of_common
     (D : PeriodicPlanarDualPair P Pdual)
     {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
@@ -803,10 +803,10 @@ lemma PeriodicPlanarDualPair.exists_canonicalMatchedBoundaryBands_of_common
       hdata.2.2.1 hdata.2.2.2.1 hdata.2.2.2.2.2
       margin
 
-/-- Reductio step: if, for `q ≥ 1`, the free-buffered infinite-volume FK measure has almost surely
-exactly one primal and exactly one dual infinite cluster (the coexistence that Sheffield's theorem
-excludes), there are connector radii and connector-ready data for the primal and dual lattice with
-the same half-widths. -/
+/-- Reductio step: if, for `0 < p < 1` and `q ≥ 1`, the free-buffered infinite-volume FK measure has
+almost surely exactly one primal and exactly one dual infinite cluster (the coexistence that
+Sheffield's theorem excludes), there are connector radii and connector-ready data for the primal and
+dual lattice with the same half-widths. -/
 lemma PeriodicPlanarDualPair.exists_canonicalConnectorReadyData_of_common
     (D : PeriodicPlanarDualPair P Pdual)
     {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)

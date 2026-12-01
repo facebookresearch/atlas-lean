@@ -295,8 +295,9 @@ lemma PeriodicGraph.offCriticalSharpness
   P.offCriticalSharpness_of_monotoneOn hpc
     (P.wiredPercolationProbability_monotoneOn hq)
 
-/-- Conditional critical-point duality: dual subcritical coverage and no-coexistence give
-`pc* = (pc)*` and `pc / (1 - pc) · pc* / (1 - pc*) = q` for `q ≥ 1`. -/
+/-- Conditional critical-point duality: for a periodic graph and a dual periodic graph, `q ≥ 1` and
+critical points `pc`, `pc*` in `(0, 1)`, dual subcritical coverage at `pc` and no-coexistence give
+`pc* = dualParam pc q` and `pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
 lemma PeriodicGraph.dualCritical_relation_of_noCoexistence
     {W : Type*} [DecidableEq W] [Countable W]
     (P : PeriodicGraph V) (Pdual : PeriodicGraph W)

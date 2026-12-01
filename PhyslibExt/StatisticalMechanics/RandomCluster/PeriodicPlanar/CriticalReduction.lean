@@ -216,7 +216,8 @@ lemma dualCritical_crossBounds_of_sharpness_noCoexistence
     have hlt : pcDual < dualParam p q := lt_of_not_ge hnot
     exact hdualNot (hsharpDual.2 (dualParam p q) hpDual hlt)
 
-/-- Cross bounds `pc* ≤ p*` for `p < pc` and `p* ≤ pc*` for `p > pc` force `pc* = (pc)*`. -/
+/-- For `pc`, `pc*` in `(0, 1)` and `q > 0`, the cross bounds `pc* ≤ p*` for every `p ∈ (0, pc)` and
+`p* ≤ pc*` for every `p ∈ (pc, 1)`, where `p* = dualParam p q`, force `pc* = dualParam pc q`. -/
 lemma dualCritical_eq_of_crossBounds
     {pc pcDual q : ℝ}
     (hpc : pc ∈ Ioo (0 : ℝ) 1)
@@ -264,8 +265,9 @@ lemma dualCritical_eq_of_crossBounds
       simpa only [hinvPcDual] using h
     linarith
 
-/-- Conditional critical-point duality: off-critical sharpness of both models, dual subcritical
-coverage and no-coexistence give `pc* = (pc)*` and `pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
+/-- Conditional critical-point duality: for `pc`, `pc*` in `(0, 1)` and `q > 0`, off-critical
+sharpness of both models at `pc` and `pc*`, dual subcritical coverage at `pc` and no-coexistence
+give `pc* = dualParam pc q` and `pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
 lemma dualCritical_relation_of_sharpness_noCoexistence
     {primalPercolates dualPercolates : ℝ → Prop}
     {pc pcDual q : ℝ}
@@ -296,8 +298,10 @@ lemma dualCritical_relation_of_sharpness_noCoexistence
           field_simp [hpcDen, hpcDualDen]
     _ = q := hproduct
 
-/-- Conditional critical-point duality for a periodic graph and its dual, under off-critical
-sharpness of both wired models, dual subcritical coverage and no-coexistence. -/
+/-- Conditional critical-point duality for a periodic graph and its dual: for `q > 0` and critical
+points `pc`, `pc*` in `(0, 1)`, off-critical sharpness of both wired models, dual subcritical
+coverage at `pc` and no-coexistence give `pc* = dualParam pc q` and
+`pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
 lemma PeriodicGraph.dualCritical_relation_of_sharpness_noCoexistence
     [Countable V] [Countable W]
     (P : PeriodicGraph V) (Pdual : PeriodicGraph W)

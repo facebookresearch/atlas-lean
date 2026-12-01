@@ -520,7 +520,7 @@ lemma PeriodicPlanarDualPair.dualUnique_measure_eq_one_of_common
 
 /-- If primal and dual unique infinite clusters coexist almost surely under the free buffered
 infinite-volume FK measure, all hypotheses of the crossing arguments hold for it and its dual. Also
-assumes `q ≥ 1`. -/
+assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma PeriodicPlanarDualPair.freeBufferedInfiniteVolume_sheffieldData_of_common
     (D : PeriodicPlanarDualPair P Pdual)
     {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 <= q)
@@ -1060,7 +1060,7 @@ end PeriodicPlaneEmbedding
 /-! ## E. Zero-one law for coexistence of unique clusters -/
 
 /-- Zero-one law: under the free buffered infinite-volume FK measure, coexistence of unique primal
-and dual infinite clusters has probability `0` or `1`. Assumes `q ≥ 1`. -/
+and dual infinite clusters has probability `0` or `1`. Assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma PeriodicPlanarDualPair.freeBufferedInfiniteVolume_commonUnique_measure_zero_or_one
     (D : PeriodicPlanarDualPair P Pdual)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :

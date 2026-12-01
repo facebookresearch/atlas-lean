@@ -173,8 +173,8 @@ lemma isClopen_eq_boxRestrict_preimage
 
 /-! ## B. Minimality and extremality of the free measure -/
 
-/-- For `q ≥ 1`, the free infinite-volume measure is stochastically dominated by every FK-DLR
-measure on clopen increasing events. -/
+/-- For `0 < p < 1` and `q ≥ 1`, the free infinite-volume measure is stochastically dominated by
+every FK-DLR measure on clopen increasing events. -/
 lemma freeInfiniteVolume_le_isFKDLR_clopen {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (phi : ProbabilityMeasure (ConfigSpace (Sym2 (Site d))))
@@ -189,8 +189,8 @@ lemma freeInfiniteVolume_le_isFKDLR_clopen {p q : ℝ}
   exact (dlr_infinite_sandwich hp hp1 hq
     hphi (hS hAinc)).1
 
-/-- For `q ≥ 1`, if the free infinite-volume measure is a proper convex combination of two FK-DLR
-measures, both equal the free measure. -/
+/-- For `0 < p < 1` and `q ≥ 1`, if the free infinite-volume measure is a proper convex combination
+of two FK-DLR measures, both equal the free measure. -/
 theorem freeInfiniteVolume_weakDLR_extreme {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (phi1 phi2 : ProbabilityMeasure (ConfigSpace (Sym2 (Site d))))
@@ -221,7 +221,8 @@ theorem freeInfiniteVolume_weakDLR_extreme {p q : ℝ}
 /-! ## C. Uniqueness of the infinite cluster -/
 
 /-- If the free infinite-volume measure on `ℤ^d` is translation-ergodic, then almost surely there
-are zero or one infinite clusters, and never two or more. Assumes `q ≥ 1`. -/
+are zero or one infinite clusters, and never two or more. Assumes `d ≥ 1`, `0 < p < 1` and `q ≥ 1`.
+-/
 lemma freeInfinite_canonical_uniqueness_of_isErgodic
     (hd : 1 ≤ d) {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (herg : StatMech.ConfigSpace.IsErgodic (G := Multiplicative (Site d))
@@ -240,7 +241,9 @@ lemma freeInfinite_canonical_uniqueness_of_isErgodic
     hd herg (freeInfiniteVolume_hasFiniteEnergyMerge hp hp1 hq)
     (freeInfinite_canonical_trifurcation_pos_of_top_pos hp hp1 hq)
 
-/-- The `q = 2` (FK–Ising) case of `freeInfinite_canonical_uniqueness_of_isErgodic`. -/
+/-- For `d ≥ 1` and `0 < p < 1`, if the free infinite-volume random-cluster measure on `ℤ^d` with
+`q = 2` (FK–Ising) is translation-ergodic, then almost surely there are zero or one infinite
+clusters, and never two or more. -/
 lemma freeInfinite_q2_canonical_uniqueness_of_isErgodic
     (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (herg : StatMech.ConfigSpace.IsErgodic (G := Multiplicative (Site d))

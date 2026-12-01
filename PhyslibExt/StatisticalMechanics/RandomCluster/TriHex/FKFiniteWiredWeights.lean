@@ -511,9 +511,10 @@ lemma triHexPlanarFiniteStarWiredBoundaryProbability_eq
       (triHexPlanarFiniteStarBoundary n) hp hp1 hq]
   exact triHexPlanarFiniteStar_wiredActiveRatio_eq n hp1.ne hodds
 
-/-- Finite-volume star–triangle transformation of wired boundary connection: at the triangular
-self-dual point, the hexagonal wired probability at `dualParam p q` that the root reaches the
-boundary equals the triangular one at `p` (Grimmett, *The Random-Cluster Model*, §6.6). -/
+/-- Finite-volume star–triangle transformation of wired boundary connection: for `q > 0` and
+`p ∈ (0, 1)` at the triangular self-dual point (`y(p)` a root of the triangular critical
+polynomial), the hexagonal wired probability at `dualParam p q` that the root reaches the boundary
+equals the triangular one at `p` (Grimmett, *The Random-Cluster Model*, §6.6). -/
 lemma triHexPlanarFiniteWiredBoundaryProbability_eq_homogeneous
     (n : Nat) {q p : Real} (hq : 0 < q)
     (hp : p ∈ Set.Ioo (0 : Real) 1)

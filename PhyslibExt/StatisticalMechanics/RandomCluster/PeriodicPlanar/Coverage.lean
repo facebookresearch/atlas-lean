@@ -101,8 +101,8 @@ lemma PeriodicGraph.bufferedTwoPointCylinder_subset_twoPointEvent
   intro omega homega
   exact P.bufferedReachable_full N omega homega
 
-/-- For `q ≥ 1`, an increasing cylinder event is no more likely under the free buffered
-infinite-volume measure than under the wired one. -/
+/-- For `0 < p < 1` and `q ≥ 1`, an increasing cylinder event is no more likely under the free
+buffered infinite-volume measure than under the wired one. -/
 lemma PeriodicGraph.freeBufferedInfiniteVolume_le_wired_cylinder
     (P : PeriodicGraph V) (N : ℕ) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
@@ -246,7 +246,8 @@ lemma PeriodicGraph.freeBufferedPairShell_le_wiredTwoPointSum
 
 namespace PeriodicPlanarDualPair
 
-/-- A polynomial times a decaying exponential is summable over `ℕ`. -/
+/-- For `c > 0` and `C > 0`, a polynomial times a decaying exponential, `K C (n + 1) ^ k exp(-c n)`,
+is summable over `ℕ`. -/
 private lemma summable_polynomial_exp_shell_bound
     (k K : ℕ) {c C : ℝ} (hc : 0 < c) (hC : 0 < C) :
     Summable (fun n : ℕ => NNReal.mk
@@ -338,7 +339,7 @@ lemma freeDualHasInfiniteCluster_of_summable_shell_bound
 
 /-- Conditional dual percolation below `pc`: given polynomial connection shells and exponential
 decay of two-point connections below `pc`, the dual of the free buffered infinite-volume
-configuration has an infinite cluster almost surely. Assumes `q ≥ 1`. -/
+configuration has an infinite cluster almost surely. Assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma freeDualHasInfiniteCluster_of_exponentialDecay
     (D : PeriodicPlanarDualPair P Pdual)
     (H : PolynomialConnectionShells D) {p q pc : ℝ}
