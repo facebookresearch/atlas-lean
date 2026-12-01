@@ -59,6 +59,7 @@ example : ∃ z : ℂ, IsCCW 0 1 z ∧ EuclideanGeometry.angle 1 0 z = Real.pi /
     EuclideanGeometry.angle z 1 0 = Real.pi / 4 ∧ EuclideanGeometry.angle 0 z 1 = Real.pi / 4 :=
   exists_triangle_with_angles (by positivity) (by positivity) (by positivity) (by ring)
 
--- Similar triangles have the same shape parameters.
+-- Triangles related by an orientation-preserving similarity, here `x ↦ 2x + i`, have the same
+-- shape parameters.
 example (u v w : ℂ) : triangleShape (2 * u + I) (2 * v + I) (2 * w + I) = triangleShape u v w :=
   triangleShape_similarity 2 I u v w two_ne_zero
