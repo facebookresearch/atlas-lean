@@ -49,7 +49,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Data.Set.Countable
 public import Mathlib.Order.Filter.AtTopBot.Basic
-public import MathlibExt.Analysis.ODE.LyapunovStability
+public import Domains.Biology.Neuroscience.CohenGrossberg
 
 @[expose] public section
 
