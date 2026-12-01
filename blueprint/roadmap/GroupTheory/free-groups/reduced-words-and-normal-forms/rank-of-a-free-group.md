@@ -2,7 +2,7 @@
 
 Let $F$ be a free group, let $S\subseteq F$ be a free generating set and let $S'\subseteq F$ be any generating set. Then $|S'|\ge|S|$. Cardinalities may be infinite.
 
-The inequality concerns generating sets of $F$ itself: a free group on two generators contains free subgroups with bases of every finite size.
+**Remark (not part of the statement).** The inequality concerns generating sets of $F$ itself: a free group on two generators contains [free subgroups with arbitrarily large finite bases](../free-groups-and-actions-on-trees/free-groups-contain-free-subgroups-of-large-finite-rank.md).
 
 ## Depends on
 

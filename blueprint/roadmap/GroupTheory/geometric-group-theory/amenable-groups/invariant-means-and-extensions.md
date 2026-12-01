@@ -2,7 +2,7 @@
 
 Let $N\trianglelefteq G$ be a normal subgroup. Then $G$ admits a left-invariant mean if and only if both $N$ and $G/N$ admit left-invariant means.
 
-For the converse, given left-invariant means $m_N$ on $N$ and $m_Q$ on $G/N$, the function $\bar f(gN)=m_N\bigl(n\mapsto f(gn)\bigr)$ is well defined by the left invariance of $m_N$, and $m(f)=m_Q(\bar f)$ is a left-invariant mean on $G$.
+**Proof sketch.** For the converse, given left-invariant means $m_N$ on $N$ and $m_Q$ on $G/N$, the function $\bar f(gN)=m_N\bigl(n\mapsto f(gn)\bigr)$ is well defined by the left invariance of $m_N$, and $m(f)=m_Q(\bar f)$ is a left-invariant mean on $G$.
 
 ## Depends on
 

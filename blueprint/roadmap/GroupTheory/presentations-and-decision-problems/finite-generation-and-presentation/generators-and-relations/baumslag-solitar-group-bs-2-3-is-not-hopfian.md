@@ -2,7 +2,7 @@
 
 The endomorphism of $BS(2,3)=\langle a,b\mid ba^2b^{-1}=a^3\rangle$ given by $a\mapsto a^2$, $b\mapsto b$ is surjective but not injective. Hence $BS(2,3)$, a two-generator one-relator group, is not Hopfian: it is isomorphic to one of its proper quotients.
 
-The map is well defined because $b\,a^4\,b^{-1}=a^6$ follows from the relation, and surjective because $a=a^3a^{-2}=(ba^2b^{-1})a^{-2}$ lies in its image. Non-injectivity needs more advanced tools such as Britton's lemma.
+**Proof sketch.** The map is well defined because $b\,a^4\,b^{-1}=a^6$ follows from the relation, and surjective because $a=a^3a^{-2}=(ba^2b^{-1})a^{-2}$ lies in its image. Non-injectivity needs more advanced tools such as Britton's lemma.
 
 ## Depends on
 

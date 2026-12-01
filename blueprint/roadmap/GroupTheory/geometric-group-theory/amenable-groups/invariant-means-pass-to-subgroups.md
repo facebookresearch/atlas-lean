@@ -2,7 +2,7 @@
 
 Let $G$ be a group that admits a left-invariant mean and let $H\le G$ be a subgroup. Then $H$ admits a left-invariant mean.
 
-Choose a set $R$ of representatives of the right cosets $Hx$, so that every $g\in G$ is uniquely $g=hr$ with $h\in H$ and $r\in R$. Then $f\mapsto m(\tilde f)$, with $\tilde f(hr)=f(h)$, is a left-invariant mean on $H$.
+**Proof sketch.** Choose a set $R$ of representatives of the right cosets $Hx$, so that every $g\in G$ is uniquely $g=hr$ with $h\in H$ and $r\in R$. Then $f\mapsto m(\tilde f)$, with $\tilde f(hr)=f(h)$, is a left-invariant mean on $H$.
 
 ## Depends on
 

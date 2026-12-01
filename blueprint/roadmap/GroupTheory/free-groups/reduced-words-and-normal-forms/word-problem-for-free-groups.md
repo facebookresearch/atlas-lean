@@ -2,7 +2,9 @@
 
 Let $n$ be a natural number and let $F_n$ be the free group on $n$ generators $x_1,\dots,x_n$. The word problem is solvable for the identity homomorphism of $F_n$, in the sense of [Solvable word problem](../../presentations-and-decision-problems/word-problem-for-groups/word-problem-solvable.md): there is an algorithm that decides, for each word $w$ in the letters $x_i^{\pm1}$, whether $w$ represents the identity of $F_n$.
 
-The algorithm cancels adjacent inverse pairs until none is left and answers yes exactly when the resulting reduced word is empty. More generally, the word problem of a free group with respect to a finite free generating set is solvable.
+**Proof sketch.** The algorithm cancels adjacent inverse pairs until none is left and answers yes exactly when the resulting reduced word is empty.
+
+**Remark (not part of the statement).** More generally, the word problem of a free group with respect to a finite free generating set is solvable.
 
 ## Depends on
 

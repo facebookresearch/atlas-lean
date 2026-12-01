@@ -2,11 +2,11 @@
 
 Let a group $G$ act on an undirected simple graph $X=(V,E)$, with edges the two-element subsets $\{v,v'\}\in E$, by graph automorphisms. The action is **free** if no element $g\ne e$ fixes a vertex or an edge: for all $g\in G\setminus\{e\}$ we have $g\cdot v\ne v$ for every $v\in V$ and $\{g\cdot v,g\cdot v'\}\ne\{v,v'\}$ for every edge $\{v,v'\}\in E$.
 
-The second condition excludes elements that swap the two endpoints of an edge (inversions) as well as elements fixing an edge pointwise. For example, the left translation action of $G$ on a Cayley graph $\operatorname{Cay}(G,S)$ is free if and only if $S$ contains no element of order $2$.
+The second condition excludes elements that swap the two endpoints of an edge (inversions) as well as elements fixing an edge pointwise.
+
+**Example (not part of the definition).** The left translation action of $G$ on a Cayley graph $\operatorname{Cay}(G,S)$ is free if and only if $S$ contains no element of order $2$.
 
 ## Depends on
-
-- [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md), for the Cayley-graph example
 
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
 - [Stabilizer of a point under a group action](../../permutation-groups/group-actions/stabilizer-group-action.md)
@@ -14,6 +14,10 @@ The second condition excludes elements that swap the two endpoints of an edge (i
 ## Proof depends on
 
 None.
+
+## Background
+
+- [Order of an element of a group](../../orders-and-spectra/element-orders/order-of-an-element.md): for the Cayley-graph example (Löh, Proposition 3.1.10).
 
 ## Sources
 

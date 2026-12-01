@@ -1,6 +1,8 @@
 # There is a finitely generated group of intermediate growth
 
-There exists a finitely generated group of intermediate growth: its growth functions are neither quasi-dominated by a polynomial nor quasi-equivalent to $r\mapsto e^r$. Grigorchuk's first group, a finitely generated infinite torsion group of automorphisms of the rooted binary tree, is an example.
+There exists a finitely generated group of intermediate growth.
+
+**Remark (not part of the statement).** Grigorchuk's first group, a finitely generated infinite torsion group of automorphisms of the rooted binary tree, is an example. The expansion below concerns this classical example.
 
 ## Depends on
 
@@ -14,6 +16,10 @@ The prerequisites to separate are described under Expansion.
 ## Expansion
 
 Separate the definition of Grigorchuk's first group by its action on the rooted binary tree, the contraction property of word length under restriction to the two subtrees (giving a subexponential upper bound), and the lower bound showing that the group is not virtually nilpotent and so, by Gromov's theorem or directly, not of polynomial growth.
+
+## Background
+
+- [Finitely generated simple groups of intermediate growth](../growth-of-groups/exists-simple-intermediate-growth-holds.md): a stronger existence result, with a simple group.
 
 ## Sources
 
