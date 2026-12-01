@@ -14,7 +14,7 @@ import Mathlib.RingTheory.Coprime.Lemmas
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
-import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessPairwiseCoprime
+import MathlibExt.NumberTheory.GeneralizedMarkovTreeComputation
 
 /-!
 # The discriminant of a prime-power generalized Markov number
@@ -59,13 +59,12 @@ public theorem not_dvd_sq_sub_four_of_genMarkovNumber_prime_pow {k p m b : ℕ}
     rcases hbp with rfl | rfl
     · exact pow_dvd_pow p hm
     · exact dvd_mul_of_dvd_right (pow_dvd_pow p hm) 2
-  obtain ⟨a, c, ht⟩ := hb
-  obtain ⟨hab, hbc, _⟩ := ht.pairwise_coprime
+  obtain ⟨a, c, ht, hcop₀⟩ := isGenMarkovNumber_iff_exists_coprime_triple.mp hb
   have hcop : IsCoprime ((p : ℤ) ^ 2) ((a : ℤ) * c) := by
-    exact_mod_cast (hab.symm.mul_right hbc).of_dvd_left hb₂
+    exact_mod_cast hcop₀.of_dvd_left hb₂
   have heq : (a : ℤ) ^ 2 + (b : ℤ) ^ 2 + (c : ℤ) ^ 2 + k * (b * (c : ℤ) + c * a + a * b) =
       (3 + 3 * (k : ℤ)) * a * b * c := by
-    exact_mod_cast ht.2.2.2
+    exact_mod_cast (isGenMarkovTriple_iff.mp ht).2.2.2
   have hb₂' : (p : ℤ) ^ 2 ∣ (b : ℤ) := by exact_mod_cast hb₂
   have hform : (p : ℤ) ^ 2 ∣ (a : ℤ) ^ 2 + (c : ℤ) ^ 2 + k * a * c := by
     calc
