@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Finsupp.BigOperators
+public import Mathlib.Data.Finsupp.Order
+public import Mathlib.Data.Finsupp.Weight
 public import Mathlib.NumberTheory.LucasLehmer
 public import MathlibExt.NumberTheory.MobiusFermat
 import Mathlib.Data.Finsupp.Multiset
@@ -21,15 +24,32 @@ import MathlibExt.NumberTheory.BangZsigmondy
 With the powers of three and seven fixed, replacing repeated Mersenne factors of indices at
 least four, excluding six, by equally many distinct admissible factors multiplies the
 Möbius–Fermat function by the product of the multiplicity factorials.
+
+## Exported exponent-vector model
+
+The `MetaMathlibExt.FermatSemigroup` namespace exposes the reusable exponent-vector model of the
+Fermat semigroup shared across the Möbius–Fermat and von Mangoldt–Fermat developments:
+* `Index`: admissible Mersenne exponents $n \ge 2$ with $n \ne 6$;
+* `value`: the product $\prod_n (2^n - 1)^{d(n)}$ (Varona 2026, §2, equation (4));
+* `two`, `three`, `base`: the distinguished indices of $3$ and $7$ and the base vector $3^a 7^b$;
+* `value_injective`: uniqueness of exponent-vector factorizations via Bang–Zsigmondy;
+* evaluation, logarithm, support-decrement, and generator-classification lemmas (`gen_pos`,
+  `value_ne_zero`, `value_zero`, `value_add`, `value_single`, `value_base`, `generator_cases`,
+  `unit_index`, `inverse_in_range`, `single_le_of_mem`, `sub_single_add`, `degree_sub_single`,
+  `log_value`).
 -/
 
 open ArithmeticFunction Finsupp Finset MvPowerSeries
 
 namespace MetaMathlibExt
-namespace mobiusFermat_mul_factorial_eq_squarefree_part
+namespace FermatSemigroup
 
+/-- Admissible Mersenne exponent indices $n \ge 2$ with $n \ne 6$ generating the Fermat semigroup
+(excluding $2^6 - 1 = 63 = 3^2 \cdot 7$; Varona 2026, §2). -/
 public abbrev Index := {n : ℕ // 2 ≤ n ∧ n ≠ 6}
 
+/-- The product $\prod_n (2^n - 1)^{d(n)}$ represented by a finitely supported exponent vector
+$d : \mathrm{Index} \to_0 \mathbb{N}$ (Varona 2026, §2, equation (4)). -/
 @[expose] public def value (d : Index →₀ ℕ) : ℕ := d.prod fun i m => mersenne i ^ m
 
 public theorem gen_pos (i : Index) : 0 < mersenne i :=
@@ -69,7 +89,9 @@ private theorem primitive (i : Index) :
     fun j hj => Nat.factorization_eq_zero_of_not_dvd fun h =>
       hp.not_dvd_of_lt (le_trans (by decide : 1 ≤ 2) j.2.1) hj ((cast_dvd j).mp h)⟩
 
--- A primitive prime reads off the multiplicity of the largest index still in the product.
+/-- **Unique factorization in the Fermat semigroup.** Distinct exponent vectors
+$d : \mathrm{Index} \to_0 \mathbb{N}$ evaluate to distinct products `value d` (Varona 2026, §2),
+proved here using Bang–Zsigmondy primitive prime divisors. -/
 public theorem value_injective : Function.Injective value := by
   classical
   intro f g h
@@ -103,9 +125,14 @@ public theorem value_injective : Function.Injective value := by
   · simp only [s, Finset.mem_union, not_or] at hi
     simp [Finsupp.notMem_support_iff.mp hi.1, Finsupp.notMem_support_iff.mp hi.2]
 
+/-- The admissible exponent index $n = 2$, corresponding to the generator $2^2 - 1 = 3$. -/
 public abbrev two : Index := ⟨2, by decide⟩
+
+/-- The admissible exponent index $n = 3$, corresponding to the generator $2^3 - 1 = 7$. -/
 public abbrev three : Index := ⟨3, by decide⟩
 
+/-- The exponent vector representing $3^a \cdot 7^b$ in the Fermat semigroup, namely
+`single two a + single three b`. -/
 @[expose] public noncomputable def base (a b : ℕ) : Index →₀ ℕ := single two a + single three b
 
 public theorem value_base (a b : ℕ) : value (base a b) = 3 ^ a * 7 ^ b := by
@@ -155,6 +182,30 @@ public theorem inverse_in_range (μ : ArithmeticFunction ℤ) (hμ : μ * fermat
     exact generator_in_range (by omega : 1 ≤ n)
   · rintro _ _ _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
     exact ⟨a + b, value_add a b⟩
+
+public theorem single_le_of_mem {d : Index →₀ ℕ} {i : Index} (hi : i ∈ d.support) :
+    single i 1 ≤ d :=
+  Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hi))
+
+public theorem sub_single_add {d : Index →₀ ℕ} {i : Index} (hi : i ∈ d.support) :
+    d - single i 1 + single i 1 = d :=
+  tsub_add_cancel_of_le (single_le_of_mem hi)
+
+public theorem degree_sub_single {d : Index →₀ ℕ} {i : Index} (hi : i ∈ d.support) :
+    (d - single i 1).degree + 1 = d.degree := by
+  simpa only [map_add, Finsupp.degree_single] using congrArg Finsupp.degree (sub_single_add hi)
+
+public theorem log_value (d : Index →₀ ℕ) :
+    Real.log (value d : ℕ) = ∑ i ∈ d.support, (d i : ℝ) * Real.log (mersenne i) := by
+  rw [value, Nat.cast_finsuppProd]
+  simp_rw [Finsupp.prod, Nat.cast_pow, Real.log_prod
+    (fun i _ => pow_ne_zero _ (Nat.cast_ne_zero.mpr (gen_pos i).ne')), Real.log_pow]
+
+end FermatSemigroup
+
+namespace mobiusFermat_mul_factorial_eq_squarefree_part
+
+open FermatSemigroup
 
 private def series (u : ArithmeticFunction ℤ) : MvPowerSeries Index ℤ := fun d => u (value d)
 
@@ -279,7 +330,7 @@ private theorem normalized_value (μ : ArithmeticFunction ℤ) (hμ : μ * ferma
 
 end mobiusFermat_mul_factorial_eq_squarefree_part
 
-open mobiusFermat_mul_factorial_eq_squarefree_part in
+open FermatSemigroup mobiusFermat_mul_factorial_eq_squarefree_part in
 /-- **Reduction of the Möbius–Fermat function to distinct factors.** Let $u_M$ be the Fermat
 unit function and let $\mu_M$ be an integer-valued arithmetic function with
 $\mu_M * u_M = \varepsilon$, where $*$ is Dirichlet convolution and $\varepsilon$ is its

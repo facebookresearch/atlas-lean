@@ -23,13 +23,27 @@ example : ∃ μ : ArithmeticFunction ℤ, μ * fermatUnitFunction = 1 ∧ μ 14
   norm_num [Finset.prod_insert, Nat.factorial] at h
   exact h
 
--- Exercise the publicly exported exponent-vector API (`Index`, `value`, `value_add`, `value_single`,
--- `two`, `three`) through a normal import without `import all`.
-example :
-    mobiusFermat_mul_factorial_eq_squarefree_part.value
-      (Finsupp.single mobiusFermat_mul_factorial_eq_squarefree_part.two 2 +
-        Finsupp.single mobiusFermat_mul_factorial_eq_squarefree_part.three 1) = 63 := by
-  rw [mobiusFermat_mul_factorial_eq_squarefree_part.value_add,
-    mobiusFermat_mul_factorial_eq_squarefree_part.value_single,
-    mobiusFermat_mul_factorial_eq_squarefree_part.value_single]
+-- Exercise the `MetaMathlibExt.FermatSemigroup` exponent-vector API through a normal import.
+section FermatSemigroupAPI
+
+open MetaMathlibExt.FermatSemigroup
+
+example : value (Finsupp.single two 2 + Finsupp.single three 1) = 63 := by
+  rw [value_add, value_single, value_single]
   rfl
+
+example : value (base 2 1) = 63 := by
+  rw [value_base]
+  norm_num
+
+example : (base 2 1 - Finsupp.single two 1).degree + 1 = (base 2 1).degree := by
+  refine degree_sub_single ?_
+  have hne : base 2 1 two ≠ 0 := by
+    simp [base]
+  exact Finsupp.mem_support_iff.mpr hne
+
+example : Real.log (value (base 2 1) : ℕ) =
+    ∑ i ∈ (base 2 1).support, ((base 2 1) i : ℝ) * Real.log (mersenne i) :=
+  log_value (base 2 1)
+
+end FermatSemigroupAPI

@@ -48,15 +48,7 @@ open ArithmeticFunction Finsupp Finset
 namespace MetaMathlibExt
 namespace mobiusFermat_closed_form_proof
 
-open mobiusFermat_mul_factorial_eq_squarefree_part
-
-private theorem single_le_of_mem {d : Index →₀ ℕ} {i : Index} (hi : i ∈ d.support) :
-    single i 1 ≤ d :=
-  Finsupp.single_le_iff.mpr (Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hi))
-
-private theorem sub_single_add {d : Index →₀ ℕ} {i : Index} (hi : i ∈ d.support) :
-    d - single i 1 + single i 1 = d :=
-  tsub_add_cancel_of_le (single_le_of_mem hi)
+open FermatSemigroup
 
 private theorem base21_le {d : Index →₀ ℕ} (h2 : 2 ≤ d two) (h3 : 1 ≤ d three) :
     base 2 1 ≤ d := by
@@ -74,10 +66,6 @@ private theorem base21_le {d : Index →₀ ℕ} (h2 : 2 ≤ d two) (h3 : 1 ≤ 
 private theorem sub_base21_add {d : Index →₀ ℕ} (h2 : 2 ≤ d two) (h3 : 1 ≤ d three) :
     d - base 2 1 + base 2 1 = d :=
   tsub_add_cancel_of_le (base21_le h2 h3)
-
-private theorem degree_sub_single {d : Index →₀ ℕ} {i : Index} (hi : i ∈ d.support) :
-    (d - single i 1).degree + 1 = d.degree := by
-  simpa only [map_add, Finsupp.degree_single] using congrArg Finsupp.degree (sub_single_add hi)
 
 private theorem degree_sub_base21 {d : Index →₀ ℕ} (h2 : 2 ≤ d two) (h3 : 1 ≤ d three) :
     (d - base 2 1).degree + 3 = d.degree := by
@@ -592,12 +580,6 @@ private theorem closed_form_on_index (μ : ArithmeticFunction ℤ) (hμ : μ * f
         rw [hneg, Finset.sum_congr rfl hpointwise]
 termination_by d.degree
 decreasing_by all_goals omega
-
-private theorem log_value (d : Index →₀ ℕ) :
-    Real.log (value d : ℕ) = ∑ i ∈ d.support, (d i : ℝ) * Real.log (mersenne i) := by
-  rw [value, Nat.cast_finsuppProd]
-  simp_rw [Finsupp.prod, Nat.cast_pow, Real.log_prod
-    (fun i _ => pow_ne_zero _ (Nat.cast_ne_zero.mpr (gen_pos i).ne')), Real.log_pow]
 
 private theorem vonMangoldt_on_index (μ : ArithmeticFunction ℤ) (hμ : μ * fermatUnitFunction = 1)
     (d : Index →₀ ℕ) :
