@@ -23,6 +23,9 @@ import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruen
 Modulo 3, the cube of the single-partition series is supported in degrees divisible by 3.
 Modulo 2, the single-partition series is Euler's product, so Jacobi's identity gives the
 support of its cube. This proves the congruences without a three-dissection.
+For a prime $p \ge 5$, natural numbers $\alpha,n$, and $1 \le i < p$, eight times the
+index in Theorem 1, congruence (13), plus one has odd $p$-adic valuation. This rules out
+triangular indices and gives even parity.
 For an odd prime $p$, natural numbers $\alpha,n$, and $1 \le i < p$, the index in
 Theorem 2, congruence (21), is not triangular: eight times that index plus one has odd
 $p$-adic valuation. The count at that index is therefore even.
@@ -31,13 +34,19 @@ $p$-adic valuation. The count at that index is therefore even.
 
 * Mohammed L. Nadji and Moussa Ahmia, *Congruences for ℓ-Regular Tripartitions for ℓ ∈ {2, 3}*,
   INTEGERS 24 (2024), Article A86, pp. 1–12, equations (1), (2), (9) and Corollary 1;
-  Theorem 2, congruence (21), p. 6 (triangular-number support in equation (23), p. 6).
+  Theorem 1, congruence (13), p. 5; Theorem 2, congruence (21), p. 6 (triangular-number support
+  in equation (23), p. 6).
   https://math.colgate.edu/~integers/y86/y86.pdf
+* Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
+  and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, pp. 1–10,
+  Lemma 8 (p. 6), the parity criterion. https://math.colgate.edu/~integers/aa4/aa4.pdf
 * Bruce C. Berndt, *Number Theory in the Spirit of Ramanujan*, American Mathematical Society,
   2006, Theorem 1.3.9 (Jacobi's cube identity, cited in equation (2) above).
 * J. W. L. Glaisher, *A theorem in partitions*, Messenger of Mathematics 12 (1883),
   pp. 158–170 (equivalence of parts restricted by divisibility and by multiplicity).
 * The modulo-two argument uses `tripleTwo_odd_iff_triangular` from `KTupleRegularPartitions`.
+  The index calculation for Theorem 1 adapts `regularTripartitionCount_three_prime_three_mod_four`
+  in `MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruences`.
 -/
 
 open PowerSeries
@@ -113,18 +122,6 @@ public theorem regularTripartitionCount_two_mod_three_six (n : ℕ) :
   exact (show Nat.Coprime 2 3 by decide).mul_dvd_of_dvd_of_dvd
     (two_dvd_twoRegularTripartitionCount n) (three_dvd_twoRegularTripartitionCount (by omega))
 
-/-- **Parity of the 2-regular tripartition count.** For each natural number $n$,
-$T_2(n)$ is even exactly when $n$ is not triangular. Jacobi's cube identity has odd
-coefficients at the triangular exponents and zero coefficients elsewhere. -/
-public theorem regularTripartitionCount_two_even_iff (n : ℕ) :
-    2 ∣ regularTripartitionCount 2 n ↔ ∀ t : ℕ, (t + 1).choose 2 ≠ n := by
-  refine ⟨?_, two_dvd_of_not_triangular⟩
-  intro h t ht
-  have hodd := (tripleTwo_odd_iff_triangular n).mpr ⟨t, by
-    simpa only [Nat.choose_two_right, Nat.add_sub_cancel, mul_comm (t + 1) t] using ht.symm⟩
-  rw [regularTripartitionCount_eq_tripleRegularPartitionCount, Nat.dvd_iff_mod_eq_zero] at h
-  omega
-
 /-- **Even 2-regular tripartition counts for primes at least 5.** Let $T_2(n)$ be the number of
 2-regular tripartitions of $n$. For every prime $p \ge 5$, all natural numbers $\alpha$ and $n$,
 and every $i$ with $1 \le i \le p - 1$, the number
@@ -165,7 +162,7 @@ public theorem regularTripartitionCount_two_prime_ge_five_even
     dsimp [b]
     rw [Nat.dvd_add_left (dvd_refl p), hp.dvd_mul]
     exact not_or_intro hnd hi'
-  apply (regularTripartitionCount_two_even_iff k).2
+  apply two_dvd_of_not_triangular (n := k)
   intro t ht
   have htwo := two_mul_choose_two_succ t
   rw [ht] at htwo
