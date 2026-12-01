@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Geometry.Spherical.EuclideanPackingDensity
-import MathlibExt.Geometry.Spherical.SingletonPackingFractionFour
+import MathlibExt.Geometry.Spherical.EuclideanPackingDensityFour
 
 /-! Regression checks for the occupied region, covered fraction, and upper packing density. -/
 
@@ -104,8 +103,17 @@ example : (singletonPacking 1).densityAtRadius 0 = 0 :=
 
 section OffOrigin
 
-open SpherePackingDensityFourWanted (Packing finiteRadiusDensity
-  exists_finiteRadiusDensity_of_centers_singleton)
+open SpherePackingDensityFourWanted (Packing PositiveRadius Space finiteRadiusDensity
+  finiteRadiusDensity_mul_volume_ball observationVolume_ne_zero observationVolume_ne_top)
+
+-- With one center, the union of closed packed balls consists of that ball alone.
+private lemma finiteRadiusDensity_of_centers_singleton (P : Packing) {c : Space}
+    (hc : P.centers = {c}) (R : PositiveRadius) (p : Space) :
+    finiteRadiusDensity P p R =
+      volume (closedBall c P.radius ∩ ball p R) / volume (ball p R) := by
+  apply (ENNReal.mul_left_inj (observationVolume_ne_zero p R) (observationVolume_ne_top p R)).mp
+  simp [finiteRadiusDensity_mul_volume_ball, hc,
+    ENNReal.div_mul_cancel (observationVolume_ne_zero p R) (observationVolume_ne_top p R)]
 
 private def offOriginCenter : E 4 := PiLp.single 2 (0 : Fin 4) 4
 
@@ -122,7 +130,7 @@ private lemma offOrigin_disjoint : Disjoint (closedBall offOriginCenter 2) (ball
     norm_num
   exact closedBall_disjoint_ball (by rw [hd]; norm_num)
 
-private lemma offOrigin_euclidean_fraction : offOriginPacking.densityAtRadius 1 = 0 := by
+example : offOriginPacking.densityAtRadius 1 = 0 := by
   have hsub : offOriginPacking.occupiedRegion ⊆ closedBall offOriginCenter 2 := by
     intro x hx
     obtain ⟨c, hc, hd⟩ := offOriginPacking.mem_occupiedRegion_iff.mp hx
@@ -141,17 +149,17 @@ example : ∃ Q : Packing, ∃ R,
   obtain ⟨Q, hc, hr, hbridge⟩ := offOriginPacking.exists_packingFour
   have hc' : Q.centers = {offOriginCenter} := hc
   have hr' : Q.radius = 2 := by rw [hr]; norm_num [offOriginPacking]
-  obtain ⟨R, hR, hfrac⟩ := exists_finiteRadiusDensity_of_centers_singleton Q hc' zero_lt_one
+  let R : PositiveRadius := ⟨1, zero_lt_one⟩
+  have hR : (R : ℝ) = 1 := rfl
   refine ⟨Q, R, hc', hr', ?_, ?_, hR, ?_⟩
-  · rw [hfrac, hr', offOrigin_disjoint.inter_eq, measure_empty, ENNReal.zero_div]
+  · rw [finiteRadiusDensity_of_centers_singleton Q hc' R 0, hr', hR,
+      offOrigin_disjoint.inter_eq, measure_empty, ENNReal.zero_div]
   · have hsub : ball offOriginCenter 1 ⊆ closedBall offOriginCenter 2 :=
       (ball_subset_ball (by norm_num)).trans ball_subset_closedBall
-    rw [hfrac, hr', inter_eq_right.mpr hsub,
+    rw [finiteRadiusDensity_of_centers_singleton Q hc' R offOriginCenter, hr', hR,
+      inter_eq_right.mpr hsub,
       ENNReal.div_self (Metric.measure_ball_pos volume _ zero_lt_one).ne' measure_ball_ne_top]
-  · have h := hbridge R
-    rw [hR, offOrigin_euclidean_fraction] at h
-    rw [offOrigin_euclidean_fraction]
-    exact h
+  · simpa only [hR] using hbridge R
 
 end OffOrigin
 
