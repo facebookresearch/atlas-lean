@@ -160,26 +160,30 @@ theorem nullisomy_probability {p : ℕ} (hp : 2 ≤ p) (k : ℕ) (d : Fin p) :
     (rowMeasure p k).real {x | hitCount d x = 0} = ((p - 2) / p : ℝ) ^ k := by
   simpa [miss_eq hp] using hit_mass hp k d 0
 
-/-- Monosomy of one chromosome type at a fixed daughter `d`: for `k ≥ 1` independent homologs,
-each assigning its sisters to a uniform unordered pair of distinct poles among `p ≥ 2`,
-the one-hit probability is `2k(p - 2)^(k - 1) / p^k` (equation 8), including `p = 2, k = 1`. -/
-theorem monosomy_probability {p k : ℕ} (hp : 2 ≤ p) (hk : 1 ≤ k) (d : Fin p) :
+/-- For one chromosome type and a fixed daughter `d` among `p ≥ 2` poles, let each of `k`
+homologs independently place its sisters on a uniform unordered pair of distinct poles. The
+one-hit probability is `2k(p - 2)^(k - 1) / p^k` (equation 8 for `k ≥ 1`). The exponent `k - 1`
+is the natural predecessor: the mass is zero for `k = 0` and one for `p = 2, k = 1`. -/
+theorem monosomy_probability {p : ℕ} (hp : 2 ≤ p) (k : ℕ) (d : Fin p) :
     (rowMeasure p k).real {x | hitCount d x = 1} =
       2 * k * (p - 2 : ℝ) ^ (k - 1) / p ^ k := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  rw [hit_mass hp, miss_eq hp]
-  simp only [Nat.choose_one_right, pow_one, Nat.succ_sub_one, div_pow, pow_succ (p : ℝ)]
-  ring
+  cases k with
+  | zero => simp [hit_mass hp]
+  | succ j =>
+    rw [hit_mass hp, miss_eq hp]
+    simp only [Nat.choose_one_right, pow_one, Nat.succ_sub_one, div_pow, pow_succ (p : ℝ)]
+    ring
 
-/-- For a fixed daughter of `p ≥ 2` poles and one type with `k ≥ 1` independent homologs, each
-assigned a uniform unordered pair of distinct poles, nullisomy and monosomy are disjoint.
-The probability of either is the sum of their one-type masses (equation 10). -/
-theorem nullisomy_or_monosomy_probability {p k : ℕ} (hp : 2 ≤ p) (hk : 1 ≤ k) (d : Fin p) :
+/-- For a fixed daughter among `p ≥ 2` poles and one type with `k` homologs, each assigned
+an independent uniform unordered pair of distinct poles, zero and one hits are disjoint events.
+Their union has the sum of their masses (equation 10 for `k ≥ 1`). With the natural predecessor
+`k - 1`, the formula also gives mass one for the empty product `k = 0`. -/
+theorem nullisomy_or_monosomy_probability {p : ℕ} (hp : 2 ≤ p) (k : ℕ) (d : Fin p) :
     (rowMeasure p k).real {x | hitCount d x = 0 ∨ hitCount d x = 1} =
       ((p - 2) / p : ℝ) ^ k + 2 * k * (p - 2 : ℝ) ^ (k - 1) / p ^ k := by
   have := row_isProbability hp k
   change (rowMeasure p k).real ({x | hitCount d x = 0} ∪ {x | hitCount d x = 1}) = _
-  rw [measureReal_union, nullisomy_probability hp, monosomy_probability hp hk]
+  rw [measureReal_union, nullisomy_probability hp, monosomy_probability hp k]
   · exact Set.disjoint_left.mpr fun _ h₀ h₁ => Nat.zero_ne_one (h₀.symm.trans h₁)
   · exact (Set.to_countable _).measurableSet
 
@@ -245,20 +249,21 @@ theorem typeChance_nullisomy {p : ℕ} (hp : 2 ≤ p) (k : ℕ) (d : Fin p) :
     (typeChance hp k d {0} : ℝ) = ((p - 2) / p : ℝ) ^ k :=
   nullisomy_probability hp k d
 
-/-- With `p ≥ 2` poles, `k ≥ 1` independent homologs per type and uniform unordered sister-pair
-placements on distinct poles, the single-type parameter for one hit at a fixed daughter `d`
-is `2k(p - 2)^(k - 1)/p^k`, including `p = 2, k = 1`. -/
-theorem typeChance_monosomy {p k : ℕ} (hp : 2 ≤ p) (hk : 1 ≤ k) (d : Fin p) :
+/-- For a fixed daughter among `p ≥ 2` poles, with each of `k` homologs independently assigned
+a uniform unordered pair of distinct poles, the one-type parameter for exactly one hit is
+`2k(p - 2)^(k - 1)/p^k`. Here `k - 1` is the natural predecessor. The parameter is zero for
+`k = 0` and one for `p = 2, k = 1`. -/
+theorem typeChance_monosomy {p : ℕ} (hp : 2 ≤ p) (k : ℕ) (d : Fin p) :
     (typeChance hp k d {1} : ℝ) = 2 * k * (p - 2 : ℝ) ^ (k - 1) / p ^ k :=
-  monosomy_probability hp hk d
+  monosomy_probability hp k d
 
-/-- With `p ≥ 2` poles, `k ≥ 1` independent homologs per type and uniform unordered sister-pair
-placements on distinct poles, the single-type parameter for zero or one hit at a fixed daughter
-is the sum of the zero- and one-hit masses. These events are disjoint for that single type. -/
-theorem typeChance_nullisomy_or_monosomy {p k : ℕ} (hp : 2 ≤ p) (hk : 1 ≤ k) (d : Fin p) :
+/-- For a fixed daughter among `p ≥ 2` poles, with each of `k` homologs independently assigned
+a uniform unordered pair of distinct poles, the one-type parameter for zero or one hit is the
+sum of the two disjoint masses. With `k - 1` the natural predecessor, this sum is one at `k = 0`. -/
+theorem typeChance_nullisomy_or_monosomy {p : ℕ} (hp : 2 ≤ p) (k : ℕ) (d : Fin p) :
     (typeChance hp k d {0, 1} : ℝ) =
       ((p - 2) / p : ℝ) ^ k + 2 * k * (p - 2 : ℝ) ^ (k - 1) / p ^ k :=
-  nullisomy_or_monosomy_probability hp hk d
+  nullisomy_or_monosomy_probability hp k d
 
 /-- For `k` labeled homologs and `p` poles, the number of allocations in which each sister pair
 occupies two distinct poles is `choose(p, 2)^k` (equations 2–3). -/
