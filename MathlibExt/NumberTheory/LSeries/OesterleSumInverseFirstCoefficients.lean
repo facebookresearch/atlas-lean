@@ -209,7 +209,7 @@ theorem sum_inv_reducedForms_first_le {d : ℕ}
     inv_nonneg.2 (by exact_mod_cast (hRpos q hq).le)
   refine ⟨by simpa [hq₀1] using single_le_sum hinv0 hq₀R, ?_⟩
   -- `U > 1`, `V > 1` and Lemme 1
-  have hU1 : 1 < U := ((oesterleM_spec hh).2.2.1 d hd).1
+  have hU1 : 1 < U := ((oesterleM_spec h).2.2.1 d hd).1
   have hU0 : 0 < U := by linarith
   have hV1 : 1 < V := Real.one_lt_rpow (by
     rw [lt_div_iff₀ (by norm_num)]; exact_mod_cast (show 1 * 4 < d by omega))
