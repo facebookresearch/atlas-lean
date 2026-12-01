@@ -13,6 +13,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Depends on
 
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Local cohomology of a module](local-cohomology.md)
 - [Depth of a module with respect to an ideal](../../depth-and-regular-sequences/ideal-depth.md)
 - [Regular sequence on a module](../../regular-sequence.md)

@@ -12,7 +12,7 @@ $f_1, \ldots, f_r \in \mathfrak m$. The following are equivalent:
 
 In particular, over a Noetherian local ring a sequence in $\mathfrak m$ is regular if and only if
 its Koszul complex is a free resolution of $R/(f_1, \ldots, f_r)$. The implication from (1) to
-(2) holds over any ring; the converse needs the local and finiteness hypotheses.
+(2) holds over any ring.
 
 ## Expansion
 

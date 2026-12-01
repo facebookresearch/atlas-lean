@@ -14,6 +14,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Depends on
 
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Local cohomology of a module](local-cohomology.md)
 - [Support of a module](../../../modules/module-support.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)

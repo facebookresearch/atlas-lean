@@ -8,8 +8,8 @@ $$
 $$
 
 is isomorphic, as a graded $\kappa$-algebra, to the polynomial ring $\kappa[X_1, \ldots, X_d]$
-with each $X_i$ in degree $1$. The isomorphism sends $X_i$ to the class in
-$\mathfrak m/\mathfrak m^2$ of the $i$-th element of a regular system of parameters.
+with each $X_i$ in degree $1$: for a regular system of parameters $x_1, \ldots, x_d$, there is such an
+isomorphism sending each $X_i$ to the class of $x_i$ in $\mathfrak m/\mathfrak m^2$.
 
 ## Proof sketch
 
@@ -34,5 +34,5 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 10.106 (Regular local rings), Lemma 10.106.1, <https://stacks.math.columbia.edu/tag/00NN>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.106 (Regular local rings), Lemma 10.106.1 and its proof, <https://stacks.math.columbia.edu/tag/00NN>.
 - The Stacks Project, version a04446e (28 July 2026), Section 10.58 (Noetherian graded rings), Lemma 10.58.10, <https://stacks.math.columbia.edu/tag/00JV>.

@@ -21,6 +21,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Depends on
 
+- [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 - [Injective hull of a module](injective-hull.md)
 - [Local cohomology of a module](local-cohomology.md)

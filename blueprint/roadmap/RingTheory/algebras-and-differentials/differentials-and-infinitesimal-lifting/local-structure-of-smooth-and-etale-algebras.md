@@ -27,7 +27,7 @@ of rank $n - c$ (Lemma 10.137.6); that smooth algebras are locally standard smoo
 
 ## Sources
 
-- The Stacks Project, version a04446e (28 July 2026), Section 10.137 (Smooth ring maps), Definition 10.137.5 and Lemma 10.137.9,
+- The Stacks Project, version a04446e (28 July 2026), Section 10.137 (Smooth ring maps), Definition 10.137.5 and Lemmas 10.137.6 and 10.137.9,
   <https://stacks.math.columbia.edu/tag/00T1>.
 - The Stacks Project, version a04446e (28 July 2026), Section 10.144 (Local structure of étale ring maps), Definition 10.144.1,
   Lemma 10.144.2 and Proposition 10.144.4, <https://stacks.math.columbia.edu/tag/0G1A>.

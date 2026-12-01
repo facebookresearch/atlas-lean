@@ -6,9 +6,12 @@ of $M$ (also called its *grade* with respect to $I$) is the supremum of the $n \
 natural number $i < n$. It is $\infty$ when all these groups vanish. Here $M$ lies in a universe
 in which $R$ is small, and $R/I$ is replaced by an isomorphic copy in that universe.
 
-This is an $\operatorname{Ext}$-vanishing definition; over a Noetherian ring, for a finitely
-generated $M$ with $IM \ne M$, it equals the supremum of the lengths of $M$-regular sequences in
-$I$ ([Depth is the length of a maximal regular sequence](depth-via-regular-sequences.md)).
+## Remarks
+
+- This is an $\operatorname{Ext}$-vanishing definition. The cited source defines the $I$-depth of a finitely
+  generated module by regular sequences (Stacks Definition 10.72.1). Over a Noetherian ring, for a finitely
+  generated $M$ with $IM \ne M$, the two agree: the $I$-depth is the supremum of the lengths of $M$-regular
+  sequences in $I$ (Stacks Lemma 47.11.1; [Depth is the length of a maximal regular sequence](depth-via-regular-sequences.md)).
 
 ## Sources
 
