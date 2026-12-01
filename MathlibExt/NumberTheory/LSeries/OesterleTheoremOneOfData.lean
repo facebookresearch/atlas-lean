@@ -112,9 +112,11 @@ private lemma theorem_one_core {ι : Type*} [Finite ι] (c : ι → ℝ)
   have hθl : θ * Real.log d ≤ Real.log d := by nlinarith
   by_cases h37 : kroneckerSym D 37 = 1
   · -- the split case: `37^h ≥ d/4`
-    have hspl := natAbs_le_four_mul_pow_gaussClassNumber_of_kroneckerSym_eq_one hneg
-      (ImaginaryQuadraticDiscriminant.isFundamentalImaginaryQuadraticDiscriminant_isImaginary
-        hD).2 (by decide : Nat.Prime 37) h37
+    have hspl :=
+      natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one
+        hneg
+        (ImaginaryQuadraticDiscriminant.isFundamentalImaginaryQuadraticDiscriminant_isImaginary
+          hD).2 (by decide : Nat.Prime 37) h37
     have hlog : Real.log d ≤ Real.log 4 + h * Real.log 37 := by
       have h0 : (0 : ℝ) < d := by exact_mod_cast hd1
       have : (d : ℝ) ≤ 4 * 37 ^ h := by exact_mod_cast hspl
