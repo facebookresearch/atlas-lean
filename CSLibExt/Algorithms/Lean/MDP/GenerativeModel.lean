@@ -267,7 +267,9 @@ The two conclusions hold on the same event. Neither cross-row independence nor a
 on `η` is needed. It does not give the minimax sample complexity.
 
 Source: Agarwal, Brantley, Jiang, Kakade, and Sun, *Reinforcement Learning: Theory and Algorithms*,
-June 27, 2026 draft, Proposition 2.1 and Lemmas 2.2–2.3. -/
+June 27, 2026 draft, Lemmas 2.2–2.3; cf. Proposition 2.1, which assumes
+`N ≥ c|S| log(c|S||A|/δ) / ((1-γ)⁴ ε²)` samples per state–action pair, for an accuracy
+`ε ∈ (0, 1/(1-γ))` and an unspecified absolute constant `c`. -/
 theorem measureReal_empiricalMDP_accurate (M : MDP S A ℝ) (hM : M.Stochastic)
     (X : S → A → Fin n → Ω → S) (hX : ∀ s a i, Measurable (X s a i))
     (hI : ∀ s a, iIndepFun (X s a) μ)
