@@ -34,24 +34,6 @@ open PowerSeries
 `m_n(α)` the multinomial coefficient of `(α_1, …, α_n)`, are written below as sums over
 the compositions of `n` of the product of `a` over the parts, which is the same number. -/
 
-/-- **Trudi's formula as a generating function.** Let $K$ be a field and $a_0, a_1, a_2, \dots$
-a sequence in $K$ with $a_0 \ne 0$. For $n \ge 1$ let $A_n$ be the $n \times n$
-Toeplitz–Hessenberg matrix whose $(i, j)$ entry is $a_{i-j+1}$ if $j \le i + 1$ and $0$
-otherwise. In the ring of formal power series over $K$, let $f(x) = \sum_{n \ge 1} \det(A_n) x^n$,
-$g(x) = \sum_{i \ge 1} a_i x^i$ and $h(x) = a_0^{-1} g(-a_0 x)$. Then $f(x)(1 + h(x)) = -h(x)$,
-that is, $f(x) = -h(x)/(1 + h(x))$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 2. -/
-public theorem_wanted toeplitzHessenberg_det_generatingFunction {K : Type*} [Field K]
-    (a : ℕ → K) (ha0 : a 0 ≠ 0) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else
-        Matrix.det (fun i j : Fin n =>
-          if (j : ℕ) ≤ (i : ℕ) + 1 then a ((i : ℕ) + 1 - (j : ℕ)) else 0)) *
-      (1 + PowerSeries.C (a 0)⁻¹ *
-        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i)) =
-    -(PowerSeries.C (a 0)⁻¹ *
-        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i))
 
 /-- **Generating function of Toeplitz–Hessenberg determinants with entries $(bk + c)d^k$.** Let
 $R$ be a commutative ring and $a, b, c, d \in R$. Put $t_0 = a$ and $t_k = (bk + c) d^k$ for

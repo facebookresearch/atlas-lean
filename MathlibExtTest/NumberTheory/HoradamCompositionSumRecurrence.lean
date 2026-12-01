@@ -15,6 +15,33 @@ open scoped BigOperators
 
 namespace MetaMathlibExt
 
+section
+
+open PowerSeries
+
+private def detSample (n : ℕ) : ℚ :=
+  if n = 0 then 2 else if n = 1 then 3 else if n = 2 then 5 else 0
+
+private noncomputable def detSeries : PowerSeries ℚ :=
+  mk fun n => if n = 0 then 0 else toeplitzHessenbergDet detSample n
+
+private noncomputable def scaledSeries : PowerSeries ℚ :=
+  C (detSample 0)⁻¹ * rescale (-detSample 0) (mk fun i => if i = 0 then 0 else detSample i)
+
+-- The determinant coefficients are 0, 3, and 3² - 2·5 = -1; the rescaled coefficients
+-- are 0, -3, and 10. The degree-two convolution on the left is 3·(-3) + (-1)·1 = -10.
+example : coeff 2 (detSeries * (1 + scaledSeries)) = -10 ∧ coeff 2 (-scaledSeries) = -10 := by
+  constructor
+  · rw [coeff_mul, Finset.Nat.sum_antidiagonal_succ, Finset.Nat.sum_antidiagonal_succ]
+    norm_num [detSeries, scaledSeries, coeff_C_mul, coeff_one, detSample,
+      toeplitzHessenbergDet_one, toeplitzHessenbergDet_two]
+  · norm_num [scaledSeries, coeff_C_mul, detSample]
+
+example : detSeries * (1 + scaledSeries) = -scaledSeries :=
+  toeplitzHessenberg_det_generatingFunction detSample (by norm_num [detSample])
+
+end
+
 private noncomputable def weightedSum (q d e : ℂ) (m : ℕ) : ℂ :=
   ∑ c : Composition m, d ^ (m - c.length) *
     ∏ i : Fin c.length, ((q + e) * (c.blocksFun i : ℂ) - e)
