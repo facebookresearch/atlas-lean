@@ -20,7 +20,7 @@ $$h(b) \le 3 \, h_{\mathrm{naive}}(a) \, d^2 + 6378031 \, \frac{d^5}{g}.$$
 ## Proof depends on
 
 - [Models of covers of the projective line with small vertical branch locus](wild-models-of-covers.md)
-- [Lenstra's bound for the different](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/lenstra-s-bound-for-the-different.md)
+- [Lenstra's bound for the different](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/bounds-for-the-different/lenstra-s-bound-for-the-different.md)
 - [Bound for the Arakelov–Green function of a Belyi cover](green-function-bound-for-belyi-covers.md)
 - [Belyi covers of the modular curve $X(2)$](belyi-cover-of-x2.md), to view $\lambda^{-1} \circ
   \pi_\sigma$ as a Belyi cover
