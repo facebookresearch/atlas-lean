@@ -29,7 +29,7 @@ paper bound at `Assembly/PowerTreeEntropy.lean:299`; the
 alphabetic entropy lower bound and optimum corollary are
 `RunProfile.entropy_mul_le_optimalAlphabeticMergeCost` and
 `mergeCost_le_optimalAlphabetic_add_two` at
-`Assembly/AlphabeticCostBound.lean:344` and `:370`.
+`Assembly/AlphabeticCostBound.lean:344` and `Assembly/AlphabeticCostBound.lean:370`.
 The exact empty and singleton conclusions are fields of the same public
 postcondition at `Assembly/ListSortCostBound.lean:144-157`, so
 the zero case does not rely on totalized logarithm or division.

@@ -126,19 +126,17 @@ end MergeBulkMoveCallsite
 
 /-! ## Compile-time evaluator-body coverage audit
 
-This audit starts at the two public merge evaluators and follows the bodies of
-every reachable declaration in the `CPythonListsort` namespace.  The tagged
-call-site audit treats the five classified bulk wrappers as boundaries.  A
-second raw-primitive audit traverses through the four memcpy wrappers and
-permits exactly one direct `SortSlice.memmove?` reference: the implementation
-of `mergeDataMemmove?`.  Thus, within the declarations reachable from
-`mergeLo?` and `mergeHi?`, adding, deleting, duplicating, moving to another
-owner, or retagging an application of one of the five classified bulk
-wrappers, passing a nonliteral tag, or referencing raw `SortSlice.memmove?`
-outside `mergeDataMemmove?` makes this module fail to compile.  The audit does
-not detect bulk moves written without these wrappers or the raw primitive (for
-example, direct loops of one-cell copies).
--/
+This audit starts at the two public merge evaluators and follows the bodies of every reachable
+declaration in the `CPythonListsort` namespace. The tagged call-site audit treats the five
+classified bulk wrappers as boundaries. A second raw-primitive audit traverses through the four
+memcpy wrappers and permits exactly one direct `SortSlice.memmove?` reference: the implementation of
+`mergeDataMemmove?`. Thus, within the declarations the audit visits (those reachable from `mergeLo?`
+and `mergeHi?` without entering a classified wrapper body; for `mergeDataMemmove?` applications and
+raw `SortSlice.memmove?` references, also those reached through the four memcpy wrappers), adding,
+deleting, duplicating, moving to another owner, or retagging an application of one of the five
+classified bulk wrappers, passing a nonliteral tag, or referencing raw `SortSlice.memmove?` outside
+`mergeDataMemmove?` makes this module fail to compile. The audit does not detect bulk moves written
+without these wrappers or the raw primitive (for example, direct loops of one-cell copies). -/
 
 open Lean Elab Command
 

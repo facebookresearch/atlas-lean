@@ -41,12 +41,12 @@ proposition the kernel has checked:
   `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/MergeForceCollapseCorrectness.lean:72`;
 - `listSortScan_long_run_no_extension_regression` and
   `listSortScan_policy_merge_then_push_regression` —
-  `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ScanStepCorrectness.lean:92` and `:137`.
+  `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ScanStepCorrectness.lean:92` and `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ScanStepCorrectness.lean:137`.
 - `listSort_forward_keyed_duplicate_exact_regression` and
   `listSort_reverse_keyed_duplicate_exact_regression` — exact observable
   key/origin/payload outputs for one duplicate-key input in both public
   directions, at
-  `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ListSortCorrectness.lean:158` and `:177`.
+  `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ListSortCorrectness.lean:158` and `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ListSortCorrectness.lean:177`.
 - `listSort_mergeMemory_lo_event_regression` and
   `listSort_mergeMemory_hi_event_regression` — exact singleton directional-call
   lists for actual nontrivial top-level executions, at

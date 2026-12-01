@@ -183,7 +183,7 @@ def ForestStartsAt (input : RunSpan) : List SpannedMergeTree → Prop
 
 /-- Every root span of the forest ends at or before `input.endIndex`.  This is a
 one-sided bound: it does not constrain where a span starts. -/
-def ForestEndsWithin (input : RunSpan) (forest : List SpannedMergeTree) : Prop :=
+def ForestEndsBy (input : RunSpan) (forest : List SpannedMergeTree) : Prop :=
   ∀ entry ∈ forest, entry.span.endIndex ≤ input.endIndex
 
 /-- Replay invariant: valid positive trees forming an adjacent input prefix. -/
@@ -192,7 +192,7 @@ def PolicyForestInv (input : RunSpan)
   (∀ entry ∈ forest, entry.Valid ∧ entry.Positive) ∧
     AdjacentForest forest ∧
     ForestStartsAt input forest ∧
-    ForestEndsWithin input forest
+    ForestEndsBy input forest
 
 /-- Flatten the leaf lengths of an ordered merge forest. -/
 def forestRunLengths (forest : List SpannedMergeTree) : List Nat :=
@@ -853,7 +853,7 @@ theorem replayPolicyEventsFrom_cost
 @[simp]
 theorem policyForestInv_empty (input : RunSpan) :
     PolicyForestInv input [] := by
-  simp [PolicyForestInv, AdjacentForest, ForestStartsAt, ForestEndsWithin]
+  simp [PolicyForestInv, AdjacentForest, ForestStartsAt, ForestEndsBy]
 
 /-- Every successful replay from the empty forest preserves positive trees,
 valid span lengths, adjacency, the input start, and input containment. -/

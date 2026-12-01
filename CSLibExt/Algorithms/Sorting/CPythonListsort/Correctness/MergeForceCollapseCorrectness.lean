@@ -164,7 +164,8 @@ private theorem mergeForceCollapseLoop_correct
 
 Hypotheses: `lt` is a strict weak order; `state.listlen.toNat ≤ PY_LIST_MAX`; the pending
 stack is nonempty; `PendingRunsCorrect lt input state scanned` (pending layout covering
-`scanned`, each run sorted, the scanned prefix a stable occurrence permutation of `input`);
+`scanned`, each run sorted, and the pending runs' keys a stable occurrence permutation of the
+canonical occurrence segment of `input` on `[state.basekeys, state.basekeys + scanned)`);
 `state.data` is an entry permutation of `source` (`EntrySnapshotPermutation`); the
 temporary storage satisfies `TempStorageInv` and is live; every main entry matches the
 values flag `state.a.hasValues`; and `state.key_compare = occurrenceComparator lt`.

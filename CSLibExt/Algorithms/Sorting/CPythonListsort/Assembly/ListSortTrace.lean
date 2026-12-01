@@ -321,7 +321,8 @@ fuel exhaustion during extension), `runLength ≠ 0` and
 `runLength ≤ remaining`, the traced `found_new_run` returns `found`, and
 `found` has return code `0` and is not fuel-exhausted.  Conclusion: the
 continuation's policy events are those of `found_new_run`, then one formed-run
-observation for the run `[lo, lo + runLength)` with depth after the push
+observation for the pushed run `newRun` (base `lo`, length `BitVec.ofNat 64 runLength`, so the
+span `[lo, lo + runLength)` when `runLength < 2 ^ 64`) with depth after the push
 `found.state.pending.size + 1`, then the policy events of `next` on the pushed
 state.  The observation retains the natural-run length and adaptive-minrun
 target separately from the physical run length that was pushed.  Only the
@@ -546,9 +547,9 @@ theorem erase_finishListSortTraced (state : MergeState κ ν) (reverse : Bool)
 /-- For every state and input size, erasing the trace of the initial traced
 reverse gives `sortsliceReverse? state.data 0 inputSize`, the paired-snapshot
 semantic reverse used by the raw transcription.  The traced reverse follows
-the state's values mode: keys phase then values phase when
-`state.a.hasValues = true`, a single phase otherwise; success is not
-assumed. -/
+the state's values mode: it runs the keys phase and, when `state.a.hasValues = true` and the
+keys phase returns a result, then the values phase; otherwise only the keys phase. The
+equation holds whether or not the phases succeed. -/
 @[simp]
 theorem erase_listSortInitialReverseTraced (state : MergeState κ ν)
     (inputSize : Nat) :

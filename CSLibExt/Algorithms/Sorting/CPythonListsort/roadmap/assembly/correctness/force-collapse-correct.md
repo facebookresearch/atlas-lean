@@ -14,7 +14,7 @@ pending stack, `PendingRunsCorrect`, an input `EntrySnapshotPermutation`,
 `TempStorageInv`, live temporary backing, synchronized values mode, and
 comparator binding, it returns a result satisfying
 `MergeForceCollapseCorrectnessPost`
-(`Correctness/MergeForceCollapseCorrectness.lean:178`).
+(`Correctness/MergeForceCollapseCorrectness.lean:179`).
 
 The post embeds the traced `MergeForceCollapseSafetyPost` and preserves
 `PendingRunsCorrect`, the whole-entry snapshot, comparator binding, and the
@@ -29,17 +29,17 @@ that compositional post into the final consumer-facing result: there is one
 pending run, it begins at the original `basekeys`, ends at
 `basekeys + scanned`, is sorted under `occurrenceComparator lt`, and is a
 `StableOccurrencePermutation` of the canonical consumed input segment
-(`Correctness/MergeForceCollapseCorrectness.lean:219`).
+(`Correctness/MergeForceCollapseCorrectness.lean:220`).
 
 ## Review pins
 
 - The complete final-collapse evaluator returns the traced semantic post under
   the premises above: `mergeForceCollapse_correct`
-  (`Correctness/MergeForceCollapseCorrectness.lean:178`).
+  (`Correctness/MergeForceCollapseCorrectness.lean:179`).
 - A singleton pending stack is observably a successful no-op with the input
   state returned unchanged:
   `mergeForceCollapseTraced_singleton_noop`
-  (`Correctness/MergeForceCollapseCorrectness.lean:250`).
+  (`Correctness/MergeForceCollapseCorrectness.lean:251`).
 - A concrete three-run execution of the real evaluator returns a single
   three-element run while retaining equal-key absolute-origin order and all
   paired payloads. This is an asserting `IO Unit` runtime regression in the

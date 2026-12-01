@@ -72,7 +72,8 @@ noncomputable def binaryEntropyTerm (p : ℝ) : ℝ :=
 /-- The raw base-two sum `∑ p * logb 2 p⁻¹` over a finite real-valued weight list, with the
 zero-endpoint conventions of `binaryEntropyTerm`.  No hypothesis is placed on the weights;
 the sum is the base-two Shannon entropy only when the weights form a probability list
-(nonnegative, summing to one), as the fractions of a positive run profile do. -/
+(nonnegative, summing to one), as the fractions of a run profile with positive total length
+do. -/
 noncomputable def binaryEntropy (weights : List ℝ) : ℝ :=
   (weights.map binaryEntropyTerm).sum
 
@@ -325,7 +326,7 @@ run lengths equal `profile.lengths` and every leaf `(length, depth)` of the plan
 `depth ≤ logb 2 (n / length) + 2`, then `plan.mergeCost ≤ n * profile.entropy + 2n`.
 Proving the PowerSort theorem is thereby reduced to constructing a matching plan and
 establishing its per-leaf depth bound. -/
-theorem MergePlan.mergeCost_le_entropy_add_two_of_depth_le
+theorem MergePlan.mergeCost_le_entropy_add_two_of_runLengths_eq_of_depth_le
     {n : Nat} (plan : MergePlan) (profile : RunProfile n)
     (hlengths : plan.runLengths = profile.lengths)
     (hdepth : ∀ leaf ∈ plan.leavesWithDepth,
@@ -349,7 +350,7 @@ theorem MergePlan.mergeCost_le_entropy_add_two_of_depth_le
 /-- Source-order form of the Munro--Wild headline bound, `M ≤ H₂ · n + 2n`, for a merge plan
 whose run lengths equal `profile.lengths` and each of whose leaves `(length, depth)` satisfies
 `depth ≤ logb 2 (n / length) + 2`. -/
-theorem MergePlan.mergeCost_le_entropy_mul_add_two_of_depth_le
+theorem MergePlan.mergeCost_le_entropy_mul_add_two_of_runLengths_eq_of_depth_le
     {n : Nat} (plan : MergePlan) (profile : RunProfile n)
     (hlengths : plan.runLengths = profile.lengths)
     (hdepth : ∀ leaf ∈ plan.leavesWithDepth,
@@ -358,6 +359,6 @@ theorem MergePlan.mergeCost_le_entropy_mul_add_two_of_depth_le
     (plan.mergeCost : ℝ) ≤
       profile.entropy * (n : ℝ) + 2 * (n : ℝ) := by
   simpa only [mul_comm] using
-    plan.mergeCost_le_entropy_add_two_of_depth_le profile hlengths hdepth
+    plan.mergeCost_le_entropy_add_two_of_runLengths_eq_of_depth_le profile hlengths hdepth
 
 end CPythonListsort

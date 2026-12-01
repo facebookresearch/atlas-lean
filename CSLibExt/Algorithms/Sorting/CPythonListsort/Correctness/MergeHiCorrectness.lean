@@ -94,10 +94,11 @@ theorem mergeHiExactRange_keys
 `MergeHiCorrectnessPost lt canonical pre scanned i call result` from these hypotheses: `lt` is a
 strict weak order; `MergeHiSafetyPost` holds for the actual traced execution
 `mergeHiTraced? call.state call.ssa call.ssb call.na call.nb` with result `result`;
-`MergeHiSemanticPre lt call` (both post-trimming runs are nonempty and sorted, and the first and
-last right entries are strictly before the first and last left entries); the concatenated keys of
-the two runs are a stable occurrence permutation of `canonical`; the result's merged range is
-exactly `mergeHiTargetEntries lt call`; and the data is unchanged outside that range.
+`MergeHiSemanticPre lt call` (both post-trimming runs are nonempty and sorted, the first right entry
+is strictly before the first left entry, and the last right entry is strictly before the last left
+entry); the concatenated keys of the two runs are a stable occurrence permutation of `canonical`;
+the result's merged range is exactly `mergeHiTargetEntries lt call`; and the data is unchanged
+outside that range.
 
 No evaluator assumption is hidden in a rewrite: safety is passed explicitly, and pure stable-merge
 correctness supplies the sortedness, stability and permutation fields. -/
@@ -1519,8 +1520,8 @@ Preconditions: `lt` is a strict weak order; `PendingLayout pre scanned`;
 `TempStorageInv`, is live, and the data entries agree with its values mode;
 `call.state.key_compare = occurrenceComparator lt`; the concatenated keys of the two post-trimming
 runs are a stable occurrence permutation of `canonical`; and `MergeHiSemanticPre lt call` (both runs
-nonempty and sorted, with the first and last right entries strictly before the first and last left
-entries).
+nonempty and sorted, the first right entry strictly before the first left entry, and the last right
+entry strictly before the last left entry).
 
 Guarantee (`MergeHiCorrectnessPost`): the traced execution satisfies `MergeHiSafetyPost` (return
 code `0`, no exhaustion, in-bounds accesses, live temporary accesses, exact erasure to `mergeHi?`);

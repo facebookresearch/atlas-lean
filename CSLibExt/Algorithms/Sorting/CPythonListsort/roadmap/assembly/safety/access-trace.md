@@ -22,8 +22,8 @@ These carrier facts are definitional: the raw snapshot, call, and event types
 are at `Assembly/AccessTrace.lean:101`,
 `Assembly/AccessTrace.lean:153`, and
 `Assembly/AccessTrace.lean:174`; the four-channel `AccessTrace`
-is at `Assembly/AccessTrace.lean:185`, and chronological
-composition is at `Assembly/AccessTrace.lean:202`.
+is at `Assembly/AccessTrace.lean:237`, and chronological
+composition is at `Assembly/AccessTrace.lean:256`.
 
 The merge-memory channel is deliberately non-validating. A
 `MergeMemorySnapshot` type-erases the actual backing tag, mode bit, logical cell
@@ -73,13 +73,20 @@ operation.
 The event-insertion noninterference facts are theorem-pinned rather than
 assumed. For prepending, result, erasure, ordinary accesses, push depths, fuel,
 and `stackDepthMax` are at
-`Assembly/AccessTrace.lean:424`, `:436`, `:461`, `:474`, `:510`,
-and `:563`. The corresponding append theorems are at lines 419, 431, 456, 470,
-506, and 560. For success-conditional call insertion, the same six channels
-are pinned at lines 437, 444, 514, 522, 530, and 568.
+`Assembly/AccessTrace.lean:542`, `Assembly/AccessTrace.lean:554`,
+`Assembly/AccessTrace.lean:604`, `Assembly/AccessTrace.lean:617`,
+`Assembly/AccessTrace.lean:697`, and `Assembly/AccessTrace.lean:750`. The
+corresponding append theorems are at `Assembly/AccessTrace.lean:548`,
+`Assembly/AccessTrace.lean:560`, `Assembly/AccessTrace.lean:610`,
+`Assembly/AccessTrace.lean:624`, `Assembly/AccessTrace.lean:704`, and
+`Assembly/AccessTrace.lean:758`. For success-conditional call insertion, the
+same six channels are pinned at `Assembly/AccessTrace.lean:566`,
+`Assembly/AccessTrace.lean:573`, `Assembly/AccessTrace.lean:712`,
+`Assembly/AccessTrace.lean:720`, `Assembly/AccessTrace.lean:728`, and
+`Assembly/AccessTrace.lean:766`.
 The common theorem that event-free helpers remain event-free through `bind` is
 `memoryEvents_bind_eq_nil` at
-`Assembly/AccessTrace.lean:610`.
+`Assembly/AccessTrace.lean:891`.
 
 This node provides the carrier and honest primitive interface, not a decorative
 empty wrapper around `list_sort_impl`. Each function-specific safety node owns

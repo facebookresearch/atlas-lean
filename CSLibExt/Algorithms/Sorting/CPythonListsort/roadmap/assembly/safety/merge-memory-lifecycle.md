@@ -45,24 +45,31 @@ state gap.
 The chronology is theorem-pinned at each actual instrumentation boundary. An
 admitted top-level execution has the concrete initializer as its head by
 `listSortImplTraced_initial_event_head`
-(`Assembly/ListSortTrace.lean:432`). Each admitted `merge_at`
+(`Assembly/ListSortTrace.lean:501`). Each admitted `merge_at`
 emits either no lifecycle event or exactly one directional-call event, and its
 observed boundaries form one continuous segment; those are the public fields
-at `Assembly/MergeAtSafety.lean:1448` and `:1433`. Final cleanup
+at `Assembly/MergeAtSafety.lean:1687` and `Assembly/MergeAtSafety.lean:1692`. Final cleanup
 is appended from the actual pre-`mergeFreemem` state; the inactive and active
 exact-event equations are at
-`Assembly/ListSortTrace.lean:186` and `:198`.
+`Assembly/ListSortTrace.lean:186` and `Assembly/ListSortTrace.lean:200`.
 
 The helper-segment and terminal-tail composition theorems are at
-`Assembly/MergeMemoryLifecycle.lean:1027` and `:1018`; the
+`Assembly/MergeMemoryLifecycle.lean:1027` and `Assembly/MergeMemoryLifecycle.lean:1041`; the
 initializer assembly theorem is at
 `Assembly/MergeMemoryLifecycle.lean:1080`. Adding the memory
 channel does not alter existing results. For prepending, result, erasure,
 ordinary accesses, push depths, fuel, and stack depth are pinned at
-`Assembly/AccessTrace.lean:424`, `:436`, `:461`, `:474`, `:510`,
-and `:563`; the corresponding append pins are at lines 419, 431, 456, 470,
-506, and 560. The success-conditional insertion used by directional calls has
-the same six pins at lines 437, 444, 514, 522, 530, and 568.
+`Assembly/AccessTrace.lean:542`, `Assembly/AccessTrace.lean:554`,
+`Assembly/AccessTrace.lean:604`, `Assembly/AccessTrace.lean:617`,
+`Assembly/AccessTrace.lean:697`, and `Assembly/AccessTrace.lean:750`; the
+corresponding append pins are at `Assembly/AccessTrace.lean:548`,
+`Assembly/AccessTrace.lean:560`, `Assembly/AccessTrace.lean:610`,
+`Assembly/AccessTrace.lean:624`, `Assembly/AccessTrace.lean:704`, and
+`Assembly/AccessTrace.lean:758`. The success-conditional insertion used by
+directional calls has the same six pins at `Assembly/AccessTrace.lean:566`,
+`Assembly/AccessTrace.lean:573`, `Assembly/AccessTrace.lean:712`,
+`Assembly/AccessTrace.lean:720`, `Assembly/AccessTrace.lean:728`, and
+`Assembly/AccessTrace.lean:766`.
 
 ## Depends on
 

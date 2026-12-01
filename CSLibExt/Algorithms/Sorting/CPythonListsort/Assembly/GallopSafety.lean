@@ -1711,7 +1711,7 @@ theorem gallopLeftFromSource_eq_slice_of_ssize (state : MergeState κ ν)
           (Int.ofNat hint - Int.ofNat exponential.lastOffset)
           exponential.fuelExhausted hagrees
 
-/-- Right-biased counterpart of `gallopLeftFromSource_eq_slice_of_agreesWithSlice`.  It remains
+/-- Right-biased counterpart of `gallopLeftFromSource_eq_slice_of_ssize`.  It remains
 valid for an arbitrary Boolean comparator. -/
 theorem gallopRightFromSource_eq_slice_of_ssize (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)

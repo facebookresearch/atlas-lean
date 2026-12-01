@@ -11,8 +11,8 @@ lean: CPythonListsort.eraseOccurrenceBinarysort
 Occurrence tags are proof ghosts: execution may move them with entries, but
 must not inspect them.  Structural erasure is defined for entries, slices,
 temporary storage, merge states, and complete top-level results
-(`Correctness/OccurrenceErasure.lean:28`, `:34`, `:45`, `:52`,
-and `:67`; definitions).  The projected occurrence comparator is literally
+(`Correctness/OccurrenceErasure.lean:28`, `Correctness/OccurrenceErasure.lean:34`, `Correctness/OccurrenceErasure.lean:45`, `Correctness/OccurrenceErasure.lean:52`,
+and `Correctness/OccurrenceErasure.lean:67`; definitions).  The projected occurrence comparator is literally
 the original value comparator
 (`Correctness/OccurrenceErasure.lean:75`).
 
@@ -20,7 +20,7 @@ The primitive simulation proves exact evaluator equations rather than only an
 output permutation.  It covers allocation and storage replacement through
 `eraseOccurrenceMergeGetmem`
 (`Correctness/OccurrenceErasure.lean:448`), both hinted gallops
-(`Correctness/OccurrenceErasure.lean:649` and `:683`), slice
+(`Correctness/OccurrenceErasure.lean:649` and `Correctness/OccurrenceErasure.lean:683`), slice
 reversal (`Correctness/OccurrenceErasure.lean:769`), natural-run
 detection (`Correctness/OccurrenceErasure.lean:1010`), and
 binary insertion (`Correctness/OccurrenceErasure.lean:1169`).

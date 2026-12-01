@@ -79,9 +79,9 @@ structure ReverseEqualResult (κ : Type u) (ν : Type v) where
 /-- Transcription of `REVERSE_LAST_NEQ`.  For `neq = 0` it returns the slice
 unchanged; otherwise it returns the result of `sortsliceReverse?` on the
 `neq + 1` entries ending just before index `base + n`.  The caller
-(`descendingScan?`) passes in `neq` the length of the trailing tie block, in which
-both adjacent comparison directions returned false; this helper neither checks
-nor proves that. -/
+(`descendingScan?`) passes in `neq` the number of adjacent ties (pairs for which both
+comparison directions returned false) at the end of the scanned prefix, so the `neq + 1`
+reversed entries are the trailing tie block; this helper neither checks nor proves that. -/
 def reverseLastEqual? (slice : SortSlice κ ν) (base : Int)
     (n neq : Nat) : Option (ReverseEqualResult κ ν) :=
   if neq = 0 then

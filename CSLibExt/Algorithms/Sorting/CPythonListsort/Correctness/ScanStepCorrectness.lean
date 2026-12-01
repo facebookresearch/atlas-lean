@@ -761,8 +761,8 @@ private theorem listSortScan_step_correct_of_provider
 /-- Step lemma: one nonterminal iteration of `listSortScan?`.  For a comparator
 `lt` that is a strict weak order (`BoolStrictWeakOrder lt`), a state satisfying
 the scan invariant `ListSortScanCorrectnessInvariant` at `lo`, `scanned` and
-`remaining`, and `0 < remaining`, there are `consumed` and `nextState` such that,
-for every fuel: `0 < consumed ≤ remaining`; the data are unchanged outside the
+`remaining`, and `0 < remaining`: for every fuel, there are `consumed` and
+`nextState` such that `0 < consumed ≤ remaining`; the data are unchanged outside the
 range of `scanned + consumed` cells starting at `basekeys`;
 `listSortScan? (fuel + 1) state lo remaining reverse inputSize` equals
 `listSortScan? fuel nextState (lo + consumed) (remaining - consumed) reverse

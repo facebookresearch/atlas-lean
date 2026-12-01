@@ -48,7 +48,7 @@ derivation is a proof-body fact, not an additional public theorem.
 - Under the strict weak order and sorted-run premises, the defensive
   post-second-gallop `nb = 0` branch is impossible:
   `mergeAt_secondTrimZero_false_of_sorted`
-  (`Correctness/MergeAtCorrectness.lean:873`).
+  (`Correctness/MergeAtCorrectness.lean:722`).
 - Concrete executions observably reach the successful early-left-exhaustion,
   nonempty `merge_lo`, and nonempty `merge_hi` preparation outcomes
   (`CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/MergeAtCorrectness.lean:132`,

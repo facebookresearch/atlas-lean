@@ -38,13 +38,13 @@ The public post now also exports event validity, directional-only
 classification, all-call physical boundedness from the incoming initializer
 bound, final-bound preservation, and a continuous merge-memory segment. Those
 fields are stated at
-`Assembly/MergeForceCollapseSafety.lean:720`,
-`Assembly/MergeForceCollapseSafety.lean:722`,
-`Assembly/MergeForceCollapseSafety.lean:724`,
-`Assembly/MergeForceCollapseSafety.lean:727`, and
-`Assembly/MergeForceCollapseSafety.lean:730`; the existing
+`Assembly/MergeForceCollapseSafety.lean:723`,
+`Assembly/MergeForceCollapseSafety.lean:725`,
+`Assembly/MergeForceCollapseSafety.lean:727`,
+`Assembly/MergeForceCollapseSafety.lean:730`, and
+`Assembly/MergeForceCollapseSafety.lean:733`; the existing
 `mergeForceCollapse_safe` theorem at
-`Assembly/MergeForceCollapseSafety.lean:757` produces them
+`Assembly/MergeForceCollapseSafety.lean:760` produces them
 without a new public premise. The reusable theorem that concatenates two
 continuous segments exactly at their shared state is
 `AccessTrace.mergeMemorySegment_compose` at

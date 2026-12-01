@@ -43,8 +43,9 @@ and the twelve original propositions are in
 - Reproduction fetched the two public source files at the immutable CPython pin,
   checked their SHA-256 hashes, and ran `verify_excerpts.py` offline using those
   bytes. Both generated Markdown files matched byte for byte.
-- `verify_citations.py` confirms that every `path:line` citation in this
-  development's Markdown resolves to an existing, non-blank line, and that
+- `verify_citations.py` confirms that every backticked single-line
+  `path.lean:N` citation in this development's Markdown resolves to an
+  existing, non-blank line (it does not check line ranges), and that
   the roadmap trust ledger cites each of the twelve regressions at its
   `def … : IO Unit :=` line. The integration kept the roadmap's `path:line`
   convention and updated citations where needed, including the eight-line

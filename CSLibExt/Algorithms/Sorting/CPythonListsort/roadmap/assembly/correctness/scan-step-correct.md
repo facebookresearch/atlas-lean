@@ -37,8 +37,8 @@ As proof-body evidence, the generic composition uses the local `count_run` and
 `binarysort` posts to obtain a sorted, occurrence-stable new run, invokes its
 abstract `foundCorrect` provider, and then performs the transcription's
 unconditional pending-stack push
-(`Correctness/ScanStepCorrectness.lean:170`, `:335`, `:715`,
-and `:721`). The public theorem instantiates that provider with
+(`Correctness/ScanStepCorrectness.lean:170`, `Correctness/ScanStepCorrectness.lean:335`, `Correctness/ScanStepCorrectness.lean:715`,
+and `Correctness/ScanStepCorrectness.lean:721`). The public theorem instantiates that provider with
 `foundNewRun_correct` at
 `Correctness/ScanStepCorrectness.lean:785`. Independently, the
 public `found_new_run` theorem preserves
@@ -46,7 +46,7 @@ pending-run correctness, the entry snapshot, comparator binding, and the
 consumed-prefix frame across every merge it takes
 (`Correctness/FoundNewRunCorrectness.lean:460`).  The semantic
 push itself is exported as `PendingRunsCorrect.pushPendingRun`
-(`Correctness/ScanStepSupport.lean:185`).
+(`Correctness/ScanStepSupport.lean:186`).
 
 The theorem quantifies the evaluator's `reverse` flag because one nonterminal
 iteration merely passes it to the recursive call.  Its semantic invariant is

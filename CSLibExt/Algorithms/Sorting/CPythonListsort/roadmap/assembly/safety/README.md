@@ -28,7 +28,7 @@ theorem proves its maximum is at most 61 and that
 `61 < MAX_MERGE_PENDING = 64`; no capacity guard or modeled debug assertion
 makes that result true by construction. The forced depth-64 push is
 theorem-pinned to record 65 at
-`Assembly/AccessTrace.lean:990`; the admitted top-level bound is
+`Assembly/AccessTrace.lean:1360`; the admitted top-level bound is
 theorem-pinned by `listsort_safe` at
 `Assembly/ListSortSafety.lean:31`.
 

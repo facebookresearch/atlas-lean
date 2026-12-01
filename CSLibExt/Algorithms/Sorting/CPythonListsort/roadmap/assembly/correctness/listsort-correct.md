@@ -77,7 +77,7 @@ retained singleton payload
 exact-output witnesses execute the duplicate-key input in forward and reverse
 mode and compare the full key/origin/payload output with literal expected
 lists.  Those two are asserting `IO Unit` runtime regressions in the test
-library at `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ListSortCorrectness.lean:158` and `:177`; neither
+library at `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ListSortCorrectness.lean:158` and `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ListSortCorrectness.lean:177`; neither
 is consumed by a theorem.
 
 ## Depends on

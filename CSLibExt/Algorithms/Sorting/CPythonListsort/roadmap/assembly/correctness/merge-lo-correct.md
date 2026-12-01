@@ -159,7 +159,7 @@ inhabiting the enclosing post is `mergeAt_correct` at
   a continuation that always fails, while the strict-order correctness proof
   excludes that outcome through the strict gallop bound
   (`CSLibExtTest/Algorithms/Sorting/CPythonListsort/Transcription/MergeLo.lean:135` and
-  `Correctness/MergeLoInvariant.lean:2094`).
+  `Correctness/MergeLoInvariant.lean:2002`).
 - The concrete fixture's declared temporary allocation satisfies
   `TempStorageInv`
   (`CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/MergeLoCorrectness.lean:56`).

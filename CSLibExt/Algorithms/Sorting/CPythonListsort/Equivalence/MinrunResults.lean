@@ -433,7 +433,8 @@ theorem minrunNextN_eq_spec_of_state_invariants (calls : Nat) (state : MinrunSta
         norm_num at hpowLe hlistMax ⊢
         omega
       have hstep :=
-        minrunNext_eq_spec_of_exponent_lt_32_of_noOverflow state hexponent hmask hnoOverflow
+        minrunNext_eq_spec_of_exponent_lt_32_of_mask_eq_of_noOverflow state hexponent hmask
+          hnoOverflow
       let next := minrunNext state
       let specified := minrunNextSpec state.listlen.toNat state.mr_current.toNat
         state.mr_e.toNat

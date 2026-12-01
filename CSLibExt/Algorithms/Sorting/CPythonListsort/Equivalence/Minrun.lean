@@ -199,7 +199,7 @@ For a minrun state whose exponent `mr_e` is below `32`, whose `mr_mask` equals
 returns the quotient and stores the remainder given by `minrunNextSpec` on
 `listlen`, `mr_current` and `mr_e`, and its assertion passes.
 -/
-theorem minrunNext_eq_spec_of_exponent_lt_32_of_noOverflow (state : MinrunState)
+theorem minrunNext_eq_spec_of_exponent_lt_32_of_mask_eq_of_noOverflow (state : MinrunState)
     (hexponent : state.mr_e.toNat < 32)
     (hmask : state.mr_mask = ((1 : PySSize) <<< state.mr_e.toNat) - 1)
     (hnoOverflow : state.mr_current.toNat + state.listlen.toNat < 2 ^ 63) :

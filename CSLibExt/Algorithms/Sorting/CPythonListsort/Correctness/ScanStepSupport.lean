@@ -161,7 +161,8 @@ theorem preserve_countRun
   exact snapshot.preserve_local post.frame hstop post.entryPermutation
 
 /-- Lift the whole-entry permutation and frame exported by `binarysort` to
-the persistent whole-input snapshot. -/
+the persistent whole-input snapshot, for a `binarysort` range inside the slice
+(`base + n ≤ before.entries.size`). -/
 theorem preserve_binarysort
     {lt : BoolComparator alpha} {source : SortSlice alpha nu}
     {canonical : List (Occurrence alpha)}

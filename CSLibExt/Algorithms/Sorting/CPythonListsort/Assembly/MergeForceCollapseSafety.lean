@@ -696,7 +696,10 @@ private theorem mergeForceCollapseLoopTraced_safe
             pendingLayout := hlayout
             singleton := ⟨run, hruns⟩ }
 
-/-- Full public postcondition for a source-admitted final collapse. -/
+/-- Full public postcondition of the final collapse (`merge_force_collapse`).
+`mergeForceCollapse_safe` proves it for a nonempty pending stack satisfying `PendingLayout`, with
+`state.listlen.toNat ≤ PY_LIST_MAX`, `TempStorageInv`, live temporary storage and every main-data
+entry matching the values mode. -/
 structure MergeForceCollapseSafetyPost
     (pre : MergeState κ ν) (scanned : Nat)
     (result : MergeForceCollapseResult κ ν) : Prop where

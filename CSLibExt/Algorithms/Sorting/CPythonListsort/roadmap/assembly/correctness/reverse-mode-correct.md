@@ -41,7 +41,7 @@ facts are proof-body evidence, not additional fields of the public post.
 
 There are two deliberately different views of the keyed final reversal.  The
 physical C-facing trace selects only the `.values` phase in keyed mode
-(`Assembly/ListSortTrace.lean:128`), matching the
+(`Assembly/ListSortTrace.lean:108`), matching the
 `reverse_slice(saved_ob_item, ...)` call.  Separately, the functional theorem
 reasons directly about the paired-snapshot `finishListSort?` model.  The
 phase selection is defined by `finalReversePhase`
@@ -50,7 +50,7 @@ evidence).  The structural erasure theorems are separate fidelity certificates
 connecting that model to the phase-specific trace; they are not logical
 premises of `reverseMode_correct`
 (`Assembly/ListSortSupport.lean:411` and
-`Assembly/ListSortTrace.lean:361`).  Thus the semantic proof
+`Assembly/ListSortTrace.lean:532`).  Thus the semantic proof
 does not pretend that the C performs a second keyed two-phase reversal.  The
 phase trace still returns a paired-snapshot semantic update rather than a
 literal intermediate separate-array C store; that declared abstraction

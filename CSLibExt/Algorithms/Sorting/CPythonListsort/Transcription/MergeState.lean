@@ -68,14 +68,13 @@ region at two potentially overlapping ranges. -/
 def MergeMemcpyBackings.Distinct (backings : MergeMemcpyBackings) : Prop :=
   backings.destination ≠ backings.source
 
-/-- Temporary merge storage. The outer `Option` represents an allocated slot
-whose C contents have not yet been initialized; an entry's own optional value
-represents the independent `a.values == NULL` choice. The raw structure admits
-arbitrary field combinations.  `TempStorageInv` in the adjacent support module
-states representation conditions on cells, backing, mode and `alloced` that
-reachable states are meant to satisfy (`mergeInitTemp_inv` proves them for the
-storage built by `merge_init`); it does not characterize the reachable
-states. -/
+/-- Temporary merge storage. The outer `Option` represents an allocated slot whose C contents have
+not yet been initialized; an entry's own optional value represents the independent
+`a.values == NULL` choice. The raw structure admits arbitrary field combinations. `TempStorageInv`
+in the adjacent support module states representation conditions on cells, backing, mode and
+`alloced` that reachable states are meant to satisfy (`mergeInitTemp_inv` proves them for the
+storage built by `merge_init` when `listSize.toNat ≤ PY_LIST_MAX`); it does not characterize the
+reachable states. -/
 structure TempStorage (κ : Type u) (ν : Type v) where
   cells : Array (Option (SortSliceEntry κ ν))
   backing : TempBacking

@@ -22,8 +22,8 @@ Then the actual traced `binarysort` execution returns a result with its
 on `[base, base + n)`, a whole-entry permutation of that range, and both the
 shared `EqualOutsideRange` frame and pointwise before/after frame facts.  This
 statement and proof are machine-checked at
-`Correctness/BinarysortCorrectness.lean:1245`; its exported post
-is defined at `Correctness/BinarysortCorrectness.lean:1223`.
+`Correctness/BinarysortCorrectness.lean:1214`; its exported post
+is defined at `Correctness/BinarysortCorrectness.lean:1188`.
 
 The whole-range stability premise is intentional. Binary insertion preserves
 the relative order already present among comparator-equivalent occurrences,

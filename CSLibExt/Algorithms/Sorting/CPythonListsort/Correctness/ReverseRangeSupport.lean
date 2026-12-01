@@ -62,8 +62,8 @@ theorem sortSliceRangeKeys_reverseRange_self
   rw [sortSliceRangeEntries_reverseRange_self slice start count hstop]
   simp
 
-/-- Reversing a valid range is framed by the shared
-`SortSlice.EqualOutsideRange` predicate. -/
+/-- For a range `[start, start + count)` inside the slice (`start + count ≤ slice.entries.size`),
+reversing it is framed by the shared `SortSlice.EqualOutsideRange` predicate. -/
 theorem equalOutsideRange_reverseRange
     (slice : SortSlice κ ν) (start count : Nat)
     (hstop : start + count ≤ slice.entries.size) :

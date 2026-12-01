@@ -355,7 +355,7 @@ theorem mergeLoRightEntries_length
 /-- Pointwise signed read of the immutable left snapshot: given the `merge_at` call-site
 geometry (`MergeAtSafetyGeometry pre scanned i call`) and `offset < call.na`, entry
 `offset` of the left snapshot is the read of `call.state.data` at `call.ssa + offset`. -/
-theorem mergeLoLeftEntries_getElem?_eq_read_of_geometry
+theorem mergeLoLeftEntries_getElem?_eq_read_of_geometry_of_lt
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
     (hgeometry : MergeAtSafetyGeometry pre scanned i call)
@@ -390,7 +390,7 @@ theorem mergeLoLeftEntries_getElem?_eq_read_of_geometry
 /-- Pointwise signed read of the immutable right snapshot: given the `merge_at` call-site
 geometry (`MergeAtSafetyGeometry pre scanned i call`) and `offset < call.nb`, entry
 `offset` of the right snapshot is the read of `call.state.data` at `call.ssb + offset`. -/
-theorem mergeLoRightEntries_getElem?_eq_read_of_geometry
+theorem mergeLoRightEntries_getElem?_eq_read_of_geometry_of_lt
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
     (hgeometry : MergeAtSafetyGeometry pre scanned i call)
@@ -498,14 +498,14 @@ theorem mergeLo_forwardFillBlock
   · exact hcurrentFrame.trans
       (hstepFrame.widen (by omega) (by omega))
 
-/-- Step lemma shared by ordinary cells and both gallop blocks: the semantic machine
-invariant passes from `machine` to `next`. Besides the invariant for `machine`, it assumes
-for `next`: the safety invariant, the comparator binding, `next.na ≤ call.na`,
-`next.nb ≤ call.nb`, `0 < next.na`, and exact descriptions of the two new active
-suffixes; that `next` emits exactly `count` more entries; that the `count`-entry block
-written at the old destination has length `count` and equals `block`, with `next.state.data`
-unchanged outside it; the stable-merge peel equation (the old remaining merge is
-`block ++` the new one); and the last-entry strictness for `next` while `next.nb > 0`. -/
+/-- Step lemma shared by ordinary cells and both gallop blocks: the semantic machine invariant
+passes from `machine` to `next`. Besides the invariant for `machine`, it assumes for `next`: the
+safety invariant, the comparator binding, `next.na ≤ call.na`, `next.nb ≤ call.nb`, `0 < next.na`,
+and exact descriptions of the two new active suffixes; that `next` emits exactly `count` more
+entries; that `block` has length `count` and is the `count`-entry range of `next.state.data` at
+`call.ssa.toNat + mergeLoEmittedCount call machine`, with `next.state.data` unchanged outside it;
+the stable-merge peel equation (the old remaining merge is `block ++` the new one); and the
+last-entry strictness for `next` while `next.nb > 0`. -/
 theorem MergeLoSemanticMachineInvariant.advance
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -1323,7 +1323,7 @@ theorem mergeLoSemantic_initialMachine
       have hcopied := mergeLoMemcpyDataToTemp_read_range_of_eq_some
         .initialDataToTemp hdirection call.na (mergeLoAllocated call).state copied
           0 call.ssa hcopy offset hoffset
-      have hsource := mergeLoLeftEntries_getElem?_eq_read_of_geometry stage.geometry
+      have hsource := mergeLoLeftEntries_getElem?_eq_read_of_geometry_of_lt stage.geometry
         offset hoffset
       rw [hdataAllocated] at hcopied
       simpa only [Nat.zero_add] using hcopied.trans hsource.symm
@@ -1334,7 +1334,7 @@ theorem mergeLoSemantic_initialMachine
     · intro offset hoffset
       rw [hdataCopied]
       simpa only [Nat.zero_add] using
-        (mergeLoRightEntries_getElem?_eq_read_of_geometry stage.geometry offset hoffset).symm
+        (mergeLoRightEntries_getElem?_eq_read_of_geometry_of_lt stage.geometry offset hoffset).symm
   have hlastStrict : call.nb > 0 →
       ∃ lastLeft lastRight,
         mergeLoTempRead? copied.a (call.na - 1) = some lastLeft ∧
@@ -1349,7 +1349,7 @@ theorem mergeLoSemantic_initialMachine
       have hread' : mergeLoTempRead? copied.a (call.na - 1) =
           (mergeLoLeftEntries call)[call.na - 1]? := by
         simpa only [Nat.zero_add] using hread
-      have hsnapshot := mergeLoLeftEntries_getElem?_eq_read_of_geometry stage.geometry
+      have hsnapshot := mergeLoLeftEntries_getElem?_eq_read_of_geometry_of_lt stage.geometry
         (call.na - 1) (Nat.sub_lt hsemantic.leftNonempty (by omega))
       exact hread'.trans (hsnapshot.trans hleftLast)
     · have hread := hmainActive.2 (call.nb - 1) (by omega)
@@ -1357,7 +1357,7 @@ theorem mergeLoSemantic_initialMachine
           (call.ssb + Int.ofNat (call.nb - 1)) =
             (mergeLoRightEntries call)[call.nb - 1]? := by
         simpa only [Nat.zero_add] using hread
-      have hsnapshot := mergeLoRightEntries_getElem?_eq_read_of_geometry stage.geometry
+      have hsnapshot := mergeLoRightEntries_getElem?_eq_read_of_geometry_of_lt stage.geometry
         (call.nb - 1) (Nat.sub_lt hsemantic.rightNonempty (by omega))
       exact hread'.trans (hsnapshot.trans hrightLast)
   refine
@@ -1408,7 +1408,7 @@ theorem mergeLoSemantic_afterForcedB
     have hread' : mergeLoTempRead? initial.state.a initial.aPos =
         (mergeLoLeftEntries call)[0]? := by
       simpa [initial, mergeLoInitialMachine] using hread
-    have hsnapshot := mergeLoLeftEntries_getElem?_eq_read_of_geometry stage.geometry 0
+    have hsnapshot := mergeLoLeftEntries_getElem?_eq_read_of_geometry_of_lt stage.geometry 0
       hsemantic.leftNonempty
     have hfirstLeft' : call.state.data.read?
         (call.ssa + Int.ofNat 0) = some firstLeft := by
@@ -1420,7 +1420,7 @@ theorem mergeLoSemantic_afterForcedB
     have hread' : initial.state.data.read? initial.bPos =
         (mergeLoRightEntries call)[0]? := by
       simpa [initial, mergeLoInitialMachine] using hread
-    have hsnapshot := mergeLoRightEntries_getElem?_eq_read_of_geometry stage.geometry 0
+    have hsnapshot := mergeLoRightEntries_getElem?_eq_read_of_geometry_of_lt stage.geometry 0
       hsemantic.rightNonempty
     have hfirstRight' : call.state.data.read?
         (call.ssb + Int.ofNat 0) = some firstRight := by

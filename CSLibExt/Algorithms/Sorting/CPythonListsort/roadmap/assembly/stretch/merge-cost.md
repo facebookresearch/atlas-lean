@@ -23,14 +23,14 @@ erasure and legacy-trace projection theorems at
 `Assembly/AccessTrace.lean:1286-1339`.  A successful
 `merge_at` exports exactly one event for the selected pre-trim adjacent runs in
 the `MergeAtSafetyPost.logicalMerge` field at
-`Assembly/MergeAtSafety.lean:1683-1686`; `mergeAt_safe` proves
+`Assembly/MergeAtSafety.lean:1706`; `mergeAt_safe` proves
 that postcondition at `Assembly/MergeAtSafety.lean:2186`.  The kernel-checked
 early-trim regression at `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Assembly/MergeAtSafety.lean:60`
 records that logical event while recording no directional memory event.
 
 Empty and singleton executions are pinned against the actual evaluator by
 `listSortTraced_policy_empty` and `listSortTraced_policy_singleton` at
-`Assembly/ListSortPolicyEndpoints.lean:66` and `:113`; both
+`Assembly/ListSortPolicyEndpoints.lean:66` and `Assembly/ListSortPolicyEndpoints.lean:113`; both
 raw traces are empty, while top-level normalization supplies the singleton
 leaf `[1]` and both costs are zero.
 
@@ -44,7 +44,7 @@ lengths, base, and selected stack index.  The top-level theorem
 `Assembly/ListSortPolicyBridge.lean:140` proves the split at the
 exact `merge_force_collapse` call boundary; the exported `traceSplit` and
 `reachedCollapse` fields are visible at
-`Assembly/ListSortCostBound.lean:56-53`.  Thus each merge is
+`Assembly/ListSortCostBound.lean:56` and `Assembly/ListSortCostBound.lean:59`.  Thus each merge is
 classified by its position as a scan (`found_new_run`) event or a
 final-collapse event; the raw event does not carry an independently supplied
 origin tag that could disagree with the composed evaluator.

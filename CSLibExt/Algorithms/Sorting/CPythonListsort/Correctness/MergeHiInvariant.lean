@@ -142,8 +142,9 @@ user comparator `lt`.  It bundles the safety invariant `MergeHiCursorInvariant`,
 cursor's base and comparator (`occurrenceComparator lt`), count bounds with a positive
 right count, the active left range and temporary right prefix as prefixes of the
 immutable post-trimming runs, the target split, the frame outside the merged range,
-and the low sentinel.  This structure assumes no comparator law; the lemmas that
-establish or preserve it carry the strict-weak-order and semantic preconditions.
+and the low sentinel.  This structure assumes no comparator law;
+`MergeHiPrepared.semanticInitial` establishes it for a strict weak order `lt`, comparator
+`occurrenceComparator lt` and `MergeHiSemanticPre lt call`.
 
 `remainingTarget` and `filledTarget` are the two halves of the immutable target
 at the current count boundary.  `lowSentinel` is deliberately about the first

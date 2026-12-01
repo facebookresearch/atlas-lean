@@ -44,7 +44,7 @@ fields exported by the local `binarysort` and `count_run` correctness posts.
   changes one payload and proves that the invariant rejects the result
   (`CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/EntrySnapshotPermutation.lean:26`).
 
-These are theorem/regression citations; the declaration at line 21 is only
+These are theorem/regression citations; the declaration at `Correctness/EntrySnapshotPermutation.lean:32` is only
 the invariant definition.
 
 ## Depends on

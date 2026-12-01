@@ -788,9 +788,13 @@ private theorem traceResult_map_result_of_eq_some
   rw [hresult]
   rfl
 
-/-- Every successful source-admitted execution of the actual
-`foundNewRunLoopTraced?` contributes an accepted merge-only replay segment.
-The terminal top-power write changes no represented span. -/
+/-- A successful execution (return code `0`, no fuel exhaustion) of the actual
+`foundNewRunLoopTraced?`, from a state whose pending stack matches `forest`, with
+`state.listlen.toNat ≤ PY_LIST_MAX`, `PendingLayout`, `PoweredPrefix`, the found-power forest
+invariant, a positive `newRun` at `state.basekeys + scanned` that fits, `TempStorageInv`, live
+temporary storage and the values mode, emits policy events that replay from `forest` to some
+`nextForest` matching the result's stack, and pushing `newRun` keeps the scan power-forest
+invariant. The terminal top-power write changes no represented span. -/
 private theorem foundNewRunLoop_policyReplay
     (input : RunSpan) (forest : List SpannedMergeTree)
     (fuel : Nat) (state : MergeState κ ν) (scanned power : Nat)
@@ -1636,9 +1640,10 @@ theorem mergeForceCollapse_policyReplay
       hsafety.resultEq) hsafety.returnCode hsafety.resultFuel hmax hlayout hInv
       hLive hMode
 
-/-- A successful source-admitted final collapse emits only logical merge
-events.  In particular it never fabricates a formed-run observation; all
-formed events belong to the scan prefix before this call boundary. -/
+/-- A successful final collapse (return code `0`, no fuel exhaustion) from a state with
+`state.listlen.toNat ≤ PY_LIST_MAX`, `PendingLayout`, `TempStorageInv`, live temporary storage and
+the values mode emits only logical merge events. In particular it never fabricates a formed-run
+observation; all formed events belong to the scan prefix before this call boundary. -/
 private theorem mergeForceCollapseLoop_formedLengths_eq_nil
     (fuel : Nat) (state : MergeState κ ν) (scanned : Nat)
     (result : MergeForceCollapseResult κ ν)

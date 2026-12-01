@@ -455,8 +455,8 @@ main-data entry matches the values mode `state.a.hasValues`.
 
 Conclusion: some `result` satisfies `FoundNewRunCorrectnessPost`: the safety post
 `FoundNewRunSafetyPost`, `PendingRunsCorrect` for the same `scanned`, the snapshot
-permutation, the unchanged comparator, and main data equal to the input outside the
-range of `scanned` entries at `state.basekeys`. -/
+permutation, the unchanged comparator, and `result.state.data` equal to `state.data` outside
+the `scanned` entries at `state.basekeys`. -/
 theorem foundNewRun_correct
     {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
     (input : Array α) (source : SortSlice α ν)

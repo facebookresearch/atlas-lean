@@ -1313,8 +1313,9 @@ the main array; both run lengths at most `PY_LIST_MAX`; `tempTotal` within the t
 which match the values mode; `TempStorageInv`; live temporary storage; the main-array values mode;
 and the stable and storage frames. It is a predicate, not a claim about every machine:
 `mergeLo_prepareInitial` establishes it for the initial machine of a call meeting the `mergeLo_safe`
-preconditions (size at most `PY_LIST_MAX`, `TempStorageInv`, live storage, values mode), and the
-step lemmas preserve it. -/
+preconditions (`PendingLayout pre scanned`, size at most `PY_LIST_MAX`,
+`prepareMergeAt? pre i = some (.mergeLo call)`, `TempStorageInv`, live storage, values mode), and
+the step lemmas preserve it. -/
 structure MergeLoMachineInvariant (origin : MergeState κ ν)
     (tempTotal : Nat) (endIndex : Int) (machine : MergeLoMachine κ ν) : Prop where
   destNonnegative : 0 ≤ machine.dest

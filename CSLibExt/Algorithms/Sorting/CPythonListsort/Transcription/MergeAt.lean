@@ -134,13 +134,12 @@ structure MergeAtCall (κ : Type u) (ν : Type v) where
   trimA : GallopResult
   trimB : GallopResult
 
-/-- The continuation selected by `prepareMergeAt?` after it has updated the
-pending stack.  `finished` carries the `merge_at` result when preparation ends
-during trimming (a trimming gallop exhausts its fuel, or a trimmed run is
-empty); only `mergeLo` and `mergeHi` follow both trimming gallops, and they
-carry the merge request.  Keeping the two merge continuations explicit makes
-the exact state and request at the subsequent `merge_getmem` call available to
-assembly proofs. -/
+/-- The continuation selected by `prepareMergeAt?` after it has updated the pending stack.
+`finished` carries the `merge_at` result when preparation ends during trimming (a trimming gallop
+exhausts its fuel, or a trimmed run is empty); `mergeLo` and `mergeHi` are returned only when both
+trimming gallops succeed without exhausting fuel and leave both runs nonempty, and they carry the
+merge request. Keeping the two merge continuations explicit makes the exact state and request at the
+subsequent `merge_getmem` call available to assembly proofs. -/
 inductive MergeAtPreparation (κ : Type u) (ν : Type v) where
   | finished (result : MergeAtResult κ ν)
   | mergeLo (call : MergeAtCall κ ν)

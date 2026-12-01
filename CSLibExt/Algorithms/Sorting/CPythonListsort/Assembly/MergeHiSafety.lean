@@ -1828,7 +1828,8 @@ end MergeHiStorageFrame
 /-- Invariant that the safety proof maintains for a right-to-left merge cursor, relative to the
 call's `origin` state and temporary request `request`.  It requires a nonnegative `basea`; the
 three cursor equations; the merged main range within `data`; `na, nb ≤ PY_LIST_MAX`; `nb` within
-the temporary capacity, with temporary cells `[0, nb)` in values mode; `TempStorageInv` and live
+the temporary capacity, with every temporary cell in `[0, nb)` initialized and matching the
+values flag (`TempRangeValuesMode`); `TempStorageInv` and live
 temporary storage; `request ≤ alloced`; the values-mode invariant on `data`; and the stable and
 storage frames from `origin`.  The three equalities are the subtraction-sensitive core: they
 retain the legal `-1` sentinels rather than coercing backward cursors through `Nat`. -/

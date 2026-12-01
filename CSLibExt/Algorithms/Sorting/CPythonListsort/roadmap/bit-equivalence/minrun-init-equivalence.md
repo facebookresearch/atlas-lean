@@ -14,7 +14,7 @@ recurrence. The unconditional bridge exports the stored exponent, zero
 residual, and bounded-loop status as `minrunInit_exponent_eq_spec_of_nonnegative`
 (`Equivalence/Minrun.lean:118`). The exact-mask theorem
 `minrunInit_eq_spec_of_nonnegative_of_exponent_lt_32` additionally assumes that the selected exponent is below
-32 (`Equivalence/Minrun.lean:160`); under that premise the
+32 (`Equivalence/Minrun.lean:139`); under that premise the
 selected 32-bit transcription mask equals the mathematical low-bit mask.
 
 No exact-mask conclusion is claimed over the full admitted input domain. The

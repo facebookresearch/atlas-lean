@@ -14,8 +14,8 @@ separate propositions which make those observations meaningful.
 
 `MergeMemorySnapshot.StorageInv`, `Live`, `ValuesMode`, `ActiveCore`, and
 `PhysicalBound` are defined at
-`Assembly/MergeMemoryLifecycle.lean:44`, `:55`, `:61`, `:69`,
-and `:75`.  `ActiveCore` contains the snapshot form of `TempStorageInv`, live
+`Assembly/MergeMemoryLifecycle.lean:44`, `Assembly/MergeMemoryLifecycle.lean:55`, `Assembly/MergeMemoryLifecycle.lean:61`, `Assembly/MergeMemoryLifecycle.lean:69`,
+and `Assembly/MergeMemoryLifecycle.lean:75`.  `ActiveCore` contains the snapshot form of `TempStorageInv`, live
 backing, exact logical capacity, and the concrete keyed/unkeyed values mode;
 the selected-platform physical ceiling remains a separate reachability fact.
 
@@ -34,19 +34,20 @@ The headline `MergeMemoryCallEvent.Valid` structure is stated at
 
 The literal lo and hi call records satisfy this complete structure by
 `mergeLoMemoryCallEvent_valid` and `mergeHiMemoryCallEvent_valid` at
-`Assembly/MergeMemoryLifecycle.lean:549` and `:628`.
+`Assembly/MergeMemoryLifecycle.lean:549` and `Assembly/MergeMemoryLifecycle.lean:643`.
 `MergeMemoryCallEvent.Bounded` at
 `Assembly/MergeMemoryLifecycle.lean:732` separately covers the
 incoming, post-allocation, post-merge, and optional intermediate-free physical
-snapshots; the reviewed directional posts establish it at lines 777 and 794.
+snapshots; the directional safety posts establish it at
+`Assembly/MergeMemoryLifecycle.lean:805` and `Assembly/MergeMemoryLifecycle.lean:824`.
 
 The same support layer defines the exact continuity predicates consumed by
-the callers: `MergeMemoryCallChain` at line 867,
-`AccessTrace.MergeMemorySegment` at line 934, and
-`AccessTrace.MergeMemoryTail` at line 943.  In particular, an empty segment
+the callers: `MergeMemoryCallChain` at `Assembly/MergeMemoryLifecycle.lean:900`,
+`AccessTrace.MergeMemorySegment` at `Assembly/MergeMemoryLifecycle.lean:967`, and
+`AccessTrace.MergeMemoryTail` at `Assembly/MergeMemoryLifecycle.lean:976`.  In particular, an empty segment
 can connect only equal snapshots, and every nonempty segment equates each
 call's `before` snapshot with the preceding concrete endpoint.  The theorem
-`MergeMemoryCallChain.rejects_two_call_gap` at line 905 rejects a fabricated
+`MergeMemoryCallChain.rejects_two_call_gap` at `Assembly/MergeMemoryLifecycle.lean:938` rejects a fabricated
 two-call history with a mismatched boundary.
 
 This upstream support node also owns the shape predicate

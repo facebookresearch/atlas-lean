@@ -11,7 +11,7 @@ lean: CPythonListsort.eraseOccurrenceMergeHi
 The forward and backward merge machines commute exactly with structural
 occurrence erasure.  Their public result maps retain return codes and fuel
 flags while erasing every occurrence-bearing state component
-(`Correctness/OccurrenceErasureMerges.lean:249` and `:1197`;
+(`Correctness/OccurrenceErasureMerges.lean:249` and `Correctness/OccurrenceErasureMerges.lean:1197`;
 definitions).
 
 For a state whose stored comparator is `occurrenceComparator lt`, the public

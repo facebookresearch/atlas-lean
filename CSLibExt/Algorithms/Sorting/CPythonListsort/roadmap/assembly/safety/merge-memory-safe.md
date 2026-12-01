@@ -36,9 +36,9 @@ The public conclusion is the existential
 `ListSortMergeMemorySafetyPost`, defined at
 `Assembly/MergeMemorySafety.lean:115`. It pins, on the real
 `listSortTraced?` execution, successful result and return code
-(`Assembly/MergeMemorySafety.lean:119` and `:117`), no result or
+(`Assembly/MergeMemorySafety.lean:119` and `Assembly/MergeMemorySafety.lean:121`), no result or
 trace fuel exhaustion (`Assembly/MergeMemorySafety.lean:123`
-and `:121`), exact erasure to
+and `Assembly/MergeMemorySafety.lean:125`), exact erasure to
 `listSort?` (`Assembly/MergeMemorySafety.lean:127`), ordinary
 access bounds (`Assembly/MergeMemorySafety.lean:132`), no
 released temporary-payload access
@@ -85,14 +85,14 @@ ceiling through the bounded projections at
 The storage frame consumed on each directional path is anchored to the exact
 machine state returned by that call's named `merge_getmem`: the lo and hi
 `allocationPost`/`postGetmemStorageFrame` fields are stated at
-`Assembly/MergeLoSafety.lean:3389` and
-`Assembly/MergeLoSafety.lean:3393`, and
-`Assembly/MergeHiSafety.lean:3902` and
-`Assembly/MergeHiSafety.lean:3906`. The downstream
+`Assembly/MergeLoSafety.lean:3390` and
+`Assembly/MergeLoSafety.lean:3394`, and
+`Assembly/MergeHiSafety.lean:3903` and
+`Assembly/MergeHiSafety.lean:3907`. The downstream
 semantic machine invariants refer to those same `mergeLoAllocated` and
 `mergeHiAllocated` states definitionally at
 `Correctness/MergeLoInvariant.lean:167` and
-`Correctness/MergeHiInvariant.lean:158`; they do not silently
+`Correctness/MergeHiInvariant.lean:159`; they do not silently
 rebase the correctness machine on the pre-allocation state.
 
 Consequently the theorem covers the physical bound at all three levels: the

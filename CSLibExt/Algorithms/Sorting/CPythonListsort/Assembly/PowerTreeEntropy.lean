@@ -287,7 +287,7 @@ theorem PowerMergePlanValid.mergeCost_le_entropy_add_two
     (plan.mergeCost : Real) ≤
       (listLength.toNat : Real) * hvalid.runProfile.entropy +
         2 * (listLength.toNat : Real) := by
-  apply plan.mergeCost_le_entropy_add_two_of_depth_le hvalid.runProfile rfl
+  apply plan.mergeCost_le_entropy_add_two_of_runLengths_eq_of_depth_le hvalid.runProfile rfl
   cases plan with
   | empty => simp [MergePlan.leavesWithDepth]
   | tree root =>
@@ -304,7 +304,7 @@ theorem PowerMergePlanValid.mergeCost_le_entropy_add_two_of_profile
     (plan.mergeCost : Real) ≤
       (listLength.toNat : Real) * profile.entropy +
         2 * (listLength.toNat : Real) := by
-  apply plan.mergeCost_le_entropy_add_two_of_depth_le profile hlengths
+  apply plan.mergeCost_le_entropy_add_two_of_runLengths_eq_of_depth_le profile hlengths
   cases plan with
   | empty => simp [MergePlan.leavesWithDepth]
   | tree root =>

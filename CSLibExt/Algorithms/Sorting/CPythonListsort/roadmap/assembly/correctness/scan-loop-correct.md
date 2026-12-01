@@ -41,7 +41,7 @@ The proof-body composition invokes the public step theorem at
 `Correctness/ScanLoopCorrectness.lean:310`, derives the recursive
 fuel bound from the step's positive consumption, and invokes the actual final
 collapse theorem at
-`Correctness/ScanLoopCorrectness.lean:234`.  Result existence is
+`Correctness/ScanLoopCorrectness.lean:237`.  Result existence is
 tied to the synchronized traced evaluator through `listSortScanTraced_safe` at
 `Correctness/ScanLoopCorrectness.lean:251`; this is proof-body
 evidence, while the public raw result equation is theorem-pinned by the main

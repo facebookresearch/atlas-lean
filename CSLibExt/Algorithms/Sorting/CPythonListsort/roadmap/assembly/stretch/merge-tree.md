@@ -29,7 +29,7 @@ fuel, storage, and loop invariants is `listSortTraced_policyBridge_active` at
 The final-collapse comparison is intentionally an inequality, not tree
 equality.  `CPythonForceCollapseCost.le_topPairCompletionCost` is proved at
 `Assembly/MergeTreeCost.lean:281`; the strict third-last
-rotation is isolated at `:221`.  The compiler-checked real 256-element
+rotation is isolated at `Assembly/MergeTreeCost.lean:221`.  The compiler-checked real 256-element
 regression at `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Assembly/PowerSortCostRegression.lean:125`
 pins formed lengths `[32,33,83,36,32,32,8]`, scan cost 213, CPython's
 completion sequence `[40,68,108,256]` and total 685, and the canonical
