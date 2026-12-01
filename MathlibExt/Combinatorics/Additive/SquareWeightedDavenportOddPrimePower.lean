@@ -181,11 +181,33 @@ private theorem unitSquareSubseq_of_five_mod_primeSquare {p k : ℕ} [hp : Fact 
     choose u hu h using hfactor
     exact transfer e p u hu h
 
--- Keep the shared representative definition in the wanted module. This notation expands to
--- its defining expression and introduces no duplicate declaration.
-local notation "zmodWeightReps" => (fun {n : ℕ} (A : Set (ZMod n)) =>
-  @Finset.filter ℕ (fun a => (a : ZMod n) ∈ A)
-    (fun _ => Classical.propDecidable _) (Finset.range n))
+@[expose] public section
+
+/-- **Representatives of a set of residues.** Let $n$ be a natural number and $A$ a subset of
+$\mathbb{Z}_n$. The representatives of $A$ form the finite set of natural numbers $a$ with
+$0 \le a < n$ whose residue modulo $n$ lies in $A$.
+
+A natural number $a$ acts on $\mathbb{Z}_n$ by $x \mapsto a x$. For $n \ge 1$ every residue has
+exactly one representative below $n$, so the weighted Davenport constant of $\mathbb{Z}_n$ with
+the representatives of $A$ as weights is the paper's $D_A$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Introduction. -/
+public noncomputable def zmodWeightReps {n : ℕ} (A : Set (ZMod n)) : Finset ℕ :=
+  open Classical in (Finset.range n).filter fun a => (a : ZMod n) ∈ A
+
+/-- **Membership in the weight representatives.** Let $A \subseteq \mathbb{Z}/n\mathbb{Z}$.
+A natural number $a$ lies in the set of weight representatives of $A$ if and only if $a < n$ and
+the residue of $a$ modulo $n$ lies in $A$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Introduction. -/
+public theorem mem_zmodWeightReps {n : ℕ} {A : Set (ZMod n)} {a : ℕ} :
+    a ∈ zmodWeightReps A ↔ a < n ∧ (a : ZMod n) ∈ A := by
+  classical
+  simp [zmodWeightReps]
+
+end
 
 /-- **The square-weighted Davenport constant of an even power of an odd prime is at most five.**
 Let $p$ be an odd prime, let $r$ be a nonzero even natural number, let $S(p^r)$ be the set of
@@ -217,8 +239,8 @@ public theorem weightedDavenport_squareSet_oddPrimePower_le_five (p r : ℕ)
     hp.two_le hr0 hrEven T hT
   let b (i : Fin s.length) : ℕ := if hi : i ∈ J then (w (e.symm ⟨i, hi⟩)).val else 0
   refine hfree J hJ b (fun i hi => ?_) ?_
-  · exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by simpa [b, hi] using
-      (w (e.symm ⟨i, hi⟩)).val_lt), by simpa [b, hi] using hw (e.symm ⟨i, hi⟩)⟩
+  · exact mem_zmodWeightReps.mpr ⟨by simpa [b, hi] using (w (e.symm ⟨i, hi⟩)).val_lt,
+      by simpa [b, hi] using hw (e.symm ⟨i, hi⟩)⟩
   · rw [← Finset.sum_attach]
     change (∑ i : J, b i.val • s.get i.val) = 0
     rw [← e.sum_comp (fun i : J => b i.val • s.get i.val)]
