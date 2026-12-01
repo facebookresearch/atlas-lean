@@ -15,14 +15,17 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.DerivedTensorSourceAsso
 public import MathlibExt.AlgebraicTopology.ModelCategory.DerivedTensorSourceUnit
 
 /-!
-# Original computation maps for the full chosen derived tensor coherence
+# Computation maps for the chosen derived monoidal tensor
 
-The original Q counits compare both actual nested derived tensor words with
-the corresponding ordinary tensor words on cofibrant endpoints. All three
-variable naturalities and the associator computation use those same maps.
-The unit computations retain the actual Q-unit counit and original unitors.
+Supplied replacement `Data`, `TensorCriteria` and the canonical weak projection `π` give
+ordinary comparison maps at arbitrary original inputs. These maps are isomorphisms when the
+original inputs are cofibrant; the Q-images are already cofibrant by the supplied data.
 
-Source: Hovey, *Model Categories*, Theorem 4.3.2, printed pp. 116–117.
+Nested comparison naturalities and the associator calculation retain `Q,q` and the original
+tensor maps. Unit computations keep the chosen Q-unit map and both original unitors. No PP,
+Brown, closed structure or `R,r` is required on this generic route.
+
+Model-category motivation: Hovey, *Model Categories*, Theorem 4.3.2.
 -/
 
 
@@ -46,11 +49,6 @@ variable {C : Type u} [Category.{v} C] [ModelCategory C]
 
 local notation "Ho" => MorphismProperty.Localization (weakEquivalences C)
 local notation "π" => MorphismProperty.Q (weakEquivalences C)
-
-/-- Closure uses the actual original pushout-product axiom. -/
-theorem tensor_isCofibrant (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
-    IsCofibrant (X ⊗ Y) :=
-  ((inferInstance : TensorCriteria C)).isCofibrant_tensorObj X Y
 
 /-- The actual left nested tensor projection comparison. -/
 def leftBracketComparison (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y Z : C) :
@@ -217,21 +215,26 @@ theorem ordinaryComparison_cofibrant (d : GeneratedFunctorialReplacements.Data (
     (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
     ordinaryComparison d X Y = (cofibrantComparison d X Y).hom := rfl
 
-/-- The left nested computation is invertible at its actual cofibrant tensor endpoints. -/
+/-- For tensor criteria and three cofibrant original inputs, the left nested ordinary comparison
+is an isomorphism in `Ho`. Tensor closure supplies the additional cofibrant tensor endpoint. -/
 def leftCofibrantComparison (d : GeneratedFunctorialReplacements.Data (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     ((tensor d).obj (((tensor d).obj ((π).obj X)).obj ((π).obj Y))).obj ((π).obj Z) ≅
       (π).obj ((X ⊗ Y) ⊗ Z) := by
-  let _ : IsCofibrant (X ⊗ Y) := tensor_isCofibrant X Y
+  let _ : IsCofibrant (X ⊗ Y) :=
+    TensorCriteria.isCofibrant_tensorObj (inferInstance : TensorCriteria C) X Y
   exact ((tensor d).mapIso (cofibrantComparison d X Y)).app ((π).obj Z) ≪≫
     cofibrantComparison d (X ⊗ Y) Z
 
-/-- The right nested computation uses the same actual cofibrant factors and counits. -/
+/-- For tensor criteria and three cofibrant original inputs, the right nested comparison is an
+isomorphism in `Ho`, using the supplied Q counits and cofibrancy of the intermediate tensor
+from the criteria. -/
 def rightCofibrantComparison (d : GeneratedFunctorialReplacements.Data (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     ((tensor d).obj ((π).obj X)).obj (((tensor d).obj ((π).obj Y)).obj ((π).obj Z)) ≅
       (π).obj (X ⊗ (Y ⊗ Z)) := by
-  let _ : IsCofibrant (Y ⊗ Z) := tensor_isCofibrant Y Z
+  let _ : IsCofibrant (Y ⊗ Z) :=
+    TensorCriteria.isCofibrant_tensorObj (inferInstance : TensorCriteria C) Y Z
   exact ((tensor d).obj ((π).obj X)).mapIso (cofibrantComparison d Y Z) ≪≫
     cofibrantComparison d X (Y ⊗ Z)
 
@@ -245,8 +248,9 @@ theorem rightCofibrantComparison_hom (d : GeneratedFunctorialReplacements.Data (
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     (rightCofibrantComparison d X Y Z).hom = rightOrdinaryComparison d X Y Z := rfl
 
-/-- The actual derived associator on cofibrant representatives is exactly the original
-associator between both full computation isomorphisms. -/
+/-- For tensor criteria and three cofibrant original inputs, the derived associator is the
+projected original associator between the two ordinary computation isomorphisms. Their
+inverses are in `Ho`. -/
 theorem derivedAssociator_cofibrant (d : GeneratedFunctorialReplacements.Data (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     (((derivedAssociator d).hom.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z) =
@@ -257,8 +261,9 @@ theorem derivedAssociator_cofibrant (d : GeneratedFunctorialReplacements.Data (C
   rw [leftCofibrantComparison_hom, rightCofibrantComparison_hom]
   exact derivedAssociator_ordinaryComparison d X Y Z
 
-/-- The inverse derived associator keeps the inverse original associator and the same
-two actual computation isomorphisms in the opposite order. -/
+/-- For tensor criteria and three cofibrant original inputs, the inverse derived associator uses
+the projected inverse original associator and the same two computation isomorphisms in `Ho`,
+in the opposite order. -/
 theorem derivedAssociator_inv_cofibrant (d : GeneratedFunctorialReplacements.Data (C := C))
     (X Y Z : C) [IsCofibrant X] [IsCofibrant Y] [IsCofibrant Z] :
     (((derivedAssociator d).inv.app ((π).obj X)).app ((π).obj Y)).app ((π).obj Z) =

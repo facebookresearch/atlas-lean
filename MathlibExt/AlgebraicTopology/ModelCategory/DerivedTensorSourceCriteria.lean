@@ -12,13 +12,16 @@ module
 public import MathlibExt.AlgebraicTopology.ModelCategory.MonoidalUnitReplacementComparison
 
 /-!
-# Point-set criteria for a derived monoidal tensor
+# Point-set criteria for a chosen derived monoidal tensor
 
-The criteria keep the actual tensor, model and unit replacement. They
-require tensor cofibrancy and weak-map preservation at cofibrant endpoints,
-and separate weak replacement-unit maps on both tensor sides. These are
-point-set source properties, not a monoidal structure on the homotopy
-category. No symmetry or cofibrancy of the ordinary tensor unit is required.
+`TensorCriteria` supplies binary tensor cofibrancy, left and right weak-map preservation between
+cofibrant endpoints, and a chosen unit replacement with both tensor conditions at cofibrant
+objects. It does not select the functorial replacement `Q,q` later supplied by `Data`. The
+generic tensor construction needs neither symmetry, closedness nor an ordinary cofibrant unit.
+
+`TensorCriteria.ofPushoutProduct` is a separate sufficient construction for a model category
+with closed symmetric monoidal structures, from the actual pushout-product laws and a one-sided
+unit witness.
 -/
 
 @[expose] public section
@@ -34,9 +37,12 @@ namespace HomotopicalAlgebra.DerivedTensorSource
 
 variable (C : Type u) [Category.{v} C] [ModelCategory C] [MonoidalCategory C]
 
-/-- An actual replacement unit with separate left and right tensor conditions. -/
+/-- A cofibrant replacement source and trivial fibration to the unit with both weak tensor
+conditions at cofibrant objects. Its parent witness stores `q ▷ X`; this structure
+separately adds `X ◁ q` without requiring braiding. -/
 structure WeakUnitWitness extends MonoidalUnitAxiomWitness C where
-  /-- The same original arrow also gives the right replacement-unit condition. -/
+  /-- The additional unit condition without a braiding hypothesis: `X ◁ q` is weak for every
+cofibrant `X`. -/
   tensorLeft_weak : ∀ X : C, IsCofibrant X → weakEquivalences C (X ◁ q)
 
 /-- Literal source properties of the original tensor and replacement unit. -/
@@ -46,7 +52,8 @@ class TensorCriteria where
   /-- Left tensor by a cofibrant object preserves weak maps between cofibrant endpoints. -/
   left_weak : ∀ K : C, IsCofibrant K → ∀ {X Y : C} (f : X ⟶ Y),
     IsCofibrant X → IsCofibrant Y → weakEquivalences C f → weakEquivalences C (K ◁ f)
-  /-- Right tensor has the corresponding cofibrant-endpoint property. -/
+  /-- Right tensor by a cofibrant fixed factor preserves a weak input map between two cofibrant
+endpoints. -/
   right_weak : ∀ {X Y : C} (f : X ⟶ Y) (K : C), IsCofibrant K →
     IsCofibrant X → IsCofibrant Y → weakEquivalences C f → weakEquivalences C (f ▷ K)
   /-- The original chosen unit witness and both tensor directions. -/
@@ -57,11 +64,13 @@ namespace TensorCriteria
 variable {C} (s : TensorCriteria C)
 include s
 
-/-- The source criterion supplies the actual tensor cofibrancy instance. -/
+/-- The supplied `TensorCriteria.tensor_cofibrant` field gives cofibrancy of `X ⊗ Y` when both
+inputs `X,Y` are cofibrant. -/
 theorem isCofibrant_tensorObj (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
     IsCofibrant (X ⊗ Y) := s.tensor_cofibrant X Y inferInstance inferInstance
 
-/-- The original source map is weak after right tensor at the stated cofibrant endpoints. -/
+/-- The supplied right weak-preservation criterion makes `f ▷ K` weak when `f` is weak, both its
+source and target are cofibrant, and the fixed tensor factor `K` is cofibrant. -/
 theorem whiskerRight_weakEquivalence_of_cofibrant
     {X Y : C} (f : X ⟶ Y) (K : C)
     [IsCofibrant X] [IsCofibrant Y] [IsCofibrant K] [WeakEquivalence f] :
@@ -69,7 +78,8 @@ theorem whiskerRight_weakEquivalence_of_cofibrant
   (weakEquivalence_iff _).mpr
     (s.right_weak f K inferInstance inferInstance inferInstance WeakEquivalence.mem)
 
-/-- The same literal source condition supplies the left tensor weak map. -/
+/-- The supplied left weak-preservation criterion makes `K ◁ f` weak when `f` is weak, both its
+source and target are cofibrant, and `K` is cofibrant. -/
 theorem whiskerLeft_weakEquivalence_of_cofibrant
     (K : C) {X Y : C} (f : X ⟶ Y)
     [IsCofibrant K] [IsCofibrant X] [IsCofibrant Y] [WeakEquivalence f] :
@@ -84,7 +94,9 @@ namespace WeakUnitWitness
 variable {C} (s : TensorCriteria C) (w : WeakUnitWitness C)
   {Q : C} (q : Q ⟶ 𝟙_ C) (hQ : IsCofibrant Q) (hq : trivialFibrations C q)
 
-/-- The same source witness verifies the exact chosen replacement on both tensor sides. -/
+/-- Given tensor criteria `s`, an established two-sided unit witness `w`, cofibrant `Q` and
+trivial fibration `q : Q ⟶ 𝟙_ C`, transfer both unit conditions to exactly `Q,q` by the
+lifting comparison and the criteria's weak preservation at cofibrant endpoints. -/
 def withReplacement : WeakUnitWitness C where
   Q := Q
   q := q
@@ -113,7 +125,10 @@ namespace TensorCriteria
 
 variable {C} [SymmetricCategory C] [MonoidalClosed C]
 
-/-- Actual pushout-product proofs and the original unit witness supply the source criteria. -/
+/-- For selected model and closed symmetric monoidal structures, actual pushout-product laws `P`
+and a one-sided unit witness `w` give `TensorCriteria`. Closedness and symmetry are required
+by this sufficient construction; braiding supplies `X ◁ w.q` for cofibrant `X`. These are
+not additional hypotheses of the independent generic criteria route. -/
 @[instance_reducible]
 def ofPushoutProduct (P : MonoidalPushoutProductAxiom C) (w : MonoidalUnitAxiomWitness C) :
     TensorCriteria C where

@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 
+/-
+Portions of `isInitialIsoOfTensor` and `isInitialRightIsoOfTensor` are adapted from
+Mathlib/CategoryTheory/Monoidal/PushoutProduct.lean, definitions `isInitialIso'`
+and `isInitialIso`, respectively, at Mathlib commit
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842.
+Copyright (c) 2026 Jack McKoen. All rights reserved.
+Licensed under the Apache License, Version 2.0, as described in the source project's
+LICENSE file. Authors: Jack McKoen.
+-/
+
 -- Author: @toskua, Avocado
 module
 
@@ -16,9 +26,13 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 /-!
 # Initial maps and the pushout-product
 
-An initial map has a fixed-left tensor map as its pushout-product when
-the two tensor objects from its initial source are initial. The comparison
-uses the selected pushout and is the identity on the target.
+In a monoidal category with pushouts, an initial-map pushout-product compares to a fixed tensor
+map when both tensor objects involving the initial source are initial. The left comparison needs
+`I ⊗ X.left` and `I ⊗ X.right`; the right comparison needs `X.left ⊗ I` and `X.right ⊗ I`. Each
+comparison is the identity on the target.
+
+Separate constructors obtain these premises from preservation of the empty colimit by right or
+left tensor at both arrow endpoints.
 -/
 
 @[expose] public section
@@ -35,8 +49,9 @@ namespace CategoryTheory.MonoidalCategory.Arrow.PushoutProduct
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [HasPushouts C]
 
-/-- Compare the pushout-product against an initial map with fixed-left tensor,
-using the two actual initial tensor objects. -/
+/-- In a monoidal category with pushouts, for initial `I` and initial `I ⊗ X.left` and `I ⊗
+X.right`, the pushout-product of `I ⟶ K` with `X` is isomorphic to `K ◁ X.hom`, with
+identity on its target. -/
 noncomputable def isInitialIsoOfTensor
     (X : CategoryTheory.Arrow C) {I : C} (hI : IsInitial I) {K : C}
     (hA : IsInitial (I ⊗ X.left)) (hB : IsInitial (I ⊗ X.right)) :
@@ -63,7 +78,8 @@ noncomputable def isInitialIsoOfTensor
     hp.isoPushout.symm (Iso.refl _)
       (by simpa only [Iso.symm_hom, Iso.refl_hom, Category.comp_id] using hcomm)
 
-/-- The comparison preserves the target literally. -/
+/-- For initial `I` and initial `I ⊗ X.left` and `I ⊗ X.right`, the left initial-map Arrow
+comparison has identity target map on `K ⊗ X.right`. -/
 @[simp]
 theorem isInitialIsoOfTensor_hom_right
     (X : CategoryTheory.Arrow C) {I : C} (hI : IsInitial I) {K : C}
@@ -72,7 +88,9 @@ theorem isInitialIsoOfTensor_hom_right
       𝟙 (K ⊗ X.right) :=
   rfl
 
-/-- Empty-diagram preservation supplies the two initial tensor objects. -/
+/-- In a monoidal category with pushouts, for initial `I`, preservation of the empty colimit by
+both `tensorRight X.left` and `tensorRight X.right` gives the comparison `(I ⟶ K) □ X ≅
+Arrow.mk (K ◁ X.hom)`. -/
 noncomputable def isInitialIsoOfPreservesInitial
     (X : CategoryTheory.Arrow C) {I : C} (hI : IsInitial I) {K : C}
     [PreservesColimit (Functor.empty.{0} C) (tensorRight X.left)]
@@ -89,8 +107,9 @@ namespace CategoryTheory.MonoidalCategory.Arrow.PushoutProduct
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [HasPushouts C]
 
-/-- The right initial-map comparison uses the literal horizontal pushout.
-Its target is the original right tensor object, with identity comparison. -/
+/-- In a monoidal category with pushouts, for initial `I` and initial `X.left ⊗ I` and `X.right
+⊗ I`, the horizontal pushout comparison gives `X □ (I ⟶ K) ≅ Arrow.mk (X.hom ▷ K)`, with
+identity target map. -/
 noncomputable def isInitialRightIsoOfTensor
     (X : CategoryTheory.Arrow C) {I : C} (hI : IsInitial I) {K : C}
     (hA : IsInitial (X.left ⊗ I)) (hB : IsInitial (X.right ⊗ I)) :
@@ -117,7 +136,8 @@ noncomputable def isInitialRightIsoOfTensor
     hp.isoPushout.symm (Iso.refl _)
       (by simpa only [Iso.symm_hom, Iso.refl_hom, Category.comp_id] using hcomm)
 
-/-- The right initial-map comparison leaves the target unchanged. -/
+/-- For initial `I` and initial `X.left ⊗ I` and `X.right ⊗ I`, the right initial-map Arrow
+comparison has identity target map on `X.right ⊗ K`. -/
 @[simp]
 theorem isInitialRightIsoOfTensor_hom_right
     (X : CategoryTheory.Arrow C) {I : C} (hI : IsInitial I) {K : C}
@@ -126,7 +146,8 @@ theorem isInitialRightIsoOfTensor_hom_right
       𝟙 (X.right ⊗ K) :=
   rfl
 
-/-- The inverse right comparison also has the original target map. -/
+/-- Under the same initial `I`, `X.left ⊗ I` and `X.right ⊗ I` hypotheses, the inverse right
+initial-map Arrow comparison also has identity target map on `X.right ⊗ K`. -/
 @[simp]
 theorem isInitialRightIsoOfTensor_inv_right
     (X : CategoryTheory.Arrow C) {I : C} (hI : IsInitial I) {K : C}
@@ -135,8 +156,9 @@ theorem isInitialRightIsoOfTensor_inv_right
       𝟙 (X.right ⊗ K) :=
   rfl
 
-/-- Empty-diagram preservation supplies the literal initial tensor objects
-for the right initial-map comparison. -/
+/-- In a monoidal category with pushouts, for initial `I`, preservation of the empty colimit by
+both `tensorLeft X.left` and `tensorLeft X.right` gives the right comparison `X □ (I ⟶ K) ≅
+Arrow.mk (X.hom ▷ K)`. -/
 noncomputable def isInitialRightIsoOfPreservesInitial
     (X : CategoryTheory.Arrow C) {I : C} (hI : IsInitial I) {K : C}
     [PreservesColimit (Functor.empty.{0} C) (tensorLeft X.left)]
