@@ -1218,7 +1218,6 @@ public theorem_wanted oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a �
     oozQMZV k = (oozToBZ k).sum fun w c => c • bzQMZV w
 
 
-
 /-- **The map $V$ is a bijection on combinations of SZ-admissible indices.** Call an index
 $(k_1, \dots, k_r)$ of natural numbers SZ-admissible if it is empty or $k_1 \ge 1$ (the entries
 $k_2, \dots, k_r$ may be $0$). Extend the map $V$ from OOZ to SZ indices $\mathbb{Q}$-linearly to
