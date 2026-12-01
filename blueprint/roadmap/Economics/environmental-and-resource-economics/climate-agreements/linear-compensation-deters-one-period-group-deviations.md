@@ -3,9 +3,11 @@
 Consider the [linear compensation strategy](linear-compensation-strategy.md) in the repeated public good game of Heitzig, Lessmann and Zou, with cost sensitivity $\gamma^\star = \gamma(Q^\star)$ and group marginal benefits $\beta_G = \sum_{i \in G} f_i'(Q^\star)$ at the target.
 
 **Theorem.** If the compensation factor satisfies
+
 $$
 \alpha > \frac{n}{\gamma^\star \delta} \max_{G} \frac{\gamma^\star - \beta_G}{n - |G|},
 $$
+
 the maximum taken over groups $G$ of fewer than $n$ players, then no group of players profits from deviating from its liabilities for one period, whatever the current liabilities. If all players have the same benefit function, $\alpha > 1/\delta$ suffices.
 
 *Proof sketch.* If a group $G$ falls short of its joint liability by $x > 0$ in some period, its joint payoff that period rises by at most $x(\gamma^\star - \beta_G)$. The other players comply, so its joint shortfall is $x$ and the mean shortfall is $x/n$; hence its joint liability next period rises by at least $\alpha x (n - |G|)/n$, raising its costs by at least $\gamma^\star$ times that amount. Discounted by $\delta$, this exceeds the gain under the bound on $\alpha$. Contributing more than the liability is never rewarded, because excesses are not counted.

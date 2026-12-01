@@ -3,6 +3,7 @@
 Consider the setting of [competitive paths and the Hartwick investment rule](competitive-paths-and-the-hartwick-investment-rule.md), with finite-dimensional, differentiable paths: constant population, time-independent technology, and a path that is competitive during $(0, T)$ at discount factors $\mu$ and prices $(p, q)$.
 
 **Theorem.**
+
 1. On $(0, T)$, $\mu(t)\, \partial u(c(t))/\partial c_i = p_i(t)$ whenever $c_i(t) > 0$, and $p(t)\dot c(t) + \frac{d}{dt}\big(q(t)\dot k(t)\big) = 0$.
 2. *(Hartwick result.)* If the Hartwick investment rule is followed on $(0, T)$, utility is constant on $(0, T)$.
 3. *(Generalized Hartwick result.)* If the generalized Hartwick investment rule is followed on $(0, T)$, utility is constant on $(0, T)$.

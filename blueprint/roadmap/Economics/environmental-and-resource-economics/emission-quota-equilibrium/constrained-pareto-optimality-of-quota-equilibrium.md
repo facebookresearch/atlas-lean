@@ -5,6 +5,7 @@ Let $E$ be a [quota production economy](quota-production-economies-and-quota-equ
 A pair $(x, y)$ *Pareto dominates* $(x', y')$ if no agent strictly prefers $(x'(\omega), C(x', y'))$ to $(x(\omega), C(x, y))$ and some agent strictly prefers $(x(\omega), C(x, y))$ to $(x'(\omega), C(x', y'))$; it *strongly Pareto dominates* it if every agent strictly prefers it. A pair is *constrained (weakly) Pareto optimal* if no quota-compliant pair with the same total net emissions (strongly) Pareto dominates it.
 
 **Theorem.** Suppose the only externality arises from total net emissions of the regulated commodities, and $Z(m)_n = \{0\}$ for all $k < n \le \ell$ (no free disposal of unregulated commodities). Let $(\bar x, \bar y, \bar p)$ be a quota equilibrium. Then:
+
 1. $(\bar x, \bar y)$ is constrained weakly Pareto optimal;
 2. if every $P_\omega(\bar x_{-\omega}, \bar y, \bar p)$ is negatively transitive and locally nonsatiated, $(\bar x, \bar y)$ is constrained Pareto optimal.
 
