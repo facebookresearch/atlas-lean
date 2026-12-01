@@ -9,22 +9,20 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.InnerProductSpace.ExteriorPower
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.ExteriorPower.HodgeStar
-
-import Mathlib.LinearAlgebra.ExteriorPower.Basis
-import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # The Hodge star on a Euclidean space
 
 Mathlib defines `exteriorPower.hodgeStar` for a perfect bilinear form and a choice of volume
 element, and leaves two of its properties as TODOs: the sign of the double star, and the fact that
-it is an isometry. This file proves both for a finite-dimensional real inner product space `V`,
-with the inner product as the bilinear form and a volume trivialisation `vol` normalised by
-`vol ω = 1` on the top wedge `ω` of an orthonormal basis — Mathlib's `Δ = 1`. Mathlib's TODO is
-stated for a general ring and a general `Δ`, so this is the Euclidean case of it, not the whole
-of it.
+it is an isometry. This file proves both for Mathlib's star itself on a finite-dimensional real
+inner product space `V`: `exteriorPower.hodgeStar (innerₗ V) h vol hkl`, with the inner product as
+the bilinear form (`bijective_innerₗ` gives its bijectivity, and any proof of it may be used) and a
+volume trivialisation `vol` normalised by `vol ω = 1` on the top wedge `ω` of an orthonormal basis.
+This normalisation implies Mathlib's `Δ = 1` (`Δ = ⟪vol.symm 1, vol.symm 1⟫`) but is stronger:
+`Δ = 1` also allows `vol ω = -1`. Mathlib's TODO is stated for a general ring and a general `Δ`, so
+this is a Euclidean case of it, not the whole of it.
 
 The computation goes through the basis formula: the star of the wedge of an increasing `k`-subset
 `I` of an orthonormal basis is the wedge of the complementary subset, signed by the permutation
@@ -35,11 +33,11 @@ that lists `I` first. From it follow `⋆1 = ω`, `⋆ω = 1`, the pairing ident
 
 * `MathlibExt.LinearAlgebra.HodgeStarEuclidean.volumeEquivOfBasis`: the volume trivialisation
   determined by an orthonormal basis.
-* `MathlibExt.LinearAlgebra.HodgeStarEuclidean.hodgeStar`: Mathlib's star for the inner-product
-  bilinear form and a volume trivialisation.
 
 ## Main results
 
+* `MathlibExt.LinearAlgebra.HodgeStarEuclidean.bijective_innerₗ`: the inner product, as a bilinear
+  form, is bijective, which Mathlib's star needs.
 * `MathlibExt.LinearAlgebra.HodgeStarEuclidean.hodgeStar_basis`: the star of a basis wedge is the
   signed complementary basis wedge.
 * `MathlibExt.LinearAlgebra.HodgeStarEuclidean.hodgeStar_one_eq_topVector` and
@@ -63,10 +61,11 @@ open scoped InnerProductSpace RealInnerProductSpace
 namespace MathlibExt.LinearAlgebra.HodgeStarEuclidean
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+  {ι : Type*} [Fintype ι] [LinearOrder ι]
 
 /-- On a finite-dimensional real inner product space the inner product, viewed as a bilinear form,
 is bijective onto the dual. -/
-theorem innerBilin_bijective : Function.Bijective (innerₗ V) := by
+theorem bijective_innerₗ : Function.Bijective (innerₗ V) := by
   let b := stdOrthonormalBasis ℝ V
   constructor
   · intro x y hxy
@@ -95,72 +94,60 @@ theorem innerBilin_bijective : Function.Bijective (innerₗ V) := by
       simp [orthonormal_iff_ite.mp b.orthonormal, hij]
     · intro hj; simp at hj
 
-/-- `Fin n` has exactly one subset of cardinality `n`, namely the whole index set. -/
-scoped instance topUnique {n : ℕ} : Unique (Set.powersetCard (Fin n) n) where
-  default := ⟨Finset.univ, by simp⟩
-  uniq := fun s => Subtype.ext (Finset.eq_univ_of_card _ (by rw [Fintype.card_fin]; exact s.prop))
-
 /-- The isomorphism `⋀^n V ≃ₗ[ℝ] ℝ` taking the value `1` on the wedge of all the vectors of an
-orthonormal basis `b`, in order. Choosing it fixes both an orientation and the scale, and makes
-`Δ = 1` for Mathlib's `exteriorPower.hodgeStar`. Composed with `exteriorPower.ιMulti` it is
-`b.toBasis.det`, which is `Orientation.volumeForm` for the orientation of `b`. -/
+orthonormal basis `b`, in order; `b` may be indexed by any finite linearly ordered type. Choosing it
+fixes both an orientation and the scale, and gives Mathlib's `Δ = 1` for `exteriorPower.hodgeStar`.
+Composed with `exteriorPower.ιMulti` it is `b.toBasis.det`, which is `Orientation.volumeForm` for
+the orientation of `b`. -/
 noncomputable def volumeEquivOfBasis
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V) :
+    (b : OrthonormalBasis ι ℝ V) :
     ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ :=
+  letI : Unique (Set.powersetCard ι (Module.finrank ℝ V)) :=
+    { default := ⟨Finset.univ, by simp [Module.finrank_eq_card_basis b.toBasis]⟩
+      uniq s := Subtype.ext <| Finset.eq_univ_of_card _ <| by
+        simp [Module.finrank_eq_card_basis b.toBasis] }
   (b.toBasis.exteriorPower (Module.finrank ℝ V)).repr.trans
     ((Finsupp.linearEquivFunOnFinite ℝ ℝ _).trans
       (LinearEquiv.funUnique _ ℝ ℝ))
 
 omit [FiniteDimensional ℝ V] in
-/-- The volume trivialisation of an orthonormal basis sends the top wedge to `1`, the
-normalisation `Δ = 1` assumed throughout. -/
+/-- The volume trivialisation of an orthonormal basis sends the top wedge to `1`, the normalisation
+assumed by the results below. -/
 theorem volumeEquivOfBasis_topVector
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V) :
+    (b : OrthonormalBasis ι ℝ V) :
     volumeEquivOfBasis b b.toBasis.topVector = 1 := by
-  have htop : b.toBasis.topVector =
-      (b.toBasis.exteriorPower (Module.finrank ℝ V))
-        ⟨Finset.univ, by
-          change (Finset.univ : Finset (Fin (Module.finrank ℝ V))).card =
-            Module.finrank ℝ V
-          rw [Finset.card_univ, Fintype.card_fin]⟩ :=
-    (Module.Basis.topVector_eq_exteriorPower _ _).symm
-  rw [htop]
+  rw [← b.toBasis.topVector_eq_exteriorPower
+    ⟨Finset.univ, by simp [Module.finrank_eq_card_basis b.toBasis]⟩]
   unfold volumeEquivOfBasis
-  simp only [LinearEquiv.trans_apply, Finsupp.linearEquivFunOnFinite_apply,
-    LinearEquiv.funUnique_apply, Module.Basis.repr_self]
-  rw [Finsupp.single_apply]
-  split_ifs with h
-  · rfl
-  · exact absurd (Unique.eq_default _) h
+  simp only [LinearEquiv.trans_apply, Module.Basis.repr_self, Finsupp.linearEquivFunOnFinite_apply,
+    LinearEquiv.funUnique_apply]
+  exact Finsupp.single_eq_same
 
-/-- Mathlib's `exteriorPower.hodgeStar`, read for the bilinear form `innerₗ V` of a Euclidean
-space and a trivialisation `vol` of the top exterior power. In complementary degrees
-`k + l = finrank ℝ V` it is a linear equivalence `⋀^k V ≃ₗ[ℝ] ⋀^l V`. -/
-noncomputable def hodgeStar
-    (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
-    {k l : ℕ} (hkl : k + l = Module.finrank ℝ V) :
-    ⋀[ℝ]^k V ≃ₗ[ℝ] ⋀[ℝ]^l V :=
-  exteriorPower.hodgeStar (innerₗ V) innerBilin_bijective vol hkl
+/-- Mathlib's `exteriorPower.hodgeStar` for the bilinear form `innerₗ V` of a Euclidean space and
+a trivialisation `vol` of the top exterior power, in complementary degrees `hkl`. -/
+local notation "⋆[" vol ", " hkl "]" => exteriorPower.hodgeStar (innerₗ _) bijective_innerₗ vol hkl
 
-/-- The characterising property: pairing `⋆x` with `y` through the inner product of `⋀^l V` gives
-the wedge pairing of `x` and `y`, that is `vol (x ∧ y)`. -/
+/-- The characterising property of Mathlib's Hodge star
+`⋆ = exteriorPower.hodgeStar (innerₗ V) h vol hkl` (for any proof `h` of bijectivity): pairing `⋆x`
+with `y` through the inner product of `⋀^l V` gives the wedge pairing of `x` and `y`, that is
+`vol (x ∧ y)`. -/
 theorem hodgeStar_spec
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
     (x : ⋀[ℝ]^k V) (y : ⋀[ℝ]^l V) :
-    LinearMap.BilinForm.exteriorPower (innerₗ V) l (hodgeStar vol hkl x) y =
+    LinearMap.BilinForm.exteriorPower (innerₗ V) l (⋆[vol, hkl] x) y =
       exteriorPower.wedgePairing vol hkl x y := by
   have key : LinearMap.BilinForm.exteriorPower (innerₗ V) l
-        (hodgeStar vol hkl x) =
+        (⋆[vol, hkl] x) =
       exteriorPower.wedgePairing vol hkl x := by
-    unfold hodgeStar exteriorPower.hodgeStar
+    unfold exteriorPower.hodgeStar
     simp
   exact LinearMap.congr_fun key y
 
 omit [FiniteDimensional ℝ V] in
 private theorem bilin_exteriorPower_basis
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V) {k : ℕ}
-    (I J : Set.powersetCard (Fin (Module.finrank ℝ V)) k) :
+    (b : OrthonormalBasis ι ℝ V) {k : ℕ}
+    (I J : Set.powersetCard ι k) :
     LinearMap.BilinForm.exteriorPower (innerₗ V) k
         (b.toBasis.exteriorPower k I) (b.toBasis.exteriorPower k J) =
       if I = J then 1 else 0 := by
@@ -232,7 +219,7 @@ theorem exteriorPower_innerₗ_apply {k : ℕ} (x y : ⋀[ℝ]^k V) :
 
 omit [FiniteDimensional ℝ V] in
 private theorem bilin_apply_eq_of_basis
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V) {k : ℕ}
+    (b : OrthonormalBasis ι ℝ V) {k : ℕ}
     (F G : LinearMap.BilinForm ℝ (⋀[ℝ]^k V))
     (h : ∀ I J, F (b.toBasis.exteriorPower k I) (b.toBasis.exteriorPower k J) =
       G (b.toBasis.exteriorPower k I) (b.toBasis.exteriorPower k J))
@@ -245,27 +232,29 @@ private theorem bilin_apply_eq_of_basis
     exact h I J
   rw [hFG]
 
-set_option linter.flexible false in
 omit [FiniteDimensional ℝ V] in
 private theorem wedgePairing_basis
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1)
     {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
-    (hlk : l + k = Fintype.card (Fin (Module.finrank ℝ V)))
-    (I : Set.powersetCard (Fin (Module.finrank ℝ V)) k)
-    (J : Set.powersetCard (Fin (Module.finrank ℝ V)) l) :
+    (hlk : l + k = Fintype.card ι)
+    (I : Set.powersetCard ι k)
+    (J : Set.powersetCard ι l) :
     exteriorPower.wedgePairing vol hkl (b.toBasis.exteriorPower k I)
         (b.toBasis.exteriorPower l J) =
       if J = Set.powersetCard.compl hlk I
         then ((Set.powersetCard.sign I : ℤ) : ℝ) else 0 := by
   rw [exteriorPower.wedgePairing_eq_apply_topVector_smul vol hkl b.toBasis, hvol]
-  simp [-OrthonormalBasis.coe_toBasis, Module.Basis.groupSMul_apply, exteriorPower.basis_repr]
-  have hcompl : ∀ h1 : k + l = Fintype.card (Fin (Module.finrank ℝ V)),
+  simp only [one_smul, exteriorPower.coe_basis, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+    exteriorPower.basis_repr, Module.Basis.repr_symm_apply, Finsupp.linearCombination_single,
+    Module.Basis.groupSMul_apply, Module.Basis.coe_reindex, Module.Basis.coe_dualBasis,
+    Pi.smul_apply', Function.comp_apply, LinearMap.smul_apply, Module.Basis.coord_apply]
+  have hcompl : ∀ h1 : k + l = Fintype.card ι,
       (Set.powersetCard.compl h1).symm I = Set.powersetCard.compl hlk I := by
     intro h1
     rw [Set.powersetCard.compl_symm]
-  have hcompl2 : ∀ h2 : l + k = Fintype.card (Fin (Module.finrank ℝ V)),
+  have hcompl2 : ∀ h2 : l + k = Fintype.card ι,
       Set.powersetCard.compl h2 I = Set.powersetCard.compl hlk I := by
     intro h2
     apply Subtype.ext
@@ -277,33 +266,21 @@ private theorem wedgePairing_basis
       simp [hs]
   · simp [hJ]
 
-omit [FiniteDimensional ℝ V] in
-private theorem bilin_exteriorPower_eq_dualBasis
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V) {l : ℕ}
-    (J : Set.powersetCard (Fin (Module.finrank ℝ V)) l) :
-    LinearMap.BilinForm.exteriorPower (innerₗ V) l
-        (b.toBasis.exteriorPower l J) =
-      (b.toBasis.exteriorPower l).dualBasis J := by
-  apply (b.toBasis.exteriorPower l).ext
-  intro J'
-  rw [bilin_exteriorPower_basis, Module.Basis.dualBasis_apply_self]
-  by_cases h : J = J' <;> simp [h, eq_comm]
-
 /-- `hodgeStar_basis` with the complementary-degree equation as an explicit argument. -/
 private theorem hodgeStar_basis_aux
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1)
     {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
-    (hlk : l + k = Fintype.card (Fin (Module.finrank ℝ V)))
-    (I : Set.powersetCard (Fin (Module.finrank ℝ V)) k) :
-    hodgeStar vol hkl (b.toBasis.exteriorPower k I) =
+    (hlk : l + k = Fintype.card ι)
+    (I : Set.powersetCard ι k) :
+    ⋆[vol, hkl] (b.toBasis.exteriorPower k I) =
       ((Set.powersetCard.sign I : ℤ) : ℝ) •
         (b.toBasis.exteriorPower l (Set.powersetCard.compl hlk I)) := by
   have hinj : Function.Injective
       (LinearMap.BilinForm.exteriorPower (innerₗ V) l) :=
     (LinearMap.BilinForm.bijective_exteriorPower (innerₗ V) l
-      innerBilin_bijective).injective
+      bijective_innerₗ).injective
   apply hinj
   apply (b.toBasis.exteriorPower l).ext
   intro J
@@ -314,21 +291,22 @@ private theorem hodgeStar_basis_aux
   · have hCJ : Set.powersetCard.compl hlk I ≠ J := fun hh => hJ hh.symm
     simp [-exteriorPower.coe_basis, map_smul, bilin_exteriorPower_basis, hJ, hCJ]
 
-/-- **The star of a basis wedge.** For an orthonormal basis `b` normalised by `vol ω = 1`, the star
-of the basis wedge indexed by an increasing `k`-subset `I` is the signed basis wedge indexed by the
+/-- **The star of a basis wedge.** For `vol` normalised by `vol ω = 1` on the top wedge `ω` of an
+orthonormal basis `b` (indexed by any finite linearly ordered type), Mathlib's Hodge star
+`⋆ = exteriorPower.hodgeStar (innerₗ V) h vol hkl` (for any proof `h` of bijectivity) sends the
+basis wedge indexed by an increasing `k`-subset `I` to the signed basis wedge indexed by the
 complement of `I`, the sign being that of the permutation listing `I` before its complement. The
-complement is formed with the degree equation `l + k = Fintype.card (Fin (finrank ℝ V))`, derived
-from `hkl`. -/
+complement is formed with the degree equation `l + k = Fintype.card ι`, derived from `hkl`. -/
 theorem hodgeStar_basis
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1)
     {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
-    (I : Set.powersetCard (Fin (Module.finrank ℝ V)) k) :
-    hodgeStar vol hkl (b.toBasis.exteriorPower k I) =
+    (I : Set.powersetCard ι k) :
+    ⋆[vol, hkl] (b.toBasis.exteriorPower k I) =
       ((Set.powersetCard.sign I : ℤ) : ℝ) •
         (b.toBasis.exteriorPower l (Set.powersetCard.compl
-          (show l + k = Fintype.card (Fin (Module.finrank ℝ V)) by rw [Fintype.card_fin]; omega)
+          (show l + k = Fintype.card ι by rw [← Module.finrank_eq_card_basis b.toBasis]; omega)
           I)) :=
   hodgeStar_basis_aux b vol hvol hkl _ I
 
@@ -339,23 +317,21 @@ private theorem units_smul_eq_real_smul (u : ℤˣ) (x : ExteriorAlgebra ℝ V) 
 
 omit [FiniteDimensional ℝ V] in
 private theorem compl_compl {k l : ℕ}
-    (hkl : k + l = Fintype.card (Fin (Module.finrank ℝ V)))
-    (hlk : l + k = Fintype.card (Fin (Module.finrank ℝ V)))
-    (I : Set.powersetCard (Fin (Module.finrank ℝ V)) k) :
+    (hkl : k + l = Fintype.card ι)
+    (hlk : l + k = Fintype.card ι)
+    (I : Set.powersetCard ι k) :
     Set.powersetCard.compl hkl (Set.powersetCard.compl hlk I) = I := by
   apply Subtype.ext
   simp
 
 omit [FiniteDimensional ℝ V] in
 private theorem sign_empty
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
-    (s0 : Set.powersetCard (Fin (Module.finrank ℝ V)) 0) :
+    (b : OrthonormalBasis ι ℝ V)
+    (s0 : Set.powersetCard ι 0) :
     ((Set.powersetCard.sign s0 : ℤ) : ℝ) = 1 := by
-  let stop : Set.powersetCard (Fin (Module.finrank ℝ V))
+  let stop : Set.powersetCard ι
       (Module.finrank ℝ V) := ⟨Finset.univ, by
-      change (Finset.univ : Finset (Fin (Module.finrank ℝ V))).card =
-        Module.finrank ℝ V
-      rw [Finset.card_univ, Fintype.card_fin]⟩
+      simp [Module.finrank_eq_card_basis b.toBasis]⟩
   have hdisj : Disjoint s0.val stop.val := by
     have hs0 : s0.val = ∅ := Finset.card_eq_zero.mp s0.prop
     simp [hs0]
@@ -374,8 +350,8 @@ private theorem sign_empty
   have hsign : Set.powersetCard.sign s0 =
       (Set.powersetCard.permOfDisjoint hdisj).sign :=
     Set.powersetCard.sign_eq_permOfDisjoint_sign
-      (by rw [Fintype.card_fin, Nat.zero_add] :
-        0 + Module.finrank ℝ V = Fintype.card (Fin (Module.finrank ℝ V)))
+      (by rw [Nat.zero_add, Module.finrank_eq_card_basis b.toBasis] :
+        0 + Module.finrank ℝ V = Fintype.card ι)
       s0 stop hdisj
   have key : (Set.powersetCard.sign s0) •
         (b.toBasis.ExteriorAlgebra Finset.univ) =
@@ -387,11 +363,11 @@ private theorem sign_empty
 
 omit [FiniteDimensional ℝ V] in
 private theorem sign_mul_sign_compl
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     {k l : ℕ}
-    (hkl : k + l = Fintype.card (Fin (Module.finrank ℝ V)))
-    (hlk : l + k = Fintype.card (Fin (Module.finrank ℝ V)))
-    (I : Set.powersetCard (Fin (Module.finrank ℝ V)) k) :
+    (hkl : k + l = Fintype.card ι)
+    (hlk : l + k = Fintype.card ι)
+    (I : Set.powersetCard ι k) :
     ((Set.powersetCard.sign I : ℤ) : ℝ) *
         ((Set.powersetCard.sign (Set.powersetCard.compl hlk I) : ℤ) : ℝ) =
       (-1 : ℝ) ^ (k * l) := by
@@ -463,23 +439,25 @@ private theorem sign_mul_sign_compl
 
 omit [FiniteDimensional ℝ V] in
 private theorem sign_cast_mul_self {k : ℕ}
-    (I : Set.powersetCard (Fin (Module.finrank ℝ V)) k) :
+    (I : Set.powersetCard ι k) :
     ((Set.powersetCard.sign I : ℤ) : ℝ) *
       ((Set.powersetCard.sign I : ℤ) : ℝ) = 1 := by
   rcases Int.units_eq_one_or (Set.powersetCard.sign I) with hs | hs <;>
     simp [hs]
 
-/-- With `b` orthonormal and `vol` normalised by `vol ω = 1` on the top wedge `ω` of `b`, the
-star of `1 : ⋀^0 V` is the volume element `vol.symm 1`. -/
+/-- For `vol` normalised by `vol ω = 1` on the top wedge `ω` of an orthonormal basis `b` (indexed by
+any finite linearly ordered type), Mathlib's Hodge star
+`⋆ = exteriorPower.hodgeStar (innerₗ V) h vol hkl` (for any proof `h` of bijectivity) sends
+`1 : ⋀^0 V` to the volume element `vol.symm 1`. -/
 theorem hodgeStar_one
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1) :
-    hodgeStar vol (Nat.zero_add _) (1 : ⋀[ℝ]^0 V) = vol.symm 1 := by
-  let s0 : Set.powersetCard (Fin (Module.finrank ℝ V)) 0 := ⟨∅, by simp⟩
+    ⋆[vol, Nat.zero_add _] (1 : ⋀[ℝ]^0 V) = vol.symm 1 := by
+  let s0 : Set.powersetCard ι 0 := ⟨∅, by simp⟩
   have hlk0 : Module.finrank ℝ V + 0 =
-      Fintype.card (Fin (Module.finrank ℝ V)) := by
-    rw [Fintype.card_fin, Nat.add_zero]
+      Fintype.card ι := by
+    rw [Nat.add_zero, Module.finrank_eq_card_basis b.toBasis]
   have h1 : b.toBasis.exteriorPower 0 s0 = 1 := by
     rw [exteriorPower.basis_apply]
     apply Subtype.ext
@@ -490,8 +468,8 @@ theorem hodgeStar_one
   have hvolsymm : vol.symm 1 = b.toBasis.topVector := by
     apply vol.injective
     rw [LinearEquiv.apply_symm_apply, hvol]
-  calc hodgeStar vol (Nat.zero_add _) (1 : ⋀[ℝ]^0 V)
-      = hodgeStar vol (Nat.zero_add _) (b.toBasis.exteriorPower 0 s0) := by
+  calc ⋆[vol, Nat.zero_add _] (1 : ⋀[ℝ]^0 V)
+      = ⋆[vol, Nat.zero_add _] (b.toBasis.exteriorPower 0 s0) := by
         rw [h1]
     _ = ((Set.powersetCard.sign s0 : ℤ) : ℝ) •
           b.toBasis.exteriorPower (Module.finrank ℝ V)
@@ -501,27 +479,30 @@ theorem hodgeStar_one
         rw [htop, sign_empty b s0, one_smul]
     _ = vol.symm 1 := hvolsymm.symm
 
-/-- **The star is an isometry.** For `x, y` of degree `k`, `⟪⋆x, ⋆y⟫ = ⟪x, y⟫`. This is one of the
-two properties left as a TODO in Mathlib's `exteriorPower.hodgeStar`, here in the Euclidean case
-with `Δ = 1`. -/
+/-- **The star is an isometry.** For `vol` normalised by `vol ω = 1` on the top wedge `ω` of an
+orthonormal basis `b` (indexed by any finite linearly ordered type) and Mathlib's Hodge star
+`⋆ = exteriorPower.hodgeStar (innerₗ V) h vol hkl` (for any proof `h` of bijectivity),
+`⟪⋆x, ⋆y⟫ = ⟪x, y⟫` for `x, y` of degree `k`. This is one of the two properties left as a TODO in
+Mathlib's `exteriorPower.hodgeStar`, here in this Euclidean case (whose normalisation implies
+`Δ = 1`). -/
 theorem hodgeStar_isometry
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1)
     {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
     (x y : ⋀[ℝ]^k V) :
-    ⟪hodgeStar vol hkl x, hodgeStar vol hkl y⟫_ℝ = ⟪x, y⟫_ℝ := by
-  have hlk : l + k = Fintype.card (Fin (Module.finrank ℝ V)) := by rw [Fintype.card_fin]; omega
+    ⟪⋆[vol, hkl] x, ⋆[vol, hkl] y⟫_ℝ = ⟪x, y⟫_ℝ := by
+  have hlk : l + k = Fintype.card ι := by rw [← Module.finrank_eq_card_basis b.toBasis]; omega
   rw [← exteriorPower_innerₗ_apply, ← exteriorPower_innerₗ_apply]
   have key : ∀ x y : ⋀[ℝ]^k V,
       LinearMap.BilinForm.exteriorPower (innerₗ V) l
-          (hodgeStar vol hkl x) (hodgeStar vol hkl y) =
+          (⋆[vol, hkl] x) (⋆[vol, hkl] y) =
         LinearMap.BilinForm.exteriorPower (innerₗ V) k x y := by
     intro x y
     have h := bilin_apply_eq_of_basis b
       (F := LinearMap.BilinForm.comp
         (LinearMap.BilinForm.exteriorPower (innerₗ V) l)
-        (hodgeStar vol hkl).toLinearMap (hodgeStar vol hkl).toLinearMap)
+        (⋆[vol, hkl]).toLinearMap (⋆[vol, hkl]).toLinearMap)
       (G := LinearMap.BilinForm.exteriorPower (innerₗ V) k) (x := x) (y := y)
       (by
         intro I J
@@ -538,21 +519,24 @@ theorem hodgeStar_isometry
     simpa [LinearMap.BilinForm.comp_apply] using h
   exact key x y
 
-/-- **The double star.** Starring twice on `⋀^k V` multiplies by `(-1)^(k l)` for the
-complementary degree `l`. Mathlib lists this sign among the TODOs of `exteriorPower.hodgeStar`;
-what is proved here is the Euclidean case at `Δ = 1`. -/
+/-- **The double star.** For `vol` normalised by `vol ω = 1` on the top wedge `ω` of an orthonormal
+basis `b` (indexed by any finite linearly ordered type), starring twice on `⋀^k V` with Mathlib's
+Hodge star `⋆ = exteriorPower.hodgeStar (innerₗ V) h vol hkl` (for any proof `h` of bijectivity)
+multiplies by `(-1)^(k l)` for the complementary degree `l`. Mathlib lists this sign among the TODOs
+of `exteriorPower.hodgeStar`; what is proved here is this Euclidean case (whose normalisation
+implies `Δ = 1`). -/
 theorem hodgeStar_hodgeStar
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1)
     {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
     (hlk : l + k = Module.finrank ℝ V)
     (x : ⋀[ℝ]^k V) :
-    hodgeStar vol hlk (hodgeStar vol hkl x) = (-1 : ℝ) ^ (k * l) • x := by
-  have hklC : k + l = Fintype.card (Fin (Module.finrank ℝ V)) := by rw [Fintype.card_fin]; omega
-  have hlkC : l + k = Fintype.card (Fin (Module.finrank ℝ V)) := by rw [Fintype.card_fin]; omega
-  have hFG : (hodgeStar vol hlk).toLinearMap.comp
-        (hodgeStar vol hkl).toLinearMap =
+    ⋆[vol, hlk] (⋆[vol, hkl] x) = (-1 : ℝ) ^ (k * l) • x := by
+  have hklC : k + l = Fintype.card ι := by rw [← Module.finrank_eq_card_basis b.toBasis]; omega
+  have hlkC : l + k = Fintype.card ι := by rw [← Module.finrank_eq_card_basis b.toBasis]; omega
+  have hFG : (⋆[vol, hlk]).toLinearMap.comp
+        (⋆[vol, hkl]).toLinearMap =
       ((-1 : ℝ) ^ (k * l)) • LinearMap.id := by
     apply (b.toBasis.exteriorPower k).ext
     intro I
@@ -565,55 +549,63 @@ theorem hodgeStar_hodgeStar
   have hx := LinearMap.congr_fun hFG x
   simpa [LinearMap.comp_apply] using hx
 
-/-- **The double star in degree `n - k`.** For an orthonormal basis `b` with `vol ω = 1` on its
-top wedge `ω`, starring twice on `⋀^k V` multiplies by `(-1)^(k (n - k))`, where
-`n = finrank ℝ V`. This is the form in which the sign is usually quoted. -/
+/-- **The double star in degree `n - k`.** For `vol` normalised by `vol ω = 1` on the top wedge `ω`
+of an orthonormal basis `b` (indexed by any finite linearly ordered type), starring twice on `⋀^k V`
+with Mathlib's Hodge star `⋆ = exteriorPower.hodgeStar (innerₗ V) h vol hkl` (for any proof `h` of
+bijectivity) multiplies by `(-1)^(k (n - k))`, where `n = finrank ℝ V`. This is the form in which
+the sign is usually quoted. -/
 theorem hodgeStar_hodgeStar_finrank
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1)
     {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
     (hlk : l + k = Module.finrank ℝ V)
     (x : ⋀[ℝ]^k V) :
-    hodgeStar vol hlk (hodgeStar vol hkl x) =
+    ⋆[vol, hlk] (⋆[vol, hkl] x) =
       (-1 : ℝ) ^ (k * (Module.finrank ℝ V - k)) • x := by
   have hl : Module.finrank ℝ V - k = l := by omega
   rw [hl]
   exact hodgeStar_hodgeStar b vol hvol hkl hlk x
 
-/-- **The star of `1` is the volume form.** With the normalisation `vol ω = 1` for the top wedge
-`ω` of the orthonormal basis `b`, the star of `1 : ⋀^0 V` is `ω`. -/
+/-- **The star of `1` is the volume form.** For `vol` normalised by `vol ω = 1` on the top wedge `ω`
+of an orthonormal basis `b` (indexed by any finite linearly ordered type), Mathlib's Hodge star
+`⋆ = exteriorPower.hodgeStar (innerₗ V) h vol hkl` (for any proof `h` of bijectivity) sends
+`1 : ⋀^0 V` to `ω`. -/
 theorem hodgeStar_one_eq_topVector
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1) :
-    hodgeStar vol (Nat.zero_add _) (1 : ⋀[ℝ]^0 V) = b.toBasis.topVector := by
+    ⋆[vol, Nat.zero_add _] (1 : ⋀[ℝ]^0 V) = b.toBasis.topVector := by
   rw [hodgeStar_one b vol hvol, LinearEquiv.symm_apply_eq, hvol]
 
-/-- **The star of the volume form is `1`.** For an orthonormal basis `b` with `vol ω = 1` on its
-top wedge `ω`, the star of `ω` is `1 : ⋀^0 V`; it follows by starring `1` twice. -/
+/-- **The star of the volume form is `1`.** For `vol` normalised by `vol ω = 1` on the top wedge `ω`
+of an orthonormal basis `b` (indexed by any finite linearly ordered type), Mathlib's Hodge star
+`⋆ = exteriorPower.hodgeStar (innerₗ V) h vol hkl` (for any proof `h` of bijectivity) sends `ω` to
+`1 : ⋀^0 V`; it follows by starring `1` twice. -/
 theorem hodgeStar_topVector
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1)
     (hkl : Module.finrank ℝ V + 0 = Module.finrank ℝ V) :
-    hodgeStar vol hkl b.toBasis.topVector = (1 : ⋀[ℝ]^0 V) := by
+    ⋆[vol, hkl] b.toBasis.topVector = (1 : ⋀[ℝ]^0 V) := by
   have hdouble := hodgeStar_hodgeStar b vol hvol (k := 0) (l := Module.finrank ℝ V)
     (Nat.zero_add _) hkl (1 : ⋀[ℝ]^0 V)
   rw [hodgeStar_one_eq_topVector b vol hvol] at hdouble
   simpa using hdouble
 
-/-- **The defining identity of the Euclidean star.** For `α, β` of degree `k`, the wedge
-`α ∧ ⋆β`, read through the volume trivialisation, is the inner product `⟪α, β⟫`: this is the
-pairing identity `α ∧ ⋆β = ⟪α, β⟫ ω`. -/
+/-- **The defining identity of the Euclidean star.** For `vol` normalised by `vol ω = 1` on the top
+wedge `ω` of an orthonormal basis `b` (indexed by any finite linearly ordered type) and Mathlib's
+Hodge star `⋆ = exteriorPower.hodgeStar (innerₗ V) h vol hkl` (for any proof `h` of bijectivity),
+the wedge `α ∧ ⋆β` of `α, β` of degree `k`, read through `vol`, is the inner product `⟪α, β⟫`: this
+is the pairing identity `α ∧ ⋆β = ⟪α, β⟫ ω`. -/
 theorem wedgePairing_hodgeStar
-    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (b : OrthonormalBasis ι ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1)
     {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
     (α β : ⋀[ℝ]^k V) :
-    exteriorPower.wedgePairing vol hkl α (hodgeStar vol hkl β) = ⟪α, β⟫_ℝ := by
-  rw [← hodgeStar_spec vol hkl α (hodgeStar vol hkl β), exteriorPower_innerₗ_apply]
+    exteriorPower.wedgePairing vol hkl α (⋆[vol, hkl] β) = ⟪α, β⟫_ℝ := by
+  rw [← hodgeStar_spec vol hkl α (⋆[vol, hkl] β), exteriorPower_innerₗ_apply]
   exact hodgeStar_isometry b vol hvol hkl α β
 
 end MathlibExt.LinearAlgebra.HodgeStarEuclidean
