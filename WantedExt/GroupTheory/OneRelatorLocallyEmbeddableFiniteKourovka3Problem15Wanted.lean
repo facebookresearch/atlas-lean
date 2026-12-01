@@ -41,6 +41,7 @@ FreeGroup (Fin n)`; in (b) the group defined by `r` in the variety of soluble gr
 length at most `k` is `F_n / (F_n^(k) ⟨⟨r⟩⟩)`, and the claim is stated for every `k`.
 -/
 
+
 /-- Kourovka 3.15(b) (M. I. Kargapolov): for every `k`, every group defined by one relation in the
 variety of soluble groups of derived length at most `k`, i.e. `F_n / (F_n^(k) ⟨⟨r⟩⟩)`, is
 `U`-embeddable in the class of finite groups. -/
@@ -48,6 +49,7 @@ def solubleOneRelatorGroupsLocallyEmbeddable : Prop :=
   ∀ (k n : ℕ) (r : FreeGroup (Fin n)), IsLocallyEmbeddableIntoFinite
     (FreeGroup (Fin n) ⧸
       (Subgroup.derivedSeries (FreeGroup (Fin n)) k ⊔ Subgroup.normalClosure {r}))
+
 
 /--
 Resolved false: the Kourovka Archive answers 3.15 "No, in both cases", citing Budkin and Gorbunov
