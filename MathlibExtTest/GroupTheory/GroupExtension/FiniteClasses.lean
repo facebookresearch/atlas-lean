@@ -16,9 +16,9 @@ public import Mathlib.Algebra.Group.TypeTags.Finite
 # Tests for finitely many extensions of a finite group by a lattice
 
 These examples check the defining property and the cocycle identity of the cocycle of a section,
-the normal form given by the coordinates, that sections with equal cocycles give equivalent
-extensions, and the finiteness theorems for
-extensions of `ℤ/2` by `ℤ` with the trivial action and for extensions by `ℤ²`.
+the normal form given by the coordinates, that sections with equal cocycles and equal conjugation
+actions on the kernel give equivalent extensions, and the finiteness theorems for extensions of
+`ℤ/2` by `ℤ` with the trivial action and for extensions by `ℤ²`.
 -/
 
 @[expose] public section
@@ -62,7 +62,8 @@ example (σ : S.Section) (e : E) : S.inl (σ.coord e) * σ (S.rightHom e) = e :=
 example (σ : S.Section) (n : N) (g : Q) : σ.coord (S.inl n * σ g) = n :=
   σ.coord_inl_mul n g
 
--- Sections with equal cocycles give equivalent extensions, matching the normal forms.
+-- For extensions inducing the same action, sections with equal cocycles give equivalent
+-- extensions, matching the normal forms.
 example (hS : S.conjAct = ρ.comp S.rightHom) (hS' : S'.conjAct = ρ.comp S'.rightHom)
     (σ : S.Section) (σ' : S'.Section) (h : σ.cocycle = σ'.cocycle) (n : N) (g : Q) :
     Nonempty (S.Equiv S') ∧ homOfCocycleEq hS hS' σ σ' h (S.inl n * σ g) = S'.inl n * σ' g :=
