@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
+public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 
 /-!
 # Congruences for `spt2‾(n)` (statements)
@@ -249,27 +250,6 @@ public theorem_wanted qPochhammer_three_dissection_product_one_two (q : ℂ) (hq
         (qPochhammerInfRaw (q ^ 6) (q ^ 6) *
           qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2)
 
-/--
-**3-dissection of the product form of Ramanujan's psi function.** Let $q$ be a complex number
-with $|q| < 1$, and for $k \ge 1$ let
-$f_k = (q^k; q^k)_\infty = \prod_{n=0}^{\infty} (1 - q^k (q^k)^n)$ be the raw infinite
-q-Pochhammer product. Then
-$$\frac{f_2^2}{f_1} = \frac{f_6 f_9^2}{f_3 f_{18}} + q \frac{f_{18}^2}{f_9}.$$
-
-Here $f_2^2/f_1$ is the product form of Ramanujan's theta function
-$\psi(q) = \sum_{n \ge 0} q^{n(n+1)/2}$.
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Lemma 3.
--/
-public theorem_wanted ramanujanPsi_three_dissection (q : ℂ) (hq : ‖q‖ < 1) :
-    qPochhammerInfRaw (q ^ 2) (q ^ 2) ^ 2 / qPochhammerInfRaw q q =
-      qPochhammerInfRaw (q ^ 6) (q ^ 6) *
-          qPochhammerInfRaw (q ^ 9) (q ^ 9) ^ 2 /
-        (qPochhammerInfRaw (q ^ 3) (q ^ 3) *
-          qPochhammerInfRaw (q ^ 18) (q ^ 18)) +
-      q * qPochhammerInfRaw (q ^ 18) (q ^ 18) ^ 2 /
-        qPochhammerInfRaw (q ^ 9) (q ^ 9)
 
 /--
 **3-dissection of the product form of Ramanujan's psi function at negated argument.** Let $q$ be
