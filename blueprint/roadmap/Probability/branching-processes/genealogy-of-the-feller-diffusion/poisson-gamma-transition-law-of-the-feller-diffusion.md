@@ -24,6 +24,11 @@ $$\mathbb P(A_n(s)=k\mid A_\infty(s)=l)=\binom lk\frac{n!}{l_{(n)}}\binom{n-1}{k
 
 independent of $X(0)$ and $X(t)$, where $l_{(n)}=l(l+1)\cdots(l+n-1)$.
 
+## Depends on
+
+- [Kendall's law of the linear birth–death process](../linear-birth-death-process/prob.md)
+- [Generation-size law of a Galton–Watson process](../galton-watson-process/law.md)
+
 ## Proof idea
 
 Solving the forward equation by a Laplace transform in $x$ gives $\mathbb E[e^{-\theta X(t)}\mid X(0)=x_0]=\exp\{-x_0\mu(t)\,\theta\beta(t)/(1+\theta\beta(t))\}$, the transform of a compound Poisson sum of exponentials, which is the mixture above. The sampling formula is a general property of exchangeable binary trees, applied to the Feller genealogy.

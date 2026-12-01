@@ -29,3 +29,7 @@ Dynamics of biochemical reaction networks and gene regulatory circuits: mass-act
 - [Structured cell-cycle models](structured-cell-cycle-models/README.md)
 - [Model reduction and identifiability](model-reduction-and-identifiability/README.md)
 - [Cellular and biochemical dynamics](cellular-and-biochemical-dynamics/README.md)
+
+## Further mathematical reading
+
+- [Observability, structural identifiability and profile likelihood in systems-biology models](systems-biology-reading-guide.md)

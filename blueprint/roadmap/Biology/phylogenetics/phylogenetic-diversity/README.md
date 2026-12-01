@@ -6,3 +6,7 @@
 - [Standardized phylogenetic beta diversity](standardized-phylogenetic-beta-diversity/README.md)
 - [Axiomatic phylogenetic diversity indices and the uniqueness of Fair Proportion](axiomatic-phylogenetic-diversity-indices-and-the-uniqueness-of-fair-proportion.md)
 - [Fair proportion index equals the Shapley value on cluster systems](fair-proportion-index-equals-the-shapley-value-on-cluster-systems.md)
+
+## Mathematical results
+
+- [Mean and variance of rooted phylogenetic diversity under rarefaction](rooted-phylogenetic-diversity-under-rarefaction.md)
