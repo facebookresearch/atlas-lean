@@ -36,6 +36,8 @@ public import Domains.Biology.StatisticalGenetics.AssociationTests.OddsRatioColl
 
 namespace WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
 
+open Domains.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted (odds)
+
 /-- **Noncollapsibility of the odds ratio** (Greenland, Robins and Pearl 1999, p. 39; Gail 1986).
 Let `q ∈ (0, 1)` be `P(Z = 1)`, let every stratum risk `r x z` lie in `(0, 1)`, and let
 `m x = q r(x, 1) + (1 - q) r(x, 0)` be the marginal risk (the mixture that holds when `X` is
