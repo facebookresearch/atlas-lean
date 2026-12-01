@@ -17,8 +17,9 @@ For an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N Q` and a prime `
 `CuspForm.atkinLehner W k` commutes with `T_ℓ` (`CuspForm.atkinLehner_heckeTLin`).
 
 `W` is replaced by a datum `W_ℓ = !![Q x, ℓ y; Q R ℓ, Q]` at level `N ℓ`, with `Q x - R ℓ² y = 1`,
-so `W_ℓ ≡ diag(1, Q) (mod ℓ)`. A datum at a level divisible by `N` is `γ W` with `γ ∈ Γ₀(N)`, so
-`W_ℓ` acts on forms for `Γ₀(N)` as `W` does. Then `diag(ℓ, 1) W_ℓ = γ W_ℓ diag(ℓ, 1)` and
+so `W_ℓ ≡ diag(1, Q) (mod ℓ)`. A datum at the same `Q`, at a level divisible by `N`, is `γ W`
+with `γ ∈ Γ₀(N)`, so `W_ℓ` acts on forms for `Γ₀(N)` as `W` does. Then
+`diag(ℓ, 1) W_ℓ = γ W_ℓ diag(ℓ, 1)` and
 `!![1, j; 0, ℓ] W_ℓ = γ W_ℓ !![1, j'; 0, ℓ]` with `γ ∈ Γ₀(N)` and `j' ≡ Q j (mod ℓ)`, which
 permutes the coset representatives of `T_ℓ`.
 
@@ -65,7 +66,8 @@ private lemma mul_alGL_eq_of_mat {M : ℕ} [NeZero M] (V : AtkinLehnerDatum M Q)
     SpecialLinearGroup.mapGL_coe_matrix, SpecialLinearGroup.map_apply_coe, ← Matrix.map_mul,
     ← Matrix.map_mul, ← Matrix.map_mul, h]
 
--- A datum at a level `M` divisible by `N` is a datum at level `N` up to `Γ₀(N)` on the left.
+-- A datum at the same `Q`, at a level `M` divisible by `N`, is a datum at level `N` up to `Γ₀(N)`
+-- on the left.
 private lemma exists_alGL_eq_mapGL_mul {M : ℕ} [NeZero M] (V : AtkinLehnerDatum M Q)
     (W : AtkinLehnerDatum N Q) (hNM : N ∣ M) :
     ∃ γ ∈ Gamma0 N, V.alGL = SpecialLinearGroup.mapGL ℝ γ * W.alGL := by
@@ -187,8 +189,8 @@ private lemma heckeUpperMatrix_mul_alGL (W : AtkinLehnerDatum N Q) {ℓ : ℕ} [
       (val_heckeUpperMatrix_eq_map hℓ j) (val_heckeUpperMatrix_eq_map hℓ j') key⟩
   simp [heckeUpperConj, W.hM_int]
 
--- The Atkin–Lehner operator commutes with the Hecke operators `T_ℓ`, `ℓ ∤ N`, in every weight;
--- for `Q = N` this specializes, through `CuspForm.alSlash_eq_fricke`, to
+-- The Atkin–Lehner operator commutes with the Hecke operators `T_ℓ` for the primes `ℓ ∤ N`, in
+-- every weight; for `Q = N` this specializes, through `CuspForm.alSlash_eq_fricke`, to
 -- `CuspForm.fricke_heckeTLin`.
 theorem atkinLehner_heckeTLin (W : AtkinLehnerDatum N Q) (k : ℤ) {ℓ : ℕ} (hℓ : ℓ.Prime)
     (hℓN : ¬ ℓ ∣ N) (f : CuspForm (Gamma0 N) k) :

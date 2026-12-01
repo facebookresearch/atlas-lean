@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSlash
-public import MathlibExt.NumberTheory.ModularForms.FrickeNewSubspace
+public import MathlibExt.NumberTheory.ModularForms.PeterssonSlashMove
+public import MathlibExt.NumberTheory.ModularForms.PeterssonProperties
+public import MathlibExt.NumberTheory.ModularForms.GammaFundamentalSetTransport
+public import MathlibExt.NumberTheory.ModularForms.FrickeGamma0
 public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSquare
 
 /-!
