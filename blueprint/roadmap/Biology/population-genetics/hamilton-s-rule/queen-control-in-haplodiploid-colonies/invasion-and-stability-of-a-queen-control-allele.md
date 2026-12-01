@@ -23,7 +23,7 @@ If $p' > p$, condition 1 is strictly weaker than condition 2, so three regimes o
 
 - [Lyapunov's indirect method (linearized stability), conditional decay form](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md)
 - [Lyapunov's indirect method, instability](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
-- [Brouwer's fixed-point theorem for the standard simplex](../../../../Topology/algebraic-topology/brouwer-fixed-point-theorem/exists-fixed-point.md)
+- [Brouwer's fixed-point theorem for the standard simplex](../../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point.md)
 
 ## Expansion
 
