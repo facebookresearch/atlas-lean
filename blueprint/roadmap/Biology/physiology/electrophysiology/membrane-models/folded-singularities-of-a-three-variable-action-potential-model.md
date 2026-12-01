@@ -8,7 +8,8 @@ with $y_\infty(V) = 1/\big(1 + e^{(V - VT_y)/k_y}\big)$ for $y = d, f, x$. The d
 $C_m = 1$, $E_{Ca} = 100$, $G_{Ca} = 0.025$, $E_K = -80$, $G_K = 0.04$, $VT_f = -20$, $k_f = 8.6$, $\tau_f = 80$,
 $VT_x = -40$, $k_x = -5$, $\tau_x = 300$, $VT_d = -35$ and $k_d = -6.24$ (units of $\mu$F/cm², mV, mS/cm² and ms).
 Table 1 prints the unit of $k_d$ as "-mV" rather than "mV"; this page records the value $-6.24$ as printed and
-does not resolve the extra sign in the unit.
+does not resolve the extra sign in the unit. For the model family, this page requires $C_m,\tau_f,\tau_x>0$ and
+$k_d,k_f,k_x\ne0$, so the time derivatives and sigmoid formulas are defined; these are page restrictions satisfied by the default values.
 The source takes this model from earlier work. What this page defines is the source's (1, 2)-fast–slow analysis of
 it, in which $V$ is fast and both $f$ and $x$ are slow.
 

@@ -13,3 +13,4 @@ oxygen follows [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria
 - [Oxygen–hemoglobin dissociation curve](oxygen-hemoglobin-dissociation-curve.md)
 - [Oxygen content of blood](oxygen-content-of-blood.md)
 - [Bohr effect](bohr-effect.md)
+- [Mathematical models of respiratory physiology](mathematical-respiratory-physiology/README.md): airway mechanics, acinar transport, diffusion imaging, respiratory rhythms and breathing-control models.
