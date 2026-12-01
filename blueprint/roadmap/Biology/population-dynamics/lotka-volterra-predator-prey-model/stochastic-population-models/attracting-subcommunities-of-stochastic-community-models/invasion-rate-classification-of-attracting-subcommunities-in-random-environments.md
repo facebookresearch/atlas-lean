@@ -27,7 +27,7 @@ $$\lim_{\operatorname{dist}(z,K)\to 0,\ z\in\mathcal S_+}\ \mathbb{P}_z\Big\{\li
 
 started from an interior state $z\in\mathcal S_+$ (all species positive) near the community $I$, the outsiders go extinct exponentially fast with probability close to one.
 
-*(2)* If every $J\notin E_1$ satisfies $\max_i r_i(\nu)>0$ for all $\nu\in\mathcal{M}^{J,+}$, and the union of the $E_1$ faces is accessible, then from every interior state
+*(2)* If every $J\notin E_1$ satisfies $\max_i r_i(\nu)>0$ for all $\nu\in\mathcal{M}^{J,+}$, and the union $\bigcup_{I\in E_1}\mathcal S^I_+$ of the interiors of the $E_1$ faces is accessible, then from every interior state
 
 $$\sum_{I\in E_1}p_{z,I}=1,$$
 

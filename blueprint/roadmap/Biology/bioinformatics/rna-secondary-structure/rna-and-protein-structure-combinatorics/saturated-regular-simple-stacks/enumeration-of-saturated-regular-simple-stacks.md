@@ -16,9 +16,15 @@ Since the number of $k$-saturated 2-regular simple stacks is $LO_k(n)=R_s(n,\lfl
 
 $$ELO(n,k)=\sum_{t=1}^{k+1}\sum_{i=1}^{4}\binom{k+1}{t}\binom{2t+k}{t-1}\binom{t}{n-2k-2-t+i}P_i(k,t),$$
 
-with explicit rational functions $P_i(k,t)$ (falling-factorial denominators), e.g.
+where $(x)_r=x(x-1)\cdots(x-r+1)$ is the $r$-th falling factorial and the four rational functions $P_1,P_2,P_3,P_4$ are
 
-$$P_1(k,t)=\frac{2(k-t+1)}{(k+1)_3(k+2t)_2}\bigl(k^3+(4t-2)k^2+(2t^2-4t+1)k-2t^3-4t^2+4t\bigr).$$
+$$\begin{aligned}
+P_1(k,t) &= \frac{2(k-t+1)}{(k+1)_3(k+2t)_2}\bigl(k^3+(4t-2)k^2+(2t^2-4t+1)k-2t^3-4t^2+4t\bigr),\\
+P_2(k,t) &= \frac{k-t+1}{(k+1)_4(k+2t)_2}\bigl(7k^4+(22t-22)k^3+(-3t^2-49t+17)k^2-(22t^3+13t^2-37t+2)k+6t^4+44t^3-4t^2-18t\bigr),\\
+P_3(k,t) &= \frac{2(k-t+1)_2}{(k+1)_4(k+2t)_3}\bigl(k^4+(7t-6)k^3+(15t^2-32t+13)k^2+(7t^3-44t^2+45t-12)k-4t^4-18t^3+48t^2-30t+4\bigr),\\
+P_4(k,t) &= \frac{(t-1)(k+t+1)}{(k+1)_4(k+2t)_5}\bigl(4k^6+(16t-42)k^5+(8t^2-106t+160)k^4-(24t^3-26t^2-204t+270)k^3\\
+&\quad +(-10t^4+132t^3-244t^2-50t+196)k^2+(13t^5-8t^4-217t^3+468t^2-208t-48)k-2t^6-20t^5+66t^4+68t^3-304t^2+192t\bigr).
+\end{aligned}$$
 
 It is obtained by summing a uniform formula over the six types of primary component (the connected components containing vertices $1$ and $n$), and it specializes to the known count of optimal extended 2-regular simple stacks.
 

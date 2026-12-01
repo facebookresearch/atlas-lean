@@ -1,6 +1,6 @@
 # Local common-reaction-path coupling converges to the split coupling
 
-**Setting.** A stochastic reaction network on $\mathbb{Z}^d$ with reactions $k=1,\dots,R$, reaction vectors $\zeta_k$ and intensities $\lambda_k$ (for $X$) or $\tilde\lambda_k$ (for $Z$, e.g. perturbed parameters) has the random time-change representation $X(t)=X(0)+\sum_kY_k\big(\int_0^t\lambda_k(X(s))\,ds\big)\zeta_k$ with independent unit-rate Poisson processes $Y_k$. Couplings of $X$ and $Z$ reduce the variance of finite-difference sensitivity and multilevel Monte Carlo estimators.
+**Setting.** A stochastic reaction network on $\mathbb{Z}^d$ with reactions $k=1,\dots,R$, reaction vectors $\zeta_k$ and intensities $\lambda_k$ (for $X$) or $\tilde\lambda_k$ (for $Z$, e.g. perturbed parameters) has the random time-change representation $X(t)=X(0)+\sum_kY_k\big(\int_0^t\lambda_k(X(s))\,ds\big)\zeta_k$ with independent unit-rate Poisson processes $Y_k$. Assume $X(0)=Z(0)$. Couplings of $X$ and $Z$ reduce the variance of finite-difference sensitivity and multilevel Monte Carlo estimators.
 
 *(i)* **Split coupling (SC):** with $r_{1k}=\lambda_k(X)\wedge\tilde\lambda_k(Z)$, $r_{2k}=\lambda_k(X)-r_{1k}$, $r_{3k}=\tilde\lambda_k(Z)-r_{1k}$,
 
@@ -16,7 +16,7 @@ so the two processes share the jumps counted by $Y_{1k}$.
 
 $$\big(X^{\pi_n}_{\rm crp},Z^{\pi_n}_{\rm crp}\big)\Longrightarrow\big(X_{\rm sc},Z_{\rm sc}\big)$$
 
-weakly in the product Skorokhod topology on $D_{\mathbb{R}^d}[0,\infty)^2$. More generally the same holds for any splitting of the intensities into nonnegative parts $r_{1k}+r_{2k}$ for $X$ and $r_{1k}+r_{3k}$ for $Z$: local CRP with shared clocks for these rates converges to the corresponding split-type coupling.
+weakly in the product Skorokhod topology on $D_{\mathbb{R}^d}[0,\infty)^2$.
 
 ## Expansion
 

@@ -14,7 +14,7 @@ the vertices pointing to every vertex of the other color. A *support set* is a m
 
 ## Expansion
 
-In the LRT of a 2-colored BMG an inner vertex $v\ne\rho$ has two colors below it, and since each subtree of the LRT explains a connected BMG, some child of $v$ carries a single color and is therefore a leaf. A leaf $x$ hanging directly from the root has the root as last common ancestor with every leaf of the other color, so it best-matches all of them and lies in $U$; any in-neighbor of $x$ must likewise reach $x$ at the root, so it is also attached to $\rho$, giving closure under in-neighbors. Conversely, a vertex deeper in the tree has an in-neighbor whose best matches stop below the root, which the iterated pruning removes.
+In the LRT of a 2-colored BMG an inner vertex $v\ne\rho$ has two colors below it, and since each subtree of the LRT explains a connected BMG, some child of $v$ carries a single color and is therefore a leaf. A leaf $x$ hanging directly from the root has the root as last common ancestor with every leaf of the other color, so it best-matches all of them and lies in $U$; any in-neighbor of $x$ must likewise reach $x$ at the root, so it is also attached to $\rho$, giving closure under in-neighbors. Conversely, a leaf deeper in the tree is either not an umbrella vertex (some leaf of the other colour outside its subtree is not its best match) or, if it is one, has an in-neighbor in its subtree whose best matches stop below the root; either way the iterated pruning removes it.
 
 ## Sources
 

@@ -18,7 +18,7 @@ a concatenation of at most $e-1$ ordinary line segments; it is unique, a geodesi
 
 ## Expansion
 
-A point of $\Gamma_{u,v}$ is the coordinatewise maximum of two translated vectors, $\max\{u + a_1, v + a_2\}$, so as $a_1 - a_2$ varies each coordinate switches from $u$ to $v$ at a breakpoint; between breakpoints the point moves linearly and the order of the pairwise distances, hence the topology, is fixed. Clade preservation and the NNI statement are proved by tracking, coordinate by coordinate, which of the two endpoints realizes the maximum on each piece of the segment, and checking the ultrametric three-point conditions for the leaves in $X_0$ (resp. the four subtrees involved in the NNI).
+A point of $\Gamma_{u,v}$ is the coordinatewise maximum of two translated vectors, $\max\{u + a_1, v + a_2\}$, so as $a_1 - a_2$ varies each coordinate switches from $u$ to $v$ at a breakpoint; between breakpoints the point moves linearly inside a single cell of the tropical polytope, so its tree topology is fixed (Theorem 3, Proposition 4); the order of the pairwise distances need not be fixed. Clade preservation and the NNI statement are proved by tracking, coordinate by coordinate, which of the two endpoints realizes the maximum on each piece of the segment, and checking the ultrametric three-point conditions for the leaves in $X_0$ (resp. the four subtrees involved in the NNI).
 
 ## Sources
 
