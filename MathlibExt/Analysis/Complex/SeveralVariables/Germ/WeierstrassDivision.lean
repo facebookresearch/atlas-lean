@@ -66,8 +66,10 @@ private theorem coeff_cons_zero_X_zero_pow (j k : ℕ) :
   rw [← coeff_z1Coeff, z1Coeff_X_zero_pow]
   split_ifs <;> simp
 
-/-- If the coefficients of `z₁ʲ w⁰` of `L` vanish for `j ≤ k`, then `L` becomes small compared
-with `z₁ᵏ` on a small enough polydisc: `‖L‖_R < R₀ ^ k` for some polyradius `R ≤ R₀`. -/
+/-- Let `R₀` be a polyradius with positive entries and suppose `L` has finite weighted `ℓ¹` norm at
+`R₀`. If the coefficients of `z₁ʲ w⁰` of `L` vanish for all `j ≤ k`, there is a polyradius `R ≤ R₀`
+with positive entries and `l1Norm R L < (R 0) ^ k`, where `R 0` is the first radius after
+shrinking: `L` becomes small compared with `z₁ᵏ` on a small enough polydisc. -/
 theorem exists_polyradius_l1Norm_lt {R₀ : Fin (n + 1) → ℝ} (hR₀ : ∀ i, 0 < R₀ i)
     {L : MvPowerSeries (Fin (n + 1)) ℂ} (hL : HasL1Bound R₀ L) {k : ℕ}
     (hc : ∀ j ≤ k, coeff (Finsupp.cons j 0) L = 0) :
