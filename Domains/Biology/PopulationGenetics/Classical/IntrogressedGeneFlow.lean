@@ -38,7 +38,7 @@ public section
 
 open Filter Topology
 
-namespace MathlibExt.Biology.PopulationGenetics.Classical
+namespace Domains.Biology.PopulationGenetics.Classical.IntrogressedGeneFlow
 
 private theorem pulse_total (p c q : ℝ) (linked escaped : ℕ → ℝ)
     (h₀ : linked 0 = p ∧ escaped 0 = 0)
@@ -156,4 +156,4 @@ theorem single_pulse_gene_flow (p₀ r s : ℝ) (_hp₀ : p₀ ∈ Set.Icc 0 1)
     rw [hcA]
     ring
 
-end MathlibExt.Biology.PopulationGenetics.Classical
+end Domains.Biology.PopulationGenetics.Classical.IntrogressedGeneFlow
