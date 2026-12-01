@@ -5,3 +5,4 @@ Splitting probabilities and moments of first-passage times of finite continuous-
 - [Spanning-forest formula for inverses of Laplacian submatrices](spanning-forest-formula-for-inverses-of-laplacian-submatrices.md)
 - [Splitting probabilities as spanning-forest ratios](splitting-probabilities-as-spanning-forest-ratios.md)
 - [Moments of first-passage times as spanning-forest ratios](moments-of-first-passage-times-as-spanning-forest-ratios.md)
+- [Brownian ratchet models of protein translocation](brownian-ratchet-models-of-protein-translocation/README.md)
