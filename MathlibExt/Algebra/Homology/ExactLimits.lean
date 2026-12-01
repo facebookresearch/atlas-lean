@@ -125,8 +125,9 @@ public theorem homologyLimitIso_hom_comp_π (K : J ⥤ HomologicalComplex C c) (
 set_option backward.isDefEq.respectTransparency false in
 /-- The inverse projection formula for the homology-limit comparison.
 
-The inverse comparison followed by the homology map of `lim K → K_j` equals the projection
-from the limit of the homology diagram at `j`. -/
+In an abelian category `C` with `J`-limits whose limit functor preserves homology, the inverse
+comparison followed by the homology map of `lim K → K_j` equals the projection from the limit
+of the homology diagram at `j`. -/
 public theorem homologyLimitIso_inv_comp_map_π (K : J ⥤ HomologicalComplex C c) (i : ι) (j : J) :
     (homologyLimitIso K i).inv ≫ (homologyFunctor C c i).map (limit.π K j) =
       limit.π (K ⋙ homologyFunctor C c i) j := by
