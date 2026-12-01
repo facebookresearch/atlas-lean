@@ -19,7 +19,7 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Arithmetization of syntax and the diagonal lemma](arithmetization-of-syntax-and-the-diagonal-lemma.md)
 - [Reverse mathematics](reverse-mathematics.md)
 - [Craig interpolation for first-order logic](craig-interpolation-for-first-order-logic.md)
-- [Cut elimination for the classical sequent calculus LK](cut-elimination-for-the-classical-sequent-calculus.md)
+- [Cut elimination for the classical sequent calculus](cut-elimination-for-the-classical-sequent-calcul/README.md)
 - [Automatability of Proof Systems](automatability-of-proof-systems/README.md)
 - [Simulations, Lower Bounds and Refutation Certificates](simulations-lower-bounds-and-refutation-certificates/README.md)
 - [Resolution Separations and Supercritical Trade-offs](resolution-separations-and-supercritical-tradeoffs/README.md)

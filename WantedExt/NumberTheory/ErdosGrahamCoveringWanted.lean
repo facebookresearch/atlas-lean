@@ -63,40 +63,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.ErdosGrahamCoveringWanted
 
-/-- `a` gives a CD congruence set of `n`: the classes
-`a d (mod d)` for the divisors `d > 1` of `n`, where
-two distinct classes overlap (share an integer) only
-if their moduli are coprime.
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Section 1 (CD congruence set of `n`). -/
-def IsCDCongruenceSetOf (n : ℕ) (a : ℕ → ℤ) : Prop :=
-  ∀ d ∈ n.divisors, ∀ d' ∈ n.divisors, 1 < d → 1 < d' → d ≠ d' →
-    (∃ x : ℤ, x ≡ a d [ZMOD (d : ℤ)] ∧ x ≡ a d' [ZMOD (d' : ℤ)]) →
-      Nat.Coprime d d'
-
-/-- `n` is non-intersecting if it has a CD congruence
-set.
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Section 1. -/
-def IsNonIntersecting (n : ℕ) : Prop :=
-  ∃ a : ℕ → ℤ, IsCDCongruenceSetOf n a
-
-/-- Characteristic example: a prime is
-non-intersecting (its only divisor `d > 1` is itself).
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Section 1. -/
-theorem isNonIntersecting_of_prime {p : ℕ} (hp : p.Prime) :
-    IsNonIntersecting p := by
-  refine ⟨fun _ => 0, fun d hd d' hd' h1 h1' hne _ => ?_⟩
-  rw [Nat.Prime.divisors hp, Finset.mem_insert, Finset.mem_singleton] at hd hd'
-  omega
-
 /-- **Lemma 2.1**: a CD congruence set
 `{a_i (mod d_i)}` covers the integers with density
 `∑_{s ≥ 1} (-1)^(s+1) ∑_{S ∈ I_s} 1 / ∏_{i ∈ S} d_i`,
@@ -136,17 +102,6 @@ theorem_wanted sum_inv_divisors_one_lt_eq (n : ℕ) (hn : 0 < n) :
       -1 + ∑ d ∈ n.divisors, (1 : ℚ) / d =
         -1 + ∏ p ∈ n.primeFactors,
           ∑ j ∈ Finset.range (n.factorization p + 1), (1 : ℚ) / (p : ℚ) ^ j
-
-/-- **Lemma 3.1**: if `n > 1` is non-intersecting and
-`p` is the smallest prime dividing `n`, then `n / p`
-has fewer than `p` distinct prime divisors.
-
-Source: Sarosh Adenwalla, "A Question of Erdős and
-Graham on Covering Systems", INTEGERS 26 (2026),
-Article A52, Lemma 3.1 (`integers-2026-A52-lem-3-1`). -/
-theorem_wanted card_primeFactors_div_minFac_lt (n : ℕ) (hn : 1 < n)
-    (h : IsNonIntersecting n) :
-    (n / n.minFac).primeFactors.card < n.minFac
 
 /-- **Proposition 4.1**: `p ^ k` (`p` prime, `k ≥ 1`)
 is non-intersecting, and every CD congruence set of
