@@ -319,8 +319,8 @@ theorem run_succ_of_le (L : FixedStream E J T) (s : E) (x : Fin T → E) {i : �
 
 /-- **Terminal output law.** When the state type has measurable singletons, the setting of
 `outputLaw_apply` and `isProbabilityMeasure_outputLaw`, this is the mixture of the ambient output
-measures by the PMF at the horizon, conditional on the signal and row array. For other
-σ-algebras on the state type, `Measure.bind` gives no meaningful value. See
+measures by the PMF at the horizon, conditional on the signal and row array. Without appropriate
+measurability of the output kernel, this mixture interpretation is not guaranteed. See
 `SubsphereCurrent.lean`, lines 258–259. -/
 noncomputable def outputLaw [MeasurableSpace J] (L : FixedStream E J T) (s : E) (x : Fin T → E) :
     Measure E :=
