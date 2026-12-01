@@ -307,7 +307,6 @@ public theorem_wanted alternating_binomial_sum_four_gibonacci_product
           E (2 * n + k) * G (2 * n + r) * H (2 * n + s) * I (2 * n + t))
 
 
-
 /-- **Four-index product identity for two gibonacci sequences.** Let
 $G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
 $G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and let $F_m$ be
