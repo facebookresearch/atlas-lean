@@ -1,4 +1,4 @@
-# Integral means and integrability of univalent functions
+# Integral means and integrability
 
 - [Brennan's area integrability for maps onto the disk](brennan-area-integrability.md)
 - [Strict inverse-first-power integral-means estimate](inverse-first-power-integral-means.md)
