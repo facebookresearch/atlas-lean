@@ -86,4 +86,21 @@ example :
       PowerSeries.X ^ 2 * fibStepGF 2 * fibStepGF 4 - fibStepGF 3 + fibStepGF 2 :=
   fibStepGF_triple_consecutive (m := 2) (hm := by decide)
 
+-- Unequal gaps exercise both geometric factors: at degree twelve the product contributes
+-- 24, the two corrections subtract 3 and 1, and their cross term has not yet started.
+open PowerSeries in
+example : coeff 12
+    (X ^ 2 * (1 - X) * (1 - X ^ 2) * fibStepGF 2 * fibStepGF 7 -
+      (1 - X) ^ 2 * (fibStepGF 4 - fibStepGF 2)) = 20 := by
+  have h := congrArg (coeff 12) (fibStepGF_triple_identity 2 2 3 (by decide) (by decide)
+    (by decide))
+  rw [← h]
+  change coeff (6 + 6)
+    (X ^ 6 * (1 - X ^ 2) * (1 - X ^ 3) * fibStepGF 2 * fibStepGF 4 * fibStepGF 7) = 20
+  simp only [mul_assoc]
+  rw [coeff_X_pow_mul]
+  simp only [sub_mul, mul_sub, one_mul, map_sub, coeff_X_pow_mul']
+  simp only [coeff_mul, fibStepGF, coeff_mk]
+  decide +kernel
+
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
