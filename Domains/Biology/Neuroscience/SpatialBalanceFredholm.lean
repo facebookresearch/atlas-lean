@@ -219,8 +219,8 @@ public theorem sine_closure_iff (A : Matrix (Fin 2) (Fin 2) ℝ) (g R f : Fin 2 
   rw [inv_mul_eq_div, ← eq_sub_iff_add_eq, div_eq_iff (by positivity : Real.pi ^ 2 ≠ 0)]
   constructor <;> intro h <;> linear_combination -h
 
-/-- The rectified gain law, as an almost-everywhere equality for each population.
-Currents are calculated from the recurrent integral and the given external drive. -/
+/-- The raw rectified equation permits any real gains; equality is almost everywhere.
+The firing-rate model requires every population gain to be strictly positive. -/
 @[expose] public def Rectified (N : ℕ) (A : Matrix (Fin 2) (Fin 2) ℝ) (F r : Profiles)
     (g : Fin 2 → ℝ) : Prop := ∀ a, ∀ᵐ x ∂volume.restrict (Icc (0 : ℝ) 1),
       r a x = g a * max (meanCurrent N A F r a x) 0
