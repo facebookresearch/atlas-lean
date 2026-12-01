@@ -8,7 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+import Mathlib.Data.List.Sort
+import Mathlib.Data.Multiset.Sort
 import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 
 /-!
@@ -208,5 +211,646 @@ public theorem sumDistinctPartsMultAtLeast_eq_sum_partition (m n : ℕ) (hm : 0 
           Nat.Partition.card_count_ge hjpos (mem_filter.mp hj).2, mul_comm]
 
 end
+
+
+namespace MercaGardenOfEden
+
+-- Hopkins–Sellers, INTEGERS 7(2) (2007), A19, §3: their worked example determines
+-- the new leading part as `length - 3 * (j + 1)`, not `length - 3 * j + 3`.
+-- A zero leading slot is omitted; the empty partition and its all-ones partner are included.
+
+private def offset (j : Nat) : Nat := 3 * (j * (j + 1)) / 2
+
+private theorem offset_succ (j : Nat) : offset (j + 1) = offset j + 3 * (j + 1) := by
+  have h : 3 * ((j + 1) * (j + 1 + 1)) = 3 * (j * (j + 1)) + 2 * (3 * (j + 1)) := by
+    simp only [Nat.add_mul, Nat.mul_add, Nat.one_mul, Nat.mul_one]
+    omega
+  unfold offset
+  rw [h]
+  omega
+
+private theorem le_offset (j : Nat) : j ≤ offset j := by
+  induction j with
+  | zero => decide
+  | succ j ih => rw [offset_succ]; omega
+
+private theorem offset_increases (j : Nat) : offset j < offset (j + 1) := by
+  rw [offset_succ]
+  omega
+
+private def lowerParts : List Nat → List Nat
+  | [] => []
+  | a :: as => if 2 ≤ a then (a - 1) :: lowerParts as else lowerParts as
+
+private def up (j : Nat) (xs : List Nat) : List Nat :=
+  let a := xs.length - 3 * (j + 1)
+  if a = 0 then lowerParts xs else a :: lowerParts xs
+
+private def down (j : Nat) (xs : List Nat) : List Nat :=
+  xs.tail.map Nat.succ ++ List.replicate (xs.headD 0 + 3 * j - xs.tail.length) 1
+
+private def step (j : Nat) (xs : List Nat) : Nat × List Nat :=
+  if xs.headD 0 + 3 * j + 2 ≤ xs.length then (j + 1, up j xs) else (j - 1, down j xs)
+
+private theorem lower_replicate_ones (k : Nat) : lowerParts (List.replicate k 1) = [] := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp [List.replicate_succ, lowerParts, ih]
+
+private theorem lower_down_tail (xs : List Nat) (k : Nat) (pos : ∀ x ∈ xs, 0 < x) :
+    lowerParts (xs.map Nat.succ ++ List.replicate k 1) = xs := by
+  induction xs with
+  | nil => exact lower_replicate_ones k
+  | cons a as ih =>
+      have ha : 2 ≤ a.succ := by
+        have := pos a (by simp)
+        omega
+      have htail : ∀ x ∈ as, 0 < x := fun x hx => pos x (List.mem_cons_of_mem a hx)
+      simp [lowerParts, ha, ih htail]
+
+private theorem down_length (j : Nat) (xs : List Nat)
+    (enough : xs.tail.length ≤ xs.headD 0 + 3 * j) :
+    (down j xs).length = xs.headD 0 + 3 * j := by
+  simp only [down, List.length_append, List.length_map, List.length_replicate]
+  omega
+
+private theorem up_down (j : Nat) (xs : List Nat) (hj : 1 ≤ j)
+    (enough : xs.tail.length ≤ xs.headD 0 + 3 * j) (pos : ∀ x ∈ xs, 0 < x) :
+    up (j - 1) (down j xs) = xs := by
+  have hlead : (down j xs).length - 3 * (j - 1 + 1) = xs.headD 0 := by
+    rw [Nat.sub_add_cancel hj, down_length j xs enough]
+    omega
+  have htail : ∀ x ∈ xs.tail, 0 < x := by
+    intro x hx
+    apply pos x
+    cases xs with
+    | nil => simp at hx
+    | cons a as => exact List.mem_cons_of_mem a hx
+  have hlower : lowerParts (down j xs) = xs.tail := lower_down_tail xs.tail _ htail
+  simp only [up, hlead, hlower]
+  cases xs with
+  | nil => simp
+  | cons a as =>
+      have ha : a ≠ 0 := Nat.ne_of_gt (pos a (by simp))
+      simp [ha]
+
+private theorem all_ones (xs : List Nat) (h : ∀ x ∈ xs, x = 1) :
+    xs = List.replicate xs.length 1 := by
+  induction xs with
+  | nil => rfl
+  | cons a as ih =>
+      have ha := h a (by simp)
+      have ht : ∀ x ∈ as, x = 1 := fun x hx => h x (List.mem_cons_of_mem a hx)
+      rw [List.length_cons, List.replicate_succ, ← ih ht, ha]
+
+private theorem head_le_one_all_ones (xs : List Nat) (b : xs.headD 0 ≤ 1)
+    (pos : ∀ x ∈ xs, 0 < x) (ord : xs.Pairwise fun a b => b ≤ a) :
+    xs = List.replicate xs.length 1 := by
+  apply all_ones
+  cases xs with
+  | nil => simp
+  | cons a as =>
+      intro x hx
+      have hp := pos x hx
+      have hxa : x ≤ a := by
+        rcases List.mem_cons.mp hx with e | e
+        · exact Nat.le_of_eq e
+        · exact (List.pairwise_cons.mp ord).1 x e
+      change a ≤ 1 at b
+      omega
+
+private theorem restore_lower (xs : List Nat) (pos : ∀ x ∈ xs, 0 < x)
+    (ord : xs.Pairwise fun a b => b ≤ a) :
+    (lowerParts xs).map Nat.succ ++ List.replicate (xs.length - (lowerParts xs).length) 1 = xs := by
+  induction xs with
+  | nil => rfl
+  | cons a as ih =>
+      by_cases ha : 2 ≤ a
+      · have htail : ∀ x ∈ as, 0 < x := fun x hx => pos x (List.mem_cons_of_mem a hx)
+        have hs : (a - 1).succ = a := by omega
+        have hn : as.length + 1 - ((lowerParts as).length + 1) =
+            as.length - (lowerParts as).length := by omega
+        simp only [lowerParts, ite_eq_left ha, List.map_cons, List.length_cons, List.cons_append]
+        rw [hs, hn, ih htail (List.pairwise_cons.mp ord).2]
+      · have hl : (a :: as).headD 0 ≤ 1 := by change a ≤ 1; omega
+        have he := head_le_one_all_ones (a :: as) hl pos ord
+        have hz : lowerParts (a :: as) = [] := he ▸ lower_replicate_ones _
+        simpa only [hz, List.map_nil, List.length_nil, Nat.sub_zero, List.nil_append] using he.symm
+
+private theorem down_up (j : Nat) (xs : List Nat) (enough : 3 * (j + 1) ≤ xs.length)
+    (branch : xs.headD 0 + 3 * j + 2 ≤ xs.length)
+    (pos : ∀ x ∈ xs, 0 < x) (ord : xs.Pairwise fun a b => b ≤ a) :
+    down (j + 1) (up j xs) = xs := by
+  by_cases hz : xs.length - 3 * (j + 1) = 0
+  · have he : xs.length = 3 * (j + 1) := by omega
+    have hb : xs.headD 0 ≤ 1 := by omega
+    have hr := head_le_one_all_ones xs hb pos ord
+    have hl : lowerParts xs = [] := hr ▸ lower_replicate_ones _
+    have hu : up j xs = [] := by simp only [up, hz, ite_true, hl]
+    rw [hu, down]
+    simpa only [List.tail_nil, List.map_nil, List.nil_append, List.headD_nil, Nat.zero_add,
+      List.length_nil, Nat.sub_zero, ← he] using hr.symm
+  · unfold up
+    rw [ite_eq_right hz]
+    have hlen : xs.length - 3 * (j + 1) + 3 * (j + 1) = xs.length := by omega
+    simpa only [down, List.tail_cons, List.headD_cons, hlen] using restore_lower xs pos ord
+
+private theorem lower_sum (xs : List Nat) (pos : ∀ x ∈ xs, 0 < x) :
+    (lowerParts xs).sum + xs.length = xs.sum := by
+  induction xs with
+  | nil => rfl
+  | cons a as ih =>
+      have hp := pos a (by simp)
+      have hk := ih (fun x hx => pos x (List.mem_cons_of_mem a hx))
+      by_cases h : 2 ≤ a
+      · simp only [lowerParts, ite_eq_left h, List.length_cons, List.sum_cons]
+        omega
+      · simp only [lowerParts, ite_eq_right h, List.length_cons, List.sum_cons]
+        omega
+
+private theorem succ_sum (xs : List Nat) : (xs.map Nat.succ).sum = xs.sum + xs.length := by
+  induction xs with
+  | nil => rfl
+  | cons a as ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; omega
+
+private theorem ones_sum (n : Nat) : (List.replicate n 1).sum = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [List.replicate_succ, List.sum_cons, ih]; omega
+
+private theorem up_sum (j : Nat) (xs : List Nat) (h : 3 * (j + 1) ≤ xs.length)
+    (pos : ∀ a ∈ xs, 0 < a) : (up j xs).sum + 3 * (j + 1) = xs.sum := by
+  have ht := lower_sum xs pos
+  by_cases hz : xs.length - 3 * (j + 1) = 0
+  · simp only [up, hz, ite_true]
+    omega
+  · simp only [up, ite_eq_right hz, List.sum_cons]
+    omega
+
+private theorem down_sum (j : Nat) (xs : List Nat) (h : xs.tail.length ≤ xs.headD 0 + 3 * j) :
+    (down j xs).sum = xs.sum + 3 * j := by
+  have head_tail : xs.headD 0 + xs.tail.sum = xs.sum := by cases xs <;> rfl
+  simp only [down, List.sum_append, succ_sum, ones_sum]
+  omega
+
+private theorem up_grade (j : Nat) (xs : List Nat) (h : 3 * (j + 1) ≤ xs.length)
+    (pos : ∀ a ∈ xs, 0 < a) : (up j xs).sum + offset (j + 1) = xs.sum + offset j := by
+  have hs := up_sum j xs h pos
+  rw [offset_succ]
+  omega
+
+private theorem down_grade (j : Nat) (xs : List Nat) (hj : 1 ≤ j)
+    (h : xs.tail.length ≤ xs.headD 0 + 3 * j) :
+    (down j xs).sum + offset (j - 1) = xs.sum + offset j := by
+  have hs := down_sum j xs h
+  have hgrade := offset_succ (j - 1)
+  rw [Nat.sub_add_cancel hj] at hgrade
+  omega
+
+private theorem tail_member {xs : List Nat} {a : Nat} (h : a ∈ xs.tail) : a ∈ xs := by
+  cases xs with
+  | nil => simp at h
+  | cons x ys => exact List.mem_cons_of_mem x h
+
+private theorem tail_order {xs : List Nat} (h : xs.Pairwise fun a b => b ≤ a) :
+    xs.tail.Pairwise fun a b => b ≤ a := by
+  cases xs with
+  | nil => exact List.Pairwise.nil
+  | cons x ys => exact (List.pairwise_cons.mp h).2
+
+private theorem le_head_of_mem {xs : List Nat} (h : xs.Pairwise fun a b => b ≤ a)
+    {a : Nat} (ha : a ∈ xs) : a ≤ xs.headD 0 := by
+  cases xs with
+  | nil => simp at ha
+  | cons x ys =>
+      rcases List.mem_cons.mp ha with eq | mem
+      · exact Nat.le_of_eq eq
+      · exact (List.pairwise_cons.mp h).1 a mem
+
+private theorem head_le_of_bound (xs : List Nat) (n : Nat) (h : ∀ x ∈ xs, x ≤ n) :
+    xs.headD 0 ≤ n := by
+  cases xs with
+  | nil => exact Nat.zero_le n
+  | cons a as => exact h a (by simp)
+
+private theorem lower_origin (xs : List Nat) (y : Nat) (hy : y ∈ lowerParts xs) :
+    ∃ x ∈ xs, 2 ≤ x ∧ y = x - 1 := by
+  induction xs with
+  | nil => simp [lowerParts] at hy
+  | cons a as ih =>
+      by_cases ha : 2 ≤ a
+      · simp only [lowerParts, ite_eq_left ha, List.mem_cons] at hy
+        rcases hy with e | m
+        · exact ⟨a, by simp, ha, e⟩
+        · obtain ⟨x, hx, htwo, r⟩ := ih m
+          exact ⟨x, List.mem_cons_of_mem a hx, htwo, r⟩
+      · simp only [lowerParts, ite_eq_right ha] at hy
+        obtain ⟨x, hx, htwo, r⟩ := ih hy
+        exact ⟨x, List.mem_cons_of_mem a hx, htwo, r⟩
+
+private theorem lower_length (xs : List Nat) : (lowerParts xs).length ≤ xs.length := by
+  induction xs with
+  | nil => exact Nat.le_refl 0
+  | cons a as ih =>
+      by_cases ha : 2 ≤ a
+      · simp only [lowerParts, ite_eq_left ha, List.length_cons]; omega
+      · simp only [lowerParts, ite_eq_right ha, List.length_cons]; omega
+
+private theorem lower_order (xs : List Nat) (h : xs.Pairwise fun a b => b ≤ a) :
+    (lowerParts xs).Pairwise fun a b => b ≤ a := by
+  induction xs with
+  | nil => exact List.Pairwise.nil
+  | cons a as ih =>
+      obtain ⟨head, tail⟩ := List.pairwise_cons.mp h
+      by_cases ha : 2 ≤ a
+      · simp only [lowerParts, ite_eq_left ha, List.pairwise_cons]
+        refine ⟨fun y hy => ?_, ih tail⟩
+        obtain ⟨x, hx, htwo, r⟩ := lower_origin as y hy
+        have hp := head x hx
+        omega
+      · simp only [lowerParts, ite_eq_right ha]
+        exact ih tail
+
+private theorem up_enough (j : Nat) (xs : List Nat) (branch : xs.headD 0 + 3 * j + 2 ≤ xs.length)
+    (pos : ∀ a ∈ xs, 0 < a) : 3 * (j + 1) ≤ xs.length := by
+  cases xs with
+  | nil => simp at branch
+  | cons a as =>
+      have ha := pos a (by simp)
+      change a + 3 * j + 2 ≤ (a :: as).length at branch
+      omega
+
+private theorem down_enough (j : Nat) (xs : List Nat)
+    (branch : ¬xs.headD 0 + 3 * j + 2 ≤ xs.length) :
+    xs.tail.length ≤ xs.headD 0 + 3 * j := by
+  cases xs with
+  | nil => exact Nat.zero_le _
+  | cons a as =>
+      change ¬a + 3 * j + 2 ≤ as.length + 1 at branch
+      change as.length ≤ a + 3 * j
+      omega
+
+private theorem up_pos (j : Nat) (xs : List Nat) : ∀ y ∈ up j xs, 0 < y := by
+  intro y hy
+  have hp (p : Nat) (h : p ∈ lowerParts xs) : 0 < p := by
+    obtain ⟨x, _, htwo, e⟩ := lower_origin xs p h
+    omega
+  by_cases hz : xs.length - 3 * (j + 1) = 0
+  · simp only [up, hz, ite_true] at hy
+    exact hp y hy
+  · simp only [up, ite_eq_right hz, List.mem_cons] at hy
+    rcases hy with e | m
+    · omega
+    · exact hp y m
+
+private theorem up_order (j : Nat) (xs : List Nat)
+    (branch : xs.headD 0 + 3 * j + 2 ≤ xs.length)
+    (ord : xs.Pairwise fun a b => b ≤ a) : (up j xs).Pairwise fun a b => b ≤ a := by
+  by_cases hz : xs.length - 3 * (j + 1) = 0
+  · simp only [up, hz, ite_true]
+    exact lower_order xs ord
+  · simp only [up, ite_eq_right hz, List.pairwise_cons]
+    refine ⟨fun y hy => ?_, lower_order xs ord⟩
+    obtain ⟨x, hx, htwo, e⟩ := lower_origin xs y hy
+    have hmax := le_head_of_mem ord hx
+    omega
+
+private theorem down_pos (j : Nat) (xs : List Nat) : ∀ y ∈ down j xs, 0 < y := by
+  intro y hy
+  simp only [down, List.mem_append, List.mem_map, List.mem_replicate] at hy
+  rcases hy with ⟨a, _, rfl⟩ | ⟨_, rfl⟩ <;> omega
+
+private theorem down_order (j : Nat) (xs : List Nat) (ord : xs.Pairwise fun a b => b ≤ a) :
+    (down j xs).Pairwise fun a b => b ≤ a := by
+  simp only [down, List.pairwise_append, List.pairwise_map, List.pairwise_replicate]
+  refine ⟨(tail_order ord).imp (fun h => Nat.succ_le_succ h), Or.inr (by decide), ?_⟩
+  intro a ha b hb
+  obtain ⟨x, _, rfl⟩ := List.mem_map.mp ha
+  obtain ⟨_, rfl⟩ := List.mem_replicate.mp hb
+  omega
+
+private theorem down_head_bound (j : Nat) (xs : List Nat) (h : xs.Pairwise fun a b => b ≤ a) :
+    (down j xs).headD 0 ≤ xs.headD 0 + 1 := by
+  apply head_le_of_bound
+  intro y hy
+  simp only [down, List.mem_append, List.mem_map, List.mem_replicate] at hy
+  rcases hy with ⟨a, ha, rfl⟩ | ⟨_, rfl⟩
+  · have h0 := le_head_of_mem h (tail_member ha)
+    omega
+  · omega
+
+private theorem down_next_branch (j : Nat) (xs : List Nat) (hj : 1 ≤ j)
+    (ord : xs.Pairwise fun a b => b ≤ a) (enough : xs.tail.length ≤ xs.headD 0 + 3 * j) :
+    (down j xs).headD 0 + 3 * (j - 1) + 2 ≤ (down j xs).length := by
+  rw [down_length j xs enough]
+  have h := down_head_bound j xs ord
+  omega
+
+private theorem up_next_branch (j : Nat) (xs : List Nat)
+    (branch : xs.headD 0 + 3 * j + 2 ≤ xs.length)
+    (pos : ∀ x ∈ xs, 0 < x) (ord : xs.Pairwise fun a b => b ≤ a) :
+    ¬(up j xs).headD 0 + 3 * (j + 1) + 2 ≤ (up j xs).length := by
+  have enough := up_enough j xs branch pos
+  have hl := lower_length xs
+  by_cases hz : xs.length - 3 * (j + 1) = 0
+  · have hb : xs.headD 0 ≤ 1 := by omega
+    have hr := head_le_one_all_ones xs hb pos ord
+    have h : lowerParts xs = [] := hr ▸ lower_replicate_ones _
+    simp only [up, hz, ite_true, h, List.headD_nil, List.length_nil]
+    omega
+  · simp only [up, ite_eq_right hz, List.headD_cons, List.length_cons]
+    omega
+
+private def allowed (j : Nat) (xs : List Nat) : Prop :=
+  (∀ x ∈ xs, 0 < x) ∧ (xs.Pairwise fun a b => b ≤ a) ∧ (j = 0 → xs.headD 0 + 2 ≤ xs.length)
+
+private theorem step_graded_involution (j : Nat) (xs : List Nat) (v : allowed j xs) :
+    allowed (step j xs).1 (step j xs).2 ∧
+    (step j xs).2.sum + offset (step j xs).1 = xs.sum + offset j ∧
+    step (step j xs).1 (step j xs).2 = (j, xs) ∧ (step j xs).1 % 2 ≠ j % 2 := by
+  obtain ⟨pos, ord, z⟩ := v
+  by_cases b : xs.headD 0 + 3 * j + 2 ≤ xs.length
+  · have enough := up_enough j xs b pos
+    simp only [step, ite_eq_left b, ite_eq_right (up_next_branch j xs b pos ord)]
+    refine ⟨⟨up_pos j xs, up_order j xs b ord, fun h => by omega⟩,
+      up_grade j xs enough pos, ?_, by omega⟩
+    rw [down_up j xs enough b pos ord, Nat.add_sub_cancel]
+  · have hj : 1 ≤ j := by
+      by_cases h0 : j = 0
+      · have h1 := z h0
+        omega
+      · omega
+    have enough := down_enough j xs b
+    have next := down_next_branch j xs hj ord enough
+    simp only [step, ite_eq_right b, ite_eq_left next]
+    refine ⟨⟨down_pos j xs, down_order j xs ord, fun h => ?_⟩,
+      down_grade j xs hj enough, ?_, by omega⟩
+    · omega
+    · rw [up_down j xs hj enough pos, Nat.sub_add_cancel hj]
+
+private def sortedParts {k : ℕ} (p : Nat.Partition k) : List ℕ := p.parts.sort (fun a b => b ≤ a)
+
+private theorem sortedParts_order {k : ℕ} (p : Nat.Partition k) :
+    (sortedParts p).Pairwise fun a b => b ≤ a := Multiset.pairwise_sort _ _
+
+private theorem sortedParts_pos {k : ℕ} (p : Nat.Partition k) : ∀ x ∈ sortedParts p, 0 < x := by
+  intro x hx
+  exact p.parts_pos ((Multiset.mem_sort _).mp hx)
+
+private theorem sortedParts_sum {k : ℕ} (p : Nat.Partition k) : (sortedParts p).sum = k := by
+  rw [← Multiset.sum_coe, sortedParts, Multiset.sort_eq, p.parts_sum]
+
+private theorem sup_eq_sorted_head {k : ℕ} (p : Nat.Partition k) :
+    p.parts.sup = (sortedParts p).headD 0 := by
+  apply le_antisymm
+  · exact Multiset.sup_le.mpr fun a ha =>
+      le_head_of_mem (sortedParts_order p) ((Multiset.mem_sort _).mpr ha)
+  · cases h : sortedParts p with
+    | nil => exact Nat.zero_le _
+    | cons a as =>
+        have ha : a ∈ sortedParts p := by simp [h]
+        exact Multiset.le_sup ((Multiset.mem_sort _).mp ha)
+
+private theorem rank_iff_head {k : ℕ} (p : Nat.Partition k) :
+    dysonRank p ≤ -2 ↔ (sortedParts p).headD 0 + 2 ≤ (sortedParts p).length := by
+  have hcard : (sortedParts p).length = p.parts.card := Multiset.length_sort _
+  rw [dysonRank, sup_eq_sorted_head p, ← hcard]
+  omega
+
+private theorem sortedParts_inj {k : ℕ} : Function.Injective (sortedParts (k := k)) := by
+  intro p q h
+  apply Nat.Partition.ext
+  simpa only [sortedParts, Multiset.sort_eq] using congrArg (fun xs : List ℕ => (xs : Multiset ℕ)) h
+
+private def toPartition (xs : List ℕ) (k : ℕ) (hs : xs.sum = k) (hp : ∀ x ∈ xs, 0 < x) :
+    Nat.Partition k where
+  parts := xs
+  parts_pos hx := hp _ (Multiset.mem_coe.mp hx)
+  parts_sum := (Multiset.sum_coe _).trans hs
+
+private theorem sortedParts_toPartition (xs : List ℕ) (k : ℕ) (hs : xs.sum = k)
+    (hp : ∀ x ∈ xs, 0 < x) (ord : xs.Pairwise fun a b => b ≤ a) :
+    sortedParts (toPartition xs k hs hp) = xs := by
+  simp only [sortedParts, toPartition, Multiset.coe_sort]
+  exact List.mergeSort_eq_self _ ord
+
+private noncomputable def bin (n j : ℕ) : Finset (ℕ × List ℕ) := by
+  classical
+  exact if offset j ≤ n then
+    ((Finset.univ : Finset (Nat.Partition (n - offset j))).filter
+      (fun p => j = 0 → dysonRank p ≤ -2)).image (fun p => (j, sortedParts p))
+    else ∅
+
+private theorem mem_bin (n j : ℕ) (a : ℕ × List ℕ) : a ∈ bin n j ↔
+    a.1 = j ∧ allowed j a.2 ∧ a.2.sum + offset j = n := by
+  classical
+  by_cases h : offset j ≤ n
+  · simp only [bin, ite_eq_left h, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
+      true_and]
+    constructor
+    · rintro ⟨p, hr, rfl⟩
+      refine ⟨rfl, ⟨sortedParts_pos p, sortedParts_order p, ?_⟩, ?_⟩
+      · exact fun h0 => (rank_iff_head p).mp (hr h0)
+      · change (sortedParts p).sum + offset j = n
+        rw [sortedParts_sum]
+        omega
+    · rcases a with ⟨i,xs⟩
+      rintro ⟨hi, ⟨pos, ord, z⟩, grade⟩
+      change xs.sum + offset j = n at grade
+      have hs : xs.sum = n - offset j := by omega
+      let p := toPartition xs (n - offset j) hs pos
+      have e : sortedParts p = xs := sortedParts_toPartition xs _ hs pos ord
+      refine ⟨p, fun h0 => (rank_iff_head p).mpr ?_, ?_⟩
+      · rw [e]
+        exact z h0
+      · exact Prod.ext hi.symm e
+  · simp only [bin, ite_eq_right h, Finset.notMem_empty, false_iff]
+    rintro ⟨_, _, hx⟩
+    omega
+
+private noncomputable def states (n : ℕ) : Finset (ℕ × List ℕ) := by
+  classical
+  exact (Finset.range (n + 1)).biUnion (bin n)
+
+private theorem mem_states (n : ℕ) (a : ℕ × List ℕ) : a ∈ states n ↔
+    allowed a.1 a.2 ∧ a.2.sum + offset a.1 = n := by
+  classical
+  simp only [states, Finset.mem_biUnion, Finset.mem_range_succ_iff, mem_bin]
+  constructor
+  · rintro ⟨j, _, e, a, b⟩
+    exact e ▸ ⟨a,b⟩
+  · rintro ⟨h,v⟩
+    have hle := le_offset a.1
+    exact ⟨a.1, by omega, rfl, h, v⟩
+
+private theorem signed_states (n : ℕ) : ∑ a ∈ states n, (-1 : ℤ) ^ a.1 = 0 := by
+  classical
+  refine Finset.sum_involution (fun a _ => step a.1 a.2) ?_ ?_ ?_ ?_
+  · intro a ha
+    rcases a with ⟨j, xs⟩
+    obtain ⟨h, _⟩ := (mem_states n (j,xs)).mp ha
+    change allowed j xs at h
+    by_cases b : xs.headD 0 + 3 * j + 2 ≤ xs.length
+    · simp only [step, ite_eq_left b, pow_succ, mul_neg, mul_one, add_neg_cancel]
+    · obtain ⟨_, _, z⟩ := h
+      have hj : 1 ≤ j := by
+        by_cases e : j = 0
+        · have h0 := z e
+          omega
+        · omega
+      have he := pow_succ (-1 : ℤ) (j - 1)
+      rw [Nat.sub_add_cancel hj] at he
+      simp only [step, ite_eq_right b, he, mul_neg, mul_one, neg_add_cancel]
+  · intro a ha _ e
+    have t := (step_graded_involution a.1 a.2 ((mem_states n a).mp ha).1).2.2.2
+    exact t (congrArg (fun p : ℕ × List ℕ => p.1 % 2) e)
+  · intro a ha
+    obtain ⟨h, g⟩ := (mem_states n a).mp ha
+    obtain ⟨v, e, _, _⟩ := step_graded_involution a.1 a.2 h
+    exact (mem_states n _).mpr ⟨v, e.trans g⟩
+  · intro a ha
+    exact (step_graded_involution a.1 a.2 ((mem_states n a).mp ha).1).2.2.1
+
+private theorem disjoint_bins (n : ℕ) {i j : ℕ} (h : i ≠ j) :
+    Disjoint (bin n i) (bin n j) := by
+  classical
+  refine Finset.disjoint_left.mpr fun x hi hj => h ?_
+  exact ((mem_bin n i x).mp hi).1.symm.trans ((mem_bin n j x).mp hj).1
+
+private theorem sum_bin (n j : ℕ) : (∑ a ∈ bin n j, (-1 : ℤ) ^ a.1) =
+    if offset j ≤ n then (-1 : ℤ) ^ j *
+      ((Finset.univ.filter fun p : Nat.Partition (n-offset j) => j = 0 → dysonRank p ≤ -2).card : ℤ)
+    else 0 := by
+  classical
+  by_cases h : offset j ≤ n
+  · simp only [bin, ite_eq_left h]
+    rw [Finset.sum_image]
+    · change (∑ _x ∈ Finset.univ.filter
+        (fun p : Nat.Partition (n - offset j) => j = 0 → dysonRank p ≤ -2), (-1 : ℤ) ^ j) = _
+      rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
+    · intro x _ y _ e
+      exact sortedParts_inj (congrArg Prod.snd e)
+  · simp only [bin, ite_eq_right h, Finset.sum_empty]
+
+private theorem gardenOfEden_card_eq_signed_sum (n : ℕ) :
+    ((Finset.univ.filter fun p : Nat.Partition n => dysonRank p ≤ -2).card : ℤ) =
+      ∑ j ∈ (Finset.Icc 1 n).filter (fun j => offset j ≤ n),
+        (-1 : ℤ) ^ (j + 1) * (Fintype.card (Nat.Partition (n - offset j)) : ℤ) := by
+  classical
+  let s := (Finset.range (n + 1)).filter (fun j => offset j ≤ n)
+  let f (j : ℕ) : ℤ := (-1 : ℤ) ^ j *
+    ((Finset.univ.filter fun p : Nat.Partition (n - offset j) => j = 0 → dysonRank p ≤ -2).card : ℤ)
+  let t := (Finset.Icc 1 n).filter (fun j => offset j ≤ n)
+  let g (j : ℕ) : ℤ := (-1 : ℤ) ^ j * (Fintype.card (Nat.Partition (n - offset j)) : ℤ)
+  have hdisjoint : ((Finset.range (n + 1) : Finset ℕ) : Set ℕ).PairwiseDisjoint (bin n) := by
+    intro i _ j _ h
+    exact disjoint_bins n h
+  have hsum := signed_states n
+  rw [states, Finset.sum_biUnion hdisjoint] at hsum
+  simp_rw [sum_bin] at hsum
+  change (∑ j ∈ Finset.range (n + 1), if offset j ≤ n then f j else 0) = 0 at hsum
+  rw [← Finset.sum_filter] at hsum
+  change ∑ j ∈ s, f j = 0 at hsum
+  have h0 : 0 ∈ s := Finset.mem_filter.mpr
+    ⟨Finset.mem_range.mpr (Nat.zero_lt_succ n), (show offset 0 ≤ n from Nat.zero_le n)⟩
+  have hs : s.erase 0 = t := by
+    ext j
+    simp only [s, t, Finset.mem_erase, Finset.mem_filter, Finset.mem_range_succ_iff, Finset.mem_Icc]
+    omega
+  have hrest : ∑ j ∈ s.erase 0, f j = ∑ j ∈ t, g j := by
+    rw [hs]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    have hj0 : j ≠ 0 := by
+      have h1 := (Finset.mem_Icc.mp (Finset.mem_filter.mp hj).1).1
+      omega
+    simp [f, g, hj0]
+  have hz : f 0 = ((Finset.univ.filter fun p : Nat.Partition n => dysonRank p ≤ -2).card : ℤ) := by
+    simp only [f, pow_zero, one_mul, eq_self, true_implies]
+    apply congrArg (fun a : Finset (Nat.Partition n) => (a.card : ℤ))
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    change dysonRank p ≤ -2 ↔
+      (show Nat.Partition n from p) ∈ Finset.univ.filter
+        (fun q : Nat.Partition n => dysonRank q ≤ -2)
+    constructor
+    · intro hp
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp⟩
+    · intro hp
+      exact (Finset.mem_filter.mp hp).2
+  rw [← Finset.add_sum_erase s f h0, hz, hrest] at hsum
+  calc
+    _ = -(∑ j ∈ t, g j) := by omega
+    _ = _ := by
+      rw [← Finset.sum_neg_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      simp [g, pow_succ]
+
+end MercaGardenOfEden
+
+open MercaGardenOfEden in
+/-- **Different parts in a residue class and Garden of Eden partitions.** Let $m$, $r$ and $n$ be
+natural numbers with $r < m$, and for $k \ge 0$ let $a_{r,m}(k)$ be the sum, over all partitions
+of $k$, of the different parts congruent to $r$ modulo $m$, each counted once per partition
+whatever its multiplicity. Let $G(k)$ be the number of Garden of Eden partitions of $k$, that is,
+partitions of $k$ whose Dyson rank (largest part minus number of parts) is at most $-2$. Then
+$$\sum_{j \ge 1,\ 3j(j+1)/2 \le n} (-1)^{j+1} a_{r,m}(n - 3j(j+1)/2)
+= \sum_{j \ge 0,\ mj + r \le n} (mj + r)\, G(n - mj - r).$$
+
+The sum on the left starts at $j = 1$. Starting it at $j = 0$ makes the identity false: for
+$m = 1$, $r = 0$ and $n = 1$ the left side becomes $-a_{0,1}(1) = -1$ while the right side is $0$.
+
+Source: Cristina Ballantine, *Combinatorial Proofs of Merca's Identities Involving the Sum of
+Different Parts Congruent to r Modulo m in All Partitions of n*, INTEGERS 24 (2024),
+Article A15, Theorem 10 (i) (`integers-2024-A15-thm-10`). -/
+public theorem sumDistinctPartsModEq_eq_gardenOfEden (m r n : ℕ) (hrm : r < m) :
+    ∑ j ∈ (Finset.Icc 1 n).filter (fun j => 3 * (j * (j + 1)) / 2 ≤ n),
+        (-1 : ℤ) ^ (j + 1) * (sumDistinctPartsModEq m r (n - 3 * (j * (j + 1)) / 2) : ℤ)
+      = ∑ j ∈ (Finset.range (n + 1)).filter (fun j => m * j + r ≤ n),
+          ((m * j + r : ℕ) : ℤ) *
+            ((Finset.univ.filter fun μ : Nat.Partition (n - (m * j + r)) =>
+              dysonRank μ ≤ -2).card : ℤ) := by
+  let b (i : ℕ) : ℕ := 3 * (i * (i + 1)) / 2
+  let a (j : ℕ) : ℕ := m * j + r
+  let S (k : ℕ) := (Finset.Icc 1 k).filter (fun i => b i ≤ k)
+  let T (k : ℕ) := (Finset.range (k + 1)).filter (fun j => a j ≤ k)
+  let P (k : ℕ) : ℤ := (Fintype.card (Nat.Partition k) : ℤ)
+  let G (k : ℕ) : ℤ :=
+    ((Finset.univ.filter fun μ : Nat.Partition k => dysonRank μ ≤ -2).card : ℤ)
+  let sgn (i : ℕ) : ℤ := (-1 : ℤ) ^ (i + 1)
+  let F (i j : ℕ) : ℤ := sgn i * ((a j : ℤ) * P (n - b i - a j))
+  have hG (k : ℕ) : G k = ∑ i ∈ S k, sgn i * P (k - b i) :=
+    gardenOfEden_card_eq_signed_sum k
+  have hA (k : ℕ) : (sumDistinctPartsModEq m r k : ℤ) =
+      ∑ j ∈ T k, (a j : ℤ) * P (k - a j) := by
+    rw [sumDistinctPartsModEq_eq_sum_partition m r k hrm]
+    simp only [T, a, P, Nat.cast_sum, Nat.cast_mul]
+  have hb (i : ℕ) : i ≤ b i := le_offset i
+  have ha (j : ℕ) : j ≤ a j := by
+    have hj : j ≤ m * j := by
+      simpa only [Nat.one_mul] using Nat.mul_le_mul_right j (show 1 ≤ m by omega)
+    exact hj.trans (Nat.le_add_right _ _)
+  change (∑ i ∈ S n, sgn i * (sumDistinctPartsModEq m r (n - b i) : ℤ)) =
+    ∑ j ∈ T n, (a j : ℤ) * G (n - a j)
+  calc
+    _ = ∑ i ∈ S n, ∑ j ∈ T (n - b i), F i j := by
+      simp only [hA, Finset.mul_sum, F]
+    _ = ∑ j ∈ T n, ∑ i ∈ S (n - a j), F i j := by
+      refine Finset.sum_comm' (s := S n) (t := fun i => T (n - b i))
+        (t' := T n) (s' := fun j => S (n - a j)) (f := F) ?_
+      intro i j
+      have hi := hb i
+      have hj := ha j
+      simp only [S, T, Finset.mem_filter, Finset.mem_Icc, Finset.mem_range_succ_iff]
+      constructor <;> rintro ⟨⟨⟨hi₁, _⟩, hbi⟩, ⟨_, haj⟩⟩ <;>
+        exact ⟨⟨⟨hi₁, by omega⟩, by omega⟩, ⟨by omega, by omega⟩⟩
+    _ = _ := by
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [hG (n - a j), Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have hsub : n - b i - a j = n - a j - b i := by
+        simp only [Nat.sub_sub, Nat.add_comm]
+      dsimp only [F]
+      rw [hsub]
+      exact mul_left_comm _ _ _
 
 end MetaMathlibExt

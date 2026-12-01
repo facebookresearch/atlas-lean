@@ -10,6 +10,7 @@ Curvature, tangents and global properties of curves and surfaces in Euclidean sp
 - [Hopf's Umlaufsatz](hopf-s-umlaufsatz/README.md)
 - [Inscribed rectangle problem](inscribed-rectangle-problem/README.md)
 - [Optimal paper Möbius band](optimal-paper-m-bius-band/README.md)
+- [Saddle surfaces](saddle-surfaces/README.md)
 - [Smooth embedded surface patches](smooth-embedded-surface-patches/README.md)
 - [Space curves with a tangent line at every point](space-curves-with-a-tangent-line-at-every-point/README.md)
 - [Wente's shadow problem](wente-s-shadow-problem/README.md)
