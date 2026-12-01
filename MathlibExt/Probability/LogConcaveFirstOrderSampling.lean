@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file adapt `lean/ComparatorChallenges/LogConcaveQuery.lean`
 in openai/math, pinned at 3344da59991ed94f9ba711217b29c1d760badfa6:
-lines 12–34 and 40–72 (the model, with changes to normalization,
-oracle encapsulation, measurability, and the total variation API).
+lines 12–34 and 40–72 (the model, using Mathlib's native `Measure.tilted` for the same
+normalized law, with changes to oracle encapsulation, measurability, and the total variation API).
 File author: Anonymous (initial commit adc7f1241b42e322a6451854ab7e4b4c146bf78a).
 The source has no separate rights-holder notice.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
@@ -25,7 +25,7 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.MeasureTheory.Measure.Tilted
 public import MathlibExt.Probability.TotalVariationDistance
 
 /-!
@@ -36,11 +36,10 @@ transcript. A query fills exactly one slot with a value-gradient pair; the other
 are unchanged, including the zero padding in all not-yet-written slots. For a fixed
 potential the output law is the pushforward of the seed probability measure.
 
-The Gibbs measure is defined by the exact partition integral. For an admissible
-potential, the lower Hessian bound along each ray, together with $V(0)=0$ and
-$\nabla V(0)=0$, gives $V(x) \ge \|x\|^2/2$. Thus the density is dominated by an
-integrable Gaussian on Euclidean space. Positivity and finiteness of the partition
-then give a probability measure for every admissible potential.
+The Gibbs measure is the exponential tilt of Euclidean volume by $-V$. For an
+admissible potential, the lower Hessian bound along each ray, together with $V(0)=0$
+and $\nabla V(0)=0$, gives $V(x) \ge \|x\|^2/2$. Gaussian domination makes
+$\exp(-V)$ integrable, so the tilt is a probability measure.
 -/
 
 public section
@@ -73,62 +72,9 @@ structure Admissible (V : Point d → ℝ) : Prop where
     ‖v‖ ^ 2 ≤ inner ℝ v (fderiv ℝ (gradient V) x v) ∧
     inner ℝ v (fderiv ℝ (gradient V) x v) ≤ 2 * ‖v‖ ^ 2
 
-/-- The unnormalized Gibbs density $e^{-V(x)}$ relative to Euclidean volume. -/
-def gibbsDensity (V : Point d → ℝ) (x : Point d) : ℝ≥0∞ :=
-  ENNReal.ofReal (Real.exp (-V x))
-
-/-- The exact partition integral of the unnormalized Gibbs density. -/
-def partition (V : Point d → ℝ) : ℝ≥0∞ :=
-  ∫⁻ x, gibbsDensity V x ∂volume
-
-/-- Evaluate the unnormalized Gibbs density at a point. -/
-theorem gibbsDensity_eq (V : Point d → ℝ) (x : Point d) :
-    gibbsDensity V x = ENNReal.ofReal (Real.exp (-V x)) := by
-  simp only [gibbsDensity]
-
-/-- Express the partition as the volume integral of the unnormalized Gibbs density. -/
-theorem partition_eq (V : Point d → ℝ) :
-    partition V = ∫⁻ x, gibbsDensity V x ∂volume := by
-  simp only [partition]
-
-/-- The volume measure with Gibbs density scaled by the inverse partition integral.
-It is a probability measure exactly when the partition is finite and positive. -/
-def gibbsMeasure (V : Point d → ℝ) : Measure (Point d) :=
-  (partition V)⁻¹ • volume.withDensity (gibbsDensity V)
-
-/-- The Gibbs measure of a measurable event is its unnormalized integral divided by the
-full partition integral. -/
-theorem gibbsMeasure_apply (V : Point d → ℝ) {s : Set (Point d)} (hs : MeasurableSet s) :
-    gibbsMeasure V s = (partition V)⁻¹ * ∫⁻ x in s, gibbsDensity V x ∂volume := by
-  rw [gibbsMeasure, smul_apply, smul_eq_mul, withDensity_apply _ hs]
-
-/-- For a continuous potential the partition integral is positive, since the Gibbs density
-is strictly positive everywhere and Euclidean volume is nonzero. -/
-theorem partition_ne_zero {V : Point d → ℝ} (hV : Continuous V) : partition V ≠ 0 := by
-  have hmeas : Measurable (gibbsDensity V) := hV.neg.rexp.measurable.ennreal_ofReal
-  have hd (x : Point d) : gibbsDensity V x ≠ 0 :=
-    ne_of_gt (ENNReal.ofReal_pos.mpr (Real.exp_pos _))
-  intro hZ
-  have hzero : (volume.withDensity (gibbsDensity V)) Set.univ = 0 := by
-    rwa [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, ← partition]
-  have hvol := (withDensity_apply_eq_zero (μ := volume) hmeas).mp hzero
-  have hpos : 0 < (volume : Measure (Point d)) Set.univ :=
-    isOpen_univ.measure_pos volume Set.univ_nonempty
-  exact hpos.ne' (by simpa [hd] using hvol)
-
-/-- The Gibbs measure is a probability measure exactly for a finite, positive partition integral.
-This equivalence does not assert that the partition is finite for an arbitrary potential. -/
-theorem isProbabilityMeasure_gibbsMeasure_iff (V : Point d → ℝ) :
-    IsProbabilityMeasure (gibbsMeasure V) ↔ partition V ≠ 0 ∧ partition V ≠ ∞ := by
-  have hmass : gibbsMeasure V Set.univ = (partition V)⁻¹ * partition V := by
-    rw [gibbsMeasure_apply V MeasurableSet.univ, Measure.restrict_univ, partition]
-  constructor
-  · intro h
-    have := h
-    have heq : (partition V)⁻¹ * partition V = 1 := hmass.symm.trans measure_univ
-    exact ⟨fun h0 ↦ by simp [h0] at heq, fun htop ↦ by simp [htop] at heq⟩
-  · rintro ⟨h0, htop⟩
-    exact ⟨hmass.trans (ENNReal.inv_mul_cancel h0 htop)⟩
+/-- Euclidean volume tilted by `-V`, with density proportional to $e^{-V(x)}$. -/
+abbrev gibbsMeasure (V : Point d → ℝ) : Measure (Point d) :=
+  Measure.tilted volume (fun x ↦ -V x)
 
 private theorem Admissible.half_norm_sq_le {V : Point d → ℝ} (hV : Admissible V)
     (x : Point d) : (1 / 2 : ℝ) * ‖x‖ ^ 2 ≤ V x := by
@@ -185,24 +131,21 @@ private theorem integrable_gaussian (d : ℕ) :
     rfl
   rwa [heq]
 
-/-- For an admissible potential the exact partition integral is finite, by domination by
+/-- The Gibbs weight of an admissible potential is integrable by domination by
 $\exp(-\|x\|^2/2)$ on Euclidean space. -/
-theorem Admissible.partition_ne_top {V : Point d → ℝ} (hV : Admissible V) : partition V ≠ ∞ := by
-  have hg : (∫⁻ x : Point d, ENNReal.ofReal (Real.exp (-(1 / 2 : ℝ) * ‖x‖ ^ 2))) < ∞ := by
-    have h := (integrable_gaussian d).hasFiniteIntegral
-    change (∫⁻ x : Point d, ‖Real.exp (-(1 / 2 : ℝ) * ‖x‖ ^ 2)‖ₑ) < ∞ at h
-    simpa only [Real.eNorm_eq_ofReal (Real.exp_nonneg _)] using h
-  refine ne_of_lt (lt_of_le_of_lt ?_ hg)
-  refine lintegral_mono fun x ↦ ?_
-  apply ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)
+theorem Admissible.integrable_exp_neg {V : Point d → ℝ} (hV : Admissible V) :
+    Integrable (fun x ↦ Real.exp (-V x)) := by
+  refine (integrable_gaussian d).mono' hV.smooth.continuous.neg.rexp.aestronglyMeasurable ?_
+  refine ae_of_all _ fun x ↦ ?_
+  rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
+  apply Real.exp_le_exp.mpr
   simpa only [neg_mul] using neg_le_neg (hV.half_norm_sq_le x)
 
-/-- The Gibbs measure of every admissible potential is a probability measure with respect to its
-exact partition normalization. -/
+/-- The Gibbs measure of every admissible potential is a probability measure. -/
 theorem Admissible.isProbabilityMeasure_gibbsMeasure {V : Point d → ℝ} (hV : Admissible V) :
     IsProbabilityMeasure (gibbsMeasure V) :=
-  (isProbabilityMeasure_gibbsMeasure_iff V).2
-    ⟨partition_ne_zero hV.smooth.continuous, hV.partition_ne_top⟩
+  isProbabilityMeasure_tilted (μ := (volume : Measure (Point d))) (f := fun x ↦ -V x)
+    hV.integrable_exp_neg
 
 /-- The first-order oracle at `x` returns exactly $(V(x), \nabla V(x))$. -/
 def firstOrderReply (V : Point d → ℝ) (x : Point d) : Reply d :=
@@ -309,11 +252,8 @@ be within event-supremum total variation $1/10$ of that potential's Gibbs probab
 @[expose] def CanSample (d q : ℕ) : Prop :=
   ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω)
     (_ : IsProbabilityMeasure μ) (A : OracleAlgorithm Ω d q),
-    ∀ V : Point d → ℝ, ∀ hV : Admissible V,
-      ∃ hRun : Measurable (A.run (firstOrderReply V)),
-        letI := hV.isProbabilityMeasure_gibbsMeasure
-        letI : IsProbabilityMeasure (μ.map (A.run (firstOrderReply V))) :=
-          ⟨by rw [Measure.map_apply hRun MeasurableSet.univ, Set.preimage_univ, measure_univ]⟩
+    ∀ V : Point d → ℝ, Admissible V →
+      Measurable (A.run (firstOrderReply V)) ∧
         TotalVariationDistance.totalVariationDist
           (μ.map (A.run (firstOrderReply V))) (gibbsMeasure V) ≤ 1 / 10
 
