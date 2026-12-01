@@ -22,7 +22,6 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinPrimeSymmet
 public import MathlibExt.Combinatorics.Enumerative.ConstantTermDigitCarry
 public import MathlibExt.Combinatorics.Enumerative.RiordanNumber
 public import MathlibExt.Data.Set.Density
-public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinZeroDigitBelowPrimeMinusTwo
 
 namespace MetaMathlibExt
 

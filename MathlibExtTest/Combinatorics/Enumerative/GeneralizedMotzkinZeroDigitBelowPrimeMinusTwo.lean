@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinZeroDigitBelowPrimeMinusTwo
+import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModP
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 
