@@ -4,7 +4,7 @@ In a multi-sector Eaton–Kortum economy whose workers choose sectors given Fré
 
 ## Idea
 
-With Fréchet abilities, a group's expected income per worker is the same in every sector and its income shares equal its employment shares, so the change in a group's income can be read off the change in its employment in any one sector. Groups concentrated in sectors hit by import competition lose relative to others, and how much depends on how dispersed their abilities are across sectors. When abilities are not dispersed ($\kappa_{ig} \to \infty$ with $A_{igs} = 1$) the model collapses to the multi-sector Eaton–Kortum model.
+With Fréchet abilities, a group's expected income per worker is the same in every sector and its income shares equal its employment shares, so the change in a group's income can be read off the change in its employment in any one sector. The group-specific factor depends on the group only through the changes $\hat\pi_{igs}$ in its sectoral employment shares, with exponents $-\beta_{is}/\kappa_{ig}$ set by the dispersion $\kappa_{ig}$ of its abilities.
 
 ## Statements
 
