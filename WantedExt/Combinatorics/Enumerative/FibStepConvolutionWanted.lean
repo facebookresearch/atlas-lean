@@ -50,6 +50,7 @@ public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSecond
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibMulPenta
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumPellMulFib
 
 set_option autoImplicit false
@@ -129,22 +130,6 @@ Corollaries 9 and 16. -/
 theorem_wanted sum_fib_mul_tetra (n : ℕ) :
     ∑ j ∈ Finset.range (n + 1), fibStep 2 j * fibStep 4 (n - j) =
       fibStep 4 (n + 1) + fibStep 4 (n - 1) - fibStep 2 (n + 1)
-
-/-- **Convolution of the Fibonacci and pentanacci numbers.** Write $F_n$ for the Fibonacci numbers
-and $P_n$ for the pentanacci numbers (the Fibonacci $m$-step numbers $F^{(m)}_n$ with $m = 2$ and
-$m = 5$). For every integer $n \ge 0$,
-$2 \sum_{j=0}^{n} F_j P_{n-j} = P_{n+2} + P_{n-1} - F_{n+2}$, where $P_{n-1}$ is read as
-$P_0 = 0$ when $n = 0$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 9. -/
-theorem_wanted two_mul_sum_fib_mul_penta (n : ℕ) :
-    2 * ∑ j ∈ Finset.range (n + 1),
-        fibStep 2 j * fibStep 5 (n - j) =
-      fibStep 5 (n + 2) + fibStep 5 (n - 1) - fibStep 2 (n + 2)
 
 /-- **Convolution of the pentanacci and tribonacci numbers.** Write $P_n$ for the pentanacci
 numbers and $T_n$ for the tribonacci numbers (the Fibonacci $m$-step numbers $F^{(m)}_n$ with
