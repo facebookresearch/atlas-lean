@@ -237,7 +237,8 @@ theorem setIntegral_petersson_heckeUpperMatrix [NeZero N] (j : ℕ) (f g : CuspF
     setIntegral_slash_eq_adjugate hp hU hU0 hUa,
     show glZ (!![1, (j : ℤ); 0, (p : ℤ)]).adjugate hUa =
       glZ ((T : Matrix (Fin 2) (Fin 2) ℤ) * !![(p : ℤ), 0; 0, 1]) hTD from Units.ext (by
-      rw [coe_map_intMatrixToGL, coe_map_intMatrixToGL, adjugate_upper (p : ℤ) j]),
+      rw [coe_map_intMatrixToGL, coe_map_intMatrixToGL,
+        Matrix.adjugate_fin_two_of_one_zero_eq_mul (p : ℤ) (j : ℤ)]),
     map_intMatrixToGL_mul hT0 hD0, map_intMatrixToGL_coe_eq_mapGL T hT0, SlashAction.slash_mul,
     SlashInvariantFormClass.slash_action_eq g _
       (Subgroup.mem_map_of_mem _ (Gamma0_mem.2 (by simp [T])))]
