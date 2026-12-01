@@ -6,3 +6,6 @@ Population models of cells in tissue and disease: bone-cell dynamics, CAR T-cell
 - [CAR T-cell dynamics with B-cell stimulation](car-t-cell-dynamics-with-b-cell-stimulation/README.md)
 - [Oncolytic virotherapy of melanoma](oncolytic-virotherapy-of-melanoma/README.md)
 - [Phase field models of tumor growth](phase-field-models-of-tumor-growth/README.md)
+- [CAR T-cell dynamics in a lymphoma lymph node](car-t-cell-dynamics-in-a-lymphoma-lymph-node/README.md)
+- [Periodic scalar models of tumour immunotherapy](periodic-scalar-models-of-tumour-immunotherapy/README.md)
+- [Stochastic multistage cell lineage models](stochastic-multistage-cell-lineage-models/README.md)
