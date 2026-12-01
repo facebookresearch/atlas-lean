@@ -16,10 +16,13 @@ import Mathlib.Data.Finset.Union
 import Mathlib.Data.Nat.Bitwise
 import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtFoldlXor
 import MathlibExt.GameTheory.ChocolateBarNSPropertyImageXorEq
-import MathlibExt.GameTheory.ChocolateBarNSPropertyGrundy
 public import Mathlib.Data.Fin.VecNotation
 
-/-! # Grundy numbers of height-one chocolate bars
+/-! # Grundy numbers of chocolate bars with a height function
+
+For a coordinatewise monotone height function of two coordinates, the Grundy number is the
+nim-sum of the two coordinates and the height at every legal position exactly when every row
+and column section has the NS property (Theorem 3).
 
 When each coordinate section reaches height one, every legal position has its nim-sum value
 exactly when all section thresholds are even. The argument also covers Nim with a restricted
@@ -35,11 +38,15 @@ thresholds, so an odd threshold could no longer force the pass to be lost.
 
 * Ryohei Miyadera, Hikaru Manabe and Aditi Singh,
   *Generalizations of Two-Dimensional and Three-Dimensional Chocolate Bar Games*,
-  INTEGERS 25 (2025), Article G3, pp. 1–29, Definitions 15–17 and 20–21, Theorem 7,
-  Lemma 10 and Corollary 2. The mex argument here specializes the height-cut argument
-  to a single pass bit; the converse uses a move across an odd threshold.
-* The proof uses `exists_of_lt_foldl_xor` and `foldl_xor_update` from
-  `MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtFoldlXor`, and
+  INTEGERS 25 (2025), Article G3, pp. 1–29, Definitions 13, 15–17 and 20–21, Theorems 3 and 7,
+  Lemmas 9 and 10, and Corollaries 1 and 2. The height-one corollaries use the same forward
+  mex argument as Theorem 3; their converses use a move across an odd threshold.
+* Ryohei Miyadera and Yushi Nakaya, *Grundy Numbers of Impartial Three-Dimensional Chocolate-Bar
+  Games*, INTEGERS 21B (2021), Article A19 (the source cited for Theorem 3).
+* The proofs use `exists_of_lt_foldl_xor` and `foldl_xor_update` from
+  `MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtFoldlXor`,
+  `HasNSProperty.image_xor_eq` and `hasNSProperty_iff_image_xor_eq` from
+  `MathlibExt.GameTheory.ChocolateBarNSPropertyImageXorEq`, and
   `nimPassIndicator_sections_hasNSProperty_iff` from `MathlibExt.GameTheory.NimPassIndicator`.
 -/
 
@@ -97,86 +104,6 @@ public theorem heightChocolateBarGrundy_eq {s : ℕ} (F : (Fin s → ℕ) → �
   rw [heightChocolateBarGrundy]
 
 local notation "pileXor" x:max => (List.foldl (· ^^^ ·) 0 (List.ofFn x))
-
-private theorem xor_one_div_two (u : ℕ) : (u ^^^ 1) / 2 = u / 2 := by
-  simpa using (Nat.xor_div_two (a := u) (b := 1))
-
-private theorem heightChocolateBarGrundy_eq_xor_of_pair {s : ℕ} {F : (Fin s → ℕ) → ℕ}
-    (hle : ∀ x, F x ≤ 1)
-    (hpair : ∀ (x : Fin s → ℕ) i {u v : ℕ}, u / 2 = v / 2 →
-      F (Function.update x i u) = F (Function.update x i v))
-    (x : Fin s → ℕ) (p : ℕ) (hp : p ≤ F x) :
-    heightChocolateBarGrundy F x p = pileXor x ^^^ p := by
-  have hp_le := hp.trans (hle x)
-  have hcut (i : Fin s) (u : ℕ) (hu : u < x i) :
-      heightChocolateBarGrundy F (Function.update x i u) (min (F (Function.update x i u)) p) =
-        pileXor (Function.update x i u) ^^^ min (F (Function.update x i u)) p :=
-    heightChocolateBarGrundy_eq_xor_of_pair hle hpair _ _ (min_le_left ..)
-  have hpass (v : ℕ) (hv : v < p) : heightChocolateBarGrundy F x v = pileXor x ^^^ v :=
-    heightChocolateBarGrundy_eq_xor_of_pair hle hpair x v (hv.le.trans hp)
-  have hupdate (i : Fin s) (u : ℕ) :
-      pileXor (Function.update x i u) = pileXor x ^^^ (x i ^^^ u) := by
-    simpa only [Nat.xor_xor_cancel_left] using foldl_xor_update x i (x i ^^^ u)
-  rw [heightChocolateBarGrundy_eq]
-  let missing : Set ℕ := {c | (∀ i u, u < x i →
-      heightChocolateBarGrundy F (Function.update x i u) (min (F (Function.update x i u)) p) ≠ c) ∧
-    ∀ v, v < p → heightChocolateBarGrundy F x v ≠ c}
-  change sInf missing = pileXor x ^^^ p
-  have hmissing : pileXor x ^^^ p ∈ missing := by
-    refine ⟨?_, fun v hv h ↦ hv.ne (by simpa only [hpass v hv, Nat.xor_right_inj] using h)⟩
-    intro i u hu h
-    rw [hcut i u hu, hupdate] at h
-    by_cases hkeep : p ≤ F (Function.update x i u)
-    · rw [min_eq_right hkeep, Nat.xor_left_inj] at h
-      have hz := Nat.xor_right_injective (h.trans (Nat.xor_zero _).symm)
-      exact hu.ne (Nat.xor_eq_zero_iff.mp hz).symm
-    · have hp1 : p = 1 := by omega
-      have hu0 : F (Function.update x i u) = 0 := by omega
-      rw [hp1, hu0, Nat.zero_min, Nat.xor_zero, Nat.xor_right_inj] at h
-      have hu_eq : u = x i ^^^ 1 := by
-        simpa only [Nat.xor_xor_cancel_left] using congrArg (fun n ↦ x i ^^^ n) h
-      rw [hu_eq, hpair x i (xor_one_div_two _), Function.update_eq_self] at hu0
-      omega
-  refine le_antisymm (Nat.sInf_le hmissing) ?_
-  by_contra! hlt
-  have hmex := Nat.sInf_mem (s := missing) ⟨_, hmissing⟩
-  rcases exists_of_lt_foldl_xor (f := fun i _ ↦ x i) (fun i ↦ hasNSProperty_const (x i))
-      (fun _ ↦ le_rfl) hlt with ⟨i, u, hu, he⟩ | ⟨v, hv, he⟩
-  · by_cases hkeep : p ≤ F (Function.update x i u)
-    · exact hmex.1 i u hu (by rw [hcut i u hu, min_eq_right hkeep, ← he])
-    · have hp1 : p = 1 := by omega
-      have hu0 : F (Function.update x i u) = 0 := by omega
-      let v := u ^^^ 1
-      have hvdiv : v / 2 = u / 2 := xor_one_div_two u
-      have hv0 : F (Function.update x i v) = 0 := (hpair x i hvdiv).trans hu0
-      have hdiv : u / 2 < x i / 2 := by
-        refine lt_of_le_of_ne (Nat.div_le_div_right hu.le) (fun heq ↦ ?_)
-        rw [hpair x i heq, Function.update_eq_self] at hu0
-        omega
-      have hv : v < x i := by omega
-      apply hmex.1 i v hv
-      rw [hcut i v hv, hv0, Nat.zero_min, Nat.xor_zero, he, hp1]
-      simp only [hupdate, v, Nat.xor_assoc]
-  · exact hmex.2 v hv (by simpa only [min_self, hpass v hv] using he.symm)
-termination_by (∑ t, x t) + p
-decreasing_by
-  · have hlt : ∑ t, Function.update x i u t < ∑ t, x t := by
-      refine Finset.sum_lt_sum (fun j _ ↦ ?_) ⟨i, Finset.mem_univ _, by simpa⟩
-      by_cases hj : j = i
-      · subst hj; simpa using hu.le
-      · simp [Function.update_of_ne hj]
-    exact Nat.add_lt_add_of_lt_of_le hlt (min_le_right ..)
-  · exact Nat.add_lt_add_left hv _
-
-private theorem heightChocolateBarGrundy_eq_xor_of_sections {s : ℕ} {F : (Fin s → ℕ) → ℕ}
-    (hle : ∀ x, F x ≤ 1) (hns : ∀ (x : Fin s → ℕ) i,
-      HasNSProperty fun t ↦ F (Function.update x i t))
-    (x : Fin s → ℕ) (p : ℕ) (hp : p ≤ F x) :
-    heightChocolateBarGrundy F x p = pileXor x ^^^ p := by
-  refine heightChocolateBarGrundy_eq_xor_of_pair hle (fun x i u v huv ↦ ?_) x p hp
-  simpa only [pow_one, Nat.sub_self, pow_zero, Nat.div_one] using
-    (hns x i).2 u v 1 (by decide) (by simpa only [pow_one] using huv)
-
 
 private theorem heightChocolateBarGrundy_eq_xor_of_ns {s : ℕ} {F : (Fin s → ℕ) → ℕ}
     (hns : ∀ (x : Fin s → ℕ) i, HasNSProperty fun u ↦ F (Function.update x i u))
@@ -281,7 +208,7 @@ private theorem hasNSProperty_of_heightChocolateBarGrundy_eq_xor {s : ℕ}
   have hfold (u : ℕ) :
       pileXor (Function.update x i u) = (pileXor x ^^^ x i) ^^^ u := by
     simpa only [Nat.xor_xor_cancel_left, ← Nat.xor_assoc] using foldl_xor_update x i (x i ^^^ u)
-  apply hasNSProperty_of_cut_xor_image hf
+  apply (hasNSProperty_iff_image_xor_eq hf).mpr
   intro y z hy
   let move (u : ℕ) : ℕ := min y (f u) ^^^ u
   have hne {a b : ℕ} (hab : a < b) : move a ≠ move b := by
@@ -318,7 +245,8 @@ private theorem hasNSProperty_of_heightChocolateBarGrundy_eq_xor {s : ℕ}
     intro a b hab
     exact Fin.ext (hinj (Nat.xor_right_injective (congrArg Fin.val hab)))
   ext m
-  change (∃ u < z, move u = m) ↔ ∃ u < z, y ^^^ u = m
+  suffices h : (∃ u < z, move u = m) ↔ ∃ u < z, y ^^^ u = m by
+    simpa only [Set.mem_ofPred_eq, move, eq_comm, min_comm] using h.symm
   constructor
   · rintro ⟨u, hu, rfl⟩
     exact ⟨perm ⟨u, hu⟩, (perm ⟨u, hu⟩).isLt, by simp only [perm, Nat.xor_xor_cancel_left]⟩
@@ -379,7 +307,6 @@ public theorem sections_hasNSProperty_iff_heightChocolateBarGrundy_eq_xor
       rw [col] at hn
       exact hn⟩
 
-
 /-- **Height-one chocolate bars with nim-sum Grundy numbers.** Let $s \in \mathbb{N}$ and let
 $F : \mathbb{N}^s \to \mathbb{N}$ be monotone for the coordinatewise order, with $F(x) \le 1$ for
 all $x$. For $x \in \mathbb{N}^s$, $i < s$ and $t \in \mathbb{N}$ write $x[i \mapsto t]$ for $x$
@@ -413,7 +340,7 @@ public theorem indicator_sections_iff_heightChocolateBarGrundy_eq_xor {s : ℕ}
     · simp only [Function.update_of_ne hj, le_refl]
   constructor
   · intro h x y hy
-    exact heightChocolateBarGrundy_eq_xor_of_sections hle (fun z i ↦
+    exact heightChocolateBarGrundy_eq_xor_of_ns (fun z i ↦
       (indicator_Ici_even_iff_hasNSProperty (hmono z i) (fun t ↦ hle _) (hone z i)).mp
         (h z i)) x y hy
   · intro h x i
@@ -491,7 +418,7 @@ public theorem nimPassGrundy_eq_xor_iff {s : ℕ} {m : Fin s → ℕ} (hm : ∀ 
       exact foldl_xor_update x i 1
     exact heightChocolateBarGrundy_ne_cut F x 1 i hu hsame
   · intro heven x p hp
-    exact heightChocolateBarGrundy_eq_xor_of_sections (nimPassIndicator_le_one m)
+    exact heightChocolateBarGrundy_eq_xor_of_ns
       ((nimPassIndicator_sections_hasNSProperty_iff hm).mpr heven) x p hp
 
 end
