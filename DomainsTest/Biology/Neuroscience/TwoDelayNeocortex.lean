@@ -16,9 +16,11 @@ import Mathlib.Tactic.Linarith
 
 namespace DomainsTest.Biology.Neuroscience.TwoDelayNeocortex
 
-open Domains.Biology.Neuroscience.TwoDelayNeocortex
+open Domains.Biology.Neuroscience.TwoDelayNeocortex MathlibExt.Analysis.ODE.DelayInstability
 
 private def lags : Delays := ⟨1, 2, by norm_num, by norm_num⟩
+
+local notation "τ" => max lags.selfLag lags.crossLag
 
 private def sample : C(Window lags, ℝ × ℝ) :=
   ⟨fun t => (1 + t.1, 2 - t.1), (continuous_const.add continuous_subtype_val).prodMk
@@ -49,25 +51,32 @@ example : field lags firing 1 (3 / 2) 1 1 (.const _ (1, -1)) ≠ 0 := by
 -- The local derivative 4 at the nonzero equilibrium is not the slope 1 at the origin.
 example : fderiv ℝ (field lags firing 1 (3 / 2) 1 1) (.const _ (1, 1)) sample = (23, -20) := by
   have h : HasDerivAt firing 4 (1 * 1) := by
-    convert (hasDerivAt_id (1 : ℝ)).add (hasDerivAt_pow 3 (1 : ℝ)) using 1 <;> first | rfl | norm_num
-  rw [(firstVariation lags 1 (3 / 2) 1 1 1 4 4 h h).2]
-  norm_num [linearField, sample, lags, Delays.now, Delays.selfTime, Delays.crossTime]
+    convert (hasDerivAt_id (1 : ℝ)).add (hasDerivAt_pow 3 (1 : ℝ)) using 1 <;>
+      first | rfl | norm_num
+  rw [(has_fderiv_at_field lags 1 (3 / 2) 1 1 1 4 4 h h).fderiv]
+  norm_num [historyOperator_apply, sample, lags, Delays.now, Delays.selfTime, Delays.crossTime]
 
 -- With self-gain 1 and cross-gain 2, a nonzero constant mode is symmetric, not antisymmetric.
-example : SolvesLinear lags 1 2 (mode 0 (1, 1)) := by
+example : IsSolution τ (historyOperator lags (1 : ℂ) 2) (expSolution 0 ((1, 1) : ℂ × ℂ)) := by
   apply (zero_mode_iff lags (by norm_num) (by norm_num) (1, 1) (by simp)).mpr
   norm_num
 
-example : ¬ SolvesLinear lags 1 2 (mode 0 (1, -1)) := by
-  rw [zero_mode_iff lags (by norm_num) (by norm_num) (1, -1) (by simp)]
-  norm_num
+example : ¬ IsSolution τ (historyOperator lags (1 : ℂ) 2) (expSolution 0 ((1, -1) : ℂ × ℂ)) := by
+  intro h
+  have := ((zero_mode_iff lags (k₁ := 1) (k₂ := 2) (by norm_num) (by norm_num)
+    (1, -1) (by simp)).mp (by simpa using h)).2
+  norm_num at this
 
-example : ¬ ∃ v, v ≠ 0 ∧ SolvesLinear lags 1 1 (mode 0 v) := by
-  rw [exists_zero_mode_iff lags (by norm_num) (by norm_num)]
-  norm_num
+example : ¬ ∃ v : ℂ × ℂ, v ≠ 0 ∧
+    IsSolution τ (historyOperator lags (1 : ℂ) 1) (expSolution 0 v) := by
+  intro h
+  have := (exists_zero_mode_iff lags (k₁ := 1) (k₂ := 1) (by norm_num) (by norm_num)).mp
+    (by simpa using h)
+  norm_num at this
 
 -- At zero cross-gain both factors coincide: separation need not hold if zero is admitted.
-example (z : ℂ) : diagonal lags 1 z - crossTerm lags 0 z = diagonal lags 1 z + crossTerm lags 0 z := by
+example (z : ℂ) : diagonal lags 1 z - crossTerm lags 0 z =
+    diagonal lags 1 z + crossTerm lags 0 z := by
   simp [crossTerm]
 
 -- A normalized strictly increasing cubic can have a flat sample at 1.
@@ -90,10 +99,23 @@ example : StrictMono flatFiring ∧ flatFiring 0 = 0 ∧ deriv flatFiring 0 = 1 
   · rw [(flat_derivative 1).deriv]; norm_num
 
 -- An actual decaying antisymmetric mode: self-gain zero, cross-gain exp(-4), delays 1 and 2.
-example : SolvesLinear lags 0 (Real.exp (-4)) (mode (-2) (1, -1)) := by
-  apply (mode_iff_factors lags 0 (Real.exp_pos _) (-2) (1, -1) (by simp)).mpr
+example : IsSolution τ (historyOperator lags (0 : ℂ) (Real.exp (-4)))
+    (expSolution (-2) ((1, -1) : ℂ × ℂ)) := by
+  apply (mode_iff_factors lags 0 (Real.exp_pos _).ne' (-2) (1, -1) (by simp)).mpr
   right
   refine ⟨?_, by simp⟩
   norm_num [diagonal, crossTerm, lags, Complex.ofReal_exp, ← Complex.exp_add]
+
+-- With zero cross- and self-gain, z = −1 supports even a single-coordinate mode.
+example : IsSolution τ (historyOperator lags (0 : ℂ) 0) (expSolution (-1) ((1, 0) : ℂ × ℂ)) := by
+  rw [isSolution_expSolution_iff, historyOperator_apply]
+  norm_num [expSegment_apply, Delays.now]
+
+-- A signed cross-gain of −2 supports the antisymmetric constant mode, with self-gain 1.
+example : IsSolution τ (historyOperator lags (1 : ℂ) ((-2 : ℝ) : ℂ))
+    (expSolution 0 ((1, -1) : ℂ × ℂ)) := by
+  apply (mode_iff_factors lags 1 (k₂ := -2) (by norm_num) 0 (1, -1) (by simp)).mpr
+  right
+  norm_num [diagonal, crossTerm]
 
 end DomainsTest.Biology.Neuroscience.TwoDelayNeocortex
