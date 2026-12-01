@@ -29,3 +29,4 @@
 - [Gaussian-process approximation of multi-locus Wright–Fisher time series](gaussian-process-approximation-of-multi-locus-wright-fisher-time-series/README.md)
 - [Dirichlet approximation of Wright–Fisher stationary laws](dirichlet-approximation-of-wright-fisher-stationary-laws/README.md)
 - [Wright–Fisher kernels](wright-fisher-kernels/README.md)
+- [Effective size beyond the Wright–Fisher model](effective-size-beyond-the-wright-fisher-model/README.md)

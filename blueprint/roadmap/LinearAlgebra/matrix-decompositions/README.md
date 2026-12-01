@@ -1,6 +1,6 @@
 # Matrix decompositions and linear systems
 
-Factorizations of matrices (QR, singular value, polar, Schur and LU decompositions), Gaussian elimination and the solvability of linear systems, linear least squares, Krylov subspace methods (Arnoldi, Lanczos, GMRES, conjugate gradients), condition numbers, and randomized low-rank approximation (the randomized range finder).
+Factorizations of matrices (QR, Cholesky, singular value, polar, Schur and LU decompositions), Gaussian elimination and the solvability of linear systems, linear least squares, Krylov subspace methods (Arnoldi, Lanczos, GMRES, conjugate gradients), condition numbers, randomized low-rank approximation (the randomized range finder), and randomized methods for linear systems and traces (the randomized Kaczmarz method and trace estimation).
 
 - [Condition numbers of sign matrices](condition-numbers-of-sign-matrices/README.md)
 - [Conjugate gradient method](conjugate-gradient-method/README.md)

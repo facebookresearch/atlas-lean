@@ -8,7 +8,7 @@ with the convention $\infty^2 = \infty$. So solving a least-squares problem thro
 
 Proof: by the [singular value decomposition](../singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md) $A = U\Sigma V^{\mathsf T}$, so $A^{\mathsf T}A = V (\Sigma^{\mathsf T}\Sigma) V^{\mathsf T}$ is symmetric positive semidefinite with eigenvalues, and hence singular values, $\sigma_1^2 \ge \dots \ge \sigma_n^2$. Its condition number, as an $n \times n$ matrix, is $\sigma_1^2/\sigma_n^2$ when $\sigma_n > 0$, and $\infty$ when $\sigma_n = 0$.
 
-The same proof applies verbatim when $m = n$: then $\kappa(A)$ is the condition number of the square matrix $A$, and $\kappa(A^{\mathsf T}A) = \kappa(A)^2$ again. This square case is derived here from the singular value decomposition; the cited theorem states only $m > n$, where the normal equations are used.
+The same proof applies verbatim when $m = n$: then $\kappa(A)$ is the condition number of the square matrix $A$, and $\kappa(A^{\mathsf T}A) = \kappa(A)^2$ again. For a square nonsingular $A$ this is Saad's (8.8); for a singular one both sides are $\infty$ under the convention above. The Driscoll–Braun theorem cited below states only $m > n$, where the normal equations are used.
 
 ## Depends on
 
@@ -28,4 +28,5 @@ The same proof applies verbatim when $m = n$: then $\kappa(A)$ is the condition 
 ## Sources
 
 - T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 3.2, The normal equations: Definition 3.2.1 (normal equations), Definition 3.2.2 (pseudoinverse), Definition 3.2.3 (matrix condition number, rectangular case, $\kappa(\mathbf{A}) = \|\mathbf{A}\|_2\|\mathbf{A}^+\|_2$, infinite for rank less than $n$) and Theorem 3.2.4 (condition number in the normal equations) with the discussion of instability after it; and Section 7.3, Theorem 7.3.3 (SVD properties: $\|\mathbf{A}\|_2 = \sigma_1$ and $\kappa_2(\mathbf{A}) = \sigma_1/\sigma_r$). <https://fncbook.com/normaleqns>, <https://fncbook.com/svd>
+- Y. Saad, *Iterative Methods for Sparse Linear Systems*, second edition, SIAM, 2003, Section 8.1, The Normal Equations, (8.8) (p. 260): $\mathrm{Cond}_2(A^{\mathsf T}A) = \mathrm{Cond}_2(A)^2$ for a square nonsingular $A$. <https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf>
 - MIT 18.335J/6.7310J, *Introduction to Numerical Methods*, Fall 2025, Lecture 5: least-squares solutions of overdetermined systems, normal equations and pseudoinverse, QR factorization. <https://github.com/mitmath/18335/blob/b04d12e294ea84895413e7d096eb7c72ea8b912d/README.md>
