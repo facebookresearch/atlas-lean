@@ -154,7 +154,6 @@ public theorem_wanted harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
     harmonicExtension x < log x + eulerMascheroniConstant + 1 / (2 * x)
 
 
-
 /-- **Upper bound for $H(x) \log H(x)$.** With $H$ the real extension of the harmonic numbers and
 $\log$ the natural logarithm, every real $x \ge 4$ satisfies
 $$H(x) \log H(x) < \frac{x^2}{x + 6/\pi^2}.$$
