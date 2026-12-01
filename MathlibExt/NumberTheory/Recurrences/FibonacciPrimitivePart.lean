@@ -10,7 +10,8 @@ module
 
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import MathlibExt.NumberTheory.Padics.PadicValRat
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.NatFib
 import MathlibExt.NumberTheory.Padics.FibonomialPrimePowerValuation
@@ -358,18 +359,6 @@ private theorem fib_div_ne_zero {a d : ℕ} (hd : d ∈ a.divisors) : (Nat.fib (
 
 private theorem fibCyclotomicValue_ne_zero (m : ℕ) : fibCyclotomicValue m ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr fun _ hd => zpow_ne_zero _ (fib_div_ne_zero hd)
-
-private theorem padicValRat_finset_prod {ι : Type*} (p : ℕ) [Fact p.Prime] (s : Finset ι)
-    (f : ι → ℚ) (hf : ∀ i ∈ s, f i ≠ 0) :
-    padicValRat p (∏ i ∈ s, f i) = ∑ i ∈ s, padicValRat p (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.sum_insert ha,
-      padicValRat.mul (hf a (Finset.mem_insert_self a s))
-        (Finset.prod_ne_zero_iff.mpr fun i hi => hf i (Finset.mem_insert_of_mem hi)),
-      ih fun i hi => hf i (Finset.mem_insert_of_mem hi)]
 
 private theorem padicValRat_multiset_prod (p : ℕ) [Fact p.Prime] (s : Multiset ℚ)
     (hs : ∀ x ∈ s, x ≠ 0) : padicValRat p s.prod = (s.map (padicValRat p)).sum := by

@@ -5,6 +5,9 @@ Let $(\mathcal X, \mathcal A)$ be a measurable space and $(X_{h,i}, x_{h,i})$ a
 measurable. Then the sets $P_{h,i} = X_{h, i-1}$, for $h \ge 0$ and $1 \le i \le 2^h$, form a
 [tree of coverings](tree-of-coverings.md) of $\mathcal X$.
 
+In the formal statement, the tree's indices are counted from $0$, like those of the partition, so the region of index
+$i$ of the tree is the cell $X_{h,i}$ for $0 \le i \le 2^h - 1$.
+
 ## Proof
 
 $P_{0,1} = X_{0,0} = \mathcal X$. The nodes $(h + 1, 2i - 1)$ and $(h + 1, 2i)$ of the tree correspond to the children
@@ -20,8 +23,3 @@ The statement is a direct re-indexing of the two definitions, not a result print
 - R. Munos, *From Bandits to Monte-Carlo Tree Search: The Optimistic Principle Applied to Optimization and Planning*,
   Foundations and Trends in Machine Learning 7(1), 2014, 1–129 (HAL hal-00747575v5,
   <https://hal.science/hal-00747575v5>), Section 3.2.1.
-
-## Depends on
-
-- [Hierarchical partition](../../hierarchical-partition.md)
-- [Tree of coverings](tree-of-coverings.md)
