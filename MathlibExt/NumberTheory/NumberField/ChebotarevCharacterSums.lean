@@ -150,8 +150,7 @@ the order of the image of `χ`, so `∑_{p ∤ N} c(p) p^{-x} / ∑_p p^{-x}` te
 appeal to class field theory in their §8.7.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.3, p. 525, and §8.7, pp. 526–527; for the density theorem, J.-P. Serre,
-*Linear representations of finite groups*, §8. -/
+7 (1974), 507–530, §8.3, p. 525, and §8.7, pp. 526–527. -/
 theorem norm_tsum_le_of_chebotarev (hCheb : ChebotarevDensity) [NeZero N]
     (hopen : IsOpen (χ.ker : Set GQ)) (hχ : χ ≠ 1) (c : ℕ → ℂ)
     (hc : ∀ p : ℕ, p.Prime → ¬p ∣ N → ∀ 𝔭 : Ideal ℤ̄, 𝔭.IsMaximal →
