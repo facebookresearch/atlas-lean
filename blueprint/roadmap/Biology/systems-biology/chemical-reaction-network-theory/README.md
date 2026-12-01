@@ -24,8 +24,3 @@
 - [Kinetic proofreading](kinetic-proofreading/README.md)
 - [Persistence of mass-action systems](persistence-of-mass-action-systems/README.md)
 - [Robust Lyapunov functions of biochemical networks](robust-lyapunov-functions-of-biochemical-networks/README.md)
-- [Global determinant criterion for a unique positive equilibrium in every class](determinant-criterion-for-unique-and-multiple-equilibria.md)
-- [Parameter regions for multistationarity via positive parameterizations](parameter-regions-for-multistationarity-via-positive-parameterizations.md)
-- [Chemical organization theory](chemical-organization-theory/README.md)
-- [Autocatalytic sets and RAF theory](autocatalytic-sets-and-raf-theory/README.md)
-- [Reaction network inference from mass-action ODEs](reaction-network-inference-from-mass-action-odes/README.md)

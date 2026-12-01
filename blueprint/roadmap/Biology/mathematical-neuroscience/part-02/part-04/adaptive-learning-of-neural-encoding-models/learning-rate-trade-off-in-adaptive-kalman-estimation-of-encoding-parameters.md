@@ -32,7 +32,7 @@ $$s = \frac{4h_1}{V^{-2} - h_1^2}, \qquad \text{valid when } V^{-2} > h_1^2 .$$
 
 ## Depends on
 
-- [Kalman filter step](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/step.md)
+- [Kalman filter step](../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/step.md)
 
 ## Expansion
 

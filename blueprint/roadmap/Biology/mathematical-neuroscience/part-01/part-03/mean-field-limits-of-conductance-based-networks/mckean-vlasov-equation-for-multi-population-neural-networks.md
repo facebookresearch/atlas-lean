@@ -44,8 +44,8 @@ The classical Hodgkin–Huxley drift does not satisfy (A3); the source states th
 
 ## Depends on
 
-- [The FitzHugh–Nagumo vector field](../../fitzhugh-nagumo-model/field.md)
-- [The Hodgkin–Huxley vector field](../../hodgkin-huxley-model/field.md)
+- [The FitzHugh–Nagumo vector field](../../../fitzhugh-nagumo-model/field.md)
+- [The Hodgkin–Huxley vector field](../../../hodgkin-huxley-model/field.md)
 
 ## Expansion
 
