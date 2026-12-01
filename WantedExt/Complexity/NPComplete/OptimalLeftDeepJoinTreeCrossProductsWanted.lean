@@ -21,6 +21,7 @@ ASI: NP-hard", credited to Cluet and Moerkotte).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -65,11 +66,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the cardinalities `|Rᵢ|`, the selectivities as entries `(i, j, p, q)` meaning
@@ -132,12 +131,18 @@ noncomputable def optimalLeftDeepJoinTreeCrossProductsDec :
   | some i => decide (WellFormed i ∧ OptimalLeftDeepJoinTreeCrossProductsFeasible i)
   | none => false
 
-/-- **OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS is NP-complete.** Source: Cluet and
-Moerkotte (1995); Moerkotte, *Building Query Compilers*, Sections 3.1 and 3.1.6. -/
-public theorem_wanted optimalLeftDeepJoinTreeCrossProducts_npComplete :
-    optimalLeftDeepJoinTreeCrossProductsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L optimalLeftDeepJoinTreeCrossProductsDec
+/-- **OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted optimalLeftDeepJoinTreeCrossProducts_mem_NP :
+    optimalLeftDeepJoinTreeCrossProductsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to OPTIMAL LEFT-DEEP JOIN TREE WITH CROSS PRODUCTS.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Cluet and Moerkotte (1995); Moerkotte, *Building Query
+Compilers*, Sections 3.1 and 3.1.6. -/
+public theorem_wanted satDec_polyManyOneRed_optimalLeftDeepJoinTreeCrossProducts :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec optimalLeftDeepJoinTreeCrossProductsDec
 
 end MetaMathlibExt.Complexity.NPComplete.OptimalLeftDeepJoinTreeCrossProducts

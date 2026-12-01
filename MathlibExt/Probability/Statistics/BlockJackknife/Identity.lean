@@ -32,8 +32,8 @@ consistency claim.
 
 * `BlockJackknife.mean`, `BlockJackknife.looMean`, and `BlockJackknife.jackCov`: the block mean,
   leave-one-out means, and jackknife covariance.
-* `BlockJackknife.looMean_sub_mean`: each leave-one-out deviation is `-(B - 1)⁻¹` times the
-  block's own deviation.
+* `BlockJackknife.looMean_sub_mean`: for at least two blocks, each leave-one-out deviation is
+  `-(B - 1)⁻¹` times the block's own deviation.
 * `BlockJackknife.jackCov_eq`: the jackknife covariance identity.
 -/
 
@@ -57,7 +57,8 @@ noncomputable def jackCov (z : ι → n → ℝ) : Matrix n n ℝ :=
   (((Fintype.card ι : ℝ) - 1) / Fintype.card ι) •
     ∑ b, vecMulVec (looMean z b - mean z) (looMean z b - mean z)
 
-/-- Each leave-one-out deviation is `-(B - 1)⁻¹` times the block's own deviation. -/
+/-- For at least two blocks, each leave-one-out deviation is `-(B - 1)⁻¹` times the block's own
+deviation. -/
 theorem looMean_sub_mean (hB : 2 ≤ Fintype.card ι) (z : ι → n → ℝ) (b : ι) :
     looMean z b - mean z = -((Fintype.card ι : ℝ) - 1)⁻¹ • (z b - mean z) := by
   have hB0 : (Fintype.card ι : ℝ) ≠ 0 := by

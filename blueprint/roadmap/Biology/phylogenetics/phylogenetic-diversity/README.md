@@ -6,3 +6,7 @@
 - [Standardized phylogenetic beta diversity](standardized-phylogenetic-beta-diversity/README.md)
 - [Axiomatic phylogenetic diversity indices and the uniqueness of Fair Proportion](axiomatic-phylogenetic-diversity-indices-and-the-uniqueness-of-fair-proportion.md)
 - [Greedy optimal extension of an initial species set](greedy-optimal-extension-of-an-initial-species-set.md)
+
+## Mathematical results
+
+- [Mean and variance of rooted phylogenetic diversity under rarefaction](rooted-phylogenetic-diversity-under-rarefaction.md)
