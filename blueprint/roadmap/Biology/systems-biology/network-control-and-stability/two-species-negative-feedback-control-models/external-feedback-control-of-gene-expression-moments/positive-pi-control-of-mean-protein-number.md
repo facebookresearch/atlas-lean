@@ -22,11 +22,11 @@ The gain condition of Theorem 6 involves only the protein degradation rate, so a
 
 ## Depends on
 
-- [Exponential perfect adaptation of the integral-feedback loop](../../integral-feedback-and-perfect-adaptation/exponential-perfect-adaptation-of-the-integral-feedback-loop.md)
+- [Exponential perfect adaptation of the integral-feedback loop](../../../integral-feedback-and-perfect-adaptation/exponential-perfect-adaptation-of-the-integral-feedback-loop.md)
 
 ## Proof depends on
 
-- [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
+- [Routh–Hurwitz criterion for cubic polynomials](../../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 
 ## Expansion
 
