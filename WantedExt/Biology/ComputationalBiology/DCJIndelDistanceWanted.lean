@@ -70,9 +70,9 @@ the `δ = 2P + 3Q + 2T + S + 2M + N` of the source's Theorem 1
 3. if both genomes are linear, `d^id_DCJ(A, B) = |SA ∩ SB| - c - i/2 + Σ_C λ(C) - δ`
    (Theorem 1 of the source);
 4. without exclusive markers every `λ(C)` is `0`, `c` and `i` are the numbers of cycles and odd
-   paths of the adjacency graph (`numCycles`, `numOddPaths`), and
-   `d^id_DCJ(A, B) = |SA ∩ SB| - c - i/2`, the DCJ distance formula of Bergeron, Mixtacki and
-   Stoye;
+   paths of the adjacency graph (`numCycles`, `numOddPaths`), `d^id_DCJ(A, B)` is the DCJ
+   distance `d_DCJ(A, B)` (`DCJWithin`), and `d^id_DCJ(A, B) = |SA ∩ SB| - c - i/2`, the DCJ
+   distance formula of Bergeron, Mixtacki and Stoye;
 
 and every cycle has `0`, `1` or an even number of runs, so `λ(C) = Λ(C)` if `Λ(C) ≤ 1` and
 `λ(C) = Λ(C)/2 + 1` otherwise (Section 6 of the source).
@@ -323,7 +323,8 @@ exclusive markers turning `A` into `B`, exists and:
    `δ = 2P + 3Q + 2T + S + 2M + N` counts the groups of chained deducting recombinations of
    Table 3 applied greedily, in the table's order, to the paths of `R(A, B)` (Theorem 1);
 4. if `SA = SB`, so that there are no exclusive markers, `λ(C) = 0` for every component, `c` and
-   `i` are the numbers of cycles and odd paths of the adjacency graph `A ⊔ B`, and
+   `i` are the numbers of cycles and odd paths of the adjacency graph `A ⊔ B`, `d` is also the DCJ
+   distance, the least number of DCJs turning `A` into `B` (`DCJWithin`), and
    `2d = 2|SA ∩ SB| - 2c - i`, the DCJ distance formula;
 
 and every cycle `C` has `Λ(C) ≤ 1` runs or an even number of runs, so that `λ(C) = Λ(C)` if
@@ -344,6 +345,7 @@ theorem_wanted dcj_indel_distance (SA SB : Finset (Fin N)) (A B : SimpleGraph (F
       (SA = SB →
         (∀ K : (relDiagram SA SB A B).ConnectedComponent, indelPotential K = 0) ∧
           numABCycles SA SB A B = numCycles A B ∧ numABPaths SA SB A B = numOddPaths A B ∧
+          (DCJWithin A B d ∧ ∀ k, DCJWithin A B k → d ≤ k) ∧
           2 * (d : ℤ) = 2 * (SA ∩ SB).card - 2 * numABCycles SA SB A B - numABPaths SA SB A B) ∧
       ∀ K : (relDiagram SA SB A B).ConnectedComponent, IsDiagramCycle K →
         (numRuns K ≤ 1 ∨ Even (numRuns K)) ∧
