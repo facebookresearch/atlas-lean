@@ -23,7 +23,7 @@ example : MakerWinsWithin {7} 1 ∅ ∅ := by
 example : MakerWinsWithin {5, 11} 2 ∅ ∅ := by
   exact makerWinsWithin_card_of_card_le_three {5, 11} (by decide)
 
--- Unequal gaps and a nonzero least element exercise the scale and translation.
+-- A three-element set with unequal gaps and a nonzero least element.
 example : MakerWinsWithin {4, 6, 11} 3 ∅ ∅ := by
   exact makerWinsWithin_card_of_card_le_three {4, 6, 11} (by decide)
 
