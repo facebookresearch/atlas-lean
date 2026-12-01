@@ -346,8 +346,9 @@ theorem matchDist_update_uniform [NeZero k] (C : Fin k → Fin (k + 1)) (i : Fin
 from a duplicate-free cache `before` whose pages all hold a server of the
 configuration `C`, is mirrored by a configuration `C'` with a server at the
 request, a server on every page of the new cache, and matching distance from
-`C` at most 1 on a miss and 0 on a hit. A miss may cost 0, for instance when a
-server already sits on the requested page. -/
+`C` on the uniform metric on the `k + 1` pages at most 1 on a miss and 0 on a
+hit. A miss may cost 0, for instance when a server already sits on the
+requested page. -/
 theorem exists_step_of_Tr [NeZero k] {before after : List (Fin (k + 1))}
     {event : OfflineCaching.CacheEvent (Fin (k + 1))}
     (hTr : (OfflineCaching.cacheLTS k).Tr before event after)

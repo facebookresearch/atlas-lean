@@ -32,9 +32,9 @@ infimum `optCost`.
 ## Work functions
 
 The work-function step `wfStep`, the work function `workFn` and the work
-function algorithm `wfa` take minima over all configurations, so they
-assume a finite point type (`[Fintype P]`, `[DecidableEq P]`) and
-`k ≥ 1`. Under these assumptions this file proves that the offline
+function algorithm `wfa` take minima over configurations with a server at
+the current request, so they assume a finite point type (`[Fintype P]`,
+`[DecidableEq P]`) and `k ≥ 1`. Under these assumptions this file proves that the offline
 optimum on each request list equals the minimum work value
 (`optCost_eq_ofReal_min_workFn`), that some feasible trace attains it
 (`exists_feasible_trace_attains_optCost`), and that the work function is
