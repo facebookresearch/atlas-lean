@@ -68,7 +68,6 @@ theorem_wanted lassak1984SymmetricExactValue :
   IsLeast {q : ℕ | UniformSymmetricInteriorTranslateBound 3 q} 8
 
 
-
 /-- **Directional and exterior-point illumination numbers are equal.** For every $n \ge 1$ and
 every convex body $K \subseteq \mathbb{R}^n$, the directional illumination number of $K$ equals
 its exterior-point illumination number. These are the least $q$ such that some $q$ unit vectors,
