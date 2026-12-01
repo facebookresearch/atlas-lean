@@ -25,12 +25,13 @@ divisible by every power of `p` among the `p`-primary elements, then every eleme
 that pairs to zero with all of `N` is divisible by every positive integer
 (`AddMonoidHom.divisible_of_leftKernel_of_primary`).
 
-For the Cassels–Tate pairing `Ш(K, A) × Ш(K, A^∨) → ℚ/ℤ` this is the passage from Milne's
-form of the nondegeneracy theorem, stated one primary component at a time (J. S. Milne,
-*Arithmetic Duality Theorems*, 2nd ed., Chapter I, Theorem 6.13(a) (p. 82); printed page
-numbers), to the statement that the left kernel lies in the maximal divisible subgroup
-(B. Poonen and M. Stoll, *The Cassels-Tate pairing on polarized abelian varieties*, Ann. of
-Math. (2) 150 (1999), 1109–1149, Section 2, p. 1112, for the maximal divisible subgroup).
+For the Cassels–Tate pairing `Ш(K, A) × Ш(K, A^∨) → ℚ/ℤ`, the nondegeneracy theorem
+stated one primary component at a time (J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed.,
+Chapter I, Theorem 6.13(a) (p. 82); printed page numbers) motivates the hypothesis `hp`.
+The theorem proves only that each element `a` of the left kernel has, for every positive
+integer `n`, some `y` in the ambient group `M` with `n • y = a`, chosen separately for each
+`n`; it does not prove that `a` lies in a divisible subgroup of `M`, such as the maximal
+divisible subgroup.
 -/
 
 @[expose] public section
@@ -65,9 +66,11 @@ with `P a a' = 0` for every `p`-primary `a' : N` is divisible by every power of 
 every `a : M` with `P a a' = 0` for all `a' : N` is divisible: for every `n > 0` there is
 `y : M` with `n • y = a`.
 
-With `T = ℚ/ℤ` and the Cassels–Tate pairing `Ш(K, A) × Ш(K, A^∨) → ℚ/ℤ`, the hypothesis is
-the nondegeneracy theorem one primary component at a time, and the conclusion puts the left
-kernel in the maximal divisible subgroup of `Ш(K, A)`. -/
+With `T = ℚ/ℤ` and the Cassels–Tate pairing `Ш(K, A) × Ш(K, A^∨) → ℚ/ℤ`, the nondegeneracy
+theorem one primary component at a time motivates `hp`. The conclusion gives each element `a`
+of the left kernel, for every positive `n`, some `y` in the ambient group `M` with
+`n • y = a`, chosen separately for each `n`; it does not prove that `a` lies in a divisible
+subgroup of `M`, such as the maximal divisible subgroup of `Ш(K, A)`. -/
 theorem divisible_of_leftKernel_of_primary (P : M →+ N →+ T) (hM : IsAddTorsion M)
     (hp : ∀ p : ℕ, p.Prime → ∀ a : M, (∃ k : ℕ, p ^ k • a = 0) →
       (∀ a' : N, (∃ k : ℕ, p ^ k • a' = 0) → P a a' = 0) →
