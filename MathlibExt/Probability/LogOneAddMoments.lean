@@ -28,9 +28,10 @@ variance and does not increase the skewness:
   `not_exists_variance_log_one_add_poissonMeasure_eq_const`: for a Poisson count `N` of mean
   `r`, whose variance is `r`, the variance of `log (1 + N)` is positive for `r > 0` and tends to
   `0` as `r → ∞`, so it is not constant in the mean;
-* `skewness_log_one_add_le`: the skewness of `log (1 + X)` is at most that of `X`. This is van
-  Zwet's comparison of skewness under a convex transformation, for the convex inverse
-  `y ↦ exp y - 1`; it can be an equality, as for every two-point distribution.
+* `skewness_log_one_add_le`: the skewness of `log (1 + X)` is at most that of `X`. In the convex
+  transformation order of van Zwet (1964), `log (1 + X)`, a concave increasing function of `X`,
+  is less skewed to the right than `X`; this compares their moment skewnesses. The inequality can
+  be an equality, as for every two-point distribution.
 
 The core of the last result is `integral_pow_three_le_integral_comp_pow_three`: if `V = h U`
 with `h` strictly increasing, `h x - x` changing sign as a quadratic `(x - x₁) (x - x₂)` does,
@@ -90,8 +91,8 @@ lemma abs_log_one_add_sub_log_one_add_lt {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ 
     nlinarith
   linarith
 
-/-- The square of `log (1 + x) - log (1 + m)` is at most `(1 + log (1 + m)²)` times the square of
-`2 (x - m) / (1 + m)`, for `x, m ≥ 0`. -/
+-- The square of `log (1 + x) - log (1 + m)` is at most `(1 + log (1 + m)²)` times the square of
+-- `2 (x - m) / (1 + m)`, for `x, m ≥ 0`.
 lemma sq_log_one_add_sub_le {x m : ℝ} (hx : 0 ≤ x) (hm : 0 ≤ m) :
     (Real.log (1 + x) - Real.log (1 + m)) ^ 2 ≤
       (1 + Real.log (1 + m) ^ 2) * (2 * (x - m) / (1 + m)) ^ 2 := by
@@ -140,9 +141,6 @@ lemma aestronglyMeasurable_log_one_add {X : Ω → ℝ} (hX : AEStronglyMeasurab
     AEStronglyMeasurable (fun ω => Real.log (1 + X ω)) P :=
   (Real.measurable_log.comp_aemeasurable (aemeasurable_const.add hX.aemeasurable))
     |>.aestronglyMeasurable
-
-lemma integral_nonneg_of_ae_nonneg {X : Ω → ℝ} (h0 : ∀ᵐ ω ∂P, 0 ≤ X ω) : 0 ≤ P[X] :=
-  integral_nonneg_of_ae h0
 
 /-- **`log (1 + X)` damps the variance.** For a square-integrable random variable `X ≥ 0` on a
 probability space, `Var (log (1 + X)) ≤ Var X`. -/
@@ -327,7 +325,8 @@ theorem not_exists_variance_log_one_add_poissonMeasure_eq_const :
 /-! ### Skewness -/
 
 /-- The skewness of a real random variable `X` under `μ`: its third central moment
-`E (X - E X)³` divided by the cube `√(Var X)³` of its standard deviation. -/
+`E (X - E X)³` divided by the cube `√(Var X)³` of its standard deviation, which makes it `0`
+when the variance is `0`. -/
 noncomputable def skewness (X : Ω → ℝ) (μ : Measure Ω) : ℝ :=
   μ[fun ω => (X ω - μ[X]) ^ 3] / √(Var[X; μ]) ^ 3
 
@@ -338,7 +337,7 @@ lemma integrable_pow_three_of_memLp [IsProbabilityMeasure P] {U : Ω → ℝ} (h
     (Eventually.of_forall fun ω => ?_)
   simp [norm_pow]
 
-/-- **Third moments under an increasing transformation** (van Zwet 1964). Let `h : ℝ → ℝ` be
+/-- **Third moments under an increasing transformation.** Let `h : ℝ → ℝ` be
 strictly increasing, and let `x₁`, `x₂` be such that `0 ≤ (x - x₁) * (x - x₂)` wherever
 `x < h x` and `(x - x₁) * (x - x₂) ≤ 0` wherever `h x < x`. If `U` and `h ∘ U` are in `L³` on a
 probability space and have the same mean and the same second moment, then
@@ -431,10 +430,11 @@ lemma exists_sign_quadratic_of_convexOn {D : ℝ → ℝ} (hD : ConvexOn ℝ uni
       nlinarith
   · exact ⟨0, 0, fun x _ => by nlinarith [sq_nonneg x], fun x hx => absurd ⟨x, hx⟩ hne⟩
 
-/-- **`log (1 + X)` does not increase the skewness** (van Zwet 1964). For a random variable
-`X ≥ 0` in `L³` on a probability space with `Var X > 0`, the skewness of `log (1 + X)` is at
-most that of `X`. Equality can hold, as for a two-point distribution, so this is a weak
-inequality. -/
+/-- **`log (1 + X)` does not increase the skewness.** For a random variable `X ≥ 0` in `L³` on a
+probability space with `Var X > 0`, the skewness of `log (1 + X)` is at most that of `X`.
+Equality can hold, as for a two-point distribution. In the convex transformation order of van
+Zwet (1964), `log (1 + X)` is less skewed to the right than `X`; this is the corresponding
+inequality between moment skewnesses. -/
 theorem skewness_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 3 P)
     (h0 : ∀ᵐ ω ∂P, 0 ≤ X ω) (hvar : 0 < Var[X; P]) :
     skewness (fun ω => Real.log (1 + X ω)) P ≤ skewness X P := by

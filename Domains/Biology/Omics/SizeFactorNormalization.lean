@@ -351,19 +351,23 @@ theorem filteredSizeFactor_pos_iff {K : ℝ} (hK : 0 < K) (i : Fin n) :
 /-! ### Consistency of pooling-based estimation -/
 
 /-- **Pooling-based estimation is consistent while fewer than half the genes are
-differentially expressed.** Let `θ i > 0` be the cell-specific biases, `t i > 0` the adjustment
+differentially expressed.** Let `θ i` be the cell-specific biases, `t i > 0` the adjustment
 factors, and `μ i j` the expected number of transcripts of gene `j` in cell `i`, so that
-`θ i * μ i j` is the expected count. Suppose that no gene is silent in every cell
-(`∃ i, 0 < μ i j`: systematic zeros are removed before normalization), that fewer than half of
-the `g` genes are differentially expressed between cells (`2 * #{j | ∃ i i', μ i j ≠ μ i' j} <
-g`), and that the pools `P` determine a vector from its pool sums (`∑ i ∈ S, a i = 0` for every
-`S ∈ P` only for `a = 0`). Then `poolFits`, the pooling-based estimator of
-`sizeFactorNormalization` (whose `pooledSizeFactors t P` is `poolFits` of the counts), applied to
-the expected counts has exactly one least-squares fit, `fun i => θ i / c` with
-`c = (∑ k, θ k / t k) / n`: it recovers the biases up to one common factor `1 / c`, positive
-when there is a cell. Every pool's median ratio then equals its size factor exactly, as in the
-estimating equation (1) of Lun, Bach and Marioni (2016), "Summation and deconvolution with linear
-equations". -/
+`θ i * μ i j` is the expected count. Suppose that
+
+* no gene is silent in every cell, `∃ i, 0 < μ i j` (systematic zeros are removed before
+  normalization);
+* fewer than half of the `g` genes are differentially expressed between cells,
+  `2 * #{j | ∃ i i', μ i j ≠ μ i' j} < g`;
+* the pools `P` determine a vector from its pool sums: `∑ i ∈ S, a i = 0` for every `S ∈ P`
+  only for `a = 0`.
+
+Then `poolFits`, the pooling-based estimator of `sizeFactorNormalization` (whose
+`pooledSizeFactors t P` is `poolFits` of the counts), applied to the expected counts has exactly
+one least-squares fit, `fun i => θ i / c` with `c = (∑ k, θ k / t k) / n`: it recovers the biases
+up to one common factor `1 / c`, which is positive when the biases are and there is a cell. The
+model and the estimator are those of Lun, Bach and Marioni (2016), "Summation and deconvolution
+with linear equations" (their equation (1)) and "Clustering to weaken the non-DE assumption". -/
 theorem poolFits_expected {θ t : Fin n → ℝ} (ht : ∀ i, 0 < t i) {μ : Fin n → Fin g → ℝ}
     (hμ : ∀ j, ∃ i, 0 < μ i j)
     (hDE : 2 * (univ.filter fun j : Fin g => ∃ i i', μ i j ≠ μ i' j).card < g)
