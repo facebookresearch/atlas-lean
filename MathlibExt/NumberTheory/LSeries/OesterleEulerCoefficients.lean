@@ -173,8 +173,9 @@ noncomputable def linLocal (a : ℕ → ℂ) (q k : ℕ) : ℂ := coeff k (1 + C
 def geomLocal (a : ℕ → ℂ) (q k : ℕ) : ℂ := (-a q) ^ k
 
 -- The Dirichlet convolution of the four multiplicative functions with local data
--- `linLocal α`, `linLocal β`, `geomLocal α'` and `geomLocal β'`; its Dirichlet series is the
--- Euler product of Oesterlé's factors `eulerFactor α β α' β'`.
+-- `linLocal α`, `linLocal β`, `geomLocal α'` and `geomLocal β'`. Under (C2), its Dirichlet series
+-- converges absolutely for `Re s > 3/2` and is there the Euler product of Oesterlé's factors
+-- `eulerFactor α β α' β'` (`hasProd_eulerFactor_convolution`).
 noncomputable def eulerConvolution (α β α' β' : ℕ → ℂ) : ℕ → ℂ :=
   LSeries.convolution (LSeries.convolution (LSeries.convolution
     (ArithmeticFunction.ofPrimePowerValues (linLocal α))
