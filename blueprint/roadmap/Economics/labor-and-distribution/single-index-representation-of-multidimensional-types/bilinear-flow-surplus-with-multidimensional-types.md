@@ -1,0 +1,23 @@
+
+# Bilinear flow surplus with multidimensional skills and job attributes
+
+Workers have skill bundles $x \in \mathcal X \subseteq \mathbb R_+^{X}$ and jobs have attribute bundles $y \in \mathcal Y \subseteq \mathbb R_+^{Y}$, with $X, Y \ge 1$. Output in a match is bilinear,
+
+$$p(x, y) = (x + a)^\top Q\, y = \sum_{k=1}^{X} \sum_{j=1}^{Y} q_{kj}\,(x_k + a_k)\, y_j,$$
+
+for a fixed $X \times Y$ matrix $Q = (q_{kj})$ and a fixed vector $a \in \mathbb R^{X}$; the income flow of a nonemployed worker is linear, $p_0(x) = (x + a)^\top Q\, b$ for a fixed $b \in \mathbb R^{Y}$; and for some attribute $j$ the marginal product $\partial p(x, y)/\partial y_j = \sum_k q_{kj}(x_k + a_k)$ is positive for all $x \in \mathcal X$. The *flow surplus* of a match is then
+
+$$\xi(x, y) = p(x, y) - p_0(x) = (x + a)^\top Q\,(y - b).$$
+
+The heterogeneity has a *single-index representation* if there are twice-differentiable functions $\tilde\xi \colon \mathbb R^2 \to \mathbb R$, $I \colon \mathbb R_+^{X} \to \mathbb R$ and $J \colon \mathbb R_+^{Y} \to \mathbb R$ such that $\xi(x, y) = \tilde\xi(I(x), J(y))$ for all $(x, y) \in \mathcal X \times \mathcal Y$: skill and attribute bundles can be collapsed into scalar indices without changing the surplus of any match.
+
+## Depends on
+
+None: the definition is stated directly in terms of real numbers, functions, sets and measures; it uses no other page of the graph.
+
+## Proof depends on
+
+None: this page is a definition and states no result to prove.
+
+## Sources
+- I. Lindenlaub and F. Postel-Vinay, "Multidimensional sorting under random search", *Journal of Political Economy* 131(12):3497–3539, 2023, <https://doi.org/10.1086/725362>: journal p. 3506 (the flow surplus and the nonemployment income $p_0$), Assumption 1 (a)–(c) and the surplus formula after it (pp. 3511–3513), and p. 3524 (the definition of a single-index representation). The source writes the index codomains as half-lines; this page takes real-valued indices, which is what the source's proof of Theorem 4 constructs. The source takes $a$ with positive entries; this page allows any $a \in \mathbb R^{X}$.
