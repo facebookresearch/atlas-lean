@@ -13,12 +13,19 @@ A morphism of $M$-torsors is a morphism of sheaves of sets compatible with the a
 torsor* is $M$ itself, as a sheaf of sets, with $M$ acting by addition. For an automorphism $s$ of
 $M$, the *twist* $P^s$ is $P$ with $m$ acting as $p \mapsto p \cdot s(m)$.
 
-This is Stacks' torsor under an abelian sheaf, Definition 21.4.1, with a right action and
-coefficients in a sheaf of $R$-modules; for $R = \mathbb{Z}$ the sheaves of $R$-modules are the
-abelian sheaves. The underlying sheaf of groups of $M$ acts on $P$, and the $M$-torsors are the
-torsors of
-[Is Torsor](../../../../CategoryTheory/not-yet-classified/sheaf-torsor-groupoids/is-torsor.md)
-for that sheaf of groups.
+This is the case of torsors under a sheaf of groups
+([Is Torsor](../../../../CategoryTheory/not-yet-classified/sheaf-torsor-groupoids/is-torsor.md))
+in which the sheaf of groups is the underlying sheaf of abelian groups of a sheaf of $R$-modules:
+giving an $M$-torsor is equivalent to giving a torsor under that sheaf of groups, through the
+equivalence that keeps the sheaf of sets $P$ and its action. In Stacks' terms
+it is Definition 21.4.1 for an abelian sheaf, written with a right action; for $R = \mathbb{Z}$ the
+sheaves of $R$-modules are the abelian sheaves.
+
+## Depends on
+
+- [Is Torsor](../../../../CategoryTheory/not-yet-classified/sheaf-torsor-groupoids/is-torsor.md),
+  the general notion of a torsor under a sheaf of groups, of which this is the case of a sheaf of
+  modules
 
 ## Sources
 
