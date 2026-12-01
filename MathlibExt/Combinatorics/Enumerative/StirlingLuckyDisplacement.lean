@@ -91,6 +91,18 @@ Definition 1.2. -/
 public def stirlingLuckySet {n : ℕ} (w : Fin (2 * n) → ℕ) : Finset ℕ :=
   (Finset.univ.filter fun i => stirlingParkSpot w i = w i).image fun i => i.val + 1
 
+/-- **Lucky car membership.** For a word of length $2n$ and an index $i : \mathrm{Fin}(2n)$,
+car $i+1$ is in the lucky set if and only if it parks in the spot numbered by its letter. -/
+public theorem mem_stirlingLuckySet_iff {n : ℕ} {w : Fin (2 * n) → ℕ} {i : Fin (2 * n)} :
+    i.val + 1 ∈ stirlingLuckySet w ↔ stirlingParkSpot w i = w i := by
+  rw [stirlingLuckySet, Finset.mem_image]
+  constructor
+  · rintro ⟨j, hj, heq⟩
+    obtain rfl : j = i := Fin.ext (Nat.add_right_cancel heq)
+    exact (Finset.mem_filter.mp hj).2
+  · intro hi
+    exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩, rfl⟩
+
 /-- **Displacement of a car.** Let $w = w_1 \cdots w_{2n}$ be a word of natural numbers. Car
 $i$ prefers spot $q_i = ((w_i - 1) \bmod 2n) + 1$, where $w_i - 1$ is truncated at $0$; when
 every $w_i$ lies in $\{1, \dots, 2n\}$, this is $q_i = w_i$. Cars $1, \dots, 2n$ arrive in
@@ -516,7 +528,9 @@ private theorem skipped_mem {m : ℕ} (l : List (Fin m)) (occ : Finset (Fin m)) 
         · exact Or.inl hq
       · exact Or.inr ⟨j + 1, Nat.succ_lt_succ hj, hq⟩
 
-private theorem spot_injective {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w) :
+/-- **Distinct parking spots for a Stirling permutation.** When a Stirling permutation of
+order $n$ is read as a parking function of length $2n$, its cars park in distinct spots. -/
+public theorem spot_injective {n : ℕ} {w : Fin (2 * n) → ℕ} (hw : IsStirlingPermutation n w) :
     Function.Injective (stirlingParkSpot w) := by
   intro i j h
   apply (Finite.surjective_iff_bijective.mp (stirlingTotalDisplacement_eq.spots_surjective hw)).1
