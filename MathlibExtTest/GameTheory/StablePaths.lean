@@ -18,6 +18,25 @@ open SimpleGraph MathlibExt.GameTheory.StablePaths
 
 noncomputable section
 
+variable {V : Type*} [Finite V] {G : SimpleGraph V} {d : V} in
+-- Construct the test fixtures with the specified permitted walks and ranks.
+private theorem exists_of_walk_rank (P : ∀ u, Set (G.Walk u d)) (r : ∀ u, G.Walk u d → ℕ)
+    (simple : ∀ {u} {p : G.Walk u d}, p ∈ P u → p.IsPath) (hd : Walk.nil ∈ P d)
+    (hzero : r d Walk.nil = 0)
+    (hpos : ∀ {u} {p : G.Walk u d}, u ≠ d → p ∈ P u → 0 < r u p)
+    (hstrict : ∀ {u} {p q : G.Walk u d},
+      u ≠ d → p ∈ P u → q ∈ P u → p.snd ≠ q.snd → r u p ≠ r u q) :
+    ∃ I : Instance G d, (∀ u p, p ∈ I.permitted u ↔ p ∈ P u) ∧
+      ∀ u (p : {p // p ∈ I.permitted u}), I.rank p = r u p.val :=
+  ⟨{ permitted := P
+     isPath_of_mem := simple
+     nil_mem := hd
+     rank := fun {u} p ↦ r u p.val
+     rank_pos := fun p hu ↦ hpos hu p.property
+     rank_nil := hzero
+     rank_ne_of_snd_ne := fun p q hu ↦ hstrict hu p.property q.property },
+    fun _ _ ↦ Iff.rfl, fun _ _ ↦ rfl⟩
+
 -- The DISAGREE triangle (§III, Figure 3), with one extra isolated vertex.
 private def triangle : SimpleGraph (Fin 4) where
   Adj u v := u ≠ v ∧ u ≠ 3 ∧ v ≠ 3
@@ -63,7 +82,7 @@ private theorem simple_allowed {u : Fin 4} {p : triangle.Walk u 0} (hp : p ∈ a
 private theorem triangle_exists :
     ∃ I : Instance triangle 0, (∀ u p, p ∈ I.permitted u ↔ p ∈ allowed u) ∧
       ∀ u (p : {p // p ∈ I.permitted u}), I.rank p = p.val.length := by
-  refine Instance.exists_of_walk_rank allowed (fun _ p ↦ p.length) simple_allowed rfl rfl ?_ ?_
+  refine exists_of_walk_rank allowed (fun _ p ↦ p.length) simple_allowed rfl rfl ?_ ?_
   · intro u p hu _
     exact Nat.pos_of_ne_zero fun h ↦ hu (Walk.eq_of_length_eq_zero h)
   · intro u p q hu hp hq h
@@ -124,7 +143,7 @@ example : problem.rank d1 = 1 ∧ problem.rank d2 = 1 ∧
 -- With both direct routes, vertex 1 can improve by prepending 1 to vertex 2's route.
 example : ¬ problem.IsStable (assignment (some d1) (some d2)) := by
   intro h
-  have hle := ((isStable_iff _ _).mp h).2 1 (by decide) |>.2 v2 2 e12 d2 rfl rfl
+  have hle := ((problem.isStable_iff _).mp h).2 1 (by decide) |>.2 v2 2 e12 d2 rfl rfl
   change problem.rank v2 ≤ problem.rank d1 at hle
   rw [rank_eq, rank_eq] at hle
   exact (by decide : ¬ (2 : ℕ) ≤ 1) hle
@@ -132,7 +151,7 @@ example : ¬ problem.IsStable (assignment (some d1) (some d2)) := by
 -- Choosing no route is not stable if the direct extension of the destination's route exists.
 example : ¬ problem.IsStable (assignment none (some d2)) := by
   intro h
-  have hle := ((isStable_iff _ _).mp h).2 1 (by decide) |>.2 d1 0 e10 root rfl rfl
+  have hle := ((problem.isStable_iff _).mp h).2 1 (by decide) |>.2 d1 0 e10 root rfl rfl
   change problem.rank d1 ≤ 0 at hle
   rw [rank_eq] at hle
   exact (by decide : ¬ (1 : ℕ) ≤ 0) hle
@@ -140,7 +159,7 @@ example : ¬ problem.IsStable (assignment none (some d2)) := by
 -- With both indirect routes, the next hop of vertex 1 does not choose its suffix.
 example : ¬ problem.IsStable (assignment (some v2) (some v1)) := by
   intro h
-  obtain ⟨v, e, q, hq, heq⟩ := ((isStable_iff _ _).mp h).2 1 (by decide) |>.1 v2 rfl
+  obtain ⟨v, e, q, hq, heq⟩ := ((problem.isStable_iff _).mp h).2 1 (by decide) |>.1 v2 rfl
   have hv : (2 : Fin 4) = v := by
     simpa only [v2, via2, Walk.snd_cons] using congrArg Walk.snd heq
   subst v
@@ -151,7 +170,7 @@ example : ¬ problem.IsStable (assignment (some v2) (some v1)) := by
 -- If vertex 1 routes directly and vertex 2 routes through 1, only vertex 2 can
 -- choose its indirect route: prepending 1 to 2's current route would repeat 1.
 example : problem.IsStable (assignment (some d1) (some v1)) := by
-  apply (isStable_iff _ _).mpr
+  apply (problem.isStable_iff _).mpr
   refine ⟨rfl, fun u hu ↦ ?_⟩
   fin_cases u
   · exact (hu rfl).elim
@@ -184,7 +203,7 @@ example : problem.IsStable (assignment (some d1) (some v1)) := by
 
 -- The opposite assignment is stable by the same independent enumeration, now at vertex 2.
 example : problem.IsStable (assignment (some v2) (some d2)) := by
-  apply (isStable_iff _ _).mpr
+  apply (problem.isStable_iff _).mpr
   refine ⟨rfl, fun u hu ↦ ?_⟩
   fin_cases u
   · exact (hu rfl).elim
@@ -246,7 +265,7 @@ private def score {u : Fin 4} (p : complete.Walk u 0) : ℕ := 4 * p.length + p.
 private theorem allSimple_exists :
     ∃ I : Instance complete 0, (∀ u p, p ∈ I.permitted u ↔ p.IsPath) ∧
       ∀ u (p : {p // p ∈ I.permitted u}), I.rank p = score p.val := by
-  refine Instance.exists_of_walk_rank (fun _ ↦ {p | p.IsPath}) (fun _ ↦ score) (fun h ↦ h)
+  refine exists_of_walk_rank (fun _ ↦ {p | p.IsPath}) (fun _ ↦ score) (fun h ↦ h)
     Walk.IsPath.nil rfl ?_ ?_
   · intro u p hu _
     have hn : p.length ≠ 0 := fun h ↦ hu (Walk.eq_of_length_eq_zero h)
