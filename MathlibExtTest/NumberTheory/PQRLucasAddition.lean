@@ -50,4 +50,21 @@ example : pqRLucas 1 1 (2 : ℚ) 3 2 3 1 2 =
   pqRLucas_eq_pqRFibonacci_add (r := 1) (n := 2) (by decide) (by decide) 1 (2 : ℚ) 3 2 3
     (by norm_num) (by norm_num) 1
 
+-- At n = 4 the short term is U₃(2,9) = 59, not U₃(2,3) = 41. With the common
+-- U₅(1,1) = 1561, the unshifted expression would give 1684 instead of 1738.
+example : pqRLucas 1 1 (2 : ℚ) 3 2 3 1 4 = 1738 ∧
+    pqRFibonacci 1 (2 / 2 : ℚ) (3 / 3) 2 3 1 5 +
+      1 * 3 * pqRFibonacci 1 (2 : ℚ) (3 * 3 ^ 1) 2 3 1 3 = 1738 ∧
+    pqRFibonacci 1 (2 / 2 : ℚ) (3 / 3) 2 3 1 5 +
+      1 * 3 * pqRFibonacci 1 (2 : ℚ) 3 2 3 1 3 = 1684 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [pqRLucas_one_four]
+    norm_num
+  all_goals
+    norm_num [pqRFibonacci_succ_eq_left (r := 1) (n := 4) (by decide) (by decide),
+      pqRFibonacci_succ_eq_left (r := 1) (n := 3) (by decide) (by decide),
+      pqRFibonacci_succ_eq_left (r := 1) (n := 2) (by decide) (by decide),
+      pqRFibonacci_succ_eq_left (r := 1) (n := 1) (by decide) (by decide),
+      pqRFibonacci_zero, pqRFibonacci_one]
+
 end MathlibExtTest.NumberTheory.PQRLucasAddition
