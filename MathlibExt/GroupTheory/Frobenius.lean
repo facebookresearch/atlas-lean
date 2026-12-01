@@ -42,8 +42,14 @@ outline of the module documentation, and the linter options.
 -/
 module
 
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.Group.Subgroup.Ker
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Group.Subgroup.Map
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.GroupTheory.Perm.Basic
+import Mathlib.Algebra.Group.Pi.Lemmas
+import Mathlib.GroupTheory.SemidirectProduct
 import MathlibExt.GroupTheory.BurnsidePaqb.CharacterOrthogonality
 import MathlibExt.GroupTheory.BurnsidePaqb.ScalarCenter
 
@@ -67,7 +73,21 @@ is a normal subgroup of `G`. The only known proof uses character theory
 (induction of characters from a point stabiliser to `G`); no purely
 group-theoretic proof has been found in over a century.
 
-## Proof outline
+This file also proves that every group embeds in the kernel of a Frobenius group with a cyclic
+complement, without a finiteness hypothesis. The kernel consists of integer-indexed functions
+that are the identity below some bound, and the complement acts by shifting the index.
+
+## References
+
+* G. Frobenius, *Über auflösbare Gruppen IV*, Sitzungsberichte der Königlich Preussischen
+  Akademie der Wissenschaften zu Berlin (1901), 1216–1230, for the finite kernel theorem.
+* E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka
+  Notebook*, 21st issue (2026), Archive of Solved Problems, Problem 6.53 (V. P. Shunkov):
+  <https://arxiv.org/html/1401.0300v49#p1655>.
+* V. V. Bludov, *On Frobenius groups*, Siberian Mathematical Journal 38 (1997), no. 6,
+  1054–1056, first result (zbMATH review Zbl 0941.20027): <https://doi.org/10.1007/BF02675933>.
+
+## Proof outline for Frobenius’s theorem
 
 The proof is the classical character-theoretic argument. Fix a point `x₀` with stabiliser `H`,
 and pair complex functions on a finite group by `⟨f₁, f₂⟩ = |G|⁻¹ ∑ g, f₁ g * f₂ g⁻¹`. For a
@@ -578,3 +598,250 @@ public theorem frobenius_kernel_isNormal
 end GroupTheory
 
 end MathlibExt.GroupTheory.FrobeniusWanted
+
+@[expose] public section
+
+namespace MathlibExt.GroupTheory.FrobeniusGroupShared
+
+/-- **Frobenius group with given kernel and complement.** For subgroups $F$ and $H$ of a group $G$,
+$G$ is a Frobenius group with kernel $F$ and complement $H$ (Kourovka 6.53) if $G = F \rtimes H$
+(that is, $F$ is normal in $G$, $F \cap H = 1$ and $FH = G$), $F \ne 1$, $H \ne 1$,
+$H \cap gHg^{-1} = 1$ for every $g \in G \setminus H$, and the non-trivial elements of $F$ are
+exactly the elements of $G$ that lie in no conjugate $gHg^{-1}$ of $H$. -/
+def IsFrobeniusGroup {G : Type*} [Group G] (F H : Subgroup G) : Prop :=
+  F.Normal ∧ F ⊓ H = ⊥ ∧ F ⊔ H = ⊤ ∧ F ≠ ⊥ ∧ H ≠ ⊥ ∧
+    (∀ g : G, g ∉ H → H ⊓ H.map (MulAut.conj g).toMonoidHom = ⊥) ∧
+    ∀ x : G, (x ∈ F ∧ x ≠ 1) ↔ ∀ g : G, x ∉ H.map (MulAut.conj g).toMonoidHom
+
+end MathlibExt.GroupTheory.FrobeniusGroupShared
+
+namespace MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53Wanted
+
+open SemidirectProduct
+open MathlibExt.GroupTheory.FrobeniusGroupShared (IsFrobeniusGroup)
+
+/-- Kourovka 6.53 (V. P. Shunkov), first answer: every group embeds into the kernel of some
+Frobenius group. -/
+def everyGroupEmbedsInFrobeniusKernel : Prop :=
+  ∀ (K : Type) [Group K], ∃ (G : Type) (_ : Group G) (F H : Subgroup G), IsFrobeniusGroup F H ∧
+    ∃ ι : K →* G, Function.Injective ι ∧ ι.range ≤ F
+
+private def leftBounded (C : Type*) [Group C] : Subgroup (ℤ → C) where
+  carrier := {f | ∃ m : ℤ, ∀ i < m, f i = 1}
+  one_mem' := ⟨0, fun _ _ => rfl⟩
+  mul_mem' := by
+    rintro f g ⟨m, hm⟩ ⟨n, hn⟩
+    exact ⟨min m n, fun i hi => by simp [hm i (hi.trans_le (min_le_left ..)),
+      hn i (hi.trans_le (min_le_right ..))]⟩
+  inv_mem' := by
+    rintro f ⟨m, hm⟩
+    exact ⟨m, fun i hi => by simp [hm i hi]⟩
+
+variable {C : Type*} [Group C]
+
+private def translate (n : ℤ) (f : leftBounded C) : leftBounded C :=
+  ⟨fun i => f.val (i - n), by
+    obtain ⟨m, hm⟩ := f.property
+    exact ⟨m + n, fun i hi => hm _ (by omega)⟩⟩
+
+private def shift : Multiplicative ℤ →* MulAut (leftBounded C) where
+  toFun n :=
+    { toFun := translate n.toAdd
+      invFun := translate (-n.toAdd)
+      left_inv := fun f => Subtype.ext (funext fun i => by
+        change f.val (i - -n.toAdd - n.toAdd) = f.val i
+        exact congrArg f.val (by omega))
+      right_inv := fun f => Subtype.ext (funext fun i => by
+        change f.val (i - n.toAdd - -n.toAdd) = f.val i
+        exact congrArg f.val (by omega))
+      map_mul' := fun _ _ => rfl }
+  map_one' := by
+    apply MulEquiv.ext
+    intro f
+    refine Subtype.ext (funext fun i => ?_)
+    change f.val (i - 0) = f.val i
+    rw [sub_zero]
+  map_mul' n m := by
+    apply MulEquiv.ext
+    intro f
+    refine Subtype.ext (funext fun i => ?_)
+    change f.val (i - (n.toAdd + m.toAdd)) = f.val (i - n.toAdd - m.toAdd)
+    exact congrArg f.val (by omega)
+
+private def difference (n : ℤ) (u : leftBounded C) : leftBounded C :=
+  u * (shift (Multiplicative.ofAdd n) u)⁻¹
+
+private lemma difference_apply (n : ℤ) (u : leftBounded C) (i : ℤ) :
+    (difference n u).val i = u.val i * (u.val (i - n))⁻¹ := rfl
+
+-- Set the solution to 1 below m and work forward by steps of n.
+private def solveDifference (f : ℤ → C) (m n : ℤ) (hn : 0 < n) (i : ℤ) : C :=
+  (measure (fun j : ℤ => (j - m + 1).toNat)).wf.fix
+    (fun j rec => if hj : j < m then 1 else f j * rec (j - n) (by
+      change (j - n - m + 1).toNat < (j - m + 1).toNat
+      omega)) i
+
+private lemma solveDifference_eq (f : ℤ → C) (m n : ℤ) (hn : 0 < n) (i : ℤ) :
+    solveDifference f m n hn i =
+      if i < m then 1 else f i * solveDifference f m n hn (i - n) := by
+  conv_lhs => rw [solveDifference, WellFounded.fix_eq]
+  by_cases hi : i < m
+  · rw [dite_eq_left hi, ite_eq_left hi]
+  · rw [dite_eq_right hi, ite_eq_right hi]
+    rfl
+
+private lemma difference_bijective_pos {n : ℤ} (hn : 0 < n) :
+    Function.Bijective (difference (C := C) n) := by
+  constructor
+  · intro u v h
+    obtain ⟨a, ha⟩ := u.property
+    obtain ⟨b, hb⟩ := v.property
+    let m := min a b
+    have agree (i : ℤ) : u.val i = v.val i := by
+      induction hk : (i - m + 1).toNat using Nat.strong_induction_on generalizing i with
+      | ind k ih =>
+        by_cases hi : i < m
+        · rw [ha i (hi.trans_le (min_le_left ..)), hb i (hi.trans_le (min_le_right ..))]
+        · have he := congrFun (congrArg Subtype.val h) i
+          have hprev : u.val (i - n) = v.val (i - n) := ih _ (by omega) (i - n) rfl
+          rw [difference_apply, difference_apply, hprev] at he
+          exact mul_right_cancel he
+    exact Subtype.ext (funext agree)
+  · intro f
+    obtain ⟨m, hm⟩ := f.property
+    let u : leftBounded C := ⟨solveDifference f.val m n hn,
+      ⟨m, fun i hi => (solveDifference_eq f.val m n hn i).trans (ite_eq_left hi)⟩⟩
+    refine ⟨u, Subtype.ext (funext fun i => ?_)⟩
+    rw [difference_apply, mul_inv_eq_iff_eq_mul]
+    change solveDifference f.val m n hn i = f.val i * solveDifference f.val m n hn (i - n)
+    by_cases hi : i < m
+    · rw [solveDifference_eq f.val m n hn i, ite_eq_left hi, hm i hi, one_mul,
+        solveDifference_eq, ite_eq_left (by omega)]
+    · rw [solveDifference_eq f.val m n hn i, ite_eq_right hi]
+
+private lemma difference_bijective {n : ℤ} (hn : n ≠ 0) :
+    Function.Bijective (difference (C := C) n) := by
+  rcases lt_or_gt_of_ne hn with h | h
+  · let e := (shift (C := C) (Multiplicative.ofAdd n)).toEquiv
+    have hb := (e.bijective.comp inv_involutive.bijective).comp
+      (difference_bijective_pos (C := C) (n := -n) (by omega))
+    convert hb using 1
+    funext u
+    refine Subtype.ext (funext fun i => ?_)
+    change _ = ((difference (-n) u).val (i - n))⁻¹
+    rw [difference_apply, difference_apply, show i - n - -n = i by omega, mul_inv_rev, inv_inv]
+  · exact difference_bijective_pos h
+
+private def delta (i : ℤ) : C →* leftBounded C :=
+  (MonoidHom.mulSingle (fun _ : ℤ => C) i).codRestrict (leftBounded C) fun c =>
+    ⟨i, fun _ hj => by
+      rw [MonoidHom.mulSingle_apply]
+      exact Pi.mulSingle_eq_of_ne (M := fun _ : ℤ => C) hj.ne c⟩
+
+private lemma delta_injective (i : ℤ) : Function.Injective (delta (C := C) i) := by
+  intro a b h
+  have h' := congrArg (fun f : leftBounded C => f.val i) h
+  change Pi.mulSingle (M := fun _ : ℤ => C) i a i =
+    Pi.mulSingle (M := fun _ : ℤ => C) i b i at h'
+  simpa using h'
+
+private abbrev ShiftGroup (C : Type*) [Group C] := (leftBounded C) ⋊[shift] Multiplicative ℤ
+
+private lemma shift_frobenius [Nontrivial C] :
+    IsFrobeniusGroup ((rightHom : ShiftGroup C →* Multiplicative ℤ).ker)
+      ((inr : Multiplicative ℤ →* ShiftGroup C).range) := by
+  let F := (rightHom : ShiftGroup C →* Multiplicative ℤ).ker
+  let H := (inr : Multiplicative ℤ →* ShiftGroup C).range
+  have hF (g : ShiftGroup C) : g ∈ F ↔ g.right = 1 := Iff.rfl
+  have hH (g : ShiftGroup C) : g ∈ H ↔ g.left = 1 := by
+    constructor
+    · rintro ⟨n, rfl⟩
+      exact left_inr n
+    · intro h
+      exact ⟨g.right, SemidirectProduct.ext h.symm (right_inr g.right)⟩
+  have conj_right (g : ShiftGroup C) (n : Multiplicative ℤ) :
+      (MulAut.conj g (inr n : ShiftGroup C)).right = n := by
+    simp [MulAut.conj_apply, mul_comm]
+  have hd (n : Multiplicative ℤ) (hn : n ≠ 1) :
+      Function.Bijective (difference (C := C) n.toAdd) :=
+    difference_bijective (fun e => hn (Multiplicative.toAdd.injective e))
+  let : Nontrivial (leftBounded C) := (delta_injective (C := C) 0).nontrivial
+  refine ⟨MonoidHom.normal_ker _, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine le_antisymm (fun g hg => ?_) bot_le
+    exact Subgroup.mem_bot.mpr (SemidirectProduct.ext ((hH g).mp hg.2) ((hF g).mp hg.1))
+  · apply top_unique
+    intro g _
+    rw [← inl_left_mul_inr_right g]
+    refine (F ⊔ H).mul_mem ?_ ?_
+    · exact (show F ≤ F ⊔ H from le_sup_left) ((hF _).mpr (right_inl g.left))
+    · exact (show H ≤ F ⊔ H from le_sup_right) ⟨g.right, rfl⟩
+  · obtain ⟨u, hu⟩ := exists_ne (1 : leftBounded C)
+    intro he
+    change F = ⊥ at he
+    have hmem : (inl u : ShiftGroup C) ∈ F := (hF _).mpr (right_inl u)
+    rw [he, Subgroup.mem_bot] at hmem
+    exact hu (by simpa using congrArg SemidirectProduct.left hmem)
+  · intro he
+    change H = ⊥ at he
+    let z := Multiplicative.ofAdd (1 : ℤ)
+    have hmem : (inr z : ShiftGroup C) ∈ H := ⟨z, rfl⟩
+    rw [he, Subgroup.mem_bot] at hmem
+    have hz : z = 1 := by simpa using congrArg SemidirectProduct.right hmem
+    exact (by decide : z ≠ 1) hz
+  · intro g hg
+    refine le_antisymm (fun x hx => ?_) bot_le
+    obtain ⟨n, h⟩ := Subgroup.mem_map.mp hx.2
+    obtain ⟨z, rfl⟩ := h.1
+    have he : (inr z : ShiftGroup C) = x :=
+      SemidirectProduct.ext ((hH x).mp hx.1).symm
+        ((conj_right g z).symm.trans (congrArg SemidirectProduct.right h.2))
+    by_cases hz : z = 1
+    · exact Subgroup.mem_bot.mpr (he.symm.trans (hz ▸ map_one inr))
+    · have hc : g * inr z = inr z * g := by
+        have hh := congrArg (· * g) (h.2.trans he.symm)
+        simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_assoc,
+          inv_mul_cancel, mul_one] using hh
+      have hl : g.left = shift z g.left := by
+        simpa only [mul_left, left_inr, right_inr, map_one, mul_one, one_mul]
+          using congrArg SemidirectProduct.left hc
+      have hu : difference z.toAdd g.left = difference z.toAdd 1 := by
+        change g.left * (shift z g.left)⁻¹ = 1 * (shift z 1)⁻¹
+        simp only [← hl, mul_inv_cancel, map_one, inv_one, mul_one]
+      exact (hg ((hH g).mpr ((hd z hz).1 hu))).elim
+  · intro x
+    constructor
+    · rintro ⟨hx, hne⟩ g hmem
+      obtain ⟨_, ⟨z, rfl⟩, h⟩ := Subgroup.mem_map.mp hmem
+      have hz : z = 1 := (conj_right g z).symm.trans
+        ((congrArg SemidirectProduct.right h).trans ((hF x).mp hx))
+      exact hne (by simpa [hz] using h.symm)
+    · intro hx
+      refine ⟨(hF x).mpr ?_, ?_⟩
+      · by_contra hn
+        obtain ⟨u, hu⟩ := (hd x.right hn).2 x.left
+        apply hx (inl u)
+        refine ⟨inr x.right, ⟨x.right, rfl⟩, ?_⟩
+        change MulAut.conj (inl u : ShiftGroup C) (inr x.right) = x
+        apply SemidirectProduct.ext _ (conj_right _ _)
+        change u * (shift x.right u)⁻¹ = x.left at hu
+        simpa only [MulAut.conj_apply, ← map_inv, mul_left, mul_right, left_inl, left_inr,
+          right_inl, right_inr, map_one, mul_one, one_mul] using hu
+      · rintro rfl
+        exact hx 1 (Subgroup.one_mem _)
+
+/-- **Every group embeds in a Frobenius kernel (Kourovka 6.53).** Every group embeds into the
+kernel of some Frobenius group, the first answer of the Kourovka Archive to Problem 6.53
+(V. P. Shunkov), <https://arxiv.org/html/1401.0300v49#p1655>. Source: V. V. Bludov,
+*On Frobenius groups*, Siberian Mathematical Journal 38 (1997), no. 6, 1054–1056,
+first result (zbMATH review Zbl 0941.20027), <https://doi.org/10.1007/BF02675933>. -/
+public theorem everyGroupEmbedsInFrobeniusKernel_holds : everyGroupEmbedsInFrobeniusKernel := by
+  intro K _
+  let C := K × Multiplicative ℤ
+  let e : K →* ShiftGroup C := inl.comp ((delta (C := C) 0).comp (MonoidHom.inl _ _))
+  refine ⟨ShiftGroup C, inferInstance, rightHom.ker, inr.range, shift_frobenius, e,
+    inl_injective.comp ((delta_injective 0).comp (fun _ _ h => congrArg Prod.fst h)), ?_⟩
+  rintro _ ⟨x, rfl⟩
+  rw [MonoidHom.mem_ker]
+  exact rightHom_inl _
+
+end MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53Wanted

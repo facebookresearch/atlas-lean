@@ -20,6 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Subgroup.Ker
 public import WantedExt.GroupTheory.FrobeniusGroupShared
+public import MathlibExt.GroupTheory.Frobenius
 
 @[expose] public section
 
@@ -42,11 +43,6 @@ non-trivial.
 
 open MathlibExt.GroupTheory.FrobeniusGroupShared (IsFrobeniusGroup)
 
-/-- Kourovka 6.53 (V. P. Shunkov), first answer: every group embeds into the kernel of some
-Frobenius group. -/
-def everyGroupEmbedsInFrobeniusKernel : Prop :=
-  ∀ (K : Type) [Group K], ∃ (G : Type) (_ : Group G) (F H : Subgroup G), IsFrobeniusGroup F H ∧
-    ∃ ι : K →* G, Function.Injective ι ∧ ι.range ≤ F
 
 /-- Kourovka 6.53 (V. P. Shunkov), second answer in Bludov's form: for every group `K` and every
 non-trivial right-orderable group `R` (some linear order invariant under right multiplication)
@@ -58,18 +54,6 @@ def embedsInFrobeniusKernelWithRightOrderableComplement : Prop :=
     ∃ (G : Type) (_ : Group G) (F H : Subgroup G), IsFrobeniusGroup F H ∧
       (∃ ι : K →* G, Function.Injective ι ∧ ι.range ≤ F) ∧ Nonempty (H ≃* R)
 
-/--
-Resolved true: Bludov (1997) proves that every group embeds into the kernel of some Frobenius group,
-the first answer of the Kourovka Archive to 6.53. Source: E. I. Khukhro and V. D. Mazurov (eds.),
-Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026),
-Archive of Solved Problems, Problem 6.53 (V. P. Shunkov); resolution: V. V. Bludov, On Frobenius
-groups, Siberian Math. J. 38, no. 6 (1997), 1054-1056, zbMATH review Zbl 0941.20027: (1) every group
-embeds in the kernel of some Frobenius group; (2) under such embedding, the complement can be chosen
-to be any right-ordered group; Kourovka Archive, Problem 6.53: every group can be embedded into the
-kernel of a Frobenius group, and every right-orderable group can be a complement in a Frobenius
-group (Bludov), https://doi.org/10.1007/BF02675933.
--/
-public theorem_wanted everyGroupEmbedsInFrobeniusKernel_holds : everyGroupEmbedsInFrobeniusKernel
 
 /--
 Resolved true: Bludov (1997) proves that every group embeds into the kernel of a Frobenius group
