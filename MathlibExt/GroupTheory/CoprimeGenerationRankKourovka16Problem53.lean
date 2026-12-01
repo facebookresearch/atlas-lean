@@ -1046,9 +1046,7 @@ generates $G$. That is, Kourovka Problem 16.53 has a negative answer.
 
 Muliarchyk constructs such groups for every $d \ge 2$, with $A$ and $B$ each needing exactly $d$
 generators and $G$ needing exactly $d + 2$; there $A$ and $B$ are metabelian of exponents $6$ and
-$55$ and lie inside a finite power of $\mathrm{PSL}_2(11)$. The stronger construction for every
-$d \ge 2$ is Muliarchyk's result; it is not proved here. This theorem proves the case $d = 1024$,
-which answers 16.53 negatively.
+$55$ and lie inside a finite power of $\mathrm{PSL}_2(11)$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.53 (A. Lucchini); resolution: K.
