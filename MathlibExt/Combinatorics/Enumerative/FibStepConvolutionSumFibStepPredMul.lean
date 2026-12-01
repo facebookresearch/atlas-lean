@@ -58,13 +58,14 @@ private lemma denom_geom (k : ℕ) :
   rw [mul_sub, mul_one, mul_comm, h]
   ring
 
-/-- The generating-function identity for two consecutive orders. -/
+/-- `1 - S` is nonzero when the series `S` has zero constant coefficient. -/
 private lemma one_sub_ne_zero_of_constantCoeff {S : PowerSeries ℚ}
     (h : PowerSeries.constantCoeff S = 0) : (1 - S) ≠ 0 := by
   intro h'
   have := congrArg (PowerSeries.constantCoeff (R := ℚ)) h'
   simp [h] at this
 
+/-- The generating-function identity for two consecutive orders. -/
 private lemma consecutive_mul (k : ℕ) :
     (1 - 2 * X) * (fibStepGF (k + 1) * fibStepGF (k + 2)) =
       X * fibStepGF (k + 1) - X * (X * fibStepGF (k + 2)) := by
