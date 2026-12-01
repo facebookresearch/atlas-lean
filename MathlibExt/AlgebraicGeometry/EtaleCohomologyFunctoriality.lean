@@ -222,4 +222,34 @@ def constantCohomologyPullback (g : Y ⟶ X) (M : ModuleCat.{1} Scalar) (n : ℕ
         ((constantSheaf Y.smallEtaleTopology (ModuleCat.{1} Scalar)).obj M) n :=
   cohomologyPullback g ((constantSheafPullbackIso g).hom.app M) n
 
+/-- Composing a class with a map of coefficients `f : F' ⟶ F` before the pullback is pulling back
+along `g⁻¹ f ≫ c`. -/
+theorem cohomologyPullback_comp_mk₀ (g : Y ⟶ X) {F F' : Coefficients X} {G : Coefficients Y}
+    (f : F' ⟶ F) (c : (pullback g).obj F ⟶ G) {n : ℕ}
+    (x : Abelian.Ext.{2} (constantUnit X) F' n) :
+    cohomologyPullback g c n (x.comp (Abelian.Ext.mk₀ f) (add_zero n)) =
+      cohomologyPullback g ((pullback g).map f ≫ c) n x := by
+  change (Abelian.Ext.mk₀ (constantUnitPullbackIso g).inv).comp
+      ((Abelian.Ext.mapExactFunctor (pullback g) (x.comp (Abelian.Ext.mk₀ f) (add_zero n))).comp
+        (Abelian.Ext.mk₀ c) (add_zero n)) (zero_add n) =
+    (Abelian.Ext.mk₀ (constantUnitPullbackIso g).inv).comp
+      ((Abelian.Ext.mapExactFunctor (pullback g) x).comp
+        (Abelian.Ext.mk₀ ((pullback g).map f ≫ c)) (add_zero n)) (zero_add n)
+  rw [Abelian.Ext.mapExactFunctor_comp, Abelian.Ext.mapExactFunctor_mk₀,
+    Abelian.Ext.comp_assoc_of_third_deg_zero, Abelian.Ext.mk₀_comp_mk₀]
+
+/-- Pulling back along `c ≫ d` is pulling back along `c`, then composing with `d`. -/
+theorem cohomologyPullback_comp (g : Y ⟶ X) {F : Coefficients X} {G G' : Coefficients Y}
+    (c : (pullback g).obj F ⟶ G) (d : G ⟶ G') {n : ℕ} (x : Abelian.Ext.{2} (constantUnit X) F n) :
+    cohomologyPullback g (c ≫ d) n x =
+      (cohomologyPullback g c n x).comp (Abelian.Ext.mk₀ d) (add_zero n) := by
+  change (Abelian.Ext.mk₀ (constantUnitPullbackIso g).inv).comp
+      ((Abelian.Ext.mapExactFunctor (pullback g) x).comp
+        (Abelian.Ext.mk₀ (c ≫ d)) (add_zero n)) (zero_add n) =
+    ((Abelian.Ext.mk₀ (constantUnitPullbackIso g).inv).comp
+      ((Abelian.Ext.mapExactFunctor (pullback g) x).comp
+        (Abelian.Ext.mk₀ c) (add_zero n)) (zero_add n)).comp (Abelian.Ext.mk₀ d) (add_zero n)
+  rw [← Abelian.Ext.mk₀_comp_mk₀, Abelian.Ext.comp_assoc_of_third_deg_zero,
+    Abelian.Ext.comp_assoc_of_third_deg_zero]
+
 end MathlibExt.AlgebraicGeometry.EtaleCohomologyFunctoriality
