@@ -40,7 +40,7 @@ Kersting, Siri-Jégousse and Wences (2019) compute the first two moments of the 
 the integrals `L₁`, `L₂`, `L₃` of
 `Domains.Biology.PopulationGenetics.Coalescent.BolthausenSznitmanSFS` (Theorem 3.1,
 Corollary 3.2), derive the asymptotics of the expected spectrum (Theorem 3.4), with
-the density `f₁`, and a law of large numbers in `L²` (Corollary 3.6), and give the law of `ℓ_{n,b}`
+the function `f₁`, and a law of large numbers in `L²` (Corollary 3.6), and give the law of `ℓ_{n,b}`
 for `b > n / 2` with its limit (Theorem 4.1, Corollary 4.2), with the function `G`. The statement
 `siteFrequencySpectrum_bolthausenSznitman` collects these results; it differs from the source in
 two places, which its documentation explains: on the diagonal `b₁ = b₂` of the second moments,
@@ -82,7 +82,7 @@ the convention of `Domains/Biology/README.md`), under `sfsMeasure volume n μ`, 
 mutation at rate `μ` per unit branch length.
 Expectations of lengths are integrals in `ℝ≥0∞` (`∫⁻`), so that their finiteness is part of the
 statement; those of counts are Bochner integrals, and `cov[·, ·; ·]` is Mathlib's covariance. With
-the integrals `L₁`, `L₂`, `L₃`, the density `f₁` and the function `G(x) = (1 + e^x) / (π² + x²)` of
+the integrals `L₁`, `L₂`, `L₃`, the function `f₁` and the function `G(x) = (1 + e^x) / (π² + x²)` of
 `BolthausenSznitmanSFS`, and `c(b₁, b₂) = 2` if `b₁ = b₂` and `1` otherwise:
 
 1. (exact moments; Theorem 3.1, Corollary 3.2) for `1 ≤ b ≤ n - 1`, `E[ℓ_{n,b}] = n L₁(n, b)` and

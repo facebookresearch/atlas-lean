@@ -30,7 +30,8 @@ the sum running over the `k` with at least two blocks. As for the other branch l
 mergers and stays at its root once one block remains, which holds for almost every `ω` under
 `inputMeasure Λ n`: then `ℓ_{n,b} = ∫₀^τ C_{n,b}(t) dt`, where `C_{n,b}(t)` is the number of blocks
 of size `b` at time `t` and `τ` the time at which one block remains, which for `b < n` is the
-source's `∫₀^∞ C_{n,b}(t) dt`. In particular `ℓ_{n,1}` is the external length
+source's `∫₀^∞ C_{n,b}(t) dt`. This identification is the reading of the model and is not proved
+here. In particular `ℓ_{n,1}` is the external length
 (`familyLength_one`), the `ℓ_{n,b}` add up to the total length (`sum_familyLength`), and
 `ℓ_{n,b} = 0` for `b = 0` and for `b ≥ n` (`familyLength_zero`, `familyLength_eq_zero_of_le`).
 
@@ -39,14 +40,15 @@ unit branch length and each one is carried by the genes that its branch subtends
 number `SFS_{n,b}` of mutations carried by exactly `b` genes is the number of mutations on the
 branches that subtend `b` genes. Given the genealogy these numbers, for the family sizes
 `b < n`, are independent Poisson counts with means `μ ℓ_{n,b}`, since the branches of different
-sizes are disjoint parts of the tree: this is `branchMutationKernel` with the branches of each
-size taken together, each family size `b` as one branch class of length `ℓ_{n,b}`.
+sizes are disjoint parts of the tree (the restriction property of Poisson processes, not proved
+here): this is `branchMutationKernel` with the branches of each size taken together, each family
+size `b` as one branch class of length `ℓ_{n,b}`.
 `familySFSKernel Λ n μ` records the counts as a sequence `ℕ → ℕ`, with `0` at the sizes `b ≥ n`
 (where `ℓ_{n,b} = 0`), and `sfsMeasure Λ n μ` is the joint law of the genealogy and of its site
 frequency spectrum: a point is `(ω, N)`, with `N b = SFS_{n,b}`. As for
 `LambdaPartitionCoalescent.mutationKernel`, an infinite length is read as `0`
 (`ENNReal.toNNReal`); the lengths are finite almost surely when the holding times are, for instance
-whenever `Λ ≠ 0`.
+whenever `Λ ≠ 0` (not proved here).
 
 The rate `μ` is the mutation rate per lineage per unit time, that is per unit branch length, as for
 `branchMutationKernel` and `LambdaPartitionCoalescent.mutationKernel`. It is `θ / 2` in the
@@ -109,8 +111,9 @@ which `Y k` has at least two blocks (the tree ends at its root). The value is in
 holding time is `∞` at a state the chain never leaves. The sum is defined for every `ω`; as for
 `LambdaPartitionCoalescent.totalLength`, it is a branch length of the genealogy for almost every
 `ω` under `inputMeasure Λ n`, and then, for `b < n`, `ℓ_{n,b} = ∫₀^∞ C_{n,b}(t) dt` with
-`C_{n,b}(t)` the number of blocks of size `b` at time `t`. For `b = 1` it is the external length
-(`familyLength_one`), and for `b ≥ n` it is `0` (`familyLength_eq_zero_of_le`). -/
+`C_{n,b}(t)` the number of blocks of size `b` at time `t` (the reading of the model, not proved
+here). For `b = 1` it is the external length (`familyLength_one`), and for `b ≥ n` it is `0`
+(`familyLength_eq_zero_of_le`). -/
 def familyLength (n b : ℕ) (ω : Steps n) : ℝ≥0∞ :=
   ∑' k, if 2 ≤ #(ctmcJumpChain ⊥ ω k).parts then
     (#{B ∈ (ctmcJumpChain ⊥ ω k).parts | #B = b} : ℝ≥0∞) *
@@ -184,6 +187,8 @@ theorem measurable_familyLength (n b : ℕ) : Measurable (familyLength Λ n b) :
 def extendCounts (n : ℕ) (N : Fin n → ℕ) (b : ℕ) : ℕ :=
   if h : b < n then N ⟨b, h⟩ else 0
 
+/-- `extendCounts n` is measurable: each coordinate of its value is a coordinate of the vector, or
+the constant `0`. -/
 theorem measurable_extendCounts (n : ℕ) : Measurable (extendCounts n) := by
   refine measurable_pi_iff.2 fun b => ?_
   by_cases h : b < n
@@ -204,8 +209,9 @@ sequence `N : ℕ → ℕ` with `N b = SFS_{n,b}`, and `N b = 0` for `b ≥ n`. 
 tree as a Poisson process of rate `μ` per unit branch length and each is carried by the genes its
 branch subtends, `N b` is the number of mutations carried by exactly `b` genes: the branches of
 different sizes are disjoint parts of the tree, so these numbers are independent Poisson counts
-with means `μ ℓ_{n,b}` given the tree. An infinite length (`ENNReal.toNNReal` reads it as `0`)
-receives no mutation; the lengths are finite almost surely when the holding times are. -/
+with means `μ ℓ_{n,b}` given the tree (the reading of the model, not proved here). An infinite
+length (`ENNReal.toNNReal` reads it as `0`) receives no mutation; the lengths are finite almost
+surely when the holding times are. -/
 def familySFSKernel (n : ℕ) (μ : ℝ≥0) : Kernel (Steps n) (ℕ → ℕ) :=
   (branchMutationKernel μ (fun ω (b : Fin n) => (familyLength Λ n b ω).toNNReal)
     (measurable_familyLength_toNNReal Λ n)).map (extendCounts n)
@@ -241,7 +247,8 @@ theorem map_familySFSKernel_apply (n : ℕ) (μ : ℝ≥0) (ω : Steps n) (b : �
 them, the site frequency spectrum of `familySFSKernel Λ n μ`; a point is `(ω, N)`, with `N b` the
 number `SFS_{n,b}` of mutations carried by exactly `b` genes. When the family lengths are finite
 almost surely under `inputMeasure Λ n`, it is the joint law of the genealogy and of its site
-frequency spectrum under infinite-sites mutation at rate `μ` per unit branch length. -/
+frequency spectrum under infinite-sites mutation at rate `μ` per unit branch length (the reading
+of `familySFSKernel`, not proved here). -/
 def sfsMeasure (n : ℕ) (μ : ℝ≥0) : Measure ((Steps n) × (ℕ → ℕ)) :=
   inputMeasure Λ n ⊗ₘ familySFSKernel Λ n μ
 
