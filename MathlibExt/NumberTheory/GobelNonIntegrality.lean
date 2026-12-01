@@ -178,8 +178,9 @@ public theorem IsZigzagBelow.le {p : ℕ} {a b : ℕ → ℤ} (h : IsZigzagBelow
   · exact (hlt n hn hnm).le
   · exact (heq n hmn hnp).le
 
-/-- **Equality persists in zigzag order.** If $a$ is zigzag-below $b$ up to $p$ and
-$a(i) = b(i)$ for $1 \le i \le j \le p$, then $a(j) = b(j)$. -/
+/-- **Equality persists in zigzag order.** If $a$ is zigzag-below $b$ up to $p$ and the
+functions agree at an index $i$ with $1 \le i \le p$, then they agree at every index
+$j$ with $i \le j \le p$. -/
 public theorem IsZigzagBelow.eq_of_eq {p : ℕ} {a b : ℕ → ℤ} (h : IsZigzagBelow p a b)
     {i j : ℕ} (hi : 1 ≤ i) (hij : i ≤ j) (hjp : j ≤ p) (he : a i = b i) : a j = b j := by
   obtain ⟨m, _, hlt, heq⟩ := h
