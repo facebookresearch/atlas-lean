@@ -14,7 +14,7 @@ so $j\to k$ when $j$ is a reactant in a reaction that changes $k$. Let $G^\sim$ 
 
 *(1)* (Local independence) $\lambda^B(t)$ is $\mathcal F^{\operatorname{cl}(B)}_t$-measurable. If $A\perp_{G^\sim}B\mid D$, then $N^B$ is locally independent of $N^A$ given $N^{B\cup D}$, and symmetrically.
 
-*(2)* (Global independence) Let the SKM be standard, and suppose the reactions $\Gamma=\Delta(A)\cap\Delta(B)$ are *identified by consumption of reactants*: each consumes, and never produces, its reactants, and no two of them consume reactants identically. Then $A\perp_{G^\sim}B\mid D$ implies
+*(2)* (Global independence) Let the SKM be standard, and suppose the reactions $\Gamma=\Delta(A)\cap\Delta(B)$ are *identified by consumption of reactants* (the source's Condition 4.3): (i) every $m\in\Gamma$ has $S_{im}\le0$ for every reactant $i\in R[m]$ and $S_{im}\ge0$ for every product $i\in P[m]$, the set of species that $m$ produces; and (ii) no two distinct $m,\tilde m\in\Gamma$ have $S^-_m=S^-_{\tilde m}$, where $S^-_m$ is the column $S_m$ with its positive entries set to $0$. Then $A\perp_{G^\sim}B\mid D$ implies
 
 $$\mathcal F^A_t\perp\!\!\!\perp\mathcal F^B_t\ \big|\ \mathcal F^{D^*}_t\qquad\text{for all }t\ge0,$$
 

@@ -20,7 +20,7 @@ This applies to stochastic Lotka–Volterra competition $dZ^i=Z^i(r_i-\sum_jc_{i
 
 ## Expansion
 
-Strong dissipativity at infinity makes the process enter a fixed bounded box in a time with exponential moments of every order. Hence the mass of any initial law, however heavy-tailed, is transported into a compact region before conditioning matters, and the compact-support convergence of the existence theorem extends to all initial laws. Any QSD is then a fixed point attracted to $\mu_1$, so it equals $\mu_1$.
+Strong dissipativity at infinity gives, for every $\lambda>0$, a box $B^+_{R(\lambda)}$ such that, uniformly over starting points outside it, the time to enter that box or reach $\Gamma$ has a finite exponential moment of order $\lambda$; the box may grow with $\lambda$. Hence the mass of any initial law, however heavy-tailed, is transported into a compact region before conditioning matters, and the compact-support convergence of the existence theorem extends to all initial laws. Any QSD is then a fixed point attracted to $\mu_1$, so it equals $\mu_1$.
 
 ## Sources
 

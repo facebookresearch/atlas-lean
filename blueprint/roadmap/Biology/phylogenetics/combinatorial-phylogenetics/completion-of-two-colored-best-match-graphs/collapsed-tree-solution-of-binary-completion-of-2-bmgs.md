@@ -12,7 +12,7 @@ For a tree $(T,\sigma)$ with two leaf colors, the *collapsed tree* $(T^*,\sigma)
 
 $$F=E\big(G(T^*,\sigma)\big)\setminus E(G).$$
 
-*(3)* This completion problem with a 2-BMG as input is solvable in $O(|V|+|E|\log^2|V|)$ time, whereas the same completion problem for arbitrary properly 2-colored input digraphs is NP-complete.
+*(3)* Consider the decision problem: given a properly 2-colored digraph $(G,\sigma)$ and an integer $k$, is there an arc set $F$ with $|F|\le k$ such that $(G+F,\sigma)$ is a binary-explainable 2-BMG? With a 2-BMG as input it is solvable in $O(|V|+|E|\log^2|V|)$ time, whereas for arbitrary properly 2-colored input digraphs it is NP-complete.
 
 *(4)* A 2-colored least resolved tree is the LRT of a binary-explainable 2-BMG if and only if it is a collapsed tree.
 

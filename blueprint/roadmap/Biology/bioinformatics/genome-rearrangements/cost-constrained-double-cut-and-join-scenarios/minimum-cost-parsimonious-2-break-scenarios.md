@@ -1,6 +1,6 @@
 # Minimum-cost parsimonious 2-break scenarios
 
-**Setting.** A *graph* here is an Eulerian 2-edge-coloured undirected multigraph $G = (V, E^b \cup E^g)$ with black and gray edges, $e(G) = |E^b| = |E^g|$; breakpoint graphs of two genomes (including genomes with unequal gene content, under the usual Double Cut and Join variants) are instances. A **2-break** replaces two black edges $(x_1,x_2),(x_3,x_4)$ by $(x_1,x_3),(x_2,x_4)$ or $(x_1,x_4),(x_2,x_3)$; a *scenario* is a sequence of 2-breaks after which every black edge is parallel to a gray edge. Let $c(G)$ be the maximum number of cycles in a decomposition of $G$ into edge-disjoint alternating cycles (MACD).
+**Setting.** A *graph* here is an Eulerian 2-edge-coloured undirected multigraph $G = (V, E^b \cup E^g)$ with black and gray edges, $e(G) = |E^b| = |E^g|$; breakpoint graphs of two genomes (including genomes with unequal gene content, under the usual Double Cut and Join variants) are instances. A **2-break** replaces two black edges $(x_1,x_2),(x_3,x_4)$ by $(x_1,x_3),(x_2,x_4)$ or $(x_1,x_4),(x_2,x_3)$; a *scenario* is a sequence of 2-breaks after which the multisets of black and gray edges are equal (so a parallel black edge must be matched to a distinct gray edge with the same ends, with multiplicity). Let $c(G)$ be the maximum number of cycles in a decomposition of $G$ into edge-disjoint alternating cycles (MACD).
 
 **Theorem.**
 

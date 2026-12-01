@@ -9,7 +9,7 @@ where $P(T;\rho,x)$ is the root-to-$x$ path and $D_e$ the number of leaves below
 **Theorem.**
 1. (Necessity) If $|X|\ge3$ and $\pi_T$ is strict and reversible with respect to $X'$, then $X'$ contains at least one leaf of every cherry of $T$.
 2. (Sufficiency) Let $n\ge2$ and let $\widetilde T$ be obtained from $T$ by deleting one leaf from each cherry. Then there are strictly positive edge lengths for $T$ for which $\pi_T$ is strict and reversible with respect to $\widetilde T$; moreover the leaf with highest $FP_T$ survives in $\widetilde T$ (where it becomes lowest), and the leaf with lowest $FP_T$ is deleted. Thus $FP_T(x_1)>\dots>FP_T(x_n)$ while the $n-c_T$ survivors satisfy $FP_{\widetilde T}(x_1)<FP_{\widetilde T}(\tilde x_2)<\dots<FP_{\widetilde T}(\tilde x_{n-c_T})$.
-3. (Caterpillars) For every $n\ge2$ the caterpillar tree has edge lengths for which deleting only the species with the lowest FP index reverses the whole ranking.
+3. (Caterpillars) For every $n\ge2$ the caterpillar tree has edge lengths for which $\pi_T$ is strict and reversible with respect to $X\setminus\{x\}$, where $x=\arg\min_{x'\in X}FP_T(x')$: deleting only the species with the lowest FP index reverses the whole strict ranking.
 4. (Realizability) For every rooted binary tree and every vector $\theta\in\mathbb R_+^n$ there are strictly positive edge lengths with $FP_T(x_i)=\theta_i$ for all $i$.
 
 ## Expansion

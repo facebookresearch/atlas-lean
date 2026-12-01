@@ -12,7 +12,7 @@ $$\ell(N)=p(N)=t(N)=\tau(N).$$
 
 In particular $N$ is tree-based iff this common value is $0$.
 
-**Related bounds.** For proper $N$ with $|X|\ge2$, the edge-addition measure satisfies $\tfrac12\ell(N)\le e(N)\le\ell(N)$; the NNI-based measure $m(N)$ satisfies $\ell(N)\le m(N)$; and the level-based measure $\lambda(N)$ satisfies $\lambda(N)\le\tau(N)$, with equality for simple networks.
+**Related bounds.** For proper $N$ with $|X|\ge2$, the edge-addition measure satisfies $\tfrac12\ell(N)\le e(N)\le\ell(N)$; the NNI-based measure $\delta_{NNI}(N)=\min\{d_{NNI}(N,N'):N'\text{ tree-based on }X\}$, where an NNI move replaces a path $a,b,c,d$ by the path $a,c,b,d$ and $d_{NNI}$ is the minimum number of NNI moves turning one network into the other, and the spanning-tree measure $m(N)=\min_T|E(T)\setminus E(T_X)|$, where $T$ ranges over spanning trees of $N$ and $T_X$ is the union of the paths in $T$ between leaves in $X$, satisfy $\delta_{NNI}(N)\le m(N)$ and $\ell(N)\le m(N)$; and the level-based measure $\lambda(N)$ satisfies $\lambda(N)\le\tau(N)$, with equality for simple networks.
 
 **Rooted connection.** An unrooted network is tree-based iff it can be rooted at the midpoint of an edge and oriented to give a (possibly degenerate) rooted network that is phylogenetically tree-based; for binary networks the rooted network can be taken binary, and the analogous statement holds for strictly tree-based networks.
 

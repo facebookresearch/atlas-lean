@@ -10,7 +10,7 @@ $$O\big((8k)^k\,nt\log t+nt\log(nt)\big).$$
 
 The key structural facts are:
 
-1. (Safe reduction) If $\{x,y\}$ is a trivial cherry of $\mathcal T/S$ and $y$ is not forbidden (not among $x_1,\dots,x_r$), some optimal tree-child extension of $S$ picks $(x,y)$ next.
+1. (Safe reduction) If $(\mathcal T,S)$ has a tree-child solution (some extension of $S$ is a tree-child cherry picking sequence for $\mathcal T$), $\{x,y\}$ is a trivial cherry of $\mathcal T/S$ and $y$ is not forbidden (not among $x_1,\dots,x_r$), then some optimal tree-child extension of $S$ picks $(x,y)$ next (Proposition 8 and Section 3). Without that hypothesis the step can fail: for $T_1=((a,c),(b,d))$, $T_2=((a,b),(c,d))$ and $S=\langle(a,c),(b,d)\rangle$ there is no tree-child extension at all.
 2. (Kernel for branching) If $\mathcal T/S$ has a solution of weight at most $k$ and no trivial cherries, then $\mathcal T/S$ has at most $4k$ distinct cherries.
 
 ## Expansion

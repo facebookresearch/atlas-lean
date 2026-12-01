@@ -16,7 +16,7 @@ Fix $\mu_1<\mu_c<\mu_2$ and let $r(t)\in\{1,2\}$ be an independent continuous-ti
 4. *(Positive recurrence.)* If $b_2>b_1$ and the switching rates make $(a_2,a_3)$ transient, the process is positive recurrent, eventually living in a subinterval of $(a_1,\hat a)$ from every initial condition. For other rates there can instead be a recurrent subinterval of $(a_2+\hat\epsilon,a_3)$.
 5. *(Symmetric payoffs.)* If $b_1=b_2$, then from $x_0\in[0,\hat a)\cup(\hat a,1]$ the process eventually enters $(a_1,\hat a)$ or $(\hat a,a_3)$, according to the initial condition, and is recurrent there.
 
-In the case $b_2>b_1$ (type 1 favored by the payoffs) items 2–4 give the counterintuitive conclusion that for most initial conditions the population settles near $a_1$, i.e. it favors the dominated type 2.
+In the case $b_2>b_1$ the payoffs favor type 2: a type-2 agent earns $b_2$ against type 1, while a type-1 agent earns only $b_1<b_2$ against type 2, so type 2 is risk-dominant (the mixed equilibrium $(1-b_1)/(2-b_1-b_2)$ of the payoff game exceeds $\tfrac12$). Items 2 and 4 show that the switched population then settles near $a_1$, a type-2 majority, from initial conditions in $(a_1,\hat a)$ and, for the switching rates of item 4, from every initial condition. Remark 3.16 of the source calls this case "type 1 dominate" and the outcome counterintuitive; by the computation above, type 2 is the favored type.
 
 ## Expansion
 

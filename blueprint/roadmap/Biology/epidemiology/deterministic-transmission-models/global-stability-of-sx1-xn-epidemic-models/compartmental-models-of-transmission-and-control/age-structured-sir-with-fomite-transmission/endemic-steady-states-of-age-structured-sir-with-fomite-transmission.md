@@ -8,7 +8,7 @@ with force of infection $\lambda(a) = \int_0^{a_m} r(a,\eta)U(\eta)\overline{I}(
 
 $$\Phi(\psi)(a) = \int_0^{a_m}\phi(a,\sigma)\big(\psi(\sigma) + c(\sigma)\big)e^{-\int_0^\sigma(\psi + c)}\,d\sigma, \qquad \phi(a,\sigma) = \int_\sigma^{a_m} r(a,\zeta)U(\zeta)e^{-\int_\sigma^\zeta b}\,d\zeta.$$
 
-Assume (A1) $r$ is $L^1$-continuous under translation in its first argument; (A2) $r(a,b) \ge m > 0$ for $b$ in an interval $(a_m - \alpha, a_m)$; (A3) $c > 0$ a.e. on some interval $(a_1, a_2)$.
+Assume (A1) $\lim_{h\to0}\int_0^{a_m}|r(a+h,s)-r(a,s)|\,da=0$ uniformly in the second argument $s$, with $r$ extended by $0$ outside $(0,a_m)\times(0,a_m)$; (A2) $r(a,b) \ge m > 0$ for $b$ in an interval $(a_m - \alpha, a_m)$; (A3) $c > 0$ a.e. on some interval $(a_1, a_2)$.
 
 **Theorem (existence; no disease-free state).** Under (A1)–(A3), $\Phi$ maps a closed ball $\{\psi \in L^1_+ : \|\psi\|_1 \le M\}$ into itself and is completely continuous, so by Schauder's theorem it has a fixed point. Since $\Phi(0) = \int_0^{a_m}\phi(\cdot,\sigma)c(\sigma)e^{-\int_0^\sigma c}\,d\sigma > 0$, $\lambda = 0$ is not a fixed point: as long as fomites transmit, there is no disease-free steady state. Moreover every fixed point is positive a.e., since $\lambda(a) \ge m\int_{a_m-\alpha}^{a_m}U\overline{I}$ by (A2) and $\overline{I} > 0$ on $(a_1, a_m)$ by (A3).
 

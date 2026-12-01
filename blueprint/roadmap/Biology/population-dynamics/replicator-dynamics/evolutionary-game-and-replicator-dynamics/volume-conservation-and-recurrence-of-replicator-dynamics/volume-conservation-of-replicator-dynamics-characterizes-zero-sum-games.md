@@ -20,7 +20,7 @@ By Liouville's formula volume is conserved iff the divergence of the vector fiel
 
 $$\sum_\alpha x_\alpha A_{\alpha\alpha} - \sum_{\alpha,\beta} x_\alpha x_\beta A_{\alpha\beta},$$
 
-which is identically zero for antisymmetric $A$. Conversely, a polynomial vanishing on an open set vanishes identically; eliminating $x_n = 1 - \sum_{\alpha<n} x_\alpha$, the coefficient of $x_\alpha^2$ is $A_{\alpha\alpha} + A_{nn} - A_{\alpha n} - A_{n\alpha}$, and its vanishing for all pairs is exactly the decomposition $A = B + \mathbf 1\,(A_{11}, \dots, A_{nn})$. Volume conservation rules out any asymptotically stable interior rest point, since volume would have to shrink near it.
+which is identically zero for antisymmetric $A$. Conversely, a polynomial vanishing on an open set vanishes identically; eliminating $x_n = 1 - \sum_{\alpha<n} x_\alpha$, the coefficient of $x_\alpha^2$ ($\alpha<n$) is $A_{\alpha n} + A_{n\alpha} - A_{\alpha\alpha} - A_{nn}$ (the source's proof of Theorem 3 prints the negative, $A_{\alpha\alpha} + A_{nn} - A_{\alpha n} - A_{n\alpha}$; expanding $-\sum_{\alpha,\beta}x_\alpha x_\beta A_{\alpha\beta}$ with $x_n=1-\sum_{\beta<n}x_\beta$ gives the sign used here, and the vanishing condition is the same), and its vanishing for all pairs is exactly the decomposition $A = B + \mathbf 1\,(A_{11}, \dots, A_{nn})$. Volume conservation rules out any asymptotically stable interior rest point, since volume would have to shrink near it.
 
 ## Depends on
 

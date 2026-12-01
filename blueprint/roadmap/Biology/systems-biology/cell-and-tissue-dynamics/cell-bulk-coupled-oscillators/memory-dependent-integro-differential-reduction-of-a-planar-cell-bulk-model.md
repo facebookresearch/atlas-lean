@@ -18,7 +18,7 @@ $$\int_0^tB_j'(\tau)E_1\bigl(\sigma(t-\tau)\bigr)d\tau=\eta_jB_j(t)+\gamma_ju_{1
 
 with $\eta_j=2\bigl(\frac1\nu+\frac D{d_{1j}}+\log(2\sqrt{D/\sigma})-\gamma_e\bigr)$ and $\gamma_j=4\pi Dd_{2j}/d_{1j}$. The bulk field is $U(x,t)\sim-\frac1{4\pi D}\sum_j\int_0^t\frac{B_j(\tau)e^{-\sigma(t-\tau)}}{t-\tau}e^{-|x-x_j|^2/(4D(t-\tau))}d\tau$, a superposition of heat-kernel sources of strength $B_j$.
 
-**Steady states and stability.** Bounded limits $B_j\to B_{j\infty}$, $\mathbf u_j\to\mathbf u_{j\infty}$ satisfy an $N(m+1)$-dimensional nonlinear algebraic system with the modified Bessel Green's matrix. The discrete eigenvalues of the linearization are the roots of $\det\mathcal M(\lambda)=0$, where
+**Steady states and stability.** Bounded limits $B_j\to B_{j\infty}$, $\mathbf u_j\to\mathbf u_{j\infty}$ satisfy an $N(m+1)$-dimensional nonlinear algebraic system with the modified Bessel Green's matrix. As $\varepsilon\to0$, the discrete eigenvalues $\lambda$ of the linearization with $\det(\lambda I-J_j)\ne0$ for every $j$ are the roots of $\det\mathcal M(\lambda)=0$ (eigenvalues with $\det(\lambda I-J_j)=0$ for some $j$ are not covered, since $\mathcal K(\lambda)$ is undefined there), where
 
 $$\mathcal M(\lambda)=I+2\pi\nu\,\mathcal G_\lambda+\nu D\,P_1+2\pi\nu D\,P_2\,\mathcal K(\lambda),$$
 

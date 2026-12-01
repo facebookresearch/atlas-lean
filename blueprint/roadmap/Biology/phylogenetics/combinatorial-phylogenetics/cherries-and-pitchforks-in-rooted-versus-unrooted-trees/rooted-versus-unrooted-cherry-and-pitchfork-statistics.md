@@ -16,7 +16,7 @@ $$d_{TV}(B_n^*,B_n)=\frac{n!\,(n-2)!\,(n-4)!\,2^{\,n-2\Delta(n)-1}}{(2n-3)!\,(n-
 
 Under YHK the sequence $d_{TV}(B_n^*,B_n)$, $n\ge4$, is strictly decreasing.
 
-So rooted and unrooted cherry laws merge in total variation, but under the uniform model the unrooted mean stays $\tfrac14$ above the rooted mean, and unrooted counts are less variable.
+Under PDA the rooted and unrooted cherry laws merge in total variation (Theorem 9), although the unrooted mean stays $\tfrac14$ above the rooted mean. Under YHK the distance decreases strictly (Proposition 8), and whether it tends to $0$ is left open (Section 6 of the source notes that it would follow from the numerically observed bound $d_{TV}^{\mathrm{YHK}}\le d_{TV}^{\mathrm{PDA}}$). Under both models unrooted counts are less variable.
 
 ## Depends on
 

@@ -20,7 +20,7 @@ which are finite by the convergence of the data and bound $p_\varepsilon\le A$, 
 
 $$m\in L^\infty\big((0,\infty);L^1(\Omega)\big),\qquad p,v\in L^\infty\big(\Omega\times(0,\infty)\big),$$
 
-and, for the approximating solutions, $\int_\Omega m_\varepsilon(\cdot,t)\le B=\max\{\sup_{\varepsilon}\int_\Omega m_{0\varepsilon},\ \lambda A|\Omega|/\gamma\}$ for all $t$ and $\varepsilon$ (the source's (3.15)). The bound uses $\sup_\varepsilon\int_\Omega m_{0\varepsilon}$, not $\int_\Omega m_0$: an approximating family with $\int_\Omega m_{0\varepsilon}>\int_\Omega m_0$ violates the latter as $t\to0^+$.
+and, for the approximating solutions, $\int_\Omega m_\varepsilon(\cdot,t)\le B=\max\{\sup_{\varepsilon}\int_\Omega m_{0\varepsilon},\ \lambda A|\Omega|/\gamma\}$ for all $t$ and $\varepsilon$ (the source's (3.15)). The bound uses $\sup_\varepsilon\int_\Omega m_{0\varepsilon}$, not $\int_\Omega m_0$: an approximating family with $\int_\Omega m_{0\varepsilon}>\max\{\int_\Omega m_0,\ \lambda A|\Omega|/\gamma\}$ violates the bound $\int_\Omega m_\varepsilon\le\max\{\int_\Omega m_0,\ \lambda A|\Omega|/\gamma\}$ as $t\to0^+$. The condition $\int_\Omega m_{0\varepsilon}>\int_\Omega m_0$ alone is not enough: if $\int_\Omega m_{0\varepsilon}<\lambda A|\Omega|/\gamma$, that bound still holds for small $t$.
 
 ## Expansion
 
