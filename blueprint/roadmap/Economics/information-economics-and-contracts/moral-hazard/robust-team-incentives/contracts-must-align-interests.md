@@ -15,7 +15,7 @@ So the search for robustly optimal team contracts can be restricted to contracts
 
 ## Proof depends on
 
-- [Robust moral hazard in teams](robust-moral-hazard-in-teams.md)
+No page beyond the model linked under Depends on: the source derives both parts from its Lemmas 3.4 and 3.5 (the second proved through Lemmas 3.6 to 3.8), which, for a contract that does not align the agents' interests, construct technologies from the model's ingredients that bound the profit and surplus guarantees as stated.
 
 ## Sources
 

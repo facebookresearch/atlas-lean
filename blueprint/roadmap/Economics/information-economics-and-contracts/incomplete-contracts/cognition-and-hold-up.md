@@ -34,7 +34,7 @@ In particular, with no adjustment cost ($a = 0$) the contract is always too comp
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

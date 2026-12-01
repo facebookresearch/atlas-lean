@@ -20,7 +20,7 @@ The principal and the agent are *minimally aligned* if $T(\theta^*) > 0 > S(\the
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

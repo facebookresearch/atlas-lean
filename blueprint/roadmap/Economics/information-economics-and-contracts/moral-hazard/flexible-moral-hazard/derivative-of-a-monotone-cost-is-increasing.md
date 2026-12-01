@@ -16,7 +16,7 @@ For $y > z$ the mixture $\mu + \epsilon(\delta_y - \mu)$ first-order dominates $
 
 ## Proof depends on
 
-- [Flexible moral hazard problem](flexible-moral-hazard-problem.md)
+No page beyond the model linked under Depends on: the source compares the costs of the mixtures $\mu + \epsilon(\delta_y - \mu)$ and $\mu + \epsilon(\delta_z - \mu)$, the first of which first-order dominates the second, and lets $\epsilon$ tend to 0.
 
 ## Sources
 

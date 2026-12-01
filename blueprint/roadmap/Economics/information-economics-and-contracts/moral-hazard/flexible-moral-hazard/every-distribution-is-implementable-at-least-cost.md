@@ -17,7 +17,8 @@ Each output is paid exactly its marginal cost to the agent of shifting probabili
 
 ## Proof depends on
 
-- [First-order characterization of incentive compatibility under flexible effort](first-order-characterization-of-incentive-compatibility.md)
+Parts 1 and 2 follow from the first-order characterization linked under Depends on. Part 3 also uses:
+
 - [The derivative of a monotone cost of distributions is increasing](derivative-of-a-monotone-cost-is-increasing.md)
 
 ## Sources

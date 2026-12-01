@@ -11,7 +11,7 @@ By part 1 the mistake vector of any mechanism is feasible for the linear program
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

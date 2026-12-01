@@ -10,7 +10,7 @@ A small chance that messages are garbled makes the receiver discount extreme mes
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

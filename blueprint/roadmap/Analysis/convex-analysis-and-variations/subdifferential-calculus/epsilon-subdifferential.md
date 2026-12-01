@@ -8,7 +8,7 @@ Its elements are the *ε-subgradients*, or approximate subgradients, of $f$ at $
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

@@ -10,7 +10,7 @@ Exploitation is ordered by naivete: the principal exploits exactly the types abo
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 
