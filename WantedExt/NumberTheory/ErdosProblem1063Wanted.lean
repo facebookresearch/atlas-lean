@@ -22,6 +22,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Basic
 public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Topology.Basic
+public import MathlibExt.NumberTheory.ErdosProblem1063MonierBound
 public import Batteries.Util.ProofWanted
 
 @[expose] public section
@@ -42,12 +43,6 @@ targets; the open "Estimate `n_k`" question states no conjectured value
 and cannot be a target. Status: resolved true as formalized (the five
 listed clauses are settled; the estimation question is open). -/
 
-/-- `n k` is the least `n ≥ 2k` such that all but one of `n - i`
-(`0 ≤ i < k`) divide `C(n, k)`. -/
-noncomputable def n (k : ℕ) : ℕ :=
-  sInf {m | 2 * k ≤ m ∧ ∃ i0 < k, ¬ (m - i0) ∣ m.choose k ∧
-    ∀ i < k, i ≠ i0 → (m - i) ∣ m.choose k}
-
 /-- The divisibility exception: some `n - i` fails to divide `C(n, k)`
 (established). -/
 def existsException : Prop :=
@@ -58,10 +53,6 @@ def existsException : Prop :=
 (established). -/
 def smallValues : Prop :=
   n 2 = 4 ∧ n 3 = 6 ∧ n 4 = 9 ∧ n 5 = 12
-
-/-- Monier's `k!` upper bound (established). -/
-def monierBound : Prop :=
-  ∀ {k : ℕ}, 3 ≤ k → n k ≤ k !
 
 /-- Cambie's lcm upper bound (established). -/
 def cambieBound : Prop :=
@@ -98,20 +89,6 @@ upper-bound improvement, comments), per erdosproblems.com/1063,
 https://www.erdosproblems.com/1063. Moved from `OpenConjectures/NumberTheory/ErdosProblem1063`.
 -/
 public theorem_wanted smallValues_holds : smallValues
-
-/--
-Resolved true: Every formalized clause is established, per erdosproblems.com/1063 (checked
-2026-10-22): for n ≥ 2k some n - i fails to divide C(n, k) (Erdős and Selfridge; proof in Monier
-[Mo85]); n_2 = 4, n_3 = 6, n_4 = 9, n_5 = 12; n_k ≤ k! for k ≥ 3 (Monier [Mo85]); and n_k ≤
-k·lcm(1, ..., k-1) ≤ e^((1+o(1))k) (Cambie, recorded on the page). The source's request to
-estimate n_k states no conjectured value and has no formal target (see gaps). This target holds:
-Page: Monier [Mo85] observed n_k <= k! for k >= 3, since C(k!, k) is divisible by k! - i for 1
-<= i < k. Source: Monier [Mo85] (divisibility exception and k! bound), per
-erdosproblems.com/1063, https://www.erdosproblems.com/1063; Cambie (lcm upper-bound improvement,
-comments), per erdosproblems.com/1063, https://www.erdosproblems.com/1063. Moved from
-`OpenConjectures/NumberTheory/ErdosProblem1063`.
--/
-public theorem_wanted monierBound_holds : monierBound
 
 /--
 Resolved true: Every formalized clause is established, per erdosproblems.com/1063 (checked
