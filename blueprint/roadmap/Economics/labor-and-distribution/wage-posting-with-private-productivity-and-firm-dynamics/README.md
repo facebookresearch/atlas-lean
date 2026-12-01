@@ -5,7 +5,7 @@ In a labor market where firms of privately known productivity post wages they ca
 
 ## Idea
 
-Constant returns in production and hiring make it natural to look for strategies that do not depend on firm size, so that a firm's value is linear in its employment and the aggregate state is aggregate productivity together with the distribution of employment over firm types. A firm trades off paying more against losing workers to outside offers, and workers read the wage as a signal of the firm's productivity and so of its future wages; the monotone-beliefs restriction disciplines that inference. The source's characterization of these equilibria is not stated here.
+Constant returns in production and hiring make it natural to look for strategies that do not depend on firm size, with aggregate productivity and the distribution of employment over firm types as the aggregate state. A firm trades off paying more against losing workers to outside offers, and workers read the wage as a signal of the firm's productivity and so of its future wages; the monotone-beliefs restriction disciplines that inference. The source's characterization of these equilibria is not stated here.
 
 ## Statements
 
