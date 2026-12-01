@@ -17,17 +17,21 @@ import MathlibExt.Probability.Distributions.BinomialMoments
 /-!
 # Binomial sampling error of panel-based tumor mutational burden
 
-Tumor mutational burden (TMB) is the number of somatic coding mutations (base substitutions and
-short indels) per megabase of coding sequence examined. Chalmers et al. (2017) measure it with a
-targeted gene panel and simulate the panel's sampling error with the binomial distribution
-(Methods, "WES analysis of TCGA data" and "Tumor mutational burden"). In that model a tumor whose
-true TMB is `τ` mutations per megabase carries a mutation at each coding base independently with
-probability `p = τ / 10⁶`, a panel examines `n = 10⁶ m` bases (`m` megabases), the number of
-mutations it counts is `M ~ Bin(n, p)`, and the panel estimate is `τ̂ = M / m`.
+Chalmers et al. (2017, Methods, "Tumor mutational burden") define tumor mutational burden (TMB) as
+the number of somatic, coding, base substitution and indel mutations per megabase of genome
+examined, and compute it by dividing the number of mutations counted by the size of the coding
+region of the targeted territory. For a downsampling analysis they simulate the observed number of
+mutations per megabase 1000 times using the binomial distribution, at whole-exome TMB of 100, 20
+and 10 mutations per megabase and for 0 to 10 Mb of exome sequenced (Methods, "WES analysis of
+TCGA data").
 
-The binomial mean `n p = τ m` and variance `n p (1 - p)` give `E[τ̂] = τ`,
-`Var(τ̂) = τ (1 - τ / 10⁶) / m` and the coefficient of variation
-`√Var(τ̂) / τ = √(1 - τ / 10⁶) / √(τ m)`, which are at most `τ / m` and `1 / √(τ m)`.
+The model here takes one binomial trial per coding base examined: a tumor whose true TMB is `τ`
+mutations per megabase carries a mutation at each coding base independently with probability
+`p = τ / 10⁶`, a panel examines `n = 10⁶ m` bases (`m` megabases), the number of mutations it
+counts is `M ~ Bin(n, p)`, and the panel estimate is `τ̂ = M / m`. The binomial mean `n p = τ m`
+and variance `n p (1 - p)` give `E[τ̂] = τ`, `Var(τ̂) = τ (1 - τ / 10⁶) / m` and the coefficient
+of variation `√Var(τ̂) / τ = √(1 - τ / 10⁶) / √(τ m)`, the last two of which are at most `τ / m`
+and `1 / √(τ m)`, respectively.
 
 ## Main results
 
@@ -52,13 +56,15 @@ namespace Domains.Biology.CancerGenomics.TumorMutationalBurden
 
 open MathlibExt.Biology.CancerGenomics.DetectionPower
 
-/-- **Binomial sampling error of panel-based tumor mutational burden** (Chalmers et al. 2017,
-Methods). Let `τ`, with `0 < τ ≤ 10⁶`, be a tumor's true mutational burden in mutations per
-megabase, and let a panel examine `n = 10⁶ m` bases, `m > 0` megabases. Let the mutation count
-`M` be a measurable `ℕ`-valued random variable on a probability space with the binomial law
-`Bin(n, τ / 10⁶)`, the law of the number of mutated bases when each of the `n` bases is mutated
-independently with probability `τ / 10⁶`: `P(M = k) = binomPmf n (τ / 10⁶) k` for every `k`.
-Then the expected count is `E[M] = τ m`, the panel estimate `τ̂ = M / m` is unbiased,
+/-- **Binomial sampling error of panel-based tumor mutational burden.** Chalmers et al. (2017,
+Methods, "WES analysis of TCGA data") simulate, using the binomial distribution, the number of
+mutations per megabase observed when 0 to 10 Mb of exome are sequenced; the model here takes one
+binomial trial per base examined. Let `τ`, with `0 < τ ≤ 10⁶`, be a tumor's true mutational burden
+in mutations per megabase, and let a panel examine `n = 10⁶ m` bases, `m > 0` megabases. Let the
+mutation count `M` be a measurable `ℕ`-valued random variable on a probability space with the
+binomial law `Bin(n, τ / 10⁶)`, the law of the number of mutated bases when each of the `n` bases
+is mutated independently with probability `τ / 10⁶`: `P(M = k) = binomPmf n (τ / 10⁶) k` for
+every `k`. Then the expected count is `E[M] = τ m`, the panel estimate `τ̂ = M / m` is unbiased,
 `E[τ̂] = τ`, its variance is `Var(τ̂) = τ (1 - τ / 10⁶) / m`, and its coefficient of variation
 is `√Var(τ̂) / τ = √(1 - τ / 10⁶) / √(τ m)`. Moreover `Var(τ̂) ≤ τ / m` and
 `√Var(τ̂) / τ ≤ 1 / √(τ m)`. -/
