@@ -19,6 +19,7 @@ doi:10.1137/S0895480196309791.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -57,11 +58,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number `n` of vertices, the length matrix as `n` rows of `n` entries
@@ -103,12 +102,18 @@ noncomputable def maximumMinimumMetricKSpanningTreeDec :
   | some i => decide (WellFormed i ∧ MaximumMinimumMetricKSpanningTreeFeasible i)
   | none => false
 
-/-- **MAXIMUM MINIMUM METRIC K-SPANNING TREE is NP-complete.** Source: Crescenzi and Kann,
-MAXIMUM MINIMUM METRIC K-SPANNING TREE; Halldórsson, Iwano, Katoh, and Tokuyama (1999). -/
-public theorem_wanted maximumMinimumMetricKSpanningTree_npComplete :
-    maximumMinimumMetricKSpanningTreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumMinimumMetricKSpanningTreeDec
+/-- **MAXIMUM MINIMUM METRIC K-SPANNING TREE belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted maximumMinimumMetricKSpanningTree_mem_NP :
+    maximumMinimumMetricKSpanningTreeDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM MINIMUM METRIC K-SPANNING TREE.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM MINIMUM METRIC K-SPANNING TREE;
+Halldórsson, Iwano, Katoh, and Tokuyama (1999). -/
+public theorem_wanted satDec_polyManyOneRed_maximumMinimumMetricKSpanningTree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumMinimumMetricKSpanningTreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumMinimumMetricKSpanningTree
