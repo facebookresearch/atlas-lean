@@ -256,4 +256,14 @@ private theorem cost_run_lruStrategy [Inhabited α] (k : ℕ) (c₀ : LegalCache
       (misses (lruTrace k c₀.1 σ) : ℝ) := by
   simp only [pagingProblem, run_lruStrategy]
 
+/-- **Cost of the LRU strategy.** For every capacity $k$, legal cache $c_0$ and request sequence
+$\sigma$, the cost of the LRU strategy from $c_0$ on $\sigma$ in paging with capacity $k$ from
+$c_0$ is the number of misses of the trace that LRU with capacity $k$ emits when serving $\sigma$
+from $c_0$. -/
+theorem algCost_lruStrategy [Inhabited α] (k : ℕ) (c₀ : LegalCache α k) (σ : List α) :
+    algCost (pagingProblem k c₀) (lruStrategy k c₀.1) σ = (misses (lruTrace k c₀.1 σ) : ℝ) := by
+  change (misses ((run (lruStrategy k c₀.1) σ).map Prod.snd) : ℝ) = _
+  rw [run_lruStrategy]
+
+
 end Cslib.Algorithms.Lean.Online.CompetitiveFramework
