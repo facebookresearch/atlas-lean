@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-! # The tangent-point method for a rotation curve -/
