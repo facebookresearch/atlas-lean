@@ -50,8 +50,9 @@ structure Affine (C : Type u) (n : ℕ) where
 def Affine.eval (f : Affine C n) (coe : C → ℝ) (x : Fin n → ℤ) : ℝ :=
   coe f.constant + ∑ i, coe (f.coefficient i) * (x i : ℝ)
 
-/-- A Boolean combination of inequalities, each written as `f ≤ 0`. The inequality
-`f < 0` can equivalently be written as the negation of `-f ≤ 0`. -/
+/-- A Boolean combination of inequalities, each written as `f ≤ 0`. For coefficients in
+`ℤ[α]` or a real subfield with the usual inclusion into `ℝ`, negate the coefficients and
+constant to express `f < 0` as the negation of `-f ≤ 0`. -/
 inductive Matrix (C : Type u) (n : ℕ) : Type u where
   /-- An affine inequality. -/
   | leZero : Affine C n → Matrix C n
