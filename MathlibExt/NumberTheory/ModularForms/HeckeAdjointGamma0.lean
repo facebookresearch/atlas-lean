@@ -53,7 +53,8 @@ private lemma neg_one_mem_H :
     (-1 : SL(2, ℤ)) ∈ Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne :=
   ⟨neg_one_mem_Gamma0', Subgroup.neg_one_mem_adjoinNegOne _⟩
 
--- `petersson 2 (f ∣ b) g` is integrable on every fundamental set, for `det b > 0`.
+-- `petersson 2 (f ∣ b) g` is integrable on the fundamental set of every finite-index subgroup
+-- `K ≤ SL(2, ℤ)`, for `det b > 0`.
 private lemma intL [NeZero N] (f g : CuspForm (Gamma0 N) 2) {b : GL (Fin 2) ℝ}
     (h : (0 : ℝ) < (GeneralLinearGroup.det b : ℝ)) (K : Subgroup SL(2, ℤ)) [K.FiniteIndex] :
     IntegrableOn (UpperHalfPlane.petersson 2 (⇑f ∣[(2 : ℤ)] b) ⇑g) (gammaFundamentalSet K) := by
@@ -246,11 +247,12 @@ $$\langle T_p f, g \rangle = \langle f, T_p g \rangle$$
 for the Petersson pairing `⟨f, g⟩ = ∫_{Γ₀(N) \ ℍ} conj(f) g y² dμ` (`CuspForm.petersson`) and
 the Hecke operator `T_p f = Σ_{j < p} f ∣₂ !![1, j; 0, p] + f ∣₂ diag(p, 1)` (`CuspForm.heckeTLin`).
 
-The proof follows Milne's level-one argument, adapted to `Γ₀(N)`. On the fundamental set of
-`Γ₀(N) ⊓ ±Γ(p²)`, each slash moves across the pairing as the slash by the adjugate, via the
-fundamental sets of `Γ₀(N) ⊓ ±Γ(p)` and its conjugate. The adjugates turn
-`⟨T_p f, g⟩` into `p + 1` copies of one integral, and the same holds for `⟨T_p g, f⟩`, whose
-conjugate it is.
+The proof follows Milne's level-one argument, adapted to `Γ₀(N)`. Write `H = Γ₀(N) ⊓ ±Γ(p²)`. On
+the fundamental set of `H`, each slash moves across the pairing as the slash by the adjugate, via
+the fundamental sets of `Γ₀(N) ⊓ ±Γ(p)` and its conjugate. The adjugates turn
+`[Γ₀(N) : H] • ⟨T_p f, g⟩` into `p + 1` copies of one integral over the fundamental set of `H`, and
+`[Γ₀(N) : H] • ⟨T_p g, f⟩` into `p + 1` copies of its conjugate; conjugate symmetry and cancelling
+the nonzero index `[Γ₀(N) : H]` give the identity.
 
 Milne, *Modular Functions and Modular Forms*, v1.31, Lemma 5.22 (p. 76), Theorem 5.23 and
 Lemma 5.24 (p. 77), at level one. -/
