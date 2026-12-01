@@ -10,7 +10,7 @@ The conditional-resampling estimator of the conditional mean square error of pre
 
 $$\widehat{\mathbb E}\bigl[(\hat X_{k,j} - X_{k,j})^2 \bigm| \mathcal D_K\bigr] = \hat X_{k,j}^2 \sum_{l=k^*}^{j-1} \frac{\hat\sigma_l^2}{\hat X_{k,l}\, \hat f_l^2} + X_{k,k^*}^2 \Bigl(\prod_{l=k^*}^{j-1}\Bigl(\hat f_l^2 + \frac{\hat\sigma_l^2}{S_l}\Bigr) - \prod_{l=k^*}^{j-1} \hat f_l^2\Bigr),$$
 
-the first term estimating the process variance and the second the conditional estimation error. The second term replaces, in $X_{k,k^*}^2\,\mathbb E\bigl[(\prod_l \hat f^{\mathcal D_K}_l - \prod_l f_l)^2 \bigm| \mathcal D_K\bigr]$, the parameters by their estimates, where $\hat f^{\mathcal D_K}_{j-1} = \sum_k Z_{k,j}/S_{j-1}$ are factors recomputed from resampled observations $Z_{k,j} = f_{j-1} X_{k,j-1} + \sigma_{j-1}\sqrt{X_{k,j-1}}\,\tilde\varepsilon_{k,j}$, with $\tilde\varepsilon_{k,j}$ independent copies of $\varepsilon_{k,j}$ and the observed $X_{k,j-1}$ kept fixed.
+the first term estimating the process variance and the second the conditional estimation error. The conditionally resampled factors are $\hat f^{\mathcal D_K}_{j-1} = \sum_k Z_{k,j}/S_{j-1}$, factors recomputed from resampled observations $Z_{k,j} = f_{j-1} X_{k,j-1} + \sigma_{j-1}\sqrt{X_{k,j-1}}\,\tilde\varepsilon_{k,j}$, with $\tilde\varepsilon_{k,j}$ independent copies of $\varepsilon_{k,j}$ and the observed $X_{k,j-1}$ kept fixed.
 
 ## Depends on
 

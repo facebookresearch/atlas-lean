@@ -4,7 +4,7 @@ On a probability space $(\Omega, \mathcal F, P)$ let $Y$ be a policyholder's cla
 
 $$h^*(X) = \int_d \mu(X, d)\,dP^*(d),$$
 
-where $P^*(d)$ is a distribution on the range of $D$, for example the portfolio marginal $P(d)$. It averages best-estimate prices over the discriminatory covariates with weights that do not depend on $X$, so it uses neither $D$ directly nor any inference of $D$ from $X$, whereas the unawareness price, $\int_d \mu(X, d)\,dP(d \mid X)$, infers $D$ from $X$ whenever the two are dependent.
+where $P^*(d)$ is a distribution on the range of $D$, for example the portfolio marginal $P(d)$. It averages best-estimate prices over the discriminatory covariates with weights that do not depend on $X$.
 
 ## Depends on
 

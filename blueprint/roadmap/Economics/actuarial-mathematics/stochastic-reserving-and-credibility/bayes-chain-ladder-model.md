@@ -6,13 +6,12 @@ Let $C_{i,j}$, $i = 0, \dots, I$, $j = 0, \dots, J$, be cumulative claims of acc
 - (B2) given $\mathbf F$ and $C_{i,0}, \dots, C_{i,j}$, the conditional law of $Y_{i,j}$ depends only on $F_j$ and $C_{i,j}$, with $\mathbb E[Y_{i,j} \mid \mathbf F, C_{i,0}, \dots, C_{i,j}] = F_j$ and $\operatorname{Var}[Y_{i,j} \mid \mathbf F, C_{i,0}, \dots, C_{i,j}] = \sigma_j^2(F_j)/C_{i,j}$;
 - (B3) $F_0, \dots, F_{J-1}$ are independent and positive.
 
-Given $\mathbf F$ these are Mack's chain-ladder assumptions, with the stronger requirement that the whole conditional law, not only its first two moments, depend on the last observation. The Bayes chain-ladder predictor of the ultimate claim is $C^{\mathrm{Bayes}}_{i,J} = C_{i,I-i}\prod_{j=I-i}^{J-1} F_j^{\mathrm{Bayes}}$ with $F_j^{\mathrm{Bayes}} = \mathbb E[F_j \mid \mathcal D_I]$.
+The Bayes chain-ladder predictor of the ultimate claim is $C^{\mathrm{Bayes}}_{i,J} = C_{i,I-i}\prod_{j=I-i}^{J-1} F_j^{\mathrm{Bayes}}$ with $F_j^{\mathrm{Bayes}} = \mathbb E[F_j \mid \mathcal D_I]$.
 
 ## Depends on
 
 - [Independence of σ-fields, random variables and events](../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md): assumptions (B1) and (B3).
 - [Conditional expectation given a σ-field](../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md): conditional moments in (B2) and the Bayes predictor.
-- [Chain-ladder forecast under Mack's conditional-mean assumptions](../mack-chain-ladder-conditional-forecast.md): given F the model satisfies Mack's chain-ladder assumptions.
 
 ## Proof depends on
 

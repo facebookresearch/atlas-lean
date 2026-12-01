@@ -8,6 +8,8 @@ Hence
 
 $$\mathbb E\bigl[(\prod_{l=k^*}^{j-1} \hat f^{\mathcal D_K}_l - \prod_{l=k^*}^{j-1} f_l)^2 \bigm| \mathcal D_K\bigr] = \prod_{l=k^*}^{j-1}\bigl(f_l^2 + \sigma_l^2/S_l\bigr) - \prod_{l=k^*}^{j-1} f_l^2.$$
 
+Multiplied by $X_{k,k^*}^2$, with $f_l$ and $\sigma_l^2$ replaced by their estimates $\hat f_l$ and $\hat\sigma_l^2$, the right-hand side is the second term of the conditional-resampling estimator.
+
 ## Depends on
 
 - [Conditional-resampling estimator of the chain-ladder prediction error](conditional-resampling-msep-estimator-for-the-chain-ladder.md): the resampled factors.
