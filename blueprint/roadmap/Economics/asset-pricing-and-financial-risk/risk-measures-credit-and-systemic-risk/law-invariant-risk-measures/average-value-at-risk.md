@@ -21,7 +21,7 @@ It is also called conditional value at risk, tail value at risk or expected shor
 
 ## Proof depends on
 
-- [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md): the quantile formula for value at risk, from which monotonicity, cash invariance and positive homogeneity follow.
+- Quantile function of a real measure, linked under Depends on: the quantile formula for value at risk, from which monotonicity, cash invariance and positive homogeneity follow; the proof needs no further prerequisite.
 
 ## Sources
 

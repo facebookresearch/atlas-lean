@@ -15,7 +15,7 @@ Let $\mathcal{X}$ be a linear space of real-valued functions on a set $\Omega$ t
 
 ## Proof depends on
 
-- [Monetary and convex risk measures](monetary-and-convex-risk-measures.md): the axioms; each part follows from monotonicity, cash invariance and the definitions in a few lines (CCRM Sec 3).
+- Monetary and convex risk measures, linked under Depends on: the axioms; each part follows from monotonicity, cash invariance and the definitions in a few lines (CCRM Sec 3).
 - [The acceptance set of a coherent risk measure](../../../../Probability/foundations/sublinear-expectations-and-model-uncertainty/coherent-risk-measures/is-coherent-acceptable-set-2.md): the coherent case of part 3, one direction.
 
 ## Sources

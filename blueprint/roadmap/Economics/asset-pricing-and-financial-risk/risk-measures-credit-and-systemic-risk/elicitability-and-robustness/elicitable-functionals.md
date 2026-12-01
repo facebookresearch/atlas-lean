@@ -17,7 +17,7 @@ For example, the mean is elicited by $S(t, y) = (y - t)^2$ on distributions with
 ## Proof depends on
 
 - [Fermat's rule for convex functions](../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/fermat-s-rule-for-convex-functions.md): the first-order conditions showing that the squared and the asymmetric piecewise-linear losses are strictly consistent for the mean and the quantiles.
-- [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md): quantiles as minimizers of the asymmetric piecewise-linear loss.
+- Quantile function of a real measure, linked under Depends on: quantiles as minimizers of the asymmetric piecewise-linear loss.
 
 ## Sources
 
