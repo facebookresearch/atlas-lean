@@ -26,16 +26,14 @@ endowments and a nonzero price vector the two predicates are equivalent.
 ## References
 
 - K. J. Arrow and G. Debreu, *Existence of an Equilibrium for a Competitive Economy*,
-  Econometrica **22** (1954), 265–290. Here we consider only pure exchange, without production.
+  Econometrica **22** (1954), 265–290, §1.4.1, Condition 4, pp. 271–272, for free disposal
+  and coordinatewise price–excess complementarity. Here there is no production, and
+  prices need not be normalized or nonzero as in their Condition 3.
 - B. Codenotti and K. Varadarajan, *Computation of Market Equilibria by Convex Programming*,
-  in *Algorithmic Game Theory* (2007), §6.1.1, pp. 136–137, for demand and excess demand,
-  and §6.2, Eq. (6.2), for the priced clearance condition.
+  in *Algorithmic Game Theory* (2007), §6.1.1, pp. 136–137, for demand and excess demand.
 -/
 
 namespace MathlibExt.Economics.ExchangeEconomy
-
-open Matrix
-open scoped BigOperators
 
 variable {I L : Type*} (E : ExchangeEconomy I L)
 
@@ -68,8 +66,8 @@ theorem allocationExcess_eq_zero_of_price_pos [Fintype I] [Fintype L] {p : L →
     E.allocationExcess x l = 0 :=
   (mul_eq_zero.mp (h.2.2.2 l).2).resolve_left hp.ne'
 
-/-- For nonnegative endowments and a nonzero price vector, the free-disposal condition
-written in terms of excess demand is equivalent to the existing Walrasian predicate. -/
+/-- For nonnegative endowments and a nonzero price vector, `(p, x)` is a competitive
+equilibrium with free disposal if and only if it is a Walrasian equilibrium. -/
 theorem isCompetitiveEquilibrium_iff_isWalrasianEquilibrium [Fintype I] [Fintype L]
     {p : L → ℝ} {x : I → L → ℝ} (he : ∀ i, 0 ≤ E.endowment i) (hp : p ≠ 0) :
     E.IsCompetitiveEquilibrium p x ↔ E.IsWalrasianEquilibrium p x := by
