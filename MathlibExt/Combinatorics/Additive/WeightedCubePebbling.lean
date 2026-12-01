@@ -21,28 +21,34 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Chung's pebbling theorem for weighted directed cubes
+# A payload form of Chung's pebbling theorem for weighted directed cubes
 
-The directed cube with weights `k₁ ≤ ⋯ ≤ kₙ` has the vertices `{false, true}ⁿ`; a pebbling move
-along coordinate `i` takes `kᵢ` pebbles from a vertex `v` with `vᵢ = false` and puts one pebble on
-the vertex obtained by setting `vᵢ = true`. Chung's theorem says that `k₁ ⋯ kₙ` pebbles, placed
-anywhere, can always move one pebble to the top vertex `(true, …, true)`.
+In the directed cube with weights `k₁, …, kₙ` (vertices `{false, true}ⁿ`), a pebbling move along
+coordinate `i` takes `kᵢ` pebbles from a vertex `v` with `vᵢ = false` and puts one pebble on the
+vertex obtained by setting `vᵢ = true`. Chung's Theorem 3 says that `k₁ ⋯ kₙ` pebbles, placed
+anywhere, can move one pebble to the top vertex `(true, …, true)`. That operational statement is
+not formalised here.
 
-Pebbles here carry payloads (multisets), and a move is only possible as an admissible predicate
-`Good` allows: `Adm ws Good` says that any `kᵢ` pebbles good at `v` combine into one pebble good at
-the next vertex whose payload is at most the sum of theirs. `solv_top_of_prod_le_size` produces a
-good pebble at the top whose payload is at most the total payload of the configuration. This
-form is what the zero-sum applications of the theorem need (Chung, Theorem 6).
+What this module proves is a payload form of the theorem, the form Chung's Theorem 6 (the
+Lemke–Kleitman theorem) uses. Each pebble carries a payload (a multiset), and a predicate `Good v b`
+says which payloads may sit at `v`. `Adm ws Good` asks that any `kᵢ` payloads good at a vertex `v`
+with `vᵢ = false` have a payload good at the vertex with `vᵢ = true` that is at most their sum.
+`hasGoodPayloads_top_of_prod_le_size` then gives, for any `k₁ ⋯ kₙ` good payloads, a payload good
+at the top vertex that is at most their total payload (`HasGoodPayloads`). It says nothing about
+where the pebbles sit beyond the hypothesis `AllGood`, so it does not by itself describe a
+sequence of moves; Chung's operational statement is the case of a `Good` that records which
+starting pebbles can reach `v`, which is not carried out here.
 
-The proof follows Bergwerf (Chapter 5). Besides `π ≤ p` (`PiG`), the induction carries
-`τ_{2,k} ≤ 2p` (`TauG`): a configuration `C` with `|C| + s(C) ≥ 2p + 1 + m`, where `s(C)` is the
-number of occupied vertices, has a sub-configuration that moves two pebbles to the target and
-leaves a configuration of `k`-reduced size `|C'| - (k - 1)(s(C') - 1) ≥ m`, so that enough blocks
-of `k` pebbles on single vertices remain to be lifted along a coordinate of weight `k`.
-Coordinates are added from the largest weight to the smallest. Two details differ from the
-source: the reduced size uses truncated subtraction, so that the empty configuration has reduced
-size `0`, and in the second case of Lemma 5.14 the bound uses
-`s(C₀ + C₁) - 1 ≤ s(C₀) + (s(C₁) - 1)`.
+The proof follows Bergwerf (Chapter 5), with payloads in place of pebbles. Besides the analogue of
+`π ≤ p` (`PiG`), the induction carries that of `τ_{2,k} ≤ 2p` (`TauG`): a configuration `C` with
+`|C| + s(C) ≥ 2p + 1 + m`, where `s(C)` is the number of occupied vertices, has a sub-configuration
+with two good payloads at the target whose complement has `k`-reduced size
+`|C'| - (k - 1)(s(C') - 1) ≥ m`, so that enough blocks of `k` payloads on single vertices remain to
+be combined along a coordinate of weight `k`. Coordinates are added from the largest weight to the
+smallest, which is why the weights are assumed sorted (`k₁ ≤ ⋯ ≤ kₙ`); this order is a hypothesis
+of Bergwerf's Theorem 5.15, not of Chung's Theorem 3. Two details differ from the source: the
+reduced size uses truncated subtraction, so that the empty configuration has reduced size `0`, and
+in the second case of Lemma 5.14 the bound uses `s(C₀ + C₁) - 1 ≤ s(C₀) + (s(C₁) - 1)`.
 
 ## References
 
@@ -83,9 +89,10 @@ private def rk [DecidableEq ι] (k : ℕ) (C : Cfg V ι) : ℤ :=
 it sits on. -/
 def AllGood (Good : V → Multiset ι → Prop) (C : Cfg V ι) : Prop := ∀ v, ∀ b ∈ C v, Good v b
 
-/-- **Producing pebbles at a target.** `n` pebbles good at the vertex `t` can be produced from `C`:
-there are `n` payloads, each good at `t`, whose sum is at most the total payload of `C`. -/
-def Solv (Good : V → Multiset ι → Prop) (t : V) (n : ℕ) (C : Cfg V ι) : Prop :=
+/-- **Good payloads at a target bounded by the total payload.** There are `n` payloads, each good
+at the vertex `t`, whose sum is at most the total payload of `C`. This uses `C` only through its
+total payload; it does not record any pebbling moves. -/
+def HasGoodPayloads (Good : V → Multiset ι → Prop) (t : V) (n : ℕ) (C : Cfg V ι) : Prop :=
   ∃ R : Multiset (Multiset ι), Multiset.card R = n ∧ (∀ b ∈ R, Good t b) ∧ R.sum ≤ pay C
 
 private lemma multiset_sum_mono {s t : Multiset (Multiset ι)} (h : t ≤ s) : t.sum ≤ s.sum := by
@@ -166,13 +173,15 @@ private lemma rk_sub [DecidableEq ι] {k : ℕ} (hk : 1 ≤ k) {C D : Cfg V ι} 
   have hs' : ((size (C - D) : ℕ) : ℤ) + size D = size C := by exact_mod_cast hs
   linarith
 
-private lemma Solv.mono {Good : V → Multiset ι → Prop} {t : V} {n : ℕ} {C D : Cfg V ι}
-    (h : Solv Good t n D) (hDC : D ≤ C) : Solv Good t n C := by
+private lemma HasGoodPayloads.mono {Good : V → Multiset ι → Prop} {t : V} {n : ℕ} {C D : Cfg V ι}
+    (h : HasGoodPayloads Good t n D) (hDC : D ≤ C) : HasGoodPayloads Good t n C := by
   obtain ⟨R, h1, h2, h3⟩ := h
   exact ⟨R, h1, h2, h3.trans (pay_mono hDC)⟩
 
-private lemma Solv.add {Good : V → Multiset ι → Prop} {t : V} {n m : ℕ} {C D : Cfg V ι}
-    (hC : Solv Good t n C) (hD : Solv Good t m D) : Solv Good t (n + m) (C + D) := by
+private lemma HasGoodPayloads.add {Good : V → Multiset ι → Prop} {t : V} {n m : ℕ}
+    {C D : Cfg V ι}
+    (hC : HasGoodPayloads Good t n C) (hD : HasGoodPayloads Good t m D) :
+    HasGoodPayloads Good t (n + m) (C + D) := by
   obtain ⟨R, h1, h2, h3⟩ := hC
   obtain ⟨S, h1', h2', h3'⟩ := hD
   refine ⟨R + S, by rw [Multiset.card_add, h1, h1'], fun b hb => ?_, ?_⟩
@@ -401,22 +410,23 @@ section Steps
 
 variable {V ι : Type*} [Fintype V]
 
-/-- `p` pebbles anywhere produce one pebble good at `t`. -/
+/-- Payload analogue of `π ≤ p`: `p` good pebbles give one payload good at `t`. -/
 private def PiG (Good : V → Multiset ι → Prop) (t : V) (p : ℕ) : Prop :=
-  ∀ C : Cfg V ι, AllGood Good C → p ≤ size C → Solv Good t 1 C
+  ∀ C : Cfg V ι, AllGood Good C → p ≤ size C → HasGoodPayloads Good t 1 C
 
-/-- Bergwerf's `τ_{2,l} ≤ 2p`: a configuration with `|C| + s(C) ≥ 2p + 1 + m` has a
-sub-configuration producing two pebbles at `t` whose complement has `l`-reduced size at
-least `m`. -/
+/-- Payload analogue of Bergwerf's `τ_{2,l} ≤ 2p`: a configuration with
+`|C| + s(C) ≥ 2p + 1 + m` has a sub-configuration with two payloads good at `t` whose complement
+has `l`-reduced size at least `m`. -/
 private def TauG [DecidableEq ι] (Good : V → Multiset ι → Prop) (t : V) (p l : ℕ) : Prop :=
   ∀ (C : Cfg V ι) (m : ℕ), AllGood Good C → 2 * p + 1 + m ≤ size C + supp C →
-    ∃ D ≤ C, Solv Good t 2 D ∧ (m : ℤ) ≤ rk l (C - D)
+    ∃ D ≤ C, HasGoodPayloads Good t 2 D ∧ (m : ℤ) ≤ rk l (C - D)
 
-/-- Bergwerf's Lemma 5.11: `n ≥ 2` pebbles from `np + 1 + m ≤ |C| + s(C)`. -/
+/-- Payload analogue of Bergwerf's Lemma 5.11: `n ≥ 2` good payloads from
+`np + 1 + m ≤ |C| + s(C)`. -/
 private lemma nfold [DecidableEq ι] {Good : V → Multiset ι → Prop} {t : V} {p l : ℕ} (hl : 1 ≤ l)
     (hpi : PiG Good t p) (htau : TauG Good t p l) :
     ∀ n, 2 ≤ n → ∀ (C : Cfg V ι) (m : ℕ), AllGood Good C → n * p + 1 + m ≤ size C + supp C →
-      ∃ D ≤ C, Solv Good t n D ∧ (m : ℤ) ≤ rk l (C - D) := by
+      ∃ D ≤ C, HasGoodPayloads Good t n D ∧ (m : ℤ) ≤ rk l (C - D) := by
   intro n hn
   induction n, hn using Nat.le_induction with
   | base => exact htau
@@ -440,7 +450,7 @@ private lemma nfold [DecidableEq ι] {Good : V → Multiset ι → Prop} {t : V}
 
 variable {Good : Bool × V → Multiset ι → Prop} {t : V} {p k : ℕ}
 
-/-- Bergwerf's Lemma 5.13: the pebbling number of `↓(k) □ G` is at most `k p`. -/
+/-- Payload analogue of Bergwerf's Lemma 5.13 for `↓(k) □ G` and the bound `k p`. -/
 private lemma pi_step [DecidableEq ι] (hk : 2 ≤ k)
     (hlift : ∀ v (S : Multiset (Multiset ι)), Multiset.card S = k →
       (∀ b ∈ S, Good (false, v) b) → ∃ b, Good (true, v) b ∧ b ≤ S.sum)
@@ -501,7 +511,7 @@ private lemma pi_step [DecidableEq ι] (hk : 2 ≤ k)
       _ ≤ pay (lo C) := pay_mono hD
       _ ≤ pay C := hpayC ▸ le_self_add
 
-/-- Bergwerf's Lemma 5.14: `τ_{2,k}(↓(k) □ G) ≤ 2 k p`. -/
+/-- Payload analogue of Bergwerf's Lemma 5.14 for `↓(k) □ G` and the bound `2 k p`. -/
 private lemma tau_step [DecidableEq ι] (hk : 2 ≤ k)
     (hlift : ∀ v (S : Multiset (Multiset ι)), Multiset.card S = k →
       (∀ b ∈ S, Good (false, v) b) → ∃ b, Good (true, v) b ∧ b ≤ S.sum)
@@ -605,11 +615,10 @@ def top : (ws : List ℕ) → Vertex ws
   | [] => ()
   | _ :: ws => (true, top ws)
 
-/-- **Admissible moves on a directed weighted cube.** A predicate `Good v b` says that a pebble
-carrying the payload `b` may sit at the vertex `v`. It is admissible for the weights
-`[k₁, …, kₙ]` if, for every coordinate `i` and every vertex `v` with `vᵢ = false`, any `kᵢ`
-pebbles good at `v` can be combined into one pebble good at the vertex obtained by setting
-`vᵢ = true`, whose payload is at most the sum of their payloads. -/
+/-- **Admissible predicates on a directed weighted cube.** A predicate `Good v b` says that a
+payload `b` may sit at the vertex `v`. It is admissible for the weights `[k₁, …, kₙ]` if, for every
+coordinate `i` and every vertex `v` with `vᵢ = false`, any `kᵢ` payloads good at `v` have a payload
+good at the vertex obtained by setting `vᵢ = true` that is at most the sum of the `kᵢ` payloads. -/
 def Adm : (ws : List ℕ) → (Vertex ws → Multiset ι → Prop) → Prop
   | [], _ => True
   | k :: ws, Good =>
@@ -678,20 +687,25 @@ private theorem pi_tau [DecidableEq ι] : ∀ (ws : List ℕ), ws.Pairwise (· �
       obtain ⟨D, hD, hsol, hrk⟩ := htau C m hC hsz
       exact ⟨D, hD, hsol, hrk.trans (rk_anti (hlw k List.mem_cons_self) _)⟩
 
-/-- **Chung's pebbling theorem for directed weighted cubes.** Let `k₁ ≤ k₂ ≤ ⋯ ≤ kₙ` be integers
-with every `kᵢ ≥ 2`, and let `Good` be an admissible predicate on the directed cube with these
-weights: any `kᵢ` pebbles good at a vertex `v` with `vᵢ = false` combine into one pebble good at
-the vertex where `vᵢ` is set to `true`, carrying at most the sum of their payloads. Then every
-configuration of at least `k₁ k₂ ⋯ kₙ` good pebbles produces one pebble good at the top vertex
-`(true, …, true)` whose payload is at most the total payload of the configuration.
+/-- **Payload form of Chung's theorem for directed weighted cubes.** Let `k₁ ≤ k₂ ≤ ⋯ ≤ kₙ` be
+integers with every `kᵢ ≥ 2`, and let `Good` be admissible on the directed cube with these
+weights: any `kᵢ` payloads good at a vertex `v` with `vᵢ = false` have a payload good at the
+vertex where `vᵢ` is set to `true` that is at most their sum. Then for every configuration of at
+least `k₁ k₂ ⋯ kₙ` pebbles whose payloads are good at their vertices, some payload good at the top
+vertex `(true, …, true)` is at most the total payload of the configuration.
+
+This is not the operational statement that pebbling moves reach the top vertex, which is not
+formalised here. The order `k₁ ≤ ⋯ ≤ kₙ` is an assumption of this version, taken from Bergwerf's
+Theorem 5.15; Chung's Theorem 3 has no such assumption.
 
 Source: F. R. K. Chung, *Pebbling in hypercubes*, SIAM J. Discrete Math. 2 (1989), 467–472,
-Theorem 3 (stated there with a sketch); the proof follows H. Bergwerf, *An Exploration of Graph
-Pebbling*, MSc thesis, Radboud University (2023), arXiv:2303.04590, Theorem 5.15. -/
-theorem solv_top_of_prod_le_size {ws : List ℕ} (hs : ws.Pairwise (· ≤ ·))
+Theorems 3 and 6 (Theorem 3 is stated there with a sketch of proof); the proof follows
+H. Bergwerf, *An Exploration of Graph Pebbling*, MSc thesis, Radboud University (2023),
+arXiv:2303.04590, Theorem 5.15. -/
+theorem hasGoodPayloads_top_of_prod_le_size {ws : List ℕ} (hs : ws.Pairwise (· ≤ ·))
     (h2 : ∀ w ∈ ws, 2 ≤ w) {Good : Vertex ws → Multiset ι → Prop} (hadm : Adm ws Good)
     {C : Cfg (Vertex ws) ι} (hC : AllGood Good C) (hsize : ws.prod ≤ size C) :
-    Solv Good (top ws) 1 C := by
+    HasGoodPayloads Good (top ws) 1 C := by
   classical
   exact (pi_tau ws hs h2 Good hadm).1 C hC hsize
 
