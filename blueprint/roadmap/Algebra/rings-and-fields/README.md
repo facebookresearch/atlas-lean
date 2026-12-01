@@ -11,3 +11,4 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [Subrings not required to contain 1](subring.md)
 - [Subfield](subfield.md)
 - [Mapping sums of squares](map.md)
+- [Amalgams of finite rings](amalgams-of-finite-rings/README.md)

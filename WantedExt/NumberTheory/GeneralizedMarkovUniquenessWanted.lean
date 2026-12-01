@@ -16,12 +16,18 @@ public import MathlibExt.LinearAlgebra.Matrix.SpecialLinearGroupTrace
 public import MathlibExt.NumberTheory.GeneralizedMarkovCharacteristic
 public import MathlibExt.NumberTheory.GeneralizedMarkovCongruence
 public import MathlibExt.NumberTheory.GeneralizedMarkovDiscriminant
+public import MathlibExt.NumberTheory.GeneralizedMarkovModuloFour
 public import MathlibExt.NumberTheory.GeneralizedMarkovEquation
+public import MathlibExt.NumberTheory.GeneralizedMarkovEvenParameter
+public import MathlibExt.NumberTheory.GeneralizedMarkovTwoSquares
 public import MathlibExt.NumberTheory.GeneralizedMarkovVietaEq
 public import MathlibExt.NumberTheory.GeneralizedSecondMarkovVieta
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessMulEMul
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessPairwiseCoprime
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMemGenCohnTree
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessStep
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
+public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
 
 namespace MetaMathlibExt
 
@@ -122,25 +128,6 @@ public theorem_wanted card_maxGenMarkovTriples_le {k b : ℕ}
         q.1 ≤ q.2 ∧ IsGenMarkovTriple k q.1 b q.2).card ≤
       2 ^ ((b.primeFactors.filter (· ≠ 2)).card - 1)
 
-/-- **An even generalized Markov number forces $k$ to be even.** Let $k$ be a natural number. If
-some $k$-generalized Markov number $b$ is even, then $k$ is even.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 4.13. -/
-public theorem_wanted even_of_even_genMarkovNumber {k b : ℕ} (hb : IsGenMarkovNumber k b)
-    (he : Even b) : Even k
-
-/-- **Generalized Markov numbers divisible by $4$.** Let $k$ be a natural number. If some
-$k$-generalized Markov number is divisible by $4$, then $k \equiv 2 \pmod{4}$.
-
-Source: Only the first claim of Proposition 4.14 is stated; its "in particular" parity
-consequence is omitted because its displayed fraction is garbled in the record.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 4.14. -/
-public theorem_wanted mod_four_eq_two_of_four_dvd_genMarkovNumber {k b : ℕ}
-    (hb : IsGenMarkovNumber k b) (h4 : 4 ∣ b) : k % 4 = 2
-
 /-- **Discriminant condition for prime-power generalized Markov numbers.** Let $p$ be an odd
 prime and $m \ge 2$, and suppose that some $k$-generalized Markov number $b$ equals $p^m$ or
 $2p^m$. Suppose moreover that either $k \ge 4$ is even and $p^2$ divides neither $k/2 + 1$ nor
@@ -160,18 +147,6 @@ public theorem_wanted not_dvd_sq_sub_four_of_genMarkovNumber_prime_pow {k p m b 
       (Odd k ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) + 2 ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) - 2)) :
     ¬ (p : ℤ) ∣ (k : ℤ) ^ 2 - 4
 
-/-- **2-generalized Markov triples are squares of Markov triples.** If $(a, b, c)$ is a Markov
-triple, that is, a $0$-generalized Markov triple, then $(a^2, b^2, c^2)$ is a $2$-generalized
-Markov triple. Conversely, for every $2$-generalized Markov triple $(A, B, C)$ there is a Markov
-triple $(a, b, c)$ with $A = a^2$, $B = b^2$ and $C = c^2$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 4.17 (citing Gyoda and
-Matsushita, Theorem 2.9). -/
-public theorem_wanted genMarkovTriple_two_iff_sq :
-    (∀ a b c : ℕ, IsGenMarkovTriple 0 a b c → IsGenMarkovTriple 2 (a ^ 2) (b ^ 2) (c ^ 2)) ∧
-      ∀ A B C : ℕ, IsGenMarkovTriple 2 A B C →
-        ∃ a b c : ℕ, A = a ^ 2 ∧ B = b ^ 2 ∧ C = c ^ 2 ∧ IsGenMarkovTriple 0 a b c
 
 /-- **Uniqueness criterion for classical Markov numbers.** Let $b \ne 1, 2$ be a Markov number
 (a $0$-generalized Markov number). If the congruence $x^2 + 1 \equiv 0 \pmod{b}$ has at most
@@ -230,34 +205,6 @@ public theorem_wanted wideGenMarkovTree_isGenMarkovTriple_and_twice (k : ℕ) :
       (∃! w, wideGenMarkovTree k (false :: w) = (a, b, c)) ∧
         ∃! w, wideGenMarkovTree k (true :: w) = (a, b, c)
 
-/-- **Vertices of the generalized Markov tree.** For every natural number $k$, every vertex of
-the $k$-generalized Markov tree $MT(k)$ is a $k$-generalized Markov triple, and for every
-$k$-generalized Markov triple $(a, b, c)$ with $a < b$ and $c < b$ there is exactly one path $w$
-such that the vertex of $MT(k)$ at $w$ is $(a, b, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Corollary 2.2. -/
-public theorem_wanted genMarkovTree_isGenMarkovTriple_and_once (k : ℕ) :
-    (∀ w, IsGenMarkovTriple k (genMarkovTree k w).1 (genMarkovTree k w).2.1
-      (genMarkovTree k w).2.2) ∧
-    ∀ a b c, IsGenMarkovTriple k a b c → a < b → c < b → ∃! w, genMarkovTree k w = (a, b, c)
-
-/-- **Induced solution of the generalized second Markov equation.** For a natural number $k$,
-a triple $(a, b, c)$ of integers is an induced positive solution of the $k$-generalized second
-Markov equation $\mathrm{GSME}(k)$ when $a, b, c > 0$,
-$$a^2 + b^2 + c^2 + (k^2 + 2k)(a + b + c) + 2k^3 + 3k^2 = abc,$$
-and $3 + 3k$ divides each of $a + k$, $b + k$ and $c + k$.
-
-Equivalently, $(a + k)/(3 + 3k)$, $(b + k)/(3 + 3k)$ and $(c + k)/(3 + 3k)$ are integers; they
-are automatically positive since $a, b, c > 0$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 2. -/
-public def IsInducedGenSecondMarkovSolution (k : ℕ) (a b c : ℤ) : Prop :=
-  0 < a ∧ 0 < b ∧ 0 < c ∧
-    a ^ 2 + b ^ 2 + c ^ 2 + ((k : ℤ) ^ 2 + 2 * k) * (a + b + c) + 2 * (k : ℤ) ^ 3 +
-      3 * (k : ℤ) ^ 2 = a * b * c ∧
-    (3 + 3 * (k : ℤ)) ∣ a + k ∧ (3 + 3 * (k : ℤ)) ∣ b + k ∧ (3 + 3 * (k : ℤ)) ∣ c + k
 
 /-- **The root induced solution of the generalized second Markov equation.** For every natural
 number $k$, the triple $(3 + 2k, 3 + 2k, 3 + 2k)$, the image of $(1, 1, 1)$ under
@@ -270,17 +217,6 @@ public theorem isInducedGenSecondMarkovSolution_root (k : ℕ) :
     IsInducedGenSecondMarkovSolution k (3 + 2 * k) (3 + 2 * k) (3 + 2 * k) := by
   refine ⟨by positivity, by positivity, by positivity, by ring, ⟨1, by ring⟩, ⟨1, by ring⟩,
     ⟨1, by ring⟩⟩
-
-/-- **Vieta jumping preserves induced solutions of the generalized second Markov equation.** If
-$(a, b, c)$ is an induced solution of the $k$-generalized second Markov equation
-$\mathrm{GSME}(k)$, then so are $(a, ab - c - k^2 - 2k, b)$ and $(b, bc - a - k^2 - 2k, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 2.7. -/
-public theorem_wanted IsInducedGenSecondMarkovSolution.vieta {k : ℕ} {a b c : ℤ}
-    (h : IsInducedGenSecondMarkovSolution k a b c) :
-    IsInducedGenSecondMarkovSolution k a (a * b - c - (k : ℤ) ^ 2 - 2 * k) b ∧
-      IsInducedGenSecondMarkovSolution k b (b * c - a - (k : ℤ) ^ 2 - 2 * k) c
 
 /-- **Vertices of the second generalized Markov tree.** For a natural number $k$, let $SMT(k)$
 be the tree obtained from the $k$-generalized Markov tree $MT(k)$ by replacing each vertex
@@ -331,58 +267,25 @@ public theorem genCohnPQR1_det (k : ℕ) (ℓ : ℤ) :
   refine ⟨?_, ?_, ?_⟩ <;>
     simp [genCohnP1, genCohnQ1, genCohnR1, Matrix.det_fin_two_of] <;> ring
 
-/-- **Children in the wide generalized Cohn tree.** Let $k$ be a natural number, $\ell$ an
-integer, and $S$ the integer matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$. For every path $w$
-in the wide $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$, if $(P, Q, R)$ is the vertex at
-$w$, then the vertex at $w$ followed by a left step is $(P, PQ - S, Q)$ and the vertex at $w$
-followed by a right step is $(Q, QR - S, R)$; that is, each child is obtained from its parent by
-one generalized Cohn step.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Section 3.1. -/
-public theorem wideGenCohnTree_append_singleton (k : ℕ) (ℓ : ℤ) (w : List Bool) (d : Bool) :
-    wideGenCohnTree k ℓ (w ++ [d]) = genCohnStep k d (wideGenCohnTree k ℓ w) := by
-  simp [wideGenCohnTree, genCohnPath, List.foldl_append]
-
-/-- **Cohn steps reach every classical Cohn triple whose middle entry is largest.** Call a
-$0$-generalized Cohn triple a Cohn triple; for $k = 0$ the matrix $S$ of the generalized Cohn
-relation is zero, so the relation reads $Q = PR$. Call $(P, Q, R) \mapsto (P, PQ, Q)$ the left
-step and $(P, Q, R) \mapsto (Q, QR, R)$ the right step. First, if $(P, Q, R)$ is a Cohn triple
-associated with $(a, b, c)$ and $a \le b$, $c \le b$, then $(P, Q, R)$ is obtained by applying
-finitely many left and right steps to some Cohn triple associated with $(1, 1, 1)$. Second, if
-$(P, Q, R)$ is a Cohn triple associated with $(a, b, c)$, then the $(1, 2)$-entries of the left
-step $(P, PQ, Q)$ are $(a, \lfloor (a^2 + b^2)/c \rfloor, b)$ and those of the right step
-$(Q, QR, R)$ are $(b, \lfloor (b^2 + c^2)/a \rfloor, c)$: on $(1, 2)$-entries the steps are the
-left and right Vieta jumpings of the Markov triple $(a, b, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 1.9 (citing Aigner,
-Theorem 4.7). -/
-public theorem_wanted cohnTriple_reachable :
-    (∀ P Q R a b c, IsGenCohnTriple 0 P Q R a b c → a ≤ b → c ≤ b →
-      ∃ P₀ Q₀ R₀ w, IsGenCohnTriple 0 P₀ Q₀ R₀ 1 1 1 ∧ genCohnPath 0 (P₀, Q₀, R₀) w = (P, Q, R)) ∧
-    ∀ P Q R a b c d, IsGenCohnTriple 0 P Q R a b c →
-      (genCohnStep 0 d (P, Q, R)).1 0 1 = (genMarkovVieta 0 d (a, b, c)).1 ∧
-        (genCohnStep 0 d (P, Q, R)).2.1 0 1 = (genMarkovVieta 0 d (a, b, c)).2.1 ∧
-        (genCohnStep 0 d (P, Q, R)).2.2 0 1 = (genMarkovVieta 0 d (a, b, c)).2.2
-
-/-- **Cohn steps reach every generalized Cohn triple whose middle entry is largest.** Let
+/-- **Cohn steps reach every generalized Markov triple whose middle entry is largest.** Let
 $k \in \mathbb{N}$ and let $S$ be the integer matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$.
 Call $(P, Q, R) \mapsto (P, PQ - S, Q)$ the left step and $(P, Q, R) \mapsto (Q, QR - S, R)$ the
-right step. First, if $(P, Q, R)$ is a $k$-generalized Cohn triple associated with $(a, b, c)$
-and $a \le b$, $c \le b$, then $(P, Q, R)$ is obtained by applying finitely many left and
-right steps to some $k$-generalized Cohn triple associated with $(1, 1, 1)$. Second, if
-$(P, Q, R)$ is a $k$-generalized Cohn triple associated with $(a, b, c)$, then the
+right step. For every $k$-generalized Markov triple $(a, b, c)$ with $a \le b$ and $c \le b$,
+there is a $k$-generalized Cohn triple $(P_0, Q_0, R_0)$ associated with $(1, 1, 1)$ and a
+finite sequence of left and right steps taking it to a $k$-generalized Cohn triple associated
+with $(a, b, c)$. For any $k$-generalized Cohn triple $(P,Q,R)$ associated with $(a,b,c)$, the
 $(1, 2)$-entries of the left step $(P, PQ - S, Q)$ are
 $(a, \lfloor (a^2 + kab + b^2)/c \rfloor, b)$ and those of the right step $(Q, QR - S, R)$ are
 $(b, \lfloor (b^2 + kbc + c^2)/a \rfloor, c)$: on $(1, 2)$-entries the steps are the left and
 right Vieta jumpings of $(a, b, c)$.
 
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Source: Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
 Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 1.10. -/
 public theorem_wanted genCohnTriple_reachable (k : ℕ) :
-    (∀ P Q R a b c, IsGenCohnTriple k P Q R a b c → a ≤ b → c ≤ b →
-      ∃ P₀ Q₀ R₀ w, IsGenCohnTriple k P₀ Q₀ R₀ 1 1 1 ∧ genCohnPath k (P₀, Q₀, R₀) w = (P, Q, R)) ∧
+    (∀ a b c, IsGenMarkovTriple k a b c → a ≤ b → c ≤ b →
+      ∃ P₀ Q₀ R₀ w, IsGenCohnTriple k P₀ Q₀ R₀ 1 1 1 ∧
+        (let T := genCohnPath k (P₀, Q₀, R₀) w
+         IsGenCohnTriple k T.1 T.2.1 T.2.2 a b c)) ∧
     ∀ P Q R a b c d, IsGenCohnTriple k P Q R a b c →
       (genCohnStep k d (P, Q, R)).1 0 1 = (genMarkovVieta k d (a, b, c)).1 ∧
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
@@ -404,19 +307,6 @@ public theorem_wanted isGenCohnTriple_one_iff (k : ℕ) :
     (∀ ℓ, IsGenCohnTriple k (genCohnP1 k ℓ) (genCohnQ1 k ℓ) (genCohnR1 k ℓ) 1 1 1) ∧
     ∀ P Q R, IsGenCohnTriple k P Q R 1 1 1 →
       ∃ ℓ, P = genCohnP1 k ℓ ∧ Q = genCohnQ1 k ℓ ∧ R = genCohnR1 k ℓ
-
-/-- **Children of a generalized Cohn triple.** Let $k$ be a natural number, let $S$ be the integer
-matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$, and let $(P, Q, R)$ be a $k$-generalized Cohn
-triple associated with $(a, b, c)$. Then $(P, PQ - S, Q)$ is a $k$-generalized Cohn triple
-associated with $(a, \lfloor (a^2 + kab + b^2)/c \rfloor, b)$, and $(Q, QR - S, R)$ is a
-$k$-generalized Cohn triple associated with $(b, \lfloor (b^2 + kbc + c^2)/a \rfloor, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Theorem 3.5. -/
-public theorem_wanted IsGenCohnTriple.step {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
-    (h : IsGenCohnTriple k P Q R a b c) :
-    IsGenCohnTriple k P (P * Q - genCohnS k) Q a ((a ^ 2 + k * a * b + b ^ 2) / c) b ∧
-      IsGenCohnTriple k Q (Q * R - genCohnS k) R b ((b ^ 2 + k * b * c + c ^ 2) / a) c
 
 /-- **Vertices of the wide generalized Cohn tree are generalized Cohn triples.** Let $k$ be a
 natural number. For every integer $\ell$ and every path $w$, the vertex of the wide
@@ -444,19 +334,6 @@ Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.10. -/
 public theorem_wanted IsGenCohnTriple.mem_wideGenCohnTree {k a b c : ℕ}
     {P Q R : Matrix (Fin 2) (Fin 2) ℤ} (h : IsGenCohnTriple k P Q R a b c) (hab : a ≤ b)
     (hcb : c ≤ b) : ∃ ℓ w, wideGenCohnTree k ℓ w = (P, Q, R)
-
-/-- **Parent triples of a generalized Cohn triple.** Let $k$ be a natural number and let $S$ be
-the integer matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$. Let $(P, Q, R)$ be a $k$-generalized
-Cohn triple associated with $(a, b, c)$, and let $b' = \lfloor (a^2 + kac + c^2)/b \rfloor$. Then
-$(P, R, P^{-1}(R + S))$ is a $k$-generalized Cohn triple associated with $(a, c, b')$, and
-$((P + S)R^{-1}, P, R)$ is a $k$-generalized Cohn triple associated with $(b', a, c)$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Lemma 3.11. -/
-public theorem_wanted IsGenCohnTriple.parent {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
-    (h : IsGenCohnTriple k P Q R a b c) :
-    IsGenCohnTriple k P R (P⁻¹ * (R + genCohnS k)) a c ((a ^ 2 + k * a * c + c ^ 2) / b) ∧
-      IsGenCohnTriple k ((P + genCohnS k) * R⁻¹) P R ((a ^ 2 + k * a * c + c ^ 2) / b) a c
 
 /-- **Distinct paths give distinct middle matrices in the wide generalized Cohn tree.** For
 every natural number $k$ and every integer $\ell$, if the vertices $(P, Q, R)$ and $(P', Q', R')$

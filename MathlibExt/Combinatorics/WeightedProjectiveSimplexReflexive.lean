@@ -55,6 +55,8 @@ $M r_i$, hence also $M \gcd(r_1, \dots, r_d) = M$.
 
 ## Main results
 
+* `MetaMathlibExt.reflexive_iff_weight_dvd`: the simplex of positive weights $q$ is reflexive if
+  and only if each weight divides $1 + \sum_i q_i$.
 * `MetaMathlibExt.idp_reflexive_implies_support_necessary`: if the simplex is reflexive and IDP,
   one plus the sum of the remainders of its weights modulo each support value equals that value.
 * `MetaMathlibExt.weighted_free_sum_reflexive`: if the simplices of positive weights $p$ and $w$
@@ -72,10 +74,12 @@ $M r_i$, hence also $M \gcd(r_1, \dots, r_d) = M$.
 
 * Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
   Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-  A60; arXiv:2103.17156v2, Theorem 2.1 (the reflexivity criterion), Setup 2.2 and Lemma 2.3 (the
-  support gcd and the complementary lcm), Theorem 2.5 (weighted free sums), Theorem 2.11 (the
-  weight statistic), Definition 4.1 (reflexive stabilizations), Theorem 4.5 (the weight statistic
-  of the first reflexive stabilization) and Theorem 4.7.
+  A60, pp. 1–59, Theorem 1 (the reflexivity criterion); see also arXiv:2103.17156v2,
+  Setup 2.2 and Lemma 2.3 (the support gcd and the complementary lcm), Theorem 2.5 (weighted free
+  sums), Theorem 2.11 (the weight statistic), Definition 4.1 (reflexive stabilizations),
+  Theorem 4.5 (the weight statistic of the first reflexive stabilization) and Theorem 4.7.
+* Heinke Conrads, *Weighted projective spaces and reflexive simplices*, Manuscripta Math. 107 (2)
+  (2002), pp. 215–227, Proposition 5.1 (the original weight divisibility criterion).
 -/
 
 namespace MetaMathlibExt
@@ -266,6 +270,13 @@ Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (20
 A60, Theorem 1. -/
 public def ValidSupport {d : ℕ} (r x : Fin d → ℕ) : Prop :=
   0 < d ∧ Function.Injective r ∧ (∀ i, 1 ≤ r i) ∧ (∀ i, 1 ≤ x i)
+
+/-- **Construct valid support data.** On a nonempty index set, positive, pairwise distinct
+support weights and positive multiplicities form valid support data. -/
+public theorem ValidSupport.of_injective {d : ℕ} {r x : Fin d → ℕ} (hd : 0 < d)
+    (hr : Function.Injective r) (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) :
+    ValidSupport r x :=
+  ⟨hd, hr, hrpos, hxpos⟩
 
 /-- **Complementary factors of support data.** For a tuple $r = (r_1, \dots, r_d)$ of natural
 numbers and an index $i$, the complementary factor $s_i$ is the natural-number quotient
@@ -603,8 +614,24 @@ private theorem isReflexive_weightedSimplex_iff {n : ℕ} (q : Fin n → ℕ) (h
         have hqi : (1 : ℤ) ≤ q i := by exact_mod_cast hq i
         nlinarith
 
-/-- The reflexivity criterion for a list of positive weights. -/
-private theorem isReflexive_weightedSimplexList_iff (l : List ℕ) (hl : ∀ a ∈ l, 1 ≤ a) :
+/-- **Reflexivity criterion for weighted projective simplices.** Let $q = (q_1, \dots, q_n)$ be
+natural-number weights with $q_i \ge 1$ for every $i$. The weighted projective simplex with
+weights $q$ is reflexive if and only if $q_i$ divides $1 + \sum_{j=1}^n q_j$ for every $i$.
+
+Reflexivity here is the geometric, height-by-height notion rather than a divisibility condition,
+so the statement relates two independently defined properties.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Theorem 1. -/
+public theorem reflexive_iff_weight_dvd {n : ℕ} (q : Fin n → ℕ)
+    (hq : ∀ i, 1 ≤ q i) :
+    IsReflexive (weightedSimplex q) ↔ ∀ i, q i ∣ 1 + ∑ j, q j :=
+  isReflexive_weightedSimplex_iff q hq
+
+/-- **Reflexivity criterion for a weight list.** If every entry of the list is positive, its
+weighted projective simplex is reflexive exactly when each entry divides one plus their sum. -/
+public theorem isReflexive_weightedSimplexList_iff (l : List ℕ) (hl : ∀ a ∈ l, 1 ≤ a) :
     IsReflexive (weightedSimplexList l) ↔ ∀ a ∈ l, a ∣ 1 + l.sum := by
   have hsum : ∑ j, l.get j = l.sum := by simp
   rw [weightedSimplexList, isReflexive_weightedSimplex_iff l.get fun i => hl _ (l.get_mem i),
@@ -797,14 +824,15 @@ $\operatorname{lcm}(r)$ divides every $M r_i$, hence also their gcd
 $M \gcd(r_1, \dots, r_d) = M$.
 -/
 
-/-- A support value $r_i$ with positive multiplicity $x_i$ occurs in the expansion
-$(r_1^{x_1}, \dots, r_d^{x_d})$. -/
-private theorem mem_expandSupport {d : ℕ} {r x : Fin d → ℕ} {i : Fin d} (hi : x i ≠ 0) :
+/-- **Occurrence of a support weight.** If the multiplicity of `r i` is nonzero, then `r i`
+occurs in the expansion of the support weights `r` with multiplicities `x`. -/
+public theorem mem_expandSupport {d : ℕ} {r x : Fin d → ℕ} {i : Fin d} (hi : x i ≠ 0) :
     r i ∈ expandSupport r x :=
   List.mem_flatten.2 ⟨_, List.mem_ofFn.2 ⟨i, rfl⟩, List.mem_replicate.2 ⟨hi, rfl⟩⟩
 
-/-- The entries of the expansion $(r_1^{x_1}, \dots, r_d^{x_d})$ sum to $\sum_i x_i r_i$. -/
-private theorem sum_expandSupport {d : ℕ} (r x : Fin d → ℕ) :
+/-- **Sum of an expanded weight list.** For natural-number weights `r` and multiplicities `x`,
+the sum of the list obtained by repeating each `r i` exactly `x i` times is $\sum_i x_i r_i$. -/
+public theorem sum_expandSupport {d : ℕ} (r x : Fin d → ℕ) :
     (expandSupport r x).sum = ∑ i, x i * r i := by
   simp [expandSupport, List.sum_flatten, List.sum_ofFn]
 

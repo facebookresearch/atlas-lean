@@ -17,6 +17,8 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 - [Thin-airfoil theory](thin-airfoil-theory/README.md)
 - [Thin-film lubrication](thin-film-lubrication/README.md)
 - [Two-phase flow in porous media](two-phase-flow-in-porous-media/README.md)
+
+- [Effective incompressible transport](effective-incompressible-transport/README.md)
 - [Bernoulli streamlines and Hagen–Poiseuille pipe flow](laminar-flow-ports/README.md)
 - [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](perfect-gas-ports/README.md)
 - [Ensemble-averaged momentum: the exact mean momentum equation](ensemble-averaged-momentum-the-exact-mean-moment/README.md)
@@ -24,3 +26,4 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 - [Passive pipe networks on an arc incidence matrix](passive-pipe-networks-on-an-arc-incidence-matrix/README.md)
 - [Scalar shocks: jump relations for one-dimensional conservation laws](scalar-shocks-jump-relations-for-one-dimensional/README.md)
 - [Turbomachine rotors and actuator disks](rotor-ports/README.md)
+- [Rotational fluid motion](rotational-fluid-motion/README.md)
