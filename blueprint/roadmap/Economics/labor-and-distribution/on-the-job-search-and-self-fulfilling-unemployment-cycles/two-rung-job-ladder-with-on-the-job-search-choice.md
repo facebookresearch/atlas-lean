@@ -6,12 +6,19 @@ Time is continuous. A unit measure of risk-neutral workers discounting at rate $
 A large measure of potential firms can open vacancies at flow cost $c$. A constant-returns matching function $m(v_t, s_t)$, strictly increasing and concave in each argument, meets vacancies $v_t$ with the effective measure of searchers $s_t(\Omega_t) = u_t + \lambda(\Omega_t)\gamma_t$; with tightness $\theta_t = v_t/s_t$ an unemployed worker finds a job at rate $m(\theta_t)$, a low-productivity worker at rate $\lambda(\omega_t)\, m(\theta_t)$, and a vacancy is filled at rate $q(\theta_t) = m(\theta_t)/\theta_t$. Jobs end at rate $\delta > 0$. Search intensity is private information.
 
 The values of an unemployed worker $U_t$, of a worker in a low and in a high job $\underline E_t, \bar E_t$, of a vacancy $V_t$ and of filled low and high jobs $\underline J_t, \bar J_t$ satisfy
+
 $$rU_t = pb + m(\theta_t)(\underline E_t - U_t) + \dot U_t, \qquad r\bar E_t = \bar w_t - \delta(\bar E_t - U_t) + \dot{\bar E}_t,$$
+
 $$r\underline E_t = \underline w_t - \omega_t p k + \lambda(\omega_t)\, m(\theta_t)(\bar E_t - \underline E_t) - \delta(\underline E_t - U_t) + \dot{\underline E}_t,$$
+
 $$rV_t = -c + q(\theta_t)\Bigl[\frac{u_t}{s_t}\underline J_t + \frac{\lambda(\Omega_t)\gamma_t}{s_t}\bar J_t - V_t\Bigr] + \dot V_t,$$
+
 $$r\underline J_t = p\underline y - \underline w_t - [\lambda(\Omega_t)m(\theta_t) + \delta](\underline J_t - V_t) + \dot{\underline J}_t, \qquad r\bar J_t = p\bar y - \bar w_t - \delta(\bar J_t - V_t) + \dot{\bar J}_t.$$
+
 Wages are those of sequential auctions with offer matching, which the source's equilibrium definition fixes as
+
 $$\underline w_t = p\Bigl[b\,\frac{r + \lambda(\Omega_t)m(\theta_t) + \delta}{r + \delta} - \frac{\lambda(\Omega_t)m(\theta_t)}{r + \delta}\,\underline y + \Omega_t k\Bigr], \qquad \bar w_t = p\bar y,$$
+
 and the stocks evolve by $\dot\gamma_t = u_t m(\theta_t) - \gamma_t[\delta + \lambda(\Omega_t)m(\theta_t)]$ and $\dot\xi_t = \gamma_t\lambda(\Omega_t)m(\theta_t) - \delta\xi_t$.
 
 ## Depends on
