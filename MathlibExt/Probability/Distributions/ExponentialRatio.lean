@@ -11,7 +11,6 @@ module
 public import Mathlib.Probability.Distributions.Beta
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.HasLaw
-public import Mathlib.Probability.Independence.Basic
 import MathlibExt.Probability.Distributions.Gamma
 import Mathlib.MeasureTheory.Integral.Pi
 
