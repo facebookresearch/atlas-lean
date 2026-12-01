@@ -10,4 +10,4 @@ with real division, $a/0 = 0$, so for $\nu = 0$ the right-hand side is $0$.
 
 The displayed formula is to be read with the conventions of the [potential](forced-inverse-potential.md): real division is total, with $a/0 = 0$, so for $\nu = 0$ every term divided by $\nu$ vanishes (not necessarily the whole rate); $\partial_x u(s, x_0)$ is the derivative where $u(s, \cdot)$ is differentiable at $x_0$ and $0$ elsewhere, as for $u(s, y) = |y|$ at $x_0 = 0$; and an oriented integral of a function that is not integrable on the interval is $0$. For arbitrary fields the profile is therefore $\exp$ of the potential as defined, not of a classical expression.
 
-No integrability of the forcing $F(\cdot, x_0)$ along the time path is assumed; the time factor is constant in $x$ and does not affect the spatial derivatives.
+No integrability of the forcing $F(\cdot, x_0)$ along the time path is assumed; the time factor is constant in $x$, so it remains a multiplicative factor of $\varphi$ and contributes no differentiated term.

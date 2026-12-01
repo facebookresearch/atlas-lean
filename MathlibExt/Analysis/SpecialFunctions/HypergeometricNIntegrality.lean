@@ -198,7 +198,7 @@ def NIntegral (α β : Multiset ℚ) : Prop :=
   ∃ C : ℚ, 0 < C ∧ GoodScaling α β C
 
 /-- The count `λₚ = #{i : p ∤ den αᵢ} - #{j : p ∤ den βⱼ}`.  For a
-rational number `t`, `p ∤ t.den` is equivalent to `t ∈ ℤₚ`, which is
+prime `p` and a rational number `t`, `p ∤ t.den` is equivalent to `t ∈ ℤₚ`, which is
 the form used in §2.1 of E. Delaygue, T. Rivoal and J. Roques, *On Dwork's `p`-adic
 formal congruences theorem and hypergeometric mirror maps*, Mem. Amer. Math. Soc. 246 (2017),
 no. 1163. -/
