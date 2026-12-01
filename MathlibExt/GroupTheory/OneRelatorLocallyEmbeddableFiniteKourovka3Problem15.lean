@@ -102,16 +102,12 @@ encode an orbit index, which is decoded by division by two. -/
 private theorem stable23_symm_apply (x y : ℤ) :
     stable23.symm (x, y) = (2 * (x / 3) + (3 * y + x % 3) % 2, (3 * y + x % 3) / 2) := rfl
 
-private abbrev relator : FreeGroup (Fin 2) :=
-  FreeGroup.of 0 * FreeGroup.of 1 ^ 2 * (FreeGroup.of 0)⁻¹ * (FreeGroup.of 1 ^ 3)⁻¹
-
-private abbrev BS23Presentation := PresentedGroup ({relator} : Set (FreeGroup (Fin 2)))
+local notation "relator" =>
+  (FreeGroup.of (0 : Fin 2) * FreeGroup.of 1 ^ 2 * (FreeGroup.of 0)⁻¹ * (FreeGroup.of 1 ^ 3)⁻¹)
 
 /-- **The Baumslag–Solitar group $\mathrm{BS}(2,3)$.** This is the presented group
 $\langle a,b \mid a b^2 a^{-1} = b^3\rangle$. -/
-@[no_expose] def BS23 : Type := BS23Presentation
-
-@[no_expose] instance : Group BS23 := inferInstanceAs (Group BS23Presentation)
+abbrev BS23 : Type := PresentedGroup ({relator} : Set (FreeGroup (Fin 2)))
 
 private abbrev shift : Equiv.Perm (ℤ × ℤ) :=
   Equiv.prodCongr (Equiv.addRight (1 : ℤ)) (Equiv.refl ℤ)
@@ -124,7 +120,7 @@ private theorem stable_mul_shift_sq : stable23 * shift ^ 2 = shift ^ 3 * stable2
   rw [stable23_apply, stable23_apply]
   apply Prod.ext <;> dsimp <;> omega
 
-private theorem bs23_relation : (PresentedGroup.of 0 : BS23Presentation) * PresentedGroup.of 1 ^ 2 =
+private theorem bs23_relation : (PresentedGroup.of 0 : BS23) * PresentedGroup.of 1 ^ 2 =
     PresentedGroup.of 1 ^ 3 * PresentedGroup.of 0 := by
   apply eq_mul_of_mul_inv_eq
   have h := PresentedGroup.mk_eq_mk_of_mul_inv_mem
@@ -134,19 +130,19 @@ private theorem bs23_relation : (PresentedGroup.of 0 : BS23Presentation) * Prese
 
 private theorem bs23_conj_not_commute :
     ¬ Commute
-      ((PresentedGroup.of 0 : BS23Presentation) * PresentedGroup.of 1 * (PresentedGroup.of 0)⁻¹)
+      ((PresentedGroup.of 0 : BS23) * PresentedGroup.of 1 * (PresentedGroup.of 0)⁻¹)
       (PresentedGroup.of 1) := by
   let gen : Fin 2 → Equiv.Perm (ℤ × ℤ) := fun i ↦ if i = 0 then stable23 else shift
-  let rep : BS23Presentation →* Equiv.Perm (ℤ × ℤ) := PresentedGroup.toGroup (f := gen) (by
+  let rep : BS23 →* Equiv.Perm (ℤ × ℤ) := PresentedGroup.toGroup (f := gen) (by
     rintro _ rfl
-    simp only [relator, map_mul, map_pow, map_inv, FreeGroup.lift_apply_of]
+    simp only [map_mul, map_pow, map_inv, FreeGroup.lift_apply_of]
     simp [gen, stable_mul_shift_sq])
   have ha : rep (PresentedGroup.of 0) = stable23 := by
     simp [rep, gen, PresentedGroup.toGroup.of]
   have hb : rep (PresentedGroup.of 1) = shift := by
     simp [rep, gen, PresentedGroup.toGroup.of]
   intro h
-  have he := congrArg (fun g : BS23Presentation ↦ rep g (0, 0)) h.eq
+  have he := congrArg (fun g : BS23 ↦ rep g (0, 0)) h.eq
   simp only [map_mul, map_inv, ha, hb, Equiv.Perm.mul_apply, Equiv.Perm.inv_def] at he
   norm_num [shift, Equiv.prodCongr_apply, Equiv.coe_addRight, stable23_symm_apply,
     stable23_apply] at he
@@ -183,17 +179,16 @@ private theorem finite_conj_commute {A : Type} [Group A] [Finite A] {a b : A}
 /-- **The Baumslag–Solitar group $\mathrm{BS}(2,3)$ is not LEF.** Some finite subset of this group
 admits no injective map into a finite group that preserves its products. -/
 theorem bs23_not_locally_embeddable : ¬ IsLocallyEmbeddableIntoFinite BS23 := by
-  change ¬ IsLocallyEmbeddableIntoFinite BS23Presentation
   classical
   intro h
-  let a : BS23Presentation := PresentedGroup.of 0
-  let b : BS23Presentation := PresentedGroup.of 1
+  let a : BS23 := PresentedGroup.of 0
+  let b : BS23 := PresentedGroup.of 1
   let c := a * b * a⁻¹
   -- Include the factors and products needed for the relator and the two separated words.
-  let M : Finset BS23Presentation := {1, a, a⁻¹, b, b ^ 2, b ^ 3, a * b ^ 2, b ^ 3 * a,
+  let M : Finset BS23 := {1, a, a⁻¹, b, b ^ 2, b ^ 3, a * b ^ 2, b ^ 3 * a,
     a * b, c, c * b, b * c}
   obtain ⟨A, _, _, f, hinj, htable⟩ := isLocallyEmbeddableIntoFinite_iff_mul_eq.mp h M
-  have hmul (x : BS23Presentation) (hx : x ∈ M) (y : BS23Presentation) (hy : y ∈ M)
+  have hmul (x : BS23) (hx : x ∈ M) (y : BS23) (hy : y ∈ M)
       (hxy : x * y ∈ M) : f (x * y) = f x * f y := ((htable x hx y hy (x * y) hxy).2 rfl).symm
   have h1 : f 1 = 1 := by
     have he := hmul 1 (by simp [M]) 1 (by simp [M]) (by simp [M])
