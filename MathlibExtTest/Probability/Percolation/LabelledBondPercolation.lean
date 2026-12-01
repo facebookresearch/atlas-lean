@@ -10,10 +10,11 @@ module
 
 import MathlibExt.Probability.Percolation.LabelledBondPercolation
 
-/-! Regression examples for a loop, two parallel bonds, and the right Cayley specialization. -/
+/-! Regression tests for labelled connectivity, the bond and common-label laws, and the
+one-vertex kernel and right Cayley specializations. -/
 
 open MathlibExt.Probability.LabelledBondPercolation
-open ProbabilityTheory
+open MeasureTheory ProbabilityTheory
 
 namespace LabelledBondPercolationTest
 
@@ -116,5 +117,120 @@ example {Γ : Type*} [Group Γ] (x : Γ) :
 example {Γ : Type*} [Group Γ] : (cayley ({1} : Finset Γ)).fullGraph = ⊥ := by
   simpa only [cayley_fullGraph, Finset.coe_singleton] using
     (SimpleGraph.mulCayley_singleton_one (M := Γ))
+
+-- A one-coordinate cylinder tests the law itself, not just thresholding a deterministic draw.
+example (p : unitInterval) :
+    uniformLabelLaw (Fin 3) {u | u 1 ≤ p} = ENNReal.ofReal (p : ℝ) := by
+  have h := measurePreserving_eval_infinitePi
+    (fun _ : Fin 3 ↦ (volume : Measure unitInterval)) 1
+  change uniformLabelLaw (Fin 3) ((Function.eval 1) ⁻¹' Set.Iic p) = _
+  rw [uniformLabelLaw, ← Measure.map_apply h.measurable measurableSet_Iic, h.map_eq,
+    unitInterval.volume_Iic]
+
+example : graph.LocallyFinite := fun _ ↦ Set.toFinite _
+
+-- An incidence automorphism can genuinely swap the two parallel labels.
+private def swapParallel : graph.Aut where
+  vertex := Equiv.refl Bool
+  edge := Equiv.swap 1 2
+  preserves := by
+    have h : ∀ e : Fin 3, graph.ends (Equiv.swap 1 2 e) = graph.ends e := by decide
+    intro e
+    change graph.ends (Equiv.swap 1 2 e) = Sym2.map id (graph.ends e)
+    rw [Sym2.map_id]
+    exact h e
+
+example : swapParallel.edge 1 = 2 := by decide
+
+example : graph.vertexBoundary {false} = {true} := by
+  ext y
+  constructor
+  · rintro ⟨hy, -⟩
+    cases y
+    · exact (hy (Finset.mem_singleton_self _)).elim
+    · exact Set.mem_singleton _
+  · intro hy
+    have hy' : y = true := Set.mem_singleton_iff.mp hy
+    subst y
+    refine ⟨by decide, false, Finset.mem_singleton_self _, ?_⟩
+    exact (graph.openGraph_adj Set.univ false true).mpr
+      ⟨by decide, 1, Set.mem_univ _, left_ends⟩
+
+private def pointGraph : BondGraph Unit Empty := ⟨Empty.elim⟩
+
+private lemma pointGraph_infiniteClusters (ω : Set Empty) : pointGraph.infiniteClusters ω = ∅ := by
+  apply Set.eq_empty_iff_forall_notMem.mpr
+  rintro C ⟨hC, -⟩
+  exact hC (Set.toFinite C)
+
+private lemma pointGraph_percolates : pointGraph.percolates = ∅ := by
+  ext ω
+  simp [BondGraph.percolates, pointGraph_infiniteClusters]
+
+private lemma pointGraph_unique : pointGraph.uniqueInfiniteCluster = ∅ := by
+  ext ω
+  simp [BondGraph.uniqueInfiniteCluster, pointGraph_infiniteClusters]
+
+example : pointGraph.pc = 1 := by
+  have h : {p | 0 < setBernoulli (Set.univ : Set Empty) p pointGraph.percolates} = ∅ := by
+    simp [pointGraph_percolates]
+  rw [BondGraph.pc, h]
+  exact sInf_empty (α := unitInterval)
+
+example : pointGraph.pu = 1 := by
+  have h : {p | setBernoulli (Set.univ : Set Empty) p (pointGraph.uniqueInfiniteCluster)ᶜ = 0} =
+      ∅ := by
+    simp [pointGraph_unique]
+  rw [BondGraph.pu, h]
+  exact sInf_empty (α := unitInterval)
+
+private lemma pointGraph_twoPoint (p : unitInterval) : pointGraph.twoPoint p () () = 1 := by
+  have h : {ω | () ∈ pointGraph.cluster ω ()} = Set.univ :=
+    Set.eq_univ_of_forall fun ω ↦ pointGraph.self_mem_cluster ω ()
+  rw [BondGraph.twoPoint, h, measure_univ, ENNReal.toReal_one]
+
+private lemma pointGraph_hasKernel_id (p : unitInterval) :
+    pointGraph.HasKernel p (ContinuousLinearMap.id ℂ (ComplexL2 Unit)) := by
+  intro x y
+  cases x
+  cases y
+  let : DecidableEq Unit := fun x y ↦ Classical.propDecidable (x = y)
+  rw [ContinuousLinearMap.id_apply, lp.single_apply_self, pointGraph_twoPoint, Complex.ofReal_one]
+
+example (p : unitInterval) : pointGraph.operatorNorm p = 1 := by
+  let : DecidableEq Unit := fun x y ↦ Classical.propDecidable (x = y)
+  apply le_antisymm
+  · calc
+      _ ≤ ENNReal.ofReal ‖ContinuousLinearMap.id ℂ (ComplexL2 Unit)‖ := by
+        apply sInf_le
+        exact ⟨_, pointGraph_hasKernel_id p, rfl⟩
+      _ ≤ 1 := by
+        simpa only [ENNReal.ofReal_one] using ENNReal.ofReal_le_ofReal
+          (ContinuousLinearMap.norm_id_le (𝕜 := ℂ) (E := ComplexL2 Unit))
+  · apply le_sInf
+    rintro r ⟨T, hT, rfl⟩
+    let v : ComplexL2 Unit := lp.single 2 () 1
+    have hv : ‖v‖ = 1 := by
+      rw [show v = lp.single 2 () (1 : ℂ) from rfl, lp.norm_single (by norm_num), norm_one]
+    have hTv : (T v) () = 1 := by
+      simpa only [v, pointGraph_twoPoint, Complex.ofReal_one] using hT () ()
+    have h₁ : 1 ≤ ‖T v‖ := by
+      simpa only [hTv, norm_one] using lp.norm_apply_le_norm (by norm_num) (T v) ()
+    have h₂ := h₁.trans (T.le_opNorm v)
+    rw [hv, mul_one] at h₂
+    simpa only [ENNReal.ofReal_one] using ENNReal.ofReal_le_ofReal h₂
+
+example : pointGraph.p₂ = 1 := by
+  change sSup {p | pointGraph.OperatorBounded p} = ⊤
+  exact top_unique (le_sSup ⟨_, pointGraph_hasKernel_id 1⟩)
+
+example {Γ : Type*} [Group Γ] [Subsingleton Γ] : RightFolner Γ := by
+  classical
+  intro K ε hε
+  refine ⟨{1}, Finset.singleton_nonempty _, ?_⟩
+  intro k _
+  have h : k = 1 := Subsingleton.elim _ _
+  simpa only [h, mul_one, Finset.image_id', Finset.sdiff_self, Finset.card_empty,
+    Nat.cast_zero, Finset.card_singleton, Nat.cast_one] using hε
 
 end LabelledBondPercolationTest
