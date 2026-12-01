@@ -3,13 +3,11 @@
 For the hepatitis B model $S' = \Lambda - f(S,I) - (\mu_0+\nu)S$, $I' = f(S,I) - (\mu_0+\mu_1+\beta)I$, $R' = \beta I + \nu S - \mu_0 R$ with incidence $f$ satisfying (H1)–(H5) of [the continuous model](global-threshold-dynamics-of-the-hepatitis-b-model-with-general-incidence.md), write $f(S,I) = S\,f^*(S,I)$. Let $\varphi(\Delta t) = \Delta t + O(\Delta t^2) > 0$ be a denominator function. The **nonstandard finite difference (NSFD) scheme** is
 
 $$
-
 \begin{aligned}
 \frac{S_{n+1}-S_n}{\varphi(\Delta t)} &= \Lambda - S_{n+1} f^*(S_n,I_n) - (\mu_0+\nu)S_{n+1},\\
 \frac{I_{n+1}-I_n}{\varphi(\Delta t)} &= S_{n+1} f^*(S_n,I_n) - (\mu_0+\mu_1+\beta)I_{n+1},\\
 \frac{R_{n+1}-R_n}{\varphi(\Delta t)} &= \beta I_{n+1} + \nu S_{n+1} - \mu_0 R_{n+1},
 \end{aligned}
-
 $$
 
 which is explicit: each line is linear in the new value.

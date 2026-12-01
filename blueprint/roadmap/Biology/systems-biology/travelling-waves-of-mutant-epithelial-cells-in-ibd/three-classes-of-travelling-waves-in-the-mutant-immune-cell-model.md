@@ -3,23 +3,17 @@
 After reduction to a slow invariant manifold, the densities of mutant epithelial cells $M(x,t)$ and immune cells $I(x,t)$, both in $[0,1]$, obey
 
 $$
-
 M_t = M_{xx} + I M (1-M), \qquad I_t = D I_{xx} + \delta^{-1} f(M,I),
-
 $$
 
 $$
-
 f(M,I) = \frac{a(\sigma)\, I\,\big(b(\sigma)(\sigma-1) + b(\sigma) M - I\big)}{\alpha_2 I + \beta_2 (1-M)}, \qquad a(\sigma) = \beta_1(\beta_2\sigma + \alpha_2), \quad b(\sigma) = \frac{\beta_2}{\beta_2\sigma + \alpha_2},
-
 $$
 
 with $\delta \ll 1$ (slow mutant growth relative to immune response) and $\sigma > 0$ a ratio of growth to decay rates of the non-mutant components. A **full-transition permanent form travelling wave** (FPTW) is a nonnegative solution depending on $z = x - vt$ with $v > 0$ that connects the fully mutant inflamed state as $z \to -\infty$ to $(0,0)$ as $z \to +\infty$. As $\delta \to 0$ the immune density is slaved, $I \approx b(\sigma)\,(M-(1-\sigma))_+$, and $M$ solves
 
 $$
-
 \tilde M'' + v \tilde M' + F(\tilde M) = 0, \qquad F(X) = H_0(X)\,X(1-X), \quad H_0(X) = b(\sigma)\,(X-(1-\sigma))_+ .
-
 $$
 
 **Theorem.** For $\delta$ sufficiently small:

@@ -67,6 +67,17 @@ Journal of Integer Sequences 29 (2026), Article 26.4.4, (6), (8)–(10), Lemma 1
   (kasselReutenauerCoeff n 0 : ℤ[X]) +
     ∑ i ∈ Finset.Icc 1 (n - 1), (kasselReutenauerCoeff n i : ℤ[X]) * Chebyshev.C ℤ i
 
+/-- **Monomial coefficients of the Kassel–Reutenauer polynomial.** For natural numbers $n$ and
+$k$, the coefficient of $X^k$ in $\bar P_n$ is the sum of the coefficients of $X^k$ in
+$\bar T_i$ weighted by $a_{n,i}$ for $1 \le i \le n-1$, plus $a_{n,0}$ if $k=0$. -/
+public theorem coeff_kasselReutenauerPoly (n k : ℕ) :
+    (kasselReutenauerPoly n).coeff k =
+      (if k = 0 then (kasselReutenauerCoeff n 0 : ℤ) else 0) +
+        ∑ i ∈ Finset.Icc 1 (n - 1),
+          (kasselReutenauerCoeff n i : ℤ) * (Chebyshev.C ℤ i).coeff k := by
+  simp only [kasselReutenauerPoly, coeff_add, coeff_natCast_ite, finsetSum_coeff,
+    coeff_natCast_mul, apply_ite, Nat.cast_zero]
+
 private noncomputable def chebyshevBasis (i : ℕ) : ℤ[X] :=
   if i = 0 then 1 else Chebyshev.C ℤ i
 

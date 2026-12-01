@@ -9,13 +9,11 @@ Let $f(t,x)$ be the density of fertile females of an invading mosquito populatio
 Sterile males are released at rate $M$ on an interval of length $L$ moving at speed $c \le 0$ and die at rate $\mu_s$. Travelling waves in the moving frame solve
 
 $$
-
 \begin{aligned}
 -c f' - f'' &= g(f, m_S), \\
 -c m_S' - m_S'' &= M\,\mathbf 1_{\{0<x<L\}} - \mu_s m_S, \\
 f(-\infty) &= 1, \quad f(+\infty) = 0.
 \end{aligned} \tag{$\mathcal P_2$}
-
 $$
 
 **Theorem.** There is a function $\Pi : (-\infty,0] \times (0,\infty) \to (0,\infty)$ such that for every $c \le 0$ and $L > 0$:

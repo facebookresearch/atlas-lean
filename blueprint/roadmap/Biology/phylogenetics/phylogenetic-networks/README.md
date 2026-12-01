@@ -6,8 +6,7 @@ Rooted, unrooted and semi-directed phylogenetic networks: classes such as tree-c
 - [Closed classes of phylogenetic networks](closed-classes-of-phylogenetic-networks/README.md)
 - [Cuttable unrooted phylogenetic networks](cuttable-unrooted-phylogenetic-networks/README.md)
 - [Displayed tree network models](displayed-tree-network-models/README.md)
-- [Enumeration of galled trees](enumeration-of-galled-trees/README.md)
-- [Enumeration of time-consistent galled trees](enumeration-of-time-consistent-galled-trees/README.md)
+- [Galled trees and cluster networks](galled-trees-and-cluster-networks/README.md)
 - [Level-1 explainable orthology graphs](level-1-explainable-orthology-graphs/README.md)
 - [Level 1 network reconstruction from quarnets](level-1-network-reconstruction-from-quarnets/README.md)
 - [Quartet metrics of level-2 networks](quartet-metrics-of-level-2-networks/README.md)
@@ -24,3 +23,6 @@ Rooted, unrooted and semi-directed phylogenetic networks: classes such as tree-c
 - [Infinitary species in genealogical graphs](infinitary-species-in-genealogical-graphs/README.md)
 - [Restricted trees of phylogenetic networks](restricted-trees-of-phylogenetic-networks/README.md)
 - [Terminals and the nonbinary hybridization number](terminals-and-the-nonbinary-hybridization-number/README.md)
+
+- [Generating tree-child and normal networks](generating-tree-child-and-normal-networks/README.md)
+- [Soft Robinson–Foulds distance between networks](soft-robinson-foulds-distance-between-networks/README.md)

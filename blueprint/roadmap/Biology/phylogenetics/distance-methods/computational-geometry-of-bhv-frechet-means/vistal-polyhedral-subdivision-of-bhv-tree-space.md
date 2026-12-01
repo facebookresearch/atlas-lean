@@ -5,17 +5,13 @@ Let $\mathcal{T}_n$ be the BHV space of metric phylogenetic trees with $n$ leave
 **Geodesic structure.** For trees $X$ and $T$ with no common splits, the geodesic is described by a support $(\mathcal{A},\mathcal{B}) = ((A_1,\dots,A_k),(B_1,\dots,B_k))$, a partition of the splits of $X$ into $A_1,\dots,A_k$ and of $T$ into $B_1,\dots,B_k$ such that each $A_i \cup B_{j}$ for $i > j$ is compatible (condition (P1)), satisfying the ratio-ordering and minimality conditions (P2)–(P3):
 
 $$
-
 \frac{\|A_1\|}{\|B_1\|} \le \frac{\|A_2\|}{\|B_2\|} \le \cdots \le \frac{\|A_k\|}{\|B_k\|},
-
 $$
 
 with $\|A\|$ the Euclidean norm of the edge lengths of $A$. The geodesic $\gamma(\lambda)$, $0 \le \lambda \le 1$, then has legs
 
 $$
-
 \Gamma^i = \Big\{ \gamma(\lambda) : \frac{\|A_i\|}{\|B_i\|} \le \frac{\lambda}{1-\lambda} < \frac{\|A_{i+1}\|}{\|B_{i+1}\|} \Big\}, \qquad i = 0,\dots,k,
-
 $$
 
 and length $d(X,T) = \big\| (\|A_1\|+\|B_1\|,\dots,\|A_k\|+\|B_k\|) \big\|$.
