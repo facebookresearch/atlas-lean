@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.NumberTheory.ModularForms.FrickeNewSubspace
+public import MathlibExt.NumberTheory.ModularForms.PeterssonSlashMove
 
 /-!
 # Moving the representatives of `U_p` across the Petersson pairing on `S₂(Γ₀(N))`
