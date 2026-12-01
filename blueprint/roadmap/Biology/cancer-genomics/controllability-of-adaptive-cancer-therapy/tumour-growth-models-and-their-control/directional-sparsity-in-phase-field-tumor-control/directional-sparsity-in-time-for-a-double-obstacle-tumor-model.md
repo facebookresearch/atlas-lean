@@ -20,7 +20,18 @@ with $b_1, b_2 \ge 0$, $b_0 > 0$, and sparsity weight $\kappa > 0$.
 - the targets satisfy $\widehat\varphi_\Omega \in L^2(\Omega)$ and $\widehat\varphi_Q \in L^2(Q)$;
 - the initial data satisfy $\mu_0, \sigma_0 \in H^1(\Omega) \cap L^\infty(\Omega)$, $\varphi_0 \in W_0 = \{v \in H^2(\Omega) : \partial_n v = 0 \text{ on } \partial\Omega\}$, and $-1 < \min_{\overline\Omega}\varphi_0 \le \max_{\overline\Omega}\varphi_0 < 1$.
 
-**Theorem (directional sparsity in time).** Assume the hypotheses above and $\underline u_i < 0 < \hat u_i$ for $i = 1,2$. Let $\bar{\mathbf u} = (\bar u_1, \bar u_2)$ be an optimal control with state $(\bar\mu, \bar\varphi, \bar\xi, \bar\sigma)$, and let $(p, q, r)$ be an adjoint state as in the source's Theorem 5.2, obtained through the deep quench limit (adjoint states need not be unique, the source's Remark 5.3; the conclusion holds for each of them). Then for almost every $t \in (0,T)$:
+**Theorem (directional sparsity in time).** Assume the hypotheses above and $\underline u_i < 0 < \hat u_i$ for $i = 1,2$. Let $\bar{\mathbf u} = (\bar u_1, \bar u_2)$ be an optimal control with state $(\bar\mu, \bar\varphi, \bar\xi, \bar\sigma)$, Let $H = L^2(\Omega)$, $V = H^1(\Omega)$, $X = H^1(0,T;H) \cap L^\infty(0,T;V) \cap L^2(0,T;W_0) \cap L^\infty(Q)$ and $\mathcal Q = \{v \in H^1(0,T;H) \cap L^2(0,T;V) : v(0) = 0\}$, whose dual $\mathcal Q^*$ has the pairing $\langle\cdot,\cdot\rangle_{\mathcal Q}$ extending the inner product of $L^2(Q)$ (the source's (2.1), (2.22), (5.31)). By the source's Theorem 5.2 there are $p, r \in X$, $q \in L^\infty(0,T;H) \cap L^2(0,T;V)$, $\Lambda \in \mathcal Q^*$ and $\bar{\boldsymbol\lambda} \in \partial g(\bar{\mathbf u})$ (obtained through the deep quench limit, $\Lambda$ as the limit of $\gamma F_{1,\log}''(\bar\varphi_\gamma)\,q_\gamma$) that solve the limit adjoint system (5.54)–(5.57)
+
+$$
+\begin{aligned}
+&\langle \Lambda, v\rangle_{\mathcal Q} = -\iint_Q (p + \beta q)\,\partial_t v + b_2\int_\Omega \big(\bar\varphi(T) - \widehat\varphi_\Omega\big)\,v(T) - \iint_Q \nabla q\cdot\nabla v + \chi\iint_Q \nabla r\cdot\nabla v - \iint_Q F_2''(\bar\varphi)\,q\,v - \iint_Q h'(\bar\varphi)\,\bar u_1\,p\,v\\
+&\qquad + \iint_Q P'(\bar\varphi)\big(\bar\sigma + \chi(1 - \bar\varphi) - \bar\mu\big)(p - r)\,v - \chi\iint_Q P(\bar\varphi)(p - r)\,v + b_1\iint_Q (\bar\varphi - \widehat\varphi_Q)\,v \qquad \text{for all } v \in \mathcal Q,\\
+&-\alpha\,\partial_t p - \Delta p - q + P(\bar\varphi)(p - r) = 0, \qquad -\partial_t r - \Delta r - \chi q - P(\bar\varphi)(p - r) = 0 \qquad \text{in } Q,\\
+&\partial_n p = \partial_n r = 0 \ \text{ on } \partial\Omega \times (0,T), \qquad p(T) = r(T) = 0 \ \text{ in } \Omega,
+\end{aligned}
+$$
+
+and the variational inequality $\iint_Q (\mathbf d + b_0\bar{\mathbf u} + \kappa\bar{\boldsymbol\lambda})\cdot(\mathbf v - \bar{\mathbf u}) \ge 0$ for all $\mathbf v \in \mathcal U_{ad}$, with $\mathbf d = (-h(\bar\varphi)\,p,\ r)$ (the source's (5.59)). The second and third equations hold in the variational form of (5.55)–(5.56), equivalently a.e. in $Q$ since $p, r \in L^2(0,T;W_0)$; the first is the weak form of $-\partial_t(p + \beta q) - \Delta q + \chi\Delta r + \Lambda + F_2''(\bar\varphi)q + h'(\bar\varphi)\bar u_1 p - P'(\bar\varphi)(\bar\sigma + \chi(1 - \bar\varphi) - \bar\mu)(p - r) + \chi P(\bar\varphi)(p - r) = b_1(\bar\varphi - \widehat\varphi_Q)$ with $\partial_n q = 0$ and $(p + \beta q)(T) = b_2(\bar\varphi(T) - \widehat\varphi_\Omega)$. Such $(p, q, r, \Lambda, \bar{\boldsymbol\lambda})$ need not be unique (the source's Remark 5.3); the conclusion holds for each of them. Then for almost every $t \in (0,T)$:
 
 $$ \| \bar u_1(\cdot,t) \|_{L^2(\Omega)} = 0 \iff \| h(\bar\varphi(\cdot,t))\, p(\cdot,t) \|_{L^2(\Omega)} \le \kappa, \qquad \| \bar u_2(\cdot,t) \|_{L^2(\Omega)} = 0 \iff \| r(\cdot,t) \|_{L^2(\Omega)} \le \kappa. $$
 

@@ -16,8 +16,23 @@ $$J(z, u) = \int_\Omega\int_0^T a\, I(t,x)\, dt\, dx + \frac{b}{2}\|u\|^2_{L^2},
 
 1. *(Well-posedness.)* For nonnegative parameters, $u \in U_{ad}$ and nonnegative initial data $z^0$ in the domain of the diffusion operator, the system has a unique global strong nonnegative solution $z \in W^{1,2}([0,T]; L^2(\Omega)^4)$ with each component in $L^2(0,T; H^2(\Omega)) \cap L^\infty(0,T; H^1(\Omega)) \cap L^\infty(Q)$, bounded by a constant independent of $u$.
 2. *(Existence of an optimal treatment.)* The control problem admits an optimal pair $(z^*, u^*)$.
-3. *(Sensitivities.)* The control-to-state map $u \mapsto z(u)$ is Gâteaux differentiable at $u^*$; the derivative $Z$ in direction $u$ solves the linearized system $\partial_t Z = \mathcal{M}Z + F(z^*)Z + u\,R(z^*)$, $Z(0) = 0$, where $\mathcal{M}$ is the diagonal diffusion operator, $F(z^*)$ the Jacobian of the reaction terms with respect to $z$, and $R(z^*) = (I^*, -I^*, 0, 0)^{\mathsf T}$ the derivative of the reaction terms with respect to $u$. (The source's Theorem 3 prints $R = (-z_2^*, z_2^*, 0, 0)^{\mathsf T}$; in its model the control enters as $+uI$ in the $S$ equation and $-uI$ in the $I$ equation, so the derivative is $(I^*, -I^*, 0, 0)^{\mathsf T}$, which is also the sign for which its proof of Theorem 5, $bu^* = -R^*p$, yields the printed formula below.)
-4. *(Optimality condition.)* The adjoint system has a unique solution $p = (p_1, \dots, p_4)$, and the optimal treatment is
+3. *(Sensitivities.)* The control-to-state map $u \mapsto z(u)$ is Gâteaux differentiable at $u^*$; the derivative $Z$ in direction $u$ solves the linearized system $\partial_t Z = \mathcal{M}Z + F(z^*,u^*)Z + u\,R(z^*)$, $Z(0) = 0$, where $\mathcal{M} = \mathrm{diag}(d_S\Delta, d_I\Delta, d_C\Delta, d_A\Delta)$ is the diffusion operator with homogeneous Neumann conditions, $F(z^*,u^*)$ the Jacobian of the reaction terms with respect to $z$ at $(z^*,u^*)$ (displayed in item 4), and $R(z^*) = (I^*, -I^*, 0, 0)^{\mathsf T}$ the derivative of the reaction terms with respect to $u$. (The source's Theorem 3 prints $R = (-z_2^*, z_2^*, 0, 0)^{\mathsf T}$; in its model the control enters as $+uI$ in the $S$ equation and $-uI$ in the $I$ equation, so the derivative is $(I^*, -I^*, 0, 0)^{\mathsf T}$, which is also the sign for which its proof of Theorem 5, $bu^* = -R^*p$, yields the printed formula below.)
+4. *(Optimality condition.)* With $\Phi^* = I^* + \eta_C C^* + \eta_A A^*$, the Jacobian of item 3 is
+
+$$F(z^*,u^*) = \begin{pmatrix} -\beta\Phi^* - \mu & -\beta S^* + u^* & -\beta\eta_C S^* & -\beta\eta_A S^* \\ \beta\Phi^* & \beta S^* - \xi_3 - u^* & \beta\eta_C S^* + \omega & \beta\eta_A S^* + \gamma \\ 0 & \phi & -\xi_2 & 0 \\ 0 & \rho & 0 & -\xi_1 \end{pmatrix},$$
+
+and the adjoint system $-\partial_t p - \mathcal{M}p - F(z^*,u^*)^{\mathsf T}p = (0, a, 0, 0)^{\mathsf T}$ in $Q$ (the source's (6.1), where $D^*D\psi = (0, a, 0, 0)^{\mathsf T}$), that is,
+
+$$
+\begin{aligned}
+-\partial_t p_1 &= d_S\Delta p_1 + \beta\Phi^*(p_2 - p_1) - \mu\,p_1,\\
+-\partial_t p_2 &= d_I\Delta p_2 + (\beta S^* - u^*)(p_2 - p_1) - \xi_3\,p_2 + \phi\,p_3 + \rho\,p_4 + a,\\
+-\partial_t p_3 &= d_C\Delta p_3 + \beta\eta_C S^*(p_2 - p_1) + \omega\,p_2 - \xi_2\,p_3,\\
+-\partial_t p_4 &= d_A\Delta p_4 + \beta\eta_A S^*(p_2 - p_1) + \gamma\,p_2 - \xi_1\,p_4,
+\end{aligned}
+$$
+
+with $\partial_\nu p_i = 0$ on $[0,T]\times\partial\Omega$ and $p(T,\cdot) = 0$, has a unique solution $p = (p_1, \dots, p_4) \in W^{1,2}([0,T]; L^2(\Omega)^4)$ (the source's Lemma 4). (The source's Theorem 3 prints the first two rows of $F$ as $(-\beta\Phi^* - \mu, 0, 0, 0)$ and $(\beta\Phi^*, -\xi_3, \omega, \gamma)$, dropping the derivatives of $\beta\Phi S$ in $I$, $C$, $A$ and of $\pm uI$ in $I$; the display is the full Jacobian, for which $Z$ of item 3 is the derivative of $u \mapsto z(u)$. The duality step of the source's proof of Theorem 5, $\int_0^T \langle D^*D\psi, Z\rangle\,dt = \int_0^T \langle R^{\mathsf T}p, v - u^*\rangle\,dt$, needs only that the adjoint uses the transpose of the same $F$ as the linearized system, so the formula below is unaffected.) The optimal treatment is
 
 $$u^* = \min\Big(1,\ \max\Big(0,\ \frac{I^*(p_2 - p_1)}{b}\Big)\Big).$$
 
