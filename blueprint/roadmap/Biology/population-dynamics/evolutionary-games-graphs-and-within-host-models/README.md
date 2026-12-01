@@ -21,3 +21,4 @@ Stochastic and game-theoretic models of evolution and of populations inside host
 - [Evolutionary dynamics and games](evolutionary-dynamics-and-games/README.md)
 - [Ecological, stochastic and evolutionary population models](ecological-stochastic-and-evolutionary-models/README.md)
 - [Evolutionary dynamics](evolutionary-dynamics/README.md)
+- [Stochastic, structured and harvested populations](stochastic-structured-and-harvested-populations/README.md)
