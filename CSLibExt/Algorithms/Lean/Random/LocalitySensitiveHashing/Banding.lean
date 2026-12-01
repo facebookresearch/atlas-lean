@@ -53,8 +53,12 @@ similarity.
 * Sariel Har-Peled, Piotr Indyk and Rajeev Motwani, *Approximate Nearest Neighbor: Towards
   Removing the Curse of Dimensionality*, Theory of Computing 8(14) (2012), 321–350, §3.2: the
   concatenated family `G` and the `L` functions `g₁, …, g_L` drawn independently from it
-  (p. 337), and the bounds `p₂ ^ k`, `p₁ ^ k` and `1 - (1 - p₁ ^ k) ^ L` in the proof of
-  Theorem 3.4 (p. 338). <https://theoryofcomputing.org/articles/v008a014/>
+  (p. 337), and the bounds `p₂ ^ k`, `p₁ ^ k` and the bound `1 - (1 - p₁ n ^ (-ρ)) ^ L`
+  derived from them in the proof of Theorem 3.4 (p. 338).
+  <https://theoryofcomputing.org/articles/v008a014/>
+* J. Leskovec, A. Rajaraman and J. D. Ullman, *Mining of Massive Datasets*, 2nd ed.,
+  Cambridge University Press, 2014, §§3.4.1–3.4.2 (banding, candidate pairs,
+  `1 - (1 - s ^ r) ^ b`) and §3.6.3 (the AND-construction).
 -/
 
 @[expose] public section
@@ -103,8 +107,8 @@ theorem measure_andHash_collision [MeasurableSpace Ω] (μ : Measure Ω) [SigmaF
 /-- **The AND-construction is locality-sensitive.** If `h` is `(d₁, d₂, p₁, p₂)`-sensitive for
 the probability measure `μ` and `0 ≤ p₁`, then the concatenation `andHash h r` of `r` hashes
 drawn independently, under the product measure, is `(d₁, d₂, p₁ ^ r, p₂ ^ r)`-sensitive, for
-every `r`. The hypothesis `0 ≤ p₁` is needed: every family is sensitive with `p₁ = -1`, while
-`(-1) ^ 2 = 1`. -/
+every `r`. The hypothesis `0 ≤ p₁` is needed: every `(d₁, d₂, p₁, p₂)`-sensitive family is
+also `(d₁, d₂, -1, p₂)`-sensitive, while `(-1) ^ 2 = 1`. -/
 theorem isLocalitySensitive_andHash [MeasurableSpace Ω] [Finite Y] {d : X → X → ℝ}
     {μ : Measure Ω} [IsProbabilityMeasure μ] {h : Ω → X → Y} {d₁ d₂ p₁ p₂ : ℝ}
     (hs : IsLocalitySensitive d μ h d₁ d₂ p₁ p₂) (hp₁ : 0 ≤ p₁) (r : ℕ) :
@@ -326,12 +330,6 @@ theorem toReal_measure_bandCandidate [MeasurableSpace Ω] (μ : Measure Ω) [IsP
     Fintype.card_fin]
   rfl
 
-private theorem toReal_measure_le_one [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (A : Set Ω) : (μ A).toReal ≤ 1 := by
-  have hle : μ A ≤ 1 := prob_le_one
-  have h := ENNReal.toReal_mono ENNReal.one_ne_top hle
-  rwa [ENNReal.toReal_one] at h
-
 /-- **The banding probability is monotone on `[0, 1]`**, for every number of bands `b` and rows
 `r`. Outside `[0, 1]` it need not be: for `b = 1` and `r = 2` it is `s ^ 2`. -/
 theorem bandingProb_monotoneOn (b r : ℕ) : MonotoneOn (bandingProb b r) (Set.Icc 0 1) := by
@@ -366,8 +364,9 @@ theorem bandingProb_strictMonoOn {b r : ℕ} (hb : b ≠ 0) (hr : r ≠ 0) :
 /-- **Near pairs become candidates.** Let `h` be `(d₁, d₂, p₁, p₂)`-sensitive for the
 probability measure `μ`, with `0 ≤ p₁`. Under `b` bands of `r` rows with seeds drawn
 independently, every pair at distance at most `d₁` becomes a candidate with probability at least
-`1 - (1 - p₁ ^ r) ^ b`. The hypothesis `0 ≤ p₁` is needed: every family is sensitive with
-`p₁ = -1`, for which the bound is `1` when `b = 1` and `r = 2`. -/
+`1 - (1 - p₁ ^ r) ^ b`. The hypothesis `0 ≤ p₁` is needed: every `(d₁, d₂, p₁, p₂)`-sensitive
+family is also `(d₁, d₂, -1, p₂)`-sensitive, for which the bound is `1` when `b = 1` and
+`r = 2`. -/
 theorem bandCandidate_near [MeasurableSpace Ω] [Finite Y] {d : X → X → ℝ} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {h : Ω → X → Y} {d₁ d₂ p₁ p₂ : ℝ}
     (hs : IsLocalitySensitive d μ h d₁ d₂ p₁ p₂) (hp₁ : 0 ≤ p₁) (b r : ℕ) {x y : X}
@@ -378,15 +377,16 @@ theorem bandCandidate_near [MeasurableSpace Ω] [Finite Y] {d : X → X → ℝ}
   obtain ⟨-, hmeas, hlo, -⟩ := hs
   have hle : p₁ ≤ (μ {ω | h ω x = h ω y}).toReal := hlo x y hxy
   have hs1 : (μ {ω | h ω x = h ω y}).toReal ≤ 1 :=
-    toReal_measure_le_one μ {ω | h ω x = h ω y}
+    measureReal_le_one
   rw [toReal_measure_bandCandidate μ (hmeas x y) b r]
   exact bandingProb_monotoneOn b r ⟨hp₁, hle.trans hs1⟩ ⟨ENNReal.toReal_nonneg, hs1⟩ hle
 
 /-- **Far pairs rarely become candidates.** Let `h` be `(d₁, d₂, p₁, p₂)`-sensitive for the
 probability measure `μ`, with `p₂ ≤ 1`. Under `b` bands of `r` rows with seeds drawn
 independently, every pair at distance at least `d₂` becomes a candidate with probability at most
-`1 - (1 - p₂ ^ r) ^ b`. The hypothesis `p₂ ≤ 1` is needed: every family is sensitive with
-`p₂ = 2`, for which the bound is `0` when `b = 2` and `r = 1`. -/
+`1 - (1 - p₂ ^ r) ^ b`. The hypothesis `p₂ ≤ 1` is needed: every `(d₁, d₂, p₁, p₂)`-sensitive
+family is also `(d₁, d₂, p₁, 2)`-sensitive, for which the bound is `0` when `b = 2` and
+`r = 1`. -/
 theorem bandCandidate_far [MeasurableSpace Ω] [Finite Y] {d : X → X → ℝ} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {h : Ω → X → Y} {d₁ d₂ p₁ p₂ : ℝ}
     (hs : IsLocalitySensitive d μ h d₁ d₂ p₁ p₂) (hp₂ : p₂ ≤ 1) (b r : ℕ) {x y : X}
@@ -397,7 +397,7 @@ theorem bandCandidate_far [MeasurableSpace Ω] [Finite Y] {d : X → X → ℝ} 
   obtain ⟨-, hmeas, -, hhi⟩ := hs
   have hle : (μ {ω | h ω x = h ω y}).toReal ≤ p₂ := hhi x y hxy
   have hs1 : (μ {ω | h ω x = h ω y}).toReal ≤ 1 :=
-    toReal_measure_le_one μ {ω | h ω x = h ω y}
+    measureReal_le_one
   rw [toReal_measure_bandCandidate μ (hmeas x y) b r]
   exact bandingProb_monotoneOn b r ⟨ENNReal.toReal_nonneg, hs1⟩
     ⟨ENNReal.toReal_nonneg.trans hle, hp₂⟩ hle
@@ -406,7 +406,9 @@ theorem bandCandidate_far [MeasurableSpace Ω] [Finite Y] {d : X → X → ℝ} 
 band `i : Fin b` and row `j : Fin r`, independently and uniformly, and hash a set by the minimum
 of its permuted image, in `WithTop U`. Two sets `A` and `B` with nonempty union become a
 candidate pair with probability `1 - (1 - J ^ r) ^ b`, where `J = |A ∩ B| / |A ∪ B|` is their
-Jaccard similarity. The permutations carry the discrete measurable structure. -/
+Jaccard similarity. The permutations carry the discrete measurable structure. This is the
+banding of §3.4.1–3.4.2 of Leskovec, Rajaraman and Ullman, *Mining of Massive Datasets*,
+2nd ed., 2014. -/
 theorem toReal_measure_bandCandidate_minHash {U : Type*} [Finite U] [LinearOrder U] (b r : ℕ)
     (A B : Finset U) (hAB : (A ∪ B).Nonempty) :
     letI : MeasurableSpace (Equiv.Perm U) := ⊤
