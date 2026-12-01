@@ -749,14 +749,14 @@ public theorem oozToBZ_two : oozToBZ [2] = Finsupp.single [2] 1 := by
 
 end
 
-private lemma binomial_cons_triangular (lo b : ℕ) (w : List ℕ) (f g : List ℕ →₀ ℚ)
-    (hlo : 1 ≤ lo) (hb : lo ≤ b) (hdiag : f w = 1)
-    (hsupp : ∀ v, f v ≠ 0 → (∀ a ∈ v, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum))
+private lemma binomial_cons_triangular (minEntry lo b : ℕ) (w : List ℕ)
+    (f g : List ℕ →₀ ℚ) (hlo : minEntry ≤ lo) (hb : lo ≤ b) (hdiag : f w = 1)
+    (hsupp : ∀ v, f v ≠ 0 → (∀ a ∈ v, minEntry ≤ a) ∧ (v = w ∨ v.sum < w.sum))
     (hcoeff : ∀ v, g v = match v with
       | [] => 0
       | n :: v => if n ∈ Finset.Icc lo b then (((b - lo).choose (n - lo) : ℕ) : ℚ) • f v else 0) :
     g (b :: w) = 1 ∧ ∀ v, g v ≠ 0 →
-      ((∀ a ∈ v, 1 ≤ a) ∧ ∀ a ∈ v.head?, lo ≤ a) ∧
+      ((∀ a ∈ v, minEntry ≤ a) ∧ ∀ a ∈ v.head?, lo ≤ a) ∧
         (v = b :: w ∨ v.sum < (b :: w).sum) := by
   refine ⟨?_, ?_⟩
   · simp only [hcoeff, ite_eq_left (Finset.mem_Icc.mpr ⟨hb, le_rfl⟩), Nat.choose_self,
@@ -781,21 +781,32 @@ private lemma binomial_cons_triangular (lo b : ℕ) (w : List ℕ) (f g : List �
           · exact Or.inr (by simpa using Nat.add_lt_add_right hlt w.sum)
         · exact Or.inr (by simpa using Nat.add_lt_add_of_le_of_lt hnb hlt)
 
-private lemma oozToBZTail_triangular (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) :
-    oozToBZTail w w = 1 ∧ ∀ v, oozToBZTail w v ≠ 0 →
-      (∀ a ∈ v, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum) := by
+private lemma binomial_tail_triangular (lo : ℕ) (T : List ℕ → List ℕ →₀ ℚ)
+    (hnil : T [] = Finsupp.single [] 1)
+    (hcons : ∀ b w v, T (b :: w) v = match v with
+      | [] => 0
+      | n :: v => if n ∈ Finset.Icc lo b then (((b - lo).choose (n - lo) : ℕ) : ℚ) • T w v else 0)
+    (w : List ℕ) (hw : ∀ a ∈ w, lo ≤ a) :
+    T w w = 1 ∧ ∀ v, T w v ≠ 0 →
+      (∀ a ∈ v, lo ≤ a) ∧ (v = w ∨ v.sum < w.sum) := by
   induction w with
   | nil =>
-    refine ⟨by simp [oozToBZTail_apply], fun v hv => ?_⟩
-    cases v with
-    | nil => simp
-    | cons n v => exact (hv (oozToBZTail_apply [] (n :: v))).elim
+    refine ⟨by simp [hnil], fun v hv => ?_⟩
+    have : v = [] := by simpa [hnil, Finsupp.single_apply, Ne.symm] using hv
+    subst v
+    simp
   | cons b w ih =>
     have hb := hw b (by simp)
     obtain ⟨hdiag, hsupp⟩ := ih (fun a ha => hw a (List.mem_cons_of_mem b ha))
-    obtain ⟨hd, hs⟩ := binomial_cons_triangular 1 b w (oozToBZTail w) (oozToBZTail (b :: w))
-      le_rfl hb hdiag hsupp (fun v => by cases v <;> exact oozToBZTail_apply (b :: w) _)
+    obtain ⟨hd, hs⟩ := binomial_cons_triangular lo lo b w (T w) (T (b :: w))
+      le_rfl hb hdiag hsupp (hcons b w)
     exact ⟨hd, fun v hv => ⟨(hs v hv).1.1, (hs v hv).2⟩⟩
+
+private lemma oozToBZTail_triangular (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) :
+    oozToBZTail w w = 1 ∧ ∀ v, oozToBZTail w v ≠ 0 →
+      (∀ a ∈ v, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum) :=
+  binomial_tail_triangular 1 oozToBZTail rfl
+    (fun b w v => by cases v <;> exact oozToBZTail_apply (b :: w) _) w hw
 
 private lemma oozToBZ_triangular (w : List ℕ)
     (hw : (∀ a ∈ w, 1 ≤ a) ∧ ∀ a ∈ w.head?, 2 ≤ a) :
@@ -811,7 +822,7 @@ private lemma oozToBZ_triangular (w : List ℕ)
     have hb := hw.2 b (by simp)
     obtain ⟨hdiag, hsupp⟩ := oozToBZTail_triangular w
       (fun a ha => hw.1 a (List.mem_cons_of_mem b ha))
-    exact binomial_cons_triangular 2 b w (oozToBZTail w) (oozToBZ (b :: w))
+    exact binomial_cons_triangular 1 2 b w (oozToBZTail w) (oozToBZ (b :: w))
       (by decide) hb hdiag hsupp (oozToBZ_cons_apply b w)
 
 /-- **The map $U$ is a bijection on combinations of admissible indices.** Call an index
@@ -1365,75 +1376,6 @@ end BlockCoefficients
 
 section ChangeOfBasis
 
-open Finset
-
-private lemma prefix_sum_apply (s : Finset ℕ) (c : ℕ → ℚ) (f : List ℕ →₀ ℚ) (v : List ℕ) :
-    (∑ i ∈ s, c i • f.mapDomain (List.cons i)) v =
-      match v with
-      | [] => 0
-      | n :: t => if n ∈ s then c n * f t else 0 := by
-  change (Finsupp.lapply v : (List ℕ →₀ ℚ) →ₗ[ℚ] ℚ) _ = _
-  simp only [map_sum, Finsupp.lapply_apply, Finsupp.smul_apply, smul_eq_mul]
-  cases v with
-  | nil =>
-      apply Finset.sum_eq_zero
-      intro i _
-      rw [Finsupp.mapDomain_of_notMem_range _ _ (by simp [Set.mem_range]), mul_zero]
-  | cons n t =>
-      change _ = if n ∈ s then c n * f t else 0
-      have hoff (i : ℕ) (hi : i ≠ n) : f.mapDomain (List.cons i) (n :: t) = 0 := by
-        apply Finsupp.mapDomain_of_notMem_range
-        rintro ⟨u, hu⟩
-        exact hi (List.cons.inj hu).1
-      by_cases hn : n ∈ s
-      · rw [ite_eq_left hn, Finset.sum_eq_single_of_mem n hn]
-        · rw [Finsupp.mapDomain_apply_of_injective List.cons_injective]
-        · intro i _ hi
-          rw [hoff i hi, mul_zero]
-      · rw [ite_eq_right hn]
-        exact Finset.sum_eq_zero fun i hi => by rw [hoff i (ne_of_mem_of_not_mem hi hn), mul_zero]
-
-private lemma prefix_sum_triangular (s : Finset ℕ) (c : ℕ → ℚ) (f : List ℕ →₀ ℚ)
-    (b : ℕ) (w : List ℕ) (hb : b ∈ s) (hs : ∀ n ∈ s, n ≤ b) (hc : c b = 1)
-    (hd : f w = 1) (hw : ∀ t, f t ≠ 0 → t = w ∨ t.sum < w.sum) :
-    let g := ∑ i ∈ s, c i • f.mapDomain (List.cons i)
-    g (b :: w) = 1 ∧ ∀ v, g v ≠ 0 →
-      ∃ n ∈ s, ∃ t, v = n :: t ∧ (v = b :: w ∨ v.sum < (b :: w).sum) := by
-  refine ⟨by simp [prefix_sum_apply, hb, hc, hd], ?_⟩
-  intro v hv
-  rw [prefix_sum_apply] at hv
-  cases v with
-  | nil => exact (hv rfl).elim
-  | cons n t =>
-      change (if n ∈ s then c n * f t else 0) ≠ 0 at hv
-      by_cases hn : n ∈ s
-      · rw [ite_eq_left hn] at hv
-        refine ⟨n, hn, t, rfl, ?_⟩
-        have hnt := hs n hn
-        obtain htw | hlt := hw t (right_ne_zero_of_mul hv)
-        · subst t
-          obtain hlt | rfl := lt_or_eq_of_le hnt
-          · exact Or.inr (by simpa only [List.sum_cons] using Nat.add_lt_add_right hlt w.sum)
-          · exact Or.inl rfl
-        · exact Or.inr (by simpa only [List.sum_cons] using Nat.add_lt_add_of_le_of_lt hnt hlt)
-      · exact (hv (ite_eq_right hn)).elim
-
-private lemma oozToSZTail_triangular (w : List ℕ) :
-    oozToSZTail w w = 1 ∧ ∀ v, oozToSZTail w v ≠ 0 → v = w ∨ v.sum < w.sum := by
-  induction w with
-  | nil =>
-      refine ⟨by simp [oozToSZTail], fun v hv => Or.inl ?_⟩
-      by_contra h
-      exact hv (by rw [oozToSZTail, Finsupp.single_eq_of_ne h])
-  | cons b w ih =>
-      rw [oozToSZTail]
-      obtain ⟨hd, hs⟩ := prefix_sum_triangular (range (b + 1)) (fun n => (b.choose n : ℚ))
-        (oozToSZTail w) b w (by simp) (fun _ hn => Nat.le_of_lt_succ (mem_range.mp hn))
-        (by simp) ih.1 ih.2
-      refine ⟨hd, fun v hv => ?_⟩
-      obtain ⟨_, _, _, _, h⟩ := hs v hv
-      exact h
-
 private lemma oozToSZ_triangular (w : List ℕ) (hw : ∀ a ∈ w.head?, 1 ≤ a) :
     oozToSZ w w = 1 ∧ ∀ v, oozToSZ w v ≠ 0 →
       (∀ a ∈ v.head?, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum) := by
@@ -1447,14 +1389,13 @@ private lemma oozToSZ_triangular (w : List ℕ) (hw : ∀ a ∈ w.head?, 1 ≤ a
       simp
   | cons b w =>
       have hb : 1 ≤ b := hw b (by simp)
-      rw [oozToSZ]
-      obtain ⟨hd, hs⟩ := prefix_sum_triangular (Icc 1 b)
-        (fun n => ((b - 1).choose (n - 1) : ℚ)) (oozToSZTail w) b w
-        (mem_Icc.mpr ⟨hb, le_rfl⟩) (fun _ hn => (mem_Icc.mp hn).2) (by simp)
-        (oozToSZTail_triangular w).1 (oozToSZTail_triangular w).2
-      refine ⟨hd, fun v hv => ?_⟩
-      obtain ⟨n, hn, t, rfl, h⟩ := hs v hv
-      exact ⟨by simpa using (mem_Icc.mp hn).1, h⟩
+      have htail := binomial_tail_triangular 0 oozToSZTail rfl
+        (fun b w v => by
+          simpa only [oozToSZTail, Nat.range_succ_eq_Icc_zero, Nat.sub_zero] using
+            binomial_cons_apply 0 b (oozToSZTail w) v) w (fun a _ => Nat.zero_le a)
+      obtain ⟨hd, hs⟩ := binomial_cons_triangular 0 1 b w (oozToSZTail w) (oozToSZ (b :: w))
+        (Nat.zero_le 1) hb htail.1 htail.2 (binomial_cons_apply 1 b (oozToSZTail w))
+      exact ⟨hd, fun v hv => ⟨(hs v hv).1.2, (hs v hv).2⟩⟩
 
 /-- **The map $V$ is a bijection on combinations of SZ-admissible indices.** Call an index
 $(k_1, \dots, k_r)$ of natural numbers SZ-admissible if it is empty or $k_1 \ge 1$ (the entries
