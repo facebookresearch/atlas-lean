@@ -23,3 +23,4 @@ See [single-input single-output linear systems](../../../Analysis/control-theory
 
 - [The integral-feedback loop as a linear system and its equilibrium](the-integral-feedback-loop-as-a-linear-system-and-its-equilibrium.md)
 - [Exponential perfect adaptation of the integral-feedback loop](exponential-perfect-adaptation-of-the-integral-feedback-loop.md)
+- [Antithetic integral control](antithetic-integral-control/README.md)

@@ -182,6 +182,28 @@ jobs:
           sparse-checkout: /scripts/ci_scope.py
           sparse-checkout-cone-mode: false
 
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
+
       - name: Decide
         id: decide
         if: github.event_name == 'pull_request'
@@ -211,6 +233,28 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
 
       # A cold build of the libraries and their dependencies peaks at about
       # 40 GB on this disk. Deleting unused SDKs takes one to three minutes, so
