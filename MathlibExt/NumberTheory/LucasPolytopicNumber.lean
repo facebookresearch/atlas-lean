@@ -43,9 +43,9 @@ def lucasBracketAux (s t : ℝ) : ℕ → ℝ
   | 1 => 1
   | n + 2 => s * lucasBracketAux s t (n + 1) + t * lucasBracketAux s t n
 
-/-- **Initial values and recurrence of the Lucas brackets.** For arbitrary real parameters
-$s,t$, the first two brackets are $0,1$ and each subsequent bracket is
-$s$ times the previous one plus $t$ times the one before that. -/
+/-- **Initial values and recurrence of the auxiliary Lucas brackets.** For arbitrary real
+parameters $s$ and $t$, the sequence starts at $0,1$ and each next term is $s$ times the
+preceding term plus $t$ times the term before it. -/
 theorem lucasBracketAux_recurrence (s t : ℝ) :
     lucasBracketAux s t 0 = 0 ∧ lucasBracketAux s t 1 = 1 ∧
       ∀ n : ℕ, lucasBracketAux s t (n + 2) =
@@ -76,9 +76,9 @@ number $n$. -/
 def lucasBracket (P : LucasParameters) : ℕ → ℝ
   | n => lucasBracketAux P.s P.t n
 
-/-- **Initial values of the nondegenerate Lucas brackets.** For nondegenerate parameters $(s,t)$,
-$\{0\}_{s,t}=0$ and $\{1\}_{s,t}=1$. -/
-theorem lucasBracket_initial (P : LucasParameters) :
+/-- **Initial Lucas brackets.** For nondegenerate Lucas parameters, the brackets at indices
+$0$ and $1$ are $0$ and $1$, respectively. -/
+theorem lucasBracket_zero_one (P : LucasParameters) :
     lucasBracket P 0 = 0 ∧ lucasBracket P 1 = 1 :=
   ⟨(lucasBracketAux_recurrence P.s P.t).1, (lucasBracketAux_recurrence P.s P.t).2.1⟩
 
@@ -119,6 +119,13 @@ when $k \le n$, and $\binom{n}{k}_{s,t} = 0$ when $k > n$. -/
 noncomputable def lucasnomial (P : LucasParameters) (n k : ℕ) : ℝ :=
   if k ≤ n then lucasFactorial P n / (lucasFactorial P k * lucasFactorial P (n - k)) else 0
 
+/-- **Lucasnomial quotient in range.** For nondegenerate Lucas parameters and $k\le n$, the
+Lucasnomial coefficient is the $n$-th Lucas factorial divided by the product of the $k$-th
+and $(n-k)$-th Lucas factorials. -/
+theorem lucasnomial_of_le (P : LucasParameters) {n k : ℕ} (h : k ≤ n) :
+    lucasnomial P n k = lucasFactorial P n / (lucasFactorial P k * lucasFactorial P (n - k)) :=
+  ite_eq_left h
+
 @[simp]
 theorem lucasnomial_eq_zero_of_lt (P : LucasParameters) {n k : ℕ} (h : n < k) :
     lucasnomial P n k = 0 := by
@@ -134,7 +141,7 @@ theorem lucasnomial_add_two_two (P : LucasParameters) (n : ℕ) :
     simpa only [zero_add, h₁, h₀, mul_one, mul_zero, add_zero] using hrec 0
   have hfac : lucasFactorial P 2 = P.s := by
     rw [lucasFactorial_succ P 1, lucasFactorial_succ P 0]
-    simp only [lucasFactorial_zero, zero_add, (lucasBracket_initial P).2, htwo, one_mul]
+    simp only [lucasFactorial_zero, zero_add, (lucasBracket_zero_one P).2, htwo, one_mul]
   rw [lucasnomial, ite_eq_left (show 2 ≤ n + 2 by omega), Nat.add_sub_cancel, hfac,
     lucasFactorial_succ P (n + 1), lucasFactorial_succ P n]
   field_simp [P.s_ne_zero, lucasFactorial_ne_zero]

@@ -41,7 +41,7 @@ example :
           lucasBracket fibonacciParameters (1 + 1) ^ 3 := by
   have hs : fibonacciParameters.s = 1 := rfl
   have ht : fibonacciParameters.t = 1 := rfl
-  obtain ⟨h₀, h₁⟩ := lucasBracket_initial fibonacciParameters
+  obtain ⟨h₀, h₁⟩ := lucasBracket_zero_one fibonacciParameters
   have h₂ : lucasBracket fibonacciParameters (1 + 1) = 1 := by
     simpa only [zero_add, hs, ht, h₀, h₁, one_mul, add_zero] using
       bracket_succ_succ fibonacciParameters 0
@@ -89,7 +89,7 @@ example :
         twoParameters.s * lucasBracket twoParameters 2 ^ 3 = 32 := by
   have hs : twoParameters.s = 2 := rfl
   have ht : twoParameters.t = 2 := rfl
-  obtain ⟨h₀, h₁⟩ := lucasBracket_initial twoParameters
+  obtain ⟨h₀, h₁⟩ := lucasBracket_zero_one twoParameters
   have h₂ : lucasBracket twoParameters 2 = 2 := by
     have h := bracket_succ_succ twoParameters 0
     norm_num [hs, ht, h₀, h₁] at h

@@ -82,7 +82,7 @@ public theorem lucasTriangular_sq_sub_sq (P : LucasParameters) (n : ℕ) :
     cases n with
     | zero =>
       rw [lucasnomial_eq_zero_of_lt P (by decide : 1 < 2)]
-      simp [(lucasBracket_initial P).1]
+      simp [(lucasBracket_zero_one P).1]
     | succ n => exact lucasnomial_add_two_two P n
   rw [lucasnomial_add_two_two, hprev]
   field_simp [P.s_ne_zero]
