@@ -3,10 +3,13 @@
 Consider the [capital–resource economy with directed technical change](capital-resource-economy-with-directed-technical-change.md), with elasticity of substitution $\sigma < 1$.
 
 **Theorem.**
+
 1. In every competitive equilibrium the augmented capital–resource ratio evolves by
-$$
-\dot x = \frac{\sigma f(x)}{f_x(x)}\Big(\beta N f_x(x) - \frac{\dot M}{M}\Big).
-$$
+
+    $$
+    \dot x = \frac{\sigma f(x)}{f_x(x)}\Big(\beta N f_x(x) - \frac{\dot M}{M}\Big).
+    $$
+
 2. In a balanced growth equilibrium the augmented capital–resource ratio $x$ is constant.
 3. In a balanced growth equilibrium technical progress is purely resource-augmenting: $\dot N/N = 0$ and $\dot M/M = r$, and the interest rate $r$ is constant.
 
