@@ -48,10 +48,12 @@ theorem merge_validWithin {input left right : RunSpan}
 
 end RunSpan
 
-/-- For three consecutive positive spans, if the left boundary has smaller
-power, absorbing the right two spans leaves that left boundary power exactly
-unchanged.  This is the right-absorption clause of the finite-width
-`boundaryPowerGeometry` theorem, restated on replay spans. -/
+/-- Right absorption, for an input span of length at most `PY_LIST_MAX` and three positive spans
+`left`, `middle`, `right` inside it (`ValidWithin input`), with `left` adjacent to `middle` and
+`middle` adjacent to `right`: if the left boundary has smaller power than the right boundary, the
+boundary power between `left` and the merged span `middle.merge right` equals the left boundary
+power. This is the right-absorption clause of the finite-width `boundaryPowerGeometry` theorem,
+restated on replay spans. -/
 theorem replayBoundaryPower_absorb_right
     (input left middle right : RunSpan)
     (hinputMax : input.len ≤ PY_LIST_MAX)
@@ -88,8 +90,11 @@ theorem replayBoundaryPower_absorb_right
   have habsorb := hgeometry.2.1 hpower'
   simpa [replayBoundaryPower, RunSpan.merge, s] using habsorb
 
-/-- Symmetrically, if the right boundary has smaller power, absorbing the
-left two spans leaves the right boundary power exactly unchanged. -/
+/-- Left absorption, for an input span of length at most `PY_LIST_MAX` and three positive spans
+`left`, `middle`, `right` inside it (`ValidWithin input`), with `left` adjacent to `middle` and
+`middle` adjacent to `right`: if the right boundary has smaller power than the left boundary, the
+boundary power between the merged span `left.merge middle` and `right` equals the right boundary
+power. -/
 theorem replayBoundaryPower_absorb_left
     (input left middle right : RunSpan)
     (hinputMax : input.len ≤ PY_LIST_MAX)
@@ -279,8 +284,9 @@ theorem canonicalTopPairRoot_valid (input : RunSpan)
         intro entry hentry
         exact hvalid entry (by simp [hentry])
 
-/-- Canonical completion has exactly the forest's already-incurred internal
-cost plus Algorithm 2's repeated-top-pair completion cost. -/
+/-- If every root of the forest `first :: rest` is valid (its tree's leaf lengths total its span
+length, `SpannedMergeTree.Valid`), canonical completion has exactly the forest's already-incurred
+internal cost plus Algorithm 2's repeated-top-pair completion cost. -/
 theorem canonicalTopPairRoot_mergeCost
     (input : RunSpan) (first : SpannedMergeTree)
     (rest : List SpannedMergeTree)
@@ -312,7 +318,9 @@ theorem canonicalTopPairRoot_mergeCost
           simp [openForestLengths, forestMergeCost, topPairCompletionCost]
           omega
 
-/-- Plan-level exact cost identity for canonical top-pair completion. -/
+/-- Plan-level exact cost identity for canonical top-pair completion: if every root of the forest is
+valid (its tree's leaf lengths total its span length, `SpannedMergeTree.Valid`), the completed
+plan's merge cost is the forest's merge cost plus the repeated-top-pair completion cost. -/
 theorem canonicalTopPairCompletion_mergeCost
     (input : RunSpan) (forest : List SpannedMergeTree)
     (hvalid : ∀ entry ∈ forest, entry.Valid) :
@@ -395,8 +403,9 @@ private theorem inputWord_toNat_of_max {input : RunSpan}
   norm_num at hmax ⊢
   omega
 
-/-- Adjacent positive in-bounds aggregate spans supply the exact finite-width
-domain required at a newly created completion node. -/
+/-- For an input span of length at most `PY_LIST_MAX`, two positive spans inside it
+(`ValidWithin input`) with `left` adjacent to `right` supply the exact finite-width domain
+`ValidPowerloopInput` required at a newly created completion node. -/
 theorem replayBoundaryPower_valid_input
     (input left right : RunSpan)
     (hinputMax : input.len ≤ PY_LIST_MAX)
@@ -576,8 +585,11 @@ private theorem canonicalTopPairRoot_of_open_certificate
               · simp [rightRoot, canonicalTopPairRoot, SpannedMergeTree.merge,
                   MergeTree.rootPower, haggregatePower]
 
-/-- Canonical repeated-top-pair completion of a certified scan forest is a
-complete source-faithful min-Cartesian PowerSort plan. -/
+/-- For a forest with a `PowerOpenForestCertificate` starting at `input.base` (input length at most
+`PY_LIST_MAX`, positive root spans consecutively covering the input from `input.base` to its end,
+valid power-labelled roots, exact open-boundary powers `powers` (`OpenBoundaryCertificate`) strictly
+increasing), canonical repeated-top-pair completion is a complete PowerSort plan satisfying
+`PowerMergePlanValid` for the input. -/
 theorem PowerOpenForestCertificate.canonicalCompletion_valid
     {input : RunSpan} {forest : List SpannedMergeTree}
     {powers : List Nat}
@@ -632,9 +644,10 @@ theorem PowerOpenForestCertificate.canonicalCompletion_cost
   canonicalTopPairCompletion_mergeCost input forest
     (fun entry hentry => (certificate.treeValid entry hentry).1)
 
-/-- The two facts consumed by the paper-facing cost theorem: canonical
-completion is a valid power-labelled plan and its cost splits exactly into
-the already-incurred forest cost plus repeated-top-pair completion cost. -/
+/-- The two facts consumed by the paper-facing cost theorem, for a forest with a
+`PowerOpenForestCertificate` starting at `input.base`: canonical completion is a valid
+power-labelled plan (`PowerMergePlanValid`) and its cost splits exactly into the already-incurred
+forest cost plus repeated-top-pair completion cost. -/
 theorem PowerOpenForestCertificate.canonicalCompletion_spec
     {input : RunSpan} {forest : List SpannedMergeTree}
     {powers : List Nat}

@@ -35,7 +35,8 @@ structure RunProfile (n : Nat) where
 
 namespace RunProfile
 
-/-- The empty list is the only positive run profile of total length zero. -/
+/-- For a run profile whose prescribed total length is zero (`RunProfile 0`), the run-length
+list is empty: positivity of each run leaves no other profile of total zero. -/
 theorem lengths_eq_nil (profile : RunProfile 0) : profile.lengths = [] := by
   cases hlengths : profile.lengths with
   | nil => rfl
@@ -68,7 +69,10 @@ end RunProfile
 noncomputable def binaryEntropyTerm (p : ℝ) : ℝ :=
   p * Real.logb 2 p⁻¹
 
-/-- Base-two Shannon entropy of a finite real-valued weight list. -/
+/-- The raw base-two sum `∑ p * logb 2 p⁻¹` over a finite real-valued weight list, with the
+zero-endpoint conventions of `binaryEntropyTerm`.  No hypothesis is placed on the weights;
+the sum is the base-two Shannon entropy only when the weights form a probability list
+(nonnegative, summing to one), as the fractions of a positive run profile do. -/
 noncomputable def binaryEntropy (weights : List ℝ) : ℝ :=
   (weights.map binaryEntropyTerm).sum
 
@@ -245,9 +249,11 @@ private theorem weightedDepthTerm_le
 
 /-- The analytic summation step in the PowerSort bound.
 
-If each leaf depth is at most `lg (1 / p) + 2`, then the weighted external path
-length is at most `n * H₂(p) + 2n`.  This statement includes the `n = 0`,
-zero-run case; its depth premise is then vacuous. -/
+Hypotheses: the first components of `leaves` are exactly the run lengths of `profile`
+(`hlengths`), and each leaf `(length, depth)` has `depth ≤ logb 2 (n / length) + 2`
+(`hdepth`).  Then the weighted external path length `∑ length * depth` is at most
+`n * profile.entropy + 2n`.  This statement includes the `n = 0`, zero-run case; its depth
+premise is then vacuous. -/
 theorem weightedPathLength_le_entropy_add_two
     {n : Nat} (profile : RunProfile n) (leaves : List (Nat × Nat))
     (hlengths : leaves.map Prod.fst = profile.lengths)
@@ -314,8 +320,10 @@ theorem weightedPathLength_le_entropy_add_two
             _ = profile.entropy := rfl
         rw [hentropy, hcastLengths]
 
-/-- Tree-level wrapper for the generic entropy summation theorem.  Proving the
-PowerSort theorem is thereby reduced to constructing a matching plan and
+/-- Tree-level wrapper for `weightedPathLength_le_entropy_add_two`: if the plan's run lengths
+equal `profile.lengths` and every leaf `(length, depth)` of the plan has
+`depth ≤ logb 2 (n / length) + 2`, then `plan.mergeCost ≤ n * profile.entropy + 2n`.
+Proving the PowerSort theorem is thereby reduced to constructing a matching plan and
 establishing its per-leaf depth bound. -/
 theorem MergePlan.mergeCost_le_entropy_add_two
     {n : Nat} (plan : MergePlan) (profile : RunProfile n)
@@ -338,7 +346,9 @@ theorem MergePlan.mergeCost_le_entropy_add_two
           weightedPathLength_le_entropy_add_two profile (root.leavesWithDepth 0)
             (by simpa [MergePlan.runLengths] using hlengths) hdepth
 
-/-- Source-order form of the Munro--Wild headline bound, `M ≤ H₂ · n + 2n`. -/
+/-- Source-order form of the Munro--Wild headline bound, `M ≤ H₂ · n + 2n`, for a merge plan
+whose run lengths equal `profile.lengths` and each of whose leaves `(length, depth)` satisfies
+`depth ≤ logb 2 (n / length) + 2`. -/
 theorem MergePlan.mergeCost_le_entropy_mul_add_two
     {n : Nat} (plan : MergePlan) (profile : RunProfile n)
     (hlengths : plan.runLengths = profile.lengths)

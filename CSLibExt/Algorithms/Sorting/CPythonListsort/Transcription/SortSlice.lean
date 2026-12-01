@@ -171,8 +171,10 @@ def memcpy? (count : Nat) (destination : SortSlice κ ν)
   else
     none
 
-/-- A positive or otherwise overlapping same-backing `memcpy` request is
-rejected at the public boundary. -/
+/-- A same-backing `memcpy` request whose two `count`-entry ranges overlap (not
+`MemcpyRangesDisjoint dst src count`) is rejected at the public boundary: `memcpy?` returns
+`none`.  Empty ranges and ranges that only meet at an endpoint are disjoint, so they are not
+rejected by this theorem. -/
 theorem memcpy_sameBacking_overlap_rejected (count : Nat)
     (destination : SortSlice κ ν) (dst src : Int)
     (hoverlap : ¬ MemcpyRangesDisjoint dst src count) :

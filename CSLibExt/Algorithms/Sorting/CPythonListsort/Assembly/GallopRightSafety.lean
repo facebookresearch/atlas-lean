@@ -40,10 +40,12 @@ theorem tempRun_agreesWithSlice_of_eq_some (storage : TempStorage κ ν)
 
 /-- Public source-generic `gallop_right` safety theorem.
 
-The traced evaluator succeeds without fuel exhaustion, returns an index at
-most `n`, emits no pending-stack pushes, records only signed in-bounds and live
-accesses, and erases exactly to the agreeing reviewed `gallopRight?`
-transcription. -/
+Hypotheses: the direct source has `n` readable entries inside its extent (`ValidRange n`), is
+live (`source.Live`: temporary backing not released; trivial for main data), and agrees with
+`slice` from `sliceBase` on `[0, n)`; and `0 < n`, `hint < n`, `n ≤ PY_LIST_MAX`.  No
+comparator law is assumed.  Then the traced evaluator succeeds without fuel exhaustion,
+returns an index at most `n`, emits no pending-stack pushes, records only signed in-bounds
+and live accesses, and erases exactly to `gallopRight? state slice sliceBase key n hint`. -/
 theorem gallopRight_safe (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
@@ -88,8 +90,10 @@ theorem gallopRight_main_safe (state : MergeState κ ν)
   exact gallopRight_safe state (.main slice base) slice base key n hint hvalid
     trivial (GallopKeySource.main_agreesWithSlice slice base n) hn hhint hnmax
 
-/-- Temporary-storage convenience form.  Its liveness premise and conclusion
-are non-vacuous because the trace records real temporary-payload accesses. -/
+/-- Temporary-storage convenience form of `gallopRight_safe`, for a live temporary storage
+source with `n` readable entries that agree with `slice` from `sliceBase`, and `0 < n`,
+`hint < n`, `n ≤ PY_LIST_MAX`.  The conclusions are those of `gallopRight_safe`; this theorem
+does not state that the trace contains any temporary-payload access. -/
 theorem gallopRight_temporary_safe (state : MergeState κ ν)
     (storage : TempStorage κ ν) (sourceBase : Int)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ) (n hint : Nat)

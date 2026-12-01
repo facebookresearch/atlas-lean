@@ -19,9 +19,12 @@ This module traces the neighboring pending-run reads performed by the reviewed
 sequential Lean transcription of `merge_force_collapse` and composes them with
 the complete trace of each delegated `merge_at` call.  This is an exact order
 claim about the Lean model; it does not impose an evaluation order on the two
-operands of C's `<` operator.  The public safety theorem proves that the
-pending-depth fuel supplied by the transcription is adequate for every
-nonempty valid layout.
+operands of C's `<` operator.  The public safety theorem `mergeForceCollapse_safe` proves
+that the pending-depth fuel supplied by the transcription is adequate, under these
+preconditions: a nonempty pending stack, `PendingLayout`, list size at most `PY_LIST_MAX`,
+the temporary-storage invariant `TempStorageInv`, live temporary storage, and the values-mode
+invariant on the main array.  These are results about the Lean model, not a machine-checked
+refinement of CPython's C source.
 -/
 
 namespace CPythonListsort
@@ -343,7 +346,9 @@ theorem mergeForceCollapseLoopTraced_merge_trace_order
   rw [ite_eq_left hsuccess]
 
 /-- Replacing one selected adjacent pair by one merged run decrements the
-pending depth by exactly one, so predecessor fuel is exactly the next depth. -/
+pending depth by exactly one: if `fuel + 1 = state.pending.size`, the pending list of `state`
+is `before ++ left :: right :: after`, and that of `afterState` is
+`before ++ merged :: after`, then `fuel = afterState.pending.size`. -/
 theorem mergeForceCollapseLoop_fuel_tracks_merge
     (fuel : Nat) (state afterState : MergeState κ ν)
     (before after : List PendingRun) (left right merged : PendingRun)
@@ -390,8 +395,9 @@ theorem mergeForceCollapseTraced_small_no_access
     simpa [mergeForceCollapseTraced?, hsingleton] using
       mergeForceCollapseLoopTraced_singleton_no_access 0 state hsingleton
 
-/-- The independently observable zero-fuel arm erases to the same exhausted
-result as the reviewed loop transcription. -/
+/-- The zero-fuel arm of the traced loop erases to the untraced zero-fuel result
+`mergeForceCollapseLoop? 0 state`: success (return code 0, no exhaustion) when at most one run
+is pending, and the fuel-exhausted result otherwise. -/
 @[simp]
 theorem erase_mergeForceCollapseLoopTraced_zero
     (state : MergeState κ ν) :
@@ -733,10 +739,21 @@ structure MergeForceCollapseSafetyPost
       run.base = pre.basekeys ∧
       run.endIndex = pre.basekeys + scanned
 
-/-- End-to-end safety of `merge_force_collapse` on its source-admitted domain.
-The pending depth is adequate fuel, all selector and delegated accesses remain
-in bounds, temporary payload accesses observe live backing, and the final
-state retains the active storage and values-mode invariants. -/
+/-- End-to-end safety of `merge_force_collapse` in the Lean model.
+
+Preconditions: `state.listlen.toNat ≤ PY_LIST_MAX`; a nonempty pending stack;
+`PendingLayout state scanned` (nonnegative `listlen`, input region inside `data`,
+`scanned ≤ listlen`, and positive pending runs consecutively covering
+`[basekeys, basekeys + scanned)`); `TempStorageInv state.a state.alloced`; live temporary storage;
+and every main-array entry matching the `state.a.hasValues` values mode
+(`SortSlice.ValuesModeInvariant`).
+
+Guarantee (`MergeForceCollapseSafetyPost`): the traced execution succeeds with return code 0 and no
+fuel exhaustion (the pending depth is adequate fuel); all selector and delegated accesses remain in
+bounds; temporary payload accesses observe live backing; no pending-stack push is recorded; the
+trace erases exactly to `mergeForceCollapse?`; memory events are valid merge-memory events; the
+final state retains the temporary-storage, liveness and values-mode invariants and the stable frame;
+and one pending run remains, covering `[basekeys, basekeys + scanned)`. -/
 theorem mergeForceCollapse_safe
     (state : MergeState κ ν) (scanned : Nat)
     (hmax : state.listlen.toNat ≤ PY_LIST_MAX)
@@ -780,10 +797,14 @@ theorem mergeForceCollapse_safe
       singleton := hresult.singleton
       finalRun := ⟨run, hpending, hbase, hend⟩ }
 
-/-- On the source-admitted domain, erasing the genuine composed trace recovers
-the reviewed `mergeForceCollapse?` execution exactly.  The scope is explicit:
-the delegated `merge_at` safety contract establishes its own exact erasure on
-the same invariant-bearing call path. -/
+/-- Erasing the composed trace recovers the untraced `mergeForceCollapse?` execution exactly, under
+the preconditions of `mergeForceCollapse_safe`: `state.listlen.toNat ≤ PY_LIST_MAX`; a nonempty
+pending stack; `PendingLayout state scanned` (nonnegative `listlen`, input region inside `data`,
+`scanned ≤ listlen`, and positive pending runs consecutively covering
+`[basekeys, basekeys + scanned)`); `TempStorageInv state.a state.alloced`; live temporary storage;
+and every main-array entry matching the `state.a.hasValues` values mode
+(`SortSlice.ValuesModeInvariant`). The delegated `merge_at` safety contract establishes its own
+exact erasure on the same call path. -/
 theorem erase_mergeForceCollapseTraced_of_admitted
     (state : MergeState κ ν) (scanned : Nat)
     (hmax : state.listlen.toNat ≤ PY_LIST_MAX)

@@ -76,7 +76,14 @@ theorem mergeLoExactRange_keys
   simpa [sortSliceRangeKeys] using
     congrArg (List.map SortSliceEntry.key) hexact
 
-/-- Algebraic closure of exact whole-entry output into the public properties. -/
+/-- Algebraic closure of exact whole-entry output into the public properties
+(`MergeLoCorrectnessPost`). Hypotheses: `lt` is a strict weak order (`horder`); the traced execution
+satisfies `MergeLoSafetyPost` (`hsafety`); `MergeLoSemanticPre lt call` (both runs nonempty and
+sorted under `lt`, the first right key strictly below the first left key, and the last right key
+strictly below the last left key, as established by `merge_at`'s trimming gallops) (`hsemantic`);
+the concatenated input keys of the two runs form a `StableOccurrencePermutation` of `canonical`
+(`hstable`); the merged range of the result equals `mergeLoTargetEntries lt call` (`hexact`); and
+the result's main array equals the input's outside the merged range (`hframe`). -/
 theorem mergeLoCorrectnessPost_of_exactRange
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (canonical : List (Occurrence alpha))
@@ -1117,8 +1124,17 @@ private theorem mergeLo_semanticOutput_of_safety
     Option.some.inj (hloop.resultEq.symm.trans hloopActual)
   simpa only [heq] using hloop.semantic
 
-/-- The untraced transcription succeeds and materializes the exact stable
-whole-entry merge while framing every cell outside the merged range. -/
+/-- The untraced transcription `mergeLo?` succeeds, its merged range equals the stable whole-entry
+merge `mergeLoTargetEntries lt call`, and every main-array cell outside the merged range is
+unchanged (`MergeLoRawCorrectnessPost`).
+
+Preconditions: `lt` is a strict weak order (`BoolStrictWeakOrder lt`); `PendingLayout pre scanned`;
+`pre.listlen.toNat ≤ PY_LIST_MAX`; `prepareMergeAt? pre i = some (.mergeLo call)` (the `merge_at`
+preparation selects `merge_lo` with arguments `call`); `TempStorageInv pre.a pre.alloced`; live
+temporary storage; every main-array entry matching the `pre.a.hasValues` values mode; the call's
+comparator is `occurrenceComparator lt`; and `MergeLoSemanticPre lt call` (both runs nonempty and
+sorted under `lt`, the first right key strictly below the first left key, and the last right key
+strictly below the last left key, as established by `merge_at`'s trimming gallops). -/
 theorem mergeLo_raw_correct
     {lt : BoolComparator alpha}
     (horder : BoolStrictWeakOrder lt)
@@ -1143,8 +1159,18 @@ theorem mergeLo_raw_correct
       exactRange := hout.exactRange
       frame := hout.frame }⟩
 
-/-- Full traced `merge_lo` functional correctness: exact whole-entry output,
-sortedness, shared stability, whole-entry permutation, and external framing. -/
+/-- Full traced `merge_lo` functional correctness (`MergeLoCorrectnessPost`): the safety
+postcondition, exact whole-entry output, sortedness, stability relative to `canonical`, whole-entry
+permutation, and framing outside the merged range.
+
+Preconditions: `lt` is a strict weak order (`BoolStrictWeakOrder lt`); `PendingLayout pre scanned`;
+`pre.listlen.toNat ≤ PY_LIST_MAX`; `prepareMergeAt? pre i = some (.mergeLo call)` (the `merge_at`
+preparation selects `merge_lo` with arguments `call`); `TempStorageInv pre.a pre.alloced`; live
+temporary storage; every main-array entry matching the `pre.a.hasValues` values mode; the call's
+comparator is `occurrenceComparator lt`; and `MergeLoSemanticPre lt call` (both runs nonempty and
+sorted under `lt`, the first right key strictly below the first left key, and the last right key
+strictly below the last left key, as established by `merge_at`'s trimming gallops); and the
+concatenated input keys of the two runs form a `StableOccurrencePermutation` of `canonical`. -/
 theorem mergeLo_correct
     {lt : BoolComparator alpha}
     (horder : BoolStrictWeakOrder lt)

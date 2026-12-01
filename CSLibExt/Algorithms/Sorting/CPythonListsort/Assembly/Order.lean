@@ -103,8 +103,9 @@ theorem BoolStrictWeakOrder.occurrenceComparator
             h.incomp_trans first.value second.value third.value hfirstSecond
               hsecondThird } }
 
-/-- Transitivity of the induced non-strict relation `¬ (b < a)`.  This is
-the order-algebra bridge used by stable merge and run proofs. -/
+/-- For a comparator `lt` that is a strict weak order (`BoolStrictWeakOrder lt`), the induced
+non-strict relation `¬ (b < a)` is transitive: `lt b a = false` and `lt c b = false` give
+`lt c a = false`.  This is the order-algebra bridge used by stable merge and run proofs. -/
 theorem BoolStrictWeakOrder.false_trans
     {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
     {a b c : α}
@@ -122,7 +123,8 @@ theorem BoolStrictWeakOrder.false_trans
   have hincompBC : ¬lt b c = true ∧ ¬lt c b = true := ⟨hbc, hbc'⟩
   exact (horder.incomp_trans a b c hincompAB hincompBC).2 hca
 
-/-- If `a < b` and `c` is not below `b`, then `a < c`. -/
+/-- For a comparator `lt` that is a strict weak order (`BoolStrictWeakOrder lt`): if `a < b`
+and `c` is not below `b` (`lt c b = false`), then `a < c`. -/
 theorem BoolStrictWeakOrder.strict_of_strict_of_not_reverse
     {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
     {a b c : α}
@@ -140,9 +142,9 @@ theorem BoolStrictWeakOrder.strict_of_strict_of_not_reverse
     ⟨by simp [hcb], hbc⟩
   exact False.elim ((horder.incomp_trans a c b hincompAC hincompCB).1 hab)
 
-/-- If `b` is not below `a` and `b < c`, then `a < c`.  This is the
-forward form needed to lift a strict final-element comparison across all
-earlier elements of a sorted run. -/
+/-- For a comparator `lt` that is a strict weak order (`BoolStrictWeakOrder lt`): if `b` is not
+below `a` (`lt b a = false`) and `b < c`, then `a < c`.  This is the forward form needed to
+lift a strict final-element comparison across all earlier elements of a sorted run. -/
 theorem BoolStrictWeakOrder.strict_of_not_reverse_of_strict
     {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
     {a b c : α}
@@ -154,10 +156,12 @@ theorem BoolStrictWeakOrder.strict_of_not_reverse_of_strict
   have hfalse : lt b c = false := horder.false_trans hacFalse hba
   exact False.elim (Bool.noConfusion (hfalse.symm.trans hbc))
 
-/-- An occurrence sequence is a stable permutation of an explicitly chosen
-canonical occurrence sequence.  This is the shared stability predicate for
-both whole-sort results and intermediate consumed segments: callers choose the
-canonical sequence, but may not retag the output after the fact. -/
+/-- The `output` list of origin-tagged records (`Occurrence`) is a permutation of the
+explicitly chosen `canonical` list, and any two output records whose values are
+comparator-equivalent under `lt` (neither strictly before the other) appear in increasing
+order of their origin tags.  This is the shared stability predicate for both whole-sort
+results and intermediate consumed segments: callers choose the canonical sequence, but may not
+retag the output after the fact. -/
 def StableOccurrencePermutation (lt : BoolComparator α)
     (canonical output : List (Occurrence α)) : Prop :=
   output.Perm canonical ∧

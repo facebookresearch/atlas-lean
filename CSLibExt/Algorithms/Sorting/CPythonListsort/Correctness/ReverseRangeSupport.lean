@@ -23,8 +23,9 @@ namespace CPythonListsort
 
 namespace ReverseRangeSpec
 
-/-- Selecting exactly a reversed range returns the reverse of the original
-selected whole-entry range. -/
+/-- For a range `[start, start + count)` inside the slice (`start + count ≤ slice.entries.size`),
+selecting exactly the reversed range returns the reverse of the original selected whole-entry
+range. -/
 theorem sortSliceRangeEntries_reverseRange_self
     (slice : SortSlice κ ν) (start count : Nat)
     (hstop : start + count ≤ slice.entries.size) :
@@ -47,7 +48,8 @@ theorem sortSliceRangeEntries_reverseRange_self
     omega
   simp [hstartLength, hmiddleLength]
 
-/-- Exact range reversal also reverses the key projection of that same range. -/
+/-- For a range `[start, start + count)` inside the slice (`start + count ≤ slice.entries.size`),
+exact range reversal also reverses the key projection of that same range. -/
 theorem sortSliceRangeKeys_reverseRange_self
     (slice : SortSlice κ ν) (start count : Nat)
     (hstop : start + count ≤ slice.entries.size) :

@@ -182,8 +182,13 @@ theorem mergeLoTemporary_validRange (storage : TempStorage κ ν)
     rw [mergeTempRead_ofNat]
     exact hentry
 
-/-- Exact bridge from the direct temporary gallop used by the traced merge to
-the materialized-slice gallop used by the reviewed transcription. -/
+/-- Exact bridge from the direct temporary gallop used by the traced merge to the materialized-slice
+gallop used by the transcription: if `start + count` is within `state.a.cells.size`, the `count`
+temporary cells from `start` are initialized (`MergeLoTempRangeInitialized`), they materialize as
+`slice` (`mergeLoTempRun? state.a start count = some slice`), and `0 < count ≤ PY_LIST_MAX`, then
+the traced temporary right gallop with hint 0 erases to `gallopRight? state slice 0 key count 0`.
+`erase_mergeLoTemporaryGallopRightRaw` proves the same equation from the materialization premise
+alone. -/
 theorem erase_mergeLoTemporaryGallopRight (state : MergeState κ ν)
     (start count : Nat) (slice : SortSlice κ ν) (key : κ)
     (hbound : start + count ≤ state.a.cells.size)
@@ -1301,8 +1306,15 @@ theorem physicalSlots_eq {before after : MergeState κ ν}
 
 end MergeLoStorageFrame
 
-/-- Inductive invariant for every live left-to-right merge machine.  The three
-cursor equalities are the exact arithmetic preserved by cell and block moves. -/
+/-- Inductive invariant of a left-to-right merge machine, relative to the state `origin`, the
+temporary run length `tempTotal` and the right-run end `endIndex`: nonnegative destination; the
+three cursor equalities (exactly the arithmetic preserved by cell and block moves); right end inside
+the main array; both run lengths at most `PY_LIST_MAX`; `tempTotal` within the temporary cells,
+which match the values mode; `TempStorageInv`; live temporary storage; the main-array values mode;
+and the stable and storage frames. It is a predicate, not a claim about every machine:
+`mergeLo_prepareInitial` establishes it for the initial machine of a call meeting the `mergeLo_safe`
+preconditions (size at most `PY_LIST_MAX`, `TempStorageInv`, live storage, values mode), and the
+step lemmas preserve it. -/
 structure MergeLoMachineInvariant (origin : MergeState κ ν)
     (tempTotal : Nat) (endIndex : Int) (machine : MergeLoMachine κ ν) : Prop where
   destNonnegative : 0 ≤ machine.dest
@@ -1875,8 +1887,13 @@ private theorem mergeLoMainKeyReadTraced_safe (slice : SortSlice κ ν)
       AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
       AccessEvent.TempPayloadLive]
 
-/-- A single main-data incrementing copy has the full movement contract needed
-by the merge invariant. -/
+/-- Step lemma for `merge_lo`: from a machine satisfying
+`MergeLoMachineInvariant origin tempTotal endIndex machine` (cursor accounting and adjacency, ranges
+inside the main array and temporary storage, word bounds, temporary values mode, `TempStorageInv`,
+live temporary storage, main-array values mode, and the stable and storage frames relative to
+`origin`), with `0 < na` and `0 < nb`, a single main-data incrementing copy succeeds with a
+movement-safe trace (`MovementTraceSafe`: no fuel exhaustion, no pushes, in-bounds and live
+accesses), preserves the invariant, keeps `na`, and decrements `nb` by one. -/
 theorem mergeLoCopyBIncrTraced_safe
     (origin : MergeState κ ν) (tempTotal : Nat) (endIndex : Int)
     (machine : MergeLoMachine κ ν)
@@ -1922,8 +1939,12 @@ theorem mergeLoCopyBIncrTraced_safe
   · simp [mergeLoCopyBIncrTraced?, TraceResult.map, hpost.success, next]
   · exact MovementTraceSafe.map _ _ hpost.traceSafe
 
-/-- A single temporary-to-main incrementing copy has the full movement
-contract needed by the merge invariant. -/
+/-- Step lemma for `merge_lo`: from a machine satisfying
+`MergeLoMachineInvariant origin tempTotal endIndex machine` (cursor accounting and adjacency, ranges
+inside the main array and temporary storage, word bounds, temporary values mode, `TempStorageInv`,
+live temporary storage, main-array values mode, and the stable and storage frames relative to
+`origin`), with `0 < na`, a single temporary-to-main incrementing copy succeeds with a movement-safe
+trace (`MovementTraceSafe`), preserves the invariant, decrements `na` by one, and keeps `nb`. -/
 theorem mergeLoCopyAIncrTraced_safe
     (origin : MergeState κ ν) (tempTotal : Nat) (endIndex : Int)
     (machine : MergeLoMachine κ ν)
@@ -2024,8 +2045,13 @@ theorem mergeLoSucceedTraced_safe
   rw [hpost.success]
   rfl
 
-/-- The `CopyB` terminal is total and safe when its source precondition is
-met. -/
+/-- Terminal lemma for `merge_lo`: from a machine satisfying
+`MergeLoMachineInvariant origin tempTotal endIndex machine` (cursor accounting and adjacency, ranges
+inside the main array and temporary storage, word bounds, temporary values mode, `TempStorageInv`,
+live temporary storage, main-array values mode, and the stable and storage frames relative to
+`origin`), with `na = 1` and `0 < nb`, the `CopyB` terminal succeeds and satisfies `MergeLoCorePost`
+(return code 0, no fuel exhaustion, movement-safe trace, exact erasure to `mergeLoCopyB?`, and
+preserved storage invariants and frames). -/
 theorem mergeLoCopyBTraced_safe
     (origin : MergeState κ ν) (tempTotal : Nat) (endIndex : Int)
     (machine : MergeLoMachine κ ν)
@@ -3453,8 +3479,13 @@ structure MergeLoInitialStage
   initialInvariant : MergeLoMachineInvariant (mergeLoAllocated call).state call.na
     (mergeLoEndIndex call) (mergeLoInitialMachine call copied)
 
-/-- Establish allocation validity, copy the left run into temporary storage,
-and construct the exact initial machine invariant. -/
+/-- Setup lemma for `merge_lo`: under `PendingLayout pre scanned`;
+`pre.listlen.toNat ≤ PY_LIST_MAX`; `prepareMergeAt? pre i = some (.mergeLo call)` (the `merge_at`
+preparation for index `i` selects `merge_lo` with arguments `call`);
+`TempStorageInv pre.a pre.alloced`; live temporary storage `pre.a`; and every main-array entry
+matching the `pre.a.hasValues` values mode (`SortSlice.ValuesModeInvariant`), the allocation
+succeeds with a valid `merge_getmem` storage postcondition, the left run is copied into temporary
+storage, and the initial machine satisfies `MergeLoMachineInvariant` (`MergeLoInitialStage`). -/
 theorem mergeLo_prepareInitial
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (hlayout : PendingLayout pre scanned)
@@ -3798,10 +3829,20 @@ private theorem mergeLo_finish
       .read .synchronizedValues
   exact hprefixed
 
-/-- Safety of the concrete `merge_lo` continuation selected by `merge_at`.
-All cursor geometry, allocation admissibility, positivity, and word bounds are
-derived from the pending-layout certificate and the actual preparation
-equation; none are repeated as caller assumptions. -/
+/-- Safety of the concrete `merge_lo` continuation selected by `merge_at`, in the Lean model.
+
+Preconditions: `PendingLayout pre scanned`; `pre.listlen.toNat ≤ PY_LIST_MAX`;
+`prepareMergeAt? pre i = some (.mergeLo call)` (the `merge_at` preparation for index `i` selects
+`merge_lo` with arguments `call`); `TempStorageInv pre.a pre.alloced`; live temporary storage
+`pre.a`; and every main-array entry matching the `pre.a.hasValues` values mode
+(`SortSlice.ValuesModeInvariant`). Cursor geometry, allocation admissibility, positivity and word
+bounds are derived from these; none are repeated as caller assumptions.
+
+Guarantee (`MergeLoSafetyPost`): the traced `merge_lo` succeeds with return code 0 and no fuel
+exhaustion, records only in-bounds and live accesses, no pushes and no memory events, erases exactly
+to `mergeLo?`, and leaves temporary storage satisfying `TempStorageInv` and live, the main array in
+the values mode of `result.state.a.hasValues`, and the allocation and frame facts listed in
+`MergeLoSafetyPost`. -/
 theorem mergeLo_safe
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (hlayout : PendingLayout pre scanned)
@@ -3857,8 +3898,10 @@ theorem erase_mergeLoInitialDataToTempTraced
     _ = _ := mainToTempMemcpy_eq_mergeLo .initialDataToTemp rfl count state
       destination source
 
-/-- Pure erasure bridge for the direct temporary gallop used in `merge_lo`.
-Unlike the safety theorem, it only uses the evaluator's signed-word guard. -/
+/-- Pure erasure bridge for the direct temporary gallop used in `merge_lo`: when the `count`
+temporary cells from `start` materialize as `slice`
+(`mergeLoTempRun? state.a start count = some slice`), the traced temporary right gallop with hint 0
+erases to `gallopRight? state slice 0 key count 0`. No other hypothesis is needed. -/
 theorem erase_mergeLoTemporaryGallopRightRaw
     (state : MergeState κ ν) (start count : Nat)
     (slice : SortSlice κ ν) (key : κ)

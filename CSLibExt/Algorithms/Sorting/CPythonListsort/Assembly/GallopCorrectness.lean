@@ -750,9 +750,14 @@ private theorem dualPartition_to_right_slice
       simp [gallopComparatorDual, hrawFalse]
     exact ⟨entry, hagree.symm.trans hread, hcompare⟩
 
-/-- Correctness of the actual left-biased transcription.  The result is the
-lower bound: strict predecessors lie before it, and no strict predecessor lies
-at or after it. -/
+/-- Correctness of the actual left-biased transcription `gallopLeft?`.
+
+Hypotheses: `state.key_compare` is a strict weak order (`BoolStrictWeakOrder`); the direct
+source has `n` readable entries inside its extent (`ValidRange n`) that agree with `slice`
+from `base` on `[0, n)`; those entries are sorted (`GallopSortedRange`); and
+`0 < n`, `hint < n`, `n ≤ PY_LIST_MAX`.  Then `gallopLeft?` returns some result without fuel
+exhaustion, and its index is the lower bound (`GallopLeftPartition`): strict predecessors of
+`key` lie before it, and no strict predecessor lies at or after it. -/
 theorem gallopLeft_correct (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (base : Int) (key : κ) (n hint : Nat)
@@ -776,9 +781,14 @@ theorem gallopLeft_correct (state : MergeState κ ν)
     hvalid hagrees hn hhint hnmax]
   exact hresult
 
-/-- Correctness of the actual right-biased transcription.  The result is the
-upper bound: keys not strictly after `key` lie before it, while every key from
-the result onward is strictly after `key`. -/
+/-- Correctness of the actual right-biased transcription `gallopRight?`.
+
+Hypotheses: `state.key_compare` is a strict weak order (`BoolStrictWeakOrder`); the direct
+source has `n` readable entries inside its extent (`ValidRange n`) that agree with `slice`
+from `base` on `[0, n)`; those entries are sorted (`GallopSortedRange`); and
+`0 < n`, `hint < n`, `n ≤ PY_LIST_MAX`.  Then `gallopRight?` returns some result without fuel
+exhaustion, and its index is the upper bound (`GallopRightPartition`): keys not strictly after
+`key` lie before it, while every key from the result onward is strictly after `key`. -/
 theorem gallopRight_correct (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (base : Int) (key : κ) (n hint : Nat)

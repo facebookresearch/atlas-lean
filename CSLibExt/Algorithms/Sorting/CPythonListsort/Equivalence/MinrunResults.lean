@@ -71,7 +71,10 @@ theorem minrunExponentSpecLoop_characterization (fuel listSize exponent : Nat)
             exact hcurrentDiv
           · exact hleast j (by omega) hjUpper
 
-/-- `merge_init` stops and chooses the least exponent whose quotient is below 64. -/
+/-- For a nonnegative list size at most `PY_LIST_MAX`, the arbitrary-precision exponent loop
+`minrunExponentSpecLoop 64 listSize.toNat 0` (which `minrunInit_exponent_eq_spec` relates to
+the transcribed `merge_init` loop) stops, returns an exponent below 64, and returns the least
+exponent `e` with `listSize.toNat / 2 ^ e < 64`. -/
 theorem minrunExponentCharacterization (listSize : PySSize)
     (_hlistSize : listSize.Nonnegative)
     (hmax : listSize.toNat ≤ PY_LIST_MAX) :
@@ -98,7 +101,8 @@ theorem minrunExponent_lt_64 (listSize : PySSize)
     (minrunExponentSpecLoop 64 listSize.toNat 0).1 < 64 :=
   (minrunExponentCharacterization listSize hlistSize hmax).2.1
 
-/-- Named corollary: initialization stops and its stored exponent is below 64. -/
+/-- Named corollary: for a nonnegative list size at most `PY_LIST_MAX`, the transcribed
+initialization `minrunInitTraced` stops and its stored exponent `mr_e` is below 64. -/
 theorem minrunInit_stops_and_exponent_lt_64 (listSize : PySSize)
     (hlistSize : listSize.Nonnegative)
     (hmax : listSize.toNat ≤ PY_LIST_MAX) :
@@ -127,8 +131,9 @@ theorem minrunExponent_le_60 (listSize : PySSize)
 
 /-! ## Width-independent output range -/
 
-/-- For a positive admitted list, the initialized modulus does not exceed the
-list length.  This uses only the exponent search, not the mask. -/
+/-- For a nonnegative list size at most `PY_LIST_MAX` and positive, the initialized modulus
+`2 ^ mr_e` does not exceed the list length.  This uses only the exponent search, not the
+mask. -/
 theorem minrunInit_modulus_le_listSize
     (listSize : PySSize) (hNonnegative : listSize.Nonnegative)
     (hMax : listSize.toNat ≤ PY_LIST_MAX) (hPositive : 0 < listSize.toNat) :
@@ -297,8 +302,9 @@ private theorem minrunNextN_range
         · exact ⟨hstep.2.1, hstep.2.2.1⟩
         · exact htailBounds target htarget
 
-/-- Arbitrarily many calls from `merge_init` pass every signed-overflow
-assertion and emit only targets in `1 .. 64`.
+/-- For a nonnegative, positive list size at most `PY_LIST_MAX`, any number of
+`minrun_next` calls from the `merge_init` state pass every signed-overflow assertion and emit
+only targets in `1 .. MAX_MINRUN` (64).
 This theorem does not use exact quotient/remainder mask equivalence. -/
 theorem minrunNextN_output_bounds
     (listSize : PySSize) (hNonnegative : listSize.Nonnegative)
@@ -312,8 +318,9 @@ theorem minrunNextN_output_bounds
     (minrunInit_rangeInv listSize hNonnegative hMax hPositive)
   exact hrun.2
 
-/-- The next call after any reachable prefix passes its assertion and returns
-a target in the unconditional `1 .. MAX_MINRUN` band. -/
+/-- For a nonnegative, positive list size at most `PY_LIST_MAX`, the next `minrun_next` call
+after any number of calls from the `merge_init` state passes its signed-overflow assertion and
+returns a target in `1 .. MAX_MINRUN`; the band does not depend on the mask width. -/
 theorem minrunNext_after_init_bounds
     (listSize : PySSize) (hNonnegative : listSize.Nonnegative)
     (hMax : listSize.toNat ≤ PY_LIST_MAX) (hPositive : 0 < listSize.toNat)
@@ -343,7 +350,10 @@ def minrunSpecTrace : Nat → Nat → Nat → Nat → MinrunSpecTrace
       let tail := minrunSpecTrace calls listlen exponent next.residual
       { outputs := next.result :: tail.outputs, residual := tail.residual }
 
-/-- Prefix sums telescope through the quotient/remainder recurrence. -/
+/-- For an initial residual `current < 2 ^ exponent`, prefix sums telescope through the
+quotient/remainder recurrence: the outputs sum to `(current + calls * listlen) / 2 ^ exponent`
+and the final residual is `(current + calls * listlen) % 2 ^ exponent`, below `2 ^ exponent`.
+-/
 theorem minrunSpecTrace_prefix (calls listlen exponent current : Nat)
     (hcurrent : current < 2 ^ exponent) :
     let trace := minrunSpecTrace calls listlen exponent current
@@ -397,7 +407,10 @@ theorem minrunSpecTrace_prefix (calls listlen exponent current : Nat)
           _ = (current + (calls + 1) * listlen) % modulus := by rw [htotalEq]
       · exact Nat.mod_lt _ hmodulus
 
-/-- Repeated finite-width calls agree with the exact trace while preserving the C assertion. -/
+/-- Repeated finite-width `minrun_next` calls agree with the exact trace `minrunSpecTrace` (same
+outputs and residual) and pass every signed-overflow assertion, for a state whose exponent is
+below 32 (and at most 60), whose mask is exactly `(1 <<< mr_e) - 1`, whose residual is below
+`2 ^ mr_e`, and whose list length is at most `PY_LIST_MAX`. -/
 theorem minrunNextN_eq_spec (calls : Nat) (state : MinrunState)
     (hexponent : state.mr_e.toNat < 32)
     (hexponent60 : state.mr_e.toNat ≤ 60)
@@ -462,7 +475,10 @@ theorem minrunNextN_eq_spec (calls : Nat) (state : MinrunState)
       rcases htail' with ⟨houtputs, htailResidual, htailAssertions⟩
       simp [houtputs, htailResidual, hassertion, htailAssertions]
 
-/-- Exact prefix-sum and residual invariant for repeated transcribed calls from `merge_init`. -/
+/-- Exact prefix-sum and residual invariant for repeated transcribed calls from `merge_init`:
+for a nonnegative list size at most `PY_LIST_MAX` whose initialized exponent is below 32, and
+at most `2 ^ mr_e` calls, the outputs sum to `calls * listSize / 2 ^ mr_e`, the residual is
+`calls * listSize % 2 ^ mr_e`, the next addition cannot overflow, and every assertion passes. -/
 theorem minrunPrefixSum (listSize : PySSize)
     (hlistSize : listSize.Nonnegative)
     (hmax : listSize.toNat ≤ PY_LIST_MAX)
@@ -603,8 +619,8 @@ private theorem minrunNextSpec_balanced (listlen exponent current : Nat)
       omega
     rw [minrunCeilDiv_eq_succ listlen modulus hmodulus hremainder]
 
-/-- Every exact-arithmetic output is either the floor or ceiling target, provided a divisible
-list length starts with zero residual. -/
+/-- Every exact-arithmetic output is either the floor or ceiling target, for an initial
+residual below `2 ^ exponent` that is zero whenever `2 ^ exponent` divides the list length. -/
 theorem minrunSpecTrace_balanced (calls listlen exponent current : Nat)
     (hcurrent : current < 2 ^ exponent)
     (hzero : listlen % 2 ^ exponent = 0 → current = 0) :
@@ -635,7 +651,10 @@ theorem minrunSpecTrace_length (calls listlen exponent current : Nat) :
   | zero => simp [minrunSpecTrace]
   | succ calls ih => simp [minrunSpecTrace, ih]
 
-/-- A complete generator cycle is the balanced floor/ceiling partition of the list length. -/
+/-- A complete generator cycle is the balanced floor/ceiling partition of the list length:
+for a nonnegative list size at most `PY_LIST_MAX` whose initialized exponent is below 32,
+`2 ^ mr_e` calls emit `2 ^ mr_e` floor or ceiling targets summing to the list size, end with
+zero residual, and pass every assertion. -/
 theorem minrunSequence (listSize : PySSize)
     (hlistSize : listSize.Nonnegative)
     (hmax : listSize.toNat ≤ PY_LIST_MAX)
