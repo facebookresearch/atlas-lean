@@ -14,8 +14,9 @@ public import MathlibExt.AlgebraicGeometry.EllipticCurve.PointGaloisAction
 
 /-! # Open stabilizers of points under the Galois action
 
-For an integral extension `L/K`, every point of a Weierstrass curve over `K` with coordinates in
-`L`, and every point of its `n`-torsion, has an open stabilizer in `Gal(L/K)` for the Krull
+For an integral extension `L/K` and a Weierstrass curve `W'` over `K`, every point of `W'⁄L`,
+that is, the point at infinity or a nonsingular affine point with coordinates in `L`, and every
+point of its `n`-torsion, has an open stabilizer in `Gal(L/K)` for the Krull
 topology. The action of `Gal(AlgebraicClosure K/K)` on points and on torsion is transferred to
 `Field.absoluteGaloisGroup K`, which instance search does not unfold, with the same open
 stabilizers.
@@ -34,9 +35,10 @@ section Integral
 variable {K L : Type u} [Field K] [Field L] [Algebra K L] [Algebra.IsIntegral K L]
   [DecidableEq L] {W' : Affine K}
 
-/-- For an integral extension `L/K` and a point `P` of a Weierstrass curve over `K` with
-coordinates in `L`, the stabilizer of `P` under the coordinatewise action of `Gal(L/K)` is open
-in the Krull topology. -/
+/-- For an integral extension `L/K` (with decidable equality on `L`), a Weierstrass curve `W'`
+over `K`, and a point `P : (W'⁄L).Point` of its base change to `L`, that is, the point at infinity
+or a nonsingular affine point with coordinates in `L`, the stabilizer of `P` under the
+coordinatewise action of `Gal(L/K)` is open in the Krull topology. -/
 theorem isOpen_stabilizer (P : (W'⁄L).Point) :
     IsOpen (MulAction.stabilizer Gal(L/K) P : Set Gal(L/K)) := by
   cases P with

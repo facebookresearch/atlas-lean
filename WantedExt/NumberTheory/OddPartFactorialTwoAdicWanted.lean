@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import MathlibExt.NumberTheory.OddPartFactorialTwoAdic
 public import MathlibExt.NumberTheory.OddPartFactorialTwoAdicExistsTwoAdicOddDoubleFactorialLimit
+public import MathlibExt.NumberTheory.OddPartFactorialTwoAdicBitOffset
 
 /-!
 # Statements on the odd part of dyadic factorials
@@ -24,20 +25,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/--
-**A 2-adic constant relating unstable and stable bits.** Write
-$\mathrm{od}(n)$ for the odd part of a natural number $n$, and for natural numbers $d$ and $e$ let
-$\mathrm{uns}(e, d) = \lfloor \mathrm{od}((2^e)!) / 2^{e+1} \rfloor \bmod 2^d$ and
-$\mathrm{stab}(e + 1, d) = \lfloor \mathrm{od}((2^{e+d})!) / 2^{e+1} \rfloor \bmod 2^d$. There is a
-2-adic integer $K$ such that for all natural numbers $d < e$, $2^d$ divides
-$\mathrm{uns}(e, d) + K - \mathrm{stab}(e + 1, d)$ in $\mathbb{Z}_2$.
-
-Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-Sequences 29 (2026), Article 26.3.1, Theorem 1.
--/
-public theorem_wanted exists_twoAdic_unstable_add_eq_stable :
-    ∃ K : ℤ_[2], ∀ d e : ℕ, d < e →
-      (2 : ℤ_[2]) ^ d ∣ (unstableBits e d : ℤ_[2]) + K - (stableBits (e + 1) d : ℤ_[2])
 
 /--
 **Odd part of a dyadic factorial as a product of odd blocks.** For every natural number

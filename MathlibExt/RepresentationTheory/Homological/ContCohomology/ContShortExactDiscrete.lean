@@ -13,10 +13,11 @@ public import MathlibExt.RepresentationTheory.Homological.ContCohomology.ShortEx
 # Short exact sequences of discrete topological representations
 
 For topological representations of a topological group `G` whose three terms carry the discrete
-topology, the conditions of `TopRep.ContShortExact` reduce to algebraic ones: an injective map
-between discrete spaces is a topological embedding, every map out of a discrete space is
-continuous (so any set-theoretic section of a surjection is a continuous section), and the action
-of `G` on a discrete module is jointly continuous as soon as every point has an open stabilizer.
+topology, it suffices for `TopRep.ContShortExact` that the underlying sequence is algebraically
+short exact and that every stabilizer on the middle term is open: an injective map between
+discrete spaces is a topological embedding, every map out of a discrete space is continuous (so
+any set-theoretic section of a surjection is a continuous section), and the action of `G` on a
+discrete module is jointly continuous as soon as every point has an open stabilizer.
 `TopRep.ContShortExact.of_discrete` records this; unlike the short exactness of cochains, it needs
 no compactness of `G`. It covers every short exact sequence of discrete modules on which `G` acts
 with open stabilizers, for instance discrete modules with a continuous action of a profinite group,
@@ -35,8 +36,9 @@ variable {k : Type u} {G : Type v} [Ring k] [TopologicalSpace k] [Group G] [Topo
 
 namespace TopRep.ContShortExact
 
-/-- Let `0 → X₁ → X₂ → X₃ → 0` be a short complex of topological representations of `G` whose
-three terms carry the discrete topology. Suppose that `X₁ → X₂` is injective, that every element
+/-- Let `G` be a topological group and let `0 → X₁ → X₂ → X₃ → 0` be a short complex of
+topological representations of `G` whose three terms carry the discrete topology. Suppose that
+`X₁ → X₂` is injective, that every element
 of `X₂` sent to `0` in `X₃` lies in the image of `X₁`, that `X₂ → X₃` is surjective, and that for
 every `y` in `X₂` the set `{x : G | X₂.ρ x y = y}` of elements of `G` fixing `y` is open. Then the
 complex satisfies `TopRep.ContShortExact`. No compactness of `G` is assumed; short exact sequences
