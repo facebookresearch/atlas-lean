@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.ConstantTermDigitCarry
-import Mathlib.Algebra.BigOperators.Ring.List
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.LinearCombination
 
@@ -71,16 +70,8 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
     (not_le_of_gt hp2) (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 2 p).mp h))
   have hscale : 2 * A ^ 2 ≠ 0 := mul_ne_zero h₂ (pow_ne_zero _ ha')
   have hq : T q ≠ 0 := by
-    have h := (constantTerm_linearLaurent_pow_digits a b a a b p q hp).2
-    rw [← ZMod.intCast_eq_intCast_iff] at h
-    change T q = Int.castRingHom (ZMod p) (((p.digits q).map (centralTrinomial a b)).prod) at h
-    rw [map_list_prod, List.map_map] at h
-    change T q = ((p.digits q).map T).prod at h
-    rw [h]
-    refine List.prod_ne_zero fun hz => ?_
-    obtain ⟨d, hd, hTd⟩ := List.mem_map.mp hz
-    apply hT d (Nat.digits_lt_base hp.one_lt hd)
-    exact (ZMod.intCast_eq_intCast_iff _ _ _).mp (hTd.trans Int.cast_zero.symm)
+    simpa only [T, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero] using
+      centralTrinomial_mod_prime_ne_zero a b p q hp hT
   have hstep : p - 2 + 1 = p - 1 := by omega
   have htop : p - 2 + 2 = p := by omega
   have hcast : ((p - 2 : ℕ) : ZMod p) = -2 := by
