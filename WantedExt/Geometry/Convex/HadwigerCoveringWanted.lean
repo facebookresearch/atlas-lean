@@ -14,6 +14,7 @@ public import MathlibExt.Geometry.Convex.IlluminationInteriorEquivalence
 public import MathlibExt.Geometry.Convex.IlluminationUniformInteriorCovering
 public import MathlibExt.Geometry.Convex.UniformSymmetricExternalIllumination
 import Batteries.Util.ProofWanted
+public import MathlibExt.Geometry.Convex.IlluminationHomothetEquivalence
 
 /-!
 # Known Hadwiger covering and illumination statements with unproved Lean payloads
@@ -78,16 +79,6 @@ theorem_wanted directionalExternalFormulationsEquivalent :
     ∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
       ∀ q : ℕ, IlluminatedByDirections K q ↔ IlluminatedByExternalPoints K q
 
-/-- **Directional illumination is equivalent to covering by smaller homothets.** Let $n \ge 1$,
-let $K \subseteq \mathbb{R}^n$ be a convex body and let $q$ be a natural number. Then some $q$
-unit vectors illuminate $K$ if and only if $K$ is covered by $q$ homothets
-$v_1 + r_1 K, \dots, v_q + r_q K$ with $v_i \in \mathbb{R}^n$ and $0 < r_i < 1$, repetitions
-allowed.
-
-Source: Bezdek and Khan, arXiv:1602.06040v2, introduction. -/
-theorem_wanted directionalHomothetFormulationsEquivalent :
-    ∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
-      ∀ q : ℕ, IlluminatedByDirections K q ↔ CoveredBySmallerPositiveHomothets K q
 
 /-- **Directional and exterior-point illumination numbers are equal.** For every $n \ge 1$ and
 every convex body $K \subseteq \mathbb{R}^n$, the directional illumination number of $K$ equals
