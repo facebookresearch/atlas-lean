@@ -1,6 +1,6 @@
 # Continuous-maturity model of cytokine-regulated cell differentiation
 
-**Model.** Stem cells $w(t)$ self-renew at a net rate $\alpha(v)$ regulated by a cytokine signal $v(t)$; progenitors $u(x,t)$ mature continuously along a maturity variable $x\in[0,x^*]$ at speed $g(x,v)$ while proliferating at rate $p(x)$; fully mature cells leaving at $x^*$ feed the signal, which decays at rate $\mu$:
+**Model.** Let $v(t)$ be the number of mature cells. They regulate the system through the cytokine signal $s=1/(1+kv)$, which is maximal when $v=0$ and decreases to $0$ as $v\to\infty$. Stem cells $w(t)$ self-renew at a net rate $\alpha(v)$; progenitors $u(x,t)$ mature continuously along a maturity variable $x\in[0,x^*]$ at speed $g(x,v)$ while proliferating at rate $p(x)$; cells leaving at $x^*$ become mature cells, which do not divide and die at rate $\mu$:
 
 $$\frac{dw}{dt}=\alpha(v)w,\qquad \partial_tu+\partial_x\bigl[g(x,v)u\bigr]=p(x)u,\qquad u(0,t)=w(t),\qquad \frac{dv}{dt}=g(x^*,v)\,u(x^*,t)-\mu v .$$
 
@@ -16,11 +16,11 @@ The initial data are nonnegative: $w(0)=w_0\ge0$, $u(x,0)=u_0(x)\ge0$ and $v(0)=
 
 $$\lambda^2+\mu\lambda=\mu\bar v\,\alpha'(\bar v)\,e^{-\tau\lambda},\qquad \tau=\int_0^{x^*}\frac{ds}{g(s)},$$
 
-and for $1<\tau\bar v|\alpha'(\bar v)|<\pi/2$ a Hopf bifurcation occurs at a single value $\mu_0>0$ of the decay rate; further bifurcations occur when $\tau\bar v|\alpha'(\bar v)|>2k\pi+\pi/2$. For the rates inherited from the discrete compartment model, $g(x,v)=2\bigl[1-\frac{a(x)}{1+kv}\bigr]p(x)$ with self-renewal fraction $a(0)=a_w>\frac12$, the steady state is locally linearly stable when $g$ is independent of $x$ and $p$ is constant; a non-decreasing proliferation rate can destabilize it.
+and for $1<\tau\bar v|\alpha'(\bar v)|<\pi/2$ a Hopf bifurcation occurs at a single value $\mu_0>0$ of the mature-cell death rate $\mu$; further bifurcations occur when $\tau\bar v|\alpha'(\bar v)|>2k\pi+\pi/2$. For the rates inherited from the discrete compartment model, $g(x,v)=2\bigl[1-\frac{a(x)}{1+kv}\bigr]p(x)$ with self-renewal fraction $a(0)=a_w>\frac12$, the steady state is locally linearly stable when $g$ is independent of $x$ and $p$ is constant; a non-decreasing proliferation rate can destabilize it.
 
 ## Expansion
 
-Along characteristics, the progenitor density at maturity $x$ is the stem-cell output a transit time earlier, amplified by $\exp\int p$; so the feedback from mature cells to stem cells acts with a delay equal to the maturation time $\tau$. Instability therefore comes from delayed negative feedback, as in periodic hematological diseases, while the sign of $\alpha(0)$, the stem-cell growth rate without signal, decides extinction versus persistence.
+Along characteristics, the progenitor density at maturity $x$ is the stem-cell output a transit time earlier, amplified by $\exp\int p$; so the feedback from mature cells to stem cells acts with a delay equal to the maturation time $\tau$. Instability therefore comes from delayed negative feedback, as in periodic hematological diseases, while the sign of $\alpha(0)$, the net stem-cell growth rate when there are no mature cells (that is, at the maximal signal $s=1$), decides extinction versus persistence.
 
 ## Sources
 

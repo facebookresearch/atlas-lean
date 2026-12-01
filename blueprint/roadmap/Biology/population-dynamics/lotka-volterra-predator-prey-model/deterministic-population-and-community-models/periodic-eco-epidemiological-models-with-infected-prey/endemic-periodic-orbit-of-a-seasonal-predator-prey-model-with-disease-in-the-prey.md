@@ -1,6 +1,6 @@
 # Endemic periodic orbit of a seasonal predator-prey model with disease in the prey
 
-**Model.** Let $S$, $I$, $P$ be susceptible prey, infected prey and predators. With $\omega$-periodic rates (prey recruitment $\Lambda$, prey death $\mu$, predation on susceptibles $a$, incidence $\beta$, predation on infected prey $\eta$, removal of infected prey $c$ with $c(t) > \mu(t)$, conversion efficiencies $\gamma$ and $\theta$, predator vital parameters $r$ and $b$) and a functional response $f(S,I,P)$,
+**Model.** Let $S$, $I$, $P$ be susceptible prey, infected prey and predators. With $\omega$-periodic rates (prey recruitment $\Lambda$, prey death $\mu$, predation on susceptibles $a$, incidence $\beta$, predation on infected prey $\eta$, removal of infected prey $c$ with $c(t) \ge \mu(t)$, conversion efficiencies $\gamma$ and $\theta$, predator vital parameters $r$ and $b$) and a functional response $f(S,I,P)$,
 
 $$\begin{aligned} S' &= \Lambda(t) - \mu(t) S - a(t) f(S,I,P) P - \beta(t) S I,\\ I' &= \beta(t) S I - \eta(t) P I - c(t) I,\\ P' &= \bigl(r(t) - b(t) P\bigr) P + \gamma(t) a(t) f(S,I,P) P + \theta(t)\eta(t) P I. \end{aligned}$$
 

@@ -6,6 +6,12 @@ $$\mathrm{GTR}_\pi=\{Q\in\mathcal L_n: D(\pi)Q=Q^TD(\pi)\},\qquad \mathrm{GTR}_\
 
 and the general time-reversible model $\mathrm{GTR}^+=\bigcup_\pi\mathrm{GTR}_\pi^+$, where $\mathcal L_n$ are the zero row sum matrices and $\mathcal L_n^+$ the rate matrices.
 
+Every $Q\in\mathrm{GTR}_\pi$ can be written as $Q=SD(\pi)+\mathrm{diag}(Q)$ with $S$ symmetric with zero diagonal; write $Q=Q(s,\pi)$, where $s$ lists the off-diagonal entries of $S$. For $\sigma\in S_n$ let $K_\sigma$ be the permutation matrix with $e_iK_\sigma=e_{\sigma(i)}$. For a permutation group $G\le S_n$ (Definition 3.6 of the source),
+
+$$\mathrm{TR}_{(\pi,G)}=\{Q(s,\pi)\in\mathrm{GTR}_\pi: K_\sigma^{-1}Q(s,\pi)K_\sigma=Q(s,\pi K_\sigma)\ \text{for all }\sigma\in G\},\qquad \mathrm{TR}^+_{(\pi,G)}=\mathrm{TR}_{(\pi,G)}\cap\mathcal L_n^+,$$
+
+equivalently $K_\sigma^{-1}SK_\sigma=S$ for all $\sigma\in G$: the symmetry is imposed on $S$, and $\sigma$ permutes $\pi$, so $G$ acts on the whole model rather than on each $\mathrm{TR}_{(\pi,G)}$. This differs from the equivariant models of Draisma and Kuttler, as Section 3.1 of the source notes; with this definition $G=D_4$ gives HKY.
+
 **Lemma.** For any fixed $D\in\mathrm{Mat}_n(\mathbb R)$, $\mathrm{Comm}^T(D)=\{A: DA=A^TD\}$ is a Jordan subalgebra of $\mathrm{Mat}_n(\mathbb R)$. Hence $\mathrm{GTR}_\pi=\mathrm{Comm}^T(D(\pi))\cap\mathcal L_n$ is a Jordan algebra.
 
 **Theorem.**

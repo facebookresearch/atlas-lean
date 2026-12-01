@@ -3,7 +3,7 @@
 **Setting.** As for Fair Proportion rankings: $T=(T_a,T_b)$ is a rooted binary phylogenetic $X$-tree with maximal pendant subtrees $T_a,T_b$ on $n_a\ge n_b$ leaves, strictly positive edge lengths, Fair Proportion index $FP_T(x)=\sum_{e\in P(T;\rho,x)}\lambda_e/D_e$, and $\widetilde T$ the induced subtree after deleting leaves.
 
 **Theorem.**
-1. (Lowest becomes highest) For every $T$ with $n\ge2$ there are strictly positive edge lengths such that $\pi_T$ is strict and, after deleting the leaf $y$ with minimal $FP_T$, the leaf with the second lowest $FP_T$ value has the highest $FP_{\widetilde T}$ value.
+1. (Lowest becomes highest) For every $T$ with $n\ge2$ there are strictly positive edge lengths such that $\pi_T$ is strict and deleting the leaf $y$ with minimal $FP_T$ results in a strict ranking $\pi_{\widetilde T}$ of $X\setminus\{y\}$ in which the leaf with the second lowest $FP_T$ value has the highest $FP_{\widetilde T}$ value.
 2. (Bound for the top species) Let $n\ge3$ and $x^*=\arg\max_xFP_T(x)$. If any leaf $x'\ne x^*$ is deleted, the number $\mathcal N$ of leaves with higher $FP_{\widetilde T}$ value than $x^*$ satisfies $\mathcal N\le n_a-1$ (and $\lfloor\frac{n-1}2\rfloor\le n_a-1$). For every tree there are edge lengths with a strict ranking attaining $\mathcal N=n_a-1$.
 3. (Ultrametric caterpillars are robust) If $T$ is an ultrametric caterpillar with $n\ge3$ and $X'\subset X$, then $FP_T(x_i)\ge FP_T(x_j)$ implies $FP_{\widetilde T}(x_i)\ge FP_{\widetilde T}(x_j)$ for all surviving $x_i,x_j$.
 

@@ -2,7 +2,7 @@
 
 **Setting.** Expression levels $X_t=(X^1_t,\dots,X^p_t)$ of $p$ genes are observed at times $t=1,\dots,n$. The process takes real values, and its joint law has a density with respect to Lebesgue measure on $\mathbb R^{p\times n}$ (as assumed in Section 1 of the source and used in its Lemmas 1–2). A dynamic Bayesian network (DBN) represents the law of $X$ by a DAG whose edges point from time $t-1$ to time $t$. Assume
 - (A1) $X$ is first-order Markov: $X_t\perp X_{1:t-2}\mid X_{t-1}$ for $t\ge3$;
-- (A2) genes at a given time are conditionally independent given the past: $X^i_t\perp X^j_t\mid X_{1:t-1}$ for $i\ne j$.
+- (A2) genes at a given time are mutually conditionally independent given the past: $f(x_t\mid x_{1:t-1})=\prod_{i=1}^pf(x^i_t\mid x_{1:t-1})$ for every $t\ge1$ (with nothing conditioned on at $t=1$). The source's Assumption 2 says this in words ("the random variables $\{X^i_t\}_i$ are conditionally independent given the past") but prints the pairwise form $X^i_t\perp X^j_t\mid X_{1:t-1}$ for $i\ne j$, which is weaker when $p\ge3$; its proof of Lemma 1 uses the product form.
 
 For $j\in[p]$ let $X^{-j}_{t-1}$ denote the other $p-1$ genes at time $t-1$. Define the full-order DAG and, for $q<p$, the **$q$-th order conditional dependence DAG**
 

@@ -2,13 +2,13 @@
 
 **Model.** In the DLCoal model on a rooted species tree $T$ (edge lengths in coalescent units, depth $\Delta$, minimum branch length $f$), a locus tree grows top-down, starting from a single gene copy at the root of $T$: each gene copy duplicates at rate $\lambda$ and is lost at rate $\mu$ ($\lambda\ne\mu$), with one daughter edge per duplication, and every surviving copy bifurcates at speciations. Gene trees then arise by a Kingman coalescent inside the locus tree, conditioned so that lineages at the bottom of a daughter edge coalesce below its top. Gene trees are multi-labelled (several copies per species).
 
-**Quartet events.** Fix species $A,B,C,D$ with species quartet $AB|CD$. Condition on the copy numbers $\mathcal X=(\mathcal A,\mathcal B,\mathcal C,\mathcal D)\ge\vec 1$ and on the number $I\ge1$ of locus copies leaving the most recent common ancestor $R$ of the quartet (measure $\mathbb P''$). Pick one copy $a,b,c,d$ per species uniformly at random, let $i_x$ be the ancestral lineage of $x$ at $R$, and let $Q_1,Q_2,Q_3$ be the events that the gene quartet is $ab|cd$, $ac|bd$, $ad|bc$. Put $x=\mathbb P''[i_a=i_b]$, $y=\mathbb P''[i_c=i_d]$.
+**Quartet events.** Fix species $A,B,C,D$ with species quartet $AB|CD$. Condition on the copy numbers $\mathcal X=(\mathcal A,\mathcal B,\mathcal C,\mathcal D)\ge\vec 1$ and on the number $I\ge1$ of locus copies leaving a vertex $R$ of the species tree (measure $\mathbb P''$), where $R$ is the most recent common ancestor of $A,B,C,D$ in the balanced case and of $A,B,C$ in the caterpillar case below. Pick one copy $a,b,c,d$ per species uniformly at random, let $i_x$ be the ancestral lineage of $x$ at $R$ (for $x\in\{a,b,c\}$ in the caterpillar case), and let $Q_1,Q_2,Q_3$ be the events that the gene quartet is $ab|cd$, $ac|bd$, $ad|bc$. Put $x=\mathbb P''[i_a=i_b]$, $y=\mathbb P''[i_c=i_d]$.
 
 **Proposition (balanced quartet).** If the root of $T^{\{A,B,C,D\}}$ lies on the internal edge, then almost surely $x\wedge y\ge 1/I$ and
 
 $$\mathbb P''[Q_1]-\mathbb P''[Q_2]>\tfrac1{12}\Big(\big(x-\tfrac1I\big)\wedge\big(y-\tfrac1I\big)\Big).$$
 
-**Proposition (caterpillar quartet).** If the root lies on the pendant edge of $D$, then almost surely $x\ge 1/I$ and
+**Proposition (caterpillar quartet).** If the root lies on the pendant edge of $D$, so that the species quartet is $(((A,B),C),D)$ and $R$ is the most recent common ancestor of $A,B,C$, strictly below the root of the quartet, then almost surely $x\ge 1/I$ and
 
 $$\mathbb P''[Q_1]-\mathbb P''[Q_2]>\tfrac13\big(x-\tfrac1I\big).$$
 
