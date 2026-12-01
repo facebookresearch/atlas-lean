@@ -37,7 +37,7 @@ clause (c), the evaluation is at $F_k^j(n)$, not at $F_{k'}^{j'}(n)$.
 
 * The shifted comparison is Theorem 7.5 (p. 20) of the article below. It uses
   Proposition 7.1 (p. 18) and Theorem 7.2, equation (7.3) (p. 19), via
-  `hofL_iterate_le_iff_hofstadterF_iterate_le` and `hofCount_one_succ_le.compare_images`.
+  `hofL_iterate_le_iff_hofstadterF_iterate_le` and `hofstadter_image_length_succ_comparison`.
   The paper's Rocq development records the result as `Thm_7_5` in `Article1.v`.
 
 * Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
@@ -214,6 +214,6 @@ public theorem hofstadterF_iterate_succ_le_iterate {k j : ℕ} (hk : 1 ≤ k) (h
   · rcases n with _ | n
     · rw [(hofL_iterate_basic hk j).2.1, (hofL_iterate_basic hk' (j + 1)).2.1]
     · rw [(hofL_iterate_basic hk j).1, (hofL_iterate_basic hk' (j + 1)).1]
-      exact ((hofCount_one_succ_le.compare_images hk₂ (n + 1)).2 j hj (Nat.succ_pos n)).le
+      exact ((hofstadter_image_length_succ_comparison hk₂ (n + 1)).2 j hj (Nat.succ_pos n)).le
 
 end MetaMathlibExt
