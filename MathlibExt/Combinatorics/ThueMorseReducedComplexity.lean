@@ -28,16 +28,6 @@ namespace MathlibExt.Combinatorics.ReducedComplexitiesWanted
 
 open MetaMathlibExt InfiniteWord
 
-private theorem thueMorse_double (i : ℕ) : thueMorse (2 * i) = thueMorse i := by
-  rcases i with _ | i
-  · rfl
-  · simp [thueMorse]
-
-private theorem thueMorse_double_add_one (i : ℕ) : thueMorse (2 * i + 1) = !thueMorse i := by
-  rw [Nat.add_comm, thueMorse, Nat.digits_add 2 (by decide) 1 i (by decide) (Or.inl (by decide))]
-  simp [thueMorse, ← decide_not]
-  omega
-
 -- The second half of a block of length 2^(k+1) complements its first half.
 private theorem thueMorse_shift (k i : ℕ) (hi : i < 2 ^ k) :
     thueMorse (2 ^ k + i) = !thueMorse i := by

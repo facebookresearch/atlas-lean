@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetGapConditi
 public import MathlibExt.Combinatorics.Additive.RestrictedSumsetCardinality
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourOneRegularGap
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourEqualOuterSumEq
+public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFibonacciGrowth
 
 /-!
 # Restricted signed sumsets (statements)
@@ -229,21 +230,6 @@ public theorem_wanted eq_scaled_zeroInterval_of_extremal
           (h : ℤ) * (h + 1) + 1 ∧
         ∃ b d, 0 < d ∧ (tailFinset a : Set ℤ).IsAPOfLengthWith (k - 1) b d)) :
     orderedFinset a = scaleFinset (a ⟨1, by omega⟩) (zeroInterval k)
-
-/-- **Restricted signed sumsets of sets with Fibonacci-type growth.** Let $h \ge 3$ and let
-$a_1 < a_2 < \dots < a_{h+1}$ be positive integers such that $a_i \ge a_{i-1} + a_{i-2}$ for
-every $i$ with $4 \le i \le h + 1$. Write $h^{\wedge}_{\pm} A$ for the restricted signed
-$h$-fold sumset of $A = \{a_1, \dots, a_{h+1}\}$. Then $|h^{\wedge}_{\pm} A| \ge (h+1)^2 + 1$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 7. -/
-public theorem_wanted card_restrictedSignedSumset_ge_of_fibonacci_growth
-    (h : ℕ) (hh : 3 ≤ h) (a : Fin (h + 1) → ℤ) (ha : StrictMono a)
-    (hpos : ∀ i, 0 < a i)
-    (hgrowth : ∀ i : Fin (h - 2),
-      a ⟨i + 3, by omega⟩ ≥ a ⟨i + 2, by omega⟩ + a ⟨i + 1, by omega⟩) :
-    ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) ≥
-      ((h + 1 : ℕ) : ℤ) ^ 2 + 1
 
 
 /-- **Lower bound for restricted signed 4-fold sumsets of positive integers.** Let $k \ge 5$,

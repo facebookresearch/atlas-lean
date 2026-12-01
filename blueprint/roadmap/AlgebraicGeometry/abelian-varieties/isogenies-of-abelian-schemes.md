@@ -50,7 +50,7 @@ alone counts the rank, not geometric points.
 - [Finite morphisms are the proper locally quasi-finite morphisms](../schemes-and-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
   for the finiteness of the kernel when $f$ is fibrewise an isogeny, and of $n_A$: both are proper
   with finite fibres
-- [Flatness and étaleness criteria for homomorphisms of group schemes](flatness-and-etaleness-criteria-for-group-schemes.md),
+- [Flatness and étaleness criteria for homomorphisms of group schemes](flatness-and-etaleness-criteria-steps/flatness-and-etaleness-criteria-for-group-schemes.md),
   for the fibrewise criterion of flatness (item 1), applied to a surjective $f$ and to $n_A$; for
   the flatness on the fibres of a surjective homomorphism onto a smooth group scheme and the
   étaleness of $n_A$ on a fibre through its differential (item 3); and for the passage from the
