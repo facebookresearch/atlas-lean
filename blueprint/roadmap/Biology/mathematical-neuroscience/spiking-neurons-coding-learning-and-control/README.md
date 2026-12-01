@@ -20,3 +20,8 @@ Spiking and threshold neurons and the statistics of spike trains: coincidence de
 - [Variational sensitivity of rhythmic motor systems](variational-sensitivity-of-rhythmic-motor-systems/README.md)
 - [First-passage times of neuron models](neuronal-first-passage-times/README.md)
 - [Neurons, channels and neural coding](neurons-channels-and-neural-coding/README.md)
+- [Piecewise contractive integrate-and-fire networks](piecewise-contractive-integrate-and-fire-networks/README.md)
+
+## Further mathematical reading
+
+- [Rates, interval laws and higher-order coordination: goodness of fit for spike-train models](mathematical-neuroscience-reading-guide.md)
