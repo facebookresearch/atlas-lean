@@ -97,9 +97,10 @@ private noncomputable def threeLevelCycle : MultigridHierarchy ℝ coordinateLev
   .finer coordinateLevel (by decide)
     (.finer middleLevel (by decide) (.base middleLevel.coarseMatrix (by simp)))
 
--- The middle level performs two half-residual updates. A cycle started from zero
--- returns three quarters of the residual, not the exact coarse solution.
-example : threeLevelCycle.vCycle ![2, 3] ![0, 7] = (![3 / 2, 7] : Fin 2 → ℝ) := by
+-- The fine residual restricts to 1. Two half-residual updates from zero contribute 3/4,
+-- giving 7/4 at the first fine coordinate; starting the coarse cycle from the restricted
+-- fine guess 1 would instead give 2, as would using an exact coarse solve at that level.
+example : threeLevelCycle.vCycle ![2, 3] ![1, 7] = (![7 / 4, 7] : Fin 2 → ℝ) := by
   simp only [threeLevelCycle, MultigridHierarchy.vCycle]
   funext i
   fin_cases i <;>

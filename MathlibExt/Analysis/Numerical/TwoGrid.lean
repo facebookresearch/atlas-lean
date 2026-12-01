@@ -15,12 +15,12 @@ import Mathlib.Tactic.Abel
 /-!
 # Two-grid iteration
 
-A fine-grid residual is first reduced by a smoother, then restricted to the coarse
-space. The fine iterate is corrected by prolongating the coarse solve, and the
-transpose smoother is applied to the remaining residual. We prove the ordered product
+Presmoothing updates the fine iterate, and the recomputed residual is restricted to the
+coarse space. The fine iterate is corrected by prolongating the coarse correction, and
+the transpose smoother is applied to the remaining residual. We prove the ordered product
 for the new error with an exact coarse solve, define the recursive V-cycle, and give
 linear interpolation and full weighting on a one-dimensional mesh with zero endpoints.
-No convergence estimate is asserted for an arbitrary choice of smoother and transfers.
+An arbitrary smoother need not reduce the residual; no convergence estimate is asserted.
 
 ## References
 
@@ -148,8 +148,9 @@ namespace MultigridHierarchy
 
 variable {R : Type*} [Field R]
 
-/-- One multigrid V-cycle. The coarsest system is solved exactly, and each finer
-level uses a recursive V-cycle starting from zero to solve the restricted residual. -/
+/-- One multigrid V-cycle. The coarsest system is solved exactly. At each finer level,
+a recursive V-cycle initialized at zero supplies an approximate coarse correction
+for the restricted residual. -/
 noncomputable def vCycle : {n : ℕ} → {A : Matrix (Fin n) (Fin n) R} →
     MultigridHierarchy R A → (Fin n → R) → (Fin n → R) → (Fin n → R)
   | _, _, .base A _, f, _ => A⁻¹ *ᵥ f
