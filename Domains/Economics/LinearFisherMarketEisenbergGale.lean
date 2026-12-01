@@ -9,23 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Economics.LinearFisherMarket
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Topology.Order.OrderClosed
 
 @[expose] public section
 
 /-! # Eisenberg–Gale optima are equilibria (necessity)
 
 Let `x` be an optimal solution of the Eisenberg–Gale program of a linear Fisher market. Varying
-`x` in the direction that moves a small amount of good `k` from buyer `i'` to buyer `i` (or, when
-good `k` is not fully sold, that simply gives a small amount to buyer `i`) and differentiating the
+`x` in the direction that moves a small amount of good `j` from buyer `i'` to buyer `i` (or, when
+good `j` is not fully sold, that simply gives a small amount to buyer `i`) and differentiating the
 objective `∑ i, budget i * log (utility i ⬝ᵥ x i)` gives comparison rates between buyers. With
-the prices `p j = max_k (budget k * utility k j / (utility k ⬝ᵥ x k))`, the allocation and these
+the prices `p j = max_i (budget i * utility i j / (utility i ⬝ᵥ x i))`, the allocation and these
 prices satisfy the three equilibrium conditions, hence form an equilibrium. This is the necessity
 half of the Eisenberg–Gale theorem: every optimum of the program is an equilibrium allocation.
 
@@ -40,12 +34,17 @@ half of the Eisenberg–Gale theorem: every optimum of the program is an equilib
 
 ## References
 
+* E. Eisenberg and D. Gale, "Consensus of subjective probabilities: the pari-mutuel method",
+  *Ann. Math. Statist.* 30 (1959), 165–168.
 * D. Chakrabarty, N. R. Devanur and V. V. Vazirani, *Rationality and strongly polynomial
-  solvability of Eisenberg–Gale markets with two agents*, §2.1: the convex program (4) and the
-  equilibrium conditions (1)–(3).
-* V. V. Vazirani, *Algorithmic Game Theory*, Cambridge University Press, 2007, ch. 5, §5.2:
-  optima of the Eisenberg–Gale program (5.1) are market equilibria, via the
-  Karush–Kuhn–Tucker conditions (Theorem 5.1).
+  solvability of Eisenberg–Gale markets with two agents*, §2.1: the convex program (4), the
+  equilibrium conditions (1)–(3) and Theorem 2.1. The numbering "§2.1" and "(1)–(4)" refers
+  to the authors' preprint (www-dev.ics.uci.edu EG2.pdf); the journal version is SIAM J.
+  Discrete Math. 24(3) (2010), 1117–1136, doi:10.1137/070693072.
+* V. V. Vazirani, "Combinatorial algorithms for market equilibria", Chapter 5 of
+  *Algorithmic Game Theory*, edited by N. Nisan, T. Roughgarden, É. Tardos and V. V.
+  Vazirani, Cambridge University Press, 2007, §5.2: optima of the Eisenberg–Gale program
+  (5.1) are market equilibria, via the Karush–Kuhn–Tucker conditions (Theorem 5.1).
 -/
 
 namespace MathlibExt.Economics
@@ -54,7 +53,7 @@ open Matrix
 
 namespace LinearFisherMarket
 
-variable {B G : Type*} [Fintype B] [Fintype G] [Nonempty B] [Nonempty G]
+variable {B G : Type*} [Fintype B] [Fintype G]
   {M : LinearFisherMarket B G}
 
 private theorem hasDerivAt_nonpos_of_eventually_le {f : ℝ → ℝ} {f' : ℝ}
@@ -106,7 +105,6 @@ private theorem hasDerivAt_budget_log_sub (c u v : ℝ) (hu : u ≠ 0) :
     ring
   rwa [e] at h4
 
-omit [Nonempty B] [Nonempty G] in
 private theorem transfer_rate_le {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) {i i' : B} {j : G}
     (hxj : 0 < x i' j) :
@@ -338,7 +336,6 @@ private theorem transfer_rate_le {x : B → G → ℝ}
   have hnonpos := hasDerivAt_nonpos_of_eventually_le hderiv hδpos hle
   exact sub_nonpos.mp hnonpos
 
-omit [Nonempty B] [Nonempty G] in
 private theorem increase_rate_le {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) {i : B} {j : G}
     (hlt : ∑ i' : B, x i' j < 1) :
@@ -500,9 +497,9 @@ private theorem increase_rate_le {x : B → G → ℝ}
     rfl
   exact hasDerivAt_nonpos_of_eventually_le hderiv hδpos hle
 
-/-- At an optimal solution of the Eisenberg–Gale program, the prices formed from the largest
-marginal rates are positive, dominate every buyer's rate, agree with it on the goods the buyer
-receives, and every good is fully sold. -/
+/-- If `x` is an optimal solution of the Eisenberg–Gale program, there are positive prices `p`
+with `budget i * utility i j / (utility i ⬝ᵥ x i) ≤ p j` for every buyer `i` and good `j`, with
+equality whenever `0 < x i j`, and every good is fully sold: `∑ i, x i j = 1`. -/
 theorem IsEisenbergGaleOptimal.exists_price_ratio_le {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) :
     ∃ p : G → ℝ, (∀ j, 0 < p j) ∧
@@ -512,7 +509,6 @@ theorem IsEisenbergGaleOptimal.exists_price_ratio_le {x : B → G → ℝ}
   classical
   have hxc := hx
   obtain ⟨⟨hnn, hsupply⟩, hpos, hopt⟩ := hx
-  have : Nonempty G := inferInstance
   have hfull : ∀ j : G, ∑ i : B, x i j = 1 := by
     intro j
     by_contra hne
@@ -535,10 +531,13 @@ theorem IsEisenbergGaleOptimal.exists_price_ratio_le {x : B → G → ℝ}
     obtain ⟨i, hi⟩ := M.exists_valuing_buyer j
     rw [hzero i] at hi
     exact lt_irrefl _ hi
+  have hne : ∀ j, (Finset.univ.image fun i =>
+      M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)).Nonempty := fun j =>
+    (M.exists_valuing_buyer j).elim fun i _ => ⟨_, Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩
   set p : G → ℝ := fun j => Finset.max'
     (Finset.univ.image
       (fun i => M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i)))
-    (Finset.image_nonempty.mpr Finset.univ_nonempty) with hpdef
+    (hne j) with hpdef
   have hle : ∀ i j,
       M.budget i * M.utility i j / (M.utility i ⬝ᵥ x i) ≤ p j := by
     intro i j
@@ -563,8 +562,10 @@ theorem IsEisenbergGaleOptimal.exists_price_ratio_le {x : B → G → ℝ}
     rw [← hi₀]
     exact transfer_rate_le hxc hxij
 
-/-- An optimal solution of the Eisenberg–Gale program satisfies the three equilibrium
-conditions at the prices of `exists_price_ratio_le`. -/
+/-- An optimal solution `x` of the Eisenberg–Gale program satisfies, for some prices `p`, the
+three equilibrium conditions of Chakrabarty, Devanur and Vazirani: every positively priced good
+is fully sold, a buyer receives only goods of highest utility-to-price ratio, and every buyer
+spends exactly her budget. -/
 theorem IsEisenbergGaleOptimal.exists_satisfiesEquilibriumConditions {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) :
     ∃ p : G → ℝ, M.SatisfiesEquilibriumConditions p x := by
