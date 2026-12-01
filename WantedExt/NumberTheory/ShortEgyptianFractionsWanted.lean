@@ -29,6 +29,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Ring.Rat
 public import Mathlib.Data.Fintype.Basic
 public import MathlibExt.NumberTheory.ShortEgyptianFractions
+public import MathlibExt.NumberTheory.ShortEgyptianFractionsGreedy
 
 @[expose] public section
 
@@ -44,14 +45,5 @@ Source: [*Short Egyptian fractions*, occurrence of an exact denominator](https:/
 public theorem_wanted exists_expansion_one_with_denominator (m : ℕ) (hm : 2 ≤ m) :
     ∃ k : ℕ, ∃ n : Fin k → ℕ, (∀ i, 1 ≤ n i) ∧ StrictMono n ∧
       (∑ i : Fin k, (1 : ℚ) / n i) = 1 ∧ ∃ i, n i = m
-
-/-- **Every proper positive rational has an Egyptian expansion.** For natural $1\le a<b$,
-there is a finite strictly increasing list of denominators, each at least $2$, with sum of
-reciprocals equal to $a/b$ in $\mathbb Q$. The input need not be in lowest terms.
-
-Source: [*Short Egyptian fractions*, existence conjunct](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ShortEgyptianFractions.lean#L7-L24). -/
-public theorem_wanted exists_expansion_of_proper_rational (a b : ℕ) (ha : 1 ≤ a) (hab : a < b) :
-    ∃ ns : List ℕ, ns.Pairwise (· < ·) ∧ (∀ n ∈ ns, 2 ≤ n) ∧
-      (ns.map fun n => (1 : ℚ) / n).sum = (a : ℚ) / b
 
 end EgyptianFraction
