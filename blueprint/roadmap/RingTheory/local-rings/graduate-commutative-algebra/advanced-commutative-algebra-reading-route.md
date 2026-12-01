@@ -162,11 +162,11 @@ is Cohen–Macaulay exactly when $H^i_{\mathfrak m}(R)$ is nonzero only for $i =
    ([`Algebra.FormallySmooth.iff_comp_surjective`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Smooth/Basic.lean#L368 "Algebra.FormallySmooth.iff_comp_surjective"), Stacks Definition 10.138.1),
    and [smooth algebras](../../algebras-and-differentials/differentials-and-infinitesimal-lifting/smooth-algebra.md).
 3. Formally unramified algebras, with $\Omega_{A/R} = 0$
-   ([`Algebra.FormallyUnramified`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Unramified/Basic.lean#L55 "Algebra.FormallyUnramified"), Stacks Definition 10.148.1),
-   formally étale algebras, unramified and smooth
-   ([`Algebra.FormallyEtale`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L44 "Algebra.FormallyEtale"), Stacks Definition 10.150.1),
+   ([`Algebra.FormallyUnramified`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Unramified/Basic.lean#L55 "Algebra.FormallyUnramified"), Stacks Definition 10.148.1 and Lemma 10.148.3, [Tag 00UO](https://stacks.math.columbia.edu/tag/00UO)),
+   formally étale algebras, both formally unramified and formally smooth
+   ([`Algebra.FormallyEtale`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L44 "Algebra.FormallyEtale"), Stacks Definition 10.150.1 and the remark after it),
    and étale algebras, formally étale of finite presentation
-   ([`Algebra.Etale`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L202 "Algebra.Etale"), Stacks Definition 10.143.1);
+   ([`Algebra.Etale`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L202 "Algebra.Etale"), Stacks Definition 10.143.1, equivalent by Lemma 10.150.3, [Tag 00UR](https://stacks.math.columbia.edu/tag/00UR));
    [finite étale algebras and the trace form](../../algebras-and-differentials/tale-algebras-and-the-trace-form/README.md),
    and [localizations of smooth and étale algebras](../../algebras-and-differentials/localizations-of-smooth-and-tale-algebras/README.md).
 4. The [Jacobian criterion over a field](../../algebras-and-differentials/differentials-and-infinitesimal-lifting/jacobian-criterion-over-a-field.md)
