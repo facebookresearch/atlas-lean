@@ -53,6 +53,7 @@ public import MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdent
 public import MathlibExt.Combinatorics.Enumerative.RepeatingDecimalRatio
 public import MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqrtTwo
 public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour
+public import MathlibExt.NumberTheory.Digits.DecimalDigitInsertion
 
 namespace MetaMathlibExt
 
@@ -111,22 +112,6 @@ public theorem_wanted ncard_arithProg_eq_sum_divisorSummatory (n : ℕ) (hn : 1 
         ∃ a d : ℕ, 1 ≤ d ∧ (S : Set ℕ).IsAPOfLengthWith S.card a d}.ncard =
       ∑ m ∈ Finset.range n, ∑ k ∈ Finset.Icc 1 m, m / k
 
-/-- **Inserting a digit and the digit sum.** Let $n \ge 1$ have the $\ell$ decimal digits
-$d_{\ell-1} \dots d_1 d_0$, so that $n = \sum_{j<\ell} d_j 10^j$. Let $S(n)$ be the set of the
-numbers $\sum_{j<i} d_j 10^j + x \cdot 10^i + \sum_{i \le j < \ell} d_j 10^{j+1}$ with
-$0 \le i \le \ell$ and $x \in \{0, \dots, 9\}$, excluding $i = \ell$ with $x = 0$: these are the
-numbers obtained by inserting one decimal digit $x$ anywhere in the decimal expansion of $n$,
-without creating a leading zero. Then the number of elements of $S(n)$ that are at most $10n$,
-that is, the position of $10n$ when $S(n)$ is listed in increasing order, equals the digit sum
-$d_0 + d_1 + \dots + d_{\ell-1}$ of $n$ (A007953).
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 6 (`jis-2026-26.1.8-thm-6`). -/
-public theorem_wanted card_digitInsertion_le_ten_mul_eq_digitSum (n : ℕ) (hn : 1 ≤ n) :
-    let L := Nat.digits 10 n
-    let S : Finset ℕ := (((Finset.range (L.length + 1)) ×ˢ Finset.range 10).filter
-        fun p => ¬(p.1 = L.length ∧ p.2 = 0)).image fun p => Nat.ofDigits 10 (L.insertIdx p.1 p.2)
-    (S.filter (· ≤ 10 * n)).card = L.sum
 
 /-- **The ceiling of $\cot(\pi/(2m))$ rises in steps of $0$ or $1$.** For $m \ge 1$ let
 $g(m) = \lceil \cot(\pi/(2m)) \rceil$. Then for every $m \ge 1$, $g(m) \le g(m+1)$ and
