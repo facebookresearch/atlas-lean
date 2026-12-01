@@ -20,12 +20,13 @@ import Mathlib.Tactic.Positivity
 # Stabilizing proportional and PI gains
 
 For a strictly proper plant and a proper controller with nonzero denominators, the
-negative-feedback denominator has the degree and leading coefficient of the product of
-those denominators. For a first-order plant with a PI controller and a second-order
-integrating plant with a proportional controller, the coefficients give explicit strict
-stability conditions. The discriminant gives the poles of the closed loop around the
-integrating plant and locates the transition from distinct real poles to a double pole
-and then to nonreal poles.
+cleared characteristic polynomial of negative feedback has the degree and leading
+coefficient of the product of those denominators. For a first-order plant with a PI
+controller and a second-order integrating plant with a proportional controller, the
+coefficients give explicit strict stability conditions for the cleared polynomials.
+For the integrating plant the discriminant distinguishes two distinct real roots,
+a repeated real root, and two nonreal roots. These are roots before cancellation, not
+necessarily poles of the reduced transfer function.
 
 ## References
 
@@ -197,11 +198,13 @@ theorem integrating_proportional_characteristic (a b k : ℝ) (ha : 0 < a) (hb :
   rw [h, feedbackQuadratic_hurwitz_iff, mul_pos_iff_of_pos_left hb]
   simp [ha]
 
-/-- **Root locus of the proportional integrating loop.** With `b > 0`, the closed-loop
-poles are the quadratic-formula roots for discriminant `a² - 4 * b * k`. Below the critical
-gain `a² / (4 * b)` the poles are distinct and real. At that gain the polynomial is the
-square of the linear factor at `-a / 2`; above it the poles have real part `-a / 2` and
-opposite nonzero imaginary parts. -/
+/-- **Roots of the cleared polynomial for the proportional integrating loop.** With `b > 0`,
+the roots before cancellation are the quadratic-formula roots for discriminant
+`a² - 4 * b * k`. Below the critical gain `a² / (4 * b)` they are distinct and real. At
+that gain the polynomial is the square of the linear factor at `-a / 2`; above it the
+roots have real part `-a / 2` and opposite nonzero imaginary parts. For example, at
+`a = b = 1` and `k = 0` the cleared polynomial is `s(s + 1)`, but the reduced transfer
+function is identically zero and has no poles. -/
 theorem integrating_proportional_root_locus (a b k : ℝ) (hb : 0 < b) :
     let d : ℝ := a ^ 2 - 4 * b * k
     let u := (-(a : ℂ) + Complex.sqrt (d : ℂ)) / 2
