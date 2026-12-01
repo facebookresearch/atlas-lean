@@ -21,8 +21,8 @@ cells of ploidy `τ > 0` with diploid normal cells. At a locus where the maligna
 integer number `q` of copies, the observed copy ratio is `R = (α q + 2 (1 - α)) / D`
 (`copyRatio α τ q`), where `D = α τ + 2 (1 - α)` (`mixCopy α τ`) is the average copy number
 across all cells of the sample (Carter et al. 2012, Eq. 1). Zack et al. (2013, Online Methods,
-section 5) invert this relation, `q = D R / α - 2 (1 - α) / α`, and, in samples whose purity and
-ploidy ABSOLUTE estimates, replace `R` by the copy ratio `R' = q / τ` of the malignant cells
+section 5) invert this relation, `q = D R / α - 2 (1 - α) / α`, and, in samples for which ABSOLUTE
+estimates purity and ploidy, replace `R` by the copy ratio `R' = q / τ` of the malignant cells
 (in-silico admixture removal) before running GISTIC.
 
 `copyRatio_purity_correction` states the inversion and the corrected ratio
@@ -32,8 +32,8 @@ the correction dilates them back. Zack et al. print the corrected ratio as
 `R / α - 2 (1 - α) / (α τ)`, which is its form when `D = τ`, that is when `τ = 2` or `α = 1`;
 the general form is `(D R - 2 (1 - α)) / (α τ)`.
 
-The identities need neither that `τ` be the genome-wide mean of the copy numbers nor any
-normalisation of `R`; with `τ` that mean, the weighted mean of `R` is `1`
+The identities hold for every `τ > 0`: they do not need `τ` to be the genome-wide mean of the
+copy numbers, the value that makes the weighted mean of `R` equal to `1`
 (`sum_mul_copyRatio_eq_one`).
 
 ## Main results
