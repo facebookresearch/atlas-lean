@@ -102,22 +102,6 @@ public theorem_wanted sections_hasNSProperty_iff_heightChocolateBarGrundy_eq_xor
       ∀ w x y, y ≤ F w x →
         heightChocolateBarGrundy (fun v ↦ F (v 0) (v 1)) ![w, x] y = w ^^^ x ^^^ y
 
-/-- **Nim-sum Grundy numbers of chocolate bars with four functions.** Let
-$f_1, f_2, f_3, f_4 : \mathbb{N} \to \mathbb{N}$ be monotone. Then all four have the NS property if
-and only if, for all natural numbers $x_1, x_2, x_3, x_4, z$ with $x_t \le f_t(z)$ for every $t$,
-the Grundy number of the chocolate bar $\mathrm{CB}(f_1, f_2, f_3, f_4, x_1, x_2, x_3, x_4, z)$
-equals $x_1 \oplus x_2 \oplus x_3 \oplus x_4 \oplus z$, where $\oplus$ is nim-sum (bitwise
-exclusive or).
-
-Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
-Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
-Article G3, Theorem 5 (`integers-2025-G3-thm-5`). -/
-public theorem_wanted forall_hasNSProperty_iff_chocolateBarGrundy_eq_xor_four
-    {f : Fin 4 → ℕ → ℕ} (hf : ∀ t, Monotone (f t)) :
-    (∀ t, HasNSProperty (f t)) ↔
-      ∀ (x : Fin 4 → ℕ) z, (∀ t, x t ≤ f t z) →
-        chocolateBarGrundy f x z = x 0 ^^^ x 1 ^^^ x 2 ^^^ x 3 ^^^ z
-
 /-- **P-positions of a three-dimensional chocolate bar with floor-quotient height.** Let $k$ be a
 natural number with $k \equiv 3 \pmod 4$, and let $F(w, x) = \lfloor (w + x) / k \rfloor$. For
 all $w, x, y \in \mathbb{N}$ with $y \le F(w, x)$, the three-dimensional chocolate bar
@@ -130,30 +114,6 @@ Article G3, Theorem 8 (`integers-2025-G3-thm-8`). -/
 public theorem_wanted heightChocolateBarGrundy_add_div_eq_zero_iff {k : ℕ} (hk : k % 4 = 3)
     {w x y : ℕ} (hy : y ≤ (w + x) / k) :
     heightChocolateBarGrundy (fun v ↦ (v 0 + v 1) / k) ![w, x] y = 0 ↔ w ^^^ x ^^^ y = 0
-
-/-- **Height-one chocolate bars with nim-sum Grundy numbers.** Let $s \in \mathbb{N}$ and let
-$F : \mathbb{N}^s \to \mathbb{N}$ be monotone for the coordinatewise order, with $F(x) \le 1$ for
-all $x$. For $x \in \mathbb{N}^s$, $i < s$ and $t \in \mathbb{N}$ write $x[i \mapsto t]$ for $x$
-with its $i$-th coordinate replaced by $t$, and suppose that for all $x$ and $i$ there is a $t$
-with $F(x[i \mapsto t]) = 1$. Write $\oplus$ for nim-sum. Then the following are equivalent:
-(a) for all $x \in \mathbb{N}^s$ and $i < s$ there is an even $m \in \mathbb{N}$ (depending on $x$
-and $i$) such that $F(x[i \mapsto t]) = 1$ for $t \ge m$ and $F(x[i \mapsto t]) = 0$ for $t < m$;
-(b) for all $x \in \mathbb{N}^s$ and $y \in \mathbb{N}$ with $y \le F(x)$, the Grundy number of the
-chocolate bar $\mathrm{CB}(F, x_0, \dots, x_{s-1}, y)$ is
-$x_0 \oplus \cdots \oplus x_{s-1} \oplus y$.
-
-The hypothesis that every section takes the value $1$ is that of Lemma 9, from which the
-corollary is derived.
-
-Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
-Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
-Article G3, Corollary 1 (`integers-2025-G3-cor-1`). -/
-public theorem_wanted indicator_sections_iff_heightChocolateBarGrundy_eq_xor {s : ℕ}
-    {F : (Fin s → ℕ) → ℕ} (hF : Monotone F) (hle : ∀ x, F x ≤ 1)
-    (hone : ∀ (x : Fin s → ℕ) i, ∃ t, F (Function.update x i t) = 1) :
-    (∀ (x : Fin s → ℕ) i, ∃ m, Even m ∧
-        (fun t ↦ F (Function.update x i t)) = (Set.Ici m).indicator 1) ↔
-      ∀ x y, y ≤ F x → heightChocolateBarGrundy F x y = (List.ofFn x).foldl (· ^^^ ·) 0 ^^^ y
 
 end
 

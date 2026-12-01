@@ -57,7 +57,8 @@ equivalence relation that contains `Γ` and is compatible with every function sy
 
 Terms are given by Mathlib's prefix encoding `Term.listEncode`, as token lists (`tokens`): `(0, v)`
 is the variable `v` and `(1, s)` the function symbol `s`, followed by the tokens of its arguments.
-Since the arity of every symbol is part of the instance, a token list determines the term.
+Since the arity of every symbol is part of the instance, a token list determines the term (not
+proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

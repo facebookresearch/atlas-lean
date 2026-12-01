@@ -1,7 +1,7 @@
 # Rosati metric on lattices of homomorphisms
 
 Let $K$ be a field of characteristic zero and let $A$ and $B$ be
-[abelian varieties](../abelian-scheme.md) over $K$ with [polarizations](../polarization.md)
+[abelian varieties](../abelian-schemes/abelian-scheme.md) over $K$ with [polarizations](../polarization.md)
 $\lambda_A \colon A \to \widehat A$ and $\lambda_B \colon B \to \widehat B$ defined over $K$, where
 $\widehat A$ and $\widehat B$ are the [dual abelian varieties](../dual-abelian-variety.md); over an
 algebraic closure $\bar K$ of $K$, $\lambda_A = \phi_L$ and $\lambda_B = \phi_M$ for ample invertible
@@ -66,7 +66,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties over $K$
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
 - [Dual abelian variety](../dual-abelian-variety.md), for $\widehat A$, $\phi_L$ and dual homomorphisms
 - [Polarization](../polarization.md)
 - [Isogenies of abelian schemes](../isogenies-of-abelian-schemes.md), for isogenies and their degree
