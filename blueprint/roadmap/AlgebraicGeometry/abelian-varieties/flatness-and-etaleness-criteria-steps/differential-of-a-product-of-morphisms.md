@@ -12,7 +12,7 @@ $m_B \circ (\alpha, \beta)$ then gives the sum.
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties, the abelian schemes over
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties, the abelian schemes over
   $\operatorname{Spec} k$
 - [Group schemes over a base](group-schemes-over-a-base.md), for the group structure of $B$ and
   its homomorphisms

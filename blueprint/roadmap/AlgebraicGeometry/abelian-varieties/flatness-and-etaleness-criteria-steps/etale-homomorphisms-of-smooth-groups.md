@@ -8,7 +8,7 @@ $T_0 A$ is an isomorphism, that is, if and only if the characteristic of $k$ doe
 
 ## Depends on
 
-- [Abelian scheme](../abelian-scheme.md), for abelian varieties, the abelian schemes over
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties, the abelian schemes over
   $\operatorname{Spec} k$
 - [Tangent space at the identity of a group scheme](tangent-space-at-the-identity.md), for the
   differential
