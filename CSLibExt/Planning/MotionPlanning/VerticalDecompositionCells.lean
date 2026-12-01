@@ -3408,12 +3408,10 @@ private theorem consecFreeAt_extremal {W : Workspace}
           rw [hee₀'] at hup
           exact lt_irrefl _ hup
 
-/-- In general position, a free-space point strictly above a vertex on
-its critical line lies in the carrier of some listed face cell or on
-some vertex wall. -/
-theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
-    (hGP : W.GeneralPosition) {p v : plane} (hp : p ∈ W.freeSpace)
-    (hv : v ∈ W.allVertices) (hvc : v 0 = p 0) (hlt : v 1 < p 1) :
+private theorem mem_faceTrapList_carrier_or_wallSet_of_side
+    {W : Workspace} (hGP : W.GeneralPosition) {p v : plane}
+    (hp : p ∈ W.freeSpace) (hv : v ∈ W.allVertices) (hvc : v 0 = p 0)
+    (hlt : v 1 < p 1 ∨ p 1 < v 1) :
     (∃ T ∈ faceTrapList W, p ∈ T.carrier) ∨
       ∃ s ∈ wallSet W, p ∈ s.carrier := by
   have hx : ∀ e ∈ edges W, e.1 0 ≠ p 0 ∨ e.2 0 ≠ p 0 := by
@@ -3433,9 +3431,15 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
     exists_max_frontier_lt hx hp1mem
   obtain ⟨z', hz'_mem, hz'p, hz'min, hz'int⟩ :=
     exists_min_frontier_gt hx hp1mem
-  by_cases hvz : v 1 < z
-  · have hzne : z ≠ v 1 := ne_of_gt hvz
-    have hzne' : z' ≠ v 1 := ne_of_gt (lt_trans hlt hz'p)
+  by_cases hvside : v 1 < z ∨ z' < v 1
+  · have hzne : z ≠ v 1 := by
+      rcases hvside with hvz | hvz'
+      · exact ne_of_gt hvz
+      · exact ne_of_lt (lt_trans hzp (lt_trans hz'p hvz'))
+    have hzne' : z' ≠ v 1 := by
+      rcases hvside with hvz | hvz'
+      · exact ne_of_gt (lt_trans hvz (lt_trans hzp hz'p))
+      · exact ne_of_lt hvz'
     obtain ⟨e₀, he₀, hz₀, hstr₀⟩ :=
       exists_straddle_of_mem_frontier hGP hz_mem hv hvc hzne
     obtain ⟨e₀', he₀', hz₀', hstr₀'⟩ :=
@@ -3457,7 +3461,7 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
     have hfree1' : p 1 ∈ slice W x₁ := mem_slice.mpr hfree1
     have hconsecR : ConsecFreeAt W e₀ e₀' x₁ :=
       consecFreeAt_extremal hGP hv hvc hp1mem hzint
-        hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p (Or.inl hvz) hslabR hp0x₁
+        hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p hvside hslabR hp0x₁
         hx₁a₁ (Or.inl rfl) hfree1' hsign₀ hsign₀'
     obtain ⟨a₀, b₀, hface, ha₀lo, hb₀hi⟩ :=
       consecFreeAt_exists_isFaceTrap hslabR hp0x₁ hx₁a₁ hconsecR
@@ -3479,16 +3483,20 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
       have hfree0' : p 1 ∈ slice W x₀ := mem_slice.mpr hfree0
       have hconsecL : ConsecFreeAt W e₀ e₀' x₀ :=
         consecFreeAt_extremal hGP hv hvc hp1mem hzint
-          hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p (Or.inl hvz) hslabL
+          hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p hvside hslabL
           hb₁x₀ hx₀p0 (Or.inr rfl) hfree0' hsign0 hsign0'
       have hcrit : ∀ v' ∈ W.allVertices, v' 0 = p 0 →
           v' 1 ≤ edgeY e₀ (p 0) ∨ edgeY e₀' (p 0) ≤ v' 1 := by
         intro v' hv' hv'0
         have heqv : v' = v :=
           eq_of_x_eq_of_gp hGP hv' hv (hv'0.trans hvc.symm)
-        left
-        rw [heqv, hz₀]
-        exact le_of_lt hvz
+        rcases hvside with hvz | hvz'
+        · left
+          rw [heqv, hz₀]
+          exact le_of_lt hvz
+        · right
+          rw [heqv, hz₀']
+          exact le_of_lt hvz'
       exact hface.1.2.2 b₁ hslabL x₀ hb₁x₀ hx₀p0 ⟨hconsecL, hcrit⟩
     · have ha₀lt : a₀ < p 0 := lt_of_le_of_ne ha₀lo ha₀eq
       have hb₀gt : p 0 < b₀ := lt_of_lt_of_le hp0a₁ hb₀hi
@@ -3503,17 +3511,39 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
         exact ⟨ha₀lt, hb₀gt, hlo, hhi⟩
       exact Or.inl ⟨faceTrapOf W e₀ e₀' a₀ b₀ hface,
         mem_faceTrapList.mpr ⟨e₀, e₀', a₀, b₀, hface, rfl⟩, hcar⟩
-  · have hzv : z ≤ v 1 := le_of_not_gt hvz
-    have hseg : ∀ t : ℝ, v 1 < t → t < p 1 →
-        (!₂[v 0, t] : plane) ∈ W.freeSpace := by
-      intro t hvt htp
-      have hzt : z < t := lt_of_le_of_lt hzv hvt
-      have hmem : t ∈ slice W (p 0) := hzint t hzt htp
-      have hfree0 : (!₂[p 0, t] : plane) ∈ W.freeSpace := mem_slice.mp hmem
-      rw [← hvc] at hfree0
-      exact hfree0
-    exact Or.inr
-      (exists_mem_wallSet_carrier_of_above hv hvc.symm hlt hp hseg)
+  · have hzv : z ≤ v 1 := le_of_not_gt (fun h => hvside (Or.inl h))
+    have hzv' : v 1 ≤ z' := le_of_not_gt (fun h => hvside (Or.inr h))
+    rcases hlt with hlt_above | hlt_below
+    · have hseg : ∀ t : ℝ, v 1 < t → t < p 1 →
+          (!₂[v 0, t] : plane) ∈ W.freeSpace := by
+        intro t hvt htp
+        have hzt : z < t := lt_of_le_of_lt hzv hvt
+        have hmem : t ∈ slice W (p 0) := hzint t hzt htp
+        have hfree0 : (!₂[p 0, t] : plane) ∈ W.freeSpace := mem_slice.mp hmem
+        rw [← hvc] at hfree0
+        exact hfree0
+      exact Or.inr
+        (exists_mem_wallSet_carrier_of_above hv hvc.symm hlt_above hp hseg)
+    · have hseg : ∀ t : ℝ, p 1 < t → t < v 1 →
+          (!₂[v 0, t] : plane) ∈ W.freeSpace := by
+        intro t htp htv
+        have htz' : t < z' := lt_of_lt_of_le htv hzv'
+        have hmem : t ∈ slice W (p 0) := hz'int t htp htz'
+        have hfree0 : (!₂[p 0, t] : plane) ∈ W.freeSpace := mem_slice.mp hmem
+        rw [← hvc] at hfree0
+        exact hfree0
+      exact Or.inr
+        (exists_mem_wallSet_carrier_of_below hv hvc.symm hlt_below hp hseg)
+
+/-- In general position, a free-space point strictly above a vertex on
+its critical line lies in the carrier of some listed face cell or on
+some vertex wall. -/
+theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
+    (hGP : W.GeneralPosition) {p v : plane} (hp : p ∈ W.freeSpace)
+    (hv : v ∈ W.allVertices) (hvc : v 0 = p 0) (hlt : v 1 < p 1) :
+    (∃ T ∈ faceTrapList W, p ∈ T.carrier) ∨
+      ∃ s ∈ wallSet W, p ∈ s.carrier := by
+  exact mem_faceTrapList_carrier_or_wallSet_of_side hGP hp hv hvc (Or.inl hlt)
 
 /-- In general position, a free-space point strictly below a vertex on
 its critical line lies in the carrier of some listed face cell or on
@@ -3523,104 +3553,7 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_below {W : Workspace}
     (hv : v ∈ W.allVertices) (hvc : v 0 = p 0) (hlt : p 1 < v 1) :
     (∃ T ∈ faceTrapList W, p ∈ T.carrier) ∨
       ∃ s ∈ wallSet W, p ∈ s.carrier := by
-  have hx : ∀ e ∈ edges W, e.1 0 ≠ p 0 ∨ e.2 0 ≠ p 0 := by
-    intro e he
-    by_cases h1 : e.1 0 = p 0
-    · by_cases h2 : e.2 0 = p 0
-      · exfalso
-        exact edge_x_ne_of_gp hGP he (h1.trans h2.symm)
-      · exact Or.inr h2
-    · exact Or.inl h1
-  have hp1mem : p 1 ∈ slice W (p 0) := by
-    rw [mem_slice]
-    have hcoord := VerticalCells.mkPoint_eq_self p
-    rw [← hcoord]
-    exact hp
-  obtain ⟨z, hz_mem, hzp, hzmax, hzint⟩ :=
-    exists_max_frontier_lt hx hp1mem
-  obtain ⟨z', hz'_mem, hz'p, hz'min, hz'int⟩ :=
-    exists_min_frontier_gt hx hp1mem
-  by_cases hvz' : z' < v 1
-  · have hzne : z ≠ v 1 := ne_of_lt (lt_trans hzp (lt_trans hz'p hvz'))
-    have hzne' : z' ≠ v 1 := ne_of_lt hvz'
-    obtain ⟨e₀, he₀, hz₀, hstr₀⟩ :=
-      exists_straddle_of_mem_frontier hGP hz_mem hv hvc hzne
-    obtain ⟨e₀', he₀', hz₀', hstr₀'⟩ :=
-      exists_straddle_of_mem_frontier hGP hz'_mem hv hvc hzne'
-    have hverts₀ := mem_allVertices_of_mem_edges he₀
-    have hp0crit : p 0 ∈ critX W := mem_critX.mpr ⟨v, hv, hvc⟩
-    obtain ⟨eR, heRcrit, hp0R⟩ : ∃ eR, eR ∈ critX W ∧ p 0 < eR := by
-      rcases hstr₀ with ⟨-, h2⟩ | ⟨-, h2⟩
-      · exact ⟨e₀.2 0, mem_critX.mpr ⟨e₀.2, hverts₀.2, rfl⟩, h2⟩
-      · exact ⟨e₀.1 0, mem_critX.mpr ⟨e₀.1, hverts₀.1, rfl⟩, h2⟩
-    obtain ⟨a₁, hslabR, -⟩ := exists_isSlab_right hp0crit heRcrit hp0R
-    have hp0a₁ : p 0 < a₁ := hslabR.2.2.1
-    obtain ⟨x₁, hp0x₁, hx₁a₁, hfree1, hsgn_lo, hsgn_hi⟩ :=
-      exists_sample_right hp hp0a₁
-    have hsign₀ : edgeY e₀ x₁ < p 1 :=
-      hsgn_lo e₀ he₀ (by rw [hz₀]; exact hzp)
-    have hsign₀' : p 1 < edgeY e₀' x₁ :=
-      hsgn_hi e₀' he₀' (by rw [hz₀']; exact hz'p)
-    have hfree1' : p 1 ∈ slice W x₁ := mem_slice.mpr hfree1
-    have hconsecR : ConsecFreeAt W e₀ e₀' x₁ :=
-      consecFreeAt_extremal hGP hv hvc hp1mem hzint
-        hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p (Or.inr hvz') hslabR hp0x₁
-        hx₁a₁ (Or.inl rfl) hfree1' hsign₀ hsign₀'
-    obtain ⟨a₀, b₀, hface, ha₀lo, hb₀hi⟩ :=
-      consecFreeAt_exists_isFaceTrap hslabR hp0x₁ hx₁a₁ hconsecR
-    by_cases ha₀eq : a₀ = p 0
-    · exfalso
-      subst ha₀eq
-      obtain ⟨d, hdcrit, hdp0⟩ : ∃ d, d ∈ critX W ∧ d < p 0 := by
-        rcases hstr₀ with ⟨h1, -⟩ | ⟨h1, -⟩
-        · exact ⟨e₀.1 0, mem_critX.mpr ⟨e₀.1, hverts₀.1, rfl⟩, h1⟩
-        · exact ⟨e₀.2 0, mem_critX.mpr ⟨e₀.2, hverts₀.2, rfl⟩, h1⟩
-      obtain ⟨b₁, hslabL, -⟩ := exists_isSlab_left hdcrit hp0crit hdp0
-      have hb₁p0 : b₁ < p 0 := hslabL.2.2.1
-      obtain ⟨x₀, hb₁x₀, hx₀p0, hfree0, hsgn0_lo, hsgn0_hi⟩ :=
-        exists_sample_left hp hb₁p0
-      have hsign0 : edgeY e₀ x₀ < p 1 :=
-        hsgn0_lo e₀ he₀ (by rw [hz₀]; exact hzp)
-      have hsign0' : p 1 < edgeY e₀' x₀ :=
-        hsgn0_hi e₀' he₀' (by rw [hz₀']; exact hz'p)
-      have hfree0' : p 1 ∈ slice W x₀ := mem_slice.mpr hfree0
-      have hconsecL : ConsecFreeAt W e₀ e₀' x₀ :=
-        consecFreeAt_extremal hGP hv hvc hp1mem hzint
-          hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p (Or.inr hvz') hslabL
-          hb₁x₀ hx₀p0 (Or.inr rfl) hfree0' hsign0 hsign0'
-      have hcrit : ∀ v' ∈ W.allVertices, v' 0 = p 0 →
-          v' 1 ≤ edgeY e₀ (p 0) ∨ edgeY e₀' (p 0) ≤ v' 1 := by
-        intro v' hv' hv'0
-        have heqv : v' = v :=
-          eq_of_x_eq_of_gp hGP hv' hv (hv'0.trans hvc.symm)
-        right
-        rw [heqv, hz₀']
-        exact le_of_lt hvz'
-      exact hface.1.2.2 b₁ hslabL x₀ hb₁x₀ hx₀p0 ⟨hconsecL, hcrit⟩
-    · have ha₀lt : a₀ < p 0 := lt_of_le_of_ne ha₀lo ha₀eq
-      have hb₀gt : p 0 < b₀ := lt_of_lt_of_le hp0a₁ hb₀hi
-      have hlo : edgeY e₀ (p 0) < p 1 := by
-        rw [hz₀]
-        exact hzp
-      have hhi : p 1 < edgeY e₀' (p 0) := by
-        rw [hz₀']
-        exact hz'p
-      have hcar : p ∈ (faceTrapOf W e₀ e₀' a₀ b₀ hface).carrier := by
-        rw [mem_faceTrapOf_carrier hface]
-        exact ⟨ha₀lt, hb₀gt, hlo, hhi⟩
-      exact Or.inl ⟨faceTrapOf W e₀ e₀' a₀ b₀ hface,
-        mem_faceTrapList.mpr ⟨e₀, e₀', a₀, b₀, hface, rfl⟩, hcar⟩
-  · have hzv' : v 1 ≤ z' := le_of_not_gt hvz'
-    have hseg : ∀ t : ℝ, p 1 < t → t < v 1 →
-        (!₂[v 0, t] : plane) ∈ W.freeSpace := by
-      intro t htp htv
-      have htz' : t < z' := lt_of_lt_of_le htv hzv'
-      have hmem : t ∈ slice W (p 0) := hz'int t htp htz'
-      have hfree0 : (!₂[p 0, t] : plane) ∈ W.freeSpace := mem_slice.mp hmem
-      rw [← hvc] at hfree0
-      exact hfree0
-    exact Or.inr
-      (exists_mem_wallSet_carrier_of_below hv hvc.symm hlt hp hseg)
+  exact mem_faceTrapList_carrier_or_wallSet_of_side hGP hp hv hvc (Or.inr hlt)
 
 /-- In general position, a free-space point on a critical line lies in
 the carrier of some listed face cell or on some vertex wall. -/
