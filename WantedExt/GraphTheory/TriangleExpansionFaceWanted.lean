@@ -17,17 +17,19 @@ Authors: OpenAI (project attribution in lean/formalization.yaml).
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Combinatorics.TriangleExpansion
+public import MathlibExt.Analysis.Convex.MinimalFace
+public import MathlibExt.Combinatorics.EndpointMapMultigraph.TriangleExpansion
 
 /-!
 # The perfect-matching face under triangle expansion
 
 The statement below uses labelled multigraphs, so parallel edges retain independent coordinates.
 The face is cut out by the single condition that the mass across the new triangle's boundary is
-one. The proved coordinate and endpoint facts are in `MathlibExt.Combinatorics.TriangleExpansion`.
+one. The proved coordinate and endpoint facts are in the triangle expansion module.
 
 ## References
 
+* OpenAI, [*Entropy and Face Dimension of the Perfect-Matching Polytope*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf), 2026, §5.1 and Lemma 5.1.
 * OpenAI, `OAI.TriangleFace198.triangle_expansion_face` in
   [TriangleFace.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TriangleFace.lean#L169-L186).
 -/
@@ -58,6 +60,6 @@ theorem_wanted face_correspondence {V E : Type*} [Fintype V] [DecidableEq V] [Fi
         (∀ x e, f x (Sum.inl e) = x e) ∧
         (∀ x i, f x (Sum.inr i) = x (edgeAt end₁ end₂ v labels i)) ∧
         (∀ x, (∀ e, x e = (1 / 3 : ℝ)) → ∀ e, f x e = (1 / 3 : ℝ)) ∧
-        (∀ x ∈ P, minimalConvexFace P' (f x) = f '' minimalConvexFace P x)
+        (∀ x ∈ P, P'.minimalConvexFace (f x) = f '' P.minimalConvexFace x)
 
 end EndpointMapMultigraph.TriangleExpansion

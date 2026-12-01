@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.TriangleExpansion
+import MathlibExt.Combinatorics.EndpointMapMultigraph.TriangleExpansion
 import Mathlib.Tactic.NormNum
 
 /-! Triangle expansion of a two-vertex multigraph with three parallel edges. -/
@@ -16,8 +16,8 @@ import Mathlib.Tactic.NormNum
 open EndpointMapMultigraph EndpointMapMultigraph.TriangleExpansion
 
 -- Use only the public equations, rather than unfolding these imported definitions.
-attribute [local irreducible] IsLabelledPerfectMatching incident degreeWithin cut
-  Labels.ofEquiv edgeAt tipOfEdge reattach first second tips extend restrict cutOne
+attribute [local irreducible] incident degreeWithin cut
+  edgeAt tipOfEdge reattach first second tips extend restrict cutOne
 
 private abbrev left : Fin 3 → Fin 2 := fun _ => 0
 private abbrev right : Fin 3 → Fin 2 := fun _ => 1
@@ -30,16 +30,15 @@ private theorem looplessRight (i : Fin 3) : right i ≠ left i :=
 
 private noncomputable def labelsFor (a b : Fin 3 → Fin 2)
     (incident_all : ∀ i, i ∈ incident a b 0 (Finset.univ : Finset (Fin 3))) : Labels a b 0 :=
-  Labels.ofEquiv a b 0
-    { toFun := fun i => ⟨i, incident_all i⟩
-      invFun := Subtype.val
-      left_inv := fun _ => rfl
-      right_inv := fun _ => Subtype.ext rfl }
+  ⟨{ toFun := fun i => ⟨i, incident_all i⟩
+     invFun := Subtype.val
+     left_inv := fun _ => rfl
+     right_inv := fun _ => Subtype.ext rfl }⟩
 
 private theorem labelsFor_edge (a b : Fin 3 → Fin 2)
     (incident_all : ∀ i, i ∈ incident a b 0 (Finset.univ : Finset (Fin 3))) (i : Fin 3) :
     edgeAt a b 0 (labelsFor a b incident_all) i = i := by
-  rw [labelsFor, edgeAt_ofEquiv]
+  rw [labelsFor, edgeAt_mk]
   rfl
 
 private theorem incidenceLeft (i : Fin 3) : i ∈ incident left right 0 Finset.univ :=
