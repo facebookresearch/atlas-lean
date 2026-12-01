@@ -79,7 +79,8 @@ example {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensiona
   norm_num at h
   exact h
 
-/-! The mixed polydisc estimate for equal radii `R`: `‖D^k f(x)(v₁, …, vₖ)‖ ≤ M kᵏ ∏ⱼ ‖vⱼ‖ / R`. -/
+/-! The mixed polydisc estimate for equal radii `R`: `‖D^k f(x)(v₁, …, vₖ)‖ ≤ M kᵏ ∏ⱼ (‖vⱼ‖ / R)`,
+that is, `M kᵏ R⁻ᵏ ∏ⱼ ‖vⱼ‖`. -/
 
 example {n : ℕ} {f : (Fin n → ℂ) → ℂ} {s : Set (Fin n → ℂ)} (hs : IsOpen s)
     (hf : DifferentiableOn ℂ f s) {x : Fin n → ℂ} {R M : ℝ} (hR : 0 < R)
