@@ -159,31 +159,6 @@ public theorem_wanted nondecreasingDyck_subword_DDU :
       10 * (nondecreasingDyckSubwordTotal [D, D, U] n : ℤ) =
         (10 * (n : ℤ) - 13) * (Nat.fib (2 * n) : ℤ) + (-4 * (n : ℤ) + 5) * (lucasNumber (2 * n) : ℤ)
 
-/-- **The subword $DDD$ in non-decreasing Dyck paths.** Let $F_{DDD}(x, y)$ and $D_{DDD}(x)$ be
-the bivariate and univariate generating functions of the subword $DDD$ in non-decreasing Dyck
-paths, let $d_{DDD}(n)$ be the total number of occurrences of $DDD$ over all non-decreasing Dyck
-paths of semilength $n$, and let $F_n$ and $L_n$ denote the Fibonacci and Lucas numbers. Then
-$$(1 - x(1 + y) - x^2(1 - y)) (1 - x(1 + 2y) - x^2(1 - y - y^2)) F_{DDD}(x, y) =
-x (1 - xy) (1 - 2xy - x^2(1 - y^2))$$
-in $\mathbb{Z}[y][[x]]$,
-$$(1 - 2x) (1 - 3x + x^2)^2 D_{DDD}(x) = x^3 (1 - 2x + x^2 - x^3)$$
-in $\mathbb{Z}[[x]]$, and for every $n \ge 3$,
-$$4 d_{DDD}(n) = (-8n + 10) F_{2n} + (4n - 6) L_{2n} + 2^n.$$
-
-Source: Flórez, Junes, Montoya, and Ramírez, *Counting Subwords in Non-Decreasing
-Dyck Paths*, Journal of Integer Sequences 28 (2025), Article 25.1.6, Theorem 10
-(`jis-2025-25.1.6-thm-10`). -/
-public theorem_wanted nondecreasingDyck_subword_DDD :
-    ((1 - 𝒙 * (1 + 𝒚) - 𝒙 ^ 2 * (1 - 𝒚)) * (1 - 𝒙 * (1 + 2 * 𝒚) - 𝒙 ^ 2 * (1 - 𝒚 - 𝒚 ^ 2)))
-        * nondecreasingDyckSubwordBivariateGF [D, D, D]
-        = 𝒙 * (1 - 𝒙 * 𝒚) * (1 - 2 * 𝒙 * 𝒚 - 𝒙 ^ 2 * (1 - 𝒚 ^ 2)) ∧
-    ((1 - 2 * 𝒛) * (1 - 3 * 𝒛 + 𝒛 ^ 2) ^ 2) * nondecreasingDyckSubwordTotalGF [D, D, D]
-        = 𝒛 ^ 3 * (1 - 2 * 𝒛 + 𝒛 ^ 2 - 𝒛 ^ 3) ∧
-    ∀ n : ℕ, 3 ≤ n →
-      4 * (nondecreasingDyckSubwordTotal [D, D, D] n : ℤ) =
-        (-8 * (n : ℤ) + 10) * (Nat.fib (2 * n) : ℤ) + (4 * (n : ℤ) - 6) * (lucasNumber (2 * n) : ℤ)
-            + 2 ^ n
-
 /-- **Generating functions and closed form for the subword $UUD$ in non-decreasing Dyck paths.**
 For $n \ge 0$ let $\mathcal{D}_n$ be the set of non-decreasing Dyck paths of semilength $n$, let
 $\#_{UUD}(P)$ be the number of occurrences of the subword $UUD$ in a path $P$, and let
