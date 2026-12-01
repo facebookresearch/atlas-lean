@@ -8,7 +8,7 @@ $$\rho(H) = E\log[H Y_t + (1 - H) s]$$
 
 $$\rho'(H) = E\Bigl[\frac{Y_t - s}{H Y_t + (1 - H) s}\Bigr], \qquad \rho''(H) = -E\Bigl[\frac{(Y_t - s)^2}{(H Y_t + (1 - H) s)^2}\Bigr],$$
 
-and $\rho'' < 0$ when $P(Y_t \ne s) > 0$. By concavity and monotone convergence the one-sided derivatives at the endpoints exist in the extended reals: $\rho'(0^+) = E[Y_t]/s - 1 \in (-1, \infty]$ and $\rho'(1^-) = 1 - s\,E[1/Y_t] \in [-\infty, 1)$, with $E[1/Y_t] = \infty$ when $P(Y_t = 0) > 0$.
+and $\rho'' < 0$ when $P(Y_t \ne s) > 0$. By concavity and monotone convergence the one-sided derivatives at the endpoints exist in the extended reals: $\rho'(0^+) = E[Y_t]/s - 1 \in [-1, \infty]$ and $\rho'(1^-) = 1 - s\,E[1/Y_t] \in [-\infty, 1)$, with $E[1/Y_t] = \infty$ when $P(Y_t = 0) > 0$.
 
 Assume $P(Y_t \ne s) > 0$ and $E[Y_t] > s$, that is $\rho'(0^+) > 0$; if $E[Y_t] < s$, then $\rho$ is decreasing, $H^* = 0$ and the population declines, as for $Y_t \equiv s/2$. Then $\rho$ has a unique maximizer $H^* \in (0, 1]$ over $[0, 1]$: $H^* = 1$ if $\rho'(1^-) \ge 0$, and $H^* \in (0, 1)$, the root of $\rho'(H) = 0$, if $\rho'(1^-) < 0$. So dormancy is favored ($H^* < 1$) if and only if $s\,E[1/Y_t] > 1$ (the condition that Childs, Metcalf and Rees 2010, Section 3, state for Cohen's 1966 model), which holds in particular when $P(Y_t = 0) > 0$.
 
