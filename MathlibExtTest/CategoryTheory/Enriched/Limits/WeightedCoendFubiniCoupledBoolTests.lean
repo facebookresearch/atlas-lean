@@ -46,6 +46,7 @@ local instance : EnrichedCategory (Type) ProductIndex :=
 private abbrev star : Index := SingleObj.star FlipGroup
 private abbrev point : ProductIndex := (star, star)
 private abbrev flip : FlipGroup := Multiplicative.ofAdd (1 : ZMod 2)
+private abbrev oneGroup : FlipGroup := 1
 
 private def act (g : FlipGroup) (value : Bool) : Bool :=
   if Multiplicative.toAdd g = 0 then value else !value
@@ -99,56 +100,65 @@ private def weight : EnrichedFunctor (Type) ProductIndexᵒᵖ (Type) where
     funext value
     rfl
   map_comp _ _ _ := by
+    change (_ : (FlipGroup × FlipGroup) × (FlipGroup × FlipGroup) ⟶ (Bool ⟶ Bool)) = _
     ext ⟨⟨f₁, f₂⟩, ⟨g₁, g₂⟩⟩
+    change FlipGroup at f₁
+    change FlipGroup at f₂
+    change FlipGroup at g₁
+    change FlipGroup at g₂
     change (_ : Bool ⟶ Bool) = _
     apply TypeCat.Hom.ext
     apply TypeCat.Fun.ext
     funext value
+    change jointAct (f₁ * g₁, f₂ * g₂) value =
+      jointAct (g₁, g₂) (jointAct (f₁, f₂) value)
     simpa only [mul_comm f₁ g₁, mul_comm f₂ g₂] using
       jointAct_comp g₁ g₂ f₁ f₂ value
 
 private theorem weight_first_flip (value : Bool) :
-    MonoidalClosed.uncurry (weight.map (op point) (op point)) (value, (flip, 1)) =
+    MonoidalClosed.uncurry (weight.map (op point) (op point)) (value, (flip, oneGroup)) =
       !value := rfl
 
 private theorem weight_second_flip (value : Bool) :
-    MonoidalClosed.uncurry (weight.map (op point) (op point)) (value, (1, flip)) =
+    MonoidalClosed.uncurry (weight.map (op point) (op point)) (value, (oneGroup, flip)) =
       !value := rfl
 
 -- No independent product factors can give these two coinciding nontrivial actions.
 private theorem no_separated_weight (P Q : Type) (e : Bool ≃ P × Q)
     (u : P → P) (v : Q → Q)
     (first : ∀ b,
-      e (MonoidalClosed.uncurry (weight.map (op point) (op point)) (b, (flip, 1))) =
+      e (MonoidalClosed.uncurry (weight.map (op point) (op point)) (b, (flip, oneGroup))) =
         (u (e b).1, (e b).2))
     (second : ∀ b,
-      e (MonoidalClosed.uncurry (weight.map (op point) (op point)) (b, (1, flip))) =
+      e (MonoidalClosed.uncurry (weight.map (op point) (op point)) (b, (oneGroup, flip))) =
         ((e b).1, v (e b).2)) : False := by
   have hFirst := first false
   have hSecond := second false
   rw [weight_first_flip] at hFirst
   rw [weight_second_flip] at hSecond
-  have hp : (e true).1 = (e false).1 := congrArg Prod.fst hSecond
-  have hq : (e true).2 = (e false).2 := congrArg Prod.snd hFirst
+  have hp := congrArg (fun z : P × Q => z.1) hSecond
+  have hq := congrArg (fun z : P × Q => z.2) hFirst
+  change (e true).1 = (e false).1 at hp
+  change (e true).2 = (e false).2 at hq
   have hb : true = false := e.injective (Prod.ext hp hq)
   cases hb
 
 private theorem relations_not_initial :
-    ¬ IsInitial (weightedCoend.relations weight diagram (point, point)) := by
-  intro h
+    ¬ Nonempty (IsInitial (weightedCoend.relations weight diagram (point, point))) := by
+  rintro ⟨h⟩
   have he := h.hom_ext (↾fun _ => false) (↾fun _ => true)
-  have hb := congrArg (fun f => f (false, ((1, 1), false))) he
+  have hb := congrArg (fun f => f (false, ((oneGroup, oneGroup), false))) he
   cases hb
 
 private theorem mixed_relations_nonempty :
     Nonempty (weightedCoend.Fubini.mixedRelations weight diagram (star, star) (star, star)) :=
-  ⟨(false, (1, (1, false)))⟩
+  ⟨(false, (oneGroup, (oneGroup, false)))⟩
 
 private theorem jointAct_xor (g h : FlipGroup) (w v : Bool) :
     Bool.xor (jointAct (g, h) w) v = Bool.xor w (jointAct (g, h) v) := by
   by_cases hp : Multiplicative.toAdd (g * h) = 0
   · simp [jointAct, act, hp]
-  · cases w <;> cases v <;> simp [jointAct, act, hp]
+  · cases w <;> cases v <;> simp [jointAct, act]
 
 private def integrandInvariant (p : ProductIndex) :
     weightedCoend.objects weight diagram p ⟶ Bool :=
