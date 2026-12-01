@@ -8,15 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Probability.Kernel.Irreducible
 import MathlibExt.Probability.MarkovChain.FosterRecurrence
 
 /-! Concrete checks for positive-time return, irreducibility and transition averages. -/
 
 open MeasureTheory ProbabilityTheory MarkovChainRecurrence
 open scoped ENNReal NNReal
-
-local instance : MeasurableSpace Bool := ⊤
-local instance : MeasurableSingletonClass Bool := ⟨fun _ => trivial⟩
 
 /-- A path that starts at `false` but is always `true` later does not return to `false`. -/
 example : (fun n : ℕ => if n = 0 then false else true) ∉ returnPaths false := by
@@ -30,10 +28,10 @@ example : (fun n : ℕ => if n = 0 then false else true) ∈ returnPaths true :=
   exact ⟨0, rfl⟩
 
 /-- The two-state identity chain cannot travel between distinct states, even in several steps. -/
-example : ¬ IsIrreducible (Kernel.id : Kernel Bool Bool) := by
-  rw [isIrreducible_iff]
+example : ¬ Kernel.IsIrreducible Measure.count (Kernel.id : Kernel Bool Bool) := by
   intro hirr
-  obtain ⟨n, hn⟩ := hirr false true
+  have hcount : 0 < Measure.count ({true} : Set Bool) := by simp
+  obtain ⟨n, hn⟩ := hirr.irreducible (measurableSet_singleton true) hcount false
   change 0 < ((1 : Kernel Bool Bool) ^ n) false {true} at hn
   rw [one_pow] at hn
   change 0 < Kernel.id false ({true} : Set Bool) at hn
