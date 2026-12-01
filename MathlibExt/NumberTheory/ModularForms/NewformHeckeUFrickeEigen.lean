@@ -25,7 +25,7 @@ normalized eigenform (`CuspForm.IsGamma0Newform.isNormalizedEigenform`).
 The form `U_p f` is new (`CuspForm.heckeULin_mem_newSubmoduleGamma0`) and has the
 `T_ℓ`-eigenvalues of `f`, since `U_p` commutes with every `T_ℓ`, `ℓ ∤ N`
 (`CuspForm.heckeTLin_heckeULin_comm`). By multiplicity one
-(`CuspForm.IsGamma0Newform.eq_smul_of_mem_newSubmoduleGamma0`) it is `c f` with
+(`CuspForm.IsGamma0Newform.eq_smul_of_mem_newSubmoduleGamma0_of_heckeTLin_eq`) it is `c f` with
 `c = a₁(U_p f)`, and comparing first coefficients (`ModularFormClass.heckeU_eq_smul_iff`) gives
 `c = a_p`.
 
@@ -52,8 +52,8 @@ variable {N : ℕ} [NeZero N] {f : CuspForm (Gamma0 N) 2}
 -- `p ∣ N`.
 theorem IsGamma0Newform.heckeULin_eq_smul (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
     (hpN : p ∣ N) : heckeULin 2 hpN f = qCoeff ⇑f p • f := by
-  have hc := hf.eq_smul_of_mem_newSubmoduleGamma0 (heckeULin_mem_newSubmoduleGamma0 hp hpN hf.1)
-    fun ℓ hℓ hℓN => by
+  have hc := hf.eq_smul_of_mem_newSubmoduleGamma0_of_heckeTLin_eq
+    (heckeULin_mem_newSubmoduleGamma0 hp hpN hf.1) fun ℓ hℓ hℓN => by
       have h := LinearMap.congr_fun (heckeTLin_heckeULin_comm 2 hℓ hℓN hpN).eq f
       change heckeTLin 2 hℓ hℓN (heckeULin 2 hpN f) = heckeULin 2 hpN (heckeTLin 2 hℓ hℓN f) at h
       rw [h, hf.2.2 ℓ hℓ hℓN, map_smul]
