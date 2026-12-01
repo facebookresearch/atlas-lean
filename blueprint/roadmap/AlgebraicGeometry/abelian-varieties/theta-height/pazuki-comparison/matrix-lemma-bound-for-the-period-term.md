@@ -31,7 +31,7 @@ This node is still to be broken down. A good expansion states and links:
 
 Pazuki's Remark 1.2 also points to a similar statement with the Faltings height in place of the theta
 height, P. Graftieaux, *Formal groups and the isogeny theorem*, Duke Math. J. 106 (2001), 81–121,
-Lemma 2.12, p. 99. [Autissier's matrix lemma](../../gaudron-r-mond-isogeny-estimate/autissier-matrix-lemma.md)
+Lemma 2.12, p. 99. [Autissier's matrix lemma](../../gaudron-r-mond-isogeny-estimate/autissier-matrix-lemma-proof/matrix-lemma.md)
 is another form of the matrix lemma for the Faltings height: it bounds $\sum_\sigma
 \rho(A_\sigma, L_\sigma)^{-2}$, with $\rho$ the least norm of a nonzero period, by the Faltings
 height, and does not by itself bound the period term by the theta height.
