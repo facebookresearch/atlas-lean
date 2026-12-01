@@ -5,6 +5,7 @@
 - [Moments of the phylogenetic mean pairwise distance](moments-of-the-phylogenetic-mean-pairwise-distance/README.md)
 - [Standardized phylogenetic beta diversity](standardized-phylogenetic-beta-diversity/README.md)
 - [Axiomatic phylogenetic diversity indices and the uniqueness of Fair Proportion](axiomatic-phylogenetic-diversity-indices-and-the-uniqueness-of-fair-proportion.md)
+- [Maximum gap between phylogenetic diversity and summed diversity indices](maximum-gap-between-phylogenetic-diversity-and-summed-diversity-indices.md)
 - [Fair proportion index equals the Shapley value on cluster systems](fair-proportion-index-equals-the-shapley-value-on-cluster-systems.md)
 
 ## Mathematical results
