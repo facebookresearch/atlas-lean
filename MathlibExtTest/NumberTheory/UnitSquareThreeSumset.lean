@@ -44,3 +44,35 @@ example (z : ZMod (7 ^ 2)) :
   · exact isUnit_one
   · exact (ZMod.isUnit_iff_coprime 2 (7 ^ 2)).mpr (by decide)
   · exact (ZMod.isUnit_iff_coprime 3 (7 ^ 2)).mpr (by decide)
+
+-- Compute the complementary class among the units at the smallest allowed prime.
+example :
+    let U := Finset.univ.erase (0 : ZMod 7)
+    U \ U.image (· ^ 2) = {3, 5, 6} := by
+  decide
+
+-- With classes (square, nonsquare, square) and coefficients (1, 2, 3), enumerate the sums.
+example :
+    let U := Finset.univ.erase (0 : ZMod 7)
+    let S := U.image (· ^ 2)
+    let N := U \ S
+    S + N.image (· * 2) + S.image (· * 3) = {0, 1, 2, 3, 4, 5, 6} := by
+  decide
+
+-- The nonsquare class is empty at exponent zero: every residue is the square of the unit 1.
+example (a : ZMod 1) : ∃ u : ZMod 1, IsUnit u ∧ u ^ 2 = a :=
+  ⟨1, isUnit_one, Subsingleton.elim _ _⟩
+
+example (z : ZMod (7 ^ 1)) :
+    ∃ a : Fin 3 → ZMod (7 ^ 1),
+      (∀ i, IsUnit (a i) ∧
+        ((∃ u : ZMod (7 ^ 1), IsUnit u ∧ u ^ 2 = a i) ↔ (![true, false, true] : Fin 3 → Bool) i =
+          true)) ∧
+      ∑ i, a i * ![1, 2, 3] i = z := by
+  refine unit_square_class_three_sumset_eq_univ 7 1 (by decide) (by decide) (by decide)
+    ![1, 2, 3] ?_ ![true, false, true] z
+  intro i
+  fin_cases i
+  · exact isUnit_one
+  · exact (ZMod.isUnit_iff_coprime 2 (7 ^ 1)).mpr (by decide)
+  · exact (ZMod.isUnit_iff_coprime 3 (7 ^ 1)).mpr (by decide)

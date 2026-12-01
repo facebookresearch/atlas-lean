@@ -10,6 +10,8 @@ Models of transcription-factor binding and gene regulation: position weight matr
 - [Jaccard distance between PWM binding-site models](jaccard-distance-between-pwm-binding-site-models/README.md)
 - [Kinase motif specificity matrices](kinase-motif-specificity-matrices/README.md)
 - [Ranking-and-recovery motif enrichment](ranking-and-recovery-motif-enrichment/README.md)
+- [Structured motif extraction](structured-motif-extraction/README.md)
+- [Chaos game representation](chaos-game-representation/README.md)
 - [Conditional mutual inclusive information](conditional-mutual-inclusive-information/README.md)
 - [Latent-factor Markov networks for gene network inference](latent-factor-markov-networks-for-gene-network-inference/README.md)
 - [k-shortest-path inference of regulatory pathways](k-shortest-path-inference-of-regulatory-pathways/README.md)

@@ -50,23 +50,13 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Words.AvoidZZ1Z
 public import MathlibExt.NumberTheory.FloorSumCubeRoots
 public import MathlibExt.NumberTheory.SizeChooseTwoPow
+public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountEqGenFun
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.OeisConjecturesWanted
-
-/-- `b_{n,k}^{(m)}`: the number of integer points
-`(x_1, …, x_m)` with `max |x_i| ≤ k` and
-`∑ |x_i| = n`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Section 2. -/
-def latticeCountEq (m k n : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin m => Finset.Icc (-(k : ℤ)) k).filter
-    (fun x => ∑ i, |x i| = (n : ℤ))).card
 
 /-- `a_{n,k}^{(m)}`: the number of integer points
 `(x_1, …, x_m)` with `max |x_i| ≤ k` and
@@ -96,18 +86,6 @@ the OEIS", Journal of Integer Sequences 28 (2025),
 Article 25.4.3, Section 2. -/
 theorem latticeCountLe_three_one_one : latticeCountLe 3 1 1 = 7 := by
   decide +kernel
-
-/-- **Theorem 1**: the generating function of
-`b_{n,k}^{(m)}` in `n` is
-`B_k^{(m)}(x) = (1 + 2x(1 - x^k)/(1 - x))^m`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Theorem 1. -/
-theorem_wanted latticeCountEq_genFun (m k : ℕ) :
-    PowerSeries.mk (fun n => (latticeCountEq m k n : ℚ)) =
-      (1 + 2 * PowerSeries.X * (1 - PowerSeries.X ^ k) *
-        (1 - PowerSeries.X : PowerSeries ℚ)⁻¹) ^ m
 
 /-- **Corollary 2**: `3 a_{n,k}^{(3)}` equals
 `4n^3 + 6n^2 + 8n + 3` for `0 ≤ n < k`;
