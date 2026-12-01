@@ -10,9 +10,10 @@ module
 
 import Domains.Biology.Omics.MethylationAgeClock
 
-/-! # Boundary, prediction and regression tests for the methylation age clock -/
+/-! # Calibration, prediction and fitting tests for the methylation age clock -/
 
 open Domains.Biology.Omics.MethylationAgeClock Set
+open MathlibExt.Probability.Statistics.ElasticNet
 
 namespace DomainsTest.Biology.Omics.MethylationAgeClock
 
@@ -56,36 +57,10 @@ private def profile : Fin 2 → ℝ := ![1 / 2, 1]
 private def model : ℝ × (Fin 2 → ℝ) := (1, ![-2, 1])
 
 example : dnamAge 20 model profile = 41 := by
-  norm_num [dnamAge, uncalibrate, linearScore, model, profile, Fin.sum_univ_two]
+  norm_num [dnamAge, uncalibrate, linearScore, dotProduct, model, profile, Fin.sum_univ_two]
 
 example : ageAcceleration 20 model profile 44 = -3 := by
-  norm_num [ageAcceleration, dnamAge, uncalibrate, linearScore, model, profile, Fin.sum_univ_two]
-
--- Residuals 1 and 3 give squared loss 10/4. Squared slopes sum to 5, absolute slopes to 3.
--- At α = 1/2 and λ = 2 the total is 5/2 + 2*(5/4 + 3/2) = 8.
-private def design : Fin 2 → Fin 2 → ℝ := ![profile, ![0, 1]]
-private def response : Fin 2 → ℝ := ![2, 5]
-
-example : elasticNetObjective design response 2 (1 / 2) model = 8 := by
-  norm_num [elasticNetObjective, elasticNetPenalty, linearScore, model, design, response,
-    profile, Fin.sum_univ_two]
-
--- One sample with two indistinguishable sites: the squared loss is identical at both endpoints
--- and their midpoint. The ridge component alone yields a strict midpoint inequality.
-private def flatLoss (α : ℝ) (b : Fin 2 → ℝ) : ℝ :=
-  elasticNetObjective (N := 1) (fun _ _ => 1) (fun _ => 2) 2 α (0, b)
-
-example : flatLoss (1 / 2) ![1, 1] < (flatLoss (1 / 2) ![2, 0] + flatLoss (1 / 2) ![0, 2]) / 2 := by
-  norm_num [flatLoss, elasticNetObjective, elasticNetPenalty, linearScore,
-    Fin.sum_univ_one, Fin.sum_univ_two]
-
-example : flatLoss 1 ![1, 1] = (flatLoss 1 ![2, 0] + flatLoss 1 ![0, 2]) / 2 := by
-  norm_num [flatLoss, elasticNetObjective, elasticNetPenalty, linearScore,
-    Fin.sum_univ_one, Fin.sum_univ_two]
-
-example : StrictConvexOn ℝ univ (elasticNetObjective (N := 1) (P := 2) (fun _ _ => 1)
-    (fun _ => 2) 2 (1 / 2)) :=
-  strictConvexOn_elasticNetObjective (by decide) _ _ (by norm_num) (by norm_num [mem_Ico])
+  norm_num [ageAcceleration, dnamAge, uncalibrate, linearScore, dotProduct, model, profile, Fin.sum_univ_two]
 
 -- A genuine fit: a single null profile at age 41 has score 1, and its minimizing intercept
 -- is not shrunk despite a nonzero penalty. This uses the chronological-age training interface.
@@ -94,8 +69,13 @@ example : IsClockFit (N := 1) (P := 1) 20 2 (1 / 2) (fun _ _ => ⟨0, by norm_nu
   refine ⟨by decide, by norm_num, by norm_num, by norm_num [mem_Icc], ?_⟩
   rw [isMinOn_iff]
   intro θ _
-  norm_num [elasticNetObjective, elasticNetPenalty, linearScore, calibrate, Fin.sum_univ_one]
+  norm_num [elasticNetObjective, elasticNetPenalty, linearScore, dotProduct, calibrate, Fin.sum_univ_one]
   positivity
+
+-- A nonempty cohort and a positive ridge weight do not suffice when the adult age is zero.
+example {N P : ℕ} (X : Fin N → Fin P → Icc (0 : ℝ) 1) (age : Fin N → Ici (0 : ℝ))
+    (θ : ℝ × (Fin P → ℝ)) : ¬ IsClockFit 0 2 (1 / 2) X age θ :=
+  fun h => (lt_irrefl (0 : ℝ)) h.2.1
 
 -- Attainment needs no rank assumption: with one sample, three arbitrary measured sites,
 -- and any nonnegative chronological age, there is exactly one joint intercept-and-slope fit.
