@@ -20,7 +20,6 @@ public import MathlibExt.NumberTheory.FunctionField.BFreeConvolution
 public import MathlibExt.NumberTheory.FunctionField.KappaPowMoebius
 public import MathlibExt.NumberTheory.FunctionField.MonicConvolution
 public import MathlibExt.NumberTheory.FunctionField.MonicCount
-public import MathlibExt.NumberTheory.FunctionField.MonicConvolutionShiftedSum
 
 /-!
 # Dirichlet convolutions over `𝔽_q[T]`
@@ -249,7 +248,6 @@ public theorem monicDivisorCount_one_left {F : Type*} [Field F] {f : F[X]} (hf :
   funext i
   obtain rfl := Subsingleton.elim i 0
   simpa using hprod
-
 
 
 /-- **Divisor-count bound over $\kappa$-th powers of monic polynomials.** Let $F$ be a finite
