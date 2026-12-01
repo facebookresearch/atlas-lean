@@ -4,7 +4,7 @@ In a small open economy whose locations differ only in their distance to the nea
 
 ## Idea
 
-All locations share the same comparative advantage, so there are no gains from trade within the country; the only local fundamental that matters is distance to a port. The relative price of the export good falls with distance until it reaches the autarky price, and beyond that point locations do not trade at all. Mobile workers sort accordingly, so trade liberalization reshapes the internal distribution of population.
+All locations share the same comparative advantage, and the only local fundamental that matters is distance to a port. The relative price of the export good falls with distance until it reaches the autarky price, and beyond that point locations do not trade at all. Mobile workers sort accordingly, so trade liberalization reshapes the internal distribution of population.
 
 ## Statements
 

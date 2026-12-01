@@ -4,7 +4,7 @@ When writing state variables and policy instruments into a trade agreement is co
 
 ## Idea
 
-Noncooperative policy already handles domestic externalities efficiently and distorts only the tariff, by the inverse export-supply elasticity. Contracting costs then explain why real agreements are incomplete, binding some instruments rigidly and leaving others to discretion; the first step is that discretion over the tariff defeats any constraint on the subsidy, because the tariff can undo its effect on the terms of trade.
+Noncooperative policy already handles domestic externalities efficiently and distorts only the tariff, by the inverse export-supply elasticity. The paper asks how contracting costs shape which instruments an agreement binds rigidly and which it leaves to discretion; the first step is that discretion over the tariff defeats any constraint on the subsidy, because the tariff can undo its effect on the terms of trade.
 
 ## Statements
 

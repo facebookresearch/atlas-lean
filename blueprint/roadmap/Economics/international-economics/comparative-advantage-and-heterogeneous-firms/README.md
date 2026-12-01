@@ -4,7 +4,7 @@ When entry and production use factors in the same proportions, the free-entry co
 
 ## Idea
 
-Bernard, Redding and Schott combine Melitz-type firms with two factors used in different proportions in two industries. With costless trade every firm exports and gains or loses in the same proportion, so only the masses of firms respond, reallocating production toward the industry of comparative advantage. Costly trade, with fixed export costs, breaks this symmetry and makes selection stronger in comparative-advantage industries.
+Bernard, Redding and Schott combine Melitz-type firms with two factors used in different proportions in two industries. With costless trade every firm exports and revenue in each market stays proportional to $\varphi^{\sigma-1}$, so the free-entry condition, and with it the cutoff, is the same under autarky and under free trade. The paper's further question is how costly trade, with fixed export costs, interacts with comparative advantage.
 
 ## Statements
 
