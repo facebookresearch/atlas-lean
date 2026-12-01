@@ -9,17 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Crypto.Framework.Negligible
-public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import MathlibExt.Probability.TotalVariationDistance
 import MathlibExt.InformationTheory.MeasurePinsker
 
 /-!
 # Statistical indistinguishability of distribution ensembles
 
-The two ensembles are indexed by natural numbers and take values in the probability measures on
-`List Bool` with its discrete measurable space. One negligible error bound works simultaneously for
-all events and all indices. Applying the same bound to an event and its complement bounds the
-absolute difference of their probabilities and hence the total variation distance.
+The ensembles are natural-number-indexed probability mass functions on `List Bool`. A single
+negligible error bound works for every index and every set of strings, using the outer measure
+of each PMF. No measurable-space structure is needed for this definition. In a measurable space
+with measurable singletons, applying the bound to an event and its complement gives a bound on
+the total variation distance between the induced probability measures.
 
 ## References
 
@@ -29,63 +30,72 @@ absolute difference of their probabilities and hence the total variation distanc
   strings.
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.Crypto.Framework
 
 open MeasureTheory MathlibExt.Probability.TotalVariationDistance
 open Cslib.Complexity.Classes (Negligible)
 
-local instance : MeasurableSpace (List Bool) := ⊤
-
-local notation "BitStringLaw" => @ProbabilityMeasure (List Bool) ⊤
-
 /-- **Statistical indistinguishability of distribution ensembles.** Two families $X$ and $Y$ of
-probability measures on finite bit strings, with every subset measurable, are statistically
-indistinguishable if there is one real negligible advantage $\varepsilon$ such that
-$X_n(E) \le Y_n(E) + \varepsilon(n)$ for every $n \in \mathbb{N}$ and every set $E$ of bit strings.
-There is no restriction on the size of the supports or the lengths of the strings in them.
+probability mass functions on finite bit strings are statistically indistinguishable if there
+is one real negligible advantage $\varepsilon$ such that $X_n(E) \le Y_n(E) + \varepsilon(n)$
+for every $n \in \mathbb{N}$ and every set $E$ of bit strings. The mass of a set is that given by
+the PMF's outer measure. There is no restriction on support sizes or string lengths.
 
 This is the event-bound form of Dan Boneh and Victor Shoup, *A Graduate Course in Applied
 Cryptography*, v0.6, §3.11, Definition 3.6 and Theorem 3.10, without the finite sample-space
 restriction. -/
-def StatisticalIndistinguishable (X Y : ℕ → BitStringLaw) : Prop :=
+def StatisticallyIndistinguishable (X Y : ℕ → PMF (List Bool)) : Prop :=
   ∃ ε : ℕ → ℝ, NegligibleAdv ε ∧
-    ∀ n (E : Set (List Bool)), (X n).toMeasure.real E ≤ (Y n).toMeasure.real E + ε n
+    ∀ n (E : Set (List Bool)),
+      ((X n).toOuterMeasure E).toReal ≤ ((Y n).toOuterMeasure E).toReal + ε n
 
-/-- **Rational error bounds for statistical indistinguishability.** For ensembles of probability
-measures on discrete bit strings, the single negligible error bound on $X_n(E)-Y_n(E)$ for all
-indices $n$ and all events $E$ can equivalently be chosen to be rational-valued. -/
-theorem statisticalIndistinguishable_iff_exists_rat_bound {X Y : ℕ → BitStringLaw} :
-    StatisticalIndistinguishable X Y ↔
+/-- **Rational error bounds for statistical indistinguishability.** For ensembles of PMFs on
+bit strings, the single negligible error bound on $X_n(E)-Y_n(E)$ for all indices $n$ and all
+sets $E$ can equivalently be chosen to be rational-valued. -/
+theorem statisticallyIndistinguishable_iff_exists_rat_bound {X Y : ℕ → PMF (List Bool)} :
+    StatisticallyIndistinguishable X Y ↔
       ∃ e : ℕ → ℚ, Negligible e ∧
-        ∀ n (E : Set (List Bool)), (X n).toMeasure.real E ≤ (Y n).toMeasure.real E + (e n : ℝ) := by
+        ∀ n (E : Set (List Bool)),
+          ((X n).toOuterMeasure E).toReal ≤ ((Y n).toOuterMeasure E).toReal + (e n : ℝ) := by
   constructor
   · rintro ⟨ε, ⟨e, he, hle⟩, hE⟩
     exact ⟨e, he, fun n E => (hE n E).trans (add_le_add_right (hle n) _)⟩
   · rintro ⟨e, he, hE⟩
     exact ⟨fun n => (e n : ℝ), negligibleAdv_ratCast_iff.mpr he, hE⟩
 
-/-- **Statistical indistinguishability and total variation.** Two natural-number-indexed ensembles
-of probability measures on discrete bit strings are statistically indistinguishable exactly when
-$n \mapsto d_{TV}(X_n,Y_n)$ is a negligible advantage. Here $d_{TV}$ is the supremum of the
-absolute probability difference over all sets of bit strings. This is the ensemble form of Dan
-Boneh and Victor Shoup, *A Graduate Course in Applied Cryptography*, v0.6, §3.11, Definition 3.6
-and Theorem 3.10, without assuming a finite sample space. -/
-theorem statisticalIndistinguishable_iff_totalVariation {X Y : ℕ → BitStringLaw} :
-    StatisticalIndistinguishable X Y ↔
+/-- **Statistical indistinguishability and total variation.** Equip the bit strings with a
+measurable space in which singletons are measurable. Two natural-number-indexed ensembles of
+PMFs are statistically indistinguishable exactly when $n \mapsto d_{TV}(X_n,Y_n)$ is a negligible
+advantage, where $d_{TV}$ is the total variation distance of the induced probability measures.
+This is the ensemble form of Dan Boneh and Victor Shoup, *A Graduate Course in Applied
+Cryptography*, v0.6, §3.11, Definition 3.6 and Theorem 3.10, without assuming a finite sample
+space. -/
+theorem statisticallyIndistinguishable_iff_negligibleAdv_totalVariationDist
+    {m : MeasurableSpace (List Bool)} [@MeasurableSingletonClass (List Bool) m]
+    {X Y : ℕ → PMF (List Bool)} :
+    letI : MeasurableSpace (List Bool) := m
+    StatisticallyIndistinguishable X Y ↔
       NegligibleAdv (fun n => totalVariationDist (X n).toMeasure (Y n).toMeasure) := by
+  let : MeasurableSpace (List Bool) := m
   constructor
   · rintro ⟨ε, hε, hE⟩
     refine hε.mono fun n => ciSup_le fun E => ?_
     change |(X n).toMeasure.real E.1 - (Y n).toMeasure.real E.1| ≤ ε n
+    have hb := hE n E.1
     have hc := hE n E.1ᶜ
+    simp only [← PMF.toMeasure_apply_eq_toOuterMeasure] at hb hc
+    change (X n).toMeasure.real E.1 ≤ (Y n).toMeasure.real E.1 + ε n at hb
+    change (X n).toMeasure.real E.1ᶜ ≤ (Y n).toMeasure.real E.1ᶜ + ε n at hc
     rw [probReal_compl_eq_one_sub E.2, probReal_compl_eq_one_sub E.2] at hc
-    exact abs_sub_le_iff.mpr ⟨by linarith only [hE n E.1], by linarith only [hc]⟩
+    exact abs_sub_le_iff.mpr ⟨by linarith only [hb], by linarith only [hc]⟩
   · intro h
     refine ⟨_, h, fun n E => ?_⟩
     have hE := MathlibExt.InformationTheory.MeasurePinsker.abs_sub_le_totalVariationDist
-      (μ := (X n).toMeasure) (ν := (Y n).toMeasure) (B := E) MeasurableSpace.measurableSet_top
+      (μ := (X n).toMeasure) (ν := (Y n).toMeasure) (B := E) (Set.to_countable E).measurableSet
+    simp only [← PMF.toMeasure_apply_eq_toOuterMeasure]
+    change (X n).toMeasure.real E ≤ (Y n).toMeasure.real E + _
     linarith only [(le_abs_self _).trans hE]
 
 end Cslib.Crypto.Framework
