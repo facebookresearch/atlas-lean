@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.TraceGamma0Cosets
-public import MathlibExt.NumberTheory.ModularForms.HeckeUNewSubspace
+public import MathlibExt.NumberTheory.ModularForms.HeckeOperator
+public import MathlibExt.NumberTheory.ModularForms.FrickeCuspForm
 
 /-!
 # The Fricke-conjugated trace from `Γ₀(pM)` to `Γ₀(M)`
