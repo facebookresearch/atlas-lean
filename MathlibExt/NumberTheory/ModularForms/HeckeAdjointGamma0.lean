@@ -182,7 +182,7 @@ private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
       UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] D) τ := by
     intro δ hδ τ
     have h := petersson_slash_adjugate_smul_eq_of_le (A := diagInt' p)
-      (det_ne_zero hp (det_diagInt' p)) (det_adj_ne_zero hp (det_diagInt' p)) inf_le_left
+      (det_ne_zero hp (det_diagInt' p)) inf_le_left
       (conjGL_inv_le_Gamma0 rfl (by simp) (det_diagInt' p) hp hpN) f g δ
       (le_conjGL_inv rfl (by simp) (det_diagInt' p) hp hpN hδ) τ
     rwa [glZ_congr (adjugate_diagInt' p) _ (det_ne_zero hp (det_diagInt p))] at h
