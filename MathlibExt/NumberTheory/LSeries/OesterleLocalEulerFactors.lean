@@ -24,7 +24,7 @@ Condition (C1) is used in the form `|g_n n^{-1/2}| ≤ ∑_{kl = n} b_k b_l`, fo
 values at the powers of `p` are those of `ν_D = |μ| ⋆ χ_D`, the Dirichlet coefficients of
 `ζ_K(s)/ζ(2s)` (`MetaMathlibExt.AbsMoebiusKronecker.nu`). Then the coefficients of `G` at `p^k`
 vanish for `k ≥ 1` (inert `p`) and `k ≥ 3` (ramified `p`). They are the coefficients of `G_p`
-(`MetaMathlibExt.OesterleFundamentalIdentity.lSeries_coeff_primePow_eq`), which determine its
+(`MetaMathlibExt.OesterleFundamentalIdentity.lSeries_coeff_prime_pow_eq`), which determine its
 shape (`MetaMathlibExt.OesterleFundamentalIdentity.eulerFactor_eq_of_eulerFactorCoeff_eq_zero`).
 
 ## Main results
@@ -85,7 +85,7 @@ theorem eulerFactor_shape_of_kroneckerSym {D : ℤ} (hD : IsFundamentalDiscrimin
   have hvan : ∀ k, (b ⍟ b) (p ^ k) = 0 →
       eulerFactorCoeff (α p) (β p) (α' p) (β' p) k = 0 := by
     intro k hk
-    rw [← lSeries_coeff_primePow_eq hg hprod hC2 hp k]
+    rw [← lSeries_coeff_prime_pow_eq hg hprod hC2 hp k]
     have h := hC1 (p ^ k) (pow_ne_zero _ hp.ne_zero)
     rw [hk, norm_mul, Complex.norm_natCast_cpow_of_pos (pow_pos hp.pos k)] at h
     have hpos : (0 : ℝ) < ((p ^ k : ℕ) : ℝ) ^ (-(1 / 2 : ℂ)).re :=
