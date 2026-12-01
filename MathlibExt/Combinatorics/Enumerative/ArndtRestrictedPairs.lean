@@ -233,21 +233,6 @@ theorem arndtGF_mul_one_sub_pairs (S : ℕ → Prop) [DecidablePred S]
     simp_all [RestrictedArndt.count_zero, RestrictedArndt.count_one S hS,
       RestrictedArndt.count_pair, Polynomial.coeff_one, Polynomial.coeff_X]
 
-/-- **Restricting the allowed parts to positive integers.** For a decidable set $S$ of
-natural numbers, the Arndt composition counts for $S$ and $S \cap \mathbb{N}_{>0}$ agree:
-all parts of an Arndt composition are already positive. -/
-theorem arndtCompositionCount_pos_and (S : ℕ → Prop) [DecidablePred S] (n k : ℕ) :
-    arndtCompositionCount (fun i => 0 < i ∧ S i) n k = arndtCompositionCount S n k := by
-  unfold arndtCompositionCount
-  congr 1
-  apply Finset.filter_congr
-  intro c _
-  constructor
-  · rintro ⟨hc, hd⟩
-    exact ⟨fun i => ⟨(hc i).1, (hc i).2.2⟩, hd⟩
-  · rintro ⟨hc, hd⟩
-    exact ⟨fun i => ⟨(hc i).1, hc i⟩, hd⟩
-
 open PowerSeries in
 private theorem arndtGF_le_three_polynomial_identity :
     PowerSeries.map (Polynomial.evalRingHom (1 : ℤ))
