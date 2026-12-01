@@ -6,7 +6,7 @@ $$
 X_i(k+1) = \bigwedge_{j \in N_{\mathrm{in}}(X_i)} X_j(k),
 $$
 
-where $N_{\mathrm{in}}(X_i)$ is the set of in-neighbours of $X_i$ in the dependency graph $G$. A set of nodes is measured directly (the *directly observable* nodes, the sensors), giving outputs $y(k)$. The CBN is *observable* if the initial state $X(0)$ is uniquely determined by the outputs $y(0), y(1), \dots$.
+where $N_{\mathrm{in}}(X_i)$ is the set of in-neighbours of $X_i$ in the dependency graph $G$. Every node is assumed to have at least one in-neighbour, $N_{\mathrm{in}}(X_i) \ne \emptyset$, so that no update function is constant. The source's Eq. (2), $X_i(k+1) = \prod_{j=1}^n X_j(k)^{\epsilon_{ji}}$ with $\epsilon_{ji} \in \{0,1\}$, allows all exponents of a node to be $0$, which makes its update the constant $1$; but the source's proofs of its necessity Facts 1 and 2 compare with the all-zero initial state and use that this state stays zero, which holds only when every node has an in-neighbour. Without the hypothesis items 1 to 3 below fail: for $N_{\mathrm{in}}(X_a) = \{X_a\}$, $N_{\mathrm{in}}(X_s) = \emptyset$, $N_{\mathrm{in}}(X_o) = \{X_a, X_s\}$ and $N_{\mathrm{in}}(X_t) = \{X_s\}$, with $X_o$ and $X_t$ directly observable, $X_t(1) = X_s(0)$ and $X_o(2) = X_a(1) \wedge 1 = X_a(0)$, so the network is observable although $O_1$ fails at $X_a$. A set of nodes is measured directly (the *directly observable* nodes, the sensors), giving outputs $y(k)$. The CBN is *observable* if the initial state $X(0)$ is uniquely determined by the outputs $y(0), y(1), \dots$.
 
 **Properties.**
 - *$O_1$:* every non-directly-observable node $X_i$ is the unique in-neighbour of some other node $X_j$, i.e. $N_{\mathrm{in}}(X_j) = \{X_i\}$.

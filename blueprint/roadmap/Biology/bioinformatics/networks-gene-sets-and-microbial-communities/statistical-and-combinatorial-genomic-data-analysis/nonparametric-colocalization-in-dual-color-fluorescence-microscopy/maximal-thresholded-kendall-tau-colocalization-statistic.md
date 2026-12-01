@@ -12,7 +12,7 @@ $$\tau^* = \max_{t_X\ge X_{(\lfloor n/2\rfloor)},\ t_Y\ge Y_{(\lfloor n/2\rfloor
 
 where $X_{(k)}$ is the $k$th order statistic (the median lower bounds can be replaced by rough background thresholds).
 
-**Properties.** $\tau^*$ depends on the data only through ranks, so it is invariant under arbitrary increasing transformations of either channel, and it ignores pixels where either channel is background. The maximum is attained on thresholds at order statistics, $O(n^2)$ pairs, each needing $O(n\log n)$ for Kendall's tau, i.e. $O(n^3\log n)$ in total. Restricting $t_X = X_{(j)}$, $t_Y = Y_{(k)}$ to $j,k\in\mathcal{R}_n = \{\lfloor n - (1+1/\log\log n)^m\rfloor : m\in\mathbb{N}_+\}\cap[\lfloor n/2\rfloor, n]$, a nearly geometric grid, gives $\tau^*_{\rm app}$.
+**Properties.** $\tau^*$ depends on the data only through ranks, so it is invariant under arbitrary increasing transformations of either channel, and it ignores pixels where either channel is background. The maximum is attained on thresholds at order statistics, $O(n^2)$ pairs, each needing $O(n\log n)$ for Kendall's tau, i.e. $O(n^3\log n)$ in total. Restricting $t_X = X_{(j)}$, $t_Y = Y_{(k)}$ to $j,k\in\mathcal{R}_n = \{\lfloor n - (1+1/\log\log n)^m\rfloor : m\in\mathbb{N}_+\}\cap[\lfloor n/2\rfloor, n]$, a nearly geometric grid, gives $\tau^*_{\rm app}$. The preprint prints this grid as $\{s : s = n - 1 + \lfloor(1/\log\log n)^j\rfloor,\ j\in\mathbb{N}_+,\ s\ge\lfloor n/2\rfloor\}$, which reduces to the single index $s = n-1$ as soon as $\log\log n > 1$; the grid above is the nearly geometric set that its figure and its proof use.
 
 ## Proof sketch
 

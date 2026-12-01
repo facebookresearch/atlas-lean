@@ -6,7 +6,7 @@ $$\frac{dx_i}{dt} = K_i\,\beta\big(y_i(t-T_i)\big) - \mu_i x_i(t) - d\,x_i(t)\Bi
 
 $$\frac{dy_i}{dt} = d\,x_i(t)\Big(y_i(t) + \sum_{j \ne i} \kappa_{ji}\,\alpha_{j\to i}\,y_j(t)\Big) - \alpha_i\,y_i(t), \qquad \alpha_i := \sum_{j \ne i} \alpha_{i\to j},$$
 
-with production rates $K_i > 0$, degradation rates $\mu_i > 0$, conversion rate $d > 0$, delays $T_i \ge 0$, migration (and loss) rates $\alpha_{i\to j} \ge 0$ with $\alpha_i > 0$, cross-neuron interaction factors $\kappa_{ji} \in [0,1]$, and a decreasing production feedback $\beta(y) = 1/(1 + (y/y_c)^p)$ with $\beta(0) = 1$, $\beta'(0) = 0$. Initial data are $(x_{i0}, \varphi_i) \in \mathbb{R}_+ \times C([-T,0], \mathbb{R}_+)$ with $T = \max_i T_i$. Solutions with nonnegative data stay nonnegative and bounded, and the disease-free equilibrium is
+with production rates $K_i > 0$, degradation rates $\mu_i > 0$, conversion rate $d > 0$, delays $T_i \ge 0$, migration (and loss) rates $\alpha_{i\to j} \ge 0$ with $\alpha_i > 0$, cross-neuron interaction factors $\kappa_{ji} \in [0,1]$, and a decreasing production feedback $\beta(y) = 1/(1 + (y/y_c)^p)$ with threshold $y_c > 0$ and Hill exponent $p > 1$, so that $\beta(0) = 1$ and $\beta'(0) = 0$. The source allows any $p > 0$ but also uses $\beta'(0) = 0$, which fails for $p \le 1$ ($\beta'(0) = -1/y_c$ at $p = 1$, and $\beta$ is not differentiable at $0$ for $p < 1$); the reproduction number below does not depend on $\beta$. Initial data are $(x_{i0}, \varphi_i) \in \mathbb{R}_+ \times C([-T,0], \mathbb{R}_+)$ with $T = \max_i T_i$. Solutions with nonnegative data stay nonnegative and bounded, and the disease-free equilibrium is
 
 $$E_0 = \Big(\frac{K_1}{\mu_1}, \dots, \frac{K_n}{\mu_n}, 0, \dots, 0\Big).$$
 
@@ -24,7 +24,7 @@ $$\mathcal{R}_0 = \frac{R_{01} + R_{02} + \sqrt{(R_{01} - R_{02})^2 + 4\kappa^2\
 
 ## Proof sketch
 
-At $E_0$ the delayed term enters the linearization only through $\beta'(0) = 0$, so the linearized $y$-subsystem is an ODE $\dot y = (M - V)y$ with new-infection matrix $M_{ij} = d (K_i/\mu_i)$ for $j = i$ and $d (K_i/\mu_i)\kappa_{ji}\alpha_{j\to i}$ for $j \ne i$, and removal matrix $V = \mathrm{diag}(\alpha_i)$. The next-generation matrix $M V^{-1}$ has the same spectrum as $V^{-1}M = F$ up to similarity by $V$, which gives $\mathcal{R}_0 = \rho(F)$. Coupling can make the network supercritical even when every $R_{0i} < 1$, since the off-diagonal entries raise the Perron root.
+The delayed term appears only in the $x$-equations, and since $y = 0$ at $E_0$ the perturbations of $x$ drop out of the linearized $y$-equations, so the linearized $y$-subsystem is an ODE $\dot y = (M - V)y$ with new-infection matrix $M_{ij} = d (K_i/\mu_i)$ for $j = i$ and $d (K_i/\mu_i)\kappa_{ji}\alpha_{j\to i}$ for $j \ne i$, and removal matrix $V = \mathrm{diag}(\alpha_i)$. The next-generation matrix $M V^{-1}$ has the same spectrum as $V^{-1}M = F$ up to similarity by $V$, which gives $\mathcal{R}_0 = \rho(F)$. Coupling can make the network supercritical even when every $R_{0i} < 1$, since the off-diagonal entries raise the Perron root.
 
 ## Sources
 

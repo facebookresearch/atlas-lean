@@ -1,6 +1,6 @@
 # Shadow of gene-level selection on modal protocell composition
 
-**Setting.** In the fast–slow protocell model with protocell reproduction $G_{FS}(x) = x - \eta x^2$ ($x$ = fraction of slow genes, $\eta \in (0,1]$), gene-level advantage $s$ for fast genes and relative between-protocell selection strength $\lambda$, the long-time state for $\lambda(1-\eta) > s\theta$ is the density $p^\lambda_\theta(x) \propto x^{(\lambda/s)(1-\eta)-\theta-1}(1-x)^{\theta-1} e^{-\lambda\eta x/s}$ (see [Long-time behavior of the fast–slow protocell PDE](long-time-behavior-of-the-fast-slow-protocell-pde.md)).
+**Setting.** In the fast–slow protocell model with protocell reproduction $G_{FS}(x) = x - \eta x^2$ ($x$ = fraction of slow genes, $\eta \in [0,1]$), gene-level advantage $s$ for fast genes and relative between-protocell selection strength $\lambda$, the long-time state for $\lambda(1-\eta) > s\theta$ is the density $p^\lambda_\theta(x) \propto x^{(\lambda/s)(1-\eta)-\theta-1}(1-x)^{\theta-1} e^{-\lambda\eta x/s}$ (see [Long-time behavior of the fast–slow protocell PDE](long-time-behavior-of-the-fast-slow-protocell-pde.md)).
 
 **Proposition.** Suppose $\lambda(1-\eta) > s(\theta+1)$ and $\theta \ge 1$. For $\eta \in (0,1]$ the modal composition $\hat x^\lambda_{FS} = \arg\max_{x\in[0,1]} p^\lambda_\theta(x)$ is
 

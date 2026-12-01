@@ -12,7 +12,7 @@ $$\mathbb{E}[X_{T(S)}] = \tfrac23\tbinom{n-k}{4} + \tfrac23 k\tbinom{n-k}{3} + \
 
 where $p_{a,b}$ is the fraction of pairs of free leaves that would separate $a$ from $b$ in the induced quartet, and $p_{ab|c}$ is the fraction of free leaves $x$ inducing $[ab|cx]$ (so $p_{ab|c}+p_{ac|b}+p_{bc|a}=1$).
 
-**Theorem (minimum).** For every $1\le k\le n-1$, $minexp(n,k/n) = \frac23\binom{n-k}{4} + \frac23 k\binom{n-k}{3}$, attained when $S$ is the leaf set of one side of a split (an internal edge) of $T$; hence
+**Theorem (minimum).** For every $1\le k\le n-1$, $minexp(n,k/n) = \frac23\binom{n-k}{4} + \frac23 k\binom{n-k}{3}$, attained when $S$ is the leaf set of one side of an edge of $T$: an internal edge when $2\le k\le n-2$ (a tree with such an edge exists, for example a caterpillar), and a pendant edge when $k = 1$ or $k = n-1$, where no internal edge has a side of size $k$ but both penalty terms vanish (for $k = 1$ the sums are empty; for $k = n-1$ the factor $\binom{n-k}{2}$ is $0$ and the single free leaf makes every $p_{ab|c}$ equal to $0$ or $1$); hence
 
 $$minexp(n,\alpha) = \Bigl(\tfrac23(1-\alpha)^4 + \tfrac83\alpha(1-\alpha)^3\Bigr)\tbinom n4\,(1+o(1)), \qquad minexp(n,\tfrac12) = \tfrac{5}{24}\tbinom n4(1+o(1)).$$
 

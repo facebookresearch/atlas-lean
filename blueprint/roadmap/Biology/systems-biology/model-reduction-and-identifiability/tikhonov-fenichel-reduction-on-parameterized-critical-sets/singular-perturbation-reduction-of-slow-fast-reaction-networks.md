@@ -22,7 +22,7 @@ $$
 v'=\operatorname{diag}(v)\big(L_{\mathsf f}\operatorname{diag}(x^*\circ v^{L_{\mathsf f}})L_{\mathsf f}^{\mathsf T}\big)^{-1}L_{\mathsf f}\,N_{\mathsf s}\big(K_{\mathsf s}\circ (x^*)^{Y_{\mathsf s}}\circ v^{L_{\mathsf f}Y_{\mathsf s}}\big).
 $$
 
-**Attractivity (Proposition 5).** If the fast subnetwork is weakly reversible and has deficiency zero, all nonzero eigenvalues of $Dh^{(0)}$ on $Z$ have negative real part, so the attractivity part of the Tikhonov conditions holds automatically.
+**Attractivity (Proposition 5).** If the fast subnetwork is weakly reversible and has deficiency zero, all nonzero eigenvalues of $Dh^{(0)}$ at every positive point of $Z$ have negative real part, so the attractivity part of the Tikhonov conditions holds automatically on $Z \cap \mathbb{R}^n_{>0}$. Boundary points of $Z$ are not covered: for the fast subnetwork $X_1 + X_2 \rightleftharpoons 2X_2$ (rate constants $k_1, k_2$; weakly reversible, deficiency zero), every $(x_1, 0)$ with $x_1 > 0$ is a steady state at which $Dh^{(0)}$ has the eigenvalue $k_1x_1 > 0$.
 
 Rational parameterizations of $Z$ are also available when the fast subnetwork has a non-interacting set of $r$ species with no conservation law supported on it and a path to $0$ from each such species in the induced network: the corresponding $r$ steady-state equations are linear in those species and have a unique positive rational solution in the remaining $s$ concentrations.
 

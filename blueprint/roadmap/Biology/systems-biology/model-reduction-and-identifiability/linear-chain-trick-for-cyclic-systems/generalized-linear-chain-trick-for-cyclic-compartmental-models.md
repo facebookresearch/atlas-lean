@@ -8,7 +8,7 @@ where each $K_i$ is a probability density and the transit functions $f_i$ may be
 
 **Theorem.**
 
-1. Along solutions, each intermediate compartment is a functional of the history of the previous one and of $x_n$:
+1. Along solutions defined on all of $(-\infty, t]$ (so that every stage equation holds for the whole past and the integrals below converge), each intermediate compartment is a functional of the history of the previous one and of $x_n$:
 
 $$x_i(t)=\int_0^\infty f_i\Big(\int_0^\infty x_{i-1}(t-s-\phi)K_i(\phi)\,d\phi\Big)\exp\Big(-\int_{t-s}^t\mu(x_n(u))\,du\Big)ds .$$
 

@@ -11,9 +11,9 @@ $$\begin{aligned}
 \Delta^{\alpha(t)}V&=\delta(1-d)+kS-(\mu_1+w)V.
 \end{aligned}$$
 
-Here $\delta$ is recruitment, $d$ the unvaccinated fraction at birth, $r$ the probability of vertical transmission from carriers, $k$ the vaccination rate, $w$ the waning rate of vaccine immunity, $n$ the relative infectiousness of carriers, $\mu_1$ natural and $\mu_2$ disease-induced mortality.
+Here $\delta$ is recruitment, $d$ the rate of births without successful vaccination and $r$ the infected rate of mothers (the source's Table 1 glosses $r$ as the infected rate of mothers with acute HB virus; in the model it multiplies the carrier class $C$ in the recruitment of $S$ and the latent class $M$ in the $M$ equation), $k$ the vaccination rate, $w$ the waning rate of vaccine immunity, $n$ the relative infectiousness of carriers, $\mu_1$ natural and $\mu_2$ disease-induced mortality.
 
-**Theorem.** Under Lipschitz bounds on the right-hand sides, the system has a unique solution on $[0,T]$. Assume $\mu_1+\mu_2+a+m > r\delta d$, so that the $M$ stage has a positive net exit rate. By the next-generation method, the basic reproduction number is
+**Theorem.** If each right-hand side is Lipschitz in its own unknown, with constants $m_1, \dots, m_6$ (the source's Lemma 3.1, which holds the other unknowns fixed), and $\kappa m_i/\Gamma(\alpha(t)) < 1$ for $i = 1, \dots, 6$, with $\kappa$ the constant that the source's Theorem 3.1 writes as $k$ without defining it, then the system has a unique solution on $[0,T]$. Assume $\mu_1+\mu_2+a+m > r\delta d$, so that the $M$ stage has a positive net exit rate. By the next-generation method, the basic reproduction number is
 
 $$\mathcal R_0=\frac{\delta\beta\gamma(\mu_1+e+na)(w+d\mu_1)}{\mu_1(\mu_1+\gamma)(\mu_1+e)(w+k+\mu_1)(\mu_1+\mu_2+a+m-r\delta d)},$$
 

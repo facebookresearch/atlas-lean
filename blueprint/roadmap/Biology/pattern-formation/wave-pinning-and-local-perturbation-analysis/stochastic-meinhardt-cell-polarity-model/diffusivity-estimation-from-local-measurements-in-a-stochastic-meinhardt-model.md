@@ -12,7 +12,7 @@ and external signal $\zeta(x) = 1 - a\cos(2\pi x/L)$ (e.g. a chemoattractant gra
 
 **Theorem (well-posedness).** For initial data $(A_0, I_0) \in C^{2+s}(\Lambda; \mathbb{R}^2)$, $0 < s < \tfrac12$, there is a unique mild solution $X = (A, I) \in C([0,T]; C^s(\Lambda; \mathbb{R}^2))$; it decomposes as $X = \bar X + \tilde X$ with $\bar X$ the stochastic convolution solving the linear equation (no reaction terms, zero initial value) and $\tilde X \in C([0,T]; C^{2+s}(\Lambda; \mathbb{R}^2))$ a perturbation process.
 
-**Estimator.** Activator fluorescence is observed through a point spread function: $A_\delta(t, x_k) = \langle A(t), K_{\delta,x_k}\rangle$, $K_{\delta,x_k}(x) = \delta^{-1/2}K((x - x_k)/\delta)$, at $M$ locations, together with $A^\Delta_\delta(t, x_k) = \langle A(t), \partial_x^2 K_{\delta,x_k}\rangle$. The augmented maximum-likelihood estimator (ignoring the nonlinear term) is
+**Estimator.** Activator fluorescence is observed through a point spread function: $A_\delta(t, x_k) = \langle A(t), K_{\delta,x_k}\rangle$, $K_{\delta,x_k}(x) = \delta^{-1/2}K((x - x_k)/\delta)$, at $M$ distinct locations $x_1, \dots, x_M \in \Lambda$, together with $A^\Delta_\delta(t, x_k) = \langle A(t), \partial_x^2 K_{\delta,x_k}\rangle$. The augmented maximum-likelihood estimator (ignoring the nonlinear term) is
 
 $$\hat D_{A,\delta} = \frac{\sum_{k=1}^M\int_0^T A^\Delta_\delta(t, x_k)\,dA_\delta(t, x_k)}{\sum_{k=1}^M\int_0^T \big(A^\Delta_\delta(t, x_k)\big)^2\,dt}.$$
 

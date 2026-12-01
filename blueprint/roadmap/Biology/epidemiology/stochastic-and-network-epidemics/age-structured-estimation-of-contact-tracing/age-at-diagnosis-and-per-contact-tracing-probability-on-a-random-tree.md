@@ -14,11 +14,11 @@ The basic reproduction number is $R_0 = \int_0^\infty \theta(a) e^{-(\alpha+\sig
 
 **Proposition (tracing probability per downstream contact).** If the focal node becomes an index case at age $a$, a given downstream contact is successfully traced while infected with probability
 
-$$\hat p(a) = p\,\frac{\beta}{\alpha+\sigma-\beta}\big(e^{-\beta a} - e^{-(\alpha+\sigma)a}\big).$$
+$$\hat p(a) = p\,\frac{\beta}{\alpha+\sigma-\beta}\big(e^{-\beta a} - e^{-(\alpha+\sigma)a}\big) \quad (\alpha+\sigma \ne \beta), \qquad \hat p(a) = p\,\beta a\, e^{-\beta a} \quad (\alpha+\sigma = \beta).$$
 
 ## Proof sketch
 
-The renewal equation $1 = \int_0^\infty \theta(a) e^{-(\lambda+\alpha+\sigma)a}\, da = \mathbb E[K]\beta/(\lambda+\alpha+\sigma+\beta)$ gives $\lambda$. In the exponential phase the age profile is $e^{-(\lambda+\alpha+\sigma)a} = e^{-\beta(\mathbb E[K]-1)a}$. Diagnosis acts at the constant rate $\sigma$, so index cases have this age profile, normalised. For the proposition, follow one downstream contact during the focal node's infectious period $[0,a)$. It is susceptible with probability $s_1 = e^{-\beta c}$, infected and infectious with $s_2$, removed with $s_3$, where $\dot s_2 = \beta s_1 - (\alpha+\sigma)s_2$ and $s_2(0) = 0$. Solving gives $s_2(a) = \frac{\beta}{\alpha+\sigma-\beta}(e^{-\beta a} - e^{-(\alpha+\sigma)a})$. The edge is then traced with probability $p$.
+The renewal equation $1 = \int_0^\infty \theta(a) e^{-(\lambda+\alpha+\sigma)a}\, da = \mathbb E[K]\beta/(\lambda+\alpha+\sigma+\beta)$ gives $\lambda$. In the exponential phase the age profile is $e^{-(\lambda+\alpha+\sigma)a} = e^{-\beta(\mathbb E[K]-1)a}$. Diagnosis acts at the constant rate $\sigma$, so index cases have this age profile, normalised. For the proposition, follow one downstream contact during the focal node's infectious period $[0,a)$. At elapsed time $u \in [0,a)$ it is susceptible with probability $s_1(u) = e^{-\beta u}$, infected and infectious with probability $s_2(u)$, removed with probability $s_3(u)$, where $\dot s_2 = \beta s_1 - (\alpha+\sigma)s_2$ and $s_2(0) = 0$. Solving gives $s_2(a) = \frac{\beta}{\alpha+\sigma-\beta}(e^{-\beta a} - e^{-(\alpha+\sigma)a})$. The edge is then traced with probability $p$.
 
 ## Sources
 

@@ -25,7 +25,9 @@ $$\sigma_\alpha^2 = \frac{\alpha^2}{(KL_2 - L_1^2)^2}\sum_{i=1}^K k_i^2(L_2 - L_
 
 and $\sqrt N(\widehat\vartheta - \vartheta) \to N(0, \sigma_\vartheta^2)$ with
 
-$$\sigma_\vartheta^2 = \frac{\vartheta^2(\log\alpha)^2}{\beta^2(KL_2 - L_1^2)^2}\sum_{i=1}^K k_i^2\Big(\frac{L_2 - L_1\ell_i}{\log\alpha} - \frac{K\ell_i - L_1}{\beta}\Big)^2 .$$
+$$\sigma_\vartheta^2 = \frac{\vartheta^2}{\beta^2(KL_2 - L_1^2)^2}\sum_{i=1}^K k_i^2\Big(L_2 - L_1\ell_i - \frac{\log\alpha}{\beta}(K\ell_i - L_1)\Big)^2 .$$
+
+This is the source's expression $\frac{\vartheta^2(\log\alpha)^2}{\beta^2(KL_2-L_1^2)^2}\sum_i k_i^2\big(\frac{L_2-L_1\ell_i}{\log\alpha}-\frac{K\ell_i-L_1}{\beta}\big)^2$ multiplied out; the printed form is undefined at $\alpha = 1$ (that is, $\vartheta = 1$), where the delta-method variance above still holds.
 
 ## Proof sketch
 

@@ -14,7 +14,7 @@
 
 ## Proof sketch
 
-Since $y_2 \le y_1$ componentwise, $y_1 \ll y_2$, so the cited theorem (Theorem 2 of Anderson, Enciso and Johnston) applies: every non-terminal complex is turned off at every positive recurrent state. The network is conservative, so the chain lives on a finite set and is eventually absorbed in a closed communication class, all of whose states are positive recurrent. In that class no non-terminal complex can react. Deterministic ACR and stochastic extinction are therefore two faces of the same structural condition, separated by the large-number limit.
+Since $y_2 \le y_1$ componentwise, $y_1$ is dominated by $y_2$ in the source's sense (written $y_1 \ll y_2$ there, meaning $y_{2,j} \le y_{1,j}$ for every species $j$), so the cited theorem (Theorem 2 of Anderson, Enciso and Johnston) applies: every non-terminal complex is turned off at every positive recurrent state. The network is conservative, so the chain lives on a finite set and is eventually absorbed in a closed communication class, all of whose states are positive recurrent. In that class no non-terminal complex can react. Deterministic ACR and stochastic extinction are therefore two faces of the same structural condition, separated by the large-number limit.
 
 ## Sources
 
