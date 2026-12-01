@@ -199,13 +199,10 @@ public theorem_wanted lucas_degenerate_cases (P Q : ℤ) (α β : ℂ) (hsum : �
        (IsPrimitiveRoot (α / β) 4 ∧ P = 2 * M ∧ Q = 2 * M ^ 2 ∧ P ^ 2 - 4 * Q = -4 * M ^ 2) ∨
        (IsPrimitiveRoot (α / β) 6 ∧ P = 3 * M ∧ Q = 3 * M ^ 2 ∧ P ^ 2 - 4 * Q = -3 * M ^ 2))
 
-/-! ### Rank of appearance and the pseudoprime notions of Section 3
+/-! ### Super pseudoprimes and examples from Section 3
 
-The definitions below follow Section 2 and Definitions 3.1–3.13 of the source. -/
-
-
-
-
+The definition below is Definition 3.13 of the source. The rank of appearance and the
+other pseudoprime notions are imported from `MathlibExt`. -/
 
 
 /-- **Super pseudoprime.** Let $P, Q$ be integers with $Q \neq 0$, let $D = P^2 - 4Q$, and let $S$

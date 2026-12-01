@@ -9,12 +9,21 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum.LegendreSymbol
 import Mathlib.Tactic.NormNum.Prime
 import MathlibExt.NumberTheory.Recurrences.LucasBinomialSum
 import MathlibExt.NumberTheory.Recurrences.LucasPseudoprimeOddPartCertificate
+import MathlibExt.NumberTheory.Recurrences.NondegenerateLucasPairNorm
 
-/-! # Regression tests for Lucas pseudoprimes of odd rank -/
+/-! # Regression tests for Lucas pseudoprimes of odd rank
+
+## References
+
+- The nondegeneracy test adapts the norm argument in `nondegenerate_four_neg_one` from
+  `MathlibExtTest/NumberTheory/Recurrences/`,
+  `LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime.lean`.
+-/
 
 open MetaMathlibExt
 
@@ -58,6 +67,20 @@ private theorem pseudoprime_certificate :
 example : Odd (lucasRankOfAppearance params 49) ∧ IsStrongLucasPseudoprime params 49 :=
   ⟨rank_eq_three ▸ (by decide : Odd 3), pseudoprime_certificate.2⟩
 
-example (hL : IsNondegenerateLucasPair params.p params.q) : IsStrongLucasPseudoprime params 49 :=
-  isStrongLucasPseudoprime_of_odd_lucasRankOfAppearance params hL 49 pseudoprime_certificate.1
+-- Equal root norms would give `19 ≤ 2 * ‖β‖` and `‖β‖² = 18`, hence `361 ≤ 72`.
+private theorem nondegenerate_nineteen_eighteen : IsNondegenerateLucasPair 19 18 := by
+  refine IsNondegenerateLucasPair.of_norm_ne (by norm_num) ?_
+  intro α β hsum hprod hnorm
+  have hprod_norm := congrArg norm hprod
+  rw [norm_mul, hnorm] at hprod_norm
+  norm_num at hprod_norm
+  have htri := norm_add_le α β
+  rw [hsum, hnorm] at htri
+  norm_num at htri
+  have hsq := mul_le_mul htri htri (by norm_num) (add_nonneg (norm_nonneg β) (norm_nonneg β))
+  nlinarith only [hsq, hprod_norm]
+
+example : IsStrongLucasPseudoprime params 49 :=
+  isStrongLucasPseudoprime_of_odd_lucasRankOfAppearance params
+    nondegenerate_nineteen_eighteen 49 pseudoprime_certificate.1
     (by rw [rank_eq_three]; decide)

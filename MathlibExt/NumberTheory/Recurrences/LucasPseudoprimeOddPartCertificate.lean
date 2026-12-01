@@ -21,7 +21,7 @@ $P$ and $Q \ne 0$.
 
 - Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
   INTEGERS 25 (2025), Article A107, pp. 1–32. Proposition 2.3 (iii) (p. 3),
-  Definition 3.1 (p. 6) and Definition 3.10 (pp. 7–8).
+  Definition 3.1 (p. 6), Definition 3.10 (pp. 7–8), and Remark 3.11 (p. 8).
 -/
 
 namespace MetaMathlibExt
@@ -30,7 +30,10 @@ namespace MetaMathlibExt
 $Q \ne 0$, and $N>1$ an odd, nonprime natural number coprime to $Q(P^2-4Q)$. If
 $N-(D/N)=2^s d$ with $d$ odd and $N \mid U_d$, where $(D/N)$ is the Jacobi symbol for the
 Lucas discriminant $D=P^2-4Q$, then $N$ is both a Lucas pseudoprime and a strong Lucas pseudoprime
-for these parameters. -/
+for these parameters.
+
+Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
+INTEGERS 25 (2025), Article A107, Remark 3.11 (p. 8), in the case $N \mid U_d$. -/
 public theorem isLucasPseudoprime_and_isStrongLucasPseudoprime_of_dvd_lucasU_oddPart
     (L : LucasSequenceParams) {N s d : ℕ} (hNodd : Odd N) (hNgt : 1 < N) (hNprime : ¬ N.Prime)
     (hQD : Int.gcd N (L.q * (L.p ^ 2 - 4 * L.q)) = 1) (hd : Odd d)
