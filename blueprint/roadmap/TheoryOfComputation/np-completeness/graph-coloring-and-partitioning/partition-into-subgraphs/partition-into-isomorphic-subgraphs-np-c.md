@@ -2,6 +2,22 @@
 
 The decision problem PARTITION INTO ISOMORPHIC SUBGRAPHS belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [PARTITION INTO ISOMORPHIC SUBGRAPHS, in the non-induced (`H`-factor) form, belongs to NP](partition-into-isomorphic-subgraphs-mem.md), and [SAT reduces to PARTITION INTO ISOMORPHIC SUBGRAPHS, in the non-induced (`H`-factor) form,](sat-dec-poly-many-one-red-partition-into-7.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [PARTITION INTO ISOMORPHIC SUBGRAPHS as a decision problem](partition-into-isomorphic-subgraphs-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [PARTITION INTO ISOMORPHIC SUBGRAPHS, in the non-induced (`H`-factor) form, belongs to NP](partition-into-isomorphic-subgraphs-mem.md)
+- [SAT reduces to PARTITION INTO ISOMORPHIC SUBGRAPHS, in the non-induced (`H`-factor) form,](sat-dec-poly-many-one-red-partition-into-7.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - D. G. Kirkpatrick and P. Hell, "On the completeness of a generalized matching problem", Proceedings of the 10th Annual ACM Symposium on Theory of Computing (1978), 240-245, doi:10.1145/800133.804353.
