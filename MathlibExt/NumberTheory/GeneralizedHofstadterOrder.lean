@@ -30,7 +30,7 @@ and Beyond*. Counting the blocks in each prefix then gives the order of the one 
 
 * Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
   Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-  pp. 1–26, Section 1.2, Proposition 2.3 (p. 4), and Theorem 7.2 (p. 19).
+  pp. 1–26, Section 1.2 and Theorem 7.2 (p. 19).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf
 -/
 
@@ -980,92 +980,6 @@ theorem hofL_iterate_succ_le {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
         simpa [imageLength, hofL, prefix_length] using (image_last (k := 1) le_rfl n).symm
   · exact (compare_images hk' n).1
 
-private theorem prefix_one (k : ℕ) : hofPrefix k 1 = [k] := by
-  simp [hofPrefix_eq_map, hofWord, hofGrow, hofGrowAux]
-
-private theorem iterate_length (k j n : ℕ) :
-    (hofL k)^[j] n = ((hofTauList k)^[j] (hofPrefix k n)).length := by
-  induction j with
-  | zero => simp [hofPrefix_eq_map]
-  | succ j ih =>
-    rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply']
-    change (hofTauList k (hofPrefix k _)).length = _
-    exact congrArg (fun w => (hofTauList k w).length)
-      (hofCount_one_succ_le.iterate_prefix (k := k) (j := j) (n := n)).symm
-
-private theorem iterate_zero (k j : ℕ) : (hofL k)^[j] 0 = 0 := by
-  rw [iterate_length]
-  exact hofCount_one_succ_le.image_zero k j
-
-private theorem iterate_succ (k j n : ℕ) :
-    (hofL k)^[j] (n + 1) =
-      (hofL k)^[j] n + ((hofTauList k)^[j] [hofWord k n]).length := by
-  rw [iterate_length, iterate_length]
-  exact hofCount_one_succ_le.image_succ k j n
-
-private theorem hofL_strictMono (k : ℕ) : StrictMono (hofL k) := by
-  apply strictMono_nat_of_lt_succ
-  intro n
-  have h : hofL k (n + 1) = hofL k n + (hofTau k (hofWord k n)).length := by
-    simpa [hofTauList] using iterate_succ k 1 n
-  have hpos := one_le_length_hofTau k (hofWord k n)
-  omega
-
-private theorem lt_hofL (k : ℕ) {n : ℕ} (hn : 1 ≤ n) : n < hofL k n := by
-  have h := (hofL_strictMono k).add_le_nat (n - 1) 1
-  have h₁ : hofL k 1 = 2 := by simp [hofL, prefix_one, hofTauList, hofTau]
-  rw [h₁, Nat.sub_add_cancel hn] at h
-  omega
-
-/-- **Basic properties of the iterates of $L_k$.** Let $k \ge 1$, let $x_k$ be the fixed point of
-the substitution $\tau_k$, with letters $x_k[0], x_k[1], \dots$ and prefixes
-$x_k[0:n) = x_k[0] \cdots x_k[n-1]$, let $L_k(n) = |\tau_k(x_k[0:n))|$, and write $f^j$ for the
-$j$-fold iterate of a map $f$ (so $f^0$ is the identity). Then for every $j \ge 0$:
-(1) $L_k^j(n) = |\tau_k^j(x_k[0:n))|$ for every $n$;
-(2) $L_k^j(0) = 0$, and $L_k^j(n+1) = L_k^j(n) + |\tau_k^j(x_k[n])|$ for every $n$;
-(3) $L_k^j(1) = j + 1$ if $j \le k$, and $L_k^j(1) = L_k^{j-1}(1) + L_k^{j-k}(1)$ if $j \ge k$;
-(4) $n \mapsto L_k^j(n)$ is strictly increasing;
-(5) $L_k^j(n) \ge n$ for every $n$, with equality if and only if $j = 0$ or $n = 0$;
-(6) for every $n \ge 1$, the sequence $i \mapsto L_k^i(n)$ is strictly increasing.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Proposition 2.3 (`jis-2026-26.3.3-prop-4`). -/
-public theorem hofL_iterate_basic {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
-    (∀ n, (hofL k)^[j] n = ((hofTauList k)^[j] (hofPrefix k n)).length) ∧
-      (hofL k)^[j] 0 = 0 ∧
-      (∀ n, (hofL k)^[j] (n + 1) =
-        (hofL k)^[j] n + ((hofTauList k)^[j] [hofWord k n]).length) ∧
-      (j ≤ k → (hofL k)^[j] 1 = j + 1) ∧
-      (k ≤ j → (hofL k)^[j] 1 = (hofL k)^[j - 1] 1 + (hofL k)^[j - k] 1) ∧
-      StrictMono (hofL k)^[j] ∧
-      (∀ n, n ≤ (hofL k)^[j] n ∧ ((hofL k)^[j] n = n ↔ j = 0 ∨ n = 0)) ∧
-      (∀ n, 1 ≤ n → StrictMono fun i => (hofL k)^[i] n)
-    := by
-  refine ⟨iterate_length k j, iterate_zero k j, iterate_succ k j, ?_, ?_,
-    (hofL_strictMono k).iterate j, ?_,
-    fun n hn => StrictMono.strictMono_iterate_of_lt_map (hofL_strictMono k) (lt_hofL k hn)⟩
-  · intro hj
-    rw [iterate_length, prefix_one, (hofTauList_iterate_self hk j).1 hj, List.length_cons,
-      List.length_range']
-  · intro hj
-    rw [iterate_length, prefix_one, (hofTauList_iterate_self hk j).2 hj, List.length_append,
-      iterate_length, iterate_length, prefix_one]
-  · intro n
-    refine ⟨(by
-      simpa only [iterate_zero, Nat.add_zero] using
-        ((hofL_strictMono k).iterate j).add_le_nat n 0), ?_⟩
-    constructor
-    · intro he
-      by_contra! h
-      have hlt : n < (hofL k)^[j] n :=
-        StrictMono.strictMono_iterate_of_lt_map (hofL_strictMono k) (lt_hofL k (by omega))
-          (by omega : 0 < j)
-      exact (Nat.ne_of_lt hlt) he.symm
-    · rintro (rfl | rfl)
-      · rfl
-      · exact iterate_zero k j
-
 open hofCount_one_succ_le in
 /-- **Comparing consecutive Hofstadter image-length functions.** For `k ≥ 2` and every natural
 number `n`, $L_{k+1}(n) \le L_k(n)$. If also `n > 0` and `j ≤ k`, then
@@ -1074,11 +988,16 @@ and of (7.3) in Theorem 7.2 (p. 19) of Letouzey, Li, and Steiner. -/
 theorem hofstadter_image_length_succ_comparison {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
     hofL (k + 1) n ≤ hofL k n ∧
       ∀ j ≤ k, 0 < n → (hofL k)^[j] n < (hofL (k + 1))^[j + 1] n := by
+  have hlength (a j x : ℕ) : (hofL a)^[j] x = imageLength a j x := by
+    induction j generalizing x with
+    | zero => exact (prefix_length a x).symm
+    | succ j ih =>
+      calc
+        _ = imageLength a j (hofL a x) := by rw [Function.iterate_succ_apply, ih]
+        _ = _ := image_comp a j x
   obtain ⟨h₁, hshift⟩ := compare_images hk n
   refine ⟨h₁, fun j hj hn => ?_⟩
-  have hk₁ : 1 ≤ k := by omega
-  have hk₂ : 1 ≤ k + 1 := by omega
-  rw [(hofL_iterate_basic hk₁ j).1, (hofL_iterate_basic hk₂ (j + 1)).1]
+  rw [hlength, hlength]
   exact hshift j hj hn
 
 end
