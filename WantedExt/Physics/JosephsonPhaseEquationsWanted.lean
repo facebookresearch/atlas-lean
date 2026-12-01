@@ -18,7 +18,7 @@ open Set Complex
 
 namespace WantedExt.Physics
 
-/-- Let `ħ > 0`, `K : ℝ`, let `I` be an interval of `ℝ` with nonempty interior, and let
+/-- Let `ħ > 0`, `K : ℝ`, let `I` be an interval of `ℝ`, and let
 `U₁, U₂ : ℝ → ℝ` be continuous on `I`. Let `ρ₁, ρ₂` be positive on `I` and `θ₁, θ₂` be real,
 all continuously differentiable on `I` (derivatives within `I`), and put
 `ψⱼ t = √(ρⱼ t) * exp (i * θⱼ t)` and `δ t = θ₂ t - θ₁ t`. Then, on `I`,
@@ -30,9 +30,10 @@ all continuously differentiable on `I` (derivatives within `I`), and put
 `ρ₁ = ρ₂`.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume III,
-New Millennium Edition, Section 21-9, Eqs. (21.42) and (21.43). -/
+New Millennium Edition, Section 21-9: the coupled amplitude equations with general `U₁, U₂`, which
+precede Eq. (21.40), and Eqs. (21.42) and (21.43), which print them with `U₁ = -U₂`. -/
 public theorem_wanted josephson_phase_equations {ħ K : ℝ} (hħ : 0 < ħ) (I : Set ℝ)
-    (hI : I.OrdConnected) (hI' : (interior I).Nonempty) (U₁ U₂ : ℝ → ℝ)
+    (hI : I.OrdConnected) (U₁ U₂ : ℝ → ℝ)
     (hU₁ : ContinuousOn U₁ I) (hU₂ : ContinuousOn U₂ I) (ρ₁ ρ₂ θ₁ θ₂ : ℝ → ℝ)
     (hρ₁ : ContDiffOn ℝ 1 ρ₁ I) (hρ₂ : ContDiffOn ℝ 1 ρ₂ I) (hθ₁ : ContDiffOn ℝ 1 θ₁ I)
     (hθ₂ : ContDiffOn ℝ 1 θ₂ I) (hpos₁ : ∀ t ∈ I, 0 < ρ₁ t) (hpos₂ : ∀ t ∈ I, 0 < ρ₂ t) :
