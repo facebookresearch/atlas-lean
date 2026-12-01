@@ -475,7 +475,8 @@ def Hom.HasIdentityComponents {X Y : FiniteFamily C} (f : X ⟶ Y) : Prop :=
 /-- Original identity component maps are determined by their
 actual original input bijection. -/
 theorem Hom.ext_identityComponents {X Y : FiniteFamily C} {f g : X ⟶ Y}
-    (he : f.equiv = g.equiv) (hf : f.HasIdentityComponents) (hg : g.HasIdentityComponents) : f = g := by
+    (he : f.equiv = g.equiv) (hf : f.HasIdentityComponents)
+    (hg : g.HasIdentityComponents) : f = g := by
   obtain ⟨ef, ff⟩ := f
   obtain ⟨eg, gg⟩ := g
   cases he

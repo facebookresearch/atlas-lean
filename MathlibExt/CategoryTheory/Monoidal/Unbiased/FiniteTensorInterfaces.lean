@@ -15,7 +15,8 @@ public import Mathlib.Logic.Function.Basic
 /-!
 # FiniteTensorInterfaces
 
-Fixed finite-index tensors, component transport maps, and preservation of colimits in each tensor slot.
+Fixed finite-index tensors, component transport maps, and preservation of colimits in each
+tensor slot.
 -/
 
 /- Source proof segment: FixedIndexTensor -/

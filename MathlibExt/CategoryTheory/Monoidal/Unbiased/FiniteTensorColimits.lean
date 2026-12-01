@@ -64,11 +64,13 @@ variable {D : Type uD} [Category.{vD} D]
 /-- Append the component map in the last slot, with the exact
 `Fin.snoc` object identifications. -/
 def snocMap {n : ℕ} {X Y : Fin n → C} {x y : C}
-    (f : X ⟶ Y) (g : x ⟶ y) (i : Fin (n + 1)) : Fin.snoc (α := fun _ => C) X x i ⟶ Fin.snoc (α := fun _ => C) Y y i :=
+    (f : X ⟶ Y) (g : x ⟶ y) (i : Fin (n + 1)) :
+    Fin.snoc (α := fun _ => C) X x i ⟶ Fin.snoc (α := fun _ => C) Y y i :=
       by
   cases i using Fin.lastCases with
   | last =>
-    exact eqToHom (@Fin.snoc_last n (fun _ => C) x X) ≫ g ≫ eqToHom (@Fin.snoc_last n (fun _ => C) y Y).symm
+    exact eqToHom (@Fin.snoc_last n (fun _ => C) x X) ≫ g ≫
+      eqToHom (@Fin.snoc_last n (fun _ => C) y Y).symm
   | cast i =>
     exact eqToHom (@Fin.snoc_castSucc n (fun _ => C) x X i) ≫ f i ≫
       eqToHom (@Fin.snoc_castSucc n (fun _ => C) y Y i).symm
@@ -116,7 +118,8 @@ def curryLast {n : ℕ} (F : (Fin (n + 1) → C) ⥤ D) : (Fin n → C) ⥤ C �
 
 @[simp]
 theorem curryLast_obj {n : ℕ} (F : (Fin (n + 1) → C) ⥤ D)
-    (X : Fin n → C) (Y : C) : ((curryLast F).obj X).obj Y = F.obj (Fin.snoc (α := fun _ => C) X Y) :=
+    (X : Fin n → C) (Y : C) :
+    ((curryLast F).obj X).obj Y = F.obj (Fin.snoc (α := fun _ => C) X Y) :=
   rfl
 
 
@@ -1457,7 +1460,8 @@ def wordTupleCocone {n : ℕ} {J : Fin n → Type uJ} [∀ i, Category.{vJ} (J i
             funext i
             exact ((c i).w (f i)).trans (Category.comp_id _).symm } }
 
-/-- Separate slotwise colimit preservation makes the original finite-input tuple cocone colimiting. -/
+/-- Separate slotwise colimit preservation makes the original finite-input tuple cocone
+colimiting. -/
 def isColimitWordTupleCocone {n : ℕ} {J : Fin n → Type uJ}
     [∀ i, Category.{vJ} (J i)] [∀ i, EssentiallySmall.{uS} (J i)]
     (F : (Fin n → C) ⥤ D)
@@ -1662,7 +1666,8 @@ theorem finiteIndexCocone_ι {J : I → Type uJ} [∀ i, Category.{vJ} (J i)]
 
 /-- Source one-slot preservation makes the original finite-index
 operation cocone colimiting. No joint-colimit outcome is supplied. -/
-def isColimitFiniteIndexCocone [Finite I] [DecidableEq I] {J : I → Type uJ} [∀ i, Category.{vJ} (J i)]
+def isColimitFiniteIndexCocone [Finite I] [DecidableEq I] {J : I → Type uJ}
+    [∀ i, Category.{vJ} (J i)]
     [∀ i, EssentiallySmall.{uS} (J i)] (F : (I → C) ⥤ D)
     [Functor.PreservesColimitsInEachSlot.{ui, uC, vC, uD, vD, uS} F]
     {K : ∀ i, J i ⥤ C} {c : ∀ i, Cocone (K i)} (hc : ∀ i, IsColimit (c i)) :
@@ -1688,7 +1693,8 @@ def isColimitFiniteIndexCocone [Finite I] [DecidableEq I] {J : I → Type uJ} [�
     intro i i' hi
     have heq : i = i' := eq_of_heq hi
     subst i'
-    change HEq ((K i).map ((Pi.eqToEquivalence J (e.apply_symm_apply i)).functor.map (f (e.symm i))))
+    change HEq
+      ((K i).map ((Pi.eqToEquivalence J (e.apply_symm_apply i)).functor.map (f (e.symm i))))
       ((K (e (e.symm i))).map (f (e.symm i)))
     exact transportedFunctor_map_forward_heq K (e.apply_symm_apply i) _
   let U : A ≅ B := NatIso.ofComponents (fun p => eqToIso (hobj p)) (by
@@ -1716,7 +1722,8 @@ def isColimitFiniteIndexCocone [Finite I] [DecidableEq I] {J : I → Type uJ} [�
       intro i i' hi
       have heq : i = i' := eq_of_heq hi
       subst i'
-      change HEq ((c i).ι.app ((Pi.eqToEquivalence J (e.apply_symm_apply i)).functor.obj (p (e.symm i))))
+      change HEq
+        ((c i).ι.app ((Pi.eqToEquivalence J (e.apply_symm_apply i)).functor.obj (p (e.symm i))))
         ((c (e (e.symm i))).ι.app (p (e.symm i)))
       exact transportedInjection_forward_heq K c (e.apply_symm_apply i) _
     have hpoints : (fun i => (c i).pt) = (reindexFunctor e).obj (fun i => (c' i).pt) := by
@@ -1783,7 +1790,8 @@ theorem piEssentiallySmall {I : Type ui} [Small.{us} I]
         change Small.{us} (∀ i, X i ⟶ Y i)
         infer_instance }
   let : EssentiallySmall.{us} (∀ i, D i) := essentiallySmall_of_small_of_locallySmall _
-  exact (essentiallySmall_congr (Equivalence.pi (fun i => equivSmallModel.{us} (C i)))).mpr inferInstance
+  exact (essentiallySmall_congr
+    (Equivalence.pi (fun i => equivSmallModel.{us} (C i)))).mpr inferInstance
 
 
 end CategoryTheory
@@ -1818,7 +1826,8 @@ through the actual discrete-functor equivalence and evaluation iso. -/
 instance piEvalPreservesColimitsOfShape (i : I) :
     PreservesColimitsOfShape J (Pi.eval (fun _ : I => C) i) := by
   let E := piEquivalenceFunctorDiscrete I C
-  let : PreservesColimitsOfShape J (E.functor ⋙ (evaluation (Discrete I) C).obj ⟨i⟩) := inferInstance
+  let : PreservesColimitsOfShape J
+      (E.functor ⋙ (evaluation (Discrete I) C).obj ⟨i⟩) := inferInstance
   exact preservesColimitsOfShape_of_natIso (piEquivalenceFunctorDiscreteCompEvaluationIso C i)
 
 /-- The source colimits construct colimits in the original carrier
@@ -2049,7 +2058,8 @@ def diagonalWordIsoTuple (n : ℕ) :
     diagonalWordFunctor J n ≅ diagonalTupleFunctor (J := J) n :=
   NatIso.ofComponents (fun j => eqToIso (diagonalWord_obj n j)) (by
     intro j k f
-    have hmap : HEq ((diagonalWordFunctor J n).map f) ((diagonalTupleFunctor (J := J) n).map f) := by
+    have hmap : HEq ((diagonalWordFunctor J n).map f)
+        ((diagonalTupleFunctor (J := J) n).map f) := by
       apply Function.hfunext rfl
       intro i i' hi
       have h : i = i' := eq_of_heq hi

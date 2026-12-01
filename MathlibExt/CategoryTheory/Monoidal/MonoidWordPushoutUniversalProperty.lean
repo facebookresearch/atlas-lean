@@ -433,9 +433,11 @@ theorem relations_equalize (A : Mon C) {K L : C} (k : K ⟶ A.X) (f : K ⟶ L) :
   have bright : tensorWordGenerator (relations A K ⨿ generators A L) ≫ r =
       coprod.desc (relationRight A f) (tensorWordGenerator (generators A L)) :=
     pairRight_generator A f
-  have bl := congrArg (fun t => (coprod.inl : relations A K ⟶ relations A K ⨿ generators A L) ≫ t ≫ q)
+  have bl := congrArg
+    (fun t => (coprod.inl : relations A K ⟶ relations A K ⨿ generators A L) ≫ t ≫ q)
     bleft
-  have br := congrArg (fun t => (coprod.inl : relations A K ⟶ relations A K ⨿ generators A L) ≫ t ≫ q)
+  have br := congrArg
+    (fun t => (coprod.inl : relations A K ⟶ relations A K ⨿ generators A L) ≫ t ≫ q)
     bright
   simp only [Category.assoc, coprod.inl_desc_assoc] at bl br
   exact bl.symm.trans (h'.trans br)
@@ -458,7 +460,8 @@ theorem unit_relation (A : Mon C) {K L : C} (k : K ⟶ A.X) (f : K ⟶ L) :
   have h := relations_equalize A k f
   change relationLeft A L k ≫ q = relationRight A f ≫ q at h
   have h' := congrArg (fun t => (coprod.inl : 𝟙_ C ⟶ relations A K) ≫ t) h
-  simpa only [oldMapHom, q, relationLeft, relationRight, Category.assoc, coprod.inl_desc_assoc] using h'
+  simpa only [oldMapHom, q, relationLeft, relationRight, Category.assoc,
+    coprod.inl_desc_assoc] using h'
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
@@ -529,7 +532,8 @@ def newMap (A : Mon C) {K L : C} (k : K ⟶ A.X) (f : K ⟶ L) :
     tensorWordGenerator L ≫ (newMap A k f).hom = newMapHom A k f :=
   tensorWordLift_beta (monoid A k f) _
 
-/-- An arbitrary original old monoid map and original new-letter map give the actual generator map. -/
+/-- An arbitrary original old monoid map and original new-letter map give the actual
+generator map. -/
 def targetGenerator (A M : Mon C) (a : A ⟶ M) {L : C} (g : L ⟶ M.X) :
     generators A L ⟶ M.X := coprod.desc a.hom g
 
@@ -732,11 +736,13 @@ local instance : HasColimitsOfShape (Discrete WalkingPair) C :=
 local instance : HasColimitsOfShape WalkingReflexivePair C :=
   HasColimitsOfShape.of_essentiallySmall C WalkingReflexivePair
 
-/-- Retain the original attaching monoid map by restricting it to its original degree-one generators. -/
+/-- Retain the original attaching monoid map by restricting it to its original degree-one
+generators. -/
 def attachingValue (A : Mon C) {K : C} (a : tensorWordMon K ⟶ A) : K ⟶ A.X :=
   tensorWordGenerator K ≫ a.hom
 
-/-- The actual monoid pushout carrier is constructed from the original arrow and original attaching monoid map. -/
+/-- The actual monoid pushout carrier is constructed from the original arrow and original
+attaching monoid map. -/
 def freeAttachment (A : Mon C) {K L : C} (f : K ⟶ L) (a : tensorWordMon K ⟶ A) : Mon C :=
   Presentation.monoid A (attachingValue A a) f
 
@@ -779,7 +785,8 @@ def originalCocone (A : Mon C) {K L : C} (f : K ⟶ L) (a : tensorWordMon K ⟶ 
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/-- The entire original target monoid square gives precisely its original generator compatibility. -/
+/-- The entire original target monoid square gives precisely its original generator
+compatibility. -/
 theorem targetCompatibility (A M : Mon C) {K L : C} (f : K ⟶ L) (a : tensorWordMon K ⟶ A)
     (b : A ⟶ M) (c : tensorWordMon L ⟶ M) (h : a ≫ b = tensorWordFunctor.map f ≫ c) :
     attachingValue A a ≫ b.hom = f ≫ (tensorWordGenerator L ≫ c.hom) := by
@@ -821,7 +828,8 @@ theorem originalDesc_unique (A : Mon C) {K L : C} (f : K ⟶ L) (a : tensorWordM
     (ho : oldι A f a ≫ p = c.inl) (hn : newι A f a ≫ p = c.inr) : p = originalDesc A f a c := by
   have hval : Presentation.newMapHom A (attachingValue A a) f ≫ p.hom =
       tensorWordGenerator L ≫ c.inr.hom := by
-    have hb := congrArg (fun t => t ≫ p.hom) (Presentation.newMap_generator A (attachingValue A a) f)
+    have hb := congrArg (fun t => t ≫ p.hom)
+      (Presentation.newMap_generator A (attachingValue A a) f)
     have hq := congrArg (fun t => tensorWordGenerator L ≫ t) (congrArg Mon.Hom.hom hn)
     change tensorWordGenerator L ≫ ((newι A f a).hom ≫ p.hom) =
       tensorWordGenerator L ≫ c.inr.hom at hq

@@ -14,7 +14,8 @@ public import Mathlib.CategoryTheory.Monad.Adjunction
 /-!
 # TensorWordAdjunction
 
-The tensor-word free monoid adjunction, its induced monad, and the actual generator and multiplication maps.
+The tensor-word free monoid adjunction, its induced monad, and the actual generator and
+multiplication maps.
 -/
 
 /- Source proof segment: TensorWordAdjunction -/
