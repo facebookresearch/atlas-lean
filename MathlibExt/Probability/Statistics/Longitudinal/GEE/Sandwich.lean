@@ -554,8 +554,8 @@ theorem tendstoInDistribution_inv_sqrt_smul_sum_sandwich {U : ℕ → E → Ω �
 
 Let `E` be a finite-dimensional real inner product space and `U k β ω` cluster scores in `E`. At
 the true parameter `β₀` assume the cluster
-scores are measurable, independent, unbiased (`E[U k β₀] = 0`), and square integrable, that the
-averaged projected variances converge to the meat quadratic form `⟪B t, t⟫` (the hypotheses
+scores are measurable, independent, unbiased (`∫ ω, U k β₀ ω ∂P = 0`), and square integrable, that
+the averaged projected variances converge to the meat quadratic form `⟪B t, t⟫` (the hypotheses
 identify `B` only through this quadratic form; `B` need not be self-adjoint, and
 `B` is not assumed positive definite), and that every projection satisfies the cluster
 Lindeberg condition. Let the sensitivity matrix `A` be invertible, and let `βhat n` be an almost
