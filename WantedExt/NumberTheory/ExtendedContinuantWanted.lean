@@ -8,9 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.ContinuedFractions.Computation.Basic
-public import Mathlib.Algebra.Ring.NegOnePow
-public import Mathlib.Analysis.Real.Sqrt
 public import MathlibExt.NumberTheory.ExtendedContinuant
 public import MathlibExt.NumberTheory.ExtendedContinuantExtendedContinuantEuler
 public import MathlibExt.NumberTheory.ExtendedContinuantOddSilentTerms
@@ -37,10 +34,12 @@ In Sections 4–6 a bi-infinite sequence `x` has raw rational convergents
 are the raw convergents `K_i(y)_0 / K_{i-1}(y)_1` and `K_i(z)_0 / K_{i-1}(z)_1` of the
 eastbound SCF terms `y` of `α` and `z` of `ᾱ` (only indices `≥ 0` of `y`, `z` matter).
 Strict equivalence of raw rationals is equality of numerators and of denominators. The
-statements on silent sequences, `MetaMathlibExt.oddSilent_terms` in
-`MathlibExt.NumberTheory.ExtendedContinuantOddSilentTerms` and `MetaMathlibExt.oneSilent_terms`
-in `MathlibExt.NumberTheory.ExtendedContinuantOneSilentTerms`, keep only the strict-equivalence
-hypotheses on the convergents; the periodicity and limit conditions of a BpCF (Definition 5)
-are not used by the paper's proofs and are dropped, so each statement applies to every
-bi-infinite integer sequence.
+statements on silent sequences, `MetaMathlibExt.threeSilent_terms` and
+`MetaMathlibExt.not_silent_of_even` in `MathlibExt.NumberTheory.ExtendedContinuant`,
+`MetaMathlibExt.oddSilent_terms` in `MathlibExt.NumberTheory.ExtendedContinuantOddSilentTerms`
+and `MetaMathlibExt.oneSilent_terms` in `MathlibExt.NumberTheory.ExtendedContinuantOneSilentTerms`,
+state their conditions on the convergents only as strict equivalences (`threeSilent_terms` also
+assumes `x (-1) = 0`, and `not_silent_of_even` shows that for even `σ` the westbound condition
+cannot hold); the periodicity and limit conditions of a BpCF (Definition 5) are not used by the
+paper's proofs and are dropped, so each statement applies to every bi-infinite integer sequence.
 -/
