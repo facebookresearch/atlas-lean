@@ -81,19 +81,29 @@ example : ∃ e y : ℝ → ℝ,
   · rw [← hy₁, ← hy₂]
     norm_num [Real.dist_eq]
 
-private def pointGainOnly (x : ℝ) : ℝ := if x = 2 then -1 else 0
+-- A gain at zero cannot replace incremental gains. The identity forward map and the
+-- witness feedback map admit two distinct errors for the same reference.
+example : ∃ K : ℝ → ℝ, (∀ x, ‖K x‖ ≤ (1 / 2 : ℝ) * ‖x‖) ∧
+    ¬ ∃! e : ℝ, e = 1 - K e := by
+  obtain ⟨K, hK, e₁, e₂, hne, h₁, h₂⟩ := exists_pointwise_small_gain_not_unique
+  refine ⟨K, hK, ?_⟩
+  rintro ⟨e, -, he⟩
+  exact hne ((he e₁ h₁).trans (he e₂ h₂).symm)
 
--- Pointwise gain 1/2 does not imply unique feedback even with the identity forward map.
-example : (∀ x : ℝ, |pointGainOnly x| ≤ |x| / 2) ∧
-    (1 : ℝ) = 1 - pointGainOnly 1 ∧ (2 : ℝ) = 1 - pointGainOnly 2 := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro x
-    by_cases hx : x = 2
-    · subst x
-      norm_num [pointGainOnly]
-    · simpa [pointGainOnly, hx] using (div_nonneg (abs_nonneg x) (by norm_num : (0 : ℝ) ≤ 2))
-  · norm_num [pointGainOnly]
-  · norm_num [pointGainOnly]
+-- With unequal gains `g = 1/2`, `k = 1`, apply both returned bounds to arbitrary inputs.
+example : ∃ e y : ℝ → ℝ,
+    (∀ r a b, (a = r - b ∧ b = forward a) ↔ (a = e r ∧ b = y r)) ∧
+    (∀ r s, dist (e r) (e s) ≤ 2 * dist r s) ∧
+    (∀ r s, dist (y r) (y s) ≤ dist r s) := by
+  obtain ⟨e, y, heq, he, hy, -⟩ := incremental_small_gain forward_lipschitz
+    (LipschitzWith.id : LipschitzWith 1 (id : ℝ → ℝ)) (by norm_num [half])
+  refine ⟨e, y, heq, ?_, ?_⟩
+  · intro r s
+    have h : (1 - (half : ℝ) * ↑(1 : ℝ≥0))⁻¹ = (2 : ℝ) := by norm_num [half]
+    simpa only [div_eq_mul_inv, h, mul_comm] using he r s
+  · intro r s
+    have h : (half : ℝ) / (1 - (half : ℝ) * ↑(1 : ℝ≥0)) = 1 := by norm_num [half]
+    simpa only [h, one_mul] using hy r s
 
 private def liftPair (f : ℝ → ℝ) (z : ℝ × ℝ) : ℝ × ℝ := (f z.1, f z.2)
 
