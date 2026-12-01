@@ -49,4 +49,19 @@ example : negBinomialReal 1 (-1 / 2) 1 = -2 ∧ negBinomialMeasure 1 (-1 / 2) {1
   rw [negBinomialMeasure_singleton, h, ENNReal.ofReal_eq_zero]
   norm_num
 
+-- At fractional inverse dispersion 1/2 and NB mean 3/2, the gamma formula holds for each count.
+private theorem fractionalSizeGamma (k : ℕ) : (negBinomialMeasure (1 / 2) (3 / 2)).real {k} =
+    Gamma (1 / 2 + k) / (Gamma (k + 1) * Gamma (1 / 2)) *
+      ((1 / 2) / (1 / 2 + 3 / 2)) ^ (1 / 2 : ℝ) * ((3 / 2) / (1 / 2 + 3 / 2)) ^ k :=
+  negBinomialMeasure_real_singleton_eq_gamma (by norm_num) (by norm_num) k
+
+-- Squared counts are integrable under NB(size 2, mean 3), with second moment 33/2.
+private theorem secondMoment : Integrable (fun k : ℕ => (k : ℝ) ^ 2) (negBinomialMeasure 2 3) ∧
+    (∫ k : ℕ, (k : ℝ) ^ 2 ∂negBinomialMeasure 2 3) = 33 / 2 := by
+  have h := integrable_and_integral_negBinomialMeasure_of_hasSum (by norm_num : 0 < (2 : ℝ))
+    (by norm_num : 0 ≤ (3 : ℝ)) (fun k : ℕ => sq_nonneg (k : ℝ))
+    (hasSum_sq_negBinomialReal (by norm_num) (by norm_num))
+  convert h using 2
+  norm_num
+
 end MathlibExtTest.Probability.Distributions.NegativeBinomialMeasure
