@@ -18,7 +18,9 @@ open scoped Matrix
 
 Concrete checks of the generalized-projection API in one dimension:
 quadratic-form evaluation, an explicit generalized projection with the
-non-expansiveness inequality and existence.
+non-expansiveness inequality and existence, totalized projection checks with
+its three zero fallback cases, measurability examples, and the two matrix
+lemmas.
 -/
 
 namespace MathlibExt.Analysis.Convex.GeneralizedProjectionTest

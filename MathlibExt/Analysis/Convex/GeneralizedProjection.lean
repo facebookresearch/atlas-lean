@@ -16,6 +16,7 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Order.Compact
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Topology.Compactness.Compact
 
 /-!
@@ -332,8 +333,7 @@ omit [DecidableEq ι] in
 positive definite. -/
 theorem genProj_mem {K : Set (EuclideanSpace ℝ ι)} {A : Matrix ι ι ℝ}
     (hA : A.PosDef) (hK : IsCompact K) (hne : K.Nonempty) (y : EuclideanSpace ℝ ι) :
-    genProj K A y ∈ K :=
-  by
+    genProj K A y ∈ K := by
   let _ : DecidableEq ι := fun a b => Classical.propDecidable (a = b)
   exact (genProj_spec hA hK hne y).1
 
@@ -342,15 +342,16 @@ convex and `A` is positive definite. -/
 theorem genProj_eq_of_isGenProj {K : Set (EuclideanSpace ℝ ι)} {A : Matrix ι ι ℝ}
     (hA : A.PosDef) (hK : IsCompact K) (hKcvx : Convex ℝ K)
     {y x : EuclideanSpace ℝ ι} (hx : IsGenProj K A y x) :
-    genProj K A y = x :=
-  by
+    genProj K A y = x := by
   have hne : K.Nonempty := ⟨x, hx.1⟩
   have hspec : IsGenProj K A y (genProj K A y) := genProj_spec hA hK hne y
   exact eq_of_isGenProj hA hKcvx hspec hx
 
 omit [DecidableEq ι] in
-/-- Joint continuity of the generalized projection on `{A // A.PosDef} × EuclideanSpace ℝ ι`
-over a convex set `K`. -/
+/-- Joint continuity of the totalized projection `genProj K` on
+`{A // A.PosDef} × EuclideanSpace ℝ ι` over a convex set `K`: when `K` is also
+compact and nonempty, `genProj K` is the unique generalized projection, and
+otherwise it is the constant zero map. -/
 theorem continuous_genProj_posDef {K : Set (EuclideanSpace ℝ ι)}
     (hKcvx : Convex ℝ K) :
     Continuous fun p : {A : Matrix ι ι ℝ // A.PosDef} × EuclideanSpace ℝ ι =>
@@ -439,44 +440,21 @@ theorem continuous_genProj_posDef {K : Set (EuclideanSpace ℝ ι)}
     exact continuousAt_const
 
 omit [DecidableEq ι] in
-/-- Joint measurability of the generalized projection on `{A // A.PosDef} × EuclideanSpace ℝ ι`
-over a convex set `K`. -/
+/-- Joint measurability of the totalized projection `genProj K` on
+`{A // A.PosDef} × EuclideanSpace ℝ ι` over a convex set `K`: when `K` is also
+compact and nonempty, `genProj K` is the unique generalized projection, and
+otherwise it is the constant zero map. -/
 theorem measurable_genProj_posDef {K : Set (EuclideanSpace ℝ ι)}
     (hKcvx : Convex ℝ K) :
     Measurable fun p : {A : Matrix ι ι ℝ // A.PosDef} × EuclideanSpace ℝ ι =>
       genProj K p.1.1 p.2 :=
-  by
-  exact (continuous_genProj_posDef hKcvx).measurable
+  (continuous_genProj_posDef hKcvx).measurable
 
-private theorem diag1_posDef {ι : Type*} [Finite ι] [DecidableEq ι] :
-    (Matrix.diagonal (fun _ : ι => (1 : ℝ))).PosDef := by
-  have := Fintype.ofFinite ι
-  rw [Matrix.posDef_iff_dotProduct_mulVec]
-  constructor
-  · rw [Matrix.IsHermitian.ext_iff]
-    intro i j
-    by_cases h : i = j
-    · subst h
-      simp [star_trivial]
-    · have h' : ¬j = i := Ne.symm h
-      simp [h, h', star_trivial]
-  · intro x hx0
-    have hxne : ∃ i, x i ≠ 0 := by
-      have h := Function.ne_iff.mp hx0
-      simpa using h
-    obtain ⟨i₀, hi₀⟩ := hxne
-    have hDx : (Matrix.diagonal (fun _ : ι => (1 : ℝ))).mulVec x = x := by
-      funext i
-      simp
-    rw [hDx, show star x ⬝ᵥ x = ∑ i, (x i * x i) from by
-      simp [dotProduct, Pi.star_apply, star_trivial]]
-    apply Finset.sum_pos'
-    · intro i _
-      exact mul_self_nonneg _
-    · exact ⟨i₀, Finset.mem_univ i₀, mul_self_pos.mpr hi₀⟩
-
-private theorem measurable_genProj_core {ι : Type*} [Fintype ι]
-    {K : Set (EuclideanSpace ℝ ι)} (hKcvx : Convex ℝ K) :
+omit [DecidableEq ι] in
+/-- Global joint measurability of totalized `genProj K` on `Matrix ι ι ℝ × EuclideanSpace ℝ ι`
+over a convex set `K`. -/
+theorem measurable_genProj {K : Set (EuclideanSpace ℝ ι)}
+    (hKcvx : Convex ℝ K) :
     Measurable (Function.uncurry (genProj K)) := by
   classical
   let _ : DecidableEq ι := fun a b => Classical.propDecidable (a = b)
@@ -490,7 +468,7 @@ private theorem measurable_genProj_core {ι : Type*} [Fintype ι]
     · rw [ite_eq_left h]
       exact h
     · rw [ite_eq_right h]
-      exact diag1_posDef
+      exact Matrix.PosDef.diagonal fun _ => one_pos
   have hr : Measurable fun A : Matrix ι ι ℝ =>
       (⟨if A.PosDef then A else Matrix.diagonal (fun _ : ι => (1 : ℝ)),
         hpos1 A⟩ :
@@ -547,22 +525,16 @@ private theorem measurable_genProj_core {ι : Type*} [Fintype ι]
   exact Measurable.piecewise hset hf measurable_const
 
 omit [DecidableEq ι] in
-/-- Composition measurability for measurable matrix and point maps over a convex set `K`
-and any σ-algebra `m`. -/
+/-- Composition measurability of the totalized projection `genProj K` for
+measurable matrix and point maps over a convex set `K` and any σ-algebra `m`:
+at each sample point with positive definite matrix and compact nonempty set the
+value is the unique generalized projection, and at any sample point where positive
+definiteness, compactness, or nonemptiness fails the value is zero. -/
 theorem measurable_genProj_comp {Ω : Type*} {m : MeasurableSpace Ω}
     {K : Set (EuclideanSpace ℝ ι)} (hKcvx : Convex ℝ K)
     {A : Ω → Matrix ι ι ℝ} (hA : Measurable[m] A)
     {y : Ω → EuclideanSpace ℝ ι} (hy : Measurable[m] y) :
     Measurable[m] fun ω => genProj K (A ω) (y ω) :=
-  by
-  exact (measurable_genProj_core hKcvx).comp (hA.prodMk hy)
-
-omit [DecidableEq ι] in
-/-- Global joint measurability of totalized `genProj K` on `Matrix ι ι ℝ × EuclideanSpace ℝ ι`
-over a convex set `K`. -/
-theorem measurable_genProj {K : Set (EuclideanSpace ℝ ι)}
-    (hKcvx : Convex ℝ K) :
-    Measurable (Function.uncurry (genProj K)) := by
-  exact measurable_genProj_core hKcvx
+  (measurable_genProj hKcvx).comp (hA.prodMk hy)
 
 end MathlibExt.Analysis.Convex.GeneralizedProjection
