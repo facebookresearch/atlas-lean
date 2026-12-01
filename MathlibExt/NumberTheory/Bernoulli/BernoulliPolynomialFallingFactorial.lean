@@ -13,7 +13,7 @@ public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.NumberTheory.BernoulliPolynomials
 public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import MathlibExt.Combinatorics.Enumerative.SignedStirlingFirst
-import all MathlibExt.NumberTheory.Bernoulli.StirlingHarmonic
+import MathlibExt.NumberTheory.Bernoulli.StirlingHarmonic
 
 /-!
 # Bernoulli polynomials in the falling-factorial basis
@@ -38,14 +38,13 @@ convolution for the Bernoulli number `B_(n-k)`.
   and José L. Cereceda, *A Note on the Coefficients of Power Sums of Arithmetic Progressions*,
   Miskolc Mathematical Notes 23 (2022), pp. 551–557, cited by Farhi for the convolution.
 * `MathlibExt.NumberTheory.Bernoulli.StirlingHarmonic`: the polynomial expansion uses
-  `powerSumPoly` and `powerSumPoly_eq`; the convolution uses the public coefficient formula
+  `MetaMathlibExt.sum_stirlingSecond_descPochhammer_div`; the convolution uses
   `MetaMathlibExt.coeff_descPochhammer_rat`.
 -/
 
 namespace MathlibExt.NumberTheory.BernoulliSecondKindWanted
 
 open Polynomial (C)
-open MetaMathlibExt.sum_stirling_harmonic_eq_bernoulli (powerSumPoly powerSumPoly_eq)
 
 /-- **Bernoulli polynomials in the falling-factorial basis.** Let $B_m$ be the Bernoulli numbers
 (with $B_1 = -1/2$), $B_n(X) = \sum_{i=0}^{n} \binom{n}{i} B_i X^{n-i}$ the Bernoulli
@@ -67,13 +66,16 @@ public theorem bernoulli_poly_eq (n : ℕ) :
   | succ n =>
     calc
       Polynomial.bernoulli (n + 1) =
-          C (bernoulli (n + 1)) + C ((n : ℚ) + 1) * powerSumPoly n := by
-        rw [powerSumPoly_eq, ← mul_assoc, ← map_mul, mul_inv_cancel₀ (by positivity),
-          map_one, one_mul, add_comm (C (bernoulli (n + 1))), sub_add_cancel]
+          C (bernoulli (n + 1)) + C ((n : ℚ) + 1) *
+            ∑ k ∈ Finset.range (n + 1),
+              C ((Nat.stirlingSecond n k : ℚ) / ((k : ℚ) + 1)) *
+                descPochhammer ℚ (k + 1) := by
+        rw [MetaMathlibExt.sum_stirlingSecond_descPochhammer_div, ← mul_assoc, ← map_mul,
+          mul_inv_cancel₀ (by positivity), map_one, one_mul,
+          add_comm (C (bernoulli (n + 1))), sub_add_cancel]
       _ = _ := by
         congr 1
-        rw [powerSumPoly, Finset.mul_sum, ← Finset.Ico_add_one_right_eq_Icc,
-          Finset.sum_Ico_eq_sum_range]
+        rw [Finset.mul_sum, ← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
         simp only [Nat.add_sub_cancel_right, Nat.one_add, Nat.succ_sub_one, Nat.cast_succ]
         refine Finset.sum_congr rfl fun k _ => ?_
         rw [← mul_assoc, ← map_mul]
