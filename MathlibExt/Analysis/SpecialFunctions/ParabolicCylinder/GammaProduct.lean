@@ -20,8 +20,9 @@ For complex s with Γ((s+1)/2) ≠ 0, Gamma duplication gives
 The condition is satisfied on Re(s)>0. The two-step shift gives
 Γ(s+2) U(s+3/2,0)=2^(s/2) Γ(s/2+1) on Re(s)>-2.
 
-These are pointwise identities of the ordinary totalized Gamma product;
-the cancellation condition is retained at parameters where Gamma has poles.
+These are pointwise identities using Mathlib's totalized Gamma, which is zero at its poles.
+The first hypothesis excludes s = -1,-3,-5,...; at s = 0,-2,-4,... both sides are zero.
+The cancellation condition is retained, distinct from a meromorphic continuation at a pole.
 The normalization is used in Helfgott, *Major arcs for Goldbach's problem*,
 arXiv:1305.2897v4, §3.2.
 -/
@@ -32,7 +33,8 @@ namespace Complex
 
 /-- For complex s satisfying Γ((s+1)/2) ≠ 0,
 Γ(s) U(s-1/2,0)=2^(s/2-1) Γ(s/2).
-This is a pointwise Gamma identity with its cancellation hypothesis. -/
+Mathlib's totalized Gamma is zero at the non-positive integers. The hypothesis excludes
+s = -1,-3,-5,...; at s = 0,-2,-4,... both sides of this pointwise identity are zero. -/
 theorem Gamma_mul_parabolicCylinderU_zero (s : ℂ)
     (hGamma : Gamma ((s + 1) / 2) ≠ 0) :
     Gamma s * parabolicCylinderU (s - 1 / 2) 0 =

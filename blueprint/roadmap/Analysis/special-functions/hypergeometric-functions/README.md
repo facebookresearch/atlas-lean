@@ -11,3 +11,4 @@ Generalized and basic hypergeometric series and their summation theorems (Gauss,
 - [Analytic dependence on the parabolic cylinder order](analytic-dependence-on-the-parabolic-cylinder-or/README.md)
 - [Gamma products at the origin](gamma-products-at-the-origin/README.md)
 - [Integral representation of the parabolic cylinder function](mellin-gaussian-laplace-eq-parabolic-cyl.md)
+- [Regularized hypergeometric series](regularized-hypergeometric-series/README.md)

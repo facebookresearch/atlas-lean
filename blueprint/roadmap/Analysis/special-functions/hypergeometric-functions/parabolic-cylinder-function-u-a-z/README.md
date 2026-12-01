@@ -1,7 +1,5 @@
 # Parabolic cylinder function U(a,z)
 
-- [Coefficient of a regularized confluent hypergeometric series](regularized-hgfun-coeff-singleton-eq.md)
-- [Global sum of a regularized confluent hypergeometric series](has-sum-regularized-hgfun-singleton.md)
 - [Parabolic Cylinder U](parabolic-cylinder-u.md)
 - [Analytic At parabolic Cylinder U](analytic-at-parabolic-cylinder-u.md)
 - [Differentiable parabolic Cylinder U](differentiable-parabolic-cylinder-u.md)

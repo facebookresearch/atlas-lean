@@ -210,7 +210,8 @@ theorem analyticAt_parabolicCylinderU_order (a z : ℂ) :
         ((Real.sqrt Real.pi : ℂ) * (Gamma (x / 2 + 3 / 4))⁻¹ * Gamma (1 / 2) *
             regularizedHGFun ({x / 2 + 1 / 4} : Multiset ℂ) ({1 / 2} : Multiset ℂ) (z ^ 2 / 2) -
           (Real.sqrt (2 * Real.pi) : ℂ) * (Gamma (x / 2 + 1 / 4))⁻¹ * z * Gamma (3 / 2) *
-            regularizedHGFun ({x / 2 + 3 / 4} : Multiset ℂ) ({3 / 2} : Multiset ℂ) (z ^ 2 / 2))) a :=
+            regularizedHGFun ({x / 2 + 3 / 4} : Multiset ℂ) ({3 / 2} : Multiset ℂ)
+              (z ^ 2 / 2))) a :=
     ((analyticAt_prefactor a).mul
     (show AnalyticAt ℂ (fun _ : ℂ => exp (-(z ^ 2) / 4)) a from analyticAt_const)).mul
       (hEven.sub hOdd)

@@ -1,23 +1,21 @@
 # Gaussian, Mellin, and parabolic-cylinder source bindings
 
-The installed scope consists of eight MathlibExt sources: scaled and tilted
-Gaussian Mellin transforms, the normalized parabolic-cylinder function U, and
-its Gamma, integral, order and continuation identities. The four current export
-ledgers list exactly those eight sources.
+This folder binds eight original MathlibExt source files to their current exports:
+Gaussian Mellin transforms, the normalized parabolic-cylinder function U, and its
+Gamma products, integral representation, order analyticity and continuation.
+The four export ledgers record the original and current hashes and the adaptations.
 
-The versioned `active-source-snapshot-v2` archive contains the unchanged original
-versions of these eight files, with their author notices and original hashes.
-Its README and standard-library verifier describe verification and restoration.
-Every active row retains its preceding whole-archive binding, so this eight-file
-projection can be checked without changing any original source bytes.
+The committed `active-source-snapshot-v2` archive contains the original versions
+of those eight files. Its manifest gives each file's hash, byte and line counts
+and its location in the committed JSONL chunk. The archive README describes how
+to verify the bytes and restore the original files with the included verifier.
 
 Integral and convergence statements retain Re(s)>0. Continuation at s=-1 uses
-the meromorphic normal form, distinguished from the ordinary totalized Gamma
-product. U has normalization U(a,z)=D(-a-1/2,z), positive-base complex powers,
-and total reciprocal Gamma at poles. Current proof and documentation adaptations
-are recorded in the export rows separately from their original source snapshots.
+the meromorphic normal form, distinct from the pointwise totalized Gamma product.
+U has normalization U(a,z)=D(-a-1/2,z), positive-base complex powers, and total
+reciprocal Gamma at poles.
 
-Installed source files:
+Current source bindings:
 
 - MathlibExt/Analysis/MellinTransform/Gaussian.lean
 - MathlibExt/Analysis/MellinTransform/GaussianLaplace.lean
@@ -27,3 +25,7 @@ Installed source files:
 - MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/OrderAnalyticity.lean
 - MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/IntegralRepresentation.lean
 - MathlibExt/Analysis/MellinTransform/GaussianContinuation.lean
+
+The separately derived regularized-hypergeometric API is recorded in
+`regularized-hypergeometric-api.json`. Its source basis is the Basic original
+row in this eight-file archive; no ninth original source snapshot is claimed.

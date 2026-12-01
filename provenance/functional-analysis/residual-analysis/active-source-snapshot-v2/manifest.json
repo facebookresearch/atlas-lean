@@ -2,7 +2,7 @@
   "schema": "atlas.mathlibext-source-snapshot.v1",
   "library": "MathlibExt",
   "encoding": "UTF-8 JSON Lines with literal source_text strings; standard JSON escaping only",
-  "source_version": "Versioned eight-source projection of the immutable original residual-analysis snapshot. Original source_text, source hashes and attribution are unchanged; current export adaptations are recorded separately.",
+  "source_version": "Immutable original versions of the eight source files identified by the listed file and chunk hashes; current export adaptations are recorded separately.",
   "adaptation_scope": "Archive source_text bytes are exact. Copyright and mathematical documentation adaptations apply only to exported Lean modules and are recorded separately.",
   "file_count": 8,
   "original_source_lines": 1584,
@@ -23,9 +23,7 @@
       "original_lines": 47,
       "snapshot_file": "part-0001.jsonl",
       "snapshot_line": 1,
-      "snapshot_adaptations": [],
-      "preceding_archive_snapshot_file": "part-0002.jsonl",
-      "preceding_archive_snapshot_line": 9
+      "snapshot_adaptations": []
     },
     {
       "original_path": "MathlibExt/Analysis/MellinTransform/GaussianLaplace.lean",
@@ -34,9 +32,7 @@
       "original_lines": 50,
       "snapshot_file": "part-0001.jsonl",
       "snapshot_line": 2,
-      "snapshot_adaptations": [],
-      "preceding_archive_snapshot_file": "part-0002.jsonl",
-      "preceding_archive_snapshot_line": 11
+      "snapshot_adaptations": []
     },
     {
       "original_path": "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/Basic.lean",
@@ -45,9 +41,7 @@
       "original_lines": 575,
       "snapshot_file": "part-0001.jsonl",
       "snapshot_line": 3,
-      "snapshot_adaptations": [],
-      "preceding_archive_snapshot_file": "part-0003.jsonl",
-      "preceding_archive_snapshot_line": 9
+      "snapshot_adaptations": []
     },
     {
       "original_path": "MathlibExt/Analysis/MellinTransform/GaussianLaplaceSeries.lean",
@@ -56,9 +50,7 @@
       "original_lines": 119,
       "snapshot_file": "part-0001.jsonl",
       "snapshot_line": 4,
-      "snapshot_adaptations": [],
-      "preceding_archive_snapshot_file": "part-0002.jsonl",
-      "preceding_archive_snapshot_line": 12
+      "snapshot_adaptations": []
     },
     {
       "original_path": "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/GammaProduct.lean",
@@ -67,9 +59,7 @@
       "original_lines": 74,
       "snapshot_file": "part-0001.jsonl",
       "snapshot_line": 5,
-      "snapshot_adaptations": [],
-      "preceding_archive_snapshot_file": "part-0003.jsonl",
-      "preceding_archive_snapshot_line": 10
+      "snapshot_adaptations": []
     },
     {
       "original_path": "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/OrderAnalyticity.lean",
@@ -78,9 +68,7 @@
       "original_lines": 228,
       "snapshot_file": "part-0001.jsonl",
       "snapshot_line": 6,
-      "snapshot_adaptations": [],
-      "preceding_archive_snapshot_file": "part-0003.jsonl",
-      "preceding_archive_snapshot_line": 12
+      "snapshot_adaptations": []
     },
     {
       "original_path": "MathlibExt/Analysis/SpecialFunctions/ParabolicCylinder/IntegralRepresentation.lean",
@@ -89,9 +77,7 @@
       "original_lines": 334,
       "snapshot_file": "part-0001.jsonl",
       "snapshot_line": 7,
-      "snapshot_adaptations": [],
-      "preceding_archive_snapshot_file": "part-0003.jsonl",
-      "preceding_archive_snapshot_line": 11
+      "snapshot_adaptations": []
     },
     {
       "original_path": "MathlibExt/Analysis/MellinTransform/GaussianContinuation.lean",
@@ -100,11 +86,7 @@
       "original_lines": 157,
       "snapshot_file": "part-0001.jsonl",
       "snapshot_line": 8,
-      "snapshot_adaptations": [],
-      "preceding_archive_snapshot_file": "part-0002.jsonl",
-      "preceding_archive_snapshot_line": 10
+      "snapshot_adaptations": []
     }
-  ],
-  "preceding_full_archive_manifest_sha256": "cae502bcd32c04c264f5a42b033354ef5abc4786a569bc662d7dc69994940143",
-  "projection_scope": "Only the eight original sources installed by the Gaussian Mellin and parabolic-cylinder slice."
+  ]
 }
