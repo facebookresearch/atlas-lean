@@ -13,9 +13,11 @@ public import MathlibExt.NumberTheory.ModularForms.FrickeCuspForm
 
 import Mathlib.Algebra.Field.ZMod
 /-!
-# The Fricke involution on the old and new subspaces of `S_k(Γ₀(N))`
+# The Fricke operator on the old and new subspaces of `S_k(Γ₀(N))`
 
-For `N ≥ 1` and the Fricke involution `W_N` (`CuspForm.fricke`), this file shows:
+For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows the following.
+`W_N` is an involution only in weight two (`CuspForm.fricke_fricke_two`); in weight `k` its
+square is `(-1)^k N^(k-2)` times the identity (`ModularForm.slash_frickeGL_slash_frickeGL`).
 
 * `CuspForm.fricke_heckeTLin`: `W_N` commutes with the Hecke operators `T_ℓ` for the primes
   `ℓ ∤ N`, in every weight. The coset representatives `!![1, j; 0, ℓ]` and `diag(ℓ, 1)` of `T_ℓ`
