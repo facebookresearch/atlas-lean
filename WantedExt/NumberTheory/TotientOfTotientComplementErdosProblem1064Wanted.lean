@@ -42,6 +42,7 @@ noncomputable def totientExceedsProportion (N : ℕ) : ℝ :=
 def totientExceedsAlmostAll : Prop :=
   Filter.Tendsto totientExceedsProportion Filter.atTop (nhds 1)
 
+
 /--
 Resolved true: Luca and Pomerance proved that `φ(n) > φ(n - φ(n))` holds on a set of natural density
 `1` (indeed `φ(n) > φ(n - φ(n)) + f(n)` for almost all `n` whenever `f(n) = o(n)`);
@@ -54,5 +55,6 @@ inequalities for the Euler totient function, Publ. Math. Debrecen (2001), 9-16, 
 15 · 2^k (erdosproblems.com/1064), https://www.erdosproblems.com/1064.
 -/
 public theorem_wanted totientExceedsAlmostAll_holds : totientExceedsAlmostAll
+
 
 end MathlibExt.NumberTheory.TotientOfTotientComplementErdosProblem1064Wanted
