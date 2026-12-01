@@ -237,7 +237,8 @@ theorem HasL1Bound.mul (hr : ∀ i, 0 ≤ r i) (hΦ : HasL1Bound r Φ) (hΨ : Ha
     HasL1Bound r (Φ * Ψ) :=
   summable_of_sum_le (term_nonneg hr _) (sum_norm_coeff_mul_le hr hΦ hΨ)
 
-/-- The weighted `ℓ¹` norm is submultiplicative. -/
+/-- For a polyradius `r` with nonnegative entries and series `Φ`, `Ψ` of finite weighted `ℓ¹` norm,
+`‖Φ Ψ‖_r ≤ ‖Φ‖_r ‖Ψ‖_r`. -/
 theorem l1Norm_mul_le (hr : ∀ i, 0 ≤ r i) (hΦ : HasL1Bound r Φ) (hΨ : HasL1Bound r Ψ) :
     l1Norm r (Φ * Ψ) ≤ l1Norm r Φ * l1Norm r Ψ :=
   (hΦ.mul hr hΨ).tsum_le_of_sum_le (sum_norm_coeff_mul_le hr hΦ hΨ)
@@ -292,8 +293,9 @@ theorem l1Norm_le_of_le {r' : Fin n → ℝ} (hr' : ∀ i, 0 ≤ r' i) (hle : �
   (hΦ.mono hr' hle).tsum_le_tsum
     (fun m => mul_le_mul_of_nonneg_left (polyradiusWeight_le_of_le hr' hle m) (norm_nonneg _)) hΦ
 
-/-- If on the support of `Φ` the weights for `r'` are at most `K` times those for `r`, then
-`‖Φ‖_{r'} ≤ K ‖Φ‖_r`. -/
+/-- If `r'` has nonnegative entries, `Φ` has finite weighted `ℓ¹` norm for `r`, and on the support
+of `Φ` the weights for `r'` are at most `K` times those for `r`, then `Φ` has finite norm for `r'`
+and `‖Φ‖_{r'} ≤ K ‖Φ‖_r`. -/
 theorem l1Norm_le_of_polyradiusWeight_le {r' : Fin n → ℝ} (hr' : ∀ i, 0 ≤ r' i)
     (hΦ : HasL1Bound r Φ) {K : ℝ}
     (hK : ∀ m, MvPowerSeries.coeff m Φ ≠ 0 → polyradiusWeight r' m ≤ K * polyradiusWeight r m) :
@@ -397,9 +399,9 @@ private theorem exists_l1Limit_of_geometric_aux {r : Fin n → ℝ} (hr : ∀ i,
   refine ⟨Φ, by simpa using (hK 0).add hr0 (hu 0), fun K => ⟨hK K, ?_⟩⟩
   exact (hK K).tsum_le_of_sum_le fun F => hfin F K
 
-/-- **Sequences with geometric differences converge.** If the consecutive differences of a
-sequence of power series with finite weighted `ℓ¹` norm satisfy `‖u (k + 1) - u k‖_r ≤ C θ ^ k`
-with `θ < 1`, the sequence has a limit `Φ` with finite norm and
+/-- **Sequences with geometric differences converge.** For a polyradius `r` with positive entries,
+if the consecutive differences of a sequence of power series with finite weighted `ℓ¹` norm satisfy
+`‖u (k + 1) - u k‖_r ≤ C θ ^ k` with `θ < 1`, the sequence has a limit `Φ` with finite norm and
 `‖Φ - u K‖_r ≤ C θ ^ K / (1 - θ)` for every `K`. -/
 theorem exists_l1Limit_of_geometric {r : Fin n → ℝ} (hr : ∀ i, 0 < r i)
     (u : ℕ → MvPowerSeries (Fin n) ℂ) (hu : ∀ k, HasL1Bound r (u k)) {C θ : ℝ}
