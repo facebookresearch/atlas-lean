@@ -9,18 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLEqAddHofCount
-import MathlibExt.NumberTheory.GeneralizedHofstadterOrderHofLIterateBasic
 import Mathlib.Data.Nat.Find
 
 /-!
 # Galois insertion between iterated Hofstadter functions
 
-For each `k ≥ 1` and `j ≤ k`, the Galois connection also gives the shifted
-comparison $F_{k+1}^{j+1}(n) \le F_k^j(n)$ for every natural number $n$.
-
 For `k ≥ 1` and every natural number `j`, the `j`th iterates of `hofstadterF k` and
 `hofL k` form a Galois connection, with `hofstadterF k` iterated `j` times as the left
 adjoint. Composing the left adjoint with the right adjoint gives the identity.
+
+For each `k ≥ 1` and `j ≤ k`, the Galois connection also gives the shifted
+comparison $F_{k+1}^{j+1}(n) \le F_k^j(n)$ for every natural number $n$.
 
 For one iterate, we identify `hofL k m` as the predecessor of the first index at which
 `hofstadterF k` exceeds `m`. This uses the recurrence for `hofstadterF` and the formula
@@ -213,7 +212,6 @@ public theorem hofstadterF_iterate_succ_le_iterate {k j : ℕ} (hk : 1 ≤ k) (h
       omega
   · rcases n with _ | n
     · rw [(hofL_iterate_basic hk j).2.1, (hofL_iterate_basic hk' (j + 1)).2.1]
-    · rw [(hofL_iterate_basic hk j).1, (hofL_iterate_basic hk' (j + 1)).1]
-      exact ((hofstadter_image_length_succ_comparison hk₂ (n + 1)).2 j hj (Nat.succ_pos n)).le
+    · exact ((hofstadter_image_length_succ_comparison hk₂ (n + 1)).2 j hj (Nat.succ_pos n)).le
 
 end MetaMathlibExt
