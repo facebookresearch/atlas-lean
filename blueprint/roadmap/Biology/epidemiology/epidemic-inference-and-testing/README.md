@@ -18,3 +18,6 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Surveillance sensor selection for outbreak detection](surveillance-sensor-selection-for-outbreak-detection/README.md)
 - [Survivor selection bias of hazard ratios](survivor-selection-bias-of-hazard-ratios/README.md)
 - [Transmission trees under a weak bottleneck](transmission-trees-under-a-weak-bottleneck/README.md)
+- [Correlated dorfman pooled testing](correlated-dorfman-pooled-testing/README.md)
+- [Dynamic group testing for epidemic control](dynamic-group-testing-for-epidemic-control/README.md)
+- [Nested-pool group testing](nested-pool-group-testing/README.md)

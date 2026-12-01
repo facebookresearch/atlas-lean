@@ -67,10 +67,27 @@ example : IsCycleCode 23 liftedWord := by
   · exact h0 _ (ha 2) _ (hb 2) (hab 2)
   · exact h0 _ (ha 3) _ (hb 3) (hab 3)
 
+-- The one-letter words 0 and 2 are distinct and nonconfusable modulo 23.
+example : (2 : ENNReal) ≤ shannonCapacityCycle 23 := by
+  let A : Finset (Fin 1 → ZMod 23) := {fun _ ↦ 0, fun _ ↦ 2}
+  have hcard : A.card = 2 := by decide +kernel
+  have hcode : IsCycleCode 23 A := by
+    apply isCycleCode_iff_eq_of_confusable.mpr
+    intro a ha b hb hab
+    simp only [A, Finset.mem_insert, Finset.mem_singleton] at ha hb
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+    · rfl
+    · exact False.elim ((by decide +kernel : ¬((0 : ZMod 23) - 2 = -1 ∨
+        (0 : ZMod 23) - 2 = 0 ∨ (0 : ZMod 23) - 2 = 1)) (hab 0))
+    · exact False.elim ((by decide +kernel : ¬((2 : ZMod 23) - 0 = -1 ∨
+        (2 : ZMod 23) - 0 = 0 ∨ (2 : ZMod 23) - 0 = 1)) (hab 0))
+    · rfl
+  have h := cycleConstruction_implies_lowerBound 23 1 2 (by decide) ⟨A, hcode, hcard⟩
+  simpa using h
+
 example :
     ENNReal.rpow (bpzC23Pi512.code.toNat : ENNReal) ((2048 : ℝ)⁻¹) ≤
       shannonCapacityCycle 23 :=
-  cycleConstruction_implies_lowerBound 23 2048 bpzC23Pi512.code.toNat (by decide +kernel)
-    bpz2026CycleTwentyThreeConstruction
+  bpz2026CycleTwentyThreeLowerBound
 
 end MathlibExtTest.Combinatorics.Coding.CycleShannonBoundsBpz2026CycleTwentyThreeConstruction
