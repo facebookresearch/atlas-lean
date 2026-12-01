@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.NormNum
 import MathlibExt.Combinatorics.ContinuousTuranMonotonicity
 import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
@@ -39,3 +40,60 @@ example (P : Set (ℝ × ℝ)) : opx 2 P ≤ opx 3 P ∧ opx 3 P < opx 2 P + 6 :
   have h := opx_add_lt P (n := 2) (δ := 1) (by norm_num) (by norm_num) (by norm_num)
   norm_num at h
   exact h
+
+open Set MeasureTheory
+
+-- A coordinate gap larger than the side length lets the whole open square avoid the pattern.
+private theorem opx_two_eq_four_of_gap {P : Set (ℝ × ℝ)} {p q : ℝ × ℝ}
+    (hp : p ∈ P) (hq : q ∈ P) (hgap : q.1 + 2 < p.1 ∨ q.2 + 2 < p.2) :
+    opx 2 P = 4 := by
+  let closedSquare : Set (ℝ × ℝ) := Icc 0 2 ×ˢ Icc 0 2
+  let openSquare : Set (ℝ × ℝ) := Ioo 0 2 ×ˢ Ioo 0 2
+  have hClosed : (volume closedSquare).toReal = 4 := by
+    change (volume (Icc (0 : ℝ) 2 ×ˢ Icc (0 : ℝ) 2)).toReal = 4
+    rw [Measure.volume_eq_prod, Measure.prod_prod]
+    norm_num [Real.volume_Icc]
+  have hOpen : (volume openSquare).toReal = 4 := by
+    norm_num [openSquare, Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Ioo]
+  have hle {S : Set (ℝ × ℝ)} (hS : S ⊆ closedSquare) : (volume S).toReal ≤ 4 :=
+    hClosed ▸ measureReal_mono hS (isCompact_Icc.prod isCompact_Icc).measure_ne_top
+  have avoids : ¬ PointSetContainsPattern openSquare P := by
+    intro h
+    unfold PointSetContainsPattern at h
+    obtain ⟨f, g, hf, hg, hmem⟩ := h
+    have hmp := mem_prod.mp (hmem p hp)
+    have hmq := mem_prod.mp (hmem q hq)
+    rcases hgap with hx | hy
+    · have hx' := hf p hp q hq (by linarith)
+      linarith [(mem_Ioo.mp hmp.1).2, (mem_Ioo.mp hmq.1).1]
+    · have hy' := hg p hp q hq (by linarith)
+      linarith [(mem_Ioo.mp hmp.2).2, (mem_Ioo.mp hmq.2).1]
+  unfold opx
+  apply le_antisymm
+  · apply Real.sSup_le _ (by norm_num)
+    rintro _ ⟨S, ⟨_, hS, _⟩, rfl⟩
+    exact hle hS
+  · rw [← hOpen]
+    refine le_csSup ⟨4, ?_⟩ ⟨openSquare,
+      ⟨isOpen_Ioo.prod isOpen_Ioo, prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self, avoids⟩, rfl⟩
+    rintro _ ⟨S, ⟨_, hS, _⟩, rfl⟩
+    exact hle hS
+
+-- The four concrete values are each computed without using invariance.
+example :
+    opx 2 ({(1, 2), (4, 2)} : Set (ℝ × ℝ)) = 4 ∧
+    opx 2 ((fun p : ℝ × ℝ => (-p.2, p.1)) '' {(1, 2), (4, 2)}) = 4 ∧
+    opx 2 ((fun p : ℝ × ℝ => (-p.1, p.2)) '' {(1, 2), (4, 2)}) = 4 ∧
+    opx 2 ((fun p : ℝ × ℝ => (p.1, -p.2)) '' {(1, 2), (4, 2)}) = 4 := by
+  simp only [image_insert_eq, image_singleton]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact opx_two_eq_four_of_gap (p := (4, 2)) (q := (1, 2)) (by simp) (by simp) (by norm_num)
+  · exact opx_two_eq_four_of_gap (p := (-2, 4)) (q := (-2, 1)) (by simp) (by simp) (by norm_num)
+  · exact opx_two_eq_four_of_gap (p := (-1, 2)) (q := (-4, 2)) (by simp) (by simp) (by norm_num)
+  · exact opx_two_eq_four_of_gap (p := (4, -2)) (q := (1, -2)) (by simp) (by simp) (by norm_num)
+
+-- A client can extract the quarter-turn equality from the public conjunction.
+example :
+    opx 2 ((fun p : ℝ × ℝ => (-p.2, p.1)) '' {(1, 2), (4, 2)}) =
+      opx 2 ({(1, 2), (4, 2)} : Set (ℝ × ℝ)) :=
+  (opx_rotate_reflect 2 {(1, 2), (4, 2)}).1
