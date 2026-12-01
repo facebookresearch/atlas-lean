@@ -94,7 +94,7 @@ private theorem eval_odd_pos (k : ℕ) (y : ℝ) : 0 < (derivPoly (2 * k + 1)).e
 
 /-- **Derivative of the cotangent.** At a real point where sine is nonzero,
 $\cot'(x) = -(1 + \cot^2 x)$. -/
-public theorem _root_.Real.hasDerivAt_cot {x : ℝ} (hx : Real.sin x ≠ 0) :
+public theorem _root_.MetaMathlibExt.hasDerivAt_cot {x : ℝ} (hx : Real.sin x ≠ 0) :
     HasDerivAt Real.cot (-(1 + Real.cot x ^ 2)) x := by
   rw [show Real.cot = fun y => Real.cos y / Real.sin y from
     funext Real.cot_eq_cos_div_sin]
@@ -111,7 +111,7 @@ private theorem iteratedDeriv_cot (k : ℕ) (x : ℝ) (hx : Real.sin x ≠ 0) :
         fun y => (-1 : ℝ) ^ k * (derivPoly k).eval (Real.cot y) := by
       filter_upwards [Real.continuous_sin.continuousAt.eventually_ne hx] with y hy
       exact ih y hy
-    have h := (((derivPoly k).hasDerivAt (Real.cot x)).comp x (Real.hasDerivAt_cot hx)).const_mul
+    have h := (((derivPoly k).hasDerivAt (Real.cot x)).comp x (hasDerivAt_cot hx)).const_mul
       ((-1 : ℝ) ^ k)
     simp only [Function.comp_apply] at h
     rw [iteratedDeriv_succ, heq.deriv_eq, h.deriv, derivPoly, eval_mul, eval_add, eval_one,
