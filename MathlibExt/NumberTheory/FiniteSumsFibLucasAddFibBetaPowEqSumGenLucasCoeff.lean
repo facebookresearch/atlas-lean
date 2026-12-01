@@ -7,22 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Data.Nat.Factorial.Basic
-public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.NumberTheory.Bernoulli
-public import MathlibExt.Analysis.Ramanujan.Part1Ch5Entry10bEuleriansymmetry
 public import MathlibExt.NumberTheory.BernoulliFibonacciExpansion
-public import MathlibExt.NumberTheory.BernoulliFibonacciMultinomial
-public import MathlibExt.NumberTheory.BernoulliFibonacciVanishing
-public import MathlibExt.NumberTheory.EulerLucasBinomialSum
-public import MathlibExt.NumberTheory.ForwardDiffPow
 public import MathlibExt.NumberTheory.GenocchiNumber
 public import MathlibExt.NumberTheory.LucasSequence
+import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.NumberTheory.Real.GoldenRatio
