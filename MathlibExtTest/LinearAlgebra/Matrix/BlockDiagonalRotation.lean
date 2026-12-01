@@ -25,7 +25,8 @@ private theorem planar_zero : planarRotation 0 = 1 := by
 example : twoBlocks 1 (0, 0) (0, 1) = 0 :=
   blockDiagonal_apply_ne _ _ _ (by decide)
 
--- At position 1, the transpose of the block-diagonal matrix times the matrix itself is the 4 × 4 identity.
+-- At position 1, the transpose of the block-diagonal matrix times the matrix itself
+-- is the 4 × 4 identity.
 example : (twoBlocks 1)ᵀ * twoBlocks 1 = 1 := by
   rw [twoBlocks, blockDiagonal_transpose, ← blockDiagonal_mul,
     ← blockDiagonal_one (o := Fin 2) (m := Fin 2) (α := ℝ)]
