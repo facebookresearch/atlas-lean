@@ -18,6 +18,8 @@ public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPOneExtra
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFour
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPZero
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetGapConditions
+public import MathlibExt.Combinatorics.Additive.RestrictedSumsetCardinality
+public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetFourOneRegularGap
 
 /-!
 # Restricted signed sumsets (statements)
@@ -149,21 +151,6 @@ public theorem_wanted card_restrictedSignedSumset_general_lower_bounds
       2 * ((restrictedSignedSumset h A).card : ℤ) ≥
         4 * ((h : ℤ) * k - (h : ℤ) ^ 2) + (h : ℤ) * (h - 1) + 2)
 
-/-- **Nathanson's bound for restricted sumsets and its inverse.** Let $A$ be a nonempty finite
-set of $k$ integers and let $h$ be a natural number with $1 \le h \le k$. Then the restricted
-sumset $h^{\wedge} A$ has at least $hk - h^2 + 1$ elements. Moreover, if $k \ge 5$ and
-$2 \le h \le k - 2$, then $h^{\wedge} A$ has exactly $hk - h^2 + 1$ elements if and only if there
-are integers $a$ and $d > 0$ such that $A$ is the arithmetic progression of length $k$ with
-first term $a$ and difference $d$, that is, $A = \{a + nd : 0 \le n < k\}$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 2. -/
-public theorem_wanted card_restrictedSumset_ge_and_eq_iff_ap
-    (h : ℕ) (A : Finset ℤ) (hA : A.Nonempty) (hh : 1 ≤ h) (hhA : h ≤ A.card) :
-    ((restrictedSumset h A).card : ℤ) ≥ (h : ℤ) * A.card - (h : ℤ) ^ 2 + 1 ∧
-    (5 ≤ A.card → 2 ≤ h → h ≤ A.card - 2 →
-      (((restrictedSumset h A).card : ℤ) = (h : ℤ) * A.card - (h : ℤ) ^ 2 + 1 ↔
-        ∃ a d : ℤ, 0 < d ∧ (A : Set ℤ).IsAPOfLengthWith A.card a d))
 
 
 /-- **Inverse theorem for the extremal restricted signed sumset of positive integers.** Let $h$
@@ -320,18 +307,6 @@ public theorem_wanted card_restrictedSignedSumset_four_ge_of_two_exceptional_gap
       a i.succ - a i.castSucc ≠ 2 * a 0).card = 2) :
     ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26
 
-/-- **Restricted signed fourfold sumsets when exactly one gap equals twice the least element.**
-Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let $A = \{a_1, \ldots, a_5\}$ and
-let $4^{\wedge}_{\pm} A$ be the restricted signed sumset of $A$. If exactly one of the four gaps
-$a_{i+1} - a_i$ ($1 \le i \le 4$) equals $2a_1$, then $|4^{\wedge}_{\pm} A| \ge 26$.
-
-Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Problems for the
-Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Lemma 5. -/
-public theorem_wanted card_restrictedSignedSumset_four_ge_of_one_regular_gap
-    (a : Fin 5 → ℤ) (ha : StrictMono a) (hpos : 0 < a 0)
-    (hgaps : (Finset.univ.filter fun i : Fin 4 =>
-      a i.succ - a i.castSucc = 2 * a 0).card = 1) :
-    ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26
 
 /-- **Restricted signed fourfold sumsets when no gap equals twice the least element and the first
 and third gaps differ.** Let $a_1 < a_2 < a_3 < a_4 < a_5$ be integers with $a_1 > 0$, let
