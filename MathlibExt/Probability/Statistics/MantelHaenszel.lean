@@ -15,13 +15,37 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 /-!
 # The Mantel–Haenszel summary odds ratio
 
-The Mantel–Haenszel estimator recovers a common odds ratio when every stratum satisfies
-its cross-product identity and the sum of the denominator weights is positive.
+For `K` strata, stratum `k` is a 2 × 2 table with rows for cases and controls and columns for
+exposed and unexposed individuals. Its cells are `A_k, B_k` (exposed, unexposed cases) and
+`C_k, D_k` (exposed, unexposed controls), with total `T_k = A_k + B_k + C_k + D_k`.
+
+The summary odds ratio is `R = (∑_k A_k D_k / T_k) / (∑_k B_k C_k / T_k)`.
+Mantel and Haenszel call it the “summary relative risk”, since an odds ratio approximates a
+relative risk for a rare disease. It is an odds-ratio estimator, not the risk ratio itself.
+In this layout the risk-ratio expression is `(A / (A + C)) / (B / (B + D))`, when the
+fractions are meaningful.
+
+With positive stratum totals, the estimator recovers a common odds ratio when every stratum
+satisfies its cross-product identity and the sum of the denominator weights is positive.
+This is an exact identity about the observed tables, not a consistency assertion for an
+underlying population parameter.
+
+## Main results
+
+* `summaryOddsRatio`: the Mantel–Haenszel summary odds-ratio estimator.
+* `summaryOddsRatio_eq_of_common`: recovery of a common odds ratio from the stratum
+  cross-product identities, with positive totals and a positive pooled denominator.
+
+## References
+
+* N. Mantel and W. Haenszel, *Statistical aspects of the analysis of data from retrospective
+  studies of disease*, J. Natl. Cancer Inst. 22 (1959), 719–748.
+  https://doi.org/10.1093/jnci/22.4.719
 -/
 
 @[expose] public section
 
-namespace WantedExt.Biology.StatisticalGenetics.MantelHaenszelWanted
+namespace MathlibExt.Probability.Statistics.MantelHaenszel
 
 /-- The Mantel–Haenszel summary odds ratio `R = ∑_k (A_k D_k / T_k) / ∑_k (B_k C_k / T_k)`, a
 cross-product estimator of a common odds ratio (not a risk ratio: for one table with
@@ -47,4 +71,4 @@ public theorem summaryOddsRatio_eq_of_common {K : ℕ} (A B C D : Fin K → ℝ)
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ => by rw [hψ k, mul_div_assoc]
 
-end WantedExt.Biology.StatisticalGenetics.MantelHaenszelWanted
+end MathlibExt.Probability.Statistics.MantelHaenszel

@@ -1,4 +1,4 @@
-# Planar first-passage percolation
+# Planar first passage
 
 - [Regularity and unique supports in planar exponential first passage](exponential-time-constant-supports.md)
 - [Differentiability of the planar Gamma first-passage norm](gamma-time-constant-differentiability.md)
