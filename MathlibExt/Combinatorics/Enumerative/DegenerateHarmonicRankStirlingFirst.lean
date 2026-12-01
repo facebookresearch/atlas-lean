@@ -40,6 +40,18 @@ namespace MetaMathlibExt
 
 open Finset PowerSeries
 
+/-- **Normalized coefficients of powers of the degenerate logarithm.** For real $\lambda$ and
+natural $n,k$, the coefficient of $t^n$ in $\log_\lambda(1+t)^k/k!$ is $S_{1,\lambda}(n,k)/n!$.
+The logarithm has zero constant term and coefficients $\binom{\lambda}{m}/\lambda$ for $m>0$,
+with division by zero read as zero.
+
+Source: Duran, Ömür and Koparal, INTEGERS 24 (2024), Article A41, Equation (8). -/
+public theorem degenerateStirlingFirst_div_factorial (lam : ℝ) (n k : ℕ) :
+    degenerateStirlingFirst lam n k / n.factorial =
+      coeff n ((mk fun m => if m = 0 then 0 else Ring.choose lam m / lam) ^ k) / k.factorial := by
+  rw [degenerateStirlingFirst]
+  field_simp [Nat.factorial_ne_zero]
+
 /-- **Degenerate harmonic numbers of rank and degenerate Stirling numbers of the first kind.** Let
 $\lambda > 0$ and $\alpha > 0$ be real and let $n \ge 1$ be a natural number. Write
 $(1)_{k,\lambda} = 1 \cdot (1 - \lambda) \cdots (1 - (k-1)\lambda)$ for the generalized falling
@@ -74,11 +86,16 @@ public theorem degenerateHarmonicRank_exp_sum_eq_stirlingFirst {lam α : ℝ} (h
       generalizedFallingFactorial 1 lam i / i.factorial * coeff k (L ^ i) =
         (-1 : ℝ) ^ (k + i) * generalizedFallingFactorial 1 lam i * degenerateStirlingFirst lam k i /
           (α ^ k * k.factorial) := by
+    have hStirling : coeff k (U ^ i) / i.factorial =
+        degenerateStirlingFirst lam k i / k.factorial :=
+      (degenerateStirlingFirst_div_factorial lam k i).symm
     rw [hL, show -rescale (-1 / α) U = C (-1) * rescale (-1 / α) U by simp,
       mul_pow, ← map_pow C, coeff_C_mul, ← map_pow (rescale (-1 / α)), coeff_rescale,
-      degenerateStirlingFirst, div_pow, pow_add]
-    field_simp [hα.ne']
-    ring
+      div_pow, pow_add]
+    calc
+      _ = ((-1 : ℝ) ^ k * (-1 : ℝ) ^ i * generalizedFallingFactorial 1 lam i / α ^ k) *
+          (coeff k (U ^ i) / i.factorial) := by ring
+      _ = _ := by rw [hStirling]; ring
   have hrank (i : ℕ) (hi : i ∈ Icc 1 n) :
       degenerateHarmonicRank lam α n (i - 1) = ∑ k ∈ Icc i n, coeff k (L ^ i) := by
     have hi₁ := (mem_Icc.mp hi).1
