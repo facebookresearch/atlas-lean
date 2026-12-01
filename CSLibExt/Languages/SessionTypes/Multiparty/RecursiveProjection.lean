@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Languages.SessionTypes.Multiparty.LTS
 public import CSLibExt.Languages.SessionTypes.Multiparty.RecursiveTypes
 
 /-!
@@ -4805,70 +4806,6 @@ private theorem GlobalType.Branches.projectThirdParty_isSome {P S L : Type} [Dec
     simp only [GlobalType.Branches.projectThirdParty, ht, hls, hall, ↓reduceIte,
       Option.isSome_some]
 
-mutual
-/-- A finite global type without the role projects onto it as `end`. -/
-private theorem GlobalType.project_of_not_mem' {P S L : Type} [DecidableEq P] [DecidableEq S]
-    [DecidableEq L] {r : P} :
-    ∀ (G : GlobalType P S L), G.LabelsWellFormed → r ∉ G.participants → G.project r = some .end
-  | .end, _, _ => rfl
-  | .msg p q _ n, hwf, hr => by
-    simp only [GlobalType.participants, Finset.mem_insert, not_or] at hr
-    cases hwf with
-    | msg hn =>
-      simp only [GlobalType.project, hr.1, hr.2.1, ↓reduceIte]
-      exact GlobalType.project_of_not_mem' n hn hr.2.2
-  | .choice p q bs, hwf, hr => by
-    simp only [GlobalType.participants, Finset.mem_insert, not_or] at hr
-    cases hwf with
-    | choice hne hb =>
-      simp only [GlobalType.project, hr.1, hr.2.1, ↓reduceIte]
-      have hall : ∀ l g, (l, g) ∈ bs.entries → g.project r = some .end :=
-        GlobalType.Branches.project_of_not_mem' bs hb hr.2.2
-      have hsome := GlobalType.Branches.projectThirdParty_isSome (r := r) hne
-        (fun l g hm => by rw [hall l g hm]; rfl)
-        (fun l g t l' g' t' hm hp hm' hp' => by
-          rw [hall l g hm] at hp
-          rw [hall l' g' hm'] at hp'
-          cases hp
-          cases hp'
-          rfl)
-      obtain ⟨t, ht⟩ := Option.isSome_iff_exists.1 hsome
-      obtain ⟨-, hspec⟩ := GlobalType.Branches.projectThirdParty_spec ht
-      cases bs with
-      | nil => exact absurd rfl hne
-      | cons label hd tl =>
-        obtain ⟨t', ht', -⟩ := hspec label hd (by simp [GlobalType.Branches.entries])
-        rw [hall label hd (by simp [GlobalType.Branches.entries])] at ht'
-        cases ht'
-        rw [ht]
-        simp only [GlobalType.Branches.projectThirdParty] at ht
-        split at ht
-        · rename_i hd' rest hhd _
-          split at ht
-          · simp only [Option.some.injEq] at ht
-            subst ht
-            rw [hall label hd (by simp [GlobalType.Branches.entries])] at hhd
-            cases hhd
-            rfl
-          · cases ht
-        · cases ht
-
-/-- The continuations of a branch list without the role project onto it as `end`. -/
-private theorem GlobalType.Branches.project_of_not_mem' {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {r : P} :
-    ∀ (bs : GlobalType.Branches P S L), bs.LabelsWellFormed → r ∉ bs.participants →
-      ∀ l g, (l, g) ∈ bs.entries → g.project r = some .end
-  | .nil, _, _, _, _, h => by simp [GlobalType.Branches.entries] at h
-  | .cons _ hd tl, hwf, hr, l, g, h => by
-    simp only [GlobalType.Branches.participants, Finset.mem_union, not_or] at hr
-    cases hwf with
-    | cons _ hh ht =>
-      simp only [GlobalType.Branches.entries, List.mem_cons, Prod.mk.injEq] at h
-      rcases h with ⟨rfl, rfl⟩ | h
-      · exact GlobalType.project_of_not_mem' g hh hr.1
-      · exact GlobalType.Branches.project_of_not_mem' tl ht hr.2 l g h
-end
-
 /-- Third-party projection returns the projection of one of the continuations. -/
 private theorem GlobalType.Branches.projectThirdParty_head {P S L : Type} [DecidableEq P]
     [DecidableEq S] [DecidableEq L] {r : P} {bs : GlobalType.Branches P S L}
@@ -4893,93 +4830,6 @@ private theorem GlobalType.Branches.toRec_ne_nil {P S L : Type}
   cases bs with
   | nil => exact absurd rfl h
   | cons _ _ _ => intro h0; cases h0
-
-mutual
-/-- Finite projections are well formed. -/
-private theorem GlobalType.project_wellFormed' {P S L : Type} [DecidableEq P] [DecidableEq S]
-    [DecidableEq L] {r : P} :
-    ∀ (G : GlobalType P S L), G.LabelsWellFormed → ∀ t, G.project r = some t → t.WellFormed
-  | .end, _, t, h => by
-    simp only [GlobalType.project, Option.some.injEq] at h
-    subst h
-    exact .end
-  | .msg p q _ n, hwf, t, h => by
-    cases hwf with
-    | msg hn =>
-      simp only [GlobalType.project] at h
-      by_cases h1 : r = p
-      · rw [ite_eq_left h1] at h
-        by_cases h2 : p = q
-        · rw [ite_eq_left h2] at h
-          cases h
-        · rw [ite_eq_right h2] at h
-          obtain ⟨tn, htn, rfl⟩ := Option.map_eq_some_iff.1 h
-          exact .send (GlobalType.project_wellFormed' n hn tn htn)
-      · rw [ite_eq_right h1] at h
-        by_cases h3 : r = q
-        · rw [ite_eq_left h3] at h
-          obtain ⟨tn, htn, rfl⟩ := Option.map_eq_some_iff.1 h
-          exact .recv (GlobalType.project_wellFormed' n hn tn htn)
-        · rw [ite_eq_right h3] at h
-          exact GlobalType.project_wellFormed' n hn t h
-  | .choice p q bs, hwf, t, h => by
-    cases hwf with
-    | choice _ hb =>
-      simp only [GlobalType.project] at h
-      by_cases h1 : r = p
-      · rw [ite_eq_left h1] at h
-        by_cases h2 : p = q
-        · rw [ite_eq_left h2] at h
-          cases h
-        · rw [ite_eq_right h2] at h
-          obtain ⟨ts, hts, rfl⟩ := Option.map_eq_some_iff.1 h
-          exact .select (GlobalType.Branches.projectBranches_wellFormed' bs hb ts hts)
-      · rw [ite_eq_right h1] at h
-        by_cases h3 : r = q
-        · rw [ite_eq_left h3] at h
-          obtain ⟨ts, hts, rfl⟩ := Option.map_eq_some_iff.1 h
-          exact .branch (GlobalType.Branches.projectBranches_wellFormed' bs hb ts hts)
-        · rw [ite_eq_right h3] at h
-          obtain ⟨l, g, hm, hg⟩ := GlobalType.Branches.projectThirdParty_head h
-          exact GlobalType.Branches.project_wellFormed_entries bs hb l g hm t hg
-
-/-- Principal projections of label-well-formed branch lists are well formed. -/
-private theorem GlobalType.Branches.projectBranches_wellFormed' {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {r : P} :
-    ∀ (bs : GlobalType.Branches P S L), bs.LabelsWellFormed → ∀ ts,
-      bs.projectBranches r = some ts → ts.WellFormed
-  | .nil, _, ts, h => by
-    simp only [GlobalType.Branches.projectBranches, Option.some.injEq] at h
-    subst h
-    exact .nil
-  | .cons label hd tl, hwf, ts, h => by
-    cases hwf with
-    | cons hn hh ht =>
-      simp only [GlobalType.Branches.projectBranches] at h
-      split at h
-      · rename_i hd' tl' hhd htl
-        simp only [Option.some.injEq] at h
-        subst h
-        refine .cons ?_ (GlobalType.project_wellFormed' hd hh hd' hhd)
-          (GlobalType.Branches.projectBranches_wellFormed' tl ht tl' htl)
-        rw [(GlobalType.Branches.projectBranches_spec htl).1]
-        exact hn
-      · cases h
-
-/-- Projections of the continuations of a label-well-formed branch list are well formed. -/
-private theorem GlobalType.Branches.project_wellFormed_entries {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {r : P} :
-    ∀ (bs : GlobalType.Branches P S L), bs.LabelsWellFormed → ∀ l g, (l, g) ∈ bs.entries →
-      ∀ t, g.project r = some t → t.WellFormed
-  | .nil, _, _, _, hm, _, _ => by simp [GlobalType.Branches.entries] at hm
-  | .cons _ hd tl, hwf, l, g, hm, t, h => by
-    cases hwf with
-    | cons _ hh ht =>
-      simp only [GlobalType.Branches.entries, List.mem_cons, Prod.mk.injEq] at hm
-      rcases hm with ⟨rfl, rfl⟩ | hm
-      · exact GlobalType.project_wellFormed' g hh t h
-      · exact GlobalType.Branches.project_wellFormed_entries tl ht l g hm t h
-end
 
 /-- A role dormant at an embedded label-well-formed finite type is not a participant. -/
 private theorem GlobalType.not_mem_of_dormant {P S L : Type} [DecidableEq P] [DecidableEq L]
@@ -5030,7 +4880,7 @@ private theorem GlobalType.claimA {P S L : Type} [DecidableEq P] [DecidableEq S]
           exact .recv rfl (fun hp => h1 hp.symm) hB' ⟨n, tn, rfl, hn, htn, hsB⟩
         · rw [ite_eq_right h3] at h
           by_cases hd : (GlobalType.msg p q u n).toRec.Dormant r
-          · have hend := GlobalType.project_of_not_mem' _ (.msg hn)
+          · have hend := GlobalType.project_of_not_mem_participants (.msg hn)
               (GlobalType.not_mem_of_dormant (.msg hn) hd)
             simp only [GlobalType.project] at hend
             rw [ite_eq_right h1, ite_eq_right h3, h] at hend
@@ -5082,7 +4932,7 @@ private theorem GlobalType.claimA {P S L : Type} [DecidableEq P] [DecidableEq S]
               (GlobalType.Branches.mem_entries_of_lookup' hgl), hpl, hcont l _ _ hts' hBl⟩
         · rw [ite_eq_right h3] at h
           by_cases hd : (GlobalType.choice p q bs).toRec.Dormant r
-          · have hend := GlobalType.project_of_not_mem' _ (.choice hne hb)
+          · have hend := GlobalType.project_of_not_mem_participants (.choice hne hb)
               (GlobalType.not_mem_of_dormant (.choice hne hb) hd)
             simp only [GlobalType.project] at hend
             rw [ite_eq_right h1, ite_eq_right h3, h] at hend
@@ -5091,12 +4941,14 @@ private theorem GlobalType.claimA {P S L : Type} [DecidableEq P] [DecidableEq S]
           · obtain ⟨-, hspec⟩ := GlobalType.Branches.projectThirdParty_spec h
             have hwt : t.WellFormed := by
               obtain ⟨l, g, hm, hg⟩ := GlobalType.Branches.projectThirdParty_head h
-              exact GlobalType.Branches.project_wellFormed_entries bs hb l g hm t hg
+              exact GlobalType.project_wellFormed
+                (GlobalType.Branches.labelsWellFormed_of_mem hb hm) hg
             refine .silentChoice rfl h1 h3 hd (GlobalType.Branches.toRec_ne_nil hne)
               fun l G_l hm => ?_
             obtain ⟨g_l, hgm, rfl⟩ := GlobalType.Branches.mem_entries_toRec hm
             obtain ⟨t', ht', hbr⟩ := hspec l g_l hgm
-            have hwt' := GlobalType.Branches.project_wellFormed_entries bs hb l g_l hgm t' ht'
+            have hwt' := GlobalType.project_wellFormed
+              (GlobalType.Branches.labelsWellFormed_of_mem hb hgm) ht'
             have heq := (LocalType.treeEq_toRec_iff_braceEq hwt hwt').2 hbr
             exact GlobalType.Branches.claimA bs hb l g_l hgm t' ht' B
               (RecType.TreeEq.trans (RecType.TreeEq.symm heq) hB)
@@ -5212,8 +5064,8 @@ private theorem GlobalType.claimB {P S L : Type} [DecidableEq P] [DecidableEq S]
           have hu := RecGlobalType.projects_unique' (hall l g hm) (GlobalType.projects_toRec hwg hp)
           have hu' := RecGlobalType.projects_unique' (hall l' g' hm')
             (GlobalType.projects_toRec hwg' hp')
-          exact (LocalType.treeEq_toRec_iff_braceEq (GlobalType.project_wellFormed' g hwg t hp)
-            (GlobalType.project_wellFormed' g' hwg' t' hp')).1
+          exact (LocalType.treeEq_toRec_iff_braceEq (GlobalType.project_wellFormed hwg hp)
+            (GlobalType.project_wellFormed hwg' hp')).1
             (RecType.TreeEq.trans (RecType.TreeEq.symm hu) hu')
 
 /-- Branch part of `claimB`. -/
