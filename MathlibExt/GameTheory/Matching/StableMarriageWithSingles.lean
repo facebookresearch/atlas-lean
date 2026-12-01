@@ -27,14 +27,15 @@ namespace MathlibExt.GameTheory.Matching.RuralHospitals
 
 open MathlibExt.Order
 
-/-- A finite set of options containing `none` has a most preferred element. -/
+/-- Let `α` be a finite type, so that `Option α` is finite, and let `T` be a strict total
+order on `Option α`. A set of options containing `none` has a most preferred element. -/
 public theorem exists_favorite {α : Type*} [Finite α] (T : StrictTotalOrder (Option α))
     (A : Set (Option α)) (h : none ∈ A) : ∃ p ∈ A, ∀ q ∈ A, ¬ T.lt q p := by
   have hw : A.WellFoundedOn T.lt := Set.Finite.wellFoundedOn (r := T.lt) (Set.toFinite A)
   obtain ⟨a, -, ha⟩ := hw.has_min Set.univ ⟨⟨none, h⟩, Set.mem_univ _⟩
   exact ⟨a.1, a.2, fun q hq hlt => ha ⟨q, hq⟩ (Set.mem_univ _) hlt⟩
 
-/-- A most preferred element of a set is unique. -/
+/-- A most preferred element of a set under a strict total order `T` is unique. -/
 public theorem favorite_unique {α : Type*} (T : StrictTotalOrder α) {A : Set α} {p q : α}
     (hp : p ∈ A) (hq : q ∈ A) (h₁ : ∀ r ∈ A, ¬ T.lt r p) (h₂ : ∀ r ∈ A, ¬ T.lt r q) : p = q := by
   by_contra hne
