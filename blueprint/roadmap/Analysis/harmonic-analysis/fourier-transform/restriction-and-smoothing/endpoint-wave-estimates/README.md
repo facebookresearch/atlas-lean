@@ -1,4 +1,4 @@
-# Logarithmic and endpoint wave estimates
+# Endpoint wave estimates
 
 - [Logarithmic loss for frequency-localized critical local smoothing](critical-frequency-local-smoothing-logarithmic-loss.md)
 - [Logarithmic Sobolev estimate for the Euclidean half-wave](half-wave-logarithmic-sobolev-estimate.md)

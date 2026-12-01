@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
+public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupportsModuleInjectives
 
 @[expose] public noncomputable section
 
@@ -40,9 +41,6 @@ open MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Enough injectives for every scheme. -/
-public theorem_wanted moduleInjectives (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] : ModuleInjectives E
 
 /-- The derived adjunction for extension by zero along an open immersion. -/
 public def_wanted openDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpace E]
