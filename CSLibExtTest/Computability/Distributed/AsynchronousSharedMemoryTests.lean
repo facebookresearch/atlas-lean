@@ -12,6 +12,9 @@ import CSLibExt.Computability.Distributed.AsynchronousSharedMemory
 
 namespace Cslib.Distributed.AsynchronousSharedMemory
 
+-- Instance search uses the model's finiteness for an arbitrary process type.
+example (M : Model) : Finite M.Process := inferInstance
+
 private inductive RegisterOp where
   | read
   | write (value : Nat)

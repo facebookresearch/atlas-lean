@@ -46,7 +46,7 @@ public structure Model where
   /-- The process identifiers; a system with `n` processes can use `Fin n`. -/
   Process : Type u
   /-- The system has finitely many processes. -/
-  finiteProcesses : Finite Process
+  [finiteProcesses : Finite Process]
   /-- The shared object identifiers. -/
   Object : Type v
   /-- The running local state of each process. -/
@@ -68,6 +68,8 @@ public structure Model where
   /-- An atomic operation produces a reply and the updated state of that object. -/
   apply : (o : Object) → (op : Operation o) → ObjectState o → Reply o op × ObjectState o
 
+attribute [instance] Model.finiteProcesses
+
 /-- Classify a process's local state as halted when it has no next operation, and as running
 otherwise. Both outcomes retain that state. This applies on initialization and after an
 operation, not on an additional turn of the schedule. -/
@@ -84,13 +86,16 @@ public structure Configuration (M : Model) where
   /-- The state of every shared object. -/
   objectState : (o : M.Object) → M.ObjectState o
 
-/-- The starting configuration. A process with no initial operation is already halted. -/
+/-- The starting configuration: every object holds its initial contents, and every process
+has its initial local state. A process is halted if that state has no next operation, and
+running otherwise. -/
 @[expose] public def Model.initial (M : Model) : Configuration M where
   processState p := M.localStatus p (M.initialProcess p)
   objectState := M.initialObject
 
-/-- One scheduled event: a running process performs its chosen atomic operation or crashes.
-Normal halting is part of entering a local state, not an event. -/
+/-- The label for an atomic operation by one process on one object, or for a process crash.
+The transition rules separately decide whether the event is allowed. Normal halting is
+part of entering a local state, not an event. -/
 public inductive Event (M : Model) where
   | operate (process : M.Process) (object : M.Object) (operation : M.Operation object)
   | crash (process : M.Process)
@@ -139,8 +144,8 @@ entry than the event list, including a single initial configuration in a zero-st
   M.lts.Execution M.initial events last configurations
 
 /-- A finite execution is fair if every process has halted or crashed in its final
-configuration. A finite prefix with a running process is not fair. Fair finite and fair
-infinite executions together are the fair executions of the model. -/
+configuration. An execution whose final configuration has a running process is not fair.
+Fair finite and fair infinite executions together are the fair executions of the model. -/
 @[expose] public def FiniteExecution.Fair {M : Model} {events : List (Event M)}
     {last : Configuration M} {configurations : List (Configuration M)}
     (_run : FiniteExecution M events last configurations) : Prop :=
