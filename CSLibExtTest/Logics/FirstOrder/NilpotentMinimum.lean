@@ -12,10 +12,35 @@ import Mathlib.Basic.Countable.Basic
 import Mathlib.Data.Fin.Rev
 import Mathlib.Order.Fin.Basic
 import Mathlib.Order.Sum.Order
+import Mathlib.Tactic.NormNum
 
-/-! Regression tests for NM cutoff, assignment binding, and partial quantifier evaluation. -/
+/-! Regression tests for named NM-chains, cutoff, binding, and partial evaluation. -/
 
-namespace NilpotentMinimum
+namespace Cslib.Logic.FOL.NilpotentMinimum
+
+-- The two named chains containing the midpoint differ there from the midpoint-free chain.
+example : midpoint ∈ nmInfinity.carrier := by
+  refine Or.inl ⟨1, ?_⟩
+  apply Subtype.ext
+  norm_num [reciprocal, midpoint]
+
+example : midpoint ∉ nmInfinityMinus.carrier := fun h ↦ h.2 rfl
+
+example : midpoint ∈ nmInfinityPrime.carrier := Or.inr rfl
+
+-- Negation on the subchain is the restriction of reflection on the real interval.
+example :
+    let x : nmInfinity.carrier := ⟨reciprocal 2, Or.inl ⟨2, rfl⟩⟩
+    ((nmInfinity.induced.neg x).val : ℝ) = 2 / 3 := by
+  change (1 : ℝ) - 1 / ((2 : ℝ) + 1) = 2 / 3
+  norm_num
+
+-- The first non-endpoint lower point gives 3/4 on reflection in the third chain.
+example : ∃ x : nmInfinityPrime.carrier, (x.val : ℝ) = 3 / 4 := by
+  have h : (standardChain.neg (lowerApproach 1) : ℝ) = 3 / 4 := by
+    rw [coe_neg_lowerApproach]
+    norm_num
+  exact ⟨⟨standardChain.neg (lowerApproach 1), Or.inl (Or.inr ⟨1, rfl⟩)⟩, h⟩
 
 private def three : Chain (Fin 3) where
   neg := Fin.rev
@@ -176,11 +201,9 @@ private theorem no_glb_high (a : Gap) : ¬ IsGLB (Set.range high) a := by
     have hdual : OrderDual.toDual m ≤ OrderDual.toDual (m + 1) := Sum.Lex.inr_le_inr_iff.mp hle
     exact (Nat.not_succ_le_self m) hdual
 
--- The atom can always be evaluated, but universal quantification across the gap is undefined.
-example : ¬ (unaryModel 0 high).Safe gap := by
-  intro s
-  let assignment : ℕ → ℕ := fun _ ↦ 0
-  obtain ⟨a, f, hf, ha⟩ := s (.all 0 (point (.var 0))) assignment
+private theorem no_eval_gap (assignment : ℕ → ℕ) :
+    ¬ ∃ a, (unaryModel 0 high).Eval gap (.all 0 (point (.var 0))) assignment a := by
+  rintro ⟨a, f, hf, ha⟩
   have h : f = high := by
     funext m
     have hm := hf m
@@ -188,4 +211,13 @@ example : ¬ (unaryModel 0 high).Safe gap := by
     simpa only [Function.update_self] using hm
   exact no_glb_high a (h ▸ ha)
 
-end NilpotentMinimum
+-- The atom can always be evaluated, but universal quantification across the gap is undefined.
+example : ¬ (unaryModel 0 high).Safe gap := by
+  intro s
+  exact no_eval_gap (fun _ ↦ 0) (s (.all 0 (point (.var 0))) (fun _ ↦ 0))
+
+-- The infimum of an empty set of successful evaluations must not turn undefinedness into truth.
+example (a : Gap) : ¬ (unaryModel 0 high).Value gap (.all 0 (point (.var 0))) a :=
+  (unaryModel 0 high).not_value_of_undefined gap _ (fun _ ↦ 0) (no_eval_gap _) a
+
+end Cslib.Logic.FOL.NilpotentMinimum

@@ -10,6 +10,9 @@ module
 public import Mathlib.Basic.Countable.Defs
 public import Mathlib.Logic.Function.Basic
 public import Mathlib.Order.CompleteLattice.Basic
+public import Mathlib.Topology.UnitInterval
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-!
 # First-order nilpotent minimum logic over NM-chains
@@ -34,7 +37,7 @@ Logic 52 (2013), 295–316, §§2.1–2.3, the beginning of §3, and §3.1.1. DO
 
 @[expose] public section
 
-namespace NilpotentMinimum
+namespace Cslib.Logic.FOL.NilpotentMinimum
 
 universe u v w
 
@@ -47,6 +50,138 @@ structure Chain (A : Type u) [LinearOrder A] [BoundedOrder A] where
   antitone_neg : Antitone neg
   /-- Double strong negation is the identity. -/
   neg_neg : Function.Involutive neg
+
+/-- The standard nilpotent minimum chain on the real unit interval, with strong negation
+`x ↦ 1 - x`. -/
+noncomputable def standardChain : Chain unitInterval where
+  neg := unitInterval.symm
+  antitone_neg := unitInterval.strictAnti_symm.antitone
+  neg_neg := unitInterval.symm_involutive
+
+/-- A subset of a chain containing the endpoints and closed under strong negation.
+It is also closed under the remaining operations: `min` and `max` select one of their
+arguments, and the exceptional branches of the two nilpotent operations are endpoints. -/
+structure Subchain {A : Type u} [LinearOrder A] [BoundedOrder A] (N : Chain A) where
+  /-- Elements of the subchain. -/
+  carrier : Set A
+  bot_mem : (⊥ : A) ∈ carrier
+  top_mem : (⊤ : A) ∈ carrier
+  neg_mem {x : A} : x ∈ carrier → N.neg x ∈ carrier
+
+namespace Subchain
+
+variable {A : Type u} [LinearOrder A] [BoundedOrder A] {N : Chain A}
+
+instance (S : Subchain N) : BoundedOrder S.carrier where
+  bot := ⟨⊥, S.bot_mem⟩
+  top := ⟨⊤, S.top_mem⟩
+  bot_le x := show (⊥ : A) ≤ x.val from bot_le
+  le_top x := show x.val ≤ (⊤ : A) from le_top
+
+/-- Restrict the original chain structure to a subset closed under negation and endpoints. -/
+def induced (S : Subchain N) : Chain S.carrier where
+  neg x := ⟨N.neg x.val, S.neg_mem x.property⟩
+  antitone_neg := fun _ _ h ↦ N.antitone_neg h
+  neg_neg x := Subtype.ext (N.neg_neg x.val)
+
+end Subchain
+
+/-- The reciprocal `1/(n+1)` as an element of the real unit interval. -/
+noncomputable def reciprocal (n : ℕ) : unitInterval := by
+  have h : (1 : ℝ) ≤ (n : ℝ) + 1 := le_add_of_nonneg_left (Nat.cast_nonneg n)
+  have hp : (0 : ℝ) < (n : ℝ) + 1 := zero_lt_one.trans_le h
+  exact ⟨1 / ((n : ℝ) + 1), div_nonneg zero_le_one hp.le, (div_le_one hp).mpr h⟩
+
+@[simp] theorem reciprocal_zero : reciprocal 0 = ⊤ := by
+  apply Subtype.ext
+  change (1 : ℝ) / ((0 : ℕ) + 1) = 1
+  norm_num
+
+/-- The midpoint of the real unit interval. -/
+noncomputable def midpoint : unitInterval := ⟨1 / 2, by constructor <;> norm_num⟩
+
+@[simp] theorem standardChain_neg_midpoint : standardChain.neg midpoint = midpoint := by
+  apply Subtype.ext
+  change (1 : ℝ) - 1 / 2 = 1 / 2
+  norm_num
+
+/-- The range of a family of truth values together with their reflected values. -/
+noncomputable def reflectedRange (f : ℕ → unitInterval) : Set unitInterval :=
+  Set.range f ∪ Set.range (fun n ↦ standardChain.neg (f n))
+
+theorem neg_mem_reflectedRange (f : ℕ → unitInterval) {x : unitInterval}
+    (h : x ∈ reflectedRange f) : standardChain.neg x ∈ reflectedRange f := by
+  rcases h with ⟨n, rfl⟩ | ⟨n, rfl⟩
+  · exact Or.inr ⟨n, rfl⟩
+  · exact Or.inl ⟨n, (standardChain.neg_neg _).symm⟩
+
+/-- Bianchi's `NM∞`, on the reciprocals of positive integers and their negations. -/
+noncomputable def nmInfinity : Subchain standardChain where
+  carrier := reflectedRange reciprocal
+  bot_mem := Or.inr ⟨0, by
+    change standardChain.neg (reciprocal 0) = ⊥
+    rw [reciprocal_zero]
+    exact unitInterval.symm_one⟩
+  top_mem := Or.inl ⟨0, reciprocal_zero⟩
+  neg_mem := neg_mem_reflectedRange reciprocal
+
+/-- Bianchi's `NM∞⁻`, obtained by omitting the midpoint of `NM∞`. -/
+noncomputable def nmInfinityMinus : Subchain standardChain where
+  carrier := {x | x ∈ nmInfinity.carrier ∧ x ≠ midpoint}
+  bot_mem := ⟨nmInfinity.bot_mem, by
+    intro h
+    have h' : (0 : ℝ) = 1 / 2 := congrArg Subtype.val h
+    norm_num at h'⟩
+  top_mem := ⟨nmInfinity.top_mem, by
+    intro h
+    have h' : (1 : ℝ) = 1 / 2 := congrArg Subtype.val h
+    norm_num at h'⟩
+  neg_mem := by
+    intro x hx
+    refine ⟨nmInfinity.neg_mem hx.1, ?_⟩
+    intro h
+    have he := congrArg standardChain.neg h
+    rw [standardChain.neg_neg, standardChain_neg_midpoint] at he
+    exact hx.2 he
+
+/-- The lower point `1/2 - 1/(2(n+1))` in the third named chain. -/
+noncomputable def lowerApproach (n : ℕ) : unitInterval := by
+  let r : ℝ := reciprocal n
+  have h₀ : 0 ≤ r := (reciprocal n).property.1
+  have h₁ : r ≤ 1 := (reciprocal n).property.2
+  have h₂ : (0 : ℝ) < 2 := by norm_num
+  refine ⟨1 / 2 - r / 2, sub_nonneg.mpr (div_le_div_of_nonneg_right h₁ h₂.le), ?_⟩
+  exact (sub_le_self _ (div_nonneg h₀ h₂.le)).trans (by norm_num)
+
+@[simp] theorem lowerApproach_zero : lowerApproach 0 = ⊥ := by
+  apply Subtype.ext
+  change (1 : ℝ) / 2 - (reciprocal 0 : ℝ) / 2 = 0
+  rw [reciprocal_zero]
+  change (1 : ℝ) / 2 - 1 / 2 = 0
+  exact sub_self _
+
+/-- The reflected points of the third named chain are `1/2 + 1/(2(n+1))`. -/
+theorem coe_neg_lowerApproach (n : ℕ) :
+    (standardChain.neg (lowerApproach n) : ℝ) = 1 / 2 + 1 / (2 * ((n : ℝ) + 1)) := by
+  change 1 - (1 / 2 - (1 / ((n : ℝ) + 1)) / 2) = _
+  rw [div_div, mul_comm ((n : ℝ) + 1) 2]
+  ring
+
+/-- Bianchi's `NM'∞`: the two mirrored sequences approaching the midpoint, together
+with the midpoint itself. -/
+noncomputable def nmInfinityPrime : Subchain standardChain where
+  carrier := reflectedRange lowerApproach ∪ {midpoint}
+  bot_mem := Or.inl (Or.inl ⟨0, lowerApproach_zero⟩)
+  top_mem := Or.inl (Or.inr ⟨0, by
+    change standardChain.neg (lowerApproach 0) = ⊤
+    rw [lowerApproach_zero]
+    exact unitInterval.symm_zero⟩)
+  neg_mem := by
+    rintro x (h | h)
+    · exact Or.inl (neg_mem_reflectedRange _ h)
+    · have he : x = midpoint := h
+      subst x
+      exact Or.inr standardChain_neg_midpoint
 
 namespace Chain
 
@@ -307,10 +442,15 @@ theorem safe_of_completeLattice {B : Type*} [CompleteLinearOrder B]
     (𝓜 : Model L B M) (N : Chain B) : 𝓜.Safe N :=
   𝓜.safe_of_bounds N (fun f ↦ ⟨⨅ m, f m, isGLB_iInf⟩) (fun f ↦ ⟨⨆ m, f m, isLUB_iSup⟩)
 
-/-- The whole-model value of a formula is the greatest lower bound of its assignment values,
-when this greatest lower bound exists. -/
+/-- The whole-model value of a formula is the greatest lower bound of its values at all
+assignments. This requires a value at every assignment, as well as the bound itself. -/
 def Value (φ : Formula L) (a : A) : Prop :=
-  IsGLB {b | ∃ s, 𝓜.Eval N φ s b} a
+  (∀ s, ∃ b, 𝓜.Eval N φ s b) ∧ IsGLB {b | ∃ s, 𝓜.Eval N φ s b} a
+
+/-- A formula undefined at even one assignment has no whole-model value. -/
+theorem not_value_of_undefined (φ : Formula L) (s : ℕ → M)
+    (h : ¬ ∃ b, 𝓜.Eval N φ s b) (a : A) : ¬ 𝓜.Value N φ a :=
+  fun hv ↦ h (hv.1 s)
 
 /-- In a safe model, value top is equivalent to pointwise truth at every assignment. -/
 theorem value_top_iff (h : 𝓜.Safe N) (φ : Formula L) :
@@ -318,10 +458,10 @@ theorem value_top_iff (h : 𝓜.Safe N) (φ : Formula L) :
   constructor
   · intro hv s
     obtain ⟨b, hb⟩ := h φ s
-    have he : b = ⊤ := top_unique (hv.1 ⟨s, hb⟩)
+    have he : b = ⊤ := top_unique (hv.2.1 ⟨s, hb⟩)
     simpa only [he] using hb
   · intro hv
-    refine ⟨?_, fun _ _ ↦ le_top⟩
+    refine ⟨fun s ↦ ⟨⊤, hv s⟩, ?_, fun _ _ ↦ le_top⟩
     rintro b ⟨s, hb⟩
     exact (𝓜.eval_unique N φ s hb (hv s)).ge
 
@@ -338,4 +478,4 @@ def MonadicTautology {L : Signature.{u, v}} {A : Type*} [LinearOrder A] [Bounded
     (N : Chain A) (φ : Formula L) : Prop :=
   φ.IsMonadic ∧ Tautology.{u, v, w} N φ
 
-end NilpotentMinimum
+end Cslib.Logic.FOL.NilpotentMinimum
