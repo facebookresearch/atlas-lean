@@ -28,12 +28,10 @@ example : (2 ^ (3 - 1) % 7) ^ 3 / 7 % (2 ^ (3 - 1) % 7) = 2 ^ 3 / 7 % 2 := by
   exact repetend_last_column_inv_eq 7 3 2 (by decide) (by decide) horder
 
 -- At modulus `1`, the only representative is `0` and both expressions evaluate to `0`.
-example : (0 ^ (1 - 1) % 1) ^ 1 / 1 % (0 ^ (1 - 1) % 1) = 0 ∧ 0 ^ 1 / 1 % 0 = 0 :=
-  by decide
+example : (0 ^ (1 - 1) % 1) ^ 1 / 1 % (0 ^ (1 - 1) % 1) = 0 ∧ 0 ^ 1 / 1 % 0 = 0 := by decide
 
 -- At base `1`, reduction modulo the base also gives zero on both sides.
-example : (1 ^ (1 - 1) % 7) ^ 1 / 7 % (1 ^ (1 - 1) % 7) = 0 ∧ 1 ^ 1 / 7 % 1 = 0 :=
-  by decide
+example : (1 ^ (1 - 1) % 7) ^ 1 / 7 % (1 ^ (1 - 1) % 7) = 0 ∧ 1 ^ 1 / 7 % 1 = 0 := by decide
 
 -- Test section: a concrete table. The bases of order `5` modulo `11` are `3`, `4`, `5` and `9`;
 -- the order is computed through `orderOf_eq_iff`.
