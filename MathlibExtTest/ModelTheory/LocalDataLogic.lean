@@ -34,11 +34,11 @@ example : ¬ model.Edge Γ (true, 1) (false, 0) := by
   · change (1, 0) = (0, 1) at h
     exact (by decide : (1 : Fin 2) ≠ 0) (congrArg Prod.fst h)
 
-private theorem reached : (true, 1) ∈ model.Ball Γ 1 false := by
+private theorem reached : (true, 1) ∈ model.ball Γ 1 false := by
   let _ := model.quiver Γ
   exact ⟨0, Quiver.Path.nil.cons (PLift.up forward), by decide⟩
 
-example : (true, 0) ∈ model.Ball Γ 2 false := by
+example : (true, 0) ∈ model.ball Γ 2 false := by
   let _ := model.quiver Γ
   have within : model.Edge Γ (true, 1) (true, 0) := Or.inl ⟨rfl, by decide⟩
   let p : Quiver.Path ((false, 0) : model.Node × Fin 2) (true, 1) :=
@@ -47,13 +47,13 @@ example : (true, 0) ∈ model.Ball Γ 2 false := by
   change 2 ≤ 2
   exact Nat.le_refl 2
 
-private theorem notReachedAtZero (j : Fin 2) : ¬ (true, j) ∈ model.Ball Γ 0 false := by
+private theorem notReachedAtZero (j : Fin 2) : ¬ (true, j) ∈ model.ball Γ 0 false := by
   let _ := model.quiver Γ
   rintro ⟨i, p, hp⟩
   have h := p.eq_of_length_zero (Nat.eq_zero_of_le_zero hp)
   exact Bool.noConfusion (congrArg Prod.fst h)
 
-private theorem fieldNotReached : ¬ (true, 0) ∈ model.Ball Γ 1 false := by
+private theorem fieldNotReached : ¬ (true, 0) ∈ model.ball Γ 1 false := by
   intro h
   rcases (model.mem_ball_one_iff Γ false (true, 0)).mp h with he | ⟨i, he⟩
   · exact Bool.noConfusion he
@@ -67,12 +67,12 @@ private def reachedNode : model.View Γ 1 false := ⟨true, 1, reached⟩
 
 example : model.viewData Γ 1 false model.freshValues reachedNode 1 = 7 := by
   unfold DataStructure.viewData
-  rw [ite_eq_left (show (reachedNode.val, (1 : Fin 2)) ∈ model.Ball Γ 1 false from reached)]
+  rw [ite_eq_left (show (reachedNode.val, (1 : Fin 2)) ∈ model.ball Γ 1 false from reached)]
   rfl
 
 example : model.viewData Γ 1 false model.freshValues reachedNode 0 ≠ 3 := by
   unfold DataStructure.viewData
-  have h : ¬ (reachedNode.val, (0 : Fin 2)) ∈ model.Ball Γ 1 false := fieldNotReached
+  have h : ¬ (reachedNode.val, (0 : Fin 2)) ∈ model.ball Γ 1 false := fieldNotReached
   rw [ite_eq_right h]
   exact model.freshValues.avoids (true, 0) (true, 0)
 
@@ -166,7 +166,7 @@ private theorem matchingLabel_iff (r : ℕ) :
 private theorem correlatedForward : correlatedModel.Edge Γ (false, 0) (true, 1) :=
   Or.inr ⟨rfl, by decide⟩
 
-private theorem correlatedFirstNotReached : ¬ (true, 0) ∈ correlatedModel.Ball Γ 1 false := by
+private theorem correlatedFirstNotReached : ¬ (true, 0) ∈ correlatedModel.ball Γ 1 false := by
   intro h
   rcases (correlatedModel.mem_ball_one_iff Γ false (true, 0)).mp h with he | ⟨i, he⟩
   · exact Bool.noConfusion he
@@ -177,11 +177,11 @@ private theorem correlatedFirstNotReached : ¬ (true, 0) ∈ correlatedModel.Bal
 example : ¬ matchingLabel.Realize correlatedModel 1 (fun _ ↦ false) := by
   intro h
   obtain ⟨b, hb, hv⟩ := (matchingLabel_iff 1).mp h
-  have hmiss : ¬ (b.val, (0 : Fin 2)) ∈ correlatedModel.Ball Γ 1 false := by
+  have hmiss : ¬ (b.val, (0 : Fin 2)) ∈ correlatedModel.ball Γ 1 false := by
     rw [hb]
     exact correlatedFirstNotReached
   have hkeep : ((correlatedModel.anchor Γ 1 false).val, (1 : Fin 2)) ∈
-      correlatedModel.Ball Γ 1 false := correlatedModel.mem_ball_self Γ 1 false 1
+      correlatedModel.ball Γ 1 false := correlatedModel.mem_ball_self Γ 1 false 1
   unfold DataStructure.viewData at hv
   rw [ite_eq_right hmiss, ite_eq_left hkeep] at hv
   exact correlatedModel.freshValues.avoids (b.val, 0) (false, 1) hv
@@ -192,12 +192,12 @@ example : matchingLabel.Realize correlatedModel 2 (fun _ ↦ false) := by
   have within : correlatedModel.Edge Γ (true, 1) (true, 0) := Or.inl ⟨rfl, by decide⟩
   let p : Quiver.Path ((false, 0) : correlatedModel.Node × Fin 2) (true, 1) :=
     Quiver.Path.nil.cons (PLift.up correlatedForward)
-  have reached : (true, 0) ∈ correlatedModel.Ball Γ 2 false :=
+  have reached : (true, 0) ∈ correlatedModel.ball Γ 2 false :=
     ⟨0, p.cons (PLift.up within), Nat.le_refl 2⟩
   let b : correlatedModel.View Γ 2 false := ⟨true, 0, reached⟩
-  have hb : (b.val, (0 : Fin 2)) ∈ correlatedModel.Ball Γ 2 false := reached
+  have hb : (b.val, (0 : Fin 2)) ∈ correlatedModel.ball Γ 2 false := reached
   have ha : ((correlatedModel.anchor Γ 2 false).val, (1 : Fin 2)) ∈
-      correlatedModel.Ball Γ 2 false := correlatedModel.mem_ball_self Γ 2 false 1
+      correlatedModel.ball Γ 2 false := correlatedModel.mem_ball_self Γ 2 false 1
   refine (matchingLabel_iff 2).mpr ⟨b, rfl, ?_⟩
   unfold DataStructure.viewData
   rw [ite_eq_left hb, ite_eq_left ha]
@@ -223,14 +223,14 @@ example : (LocalFormula.ex (.neg (.atView 0 hasLabel)) : LocalFormula Unit Γ 0)
   change false ≠ true
   decide
 
-example : LocalFormula.Satisfiable.{0, 0} (Γ := Γ) 1 (.ex (.atView 0 hasLabel)) :=
+example : LocalFormula.Satisfiable (Γ := Γ) 1 (.ex (.atView 0 hasLabel)) :=
   ⟨model, true, rfl⟩
 
 example : ¬ LocalFormula.Satisfiable (Label := Unit) (Γ := Γ) 1 (.ex (.atView 0 ⊥)) := by
   rintro ⟨_, _, h⟩
   exact h
 
-example : DataSat.{0, 0} (Label := Unit) Γ ⊤ := ⟨model, not_false⟩
+example : DataSat (Label := Unit) Γ ⊤ := ⟨model, not_false⟩
 
 -- A universal falsum cannot hold on a nonempty carrier.
 example : ¬ DataSat (Label := Unit) Γ (∀' ⊥) := by
