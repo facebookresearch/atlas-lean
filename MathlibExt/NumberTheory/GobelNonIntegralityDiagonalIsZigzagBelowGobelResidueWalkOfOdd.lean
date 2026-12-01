@@ -245,18 +245,32 @@ public theorem gobelResidueWalk_isZigzagBelow_antidiagonal_of_three_mod_four
   · have hodd : Odd (p - l) := Nat.odd_iff.mpr (by
       have he := Nat.even_iff.mp hleven
       omega)
-    obtain ⟨m, hm, hlt, heq⟩ :=
-      diagonal_isZigzagBelow_gobelResidueWalk_of_odd p (p - l) hp hpodd hodd (by omega)
-    refine ⟨m, hm, ?_, ?_⟩
+    have hl' : p - l < p := by omega
+    have hzig := diagonal_isZigzagBelow_gobelResidueWalk_of_odd p (p - l) hp hpodd hodd hl'
+    have hp_le : p ≤ gobelResidueWalk p (p - l) p := by
+      exact_mod_cast hzig.le hp.pos (show p ≤ p from le_rfl)
+    have hp_eq : p = gobelResidueWalk p (p - l) p :=
+      le_antisymm hp_le (gobelResidueWalk_le p (p - l) hl' p)
+    -- Locate the first meeting of the odd-start walk and the diagonal.
+    have hex : ∃ n, 1 ≤ n ∧ n = gobelResidueWalk p (p - l) n := ⟨p, hp.pos, hp_eq⟩
+    have hfirst := Nat.find_spec hex
+    have hfirst_le := Nat.find_min' hex ⟨hp.pos, hp_eq⟩
+    refine ⟨Nat.find hex - 1, by omega, ?_, ?_⟩
     · intro n hn hnm
+      have hne : n ≠ gobelResidueWalk p (p - l) n := by
+        intro he
+        have hmin := Nat.find_min' hex ⟨hn, he⟩
+        omega
+      have hle : (n : ℤ) ≤ gobelResidueWalk p (p - l) n := hzig.le hn (by omega)
+      have hlt := lt_of_le_of_ne hle (by exact_mod_cast hne)
       have hs := gobelResidueWalk_add_complement p l hpodd hmod hlp n hn
-      have ht := hlt n hn hnm
-      dsimp only at ht ⊢
+      dsimp only
       omega
     · intro n hmn hnp
+      have heq : (n : ℤ) = gobelResidueWalk p (p - l) n :=
+        hzig.eq_of_eq hfirst.1 (by omega) hnp (by exact_mod_cast hfirst.2)
       have hs := gobelResidueWalk_add_complement p l hpodd hmod hlp n (by omega)
-      have ht := heq n hmn hnp
-      dsimp only at ht ⊢
+      dsimp only
       omega
 
 end
