@@ -60,7 +60,7 @@ private theorem trace_improvement : let pre : Alignment (Base × ℕ) := [(some 
             score (pre ++ (some (A, 2), some (C, 2)) :: post) = -2 := by decide +kernel
 
 private def obs (s : Comparison) (i j matched total : ℕ) (orth : Bool := true) : SiteComparison :=
-  ⟨s, orth, i, j, matched, total⟩
+  ⟨s, orth, i, j, matched, total, 95, -18⟩
 
 private def scored (id pos : ℕ) (s : ℤ) (g : ℚ) : Hit ℕ ℕ :=
   ⟨0, id, pos, s, g, [obs .humanRat 100 110 9 10]⟩
@@ -90,6 +90,20 @@ private theorem raw_versus_retained :
     retained { h with counterparts := [obs .humanMouse 0 0 8 10, obs .humanRat 0 10 9 10] } = true ∧
     retained { h with counterparts := [] } = false ∧ retained { h with energy := -17 } = false := by
   decide +kernel
+
+-- Identical aligned positions and exactly 90% identity do not rescue a mouse site at either
+-- strict cutoff. Both inequalities must hold for the *same* counterpart, as for the reference.
+private theorem counterpart_thresholds :
+    let h := scored 1 40 95 (-18)
+    let mouse := obs .humanMouse 40 40 9 10
+    let lowScore := { mouse with counterpartScore := 90 }
+    let highEnergy := { mouse with counterpartEnergy := -17 }
+    candidateSite h.score h.energy = true ∧
+      retained { h with counterparts := [lowScore] } = false ∧
+      retained { h with counterparts := [highEnergy] } = false ∧
+      retained { h with counterparts := [lowScore, highEnergy] } = false ∧
+      retained { h with counterparts := [mouse] } = true ∧
+      retained { h with counterparts := [lowScore, mouse] } = true := by decide +kernel
 
 -- Use public sorting equations for kernel computation; the generic merge sort is opaque.
 private theorem sort_three {α : Type*} (le : α → α → Bool) (a b c : α) :

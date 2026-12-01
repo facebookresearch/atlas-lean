@@ -490,22 +490,28 @@ structure SiteComparison where
   identical : ℕ
   /-- Number of residues compared, the denominator of the sequence identity. -/
   compared : ℕ
+  /-- Complementarity score of the match in the counterpart genome. -/
+  counterpartScore : ℤ
+  /-- Formation energy of that same counterpart duplex, in kcal/mol. -/
+  counterpartEnergy : ℚ
   deriving DecidableEq, Repr
 
 /-- The raw site-score and formation-energy gates, before conservation. Energy is supplied in
 kcal/mol as an exact rational; both published inequalities are strict. -/
 def candidateSite (score : ℤ) (energy : ℚ) : Bool := decide (90 < score ∧ energy < -17)
 
-/-- An orthologous counterpart must be within ten aligned residues and meet the inclusive
+/-- Only a site that passes the candidate thresholds in the counterpart genome can witness
+conservation. It must be orthologous, within ten aligned residues, and meet the inclusive
 identity threshold: 90 percent for human–mouse or human–rat, 70 percent for zebrafish–fugu.
 Empty or inconsistent identity counts do not witness conservation. -/
 def conserved (v : SiteComparison) : Bool :=
   let pct := match v.species with
     | .humanMouse | .humanRat => 90
     | .zebrafishFugu => 70
-  v.orthologousUTRs && decide (v.referenceColumn ≤ v.counterpartColumn + 10 ∧
-    v.counterpartColumn ≤ v.referenceColumn + 10 ∧ 0 < v.compared ∧ v.identical ≤ v.compared ∧
-    pct * v.compared ≤ 100 * v.identical)
+  candidateSite v.counterpartScore v.counterpartEnergy && v.orthologousUTRs &&
+    decide (v.referenceColumn ≤ v.counterpartColumn + 10 ∧
+      v.counterpartColumn ≤ v.referenceColumn + 10 ∧ 0 < v.compared ∧ v.identical ≤ v.compared ∧
+      pct * v.compared ≤ 100 * v.identical)
 
 /-- One scored reference-transcript hit with its formation energy and counterpart observations.
 `position` is a nucleotide coordinate on `transcript`; unlike `referenceColumn`, it is local to
