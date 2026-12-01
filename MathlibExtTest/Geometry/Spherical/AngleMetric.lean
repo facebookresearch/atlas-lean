@@ -82,6 +82,15 @@ example : @Isometry S² S² (sphereAngleMetricSpace _).toPseudoEMetricSpace
     (fun x : S² ↦ (⟨-(x : EuclideanSpace ℝ (Fin 3)), by simp⟩ : S²)) :=
   (isometry_sphereAngleMetricSpace_iff _).2 fun x y ↦ by simp [angle_neg_neg]
 
+-- Self-maps of the sphere preserving angles are isometries of its chord metric: the antipodal map
+-- is an element of `S² ≃ᵢ S²`.
+example : S² ≃ᵢ S² where
+  toFun x := ⟨-(x : EuclideanSpace ℝ (Fin 3)), by simp⟩
+  invFun x := ⟨-(x : EuclideanSpace ℝ (Fin 3)), by simp⟩
+  left_inv x := Subtype.ext (neg_neg _)
+  right_inv x := Subtype.ext (neg_neg _)
+  isometry_toFun := isometry_iff_angle_eq.2 fun x y ↦ by simp [angle_neg_neg]
+
 -- In finite dimension an angle-preserving map comes from a linear isometric equivalence.
 example (f : S² → S²) (hf : ∀ x y : S², angle (f x : EuclideanSpace ℝ (Fin 3)) (f y) =
       angle (x : EuclideanSpace ℝ (Fin 3)) y) :
