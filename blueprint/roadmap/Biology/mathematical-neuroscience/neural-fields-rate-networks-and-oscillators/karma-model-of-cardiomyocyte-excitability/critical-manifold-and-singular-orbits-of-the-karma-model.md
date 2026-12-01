@@ -18,7 +18,7 @@ On the strip $0 \le E < 4$ it is normally hyperbolic except at the generic fold 
 - for $I_0 < I < I_1 = 4/9$ there is a unique equilibrium in the strip; if $I < I_2$ it is unstable and the system has a stable relaxation oscillation, and otherwise the equilibrium is globally stable on the strip although there are relaxation pulses;
 - for $I_1 < I < 4$ (where $I_1 > I_2$) the middle branch disappears, so that the critical manifold is attracting on the whole strip, and the unique equilibrium in the strip is globally stable on the strip.
 
-**Persistence (Theorem 7).** Let $E_-(I) = \bigl((4 + 3I) - \sqrt{(4+3I)^2 - 64I}\bigr)/4$ be the lower curve of non-hyperbolic equilibria of the layer problem (source Eq. (3.13), for $\delta = 0.25$). Whenever $E_-(I) \ne 1$, candidate orbits of the singular limit with $I > 0$, away from the bifurcation points $I_0$ and $I_2$, can be perturbed to solution curves of the full system with $\varepsilon > 0$.
+**Persistence (Theorem 7).** Let $E_-(I) = \bigl((4 + 3I) - \sqrt{(4+3I)^2 - 64I}\bigr)/4$ be the lower curve of non-hyperbolic equilibria of the layer problem (source Eq. (3.13), for $\delta = 0.25$). Whenever $E_-(I) \ne 1$, candidate orbits of the singular limit with $0 < I < 4$ in the strip, away from the bifurcation points $I_0$ and $I_2$, can be perturbed to solution curves of the full system with $\varepsilon > 0$.
 
 Unlike FitzHugh–Nagumo, whose cubic critical manifold has a single equilibrium at rest, the Karma model has a saddle and an unstable node on the repelling branch and a non-smooth slow flow at $E = 1$, which produces the heteroclinic connection and the different excitability thresholds.
 
