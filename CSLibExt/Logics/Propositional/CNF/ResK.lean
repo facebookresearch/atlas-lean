@@ -16,8 +16,11 @@ public import Mathlib.Data.Finset.Image
 Res(k) extends clausal resolution by allowing conjunctions of at most `k` literals as
 terms in each disjunctive line. We represent terms and lines as finite sets: exchange
 and contraction do not require proof steps. The width bound is on terms, not the number
-of disjuncts. The proof is a list, so a line may be cited more than once, and repeated
-lines still count separately toward its size.
+of disjuncts. Proof size counts lines in the `Step` presentation below, including repeated
+lines and the final empty line. In particular, weakening adds a singleton literal disjunct,
+not an arbitrary term of width at most `k`. Starting with the single earlier line `p`, it does
+not add `q ∧ r` in one step; AND-introduction for that term uses the earlier lines `p ∨ q`
+and `p ∨ r`. Equivalence of refutability does not identify size measures between presentations.
 
 ## References
 
