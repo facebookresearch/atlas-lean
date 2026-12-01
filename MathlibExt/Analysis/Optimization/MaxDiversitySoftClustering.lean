@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Module.Normalize
 public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
 import Mathlib.InformationTheory.KullbackLeibler.KLFun
