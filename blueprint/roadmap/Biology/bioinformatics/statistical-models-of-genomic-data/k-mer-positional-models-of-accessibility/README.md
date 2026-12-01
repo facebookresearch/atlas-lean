@@ -1,4 +1,4 @@
-# $k$-mer positional models of chromatin accessibility
+# $k$-mer positional models of accessibility
 
 Sequence-only models that predict chromatin accessibility from the positional effects of $k$-mers.
 
