@@ -16,6 +16,7 @@ Tree reconstruction from pairwise distances and its statistical behaviour: neigh
 - [Average internode distance species trees](average-internode-distance-species-trees/README.md)
 - [Spanning edge betweenness of minimum spanning trees](spanning-edge-betweenness-of-minimum-spanning-trees/README.md)
 - [Tree reconstruction guarantees and reconciliation](tree-reconstruction-guarantees-and-reconciliation/README.md)
+- [Hyperbolic embeddings of phylogenies](hyperbolic-embeddings-of-phylogenies/README.md)
 - [Alignment-free distance from k-mismatch common substrings](alignment-free-distance-from-k-mismatch-common-substrings/README.md)
 - [Sparse-distance phylogenies from typing data](sparse-distance-phylogenies-from-typing-data/README.md)
 - [Tree distances, consensus and supertrees](tree-distances-consensus-and-supertrees/README.md)

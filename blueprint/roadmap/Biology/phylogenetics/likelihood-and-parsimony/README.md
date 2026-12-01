@@ -12,6 +12,8 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Ornstein–Uhlenbeck trait evolution on trees](ornstein-uhlenbeck-trait-evolution-on-trees/README.md)
 
 - [Generalized pruning on subsplit DAGs](generalized-pruning-on-subsplit-dags/README.md)
+- [Branch lengths under irreversible mutation](branch-lengths-under-irreversible-mutation/README.md)
+- [History subpartition DAGs](history-subpartition-dags/README.md)
 - [Ancestral genome linearization](ancestral-genome-linearization/README.md)
 - [Direct optimization for tree alignment](direct-optimization-for-tree-alignment/README.md)
 - [Indels as missing data in maximum likelihood](indels-as-missing-data-in-maximum-likelihood/README.md)
