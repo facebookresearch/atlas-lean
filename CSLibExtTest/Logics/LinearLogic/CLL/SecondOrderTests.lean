@@ -162,24 +162,28 @@ theorem substAt_liftAt_pin {Atom : Type*} (c : ℕ) (A b : SOProposition Atom) :
     (b.liftAt c).substAt c A = b :=
   substAt_liftAt c A b
 
-/-- Pin: two lifts commute. -/
+/-- Pin: for `c ≤ d`, lifting at `d` and then at `c` equals lifting at `c` and then at
+`d + 1`. -/
 theorem liftAt_liftAt_of_le_pin {Atom : Type*} {c d : ℕ} (h : c ≤ d) (b : SOProposition Atom) :
     (b.liftAt d).liftAt c = (b.liftAt c).liftAt (d + 1) :=
   liftAt_liftAt_of_le h b
 
-/-- Pin: lifting below a substitution commutes with it. -/
+/-- Pin: for `c ≤ d`, substituting `A` at `d` and then lifting at `c` equals lifting the
+body at `c` and substituting `A.liftAt c` at `d + 1`. -/
 theorem liftAt_substAt_of_le_pin {Atom : Type*} {c d : ℕ} (h : c ≤ d)
     (b A : SOProposition Atom) :
     (b.substAt d A).liftAt c = (b.liftAt c).substAt (d + 1) (A.liftAt c) :=
   liftAt_substAt_of_le h b A
 
-/-- Pin: lifting at or above a substitution commutes with it. -/
+/-- Pin: for `d ≤ c`, lifting the body at `c + 1` and then substituting `A.liftAt c` at
+`d` equals substituting `A` at `d` and then lifting at `c`. -/
 theorem substAt_liftAt_of_le_pin {Atom : Type*} {c d : ℕ} (h : d ≤ c)
     (b A : SOProposition Atom) :
     (b.liftAt (c + 1)).substAt d (A.liftAt c) = (b.substAt d A).liftAt c :=
   substAt_liftAt_of_le h b A
 
-/-- Pin: two substitutions commute. -/
+/-- Pin: for `d ≤ c`, substituting `a` at `d` and then `A` at `c` equals substituting
+`A.liftAt d` at `c + 1`, then `a.substAt c A` at `d`. -/
 theorem substAt_substAt_of_le_pin {Atom : Type*} {c d : ℕ} (h : d ≤ c)
     (b a A : SOProposition Atom) :
     (b.substAt d a).substAt c A = (b.substAt (c + 1) (A.liftAt d)).substAt d (a.substAt c A) :=
