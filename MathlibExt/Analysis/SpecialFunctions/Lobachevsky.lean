@@ -444,7 +444,8 @@ private theorem sin_eq_of_log_eq {a b : ℝ} (ha : 0 < a) (ha' : a < π) (hb : 0
     (mem_Ioi.2 (by linarith : (0 : ℝ) < 2 * sin b)) h
   linarith
 
-/-- At an interior extremum of `angleSum` on the simplex, the three angles have equal sines. -/
+/-- At an interior global minimum or maximum of `angleSum` on the simplex (all three angles
+positive), the three angles have equal sines. -/
 private theorem critical_sin_eq {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hsum : a + b + c = π)
     (hext : (∀ q ∈ angleSimplex, angleSum q ≤ angleSum (a, b)) ∨
@@ -510,7 +511,8 @@ private theorem critical_sin_eq {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 
   exact ⟨sin_eq_of_log_eq ha (by linarith) hb (by linarith) (by linarith),
     sin_eq_of_log_eq hb (by linarith) hc (by linarith) (by linarith)⟩
 
-/-- An interior critical point of `angleSum` is the equilateral point. -/
+/-- An interior global minimum or maximum of `angleSum` on the simplex (all three angles positive)
+is the equilateral point. -/
 private theorem eq_regular_of_critical {r : ℝ × ℝ} (h1 : 0 < r.1) (h2 : 0 < r.2)
     (h3 : 0 < π - r.1 - r.2)
     (hext : (∀ q ∈ angleSimplex, angleSum q ≤ angleSum r) ∨
