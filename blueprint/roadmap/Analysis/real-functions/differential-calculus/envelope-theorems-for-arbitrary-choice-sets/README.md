@@ -4,7 +4,7 @@ Let $X$ be any set and $f : X \times [0,1] \to \mathbb{R}$, with value function 
 
 ## Idea
 
-The choice set serves only as an index set for the family of functions $f(x,\cdot)$, and the value function is their upper envelope. Comparing $V$ with the function $f(x^*,\cdot)$ that touches it at $t$ gives the envelope formula wherever $V$ is differentiable; a uniform integrable bound on the slopes makes $V$ absolutely continuous, so it is the integral of its derivative. In mechanism design the choice set is the menu a mechanism offers, $V$ is an agent's equilibrium utility, and the integral formula is the payoff-equivalence step behind revenue equivalence and the Myerson–Satterthwaite theorem, valid for choice rules that need not be piecewise smooth.
+The choice set serves only as an index set for the family of functions $f(x,\cdot)$, and the value function is their upper envelope. Comparing $V$ with the function $f(x^*,\cdot)$ that touches it at $t$ gives the envelope formula wherever $V$ is differentiable; a uniform integrable bound on the slopes makes $V$ absolutely continuous, so it is the integral of its derivative. Milgrom and Segal apply the integral formula in mechanism design, where the choice set is the menu a mechanism offers and $V$ is an agent's equilibrium utility, to derive payoff equivalence for choice rules that need not be piecewise smooth.
 
 ## Statements
 

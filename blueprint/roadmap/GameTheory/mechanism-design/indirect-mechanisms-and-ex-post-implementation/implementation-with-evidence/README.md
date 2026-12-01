@@ -4,7 +4,7 @@ When agents can submit evidence, possibly at a state-dependent cost, as well as 
 
 ## Idea
 
-Without evidence, a planner can implement an outcome only if it survives every change of state that reverses no agent's preferences around it. Evidence enlarges what agents can do: a state change must now preserve, for every agent, the ranking of the prescribed outcome-and-evidence pair against every alternative outcome combined with every evidence choice. Costly evidence can make every social choice function evidence-monotonic, for example when each agent has an arbitrarily small preference for honest state reports, while Maskin monotonicity fails.
+Without evidence, a planner can implement an outcome only if it survives every change of state that reverses no agent's preferences around it. Evidence enlarges what agents can do: a state change must now preserve, for every agent, the ranking of the prescribed outcome-and-evidence pair against every alternative outcome combined with every evidence choice.
 
 ## Statements
 
