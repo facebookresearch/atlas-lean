@@ -10,7 +10,7 @@ Quasi-Monte Carlo (QMC) rules estimate $\int_{[0,1]^d} f(x)\,dx$ by the equal-we
 
 - [Numerical quadrature](../numerical-quadrature/README.md): one-dimensional and product rules, which the curse of dimension makes ineffective for large $d$.
 - [Monte Carlo and importance sampling](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/monte-carlo-and-importance-sampling/README.md): the random-point counterpart, with an unbiased estimate and a probabilistic error.
-- [Monte Carlo estimation and variance reduction](../../../ComputerScience/randomized-algorithms/monte-carlo-estimation/README.md): stratification and Latin hypercube sampling, which also spread points evenly but keep each point uniformly distributed.
+- [Monte Carlo estimation and variance reduction](../../../ComputerScience/randomized-algorithms/monte-carlo-estimation/README.md): stratified sampling, which draws the points of each stratum from the conditional law on that stratum, and randomized Latin hypercube sampling, which places exactly one point in each of the $n$ equal intervals of every coordinate while keeping each point uniformly distributed on the cube.
 
 ## Sources
 
