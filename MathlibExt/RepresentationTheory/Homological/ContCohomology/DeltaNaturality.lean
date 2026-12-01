@@ -18,11 +18,12 @@ The connecting map `ContinuousCohomology.δ` of a short complex `0 → X₁ → 
 topological representations satisfying `TopRep.ContShortExact` is natural. For a morphism `F` of
 such short complexes over the same locally compact group, `F.τ₁` and `F.τ₃` induce maps commuting
 with the connecting maps (`ContinuousCohomology.δ_naturality`). More generally, for a continuous
-homomorphism `φ : H →ₜ* G` and maps `res φ Xᵢ ⟶ X'ᵢ` compatible with the two short complexes, the
-induced maps `Hⁿ(G, Xᵢ) → Hⁿ(H, X'ᵢ)` commute with the connecting maps
-(`ContinuousCohomology.δ_naturality_res`). Restriction along `φ` preserves
-`TopRep.ContShortExact`, so the connecting map sends the Tate–Shafarevich group of `X₃` into that
-of `X₁` (`ContinuousCohomology.δ_mem_tateShafarevich`).
+homomorphism `φ : H →ₜ* G` of locally compact groups and maps `res φ Xᵢ ⟶ X'ᵢ` compatible with
+the two short complexes, the induced maps `Hⁿ(G, Xᵢ) → Hⁿ(H, X'ᵢ)` commute with the connecting
+maps (`ContinuousCohomology.δ_naturality_res`). Restriction along `φ` preserves
+`TopRep.ContShortExact`, so, when the absolute Galois groups involved are locally compact, the
+connecting map sends the Tate–Shafarevich group of `X₃` into that of `X₁`
+(`ContinuousCohomology.δ_mem_tateShafarevich`).
 
 Both naturality statements come from `HomologicalComplex.HomologySequence.δ_naturality` for the
 induced morphism of short exact sequences of forgotten cochain complexes.
@@ -103,8 +104,9 @@ private lemma cochains_δ_naturality_res
       ((congrArg (cochainsMap φ) comm₂₃).trans (id_comp_cochainsMap φ S.g τ₃).symm))).trans
         (Fm.map_comp _ _))
 
--- Naturality of `δ` along a continuous homomorphism `φ : H →ₜ* G`. The morphism of short
--- complexes is given by its three components `res φ Xᵢ ⟶ X'ᵢ` and its two commutation squares.
+-- Naturality of `δ` along a continuous homomorphism `φ : H →ₜ* G` of locally compact groups. The
+-- morphism of short complexes is given by its three components `res φ Xᵢ ⟶ X'ᵢ` and its two
+-- commutation squares.
 theorem δ_naturality_res
     (comm₁₂ : τ₁ ≫ S'.f = (resFunctor (φ : H →* G)).map S.f ≫ τ₂)
     (comm₂₃ : τ₂ ≫ S'.g = (resFunctor (φ : H →* G)).map S.g ≫ τ₃) (i j : ℕ) (hij : i + 1 = j) :
@@ -164,7 +166,8 @@ private lemma contShortExact_resShortComplex (φ : H →ₜ* G) {S : ShortComple
   exists_section := hS.exists_section
   continuous_smul := hS.continuous_smul.comp ((map_continuous φ).prodMap continuous_id)
 
--- The connecting map sends the Tate–Shafarevich group of `X₃` into that of `X₁`.
+-- When the absolute Galois groups of `K` and of every `f w` are locally compact, the connecting
+-- map sends the Tate–Shafarevich group of `X₃` into that of `X₁`.
 theorem δ_mem_tateShafarevich {K : Type v} {V : Type*} [Field K] (f : V → Type v)
     [∀ w, Field (f w)] [∀ w, Algebra K (f w)] [LocallyCompactSpace (Field.absoluteGaloisGroup K)]
     [∀ w, LocallyCompactSpace (Field.absoluteGaloisGroup (f w))]

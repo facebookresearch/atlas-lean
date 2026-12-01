@@ -12,12 +12,14 @@ import MathlibExt.RepresentationTheory.Homological.ContCohomology.DeltaNaturalit
 /-!
 # Naturality of the connecting map of continuous cohomology
 
-The same-group naturality is the restriction form along the identity homomorphism; it applies to
-the endomorphisms of a `TopRep.ContShortExact` short complex (the identity followed by the zero
-map to the zero representation, over the trivial representation on `k`) for compact groups; it
-also applies to the endomorphisms of the split `k ⟶ k × k ⟶ k` (first inclusion, second
-projection), whose end terms are both nonzero for nontrivial `k`, for compact groups; and
-the restriction form and the Tate–Shafarevich statement apply in general.
+The same-group naturality is the restriction form along the identity homomorphism, for locally
+compact groups; it applies to the endomorphisms of a `TopRep.ContShortExact` short complex (the
+identity followed by the zero map to the zero representation, over the trivial representation on
+`k`) for compact groups; it also applies to the endomorphisms of the split `k ⟶ k × k ⟶ k` (first
+inclusion, second projection), whose end terms are both nonzero for nontrivial `k`, for compact
+groups; the restriction form applies along a continuous homomorphism of compact groups; and the
+Tate–Shafarevich statement applies to any family of field extensions whose absolute Galois groups,
+like that of the base field, are locally compact.
 -/
 
 namespace MathlibExtTest.DeltaNaturality
@@ -76,7 +78,8 @@ example [CompactSpace G] (F : (splitSES : ShortComplex (TopRep k G)) ⟶ splitSE
         δ splitSES_contShortExact i (i + 1) rfl :=
   δ_naturality _ _ F i (i + 1) rfl
 
--- The same-group naturality is the restriction form along the identity homomorphism.
+-- The same-group naturality is the restriction form along the identity homomorphism, for locally
+-- compact `G`.
 example [LocallyCompactSpace G] {S₁ S₂ : ShortComplex (TopRep k G)} (h₁ : ContShortExact S₁)
     (h₂ : ContShortExact S₂) (F : S₁ ⟶ S₂) (i j : ℕ) (hij : i + 1 = j) :
     δ h₁ i j hij ≫ (forget₂ (TopModuleCat k) (ModuleCat k)).map (map (.id G) F.τ₁ j) =
@@ -102,7 +105,8 @@ example {H : Type} [Group H] [TopologicalSpace H] [IsTopologicalGroup H] [Compac
       (forget₂ (TopModuleCat k) (ModuleCat k)).map (map φ τ₃ i) ≫ δ hS' i (i + 1) rfl :=
   δ_naturality_res φ hS hS' τ₁ τ₂ τ₃ comm₁₂ comm₂₃ i (i + 1) rfl
 
--- The connecting map preserves Tate–Shafarevich groups, for any family of field extensions.
+-- The connecting map preserves Tate–Shafarevich groups, for any family of field extensions, when
+-- the absolute Galois groups of the base field and of every extension are locally compact.
 example {K V : Type} [Field K] (f : V → Type) [∀ w, Field (f w)] [∀ w, Algebra K (f w)]
     [LocallyCompactSpace (Field.absoluteGaloisGroup K)]
     [∀ w, LocallyCompactSpace (Field.absoluteGaloisGroup (f w))]
