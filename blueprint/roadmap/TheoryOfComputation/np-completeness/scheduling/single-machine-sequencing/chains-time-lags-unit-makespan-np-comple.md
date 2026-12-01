@@ -2,6 +2,22 @@
 
 The decision problem SINGLE-MACHINE UNIT JOBS WITH CHAINS AND TIME LAGS, MAKESPAN belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP](part-01/chains-time-lags-unit-makespan-mem-np.md), and [SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times](part-01/sat-dec-poly-many-one-red-chains-time-la.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [SINGLE-MACHINE UNIT JOBS WITH CHAINS AND TIME LAGS, MAKESPAN as a decision problem](chains-time-lags-unit-makespan-dec.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP](part-01/chains-time-lags-unit-makespan-mem-np.md)
+- [SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times](part-01/sat-dec-poly-many-one-red-chains-time-la.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - W. Yu, H. Hoogeveen and J. K. Lenstra, "Minimizing makespan in a two-machine flow shop with delays and unit-time operations is NP-hard", Journal of Scheduling 7 (2004), 333-348, doi:10.1023/B:JOSH.0000036858.59787.c2, Theorem 24.
