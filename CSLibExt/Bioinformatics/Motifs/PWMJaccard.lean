@@ -145,7 +145,9 @@ def Models (_B : Background) := Model
 /-- Optimize over all relative integer shifts and both strand orientations. -/
 def distance (B : Background) (M N : Model) : ℝ := orbitDist (alignment B) (M.event B) (N.event B)
 
-/-- A minimizing alignment exists; the infimum does not merely approach zero at infinity. -/
+/-- For a nonempty threshold model pair under a full-support, strand-symmetric i.i.d. law,
+the infimum of the fixed-alignment distances over all integer shifts and both orientations
+is attained. -/
 theorem distance_attained (B : Background) (M N : Model) :
     ∃ g, dist (M.event B) (alignment B g (N.event B)) = distance B M N :=
   orbitDist_attained _ (finite_distances B M N)
