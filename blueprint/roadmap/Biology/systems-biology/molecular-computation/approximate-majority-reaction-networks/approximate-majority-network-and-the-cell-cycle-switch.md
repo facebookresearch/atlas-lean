@@ -23,7 +23,7 @@ on the simplex $x + y + b = N$ has stable equilibria $(N, 0, 0)$ and $(0, N, 0)$
 ## Depends on
 
 - [Chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md)
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 
