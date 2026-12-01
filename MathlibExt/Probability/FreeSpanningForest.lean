@@ -30,8 +30,9 @@ An unordered edge has a unique strictly increasing endpoint pair. Finite
 exhaustions keep track of the edge sets as well as the vertex sets: their
 members need not be induced subgraphs. The finite probabilities count uniform
 spanning trees satisfying both the inclusion and exclusion constraints of a
-cylinder. `HasCylinderLaw` states the limiting identities for a proposed law;
-it does not assert that the limits or a factor rule exist.
+cylinder. `HasCylinderLaw` requires a connected exhaustion and states the limiting
+identities for a proposed law along every such exhaustion. It does not assert that
+a factor rule or a law exists.
 
 The model follows the definitions in `FreeUniformSpanningForest.lean`, lines
 12–139, from the OpenAI math benchmark (commit
@@ -206,12 +207,13 @@ theorem IsVertexLabelIID.measure_univ {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {U : ℕ → Ω → ℝ} (h : IsVertexLabelIID μ U) : μ Set.univ = 1 := by
   simpa using h.2 ∅ (fun _ => Set.univ) (by simp)
 
-/-- A coordinatewise measurable edge configuration has the free forest cylinder law when
-all finite inclusion/exclusion probabilities converge to its cylinder masses, along every
-connected exhaustion. -/
+/-- A coordinatewise measurable edge configuration has the free forest cylinder law when a
+connected exhaustion exists and the finite inclusion/exclusion probabilities converge to its
+cylinder masses along every connected exhaustion. -/
 def HasCylinderLaw {Ω : Type*} [MeasurableSpace Ω] (G : GraphCode) (μ : Measure Ω)
     (X : Ω → Configuration) : Prop :=
-  (∀ e, Measurable (fun ω => X ω e)) ∧
+  (∃ H : ℕ → FiniteSubgraph, IsConnectedExhaustion G H) ∧
+    (∀ e, Measurable (fun ω => X ω e)) ∧
     ∀ H : ℕ → FiniteSubgraph, IsConnectedExhaustion G H → ∀ required forbidden : Finset EdgeCode,
       Filter.Tendsto (fun n => cylinderProbability (H n) required forbidden) Filter.atTop
         (𝓝 (μ (X ⁻¹' Cylinder required forbidden)))
