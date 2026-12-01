@@ -60,8 +60,9 @@ noncomputable def graphCost {S : Finset V} (G : SimpleGraph S) : ℝ≥0 := by
 def completeEdgeWeight (S : Finset V) (e : (⊤ : SimpleGraph S).edgeSet) : ℝ :=
   d.edgeCost (e.val.map Subtype.val)
 
-/-- A minimum spanning tree of the complete graph on `S` minimizes `graphCost` among trees
-on exactly `S`. This relates the nonnegative cost sum to the library's real-weight MST. -/
+/-- A graph on `S` is a minimum spanning tree of the complete graph on `S` with the weights
+`completeEdgeWeight` if and only if it is a tree whose `graphCost` is at most that of every tree
+on `S`. -/
 theorem isMinimumSpanningTree_iff_graphCost {S : Finset V} {T : SimpleGraph S} :
     IsMinimumSpanningTree (d.completeEdgeWeight S) T ↔
       T.IsTree ∧ ∀ U : SimpleGraph S, U.IsTree → d.graphCost T ≤ d.graphCost U := by
