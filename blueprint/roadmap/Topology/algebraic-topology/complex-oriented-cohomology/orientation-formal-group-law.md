@@ -6,9 +6,11 @@ $$
 c_1^E(L_1\otimes L_2)=F_E\big(c_1^E(L_1),c_1^E(L_2)\big).
 $$
 
-The projective bundle theorem on $\mathbb{CP}^m\times\mathbb{CP}^n$
-identifies its cohomology with the coefficient algebra on two variables
-truncated at $X^{m+1}$ and $Y^{n+1}$. Along the diagonal $m=n$ the
+The finite projective-space calculation and the projective bundle theorem
+for a trivial bundle identify $E^*(\mathbb{CP}^m\times\mathbb{CP}^n)$
+with the coefficient algebra on two variables truncated at $X^{m+1}$
+and $Y^{n+1}$. Both relations pull back from the corresponding finite
+projective space. Along the diagonal $m=n$ the
 restriction maps are surjective in every degree. The Milnor exact
 sequence identifies the cohomology of the union with the inverse limit
 of these algebras, giving the degreewise completed power-series ring
@@ -18,10 +20,12 @@ used above. The axioms follow from tensor product of lines. With a degree-two or
 
 - [Formal group laws](formal-group-law.md)
 - [Complex orientation](complex-orientation.md)
-- [Projective bundle theorem](projective-bundle-theorem.md)
+- [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 
 ## Proof depends on
 
+- [Finite projective space in a complex oriented theory](complex-oriented-projective-space.md)
+- [Projective bundle theorem](projective-bundle-theorem.md)
 - [Milnor exact sequence for a CW union](../stable-homotopy-theory/milnor-exact-sequence.md)
 
 ## Sources

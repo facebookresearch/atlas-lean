@@ -13,6 +13,7 @@ The convention here is that height zero is rational, so $K(0)=E(0)=H\mathbb Q$. 
 
 - [Height strata in p-typical coordinates](height-strata.md)
 - [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
+- [Brown–Peterson cooperations](bp-cooperations.md)
 - [Johnson–Wilson theory](johnson-wilson-theory.md)
 - [Morava K-theory](morava-k-theory.md)
 - [Morava E-theory](morava-e-theory.md)
@@ -20,7 +21,9 @@ The convention here is that height zero is rational, so $K(0)=E(0)=H\mathbb Q$. 
 - [The nilpotence theorem](nilpotence-theorem.md)
 - [The thick subcategory theorem](thick-subcategory-theorem.md)
 - [The periodicity theorem](periodicity-theorem.md)
+- [Bousfield class of Johnson–Wilson theory](johnson-wilson-bousfield-class.md)
 - [Chromatic localization](chromatic-localization.md)
+- [Chromatic fracture square](chromatic-fracture-square.md)
 - [The chromatic convergence theorem](chromatic-convergence.md)
 - [The Adams–Novikov spectral sequence](adams-novikov-spectral-sequence.md)
 - [Examples: the Moore spectrum and elliptic height](chromatic-examples.md)

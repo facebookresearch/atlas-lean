@@ -10,8 +10,11 @@ A complex orientation gives a multiplicative cohomology theory a first Chern cla
 
 ## Bundle geometry
 
+- [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Complex orientation](complex-orientation.md)
+- [Finite projective space in a complex oriented theory](complex-oriented-projective-space.md)
 - [Projective bundle theorem](projective-bundle-theorem.md)
+- [Thom space of a complex vector bundle](thom-space.md)
 - [Thom isomorphism for complex bundles](thom-isomorphism.md)
 - [Chern classes in a complex oriented theory](chern-classes.md)
 
@@ -26,6 +29,7 @@ A complex orientation gives a multiplicative cohomology theory a first Chern cla
 ## Complex cobordism
 
 - [Complex cobordism](complex-cobordism.md)
+- [Pontryagin–Thom identification of complex bordism](pontryagin-thom.md)
 - [Chern numbers and the Newton number](characteristic-numbers.md)
 - [Lazard ring](lazard-ring.md)
 - [Quillen's theorem on complex cobordism](quillen-theorem.md)
