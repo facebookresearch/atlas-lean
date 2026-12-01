@@ -71,9 +71,12 @@ theorem hasFDerivAt_eval (p : MvPolynomial σ 𝕜) (x : σ → 𝕜) :
       simp [Pi.single_apply, apply_ite, mul_add, Finset.sum_add_distrib,
         Finset.mul_sum, mul_left_comm, mul_comm]
 
-/-- The formal gradient of a polynomial in finitely many variables gives its
-analytic derivative along a curve with a supplied within-set velocity. The
-parameter set is arbitrary; no unique-differentiability assumption is needed. -/
+/-- **Chain rule for polynomial evaluation along a curve.** Let $p$ be a polynomial in finitely
+many variables over a nontrivially normed field. If the curve $u$ has derivative $v$ within $s$
+at $t$, then $r \mapsto p(u(r))$ has derivative
+$\sum_i (\partial p/\partial X_i)(u(t))\,v_i$ within the same $s$ at $t$, where
+$\partial p/\partial X_i$ is the formal partial derivative. The parameter set $s$ is arbitrary;
+no unique-differentiability assumption is needed. -/
 theorem hasDerivWithinAt_eval (p : MvPolynomial σ 𝕜) {u : 𝕜 → σ → 𝕜}
     {v : σ → 𝕜} {s : Set 𝕜} {t : 𝕜} (hu : HasDerivWithinAt u v s t) :
     HasDerivWithinAt (fun r => eval (u r) p)
@@ -82,10 +85,12 @@ theorem hasDerivWithinAt_eval (p : MvPolynomial σ 𝕜) {u : 𝕜 → σ → �
   simp
 
 omit [Fintype σ] in
-/-- Along a curve whose supplied within-set velocity is the evaluation of a
-polynomial field `F`, the analytic derivative of evaluating `p` is evaluation
-of `mkDerivation 𝕜 F p`. Variables are finite, the coefficient/parameter field
-is nontrivially normed, and the time set is arbitrary, including singletons. -/
+/-- **Polynomial evaluation along a polynomial vector field.** Let $p$ be a polynomial in finitely
+many variables over a nontrivially normed field $\mathbb{K}$, and $F$ a family of polynomials
+indexed by the variables. If the curve $u$ has derivative $v$ within $s$ at $t$ with velocity
+$v_i = F_i(u(t))$, then $r \mapsto p(u(r))$ has derivative within the same $s$ at $t$ equal to the
+value at $u(t)$ of `mkDerivation 𝕜 F p`, the polynomial
+$\sum_i F_i\,\partial p/\partial X_i$. The time set $s$ is arbitrary, including singletons. -/
 theorem hasDerivWithinAt_eval_mkDerivation [Finite σ] (p : MvPolynomial σ 𝕜)
     (F : σ → MvPolynomial σ 𝕜) {u : 𝕜 → σ → 𝕜} {s : Set 𝕜} {t : 𝕜}
     (hu : HasDerivWithinAt u (fun i => eval (u t) (F i)) s t) :
