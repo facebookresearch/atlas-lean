@@ -1,0 +1,3 @@
+# Pwm Primitive ramp
+
+Let $s$ be the [left-endpoint-sampled PWM signal](interval-integrable-pwm-signal.md) with carrier length $\varepsilon$ and duty $d$, and let $q(t) = \int_0^t (s(u) - d(u))\, du$. Take $\varepsilon = 1$, $T = 2$ and the varying Lipschitz duty $d(u) = u / 2$ (Lipschitz constant $L_d = 1/2$). On the first cycle the duty sampled at $u = 0$ is $0$, so $s$ contributes $0$; on the second it is $d(1) = 1/2$, so $s$ has integral $1/2$. The averaged duty has integral $1$ over the two cycles, so $q(2) = 1/2 - 1 = -1/2$: each cycle contributes $-L_d \varepsilon^2/2 = -1/4$, within the headline bound $3/2$. The sign depends on the left-endpoint sampling.
