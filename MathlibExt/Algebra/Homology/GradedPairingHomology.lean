@@ -16,10 +16,11 @@ public import MathlibExt.Algebra.Homology.TensorHomologyDesc
 /-!
 # Homology pairings induced by signed cochain pairings
 
-In a monoidal preadditive category, a Koszul-signed pairing sends either incoming boundary to a
-boundary in the target. At degree zero the incoming map is zero. Under the specified
-tensor-cokernel preservation and relation-coproduct hypotheses, the cycle pairing descends
-to `Hᵖ(K₁) ⊗ H^q(K₂) → H^{p+q}(K₃)`, naturally in all three complexes.
+In a monoidal preadditive category, a Koszul-signed pairing sends an incoming boundary of either
+factor, paired with a cycle of the other factor, to a boundary in the target. At degree zero the
+incoming map is zero. Under the specified tensor-cokernel preservation and relation-coproduct
+hypotheses, the cycle pairing descends to `Hᵖ(K₁) ⊗ H^q(K₂) → H^{p+q}(K₃)`, naturally in all
+three complexes.
 -/
 
 @[expose] public section

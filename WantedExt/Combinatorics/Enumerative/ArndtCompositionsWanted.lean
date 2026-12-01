@@ -43,6 +43,7 @@ public import MathlibExt.Combinatorics.Enumerative.ArndtCompositions
 public import MathlibExt.Combinatorics.Enumerative.ArndtRestrictedPairs
 public import MathlibExt.Combinatorics.Enumerative.ArndtSmallPartCounts
 public import MathlibExt.Combinatorics.Enumerative.ColoredArndt
+public import MathlibExt.Combinatorics.Enumerative.ColoredArndtTotal
 public import MathlibExt.Combinatorics.Enumerative.NarayanaSequence
 public import MathlibExt.NumberTheory.PadovanSequence
 
@@ -378,24 +379,6 @@ public theorem_wanted palindromicArndtGF_eq :
             MvPowerSeries.X 0 ^ 3 * MvPowerSeries.X 2] downUpEvenGF
 
 /-! ### Colored Arndt compositions (Section 4) -/
-
-/-- **Generating function for the total number of colored Arndt compositions.** For $n \ge 0$ let
-$c(n, k)$ be the number of colored Arndt compositions of $n$ with $k$ parts, and let
-$c(n) = \sum_{k=0}^{n} c(n, k)$ be the total number of colored Arndt compositions of $n$ (so
-$c(0) = 1$, counting the empty composition). Then, in the ring $\mathbb{Z}[[x]]$ of formal power
-series,
-$$\Big(\sum_{n \ge 0} c(n) x^n\Big) (1 - x - 3x^2 + x^3 + 2x^4 - 4x^5 - x^6 + x^7) =
-(1 - x)^2 (1 + x)^3 (1 - x + x^2).$$
-
-Source: Mohammed L. Nadji, Moussa Ahmia, Daniel F. Checa, and José L. Ramírez, *Arndt
-Compositions with Restricted Parts, Palindromes, and Colored Variants*, Journal of Integer
-Sequences 28 (2025), Article 25.3.6, Corollary 18 (`jis-2025-25.3.6-cor-18`). -/
-public theorem_wanted coloredArndt_total_mul :
-    (PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1), (coloredArndtCount n k : ℤ)) *
-        (1 - PowerSeries.X - 3 * PowerSeries.X ^ 2 + PowerSeries.X ^ 3 + 2 * PowerSeries.X ^ 4 -
-          4 * PowerSeries.X ^ 5 - PowerSeries.X ^ 6 + PowerSeries.X ^ 7) =
-      (1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X) ^ 3 *
-        (1 - PowerSeries.X + PowerSeries.X ^ 2)
 
 /-- **Generating function of colored Arndt compositions with $k$ parts.** For every $k \ge 0$,
 let $C_k(x) = \sum_{n \ge 0} c(n, k)\, x^n$ in $\mathbb{Z}[[x]]$, where $c(n, k)$ is the number of
