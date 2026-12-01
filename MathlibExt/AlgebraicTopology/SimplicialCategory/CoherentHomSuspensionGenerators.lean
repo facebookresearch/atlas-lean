@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FreeUniversalProperty
 import MathlibExt.AlgebraicTopology.SimplicialCategory.StrictCategory
 
 /-!
-# Two-object suspension generators of a simplicial set
+# The quiver underlying a two-object suspension
 
-The left and right labels are distinct. The supplied simplicial
-set is the sole generating Hom from left to right; every other generating
-Hom is empty. Its free enriched category retains these labels and
-every generating cell, without an enriched-model hypothesis.
+The suspension quiver has distinct objects left and right, with K as its sole generating Hom and
+empty generating Homs elsewhere. Its free enriched category has no generating arrow from right
+or to left. Every forward path consists of a single generator, and every path to left starts at
+left.
 -/
 
 noncomputable section
@@ -27,45 +27,41 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.HomSuspensionGenerators
 open SimplicialEnrichment SimplicialQuiver
 
-/-- The two suspension object labels at the same Hom universe. -/
+/-- The lifted two-element type of suspension object labels. -/
 abbrev Objects := ULift.{u} (Fin 2)
 
-/-- The source label of the simplicial suspension. -/
+/-- The left object of the suspension quiver. -/
 def left : Objects.{u} := ULift.up 0
 
-/-- The target label of the simplicial suspension. -/
+/-- The right object of the suspension quiver. -/
 def right : Objects.{u} := ULift.up 1
 
-/-- The two supplied suspension labels are distinct. -/
+/-- The two suspension object labels are distinct. -/
 theorem left_ne_right : left.{u} ≠ right := by
   intro h
   exact (by decide : (0 : Fin 2) ≠ 1) (congrArg ULift.down h)
 
-/-- The empty generating simplicial set, with no cell in any scalar degree. -/
+/-- The empty simplicial set. -/
 abbrev empty : SSet.{u} := (Functor.const SimplexCategoryᵒᵖ).obj PEmpty.{u + 1}
 
-/-- The scalar-generating quiver, with the supplied simplicial set only in the
-left-to-right Hom. -/
+/-- The simplicial quiver with K from left to right and empty Homs at every other pair. -/
 def quiver (K : SSet.{u}) : SimplicialQuiver.Data Objects.{u} where
   Hom a b := if a = left ∧ b = right then K else empty.{u}
 
-/-- The supplied simplicial set is exactly the forward generating Hom. -/
+/-- The generating forward Hom of the suspension quiver is K. -/
 theorem quiver_forward (K : SSet.{u}) : (quiver K).Hom left right = K := by
   simp only [quiver, and_self, ite_true]
 
-/-- If `(a, b)` differs from `(left, right)`, the generating Hom from `a` to `b` is the empty
-simplicial set. -/
+/-- If (a, b) is not (left, right), its generating Hom is empty. -/
 theorem quiver_other (K : SSet.{u}) (a b : Objects.{u}) (h : ¬(a = left ∧ b = right)) :
     (quiver K).Hom a b = empty.{u} := by
   simp only [quiver, ite_eq_right h]
 
-/-- The free enriched suspension carrier, preserving both object labels and
-
- generating paths. -/
+/-- The free simplicially enriched category on the suspension quiver of K. -/
 def carrier (K : SSet.{u}) : Carrier.{u} :=
   SimplicialQuiver.free (quiver K)
 
-/-- Every generating cell retains the supplied source and target labels. -/
+/-- Every generating simplex has source left and target right. -/
 theorem generator_endpoints (K : SSet.{u}) {n : SimplexCategoryᵒᵖ} {a b : Objects.{u}}
     (x : ((quiver K).Hom a b).obj n) : a = left ∧ b = right := by
   classical
@@ -77,17 +73,17 @@ theorem generator_endpoints (K : SSet.{u}) {n : SimplexCategoryᵒᵖ} {a b : Ob
     infer_instance
   exact hEmpty.false x
 
-/-- No supplied generator leaves the right label. -/
+/-- There is no generating simplex with source right. -/
 theorem no_generator_from_right (K : SSet.{u}) {n : SimplexCategoryᵒᵖ} {b : Objects.{u}}
     (x : ((quiver K).Hom right b).obj n) : False :=
   left_ne_right (generator_endpoints K x).1.symm
 
-/-- No supplied generator enters the left label. -/
+/-- There is no generating simplex with target left. -/
 theorem no_generator_to_left (K : SSet.{u}) {n : SimplexCategoryᵒᵖ} {a : Objects.{u}}
     (x : ((quiver K).Hom a left).obj n) : False :=
   left_ne_right (generator_endpoints K x).2
 
-/-- A free path ending at `left` must also start at `left`. -/
+/-- A path with target left has source left. -/
 theorem path_to_left (K : SSet.{u}) {n : SimplexCategoryᵒᵖ} {a : Objects.{u}}
     (p : SimplicialQuiver.Path (quiver K) n a left) : a = left := by
   let _ : Quiver Objects.{u} := SimplicialQuiver.quiverAt (quiver K) n
@@ -95,7 +91,7 @@ theorem path_to_left (K : SSet.{u}) {n : SimplexCategoryᵒᵖ} {a : Objects.{u}
   | nil => rfl
   | cons p x => exact False.elim (no_generator_to_left K x)
 
-/-- A free path on the left label is the empty path. -/
+/-- Every path from left to left is the empty identity path. -/
 theorem path_left_left (K : SSet.{u}) {n : SimplexCategoryᵒᵖ}
     (p : SimplicialQuiver.Path (quiver K) n left left) : p = @Quiver.Path.nil Objects.{u}
       (SimplicialQuiver.quiverAt (quiver K) n) left := by
@@ -104,7 +100,7 @@ theorem path_left_left (K : SSet.{u}) {n : SimplexCategoryᵒᵖ}
   | nil => rfl
   | cons p x => exact False.elim (no_generator_to_left K x)
 
-/-- Every forward free path is precisely one supplied generating cell. -/
+/-- Every path from left to right consists of a single generating simplex of K. -/
 theorem path_forward (K : SSet.{u}) {n : SimplexCategoryᵒᵖ}
     (p : SimplicialQuiver.Path (quiver K) n left right) :
     ∃ x : ((quiver K).Hom left right).obj n, p = @Quiver.Hom.toPath Objects.{u}

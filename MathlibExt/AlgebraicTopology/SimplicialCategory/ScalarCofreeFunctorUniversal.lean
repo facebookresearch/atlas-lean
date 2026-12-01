@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarCofreeEnrichment
 
 /-!
-# The cofree scalar-functor universal property
+# Universal property of cofree enrichment
 
-A functor from the same canonical scalar category extends to all
-enriched coefficients by every full ordinal operator. Reading
-the identity operator recovers both functors.
-source and target object universes remain independent.
+For a simplicially enriched category `C`, ordinary category `E` and simplex degree `q`, enriched
+functors from `C` to the cofree enrichment of `E` correspond bijectively to ordinary functors from
+`ScalarObject C q` to `E`. Extension uses each simplex operator to degree `q`; restriction evaluates
+the resulting family at the identity operator. These operations are inverse.
 -/
 
 noncomputable section
@@ -27,7 +27,9 @@ namespace SSet.ScalarCofree
 variable (q : SimplexCategoryᵒᵖ) {C : Type v} [EnrichedCategory SSet.{u} C]
   (E : Type w) [Category.{u} E]
 
-/-- The same scalar functor supplies every full coefficient at all operators. -/
+/-- For a simplicially enriched category `C`, ordinary category `E`, degree `q` and functor `F :
+ScalarObject C q ⥤ E`, its enriched extension to the cofree enrichment of `E`, with degree-`n`
+Hom action `h ↦ (θ ↦ F.map ((x ⟶[SSet] y).map θ h))`. -/
 def ofFunctor (F : ScalarObject C q ⥤ E) :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
     EnrichedFunctor SSet.{u} C E := by
@@ -67,15 +69,17 @@ def ofFunctor (F : ScalarObject C q ⥤ E) :
           (Z := (⟨z⟩ : ScalarObject C q)) ((x ⟶[SSet.{u}] y).map θ h.1) ((y
             ⟶[SSet.{u}] z).map θ h.2)) }
 
-/-- Read the same scalar functor through the complete cofree
-Identity-operator evaluation. -/
+/-- For a simplicially enriched category `C`, ordinary category `E` and degree `q`, send an
+enriched functor to the cofree enrichment of `E` to its degree-`q` ordinary functor followed
+by evaluation at `𝟙 q`. -/
 def toFunctor :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
     EnrichedFunctor SSet.{u} C E → (ScalarObject C q ⥤ E) := by
   let _ : EnrichedCategory SSet.{u} E := enrichment q E
   exact fun G => scalarFunctor G q ⋙ evaluation q E
 
-/-- Reading the full extension recovers the same scalar functor. -/
+/-- For an ordinary functor `F : ScalarObject C q ⥤ E`, evaluating its cofree enriched extension
+returns `F`. -/
 theorem toFunctor_ofFunctor (F : ScalarObject C q ⥤ E) :
     toFunctor q E (ofFunctor q E F) = F := by
   apply Functor.hext (F := toFunctor q E (ofFunctor q E F)) (G := F) (fun _ => rfl)
@@ -83,8 +87,8 @@ theorem toFunctor_ofFunctor (F : ScalarObject C q ⥤ E) :
   exact heq_of_eq (congrArg (fun a : x ⟶ y => F.map a)
     (Functor.map_id_apply (x.obj ⟶[SSet.{u}] y.obj) q h))
 
-/-- Extending and reading every coefficient recovers the same
-enriched functor. -/
+/-- For any enriched functor `G` from `C` to the cofree enrichment of `E` at `q`, extending its
+degree-`q` evaluation returns `G`. -/
 theorem ofFunctor_toFunctor :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
     ∀ G : EnrichedFunctor SSet.{u} C E, ofFunctor q E (toFunctor q E G) = G := by
@@ -102,8 +106,9 @@ theorem ofFunctor_toFunctor :
     (NatTrans.naturality_apply (G.map x y) θ h)
   exact hn.trans (congrArg ((G.map x y).app n h) (Category.comp_id θ))
 
-/-- Enriched functors from `C` to the cofree enrichment of `E` at `q` correspond bijectively to
-ordinary functors `ScalarObject C q ⥤ E`. -/
+/-- For a simplicially enriched category `C`, ordinary category `E` and degree `q`, enriched
+functors from `C` to the cofree enrichment of `E` correspond bijectively to ordinary functors
+`ScalarObject C q ⥤ E`. -/
 def homEquiv :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
     EnrichedFunctor SSet.{u} C E ≃ (ScalarObject C q ⥤ E) := by

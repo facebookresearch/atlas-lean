@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomSuspensionGenerators
 
 /-!
-# Forward Hom of the simplicial suspension
+# The forward Hom of a free two-object suspension
 
-The sole generating simplicial set identifies with the
-forward Hom of its free enriched suspension. Both inverse maps
-retain every scalar cell and the same two object
-labels.
+For any simplicial set K, the free enriched suspension on the quiver with only K : left → right
+has forward Hom isomorphic to K. A forward path has exactly one generating arrow, so the
+generator and its inverse agree in every simplicial degree.
 -/
 
 noncomputable section
@@ -26,12 +25,11 @@ namespace CategoryTheory.CoherentRealization.HomSuspensionForward
 open SimplicialQuiver HomSuspensionGenerators
 variable (K : SSet.{u})
 
-/-- The generating map into the forward Hom of the free suspension. -/
+/-- Include K as the generating forward Hom in its free enriched suspension. -/
 def generator : K ⟶ freeHom (quiver K) left right :=
   eqToHom (quiver_forward K).symm ≫ SimplicialQuiver.generator (quiver K) left right
 
-/-- The supplied generating simplicial set is exactly the forward
-free Hom. -/
+/-- The forward generator map of the two-object suspension quiver is an isomorphism. -/
 theorem generator_isIso : IsIso (SimplicialQuiver.generator (quiver K) left right) := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro n
@@ -45,24 +43,21 @@ theorem generator_isIso : IsIso (SimplicialQuiver.generator (quiver K) left righ
     obtain ⟨a, ha⟩ := path_forward K p
     exact ⟨a, ha.symm⟩
 
-/-- The forward Hom isomorphism from the supplied simplicial set. -/
+/-- The generating simplicial set K is isomorphic to the forward Hom of its free suspension. -/
 def homIso : K ≅ freeHom (quiver K) left right := by
   let _ := generator_isIso K
   exact (eqToIso (quiver_forward K).symm) ≪≫ asIso (SimplicialQuiver.generator (quiver
     K) left right)
 
-/-- The forward map is precisely the generating inclusion with its
-generatingHom equality. -/
+/-- The forward map of the forward-Hom isomorphism is the generator inclusion. -/
 theorem homIso_hom : (homIso K).hom = generator K := rfl
 
-/-- The inverse reads each supplied generating cell back without
-changing its scalar degree. -/
+/-- The inverse forward-Hom map recovers each generating simplex of K. -/
 theorem generator_readback (n : SimplexCategoryᵒᵖ) (a : K.obj n) :
     (homIso K).inv.app n ((generator K).app n a) = a :=
   congr($((homIso K).hom_inv_id).app n a)
 
-/-- The same free forward Hom cell is recovered after its
-generating-cell readback. -/
+/-- The generator inclusion recovers each forward path from its inverse image in K. -/
 theorem inverse_readback (n : SimplexCategoryᵒᵖ) (p : (freeHom (quiver K) left right).obj n) :
     (generator K).app n ((homIso K).inv.app n p) = p :=
   congr($((homIso K).inv_hom_id).app n p)

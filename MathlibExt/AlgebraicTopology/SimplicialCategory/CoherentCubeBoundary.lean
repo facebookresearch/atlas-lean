@@ -10,13 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentCubeBoxes
 
 /-!
-# Coherent cube boundary and open-box subcomplex
+# Boundary faces and distinguished upper boxes
 
-The boundary is the union of scalar coordinate-boundary preimages.
-The distinguished upper open box is the range of the chart
-inclusion. Its membership condition uses exactly the coordinate
-labels and scalar words. No enriched horn-compatibility conclusion
-is taken as an input.
+For a coordinate set I, the cube boundary is the union of preimages of ∂Δ[1] under its
+coordinate projections. Splitting off j identifies an upper open box with the union of the top
+j-face and boundary faces in the remaining coordinates. Membership is described on complete
+simplicial coordinate words.
 -/
 
 noncomputable section
@@ -28,24 +27,22 @@ namespace CategoryTheory.CoherentRealization.CubeBoundary
 open MappingCube CubeBoxes
 variable {I : Type u}
 
-/-- The union of all scalar coordinate-boundary preimages in the cube. -/
+/-- The union of coordinate-projection preimages of ∂Δ[1]. -/
 def boundary (I : Type u) : (cube I).Subcomplex :=
   ⨆ i : I, (∂Δ[1]).preimage (Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) i)
 
-/-- A cube simplex is on the boundary exactly when some coordinate
-word is on the
- interval boundary. -/
+/-- A cube simplex belongs to the boundary iff at least one coordinate lies in ∂Δ[1]. -/
 theorem mem_boundary_iff {q : SimplexCategoryᵒᵖ} (x : (cube I).obj q) :
     x ∈ (boundary I).obj q ↔
       ∃ i : I, (Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) i).app q x ∈ (∂Δ[1]).obj q := by
   simp only [boundary, Subfunctor.iSup_obj, SSet.Subcomplex.preimage_obj, Set.mem_iUnion,
     Set.mem_preimage]
 
-/-- The upper distinguished-coordinate open-box subcomplex of the cube. -/
+/-- The upper open-box subcomplex with distinguished coordinate j. -/
 def upperBox (j : I) : (cube I).Subcomplex :=
   SSet.Subcomplex.range (boxι j (boundary (Remaining j)))
 
-/-- The split distinguished coordinate reads back its same scalar word. -/
+/-- Splitting off j makes the interval factor equal to the j-coordinate. -/
 theorem split_self (j : I) (q : SimplexCategoryᵒᵖ) (x : (cube I).obj q) :
     ((splitIso j).hom.app q x).2 =
       (Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) j).app q x :=
@@ -53,7 +50,8 @@ theorem split_self (j : I) (q : SimplexCategoryᵒᵖ) (x : (cube I).obj q) :
     (Limits.Pi.lift (fun i : Remaining j => Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) i.val))
     (Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) j)).app q x)
 
-/-- Every other split coordinate reads back its same scalar word. -/
+/-- The remaining-coordinate projection after splitting agrees with its original cube projection.
+-/
 theorem split_other (j : I) (i : Remaining j) (q : SimplexCategoryᵒᵖ) (x : (cube I).obj q) :
     (Limits.Pi.π (fun _ : Remaining j => (Δ[1] : SSet.{u})) i).app q (((splitIso
       j).hom.app q x).1) =
@@ -65,20 +63,23 @@ theorem split_other (j : I) (i : Remaining j) (q : SimplexCategoryᵒᵖ) (x : (
         (Limits.Pi.lift_comp_π _ i)
   exact congr($(h).app q x)
 
-/-- The assembled distinguished coordinate is the same supplied interval word. -/
+/-- The j-coordinate of an assembled cube simplex is its interval factor. -/
 theorem assemble_self (j : I) (q : SimplexCategoryᵒᵖ) (x : (cube (Remaining j) ⊗ Δ[1]).obj q) :
     (Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) j).app q ((splitIso j).inv.app q x) = x.2 :=
   congr($(assembleHom_self j).app q x)
 
-/-- The assembled other coordinate is the same remaining-coordinate word. -/
+/-- The other coordinates of an assembled simplex are the corresponding coordinates of its cube
+factor.
+-/
 theorem assemble_other (j : I) (i : Remaining j) (q : SimplexCategoryᵒᵖ)
     (x : (cube (Remaining j) ⊗ Δ[1]).obj q) :
     (Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) i.val).app q ((splitIso j).inv.app q x) =
       (Limits.Pi.π (fun _ : Remaining j => (Δ[1] : SSet.{u})) i).app q x.1 :=
   congr($(assembleHom_other j i).app q x)
 
-/-- Open-box membership is exactly the retained top coordinate or another
-boundary coordinate. -/
+/-- A simplex lies in the upper box iff its j-coordinate is the top endpoint or another coordinate
+is in the interval boundary.
+-/
 theorem mem_upperBox_iff (j : I) {q : SimplexCategoryᵒᵖ} (x : (cube I).obj q) :
     x ∈ (upperBox j).obj q ↔
       (Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) j).app q x ∈ (Λ[1, (1 : Fin 2)]).obj q ∨

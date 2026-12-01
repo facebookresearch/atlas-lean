@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomUnitsAndEmpty
 
 /-!
-# Literal coherent Hom of adjacent vertices
+# Path nerves for adjacent endpoints
 
-If an interval has only its two endpoint vertices, its
-path category has one path and its nerve is the tensor
-unit. The comparison is given by that endpoint path, not by a component
-or a supplied enriched-equivalence outcome.
+For a linear order J and endpoints a ≤ b, an interval with no vertices other than a and b has a
+singleton path poset. Its nerve is isomorphic to the simplicial tensor unit, via the constant
+chain at the endpoint path.
 -/
 
 noncomputable section
@@ -27,7 +26,7 @@ namespace CategoryTheory.CoherentRealization.AdjacentHom
 open SimplicialEnrichment
 variable {J : Type u} [LinearOrder J] (a b : J) (hab : a ≤ b)
 
-/-- The path containing precisely the two supplied endpoint vertices. -/
+/-- For a ≤ b, the interval path with vertex set {a, b}. -/
 def endpointPath : SimplicialThickening.Path a b where
   I := {a, b}
   left := Or.inl rfl
@@ -35,8 +34,7 @@ def endpointPath : SimplicialThickening.Path a b where
   left_le k := by rintro (rfl | rfl); exacts [le_rfl, hab]
   le_right k := by rintro (rfl | rfl); exacts [hab, le_rfl]
 
-/-- With no vertex between the two endpoints, every interval path is that
-same endpoint path. -/
+/-- If every k with a ≤ k ≤ b equals a or b, every path from a to b is the endpoint path. -/
 theorem path_eq (hAdj : ∀ k : J, a ≤ k → k ≤ b → k = a ∨ k = b)
     (p : SimplicialThickening.Path a b) : p = endpointPath a b hab := by
   apply SimplicialThickening.Path.ext
@@ -47,19 +45,18 @@ theorem path_eq (hAdj : ∀ k : J, a ≤ k → k ≤ b → k = a ∨ k = b)
   · rintro (rfl | rfl)
     exacts [p.left, p.right]
 
-/-- The simplicial tensor-unit map carrying the same two-endpoint path in
-every degree. -/
+/-- The simplicial map constant at the path {a, b}, for endpoints a ≤ b. -/
 def fromUnit : 𝟙_ SSet.{u} ⟶ nerve (SimplicialThickening.Path a b) where
   app q := ↾fun _ => (Functor.const (Fin (q.unop.len + 1))).obj (endpointPath a b hab)
   naturality q r f := by ext t; rfl
 
-/-- If `a ≤ b` and every vertex between them equals an endpoint, the simplicial tensor unit is
-isomorphic to the nerve of the path poset from `a` to `b`. The forward map is constant at the
-endpoint-only path. -/
+/-- If [a, b] contains only its endpoints, the path nerve from a to b is isomorphic to the
+simplicial tensor unit.
+-/
 def unitIso (hAdj : ∀ k : J, a ≤ k → k ≤ b → k = a ∨ k = b) :
     𝟙_ SSet.{u} ≅ nerve (SimplicialThickening.Path a b) where
   hom := fromUnit a b hab
-  inv := toUnit _
+  inv := CartesianMonoidalCategory.toUnit _
   hom_inv_id := by ext q p; rfl
   inv_hom_id := by
     apply SSet.hom_ext
@@ -71,11 +68,11 @@ def unitIso (hAdj : ∀ k : J, a ≤ k → k ≤ b → k = a ∨ k = b) :
     apply InducedCategory.Hom.ext
     exact Subsingleton.elim _ _
 
-/-- For `hab : a ≤ b`, the degree-zero value of `fromUnit a b hab` is the endpoint-only path. -/
+/-- The degree-zero value of fromUnit is the vertex represented by the endpoint path. -/
 theorem unit_vertex : (fromUnit a b hab).app (op ⦋0⦌) PUnit.unit =
     ComposableArrows.mk₀ (endpointPath a b hab) := rfl
 
-/-- Every element of `ULift.{u} (Fin 2)` is either `ULift.up 0` or `ULift.up 1`. -/
+/-- The lifted two-element ordinal consists of the vertices ULift.up 0 and ULift.up 1. -/
 theorem finTwo_vertices (k : ULift.{u} (Fin 2)) :
     k = ULift.up (0 : Fin 2) ∨ k = ULift.up (1 : Fin 2) := by
   by_cases h₀ : k.down = 0

@@ -10,13 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.StrictCategory
 
 /-!
-# Enriched Hom transport through isomorphic Hom maps
+# Transport through isomorphic Hom maps
 
-An enriched functor whose supplied Hom maps are isomorphisms lets
-another enriched functor act on those same target Hom objects.
-The transported maps preserve the identity and
-Composition. The isomorphism hypotheses concern Hom maps; no
-transported-functor or coherence outcome is supplied as data.
+For enriched functors `E : A ⟶ B` and `F : A ⟶ C`, an isomorphism `E.map a b` allows the Hom map of
+`F` to be transported to the corresponding Hom object of `B`. Invertibility of the diagonal Hom map
+gives identity preservation. Invertibility of the three Hom maps for a composable pair gives
+composition preservation.
 -/
 
 noncomputable section
@@ -27,27 +26,28 @@ open scoped Simplicial
 namespace CategoryTheory.SimplicialEnrichment.HomTransport
 variable {A B C : Carrier.{u}} (E : A ⟶ B) (F : A ⟶ C)
 
-/-- When E.map a b is invertible, its inverse followed by F.map a b defines a map between the
-corresponding image Hom objects. -/
+/-- For enriched functors `E : A ⟶ B`, `F : A ⟶ C` and objects `a,b` with invertible `E.map a b`,
+the Hom map `inv (E.map a b) ≫ F.map a b` between their image Hom objects. -/
 def map (a b : A) [IsIso (E.map a b)] :
     (E.obj a ⟶[SSet.{u}] E.obj b) ⟶ (F.obj a ⟶[SSet.{u}] F.obj b) :=
   inv (E.map a b) ≫ F.map a b
 
-/-- When E.map a b is invertible, precomposing the transported map with E.map a b gives
-F.map a b. -/
+/-- For objects `a,b` with invertible `E.map a b`, precomposing the transported Hom map by `E.map
+a b` gives `F.map a b`. -/
 theorem map_readback (a b : A) [IsIso (E.map a b)] : E.map a b ≫ map E F a b = F.map a b := by
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (fun h => h ≫ F.map a b) (IsIso.hom_inv_id (E.map a b))).trans (Category.id_comp _))
 
-/-- When E.map a a is invertible, the transported map preserves the enriched identity. -/
+/-- For an object `a` with invertible `E.map a a`, the transported Hom map carries the enriched
+identity at `E.obj a` to that at `F.obj a`. -/
 theorem map_id (a : A) [IsIso (E.map a a)] :
     eId SSet.{u} (E.obj a) ≫ map E F a a = eId SSet.{u} (F.obj a) := by
   exact (congrArg (fun h => h ≫ map E F a a) (E.map_id a).symm).trans
     ((Category.assoc _ _ _).trans
       ((congrArg (fun h => eId SSet.{u} a ≫ h) (map_readback E F a a)).trans (F.map_id a)))
 
-/-- If E.map a b, E.map b c and E.map a c are invertible, the transported Hom maps preserve
-enriched composition. -/
+/-- For objects `a,b,c` with invertible `E.map a b`, `E.map b c` and `E.map a c`, the transported
+Hom maps preserve enriched composition from the image objects under `E` to those under `F`. -/
 theorem map_comp (a b c : A) [IsIso (E.map a b)] [IsIso (E.map b c)] [IsIso (E.map a c)] :
     eComp SSet.{u} (E.obj a) (E.obj b) (E.obj c) ≫ map E F a c =
       (map E F a b ⊗ₘ map E F b c) ≫ eComp SSet.{u} (F.obj a) (F.obj b) (F.obj c) := by

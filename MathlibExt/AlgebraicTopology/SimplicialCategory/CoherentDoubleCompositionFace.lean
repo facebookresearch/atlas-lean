@@ -10,13 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentCompositionFace
 
 /-!
-# Intersections of coherent composition faces
+# Intersections of two composition faces
 
-The intersection of two middle-vertex faces is identified with
-the literal product of the three coherent Hom objects. The
-inverse splits that same path twice. Both scalar inverse equations
-and the left/right union-composition agreement hold.
-Coincident middle vertices are included.
+In a linear order, the subcomplex of paths from i to l containing both j and k is identified
+with the right-associated product of the three interval path nerves when j ≤ k. Splitting at j
+and then k is inverse to triple union. Both parenthesizations of composition agree after the
+associator.
 -/
 
 noncomputable section
@@ -33,21 +32,21 @@ private instance (a b : SimplicialThickening.Path i l) : Subsingleton (a ⟶ b) 
     apply InducedCategory.Hom.ext
     exact Subsingleton.elim _ _
 
-/-- The same path has both specified middle vertices at every scalar vertex. -/
+/-- The subcomplex of (i, l)-path chains containing both j and k at every chain vertex. -/
 def face : (nerve (SimplicialThickening.Path i l)).Subcomplex :=
   positive i j l ⊓ positive i k l
 
-/-- The literal threeHom product with the right parenthesization. -/
+/-- The right-associated product of the (i, j), (j, k), and (k, l) path nerves. -/
 abbrev triple : SSet.{u} :=
   nerve (SimplicialThickening.Path i j) ⊗
     (nerve (SimplicialThickening.Path j k) ⊗ nerve (SimplicialThickening.Path k l))
 
-/-- The right-parenthesized coherent union composition on the three Hom objects. -/
+/-- The right-associated union composition of three interval path chains. -/
 def composition : triple i j k l ⟶ nerve (SimplicialThickening.Path i l) :=
   nerve (SimplicialThickening.Path i j) ◁ CompositionFace.composition j k l ≫
     CompositionFace.composition i j l
 
-/-- The triple union lies in both middle-vertex faces. -/
+/-- Triple union with codomain the intersection of the two middle-vertex faces. -/
 def glue : triple i j k l ⟶ face i j k l where
   app q := ↾fun p => ⟨(composition i j k l).app q p,
     ⟨fun t => Or.inl (p.1.obj t).right,
@@ -60,8 +59,7 @@ def glue : triple i j k l ⟶ face i j k l where
 
 variable {i j k l}
 
-/-- If `j ≤ k`, the right interval restriction of a chain in the double face contains `k` in
-every path. -/
+/-- If j ≤ k, the right restriction at j of a double-face path still contains k. -/
 theorem middle_mem (hjk : j ≤ k) {q : SimplexCategoryᵒᵖ}
     (p : (face i j k l : SSet.{u}).obj q) (t : Fin (q.unop.len + 1)) :
     k ∈ (rightPath (p.val.obj t) (p.property.1 t)).I :=
@@ -69,14 +67,12 @@ theorem middle_mem (hjk : j ≤ k) {q : SimplexCategoryᵒᵖ}
 
 variable (i j k l)
 
-/-- For `j ≤ k`, restricting a double-face chain to the interval from `j` to `l` gives a chain in
-the positive face at `k`. -/
+/-- For j ≤ k, restrict a double-face chain to the positive k-face on [j, l]. -/
 def rightFace (hjk : j ≤ k) {q : SimplexCategoryᵒᵖ}
     (p : (face i j k l : SSet.{u}).obj q) : (positive j k l : SSet.{u}).obj q :=
   ⟨rightChain i j l ⟨p.val, p.property.1⟩, middle_mem hjk p⟩
 
-/-- For `j ≤ k`, split a double-face chain into its path chains from `i` to `j`, from `j` to `k`,
-and from `k` to `l`. -/
+/-- For j ≤ k, split a double-face chain into its three consecutive interval chains. -/
 def split (hjk : j ≤ k) : (face i j k l : SSet.{u}) ⟶ triple i j k l where
   app q := ↾fun p =>
     (leftChain i j l ⟨p.val, p.property.1⟩,
@@ -96,8 +92,7 @@ def split (hjk : j ≤ k) : (face i j k l : SSet.{u}) ⟶ triple i j k l where
         intro x y g
         exact Subsingleton.elim _ _
 
-/-- For `j ≤ k`, the right-associated tensor product of the three interval path nerves is
-isomorphic to the subcomplex of path chains containing both middle vertices. -/
+/-- For j ≤ k, triple union is an isomorphism onto the face containing j and k. -/
 def faceIso (hjk : j ≤ k) : triple i j k l ≅ face i j k l where
   hom := glue i j k l
   inv := split i j k l hjk
@@ -158,13 +153,14 @@ def faceIso (hjk : j ≤ k) : triple i j k l ≅ face i j k l where
     · intro x y g
       exact Subsingleton.elim _ _
 
-/-- The double-face forward map reads back the right-parenthesized
-Composition. -/
+/-- The double-face isomorphism followed by inclusion is the right-associated triple composition.
+-/
 theorem faceIso_composition (hjk : j ≤ k) :
     (faceIso i j k l hjk).hom ≫ (face i j k l).ι = composition i j k l := rfl
 
-/-- After precomposition with the inverse associator, the left-associated composition equals the
-right-associated composition on the three Hom objects. -/
+/-- The left-associated triple composition equals the right-associated composition after the inverse
+associator.
+-/
 theorem left_composition :
     (α_ (nerve (SimplicialThickening.Path i j)) (nerve (SimplicialThickening.Path j k))
       (nerve (SimplicialThickening.Path k l))).inv ≫

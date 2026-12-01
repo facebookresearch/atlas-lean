@@ -12,11 +12,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentCounit
 import MathlibExt.CategoryTheory.Enriched.HomEqualityTransport
 
 /-!
-# Counit naturality
+# Naturality of coherent evaluation
 
-The evaluation counit is natural for enriched functors. Its
-characteristic Hom equations retain every individual object equality
-transport and all Hom simplices, including noninvertible cells.
+For enriched functors between small simplicial categories, the coherent realization evaluation
+counit is natural. Its Hom maps commute with endpoint equality transports, so evaluation and
+postcomposition agree for any enriched simplex and any choices of equal endpoint labels.
 -/
 
 noncomputable section
@@ -27,7 +27,9 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- An enriched Hom map commutes with the two literal endpoint equality transports. -/
+/-- For an enriched functor `F : C ⟶ D` and object equalities `ha : a = a′`, `hb : b = b′`,
+transporting the source Hom and then applying `F.map a′ b′` equals applying `F.map a b` and
+then transporting along the image equalities. -/
 theorem enriched_map_reindex {C D : Carrier.{u}} (F : C ⟶ D) {a b a' b' : C}
     (ha : a = a') (hb : b = b') :
     eqToHom (congrArg₂ (fun x y : C => x ⟶[SSet.{u}] y) ha hb) ≫ F.map a' b' =
@@ -35,7 +37,9 @@ theorem enriched_map_reindex {C D : Carrier.{u}} (F : C ⟶ D) {a b a' b' : C}
         (congrArg F.obj ha) (congrArg F.obj hb)) :=
   (EnrichedHomEqualityTransport.functor_map F ha hb).symm
 
-/-- The counit Hom evaluation with the two supplied endpoint equations. -/
+/-- For an enriched simplex `σ` of `C` with endpoint equations `hx,hy`, its inserted Hom map
+followed by the counit equals `σ.map i j` followed by transport along the evaluated endpoint
+equations. -/
 theorem counit_simplexHom_reindex (C : Carrier.{u}) {n : SimplexCategory} (σ :
   CoherentSimplexIn C n)
     (i j : coherentSimplex.{u} n) {x y : (coherentNerveFunctor.obj C) _⦋0⦌}
@@ -47,8 +51,9 @@ theorem counit_simplexHom_reindex (C : Carrier.{u}) {n : SimplexCategory} (σ :
   ext q a
   exact counit_eval_arrow C σ i j hx hy a
 
-/-- Counit evaluation of a coherent Hom commutes with the same
-enriched map. -/
+/-- For an enriched functor `F : C ⟶ D`, an enriched simplex `σ` and endpoint equations `hx,hy`,
+evaluation of the inserted Hom of `σ` followed by `F` equals evaluation of the inserted Hom of
+`σ.comp SSet F` with the image endpoint equations. -/
 theorem counit_simplex_naturality {C D : Carrier.{u}} (F : C ⟶ D)
     {n : SimplexCategory} (σ : CoherentSimplexIn C n) (i j : coherentSimplex.{u} n)
     {x y : (coherentNerveFunctor.obj C) _⦋0⦌}
@@ -71,7 +76,8 @@ theorem counit_simplex_naturality {C D : Carrier.{u}} (F : C ⟶ D)
       ((congrArg (fun t => σ.map i j ≫ t) ht).trans
         ((Category.assoc _ _ _).symm.trans hd.symm)))
 
-/-- The evaluation counit is natural on the enriched category carrier. -/
+/-- For every enriched functor `F : C ⟶ D`, realization of its coherent nerve followed by `counit
+D` equals `counit C ≫ F`. -/
 theorem counit_naturality {C D : Carrier.{u}} (F : C ⟶ D) :
     realizationMap (coherentNerveFunctor.map F) ≫ counit D = counit C ≫ F := by
   refine CoherentRealization.hom_ext rfl ?_
@@ -86,7 +92,8 @@ theorem counit_naturality {C D : Carrier.{u}} (F : C ⟶ D) :
         ((coherentNerveFunctor.map F).app (op ⦋0⦌) y)) hmap).trans hnat.symm
       exact congr($(h).app q a)
 
-/-- The evaluation counit natural transformation. -/
+/-- The natural transformation from coherent nerve followed by coherent realization to the
+identity on small simplicial categories, with components given by evaluation. -/
 def counitNatTrans : coherentNerveFunctor ⋙ realizationFunctor ⟶ 𝟭 Carrier.{u} where
   app := counit
   naturality _ _ F := counit_naturality F

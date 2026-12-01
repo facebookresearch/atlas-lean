@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarCategoryFunctoriality
 
 /-!
-# Cofree scalar enrichment on the complete ordinal-operator family
+# Cofree enrichment at a simplex degree
 
-Every Hom in scalar degree n is the full family of ordinary
-Homs indexed by ALL operators n→q. Operators act by their
-precomposition. Identity and composition use the same
-ordinary maps at each operator. Hom and object universes are independent.
+For a degree `q` and an ordinary category `E`, the cofree simplicial enrichment has degree-`n` Hom
+simplices given by families of arrows of `E` indexed by maps `n ⟶ q` in the opposite simplex
+category. Its operators act by precomposition, and identities and composition act componentwise.
+Evaluation at the identity operator in degree `q` gives an ordinary functor to `E`.
 -/
 
 noncomputable section
@@ -26,8 +26,9 @@ namespace SSet.ScalarCofree
 
 variable (q : SimplexCategoryᵒᵖ) (E : Type v) [Category.{u} E]
 
-/-- For `n, q : SimplexCategoryᵒᵖ`, the Hom in degree `n` is `(n ⟶ q) → (x ⟶ y)`.
-For `f : n ⟶ m`, its operator map sends `h` to `θ ↦ h (f ≫ θ)`, where `θ : m ⟶ q`. -/
+/-- For an ordinary category `E`, degree `q` and objects `x,y`, the simplicial Hom object whose
+degree-`n` simplices are families `(n ⟶ q) → (x ⟶ y)` and whose operators act by
+precomposition. -/
 def homObject (x y : E) : SSet.{u} where
   obj n := (n ⟶ q) → (x ⟶ y)
   map f := ↾fun h θ => h (f ≫ θ)
@@ -42,12 +43,15 @@ def homObject (x y : E) : SSet.{u} where
     funext θ
     exact congrArg h (Category.assoc _ _ _)
 
-/-- Every coefficient operator is its full precomposition map. -/
+/-- For objects `x,y` of `E`, a simplex operator `f : n ⟶ m`, an operator-indexed Hom family `h`
+and `θ : m ⟶ q`, the cofree Hom operator satisfies `(homObject q E x y).map f h θ = h (f ≫
+θ)`. -/
 theorem homObject_map (x y : E) {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m)
     (h : (homObject q E x y).obj n) (θ : m ⟶ q) :
     (homObject q E x y).map f h θ = h (f ≫ θ) := rfl
 
-/-- The same identity at every ordinal operator. -/
+/-- For an object `x` of `E`, the cofree enriched identity given in every degree by the constant
+family with value `𝟙 x`. -/
 def identity (x : E) : 𝟙_ SSet.{u} ⟶ homObject q E x x where
   app _n := ↾fun _ _θ => 𝟙 x
   naturality _n _m _f := by
@@ -55,7 +59,8 @@ def identity (x : E) : 𝟙_ SSet.{u} ⟶ homObject q E x x where
     intro h
     rfl
 
-/-- The same composition at every complete ordinal operator. -/
+/-- For objects `x,y,z` of `E`, the cofree enriched composition map that composes the two arrow
+families at each operator. -/
 def composition (x y z : E) : homObject q E x y ⊗ homObject q E y z ⟶ homObject q E x z where
   app _n := ↾fun h θ => h.1 θ ≫ h.2 θ
   naturality _n _m _f := by
@@ -63,7 +68,8 @@ def composition (x y z : E) : homObject q E x y ⊗ homObject q E y z ⟶ homObj
     intro h
     rfl
 
-/-- The full left-unit equation holds at every coefficient. -/
+/-- For objects `x,y` of `E`, cofree composition with the identity family at `x`, after the
+inverse left unitor, is the identity on `homObject q E x y`. -/
 theorem identity_comp (x y : E) :
     (λ_ (homObject q E x y)).inv ≫ identity q E x ▷ _ ≫ composition q E x x y = 𝟙 _ := by
   apply NatTrans.ext
@@ -73,7 +79,8 @@ theorem identity_comp (x y : E) :
   funext θ
   exact Category.id_comp (h θ)
 
-/-- The full right-unit equation holds at every coefficient. -/
+/-- For objects `x,y` of `E`, cofree composition with the identity family at `y`, after the
+inverse right unitor, is the identity on `homObject q E x y`. -/
 theorem comp_identity (x y : E) :
     (ρ_ (homObject q E x y)).inv ≫ _ ◁ identity q E y ≫ composition q E x y y = 𝟙 _ := by
   apply NatTrans.ext
@@ -83,7 +90,8 @@ theorem comp_identity (x y : E) :
   funext θ
   exact Category.comp_id (h θ)
 
-/-- The complete associativity equation holds at every operator. -/
+/-- For objects `a,b,c,d` of `E`, the two iterated cofree composition maps agree after the
+associator, by componentwise associativity in `E`. -/
 theorem composition_assoc (a b c d : E) :
     (α_ _ _ _).inv ≫ composition q E a b c ▷ _ ≫ composition q E a c d =
       _ ◁ composition q E b c d ≫ composition q E a b d := by
@@ -94,7 +102,8 @@ theorem composition_assoc (a b c d : E) :
   funext θ
   exact Category.assoc (h.1 θ) (h.2.1 θ) (h.2.2 θ)
 
-/-- The cofree scalar enrichment, retaining every complete ordinary Hom family. -/
+/-- For an ordinary category `E` and degree `q`, the simplicial enrichment on its objects with
+operator-indexed Hom families and componentwise identities and composition. -/
 @[instance_reducible]
 def enrichment : EnrichedCategory SSet.{u} E where
   Hom := homObject q E
@@ -104,7 +113,8 @@ def enrichment : EnrichedCategory SSet.{u} E where
   comp_id := comp_identity q E
   assoc := composition_assoc q E
 
-/-- Evaluate the same complete cofree coefficient at the identity operator. -/
+/-- For an ordinary category `E` and degree `q`, the functor from the degree-`q` category of its
+cofree enrichment to `E` that evaluates each arrow family at `𝟙 q`. -/
 def evaluation :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
     ScalarObject E q ⥤ E := by

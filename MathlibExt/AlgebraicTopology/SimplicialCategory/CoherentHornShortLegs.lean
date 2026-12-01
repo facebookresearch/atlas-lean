@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornBoxFaces
 
 /-!
-# Literal supplied endpoint faces of the short Hom maps
+# Endpoint-face formulas for the short interval maps
 
-The two short-leg maps used on a positive Hom-box face are the
-last and first supplied horn-face extractions. Their preimage
-vertices and both endpoint equations remain explicit. No
-compatibility or filler conclusion is an input.
+For an inner horn and an interior vertex b, the short Hom map from the first vertex to b is
+extracted from the last face, and the map from b to the last vertex is extracted from the first
+face. The formulas identify the ordinal preimages and transport both endpoints.
 -/
 
 noncomputable section
@@ -29,8 +28,8 @@ variable {C : Carrier.{u}} {n : ℕ} {i : Fin (n + 3)}
   (f : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
   (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2)) (b : Interior.{u} n)
 
-/-- The short Hom from zero to the supplied interior vertex is carried by its
-last-face preimages. -/
+/-- For an inner horn, its first-to-b short Hom map is the last-face outside-interval extraction.
+-/
 theorem leftMap_eq_lastFace : leftMap f hi₀ hiₙ b =
     HornOutsideIntervals.faceMap f (Fin.last (n + 2)) hiₙ.symm
       (ULift.up (0 : Fin (n + 2))) (ULift.up ((HornBoxFaces.vertex b).castPred (vertex_ne_last b)))
@@ -48,9 +47,8 @@ theorem leftMap_eq_lastFace : leftMap f hi₀ hiₙ b =
   simp only [HornBoxFaces.leftMap, HornOutsideIntervals.homMap]
   rfl
 
-/-- The short Hom from the interior vertex to the last endpoint is carried by its
-first-face
- preimages. -/
+/-- For an inner horn, its b-to-last short Hom map is the first-face outside-interval extraction.
+-/
 theorem rightMap_eq_firstFace : rightMap f hi₀ hiₙ b =
     HornOutsideIntervals.faceMap f (0 : Fin (n + 3)) hi₀.symm
       (ULift.up ((HornBoxFaces.vertex b).pred (vertex_ne_zero b))) (ULift.up (Fin.last (n + 1)))

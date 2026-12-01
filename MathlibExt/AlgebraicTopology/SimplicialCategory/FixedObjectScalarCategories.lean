@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectHomLaws
 import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarCategory
 
 /-!
-# Scalar categories on the fixed object labels
+# Categories of Hom simplices on fixed objects
 
-The canonical `SSet.ScalarObject` category is transported to the
-individual labels by the vertex equivalence. Its Hom sets are the same evaluated
-Hom objects. Every scalar operator and every fixed-object map
-preserves these literal labels and the identity/composition.
+For a simplicial enrichment `C` on an object type `O`, evaluation in a simplex degree gives a
+category on `O`: its arrows are the simplices of the Hom objects in that degree. Simplicial
+operators and fixed-object enriched functors induce identity-on-objects functors between these
+categories, and their Hom actions commute.
 -/
 
 noncomputable section
@@ -27,8 +27,9 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 
 variable {O : Type u}
 
-/-- The category on O whose morphisms from x to y are degree-q simplices of hom C x y, with
-identities and composition induced in degree q. -/
+/-- For a fixed-object enrichment `C` on `O` and degree `q`, the category on `O` with arrows from
+`x` to `y` given by the degree-`q` simplices of `hom C x y`, and identities and composition
+evaluated in degree `q`. -/
 @[instance_reducible]
 def scalarCategory (C : FixedObjects O) (q : SimplexCategoryᵒᵖ) : Category.{u} O where
   Hom x y := (hom C x y).obj q
@@ -42,8 +43,8 @@ def scalarCategory (C : FixedObjects O) (q : SimplexCategoryᵒᵖ) : Category.{
     @Category.assoc (SSet.ScalarObject C.val q) inferInstance
       ⟨vertex C w⟩ ⟨vertex C x⟩ ⟨vertex C y⟩ ⟨vertex C z⟩ a b c
 
-/-- The functor fixing O and acting on Hom simplices by the scalar map associated to
-f : q ⟶ r. -/
+/-- For a fixed-object enrichment `C` and simplex operator `f : q ⟶ r`, the identity-on-objects
+functor on `O` whose arrow maps are the degree maps of the Hom simplicial sets. -/
 def scalarOperator (C : FixedObjects O) {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) :
     @Functor O (scalarCategory C q) O (scalarCategory C r) :=
   @Functor.mk O (scalarCategory C q) O (scalarCategory C r) (fun x => x)
@@ -52,8 +53,8 @@ def scalarOperator (C : FixedObjects O) {q r : SimplexCategoryᵒᵖ} (f : q ⟶
     (fun {x y z} a b => (SSet.scalarOperator (C := C.val) f).map_comp
       (X := ⟨vertex C x⟩) (Y := ⟨vertex C y⟩) (Z := ⟨vertex C z⟩) a b)
 
-/-- In degree q, a fixed-label enriched map induces an identity-on-objects functor with
-Hom action (homMap F x y).app q. -/
+/-- For a fixed-object enriched functor `F : C ⟶ D` and degree `q`, the identity-on-objects
+functor with arrow action `(homMap F x y).app q`. -/
 def scalarFunctor {C D : FixedObjects O} (F : C ⟶ D) (q : SimplexCategoryᵒᵖ) :
     @Functor O (scalarCategory C q) O (scalarCategory D q) :=
   @Functor.mk O (scalarCategory C q) O (scalarCategory D q) (fun x => x)
@@ -61,13 +62,9 @@ def scalarFunctor {C D : FixedObjects O} (F : C ⟶ D) (q : SimplexCategoryᵒ�
     (fun x => congr($(identityMap_homMap F x).app q PUnit.unit))
     (fun {x y z} a b => congr($(compositionMap_homMap F x y z).app q (a, b)))
 
-/-- The degreewise Hom maps of `F` commute with every scalar simplex operator `f : q ⟶ r`:
-
-```lean
-(homMap F x y).app r ((hom C x y).map f a) =
-  (hom D x y).map f ((homMap F x y).app q a)
-```
--/
+/-- For a fixed-object enriched functor `F : C ⟶ D`, simplex operator `f : q ⟶ r`, labels `x,y`
+and a degree-`q` Hom simplex `a`, applying the Hom map of `F` after `f` equals applying `f`
+after the Hom map of `F`. -/
 theorem scalarFunctor_operator {C D : FixedObjects O} (F : C ⟶ D)
     {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) (x y : O) (a : (hom C x y).obj q) :
     (homMap F x y).app r ((hom C x y).map f a) =

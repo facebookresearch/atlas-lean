@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.Presentation
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FreeUniversalProperty
 
 /-!
-# The simplicial presentation universal property
+# The universal property of a simplicial presentation
 
-enriched functors from the presentation correspond to
-generator interpretations satisfying its explicit generating equations.
-The proof descends the path evaluation and establishes both
-inverse equations, rather than providing a comparison certificate.
+Let `Q` be a simplicial quiver on `O : Type u`, `R` degreewise path relations, and `C` any type
+equipped with an enrichment in `SSet.{u}`. Enriched functors from the presentation to `C` correspond
+bijectively to interpretations of the generators whose path evaluation identifies every `R`-related
+pair. Quotient and restriction give the two inverse constructions.
 -/
 
 noncomputable section
@@ -28,26 +28,37 @@ namespace CategoryTheory.SimplicialQuiver
 variable {O : Type u} {Q : Data O} (R : Relations Q)
     {C : Type v} [EnrichedCategory SSet.{u} C]
 
-/-- The enriched quotient functor on paths, fixing every object. -/
+/--
+For relations `R`, the enriched functor from the free category on `Q` to its presentation, with
+identity object function and quotient Hom maps.
+-/
 def quotientFunctor : EnrichedFunctor SSet.{u} (free Q) (presented R) where
   obj x := x
   map x y := quotientHom R x y
   map_id x := by ext n a; rfl
   map_comp x y z := by ext n a; rfl
 
-/-- Restriction of a presentation functor to its generating simplicial arrows. -/
+/--
+For an enriched functor from the presentation to `C`, its interpretation of the generating quiver
+obtained by restriction to generating simplices.
+-/
 def restrictPresented (F : EnrichedFunctor SSet.{u} (presented R) C) : Interpretation Q C :=
   restrict Q ((quotientFunctor R).comp SSet.{u} F)
 
-/-- path evaluation of this restriction reads the presentation functor on that
-path class. -/
+/--
+For an enriched functor `F` from the presentation and a free path `p` in degree `n`, evaluation by
+its restricted interpretation is the image under `F` of the quotient class of `p`.
+-/
 theorem evalPath_restrictPresented (F : EnrichedFunctor SSet.{u} (presented R) C)
     (n : SimplexCategoryᵒᵖ) {x y : O} (p : Path Q n x y) :
     (restrictPresented R F).evalPath n p =
       (F.map x y).app n (_root_.Quotient.mk (congruence R n x y) p) :=
   evalPath_restrict Q ((quotientFunctor R).comp SSet.{u} F) n p
 
-/-- The restricted generators satisfy every stated presentation equation. -/
+/--
+For an enriched functor `F` from the presentation, its restricted interpretation evaluates equally
+any paths related by `R`.
+-/
 theorem restrictPresented_relations (F : EnrichedFunctor SSet.{u} (presented R) C)
     (n : SimplexCategoryᵒᵖ) (x y : O) (p q : Path Q n x y) (h : R n x y p q) :
     (restrictPresented R F).evalPath n p = (restrictPresented R F).evalPath n q := by
@@ -55,8 +66,10 @@ theorem restrictPresented_relations (F : EnrichedFunctor SSet.{u} (presented R) 
     ((congrArg (fun a => (F.map x y).app n a) (_root_.Quotient.sound (Closure.relation h))).trans
       (evalPath_restrictPresented R F n q).symm)
 
-/-- Descending the generator restriction recovers the enriched presentation
-functor. -/
+/--
+For an enriched functor `F` from the presentation, descending its restricted generator
+interpretation recovers `F`.
+-/
 theorem descend_restrictPresented (F : EnrichedFunctor SSet.{u} (presented R) C) :
     (restrictPresented R F).descend R (restrictPresented_relations R F) = F := by
   let : EnrichedCategory SSet.{u} O := presentedEnrichment R
@@ -72,8 +85,10 @@ theorem descend_restrictPresented (F : EnrichedFunctor SSet.{u} (presented R) C)
   induction a using _root_.Quotient.inductionOn with
   | h p => exact evalPath_restrictPresented R F n p
 
-/-- Restricting the descended generator interpretation recovers every given
-generator map. -/
+/--
+For an interpretation `I` whose path evaluation identifies every `R`-related pair, restricting its
+descended enriched functor recovers `I`.
+-/
 theorem restrictPresented_descend (I : Interpretation Q C)
     (hR : ∀ n x y p q, R n x y p q → I.evalPath n p = I.evalPath n q) :
     restrictPresented R (I.descend R hR) = I := by
@@ -88,8 +103,11 @@ theorem restrictPresented_descend (I : Interpretation Q C)
         (Interpretation.quotient_descend ⟨obj, map⟩ R hR x y)).trans
           (Interpretation.generator_eval ⟨obj, map⟩ x y)
 
-/-- Enriched functors from `presented R` to `C` correspond bijectively to interpretations of `Q` in
-`C` whose path evaluation identifies every pair related by `R`. -/
+/--
+For a simplicially enriched target `C`, the bijection between enriched functors from the
+presentation and interpretations of `Q` in `C` whose path evaluation identifies every `R`-related
+pair.
+-/
 def presentedInterpretationEquiv : EnrichedFunctor SSet.{u} (presented R) C ≃
     {I : Interpretation Q C // ∀ n x y p q, R n x y p q → I.evalPath n p = I.evalPath n q} where
   toFun F := ⟨restrictPresented R F, restrictPresented_relations R F⟩

@@ -13,13 +13,12 @@ public import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarCategory
 public import Mathlib.CategoryTheory.Category.Cat
 
 /-!
-# Canonical scalar functor laws in independent universes
+# Functoriality of degreewise categories
 
-The canonical ScalarObject, scalarOperator and scalarFunctor retain the
-Objects and every Hom simplex. Their functor
-laws hold with independent source/target object and coefficient universes.
-The complete canonical scalar category diagram then retains these same
-Maps in every degree.
+For simplicially enriched categories, the ordinary categories obtained by evaluating Hom objects
+form a diagram on the opposite simplex category. Simplicial operators preserve identities and
+composition, enriched functors act naturally on this diagram, and that action preserves enriched
+functor composition. The object universes may differ from the Hom universe.
 -/
 
 @[expose] public section
@@ -33,7 +32,8 @@ namespace SSet
 variable {C : Type v} [EnrichedCategory SSet.{u} C]
   {D : Type w} [EnrichedCategory SSet.{u} D] {E : Type z} [EnrichedCategory SSet.{u} E]
 
-/-- The same canonical scalar identity operator is the identity functor. -/
+/-- For a simplicially enriched category `C` and degree `q`, the degreewise functor induced by the
+identity simplex operator is the identity on `ScalarObject C q`. -/
 theorem scalarOperator_id (q : SimplexCategoryᵒᵖ) :
     scalarOperator (C := C) (𝟙 q) = 𝟭 (ScalarObject C q) := by
   refine Functor.hext (F := scalarOperator (C := C) (𝟙 q))
@@ -42,8 +42,8 @@ theorem scalarOperator_id (q : SimplexCategoryᵒᵖ) :
   apply heq_of_eq
   exact Functor.map_id_apply (x.obj ⟶[SSet.{u}] y.obj) q a
 
-/-- The canonical composite operator is the composite of the same supplied
-scalar maps. -/
+/-- For a simplicially enriched category `C` and composable simplex operators `f,g`, the induced
+ordinary functor of `f ≫ g` is the composite of the functors induced by `f` and `g`. -/
 theorem scalarOperator_comp {q r s : SimplexCategoryᵒᵖ} (f : q ⟶ r) (g : r ⟶ s) :
     scalarOperator (C := C) (f ≫ g) = scalarOperator (C := C) f ⋙ scalarOperator (C := C) g := by
   refine Functor.hext (F := scalarOperator (C := C) (f ≫ g))
@@ -52,18 +52,19 @@ theorem scalarOperator_comp {q r s : SimplexCategoryᵒᵖ} (f : q ⟶ r) (g : r
   apply heq_of_eq
   exact Functor.map_comp_apply (x.obj ⟶[SSet.{u}] y.obj) f g a
 
-/-- The same enriched identity gives the canonical scalar identity functor. -/
+/-- For a simplicially enriched category `C` and degree `q`, evaluation of the identity enriched
+functor is the identity on `ScalarObject C q`. -/
 theorem scalarFunctor_id (q : SimplexCategoryᵒᵖ) :
     scalarFunctor (EnrichedFunctor.id SSet.{u} C) q = 𝟭 (ScalarObject C q) := rfl
 
-/-- Taking the scalar functor in degree `q` preserves composition of enriched functors, with
-independent source, intermediate, and target object universes. -/
+/-- For enriched functors `F : C ⟶ D`, `G : D ⟶ E` and degree `q`, the degreewise functor of their
+composite is `scalarFunctor F q ⋙ scalarFunctor G q`. -/
 theorem scalarFunctor_comp (F : EnrichedFunctor SSet.{u} C D) (G : EnrichedFunctor SSet.{u} D E)
     (q : SimplexCategoryᵒᵖ) : scalarFunctor (F.comp SSet.{u} G) q =
       scalarFunctor F q ⋙ scalarFunctor G q := rfl
 
-/-- Both full canonical scalar functors retain the same Hom naturality and
-individual object maps. -/
+/-- For an enriched functor `F : C ⟶ D` and simplex operator `f : q ⟶ r`, the degreewise functor
+of `F` commutes with the ordinary functors induced by `f`. -/
 theorem scalarFunctor_operator (F : EnrichedFunctor SSet.{u} C D)
     {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) :
     scalarOperator (C := C) f ⋙ scalarFunctor F r =
@@ -73,8 +74,8 @@ theorem scalarFunctor_operator (F : EnrichedFunctor SSet.{u} C D)
   intro x y a
   exact heq_of_eq (NatTrans.naturality_apply (F.map x.obj y.obj) f a)
 
-/-- The same canonical scalar category diagram retains an arbitrary independent
-object universe. -/
+/-- For `C : Type v` enriched over `SSet.{u}`, the diagram on the opposite simplex category whose
+degree-`q` category is `ScalarObject C q`, with Hom universe `u` and object universe `v`. -/
 def scalarCategoryDiagramUniverse (C : Type v) [EnrichedCategory SSet.{u} C] :
     SimplexCategoryᵒᵖ ⥤ Cat.{u, v} where
   obj q := Cat.of (ScalarObject C q)
@@ -86,7 +87,9 @@ def scalarCategoryDiagramUniverse (C : Type v) [EnrichedCategory SSet.{u} C] :
     apply Cat.ext
     exact scalarOperator_comp f g
 
-/-- The same canonical scalar category map uses every enriched Hom and object map. -/
+/-- For enriched categories `C,D′` with object types in `Type v` and an enriched functor `F : C ⟶
+D′` over `SSet.{u}`, the natural transformation between their degreewise category diagrams
+induced by `F`. -/
 def scalarCategoryMapUniverse {D' : Type v} [EnrichedCategory SSet.{u} D']
     (F : EnrichedFunctor SSet.{u} C D') :
     scalarCategoryDiagramUniverse C ⟶ scalarCategoryDiagramUniverse D' where

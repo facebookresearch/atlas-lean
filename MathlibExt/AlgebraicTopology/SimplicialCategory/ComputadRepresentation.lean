@@ -9,21 +9,21 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
-public import MathlibExt.AlgebraicTopology.SimplicialCategory.WalkingAdjunction.FreeComputad
+public import MathlibExt.AlgebraicTopology.SimplicialCategory.FreeComputad
 public import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarCategory
 
 /-!
 # Representations of simplicial computads
 
-A representation assigns objects and images to the atomic arrows,
-compatibly with the simplicial operators. Free extension gives an
-enriched functor, and restriction to atoms recovers the assignment.
-These operations are mutually inverse.
+For a simplicial computad `A` on objects `O` and a category `C` enriched over `SSet.{max u w}`, an
+assignment specifies target objects and images of atomic arrows, compatible with the prescribed
+simplex-operator path images. Evaluation extends it to an enriched functor `A.Object ⟶ C`.
+Restriction to atoms and extension by path evaluation are inverse.
 
 ## References
 
-- Emily Riehl and Dominic Verity, *Homotopy coherent adjunctions and the
-  formal theory of monads*, Section 2.1, https://arxiv.org/abs/1310.8279.
+- Emily Riehl and Dominic Verity, *Homotopy coherent adjunctions and the formal theory of monads*,
+Section 2.1, https://arxiv.org/abs/1310.8279.
 -/
 
 @[expose] public section
@@ -37,7 +37,9 @@ namespace SSet.SimplicialComputad
 variable {O : Type w} {C : Type v} [EnrichedCategory SSet.{max u w} C]
   {G H : O → O → Type u}
 
-/-- Evaluate paths by the native free-category functor into the scalar category. -/
+/-- For an arrow family `G` on `O`, a simplicially enriched category `C`, object function `a : O →
+C`, degree `Δ` and values `g` of the atomic arrows in that degree, evaluate each finite
+`G`-path by identities and enriched composition in `C`. -/
 def evaluate (a : O → C) (Δ : SimplexCategoryᵒᵖ)
     (g : ∀ {x y}, G x y → (a x ⟶[SSet.{max u w}] a y).obj Δ) {x y : O} :
     Path G x y → (a x ⟶[SSet.{max u w}] a y).obj Δ :=
@@ -46,20 +48,24 @@ def evaluate (a : O → C) (Δ : SimplexCategoryᵒᵖ)
       map := g }
   (Paths.lift φ).map
 
-/-- The identity path is interpreted as the native enriched identity. -/
+/-- For an object function `a`, degree `Δ`, atomic values `g` and object `x`, evaluation of the
+empty path is the degree-`Δ` enriched identity at `a x`. -/
 theorem evaluate_nil (a : O → C) (Δ : SimplexCategoryᵒᵖ)
     (g : ∀ {x y}, G x y → (a x ⟶[SSet.{max u w}] a y).obj Δ) (x : O) :
     evaluate a Δ g (Quiver.Path.nil : Path G x x) =
       (eId SSet.{max u w} (a x)).app Δ PUnit.unit := rfl
 
-/-- Interpreting a cons uses the enriched composition. -/
+/-- For an object function `a`, degree `Δ`, atomic values `g`, path `p : x ⟶ y` and atomic arrow
+`e : y ⟶ z`, evaluation of `p.cons e` is the enriched composite of the evaluation of `p` and
+`g e`. -/
 theorem evaluate_cons (a : O → C) (Δ : SimplexCategoryᵒᵖ)
     (g : ∀ {x y}, G x y → (a x ⟶[SSet.{max u w}] a y).obj Δ) {x y z : O}
     (p : Path G x y) (e : G y z) :
     evaluate a Δ g (p.cons e) =
       (eComp SSet.{max u w} (a x) (a y) (a z)).app Δ ⟨evaluate a Δ g p, g e⟩ := rfl
 
-/-- Interpreting a singleton recovers its prescribed atomic value. -/
+/-- For an object function `a`, degree `Δ`, atomic values `g` and atomic arrow `e`, evaluation of
+its singleton path equals `g e`. -/
 theorem evaluate_single (a : O → C) (Δ : SimplexCategoryᵒᵖ)
     (g : ∀ {x y}, G x y → (a x ⟶[SSet.{max u w}] a y).obj Δ) {x y : O} (e : G x y) :
     evaluate a Δ g (single e) = g e := by
@@ -68,7 +74,8 @@ theorem evaluate_single (a : O → C) (Δ : SimplexCategoryᵒᵖ)
       map := g }
   exact Paths.lift_toPath φ e
 
-/-- Interpretation preserves the path composition. -/
+/-- For an object function `a`, degree `Δ`, atomic values `g` and composable paths `p,q`,
+evaluation of `p.comp q` is the enriched composite of their evaluations. -/
 theorem evaluate_comp (a : O → C) (Δ : SimplexCategoryᵒᵖ)
     (g : ∀ {x y}, G x y → (a x ⟶[SSet.{max u w}] a y).obj Δ) {x y z : O}
     (p : Path G x y) (q : Path G y z) :
@@ -79,7 +86,8 @@ theorem evaluate_comp (a : O → C) (Δ : SimplexCategoryᵒᵖ)
       map := g }
   exact (Paths.lift φ).map_comp p q
 
-/-- Atomic equality determines equality of the complete path interpretations. -/
+/-- For an object function `a`, degree `Δ` and atomic-value assignments `g,h` that agree on every
+atomic arrow, their evaluations agree on every finite path. -/
 theorem evaluate_congr (a : O → C) (Δ : SimplexCategoryᵒᵖ)
     (g h : ∀ {x y}, G x y → (a x ⟶[SSet.{max u w}] a y).obj Δ)
     (e : ∀ {x y} (p : G x y), g p = h p) {x y : O} (p : Path G x y) :
@@ -91,7 +99,9 @@ theorem evaluate_congr (a : O → C) (Δ : SimplexCategoryᵒᵖ)
   | nil => rfl
   | cons p f ih => rw [evaluate_cons, evaluate_cons, ih, e]
 
-/-- Interpreting a free extension evaluates each of its path images. -/
+/-- For an object function `a`, degree `Δ`, values `g` of the arrows of `H` and an assignment `f`
+of `G`-arrows to `H`-paths, evaluating `pathMap f p` equals evaluating `p` with each atom
+assigned the evaluation of its path image under `f`. -/
 theorem evaluate_pathMap (a : O → C) (Δ : SimplexCategoryᵒᵖ)
     (g : ∀ {x y}, H x y → (a x ⟶[SSet.{max u w}] a y).obj Δ)
     (f : ∀ {x y}, G x y → Path H x y) {x y : O} (p : Path G x y) :
@@ -106,7 +116,9 @@ theorem evaluate_pathMap (a : O → C) (Δ : SimplexCategoryᵒᵖ)
   | cons p e ih =>
     rw [pathMap_cons, evaluate_comp, ih, evaluate_cons]
 
-/-- Scalar operators commute with the interpretation of paths. -/
+/-- For an object function `a`, simplex operator `θ : Δ ⟶ Δ′`, atomic values `g` and a path `p`,
+applying the target Hom operator to its evaluation equals evaluating `p` with atomic values
+obtained by applying that operator to `g`. -/
 theorem evaluate_scalar (a : O → C) {Δ Δ' : SimplexCategoryᵒᵖ} (θ : Δ ⟶ Δ')
     (g : ∀ {x y}, G x y → (a x ⟶[SSet.{max u w}] a y).obj Δ) {x y : O} (p : Path G x y) :
     (a x ⟶[SSet.{max u w}] a y).map θ (evaluate a Δ g p) =
@@ -128,20 +140,26 @@ theorem evaluate_scalar (a : O → C) {Δ Δ' : SimplexCategoryᵒᵖ} (θ : Δ 
 
 variable (A : SimplicialComputad.{u, w} O)
 
-/-- The primitive interpretation, with no assumed strict-functor extension. -/
+/-- For a simplicial computad `A` and simplicially enriched category `C`, target objects and
+values of every atomic arrow that commute with simplex operators via evaluation of their
+prescribed path images. -/
 @[ext]
 structure Assignment where
-  /-- The object function. -/
+  /-- The object of `C` assigned to each object label of the computad. -/
   obj : O → C
-  /-- The images of all atomic arrows. -/
+  /-- For each degree `Δ` and pair of labels `x,y`, the degree-`Δ` target Hom simplex assigned to
+  every atomic arrow of `A` from `x` to `y`. -/
   atom (Δ : SimplexCategoryᵒᵖ) {x y : O} :
     A.generator Δ x y → (obj x ⟶[SSet.{max u w}] obj y).obj Δ
-  /-- Simplex operators act by their prescribed path images. -/
+  /-- For a simplex operator `θ` and atomic arrow `g`, applying the target Hom operator to its
+  assigned value equals evaluation of the path `A.operator θ g` with the target-degree atomic
+  values. -/
   operator {Δ Δ' : SimplexCategoryᵒᵖ} (θ : Δ ⟶ Δ') {x y : O} (g : A.generator Δ x y) :
     (obj x ⟶[SSet.{max u w}] obj y).map θ (atom Δ g) =
       evaluate obj Δ' (atom Δ') (A.operator θ g)
 
-/-- All scalar equations of a primitive interpretation hold on complete paths. -/
+/-- For a computad assignment `d`, simplex operator `θ : Δ ⟶ Δ′` and a degree-`Δ` path `p`,
+applying the target Hom operator to its evaluation equals evaluation of `A.map θ p`. -/
 theorem Assignment.map_natural (d : Assignment A (C := C))
     {Δ Δ' : SimplexCategoryᵒᵖ} (θ : Δ ⟶ Δ') {x y : O}
     (p : Path (A.generator Δ) x y) :
@@ -151,7 +169,8 @@ theorem Assignment.map_natural (d : Assignment A (C := C))
     ((evaluate_congr d.obj Δ' _ _ (fun g => d.operator θ g) p).trans
       (evaluate_pathMap d.obj Δ' (d.atom Δ') (A.operator θ) p).symm)
 
-/-- The native free-category construction gives the strict enriched interpretation. -/
+/-- For a computad assignment `d` in a simplicially enriched category `C`, the enriched functor
+from `A.Object` to `C` obtained by evaluating all atomic paths. -/
 def Assignment.toFunctor (d : Assignment A (C := C)) : EnrichedFunctor SSet.{max u w}
   A.Object C where
   obj x := d.obj x.label
@@ -168,8 +187,8 @@ def Assignment.toFunctor (d : Assignment A (C := C)) : EnrichedFunctor SSet.{max
     ext Δ p
     exact evaluate_comp d.obj Δ (d.atom Δ) p.1 p.2
 
-/-- A strict enriched functor is exactly the native free evaluation of its atomic
-images. -/
+/-- For an enriched functor `F : A.Object ⟶ C` and a path `p` in degree `Δ`, its Hom image is the
+evaluation of `p` with each atom assigned its image under `F`. -/
 theorem functor_map_path (F : EnrichedFunctor SSet.{max u w} A.Object C)
     (Δ : SimplexCategoryᵒᵖ) {x y : O} (p : Path (A.generator Δ) x y) :
     (F.map ⟨x⟩ ⟨y⟩).app Δ p =
@@ -190,7 +209,8 @@ theorem functor_map_path (F : EnrichedFunctor SSet.{max u w} A.Object C)
       (fun q => (eComp SSet.{max u w} (F.obj ⟨x.label⟩) (F.obj ⟨y.label⟩) (F.obj ⟨z.label⟩)).app Δ
         ⟨q, (F.map ⟨y.label⟩ ⟨z.label⟩).app Δ (single g)⟩) ih)
 
-/-- Read the object function and every atomic image of a strict enriched functor. -/
+/-- For an enriched functor `F : A.Object ⟶ C`, the computad assignment obtained by its object
+function and Hom images of singleton atomic paths. -/
 def readback (F : EnrichedFunctor SSet.{max u w} A.Object C) : Assignment A (C := C) where
   obj x := F.obj ⟨x⟩
   atom Δ {x y} g := (F.map ⟨x⟩ ⟨y⟩).app Δ (single g)
@@ -205,7 +225,7 @@ def readback (F : EnrichedFunctor SSet.{max u w} A.Object C) : Assignment A (C :
           (fun {x y} e => (F.map ⟨x⟩ ⟨y⟩).app Δ' (single e)) (A.operator θ g) :=
         functor_map_path A F Δ' (A.operator θ g)
 
-/-- The reconstruction retains the strict enriched functor. -/
+/-- For an enriched functor `F : A.Object ⟶ C`, extending its atomic assignment returns `F`. -/
 theorem toFunctor_readback (F : EnrichedFunctor SSet.{max u w} A.Object C) :
     (readback A F).toFunctor A = F := by
   refine EnrichedFunctor.ext SSet.{max u w} (F := (readback A F).toFunctor A) (G := F)
@@ -214,7 +234,8 @@ theorem toFunctor_readback (F : EnrichedFunctor SSet.{max u w} A.Object C) :
   ext Δ p
   exact (functor_map_path A F Δ p).symm
 
-/-- Reading the reconstructed functor retains every primitive field. -/
+/-- For a computad assignment `d`, restricting its enriched extension to objects and atomic arrows
+returns `d`. -/
 theorem readback_toFunctor (d : Assignment A (C := C)) :
     readback A (d.toFunctor A) = d := by
   apply Assignment.ext
@@ -223,8 +244,9 @@ theorem readback_toFunctor (d : Assignment A (C := C)) :
     funext Δ x y g
     exact evaluate_single d.obj Δ (d.atom Δ) g
 
-/-- Enriched functors from the category of `A` to `C` correspond bijectively to assignments of
-object and atomic images satisfying the prescribed equations for simplex operators. -/
+/-- For a simplicial computad `A` and simplicially enriched category `C`, enriched functors
+`A.Object ⟶ C` correspond bijectively to object and atomic-arrow assignments satisfying the
+prescribed simplex-operator equations. -/
 def functorEquiv : (EnrichedFunctor SSet.{max u w} A.Object C) ≃ Assignment A (C := C) where
   toFun := readback A
   invFun := Assignment.toFunctor A

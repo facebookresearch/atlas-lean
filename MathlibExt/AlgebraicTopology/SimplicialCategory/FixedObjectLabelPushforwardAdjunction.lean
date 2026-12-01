@@ -10,11 +10,13 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLabelPushforwardFunctor
 import Mathlib.CategoryTheory.Adjunction.Basic
 
-/-! # Arbitrary-label enriched pushforward is genuinely left adjoint to restriction
+/-!
+# Label pushforward is left adjoint to restriction
 
-The two map inverse laws and source and target naturality
-construct the adjunction. Its unit is the source-generator
-inclusion; its counit evaluates the presented generators.
+For an arbitrary function `a : A → O` between universe-`u` object-label types, label pushforward of
+simplicial categories is left adjoint to restriction along `a`. The unit includes the source Hom
+generators, the counit evaluates their presentation, and both triangle identities hold in the
+fixed-label enriched categories.
 -/
 
 noncomputable section
@@ -25,8 +27,10 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.LabelPushforward
 
 variable {A O : Type u} (a : A → O)
 
-/-- For a : A → O with A and O in universe u, label pushforward along a is left adjoint to
-label restriction along a. -/
+/--
+For any function `a : A → O` with `A` and `O` in `Type u`, label pushforward along `a` is left
+adjoint to label restriction along `a`.
+-/
 def adjunction : functor a ⊣ LabelRestriction.functor a :=
   Adjunction.mkOfHomEquiv {
     homEquiv := homEquiv a
@@ -39,17 +43,25 @@ def adjunction : functor a ⊣ LabelRestriction.functor a :=
       rw [← homEquiv_symm_apply, Equiv.apply_symm_apply]
     homEquiv_naturality_right := homEquiv_target a }
 
-/-- The adjunction unit at C is unit a C. -/
+/--
+For `C : FixedObjects A`, the adjunction unit component is the label-pushforward map `unit a C`.
+-/
 theorem unit_app (C : FixedObjects A) : (adjunction a).unit.app C = unit a C := by
   change unit a C ≫ (LabelRestriction.functor a).map (𝟙 (object a C)) = unit a C
   exact (congrArg (fun k => unit a C ≫ k)
     ((LabelRestriction.functor a).map_id (object a C))).trans (Category.comp_id _)
 
-/-- The adjunction counit is the extension of the identity functor. -/
+/--
+For `D : FixedObjects O`, the adjunction counit is the pushforward extension of the identity map on
+its restriction along `a`.
+-/
 theorem counit_app (D : FixedObjects O) :
     (adjunction a).counit.app D = desc a (LabelRestriction.object a D) (𝟙 _) := rfl
 
-/-- Every counit generator is evaluated through its Hom map and both image equalities. -/
+/--
+For `D : FixedObjects O` and labels `x y : O`, the counit Hom map composed with the presentation
+generator equals the interpretation `imageMap` of the identity on the restricted target.
+-/
 theorem counit_generator (D : FixedObjects O) (x y : O) :
     Presentations.generator (quiver a (LabelRestriction.object a D))
       (relations a (LabelRestriction.object a D)) x y ≫
@@ -57,7 +69,10 @@ theorem counit_generator (D : FixedObjects O) (x y : O) :
         imageMap a (LabelRestriction.object a D) (𝟙 _) x y :=
   generator_desc a (LabelRestriction.object a D) (𝟙 _) x y
 
-/-- The counit preserves the complete enriched composition on every target-label triple. -/
+/--
+For `D : FixedObjects O` and labels `x y z : O`, the Hom maps of the adjunction counit preserve
+enriched composition.
+-/
 theorem counit_composition (D : FixedObjects O) (x y z : O) :
     compositionMap ((functor a).obj ((LabelRestriction.functor a).obj D)) x y z ≫
       homMap ((adjunction a).counit.app D) x z =
@@ -65,16 +80,20 @@ theorem counit_composition (D : FixedObjects O) (x y z : O) :
           homMap ((adjunction a).counit.app D) y z) ≫ compositionMap D x y z :=
   compositionMap_homMap ((adjunction a).counit.app D) x y z
 
-/-- Pushforward of the unit followed by the counit at the pushforward enrichment equals its
-identity map. -/
+/--
+For `C : FixedObjects A`, pushforward of its unit followed by the counit at its pushforward is the
+identity enriched functor.
+-/
 theorem left_triangle (C : FixedObjects A) :
     (functor a).map (unit a C) ≫
       (adjunction a).counit.app ((functor a).obj C) = 𝟙 ((functor a).obj C) := by
   rw [← unit_app]
   exact (adjunction a).left_triangle_components C
 
-/-- The unit at a restricted enrichment followed by restriction of the counit equals the
-identity on that restricted enrichment. -/
+/--
+For `D : FixedObjects O`, the unit at its restriction followed by restriction of the counit is the
+identity on the restricted enrichment.
+-/
 theorem right_triangle (D : FixedObjects O) :
     unit a ((LabelRestriction.functor a).obj D) ≫
       (LabelRestriction.functor a).map ((adjunction a).counit.app D) =

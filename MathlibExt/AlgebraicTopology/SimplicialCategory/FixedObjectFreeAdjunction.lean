@@ -12,13 +12,12 @@ import Mathlib.CategoryTheory.Pi.Basic
 import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
-# The fixed-object free and Hom adjunction
+# Free simplicial categories and their Hom families
 
-The source is the category of ordered Hom families.
-Its free functor uses the canonical finite-path enrichment, and its right
-adjoint reads every complete Hom. The unit is the
-generator; the counit evaluates all paths by the
-Composition. All object labels, maps and both triangle identities are retained.
+For `O : Type u`, the free simplicial-category functor on `O × O`-indexed simplicial sets is left
+adjoint to the functor taking the Hom family of a simplicial category labelled by `O`. The unit
+includes generators as length-one paths; the counit evaluates paths using identities and
+composition. The two triangle identities hold as fixed-label enriched functor equations.
 -/
 
 noncomputable section
@@ -31,13 +30,20 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.FixedObjectFree
 
 variable {O : Type u}
 
-/-- The category of `O × O`-indexed simplicial sets. -/
+/--
+For `O : Type u`, the category of `O × O`-indexed families of simplicial sets.
+-/
 abbrev Families (O : Type u) := O × O → SSet.{u}
 
-/-- Read a Hom family as the canonical supplied generating quiver. -/
+/--
+For a Hom family `Q`, the simplicial quiver on `O` with `Q (x, y)` as its Hom object.
+-/
 def quiver (Q : Families O) : SimplicialQuiver.Data O := ⟨fun x y => Q (x, y)⟩
 
-/-- The free enrichment uses the generators and finite path composition. -/
+/--
+The functor taking a Hom family on `O` to its free simplicial category of finite paths, and
+extending componentwise maps to paths.
+-/
 def freeFunctor : Families O ⥤ FixedObjects O where
   obj Q := FreeQuiver.object (quiver Q)
   map {Q R} f := FreeQuiver.map (Q := quiver Q) (R := quiver R) (fun x y => f (x, y))
@@ -50,8 +56,10 @@ def freeFunctor : Families O ⥤ FixedObjects O where
     intro x y
     erw [FreeQuiver.generator_map]
 
-/-- The functor sending a fixed-label enrichment to its Hom family and an enriched map to its
-family of Hom maps. -/
+/--
+The functor taking a labelled simplicial category to its Hom family and an enriched functor to its
+componentwise Hom maps.
+-/
 def underlyingFunctor : FixedObjects O ⥤ Families O where
   obj C p := hom C p.1 p.2
   map f p := homMap f p.1 p.2
@@ -62,7 +70,10 @@ def underlyingFunctor : FixedObjects O ⥤ Families O where
     funext p
     exact homMap_comp f g p.1 p.2
 
-/-- The unit retains each generating Hom simplex as its length-one path. -/
+/--
+The natural transformation from a Hom family to the Hom family of its free category, including each
+generator as a length-one path.
+-/
 def unit : 𝟭 (Families O) ⟶ freeFunctor.{u} (O := O) ⋙ underlyingFunctor.{u} (O := O) where
   app Q p := FreeQuiver.generator (quiver Q) p.1 p.2
   naturality Q R f := by
@@ -70,26 +81,26 @@ def unit : 𝟭 (Families O) ⟶ freeFunctor.{u} (O := O) ⋙ underlyingFunctor.
     exact (FreeQuiver.generator_map (Q := quiver Q) (R := quiver R) (fun x y => f (x,
       y)) p.1 p.2).symm
 
-/-- The path evaluation uses the supplied target composition. -/
+/--
+For `C : FixedObjects O`, the enriched functor from the free category on its Hom family to `C` that
+evaluates finite paths by identities and composition.
+-/
 def evaluate (C : FixedObjects O) :
     (freeFunctor.{u} (O := O)).obj ((underlyingFunctor.{u} (O := O)).obj C) ⟶ C :=
   FreeQuiver.extend (quiver ((underlyingFunctor.{u} (O := O)).obj C)) C (fun x y => 𝟙 (hom C x y))
 
-/-- Composing the generating inclusion with path evaluation gives the identity on
-hom C x y. -/
+/--
+For `C : FixedObjects O` and labels `x y : O`, the generating inclusion followed by the Hom map of
+path evaluation is the identity on `hom C x y`.
+-/
 theorem generator_evaluate (C : FixedObjects O) (x y : O) :
     FreeQuiver.generator (quiver ((underlyingFunctor.{u} (O := O)).obj C)) x y ≫
       homMap (evaluate C) x y = 𝟙 (hom C x y) :=
   FreeQuiver.generator_extend _ _ _ x y
 
-/-- Path evaluation is natural in every fixed-label enriched map `f : C ⟶ D`:
-
-```lean
-FreeQuiver.map
-  (Q := quiver ((underlyingFunctor.{u} (O := O)).obj C))
-  (R := quiver ((underlyingFunctor.{u} (O := O)).obj D))
-  (fun x y => homMap f x y) ≫ evaluate D = evaluate C ≫ f
-```
+/--
+For a fixed-label enriched functor `f : C ⟶ D`, mapping free paths by the Hom maps of `f` and then
+evaluating in `D` equals evaluating in `C` and then applying `f`.
 -/
 theorem evaluate_naturality {C D : FixedObjects O} (f : C ⟶ D) :
     FreeQuiver.map
@@ -112,19 +123,27 @@ theorem evaluate_naturality {C D : FixedObjects O} (f : C ⟶ D) :
     _ = homMap f x y := by erw [Category.assoc, generator_evaluate, Category.comp_id]
     _ = _ := by erw [← Category.assoc, generator_evaluate, Category.id_comp]
 
-/-- The counit evaluates all finite paths in the supplied enriched target. -/
+/--
+The counit from the free category on the Hom family of a labelled simplicial category to that
+category, given by path evaluation.
+-/
 def counit : underlyingFunctor.{u} (O := O) ⋙ freeFunctor.{u} (O := O) ⟶ 𝟭 (FixedObjects O) where
   app C := evaluate C
   naturality _C _D f := evaluate_naturality f
 
-/-- Composing the generating inclusion with the counit’s Hom map gives the identity on
-hom C x y. -/
+/--
+For `C : FixedObjects O` and labels `x y : O`, the generating inclusion followed by the counit Hom
+map is the identity on `hom C x y`.
+-/
 theorem generator_counit (C : FixedObjects O) (x y : O) :
     FreeQuiver.generator (quiver ((underlyingFunctor.{u} (O := O)).obj C)) x y ≫
       homMap ((counit.{u} (O := O)).app C) x y = 𝟙 (hom C x y) :=
   generator_evaluate C x y
 
-/-- The free generator and path evaluation satisfy the left triangle. -/
+/--
+For a Hom family `Q`, applying the free functor to its unit and then the counit at its free category
+gives the identity enriched functor.
+-/
 theorem free_triangle (Q : Families O) :
     (freeFunctor.{u} (O := O)).map ((unit.{u} (O := O)).app Q) ≫
       (counit.{u} (O := O)).app ((freeFunctor.{u} (O := O)).obj Q) =
@@ -134,7 +153,10 @@ theorem free_triangle (Q : Families O) :
   ext n a
   rfl
 
-/-- The Hom unit and counit satisfy the right triangle at every pair. -/
+/--
+For a labelled simplicial category `C`, the unit at its Hom family followed by the Hom-family image
+of the counit is the identity family map.
+-/
 theorem underlying_triangle (C : FixedObjects O) :
     (unit.{u} (O := O)).app ((underlyingFunctor.{u} (O := O)).obj C) ≫
       (underlyingFunctor.{u} (O := O)).map ((counit.{u} (O := O)).app C) =
@@ -142,18 +164,27 @@ theorem underlying_triangle (C : FixedObjects O) :
   funext p
   exact generator_counit C p.1 p.2
 
-/-- The free and Hom functors form an adjunction on the unchanged labels. -/
+/--
+For `O : Type u`, the adjunction between the free simplicial category on a Hom family and the
+Hom-family functor on `FixedObjects O`.
+-/
 def adjunction : freeFunctor.{u} (O := O) ⊣ underlyingFunctor.{u} (O := O) where
   unit := unit.{u} (O := O)
   counit := counit.{u} (O := O)
   left_triangle_components := free_triangle
   right_triangle_components := underlying_triangle
 
-/-- The adjunction unit at Q and pair p is the generating inclusion at that pair. -/
+/--
+For a Hom family `Q` and pair `p : O × O`, the adjunction unit component is the length-one
+generating inclusion at `p`.
+-/
 theorem adjunction_unit (Q : Families O) (p : O × O) :
     (adjunction.{u} (O := O)).unit.app Q p = FreeQuiver.generator (quiver Q) p.1 p.2 := rfl
 
-/-- The adjunction counit at C is its enriched path-evaluation map. -/
+/--
+For `C : FixedObjects O`, the adjunction counit is the enriched path-evaluation functor `evaluate
+C`.
+-/
 theorem adjunction_counit (C : FixedObjects O) :
     (adjunction.{u} (O := O)).counit.app C = counit.app C := rfl
 

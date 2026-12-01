@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornFaces
 import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 
 /-!
-# Every coherent boundary face
+# Faces of a coherent-nerve boundary simplex
 
-The supplied boundary map has all its vertices and
-complete enriched face functors. Every common-face equation follows
-from its naturality. Restriction to any horn
-retains the same faces and individual vertices.
+A map ∂Δ[n+2] → N(C) determines an enriched functor on every codimension-one face. Any horn
+restriction has the same retained faces. Two boundary faces agree on their common
+codimension-two face, by simplicial naturality.
 -/
 
 noncomputable section
@@ -30,27 +29,27 @@ open SimplicialEnrichment
 variable {C : Carrier.{u}} {n : ℕ}
   (f : (∂Δ[n + 2] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
 
-/-- The supplied boundary face functor at its same individual ordinal label. -/
+/-- The enriched (n+1)-simplex determined by the j-face of the boundary map. -/
 def faceFunctor (j : Fin (n + 3)) : coherentSimplex.{u} ⦋n + 1⦌ ⟶ C :=
   SSet.yonedaEquiv (SSet.boundary.ι j ≫ f)
 
-/-- The same full boundary contains each horn. -/
+/-- Every horn Λ[n+2, i] is a subcomplex of ∂Δ[n+2]. -/
 theorem horn_le_boundary (i : Fin (n + 3)) :
     (Λ[n + 2, i] : (Δ[n + 2] : SSet.{u}).Subcomplex) ≤ ∂Δ[n + 2] := by
   rw [SSet.horn_eq_iSup]
   exact iSup_le (fun j => SSet.face_singleton_compl_le_boundary j.1)
 
-/-- The boundary map restricted to the same specified horn. -/
+/-- Restrict the boundary map to the horn with missing face i. -/
 def horn (i : Fin (n + 3)) : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C :=
   SSet.Subcomplex.homOfLE (horn_le_boundary i) ≫ f
 
-/-- The horn restriction retains the same supplied face. -/
+/-- For j ≠ i, the j-face of the horn restriction equals the j-face of the boundary map. -/
 theorem horn_face (i j : Fin (n + 3)) (hj : j ≠ i) :
     HornFaces.faceFunctor (horn f i) j hj = faceFunctor f j := by
   rw [HornFaces.faceFunctor_yoneda]
   congr 1
 
-/-- Every pair of full boundary faces agrees on the same common face. -/
+/-- For j < k, the j- and k-boundary functors agree after restriction to their common face. -/
 theorem faceFunctor_compatibility (j k : Fin (n + 3)) (hjk : j < k) :
     coherentSimplexMap (SimplexCategory.δ (k.pred (Fin.ne_zero_of_lt hjk))) ≫ faceFunctor f j =
       coherentSimplexMap (SimplexCategory.δ (j.castPred (Fin.ne_last_of_lt hjk))) ≫

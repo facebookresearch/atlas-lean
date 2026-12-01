@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomSuspensionForw
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomSuspensionUnits
 
 /-!
-# Enriched suspension functors of Hom maps
+# Functorial interpretation of a two-object suspension
 
-A supplied simplicial map into one enriched Hom extends to a
-enriched functor from its free two-object suspension. The
-free universal property gives every path map and both
-inverse readbacks. Object labels and cells are retained.
+For a simplicial set K and objects x, y of a simplicially enriched category C, a map K → Hom(x,
+y) interprets the suspension quiver and extends to an enriched functor from its free category.
+It sends left to x and right to y, and its forward generator recovers the given Hom map.
 -/
 
 noncomputable section
@@ -27,19 +26,19 @@ namespace CategoryTheory.CoherentRealization.HomSuspensionFunctor
 open SimplicialEnrichment SimplicialQuiver HomSuspensionGenerators
 variable (K : SSet.{u}) (C : Type v) (x y : C)
 
-/-- The supplied source and target as the two suspension object images. -/
+/-- Assign x to the left suspension object and y to the right object. -/
 def objectMap (a : Objects.{u}) : C := if a = left then x else y
 
-/-- The source object label is sent to the supplied individual target source. -/
+/-- The left suspension object is assigned x. -/
 theorem objectMap_left : objectMap.{u, v} C x y left = x := by simp only [objectMap, ite_true]
 
-/-- The right object label is sent to the supplied individual target target. -/
+/-- The right suspension object is assigned y. -/
 theorem objectMap_right : objectMap.{u, v} C x y right = y := by
   simp only [objectMap, ite_eq_right left_ne_right.symm]
 
 variable [EnrichedCategory SSet.{u} C]
 
-/-- Interpret the sole simplicial generator by the supplied Hom map. -/
+/-- Interpret the sole generating Hom K by the map f : K → Hom(x, y). -/
 def interpretation (f : K ⟶ (x ⟶[SSet.{u}] y)) : Interpretation (quiver K) C where
   obj := objectMap.{u, v} C x y
   map a b := by
@@ -53,21 +52,21 @@ def interpretation (f : K ⟶ (x ⟶[SSet.{u}] y)) : Interpretation (quiver K) C
         app n := ↾fun a => False.elim (h (generator_endpoints K a))
         naturality n m θ := by ext a; exact False.elim (h (generator_endpoints K a)) }
 
-/-- The enriched functor extending the supplied simplicial Hom map and
-object labels. -/
+/-- Extend f to an enriched functor from the free two-object suspension of K. -/
 def functor (f : K ⟶ (x ⟶[SSet.{u}] y)) : EnrichedFunctor SSet.{u} (carrier K) C :=
   (interpretation K C x y f).extend
 
-/-- The suspension functor keeps the supplied individual source image. -/
+/-- The enriched suspension functor sends left to x. -/
 theorem functor_left (f : K ⟶ (x ⟶[SSet.{u}] y)) : (functor K C x y f).obj left = x :=
   objectMap_left.{u, v} C x y
 
-/-- The suspension functor keeps the supplied individual target image. -/
+/-- The enriched suspension functor sends right to y. -/
 theorem functor_right (f : K ⟶ (x ⟶[SSet.{u}] y)) : (functor K C x y f).obj right = y :=
   objectMap_right.{u, v} C x y
 
-/-- The simplicial generating map is the Hom readback of the
-suspension functor. -/
+/-- The enriched suspension functor restricts on the forward generator to f, after endpoint
+transport.
+-/
 theorem generator_readback (f : K ⟶ (x ⟶[SSet.{u}] y)) :
     HomSuspensionForward.generator K ≫ (functor K C x y f).map left right ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (functor_left K C x y f)

@@ -12,13 +12,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentCubeCoordinates
 import MathlibExt.AlgebraicTopology.CategoricalSource.HornBasic
 
 /-!
-# Coherent Hom-box word conditions
+# Simplicial word tests for path open boxes
 
-The coherent Hom-box membership is stated on the same
-path chain. A retained top face means the supplied middle vertex
-is in every scalar vertex; another boundary face means its
-vertex is in none or all of them. No compatibility or filler conclusion
-is an input.
+A simplex of Δ[1] is a monotone binary word. The top endpoint consists of constant-one words,
+and the boundary consists of constant-zero or constant-one words. Applying these tests to
+path-membership coordinates describes the open box and identifies it with the horn-path
+subcomplex.
 -/
 
 noncomputable section
@@ -29,7 +28,7 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.HomBoxWords
 open MappingCube CubeCoordinates CubeBoundary
 
-/-- The scalar interval word at the supplied scalar degree. -/
+/-- The monotone binary word represented by a simplex of Δ[1]. -/
 abbrev word {q : SimplexCategoryᵒᵖ} (s : (Δ[1] : SSet.{u}).obj q) : Fin (q.unop.len + 1) →o Fin 2 :=
   (SSet.stdSimplex.objEquiv s).toOrderHom
 
@@ -37,7 +36,7 @@ private theorem bit_one_of_ne_zero (b : Fin 2) (h : b ≠ 0) : b = 1 := by omega
 private theorem bit_zero_of_ne_one (b : Fin 2) (h : b ≠ 1) : b = 0 := by omega
 private theorem bit_zero_ne_one : (0 : Fin 2) ≠ 1 := by decide
 
-/-- The retained upper endpoint horn is exactly a coordinate word at one. -/
+/-- A Δ[1]-simplex belongs to its top endpoint iff its word is constantly 1. -/
 theorem upper_word_iff {q : SimplexCategoryᵒᵖ} (s : (Δ[1] : SSet.{u}).obj q) :
     s ∈ (Λ[1, (1 : Fin 2)]).obj q ↔ ∀ t, word s t = 1 := by
   rcases q with ⟨⟨d⟩⟩
@@ -55,7 +54,7 @@ theorem upper_word_iff {q : SimplexCategoryᵒᵖ} (s : (Δ[1] : SSet.{u}).obj q
     have h1 : (s t : Fin 2) = 1 := h t
     exact bit_zero_ne_one (ht.symm.trans h1)
 
-/-- An interval boundary word is exactly constant zero or constant one. -/
+/-- A Δ[1]-simplex lies in ∂Δ[1] iff its word is constantly 0 or constantly 1. -/
 theorem boundary_word_iff {q : SimplexCategoryᵒᵖ} (s : (Δ[1] : SSet.{u}).obj q) :
     s ∈ (∂Δ[1]).obj q ↔ (∀ t, word s t = 0) ∨ (∀ t, word s t = 1) := by
   rcases q with ⟨⟨d⟩⟩
@@ -81,8 +80,9 @@ theorem boundary_word_iff {q : SimplexCategoryᵒᵖ} (s : (Δ[1] : SSet.{u}).ob
       have h1 : (s t : Fin 2) = 1 := h t
       exact bit_zero_ne_one (ht.symm.trans h1)
 
-/-- Coherent Hom-box membership is transported by its Hom-cube
-isomorphism. -/
+/-- For i ≤ j, the interval-cube isomorphism identifies path-open-box membership with cube upper-box
+membership.
+-/
 theorem mem_homBox_iff {J : Type u} [LinearOrder J] {i j : J} (hij : i ≤ j)
     (k : IntervalHom.Interior i j) {q : SimplexCategoryᵒᵖ}
     (p : (nerve (SimplicialThickening.Path i j)).obj q) :
@@ -104,8 +104,9 @@ theorem mem_homBox_iff {J : Type u} [LinearOrder J] {i j : J} (hij : i ≤ j)
     exact (congrArg (fun x => (intervalCubeIso hij).inv.app q x) hy).trans
       (congr($((intervalCubeIso hij).hom_inv_id).app q p))
 
-/-- Coordinate zero means absence of that same interior vertex in the
-path. -/
+/-- For i ≤ j, the coordinate word is 0 at a chain vertex iff that interior vertex is absent from
+the path.
+-/
 theorem coordinate_zero_iff {J : Type u} [LinearOrder J] {i j : J} (hij : i ≤ j)
     {q : SimplexCategoryᵒᵖ} (p : (nerve (SimplicialThickening.Path i j)).obj q)
     (t : IntervalHom.Interior i j) (a : Fin (q.unop.len + 1)) :
@@ -127,8 +128,9 @@ namespace CategoryTheory.CoherentRealization.HomOpenBox
 open IntervalHom HomBoxWords CubeCoordinates
 variable {J : Type u} [LinearOrder J] {i j : J}
 
-/-- The geometric coherent Hom box consists of chains retaining the distinguished vertex,
-or wholly omitting or retaining another interior vertex. -/
+/-- For i ≤ j, a chain belongs to the open box iff k occurs in every path or another interior vertex
+occurs in all or none.
+-/
 theorem mem_iff (hij : i ≤ j) (k : Interior i j) {q : SimplexCategoryᵒᵖ}
     (p : (nerve (SimplicialThickening.Path i j)).obj q) :
     p ∈ (subcomplex hij k).obj q ↔
@@ -165,8 +167,7 @@ theorem mem_iff (hij : i ≤ j) (k : Interior i j) {q : SimplexCategoryᵒᵖ}
         intro a
         exact (interval_coordinate_one_iff hij p t.val a).mpr (ht a)
 
-/-- For `i ≤ j` and an interior vertex `k`, the Hom open-box subcomplex at `k` equals the
-horn-path subcomplex `MathlibExt.CategoricalSource.hornPaths i j k.val`. -/
+/-- For i ≤ j, the distinguished path open box equals the hornPaths subcomplex. -/
 theorem subcomplex_eq_hornPaths (hij : i ≤ j) (k : Interior i j) :
     subcomplex hij k = MathlibExt.CategoricalSource.hornPaths i j k.val := by
   apply Subfunctor.ext

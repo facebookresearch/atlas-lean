@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomSuspensionGene
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentVertices
 
 /-!
-# Unit and empty Hom objects of the simplicial suspension
+# Diagonal and reverse Homs of a suspension
 
-The free suspension has only its empty paths on either
-individual object label and no reverse path. Its two diagonal
-Hom objects are the tensor unit. The given simplicial generating
-Hom is not quotiented or replaced by an assumed model.
+For a simplicial set K, the free two-object suspension has only identity paths on each diagonal
+and no path from right to left. Its diagonal Hom simplicial sets are tensor units, and its
+reverse Hom is empty.
 -/
 
 noncomputable section
@@ -27,13 +26,12 @@ namespace CategoryTheory.CoherentRealization.HomSuspensionUnits
 open SimplicialQuiver HomSuspensionGenerators
 variable (K : SSet.{u})
 
-/-- Every reverse free path would force the two distinct suspension labels
-to coincide. -/
+/-- There is no path from right to left in the suspension quiver. -/
 theorem no_reverse {n : SimplexCategoryᵒᵖ}
     (p : SimplicialQuiver.Path (quiver K) n right left) : False :=
   left_ne_right (path_to_left K p).symm
 
-/-- A free path beginning at `right` must also end at `right`. -/
+/-- Every path with source right has target right. -/
 theorem path_from_right {n : SimplexCategoryᵒᵖ} {a : Objects.{u}}
     (p : SimplicialQuiver.Path (quiver K) n right a) : a = right := by
   let _ : Quiver Objects.{u} := quiverAt (quiver K) n
@@ -43,7 +41,7 @@ theorem path_from_right {n : SimplexCategoryᵒᵖ} {a : Objects.{u}}
     subst b
     exact False.elim (no_generator_from_right K a)
 
-/-- A free path on the right label is the empty path. -/
+/-- Every path from right to right is the empty identity path. -/
 theorem path_right_right {n : SimplexCategoryᵒᵖ}
     (p : SimplicialQuiver.Path (quiver K) n right right) :
     p = @Quiver.Path.nil Objects.{u} (quiverAt (quiver K) n) right := by
@@ -55,10 +53,10 @@ theorem path_right_right {n : SimplexCategoryᵒᵖ}
     subst b
     exact False.elim (no_generator_from_right K a)
 
-/-- The free left diagonal Hom is the simplicial tensor unit. -/
+/-- The left diagonal Hom of the free suspension is isomorphic to the simplicial tensor unit. -/
 def leftUnitIso : 𝟙_ SSet.{u} ≅ freeHom (quiver K) left left where
   hom := freeId (quiver K) left
-  inv := SimplicialEnrichment.toUnit _
+  inv := CartesianMonoidalCategory.toUnit _
   hom_inv_id := by ext n p; rfl
   inv_hom_id := by
     apply SSet.hom_ext
@@ -67,10 +65,10 @@ def leftUnitIso : 𝟙_ SSet.{u} ≅ freeHom (quiver K) left left where
     intro p
     exact (path_left_left K p).symm
 
-/-- The free right diagonal Hom is the simplicial tensor unit. -/
+/-- The right diagonal Hom of the free suspension is isomorphic to the simplicial tensor unit. -/
 def rightUnitIso : 𝟙_ SSet.{u} ≅ freeHom (quiver K) right right where
   hom := freeId (quiver K) right
-  inv := SimplicialEnrichment.toUnit _
+  inv := CartesianMonoidalCategory.toUnit _
   hom_inv_id := by ext n p; rfl
   inv_hom_id := by
     apply SSet.hom_ext
@@ -79,7 +77,9 @@ def rightUnitIso : 𝟙_ SSet.{u} ≅ freeHom (quiver K) right right where
     intro p
     exact (path_right_right K p).symm
 
-/-- The reverse Hom is empty in every scalar degree. -/
+/-- The reverse Hom from right to left in the free suspension is isomorphic to the empty simplicial
+set.
+-/
 def reverseEmptyIso : freeHom (quiver K) right left ≅ empty.{u} where
   hom := {
     app n := ↾fun p => False.elim (no_reverse K p)

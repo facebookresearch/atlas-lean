@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierReindexing
 
 /-!
-# Exact nested object reindexing and full projections
+# Composition of object reindexings
 
-Two consecutive label maps give the literal same enrichment
-as their complete composite. All Homs, units and compositions
-are retained, and both identityHom projections compose exactly.
+For functions `a : O → D` and `b : A → O`, reindexing a simplicial category `D` twice gives the same
+labelled enrichment as reindexing along `a ∘ b`. The two enriched projection functors compose to the
+projection for this composite function.
 -/
 
 noncomputable section
@@ -26,14 +26,18 @@ open FixedObjects
 
 variable {A O : Type u} (D : Carrier.{u}) (a : O → D) (b : A → O)
 
-/-- Nested reindexing has the same literal individual labels and
-enrichment. -/
+/--
+For `a : O → D` and `b : A → O`, the twice-reindexed labelled simplicial category equals the target
+reindexed along `a ∘ b`.
+-/
 theorem nested_object :
     object (object D a).val (fun s => vertex (object D a) (b s)) =
       object D (fun s => a (b s)) := rfl
 
-/-- Composing the two reindexing projections gives the enriched projection along
-`fun s => a (b s)`. -/
+/--
+For `a : O → D` and `b : A → O`, the two reindexing projections compose to `toTarget D (fun s => a
+(b s))`.
+-/
 theorem nested_projection :
     toTarget (object D a).val (fun s => vertex (object D a) (b s)) ≫ toTarget D a =
       toTarget D (fun s => a (b s)) := by

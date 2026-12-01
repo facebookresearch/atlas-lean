@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelUniversalProperty
 
 /-!
-# Fixed-target-label diagrams of simplicial enrichments
+# Pushing a diagram to a common object set
 
-An object cocone gives label maps for each enrichment in a diagram.
-Pushing these enrichments forward along the label maps gives a diagram
-of enrichments on the common object set.
+For a diagram `F : J ⥤ Carrier.{u}`, with indexing objects and morphisms in `Type u`, a cocone `s`
+on its object-set diagram gives maps `F.obj j → s.pt`. Pushforward along these maps produces a
+diagram in `FixedObjects s.pt`; the cocone equations determine its enriched transition maps.
 -/
 
 noncomputable section
@@ -27,18 +27,28 @@ open FixedObjects
 variable {J : Type u} [Category.{u} J] (F : J ⥤ Carrier.{u})
 variable (s : Cocone (F ⋙ forgetObjects))
 
-/-- Each object has its specified cocone label. -/
+/--
+For a stage `j`, the function `F.obj j → s.pt` given by the corresponding object-cocone leg.
+-/
 def label (j : J) : F.obj j → s.pt := s.ι.app j
 
-/-- Push forward the enrichment to the cocone labels. -/
+/--
+The simplicial category `F.obj j` pushed forward along its object-cocone map to a category labelled
+by `s.pt`.
+-/
 abbrev object (j : J) : FixedObjects s.pt :=
   CarrierLabelExtension.object (F.obj j) (label F s j)
 
-/-- The same source-generator leg at its cocone label map. -/
+/--
+The enriched functor from `F.obj j` to its label pushforward, with object function `label F s j`.
+-/
 def leg (j : J) : F.obj j ⟶ (object F s j).val :=
   CarrierLabelExtension.inclusion (F.obj j) (label F s j)
 
-/-- The diagram map has its same prescribed target-label equation. -/
+/--
+For `f : j ⟶ k`, the composite of `F.map f` with the stage-`k` pushforward leg sends `x` to the
+vertex labelled by `label F s j x`.
+-/
 theorem input_object_eq {j k : J} (f : j ⟶ k) :
     (F.map f ≫ leg F s k).obj = fun x => vertex (object F s k) (label F s j x) := by
   funext x
@@ -47,17 +57,26 @@ theorem input_object_eq {j k : J} (f : j ⟶ k) :
   exact (CarrierLabelExtension.inclusion_obj (F.obj k) (label F s k) ((F.map f).obj x)).trans
     (congrArg (vertex (object F s k)) hx)
 
-/-- The changing-object diagram map with its source-label boundary. -/
+/--
+For `f : j ⟶ k`, view `F.map f ≫ leg F s k` as a fixed-source map to the stage-`k` enrichment
+restricted along `label F s j`.
+-/
 def input {j k : J} (f : j ⟶ k) : CarrierReindexing.source (F.obj j) ⟶
     LabelRestriction.object (label F s j) (object F s k) :=
   CarrierLabelMaps.ofObjectEquation (fun x => vertex (object F s k) (label F s j x))
     (F.map f ≫ leg F s k) (input_object_eq F s f)
 
-/-- Extend the diagram functor to the fixed-target-label path sources. -/
+/--
+For `f : j ⟶ k`, extend its fixed-source map to an enriched map between the two stage pushforwards
+on `s.pt`.
+-/
 def map {j k : J} (f : j ⟶ k) : object F s j ⟶ object F s k :=
   LabelPushforward.desc (label F s j) (CarrierReindexing.source (F.obj j)) (input F s f)
 
-/-- The same source functor is retained by every pushed-forward diagram map. -/
+/--
+For `f : j ⟶ k`, the pushforward transition map satisfies `leg F s j ≫ (map F s f).val = F.map f ≫
+leg F s k`.
+-/
 theorem leg_naturality {j k : J} (f : j ⟶ k) :
     leg F s j ≫ (map F s f).val = F.map f ≫ leg F s k :=
   (CarrierLabelUniversalProperty.desc_fac (F.obj j) (label F s j) (input F s f)).trans
@@ -65,7 +84,9 @@ theorem leg_naturality {j k : J} (f : j ⟶ k) :
       (fun x => vertex (object F s k) (label F s j x))
       (F.map f ≫ leg F s k) (input_object_eq F s f))
 
-/-- The diagram of enrichments pushed forward to the cocone’s object labels. -/
+/--
+The diagram in `FixedObjects s.pt` induced by the object cocone `s`.
+-/
 def functor : J ⥤ FixedObjects s.pt where
   obj := object F s
   map := map F s

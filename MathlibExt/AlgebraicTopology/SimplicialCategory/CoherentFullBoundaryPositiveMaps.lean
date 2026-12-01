@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentFullBoundaryNegat
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornShortLegs
 
 /-!
-# Same complete positive boundary Hom maps
+# Composition-face maps from a boundary simplex
 
-The full boundary contains both endpoint faces. Every inner-horn
-Restriction therefore extracts the same short Hom maps and
-the same complete positive composition-face map. All
-vertices, scalar maps and endpoint equations are retained.
+A coherent-nerve boundary simplex contains both endpoint faces. They determine the left and
+right interval Hom maps for every interior vertex and hence a map on its positive composition
+face. Restricting to any inner horn preserves these maps.
 -/
 
 noncomputable section
@@ -30,31 +29,31 @@ open SimplicialEnrichment HornBoxFaces
 variable {C : Carrier.{u}} {n : ℕ}
   (f : (∂Δ[n + 2] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
 
-/-- The canonical interior index, available in every dimension at least two. -/
+/-- The interior face index 1 in Fin (n + 3). -/
 def canonicalIndex : Fin (n + 3) := 1
 
-/-- The canonical index is strictly after the first endpoint. -/
+/-- The canonical interior face index differs from 0. -/
 theorem canonicalIndex_ne_zero : canonicalIndex (n := n) ≠ 0 := by
   intro h
   have hv := congrArg Fin.val h
   change 1 = 0 at hv
   omega
 
-/-- The canonical index is strictly before the last endpoint. -/
+/-- The canonical interior face index differs from the last vertex. -/
 theorem canonicalIndex_ne_last : canonicalIndex (n := n) ≠ Fin.last (n + 2) := by
   intro h
   have hv := congrArg Fin.val h
   change 1 = n + 2 at hv
   omega
 
-/-- The left short Hom is extracted from the same full boundary endpoint faces. -/
+/-- The boundary Hom map from the first vertex to the interior vertex b. -/
 def leftMap (b : Interior.{u} n) :
     nerve (SimplicialThickening.Path (ULift.up.{u} (0 : Fin (n + 3))) b.val) ⟶
       (BoundaryFaces.object f 0 ⟶[SSet.{u}] BoundaryFaces.object f (HornBoxFaces.vertex b)) :=
   HornBoxFaces.leftMap (BoundaryFaces.horn f canonicalIndex)
     canonicalIndex_ne_zero canonicalIndex_ne_last b
 
-/-- The right short Hom is extracted from the same full boundary endpoint faces. -/
+/-- The boundary Hom map from b to the last vertex. -/
 def rightMap (b : Interior.{u} n) :
     nerve (SimplicialThickening.Path b.val (ULift.up.{u} (Fin.last (n + 2)))) ⟶
       (BoundaryFaces.object f (HornBoxFaces.vertex b) ⟶[SSet.{u}] BoundaryFaces.object f
@@ -62,7 +61,7 @@ def rightMap (b : Interior.{u} n) :
   HornBoxFaces.rightMap (BoundaryFaces.horn f canonicalIndex)
     canonicalIndex_ne_zero canonicalIndex_ne_last b
 
-/-- Every retaining inner horn reads the same left boundary Hom map. -/
+/-- Restricting the boundary to an inner horn preserves its left interval Hom map. -/
 theorem leftMap_horn (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2))
     (b : Interior.{u} n) :
     HornBoxFaces.leftMap (BoundaryFaces.horn f i) hi₀ hiₙ b = leftMap f b := by
@@ -71,7 +70,7 @@ theorem leftMap_horn (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last
   rw [HornShortLegs.leftMap_eq_lastFace]
   rfl
 
-/-- Every retaining inner horn reads the same right boundary Hom map. -/
+/-- Restricting the boundary to an inner horn preserves its right interval Hom map. -/
 theorem rightMap_horn (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2))
     (b : Interior.{u} n) :
     HornBoxFaces.rightMap (BoundaryFaces.horn f i) hi₀ hiₙ b = rightMap f b := by
@@ -80,10 +79,7 @@ theorem rightMap_horn (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.las
   rw [HornShortLegs.rightMap_eq_firstFace]
   rfl
 
-/-- Given `f : ∂Δ[n + 2] ⟶ coherentNerveFunctor.obj C` and an interior vertex `b`, the map
-from the positive path face at `b` to the Hom in `C` from boundary vertex `0` to
-`Fin.last (n + 2)`, formed by splitting the face, applying `leftMap f b` and `rightMap f b`,
-and composing. -/
+/-- Compose the two boundary interval Hom maps through the positive-face product chart. -/
 def positiveMap (b : Interior.{u} n) :
     (CompositionFace.positive (ULift.up 0) b.val (ULift.up (Fin.last (n + 2))) : SSet.{u}) ⟶
       (BoundaryFaces.object f 0 ⟶[SSet.{u}] BoundaryFaces.object f (Fin.last (n + 2))) :=
@@ -92,8 +88,7 @@ def positiveMap (b : Interior.{u} n) :
       eComp SSet.{u} (BoundaryFaces.object f 0) (BoundaryFaces.object f (HornBoxFaces.vertex b))
         (BoundaryFaces.object f (Fin.last (n + 2)))
 
-/-- Every inner-horn restriction extracts the same positive
-boundary map. -/
+/-- Restricting the boundary to an inner horn preserves its positive-face Hom map. -/
 theorem positiveMap_horn (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2))
     (b : Interior.{u} n) :
     HornBoxFaces.positiveMap (BoundaryFaces.horn f i) hi₀ hiₙ b = positiveMap f b := by

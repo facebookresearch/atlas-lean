@@ -12,13 +12,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.StrictCategory
 import Mathlib.CategoryTheory.Groupoid.FreeGroupoidOfCategory
 
 /-!
-# Native completion Homs of the canonical scalar categories
+# Hom objects of degreewise groupoid completion
 
-The canonical ScalarObject category at every degree is completed
-by Mathlib's native FreeGroupoid. Its complete Hom maps use the same
-canonical scalarOperator and every ordinal operator.
-The object images retain their literal scalar labels. No
-completion weakness or model/derived comparison result is assumed.
+For a small simplicial category `C`, the free groupoid on `SSet.ScalarObject C q` gives its
+completed category in degree `q`. Simplex operators induce functors between these groupoids while
+preserving object labels. Their Hom maps assemble into completed Hom simplicial sets between each
+pair of objects of `C`.
 -/
 
 noncomputable section
@@ -29,55 +28,61 @@ namespace CategoryTheory.SimplicialEnrichment.ScalarGroupoidCompletion
 
 variable (C : Carrier.{u})
 
-/-- The native groupoid completion of the canonical scalar category. -/
+/-- For a simplicial category `C` and degree `q`, the free groupoid on its evaluated category
+`SSet.ScalarObject C q`. -/
 abbrev category (q : SimplexCategoryᵒᵖ) := FreeGroupoid (SSet.ScalarObject C q)
 
-/-- The same object has its native completion image at the scalar
-degree. -/
+/-- For a simplicial category `C`, degree `q` and object `x`, the image of the degree-`q` object
+labeled `x` in the free groupoid. -/
 abbrev vertex (q : SimplexCategoryᵒᵖ) (x : C) : category C q :=
   FreeGroupoid.mk (SSet.ScalarObject.mk (Δ := q) x)
 
-/-- Every full native Hom of the same canonical degreewise completion, at its endpoints. -/
+/-- For a simplicial category `C`, degree `q` and objects `x,y`, the arrows between their images
+in the completed degreewise category. -/
 abbrev Hom (q : SimplexCategoryᵒᵖ) (x y : C) : Type u := vertex C q x ⟶ vertex C q y
 
-/-- Each same canonical scalar operator induces the native completion
-functor. -/
+/-- For a simplicial category `C` and simplex operator `f : q ⟶ r`, the functor between completed
+degreewise categories induced by `SSet.scalarOperator f`. -/
 def operator {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) : category C q ⥤ category C r :=
   FreeGroupoid.map (SSet.scalarOperator (C := C) f)
 
-/-- The native completion operator keeps exactly the same object at the new
-scalar degree. -/
+/-- For a simplex operator `f : q ⟶ r` and object `x` of `C`, the completed operator sends `vertex
+C q x` to `vertex C r x`. -/
 theorem operator_vertex {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) (x : C) :
     (operator C f).obj (vertex C q x) = vertex C r x := rfl
 
-/-- The same canonical scalar identity completes to the native identity functor. -/
+/-- For a simplicial category `C` and degree `q`, the completed identity operator is the identity
+functor on `category C q`. -/
 theorem operator_id (q : SimplexCategoryᵒᵖ) : operator C (𝟙 q) = 𝟭 (category C q) := by
   unfold operator
   rw [SSet.scalarOperator_id]
   exact FreeGroupoid.map_id _
 
-/-- Native completion retains the same full canonical composite operator. -/
+/-- For a simplicial category `C` and composable simplex operators `f,g`, `operator C (f ≫ g) =
+operator C f ⋙ operator C g`. -/
 theorem operator_comp {q r s : SimplexCategoryᵒᵖ} (f : q ⟶ r) (g : r ⟶ s) :
     operator C (f ≫ g) = operator C f ⋙ operator C g := by
   unfold operator
   rw [SSet.scalarOperator_comp]
   exact FreeGroupoid.map_comp _ _
 
-/-- The native operator acts on every same full completed Hom simplex. -/
+/-- For a simplex operator `f : q ⟶ r` and a completed arrow `a` between the images of `x,y`, its
+image in the completed category in degree `r`. -/
 def mapHom {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) {x y : C} (a : Hom C q x y) : Hom C r x y :=
   (operator C f).map a
 
-/-- The same identity operator fixes every full completed Hom simplex. -/
+/-- For a completed Hom arrow `a` in degree `q`, `mapHom C (𝟙 q) a = a`. -/
 theorem mapHom_id (q : SimplexCategoryᵒᵖ) (x y : C) (a : Hom C q x y) : mapHom C (𝟙 q) a = a :=
   eq_of_heq (Functor.hcongr_hom (operator_id C q) a)
 
-/-- Every complete completed Hom simplex retains the same operator composition law. -/
+/-- For composable simplex operators `f,g` and a completed Hom arrow `a`, `mapHom C (f ≫ g) a =
+mapHom C g (mapHom C f a)`. -/
 theorem mapHom_comp {q r s : SimplexCategoryᵒᵖ} (f : q ⟶ r) (g : r ⟶ s)
     {x y : C} (a : Hom C q x y) : mapHom C (f ≫ g) a = mapHom C g (mapHom C f a) :=
   eq_of_heq (Functor.hcongr_hom (operator_comp C f g) a)
 
-/-- The same native completed Hom is a full simplicial set using every
-canonical operator. -/
+/-- For a simplicial category `C` and objects `x,y`, the simplicial set of completed degreewise
+arrows between the images of `x,y`. -/
 def hom (x y : C) : SSet.{u} where
   obj q := Hom C q x y
   map f := ↾fun a => mapHom C f a

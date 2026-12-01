@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectFreeMonadAlgebra
 
 /-!
-# The enriched and free-path algebra comparison
+# Comparing simplicial categories and path-monad algebras
 
-Every simplicial enrichment gives its path algebra through
-the canonical adjunction. Conversely, the two algebra equations
-construct every enriched identity, composition and Hom map. The
-comparison preserves labels and Hom families in both directions.
+For `O : Type u`, a labelled simplicial category gives a path-monad algebra on its Hom family by
+evaluating paths. Conversely an algebra defines identities and composition, and an algebra morphism
+defines a fixed-label enriched functor. The comparison and realization functors preserve the Hom
+families and their component maps.
 -/
 
 noncomputable section
@@ -28,55 +28,82 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.FixedObjectFree
 
 variable {O : Type u}
 
-/-- The comparison functor sending a fixed-label enrichment to the path-monad algebra of its
-Hom family with enriched path evaluation as its action. -/
+/--
+The comparison functor sending a labelled simplicial category to its Hom-family path-monad algebra
+with path evaluation as action.
+-/
 def comparison : FixedObjects O ⥤ (pathMonad O).Algebra :=
   Monad.comparison (adjunction.{u} (O := O))
 
-/-- The underlying family of comparison.obj C is the Hom family of C. -/
+/--
+For `C : FixedObjects O`, the underlying family of its comparison algebra is the Hom family of `C`.
+-/
 theorem comparison_family (C : FixedObjects O) :
     (comparison.obj C).A = (underlyingFunctor.{u} (O := O)).obj C := rfl
 
-/-- The underlying family map of comparison.map f has component homMap f x y at (x, y). -/
+/--
+For `f : C ⟶ D` and labels `x y : O`, the component of the comparison algebra morphism is `homMap f
+x y`.
+-/
 theorem comparison_map {C D : FixedObjects O} (f : C ⟶ D) (x y : O) :
     (comparison.map f).f (x, y) = homMap f x y := rfl
 
-/-- The comparison algebra action at (x, y) is the Hom map of evaluate C. -/
+/--
+For `C : FixedObjects O` and labels `x y : O`, the comparison algebra action is the Hom map of
+`evaluate C`.
+-/
 theorem comparison_action (C : FixedObjects O) (x y : O) :
     action (comparison.obj C) x y = homMap (evaluate C) x y := rfl
 
 variable {A B : (pathMonad O).Algebra}
 
-/-- Every algebra morphism retains the path action equation. -/
+/--
+For a path-monad algebra morphism `f : A ⟶ B`, the algebra actions commute with `f` and the free
+functor induced by its component maps.
+-/
 theorem action_hom (f : A ⟶ B) (x y : O) :
     action A x y ≫ f.f (x, y) =
       homMap (FreeQuiver.map (Q := quiver A.A) (R := quiver B.A)
         (fun a b => f.f (a, b))) x y ≫ action B x y :=
   (congrArg (fun k => k (x, y)) f.h).symm
 
-/-- The algebra morphism preserves the constructed enriched identities. -/
+/--
+For a path-monad algebra morphism `f : A ⟶ B` and label `x : O`, its component map preserves the
+induced enriched identity.
+-/
 theorem identity_hom (f : A ⟶ B) (x : O) :
     algebraIdentity A x ≫ f.f (x, x) = algebraIdentity B x := by
   unfold algebraIdentity
   erw [Category.assoc, action_hom, ← Category.assoc]
 
-/-- The algebra morphism preserves the full binary composition map. -/
+/--
+For a path-monad algebra morphism `f : A ⟶ B` and labels `x y z : O`, its component maps preserve
+the induced enriched composition.
+-/
 theorem composition_hom (f : A ⟶ B) (x y z : O) :
     algebraComposition A x y z ≫ f.f (x, z) =
       (f.f (x, y) ⊗ₘ f.f (y, z)) ≫ algebraComposition B x y z := by
   unfold algebraComposition
   erw [Category.assoc, action_hom, ← Category.assoc, pairWord_map, Category.assoc]
 
-/-- An algebra morphism induces a fixed-label enriched functor with its given family maps as
-Hom maps. -/
+/--
+For a path-monad algebra morphism `f : A ⟶ B`, the fixed-label enriched functor between the induced
+categories whose Hom maps are `f.f (x, y)`.
+-/
 def algebraMap (f : A ⟶ B) : ofAlgebra A ⟶ ofAlgebra B :=
   ofHomMaps (fun x y => f.f (x, y)) (identity_hom f) (composition_hom f)
 
-/-- The enriched algebra map retains each supplied Hom map. -/
+/--
+For a path-monad algebra morphism `f : A ⟶ B`, the Hom map of `algebraMap f` at `x y` equals `f.f
+(x, y)`.
+-/
 theorem homMap_algebraMap (f : A ⟶ B) (x y : O) :
     homMap (algebraMap f) x y = f.f (x, y) := homMap_ofHomMaps _ _ _ x y
 
-/-- The construction from algebras is functorial on all Hom maps. -/
+/--
+The functor sending a path-monad algebra to its induced labelled simplicial category and algebra
+morphisms to their enriched Hom-map functors.
+-/
 def realization : (pathMonad O).Algebra ⥤ FixedObjects O where
   obj A := ofAlgebra A
   map f := algebraMap f
@@ -91,7 +118,10 @@ def realization : (pathMonad O).Algebra ⥤ FixedObjects O where
     rw [homMap_algebraMap, homMap_comp, homMap_algebraMap, homMap_algebraMap]
     rfl
 
-/-- Constructing and then reading the algebra action returns that path map. -/
+/--
+For a path-monad algebra `A`, path evaluation in `ofAlgebra A` equals the enriched action functor
+`actionMap A`.
+-/
 theorem evaluate_ofAlgebra (A : (pathMonad O).Algebra) :
     evaluate (ofAlgebra A) = actionMap A := by
   apply FreeQuiver.generators_ext
@@ -99,20 +129,26 @@ theorem evaluate_ofAlgebra (A : (pathMonad O).Algebra) :
   erw [generator_evaluate, homMap_ofHomMaps]
   exact (generator_action A x y).symm
 
-/-- Reading a category through its algebra returns the full
-Identity map. -/
+/--
+For `C : FixedObjects O`, the enriched identities recovered from its comparison algebra equal the
+identities of `C`.
+-/
 theorem comparison_identity (C : FixedObjects O) (x : O) :
     algebraIdentity (comparison.obj C) x = identityMap C x :=
   identityMap_homMap (evaluate C) x
 
-/-- Reading a category through its algebra returns the full
-Composition map. -/
+/--
+For `C : FixedObjects O`, the enriched composition recovered from its comparison algebra equals the
+composition of `C`.
+-/
 theorem comparison_composition (C : FixedObjects O) (x y z : O) :
     algebraComposition (comparison.obj C) x y z = compositionMap C x y z :=
   pairWord_evaluate C x y z
 
-/-- The comparison counit is the fixed-object map, with identity on every
-Hom. -/
+/--
+For `C : FixedObjects O`, the enriched functor from the category reconstructed from its comparison
+algebra to `C`, with identity Hom maps.
+-/
 def originalMap (C : FixedObjects O) : ofAlgebra (comparison.obj C) ⟶ C :=
   ofHomMaps (fun x y => 𝟙 (hom C x y))
     (fun x => (Category.comp_id _).trans (comparison_identity C x))
@@ -120,8 +156,10 @@ def originalMap (C : FixedObjects O) : ofAlgebra (comparison.obj C) ⟶ C :=
       change algebraComposition (comparison.obj C) x y z = compositionMap C x y z
       exact comparison_composition C x y z)
 
-/-- The map from C to its reconstructed comparison enrichment with identity maps on every
-Hom object. -/
+/--
+For `C : FixedObjects O`, the enriched functor from `C` to the category reconstructed from its
+comparison algebra, with identity Hom maps.
+-/
 def originalInverse (C : FixedObjects O) : C ⟶ ofAlgebra (comparison.obj C) :=
   ofHomMaps (fun x y => 𝟙 (hom C x y))
     (fun x => (Category.comp_id _).trans (comparison_identity C x).symm)
@@ -129,16 +167,24 @@ def originalInverse (C : FixedObjects O) : C ⟶ ofAlgebra (comparison.obj C) :=
       change compositionMap C x y z = algebraComposition (comparison.obj C) x y z
       exact (comparison_composition C x y z).symm)
 
-/-- The forward comparison map is the identity on every complete Hom. -/
+/--
+For `C : FixedObjects O` and labels `x y : O`, the Hom map of `originalMap C` is the identity on
+`hom C x y`.
+-/
 theorem homMap_originalMap (C : FixedObjects O) (x y : O) :
     homMap (originalMap C) x y = 𝟙 (hom C x y) := homMap_ofHomMaps _ _ _ x y
 
-/-- The inverse comparison map acts by the identity on hom C x y. -/
+/--
+For `C : FixedObjects O` and labels `x y : O`, the Hom map of `originalInverse C` is the identity on
+`hom C x y`.
+-/
 theorem homMap_originalInverse (C : FixedObjects O) (x y : O) :
     homMap (originalInverse C) x y = 𝟙 (hom C x y) := homMap_ofHomMaps _ _ _ x y
 
-/-- Reconstructing C from its comparison algebra gives an enrichment isomorphic to C through
-identity Hom maps. -/
+/--
+For `C : FixedObjects O`, the isomorphism from its reconstructed comparison enrichment to `C`, given
+in both directions by identity Hom maps.
+-/
 def originalIso (C : FixedObjects O) : ofAlgebra (comparison.obj C) ≅ C where
   hom := originalMap C
   inv := originalInverse C

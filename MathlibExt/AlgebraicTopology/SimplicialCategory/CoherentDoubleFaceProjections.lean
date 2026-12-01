@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentDoubleCompositionFace
 
 /-!
-# Interval projections of the double composition face
+# Projections from a double composition face
 
-The tripleHom chart projects to each positive face by
-the corresponding union composition. Both parenthesizations
-retain their literal scalar maps and interval endpoints.
+For j ≤ k in a linear order, the triple-path chart of the face containing j and k projects to
+the face containing j by composing the right two intervals, and to the face containing k by
+composing the left two intervals. The second formula includes the tensor associator.
 -/
 
 noncomputable section
@@ -26,18 +26,17 @@ namespace CategoryTheory.CoherentRealization.DoubleFaceProjections
 open CompositionFace DoubleCompositionFace
 variable {J : Type u} [LinearOrder J] (i j k l : J) (hjk : j ≤ k)
 
-/-- The first projection from the double composition face. -/
+/-- Forget the requirement that each path contains k, leaving the positive face at j. -/
 def first : (DoubleCompositionFace.face i j k l : SSet.{u}) ⟶ positive i j l :=
   SSet.Subcomplex.homOfLE (show DoubleCompositionFace.face i j k l ≤ positive i j l from
     inf_le_left)
 
-/-- The second projection from the same double composition face. -/
+/-- Forget the requirement that each path contains j, leaving the positive face at k. -/
 def second : (DoubleCompositionFace.face i j k l : SSet.{u}) ⟶ positive i k l :=
   SSet.Subcomplex.homOfLE (show DoubleCompositionFace.face i j k l ≤ positive i k l from
     inf_le_right)
 
-/-- The first projection reads back the right short-leg union before the
-positive chart. -/
+/-- In the triple chart for j ≤ k, the first projection composes the two right intervals. -/
 theorem first_chart : (faceIso i j k l hjk).hom ≫ first i j k l =
     nerve (SimplicialThickening.Path i j) ◁ CompositionFace.composition j k l ≫
       (positiveIso i j l).hom := by
@@ -54,8 +53,9 @@ theorem first_chart : (faceIso i j k l hjk).hom ≫ first i j k l =
         (positiveIso_composition i j l))
   exact h₁.trans ((faceIso_composition i j k l hjk).trans h₂.symm)
 
-/-- The other projection reads back the left short-leg union with the
-associator. -/
+/-- In the triple chart for j ≤ k, the second projection composes the two left intervals after
+reassociation.
+-/
 theorem second_chart : (faceIso i j k l hjk).hom ≫ second i j k l =
     (α_ (nerve (SimplicialThickening.Path i j)) (nerve (SimplicialThickening.Path j k))
       (nerve (SimplicialThickening.Path k l))).inv ≫

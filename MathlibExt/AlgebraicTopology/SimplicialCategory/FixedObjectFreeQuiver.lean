@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectHomMaps
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FreeUniversalProperty
 
 /-!
-# The free simplicial quiver in the fixed-object fiber
+# Free simplicial categories on a quiver
 
-This is the free enrichment and path-evaluation universal
-property, placed in the fixed-object category. Its individual
-Objects, generators and enriched maps are unchanged. Component
-quiver maps extend by the free universal property.
+For a simplicial quiver on `O : Type u`, finite paths form a simplicial category labelled by `O`. A
+family of maps from generating Hom objects to a target enrichment extends uniquely to a fixed-label
+enriched functor. Componentwise quiver maps therefore induce functors between free categories.
 -/
 
 noncomputable section
@@ -28,14 +27,22 @@ open SimplicialQuiver
 
 variable {O : Type u}
 
-/-- The free simplicial enrichment on the specified Hom family, with object set `O`. -/
+/--
+For a simplicial quiver `Q` on `O`, its free labelled simplicial category of finite paths.
+-/
 abbrev object (Q : Data O) : FixedObjects O := ⟨free Q, rfl⟩
 
-/-- The inclusion of generating Hom simplices as one-edge paths. -/
+/--
+For a simplicial quiver `Q` and labels `x y : O`, the inclusion of generating Hom simplices as
+length-one paths.
+-/
 abbrev generator (Q : Data O) (x y : O) : Q.Hom x y ⟶ hom (object Q) x y :=
   SimplicialQuiver.generator Q x y
 
-/-- Extend maps on generating Hom objects to a functor from the free enrichment. -/
+/--
+For a simplicial quiver `Q`, labelled target `D`, and maps `m` from each generating Hom object to
+`hom D x y`, the enriched extension from the free category to `D`.
+-/
 def extend (Q : Data O) (D : FixedObjects O) (m : ∀ x y : O, Q.Hom x y ⟶ hom D x y) :
     object Q ⟶ D := by
   let I : Interpretation Q D.val := ⟨vertex D, m⟩
@@ -45,8 +52,10 @@ def extend (Q : Data O) (D : FixedObjects O) (m : ∀ x y : O, Q.Hom x y ⟶ hom
   ext x
   rfl
 
-/-- The extension restricts to the prescribed simplicial map m x y on each generating
-Hom object. -/
+/--
+For generating Hom maps `m`, composing the generator inclusion with the Hom map of `extend Q D m`
+gives `m x y` at each ordered pair.
+-/
 theorem generator_extend (Q : Data O) (D : FixedObjects O)
     (m : ∀ x y : O, Q.Hom x y ⟶ hom D x y) (x y : O) :
     generator Q x y ≫ homMap (extend Q D m) x y = m x y := by
@@ -56,8 +65,10 @@ theorem generator_extend (Q : Data O) (D : FixedObjects O)
   exact I.generator_eval x y
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- Two fixed-label functors from the free enrichment are equal if their Hom maps agree on
-every generating inclusion. -/
+/--
+Two fixed-label enriched functors from the free category on `Q` are equal if their Hom maps agree
+after every generating inclusion.
+-/
 theorem generators_ext (Q : Data O) {D : FixedObjects O} {F G : object Q ⟶ D}
     (h : ∀ x y : O, generator Q x y ≫ homMap F x y = generator Q x y ≫ homMap G x y) :
     F = G := by
@@ -82,13 +93,17 @@ theorem generators_ext (Q : Data O) {D : FixedObjects O} {F G : object Q ⟶ D}
     SimplicialQuiver.generator Q x y ≫ (mapG x y ≫ 𝟙 (hom D x y)) at hh
   simpa only [Category.comp_id] using hh
 
-/-- A componentwise simplicial-quiver map induces a fixed-label functor between the free
-enrichments. -/
+/--
+For componentwise simplicial-quiver maps `i`, the induced fixed-label enriched functor between the
+free categories.
+-/
 def map {Q R : Data O} (i : ∀ x y : O, Q.Hom x y ⟶ R.Hom x y) : object Q ⟶ object R :=
   extend Q (object R) (fun x y => i x y ≫ generator R x y)
 
-/-- On generators, the induced free functor is the supplied quiver map followed by the target
-generating inclusion. -/
+/--
+For componentwise quiver maps `i`, the induced free functor maps each generator by `i x y` followed
+by the target generating inclusion.
+-/
 theorem generator_map {Q R : Data O} (i : ∀ x y : O, Q.Hom x y ⟶ R.Hom x y) (x y : O) :
     generator Q x y ≫ homMap (map i) x y = i x y ≫ generator R x y :=
   generator_extend Q (object R) _ x y

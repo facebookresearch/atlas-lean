@@ -13,12 +13,12 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 public import Mathlib.CategoryTheory.Enriched.Basic
 
 /-!
-# The ordinary category at a scalar simplex
+# Categories obtained by evaluating Hom simplicial sets
 
-Evaluate each enriched Hom, identity and composition at one
-scalar simplex. simplex operators and strict enriched functors
-give ordinary functors between these categories. The object labels and
-the enriched Hom universe are retained independently.
+For a category enriched over simplicial sets, evaluation of its Hom objects in a degree `Δ` gives an
+ordinary category with the same objects. Its identities and composition are the enriched structure
+maps evaluated in that degree. Simplicial operators and enriched functors induce ordinary functors
+between these categories.
 -/
 
 @[expose] public section
@@ -29,16 +29,19 @@ open CategoryTheory MonoidalCategory
 
 namespace SSet
 
-/-- The unchanged object label at a specified scalar simplex. -/
+/-- For a simplicially enriched category `C` and simplex degree `Δ`, an object of its degreewise
+ordinary category, represented by an object of `C`. -/
 structure ScalarObject (C : Type v) [EnrichedCategory SSet.{u} C]
     (Δ : SimplexCategoryᵒᵖ) where
-  /-- The enriched object. -/
+  /-- The underlying object of the simplicially enriched category `C`. -/
   obj : C
 
 variable {C : Type v} [EnrichedCategory SSet.{u} C]
   {D : Type w} [EnrichedCategory SSet.{u} D]
 
-/-- The ordinary category formed by the evaluated enriched structure maps. -/
+/-- For a simplicially enriched category `C` and degree `Δ`, the ordinary category whose arrows
+are degree-`Δ` Hom simplices, with identities and composition given by the evaluated enriched
+maps. -/
 instance (Δ : SimplexCategoryᵒᵖ) : Category.{u} (ScalarObject C Δ) where
   Hom x y := (x.obj ⟶[SSet.{u}] y.obj).obj Δ
   id x := (eId SSet.{u} x.obj).app Δ PUnit.unit
@@ -50,7 +53,8 @@ instance (Δ : SimplexCategoryᵒᵖ) : Category.{u} (ScalarObject C Δ) where
   assoc f g h := by
     exact congrArg (fun q => q.app Δ ⟨f, g, h⟩) (e_assoc SSet.{u} _ _ _ _)
 
-/-- The ordinary functor induced by one scalar simplex operator. -/
+/-- For a simplicially enriched category `C` and simplex operator `θ : Δ ⟶ Δ′`, the ordinary
+functor fixing object labels and applying `θ` to Hom simplices. -/
 def scalarOperator {Δ Δ' : SimplexCategoryᵒᵖ} (θ : Δ ⟶ Δ') :
     ScalarObject C Δ ⥤ ScalarObject C Δ' where
   obj x := ⟨x.obj⟩
@@ -58,7 +62,8 @@ def scalarOperator {Δ Δ' : SimplexCategoryᵒᵖ} (θ : Δ ⟶ Δ') :
   map_id x := (NatTrans.naturality_apply (eId SSet.{u} x.obj) θ PUnit.unit).symm
   map_comp f g := (NatTrans.naturality_apply (eComp SSet.{u} _ _ _) θ ⟨f, g⟩).symm
 
-/-- The ordinary functor uses the literal local Hom maps of a strict enriched functor. -/
+/-- For an enriched functor `P : C ⟶ D` and degree `Δ`, the ordinary functor induced by its object
+map and degree-`Δ` Hom maps. -/
 def scalarFunctor (P : EnrichedFunctor SSet.{u} C D) (Δ : SimplexCategoryᵒᵖ) :
     ScalarObject C Δ ⥤ ScalarObject D Δ where
   obj x := ⟨P.obj x.obj⟩

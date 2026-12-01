@@ -11,11 +11,13 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FreeUniversalProperty
 import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
-# One supplied simplicial Hom among fixed labels
+# Quivers with one generating Hom object
 
-The only noninitial generating Hom is at the supplied ordered pair. The
-labels may coincide: a loop is still a generator, and the free
-category retains all its finite words.
+For an object type `O`, labels `x,y` and simplicial set `X`, the single-Hom quiver has generating
+Hom `X` at `x,y` and initial generating Hom objects elsewhere. With an object function `O → C`
+fixed, maps from this generating family correspond bijectively to a single map from `X` to the
+selected Hom of `C`. The labels may coincide, giving loop generators whose free category contains
+all finite words.
 -/
 
 noncomputable section
@@ -26,18 +28,21 @@ namespace CategoryTheory.SimplicialQuiver.SingleHom
 
 variable {O : Type u} (x y : O)
 
-/-- Put the supplied simplicial set at exactly the given ordered pair of labels. -/
+/-- For labels `x,y : O` and a simplicial set `X`, the quiver with generating Hom object `X` at
+`x,y` and initial generating Hom objects at all other ordered pairs. -/
 def quiver (X : SSet.{u}) : Data O := by
   classical
   exact ⟨fun a b => if a = x ∧ b = y then X else ⊥_ SSet.{u}⟩
 
-/-- The specified generating Hom is the literal supplied simplicial set. -/
+/-- For labels `x,y` and a simplicial set `X`, the generating Hom of `quiver x y X` at `x,y`
+equals `X`. -/
 @[simp]
 theorem quiver_at (X : SSet.{u}) : (quiver x y X).Hom x y = X := by
   classical
   simp [quiver]
 
-/-- All other ordered pairs have the initial generating Hom. -/
+/-- For a simplicial set `X` and labels `a,b` with `¬(a = x ∧ b = y)`, the generating Hom of
+`quiver x y X` at `a,b` is the initial simplicial set. -/
 theorem quiver_other (X : SSet.{u}) (a b : O) (h : ¬(a = x ∧ b = y)) :
     (quiver x y X).Hom a b = ⊥_ SSet.{u} := by
   classical
@@ -45,7 +50,9 @@ theorem quiver_other (X : SSet.{u}) (a b : O) (h : ¬(a = x ∧ b = y)) :
 
 variable {C : Type v} [EnrichedCategory SSet.{u} C]
 
-/-- Extend a supplied Hom map to the generating family at the fixed object function. -/
+/-- For a simplicially enriched category `C`, simplicial set `X`, object function `obj : O → C`
+and map `f : X ⟶ obj x ⟶[SSet] obj y`, extend `f` to the generating Hom family by the unique
+maps from the other initial Hom objects. -/
 def maps (X : SSet.{u}) (obj : O → C) (f : X ⟶ obj x ⟶[SSet.{u}] obj y)
     (a b : O) : (quiver x y X).Hom a b ⟶ obj a ⟶[SSet.{u}] obj b := by
   classical
@@ -56,13 +63,16 @@ def maps (X : SSet.{u}) (obj : O → C) (f : X ⟶ obj x ⟶[SSet.{u}] obj y)
     exact eqToHom (quiver_at x y X) ≫ f
   · exact eqToHom (quiver_other x y X a b h) ≫ initial.to _
 
-/-- Read the supplied Hom map from the generator family. -/
+/-- For a simplicially enriched category `C`, simplicial set `X`, object function `obj` and a map
+on each generating Hom of `quiver x y X`, restrict the family to a map from `X` to the Hom at
+`obj x,obj y`. -/
 def restrict (X : SSet.{u}) (obj : O → C)
     (f : ∀ a b : O, (quiver x y X).Hom a b ⟶ obj a ⟶[SSet.{u}] obj b) :
     X ⟶ obj x ⟶[SSet.{u}] obj y :=
   eqToHom (quiver_at x y X).symm ≫ f x y
 
-/-- Reading the specified generator after extension returns its Hom map. -/
+/-- For an object function `obj` and map `f : X ⟶ obj x ⟶[SSet] obj y`, restriction of its
+extension to the generating family returns `f`. -/
 @[simp]
 theorem restrict_maps (X : SSet.{u}) (obj : O → C)
     (f : X ⟶ obj x ⟶[SSet.{u}] obj y) :
@@ -70,7 +80,8 @@ theorem restrict_maps (X : SSet.{u}) (obj : O → C)
   classical
   simp [restrict, maps]
 
-/-- The only remaining generating Homs are initial, so extension recovers the family. -/
+/-- For an object function `obj` and a map family on the generating Homs of `quiver x y X`,
+extending its restriction to the selected Hom returns the entire family. -/
 @[simp]
 theorem maps_restrict (X : SSet.{u}) (obj : O → C)
     (f : ∀ a b : O, (quiver x y X).Hom a b ⟶ obj a ⟶[SSet.{u}] obj b) :
@@ -85,7 +96,9 @@ theorem maps_restrict (X : SSet.{u}) (obj : O → C)
   · apply (cancel_epi (eqToIso (quiver_other x y X a b h)).inv).1
     exact initial.hom_ext _ _
 
-/-- The fixed-object generator family is equivalent to one simplicial Hom map. -/
+/-- For a simplicially enriched category `C`, simplicial set `X` and object function `obj : O →
+C`, map families on the single-Hom generating quiver correspond bijectively to maps `X ⟶ obj x
+⟶[SSet] obj y`. -/
 def mapEquiv (X : SSet.{u}) (obj : O → C) :
     (∀ a b : O, (quiver x y X).Hom a b ⟶ obj a ⟶[SSet.{u}] obj b) ≃
       (X ⟶ obj x ⟶[SSet.{u}] obj y) where
@@ -94,13 +107,17 @@ def mapEquiv (X : SSet.{u}) (obj : O → C) :
   left_inv := maps_restrict x y X obj
   right_inv := restrict_maps x y X obj
 
-/-- The generator interpretation with the supplied object function. -/
+/-- For a simplicially enriched category `C`, simplicial set `X`, object function `obj` and map `f
+: X ⟶ obj x ⟶[SSet] obj y`, the interpretation of the single-Hom quiver with that object
+function and generating map. -/
 def interpretation (X : SSet.{u}) (obj : O → C)
     (f : X ⟶ obj x ⟶[SSet.{u}] obj y) : Interpretation (quiver x y X) C where
   obj := obj
   map := maps x y X obj f
 
-/-- Its path extension sends the specified generator to the supplied Hom map. -/
+/-- For an object function `obj` and map `f : X ⟶ obj x ⟶[SSet] obj y`, the single-Hom generator
+followed by evaluation of its free extension equals `f`, after identifying the generating Hom
+with `X`. -/
 theorem generator_extend (X : SSet.{u}) (obj : O → C)
     (f : X ⟶ obj x ⟶[SSet.{u}] obj y) :
     eqToHom (quiver_at x y X).symm ≫ generator (quiver x y X) x y ≫

@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornOutsideIntervals
 
 /-!
-# Preimage equality for an outside-face map
+# Changing preimage labels of an outside-face map
 
-Equality of the two source vertices gives the same face
-map at fixed target endpoints. All supplied interval and endpoint
-equations are retained, including their dependent source types.
+Equal preimage endpoint vertices determine equal outside-face Hom maps at fixed horn endpoints.
+The conclusion accommodates different proofs of the outside-interval condition and different
+proofs identifying the image endpoints.
 -/
 
 noncomputable section
@@ -25,9 +25,9 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.OutsideFaceMapCongruence
 open SimplicialEnrichment
 
-/-- Replacing outside-face preimages by equal vertices preserves the Hom map
-at the same
- supplied target endpoints. -/
+/-- Equal preimage endpoint vertices give equal outside-face maps at fixed horn endpoints,
+independently of the accompanying proof choices.
+-/
 theorem source_eq {C : Carrier.{u}} {n : ℕ} {i : Fin (n + 3)}
     (f : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
     (j : Fin (n + 3)) (hj : j ≠ i) (a' b' c' d' : ULift.{u} (Fin (n + 2)))

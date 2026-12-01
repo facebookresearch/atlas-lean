@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomObjects
 
 /-!
-# Insertion of constant resolving simplices
+# Constant simplices in coherent realization
 
-The coherent realization unit sends a constant simplex
-to the constant enriched functor at that same vertex.
-The proof uses the zero simplex and every outer operator;
-it does not assume a realization normal form.
+For a simplicial set `K`, the insertion of a constant simplex at a vertex `x` is the constant
+enriched functor at `x` in `realization K`. Constant enriched simplices remain constant after
+precomposition with any simplex operator.
 -/
 
 noncomputable section
@@ -26,7 +25,7 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.ConstantInsertion
 open SimplicialEnrichment
 
-/-- Inserting a supplied zero simplex retains its literal vertex. -/
+/-- For a simplicial set `K`, vertex `x` and vertex `i` of the zero simplex, `vertex K x i = x`. -/
 theorem zero_vertex (K : SSet.{u}) (x : K _⦋0⦌) (i : coherentSimplex.{u} ⦋0⦌) :
     vertex K x i = x := by
   have h : SimplexCategory.const ⦋0⦌ ⦋0⦌ i.as.down = 𝟙 ⦋0⦌ := by
@@ -36,29 +35,30 @@ theorem zero_vertex (K : SSet.{u}) (x : K _⦋0⦌) (i : coherentSimplex.{u} ⦋
   rw [h, op_id, K.map_id]
   rfl
 
-/-- The zero-simplex insertion is the constant enriched functor at that same
-individual vertex. -/
+/-- For a simplicial set `K` and vertex `x`, the inserted zero simplex is the constant enriched
+functor at `x`. -/
 theorem zero (K : SSet.{u}) (x : K _⦋0⦌) :
     simplexInto K x = constantSimplex (realization K) ⦋0⦌ x := by
   have h := constant_vertexOf (realization K) (simplexInto K x)
   have hv : vertexOf (realization K) (simplexInto K x) = x := zero_vertex K x zeroPoint
   exact h.symm.trans (congrArg (constantSimplex (realization K) ⦋0⦌) hv)
 
-/-- Precomposition of the constant enriched functor by any resolving
-operator is constant at
- the same supplied object. -/
+/-- For a simplicial category `C`, object `x` and simplex operator `θ : n ⟶ m`, precomposition of
+the constant `m`-simplex at `x` with `coherentSimplexMap θ` is the constant `n`-simplex at
+`x`. -/
 theorem precompose {C : Carrier.{u}} {n m : SimplexCategory} (θ : n ⟶ m) (x : C) :
     coherentSimplexMap θ ≫ constantSimplex C m x = constantSimplex C n x := by
   refine EnrichedFunctor.ext SSet.{u} (fun _ => rfl) ?_
   intro i j
-  change ((coherentSimplexMap θ).map i j ≫ (toUnit _ ≫ eId SSet.{u} x)) ≫ 𝟙 _ =
-    toUnit _ ≫ eId SSet.{u} x
+  change ((coherentSimplexMap θ).map i j ≫
+    (CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} x)) ≫ 𝟙 _ =
+    CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} x
   rw [Category.comp_id]
   ext q a
   rfl
 
-/-- The realization unit inserts a constant simplex as the constant enriched
- functor, including all Hom maps. -/
+/-- For a simplicial set `K`, simplex degree `n` and vertex `x`, inserting the constant
+`n`-simplex obtained from `x` gives the constant enriched functor at `x` in `realization K`. -/
 theorem constant (K : SSet.{u}) (n : SimplexCategory) (x : K _⦋0⦌) :
     simplexInto K (K.map (SimplexCategory.const n ⦋0⦌ 0).op x) =
       constantSimplex (realization K) n x :=

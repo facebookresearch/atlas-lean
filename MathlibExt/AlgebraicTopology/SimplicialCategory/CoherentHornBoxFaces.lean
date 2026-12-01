@@ -11,13 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornOutsideInterv
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornMapAlgebra
 
 /-!
-# Positive and negative Hom-box pieces of a coherent horn
+# Path-face maps associated with an inner horn
 
-The source pieces are the composition and omitted-vertex faces
-of the outer coherent Hom. Their maps are constructed from the
-supplied endpoint and negative horn faces, retaining individual objects
-and the two outer endpoint labels. No compatibility or box-map outcome
-is passed in as data.
+An inner coherent-nerve horn Λ[n+2, i] determines Hom maps on every positive middle-vertex face
+and on every negative omitted-vertex face except i. These faces cover the distinguished path
+open box. Positive maps compose the two endpoint-face Hom maps; negative maps use the retained
+ordinal-face chart.
 -/
 
 noncomputable section
@@ -29,41 +28,41 @@ namespace CategoryTheory.CoherentRealization.HornBoxFaces
 open SimplicialEnrichment
 variable {n : ℕ}
 
-/-- The nerve of coherent paths from vertex `0` to the last vertex of the `(n + 2)`-simplex. -/
+/-- The interval path nerve from the first to the last vertex of [n+2]. -/
 abbrev outerHom (n : ℕ) : SSet.{u} :=
   nerve (SimplicialThickening.Path (ULift.up.{u} (0 : Fin (n + 3))) (ULift.up.{u} (Fin.last
     (n + 2))))
 
-/-- The strict interior labels of the outer coherent Hom. -/
+/-- The strict interior vertices of the outer interval. -/
 abbrev Interior (n : ℕ) := IntervalHom.Interior (ULift.up.{u} (0 : Fin (n + 3)))
   (ULift.up.{u} (Fin.last (n + 2)))
 
-/-- The underlying finite ordinal label of an interior vertex. -/
+/-- The ordinal label of an interior vertex. -/
 abbrev vertex (b : Interior.{u} n) : Fin (n + 3) := b.val.down
 
-/-- An interior label is distinct from the first endpoint. -/
+/-- An interior vertex differs from the first vertex. -/
 theorem vertex_ne_zero (b : Interior.{u} n) : vertex b ≠ 0 :=
   ne_of_gt (show (0 : Fin (n + 3)) < vertex b from b.property.1)
 
-/-- An interior label is distinct from the last endpoint. -/
+/-- An interior vertex differs from the last vertex. -/
 theorem vertex_ne_last (b : Interior.{u} n) : vertex b ≠ Fin.last (n + 2) :=
   ne_of_lt (show vertex b < Fin.last (n + 2) from b.property.2)
 
-/-- The inner horn index, retained as its individual interior vertex. -/
+/-- For an inner horn index i, the corresponding strict interior vertex. -/
 def inner (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2)) : Interior.{u} n :=
   ⟨ULift.up i, Fin.pos_iff_ne_zero.mpr hi₀, Fin.lt_last_iff_ne_last.mpr hiₙ⟩
 
-/-- All positive labels and the negative labels different from the
-missing index. -/
+/-- The positive-face labels and the negative-face labels other than the missing horn label. -/
 abbrev Index (i : Fin (n + 3)) := Interior.{u} n ⊕ {k : Interior.{u} n // vertex k ≠ i}
 
-/-- The Hom-box face at its supplied positive or negative label. -/
+/-- The positive or negative outer path face selected by a face label. -/
 def face (i : Fin (n + 3)) : Index.{u} i → (outerHom.{u} n).Subcomplex
   | .inl b => CompositionFace.positive (ULift.up 0) b.val (ULift.up (Fin.last (n + 2)))
   | .inr k => HomBoxDecomposition.negative (ULift.up 0) k.val.val (ULift.up (Fin.last (n + 2)))
 
-/-- These positive and negative faces cover precisely the distinguished
-coherent Hom box. -/
+/-- For an inner index i, the union of all positive and retained negative faces is the distinguished
+i-open box.
+-/
 theorem cover (i : Fin (n + 3)) (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2)) :
     (⨆ x : Index.{u} i, face i x) = HomOpenBox.subcomplex (show (ULift.up.{u} (0 : Fin (n
       + 3))) ≤ ULift.up
@@ -95,21 +94,20 @@ variable {C : Carrier.{u}} {i : Fin (n + 3)}
   (f : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
   (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2))
 
-/-- The short Hom from the first endpoint to the supplied middle vertex. -/
+/-- For an inner horn, extract the Hom map from the first vertex to b from an endpoint face. -/
 def leftMap (b : Interior.{u} n) :
     nerve (SimplicialThickening.Path (ULift.up.{u} (0 : Fin (n + 3))) b.val) ⟶
       (HornFaces.object f 0 ⟶[SSet.{u}] HornFaces.object f (vertex b)) :=
   HornOutsideIntervals.homMap f hi₀ hiₙ 0 (vertex b) (Fin.zero_le _) (Or.inr (vertex_ne_last b))
 
-/-- The short Hom from the same middle vertex to the last endpoint. -/
+/-- For an inner horn, extract the Hom map from b to the last vertex from an endpoint face. -/
 def rightMap (b : Interior.{u} n) :
     nerve (SimplicialThickening.Path b.val (ULift.up.{u} (Fin.last (n + 2)))) ⟶
       (HornFaces.object f (vertex b) ⟶[SSet.{u}] HornFaces.object f (Fin.last (n + 2))) :=
   HornOutsideIntervals.homMap f hi₀ hiₙ (vertex b) (Fin.last (n + 2)) (Fin.le_last _)
     (Or.inl (vertex_ne_zero b))
 
-/-- The positive-face map, from the two supplied short Hom maps and
-target composition. -/
+/-- For an inner horn, compose the two short-interval Hom maps on the positive face at b. -/
 def positiveMap (b : Interior.{u} n) :
     (CompositionFace.positive (ULift.up.{u} (0 : Fin (n + 3))) b.val (ULift.up.{u} (Fin.last
       (n + 2))) : SSet.{u}) ⟶
@@ -119,8 +117,9 @@ def positiveMap (b : Interior.{u} n) :
       eComp SSet.{u} (HornFaces.object f 0) (HornFaces.object f (vertex b))
         (HornFaces.object f (Fin.last (n + 2)))
 
-/-- The positive piece reads back the target composition of the same two
-short Hom maps. -/
+/-- The positive-face chart sends the horn map to the enriched composite of its two short-interval
+maps.
+-/
 theorem positiveMap_readback (b : Interior.{u} n) :
     (CompositionFace.positiveIso (ULift.up 0) b.val (ULift.up (Fin.last (n + 2)))).hom ≫
       positiveMap f hi₀ hiₙ b =
@@ -135,17 +134,16 @@ theorem positiveMap_readback (b : Interior.{u} n) :
   exact (Category.assoc E.hom E.inv M).symm.trans
     ((congrArg (fun h => h ≫ M) E.hom_inv_id).trans (Category.id_comp _))
 
-/-- The first vertex of a supplied nonendpoint face remains the first endpoint. -/
+/-- Deleting an interior vertex preserves the first endpoint. -/
 theorem source_zero (k : Interior.{u} n) : (vertex k).succAbove (0 : Fin (n + 2)) = 0 :=
   Fin.succAbove_ne_zero_zero (vertex_ne_zero k)
 
-/-- The last vertex of that same face remains the last endpoint. -/
+/-- Deleting an interior vertex preserves the last endpoint. -/
 theorem target_last (k : Interior.{u} n) : (vertex k).succAbove (Fin.last (n + 1)) =
   Fin.last (n + 2) :=
   Fin.succAbove_ne_last_last (vertex_ne_last k)
 
-/-- The supplied negative-face Hom chart, with both outer endpoints
-identified explicitly. -/
+/-- The path nerve of the ordinal face is isomorphic to the negative outer face omitting k. -/
 def negativeChart (k : Interior.{u} n) :
     nerve (SimplicialThickening.Path (ULift.up.{u} (0 : Fin (n + 2))) (ULift.up.{u}
       (Fin.last (n + 1)))) ≅
@@ -155,8 +153,8 @@ def negativeChart (k : Interior.{u} n) :
       (HomBoxDecomposition.negative a k.val b : SSet.{u}))
       (ULift.ext (source_zero k)) (ULift.ext (target_last k)))
 
-/-- The negative-face map from its supplied enriched face functor, retaining the two
-outer objects. -/
+/-- If the horn retains the face at k, extract its negative outer Hom map through the ordinal chart.
+-/
 def negativeMap (k : Interior.{u} n) (hk : vertex k ≠ i) :
     (HomBoxDecomposition.negative (ULift.up 0) k.val (ULift.up (Fin.last (n + 2))) : SSet.{u}) ⟶
       (HornFaces.object f 0 ⟶[SSet.{u}] HornFaces.object f (Fin.last (n + 2))) :=
@@ -167,8 +165,9 @@ def negativeMap (k : Interior.{u} n) (hk : vertex k ≠ i) :
     ((HornFaces.faceFunctor_obj f (vertex k) hk (.mk (ULift.up (Fin.last (n + 1))))).trans
       (congrArg (HornFaces.object f) (target_last k)))
 
-/-- The negative piece reads back the supplied face Hom map with the two
-outer endpoint transports. -/
+/-- The negative chart followed by its horn Hom map is the retained face functor’s Hom map after
+endpoint transport.
+-/
 theorem negativeMap_readback (k : Interior.{u} n) (hk : vertex k ≠ i) :
     (negativeChart k).hom ≫ negativeMap f k hk =
       HornHomFaces.retargetMap (HornFaces.faceFunctor f (vertex k) hk)
@@ -180,7 +179,7 @@ theorem negativeMap_readback (k : Interior.{u} n) (hk : vertex k ≠ i) :
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (fun h => h ≫ _) (negativeChart k).hom_inv_id).trans (Category.id_comp _))
 
-/-- The family of face maps constructed from the supplied horn data. -/
+/-- For an inner horn, the Hom map on each positive or retained negative face. -/
 def maps : (x : Index.{u} i) → (face i x : SSet.{u}) ⟶
     (HornFaces.object f 0 ⟶[SSet.{u}] HornFaces.object f (Fin.last (n + 2)))
   | .inl b => positiveMap f hi₀ hiₙ b

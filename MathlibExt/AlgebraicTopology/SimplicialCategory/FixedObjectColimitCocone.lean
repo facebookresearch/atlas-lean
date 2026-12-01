@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectPresentations
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectDiagramGenerators
 
 /-!
-# The arbitrary fixed-object presentation cocone
+# A colimit cocone on fixed object labels
 
-The three relation families enforce stage identities, stage
-Composition and diagram maps. They construct the enriched
-cocone on the unchanged object labels, with exact generator readback.
-
+For `F : J ⥤ FixedObjects O`, where `O : Type u` and the objects of `J` are small in universe `u`,
+present the enriched colimit by the coproduct of stage Hom generators. Relations impose the stage
+identities, stage compositions, and diagram transition maps. The morphism universe of `J` is
+unrestricted.
 -/
 
 noncomputable section
@@ -29,11 +29,16 @@ open SimplicialQuiver
 variable {O : Type u} {J : Type v} [Category.{w} J] [Small.{u} J]
   (F : J ⥤ FixedObjects O)
 
-/-- The presentation of the diagram F on object labels O. -/
+/--
+For `F : J ⥤ FixedObjects O` with universe-`u` small indexing objects, the fixed-label enrichment
+presented by its Hom generators and diagram relations.
+-/
 abbrev object : FixedObjects O := Presentations.object (quiver F) (relations F)
 
-/-- The canonical map from a stage Hom object into the presented Hom object, obtained from
-the coproduct inclusion and presentation generator. -/
+/--
+For stage `j` and labels `x y : O`, the map from the stage Hom simplicial set to the presented Hom
+simplicial set.
+-/
 def injectionHom (j : J) (x y : O) : hom (F.obj j) x y ⟶ hom (object F) x y :=
   stageHom F j x y ≫ Presentations.generator (quiver F) (relations F) x y
 
@@ -52,17 +57,23 @@ private theorem injection_composition (j : J) (x y z : O) :
   exact Presentations.relation_eq (quiver F) (relations F) q x z _ _
     (Relation.composition j q x y z a b)
 
-/-- The enriched cocone leg, derived from the unit and composition
-relations. -/
+/--
+For stage `j`, the enriched functor from `F.obj j` to the presented colimit on labels `O`.
+-/
 def injection (j : J) : F.obj j ⟶ object F :=
   ofHomMaps (injectionHom F j) (injection_identity F j) (injection_composition F j)
 
-/-- The Hom map of the stage cocone leg is injectionHom F j x y. -/
+/--
+For stage `j` and labels `x y : O`, the Hom map of `injection F j` is `injectionHom F j x y`.
+-/
 @[simp]
 theorem homMap_injection (j : J) (x y : O) :
     homMap (injection F j) x y = injectionHom F j x y := homMap_ofHomMaps _ _ _ x y
 
-/-- Each stage cocone leg sends an object to the vertex with its original label. -/
+/--
+For stage `j` and object `a`, the colimit injection sends `a` to the vertex bearing its label `label
+(F.obj j) a`.
+-/
 @[simp]
 theorem injection_obj (j : J) (a : (F.obj j).val) :
     (injection F j).val.obj a = vertex (object F) (label (F.obj j) a) := rfl
@@ -73,8 +84,10 @@ private theorem injection_naturality {j k : J} (f : j ⟶ k) (x y : O) :
   exact (Presentations.relation_eq (quiver F) (relations F) q x y _ _
     (Relation.diagram f q x y a)).symm
 
-/-- The presentation cocone for F when O : Type u and the objects of J are small in universe u;
-J’s morphism universe may be arbitrary. -/
+/--
+For `O : Type u` and indexing objects small in universe `u`, the enriched cocone with point `object
+F` and stage maps `injection F j`; the indexing morphism universe is unrestricted.
+-/
 def cocone : Cocone F where
   pt := object F
   ι := {

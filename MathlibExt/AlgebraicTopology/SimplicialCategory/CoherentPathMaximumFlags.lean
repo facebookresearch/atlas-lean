@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentPathLastMaximum
 
 /-!
-# Flag sections of coherent last-front maxima
+# Flag sections of front maxima
 
-The front ordinal maps to the same zero-to-last coherent Hom by
-its complete initial flags. The maximum reads the same supplied
-front label. Each path is contained in its maximum flag;
-no strict inverse is asserted for paths with skipped front vertices.
+For k in the front ordinal [n], the path consisting of all front vertices at most k and the
+final vertex has maximum k. These flags define a section of the front-maximum functor. Every
+zero-to-last path lies in the flag of its maximum, including paths with gaps.
 -/
 
 noncomputable section
@@ -26,8 +25,7 @@ namespace CategoryTheory.CoherentRealization.PathMaximumFlags
 open PathLastMaximum
 variable {n : ℕ}
 
-/-- The complete flag through the supplied front vertex, retaining zero and the
-last endpoint. -/
+/-- The zero-to-last path containing every front vertex at most k and the final vertex. -/
 def flag (k : Fin (n + 1)) : LastPath.{u} (0 : Fin (n + 1)) where
   I := Set.Iic (ULift.up.{u} k.castSucc) ∪ {ULift.up.{u} (Fin.last (n + 1))}
   left := Or.inl (Fin.zero_le _)
@@ -35,8 +33,7 @@ def flag (k : Fin (n + 1)) : LastPath.{u} (0 : Fin (n + 1)) where
   left_le x _ := Fin.zero_le x.down
   le_right x _ := Fin.le_last x.down
 
-/-- The front labels of a flag are precisely those at or below its supplied
-vertex. -/
+/-- A front vertex j belongs to the flag at k iff j ≤ k. -/
 theorem mem_front_flag (k j : Fin (n + 1)) : j ∈ frontSet 0 (flag.{u} k) ↔ j ≤ k := by
   rw [mem_frontSet]
   change (ULift.up.{u} j.castSucc ≤ ULift.up.{u} k.castSucc ∨ ULift.up.{u} j.castSucc = ULift.up.{u}
@@ -50,7 +47,7 @@ theorem mem_front_flag (k j : Fin (n + 1)) : j ∈ frontSet 0 (flag.{u} k) ↔ j
     left
     exact h
 
-/-- The maximum of a complete flag is exactly its supplied front vertex. -/
+/-- The front maximum of the flag at k is k. -/
 theorem maximum_flag (k : Fin (n + 1)) : maximum 0 (flag.{u} k) = k := by
   apply le_antisymm
   · apply Finset.max'_le
@@ -58,30 +55,26 @@ theorem maximum_flag (k : Fin (n + 1)) : maximum 0 (flag.{u} k) = k := by
     exact (mem_front_flag k j).mp hj
   · exact le_maximum 0 (flag.{u} k) k ((mem_front_flag k k).mpr le_rfl)
 
-/-- Increasing the front label gives an inclusion of its complete flags. -/
+/-- An inequality k ≤ l induces inclusion of their flag paths. -/
 theorem flag_mono {k l : Fin (n + 1)} (h : k ≤ l) : (flag.{u} k).I ⊆ (flag.{u} l).I := by
   rintro x (hx | hx)
   · left
     exact hx.trans (show ULift.up.{u} k.castSucc ≤ ULift.up.{u} l.castSucc from h)
   · exact Or.inr hx
 
-/-- The flag functor from the same lifted front ordinal to the coherent
-zero-to-last path category. -/
+/-- The functor sending each front ordinal vertex to its initial flag path. -/
 def flagFunctor : ULift.{u} (Fin (n + 1)) ⥤ LastPath.{u} (0 : Fin (n + 1)) where
   obj k := flag k.down
   map f := ⟨homOfLE (flag_mono f.down.down)⟩
 
-/-- The maximum functor has the flag functor as a section on every
-front ordinal
- object and arrow. -/
+/-- The flag functor followed by the maximum functor is the identity on the front ordinal. -/
 theorem flag_section : flagFunctor.{u} ⋙ maximumFunctor (0 : Fin (n + 1)) =
   𝟭 (ULift.{u} (Fin (n + 1))) := by
   refine Functor.ext (fun k => ULift.ext (maximum_flag k.down)) ?_
   intro k l f
   exact Subsingleton.elim _ _
 
-/-- Every member `x` of a zero-to-last path, other than its last endpoint, is at most the lifted
-cast-successor of the path's front maximum. -/
+/-- A nonfinal vertex of a zero-to-last path is at most its maximum front vertex. -/
 theorem front_vertex {p : LastPath.{u} (0 : Fin (n + 1))} {x : ULift.{u} (Fin (n + 2))}
     (hx : x ∈ p.I) (hLast : x ≠ ULift.up (Fin.last (n + 1))) :
     x ≤ ULift.up (maximum 0 p).castSucc := by
@@ -98,8 +91,7 @@ theorem front_vertex {p : LastPath.{u} (0 : Fin (n + 1))} {x : ULift.{u} (Fin (n
   change x.down.val ≤ (maximum 0 p).val
   exact hV.symm ▸ h
 
-/-- The path is contained in its complete maximum flag, including its
-last endpoint. -/
+/-- Every zero-to-last path is contained in the flag determined by its front maximum. -/
 theorem path_le_flag (p : LastPath.{u} (0 : Fin (n + 1))) : p.I ⊆ (flag (maximum 0 p)).I := by
   classical
   intro x hx

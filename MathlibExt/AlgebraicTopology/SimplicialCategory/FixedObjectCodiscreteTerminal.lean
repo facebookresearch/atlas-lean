@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CodiscreteEnrichment
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectHomMaps
 
 /-!
-# The literal unitHom terminal enrichment on the fixed labels
+# Terminal simplicial enrichment on fixed objects
 
-The same label type, including the empty type, carries the
-codiscrete terminal object of its fixed-object fibre. maps are
-constructed by the scalar unit maps and retain every
-label.
+For any object type `O`, the codiscrete enrichment is terminal in the category of simplicial
+enrichments with those fixed objects. Its Hom objects are terminal simplicial sets, and the unique
+fixed-object functor into it acts by their terminal maps. This also applies when `O` is empty.
 -/
 
 noncomputable section
@@ -27,18 +26,20 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.CodiscreteTerminal
 
 variable (O : Type u)
 
-/-- The codiscrete simplicial enrichment on O, with tensor-unit Hom objects, is the terminal
-fixed-label object. -/
+/-- For an object type `O`, the codiscrete simplicial enrichment regarded as an object of the
+category of fixed-object enrichments on `O`. -/
 def object : FixedObjects O := by
   letI := CodiscreteEnrichment.enrichment O
   exact FixedObjects.of O
 
-/-- Every Hom object of object O equals the simplicial tensor unit. -/
+/-- For any `x,y : O`, the Hom object of the codiscrete fixed-object enrichment is the tensor unit
+of simplicial sets. -/
 theorem hom_object (x y : O) : hom (object O) x y = 𝟙_ SSet.{u} := rfl
 
 variable {O}
 
-/-- The terminal map uses the scalar maps to the unit. -/
+/-- For a fixed-object enrichment `C` on `O`, the functor to the codiscrete enrichment on `O` that
+acts by terminal maps on Hom objects. -/
 def toTerminal (C : FixedObjects O) : C ⟶ object O :=
   ofHomMaps (fun x y => CodiscreteEnrichment.toUnit (hom C x y))
     (fun _ => (CartesianMonoidalCategory.isTerminalTensorUnit : IsTerminal (𝟙_
@@ -46,26 +47,29 @@ def toTerminal (C : FixedObjects O) : C ⟶ object O :=
     (fun _ _ _ => (CartesianMonoidalCategory.isTerminalTensorUnit : IsTerminal (𝟙_
       SSet.{u})).hom_ext _ _)
 
-/-- The terminal map acts on each Hom object by the unique simplicial map to the tensor
-unit. -/
+/-- For a fixed-object enrichment `C` and labels `x,y`, the Hom map of its terminal functor is the
+unique map from `hom C x y` to the simplicial tensor unit. -/
 theorem toTerminal_homMap (C : FixedObjects O) (x y : O) :
     homMap (toTerminal C) x y = CodiscreteEnrichment.toUnit (hom C x y) :=
   homMap_ofHomMaps _ _ _ _ _
 
-/-- The terminal map sends vertex C x to the label x. -/
+/-- For a fixed-object enrichment `C` and label `x`, its terminal functor sends `vertex C x` to
+`x`. -/
 theorem toTerminal_vertex (C : FixedObjects O) (x : O) :
     (toTerminal C).val.obj (vertex C x) = x := map_vertex _ _
 
-/-- There is exactly one fixed-label map into the unitHom object. -/
+/-- For a fixed-object enrichment `C` and any fixed-object functor `f : C ⟶ object O`, one has `f
+= toTerminal C`. -/
 theorem toTerminal_unique (C : FixedObjects O) (f : C ⟶ object O) : f = toTerminal C := by
   apply homMaps_ext
   intro x y
   exact (CartesianMonoidalCategory.isTerminalTensorUnit : IsTerminal (𝟙_ SSet.{u})).hom_ext _ _
 
-/-- The unitHom object is terminal in the exact fixed-label fibre. -/
+/-- For any object type `O`, the codiscrete enrichment is terminal among simplicial enrichments
+with fixed objects `O`. -/
 def isTerminal : IsTerminal (object O) := IsTerminal.ofUniqueHom toTerminal toTerminal_unique
 
-/-- The terminal map commutes with every fixed-label enriched functor. -/
+/-- For any fixed-object functor `f : C ⟶ D`, `f ≫ toTerminal D = toTerminal C`. -/
 theorem toTerminal_naturality {C D : FixedObjects O} (f : C ⟶ D) :
     f ≫ toTerminal D = toTerminal C := toTerminal_unique C _
 

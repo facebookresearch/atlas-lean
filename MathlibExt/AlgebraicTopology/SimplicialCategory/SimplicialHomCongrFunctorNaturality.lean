@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.SimplicialHomCongrFullMap
 import MathlibExt.AlgebraicTopology.SimplicialCategory.SimplicialUnitScalarFunctorNaturality
 
 /-!
-# The same enriched Hom isomorphism commutes with every functor map
+# Naturality of Hom isomorphisms
 
-Canonical Hom congruence is read in the scalar categories.
-The same scalarFunctor preserves all coefficient compositions
-and retains every unit-coordinate image. This proves the full enriched
-map square, at independent source, target and coefficient universes.
+For an enriched functor `F : C ⟶ D` and two underlying-category object isomorphisms in `C`, applying
+the Hom map of `F` commutes with the induced Hom isomorphisms in `C` and their images in `D`. This
+is an equality of simplicial-set maps in independent source and target object universes.
 -/
 
 noncomputable section
@@ -27,8 +26,9 @@ namespace SSet
 variable {C : Type v} [EnrichedCategory SSet.{u} C]
   {D : Type w} [EnrichedCategory SSet.{u} D]
 
-/-- Every same enriched functor preserves the full canonical source and
-target Hom isomorphisms. -/
+/-- For an enriched functor `F : C ⟶ D` and underlying-category isomorphisms `α : x ≅ x′`, `β : y
+≅ y′`, the Hom map of `F` followed by transport along `F.forget.mapIso α` and `F.forget.mapIso
+β` equals source Hom transport along `α,β` followed by the Hom map of `F` at `x′,y′`. -/
 theorem homCongr_functor_natural (F : EnrichedFunctor SSet.{u} C D)
     {x y x' y' : ForgetEnrichment SSet.{u} C} (α : x ≅ x') (β : y ≅ y') :
     F.map (ForgetEnrichment.to SSet.{u} x) (ForgetEnrichment.to SSet.{u} y) ≫

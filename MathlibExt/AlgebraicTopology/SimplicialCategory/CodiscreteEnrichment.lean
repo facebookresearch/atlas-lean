@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjects
 import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
-# The codiscrete enrichment on objects
+# Codiscrete simplicial categories
 
-Every Hom is the literal scalar tensor unit. The object
-function determines each enriched map into this carrier, giving
-a right adjoint to object forgetting. Its unit need not be
-weak; it retains objects while sending Hom simplices to the unit.
+For an object type `O`, the codiscrete simplicial category has the terminal simplicial set as every
+Hom object. Functions on objects extend uniquely to enriched functors into it. This gives a right
+adjoint to the functor that forgets the enrichment and remembers only the object type.
 -/
 
 noncomputable section
@@ -25,77 +24,73 @@ open CategoryTheory MonoidalCategory
 
 namespace CategoryTheory.SimplicialEnrichment.CodiscreteEnrichment
 
-private theorem unitHom_eq {X : SSet.{u}} (f g : X ⟶ 𝟙_ SSet.{u}) : f = g :=
-  (CartesianMonoidalCategory.isTerminalTensorUnit :
-    CategoryTheory.Limits.IsTerminal (𝟙_ SSet.{u})).hom_ext f g
-
-/-- The unique scalar map to the tensor unit, on every simplex. -/
-def toUnit (X : SSet.{u}) : X ⟶ 𝟙_ SSet.{u} :=
-  (CartesianMonoidalCategory.isTerminalTensorUnit :
-    CategoryTheory.Limits.IsTerminal (𝟙_ SSet.{u})).from X
-
-/-- The codiscrete enrichment on `O`, with terminal simplicial sets as all Hom objects. -/
+/-- The simplicial enrichment on an object type `O` whose Hom objects are terminal simplicial
+sets. -/
 @[instance_reducible]
 def enrichment (O : Type u) : EnrichedCategory SSet.{u} O where
   Hom _ _ := 𝟙_ SSet.{u}
   id _ := 𝟙 _
   comp _ _ _ := (λ_ (𝟙_ SSet.{u})).hom
-  id_comp _ _ := unitHom_eq _ _
-  comp_id _ _ := unitHom_eq _ _
-  assoc _ _ _ _ := unitHom_eq _ _
+  id_comp _ _ := CartesianMonoidalCategory.toUnit_unique _ _
+  comp_id _ _ := CartesianMonoidalCategory.toUnit_unique _ _
+  assoc _ _ _ _ := CartesianMonoidalCategory.toUnit_unique _ _
 
-/-- The codiscrete enriched carrier retains the exact supplied object type. -/
+/-- The codiscrete simplicial category with object type `O`. -/
 def object (O : Type u) : Carrier.{u} := by
   let _ : EnrichedCategory SSet.{u} O := enrichment O
   exact SimplicialEnrichment.of O
 
-/-- The same object function acts on the literal unit Homs. -/
+/-- For a function `f : O ⟶ P`, the codiscrete enriched functor with object map `f` and identity
+Hom maps. -/
 def map {O P : Type u} (f : O ⟶ P) : object O ⟶ object P where
   obj x := f x
   map _ _ := 𝟙 _
-  map_id _ := unitHom_eq _ _
-  map_comp _ _ _ := unitHom_eq _ _
+  map_id _ := CartesianMonoidalCategory.toUnit_unique _ _
+  map_comp _ _ _ := CartesianMonoidalCategory.toUnit_unique _ _
 
-/-- The codiscrete enriched functor, with identity and composition laws. -/
+/-- The functor from object types and functions to codiscrete simplicial categories. -/
 def functor : Type u ⥤ Carrier.{u} where
   obj := object
   map := map
   map_id O := by
     apply EnrichedFunctor.ext SSet.{u} (F := map (𝟙 O)) (G := 𝟙 (object O)) (fun _ => rfl)
     intro x y
-    exact unitHom_eq _ _
+    exact CartesianMonoidalCategory.toUnit_unique _ _
   map_comp f g := by
     apply EnrichedFunctor.ext SSet.{u} (F := map (f ≫ g)) (G := map f ≫ map g) (fun _ => rfl)
     intro x y
-    exact unitHom_eq _ _
+    exact CartesianMonoidalCategory.toUnit_unique _ _
 
-/-- Extend the object function by the unique maps to unit Homs. -/
+/-- For a simplicial category `C`, an object type `O` and a function `f : C ⟶ O`, the enriched
+functor to the codiscrete category on `O` with object map `f`. -/
 def extend (C : Carrier.{u}) (O : Type u) (f : (C : Type u) ⟶ O) : C ⟶ object O where
   obj x := f x
-  map x y := toUnit (x ⟶[SSet.{u}] y)
-  map_id _ := unitHom_eq _ _
-  map_comp _ _ _ := unitHom_eq _ _
+  map x y := CartesianMonoidalCategory.toUnit (x ⟶[SSet.{u}] y)
+  map_id _ := CartesianMonoidalCategory.toUnit_unique _ _
+  map_comp _ _ _ := CartesianMonoidalCategory.toUnit_unique _ _
 
-/-- Maps into the codiscrete enrichment are exactly object functions. -/
+/-- For a simplicial category `C` and object type `O`, enriched functors from `C` to the
+codiscrete category on `O` correspond bijectively to functions from the objects of `C` to `O`. -/
 def homEquiv (C : Carrier.{u}) (O : Type u) : (C ⟶ object O) ≃ ((C : Type u) ⟶ O) where
   toFun F := ↾F.obj
   invFun := extend C O
   left_inv F := by
     apply EnrichedFunctor.ext SSet.{u} (F := extend C O (↾F.obj)) (G := F) (fun _ => rfl)
     intro x y
-    exact unitHom_eq _ _
+    exact CartesianMonoidalCategory.toUnit_unique _ _
   right_inv _ := rfl
 
-/-- Restriction retains the identical source object function under enriched
-Composition. -/
+/-- For enriched functors `F : C ⟶ D` and `G : D ⟶ object O`, the object function of `F ≫ G` is
+the composite of the object function of `F` with that of `G`. -/
 theorem homEquiv_source {C D : Carrier.{u}} (F : C ⟶ D) (O : Type u) (G : D ⟶ object O) :
     homEquiv C O (F ≫ G) = forgetObjects.map F ≫ homEquiv D O G := rfl
 
-/-- Restriction retains the same target object function under codiscrete composition. -/
+/-- For `F : C ⟶ object O` and a function `g : O ⟶ P`, the object function of `F ≫ functor.map g`
+is the object function of `F` followed by `g`. -/
 theorem homEquiv_target (C : Carrier.{u}) {O P : Type u} (F : C ⟶ object O) (g : O ⟶ P) :
     homEquiv C P (F ≫ functor.map g) = homEquiv C O F ≫ g := rfl
 
-/-- The object-forgetting functor is left adjoint to codiscrete enrichment. -/
+/-- Object forgetting is left adjoint to codiscrete enrichment. -/
 def adjunction : forgetObjects.{u} ⊣ functor.{u} :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun C O => (homEquiv C O).symm
@@ -109,19 +104,22 @@ def adjunction : forgetObjects.{u} ⊣ functor.{u} :=
           (congrArg (fun t => t ≫ g) ((homEquiv C O).apply_symm_apply f))).trans
             ((homEquiv C P).apply_symm_apply (f ≫ g)).symm }
 
-/-- The codiscrete unit retains each individual enriched object. -/
+/-- For every simplicial category `C` and object `x`, the codiscrete adjunction unit sends `x` to
+`x`. -/
 theorem unit_obj (C : Carrier.{u}) (x : C) : (adjunction.unit.app C).obj x = x := rfl
 
-/-- The codiscrete counit retains each label literally. -/
+/-- For every object type `O` and `x : O`, the codiscrete adjunction counit sends `x` to `x`. -/
 theorem counit_obj (O : Type u) (x : O) : adjunction.counit.app O x = x := rfl
 
-/-- The object-forgetting triangle holds for the unchanged enriched source. -/
+/-- For a simplicial category `C`, forgetting the adjunction unit and then applying the counit is
+the identity function on its objects. -/
 theorem left_triangle (C : Carrier.{u}) :
     forgetObjects.map (adjunction.unit.app C) ≫ adjunction.counit.app (C : Type u) =
       𝟙 (C : Type u) :=
   adjunction.left_triangle_components C
 
-/-- The codiscrete enriched triangle retains every object and all unit Hom maps. -/
+/-- For an object type `O`, the adjunction unit at its codiscrete category followed by the
+codiscrete image of the counit is the identity enriched functor. -/
 theorem right_triangle (O : Type u) :
     adjunction.unit.app (object O) ≫ functor.map (adjunction.counit.app O) = 𝟙 (object O) :=
   adjunction.right_triangle_components O

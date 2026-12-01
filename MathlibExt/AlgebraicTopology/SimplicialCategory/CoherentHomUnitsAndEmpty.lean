@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentVertices
 
 /-!
-# Literal identity and empty coherent Hom objects
+# Diagonal and reversed interval path nerves
 
-A same-endpoint interval path is the singleton path. Its
-Hom nerve is the tensor unit. A reverse interval has no
-path simplex in any scalar degree. These facts keep the objects
-and do not use a Kan or enriched-model assumption.
+In a linear order, a path with identical endpoints is the singleton path, so its nerve is the
+simplicial tensor unit. Existence of any path simplex from a to b implies a ≤ b. If a ≤ b fails,
+the path nerve is empty and has a unique map to every simplicial set.
 -/
 
 noncomputable section
@@ -27,7 +26,7 @@ namespace CategoryTheory.CoherentRealization.HomUnitsAndEmpty
 open SimplicialEnrichment
 variable {J : Type u} [LinearOrder J]
 
-/-- A same-endpoint interval path is determined by that individual endpoint. -/
+/-- Any two paths with the same endpoint a are equal. -/
 theorem diagonalPath_unique (a : J) (p q : SimplicialThickening.Path a a) : p = q := by
   apply SimplicialThickening.Path.ext
   ext x
@@ -44,17 +43,16 @@ private instance (a : J) (p q : SimplicialThickening.Path a a) : Subsingleton (p
     apply InducedCategory.Hom.ext
     exact Subsingleton.elim _ _
 
-/-- Every same-endpoint scalar Hom simplex is the same singleton path chain. -/
+/-- In every simplicial degree, the diagonal path nerve has a unique simplex. -/
 theorem diagonalSimplex_unique (a : J) (q : SimplexCategoryᵒᵖ)
     (p r : (nerve (SimplicialThickening.Path a a)).obj q) : p = r :=
   CategoryTheory.Functor.ext (fun _ => diagonalPath_unique a _ _) (fun _ _ _ =>
     Subsingleton.elim _ _)
 
-/-- The enriched identity gives the same-endpoint Hom isomorphism from
-the tensor unit. -/
+/-- The nerve of paths from a to a is isomorphic to the simplicial tensor unit. -/
 def unitIso (a : J) : 𝟙_ SSet.{u} ≅ nerve (SimplicialThickening.Path a a) where
   hom := eId SSet.{u} (SimplicialThickening.mk a)
-  inv := toUnit _
+  inv := CartesianMonoidalCategory.toUnit _
   hom_inv_id := by
     apply SSet.hom_ext
     intro q
@@ -68,17 +66,15 @@ def unitIso (a : J) : 𝟙_ SSet.{u} ≅ nerve (SimplicialThickening.Path a a) w
     intro p
     exact diagonalSimplex_unique a q _ _
 
-/-- For `a` in a linear order, the enriched identity from the simplicial tensor unit to the nerve of
-paths from `a` to itself is an isomorphism. -/
+/-- The enriched identity map to the diagonal path nerve is an isomorphism. -/
 theorem unit_isIso (a : J) : IsIso (eId SSet.{u} (SimplicialThickening.mk a)) :=
   (unitIso a).isIso_hom
 
-/-- A scalar intervalHom simplex supplies the endpoint order. -/
+/-- Existence of a simplex in the path nerve from a to b implies a ≤ b. -/
 theorem source_order {a b : J} {q : SimplexCategoryᵒᵖ}
     (p : (nerve (SimplicialThickening.Path a b)).obj q) : a ≤ b := (p.obj 0).le
 
-/-- The reverse-interval Hom maps uniquely, since it has no scalar
-simplices. -/
+/-- If a ≤ b fails, define the unique map from the (a, b)-path nerve to Y. -/
 def emptyMap {a b : J} (h : ¬a ≤ b) (Y : SSet.{u}) : nerve (SimplicialThickening.Path a b) ⟶ Y where
   app q := ↾fun p => False.elim (h (source_order p))
   naturality q r f := by
@@ -86,8 +82,7 @@ def emptyMap {a b : J} (h : ¬a ≤ b) (Y : SSet.{u}) : nerve (SimplicialThicken
     intro p
     exact False.elim (h (source_order p))
 
-/-- If `¬ a ≤ b` in a linear order, any two simplicial maps from the path nerve between `a` and `b`
-to `Y` are equal. -/
+/-- If a ≤ b fails, any two maps from the (a, b)-path nerve to Y are equal. -/
 theorem empty_hom_ext {a b : J} (h : ¬a ≤ b) {Y : SSet.{u}}
     (f g : nerve (SimplicialThickening.Path a b) ⟶ Y) : f = g := by
   apply SSet.hom_ext

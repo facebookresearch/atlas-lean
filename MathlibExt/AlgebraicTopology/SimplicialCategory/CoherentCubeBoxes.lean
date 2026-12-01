@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentMappingCube
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentOpenBox
 
 /-!
-# Distinguished-coordinate coherent open boxes
+# Splitting cube coordinates and filling upper boxes
 
-A supplied coordinate is split off from the scalar cube
-by explicit inverse maps. An upper open box in those coordinates
-has an anodyne inclusion into the cube and a Kan
-Extension retaining its restriction.
+For any coordinate set I and j : I, explicit splitting and assembly identify the cube with the
+product of its remaining-coordinate cube and Δ[1]. For a subcomplex A of that remaining cube,
+the upper-box inclusion is anodyne. A map from this box to a Kan complex extends to the entire
+cube.
 -/
 
 noncomputable section
@@ -28,17 +28,16 @@ namespace CategoryTheory.CoherentRealization.CubeBoxes
 open MappingCube
 variable {I : Type u} (j : I)
 
-/-- The other supplied cube coordinates, excluding exactly the distinguished label. -/
+/-- The coordinates i : I with i ≠ j. -/
 abbrev Remaining := {i : I // i ≠ j}
 
-/-- The coordinate splitting map to the other-coordinate cube and
-distinguished interval. -/
+/-- Separate the j-coordinate from the cube indexed by I. -/
 def splitHom : cube I ⟶ cube (Remaining j) ⊗ Δ[1] :=
   CartesianMonoidalCategory.lift
     (Limits.Pi.lift (fun i : Remaining j => Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) i.val))
     (Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) j)
 
-/-- The inverse coordinate assembly, retaining every label. -/
+/-- Assemble the remaining-coordinate cube and distinguished interval into the I-cube. -/
 def assembleHom : cube (Remaining j) ⊗ Δ[1] ⟶ cube I := by
   classical
   exact Limits.Pi.lift (fun i : I => if hi : i = j then
@@ -46,14 +45,14 @@ def assembleHom : cube (Remaining j) ⊗ Δ[1] ⟶ cube I := by
       CartesianMonoidalCategory.fst _ _ ≫ Limits.Pi.π (fun _ : Remaining j =>
         (Δ[1] : SSet.{u})) ⟨i, hi⟩)
 
-/-- The assembled distinguished coordinate is the interval projection. -/
+/-- The j-projection after assembly is the interval projection. -/
 theorem assembleHom_self :
     assembleHom j ≫ Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) j =
       CartesianMonoidalCategory.snd _ _ := by
   classical
   simp [assembleHom]
 
-/-- Every other assembled coordinate is the supplied other-coordinate projection. -/
+/-- For i ≠ j, the i-projection after assembly is its remaining-coordinate projection. -/
 theorem assembleHom_other (i : Remaining j) :
     assembleHom j ≫ Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) i.val =
       CartesianMonoidalCategory.fst _ _ ≫ Limits.Pi.π (fun _ : Remaining j =>
@@ -61,7 +60,7 @@ theorem assembleHom_other (i : Remaining j) :
   classical
   simp [assembleHom, i.property]
 
-/-- The full cube and its distinguished-coordinate scalar product are strictly isomorphic. -/
+/-- Coordinate splitting is an isomorphism cube I ≅ cube (Remaining j) ⊗ Δ[1]. -/
 def splitIso : cube I ≅ cube (Remaining j) ⊗ Δ[1] where
   hom := splitHom j
   inv := assembleHom j
@@ -86,21 +85,19 @@ def splitIso : cube I ≅ cube (Remaining j) ⊗ Δ[1] where
     · simp only [Category.assoc, splitHom, CartesianMonoidalCategory.lift_snd, assembleHom_self,
         Category.id_comp]
 
-/-- The distinguished-coordinate open-box domain in its concrete scalar product chart. -/
+/-- The upper open box over a subcomplex A of the remaining-coordinate cube. -/
 abbrev boxDomain (A : (cube (Remaining j)).Subcomplex) : SSet.{u} := OpenBox.upper A
 
-/-- The box inclusion expressed through the inverse coordinate chart. -/
+/-- Include the upper box in the cube using the inverse coordinate-splitting map. -/
 def boxι (A : (cube (Remaining j)).Subcomplex) : boxDomain j A ⟶ cube I :=
   (OpenBox.upper A).ι ≫ (splitIso j).inv
 
-/-- This coherent cube inclusion is an anodyne extension by scalar
-pushout-product geometry. -/
+/-- For every subcomplex A, its distinguished-coordinate upper-box inclusion is anodyne. -/
 theorem boxι_anodyne (A : (cube (Remaining j)).Subcomplex) : SSet.anodyneExtensions (boxι j A) :=
   MorphismProperty.comp_mem SSet.anodyneExtensions _ _ (OpenBox.upper_anodyne A)
     (SSet.anodyneExtensions.of_isIso _)
 
-/-- A distinguished-coordinate box map into a Kan complex extends on the
-coherent cube. -/
+/-- Every upper-box map to a Kan complex extends to cube I with the prescribed restriction. -/
 theorem exists_fill {Y : SSet.{u}} [SSet.KanComplex Y]
     (A : (cube (Remaining j)).Subcomplex) (f : boxDomain j A ⟶ Y) :
     ∃ g : cube I ⟶ Y, boxι j A ≫ g = f := by

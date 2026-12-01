@@ -10,13 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentMappingCube
 
 /-!
-# The coherent composition face
+# Composition as a middle-vertex face
 
-The union composition identifies the product of the two
-coherent Hom objects with the subcomplex of path chains containing
-the supplied middle vertex in every scalar vertex. Splitting uses
-interval intersections and retains all endpoints, including
-coincident endpoints. No composition/fibre outcome is supplied.
+For i, j, k in a linear order, union of paths identifies the product of the path nerves for (i,
+j) and (j, k) with the subcomplex of (i, k)-path chains containing j at every chain vertex. The
+inverse intersects paths with the two subintervals. This includes coincident endpoints and
+intervals whose path posets are empty.
 -/
 
 noncomputable section
@@ -32,8 +31,7 @@ private instance (a b : SimplicialThickening.Path i k) : Subsingleton (a ⟶ b) 
     apply InducedCategory.Hom.ext
     exact Subsingleton.elim _ _
 
-/-- The coherent Hom subcomplex whose path chain contains the middle
-vertex. -/
+/-- The subcomplex of path chains from i to k containing j in every path. -/
 def positive : (nerve (SimplicialThickening.Path i k)).Subcomplex where
   obj q := {p | ∀ t, j ∈ (p.obj t).I}
   map f p hp := by
@@ -42,7 +40,7 @@ def positive : (nerve (SimplicialThickening.Path i k)).Subcomplex where
 
 variable {i j k}
 
-/-- The left interval restriction of a path through the supplied middle vertex. -/
+/-- For a path from i to k containing j, its restriction to the interval [i, j]. -/
 def leftPath (p : SimplicialThickening.Path i k) (hp : j ∈ p.I) :
   SimplicialThickening.Path i j where
   I := p.I ∩ Set.Iic j
@@ -51,7 +49,7 @@ def leftPath (p : SimplicialThickening.Path i k) (hp : j ∈ p.I) :
   left_le t ht := p.left_le t ht.1
   le_right _ ht := ht.2
 
-/-- The right interval restriction of the same path and middle-vertex datum. -/
+/-- For a path from i to k containing j, its restriction to the interval [j, k]. -/
 def rightPath (p : SimplicialThickening.Path i k) (hp : j ∈ p.I) :
   SimplicialThickening.Path j k where
   I := p.I ∩ Set.Ici j
@@ -60,8 +58,7 @@ def rightPath (p : SimplicialThickening.Path i k) (hp : j ∈ p.I) :
   left_le _ ht := ht.2
   le_right t ht := p.le_right t ht.1
 
-/-- The left restriction of a union of composable paths is exactly its supplied
-left path. -/
+/-- Restricting the union of composable paths to [i, j] recovers the left path. -/
 theorem left_union (p : SimplicialThickening.Path i j) (q : SimplicialThickening.Path j k) :
     leftPath ((SimplicialThickening.compFunctor (.mk i) (.mk j) (.mk k)).obj (p, q))
       (Or.inl p.right) = p := by
@@ -75,7 +72,7 @@ theorem left_union (p : SimplicialThickening.Path i j) (q : SimplicialThickening
   · intro ht
     exact ⟨Or.inl ht, p.le_right t ht⟩
 
-/-- The same union restricts on the right to exactly its supplied right path. -/
+/-- Restricting the union of composable paths to [j, k] recovers the right path. -/
 theorem right_union (p : SimplicialThickening.Path i j) (q : SimplicialThickening.Path j k) :
     rightPath ((SimplicialThickening.compFunctor (.mk i) (.mk j) (.mk k)).obj (p, q))
       (Or.inl p.right) = q := by
@@ -89,7 +86,7 @@ theorem right_union (p : SimplicialThickening.Path i j) (q : SimplicialThickenin
   · intro ht
     exact ⟨Or.inr ht, q.left_le t ht⟩
 
-/-- Gluing the two interval restrictions recovers the path. -/
+/-- A path containing j is the union of its two interval restrictions. -/
 theorem union_split (p : SimplicialThickening.Path i k) (hp : j ∈ p.I) :
     (SimplicialThickening.compFunctor (.mk i) (.mk j) (.mk k)).obj (leftPath p hp,
       rightPath p hp) = p := by
@@ -104,25 +101,24 @@ theorem union_split (p : SimplicialThickening.Path i k) (hp : j ∈ p.I) :
 
 variable (i j k)
 
-/-- The left Hom chain obtained by interval restriction in every scalar
-vertex and arrow. -/
+/-- Restrict each path and inclusion in a positive-face chain to [i, j]. -/
 def leftChain {q : SimplexCategoryᵒᵖ} (p : (positive i j k : SSet.{u}).obj q) :
     (nerve (SimplicialThickening.Path i j)).obj q where
   obj t := leftPath (p.val.obj t) (p.property t)
   map f := ⟨homOfLE (fun t ht => ⟨(p.val.map f).hom.down.down ht.1, ht.2⟩)⟩
 
-/-- The right Hom chain from the same complete middle-vertex path data. -/
+/-- Restrict each path and inclusion in a positive-face chain to [j, k]. -/
 def rightChain {q : SimplexCategoryᵒᵖ} (p : (positive i j k : SSet.{u}).obj q) :
     (nerve (SimplicialThickening.Path j k)).obj q where
   obj t := rightPath (p.val.obj t) (p.property t)
   map f := ⟨homOfLE (fun t ht => ⟨(p.val.map f).hom.down.down ht.1, ht.2⟩)⟩
 
-/-- The enriched composition induced by union of composable interval paths. -/
+/-- The simplicial composition map induced by union of paths. -/
 def composition : nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThickening.Path j k) ⟶
     nerve (SimplicialThickening.Path i k) :=
   eComp SSet.{u} (C := SimplicialThickening J) (.mk i) (.mk j) (.mk k)
 
-/-- The union composition has values in the middle-vertex face. -/
+/-- Union of composable path chains, with codomain the face containing j. -/
 def glue : nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThickening.Path j k)
   ⟶ positive i j k where
   app q := ↾fun p => ⟨(composition i j k).app q p, fun t => Or.inl (p.1.obj t).right⟩
@@ -132,8 +128,7 @@ def glue : nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThickening
     apply Subtype.ext
     exact congr($((composition i j k).naturality f) p)
 
-/-- Split the same coherent composition face into its left and right
-Hom chains. -/
+/-- Split a path chain containing j into its left and right interval chains. -/
 def split : (positive i j k : SSet.{u}) ⟶
     nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThickening.Path j k) where
   app q := ↾fun p => (leftChain i j k p, rightChain i j k p)
@@ -148,8 +143,9 @@ def split : (positive i j k : SSet.{u}) ⟶
       intro x y g
       exact Subsingleton.elim _ _
 
-/-- The Hom product/composition-face isomorphism, retaining the
-scalar paths and endpoints. -/
+/-- Union and interval restriction give an isomorphism from the two path nerves to the face
+containing j.
+-/
 def positiveIso : nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThickening.Path
   j k) ≅ positive i j k where
   hom := glue i j k
@@ -176,8 +172,7 @@ def positiveIso : nerve (SimplicialThickening.Path i j) ⊗ nerve (SimplicialThi
     intro x y g
     exact Subsingleton.elim _ _
 
-/-- The forward comparison followed by the face inclusion is the
-enriched composition. -/
+/-- The forward positive-face isomorphism followed by inclusion is union composition. -/
 theorem positiveIso_composition : (positiveIso i j k).hom ≫ (positive i j k).ι =
   composition i j k := rfl
 

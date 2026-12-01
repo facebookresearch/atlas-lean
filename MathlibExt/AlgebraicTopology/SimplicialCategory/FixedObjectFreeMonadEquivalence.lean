@@ -10,19 +10,18 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectFreeMonadComparison
 
 /-!
-# Monadicity of fixed-object simplicial enrichment
+# Monadicity of fixed-label simplicial categories
 
-Simplicial enrichments on an object set `O` are algebras for the free-path
-monad on `O × O`-indexed simplicial sets. The comparison sends an
-enrichment to its Hom family with path-composition action. Its inverse
-recovers identities and composition from empty and two-edge paths.
+For `O : Type u`, the category of simplicial categories labelled by `O` is equivalent to the algebra
+category of the free-path monad on `O × O`-indexed simplicial sets. The Hom-family functor is
+monadic: comparison evaluates paths, and realization reconstructs identities and composition from
+the algebra action.
 
 ## References
 
-- Clemens Berger and Ieke Moerdijk, *On the homotopy theory of enriched categories*,
-  Section 3.3(e) of arXiv:1201.2134v3, https://arxiv.org/abs/1201.2134v3.
-  This passage describes the fixed-object free/forgetful construction and graph-monoid
-  interpretation. It does not explicitly state this module's monad-equivalence theorem.
+Clemens Berger and Ieke Moerdijk, *On the homotopy theory of enriched categories*, Section 3.3(e) of
+arXiv:1201.2134v3, https://arxiv.org/abs/1201.2134v3, for the fixed-object free/forgetful
+construction and graph-monoid interpretation.
 -/
 
 noncomputable section
@@ -35,12 +34,17 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.FixedObjectFree
 
 variable {O : Type u}
 
-/-- The reconstructed path action map retains each full algebra action. -/
+/--
+For a path-monad algebra `A` and labels `x y : O`, the Hom map of `actionMap A` is the algebra
+action `action A x y`.
+-/
 theorem homMap_actionMap (A : (pathMonad O).Algebra) (x y : O) :
     homMap (actionMap A) x y = action A x y := homMap_ofHomMaps _ _ _ x y
 
-/-- Reconstruction and comparison recover the algebra, including its
-path action. -/
+/--
+For a path-monad algebra `A`, comparison of its realized enrichment is isomorphic to `A`, with
+identity underlying Hom-family maps.
+-/
 def algebraIso (A : (pathMonad O).Algebra) : comparison.obj (ofAlgebra A) ≅ A :=
   Monad.Algebra.isoMk (Iso.refl A.A) (by
     erw [Functor.map_id, Category.id_comp, Category.comp_id]
@@ -49,16 +53,24 @@ def algebraIso (A : (pathMonad O).Algebra) : comparison.obj (ofAlgebra A) ≅ A 
     exact (homMap_actionMap A p.1 p.2).symm.trans
       (congrArg (fun f => homMap f p.1 p.2) (evaluate_ofAlgebra A).symm))
 
-/-- The forward algebra comparison is the identity on its Hom family. -/
+/--
+For a path-monad algebra `A`, the forward map of `algebraIso A` is the identity of its underlying
+Hom family.
+-/
 theorem algebraIso_hom_f (A : (pathMonad O).Algebra) :
     (algebraIso A).hom.f = 𝟙 A.A := rfl
 
-/-- The inverse algebra isomorphism acts by the identity on A.A. -/
+/--
+For a path-monad algebra `A`, the inverse map of `algebraIso A` is the identity of its underlying
+Hom family.
+-/
 theorem algebraIso_inv_f (A : (pathMonad O).Algebra) :
     (algebraIso A).inv.f = 𝟙 A.A := rfl
 
-/-- The identity-family algebra comparison is natural in every complete algebra
-morphism. -/
+/--
+The natural isomorphism from the identity algebra functor to realization followed by comparison,
+with identity Hom-family components.
+-/
 def algebraNatIso : 𝟭 ((pathMonad O).Algebra) ≅ realization ⋙ comparison :=
   NatIso.ofComponents (fun A => (algebraIso A).symm) (by
     intro A B f
@@ -67,7 +79,10 @@ def algebraNatIso : 𝟭 ((pathMonad O).Algebra) ≅ realization ⋙ comparison 
     change f.f p = homMap (algebraMap f) p.1 p.2
     exact (homMap_algebraMap f p.1 p.2).symm)
 
-/-- The enriched comparison is natural in every fixed-object map. -/
+/--
+The natural isomorphism from comparison followed by realization to the identity functor on
+`FixedObjects O`, with identity enriched Hom maps.
+-/
 def originalNatIso : comparison ⋙ realization ≅ 𝟭 (FixedObjects O) :=
   NatIso.ofComponents originalIso (by
     intro C D f
@@ -75,8 +90,10 @@ def originalNatIso : comparison ⋙ realization ≅ 𝟭 (FixedObjects O) :=
     intro x y
     erw [homMap_comp])
 
-/-- The category of algebras for the free-path monad on `O × O`-indexed simplicial sets
-is equivalent to the category of simplicial enrichments on `O`. -/
+/--
+For `O : Type u`, the equivalence from path-monad algebras on Hom families to simplicial categories
+labelled by `O`.
+-/
 def equivalence : (pathMonad O).Algebra ≌ FixedObjects O where
   functor := realization
   inverse := comparison
@@ -89,12 +106,17 @@ def equivalence : (pathMonad O).Algebra ≌ FixedObjects O where
       homMap (𝟙 (ofAlgebra A)) x y
     erw [homMap_comp, homMap_algebraMap, algebraIso_inv_f]
 
-/-- Simplicial enrichments on `O` are monadic over `O × O`-indexed families of simplicial sets. -/
+/--
+For `O : Type u`, the comparison functor from fixed-label simplicial categories to path-monad
+algebras is an equivalence.
+-/
 theorem comparison_isEquivalence : (comparison (O := O)).IsEquivalence :=
   (equivalence (O := O)).isEquivalence_inverse
 
-/-- Hom forgetting from simplicial enrichments on `O` to `O × O`-indexed simplicial sets
-is monadic. -/
+/--
+For `O : Type u`, the Hom-family functor from `FixedObjects O` to `O × O`-indexed simplicial sets is
+a monadic right adjoint.
+-/
 @[instance_reducible]
 def underlyingMonadic : MonadicRightAdjoint (underlyingFunctor (O := O)) where
   L := freeFunctor

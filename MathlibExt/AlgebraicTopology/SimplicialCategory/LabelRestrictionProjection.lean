@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelReadback
 
 /-!
-# Natural projections of fixed-label restriction
+# Projections from a restricted enrichment
 
-The restriction has its identityHom projection to the
-enrichment. Every complete restricted functor is the same
-canonical readback through its label equations. Thus both
-naturality legs retain their object functions and Homs.
+For `a : A → O`, the enrichment restricted from `D : FixedObjects O` projects to `D.val` with object
+function `s ↦ vertex D (a s)` and identity Hom maps. These projections commute with fixed-label
+enriched functors; restriction of a functor is its fixed-label expression through this projection.
 -/
 
 noncomputable section
@@ -26,21 +25,31 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.LabelRestriction
 
 variable {A O : Type u} (a : A → O)
 
-/-- The same projection at the supplied individual label images. -/
+/--
+For `D : FixedObjects O`, the enriched projection from its restriction along `a` to `D.val`.
+-/
 def projection (D : FixedObjects O) : (object a D).val ⟶ D.val :=
   CarrierReindexing.toTarget D.val (fun s => vertex D (a s))
 
-/-- Its object function is the literal supplied label map. -/
+/--
+For `D : FixedObjects O` and label `s : A`, the restriction projection sends `s` to `vertex D (a
+s)`.
+-/
 theorem projection_obj (D : FixedObjects O) (s : A) :
     (projection a D).obj s = vertex D (a s) := rfl
 
-/-- The restricted functor has exactly its same target label equation. -/
+/--
+For `F : C ⟶ D` and label `s : A`, projection from the restriction of `C` followed by `F.val` sends
+`s` to `vertex D (a s)`.
+-/
 theorem map_object_eq {C D : FixedObjects O} (F : C ⟶ D) (s : A) :
     (projection a C ≫ F.val).obj (vertex (object a C) s) = vertex D (a s) :=
   map_vertex F (a s)
 
-/-- The restricted functor is precisely the canonical full readback of that
-same projected functor. -/
+/--
+For `F : C ⟶ D`, its restricted fixed-label map is the readback of `projection a C ≫ F.val` through
+the object equations at every label in `A`.
+-/
 theorem map_as_readback {C D : FixedObjects O} (F : C ⟶ D) :
     map a F = CarrierLabelReadback.map (object a C) (fun s => vertex D (a s))
       (projection a C ≫ F.val) (map_object_eq a F) := by
@@ -57,7 +66,10 @@ theorem map_as_readback {C D : FixedObjects O} (F : C ⟶ D) :
       (Category.id_comp (F.val.map (vertex C (a s)) (vertex C (a t))))
   exact (homMap_map a F s t).trans (h.trans h').symm
 
-/-- Full restriction and projection retain the exact enriched naturality square. -/
+/--
+For `F : C ⟶ D`, restriction and projection satisfy `(map a F).val ≫ projection a D = projection a C
+≫ F.val`.
+-/
 theorem projection_naturality {C D : FixedObjects O} (F : C ⟶ D) :
     (map a F).val ≫ projection a D = projection a C ≫ F.val :=
   (congrArg (fun G : object a C ⟶ object a D => G.val ≫ projection a D)

@@ -11,13 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLimitLabelDiagram
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLimits
 
 /-!
-# The changing-object enriched limit cone
+# A limit cone for simplicial categories
 
-Take the native limit of the same object diagram, reindex the
-full enrichments at its compatible individual objects, and
-take the Hom limit. The full cone projections
-retain those object functions and complete scalar limit maps.
-Their enriched naturality holds for every indexing arrow.
+Let `F : J ⥤ Carrier.{u}` be indexed by a small category. Assume that its object-set diagram has a
+limit in `Type u` and that `SSet.{u}` has limits of shape `J`. Reindex the stage enrichments on
+compatible object labels and take their Hom-wise limit. The resulting simplicial category has
+enriched projections forming a cone over `F`.
 -/
 
 noncomputable section
@@ -30,34 +29,57 @@ open FixedObjects
 variable {J : Type v} [SmallCategory J] (F : J ⥤ Carrier.{u})
 variable [HasLimit (F ⋙ forgetObjects)] [HasLimitsOfShape J SSet.{u}]
 
-/-- The limit in `Type u` of the diagram of object types. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+The object-label type of the limit in `Type u` of `F ⋙ forgetObjects`.
+-/
 abbrev labels : Type u := limit (F ⋙ forgetObjects)
 
-/-- The full enrichment diagram at those same compatible object labels. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+The diagram obtained by reindexing each stage enrichment on the compatible object labels.
+-/
 abbrev diagram : J ⥤ FixedObjects (labels F) :=
   CarrierLimitLabelDiagram.functor F (limit.cone (F ⋙ forgetObjects))
 
-/-- The simplicial enrichment on the limit of the diagram’s object types. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+The fixed-label simplicial category obtained by taking the Hom-wise limit of `diagram F`.
+-/
 abbrev fixedObject : FixedObjects (labels F) := HomLimit.object (diagram F)
 
-/-- The candidate changing-object enriched limit. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+The simplicial category underlying `fixedObject F`.
+-/
 abbrev object : Carrier.{u} := (fixedObject F).val
 
-/-- Its individual objects correspond exactly to the native object
-limit. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+The equivalence between the object type of `object F` and the compatible-label type `labels F`.
+-/
 def objectsEquiv : object F ≃ labels F := (verticesEquiv (fixedObject F)).symm
 
-/-- At labels `x` and `y`, the Hom simplicial set is the limit in `SSet.{u}` of the stage Hom
-diagram. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+For labels `x` and `y`, the Hom simplicial set of `fixedObject F` is the limit of `homDiagram
+(diagram F) x y`.
+-/
 theorem object_hom (x y : labels F) :
     hom (fixedObject F) x y = limit (homDiagram (diagram F) x y) := rfl
 
-/-- The enriched projection through the same scalar Hom-limit leg. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+For `j : J`, the enriched projection from `object F` to `F.obj j`.
+-/
 def projection (j : J) : object F ⟶ F.obj j :=
   (HomLimit.projection (diagram F) j).val ≫
     CarrierLimitLabelDiagram.projection F (limit.cone (F ⋙ forgetObjects)) j
 
-/-- Each full projection has the literal native object-limit component. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+The object function of the projection at stage `j` is the stage projection of the object-set limit.
+-/
 theorem projection_obj (j : J) (x : labels F) :
     (projection F j).obj (vertex (fixedObject F) x) = (limit.π (F ⋙ forgetObjects) j) x :=
   congrArg (CarrierLimitLabelDiagram.label F (limit.cone (F ⋙ forgetObjects)) j)
@@ -68,8 +90,11 @@ private theorem heq_comp_eqToHom {A B C : SSet.{u}} (f : A ⟶ B) (h : B = C) :
   cases h
   rw [eqToHom_refl, Category.comp_id]
 
-/-- At compatible labels `x` and `y`, the Hom map of the enriched projection is heterogeneously
-equal to the corresponding projection from the limit of the Hom diagram. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+At labels `x` and `y`, the Hom map of the stage-`j` projection is heterogeneously equal to the
+corresponding Hom-limit projection.
+-/
 theorem projection_hom (j : J) (x y : labels F) :
     HEq ((projection F j).map (vertex (fixedObject F) x) (vertex (fixedObject F) y))
       (limit.π (homDiagram (diagram F) x y) j) := by
@@ -85,8 +110,10 @@ theorem projection_hom (j : J) (x y : labels F) :
     (limit.π (homDiagram (diagram F) x y) j)
   exact (heq_of_eq (Category.comp_id _)).trans h
 
-/-- The same varying-object enrichment has a full cone over every
-diagram arrow. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+The cone over `F` with point `object F` and the enriched stage projections.
+-/
 def cone : Cone F where
   pt := object F
   π := {

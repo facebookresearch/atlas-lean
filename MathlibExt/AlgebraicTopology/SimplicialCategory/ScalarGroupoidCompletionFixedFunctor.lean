@@ -11,11 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarGroupoidCompletionF
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectHomMaps
 
 /-!
-# Groupoid completion on fixed-object enrichments
+# Groupoid completion with fixed objects
 
-Degreewise groupoid completion defines a functor on enrichments with
-fixed object set. Its maps and unit preserve those object labels and
-commute with all simplicial operators.
+Degreewise groupoid completion defines a functor on simplicial enrichments with any fixed object
+type `O`. Its enriched maps and completion unit fix every label, and the unit is a natural
+transformation from the identity functor to completion.
 -/
 
 noncomputable section
@@ -27,10 +27,12 @@ open FixedObjects
 
 variable {O : Type u}
 
-/-- The same canonical completion retains its fixed-label object equality. -/
+/-- For a simplicial enrichment `C` with fixed objects `O`, its degreewise groupoid completion
+regarded as a fixed-object enrichment on `O`. -/
 def fixedObject (C : FixedObjects O) : FixedObjects O := ⟨object C.val, C.property⟩
 
-/-- The same canonical completion map lifts to the object fibre. -/
+/-- For a fixed-object enriched functor `F : C ⟶ D`, its induced fixed-object functor between the
+degreewise groupoid completions. -/
 def fixedMap {C D : FixedObjects O} (F : C ⟶ D) : fixedObject C ⟶ fixedObject D := by
   refine ⟨map F.val, ?_⟩
   apply IsHomLift.of_fac' forgetObjects (𝟙 O) (map F.val) (fixedObject C).property
@@ -39,7 +41,8 @@ def fixedMap {C D : FixedObjects O} (F : C ⟶ D) : fixedObject C ⟶ fixedObjec
   have h := IsHomLift.fac' forgetObjects (𝟙 O) F.val
   exact h
 
-/-- The same full completion unit is a fixed-label arrow. -/
+/-- For a fixed-object enrichment `C`, the completion unit as a fixed-object enriched map `C ⟶
+fixedObject C`. -/
 def fixedUnit (C : FixedObjects O) : C ⟶ fixedObject C := by
   rcases C with ⟨C, hC⟩
   cases hC
@@ -48,42 +51,48 @@ def fixedUnit (C : FixedObjects O) : C ⟶ fixedObject C := by
   ext x
   rfl
 
-/-- The enriched functor underlying `fixedMap F` is `map F.val`. -/
+/-- For a fixed-object enriched functor `F`, the enriched functor underlying `fixedMap F` equals
+`map F.val`. -/
 theorem fixedMap_val {C D : FixedObjects O} (F : C ⟶ D) : (fixedMap F).val = map F.val := rfl
 
-/-- The fixed unit reads back to the same raw native unit. -/
+/-- For a fixed-object enrichment `C`, the enriched functor underlying `fixedUnit C` equals the
+completion unit `unit C.val`. -/
 theorem fixedUnit_val (C : FixedObjects O) : (fixedUnit C).val = unit C.val := by
   rcases C with ⟨C, hC⟩
   cases hC
   rfl
 
-/-- The same complete fixed completion map preserves the identity. -/
+/-- For a fixed-object enrichment `C`, completion sends its identity to the identity on
+`fixedObject C`. -/
 theorem fixedMap_id (C : FixedObjects O) : fixedMap (𝟙 C) = 𝟙 (fixedObject C) := by
   apply Functor.Fiber.hom_ext
   exact map_id C.val
 
-/-- The full fixed completion map retains both same maps under composition. -/
+/-- For composable fixed-object enriched functors `F,G`, `fixedMap (F ≫ G) = fixedMap F ≫ fixedMap
+G`. -/
 theorem fixedMap_comp {C D E : FixedObjects O} (F : C ⟶ D) (G : D ⟶ E) :
     fixedMap (F ≫ G) = fixedMap F ≫ fixedMap G := by
   apply Functor.Fiber.hom_ext
   exact map_comp F.val G.val
 
-/-- The same native completion functor on the fixed-label fibre. -/
+/-- For any object type `O`, the degreewise groupoid completion functor on simplicial enrichments
+with fixed objects `O`. -/
 def fixedFunctor : FixedObjects O ⥤ FixedObjects O where
   obj := fixedObject
   map := fixedMap
   map_id := fixedMap_id
   map_comp := fixedMap_comp
 
-/-- The fixed unit square is the same raw enriched unit square. -/
+/-- For a fixed-object enriched functor `F : C ⟶ D`, the completion unit satisfies `fixedUnit C ≫
+fixedMap F = F ≫ fixedUnit D`. -/
 theorem fixedUnit_naturality {C D : FixedObjects O} (F : C ⟶ D) :
     fixedUnit C ≫ fixedMap F = F ≫ fixedUnit D := by
   apply Functor.Fiber.hom_ext
   exact (congrArg (fun m => m ≫ map F.val) (fixedUnit_val C)).trans
     ((unit_naturality F.val).trans (congrArg (fun m => F.val ≫ m) (fixedUnit_val D)).symm)
 
-/-- The same unit is a natural transformation of the full
-fixed-label category. -/
+/-- For any object type `O`, the natural transformation from the identity on fixed-object
+enrichments to their degreewise groupoid completion, with components `fixedUnit`. -/
 def fixedNaturalUnit : 𝟭 (FixedObjects O) ⟶ fixedFunctor where
   app := fixedUnit
   naturality _ _ F := (fixedUnit_naturality F).symm

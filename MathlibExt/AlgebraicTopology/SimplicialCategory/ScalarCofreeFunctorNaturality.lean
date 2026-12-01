@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarCofreeFunctorUniversal
 
 /-!
-# The same complete cofree scalar maps and universal-map naturality
+# Naturality of cofree enrichment
 
-Every ordinary functor acts on each complete operator-indexed
-Hom family. The full inverse functor bijection is natural in
-both the source enrichment and the ordinary target.
-All object and coefficient universes remain independent.
+For a fixed simplex degree `q`, ordinary functors induce enriched functors between cofree
+enrichments by acting on each operator-indexed arrow. This preserves identities and composition. The
+cofree universal bijection is natural under ordinary target postcomposition and enriched source
+precomposition.
 -/
 
 noncomputable section
@@ -26,7 +26,9 @@ namespace SSet.ScalarCofree
 
 variable (q : SimplexCategoryᵒᵖ) {E : Type v} [Category.{u} E] {D : Type w} [Category.{u} D]
 
-/-- The same ordinary functor acts on every operator family. -/
+/-- For ordinary categories `E,D`, degree `q` and functor `F : E ⥤ D`, the enriched functor
+between their cofree enrichments with object map `F.obj` and arrow-family action `h ↦ (θ ↦
+F.map (h θ))`. -/
 def map (F : E ⥤ D) :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
     let _ : EnrichedCategory SSet.{u} D := enrichment q D
@@ -56,7 +58,8 @@ def map (F : E ⥤ D) :
       funext θ
       exact F.map_comp (h.1 θ) (h.2 θ) }
 
-/-- The same full cofree identity is the enriched identity. -/
+/-- For an ordinary category `E` and degree `q`, the cofree image of `𝟭 E` is the identity
+enriched functor. -/
 theorem map_id :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
     map q (𝟭 E) = EnrichedFunctor.id SSet.{u} E := by
@@ -70,7 +73,8 @@ theorem map_id :
   intro h
   rfl
 
-/-- The cofree map retains composition of the same complete ordinary functors. -/
+/-- For ordinary functors `F : E ⥤ D`, `G : D ⥤ K` and degree `q`, the cofree image of `F ⋙ G` is
+the composite of their cofree enriched images. -/
 theorem map_comp {K : Type z} [Category.{u} K] (F : E ⥤ D) (G : D ⥤ K) :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
     let _ : EnrichedCategory SSet.{u} D := enrichment q D
@@ -88,8 +92,9 @@ theorem map_comp {K : Type z} [Category.{u} K] (F : E ⥤ D) (G : D ⥤ K) :
   intro h
   rfl
 
-/-- The cofree universal map retains the same ordinary target
-postcomposition. -/
+/-- For a simplicially enriched category `C`, ordinary categories `E,D`, degree `q` and ordinary
+functors `F : ScalarObject C q ⥤ E`, `G : E ⥤ D`, the enriched extension of `F` followed by
+the cofree image of `G` equals the enriched extension of `F ⋙ G`. -/
 theorem ofFunctor_target {C : Type t} [EnrichedCategory SSet.{u} C]
     (F : ScalarObject C q ⥤ E) (G : E ⥤ D) :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E
@@ -106,8 +111,9 @@ theorem ofFunctor_target {C : Type t} [EnrichedCategory SSet.{u} C]
   intro h
   rfl
 
-/-- Reading the universal functor retains the same full enriched source
-precomposition. -/
+/-- For simplicially enriched categories `C,K`, ordinary category `E`, degree `q`, enriched
+functor `F : C ⟶ K` and enriched functor `G` from `K` to the cofree enrichment of `E`,
+evaluation of `F.comp SSet G` equals `scalarFunctor F q ⋙ toFunctor q E G`. -/
 theorem toFunctor_source {C : Type z} [EnrichedCategory SSet.{u} C]
     {K : Type t} [EnrichedCategory SSet.{u} K] (F : EnrichedFunctor SSet.{u} C K) :
     let _ : EnrichedCategory SSet.{u} E := enrichment q E

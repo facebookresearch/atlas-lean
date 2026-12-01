@@ -10,20 +10,20 @@ LICENSE file in the root directory of this source tree.
 import Mathlib.AlgebraicTopology.SimplicialNerve
 import Mathlib.CategoryTheory.Enriched.EnrichedCat
 import Mathlib.CategoryTheory.PathCategory.Basic
-import MathlibExt.AlgebraicTopology.SimplicialCategory.WalkingAdjunction.ComputadRepresentation
+import MathlibExt.AlgebraicTopology.SimplicialCategory.ComputadRepresentation
 
 /-!
-# Free simplicial categories on simplicial quivers
+# Free simplicial categories on quivers
 
-The free enrichment has the quiver’s object set. Its Hom objects are
-finite paths of generating Hom simplices; simplicial operators act on
-each edge, identities are empty paths, and composition concatenates
-paths. Assignment of the generators determines an enriched functor.
+For a simplicial quiver `Q` on an object type `O`, the free simplicial category has objects `O` and
+finite paths of generating Hom simplices as its Hom simplices. Identities are empty paths and
+composition is concatenation. Simplicial operators act on every edge. The associated computad with
+singleton operator images gives an equivalent description through a change of vertex labels.
 
 ## References
 
-- Clemens Berger and Ieke Moerdijk, *On the homotopy theory of enriched
-  categories*, Section 3.3(e), https://arxiv.org/abs/1201.2134.
+- Clemens Berger and Ieke Moerdijk, *On the homotopy theory of enriched categories*, Section 3.3(e),
+https://arxiv.org/abs/1201.2134.
 -/
 
 noncomputable section
@@ -33,14 +33,16 @@ open scoped Simplicial
 
 namespace CategoryTheory.SimplicialQuiver
 
-/-- Vertex-indexed simplicial generating Hom objects. -/
+/-- A simplicial quiver on an object type `O`, specified by a simplicial set of generating arrows
+for each ordered pair of objects. -/
 structure Data (O : Type u) where
-  /-- The simplicial object of generating arrows at the two supplied vertices. -/
+  /-- The simplicial set of generating arrows from each vertex `x` to each vertex `y`. -/
   Hom : O → O → SSet.{u}
 
 variable {O : Type u}
 
-/-- A simplicial quiver is the canonical computad with singleton operator images. -/
+/-- For a simplicial quiver `Q`, the simplicial computad whose degreewise generators are the
+arrows of `Q` and whose operator images are length-one paths. -/
 def computad (Q : Data O) : SSet.SimplicialComputad.{u, u} O where
   generator n x y := (Q.Hom x y).obj n
   operator {n m} f {x y} a := SSet.SimplicialComputad.single ((Q.Hom x y).map f a)
@@ -54,28 +56,32 @@ def computad (Q : Data O) : SSet.SimplicialComputad.{u, u} O where
     intro n m f _ x y a
     exact ⟨(Q.Hom x y).map f a, rfl⟩
 
-/-- The generating quiver in one scalar degree. -/
+/-- For a simplicial quiver `Q` and degree `n`, the quiver on `O` whose arrows are degree-`n`
+simplices of the generating Hom objects. -/
 @[instance_reducible]
 def quiverAt (Q : Data O) (n : SimplexCategoryᵒᵖ) : Quiver O where
   Hom x y := (Q.Hom x y).obj n
 
-/-- Every arrow in a free Hom is a finite generating path. -/
+/-- For a simplicial quiver `Q`, degree `n` and vertices `x,y`, the type of finite paths of
+generating arrows from `x` to `y` in degree `n`. -/
 def Path (Q : Data O) (n : SimplexCategoryᵒᵖ) (x y : O) : Type u :=
   @Quiver.Path O (quiverAt Q n) x y
 
-/-- A simplex operator acts on the generating arrows and keeps each
-vertex fixed. -/
+/-- For a simplicial quiver `Q` and simplex operator `f : n ⟶ m`, the identity-on-vertices
+prefunctor applying `f` to each generating Hom simplex. -/
 def operator (Q : Data O) {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) :
     @Prefunctor O (quiverAt Q n) O (quiverAt Q m) :=
   @Prefunctor.mk O (quiverAt Q n) O (quiverAt Q m) (fun x => x)
     (fun {x y} a => (Q.Hom x y).map f a)
 
-/-- The same simplex operator acts on the generating path. -/
+/-- For a simplicial quiver `Q`, simplex operator `f : n ⟶ m` and path `p` in degree `n`, the path
+obtained by applying `f` to each generating edge. -/
 def mapPath (Q : Data O) {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) {x y : O}
     (p : Path Q n x y) : Path Q m x y :=
   @Prefunctor.mapPath O (quiverAt Q n) O (quiverAt Q m) (operator Q f) x y p
 
-/-- The unchanged generating arrows with the canonical computad's label wrapper. -/
+/-- For a simplicial quiver `Q` and degree `n`, the prefunctor to the generating quiver of its
+associated computad, wrapping each vertex label and preserving each arrow simplex. -/
 def toComputadQuiver (Q : Data O) (n : SimplexCategoryᵒᵖ) :
     @Prefunctor O (quiverAt Q n)
       (SSet.SimplicialComputad.Vertex ((computad Q).generator n)) inferInstance :=
@@ -83,27 +89,30 @@ def toComputadQuiver (Q : Data O) (n : SimplexCategoryᵒᵖ) :
     (SSet.SimplicialComputad.Vertex ((computad Q).generator n)) inferInstance
     (fun x => ⟨x⟩) (fun {_x _y} a => a)
 
-/-- Read the same label and arrow from the canonical computad quiver. -/
+/-- For a simplicial quiver `Q` and degree `n`, the prefunctor from the generating quiver of its
+associated computad, unwrapping each vertex label and preserving each arrow simplex. -/
 def fromComputadQuiver (Q : Data O) (n : SimplexCategoryᵒᵖ) :
     @Prefunctor (SSet.SimplicialComputad.Vertex ((computad Q).generator n)) inferInstance
       O (quiverAt Q n) :=
   @Prefunctor.mk (SSet.SimplicialComputad.Vertex ((computad Q).generator n)) inferInstance
     O (quiverAt Q n) (fun x => x.label) (fun {_x _y} a => a)
 
-/-- Relabel a path as the same path in the canonical computad. -/
+/-- For a simplicial quiver `Q`, degree `n` and path `p` from `x` to `y`, the corresponding path
+in its associated computad obtained by wrapping vertex labels. -/
 def toNativePath (Q : Data O) (n : SimplexCategoryᵒᵖ) {x y : O} (p : Path Q n x y) :
     SSet.SimplicialComputad.Path ((computad Q).generator n) x y :=
   @Prefunctor.mapPath O (quiverAt Q n)
     (SSet.SimplicialComputad.Vertex ((computad Q).generator n)) inferInstance
     (toComputadQuiver Q n) x y p
 
-/-- Read the labels of a canonical computad path. -/
+/-- For a simplicial quiver `Q`, degree `n` and a computad path from `x` to `y`, the corresponding
+quiver path obtained by unwrapping vertex labels. -/
 def fromNativePath (Q : Data O) (n : SimplexCategoryᵒᵖ) {x y : O}
     (p : SSet.SimplicialComputad.Path ((computad Q).generator n) x y) : Path Q n x y :=
   @Prefunctor.mapPath (SSet.SimplicialComputad.Vertex ((computad Q).generator n)) inferInstance
     O (quiverAt Q n) (fromComputadQuiver Q n) ⟨x⟩ ⟨y⟩ p
 
-/-- Relabeling and reading back retain every arrow of the path. -/
+/-- For a quiver path `p` in degree `n`, converting it to a computad path and back returns `p`. -/
 theorem fromNativePath_toNativePath (Q : Data O) (n : SimplexCategoryᵒᵖ)
     {x y : O} (p : Path Q n x y) : fromNativePath Q n (toNativePath Q n p) = p := by
   let := quiverAt Q n
@@ -113,7 +122,8 @@ theorem fromNativePath_toNativePath (Q : Data O) (n : SimplexCategoryᵒᵖ)
     change Quiver.Path.cons (fromNativePath Q n (toNativePath Q n p)) a = p.cons a
     rw [ih]
 
-/-- Reading and relabeling retain every arrow of the canonical path. -/
+/-- For a path `p` in the computad associated to `Q`, converting it to a quiver path and back
+returns `p`. -/
 theorem toNativePath_fromNativePath (Q : Data O) (n : SimplexCategoryᵒᵖ)
     {x y : O} (p : SSet.SimplicialComputad.Path ((computad Q).generator n) x y) :
     toNativePath Q n (fromNativePath Q n p) = p := by
@@ -126,8 +136,8 @@ theorem toNativePath_fromNativePath (Q : Data O) (n : SimplexCategoryᵒᵖ)
     change Quiver.Path.cons (toNativePath Q n (fromNativePath Q n q)) g = q.cons g
     rw [ih]
 
-/-- The bijection between paths in the quiver in degree `n` and paths in its computad, induced by
-wrapping and unwrapping vertex labels. -/
+/-- For a simplicial quiver `Q`, degree `n` and vertices `x,y`, the bijection between quiver paths
+and paths in its associated computad, induced by wrapping and unwrapping vertex labels. -/
 def nativePathEquiv (Q : Data O) (n : SimplexCategoryᵒᵖ) (x y : O) :
     Path Q n x y ≃ SSet.SimplicialComputad.Path ((computad Q).generator n) x y where
   toFun := toNativePath Q n
@@ -135,7 +145,8 @@ def nativePathEquiv (Q : Data O) (n : SimplexCategoryᵒᵖ) (x y : O) :
   left_inv := fromNativePath_toNativePath Q n
   right_inv := toNativePath_fromNativePath Q n
 
-/-- The label adapter preserves the path composition. -/
+/-- For composable quiver paths `p,q` in degree `n`, conversion to the associated computad
+preserves their concatenation. -/
 theorem toNativePath_comp (Q : Data O) (n : SimplexCategoryᵒᵖ) {x y z : O}
     (p : Path Q n x y) (q : Path Q n y z) :
     toNativePath Q n (@Quiver.Path.comp O (quiverAt Q n) x y z p q) =
@@ -144,7 +155,8 @@ theorem toNativePath_comp (Q : Data O) (n : SimplexCategoryᵒᵖ) {x y z : O}
     (SSet.SimplicialComputad.Vertex ((computad Q).generator n)) inferInstance
     (toComputadQuiver Q n) x y p z q
 
-/-- The label adapter commutes with every canonical computad operator. -/
+/-- For a simplex operator `f : n ⟶ m` and quiver path `p`, conversion to the associated computad
+commutes with the action of `f` on paths. -/
 theorem toNativePath_map (Q : Data O) {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m)
     {x y : O} (p : Path Q n x y) :
     toNativePath Q m (mapPath Q f p) = (computad Q).map f (toNativePath Q n p) := by
@@ -156,20 +168,22 @@ theorem toNativePath_map (Q : Data O) {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m
       Quiver.Path.cons ((computad Q).map f (toNativePath Q n p)) ((Q.Hom y z).map f a)
     rw [ih]
 
-/-- The identity operator fixes each path. -/
+/-- For a simplicial quiver `Q` and path `p` in degree `n`, `mapPath Q (𝟙 n) p = p`. -/
 theorem mapPath_id (Q : Data O) (n : SimplexCategoryᵒᵖ) {x y : O} (p : Path Q n x y) :
     mapPath Q (𝟙 n) p = p := by
   apply (nativePathEquiv Q n x y).injective
   exact (toNativePath_map Q (𝟙 n) p).trans ((computad Q).map_id n (toNativePath Q n p))
 
-/-- Composition of simplex operators has the same action on every generating path. -/
+/-- For a simplicial quiver `Q`, composable simplex operators `f,g` and path `p`, `mapPath Q (f ≫
+g) p = mapPath Q g (mapPath Q f p)`. -/
 theorem mapPath_comp (Q : Data O) {n m k : SimplexCategoryᵒᵖ} (f : n ⟶ m) (g : m ⟶ k)
     {x y : O} (p : Path Q n x y) : mapPath Q (f ≫ g) p = mapPath Q g (mapPath Q f p) := by
   apply (nativePathEquiv Q k x y).injective
   change toNativePath Q k (mapPath Q (f ≫ g) p) = toNativePath Q k (mapPath Q g (mapPath Q f p))
   rw [toNativePath_map, (computad Q).map_comp, toNativePath_map, toNativePath_map]
 
-/-- The free simplicial Hom between the supplied individual vertices. -/
+/-- For a simplicial quiver `Q` and vertices `x,y`, the simplicial set whose simplices are finite
+generating paths from `x` to `y`. -/
 def freeHom (Q : Data O) (x y : O) : SSet.{u} where
   obj n := Path Q n x y
   map f := ↾fun p => mapPath Q f p
@@ -180,7 +194,8 @@ def freeHom (Q : Data O) (x y : O) : SSet.{u} where
     ext p
     exact mapPath_comp Q f g p
 
-/-- The free Hom is the canonical computad Hom with only its labels unwrapped. -/
+/-- For a simplicial quiver `Q` and vertices `x,y`, the isomorphism between its free Hom
+simplicial set and the Hom simplicial set of its associated computad. -/
 def freeHomIso (Q : Data O) (x y : O) : freeHom Q x y ≅ (computad Q).hom x y where
   hom :=
     { app n := ↾toNativePath Q n
@@ -205,14 +220,16 @@ def freeHomIso (Q : Data O) (x y : O) : freeHom Q x y ≅ (computad Q).hom x y w
     ext n p
     exact toNativePath_fromNativePath Q n p
 
-/-- The free identity is the empty path in every scalar degree. -/
+/-- For a simplicial quiver `Q` and vertex `x`, the enriched identity map represented by the empty
+path at `x` in every degree. -/
 def freeId (Q : Data O) (x : O) : 𝟙_ SSet.{u} ⟶ freeHom Q x x where
   app n := ↾fun _ => @Quiver.Path.nil O (quiverAt Q n) x
   naturality n m f := by
     ext p
     rfl
 
-/-- The free composition concatenates the two finite paths. -/
+/-- For a simplicial quiver `Q` and vertices `x,y,z`, the simplicial map from the product of the
+free Homs at `x,y` and `y,z` to the free Hom at `x,z`, defined by path concatenation. -/
 def freeComp (Q : Data O) (x y z : O) : freeHom Q x y ⊗ freeHom Q y z ⟶ freeHom Q x z where
   app n := ↾fun p => @Quiver.Path.comp O (quiverAt Q n) x y z p.1 p.2
   naturality n m f := by
@@ -220,7 +237,8 @@ def freeComp (Q : Data O) (x y z : O) : freeHom Q x y ⊗ freeHom Q y z ⟶ free
     exact (@Prefunctor.mapPath_comp O (quiverAt Q n) O (quiverAt Q m) (operator Q f) x y p.1
       z p.2).symm
 
-/-- The complete free enriched category structure on the unchanged vertex type. -/
+/-- For a simplicial quiver `Q` on `O`, the simplicial enrichment on `O` with free path Hom
+objects, empty-path identities and concatenation composition. -/
 @[instance_reducible]
 def freeEnrichment (Q : Data O) : EnrichedCategory SSet.{u} O where
   Hom := freeHom Q
@@ -239,13 +257,14 @@ def freeEnrichment (Q : Data O) : EnrichedCategory SSet.{u} O where
     let : Quiver O := quiverAt Q n
     exact Quiver.Path.comp_assoc p.1 p.2.1 p.2.2
 
-/-- Bundle the same free enriched category, with no quotient or replacement of
-Objects. -/
+/-- For a simplicial quiver `Q` on `O`, the bundled free simplicial category with object type `O`.
+ -/
 def free (Q : Data O) : EnrichedCat SSet.{u} := by
   letI : EnrichedCategory SSet.{u} O := freeEnrichment Q
   exact EnrichedCat.of SSet.{u} O
 
-/-- The enriched label adapter to the canonical computad construction. -/
+/-- For a simplicial quiver `Q`, the enriched functor from its free category to its associated
+computad that wraps vertex labels and preserves path simplices. -/
 def toComputad (Q : Data O) : EnrichedFunctor SSet.{u} (free Q) (computad Q).Object where
   obj x := ⟨x⟩
   map x y := (freeHomIso Q x y).hom
@@ -256,7 +275,8 @@ def toComputad (Q : Data O) : EnrichedFunctor SSet.{u} (free Q) (computad Q).Obj
     ext n p
     exact toNativePath_comp Q n p.1 p.2
 
-/-- The inverse enriched label adapter retains the same objects and paths. -/
+/-- For a simplicial quiver `Q`, the enriched functor from its associated computad to the free
+category that unwraps vertex labels and preserves path simplices. -/
 def fromComputad (Q : Data O) : EnrichedFunctor SSet.{u} (computad Q).Object (free Q) where
   obj x := x.label
   map x y := (freeHomIso Q x.label y.label).inv
@@ -274,18 +294,21 @@ def fromComputad (Q : Data O) : EnrichedFunctor SSet.{u} (computad Q).Object (fr
     rw [toNativePath_comp, toNativePath_fromNativePath, toNativePath_fromNativePath,
       toNativePath_fromNativePath]
 
-/-- A specified generating arrow is the same length-one free path. -/
+/-- For a simplicial quiver `Q` and vertices `x,y`, the simplicial map sending each generating
+arrow to its length-one free path. -/
 def generator (Q : Data O) (x y : O) : Q.Hom x y ⟶ freeHom Q x y where
   app n := ↾fun a => @Quiver.Hom.toPath O (quiverAt Q n) x y a
   naturality n m f := by
     ext a
     rfl
 
-/-- Length of the path in its specified generating scalar quiver. -/
+/-- For a simplicial quiver `Q`, degree `n` and finite path `p`, the number of generating arrows
+in `p`. -/
 def pathLength (Q : Data O) (n : SimplexCategoryᵒᵖ) {x y : O} (p : Path Q n x y) : ℕ :=
   @Quiver.Path.length O (quiverAt Q n) x y p
 
-/-- The free generator retains exactly one supplied arrow. -/
+/-- For a generating arrow simplex `a` from `x` to `y` in degree `n`, its image under the free
+generating map has path length one. -/
 theorem generator_length (Q : Data O) (n : SimplexCategoryᵒᵖ) (x y : O) (a : (Q.Hom x y).obj n) :
     pathLength Q n ((generator Q x y).app n a) = 1 := rfl
 

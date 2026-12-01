@@ -11,12 +11,13 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelDiagram
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectColimits
 import Mathlib.CategoryTheory.Limits.Types.Colimits
 
-/-! # The changing-object enriched colimit cocone
+/-!
+# A colimit cocone for simplicial categories
 
-The object type is the Type colimit of the label diagram.
-Pushforward along its cocone gives the fixed-label diagram. Its
-enriched colimit supplies the carrier, while every stage
-leg retains the object map and complete Hom functor.
+For a diagram `F : J ⥤ Carrier.{u}`, where the objects and morphisms of `J` lie in `Type u`, take
+the colimit of its object-set diagram. Push each stage to this object set and take the colimit in
+the category of simplicial categories labelled by that set. The resulting simplicial category and
+enriched stage functors form a cocone over `F`.
 -/
 
 noncomputable section
@@ -28,31 +29,46 @@ open FixedObjects
 
 variable {J : Type u} [Category.{u} J] (F : J ⥤ Carrier.{u})
 
-/-- The Type-colimit cocone of the object functions. -/
+/--
+The colimit cocone in `Type u` of the object-set diagram `F ⋙ forgetObjects`.
+-/
 def labelCocone : Cocone (F ⋙ forgetObjects) := colimit.cocone (F ⋙ forgetObjects)
 
-/-- The pushed-forward diagram on the colimit labels. -/
+/--
+The diagram obtained by pushing each `F.obj j` along the object map of the colimit cocone.
+-/
 def stages : J ⥤ FixedObjects (labelCocone F).pt :=
   CarrierLabelDiagram.functor F (labelCocone F)
 
-/-- The fixed-label enriched colimit of those stage sources. -/
+/--
+The colimit of `stages F` in the category of simplicial categories labelled by `(labelCocone F).pt`.
+-/
 abbrev fixedObject : FixedObjects (labelCocone F).pt := DiagramPresentation.object (stages F)
 
-/-- The enriched carrier with the Type-colimit object labels. -/
+/--
+The simplicial category underlying the fixed-label colimit of `stages F`.
+-/
 abbrev object : Carrier.{u} := (fixedObject F).val
 
-/-- Every stage functor factors through its complete path source and fixed-label
-colimit leg. -/
+/--
+The functor from `F.obj j` to the colimit, obtained by label pushforward followed by the fixed-label
+colimit injection.
+-/
 def leg (j : J) : F.obj j ⟶ object F :=
   CarrierLabelDiagram.leg F (labelCocone F) j ≫ (DiagramPresentation.injection (stages F) j).val
 
-/-- The stage object is sent to its Type-colimit label. -/
+/--
+For `j : J` and `x : F.obj j`, the colimit leg sends `x` to the vertex labelled by its image in the
+object-set colimit.
+-/
 theorem leg_obj (j : J) (x : F.obj j) :
     (leg F j).obj x = vertex (fixedObject F) (CarrierLabelDiagram.label F (labelCocone F) j x) :=
   map_vertex (DiagramPresentation.injection (stages F) j)
     (CarrierLabelDiagram.label F (labelCocone F) j x)
 
-/-- All stage functors satisfy the full enriched cocone equations. -/
+/--
+For an indexing morphism `f : j ⟶ k`, the colimit legs satisfy `F.map f ≫ leg F k = leg F j`.
+-/
 theorem leg_naturality {j k : J} (f : j ⟶ k) : F.map f ≫ leg F k = leg F j := by
   have hi := congrArg
     (fun H : (stages F).obj j ⟶ fixedObject F => H.val)
@@ -70,7 +86,9 @@ theorem leg_naturality {j k : J} (f : j ⟶ k) : F.map f ≫ leg F k = leg F j :
         ((Category.assoc _ _ _).trans
           (congrArg (fun H => CarrierLabelDiagram.leg F (labelCocone F) j ≫ H) hi)))
 
-/-- The enriched cocone, constructed on the object-colimit labels. -/
+/--
+The cocone over `F` whose point is `object F` and whose components are `leg F j`.
+-/
 def cocone : Cocone F where
   pt := object F
   ι := {

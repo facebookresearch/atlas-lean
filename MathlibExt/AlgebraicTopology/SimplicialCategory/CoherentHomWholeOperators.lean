@@ -10,11 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomFrontRestriction
 
 /-!
-# All simplex-operator laws of the Hom construction
+# Naturality of the coherent Hom-simplex construction
 
-The enriched simplex constructed from a supplied Hom
-simplex commutes with every right-join operator.
-front, last and empty reverse intervals remain separate in the proof.
+For any simplex operator θ : [n] → [m] and Hom simplex τ : Δ[m] → Hom(x, y), the coherent
+simplex associated with the pullback of τ is the simplex associated with τ precomposed by the
+right-join extension of θ. This is an equality of enriched functors, including every interval
+Hom map.
 -/
 
 noncomputable section
@@ -38,12 +39,14 @@ private theorem front_hom_at {X : SSet.{u}} (τ : (Δ[m] : SSet.{u}) ⟶ (x ⟶[
     U ≫ homMap x y τ a b ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b)
         ((congrArg (HomSimplex.object x y) hi).trans (object_front x y i))
-        ((congrArg (HomSimplex.object x y) hj).trans (object_front x y j))) = toUnit X ≫
+        ((congrArg (HomSimplex.object x y) hj).trans (object_front x y j))) =
+          CartesianMonoidalCategory.toUnit X ≫
           eId SSet.{u} x := by
   subst a
   subst b
   have h := homMap_front x y τ i j
-  have hU : U ≫ toUnit _ = toUnit X := by ext q p; rfl
+  have hU : U ≫ CartesianMonoidalCategory.toUnit _ = CartesianMonoidalCategory.toUnit X := by
+    ext q p; rfl
   exact (Category.assoc U _ _).trans
     ((congrArg (fun f => U ≫ f) h).trans
       ((Category.assoc U _ _).symm.trans (congrArg (fun f => f ≫ eId SSet.{u} x) hU)))
@@ -54,13 +57,15 @@ private theorem homMap_last_heq (τ : (Δ[n] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y)
 
 private theorem homMap_front_heq (τ : (Δ[n] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y)) (i j : Fin (n + 1)) :
     homMap x y τ i.castSucc j.castSucc ≍
-      (toUnit (nerve (SimplicialThickening.Path (ULift.up.{u} i.castSucc) (ULift.up.{u}
+      (CartesianMonoidalCategory.toUnit (nerve (SimplicialThickening.Path
+        (ULift.up.{u} i.castSucc) (ULift.up.{u}
         j.castSucc))) ≫ eId
         SSet.{u} x) :=
   (comp_eqToHom_heq _ _).symm.trans (heq_of_eq (homMap_front x y τ i j))
 
-/-- The enriched simplex follows every front simplex operator joined
-with the last identity. -/
+/-- The coherent-simplex construction commutes with every simplex operator extended by the identity
+of the final vertex.
+-/
 theorem simplex_operator (θ : ⦋n⦌ ⟶ ⦋m⦌) (τ : (Δ[m] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y)) :
     coherentSimplexMap (extension θ) ≫ simplex x y τ = simplex x y (SSet.stdSimplex.map θ ≫ τ) := by
   let F := coherentSimplexMap (extension θ)
@@ -91,7 +96,7 @@ theorem simplex_operator (θ : ⦋n⦌ ⟶ ⦋m⦌) (τ : (Δ[m] : SSet.{u}) ⟶
                   coherentSimplex.{u} ⦋n + 1⦌))).mp
                 exact (Category.assoc _ _ _).symm.trans
                   ((congrArg (fun f => f ≫ e) hId).trans
-                    ((EqualityTransport.identity (ho (.mk (ULift.up (Fin.last (n +
+                    ((EnrichedHomEqualityTransport.identity (ho (.mk (ULift.up (Fin.last (n +
                       1)))))).trans hRI.symm))
               exact (comp_eqToHom_heq _ _).symm.trans (heq_of_eq h)
             | cast j =>
@@ -116,7 +121,8 @@ theorem simplex_operator (θ : ⦋n⦌ ⟶ ⦋m⦌) (τ : (Δ[m] : SSet.{u}) ⟶
                 (extension_front θ i) (extension_front θ j) (F.map (.mk (ULift.up i.castSucc)) (.mk
                   (ULift.up j.castSucc)))
               have hL : L.map (.mk (ULift.up i.castSucc)) (.mk (ULift.up j.castSucc)) ≍
-                  (toUnit (nerve (SimplicialThickening.Path (ULift.up.{u} i.castSucc) (ULift.up.{u}
+                  (CartesianMonoidalCategory.toUnit (nerve (SimplicialThickening.Path
+                    (ULift.up.{u} i.castSucc) (ULift.up.{u}
                     j.castSucc))) ≫ eId SSet.{u} x) :=
                 (comp_eqToHom_heq _ _).symm.trans (heq_of_eq h)
               exact hL.trans (homMap_front_heq x y (SSet.stdSimplex.map θ ≫ τ) i j).symm

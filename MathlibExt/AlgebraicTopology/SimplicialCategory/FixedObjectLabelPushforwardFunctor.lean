@@ -9,11 +9,13 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLabelPushforwardUniversalProperty
 
-/-! # The arbitrary-label enriched pushforward functor
+/-!
+# Functoriality of label pushforward
 
-The source functor followed by the presented unit defines its
-Extension. The generator universal property gives both
-ordinary functor laws and the full source and target naturality equations.
+For an arbitrary function `a : A → O` between universe-`u` label types, pushforward defines a
+functor from simplicial categories labelled by `A` to those labelled by `O`. A source enriched
+functor extends to the pushforward presentations. The unit is natural, and the extension/restriction
+Hom bijection is natural in both source and target.
 -/
 
 noncomputable section
@@ -32,17 +34,25 @@ private theorem restriction_map_comp {D E H : FixedObjects O} (F : D ⟶ E) (G :
     LabelRestriction.map a (F ≫ G) = LabelRestriction.map a F ≫ LabelRestriction.map a G :=
   (LabelRestriction.functor a).map_comp F G
 
-/-- The map between label pushforwards induced by a fixed-source-label enriched functor. -/
+/--
+For a fixed-label enriched functor `F : C ⟶ E` on `A`, the induced enriched map between their
+pushforwards along `a`.
+-/
 def map {C E : FixedObjects A} (F : C ⟶ E) : object a C ⟶ object a E :=
   desc a C (F ≫ unit a E)
 
-/-- The unit is natural in source maps `F : C ⟶ E`:
-`unit a C ≫ LabelRestriction.map a (map a F) = F ≫ unit a E`. -/
+/--
+For `F : C ⟶ E`, the pushforward units satisfy `unit a C ≫ LabelRestriction.map a (map a F) = F ≫
+unit a E`.
+-/
 theorem unit_naturality {C E : FixedObjects A} (F : C ⟶ E) :
     unit a C ≫ LabelRestriction.map a (map a F) = F ≫ unit a E :=
   unit_desc a C (F ≫ unit a E)
 
-/-- The label-pushforward functor from enrichments on A to enrichments on O. -/
+/--
+For `a : A → O`, the functor pushing simplicial categories and fixed-label enriched maps on `A`
+forward to labels `O`.
+-/
 def functor : FixedObjects A ⥤ FixedObjects O where
   obj := object a
   map := map a
@@ -59,14 +69,20 @@ def functor : FixedObjects A ⥤ FixedObjects O where
       ((congrArg (fun k => F ≫ k) (unit_naturality a G).symm).trans
         (Category.assoc F (unit a E) (LabelRestriction.map a (map a G))).symm)
 
-/-- Hom naturality in the source enrichment. -/
+/--
+For `F : C ⟶ E` and `G : object a E ⟶ D`, restriction of `map a F ≫ G` along the unit equals `F`
+followed by the restriction of `G`.
+-/
 theorem homEquiv_source {C E : FixedObjects A} {D : FixedObjects O}
     (F : C ⟶ E) (G : object a E ⟶ D) :
     homEquiv a C D (map a F ≫ G) = F ≫ homEquiv a E D G := by
   rw [homEquiv_apply, homEquiv_apply, restriction_map_comp, ← Category.assoc, unit_naturality]
   exact Category.assoc _ _ _
 
-/-- Hom naturality in the target enrichment. -/
+/--
+For `F : object a C ⟶ D` and `G : D ⟶ E`, restriction of `F ≫ G` along the unit equals the
+restriction of `F` followed by `LabelRestriction.map a G`.
+-/
 theorem homEquiv_target {C : FixedObjects A} {D E : FixedObjects O}
     (F : object a C ⟶ D) (G : D ⟶ E) :
     homEquiv a C E (F ≫ G) = homEquiv a C D F ≫ LabelRestriction.map a G := by

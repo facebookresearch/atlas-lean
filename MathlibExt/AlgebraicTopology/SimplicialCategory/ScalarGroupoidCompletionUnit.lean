@@ -10,13 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarGroupoidCompletionEnrichment
 
 /-!
-# The same full unit into canonical scalar groupoid completion
+# Unit of degreewise groupoid completion
 
-Every object is kept literally. On every Hom
-simplex the unit is Mathlib's native FreeGroupoid.of map of the same
-canonical ScalarObject category. All operators, identities and
-compositions are retained by the full simplicial enriched map.
-
+For a small simplicial category `C`, the inclusions of its evaluated categories into their free
+groupoids assemble into an enriched functor to its degreewise completion. Its object function is the
+identity, and its Hom maps commute with every simplex operator.
 -/
 
 noncomputable section
@@ -27,11 +25,13 @@ namespace CategoryTheory.SimplicialEnrichment.ScalarGroupoidCompletion
 
 variable (C : Carrier.{u})
 
-/-- The same canonical scalar category maps to its native completion. -/
+/-- For a simplicial category `C` and degree `q`, the inclusion of `SSet.ScalarObject C q` into
+its free groupoid. -/
 abbrev scalarUnit (q : SimplexCategoryᵒᵖ) : SSet.ScalarObject C q ⥤ category C q :=
   FreeGroupoid.of (SSet.ScalarObject C q)
 
-/-- Each Hom simplex is included by the same native canonical scalar unit. -/
+/-- For a simplicial category `C` and objects `x,y`, the simplicial map from their Hom object to
+its degreewise groupoid completion, induced by the degreewise groupoid inclusions. -/
 def unitHom (x y : C) : (x ⟶[SSet.{u}] y) ⟶ hom C x y where
   app q := ↾fun a => (scalarUnit C q).map (X := SSet.ScalarObject.mk (Δ := q) x)
     (Y := SSet.ScalarObject.mk (Δ := q) y) a
@@ -39,8 +39,8 @@ def unitHom (x y : C) : (x ⟶[SSet.{u}] y) ⟶ hom C x y where
     ext a
     rfl
 
-/-- The enriched functor from `C` to its degreewise groupoid completion, identity on objects and
-given on Hom simplices by the scalar completion units. -/
+/-- For a simplicial category `C`, the enriched functor to its degreewise groupoid completion that
+is identity on objects and acts on Hom simplices by the degreewise groupoid inclusions. -/
 def unit : C ⟶ object C where
   obj x := x
   map := unitHom C
@@ -52,16 +52,19 @@ def unit : C ⟶ object C where
     exact (scalarUnit C q).map_comp (X := SSet.ScalarObject.mk (Δ := q) x)
       (Y := SSet.ScalarObject.mk (Δ := q) y) (Z := SSet.ScalarObject.mk (Δ := q) z) a.1 a.2
 
-/-- The same full completion unit retains every individual object literally. -/
+/-- For an object `x` of a simplicial category `C`, the completion unit sends `x` to `x`. -/
 theorem unit_obj (x : C) : (unit C).obj x = x := rfl
 
-/-- Every full unit Hom is its same native scalar inclusion in every degree. -/
+/-- For a simplicial category `C`, degree `q`, objects `x,y` and Hom simplex `a`, the Hom map of
+the completion unit sends `a` to its image under the degreewise inclusion `scalarUnit C q`. -/
 theorem unitHom_apply (q : SimplexCategoryᵒᵖ) (x y : C) (a : (x ⟶[SSet.{u}] y).obj q) :
     ((unit C).map x y).app q a =
       (scalarUnit C q).map (X := SSet.ScalarObject.mk (Δ := q) x)
         (Y := SSet.ScalarObject.mk (Δ := q) y) a := rfl
 
-/-- Every same ordinal operator commutes with the unit Hom. -/
+/-- For a simplicial category `C`, simplex operator `f : q ⟶ r`, objects `x,y` and degree-`q` Hom
+simplex `a`, applying the completion unit after the Hom operator equals applying the completed
+Hom operator after the completion unit. -/
 theorem unitHom_operator {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) (x y : C)
     (a : (x ⟶[SSet.{u}] y).obj q) :
     (unitHom C x y).app r ((x ⟶[SSet.{u}] y).map f a) =

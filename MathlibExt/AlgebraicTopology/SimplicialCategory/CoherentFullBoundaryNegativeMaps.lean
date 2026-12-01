@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentFullBoundaryVerti
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornBoxFaces
 
 /-!
-# Full boundary negative Hom maps
+# Omitted-vertex Hom maps from a boundary simplex
 
-Every interior boundary face has its complete negative
-Hom map, through the same chart and its true
-endpoints. It agrees with the same map extracted from any retaining
-horn; no compatibility or weak outcome is assumed.
+A coherent-nerve boundary simplex determines a Hom map on the negative face associated with
+every interior vertex. The ordinal-face chart identifies it with the corresponding boundary-face
+Hom map, with endpoint equality transports. Any horn retaining that face yields the same map.
 -/
 
 noncomputable section
@@ -30,7 +29,7 @@ open SimplicialEnrichment HornBoxFaces
 variable {C : Carrier.{u}} {n : ℕ}
   (f : (∂Δ[n + 2] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
 
-/-- The negative Hom map of every supplied full-boundary interior face. -/
+/-- The boundary-face Hom map on paths omitting the interior vertex k. -/
 def negativeMap (k : Interior.{u} n) :
     (HomBoxDecomposition.negative (ULift.up 0) k.val (ULift.up (Fin.last (n + 2))) : SSet.{u}) ⟶
       (BoundaryFaces.object f 0 ⟶[SSet.{u}] BoundaryFaces.object f (Fin.last (n + 2))) :=
@@ -42,7 +41,9 @@ def negativeMap (k : Interior.{u} n) :
     ((BoundaryFaces.faceFunctor_obj f (HornBoxFaces.vertex k) _).trans
       (congrArg (BoundaryFaces.object f) (target_last k)))
 
-/-- The negative chart reads back the same supplied boundary Hom map. -/
+/-- The negative-face chart followed by its map is the boundary-face Hom map after transport to the
+outer endpoints.
+-/
 theorem negativeMap_readback (k : Interior.{u} n) :
     (negativeChart k).hom ≫ negativeMap f k =
       HornHomFaces.retargetMap (BoundaryFaces.faceFunctor f (HornBoxFaces.vertex k))
@@ -54,8 +55,8 @@ theorem negativeMap_readback (k : Interior.{u} n) :
   (Category.assoc _ _ _).symm.trans
     ((congrArg (fun q => q ≫ _) (negativeChart k).hom_inv_id).trans (Category.id_comp _))
 
-/-- Any horn retaining that full face extracts precisely the same boundary
-negative Hom map. -/
+/-- If the horn retains the face at k, its negative Hom map equals the boundary negative Hom map.
+-/
 theorem negativeMap_horn (i : Fin (n + 3)) (k : Interior.{u} n) (hk : HornBoxFaces.vertex k ≠ i) :
     HornBoxFaces.negativeMap (BoundaryFaces.horn f i) k hk = negativeMap f k := by
   unfold HornBoxFaces.negativeMap negativeMap

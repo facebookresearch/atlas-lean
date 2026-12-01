@@ -10,11 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FreeEvaluation
 
 /-!
-# The free simplicial universal property
+# Universal property of the free simplicial category
 
-Restriction and extension are the computad `functorEquiv`,
-transported through the path-label adapter and the singleton-operator
-assignment equivalence. There is one free enriched universal property.
+For a simplicial quiver `Q` and a simplicially enriched category `C`, enriched functors from the
+free category on `Q` to `C` correspond bijectively to interpretations of its generating Hom objects
+in `C`. Restriction to generators and extension by path evaluation are inverse. This follows from
+the universal property of the associated simplicial computad.
 -/
 
 noncomputable section
@@ -25,7 +26,9 @@ open scoped Simplicial
 namespace CategoryTheory.SimplicialQuiver
 variable {O : Type u} (Q : Data O) {C : Type v} [EnrichedCategory SSet.{u} C]
 
-/-- Unwrapping the labels identifies functors from the same free path category. -/
+/-- For a simplicial quiver `Q` and simplicially enriched category `C`, enriched functors from
+`free Q` to `C` correspond bijectively to enriched functors from the associated computad to
+`C` by change of vertex labels. -/
 def computadFunctorEquiv :
     (EnrichedFunctor SSet.{u} (free Q) C) ≃
       EnrichedFunctor SSet.{u} (computad Q).Object C where
@@ -44,17 +47,20 @@ def computadFunctorEquiv :
     change (F.map x y).app n (toNativePath Q n (fromNativePath Q n p)) = (F.map x y).app n p
     exact congrArg ((F.map x y).app n) (toNativePath_fromNativePath Q n p)
 
-/-- The canonical computad universal property, with the quiver labels and maps retained. -/
+/-- For a simplicial quiver `Q` and simplicially enriched category `C`, enriched functors from
+`free Q` to `C` correspond bijectively to interpretations of `Q` in `C`. -/
 def interpretationEquiv :
     (EnrichedFunctor SSet.{u} (free Q) C) ≃ Interpretation Q C :=
   (computadFunctorEquiv Q).trans
     ((SSet.SimplicialComputad.functorEquiv (computad Q)).trans assignmentEquiv)
 
-/-- Restrict an enriched functor to the supplied individual generating arrows. -/
+/-- For an enriched functor `F : free Q ⟶ C`, its interpretation of the simplicial quiver `Q`
+obtained by restriction to generating arrows. -/
 def restrict (F : EnrichedFunctor SSet.{u} (free Q) C) : Interpretation Q C :=
   interpretationEquiv Q F
 
-/-- Restriction followed by path evaluation reads back every enriched Hom simplex. -/
+/-- For an enriched functor `F : free Q ⟶ C` and a degree-`n` path `p` from `x` to `y`, evaluation
+of `p` under the restricted interpretation equals `(F.map x y).app n p`. -/
 theorem evalPath_restrict (F : EnrichedFunctor SSet.{u} (free Q) C)
     (n : SimplexCategoryᵒᵖ) {x y : O} (p : Path Q n x y) :
     (restrict Q F).evalPath n p = (F.map x y).app n p := by
@@ -64,12 +70,12 @@ theorem evalPath_restrict (F : EnrichedFunctor SSet.{u} (free Q) C)
     (restrict Q F).evalPath n p at h
   exact h.symm.trans (congrArg ((F.map x y).app n) (fromNativePath_toNativePath Q n p))
 
-/-- The free extension of the generator restriction is the enriched
-functor. -/
+/-- For an enriched functor `F : free Q ⟶ C`, extending its restriction to the generators gives
+`F`. -/
 theorem extend_restrict (F : EnrichedFunctor SSet.{u} (free Q) C) :
     (restrict Q F).extend = F := (interpretationEquiv Q).left_inv F
 
-/-- Restricting the free extension returns the same generator interpretation. -/
+/-- For an interpretation `I` of `Q` in `C`, restricting its free enriched extension gives `I`. -/
 theorem restrict_extend (I : Interpretation Q C) : restrict Q I.extend = I :=
   (interpretationEquiv Q).right_inv I
 

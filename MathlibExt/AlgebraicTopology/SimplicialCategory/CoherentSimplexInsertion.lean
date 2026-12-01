@@ -7,15 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialCategory.OriginalCoherentStandardEvaluation
+import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentStandardEvaluation
 
 /-!
-# The same standard-simplex inverse and full insertion
+# Standard-simplex comparison and insertion
 
-The adjunction-derived standard simplex Iso has the
-simplex insertion as its inverse. Every input
-simplex is inserted by the same realized Yoneda map, with both
-functor directions retained and no global QE outcome assumed.
+The inverse of the enriched comparison between realization of `Δ[n]` and its coherent simplex is
+insertion of the identity `n`-simplex. For any simplex `σ` of a simplicial set `K`, the forward
+comparison followed by insertion of `σ` equals realization of its Yoneda map `Δ[n] ⟶ K`.
 -/
 
 noncomputable section
@@ -29,12 +28,13 @@ namespace CategoryTheory.CoherentRealization
 
 open SimplicialEnrichment
 
-/-- The `n`-simplex of the standard simplex corresponding to its identity map under the Yoneda
-equivalence. -/
+/-- For a simplex degree `n`, the degree-`n` simplex of `Δ[n]` corresponding under Yoneda to its
+identity map. -/
 def topSimplex (n : SimplexCategory) : (SSet.stdSimplex.{u}.obj n).obj (op n) :=
   SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.{u}.obj n))
 
-/-- The inverse of the same standard simplex Iso is its simplex insertion. -/
+/-- For a simplex degree `n`, the inverse of the standard-simplex enriched comparison equals
+insertion of `topSimplex n`. -/
 theorem simplexIso_inverse_insertion (n : SimplexCategory) :
     (simplexIso.{u} n).inv = simplexInto (SSet.stdSimplex.{u}.obj n) (topSimplex n) := by
   have h := congrArg
@@ -47,8 +47,8 @@ theorem simplexIso_inverse_insertion (n : SimplexCategory) :
   apply (cancel_mono (simplexIso.{u} n).hom).1
   exact (simplexIso.{u} n).inv_hom_id.trans (h.trans ht).symm
 
-/-- EVERY input simplex has its same realized Yoneda
-insertion formula. -/
+/-- For a degree-`n` simplex `σ` of a simplicial set `K`, the forward standard-simplex comparison
+followed by insertion of `σ` equals realization of the Yoneda map represented by `σ`. -/
 theorem simplexIso_hom_insertion {K : SSet.{u}} {n : SimplexCategory} (σ : K.obj (op n)) :
     (simplexIso.{u} n).hom ≫ simplexInto K σ = realizationMap (SSet.yonedaEquiv.symm σ) := by
   have h := unit_simplex_naturality (SSet.yonedaEquiv.symm σ) (topSimplex.{u} n)

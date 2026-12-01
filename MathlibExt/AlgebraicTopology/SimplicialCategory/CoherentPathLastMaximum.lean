@@ -12,13 +12,11 @@ import Mathlib.Data.Finset.Max
 import Mathlib.CategoryTheory.Products.Basic
 
 /-!
-# Last-front-vertex maps of coherent interval paths
+# Maximum front vertices of last-interval paths
 
-A path from a front vertex to the last vertex has a nonempty
-finite set of front labels. Its maximum is a functor on the
-path-poset Hom category. union composition with a
-front interval preserves the maximum of the last factor, including the
-literal smallest front ordinal.
+A path from a front vertex i to the final vertex of [n+1] has a nonempty finite set of front
+vertices. Its maximum is monotone under path inclusion and therefore defines a functor to [n].
+Union with a preceding front-interval path preserves the maximum of the last-interval factor.
 -/
 
 noncomputable section
@@ -28,64 +26,63 @@ open CategoryTheory Opposite
 namespace CategoryTheory.CoherentRealization.PathLastMaximum
 variable {n : ℕ}
 
-/-- The coherent interval path from the supplied front vertex to the last vertex. -/
+/-- The poset of paths from front vertex i to the final vertex of [n+1]. -/
 abbrev LastPath (i : Fin (n + 1)) :=
   SimplicialThickening.Path (ULift.up.{u} i.castSucc) (ULift.up.{u} (Fin.last (n + 1)))
 
-/-- The finite set of front labels belonging to the supplied interval path. -/
+/-- The finite set of front vertices occurring in a last-interval path. -/
 def frontSet (i : Fin (n + 1)) (p : LastPath.{u} i) : Finset (Fin (n + 1)) := by
   classical
   exact Finset.univ.filter (fun j => ULift.up.{u} j.castSucc ∈ p.I)
 
-/-- Membership in that finite front set is precisely membership of the same lifted
-front vertex. -/
+/-- Membership in frontSet is membership of the corresponding lifted front vertex in the path. -/
 theorem mem_frontSet (i : Fin (n + 1)) (p : LastPath.{u} i) (j : Fin (n + 1)) :
     j ∈ frontSet i p ↔ ULift.up.{u} j.castSucc ∈ p.I := by
   classical
   simp only [frontSet, Finset.mem_filter, Finset.mem_univ, true_and]
 
-/-- The supplied front endpoint belongs to its finite front set. -/
+/-- The starting front vertex i belongs to the path’s frontSet. -/
 theorem source_mem (i : Fin (n + 1)) (p : LastPath.{u} i) : i ∈ frontSet i p :=
   (mem_frontSet i p i).mpr p.left
 
-/-- The front set is nonempty because it retains the supplied front endpoint. -/
+/-- The frontSet of a last-interval path is nonempty. -/
 theorem frontSet_nonempty (i : Fin (n + 1)) (p : LastPath.{u} i) : (frontSet i p).Nonempty
   := ⟨i, source_mem i p⟩
 
-/-- The largest front label in the supplied coherent interval path. -/
+/-- The largest front vertex occurring in the path. -/
 def maximum (i : Fin (n + 1)) (p : LastPath.{u} i) : Fin (n + 1) :=
   (frontSet i p).max' (frontSet_nonempty i p)
 
-/-- The maximum is the same front vertex belonging to the supplied path. -/
+/-- The front maximum belongs to the path’s frontSet. -/
 theorem maximum_mem (i : Fin (n + 1)) (p : LastPath.{u} i) : maximum i p ∈ frontSet i p :=
   Finset.max'_mem _ _
 
-/-- Every front vertex in the supplied path is bounded by its maximum. -/
+/-- Every vertex of the frontSet is at most its maximum. -/
 theorem le_maximum (i : Fin (n + 1)) (p : LastPath.{u} i) (j : Fin (n + 1)) (hj : j ∈
   frontSet i p) :
     j ≤ maximum i p := Finset.le_max' _ j hj
 
-/-- The supplied front endpoint is bounded by the maximum. -/
+/-- The starting front vertex is at most the path’s front maximum. -/
 theorem source_le_maximum (i : Fin (n + 1)) (p : LastPath.{u} i) : i ≤ maximum i p :=
   le_maximum i p i (source_mem i p)
 
-/-- A path-poset morphism preserves each front label. -/
+/-- An inclusion of last-interval paths induces inclusion of their frontSets. -/
 theorem frontSet_mono (i : Fin (n + 1)) {p q : LastPath.{u} i} (f : p ⟶ q) : frontSet i p
   ⊆ frontSet i q := by
   intro j hj
   exact (mem_frontSet i q j).mpr (f.hom.down.down ((mem_frontSet i p j).mp hj))
 
-/-- The front maximum is monotone on the path-poset Hom category. -/
+/-- The front maximum is monotone under inclusion of last-interval paths. -/
 theorem maximum_mono (i : Fin (n + 1)) {p q : LastPath.{u} i} (f : p ⟶ q) : maximum i p
   ≤ maximum i q :=
   le_maximum i q _ (frontSet_mono i f (maximum_mem i p))
 
-/-- The maximum functor, retaining the lifted front ordinal vertices. -/
+/-- The front-maximum functor from last-interval paths to the lifted front ordinal. -/
 def maximumFunctor (i : Fin (n + 1)) : LastPath.{u} i ⥤ ULift.{u} (Fin (n + 1)) where
   obj p := ULift.up (maximum i p)
   map f := homOfLE (maximum_mono i f)
 
-/-- The union composition of a front interval and a last interval. -/
+/-- Union a front-interval path with a composable last-interval path. -/
 def compose (i j : Fin (n + 1))
     (p : SimplicialThickening.Path (ULift.up.{u} i.castSucc) (ULift.up.{u} j.castSucc)) (q :
       LastPath.{u} j)
@@ -95,7 +92,7 @@ def compose (i j : Fin (n + 1))
       (ULift.up.{u} (Fin.last (n
       + 1))))).obj (p, q)
 
-/-- Union composition preserves exactly the last factor's largest front vertex. -/
+/-- Union with a front-interval path preserves the maximum of the last-interval factor. -/
 theorem maximum_compose (i j : Fin (n + 1))
     (p : SimplicialThickening.Path (ULift.up.{u} i.castSucc) (ULift.up.{u} j.castSucc)) (q :
       LastPath.{u} j) :
@@ -117,9 +114,9 @@ theorem maximum_compose (i j : Fin (n + 1))
     change ULift.up.{u} (maximum j q).castSucc ∈ p.I ∨ ULift.up.{u} (maximum j q).castSucc ∈ q.I
     exact Or.inr ((mem_frontSet j q _).mp (maximum_mem j q))
 
-/-- The maximum functor commutes with coherent composition of a front
-interval and a
- last interval. -/
+/-- The maximum functor after path union equals projection to the last factor followed by its
+maximum functor.
+-/
 theorem maximumFunctor_compose (i j : Fin (n + 1)) :
     SimplicialThickening.compFunctor (SimplicialThickening.mk (ULift.up.{u} i.castSucc))
         (SimplicialThickening.mk (ULift.up.{u} j.castSucc)) (SimplicialThickening.mk
@@ -131,7 +128,7 @@ theorem maximumFunctor_compose (i j : Fin (n + 1)) :
   intro p q f
   exact Subsingleton.elim _ _
 
-/-- The literal smallest front ordinal retains its only zero label. -/
+/-- In the one-element front ordinal, every path’s front maximum is 0. -/
 theorem maximum_zero (i : Fin 1) (p : LastPath.{u} i) : maximum i p = 0 :=
   @Subsingleton.elim (Fin 1) inferInstance _ _
 

@@ -9,13 +9,13 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelMaps
 
-/-! # Exact full carrier readback through prescribed labels
+/-!
+# Reindexing a target at prescribed vertex images
 
-An enriched functor with a equation at every
-label vertex gives a map into the canonical reindexed target.
-Every identity, composition and Hom map is transported
-only through those endpoint equations. Projection recovers the
-functor, including objects outside a literal carrier presentation.
+Let `C : FixedObjects O`, `D` be a simplicial category, `b : O → D`, and `F : C.val ⟶ D`. If `F.obj
+(vertex C x) = b x` for every `x : O`, transport the Hom maps along these endpoint equalities to
+obtain a fixed-label map to `D` reindexed along `b`. Projection recovers `F` and determines this map
+uniquely.
 -/
 
 noncomputable section
@@ -28,7 +28,10 @@ open FixedObjects
 variable {O : Type u} (C : FixedObjects O) {D : Carrier.{u}}
 variable (b : O → D) (F : C.val ⟶ D) (h : ∀ x, F.obj (vertex C x) = b x)
 
-/-- The Hom map transported along its specified endpoint equalities. -/
+/--
+Assuming `F.obj (vertex C x) = b x` for all labels `x`, transport the Hom map of `F` along its two
+endpoint equalities.
+-/
 def originalHom (x y : O) : hom C x y ⟶ hom (CarrierReindexing.object D b) x y :=
   F.map (vertex C x) (vertex C y) ≫ eqToHom (by rw [h x, h y]; rfl)
 
@@ -57,19 +60,29 @@ private theorem originalHom_composition (x y z : O) :
   simpa only [Category.assoc, ← tensorHom_comp_tensorHom] using
     (Category.assoc _ _ _).symm.trans (hf.trans ((Category.assoc _ _ _).trans hh))
 
-/-- Construct the fixed-label map from its functor and vertex
-equations. -/
+/--
+Assuming `F.obj (vertex C x) = b x` for all labels `x`, construct the fixed-label map from `C` to
+`D` reindexed along `b`.
+-/
 def map : C ⟶ CarrierReindexing.object D b :=
   ofHomMaps (originalHom C b F h) (originalHom_identity C b F h) (originalHom_composition C b F h)
 
-/-- Each source object keeps its own label in the reindexed target. -/
+/--
+Under the vertex-image hypothesis, the fixed-label map sends each object `x : C.val` to its label
+`label C x` in the reindexed target.
+-/
 theorem map_obj (x : C.val) : (map C b F h).val.obj x = label C x := rfl
 
-/-- Every Hom is read back with precisely the prescribed endpoint transports. -/
+/--
+Under the vertex-image hypothesis, the Hom map of the fixed-label map is `originalHom C b F h x y`
+for each pair of labels.
+-/
 theorem homMap_map (x y : O) : homMap (map C b F h) x y = originalHom C b F h x y :=
   homMap_ofHomMaps _ _ _ x y
 
-/-- The same carrier functor is recovered by the canonical projection. -/
+/--
+Under the vertex-image hypothesis, projecting the fixed-label map along `b` gives `F`.
+-/
 theorem map_fac : (map C b F h).val ≫ CarrierReindexing.toTarget D b = F := by
   refine EnrichedFunctor.ext SSet.{u}
     (F := (map C b F h).val ≫ CarrierReindexing.toTarget D b) (G := F) (fun x => ?_) ?_
@@ -108,7 +121,10 @@ theorem map_fac : (map C b F h).val ≫ CarrierReindexing.toTarget D b = F := by
       F.map (vertex C s) (vertex C t)
     simpa only [Category.comp_id] using he
 
-/-- Any fixed-label map retaining that same functor is the constructed map. -/
+/--
+Under the vertex-image hypothesis, any fixed-label map `G` whose projection is `F` equals `map C b F
+h`.
+-/
 theorem map_unique (G : C ⟶ CarrierReindexing.object D b)
     (hG : G.val ≫ CarrierReindexing.toTarget D b = F) : G = map C b F h :=
   CarrierLabelMaps.projection_injective b (hG.trans (map_fac C b F h).symm)

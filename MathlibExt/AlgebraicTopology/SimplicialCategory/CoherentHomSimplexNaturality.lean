@@ -11,11 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomSimplexOperato
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentPathEndpointTransport
 
 /-!
-# Enriched-simplex naturality of Hom comparisons
+# Hom-simplex maps under right-join operators
 
-Every right-join simplex operator acts on the enriched simplex
-built from the same Hom simplex. The complete Hom equality retains its
-specified source and target, not only its vertices or components.
+For a simplex operator θ : [n] → [m], extend θ by the identity of a final vertex. The
+last-interval Hom maps for a Hom simplex τ commute with this right-join operator and with
+pullback of τ along θ, after the front and last endpoint transports.
 -/
 
 noncomputable section
@@ -33,7 +33,7 @@ private theorem whole_ext {A B : Carrier.{u}} (F G : A ⟶ B)
   intro a b
   exact eq_of_heq ((comp_eqToHom_heq _ _).trans (hm a b))
 
-/-- Hom maps are natural for the exact equality of two endpoint pairs. -/
+/-- Endpoint equality transport commutes with the interval Hom maps associated with τ. -/
 theorem homMap_reindex (τ : (Δ[m] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y))
     {a a' b b' : Fin (m + 2)} (ha : a = a') (hb : b = b') :
     homMap x y τ a b ≫ eqToHom (congrArg₂ (fun a b : Fin (m + 2) =>
@@ -45,8 +45,9 @@ theorem homMap_reindex (τ : (Δ[m] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y))
   subst b'
   simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
 
-/-- The Hom comparison is natural on the front-to-last Hom under the
-right join operator. -/
+/-- The last-interval Hom map under the right-join extension of θ equals the Hom map for τ pulled
+back along θ, after endpoint transport.
+-/
 theorem last_hom_operator (θ : ⦋n⦌ ⟶ ⦋m⦌)
     (τ : (Δ[m] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y)) (i : Fin (n + 1)) :
     (coherentSimplexMap (extension θ)).map (.mk (ULift.up.{u} i.castSucc)) (.mk

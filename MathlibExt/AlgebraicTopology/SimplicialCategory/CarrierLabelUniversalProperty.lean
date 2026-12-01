@@ -12,9 +12,10 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelExtension
 /-!
 # The universal property of label pushforward
 
-A map from the label pushforward is uniquely determined by its restriction
-to the source enrichment. Extension and restriction preserve the object
-labels and all Hom maps.
+For a simplicial category `C`, a function `a : C → O`, and a target `D : FixedObjects O`, maps from
+the label pushforward to `D` are determined by their composites with the enriched inclusion of `C`.
+The extension operation factors the corresponding restricted target map and is unique with this
+factorization.
 -/
 
 noncomputable section
@@ -27,7 +28,10 @@ open FixedObjects CarrierLabelExtension
 variable (C : Carrier.{u}) {O : Type u} (a : C → O)
 variable {D : FixedObjects O}
 
-/-- Projecting the restricted unit composition retains the same carrier map. -/
+/--
+For `G : object C a ⟶ D`, projection of the label-pushforward unit followed by the restriction of
+`G` equals `inclusion C a ≫ G.val`.
+-/
 theorem unit_projection (G : object C a ⟶ D) :
     (LabelPushforward.unit a (CarrierReindexing.source C) ≫ LabelRestriction.map a G).val ≫
         CarrierReindexing.toTarget D.val (fun s => vertex D (a s)) =
@@ -41,7 +45,10 @@ theorem unit_projection (G : object C a ⟶ D) :
     ((congrArg (fun k => (LabelPushforward.unit a (CarrierReindexing.source C)).val ≫ k)
       (restriction_projection a G)).trans (Category.assoc _ _ _).symm)
 
-/-- The carrier extension factors the same supplied source map. -/
+/--
+For a fixed-label map `F` from `source C` to the restriction of `D` along `a`, the pushforward
+extension composed with `inclusion C a` equals the projection of `F` to `D.val`.
+-/
 theorem desc_fac (F : CarrierReindexing.source C ⟶ LabelRestriction.object a D) :
     inclusion C a ≫ (LabelPushforward.desc a (CarrierReindexing.source C) F).val =
       F.val ≫ CarrierReindexing.toTarget D.val (fun s => vertex D (a s)) := by
@@ -51,7 +58,10 @@ theorem desc_fac (F : CarrierReindexing.source C ⟶ LabelRestriction.object a D
     (LabelPushforward.unit_desc a (CarrierReindexing.source C) F)
   exact (unit_projection C a (LabelPushforward.desc a (CarrierReindexing.source C) F)).symm.trans h
 
-/-- Fixed-target-label maps are determined by their generator unit. -/
+/--
+For maps from the pushforward of `C` along `a` to `D`, precomposition with `inclusion C a` is
+injective.
+-/
 theorem precomposition_injective :
     Function.Injective (fun G : object C a ⟶ D => inclusion C a ≫ G.val) := by
   intro F G h
@@ -61,7 +71,10 @@ theorem precomposition_injective :
   apply CarrierLabelMaps.projection_injective (fun s => vertex D (a s))
   exact (unit_projection C a F).trans (h.trans (unit_projection C a G).symm)
 
-/-- Every extension retaining the supplied source map is the canonical extension. -/
+/--
+If `G : object C a ⟶ D` composes with the inclusion to the projection of the restricted map `F`,
+then `G` is the pushforward extension of `F`.
+-/
 theorem desc_unique (F : CarrierReindexing.source C ⟶ LabelRestriction.object a D)
     (G : object C a ⟶ D)
     (h : inclusion C a ≫ G.val =

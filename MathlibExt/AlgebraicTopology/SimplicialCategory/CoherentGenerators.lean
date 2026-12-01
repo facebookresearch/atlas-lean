@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentSimplex
 import MathlibExt.AlgebraicTopology.SimplicialCategory.Presentation
 
 /-!
-# The generators for coherent realization
+# Generators of coherent realization
 
-Objects are the vertices of the input simplicial set. A
-generating Hom simplex retains an input simplex, its two specified
-vertices, and an Hom simplex of the corresponding coherent
-simplex. The inner simplicial operators act on that Hom simplex.
+For a simplicial set `K`, the generating quiver has the vertices of `K` as objects. A Hom generator
+from `x` to `y` consists of a simplex of `K`, two vertices with images `x,y`, and a simplex of the
+Hom object between these vertices in the coherent simplex. Operators on the Hom simplex give the
+simplicial structure of the generating quiver.
 -/
 
 noncomputable section
@@ -27,12 +27,15 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment
 
-/-- Read the supplied individual vertex of an input simplex. -/
+/-- For a simplex `σ` of `K` and vertex `i` of its coherent simplex, the vertex of `K` obtained by
+restriction of `σ` to `i`. -/
 def vertex (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i : coherentSimplex.{u} n) : K _⦋0⦌ :=
   K.map (SimplexCategory.const ⦋0⦌ n i.as.down).op σ
 
-/-- The vertex map commutes with each outer simplex operator. -/
+/-- For a simplicial set `K`, simplex operator `f : n ⟶ m`, simplex `σ` of degree `m` and vertex
+`i` of `n`, restricting `K.map f.op σ` to `i` equals restricting `σ` to the image of `i` under
+`f`. -/
 theorem vertex_operator (K : SSet.{u}) {n m : SimplexCategory} (f : n ⟶ m)
     (σ : K.obj (op m)) (i : coherentSimplex.{u} n) :
     vertex K (K.map f.op σ) i = vertex K σ ((coherentSimplexMap f).obj i) := by
@@ -40,31 +43,34 @@ theorem vertex_operator (K : SSet.{u}) {n m : SimplexCategory} (f : n ⟶ m)
   rw [← CategoryTheory.comp_apply, ← K.map_comp]
   rfl
 
-/-- A coherent Hom generator with both individual endpoint equations retained. -/
+/-- For vertices `x,y` of `K` and a simplex degree `q`, a generating Hom simplex consists of an
+outer simplex, its source and target vertices with images `x,y`, and a `q`-simplex of their
+coherent Hom object. -/
 structure Arrow (K : SSet.{u}) (x y : K _⦋0⦌) (q : SimplexCategoryᵒᵖ) where
-  /-- The outer input simplex degree. -/
+  /-- The degree of the outer simplex of `K`. -/
   degree : SimplexCategory
-  /-- The supplied input simplex. -/
+  /-- The outer simplex of `K` in degree `degree`. -/
   simplex : K.obj (op degree)
-  /-- Its specified source vertex. -/
+  /-- The source vertex in the coherent simplex of degree `degree`. -/
   source : coherentSimplex.{u} degree
-  /-- Its specified target vertex. -/
+  /-- The target vertex in the coherent simplex of degree `degree`. -/
   target : coherentSimplex.{u} degree
-  /-- The source is the given individual input vertex. -/
+  /-- The equation identifying the image of the source vertex with `x`. -/
   source_eq : vertex K simplex source = x
-  /-- The target is the given individual input vertex. -/
+  /-- The equation identifying the image of the target vertex with `y`. -/
   target_eq : vertex K simplex target = y
-  /-- The coherent-simplex Hom simplex, at the given inner scalar degree. -/
+  /-- A simplex in degree `q` of the coherent Hom from `source` to `target`. -/
   hom : (source ⟶[SSet.{u}] target).obj q
 
-/-- Every inner scalar operator acts on the coherent Hom, retaining all outer
-endpoint data. -/
+/-- For a simplex operator `f : q ⟶ r`, apply the coherent Hom functor to the Hom simplex of a
+generator from `x` to `y` without changing its outer simplex or endpoint labels. -/
 def Arrow.map {K : SSet.{u}} {x y : K _⦋0⦌} {q r : SimplexCategoryᵒᵖ}
     (f : q ⟶ r) (a : Arrow K x y q) : Arrow K x y r :=
   ⟨a.degree, a.simplex, a.source, a.target, a.source_eq, a.target_eq,
     (a.source ⟶[SSet.{u}] a.target).map f a.hom⟩
 
-/-- The vertex-indexed simplicial quiver of coherent generators. -/
+/-- For a simplicial set `K`, the simplicial quiver on its vertices whose Hom simplices are
+coherent generators. -/
 def generatingQuiver (K : SSet.{u}) : SimplicialQuiver.Data (K _⦋0⦌) where
   Hom x y := {
     obj := Arrow K x y
@@ -85,15 +91,16 @@ def generatingQuiver (K : SSet.{u}) : SimplicialQuiver.Data (K _⦋0⦌) where
           rw [(i ⟶[SSet.{u}] j).map_comp]
           rfl }
 
-/-- The specified Hom simplex becomes a generator with exactly its endpoint
-equations. -/
+/-- For a simplex `σ` of `K`, vertices `i,j`, equations identifying their images with `x,y`, and a
+Hom simplex `a`, the corresponding generator in `generatingQuiver K`. -/
 def arrow (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y) {q : SimplexCategoryᵒᵖ}
     (a : (i ⟶[SSet.{u}] j).obj q) : ((generatingQuiver K).Hom x y).obj q :=
   ⟨n, σ, i, j, hx, hy, a⟩
 
-/-- Its corresponding free path has one coherent generator. -/
+/-- For a simplex `σ`, vertices `i,j`, endpoint equations `hx,hy` and a Hom simplex `a`, the
+length-one free path containing the associated coherent generator. -/
 def arrowPath (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y) {q : SimplexCategoryᵒᵖ}
@@ -101,8 +108,8 @@ def arrowPath (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
   @Quiver.Hom.toPath (K _⦋0⦌) (SimplicialQuiver.quiverAt (generatingQuiver K) q) x y
     (arrow K σ i j hx hy a)
 
-/-- Inner scalar operators preserve the coherent generating path and its full
-endpoint data. -/
+/-- For a simplex operator `f : q ⟶ r` and a coherent generating path with Hom simplex `a`,
+applying `mapPath` gives the generating path whose Hom simplex is `(i ⟶[SSet] j).map f a`. -/
 theorem arrowPath_operator (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y) {q r : SimplexCategoryᵒᵖ}

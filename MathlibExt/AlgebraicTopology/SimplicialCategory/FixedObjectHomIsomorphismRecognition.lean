@@ -11,11 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectFreeMonadEquiv
 import Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
 
 /-!
-# Hom isomorphisms detect fixed-object enriched isomorphisms
+# Detecting fixed-object enriched isomorphisms
 
-A fixed-object enriched map is an isomorphism when every Hom map is
-an isomorphism. Hom forgetting is the algebra forgetful functor of the
-free-path monad and reflects isomorphisms.
+For simplicial enrichments on a fixed object type `O`, a functor is an isomorphism if all its Hom
+simplicial-set maps are isomorphisms. The Hom forgetful functor is the algebra forgetful functor for
+the free-path monad and therefore reflects isomorphisms.
 -/
 
 noncomputable section
@@ -26,8 +26,8 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 open FixedObjectFree
 variable {O : Type u} {C D : FixedObjects O}
 
-/-- A fixed-label enriched map is an isomorphism if every simplicial Hom map is an
-isomorphism. -/
+/-- For fixed-object simplicial enrichments `C,D` on `O`, if `homMap f x y` is an isomorphism for
+every pair `x,y : O`, then `f : C ⟶ D` is an isomorphism. -/
 theorem isIso_of_homMap (f : C ⟶ D) (h : ∀ x y : O, IsIso (homMap f x y)) : IsIso f := by
   let _ : (comparison (O := O)).IsEquivalence := comparison_isEquivalence (O := O)
   let _ : IsIso ((pathMonad O).forget.map ((comparison (O := O)).map f)) :=

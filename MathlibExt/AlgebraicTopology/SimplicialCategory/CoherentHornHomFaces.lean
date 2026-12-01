@@ -11,13 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornFaces
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentOrdinalFace
 
 /-!
-# Hom maps of the supplied coherent horn faces
+# Hom maps and common-face agreements of a horn
 
-The maps are extracted from the horn map. Their targets use the
-same individual horn vertices, with both endpoint transports explicit.
-The negative face reads back the coherent face Hom map. All
-common-face agreements follow from the horn map, rather than
-from supplied compatibility data.
+A coherent-nerve horn provides Hom maps for each retained face, with its object endpoints
+identified with the corresponding horn objects. The negative-face chart expresses these as maps
+on omitted-vertex path subcomplexes. Two retained faces induce equal maps on their common face
+after endpoint transport.
 -/
 
 noncomputable section
@@ -28,13 +27,12 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.HornHomFaces
 open SimplicialEnrichment
 
-/-- Retarget an enriched Hom map using precisely its two endpoint equalities. -/
+/-- The Hom map of an enriched functor F transported along F(a) = x and F(b) = y. -/
 def retargetMap {C D : Carrier.{u}} (F : C ⟶ D) (a b : C) {x y : D}
     (ha : F.obj a = x) (hb : F.obj b = y) : (a ⟶[SSet.{u}] b) ⟶ (x ⟶[SSet.{u}] y) :=
   F.map a b ≫ eqToHom (congrArg₂ (fun x y : D => x ⟶[SSet.{u}] y) ha hb)
 
-/-- Equal enriched functors give equal retargeted Hom maps for any proofs identifying their object
-images with the same target objects `x` and `y`. -/
+/-- Equal enriched functors give equal retargeted Hom maps at fixed endpoints. -/
 theorem retargetMap_eq {C D : Carrier.{u}} {F G : C ⟶ D} (h : F = G) (a b : C)
     {x y : D} (ha : F.obj a = x) (hb : F.obj b = y)
     (ha' : G.obj a = x) (hb' : G.obj b = y) :
@@ -45,7 +43,7 @@ theorem retargetMap_eq {C D : Carrier.{u}} {F G : C ⟶ D} (h : F = G) (a b : C)
 variable {C : Carrier.{u}} {n : ℕ} {i : Fin (n + 3)}
   (f : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
 
-/-- The supplied face Hom map into the same individual horn endpoints. -/
+/-- For a retained horn face j, its enriched Hom map with endpoints identified as horn objects. -/
 def faceMap (j : Fin (n + 3)) (hj : j ≠ i) (a b : coherentSimplex.{u} ⦋n + 1⦌) :
     (a ⟶[SSet.{u}] b) ⟶
       (HornFaces.object f (j.succAbove a.as.down) ⟶[SSet.{u}]
@@ -53,7 +51,7 @@ def faceMap (j : Fin (n + 3)) (hj : j ≠ i) (a b : coherentSimplex.{u} ⦋n + 1
   retargetMap (HornFaces.faceFunctor f j hj) a b
     (HornFaces.faceFunctor_obj f j hj a) (HornFaces.faceFunctor_obj f j hj b)
 
-/-- The negative face map with the same ordinal embedding and endpoints. -/
+/-- For j ≠ i, transport the retained face Hom map to the path subcomplex omitting j. -/
 def negativeMap (j : Fin (n + 3)) (hj : j ≠ i) (a b : ULift.{u} (Fin (n + 2))) :
     (HomBoxDecomposition.negative ((OrdinalFace.embedding j) a) (ULift.up j)
       ((OrdinalFace.embedding j) b) : SSet.{u}) ⟶
@@ -61,7 +59,7 @@ def negativeMap (j : Fin (n + 3)) (hj : j ≠ i) (a b : ULift.{u} (Fin (n + 2)))
           HornFaces.object f (j.succAbove b.down)) :=
   (OrdinalFace.negativeIso j a b).inv ≫ faceMap f j hj (.mk a) (.mk b)
 
-/-- Reading the supplied negative face returns exactly its face Hom map. -/
+/-- The negative-face isomorphism followed by its map is the retained face Hom map. -/
 theorem negativeMap_readback (j : Fin (n + 3)) (hj : j ≠ i)
     (a b : ULift.{u} (Fin (n + 2))) :
     (OrdinalFace.negativeIso j a b).hom ≫ negativeMap f j hj a b =
@@ -71,7 +69,7 @@ theorem negativeMap_readback (j : Fin (n + 3)) (hj : j ≠ i)
     ((congrArg (fun g => g ≫ faceMap f j hj (.mk a) (.mk b))
       (OrdinalFace.negativeIso j a b).hom_inv_id).trans (Category.id_comp _))
 
-/-- The two common ordinal faces have exactly the same vertex label. -/
+/-- For j < k, the two iterated face inclusions assign the same common-face vertex. -/
 theorem common_vertex (j k : Fin (n + 3)) (hjk : j < k) (a : Fin (n + 1)) :
     j.succAbove ((k.pred (Fin.ne_zero_of_lt hjk)).succAbove a) =
       k.succAbove ((j.castPred (Fin.ne_last_of_lt hjk)).succAbove a) := by
@@ -81,8 +79,9 @@ theorem common_vertex (j k : Fin (n + 3)) (hjk : j < k) (a : Fin (n + 1)) :
     simpa only [Fin.castSucc_castPred] using hjk
   exact (congrArg (fun g : ⦋n⦌ ⟶ ⦋n + 2⦌ => g.toOrderHom a) h).symm
 
-/-- The two supplied common coherent faces agree on the Hom map with literal
-common endpoints. -/
+/-- For retained faces j < k, their Hom maps agree on the common face with the corresponding
+endpoint transports.
+-/
 theorem common_map (j k : Fin (n + 3)) (hj : j ≠ i) (hk : k ≠ i) (hjk : j < k)
     (a b : coherentSimplex.{u} ⦋n⦌) :
     retargetMap

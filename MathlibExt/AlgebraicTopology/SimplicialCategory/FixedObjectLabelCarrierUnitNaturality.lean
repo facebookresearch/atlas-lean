@@ -10,11 +10,10 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLabelCarrierUnit
 
 /-!
-# The same label-pushforward carrier unit is natural
+# Naturality of the enriched label-pushforward unit
 
-The fixed-label unit naturality is projected through
-its full reindexed carrier maps. Every coefficient and
-both object functions are retained.
+For any function `a : A → O` and fixed-label enriched functor `F : C ⟶ D`, the enriched units into
+label pushforward form a commuting square with `F` and its pushed-forward functor.
 -/
 
 noncomputable section
@@ -25,8 +24,10 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.LabelPushforward
 
 variable {A O : Type u} (a : A → O) {C D : FixedObjects A}
 
-/-- The carrier unit is natural in fixed-label source maps `F : C ⟶ D`:
-`carrierUnit a C ≫ (map a F).val = F.val ≫ carrierUnit a D`. -/
+/--
+For `F : C ⟶ D`, the enriched units satisfy `carrierUnit a C ≫ (map a F).val = F.val ≫ carrierUnit a
+D`.
+-/
 theorem carrierUnit_naturality (F : C ⟶ D) :
     carrierUnit a C ≫ (map a F).val = F.val ≫ carrierUnit a D := by
   have h := congrArg (fun G : C ⟶ LabelRestriction.object a (object a D) =>

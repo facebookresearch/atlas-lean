@@ -10,14 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLimitLift
 
 /-!
-# The full universal property of varying-object enriched limits
+# The universal property of the enriched limit
 
-The object-limit property fixes every individual object of a
-candidate cone map. Its canonical fixed-label readback
-then has all the same full cone triangles. Uniqueness in the
-restricted Hom limit proves uniqueness of the enriched
-map. Together with the constructed lift this proves the
-changing-object enriched limit, not merely separate Hom limits.
+Let `F : J ⥤ Carrier.{u}` be indexed by a small category. Assume an object-set limit in `Type u` and
+limits of shape `J` in `SSet.{u}`. The object-limit equations fix the labels of any enriched cone
+map. Reindexing converts it into a map to the fixed-label Hom-limit, whose uniqueness proves the
+enriched limit universal property.
 -/
 
 noncomputable section
@@ -30,14 +28,21 @@ open FixedObjects
 variable {J : Type v} [SmallCategory J] (F : J ⥤ Carrier.{u})
 variable [HasLimit (F ⋙ forgetObjects)] [HasLimitsOfShape J SSet.{u}]
 
-/-- The object label of any limit object reads every complete cone
-projection. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+For `j : J` and `x : object F`, projection sends `x` to the stage-`j` component of its label in
+`labels F`.
+-/
 theorem projection_obj_label (j : J) (x : object F) :
     (projection F j).obj x = (limit.π (F ⋙ forgetObjects) j) (label (fixedObject F) x) :=
   (congrArg (projection F j).obj (vertex_label (fixedObject F) x).symm).trans
     (projection_obj F j (label (fixedObject F) x))
 
-/-- The object-limit property fixes each individual label of any cone map. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+If `m : s.pt ⟶ object F` factors every cone projection, then the label of `m.obj x` is `coneLabel F
+s x`.
+-/
 theorem label_of_fac (s : Cone F) (m : s.pt ⟶ object F)
     (hm : ∀ j, m ≫ projection F j = s.π.app j) (x : s.pt) :
     label (fixedObject F) (m.obj x) = coneLabel F s x := by
@@ -48,22 +53,32 @@ theorem label_of_fac (s : Cone F) (m : s.pt ⟶ object F)
   exact (projection_obj_label F j (m.obj x)).symm.trans
     (hx.trans (coneLabel_projection F s j x).symm)
 
-/-- Every cone map has the same individual-object function as the
-constructed lift. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+If `m : s.pt ⟶ object F` factors every cone projection, then `m.obj x` is the vertex labelled by
+`coneLabel F s x`.
+-/
 theorem objects_of_fac (s : Cone F) (m : s.pt ⟶ object F)
     (hm : ∀ j, m ≫ projection F j = s.π.app j) (x : s.pt) :
     m.obj x = vertex (fixedObject F) (coneLabel F s x) :=
   (vertex_label (fixedObject F) (m.obj x)).symm.trans
     (congrArg (vertex (fixedObject F)) (label_of_fac F s m hm x))
 
-/-- Read the same candidate cone map into the restricted enrichment. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+Given an enriched map `m` factoring every cone projection, express it as a fixed-label map into the
+restricted limit enrichment.
+-/
 def readback (s : Cone F) (m : s.pt ⟶ object F)
     (hm : ∀ j, m ≫ projection F j = s.π.app j) :
     CarrierReindexing.source s.pt ⟶ (restriction F s).obj (fixedObject F) :=
   CarrierLabelReadback.map (CarrierReindexing.source s.pt)
     (fun x => vertex (fixedObject F) (coneLabel F s x)) m (objects_of_fac F s m hm)
 
-/-- The complete candidate map is recovered, with EVERY Hom retained. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+For an enriched cone map `m`, projecting its fixed-label readback to `object F` gives `m`.
+-/
 theorem readback_fac (s : Cone F) (m : s.pt ⟶ object F)
     (hm : ∀ j, m ≫ projection F j = s.π.app j) :
     (readback F s m hm).val ≫ LabelRestriction.projection (coneLabel F s) (fixedObject F) = m :=
@@ -84,8 +99,11 @@ private theorem restrictedMap_projection (s : Cone F)
               (diagram F) j)).symm).trans
           (Category.assoc _ _ _)))).trans (Category.assoc _ _ _).symm)
 
-/-- The same candidate cone map has every complete triangle in the restricted
-fixed-label Hom limit. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+For an enriched cone map `m`, the fixed-label readback composed with each restricted Hom-limit
+projection gives the fixed-label cone leg.
+-/
 theorem readback_projection (s : Cone F) (m : s.pt ⟶ object F)
     (hm : ∀ j, m ≫ projection F j = s.π.app j) (j : J) :
     readback F s m hm ≫ (restriction F s).map (HomLimit.projection (diagram F) j) =
@@ -110,7 +128,10 @@ theorem readback_projection (s : Cone F) (m : s.pt ⟶ object F)
         (s.π.app j) (fun x => (coneLabel_projection F s j x).symm)
   exact left.trans right.symm
 
-/-- The same enriched cone map is uniquely the constructed lift. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+If `m : s.pt ⟶ object F` factors every cone projection, then `m = lift F s`.
+-/
 theorem lift_unique (s : Cone F) (m : s.pt ⟶ object F)
     (hm : ∀ j, m ≫ projection F j = s.π.app j) : m = lift F s := by
   have h : readback F s m hm = fixedLift F s :=
@@ -119,9 +140,10 @@ theorem lift_unique (s : Cone F) (m : s.pt ⟶ object F)
     (congrArg (fun G : CarrierReindexing.source s.pt ⟶ (restriction F s).obj (fixedObject F) =>
       G.val ≫ LabelRestriction.projection (coneLabel F s) (fixedObject F)) h)
 
-/-- The compatible-object/Hom cone has the full changing-object
-enriched limit universal
-property. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+The enriched cone `cone F` satisfies the limit universal property in `Carrier.{u}`.
+-/
 def isLimit : IsLimit (cone F) where
   lift := lift F
   fac := lift_fac F

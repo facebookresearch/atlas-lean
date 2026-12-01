@@ -10,15 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarGroupoidCompletionFunctor
 
 /-!
-# Full universal lifts from canonical scalar groupoid completion
+# Extending functors through groupoid completion
 
-A target whose same canonical scalar categories are groupoids
-admits the native full degreewise completion lift. Its all-degree Hom
-Maps commute with every ordinal operator, using native lift
-uniqueness and the same canonical source naturality. The full
-unit followed by the enriched lift is exactly the supplied map.
-This is an ordinary enriched universal property; no weak outcome follows
-without a separate homotopical group-completion theorem.
+If every evaluated category of Hom simplices of `D` is a groupoid, an enriched functor `F : C ⟶ D`
+extends to the degreewise groupoid completion of `C`. The extensions in each degree commute with
+simplex operators and give an enriched functor with object map `F.obj`. The completion unit followed
+by this extension equals `F`.
 -/
 
 noncomputable section
@@ -29,16 +26,21 @@ namespace CategoryTheory.SimplicialEnrichment.ScalarGroupoidCompletion
 
 variable {C D : Carrier.{u}} [∀ q, IsGroupoid (SSet.ScalarObject D q)]
 
-/-- The native full completion lift into the same scalar-groupoid target. -/
+/-- If every degreewise category of a simplicial category `D` is a groupoid, then for an enriched
+functor `F : C ⟶ D` and degree `q`, the extension of its degreewise functor from the free
+groupoid `category C q` to `SSet.ScalarObject D q`. -/
 def scalarLift (F : C ⟶ D) (q : SimplexCategoryᵒᵖ) : category C q ⥤ SSet.ScalarObject D q := by
   let _ : Groupoid (SSet.ScalarObject D q) := Groupoid.ofIsGroupoid
   exact FreeGroupoid.lift (SSet.scalarFunctor F q)
 
-/-- The same native scalar lift retains the supplied object image. -/
+/-- If every degreewise category of `D` is a groupoid, then for `F : C ⟶ D`, degree `q` and object
+`x`, its degreewise extension sends the completed vertex of `x` to the degree-`q` object
+labeled `F.obj x`. -/
 theorem scalarLift_vertex (F : C ⟶ D) (q : SimplexCategoryᵒᵖ) (x : C) :
     (scalarLift F q).obj (vertex C q x) = SSet.ScalarObject.mk (Δ := q) (F.obj x) := rfl
 
-/-- The native scalar lift commutes with each same canonical ordinal operator. -/
+/-- If every degreewise category of `D` is a groupoid, the degreewise extensions of `F : C ⟶ D`
+commute with the completed source operators and the target simplex operators. -/
 theorem scalarLift_operator (F : C ⟶ D) {q r : SimplexCategoryᵒᵖ} (f : q ⟶ r) :
     operator C f ⋙ scalarLift F r = scalarLift F q ⋙ SSet.scalarOperator (C := D) f := by
   let _ : Groupoid (SSet.ScalarObject D q) := Groupoid.ofIsGroupoid
@@ -47,15 +49,17 @@ theorem scalarLift_operator (F : C ⟶ D) {q r : SimplexCategoryᵒᵖ} (f : q �
     ((congrArg FreeGroupoid.lift (SSet.scalarFunctor_operator F f)).trans
       (FreeGroupoid.lift_comp (SSet.scalarFunctor F q) (SSet.scalarOperator (C := D) f)))
 
-/-- The full enriched lift Hom map uses every same native degreewise completion arrow. -/
+/-- If every degreewise category of `D` is a groupoid, then for `F : C ⟶ D` and objects `x,y`, the
+simplicial Hom map from the completed Hom at `x,y` to the Hom at `F.obj x,F.obj y`, induced by
+the degreewise extensions. -/
 def liftHom (F : C ⟶ D) (x y : C) : hom C x y ⟶ (F.obj x ⟶[SSet.{u}] F.obj y) where
   app q := ↾fun a => (scalarLift F q).map a
   naturality q r f := by
     ext a
     exact eq_of_heq (Functor.hcongr_hom (scalarLift_operator F f) a)
 
-/-- If every scalar category of `D` is a groupoid, an enriched functor `F` from `C` to `D` extends
-to an enriched functor from `object C` to `D` with object map `F.obj`. -/
+/-- If every degreewise category of `D` is a groupoid, an enriched functor `F : C ⟶ D` extends to
+an enriched functor `object C ⟶ D` with object map `F.obj`. -/
 def lift (F : C ⟶ D) : object C ⟶ D where
   obj := F.obj
   map := liftHom F
@@ -66,16 +70,16 @@ def lift (F : C ⟶ D) : object C ⟶ D where
     ext q a
     exact (scalarLift F q).map_comp a.1 a.2
 
-/-- Every same Hom simplex reads back through its native full unit and scalar lift. -/
+/-- If every degreewise category of `D` is a groupoid, then for `F : C ⟶ D` and objects `x,y`, the
+completion unit on their Hom followed by `liftHom F x y` equals `F.map x y`. -/
 theorem unitHom_liftHom (F : C ⟶ D) (x y : C) : unitHom C x y ≫ liftHom F x y = F.map x y := by
   ext q a
   let _ : Groupoid (SSet.ScalarObject D q) := Groupoid.ofIsGroupoid
   exact FreeGroupoid.lift_map_homMk (SSet.scalarFunctor F q)
     (X := SSet.ScalarObject.mk (Δ := q) x) (Y := SSet.ScalarObject.mk (Δ := q) y) a
 
-/-- The same unit followed by its completion lift is exactly
-the supplied enriched
-functor. -/
+/-- If every degreewise category of `D` is a groupoid, then for any enriched functor `F : C ⟶ D`,
+`unit C ≫ lift F = F`. -/
 theorem unit_lift (F : C ⟶ D) : unit C ≫ lift F = F := by
   apply EnrichedFunctor.ext SSet.{u} (F := unit C ≫ lift F) (G := F) (fun _ => rfl)
   intro x y
@@ -83,7 +87,8 @@ theorem unit_lift (F : C ⟶ D) : unit C ≫ lift F = F := by
   exact (congrArg (fun m => m ≫ eqToHom (rfl : (F.obj x ⟶[SSet.{u}] F.obj y) =
     (F.obj x ⟶[SSet.{u}] F.obj y))) (unitHom_liftHom F x y)).trans (Category.comp_id _)
 
-/-- Every full lifted Hom uses the same native scalar completion arrow map in each degree. -/
+/-- If every degreewise category of `D` is a groupoid, then for `F : C ⟶ D`, degree `q` and a
+completed Hom simplex `a`, the Hom map of `lift F` sends `a` to `(scalarLift F q).map a`. -/
 theorem lift_apply (F : C ⟶ D) (q : SimplexCategoryᵒᵖ) (x y : C) (a : (hom C x y).obj q) :
     ((lift F).map x y).app q a = (scalarLift F q).map a := rfl
 

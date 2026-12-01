@@ -12,12 +12,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectHomMaps
 import Mathlib.CategoryTheory.Monoidal.Limits.Basic
 
 /-!
-# Limits of fixed-object simplicial enrichments
+# Limits of simplicial categories with fixed labels
 
-The scalar limit functor has its native lax monoidal structure. Transport
-of the Hom-diagram enrichment therefore constructs the limit on
-the same object labels. Its enriched cone and universal
-property retain every Hom simplex, identity and composition.
+Let `O : Type u` and `J` be a small category such that `SSet.{u}` has limits of shape `J`. The lax
+monoidal limit functor transports the Hom-diagram enrichment to a simplicial enrichment on `O`. Its
+Hom objects are the corresponding limits, and its enriched cone and cone lifts give the limit
+universal property in `FixedObjects O`.
 -/
 
 noncomputable section
@@ -29,29 +29,41 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.HomLimit
 variable {O : Type u} {J : Type v} [SmallCategory J] [HasLimitsOfShape J SSet.{u}]
   (F : J ⥤ FixedObjects O)
 
-/-- For `O : Type u`, `J : Type v` with `[SmallCategory J]`, and `[HasLimitsOfShape J SSet.{u}]`,
-the fixed-label enrichment whose Homs are limits of `homDiagram F x y`, with identities and
-composition induced by the lax monoidal limit functor. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the limit of `F : J
+⥤ FixedObjects O`, with Hom limits and operations induced by the lax monoidal limit functor.
+-/
 def object : FixedObjects O := by
   letI := diagramEnrichment F
   let X := TransportEnrichment (lim : (J ⥤ SSet.{u}) ⥤ SSet.{u}) O
   exact ⟨SimplicialEnrichment.of X, rfl⟩
 
-/-- The Hom at x and y in object F equals limit (homDiagram F x y). -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the Hom simplicial
+set of `object F` at labels `x y` is `limit (homDiagram F x y)`.
+-/
 theorem object_hom (x y : O) : hom (object F) x y = limit (homDiagram F x y) := rfl
 
-/-- The limit identity is the lax monoidal unit of lim followed by the limit of the pointwise
-identities. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the enriched
+identity of `object F` at `x` is the lax monoidal unit of `lim` followed by the limit of the diagram
+identities.
+-/
 theorem object_identity (x : O) : identityMap (object F) x =
     Functor.LaxMonoidal.ε (lim : (J ⥤ SSet.{u}) ⥤ SSet.{u}) ≫ lim.map (diagramIdentity F x) := rfl
 
-/-- The limit composition is the lax monoidal tensorator of lim followed by the limit of the
-pointwise compositions. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the composition of
+`object F` is the tensorator of `lim` followed by the limit of the diagram composition maps.
+-/
 theorem object_composition (x y z : O) : compositionMap (object F) x y z =
     Functor.LaxMonoidal.μ (lim : (J ⥤ SSet.{u}) ⥤ SSet.{u}) (homDiagram F x y) (homDiagram F y z) ≫
       lim.map (diagramComposition F x y z) := rfl
 
-/-- The scalar Hom projection at the supplied indexing object. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the Hom map from the
+limit to stage `j` at labels `x y : O` is the corresponding Hom-limit projection.
+-/
 def projectionHom (j : J) (x y : O) : hom (object F) x y ⟶ hom (F.obj j) x y :=
   limit.π (homDiagram F x y) j
 
@@ -71,15 +83,24 @@ private theorem projection_composition (j : J) (x y z : O) :
   rw [Category.assoc, limMap_π, ← Category.assoc, lim_μ_π]
   rfl
 
-/-- The enriched limit projection fixes every individual label. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the fixed-label
+enriched projection from `object F` to stage `F.obj j`.
+-/
 def projection (j : J) : object F ⟶ F.obj j :=
   ofHomMaps (projectionHom F j) (projection_identity F j) (projection_composition F j)
 
-/-- The projection’s Hom map at x and y is limit.π (homDiagram F x y) j. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the Hom map of the
+stage-`j` enriched projection at `x y` is `limit.π (homDiagram F x y) j`.
+-/
 theorem homMap_projection (j : J) (x y : O) :
     homMap (projection F j) x y = limit.π (homDiagram F x y) j := homMap_ofHomMaps _ _ _ x y
 
-/-- The fixed-object limit cone. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the enriched cone
+over `F` with point `object F` and its stage projections.
+-/
 def cone : Cone F where
   pt := object F
   π := {
@@ -92,10 +113,16 @@ def cone : Cone F where
         homMap_comp, homMap_projection]
       exact (limit.w (homDiagram F x y) f).symm }
 
-/-- Evaluating the supplied cone at x and y gives a cone over homDiagram F x y. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, a cone `s` over `F`
+gives a cone over `homDiagram F x y` by Hom evaluation.
+-/
 abbrev homCone (s : Cone F) (x y : O) : Cone (homDiagram F x y) := (evaluation x y).mapCone s
 
-/-- The scalar universal Hom map from the supplied cone. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, a cone `s` gives the
+universal Hom map from `hom s.pt x y` to the corresponding Hom limit.
+-/
 def homLift (s : Cone F) (x y : O) : hom s.pt x y ⟶ hom (object F) x y :=
   limit.lift (homDiagram F x y) (homCone F s x y)
 
@@ -137,23 +164,34 @@ private theorem homLift_composition (s : Cone F) (x y z : O) :
             (projectionHom F j x y) (projectionHom F j y z)).symm).trans (Category.assoc _ _ _)
     _ = _ := by rw [Category.assoc, projection_composition]
 
-/-- The enriched universal cone map preserves all identities and
-Composition. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the enriched cone
+lift from any cone `s` to `object F`, with Hom maps given by the Hom-limit universal property.
+-/
 def lift (s : Cone F) : s.pt ⟶ object F := ofHomMaps (homLift F s) (homLift_identity F s)
   (homLift_composition F s)
 
-/-- The universal enriched cone map acts on each Hom object by homLift F s x y. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the Hom map of `lift
+F s` at `x y` is `homLift F s x y`.
+-/
 theorem homMap_lift (s : Cone F) (x y : O) : homMap (lift F s) x y = homLift F s x y :=
   homMap_ofHomMaps _ _ _ x y
 
-/-- Every cone leg is read back exactly by the limit universal map. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the enriched cone
+lift composed with each stage projection equals the corresponding leg of `s`.
+-/
 theorem lift_projection (s : Cone F) (j : J) : lift F s ≫ projection F j = s.π.app j := by
   apply homMaps_ext
   intro x y
   rw [homMap_comp, homMap_lift, homMap_projection]
   exact limit.lift_π (homCone F s x y) j
 
-/-- The fixed-object enriched cone has the limit universal property. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the enriched cone
+`cone F` satisfies the limit universal property in `FixedObjects O`.
+-/
 def isLimit : IsLimit (cone F) where
   lift := lift F
   fac := lift_projection F
@@ -176,8 +214,10 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 
 variable {O : Type u} {J : Type v} [SmallCategory J] [HasLimitsOfShape J SSet.{u}]
 
-/-- For `O : Type u`, `J : Type v` with `[SmallCategory J]`, and `[HasLimitsOfShape J SSet.{u}]`,
-the category `FixedObjects O` has limits of shape `J`. -/
+/--
+For a small indexing category `J` such that `SSet.{u}` has limits of shape `J`, the category
+`FixedObjects O` admits limits of shape `J`.
+-/
 instance hasLimitsOfShape : HasLimitsOfShape J (FixedObjects O) where
   has_limit F := ⟨⟨HomLimit.cone F, HomLimit.isLimit F⟩⟩
 

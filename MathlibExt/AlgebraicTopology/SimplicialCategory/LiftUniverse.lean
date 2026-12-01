@@ -10,13 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentVertices
 
 /-!
-# Independent object and Hom universes
+# Lifting object and Hom universes
 
-A simplicial enrichment with independent object and Hom universes
-has an explicit common-universe lift. Objects are individual `ULift`
-vertices and Hom simplices are the simplices with `ULift` tags.
-Identity, composition, all operators and enriched maps retain literal
-up/down readback. No objects are replaced by component classes.
+For an object type `C : Type v` enriched over `SSet.{u}`, lifting objects and Hom simplices with
+`ULift` gives an enrichment over `SSet.{max u v w}`. Enriched functors act by lifting their object
+and Hom maps. Vertices of the coherent nerve of the lifted category correspond bijectively to
+objects of `C`, naturally for these functors.
 -/
 
 noncomputable section
@@ -27,8 +26,8 @@ open scoped Simplicial
 namespace CategoryTheory.SimplicialEnrichment
 variable (C : Type v) [EnrichedCategory SSet.{u} C]
 
-/-- For `C : Type v` enriched over `SSet.{u}`, lift objects to `ULift.{max u w} C` and lift Hom
-simplices to obtain enrichment over `SSet.{max u v w}`. -/
+/-- For `C : Type v` enriched over `SSet.{u}`, lift objects to `ULift.{max u w} C` and Hom
+simplices to give an enrichment over `SSet.{max u v w}`. -/
 @[instance_reducible]
 def liftedEnrichment : EnrichedCategory SSet.{max u v w} (ULift.{max u w} C) where
   Hom x y := SSet.uliftFunctor.{max v w, u}.obj (x.down ⟶[SSet.{u}] y.down)
@@ -58,15 +57,17 @@ def liftedEnrichment : EnrichedCategory SSet.{max u v w} (ULift.{max u w} C) whe
     exact congr($(e_assoc SSet.{u} a.down b.down c.down d.down).app n
       (p.1.down, p.2.1.down, p.2.2.down))
 
-/-- The bundled carrier of `liftedEnrichment.{u, v, w} C`, with object universe `max u v w`. -/
+/-- For `C : Type v` enriched over `SSet.{u}`, the bundled lifted simplicial category with object
+and Hom universes `max u v w`. -/
 def liftedCarrier : Carrier.{max u v w} := by
   letI := liftedEnrichment.{u, v, w} C
   exact SimplicialEnrichment.of (ULift.{max u w} C)
 
 variable {C} {D : Type v} [EnrichedCategory SSet.{u} D]
 
-/-- A supplied enriched functor acts on the exact lifted objects and Hom
-simplices. -/
+/-- For an enriched functor `F : C ⟶ D` over `SSet.{u}`, with object types in `Type v`, the
+enriched functor between their common-universe lifts obtained by lifting its object and Hom
+maps. -/
 def liftedMap (F : EnrichedFunctor SSet.{u} C D) : liftedCarrier.{u, v,
   w} C ⟶ liftedCarrier.{u, v, w} D where
   obj x := ULift.up (F.obj x.down)
@@ -85,24 +86,27 @@ def liftedMap (F : EnrichedFunctor SSet.{u} C D) : liftedCarrier.{u, v,
     apply ULift.ext
     exact congr($(F.map_comp x.down y.down z.down).app n (a.1.down, a.2.down))
 
-/-- Lifted object maps read back the same supplied individual object map. -/
+/-- For an enriched functor `F : C ⟶ D` and object `x`, its lifted map sends `ULift.up x` to
+`ULift.up (F.obj x)`. -/
 theorem liftedMap_obj_up (F : EnrichedFunctor SSet.{u} C D) (x : C) :
     (liftedMap.{u, v, w} F).obj (ULift.up x) = ULift.up (F.obj x) := rfl
 
-/-- Every lifted Hom simplex reads back exactly the supplied enriched Hom map. -/
+/-- For an enriched functor `F : C ⟶ D`, objects `x,y` and degree-`n` Hom simplex `a`, the image
+of `ULift.up a` under the lifted Hom map unwraps to `(F.map x y).app n a`. -/
 theorem liftedMap_hom_up (F : EnrichedFunctor SSet.{u} C D) (x y : C) (n : SimplexCategoryᵒᵖ)
     (a : (x ⟶[SSet.{u}] y).obj n) :
     (((liftedMap.{u, v, w} F).map (ULift.up x) (ULift.up y)).app n (ULift.up a)).down =
       (F.map x y).app n a := rfl
 
-/-- Coherent-nerve vertices of the explicit common-universe lift are the same individual
-Objects. -/
+/-- For `C : Type v` enriched over `SSet.{u}`, zero simplices of the coherent nerve of its
+common-universe lift correspond bijectively to objects of `C`. -/
 def originalVerticesEquiv (C : Type v) [EnrichedCategory SSet.{u} C] :
     CoherentSimplexIn (liftedCarrier.{u, v, w} C) ⦋0⦌ ≃ C :=
   (verticesEquiv (liftedCarrier C)).trans Equiv.ulift
 
-/-- Vertex readback commutes with the supplied enriched functor in the
-independent universes. -/
+/-- For an enriched functor `F : C ⟶ D` and zero simplex `σ` of the coherent nerve of the lift of
+`C`, the object associated to its image under the lifted coherent nerve equals `F.obj` applied
+to the object associated to `σ`. -/
 theorem originalVerticesEquiv_map (F : EnrichedFunctor SSet.{u} C D)
     (σ : CoherentSimplexIn (liftedCarrier.{u, v, w} C) ⦋0⦌) :
     originalVerticesEquiv D ((coherentNerveFunctor.map (liftedMap F)).app (op ⦋0⦌) σ) =

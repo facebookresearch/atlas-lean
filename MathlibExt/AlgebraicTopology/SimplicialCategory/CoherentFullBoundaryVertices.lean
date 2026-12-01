@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentFullBoundaryFaces
 
 /-!
-# Literal vertices of the same coherent boundary
+# Objects of a coherent-nerve boundary simplex
 
-Every horn restriction retains precisely the same individual
-boundary vertex. Each supplied full face reads that vertex along its
-same ordinal inclusion. All face labels are included.
+For a boundary map ∂Δ[n+2] → N(C), each vertex determines an object of C. Horn restriction
+preserves those objects. The j-face functor sends its t-vertex to the boundary object indexed by
+j.succAbove t.
 -/
 
 noncomputable section
@@ -28,16 +28,14 @@ open SimplicialEnrichment
 variable {C : Carrier.{u}} {n : ℕ}
   (f : (∂Δ[n + 2] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
 
-/-- The object of `C` assigned to `t : Fin (n + 3)` by the supplied boundary map
-`f : ∂Δ[n + 2] ⟶ coherentNerveFunctor.obj C`, read through its horn restriction at index `1`. -/
+/-- The object of C determined by vertex t of the boundary simplex. -/
 def object (t : Fin (n + 3)) : C := HornFaces.object (horn f (1 : Fin (n + 3))) t
 
-/-- Every full horn restriction retains the same literal individual boundary vertex. -/
+/-- Every horn restriction determines the same object at each boundary vertex. -/
 theorem object_horn (i t : Fin (n + 3)) :
     HornFaces.object (horn f i) t = object f t := rfl
 
-/-- The object map of the `j`-th boundary face sends `t` to the boundary object indexed by
-`j.succAbove t.as.down`. -/
+/-- The j-face functor sends t to the boundary object at j.succAbove t. -/
 theorem faceFunctor_obj (j : Fin (n + 3)) (t : coherentSimplex.{u} ⦋n + 1⦌) :
     (faceFunctor f j).obj t = object f (j.succAbove t.as.down) := by
   classical

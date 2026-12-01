@@ -12,11 +12,10 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentExt
 /-!
 # Maps of coherent realizations
 
-A simplicial map sends a coherent generator to the same
-coherent Hom simplex over the image input simplex. The two endpoint
-equations are the vertex naturality equations. The defining
-relations are preserved by construction and the resulting enriched map
-acts on every Hom path.
+For a simplicial map `f : K ⟶ L`, the induced enriched functor on coherent realizations sends
+vertices by `f` in degree zero and sends a coherent generator to the generator of its image simplex.
+Vertex naturality provides its endpoint equations, and the identity, composition and
+simplex-operator relations are respected.
 -/
 
 noncomputable section
@@ -27,19 +26,22 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- Vertex evaluation is natural for a simplicial map. -/
+/-- For a simplicial map `f : K ⟶ L`, simplex `σ` and vertex `i`, `vertex L (f.app (op n) σ) i =
+f.app (op ⦋0⦌) (vertex K σ i)`. -/
 theorem vertex_map {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCategory} (σ : K.obj (op n))
     (i : coherentSimplex.{u} n) :
     vertex L (f.app (op n) σ) i = f.app (op ⦋0⦌) (vertex K σ i) :=
   congr($(f.naturality (SimplexCategory.const ⦋0⦌ n i.as.down).op) σ).symm
 
-/-- The same endpoint equation at the image supplied vertex. -/
+/-- For a simplicial map `f : K ⟶ L`, simplex `σ`, vertex `i` and equation `vertex K σ i = x`, the
+corresponding image vertex equals `f.app (op ⦋0⦌) x`. -/
 theorem vertex_image {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCategory} (σ : K.obj (op n))
     (i : coherentSimplex.{u} n) {x : K _⦋0⦌} (hx : vertex K σ i = x) :
     vertex L (f.app (op n) σ) i = f.app (op ⦋0⦌) x :=
   (vertex_map f σ i).trans (congrArg (fun x => f.app (op ⦋0⦌) x) hx)
 
-/-- The image interpretation of the coherent generating quiver. -/
+/-- For a simplicial map `f : K ⟶ L`, the interpretation in `realization L` of the coherent
+generating quiver of `K`, obtained by applying `f` to vertices and outer simplices. -/
 def mapInterpretation {K L : SSet.{u}} (f : K ⟶ L) :
     Interpretation (generatingQuiver K) (realization L) where
   obj x := f.app (op ⦋0⦌) x
@@ -50,8 +52,9 @@ def mapInterpretation {K L : SSet.{u}} (f : K ⟶ L) :
         (vertex_image f a.simplex a.target a.target_eq) a.hom)
     naturality q r g := by ext a; rfl }
 
-/-- A coherent generating path maps to the same Hom simplex over its image
-simplex. -/
+/-- For a simplicial map `f`, simplex `σ`, endpoint equations `hx,hy` and Hom simplex `a`,
+evaluation of the generating path under `mapInterpretation f` is the quotient class of the
+generating path of `f.app (op n) σ` with the image endpoint equations. -/
 theorem map_eval_arrow {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y)
@@ -61,7 +64,8 @@ theorem map_eval_arrow {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCategory} (σ 
         (arrowPath L (f.app (op n) σ) i j (vertex_image f σ i hx) (vertex_image f σ j hy) a) :=
   congr($((mapInterpretation f).generator_eval x y).app q (arrow K σ i j hx hy a))
 
-/-- The image interpretation respects all coherent presentation equations. -/
+/-- For a simplicial map `f : K ⟶ L`, generating paths related by a coherent realization relation
+have equal evaluations under `mapInterpretation f`. -/
 theorem map_relations {K L : SSet.{u}} (f : K ⟶ L) (q : SimplexCategoryᵒᵖ)
     (x y : K _⦋0⦌) (p r : Path (generatingQuiver K) q x y) (h : relations K q x y p r) :
     (mapInterpretation f).evalPath q p = (mapInterpretation f).evalPath q r := by
@@ -116,15 +120,18 @@ theorem map_relations {K L : SSet.{u}} (f : K ⟶ L) (q : SimplexCategoryᵒᵖ)
           ((vertex_operator K g σ i).symm.trans hx) ((vertex_operator K g σ j).symm.trans hy)
             (((coherentSimplexMap g).map i j).app q a)).symm))
 
-/-- The enriched realization map on all coherent Hom paths. -/
+/-- For a simplicial map `f : K ⟶ L`, the induced enriched functor `realization K ⟶ realization
+L`. -/
 def realizationMap {K L : SSet.{u}} (f : K ⟶ L) : realization K ⟶ realization L :=
   (mapInterpretation f).descend (relations K) (map_relations f)
 
-/-- The realization map has exactly the map on individual vertices. -/
+/-- For a simplicial map `f : K ⟶ L` and vertex `x`, the induced realization functor sends `x` to
+`f.app (op ⦋0⦌) x`. -/
 theorem realizationMap_obj {K L : SSet.{u}} (f : K ⟶ L) (x : K _⦋0⦌) :
     (realizationMap f).obj x = f.app (op ⦋0⦌) x := rfl
 
-/-- Inserted coherent Homs commute with the realization map and its
+/-- For a simplicial map `f`, simplex `σ` and endpoint equations `hx,hy`, insertion of its Hom
+followed by `realizationMap f` equals insertion of the Hom of the image simplex with image
 endpoint equations. -/
 theorem realizationMap_simplexHom {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCategory}
     (σ : K.obj (op n)) (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}

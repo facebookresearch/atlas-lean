@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.EnrichedHomEqualityTransport
 
 /-!
-# Injective map postcomposition from object and Hom maps
+# Injectivity of enriched postcomposition
 
-An enriched map with injective object map and monic
-Hom maps reflects equality of functors. The source,
-middle and target object universes are independent; no fixed-object
-Restriction is made.
+For simplicially enriched categories `C,D,E`, postcomposition by an enriched functor `F : D ⟶ E` is
+injective on enriched functors `C ⟶ D` if its object function is injective and each of its Hom maps
+is monic. The three object types may lie in different universes.
 -/
 
 noncomputable section
@@ -27,8 +26,9 @@ namespace CategoryTheory.EnrichedFunctor
 variable {C : Type v} {D : Type w} {E : Type z}
   [EnrichedCategory SSet.{u} C] [EnrichedCategory SSet.{u} D] [EnrichedCategory SSet.{u} E]
 
-/-- Functor postcomposition is injective when the object and Hom
-Maps are injective. -/
+/-- For simplicially enriched categories `C,D,E` and an enriched functor `F : D ⟶ E`, if `F.obj`
+is injective and `F.map x y` is monic for every `x,y` in `D`, then postcomposition by `F` is
+injective on enriched functors from `C` to `D`. -/
 theorem postcomp_injective (F : EnrichedFunctor SSet.{u} D E)
     (hObj : Function.Injective F.obj) (hHom : ∀ x y : D, Mono (F.map x y)) :
     Function.Injective (fun G : EnrichedFunctor SSet.{u} C D =>

@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelUniversalProperty
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelReadback
 
-/-! # Enriched extension along an arbitrary label map
+/-!
+# Extending an enriched functor along object labels
 
-A source functor whose object function factors through the
-specified labels extends to the path source. All Hom
-Maps and the source functor are retained. The extension is unique
-with its prescribed target object function, including noninjective maps.
+Let `C` and `D` be simplicial categories, `a : C → O` and `b : O → D` arbitrary functions, and `F :
+C ⟶ D` an enriched functor with `F.obj = b ∘ a`. Then `F` extends uniquely from the label
+pushforward of `C` along `a` to `D`, subject to object function `b` and the extension equation.
 -/
 
 noncomputable section
@@ -25,8 +25,10 @@ open CategoryTheory MonoidalCategory
 namespace CategoryTheory.SimplicialEnrichment.CarrierLabelLift
 open FixedObjects CarrierLabelExtension CarrierLabelUniversalProperty
 
-/-- Composing the reindexing projections along `a` and `b` gives the enriched projection along
-`fun x => b (a x)`. -/
+/--
+For functions `a : A → O` and `b : O → D`, the two reindexing projections compose to the projection
+along `b ∘ a`.
+-/
 theorem projection_comp {A O : Type u} (a : A → O) {D : Carrier.{u}} (b : O → D) :
     CarrierReindexing.toTarget (CarrierReindexing.object D b).val a ≫
       CarrierReindexing.toTarget D b = CarrierReindexing.toTarget D (fun x => b (a x)) := by
@@ -41,8 +43,10 @@ theorem projection_comp {A O : Type u} (a : A → O) {D : Carrier.{u}} (b : O �
 variable (C : Carrier.{u}) {O : Type u} (a : C → O) {D : Carrier.{u}}
 variable (b : O → D)
 
-/-- Projecting the complete unit through both label rows retains the target
-functor. -/
+/--
+For a fixed-label map `G` from the pushforward of `C` to `D` reindexed along `b`, projection of the
+restricted unit composite equals `inclusion C a ≫ G.val ≫ CarrierReindexing.toTarget D b`.
+-/
 theorem unit_target_projection (G : object C a ⟶ CarrierReindexing.object D b) :
     (LabelPushforward.unit a (CarrierReindexing.source C) ≫ LabelRestriction.map a G).val ≫
       CarrierReindexing.toTarget D (fun x => b (a x)) =
@@ -56,28 +60,39 @@ theorem unit_target_projection (G : object C a ⟶ CarrierReindexing.object D b)
 
 variable (F : C ⟶ D) (h : F.obj = fun x => b (a x))
 
-/-- The source functor as a fixed-source map through the two prescribed
-label rows. -/
+/--
+Given `F.obj = b ∘ a`, the enriched functor `F` as a fixed-label map into the restriction of the
+target along `a`.
+-/
 def fixedInput : CarrierReindexing.source C ⟶
     LabelRestriction.object a (CarrierReindexing.object D b) :=
   CarrierLabelMaps.ofObjectEquation (fun x => b (a x)) F h
 
-/-- The fixed-target-label extension of the source functor. -/
+/--
+Given `F.obj = b ∘ a`, the fixed-label extension from the pushforward of `C` along `a` to `D`
+reindexed along `b`.
+-/
 def fixedLift : object C a ⟶ CarrierReindexing.object D b :=
   LabelPushforward.desc a (CarrierReindexing.source C) (fixedInput C a b F h)
 
-/-- The enriched functor on the target labels, constructed from the source. -/
+/--
+Given `F.obj = b ∘ a`, the extension of `F` from the pushforward of `C` along `a` to `D`.
+-/
 def lift : (object C a).val ⟶ D :=
   (fixedLift C a b F h).val ≫ CarrierReindexing.toTarget D b
 
-/-- Every target label maps to its same prescribed individual object. -/
+/--
+Given `F.obj = b ∘ a`, the extension sends each label `x : O` to `b x`.
+-/
 theorem lift_obj (x : O) : (lift C a b F h).obj x = b x := by
   change b ((fixedLift C a b F h).val.obj x) = b x
   have hx := map_vertex (fixedLift C a b F h) x
   change (fixedLift C a b F h).val.obj x = x at hx
   exact congrArg b hx
 
-/-- The constructed extension retains the source enriched functor. -/
+/--
+Given `F.obj = b ∘ a`, composing the pushforward inclusion with the extension gives `F`.
+-/
 theorem lift_fac : inclusion C a ≫ lift C a b F h = F := by
   have hu := congrArg
     (fun H : CarrierReindexing.source C ⟶ LabelRestriction.object a
@@ -87,8 +102,10 @@ theorem lift_fac : inclusion C a ≫ lift C a b F h = F := by
   exact (unit_target_projection C a b (fixedLift C a b F h)).symm.trans
     (hu.trans (CarrierLabelMaps.ofObjectEquation_fac (fun x => b (a x)) F h))
 
-/-- Any extension with the same target objects and source functor is the
-constructed extension. -/
+/--
+Given `F.obj = b ∘ a`, any enriched functor `H` with `H.obj = b` and `inclusion C a ≫ H = F` equals
+the extension `lift C a b F h`.
+-/
 theorem lift_unique (H : (object C a).val ⟶ D) (hH : H.obj = b)
     (hF : inclusion C a ≫ H = F) : H = lift C a b F h := by
   let G : object C a ⟶ CarrierReindexing.object D b :=

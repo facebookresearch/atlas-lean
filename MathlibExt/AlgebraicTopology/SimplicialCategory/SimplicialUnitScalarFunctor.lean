@@ -11,13 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.ScalarCategory
 import Mathlib.CategoryTheory.Enriched.Ordinary.Basic
 
 /-!
-# The unit-coefficient category maps to every same scalar category
+# Evaluation of underlying morphisms
 
-Evaluate each complete unit-shaped Hom map at the same unit
-simplex. The source is the canonical ForgetEnrichment category; the
-target is the SSet.ScalarObject category. The full
-Identity and composition equations make this a functor,
-retaining independent coefficient and object universes.
+For a simplicially enriched category `C`, a morphism in its underlying ordinary category is a map
+from the simplicial tensor unit to a Hom object. Evaluating this map at the unique unit simplex in
+degree `q` defines an ordinary functor to `ScalarObject C q`. Its object function preserves the
+object labels, and it preserves identities and composition.
 -/
 
 noncomputable section
@@ -27,8 +26,9 @@ open CategoryTheory MonoidalCategory
 namespace SSet
 variable (C : Type v) [EnrichedCategory SSet.{u} C]
 
-/-- The same unit coefficient maps to its unchanged simplex in every
-scalar category. -/
+/-- For a simplicially enriched category `C` and degree `q`, the functor from its underlying
+ordinary category to `ScalarObject C q` obtained by evaluating each unit-valued Hom map at
+`PUnit.unit`. -/
 def unitScalarFunctor (q : SimplexCategoryᵒᵖ) :
     ForgetEnrichment SSet.{u} C ⥤ ScalarObject C q where
   obj x := ⟨ForgetEnrichment.to SSet.{u} x⟩
@@ -36,12 +36,14 @@ def unitScalarFunctor (q : SimplexCategoryᵒᵖ) :
   map_id x := congrArg (fun h => h.app q PUnit.unit) (ForgetEnrichment.homTo_id SSet.{u} x)
   map_comp f g := congrArg (fun h => h.app q PUnit.unit) (ForgetEnrichment.homTo_comp SSet.{u} f g)
 
-/-- Every unit-shaped map retains its literal scalar coefficient. -/
+/-- For a simplicially enriched category `C`, degree `q` and underlying morphism `f : x ⟶ y`, its
+degreewise image is `(ForgetEnrichment.homTo SSet f).app q PUnit.unit`. -/
 theorem unitScalarFunctor_map (q : SimplexCategoryᵒᵖ)
     {x y : ForgetEnrichment SSet.{u} C} (f : x ⟶ y) :
     (unitScalarFunctor C q).map f = (ForgetEnrichment.homTo SSet.{u} f).app q PUnit.unit := rfl
 
-/-- The object label is unchanged by this unit-to-scalar functor. -/
+/-- For a simplicially enriched category `C`, degree `q` and underlying object `x`, the object
+label of its image under `unitScalarFunctor C q` is `ForgetEnrichment.to SSet x`. -/
 theorem unitScalarFunctor_obj (q : SimplexCategoryᵒᵖ) (x : ForgetEnrichment SSet.{u} C) :
     ((unitScalarFunctor C q).obj x).obj = ForgetEnrichment.to SSet.{u} x := rfl
 

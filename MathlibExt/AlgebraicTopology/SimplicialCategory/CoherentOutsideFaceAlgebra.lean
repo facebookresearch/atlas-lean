@@ -11,11 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornOutsideInterv
 import MathlibExt.AlgebraicTopology.SimplicialCategory.EnrichedHomTransportEndpoints
 
 /-!
-# Composition of supplied outside-face Hom maps
+# Composition under outside-interval face maps
 
-An ordinal face whose omitted label lies outside each interval
-has Hom isomorphisms. The supplied horn face therefore gives
-Composition at those individual endpoint labels.
+When an ordinal face omits a vertex strictly outside an interval, its Hom map is invertible. The
+corresponding horn interval map is the face Hom map transported through this inverse. For three
+intervals satisfying the outside condition, these transported maps preserve enriched
+composition.
 -/
 
 noncomputable section
@@ -28,7 +29,9 @@ open SimplicialEnrichment
 variable {C : Carrier.{u}} {n : ℕ} {i : Fin (n + 3)}
   (f : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
 
-/-- The enriched Hom map of a supplied outside face is an isomorphism. -/
+/-- If the omitted face vertex lies strictly outside the endpoint interval, the coherent ordinal Hom
+map is an isomorphism.
+-/
 theorem outside_isIso (j : Fin (n + 3)) (a' b' : ULift.{u} (Fin (n + 2)))
     (h : (ULift.up j : ULift.{u} (Fin (n + 3))) < (OrdinalFace.embedding j) a' ∨
       (OrdinalFace.embedding j) b' < ULift.up j) :
@@ -36,9 +39,9 @@ theorem outside_isIso (j : Fin (n + 3)) (a' b' : ULift.{u} (Fin (n + 2)))
   (IntervalFaceCover.outsideIso_operator j a' b' h) ▸ (IntervalFaceCover.outsideIso j a'
     b' h).isIso_hom
 
-/-- The supplied outside-face map is the Hom-isomorphism transport with its
-two
- endpoint equations. -/
+/-- For a retained outside face, the extracted horn Hom map is the inverse ordinal Hom map followed
+by the face functor’s retargeted Hom map.
+-/
 theorem faceMap_eq_transport (j : Fin (n + 3)) (hj : j ≠ i) (a' b' : ULift.{u} (Fin (n + 2)))
     (h : (ULift.up j : ULift.{u} (Fin (n + 3))) < (OrdinalFace.embedding j) a' ∨
       (OrdinalFace.embedding j) b' < ULift.up j)
@@ -68,8 +71,9 @@ theorem faceMap_eq_transport (j : Fin (n + 3)) (hj : j ≠ i) (a' b' : ULift.{u}
   rw [hInv]
   rfl
 
-/-- The supplied outside-face maps preserve enriched composition with the same three
-vertices. -/
+/-- For a retained face lying outside all three intervals, the extracted interval Hom maps preserve
+enriched composition.
+-/
 theorem faceMap_comp (j : Fin (n + 3)) (hj : j ≠ i) (a' b' c' : ULift.{u} (Fin (n + 2)))
     (hab : (ULift.up j : ULift.{u} (Fin (n + 3))) < (OrdinalFace.embedding j) a' ∨
       (OrdinalFace.embedding j) b' < ULift.up j)

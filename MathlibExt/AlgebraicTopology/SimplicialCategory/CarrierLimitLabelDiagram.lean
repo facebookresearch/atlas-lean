@@ -10,13 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelReadback
 
 /-!
-# The fixed-cone-label diagram of changing-object enrichments
+# Reindexing a diagram on compatible object labels
 
-The object cone supplies its compatible individual
-labels. Reindex each enrichment at those exact labels, with the
-Identity Hom projections. cone equations give every complete
-diagram map, its functor laws, and all scalar Hom readbacks.
-This is the input to varying-object enriched limits.
+For a small-category-indexed diagram `F : J ⥤ Carrier.{u}` and an object-set cone `s`, reindex every
+stage enrichment along its cone leg `s.pt → F.obj j`. The cone equations make the diagram maps into
+fixed-label maps on `s.pt`; the projections to the stages commute with these maps.
 -/
 
 noncomputable section
@@ -29,36 +27,52 @@ open FixedObjects
 variable {J : Type v} [SmallCategory J] (F : J ⥤ Carrier.{u})
 variable (s : Cone (F ⋙ forgetObjects))
 
-/-- Each compatible object-cone label keeps its individual image. -/
+/--
+For an object-set cone `s` and stage `j`, the function `s.pt → F.obj j` given by its cone leg.
+-/
 def label (j : J) : s.pt → F.obj j := s.π.app j
 
-/-- The enrichment reindexed at the exact compatible cone labels. -/
+/--
+The enrichment of stage `j` reindexed along `label F s j` to a category labelled by `s.pt`.
+-/
 abbrev object (j : J) : FixedObjects s.pt :=
   CarrierReindexing.object (F.obj j) (label F s j)
 
-/-- Its projection keeps the object function and identity Hom maps. -/
+/--
+The enriched projection from the reindexed stage to `F.obj j`, with object function `label F s j`
+and identity Hom maps.
+-/
 def projection (j : J) : (object F s j).val ⟶ F.obj j :=
   CarrierReindexing.toTarget (F.obj j) (label F s j)
 
-/-- The supplied object cone gives the exact object equation of every
-diagram map. -/
+/--
+For an indexing morphism `f : j ⟶ k` and label `x : s.pt`, projecting to stage `j` and applying
+`F.map f` sends the vertex labelled by `x` to `label F s k x`.
+-/
 theorem input_object_eq {j k : J} (f : j ⟶ k) (x : s.pt) :
     (projection F s j ≫ F.map f).obj (vertex (object F s j) x) = label F s k x := by
   exact ConcreteCategory.congr_hom (C := Type u) (s.w f) x
 
-/-- Reindex the complete diagram map at its same compatible cone-label equations. -/
+/--
+For an indexing morphism `f : j ⟶ k`, the fixed-label map between the stages reindexed on `s.pt`.
+-/
 def map {j k : J} (f : j ⟶ k) : object F s j ⟶ object F s k :=
   CarrierLabelReadback.map (object F s j) (label F s k)
     (projection F s j ≫ F.map f) (input_object_eq F s f)
 
-/-- Projection recovers the same diagram functor at every arrow. -/
+/--
+For `f : j ⟶ k`, the reindexed transition map followed by the stage-`k` projection equals the
+stage-`j` projection followed by `F.map f`.
+-/
 theorem projection_naturality {j k : J} (f : j ⟶ k) :
     (map F s f).val ≫ projection F s k = projection F s j ≫ F.map f :=
   CarrierLabelReadback.map_fac (object F s j) (label F s k)
     (projection F s j ≫ F.map f) (input_object_eq F s f)
 
-/-- Every scalar operator of the Hom map is retained with only the cone
-endpoint equations. -/
+/--
+For `f : j ⟶ k` and labels `x` and `y`, the reindexed Hom map is the Hom map of `F.map f`
+transported by the two cone-induced endpoint equalities.
+-/
 theorem homMap_map {j k : J} (f : j ⟶ k) (x y : s.pt) :
     homMap (map F s f) x y =
       (F.map f).map (label F s j x) (label F s j y) ≫
@@ -72,7 +86,9 @@ theorem homMap_map {j k : J} (f : j ⟶ k) (x y : s.pt) :
           (input_object_eq F s f x) (input_object_eq F s f y)))
         (Category.id_comp ((F.map f).map (label F s j x) (label F s j y))))
 
-/-- The diagram of simplicial enrichments reindexed on the common cone-label type `s.pt`. -/
+/--
+The diagram of fixed-label simplicial categories on `s.pt` obtained from the object-set cone `s`.
+-/
 def functor : J ⥤ FixedObjects s.pt where
   obj := object F s
   map := map F s

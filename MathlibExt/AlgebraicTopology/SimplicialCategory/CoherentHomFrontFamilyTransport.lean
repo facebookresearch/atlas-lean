@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomFrontFamily
 
 /-!
-# Exact endpoint transport of last-interval families
+# Transporting endpoints of compatible families
 
-Transport changes only the supplied equality labels of the
-source and target. The constructed enriched simplex and all its
-Hom maps agree, with no quotient of objects or supplied
-comparison outcome.
+For equalities x = x′ and y = y′ in a simplicially enriched category, transport a compatible
+last-interval family to Hom(x′, y′). The family is determined by its component Hom maps, and
+endpoint transport leaves the constructed coherent simplex equal to the original one.
 -/
 
 noncomputable section
@@ -27,7 +26,7 @@ namespace CategoryTheory.CoherentRealization.HomFrontFamilyTransport
 open SimplicialEnrichment HomFrontFamily
 variable {C : Carrier.{u}} {n : ℕ} {x y x' y' : C}
 
-/-- Equality of all last-interval maps determines the same family. -/
+/-- Compatible families with equal maps at every front index are equal. -/
 theorem family_ext {P Q : Family x y n} (h : ∀ i, P.map i = Q.map i) : P = Q := by
   cases P with
   | mk f hf =>
@@ -37,17 +36,17 @@ theorem family_ext {P Q : Family x y n} (h : ∀ i, P.map i = Q.map i) : P = Q :
       subst g
       rfl
 
-/-- Retarget each last-interval map along the two specified object equalities. -/
+/-- Transport a compatible family along the equalities x = x′ and y = y′. -/
 def retarget (hx : x = x') (hy : y = y') (P : Family x y n) : Family x' y' n where
-  map i := P.map i ≫ EqualityTransport.hom hx hy
-  map_comp i j q p r := congrArg ((EqualityTransport.hom hx hy).app q) (P.map_comp i j q p r)
+  map i := P.map i ≫ EnrichedHomEqualityTransport.hom hx hy
+  map_comp i j q p r :=
+    congrArg ((EnrichedHomEqualityTransport.hom hx hy).app q) (P.map_comp i j q p r)
 
-/-- Reflexive endpoint transport recovers every interval map exactly. -/
+/-- Transport along reflexive endpoint equalities is the identity on families. -/
 theorem retarget_refl (P : Family x y n) : retarget rfl rfl P = P :=
   family_ext (fun i => Category.comp_id (P.map i))
 
-/-- The enriched simplex is unchanged by the two supplied endpoint equality
-transports. -/
+/-- The simplex of an endpoint-transported family equals the original simplex. -/
 theorem simplex_retarget (hx : x = x') (hy : y = y') (P : Family x y n) :
     simplex x y P = simplex x' y' (retarget hx hy P) := by
   subst x'

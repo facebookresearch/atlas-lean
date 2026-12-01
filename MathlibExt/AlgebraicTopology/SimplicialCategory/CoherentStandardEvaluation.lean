@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentRepresentables
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentCounitNaturality
 
 /-!
-# The same standard-simplex evaluation and Hom readback
+# Evaluation of the standard-simplex comparison
 
-The adjunction-derived standard simplex isomorphism is the
-same evaluation composite. Every generating Hom is
-read through its coherent simplex and exact endpoint equations.
-
+The enriched comparison from realization of `Δ[n]` to its coherent simplex is realization of the
+identity coherent-simplex chart followed by evaluation. This formula describes its action on every
+inserted Hom map with endpoint equality transports. The chart sends an ordinal map to the
+corresponding coherent-simplex functor.
 -/
 
 noncomputable section
@@ -30,21 +30,22 @@ namespace CategoryTheory.CoherentRealization
 
 open SimplicialEnrichment
 
-/-- The map from the standard `n`-simplex to the coherent nerve of `coherentSimplex n` corresponding
-under Yoneda to the identity enriched functor. -/
+/-- For a simplex degree `n`, the map from `Δ[n]` to the coherent nerve of `coherentSimplex n`
+corresponding under Yoneda to the identity enriched functor. -/
 def standardChart (n : SimplexCategory) : SSet.stdSimplex.{u}.obj n ⟶
     coherentNerveFunctor.obj (coherentSimplex.{u} n) :=
   SSet.yonedaEquiv.symm (𝟙 (coherentSimplex.{u} n))
 
-/-- The standard-simplex Iso has precisely its same evaluation composite. -/
+/-- For a simplex degree `n`, the forward standard-simplex enriched comparison is `realizationMap
+(standardChart n)` followed by the counit at `coherentSimplex n`. -/
 theorem simplexIso_hom_evaluation (n : SimplexCategory) :
     (simplexIso.{u} n).hom = realizationMap (standardChart n) ≫ counit (coherentSimplex.{u} n) := by
   rw [simplexIso_hom_eq]
   rfl
 
-/-- For a simplex `σ` of the standard `n`-simplex with the supplied endpoint equalities, its
-`simplexHom` map composed with the Hom map of `simplexIso n` equals the Hom map of its image under
-`standardChart n`, transported along the endpoint equalities. -/
+/-- For a simplex `σ` of `Δ[n]`, coherent vertices `i,j` and equations identifying their images
+with `x,y`, insertion followed by the Hom map of the standard-simplex comparison equals the
+Hom map of the chart image of `σ`, transported along its evaluated endpoint equations. -/
 theorem simplexIso_hom_simplexHom (n : SimplexCategory) {m : SimplexCategory}
     (σ : (SSet.stdSimplex.{u}.obj n).obj (op m)) (i j : coherentSimplex.{u} m)
     {x y : (SSet.stdSimplex.{u}.obj n) _⦋0⦌}
@@ -67,7 +68,8 @@ theorem simplexIso_hom_simplexHom (n : SimplexCategory) {m : SimplexCategory}
     ((congrArg (fun e => e ≫ (counit (coherentSimplex.{u} n)).map
       ((standardChart n).app (op ⦋0⦌) x) ((standardChart n).app (op ⦋0⦌) y)) hm).trans hc)
 
-/-- The same native identity chart retains the simplex operator. -/
+/-- For a simplex operator `f : m ⟶ n`, the degree-`m` component of `standardChart n` sends the
+standard-simplex element represented by `f` to `coherentSimplexMap f`. -/
 theorem standardChart_operator {n m : SimplexCategory} (f : m ⟶ n) :
     (standardChart.{u} n).app (op m) (SSet.stdSimplex.objEquiv.symm f) = coherentSimplexMap f := by
   change coherentSimplexMap f ≫ 𝟙 (coherentSimplex.{u} n) = coherentSimplexMap f

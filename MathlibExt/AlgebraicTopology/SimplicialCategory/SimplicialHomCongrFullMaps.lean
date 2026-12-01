@@ -11,14 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.SimplicialUnitScalarFunct
 import Mathlib.CategoryTheory.Enriched.HomCongr
 
 /-!
-# Canonical enriched Hom isomorphisms retain every scalar composition map
+# Hom isomorphisms and degreewise conjugation
 
-The Iso.eHomCongr has its same complete Hom maps and
-both inverse identities. Read those maps in the canonical
-scalar categories using the unit-coefficient functor. The full
-unit and all two-input composition equations follow there by
-the supplied isomorphism identities, for every simplex.
-No component-only or Kan-space replacement is used.
+For a simplicially enriched category `C`, isomorphisms in its underlying ordinary category induce
+isomorphisms of enriched Hom objects. In each degree, the induced map is conjugation by the
+evaluated source and target isomorphisms. These maps preserve enriched identities and composition
+and commute with simplex operators.
 -/
 
 noncomputable section
@@ -28,14 +26,17 @@ open CategoryTheory MonoidalCategory
 namespace SSet
 variable (C : Type v) [EnrichedCategory SSet.{u} C]
 
-/-- Every scalar operator retains the same full unit-coefficient map. -/
+/-- For a simplicially enriched category `C`, simplex operator `θ : q ⟶ r` and morphism `f` of its
+underlying category, applying `θ` to the degree-`q` evaluation of `f` equals its degree-`r`
+evaluation. -/
 theorem unitScalarFunctor_operator {q r : SimplexCategoryᵒᵖ} (θ : q ⟶ r)
     {x y : ForgetEnrichment SSet.{u} C} (f : x ⟶ y) :
     (scalarOperator θ).map ((unitScalarFunctor C q).map f) = (unitScalarFunctor C r).map f :=
   (NatTrans.naturality_apply (ForgetEnrichment.homTo SSet.{u} f) θ PUnit.unit).symm
 
-/-- The same canonical enriched Hom isomorphism reads as its scalar
-conjugation. -/
+/-- For a simplicially enriched category `C`, underlying isomorphisms `α : x ≅ x′`, `β : y ≅ y′`,
+degree `q` and Hom simplex `h` from `x` to `y`, the induced Hom isomorphism sends `h` to the
+evaluated inverse of `α`, followed by `h`, followed by the evaluated forward map of `β`. -/
 theorem homCongr_scalar (q : SimplexCategoryᵒᵖ)
     {x y x' y' : ForgetEnrichment SSet.{u} C} (α : x ≅ x') (β : y ≅ y')
     (h : (x ⟶[SSet.{u}] y).obj q) :
@@ -48,8 +49,9 @@ theorem homCongr_scalar (q : SimplexCategoryᵒᵖ)
   change (a.inv ≫ f) ≫ b.hom = a.inv ≫ f ≫ b.hom
   exact Category.assoc _ _ _
 
-/-- Using the same object isomorphism `α` at both endpoints carries the enriched identity of `x` to
-that of `x'`. -/
+/-- For an underlying-category isomorphism `α : x ≅ x′` in a simplicially enriched category,
+applying the same induced Hom isomorphism at both endpoints carries the enriched identity at
+`x` to that at `x′`. -/
 theorem homCongr_identity {x x' : ForgetEnrichment SSet.{u} C} (α : x ≅ x') :
     eId SSet.{u} x ≫ (Iso.eHomCongr SSet.{u} α α).hom = eId SSet.{u} x' := by
   apply NatTrans.ext
@@ -64,8 +66,9 @@ theorem homCongr_identity {x x' : ForgetEnrichment SSet.{u} C} (α : x ≅ x') :
   change a.inv ≫ 𝟙 ((unitScalarFunctor C q).obj x) ≫ a.hom = 𝟙 ((unitScalarFunctor C q).obj x')
   exact (congrArg (fun h => a.inv ≫ h) (Category.id_comp a.hom)).trans a.inv_hom_id
 
-/-- Hom transport along `α`, `β`, and `γ` commutes with enriched composition, using `β` at the
-shared endpoint. -/
+/-- For underlying-category isomorphisms `α : x ≅ x′`, `β : y ≅ y′`, `γ : z ≅ z′`, composition
+followed by Hom transport along `α,γ` equals transport of the two factors along `α,β` and
+`β,γ`, followed by composition at `x′,y′,z′`. -/
 theorem homCongr_composition {x y z x' y' z' : ForgetEnrichment SSet.{u} C}
     (α : x ≅ x') (β : y ≅ y') (γ : z ≅ z') :
     eComp SSet.{u} x y z ≫ (Iso.eHomCongr SSet.{u} α γ).hom =

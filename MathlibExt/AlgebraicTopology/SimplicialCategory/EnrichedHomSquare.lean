@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.EnrichedHomEqualityTransport
 
 /-!
-# Full Hom squares at prescribed endpoints
+# Hom squares at identified endpoints
 
-The same enriched square and its true endpoint equations
-give the complete coefficient square. All maps and inverses
-of equality transports are retained, in the coefficient universe.
+For a commuting square of enriched functors, the induced square of Hom simplicial-set maps commutes
+at every source pair. Equalities identifying the intermediate and final image objects with other
+endpoint labels transport this equation to the Hom maps at those labels.
 -/
 
 noncomputable section
@@ -23,9 +23,11 @@ open CategoryTheory
 
 namespace CategoryTheory.SimplicialEnrichment
 
-/-- A commuting square of enriched functors induces a commuting square of simplicial Hom maps
-at a and b after transport along all supplied intermediate and final endpoint equalities. -/
-theorem originalHomSquare {A B C D : Carrier.{u}} (E : A ⟶ B) (F : A ⟶ C)
+/-- For enriched functors `E : A ⟶ B`, `F : A ⟶ C`, `G : B ⟶ D`, `H : C ⟶ D` with `E ≫ G = F ≫ H`,
+objects `a,b` of `A`, and equalities identifying their intermediate images with `x₀,x₁`,
+`y₀,y₁` and final images with `z₀,z₁`, the two composites of Hom maps and endpoint transports
+from `a,b` to `z₀,z₁` are equal. -/
+theorem homMap_square {A B C D : Carrier.{u}} (E : A ⟶ B) (F : A ⟶ C)
     (G : B ⟶ D) (H : C ⟶ D) (sq : E ≫ G = F ≫ H) (a b : A)
     {x₀ x₁ : B} {y₀ y₁ : C} {z₀ z₁ : D}
     (hx₀ : E.obj a = x₀) (hx₁ : E.obj b = x₁) (hy₀ : F.obj a = y₀) (hy₁ : F.obj b = y₁)

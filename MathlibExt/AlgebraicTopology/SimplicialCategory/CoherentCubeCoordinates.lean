@@ -10,12 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentMappingCube
 
 /-!
-# Literal coherent cube coordinates
+# Membership coordinates of path nerves
 
-Every scalar coordinate word of the coherent Hom cube records
-membership of the same supplied interior vertex in the same
-path chain. These are simplicial projection equations,
-not a vertex-only or fixed-face outcome.
+The subset-to-cube isomorphism sends a chain of subsets to their characteristic functions. For
+endpoints i ≤ j in a linear order, the coordinate indexed by an interior vertex records that
+vertex’s membership in each path of the chain. The statements hold in every simplicial degree.
 -/
 
 noncomputable section
@@ -26,8 +25,9 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.CubeCoordinates
 open MappingCube
 
-/-- The subset-cube coordinate projection is the membership functor followed by the
- interval-nerve inverse. -/
+/-- The i-coordinate of the subset-cube map is the nerve of evaluation at i, followed by the Δ[1]
+nerve identification.
+-/
 theorem subsetCubeIso_π {I : Type u} (i : I) :
     (subsetCubeIso I).hom ≫ Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) i =
       coordinateNerveIso.hom ≫ nerveMap (CategoryTheory.Pi.eval (fun _ : I =>
@@ -39,7 +39,9 @@ theorem subsetCubeIso_π {I : Type u} (i : I) :
     NerveProducts.nervePiIso_π]
   rfl
 
-/-- Each scalar vertex of a subset-cube coordinate word is its literal membership bit. -/
+/-- At each chain vertex, the i-coordinate word is the characteristic bit of membership in the
+subset.
+-/
 theorem subset_coordinate_word {I : Type u} {q : SimplexCategoryᵒᵖ}
     (p : (nerve (Set I)).obj q) (i : I) (k : Fin (q.unop.len + 1)) :
     (SSet.stdSimplex.objEquiv ((Limits.Pi.π (fun _ : I => (Δ[1] : SSet.{u})) i).app q
@@ -48,9 +50,9 @@ theorem subset_coordinate_word {I : Type u} {q : SimplexCategoryᵒᵖ}
   have h := congr($(subsetCubeIso_π i).app q p)
   exact congrArg (fun a : Δ[1].obj q => (SSet.stdSimplex.objEquiv a).toOrderHom k) h
 
-/-- Each coherent interval coordinate word records the same interior vertex
-in the
- path chain. -/
+/-- For i ≤ j, an interior-coordinate word evaluates to the membership bit of that vertex in the
+path chain.
+-/
 theorem interval_coordinate_word {J : Type u} [LinearOrder J] {i j : J} (hij : i ≤ j)
     {q : SimplexCategoryᵒᵖ} (p : (nerve (SimplicialThickening.Path i j)).obj q)
     (t : IntervalHom.Interior i j) (k : Fin (q.unop.len + 1)) :
@@ -60,8 +62,9 @@ theorem interval_coordinate_word {J : Type u} [LinearOrder J] {i j : J} (hij : i
         (characteristic ((IntervalHom.restrictPath i j).obj (p.obj k)) t).down :=
   subset_coordinate_word ((IntervalHom.intervalNerveIso hij).hom.app q p) t k
 
-/-- Coordinate one is precisely membership of the supplied interior vertex in the
-supplied path. -/
+/-- For i ≤ j, an interior-coordinate word has value 1 exactly when that vertex belongs to the
+corresponding path.
+-/
 theorem interval_coordinate_one_iff {J : Type u} [LinearOrder J] {i j : J} (hij : i ≤ j)
     {q : SimplexCategoryᵒᵖ} (p : (nerve (SimplicialThickening.Path i j)).obj q)
     (t : IntervalHom.Interior i j) (k : Fin (q.unop.len + 1)) :

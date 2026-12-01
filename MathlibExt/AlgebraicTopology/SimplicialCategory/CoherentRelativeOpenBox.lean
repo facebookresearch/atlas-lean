@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomOpenBox
 
 /-!
-# Relative lifting of the coherent Hom open box
+# Relative lifting for path open boxes
 
-The scalar anodyne inclusion lifts against a
-Kan–Quillen fibration, retaining both the prescribed box map and
-the prescribed target Hom map. No ambient source or target Kan
-hypothesis and no enriched model outcome is assumed.
+For i ≤ j in a linear order and an interior vertex k, the anodyne path-open-box inclusion lifts
+against a Kan–Quillen fibration p : X → Y. A commuting square has a diagonal extending its box
+map and lying over its prescribed map on the whole path nerve. Neither X nor Y is required to be
+a Kan complex.
 -/
 
 noncomputable section
@@ -27,8 +27,9 @@ namespace CategoryTheory.CoherentRealization.RelativeOpenBox
 
 variable {J : Type u} [LinearOrder J] {i j : J}
 
-/-- A coherent open-box square lifts through a scalar fibration with both
-full equations. -/
+/-- For a Kan–Quillen fibration p and a commuting open-box square, choose a diagonal extending f and
+projecting to g.
+-/
 theorem exists_fill (hij : i ≤ j) (k : IntervalHom.Interior i j)
     {X Y : SSet.{u}} (p : X ⟶ Y) [Fibration p]
     (f : (HomOpenBox.subcomplex hij k : SSet.{u}) ⟶ X)

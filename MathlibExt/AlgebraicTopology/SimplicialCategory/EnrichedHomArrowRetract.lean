@@ -12,13 +12,12 @@ import MathlibExt.CategoryTheory.Enriched.HomEqualityTransport
 import Mathlib.CategoryTheory.Retract
 
 /-!
-# Hom arrows retain changing-object retracts
+# Retracts of enriched Hom arrows
 
-The full enriched arrow retract gives the object
-equations in both rows. Only those equations transport the endpoints
-of every scalar Hom map. The functor equations
-then prove both complete scalar squares and both retract identities.
-
+A retract between arrows of small simplicial categories induces a retract between their Hom
+simplicial-set arrows at any pair of source objects. The object equations of the enriched retract
+identify the endpoints, and its functor equations give the commuting Hom squares and retract
+identities.
 -/
 
 noncomputable section
@@ -37,8 +36,9 @@ private theorem identity_obj (X : Carrier.{u}) (x : X) : (𝟙 X : X ⟶ X).obj 
 private theorem identity_map (X : Carrier.{u}) (x y : X) :
     (𝟙 X : X ⟶ X).map x y = 𝟙 (x ⟶[SSet.{u}] y) := rfl
 
-/-- Given h : RetractArrow F G, the simplicial Hom arrow F.map x y is a retract of
-G.map (h.i.left.obj x) (h.i.left.obj y). -/
+/-- For enriched functors `F : A ⟶ B`, `G : C ⟶ D`, an arrow retract `h : RetractArrow F G` and
+objects `x,y` of `A`, the arrow `F.map x y` is a retract of `G.map (h.i.left.obj x)
+(h.i.left.obj y)` in simplicial sets. -/
 def originalHomArrowRetract (h : RetractArrow F G) (x y : A) :
     RetractArrow (F.map x y) (G.map (h.i.left.obj x) (h.i.left.obj y)) := by
   let S := h.i.left

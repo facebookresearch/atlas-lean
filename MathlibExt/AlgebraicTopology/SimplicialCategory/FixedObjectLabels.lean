@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjects
 import Mathlib.CategoryTheory.MorphismProperty.Basic
 
 /-!
-# Individual label and Hom readback in the fixed-object fiber
+# Labels, vertices, and Hom properties
 
-The fiber equality gives inverse maps between individual labels and
-vertices. Every fiber arrow is consequently bijective on
-Objects. Its evaluated Hom map differs from the Hom map only
-by the target equality isomorphism.
+A simplicial category in the fibre `FixedObjects O` has its object type identified with `O`. Label
+and vertex maps are inverse, and a fixed-label enriched functor preserves these labels and has a
+bijective object function. A morphism property of simplicial sets invariant under isomorphisms can
+be checked either on label-indexed Hom maps or on all carrier-object Hom maps.
 -/
 
 noncomputable section
@@ -27,36 +27,50 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 
 variable {O : Type u}
 
-/-- Read the supplied individual label of a vertex. -/
+/--
+For `C : FixedObjects O` and an object `a : C.val`, its label in `O` under the fibre identification.
+-/
 def label (C : FixedObjects O) (a : C.val) : O := (eqToHom C.property) a
 
-/-- Reading and restoring a label returns exactly the vertex. -/
+/--
+For an object `a : C.val`, the vertex with label `label C a` is `a`.
+-/
 @[simp]
 theorem vertex_label (C : FixedObjects O) (a : C.val) : vertex C (label C a) = a := by
   have h : eqToHom C.property ≫ eqToHom C.property.symm =
       𝟙 (forgetObjects.obj C.val) := by simp
   exact congrArg (fun k => k a) h
 
-/-- Reading the label of vertex C x returns x. -/
+/--
+For a label `x : O`, the label of `vertex C x` is `x`.
+-/
 @[simp]
 theorem label_vertex (C : FixedObjects O) (x : O) : label C (vertex C x) = x := by
   have h : eqToHom C.property.symm ≫ eqToHom C.property = 𝟙 O := by simp
   exact congrArg (fun k => k x) h
 
-/-- The equivalence between the object labels and the objects of the enrichment. -/
+/--
+For `C : FixedObjects O`, the equivalence from labels in `O` to objects of `C.val`, given by `vertex
+C`.
+-/
 def verticesEquiv (C : FixedObjects O) : O ≃ C.val where
   toFun := vertex C
   invFun := label C
   left_inv := label_vertex C
   right_inv := vertex_label C
 
-/-- The object function preserves its supplied label exactly. -/
+/--
+For a fixed-label enriched functor `F : C ⟶ D` and object `a : C.val`, the label of `F.val.obj a`
+equals the label of `a`.
+-/
 theorem map_label {C D : FixedObjects O} (F : C ⟶ D) (a : C.val) :
     label D (F.val.obj a) = label C a := by
   have h := congrArg (label D) (map_vertex F (label C a))
   simpa only [vertex_label, label_vertex] using h
 
-/-- Every fixed-label enriched map has a bijective carrier object function. -/
+/--
+For a fixed-label enriched functor `F : C ⟶ D`, its object function is bijective.
+-/
 theorem objects_bijective {C D : FixedObjects O} (F : C ⟶ D) :
     Function.Bijective F.val.obj := by
   constructor
@@ -68,16 +82,22 @@ theorem objects_bijective {C D : FixedObjects O} (F : C ⟶ D) :
     refine ⟨vertex C (label D b), ?_⟩
     exact (map_vertex F (label D b)).trans (vertex_label D b)
 
-/-- Any isomorphism-invariant scalar property is unchanged by the Hom endpoint transport. -/
+/--
+For a morphism property `P` of simplicial sets respecting isomorphisms, a fixed-label enriched
+functor `F`, and labels `x y`, `P` holds for `homMap F x y` if and only if it holds for the carrier
+Hom map at those vertices.
+-/
 theorem homMap_property_iff (P : MorphismProperty SSet.{u}) [P.RespectsIso]
     {C D : FixedObjects O} (F : C ⟶ D) (x y : O) :
     P (homMap F x y) ↔ P (F.val.map (vertex C x) (vertex C y)) :=
   P.cancel_right_of_respectsIso (F.val.map (vertex C x) (vertex C y))
     (eqToHom (by rw [map_vertex F x, map_vertex F y]))
 
-/-- For an isomorphism-invariant property P of simplicial-set morphisms, every label-indexed
-Hom map of F satisfies P if and only if every carrier Hom map at individual objects
-satisfies P. -/
+/--
+For a morphism property `P` of simplicial sets respecting isomorphisms and a fixed-label enriched
+functor `F`, all label-indexed Hom maps satisfy `P` if and only if all carrier-object Hom maps
+satisfy `P`.
+-/
 theorem all_homMap_property_iff (P : MorphismProperty SSet.{u}) [P.RespectsIso]
     {C D : FixedObjects O} (F : C ⟶ D) :
     (∀ x y : O, P (homMap F x y)) ↔ ∀ a b : C.val, P (F.val.map a b) := by

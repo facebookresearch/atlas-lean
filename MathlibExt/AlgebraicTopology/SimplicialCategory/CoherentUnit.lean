@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentPresentation
 
 /-!
-# The coherent realization unit
+# Simplex insertion in coherent realization
 
-Every input simplex is inserted as its enriched coherent
-simplex. The operator relation proves the simplicial naturality,
-with exactly the vertex equations; no comparison is supplied.
+For a simplicial set `K`, insertion sends each simplex to an enriched functor into `realization K`.
+The simplex-operator relation makes these insertions a simplicial map to the coherent nerve.
+Endpoint equalities transport the inserted Hom maps to any equal endpoint labels.
 -/
 
 noncomputable section
@@ -25,8 +25,9 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- Postcomposing the simplex Hom map with transport along the two endpoint equalities gives
-the Hom map at the identified endpoints. -/
+/-- For a simplex `σ` of `K`, vertices `i,j` and equations identifying their images with `x,y`,
+the inserted Hom map at the original endpoints followed by their equality transport equals
+`simplexHom K σ i j hx hy`. -/
 theorem simplexHom_reindex (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y) :
@@ -37,7 +38,8 @@ theorem simplexHom_reindex (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op 
   change simplexHom K σ i j rfl rfl ≫ 𝟙 _ = simplexHom K σ i j rfl rfl
   exact Category.comp_id _
 
-/-- All outer simplex operators commute with the enriched-simplex insertion. -/
+/-- For a simplex operator `f : n ⟶ m` and an `m`-simplex `σ` of `K`, precomposition of its
+insertion with `coherentSimplexMap f` equals insertion of `K.map f.op σ`. -/
 theorem simplexInto_operator (K : SSet.{u}) {n m : SimplexCategory} (f : n ⟶ m)
     (σ : K.obj (op m)) :
     coherentSimplexMap f ≫ simplexInto K σ = simplexInto K (K.map f.op σ) := by
@@ -64,14 +66,16 @@ theorem simplexInto_operator (K : SSet.{u}) {n m : SimplexCategory} (f : n ⟶ m
       exact _root_.Quotient.sound (Closure.symm (Closure.relation
         (Equations.operator q f σ i j rfl rfl a)))
 
-/-- The unit simplicial map into the coherent nerve of the realization. -/
+/-- For a simplicial set `K`, the simplicial map to the coherent nerve of `realization K` that
+inserts each simplex as an enriched functor. -/
 def unit (K : SSet.{u}) : K ⟶ coherentNerveFunctor.obj (realization K) where
   app n := ↾fun σ => simplexInto K σ
   naturality n m f := by
     ext σ
     exact (simplexInto_operator K f.unop σ).symm
 
-/-- The unit retains every simplex as its specified enriched coherent simplex. -/
+/-- For a simplicial set `K`, degree `n` and simplex `σ`, the degree-`n` component of the unit
+sends `σ` to `simplexInto K σ`. -/
 theorem unit_app (K : SSet.{u}) (n : SimplexCategory) (σ : K.obj (op n)) :
     (unit K).app (op n) σ = simplexInto K σ := rfl
 

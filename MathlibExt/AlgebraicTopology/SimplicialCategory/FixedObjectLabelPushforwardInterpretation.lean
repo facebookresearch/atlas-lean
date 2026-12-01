@@ -9,12 +9,13 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLabelPushforwardPresentation
 
-/-! # Interpretations of arbitrary-label pushforward
+/-!
+# Interpreting the label-pushforward presentation
 
-A source enriched functor supplies every generator map.
-Its unit and composition laws prove the presentation relations.
-The full simplicial presentation theorem constructs the
-Extension, retaining all scalar operators and generator maps.
+Let `a : A → O`, `C : FixedObjects A`, and `D : FixedObjects O`, with both label types in `Type u`.
+A fixed-label functor from `C` to the restriction of `D` evaluates each tagged generator in `D`. Its
+enriched functor laws imply the presentation relations, so it extends to the label pushforward of
+`C`; restriction of this extension along the unit recovers the functor.
 -/
 
 noncomputable section
@@ -28,8 +29,10 @@ open SimplicialQuiver
 variable {A O : Type u} (a : A → O) (C : FixedObjects A)
 variable {D : FixedObjects O}
 
-/-- Evaluate a degree-q generator using F’s Hom map at its source and target, transporting to
-its target labels using the two image equalities. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D`, evaluate a degree-`q` generator tagged by source labels
+`s,t` with `a s = x` and `a t = y` using the Hom map of `F`, transported to `hom D x y`.
+-/
 def generatorImage (F : C ⟶ LabelRestriction.object a D)
     {x y : O} (q : SimplexCategoryᵒᵖ) (g : Generator a C x y q) :
     (hom D x y).obj q := by
@@ -38,7 +41,10 @@ def generatorImage (F : C ⟶ LabelRestriction.object a D)
   cases ht
   exact (homMap F s t).app q c
 
-/-- The generator image is a simplicial map. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D` and labels `x y : O`, the simplicial map evaluating tagged
+generators in `hom D x y`.
+-/
 def imageMap (F : C ⟶ LabelRestriction.object a D) (x y : O) :
     (quiver a C).Hom x y ⟶ hom D x y where
   app q := ↾generatorImage a C F q
@@ -51,18 +57,27 @@ def imageMap (F : C ⟶ LabelRestriction.object a D) (x y : O) :
       (hom D (a s) (a t)).map f ((homMap F s t).app q c)
     exact ConcreteCategory.congr_hom (C := Type u) ((homMap F s t).naturality f) c
 
-/-- Composing the source generating inclusion with imageMap recovers homMap F s t. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D` and source labels `s t : A`, the inclusion of source Hom
+generators followed by `imageMap` is `homMap F s t`.
+-/
 theorem inclusion_imageMap (F : C ⟶ LabelRestriction.object a D) (s t : A) :
     inclusion a C s t ≫ imageMap a C F (a s) (a t) = homMap F s t := by
   ext q c
   rfl
 
-/-- The target interpretation retains every target object and generator map. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D`, the interpretation of the pushforward quiver in `D.val`,
+with object map `vertex D` and Hom maps `imageMap`.
+-/
 def interpretation (F : C ⟶ LabelRestriction.object a D) : Interpretation (quiver a C) D.val where
   obj := vertex D
   map := imageMap a C F
 
-/-- The interpretation sends the length-one image of c to (homMap F s t).app q c. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D` and a source Hom simplex `c`, evaluation of its length-one
+image path is `(homMap F s t).app q c`.
+-/
 theorem source_eval (F : C ⟶ LabelRestriction.object a D) (q : SimplexCategoryᵒᵖ)
     (s t : A) (c : (hom C s t).obj q) :
     (interpretation a C F).evalPath q ((freeSourceHom a C s t).app q c) =
@@ -72,7 +87,10 @@ theorem source_eval (F : C ⟶ LabelRestriction.object a D) (q : SimplexCategory
   have he := congrArg (fun m => m.app q c) h
   exact he.trans (congrArg (fun m => m.app q c) (inclusion_imageMap a C F s t))
 
-/-- The source functor proves every identity and composition relation. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D`, the induced interpretation evaluates equally any paths
+related by the source identity or composition relations.
+-/
 theorem interpretation_relations (F : C ⟶ LabelRestriction.object a D)
     (q : SimplexCategoryᵒᵖ) (x y : O) (p r : Path (quiver a C) q x y)
     (h : relations a C q x y p r) :
@@ -89,20 +107,27 @@ theorem interpretation_relations (F : C ⟶ LabelRestriction.object a D)
           erw [source_eval, Interpretation.evalPath_comp, source_eval, source_eval]
           exact congrArg (fun m => m.app q (f, g)) (compositionMap_homMap F s t r)
 
-/-- The relation-respecting source functor extends to the presented target. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D`, its extension to an enriched map from the label
+pushforward of `C` to `D`.
+-/
 def desc (F : C ⟶ LabelRestriction.object a D) : object a C ⟶ D :=
   Presentations.extend (quiver a C) (relations a C) D (imageMap a C F)
     (interpretation_relations a C F)
 
-/-- Composing each presented generator with the extension’s Hom map gives
-imageMap a C F x y. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D` and labels `x y : O`, the presentation generator followed
+by the extension Hom map is `imageMap a C F x y`.
+-/
 theorem generator_desc (F : C ⟶ LabelRestriction.object a D) (x y : O) :
     Presentations.generator (quiver a C) (relations a C) x y ≫
       homMap (desc a C F) x y = imageMap a C F x y :=
   Presentations.generator_extend _ _ _ _ _ x y
 
-/-- Extending the source functor and restricting it back recovers every Hom
-and object. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D`, the pushforward unit followed by restriction of its
+extension equals `F`.
+-/
 theorem unit_desc (F : C ⟶ LabelRestriction.object a D) :
     unit a C ≫ LabelRestriction.map a (desc a C F) = F := by
   apply homMaps_ext

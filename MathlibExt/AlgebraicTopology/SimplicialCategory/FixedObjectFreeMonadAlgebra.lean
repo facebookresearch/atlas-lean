@@ -11,13 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectFreeAdjunction
 import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
-# Fixed-object free-path algebras are simplicial enrichments
+# Simplicial enrichment from a free-path monad algebra
 
-The monad comes from the canonical free/Hom adjunction. Its unit
-retains the generators and its multiplication evaluates
-nested paths. The two algebra equations derive the enriched identity,
-binary composition and associativity on the unchanged Hom family.
-
+For `O : Type u`, the free-category/Hom-family adjunction induces a monad on `O × O`-indexed
+simplicial sets. In an algebra for this monad, the unit law evaluates generators identically and the
+associativity law identifies evaluation of concatenated paths with binary composition. Empty and
+two-edge paths define a simplicial enrichment on `O`.
 -/
 
 noncomputable section
@@ -30,17 +29,24 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.FixedObjectFree
 
 variable {O : Type u}
 
-/-- The free-path monad, induced by the canonical free/Hom adjunction. -/
+/--
+The monad on Hom families induced by the free simplicial-category/Hom-family adjunction.
+-/
 def pathMonad (O : Type u) : Monad (Families O) := (adjunction.{u} (O := O)).toMonad
 
-/-- The two-edge free-path map obtained by concatenating the generating inclusions at x, y
-and z. -/
+/--
+For a simplicial quiver `Q` and labels `x y z : O`, the map forming a two-edge free path by
+concatenating the generating inclusions.
+-/
 def pairWord (Q : SimplicialQuiver.Data O) (x y z : O) :
     Q.Hom x y ⊗ Q.Hom y z ⟶ SimplicialQuiver.freeHom Q x z :=
   (SimplicialQuiver.generator Q x y ⊗ₘ SimplicialQuiver.generator Q y z) ≫
     SimplicialQuiver.freeComp Q x y z
 
-/-- Evaluating the full two-letter word is the target composition. -/
+/--
+For `C : FixedObjects O` and labels `x y z : O`, evaluation of a two-edge free path is the enriched
+composition map of `C`.
+-/
 theorem pairWord_evaluate (C : FixedObjects O) (x y z : O) :
     pairWord (quiver ((underlyingFunctor.{u} (O := O)).obj C)) x y z ≫
       homMap (evaluate C) x z = compositionMap C x y z := by
@@ -50,12 +56,9 @@ theorem pairWord_evaluate (C : FixedObjects O) (x y z : O) :
   erw [generator_evaluate, generator_evaluate]
   exact Category.id_comp (compositionMap C x y z)
 
-/-- Two-edge free words are natural under componentwise simplicial-quiver maps `f`:
-
-```lean
-pairWord Q x y z ≫ homMap (FreeQuiver.map f) x z =
-  (f x y ⊗ₘ f y z) ≫ pairWord R x y z
-```
+/--
+For componentwise quiver maps `f : Q.Hom x y ⟶ R.Hom x y`, the induced free functor sends a two-edge
+path to the two-edge path formed from the images of its edges.
 -/
 theorem pairWord_map {Q R : SimplicialQuiver.Data O}
     (f : ∀ x y : O, Q.Hom x y ⟶ R.Hom x y) (x y z : O) :
@@ -66,24 +69,39 @@ theorem pairWord_map {Q R : SimplicialQuiver.Data O}
 
 variable (A : (pathMonad O).Algebra)
 
-/-- The algebra action on the concrete finite-path Hom. -/
+/--
+For a `pathMonad O` algebra `A` and labels `x y : O`, its action map from the free-path Hom object
+to `A.A (x, y)`.
+-/
 def action (x y : O) : SimplicialQuiver.freeHom (quiver A.A) x y ⟶ A.A (x, y) :=
   A.a (x, y)
 
-/-- A path-monad algebra action restricts to the identity on each generating Hom object. -/
+/--
+For a path-monad algebra `A`, its action restricts to the identity on each generating Hom object
+`A.A (x, y)`.
+-/
 theorem generator_action (x y : O) :
     SimplicialQuiver.generator (quiver A.A) x y ≫ action A x y = 𝟙 (A.A (x, y)) :=
   congrArg (fun f => f (x, y)) A.unit
 
-/-- The empty path supplies the enriched identity. -/
+/--
+For a path-monad algebra `A` and label `x : O`, the enriched identity obtained by evaluating the
+empty path at `x`.
+-/
 def algebraIdentity (x : O) : 𝟙_ SSet.{u} ⟶ A.A (x, x) :=
   SimplicialQuiver.freeId (quiver A.A) x ≫ action A x x
 
-/-- The two-letter path supplies binary enriched composition. -/
+/--
+For a path-monad algebra `A` and labels `x y z : O`, the enriched composition obtained by evaluating
+a two-edge path.
+-/
 def algebraComposition (x y z : O) : A.A (x, y) ⊗ A.A (y, z) ⟶ A.A (x, z) :=
   pairWord (quiver A.A) x y z ≫ action A x z
 
-/-- The algebra associativity equation evaluates arbitrary path concatenations. -/
+/--
+For a path-monad algebra `A` and labels `x y z : O`, evaluating concatenation equals composing the
+evaluations of the two paths.
+-/
 theorem action_composition (x y z : O) :
     SimplicialQuiver.freeComp (quiver A.A) x y z ≫ action A x z =
       (action A x y ⊗ₘ action A y z) ≫ algebraComposition A x y z := by
@@ -98,7 +116,10 @@ theorem action_composition (x y z : O) :
   erw [← Category.assoc, pairWord_map, Category.assoc] at h'
   exact h'
 
-/-- Path concatenation is preserved in every scalar degree. -/
+/--
+For a path-monad algebra `A`, paths `p : x ⟶ y` and `q : y ⟶ z` in any simplex degree, the action on
+their concatenation equals the induced composition of their action images.
+-/
 theorem action_comp_apply (n : SimplexCategoryᵒᵖ) {x y z : O}
     (p : SimplicialQuiver.Path (quiver A.A) n x y)
     (q : SimplicialQuiver.Path (quiver A.A) n y z) :
@@ -107,13 +128,18 @@ theorem action_comp_apply (n : SimplexCategoryᵒᵖ) {x y z : O}
       (algebraComposition A x y z).app n ((action A x y).app n p, (action A y z).app n q) :=
   congrArg (fun f => f.app n (p, q)) (action_composition A x y z)
 
-/-- Every generating scalar arrow is retained by the algebra action. -/
+/--
+For a path-monad algebra `A` and a generator simplex `f`, the action on the length-one generator
+path is `f`.
+-/
 theorem action_generator_apply (n : SimplexCategoryᵒᵖ) {x y : O} (f : (A.A (x, y)).obj n) :
     (action A x y).app n ((SimplicialQuiver.generator (quiver A.A) x y).app n f) = f :=
   congrArg (fun k => k.app n f) (generator_action A x y)
 
-/-- The enrichment on O with Hom A.A (x, y), identity given by the action on an empty path,
-and composition given by the action on a two-edge path. -/
+/--
+For a path-monad algebra `A`, the simplicial enrichment on `O` with Hom objects `A.A (x, y)`,
+empty-path identities, and two-edge-path composition.
+-/
 @[instance_reducible]
 def algebraEnrichment : EnrichedCategory SSet.{u} O where
   Hom x y := A.A (x, y)
@@ -169,13 +195,18 @@ def algebraEnrichment : EnrichedCategory SSet.{u} O where
       (@Quiver.Path.comp_assoc O (SimplicialQuiver.quiverAt (quiver A.A) n) w x y z p q
         r)).trans hr')
 
-/-- Bundle the constructed enrichment without changing its object or Hom family. -/
+/--
+For a path-monad algebra `A`, bundle its induced enrichment as a labelled simplicial category in
+`FixedObjects O`.
+-/
 def ofAlgebra : FixedObjects O := by
   letI := algebraEnrichment A
   exact of O
 
-/-- Every algebra action is the full enriched path-evaluation map into the
-constructed enrichment. -/
+/--
+For a path-monad algebra `A`, its action as an enriched functor from the free category on `A.A` to
+the induced labelled category `ofAlgebra A`.
+-/
 def actionMap : FreeQuiver.object (quiver A.A) ⟶ ofAlgebra A :=
   ofHomMaps (fun x y => action A x y)
     (fun _x => rfl) (action_composition A)

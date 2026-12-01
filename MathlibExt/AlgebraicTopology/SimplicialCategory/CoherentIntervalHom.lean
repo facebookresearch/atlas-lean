@@ -11,21 +11,17 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomObjects
 import Mathlib.CategoryTheory.Pi.Basic
 
 /-!
-# Interval-subset coherent Hom coordinates
+# Interior-subset coordinates of interval path nerves
 
-For vertices `i ≤ j` in an arbitrary linear order, restriction to the strict
-interior and reinsertion of the endpoints identify coherent paths from `i`
-to `j` with subsets of `{k // i < k ∧ k < j}`. These inverse functors induce
-an isomorphism of nerves, retaining the endpoints and the scalar simplex
-data.
+For endpoints i ≤ j in a linear order, intersecting a path with the strict interior and
+reinserting the endpoints are inverse functors between the path poset and the subset poset of {k
+| i < k < j}. They induce an isomorphism of nerves, including coincident endpoints.
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures* (2018 version), Example II.1.4,
-  https://emilyriehl.github.io/files/coherent-structures.pdf.
-  This label uses the author PDF's Part II numbering; the revised 2023 text uses different
-  numbering. The example gives the finite-ordinal interval-subset model; the extension to
-  arbitrary linear orders is a generalization in this module.
+Emily Riehl, *Homotopy coherent structures*, arXiv:1801.07404v1 (2018), Example II.1.4,
+https://arxiv.org/pdf/1801.07404v1. The example gives finite-ordinal path subsets; the
+construction here applies to arbitrary linear orders.
 -/
 
 noncomputable section
@@ -36,7 +32,7 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.IntervalHom
 variable {J : Type u} [LinearOrder J] (i j : J)
 
-/-- The strict interior of the supplied coherent interval. -/
+/-- The strict interior vertices k satisfying i < k < j. -/
 abbrev Interior := {k : J // i < k ∧ k < j}
 
 private instance (a b : SimplicialThickening.Path i j) : Subsingleton (a ⟶ b) where
@@ -44,14 +40,15 @@ private instance (a b : SimplicialThickening.Path i j) : Subsingleton (a ⟶ b) 
     apply InducedCategory.Hom.ext
     exact Subsingleton.elim _ _
 
-/-- Restrict an endpoint-containing path to its strict interior coordinates. -/
+/-- Intersect each endpoint-containing path with the strict interior, preserving path inclusions.
+-/
 def restrictPath : SimplicialThickening.Path i j ⥤ Set (Interior i j) where
   obj p := {k | k.val ∈ p.I}
   map f := homOfLE (fun _ hk => f.hom.down.down hk)
 
 variable {i j}
 
-/-- Reinsert exactly the two endpoints into the supplied strict interior subset. -/
+/-- For i ≤ j, adjoin the endpoints i and j to an interior subset. -/
 def reinsert (hij : i ≤ j) (S : Set (Interior i j)) : SimplicialThickening.Path i j where
   I := {i} ∪ {j} ∪ (Subtype.val '' S)
   left := by simp
@@ -69,7 +66,7 @@ def reinsert (hij : i ≤ j) (S : Set (Interior i j)) : SimplicialThickening.Pat
     · obtain ⟨l, _, rfl⟩ := h
       exact l.property.2.le
 
-/-- The same endpoint reinsertion is a functor on the strict interior subset poset. -/
+/-- For i ≤ j, endpoint reinsertion as a functor on the interior subset poset. -/
 def reinsertFunctor (hij : i ≤ j) : Set (Interior i j) ⥤ SimplicialThickening.Path i j where
   obj := reinsert hij
   map f := ⟨homOfLE (by
@@ -79,7 +76,7 @@ def reinsertFunctor (hij : i ≤ j) : Set (Interior i j) ⥤ SimplicialThickenin
     · obtain ⟨l, hl, rfl⟩ := h
       exact Or.inr ⟨l, f.down.down hl, rfl⟩)⟩
 
-/-- Restriction after endpoint reinsertion returns every strict interior subset. -/
+/-- For i ≤ j, restricting a reinserted interior subset returns that subset. -/
 theorem restrict_reinsert (hij : i ≤ j) (S : Set (Interior i j)) :
     (restrictPath i j).obj (reinsert hij S) = S := by
   ext k
@@ -94,8 +91,7 @@ theorem restrict_reinsert (hij : i ≤ j) (S : Set (Interior i j)) :
   · intro hk
     exact Or.inr ⟨k, hk, rfl⟩
 
-/-- Reinserted restriction is the coherent path, including both individual
-endpoints. -/
+/-- For i ≤ j, reinserting the endpoints after restriction returns the original path. -/
 theorem reinsert_restrict (hij : i ≤ j) (p : SimplicialThickening.Path i j) :
     reinsert hij ((restrictPath i j).obj p) = p := by
   apply SimplicialThickening.Path.ext
@@ -114,24 +110,21 @@ theorem reinsert_restrict (hij : i ≤ j) (p : SimplicialThickening.Path i j) :
     exact Or.inr ⟨⟨k, lt_of_le_of_ne (p.left_le k hk) (Ne.symm hki),
       lt_of_le_of_ne (p.le_right k hk) hkj⟩, hk, rfl⟩
 
-/-- The restriction and reinsertion functors are inverses on the path
-category. -/
+/-- For i ≤ j, restriction followed by reinsertion is the identity functor on paths. -/
 theorem restrict_reinsert_functor (hij : i ≤ j) :
     restrictPath i j ⋙ reinsertFunctor hij = 𝟭 (SimplicialThickening.Path i j) := by
   refine CategoryTheory.Functor.ext (fun p => reinsert_restrict hij p) ?_
   intro p q f
   exact Subsingleton.elim _ _
 
-/-- The same functors are inverses on the strict interior subset category. -/
+/-- For i ≤ j, reinsertion followed by restriction is the identity functor on interior subsets. -/
 theorem reinsert_restrict_functor (hij : i ≤ j) :
     reinsertFunctor hij ⋙ restrictPath i j = 𝟭 (Set (Interior i j)) := by
   refine CategoryTheory.Functor.ext (fun S => restrict_reinsert hij S) ?_
   intro p q f
   exact Subsingleton.elim _ _
 
-/-- If `i ≤ j` in a linear order, restriction to the strict interior and endpoint reinsertion induce
-an isomorphism between the coherent path nerve and the nerve of subsets of `{k // i < k ∧ k < j}`.
--/
+/-- For i ≤ j, the interval path nerve is isomorphic to the nerve of its interior subset poset. -/
 def intervalNerveIso (hij : i ≤ j) :
     nerve (SimplicialThickening.Path i j) ≅ nerve (Set (Interior i j)) where
   hom := nerveMap (restrictPath i j)

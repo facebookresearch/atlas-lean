@@ -11,12 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.StrictCategory
 import MathlibExt.AlgebraicTopology.SimplicialCategory.EnrichedHomEqualityTransport
 
 /-!
-# Hom isomorphisms of strict enriched isomorphisms
+# Hom isomorphisms of enriched isomorphisms
 
-Both enriched inverse maps retain every Hom simplex.
-The strict object round trips give precisely the required endpoint
-equality transports. The two enriched inverse equations prove
-the same Hom isomorphism through those maps.
+For an isomorphism `e : C ≅ D` of small simplicial categories, its forward and inverse enriched maps
+induce an isomorphism from the Hom at `x,y` to the Hom at their forward images. The inverse uses the
+Hom map of `e.inv` followed by the endpoint transports from its object round-trip equations.
 -/
 
 noncomputable section
@@ -25,16 +24,17 @@ open CategoryTheory
 
 namespace CategoryTheory.SimplicialEnrichment
 
-/-- Equality of enriched functors gives the same Hom map with its
-target endpoint transports. -/
+/-- For equal enriched functors `F = G` and objects `x,y`, the Hom map of `F` followed by
+transport along their induced image-object equalities equals the Hom map of `G`. -/
 theorem functorHom_congr {C D : Carrier.{u}} {F G : C ⟶ D} (h : F = G) (x y : C) :
     F.map x y ≫ eqToHom (congrArg₂ (fun a b : D => a ⟶[SSet.{u}] b)
       (congrArg (fun f : C ⟶ D => f.obj x) h) (congrArg (fun f : C ⟶ D => f.obj y) h)) =
       G.map x y :=
   EnrichedFunctor.homMap_transport_of_eq h x y
 
-/-- Changing the two source endpoint labels retains precisely the same
-enriched Hom map. -/
+/-- For an enriched functor `F : C ⟶ D` and object equalities `hx : x = x′`, `hy : y = y′`, source
+Hom transport followed by `F.map x′ y′` equals `F.map x y` followed by the Hom transport along
+the image equalities. -/
 theorem functorHom_source_congr {C D : Carrier.{u}} (F : C ⟶ D)
     {x x' y y' : C} (hx : x = x') (hy : y = y') :
     eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) hx hy) ≫ F.map x' y' =
@@ -42,21 +42,21 @@ theorem functorHom_source_congr {C D : Carrier.{u}} (F : C ⟶ D)
         (congrArg F.obj hx) (congrArg F.obj hy)) :=
   (EnrichedHomEqualityTransport.functor_map F hx hy).symm
 
-/-- The enriched forward-inverse object round trip retains the individual
-source object. -/
+/-- For an isomorphism `e : C ≅ D` of simplicial categories and object `x` of `C`, `e.inv.obj
+(e.hom.obj x) = x`. -/
 theorem strictIso_hom_inv_obj {C D : Carrier.{u}} (e : C ≅ D) (x : C) :
     e.inv.obj (e.hom.obj x) = x :=
   congrArg (fun f : C ⟶ C => f.obj x) e.hom_inv_id
 
-/-- The enriched inverse-forward object round trip retains the individual
-target object. -/
+/-- For an isomorphism `e : C ≅ D` of simplicial categories and object `x` of `D`, `e.hom.obj
+(e.inv.obj x) = x`. -/
 theorem strictIso_inv_hom_obj {C D : Carrier.{u}} (e : C ≅ D) (x : D) :
     e.hom.obj (e.inv.obj x) = x :=
   congrArg (fun f : D ⟶ D => f.obj x) e.inv_hom_id
 
-/-- The complete Hom isomorphism uses the enriched forward map and inverse
-map with their strict
-endpoint transports. -/
+/-- For an isomorphism `e : C ≅ D` and objects `x,y` of `C`, the Hom isomorphism with forward map
+`e.hom.map x y` and inverse given by the Hom map of `e.inv` followed by endpoint transport
+along its object round trips. -/
 def isoHomIso {C D : Carrier.{u}} (e : C ≅ D) (x y : C) :
     (x ⟶[SSet.{u}] y) ≅ (e.hom.obj x ⟶[SSet.{u}] e.hom.obj y) where
   hom := e.hom.map x y
@@ -81,8 +81,8 @@ def isoHomIso {C D : Carrier.{u}} (e : C ≅ D) (x y : C) :
       ((congrArg (fun f => e.inv.map (e.hom.obj x) (e.hom.obj y) ≫ f) ht).trans
         ((Category.assoc _ _ _).symm.trans h))
 
-/-- An alias for `isoHomIso e x y`, the simplicial Hom isomorphism induced by the isomorphism `e` of
-enriched categories. -/
+/-- For an isomorphism `e : C ≅ D` and objects `x,y`, the abbreviation for `isoHomIso e x y`, the
+induced simplicial-set Hom isomorphism. -/
 abbrev strictIsoHom {C D : Carrier.{u}} (e : C ≅ D) (x y : C) :
     (x ⟶[SSet.{u}] y) ≅ (e.hom.obj x ⟶[SSet.{u}] e.hom.obj y) :=
   isoHomIso e x y

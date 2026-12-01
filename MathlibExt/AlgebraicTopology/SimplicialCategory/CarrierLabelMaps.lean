@@ -9,12 +9,12 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLabelPushforwardAdjunction
 
-/-! # Changing-object enriched maps with prescribed label functions
+/-!
+# Enriched functors with a prescribed object function
 
-The canonical reindexed target and its identity Hom projection retain
-all Hom maps. Its fixed-source maps are determined by their
-projected functors. An object-function equation transports
-the canonical fixed part, giving a map with that boundary.
+For simplicial categories `C` and `D` and a function `a : C → D`, enriched functors with object
+function `a` correspond to fixed-label maps from `C` to the enrichment of `D` reindexed along `a`.
+The reindexing projection is injective on these maps and recovers the enriched functor.
 -/
 
 noncomputable section
@@ -29,7 +29,9 @@ private theorem map_heq_of_eq {C D : Carrier.{u}} {F G : C ⟶ D}
   cases h
   rfl
 
-/-- The projected map has exactly its prescribed object function. -/
+/--
+For `F : source C ⟶ object D a` and `x : C`, the projected enriched functor sends `x` to `a x`.
+-/
 theorem projected_obj {C D : Carrier.{u}} (a : C → D)
     (F : source C ⟶ object D a) (x : C) :
     (F.val ≫ toTarget D a).obj x = a x := by
@@ -38,8 +40,10 @@ theorem projected_obj {C D : Carrier.{u}} (a : C → D)
   change F.val.obj x = x at h
   rw [h]
 
-/-- Fixed-source maps into a reindexed target are determined by their same projected
-functors. -/
+/--
+For a labelled simplicial category `C : FixedObjects A` and `a : A → D`, projection to `D` is
+injective on maps `C ⟶ object D a`.
+-/
 theorem projection_injective {A : Type u} {C : FixedObjects A} {D : Carrier.{u}} (a : A → D) :
     Function.Injective (fun F : C ⟶ object D a => F.val ≫ toTarget D a) := by
   intro F G h
@@ -64,19 +68,27 @@ theorem projection_injective {A : Type u} {C : FixedObjects A} {D : Carrier.{u}}
   have hm : fmap x y ≫ 𝟙 _ = gmap x y ≫ 𝟙 _ := eq_of_heq hh
   simpa only [eqToHom_refl, Category.comp_id] using hm
 
-/-- An equality of the prescribed object functions retains the complete projection. -/
+/--
+If object functions `a` and `b` are equal, transport between the reindexed targets followed by
+projection along `b` equals projection along `a`.
+-/
 theorem projection_transport {C D : Carrier.{u}} {a b : C → D} (h : a = b) :
     (eqToHom (congrArg (object D) h)).val ≫ toTarget D b = toTarget D a := by
   cases h
   change (𝟙 (object D a).val) ≫ toTarget D a = toTarget D a
   exact Category.id_comp _
 
-/-- The functor obtained by transporting its objects along the specified equality. -/
+/--
+Given an enriched functor `F : C ⟶ D` and an equality `F.obj = a`, construct its fixed-label map
+from `source C` to `object D a`.
+-/
 def ofObjectEquation {C D : Carrier.{u}} (a : C → D) (F : C ⟶ D) (h : F.obj = a) :
     source C ⟶ object D a :=
   fixedPart F ≫ eqToHom (congrArg (object D) h)
 
-/-- The transported fixed part retains the same enriched functor. -/
+/--
+Given `F.obj = a`, projecting `ofObjectEquation a F h` to `D` gives `F`.
+-/
 theorem ofObjectEquation_fac {C D : Carrier.{u}} (a : C → D) (F : C ⟶ D) (h : F.obj = a) :
     (ofObjectEquation a F h).val ≫ toTarget D a = F := by
   change ((fixedPart F).val ≫ (eqToHom (congrArg (object D) h)).val) ≫ toTarget D a = F
@@ -84,8 +96,10 @@ theorem ofObjectEquation_fac {C D : Carrier.{u}} (a : C → D) (F : C ⟶ D) (h 
     ((congrArg (fun k => (fixedPart F).val ≫ k) (projection_transport h)).trans
       (factorization F))
 
-/-- Every fixed-source lift retaining that functor is the same transported
-fixed part. -/
+/--
+Given `F.obj = a`, any fixed-label map `G` whose projection to `D` is `F` equals `ofObjectEquation a
+F h`.
+-/
 theorem ofObjectEquation_unique {C D : Carrier.{u}} (a : C → D) (F : C ⟶ D)
     (h : F.obj = a) (G : source C ⟶ object D a)
     (hG : G.val ≫ toTarget D a = F) : G = ofObjectEquation a F h :=

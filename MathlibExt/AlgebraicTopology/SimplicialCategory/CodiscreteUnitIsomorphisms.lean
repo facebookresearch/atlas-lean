@@ -11,13 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectCodiscreteTerm
 import MathlibExt.AlgebraicTopology.SimplicialCategory.SimplicialUnitScalarFunctorNaturality
 
 /-!
-# Unit-category isomorphisms of the same codiscrete terminal
+# Isomorphisms in the codiscrete underlying category
 
-Every Hom of the fixed-label unit target is the same
-scalar unit. Its identity unit coefficients give both complete
-underlying inverse maps between any object pair. Both inverse
-identities are unit-shaped map identities. Every scalar
-readback remains the same unit simplex.
+For the codiscrete simplicial enrichment on any object type `O`, every pair of objects is isomorphic
+in its underlying ordinary category. The forward and inverse morphisms evaluate to the unique
+simplex of the tensor-unit Hom object in every degree.
 -/
 
 noncomputable section
@@ -27,8 +25,8 @@ open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory
 namespace CategoryTheory.SimplicialEnrichment.FixedObjects.CodiscreteTerminal
 variable (O : Type u)
 
-/-- The same unit coefficients give a unit-category isomorphism between any
-object pair. -/
+/-- For an object type `O` and objects `a,b` of its codiscrete enrichment, the isomorphism between
+`a,b` in the underlying ordinary category defined by the unique unit-valued morphisms. -/
 def unitIso (a b : (object O).val) :
     ForgetEnrichment.of SSet.{u} a ≅ ForgetEnrichment.of SSet.{u} b where
   hom := ForgetEnrichment.homOf SSet.{u} (𝟙 (𝟙_ SSet.{u}))
@@ -40,13 +38,13 @@ def unitIso (a b : (object O).val) :
     change (_ : 𝟙_ SSet.{u} ⟶ 𝟙_ SSet.{u}) = _
     exact (isTerminalTensorUnit : IsTerminal (𝟙_ SSet.{u})).hom_ext _ _
 
-/-- The forward unit coefficient retains its same unit simplex at every
-scalar degree. -/
+/-- For objects `a,b` of the codiscrete enrichment on `O` and degree `q`, the forward underlying
+isomorphism evaluates under `unitScalarFunctor` to the unique simplex `PUnit.unit`. -/
 theorem unitIso_hom_scalar (a b : (object O).val) (q : SimplexCategoryᵒᵖ) :
     (SSet.unitScalarFunctor (object O).val q).map (unitIso O a b).hom = PUnit.unit := rfl
 
-/-- The inverse unit coefficient retains its same unit simplex at every
-scalar degree. -/
+/-- For objects `a,b` of the codiscrete enrichment on `O` and degree `q`, the inverse underlying
+isomorphism evaluates under `unitScalarFunctor` to the unique simplex `PUnit.unit`. -/
 theorem unitIso_inv_scalar (a b : (object O).val) (q : SimplexCategoryᵒᵖ) :
     (SSet.unitScalarFunctor (object O).val q).map (unitIso O a b).inv = PUnit.unit := rfl
 

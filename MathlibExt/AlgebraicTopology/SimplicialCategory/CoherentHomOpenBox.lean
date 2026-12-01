@@ -10,20 +10,17 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomBoxWords
 
 /-!
-# Open-box inclusions in coherent Hom objects
+# Anodyne path open boxes
 
-The coherent Hom open box is the union of the positive faces and the
-negative faces other than the distinguished negative face. Its inclusion
-in the interval-subset Hom nerve is anodyne, so maps from the box to
-a Kan complex extend to the Hom nerve.
+For i ≤ j in a linear order and an interior vertex k, the path open-box inclusion is anodyne.
+Consequently every map from that box to a Kan complex extends to the entire path nerve with its
+restriction fixed.
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures* (2018 version), proof of Theorem II.2.7,
-  https://emilyriehl.github.io/files/coherent-structures.pdf.
-  This label uses the author PDF's Part II numbering; the revised 2023 text uses different
-  numbering. The proof identifies a cubical horn and uses Kan lifting. It does not explicitly
-  enumerate the positive and negative coordinate faces used here.
+Emily Riehl, *Homotopy coherent structures*, arXiv:1801.07404v1 (2018), proof of Theorem II.2.7,
+https://arxiv.org/pdf/1801.07404v1. The argument uses cubical-horn lifting; the positive and
+negative path-face decomposition is made explicit in these modules.
 -/
 
 noncomputable section
@@ -36,15 +33,16 @@ open MappingCube CubeBoxes CubeBoundary
 
 variable {J : Type u} [LinearOrder J] {i j : J}
 
-/-- The coherent Hom open-box inclusion is an anodyne extension. -/
+/-- For i ≤ j and an interior vertex k, the distinguished path-open-box inclusion is anodyne. -/
 theorem subcomplex_anodyne (hij : i ≤ j) (k : IntervalHom.Interior i j) :
     SSet.anodyneExtensions (subcomplex hij k).ι := by
   rw [subcomplex_eq_hornPaths hij k]
   exact MathlibExt.CategoricalSource.anodyneExtensions_hornPaths_ι k.property.1 k.property.2
 
 open SSet.modelCategoryQuillen in
-/-- A map from the coherent Hom box into a Kan target extends on the
-Hom nerve. -/
+/-- For i ≤ j, every distinguished path-open-box map to a Kan complex extends to the interval path
+nerve.
+-/
 theorem exists_fill (hij : i ≤ j) (k : IntervalHom.Interior i j) {Y : SSet.{u}} [SSet.KanComplex Y]
     (f : (subcomplex hij k : SSet) ⟶ Y) :
     ∃ g : nerve (SimplicialThickening.Path i j) ⟶ Y, (subcomplex hij k).ι ≫ g = f := by

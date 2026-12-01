@@ -10,11 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentSimplex
 
 /-!
-# Individual vertices of the coherent nerve
+# Vertices of the coherent nerve
 
-The zero-simplex is the terminal coherent simplex. Its enriched functors
-are identified with individual objects, without a component
-quotient. The comparison is natural for the enriched maps.
+The zero-dimensional coherent simplex has one object and terminal Hom simplicial sets. Enriched
+functors from it to a simplicial category `C` correspond bijectively to objects of `C`, by
+evaluation at its unique vertex and constant enriched functors. This correspondence is natural for
+enriched functors.
 -/
 
 noncomputable section
@@ -27,7 +28,7 @@ namespace CategoryTheory.SimplicialEnrichment
 /-- The unique vertex of the zero-dimensional coherent simplex. -/
 def zeroPoint : coherentSimplex.{u} ⦋0⦌ := .mk (.up 0)
 
-/-- Every individual object of the zero coherent simplex is its unique vertex. -/
+/-- Every vertex `i` of the zero-dimensional coherent simplex equals `zeroPoint`. -/
 theorem zeroPoint_unique (i : coherentSimplex.{u} ⦋0⦌) : i = zeroPoint := by
   cases i
   congr 1
@@ -49,35 +50,34 @@ private instance zeroPath_hom_subsingleton (i j : coherentSimplex.{u} ⦋0⦌)
     apply InducedCategory.Hom.ext
     exact Subsingleton.elim _ _
 
-/-- The canonical map to the simplicial tensor unit. -/
-def toUnit (X : SSet.{u}) : X ⟶ 𝟙_ SSet.{u} :=
-  (CartesianMonoidalCategory.isTerminalTensorUnit :
-    CategoryTheory.Limits.IsTerminal (𝟙_ SSet.{u})).from X
-
-/-- The constant coherent simplex at one supplied object. -/
+/-- For a simplicial category `C`, simplex degree `n` and object `c`, the constant enriched
+functor from the coherent simplex of degree `n` to `C` with value `c`. -/
 def constantSimplex (C : Carrier.{u}) (n : SimplexCategory) (c : C) : CoherentSimplexIn C n where
   obj _ := c
-  map i j := toUnit (i ⟶[SSet.{u}] j) ≫ eId SSet.{u} c
+  map i j := CartesianMonoidalCategory.toUnit (i ⟶[SSet.{u}] j) ≫ eId SSet.{u} c
   map_id i := by ext q a; rfl
   map_comp i j k := by
     ext q a
     exact congr($(e_id_comp SSet.{u} c c).app q ((eId SSet.{u} c).app q PUnit.unit)).symm
 
-/-- Read the object represented by one coherent-nerve vertex. -/
+/-- For a simplicial category `C` and coherent-nerve zero simplex `σ`, the object obtained by
+evaluating `σ` at the unique coherent vertex. -/
 def vertexOf (C : Carrier.{u}) (σ : CoherentSimplexIn C ⦋0⦌) : C := σ.obj zeroPoint
 
-/-- Every zero coherent simplex is exactly the constant simplex at its individual
-object. -/
+/-- For a simplicial category `C` and coherent-nerve zero simplex `σ`, the constant enriched
+simplex at `vertexOf C σ` equals `σ`. -/
 theorem constant_vertexOf (C : Carrier.{u}) (σ : CoherentSimplexIn C ⦋0⦌) :
     constantSimplex C ⦋0⦌ (vertexOf C σ) = σ := by
   apply (SimplicialNerve.vertexEquiv (ForgetEnrichment SSet.{u} C)).injective
   rfl
 
-/-- The coherent-nerve vertex equivalence retains individual objects. -/
+/-- For a simplicial category `C`, the bijection between zero simplices of its coherent nerve and
+objects of `C`. -/
 abbrev verticesEquiv (C : Carrier.{u}) : CoherentSimplexIn C ⦋0⦌ ≃ C :=
   SimplicialNerve.vertexEquiv (ForgetEnrichment SSet.{u} C)
 
-/-- Object readback is natural for every enriched functor. -/
+/-- For an enriched functor `F : C ⟶ D` and a coherent-nerve zero simplex `σ`, the object
+associated to its image under the coherent nerve equals `F.obj (verticesEquiv C σ)`. -/
 theorem verticesEquiv_map (C D : Carrier.{u}) (F : C ⟶ D) (σ : CoherentSimplexIn C ⦋0⦌) :
     verticesEquiv D ((coherentNerveFunctor.map F).app (op ⦋0⦌) σ) =
       F.obj (verticesEquiv C σ) := rfl

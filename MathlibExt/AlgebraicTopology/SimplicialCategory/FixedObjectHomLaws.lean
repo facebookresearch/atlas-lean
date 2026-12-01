@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLabels
 import MathlibExt.CategoryTheory.Enriched.HomEqualityTransport
 
 /-!
-# Identity and composition on fixed-label Hom maps
+# Identities and composition under Hom transport
 
-The fixed-object Hom evaluation retains the enriched identities
-and composition. These equations follow from the enriched map
-and its exact endpoint equalities, and assemble Hom diagrams without a
-supplied colimit or model-law certificate.
+In a simplicial category labelled by `O`, evaluate identities and composition at labelled vertices.
+Transport along equalities of objects preserves these operations, and a fixed-label enriched functor
+preserves them under its Hom maps. These identities express the enriched functor laws at each label
+and label triple.
 -/
 
 noncomputable section
@@ -27,22 +27,33 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 
 variable {O : Type u}
 
-/-- The identity at the individually supplied fixed object label. -/
+/--
+For a labelled simplicial category `C` and label `x : O`, its enriched identity map at `vertex C x`.
+-/
 abbrev identityMap (C : FixedObjects O) (x : O) : 𝟙_ SSet.{u} ⟶ hom C x x :=
   eId SSet.{u} (vertex C x)
 
-/-- The enriched composition at three individually supplied labels. -/
+/--
+For a labelled simplicial category `C` and labels `x y z : O`, its enriched composition map at those
+vertices.
+-/
 abbrev compositionMap (C : FixedObjects O) (x y z : O) :
     hom C x y ⊗ hom C y z ⟶ hom C x z :=
   eComp SSet.{u} (vertex C x) (vertex C y) (vertex C z)
 
-/-- Equality of vertices transports the enriched identity. -/
+/--
+Given an equality `a = b` of objects of a simplicial category, transporting its enriched identity
+along the induced Hom-object equality gives the identity at `b`.
+-/
 theorem identity_eqToHom (C : Carrier.{u}) {a b : C} (h : a = b) :
     eId SSet.{u} a ≫ eqToHom (by rw [h] : (a ⟶[SSet.{u}] a) = (b ⟶[SSet.{u}] b)) =
       eId SSet.{u} b :=
   EnrichedHomEqualityTransport.identity h
 
-/-- Equality of three vertices transports the enriched composition. -/
+/--
+Given equalities `a = a′`, `b = b′`, and `c = c′`, transporting enriched composition on its target
+Hom object equals transporting both input Hom objects and then composing at the new objects.
+-/
 theorem composition_eqToHom (C : Carrier.{u}) {a b c a' b' c' : C}
     (ha : a = a') (hb : b = b') (hc : c = c') :
     eComp SSet.{u} a b c ≫ eqToHom (by rw [ha, hc] :
@@ -52,7 +63,10 @@ theorem composition_eqToHom (C : Carrier.{u}) {a b c a' b' c' : C}
             eComp SSet.{u} a' b' c' :=
   EnrichedHomEqualityTransport.composition ha hb hc
 
-/-- A fixed-label enriched map preserves the enriched identity at each label. -/
+/--
+For a fixed-label enriched functor `F : C ⟶ D` and label `x : O`, the Hom map of `F` preserves the
+enriched identity at `x`.
+-/
 theorem identityMap_homMap {C D : FixedObjects O} (F : C ⟶ D) (x : O) :
     identityMap C x ≫ homMap F x x = identityMap D x := by
   change eId SSet.{u} (vertex C x) ≫
@@ -61,7 +75,10 @@ theorem identityMap_homMap {C D : FixedObjects O} (F : C ⟶ D) (x : O) :
     ((congrArg (fun k => k ≫ eqToHom _) (F.val.map_id (vertex C x))).trans
       (identity_eqToHom D.val (map_vertex F x)))
 
-/-- A fixed-label enriched map preserves enriched composition at every label triple. -/
+/--
+For a fixed-label enriched functor `F : C ⟶ D` and labels `x y z : O`, the Hom maps of `F` preserve
+enriched composition.
+-/
 theorem compositionMap_homMap {C D : FixedObjects O} (F : C ⟶ D) (x y z : O) :
     compositionMap C x y z ≫ homMap F x z =
       (homMap F x y ⊗ₘ homMap F y z) ≫ compositionMap D x y z := by

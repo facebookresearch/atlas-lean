@@ -11,13 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomOpenBox
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentCompositionFace
 
 /-!
-# The coherent Hom box as zero and composition faces
+# Positive and negative faces of a path open box
 
-The box is exactly the union of path chains missing one retained
-interior vertex or containing a middle vertex throughout. These are the
-coherent face and union-composition conditions at every scalar
-degree, including degenerate simplices. The missing negative face has its
-distinguished label.
+For endpoints i ≤ j in a linear order and a distinguished interior vertex k, the path open box
+is the union of all positive middle-vertex faces and all negative omitted-vertex faces other
+than k. Membership says k occurs in every path, or another interior vertex occurs in all or none
+of the paths.
 -/
 
 noncomputable section
@@ -29,15 +28,16 @@ namespace CategoryTheory.CoherentRealization.HomBoxDecomposition
 open IntervalHom HomBoxWords CubeCoordinates
 variable {J : Type u} [LinearOrder J] {i j : J}
 
-/-- The negative coherent face: the supplied vertex is absent from the path chain. -/
+/-- The subcomplex of (i, j)-path chains omitting t from every path. -/
 def negative (i t j : J) : (nerve (SimplicialThickening.Path i j)).Subcomplex where
   obj q := {p | ∀ a, t ∉ (p.obj a).I}
   map f p hp := by
     intro a
     exact hp (f.unop.toOrderHom a)
 
-/-- The box condition on the same path chain and the same distinguished
-interior vertex. -/
+/-- For i ≤ j, open-box membership means that k occurs throughout the chain or another interior
+vertex occurs throughout or nowhere.
+-/
 theorem mem_iff (hij : i ≤ j) (k : Interior i j) {q : SimplexCategoryᵒᵖ}
     (p : (nerve (SimplicialThickening.Path i j)).obj q) :
     p ∈ (HomOpenBox.subcomplex hij k).obj q ↔
@@ -46,8 +46,9 @@ theorem mem_iff (hij : i ≤ j) (k : Interior i j) {q : SimplexCategoryᵒᵖ}
           (∀ a, t.val.val ∉ (p.obj a).I) ∨ (∀ a, t.val.val ∈ (p.obj a).I) :=
   HomOpenBox.mem_iff hij k p
 
-/-- For `i ≤ j` and an interior vertex `k`, the Hom open box is the union of the positive face at
-`k` and the negative and positive faces at every other interior vertex. -/
+/-- For i ≤ j, the k-open box is the union of all positive faces and the negative faces at vertices
+other than k.
+-/
 theorem subcomplex_eq (hij : i ≤ j) (k : Interior i j) :
     HomOpenBox.subcomplex hij k =
       CompositionFace.positive i k.val j ⊔
@@ -60,8 +61,7 @@ theorem subcomplex_eq (hij : i ≤ j) (k : Interior i j) :
   simp only [Subfunctor.max_obj, Subfunctor.iSup_obj, Set.mem_union, Set.mem_iUnion]
   rfl
 
-/-- Every composition face is retained in the box, including the
-distinguished one. -/
+/-- For i ≤ j, every interior positive face lies in the distinguished open box. -/
 theorem positive_le (hij : i ≤ j) (k t : Interior i j) :
     CompositionFace.positive i t.val j ≤ HomOpenBox.subcomplex hij k := by
   classical
@@ -72,8 +72,7 @@ theorem positive_le (hij : i ≤ j) (k t : Interior i j) :
     exact Or.inl hp
   · exact Or.inr ⟨⟨t, h⟩, Or.inr hp⟩
 
-/-- For `i ≤ j` and distinct interior vertices `t` and `k`, the negative face at `t` is contained
-in the Hom open box distinguished by `k`. -/
+/-- For i ≤ j and t ≠ k, the negative face at t lies in the k-open box. -/
 theorem negative_le (hij : i ≤ j) (k t : Interior i j) (ht : t ≠ k) :
     negative i t.val j ≤ HomOpenBox.subcomplex hij k := by
   intro q p hp

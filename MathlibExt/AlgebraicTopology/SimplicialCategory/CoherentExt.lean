@@ -11,11 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentUnit
 import MathlibExt.AlgebraicTopology.SimplicialCategory.PresentationUniversalProperty
 
 /-!
-# Generator determination for coherent realization
+# Equality of maps from coherent realization
 
-An enriched map from the realization is determined by its
-object map and its maps on the coherent generators. Equality is
-of enriched functors, without choosing representatives of objects.
+An enriched functor from `realization K` is determined by its object function and its values on the
+coherent generating Hom maps. Comparing functors with equal object functions uses the induced
+equality transports on the target Hom objects. Endpoint relabeling and replacement of a simplex by
+an equal simplex preserve the corresponding generating maps.
 -/
 
 noncomputable section
@@ -26,8 +27,8 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- Equality on individual objects and generating Homs determines the
-enriched map. -/
+/-- For enriched functors `F,G : realization K ⟶ C`, equality of their object functions and
+equality of all generating Hom maps after transport along that object equality imply `F = G`. -/
 theorem hom_ext {K : SSet.{u}} {C : Carrier.{u}} {F G : realization K ⟶ C}
     (hobj : F.obj = G.obj)
     (hgen : ∀ x y, (generator (generatingQuiver K) x y ≫ quotientHom (relations K) x y
@@ -57,8 +58,9 @@ theorem hom_ext {K : SSet.{u}} {C : Carrier.{u}} {F G : realization K ⟶ C}
             generator (generatingQuiver K) x y ≫ quotientHom (relations K) x y ≫ mapG x y at h
           exact (Category.comp_id _).symm.trans h
 
-/-- Relabeling through a second pair of endpoint equations is literal equality
-transport composition. -/
+/-- For a simplex `σ` of `K`, endpoint equations `hx,hy` and further equalities `hxx : x = x′`,
+`hyy : y = y′`, postcomposing the inserted Hom map with their equality transport equals
+insertion with endpoint equations `hx.trans hxx` and `hy.trans hyy`. -/
 theorem simplexHom_reindex_comp (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y x' y' : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y) (hxx : x = x') (hyy : y = y') :
@@ -69,8 +71,8 @@ theorem simplexHom_reindex_comp (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj
   change simplexHom K σ i j hx hy ≫ 𝟙 _ = simplexHom K σ i j hx hy
   exact Category.comp_id _
 
-/-- Equal outer simplices determine equal generating paths with the same
-endpoint labels. -/
+/-- For equal simplices `σ = τ` of `K`, vertices `i,j`, endpoint equations for both simplices with
+common labels `x,y`, and a Hom simplex `a`, the corresponding generating paths are equal. -/
 theorem arrowPath_simplex_congr (K : SSet.{u}) {n : SimplexCategory} {σ τ : K.obj (op n)}
     (h : σ = τ) (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y)

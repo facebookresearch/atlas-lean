@@ -12,10 +12,9 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomSimplexNatural
 /-!
 # Constant front restrictions of Hom simplices
 
-An enriched functor whose vertices land in the front
-ordinal restricts the constructed Hom simplex to the supplied source
-Identity. The conclusion follows from the Hom maps and
-the specified vertex equations.
+For a simplex τ : Δ[n] → Hom(x, y), the associated coherent (n+1)-simplex restricts to the
+constant simplex at x along any enriched functor whose vertices lie in the front ordinal. The
+Hom maps become enriched identities after endpoint transport.
 -/
 
 noncomputable section
@@ -28,15 +27,16 @@ open SimplicialEnrichment HomSimplex HomSimplexNaturality
 variable {C A : Carrier.{u}} {n : ℕ} (x y : C)
   (τ : (Δ[n] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y))
 
-/-- A Hom map whose endpoints lie in the front reads the constant supplied
-source identity. -/
+/-- If every object of F lies in the front ordinal, its composite with the Hom-simplex map factors
+through the identity of x.
+-/
 theorem hom_constant (F : A ⟶ coherentSimplex.{u} ⦋n + 1⦌)
     (i : A → Fin (n + 1)) (hi : ∀ a, (F.obj a).as.down = (i a).castSucc) (a b : A) :
     F.map a b ≫ homMap x y τ (F.obj a).as.down (F.obj b).as.down ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b)
         ((congrArg (HomSimplex.object x y) (hi a)).trans (object_front x y (i a)))
         ((congrArg (HomSimplex.object x y) (hi b)).trans (object_front x y (i b)))) =
-      toUnit (a ⟶[SSet.{u}] b) ≫ eId SSet.{u} x := by
+      CartesianMonoidalCategory.toUnit (a ⟶[SSet.{u}] b) ≫ eId SSet.{u} x := by
   let U := F.map a b
   let V := homMap x y τ (F.obj a).as.down (F.obj b).as.down
   let e₀ := eqToHom (congrArg₂ (fun a b : Fin (n + 2) =>
@@ -52,24 +52,29 @@ theorem hom_constant (F : A ⟶ coherentSimplex.{u} ⦋n + 1⦌)
         ((congrArg (HomSimplex.object x y) (hi b)).trans (object_front x y (i b)))) = e₀ ≫ e₁ :=
           (eqToHom_trans _ _).symm
   have hV : V ≫ e₀ = Q ≫ M := homMap_reindex x y τ (hi a) (hi b)
-  have hM : M ≫ e₁ = toUnit _ ≫ eId SSet.{u} x := homMap_front x y τ (i a) (i b)
+  have hM : M ≫ e₁ = CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} x :=
+    homMap_front x y τ (i a) (i b)
   have hs₀ : U ≫ (V ≫ _) = U ≫ (V ≫ (e₀ ≫ e₁)) := congrArg (fun g => U ≫ (V ≫ g)) hE
   have hs₁ : U ≫ (V ≫ (e₀ ≫ e₁)) = U ≫ ((V ≫ e₀) ≫ e₁) :=
     congrArg (fun g => U ≫ g) (Category.assoc V e₀ e₁).symm
   have hs₂ : U ≫ ((V ≫ e₀) ≫ e₁) = U ≫ ((Q ≫ M) ≫ e₁) := congrArg (fun g => U ≫ (g ≫ e₁)) hV
   have hs₃ : U ≫ ((Q ≫ M) ≫ e₁) = U ≫ (Q ≫ (M ≫ e₁)) := congrArg (fun g =>
     U ≫ g) (Category.assoc Q M e₁)
-  have hs₄ : U ≫ (Q ≫ (M ≫ e₁)) = U ≫ (Q ≫ (toUnit _ ≫ eId SSet.{u} x)) :=
+  have hs₄ : U ≫ (Q ≫ (M ≫ e₁)) = U ≫ (Q ≫ (CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} x)) :=
     congrArg (fun g => U ≫ (Q ≫ g)) hM
-  have hU : U ≫ Q ≫ toUnit _ = toUnit (a ⟶[SSet.{u}] b) := by
+  have hU : U ≫ Q ≫ CartesianMonoidalCategory.toUnit _ =
+      CartesianMonoidalCategory.toUnit (a ⟶[SSet.{u}] b) := by
     ext q p
     rfl
-  have hs₅ : U ≫ (Q ≫ (toUnit _ ≫ eId SSet.{u} x)) = toUnit _ ≫ eId SSet.{u} x :=
+  have hs₅ : U ≫ (Q ≫ (CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} x)) =
+      CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} x :=
     (congrArg (fun g => U ≫ g) (Category.assoc Q _ _).symm).trans
       ((Category.assoc U _ _).symm.trans (congrArg (fun g => g ≫ eId SSet.{u} x) hU))
   exact hs₀.trans (hs₁.trans (hs₂.trans (hs₃.trans (hs₄.trans hs₅))))
 
-/-- The enriched front restriction is the supplied source's constant simplex. -/
+/-- A coherent-simplex functor landing in the front ordinal restricts the Hom simplex to the
+constant simplex at x.
+-/
 theorem front (m : SimplexCategory) (F : coherentSimplex.{u} m ⟶ coherentSimplex.{u} ⦋n + 1⦌)
     (i : coherentSimplex.{u} m → Fin (n + 1)) (hi : ∀ a, (F.obj a).as.down = (i a).castSucc) :
     F ≫ simplex x y τ = constantSimplex C m x := by

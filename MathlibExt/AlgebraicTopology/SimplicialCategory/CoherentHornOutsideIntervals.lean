@@ -11,13 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornHomFaces
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentIntervalFaceCover
 
 /-!
-# The nonexceptional Hom maps of an inner coherent horn
+# Hom maps carried by endpoint faces of an inner horn
 
-Every interval except the two outer endpoints is carried by an
-available endpoint face. Its Hom map is extracted from the
-horn map by the outside-face isomorphism. Both endpoint
-labels are retained. No Kan structure or enriched-filler conclusion is
-needed for this extraction.
+If an ordinal face’s omitted vertex lies strictly outside an interval, its Hom map is an
+isomorphism. An inner horn therefore determines a Hom map on every ordered interval except the
+full first-to-last interval, by extraction from an available endpoint face and transport of its
+endpoints.
 -/
 
 noncomputable section
@@ -30,8 +29,9 @@ open SimplicialEnrichment
 variable {C : Carrier.{u}} {n : ℕ} {i : Fin (n + 3)}
   (f : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
 
-/-- The outside-face Hom map, with both supplied endpoint labels
-explicit. -/
+/-- For a retained face j whose omitted vertex lies outside the interval, transport its Hom map to
+the specified horn endpoints.
+-/
 def faceMap (j : Fin (n + 3)) (hj : j ≠ i) (a' b' : ULift.{u} (Fin (n + 2)))
     (h : (ULift.up j : ULift.{u} (Fin (n + 3))) < (OrdinalFace.embedding j) a' ∨
       (OrdinalFace.embedding j) b' < ULift.up j)
@@ -45,7 +45,9 @@ def faceMap (j : Fin (n + 3)) (hj : j ≠ i) (a' b' : ULift.{u} (Fin (n + 2)))
         eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b)
           (congrArg (HornFaces.object f) ha) (congrArg (HornFaces.object f) hb))
 
-/-- The outside-face extraction reads back precisely the supplied face Hom map. -/
+/-- The outside-interval chart composed with the extracted map recovers the retained face Hom map
+after endpoint transport.
+-/
 theorem faceMap_readback (j : Fin (n + 3)) (hj : j ≠ i) (a' b' : ULift.{u} (Fin (n + 2)))
     (h : (ULift.up j : ULift.{u} (Fin (n + 3))) < (OrdinalFace.embedding j) a' ∨
       (OrdinalFace.embedding j) b' < ULift.up j)
@@ -68,8 +70,9 @@ theorem faceMap_readback (j : Fin (n + 3)) (hj : j ≠ i) (a' b' : ULift.{u} (Fi
     ((congrArg (fun g => g ≫ HornHomFaces.faceMap f j hj (.mk a') (.mk b'))
       (IntervalFaceCover.outsideIso j a' b' h).hom_inv_id).trans (Category.id_comp _))
 
-/-- An inner horn determines a Hom map from the coherent path nerve to the Hom between its horn
-objects on every ordered interval `(a, b)` other than `(0, Fin.last (n + 2))`. -/
+/-- For an inner horn and a ≤ b, extract the interval Hom map when (a, b) is not the first-to-last
+pair.
+-/
 def homMap (hi₀ : i ≠ 0) (hiₙ : i ≠ Fin.last (n + 2))
     (a b : Fin (n + 3)) (hab : a ≤ b) (h : a ≠ 0 ∨ b ≠ Fin.last (n + 2)) :
     nerve (SimplicialThickening.Path (ULift.up.{u} a) (ULift.up.{u} b)) ⟶

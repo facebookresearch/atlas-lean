@@ -9,11 +9,13 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLabelPushforwardInterpretation
 
-/-! # The universal property of arbitrary-label enriched pushforward
+/-!
+# Extension and restriction for label pushforward
 
-Fixed-object maps from the presented target are determined by every
-source Hom generator. Extending and restricting preserve those
-same generators in both directions, with no label-injectivity hypothesis.
+For an arbitrary `a : A → O`, `C : FixedObjects A`, and `D : FixedObjects O`, fixed-label maps from
+the pushforward of `C` to `D` correspond bijectively to maps from `C` to the restriction of `D`. The
+bijection is restriction along the unit, with inverse given by the presentation extension. No
+injectivity condition on `a` is needed.
 -/
 
 noncomputable section
@@ -25,8 +27,10 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.LabelPushforward
 variable {A O : Type u} (a : A → O) (C : FixedObjects A)
 variable {D : FixedObjects O}
 
-/-- Any fixed-label map G satisfying unit a C ≫ LabelRestriction.map a G = F equals
-desc a C F. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D`, any map `G : object a C ⟶ D` satisfying `unit a C ≫
+LabelRestriction.map a G = F` equals `desc a C F`.
+-/
 theorem desc_unique (F : C ⟶ LabelRestriction.object a D) (G : object a C ⟶ D)
     (h : unit a C ≫ LabelRestriction.map a G = F) : G = desc a C F := by
   apply Presentations.generators_ext (quiver a C) (relations a C)
@@ -40,13 +44,17 @@ theorem desc_unique (F : C ⟶ LabelRestriction.object a D) (G : object a C ⟶ 
   rw [homMap_comp, homMap_unit, LabelRestriction.homMap_map] at hh
   exact congrArg (fun k => k.app q c) hh
 
-/-- Restricting a target map along the unit and extending it recovers that target map. -/
+/--
+For `G : object a C ⟶ D`, extending its restriction along the pushforward unit gives `G`.
+-/
 theorem desc_unit (G : object a C ⟶ D) :
     desc a C (unit a C ≫ LabelRestriction.map a G) = G :=
   (desc_unique a C _ G rfl).symm
 
-/-- The bijection between fixed-label maps from object a C to D and from C to
-LabelRestriction.object a D, given by restriction along the unit and presented extension. -/
+/--
+For `D : FixedObjects O`, the bijection between maps from the pushforward of `C` to `D` and maps
+from `C` to its restriction along `a`.
+-/
 def homEquiv (D : FixedObjects O) :
     (object a C ⟶ D) ≃ (C ⟶ LabelRestriction.object a D) where
   toFun G := unit a C ≫ LabelRestriction.map a G
@@ -54,12 +62,16 @@ def homEquiv (D : FixedObjects O) :
   left_inv := desc_unit a C
   right_inv := unit_desc a C
 
-/-- The forward bijection retains the unit followed by restriction. -/
+/--
+For `G : object a C ⟶ D`, the forward Hom bijection is `unit a C ≫ LabelRestriction.map a G`.
+-/
 @[simp]
 theorem homEquiv_apply (D : FixedObjects O) (G : object a C ⟶ D) :
     homEquiv a C D G = unit a C ≫ LabelRestriction.map a G := rfl
 
-/-- The inverse bijection is the relation-respecting presented extension. -/
+/--
+For `F : C ⟶ LabelRestriction.object a D`, the inverse Hom bijection is the extension `desc a C F`.
+-/
 @[simp]
 theorem homEquiv_symm_apply (D : FixedObjects O) (F : C ⟶ LabelRestriction.object a D) :
     (homEquiv a C D).symm F = desc a C F := rfl

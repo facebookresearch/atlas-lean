@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.StrictCategory
 import Mathlib.CategoryTheory.FiberedCategory.Fiber
 
 /-!
-# Simplicial enrichments with fixed objects
+# Simplicial categories labelled by a fixed object type
 
-The fiber of the object-forgetting functor retains every individual object
-label. Its arrows are enriched functors over the identity of that
-object type. Hom evaluation uses the Hom map and only the two
-endpoint equality transports.
+For `O : Type u`, take the fibre of the object-forgetting functor from simplicial categories to
+`Type u`. Its objects are simplicial categories whose object type is identified with `O`, and its
+morphisms preserve those labels. Evaluate Hom simplicial sets at labelled vertices and transport
+enriched functor Hom maps along the endpoint equalities.
 -/
 
 noncomputable section
@@ -25,32 +25,47 @@ open CategoryTheory MonoidalCategory
 
 namespace CategoryTheory.SimplicialEnrichment
 
-/-- Forget only the enrichment, retaining the object type and object maps. -/
+/--
+The functor from simplicial categories to their object types, taking enriched functors to their
+object functions.
+-/
 def forgetObjects : Carrier.{u} ⥤ Type u where
   obj C := C
   map F := ↾F.obj
 
-/-- The fibre of object forgetting over `O`, with morphisms that preserve its object labels. -/
+/--
+For `O : Type u`, the fibre of the object-forgetting functor over `O`, with label-preserving
+enriched morphisms.
+-/
 abbrev FixedObjects (O : Type u) := Functor.Fiber forgetObjects O
 
 namespace FixedObjects
 
 variable {O : Type u}
 
-/-- The individual vertex carrying the supplied fixed object label. -/
+/--
+For `C : FixedObjects O` and label `x : O`, the corresponding object of `C.val`.
+-/
 def vertex (C : FixedObjects O) (x : O) : C.val :=
   (eqToHom C.property.symm) x
 
-/-- Bundle an enrichment on the literal supplied object type. -/
+/--
+For `O : Type u` equipped with a simplicial enrichment, bundle it as an object of `FixedObjects O`.
+-/
 def of (O : Type u) [EnrichedCategory SSet.{u} O] : FixedObjects O :=
   ⟨SimplicialEnrichment.of O, rfl⟩
 
-/-- For an enrichment on `O`, the vertex of `of O` labelled by `x` is `x`. -/
+/--
+For a simplicial enrichment on `O` and label `x : O`, the vertex of `of O` labelled by `x` is `x`.
+-/
 @[simp]
 theorem vertex_of (O : Type u) [EnrichedCategory SSet.{u} O] (x : O) :
     vertex (of O) x = x := rfl
 
-/-- An arrow of the fiber preserves the individual supplied label exactly. -/
+/--
+For a morphism `F : C ⟶ D` in the fibre and label `x : O`, its object function sends `vertex C x` to
+`vertex D x`.
+-/
 theorem map_vertex {C D : FixedObjects O} (F : C ⟶ D) (x : O) :
     F.val.obj (vertex C x) = vertex D x := by
   have : forgetObjects.IsHomLift (𝟙 O) F.val := F.property
@@ -64,11 +79,17 @@ theorem map_vertex {C D : FixedObjects O} (F : C ⟶ D) (x : O) :
     (eqToHom D.property.symm) x
   exact congrArg (fun k => k x) hc
 
-/-- The scalar Hom object at two individual fixed labels. -/
+/--
+For `C : FixedObjects O` and labels `x y : O`, the Hom simplicial set between `vertex C x` and
+`vertex C y`.
+-/
 abbrev hom (C : FixedObjects O) (x y : O) : SSet.{u} :=
   vertex C x ⟶[SSet.{u}] vertex C y
 
-/-- The enriched Hom map transported along the functor’s endpoint equalities. -/
+/--
+For a fibre morphism `F : C ⟶ D` and labels `x y : O`, its enriched Hom map transported along the
+two vertex-preservation equalities.
+-/
 def homMap {C D : FixedObjects O} (F : C ⟶ D) (x y : O) :
     hom C x y ⟶ hom D x y :=
   F.val.map (vertex C x) (vertex C y) ≫
@@ -84,14 +105,20 @@ private theorem map_eqToHom {C D : Carrier.{u}} (F : C ⟶ D)
   cases hy
   simp
 
-/-- Evaluation preserves the literal enriched identity on every Hom object. -/
+/--
+For `C : FixedObjects O` and labels `x y : O`, the Hom map of the identity fibre morphism is the
+identity of `hom C x y`.
+-/
 @[simp]
 theorem homMap_id (C : FixedObjects O) (x y : O) :
     homMap (𝟙 C) x y = 𝟙 (hom C x y) := by
   change 𝟙 _ ≫ eqToHom _ = 𝟙 _
   simp
 
-/-- Evaluation preserves composition of the same enriched maps. -/
+/--
+For fibre morphisms `F : C ⟶ D` and `G : D ⟶ E`, Hom evaluation sends `F ≫ G` to `homMap F x y ≫
+homMap G x y`.
+-/
 @[simp]
 theorem homMap_comp {C D E : FixedObjects O} (F : C ⟶ D) (G : D ⟶ E)
     (x y : O) : homMap (F ≫ G) x y = homMap F x y ≫ homMap G x y := by
@@ -105,7 +132,10 @@ theorem homMap_comp {C D E : FixedObjects O} (F : C ⟶ D) (G : D ⟶ E)
       G.val.map (vertex D x) (vertex D y) ≫ eqToHom _
   simpa only [Category.assoc, eqToHom_trans] using h.symm
 
-/-- Hom evaluation on the fixed-object category. -/
+/--
+For labels `x y : O`, the functor from `FixedObjects O` to simplicial sets taking an enrichment to
+its Hom object at those vertices.
+-/
 def evaluation (x y : O) : FixedObjects O ⥤ SSet.{u} where
   obj C := hom C x y
   map F := homMap F x y

@@ -11,14 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomFrontFamily
 import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 
 /-!
-# Enriched simplices from Hom simplices
+# Coherent simplices associated with Hom simplices
 
-A supplied Hom simplex gives an enriched coherent simplex: every
-front object is the specified source and the last object is the specified
-target. The front-to-last maps use the last-front maximum, and
-their union law makes them a `HomFrontFamily.Family`; the simplex is
-the front-family construction for that family. No Kan or mapping-comparison
-outcome is an input.
+A simplex τ : Δ[n] → Hom(x, y) in a simplicially enriched category determines a coherent
+(n+1)-simplex. Each front object is x and its last object is y. Its front-to-last maps use the
+maximum front vertex of a path, whose invariance under front-path union gives the
+compatible-family composition law.
 -/
 
 noncomputable section
@@ -30,18 +28,19 @@ namespace CategoryTheory.CoherentRealization.HomSimplex
 open SimplicialEnrichment PathLastMaximum
 variable {C : Carrier.{u}} {n : ℕ} (x y : C) (τ : (Δ[n] : SSet.{u}) ⟶ (x ⟶[SSet.{u}] y))
 
-/-- The maximum map on the Hom from the supplied front vertex to the
-last vertex. -/
+/-- Map a last-interval path nerve to Hom(x, y) by taking its maximum front vertex and then applying
+τ.
+-/
 def lastMap (i : Fin (n + 1)) : nerve (LastPath.{u} i) ⟶ (x ⟶[SSet.{u}] y) :=
   nerveMap (maximumFunctor i) ≫ (SSet.stdSimplex.isoNerve.{u} n).inv ≫ τ
 
-/-- The scalar Hom simplex is evaluated on the same maximum-labelled front ordinal. -/
+/-- At each simplicial degree, lastMap applies τ to the nerve chain of front maxima. -/
 theorem lastMap_apply (i : Fin (n + 1)) (q : SimplexCategoryᵒᵖ)
     (p : (nerve (LastPath.{u} i)).obj q) :
     (lastMap x y τ i).app q p = τ.app q ((SSet.stdSimplex.isoNerve.{u} n).inv.app q (p ⋙
       maximumFunctor i)) := rfl
 
-/-- Union composition with a front interval reads the same last Hom map. -/
+/-- Union with a front path leaves the lastMap value equal to that of the last-interval factor. -/
 theorem lastMap_compose (i j : Fin (n + 1)) (q : SimplexCategoryᵒᵖ)
     (p : (nerve (SimplicialThickening.Path (ULift.up.{u} i.castSucc) (ULift.up.{u}
       j.castSucc))).obj q)
@@ -59,34 +58,37 @@ theorem lastMap_compose (i j : Fin (n + 1)) (q : SimplexCategoryᵒᵖ)
   intro k l f
   exact Subsingleton.elim _ _
 
-/-- The front-to-last maximum maps of the supplied Hom simplex, as a family of
-last-interval maps compatible with every front-prefix union. -/
+/-- The compatible last-interval family defined by the front-maximum maps of τ. -/
 def family : HomFrontFamily.Family x y n where
   map := lastMap x y τ
   map_comp := lastMap_compose x y τ
 
-/-! The construction below is `HomFrontFamily.simplex` for this family. -/
+/-!
+# Coherent simplices associated with Hom simplices
 
-/-- The supplied source at every front vertex and supplied target at the
-last vertex. -/
+A simplex τ : Δ[n] → Hom(x, y) in a simplicially enriched category determines a coherent
+(n+1)-simplex. Each front object is x and its last object is y. Its front-to-last maps use the
+maximum front vertex of a path, whose invariance under front-path union gives the
+compatible-family composition law.
+-/
+
+/-- The vertex assignment x on the front ordinal and y at its last vertex. -/
 abbrev object (a : Fin (n + 2)) : C := HomFrontFamily.object x y a
 
-/-- The front object reads the supplied source. -/
+/-- Every front vertex of the Hom-simplex assignment is x. -/
 theorem object_front (i : Fin (n + 1)) : object x y i.castSucc = x :=
   HomFrontFamily.object_front x y i
 
-/-- The last object reads the supplied target. -/
+/-- Its last vertex is y. -/
 theorem object_last : object x y (Fin.last (n + 1)) = y := HomFrontFamily.object_last x y
 
-/-- Hom maps given by `lastMap x y τ` on front-to-last intervals, constant identities between front
-objects and at the last object, and the unique maps from empty reverse intervals. -/
+/-- The interval Hom maps of the compatible family associated with τ. -/
 def homMap (a b : Fin (n + 2)) :
     nerve (SimplicialThickening.Path (ULift.up.{u} a) (ULift.up.{u} b)) ⟶
       (object x y a ⟶[SSet.{u}] object x y b) :=
   HomFrontFamily.homMap x y (family x y τ) a b
 
-/-- The last Hom map reads back the maximum map after the exact endpoint
-equalities. -/
+/-- After endpoint transport, a front-to-last Hom map is the corresponding lastMap. -/
 theorem homMap_last (i : Fin (n + 1)) :
     homMap x y τ i.castSucc (Fin.last (n + 1)) ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_front x y i)
@@ -94,32 +96,28 @@ theorem homMap_last (i : Fin (n + 1)) :
         x y τ i :=
   HomFrontFamily.homMap_last x y (family x y τ) i
 
-/-- After identifying both front objects with `x`, the front Hom map is the constant map with value
-the enriched identity of `x`. -/
+/-- A front-to-front Hom map factors through the enriched identity of x. -/
 theorem homMap_front (i j : Fin (n + 1)) :
     homMap x y τ i.castSucc j.castSucc ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_front x y i)
         (object_front x y j)) =
-      toUnit _ ≫ eId SSet.{u} x :=
+      CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} x :=
   HomFrontFamily.homMap_front x y (family x y τ) i j
 
-/-- The last diagonal Hom map reads back the supplied target identity after its exact
-object equality. -/
+/-- The last-to-last Hom map factors through the enriched identity of y. -/
 theorem homMap_last_last :
     homMap x y τ (Fin.last (n + 1)) (Fin.last (n + 1)) ≫
       eqToHom (congrArg₂ (fun a b : C => a ⟶[SSet.{u}] b) (object_last x y) (object_last x y)) =
-      toUnit _ ≫ eId SSet.{u} y :=
+      CartesianMonoidalCategory.toUnit _ ≫ eId SSet.{u} y :=
   HomFrontFamily.homMap_last_last x y (family x y τ)
 
-/-- The constructed Hom maps preserve the enriched identity at every
-vertex. -/
+/-- The Hom-simplex maps preserve the enriched identity at every vertex. -/
 theorem homMap_id (a : Fin (n + 2)) :
     eId SSet.{u} (SimplicialThickening.mk (ULift.up.{u} a)) ≫ homMap x y τ a a =
       eId SSet.{u} (object x y a) :=
   HomFrontFamily.homMap_id x y (family x y τ) a
 
-/-- The constructed Hom maps preserve union composition at every
-triple of vertices. -/
+/-- The Hom-simplex maps preserve enriched composition. -/
 theorem homMap_comp (a b c : Fin (n + 2)) :
     eComp SSet.{u} (SimplicialThickening.mk (ULift.up.{u} a))
       (SimplicialThickening.mk (ULift.up.{u} b)) (SimplicialThickening.mk (ULift.up.{u} c))
@@ -128,15 +126,14 @@ theorem homMap_comp (a b c : Fin (n + 2)) :
         x y b) (object x y c) :=
   HomFrontFamily.homMap_comp x y (family x y τ) a b c
 
-/-- The enriched coherent simplex, with the supplied source and target and
-every Hom map. -/
+/-- The coherent (n+1)-simplex associated with τ : Δ[n] → Hom(x, y). -/
 def simplex : coherentSimplex.{u} ⦋n + 1⦌ ⟶ C := HomFrontFamily.simplex x y (family x y τ)
 
-/-- Every front object is the supplied individual source. -/
+/-- The coherent simplex associated with τ sends every front vertex to x. -/
 theorem simplex_front (i : Fin (n + 1)) : (simplex x y τ).obj (.mk (ULift.up i.castSucc)) = x :=
   HomFrontFamily.simplex_front x y (family x y τ) i
 
-/-- The last object is the supplied individual target. -/
+/-- The coherent simplex associated with τ sends its last vertex to y. -/
 theorem simplex_last : (simplex x y τ).obj (.mk (ULift.up (Fin.last (n + 1)))) = y :=
   HomFrontFamily.simplex_last x y (family x y τ)
 

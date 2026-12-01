@@ -10,11 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierColimitInterpretation
 
 /-!
-# Colimits of changing-object simplicial enrichments
+# Colimits of simplicial categories
 
-A colimit of object sets labels a fixed-object enriched diagram. Its colimit
-gives a colimit of the original diagram of simplicial enrichments. The
-resulting cocone has the universal property on both objects and Hom maps.
+For `F : J ⥤ Carrier.{u}`, with indexing objects and morphisms in `Type u`, the colimit of object
+sets and the fixed-label enriched colimit together give a colimit of `F`. Its universal enriched
+functor is determined by its composites with the stage legs, including their object functions and
+simplicial Hom maps.
 -/
 
 noncomputable section
@@ -26,23 +27,33 @@ open FixedObjects
 
 variable {J : Type u} [Category.{u} J] (F : J ⥤ Carrier.{u})
 
-/-- The enriched fixed-label universal map of the cocone. -/
+/--
+For a cocone `s`, the universal fixed-label map from `fixedObject F` to the point of `targetCocone F
+s`.
+-/
 def fixedDesc (s : Cocone F) : fixedObject F ⟶ (targetCocone F s).pt :=
   DiagramPresentation.desc (stages F) (targetCocone F s)
 
-/-- The changing-object universal map on the Type-colimit labels. -/
+/--
+For a cocone `s`, the enriched functor from `object F` to `s.pt` induced by the fixed-label colimit
+and the target object function.
+-/
 def desc (s : Cocone F) : object F ⟶ s.pt :=
   (fixedDesc F s).val ≫ CarrierReindexing.toTarget s.pt (targetLabels F s)
 
-/-- The universal functor retains the prescribed target image of every
-colimit label. -/
+/--
+For a cocone `s` and colimit label `x`, the object function of `desc F s` has value `targetLabels F
+s x`.
+-/
 theorem desc_obj (s : Cocone F) (x : (labelCocone F).pt) :
     (desc F s).obj x = targetLabels F s x := by
   have hx := map_vertex (fixedDesc F s) x
   change (fixedDesc F s).val.obj x = x at hx
   exact congrArg (targetLabels F s) hx
 
-/-- The same enriched cocone leg factors through the universal map. -/
+/--
+For a cocone `s` and stage `j`, composing `leg F j` with `desc F s` gives `s.ι.app j`.
+-/
 theorem desc_fac (s : Cocone F) (j : J) : leg F j ≫ desc F s = s.ι.app j := by
   have hi := congrArg
     (fun H : (stages F).obj j ⟶ (targetCocone F s).pt => H.val)
@@ -58,8 +69,10 @@ theorem desc_fac (s : Cocone F) (j : J) : leg F j ≫ desc F s = s.ι.app j := b
         (congrArg (fun H => H ≫ CarrierReindexing.toTarget s.pt (targetLabels F s)) hi))).trans
           (rawLeg_fac F s j))
 
-/-- All stage object equations determine the same universal target object
-function. -/
+/--
+If an enriched functor `d : object F ⟶ s.pt` factors every cocone leg, its object function equals
+`targetLabels F s`.
+-/
 theorem desc_object_unique (s : Cocone F) (d : object F ⟶ s.pt)
     (hd : ∀ j, leg F j ≫ d = s.ι.app j) : d.obj = targetLabels F s := by
   have he : (↾d.obj : (labelCocone F).pt ⟶ (s.pt : Type u)) =
@@ -74,8 +87,10 @@ theorem desc_object_unique (s : Cocone F) (d : object F ⟶ s.pt)
   funext x
   exact ConcreteCategory.congr_hom (C := Type u) he x
 
-/-- Every carrier map factoring the cocone is the constructed
-universal functor. -/
+/--
+If `d : object F ⟶ s.pt` satisfies `leg F j ≫ d = s.ι.app j` for every stage `j`, then `d = desc F
+s`.
+-/
 theorem desc_unique (s : Cocone F) (d : object F ⟶ s.pt)
     (hd : ∀ j, leg F j ≫ d = s.ι.app j) : d = desc F s := by
   let b := targetLabels F s
@@ -109,14 +124,18 @@ theorem desc_unique (s : Cocone F) (d : object F ⟶ s.pt)
     (congrArg (fun H : fixedObject F ⟶ CarrierReindexing.object s.pt b =>
       H.val ≫ CarrierReindexing.toTarget s.pt b) hg)
 
-/-- The changing-object enriched cocone satisfies the colimit universal property. -/
+/--
+The cocone `cocone F` satisfies the colimit universal property in `Carrier.{u}`.
+-/
 def isColimit : IsColimit (cocone F) where
   desc := desc F
   fac := desc_fac F
   uniq := desc_unique F
 
-/-- Every diagram in `Carrier.{u}` indexed by a category whose objects and morphisms lie in
-`Type u` has a colimit. -/
+/--
+The category `Carrier.{u}` has colimits of shape `J` when the objects and morphisms of `J` lie in
+`Type u`.
+-/
 instance hasColimitsOfShape : HasColimitsOfShape J Carrier.{u} where
   has_colimit F := HasColimit.mk ⟨cocone F, isColimit F⟩
 

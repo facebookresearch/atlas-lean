@@ -11,13 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentOrderEmbeddingFac
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomBoxDecomposition
 
 /-!
-# Ordinal zero faces of coherent Hom objects
+# Omitted-vertex faces of ordinal path nerves
 
-The ordinal face embedding identifies its coherent Hom with
-the path subcomplex omitting precisely that face's vertex. Its
-forward map is the coherent simplex operator; the inverse takes
-path preimages. The endpoints and scalar degrees remain
-unchanged.
+The ordinal face embedding δᵗ has range the vertices other than t. Its path image face is the
+negative subcomplex of chains omitting t. The direct-image/preimage isomorphism identifies the
+smaller ordinal path nerve with that negative face, and its inclusion recovers the coherent
+ordinal Hom map.
 -/
 
 noncomputable section
@@ -29,7 +28,7 @@ namespace CategoryTheory.CoherentRealization.OrdinalFace
 open SimplicialEnrichment
 variable {n : ℕ}
 
-/-- The order embedding of lifted finite ordinals that skips the vertex `t`. -/
+/-- The lifted ordinal face order embedding that skips the vertex t. -/
 def embedding (t : Fin (n + 2)) : ULift.{u} (Fin (n + 1)) ↪o ULift.{u} (Fin (n + 2)) where
   toFun x := ULift.up (t.succAbove x.down)
   inj' x y h := by
@@ -37,7 +36,8 @@ def embedding (t : Fin (n + 2)) : ULift.{u} (Fin (n + 1)) ↪o ULift.{u} (Fin (n
     exact (Fin.succAboveOrderEmb t).injective (congrArg ULift.down h)
   map_rel_iff' := (Fin.succAboveOrderEmb t).map_rel_iff'
 
-/-- The face range omits exactly the supplied lifted vertex. -/
+/-- A vertex lies in the ordinal face embedding’s range iff it differs from the omitted vertex t.
+-/
 theorem mem_range_embedding (t : Fin (n + 2)) (x : ULift.{u} (Fin (n + 2))) :
     x ∈ Set.range (embedding t) ↔ x ≠ ULift.up t := by
   constructor
@@ -50,7 +50,7 @@ theorem mem_range_embedding (t : Fin (n + 2)) (x : ULift.{u} (Fin (n + 2))) :
     obtain ⟨y, hy⟩ := hx
     exact ⟨ULift.up y, ULift.ext hy⟩
 
-/-- The embedding face is precisely the negative coherent Hom face. -/
+/-- The ordinal face image subcomplex equals the path subcomplex omitting t. -/
 theorem imageFace_eq_negative (t : Fin (n + 2)) (a b : ULift.{u} (Fin (n + 1))) :
     OrderEmbeddingFace.imageFace (embedding t) a b =
       HomBoxDecomposition.negative ((embedding t) a) (ULift.up t) ((embedding t) b) := by
@@ -67,14 +67,15 @@ theorem imageFace_eq_negative (t : Fin (n + 2)) (a b : ULift.{u} (Fin (n + 1))) 
     subst x
     exact h s hx
 
-/-- The coherent Hom isomorphism onto the same negative face. -/
+/-- The smaller ordinal path nerve is isomorphic to the negative face omitting t. -/
 def negativeIso (t : Fin (n + 2)) (a b : ULift.{u} (Fin (n + 1))) :
     nerve (SimplicialThickening.Path a b) ≅
       HomBoxDecomposition.negative ((embedding t) a) (ULift.up t) ((embedding t) b) :=
   OrderEmbeddingFace.faceIso (embedding t) a b ≪≫
     SSet.Subcomplex.eqToIso (imageFace_eq_negative t a b)
 
-/-- The negative-face comparison reads back the coherent simplex face map. -/
+/-- The negative-face isomorphism followed by inclusion equals the coherent ordinal face Hom map.
+-/
 theorem negativeIso_operator (t : Fin (n + 2)) (a b : ULift.{u} (Fin (n + 1))) :
     (negativeIso t a b).hom ≫
       (HomBoxDecomposition.negative ((embedding t) a) (ULift.up t) ((embedding t) b)).ι =

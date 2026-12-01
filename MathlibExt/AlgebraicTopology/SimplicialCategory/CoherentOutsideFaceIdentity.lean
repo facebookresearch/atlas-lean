@@ -10,10 +10,10 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentOutsideFaceAlgebra
 
 /-!
-# The enriched identity in a supplied outside face
+# Identity maps in outside intervals
 
-The outside-face Hom isomorphism transports the supplied face
-functor's identity to the same individual vertex.
+For a retained horn face whose omitted vertex lies strictly outside a diagonal interval, the
+transported interval Hom map preserves the enriched identity at the corresponding horn object.
 -/
 
 noncomputable section
@@ -26,8 +26,9 @@ open SimplicialEnrichment
 variable {C : Carrier.{u}} {n : ℕ} {i : Fin (n + 3)}
   (f : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C)
 
-/-- The outside-face Hom extraction preserves the enriched identity
-at its supplied vertex. -/
+/-- For a retained face omitting a vertex outside the diagonal interval, its extracted Hom map
+preserves the enriched identity.
+-/
 theorem faceMap_id (j : Fin (n + 3)) (hj : j ≠ i) (a' : ULift.{u} (Fin (n + 2)))
     (h : (ULift.up j : ULift.{u} (Fin (n + 3))) < (OrdinalFace.embedding j) a' ∨
       (OrdinalFace.embedding j) a' < ULift.up j)

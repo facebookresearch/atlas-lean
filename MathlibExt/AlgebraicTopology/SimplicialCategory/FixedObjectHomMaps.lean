@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectHomLaws
 
 /-!
-# Hom maps in the fixed-object category
+# Constructing functors from their Hom maps
 
-endpoints are transported only through the label
-equalities. A family of Hom maps preserving the identity and
-Composition constructs a fixed-object enriched functor, and
-the enriched functor is determined by that family.
+For simplicial categories labelled by `O`, a family of simplicial Hom maps defines a fixed-label
+enriched functor when it preserves identities and composition. The object function is determined by
+the labels, and the resulting functor is determined by this family. Endpoint transport identifies
+arbitrary carrier objects with their labelled vertices.
 -/
 
 noncomputable section
@@ -26,18 +26,27 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 
 variable {O : Type u}
 
-/-- The Hom isomorphism induced only by its individual endpoint label equalities. -/
+/--
+For `C : FixedObjects O` and objects `a b : C.val`, the Hom isomorphism induced by the equalities
+between those objects and their labelled vertices.
+-/
 def originalHomIso (C : FixedObjects O) (a b : C.val) :
     (a ⟶[SSet.{u}] b) ≅ hom C (label C a) (label C b) :=
   eqToIso (by change _ = (vertex C (label C a) ⟶[SSet.{u}] vertex C (label C b))
               rw [vertex_label, vertex_label])
 
-/-- Label transport retains the identity morphism. -/
+/--
+For an object `a : C.val`, its endpoint-transport Hom isomorphism sends the enriched identity at `a`
+to `identityMap C (label C a)`.
+-/
 theorem identity_originalHomIso (C : FixedObjects O) (a : C.val) :
     eId SSet.{u} a ≫ (originalHomIso C a a).hom = identityMap C (label C a) :=
   identity_eqToHom C.val (vertex_label C a).symm
 
-/-- Label transport retains the composition at all three individual endpoints. -/
+/--
+For objects `a b c : C.val`, the endpoint-transport Hom isomorphisms commute with enriched
+composition at their labels.
+-/
 theorem composition_originalHomIso (C : FixedObjects O) (a b c : C.val) :
     eComp SSet.{u} a b c ≫ (originalHomIso C a c).hom =
       ((originalHomIso C a b).hom ⊗ₘ (originalHomIso C b c).hom) ≫
@@ -45,8 +54,10 @@ theorem composition_originalHomIso (C : FixedObjects O) (a b c : C.val) :
   composition_eqToHom C.val (vertex_label C a).symm
     (vertex_label C b).symm (vertex_label C c).symm
 
-/-- Construct the fixed-object enriched map from its identity- and
-Composition-preserving Hom maps. -/
+/--
+For labelled simplicial categories `C` and `D`, a family `m` of Hom maps preserving identities at
+every label and composition at every label triple defines a fixed-label enriched functor.
+-/
 def ofHomMaps {C D : FixedObjects O} (m : ∀ x y : O, hom C x y ⟶ hom D x y)
     (hi : ∀ x, identityMap C x ≫ m x x = identityMap D x)
     (hc : ∀ x y z, compositionMap C x y z ≫ m x z =
@@ -74,7 +85,10 @@ def ofHomMaps {C D : FixedObjects O} (m : ∀ x y : O, hom C x y ⟶ hom D x y)
   ext a
   rfl
 
-/-- The enriched functor constructed from Hom maps sends a to vertex D (label C a). -/
+/--
+If the Hom maps `m` preserve identities and composition, the constructed functor sends an object `a
+: C.val` to `vertex D (label C a)`.
+-/
 @[simp]
 theorem ofHomMaps_obj {C D : FixedObjects O} (m : ∀ x y : O, hom C x y ⟶ hom D x y)
     (hi : ∀ x, identityMap C x ≫ m x x = identityMap D x)
@@ -90,7 +104,10 @@ private theorem family_cast {C D : FixedObjects O} (m : ∀ x y : O, hom C x y �
   cases hy
   simp
 
-/-- Evaluation reads back the exact supplied Hom map at every ordered pair. -/
+/--
+If the Hom maps `m` preserve identities and composition, the Hom map of the constructed functor at
+`x y` is `m x y`.
+-/
 @[simp]
 theorem homMap_ofHomMaps {C D : FixedObjects O} (m : ∀ x y : O, hom C x y ⟶ hom D x y)
     (hi : ∀ x, identityMap C x ≫ m x x = identityMap D x)
@@ -108,7 +125,10 @@ theorem homMap_ofHomMaps {C D : FixedObjects O} (m : ∀ x y : O, hom C x y ⟶ 
         hom D (label C (vertex C x)) (label C (vertex C y)) = hom D x y) = m x y
   simpa only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id] using h'
 
-/-- Every fixed-object map is determined by its Hom maps. -/
+/--
+Fixed-label enriched functors `F` and `G` are equal if `homMap F x y = homMap G x y` for every
+ordered pair of labels.
+-/
 theorem homMaps_ext {C D : FixedObjects O} {F G : C ⟶ D}
     (h : ∀ x y : O, homMap F x y = homMap G x y) : F = G := by
   apply Functor.Fiber.hom_ext

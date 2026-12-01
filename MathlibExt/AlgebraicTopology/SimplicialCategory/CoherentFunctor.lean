@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentMaps
 
 /-!
-# Coherent realization and unit naturality
+# Functoriality of coherent realization
 
-Coherent realization acts on simplicial maps by their action on coherent
-generators. This action preserves identities and composition, and the
-unit is natural with respect to simplicial maps.
+Coherent realization sends simplicial maps to enriched functors and preserves identity maps and
+composition. Insertion of a simplex is natural for this action, giving a natural unit from a
+simplicial set to the coherent nerve of its realization.
 -/
 
 noncomputable section
@@ -25,7 +25,8 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- The realization of an identity map is the enriched identity. -/
+/-- For a simplicial set `K`, realization of its identity map is the identity enriched functor on
+`realization K`. -/
 theorem realizationMap_id (K : SSet.{u}) : realizationMap (𝟙 K) = 𝟙 (realization K) := by
   refine CoherentRealization.hom_ext rfl ?_
   intro x y
@@ -36,7 +37,8 @@ theorem realizationMap_id (K : SSet.{u}) : realizationMap (𝟙 K) = 𝟙 (reali
         _root_.Quotient.mk (congruence (relations K) q x y) (arrowPath K σ i j hx hy a)
       exact map_eval_arrow (𝟙 K) σ i j hx hy a
 
-/-- The realization preserves composition on all enriched Hom paths. -/
+/-- For simplicial maps `f : K ⟶ L` and `g : L ⟶ N`, `realizationMap (f ≫ g) = realizationMap f ≫
+realizationMap g`. -/
 theorem realizationMap_comp {K L N : SSet.{u}} (f : K ⟶ L) (g : L ⟶ N) :
     realizationMap (f ≫ g) = realizationMap f ≫ realizationMap g := by
   refine CoherentRealization.hom_ext rfl ?_
@@ -54,14 +56,16 @@ theorem realizationMap_comp {K L N : SSet.{u}} (f : K ⟶ L) (g : L ⟶ N) :
       exact hfg.trans (hg.symm.trans (congrArg
         (fun t => ((realizationMap g).map (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)).app q t) hf.symm))
 
-/-- The homotopy coherent realization functor on simplicial sets. -/
+/-- The homotopy coherent realization functor from simplicial sets to small simplicial categories.
+ -/
 def realizationFunctor : SSet.{u} ⥤ Carrier.{u} where
   obj := realization
   map f := realizationMap f
   map_id := realizationMap_id
   map_comp := realizationMap_comp
 
-/-- The unit simplex is natural for every input simplicial map. -/
+/-- For a simplicial map `f : K ⟶ L` and simplex `σ` of `K`, inserting `σ` and then applying
+`realizationMap f` equals inserting the image simplex `f.app (op n) σ`. -/
 theorem unit_simplex_naturality {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCategory}
     (σ : K.obj (op n)) :
     simplexInto K σ ≫ realizationMap f = simplexInto L (f.app (op n) σ) := by
@@ -79,7 +83,8 @@ theorem unit_simplex_naturality {K L : SSet.{u}} (f : K ⟶ L) {n : SimplexCateg
           (vertex_image f σ i rfl) (vertex_image f σ j rfl)
           (vertex_map f σ i).symm (vertex_map f σ j).symm)
 
-/-- The natural unit map from a simplicial set to the homotopy coherent nerve of its realization. -/
+/-- The natural transformation whose component at a simplicial set `K` inserts its simplices into
+the coherent nerve of `realization K`. -/
 def unitNatTrans : 𝟭 SSet.{u} ⟶ realizationFunctor ⋙ coherentNerveFunctor where
   app := unit
   naturality K L f := by

@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLimitUniversal
 
 /-!
-# Small limits of simplicial enrichments
+# Small limits and object forgetting
 
-A limit consists of compatible objects together with the corresponding
-Hom limits. Object forgetting preserves these limits. In particular,
-the category of simplicial enrichments has finite limits.
+For a small indexing category `J`, limits of an enriched diagram exist when its object diagram has a
+limit in `Type u` and `SSet.{u}` has limits of shape `J`. Object forgetting preserves these limits.
+Consequently `Carrier.{u}` has all universe-`u` small limits, including finite limits.
 -/
 
 noncomputable section
@@ -27,7 +27,10 @@ open FixedObjects
 variable {J : Type v} [SmallCategory J] (F : J ⥤ Carrier.{u})
 variable [HasLimit (F ⋙ forgetObjects)] [HasLimitsOfShape J SSet.{u}]
 
-/-- Forgetting the enrichment from `cone F` gives a limit cone for the diagram of object types. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+Forgetting the enrichment of `cone F` gives a limit cone for `F ⋙ forgetObjects`.
+-/
 def objectConeIsLimit : IsLimit (forgetObjects.mapCone (cone F)) := by
   apply IsLimit.ofIsoLimit (limit.isLimit (F ⋙ forgetObjects))
   refine Cone.ext (verticesEquiv (fixedObject F)).toIso ?_
@@ -36,31 +39,38 @@ def objectConeIsLimit : IsLimit (forgetObjects.mapCone (cone F)) := by
   intro x
   exact projection_obj F j x
 
-/-- The same object-forgetting functor preserves the complete enriched limit. -/
+/--
+Assume that `F ⋙ forgetObjects` has a limit in `Type u` and that `SSet.{u}` has limits of shape `J`.
+The object-forgetting functor preserves the limit of `F`.
+-/
 instance forgetObjectsPreservesLimit : PreservesLimit F forgetObjects :=
   preservesLimit_of_preserves_limit_cone (isLimit F) (objectConeIsLimit F)
 
-/-- For `J : Type v` with `[SmallCategory J]`, if `Type u` and `SSet.{u}` admit limits of shape
-`J`, then `Carrier.{u}` admits limits of shape `J`. -/
+/--
+For a small indexing category `J`, if `Type u` and `SSet.{u}` have limits of shape `J`, then
+`Carrier.{u}` has limits of shape `J`.
+-/
 instance hasLimitsOfShape [HasLimitsOfShape J (Type u)] : HasLimitsOfShape J Carrier.{u} where
   has_limit F := ⟨⟨cone F, isLimit F⟩⟩
 
-/-- For `J : Type v` with `[SmallCategory J]`, if `Type u` and `SSet.{u}` admit limits of shape
-`J`, object forgetting preserves limits of that shape. -/
+/--
+For a small indexing category `J`, if `Type u` and `SSet.{u}` have limits of shape `J`, object
+forgetting preserves limits of that shape.
+-/
 instance forgetObjectsPreservesLimitsOfShape [HasLimitsOfShape J (Type u)] :
     PreservesLimitsOfShape J forgetObjects.{u} where
   preservesLimit {F} := forgetObjectsPreservesLimit F
 
-/-- `Carrier.{u}` has limits indexed by categories whose objects and morphisms lie in `Type u`. -/
+/--
+The category `Carrier.{u}` has all limits whose indexing object and morphism types lie in `Type u`.
+-/
 instance hasSmallLimits : HasLimitsOfSize.{u, u} Carrier.{u} where
   has_limits_of_shape _J _ := inferInstance
 
-/-- Object forgetting preserves limits indexed by categories whose objects and morphisms lie in
-`Type u`. -/
+/--
+Object forgetting preserves limits whose indexing object and morphism types lie in `Type u`.
+-/
 instance forgetObjectsPreservesSmallLimits : PreservesLimitsOfSize.{u, u} forgetObjects.{u} where
   preservesLimitsOfShape := inferInstance
-
-/-- The category of simplicial enrichments in universe `u` has finite limits. -/
-theorem hasFiniteLimits_original : HasFiniteLimits Carrier.{u} := inferInstance
 
 end CategoryTheory.SimplicialEnrichment.CarrierLimit

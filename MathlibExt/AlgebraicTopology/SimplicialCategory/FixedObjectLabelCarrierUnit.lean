@@ -11,11 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelExtension
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelReadback
 
 /-!
-# The label-pushforward unit on every fixed-label source
+# The enriched inclusion into label pushforward
 
-The source may have any fixed-fiber presentation. Its
-carrier unit, source maps and generator universal property
-are retained, including all endpoint-label equalities.
+For `a : A → O` and `C : FixedObjects A`, the label-pushforward unit gives an enriched functor from
+`C.val` to the pushforward carrier. It sends the vertex labelled by `s` to the vertex labelled by `a
+s`. Its factorization and uniqueness equations translate the pushforward universal property to
+enriched carrier maps.
 -/
 
 noncomputable section
@@ -26,21 +27,28 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects.LabelPushforward
 
 variable {A O : Type u} (a : A → O) (C : FixedObjects A)
 
-/-- The enriched carrier map from C to its label pushforward, sending each source label s to
-its image a s. -/
+/--
+For `a : A → O` and `C : FixedObjects A`, the enriched functor from `C.val` to its label pushforward
+with vertex map induced by `a`.
+-/
 def carrierUnit : C.val ⟶ (object a C).val :=
   (unit a C).val ≫ CarrierReindexing.toTarget (object a C).val
     (fun s => vertex (object a C) (a s))
 
-/-- Every source vertex has precisely its prescribed target label. -/
+/--
+For a label `s : A`, the enriched pushforward unit sends `vertex C s` to the pushforward vertex
+labelled by `a s`.
+-/
 theorem carrierUnit_vertex (s : A) :
     (carrierUnit a C).obj (vertex C s) = vertex (object a C) (a s) :=
   congrArg (fun t => vertex (object a C) (a t)) (map_vertex (unit a C) s)
 
 variable {D : FixedObjects O}
 
-/-- Composing the unit with a restricted target map and projecting to its carrier equals
-carrierUnit followed by that target map. -/
+/--
+For a fixed-label map `G` from the pushforward to `D`, the restricted unit composite followed by
+target projection equals `carrierUnit a C ≫ G.val`.
+-/
 theorem carrierUnit_projection (G : object a C ⟶ D) :
     (unit a C ≫ LabelRestriction.map a G).val ≫
       CarrierReindexing.toTarget D.val (fun s => vertex D (a s)) =
@@ -53,8 +61,10 @@ theorem carrierUnit_projection (G : object a C ⟶ D) :
     ((congrArg (fun k => (unit a C).val ≫ k)
       (CarrierLabelExtension.restriction_projection a G)).trans (Category.assoc _ _ _).symm)
 
-/-- The presented extension composed after carrierUnit equals F followed by the projection
-from the restricted target to D. -/
+/--
+For a fixed-label map `F` from `C` to the restriction of `D`, the enriched unit followed by its
+extension equals `F.val` followed by the target projection.
+-/
 theorem carrierUnit_desc (F : C ⟶ LabelRestriction.object a D) :
     carrierUnit a C ≫ (desc a C F).val =
       F.val ≫ CarrierReindexing.toTarget D.val (fun s => vertex D (a s)) := by
@@ -62,8 +72,10 @@ theorem carrierUnit_desc (F : C ⟶ LabelRestriction.object a D) :
     G.val ≫ CarrierReindexing.toTarget D.val (fun s => vertex D (a s))) (unit_desc a C F)
   exact (carrierUnit_projection a C (desc a C F)).symm.trans h
 
-/-- Precomposition with carrierUnit a C is injective on fixed-label maps from object a C
-to D. -/
+/--
+For maps from the label pushforward of `C` to `D`, precomposition with `carrierUnit a C` is
+injective.
+-/
 theorem carrierUnit_ext :
     Function.Injective (fun G : object a C ⟶ D => carrierUnit a C ≫ G.val) := by
   intro F G h

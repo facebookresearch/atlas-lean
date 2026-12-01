@@ -11,11 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentUnit
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentVertices
 
 /-!
-# The evaluation counit of coherent realization
+# Evaluation of coherent realization
 
-Evaluation sends each coherent generator to its image under the enriched
-simplex functor. The generator relations are respected, giving a counit
-map whose object and Hom maps are determined by evaluation.
+For a small simplicial category `C`, evaluation of each enriched simplex defines an enriched functor
+from the realization of its coherent nerve to `C`. Evaluation respects the identity, composition and
+simplex-operator relations of the realization and satisfies the coherent-nerve triangle identity.
 -/
 
 noncomputable section
@@ -26,12 +26,15 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- Reading a vertex of a coherent-nerve simplex gives exactly its enriched object. -/
+/-- For an enriched simplex `σ` in a simplicial category `C` and vertex `i`, evaluating the vertex
+of `σ` selected by `i` gives the object `σ.obj i`. -/
 theorem vertexOf_vertex (C : Carrier.{u}) {n : SimplexCategory} (σ : CoherentSimplexIn C n)
     (i : coherentSimplex.{u} n) :
     vertexOf C (vertex (coherentNerveFunctor.obj C) σ i) = σ.obj i := rfl
 
-/-- The object and Hom evaluation of the coherent generating quiver. -/
+/-- For a simplicial category `C`, the interpretation of the coherent-nerve generating quiver that
+evaluates vertices as objects of `C` and generators by the enriched Hom maps of their
+simplices. -/
 def counitInterpretation (C : Carrier.{u}) :
     Interpretation (generatingQuiver (coherentNerveFunctor.obj C)) C where
   obj := vertexOf C
@@ -49,8 +52,9 @@ def counitInterpretation (C : Carrier.{u}) :
               (congrArg (vertexOf C) hx) (congrArg (vertexOf C) hy))
           exact congr($(φ.naturality f) a) }
 
-/-- Each generating path is evaluated by its enriched Hom map and endpoint
-transports. -/
+/-- For an enriched simplex `σ`, vertices `i,j`, endpoint equations `hx,hy` and a Hom simplex `a`,
+evaluation of its generating path is `σ.map i j` applied to `a`, followed by transport along
+the evaluated endpoint equations. -/
 theorem counit_eval_arrow (C : Carrier.{u}) {n : SimplexCategory} (σ : CoherentSimplexIn C n)
     (i j : coherentSimplex.{u} n) {x y : (coherentNerveFunctor.obj C) _⦋0⦌}
     (hx : vertex (coherentNerveFunctor.obj C) σ i = x)
@@ -62,7 +66,8 @@ theorem counit_eval_arrow (C : Carrier.{u}) {n : SimplexCategory} (σ : Coherent
   congr($((counitInterpretation C).generator_eval x y).app q
     (arrow (coherentNerveFunctor.obj C) σ i j hx hy a))
 
-/-- Evaluation satisfies every defining coherent realization equation. -/
+/-- For a simplicial category `C`, two generating paths related by an identity, composition or
+simplex-operator relation have equal evaluations under `counitInterpretation C`. -/
 theorem counit_relations (C : Carrier.{u}) (q : SimplexCategoryᵒᵖ)
     (x y : (coherentNerveFunctor.obj C) _⦋0⦌)
     (p r : Path (generatingQuiver (coherentNerveFunctor.obj C)) q x y)
@@ -118,15 +123,18 @@ theorem counit_relations (C : Carrier.{u}) (q : SimplexCategoryᵒᵖ)
           (vertex_operator (coherentNerveFunctor.obj C) f σ j).symm
           (((coherentSimplexMap f).map i j).app q a)).symm
 
-/-- The coherent realization evaluation counit on the enriched category carrier. -/
+/-- For a simplicial category `C`, the enriched evaluation functor from the coherent realization
+of its nerve to `C`. -/
 def counit (C : Carrier.{u}) : realization (coherentNerveFunctor.obj C) ⟶ C :=
   (counitInterpretation C).descend (relations (coherentNerveFunctor.obj C)) (counit_relations C)
 
-/-- The counit reads the individual enriched object of the given coherent vertex. -/
+/-- For a zero simplex `x` of the coherent nerve of `C`, the counit sends `x` to the object
+`vertexOf C x`. -/
 theorem counit_obj (C : Carrier.{u}) (x : (coherentNerveFunctor.obj C) _⦋0⦌) :
     (counit C).obj x = vertexOf C x := rfl
 
-/-- Counit evaluation of a inserted coherent Hom is the same enriched Hom map. -/
+/-- For an enriched simplex `σ` of `C` and vertices `i,j`, insertion of its Hom map followed by
+the counit equals `σ.map i j`. -/
 theorem counit_simplexHom (C : Carrier.{u}) {n : SimplexCategory} (σ : CoherentSimplexIn C n)
     (i j : coherentSimplex.{u} n) :
     simplexHom (coherentNerveFunctor.obj C) σ i j rfl rfl ≫
@@ -136,7 +144,8 @@ theorem counit_simplexHom (C : Carrier.{u}) {n : SimplexCategory} (σ : Coherent
   ext q a
   exact counit_eval_arrow C σ i j rfl rfl a
 
-/-- The nerve triangle is the identity on every coherent simplex. -/
+/-- For a simplicial category `C`, the unit of its coherent nerve followed by the nerve of the
+evaluation counit is the identity simplicial map. -/
 theorem nerve_triangle (C : Carrier.{u}) :
     unit (coherentNerveFunctor.obj C) ≫ coherentNerveFunctor.map (counit C) =
       𝟙 (coherentNerveFunctor.obj C) := by

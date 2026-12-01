@@ -10,13 +10,14 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectLabelRestriction
 import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectPresentations
 
-/-! # Path presentation for arbitrary-label enriched pushforward
+/-!
+# A presentation for label pushforward
 
-Each generator retains its source label, target label and
-Hom simplex, together with the prescribed two image equalities. Free
-paths use the target labels. Only identity and
-Composition equations generate the simplicial congruence; distinct
-source objects with equal images are not treated as the same source.
+For `a : A → O` and `C : FixedObjects A`, generators on `O` consist of source Hom simplices tagged
+by both source labels and equalities specifying their images under `a`. Quotient free paths by the
+source identity and composition relations. The map `a` may be noninjective: paths newly made
+composable by relabelling are not assigned a source composite unless their edges are composable in
+`C`.
 -/
 
 noncomputable section
@@ -29,20 +30,36 @@ open SimplicialQuiver
 
 variable {A O : Type u} (a : A → O) (C : FixedObjects A)
 
-/-- An Hom generator retains both labels and both prescribed target images. -/
+/--
+For target labels `x y : O` and simplex degree `q`, a generator consists of source labels `s,t : A`,
+equalities `a s = x` and `a t = y`, and a simplex in `hom C s t`.
+-/
 structure Generator (x y : O) (q : SimplexCategoryᵒᵖ) where
-  /-- Its source object. -/
+  /--
+  The source label in `A` of the tagged Hom generator.
+  -/
   source : A
-  /-- Its target object. -/
+  /--
+  The target label in `A` of the tagged Hom generator.
+  -/
   target : A
-  /-- Its source has the specified target label. -/
+  /--
+  The equality identifying the image of the source label under `a` with the target label `x`.
+  -/
   source_eq : a source = x
-  /-- Its target has the specified target label. -/
+  /--
+  The equality identifying the image of the target label under `a` with the target label `y`.
+  -/
   target_eq : a target = y
-  /-- A degree-q simplex in hom C source target. -/
+  /--
+  The degree-`q` simplex in the source Hom simplicial set between the two tagged source labels.
+  -/
   simplex : (hom C source target).obj q
 
-/-- All Hom generators at two target labels, with every scalar operator. -/
+/--
+For labels `x y : O`, the simplicial set of tagged source Hom generators with those images under
+`a`.
+-/
 def generatedHom (x y : O) : SSet.{u} where
   obj q := Generator a C x y q
   map f := ↾fun g => ⟨g.source, g.target, g.source_eq, g.target_eq,
@@ -61,20 +78,29 @@ def generatedHom (x y : O) : SSet.{u} where
     rw [(hom C s t).map_comp]
     rfl
 
-/-- The generating quiver on all prescribed target labels. -/
+/--
+The simplicial quiver on `O` whose Hom objects are the tagged source Hom generators.
+-/
 def quiver : Data O := ⟨generatedHom a C⟩
 
-/-- The simplicial map sending a source Hom simplex to its generator with source s, target t
-and target labels a s and a t. -/
+/--
+For source labels `s t : A`, the simplicial map inserting a Hom simplex as a generator with images
+`a s` and `a t`.
+-/
 def inclusion (s t : A) : hom C s t ⟶ (quiver a C).Hom (a s) (a t) where
   app q := ↾fun c => ⟨s, t, rfl, rfl, c⟩
   naturality q r f := by ext c; rfl
 
-/-- Each Hom simplex gives its length-one path on the target labels. -/
+/--
+For source labels `s t : A`, the map inserting a Hom simplex as a length-one free path from `a s` to
+`a t`.
+-/
 def freeSourceHom (s t : A) : hom C s t ⟶ freeHom (quiver a C) (a s) (a t) :=
   inclusion a C s t ≫ SimplicialQuiver.generator (quiver a C) (a s) (a t)
 
-/-- A source identity generator at s is related to the empty path at a s. -/
+/--
+The relation identifying a source identity generator at `s` with the empty path at `a s`.
+-/
 inductive UnitRelation : ∀ (q : SimplexCategoryᵒᵖ) (x y : O),
     Path (quiver a C) q x y → Path (quiver a C) q x y → Prop where
   | mk (q : SimplexCategoryᵒᵖ) (s : A) :
@@ -82,9 +108,10 @@ inductive UnitRelation : ∀ (q : SimplexCategoryᵒᵖ) (x y : O),
         ((freeSourceHom a C s s).app q ((identityMap C s).app q PUnit.unit))
         (@Quiver.Path.nil O (quiverAt (quiver a C) q) (a s))
 
-/-- For degree-q Hom simplices composable in the source C, relate the generator of their source
-composite to the concatenation of their image generators. Relabelling can make further pairs
-composable without providing a source composite for them. -/
+/--
+The relation identifying the generator of a composite of source Hom simplices with the concatenation
+of their image generators. Both edges must be composable in the source category `C`.
+-/
 inductive CompositionRelation : ∀ (q : SimplexCategoryᵒᵖ) (x y : O),
     Path (quiver a C) q x y → Path (quiver a C) q x y → Prop where
   | mk (q : SimplexCategoryᵒᵖ) (s t r : A)
@@ -94,15 +121,22 @@ inductive CompositionRelation : ∀ (q : SimplexCategoryᵒᵖ) (x y : O),
         (@Quiver.Path.comp O (quiverAt (quiver a C) q) (a s) (a t) (a r)
           ((freeSourceHom a C s t).app q f) ((freeSourceHom a C t r).app q g))
 
-/-- The generating relation is the disjunction of the source identity and source composition
-relations in each degree and at each target label pair. -/
+/--
+The degreewise generating relation given by the disjunction of source identity and source
+composition relations.
+-/
 def relations : Relations (quiver a C) := fun q x y p r =>
   UnitRelation a C q x y p r ∨ CompositionRelation a C q x y p r
 
-/-- The quotient of free paths, keeping every prescribed target label. -/
+/--
+The simplicial category labelled by `O` presented by the tagged generators and source identity and
+composition relations.
+-/
 abbrev object : FixedObjects O := Presentations.object (quiver a C) (relations a C)
 
-/-- The source Hom map into the presented target. -/
+/--
+For source labels `s t : A`, the map from `hom C s t` to the presented Hom between `a s` and `a t`.
+-/
 def unitHom (s t : A) : hom C s t ⟶ hom (object a C) (a s) (a t) :=
   inclusion a C s t ≫ Presentations.generator (quiver a C) (relations a C) (a s) (a t)
 
@@ -122,12 +156,16 @@ private theorem unitHom_composition (s t r : A) :
   exact Presentations.relation_eq (quiver a C) (relations a C) q (a s) (a r) _ _
     (Or.inr (CompositionRelation.mk (a := a) (C := C) q s t r f g))
 
-/-- The source map into the restricted presented target preserves the full
-enriched laws. -/
+/--
+The fixed-label enriched functor from `C` to the restriction of its presented pushforward along `a`,
+induced by the source Hom generators.
+-/
 def unit : C ⟶ LabelRestriction.object a (object a C) :=
   ofHomMaps (unitHom a C) (unitHom_identity a C) (unitHom_composition a C)
 
-/-- The unit’s Hom map at source labels s and t is unitHom a C s t. -/
+/--
+For source labels `s t : A`, the Hom map of the pushforward unit is `unitHom a C s t`.
+-/
 @[simp]
 theorem homMap_unit (s t : A) : homMap (unit a C) s t = unitHom a C s t :=
   homMap_ofHomMaps _ _ _ s t

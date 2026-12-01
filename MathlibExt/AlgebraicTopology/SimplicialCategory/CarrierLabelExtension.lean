@@ -9,11 +9,13 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierLabelMaps
 
-/-! # The changing-object unit and prescribed-label extension
+/-!
+# Pushforward along an object function
 
-The path-presentation unit has its object function and
-generator maps. Reindexing projections commute with complete
-Fixed-object functors, retaining every Hom map and endpoint.
+For a simplicial category `C` and an arbitrary function `a : C → O`, its label pushforward is a
+simplicial category labelled by `O`. The enriched inclusion has object function `a` and the
+path-generator maps on Hom simplicial sets. Restriction projections commute with fixed-label
+enriched functors.
 -/
 
 noncomputable section
@@ -29,7 +31,10 @@ private theorem restricted_val_map {A O : Type u} (a : A → O)
   change 𝟙 (hom C (a s) (a t)) ≫ homMap F (a s) (a t) = homMap F (a s) (a t)
   exact Category.id_comp _
 
-/-- Projection retains the fixed-object functor and its two endpoint maps. -/
+/--
+For `a : A → O` and a fixed-label functor `F : C ⟶ D`, restriction along `a` followed by projection
+to `D.val` equals projection to `C.val` followed by `F.val`.
+-/
 theorem restriction_projection {A O : Type u} (a : A → O)
     {C D : FixedObjects O} (F : C ⟶ D) :
     (LabelRestriction.map a F).val ≫
@@ -56,20 +61,30 @@ theorem restriction_projection {A O : Type u} (a : A → O)
 
 variable {O : Type u}
 
-/-- The fixed-target-label path source of the changing-object enrichment. -/
+/--
+The simplicial category labelled by `O` obtained by pushing `C` forward along `a : C → O`.
+-/
 abbrev object (C : Carrier.{u}) (a : C → O) : FixedObjects O :=
   LabelPushforward.object a (CarrierReindexing.source C)
 
-/-- The changing-object generator unit has the prescribed object function. -/
+/--
+The enriched functor from `C` to its pushforward along `a`, induced by the label-pushforward unit
+and the reindexing projection.
+-/
 def inclusion (C : Carrier.{u}) (a : C → O) : C ⟶ (object C a).val :=
   (LabelPushforward.unit a (CarrierReindexing.source C)).val ≫
     CarrierReindexing.toTarget (object C a).val (fun s => vertex (object C a) (a s))
 
-/-- The individual object maps to the same prescribed target label. -/
+/--
+For `x : C`, the inclusion sends `x` to the vertex of the pushforward labelled by `a x`.
+-/
 theorem inclusion_obj (C : Carrier.{u}) (a : C → O) (x : C) :
     (inclusion C a).obj x = vertex (object C a) (a x) := rfl
 
-/-- The Hom maps by the same path-generator inclusion. -/
+/--
+For `x y : C`, the Hom map of the inclusion is the path-generator map `LabelPushforward.unitHom` for
+`a`.
+-/
 theorem inclusion_map (C : Carrier.{u}) (a : C → O) (x y : C) :
     (inclusion C a).map x y = LabelPushforward.unitHom a (CarrierReindexing.source C) x y := by
   change (𝟙 (hom (CarrierReindexing.source C) x y) ≫

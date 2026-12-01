@@ -10,11 +10,11 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CarrierColimits
 
 /-!
-# Small colimits of simplicial enrichments
+# Small colimits of simplicial categories
 
-Small colimits are obtained by taking the colimit of object sets and then
-a fixed-object enriched colimit over those labels. This gives coproducts,
-coequalizers and colimits of arbitrary small diagrams.
+The category `Carrier.{u}` has colimits indexed by categories whose objects and morphisms lie in
+`Type u`. Construct them by taking the colimit of object sets, pushing the stage enrichments to that
+label set, and taking a fixed-label enriched colimit.
 -/
 
 noncomputable section
@@ -23,7 +23,10 @@ open CategoryTheory Limits
 
 namespace CategoryTheory.SimplicialEnrichment.CarrierColimit
 
-/-- `Carrier.{u}` has colimits indexed by categories whose objects and morphisms lie in `Type u`. -/
+/--
+The category `Carrier.{u}` has all colimits whose indexing object and morphism types lie in `Type
+u`.
+-/
 instance hasSmallColimits : HasColimitsOfSize.{u, u} Carrier.{u} where
   has_colimits_of_shape _J _ := inferInstance
 

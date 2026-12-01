@@ -11,11 +11,11 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.StrictCategory
 import MathlibExt.CategoryTheory.Enriched.HomEqualityTransport
 
 /-!
-# Exact Hom transports from functor and endpoint equalities
+# Hom maps under functor and endpoint equalities
 
-Only object equations transport the endpoints of the
-same enriched Hom maps. These elementary equations retain every
-Hom operator and support changing-object arrow retracts.
+For simplicially enriched categories, equality of enriched functors identifies their Hom maps after
+the induced equality transports on target objects. The Hom maps of any enriched functor also commute
+with equality transports on source endpoints and their images under its object function.
 -/
 
 noncomputable section
@@ -27,28 +27,13 @@ namespace CategoryTheory.EnrichedFunctor
 variable {C : Type v} [EnrichedCategory SSet.{u} C]
 variable {D : Type w} [EnrichedCategory SSet.{u} D]
 
-/-- Equality of enriched functors identifies their Hom maps after transport along the induced
-endpoint equalities. -/
+/-- For simplicially enriched categories `C,D`, equal enriched functors `F = G` and objects `x,y`
+of `C`, the Hom map of `F` followed by transport along the induced target-object equalities
+equals the Hom map of `G`. -/
 theorem homMap_transport_of_eq {F G : EnrichedFunctor SSet.{u} C D} (h : F = G) (x y : C) :
     F.map x y ≫ eqToHom (congrArg₂ (fun a b : D => (a ⟶[SSet.{u}] b))
       (congrArg (fun H => H.obj x) h) (congrArg (fun H => H.obj y) h)) = G.map x y := by
   cases h
   simp only [eqToHom_refl, Category.comp_id]
-
-/-- An enriched functor's Hom maps commute with source endpoint transport and its images under
-the object function:
-
-```lean
-eqToHom (congrArg₂ (fun a b : C => (a ⟶[SSet.{u}] b)) hx hy) ≫ F.map x' y' =
-  F.map x y ≫ eqToHom (congrArg₂ (fun a b : D => (a ⟶[SSet.{u}] b))
-    (congrArg F.obj hx) (congrArg F.obj hy))
-```
--/
-theorem homMap_endpoint_transport (F : EnrichedFunctor SSet.{u} C D)
-    {x y x' y' : C} (hx : x = x') (hy : y = y') :
-    eqToHom (congrArg₂ (fun a b : C => (a ⟶[SSet.{u}] b)) hx hy) ≫ F.map x' y' =
-      F.map x y ≫ eqToHom (congrArg₂ (fun a b : D => (a ⟶[SSet.{u}] b))
-        (congrArg F.obj hx) (congrArg F.obj hy)) :=
-  (EnrichedHomEqualityTransport.functor_map F hx hy).symm
 
 end CategoryTheory.EnrichedFunctor

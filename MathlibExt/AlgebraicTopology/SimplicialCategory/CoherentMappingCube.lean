@@ -12,19 +12,18 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentNerveProducts
 import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 
 /-!
-# Coherent Hom cubes
+# Subset nerves as simplicial cubes
 
-The nerve of strict interior subsets is isomorphic to the product of scalar
-intervals. Each coordinate records precisely the membership of its supplied
-interior vertex. The isomorphism includes the empty coordinate family.
+For any set of coordinates I, characteristic functions identify its subset poset with the
+product of two-element ordinals. Taking nerves gives an isomorphism with the product of copies
+of Δ[1], including the empty coordinate family. For endpoints i ≤ j in a linear order, the
+coordinates are the strict interior vertices of the interval.
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures* (2018 version), Example II.1.4,
-  https://emilyriehl.github.io/files/coherent-structures.pdf.
-  This label uses the author PDF's Part II numbering; the revised 2023 text uses different
-  numbering. The example gives the finite-ordinal mapping cubes; the construction for
-  arbitrary linear orders is a generalization in this module.
+Emily Riehl, *Homotopy coherent structures*, arXiv:1801.07404v1 (2018), Example II.1.4,
+https://arxiv.org/pdf/1801.07404v1. The finite-ordinal mapping cube is described there; these
+constructions allow arbitrary coordinate sets and linear orders.
 -/
 
 noncomputable section
@@ -35,27 +34,26 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.MappingCube
 variable {I : Type u}
 
-/-- Boolean coordinate families `I → ULift.{u} (Fin 2)` indexed by an arbitrary type `I : Type u`.
--/
+/-- The product, indexed by I, of lifted two-element ordinals. -/
 abbrev Coordinates (I : Type u) := I → ULift.{u} (Fin 2)
 
 private instance (x y : Coordinates I) : Subsingleton (x ⟶ y) where
   allEq f g := funext (fun i => Subsingleton.elim (f i) (g i))
 
-/-- Membership of an interior vertex is the zero-or-one cube coordinate. -/
+/-- The binary characteristic function of a subset S, with values in the lifted ordinal Fin 2. -/
 def characteristic (S : Set I) (i : I) : ULift.{u} (Fin 2) := by
   classical
   exact if i ∈ S then ULift.up 1 else ULift.up 0
 
-/-- The coordinate family gives exactly the subset of interior vertices at one. -/
+/-- The subset of coordinates where the binary function p has value 1. -/
 def coordinateSet (p : Coordinates I) : Set I := {i | p i = ULift.up 1}
 
-/-- This coordinate equals one precisely at the supplied subset members. -/
+/-- The characteristic function has value 1 at i exactly when i belongs to S. -/
 theorem characteristic_one (S : Set I) (i : I) : characteristic S i = ULift.up 1 ↔ i ∈ S := by
   classical
   by_cases h : i ∈ S <;> simp [characteristic, h]
 
-/-- The membership coordinate is monotone under subset inclusion. -/
+/-- An inclusion S ⊆ T gives a pointwise inequality of characteristic functions. -/
 theorem characteristic_le {S T : Set I} (h : S ⊆ T) (i : I) :
     characteristic S i ≤ characteristic T i := by
   classical
@@ -69,12 +67,12 @@ theorem characteristic_le {S T : Set I} (h : S ⊆ T) (i : I) :
     · simp only [characteristic, ite_eq_right hs, ite_eq_right ht]
       exact le_rfl
 
-/-- Every supplied subset is recovered from its Boolean membership coordinates. -/
+/-- Taking the one-coordinate subset of a characteristic function recovers S. -/
 theorem coordinateSet_characteristic (S : Set I) : coordinateSet (characteristic S) = S := by
   ext i
   exact characteristic_one S i
 
-/-- The Boolean coordinate family is recovered from its member subset. -/
+/-- Taking the characteristic function of the one-coordinate subset recovers p. -/
 theorem characteristic_coordinateSet (p : Coordinates I) : characteristic (coordinateSet p)
   = p := by
   classical
@@ -86,14 +84,14 @@ theorem characteristic_coordinateSet (p : Coordinates I) : characteristic (coord
   · have hp : p i = ULift.up (1 : Fin 2) := ULift.ext h
     simp [characteristic, coordinateSet, hp]
 
-/-- The subset-to-coordinate map as a categorical product functor. -/
+/-- The characteristic-function functor from subsets to binary coordinates. -/
 def characteristicFunctor : Set I ⥤ Coordinates I where
   obj := characteristic
   map f i := homOfLE (characteristic_le f.down.down i)
   map_id S := by funext i; exact Subsingleton.elim _ _
   map_comp f g := by funext i; exact Subsingleton.elim _ _
 
-/-- The inverse functor reads the coordinate-one subset. -/
+/-- The one-coordinate-subset functor from binary coordinates to subsets. -/
 def coordinateFunctor : Coordinates I ⥤ Set I where
   obj := coordinateSet
   map {S T} f := homOfLE (by
@@ -105,22 +103,21 @@ def coordinateFunctor : Coordinates I ⥤ Set I where
     change T i = ULift.up (1 : Fin 2)
     exact ULift.ext (le_antisymm (Fin.le_last _) h))
 
-/-- These coordinate functors are inverses on the subset category. -/
+/-- The characteristic functor followed by the subset functor is the identity on subsets. -/
 theorem characteristic_coordinate_functor :
     characteristicFunctor (I := I) ⋙ coordinateFunctor = 𝟭 (Set I) := by
   refine CategoryTheory.Functor.ext (fun S => coordinateSet_characteristic S) ?_
   intro S T f
   exact Subsingleton.elim _ _
 
-/-- They are also inverses on the Boolean coordinate category. -/
+/-- The subset functor followed by the characteristic functor is the identity on coordinates. -/
 theorem coordinate_characteristic_functor :
     coordinateFunctor (I := I) ⋙ characteristicFunctor = 𝟭 (Coordinates I) := by
   refine CategoryTheory.Functor.ext (fun p => characteristic_coordinateSet p) ?_
   intro p q f
   exact Subsingleton.elim _ _
 
-/-- The subset nerve is the nerve of the Boolean coordinate product
-category. -/
+/-- The subset nerve is isomorphic to the nerve of binary coordinates. -/
 def coordinateNerveIso : nerve (Set I) ≅ nerve (Coordinates I) where
   hom := nerveMap characteristicFunctor
   inv := nerveMap coordinateFunctor
@@ -143,16 +140,17 @@ def coordinateNerveIso : nerve (Set I) ≅ nerve (Coordinates I) where
     intro x y f
     exact Subsingleton.elim _ _
 
-/-- The product of scalar intervals with the supplied coordinate labels. -/
+/-- The simplicial product of Δ[1] indexed by I. -/
 abbrev cube (I : Type u) : SSet.{u} := ∏ᶜ fun _ : I => (Δ[1] : SSet.{u})
 
-/-- The subset-nerve/interval-product isomorphism. -/
+/-- The subset nerve is isomorphic to the simplicial I-cube. -/
 def subsetCubeIso (I : Type u) : nerve (Set I) ≅ cube I :=
   coordinateNerveIso ≪≫ NerveProducts.nervePiIso (fun _ : I => ULift.{u} (Fin 2)) ≪≫
     Limits.Pi.mapIso (fun _ : I => (SSet.stdSimplex.isoNerve.{u} 1).symm)
 
-/-- If `i ≤ j` in a linear order, the nerve of coherent paths from `i` to `j` is isomorphic to the
-product of copies of `Δ[1]` indexed by `{k // i < k ∧ k < j}`. -/
+/-- For i ≤ j, the interval path nerve is isomorphic to the cube indexed by its strict interior
+vertices.
+-/
 def intervalCubeIso {J : Type u} [LinearOrder J] {i j : J} (hij : i ≤ j) :
     nerve (SimplicialThickening.Path i j) ≅ cube (IntervalHom.Interior i j) :=
   IntervalHom.intervalNerveIso hij ≪≫ subsetCubeIso _

@@ -11,18 +11,17 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentCounitNaturality
 import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
-# The coherent realization and nerve adjunction
+# Coherent realization and nerve
 
-Coherent realization, the simplicial presentation on the input vertices, is
-left adjoint to the coherent nerve. The unit and evaluation counit satisfy
-both triangle identities.
+For simplicial sets and small simplicial categories, homotopy coherent realization is left adjoint
+to the homotopy coherent nerve. The unit inserts each simplex into its realization; the counit
+evaluates an enriched simplex. Both composites satisfy the triangle identities on objects and Hom
+simplicial sets.
 
 ## References
 
-- Emily Riehl, *Homotopy coherent structures* (2018 version), Definition II.2.1 and
-  Corollary II.2.6, https://emilyriehl.github.io/files/coherent-structures.pdf.
-  These labels use the author PDF's Part II numbering; the revised 2023 text uses different
-  numbering.
+- Emily Riehl, *Homotopy coherent structures*, arXiv:1801.07404v1, Definition II.2.1 and Corollary
+II.2.6, https://arxiv.org/abs/1801.07404v1.
 -/
 
 noncomputable section
@@ -33,14 +32,16 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- The zero-simplex vertex is literally the same individual input vertex. -/
+/-- For a simplicial set `K` and vertex `x`, evaluation at the unique vertex `zeroPoint` of the
+zero simplex gives `vertex K x zeroPoint = x`. -/
 theorem vertex_zero (K : SSet.{u}) (x : K _⦋0⦌) : vertex K x zeroPoint = x := by
   change K.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op x = x
   rw [SimplexCategory.const_eq_id]
   exact congr($(K.map_id (op ⦋0⦌)) x)
 
-/-- The realization triangle holds on every coherent Hom with its exact
-endpoint equations. -/
+/-- For a simplex `σ` of `K`, vertices `i,j` and equations identifying their images with `x,y`,
+the realization triangle fixes `simplexHom K σ i j hx hy` after transport along `vertex_zero K
+x` and `vertex_zero K y`. -/
 theorem realization_triangle_simplexHom (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y) :
@@ -70,8 +71,8 @@ theorem realization_triangle_simplexHom (K : SSet.{u}) {n : SimplexCategory} (σ
         ((counit (realization K)).map (η.app (op ⦋0⦌) x) (η.app (op ⦋0⦌) y))).symm).trans
           (hw.trans (simplexHom_reindex_comp K σ i j Hx Hy (vertex_zero K x) (vertex_zero K y)))
 
-/-- The realization triangle is the enriched identity, preserving every input
-vertex and Hom path. -/
+/-- For a simplicial set `K`, realization of its unit followed by the counit at `realization K` is
+the identity enriched functor. -/
 theorem realization_triangle (K : SSet.{u}) :
     realizationMap (unit K) ≫ counit (realization K) = 𝟙 (realization K) := by
   refine CoherentRealization.hom_ext (funext (vertex_zero K)) ?_
@@ -81,22 +82,25 @@ theorem realization_triangle (K : SSet.{u}) :
   | mk n σ i j hx hy a =>
       exact congr($(realization_triangle_simplexHom K σ i j hx hy).app q a)
 
-/-- Homotopy coherent realization is left adjoint to the homotopy coherent nerve. -/
+/-- Homotopy coherent realization of simplicial sets is left adjoint to the homotopy coherent
+nerve of small simplicial categories. -/
 def realizationAdjunction : realizationFunctor.{u} ⊣ coherentNerveFunctor where
   unit := unitNatTrans
   counit := counitNatTrans
   left_triangle_components := realization_triangle
   right_triangle_components := nerve_triangle
 
-/-- The adjunction unit is precisely the simplex insertion map. -/
+/-- For every simplicial set `K`, the realization adjunction unit at `K` equals its simplex
+insertion map `unit K`. -/
 theorem realizationAdjunction_unit (K : SSet.{u}) : realizationAdjunction.unit.app K = unit K := rfl
 
-/-- The adjunction counit is precisely the enriched generator
-Evaluation map. -/
+/-- For every small simplicial category `C`, the realization adjunction counit at `C` equals the
+evaluation map `counit C`. -/
 theorem realizationAdjunction_counit (C : Carrier.{u}) : realizationAdjunction.counit.app C
   = counit C := rfl
 
-/-- The coherent Hom equivalence is a natural bijection of strict maps. -/
+/-- For a simplicial set `K` and small simplicial category `C`, enriched functors `realization K ⟶
+C` correspond naturally and bijectively to simplicial maps `K ⟶ coherentNerveFunctor.obj C`. -/
 def coherentHomEquiv (K : SSet.{u}) (C : Carrier.{u}) :
     (realization K ⟶ C) ≃ (K ⟶ coherentNerveFunctor.obj C) := realizationAdjunction.homEquiv K C
 

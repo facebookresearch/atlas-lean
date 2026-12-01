@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomUnitsAndEmpty
 
 /-!
-# Composition at a singleton enriched Hom
+# Composition with a terminal endomorphism object
 
-When the source identity is a Hom isomorphism from the scalar
-tensor unit, an identity-preserving diagonal map composes correctly with
-any supplied Hom map. This includes an independently constructed
-outer Horn map; no transported-functor outcome is an input.
+In a simplicial category, invertibility of the identity map from the tensor unit to an endomorphism
+object makes composition with that endomorphism object a unit operation. An identity-preserving map
+on such an endomorphism object therefore satisfies the corresponding composition equation with any
+map on an adjacent Hom object.
 -/
 
 noncomputable section
@@ -32,9 +32,9 @@ private theorem unit_elem {Y : SSet.{u}} (e : 𝟙_ SSet.{u} ⟶ Y) [IsIso e]
   rw [h₀] at h
   exact h.symm
 
-/-- If the canonical identity map `eId SSet.{u} a` is an isomorphism and
-`eId SSet.{u} a ≫ d = eId SSet.{u} x`, then any supplied Hom map `m` satisfies
-`eComp SSet.{u} a a b ≫ m = (d ⊗ₘ m) ≫ eComp SSet.{u} x x y`. -/
+/-- For simplicial categories `A,B`, objects `a,b,x,y`, an invertible identity map `eId SSet a`, a
+diagonal Hom map `d` with `eId SSet a ≫ d = eId SSet x`, and any adjacent Hom map `m`, one has
+`eComp SSet a a b ≫ m = (d ⊗ₘ m) ≫ eComp SSet x x y`. -/
 theorem left_comp {A B : Carrier.{u}} (a b : A) (x y : B)
     [IsIso (eId SSet.{u} a)]
     (d : (a ⟶[SSet.{u}] a) ⟶ (x ⟶[SSet.{u}] x)) (m : (a ⟶[SSet.{u}] b) ⟶ (x ⟶[SSet.{u}] y))
@@ -60,9 +60,9 @@ theorem left_comp {A B : Carrier.{u}} (a b : A) (x y : B)
   rw [h₀, hS, hD]
   exact hT.symm
 
-/-- If the canonical identity map `eId SSet.{u} b` is an isomorphism and
-`eId SSet.{u} b ≫ d = eId SSet.{u} y`, then any supplied Hom map `m` satisfies
-`eComp SSet.{u} a b b ≫ m = (m ⊗ₘ d) ≫ eComp SSet.{u} x y y`. -/
+/-- For simplicial categories `A,B`, objects `a,b,x,y`, an invertible identity map `eId SSet b`, a
+diagonal Hom map `d` with `eId SSet b ≫ d = eId SSet y`, and any adjacent Hom map `m`, one has
+`eComp SSet a b b ≫ m = (m ⊗ₘ d) ≫ eComp SSet x y y`. -/
 theorem right_comp {A B : Carrier.{u}} (a b : A) (x y : B)
     [IsIso (eId SSet.{u} b)]
     (d : (b ⟶[SSet.{u}] b) ⟶ (y ⟶[SSet.{u}] y)) (m : (a ⟶[SSet.{u}] b) ⟶ (x ⟶[SSet.{u}] y))

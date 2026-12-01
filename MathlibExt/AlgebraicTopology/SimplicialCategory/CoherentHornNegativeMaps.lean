@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHornBoxFaces
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomRetargetAlgebra
 
 /-!
-# Literal negative-piece chart and map comparisons
+# Ordinal charts of negative horn Hom faces
 
-The supplied negative Hom-box chart reads back the ordinal face
-operator with its two outer endpoint transports. Its constructed
-map is precisely the supplied negative-face map under those same
-source and object transports.
+For an interior vertex k, deleting k preserves the two outer interval endpoints. The
+negative-face chart followed by inclusion is the coherent ordinal Hom map with these endpoint
+transports. If the horn retains this face, its negative-piece map agrees with the retained face
+Hom map under the same transports.
 -/
 
 noncomputable section
@@ -28,7 +28,8 @@ namespace CategoryTheory.CoherentRealization.HornNegativeMaps
 open SimplicialEnrichment HornBoxFaces
 variable {n : ℕ} (k : Interior.{u} n)
 
-/-- The raw face endpoints agree with the two outer endpoints. -/
+/-- Identify the negative face’s ordinal-image endpoints with the first and last outer endpoints.
+-/
 def endpointIso :
     (HomBoxDecomposition.negative ((OrdinalFace.embedding (HornBoxFaces.vertex k)) (ULift.up
       0)) k.val
@@ -38,9 +39,9 @@ def endpointIso :
     (HomBoxDecomposition.negative a k.val b : SSet.{u}))
     (ULift.ext (source_zero k)) (ULift.ext (target_last k)))
 
-/-- The negative chart followed by its inclusion is the
-ordinal Hom map with
- exact outer endpoint transport. -/
+/-- The negative-face chart followed by inclusion equals the ordinal face Hom map after outer
+endpoint transport.
+-/
 theorem chart_operator :
     (negativeChart k).hom ≫ (HomBoxDecomposition.negative (ULift.up 0) k.val (ULift.up
       (Fin.last (n + 2)))).ι =
@@ -81,9 +82,9 @@ theorem chart_operator :
 variable {C : Carrier.{u}} {i : Fin (n + 3)}
   (f : (Λ[n + 2, i] : SSet.{u}) ⟶ coherentNerveFunctor.obj C) (hk : HornBoxFaces.vertex k ≠ i)
 
-/-- The constructed negative piece is the supplied negative map with the same exact
-source and
- object endpoint transports. -/
+/-- If the horn retains the k-face, its negative-piece map equals that face’s Hom map transported
+through the negative chart.
+-/
 theorem map_original :
     (endpointIso k).inv ≫
       HornHomFaces.negativeMap f (HornBoxFaces.vertex k) hk

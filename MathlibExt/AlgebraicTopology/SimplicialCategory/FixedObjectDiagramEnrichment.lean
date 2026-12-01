@@ -11,12 +11,12 @@ import MathlibExt.AlgebraicTopology.SimplicialCategory.FixedObjectHomLaws
 import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
 
 /-!
-# Fixed-object Hom diagrams as an enriched category
+# Hom diagrams as a diagram-valued enrichment
 
-A diagram of fixed-object enrichments gives an enrichment over
-the pointwise monoidal category of scalar simplicial-set diagrams. Its
-Objects are the unchanged labels, and all operations and laws
-are the operations at each indexing object.
+For a diagram `F : J ⥤ FixedObjects O` indexed by any category `J`, its Hom simplicial sets assemble
+into functors `J ⥤ SSet.{u}`. Stage identities and compositions give an enrichment of `O` in the
+pointwise monoidal category `J ⥤ SSet.{u}`. No size or limit-existence hypothesis on `J` is
+required.
 -/
 
 noncomputable section
@@ -28,17 +28,25 @@ namespace CategoryTheory.SimplicialEnrichment.FixedObjects
 variable {O : Type u} {J : Type v} [Category.{w} J]
   (F : J ⥤ FixedObjects O)
 
-/-- The diagram of Hom objects at two fixed individual labels. -/
+/--
+For labels `x y : O`, the simplicial-set diagram whose value at `j` is `hom (F.obj j) x y` and whose
+transition maps are induced by `F`.
+-/
 def homDiagram (x y : O) : J ⥤ SSet.{u} := F ⋙ evaluation x y
 
-/-- The enriched identity in the pointwise Hom diagram. -/
+/--
+For a label `x`, the identity map in the pointwise Hom diagram, given at each stage by its enriched
+identity.
+-/
 def diagramIdentity (x : O) : 𝟙_ (J ⥤ SSet.{u}) ⟶ homDiagram F x x where
   app j := identityMap (F.obj j) x
   naturality j k f := by
     change 𝟙 _ ≫ identityMap (F.obj k) x = identityMap (F.obj j) x ≫ homMap (F.map f) x x
     exact (Category.id_comp _).trans (identityMap_homMap (F.map f) x).symm
 
-/-- The composition on the pointwise Hom diagrams. -/
+/--
+For labels `x y z : O`, the map of Hom diagrams given at every stage by enriched composition.
+-/
 def diagramComposition (x y z : O) : homDiagram F x y ⊗ homDiagram F y z ⟶ homDiagram F x z where
   app j := compositionMap (F.obj j) x y z
   naturality j k f := by
@@ -46,8 +54,10 @@ def diagramComposition (x y z : O) : homDiagram F x y ⊗ homDiagram F y z ⟶ h
       compositionMap (F.obj k) x y z = compositionMap (F.obj j) x y z ≫ homMap (F.map f) x z
     exact (compositionMap_homMap (F.map f) x y z).symm
 
-/-- The enrichment of O over J ⥤ SSet whose Hom diagrams, identities and compositions are
-defined pointwise from F. -/
+/--
+The enrichment of `O` in `J ⥤ SSet.{u}` with Hom diagrams, identities, and composition defined
+pointwise from `F`.
+-/
 @[instance_reducible]
 def diagramEnrichment : EnrichedCategory (J ⥤ SSet.{u}) O where
   Hom := homDiagram F
@@ -74,14 +84,20 @@ def diagramEnrichment : EnrichedCategory (J ⥤ SSet.{u}) O where
     exact e_assoc SSet.{u} (vertex (F.obj j) a) (vertex (F.obj j) b)
       (vertex (F.obj j) c) (vertex (F.obj j) d)
 
-/-- The Hom object of diagramEnrichment F at x and y is homDiagram F x y. -/
+/--
+For labels `x y : O`, the Hom object of `diagramEnrichment F` is `homDiagram F x y`.
+-/
 theorem diagramEnrichment_hom (x y : O) : (diagramEnrichment F).Hom x y = homDiagram F x y := rfl
 
-/-- Evaluation of the Hom diagram retains the scalar Hom at that indexing object. -/
+/--
+For labels `x y : O` and stage `j`, the value of `homDiagram F x y` at `j` is `hom (F.obj j) x y`.
+-/
 @[simp]
 theorem homDiagram_obj (x y : O) (j : J) : (homDiagram F x y).obj j = hom (F.obj j) x y := rfl
 
-/-- The Hom diagram acts on f by homMap (F.map f) x y. -/
+/--
+For labels `x y : O` and `f : j ⟶ k`, the Hom-diagram transition map is `homMap (F.map f) x y`.
+-/
 @[simp]
 theorem homDiagram_map (x y : O) {j k : J} (f : j ⟶ k) :
     (homDiagram F x y).map f = homMap (F.map f) x y := rfl

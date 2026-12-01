@@ -12,12 +12,11 @@ import Mathlib.CategoryTheory.Functor.FullyFaithful
 import Mathlib.CategoryTheory.Equivalence
 
 /-!
-# Every Hom map of a carrier isomorphism is an isomorphism
+# Hom maps of enriched isomorphisms
 
-The canonical scalar functor reads each complete Hom component.
-Its image of the enriched isomorphism is a Cat isomorphism,
-whose functor is fully faithful. Every coefficient map
-is therefore bijective, retaining all objects and operators.
+An isomorphism of small simplicial categories induces an isomorphism between the Hom simplicial sets
+at every pair of source objects. The same holds for an enriched functor that is an isomorphism in
+the category of small simplicial categories.
 -/
 
 noncomputable section
@@ -26,8 +25,9 @@ open CategoryTheory
 
 namespace CategoryTheory.SimplicialEnrichment
 
-/-- An isomorphism of simplicial enrichments induces an isomorphism on every Hom object. -/
-theorem originalIso_hom_isIso {C D : Carrier.{u}} (e : C ≅ D) (x y : C) : IsIso (e.hom.map
+/-- For an isomorphism `e : C ≅ D` of simplicial categories and objects `x,y` of `C`, the Hom map
+`e.hom.map x y` is an isomorphism of simplicial sets. -/
+theorem iso_hom_isIso {C D : Carrier.{u}} (e : C ≅ D) (x y : C) : IsIso (e.hom.map
   x y) := by
   have hq (q : SimplexCategoryᵒᵖ) : IsIso ((e.hom.map x y).app q) := by
     let E := Cat.equivOfIso ((ScalarCategoryAdjunction.scalar q).mapIso e)
@@ -37,9 +37,10 @@ theorem originalIso_hom_isIso {C D : Carrier.{u}} (e : C ≅ D) (x y : C) : IsIs
   let _ : ∀ q, IsIso ((e.hom.map x y).app q) := hq
   exact NatIso.isIso_of_isIso_app _
 
-/-- An invertible enriched functor has invertible Hom maps at every source pair. -/
-theorem originalMap_hom_isIso {C D : Carrier.{u}} (F : C ⟶ D) [IsIso F] (x y : C) : IsIso
+/-- For an invertible enriched functor `F : C ⟶ D` and objects `x,y` of `C`, the Hom map `F.map x
+y` is an isomorphism of simplicial sets. -/
+theorem map_hom_isIso_of_isIso {C D : Carrier.{u}} (F : C ⟶ D) [IsIso F] (x y : C) : IsIso
   (F.map x y) :=
-  originalIso_hom_isIso (asIso F) x y
+  iso_hom_isIso (asIso F) x y
 
 end CategoryTheory.SimplicialEnrichment

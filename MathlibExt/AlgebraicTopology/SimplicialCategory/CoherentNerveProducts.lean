@@ -14,10 +14,10 @@ import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Products
 /-!
 # Products of categorical nerves
 
-The pointwise category and its projections are the pinned
-`CategoryTheory.pi` and `Pi.eval`. Assembly reuses `Functor.pi'`.
-The resulting nerve/product isomorphism preserves every
-object, arrow, scalar operator and projection, including an empty index.
+For any small family of small categories `C i`, the nerve of their pointwise product category is
+isomorphic to the product of their nerves. The forward map is induced by the evaluation functors,
+and the inverse assembles a family of simplices into a functor to the product category. The
+construction also applies to an empty indexing type.
 -/
 
 noncomputable section
@@ -28,20 +28,22 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization.NerveProducts
 variable {I : Type u} (C : I → Type u) [∀ i, Category.{u} (C i)]
 
-/-- The family of categorical nerves. -/
+/-- For a small family of small categories `C i`, the simplicial set `nerve (C i)` at index `i`. -/
 abbrev nerves (i : I) : SSet.{u} := nerve (C i)
 
-/-- Nerve projections into the product of the coordinate nerves. -/
+/-- For a small family of small categories `C i`, the map from the nerve of their product category
+to the product of their nerves induced by all evaluation functors. -/
 def toProduct : nerve (∀ i, C i) ⟶ ∏ᶜ nerves C :=
   Limits.Pi.lift (fun i => nerveMap (CategoryTheory.Pi.eval C i))
 
-/-- Each product projection is the categorical nerve projection map. -/
+/-- For each index `i`, the map `toProduct C` followed by the `i`-th simplicial product projection
+equals the nerve of the categorical evaluation functor `Pi.eval C i`. -/
 theorem toProduct_π (i : I) :
     toProduct C ≫ Limits.Pi.π (nerves C) i = nerveMap (CategoryTheory.Pi.eval C i) :=
   Limits.Pi.lift_comp_π _ _
 
-/-- Assemble coordinate nerve simplices into a simplex of the nerve of the pointwise product
-category. -/
+/-- For a small family of small categories `C i`, the map from the product of their nerves to the
+nerve of their product category, obtained by assembling the coordinate simplex functors. -/
 def fromProduct : ∏ᶜ nerves C ⟶ nerve (∀ i, C i) where
   app q := ↾fun p => CategoryTheory.Functor.pi'
     (fun i => (Limits.Pi.π (nerves C) i).app q p)
@@ -51,8 +53,8 @@ def fromProduct : ∏ᶜ nerves C ⟶ nerve (∀ i, C i) where
     exact congrArg (fun F => CategoryTheory.Functor.pi' F)
       (funext (fun i => congr($((Limits.Pi.π (nerves C) i).naturality f) p)))
 
-/-- The nerve of the pointwise product category is the product of its
-nerves. -/
+/-- For any small family of small categories `C i`, the nerve of the pointwise product category is
+isomorphic to the product of the nerves, including when the indexing type is empty. -/
 def nervePiIso : nerve (∀ i, C i) ≅ ∏ᶜ nerves C where
   hom := toProduct C
   inv := fromProduct C
@@ -80,7 +82,8 @@ def nervePiIso : nerve (∀ i, C i) ≅ ∏ᶜ nerves C where
     intro p
     exact congr($(toProduct_π C i).app q ((fromProduct C).app q p))
 
-/-- Coordinate projection readback for the nerve/product isomorphism. -/
+/-- For each index `i`, the forward nerve-product isomorphism followed by the `i`-th product
+projection equals the nerve of `Pi.eval C i`. -/
 theorem nervePiIso_π (i : I) :
     (nervePiIso C).hom ≫ Limits.Pi.π (nerves C) i = nerveMap (CategoryTheory.Pi.eval C i) :=
   toProduct_π C i

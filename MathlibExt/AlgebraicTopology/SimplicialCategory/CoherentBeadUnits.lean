@@ -7,15 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 
 -- Author: @toskua
-import MathlibExt.AlgebraicTopology.SimplicialCategory.OriginalCoherentBeadCompositionLaws
+import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentBeadComposition
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentHomUnitsAndEmpty
 
 /-!
-# The zero-bead identity relation
+# Zero-dimensional beads
 
-A zero-dimensional bead has the same two vertices.
-Its complete singleton coefficient evaluates to the
-empty path, by the identity relation.
+A bead of dimension zero in a simplicial set has equal source and target vertices. If both endpoints
+are labeled by a vertex `x`, its evaluation in coherent realization is the quotient class of the
+empty path at `x`.
 -/
 
 noncomputable section
@@ -25,11 +25,11 @@ universe u
 open CategoryTheory Opposite MonoidalCategory
 open scoped Simplicial
 
-namespace CategoryTheory.CoherentRealization.OriginalBead
+namespace CategoryTheory.CoherentRealization.CoherentBead
 
 open SimplicialEnrichment SimplicialQuiver
 
-/-- A bead of dimension zero has equal source and target vertices. -/
+/-- For a bead `b : Bead K x y q` with `b.dimension = 0`, its endpoint equations imply `x = y`. -/
 theorem zero_endpoints {K : SSet.{u}} {x y : K _⦋0⦌} {q : SimplexCategoryᵒᵖ}
     (b : Bead K x y q) (h : b.dimension = 0) : x = y := by
   cases b with
@@ -38,8 +38,8 @@ theorem zero_endpoints {K : SSet.{u}} {x y : K _⦋0⦌} {q : SimplexCategoryᵒ
     subst n
     exact hx.symm.trans hy
 
-/-- A bead of dimension zero with both endpoints `x` evaluates to the quotient class of the empty
-path at `x`. -/
+/-- For a bead `b : Bead K x x q` with `b.dimension = 0`, its evaluation is the quotient class of
+the empty path at `x`. -/
 theorem zero_evaluation {K : SSet.{u}} {x : K _⦋0⦌} {q : SimplexCategoryᵒᵖ}
     (b : Bead K x x q) (h : b.dimension = 0) :
     b.evaluation =
@@ -55,4 +55,4 @@ theorem zero_evaluation {K : SSet.{u}} {x : K _⦋0⦌} {q : SimplexCategoryᵒ�
     exact (congrArg ((simplexHom K σ (initial.{u} 0) (initial.{u} 0) hx hx).app q) hp).trans
       (_root_.Quotient.sound (Closure.relation (Equations.identity q σ (initial.{u} 0) hx)))
 
-end CategoryTheory.CoherentRealization.OriginalBead
+end CategoryTheory.CoherentRealization.CoherentBead

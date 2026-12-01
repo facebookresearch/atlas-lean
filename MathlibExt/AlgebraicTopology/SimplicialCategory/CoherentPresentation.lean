@@ -10,12 +10,12 @@ LICENSE file in the root directory of this source tree.
 import MathlibExt.AlgebraicTopology.SimplicialCategory.CoherentGenerators
 
 /-!
-# The coherent realization presentation
+# Presentation of coherent realization
 
-Its object type is the set of input vertices. The
-generating relations impose coherent-simplex identities, composition,
-and every outer simplex operator. Their simplicial congruence produces
-Hom simplicial sets and an enriched category.
+For a simplicial set `K`, coherent realization is the simplicial category presented by its vertices
+and coherent Hom generators. The relations identify coherent identities with empty paths, coherent
+composition with concatenation, and generators related by an outer simplex operator. Each simplex of
+`K` defines an enriched functor from its coherent simplex to this realization.
 -/
 
 noncomputable section
@@ -26,7 +26,9 @@ open scoped Simplicial
 namespace CategoryTheory.CoherentRealization
 open SimplicialEnrichment SimplicialQuiver
 
-/-- The generating equations for coherent realization, at the same endpoints. -/
+/-- For a simplicial set `K`, the relations on generating paths that identify coherent identities
+with empty paths, coherent composition with path concatenation, and restriction by a simplex
+operator with its action on a coherent Hom simplex. -/
 inductive Equations (K : SSet.{u}) :
     ∀ {q : SimplexCategoryᵒᵖ} {x y : K _⦋0⦌},
       Path (generatingQuiver K) q x y → Path (generatingQuiver K) q x y → Prop
@@ -50,21 +52,24 @@ inductive Equations (K : SSet.{u}) :
           ((vertex_operator K f σ i).symm.trans hx) ((vertex_operator K f σ j).symm.trans hy)
           (((coherentSimplexMap f).map i j).app q a))
 
-/-- These equations are relations on the free coherent generating paths. -/
+/-- For a simplicial set `K`, the identity, composition and simplex-operator equations regarded as
+relations on its generating quiver. -/
 def relations (K : SSet.{u}) : Relations (generatingQuiver K) :=
   fun _ _ _ p q => Equations K p q
 
-/-- The coherent realization, with the individual input vertices as its objects. -/
+/-- For a simplicial set `K`, the simplicial category presented by its coherent generators and
+relations, with the vertices of `K` as objects. -/
 def realization (K : SSet.{u}) : Carrier.{u} := by
   letI := presentedEnrichment (relations K)
   exact SimplicialEnrichment.of (K _⦋0⦌)
 
-/-- The Hom simplicial set of coherent realization at the two supplied vertices. -/
+/-- For vertices `x,y` of a simplicial set `K`, the Hom simplicial set from `x` to `y` in
+`realization K`. -/
 abbrev hom (K : SSet.{u}) (x y : K _⦋0⦌) : SSet.{u} :=
   presentedHom (relations K) x y
 
-/-- A coherent Hom is inserted into realization with exactly its supplied endpoint
-equations. -/
+/-- For a simplex `σ` of `K`, vertices `i,j` and equations `vertex K σ i = x`, `vertex K σ j = y`,
+the map from the coherent Hom between `i,j` to the realization Hom between `x,y`. -/
 def simplexHom (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) {x y : K _⦋0⦌}
     (hx : vertex K σ i = x) (hy : vertex K σ j = y) :
@@ -72,8 +77,8 @@ def simplexHom (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
   app q := ↾fun a => _root_.Quotient.mk _ (arrowPath K σ i j hx hy a)
   naturality q r f := by ext a; rfl
 
-/-- Every input simplex determines an enriched functor into its coherent
-realization. -/
+/-- For a simplex `σ` of `K` in degree `n`, the enriched functor from `coherentSimplex n` to
+`realization K` defined by its vertices and coherent Hom generators. -/
 def simplexInto (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n)) :
     coherentSimplex.{u} n ⟶ realization K where
   obj i := vertex K σ i
@@ -86,11 +91,12 @@ def simplexInto (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n)) :
     exact _root_.Quotient.sound
       (Closure.relation (Equations.composition q σ i j k rfl rfl rfl a.1 a.2))
 
-/-- The functor determined by `σ` sends the coherent vertex `i` to `vertex K σ i`. -/
+/-- For a simplex `σ` of `K` and vertex `i`, its insertion functor sends `i` to `vertex K σ i`. -/
 theorem simplexInto_obj (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i : coherentSimplex.{u} n) : (simplexInto K σ).obj i = vertex K σ i := rfl
 
-/-- The inserted Hom simplex is represented by the coherent generating path. -/
+/-- For a simplex `σ` of `K`, vertices `i,j` and a Hom simplex `a` in degree `q`, the Hom map of
+`simplexInto K σ` sends `a` to the quotient class of its length-one generating path. -/
 theorem simplexInto_map (K : SSet.{u}) {n : SimplexCategory} (σ : K.obj (op n))
     (i j : coherentSimplex.{u} n) (q : SimplexCategoryᵒᵖ) (a : (i ⟶[SSet.{u}] j).obj q) :
     ((simplexInto K σ).map i j).app q a =
