@@ -10,7 +10,7 @@
 
 ## Depends on
 
-- [Double-cut-and-join distance formula](../double-cut-and-join-distance/dcj-distance.md)
+- [Double-cut-and-join distance formula](../../double-cut-and-join-distance/dcj-distance.md)
 
 ## Expansion
 
