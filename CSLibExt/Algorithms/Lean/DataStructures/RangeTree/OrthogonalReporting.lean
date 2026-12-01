@@ -17,8 +17,9 @@ public import Mathlib.Data.Nat.Log
 # Orthogonal range reporting with range trees
 
 We model the static reporting structures of Demaine, *6.851: Advanced Data Structures*,
-Lecture 3, §§3.1–3.2. A list represents occurrences, so coincident input points are retained
-with multiplicity. Coordinate zero is queried first and the endpoints are inclusive. A
+Spring 2012, [Lecture 3](https://courses.csail.mit.edu/6.851/spring21/scribe/lec3.pdf), §§3.1–3.2.
+A list represents occurrences, so coincident input points are retained with multiplicity.
+Coordinate zero is queried first and the endpoints are inclusive. A
 catalog ordered by the current coordinate uses the cuts `< lower` and `≤ upper`; ties are
 never broken by a query endpoint. In the layered base, an occurrence's position in the
 penultimate-coordinate order determines its child; the child inherits the parent's order by
@@ -1022,6 +1023,11 @@ structure Result (β : Type v) where
 /-- Search charge plus the counted emissions. On a report, this is one output charge per point. -/
 def Result.work (r : Result β) : Nat := r.search + r.emitted
 
+/-- Total work is the search charge plus one emission per returned occurrence. -/
+theorem Result.work_eq_search_add_length (r : Result β) :
+    r.work = r.search + r.points.length := by
+  rw [Result.work, r.emitted_eq]
+
 private def Run.finish (r : Run β) : Result β :=
   let out := r.emit ([], 0)
   ⟨out.1, r.search, out.2, by simpa using r.counted ([], 0)⟩
@@ -1770,6 +1776,37 @@ starting with coordinate zero. Both ends are included and a reversed interval is
 def inBox (key : Nat → β → α) (box : List (α × α)) (p : β) : Bool :=
   boxMatch key (fun _ => true) 0 box p
 
+private theorem boxMatch_eq_true_iff (key : Nat → β → α) (p : β) (offset : Nat)
+    (box : List (α × α)) :
+    boxMatch key (fun _ => true) offset box p = true ↔
+      ∀ i (hi : i < box.length),
+        box[i].1 ≤ key (offset + i) p ∧ key (offset + i) p ≤ box[i].2 := by
+  induction box generalizing offset with
+  | nil => simp [boxMatch]
+  | cons bounds tail ih =>
+    simp only [boxMatch, Bool.and_eq_true, closed, decide_eq_true_eq, ih]
+    constructor
+    · rintro ⟨hfirst, htail⟩ i hi
+      cases i with
+      | zero => simpa using hfirst
+      | succ i =>
+        have hi' : i < tail.length := Nat.lt_of_succ_lt_succ hi
+        have ho : offset + 1 + i = offset + (i + 1) := by omega
+        simpa only [List.getElem_cons_succ, ho] using htail i hi'
+    · intro h
+      refine ⟨?_, fun i hi => ?_⟩
+      · have hh := h 0 (Nat.zero_lt_succ tail.length)
+        change bounds.1 ≤ key offset p ∧ key offset p ≤ bounds.2 at hh
+        exact hh
+      · have ho : offset + 1 + i = offset + (i + 1) := by omega
+        simpa only [List.getElem_cons_succ, ho] using h (i + 1) (Nat.succ_lt_succ hi)
+
+/-- The box predicate holds exactly when each listed coordinate is between its closed endpoints. -/
+theorem inBox_eq_true_iff (key : Nat → β → α) (box : List (α × α)) (p : β) :
+    inBox key box p = true ↔ ∀ i (hi : i < box.length),
+      box[i].1 ≤ key i p ∧ key i p ≤ box[i].2 := by
+  simpa only [inBox, Nat.zero_add] using boxMatch_eq_true_iff key p 0 box
+
 private theorem boxMatch_append (key : Nat → β → α) (q : List (α × α))
     (base : β → Bool) (j : Nat) (front : List (α × α)) (p : β) :
     boxMatch key base j (front ++ q) p =
@@ -1799,6 +1836,10 @@ private theorem heightBudget_eq_clog (n : Nat) : heightBudget n = Nat.clog 2 n :
 /-- The scale `10 (1 + ⌈log₂ n⌉)` used to give common finite bounds, with height zero at
 sizes zero and one. -/
 def reportingScale (n : Nat) : Nat := scale (heightBudget n)
+
+/-- The public scale is ten times one plus the ceiling of the base-two logarithm. -/
+theorem reportingScale_eq (n : Nat) : reportingScale n = 10 * (Nat.clog 2 n + 1) := by
+  rw [reportingScale, heightBudget_eq_clog, scale]
 
 /-- Prepared ordinary index in `d + 1` coordinates: `d` balanced nested levels followed by
 one sorted catalog. An input list represents its occurrences, not a deduplicated set. -/
