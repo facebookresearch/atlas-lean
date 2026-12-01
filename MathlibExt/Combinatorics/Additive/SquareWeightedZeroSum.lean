@@ -52,6 +52,7 @@ and $r = v_p(n)$ is its full exponent in $n$.
 
 * `MetaMathlibExt.ncard_scale_unitSquares_primePower`: Lemma 5.
 * `MetaMathlibExt.exists_pair_units_avoiding_prime_squareWeights`: Proposition 17.
+* `MetaMathlibExt.squareWeightedZeroSum_of_reduction_oddPower`: Lemma 9.
 * `MetaMathlibExt.squareWeightedZeroSum_of_reduction_square`: Lemma 13.
 * `MetaMathlibExt.squareWeightedZeroSum_of_primePower_reduction`: Lemma 7.
 * `MetaMathlibExt.weightedConsecutiveConstant_squareSet_le_primePower`: Corollary 8.
@@ -449,6 +450,65 @@ $x \in \mathbb{Z}/n\mathbb{Z}$, $x \in S(n)$ if and only if $x \ne 0$ and
 $x = y^2$ for some $y \in \mathbb{Z}/n\mathbb{Z}$. -/
 public theorem mem_squareSet_iff {n : ℕ} {x : ZMod n} :
     x ∈ squareSet n ↔ x ≠ 0 ∧ ∃ y : ZMod n, x = y ^ 2 := Iff.rfl
+
+/-- **Square-weighted zero sums lift from $p$ to odd powers $p^r$.** Let $p \ge 2$ be a natural
+number and $r$ an odd natural number. Write $S(m)$ for the set of nonzero squares in
+$\mathbb{Z}_m$. Let $x_1, \dots, x_k$ be a sequence in $\mathbb{Z}_{p^r}$ whose reduction
+$\bar x_1, \dots, \bar x_k$ modulo $p$ has an $S(p)$-weighted zero sum, that is, there are
+$b_1, \dots, b_k \in S(p)$ with $\sum_i b_i \bar x_i = 0$. Then there are
+$a_1, \dots, a_k \in S(p^r)$ with $\sum_i a_i x_i = 0$.
+
+This is at least as strong as the reading with weights in $U(p)^2$, the squares of units of
+$\mathbb{Z}_p$, because $U(p)^2 \subseteq S(p)$; the two agree for prime $p$.
+
+Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
+Sequences 27 (2024), Article 24.6.6, Lemma 9. -/
+public theorem squareWeightedZeroSum_of_reduction_oddPower (p r k : ℕ)
+    (hp : 2 ≤ p) (hr : Odd r) (T : Fin k → ZMod (p ^ r))
+    (hT : HasWeightedZeroSum (squareSet p) (fun i => (ZMod.cast (T i) : ZMod p))) :
+    HasWeightedZeroSum (squareSet (p ^ r)) T := by
+  obtain ⟨j, hj⟩ : ∃ j : ℕ, r = 2 * j + 1 := by
+    obtain ⟨j, hj⟩ := hr
+    exact ⟨j, by omega⟩
+  subst r
+  have hp0 : 0 < p := by omega
+  have : NeZero p := ⟨hp0.ne'⟩
+  let d := p ^ (2 * j)
+  let N := p ^ (2 * j + 1)
+  have : NeZero N := ⟨(pow_pos hp0 _).ne'⟩
+  have hd : 0 < d := pow_pos hp0 _
+  have hN : N = d * p := pow_succ p _
+  have hpN : p ∣ N := hN.symm ▸ dvd_mul_left p d
+  let f : ZMod N →+* ZMod p := ZMod.castHom hpN (ZMod p)
+  -- The same scaling criterion proves the sum is zero and each weight is nonzero.
+  have scale_zero (z : ZMod N) : (d : ZMod N) * z = 0 ↔ f z = 0 := by
+    have hz : ((d * z.val : ℕ) : ZMod N) = (d : ZMod N) * z := by
+      rw [Nat.cast_mul, ZMod.natCast_zmod_val]
+    rw [← hz, ZMod.natCast_eq_zero_iff]
+    change N ∣ d * z.val ↔ (ZMod.cast z : ZMod p) = 0
+    rw [ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff]
+    rw [congrArg (fun modulus : ℕ => modulus ∣ d * z.val) hN]
+    exact ⟨Nat.dvd_of_mul_dvd_mul_left hd, Nat.mul_dvd_mul_left d⟩
+  obtain ⟨b, hb, hsum⟩ := hT
+  choose hb0 u hu using hb
+  -- Lift square roots, not units: the modulus `p` need not be prime.
+  let a (i : Fin k) : ZMod N := ((u i).val : ZMod N) ^ 2
+  have ha (i : Fin k) : f (a i) = b i := by
+    rw [show a i = ((u i).val : ZMod N) ^ 2 from rfl, map_pow, map_natCast,
+      ZMod.natCast_zmod_val, hu i]
+  refine ⟨fun i => (d : ZMod N) * a i, ?_, ?_⟩
+  · intro i
+    apply mem_squareSet_iff.mpr
+    refine ⟨fun hz => hb0 i ((ha i).symm.trans ((scale_zero (a i)).mp hz)),
+      (p : ZMod N) ^ j * ((u i).val : ZMod N), ?_⟩
+    rw [mul_pow, ← pow_mul]
+    simp only [d, a, Nat.cast_pow, Nat.mul_comm 2 j]
+  · change ∑ i : Fin k, (d : ZMod N) * a i * T i = 0
+    simp only [mul_assoc, ← Finset.mul_sum]
+    apply (scale_zero _).mpr
+    simp only [map_sum, map_mul, ha]
+    change (∑ i, b i * (ZMod.cast (T i) : ZMod p)) = 0
+    exact hsum
 
 /-- **Consecutive weighted zero sums as closed intervals.** Let $A \subseteq \mathbb{Z}_n$ and
 let $S = (x_0, \ldots, x_{k-1})$ be a sequence in $\mathbb{Z}_n$. Then $S$ has an $A$-weighted
