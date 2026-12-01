@@ -104,13 +104,21 @@ theorem isUpperTriangular_qrR (A : Matrix m (Fin k) ℝ) : (qrR A).IsUpperTriang
   simp only [qrR, of_apply, gramSchmidtNormed, inner_smul_left]
   rw [gramSchmidt_inv_triangular ℝ (colVec A) hjl, mul_zero]
 
-lemma inner_gramSchmidt_self_eq (A : Matrix m (Fin k) ℝ) (j : Fin k) :
-    inner ℝ (gramSchmidt ℝ (colVec A) j) (colVec A j) = ‖gramSchmidt ℝ (colVec A) j‖ ^ 2 := by
-  conv_lhs => rw [gramSchmidt_def'' ℝ (colVec A) j]
+/-- **Gram–Schmidt diagonal identity.** For a family `b` in a real inner product space
+indexed by a linear order with finite strict lower intervals, the inner product of the
+unnormalized Gram–Schmidt vector `v j` with `b j` is `‖v j‖²`. No linear independence
+assumption is needed, and the identity also holds when `v j = 0`. -/
+lemma inner_gramSchmidt_eq_norm_sq {E ι : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [LinearOrder ι] [LocallyFiniteOrderBot ι] (b : ι → E) (j : ι) :
+    inner ℝ (gramSchmidt ℝ b j) (b j) = ‖gramSchmidt ℝ b j‖ ^ 2 := by
+  conv_lhs => rw [gramSchmidt_def'' ℝ b j]
   rw [inner_add_right, inner_sum, real_inner_self_eq_norm_sq, add_eq_left]
   refine sum_eq_zero fun i hi => ?_
-  rw [inner_smul_right, gramSchmidt_orthogonal ℝ (colVec A) (ne_of_gt (mem_Iio.1 hi)),
-    mul_zero]
+  rw [inner_smul_right, gramSchmidt_orthogonal ℝ b (mem_Iio.1 hi).ne', mul_zero]
+
+lemma inner_gramSchmidt_self_eq (A : Matrix m (Fin k) ℝ) (j : Fin k) :
+    inner ℝ (gramSchmidt ℝ (colVec A) j) (colVec A j) = ‖gramSchmidt ℝ (colVec A) j‖ ^ 2 :=
+  inner_gramSchmidt_eq_norm_sq (colVec A) j
 
 /-- The diagonal of `qrR A` is positive when the columns are linearly independent:
 `r_jj = ‖v_j‖`, the norm of the `j`-th Gram–Schmidt vector. -/
