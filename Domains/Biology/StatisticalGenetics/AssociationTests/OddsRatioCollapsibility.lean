@@ -29,7 +29,7 @@ $q = 0$ and $q = 1$.
 
 public section
 
-namespace Domains.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
+namespace WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
 
 @[expose] section
 
@@ -62,11 +62,11 @@ public theorem marginalOddsRatio_eq_of_no_assoc (q : ℝ) (hq0 : 0 ≤ q) (hq1 :
   rw [hmix true, hmix false, hψ false]
   exact mul_div_cancel_right₀ ψ hden.ne'
 
-end Domains.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
+end WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
 
 namespace Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
 
-open Domains.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted (odds)
+open WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted (odds)
 
 /-- **Characterization of odds by cross-multiplication.** For `t ≠ 1`, the odds of `t` equal `o`
 exactly when `t = o * (1 - t)`. -/
