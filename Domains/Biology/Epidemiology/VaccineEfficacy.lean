@@ -217,8 +217,8 @@ theorem likelihood_le {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv Xp : ℕ) 
   · exact (likelihood_lt hTv hTp Xv Xp hrv hrp h).le
 
 /-- **Maximum likelihood estimates of the two rates.** Let `Tv, Tp > 0` be the person-time at risk
-in the vaccine and control arms and `Xv`, `Xp > 0` the numbers of cases, independent Poisson counts
-with means `rv * Tv` and `rp * Tp`, so that the likelihood of the rates is
+in the vaccine and control arms and `Xv` and `Xp` the numbers of cases, with `Xp > 0`, independent
+Poisson counts with means `rv * Tv` and `rp * Tp`, so that the likelihood of the rates is
 `poissonLik (rv * Tv) Xv * poissonLik (rp * Tp) Xp`. On the parameter space `rv ≥ 0`, `rp > 0`, the
 set of maximizers of the likelihood is `{(Xv / Tv, Xp / Tp)}`: the likelihood has a maximum at
 `(Xv / Tv, Xp / Tp)` and at no other point. -/
@@ -242,11 +242,12 @@ theorem isMaxOn_likelihood_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv :
   exact ⟨fun hmax => ⟨⟨hrv, hrp⟩, hmax⟩, fun h' => h'.2⟩
 
 /-- **Maximum likelihood estimate of the vaccine efficacy.** Let `Tv, Tp > 0` be the person-time at
-risk in the vaccine and control arms and `Xv`, `Xp > 0` the numbers of cases, independent Poisson
-counts with means `rv * Tv` and `rp * Tp`. Write the likelihood
+risk in the vaccine and control arms and `Xv` and `Xp` the numbers of cases, with `Xp > 0`,
+independent Poisson counts with means `rv * Tv` and `rp * Tp`. Write the likelihood
 `poissonLik (rv * Tv) Xv * poissonLik (rp * Tp) Xp` in the parametrization `(e, rp)` by the vaccine
-efficacy `e ≤ 1` and the control-arm rate `rp > 0`, with `rv = (1 - e) * rp` (`bijOn_reparam`). Its
-set of maximizers is `{(vaccineEfficacy (Xv / Tv) (Xp / Tp), Xp / Tp)}`: it has a maximum at
+efficacy `e ≤ 1` and the control-arm rate `rp > 0`, with `rv = (1 - e) * rp` (`bijOn_reparam`).
+Over the pairs with `e ≤ 1` and `rp > 0`, its set of maximizers is
+`{(vaccineEfficacy (Xv / Tv) (Xp / Tp), Xp / Tp)}`: it has a maximum at
 `e = 1 - (Xv / Tv) / (Xp / Tp)` and `rp = Xp / Tp`, and at no other point. -/
 theorem sep_isMaxOn_likelihood_vaccineEfficacy {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv : ℕ)
     {Xp : ℕ} (hXp : 0 < Xp) :
@@ -282,7 +283,7 @@ theorem vaccineEfficacy_estimate_le_one {Tv Tp : ℝ} (hTv : 0 ≤ Tv) (hTp : 0 
   vaccineEfficacy_le_one (div_nonneg Xv.cast_nonneg hTv) (div_nonneg Xp.cast_nonneg hTp)
 
 /-- **The boundary estimate of the vaccine efficacy.** For person-times `Tv, Tp > 0` and case
-counts `Xv` and `Xp > 0`, the estimate `vaccineEfficacy (Xv / Tv) (Xp / Tp)`, which is
+counts `Xv` and `Xp` with `Xp > 0`, the estimate `vaccineEfficacy (Xv / Tv) (Xp / Tp)`, which is
 `1 - (Xv / Tv) / (Xp / Tp)`, equals `1` if and only if `Xv = 0`. -/
 theorem vaccineEfficacy_estimate_eq_one_iff {Tv Tp : ℝ} (hTv : 0 < Tv) (hTp : 0 < Tp) (Xv : ℕ)
     {Xp : ℕ} (hXp : 0 < Xp) : vaccineEfficacy (Xv / Tv) (Xp / Tp) = 1 ↔ Xv = 0 := by
