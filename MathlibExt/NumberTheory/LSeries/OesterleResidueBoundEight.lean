@@ -37,8 +37,8 @@ open scoped ComplexOrder
 
 namespace OesterleResidueBoundEight
 
--- The measure `ν = δ_1 + λ_{[1, ∞)}`, of transform `s/(s - 1)`; public for (3.4.9) and
--- Proposition 1.
+/-- The measure `ν = δ_1 + λ_{[1, ∞)}` on `ℝ`, the unit mass at `1` plus Lebesgue measure on
+`[1, ∞)`. Its transform is `s/(s - 1)` for `Re s > 1` (`transform_nu`). -/
 noncomputable def nu : Measure ℝ := Measure.dirac 1 + volume.restrict (Ici 1)
 
 -- `ν` restricted to `(0, ∞)`.
