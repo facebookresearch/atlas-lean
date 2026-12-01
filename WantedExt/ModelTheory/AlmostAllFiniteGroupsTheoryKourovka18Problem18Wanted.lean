@@ -70,8 +70,7 @@ def HoldsFrom (G : Type) [Group G] (m : List (List (Bool × Word))) :
 def SentenceCode.HoldsIn (φ : SentenceCode) (G : Type) [Group G] : Prop :=
   HoldsFrom G φ.2 0 φ.1 fun _ => 1
 
-/-- `φ` holds in almost all finite groups: in every finite group of sufficiently large order
-(equivalently, in all but finitely many finite groups up to isomorphism). -/
+/-- `φ` holds in almost all finite groups: in every finite group of sufficiently large order. -/
 def HoldsInAlmostAllFiniteGroups (φ : SentenceCode) : Prop :=
   ∃ N : ℕ, ∀ (G : Type) [Group G] [Finite G], N ≤ Nat.card G → φ.HoldsIn G
 
