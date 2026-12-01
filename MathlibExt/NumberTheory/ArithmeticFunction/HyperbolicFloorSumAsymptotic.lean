@@ -472,28 +472,13 @@ private theorem series_error {M r : ℕ} (hM : 0 < M) {P : Polynomial ℝ} (hdeg
   congr 1
   simp only [← sum_sub_distrib, sub_mul, mul_sub, mul_assoc]
 
-private theorem exists_global_bound {f : ℕ → ℝ} {α : ℝ} (hα0 : 0 ≤ α)
+private theorem exists_global_bound {f : ℕ → ℝ} {α : ℝ}
     (hf : f =O[atTop] fun n : ℕ => (n : ℝ) ^ α) :
     ∃ C > 0, ∀ n : ℕ, 1 ≤ n → |f n| ≤ C * (n : ℝ) ^ α := by
-  obtain ⟨C₀, hC₀, h⟩ := hf.exists_pos
-  obtain ⟨N, hN⟩ := eventually_atTop.mp h.bound
-  let C : ℝ := C₀ + ∑ k ∈ range N, |f k|
-  have hsum_nn : 0 ≤ ∑ k ∈ range N, |f k| := sum_nonneg fun _ _ => abs_nonneg _
-  have hC : 0 < C := by linarith
+  obtain ⟨C, hC, h⟩ := bound_of_isBigO_nat_atTop hf
   refine ⟨C, hC, fun n hn => ?_⟩
-  by_cases hNn : N ≤ n
-  · have hbound := hN n hNn
-    simp only [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg n) α)] at hbound
-    exact hbound.trans (mul_le_mul_of_nonneg_right (by linarith)
-      (Real.rpow_nonneg (Nat.cast_nonneg n) α))
-  · have hlt : n < N := Nat.lt_of_not_ge hNn
-    have hmem : |f n| ≤ ∑ k ∈ range N, |f k| :=
-      single_le_sum (f := fun k => |f k|) (fun _ _ => abs_nonneg _) (mem_range.mpr hlt)
-    have h1 : (1 : ℝ) ≤ (n : ℝ) ^ α := Real.one_le_rpow (by exact_mod_cast hn) hα0
-    calc
-      |f n| ≤ C := by linarith
-      _ = C * 1 := (mul_one C).symm
-      _ ≤ C * (n : ℝ) ^ α := mul_le_mul_of_nonneg_left h1 hC.le
+  have hpos : (0 : ℝ) < (n : ℝ) ^ α := Real.rpow_pos_of_pos (by exact_mod_cast hn) α
+  simpa only [Real.norm_eq_abs, abs_of_pos hpos] using h hpos.ne'
 
 end
 
@@ -504,6 +489,55 @@ namespace MetaMathlibExt
 open hyperbolic_floor_sum_asymptotic_proof
 
 @[expose] public section
+
+/-- **Linear remainder for hyperbolic floor sums.** Let $r \ge 2$ and let $\tau_r(n)$ be the
+number of ordered factorizations $n = n_1 \cdots n_r$ of $n$ into $r$ positive factors. Let
+$P(t) = \sum_j a_j t^j$ be a real polynomial with
+$\sum_{1 \le n \le x} \tau_r(n) - x P(\log x) = O(x^{1 - 1/r} (\log x)^{r-2})$ as
+$x \to \infty$. Let $f : \mathbb{N} \to \mathbb{R}$ satisfy $f(n) = O(n^\alpha)$ as
+$n \to \infty$ for some real $\alpha$ with $0 \le \alpha < 1$, and for $i \ge 0$ let
+$$C_i = \sum_{n \ge 1} f(n) \left( \frac{(\log n)^i}{n} - \frac{(\log (n+1))^i}{n+1} \right).$$
+Then, as $x \to \infty$,
+$$\sum_{1 \le n \le x} f(\lfloor x/n \rfloor) \, \tau_r(n) = x \sum_{j=0}^{r-1} \sum_{i=0}^{j}
+\binom{j}{i} (-1)^i a_j C_i (\log x)^{j-i} + O(x).$$ -/
+public theorem hyperbolic_floor_sum_asymptotic_isBigO_id
+    (r : ℕ) (hr : 2 ≤ r) (P : Polynomial ℝ)
+    (hP : (fun x : ℝ =>
+        (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, ((Nat.finMulAntidiag r n).card : ℝ)) -
+          x * P.eval (Real.log x)) =O[atTop]
+        fun x : ℝ => x ^ (1 - 1 / (r : ℝ)) * Real.log x ^ (r - 2))
+    (f : ℕ → ℝ) (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α < 1)
+    (hf : (fun n : ℕ => f n) =O[atTop] fun n : ℕ => (n : ℝ) ^ α) :
+    (fun x : ℝ =>
+        (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f ⌊x / n⌋₊ * ((Nat.finMulAntidiag r n).card : ℝ)) -
+          x * ∑ j ∈ Finset.range r, ∑ i ∈ Finset.range (j + 1),
+            (j.choose i : ℝ) * (-1) ^ i * P.coeff j *
+              (∑' n : ℕ, f (n + 1) *
+                (Real.log (n + 1) ^ i / (n + 1) - Real.log (n + 2) ^ i / (n + 2))) *
+              Real.log x ^ (j - i)) =O[atTop]
+      fun x : ℝ => x := by
+  obtain ⟨M, hMgt⟩ := exists_nat_gt (1 / (1 - α))
+  have h1α : 0 < 1 - α := sub_pos.mpr hα1
+  have hMpos_r : (0 : ℝ) < (M : ℝ) := lt_trans (by positivity) hMgt
+  have hM : 0 < M := Nat.cast_pos.mp hMpos_r
+  have hαM : α + 1 / (M : ℝ) < 1 := by
+    have hinv : 1 / (M : ℝ) < 1 - α :=
+      (div_lt_iff₀ hMpos_r).mpr (mul_comm (M : ℝ) (1 - α) ▸ (div_lt_iff₀ h1α).mp hMgt)
+    linarith
+  obtain ⟨C, hC, hfC⟩ := exists_global_bound hf
+  change (fun x : ℝ => (∑ n ∈ Icc 1 ⌊x⌋₊, f ⌊x / n⌋₊ * tau r n) - mainTerm r P f x)
+    =O[atTop] fun x : ℝ => x
+  have hlarge : (fun x : ℝ => (∑ n ∈ Icc 1 ⌊x⌋₊, f ⌊x / n⌋₊ * tau r n) -
+      ∑ k ∈ range (cutoff M r x), f (k + 1) * block r x k) =O[atTop] fun x : ℝ => x := by
+    apply IsBigO.of_bound (C * 2 ^ r)
+    filter_upwards [eventually_ge_atTop 1, Real.tendsto_log_atTop.eventually_ge_atTop 1]
+      with x hx hl
+    rw [Real.norm_eq_abs, Real.norm_of_nonneg (by linarith : 0 ≤ x)]
+    exact large_sum hM hαM.le hC.le hfC hx hl
+  have hsmall := small_error (M := M) hr hP hα1.le hC hfC
+  have hser := series_error hM (degree_lt hr hP) hα0 hαM hf
+  have h := (hlarge.add hsmall).add hser
+  exact h.congr_left fun x => by ring
 
 /-- **Asymptotics of hyperbolic floor sums.** Let $r \ge 2$ and let $\tau_r(n)$ be the number of
 ordered factorizations $n = n_1 \cdots n_r$ of $n$ into $r$ positive factors. Let
@@ -545,29 +579,7 @@ public theorem hyperbolic_floor_sum_asymptotic
       fun x : ℝ => x * Real.log x ^ (r - 2) * Real.log (Real.log x) ^ β := by
   have _ := hf0
   have _ := hsum
-  obtain ⟨M, hMgt⟩ := exists_nat_gt (1 / (1 - α))
-  have h1α : 0 < 1 - α := sub_pos.mpr hα1
-  have hMpos_r : (0 : ℝ) < (M : ℝ) := lt_trans (by positivity) hMgt
-  have hM : 0 < M := Nat.cast_pos.mp hMpos_r
-  have hαM : α + 1 / (M : ℝ) < 1 := by
-    have hinv : 1 / (M : ℝ) < 1 - α :=
-      (div_lt_iff₀ hMpos_r).mpr (mul_comm (M : ℝ) (1 - α) ▸ (div_lt_iff₀ h1α).mp hMgt)
-    linarith
-  obtain ⟨C, hC, hfC⟩ := exists_global_bound hα0 hf
-  change (fun x : ℝ => (∑ n ∈ Icc 1 ⌊x⌋₊, f ⌊x / n⌋₊ * tau r n) - mainTerm r P f x)
-    =O[atTop] (_ : ℝ → ℝ)
-  have hlarge : (fun x : ℝ => (∑ n ∈ Icc 1 ⌊x⌋₊, f ⌊x / n⌋₊ * tau r n) -
-      ∑ k ∈ range (cutoff M r x), f (k + 1) * block r x k) =O[atTop] fun x : ℝ => x := by
-    apply IsBigO.of_bound (C * 2 ^ r)
-    filter_upwards [eventually_ge_atTop 1, Real.tendsto_log_atTop.eventually_ge_atTop 1]
-      with x hx hl
-    rw [Real.norm_eq_abs, Real.norm_of_nonneg (by linarith : 0 ≤ x)]
-    exact large_sum hM hαM.le hC.le hfC hx hl
-  have hsmall := small_error (M := M) hr hP hα1.le hC hfC
-  have hser := series_error hM (degree_lt hr hP) hα0 hαM hf
-  have h := (hlarge.add hsmall).add hser
-  refine ((h.congr_left fun x => ?_).trans ?_)
-  · ring
+  refine (hyperbolic_floor_sum_asymptotic_isBigO_id r hr P hP f α hα0 hα1 hf).trans ?_
   apply IsBigO.of_bound'
   filter_upwards [eventually_ge_atTop (1 : ℝ), Real.tendsto_log_atTop.eventually_ge_atTop 1,
     (Real.tendsto_log_atTop.comp Real.tendsto_log_atTop).eventually_ge_atTop 1] with x hx hl hll
