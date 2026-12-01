@@ -10,7 +10,7 @@ The proof first shows that a minimal RMR can be chosen with pairwise distinct to
 
 ## Proof depends on
 
-- [Rationalization by multiple rationales](rationalization-by-multiple-rationales.md)
+None beyond the statement prerequisites: the source proof uses the definition of the rationalization number, the reordering of top elements described above, and elementary counting.
 
 ## Sources
 

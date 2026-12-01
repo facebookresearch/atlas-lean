@@ -16,7 +16,7 @@ In particular the decision maker chooses no such $c'$.
 
 ## Proof depends on
 
-- [Focus-weighted utility](focus-weighted-utility.md)
+None beyond the statement prerequisites: the source proof (Appendix D) uses only the definition of focus-weighted utility, that $g$ is strictly increasing with $g(f) > 0$, and elementary inequalities.
 
 ## Sources
 

@@ -10,7 +10,7 @@ Proof. Let $b \ne c(X)$. For each $a \ne b$ take a strict linear order $\succ_a$
 
 ## Proof depends on
 
-- [Rationalization by multiple rationales](rationalization-by-multiple-rationales.md)
+None beyond the statement prerequisites: the proof above uses only the definition of a rationalization by multiple rationales.
 
 ## Sources
 
