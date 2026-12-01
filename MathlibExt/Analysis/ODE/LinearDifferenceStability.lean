@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+public import Mathlib.Data.List.TFAE
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -22,10 +23,12 @@ The bound is available at every positive rate above the spectral radius. We use 
 absolute row-sum norm and the corresponding sup norm on vectors. Changing to an equivalent
 matrix norm changes the prefactor, not the rate.
 
-We use the Gelfand radius for the quantitative bound, rather than expanding a Jordan form.
+The quantitative estimate uses Gelfand's spectral-radius formula via Mathlib's
+`norm_pow_le_mul_pow_of_gelfandRadius_lt`, rather than expanding a Jordan form.
 Conversely, convergence on every initial vector gives entrywise convergence of the powers by
 using the standard basis vectors. Some positive power then has norm below one. For a real
 matrix, entrywise complexification preserves all the power norms used here.
+The matrix-valued complex convergence criterion is also proved in `MatrixPowersDecay.lean`.
 
 ## References
 
@@ -93,7 +96,7 @@ private theorem tendsto_powers_of_forall_mulVec (A : Matrix ι ι 𝕜)
 
 /-- **Geometric bounds and pointwise decay.** The powers of `A` admit a geometric bound
 in the maximum absolute row-sum norm exactly when `A^k v` tends to zero for every initial
-vector `v`. For the converse, convergence on the standard basis suffices. -/
+vector `v`. -/
 theorem hasGeometricPowerBound_iff_tendsto_pow_mulVec (A : Matrix ι ι 𝕜) :
     HasGeometricPowerBound A ↔
       ∀ v : ι → 𝕜, Tendsto (fun k : ℕ => (A ^ k).mulVec v) atTop (𝓝 0) := by
@@ -124,9 +127,28 @@ theorem hasGeometricPowerBound_iff_all_trajectories_tendsto (A : Matrix ι ι �
     intro k
     rw [pow_succ', Matrix.mulVec_mulVec]
 
-/-- Equivalent choices of matrix norm give the same geometric stability condition.
-If a second norm `N` is bounded above and below by positive multiples of the row-sum norm,
-only the positive prefactor needs to change. -/
+/-- **Transfer of a power bound at a fixed rate.** Suppose `N` is a real-valued function on
+matrices that is bounded above and below by positive multiples of the row-sum norm. For a fixed
+rate `r`, a bound `C r^k` valid for all natural `k` exists for the row-sum norm exactly when it
+exists for `N`. The positive prefactor `C` may differ. -/
+theorem exists_norm_pow_le_iff_of_comparable (A : Matrix ι ι 𝕜)
+    (N : Matrix ι ι 𝕜 → ℝ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hab : ∀ B, ‖B‖ ≤ a * N B ∧ N B ≤ b * ‖B‖) (r : ℝ) :
+    (∃ C > 0, ∀ k : ℕ, ‖A ^ k‖ ≤ C * r ^ k) ↔
+      ∃ C > 0, ∀ k : ℕ, N (A ^ k) ≤ C * r ^ k := by
+  constructor
+  · rintro ⟨C, hC, h⟩
+    refine ⟨b * C, mul_pos hb hC, fun k => ?_⟩
+    rw [mul_assoc]
+    exact (hab (A ^ k)).2.trans (mul_le_mul_of_nonneg_left (h k) hb.le)
+  · rintro ⟨C, hC, h⟩
+    refine ⟨a * C, mul_pos ha hC, fun k => ?_⟩
+    rw [mul_assoc]
+    exact (hab (A ^ k)).1.trans (mul_le_mul_of_nonneg_left (h k) ha.le)
+
+/-- **Geometric stability under norm comparison.** A function `N` bounded above and below by
+positive multiples of the row-sum norm admits a geometric power bound exactly when the row-sum
+norm does. Both bounds require a positive prefactor and a rate in `[0, 1)`. -/
 theorem hasGeometricPowerBound_iff_of_comparable (A : Matrix ι ι 𝕜)
     (N : Matrix ι ι 𝕜 → ℝ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hab : ∀ B, ‖B‖ ≤ a * N B ∧ N B ≤ b * ‖B‖) :
@@ -134,13 +156,27 @@ theorem hasGeometricPowerBound_iff_of_comparable (A : Matrix ι ι 𝕜)
       ∃ C : ℝ, 0 < C ∧ ∃ r ∈ Ico (0 : ℝ) 1, ∀ k : ℕ, N (A ^ k) ≤ C * r ^ k := by
   constructor
   · rintro ⟨C, hC, r, hr, h⟩
-    refine ⟨b * C, mul_pos hb hC, r, hr, fun k => ?_⟩
-    rw [mul_assoc]
-    exact (hab (A ^ k)).2.trans (mul_le_mul_of_nonneg_left (h k) hb.le)
+    obtain ⟨D, hD, hbound⟩ := (exists_norm_pow_le_iff_of_comparable A N ha hb hab r).mp ⟨C, hC, h⟩
+    exact ⟨D, hD, r, hr, hbound⟩
   · rintro ⟨C, hC, r, hr, h⟩
-    refine ⟨a * C, mul_pos ha hC, r, hr, fun k => ?_⟩
-    rw [mul_assoc]
-    exact (hab (A ^ k)).1.trans (mul_le_mul_of_nonneg_left (h k) ha.le)
+    obtain ⟨D, hD, hbound⟩ := (exists_norm_pow_le_iff_of_comparable A N ha hb hab r).mpr ⟨C, hC, h⟩
+    exact ⟨D, hD, r, hr, hbound⟩
+
+private theorem stability_tfae_of_comparable (A : Matrix ι ι 𝕜) (N : Matrix ι ι 𝕜 → ℝ)
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : ∀ B, ‖B‖ ≤ a * N B ∧ N B ≤ b * ‖B‖)
+    {P : Prop} (hP : P ↔ HasGeometricPowerBound A) :
+    List.TFAE [P,
+      ∃ C : ℝ, 0 < C ∧ ∃ r ∈ Ico (0 : ℝ) 1, ∀ k : ℕ, N (A ^ k) ≤ C * r ^ k,
+      ∀ v : ι → 𝕜, Tendsto (fun k : ℕ => (A ^ k).mulVec v) atTop (𝓝 0),
+      ∀ x : ℕ → ι → 𝕜, (∀ k, x (k + 1) = A.mulVec (x k)) → Tendsto x atTop (𝓝 0)] := by
+  apply List.tfae_of_forall (b := HasGeometricPowerBound A)
+  intro Q hQ
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hQ
+  rcases hQ with h | h | h | h <;> subst Q
+  · exact hP
+  · exact (hasGeometricPowerBound_iff_of_comparable A N ha hb hab).symm
+  · exact (hasGeometricPowerBound_iff_tendsto_pow_mulVec A).symm
+  · exact (hasGeometricPowerBound_iff_all_trajectories_tendsto A).symm
 
 end NormedField
 
@@ -174,8 +210,9 @@ theorem complex_roots_iff_hasGeometricPowerBound (A : Matrix ι ι ℂ) :
     ((spectralRadius_lt_one_iff_gelfandRadius_lt_one A).trans
       (hasGeometricPowerBound_iff_gelfandRadius_lt_one A).symm)
 
-/-- At every rate strictly above the spectral radius, the powers of a complex matrix are
-bounded by a positive constant times the powers of that rate. -/
+/-- **Complex power bound at a prescribed rate.** In the maximum absolute row-sum norm, at
+any rate `r` strictly above the spectral radius of `A`, there is a positive constant `C`
+such that `‖A^k‖ ≤ C r^k` for every natural `k`. -/
 theorem complex_norm_pow_le_at_rate (A : Matrix ι ι ℂ) {r : ℝ}
     (h : spectralRadius ℂ A < ENNReal.ofReal r) : ∃ C > 0, ∀ k : ℕ, ‖A ^ k‖ ≤ C * r ^ k := by
   have hr : 0 < r := ENNReal.ofReal_pos.mp (lt_of_le_of_lt zero_le h)
@@ -209,5 +246,42 @@ theorem real_norm_pow_le_at_rate (A : Matrix ι ι ℝ) {r : ℝ}
   rw [spectrum.spectralRadius_eq_gelfandRadius, gelfandRadius_complexification,
     ENNReal.ofReal_lt_ofReal_iff hr] at h
   exact norm_pow_le_mul_pow_of_gelfandRadius_lt A h
+
+/-- **Exponential stability of a complex linear recurrence.** Measure powers of `A` with
+any `N` bounded above and below by positive multiples of the maximum absolute row-sum norm.
+Then these conditions are equivalent: every eigenvalue of `A` lies in the open unit disk;
+there are `C > 0` and `0 ≤ r < 1` with `N(A^k) ≤ C r^k` for all `k`; `A^k v` tends to zero
+for every `v`; and every solution of `x(k+1) = A x(k)` tends to zero. Moreover, for every rate
+strictly above the spectral radius, such a power bound in `N` holds with a positive prefactor. -/
+theorem complex_stability_criterion (A : Matrix ι ι ℂ) (N : Matrix ι ι ℂ → ℝ)
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : ∀ B, ‖B‖ ≤ a * N B ∧ N B ≤ b * ‖B‖) :
+    List.TFAE [∀ z : ℂ, A.charpoly.IsRoot z → ‖z‖ < 1,
+      ∃ C : ℝ, 0 < C ∧ ∃ r ∈ Ico (0 : ℝ) 1, ∀ k : ℕ, N (A ^ k) ≤ C * r ^ k,
+      ∀ v : ι → ℂ, Tendsto (fun k : ℕ => (A ^ k).mulVec v) atTop (𝓝 0),
+      ∀ x : ℕ → ι → ℂ, (∀ k, x (k + 1) = A.mulVec (x k)) → Tendsto x atTop (𝓝 0)] ∧
+      ∀ r : ℝ, spectralRadius ℂ A < ENNReal.ofReal r →
+        ∃ C > 0, ∀ k : ℕ, N (A ^ k) ≤ C * r ^ k := by
+  refine ⟨stability_tfae_of_comparable A N ha hb hab (complex_roots_iff_hasGeometricPowerBound A),
+    fun r hr => (exists_norm_pow_le_iff_of_comparable A N ha hb hab r).mp
+      (complex_norm_pow_le_at_rate A hr)⟩
+
+/-- **Exponential stability of a real linear recurrence.** Measure powers of `A` with any
+`N` bounded above and below by positive multiples of the maximum absolute row-sum norm.
+Then these conditions are equivalent: every complex eigenvalue of `A` lies in the open unit
+disk; there are `C > 0` and `0 ≤ r < 1` with `N(A^k) ≤ C r^k` for all `k`; `A^k v` tends to
+zero for every real vector `v`; and every real solution of `x(k+1) = A x(k)` tends to zero.
+Moreover, for every rate strictly above the spectral radius of the complexification of `A`,
+such a power bound in `N` holds with a positive prefactor. -/
+theorem real_stability_criterion (A : Matrix ι ι ℝ) (N : Matrix ι ι ℝ → ℝ)
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : ∀ B, ‖B‖ ≤ a * N B ∧ N B ≤ b * ‖B‖) :
+    List.TFAE [∀ z : ℂ, (A.map Complex.ofReal).charpoly.IsRoot z → ‖z‖ < 1,
+      ∃ C : ℝ, 0 < C ∧ ∃ r ∈ Ico (0 : ℝ) 1, ∀ k : ℕ, N (A ^ k) ≤ C * r ^ k,
+      ∀ v : ι → ℝ, Tendsto (fun k : ℕ => (A ^ k).mulVec v) atTop (𝓝 0),
+      ∀ x : ℕ → ι → ℝ, (∀ k, x (k + 1) = A.mulVec (x k)) → Tendsto x atTop (𝓝 0)] ∧
+      ∀ r : ℝ, spectralRadius ℂ (A.map Complex.ofReal) < ENNReal.ofReal r →
+        ∃ C > 0, ∀ k : ℕ, N (A ^ k) ≤ C * r ^ k := by
+  refine ⟨stability_tfae_of_comparable A N ha hb hab (real_roots_iff_hasGeometricPowerBound A),
+    fun r hr => (exists_norm_pow_le_iff_of_comparable A N ha hb hab r).mp
+      (real_norm_pow_le_at_rate A hr)⟩
 
 end MathlibExt.Analysis.ODE.LinearDifferenceStability

@@ -51,7 +51,34 @@ example : ¬ HasGeometricPowerBound quarterTurn := by
   have rootI : (quarterTurn.map Complex.ofReal).charpoly.IsRoot Complex.I := by
     rw [Polynomial.IsRoot, Matrix.eval_charpoly, Matrix.det_fin_two]
     simp [quarterTurn, Matrix.scalar_apply, Matrix.sub_apply]
-  have hi := (real_roots_iff_hasGeometricPowerBound quarterTurn).mpr h Complex.I rootI
+  have hcrit := real_stability_criterion quarterTurn norm zero_lt_one zero_lt_one (fun _ => by simp)
+  have hr := (hcrit.1.out 2 1).mp h
+  have hi := hr Complex.I rootI
   simp at hi
+
+-- Use a different norm function at the prescribed rate 1/2. A change in rate would not pass.
+example : ∃ C > 0, ∀ k : ℕ, 2 * ‖nilpotentStep ^ k‖ ≤ C * (1 / 2 : ℝ) ^ k := by
+  have hcompare (B : Matrix (Fin 2) (Fin 2) ℝ) :
+      ‖B‖ ≤ (1 / 2 : ℝ) * (2 * ‖B‖) ∧ 2 * ‖B‖ ≤ 2 * ‖B‖ := by
+    rw [← mul_assoc]
+    norm_num
+  apply (exists_norm_pow_le_iff_of_comparable nilpotentStep (fun B => 2 * ‖B‖)
+    (by norm_num) (by norm_num) hcompare (1 / 2)).mp
+  refine ⟨4, by norm_num, fun k => ?_⟩
+  rcases k with _ | k
+  · norm_num
+  rcases k with _ | k
+  · have hsup : (Finset.univ : Finset (Fin 2)).sup
+        (fun i => ∑ j : Fin 2, ‖nilpotentStep i j‖₊) ≤ (2 : NNReal) := by
+      apply Finset.sup_le
+      intro i _
+      fin_cases i <;> norm_num [Fin.sum_univ_two, nilpotentStep]
+    have hnorm : ‖nilpotentStep‖ ≤ 2 := by
+      rw [Matrix.linfty_opNorm_def]
+      exact_mod_cast hsup
+    norm_num at ⊢
+    exact hnorm
+  · rw [show k + 1 + 1 = k + 2 by rfl, pow_add, nilpotentStep_sq, mul_zero, norm_zero]
+    positivity
 
 end MathlibExtTest.Analysis.ODE.LinearDifferenceStability
