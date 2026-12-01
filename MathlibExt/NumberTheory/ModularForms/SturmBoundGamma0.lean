@@ -276,8 +276,8 @@ private theorem relIndex_mapGL_aux (Γ : Subgroup SL(2, ℤ)) :
   rw [← Subgroup.index_comap, Subgroup.comap_map_eq_self_of_injective
     Matrix.SpecialLinearGroup.mapGL_injective]
 
-/-- **Sturm bound for `Γ₀(N)`.** A modular form on `Γ₀(N)` of weight `k`
-whose `q`-expansion coefficients vanish for every
+/-- **Sturm bound for `Γ₀(N)`.** For `N ≥ 1`, a modular form on `Γ₀(N)` of
+weight `k` whose `q`-expansion coefficients vanish for every
 `n ≤ (k * (Γ₀ N).index).toNat / 12` is zero. For negative `k` the bound is
 `0`, so this requires the constant coefficient to vanish. -/
 public theorem ModularForm.sturm_bound_Gamma0 (N : ℕ) [NeZero N] {k : ℤ}
