@@ -1,8 +1,8 @@
 # Read-length thresholds for metagenome identifiability
 
-**Model.** A metagenomic sample consists of $M$ genomes $X^1,\dots,X^M\in\mathcal A^N$ over a finite alphabet $\mathcal A$, genome $m$ having i.i.d. symbols with law $p^m$, and the genomes are generated independently of each other. Shotgun sequencing gives the multiset $\mathcal R(X)$ of all length-$L$ substrings (reads) of all genomes. The collection is **identifiable** (event $I$) if no other collection of genomes, up to relabeling, has the same read multiset. For a law $p$ define the Rényi entropy of order two $H_2(p)=-\log\sum_ap(a)^2$ and, for two laws, $F(p,p')=-\log\sum_ap(a)p'(a)$ (so $F(p,p')\ge\tfrac12H_2(p)+\tfrac12H_2(p')$, by the Cauchy–Schwarz inequality $\sum_ap(a)p'(a)\le(\sum_ap(a)^2)^{1/2}(\sum_ap'(a)^2)^{1/2}$; this remark is not in the source).
+**Model.** A metagenomic sample consists of $M$ genomes $X^1,\dots,X^M\in\mathcal A^N$ over a finite alphabet $\mathcal A$, genome $m$ having i.i.d. symbols with law $p^m$, and the genomes are generated independently of each other. For a read length $1\le L\le N$, shotgun sequencing gives the multiset $\mathcal R(X)$ of all length-$L$ substrings (reads) of all genomes (with start index running from $1$ to $N-L+1$). The collection is **identifiable** (event $I$) if no other collection of genomes, up to relabeling, has the same read multiset. For a law $p$ define the Rényi entropy of order two $H_2(p)=-\log\sum_ap(a)^2$ and, for two laws, $F(p,p')=-\log\sum_ap(a)p'(a)$ (so $F(p,p')\ge\tfrac12H_2(p)+\tfrac12H_2(p')$, by the Cauchy–Schwarz inequality $\sum_ap(a)p'(a)\le(\sum_ap(a)^2)^{1/2}(\sum_ap'(a)^2)^{1/2}$; this remark is not in the source).
 
-**Theorem (sufficient read length).** Consider a sequence of problems $(M_n,N_n,L_n,P_n)$ with $N_n\to\infty$ and $H_2(p_n^m)\ge H_*>0$ for all genomes. If for some $\epsilon>0$
+**Theorem (sufficient read length).** Consider a sequence of problems $(M_n,N_n,L_n,P_n)$ with $1\le L_n\le N_n$, $N_n\to\infty$, and $H_2(p_n^m)\ge H_*>0$ for all genomes. If for some $\epsilon>0$
 
 $$L_n\ge\frac{2(1+\epsilon)}{H_*}\log(M_nN_n)$$
 
