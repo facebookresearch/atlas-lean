@@ -155,16 +155,19 @@ private theorem exists_norm_Gamma_le_upper (n : ℕ) (hn : 0 < n) :
       simp at this
       linarith [show (0 : ℝ) ≤ m from Nat.cast_nonneg m]
     · intro h; have := congrArg Complex.re h; simp at this; linarith
-  have hcl : closure {w : ℂ | 1 / 2 < w.re ∧ w.re < b ∧ 1 < w.im} ⊆ {w : ℂ | 1 / 2 ≤ w.re} :=
-    closure_minimal (fun w hw => hw.1.le) (isClosed_le continuous_const Complex.continuous_re)
+  have hcl : closure (Ioo (1 / 2) b ×ℂ Ioi 1) ⊆ {w : ℂ | 1 / 2 ≤ w.re} :=
+    closure_minimal (fun w hw => hw.1.1.le) (isClosed_le continuous_const Complex.continuous_re)
   obtain ⟨C', hC'⟩ := PhragmenLindelof.exists_norm_le_mul_exp_interp_of_upper_vertical_half_strip
     (a := 1 / 2) (b := b) (T := 1) (C := √(2 * Real.pi)) (M := K) (α := -(Real.pi / 2))
-    (β := -(Real.pi / 2)) (f := f) (by rw [hb]; linarith)
+    (β := -(Real.pi / 2)) (f := f)
     ((hdiff.mono hcl).diffContOnCl)
-    ⟨0, div_pos Real.pi_pos (by rw [hb]; linarith),
-      Real.log (max K 1), fun w h1 h2 _ => by
-        rw [zero_mul, Real.exp_zero, mul_one, Real.exp_log (by positivity)]
-        exact (hfle w (by linarith)).trans ((hGK w h1.le (by linarith)).trans (le_max_left _ _))⟩
+    ⟨0, div_pos Real.pi_pos (by rw [hb]; linarith), Real.log (max K 1),
+      Asymptotics.IsBigO.of_bound 1 (Filter.eventually_inf_principal.2
+        (Filter.Eventually.of_forall fun w hw => by
+          rw [zero_mul, Real.exp_zero, mul_one, Real.exp_log (by positivity : (0 : ℝ) < max K 1),
+            one_mul, Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ max K 1)]
+          exact (hfle w (by linarith [hw.1.1])).trans
+            ((hGK w hw.1.1.le (by linarith [hw.1.2])).trans (le_max_left _ _))))⟩
     (fun w hw hT => by
       have hw' : w = 1 / 2 + w.im * I := by
         apply Complex.ext <;> simp [hw]
