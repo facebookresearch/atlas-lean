@@ -19,6 +19,7 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Trees defined by parsimony alignments](trees-defined-by-parsimony-alignments/README.md)
 - [Trees defined by three characters](trees-defined-by-three-characters/README.md)
 - [Two-state maximum parsimony distance](two-state-maximum-parsimony-distance/README.md)
+- [Models, estimators and characters on trees](models-estimators-and-characters-on-trees/README.md)
 - [Ancestral genome linearization](ancestral-genome-linearization/README.md)
 - [Direct optimization for tree alignment](direct-optimization-for-tree-alignment/README.md)
 - [Indels as missing data in maximum likelihood](indels-as-missing-data-in-maximum-likelihood/README.md)
