@@ -107,21 +107,6 @@ public theorem_wanted unstable_translation_eq_neg_product
         (↑(((oddDoubleFactorial e : ℤ) - 1) / (2 : ℤ) ^ e) : ℤ_[2])) :
     K = -z * w
 
-/--
-**Shifting the odd numbers below $2^e$ by a multiple of $2^e$.** For every integer $A$ and every
-natural number $e \ge 2$, let $S_e$ be the set of odd integers $i$ with $1 \le i < 2^e$. Then
-$$
-\prod_{i \in S_e} (A \cdot 2^e + i) \equiv \prod_{i \in S_e} i \pmod{2^{3e-1}}.
-$$
-
-Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-Sequences 29 (2026), Article 26.3.1, Theorem 16.
--/
-public theorem_wanted oddSet_product_linear_shift_congr
-    (A : ℤ) (e : ℕ) (he : 2 ≤ e) :
-    (2 : ℤ) ^ (3 * e - 1) ∣
-      (∏ i ∈ oddBelowTwoPow e, (A * (2 : ℤ) ^ e + (i : ℤ))) -
-        ∏ i ∈ oddBelowTwoPow e, (i : ℤ)
 
 /--
 **Powers of shifted products over the odd numbers below $2^e$.** For all integers $A$ and $B$ and
