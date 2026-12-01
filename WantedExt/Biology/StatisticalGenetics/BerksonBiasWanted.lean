@@ -34,19 +34,25 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.BerksonBias
+public import Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Order.Filter.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
-public import Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
 
 @[expose] public section
 
 namespace WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
 
 open Filter Topology
+open Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
+  (diseaseSetProb hospitalMass hospitalFrequency)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+
+
+
 
 /-- **Berkson's inequality** (Berkson 1946). Under the independent population disease law
 (`diseaseSetProb`), let the diseases occur independently with incidences `p_i ∈ (0, 1)` and
@@ -75,6 +81,7 @@ public theorem_wanted hospitalFrequency_tables :
         hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.95, 0.95, 0.95] (fun S => 2 ∈ S ∧ 1 ∉ S) 0 ∧
       hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.85, 0.95, 0.80] (fun S => 2 ∈ S ∧ 1 ∉ S) 0 <
         hospitalFrequency ![0.03, 0.01, 0.1] 1 ![0.85, 0.95, 0.80] (fun S => 1 ∈ S) 0
+
 
 /-- **Single-disease groups with equal selective rates are compared validly** (Berkson 1946). Under
 the independent population disease law (`diseaseSetProb`), let the diseases occur independently
