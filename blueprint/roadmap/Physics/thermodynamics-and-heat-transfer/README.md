@@ -3,7 +3,6 @@
 Thermodynamic states and balances, power and refrigeration cycles, exergy, and conduction, convection and radiation heat transfer. Kinetic and statistical models connect microscopic fluctuations to thermal response and transport, including dilute-gas collisions and entropy production, ergodic averages, Gibbs states and equilibrium sampling. General ergodic theory belongs under Dynamics, laws of large numbers under Probability, and quantum relative entropy under Quantum Information.
 
 - [Thermodynamic systems and cycles](thermodynamic-systems-and-cycles/README.md)
-- [Mass transfer](mass-transfer/README.md)
 - [Heat integration](heat-integration/README.md)
 - [Drying and evaporation](drying-and-evaporation/README.md)
 - [Enclosure radiation](enclosure-radiation/README.md)
