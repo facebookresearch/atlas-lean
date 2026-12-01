@@ -11,7 +11,7 @@ Hence isml chooses the same species tree as maximum-likelihood concatenation whe
 
 ## Depends on
 
-- [Jukes–Cantor transition probability](../../../phylogenetics/jukes-cantor-model/jc-prob.md)
+- [Jukes–Cantor transition probability](../../../phylogenetics/substitution-models/jukes-cantor-model/jc-prob.md)
 - [The multispecies coalescent](../gene-tree-prob.md)
 - [Rooted binary species tree with branch lengths](../species-tree.md)
 
