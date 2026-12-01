@@ -280,7 +280,7 @@ def learnRun : Nat → State := fun n => ⟨[], List.replicate n [(0, true)], no
 theorem learnRun_step (n : Nat) : Step FA (learnRun n) (learnRun (n + 1)) :=
   Step.learn (.ax (List.mem_append_left _ (by decide)))
 
-/-- There is an infinite run that keeps learning `x₀`. -/
+/-- The infinite run that keeps learning `x₀`, witnessed by `learnRun`. -/
 theorem exists_infinite_run_learn :
     ∃ s : Nat → State, s 0 = State.initial ∧ ∀ n, Step FA (s n) (s (n + 1)) :=
   ⟨learnRun, rfl, learnRun_step⟩
@@ -301,8 +301,8 @@ theorem exists_infinite_run_learn :
 
 On `F₀ = x₀ ∧ ¬x₀`, propagation and conflict alternate with backjumps that re-propagate the
 opposite literal: `backjumpRun` never decides, never learns standalone, and never restarts.
-The full state is not periodic because the learned list grows; only the `(trail, conflict)`
-projection repeats every four steps.
+After the initial propagation, the `(trail, conflict)` projection repeats every four steps,
+starting at index 1; the full state does not, because each cycle learns two more clauses.
 -/
 
 /-- The literal `x₀`. -/
@@ -323,7 +323,7 @@ abbrev eP : TrailEntry := .propagated p P
 /-- The trail entry propagating `¬x₀` with reason `¬x₀`. -/
 abbrev eQ : TrailEntry := .propagated q Q
 
-/-- The learned lists: `L 0` is empty and each cycle prepends `x₀` then `¬x₀`. -/
+/-- The learned lists: `L 0` is empty and each cycle prefixes `[P, Q]` to the learned list. -/
 def L : Nat → CNF
   | 0 => []
   | k + 1 => P :: Q :: L k
@@ -511,10 +511,16 @@ theorem backjumpRun_succ_trail_ne_nil (n : Nat) : (backjumpRun (n + 1)).trail �
   · rw [hk]
     simp [backjumpRun_4k4]
 
-/-- There is an infinite backjumping run on `F₀` that never decides. -/
+/-- The infinite backjumping run on `F₀` that never decides, never steps to the learn-target
+form `⟨trail, C :: learned, conflict⟩`, and keeps successor trails nonempty, witnessed by
+`backjumpRun`. -/
 theorem exists_infinite_run_backjump :
-    ∃ s : Nat → State, s 0 = State.initial ∧ ∀ n, Step F₀ (s n) (s (n + 1)) :=
-  ⟨backjumpRun, backjumpRun_zero, backjumpRun_step⟩
+    ∃ s : Nat → State, s 0 = State.initial ∧ (∀ n, Step F₀ (s n) (s (n + 1))) ∧
+      (∀ n, ∀ l, TrailEntry.decided l ∉ (s n).trail) ∧
+      (∀ n, ∀ C, s (n + 1) ≠ ⟨(s n).trail, C :: (s n).learned, (s n).conflict⟩) ∧
+      (∀ n, (s (n + 1)).trail ≠ []) :=
+  ⟨backjumpRun, backjumpRun_zero, backjumpRun_step, backjumpRun_no_decided,
+    backjumpRun_not_learn_target, backjumpRun_succ_trail_ne_nil⟩
 
 #print axioms backjumpRun_zero
 #print axioms backjumpRun_4k1
