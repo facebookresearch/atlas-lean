@@ -172,15 +172,12 @@ def obtuseAngleAmongTwoPowPlusOnePoints : Prop :=
     ∃ x ∈ A, ∃ y ∈ A, ∃ z ∈ A, x ≠ y ∧ x ≠ z ∧ y ≠ z ∧
       Real.pi / 2 < EuclideanGeometry.angle y x z
 
-/--
-Resolved true: Danzer and Grünbaum proved that a set in `ℝ^d` in which all angles are at most `π /
-2` has at most `2^d` points, so any `2^d + 1` points determine an obtuse angle;
-erdosproblems.com/224 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem
-#224, https://www.erdosproblems.com/224 (status PROVED (LEAN)); resolution: L. Danzer and B.
-Grünbaum, Über zwei Probleme bezüglich konvexer Körper von P. Erdős und von V. L. Klee, Math. Z. 79
-(1962), 95-99, a set in ℝ^d with no obtuse angle has at most 2^d points; erdosproblems.com/224:
-proved by Danzer and Grünbaum, https://doi.org/10.1007/BF01193107.
--/
+/-- **Danzer–Grünbaum (Erdős Problem 224).** For every natural number `d`, among any finite set
+of exactly `2^d + 1` points in `ℝ^d`, some three pairwise distinct points `y`, `x`, and `z`
+determine an angle `∠ y x z > π / 2`.
+Source: L. Danzer and B. Grünbaum, *Mathematische Zeitschrift* 79 (1962), 95–99,
+https://doi.org/10.1007/BF01193107; T. F. Bloom, *Erdős Problems*, Problem 224,
+https://www.erdosproblems.com/224. -/
 theorem obtuseAngleAmongTwoPowPlusOnePoints_holds :
     obtuseAngleAmongTwoPowPlusOnePoints := by
   intro d A hA
