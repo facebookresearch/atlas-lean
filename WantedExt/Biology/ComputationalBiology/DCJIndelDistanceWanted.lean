@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.DCJIndelRecombinations
 public import WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
+import all WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
 public import Mathlib.Algebra.BigOperators.Finprod
 
 /-!
@@ -71,13 +72,15 @@ the `δ = 2P + 3Q + 2T + S + 2M + N` of the source's Theorem 1
    (Theorem 1 of the source);
 4. without exclusive markers every `λ(C)` is `0`, `c` and `i` are the numbers of cycles and odd
    paths of the adjacency graph (`numCycles`, `numOddPaths`), `d^id_DCJ(A, B)` is the DCJ
-   distance `d_DCJ(A, B)` (`DCJWithin`), and `d^id_DCJ(A, B) = |SA ∩ SB| - c - i/2`, the DCJ
-   distance formula of Bergeron, Mixtacki and Stoye;
+   distance `d_DCJ(A, B)` (`DCJWithin`), the one that the DCJ distance formula of Bergeron,
+   Mixtacki and Stoye (`dcj_distance`) provides, and `d^id_DCJ(A, B) = |SA ∩ SB| - c - i/2`;
 
 and every cycle has `0`, `1` or an even number of runs, so `λ(C) = Λ(C)` if `Λ(C) ≤ 1` and
 `λ(C) = Λ(C)/2 + 1` otherwise (Section 6 of the source).
 
-The formulas are stated cleared of the denominator `2`.
+The formulas are stated cleared of the denominator `2`. The theorem refers to the wanted DCJ
+distance formula (`❰dcj_distance❱`, through `import all`), so it takes that formula as a
+hypothesis.
 
 Source: L. Bohnenkämper, M. D. V. Braga, D. Doerr and J. Stoye, "Computing the rearrangement
 distance of natural genomes", Journal of Computational Biology 28 (2021), Sections 2 and 3
@@ -324,11 +327,12 @@ exclusive markers turning `A` into `B`, exists and:
    Table 3 applied greedily, in the table's order, to the paths of `R(A, B)` (Theorem 1);
 4. if `SA = SB`, so that there are no exclusive markers, `λ(C) = 0` for every component, `c` and
    `i` are the numbers of cycles and odd paths of the adjacency graph `A ⊔ B`, `d` is also the DCJ
-   distance, the least number of DCJs turning `A` into `B` (`DCJWithin`), and
-   `2d = 2|SA ∩ SB| - 2c - i`, the DCJ distance formula;
+   distance, the least number of DCJs turning `A` into `B` (`DCJWithin`), the one that the DCJ
+   distance formula `DCJDistanceWanted.dcj_distance` provides, and `2d = 2|SA ∩ SB| - 2c - i`;
 
 and every cycle `C` has `Λ(C) ≤ 1` runs or an even number of runs, so that `λ(C) = Λ(C)` if
-`Λ(C) ≤ 1` and `λ(C) = Λ(C) / 2 + 1` otherwise (Section 6).
+`Λ(C) ≤ 1` and `λ(C) = Λ(C) / 2 + 1` otherwise (Section 6). The statement takes the DCJ distance
+formula as a hypothesis, through its reference to `dcj_distance`.
 
 Source: L. Bohnenkämper, M. D. V. Braga, D. Doerr and J. Stoye, Journal of Computational Biology
 28 (2021), Lemma 1, Section 3.3, Theorem 1 and Section 6. -/
@@ -346,6 +350,7 @@ theorem_wanted dcj_indel_distance (SA SB : Finset (Fin N)) (A B : SimpleGraph (F
         (∀ K : (relDiagram SA SB A B).ConnectedComponent, indelPotential K = 0) ∧
           numABCycles SA SB A B = numCycles A B ∧ numABPaths SA SB A B = numOddPaths A B ∧
           (DCJWithin A B d ∧ ∀ k, DCJWithin A B k → d ≤ k) ∧
+          d = Classical.choose (❰dcj_distance❱ A B hA.1 hB.1) ∧
           2 * (d : ℤ) = 2 * (SA ∩ SB).card - 2 * numABCycles SA SB A B - numABPaths SA SB A B) ∧
       ∀ K : (relDiagram SA SB A B).ConnectedComponent, IsDiagramCycle K →
         (numRuns K ≤ 1 ∨ Even (numRuns K)) ∧
