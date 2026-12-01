@@ -45,28 +45,6 @@ public theorem_wanted infinite_setOf_prime_dvd_fibonomial {p : ℕ} (hp : p.Prim
       fibonacciFactorial n / (fibonacciFactorial k * fibonacciFactorial (n - k))
         = (p : ℚ) * z}.Infinite
 
-/-- **The lex-minimal extension is computed greedily.** Let $m \ge 1$ and let
-$f = (f_1, f_2, \dots)$ be a sequence of nonnegative integers whose first $m$ entries form a
-finite binomid index, that is, $\sum_{i=n-k+1}^{n} f_i \ge \sum_{i=1}^{k} f_i$ for all
-$1 \le k \le n \le m$. Suppose that for every $n > m$ the entry $f_n$ equals the maximum,
-over $1 \le k < n$, of the integers $\sum_{i=1}^{k} f_i - \sum_{i=n-k+1}^{n-1} f_i$. Then $f$
-is the lex-minimal extension of $(f_1, \dots, f_m)$.
-
-The differences are taken in the integers and may be negative; the condition says that
-$f_n + \sum_{i=n-k+1}^{n-1} f_i \ge \sum_{i=1}^{k} f_i$ for every $1 \le k < n$, with equality
-for some such $k$.
-
-Source: Caalim and Tanaka, *Lexicographically Minimal Extension of a Finite
-Binomid Index*, INTEGERS 24 (2024), Article A53, Proposition 2
-(`integers-2024-A53-prop-2`). -/
-public theorem_wanted isLexMinimalExtensionOf_of_greedy {m : ℕ} (hm : 0 < m) {f : ℕ → ℕ}
-    (hpre : ∀ k n : ℕ, k ≤ n → n ≤ m →
-      ∑ i ∈ Finset.range k, f i ≤ ∑ i ∈ Finset.Ico (n - k) n, f i)
-    (hle : ∀ j, m ≤ j → ∀ k, 1 ≤ k → k ≤ j →
-      ∑ i ∈ Finset.range k, f i ≤ f j + ∑ i ∈ Finset.Ico (j + 1 - k) j, f i)
-    (hex : ∀ j, m ≤ j → ∃ k, 1 ≤ k ∧ k ≤ j ∧
-      ∑ i ∈ Finset.range k, f i = f j + ∑ i ∈ Finset.Ico (j + 1 - k) j, f i) :
-    IsLexMinimalExtensionOf f m
 
 /-- **Lex-minimal extensions have a nomid coefficient equal to one.** Let $m \ge 1$, let
 $\eta = (e_1, e_2, \dots)$ be the lex-minimal extension of its first $m$ entries, and let $p$ be a
