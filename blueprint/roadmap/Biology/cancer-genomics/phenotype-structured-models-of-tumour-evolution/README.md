@@ -15,7 +15,7 @@ Partial integro-differential models in which a tumour cell population is structu
 - [Cyclic shift permutation testing](part-01/cyclic-shift-permutation-testing/README.md)
 - [Exact site frequency spectrum of birth–death tumors](part-01/exact-site-frequency-spectrum-of-birth-death-tumors/README.md)
 - [Avascular tumor growth with oxygen thresholds](part-02/avascular-tumor-growth-with-oxygen-thresholds/README.md)
-- [Cahn–Hilliard–Darcy models of tumour growth](part-02/cahn-hilliard-darcy-models-of-tumour-growth/README.md)
+- [Cahn–Hilliard–Darcy models of tumour growth](tumour-growth-invasion-and-treatment-models/cahn-hilliard-darcy-models-of-tumour-growth/README.md)
 - [Drift–division model of tumor cells under therapy](part-02/drift-division-model-of-tumor-cells-under-therapy/README.md)
 - [Glioma growth under chemotherapy and anti-angiogenic therapy](part-02/glioma-growth-under-chemotherapy-and-anti-angiogenic-therapy/README.md)
 - [Maturity-structured model of chronic myeloid leukaemia](part-02/maturity-structured-model-of-chronic-myeloid-leukaemia/README.md)

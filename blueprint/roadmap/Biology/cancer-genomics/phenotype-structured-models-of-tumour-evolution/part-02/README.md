@@ -1,7 +1,6 @@
 # Continuum and structured models of tumour growth and therapy
 
 - [Avascular tumor growth with oxygen thresholds](avascular-tumor-growth-with-oxygen-thresholds/README.md)
-- [Cahn–Hilliard–Darcy models of tumour growth](cahn-hilliard-darcy-models-of-tumour-growth/README.md)
 - [Drift–division model of tumor cells under therapy](drift-division-model-of-tumor-cells-under-therapy/README.md)
 - [Glioma growth under chemotherapy and anti-angiogenic therapy](glioma-growth-under-chemotherapy-and-anti-angiogenic-therapy/README.md)
 - [Maturity-structured model of chronic myeloid leukaemia](maturity-structured-model-of-chronic-myeloid-leukaemia/README.md)

@@ -4,3 +4,4 @@ Under the fragile breakage model, genome rearrangements reuse a limited set of f
 
 - [Borel law for breakpoint-graph cycles under random DCJs](borel-law-for-breakpoint-graph-cycles-under-random-dcjs.md)
 - [Estimating the true DCJ distance from the ratio of DCJ distance to breakpoints](estimating-the-true-dcj-distance-from-the-ratio-of-dcj-distance-to-breakpoints.md)
+- [Estimating the rate of transpositions from breakpoint graphs](estimating-the-rate-of-transpositions-from-breakpoint-graphs/README.md)

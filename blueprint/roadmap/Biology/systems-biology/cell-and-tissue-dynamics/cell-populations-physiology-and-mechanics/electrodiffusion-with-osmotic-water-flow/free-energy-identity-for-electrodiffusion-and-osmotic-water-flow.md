@@ -37,7 +37,7 @@ Compared with the uncharged calculation, testing the Nernst–Planck equations w
 ## Depends on
 
 - [Free energy identity for solute diffusion and osmotic water flow across a moving membrane](free-energy-identity-for-solute-diffusion-and-osmotic-water-flow.md)
-- [One-dimensional Nernst–Planck flux](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-planck-flux.md)
+- [One-dimensional Nernst–Planck flux](../../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-planck-flux.md)
 
 ## Sources
 
