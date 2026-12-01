@@ -18,7 +18,7 @@ with weights $\omega_S, \omega_R \ge 0$ and $\omega_u > 0$ (the source's Table 2
 
 The source writes its control set as $u_a \le u \le u_b$ without a range; the range $0 \le u_a \le u_b < 1$ comes from its treatment parameter $p = 1 - u$, $0 < p \le 1$ (Section 3), and its computations use $u_a = 0$, $u_b = 0.99$. For $u > 1$ the estrogen equation can drive $E$ negative, where the Hill terms are undefined.
 
-**Theorem 1 (existence).** An optimal control $u^*$ with corresponding state $(S^*,R^*,E^*,F^*)$ exists.
+**Theorem 1 (existence).** For non-negative initial data $(S_0,R_0,E_0,F_0)$, an optimal control $u^*$ with corresponding state $(S^*,R^*,E^*,F^*)$ exists.
 
 **Theorem 2 (optimality system).** There are adjoint variables $\lambda_1,\dots,\lambda_4$ with $\lambda_i' = -\partial\mathcal{H}/\partial x_i$ for the Hamiltonian $\mathcal{H} = \omega_SS + \omega_RR + \tfrac{\omega_u}{2}u^2 + \lambda\cdot(\text{right-hand side})$ and transversality $\lambda_i(t_f) = 0$; in particular $\lambda_3' = \dots + \mu\lambda_3$ and $\lambda_4' = -\lambda_3(1-u^*)r - \lambda_4\big(k_2 - 2k_2m_2F - \alpha(S+R)\big)$. The optimal control is the projection
 

@@ -26,7 +26,7 @@ $$f^\infty(\mathbf{z},x) = \frac{|\delta|}{\Gamma(k/|\delta|)}\frac{\theta^k}{x^
 
 with fat, polynomially decaying tails, i.e. a higher probability of very large tumours.
 
-**Theorem (stochastic Galerkin stability).** Expanding $f$ in orthogonal polynomials of $\mathbf{z}$ up to degree $M$ gives a coupled system $\partial_\tau \hat f_k = \partial_x\big[\sum_h \mathcal{A}_{kh}\hat f_h + D(x)\,\partial_x \hat f_k\big]$. If $\|\partial_x \mathcal{A}_{kh}\|_\infty \le C_A$ for all $k,h$ and $D > 0$, then $\|\hat{\mathbf{f}}(\tau)\|_{L^2}^2 \le e^{C_A\tau}\|\hat{\mathbf{f}}(0)\|_{L^2}^2$.
+**Theorem (stochastic Galerkin stability).** Expanding $f$ in orthogonal polynomials of $\mathbf{z}$ up to degree $M$ gives a coupled system $\partial_\tau \hat f_k = \partial_x\big[\sum_h \mathcal{A}_{kh}\hat f_h + D(x)\,\partial_x \hat f_k\big]$. If $\|\partial_x \mathcal{A}_{kh}\|_\infty \le C_A$ for all $k,h \in \{0,\dots,M\}$ and $D > 0$, then $\|\hat{\mathbf{f}}(\tau)\|_{L^2}^2 \le e^{(M+1)C_A\tau}\|\hat{\mathbf{f}}(0)\|_{L^2}^2$ (Theorem 5.1 of the source prints $e^{C_A\tau}$, which drops the factor $M+1$ in bounding $\sum_{k,h=0}^M \int \hat f_k \hat f_h\,\partial_x\mathcal{A}_{kh} \le C_A \int (\sum_{k=0}^M |\hat f_k|)^2 \le (M+1)C_A\|\hat{\mathbf{f}}\|_{L^2}^2$ by Cauchy–Schwarz).
 
 ## Expansion
 
