@@ -23,11 +23,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Pairwise metric learning with and without a semidefinite constraint
 
-For finitely many labeled pairs of real vectors and positive slack price, penalize the squared
-Frobenius norm of a symmetric matrix plus the price times the sum of nonnegative margin slacks
-at a free threshold. Without a semidefinite constraint every minimizer expands in the sampled
-self-outer products. For negative difference `(1,0)`, positive difference `(1,1)`, and price six,
-a positive semidefinite minimum is attained, and no minimizing matrix has such an expansion.
+For a finite sample of labeled pairs in `ℝᵖ`, write `uᵢ` for each pair's difference and
+`dᵢ = uᵢᵀ M uᵢ` for its score. At price `C > 0`, minimize the squared Frobenius norm plus the
+slack penalty, `‖M‖_F² + C ∑ᵢ zᵢ`, over symmetric real matrices `M`, unrestricted real thresholds
+`γ`, and slacks `zᵢ ≥ 0`. A positive pair requires
+`dᵢ ≤ γ − 1 + zᵢ`; a negative pair requires `dᵢ ≥ γ + 1 − zᵢ`.
+
+Without the positive semidefinite constraint, every minimizing matrix is a linear combination
+of the sampled `uᵢ uᵢᵀ`. If `M` must also be positive semidefinite, this can fail: for negative
+difference `(1,0)`, positive difference `(1,1)`, and `C = 6`, a minimum is attained, but no
+minimizing matrix lies in that span.
 
 Source: Vert, Qiu and Noble, *A new pairwise kernel for biological network inference with
 support vector machines* (2007), <https://doi.org/10.1186/1471-2105-8-S10-S8>, equations
@@ -57,7 +62,9 @@ def Pair.outer (t : Pair p) : Matrix (Fin p) (Fin p) ℝ :=
 def Pair.score (t : Pair p) (M : Matrix (Fin p) (Fin p) ℝ) : ℝ :=
   (t.left - t.right) ⬝ᵥ M.mulVec (t.left - t.right)
 
-/-- Margin feasibility for a finite sample, matrix, free threshold, and per-observation slacks. -/
+/-- For a finite sample, matrix `M` and real threshold `γ`, each slack `zᵢ` is nonnegative.
+The quadratic score must be at most `γ − 1 + zᵢ` for a positive pair and at least `γ + 1 − zᵢ`
+for a negative pair. These inequalities alone impose neither symmetry nor semidefiniteness. -/
 def Margins (T : Fin n → Pair p) (M : Matrix (Fin p) (Fin p) ℝ) (γ : ℝ) (z : Fin n → ℝ) : Prop :=
   ∀ i, 0 ≤ z i ∧ if (T i).positive then (T i).score M ≤ γ - 1 + z i
     else γ + 1 - z i ≤ (T i).score M
@@ -146,9 +153,11 @@ theorem relaxed_projection (T : Fin n → Pair p) (M : Matrix (Fin p) (Fin p) �
     change ‖pack M‖ ^ 2 = ‖pack S‖ ^ 2 + ‖pack (M - S)‖ ^ 2 at hn
     simpa only [norm_pack] using hn
 
-/-- Every globally optimal symmetric matrix for the relaxed finite pairwise margin problem
-has a finite real expansion in the sampled self-outer products. Threshold and slacks are free;
-no distinctness or independence of the pairs is required. -/
+/-- For finite labeled pairs of real vectors, suppose a matrix, real threshold and slacks satisfy
+`Margins`: slacks are nonnegative, scores of positive pairs are at most `γ − 1 + zᵢ`, and scores
+of negative pairs are at least `γ + 1 − zᵢ`. If the cost `‖M‖_F² + C ∑ᵢ zᵢ` is no larger than
+that of any symmetric competitor at any real threshold and feasible slacks, the matrix is a finite
+real linear combination of the sampled self-outer products. No PSD constraint is imposed. -/
 theorem expansion_of_relaxed_minimum (T : Fin n → Pair p) (C γ : ℝ)
     (M : Matrix (Fin p) (Fin p) ℝ) (z : Fin n → ℝ) (hz : Margins T M γ z)
     (hmin : ∀ (S : Matrix (Fin p) (Fin p) ℝ) (δ : ℝ) (w : Fin n → ℝ),
