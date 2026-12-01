@@ -34,16 +34,20 @@ namespace ControlTheory.UnderdampedStep
 open Set
 
 /-- The damped angular frequency `ω √(1 - ζ²)` for natural angular frequency `ω` and damping
-ratio `ζ`. -/
+ratio `ζ`. This total formula is zero when `|ζ| ≥ 1`, since the real square root is zero on
+nonpositive inputs. -/
 noncomputable def frequency (ω ζ : ℝ) : ℝ := ω * Real.sqrt (1 - ζ ^ 2)
 
 /-- The step-response formula with decay rate `a` and damped angular frequency `b`:
-`1 - exp (-a * t) * (cos (b * t) + (a / b) * sin (b * t))`. -/
+`1 - exp (-a * t) * (cos (b * t) + (a / b) * sin (b * t))`. At `b = 0`, totalized division
+gives `1 - exp (-a * t)`, not the critically damped formula `1 - exp (-a * t) * (1 + a * t)`
+in general. -/
 noncomputable def response (a b t : ℝ) : ℝ :=
   1 - Real.exp (-a * t) * (Real.cos (b * t) + (a / b) * Real.sin (b * t))
 
-/-- The velocity formula for the step response with nonzero damped frequency `b`, namely
-`((a² + b²) / b) * exp (-a * t) * sin (b * t)`. -/
+/-- The velocity formula `((a² + b²) / b) * exp (-a * t) * sin (b * t)`, which is the derivative
+of the displacement formula when `b ≠ 0`. At `b = 0` it is zero; this is not in general the
+derivative of the totalized displacement `1 - exp (-a * t)` at that frequency. -/
 noncomputable def velocity (a b t : ℝ) : ℝ :=
   ((a ^ 2 + b ^ 2) / b) * Real.exp (-a * t) * Real.sin (b * t)
 
