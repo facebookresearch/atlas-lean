@@ -401,29 +401,6 @@ public theorem_wanted gibonacci_product_four_index_identity
         (-1 : ℝ) ^ r * G k * H (s - r + t) =
       G (k + s) * H (r + t)
 
-/-- **Two-sequence Gelin–Cesàro derivative identity for gibonacci sequences.** Let
-$G, H : \mathbb{Z} \to \mathbb{R}$, written $j \mapsto G_j$ and $j \mapsto H_j$, satisfy
-$G_{j+2} = G_{j+1} + G_j$ and $H_{j+2} = H_{j+1} + H_j$ for every integer $j$, and put
-$e_G = G_0^2 - G_1^2 + G_0 G_1$. Then for all integers $k$ and $r$,
-$$
-H_{k+r-2} G_{k-1} G_{k+1} G_{k+2} + G_{k-2} H_{k+r-1} G_{k+1} G_{k+2} +
-G_{k-2} G_{k-1} H_{k+r+1} G_{k+2} + G_{k-2} G_{k-1} G_{k+1} H_{k+r+2} =
-4 H_{k+r} G_k^3 - 2 e_G G_0 (H_{r+2} + H_r) + 2 e_G G_1 (H_{r+1} + H_{r-1}).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 42
-(`jis-2024-24.6.2-prop-42`). -/
-public theorem_wanted gibonacci_gelin_cesaro_two_sequence
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r : ℤ) :
-    H (k + r - 2) * G (k - 1) * G (k + 1) * G (k + 2) +
-        G (k - 2) * H (k + r - 1) * G (k + 1) * G (k + 2) +
-        G (k - 2) * G (k - 1) * H (k + r + 1) * G (k + 2) +
-        G (k - 2) * G (k - 1) * G (k + 1) * H (k + r + 2) =
-      4 * H (k + r) * G k ^ 3 -
-        2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 0 * (H (r + 2) + H r) +
-        2 * (G 0 ^ 2 - G 1 ^ 2 + G 0 * G 1) * G 1 * (H (r + 1) + H (r - 1))
 
 /-- **Lucas-weighted identity for two gibonacci sequences.** Let $F_m$ be the Fibonacci numbers
 extended to all integers $m$ ($F_0 = 0$, $F_1 = 1$, $F_{m+2} = F_{m+1} + F_m$) and
