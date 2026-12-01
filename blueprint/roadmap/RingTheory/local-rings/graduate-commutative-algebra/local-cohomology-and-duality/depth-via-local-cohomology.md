@@ -14,13 +14,13 @@ A good expansion of this node links, under Depends on, each notion its statement
 ## Depends on
 
 - [Local cohomology of a module](local-cohomology.md)
-- [Depth of a module with respect to an ideal](../depth-and-regular-sequences/ideal-depth.md)
-- [Regular sequence on a module](../regular-sequence.md)
+- [Depth of a module with respect to an ideal](../../depth-and-regular-sequences/ideal-depth.md)
+- [Regular sequence on a module](../../regular-sequence.md)
 
 ## Proof depends on
 
-- [Depth is the length of a maximal regular sequence](../depth-and-regular-sequences/depth-via-regular-sequences.md)
-- [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../../noetherian-and-artinian-rings/associated-primes-of-modules/zero-divisors-associated-primes.md)
+- [Depth is the length of a maximal regular sequence](../../depth-and-regular-sequences/depth-via-regular-sequences.md)
+- [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../../../noetherian-and-artinian-rings/associated-primes-of-modules/zero-divisors-associated-primes.md)
 
 ## Sources
 

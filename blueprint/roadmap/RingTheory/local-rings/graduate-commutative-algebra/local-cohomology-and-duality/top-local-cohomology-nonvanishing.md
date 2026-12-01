@@ -24,15 +24,15 @@ A good expansion of this node links, under Depends on, each notion its statement
 ## Depends on
 
 - [Local cohomology of a module](local-cohomology.md)
-- [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
+- [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 
 ## Proof depends on
 
 - [Dimension theorem for Noetherian local rings](../filtrations-and-hilbert-functions/dimension-theorem.md)
-- [Completion of a Noetherian local ring is faithfully flat](../adic-completion/kernels-of-evaluation-maps-out-of-adic-completio/faithfully-flat-adic-completion-maximal.md)
+- [Completion of a Noetherian local ring is faithfully flat](../../adic-completion/kernels-of-evaluation-maps-out-of-adic-completio/faithfully-flat-adic-completion-maximal.md)
 - [Local duality theorem](matlis-and-local-duality.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
-- [Ring Krull Dim adic Completion maximal Ideal eq](../adic-completion/ring-krull-dim-adic-completion-maximal-i.md)
+- [Ring Krull Dim adic Completion maximal Ideal eq](../../adic-completion/ring-krull-dim-adic-completion-maximal-i.md)
 
 ## Sources
 

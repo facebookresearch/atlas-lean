@@ -34,8 +34,8 @@ A good expansion of this node links, under Depends on, each notion its statement
 ## Depends on
 
 - [Length of a module](module-length.md)
-- [Finitely generated module](../../modules/finitely-generated-module.md)
-- [Artinian ring](../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
+- [Artinian ring](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
 
 ## Sources
 

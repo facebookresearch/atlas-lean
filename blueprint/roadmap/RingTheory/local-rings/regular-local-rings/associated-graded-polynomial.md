@@ -17,7 +17,7 @@ The classes of a regular system of parameters $x_1, \ldots, x_d$ generate
 $\operatorname{gr}_{\mathfrak m}(R)$, so it is a quotient of $\kappa[X_1, \ldots, X_d]$. A
 nonzero kernel would make $n \mapsto \dim_\kappa \mathfrak m^n/\mathfrak m^{n+1}$ a numerical
 polynomial of degree less than $d - 1$, contradicting the
-[dimension theorem](../filtrations-and-hilbert-functions/dimension-theorem.md).
+[dimension theorem](../graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md).
 
 ## Expansion
 
@@ -29,8 +29,8 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Proof depends on
 
-- [Dimension theorem for Noetherian local rings](../filtrations-and-hilbert-functions/dimension-theorem.md)
-- [Hilbert polynomial of a finitely generated graded module](../filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
+- [Dimension theorem for Noetherian local rings](../graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
+- [Hilbert polynomial of a finitely generated graded module](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
 
 ## Sources
 

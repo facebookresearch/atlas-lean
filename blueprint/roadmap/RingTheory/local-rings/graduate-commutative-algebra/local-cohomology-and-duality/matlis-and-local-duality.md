@@ -24,7 +24,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 - [Injective hull of a module](injective-hull.md)
 - [Local cohomology of a module](local-cohomology.md)
-- [Finitely generated module](../../modules/finitely-generated-module.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
 
 ## Proof depends on
 

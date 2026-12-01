@@ -32,12 +32,12 @@ A good expansion of this node links, under Depends on, each notion its statement
 
 ## Depends on
 
-- [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
+- [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [The Hilbert–Samuel function is eventually polynomial](hilbert-samuel-polynomial.md)
 
 ## Proof depends on
 
-- [Artin–Rees lemma for modules over a commutative Noetherian ring](../artin-rees-lemma.md)
+- [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
 
 ## Sources
 

@@ -15,7 +15,7 @@ A good expansion of this node links, under Proof depends on, the results its pro
 
 ## Proof depends on
 
-- [Dualizing complex of a Noetherian ring](../local-cohomology-and-duality/dualizing-complex.md)
+- [Dualizing complex of a Noetherian ring](../graduate-commutative-algebra/local-cohomology-and-duality/dualizing-complex.md)
 
 ## Sources
 

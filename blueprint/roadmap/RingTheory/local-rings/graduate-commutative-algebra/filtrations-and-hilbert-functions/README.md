@@ -3,8 +3,8 @@
 Length, Hilbert and Hilbert–Samuel functions and multiplicities. Over a Noetherian local ring the
 Hilbert–Samuel function is eventually a polynomial whose degree is the Krull dimension, which is
 the dimension theorem, and whose normalized leading coefficient is the multiplicity. The
-$I$-adic filtrations behind them, stable filtrations and the Rees algebra are used through the [Artin–Rees lemma](../artin-rees-lemma.md) and
-[Krull's intersection theorem](../krull-intersection-theorem.md); the
+$I$-adic filtrations behind them, stable filtrations and the Rees algebra are used through the [Artin–Rees lemma](../../artin-rees-lemma.md) and
+[Krull's intersection theorem](../../krull-intersection-theorem.md); the
 [reading route](../advanced-commutative-algebra-reading-route.md) links them.
 
 - [Length of a module](module-length.md)
