@@ -15,4 +15,7 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [Optimal combination therapy for positive bilinear systems](optimal-combination-therapy-for-positive-bilinear-systems/README.md)
 - [Mutant selection window](mutant-selection-window/README.md)
 - [Drug combination reference models](drug-combination-reference-models/README.md)
+- [Friberg myelosuppression model](friberg-myelosuppression-model/README.md)
+- [Interstitial-fluid monitoring of plasma pharmacokinetics](interstitial-fluid-monitoring-of-plasma-pharmacokinetics/README.md)
+- [Threshold pharmacodynamics under periodic bolus dosing](threshold-pharmacodynamics-under-periodic-bolus-dosing/README.md)
 - [Optimality of metronomic chemotherapy](metronomic-chemotherapy-optimality/README.md)
