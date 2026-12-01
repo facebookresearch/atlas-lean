@@ -37,8 +37,9 @@ equation makes $(\theta - 1)(\gamma_m - \bar\gamma)$ constant. Since $\dot c/c =
 [Direction of structural change](direction-of-structural-change.md) says structural change occurs exactly when $\gamma_i \ne \gamma_m$ for
 some $i < m$. In that case the $\gamma_i$ are not all equal, $\bar\gamma$ is strictly monotone by part 2, and the constancy forces
 $\theta = 1$. Conversely, let $\theta = 1$ and put $\hat k = (\alpha/(\rho + \delta + \nu + g_m))^{1/(1-\alpha)}$ and
-$\hat c = \hat k^\alpha - (g_m + \delta + \nu)\hat k$, which is positive because
-$\hat c/\hat k^\alpha = 1 - \alpha(g_m + \delta + \nu)/(\rho + \delta + \nu + g_m) > 0$. Then $k = \hat kA_m^{1/(1-\alpha)}$ and
+$\hat c = \hat k^\alpha - (g_m + \delta + \nu)\hat k$, which is positive:
+$\hat c/\hat k^\alpha = [\rho + (1 - \alpha)(g_m + \delta + \nu)]/(\rho + \delta + \nu + g_m)$, whose numerator is positive: if
+$g_m + \delta + \nu \ge 0$ because $\rho > 0$, and otherwise because it exceeds $\rho + \delta + \nu + g_m > 0$. Then $k = \hat kA_m^{1/(1-\alpha)}$ and
 $c = \hat cA_m^{1/(1-\alpha)}$ solve both equations, since $A_mk^{\alpha-1} = \hat k^{\alpha-1}$ makes each right-hand side equal to $g_m$,
 and $y = \hat k^\alpha A_m^{1/(1-\alpha)}$ also grows at $g_m$. With the statically efficient sectoral allocation this is an efficient path,
 because each step of part 1 is an equivalence given static efficiency, and structural change occurs along it by the same part 3. $\square$
