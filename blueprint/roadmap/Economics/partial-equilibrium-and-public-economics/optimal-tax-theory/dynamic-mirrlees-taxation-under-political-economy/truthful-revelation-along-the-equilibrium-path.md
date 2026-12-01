@@ -29,6 +29,8 @@ response for every citizen.
 ## Proof depends on
 
 - [Sustainability reduces to the no-expropriation constraint](sustainability-reduces-to-the-no-expropriation-constraint.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): with $v' > 0$ from Assumption 3, $v$ is increasing, so expropriating everything is
+  optimal for an off-path politician.
 
 ## Sources
 
