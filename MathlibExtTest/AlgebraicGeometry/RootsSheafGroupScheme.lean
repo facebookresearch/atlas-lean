@@ -18,18 +18,19 @@ open scoped CategoryTheory.MonObj
 
 namespace RootsSheafGroupSchemeTest
 
-#check @rootsSheaf_representedBy_finiteEtaleGroupScheme
+#check @kummerExactness_and_rootsSheaf_representedBy
 #check @rootsSheafSectionsAddEquiv
 #check @homEquivRootsOfUnity_mul
 
 variable (X : Scheme.{0}) (G : MultiplicativeNormalization X)
 
-/-- Over a scheme on which `2` is invertible, main's `μ₂` is represented by the finite étale group
-scheme `μ₂`. -/
-example (h : IsUnit (2 : Γ(X, ⊤))) :
+/-- Over a scheme on which `2` is invertible, the Kummer sequence for `l = 2` is exact and main's
+`μ₂` is represented by the finite étale group scheme `μ₂`. -/
+example (h : IsUnit (2 : Γ(X, ⊤))) : KummerExactness X G 2 ∧
     IsFinite (rootsOfUnitySchemeHom X 2) ∧ Etale (rootsOfUnitySchemeHom X 2) :=
-  ⟨(rootsSheaf_representedBy_finiteEtaleGroupScheme X G 2 (by exact_mod_cast h)).1,
-    (rootsSheaf_representedBy_finiteEtaleGroupScheme X G 2 (by exact_mod_cast h)).2.1⟩
+  ⟨(kummerExactness_and_rootsSheaf_representedBy X G 2 (by exact_mod_cast h)).1,
+    (kummerExactness_and_rootsSheaf_representedBy X G 2 (by exact_mod_cast h)).2.1,
+    (kummerExactness_and_rootsSheaf_representedBy X G 2 (by exact_mod_cast h)).2.2.1⟩
 
 /-- The group isomorphism sends a sum of sections to the product of morphisms to `μ₃`. -/
 example (U : X.Etale) (s t : (sectionsFunctor X U).obj (rootsSheaf X G 3)) :
