@@ -157,62 +157,12 @@ termination_by x + y + z
 decreasing_by
   all_goals omega
 
-private theorem hasNSProperty_of_single_mex {f : ℕ → ℕ} {G : ℕ → ℕ → ℕ}
-    (hf : Monotone f)
-    (hrec : ∀ y z, G y z = sInf {m | (∀ v < y, G v z ≠ m) ∧
-      ∀ w < z, G (min y (f w)) w ≠ m})
-    (hxor : ∀ y z, y ≤ f z → G y z = y ^^^ z) : HasNSProperty f := by
-  have hnoWidth (y z w : ℕ) (hw : w < z) : G (min y (f w)) w ≠ G y z := by
-    classical
-    let moves := ((Finset.range y).image fun v ↦ G v z) ∪
-      ((Finset.range z).image fun w ↦ G (min y (f w)) w)
-    obtain ⟨m, hm⟩ := Infinite.exists_notMem_finset moves
-    have hgaps : {m | (∀ v < y, G v z ≠ m) ∧ ∀ u < z, G (min y (f u)) u ≠ m}.Nonempty := by
-      refine ⟨m, ?_⟩
-      constructor
-      · intro v hv hEq
-        exact hm (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨v, Finset.mem_range.mpr hv, hEq⟩))
-      · intro u hu hEq
-        exact hm (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨u, Finset.mem_range.mpr hu, hEq⟩))
-    rw [hrec y z]
-    exact (Nat.sInf_mem hgaps).2 w hw
-  have hhit (y z m : ℕ) (hm : m < G y z) :
-      (∃ v < y, G v z = m) ∨ ∃ w < z, G (min y (f w)) w = m := by
-    rw [hrec y z] at hm
-    have h := Nat.notMem_of_lt_sInf hm
-    simpa only [Set.mem_ofPred_eq, not_and_or, not_forall, not_imp, ne_eq, not_not,
-      exists_prop] using h
-  -- A sufficiently wide bar forces all small targets of the form y xor w to come from width cuts.
-  have hwidth (y z : ℕ) (hy : y ≤ f z) :
-      {m | ∃ w < z, G (min y (f w)) w = m} = {m | ∃ w < z, y ^^^ w = m} := by
-    ext m
-    constructor
-    · rintro ⟨w, hw, rfl⟩
-      let u := y ^^^ G (min y (f w)) w
-      have he : y ^^^ u = G (min y (f w)) w := Nat.xor_xor_cancel_left ..
-      refine ⟨u, ?_, he⟩
-      by_contra! hu
-      exact hnoWidth y u w (hw.trans_le hu) ((hxor y u (hy.trans (hf hu))).trans he).symm
-    · rintro ⟨w, hw, rfl⟩
-      let k := max y z
-      have hyk : y < 2 ^ k := (le_max_left y z).trans_lt Nat.lt_two_pow_self
-      have hzk : z < 2 ^ k := (le_max_right y z).trans_lt Nat.lt_two_pow_self
-      have hlarge {v : ℕ} (hv : v < 2 ^ k) : 2 ^ k ≤ v ^^^ 2 ^ k := by
-        by_contra! hsmall
-        exact (Nat.lt_irrefl (2 ^ k)) (by
-          simpa only [Nat.xor_xor_cancel_left] using Nat.xor_lt_two_pow hv hsmall)
-      have hm : y ^^^ w < G y (2 ^ k) := by
-        rw [hxor y _ (hy.trans (hf hzk.le))]
-        exact (Nat.xor_lt_two_pow hyk (hw.trans hzk)).trans_le (hlarge hyk)
-      rcases hhit y _ _ hm with ⟨v, hv, he⟩ | ⟨u, hu, he⟩
-      · rw [hxor v _ (hv.le.trans (hy.trans (hf hzk.le)))] at he
-        exact False.elim ((not_lt_of_ge (hlarge (hv.trans hyk)))
-          (he ▸ Nat.xor_lt_two_pow hyk (hw.trans hzk)))
-      · refine ⟨u, ?_, he⟩
-        by_contra! hzu
-        have hyu := hy.trans (hf hzu)
-        rw [min_eq_left hyu, hxor y u hyu, Nat.xor_right_inj] at he
-        exact hw.not_ge (he ▸ hzu)
+/-- A monotone height function has the NS property if clamping the height preserves
+its nim-sum image below each width. -/
+public theorem hasNSProperty_of_cut_xor_image {f : ℕ → ℕ} (hf : Monotone f)
+    (hwidth : ∀ y z, y ≤ f z →
+      {m | ∃ w < z, min y (f w) ^^^ w = m} = {m | ∃ w < z, y ^^^ w = m}) :
+    HasNSProperty f := by
   -- It suffices to check adjacent widths in each dyadic block.
   have hadj (a j : ℕ) (ha : a / 2 ^ (j + 1) = (a + 1) / 2 ^ (j + 1)) :
       f a / 2 ^ j = f (a + 1) / 2 ^ j := by
@@ -232,15 +182,14 @@ private theorem hasNSProperty_of_single_mex {f : ℕ → ℕ} {G : ℕ → ℕ �
       rw [hy]
       exact Nat.add_lt_add_left ht _
     have hyz : y ≤ f z := hf (Nat.le_succ a)
-    have heq : {m | ∃ w < z, G (min y (f w)) w = m} =
-        {m | ∃ w < z, G (min X (f w)) w = m} := by
+    have heq : {m | ∃ w < z, y ^^^ w = m} = {m | ∃ w < z, X ^^^ w = m} := by
+      rw [← hwidth y z hyz, ← hwidth X z hX]
       ext m
       have hmin (w : ℕ) (hw : w < z) : min y (f w) = min X (f w) := by
         have hle : f w ≤ y := hf (Nat.le_of_lt_succ hw)
         rw [min_eq_right hle, min_eq_right (hle.trans hyX.le)]
       exact ⟨fun ⟨w, hw, hm⟩ ↦ ⟨w, hw, (hmin w hw) ▸ hm⟩,
         fun ⟨w, hw, hm⟩ ↦ ⟨w, hw, (hmin w hw).symm ▸ hm⟩⟩
-    rw [hwidth y z hyz, hwidth X z hX] at heq
     have hinv (w : ℕ) (hw : w < z) : w ^^^ d < z := by
       have hmem : y ^^^ w ∈ {m | ∃ v < z, y ^^^ v = m} := ⟨w, hw, rfl⟩
       rw [heq] at hmem
@@ -311,6 +260,70 @@ private theorem hasNSProperty_of_single_mex {f : ℕ → ℕ} {G : ℕ → ℕ �
     change a / 2 ^ (j + 1) = (b + 1) / 2 ^ (j + 1) at hab
     have hb : a / 2 ^ (j + 1) = b / 2 ^ (j + 1) := by omega
     exact (ih hb).trans (hadj b j (hb.symm.trans hab))
+
+private theorem hasNSProperty_of_single_mex {f : ℕ → ℕ} {G : ℕ → ℕ → ℕ}
+    (hf : Monotone f)
+    (hrec : ∀ y z, G y z = sInf {m | (∀ v < y, G v z ≠ m) ∧
+      ∀ w < z, G (min y (f w)) w ≠ m})
+    (hxor : ∀ y z, y ≤ f z → G y z = y ^^^ z) : HasNSProperty f := by
+  have hnoWidth (y z w : ℕ) (hw : w < z) : G (min y (f w)) w ≠ G y z := by
+    classical
+    let moves := ((Finset.range y).image fun v ↦ G v z) ∪
+      ((Finset.range z).image fun w ↦ G (min y (f w)) w)
+    obtain ⟨m, hm⟩ := Infinite.exists_notMem_finset moves
+    have hgaps : {m | (∀ v < y, G v z ≠ m) ∧ ∀ u < z, G (min y (f u)) u ≠ m}.Nonempty := by
+      refine ⟨m, ?_⟩
+      constructor
+      · intro v hv hEq
+        exact hm (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨v, Finset.mem_range.mpr hv, hEq⟩))
+      · intro u hu hEq
+        exact hm (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨u, Finset.mem_range.mpr hu, hEq⟩))
+    rw [hrec y z]
+    exact (Nat.sInf_mem hgaps).2 w hw
+  have hhit (y z m : ℕ) (hm : m < G y z) :
+      (∃ v < y, G v z = m) ∨ ∃ w < z, G (min y (f w)) w = m := by
+    rw [hrec y z] at hm
+    have h := Nat.notMem_of_lt_sInf hm
+    simpa only [Set.mem_ofPred_eq, not_and_or, not_forall, not_imp, ne_eq, not_not,
+      exists_prop] using h
+  -- A sufficiently wide bar forces all small targets of the form y xor w to come from width cuts.
+  have hwidth (y z : ℕ) (hy : y ≤ f z) :
+      {m | ∃ w < z, G (min y (f w)) w = m} = {m | ∃ w < z, y ^^^ w = m} := by
+    ext m
+    constructor
+    · rintro ⟨w, hw, rfl⟩
+      let u := y ^^^ G (min y (f w)) w
+      have he : y ^^^ u = G (min y (f w)) w := Nat.xor_xor_cancel_left ..
+      refine ⟨u, ?_, he⟩
+      by_contra! hu
+      exact hnoWidth y u w (hw.trans_le hu) ((hxor y u (hy.trans (hf hu))).trans he).symm
+    · rintro ⟨w, hw, rfl⟩
+      let k := max y z
+      have hyk : y < 2 ^ k := (le_max_left y z).trans_lt Nat.lt_two_pow_self
+      have hzk : z < 2 ^ k := (le_max_right y z).trans_lt Nat.lt_two_pow_self
+      have hlarge {v : ℕ} (hv : v < 2 ^ k) : 2 ^ k ≤ v ^^^ 2 ^ k := by
+        by_contra! hsmall
+        exact (Nat.lt_irrefl (2 ^ k)) (by
+          simpa only [Nat.xor_xor_cancel_left] using Nat.xor_lt_two_pow hv hsmall)
+      have hm : y ^^^ w < G y (2 ^ k) := by
+        rw [hxor y _ (hy.trans (hf hzk.le))]
+        exact (Nat.xor_lt_two_pow hyk (hw.trans hzk)).trans_le (hlarge hyk)
+      rcases hhit y _ _ hm with ⟨v, hv, he⟩ | ⟨u, hu, he⟩
+      · rw [hxor v _ (hv.le.trans (hy.trans (hf hzk.le)))] at he
+        exact False.elim ((not_lt_of_ge (hlarge (hv.trans hyk)))
+          (he ▸ Nat.xor_lt_two_pow hyk (hw.trans hzk)))
+      · refine ⟨u, ?_, he⟩
+        by_contra! hzu
+        have hyu := hy.trans (hf hzu)
+        rw [min_eq_left hyu, hxor y u hyu, Nat.xor_right_inj] at he
+        exact hw.not_ge (he ▸ hzu)
+  apply hasNSProperty_of_cut_xor_image hf
+  intro y z hy
+  rw [← hwidth y z hy]
+  ext m
+  have h (w : ℕ) : G (min y (f w)) w = min y (f w) ^^^ w :=
+    hxor _ _ (min_le_right ..)
+  simp only [Set.mem_ofPred_eq, h]
 
 /-- **Nim-sum Grundy numbers of chocolate bars with two functions.** Let
 $g, h : \mathbb{N} \to \mathbb{N}$ be monotone. Then $g$ and $h$ both have the NS property if and
