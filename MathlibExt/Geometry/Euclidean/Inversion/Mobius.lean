@@ -12,12 +12,8 @@ public import Mathlib.Analysis.Calculus.Conformal.NormedSpace
 public import Mathlib.Geometry.Euclidean.Projection
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.InnerProductSpace.Orthogonal
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
-public import Mathlib.Geometry.Euclidean.Inversion.Basic
 public import Mathlib.Geometry.Euclidean.Inversion.Calculus
 public import Mathlib.Topology.Compactification.OnePoint.Basic
-
 
 /-!
 # Möbius transformations of a one-point compactification
@@ -30,24 +26,25 @@ infinity: a hyperplane reflection fixes it, and an inversion in a sphere of cent
 dimension, and closed under inverses, and proves that they map generalised spheres to generalised
 spheres.
 
-The generalised spheres are described by the equation `a ‖x‖² - 2 ⟪b, x⟫ + c = 0` with
-`‖b‖² > a c`, which is a Euclidean sphere when `a ≠ 0` and a hyperplane with `∞` adjoined when
-`a = 0`
-(`isCoefficientSphere_iff_generalizedSphere`). Writing a general inversion as a similarity
-conjugated into the unit sphere reduces the preservation statement to the unit inversion and to
-similarities, where the coefficients transform by explicit formulas.
+The generalised spheres are described by the equation `a ‖x‖² - 2 ⟪b, x⟫ + c = 0` with `‖b‖² > a c`,
+which is a Euclidean sphere of positive radius when `a ≠ 0` and a hyperplane with `∞` adjoined when
+`a = 0` (`isCoefficientSphere_iff_generalizedSphere`). Writing the inversion in a sphere of centre
+`a` and radius `r > 0` as the unit inversion conjugated by `x ↦ a + r • x` reduces the preservation
+statement to the unit inversion, to such positive scalings followed by translations, and to
+orthogonal maps, where the coefficients transform by explicit formulas.
 
-The reflections and inversions of `E` itself are taken from Mathlib where possible:
-`MathlibExt.Geometry.Mobius.sphereInversion` agrees with `EuclideanGeometry.inversion`
-(`sphereInversion_eq_mathlib`), and its derivative and conformality come from Mathlib's calculus
-of inversion.
+The inversion of `E` itself is Mathlib's `EuclideanGeometry.inversion`, used throughout; this file
+adds its conformality (`conformalAt_inversion`), its fixed points (`inversion_eq_self_iff`) and its
+conjugation into the unit inversion (`inversion_eq_addSMulHomeomorph_conj`). The hyperplane
+reflection is written by Ratcliffe's explicit formula and identified with Mathlib's
+`EuclideanGeometry.reflection` (`planeReflection_eq_reflection`).
 
 ## Main definitions
 
-* `MathlibExt.Geometry.Mobius.planeReflection` and `MathlibExt.Geometry.Mobius.sphereInversion`:
-  reflection in a hyperplane and inversion in a sphere.
-* `MathlibExt.Geometry.Mobius.extendedPlaneReflection` and `extendedInversion`: their
-  extensions to `OnePoint E`.
+* `MathlibExt.Geometry.Mobius.planeReflection`: reflection in a hyperplane with unit normal.
+* `MathlibExt.Geometry.Mobius.extendedPlaneReflection` and `extendedInversion`: the extensions
+  to `OnePoint E` of the reflection and of Mathlib's inversion in a sphere of positive radius.
+* `MathlibExt.Geometry.Mobius.addSMulHomeomorph`: the map `x ↦ a + r • x`, `0 < r`.
 * `MathlibExt.Geometry.Mobius.IsMobius`: the Möbius transformations.
 * `MathlibExt.Geometry.Mobius.sphereEquation`, `coefficientSphere` and `IsGeneralizedSphere`:
   the quadratic equation and the generalised spheres it cuts out.
@@ -57,12 +54,13 @@ of inversion.
 * `MathlibExt.Geometry.Mobius.IsMobius.bijective`, `IsMobius.exists_inverse` and
   `IsMobius.continuous`: Möbius transformations are bijective, invertible within the class, and
   continuous in finite dimension.
-* `MathlibExt.Geometry.Mobius.isCoefficientSphere_iff_generalizedSphere`: the coefficient equation
-  describes exactly the spheres and hyperplanes.
+* `MathlibExt.Geometry.Mobius.isCoefficientSphere_iff_generalizedSphere`: under `‖b‖² > a c` the
+  coefficient equation describes exactly the spheres of positive radius and the hyperplanes with
+  `∞` adjoined.
 * `MathlibExt.Geometry.Mobius.IsMobius.preserves_coefficientSphere`: Möbius transformations map
   generalised spheres to generalised spheres.
-* `MathlibExt.Geometry.Mobius.conformalAt_sphereInversion`: inversion is conformal away from the
-  centre.
+* `MathlibExt.Geometry.Mobius.conformalAt_inversion`: for `r ≠ 0`, Mathlib's inversion is
+  conformal away from the centre.
 
 ## References
 
@@ -80,11 +78,13 @@ namespace MathlibExt.Geometry.Mobius
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 
-/-- The affine hyperplane `{x | ⟪a, x⟫ = t}` with normal vector `a`. -/
-noncomputable def hyperplane (a : E) (t : ℝ) : Set E := {x | ⟪a, x⟫_ℝ = t}
+/-- The level set `{x | ⟪a, x⟫ = t}`: an affine hyperplane with normal vector `a` when `a ≠ 0` (for
+`a = 0` it is empty or all of `E`). -/
+def hyperplane (a : E) (t : ℝ) : Set E := {x | ⟪a, x⟫_ℝ = t}
 
-/-- Reflection of `E` in the hyperplane with unit normal `a` at level `t`. For `‖a‖ = 1` it
-agrees with Mathlib's `EuclideanGeometry.reflection` in the affine hyperplane
+/-- Reflection of `E` in the hyperplane `{x | ⟪a, x⟫ = t}`, `x ↦ x + 2 (t - ⟪a, x⟫) a`. It is
+defined for every `a` but is the reflection only for a unit normal `‖a‖ = 1`; then it agrees with
+Mathlib's `EuclideanGeometry.reflection` in the affine hyperplane
 `AffineSubspace.mk' (t • a) (ℝ ∙ a)ᗮ` (`planeReflection_eq_reflection`). -/
 noncomputable def planeReflection (a : E) (t : ℝ) (x : E) : E :=
   x + (2 * (t - ⟪a, x⟫_ℝ)) • a
@@ -97,7 +97,8 @@ private lemma inner_planeReflection {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : E)
   simp only [planeReflection, inner_add_right, inner_smul_right, unit_inner_self ha]
   ring
 
-/-- A point is fixed by the reflection exactly when it lies on the hyperplane. -/
+/-- For a unit normal `a` (`‖a‖ = 1`), a point is fixed by the reflection `planeReflection a t`
+exactly when it lies on the hyperplane. -/
 theorem planeReflection_fixed_iff {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : E) :
     planeReflection a t x = x ↔ x ∈ hyperplane a t := by
   constructor
@@ -110,7 +111,7 @@ theorem planeReflection_fixed_iff {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : E) :
     change ⟪a, x⟫_ℝ = t at hx
     simp [planeReflection, hx]
 
-/-- Reflection in a hyperplane is an involution. -/
+/-- For a unit normal `a` (`‖a‖ = 1`), reflection in a hyperplane is an involution. -/
 theorem planeReflection_involutive {a : E} (ha : ‖a‖ = 1) (t : ℝ) :
     Function.Involutive (planeReflection a t) := by
   intro x
@@ -123,7 +124,7 @@ private lemma planeReflection_sub (a : E) (t : ℝ) (x y : E) :
   simp only [planeReflection, inner_sub_right]
   module
 
-/-- Reflection in a hyperplane preserves distances. -/
+/-- For a unit normal `a` (`‖a‖ = 1`), reflection in a hyperplane preserves distances. -/
 theorem planeReflection_isometry {a : E} (ha : ‖a‖ = 1) (t : ℝ) :
     Isometry (planeReflection a t) := by
   apply Isometry.of_dist_eq
@@ -136,7 +137,8 @@ theorem planeReflection_isometry {a : E} (ha : ‖a‖ = 1) (t : ℝ) :
     ring
   nlinarith [norm_nonneg ((x - y) - (2 * ⟪a, x - y⟫_ℝ) • a), norm_nonneg (x - y)]
 
-/-- The midpoint of a point and its reflection lies on the hyperplane. -/
+/-- For a unit normal `a` (`‖a‖ = 1`), the midpoint of a point and its reflection lies on the
+hyperplane. -/
 theorem planeReflection_midpoint {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : E) :
     (1 / 2 : ℝ) • (x + planeReflection a t x) ∈ hyperplane a t := by
   change ⟪a, (1 / 2 : ℝ) • (x + planeReflection a t x)⟫_ℝ = t
@@ -145,69 +147,26 @@ theorem planeReflection_midpoint {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : E) :
 
 
 
-/-- Inversion in the sphere of centre `a` and radius `r`, in the form
-`a + (r / ‖x - a‖)² • (x - a)`. It agrees with Mathlib's `EuclideanGeometry.inversion`. -/
-noncomputable def sphereInversion (a : E) (r : ℝ) (x : E) : E :=
-  a + (r / ‖x - a‖) ^ 2 • (x - a)
+/-- Mathlib's inversion `EuclideanGeometry.inversion a r` in coordinates:
+`x ↦ a + (r / ‖x - a‖)² • (x - a)`. -/
+private lemma inversion_apply' (a : E) (r : ℝ) (x : E) :
+    EuclideanGeometry.inversion a r x = a + (r / ‖x - a‖) ^ 2 • (x - a) := by
+  simp [EuclideanGeometry.inversion, dist_eq_norm, add_comm]
 
-/-- `sphereInversion` is Mathlib's `EuclideanGeometry.inversion`. -/
-lemma sphereInversion_eq_mathlib (a : E) (r : ℝ) :
-    sphereInversion a r = EuclideanGeometry.inversion a r := by
-  funext x
-  simp [sphereInversion, EuclideanGeometry.inversion, dist_eq_norm, add_comm]
-
-/-- The product of the distances of a point and its image from the centre is `r²`. -/
-theorem sphereInversion_norm_mul {a x : E} (r : ℝ) (hx : x ≠ a) :
-    ‖sphereInversion a r x - a‖ * ‖x - a‖ = r ^ 2 := by
-  have hn : dist x a ≠ 0 := dist_ne_zero.mpr hx
-  rw [sphereInversion_eq_mathlib, ← dist_eq_norm,
-    EuclideanGeometry.dist_inversion_center, ← dist_eq_norm]
-  exact div_mul_cancel₀ _ hn
-
-/-- A point off the centre is fixed by the inversion exactly when it lies on the sphere. -/
-theorem sphereInversion_fixed_iff {a x : E} {r : ℝ} (hr : 0 < r) (hx : x ≠ a) :
-    sphereInversion a r x = x ↔ x ∈ Metric.sphere a r := by
-  rw [Metric.mem_sphere, dist_eq_norm]
-  constructor
-  · intro hfix
-    have h := sphereInversion_norm_mul r hx
-    rw [hfix] at h
-    nlinarith [norm_nonneg (x - a)]
-  · intro hs
-    simp [sphereInversion, hs, div_self hr.ne', add_sub_cancel]
-
-/-- Inversion in a sphere is an involution. -/
-theorem sphereInversion_involutive {a : E} {r : ℝ} (hr : 0 < r) :
-    Function.Involutive (sphereInversion a r) := by
-  rw [sphereInversion_eq_mathlib]
-  exact EuclideanGeometry.inversion_involutive a hr.ne'
-
-/-- The distance between two images under inversion, in terms of the original distances. -/
-theorem sphereInversion_dist {a x y : E} (r : ℝ) (hx : x ≠ a) (hy : y ≠ a) :
-    dist (sphereInversion a r x) (sphereInversion a r y) =
-      r ^ 2 * dist x y / (dist x a * dist y a) := by
-  rw [sphereInversion_eq_mathlib,
-    EuclideanGeometry.dist_inversion_inversion hx hy r]
-  ring
-
-private lemma sphereInversion_ne_center {a x : E} {r : ℝ} (hr : 0 < r) (hx : x ≠ a) :
-    sphereInversion a r x ≠ a := by
-  rw [sphereInversion_eq_mathlib]
-  exact fun h => hx ((EuclideanGeometry.inversion_eq_center hr.ne').mp h)
-
-/-- The derivative of a sphere inversion away from the centre: a positive multiple of a
-reflection. -/
-theorem sphereInversion_hasFDerivAt {a x : E} (r : ℝ) (hx : x ≠ a) :
-    HasFDerivAt (sphereInversion a r)
-      ((r / dist x a) ^ 2 • ((ℝ ∙ (x - a))ᗮ.reflection : E →L[ℝ] E)) x := by
-  rw [sphereInversion_eq_mathlib]
-  exact EuclideanGeometry.hasFDerivAt_inversion hx
-
-/-- Inversion in a sphere is continuous away from the centre. -/
-theorem sphereInversion_continuousAt {a x : E} (r : ℝ) (hx : x ≠ a) :
-    ContinuousAt (sphereInversion a r) x := by
-  rw [sphereInversion_eq_mathlib]
-  exact continuousAt_const.inversion continuousAt_const continuousAt_id hx
+/-- **Fixed points of an inversion.** For `0 < r` and `x ≠ a`, Mathlib's inversion
+`EuclideanGeometry.inversion a r` fixes `x` exactly when `x` lies on the sphere of centre `a` and
+radius `r`; one direction is Mathlib's `EuclideanGeometry.inversion_of_mem_sphere`. -/
+theorem inversion_eq_self_iff {a x : E} {r : ℝ} (hr : 0 < r) (hx : x ≠ a) :
+    EuclideanGeometry.inversion a r x = x ↔ x ∈ Metric.sphere a r := by
+  refine ⟨fun hfix => ?_, EuclideanGeometry.inversion_of_mem_sphere⟩
+  have h := EuclideanGeometry.dist_inversion_center a x r
+  rw [hfix] at h
+  have hn : 0 < dist x a := dist_pos.mpr hx
+  rw [Metric.mem_sphere]
+  have h2 : dist x a * dist x a = r ^ 2 := by
+    rw [eq_div_iff hn.ne'] at h
+    exact h
+  nlinarith
 
 private lemma planeReflection_linearPart {a : E} (ha : ‖a‖ = 1) (x : E) :
     ((ℝ ∙ a)ᗮ.reflection : E → E) x = planeReflection a 0 x := by
@@ -215,7 +174,8 @@ private lemma planeReflection_linearPart {a : E} (ha : ‖a‖ = 1) (x : E) :
   simp only [ha, planeReflection]
   module
 
-/-- The derivative of a hyperplane reflection is the linear reflection. -/
+/-- For a unit normal `a` (`‖a‖ = 1`), the derivative of the hyperplane reflection
+`planeReflection a t` is the linear reflection in `(ℝ ∙ a)ᗮ`. -/
 theorem planeReflection_hasFDerivAt {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : E) :
     HasFDerivAt (planeReflection a t)
       ((ℝ ∙ a)ᗮ.reflection : E →L[ℝ] E) x := by
@@ -227,16 +187,6 @@ theorem planeReflection_hasFDerivAt {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : E)
     module
   rw [heq]
   exact ((ℝ ∙ a)ᗮ.reflection.toContinuousLinearEquiv.hasFDerivAt).add_const _
-
-/-- The derivative of a sphere inversion is a positive multiple of an orthogonal map, so inversion
-is conformal. -/
-theorem sphereInversion_conformal_derivative {a x : E} {r : ℝ}
-    (hr : 0 < r) (hx : x ≠ a) :
-    ∃ scale : ℝ, 0 < scale ∧ ∃ orthogonal : E ≃ₗᵢ[ℝ] E,
-      HasFDerivAt (sphereInversion a r) (scale • (orthogonal : E →L[ℝ] E)) x := by
-  refine ⟨(r / dist x a) ^ 2, ?_, (ℝ ∙ (x - a))ᗮ.reflection,
-    sphereInversion_hasFDerivAt r hx⟩
-  exact sq_pos_of_pos (div_pos hr (dist_pos.mpr hx))
 
 private noncomputable def planeReflectionHomeomorph {a : E} (ha : ‖a‖ = 1) (t : ℝ) : E ≃ₜ E where
   toFun := planeReflection a t
@@ -252,13 +202,14 @@ private noncomputable def extendedPlaneHomeomorph {a : E} (ha : ‖a‖ = 1) (t 
     OnePoint E ≃ₜ OnePoint E :=
   (planeReflectionHomeomorph ha t).onePointCongr
 
-/-- Inversion in a sphere, extended to `OnePoint E` by exchanging the centre with the point at
-infinity; it is a permutation when `0 < r`. -/
+/-- Inversion in the sphere of centre `a` and radius `r` (Mathlib's
+`EuclideanGeometry.inversion a r`), extended to `OnePoint E` by exchanging the centre `a` with the
+point at infinity; it is a permutation when `0 < r`. -/
 noncomputable def extendedInversion (a : E) (r : ℝ) : OnePoint E → OnePoint E := by
   classical
-  exact fun z => z.elim (↑a) (fun x => if x = a then ∞ else ↑(sphereInversion a r x))
+  exact fun z => z.elim (↑a) (fun x => if x = a then ∞ else ↑(EuclideanGeometry.inversion a r x))
 
-/-- The extended inversion is an involution. -/
+/-- For `0 < r`, the extended inversion is an involution. -/
 theorem extendedInversion_involutive (a : E) {r : ℝ} (hr : 0 < r) :
     Function.Involutive (extendedInversion a r) := by
   classical
@@ -269,25 +220,37 @@ theorem extendedInversion_involutive (a : E) {r : ℝ} (hr : 0 < r) :
     by_cases hx : x = a
     · subst x
       simp [extendedInversion]
-    · simp [extendedInversion, hx, sphereInversion_ne_center hr hx,
-        sphereInversion_involutive hr x]
+    · simp [extendedInversion, hx, EuclideanGeometry.inversion_eq_center hr.ne',
+        EuclideanGeometry.inversion_inversion a hr.ne' x]
 
-private theorem sphereInversion_tendsto_infinity [FiniteDimensional ℝ E] (a : E) (r : ℝ) :
-    Tendsto (sphereInversion a r) (coclosedCompact E) (𝓝 a) := by
+@[simp]
+theorem extendedInversion_infty (a : E) (r : ℝ) : extendedInversion a r ∞ = (a : OnePoint E) :=
+  rfl
+
+@[simp]
+theorem extendedInversion_center (a : E) (r : ℝ) : extendedInversion a r (a : OnePoint E) = ∞ := by
+  simp [extendedInversion]
+
+theorem extendedInversion_coe_of_ne {a x : E} (r : ℝ) (hx : x ≠ a) :
+    extendedInversion a r (x : OnePoint E) = ↑(EuclideanGeometry.inversion a r x) := by
+  simp [extendedInversion, hx]
+
+private theorem inversion_tendsto_infinity [FiniteDimensional ℝ E] (a : E) (r : ℝ) :
+    Tendsto (EuclideanGeometry.inversion a r) (coclosedCompact E) (𝓝 a) := by
   rw [tendsto_iff_dist_tendsto_zero]
   have hdist : Tendsto (fun x : E => dist x a) (coclosedCompact E) atTop := by
     rw [coclosedCompact_eq_cocompact]
     exact tendsto_dist_right_cocompact_atTop a
   have h := hdist.inv_tendsto_atTop.const_mul (r ^ 2)
-  simpa only [sphereInversion_eq_mathlib, EuclideanGeometry.dist_inversion_center,
+  simpa only [EuclideanGeometry.dist_inversion_center,
     div_eq_mul_inv, mul_zero, Pi.inv_apply] using h
 
 private theorem extendedInversion_tendsto_center [FiniteDimensional ℝ E] (a : E)
     {r : ℝ} (hr : 0 < r) :
     Tendsto (fun x : E => extendedInversion a r ↑x) (𝓝[≠] a) (𝓝 ∞) := by
   classical
-  have hinv : Tendsto (sphereInversion a r) (𝓝[≠] a) (coclosedCompact E) := by
-    rw [sphereInversion_eq_mathlib, coclosedCompact_eq_cocompact,
+  have hinv : Tendsto (EuclideanGeometry.inversion a r) (𝓝[≠] a) (coclosedCompact E) := by
+    rw [coclosedCompact_eq_cocompact,
       ← Metric.cobounded_eq_cocompact]
     exact EuclideanGeometry.tendsto_inversion_nhdsNE_center_cobounded hr.ne'
   have hlim := OnePoint.tendsto_coe_infty.comp hinv
@@ -306,12 +269,13 @@ private theorem extendedInversion_tendsto_infinity [FiniteDimensional ℝ E] (a 
     filter_upwards [hdist.eventually (eventually_gt_atTop (0 : ℝ))] with x hx
     exact dist_pos.mp hx
   have hlim := OnePoint.continuous_coe.continuousAt.tendsto.comp
-    (sphereInversion_tendsto_infinity a r)
+    (inversion_tendsto_infinity a r)
   apply hlim.congr'
   filter_upwards [hne] with x hx
   simp [extendedInversion, hx]
 
-/-- The extended inversion is continuous, including at the centre and at infinity. -/
+/-- For `E` finite-dimensional and `0 < r`, the extended inversion is continuous, including at the
+centre and at infinity. (In infinite dimension it is not continuous at `∞`.) -/
 theorem extendedInversion_continuous [FiniteDimensional ℝ E] (a : E)
     {r : ℝ} (hr : 0 < r) : Continuous (extendedInversion a r) := by
   classical
@@ -329,8 +293,9 @@ theorem extendedInversion_continuous [FiniteDimensional ℝ E] (a : E)
       · simpa [extendedInversion] using extendedInversion_tendsto_center a hr
       · exact tendsto_pure_nhds _ _
     · have hcontinuous : ContinuousAt
-          (fun x : E => OnePoint.some (sphereInversion (E := E) a r x)) x :=
-        OnePoint.continuous_coe.continuousAt.comp (sphereInversion_continuousAt r hx)
+          (fun x : E => OnePoint.some (EuclideanGeometry.inversion a r x)) x :=
+        OnePoint.continuous_coe.continuousAt.comp
+          (continuousAt_const.inversion continuousAt_const continuousAt_id hx)
       apply hcontinuous.congr_of_eventuallyEq
       filter_upwards [isOpen_compl_singleton.mem_nhds hx] with y hy
       have hya : y ≠ a := hy
@@ -341,7 +306,7 @@ permutation when `‖a‖ = 1`. -/
 noncomputable def extendedPlaneReflection (a : E) (t : ℝ) : OnePoint E → OnePoint E :=
   OnePoint.map (planeReflection a t)
 
-/-- Extended hyperplane reflections are involutions. -/
+/-- For a unit normal `a` (`‖a‖ = 1`), the extended hyperplane reflection is an involution. -/
 theorem extendedPlaneReflection_involutive {a : E} (ha : ‖a‖ = 1) (t : ℝ) :
     Function.Involutive (extendedPlaneReflection a t) := by
   intro x
@@ -391,33 +356,39 @@ theorem IsMobius.exists_inverse {f : OnePoint E → OnePoint E} (hf : IsMobius f
       change f (g (gi (fi x))) = x
       rw [hgir (fi x), hfir x]
 
-/-- A dilation is the composite of two inversions in concentric spheres. -/
+/-- For `k > 0` and `x ≠ 0`, the dilation `x ↦ k • x` is the composite of the inversions in the
+spheres of centre `0` and radii `1` and `√k`. -/
 theorem dilation_as_two_inversions (k : ℝ) (hk : 0 < k) (x : E) (hx : x ≠ 0) :
-    sphereInversion (0 : E) (Real.sqrt k) (sphereInversion 0 1 x) = k • x := by
+    EuclideanGeometry.inversion (0 : E) (Real.sqrt k) (EuclideanGeometry.inversion 0 1 x) =
+      k • x := by
   have hn : ‖x‖ ≠ 0 := norm_ne_zero_iff.mpr hx
   have hdist := EuclideanGeometry.dist_inversion_center (0 : E) x 1
-  simp only [← sphereInversion_eq_mathlib, dist_eq_norm, sub_zero, one_pow] at hdist
-  rw [sphereInversion, zero_add, sub_zero, hdist]
-  simp only [sphereInversion, sub_zero, zero_add, div_pow, Real.sq_sqrt hk.le,
+  simp only [dist_eq_norm, sub_zero, one_pow] at hdist
+  rw [inversion_apply' 0 (Real.sqrt k), zero_add, sub_zero, hdist]
+  simp only [inversion_apply', sub_zero, zero_add, div_pow, Real.sq_sqrt hk.le,
     one_pow, smul_smul]
   have hcoef : (k / (1 / ‖x‖ ^ 2)) * (1 / ‖x‖ ^ 2) = k := by field_simp
   rw [hcoef]
 
-/-- The quadratic equation `a ‖x‖² - 2 ⟪b, x⟫ + c = 0` cutting out a generalised sphere. -/
-noncomputable def sphereEquation (leading : ℝ) (normal : E) (constant : ℝ) (x : E) : Prop :=
+/-- The quadratic equation `a ‖x‖² - 2 ⟪b, x⟫ + c = 0` on points of `E`. Under the condition
+`‖b‖² > a c` it describes the finite part of a generalised sphere (`coefficientSphere`); without it,
+it can be degenerate (the triple `0, 0, 0` satisfies it everywhere). -/
+def sphereEquation (leading : ℝ) (normal : E) (constant : ℝ) (x : E) : Prop :=
   leading * ‖x‖ ^ 2 - 2 * ⟪normal, x⟫_ℝ + constant = 0
 
-/-- Inversion in the unit sphere turns the equation with coefficients `(a, b, c)` into the one with
-the coefficients reversed. -/
+/-- For `x ≠ 0`, the image of `x` under inversion in the unit sphere satisfies the equation with
+coefficients `(c, b, a)` exactly when `x` satisfies the one with coefficients `(a, b, c)`. (At
+`x = 0` the two equations can differ; the compactified statement
+`unitInversion_coefficientSphere_image` handles the origin by exchanging it with `∞`.) -/
 theorem unitInversion_sphereEquation (leading : ℝ) (normal : E) (constant : ℝ)
     (x : E) (hx : x ≠ 0) :
-    sphereEquation constant normal leading (sphereInversion 0 1 x) ↔
+    sphereEquation constant normal leading (EuclideanGeometry.inversion 0 1 x) ↔
       sphereEquation leading normal constant x := by
   have hn : ‖x‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hx)
-  have heq : constant * ‖sphereInversion (0 : E) 1 x‖ ^ 2 -
-      2 * ⟪normal, sphereInversion 0 1 x⟫_ℝ + leading =
+  have heq : constant * ‖EuclideanGeometry.inversion (0 : E) 1 x‖ ^ 2 -
+      2 * ⟪normal, EuclideanGeometry.inversion 0 1 x⟫_ℝ + leading =
       (leading * ‖x‖ ^ 2 - 2 * ⟪normal, x⟫_ℝ + constant) / ‖x‖ ^ 2 := by
-    simp only [sphereInversion, sub_zero, zero_add, norm_smul, Real.norm_eq_abs,
+    simp only [inversion_apply', sub_zero, zero_add, norm_smul, Real.norm_eq_abs,
       mul_pow, sq_abs, inner_smul_right, div_pow, one_pow]
     field_simp
     ring
@@ -455,12 +426,12 @@ infinity exactly when `a = 0`. Under the nondegeneracy condition `‖b‖² > a 
 `a = 0`; without that condition it can degenerate, for example to all of `OnePoint E`
 (coefficients `0, 0, 0`), to `{∞}` (`0, 0, 1`), to the empty set (`1, 0, 1`) or to a single
 finite point (`1, 0, 0`). -/
-noncomputable def coefficientSphere (leading : ℝ) (normal : E) (constant : ℝ) : Set (OnePoint E) :=
+def coefficientSphere (leading : ℝ) (normal : E) (constant : ℝ) : Set (OnePoint E) :=
   {z | z.elim (leading = 0) (sphereEquation leading normal constant)}
 
 /-- A set of points of `OnePoint E` is a *coefficient sphere* when it is `coefficientSphere a b c`
 for coefficients with `‖b‖² > a c`. -/
-noncomputable def IsCoefficientSphere (points : Set (OnePoint E)) : Prop :=
+def IsCoefficientSphere (points : Set (OnePoint E)) : Prop :=
   ∃ leading normal constant, ‖normal‖ ^ 2 > leading * constant ∧
     points = coefficientSphere leading normal constant
 
@@ -501,7 +472,8 @@ theorem unitInversion_preserves_coefficientSphere {points : Set (OnePoint E)}
   · simpa only [mul_comm] using hdisc
   · exact unitInversion_coefficientSphere_image leading normal constant
 
-/-- A Euclidean sphere is a coefficient sphere. -/
+/-- For `0 < r`, the Euclidean sphere of centre `a` and radius `r` is the coefficient sphere with
+coefficients `(1, a, ‖a‖² - r²)`. -/
 theorem coefficientSphere_euclideanSphere (a : E) (r : ℝ) (hr : 0 < r) :
     coefficientSphere 1 a (‖a‖ ^ 2 - r ^ 2) =
       OnePoint.some '' Metric.sphere a r := by
@@ -523,62 +495,79 @@ theorem coefficientSphere_euclideanSphere (a : E) (r : ℝ) (hr : 0 < r) :
       rw [hx] at hnorm
       linarith
 
-/-- A hyperplane is a coefficient sphere, with vanishing leading coefficient. -/
+/-- A finite point `x` lies in the coefficient sphere with coefficients `(0, a, 2 t)` exactly when
+it lies on the level set `{x | ⟪a, x⟫ = t}`; the coefficient sphere also contains `∞`. -/
 theorem coefficientSphere_hyperplane (a : E) (t : ℝ) (x : E) :
     (x : OnePoint E) ∈ coefficientSphere 0 a (2 * t) ↔ x ∈ hyperplane a t := by
   simp only [coefficientSphere, Set.mem_ofPred_eq, OnePoint.elim_some,
     sphereEquation, zero_mul, hyperplane]
   constructor <;> intro h <;> linarith
 
-/-- The map `x ↦ a + r • x` of `E`, a positive scaling followed by a translation. -/
-noncomputable def sphereSimilarity (a : E) (r : ℝ) (hr : 0 < r) : E ≃ₜ E where
-  toFun x := a + r • x
-  invFun x := (1 / r) • (x - a)
-  left_inv x := by simp [smul_smul, hr.ne']
-  right_inv x := by simp [smul_smul, hr.ne']
-  continuous_toFun := by fun_prop
-  continuous_invFun := by fun_prop
+/-- The map `x ↦ a + r • x` of `E` for `0 < r`, the positive scaling by `r` followed by the
+translation by `a`, as Mathlib's homeomorphism `Homeomorph.smulOfNeZero` followed by
+`Homeomorph.addLeft`. -/
+noncomputable def addSMulHomeomorph (a : E) (r : ℝ) (hr : 0 < r) : E ≃ₜ E :=
+  (Homeomorph.smulOfNeZero r hr.ne').trans (Homeomorph.addLeft a)
 
-/-- Inversion in a sphere is a similarity composed with inversion in the unit sphere. -/
-theorem sphereInversion_similarity (a : E) (r : ℝ) (hr : 0 < r) (x : E) :
-    sphereInversion a r x =
-      sphereSimilarity a r hr (sphereInversion 0 1 ((sphereSimilarity a r hr).symm x)) := by
+@[simp]
+theorem addSMulHomeomorph_apply (a : E) (r : ℝ) (hr : 0 < r) (x : E) :
+    addSMulHomeomorph a r hr x = a + r • x :=
+  rfl
+
+@[simp]
+theorem addSMulHomeomorph_symm_apply (a : E) (r : ℝ) (hr : 0 < r) (x : E) :
+    (addSMulHomeomorph a r hr).symm x = (1 / r) • (x - a) := by
+  apply (addSMulHomeomorph a r hr).injective
+  simp [smul_smul, hr.ne']
+
+/-- **Inversion as a conjugate of the unit inversion.** For `0 < r` and
+`S = addSMulHomeomorph a r hr`, that is `S x = a + r • x`, inversion in the sphere of centre `a` and
+radius `r` is `S ∘ I ∘ S⁻¹`, where `I` is inversion in the unit sphere of centre `0`. -/
+theorem inversion_eq_addSMulHomeomorph_conj (a : E) (r : ℝ) (hr : 0 < r) (x : E) :
+    EuclideanGeometry.inversion a r x =
+      addSMulHomeomorph a r hr
+        (EuclideanGeometry.inversion 0 1 ((addSMulHomeomorph a r hr).symm x)) := by
   by_cases hx : x = a
   · subst x
-    simp [sphereSimilarity, sphereInversion]
+    simp
   · have hn : ‖x - a‖ ≠ 0 := norm_ne_zero_iff.mpr (sub_ne_zero.mpr hx)
-    change a + (r / ‖x - a‖) ^ 2 • (x - a) =
-      a + r • sphereInversion 0 1 ((1 / r) • (x - a))
-    simp only [sphereInversion, sub_zero, zero_add, norm_smul, Real.norm_eq_abs,
+    rw [addSMulHomeomorph_apply, addSMulHomeomorph_symm_apply, inversion_apply' a r x]
+    simp only [inversion_apply', sub_zero, zero_add, norm_smul, Real.norm_eq_abs,
       abs_div, abs_one, abs_of_pos hr, smul_smul]
     congr 1
     congr 1
     field_simp [hr.ne', hn]
 
-/-- The extended inversion in a sphere is the unit inversion conjugated by a similarity. -/
+/-- For `0 < r`, the extended inversion in the sphere of centre `a` and radius `r` is the extended
+unit inversion conjugated by the extension of `S x = a + r • x`: it is `S ∘ I ∘ S⁻¹` on
+`OnePoint E`. -/
 theorem extendedInversion_similarity (a : E) (r : ℝ) (hr : 0 < r) :
     extendedInversion a r =
-      (sphereSimilarity a r hr).onePointCongr ∘ extendedInversion (0 : E) 1 ∘
-        (sphereSimilarity a r hr).onePointCongr.symm := by
+      (addSMulHomeomorph a r hr).onePointCongr ∘ extendedInversion (0 : E) 1 ∘
+        (addSMulHomeomorph a r hr).onePointCongr.symm := by
   classical
   funext z
   induction z using OnePoint.rec with
-  | infty => simp [extendedInversion, sphereSimilarity, Function.comp_def,
-      Homeomorph.onePointCongr]
+  | infty =>
+    change (↑a : OnePoint E) = ↑(addSMulHomeomorph a r hr 0)
+    simp
   | coe x =>
     by_cases hx : x = a
     · subst x
-      simp [extendedInversion, sphereSimilarity, Function.comp_def,
-        Homeomorph.onePointCongr]
-    · have hs : (sphereSimilarity a r hr).symm x ≠ 0 := by
-        change (1 / r) • (x - a) ≠ 0
+      rw [extendedInversion_center]
+      change ∞ = OnePoint.map (addSMulHomeomorph a r hr)
+        (extendedInversion 0 1 ↑((addSMulHomeomorph a r hr).symm a))
+      rw [addSMulHomeomorph_symm_apply, sub_self, smul_zero, extendedInversion_center]
+      rfl
+    · have hs : (addSMulHomeomorph a r hr).symm x ≠ 0 := by
+        rw [addSMulHomeomorph_symm_apply]
         exact smul_ne_zero (one_div_ne_zero hr.ne') (sub_ne_zero.mpr hx)
-      change (if x = a then ∞ else ↑(sphereInversion a r x)) =
-        OnePoint.map (sphereSimilarity a r hr)
-          (if (sphereSimilarity a r hr).symm x = 0 then ∞ else
-            ↑(sphereInversion 0 1 ((sphereSimilarity a r hr).symm x)))
+      change (if x = a then ∞ else ↑(EuclideanGeometry.inversion a r x)) =
+        OnePoint.map (addSMulHomeomorph a r hr)
+          (if (addSMulHomeomorph a r hr).symm x = 0 then ∞ else
+            ↑(EuclideanGeometry.inversion 0 1 ((addSMulHomeomorph a r hr).symm x)))
       rw [ite_eq_right hx, ite_eq_right hs, OnePoint.map_some]
-      exact congrArg OnePoint.some (sphereInversion_similarity a r hr x)
+      exact congrArg OnePoint.some (inversion_eq_addSMulHomeomorph_conj a r hr x)
 
 private theorem coefficientSphere_nonzero_leading (leading : ℝ) (normal : E) (constant : ℝ)
     (hlead : leading ≠ 0) (hdisc : 0 < ‖normal‖ ^ 2 - leading * constant) :
@@ -629,14 +618,16 @@ private theorem coefficientSphere_zero_leading_normalized (normal : E) (constant
   · field_simp [hn] at h
     linarith
 
-/-- The image of a coefficient sphere under a similarity, with explicit coefficients. -/
-theorem sphereSimilarity_coefficientSphere_image (a : E) (r : ℝ) (hr : 0 < r)
+/-- The image of a coefficient sphere under the extension to `OnePoint E` of `S x = a + r • x`, for
+`0 < r` (a positive scaling followed by a translation, not an arbitrary similarity), with explicit
+coefficients. -/
+theorem addSMulHomeomorph_coefficientSphere_image (a : E) (r : ℝ) (hr : 0 < r)
     (leading : ℝ) (normal : E) (constant : ℝ) :
-    (sphereSimilarity a r hr).onePointCongr '' coefficientSphere leading normal constant =
+    (addSMulHomeomorph a r hr).onePointCongr '' coefficientSphere leading normal constant =
       coefficientSphere leading (leading • a + r • normal)
         (leading * ‖a‖ ^ 2 + 2 * r * ⟪normal, a⟫_ℝ + constant * r ^ 2) := by
   have hmem (z : OnePoint E) :
-      (sphereSimilarity a r hr).onePointCongr z ∈
+      (addSMulHomeomorph a r hr).onePointCongr z ∈
         coefficientSphere leading (leading • a + r • normal)
           (leading * ‖a‖ ^ 2 + 2 * r * ⟪normal, a⟫_ℝ + constant * r ^ 2) ↔
         z ∈ coefficientSphere leading normal constant := by
@@ -662,13 +653,13 @@ theorem sphereSimilarity_coefficientSphere_image (a : E) (r : ℝ) (hr : 0 < r)
   · rintro ⟨x, hx, rfl⟩
     exact (hmem x).mpr hx
   · intro hy
-    refine ⟨(sphereSimilarity a r hr).onePointCongr.symm y, ?_, ?_⟩
+    refine ⟨(addSMulHomeomorph a r hr).onePointCongr.symm y, ?_, ?_⟩
     · apply (hmem _).mp
-      rw [(sphereSimilarity a r hr).onePointCongr.apply_symm_apply]
+      rw [(addSMulHomeomorph a r hr).onePointCongr.apply_symm_apply]
       exact hy
-    · exact (sphereSimilarity a r hr).onePointCongr.apply_symm_apply y
+    · exact (addSMulHomeomorph a r hr).onePointCongr.apply_symm_apply y
 
-private theorem sphereSimilarity_coefficient_discriminant (a : E) (r leading constant : ℝ)
+private theorem addSMulHomeomorph_coefficient_discriminant (a : E) (r leading constant : ℝ)
     (normal : E) :
     ‖leading • a + r • normal‖ ^ 2 - leading *
       (leading * ‖a‖ ^ 2 + 2 * r * ⟪normal, a⟫_ℝ + constant * r ^ 2) =
@@ -679,18 +670,20 @@ private theorem sphereSimilarity_coefficient_discriminant (a : E) (r leading con
   rw [real_inner_comm normal a]
   ring
 
-/-- Similarities map coefficient spheres to coefficient spheres. -/
-theorem sphereSimilarity_preserves_coefficientSphere (a : E) (r : ℝ) (hr : 0 < r)
+/-- For `0 < r`, the extension to `OnePoint E` of `S x = a + r • x` (a positive scaling followed by
+a translation) maps coefficient spheres to coefficient spheres. Orthogonal maps are treated
+separately by `orthogonal_preserves_coefficientSphere`. -/
+theorem addSMulHomeomorph_preserves_coefficientSphere (a : E) (r : ℝ) (hr : 0 < r)
     {points : Set (OnePoint E)} (hpoints : IsCoefficientSphere points) :
-    IsCoefficientSphere ((sphereSimilarity a r hr).onePointCongr '' points) := by
+    IsCoefficientSphere ((addSMulHomeomorph a r hr).onePointCongr '' points) := by
   obtain ⟨leading, normal, constant, hdisc, rfl⟩ := hpoints
   refine ⟨leading, leading • a + r • normal,
     leading * ‖a‖ ^ 2 + 2 * r * ⟪normal, a⟫_ℝ + constant * r ^ 2, ?_, ?_⟩
   · have hpositive : 0 < r ^ 2 * (‖normal‖ ^ 2 - leading * constant) :=
       mul_pos (sq_pos_of_pos hr) (sub_pos.mpr hdisc)
-    rw [← sphereSimilarity_coefficient_discriminant a r leading constant normal] at hpositive
+    rw [← addSMulHomeomorph_coefficient_discriminant a r leading constant normal] at hpositive
     exact sub_pos.mp hpositive
-  · exact sphereSimilarity_coefficientSphere_image a r hr leading normal constant
+  · exact addSMulHomeomorph_coefficientSphere_image a r hr leading normal constant
 
 /-- Orthogonal maps send coefficient spheres to coefficient spheres. -/
 theorem orthogonal_preserves_coefficientSphere (orthogonal : E ≃ₗᵢ[ℝ] E)
@@ -724,35 +717,40 @@ theorem orthogonal_preserves_coefficientSphere (orthogonal : E ≃ₗᵢ[ℝ] E)
         | infty => rfl
         | coe x => simp
 
-/-- The inverse of a similarity, as a similarity. -/
-theorem sphereSimilarity_inverse (a : E) (r : ℝ) (hr : 0 < r) :
-    (sphereSimilarity a r hr).onePointCongr.symm =
-      (sphereSimilarity ((-1 / r) • a) (1 / r) (one_div_pos.mpr hr)).onePointCongr := by
+/-- For `0 < r`, the inverse of the extension of `S x = a + r • x` is the extension of
+`x ↦ -(1 / r) • a + (1 / r) • x`, again a positive scaling followed by a translation. -/
+theorem addSMulHomeomorph_onePointCongr_symm (a : E) (r : ℝ) (hr : 0 < r) :
+    (addSMulHomeomorph a r hr).onePointCongr.symm =
+      (addSMulHomeomorph ((-1 / r) • a) (1 / r) (one_div_pos.mpr hr)).onePointCongr := by
   apply Homeomorph.ext
   intro z
   induction z using OnePoint.rec with
   | infty => rfl
   | coe x =>
-    change (↑((1 / r) • (x - a)) : OnePoint E) = ↑((-1 / r) • a + (1 / r) • x)
+    change (↑((addSMulHomeomorph a r hr).symm x) : OnePoint E) =
+      ↑(addSMulHomeomorph ((-1 / r) • a) (1 / r) (one_div_pos.mpr hr) x)
+    rw [addSMulHomeomorph_symm_apply, addSMulHomeomorph_apply]
     congr 1
     module
 
-/-- Inversion in any sphere maps coefficient spheres to coefficient spheres. -/
-theorem sphereInversion_preserves_coefficientSphere (a : E) (r : ℝ) (hr : 0 < r)
+/-- For `0 < r`, the extended inversion in the sphere of centre `a` and radius `r` maps coefficient
+spheres to coefficient spheres. -/
+theorem extendedInversion_preserves_coefficientSphere (a : E) (r : ℝ) (hr : 0 < r)
     {points : Set (OnePoint E)} (hpoints : IsCoefficientSphere points) :
     IsCoefficientSphere (extendedInversion a r '' points) := by
   rw [extendedInversion_similarity a r hr]
   simp only [Set.image_comp]
-  apply sphereSimilarity_preserves_coefficientSphere a r hr
+  apply addSMulHomeomorph_preserves_coefficientSphere a r hr
   apply unitInversion_preserves_coefficientSphere
-  rw [sphereSimilarity_inverse a r hr]
-  exact sphereSimilarity_preserves_coefficientSphere ((-1 / r) • a)
+  rw [addSMulHomeomorph_onePointCongr_symm a r hr]
+  exact addSMulHomeomorph_preserves_coefficientSphere ((-1 / r) • a)
     (1 / r) (one_div_pos.mpr hr) hpoints
 
-/-- An extended hyperplane reflection is an orthogonal map composed with a translation. -/
+/-- For a unit normal `a` (`‖a‖ = 1`), the extended hyperplane reflection is the orthogonal
+reflection in `(ℝ ∙ a)ᗮ` followed by the translation by `(2 t) • a`. -/
 theorem extendedPlaneReflection_similarity {a : E} (ha : ‖a‖ = 1) (t : ℝ) :
     extendedPlaneReflection a t =
-      (sphereSimilarity ((2 * t) • a) 1 (by norm_num)).onePointCongr ∘
+      (addSMulHomeomorph ((2 * t) • a) 1 (by norm_num)).onePointCongr ∘
         OnePoint.map ((ℝ ∙ a)ᗮ.reflection : E → E) := by
   funext z
   induction z using OnePoint.rec with
@@ -774,15 +772,16 @@ theorem IsMobius.preserves_coefficientSphere {f : OnePoint E → OnePoint E}
   | identity => simpa using hpoints
   | plane a t ha =>
     rw [extendedPlaneReflection_similarity ha t, Set.image_comp]
-    exact sphereSimilarity_preserves_coefficientSphere ((2 * t) • a) 1 (by norm_num)
+    exact addSMulHomeomorph_preserves_coefficientSphere ((2 * t) • a) 1 (by norm_num)
       (orthogonal_preserves_coefficientSphere (ℝ ∙ a)ᗮ.reflection hpoints)
-  | sphere a r hr => exact sphereInversion_preserves_coefficientSphere a r hr hpoints
+  | sphere a r hr => exact extendedInversion_preserves_coefficientSphere a r hr hpoints
   | comp hf hg ihf ihg =>
     rw [Set.image_comp]
     exact ihf (ihg hpoints)
 
-/-- A generalised sphere: a Euclidean sphere or a hyperplane. -/
-noncomputable def IsGeneralizedSphere (points : Set (OnePoint E)) : Prop :=
+/-- A generalised sphere of `OnePoint E`: a Euclidean sphere `Metric.sphere a r` with `0 < r`, or a
+hyperplane `{x | ⟪a, x⟫ = t}` with `‖a‖ = 1` together with `∞`. -/
+def IsGeneralizedSphere (points : Set (OnePoint E)) : Prop :=
   (∃ a r, 0 < r ∧ points = OnePoint.some '' Metric.sphere a r) ∨
     ∃ a t, ‖a‖ = 1 ∧ points = insert ∞ (OnePoint.some '' hyperplane a t)
 
@@ -851,11 +850,14 @@ theorem planeReflection_eq_reflection {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : 
     real_inner_self_eq_norm_sq]
   module
 
-/-- **Inversion is conformal.** Away from the centre, inversion in a sphere is conformal at each
-point, in Mathlib's sense. -/
-theorem conformalAt_sphereInversion {a x : E} {r : ℝ} (hr : 0 < r) (hx : x ≠ a) :
-    ConformalAt (sphereInversion a r) x := by
-  obtain ⟨scale, hscale, o, hderiv⟩ := sphereInversion_conformal_derivative hr hx
-  exact ⟨_, hderiv, scale, hscale.ne', o.toLinearIsometry, rfl⟩
+/-- **Inversion is conformal.** For `r ≠ 0`, Mathlib's inversion `EuclideanGeometry.inversion a r`
+in the sphere of centre `a` and radius `r` is conformal at every point `x ≠ a`; its derivative there
+is the positive multiple `(r / dist x a)²` of a reflection
+(`EuclideanGeometry.hasFDerivAt_inversion`). -/
+theorem conformalAt_inversion {a x : E} {r : ℝ} (hr : r ≠ 0) (hx : x ≠ a) :
+    ConformalAt (EuclideanGeometry.inversion a r) x :=
+  ⟨_, EuclideanGeometry.hasFDerivAt_inversion hx, (r / dist x a) ^ 2,
+    pow_ne_zero 2 (div_ne_zero hr (dist_ne_zero.mpr hx)),
+    ((ℝ ∙ (x - a))ᗮ.reflection).toLinearIsometry, rfl⟩
 
 end MathlibExt.Geometry.Mobius
