@@ -13,7 +13,7 @@ Conventions: a finite simplicial complex is described by its vertex set and the 
 
 ## Depends on
 
-- [Integral singular homology](../../algebraic-topology/hurewicz-theorem/integral-homology.md)
+- [Integral singular homology](../../algebraic-topology/homology-cohomology/hurewicz-theorem/integral-homology.md)
 - [Finite abstract simplicial complex](../../../Combinatorics/polytopes-simplicial-complexes/rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
 - [Normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

@@ -23,6 +23,7 @@ doi:10.1016/0377-2217(80)90111-3, Theorem 1 (the single-machine problem `1|chain
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -87,9 +88,9 @@ Encoding: the instance is decoded from a bitstring with the repository's canonic
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a
-polynomial-time many-one reduction from every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness: a two-machine MPT environment (`StagesWellFormed 2`), and chain arcs on the
@@ -115,13 +116,19 @@ noncomputable def mptFlowShopTwoMachinesUnitChainsLateJobsDec :
   | some i => decide (WellFormed i ∧ MPTFlowShopTwoMachinesUnitChainsLateJobsFeasible i)
   | none => false
 
-/-- **MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣU_i is NP-complete.** Source: Brucker and Knust's
-classification ("Single-machine problem": Lenstra and Rinnooy Kan (1980), `1|chains;p_i=1|ΣU_i`);
-Brucker (2007), Chapter 11 (model). -/
-public theorem_wanted mptFlowShopTwoMachinesUnitChainsLateJobs_npComplete :
-    mptFlowShopTwoMachinesUnitChainsLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mptFlowShopTwoMachinesUnitChainsLateJobsDec
+/-- **MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣU_i belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted mptFlowShopTwoMachinesUnitChainsLateJobs_mem_NP :
+    mptFlowShopTwoMachinesUnitChainsLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MPT FLOW SHOP FMPT2|chains;p_ij=1|ΣU_i.** The reduction is polynomial-time
+and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Brucker and Knust's classification ("Single-machine
+problem": Lenstra and Rinnooy Kan (1980), `1|chains;p_i=1|ΣU_i`); Brucker (2007), Chapter 11
+(model). -/
+public theorem_wanted satDec_polyManyOneRed_mptFlowShopTwoMachinesUnitChainsLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mptFlowShopTwoMachinesUnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPTFlowShopTwoMachinesUnitChainsLateJobs

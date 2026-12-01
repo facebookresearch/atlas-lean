@@ -4,7 +4,7 @@ For $u_t + a u_x = 0$ on $\mathbb{R}$ with constant $a$, mesh size $h$, time ste
 
 $$U^{n+1}_j = U^n_j - \tfrac{\nu}{2}\bigl(U^n_{j+1} - U^n_{j-1}\bigr) + \tfrac{\nu^2}{2}\bigl(U^n_{j+1} - 2U^n_j + U^n_{j-1}\bigr).$$
 
-1. **Accuracy.** If $u_0 \in C^4(\mathbb{R})$ has bounded derivatives up to order $4$ and $u(x, t) = u_0(x - at)$, then, with $\nu$ fixed, the local error of one step applied to grid values of $u(\cdot, t)$ is
+1. **Accuracy.** If $u_0 \in C^4(\mathbb{R})$ has bounded derivatives up to order $4$ and $u(x, t) = u_0(x - at)$, then, with $a \ne 0$ and $\nu$ fixed, so that $k = \nu h/a$, the local error of one step applied to grid values of $u(\cdot, t)$ is
 
     $$\tfrac{\nu(1 - \nu^2)}{6}\, h^3\, u_0^{(3)}(x_j - at) + O(h^4)$$
 
