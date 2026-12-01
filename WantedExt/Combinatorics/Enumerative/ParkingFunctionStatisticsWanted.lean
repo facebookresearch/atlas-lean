@@ -18,11 +18,14 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Multiset.Powerset
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.AscentToDescentRearrangement
+public import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionEnds
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionLastEntry
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionPeaklessTieless
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatistics
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionValleyPlateau
 public import MathlibExt.Combinatorics.FineNumber
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionDescentGeneratingFunction
 
 /-!
 # Discrete statistics of parking functions: wishlist
@@ -109,38 +112,6 @@ set_option quotPrecheck false in
 local notation "IsTstarDstar" w:max =>
   ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.eq) ∧ (k ≤ i.val → w i = Ordering.gt)
 
-/-- **Descent generating function of parking functions.** Write a sequence of length $n$ as
-$(a_1, \dots, a_n)$; its descents are the $j \in \{1, \dots, n-1\}$ with $a_j > a_{j+1}$, and
-$\operatorname{des}$ is their number. A parking function $f$ of length $n$ is read as the sequence
-$a_j = f(j-1) + 1$. Let $PF_n$ be the set of parking functions of length $n$, $PF^{\uparrow}_n$
-the set of nondecreasing ones, and $d(n, j)$ the number of $\alpha \in PF_n$ with
-$\operatorname{des}(\alpha) = j$. For every $n \ge 1$, in the polynomial ring $\mathbb{N}[y]$,
-
-$$\sum_{\alpha \in PF_n} y^{\operatorname{des}(\alpha)} = \sum_{j=0}^{n-1} d(n, j)\, y^j =
-\sum_{\beta \in PF^{\uparrow}_n} \sum_{\pi} y^{\operatorname{des}(\pi)},$$
-
-where, for each $\beta$, $\pi$ runs over the rearrangements of $\beta$: the sequences of length
-$n$ with the same multiset of entries as $\beta$.
-
-The paper prints the middle sum from $j = 1$; it is read from $j = 0$ (at $n = 1$ the printed
-middle sum is $0$ while the other two sides are $1$). At $n = 0$ the left side is $1$ and the
-middle sum is empty, so $n \ge 1$ is assumed, as in the paper.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorems 1 and 2
-(`jis-2024-24.8.6-thm-1`, `jis-2024-24.8.6-thm-2`). -/
-public theorem_wanted parkingFunction_descent_genFun (n : ℕ) (hn : 1 ≤ n) :
-    ∑ f ∈ pfSet n, (Polynomial.X : Polynomial ℕ) ^ (desSet f).card =
-      ∑ j ∈ Finset.range n,
-        Polynomial.C ((pfSet n).filter (fun f => (desSet f).card = j)).card *
-          Polynomial.X ^ j ∧
-    ∑ j ∈ Finset.range n,
-        Polynomial.C ((pfSet n).filter (fun f => (desSet f).card = j)).card *
-          Polynomial.X ^ j =
-      ∑ β ∈ ndpfSet n, ∑ w ∈ Finset.univ.filter
-        (fun w : Fin n → Fin n => Finset.univ.val.map w = Finset.univ.val.map β),
-          (Polynomial.X : Polynomial ℕ) ^ (desSet w).card
 
 /-- **Recursion for parking functions with a given descent set.** The descent set of a word
 $w = (w_1, \dots, w_\ell)$ is $\{i : 1 \le i \le \ell - 1,\ w_i > w_{i+1}\}$, and $d(J; n)$ denotes
@@ -266,26 +237,6 @@ public theorem_wanted unique_statEnc_sorted_form (n : ℕ) (f : Fin n → Fin n)
     (β : Fin n → Fin n) (hβ : Monotone β)
     (hβf : Finset.univ.val.map β = Finset.univ.val.map f) :
     IsAstarTstar (statEnc n β)
-
-/-- **Valley plateaus of a uniquely encoded parking function equal $1$.** For a map
-$g : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$, its statistic encoding is the word of length
-$n - 1$ whose $k$-th letter, for $1 \le k \le n - 1$, is $<$, $=$ or $>$ according as
-$g(k-1) < g(k)$, $g(k-1) = g(k)$ or $g(k-1) > g(k)$. Let $f$ be a parking function of length $n$
-such that every parking function of length $n$ with the same statistic encoding as $f$ equals
-$f$, and write $\alpha_k = f(k-1) + 1$ for $1 \le k \le n$. If $2 \le i \le j \le n - 1$,
-$\alpha_{i-1} > \alpha_i$, $\alpha_k = \alpha_i$ for every $k$ with $i \le k \le j$, and
-$\alpha_j < \alpha_{j+1}$, then $\alpha_k = 1$ for every $k$ with $i \le k \le j$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 51
-(`jis-2024-24.8.6-lem-51`). -/
-public theorem_wanted unique_statEnc_valley_plateau_eq_one (n : ℕ) (f : Fin n → Fin n)
-    (hf : IsParkingFunction n f)
-    (huniq : ∀ g : Fin n → Fin n, IsParkingFunction n g → statEnc n g = statEnc n f → g = f)
-    (a b c d : Fin n) (hab : a.val + 1 = b.val) (hbc : b ≤ c) (hcd : c.val + 1 = d.val)
-    (hfa : f b < f a) (hconst : ∀ k : Fin n, b ≤ k → k ≤ c → f k = f b) (hfd : f c < f d) :
-    ∀ k : Fin n, b ≤ k → k ≤ c → (f k : ℕ) = 0
 
 /-- **Statistic encodings with a unique parking function.** The statistic encoding of a parking
 function $(a_1, \dots, a_n)$ is the word $w_1 \cdots w_{n-1}$ over $\{A, D, T\}$ with $w_i = A$ if
@@ -436,26 +387,6 @@ public theorem_wanted exists_dyckWord_standardYoungTableau_bijOn (n : ℕ) :
         {T | (∀ c ∈ twoRowShape n,
             ∀ c' ∈ twoRowShape n, T c.1 c.2 = T c'.1 c'.2 → c = c') ∧
           ∀ c ∈ twoRowShape n, 1 ≤ T c.1 c.2 ∧ T c.1 c.2 ≤ 2 * n}
-
-/-- **Dyck words and nondecreasing parking functions.** For every $n$ there is a map $g$ from Dyck
-words to maps $\{0, \dots, n-1\} \to \{0, \dots, n-1\}$ such that, for every Dyck word $w$ of
-semilength $n$ and every $i < n$, $g(w)(i)$ is the number of down steps $D$ of $w$ before its
-$(i+1)$st up step $U$, and $g$ restricts to a bijection from the Dyck words of semilength $n$
-onto the nondecreasing parking functions of length $n$.
-
-With one-based entries, the $i$th entry of the parking function is one plus the number of $D$s
-before the $i$th $U$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Lemma 23 (`jis-2024-24.8.6-lem-23`). -/
-public theorem_wanted exists_dyckWord_nondecreasing_parkingFunction_bijOn (n : ℕ) :
-    ∃ g : DyckWord → Fin n → Fin n,
-      (∀ w : DyckWord, w.semilength = n → ∀ (i : Fin n) (k : ℕ),
-        w.toList[k]? = some DyckStep.U → (w.toList.take k).count DyckStep.U = i.val →
-        ((g w i : Fin n) : ℕ) = (w.toList.take k).count DyckStep.D) ∧
-      Set.BijOn g {w | w.semilength = n} ↑(ndpfSet n)
 
 /-- **Peakless parking functions with $n - 2$ ties.** For every $n \ge 2$, the number of parking
 functions $(a_1, \dots, a_n)$ of length $n$ that have no peaks (no $i$ with $a_{i-1} < a_i$ and
