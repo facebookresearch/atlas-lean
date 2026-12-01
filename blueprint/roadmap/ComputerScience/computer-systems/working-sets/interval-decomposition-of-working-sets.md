@@ -2,7 +2,7 @@
 
 For [working sets](the-working-set-of-a-process.md) of a process and all times $t$ and parameters $0 \le \alpha \le \tau$:
 
-1. $W(t, 2\tau) = W(t, \tau) \cup W(t \mathbin{\dot{-}} \tau, \tau)$, so $\omega(t, 2\tau) \le \omega(t, \tau) + \omega(t \mathbin{\dot{-}} \tau, \tau)$, where $t \mathbin{\dot{-}} \tau = \max(t - \tau, 0)$;
+1. for $t \ge \tau$, $W(t, 2\tau) = W(t, \tau) \cup W(t - \tau, \tau)$, so $\omega(t, 2\tau) \le \omega(t, \tau) + \omega(t - \tau, \tau)$;
 2. $W(t + \alpha, \tau) = W(t + \alpha, \alpha) \cup W(t, \tau - \alpha)$;
 3. $\omega(t, 0) = 0$, and $\omega(t, \tau)$ is nondecreasing in $\tau$, since $W(t, \tau) \subseteq W(t, \tau')$ for $\tau \le \tau'$.
 
