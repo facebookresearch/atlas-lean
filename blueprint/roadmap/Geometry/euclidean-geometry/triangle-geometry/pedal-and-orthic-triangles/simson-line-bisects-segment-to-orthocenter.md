@@ -10,7 +10,7 @@ The Simson–Wallace theorem makes $X$, $Y$, $Z$ collinear; they are never all e
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the circumcircle, the orthocenter, orthogonal projections to the side lines and the nine-point circle, defined in its opening.
+None among the graph's pages: the statement uses only the circumcircle and the nine-point circle, which it names, and the orthocenter and the orthogonal projections to the side lines, which it defines.
 
 ## Proof depends on
 

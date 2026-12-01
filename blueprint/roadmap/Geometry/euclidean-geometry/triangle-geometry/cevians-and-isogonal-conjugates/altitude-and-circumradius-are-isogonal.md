@@ -14,7 +14,7 @@ Zhao states the result without proof; Johnson derives it from the angles at the 
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the circumcenter, the foot of an altitude and reflection in the internal bisector, defined in its opening.
+- [Isogonal conjugate of an interior point](isogonal-conjugate.md)
 
 ## Proof depends on
 

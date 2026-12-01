@@ -6,7 +6,7 @@ $$
 \frac{d(K, BC)}{a} = \frac{d(K, CA)}{b} = \frac{d(K, AB)}{c},
 $$
 
-and $K$ lies on each of the three symmedians. So $K$ is the symmedian point, and its trilinear coordinates are $a : b : c$.
+and $K$ lies on each of the three symmedians. So $K$ is the symmedian point, and its trilinear coordinates, the ratio $d(K, BC) : d(K, CA) : d(K, AB)$, are $a : b : c$.
 
 ## Proof sketch
 
@@ -14,7 +14,7 @@ A point $M$ of the median from $A$ satisfies $c \, d(M, AB) = b \, d(M, AC)$, si
 
 ## Depends on
 
-None among the graph's pages: the statement uses only distances to lines, medians, internal bisectors and reflections, defined in its opening.
+- [The symmedians are concurrent](lemoine-point.md)
 
 ## Proof depends on
 

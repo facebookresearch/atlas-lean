@@ -4,7 +4,7 @@ Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Eucli
 
 ## Proof sketch
 
-The tangent lengths make each factor of Ceva's product a quotient of two of $s - a$, $s - b$, $s - c$, and the product is $1$; the three cevians are interior, so they are not parallel.
+The tangent lengths make each factor of Ceva's product a quotient of two of $s - a$, $s - b$, $s - c$, where $s = (a + b + c)/2$, and the product is $1$; the three cevians are interior, so they are not parallel.
 
 ## Depends on
 

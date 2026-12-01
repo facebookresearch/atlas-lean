@@ -14,7 +14,7 @@ The homothety centered at $A$ with ratio the exradius over the inradius maps the
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the incircle, an antipodal point and the excircle opposite $A$, defined in its opening.
+None among the graph's pages: the statement uses only the incircle and the excircle opposite $A$, which it names, and the touch point $D$ and the antipodal point $E$, which it defines.
 
 ## Proof depends on
 

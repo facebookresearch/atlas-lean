@@ -14,7 +14,7 @@ The source's proof is an angle chase placing $T$ on the circle through $B$, $I$,
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the incircle and its touch points, defined in its opening.
+None among the graph's pages: the statement uses only the incircle and its center, which it names, and the touch points, which it defines.
 
 ## Proof depends on
 
