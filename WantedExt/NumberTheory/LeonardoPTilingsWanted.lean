@@ -47,6 +47,7 @@ public import WantedExt.NumberTheory.LeonardoPWanted
 public import MathlibExt.NumberTheory.LeonardoPTilingsCardLeonardoPTilings
 public import MathlibExt.NumberTheory.LucasLeonardoPHyperIncomplete
 public import MathlibExt.NumberTheory.LucasLeonardoBraceletCount
+public import MathlibExt.NumberTheory.LeonardoPHomogeneous
 
 namespace MetaMathlibExt
 
@@ -54,20 +55,6 @@ namespace MetaMathlibExt
 
 open MathlibExt.NumberTheory.LeonardoPWanted
 
-/-- **Homogeneous recurrence for the Leonardo $p$-numbers.** Let $p \ge 1$ and write
-$\mathcal{L}_{p,n}$ for the Leonardo $p$-number $\mathcal{L}_{p,p}(n)$, the generalized Leonardo
-$p$-number with $k = p$. Then $\mathcal{L}_{p,n} = \mathcal{L}_{p,n-1} + \mathcal{L}_{p,n-p} -
-\mathcal{L}_{p,n-2p-1}$ for every $n \ge 2p + 1$, $\mathcal{L}_{p,i} = 1$ for every $i \le p$,
-and $\mathcal{L}_{p,p+j} = (j + 1) + jp$ for every $j$ with $1 \le j \le p$.
-
-Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
-Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 2. -/
-public theorem_wanted leonardoPK_self_homogeneous (p : ℕ) (hp : 1 ≤ p) :
-    (∀ n, 2 * p + 1 ≤ n →
-      leonardoPK p p n =
-        leonardoPK p p (n - 1) + leonardoPK p p (n - p) - leonardoPK p p (n - 2 * p - 1)) ∧
-    (∀ i, i ≤ p → leonardoPK p p i = 1) ∧
-    (∀ j, 1 ≤ j → j ≤ p → leonardoPK p p (p + j) = (j : ℤ) + 1 + j * p)
 
 /-- **Leonardo p-numbers split into incomplete and hyper parts.** For natural numbers $p \ge 1$,
 $n > p$ and $k \ge 1$, let $N = n + (p + 1)k$. Then

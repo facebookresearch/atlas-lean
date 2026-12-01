@@ -66,6 +66,10 @@ are $w - q + 1$ offsets when $q \le w$ and none when $q > w$. -/
 def qGram (x : Fin w → α) (q : ℕ) (i : Fin (w + 1 - q)) : Fin q → α :=
   fun j => x ⟨i + j, by omega⟩
 
+/-- Reading character `j` in a `q`-gram at offset `i` reads character `i + j` in the word. -/
+theorem qGram_apply (x : Fin w → α) (q : ℕ) (i : Fin (w + 1 - q)) (j : Fin q) :
+    qGram x q i j = x ⟨i + j, by omega⟩ := rfl
+
 /-- **The $q$-gram (seed) filtering lemma.** Let $w$, $q$ and $k$ be natural numbers with
 $q \le w$, and let $x$ and $y$ be words of length $w$ that differ in at most $k$ positions. Then
 the number $s$ of offsets $i \in \{0, \dots, w - q\}$ at which $x$ and $y$ have equal $q$-grams
