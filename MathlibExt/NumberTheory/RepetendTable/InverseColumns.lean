@@ -23,9 +23,10 @@ digits `⌊b^(j+1)/n⌋ mod b`. If `L > 0`, `j` is coprime to `L`, `j^2 ≢ 1 (m
 `j j' ≡ 1 (mod L)`, then columns `j` and `j'` are equal as multisets.
 
 For `L > 0`, `orderOf (b : ZMod n) = L`, `j` coprime to `L` and `j j' ≡ 1 (mod L)`, the pointwise
-identity compares column `j` at `b^x mod n` with column `j'` at `b^(xj) mod n`. It holds for every
-natural `x`, not just those coprime to `L`. At `n = 0` both digit expressions are zero by the
-convention for natural-number division.
+identity equates the digit-formula value at index `j` for `b^x mod n` with the value at index `j'`
+for `b^(xj) mod n`. These are entries of the length-`L` table only when the corresponding bases
+are rows and the indices are below `L`. The identity holds for every natural `x`, not just those
+coprime to `L`. At `n = 0` both expressions are zero by the convention for natural-number division.
 
 ## Proof outline
 
@@ -35,8 +36,9 @@ The digit `⌊c^(k+1)/n⌋ mod c` is the long-division digit `⌊c (c^k mod n)/n
 `⌊c b/n⌋ = ⌊b (b^j mod n)/n⌋`, the digit of `b` in column `j`. The map `b ↦ b^j mod n` permutes
 the rows, with inverse `c ↦ c^(j') mod n`, so the two columns are equal as multisets.
 
-For the pointwise identity, raising `b^(xj) mod n` to `j'` recovers `b^x mod n` because
-`(xj)j' ≡ x (mod L)`. The two long-division digits thus have the same product in the numerator.
+For the pointwise identity with `n > 0`, raising `b^(xj) mod n` to `j'` modulo `n` recovers
+`b^x mod n` because `(xj)j' ≡ x (mod L)`. The two digit formulas then have the same product
+in the numerator.
 
 ## References
 
@@ -143,8 +145,8 @@ Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, 
 Article A26, Lemma 6 (`integers-2025-A26-lem-6`). -/
 theorem repetend_digit_pow_mul_eq_of_mul_modEq_one (n b L x j j' : ℕ) (hL : 0 < L)
     (hb : orderOf (b : ZMod n) = L) (hj : Nat.Coprime j L) (hjj : j * j' ≡ 1 [MOD L]) :
-    (b ^ (x * j) % n) ^ (j' + 1) / n % (b ^ (x * j) % n) =
-      (b ^ x % n) ^ (j + 1) / n % (b ^ x % n) := by
+    (b ^ (x * j) % n) ^ (j' + 1) / n % (b ^ (x * j) % n) = (b ^ x % n) ^ (j + 1) / n % (b ^ x % n)
+    := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   let c := b ^ x % n
