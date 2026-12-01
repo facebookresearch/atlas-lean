@@ -89,9 +89,10 @@ private lemma alSlash_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squ
     have hdvd : (∏ p ∈ S, p) ∣ N := by
       have h := Finset.prod_dvd_prod_of_subset S N.primeFactors (fun p => p) hSN
       rwa [Nat.prod_primeFactors_of_squarefree hN] at h
-    obtain ⟨W₁⟩ := AtkinLehnerDatum.nonempty_of_coprime (Nat.dvd_of_mem_primeFactors haN)
+    obtain ⟨W₁⟩ := AtkinLehnerDatum.nonempty_of_dvd_of_coprime (Nat.dvd_of_mem_primeFactors haN)
       (coprime_div_of_squarefree hN (Nat.dvd_of_mem_primeFactors haN))
-    obtain ⟨W₂⟩ := AtkinLehnerDatum.nonempty_of_coprime hdvd (coprime_div_of_squarefree hN hdvd)
+    obtain ⟨W₂⟩ := AtkinLehnerDatum.nonempty_of_dvd_of_coprime hdvd
+      (coprime_div_of_squarefree hN hdvd)
     rw [Finset.prod_insert ha] at hq
     subst hq
     rw [← alSlash_alSlash_eq W₁ W₂ W f, hf.alSlash_eq_neg_smul hpa W₁, alSlash_smul_of_two,
@@ -103,7 +104,7 @@ private lemma fricke_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squa
   have hNN : N.Coprime (N / N) := by
     rw [Nat.div_self (NeZero.pos N)]
     exact Nat.coprime_one_right N
-  obtain ⟨W⟩ := AtkinLehnerDatum.nonempty_of_coprime (dvd_refl N) hNN
+  obtain ⟨W⟩ := AtkinLehnerDatum.nonempty_of_dvd_of_coprime (dvd_refl N) hNN
   have h := (alSlash_eq_fricke W f).symm.trans (hf.alSlash_eq_prod_neg_qCoeff_smul hN
     N.primeFactors subset_rfl W (Nat.prod_primeFactors_of_squarefree hN).symm)
   ext τ
@@ -151,7 +152,7 @@ theorem atkinLehner_properties (hf : IsGamma0Newform f) :
   obtain ⟨h1, ε, hε1, hε⟩ := hf.heckeULin_fricke_eigen
   exact ⟨h1, ε, ⟨hε1, hε⟩,
     ⟨fun _ hp h2 => hf.qCoeff_eq_zero_of_sq_dvd hp h2,
-      fun _ hp hpN h2 => hf.qCoeff_eq_one_or_eq_neg_one hp hpN h2⟩,
+      fun _ hp hpN h2 => hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2⟩,
     fun hN => hf.fricke_sign_of_squarefree hN ε hε1 hε⟩
 
 end IsGamma0Newform
