@@ -222,11 +222,10 @@ noncomputable def irlsIterate (X : Matrix m k ℝ) (y : m → ℝ) (mean weight 
     (β₀ : k → ℝ) (n : ℕ) : k → ℝ :=
   (irlsStep X y mean weight)^[n] β₀
 
-/-- The canonical-link GLM hypotheses on a score `score` and Hessian `hess`, with mean function
-`mean = b'`, variance function `weight = b''` and dispersion `1`:
-`score β = Xᵀ (y - μ(β))` and `hess β = -Xᵀ W(β) X`, where `μᵢ(β) = mean (X β)ᵢ` and
-`W(β) = diag (weight (X β)ᵢ)`. The Hessian identity, with no dependence on `y`, is where the
-canonical link enters: observed and Fisher information coincide. -/
+/-- The canonical-link GLM identities for a score `score` and Hessian `hess`, given a mean function
+`mean` and a variance function `weight`: `score β = Xᵀ (y - μ(β))` and `hess β = -Xᵀ W(β) X`,
+where `μᵢ(β) = mean (X β)ᵢ` and `W(β) = diag (weight (X β)ᵢ)`. The Hessian identity does not
+involve `y`. -/
 structure IsCanonicalScoreHessian (X : Matrix m k ℝ) (y : m → ℝ) (mean weight : ℝ → ℝ)
     (score : (k → ℝ) → k → ℝ) (hess : (k → ℝ) → Matrix k k ℝ) : Prop where
   /-- The score is `Xᵀ (y - μ(β))`. -/
