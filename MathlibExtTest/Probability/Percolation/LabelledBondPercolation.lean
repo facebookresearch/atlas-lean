@@ -15,6 +15,7 @@ one-vertex kernel and right Cayley specializations. -/
 
 open MathlibExt.Probability.LabelledBondPercolation
 open MeasureTheory ProbabilityTheory
+open scoped ENNReal
 
 namespace LabelledBondPercolationTest
 
@@ -232,5 +233,30 @@ example {Γ : Type*} [Group Γ] [Subsingleton Γ] : RightFolner Γ := by
   have h : k = 1 := Subsingleton.elim _ _
   simpa only [h, mul_one, Finset.image_id', Finset.sdiff_self, Finset.card_empty,
     Nat.cast_zero, Finset.card_singleton, Nat.cast_one] using hε
+
+-- With all bonds retained on the complete graph on ℕ, a kernel column would be all ones.
+private def completeGraph : BondGraph ℕ (Sym2 ℕ) := ⟨id⟩
+
+private lemma completeGraph_twoPoint_one (x y : ℕ) : completeGraph.twoPoint 1 x y = 1 := by
+  have h : y ∈ completeGraph.cluster Set.univ x := by
+    change (completeGraph.openGraph Set.univ).Reachable x y
+    apply (completeGraph.reachable_iff_openSteps Set.univ x y).mpr
+    exact Relation.ReflTransGen.single ⟨s(x, y), Set.mem_univ _, rfl⟩
+  have h' : (Set.univ : Set (Sym2 ℕ)) ∈ {ω | y ∈ completeGraph.cluster ω x} := h
+  rw [BondGraph.twoPoint, setBernoulli_one, Measure.dirac_apply_of_mem h', ENNReal.toReal_one]
+
+private lemma completeGraph_not_operatorBounded : ¬ completeGraph.OperatorBounded 1 := by
+  let : DecidableEq ℕ := fun x y ↦ Classical.propDecidable (x = y)
+  rintro ⟨T, hT⟩
+  let v : ComplexL2 ℕ := T (lp.single 2 0 (1 : ℂ))
+  have hv (i : ℕ) : v i = 1 := by
+    simpa only [v, completeGraph_twoPoint_one, Complex.ofReal_one] using hT i 0
+  have hs := (lp.memℓp v).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
+  have ht : Filter.Tendsto (fun _ : ℕ ↦ (1 : ℝ)) Filter.atTop (nhds 0) := by
+    simpa only [hv, norm_one, Real.one_rpow] using hs.tendsto_atTop_zero
+  exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds ht)
+
+example : completeGraph.operatorNorm 1 = ⊤ :=
+  completeGraph.operatorNorm_eq_top_of_not_bounded 1 completeGraph_not_operatorBounded
 
 end LabelledBondPercolationTest
