@@ -167,9 +167,28 @@ example : ¬ oneUnaryOnly.Contains eitherUnary := by
   rw [hpair, Set.encard_pair hne] at hb
   exact (by decide : ¬ (2 : ℕ∞) ≤ 1) hb
 
--- Fixing the coding makes the promise problem monotone under inclusion of classes.
-example {L : Language} [Primcodable (PrenexFormula L Empty 0)]
-    {C D : PrefixVocabularyClass} (hCD : ∀ φ : PrenexFormula L Empty 0, C.Contains φ → D.Contains φ)
-    (hD : D.HasDecidableSatisfiability L) : C.HasDecidableSatisfiability L := by
+-- The promise problem uses the same fixed structural coding for every class.
+example {C D : PrefixVocabularyClass}
+    (hCD : ∀ φ : PrenexFormula prefixVocabularyLanguage Empty 0, C.Contains φ → D.Contains φ)
+    (hD : D.HasDecidableSatisfiability) : C.HasDecidableSatisfiability := by
   obtain ⟨accepts, dec, correct⟩ := hD
   exact ⟨accepts, dec, fun φ hφ => correct φ (hCD φ hφ)⟩
+
+private abbrev StandardSentence := PrenexFormula prefixVocabularyLanguage Empty 0
+
+-- The codes require neither a caller-supplied encoder nor a free choice of language.
+example : (PrenexFormula.bot : StandardSentence).prefixVocabularyCode ≠
+    (PrenexFormula.neg .bot : StandardSentence).prefixVocabularyCode := by decide
+
+example : (PrenexFormula.quant .all .bot : StandardSentence).prefixVocabularyCode ≠
+    (PrenexFormula.quant .ex .bot : StandardSentence).prefixVocabularyCode := by decide
+
+private def testConstant (i : ℕ) : prefixVocabularyLanguage.Term (Empty ⊕ Fin 0) :=
+  .func (l := 0) i Fin.elim0
+
+private def testAtom (r i : ℕ) : StandardSentence := .rel (k := 1) r fun _ => testConstant i
+
+-- A predicate index is distinct from an operand's constant index.
+example : (testAtom 3 0).prefixVocabularyCode ≠ (testAtom 0 3).prefixVocabularyCode := by decide
+
+example : (testAtom 3 0).prefixVocabularyCode ≠ (testAtom 3 1).prefixVocabularyCode := by decide
