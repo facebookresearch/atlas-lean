@@ -12,6 +12,22 @@ For $h \in \mathbb{N}$, the EXTERNAL MACRO DATA COMPRESSION decision problem wit
 
 Let $h$ be a natural number with $h \ge 2$. Then the EXTERNAL MACRO DATA COMPRESSION decision problem with fixed pointer cost $h$ belongs to NP, and every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+
+The proof has two independent parts: [EXTERNAL MACRO DATA COMPRESSION belongs to NP for every fixed pointer cost `h ≥ 2`](external-macro-data-compression-fixed-po-3-2.md), and [SAT reduces to EXTERNAL MACRO DATA COMPRESSION for every fixed pointer cost `h ≥ 2`](sat-dec-poly-many-one-red-external-macro.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+
+## Depends on
+
+- [The EXTERNAL MACRO DATA COMPRESSION decision problem with a fixed pointer cost](external-macro-data-compression-fixed-po-2.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+
+## Proof depends on
+
+- [EXTERNAL MACRO DATA COMPRESSION belongs to NP for every fixed pointer cost `h ≥ 2`](external-macro-data-compression-fixed-po-3-2.md)
+- [SAT reduces to EXTERNAL MACRO DATA COMPRESSION for every fixed pointer cost `h ≥ 2`](sat-dec-poly-many-one-red-external-macro.md)
+- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
 ## Sources
 
 - M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [SR22] EXTERNAL MACRO DATA COMPRESSION, p. 231, comment: "Remains NP-complete even if $h$ is any fixed integer 2 or greater".

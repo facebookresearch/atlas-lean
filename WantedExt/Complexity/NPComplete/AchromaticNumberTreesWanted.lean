@@ -18,6 +18,7 @@ N. Cairnie and K. Edwards, "Some results on the achromatic number", Journal of G
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
@@ -55,11 +56,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- Well-formedness of an instance: a well-formed ACHROMATIC NUMBER instance whose graph is
@@ -76,12 +75,18 @@ noncomputable def achromaticNumberTreesDec :
   | some i => decide (WellFormed i ∧ AchromaticNumber.AchromaticNumberFeasible i)
   | none => false
 
-/-- **ACHROMATIC NUMBER OF TREES is NP-complete.** Source: Garey and Johnson (1979), [GT5];
-Cairnie and Edwards (1997). -/
-public theorem_wanted achromaticNumberTrees_npComplete :
-    achromaticNumberTreesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L achromaticNumberTreesDec
+/-- **ACHROMATIC NUMBER OF TREES belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted achromaticNumberTrees_mem_NP :
+    achromaticNumberTreesDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to ACHROMATIC NUMBER OF TREES.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT5]; Cairnie and Edwards
+(1997). -/
+public theorem_wanted satDec_polyManyOneRed_achromaticNumberTrees :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec achromaticNumberTreesDec
 
 end MetaMathlibExt.Complexity.NPComplete.AchromaticNumberTrees
