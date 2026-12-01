@@ -12,6 +12,7 @@ Let $G$ and $H$ be finitely generated groups with finite generating sets $S$ and
 ## Proof depends on
 
 - [Quasi-isometric embedding](../../../Geometry/metric-geometry/quasi-isometries/is-quasi-isometric-embedding.md)
+- [Change of finite generating set is bi-Lipschitz](../word-metrics-and-quasi-isometries/exists-word-length-bilipschitz.md), for different generating sets of one group
 
 ## Background
 

@@ -17,6 +17,8 @@ Further prerequisites to separate are described under Expansion.
 
 ## Expansion
 
+Separate the finite-generation equivalence: images of generators of $G$ generate $G/N$; conversely, lifts of generators of $G/N$ together with the finite subgroup $N$ generate $G$.
+
 The linked Švarc–Milnor lemma needs a proper geodesic space, and $(G/N,d_S)$ is only $(1,1)$-quasi-geodesic. Separate the geometric realisation of the Cayley graph of $G/N$ for a finite generating set (Löh, Definition 4.3.6 and Proposition 4.3.8), the proper discontinuity and cocompactness of the action of $G$ on it through $G\to G/N$ (here the finiteness of $N$ is used), and the composition with the vertex inclusion.
 
 ## Sources

@@ -21,7 +21,7 @@ Further prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Separate the passage to $\mathrm{PSL}(2,\mathbb{Z})\cong\mathbb{Z}/2\ast\mathbb{Z}/3$ by ping-pong for free products on $\mathbb{R}\cup\{\infty\}$ or on the upper half-plane, and the lift of the free-product decomposition along the central extension by $\{\pm I\}$; alternatively the action on the Bass–Serre tree with a segment as quotient. That the two given matrices generate $\mathrm{SL}(2,\mathbb{Z})$ is Mathlib's [`SpecialLinearGroup.SL2Z_generators`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/FixedDetMatrices.lean#L265 "SpecialLinearGroup.SL2Z_generators") (with $S$ the second matrix and $ST$ the first).
+Separate the orders $6$ and $4$ of the two given generators and the computation $G_1\cap G_2=\{\pm I\}$; the passage to $\mathrm{PSL}(2,\mathbb{Z})\cong\mathbb{Z}/2\ast\mathbb{Z}/3$ by ping-pong for free products on $\mathbb{R}\cup\{\infty\}$ or on the upper half-plane, and the lift of the free-product decomposition along the central extension by $\{\pm I\}$; alternatively the action on the Bass–Serre tree with a segment as quotient. That the two given matrices generate $\mathrm{SL}(2,\mathbb{Z})$ is Mathlib's [`SpecialLinearGroup.SL2Z_generators`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/FixedDetMatrices.lean#L265 "SpecialLinearGroup.SL2Z_generators") (with $S$ the second matrix and $ST$ the first).
 
 ## Background
 

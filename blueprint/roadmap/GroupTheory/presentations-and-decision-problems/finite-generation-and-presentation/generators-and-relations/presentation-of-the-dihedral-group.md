@@ -6,7 +6,9 @@ $$
 D_n\cong\langle a,b\mid a^n,\ b^2,\ baba\rangle ,
 $$
 
-and $x\mapsto s_0$, $y\mapsto s_1$ defines an isomorphism $\langle x,y\mid x^2,\ y^2,\ (xy)^n\rangle\cong D_n$. Here $D_n$ is the symmetry group of a regular $n$-gon, $r_1$ a rotation by $2\pi/n$ and $s_0$ a reflection. In particular the elements $1,a,\dots,a^{n-1},b,ab,\dots,a^{n-1}b$ of $\langle a,b\mid a^n,b^2,baba\rangle$ are pairwise distinct.
+and $x\mapsto s_0$, $y\mapsto s_1$ defines an isomorphism $\langle x,y\mid x^2,\ y^2,\ (xy)^n\rangle\cong D_n$. In particular the elements $1,a,\dots,a^{n-1},b,ab,\dots,a^{n-1}b$ of $\langle a,b\mid a^n,b^2,baba\rangle$ are pairwise distinct.
+
+**Remark (not part of the statement).** Here $D_n$ is the symmetry group of a regular $n$-gon, $r_1$ a rotation by $2\pi/n$ and $s_0$ a reflection.
 
 ## Depends on
 

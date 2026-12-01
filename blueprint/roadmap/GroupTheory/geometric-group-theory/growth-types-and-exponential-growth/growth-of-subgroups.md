@@ -11,7 +11,7 @@ Let $G$ be a finitely generated group with finite generating set $S$ and let $H\
 
 ## Proof depends on
 
-- [Growth functions are monotone under quasi-isometric embeddings](growth-functions-under-quasi-isometric-embeddings.md)
+- [Growth functions of two generating families dominate each other](../growth-of-groups/growth-le-growth-mul.md), to pass from the finite generating set $S\cup T$ of $G$ to $S$
 
 ## Sources
 
