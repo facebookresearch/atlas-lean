@@ -24,7 +24,7 @@ each $\langle d \rangle$ acts as $\varepsilon(d)$.
 A good expansion has pages for: the $q$-expansions of the [cusp forms](modular-curves-and-hecke-operators-of-level-n/cusp-form.md) for $\Gamma_1(N)$; the
 Hecke operators $T_n$ and $\langle d \rangle$ on them in every weight $k$, as double coset operators for the
 weight-$k$ action, extending the [Hecke operators $T_n$ on weight-two cusp forms for a group of level
-$N$](modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n.md) to every weight, and their commutativity; the decomposition by nebentypus; the Petersson inner product on cusp forms and the adjointness
+$N$](modular-curves-and-hecke-operators-of-level-n/hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md) to every weight, and their commutativity; the decomposition by nebentypus; the Petersson inner product on cusp forms and the adjointness
 of the Hecke operators prime to the level; the degeneracy maps and the old and new subspaces; and the theorem
 of Atkin, Lehner and Li that the newforms form a basis of the new subspace, are determined by their Hecke
 eigenvalues at almost all primes, and that every eigenvalue system away from the level of a cuspidal

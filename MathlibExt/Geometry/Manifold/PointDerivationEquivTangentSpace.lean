@@ -60,6 +60,7 @@ The proof goes through the following ingredients, which are stated separately:
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Lemma 3.4(a), Proposition 3.8 and
   Proposition 3.13; the manifold statement implies Proposition 3.10.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
