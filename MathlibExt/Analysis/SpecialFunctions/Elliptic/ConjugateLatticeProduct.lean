@@ -18,6 +18,11 @@ public import MathlibExt.Analysis.SpecialFunctions.Elliptic.JInvariantDetermines
 (`PeriodPair.conj_jInvariant_of_lattice_eq_mul`): conjugation is a ring automorphism of `ℂ`, so
 it maps `𝔞𝔟` to `𝔞̄𝔟̄`, and it conjugates `j` (`PeriodPair.jInvariant_conj`).
 
+For proper ideals `𝔞` and `𝔟` of an imaginary quadratic order, this identity is one step towards
+the statement that complex conjugation inverts the action `[𝔞] j(𝔟) = j(𝔞⁻¹𝔟)` of the class group
+on CM `j`-invariants (Sutherland, Lecture 17, §17.4, p. 5). The other steps, such as
+`𝔞𝔞̄ = N(𝔞)𝒪` (Lecture 17, Theorem 17.10, p. 4), are not part of this module.
+
 ## References
 
 * A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 17, §17.4,
@@ -31,14 +36,12 @@ open scoped Pointwise
 namespace PeriodPair
 
 /-- **Complex conjugation on the `j`-invariants of products.** Let `𝔞` and `𝔟` be the lattices of
-period pairs `A` and `B`, let `L₁` be a period pair with lattice the product `𝔞𝔟`, and `L₂` one
-with lattice `𝔞̄𝔟̄`. Then `conj j(𝔞𝔟) = j(𝔞̄𝔟̄)`. For proper ideals of an imaginary quadratic
-order, where `[𝔞̄] = [𝔞]⁻¹` and `[𝔞] · j(𝔟) = j(𝔞⁻¹𝔟)`, this says that complex conjugation inverts
-the class group action on CM `j`-invariants.
+period pairs `A` and `B`, and `𝔞̄` and `𝔟̄` their complex conjugates, the lattices of `A.conj` and
+`B.conj`. Let `L₁` be a period pair with lattice the product `𝔞𝔟`, and `L₂` one with lattice
+`𝔞̄𝔟̄`. Then `conj j(𝔞𝔟) = j(𝔞̄𝔟̄)`.
 
-Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 17,
-§17.4, p. 5 (the action `[𝔞]j(𝔟) := j(𝔞⁻¹𝔟)`), and Lecture 15, Definition 15.2, p. 3; the
-conjugation is written out here. -/
+Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 15,
+Definition 15.2, p. 3 (the `j`-invariant of a lattice); the conjugation is written out here. -/
 theorem conj_jInvariant_of_lattice_eq_mul {A B L₁ L₂ : PeriodPair}
     (h₁ : L₁.lattice = A.lattice * B.lattice)
     (h₂ : L₂.lattice = A.conj.lattice * B.conj.lattice) :
