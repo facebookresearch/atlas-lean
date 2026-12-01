@@ -35,7 +35,8 @@ Positions are zero-based: the match `(i, j, len)` pairs the window `R[i, i + len
   position coincide.
 * `encard_isMaximalMatch_le`: hence there are at most `|Q|` of them.
 * `encard_isMaximalMatch_flatten_replicate`: the reference `(ba)^k` and the query `(ca)^l` have
-  exactly `k * l` MEMs of length at least one, quadratically many.
+  exactly `k * l` MEMs of length at least one, quadratically many; they are listed by
+  `isMaximalMatch_flatten_replicate_iff`.
 * `isMaximalMatch_nil_iff_suffixArray`: the MEMs at a query position `j` are read off the suffix
   array of `R`: their reference positions are the entries of the rows whose suffix starts with
   `Q[j, j + L)`, and their lengths are longest-common-prefix lengths.
