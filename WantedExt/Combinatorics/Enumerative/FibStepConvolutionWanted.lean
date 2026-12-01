@@ -417,27 +417,6 @@ theorem_wanted two_mul_compProdSum_pell_fib_trib (n : ℕ) :
       (MetaMathlibExt.pellNumber (n + 1) : ℤ) - fibStep 3 (n + 3) -
         fibStep 3 (n + 2) + 2 * fibStep 2 (n + 2)
 
-/-- **A product identity for Fibonacci step generating functions of orders $m$, $m+p$,
-$m+p+q$.** Let $m, p, q \ge 1$ be natural numbers. For each $k$, let
-$F^{(k)} = \sum_{n \ge 0} F^{(k)}_n X^n$ in $\mathbb{Q}[[X]]$ be the ordinary generating function
-of the Fibonacci $k$-step numbers $F^{(k)}_n$. Then
-$$X^{2m+p} (1-X^p)(1-X^q) F^{(m)} F^{(m+p)} F^{(m+p+q)} =
-X^m (1-X)(1-X^p) F^{(m)} F^{(m+p+q)} - (1-X)^2 \left(F^{(m+p)} - F^{(m)}\right).$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 24. -/
-theorem_wanted fibStepGF_triple_identity (m p q : ℕ)
-    (hm : 1 ≤ m) (hp : 1 ≤ p) (hq : 1 ≤ q) :
-    PowerSeries.X ^ (2 * m + p) *
-        (1 - PowerSeries.X ^ p) * (1 - PowerSeries.X ^ q) *
-        fibStepGF m * fibStepGF (m + p) * fibStepGF (m + p + q) =
-      PowerSeries.X ^ m * (1 - PowerSeries.X) *
-          (1 - PowerSeries.X ^ p) * fibStepGF m *
-          fibStepGF (m + p + q) -
-        (1 - PowerSeries.X) ^ 2 *
-          (fibStepGF (m + p) - fibStepGF m)
-
 /-- **Generating-function form of the triple convolution with two consecutive step sequences.**
 For a natural number $s$ let $F^{(s)}(X) = \sum_{n \ge 0} F^{(s)}_n X^n$ be the ordinary
 generating function, with rational coefficients, of the Fibonacci $s$-step numbers
@@ -643,18 +622,5 @@ theorem_wanted compProdSum_fib_trib_tetra_eq (n : ℕ)
           (n - 2) =
         ∑ j ∈ Finset.range (n + 2),
           fibStep 2 (n + 1 - j) * (fibStep 4 j - fibStep 3 j)
-
-/-- **Sum of $2m + 2$ consecutive Fibonacci $m$-step numbers.** Write $F^{(m)}_n$ for the
-Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of
-the $m$ terms before it, terms at negative indices being $0$). For every natural number $m \ge 2$
-and every natural number $n$,
-$$\sum_{k=0}^{2m+1} F^{(m)}_{n+k} = 4 F^{(m)}_{n+2m}.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Lemma 39. -/
-theorem_wanted sum_fibStep_window (m n : ℕ) (hm : 2 ≤ m) :
-    ∑ k ∈ Finset.range (2 * m + 2), fibStep m (n + k) =
-      4 * fibStep m (n + 2 * m)
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
