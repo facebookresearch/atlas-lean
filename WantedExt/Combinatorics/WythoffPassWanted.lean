@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.Combinatorics.WythoffPass
+public import MathlibExt.Combinatorics.WythoffPassGrundyOne
 
 namespace MetaMathlibExt
 
@@ -75,16 +76,6 @@ INTEGERS 25 (2025), Article G4, Theorem 4 (`integers-2025-G4-thm-4`). -/
 public theorem_wanted wythoffPassGrundy_eq_zero_iff_plusStone (x y : ℕ) (hxy : 9 ≤ x ∨ 9 ≤ y) :
     wythoffPassGrundy x y true = 0 ↔ wythoffPlusStoneGrundy x y true = 0
 
-/-- **Away from the corner, P-positions with a pass are Wythoff's Grundy-one positions.** Let
-$\mathcal{G}_1(x, y, p)$ be the Grundy numbers of Wythoff's game with a pass, where $p = 1$ means
-the pass is still available and $p = 0$ means it has been used, so that $\mathcal{G}_1(x, y, 0)$
-is the Grundy number of $(x, y)$ in classical Wythoff's game. If $x \ge 9$ or $y \ge 9$, then
-$\mathcal{G}_1(x, y, 1) = 0$ if and only if $\mathcal{G}_1(x, y, 0) = 1$.
-
-Source: Ryohei Miyadera, Hikaru Manabe, and Masanori Fukui, *Wythoff's Game with a Pass*,
-INTEGERS 25 (2025), Article G4, Corollary 2 (`integers-2025-G4-cor-2`). -/
-public theorem_wanted wythoffPassGrundy_true_eq_zero_iff (x y : ℕ) (hxy : 9 ≤ x ∨ 9 ≤ y) :
-    wythoffPassGrundy x y true = 0 ↔ wythoffPassGrundy x y false = 1
 
 /-- **P-positions with the pass available lie near Wythoff P-positions.** Let
 $\mathcal{G}_1(x, y, p)$ be the Grundy number of Wythoff's game with a one-time pass, where $p = 1$
