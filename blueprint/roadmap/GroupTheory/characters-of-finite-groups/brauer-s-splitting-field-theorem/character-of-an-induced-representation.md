@@ -3,7 +3,9 @@
 Let $k$ be a field, $G$ a finite group, $H \le G$ a subgroup, and $\rho$ a representation of $H$ on a finite-dimensional
 $k$-vector space $W$, with character $\chi_W(h) = \operatorname{tr} \rho(h)$. The induced representation
 $\operatorname{Ind}_H^G W = k[G] \otimes_{k[H]} W$ of $G$ is finite-dimensional, of dimension $[G : H] \dim W$, and its character is
+
 $$\operatorname{tr}\big(\operatorname{Ind}_H^G \rho\,(g)\big) = \sum_{Hx \in H \backslash G,\ x g x^{-1} \in H} \chi_W(x g x^{-1})$$
+
 for every $g \in G$, the sum running over the right cosets $Hx$ with $x g x^{-1} \in H$, for one representative $x$ of each
 (the summand does not depend on the choice). When $|H|$ is invertible in $k$, this is
 $|H|^{-1} \sum_{x \in G,\ x g x^{-1} \in H} \chi_W(x g x^{-1})$, the Frobenius formula.
@@ -26,6 +28,7 @@ This node has no prerequisites.
 ## Sources
 
 - P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to
-  representation theory*, [arXiv:0901.0827](https://arxiv.org/abs/0901.0827): §4.8, Definition 4.28 and Remark 4.30,
-  p. 52, and §4.9, Theorem 4.32 (the Mackey formula) and its proof, p. 53. Etingof et al. define the induced representation as the
-  $H$-equivariant functions $G \to W$, which is isomorphic to $k[G] \otimes_{k[H]} W$ for finite index.
+  representation theory*, [arXiv:0901.0827v5](https://arxiv.org/abs/0901.0827v5): §4.8, Definition 4.28, p. 54, and
+  Remark 4.30, p. 55 (the induced representation and its dimension); §4.9, Theorem 4.32 (the Mackey formula), the Remark
+  after it (the form with $|H|^{-1}$) and its proof, p. 55; and §4.10, the Exercise, part (d), p. 57 (the isomorphism of
+  the induced representation, defined there as the $H$-equivariant functions $G \to W$, with $k[G] \otimes_{k[H]} W$).
