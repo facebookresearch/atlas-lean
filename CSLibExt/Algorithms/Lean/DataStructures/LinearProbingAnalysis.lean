@@ -49,8 +49,13 @@ that is one more than the number of occupied cells passed over.
 * `insertionCost_zero`, `successfulSearchCost_one`: the empty-table boundary values.
 
 Knuth's exact formulas `M(N, k) = (1 + E_1(N, k)) / 2` and `T(N, k) = (1 + E_0(N, k)) / 2`
-(Theorem 2 and Section 7 of the note) and their load-factor asymptotics are recorded in
-`WantedExt.ComputerScience.LinearProbingAnalysisWanted`.
+(Theorem 2 and Section 7 of the note) are proved as `insertionCost_eq` in
+`CSLibExt.Algorithms.Lean.DataStructures.LinearProbingInsertionCost` and
+`successfulSearchCost_eq` in
+`CSLibExt.Algorithms.Lean.DataStructures.LinearProbingSuccessfulSearchCost`.
+Their load-factor limits are `tendsto_insertionCost` in
+`CSLibExt.ComputerScience.LinearProbingAnalysisTendstoInsertionCost` and
+`tendsto_successfulSearchCost` in `CSLibExt.ComputerScience.LinearProbingAnalysis`.
 -/
 
 @[expose] public section
