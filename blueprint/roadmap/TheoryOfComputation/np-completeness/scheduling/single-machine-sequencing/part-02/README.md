@@ -1,0 +1,18 @@
+# PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS belongs to NP to SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS for unit lengths and chains
+
+- [PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS belongs to NP](precedence-constrained-sequencing-with-d-4-2.md)
+- [SAT reduces to PRECEDENCE CONSTRAINED SEQUENCING WITH DELAYS](sat-dec-poly-many-one-red-precedence-con.md)
+- [`1|prec(l); pᵢ = 1|C_max` belongs to NP](precedence-time-lag-makespan-mem-np.md)
+- [SAT reduces to `1|prec(l); pᵢ = 1|C_max`](sat-dec-poly-many-one-red-precedence-tim.md)
+- [SEQUENCING TO MINIMIZE WEIGHTED TARDINESS with precedence constraints and unit tasks belongs to NP](precedence-unit-task-tardiness-mem-np.md)
+- [SAT reduces to SEQUENCING TO MINIMIZE WEIGHTED TARDINESS with precedence constraints and unit tasks](sat-dec-poly-many-one-red-precedence-uni.md)
+- [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP](sequencing-to-minimize-tardy-tasks-mem-n.md)
+- [CLIQUE reduces to SEQUENCING TO MINIMIZE TARDY TASKS](clique-dec-poly-many-one-red-sequencing.md)
+- [`1|chains(l)|Cmax` belongs to NP](single-machine-chains-time-lag-makespan-4-2.md)
+- [SAT reduces to `1|chains(l)|Cmax`](sat-dec-poly-many-one-red-single-machine.md)
+- [`1|chains(1);p_i=1|Σw_iC_i` belongs to NP](single-machine-unit-chains-unit-lag-weig-3-2.md)
+- [SAT reduces to `1|chains(1);p_i=1|Σw_iC_i`](sat-dec-poly-many-one-red-single-machine-2-2.md)
+- [SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time) belongs to NP](single-machine-weighted-completion-with-4-2.md)
+- [SAT reduces to SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time)](sat-dec-poly-many-one-red-single-machine-3.md)
+- [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP for unit lengths and chains](tardy-tasks-unit-chains-mem-np.md)
+- [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS for unit lengths and chains](sat-dec-poly-many-one-red-tardy-tasks-un.md)
