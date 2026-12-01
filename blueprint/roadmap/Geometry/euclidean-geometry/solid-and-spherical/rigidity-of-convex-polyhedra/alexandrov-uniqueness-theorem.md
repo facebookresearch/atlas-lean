@@ -6,7 +6,9 @@ The proof applies the subdivided-surface form of Cauchy's rigidity theorem to th
 
 ## Depends on
 
-None. Boundary surfaces of convex polytopes and their intrinsic metric are defined in the statement.
+- [Convex polytope](../../../discrete-geometry/part-01/platonic-solids-and-regular-polytopes/convex-polytope.md): the polytopes $P$ and $P'$.
+
+Their boundary surfaces and the intrinsic metric are defined in the statement.
 
 ## Proof depends on
 
