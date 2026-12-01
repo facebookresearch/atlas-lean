@@ -116,24 +116,8 @@ variational equation. No simplicity, attraction or stability is asserted. -/
 theorem exists_expSolution_iff_det (Ω : ℝ) (z : ℂ) :
     (∃ v : Fin N → ℂ, v ≠ 0 ∧ IsSolution G.radius (G.linearField ℂ Ω) (expSolution z v)) ↔
       (G.characteristicMatrix Ω z).det = 0 := by
-  let M := G.characteristicMatrix Ω z
-  have hinj : Function.Injective M.mulVec ↔ M.det ≠ 0 :=
-    Matrix.mulVec_injective_iff_isUnit.trans ((Matrix.isUnit_iff_isUnit_det M).trans
-      isUnit_iff_ne_zero)
-  have hk : (∀ v, M *ᵥ v = 0 → v = 0) ↔ Function.Injective M.mulVec :=
-    Matrix.ker_mulVecLin_eq_bot_iff.symm.trans LinearMap.ker_eq_bot
   simp_rw [G.isSolution_exp_iff_mulVec]
-  change (∃ v, v ≠ 0 ∧ M *ᵥ v = 0) ↔ M.det = 0
-  constructor
-  · rintro ⟨v, hv, hz⟩
-    by_contra hd
-    exact hv ((hk.trans hinj).mpr hd v hz)
-  · intro hd
-    by_contra! h
-    apply ((hk.trans hinj).mp ?_) hd
-    intro v hz
-    by_contra hv
-    exact h v hv hz
+  exact Matrix.exists_mulVec_eq_zero_iff
 
 /-- For finite directed binary coupling with common real natural frequency `ω₀`, positive gain
 `g` and fixed nonnegative edge lags `τᵢⱼ`, the matrix at exponent zero kills the all-ones
