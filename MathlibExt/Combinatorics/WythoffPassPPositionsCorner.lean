@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.WythoffPass
+public import MathlibExt.Combinatorics.WythoffPassCornerMembership
 import Mathlib.Data.Fintype.Basic
 
 /-!
@@ -119,6 +119,7 @@ private theorem cornerValue_zero_iff : ∀ x y : Fin 9,
     (cornerValue true false x y = 0 ↔ ((x : ℕ), (y : ℕ)) ∈ wythoffPassSetA) ∧
       (cornerValue true true x y = 0 ↔ ((x : ℕ), (y : ℕ)) ∈ wythoffPassSetB) ∧
       (cornerValue false true x y = 0 ↔ ((x : ℕ), (y : ℕ)) ∈ wythoffPassSetC) := by
+  simp only [mem_wythoffPassSetA_iff, mem_wythoffPassSetB_iff, mem_wythoffPassSetC_iff]
   decide
 
 /-- **P-positions of Wythoff's game with a pass for $x, y \le 8$.** Let $\mathcal{G}_1(x, y, p)$ be
