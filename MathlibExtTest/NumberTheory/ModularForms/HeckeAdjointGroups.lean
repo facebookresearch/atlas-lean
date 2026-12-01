@@ -17,11 +17,24 @@ open Matrix MatrixGroups CongruenceSubgroup
 #check @CongruenceSubgroup.exists_Gamma0_mul_eq
 #check @CongruenceSubgroup.conjGL_inv_le_Gamma0
 #check @CongruenceSubgroup.le_conjGL_inv
+#check @CongruenceSubgroup.adjoinNegOne_Gamma_mul_le
+#check @CongruenceSubgroup.adjoinNegOne_Gamma_le_Gamma0
+#check @CongruenceSubgroup.exists_mul_eq_of_mem_adjoinNegOne_Gamma_mul
+#check @CongruenceSubgroup.conjGL_inv_adjoinNegOne_Gamma_le
+#check @CongruenceSubgroup.le_conjGL_inv_adjoinNegOne_Gamma
 
 -- `±Γ(6)` is normal and of finite index, and contains `-1`.
 example : ((Gamma 6).adjoinNegOne).Normal := inferInstance
 example : ((Gamma 6).adjoinNegOne).FiniteIndex := inferInstance
 example : (-1 : SL(2, ℤ)) ∈ (Gamma 6).adjoinNegOne := (Gamma 6).neg_one_mem_adjoinNegOne
+
+-- For any normal, resp. finite-index, subgroup: here `Γ₀(3)`, which has finite index.
+example : ((Gamma0 3).adjoinNegOne).FiniteIndex := inferInstance
+example (𝒢 : Subgroup SL(2, ℤ)) [𝒢.Normal] : 𝒢.adjoinNegOne.Normal := inferInstance
+
+-- `±Γ(12) ≤ ±Γ(6) ≤ Γ₀(3)`.
+example : (Gamma (2 * 6)).adjoinNegOne ≤ (Gamma 6).adjoinNegOne := adjoinNegOne_Gamma_mul_le
+example : (Gamma 6).adjoinNegOne ≤ Gamma0 3 := adjoinNegOne_Gamma_le_Gamma0 (by norm_num)
 
 namespace MathlibExtTest.HeckeAdjointGroups
 
@@ -54,6 +67,16 @@ example (δ : SL(2, ℤ)) :
         !![1, 1; 0, 2] * (γ : Matrix (Fin 2) (Fin 2) ℤ) =
           (δ : Matrix (Fin 2) (Fin 2) ℤ) * !![1, 1; 0, 2] :=
   mem_conjGL_inv_iff val_g₁₂
+
+-- For `p = 2` (which divides `N = 2`), `M = 2` and `A = !![1, 1; 0, 2]`, the conjugate of `±Γ(4)`
+-- by `A` lies in `±Γ(2)` and contains `±Γ(8)`.
+example : conjGL (Gamma (2 * 2)).adjoinNegOne (GeneralLinearGroup.map (Rat.castHom ℝ) g₁₂)⁻¹ ≤
+    (Gamma 2).adjoinNegOne :=
+  conjGL_inv_adjoinNegOne_Gamma_le val_g₁₂ two_ne_zero (by simp [Matrix.det_fin_two_of])
+
+example : (Gamma (2 * (2 * 2))).adjoinNegOne ≤
+    conjGL (Gamma (2 * 2)).adjoinNegOne (GeneralLinearGroup.map (Rat.castHom ℝ) g₁₂)⁻¹ :=
+  le_conjGL_inv_adjoinNegOne_Gamma val_g₁₂ two_ne_zero (by simp [Matrix.det_fin_two_of])
 
 end MathlibExtTest.HeckeAdjointGroups
 
