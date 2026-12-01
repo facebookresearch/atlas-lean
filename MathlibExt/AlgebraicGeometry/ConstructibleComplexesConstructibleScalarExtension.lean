@@ -13,11 +13,14 @@ import Mathlib.RingTheory.TensorProduct.Finite
 /-!
 # Scalar extension of bounded constructible complexes
 
-Local trivializations of a finite-rank local system over a field `k` remain
-finite-rank local trivializations after extension to a field `l` with an
-algebra structure over `k`. Derived field extension therefore preserves bounded
-algebraic constructibility with the same stratification: it transports both
-local trivializations and cohomology.
+On any topological space, local trivializations of a finite-rank local system over
+a field `k` remain finite-rank local trivializations after extension to a field `l`
+with an algebra structure over `k`.
+
+For a bounded algebraically constructible complex on a complex algebraic variety,
+`constructible_scalarExtension` preserves bounded algebraic constructibility after
+derived extension from `k` to `l`, with the same stratification. The proof transports
+both local trivializations and cohomology.
 
 ## References
 
