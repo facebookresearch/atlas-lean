@@ -4,6 +4,61 @@
   "source_commit": "d68020c2f7426dcf6cff29bffc63cd1ed5c50415",
   "files": [
     {
+      "path": "OpenConjectures/Algebra/Mathoverflow21003/Statement.lean",
+      "source_sha256": "9f36c9b837cb29c0056f82c061fb038aa2c3dfa5d5e03c2c5eb68b0251361ae0",
+      "imported_sha256": "f2edb63765e1e24f466ab81d676d9781cb08fd69500ef6d388e97c840070d145",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Mathoverflow/21003.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Mathoverflow/21003.lean",
+          "sha256": "27f53aaaedd140fbd6938e2bcc565be034d81683db1620be1621be25702a9edb",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "unknown",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "polyBijectionQQ",
+            "upstream_name": "mathoverflow_21003",
+            "upstream_path": "FormalConjectures/Mathoverflow/21003.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Mathoverflow/21003.lean",
+        "https://mathoverflow.net/questions/21003"
+      ],
+      "source_references": [
+        {
+          "citation": "MathOverflow question 21003, Is there a polynomial bijection from Q\u00b2 to Q?",
+          "relationship": "problem_source",
+          "url": "https://mathoverflow.net/questions/21003"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/Analysis/ErdosProblem1041/Statement.lean",
       "source_sha256": "ee9fa28bb691ea61dfc89dcec44f19128cf28c9c9355641138d4249fb05f512f",
       "imported_sha256": "564592ea7610c481adebc90b0c88168c223633847123c40ef132e13a4cdd52e6",
@@ -127,6 +182,68 @@
       ]
     },
     {
+      "path": "OpenConjectures/Analysis/FlintHillsSeriesConvergence/Statement.lean",
+      "source_sha256": "00c64fd363a4ec98942ac8801f5d23a4c396e0ad1f577db70b8ca3b901539a50",
+      "imported_sha256": "21529e2fed2b7f2ba96c1dd5060dca80981d07adc2a5efe00ef85da9c571d75d",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8b06b7362758358780bb6757137e5e1bbe72e396/FormalConjectures/Wikipedia/FlintCooksonHills.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8b06b7362758358780bb6757137e5e1bbe72e396",
+          "path": "FormalConjectures/Wikipedia/FlintCooksonHills.lean",
+          "sha256": "cdca8a55d4f16eb6d6386c3901866742939aa244324abf53e1b94712617c30f3",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "elaboration: source casts `n + 1` once (`((n + 1 : \u2115) : \u211d)`), upstream elaborates `\u2191n + 1`; equal by Nat.cast_add/Nat.cast_one (propositional, not definitional)",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "flint_hills_series_converges",
+            "upstream_path": "FormalConjectures/Wikipedia/FlintCooksonHills.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/1104.5100",
+        "https://arxiv.org/abs/2208.13356",
+        "https://github.com/google-deepmind/formal-conjectures/blob/8b06b7362758358780bb6757137e5e1bbe72e396/FormalConjectures/Wikipedia/FlintCooksonHills.lean",
+        "https://github.com/google-deepmind/formal-conjectures/pull/3493"
+      ],
+      "source_references": [
+        {
+          "citation": "Max A. Alekseyev, \"On convergence of the Flint Hills series,\" arXiv:1104.5100v1 (2011)",
+          "relationship": "problem_source",
+          "url": "https://arxiv.org/abs/1104.5100"
+        },
+        {
+          "citation": "Alex Meiburg, \"Bounds on Irrationality Measures and the Flint-Hills Series,\" arXiv:2208.13356v1 (2022)",
+          "relationship": "problem_source",
+          "url": "https://arxiv.org/abs/2208.13356"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/Analysis/MandelbrotBoundaryZeroArea/Statement.lean",
       "source_sha256": "596a943b8829bfe4a71193bb6f5cf46ca301b950bcf69fa8eee48bcbf0d62720",
       "imported_sha256": "7c237672ef0e094ed0046e5053a1309f49e69ddfe66aa6a0cd75a4b1788d8d04",
@@ -237,6 +354,209 @@
         "https://doi.org/10.1007/s10623-015-0104-4",
         "https://en.wikipedia.org/wiki/Barker_code",
         "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Arxiv/2104.00502/BarkerSequence.lean"
+      ]
+    },
+    {
+      "path": "OpenConjectures/Combinatorics/CernyResetWordBound/Statement.lean",
+      "source_sha256": "d6dee27d910c04ad29fa550de6924b94e6c86889d53abe72af759c1c825119e2",
+      "imported_sha256": "c38d6f33dfb4fd5bb77a0c50247a88651d858a3f6843d1967e1d93d50588503e",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/0700f35f4681a07e6301c0c1fb55bb3d8311f232/FormalConjectures/Wikipedia/CernyConjecture.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "0700f35f4681a07e6301c0c1fb55bb3d8311f232",
+          "path": "FormalConjectures/Wikipedia/CernyConjecture.lean",
+          "sha256": "7d502ee1e227f0551aea1c605bfbcbee8834ce64ec46e46152816008ddf161c6",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/0700f35f4681a07e6301c0c1fb55bb3d8311f232/FormalConjecturesForMathlib/Computability/DFA.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "0700f35f4681a07e6301c0c1fb55bb3d8311f232",
+          "path": "FormalConjecturesForMathlib/Computability/DFA.lean",
+          "sha256": "09118d64cbc9431cd5b47b3c1fc95f0fc393e60f9a1c1efca1d212ae9ac20da2",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "namespace: upstream `DFA.IsSynchronizingWord`/`DFA.IsSynchronizing` (FormalConjecturesForMathlib/Computability/DFA.lean) restated outside the `DFA` namespace, so dot notation becomes function application; bodies and universe binders identical; definitional",
+        "declarations": [
+          {
+            "local_name": "IsSynchronizingWord",
+            "upstream_name": "IsSynchronizingWord",
+            "upstream_path": "FormalConjecturesForMathlib/Computability/DFA.lean"
+          },
+          {
+            "local_name": "IsSynchronizing",
+            "upstream_name": "IsSynchronizing",
+            "upstream_path": "FormalConjecturesForMathlib/Computability/DFA.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "cerny_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/CernyConjecture.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://dml.cz/bitstream/handle/10338.dmlcz/126647/MathSlov_14-1964-3_2.pdf",
+        "https://doi.org/10.4204/EPTCS.451.3",
+        "https://github.com/google-deepmind/formal-conjectures/blob/0700f35f4681a07e6301c0c1fb55bb3d8311f232/FormalConjectures/Wikipedia/CernyConjecture.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/0700f35f4681a07e6301c0c1fb55bb3d8311f232/FormalConjecturesForMathlib/Computability/DFA.lean",
+        "https://github.com/google-deepmind/formal-conjectures/pull/3906"
+      ],
+      "source_references": [
+        {
+          "citation": "J\u00e1n \u010cern\u00fd, Pozn\u00e1mka k homog\u00e9nnym experimentom s kone\u010dn\u00fdmi automatmi, Matematicko-fyzik\u00e1lny \u010dasopis 14 (1964), 208\u2013216",
+          "relationship": "problem_source",
+          "url": "https://dml.cz/bitstream/handle/10338.dmlcz/126647/MathSlov_14-1964-3_2.pdf"
+        },
+        {
+          "citation": "Marek Szyku\u0142a, Synchronizing Automata: Open Problems, Electronic Proceedings in Theoretical Computer Science 451 (2026), 33\u201347",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.4204/EPTCS.451.3"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Combinatorics/CompleteBipartiteExtremalLowerBound/Statement.lean",
+      "source_sha256": "0cf98f1bd43c60ea216781eaa1021abe031469a9143f7d64a243b5082ef95060",
+      "imported_sha256": "e9025f0a0b9aba68611e1a4973e6d373f1e4ddcda57f4f3a9c702ae98d6911aa",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/714.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/714.lean",
+          "sha256": "d1be4ae137ec63576703d706e756e5b0612e9eec04b05a6321f8600f140c10c2",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "partially_solved",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "syntax: `Real.rpow x y` for `x ^ y` (Real.rpow_eq_pow); implicit vs explicit `\u2115 \u2192 \u211d` coercion on the right side",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_714",
+            "upstream_path": "FormalConjectures/ErdosProblems/714.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/714.lean",
+        "https://www.erdosproblems.com/714"
+      ],
+      "source_references": [
+        {
+          "citation": "Erd\u0151s Problem 714",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/714"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Combinatorics/DenseOctahedronFreeIndependence/Statement.lean",
+      "source_sha256": "f4efca966cf931484a7d1ef9792f94d076f9d8c5d66737c6a4792e733c409f57",
+      "imported_sha256": "024759d87fb2d4d0e2905611f9638323a116d290875fe51dd129e37eb5e53843",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/71a0744be944b9d26864cef6f970c291c8e79a2d/FormalConjectures/ErdosProblems/579.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "71a0744be944b9d26864cef6f970c291c8e79a2d",
+          "path": "FormalConjectures/ErdosProblems/579.lean",
+          "sha256": "c963a2821a16bed80436d2c04980ffbffd3bfa3fdbe7c8318e497ade7d7d14d9",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "partially_solved",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "elaboration: explicit `(\u2026 : \u211d)` ascriptions where upstream relies on coercion insertion; same classical decidability; definitional",
+        "declarations": [
+          {
+            "local_name": "octahedron",
+            "upstream_name": "octahedron",
+            "upstream_path": "FormalConjectures/ErdosProblems/579.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_579",
+            "upstream_path": "FormalConjectures/ErdosProblems/579.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1007/BF02579342",
+        "https://github.com/google-deepmind/formal-conjectures/blob/71a0744be944b9d26864cef6f970c291c8e79a2d/FormalConjectures/ErdosProblems/579.lean",
+        "https://www.erdosproblems.com/579"
+      ],
+      "source_references": [
+        {
+          "citation": "P. Erd\u0151s, A. Hajnal, V. T. S\u00f3s, and E. Szemer\u00e9di, More results on Ramsey\u2013Tur\u00e1n type problems, Combinatorica 3 (1983), no. 1, 69\u201381",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1007/BF02579342"
+        },
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem 579",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/579"
+        }
       ]
     },
     {
@@ -617,6 +937,80 @@
       ]
     },
     {
+      "path": "OpenConjectures/Combinatorics/EvenCycleExtremalLowerBound/Statement.lean",
+      "source_sha256": "66100d5ed26ad7601acc86f9de611f11f0303731077f1390e1af6e36e2acff4f",
+      "imported_sha256": "f3243950ba0dea2de255762d014dfd138e535ff651b289445b2cdefd43a9f27f",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/ErdosProblems/572.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "b82b08faa9006484021c12005ab41287fb2ffb69",
+          "path": "FormalConjectures/ErdosProblems/572.lean",
+          "sha256": "3ef7e23ab1e003eb7f89d96f63c227d9f40a529df854cb86d3e444b24b5cdf67",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "partially_solved",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "syntax: `\u2203 c : \u211d, 0 < c \u2227` for `\u2203 c > (0 : \u211d),`; `Real.rpow` for `^`; theorem binders as `\u2200 \u2026 \u2192`",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_572",
+            "upstream_path": "FormalConjectures/ErdosProblems/572.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1016/0095-8956(74)90052-5",
+        "https://doi.org/10.1090/S0273-0979-1995-00569-0",
+        "https://doi.org/10.4153/CJM-1966-109-8",
+        "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/ErdosProblems/572.lean",
+        "https://users.renyi.hu/~p_erdos/1971-25.pdf",
+        "https://www.erdosproblems.com/572"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem 572 (maintained page)",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/572"
+        },
+        {
+          "citation": "Paul Erd\u0151s, \u201cSome unsolved problems in graph theory and combinatorial analysis,\u201d in D. J. A. Welsh (ed.), Combinatorial Mathematics and its Applications, Academic Press, London, 1971, pp. 97\u2013109, printed p. 103",
+          "relationship": "problem_source",
+          "url": "https://users.renyi.hu/~p_erdos/1971-25.pdf"
+        },
+        {
+          "citation": "Clark T. Benson, \u201cMinimal Regular Graphs of Girths Eight and Twelve,\u201d Canadian Journal of Mathematics 18 (1966), 1091\u20131094",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.4153/CJM-1966-109-8"
+        },
+        {
+          "citation": "F. Lazebnik, V. A. Ustimenko, and A. J. Woldar, \u201cA new series of dense graphs of high girth,\u201d Bulletin of the American Mathematical Society 32 (1995), no. 1, 73\u201379",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1090/S0273-0979-1995-00569-0"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/Combinatorics/GreenProblem14W337Lower/Statement.lean",
       "source_sha256": "4372f015c2f0b65a8c485357ca49fc7a10e1c789a40259595277e82734e5e938",
       "imported_sha256": "7ea9216be59be5cb16cc50aabab78c61fe5e4a5049fa5b89aa656e304cd70ad4",
@@ -883,6 +1277,73 @@
       ]
     },
     {
+      "path": "OpenConjectures/Combinatorics/NonzeroLogAdditiveRepresentationLimit/Statement.lean",
+      "source_sha256": "d6c82ac517d2eae2e0839335f93c97f7b091784ff6befe89380df2bd112b40ab",
+      "imported_sha256": "2dcc001c15cc2bef897d8cd3e41a80473b2ed80c944f7b5ab15ae517eb2615db",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/ErdosProblems/66.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "b82b08faa9006484021c12005ab41287fb2ffb69",
+          "path": "FormalConjectures/ErdosProblems/66.lean",
+          "sha256": "ccfda7b92b7718c2f46ad38ed578d8f0128e5b15e7befbef4957b38bf679400f",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "API substitution: upstream `sumRep A n` (indicator convolution) replaced by destination `AdditiveCombinatorics.orderedRepresentationCount A n` (filter count). Pointwise equal: upstream lemma `sumRep_def` at the cited revision proves sumRep = the same filter count; probe checks the destination side by rfl. Non-definitional across the two libraries.",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_66",
+            "upstream_path": "FormalConjectures/ErdosProblems/66.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1556/Pollack.2.2007.S.14",
+        "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/ErdosProblems/66.lean",
+        "https://tetali.math.gatech.edu/PUBLIS/et.pdf",
+        "https://www.erdosproblems.com/66"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem 66",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/66"
+        },
+        {
+          "citation": "P. Erd\u0151s and P. Tetali, Representations of Integers as the Sum of k Terms, Random Structures & Algorithms 1 (1990), 245\u2013261",
+          "relationship": "result_reference",
+          "url": "https://tetali.math.gatech.edu/PUBLIS/et.pdf"
+        },
+        {
+          "citation": "G\u00e1bor Horv\u00e1th, An improvement of a theorem of Erd\u0151s and S\u00e1rk\u00f6zy, Pollack Periodica 2, Supplement 1 (2007), 155\u2013161",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1556/Pollack.2.2007.S.14"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/Combinatorics/OddLatinSquareTransversal/Statement.lean",
       "source_sha256": "755c105a750ee111cb1066cb60efea874f85c0b4fe4fb09143ed26495d070cb3",
       "imported_sha256": "f2976703aab4cd27f434e9be1edec951eea9e721c34ad624412a369d2faf761e",
@@ -960,6 +1421,73 @@
           "citation": "Richard Montgomery, A proof of the Ryser-Brualdi-Stein conjecture for large even n, arXiv:2310.19779v1 (2023)",
           "relationship": "result_reference",
           "url": "https://arxiv.org/abs/2310.19779v1"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/Combinatorics/ProjectivePlanePrimePower/Statement.lean",
+      "source_sha256": "c4e4ccfb0735998fdf47623898b4b80730620dd71e71a349b782332d05e21512",
+      "imported_sha256": "c5ab530afbd59ec6ecd0268b72af84d90f3b82f8d01d2021a312d696ba282c20",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/723.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/ErdosProblems/723.lean",
+          "sha256": "57d2a9c701808324dbb207ed10d764059cef77584270bb097d8c810e6c83010f",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_723",
+            "upstream_path": "FormalConjectures/ErdosProblems/723.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1002/jcd.21611",
+        "https://doi.org/10.4153/CJM-1989-049-4",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/723.lean",
+        "https://www.erdosproblems.com/723"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #723",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/723"
+        },
+        {
+          "citation": "M\u00e1t\u00e9 Matolcsi and Mih\u00e1ly Weiner, Character tables and the problem of existence of finite projective planes, Journal of Combinatorial Designs 26.11 (2018), 540\u2013546",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1002/jcd.21611"
+        },
+        {
+          "citation": "C. W. H. Lam, L. Thiel, and S. Swiercz, The Non-Existence of Finite Projective Planes of Order 10, Canadian Journal of Mathematics 41.6 (1989), 1117\u20131123",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.4153/CJM-1989-049-4"
         }
       ]
     },
@@ -1630,6 +2158,73 @@
       "source_status": "unknown"
     },
     {
+      "path": "OpenConjectures/GraphTheory/DiagonalRamseyNormalizedDivergence/Statement.lean",
+      "source_sha256": "750bd2f6ffa50032d52b1b527685c74508f6eff58b41e8bda31bef401d2b2437",
+      "imported_sha256": "05afc0f20aaf9c81a09896d2c4c984ed109af20ecc38a99c4189a8112c79515d",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/98b9c17ad0fc06ad3896cc475c89253895d3c44c/FormalConjectures/ErdosProblems/1029.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "98b9c17ad0fc06ad3896cc475c89253895d3c44c",
+          "path": "FormalConjectures/ErdosProblems/1029.lean",
+          "sha256": "58458e5b96eed55e77246fd13e7895a6b2bfa5f44d3b64df95dcef0572ee94f0",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "API substitution: upstream `SimpleGraph.diagonalRamsey k` (= classicalRamsey k k = graphRamsey K_k K_k) replaced by destination `SimpleGraph.graphRamsey k k` (sInf over classicalRamsey k k N); same infimum, probe by rfl; `Real.rpow` for `^`",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_1029",
+            "upstream_path": "FormalConjectures/ErdosProblems/1029.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1016/0097-3165(75)90071-0",
+        "https://doi.org/10.1080/16073606.1993.9631741",
+        "https://github.com/google-deepmind/formal-conjectures/blob/98b9c17ad0fc06ad3896cc475c89253895d3c44c/FormalConjectures/ErdosProblems/1029.lean",
+        "https://www.erdosproblems.com/1029"
+      ],
+      "source_references": [
+        {
+          "citation": "Paul Erd\u0151s, Some of My Favorite Solved and Unsolved Problems in Graph Theory, Quaestiones Mathematicae 16 (1993), no. 3, 333-350, printed p. 337",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1080/16073606.1993.9631741"
+        },
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem 1029",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/1029"
+        },
+        {
+          "citation": "Joel Spencer, Ramsey's theorem - A new lower bound, Journal of Combinatorial Theory, Series A, volume 18, no. 1 (1975), pages 108\u2013115",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1016/0097-3165(75)90071-0"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/GraphTheory/ErdosProblem1092/Statement.lean",
       "source_sha256": "d0765add62af3166a3dfc63dd6931c6c27b28e2d30887599a7626ef834241d14",
       "imported_sha256": "e1e6e7dcbacf3682c0cae06a4401de26ec0ff33db0ec10415bb53a11532ee706",
@@ -1939,6 +2534,140 @@
       ]
     },
     {
+      "path": "OpenConjectures/GroupTheory/LeinsterGroup/Helper/Basic.lean",
+      "source_sha256": "e181dfc2cde38e728f3139d6a8a4f0216c3dd780db1239e34f413be0f6c245d7",
+      "imported_sha256": "49f915da8d7a1e6cbefd5df361a37322509212245ff84ddfd9a63489a92f6b43",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Wikipedia/LeinsterGroup.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Wikipedia/LeinsterGroup.lean",
+          "sha256": "dfe48318770d12b129df6de7ecd3fa074d820c39b44561449b68afcfcaea3727",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "partial_scope",
+      "source_status": "open",
+      "source_role": "helper",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "IsLeinster",
+            "upstream_name": "IsLeinster",
+            "upstream_path": "FormalConjectures/Wikipedia/LeinsterGroup.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/math/0104012v1",
+        "https://doi.org/10.1016/j.crma.2013.11.009",
+        "https://en.wikipedia.org/w/index.php?title=Leinster_group&oldid=1368638587",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Wikipedia/LeinsterGroup.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Tom Leinster, Perfect numbers and groups, arXiv:math/0104012v1 (2001)",
+          "relationship": "problem_source",
+          "url": "https://arxiv.org/abs/math/0104012v1"
+        },
+        {
+          "citation": "Leinster group, revision 1368638587 (2026-08-10)",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/w/index.php?title=Leinster_group&oldid=1368638587"
+        },
+        {
+          "citation": "Sekhar Jyoti Baishya, Revisiting the Leinster groups, Comptes Rendus Math\u00e9matique 352 (2014), 1\u20136",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1016/j.crma.2013.11.009"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/GroupTheory/LeinsterGroup/Statement.lean",
+      "source_sha256": "b5385941b68935f3349017ed7e81658c882f670cef99441de5ae7446bb2ad41d",
+      "imported_sha256": "d17bb662cec13346aefe2cc2508a51a491f037d079e96784ba773156523fd840",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Wikipedia/LeinsterGroup.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Wikipedia/LeinsterGroup.lean",
+          "sha256": "dfe48318770d12b129df6de7ecd3fa074d820c39b44561449b68afcfcaea3727",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "partial_scope",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "infinitely_many_leinster_groups",
+            "upstream_name": "infinitely_many_leinster_groups",
+            "upstream_path": "FormalConjectures/Wikipedia/LeinsterGroup.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/math/0104012v1",
+        "https://doi.org/10.1016/j.crma.2013.11.009",
+        "https://en.wikipedia.org/w/index.php?title=Leinster_group&oldid=1368638587",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Wikipedia/LeinsterGroup.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Tom Leinster, Perfect numbers and groups, arXiv:math/0104012v1 (2001)",
+          "relationship": "problem_source",
+          "url": "https://arxiv.org/abs/math/0104012v1"
+        },
+        {
+          "citation": "Leinster group, revision 1368638587 (2026-08-10)",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/w/index.php?title=Leinster_group&oldid=1368638587"
+        },
+        {
+          "citation": "Sekhar Jyoti Baishya, Revisiting the Leinster groups, Comptes Rendus Math\u00e9matique 352 (2014), 1\u20136",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1016/j.crma.2013.11.009"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/Logic/EquationalTheories677255/Statement.lean",
       "source_sha256": "6b2029b79c520f15449e15a03f427c1a7bb6d807bb9a93aa536148dd575194b8",
       "imported_sha256": "8c3109ab5f58229154866d806d6657cee6efbec67ae625224c209ba095357555",
@@ -2050,6 +2779,65 @@
         "OpenConjectures/Logic/ModelTheory/VaughtConjecture/Helper/Basic.lean"
       ],
       "source_citations": []
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/AndricaPrimeGapConjecture/Statement.lean",
+      "source_sha256": "3ead450e66422e1455b6ceb78e63946516f364725eecfc21ba5ab8096e501e9e",
+      "imported_sha256": "3389d75fc065d879036c900779435dea8b39c4675e091d5219c99517f8869326",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/Andrica.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjectures/Wikipedia/Andrica.lean",
+          "sha256": "b6ea3cff22aa3107e3930b0d26c63c55b494beff91ce61230237f94d731977d6",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "elaboration: explicit `((\u2026 : \u2115) : \u211d)` casts; theorem binder as `\u2200`; definitional",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "andrica_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/Andrica.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://en.wikipedia.org/wiki/Andrica%27s_conjecture",
+        "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/Andrica.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Dorin Andrica, Note on a conjecture in prime number theory, Studia Universitatis Babe\u0219\u2013Bolyai Mathematica 31 (1986), no. 4, 44\u201348",
+          "relationship": "problem_source"
+        },
+        {
+          "citation": "Andrica's conjecture, Wikipedia",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/Andrica%27s_conjecture"
+        }
+      ]
     },
     {
       "path": "OpenConjectures/NumberTheory/BailliePSWConjecture/Statement.lean",
@@ -2256,6 +3044,70 @@
       "source_adequacy": "needs_review",
       "source_status": "unknown",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosMoserEquation/Statement.lean",
+      "source_sha256": "b7f2e2f61f8e25b3615e52abf7eedd4f8f09815689851755f4e6e7439c691d00",
+      "imported_sha256": "bdba50466952006bddd9f564a0873e5eef96b487df84346d38a5dc8200f9b52e",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/ErdosMoser.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Wikipedia/ErdosMoser.lean",
+          "sha256": "9426bcd33895dc00faadb2408acad3c8c4ccb12822c7ff2740f8bb8485265d4d",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "powerSum",
+            "upstream_name": "powerSum",
+            "upstream_path": "FormalConjectures/Wikipedia/ErdosMoser.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_moser_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/ErdosMoser.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1016/j.jnt.2011.01.004",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/ErdosMoser.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Leo Moser, On the Diophantine equation 1^n + 2^n + 3^n + ... + (m\u22121)^n = m^n, Scripta Mathematica 19 (1953), 84\u201388",
+          "relationship": "problem_source"
+        },
+        {
+          "citation": "Bernd C. Kellner, On stronger conjectures that imply the Erd\u0151s\u2013Moser conjecture, Journal of Number Theory 131(6) (2011), 1054\u20131061, DOI 10.1016/j.jnt.2011.01.004, arXiv:1003.1646",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1016/j.jnt.2011.01.004"
+        }
+      ]
     },
     {
       "path": "OpenConjectures/NumberTheory/ErdosProblem1056NollSimmons/Statement.lean",
@@ -2632,6 +3484,83 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
     },
     {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem1206Question1/Statement.lean",
+      "source_sha256": "9c0396d3c36f6896bb8eeef4df3b0fd58df43c1c2aed2153654e8be06e53e570",
+      "imported_sha256": "9235d037d37beb41ae2342d1f6f3d22cab42fe3b21d51fdbc62ac6a050a940df",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c892fcbc758f2d978f0f66dbad124bd454b2d619/FormalConjectures/ErdosProblems/1206.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c892fcbc758f2d978f0f66dbad124bd454b2d619",
+          "path": "FormalConjectures/ErdosProblems/1206.lean",
+          "sha256": "044d5fa53fd1a12f73de8e4a941a670cf7be57445ae9655553c4878e0c7c2318",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c892fcbc758f2d978f0f66dbad124bd454b2d619/FormalConjecturesForMathlib/Combinatorics/Basic.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c892fcbc758f2d978f0f66dbad124bd454b2d619",
+          "path": "FormalConjecturesForMathlib/Combinatorics/Basic.lean",
+          "sha256": "ee48ddb5f95c60d764282418ab4c9f05459f29e460797012d4a05ae6636cb1c9",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "IsSidon: FC helper instantiated at \u2115, \u2200\u1d49 binders written as nested \u2200 \u2026 \u2208 A in the order (i\u2081, i\u2082, j\u2081, j\u2082) instead of (i\u2081, j\u2081, i\u2082, j\u2082); body otherwise identical (logic-only binder permutation); conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, fun n : \u2115 \u21a6 for fun n =>",
+        "declarations": [
+          {
+            "local_name": "IsSidon",
+            "upstream_name": "IsSidon",
+            "upstream_path": "FormalConjecturesForMathlib/Combinatorics/Basic.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_1206.parts.i",
+            "upstream_path": "FormalConjectures/ErdosProblems/1206.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2602.08807v2",
+        "https://github.com/google-deepmind/formal-conjectures/blob/c892fcbc758f2d978f0f66dbad124bd454b2d619/FormalConjectures/ErdosProblems/1206.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/c892fcbc758f2d978f0f66dbad124bd454b2d619/FormalConjecturesForMathlib/Combinatorics/Basic.lean",
+        "https://github.com/google-deepmind/formal-conjectures/pull/5229",
+        "https://www.erdosproblems.com/1206"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem 1206, question 1",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/1206"
+        },
+        {
+          "citation": "M. Z. Garaev, F. M. Garayev, and S. V. Konyagin, On Sidon sets with squares, cubes and quartics in short intervals (2026)",
+          "relationship": "result_reference",
+          "url": "https://arxiv.org/abs/2602.08807v2"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/ErdosProblem1209/Statement.lean",
       "source_sha256": "b716df8e4b1eea886704c975f9ea02a6015e273e84cc503a60bb8c30b30aef84",
       "imported_sha256": "78325df96b9229b5b7ac7ceed88c2dfe2733c5fda88c57c67345044cddd5a9cc",
@@ -2733,6 +3662,179 @@
       ]
     },
     {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem279/Statement.lean",
+      "source_sha256": "9b8c02d19ccef28a2c2e9d603662e9e66381e503407ef3994b91a3e471a665f3",
+      "imported_sha256": "d686f0a8e9225a2b5ce0d5c774dd2ebf8c7f05a926c32e09adbfc6f04e01213c",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/47579e0bd2cd778854e3eaa502365fc400019d0c/FormalConjectures/ErdosProblems/279.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "47579e0bd2cd778854e3eaa502365fc400019d0c",
+          "path": "FormalConjectures/ErdosProblems/279.lean",
+          "sha256": "a0e6faee7aca53afc93816a45a8fdbd6fadf31ae03a6aee1a900db5c2e6176ed",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, binder notation written out, \u2203 N moved past the first conjunct and the two conjuncts Prime p, k \u2264 t swapped (logic-only)",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_279",
+            "upstream_path": "FormalConjectures/ErdosProblems/279.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/47579e0bd2cd778854e3eaa502365fc400019d0c/FormalConjectures/ErdosProblems/279.lean",
+        "https://github.com/google-deepmind/formal-conjectures/pull/3817",
+        "https://www.erdosproblems.com/279"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #279",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/279"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem307/Statement.lean",
+      "source_sha256": "757b7fbfa5810838d4500b0ff29f58c0985644c41efdb575b45dcbc35ec2f9d2",
+      "imported_sha256": "92e4c9a4590440aaeda1769f4614060984a8ddc7c65e9eb5c6ba641641638d48",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/90d18f666eb98adec4eee4d12f1d37e30b4eb204/FormalConjectures/ErdosProblems/307.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "path": "FormalConjectures/ErdosProblems/307.lean",
+          "sha256": "173cf8fab7d11280c2aafc0fc9e494e02aaa58ab09ff691819db6b3c430dbc12",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper, equation written X = 1 instead of 1 = X",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_307",
+            "upstream_path": "FormalConjectures/ErdosProblems/307.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/90d18f666eb98adec4eee4d12f1d37e30b4eb204/FormalConjectures/ErdosProblems/307.lean",
+        "https://www.erdosproblems.com/307"
+      ],
+      "source_references": [
+        {
+          "citation": "T. F. Bloom, Erd\u0151s Problems, Problem #307 (citing [ErGr80]), accessed 2026-10-22",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/307"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem322/Statement.lean",
+      "source_sha256": "93723571a3057a359eb2c43bcac1adcafe31b6228bdc7aba1ceb53238f54ff97",
+      "imported_sha256": "a2735085badce75b76f0bf7f2123fd6b17c7393552b9e70253f61f7adfae3f8a",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c892fcbc758f2d978f0f66dbad124bd454b2d619/FormalConjectures/ErdosProblems/322.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c892fcbc758f2d978f0f66dbad124bd454b2d619",
+          "path": "FormalConjectures/ErdosProblems/322.lean",
+          "sha256": "bb7682b2d151f13c96c75d9aba8c7d9c1eb32a82b1625620d948a7db9b203115",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "partially_solved",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "representationCount: identical up to parentheses around the filter predicate; conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, \u2203 c, 0 < c \u2227 for \u2203 c > (0 : \u211d),, Real.rpow x c for x ^ c (the same Real.rpow by the Pow \u211d \u211d instance), explicit \u211d cast, Set.Infinite S for S.Infinite",
+        "declarations": [
+          {
+            "local_name": "representationCount",
+            "upstream_name": "representationCount",
+            "upstream_path": "FormalConjectures/ErdosProblems/322.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_322",
+            "upstream_path": "FormalConjectures/ErdosProblems/322.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1112/jlms/s1-11.2.133",
+        "https://github.com/google-deepmind/formal-conjectures/blob/c892fcbc758f2d978f0f66dbad124bd454b2d619/FormalConjectures/ErdosProblems/322.lean",
+        "https://github.com/google-deepmind/formal-conjectures/pull/5229",
+        "https://www.erdosproblems.com/322"
+      ],
+      "source_references": [
+        {
+          "citation": "Erd\u0151s Problem 322",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/322"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/ErdosProblem33/Statement.lean",
       "source_sha256": "d47b84c987552abbbcb896c7a31e579c378110c760bf60ff29aee0d0a77d6443",
       "imported_sha256": "ed7751562b05076da22bcc4b8c8466b201eb4e755d58163f1309085e93ca29f0",
@@ -2831,6 +3933,72 @@
       "source_citations": [
         "https://github.com/google-deepmind/formal-conjectures/blob/90d18f666eb98adec4eee4d12f1d37e30b4eb204/FormalConjectures/ErdosProblems/338.lean",
         "https://www.erdosproblems.com/338"
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem349ThreeHalvesParity/Statement.lean",
+      "source_sha256": "a67988796691ef80788a45294c473e98a9293e17d113eb1d340280fe03df140e",
+      "imported_sha256": "e48445400a4eb6bda089bd590725cc4768d9fbf0a05463f8bca0cf37ad0f5167",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b86fdb9a8f2f83d2bb2b4281586705896c0c8208/FormalConjectures/ErdosProblems/349.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "b86fdb9a8f2f83d2bb2b4281586705896c0c8208",
+          "path": "FormalConjectures/ErdosProblems/349.lean",
+          "sha256": "1dbe62a09d04fe0fdb59b7b7a2c4e9c3e48a8f1aefd20edc055d73a699ad4fdd",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "partial_scope",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "threeHalvesFloor: the upstream inline term \u230a(3/2 : \u211d) ^ n\u230b extracted as a named \u2124-valued definition; oddInfinitelyOften: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, uses the extracted term; evenInfinitelyOften: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, uses the extracted term",
+        "declarations": [
+          {
+            "local_name": "threeHalvesFloor",
+            "upstream_name": "erdos_349.variants.floor_3_halves_odd",
+            "upstream_path": "FormalConjectures/ErdosProblems/349.lean"
+          },
+          {
+            "local_name": "oddInfinitelyOften",
+            "upstream_name": "erdos_349.variants.floor_3_halves_odd",
+            "upstream_path": "FormalConjectures/ErdosProblems/349.lean"
+          },
+          {
+            "local_name": "evenInfinitelyOften",
+            "upstream_name": "erdos_349.variants.floor_3_halves_even",
+            "upstream_path": "FormalConjectures/ErdosProblems/349.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Replaced internal generator label with automated assistance; retained human credit where present.",
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/b86fdb9a8f2f83d2bb2b4281586705896c0c8208/FormalConjectures/ErdosProblems/349.lean",
+        "https://www.erdosproblems.com/349"
+      ],
+      "source_references": [
+        {
+          "citation": "Erd\u0151s Problems, Problem 349",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/349"
+        }
       ]
     },
     {
@@ -2999,6 +4167,62 @@
       "scope_note": "Standalone definitions only; the source entry statement is not imported."
     },
     {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem479/Statement.lean",
+      "source_sha256": "c5191d0dc3486514d5c55210c46cbaa158085f7a46742fab4a0b54d9233f7807",
+      "imported_sha256": "40c0d5cb4d3188075934350bbde124a396fc9ee2ac050fbe5fc8734ee7be8e8f",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/9e64bb9b3c01b6ac835a2a7042167ab72c4af11e/FormalConjectures/ErdosProblems/479.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "9e64bb9b3c01b6ac835a2a7042167ab72c4af11e",
+          "path": "FormalConjectures/ErdosProblems/479.lean",
+          "sha256": "8105ee07351737d4b2b26dfd30b6e013e6495b0f0c221336de15cd3aaf96bca3",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_479",
+            "upstream_path": "FormalConjectures/ErdosProblems/479.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/9e64bb9b3c01b6ac835a2a7042167ab72c4af11e/FormalConjectures/ErdosProblems/479.lean",
+        "https://github.com/google-deepmind/formal-conjectures/pull/5242",
+        "https://www.erdosproblems.com/479"
+      ],
+      "source_references": [
+        {
+          "citation": "Erd\u0151s Problem 479",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/479"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/ErdosProblem68/Statement.lean",
       "source_sha256": "627a00f5bb4a45908c1a84ab8113fd4f2361f01cf8f3571060f09d789200782a",
       "imported_sha256": "051376c58de4a4ebbd9924b35a815e6ecaa0ce07b7cc13517154526065e20de4",
@@ -3036,6 +4260,61 @@
       "source_adequacy": "needs_review",
       "source_status": "open",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosProblem699/Statement.lean",
+      "source_sha256": "82ec3ffcb18df46e00b0d70997c0cf2188c8a30b9801b678f868f1c12609184a",
+      "imported_sha256": "2a1a0cf5e7046ff8e7bff7a4912ad7ab8c8695b870189550c0b18863d748a563",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/90d18f666eb98adec4eee4d12f1d37e30b4eb204/FormalConjectures/ErdosProblems/699.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "90d18f666eb98adec4eee4d12f1d37e30b4eb204",
+          "path": "FormalConjectures/ErdosProblems/699.lean",
+          "sha256": "ea1fbc9fab3db7f285699a24399c0e41919e4eea5c2b2a58027a3f364bd2bace",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_699",
+            "upstream_path": "FormalConjectures/ErdosProblems/699.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/90d18f666eb98adec4eee4d12f1d37e30b4eb204/FormalConjectures/ErdosProblems/699.lean",
+        "https://www.erdosproblems.com/699"
+      ],
+      "source_references": [
+        {
+          "citation": "T. F. Bloom, Erd\u0151s Problems, Problem #699 (citing [ErSz78]), accessed 2026-10-22",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/699"
+        }
+      ]
     },
     {
       "path": "OpenConjectures/NumberTheory/ErdosProblem796/Statement.lean",
@@ -3298,6 +4577,71 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
     },
     {
+      "path": "OpenConjectures/NumberTheory/ErdosShiftedBinarySeriesTranscendence/Statement.lean",
+      "source_sha256": "81d9de71c26d8df48b0f9126491622f61c5e088ffdf8bb7648a7b6af06114f2a",
+      "imported_sha256": "236efe8cbbdd152cb4565a52b5abbfbdd162fe5a156c4c95d30dfc90b68b5f5c",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/1050.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/ErdosProblems/1050.lean",
+          "sha256": "dc2f541991de1c3f598d1c7a9bfe9be6cc3490ad84558ff62a8294dce7408e6a",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_1050.variants.transcendental",
+            "upstream_path": "FormalConjectures/ErdosProblems/1050.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1016/S0022-314X(05)80041-1",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/1050.lean",
+        "https://www.erdosproblems.com/1050"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #1050",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/1050"
+        },
+        {
+          "citation": "Paul Erd\u0151s, On the irrationality of certain series: problems and results, in New Advances in Transcendence Theory (1988), 102\u2013109",
+          "relationship": "problem_source"
+        },
+        {
+          "citation": "Peter B. Borwein, On the irrationality of \u03a3 1/(q^n+r), Journal of Number Theory 37 (1991), 253\u2013259",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1016/S0022-314X(05)80041-1"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/EulerSumOfPowers/Statement.lean",
       "source_sha256": "90126dbe8e200cdf627ab743371631a005684879c8159c5047c204dac5f3d620",
       "imported_sha256": "9571461f9a69ecadcddf98ae9f22e21e4f3ada3b48d31369c71adc36a8c257a5",
@@ -3318,6 +4662,285 @@
       "source_adequacy": "partial_scope",
       "source_status": "unknown",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/FactorialResidueAsymptotic/Statement.lean",
+      "source_sha256": "27732b1205bc42355ddf4ab137b39b557697f195bdf6793e4b8b33a872463559",
+      "imported_sha256": "cffed7956a6a799ba275bd479c3c8864ff167eb68b795121b7ad62a9d52e37f1",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c892fcbc758f2d978f0f66dbad124bd454b2d619/FormalConjectures/ErdosProblems/478.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c892fcbc758f2d978f0f66dbad124bd454b2d619",
+          "path": "FormalConjectures/ErdosProblems/478.lean",
+          "sha256": "62a117272aa522ca730f837d702bc0258c0fcbf7ead90354707010b170a972e3",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "factorialResidues: the upstream inline image term extracted as a named definition, k.factorial for Nat.factorial k; conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, explicit \u211d cast",
+        "declarations": [
+          {
+            "local_name": "factorialResidues",
+            "upstream_name": "erdos_478",
+            "upstream_path": "FormalConjectures/ErdosProblems/478.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_478",
+            "upstream_path": "FormalConjectures/ErdosProblems/478.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2608.01781v1",
+        "https://github.com/google-deepmind/formal-conjectures/blob/c892fcbc758f2d978f0f66dbad124bd454b2d619/FormalConjectures/ErdosProblems/478.lean",
+        "https://github.com/google-deepmind/formal-conjectures/pull/5229",
+        "https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf",
+        "https://www.erdosproblems.com/478"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #478",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/478"
+        },
+        {
+          "citation": "P. Erd\u0151s and R. L. Graham, Old and New Problems and Results in Combinatorial Number Theory (1980), p. 96",
+          "relationship": "problem_source",
+          "url": "https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf"
+        },
+        {
+          "citation": "Xiyu Hu, Factorial residues modulo a prime: beyond the square-root bound, arXiv:2608.01781v1",
+          "relationship": "result_reference",
+          "url": "https://arxiv.org/abs/2608.01781v1"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/FermatNumbersCompositeBeyondFour/Statement.lean",
+      "source_sha256": "2c9bd4779568b7d4423c9a6988065eee2a487b8e6f89cdb6587f3a958cb657c7",
+      "imported_sha256": "ef3a5c5fa896e99ae1f1221da58bbd3743f0c49f3825369be18fe81836f489b7",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/Wikipedia/Fermat.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "b82b08faa9006484021c12005ab41287fb2ffb69",
+          "path": "FormalConjectures/Wikipedia/Fermat.lean",
+          "sha256": "671b4f5daab627c53fd1b97873b5e3f80ba4fa50588dc65b3490a06ad385c768",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, \u2200 n, 4 < n \u2192 for \u2200 n > 4,, Nat.Prime for _root_.Prime (the cited file opens no Nat namespace): API substitution, Nat.prime_iff",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "fermat_number_are_composite",
+            "upstream_path": "FormalConjectures/Wikipedia/Fermat.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1007/978-0-387-21850-2",
+        "https://doi.org/10.1007/s00283-016-9644-3",
+        "https://en.wikipedia.org/w/index.php?title=Fermat_number&oldid=1371443934",
+        "https://en.wikipedia.org/w/index.php?title=List_of_unsolved_problems_in_mathematics&oldid=1366636767#Number_theory",
+        "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/Wikipedia/Fermat.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Michal K\u0159\u00ed\u017eek, Florian Luca, and Lawrence Somer, 17 Lectures on Fermat Numbers: From Number Theory to Geometry, CMS Books in Mathematics, Springer, 2001, printed pp.158-159. Printed p.159 open problem (3) asks \"Are the primes in (1.2) all the Fermat primes?\"; p.1 identifies (1.2) as exactly F_0=3, F_1=5, F_2=17, F_3=257, F_4=65537, hence exactly the no-prime target for n>4.",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1007/978-0-387-21850-2"
+        },
+        {
+          "citation": "Wikipedia, List of unsolved problems in mathematics, pinned revision 1366636767, Number theory AMR-093-0175: \"Is every Fermat number 2^(2^n)+1 composite for n>4?\" Live revision 1374111053 retains it.",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/w/index.php?title=List_of_unsolved_problems_in_mathematics&oldid=1366636767#Number_theory"
+        },
+        {
+          "citation": "Wikipedia, Fermat number, revision 1371443934 dated 2026-08-26: explicitly lists this as open and reports uniform compositeness only for 5\u2264n\u226432 as of December 2025; finite or sporadic checks do not resolve the universal target.",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/w/index.php?title=Fermat_number&oldid=1371443934"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/FiniteB3ExtremalAsymptotic/Statement.lean",
+      "source_sha256": "a1cca4dc8cebe4640f05efca4e33842b11405340bdf122b13f1b51bb9f17478c",
+      "imported_sha256": "f270a679c93c9388f45aaf9e566982fadf8a108237d60b4ca80da3c44f34efa0",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/ErdosProblems/241.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "b82b08faa9006484021c12005ab41287fb2ffb69",
+          "path": "FormalConjectures/ErdosProblems/241.lean",
+          "sha256": "316eff119b1c422f67ed62cea888c826d4edb498ddef44fb7ae878aae8ac1bd7",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "HasDistinctTripleSums: the upstream filter predicate at r = 3, extracted as a named definition; f: upstream f N r at r = 3 (the only instance the cited statement uses); letI binding inlined; conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, f N for f N 3",
+        "declarations": [
+          {
+            "local_name": "HasDistinctTripleSums",
+            "upstream_name": "f",
+            "upstream_path": "FormalConjectures/ErdosProblems/241.lean"
+          },
+          {
+            "local_name": "f",
+            "upstream_name": "f",
+            "upstream_path": "FormalConjectures/ErdosProblems/241.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_241",
+            "upstream_path": "FormalConjectures/ErdosProblems/241.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1007/BF02566968",
+        "https://doi.org/10.4064/aa100-4-6",
+        "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/ErdosProblems/241.lean",
+        "https://www.erdosproblems.com/241"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #241",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/241"
+        },
+        {
+          "citation": "R. C. Bose and S. Chowla, Theorems in the additive theory of numbers, Commentarii Mathematici Helvetici 37 (1962/63), 141\u2013147",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1007/BF02566968"
+        },
+        {
+          "citation": "Ben Green, The number of squares and B_h[g] sets, Acta Arithmetica 100 (2001), 365\u2013390",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.4064/aa100-4-6"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/FourExponentialsConjecture/Statement.lean",
+      "source_sha256": "6cb2373e38c6dd7e296838e55851344193ac902c630141e5ce507f4d61f935aa",
+      "imported_sha256": "f9c193eadbae0a62253697312131dc8dceb1a580d600fdab922ce30f71656899",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/Exponentials.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Wikipedia/Exponentials.lean",
+          "sha256": "f47cd03add7ffda058a27366e8971eee56f55df9e5153925083be8b4afa8879a",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "four_exponentials_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/Exponentials.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1007/978-3-031-12244-6_39",
+        "https://en.wikipedia.org/wiki/Four_exponentials_conjecture",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/Exponentials.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Michel Waldschmidt, The Four Exponentials Problem and Schanuel's Conjecture, in Mathematics Going Forward, Lecture Notes in Mathematics 2313 (2023), 579\u2013592",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1007/978-3-031-12244-6_39"
+        },
+        {
+          "citation": "Wikipedia, Four exponentials conjecture",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/Four_exponentials_conjecture"
+        }
+      ]
     },
     {
       "path": "OpenConjectures/NumberTheory/GoormaghtighConjecture/Statement.lean",
@@ -3379,6 +5002,73 @@
       ]
     },
     {
+      "path": "OpenConjectures/NumberTheory/GrimmConjecture/Statement.lean",
+      "source_sha256": "95bce67ab26d099fda02882ad2f4434456f65c42678724f96fba75b95b5f6a4a",
+      "imported_sha256": "b69ab644d6dd9d7d4af8f8ccab4d52abb1f0dc7413605e7343715873ed371520",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/eec25d1b36e86a8a60e3011822d3068719592944/FormalConjectures/Wikipedia/Grimm.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "eec25d1b36e86a8a60e3011822d3068719592944",
+          "path": "FormalConjectures/Wikipedia/Grimm.lean",
+          "sha256": "5c290b610fcdf84491546f6d500f5b0b479a854e3c0658e86c3aaecc02ad72c5",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/eec25d1b36e86a8a60e3011822d3068719592944/FormalConjecturesForMathlib/Data/Nat/Prime/Composite.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "eec25d1b36e86a8a60e3011822d3068719592944",
+          "path": "FormalConjecturesForMathlib/Data/Nat/Prime/Composite.lean",
+          "sha256": "2863dd196d1207569df4557a1f504e6bfb538a7c82b1955529b4a312f0f7106e",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, (n + i).Composite replaced by the exact body of the FC abbrev Nat.Composite (1 < n \u2227 \u00ac n.Prime), ps renamed f, explicit Fin \u2192 \u2115 cast",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "grimm_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/Grimm.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1307/mmj/1331222852",
+        "https://doi.org/10.2307/2317188",
+        "https://github.com/google-deepmind/formal-conjectures/blob/eec25d1b36e86a8a60e3011822d3068719592944/FormalConjectures/Wikipedia/Grimm.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/eec25d1b36e86a8a60e3011822d3068719592944/FormalConjecturesForMathlib/Data/Nat/Prime/Composite.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/Grimm.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "C. A. Grimm, \"A conjecture on consecutive composite numbers\", American Mathematical Monthly 76(10) (1969), 1126-1128, DOI 10.2307/2317188.",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.2307/2317188"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/GrimmConjectureWeak/Statement.lean",
       "source_sha256": "73a4cb9ad60719ed4216b0b12f9101a7325fa015e250d756eee4e4871f385389",
       "imported_sha256": "6a621fba41edc1d85a2cf0657273b29a274a0d849499bb2d906b21d7b92cf83f",
@@ -3416,6 +5106,728 @@
       "source_adequacy": "needs_review",
       "source_status": "open",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/InfinitelyManyFactorialPrimes/Statement.lean",
+      "source_sha256": "01cb8c40b43ef7e0c22f8607670560b011b4496a1d8455991c7feadb637e2751",
+      "imported_sha256": "4983cb46c3451e9ae49c5e02d401285090f23ae651f53c9fb57d65a54388c4f1",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/FactorialPrime.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Wikipedia/FactorialPrime.lean",
+          "sha256": "72a06ab490fd7dcb47c1cfddd83397e07995b32f4fc7c1149fb46f38e2c284de",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "IsFactorialPrime",
+            "upstream_name": "IsFactorialPrime",
+            "upstream_path": "FormalConjectures/Wikipedia/FactorialPrime.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "infinitely_many_factorial_primes",
+            "upstream_path": "FormalConjectures/Wikipedia/FactorialPrime.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://en.wikipedia.org/wiki/Factorial_prime",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/FactorialPrime.lean",
+        "https://oeis.org/A088054"
+      ],
+      "source_references": [
+        {
+          "citation": "Wikipedia, Factorial prime",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/Factorial_prime"
+        },
+        {
+          "citation": "OEIS A088054, Factorial primes",
+          "relationship": "result_reference",
+          "url": "https://oeis.org/A088054"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/InfinitelyManyPerfectNumbers/Statement.lean",
+      "source_sha256": "385c75b339f52bdc76bd6b682a0273879fc33e88c8b82bdbcbdfedf10d91ee82",
+      "imported_sha256": "473f6b8dc499789be67a4876e6bbf35c6089c704633205eb42c866f09c6d7bd9",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/0a8b856c01b3911c52174ea4d0944097bd398bf7/FormalConjectures/Wikipedia/PerfectNumbers.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "0a8b856c01b3911c52174ea4d0944097bd398bf7",
+          "path": "FormalConjectures/Wikipedia/PerfectNumbers.lean",
+          "sha256": "7cd526eb92f5f3f9aced0e68512903ea2bb91196392d81c64accc36a18df2fa2",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "infinitely_many_perfect",
+            "upstream_path": "FormalConjectures/Wikipedia/PerfectNumbers.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://cs.uwaterloo.ca/journals/JIS/VOL27/Ross/ross3.pdf",
+        "https://en.wikipedia.org/w/index.php?title=Perfect_number&oldid=1373568535",
+        "https://github.com/google-deepmind/formal-conjectures/blob/0a8b856c01b3911c52174ea4d0944097bd398bf7/FormalConjectures/Wikipedia/PerfectNumbers.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Tyler Ross, A Perfect Number Generalization and Some Euclid-Euler Type Results, Journal of Integer Sequences 27 (2024), Article 24.7.5",
+          "relationship": "problem_source",
+          "url": "https://cs.uwaterloo.ca/journals/JIS/VOL27/Ross/ross3.pdf"
+        },
+        {
+          "citation": "Wikipedia, Perfect number",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/w/index.php?title=Perfect_number&oldid=1373568535"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/InfinitelyManyPrimitiveWeirdNumbers/Statement.lean",
+      "source_sha256": "9c75e8161676c7c86ed29c219646804096a1e727fa6bde32fadc3127af463eb9",
+      "imported_sha256": "2259a307f4d24db721e652ee3f215140fe591a718cda282ed6640970f2523876",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/470.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/ErdosProblems/470.lean",
+          "sha256": "028574fd20001b5003e65d0d40016c37f1bd0f032ebb8058c48d6613f8067643",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "IsPrimitiveWeird: renamed, result type Prop written out; conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, Set.Infinite {n | IsPrimitiveWeird n} for Set.Infinite PrimitiveWeird (the pinned Mathlib does not accept a bare predicate as a Set, so the predicate is wrapped in set-builder notation)",
+        "declarations": [
+          {
+            "local_name": "IsPrimitiveWeird",
+            "upstream_name": "PrimitiveWeird",
+            "upstream_path": "FormalConjectures/ErdosProblems/470.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_470.parts.ii",
+            "upstream_path": "FormalConjectures/ErdosProblems/470.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1016/j.jnt.2014.07.024",
+        "https://doi.org/10.1016/j.jnt.2019.02.027",
+        "https://en.wikipedia.org/wiki/Weird_number",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/470.lean",
+        "https://www.erdosproblems.com/470"
+      ],
+      "source_references": [
+        {
+          "citation": "Erd\u0151s Problem 470(ii)",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/470"
+        },
+        {
+          "citation": "Wikipedia, Weird number",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/Weird_number"
+        },
+        {
+          "citation": "Giuseppe Melfi, On the conditional infiniteness of primitive weird numbers, Journal of Number Theory 147 (2015), 508\u2013514",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1016/j.jnt.2014.07.024"
+        },
+        {
+          "citation": "Gianluca Amato, Maximilian F. Hasler, Giuseppe Melfi, and Maurizio Parton, Primitive abundant and weird numbers with many prime factors, Journal of Number Theory 201 (2019), 436\u2013459",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1016/j.jnt.2019.02.027"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/KummerVandiverConjecture/Statement.lean",
+      "source_sha256": "50944baa05a39a3d4b816f566fd74df48758a18a316b3a79b85124d74ecf15d9",
+      "imported_sha256": "759c3606af9e72fa23bddbdcea21551f92748cf59f1055899281f4020fdd3b51",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/KummerVandiver.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Wikipedia/KummerVandiver.lean",
+          "sha256": "7361190d7863c792888c1565de9f3349fed9224d128c4a8b4ea6aada7090533f",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "kummer_vandiver",
+            "upstream_path": "FormalConjectures/Wikipedia/KummerVandiver.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/pdf/2001.09702",
+        "https://arxiv.org/pdf/2309.15692",
+        "https://doi.org/10.1090/mcom/3211",
+        "https://en.wikipedia.org/wiki/Kummer%E2%80%93Vandiver_conjecture",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/KummerVandiver.lean",
+        "https://www.maths.nottingham.ac.uk/plp/pmzcw/download/open.pdf",
+        "https://www.ms.u-tokyo.ac.jp/~kelly/Course2025KTheory/KTheoryLecture5.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "Wikipedia, Kummer\u2013Vandiver conjecture",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/Kummer%E2%80%93Vandiver_conjecture"
+        },
+        {
+          "citation": "William Hart, David Harvey, Wilson Ong, Irregular primes to two billion, Mathematics of Computation 86 (2017), 3031\u20133049",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1090/mcom/3211"
+        },
+        {
+          "citation": "Literature evidence 1: Chris Wuthrich, Open problems in number theory",
+          "relationship": "problem_source",
+          "url": "https://www.maths.nottingham.ac.uk/plp/pmzcw/download/open.pdf"
+        },
+        {
+          "citation": "Literature evidence 2: Shane Kelly, Algebraic K-theory lecture 5: Recent advances; open problems",
+          "relationship": "problem_source",
+          "url": "https://www.ms.u-tokyo.ac.jp/~kelly/Course2025KTheory/KTheoryLecture5.pdf"
+        },
+        {
+          "citation": "Literature evidence 3: Joaqu\u00edn Rodrigues Jacinto and Chris Williams, An introduction to p-adic L-functions",
+          "relationship": "problem_source",
+          "url": "https://arxiv.org/pdf/2309.15692"
+        },
+        {
+          "citation": "Literature evidence 4: Alexander Stolin, Vandiver's Conjecture via K-theory",
+          "relationship": "problem_source",
+          "url": "https://arxiv.org/pdf/2001.09702"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/Kurepa/Statement.lean",
+      "source_sha256": "a0b78386f05a6af6eae61288091d52daa30fce39aab07bfc39d9265cb1807f02",
+      "imported_sha256": "089e824b831f5bce4d5f0bd1e22f4de5662afa337130f05c9bcfed3fefe84dd2",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Kurepa.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Paper/Kurepa.lean",
+          "sha256": "7a23f868f4a7ac2bfb5f5c50bdd0ae65cd595be7de751e4c538aee20c4983242",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "unknown",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "leftFactorial: renamed, Nat.factorial m for the m ! notation, result type \u2115 written out; kurepaConjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, leftFactorial n for the local !n notation; kurepaPrime: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, leftFactorial p for the local !p notation",
+        "declarations": [
+          {
+            "local_name": "leftFactorial",
+            "upstream_name": "left_factorial",
+            "upstream_path": "FormalConjectures/Paper/Kurepa.lean"
+          },
+          {
+            "local_name": "kurepaConjecture",
+            "upstream_name": "kurepa_conjecture",
+            "upstream_path": "FormalConjectures/Paper/Kurepa.lean"
+          },
+          {
+            "local_name": "kurepaPrime",
+            "upstream_name": "kurepa_conjecture.variants.prime",
+            "upstream_path": "FormalConjectures/Paper/Kurepa.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1007/978-0-387-26677-0",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Paper/Kurepa.lean",
+        "https://oeis.org/A003422"
+      ],
+      "source_references": [
+        {
+          "citation": "OEIS A003422, left factorials and Kurepa's conjecture",
+          "relationship": "problem_source",
+          "url": "https://oeis.org/A003422"
+        },
+        {
+          "citation": "Richard K. Guy, Unsolved Problems in Number Theory, problem B44",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1007/978-0-387-26677-0"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/LittlewoodConjecture/Statement.lean",
+      "source_sha256": "0023ec417b818861c424c327b2539cb4b32746f87832619918f55ab72e3db46b",
+      "imported_sha256": "34191ef0a0b35cdfa78eb5d21e79b7728c17519e32f22b868efb4859fddf2569",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/495.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/495.lean",
+          "sha256": "08bf0490d672afdfa78210e2d9f10af61ba72cdef5f2c430425ddbb241bc56cd",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjecturesForMathlib/Data/Real/NearestInt.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjecturesForMathlib/Data/Real/NearestInt.lean",
+          "sha256": "38185361085540ca27d26d49004a6a787169ed3be05a31bf0df2aacaf454cea9",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "distToNearestInt",
+            "upstream_name": "distToNearestInt",
+            "upstream_path": "FormalConjecturesForMathlib/Data/Real/NearestInt.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_495",
+            "upstream_path": "FormalConjectures/ErdosProblems/495.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.4007/annals.2006.164.513",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/495.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjecturesForMathlib/Data/Real/NearestInt.lean",
+        "https://github.com/google-deepmind/formal-conjectures/pull/1499",
+        "https://www.erdosproblems.com/495"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #495",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/495"
+        },
+        {
+          "citation": "Manfred Einsiedler, Anatole Katok, and Elon Lindenstrauss, Invariant measures and the set of exceptions to Littlewood's conjecture, Annals of Mathematics 164 (2006), 513\u2013560",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.4007/annals.2006.164.513"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/LogPiIrrationality/Statement.lean",
+      "source_sha256": "e6ffc97f625f9ec8fc83ca7e751d6dfab13e86c37fcaed2962099cdfd1e34020",
+      "imported_sha256": "7922eb8168314245c254eba01310bde1414d396fae9cd5da1f0f7b5ae651b374",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Wikipedia/Irrational.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Wikipedia/Irrational.lean",
+          "sha256": "fce98fcfbac5ce369f72547dfc188498fe393d2b8fddb514a6945a1fd3a33073",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "unknown",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "irrational_ln_pi",
+            "upstream_path": "FormalConjectures/Wikipedia/Irrational.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1007/978-88-7642-515-8_8",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Wikipedia/Irrational.lean",
+        "https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/OpenPbsNT.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "Michel Waldschmidt, Some of the most famous open problems in number theory (2023), p. 99",
+          "relationship": "problem_source",
+          "url": "https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/OpenPbsNT.pdf"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/MahlerThreeHalvesConjecture/Statement.lean",
+      "source_sha256": "30eab065d8d089d3953511018fbb05ba69bcdb2fd745be89ab4f59faf8676782",
+      "imported_sha256": "777f0f25dfacbc18f15f11103f4952692b2cca09bd120f051ed09800b1126771",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/Mahler32.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjectures/Wikipedia/Mahler32.lean",
+          "sha256": "efd37852d78f8d1bc39abe6819c3608638cba42e14fc306e94229e54161e2a3c",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjecturesForMathlib/NumberTheory/DiophantineApproximation/ZNumber.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjecturesForMathlib/NumberTheory/DiophantineApproximation/ZNumber.lean",
+          "sha256": "520f8c8a942f58b9c6c40316a25569e2526e44eeb96166b6acdbea59b0b48d69",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "IsZNumber: 0 < n for 1 \u2264 n on \u2115 (definitionally equal); conjecture: \u00ac \u2203 \u03be, IsZNumber \u03be for the curried theorem (x) (hx : IsZNumber x) : False (not_exists); same polarity",
+        "declarations": [
+          {
+            "local_name": "IsZNumber",
+            "upstream_name": "IsZNumber",
+            "upstream_path": "FormalConjecturesForMathlib/NumberTheory/DiophantineApproximation/ZNumber.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "mahler_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/Mahler32.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1017/S1446788700005371",
+        "https://doi.org/10.4064/AA-70-2-125-147",
+        "https://en.wikipedia.org/wiki/Mahler%27s_3/2_problem",
+        "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/Wikipedia/Mahler32.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjecturesForMathlib/NumberTheory/DiophantineApproximation/ZNumber.lean",
+        "https://huggingface.co/datasets/ulamai/UnsolvedMath/blob/372682f27c1b0d3d39e75fa63ad7932c7a2e1bde/problems.json"
+      ],
+      "source_references": [
+        {
+          "citation": "Kurt Mahler, An Unsolved Problem on the Powers of 3/2, Journal of the Australian Mathematical Society 8 (1968), no. 2, 313\u2013321",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1017/S1446788700005371"
+        },
+        {
+          "citation": "Mahler's 3/2 problem, Wikipedia",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/Mahler%27s_3/2_problem"
+        },
+        {
+          "citation": "Leopold Flatto, Jeffrey C. Lagarias, and Andrew D. Pollington, On the Range of Fractional Parts {\u03be(p/q)^n}, Acta Arithmetica 70 (1995), no. 2, 125\u2013147",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.4064/AA-70-2-125-147"
+        },
+        {
+          "citation": "UnsolvedMath problem NT-037, numeric record 1244, pinned Hugging Face revision 372682f27c1b0d3d39e75fa63ad7932c7a2e1bde",
+          "relationship": "problem_source",
+          "url": "https://huggingface.co/datasets/ulamai/UnsolvedMath/blob/372682f27c1b0d3d39e75fa63ad7932c7a2e1bde/problems.json"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/MersenneDivisorSumDoublingRatio/Statement.lean",
+      "source_sha256": "b2731721912dadc7380a904db010bd646d3569e4d2a283647908291884d121bf",
+      "imported_sha256": "64d6bbe54a58331201d767e1c1533008db28d3f676809308ea740fb19ffec0b6",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/71d1b446c02a001c3055e59bbe7fd968ac6c97dc/FormalConjectures/ErdosProblems/893.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "71d1b446c02a001c3055e59bbe7fd968ac6c97dc",
+          "path": "FormalConjectures/ErdosProblems/893.lean",
+          "sha256": "2a4aff097c6f44f2c0cf4137ce93f62c4df75c5b4201be85c65913b10776d4de",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "mersenneDivisorSum: renamed, (2^k - 1).divisors.card for \u03c3 0 (2^k - 1): API substitution, ArithmeticFunction.sigma_zero_apply; conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, Filter. qualifiers, renamed helper",
+        "declarations": [
+          {
+            "local_name": "mersenneDivisorSum",
+            "upstream_name": "f",
+            "upstream_path": "FormalConjectures/ErdosProblems/893.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_893",
+            "upstream_path": "FormalConjectures/ErdosProblems/893.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2506.04883v4",
+        "https://doi.org/10.1515/9783110809794.169",
+        "https://github.com/google-deepmind/formal-conjectures/blob/71d1b446c02a001c3055e59bbe7fd968ac6c97dc/FormalConjectures/ErdosProblems/893.lean",
+        "https://www.erdosproblems.com/893"
+      ],
+      "source_references": [
+        {
+          "citation": "P. Erd\u0151s, Some of my new and almost new problems and results in combinatorial number theory, in Number Theory (Eger, 1996) (1998), pages 169--180",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1515/9783110809794.169"
+        },
+        {
+          "citation": "Vjekoslav Kova\u010d and Florian Luca, On the number of divisors of Mersenne numbers, arXiv:2506.04883v4 (updated 3 February 2026)",
+          "relationship": "problem_source",
+          "url": "https://arxiv.org/abs/2506.04883v4"
+        },
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #893",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/893"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OddWeirdNumberExistence/Statement.lean",
+      "source_sha256": "4041eb4941643c67f021b18e424a3afcf249aa14374f98aa9e668840db9218ff",
+      "imported_sha256": "7527298974fef0f3d02001227db71c73b4df2e77d9d51fb13805a0269ec64611",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/ErdosProblems/470.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "b82b08faa9006484021c12005ab41287fb2ffb69",
+          "path": "FormalConjectures/ErdosProblems/470.lean",
+          "sha256": "028574fd20001b5003e65d0d40016c37f1bd0f032ebb8058c48d6613f8067643",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_470.parts.i",
+            "upstream_path": "FormalConjectures/ErdosProblems/470.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2207.12906v1",
+        "https://doi.org/10.1007/978-0-387-26677-0",
+        "https://doi.org/10.1090/S0025-5718-1974-0347726-9",
+        "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/ErdosProblems/470.lean",
+        "https://www.erdosproblems.com/470"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #470",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/470"
+        },
+        {
+          "citation": "S. J. Benkoski and P. Erd\u0151s, On weird and pseudoperfect numbers, Mathematics of Computation 28 (1974), no. 126, 617\u2013623",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1090/S0025-5718-1974-0347726-9"
+        },
+        {
+          "citation": "Wenjie Fang, Searching on the boundary of abundance for odd weird numbers, arXiv:2207.12906v1",
+          "relationship": "result_reference",
+          "url": "https://arxiv.org/abs/2207.12906v1"
+        }
+      ]
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA000040/Statement.lean",
@@ -4997,6 +7409,61 @@
       }
     },
     {
+      "path": "OpenConjectures/NumberTheory/OeisA114137EveryOddGap/Statement.lean",
+      "source_sha256": "d04b861987c84c875567f4c90962bd026023b0a01d1501848b4398db500acbcf",
+      "imported_sha256": "fed55d7440ac6ad61ca136236985369677b2f1a5aae4c2ed444a6ceee5737b66",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/114137.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/114137.lean",
+          "sha256": "fbfe20cb6a49aca796d89cd64b3e05e8130de8e4f47f7fbf8bbd283ae6795210",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "conjecture2",
+            "upstream_path": "FormalConjectures/OEIS/114137.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/114137.lean",
+        "https://oeis.org/A114137"
+      ],
+      "source_references": [
+        {
+          "citation": "OEIS, sequence A114137",
+          "relationship": "problem_source",
+          "url": "https://oeis.org/A114137"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/OeisA114216/Statement.lean",
       "source_sha256": "c29aff2be991a41d395d2aca14709a99112fbd7d9d3f2ca7a9c02f8351b258dc",
       "imported_sha256": "d7c43bfff8972a1e498f5fd8e218ddfc1e49df5ac4d371d5087449df44d4e890",
@@ -5222,6 +7689,61 @@
         "transformation": "omit_non_license_prose",
         "retained_original_comment_blocks": 0
       }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/OeisA11545GalperinInterval/Statement.lean",
+      "source_sha256": "d028ccfaad1eda636f51487ef454291d2cc5d750920eeee4882df08811f0012d",
+      "imported_sha256": "3ccc5e7462df94bfc59f11183b2bac7f860d8a64a4bd59cf359a1d6071e74cf1",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/11545.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/OEIS/11545.lean",
+          "sha256": "318e525299c2a64ce556128009826ef4ce019e204498055696c9f84c615aa34b",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "conjecture2",
+            "upstream_path": "FormalConjectures/OEIS/11545.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/OEIS/11545.lean",
+        "https://oeis.org/A011545"
+      ],
+      "source_references": [
+        {
+          "citation": "OEIS, sequence A011545",
+          "relationship": "problem_source",
+          "url": "https://oeis.org/A011545"
+        }
+      ]
     },
     {
       "path": "OpenConjectures/NumberTheory/OeisA117531/Statement.lean",
@@ -21597,6 +24119,425 @@
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
     },
     {
+      "path": "OpenConjectures/NumberTheory/PrimeGapMeanSquareBound/Statement.lean",
+      "source_sha256": "a4aab9b9e4deccc7f3530944bd530fa32f2e6cbe36acb78cf2ba3918022b6d1c",
+      "imported_sha256": "d2306ebdd743c894c3902fe4b36bc31494235842462783d4edfda2065631e3b3",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/990d209a1ffbe75e59e11267242675931f524824/FormalConjectures/ErdosProblems/233.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "990d209a1ffbe75e59e11267242675931f524824",
+          "path": "FormalConjectures/ErdosProblems/233.lean",
+          "sha256": "cf111ae0c6ccd55aa9dbb3e91010ea470297759b7b05b38766135e59cdef6533",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper, sum taken in \u2115 then cast to \u211d instead of summed in \u211d (Nat.cast_sum, Nat.cast_pow), Real.log for log under open Real, primeGap from the MathlibExt provider, whose definition is identical to the FC helper primeGap",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_233",
+            "upstream_path": "FormalConjectures/ErdosProblems/233.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2212.10867",
+        "https://doi.org/10.1007/978-0-387-26677-0",
+        "https://doi.org/10.1215/S0012-7094-40-00635-4",
+        "https://github.com/google-deepmind/formal-conjectures/blob/990d209a1ffbe75e59e11267242675931f524824/FormalConjectures/ErdosProblems/233.lean",
+        "https://www.erdosproblems.com/233"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #233",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/233"
+        },
+        {
+          "citation": "P. Erd\u0151s, The difference of consecutive primes, Duke Mathematical Journal 6 (1940), 438\u2013441",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1215/S0012-7094-40-00635-4"
+        },
+        {
+          "citation": "Richard K. Guy, Unsolved Problems in Number Theory, 3rd edition, Problem A8",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1007/978-0-387-26677-0"
+        },
+        {
+          "citation": "Julia Stadlmann, On the mean square gap between primes, arXiv:2212.10867",
+          "relationship": "result_reference",
+          "url": "https://arxiv.org/abs/2212.10867"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/PrimeLcmInequality/Statement.lean",
+      "source_sha256": "1956eae59151682707c3e4dc0bbe2272d042bff65ed29ed2459a6df9489cf031",
+      "imported_sha256": "5fc3af9561965a150a57c07998b62bee5378b0399bf20ce1ec601f2c0a8f985b",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/ErdosProblems/458.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "8323e878b83fcd7f4a448256069352a265460d75",
+          "path": "FormalConjectures/ErdosProblems/458.lean",
+          "sha256": "b4b8f09215f00462601e6c6d9f812b1489dda50c8a278e10c812caa814f4741d",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, Mathlib Nat.lcmUpto (body (Icc 1 n).lcm id) for the upstream file-local lcm_upto (same body), Nat.Prime for _root_.Prime inside Nat.nth (Nat.prime_iff)",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_458",
+            "upstream_path": "FormalConjectures/ErdosProblems/458.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/8323e878b83fcd7f4a448256069352a265460d75/FormalConjectures/ErdosProblems/458.lean",
+        "https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf",
+        "https://www.erdosproblems.com/458"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #458",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/458"
+        },
+        {
+          "citation": "Paul Erd\u0151s and Ronald L. Graham, Old and New Problems and Results in Combinatorial Number Theory (1980)",
+          "relationship": "problem_source",
+          "url": "https://mathweb.ucsd.edu/~ronspubs/80_11_number_theory.pdf"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/PrimeTripletInfinitude/Statement.lean",
+      "source_sha256": "87653b141569b9005cb91b0c83557df9cf86d0cb67dbb8b1a3bbf39d9f560efd",
+      "imported_sha256": "56620c8d34363935eb7f773298fc6c75453c931bc2befef8f659ba80fc506b77",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/990d209a1ffbe75e59e11267242675931f524824/FormalConjectures/Wikipedia/PrimeTriplets.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "990d209a1ffbe75e59e11267242675931f524824",
+          "path": "FormalConjectures/Wikipedia/PrimeTriplets.lean",
+          "sha256": "ff950055ec4f0867be08f9779c2e772d5c7eba565287eeced09037da15aa75e3",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, Nat.Prime for _root_.Prime (Nat.prime_iff), Set.Infinite S for S.Infinite",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "prime_triplets",
+            "upstream_path": "FormalConjectures/Wikipedia/PrimeTriplets.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://en.wikipedia.org/wiki/Prime_triplet",
+        "https://github.com/google-deepmind/formal-conjectures/blob/990d209a1ffbe75e59e11267242675931f524824/FormalConjectures/Wikipedia/PrimeTriplets.lean",
+        "https://mathworld.wolfram.com/PrimeTriplet.html",
+        "https://t5k.org/glossary/page.php?sort=PrimeConstellation"
+      ],
+      "source_references": [
+        {
+          "citation": "Wikipedia, Prime triplet",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/Prime_triplet"
+        },
+        {
+          "citation": "Literature evidence 1: Prime Triplet",
+          "relationship": "problem_source",
+          "url": "https://mathworld.wolfram.com/PrimeTriplet.html"
+        },
+        {
+          "citation": "Literature evidence 2: The Prime Glossary: prime constellation",
+          "relationship": "problem_source",
+          "url": "https://t5k.org/glossary/page.php?sort=PrimeConstellation"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/PrimeTwoThreePowerForms/Statement.lean",
+      "source_sha256": "4ce0f313bbd0a2d54a6789faea413baaa445fe897abae76b121c48c12f8d496b",
+      "imported_sha256": "21fa87352710d840c4f8093757ebc8c6c797fdf4fcd4963d42af815754fef4b8",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1065.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/1065.lean",
+          "sha256": "9a841f08f79cae5bb421ff4e1ff010e941d517f26779c6d71cd74e8110882aa2",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "unknown",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "twoPowerConjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, p.Prime pulled out of the existential and \u2203 q k reordered (logic-only); twoThreePowerConjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, p.Prime pulled out of the existential and \u2203 q k l reordered (logic-only)",
+        "declarations": [
+          {
+            "local_name": "twoPowerConjecture",
+            "upstream_name": "erdos_1065.parts.i",
+            "upstream_path": "FormalConjectures/ErdosProblems/1065.lean"
+          },
+          {
+            "local_name": "twoThreePowerConjecture",
+            "upstream_name": "erdos_1065.parts.ii",
+            "upstream_path": "FormalConjectures/ErdosProblems/1065.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/1065.lean",
+        "https://huggingface.co/datasets/ulamai/UnsolvedMath/blob/b9437975f3c873f635a13c48f8b022f5ba80898a/problems.json",
+        "https://www.erdosproblems.com/1065"
+      ],
+      "source_references": [
+        {
+          "citation": "UnsolvedMath problems.json record EP-1065",
+          "relationship": "problem_source",
+          "url": "https://huggingface.co/datasets/ulamai/UnsolvedMath/blob/b9437975f3c873f635a13c48f8b022f5ba80898a/problems.json"
+        },
+        {
+          "citation": "Erd\u0151s Problems, Problem 1065",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/1065"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/RealQuadraticClassNumberOne/Statement.lean",
+      "source_sha256": "295c20eb4b30ced0387aee5711cb87385b7138afda8c08ca34d40e6d921fbc4d",
+      "imported_sha256": "300c50d9df7db48d1cc417b33c7aad2e8fa408b1ee691b603ba22e5be47d87da",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/ClassNumberProblem.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Wikipedia/ClassNumberProblem.lean",
+          "sha256": "2c21d06b5f9feeb7cdd4a5c3be78cd3e11c6bc576c9cac1d122bc4c16bc0a598",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "HasClassNumberOne: renamed, haveI := Fact.mk h for have := Fact.mk h\u2082 (beta-equivalent elaboration); conjecture: Prop wrapper, 1 < d for d > 1",
+        "declarations": [
+          {
+            "local_name": "HasClassNumberOne",
+            "upstream_name": "IsClassNumberOne",
+            "upstream_path": "FormalConjectures/Wikipedia/ClassNumberProblem.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "class_number_problem",
+            "upstream_path": "FormalConjectures/Wikipedia/ClassNumberProblem.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://en.wikipedia.org/wiki/Class_number_problem#Real_quadratic_fields",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/ClassNumberProblem.lean",
+        "https://www.claymath.org/wp-content/uploads/2022/03/cmip07c.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "Carl Friedrich Gauss, Disquisitiones Arithmeticae (1801), Section V, Article 304",
+          "relationship": "problem_source"
+        },
+        {
+          "citation": "Harold M. Stark, The Gauss class-number problems, in Analytic Number Theory: A Tribute to Gauss and Dirichlet, Clay Mathematics Proceedings 7 (2007)",
+          "relationship": "problem_source",
+          "url": "https://www.claymath.org/wp-content/uploads/2022/03/cmip07c.pdf"
+        },
+        {
+          "citation": "Gauss class number problem, maintained status reference",
+          "relationship": "result_reference",
+          "url": "https://en.wikipedia.org/wiki/Class_number_problem#Real_quadratic_fields"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/RiemannZetaValues/Statement.lean",
+      "source_sha256": "726db5a4c1a37186765488fd9f463472250e9af5a3952ec36a8e44e1f4b5519d",
+      "imported_sha256": "ee1b6845e8b92a729f910bc3e152fadb987a4f2668f3346e93a51057de21a9ec",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Wikipedia/RiemannZetaValues.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/Wikipedia/RiemannZetaValues.lean",
+          "sha256": "39899bc45a1e782a521c16030cf163dba44129fe1dacf20ad20ac0d90d305322",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "partially_solved",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "irrational_seven",
+            "upstream_name": "irrational_seven",
+            "upstream_path": "FormalConjectures/Wikipedia/RiemannZetaValues.lean"
+          },
+          {
+            "local_name": "irrational_nine",
+            "upstream_name": "irrational_nine",
+            "upstream_path": "FormalConjectures/Wikipedia/RiemannZetaValues.lean"
+          },
+          {
+            "local_name": "irrational_eleven",
+            "upstream_name": "irrational_eleven",
+            "upstream_path": "FormalConjectures/Wikipedia/RiemannZetaValues.lean"
+          },
+          {
+            "local_name": "irrational_odd",
+            "upstream_name": "irrational_odd",
+            "upstream_path": "FormalConjectures/Wikipedia/RiemannZetaValues.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://en.wikipedia.org/wiki/Particular_values_of_the_Riemann_zeta_function",
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/Wikipedia/RiemannZetaValues.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Particular values of the Riemann zeta function, Wikipedia",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/Particular_values_of_the_Riemann_zeta_function"
+        },
+        {
+          "citation": "R. Apery, Irrationalite de zeta(2) et zeta(3), Asterisque 61 (1979), 11-13",
+          "relationship": "result_reference"
+        },
+        {
+          "citation": "T. Rivoal, La fonction zeta de Riemann prend une infinite de valeurs irrationnelles aux entiers impairs, C. R. Acad. Sci. Paris Ser. I 331 (2000), 267-270",
+          "relationship": "result_reference"
+        },
+        {
+          "citation": "W. Zudilin, One of the numbers zeta(5), zeta(7), zeta(9), zeta(11) is irrational, Russ. Math. Surv. 56 (2001), 774-776",
+          "relationship": "result_reference"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/ScholzBrauerConjecture/Statement.lean",
       "source_sha256": "9d53ca452d65b2d8678259546d3f97912ae0d5f7ff04fe9e00c74ebed4943b4b",
       "imported_sha256": "d0372f249c425d1344498be0522614ea8a9d197cbdde0591e18fa296aeb64799",
@@ -21683,6 +24624,363 @@
       ]
     },
     {
+      "path": "OpenConjectures/NumberTheory/SelfridgeFermatFactorCounts/Statement.lean",
+      "source_sha256": "48656bd15733569533c046a7ffccc0e9cae132a2572a98146593661c731ada36",
+      "imported_sha256": "8112840e44e82590617547e9d5bfa0d3e875eb2db7d391974b913d5a729522cf",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/Selfridge.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Wikipedia/Selfridge.lean",
+          "sha256": "6e93b304a280118316caf16a2969b6a4faeb7e16ef07c43ea70481e1bb1ffdd2",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "distinctPrimeFactorCount",
+            "upstream_name": "fermatFactors",
+            "upstream_path": "FormalConjectures/Wikipedia/Selfridge.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "selfridge_seq_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/Selfridge.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1007/0-387-28979-8",
+        "https://en.wikipedia.org/wiki/John_Selfridge#Conjecture_about_Fermat_numbers",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/Selfridge.lean",
+        "https://oeis.org/A046052"
+      ],
+      "source_references": [
+        {
+          "citation": "Richard Crandall and Carl Pomerance, Prime Numbers: A Computational Perspective, second edition, Springer, 2005, index entry \u2018Selfridge's Conjecture\u2019",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1007/0-387-28979-8"
+        },
+        {
+          "citation": "Wikipedia, John Selfridge: Conjecture about Fermat numbers",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/John_Selfridge#Conjecture_about_Fermat_numbers"
+        },
+        {
+          "citation": "OEIS A046052, number of distinct prime factors of the n-th Fermat number",
+          "relationship": "result_reference",
+          "url": "https://oeis.org/A046052"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/SelfridgeSmallestSierpinski/Statement.lean",
+      "source_sha256": "ed8028891a6b693ebddf3da7d489131015fd40b61666a6cb3a0451f08381bb14",
+      "imported_sha256": "781c9f72e70480bb07d55d4ef9b2245528ed92b1dcbd8205d4789522a70a446e",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/SierpinskiNumber.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Wikipedia/SierpinskiNumber.lean",
+          "sha256": "ea7315c148edfc6d5236660a513a47639b39d2ecd99d0e66233e86d6d19b802e",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjecturesForMathlib/NumberTheory/SierpinskiNumber.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjecturesForMathlib/NumberTheory/SierpinskiNumber.lean",
+          "sha256": "3c5fab88f882907e267d568a2e7446eab3b8402c3b3b101ea2ea7d6bf4e7eda8",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        },
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjecturesForMathlib/Data/Nat/Prime/Composite.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjecturesForMathlib/Data/Nat/Prime/Composite.lean",
+          "sha256": "2863dd196d1207569df4557a1f504e6bfb538a7c82b1955529b4a312f0f7106e",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "IsSierpinskiNumber: FC helper Nat.IsSierpinskiNumber with the abbrev Nat.Composite replaced by its exact body; conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, IsSierpinskiNumber k for k.IsSierpinskiNumber",
+        "declarations": [
+          {
+            "local_name": "IsSierpinskiNumber",
+            "upstream_name": "IsSierpinskiNumber",
+            "upstream_path": "FormalConjecturesForMathlib/NumberTheory/SierpinskiNumber.lean"
+          },
+          {
+            "local_name": "conjecture",
+            "upstream_name": "selfridge_conjecture",
+            "upstream_path": "FormalConjectures/Wikipedia/SierpinskiNumber.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://doi.org/10.1016/0022-314X(79)90043-X",
+        "https://en.wikipedia.org/wiki/Sierpi%C5%84ski_number#Smallest_Sierpi%C5%84ski_number",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/SierpinskiNumber.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjecturesForMathlib/Data/Nat/Prime/Composite.lean",
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjecturesForMathlib/NumberTheory/SierpinskiNumber.lean",
+        "https://www.primegrid.com/forum_thread.php?id=1647"
+      ],
+      "source_references": [
+        {
+          "citation": "Paul Erd\u0151s and Andrew M. Odlyzko, On the density of odd integers of the form (p\u22121)2^(\u2212n) and related questions, Journal of Number Theory 11 (1979), 257\u2013263",
+          "relationship": "problem_source",
+          "url": "https://doi.org/10.1016/0022-314X(79)90043-X"
+        },
+        {
+          "citation": "Richard K. Guy, Unsolved Problems in Number Theory, third edition, Springer, 2004, problems B21 and F13",
+          "relationship": "problem_source"
+        },
+        {
+          "citation": "Sierpi\u0144ski number, maintained status reference",
+          "relationship": "result_reference",
+          "url": "https://en.wikipedia.org/wiki/Sierpi%C5%84ski_number#Smallest_Sierpi%C5%84ski_number"
+        },
+        {
+          "citation": "Literature evidence 2: Seventeen or Bust and the Sierpinski Problem \u2014 PrimeGrid administrator overview",
+          "relationship": "problem_source",
+          "url": "https://www.primegrid.com/forum_thread.php?id=1647"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/SexyPrimeConjecture/Statement.lean",
+      "source_sha256": "65aa28772a2601b6695870ae2c53f5c10cbd8fd3f1e419e8379c58438d0ab37c",
+      "imported_sha256": "159433906e4f53e8b90e90a57de614088698eeaad07354c67da5d4f627eda166",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/76d9568f51a74eb227000469d90036ecdcc99132/FormalConjectures/Wikipedia/Dickson.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "76d9568f51a74eb227000469d90036ecdcc99132",
+          "path": "FormalConjectures/Wikipedia/Dickson.lean",
+          "sha256": "95fbe96fd6c4236fa417d2a9449c48eec714ee35ff2053074d975191a74b307d",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper, Set.Infinite S for the Infinite type class on the subtype (Set.infinite_coe_iff), Nat.Prime for _root_.Prime (Nat.prime_iff)",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "infinite_sexy_primes",
+            "upstream_path": "FormalConjectures/Wikipedia/Dickson.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/pdf/1407.4897",
+        "https://en.wikipedia.org/w/index.php?title=Sexy_primes&oldid=1374313934",
+        "https://en.wikipedia.org/wiki/Sexy_primes",
+        "https://github.com/google-deepmind/formal-conjectures/blob/76d9568f51a74eb227000469d90036ecdcc99132/FormalConjectures/Wikipedia/Dickson.lean"
+      ],
+      "source_references": [
+        {
+          "citation": "Wikipedia, Sexy primes, revision 1374313934 (2026-09-11)",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/w/index.php?title=Sexy_primes&oldid=1374313934"
+        },
+        {
+          "citation": "Literature evidence 2: Variants of the Selberg sieve, and bounded intervals containing many primes \u2014 DHJ Polymath",
+          "relationship": "problem_source",
+          "url": "https://arxiv.org/pdf/1407.4897"
+        },
+        {
+          "citation": "Literature evidence 3: Sexy primes \u2014 source checked with corrections",
+          "relationship": "problem_source",
+          "url": "https://en.wikipedia.org/wiki/Sexy_primes"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ShiftedConsecutiveProductDivisibility/Statement.lean",
+      "source_sha256": "374709e4b5872436035736be51ee3219ae8d3d41bc824b41bc661d6008e27f97",
+      "imported_sha256": "e7a8652e95af17908ddd570174fca6be700af6553f87ed6ad6d2538cddbf24d6",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/ErdosProblems/389.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "c057e4b79bf5ef7d596d03c8ba12085e7be72f41",
+          "path": "FormalConjectures/ErdosProblems/389.lean",
+          "sha256": "9f4af0120c0e42128f4244dc1c42563765ce9e0ffcb9430a1a285d6abec2349b",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_389",
+            "upstream_path": "FormalConjectures/ErdosProblems/389.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/c057e4b79bf5ef7d596d03c8ba12085e7be72f41/FormalConjectures/ErdosProblems/389.lean",
+        "https://www.erdosproblems.com/389"
+      ],
+      "source_references": [
+        {
+          "citation": "Erd\u0151s Problem 389 (Erd\u0151s and Straus)",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/389"
+        }
+      ]
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/SquareSetSumsetPowerGrowth/Statement.lean",
+      "source_sha256": "0a309c72e9a5690411f9b2bcfa6dfffe8b29f41940fc218c432dda2830c69ef1",
+      "imported_sha256": "0dbc440abc2cc21c888940af0e3aa9936e216946f7278cd79870f0145d7d9d65",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/GreensOpenProblems/60.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "b82b08faa9006484021c12005ab41287fb2ffb69",
+          "path": "FormalConjectures/GreensOpenProblems/60.lean",
+          "sha256": "fcab395d96d7ce3ac017591ce3e81de0c13d577286d7d6dbeeeb93e6a4918740",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, \u2203 c, 0 < c \u2227 for \u2203 c > (0 : \u211d),, Real.rpow for ^, x \u2264 y for y \u2265 x",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "green_60",
+            "upstream_path": "FormalConjectures/GreensOpenProblems/60.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://arxiv.org/abs/2504.13230v2",
+        "https://doi.org/10.1016/S0022-1236(03)00073-9",
+        "https://github.com/google-deepmind/formal-conjectures/blob/b82b08faa9006484021c12005ab41287fb2ffb69/FormalConjectures/GreensOpenProblems/60.lean",
+        "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf"
+      ],
+      "source_references": [
+        {
+          "citation": "Ben Green, 100 Open Problems, current Problem 60 (printed p. 29)",
+          "relationship": "problem_source",
+          "url": "https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf"
+        },
+        {
+          "citation": "M.-C. Chang, On problems of Erd\u0151s and Rudin, Journal of Functional Analysis 207 (2004), 444--460",
+          "relationship": "result_reference",
+          "url": "https://doi.org/10.1016/S0022-1236(03)00073-9"
+        },
+        {
+          "citation": "Norbert Hegyv\u00e1ri, Note on the sumset of squares, arXiv:2504.13230v2 (2025)",
+          "relationship": "result_reference",
+          "url": "https://arxiv.org/abs/2504.13230v2"
+        }
+      ]
+    },
+    {
       "path": "OpenConjectures/NumberTheory/SumOfThreeCubesIff/Statement.lean",
       "source_sha256": "b7ec3f1a855e99f4ca70dfdbcc2163a850d2555a36289484b835067186944a02",
       "imported_sha256": "8fa60e3b6e6bd50d0ea2f788ab3a76c441259ef93b0fafe142c146facf2b31fe",
@@ -21720,6 +25018,65 @@
       "source_adequacy": "needs_review",
       "source_status": "open",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/SuranyiFactorialEquation/Statement.lean",
+      "source_sha256": "c6de30e2f4521b2ccdac4bbef31508d6cb9b429d3f8f7638ca3d676c16ae0ea8",
+      "imported_sha256": "273fb21c4d30d9c90f6f507ce62d7c1e1fd67f97bbbcf1e34177d75fe62d3149",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/373.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/ErdosProblems/373.lean",
+          "sha256": "032d4e1e4f9ae9ecd3281873ebd75ecac9c200f4476aa2214d18624d24a36204",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "open",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "fully traced",
+        "adaptation": null,
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_373.variants.suranyi",
+            "upstream_path": "FormalConjectures/ErdosProblems/373.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/ErdosProblems/373.lean",
+        "https://www.erdosproblems.com/373"
+      ],
+      "source_references": [
+        {
+          "citation": "Thomas F. Bloom, Erd\u0151s Problem #373",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/373"
+        },
+        {
+          "citation": "C. Caldwell, The Diophantine equation A!B!=C!, Journal of Recreational Mathematics 26 (1994), 128\u2013133",
+          "relationship": "result_reference"
+        }
+      ]
     },
     {
       "path": "OpenConjectures/NumberTheory/ThetaFunctionSumLowerBound/Statement.lean",
@@ -21798,6 +25155,67 @@
       "source_adequacy": "needs_review",
       "source_status": "open",
       "source_notice_review": "Exact immutable upstream code and original notices verified independently."
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/TotientSeriesIrrationality/Statement.lean",
+      "source_sha256": "2fd483c30090dcc1a27679d57131918defca0eb615fae2110dc95028d670cda6",
+      "imported_sha256": "9e7c9f3e0fc3679540960b72f2fe2d390af21b5aa60c3cfe57cd4c96c2055b90",
+      "original_licenses": [
+        "Apache-2.0"
+      ],
+      "upstream_code": [
+        {
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/249.lean",
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "62f56e8e4dab933a720f649721875c478b0ecf1c",
+          "path": "FormalConjectures/ErdosProblems/249.lean",
+          "sha256": "f7f24be33d689fff45c8ecbb6d3ed026eea9e770db87f3c108f5b5ff0c2c5943",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "retained_license_file": "OpenConjectures/LICENSES/formal-conjectures.txt"
+        }
+      ],
+      "adapter_import_changes": {},
+      "source_adequacy": "source_faithful",
+      "source_status": "unknown",
+      "source_role": "statement",
+      "source_notice_review": "All material declarations traced to named immutable upstreams; original notices restored.",
+      "provenance_review": {
+        "method": "whole-declaration mapping",
+        "classification": "mechanical adaptation (equivalence probe supplied)",
+        "adaptation": "conjecture: Prop wrapper: theorem binders written as \u2200/\u2192 and answer(sorry) \u2194 removed, Nat.totient for the \u03c6 notation, explicit \u211d casts and (2 : \u211d) where the upstream elaborates the same terms",
+        "declarations": [
+          {
+            "local_name": "conjecture",
+            "upstream_name": "erdos_249",
+            "upstream_path": "FormalConjectures/ErdosProblems/249.lean"
+          }
+        ]
+      },
+      "source_prose_resolution": {
+        "transformation": "omit_non_license_prose",
+        "reason": "Conservative omission of source-port prose not covered by the code mapping.",
+        "retained_original_comment_blocks": 0
+      },
+      "comment_changes": [
+        "Omitted non-license source prose; retained code, literal values, author credit, notices, and source citations."
+      ],
+      "source_citations": [
+        "https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/249.lean",
+        "https://huggingface.co/datasets/ulamai/UnsolvedMath/blob/b9437975f3c873f635a13c48f8b022f5ba80898a/problems.json",
+        "https://www.erdosproblems.com/249"
+      ],
+      "source_references": [
+        {
+          "citation": "UnsolvedMath problems.json record EP-249",
+          "relationship": "problem_source",
+          "url": "https://huggingface.co/datasets/ulamai/UnsolvedMath/blob/b9437975f3c873f635a13c48f8b022f5ba80898a/problems.json"
+        },
+        {
+          "citation": "Erd\u0151s Problems, Problem 249",
+          "relationship": "problem_source",
+          "url": "https://www.erdosproblems.com/249"
+        }
+      ]
     },
     {
       "path": "OpenConjectures/NumberTheory/TwoFivePerfectNonexistence/Statement.lean",
