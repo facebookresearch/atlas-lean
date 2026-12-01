@@ -90,13 +90,17 @@ theorem mergeHiExactRange_keys
   simpa [sortSliceRangeKeys] using
     congrArg (List.map SortSliceEntry.key) hexact
 
-/-- Algebraic closure of the central exact-range result.
+/-- Algebraic closure of the central exact-range result: builds
+`MergeHiCorrectnessPost lt canonical pre scanned i call result` from these hypotheses: `lt` is a
+strict weak order; `MergeHiSafetyPost` holds for the actual traced execution
+`mergeHiTraced? call.state call.ssa call.ssb call.na call.nb` with result `result`;
+`MergeHiSemanticPre lt call` (both post-trimming runs are nonempty and sorted, and the first and
+last right entries are strictly before the first and last left entries); the concatenated keys of
+the two runs are a stable occurrence permutation of `canonical`; the result's merged range is
+exactly `mergeHiTargetEntries lt call`; and the data is unchanged outside that range.
 
-This theorem contains no evaluator assumption hidden in a rewrite: safety is
-passed explicitly for the actual traced execution, while exact whole-entry
-output and the physical frame are the two semantic obligations discharged by
-the reverse-loop proof.  Pure stable-merge correctness supplies all remaining
-public claims. -/
+No evaluator assumption is hidden in a rewrite: safety is passed explicitly, and pure stable-merge
+correctness supplies the sortedness, stability and permutation fields. -/
 theorem mergeHiCorrectnessPost_of_exactRange
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (canonical : List (Occurrence alpha))
@@ -200,9 +204,12 @@ def MergeHiSemanticResult
     SortSlice.EqualOutsideRange call.state.data result.state.data
       call.ssa.toNat (call.na + call.nb)
 
-/-- The raw `Succeed` tail realizes the semantic cursor invariant when the A
-side is empty.  The invariant's positive B count rules out the evaluator's
-adversarial `nb = 0` arm. -/
+/-- Step lemma for the `Succeed` exit of `merge_hi`: given the call geometry
+`MergeAtSafetyGeometry pre scanned i call`, the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`, an empty A side (`cursor.na = 0`) and a successful
+`mergeHiSucceed? cursor = some result`, the result satisfies `MergeHiSemanticResult lt call` (its
+merged range is the exact stable target and the data outside it is unchanged). The invariant's
+positive B count rules out the evaluator's `nb = 0` arm. -/
 theorem mergeHiSucceed_semantic
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -222,8 +229,11 @@ theorem mergeHiSucceed_semantic
   subst result
   exact h.succeed_of_na_zero hgeometry hna state hcopy
 
-/-- The raw `CopyA` tail realizes the semantic cursor invariant when one B
-entry remains. -/
+/-- Step lemma for the `CopyA` exit with one B entry left: given the call geometry
+`MergeAtSafetyGeometry pre scanned i call`, `lt` a strict weak order, a sorted left run (no later
+entry strictly before an earlier one), the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`, `0 < cursor.na`, `cursor.nb = 1`, and a successful
+`mergeHiCopyA? cursor = some result`, the result satisfies `MergeHiSemanticResult lt call`. -/
 theorem mergeHiCopyATail_semantic
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -251,8 +261,14 @@ theorem mergeHiCopyATail_semantic
   exact h.copyATail_of_nb_one hgeometry horder hleftSorted hna hnb
     data hmove state hcell
 
-/-- Semantic preservation for the exact nonempty A-block state constructed by
-the raw gallop evaluator. -/
+/-- Step lemma: moving a nonempty A block preserves the cursor invariant. Hypotheses: the call
+geometry `MergeAtSafetyGeometry pre scanned i call`; `lt` is a strict weak order; the right run is
+sorted; the cursor invariant `MergeHiSemanticCursorInvariant lt call cursor`;
+`0 < count ≤ cursor.na`; `right` is the temporary entry read at `cursor.ssb` and is strictly before
+every one of the last `count` active left entries; and the tagged memmove
+`mergeDataMemmove? .hiGallopA` of those `count` entries returns `data`. Conclusion: the cursor with
+data `data`, with `dest` and `ssa` moved down by `count`, and with `na` reduced by `count`,
+satisfies the cursor invariant. -/
 theorem mergeHiMoveABlock_semantic_of_eq_some
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -312,8 +328,14 @@ theorem mergeHiMoveABlock_semantic_of_eq_some
   exact h.copyABlock hgeometry horder hrightSorted count hcountPositive
     hcount right hright hboundary data hmove hmovedSafety
 
-/-- Semantic preservation for the exact nonempty B-block state constructed by
-the raw gallop evaluator. -/
+/-- Step lemma: moving a nonempty B block preserves the cursor invariant. Hypotheses: the call
+geometry `MergeAtSafetyGeometry pre scanned i call`; `lt` is a strict weak order; the left run is
+sorted; the cursor invariant `MergeHiSemanticCursorInvariant lt call cursor`; `0 < cursor.na`;
+`0 < count < cursor.nb`; `left` is the main entry read at `cursor.ssa`, and none of the last `count`
+active right entries is strictly before `left`; and the gallop temporary-to-main copy
+`mergeHiMemcpyTempToData? .gallopTempToData` of those `count` entries returns `state`. Conclusion:
+the cursor with state `state`, with `dest` and `ssb` moved down by `count`, and with `nb` reduced by
+`count`, satisfies the cursor invariant. -/
 theorem mergeHiMoveBBlock_semantic_of_eq_some
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -367,8 +389,10 @@ theorem mergeHiMoveBBlock_semantic_of_eq_some
 
 /-! ### Gallop partitions on immutable semantic prefixes -/
 
-/-- A physical read in the active main gallop source is the corresponding
-entry of the immutable active-left prefix. -/
+/-- Given the call geometry `MergeAtSafetyGeometry pre scanned i call` and the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`, for `index < cursor.na`, an entry read at offset
+`index` of the main gallop source at `cursor.basea` is the entry at `index` of the active left
+prefix `(mergeHiLeftEntries call).take cursor.na`. -/
 theorem MergeHiSemanticCursorInvariant.mainSourceEntry
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -409,8 +433,10 @@ theorem MergeHiSemanticCursorInvariant.mainSourceEntry
   rw [h.activeLeft] at hrangeRead
   exact hrangeRead
 
-/-- A read in a materialized active temporary gallop slice is the
-corresponding entry of the immutable active-right prefix. -/
+/-- Given the cursor invariant `MergeHiSemanticCursorInvariant lt call cursor`, if the initialized
+temporary prefix of length `cursor.nb` materializes as `temp` (`initializedTempPrefix?`), then for
+`index < cursor.nb` an entry read from `temp` at `index` is the entry at `index` of the active right
+prefix `(mergeHiRightEntries call).take cursor.nb`. -/
 theorem MergeHiSemanticCursorInvariant.temporarySourceEntry
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -439,8 +465,12 @@ theorem MergeHiSemanticCursorInvariant.temporarySourceEntry
   rw [List.getElem?_take, ite_eq_left hindex]
   exact hsnapshot.symm
 
-/-- The right-biased A gallop's prefix consists exactly of entries not
-strictly after the current right entry. -/
+/-- Prefix side of the right-biased A gallop: given the call geometry
+`MergeAtSafetyGeometry pre scanned i call`, the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`, and a right-biased partition point `index` of the
+main gallop source at `cursor.basea` (length `cursor.na`) for `right.key` under the state's
+comparator (`GallopRightPartition`), every entry among the first `index` active left entries is not
+strictly after `right`. -/
 theorem MergeHiSemanticCursorInvariant.gallopRightPrefixBoundary
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -480,8 +510,12 @@ theorem MergeHiSemanticCursorInvariant.gallopRightPrefixBoundary
   subst found
   simpa [h.comparator, occurrenceComparator] using hcompare
 
-/-- The right-biased A gallop's suffix consists exactly of entries strictly
-after the current right entry. -/
+/-- Suffix side of the right-biased A gallop: given the call geometry
+`MergeAtSafetyGeometry pre scanned i call`, the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`, and a right-biased partition point `index` of the
+main gallop source at `cursor.basea` (length `cursor.na`) for `right.key` under the state's
+comparator (`GallopRightPartition`), every active left entry from position `index` on is strictly
+after `right`. -/
 theorem MergeHiSemanticCursorInvariant.gallopRightSuffixBoundary
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -514,8 +548,12 @@ theorem MergeHiSemanticCursorInvariant.gallopRightSuffixBoundary
   subst found
   simpa [h.comparator, occurrenceComparator] using hcompare
 
-/-- The left-biased B gallop's prefix consists exactly of strict predecessors
-of the current left entry. -/
+/-- Prefix side of the left-biased B gallop: given the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`, a materialized initialized temporary prefix `temp`
+of length `cursor.nb` (`initializedTempPrefix?`), and a left-biased partition point `index` of
+`temp` (base `0`, length `cursor.nb`) for `left.key` under the state's comparator
+(`GallopLeftPartition`), every entry among the first `index` active right entries is strictly before
+`left`. -/
 theorem MergeHiSemanticCursorInvariant.gallopLeftPrefixBoundary
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -552,8 +590,12 @@ theorem MergeHiSemanticCursorInvariant.gallopLeftPrefixBoundary
   subst found
   simpa [h.comparator, occurrenceComparator] using hcompare
 
-/-- The left-biased B gallop's suffix consists exactly of entries which are
-not strict predecessors of the current left entry, including stable ties. -/
+/-- Suffix side of the left-biased B gallop: given the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`, a materialized initialized temporary prefix `temp`
+of length `cursor.nb` (`initializedTempPrefix?`), and a left-biased partition point `index` of
+`temp` (base `0`, length `cursor.nb`) for `left.key` under the state's comparator
+(`GallopLeftPartition`), no active right entry from position `index` on is strictly before `left`
+(ties included). -/
 theorem MergeHiSemanticCursorInvariant.gallopLeftSuffixBoundary
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -585,8 +627,12 @@ theorem MergeHiSemanticCursorInvariant.gallopLeftSuffixBoundary
 
 /-! ### Total semantic block movers -/
 
-/-- The raw A-block helper is total on a live cursor and returns a cursor
-satisfying the semantic invariant. -/
+/-- The raw A-block helper succeeds and preserves the cursor invariant. Hypotheses: the call
+geometry `MergeAtSafetyGeometry pre scanned i call`; `lt` is a strict weak order; the right run is
+sorted; the cursor invariant `MergeHiSemanticCursorInvariant lt call cursor`; `count ≤ cursor.na`;
+and `right`, the temporary entry read at `cursor.ssb`, is strictly before every one of the last
+`count` active left entries. Then `mergeHiMoveABlock? cursor count` returns some cursor satisfying
+the invariant. -/
 theorem mergeHiMoveABlock_semantic
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -633,8 +679,13 @@ theorem mergeHiMoveABlock_semantic
         count (Nat.pos_of_ne_zero hzero) hcount right hright hboundary data
         hmove⟩
 
-/-- The raw B-block helper is total on a live cursor; a count strictly below
-`nb` preserves the positive-right semantic invariant. -/
+/-- The raw B-block helper succeeds and preserves the cursor invariant. Hypotheses: the call
+geometry `MergeAtSafetyGeometry pre scanned i call`; `lt` is a strict weak order; the left run is
+sorted; the cursor invariant `MergeHiSemanticCursorInvariant lt call cursor`; `0 < cursor.na`;
+`count < cursor.nb`; and none of the last `count` active right entries is strictly before `left`,
+the main entry read at `cursor.ssa`. Then `mergeHiMoveBBlock? cursor count` returns some cursor
+satisfying the invariant; the strict bound `count < cursor.nb` is what keeps the invariant's right
+count positive. -/
 theorem mergeHiMoveBBlock_semantic
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -674,7 +725,12 @@ theorem mergeHiMoveBBlock_semantic
         hna count (Nat.pos_of_ne_zero hzero) hcount left hleft hboundary state
         hmove⟩
 
-/-- Total semantic ordinary A step. -/
+/-- Ordinary A step: given the call geometry `MergeAtSafetyGeometry pre scanned i call`, `lt` a
+strict weak order, a sorted right run, the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`, `0 < cursor.na`, `left` read from main data at
+`cursor.ssa` and `right` read from temporary storage at `cursor.ssb` with `right` strictly before
+`left`, the decrementing main-to-main copy `mergeHiCopyDataDecr?` succeeds, and the cursor with the
+copied state, the new `dest` and `ssa`, and `na` decremented satisfies the invariant. -/
 theorem mergeHiCopyA_semantic
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -709,7 +765,13 @@ theorem mergeHiCopyA_semantic
     h.copyA hgeometry horder hrightSorted hna left right hleft hright
       hcompare copied hraw hsafety⟩
 
-/-- Total semantic ordinary B step, including comparator-equivalent ties. -/
+/-- Ordinary B step, including comparator-equivalent ties: given the call geometry
+`MergeAtSafetyGeometry pre scanned i call`, `lt` a strict weak order, a sorted left run, the cursor
+invariant `MergeHiSemanticCursorInvariant lt call cursor`, `0 < cursor.na`, `1 < cursor.nb`, `left`
+read from main data at `cursor.ssa` and `right` read from temporary storage at `cursor.ssb` with
+`right` not strictly before `left`, the decrementing temporary-to-main copy `mergeHiCopyTempDecr?`
+succeeds, and the cursor with the copied state, the new `dest` and `ssb`, and `nb` decremented
+satisfies the invariant. -/
 theorem mergeHiCopyB_semantic
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -756,8 +818,9 @@ def MergeHiSemanticContinuation
     next cursor = some result → result.fuelExhausted = false →
       MergeHiSemanticResult lt call result
 
-/-- The direction witness on a typed merge `memcpy` is proof-only and cannot
-change its successful result. -/
+/-- For `merge_hi`'s typed temporary-to-main copy `mergeHiMemcpyTempToData?`, the direction proof
+(that the call site's backings are main destination and temporary source) is proof-only: two
+successful calls that differ only in that proof return the same state. -/
 theorem mergeHiMemcpyTempToData_result_unique
     (site : MergeHiMemcpyCallsite)
     (p q : site.backings =
@@ -774,9 +837,15 @@ theorem mergeHiMemcpyTempToData_result_unique
   rw [hfirst] at hsecond
   exact Option.some.inj hsecond
 
-/-- Functional correctness of the B half of one galloping round.  The proof
-uses the positive low sentinel to discharge the raw evaluator's observable
-`nb = 0` hedge, while retaining that case split in the evaluator equation. -/
+/-- Step lemma for the B half of one galloping round. Hypotheses: the call geometry
+`MergeAtSafetyGeometry pre scanned i call`; `lt` is a strict weak order;
+`MergeHiSemanticPre lt call`; the cursor invariant `MergeHiSemanticCursorInvariant lt call afterB`;
+`0 < afterB.na` and `1 < afterB.nb`; the continuation `next` satisfies
+`MergeHiSemanticContinuation lt call` (each successful, non-exhausted result it returns from a
+cursor satisfying the invariant is semantically correct); and
+`mergeHiGallopB? afterB aCount next = some result` with `result` not fuel-exhausted. Then `result`
+satisfies `MergeHiSemanticResult lt call`. The proof uses the positive low sentinel to discharge the
+evaluator's `nb = 0` hedge, which stays in the evaluator equation. -/
 theorem mergeHiGallopB_semantic
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -974,8 +1043,13 @@ theorem mergeHiGallopB_semantic
           ((hafterA.setMinGallop minGallop).setControl minGallop
             (.straight 0 0)) hevalFinish hresultFuel
 
-/-- Functional correctness of one complete galloping round, including its A
-suffix, forced B cell, and optional B gallop. -/
+/-- Step lemma for one complete galloping round (A suffix, forced B cell, optional B gallop).
+Hypotheses: the call geometry `MergeAtSafetyGeometry pre scanned i call`; `lt` is a strict weak
+order; `MergeHiSemanticPre lt call`; the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`; `0 < cursor.na` and `1 < cursor.nb`; the
+continuation `next` satisfies `MergeHiSemanticContinuation lt call`; and
+`mergeHiGallopRound? cursor next = some result` with `result` not fuel-exhausted. Then `result`
+satisfies `MergeHiSemanticResult lt call`. -/
 theorem mergeHiGallopRound_semantic
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -1155,8 +1229,12 @@ theorem mergeHiGallopRound_semantic
 
 /-! ### Complete raw phase loop -/
 
-/-- Every successful, non-fuel-exhausted result of the actual raw phase loop
-realizes the exact stable target and whole-range frame. -/
+/-- Given the call geometry `MergeAtSafetyGeometry pre scanned i call`, `lt` a strict weak order,
+`MergeHiSemanticPre lt call`, and the cursor invariant
+`MergeHiSemanticCursorInvariant lt call cursor`, every successful result of the raw phase loop
+`mergeHiLoop? fuel cursor` that is not fuel-exhausted satisfies `MergeHiSemanticResult lt call`: its
+merged range is exactly the stable target and the data outside it is unchanged. This holds for every
+`fuel`. -/
 theorem mergeHiLoop_semantic
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -1331,9 +1409,17 @@ theorem mergeHiLoop_semantic
                   simpa [next, nextCount] using heval
                 exact ih hnextInv hnextEval hresultFuel
 
-/-- The actual raw `merge_hi` entry evaluator produces a functionally correct
-result from the call-site safety facts and semantic endpoint/sortedness
-precondition.  No raw-correctness premise is assumed. -/
+/-- Functional correctness of the raw (untraced) `merge_hi` entry `mergeHi?` for the call selected
+by `prepareMergeAt? pre i = some (.mergeHi call)`.
+
+Preconditions: `lt` is a strict weak order; `PendingLayout pre scanned`;
+`pre.listlen.toNat ≤ PY_LIST_MAX`; the selection above; the temporary storage satisfies
+`TempStorageInv`, is live, and the data entries agree with its values mode;
+`call.state.key_compare = occurrenceComparator lt`; and `MergeHiSemanticPre lt call`.
+
+Guarantee (`MergeHiRawCorrectnessPost`): `mergeHi?` returns some result whose merged range is
+exactly `mergeHiTargetEntries lt call` and whose data outside that range is unchanged. No
+raw-correctness premise is assumed. -/
 theorem mergeHi_raw_correct
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (pre : MergeState (Occurrence alpha) nu) (scanned i : Nat)
@@ -1425,12 +1511,22 @@ theorem mergeHi_safe_join_raw_correctness
   exact ⟨result, mergeHiCorrectnessPost_of_exactRange horder canonical
     hsafety hsemantic hstable hraw.exactRange hraw.frame⟩
 
-/-- End-to-end functional correctness of the actual traced `merge_hi` call.
+/-- End-to-end functional correctness of the traced `merge_hi` call selected by
+`prepareMergeAt? pre i = some (.mergeHi call)`, in the Lean model of CPython's listsort.
 
-The shared semantic precondition records explicit nonemptiness, the two runs
-under the public `Sorted` predicate, and both strict trimming endpoints needed
-by the reverse evaluator.  Comparator binding and canonical stability remain
-identical explicit premises of both merge-direction theorems. -/
+Preconditions: `lt` is a strict weak order; `PendingLayout pre scanned`;
+`pre.listlen.toNat ≤ PY_LIST_MAX`; the selection above; the temporary storage satisfies
+`TempStorageInv`, is live, and the data entries agree with its values mode;
+`call.state.key_compare = occurrenceComparator lt`; the concatenated keys of the two post-trimming
+runs are a stable occurrence permutation of `canonical`; and `MergeHiSemanticPre lt call` (both runs
+nonempty and sorted, with the first and last right entries strictly before the first and last left
+entries).
+
+Guarantee (`MergeHiCorrectnessPost`): the traced execution satisfies `MergeHiSafetyPost` (return
+code `0`, no exhaustion, in-bounds accesses, live temporary accesses, exact erasure to `mergeHi?`);
+the merged range is exactly the left-biased `stableEntryMerge` target, is sorted, is a stable
+occurrence permutation of `canonical`, and is a whole-entry permutation of the input range; and the
+data outside it is unchanged. -/
 theorem mergeHi_correct
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (canonical : List (Occurrence alpha))

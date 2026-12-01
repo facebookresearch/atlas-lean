@@ -27,13 +27,19 @@ universe u v
 
 variable {alpha : Type u} {nu : Type v}
 
-/-- Complete correctness certificate for a `listSortScan?` execution.
+/-- Complete correctness certificate for the execution
+`listSortScan? fuel state lo remaining reverse inputSize`.
 
-`terminal` is the state at the real `remaining = 0` call, `collapsed` is the
-result returned by the real `mergeForceCollapse?` invocation there, and
-`result` is the state after the requested final-reverse/cleanup phase. Retaining
-all three keeps the pre-finish sorted/stable run available even though final
-reversal changes its order and cleanup may release temporary storage. -/
+`terminal` is a state satisfying `ListSortScanCorrectnessInvariant` with `lo = scanned =
+inputSize` and `remaining = 0`. `collapsed` is the result of `mergeForceCollapse? terminal`; it
+satisfies `MergeForceCollapseCorrectnessPost`, its pending stack is one run covering
+`[terminal.basekeys, terminal.basekeys + inputSize)` that is sorted under `occurrenceComparator
+lt` and a stable permutation of the canonical input segment, and its data is an entry
+permutation of the tagged source (`EntrySnapshotPermutation`). `result` is the value of
+`finishListSort? collapsed.state reverse inputSize 0 false` (the final-reverse/cleanup phase),
+which the scan call also returns, with return code `0` and no fuel exhaustion. Retaining all
+three keeps the pre-finish sorted, stable run available even though final reversal changes its
+order and cleanup may release temporary storage. -/
 structure ListSortScanCollapseCorrectnessPost
     (lt : BoolComparator alpha) (source : SortSlice alpha nu)
     (hasKeyfunc : Bool) (inputSize fuel : Nat)
@@ -129,9 +135,11 @@ theorem wholeDataCorrect
 
 end ListSortScanCollapseCorrectnessPost
 
-/-- A validated occurrence-tagged input establishes the complete correctness
-invariant at the first scan call.  This is an assembly lemma local to the new
-whole-scan layer; it does not strengthen the approved one-step contract. -/
+/-- For a public input whose slice size `n` satisfies `2 ≤ n ≤ PY_LIST_MAX`, the state built by
+`initialMergeState` with `occurrenceComparator lt` over the occurrence-tagged input satisfies
+`ListSortScanCorrectnessInvariant` at `lo = 0`, `scanned = 0` and `remaining = n`: the
+invariant for the first forward-mode scan call. No comparator law is assumed. This is an
+assembly lemma local to the whole-scan layer; it does not strengthen the one-step contract. -/
 theorem listSortScanCorrectnessInvariant_initial
     (lt : BoolComparator alpha) (input : ListSortInput alpha nu)
     (hLower : 2 ≤ input.slice.entries.size)
@@ -268,10 +276,14 @@ private theorem listSortScan_terminal_correct
       finalRun := by simpa using hfinalRun
       collapsedSnapshot := hcollapsed.entrySnapshot }
 
-/-- Repeating the public one-step correctness theorem reaches the actual
-terminal `mergeForceCollapse?` call and then the actual finish call for either
-value of `reverse`. No storage, layout, or semantic premise is added outside
-the public combined scan invariant. -/
+/-- If `lt` is a strict weak order (`BoolStrictWeakOrder lt`), `state` satisfies
+`ListSortScanCorrectnessInvariant lt source hasKeyfunc inputSize state lo scanned remaining`,
+and `remaining ≤ fuel`, then for either value of `reverse` there are `terminal`, `collapsed` and
+`result` satisfying `ListSortScanCollapseCorrectnessPost` for
+`listSortScan? fuel state lo remaining reverse inputSize`. That is, the scan reaches its
+`remaining = 0` arm, the final `mergeForceCollapse?` call leaves one sorted, stable run, and the
+finish call returns `result` with return code `0`. Proved by repeating the one-step theorem
+`listSortScan_step_correct`. -/
 theorem listSortScan_complete_correct
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     {source : SortSlice alpha nu} {hasKeyfunc : Bool}
@@ -320,9 +332,13 @@ theorem listSortScan_complete_correct
             finalRun := hrest.finalRun
             collapsedSnapshot := hrest.collapsedSnapshot }
 
-/-- Forward mode performs no final reversal, so the successful result is exactly
-the collapsed state with temporary storage released.  This cleanup corollary is
-kept separate from the reverse-agnostic principal theorem. -/
+/-- Forward-mode (`reverse = false`) corollary of `listSortScan_complete_correct`, under the
+same premises: `lt` is a strict weak order, `state` satisfies the scan correctness invariant,
+and `remaining ≤ fuel`. There are `terminal`, `collapsed` and `result` satisfying
+`ListSortScanCollapseCorrectnessPost` with `reverse = false`; moreover no final reversal is
+performed, the result state is `mergeFreemem collapsed.state` (non-inline temporary storage is
+released, inline storage is retained), and its data is an entry permutation of the tagged source
+(`EntrySnapshotPermutation`). -/
 theorem listSortScan_forward_correct
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     {source : SortSlice alpha nu} {hasKeyfunc : Bool}

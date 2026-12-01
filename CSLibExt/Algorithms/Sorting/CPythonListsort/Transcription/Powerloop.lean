@@ -28,7 +28,11 @@ structure PowerloopState where
   stopped : Bool
   deriving DecidableEq, Repr
 
-/-- One iteration of CPython's `for (;;)` body, including its pre-test increment. -/
+/-- One iteration of the `for (;;)` body of CPython's `powerloop`. A state whose `stopped` flag
+is set is returned unchanged. Otherwise the step first increments `result` (the C `++result`,
+before any branch test); then, if `a ≥ n` (signed comparison), it subtracts `n` from both `a`
+and `b`; else, if `b ≥ n`, it sets `stopped` (the C `break`); else it leaves `a` and `b`
+unchanged. Unless it has just stopped, it finally shifts `a` and `b` left by one bit. -/
 def powerloopStep (n : PySSize) (state : PowerloopState) : PowerloopState :=
   if state.stopped then
     state
@@ -52,7 +56,10 @@ def powerloopLoop : Nat → PySSize → PowerloopState → PowerloopState
   | fuel + 1, n, state =>
       if state.stopped then state else powerloopLoop fuel n (powerloopStep n state)
 
-/-- Full trace of CPython's `powerloop`, including whether its finite bound stopped. -/
+/-- Final state of the bounded transcription of CPython's `powerloop`: starting from
+`result = 0`, `a = 2 * s1 + n1`, `b = a + n1 + n2` (machine-word arithmetic) and `stopped =
+false`, run at most 64 iterations of `powerloopStep`. The `stopped` field records whether the
+C `break` was reached within those 64 iterations, and `result` counts the iterations run. -/
 def powerloopTraced (s1 n1 n2 n : PySSize) : PowerloopState :=
   let a := 2 * s1 + n1
   let b := a + n1 + n2

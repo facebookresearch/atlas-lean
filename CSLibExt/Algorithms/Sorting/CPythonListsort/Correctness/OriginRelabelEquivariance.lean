@@ -15,8 +15,12 @@ import CSLibExt.Algorithms.Sorting.CPythonListsort.Correctness.MergeForceCollaps
 Reverse-mode correctness compares the actual initially reversed execution,
 whose carried origins run backwards, with a canonical execution over the
 reversed source.  This file supplies the explicit relabeling and proves that
-the implementation observes only occurrence values: changing every origin by
-the same mirror map commutes with the data-moving evaluator.
+the implementation observes only occurrence values when it compares through
+`occurrenceComparator lt` for a value comparator `lt`: changing every origin by
+the same mirror map commutes with the data-moving evaluator.  The comparing
+steps take `occurrenceComparator lt` as their comparator, and the state-level
+theorems assume `state.key_compare = occurrenceComparator lt`; the memory
+primitives commute with mirroring without any comparator premise.
 -/
 
 namespace CPythonListsort
@@ -154,7 +158,8 @@ theorem mirrorMergeState_data (size : Nat)
     (state : MergeState (Occurrence alpha) nu) :
     (mirrorMergeState size state).data = mirrorSortSlice size state.data := rfl
 
-/-- Every comparator observation is unchanged by mirrored-origin relabeling. -/
+/-- For every value comparator `lt` and every `size`, `occurrenceComparator lt` gives the same
+result on two occurrences after both are relabeled by `mirrorOccurrence size`. -/
 @[simp]
 theorem occurrenceComparator_mirror (lt : BoolComparator alpha) (size : Nat)
     (left right : Occurrence alpha) :
@@ -743,9 +748,11 @@ theorem mirrorBinarysort (lt : BoolComparator alpha) (size : Nat)
 
 /-! ## Canonical–mirrored semantic relations
 
-The ordinary `PendingRunsCorrect` stability clause orders equal-valued
-occurrences by increasing origin.  Mirroring origins reverses that order, so
-the ordinary predicate is intentionally *not* claimed for a mirrored state.
+The ordinary `PendingRunsCorrect` stability clause orders comparator-equivalent
+occurrences (neither value is `lt` the other; for an irreflexive `lt` this
+includes equal-valued ones) by increasing origin.  Mirroring origins reverses
+that order, so the ordinary predicate is intentionally *not* claimed for a
+mirrored state.
 The predicates below instead say that applying the involution back to the
 mirrored data recovers the signed forward certificate. -/
 

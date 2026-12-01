@@ -63,7 +63,8 @@ def PendingRunsCorrect (lt : BoolComparator α) (input : Array α)
 
 namespace PendingRunsCorrect
 
-/-- The structural layout component exported for policy and bounds proofs. -/
+/-- If `PendingRunsCorrect lt input state scanned` holds, then `PendingLayout state scanned`
+holds: the structural layout component, exported for policy and bounds proofs. -/
 theorem layout
     {α : Type u} {ν : Type v} {lt : BoolComparator α}
     {input : Array α} {state : MergeState (Occurrence α) ν}

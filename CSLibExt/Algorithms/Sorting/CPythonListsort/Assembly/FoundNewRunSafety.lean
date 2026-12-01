@@ -18,8 +18,12 @@ set_option autoImplicit true
 This module traces the pending-stack reads, the delegated `merge_at` calls,
 and the final top-power write performed by `found_new_run`.  Power computation
 has no indexed-memory event of its own.  Exhausting either explicit bound is
-recorded in the trace, while the public theorem proves that source-admitted
-executions never take either exhaustion branch.
+recorded in the trace, while the public theorem `foundNewRun_safe` proves that
+neither exhaustion branch is taken when its preconditions hold: the list length
+is at most `PY_LIST_MAX`, the pending runs cover the scanned prefix
+(`PendingLayout`) with exact boundary powers (`PoweredPrefix`), the new run is
+adjacent to that prefix, nonempty and within the list, and the temporary
+storage is live, satisfies `TempStorageInv`, and agrees with the values mode.
 -/
 
 namespace CPythonListsort
@@ -984,9 +988,20 @@ private theorem foundNewRun_safe_core
             exact ⟨calls, hmemoryEvents.trans hevents, hchain⟩
           readyToPush := hready }
 
-/-- A source-admitted `found_new_run` execution exists, never exhausts either
-explicit bound, performs no pending push, preserves live temporary storage,
-and establishes the policy state required by the caller's push. -/
+/-- Safety of one `found_new_run` call `foundNewRunTraced? state newRun.len.toNat`.
+
+Preconditions: `state.listlen.toNat ≤ PY_LIST_MAX`; `PendingLayout state scanned` (the pending
+runs are nonempty, consecutive, and cover exactly `[basekeys, basekeys + scanned)` inside the
+list); `PoweredPrefix state` (each run below the top carries its exact boundary power, in
+`1 .. 60` and strictly increasing); `newRun` starts at `basekeys + scanned`, has a nonnegative
+and positive length, and `scanned + newRun.len ≤ listlen`; and the temporary storage satisfies
+`TempStorageInv`, is live, and the data entries agree with its values mode.
+
+Guarantee (`FoundNewRunSafetyPost`): a result exists with return code `0`; neither explicit
+bound is exhausted; every access is in bounds and every temporary-payload access sees live
+storage; no pending push occurs; erasure agrees with `foundNewRun?`; the storage invariant,
+liveness and values mode are preserved; and `ReadyToPush result.state scanned newRun` holds for
+the caller's push. -/
 theorem foundNewRun_safe
     (state : MergeState κ ν) (scanned : Nat) (newRun : PendingRun)
     (hmax : state.listlen.toNat ≤ PY_LIST_MAX)
@@ -1066,10 +1081,14 @@ theorem foundNewRunTraced_top_read_prefix
     true_and]
   exact ⟨_, rfl⟩
 
-/-- On an admitted nonempty entry, the trace after the top-record read is
-exactly the collapse-loop trace initialized with the current pending depth.
-This pins the fuel supplied at the source loop boundary rather than leaving it
-as an observation about the evaluator body. -/
+/-- Step lemma for `foundNewRunTraced? state n2` on a nonempty pending stack whose top record is
+`top`. If the C admission guard holds (`listlen` is nonnegative, `basekeys ≤ top.base`,
+`0 < top.len` as a signed word, `0 < n2 ≤ PY_SSIZE_T_MAX`, and
+`top.base - basekeys + top.len + n2 ≤ listlen`),
+and the 64-step `powerloopTraced` on the top boundary reaches its `break` (`stopped = true`),
+then the trace is exactly the top-record read followed by the trace of `foundNewRunLoopTraced?`
+started with fuel equal to the current pending depth and the computed power. This pins the fuel
+supplied at the source loop boundary. -/
 theorem foundNewRunTraced_loop_entry_trace
     (state : MergeState κ ν) (n2 : Nat) (top : PendingRun)
     (hnonempty : state.pending.isEmpty ≠ true)
@@ -1108,8 +1127,8 @@ theorem foundNewRunTraced_loop_entry_trace
   rw [ite_eq_left hguard]
   simp only [hstopped, Bool.not_true, Bool.false_eq_true, ite_false]
 
-/-- Whenever the collapse loop has at least two records, its next observation
-is the source's read of the second-last record. -/
+/-- When the collapse loop runs with positive fuel (`fuel + 1`) on a stack of at least two
+records, its access trace begins with the source's read of the second-last record. -/
 theorem foundNewRunLoopTraced_secondLast_read_prefix
     (fuel : Nat) (state : MergeState κ ν) (power : Nat)
     (hmany : 1 < state.pending.size) :
@@ -1166,8 +1185,9 @@ theorem foundNewRunLoopTraced_merge_trace_order
   simp only
   rw [ite_eq_left hsuccess, TraceResult.trace_pendingRunRead]
 
-/-- The arithmetic fact used by every recursive merge step: replacing a top
-pair by one merged run turns predecessor fuel into the new pending depth. -/
+/-- Arithmetic step fact for the collapse loop's fuel: if the loop fuel plus one equals the
+pending depth (`fuel + 1 = state.pending.size`), the stack is `before ++ [left, right]`, and
+`after` has stack `before ++ [merged]`, then `fuel = after.pending.size`. -/
 theorem foundNewRunLoop_fuel_tracks_top_merge
     (fuel : Nat) (before : List PendingRun)
     (state after : MergeState κ ν) (left right merged : PendingRun)
@@ -1199,8 +1219,9 @@ theorem setTopPowerTraced_singleton_write
   simp [TraceResult.trace_pendingRunPowerWrite,
     AccessTrace.singletonAccess]
 
-/-- With one pending run, the collapse helper performs only its final power
-write.  This is the loop half of the closed read-then-write regression. -/
+/-- With exactly one pending run and positive fuel (`fuel + 1`), the collapse loop's access
+trace is only its final power write: a write of record `0` of the one-record pending region.
+This is the loop half of the closed read-then-write regression. -/
 theorem foundNewRunLoopTraced_singleton_write
     (fuel : Nat) (state : MergeState κ ν) (power : Nat)
     (hsize : state.pending.size = 1) :
@@ -1215,8 +1236,12 @@ theorem foundNewRunLoopTraced_singleton_write
   rw [setTopPowerTraced_singleton_write state power (by omega)]
   simp [hsize]
 
-/-- If the fixed-width power loop itself failed to stop, the outer bound is
-both marked in the trace and erased to the transcription's exhaustion return. -/
+/-- Step lemma for `foundNewRunTraced? state n2` on a nonempty pending stack whose top record is
+`top`. If the C admission guard holds (`listlen` is nonnegative, `basekeys ≤ top.base`,
+`0 < top.len` as a signed word, `0 < n2 ≤ PY_SSIZE_T_MAX`, and
+`top.base - basekeys + top.len + n2 ≤ listlen`),
+but the 64-step `powerloopTraced` on the top boundary does not stop, then the trace is marked
+fuel-exhausted and its erasure agrees with the untraced `foundNewRun? state n2`. -/
 theorem foundNewRunTraced_powerloop_exhaustion
     (state : MergeState κ ν) (n2 : Nat) (top : PendingRun)
     (hnonempty : state.pending.isEmpty ≠ true)
@@ -1264,8 +1289,13 @@ theorem foundNewRunTraced_powerloop_exhaustion
       ite_eq_left, TraceResult.erase_markFuelExhausted, TraceResult.erase_pure]
     simp [foundNewRunOutOfFuelResult]
 
-/-- For a singleton pending stack on the admitted power path, the complete
-access order is exactly `read top; write top`. -/
+/-- For a pending stack of exactly one record `top`, if
+the C admission guard holds (`listlen` is nonnegative, `basekeys ≤ top.base`,
+`0 < top.len` as a signed word, `0 < n2 ≤ PY_SSIZE_T_MAX`, and
+`top.base - basekeys + top.len + n2 ≤ listlen`),
+and the 64-step `powerloopTraced` on the top boundary reaches its `break`, then the complete
+access trace of `foundNewRunTraced? state n2` is exactly `read top; write top` (record `0` of
+the one-record pending region). -/
 theorem foundNewRunTraced_singleton_access_order
     (state : MergeState κ ν) (n2 : Nat) (top : PendingRun)
     (hsize : state.pending.size = 1)

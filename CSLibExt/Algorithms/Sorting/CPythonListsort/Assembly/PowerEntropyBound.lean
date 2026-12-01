@@ -92,8 +92,10 @@ theorem powerScaledQuotient_eq_of_bits_eq_up_to
         Nat.mod_add_div (powerScaledQuotient y n (k + 1)) 2
       omega
 
-/-- If two doubled midpoint coordinates first differ at bit `k > 0`, their
-distance still fits strictly inside one depth-`k-1` quotient cell. -/
+/-- For naturals `a < b < 2 * n` whose quotient bits first differ at a position `k` with
+`0 < k` (`IsFirstDifferingQuotientBit a b n k`: bit `k` of `a` is `0`, bit `k` of `b` is `1`,
+and all earlier bits agree), the gap fits strictly inside one depth-`k - 1` quotient cell:
+`2 ^ (k - 1) * (b - a) < n`. -/
 theorem gap_pow_lt_of_firstDifferingQuotientBit
     {a b n k : Nat} (ha : a < b) (hb : b < 2 * n)
     (hk : IsFirstDifferingQuotientBit a b n k) (hkpos : 0 < k) :
@@ -129,8 +131,10 @@ theorem gap_pow_lt_of_firstDifferingQuotientBit
   rw [hscaledGap, hsub]
   omega
 
-/-- A first-differing-bit power is strictly below the logarithmic inverse-gap
-bound with the exact additive constant used by PowerSort. -/
+/-- For naturals `a < b < 2 * n` whose quotient bits first differ at position `k`
+(`IsFirstDifferingQuotientBit a b n k`), and a leaf length with `0 < leafLength ≤ n` and
+`leafLength ≤ b - a`, the power `k + 1` is strictly below the logarithmic bound with the
+additive constant used by PowerSort: `k + 1 < logb 2 (n / leafLength) + 2` over the reals. -/
 theorem firstDifferingPower_lt_logb_gap_add_two
     {a b n k leafLength : Nat}
     (ha : a < b) (hb : b < 2 * n)
@@ -174,8 +178,11 @@ theorem firstDifferingPower_lt_logb_gap_add_two
     rw [hkCast]
     linarith
 
-/-- The concrete finite-width `powerloop` result obeys the same logarithmic
-bound for either positive component of its midpoint gap. -/
+/-- Under `ValidPowerloopInput s1 n1 n2 n` (all four words nonnegative, `0 < n1`, `0 < n2`,
+`s1 + n1 + n2 ≤ n` and `n ≤ PY_LIST_MAX`), for every leaf length with `0 < leafLength` and
+`leafLength ≤ n1 + n2` (in particular either run length), the transcribed result satisfies
+`powerloop s1 n1 n2 n < logb 2 (n.toNat / leafLength) + 2` over the reals. Here `n1 + n2` is the
+gap between the doubled midpoints. -/
 theorem powerloop_lt_logb_component_add_two
     (s1 n1 n2 n : PySSize) (leafLength : Nat)
     (hvalid : ValidPowerloopInput s1 n1 n2 n)

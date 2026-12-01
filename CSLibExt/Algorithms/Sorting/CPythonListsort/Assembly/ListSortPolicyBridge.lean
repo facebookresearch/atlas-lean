@@ -130,10 +130,13 @@ private theorem reversedScanPowerForestInv
       data := reversed.slice }
     (initialScanPowerForestInv lt input hSize) rfl rfl rfl
 
-/-- Active real top-level executions carry an exact scan/final-collapse split,
-an execution-indexed reached-state certificate, and a historically valid open
-PowerSort forest.  No fuel, storage, order-law, or loop-invariant premise is
-exposed publicly. -/
+/-- For a public input whose slice size `n` satisfies `2 ≤ n ≤ PY_LIST_MAX`, for every
+comparator and `reverse` flag, the execution of `listSortTraced?` satisfies
+`StrongPolicyTraceReplaySplit` from the empty initial forest. Among other facts, its policy
+events split into a scan part and a final-collapse part, both replaying to PowerSort forests
+that match the pending stacks, with a historically valid open forest and an execution-indexed
+certificate that the open state is the one passed to final collapse. No fuel, storage,
+order-law or loop-invariant premise is exposed: these are discharged internally. -/
 theorem listSortTraced_policyBridge_active
     (lt : BoolComparator κ) (reverse : Bool) (input : ListSortInput κ ν)
     (hSize : input.slice.entries.size ≤ PY_LIST_MAX)

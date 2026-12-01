@@ -105,7 +105,17 @@ structure MergeAtCorrectnessPost
   consumedFrame : SortSlice.EqualOutsideRange pre.data result.state.data
     pre.basekeys scanned
 
-/-- Exact whole-entry output closes to all public selected-pair properties. -/
+/-- Assembles `MergeAtSelectedPairCorrectness lt pre i result left right` from an exact
+whole-entry output. Hypotheses: `lt` is a strict weak order; `left` and `right` are the pending
+records at `i` and `i + 1` of `pre`; the result's pending stack is `pre`'s with that pair
+replaced by the single run `{ left with len := left.len + right.len }`; the machine-word sum of
+the two lengths equals their natural sum; both runs' keys in `pre.data` are sorted under
+`occurrenceComparator lt`; the concatenated keys of the two runs are a stable occurrence
+permutation of themselves (origins increase across comparator-equivalent keys); the result's
+data on `[left.base, left.base + left.len + right.len)` is exactly
+`mergeAtTargetEntries lt pre left right`; and the data is unchanged outside that range. The
+conclusion adds sortedness of the merged range, stability relative to the two input runs, and
+the whole-entry permutation. -/
 theorem mergeAtSelectedPairCorrectness_of_exactRange
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     {pre : MergeState (Occurrence alpha) nu} {i : Nat}
@@ -700,10 +710,15 @@ private theorem stableEntryMerge_eq_append_of_gallopRight_end
     (sortSliceRangeEntries slice leftBase leftCount).toList [] firstB
     rightTail hblock
 
-/-- Under a strict weak order and sorted adjacent runs, the defensive
-post-second-gallop `nb = 0` success branch is unreachable once the first
-gallop retained a nonempty left suffix.  This theorem is public so reviewers
-and downstream correctness proofs can cite the exact branch exclusion. -/
+/-- The defensive `nb = 0` success branch after `merge_at`'s second gallop is unreachable once
+the first gallop retained a nonempty left suffix: the hypotheses below are contradictory.
+They are: `lt` is a strict weak order and `state.key_compare = occurrenceComparator lt`; the
+ranges `[leftBase, leftBase + leftCount)` and `[rightBase, rightBase + rightCount)` lie in
+`slice`, have keys sorted under `occurrenceComparator lt`, and have lengths in
+`1 .. PY_LIST_MAX`; `firstB` is read at `rightBase`; `gallopRight?` of `firstB.key` over the
+left range with hint `0` returns `trimA`, with `0 < leftCount - trimA.index`; `lastA` is read at
+the last cell of the left range; `gallopLeft?` of `lastA.key` over the right range with hint
+`rightCount - 1` returns `trimB`; and `trimB.index = 0`. -/
 theorem mergeAt_secondTrimZero_impossible
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (state : MergeState (Occurrence alpha) nu)
@@ -1754,9 +1769,22 @@ private theorem mergeAt_correct_finished
   exact ⟨early, mergeAtCorrectnessPost_of_selected hcorrect hsnapshot hcompare
     hsafety hselected⟩
 
-/-- End-to-end functional correctness of the source-admitted `merge_at`
-call.  Every premise is either a scan invariant, source position guard,
-storage invariant, or the strict weak order required by stable merging. -/
+/-- End-to-end functional correctness of `mergeAtTraced? pre i`, the Lean model of CPython's
+`merge_at`.
+
+Preconditions: `lt` is a strict weak order; `PendingRunsCorrect lt input pre scanned` (the
+pending runs cover the scanned prefix, each is sorted, and together they are a stable
+occurrence permutation of the canonical scanned segment of `input`); `pre.data` is an entry
+permutation of the tagged `source` (`EntrySnapshotPermutation`);
+`pre.key_compare = occurrenceComparator lt`; `pre.listlen.toNat ≤ PY_LIST_MAX`; `i` is one of
+the two C call positions (`i + 2` or `i + 3` equals the pending depth); and the temporary
+storage satisfies `TempStorageInv`, is live, and the data entries agree with its values mode.
+
+Guarantee (`MergeAtCorrectnessPost`): a result exists for which the traced call satisfies
+`MergeAtSafetyPost` (success with return code `0`, in-bounds accesses, no exhaustion); the
+selected union is the left-biased stable merge of the two complete runs; the pending runs remain
+correct; the entry snapshot and the comparator are preserved; and no entry outside the scanned
+prefix `[basekeys, basekeys + scanned)` changes. -/
 theorem mergeAt_correct
     {lt : BoolComparator alpha}
     (horder : BoolStrictWeakOrder lt)

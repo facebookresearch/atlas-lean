@@ -14,9 +14,11 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
-/-- Every temporary-payload access made by the raw top-level evaluator occurs
-while temporary storage is live.  The explicit mode premise is required at
-the generalized raw boundary. -/
+/-- For an input slice with at most `PY_LIST_MAX` entries, all of which agree with the
+`hasKeyfunc` values mode (`SortSlice.ValuesModeInvariant hasKeyfunc input`), every
+temporary-payload access recorded in the trace of the raw top-level evaluator
+`listSortImplTraced?` observes live (unreleased) temporary storage, for every comparator and
+`reverse` flag. The explicit mode premise is required at this raw boundary. -/
 theorem listSortImplTraced_tempPayloadAccessesLive
     (lt : BoolComparator κ) (reverse hasKeyfunc : Bool)
     (input : SortSlice κ ν) (hSize : input.entries.size ≤ PY_LIST_MAX)
@@ -26,8 +28,10 @@ theorem listSortImplTraced_tempPayloadAccessesLive
     ⟨result, hSafe⟩
   exact hSafe.traceSafety.tempAccessesLive
 
-/-- The proof-carrying public input discharges the values-mode premise for the
-whole-trace temporary-storage liveness result. -/
+/-- For a public input whose slice has at most `PY_LIST_MAX` entries, every temporary-payload
+access recorded in the trace of `listSortTraced?` observes live (unreleased) temporary
+storage, for every comparator and `reverse` flag. The proof-carrying `ListSortInput` supplies
+the values-mode premise of `listSortImplTraced_tempPayloadAccessesLive`. -/
 theorem listSortTraced_tempPayloadAccessesLive
     (lt : BoolComparator κ) (reverse : Bool) (input : ListSortInput κ ν)
     (hSize : input.slice.entries.size ≤ PY_LIST_MAX) :
