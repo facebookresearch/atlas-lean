@@ -15,8 +15,8 @@ public import MathlibExt.NumberTheory.TakagiDyadicHammingSum
 # Trollope's formula via the Takagi function
 
 For natural numbers `k` and `r` with `r < 2 ^ k`, the cumulative sum of the binary digit sums
-of `0, 1, …, 2 ^ k + r - 1` equals `n log₂ n / 2` plus a correction term given by the dyadic
-Takagi value `takagiNewdef r (k - 1)`, where `n = 2 ^ k + r`.
+of `0, 1, …, 2 ^ k + r - 1` equals `n log₂ n / 2` plus a correction term in `x = r / 2 ^ k` and
+the dyadic Takagi value `takagiNewdef r (k - 1)`, where `n = 2 ^ k + r`.
 
 The proof rewrites the second form of the cumulative digit-sum identity
 `sum_hammingWeight_range_eq_takagi_dcDNodes` using
@@ -26,6 +26,8 @@ The proof rewrites the second form of the cumulative digit-sum identity
 
 * Laura Monroe, *Takagi Function Identities on Dyadic Rationals*,
   Journal of Integer Sequences 27 (2024), Article 24.2.7, Corollary 30.
+* J. R. Trollope, *An explicit expression for binary digital sums*,
+  Mathematics Magazine 41 (1968), no. 1, 21–25.
 -/
 
 namespace MetaMathlibExt
