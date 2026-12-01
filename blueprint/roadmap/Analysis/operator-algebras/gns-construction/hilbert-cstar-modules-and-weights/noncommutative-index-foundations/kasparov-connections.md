@@ -49,13 +49,13 @@ must act on the constructed tensor product with its original norm.
 
 - [Graded interior tensor product and creation operators](graded-interior-tensor-product.md).
 - [Kasparov stabilization](kasparov-stabilization.md).
-- [Adjointable module endomorphisms](../../not-yet-classified/adjointable/end.md).
-- [Compact module endomorphisms](../../not-yet-classified/compact/compact-end.md).
+- [Adjointable module endomorphisms](../../../../not-yet-classified/adjointable/end.md).
+- [Compact module endomorphisms](../../../../not-yet-classified/compact/compact-end.md).
 
 ## Proof depends on
 
-- [Explicit C-star grading](../../not-yet-classified/grading/cstar-grading.md).
-- [Unitization inclusion](../../not-yet-classified/unitization/unitization-inclusion.md).
+- [Explicit C-star grading](../../../../not-yet-classified/grading/cstar-grading.md).
+- [Unitization inclusion](../../../../not-yet-classified/unitization/unitization-inclusion.md).
 
 ## Expansion
 

@@ -32,19 +32,19 @@ module.
 
 ## Depends on
 
-- [Norm-compatible right C-star modules](../hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md).
-- [Completed standard module](../../not-yet-classified/standard/standard.md).
-- [Countably indexed standard module](../../not-yet-classified/standard/h.md).
-- [Adjointable endomorphisms](../../not-yet-classified/adjointable/end.md).
-- [Unitary module equivalences](../../not-yet-classified/unitary/unitary-equiv.md).
+- [Norm-compatible right C-star modules](../norm-compatible-right-cstar-modules.md).
+- [Completed standard module](../../../../not-yet-classified/standard/standard.md).
+- [Countably indexed standard module](../../../../not-yet-classified/standard/h.md).
+- [Adjointable endomorphisms](../../../../not-yet-classified/adjointable/end.md).
+- [Unitary module equivalences](../../../../not-yet-classified/unitary/unitary-equiv.md).
 - [Graded Hilbert-module and tensor inputs](graded-interior-tensor-product.md).
 
 ## Proof depends on
 
-- [Finite-support standard module](../../not-yet-classified/standard/standard-pre.md).
-- [Unitization inclusion](../../not-yet-classified/unitization/unitization-inclusion.md).
-- [Module rank-one operators](../../not-yet-classified/compact/rank-one.md).
-- [Right module factorization](../../not-yet-classified/factorization/exists-right-factor.md).
+- [Finite-support standard module](../../../../not-yet-classified/standard/standard-pre.md).
+- [Unitization inclusion](../../../../not-yet-classified/unitization/unitization-inclusion.md).
+- [Module rank-one operators](../../../../not-yet-classified/compact/rank-one.md).
+- [Right module factorization](../../../../not-yet-classified/factorization/exists-right-factor.md).
 
 ## Expansion
 

@@ -15,8 +15,8 @@ and module universes are included.
 
 ## Depends on
 
-- [C-star algebras](../cstar-algebra.md)
-- [Canonical positive elements](../../not-yet-classified/weight/positive-element.md)
+- [C-star algebras](../../cstar-algebra.md)
+- [Canonical positive elements](../../../not-yet-classified/weight/positive-element.md)
 
 ## Proof depends on
 

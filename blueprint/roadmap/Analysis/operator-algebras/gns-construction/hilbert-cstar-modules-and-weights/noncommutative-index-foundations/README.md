@@ -12,6 +12,7 @@ defining constructions from comparison and exactness theorems.
 
 ## Constructions and results
 
+- [Compact-parametrix theorem](atkinson-compact-parametrix.md).
 - [Spatial and maximal C-star tensor products](cstar-tensor-products.md).
 - [Full and reduced crossed products](full-and-reduced-crossed-products.md).
 - [Reconstruction from a Busby homomorphism](busby-reconstruction.md).
@@ -24,11 +25,10 @@ defining constructions from comparison and exactness theorems.
 
 ## Background
 
-- [Compact-parametrix theorem](../../operator-theory/compact-and-fredholm/atkinson-compact-parametrix.md).
-- [Calkin quotient](../../not-yet-classified/calkin/calkin-algebra.md).
-- [Exact C-star extensions](../../not-yet-classified/basic/cstar-extension.md).
-- [Completed standard Hilbert module](../../not-yet-classified/standard/standard.md).
-- [Index homotopy](../../operator-theory/compact-and-fredholm/homotopy-invariance-of-the-fredholm-index/README.md).
+- [Calkin quotient](../../../../not-yet-classified/calkin/calkin-algebra.md).
+- [Exact C-star extensions](../../../../not-yet-classified/basic/cstar-extension.md).
+- [Completed standard Hilbert module](../../../../not-yet-classified/standard/standard.md).
+- [Index homotopy](../../../../operator-theory/compact-and-fredholm/homotopy-invariance-of-the-fredholm-index/README.md).
 
 ## Sources
 

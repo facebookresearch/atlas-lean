@@ -48,16 +48,16 @@ separability, nuclearity, a unit, or a finite-dimensional representation.
 
 ## Depends on
 
-- [Nonunital C-star algebras](../cstar-algebra.md).
-- [Explicit C-star gradings](../../not-yet-classified/grading/cstar-grading.md).
+- [Nonunital C-star algebras](../../../cstar-algebra.md).
+- [Explicit C-star gradings](../../../../not-yet-classified/grading/cstar-grading.md).
 - [Graded interior tensor construction](graded-interior-tensor-product.md).
-- [C-star seminorms](../../not-yet-classified/seminorm/cstar-seminorm.md).
+- [C-star seminorms](../../../../not-yet-classified/seminorm/cstar-seminorm.md).
 
 ## Proof depends on
 
-- [Gelfand–Naimark representation](../c-star-algebra-gelfand-naimark.md).
-- [Unitization inclusion](../../not-yet-classified/unitization/unitization-inclusion.md).
-- [Completion in a C-star seminorm](../../not-yet-classified/seminorm-non-unital-completion/non-unital-completion.md).
+- [Gelfand–Naimark representation](../../../c-star-algebra-gelfand-naimark.md).
+- [Unitization inclusion](../../../../not-yet-classified/unitization/unitization-inclusion.md).
+- [Completion in a C-star seminorm](../../../../not-yet-classified/seminorm-non-unital-completion/non-unital-completion.md).
 
 ## Expansion
 

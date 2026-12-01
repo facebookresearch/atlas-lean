@@ -3,8 +3,8 @@
 Let $M$ be a von Neumann algebra and $\phi:M_+\to[0,\infty]$ a faithful normal
 semifinite weight. Faithfulness means that a positive element has zero weight
 only when it is zero. Normality preserves suprema of increasing bounded nets
-of positive elements. Semifiniteness means
-$\phi(a)=\sup\{\phi(b):0\le b\le a,\ \phi(b)<\infty\}$.
+of positive elements. Semifiniteness means that the complex linear span of
+$\{a\in M_+:\phi(a)<\infty\}$ is ultraweakly dense in $M$.
 Use the finite-domain GNS completion $(H_\phi,\pi_\phi,\Lambda_\phi)$.
 On $\Lambda_\phi(n_\phi\cap n_\phi^*)$, define
 $S_0\Lambda_\phi(x)=\Lambda_\phi(x^*)$.
@@ -23,13 +23,13 @@ semicontinuity and faithfulness of a C-star weight.
 ## Depends on
 
 - [Extended-weight GNS models](extended-weight-gns-models.md)
-- [Extended positive weights](../../not-yet-classified/weight/weight.md)
-- [Represented von Neumann algebras](../../not-yet-classified/generated/generated-by.md)
+- [Extended positive weights](../../../not-yet-classified/weight/weight.md)
+- [Represented von Neumann algebras](../../../not-yet-classified/generated/generated-by.md)
 
 ## Proof depends on
 
-- [Unbounded adjoints, polar decomposition and spectral calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
-- [Positive adjoint squares](../../not-yet-classified/weight/left-square.md)
+- [Unbounded adjoints, polar decomposition and spectral calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Positive adjoint squares](../../../not-yet-classified/weight/left-square.md)
 
 ## Expansion
 

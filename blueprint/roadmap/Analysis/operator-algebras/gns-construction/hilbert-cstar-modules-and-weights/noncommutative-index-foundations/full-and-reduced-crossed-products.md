@@ -46,16 +46,16 @@ constructions.
 
 ## Depends on
 
-- [Point-norm C-star actions](../../not-yet-classified/point-norm-action/point-norm-cstar-action.md).
-- [Covariant representations](../../not-yet-classified/covariant-representation/covariant-representation.md).
+- [Point-norm C-star actions](../../../../not-yet-classified/point-norm-action/point-norm-cstar-action.md).
+- [Covariant representations](../../../../not-yet-classified/covariant-representation/covariant-representation.md).
 - [C-star tensor and completion foundations](cstar-tensor-products.md).
-- [C-star seminorms](../../not-yet-classified/seminorm/cstar-seminorm.md).
-- [Nonunital seminorm completion](../../not-yet-classified/seminorm-non-unital-completion/non-unital-completion.md).
+- [C-star seminorms](../../../../not-yet-classified/seminorm/cstar-seminorm.md).
+- [Nonunital seminorm completion](../../../../not-yet-classified/seminorm-non-unital-completion/non-unital-completion.md).
 
 ## Proof depends on
 
-- [Gelfand–Naimark representation](../c-star-algebra-gelfand-naimark.md).
-- [Unitization inclusion](../../not-yet-classified/unitization/unitization-inclusion.md).
+- [Gelfand–Naimark representation](../../../c-star-algebra-gelfand-naimark.md).
+- [Unitization inclusion](../../../../not-yet-classified/unitization/unitization-inclusion.md).
 
 ## Expansion
 
