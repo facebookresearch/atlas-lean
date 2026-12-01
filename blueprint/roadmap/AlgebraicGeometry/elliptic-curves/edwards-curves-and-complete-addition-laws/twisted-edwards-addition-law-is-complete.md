@@ -13,6 +13,7 @@ For $a=1$ this is Bernstein and Lange's completeness of the Edwards addition law
 ## Depends on
 
 - [Twisted Edwards curve](twisted-edwards-curve.md)
+- [Twisted Edwards addition law](twisted-edwards-addition-law.md), for the conclusion that the law is defined for every pair of $k$-points
 
 ## Proof depends on
 

@@ -10,3 +10,4 @@ Separating implication and local reasoning in the heap model, abstract separatio
 - [Operational locality and the frame rule](operational-locality/README.md)
 - [Permission accounting and share models](permission-accounting/README.md)
 - [Regular graph constraints](regular-graph-constraints/README.md)
+- [Decision problems for separation logic](separation-logic-decision-problems/README.md)

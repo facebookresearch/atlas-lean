@@ -3,6 +3,7 @@
 Twisted Edwards curves, their addition law and its completeness, and Bosma and Lenstra's addition laws and complete systems on Weierstrass curves.
 
 - [Twisted Edwards curve](twisted-edwards-curve.md)
+- [Twisted Edwards addition law](twisted-edwards-addition-law.md)
 - [The twisted Edwards addition law preserves the curve](edwards-addition-law-preserves-the-curve.md)
 - [The twisted Edwards addition law is complete when $a$ is a square and $d$ is not](twisted-edwards-addition-law-is-complete.md)
 - [The Edwards addition law is the group law of an elliptic curve](edwards-addition-agrees-with-the-weierstrass-group-law.md)

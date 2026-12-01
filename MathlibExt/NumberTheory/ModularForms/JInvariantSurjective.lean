@@ -48,6 +48,9 @@ domain `ModularGroup.fd` (`WLight.jFunction_image_fd`).
   closed.
 * `WLight.surjective_jFunction`, `PeriodPair.surjective_jInvariant_ofTau`,
   `WLight.jFunction_image_fd`: surjectivity.
+* `WLight.jFunction_eq_iff`, `WLight.exists_eq_smul_of_jFunction_eq`: `j(τ) = j(τ')` exactly when
+  `τ' = γτ` for some `γ ∈ SL₂(ℤ)`; `WLight.bijective_jFunctionOrbit`: `j` induces a bijection
+  `SL₂(ℤ) \ ℍ → ℂ` (`WLight.jFunctionOrbit`).
 
 ## Proof
 
@@ -312,13 +315,58 @@ domain `ModularGroup.fd` $= \{\tau : |\tau| \geq 1, |\operatorname{Re}\tau| \leq
 `WLight.jFunction` is all of $\mathbb{C}$.
 
 Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Spring 2022,
-Lecture 15, Theorem 15.11, pp. 7–8 (the surjectivity of $j$ restricted to $F$; the injectivity
-on the half-open domain $F$ is not stated here, and `ModularGroup.fd` is the closed domain). -/
+Lecture 15, Theorem 15.11, pp. 7–8 (the surjectivity of $j$ restricted to $F$; `ModularGroup.fd`
+is the closed domain, and the injectivity modulo $\mathrm{SL}_2(\mathbb{Z})$ is
+`WLight.jFunction_eq_iff`). -/
 theorem jFunction_image_fd : jFunction '' ModularGroup.fd = Set.univ := by
   refine Set.eq_univ_of_forall fun w ↦ ?_
   obtain ⟨τ, rfl⟩ := surjective_jFunction w
   obtain ⟨g, hg⟩ := ModularGroup.exists_smul_mem_fd τ
   exact ⟨g • τ, hg, ModularCurve.E4_cube_div_discriminant_smul g τ⟩
+
+/-- **The $j$-function separates the orbits of $\mathrm{SL}_2(\mathbb{Z})$.** For $\tau, \tau'$
+in the upper half-plane, $j(\tau) = j(\tau')$ if and only if $\tau' = \gamma\tau$ for some
+$\gamma \in \mathrm{SL}_2(\mathbb{Z})$ (`WLight.jFunction` is `PeriodPair.jInvariant` of
+$(1, \tau)$, and lattices with the same $j$-invariant are homothetic).
+
+Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Spring 2022,
+Lecture 15, Theorem 15.11 and its proof, pp. 7–8 (the injectivity of $j$ on $F$), with
+Lemma 15.9, p. 6. -/
+theorem jFunction_eq_iff (τ τ' : ℍ) : jFunction τ = jFunction τ' ↔ ∃ γ : SL(2, ℤ), τ' = γ • τ := by
+  rw [← PeriodPair.jInvariant_ofTau_eq_jFunction, ← PeriodPair.jInvariant_ofTau_eq_jFunction]
+  exact PeriodPair.jInvariant_ofTau_eq_iff τ τ'
+
+/-- **Injectivity of $j$ modulo $\mathrm{SL}_2(\mathbb{Z})$.** If $j(\tau) = j(\tau')$ for
+$\tau, \tau'$ in the upper half-plane, then $\tau' = \gamma\tau$ for some
+$\gamma \in \mathrm{SL}_2(\mathbb{Z})$.
+
+Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Spring 2022,
+Lecture 15, Theorem 15.11 and its proof, pp. 7–8. -/
+theorem exists_eq_smul_of_jFunction_eq {τ τ' : ℍ} (h : jFunction τ = jFunction τ') :
+    ∃ γ : SL(2, ℤ), τ' = γ • τ :=
+  (jFunction_eq_iff τ τ').mp h
+
+/-- The map $\mathrm{SL}_2(\mathbb{Z}) \backslash \mathbb{H} \to \mathbb{C}$ induced by the
+$j$-function (well defined by `ModularCurve.E4_cube_div_discriminant_smul`). -/
+noncomputable def jFunctionOrbit : MulAction.orbitRel.Quotient SL(2, ℤ) ℍ → ℂ :=
+  Quotient.lift jFunction fun _ _ h ↦ by
+    obtain ⟨γ, rfl⟩ := MulAction.mem_orbit_iff.mp (MulAction.orbitRel_apply.mp h)
+    exact ModularCurve.E4_cube_div_discriminant_smul γ _
+
+/-- **$j$ is a bijection $\mathrm{SL}_2(\mathbb{Z}) \backslash \mathbb{H} \to \mathbb{C}$.**
+The map induced by `WLight.jFunction` on the orbits of $\mathrm{SL}_2(\mathbb{Z})$ is bijective.
+
+Source: Andrew V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Spring 2022,
+Lecture 15, Theorem 15.11, pp. 7–8 (the restriction of $j$ to the fundamental region $F$ is a
+bijection onto $\mathbb{C}$; $F$ is a set of representatives of the orbits). -/
+theorem bijective_jFunctionOrbit : Function.Bijective jFunctionOrbit := by
+  refine ⟨fun x y hxy ↦ ?_, fun w ↦ ?_⟩
+  · induction x using Quotient.inductionOn with | h τ => ?_
+    induction y using Quotient.inductionOn with | h τ' => ?_
+    obtain ⟨γ, rfl⟩ := exists_eq_smul_of_jFunction_eq hxy
+    exact (Quotient.sound (MulAction.orbitRel_apply.mpr ⟨γ, rfl⟩)).symm
+  · obtain ⟨τ, rfl⟩ := surjective_jFunction w
+    exact ⟨Quotient.mk _ τ, rfl⟩
 
 end WLight
 
