@@ -73,6 +73,9 @@ of largest depth.
 
 - [Hierarchical partition](../hierarchical-partition.md)
 - [Exploration trees](../exploration-trees.md)
+- [Expanded nodes of an exploration tree](../expanded-nodes.md)
+- [Depth of a finite set of nodes](../depth-of-a-finite-set-of-nodes.md)
+- [An exploration tree is finite](../exploration-trees-are-finite.md)
 - [Noisy evaluations](noisy-evaluations.md)
 - [Deterministic strategy](strategies-and-interaction/deterministic-strategy.md)
 - [Cardinality of a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
