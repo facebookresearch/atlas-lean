@@ -1,6 +1,6 @@
 # Cohomological Serre spectral sequence
 
-For a fibration $F\to E\xrightarrow{p}B$ over a path connected CW base with nonempty fibre and with coefficients in a commutative ring $R$, the first-quadrant cohomological spectral sequence has
+For a Serre fibration $F\to E\xrightarrow{p}B$ over a path connected CW base with nonempty fibre and with coefficients in a commutative ring $R$, the first-quadrant cohomological spectral sequence has
 
 $$
 E_2^{s,t}=H^s(B;\mathcal H^t(F;R))\quad\Longrightarrow\quad H^{s+t}(E;R),
@@ -40,5 +40,6 @@ are induced by the projection and the inclusion of a fibre.
 
 ## Sources
 
+- Haynes Miller, [*Lectures on Algebraic Topology II*](https://ocw.mit.edu/courses/18-906-algebraic-topology-ii-spring-2020/resources/mit18_906s20_ch4/), Chapter 4, pp. 100–101 and Theorem 29.2 for a Serre fibration and fibre cohomology coefficients.
 - Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.2, Theorem 1.14 for the cohomological construction with trivial action; §1.1, “Local Coefficients,” for the modification by monodromy.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289.007), second edition, “The Leray–Serre spectral sequence I.”

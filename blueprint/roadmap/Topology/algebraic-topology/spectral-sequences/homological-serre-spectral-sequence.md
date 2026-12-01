@@ -1,6 +1,6 @@
 # Homological Leray–Serre spectral sequence
 
-Let $F\to E\xrightarrow{p}B$ be a fibration with nonempty fibre over a path connected CW base, and let $R$ be a commutative coefficient ring. Its first-quadrant homological spectral sequence has
+Let $F\to E\xrightarrow{p}B$ be a Serre fibration with nonempty fibre over a path connected CW base, and let $R$ be a commutative coefficient ring. Its first-quadrant homological spectral sequence has
 
 $$
 E^2_{s,t}=H_s(B;\mathcal H_t(F;R))\quad\Longrightarrow\quad H_{s+t}(E;R),
@@ -43,5 +43,6 @@ the two edge maps by the maps of filtered spaces.
 
 ## Sources
 
+- Haynes Miller, [*Lectures on Algebraic Topology II*](https://ocw.mit.edu/courses/18-906-algebraic-topology-ii-spring-2020/resources/mit18_906s20_ch4/), Chapter 4, Theorem 24.1 for a Serre fibration and the fibre local coefficient system.
 - Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.1, Theorem 1.3 and “Local Coefficients,” for the theorem and the skeletal construction.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289.007), second edition, for the Leray–Serre construction and edge homomorphisms.

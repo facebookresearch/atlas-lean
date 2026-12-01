@@ -21,7 +21,7 @@ The pushout-product axiom for the stable model structure ensures that the
 point-set product preserves stable equivalences between cofibrant models.
 The derived function spectrum is right adjoint to smashing with a fixed
 spectrum. At the point-set level the free spectrum at level zero carries the
-based smash product to the spectrum smash product.
+pointed simplicial smash product to the spectrum smash product.
 
 ## Depends on
 
@@ -29,7 +29,7 @@ based smash product to the spectrum smash product.
 - [The tensor product of modules over a commutative monoid object](../../not-yet-classified/tensor/tensor-obj.md)
 - [Suspension spectra](suspension-spectra.md)
 - [Sphere spectrum](../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
-- [Smash product of based spaces](smash-product-of-based-spaces.md)
+- [The smash product of pointed simplicial sets](smash-product-of-pointed-simplicial-sets.md)
 
 ## Proof depends on
 
