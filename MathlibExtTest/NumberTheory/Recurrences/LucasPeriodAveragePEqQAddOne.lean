@@ -17,15 +17,21 @@ private def params : LucasSequenceParams where
   q := 3
   q_ne_zero := by decide
 
+-- Read the literal fixture's projections here; the computations below use only 4 and 3.
+private theorem params_fields : params.p = 4 ∧ params.q = 3 := by
+  with_unfolding_all exact ⟨rfl, rfl⟩
+
 private theorem terms : lucasU params 2 = 4 ∧ lucasU params 3 = 13 := by
   have h₂ : lucasU params 2 = 4 := by
-    rw [lucasU_add_two params 0, lucasU_one, lucasU_zero]
+    rw [lucasU_add_two params 0, lucasU_one, lucasU_zero, params_fields.1, params_fields.2]
     decide
   refine ⟨h₂, ?_⟩
-  rw [lucasU_add_two params 1, h₂, lucasU_one]
+  rw [lucasU_add_two params 1, h₂, lucasU_one, params_fields.1, params_fields.2]
   decide
 
-private theorem coprime_modulus : IsCoprime (2 : ℤ) params.q := ⟨-1, 1, by decide⟩
+private theorem coprime_modulus : IsCoprime (2 : ℤ) params.q := by
+  rw [params_fields.2]
+  exact ⟨-1, 1, by decide⟩
 
 -- Compute the discriminant, the two recurrence identities, and the congruence using
 -- U₂ = 4 and U₃ = 13, computed by the second-order recurrence instead of the new theorem.
@@ -33,7 +39,7 @@ example : params.p ^ 2 - 4 * params.q = 4 ∧
     (params.q - 1) * lucasU params 2 = params.q ^ 2 - 1 ∧
     lucasU params 3 = params.q * lucasU params 2 + 1 ∧
     lucasU params 3 ≡ 1 [ZMOD params.q] := by
-  rw [terms.1, terms.2]
+  rw [terms.1, terms.2, params_fields.1, params_fields.2]
   decide
 
 -- The residues modulo 2 are 0, 1, 0, 1. Index 1 is not a return of either kind;
@@ -67,6 +73,15 @@ example : lucasUPeriod params 2 = 2 ∧ lucasURestrictedPeriod params 2 = 2 := b
   omega
 
 example (hnd : IsNondegenerateLucasPair params.p params.q) :
-    lucasUPeriod params 2 = lucasURestrictedPeriod params 2 :=
-  (lucasUPeriod_eq_restricted_of_p_eq_q_add_one params (by decide) (by decide) (by decide)
-    hnd).2.2.2.2 2 (by decide) coprime_modulus
+    lucasUPeriod params 2 = lucasURestrictedPeriod params 2 := by
+  have hp : params.p = params.q + 1 := by
+    rw [params_fields.1, params_fields.2]
+    decide
+  have hq1 : params.q ≠ 1 := by
+    rw [params_fields.2]
+    decide
+  have hq2 : params.q ≠ -1 := by
+    rw [params_fields.2]
+    decide
+  exact (lucasUPeriod_eq_restricted_of_p_eq_q_add_one params hp hq1 hq2 hnd).2.2.2.2
+    2 (by decide) coprime_modulus
