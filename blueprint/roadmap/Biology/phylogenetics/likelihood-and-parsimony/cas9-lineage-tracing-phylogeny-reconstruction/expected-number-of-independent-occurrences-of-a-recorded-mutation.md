@@ -12,7 +12,7 @@ with $\mathbb{E}(X) = 2pqh = qh$ when $p = \frac12$. Consequently:
 - if $p = \frac12$, $\mathbb{E}(X) = O(\log n)$;
 - if $p < \frac12$, $\mathbb{E}(X) = O\bigl(n^{\log_2(2 - 2p)}\bigr)$.
 
-For fixed $h$, $\mathbb{E}(X)$ is proportional to $q$ and, as a function of $p$, rises and then falls: rare mutation leaves little to repeat, while frequent mutation edits the site near the root and leaves few unedited lineages.
+For fixed $h$, $\mathbb{E}(X)$ is proportional to $q$ and, for $h \ge 2$, as a function of $p$ it rises and then falls (for $h = 1$ it is $2pq$, increasing in $p$): rare mutation leaves little to repeat, while frequent mutation edits the site near the root and leaves few unedited lineages.
 
 ## Expansion
 

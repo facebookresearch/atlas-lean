@@ -8,7 +8,7 @@ $$-\lfloor d/2 \rfloor \le p_t \le \lfloor d/2 \rfloor, \qquad t = 1, \dots, b -
 
 So every neighbour pair is found among pairs sharing such a pattern, one member at zero offset. Patterns are enumerated depth-first by extending one block at a time, grouping strings with equal block contents by radix sort and pruning when fewer than two strings remain or none matches at zero offset; candidate pairs are verified by computing a diagonal band of width $2d + 1$ of the edit-distance matrix in $O(d\ell)$ time. Duplicate reports are suppressed without memory by keeping only the **canonical** match, the occurrence $(y, p)$ that is lexicographically smallest (blocks first, then offsets); deciding whether a given match is canonical takes $O(d\ell)$ time.
 
-**Affine gap costs.** If the cost is $f + g_o\gamma_o + g_e\gamma_e \le d$ with $f$ mismatches, $g_o$ gap openings and $g_e$ gap positions, equal lengths force equal numbers of gap positions $g$ in the two strings, so $g_e = 2g$ and $g_o \ge 2$ when $g > 0$; then $2g\gamma_e \le d - 2\gamma_o$ and the offsets can be restricted to $|p_t| \le \lfloor (d - 2\gamma_o)/(2\gamma_e) \rfloor$, shrinking the search when gaps cost more than substitutions.
+**Affine gap costs.** If the cost is $f + g_o\gamma_o + g_e\gamma_e \le d$ with $f$ mismatches, $g_o$ gap openings and $g_e$ gap positions, equal lengths force equal numbers of gap positions $g$ in the two strings, so $g_e = 2g$ and $g_o \ge 2$ when $g > 0$; then $2g\gamma_e \le d - 2\gamma_o$ and the offsets can be restricted to $|p_t| \le \max\{0, \lfloor (d - 2\gamma_o)/(2\gamma_e) \rfloor\}$ (gapless neighbours need $p_t = 0$ even when $d < 2\gamma_o$), shrinking the search when gaps cost more than substitutions.
 
 ## Expansion
 

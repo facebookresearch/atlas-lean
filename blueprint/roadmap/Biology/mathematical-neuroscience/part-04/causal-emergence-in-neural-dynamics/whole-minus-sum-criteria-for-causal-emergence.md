@@ -10,9 +10,11 @@ $$\Gamma^{(1)}_{t,t'}(V) = \max_j I(V_t; X_{t'}^j).$$
 
 **Proposition.** For any PID satisfying the basic axioms:
 
-1. $\Psi^{(k)}_{t,t'}(V) > 0$ is sufficient for $V$ to be causally emergent of order $k$;
-2. $\Delta^{(k)}_{t,t'}(V) > 0$ is sufficient for $V$ to exert downward causation;
-3. $\Psi^{(k)}_{t,t'}(V) > 0$ together with $\Gamma^{(k)}_{t,t'}(V) = 0$ is sufficient for causal decoupling.
+1. $\Psi^{(1)}_{t,t'}(V) > 0$ is sufficient for $V$ to be causally emergent of order $1$;
+2. $\Delta^{(1)}_{t,t'}(V) > 0$ is sufficient for $V$ to exert downward causation of order $1$;
+3. $\Psi^{(1)}_{t,t'}(V) > 0$ together with $\Gamma^{(1)}_{t,t'}(V) = 0$ is sufficient for causal decoupling of order $1$.
+
+(The source states the same criteria at every order $k$, with order-$k$ quantities defined in its supplementary appendix; only $k = 1$ is defined here.)
 
 The criteria use only mutual informations between pairs of variables, so for $k = 1$ they scale linearly in $n$; they can miss emergence (false negatives) because redundancy among the parts makes them more negative.
 

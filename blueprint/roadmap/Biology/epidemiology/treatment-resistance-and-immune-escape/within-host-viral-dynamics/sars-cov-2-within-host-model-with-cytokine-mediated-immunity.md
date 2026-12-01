@@ -27,7 +27,9 @@ Further equilibria with innate immunity only ($T = B = A = 0$) and with full inn
 
 **Antiviral treatment.** With a drug blocking infection with efficacy $\epsilon_1$ (replacing $\beta$ by $(1-\epsilon_1)\beta$) and one blocking virion production with efficacy $\epsilon_2$ (replacing $k_1$ by $(1-\epsilon_2)k_1$), the control reproduction number is
 
-$$\mathcal{R}_c = (1-\epsilon_1)(1-\epsilon_2)\,\mathcal{R}_0 < \mathcal{R}_0 .$$
+$$\mathcal{R}_c = (1-\epsilon_1)(1-\epsilon_2)\,\mathcal{R}_0 \le \mathcal{R}_0 ,$$
+
+for efficacies $\epsilon_1, \epsilon_2 \in [0, 1]$, with strict inequality whenever $\epsilon_1 + \epsilon_2 > 0$.
 
 ## Expansion
 

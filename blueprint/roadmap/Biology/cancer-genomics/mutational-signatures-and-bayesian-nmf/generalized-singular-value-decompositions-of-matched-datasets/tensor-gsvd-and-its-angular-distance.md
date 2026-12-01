@@ -18,9 +18,9 @@ The tensor GSVD exists for tensors of any order and is unique up to signs and ro
 
 **Theorem.** With the tensor GSVD angular distance $\Theta_{abc} = \arctan(\mathcal R_{1,abc}/\mathcal R_{2,abc}) - \pi/4$,
 
-$$\Theta_{abc} = \theta_a \qquad \text{for all } a, b, c .$$
+$$\Theta_{abc} = \theta_a \qquad \text{for all } a, b, c \text{ with } \mathcal R_{2,abc} \ne 0 .$$
 
-In particular $\mathcal R_{1,abc}/\mathcal R_{2,abc} = \sigma_{1,a}/\sigma_{2,a} > 0$, so $|\Theta_{abc}| \le \pi/4$, although the core entries themselves need not be positive.
+Here $\mathcal R_{1,abc} = 0$ exactly when $\mathcal R_{2,abc} = 0$ (both are $\sigma_{i,a}$ times the same entry of $V^{\mathsf T}(V_x^{-\mathsf T} \otimes V_y^{-\mathsf T})$), and then $\Theta_{abc}$ is undefined. In particular, for the other entries $\mathcal R_{1,abc}/\mathcal R_{2,abc} = \sigma_{1,a}/\sigma_{2,a} > 0$, so $|\Theta_{abc}| \le \pi/4$, although the core entries themselves need not be positive.
 
 ## Expansion
 

@@ -10,7 +10,7 @@ The **fragment conflict graph** $G_F$ has a vertex per fragment and an edge per 
 
 $$w(e) = \big(n_{00}(e) + n_{11}(e)\big) - \big(n_{01}(e) + n_{10}(e)\big),$$
 
-so $w(e) > 0$ favours the in-phase relation ($k$, $l$ carry equal alleles on each haplotype) and $w(e) < 0$ the out-of-phase relation. Any spanning tree of a connected $G_C$ determines a unique phasing by propagating majority-rule edge relations.
+so $w(e) > 0$ favours the in-phase relation ($k$, $l$ carry equal alleles on each haplotype) and $w(e) < 0$ the out-of-phase relation. Any spanning tree of a connected $G_C$ whose edges all have nonzero weight determines a unique phasing by propagating majority-rule edge relations (a zero-weight edge carries no relation).
 
 **Proposition (conflicting cycles).** A simple cycle of $G_C$ is **conflicting**, meaning two paths around it between the same vertices imply different phasings, if and only if it contains an edge of weight $0$ or an odd number of edges of negative weight.
 

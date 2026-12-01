@@ -13,7 +13,7 @@ a metric. Given input trees $\mathcal T = \{T_1, \dots, T_n\}$ on $V$, the *pare
 
 1. Every spanning arborescence $R$ of $G_{\mathcal T}$ satisfies $d(\mathcal T, R) = 2\,[\,n(m-1) - \ell(R)\,]$, where $\ell(R)$ is its total weight. Hence some optimal SCT solution is a maximum-weight spanning arborescence of $G_{\mathcal T}$; in particular one can take every consensus edge to occur in some input tree, and every edge shared by all input trees to be in the consensus.
 2. For a fixed clustering $\sigma$, MCT decomposes into $k$ independent SCT problems, one per cluster; the analogous edge properties hold cluster by cluster.
-3. The optimal MCT cost is monotonically decreasing in $k$ (it is $0$ when $k = n$).
+3. The optimal MCT cost is non-increasing in $k$ (it is $0$ when $k = n$); it need not decrease strictly, since $n$ identical input trees have cost $0$ for every $k$.
 4. MCT is NP-hard.
 
 ## Expansion

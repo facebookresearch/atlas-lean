@@ -14,7 +14,7 @@ and let $N_i$ be $D_i$ with its degenerate vertices suppressed. Both $N_1$ and $
 
 **Theorem (binary counterexample).** For every $n \ge 3$ there are binary phylogenetic networks $H_1, H_2$ on $X$, obtained from $D_1, D_2$ by replacing the root star with a binary tree on $B_n^i$, each in-star of $y_j$ with a binary tree, and each high-outdegree vertex $u$ with a rooted caterpillar on its children, that are not equivalent but are network-equivalent.
 
-In particular, for every taxon set of size at least $3$ there are inequivalent networks with exactly the same trinets; the supplementary material shows they also display the same trees. A method that outputs a network from all of its proper subnetworks, or from all displayed trees, can therefore return an incorrect history. The examples have level exponential in $|X|$, so encoding of networks of low level (for example, linear in $|X|$) is left open.
+In particular, for every taxon set of size at least $4$ there are inequivalent networks with exactly the same trinets, while for $|X| = 3$ the only trinet of a recoverable network is the network itself; the supplementary material shows they also display the same trees. A method that outputs a network from all of its proper subnetworks, or from all displayed trees, can therefore return an incorrect history. The examples have level exponential in $|X|$, so encoding of networks of low level (for example, linear in $|X|$) is left open.
 
 ## Depends on
 

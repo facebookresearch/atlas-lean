@@ -14,7 +14,7 @@ A sub-unit $j$ **implements** a term (conjunction) $t$ if, for every input $x$, 
 
 **Proposition (CNF construction).** With enough sub-units that are spiking or saturating, a two-stage neuron implements every positive Boolean function: one sub-unit per prime clause of its complete positive conjunctive normal form.
 
-**Proposition (impossibility).** A sub-unit with a strictly sub-linear activation cannot implement, in the sense above, a conjunction (term) $x_{i_1} \wedge \dots \wedge x_{i_r}$ with $r \ge 2$; hence a neuron whose sub-units are all saturating cannot implement a function through its complete DNF.
+**Proposition (impossibility).** A sub-unit with a strictly sub-linear activation cannot implement, in the sense above, a conjunction (term) $x_{i_1} \wedge \dots \wedge x_{i_r}$ with $r \ge 2$; hence a neuron whose sub-units are all saturating cannot implement, through its complete DNF, any positive function that has a prime term with at least two variables (a function whose prime terms are single variables, such as $x_1 \vee x_2$, is implemented by one saturating unit per variable).
 
 In particular, passive (saturating) dendrites suffice for a single neuron to compute linearly non-separable positive functions, contrary to the view that dendritic spikes are needed.
 

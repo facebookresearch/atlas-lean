@@ -4,11 +4,11 @@ Fix tuning-curve derivatives $\mu' \in \mathbb{R}^n$ and noise variances $\sigma
 
 $$\mathcal{S} = \{\Sigma \in \mathbb{R}^{n\times n} : \Sigma = \Sigma^{\top} \succeq 0,\ \Sigma_{ii} = \sigma_i^2\},$$
 
-is a compact convex set (a **spectrahedron**, the slice of the positive semidefinite cone by the diagonal constraints), parametrized by the $n(n-1)/2$ noise correlations. Let $\mathcal{R} \subseteq \mathcal{S}$ be any compact convex region of allowed correlations (for example $\mathcal{S}$ itself, or $\mathcal{S}$ intersected with a norm ball on the correlations) on which the information measure is finite.
+is a compact convex set (a **spectrahedron**, the slice of the positive semidefinite cone by the diagonal constraints), parametrized by the $n(n-1)/2$ noise correlations. Let $\mathcal{R} \subseteq \mathcal{S}$ be any compact convex region of allowed correlations (for example $\mathcal{S}_\epsilon = \{\Sigma \in \mathcal{S} : \Sigma \succeq \epsilon I\}$ with $0 < \epsilon \le \min_i \sigma_i^2$, possibly intersected with a norm ball on the correlations) contained in the positive definite cone, so that the information measure is finite on it.
 
 **Theorem.** The linear Fisher information $I_F(\Sigma) = \mu'^{\top}\Sigma^{-1}\mu'$ is a convex function of $\Sigma$ on the positive definite cone. Consequently its maximum over $\mathcal{R}$ is attained at a boundary point of $\mathcal{R}$, and indeed at an extreme point of $\mathcal{R}$. The same holds for the optimal-linear-estimator information and for Gaussian mutual information.
 
-For $\mathcal{R} = \mathcal{S}$ the boundary consists of singular covariance matrices, so information-optimal correlation structures are degenerate: some linear combination of the responses has zero noise variance.
+On $\mathcal{S}_\epsilon$ the maximum is attained at an extreme point, where $\lambda_{\min}(\Sigma) = \epsilon$; letting $\epsilon \to 0$, the supremum over the positive definite part of $\mathcal{S}$ is approached at singular covariance matrices (the boundary of $\mathcal{S}$), so information-optimal correlation structures are degenerate: some linear combination of the responses has vanishing noise variance.
 
 ## Expansion
 

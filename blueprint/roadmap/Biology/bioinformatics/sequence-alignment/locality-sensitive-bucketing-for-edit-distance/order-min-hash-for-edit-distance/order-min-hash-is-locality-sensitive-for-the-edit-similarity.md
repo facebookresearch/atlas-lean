@@ -10,7 +10,7 @@ Let $n_k = n - k + 1$. The *uniquified k-mer set* $M^w_k(S)$ contains, for every
 
 $$p_1 = \binom{n - n(k+2)(1 - s_1)}{\ell} \Big/ \binom{n_k + kn(1 - s_1)}{\ell}, \qquad p_2 \le \Bigl(\frac{n_k}{L}\Bigr)^{\ell} \binom{L}{\ell} \Big/ \binom{n_k}{\ell}, \quad L = n s_2 - k + 1 .$$
 
-**Lemma (patience sorting).** For integers $n \ge i \ge \ell$, a sequence of length $n$ whose longest increasing subsequence has length at most $i$ has at most $(n/i)^{\ell}\binom{i}{\ell}$ increasing subsequences of length $\ell$, and this bound is tight.
+**Lemma (patience sorting).** For integers $n \ge i \ge \ell$, a sequence of length $n$ whose longest increasing subsequence has length at most $i$ has at most $(n/i)^{\ell}\binom{i}{\ell}$ increasing subsequences of length $\ell$, and this bound is attained whenever $i$ divides $n$.
 
 ## Depends on
 

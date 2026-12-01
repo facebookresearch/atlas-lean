@@ -8,7 +8,7 @@ $$\Pr(f, \alpha) = \Pr\Big(\bigcup_{j=i}^{i+\alpha-1} E_j\Big), \qquad \Pr(f) = 
 
 $\Pr(f, 1)$ is the density $d$, and the union bound gives $\Pr(f, \alpha) \le \min(1, \alpha d)$; large values mean selected $k$-mers are spread out rather than clumped.
 
-**Conservation.** Base $i$ is *conserved* if some $k$-mer covering it is selected in both $S$ and $S'$ at the same position; $\mathrm{Cons}(f, \theta, k)$ is the expected fraction of conserved bases. Let $\alpha(\theta, k)$ be the number of $k$-mers covering a fixed base that are unmutated, and $\Pr(\alpha(\theta,k)) = [\Pr(\alpha = 1), \dots, \Pr(\alpha = k)]$.
+**Conservation.** Base $i$ is *conserved* if some $k$-mer covering it is unmutated (identical in $S$ and $S'$) and selected in both $S$ and $S'$ at the same position; $\mathrm{Cons}(f, \theta, k)$ is the expected fraction of conserved bases. Let $\alpha(\theta, k)$ be the number of $k$-mers covering a fixed base that are unmutated, and $\Pr(\alpha(\theta,k)) = [\Pr(\alpha = 1), \dots, \Pr(\alpha = k)]$.
 
 **Theorem (conservation = spread · runs).** If $f$ is $1$-local,
 

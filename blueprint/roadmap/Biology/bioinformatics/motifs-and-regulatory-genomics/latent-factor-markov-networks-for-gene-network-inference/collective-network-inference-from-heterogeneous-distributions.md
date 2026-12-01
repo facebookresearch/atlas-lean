@@ -10,7 +10,7 @@ with node-wise terms collected in $Q \in \mathbb{R}^{p \times (m-1)}$ and pairwi
 
 $$\theta_{st;jk} = u_s^{\top} Q_{sj} W^{\top} W Q_{tk} u_t .$$
 
-The neighbourhood is $\hat N(s) = \{t \ne s : \sum_{j,k} u_s^{\top} Q_{sj} W^{\top} W Q_{tk} u_t \ne 0\}$, and $U, Q, W$ minimize the summed node-wise multinomial negative log-likelihoods plus elastic-net penalties on $U$, $Q$ and $W$.
+The neighbourhood is $\hat N(s) = \{t \ne s : u_s^{\top} Q_{sj} W^{\top} W Q_{tk} u_t \ne 0 \text{ for some } j, k\}$ (the source's display writes a nonzero sum over $j, k$, which can cancel; its text and the Markov property need one nonzero term), and $U, Q, W$ minimize the summed node-wise multinomial negative log-likelihoods plus elastic-net penalties on $U$, $Q$ and $W$.
 
 **Collective inference (data fusion).** Let $D_x$ ($n_x$ samples) and $D_y$ ($n_y$ samples) be measurements of the same $p$ genes, each modelled by a family of node-conditional exponential-family regressions $P_x$, $P_y$ that may differ in parameters or in type (for example Poisson and multinomial), with nodewise losses $\ell_{s;P}$ as in the single-dataset case. The fused estimator solves
 
@@ -20,7 +20,7 @@ with the latent factors $U$ **shared** across datasets and the interaction matri
 
 $$\hat N(s) = \{t \ne s : \hat\theta_{st; P_x} \ne 0 \ \text{or}\ \hat\theta_{st; P_y} \ne 0\},$$
 
-with $\hat\theta_{st;P_x} = u_s^{\top} W_x^{\top} W_x u_t$ and $\hat\theta_{st;P_y} = \sum_{j,k} u_s^{\top} Q_{y,sj} W_y^{\top} W_y Q_{y,tk} u_t$. The formulation extends to any number of datasets and to any exponential family whose pairwise weights are written as such factor products. The estimator is a nodewise fitting procedure: a family of fitted conditionals is the set of conditionals of a joint Markov network only when that network is normalizable, which for the Poisson component requires all $\hat\theta_{st;P_x} \le 0$, so $\hat N(s)$ is in general a union of regression neighbourhoods. The multinomial conditionals, by contrast, always come from a joint pairwise discrete Markov network, since the state space is finite.
+with $\hat\theta_{st;P_x} = u_s^{\top} W_x^{\top} W_x u_t$ and $\hat\theta_{st;P_y} \ne 0$ meaning that $u_s^{\top} Q_{y,sj} W_y^{\top} W_y Q_{y,tk} u_t \ne 0$ for some $j, k$ (not that their sum over $j, k$ is nonzero). The formulation extends to any number of datasets and to any exponential family whose pairwise weights are written as such factor products. The estimator is a nodewise fitting procedure: a family of fitted conditionals is the set of conditionals of a joint Markov network only when that network is normalizable, which for the Poisson component requires all $\hat\theta_{st;P_x} \le 0$, so $\hat N(s)$ is in general a union of regression neighbourhoods. The multinomial conditionals, by contrast, always come from a joint pairwise discrete Markov network, since the state space is finite.
 
 ## Depends on
 

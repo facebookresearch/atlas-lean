@@ -20,7 +20,7 @@ and $\hat y_{ij} = (o_{ij} - \bar o_{\cdot j}) - \widehat{s_i - \bar s_{\cdot}}$
 
 $$\rho_{lm} = \frac{\sigma^0_{lm}}{\sqrt{(\sigma^0_{ll} + \sigma_e^2)(\sigma^0_{mm} + \sigma_e^2)}} \ \approx \ \rho^0_{lm} \qquad \text{when } \sigma_e^2 \ll \sigma^0_{ll}.$$
 
-**Theorem (concentration).** Let $R_n$ be the matrix of pairwise-complete Pearson correlations of the $\hat y_{ij}$, computed for each pair $(l,m)$ over the samples where both taxa are present. If $\Sigma^0 \in U(K)$ and the presence probabilities averaged over samples are bounded below by some $\delta_{\min} > 0$, that is $\delta_l = \frac1n \sum_{i=1}^n P(M_{il} = 1) > \delta_{\min}$ for every taxon $l$ and $\delta_{l,m} = \frac1n \sum_{i=1}^n P(M_{il} = 1, M_{im} = 1) > \delta_{\min}$ for every pair $l \ne m$ (Assumption 3), then
+**Theorem (concentration).** Let $R = [\rho_{lm}]$ (unit diagonal) and let $R_n$ be the matrix of pairwise-complete Pearson correlations of the $\hat y_{ij}$, computed for each pair $(l,m)$ over the samples where both taxa are present. If $\Sigma^0 \in U(K)$ and the presence probabilities averaged over samples are bounded below by some $\delta_{\min} > 0$, that is $\delta_l = \frac1n \sum_{i=1}^n P(M_{il} = 1) > \delta_{\min}$ for every taxon $l$ and $\delta_{l,m} = \frac1n \sum_{i=1}^n P(M_{il} = 1, M_{im} = 1) > \delta_{\min}$ for every pair $l \ne m$ (Assumption 3), then
 
 $$\| R_n - R \|_{\max} = O_p\!\left(\sqrt{\frac{\log d}{n}}\right).$$
 

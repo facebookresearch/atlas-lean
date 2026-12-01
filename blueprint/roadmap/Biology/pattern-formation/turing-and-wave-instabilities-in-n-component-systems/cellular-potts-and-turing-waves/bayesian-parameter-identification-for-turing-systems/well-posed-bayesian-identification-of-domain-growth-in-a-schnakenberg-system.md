@@ -16,7 +16,7 @@ where $d$ is the diffusion ratio and $\gamma$ the scale parameter. The dilution 
 **Bayesian inverse problem.** Let $p$ be the unknown parameter in a separable Banach space $U$ with prior $P_0$, $\mathcal G : U \to Y$ the observation operator (parameter to observed pattern), and data $y = \mathcal G(p) + \eta$ with Gaussian noise $\eta \sim N(0, \Sigma)$, so the potential is $\Phi(p; y) = \|y - \mathcal G(p)\|_\Sigma^2$ (up to the conventional factor).
 
 - *Bayes' theorem.* If $\Phi$ is measurable and $Z = \int_U \exp(-\Phi(p; y))\, P_0(dp) > 0$, the posterior $P^y$ exists, is absolutely continuous with respect to $P_0$, and $\dfrac{dP^y}{dP_0}(p) = \dfrac{1}{Z} \exp(-\Phi(p; y))$.
-- *Well-posedness.* If (i) for every $\varepsilon > 0$ there is $M$ with $\|\mathcal G(p)\|_\Sigma \le \exp(\varepsilon \|p\|_U^2 + M)$ for all $p$, and (ii) $\mathcal G$ is Lipschitz on bounded sets, then $P^y$ exists and depends continuously on $y$.
+- *Well-posedness.* If the prior $P_0$ is a Gaussian measure on $U$ and (i) for every $\varepsilon > 0$ there is $M$ with $\|\mathcal G(p)\|_\Sigma \le \exp(\varepsilon \|p\|_U^2 + M)$ for all $p$, and (ii) $\mathcal G$ is Lipschitz on bounded sets, then $P^y$ exists and depends continuously on $y$.
 
 **Proposition.** For the growing-domain Schnakenberg system with $a, b, d, \gamma > 0$, the problem of identifying the growth function $\rho$ (with $\rho(0) = 1$ and final size known) satisfies conditions (i)–(ii), so the parameter identification problem is well-posed. The same framework identifies kinetic and diffusion parameters $(a, b, d, \gamma)$ on stationary domains.
 

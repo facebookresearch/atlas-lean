@@ -8,7 +8,7 @@ $$d_\mu(N_1, N_2) = \big|\, \mu(N_1) \,\triangle\, \mu(N_2) \,\big|,$$
 
 the size of the multiset symmetric difference.
 
-**Theorem.** On sbTSTC phylogenetic networks on $S$, $d_\mu$ is a metric up to isomorphism: $d_\mu \ge 0$; $d_\mu(N_1, N_2) = 0$ iff $N_1 \cong N_2$ (leaf-label-preserving isomorphism); $d_\mu$ is symmetric; and $d_\mu(N_1, N_3) \le d_\mu(N_1, N_2) + d_\mu(N_2, N_3)$. On phylogenetic trees it equals the Robinson–Foulds distance (each non-leaf μ-vector is the indicator of a cluster), and it is also a metric on tree-child networks.
+**Theorem.** On sbTSTC phylogenetic networks on $S$, $d_\mu$ is a metric up to isomorphism: $d_\mu \ge 0$; $d_\mu(N_1, N_2) = 0$ iff $N_1 \cong N_2$ (leaf-label-preserving isomorphism); $d_\mu$ is symmetric; and $d_\mu(N_1, N_3) \le d_\mu(N_1, N_2) + d_\mu(N_2, N_3)$. On rooted phylogenetic trees it equals the rooted (cluster) Robinson–Foulds distance $|\mathcal C(T_1) \,\triangle\, \mathcal C(T_2)|$ (each non-leaf μ-vector is the indicator of a cluster), the rooted analogue of the split-based [Robinson–Foulds distance](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/rf-dist.md) of unrooted binary trees, and it is also a metric on tree-child networks.
 
 ## Depends on
 

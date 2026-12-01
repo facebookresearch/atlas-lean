@@ -6,7 +6,7 @@
 
 $$\rho^{G \times H} = \rho^{G} \otimes \rho^{H}, \qquad (\rho^G \otimes \rho^H)_{(i,j)} = \rho^G_i\, \rho^H_j .$$
 
-In general, if $\rho^{G,1}, \dots, \rho^{G,s}$ and $\rho^{H,1}, \dots, \rho^{H,r}$ are the terminal-component bases of $\ker \mathcal L(G)$ and $\ker \mathcal L(H)$, then the products $\rho^{G,k} \otimes \rho^{H,l}$ form a basis of $\ker \mathcal L(G \times H)$. Consequently steady-state microstate probabilities of independent modules factorize, $u^*_{(i,j)} = u^{*,G}_i\, u^{*,H}_j$, even far from equilibrium.
+In general, if $\rho^{G,1}, \dots, \rho^{G,s}$ and $\rho^{H,1}, \dots, \rho^{H,r}$ are the terminal-component bases of $\ker \mathcal L(G)$ and $\ker \mathcal L(H)$, then the products $\rho^{G,k} \otimes \rho^{H,l}$ form a basis of $\ker \mathcal L(G \times H)$. Consequently, when $G$ and $H$ are strongly connected, the unique steady-state microstate probabilities of the independent modules factorize, $u^*_{(i,j)} = u^{*,G}_i\, u^{*,H}_j$, even far from equilibrium. Without strong connectivity a steady state of $G \times H$ is a combination $\sum_{k,l} a_{kl}\, \rho^{G,k} \otimes \rho^{H,l}$ and need not factorize.
 
 ## Depends on
 

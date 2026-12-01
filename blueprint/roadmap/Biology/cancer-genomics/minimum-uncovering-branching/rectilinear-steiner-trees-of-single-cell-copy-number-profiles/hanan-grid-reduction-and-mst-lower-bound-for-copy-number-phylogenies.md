@@ -4,7 +4,7 @@
 
 **Theorem (Hanan, Snyder).** For each $P \in S$ and axis $i$, let $N(P, i)$ be the hyperplane through $P$ orthogonal to axis $i$, and let $I_H(S)$ be the set of points $Q$ with $Q_i \in \{P_i : P \in S\}$ for every $i$ (the intersection points of the Hanan grid). There is an RSMT of $S$ all of whose Steiner points lie in $I_H(S)$.
 
-Hence an exact algorithm enumerates subsets $T \subseteq I_H(S) \setminus S$ and returns the cheapest minimum spanning tree of $S \cup T$ under $\|\cdot\|_1$. With copy numbers in $\{0, \dots, m - 1\}$ there are at most $s = m^d$ candidates and the running time is $O(2^s\, n \log n)$.
+Hence an exact algorithm enumerates subsets $T \subseteq I_H(S) \setminus S$ and returns the cheapest minimum spanning tree of $S \cup T$ under $\|\cdot\|_1$. With copy numbers in $\{0, \dots, m - 1\}$ there are at most $s = m^d$ candidates and, with $n = |S \cup T| \le |S| + s$, the running time is $O(2^s\, n^2 d)$ (Prim's algorithm on the complete distance graph). The source states $O(2^s\, n \log n)$, which undercounts the $n(n-1)/2$ edges of that graph.
 
 **MST lower bound.** Let a weighted complete graph on nodes $1, \dots, n$ be such that only nodes $1, \dots, r$ can have degree $1$ in a minimum spanning tree (Steiner nodes of degree $1$ never reduce the weight, so they are excluded). With $w_v = \min_{u \ne v} w_{vu}$,
 

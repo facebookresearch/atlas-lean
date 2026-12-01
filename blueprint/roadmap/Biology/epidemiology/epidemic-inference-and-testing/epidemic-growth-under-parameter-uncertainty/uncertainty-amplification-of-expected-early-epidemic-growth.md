@@ -10,7 +10,7 @@ $$I(z, t) = I_0\, e^{((\beta + \alpha z) S_0 - \gamma)\, t}.$$
 
     $$\mathbb{E}[I(\cdot, t)] = I_0\, e^{(\beta S_0 - \gamma)t}\, W(t), \qquad W(t) = \mathbb{E}\big[e^{\alpha z S_0 t}\big].$$
 
-2. If $\mathbb{E}[z] = 0$ and $z$ is not almost surely constant, then $W(t) > 1$ for all $t > 0$: uncertainty in the contact rate amplifies expected early growth beyond that of the mean model. For $z$ uniform on $[-1, 1]$,
+2. If $S_0 > 0$, $\mathbb{E}[z] = 0$ and $z$ is not almost surely constant, then $W(t) > 1$ for all $t > 0$: uncertainty in the contact rate amplifies expected early growth beyond that of the mean model. For $z$ uniform on $[-1, 1]$,
 
     $$W(t) = \frac{\sinh(\alpha S_0 t)}{\alpha S_0 t}.$$
 

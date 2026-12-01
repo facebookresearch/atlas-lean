@@ -13,7 +13,7 @@ $$\begin{aligned}
 [II]' &= 2\beta[SI] - 2\gamma[II] + 2\beta\tfrac{n-1}{n}\tfrac{[SI]^2}{[S]} .
 \end{aligned}$$
 
-It is well posed on the forward-invariant convex set $\{0 \le [S] + [I] \le 1,\ 0 \le [SS] + [SI] \le n[S],\ 0 \le [SI] + [II] \le n[I]\}$.
+It is well posed on the forward-invariant convex set $\{([S],[I],[SS],[SI],[II]) \in \mathbb{R}^5_{\ge 0} :\ 0 \le [S] + [I] \le 1,\ 0 \le [SS] + [SI] \le n[S],\ 0 \le [SI] + [II] \le n[I]\}$.
 
 **Thresholds.** For $\epsilon \to 0$, the pairwise SIR threshold is $\mathcal{R}_0 = \beta(n-2)/\gamma$, equivalently
 

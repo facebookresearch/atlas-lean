@@ -14,7 +14,7 @@ $$f(S) = \bigcup_{i=1}^{|S| - (k+q-1) + 1} f\big(S[i, k+q-1]\big)$$
 - **Closed syncmer** $(k, s)$, $s < k$: view a $k$-mer as $k - s + 1$ consecutive $s$-mers; select it if the smallest $s$-mer is the first or the last. It is $1$-local with a $(k-s)$-window guarantee.
 - **Open syncmer** $(k, s, t)$, $1 \le t \le k - s + 1$: select a $k$-mer if its smallest $s$-mer is at position $t$. It is $1$-local and in general has no window guarantee (e.g. on $AAAA\cdots$ with $t = 2$ nothing is selected).
 
-**Densities.** Assuming no window of $w + 1$ consecutive $k$-mers contains duplicates, a random minimizer has density $2/(w+1)$. Open and closed syncmers have densities $1/(k-s+1)$ and $2/(k-s+1)$, up to an error $o\big((k-s+1)^2/|\Sigma|^s\big)$ from repeated $s$-mers.
+**Densities.** Assuming no window of $w + 1$ consecutive $k$-mers contains duplicates, a random minimizer has density $2/(w+1)$. Open and closed syncmers have densities $1/(k-s+1)$ and $2/(k-s+1)$, up to an error $O\big((k-s+1)^2/|\Sigma|^s\big)$ from repeated $s$-mers.
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # Three-stage gamma–Poisson model and pseudobulk aggregation
 
-**Model.** For one cell type, let $K_{ijc}$ be the UMI count of gene $i$ in cell $c = 1, \dots, C_j$ of subject $j = 1, \dots, n$, with cell size factor $s_{jc} > 0$ and subject covariates $x_{j1}, \dots, x_{jR}$. Writing $\mathrm{Gamma}(a, b)$ for shape $a$ and scale $b$:
+**Model.** For one cell type, let $K_{ijc}$ be the UMI count of gene $i$ in cell $c = 1, \dots, C_j$ of subject $j = 1, \dots, n$, with cell size factor $s_{jc} > 0$ and subject covariates $x_{j1}, \dots, x_{jR}$. Writing $\mathrm{Gamma}(a, b)$ for shape $a > 0$ and scale $b > 0$, and assuming dispersions $\alpha_i > 0$ and $\sigma_{ij} > 0$:
 
 1. *subject level:* $\theta_{ij} \sim \mathrm{Gamma}(\alpha_i^{-1}, q_{ij}\alpha_i)$ with $\log q_{ij} = \sum_r x_{jr}\beta_{ir}$, so $\mathbb{E}\theta_{ij} = q_{ij}$ and $\mathrm{Var}\,\theta_{ij} = \alpha_i q_{ij}^2$ ($\alpha_i$ is the subject-level dispersion);
 2. *cell level:* $\lambda_{ijc} \mid \theta_{ij} \sim \mathrm{Gamma}(\sigma_{ij}^{-2}, \theta_{ij}\sigma_{ij}^2)$, independent over cells, so $\mathbb{E}[\lambda_{ijc} \mid \theta_{ij}] = \theta_{ij}$ and $\mathrm{Var}[\lambda_{ijc} \mid \theta_{ij}] = \sigma_{ij}^2\theta_{ij}^2$;

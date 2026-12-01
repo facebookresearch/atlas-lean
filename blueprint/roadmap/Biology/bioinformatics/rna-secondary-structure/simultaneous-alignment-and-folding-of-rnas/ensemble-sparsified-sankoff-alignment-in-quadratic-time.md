@@ -1,6 +1,6 @@
 # Ensemble-sparsified Sankoff alignment in quadratic time
 
-Let $A$ and $B$ be RNA sequences of lengths $n$ and $m$. A *structure alignment triple* $(S, T, \mathcal A)$ consists of secondary structures $S$ of $A$ and $T$ of $B$ and an alignment $\mathcal A$ of $A$ and $B$ under which matched base pairs are compatible. Sankoff's simultaneous alignment and folding maximizes a combined score, here loop-based lightweight energy contributions plus alignment similarity and gap costs, over all triples. Exact evaluation of Sankoff's recursion takes $O(n^3 m^3)$ time, and the PMcomp-style lightweight version $O(n^2 m^2)$.
+Let $A$ and $B$ be RNA sequences of lengths $n$ and $m$. A *structure alignment triple* $(S, T, \mathcal A)$ consists of secondary structures $S$ of $A$ and $T$ of $B$ and an alignment $\mathcal A$ of $A$ and $B$ under which matched base pairs are compatible. Sankoff's simultaneous alignment and folding maximizes a combined score, here loop-based lightweight energy contributions plus alignment similarity and gap costs, over all triples. Exact evaluation of Sankoff's recursion takes $O(n^3 m^3)$ time, and the PMcomp-style lightweight version $O(n^2 m^2)$ once candidate base pairs are restricted to those with probability at least $\theta_1$ (condition (C1) below), $O(n^3 m^3)$ without that restriction.
 
 From the Boltzmann ensemble of each sequence (computable by an extension of McCaskill's algorithm in the same complexity), define for $A$:
 - $\Pr[(i,j) \mid A]$, the probability that $(i,j)$ is a base pair;

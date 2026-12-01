@@ -1,6 +1,6 @@
 # Ribosome flow model and its globally attracting steady state
 
-**Model.** An mRNA is coarse-grained into $n$ consecutive sites; $x_i(t) \in [0,1]$ is the normalized ribosome occupancy of site $i$ ($1$ full, $0$ empty). With initiation rate $\lambda_0 > 0$ and transition rates $\lambda_1, \dots, \lambda_n > 0$ ($\lambda_n$ the exit rate),
+**Model.** An mRNA is coarse-grained into $n \ge 2$ consecutive sites; $x_i(t) \in [0,1]$ is the normalized ribosome occupancy of site $i$ ($1$ full, $0$ empty). With initiation rate $\lambda_0 > 0$ and transition rates $\lambda_1, \dots, \lambda_n > 0$ ($\lambda_n$ the exit rate),
 
 $$\begin{aligned}
 \dot x_1 &= \lambda_0 (1 - x_1) - \lambda_1 x_1 (1 - x_2),\\

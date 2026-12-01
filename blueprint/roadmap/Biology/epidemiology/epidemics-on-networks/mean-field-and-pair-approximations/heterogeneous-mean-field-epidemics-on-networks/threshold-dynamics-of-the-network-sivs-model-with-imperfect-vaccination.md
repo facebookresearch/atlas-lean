@@ -9,7 +9,7 @@ $$\tilde R_0 = \frac{1}{\gamma\langle k\rangle}\sum_{k=1}^{n} k\,\beta_S(k) P(k)
 1. If $\tilde R_0 < 1$, the disease-free equilibrium is globally asymptotically stable in $\Omega$.
 2. If $R_0 > 1$, the infection is uniformly persistent: there is $\xi > 0$, independent of the initial data, with $\liminf_{t\to\infty}\sum_k P(k) I_k(t) \ge \xi$ whenever $\sum_k P(k) I_k(0) > 0$.
 3. If $R_0 > 1$ and $R_1(k) \le 1$ for every $k$, every solution with $\sum_k P(k)I_k(0) > 0$ converges to the unique endemic equilibrium.
-4. If $R_0 < 1$ and $R_1(k) \le 1$ for every $k$, the disease-free equilibrium is globally asymptotically stable.
+4. If $R_0 < 1$ and $R_1(k) \le 1$ for every $k$, the disease-free equilibrium is locally asymptotically stable and is the only equilibrium in $\Omega$ (the source's Remark 5 asserts global asymptotic stability in this case; the Expansion explains the missing step).
 
 In the band $R_0 < 1 \le \tilde R_0$ with some $R_1(k) > 1$, the outcome can depend on the initial condition.
 

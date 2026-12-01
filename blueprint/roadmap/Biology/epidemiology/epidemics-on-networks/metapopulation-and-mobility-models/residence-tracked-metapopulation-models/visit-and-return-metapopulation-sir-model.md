@@ -4,16 +4,16 @@ Partition a population into $n$ regions and let $X_{ij}$ ($X\in\{S,I,R\}$) be th
 
 $$
 \begin{aligned}
-\dot S_{ii}&=\nu_i-\beta_iS_{ii}\frac{\sum_j I_{ij}}{\sum_j N_{ij}}-S_{ii}\sum_j l_{ji}+r\sum_j S_{ji}-\mu S_{ii},\\
-\dot S_{ij}&=-\beta_iS_{ij}\frac{\sum_j I_{ij}}{\sum_j N_{ij}}+l_{ij}S_{jj}-rS_{ij}-\mu S_{ij},\\
-\dot I_{ii}&=\beta_iS_{ii}\frac{\sum_j I_{ij}}{\sum_j N_{ij}}-\gamma I_{ii}-I_{ii}\sum_j l_{ji}+r\sum_j I_{ji}-(\mu+\delta)I_{ii},\\
-\dot I_{ij}&=\beta_iS_{ij}\frac{\sum_j I_{ij}}{\sum_j N_{ij}}-\gamma I_{ij}+l_{ij}I_{jj}-rI_{ij}-(\mu+\delta)I_{ij},
+\dot S_{ii}&=\nu_i-\beta_iS_{ii}\frac{\sum_k I_{ik}}{\sum_k N_{ik}}-S_{ii}\sum_{k\ne i} l_{ki}+r\sum_{k\ne i} S_{ki}-\mu S_{ii},\\
+\dot S_{ij}&=-\beta_iS_{ij}\frac{\sum_k I_{ik}}{\sum_k N_{ik}}+l_{ij}S_{jj}-rS_{ij}-\mu S_{ij},\\
+\dot I_{ii}&=\beta_iS_{ii}\frac{\sum_k I_{ik}}{\sum_k N_{ik}}-\gamma I_{ii}-I_{ii}\sum_{k\ne i} l_{ki}+r\sum_{k\ne i} I_{ki}-(\mu+\delta)I_{ii},\\
+\dot I_{ij}&=\beta_iS_{ij}\frac{\sum_k I_{ik}}{\sum_k N_{ik}}-\gamma I_{ij}+l_{ij}I_{jj}-rI_{ij}-(\mu+\delta)I_{ij},
 \end{aligned}
 $$
 
 and analogous equations for $R_{ii}$, $R_{ij}$, where $N_{ij}=S_{ij}+I_{ij}+R_{ij}$. Unlike Eulerian patch models, individuals keep their residence label, so travel is a temporary visit rather than migration.
 
-**Reproduction number.** Linearizing the infected equations at the disease-free equilibrium gives $F=F_1\oplus\dots\oplus F_n$, where $F_i$ has every row of residents present in region $i$ equal to $\beta_iS^*_{i\cdot}/\sum_jN^*_{ij}$, and a transition matrix $V$ with diagonal entries $\kappa_{ii}+\sum_j l_{ji}$ and $\kappa_{ij}+r$ ($\kappa=\gamma+\mu+\delta$), nonpositive off-diagonal entries $-l_{ij}$, $-r$, and positive column sums $\kappa_{\cdot\cdot}$. A matrix with nonpositive off-diagonal entries and positive column sums is a nonsingular M-matrix, so $V^{-1}\ge 0$ exists and
+**Reproduction number.** Linearizing the infected equations at the disease-free equilibrium gives $F=F_1\oplus\dots\oplus F_n$, where $F_i$ is the rank-one matrix whose every column equals $\beta_iS^*_{i\cdot}/\sum_kN^*_{ik}$ (the row of the residents of $j$ present in region $i$ is constant, equal to $\beta_iS^*_{ij}/\sum_kN^*_{ik}$), and a transition matrix $V$ with diagonal entries $\kappa+\sum_{k\ne i} l_{ki}$ for residents at home and $\kappa+r$ for visitors, where $\kappa=\gamma+\mu+\delta$, nonpositive off-diagonal entries $-l_{ij}$, $-r$, and every column sum equal to $\kappa>0$. A matrix with nonpositive off-diagonal entries and positive column sums is a nonsingular M-matrix, so $V^{-1}\ge 0$ exists and
 
 $$
 R_0=\rho\big((F_1\oplus\dots\oplus F_n)V^{-1}\big),

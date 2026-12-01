@@ -27,7 +27,7 @@ with $S_0=\Lambda/\mu$. The three between-host terms are the contributions of pr
 
 ## Expansion
 
-With infected compartments $(E,I,Z,T^*,V)$, the new-infection matrix $F$ has first row $(\beta_E(0,0)S_0,\beta_I(0,0)S_0,\beta_Z(0)S_0,0,0)$ and the entry $\kappa T_0/\epsilon$ for virus infecting target cells, and the transition matrix $V$ is block lower-triangular, coupling the within-host block to $Z$ only through $\eta'(0)$. Hence $FV^{-1}$ is block triangular and its spectral radius is the larger of the between-host block, whose dominant eigenvalue is the sum of the three route-specific terms, and the within-host block $\kappa pT_0/(cq)$. Implicit differentiation of the quadratic along $V=f(Z)$ gives $f'(Z)=(\kappa V+d)\eta'(Z)/(2c\kappa V+a_1(Z))>0$ and, using $T^*<b/q$ and $\eta''\le0$, $f''<0$.
+With infected compartments $(E,I,Z,T^*,V)$, the new-infection matrix $F$ has first row $(\beta_E(0,0)S_0,\beta_I(0,0)S_0,\beta_Z(0)S_0,0,0)$ and the entry $\kappa T_0/\epsilon$ for virus infecting target cells, and the transition matrix $V$ is block lower-triangular, coupling the within-host block to $Z$ only through $\eta'(0)$. Hence $FV^{-1}$ is block triangular and its spectral radius is the larger of the between-host block, whose dominant eigenvalue is the sum of the three route-specific terms, and the within-host block $\kappa pT_0/(cq)$. Implicit differentiation of the quadratic along $V=f(Z)$ gives $f'(Z)=(\kappa V+d)\eta'(Z)/(2c\kappa V+a_1(Z))>0$, where $a_1(Z)=cd-\kappa\eta(Z)-b\kappa p/q$ is the linear coefficient of the quadratic (the denominator is the derivative of the quadratic at its positive root, hence positive), and, using $T^*<b/q$ and $\eta''\le0$, $f''<0$.
 
 ## Sources
 

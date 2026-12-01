@@ -4,7 +4,7 @@
 
 $$\dot x_k = f_k x_k - x_k \sum_{l} f_l x_l,$$
 
-and at time $t_i$ a fraction $\varepsilon \ll 1$ of clone $p_i$ becomes clone $i$. Cells are sampled at time $t_{n+1}$ with observed clone counts $a_0, \dots, a_n$ (multinomial given $x(t_{n+1})$). Waiting times between consecutive events have mean $1/\theta$, where the mutation rates have mean $\theta$; the normal clone has fitness $f_0 = 1$.
+and at time $t_i$ a fraction $\varepsilon \ll 1$ of clone $p_i$ becomes clone $i$. Cells are sampled at time $t_{n+1}$ with observed clone counts $a_0, \dots, a_n > 0$ (multinomial given $x(t_{n+1})$; positivity is needed for the logarithms below). Waiting times between consecutive events have mean $1/\theta$, where the mutation rates have mean $\theta$; the normal clone has fitness $f_0 = 1$.
 
 **Two-clone reduction.** For any two clones $i, j$, the relative abundance $y_i = x_i / (x_i + x_j)$ again obeys a two-type replicator equation, so if $y_i = \varepsilon$ at time $0$,
 
