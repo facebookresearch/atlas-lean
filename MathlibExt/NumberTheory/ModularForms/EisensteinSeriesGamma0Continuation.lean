@@ -64,7 +64,7 @@ lemma sum_moebius_div {N : ℕ} (hN : 0 < N) :
   rw [Nat.cast_div hδN hδ0]
   field_simp
 
--- On `Re s > 1`, main's Epstein series is the Epstein zeta function.
+-- On `Re s > 1`, the Epstein series `epsteinSeries` is the Epstein zeta function.
 lemma epsteinSeries_eq_epsteinZeta {w : ℂ} (hw : 0 < w.im) {s : ℂ} (hs : 1 < s.re) :
     epsteinSeries w s = epsteinZeta w hw s := by
   rw [epsteinSeries, ← (hasSum_epsteinZeta hw hs).tsum_eq]
@@ -180,9 +180,8 @@ $$2\, \pi^{-s}\, \Gamma(s)\, F(s) = N^{-s} \sum_{d \mid N} \mu(d)\, d^{-s}\,
 Ogg's identity (`two_mul_LSeries_one_mul_eisensteinSeriesGamma0`). Each `Z(w, ·)` is analytic
 away from `1` with residue `π` there, and `∑_{d ∣ N} μ(d)/d = φ(N)/N` gives the residue.
 
-Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, pp. 303–304,
-and W.-C. W. Li, *Newforms and functional equations*, Math. Ann. 212 (1975), §4, pp. 312–313
-(cited, not read); the proof here is worked out from the Epstein zeta function's continuation. -/
+Source: A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, pp. 303–304;
+the proof here is worked out from the Epstein zeta function's continuation. -/
 theorem exists_eisensteinSeriesGamma0_continuation {N : ℕ} (hN : 0 < N) {z : ℂ}
     (hz : 0 < z.im) :
     ∃ F : ℂ → ℂ,
