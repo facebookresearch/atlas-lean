@@ -67,25 +67,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.JosephusWanted
 
-/-- **The Josephus function at the first wrap-around.** Let $k \ge 2$, $n \ge 1$ and $m$ be
-natural numbers and let $J_k$ be the Josephus function. Suppose that $m$ is the least natural
-number with $J_k(n) + km > n + m$, and that moreover $J_k(n) + km \le 2(n + m)$. Then
-$J_k(n + m) = J_k(n) + km - (n + m)$.
-
-The second hypothesis, which allows only one wrap-around, is not in the printed lemma; without it
-the statement fails at $k = 4$, $n = 1$, $m = 1$.
-
-Source: Yunier Bello-Cruz and Roy Quintero-Contreras,
-"Analytical Study and Efficient Evaluation of the
-Josephus Function", Lemma 6. -/
-theorem_wanted josephus_add_eq_sub_of_minimal (k n m : ℕ)
-    (hk : 2 ≤ k) (hn : 1 ≤ n)
-    (hmin : (∀ m' : ℕ, m' < m →
-        MetaMathlibExt.josephus k n + k * m' ≤ n + m') ∧
-      n + m < MetaMathlibExt.josephus k n + k * m)
-    (hwrap : MetaMathlibExt.josephus k n + k * m ≤ 2 * (n + m)) :
-    MetaMathlibExt.josephus k (n + m) =
-      MetaMathlibExt.josephus k n + k * m - (n + m)
 
 /-- **The Josephus function has infinitely many fixed points.** For every natural number
 $k \ge 2$, the set of natural numbers $n$ with $J_k(n) = n$ is infinite, where $J_k$ is the

@@ -63,8 +63,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
         # Not a required check, so a merge-group run could not stop a merge; CI's
         # required build imports every v2 module together on each merge group.
         self.assertEqual(set(events), {"schedule", "pull_request", "workflow_dispatch"})
-        # main is built once a day at 03:17 UTC (GitHub reads cron in UTC), not on every push.
-        self.assertEqual(events["schedule"], [{"cron": "17 3 * * *"}])
+        # main is scheduled at 03:17, 09:17, 15:17 and 21:17 UTC, not on every push.
+        self.assertEqual(events["schedule"], [{"cron": "17 3,9,15,21 * * *"}])
         # No `paths` filter: GitHub matches one against the first 300 changed files only, so a PR with more changed
         # files outside the list would hide a listed file after them. The `changes` job reads the whole diff, and the
         # build's first jobs wait for its answer.
@@ -99,7 +99,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
         self.assertEqual(checkout["with"],
                          {"persist-credentials": "false", "fetch-depth": "2", "sparse-checkout": ".github"})
         self.assertEqual(decide["id"], "decide")
-        # Every event decides: a skipped decision would leave `build` unset and skip the daily build.
+        # Every event decides: a skipped decision would leave `build` unset and skip a scheduled build.
         self.assertNotIn("if", decide)
         # Isolated, so that no module of the checkout, in its working directory, can stand in for one it imports.
         self.assertIn('python3 -I - "$RUNNER_TEMP/changed-paths"', decide["run"])
