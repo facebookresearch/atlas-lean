@@ -9,12 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.RootsSheafRepresentable
+public import MathlibExt.AlgebraicGeometry.KummerExactnessEtale
 
 /-!
-# `μ_l` is represented by a finite étale group scheme
+# The Kummer sequence and the finite étale group scheme `μ_l`
 
-For `l ≥ 1` invertible on `X`, main's `rootsSheaf X G l` is represented, as a sheaf of groups on
-`X_et`, by `μ_{l,X} = X ×_ℤ Spec ℤ[t]/(tˡ - 1)` (`rootsSheaf_representedBy_finiteEtaleGroupScheme`).
+For `l ≥ 1` invertible on `X`, the Kummer sequence is exact on `X_et`, and main's `rootsSheaf X G l`
+is represented, as a sheaf of groups, by `μ_{l,X} = X ×_ℤ Spec ℤ[t]/(tˡ - 1)`
+(`kummerExactness_and_rootsSheaf_representedBy`).
 -/
 
 @[expose] public noncomputable section
@@ -84,16 +86,19 @@ def rootsSheafSectionsAddEquiv (U : X.Etale) : (sectionsFunctor X U).obj (rootsS
   toEquiv := (rootsSheafSectionsEquivHom X G l U).trans Additive.ofMul
   map_add' s t := congrArg Additive.ofMul (sectionsEquivHom_add X G l U s t)
 
-/-- **`μ_l` is represented by a finite étale group scheme.** For a scheme `X` and `l ≥ 1` invertible
-on `X`, the scheme `μ_{l,X} = X ×_ℤ Spec ℤ[t]/(tˡ - 1)` of `l`-th roots of unity is finite étale
-over `X`, a commutative group object in `X`-schemes, and represents main's `rootsSheaf X G l` as a
-sheaf of groups on `X_et`: sections over `U` are group-isomorphic to `U → μ_{l,X}`, naturally. -/
-theorem rootsSheaf_representedBy_finiteEtaleGroupScheme (hl : IsUnit (l : Γ(X, ⊤))) :
+/-- **The Kummer sequence is exact on the étale site, and `μ_l` is represented by a finite étale
+group scheme.** For a scheme `X` and `l ≥ 1` invertible on `X`, the Kummer sequence
+`0 → μ_l → 𝔾_m → 𝔾_m → 0` on the small étale site is short exact (`kummerExactness_of_isUnit`), and
+the scheme `μ_{l,X} = X ×_ℤ Spec ℤ[t]/(tˡ - 1)` of `l`-th roots of unity is finite étale over `X`, a
+commutative group object in `X`-schemes, and represents main's `rootsSheaf X G l` as a sheaf of
+groups on `X_et`: sections over `U` are group-isomorphic to `U → μ_{l,X}`, naturally. -/
+theorem kummerExactness_and_rootsSheaf_representedBy (hl : IsUnit (l : Γ(X, ⊤))) :
+    KummerExactness X G l ∧
     IsFinite (rootsOfUnitySchemeHom X l) ∧ Etale (rootsOfUnitySchemeHom X l) ∧
       ∀ {U V : X.Etale} (f : V ⟶ U) (s : (sectionsFunctor X U).obj (rootsSheaf X G l)),
         rootsSheafSectionsAddEquiv X G l V ((rootsSheaf X G l).obj.map f.op s) = Additive.ofMul
           ((Scheme.Etale.forget X).map f ≫ Additive.toMul (rootsSheafSectionsAddEquiv X G l U s)) :=
-  ⟨(isFinite_and_etale_rootsOfUnitySchemeHom X l hl).1,
+  ⟨kummerExactness_of_isUnit X G hl, (isFinite_and_etale_rootsOfUnitySchemeHom X l hl).1,
     (isFinite_and_etale_rootsOfUnitySchemeHom X l hl).2,
     fun f s => congrArg Additive.ofMul (sectionsEquivHom_map X G l f s)⟩
 
