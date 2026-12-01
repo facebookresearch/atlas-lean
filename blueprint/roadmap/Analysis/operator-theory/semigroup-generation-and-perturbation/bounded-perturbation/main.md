@@ -35,7 +35,8 @@ The time-simplex factor $t^n/n!$ controls the series and its original-norm growt
 
 Separate strong integrability, the Dyson–Phillips terms and estimates, uniform convergence,
 the semigroup law, the generator-domain equality, and uniqueness. Include $B=0$ and prove
-operator bounds from vector-valued integrals without assuming norm-continuous semigroup orbits.
+operator bounds from vector-valued integrals without assuming operator-norm continuity of
+$t\mapsto T(t)$.
 
 ## Sources
 
