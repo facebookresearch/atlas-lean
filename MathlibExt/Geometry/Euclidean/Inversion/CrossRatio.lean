@@ -28,11 +28,12 @@ distances at the two endpoints cancel in pairs.
 It then identifies the Möbius transformations that fix the point at infinity. Such a map restricts
 to a bijection of `E` that scales every distance by one positive factor, so it is an affine
 similarity (`exists_linearIsometryEquiv_of_dist_eq_mul`, the form of Mazur–Ulam for similarities).
-Conversely, translations, dilations, homotheties `x ↦ a + r • x` and reflections in hyperplanes
-through the origin are Möbius, and in finite dimension so is every linear isometry (a product of
-such reflections, by the Cartan–Dieudonné theorem), hence every similarity `x ↦ a + r • φ x`. This
-gives transitivity: a Möbius transformation carries any generalised sphere to any other, through the
-normal form that sends a sphere through the inversion centre to a hyperplane.
+Conversely, translations, dilations by a positive factor, homotheties `x ↦ a + r • x` with `r > 0`
+and reflections in hyperplanes through the origin are Möbius, and in finite dimension so is every
+linear isometry (a product of such reflections, by the Cartan–Dieudonné theorem), hence every
+similarity `x ↦ a + r • φ x`. This gives transitivity: a Möbius transformation carries any
+generalised sphere to any other, through the normal form that sends a sphere through the inversion
+centre to a hyperplane.
 
 ## Main definitions
 
@@ -108,9 +109,9 @@ theorem extendedEuclideanDistance_self (x : OnePoint E) : extendedEuclideanDista
   induction x using OnePoint.rec <;> simp
 
 /-- The cross ratio `d(u, x) d(v, y) / (d(u, v) d(x, y))` of four points of `OnePoint E`, for the
-extended distance `d` of `extendedEuclideanDistance`, so that a factor `d(·, ∞)` counts as 1.
-When `u = v` or `x = y` the denominator vanishes and the value is 0, by Lean's convention for
-division by zero; Ratcliffe defines the cross ratio only for `u ≠ v` and `x ≠ y`. -/
+extended distance `d` of `extendedEuclideanDistance`, so that a factor `d(p, ∞)` with `p` finite
+counts as 1. When `u = v` or `x = y` the denominator vanishes and the value is 0, by Lean's
+convention for division by zero; Ratcliffe defines the cross ratio only for `u ≠ v` and `x ≠ y`. -/
 noncomputable def extendedEuclideanCrossRatio (u v x y : OnePoint E) : ℝ :=
   extendedEuclideanDistance u x * extendedEuclideanDistance v y /
     (extendedEuclideanDistance u v * extendedEuclideanDistance x y)
@@ -127,9 +128,10 @@ theorem extendedEuclideanCrossRatio_self_right (u v x : OnePoint E) :
     extendedEuclideanCrossRatio u v x x = 0 := by
   simp [extendedEuclideanCrossRatio]
 
-/-- `r / dist x a`, the square root of the local scaling factor `r² / dist x a ²` of inversion in
-the sphere of centre `a` and radius `r` at a point `x`, taken to be `r` at `∞` and `1 / r` at the
-centre. -/
+/-- The point scale of inversion in the sphere of centre `a` and radius `r` at a point of
+`OnePoint E`: `r / dist x a` at a finite point `x ≠ a`, `r` at `∞` and `1 / r` at the centre. For
+`r > 0` and `x ≠ a`, it is the square root of the local scaling factor `r² / dist x a ²` of the
+inversion at `x`. -/
 noncomputable def inversionPointScale (a : E) (r : ℝ) (z : OnePoint E) : ℝ := by
   classical
   exact z.elim r (fun x => if x = a then 1 / r else r / dist x a)
@@ -146,8 +148,8 @@ theorem inversionPointScale_pos (a : E) (r : ℝ) (hr : 0 < r) (z : OnePoint E) 
     · simpa [inversionPointScale, hx] using one_div_pos.mpr hr
     · simpa [inversionPointScale, hx] using div_pos hr (dist_pos.mpr hx)
 
-/-- Inversion in a sphere multiplies the extended distance of two points by the product of the two
-point scales. -/
+/-- For `r > 0`, inversion in the sphere of centre `a` and radius `r` multiplies the extended
+distance of two points by the product of their point scales `inversionPointScale a r`. -/
 theorem extendedEuclideanDistance_extendedInversion (a : E) (r : ℝ) (hr : 0 < r)
     (x y : OnePoint E) :
     extendedEuclideanDistance (extendedInversion a r x) (extendedInversion a r y) =
@@ -194,7 +196,8 @@ theorem extendedEuclideanDistance_extendedInversion (a : E) (r : ℝ) (hr : 0 < 
         rw [EuclideanGeometry.dist_inversion_inversion hx hy r]
         ring
 
-/-- Inversion in a sphere preserves cross ratios, the scaling factors cancelling in pairs. -/
+/-- For `r > 0`, inversion in the sphere of centre `a` and radius `r` preserves cross ratios, the
+point scales cancelling in pairs. -/
 theorem extendedEuclideanCrossRatio_extendedInversion (a : E) (r : ℝ) (hr : 0 < r)
     (u v x y : OnePoint E) :
     extendedEuclideanCrossRatio (extendedInversion a r u) (extendedInversion a r v)
@@ -207,7 +210,8 @@ theorem extendedEuclideanCrossRatio_extendedInversion (a : E) (r : ℝ) (hr : 0 
   simp only [extendedEuclideanCrossRatio, extendedEuclideanDistance_extendedInversion a r hr]
   field_simp
 
-/-- A hyperplane reflection preserves distances. -/
+/-- For a unit normal `a` (`‖a‖ = 1`), the reflection `extendedPlaneReflection a t` preserves the
+extended distance. -/
 theorem extendedEuclideanDistance_extendedPlaneReflection {a : E} (ha : ‖a‖ = 1) (t : ℝ)
     (x y : OnePoint E) :
     extendedEuclideanDistance (extendedPlaneReflection a t x) (extendedPlaneReflection a t y) =
@@ -219,8 +223,8 @@ theorem extendedEuclideanDistance_extendedPlaneReflection {a : E} (ha : ‖a‖ 
     | infty => rfl
     | coe y => exact (planeReflection_isometry ha t).dist_eq x y
 
-/-- **Möbius transformations preserve cross ratios**, for every quadruple of points, including
-those with coincident points where the cross ratio is 0. -/
+/-- **Möbius transformations preserve cross ratios**, for every quadruple of points, including those
+with `u = v` or `x = y`, where the cross ratio is 0. -/
 theorem IsMobius.extendedEuclideanCrossRatio_eq {f : OnePoint E → OnePoint E}
     (hf : IsMobius f) (u v x y : OnePoint E) :
     extendedEuclideanCrossRatio (f u) (f v) (f x) (f y) =
@@ -458,7 +462,8 @@ theorem isMobius_affineSimilarity [FiniteDimensional ℝ E] (a : E) (r : ℝ) (h
   exact .comp (isMobius_translation a) (.comp (isMobius_dilation r hr)
     (isMobius_linearIsometryEquiv orthogonal))
 
-/-- The image of a coefficient sphere under a linear isometry. -/
+/-- A linear isometry `φ` maps the coefficient sphere `coefficientSphere leading normal constant`
+onto `coefficientSphere leading (φ normal) constant`. -/
 theorem orthogonal_coefficientSphere_image (orthogonal : E ≃ₗᵢ[ℝ] E)
     (leading : ℝ) (normal : E) (constant : ℝ) :
     OnePoint.map orthogonal '' coefficientSphere leading normal constant =
@@ -484,8 +489,8 @@ theorem orthogonal_coefficientSphere_image (orthogonal : E ≃ₗᵢ[ℝ] E)
       simpa only [heq] using hy
     · induction y using OnePoint.rec <;> simp
 
-/-- The homothety `x ↦ a + r • x` carries the unit sphere to the sphere of centre `a` and
-radius `r`. -/
+/-- For `r > 0`, the homothety `x ↦ a + r • x` carries the unit sphere to the sphere of centre `a`
+and radius `r`. -/
 theorem addSMulHomeomorph_unitSphere_image (a : E) (r : ℝ) (hr : 0 < r) :
     (addSMulHomeomorph a r hr).onePointCongr '' (OnePoint.some '' Metric.sphere (0 : E) 1) =
       OnePoint.some '' Metric.sphere a r := by
@@ -494,7 +499,8 @@ theorem addSMulHomeomorph_unitSphere_image (a : E) (r : ℝ) (hr : 0 < r) :
   rw [hunit, addSMulHomeomorph_coefficientSphere_image]
   simpa [sub_eq_add_neg] using coefficientSphere_euclideanSphere a r hr
 
-/-- The height formula for inversion in the sphere of radius `√2` about a unit vector. -/
+/-- For a unit vector `pole` and `x ≠ pole`, inversion in the sphere of centre `pole` and radius
+`√2` sends `x` to a point `y` with `⟪pole, y⟫ = (‖x‖² - 1) / ‖x - pole‖²`. -/
 theorem unitSphereInversion_height {pole x : E} (hpole : ‖pole‖ = 1) (hx : x ≠ pole) :
     ⟪pole, EuclideanGeometry.inversion pole (Real.sqrt 2) x⟫_ℝ =
       (‖x‖ ^ 2 - 1) / ‖x - pole‖ ^ 2 := by
@@ -553,7 +559,7 @@ theorem unitSphereInversion_unitSphere_image (pole : E) (hpole : ‖pole‖ = 1)
     apply (hmem _).mp
     simpa only [hinv y] using hy
 
-/-- The inverse of a homothety is a Möbius transformation. -/
+/-- The inverse of a homothety `x ↦ a + r • x` with `r > 0` is a Möbius transformation. -/
 theorem isMobius_addSMulHomeomorph_symm (a : E) (r : ℝ) (hr : 0 < r) :
     IsMobius (addSMulHomeomorph a r hr).onePointCongr.symm := by
   rw [addSMulHomeomorph_onePointCongr_symm]
