@@ -25,6 +25,7 @@ public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormTe
 public import MathlibExt.NumberTheory.GeneralPellBisectorsBisectorEquationFormNine
 public import MathlibExt.NumberTheory.GeneralPellBisectorsNegPellFDvdIff
 public import MathlibExt.NumberTheory.NegativePellSequences
+public import MathlibExt.NumberTheory.NegativePellEvenQuotientGcd
 
 namespace MetaMathlibExt
 
@@ -123,18 +124,6 @@ public theorem_wanted negPell_sum_difference_formulas (d : ℕ)
           else 2 * negPellG d m * negPellF d n)
 
 
-/-- **Coprimality of negative Pell terms whose indices have an even ratio.** Let $d > 1$ be a
-natural number such that $x^2 - dy^2 = -1$ has an integral solution, let $(X, Y)$ be the solution
-of $x^2 - dy^2 = -1$ in natural numbers with the least positive $Y$, and for each $n$ let $f_n$
-and $g_n$ be the integers with $(X + Y\sqrt d)^n = f_n + g_n \sqrt d$. If $0 < n \le m$ are
-natural numbers such that $n$ divides $m$ and $m / n$ is even, then $\gcd(f_m, f_n) = 1$.
-
-Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
-Rational Slopes*, INTEGERS 24 (2024), Article A111, Theorem 11(b) (`integers-2024-A111-thm-11`). -/
-public theorem_wanted negPellF_gcd_of_even_quotient (d : ℕ) (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (m n : ℕ) (hn : 0 < n) (hnm : n ≤ m)
-    (hdvd : n ∣ m) (heven : Even (m / n)) :
-    Int.gcd (negPellF d m) (negPellF d n) = 1
 
 open Classical in
 /-- **Primes with strictly primitive representations.** For an integer $d$, $S(d)$ is the set of
