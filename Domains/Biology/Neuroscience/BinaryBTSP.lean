@@ -143,8 +143,9 @@ theorem gateCount_hasLaw (n : ℕ) (q : I) :
     HasLaw (@gateCount n) (binomial n q) (Measure.pi fun _ => bernoulliMeasure true false q) :=
   count_product (coin q) {x | x = true} q (by simp)
 
-/-- Independent cue-coordinate columns: each has a Bernoulli(`w`) mask and `n` independent
-Bernoulli(`p`) input bits for the other indexed items. Both rates are in `[0,1]`. -/
+/-- Sample the `d` active cue-coordinate columns independently. Within each column, the
+Bernoulli(`w`) connection mask is independent of the entire family of `n` mutually independent
+Bernoulli(`p`) input bits for the other indexed items. Both rates lie in `[0,1]`. -/
 @[expose] noncomputable def columns (n d : ℕ) (p w : I) :
     Measure (Fin d → Bool × (Fin n → Bool)) :=
   Measure.pi fun _ => (bernoulliMeasure true false w).prod
@@ -301,10 +302,11 @@ private lemma mean_gate_power {n : ℕ} (r : ℝ) (q : I) :
     integral_bernoulliMeasure]
   simp
 
-/-- For a present active cue coordinate of a zero-initialized neuron, fix its distinguished
-item's effective gate `b`. Sample `n` independent other shared Bernoulli(`q`) gates independently
-of the `n` Bernoulli(`p`) input bits. Its final activation probability is the parity formula
-with parameter `p*q`; the distinguished gate need not have positive sampling probability. -/
+/-- For a present active cue coordinate of a zero-initialized neuron, fix the distinguished
+item's effective gate `b`. For the `n` other indexed items, the Bernoulli(`p`) input bits are
+mutually independent, the Bernoulli(`q`) gates shared across coordinates are mutually independent,
+and the two families are independent of each other. For `p,q ∈ [0,1]`, the final activation
+probability is `theta b (p*q) n`. The fixed gate `b` need not have positive sampling probability. -/
 theorem present_fixed_cue (n : ℕ) (b : Bool) (p q : I) :
     ((Measure.pi fun _ : Fin n => bernoulliMeasure true false q).prod
       (Measure.pi fun _ : Fin n => bernoulliMeasure true false p)).real
@@ -429,10 +431,13 @@ the final binary weight for any initial value. Repeated item presentations are r
 theorem learn_perm (initial : Bool) {s t : List Bool} (h : s.Perm t) :
     learn initial s = learn initial t := by simp only [learn_eq_xor, h.count_eq true]
 
-/-- The probability of the observation used to condition replay: a specified cue gate and
-`k` open gates among `n` independent other effective gates, all of rate `q`. With independent
-input bits `p` and masks `w` those latter rates do not affect this mass. Its vanishing excludes
-conditional interpretations at zero endpoints and impossible counts. -/
+/-- At one neuron with a fixed cue of `d` active coordinates, sample mutually independent
+Bernoulli(`q`) item gates (one shared gate per item), Bernoulli(`w`) coordinate masks and
+Bernoulli(`p`) input bits for each other item and coordinate. All draws, within and across
+these families, are independent, with `p,q,w ∈ [0,1]`. The probability of observing cue gate `b`
+and exactly `k` open gates among the `n` other items is
+`(if b then q else 1 - q) * (binomial n q).real {k}`. When this mass is zero, the observation
+cannot be used to interpret a replay law as a conditional probability. -/
 theorem observed_mass (n d : ℕ) (b : Bool) (p q w : I) (k : ℕ) :
     (sampleLaw n d p q w).real {z | z.1 = b ∧ gateCount z.2.1 = k} =
       (if b then (q : ℝ) else 1 - q) * (binomial n q).real {k} := by
