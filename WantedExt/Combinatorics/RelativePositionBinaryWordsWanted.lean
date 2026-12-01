@@ -220,6 +220,8 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
       (Tendsto R atTop (𝓝 ⊥) → Tendsto P atTop (𝓝 1) ∧ Tendsto Q atTop (𝓝 ⊤))
 
 
+
+
 /-- **Relative position of iterated deletions of the Fibonacci word.** Let
 $f = abaababaabaab\cdots$ be the Fibonacci word, the fixed point of $a \mapsto ab$,
 $b \mapsto a$. Let $D$ be the operator on infinite words over $\{a, b\}$ that deletes the first
