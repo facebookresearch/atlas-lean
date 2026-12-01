@@ -93,7 +93,6 @@ public theorem_wanted arndtCompositionCount_eq_sum_prod (n ℓ : ℕ) :
           ∏ i : Fin ℓ, (a i.castSucc - 1) / 2)
 
 
-
 /-- **Generating function of Arndt compositions with bounded largest part.** For a natural number
 $\ell$, let $A(x, y; \ell)$ be the formal power series in $x$ over $\mathbb{Z}[y]$ whose
 coefficient of $x^n y^k$ is the number of Arndt compositions of $n$ with $k$ parts, all at most
