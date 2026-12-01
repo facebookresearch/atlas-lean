@@ -75,7 +75,8 @@ theorem_wanted sum_symm_mul_lucasU_eq_sum_mul_lucasV_mul_lucasU
           (MetaMathlibExt.lucasU params (k * (n - i) + m) : ℝ)
 
 /-- **Theorem 3** (integer specialization, sign corrected):
-with `a = P`, `b = -Q` and `a ^ 2 + 4 b > 0`, near `0`,
+with `a = P`, `b = -Q` (`Q ≠ 0`, as `LucasSequenceParams`
+requires) and `a ^ 2 + 4 b > 0`, near `0`,
 `∑_n H_n F_n x ^ n = -U₅(x)`, where
 `U₅(x) = ((2 - a x) / √(a² + 4b) · log((2 - √(a² + 4b) x - a x) /
 (2 + √(a² + 4b) x - a x)) + x log(1 - a x - b x²)) /
