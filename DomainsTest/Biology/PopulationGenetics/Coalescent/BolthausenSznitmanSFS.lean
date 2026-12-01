@@ -19,8 +19,12 @@ For two genes the Bolthausen–Sznitman coalescent merges its two singletons aft
 time `T` of mean `1`, so `ℓ_{2,1} = 2 T`, `E[ℓ_{2,1}] = 2` and `E[ℓ_{2,1}²] = 8`. The integrals of
 `BolthausenSznitmanSFS` reproduce these values: `L₁(2, 1) = 1`, so `E[ℓ_{2,1}] = 2 L₁(2, 1)`, and
 `L₂(2, 1, 1) = 1` and `L₃(2, 1, 1) = 2`, so `E[ℓ_{2,1}²] = 2 · 2 L₂(2, 1, 1) + 2 L₃(2, 1, 1)`, with
-the factor `2` of the diagonal on the `L₂` term (without it the sum would be `6`). Also
-`G(0) = 2 / π²`.
+the factor `2` of the diagonal on the `L₂` term (without it the sum would be `6`).
+
+For `f₁`: `f₁(1 / 2) = 4 ∫₀¹ sin(π p) / (π p) dp`, since at `u = 1 / 2` the powers of the
+integrand combine into `(1 / 2) ^ (-2) = 4`; and, for `u ∈ (0, 1)`, the source's form
+`f₁(u) = (u (1 - u))⁻¹ ∫₀¹ ((1 - u) / u) ^ p sin(π p) / (π p) dp`, which pins which factor of the
+integrand carries which exponent. Also `G(0) = 2 / π²`.
 -/
 
 @[expose] public section
@@ -151,6 +155,35 @@ example : 2 * 2 * L₂ 2 1 1 + 2 * L₃ 2 1 1 = 8 := by
 example : 2 * L₂ 2 1 1 + 2 * L₃ 2 1 1 = 6 := by
   rw [L₂_two_one_one, L₃_two_one_one]
   norm_num
+
+/-- `f₁(1 / 2) = 4 ∫₀¹ sin(π p) / (π p) dp`: at `u = 1 / 2` the two powers of the integrand
+combine into `(1 / 2) ^ (-1 - p) * (1 / 2) ^ (p - 1) = (1 / 2) ^ (-2) = 4`. This pins the sum of
+the two exponents and the factor `sin(π p) / (π p)`; `f₁_eq_mul_integral_div_rpow` pins which
+factor carries which exponent. -/
+theorem f₁_half : f₁ (1 / 2) = 4 * ∫ p in (0 : ℝ)..1, sin (π * p) / (π * p) := by
+  rw [f₁, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun p _ => ?_
+  have h : (1 / 2 : ℝ) ^ (-1 - p) * (1 - 1 / 2) ^ (p - 1) = 4 := by
+    rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num,
+      ← Real.rpow_add (by norm_num : (0 : ℝ) < 1 / 2), show -1 - p + (p - 1) = -(2 : ℝ) by ring,
+      Real.rpow_neg (by norm_num), Real.rpow_two]
+    norm_num
+  simp only [h]
+
+/-- For `u ∈ (0, 1)`, `f₁(u) = (u (1 - u))⁻¹ ∫₀¹ ((1 - u) / u) ^ p sin(π p) / (π p) dp`, the form in
+which the source studies `f₁` as `u ↑ 1` (proof of Theorem 3.4); it pins which factor of the
+integrand carries which exponent. -/
+theorem f₁_eq_mul_integral_div_rpow {u : ℝ} (h0 : 0 < u) (h1 : u < 1) :
+    f₁ u = (u * (1 - u))⁻¹ * ∫ p in (0 : ℝ)..1, ((1 - u) / u) ^ p * (sin (π * p) / (π * p)) := by
+  rw [f₁, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun p _ => ?_
+  have hv : 0 < 1 - u := sub_pos.2 h1
+  have h : u ^ (-1 - p) * (1 - u) ^ (p - 1) = (u * (1 - u))⁻¹ * ((1 - u) / u) ^ p := by
+    have hup : 0 < u ^ p := Real.rpow_pos_of_pos h0 p
+    rw [Real.rpow_sub h0, Real.rpow_neg_one, Real.rpow_sub hv, Real.rpow_one,
+      Real.div_rpow hv.le h0.le]
+    field_simp
+  rw [h, mul_assoc]
 
 /-- `G(0) = 2 / π²`. -/
 theorem G_zero : G 0 = 2 / π ^ 2 := by
