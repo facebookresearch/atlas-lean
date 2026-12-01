@@ -80,8 +80,6 @@ public theorem_wanted exists_twoAdic_oddPart_factorial_limit :
       (2 : ℤ_[2]) ^ e ∣ z - (oddPart (Nat.factorial (2 ^ (e - 1))) : ℤ_[2])
 
 
-
-
 /--
 **Powers of shifted products over the odd numbers below $2^e$.** For all integers $A$ and $B$ and
 all natural numbers $j$ and $e$ with $e \ge 2$, let $S_e$ be the set of odd integers $i$ with
