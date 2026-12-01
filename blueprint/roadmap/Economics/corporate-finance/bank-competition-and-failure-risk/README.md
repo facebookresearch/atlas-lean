@@ -1,6 +1,6 @@
 # Bank competition and the risk of bank failure
 
-In a Cournot loan market where borrowers choose riskier projects at higher loan rates and loan defaults are imperfectly correlated through one systematic factor, more competition raises aggregate lending and lowers loan rates, and with them borrowers' default probabilities. The single-factor structure gives the distribution of the loan default rate in closed form, which determines the probability that a bank fails.
+In a Cournot loan market where borrowers choose riskier projects at higher loan rates and loan defaults are imperfectly correlated through one systematic factor, more competition raises aggregate lending and lowers loan rates, and with them borrowers' default probabilities, since these increase with the loan rate. The single-factor structure gives the distribution of the loan default rate in closed form, which determines the probability that a bank fails.
 
 ## Idea
 
