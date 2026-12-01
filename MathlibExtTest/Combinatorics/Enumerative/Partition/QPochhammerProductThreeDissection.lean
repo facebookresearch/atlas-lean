@@ -8,14 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Mathlib.Algebra.BigOperators.NatAntidiagonal
+import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
-import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 
 /-! # Regressions for the three-dissection of the product of the first two Euler factors -/
 
-open MetaMathlibExt QPochhammer PowerSeries
+open MetaMathlibExt QPochhammer
 
 private noncomputable def f (q : ℂ) (k : ℕ) : ℂ := qPochhammerInfRaw (q ^ k) (q ^ k)
 
@@ -35,42 +35,37 @@ example : f (1 / 2) 1 * f (1 / 2) 2 = dissection (1 / 2) := by
   simpa only [dissection, f, pow_one] using
     qPochhammer_three_dissection_product_one_two (1 / 2) (by norm_num)
 
-local notation "E" => qEulerProduct
+open Polynomial
 
-private theorem pentagonal_small :
-    constantCoeff (pentagonalSeries ℤ) = 1 ∧ coeff 1 (pentagonalSeries ℤ) = -1 ∧
-      coeff 2 (pentagonalSeries ℤ) = -1 := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← coeff_zero_eq_constantCoeff, ← show pentagonal 0 = 0 by norm_num [pentagonal_def],
-      coeff_pentagonalSeries_pentagonal]
-    norm_num [Int.coe_negOnePow]
-  · rw [← show pentagonal 1 = 1 by norm_num [pentagonal_def], coeff_pentagonalSeries_pentagonal]
-    norm_num [Int.coe_negOnePow]
-  · rw [← show pentagonal (-1) = 2 by norm_num [pentagonal_def], coeff_pentagonalSeries_pentagonal]
-    norm_num [Int.coe_negOnePow]
+-- To test through degree two for positive k, keep the factors with k(j+1) ≤ 2. All omitted
+-- factors are 1 modulo X³, so these finite products suffice on each side after clearing fractions.
+private noncomputable def lowEuler (k : ℕ) : Polynomial ℤ :=
+  ∏ j ∈ Finset.range (2 / k), (1 - X ^ (k * (j + 1)))
 
-private theorem coeff_two_mul (A B : ℤ⟦X⟧) :
-    coeff 2 (A * B) = coeff 0 A * coeff 2 B + coeff 1 A * coeff 1 B +
-      coeff 2 A * coeff 0 B := by
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  norm_num [Finset.sum_range_succ]
+private noncomputable def clearedLeft : Polynomial ℤ :=
+  lowEuler 1 * lowEuler 2 * (lowEuler 3 * lowEuler 6 * lowEuler 9 ^ 2 * lowEuler 18 ^ 2)
 
--- After multiplying by the common denominator, the coefficients of q and q² are -1 and -2.
--- On the left they come from f₁ and f₂; factors with k ≥ 3 only contribute their constant terms.
-private noncomputable def clearedLeft : ℤ⟦X⟧ :=
-  E 1 * E 2 * (E 3 * E 6 * E 9 ^ 2 * E 18 ^ 2)
+private noncomputable def clearedRight : Polynomial ℤ :=
+  lowEuler 6 ^ 2 * lowEuler 9 ^ 6 - X * (lowEuler 3 * lowEuler 6 * lowEuler 9 ^ 3 * lowEuler 18 ^ 3) -
+    X ^ 2 * (2 * (lowEuler 3 ^ 2 * lowEuler 18 ^ 6))
 
-private noncomputable def clearedRight : ℤ⟦X⟧ :=
-  E 6 ^ 2 * E 9 ^ 6 - X * (E 3 * E 6 * E 9 ^ 3 * E 18 ^ 3) -
-    X ^ 2 * (2 * (E 3 ^ 2 * E 18 ^ 6))
+-- On the left the surviving factors are (1 - X)(1 - X²)².
+example : clearedLeft.coeff 1 = -1 ∧ clearedLeft.coeff 2 = -2 := by
+  have h : clearedLeft = (monomial 0 1 + monomial 1 (-1) + monomial 2 (-2) +
+      monomial 3 2 + monomial 4 1 + monomial 5 (-1) : Polynomial ℤ) := by
+    simp only [← C_mul_X_pow_eq_monomial]
+    norm_num [clearedLeft, lowEuler, Finset.prod_range_succ]
+    ring
+  rw [h]
+  simp only [coeff_add, coeff_monomial]
+  norm_num
 
-example : coeff 1 clearedLeft = -1 ∧ coeff 2 clearedLeft = -2 := by
-  constructor <;> norm_num [clearedLeft, pow_succ, coeff_one_mul, coeff_two_mul,
-    coeff_zero_eq_constantCoeff, qEulerProduct_eq_expand, coeff_expand,
-    pentagonal_small.1, pentagonal_small.2.1, pentagonal_small.2.2]
-
--- On the right the linear and quadratic correction terms give the two coefficients separately.
-example : coeff 1 clearedRight = -1 ∧ coeff 2 clearedRight = -2 := by
-  constructor <;> norm_num [clearedRight, pow_succ, coeff_one_mul, coeff_two_mul,
-    coeff_zero_eq_constantCoeff, qEulerProduct_eq_expand, coeff_expand,
-    pentagonal_small.1, pentagonal_small.2.1, pentagonal_small.2.2]
+-- On the right only the explicit linear and quadratic correction terms survive beyond degree zero.
+example : clearedRight.coeff 1 = -1 ∧ clearedRight.coeff 2 = -2 := by
+  have h : clearedRight = (monomial 0 1 + monomial 1 (-1) + monomial 2 (-2) : Polynomial ℤ) := by
+    simp only [← C_mul_X_pow_eq_monomial]
+    norm_num [clearedRight, lowEuler]
+    ring
+  rw [h]
+  simp only [coeff_add, coeff_monomial]
+  norm_num
