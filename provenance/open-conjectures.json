@@ -36,6 +36,50 @@
       }
     },
     {
+      "path": "OpenConjectures/Combinatorics/CernyResetWordBound/Statement.lean",
+      "imported_sha256": "c8b877dff81e50783bf25c6064f3b2d283e2c5ae3f8123765a8178a9ae36d5c6",
+      "statements": [
+        "OpenConjectures.Combinatorics.CernyResetWordBound.conjecture"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "0700f35f4681a07e6301c0c1fb55bb3d8311f232",
+          "path": "FormalConjectures/Wikipedia/CernyConjecture.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/0700f35f4681a07e6301c0c1fb55bb3d8311f232/FormalConjectures/Wikipedia/CernyConjecture.lean",
+          "sha256": "7d502ee1e227f0551aea1c605bfbcbee8834ce64ec46e46152816008ddf161c6",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        },
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "0700f35f4681a07e6301c0c1fb55bb3d8311f232",
+          "path": "FormalConjecturesForMathlib/Computability/DFA.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/0700f35f4681a07e6301c0c1fb55bb3d8311f232/FormalConjecturesForMathlib/Computability/DFA.lean",
+          "sha256": "09118d64cbc9431cd5b47b3c1fc95f0fc393e60f9a1c1efca1d212ae9ac20da2",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.Combinatorics.CernyResetWordBound.conjecture"
+        ],
+        "sources": [
+          {
+            "citation": "Marek Szykuła, Synchronizing Automata: Open Problems, arXiv:2608.24245v1, pp.1–2.",
+            "url": "https://arxiv.org/abs/2608.24245v1"
+          }
+        ],
+        "comparison": "Both alphabet and state set are finite. DFA.step is total, and DFA.start ensures a nonempty state set; acceptance data is unused. One reset word sends every state to the same state. reset_characterization checks equivalence with pairwise equal images, and source_bound preserves the two universe levels and the bound(card states-1)^2. A singleton with empty alphabet resets by the empty word. The finite-alphabet binder intentionally follows the source; no equivalence with an unrestricted-alphabet variant is claimed. The retrieved survey states the bound as conjectural."
+      }
+    },
+    {
       "path": "OpenConjectures/Combinatorics/IncreasingTripleSequences/Statement.lean",
       "imported_sha256": "bbb956d5f3a7ed02d27a11871fae9d894a1aa994b255b822398864e450f5d798",
       "statements": [
