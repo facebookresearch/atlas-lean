@@ -11,20 +11,27 @@ module
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruences
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Data.ZMod.Basic
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.RingTheory.PowerSeries.Expand
+import Mathlib.Tactic.Linarith
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
 
 /-!
-# Congruences modulo 3 and 6 for 2-regular tripartitions
+# Congruences for 2-regular tripartitions
 
 Modulo 3, the cube of the single-partition series is supported in degrees divisible by 3.
 Modulo 2, the single-partition series is Euler's product, so Jacobi's identity gives the
 support of its cube. This proves the congruences without a three-dissection.
+For an odd prime $p$, natural numbers $\alpha,n$, and $1 \le i < p$, the index in
+Theorem 2, congruence (21), is not triangular: eight times that index plus one has odd
+$p$-adic valuation. The count at that index is therefore even.
 
 ## References
 
 * Mohammed L. Nadji and Moussa Ahmia, *Congruences for ℓ-Regular Tripartitions for ℓ ∈ {2, 3}*,
-  INTEGERS 24 (2024), Article A86, pp. 1–12, equations (1), (2), (9) and Corollary 1.
+  INTEGERS 24 (2024), Article A86, pp. 1–12, equations (1), (2), (9) and Corollary 1;
+  Theorem 2, congruence (21), p. 6 (triangular-number support in equation (23), p. 6).
+  https://math.colgate.edu/~integers/y86/y86.pdf
 * Bruce C. Berndt, *Number Theory in the Spirit of Ramanujan*, American Mathematical Society,
   2006, Theorem 1.3.9 (Jacobi's cube identity, cited in equation (2) above).
 * J. W. L. Glaisher, *A theorem in partitions*, Messenger of Mathematics 12 (1883),
@@ -76,20 +83,24 @@ private theorem twoRegularPartitionSeries_zmod_two :
     zero_add] at hparts
   exact hparts.unique heuler
 
-private theorem two_dvd_twoRegularTripartitionCount (n : ℕ) :
-    2 ∣ regularTripartitionCount 2 (3 * n + 2) := by
-  have htriangle (t : ℕ) : (t + 1).choose 2 ≠ 3 * n + 2 := by
-    intro ht
-    have h := two_mul_choose_two_succ t
-    rw [ht] at h
-    have hm := congrArg (· % 3) h
-    rw [Nat.mul_mod t (t + 1), Nat.add_mod t 1] at hm
-    have hr : t % 3 = 0 ∨ t % 3 = 1 ∨ t % 3 = 2 := by omega
-    rcases hr with hr | hr | hr <;> rw [hr] at hm <;> omega
+-- Jacobi's cube identity leaves only triangular degrees modulo two.
+private theorem two_dvd_of_not_triangular {n : ℕ} (hn : ∀ t : ℕ, (t + 1).choose 2 ≠ n) :
+    2 ∣ regularTripartitionCount 2 n := by
   apply (ZMod.natCast_eq_zero_iff _ 2).mp
   rw [← coeff_twoRegularPartitionSeries_cube, twoRegularPartitionSeries_zmod_two,
-    ← map_pow, pentagonalSeries_pow_three, coeff_map, coeff_jacobiCubeSeries_eq_zero htriangle,
+    ← map_pow, pentagonalSeries_pow_three, coeff_map, coeff_jacobiCubeSeries_eq_zero hn,
     map_zero]
+
+private theorem two_dvd_twoRegularTripartitionCount (n : ℕ) :
+    2 ∣ regularTripartitionCount 2 (3 * n + 2) := by
+  apply two_dvd_of_not_triangular
+  intro t ht
+  have h := two_mul_choose_two_succ t
+  rw [ht] at h
+  have hm := congrArg (· % 3) h
+  rw [Nat.mul_mod t (t + 1), Nat.add_mod t 1] at hm
+  have hr : t % 3 = 0 ∨ t % 3 = 1 ∨ t % 3 = 2 := by omega
+  rcases hr with hr | hr | hr <;> rw [hr] at hm <;> omega
 
 /-- **Congruences modulo 3 and 6 for 2-regular tripartitions.** Let $T_2(m)$ be the number of
 $2$-regular tripartitions of $m$. For every natural number $n$, $3 \mid T_2(3n + 1)$ and
@@ -102,5 +113,55 @@ public theorem regularTripartitionCount_two_mod_three_six (n : ℕ) :
   refine ⟨three_dvd_twoRegularTripartitionCount (by omega), ?_⟩
   exact (show Nat.Coprime 2 3 by decide).mul_dvd_of_dvd_of_dvd
     (two_dvd_twoRegularTripartitionCount n) (three_dvd_twoRegularTripartitionCount (by omega))
+
+/-- **Even 2-regular tripartition counts for odd primes.** Let $T_2(n)$ be the number of 2-regular
+tripartitions of $n$. For every odd prime $p$, all natural numbers $\alpha$ and $n$, and every $i$
+with $1 \le i \le p - 1$, the number
+$T_2\bigl(9 p^{2\alpha+1} (p n + i) + (9 p^{2\alpha+2} - 1)/8\bigr)$ is even (the division is
+exact).
+
+Source: Mohammed L. Nadji and Moussa Ahmia, *Congruences for l-Regular Tripartitions for
+l in {2,3}*, INTEGERS 24 (2024), Article A86, Theorem 2 (congruence (21)). -/
+public theorem regularTripartitionCount_two_odd_prime_even
+    (p α n i : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hi : 1 ≤ i) (hip : i < p) :
+    2 ∣ regularTripartitionCount 2
+      (9 * p ^ (2 * α + 1) * (p * n + i) + (9 * p ^ (2 * α + 2) - 1) / 8) := by
+  have hbase : 9 * p ^ (2 * α + 2) = (3 * p ^ (α + 1)) ^ 2 := by
+    rw [show 2 * α + 2 = (α + 1) * 2 by omega, pow_mul, mul_pow]
+    norm_num
+  have hoffset : 8 * ((9 * p ^ (2 * α + 2) - 1) / 8) + 1 = 9 * p ^ (2 * α + 2) := by
+    rw [hbase]
+    obtain ⟨k, hk⟩ := (show Odd (3 : ℕ) by decide).mul ((hp.odd_of_ne_two hp2).pow (n := α + 1))
+    have hsq : (2 * k + 1) ^ 2 = 8 * (k + 1).choose 2 + 1 := by
+      nlinarith only [two_mul_choose_two_succ k]
+    rw [hk, hsq, Nat.add_sub_cancel]
+    simp
+  apply two_dvd_of_not_triangular
+  intro t ht
+  have hsq : (2 * t + 1) ^ 2 = 3 ^ 2 * (p ^ (2 * α + 1) * (8 * (p * n + i) + p)) := by
+    calc
+      _ = 8 * (t + 1).choose 2 + 1 := by nlinarith only [two_mul_choose_two_succ t]
+      _ = _ := by
+        rw [ht, mul_add, add_assoc, hoffset, show 2 * α + 2 = (2 * α + 1) + 1 by omega,
+          pow_succ]
+        ring
+  have hndvd : ¬ p ∣ 8 * (p * n + i) + p := by
+    rw [← Nat.dvd_add_iff_left (dvd_refl p)]
+    intro hd
+    rcases hp.dvd_or_dvd hd with h8 | hsum
+    · have h2 := hp.dvd_of_dvd_pow (show p ∣ 2 ^ 3 from h8)
+      exact hp2 ((Nat.dvd_prime_two_le Nat.prime_two hp.two_le).mp h2)
+    · have hdi := (Nat.dvd_add_iff_right (dvd_mul_right p n)).mpr hsum
+      exact (Nat.not_dvd_of_pos_of_lt (by omega) hip) hdi
+  -- The factor 9 contributes an even multiplicity, including when p = 3.
+  have : Fact p.Prime := ⟨hp⟩
+  have hfactor : 8 * (p * n + i) + p ≠ 0 := by omega
+  have hpow : p ^ (2 * α + 1) ≠ 0 := pow_ne_zero _ hp.ne_zero
+  have hvaluation := congrArg (multiplicity p) hsq
+  rw [Nat.multiplicity_mul (by decide : (3 : ℕ) ^ 2 ≠ 0) (mul_ne_zero hpow hfactor),
+    Nat.multiplicity_mul hpow hfactor, Nat.multiplicity_prime_pow,
+    multiplicity_eq_zero_of_not_dvd hndvd, Nat.multiplicity_pow, Nat.multiplicity_pow]
+    at hvaluation
+  omega
 
 end MetaMathlibExt
