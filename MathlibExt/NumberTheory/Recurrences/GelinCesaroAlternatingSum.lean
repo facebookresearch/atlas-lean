@@ -16,9 +16,20 @@ import Mathlib.Tactic.Ring
 /-!
 # The alternating Gelin–Cesàro sum
 
-For a generalized Fibonacci sequence, the quadratic expression in two consecutive terms
-changes sign at each step. This lets us express the Gelin–Cesàro summand as the sum of two
-consecutive boundary terms and telescope after multiplying by the alternating sign.
+For a real sequence on the integers satisfying `W (j + 2) = p * W (j + 1) + W j`,
+the quadratic expression in two consecutive terms changes sign at each step. This gives
+an algebraic proof of the derivative identity, including when `p = 0`. Where the required
+denominators are nonzero, the identity splits the Gelin–Cesàro summand into consecutive
+boundary terms, which telescope after multiplying by the alternating sign.
+
+## References
+
+- Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer
+  Sequences 27 (2024), Article 24.6.2, Proposition 9, equation (61), p. 21, and
+  Proposition 11, p. 22. https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf
+- A. F. Horadam and A. G. Shannon, *Generalization of identities of Catalan and others*,
+  Portugaliae Mathematica 44 (1987), pp. 137–148, identity (2.5) with $Q = -1$.
+  This is the Gelin–Cesàro identity underlying Adegoke's derivative form.
 -/
 
 namespace MetaMathlibExt
@@ -44,6 +55,50 @@ private theorem signed_seed (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j) 
   | succ i ih => exact (shift i).2 ih
   | pred i ih => exact (shift (-i - 1)).1 (by simpa using ih)
 
+end generalized_fibonacci_gelin_cesaro_alternating_sum
+
+open generalized_fibonacci_gelin_cesaro_alternating_sum in
+/-- **Derivative form of the Gelin–Cesàro identity for generalized Fibonacci sequences.** Let
+$p$ be a real number, let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$
+for every integer $j$, and put $\gamma_W = (p W_0 W_1 + W_0^2 - W_1^2)(p^2 - 1)$. Then for every
+integer $k$,
+
+$$
+(W_{k-1} + W_{k-3}) W_{k-1} W_{k+1} W_{k+2} + W_{k-2} (W_k + W_{k-2}) W_{k+1} W_{k+2} +
+W_{k-2} W_{k-1} (W_k + W_{k+2}) W_{k+2} + W_{k-2} W_{k-1} W_{k+1} (W_{k+3} + W_{k+1}) =
+2 W_k (W_{k+1} + W_{k-1}) \bigl(2 W_k^2 + (-1)^k \gamma_W\bigr).
+$$
+
+This is the derivative form of the Horadam–Shannon Gelin–Cesàro identity. The paper's standing
+assumption $p \ne 0$ is not needed.
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Proposition 9
+(`jis-2024-24.6.2-prop-9`). -/
+public theorem generalized_fibonacci_gelin_cesaro_derivative
+    (W : ℤ → ℝ) (p : ℝ) (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j) (k : ℤ) :
+    (W (k - 1) + W (k - 3)) * W (k - 1) * W (k + 1) * W (k + 2) +
+        W (k - 2) * (W k + W (k - 2)) * W (k + 1) * W (k + 2) +
+        W (k - 2) * W (k - 1) * (W k + W (k + 2)) * W (k + 2) +
+        W (k - 2) * W (k - 1) * W (k + 1) * (W (k + 3) + W (k + 1)) =
+      2 * W k * (W (k + 1) + W (k - 1)) *
+        (2 * W k ^ 2 + (-1 : ℝ) ^ k *
+          ((p * W 0 * W 1 + W 0 ^ 2 - W 1 ^ 2) * (p ^ 2 - 1))) := by
+  have back (i : ℤ) : W (i - 1) = W (i + 1) - p * W i := by
+    rw [eq_sub_iff_add_eq, add_comm]
+    simpa only [sub_add_cancel, show i - 1 + 2 = i + 1 by omega] using (hW (i - 1)).symm
+  rw [← mul_assoc ((-1 : ℝ) ^ k), signed_seed hW]
+  -- Express all neighbors in terms of the adjacent pair at `k` and `k + 1`.
+  rw [show k - 3 = (k - 2) - 1 by omega, back (k - 2),
+    show k - 2 + 1 = k - 1 by omega, show k - 2 = (k - 1) - 1 by omega, back (k - 1),
+    sub_add_cancel, back k, show k + 3 = (k + 1) + 2 by omega, hW (k + 1),
+    show k + 1 + 1 = k + 2 by omega, hW k]
+  ring
+
+namespace generalized_fibonacci_gelin_cesaro_alternating_sum
+
+variable {W : ℤ → ℝ} {p : ℝ}
+
 /-- The two boundary ratios at a common shift. -/
 private noncomputable def boundary (W : ℤ → ℝ) (t : ℤ) : ℝ :=
   (W t + W (t - 2)) / W (t - 1) + (W (t + 3) + W (t + 1)) / W (t + 2)
@@ -56,21 +111,13 @@ private theorem split_summand (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j
           ((p * W 0 * W 1 + W 0 ^ 2 - W 1 ^ 2) * (p ^ 2 - 1))) /
         (W (t - 2) * W (t - 1) * W (t + 1) * W (t + 2)) =
       boundary W (t - 1) + boundary W t := by
-  have back (i : ℤ) : W (i - 1) = W (i + 1) - p * W i := by
-    rw [eq_sub_iff_add_eq, add_comm]
-    simpa only [sub_add_cancel, show i - 1 + 2 = i + 1 by omega] using (hW (i - 1)).symm
-  rw [← mul_assoc ((-1 : ℝ) ^ t), signed_seed hW]
+  rw [← generalized_fibonacci_gelin_cesaro_derivative W p hW t]
   simp only [boundary, sub_add_cancel, show t - 1 - 2 = t - 3 by omega,
     show t - 1 - 1 = t - 2 by omega, show t - 1 + 3 = t + 2 by omega,
     show t - 1 + 2 = t + 1 by omega]
   simp only [mul_ne_zero_iff] at hden
   obtain ⟨⟨⟨hm₂, hm₁⟩, hp₁⟩, hp₂⟩ := hden
   field_simp [hm₂, hm₁, hp₁, hp₂]
-  -- Express all neighbors in terms of the adjacent pair at `t` and `t + 1`.
-  rw [show t - 3 = (t - 2) - 1 by omega, back (t - 2),
-    show t - 2 + 1 = t - 1 by omega, show t - 2 = (t - 1) - 1 by omega, back (t - 1),
-    sub_add_cancel, back t, show t + 3 = (t + 1) + 2 by omega, hW (t + 1),
-    show t + 1 + 1 = t + 2 by omega, hW t]
   ring
 
 end generalized_fibonacci_gelin_cesaro_alternating_sum

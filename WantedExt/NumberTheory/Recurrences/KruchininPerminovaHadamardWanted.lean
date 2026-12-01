@@ -45,6 +45,7 @@ public import Mathlib.NumberTheory.Harmonic.Defs
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardCatalanLucasV
+public import MathlibExt.NumberTheory.Recurrences.KruchininPerminovaCatalanLucasU
 
 set_option autoImplicit false
 
@@ -109,31 +110,5 @@ theorem_wanted hasSum_harmonic_mul_lucasU
             x * Real.log (1 - (params.p : ℝ) * x + (params.q : ℝ) * x ^ 2)) /
           (2 * (1 - (params.p : ℝ) * x + (params.q : ℝ) * x ^ 2))))
 
-
-/-- **Corollary 5** (integer specialization): with `a = P`,
-`b = -Q`, `V₃(x) = ∑_n C_n F_n x ^ n` satisfies
-`V₃(x) = (1 - √((2 b √(1 - 4 a x - 16 b x²) + 4 a b x + 2 b + a²) /
-(4 b + a²))) / (2 b x)`.
-
-Source: Vladimir V. Kruchinin and Maria Y. Perminova,
-"Identities and Hadamard Product of the Generalized
-Fibonacci, Lucas, Catalan, and Harmonic Numbers",
-Journal of Integer Sequences 28 (2025), Article 25.8.8, Corollary 5 (`jis-2025-25.8.8-cor-5`).
-Stated over
-`ℚ⟦X⟧` with `S` the square root of `1 - 4 a X - 16 b X²` with
-constant term `1`; the outer square root is removed by
-squaring `1 - 2 b X V₃` and multiplying by `4 b + a²` (when
-`4 b + a² = 0` both sides vanish). -/
-theorem_wanted catalan_mul_lucasU_powerSeries
-    (params : MetaMathlibExt.LucasSequenceParams) (S : PowerSeries ℚ)
-    (hS0 : PowerSeries.constantCoeff S = 1)
-    (hS : S ^ 2 = 1 - PowerSeries.C (4 * (params.p : ℚ)) * PowerSeries.X +
-      PowerSeries.C (16 * (params.q : ℚ)) * PowerSeries.X ^ 2) :
-    PowerSeries.C ((params.p : ℚ) ^ 2 - 4 * params.q) *
-        (1 + PowerSeries.C (2 * (params.q : ℚ)) * PowerSeries.X *
-          PowerSeries.mk (fun n => ((catalan n : ℚ) * (MetaMathlibExt.lucasU params n : ℚ)))) ^ 2 =
-      PowerSeries.C (-2 * (params.q : ℚ)) * S -
-        PowerSeries.C (4 * (params.p : ℚ) * params.q) * PowerSeries.X +
-        PowerSeries.C ((params.p : ℚ) ^ 2 - 2 * params.q)
 
 end MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
