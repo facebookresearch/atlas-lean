@@ -35,8 +35,9 @@ theory of weight-two newforms in one conjunction.
   `!![p β, 1; N γ, p]` with `p² β - N γ = p`; and, in the proof of Lemma 5.1 (citing its
   reference [1, Theorem 3]), on a primitive form `W_p f = λ(p) f` with `λ(p) = ±1` and
   `U_p f = -λ(p) p^{k-1} f`, in weight `2k`.
-* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level* (2022), §3.3.1, p. 6: the
-  statement `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
+* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6: the statement
+  `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}`.
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (11/10/2003), §11.1, p. 96: the
   definition of the Atkin–Lehner operators `W^M_q`.
 
@@ -88,9 +89,10 @@ private lemma alSlash_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squ
     have hdvd : (∏ p ∈ S, p) ∣ N := by
       have h := Finset.prod_dvd_prod_of_subset S N.primeFactors (fun p => p) hSN
       rwa [Nat.prod_primeFactors_of_squarefree hN] at h
-    obtain ⟨W₁⟩ := AtkinLehnerDatum.nonempty_of_coprime (Nat.dvd_of_mem_primeFactors haN)
+    obtain ⟨W₁⟩ := AtkinLehnerDatum.nonempty_of_dvd_of_coprime (Nat.dvd_of_mem_primeFactors haN)
       (coprime_div_of_squarefree hN (Nat.dvd_of_mem_primeFactors haN))
-    obtain ⟨W₂⟩ := AtkinLehnerDatum.nonempty_of_coprime hdvd (coprime_div_of_squarefree hN hdvd)
+    obtain ⟨W₂⟩ := AtkinLehnerDatum.nonempty_of_dvd_of_coprime hdvd
+      (coprime_div_of_squarefree hN hdvd)
     rw [Finset.prod_insert ha] at hq
     subst hq
     rw [← alSlash_alSlash_eq W₁ W₂ W f, hf.alSlash_eq_neg_smul hpa W₁, alSlash_smul_of_two,
@@ -102,7 +104,7 @@ private lemma fricke_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squa
   have hNN : N.Coprime (N / N) := by
     rw [Nat.div_self (NeZero.pos N)]
     exact Nat.coprime_one_right N
-  obtain ⟨W⟩ := AtkinLehnerDatum.nonempty_of_coprime (dvd_refl N) hNN
+  obtain ⟨W⟩ := AtkinLehnerDatum.nonempty_of_dvd_of_coprime (dvd_refl N) hNN
   have h := (alSlash_eq_fricke W f).symm.trans (hf.alSlash_eq_prod_neg_qCoeff_smul hN
     N.primeFactors subset_rfl W (Nat.prod_primeFactors_of_squarefree hN).symm)
   ext τ
@@ -138,8 +140,8 @@ an eigenfunction of the Hecke operators $T_p$ for $p \nmid N$, with $a_1 = 1$. T
 
 Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $U_p$ is `heckeULin 2 hpN`,
 and $a_p$ is `qCoeff ⇑f p`. With $(W_N f)(\tau) = N^{-1} \tau^{-2} f(-1/(N\tau))$ the Fricke
-involution `fricke N 2`, item 2 is `fricke N 2 f = -ε • f`. Items 2, 3 and 4 share the one
-$\varepsilon$ of item 2. -/
+involution `fricke N 2`, item 2 is `fricke N 2 f = -ε • f`. Items 2 and 4 use the same
+$\varepsilon$. -/
 theorem atkinLehner_properties (hf : IsGamma0Newform f) :
     ((∀ p, p.Prime → ∀ hpN : p ∣ N, heckeULin 2 hpN f = qCoeff ⇑f p • f) ∧
         f.IsNormalizedEigenform) ∧
@@ -150,7 +152,7 @@ theorem atkinLehner_properties (hf : IsGamma0Newform f) :
   obtain ⟨h1, ε, hε1, hε⟩ := hf.heckeULin_fricke_eigen
   exact ⟨h1, ε, ⟨hε1, hε⟩,
     ⟨fun _ hp h2 => hf.qCoeff_eq_zero_of_sq_dvd hp h2,
-      fun _ hp hpN h2 => hf.qCoeff_eq_one_or_eq_neg_one hp hpN h2⟩,
+      fun _ hp hpN h2 => hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2⟩,
     fun hN => hf.fricke_sign_of_squarefree hN ε hε1 hε⟩
 
 end IsGamma0Newform

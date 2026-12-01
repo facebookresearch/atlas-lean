@@ -15,6 +15,7 @@ public import Mathlib.Data.Int.ModEq
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Data.Nat.Digits.Defs
 public import MathlibExt.Combinatorics.Enumerative.A005717ZeroDensity
+public import MathlibExt.Combinatorics.Enumerative.CentralTrinomialPrimeSymmetry
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinCentralTrinomial
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModP
 public import MathlibExt.Combinatorics.Enumerative.RiordanNumber
@@ -46,20 +47,6 @@ public theorem_wanted generalizedMotzkin_recurrence (a b : ℤ) (n : ℕ) :
     (n + 4 : ℤ) * generalizedMotzkin a b (n + 2) =
       b * (2 * n + 5 : ℤ) * generalizedMotzkin a b (n + 1) -
         (b ^ 2 - 4 * a ^ 2) * (n + 1 : ℤ) * generalizedMotzkin a b n
-
-/-- **Mirror symmetry of central trinomial coefficients modulo a prime.** Let $a, b$ be integers
-and let $T_n$ be the constant term of $(a x^{-1} + b + a x)^n$. For every prime $p > 2$ and every
-natural number $k \le (p - 1)/2$,
-$$T_{p-1-k} \equiv (b^2 - 4a^2)^{(p-1)/2 - k} \, T_k \pmod p.$$
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Theorem 1. -/
-public theorem_wanted centralTrinomial_mod_prime_symmetry
-    (a b : ℤ) (p k : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (hk : k ≤ (p - 1) / 2) :
-    centralTrinomial a b (p - 1 - k) ≡
-      (b ^ 2 - 4 * a ^ 2) ^ ((p - 1) / 2 - k) * centralTrinomial a b k
-      [ZMOD p]
 
 /-- **Reflection symmetry of generalized Motzkin numbers modulo $p$.** For integers $a$, $b$ let
 $M_r$ be the constant term of $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized Motzkin number.
