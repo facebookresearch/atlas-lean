@@ -34,24 +34,6 @@ open PowerSeries
 `m_n(α)` the multinomial coefficient of `(α_1, …, α_n)`, are written below as sums over
 the compositions of `n` of the product of `a` over the parts, which is the same number. -/
 
-/-- **Trudi's formula as a generating function.** Let $K$ be a field and $a_0, a_1, a_2, \dots$
-a sequence in $K$ with $a_0 \ne 0$. For $n \ge 1$ let $A_n$ be the $n \times n$
-Toeplitz–Hessenberg matrix whose $(i, j)$ entry is $a_{i-j+1}$ if $j \le i + 1$ and $0$
-otherwise. In the ring of formal power series over $K$, let $f(x) = \sum_{n \ge 1} \det(A_n) x^n$,
-$g(x) = \sum_{i \ge 1} a_i x^i$ and $h(x) = a_0^{-1} g(-a_0 x)$. Then $f(x)(1 + h(x)) = -h(x)$,
-that is, $f(x) = -h(x)/(1 + h(x))$.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 2. -/
-public theorem_wanted toeplitzHessenberg_det_generatingFunction {K : Type*} [Field K]
-    (a : ℕ → K) (ha0 : a 0 ≠ 0) :
-    PowerSeries.mk (fun n => if n = 0 then 0 else
-        Matrix.det (fun i j : Fin n =>
-          if (j : ℕ) ≤ (i : ℕ) + 1 then a ((i : ℕ) + 1 - (j : ℕ)) else 0)) *
-      (1 + PowerSeries.C (a 0)⁻¹ *
-        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i)) =
-    -(PowerSeries.C (a 0)⁻¹ *
-        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i))
 
 /-- **Generating function of Toeplitz–Hessenberg determinants with entries $(bk + c)d^k$.** Let
 $R$ be a commutative ring and $a, b, c, d \in R$. Put $t_0 = a$ and $t_k = (bk + c) d^k$ for
@@ -215,27 +197,6 @@ public theorem_wanted oresme_toeplitzHessenberg_det_formulas (n : ℕ) (hn : 1 �
           (((i : ℕ) + 1 - (j : ℕ) : ℕ) : ℚ) / 2 ^ ((i : ℕ) + 1 - (j : ℕ))) else 0) =
       (pellNumber (2 * n) : ℚ) / 2 ^ (3 * n - 1)
 
-/-- **Horadam sequences as composition sums.** Let $p, q, r, s$ be complex numbers with
-$(q - r)^2 = 4s(p - 1)$ and $4s(p - 1) \ne 0$, and let $(v_k)_{k \ge 0}$ be the complex sequence
-with $v_0 = p$, $v_1 = q$ and $v_{k+2} = r v_{k+1} + s v_k$ for every $k \ge 0$. Put
-$e = 2ps/(r - q)$. Then for every $n \ge 1$,
-$$v_n = \sum_c \bigl((r - q)/2\bigr)^{n - \ell(c)} \prod_{j \in c} \bigl((q + e) j - e\bigr),$$
-where $c$ runs over the compositions of $n$ (ordered tuples of positive integers with sum $n$),
-$\ell(c)$ is the number of parts of $c$ and the product runs over the parts $j$ of $c$.
-
-In the source this is identity (12), a sum over $\alpha$ with
-$\alpha_1 + 2\alpha_2 + \dots + n\alpha_n = n$ weighted by multinomial coefficients, which is the
-same number.
-
-Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
-Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Theorem 1 (`integers-2025-A97-thm-1`). -/
-public theorem_wanted horadam_eq_composition_sum (p q r s : ℂ)
-    (h : (q - r) ^ 2 = 4 * s * (p - 1)) (h0 : 4 * s * (p - 1) ≠ 0) (v : ℕ → ℂ)
-    (hv0 : v 0 = p) (hv1 : v 1 = q) (hv : ∀ k, v (k + 2) = r * v (k + 1) + s * v k)
-    (n : ℕ) (hn : 1 ≤ n) :
-    v n = ∑ c : Composition n, ((r - q) / 2) ^ (n - c.length) *
-      ∏ i : Fin c.length,
-        ((q + 2 * p * s / (r - q)) * (c.blocksFun i : ℂ) - 2 * p * s / (r - q))
 
 /-- **Multiples of a shifted Gibonacci sequence that are Toeplitz–Hessenberg determinants.** Let
 $y$ and $z$ be non-negative integers, not both zero, and let $(G_k)$ be the Gibonacci sequence
