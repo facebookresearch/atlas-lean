@@ -11,9 +11,10 @@ module
 import Mathlib.Algebra.Module.Equiv.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import MathlibExt.Combinatorics.EndpointMapMultigraph.PerfectMatching
+import MathlibExt.Combinatorics.Matching.PerfectMatching
 
-/-! The labelled perfect-matching polytope on two vertices with three parallel edges. -/
+/-! The labelled perfect-matching polytope on two vertices with three parallel edges, and the
+failure of the degree-one condition on a singleton loop. -/
 
 open EndpointMapMultigraph
 
@@ -59,3 +60,11 @@ example : (0 : Fin 3 → ℝ) ∉ labelledPerfectMatchingPolytope left right := 
     fin_cases i <;> norm_num [coordinateSum, LinearMap.sum_apply, Fin.sum_univ_succ]
   have hz : coordinateSum 0 ∈ ({1} : Set ℝ) := convexHull_min hs hc h
   simp at hz
+
+/-- A singleton loop contributes two incidences and so is not a perfect matching. -/
+example : ¬ IsLabelledPerfectMatching (id : Unit → Unit) id ({()} : Finset Unit) := by
+  rw [isLabelledPerfectMatching_iff]
+  intro h
+  have hdeg := h ()
+  rw [degreeWithin_singleton_loop id id () rfl] at hdeg
+  exact (by decide : (2 : ℕ) ≠ 1) hdeg

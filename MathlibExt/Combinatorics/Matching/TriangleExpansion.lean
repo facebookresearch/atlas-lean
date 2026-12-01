@@ -18,7 +18,7 @@ module
 
 public import Mathlib.Algebra.Module.Equiv.Basic
 public import Mathlib.Data.Fintype.EquivFin
-public import MathlibExt.Combinatorics.EndpointMapMultigraph.PerfectMatching
+public import MathlibExt.Combinatorics.Matching.PerfectMatching
 
 /-!
 # Triangle expansion of a labelled multigraph

@@ -28,7 +28,7 @@ remain distinct coordinates, and endpoint incidences count a loop twice.
 
 ## References
 
-* OpenAI, [*Entropy and Face Dimension of the Perfect-Matching Polytope*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf), 2026, §5.1.
+* OpenAI, [*Entropy and Face Dimension of the Perfect-Matching Polytope*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf), 2026, §1.
 * OpenAI, [TriangleFace.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TriangleFace.lean).
 -/
 
@@ -42,6 +42,11 @@ variable {V E : Type*}
 incidences are counted with multiplicity, so a loop cannot be selected. -/
 def IsLabelledPerfectMatching (end₁ end₂ : E → V) (M : Finset E) : Prop :=
   ∀ u, degreeWithin end₁ end₂ M u = 1
+
+/-- A labelled perfect matching has degree one at each vertex, with endpoint multiplicity. -/
+theorem isLabelledPerfectMatching_iff {end₁ end₂ : E → V} {M : Finset E} :
+    IsLabelledPerfectMatching end₁ end₂ M ↔ ∀ u, degreeWithin end₁ end₂ M u = 1 := by
+  rw [IsLabelledPerfectMatching]
 
 /-- In a loopless selected edge set, a perfect matching has exactly one edge incident at each
 vertex, and conversely. -/
