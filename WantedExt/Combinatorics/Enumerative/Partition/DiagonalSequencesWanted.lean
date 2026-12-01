@@ -33,20 +33,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Increments of the diagonal sequence.** Let $\alpha$ be a partition of $n$ with diagonal
-sequence $(d_k)_{k \ge 0}$, where $d_0 = 0$, and let $k \ge 0$. Then $d_{k+1} \le d_k + 1$, with
-equality if and only if $d_j = j$ for every $j$ with $1 \le j \le k + 1$. Moreover, if
-$d_{k+1} \le d_k$, then $d_{k+2} \le d_{k+1}$.
-
-Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
-INTEGERS 25 (2025), Article A60, Lemma 1. -/
-public theorem_wanted diagonalSequence_succ_le_and_antitone {n : ℕ} (p : Nat.Partition n)
-    (k : ℕ) :
-    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k + 1 ∧
-      (diagonalSequence p.parts (k + 1) = diagonalSequence p.parts k + 1 ↔
-        ∀ j ∈ Finset.Icc 1 (k + 1), diagonalSequence p.parts j = j)) ∧
-    (diagonalSequence p.parts (k + 1) ≤ diagonalSequence p.parts k →
-      diagonalSequence p.parts (k + 2) ≤ diagonalSequence p.parts (k + 1))
 
 /-- **Existence and uniqueness of the diagonal normal form.** Write $v^{(m)}$ for $m$ copies of
 $v$. For every partition $\alpha$ of $n \ge 1$ there are an integer $q > 0$ and natural numbers
