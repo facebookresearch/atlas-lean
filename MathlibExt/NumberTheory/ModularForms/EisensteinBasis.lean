@@ -31,9 +31,9 @@ open scoped MatrixGroups
 
 namespace MetaMathlibExt.EisensteinBasis
 
--- The data of an Eisenstein series of type `(k, ε)` on `Γ₀(N)`: characters `ψ` mod `u` and `φ` mod
--- `v` with `ψ φ = ε` mod `N`, a level-raising factor `t`, and, for `e2`, the combination
--- `E(q) - t E(q^t)` (the series `E₂(q) - t E₂(q^t)` of weight two).
+/-- The data of an Eisenstein series of type `(k, ε)` on `Γ₀(N)`: characters `ψ` mod `u` and `φ`
+mod `v` with `ψ φ = ε` mod `N`, a level-raising factor `t`, and, for `e2`, the combination
+`E(q) - t E(q^t)` (the series `E₂(q) - t E₂(q^t)` of weight two). -/
 structure EisData (N : ℕ) (ε : DirichletCharacter ℂ N) where
   u : ℕ
   v : ℕ
@@ -48,13 +48,13 @@ structure EisData (N : ℕ) (ε : DirichletCharacter ℂ N) where
 
 variable {N : ℕ} {ε : DirichletCharacter ℂ N}
 
--- The `n`-th `q`-coefficient, `n ≥ 1`, of the Eisenstein series with data `D`.
+/-- The `n`-th `q`-coefficient, `n ≥ 1`, of the Eisenstein series with data `D`. -/
 noncomputable def EisData.coeff (D : EisData N ε) (k n : ℕ) : ℂ :=
   if D.e2 then eisCoeff k D.ψ D.φ n -
       D.t * (if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0)
   else if D.t ∣ n then eisCoeff k D.ψ D.φ (n / D.t) else 0
 
--- Its Hecke eigenvalue at `p`: `ψ(p) + φ(p) p^{k-1}`.
+/-- The Hecke eigenvalue at `p` of the Eisenstein series with data `D`: `ψ(p) + φ(p) p^{k-1}`. -/
 noncomputable def EisData.eigenvalue (D : EisData N ε) (k p : ℕ) : ℂ :=
   D.ψ (p : ZMod D.u) + D.φ (p : ZMod D.v) * (p : ℂ) ^ (k - 1)
 
@@ -76,7 +76,7 @@ operators is not part of the hypothesis: it is `CuspForm.hasNebentypus_heckeT_an
 Source: W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79,
 AMS (2007), author's copy <https://wstein.org/books/modform/stein-modform.pdf>: §5.1, p. 83, for
 the decomposition as modules over the Hecke algebra, and §5.3, Theorems 5.8 and 5.9, p. 88, for the
-basis (stated there from T. Miyake, *Modular Forms*, Springer (1989), Chapter 7); P. Deligne and
+basis; P. Deligne and
 J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
 §1.9, p. 510. -/
 def _root_.MetaMathlibExt.EisensteinBasis (k : ℕ) (N : ℕ) [NeZero N]
@@ -100,8 +100,8 @@ theorem EisData.eps_eq (D : EisData N ε) {p : ℕ} (hp : p.Prime) (hpN : ¬p �
     ZMod.cast_natCast D.hv] at h
   exact h.symm
 
--- The coefficients of an Eisenstein series satisfy the Hecke recurrence of type `(k, ε)` at
--- `p ∤ N`, with eigenvalue `ψ(p) + φ(p) p^{k-1}`.
+/-- The coefficients of an Eisenstein series satisfy the Hecke recurrence of type `(k, ε)` at
+`p ∤ N`, with eigenvalue `ψ(p) + φ(p) p^{k-1}`. -/
 theorem EisData.isHeckeRec [NeZero N] (D : EisData N ε) (k : ℕ) :
     IsHeckeRec (D.eigenvalue k) (fun p => ε (p : ZMod N) * (p : ℂ) ^ (k - 1)) N
       (D.coeff k) := by
@@ -123,7 +123,8 @@ theorem EisData.isHeckeRec [NeZero N] (D : EisData N ε) (k : ℕ) :
       funext n; simp [EisData.coeff, hD, sub_eq_add_neg]
     rw [this]; exact isHeckeRec_add hbase (isHeckeRec_smul _ hr)
 
--- A form of weight `k ≥ 1` on `Γ₁(N)` whose `q`-coefficients `a_n`, `n ≥ 1`, vanish is `0`.
+/-- A form of nonzero weight `k` on `Γ₁(N)` whose `q`-coefficients `a_n`, `n ≥ 1`, vanish is
+`0`. -/
 theorem eq_zero_of_qCoeff_eq_zero [NeZero N] {k : ℤ} (hk : k ≠ 0)
     (f : ModularForm (Gamma1 N) k) (hf : ∀ n, n ≠ 0 → qCoeff f n = 0) : ⇑f = 0 := by
   have h1 : (1 : ℝ) ∈ ((Gamma1 N : Subgroup SL(2, ℤ)) : Subgroup (GL (Fin 2) ℝ)).strictPeriods := by
