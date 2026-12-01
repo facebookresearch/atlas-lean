@@ -12,7 +12,6 @@ Structure of abelian groups: finite and finitely generated abelian groups (invar
 - [Nobeling's theorem on integer-valued continuous functions](nobeling-s-theorem-on-integer-valued-continuous/README.md)
 - [Pure subgroups of abelian groups](pure-subgroups-of-abelian-groups/README.md)
 - [Quotients by subgroups containing a kernel](quotients-by-subgroups-containing-a-kernel/README.md)
-- [Sequential derived limits](sequential-derived-limits/README.md)
 - [Structure of finitely generated abelian groups](structure-of-finitely-generated-abelian-groups/README.md)
 - [Two-power ranks of finite abelian groups](two-power-ranks-of-finite-abelian-groups/README.md)
 - [Units of a field modulo roots of unity](units-of-a-field-modulo-roots-of-unity/README.md)

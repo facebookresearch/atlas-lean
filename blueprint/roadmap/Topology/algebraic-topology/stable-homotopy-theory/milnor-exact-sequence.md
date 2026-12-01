@@ -21,13 +21,13 @@ are surjective.
 
 - [Reduced generalized cohomology theories](generalized-cohomology.md)
 - [CW complexes](../homotopy-theory/cw-complex.md)
-- [The first derived limit of a tower](../../../GroupTheory/abelian-groups/sequential-derived-limits/first-derived-limit-of-a-tower.md)
+- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 
 ## Proof depends on
 
 - [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md), for the comparison with the mapping telescope.
-- [The first derived limit of a tower](../../../GroupTheory/abelian-groups/sequential-derived-limits/first-derived-limit-of-a-tower.md), for the kernel and cokernel of the difference map.
-- [Mittag–Leffler towers have vanishing first derived limit](../../../GroupTheory/abelian-groups/sequential-derived-limits/mittag-leffler-towers-have-vanishing-lim-one.md), for the restriction isomorphism.
+- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md), for the kernel and cokernel of the difference map.
+- [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md), for the restriction isomorphism.
 
 ## Expansion
 
