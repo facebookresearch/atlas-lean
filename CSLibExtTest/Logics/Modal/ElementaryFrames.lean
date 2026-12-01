@@ -30,11 +30,18 @@ private def p : Cslib.Modal.Formula Unit := .atom ()
 
 example : GlobalSatisfiable reflexive p := ⟨Unit, loop, loop_models, fun _ ↦ trivial⟩
 
--- The finite reduction accepts a first-order model of the translated sentence.
+example : ({globalSentence reflexive p} : (modalLanguage Unit).Theory).IsSatisfiable :=
+  (globalSatisfiable_iff reflexive p).mp ⟨Unit, loop, loop_models, fun _ ↦ trivial⟩
+
+-- The finite reduction accepts a bundled first-order model of the translated sentence.
 example : FiniteGlobalSatisfiable reflexive p := by
   apply (finiteGlobalSatisfiable_iff reflexive p).mpr
-  exact ⟨Unit, ⟨()⟩, kripkeStructure loop, inferInstance,
-    (realize_globalSentence loop reflexive p).mpr ⟨loop_models, fun _ ↦ trivial⟩⟩
+  let _ := kripkeStructure loop
+  let _ := loop.nonempty_world
+  have h : Unit ⊨ ({globalSentence reflexive p} : (modalLanguage Unit).Theory) := by
+    rw [Theory.model_singleton_iff]
+    exact (realize_globalSentence loop reflexive p).mpr ⟨loop_models, fun _ ↦ trivial⟩
+  exact ⟨h.bundled, inferInstanceAs (Finite Unit)⟩
 
 -- The frame condition cannot be discarded even when the modal formula is true everywhere.
 example : ¬ @Sentence.Realize (modalLanguage Unit) Unit (kripkeStructure noLoop)

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.Modal.StandardTranslation
+public import Mathlib.ModelTheory.Satisfiability
 
 /-!
 # Global modal satisfiability over elementary frames
@@ -19,7 +20,7 @@ formula at every world; finite global satisfiability additionally requires a fin
 We reuse the standard translation and prove the corresponding first-order reductions.
 
 See [Michaliszyn, Otop, and Witkowski, *Satisfiability vs. Finite Satisfiability in Elementary
-Modal Logics*, §1](https://arxiv.org/abs/1210.2481v1).
+Modal Logics*, §§1–2](https://arxiv.org/abs/1210.2481v1).
 -/
 
 @[expose] public section
@@ -57,7 +58,8 @@ at its current-world variable. -/
 def globalTranslation (φ : Cslib.Modal.Formula Atom) : (modalLanguage Atom).Sentence :=
   (standardTranslation 1 (.var (.inr 0)) φ).all
 
-/-- In the first-order expansion of a Kripke model, the universal translation means validity. -/
+/-- `globalTranslation φ` holds in the first-order structure of a Kripke model `M` if and
+only if `φ` holds at every world of `M`. -/
 theorem realize_globalTranslation (M : KripkeModel W Atom) (φ : Cslib.Modal.Formula Atom) :
     @Sentence.Realize (modalLanguage Atom) W (kripkeStructure M) (globalTranslation φ) ↔
       M.Valid φ := by
@@ -72,7 +74,8 @@ def globalSentence (Φ : frameLanguage.Sentence) (φ : Cslib.Modal.Formula Atom)
     (modalLanguage Atom).Sentence :=
   (frameInclusion Atom).onSentence Φ ⊓ globalTranslation φ
 
-/-- The translated sentence imposes both the frame axiom and global modal truth. -/
+/-- `globalSentence Φ φ` holds in the first-order structure of a Kripke model `M` if and only
+if the frame of `M` realizes `Φ` and `φ` holds at every world of `M`. -/
 theorem realize_globalSentence (M : KripkeModel W Atom) (Φ : frameLanguage.Sentence)
     (φ : Cslib.Modal.Formula Atom) :
     @Sentence.Realize (modalLanguage Atom) W (kripkeStructure M) (globalSentence Φ φ) ↔
@@ -112,29 +115,47 @@ theorem kripkeStructure_ofStructure (S : (modalLanguage Atom).Structure W)
       subst i
       rfl
 
-/-- Global modal satisfiability is ordinary first-order satisfiability of `globalSentence`. -/
-theorem globalSatisfiable_iff (Φ : frameLanguage.Sentence) (φ : Cslib.Modal.Formula Atom) :
-    GlobalSatisfiable Φ φ ↔ ∃ (V : Type u) (_ : Nonempty V)
-      (S : (modalLanguage Atom).Structure V),
-      @Sentence.Realize (modalLanguage Atom) V S (globalSentence Φ φ) := by
-  constructor
-  · rintro ⟨V, M, h⟩
-    exact ⟨V, M.nonempty_world, kripkeStructure M, (realize_globalSentence M Φ φ).mpr h⟩
-  · rintro ⟨V, hV, S, h⟩
-    refine ⟨V, ofStructure S hV, (realize_globalSentence _ Φ φ).mp ?_⟩
-    rwa [kripkeStructure_ofStructure]
+private def toGlobalModel (M : KripkeModel W Atom) (Φ : frameLanguage.Sentence)
+    (φ : Cslib.Modal.Formula Atom) (h : FrameModels M Φ ∧ M.Valid φ) :
+    Theory.ModelType.{u, u, v} ({globalSentence Φ φ} : (modalLanguage Atom).Theory) := by
+  let _ := kripkeStructure M
+  let _ := M.nonempty_world
+  have hT : W ⊨ ({globalSentence Φ φ} : (modalLanguage Atom).Theory) := by
+    rw [Theory.model_singleton_iff]
+    exact (realize_globalSentence M Φ φ).mpr h
+  exact hT.bundled
 
-/-- The translation also preserves and reflects satisfiability on finite carriers. -/
+private theorem ofGlobalModel_spec (Φ : frameLanguage.Sentence) (φ : Cslib.Modal.Formula Atom)
+    (N : Theory.ModelType.{u, u, v} ({globalSentence Φ φ} : (modalLanguage Atom).Theory)) :
+    FrameModels (ofStructure N.struc N.nonempty') Φ ∧
+      (ofStructure N.struc N.nonempty').Valid φ := by
+  apply (realize_globalSentence _ Φ φ).mp
+  rw [kripkeStructure_ofStructure]
+  have h := N.is_model
+  rwa [Theory.model_singleton_iff] at h
+
+/-- A modal formula `φ` is globally satisfiable over frames realizing `Φ` if and only if
+the first-order theory consisting of `globalSentence Φ φ` is satisfiable. -/
+theorem globalSatisfiable_iff (Φ : frameLanguage.Sentence) (φ : Cslib.Modal.Formula Atom) :
+    GlobalSatisfiable Φ φ ↔ ({globalSentence Φ φ} : (modalLanguage Atom).Theory).IsSatisfiable := by
+  constructor
+  · rintro ⟨_, M, h⟩
+    exact ⟨toGlobalModel M Φ φ h⟩
+  · rintro ⟨N⟩
+    exact ⟨N, ofStructure N.struc N.nonempty', ofGlobalModel_spec Φ φ N⟩
+
+/-- A modal formula `φ` is finitely globally satisfiable over frames realizing `Φ` if and
+only if the singleton theory containing `globalSentence Φ φ` has a finite nonempty model
+whose carrier is in the universe of the atom type. -/
 theorem finiteGlobalSatisfiable_iff (Φ : frameLanguage.Sentence)
     (φ : Cslib.Modal.Formula Atom) :
-    FiniteGlobalSatisfiable Φ φ ↔ ∃ (V : Type u) (_ : Nonempty V)
-      (S : (modalLanguage Atom).Structure V),
-      Finite V ∧ @Sentence.Realize (modalLanguage Atom) V S (globalSentence Φ φ) := by
+    FiniteGlobalSatisfiable Φ φ ↔
+      ∃ N : Theory.ModelType.{u, u, u} ({globalSentence Φ φ} : (modalLanguage Atom).Theory),
+        Finite N := by
   constructor
-  · rintro ⟨V, M, hf, h⟩
-    exact ⟨V, M.nonempty_world, kripkeStructure M, hf, (realize_globalSentence M Φ φ).mpr h⟩
-  · rintro ⟨V, hV, S, hf, h⟩
-    refine ⟨V, ofStructure S hV, hf, (realize_globalSentence _ Φ φ).mp ?_⟩
-    rwa [kripkeStructure_ofStructure]
+  · rintro ⟨_, M, hf, h⟩
+    exact ⟨toGlobalModel M Φ φ h, hf⟩
+  · rintro ⟨N, hf⟩
+    exact ⟨N, ofStructure N.struc N.nonempty', hf, ofGlobalModel_spec Φ φ N⟩
 
 end Cslib.Modal.ElementaryFrames
