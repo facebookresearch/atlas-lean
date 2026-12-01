@@ -17,7 +17,7 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 For `z = x + iy` with `|x| ≤ 1/2` and `y ≥ y₀ > 0`, and `t ≥ 1`,
 `|Θ_z(t) - 1| ≤ (1 + 2y/κ)² e^{-κ(t - 1)/y}` for a constant `κ > 0` depending only on `y₀`, where
-`Θ_z(t) = Σ_{(m, n) ∈ ℤ²} e^{-π t |m + nz|²/y}` is `MetaMathlibExt.binaryTheta`. Main's
+`Θ_z(t) = Σ_{(m, n) ∈ ℤ²} e^{-π t |m + nz|²/y}` is `MetaMathlibExt.binaryTheta`.
 `binaryTheta_sub_one_isBigO` gives the decay for each `z` separately; here the constants are
 uniform in `z`, and polynomial in `y`.
 
