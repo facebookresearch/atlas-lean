@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.FinEnum
-public import Mathlib.Probability.Independence.Basic
-import Mathlib.Basic.ENNReal.BigOperators
 import Mathlib.Data.LawfulXor.Equiv
 import Mathlib.GroupTheory.Perm.Cycle.Type
 
@@ -21,11 +22,11 @@ For an arbitrary function between bit vectors, the difference distribution table
 normalized counts of input pairs with the specified XOR differences. Consecutive rounds may have
 different widths; a characteristic matches differences at shared boundaries. Compatibility does
 not require positive entries or a plaintext pair that realizes the characteristic.
-For a substitution–permutation network, the product of the active-box entries models the
-characteristic probability only under the stated independence and marginal-probability assumptions.
 
 ## References
 
+* Eli Biham and Adi Shamir, *Differential cryptanalysis of DES-like cryptosystems*,
+  Journal of Cryptology 4(1):3–72 (1991). https://doi.org/10.1007/BF00630563
 * Howard M. Heys, *A Tutorial on Linear and Differential Cryptanalysis*,
   Cryptologia 26(3):189–221 (2002), §§4.1–4.3.
   https://www.engr.mun.ca/~howard/PAPERS/ldc_tutorial.pdf
@@ -146,23 +147,5 @@ theorem isDifferentialCharacteristic_zero {w : Fin 1 → ℕ}
     (d : (i : Fin 0) → BitVec (w i.castSucc) × BitVec (w i.succ)) :
     IsDifferentialCharacteristic d :=
   ⟨fun _ => 0, fun i => i.elim0⟩
-
-open MeasureTheory ProbabilityTheory in
-/-- **Independent-box product.** For a finite family of box transitions, if the events `E i`
-are mutually independent under `μ` and each has real probability equal to its box's table entry,
-then the real probability of all events is the product of those entries (Heys, §4.3). The index
-can range over active boxes across all rounds; with no active boxes the product is one. This is
-the product under the independence model, not a claim that a cipher with uniform plaintexts and
-keys has this joint law. -/
-theorem measureReal_iInter_eq_prod_differentialTransitionProb {ι Ω : Type*} [Fintype ι]
-    [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {E : ι → Set Ω}
-    {u v : ι → ℕ} (F : (i : ι) → BitVec (u i) → BitVec (v i))
-    (a : (i : ι) → BitVec (u i)) (b : (i : ι) → BitVec (v i))
-    (hInd : iIndepSet E μ)
-    (hProb : ∀ i, μ.real (E i) = differentialTransitionProb (F i) (a i) (b i)) :
-    μ.real (⋂ i, E i) = ∏ i, (differentialTransitionProb (F i) (a i) (b i) : ℝ) := by
-  have h := hInd.meas_biInter Finset.univ
-  simp only [Finset.mem_univ, Set.iInter_true] at h
-  simp only [measureReal_def, h, ENNReal.toReal_prod, ← hProb]
 
 end Cslib.Crypto.SymmetricKey

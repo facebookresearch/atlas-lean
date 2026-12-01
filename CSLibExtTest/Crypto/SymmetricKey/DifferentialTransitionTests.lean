@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Crypto.SymmetricKey.DifferentialTransition
-import Mathlib.Probability.UniformOn
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -20,7 +19,6 @@ round tests use three different boundary widths and both matching and mismatchin
 -/
 
 open scoped BigOperators
-open MeasureTheory ProbabilityTheory
 
 namespace Cslib.Crypto.SymmetricKey
 
@@ -134,45 +132,5 @@ example : differentialTransitionProb (rounds 1) (matching 1).1 (matching 1).2 = 
 -- A client uses translation invariance to read an entry from a translated table.
 example : differentialTransitionProb (fun x => toyBox (x ^^^ 3)) 1 0 = 1 / 2 := by
   rw [differentialTransitionProb_xor_input, toyBox_one_zero]
-
-private abbrev CoinPair := Fin 2 → Bool
-
-private noncomputable abbrev coinLaw : Measure CoinPair := uniformOn Set.univ
-
-private def heads (i : Fin 2) : Set CoinPair := {ω | ω i = true}
-
--- Of the four equally likely ordered pairs, just (heads, heads) meets both events.
-example : coinLaw.real (⋂ i, heads i) = 1 / 4 := by
-  have h : (⋂ i, heads i) = {fun _ : Fin 2 => true} := by
-    ext ω
-    simp [heads, funext_iff]
-  rw [h, measureReal_def, uniformOn_univ, Measure.count_singleton, Fintype.card_pi_const]
-  norm_num [ENNReal.toReal_div]
-
--- Use the product theorem on independent coordinates, with the marginals supplied by the
--- hand-enumerated nontrivial table entry above.
-example : coinLaw.real (⋂ i, heads i) = 1 / 4 := by
-  have hPi : coinLaw = Measure.pi (fun _ : Fin 2 => uniformOn (Set.univ : Set Bool)) := by
-    simpa only [Set.pi_univ Set.univ] using
-      (uniformOn_pi (ι := Fin 2) (f := fun _ => (Set.univ : Set Bool)))
-  have hInd : iIndepSet heads coinLaw := by
-    rw [hPi, iIndepSet_iff_meas_biInter (fun _ => MeasurableSet.of_discrete)]
-    intro s
-    have hEval : iIndepFun (fun (i : Fin 2) (ω : CoinPair) => ω i)
-        (Measure.pi (fun _ : Fin 2 => uniformOn (Set.univ : Set Bool))) :=
-      iIndepFun_pi (X := fun _ (b : Bool) => b) (fun _ => aemeasurable_id)
-    exact iIndepFun_iff_measure_inter_preimage_eq_mul.mp hEval
-      s (sets := fun _ => ({true} : Set Bool)) (fun _ _ => measurableSet_singleton _)
-  have hMarginal (i : Fin 2) : coinLaw.real (heads i) = (1 / 2 : ℝ) := by
-    have hi := measurePreserving_eval (fun _ : Fin 2 => uniformOn (Set.univ : Set Bool)) i
-    rw [measureReal_def, hPi, show heads i = Function.eval i ⁻¹' ({true} : Set Bool) from rfl,
-      hi.measure_preimage (measurableSet_singleton true).nullMeasurableSet, uniformOn_univ,
-      Measure.count_singleton]
-    norm_num [ENNReal.toReal_div]
-  have h := measureReal_iInter_eq_prod_differentialTransitionProb
-    (fun _ : Fin 2 => toyBox) (fun _ => 1) (fun _ => 1) hInd
-    (fun i => by rw [toyBox_one_one]; norm_num [hMarginal i])
-  rw [h, toyBox_one_one, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  norm_num
 
 end Cslib.Crypto.SymmetricKey
