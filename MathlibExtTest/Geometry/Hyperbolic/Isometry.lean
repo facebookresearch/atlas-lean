@@ -50,7 +50,7 @@ example {n : ℕ} {f : Minkowski n → Minkowski n} (hf : IsPositiveLorentzMap f
     (h : ∀ x : Hyperboloid n, f x = x) : f = id :=
   hf.1.eq_of_eqOn_hyperboloid (fun _ _ => rfl) h
 
--- Every future-pointing vector can be rotated onto the time axis.
+-- A positive Lorentz transformation sends a future-pointing timelike vector to the time axis.
 example {n : ℕ} {v : Minkowski n} (hv : IsFutureTimelike v) :
     ∃ g ∈ positiveLorentzGroup n, (g v).2 = 0 := by
   obtain ⟨g, hg, h⟩ := exists_mem_positiveLorentzGroup_apply_eq_timeNorm hv
