@@ -3725,14 +3725,16 @@ noncomputable def rlc_leftPathRank {n : ℤ}
   (rlc_leftExploredVertices gamma).card *
       Fintype.card (RlcLeftDiagonalPath n) + rlc_leftPathIndex gamma
 
-/-- Path `delta` is below path `gamma`: its explored region is a strict subset. -/
+/-- Path `delta` is below path `gamma`: the explored region of `delta` is a strict subset of that
+  of `gamma`, or the two regions are equal and `delta` has the smaller enumeration index. -/
 def rlc_rightPathBelow {n : ℤ}
     (delta gamma : RlcRightDiagonalPath n) : Prop :=
   rlc_rightExploredVertices delta ⊂ rlc_rightExploredVertices gamma ∨
     (rlc_rightExploredVertices delta = rlc_rightExploredVertices gamma ∧
       rlc_rightPathIndex delta < rlc_rightPathIndex gamma)
 
-/-- Path `delta` is above path `gamma`: its explored region is a strict subset. -/
+/-- Path `delta` is above path `gamma`: the explored region of `delta` is a strict subset of that
+  of `gamma`, or the two regions are equal and `delta` has the smaller enumeration index. -/
 def rlc_leftPathAbove {n : ℤ}
     (delta gamma : RlcLeftDiagonalPath n) : Prop :=
   rlc_leftExploredVertices delta ⊂ rlc_leftExploredVertices gamma ∨
