@@ -37,8 +37,8 @@ Mediation*, Psychological Methods 2014, R-389, cited as P14):
   P14 Corollary 1, eq. (14a), p. 17; `nie_eq_mediationFormulaNIE`: P01 Theorem 4, eqs.
   (25)-(26), PDF p. 8; P14 eq. (14b), p. 17. Both are proved under the counterfactual H1-H4
   hypotheses below, which dispense with the A-1 nondescendant premise of the published
-  statements; the `_a1` corollaries give the published hypothesis sets, and the
-  `_of_notAffected` corollaries the stronger parent-closed form of the premise;
+  statements; the `_a1` corollaries use the published A-1 premise, and the `_of_notAffected`
+  corollaries the stronger parent-closed form of the premise;
 * `nde_eq_mediationFormula_unadjusted`, `nie_eq_mediationFormula_unadjusted` (`W = ∅`): P01
   eqs. (17) and (27), PDF pp. 7-8; P14 eqs. (16)-(17), p. 19 ("the mediation formula");
 * `MediationKite`: P14 §5, Fig. 10, pp. 27-28; C. Avin, I. Shpitser and J. Pearl,
