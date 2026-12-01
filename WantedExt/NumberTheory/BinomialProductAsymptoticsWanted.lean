@@ -20,25 +20,6 @@ open Filter Topology
 
 @[expose] public section
 
-/-- **Asymptotics of products of factorials of multiples.** Let $k \ge 1$ be a natural number, let
-$F_k$ be the $k$-th factorial product constant and $A$ the Glaisher–Kinkelin constant. As
-$n \to \infty$, the ratio of $\prod_{\nu=1}^{n} (k\nu)!$ to
-$$A^k (2\pi)^{1/4} \left(k e^{-3/2} n\right)^{k n(n+1)/2}
-\left(2\pi k e^{k/2-1} n\right)^{n/2} n^{(k^2+3k+1)/(12k)}$$
-tends to $F_k$.
-
-The divergent asymptotic expansion (4) of the source is not part of this statement.
-
-Source: Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients
-Revisited*, INTEGERS 24 (2024), Article A59, Theorem 1 (Kellner 2009, Theorems 12 and
-13). -/
-public theorem_wanted tendsto_prod_factorial_mul_div (k : ℕ) (hk : 1 ≤ k) :
-    Tendsto (fun n : ℕ => (∏ ν ∈ Finset.Icc 1 n, ((k * ν).factorial : ℝ)) /
-        (glaisherKinkelinConstant ^ k * (2 * Real.pi) ^ ((1 : ℝ) / 4) *
-          ((k : ℝ) * Real.exp (-3 / 2) * n) ^ ((k : ℝ) * (n * (n + 1) / 2)) *
-          (2 * Real.pi * k * Real.exp ((k : ℝ) / 2 - 1) * n) ^ ((n : ℝ) / 2) *
-          (n : ℝ) ^ (((k : ℝ) ^ 2 + 3 * k + 1) / (12 * k))))
-      atTop (𝓝 (factorialProductConstant k))
 
 /-- **The factorial-product constants decrease strictly to $1$.** The sequence
 $(F_k)_{k \ge 1}$ of factorial-product constants is strictly decreasing, and $F_k \to 1$ as

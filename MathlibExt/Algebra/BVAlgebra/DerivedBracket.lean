@@ -35,11 +35,14 @@ From these axioms we prove that the bracket is a graded odd Lie bracket:
 * the graded Jacobi identity, `[α, [β, γ]] = [[α, β], γ] + (-1)^{(m+1)(n+1)} [β, [α, γ]]`
   (`DGBVAlgebra.bracket_bracket`);
 
-and, for `φ` homogeneous of even degree, the identity
-`2 (d + [φ, -])² = [2 dφ + [φ, φ], -]` (`DGBVAlgebra.two_smul_deformed_sq`). So when `2` is
-invertible, the deformed differential `d + [φ, -]` squares to zero if and only if the operator
-`[dφ + ½ [φ, φ], -]` vanishes (`DGBVAlgebra.deformed_sq_eq_zero_iff`); this holds in particular
-when `φ` solves the master equation `dφ + ½ [φ, φ] = 0`.
+and, for `φ` homogeneous of even degree `m`, the identity `2 (d + [φ, -])² = [2 dφ + [φ, φ], -]`
+(`DGBVAlgebra.two_smul_deformed_sq`) for the deformed operator `d + [φ, -]`. This operator is odd:
+`d` raises degrees by `1` and `[φ, -]` shifts them by `m - 1`, both odd; it is guaranteed to have
+degree `+1` when `m = 2`, but not for other even `m` (for `φ = 0` it is `d`, of degree `+1`,
+whatever `m`). So when `2` is invertible, the deformed operator squares to zero if and only if the
+operator `[dφ + ½ [φ, φ], -]` vanishes (`DGBVAlgebra.deformed_sq_eq_zero_iff`); this holds in
+particular when `φ` solves the master equation `dφ + ½ [φ, φ] = 0`, and for `m = 2` it is then a
+differential of degree `+1`.
 
 Signs `(-1)ⁿ` are written `n.negOnePow • x`, with `Int.negOnePow n : ℤˣ`.
 
@@ -219,8 +222,9 @@ theorem two_smul_bracket_bracket_self {m : ℤ} {φ : A} (hφ : φ ∈ 𝒜 m) (
   conv_lhs => arg 1; rw [hj]
   abel
 
-/-- **The square of the deformed differential.** Let `φ` be homogeneous of even degree. The
-deformed differential `d + [φ, -]` satisfies `2 (d + [φ, -])² x = [2 dφ + [φ, φ], x]`. -/
+/-- **The square of the deformed operator.** Let `φ` be homogeneous of even degree `m`. The odd
+operator `d + [φ, -]` (guaranteed to have degree `+1` when `m = 2`, not for other even `m`)
+satisfies `2 (d + [φ, -])² x = [2 dφ + [φ, φ], x]`. -/
 theorem two_smul_deformed_sq {m : ℤ} {φ : A} (hφ : φ ∈ 𝒜 m) (hm : Even m) (x : A) :
     (2 : R) • (G.d + G.bracket φ) ((G.d + G.bracket φ) x) =
       G.bracket ((2 : R) • G.d φ + G.bracket φ φ) x := by
@@ -229,8 +233,8 @@ theorem two_smul_deformed_sq {m : ℤ} {φ : A} (hφ : φ ∈ 𝒜 m) (hm : Even
     ← G.two_smul_bracket_bracket_self hφ hm x]
   abel
 
-/-- **The square of the deformed differential**, when `2` is invertible: for `φ` homogeneous of
-even degree, `(d + [φ, -])² x = [dφ + ½ [φ, φ], x]`. -/
+/-- **The square of the deformed operator**, when `2` is invertible: for `φ` homogeneous of even
+degree, the odd operator `d + [φ, -]` satisfies `(d + [φ, -])² x = [dφ + ½ [φ, φ], x]`. -/
 theorem deformed_sq [Invertible (2 : R)] {m : ℤ} {φ : A} (hφ : φ ∈ 𝒜 m) (hm : Even m)
     (x : A) :
     (G.d + G.bracket φ) ((G.d + G.bracket φ) x) =
@@ -239,9 +243,10 @@ theorem deformed_sq [Invertible (2 : R)] {m : ℤ} {φ : A} (hφ : φ ∈ 𝒜 m
   simp only [smul_smul, invOf_mul_self, one_smul] at h
   rw [h, ← LinearMap.smul_apply, ← map_smul, smul_add, smul_smul, invOf_mul_self, one_smul]
 
-/-- **The master equation and the deformed differential.** When `2` is invertible and `φ` is
-homogeneous of even degree, the deformed differential `d + [φ, -]` squares to zero if and only if
-the operator `[dφ + ½ [φ, φ], -]` vanishes; for instance when `dφ + ½ [φ, φ] = 0`. -/
+/-- **The master equation and the deformed operator.** When `2` is invertible and `φ` is homogeneous
+of even degree `m`, the odd operator `d + [φ, -]` squares to zero if and only if the operator
+`[dφ + ½ [φ, φ], -]` vanishes; for instance when `dφ + ½ [φ, φ] = 0`. For `m = 2` it is then a
+differential of degree `+1`. -/
 theorem deformed_sq_eq_zero_iff [Invertible (2 : R)] {m : ℤ} {φ : A} (hφ : φ ∈ 𝒜 m)
     (hm : Even m) :
     (∀ x, (G.d + G.bracket φ) ((G.d + G.bracket φ) x) = 0) ↔
