@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Additive.PerfectCoverPrescribedOddCoordin
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverErase
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverInit
 public import MathlibExt.Combinatorics.Additive.PerfectSubsetSumCoverOddMultiple
+public import MathlibExt.Combinatorics.Additive.PerfectCoverOddCombinationsOrderTwo
 
 /-!
 # Perfect subset-sum covers of abelian groups of order a power of two
@@ -219,20 +220,6 @@ public theorem_wanted card_perfectCover_superset_subgroup {G : Type*} [AddCommGr
         ∃ A : Finset H, IsPerfectCover A ∧ A.map (Function.Embedding.subtype _) ⊆ S} =
       2 ^ (m * (n - m)) * count (G ⧸ H) * count H
 
-/-- **Elements of order two among odd combinations of part of a perfect cover.** Let $G$ be an
-abelian group of order $2^n$, let $S$ be a perfect cover of $G$, and let $A \subseteq S$ contain
-no element of order $2$. Let $\mathcal{T}(A)$ be the set of combinations $\sum_{x \in A} c_x x$ in
-which every integer coefficient $c_x$ is $0$ or odd. Then $\mathcal{T}(A)$ does not contain
-exactly one element of order $2$: it contains none or at least two.
-
-Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Order a Power
-of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Lemma 18
-(`jis-2025-25.7.8-lem-18`). "No elements of order `2`, or at least two" is stated as "not
-exactly one". -/
-public theorem_wanted not_existsUnique_addOrderOf_two_mem_oddCombinations {G : Type*}
-    [AddCommGroup G] [DecidableEq G] [Fintype G] {n : ℕ} (hG : Fintype.card G = 2 ^ n)
-    {S A : Finset G} (hS : IsPerfectCover S) (hA : A ⊆ S) (hA2 : ∀ x ∈ A, addOrderOf x ≠ 2) :
-    ¬ ∃! h : G, h ∈ oddCombinations A ∧ addOrderOf h = 2
 
 /-- **Elements of order $2$ in perfect covers of $\mathbb{Z}_{2^m} \oplus \mathbb{Z}_{2^n}$.**
 Let $m, n$ be natural numbers with $m + n > 0$. Every perfect cover of
