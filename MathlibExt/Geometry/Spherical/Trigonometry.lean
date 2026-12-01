@@ -26,8 +26,9 @@ vertices; the cross product is `EuclideanSpace.cross`.
 
 ## Main definitions
 
-* `InnerProductGeometry.sphereTangent` and `InnerProductGeometry.sphericalAngle`: tangent directions
-  of great-circle arcs and the angle between two arcs at a common endpoint.
+* `InnerProductGeometry.sphereTangent` and `InnerProductGeometry.sphericalAngle`: for unit
+  vectors, tangent directions of great-circle arcs and, for nonzero tangent directions, the angle
+  between two arcs at a common endpoint.
 * `InnerProductGeometry.SphericalTriangle`, with sides `a`, `b`, `c`, angles `alpha`, `beta`,
   `gamma`, the cyclic relabelling `cycle`, the polar triangle `polar`, and the relation `Congruent`.
 
@@ -68,13 +69,17 @@ namespace InnerProductGeometry
 
 open EuclideanSpace (cross)
 
-/-- The component `y - ⟪x, y⟫ • x` of `y` orthogonal to `x`. For unit vectors `x ≠ ± y` it is a
-positive multiple of the initial velocity at `x` of the minor great-circle arc from `x` to `y`. -/
+/-- The vector `y - ⟪x, y⟫ • x`, defined for all `x` and `y`. For a unit vector `x` it is the
+component of `y` orthogonal to `x`; if moreover `y` is a unit vector with `y ≠ ± x`, it is a
+positive multiple of the initial velocity at `x` of the minor great-circle arc from `x` to `y`. (For
+`x` not a unit vector it need not be orthogonal to `x`.) -/
 def sphereTangent (x y : V3) : V3 := y - ⟪x, y⟫ • x
 
-/-- The angle at `x` of the spherical triangle with vertices `x`, `y`, `z`: the angle between the
-tangent directions `sphereTangent x y` and `sphereTangent x z` of the sides from `x` to `y` and
-to `z`. -/
+/-- The angle `angle (sphereTangent x y) (sphereTangent x z)` between the vectors
+`sphereTangent x y` and `sphereTangent x z`, defined for all `x`, `y`, `z`. For unit vectors `x`,
+`y`, `z` with `y ≠ ± x` and `z ≠ ± x`, so that both tangent directions are nonzero, it is the angle
+at `x` of the spherical triangle with vertices `x`, `y`, `z`, between the minor arcs from `x` to `y`
+and to `z`. -/
 def sphericalAngle (x y z : V3) : ℝ := angle (sphereTangent x y) (sphereTangent x z)
 
 /-- A *spherical triangle*: three unit vectors `x`, `y`, `z` of `EuclideanSpace ℝ (Fin 3)` with
