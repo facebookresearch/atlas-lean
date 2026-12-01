@@ -55,3 +55,6 @@ zero ideal.
 ## Sources
 
 - Bruce Blackadar, *K-Theory for Operator Algebras*.
+
+Edition, passage and scope details are recorded in the
+[source inventory](../../../../../../sources/functional-analysis-operator-k-foundations.md#busby-scope).
