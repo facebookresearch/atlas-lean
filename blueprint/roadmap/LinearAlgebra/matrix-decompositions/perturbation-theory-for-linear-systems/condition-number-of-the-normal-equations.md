@@ -13,6 +13,8 @@ The same proof applies verbatim when $m = n$: then $\kappa(A)$ is the condition 
 ## Depends on
 
 - [Singular values of a linear map](../singular-values/singular-values.md)
+- [Condition number of a square real matrix](../condition-numbers-of-sign-matrices/condition-number.md)
+- [Pseudoinverse of a linear map](../pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Proof depends on
 
@@ -22,7 +24,6 @@ The same proof applies verbatim when $m = n$: then $\kappa(A)$ is the condition 
 
 - [Linear least squares](../linear-least-squares/README.md): the QR route that avoids forming $A^{\mathsf T} A$.
 - [Least squares and the normal equations](../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/rss-le-iff-normal.md)
-- [Pseudoinverse of a linear map](../pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Sources
 
