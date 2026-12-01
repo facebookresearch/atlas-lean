@@ -14,7 +14,7 @@ A point $M$ of the median from $A$ satisfies $c \, d(M, AB) = b \, d(M, AC)$, si
 
 ## Depends on
 
-None among the graph's pages: the statement uses only distances to lines, medians, internal bisectors and reflections, defined in its opening.
+None among the graph's pages: the opening defines the symmedians, and the statement itself characterizes $K$ as their common point.
 
 ## Proof depends on
 
