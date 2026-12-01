@@ -72,7 +72,7 @@ theorem wf_of_size {deps : S → List S} (size : S → ℕ)
     (InvImage.wf size Nat.lt_wfRel.wf)
 
 /-- The unique solution of the recurrence, by well-founded recursion. -/
-noncomputable def solution : S → V :=
+def solution : S → V :=
   P.wf.fix fun x rec => P.step x fun y hy => rec y hy
 
 /-- The solution satisfies the recurrence at every subproblem. -/

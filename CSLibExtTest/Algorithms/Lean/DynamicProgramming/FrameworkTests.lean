@@ -12,9 +12,9 @@ public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.BottomUp
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Memoized
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.RodCutting
-import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework
+meta import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.BottomUp
 meta import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Memoized
-meta import CSLibExt.Algorithms.Lean.DynamicProgramming.RodCutting
+meta import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.RodCutting
 import Mathlib.Tactic
 
 @[expose] public section
@@ -40,12 +40,11 @@ namespace CslibTest
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_valid
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_ret
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.reach
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.mem_reach
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_computed
-#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.not_mem_reach_of_mem_deps
+#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.notMem_reach_of_mem_deps
 #check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_time
 #check Cslib.Algorithms.Lean.RodCutting.dpProblem
-#check Cslib.Algorithms.Lean.RodCutting.table_zero
-#check Cslib.Algorithms.Lean.RodCutting.candidate_le_table
 #check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution
 #check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution_isGreatest
 #check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution_last
@@ -85,7 +84,7 @@ example : ∀ j, P3.solution j = j.val := by
 def order3 : List (Fin 3) := [0, 1, 2]
 
 /-- The chain order is a dependency schedule for `P3`. -/
-theorem order3_topo :
+theorem order3_isDependencySchedule :
     Cslib.Algorithms.Lean.DynamicProgramming.Problem.IsDependencySchedule P3.deps order3 :=
   P3.isDependencySchedule_of_pairwise (order := order3) (by decide) (by decide)
 
@@ -97,7 +96,8 @@ example : (P3.bottomUp order3 fun _ => none).ret 2 = some 2 ∧
     intro j
     rw [← h]
   constructor
-  · have h := P3.bottomUp_ret (order := order3) order3_topo 2 (by decide)
+  · have h := P3.bottomUp_ret (order := order3) order3_isDependencySchedule (fun _ => none) 2
+      (by decide)
     rw [hsol 2] at h
     exact h
   · rw [P3.bottomUp_time]
@@ -128,8 +128,8 @@ example : (POneWay.memo false fun _ => none).time = 1 := by
   rw [POneWay.memo_time]
   have h : POneWay.reach false = {false} := by
     ext y
-    simp only [Cslib.Algorithms.Lean.DynamicProgramming.Problem.reach,
-      Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    simp only [Cslib.Algorithms.Lean.DynamicProgramming.Problem.mem_reach,
+      Finset.mem_singleton]
     cases y with
     | false => exact ⟨fun _ => rfl, fun _ => Relation.ReflTransGen.refl⟩
     | true =>
@@ -190,7 +190,7 @@ example : (POneWay.bottomUp [false, true, false] fun _ => none).time = 3 := by
 
 example : (POneWay.bottomUp [false, true, false] fun _ => none).ret true =
     some (POneWay.solution true) :=
-  POneWay.bottomUp_ret oneWay_repeat_schedule true (by decide)
+  POneWay.bottomUp_ret oneWay_repeat_schedule (fun _ => none) true (by decide)
 
 -- The empty list is a dependency schedule for any problem.
 example :
@@ -223,7 +223,14 @@ example : (Cslib.Algorithms.Lean.RodCutting.dpProblem clrsPrices).solution
     (Fin.last 10) = (Cslib.Algorithms.Lean.RodCutting.bottomUpCutRod clrsPrices).ret :=
   Cslib.Algorithms.Lean.RodCutting.dpProblem_solution_last _
 
-#guard (Cslib.Algorithms.Lean.RodCutting.bottomUpCutRod clrsPrices).ret == 30
+-- The instance itself gives the CLRS optimal revenue `30` for the full rod: its solution
+-- (computable well-founded recursion), memoized evaluation from the empty cache, and
+-- bottom-up evaluation in increasing order of length.
+#guard (Cslib.Algorithms.Lean.RodCutting.dpProblem clrsPrices).solution (Fin.last 10) == 30
+#guard ((Cslib.Algorithms.Lean.RodCutting.dpProblem clrsPrices).memo
+  (Fin.last 10) fun _ => none).ret.1 == 30
+#guard ((Cslib.Algorithms.Lean.RodCutting.dpProblem clrsPrices).bottomUp
+  (List.finRange 11) fun _ => none).ret (Fin.last 10) == some 30
 
 example : ((Cslib.Algorithms.Lean.RodCutting.dpProblem clrsPrices).memo
     (Fin.last 10) fun _ => none).time = 55 := by
@@ -231,8 +238,3 @@ example : ((Cslib.Algorithms.Lean.RodCutting.dpProblem clrsPrices).memo
     Cslib.Algorithms.Lean.RodCutting.bottomUpCutRod_time]
 
 end CslibTest
-
-#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.existsUnique_solution
-#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.bottomUp_time
-#check Cslib.Algorithms.Lean.DynamicProgramming.Problem.memo_time
-#check Cslib.Algorithms.Lean.RodCutting.dpProblem_solution

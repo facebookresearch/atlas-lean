@@ -11,7 +11,7 @@ module
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.Framework.Basic
 public import Cslib.Algorithms.Lean.TimeM
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.Tauto
 
 @[expose] public section
 
@@ -42,10 +42,10 @@ namespace Problem
 
 variable (P : Problem S V)
 
-/-- Fold a list of subproblems through a cache-threading computation. -/
-def scanDeps [DecidableEq S] :
-    ((y : S) → (S → Option V) → TimeM ℕ (V × (S → Option V))) →
-      List S → (S → Option V) → TimeM ℕ (S → Option V)
+/-- Fold a list through a cache-threading computation. -/
+def scanDeps {ι : Type*} [DecidableEq S] :
+    (ι → (S → Option V) → TimeM ℕ (V × (S → Option V))) →
+      List ι → (S → Option V) → TimeM ℕ (S → Option V)
   | _, [], C => pure C
   | go, y :: ys, C => do
       let (_, C') ← go y C
@@ -64,11 +64,7 @@ def memo [DecidableEq S] [Inhabited V] (x : S) (C : S → Option V) :
       match C x with
       | some v => pure (v, C)
       | none => do
-          let C' ←
-            scanDeps
-              (fun y C₀ =>
-                if h : y ∈ P.deps x then rec y h C₀ else pure (default, C₀))
-              (P.deps x) C
+          let C' ← scanDeps (fun y C₀ => rec y.1 y.2 C₀) (P.deps x).attach C
           TimeM.tick (P.cost x)
           let v := P.step x fun y _ => (C' y).getD default
           pure (v, Function.update C' x (some v)))
@@ -78,23 +74,14 @@ def memo [DecidableEq S] [Inhabited V] (x : S) (C : S → Option V) :
 def CacheValid (C : S → Option V) : Prop :=
   ∀ x v, C x = some v → v = P.solution x
 
-/-- Scan congruence: pointwise-equal steps give equal scans. -/
-private theorem scanDeps_congr [DecidableEq S]
-    {go₁ go₂ : (y : S) → (S → Option V) → TimeM ℕ (V × (S → Option V))}
-    {l : List S} {C : S → Option V}
-    (h : ∀ y ∈ l, ∀ C₀, go₁ y C₀ = go₂ y C₀) :
-    scanDeps go₁ l C = scanDeps go₂ l C := by
-  revert h C
-  induction l with
-  | nil =>
-      intro C h
-      simp only [scanDeps]
-  | cons y ys ih =>
-      intro C h
-      have hhead : go₁ y C = go₂ y C := h y List.mem_cons_self C
-      have htail : ∀ z ∈ ys, ∀ C₀, go₁ z C₀ = go₂ z C₀ :=
-        fun z hz C₀ => h z (List.mem_cons_of_mem y hz) C₀
-      simp only [scanDeps, hhead, ih htail]
+/-- Scanning a mapped list is scanning the list with the map composed into the step. -/
+private theorem scanDeps_map {ι κ : Type*} [DecidableEq S]
+    (go : κ → (S → Option V) → TimeM ℕ (V × (S → Option V))) (f : ι → κ)
+    (l : List ι) (C : S → Option V) :
+    scanDeps go (l.map f) C = scanDeps (fun y => go (f y)) l C := by
+  induction l generalizing C with
+  | nil => simp only [List.map_nil, scanDeps]
+  | cons y ys ih => simp only [List.map_cons, scanDeps, ih]
 
 /-- Unfolding equation for `memo`. -/
 private theorem memo_eq [DecidableEq S] [Inhabited V] (x : S)
@@ -112,9 +99,8 @@ private theorem memo_eq [DecidableEq S] [Inhabited V] (x : S)
   cases hCx : C x
   · dsimp only
     congr 1
-    refine scanDeps_congr ?_
-    intro y hy C₀
-    simp only [dite_eq_left hy]
+    conv_rhs => rw [← List.attach_map_subtype_val (P.deps x)]
+    rw [scanDeps_map]
   · rfl
 
 /-- Scan invariant: validity, filling, and preservation. -/
@@ -233,15 +219,15 @@ from `q` by following dependency lists: `q` itself and its transitive dependenci
 noncomputable def reach [Fintype S] (q : S) : Finset S :=
   Finset.univ.filter fun y => Relation.ReflTransGen (DependsOn P.deps) y q
 
+/-- `y` is in `P.reach q` exactly when `y` reaches `q` by zero or more dependency steps. -/
+@[simp] theorem mem_reach [Fintype S] (q y : S) :
+    y ∈ P.reach q ↔ Relation.ReflTransGen (DependsOn P.deps) y q := by
+  simp [Problem.reach, Finset.mem_filter]
+
 /-- A cache is dependency-closed when every stored entry's
 dependencies are also stored. -/
 private def CacheClosed (C : S → Option V) : Prop :=
   ∀ x v, C x = some v → ∀ y ∈ P.deps x, (C y).isSome
-
-/-- Membership in `reach` is reachability by dependency steps. -/
-private theorem mem_reach [Fintype S] (q y : S) :
-    y ∈ P.reach q ↔ Relation.ReflTransGen (DependsOn P.deps) y q := by
-  simp [Problem.reach, Finset.mem_filter]
 
 /-- Closed caches fill every transitive dependency of a filled entry. -/
 private theorem closed_isSome_of_reflTransGen {C : S → Option V}
@@ -410,7 +396,7 @@ private theorem not_transGen_self (a : S) :
 
 /-- On a finite subproblem type, if `y` is a dependency of `x`, then `x` is neither `y` nor
 a transitive dependency of `y`. -/
-theorem not_mem_reach_of_mem_deps [Fintype S] {x y : S} (hy : y ∈ P.deps x) :
+theorem notMem_reach_of_mem_deps [Fintype S] {x y : S} (hy : y ∈ P.deps x) :
     x ∉ P.reach y := by
   intro hx
   rw [P.mem_reach] at hx
@@ -518,7 +504,7 @@ private theorem memo_time_aux [DecidableEq S] [Inhabited V] [Fintype S]
           rw [Finset.mem_biUnion] at h
           obtain ⟨z, hz, hxz⟩ := h
           rw [List.mem_toFinset] at hz
-          exact P.not_mem_reach_of_mem_deps hz hxz
+          exact P.notMem_reach_of_mem_deps hz hxz
         have hxins : x ∉ (((P.deps x).toFinset.biUnion P.reach) \ A) := by
           intro h
           simp only [Finset.mem_sdiff] at h
