@@ -18,7 +18,7 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 # Lifting common eigenvalues on λ-integral forms into `ℂ`
 
 `MetaMathlibExt.DeligneSerre67.exists_eigenform_lift_of_family`: for a commuting family of
-endomorphisms of the λ-integral forms of type `(k, ε)` with a common eigenvector modulo `𝔪`, main's
+endomorphisms of the λ-integral forms of type `(k, ε)` with a common eigenvector modulo `𝔪`,
 `IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq` (Deligne–Serre's Lemme 6.11),
 an embedding into `ℂ` of the extension it produces, and a normalization give a form of type
 `(k, ε)` with coefficients in a discrete valuation ring `O' ⊆ ℂ` over `O`, not `≡ 0` modulo `𝔪'`,
