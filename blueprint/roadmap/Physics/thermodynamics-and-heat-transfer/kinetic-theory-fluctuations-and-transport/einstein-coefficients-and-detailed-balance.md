@@ -27,4 +27,4 @@ Solving the balance gives $u_T = A_{21}/\left((g_1/g_2)B_{12}e^{\hbar\omega/k_BT
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Sec. 42-5: [Chapter 42](https://www.feynmanlectures.caltech.edu/I_42.html).
-- R. C. Hilborn, Einstein coefficients, cross sections, f values, dipole moments, and all that, revised (2002) version of *American Journal of Physics* 50 (1982) 982–986, Sec. II, Eqs. (10)–(13): [arXiv:physics/0202029](https://arxiv.org/abs/physics/0202029).
+- R. C. Hilborn, Einstein coefficients, cross sections, f values, dipole moments, and all that, revised (2002) version of *American Journal of Physics* 50 (1982) 982–986, Sec. III, “Einstein Coefficients”, Eqs. (10)–(13): [arXiv:physics/0202029v1](https://arxiv.org/abs/physics/0202029v1).
