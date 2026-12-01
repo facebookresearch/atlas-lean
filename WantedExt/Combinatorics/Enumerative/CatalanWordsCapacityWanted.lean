@@ -16,6 +16,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
+public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 
 namespace MetaMathlibExt
@@ -34,51 +35,6 @@ public theorem wordCapacity_figure_one :
     wordCapacity ![1, 2, 2, 3, 4, 1, 1, 2, 3, 2, 1, 2, 3, 2, 3] = 10 := by
   decide
 
-/-- **Smooth words.** For $n \ge 0$, the set $\mathcal{R}_n$ of smooth words of length $n$ consists
-of the words $w = w_1 \cdots w_n$ of positive integers with $w_1 = 1$ (when $n \ge 1$) and
-$|w_{i+1} - w_i| \le 1$ for $1 \le i < n$.
-
-The letters of a smooth word of length $n$ are at most $n$, so $\mathcal{R}_n$ is finite.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 1, definition of smooth words. -/
-public def smoothWords (n : ℕ) : Finset (Fin n → ℕ) :=
-  (Fintype.piFinset fun _ : Fin n => Finset.Icc 1 n).filter fun w =>
-    (∀ i : Fin n, i.val = 0 → w i = 1) ∧
-      ∀ i j : Fin n, j.val = i.val + 1 → w j ≤ w i + 1 ∧ w i ≤ w j + 1
-
-/-- **Characterization of smooth words.** For a natural number $n$, let $\mathcal{R}_n$ be the
-set of smooth words of length $n$, defined as the words $w = w_1 \cdots w_n$ with letters in
-$\{1, \dots, n\}$ such that $w_1 = 1$ when $n \ge 1$, and $w_{k+1} \le w_k + 1$ and
-$w_k \le w_{k+1} + 1$ for $1 \le k < n$. A word $w = w_1 \cdots w_n$ of natural numbers belongs
-to $\mathcal{R}_n$ if and only if $w_k \ge 1$ for every $k$, $w_1 = 1$ when $n \ge 1$, and
-$w_{k+1} \le w_k + 1$ and $w_k \le w_{k+1} + 1$ for $1 \le k < n$. In particular, the bound
-$w_k \le n$ on the letters is automatic.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 1, definition of smooth words. -/
-public theorem mem_smoothWords_iff {n : ℕ} (w : Fin n → ℕ) :
-    w ∈ smoothWords n ↔ (∀ i, 1 ≤ w i) ∧ (∀ i : Fin n, i.val = 0 → w i = 1) ∧
-      ∀ i j : Fin n, j.val = i.val + 1 → w j ≤ w i + 1 ∧ w i ≤ w j + 1 := by
-  simp only [smoothWords, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_Icc]
-  constructor
-  · rintro ⟨hb, h0, hg⟩
-    exact ⟨fun i => (hb i).1, h0, hg⟩
-  · rintro ⟨h1, h0, hg⟩
-    have key : ∀ k (hk : k < n), w ⟨k, hk⟩ ≤ k + 1 := by
-      intro k
-      induction k with
-      | zero => intro hk; rw [h0 ⟨0, hk⟩ rfl]
-      | succ k ih =>
-        intro hk
-        have h₁ := (hg ⟨k, by omega⟩ ⟨k + 1, hk⟩ rfl).1
-        have h₂ := ih (by omega)
-        omega
-    refine ⟨fun i => ⟨h1 i, ?_⟩, h0, hg⟩
-    have := key i.val i.isLt
-    rw [Fin.eta] at this
-    omega
-
 /-- **Restricted smooth words.** For $n \ge 0$, the set $\mathcal{R}^{\ast}_n$ of restricted smooth
 words of length $n$ consists of the smooth words of length $n$ in which no two adjacent letters
 are both equal to $1$.
@@ -87,15 +43,6 @@ Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Wor
 to Capacity*, INTEGERS 25 (2025), Article A5, Section 4, definition of restricted smooth words. -/
 public def restrictedSmoothWords (n : ℕ) : Finset (Fin n → ℕ) :=
   (smoothWords n).filter fun w => ∀ i j : Fin n, j.val = i.val + 1 → ¬(w i = 1 ∧ w j = 1)
-
-/-- **Capacity distribution of smooth words by last letter.** For $n, i \ge 0$, $r(n, i; q)$ is the
-polynomial $\sum_w q^{\operatorname{cap}(w)} \in \mathbb{Z}[q]$, where $w$ runs over the smooth
-words of length $n$ whose last letter is $i$ and $\operatorname{cap}(w)$ is the capacity of $w$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 3, definition of `r(n, i; q)`. -/
-public noncomputable def smoothCapacityDist (n i : ℕ) : ℤ[X] :=
-  capacityDist (wordsEndingIn (smoothWords n) i)
 
 /-- **Capacity distribution of smooth words ending in their largest letter.** For $n, i \ge 0$,
 $s(n, i; q)$ is the polynomial $\sum_w q^{\operatorname{cap}(w)} \in \mathbb{Z}[q]$, where $w$ runs
@@ -128,20 +75,6 @@ Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Wor
 to Capacity*, INTEGERS 25 (2025), Article A5, Section 4, definition of `s*(n, i; q)`. -/
 public noncomputable def restrictedSmoothMaxEndCapacityDist (n i : ℕ) : ℤ[X] :=
   capacityDist (wordsBoundedBy (wordsEndingIn (restrictedSmoothWords n) i) i)
-
-/-- **Area distribution of smooth words from $j$ to $j$.** For natural numbers $m$ and $j$, let
-$\mathcal{T}_{m,j}$ be the set of words $w = w_1 \cdots w_m$ with letters in $\{1, \dots, j\}$
-such that $w_1 = w_m = j$ and $|w_{i+1} - w_i| \le 1$ for $1 \le i < m$; in particular
-$\mathcal{T}_{0,j}$ is empty. The area distribution of $\mathcal{T}_{m,j}$ is the polynomial
-$t(m, j; q) = \sum_{w \in \mathcal{T}_{m,j}} q^{w_1 + \cdots + w_m}$ in $\mathbb{Z}[q]$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 3, definition of `𝒯_{m,j}` and
-`t(m, j; q)`. -/
-public noncomputable def smoothPlateauAreaDist (m j : ℕ) : ℤ[X] :=
-  areaDist (wordsEndingIn ((Fintype.piFinset fun _ : Fin m => Finset.Icc 1 j).filter fun w =>
-    (∀ i : Fin m, i.val = 0 → w i = j) ∧
-      ∀ i k : Fin m, k.val = i.val + 1 → w k ≤ w i + 1 ∧ w i ≤ w k + 1) j)
 
 /-- **Capacity distribution at $q = 1$.** For every finite set $S$ of words of length $n$ with
 letters in the natural numbers, the capacity distribution of $S$ evaluated at $q = 1$ equals the
@@ -401,21 +334,6 @@ public theorem_wanted catalanWords_zero_capacity_count (n : ℕ) (hn : 1 ≤ n) 
     (catalanCapacityDist n 1).eval 0 = ((if n = 1 then 1 else Nat.fib (2 * n - 3) : ℕ) : ℤ) ∧
       (capacityDist (catalanWords n)).eval 0 = (Nat.fib (2 * n - 1) : ℤ)
 
-/-- **Recurrence for the area distribution of smooth words from $j$ to $j$.** Let $t(m, j; q)$ be
-the area distribution of the words of length $m$ over $\{1, \dots, j\}$ that begin and end with $j$
-and whose consecutive letters differ by at most $1$. For all $m \ge 2$ and $j \ge 2$,
-$$t(m, j; q) = q^j\, t(m-1, j; q) + q^j \sum_{\ell=1}^{m-2} t(\ell, j-1; q)\, t(m-\ell-1, j; q),$$
-and for every $k \ge 1$, $t(k, 1; q) = t(1, k; q) = q^k$ (Mansour and Shattuck's Lemma 6).
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 6 (`integers-2025-A5-lem-6`). -/
-public theorem_wanted smoothPlateauAreaDist_recurrence (m j : ℕ) (hm : 2 ≤ m) (hj : 2 ≤ j) :
-    smoothPlateauAreaDist m j =
-        X ^ j * smoothPlateauAreaDist (m - 1) j +
-          X ^ j * ∑ ℓ ∈ Finset.Icc 1 (m - 2),
-            smoothPlateauAreaDist ℓ (j - 1) * smoothPlateauAreaDist (m - ℓ - 1) j ∧
-      ∀ k : ℕ, 1 ≤ k → smoothPlateauAreaDist k 1 = X ^ k ∧ smoothPlateauAreaDist 1 k = X ^ k
-
 /-- **Area polynomial of restricted smooth words between two top letters.** For natural numbers
 $m$ and $j$, let $\mathcal{T}^*_{m,j}$ be the set of words $w = w_1 \cdots w_m$ over
 $\{1, \dots, j\}$ with $w_1 = w_m = j$, $w_{k+1} \le w_k + 1$ and $w_k \le w_{k+1} + 1$ for
@@ -612,15 +530,6 @@ Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Wor
 to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 5 (`integers-2025-A5-thm-5`). -/
 public theorem_wanted smoothWords_capacity_natDegree (m p : ℕ) (hm : 1 ≤ m) (hp : p ≤ 3) :
     (capacityDist (smoothWords (4 * m + p))).natDegree = m * (2 * m + p - 1)
-
-/-- **Zero-capacity smooth words with a given last letter.** For $2 \le i \le n$, the number of
-smooth words of length $n$ ending in $i$ with capacity $0$, that is, the value at $q = 0$ of their
-capacity distribution $r(n, i; q)$, equals $\sum_{j=i-2}^{n-2} \binom{n-2}{j}$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 6 (`integers-2025-A5-thm-6`). -/
-public theorem_wanted smoothCapacityDist_eval_zero (n i : ℕ) (hi : 2 ≤ i) (hin : i ≤ n) :
-    (smoothCapacityDist n i).eval 0 = ∑ j ∈ Finset.Icc (i - 2) (n - 2), ((n - 2).choose j : ℤ)
 
 /-- **Number of smooth words of capacity zero.** Let $r(n, i; q)$ be the capacity distribution of
 the smooth words of length $n$ ending in $i$ and $r(n; q)$ that of all smooth words of length $n$,

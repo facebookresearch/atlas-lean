@@ -66,7 +66,7 @@ abbrev UnrelatedMachinesMakespanTwoInstance := ℕ × List (List ℕ)
 /-- The jobs of the instance, `Fin n` for `n` listed rows. -/
 abbrev Job (i : UnrelatedMachinesMakespanTwoInstance) : Type := Fin i.2.length
 
-/-- The machines of the instance, `Fin m`. -/
+/-- The machines of the instance, `Fin m`, where `m = i.1` is the instance's number of machines. -/
 abbrev Machine (i : UnrelatedMachinesMakespanTwoInstance) : Type := Fin i.1
 
 /-- The processing time `p_kj` of job `j` on machine `k`, machine first: entry `k` of row `j`, read
