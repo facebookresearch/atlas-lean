@@ -228,7 +228,8 @@ def set (χ : Assignment G s Var) (k : Agent ⊕ Var) (f : G.Strategy s) : Assig
 theorem set_self (χ : Assignment G s Var) (k : Agent ⊕ Var) (f : G.Strategy s) :
     χ.set k f k = some f := by simp [set]
 
-/-- The supplied profile agrees with all the agent bindings in `χ`. -/
+/-- The assignment binds every agent `a` to the strategy `p a`. It imposes no condition on
+strategy-variable bindings. -/
 def HasProfile (χ : Assignment G s Var) (p : G.Profile s) : Prop :=
   ∀ a, χ (.inl a) = some (p a)
 
