@@ -12,9 +12,7 @@ is an isomorphism of invertible sheaves on $\overline{\mathcal{M}}_g$, unique up
 $$(\det p_* K)^{\otimes 12} \xrightarrow{\ \sim\ } \langle K, K \rangle \otimes
 \mathcal{O}_{\overline{\mathcal{M}}_g}(\Delta),$$
 
-where $\langle \, , \rangle$ is Deligne's pairing. By the cohomological formula for Deligne's
-pairing it can also be written $(\det p_* K)^{\otimes 13} \cong \det p_*(K^{\otimes 2}) \otimes
-\mathcal{O}_{\overline{\mathcal{M}}_g}(\Delta)$.
+where $\langle \, , \rangle$ is Deligne's pairing.
 
 ## Depends on
 
