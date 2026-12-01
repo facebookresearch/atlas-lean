@@ -1,6 +1,6 @@
 # Geometrically shrinking regions
 
-Let $(P_{h,i})$ be a [tree of coverings](tree-of-coverings.md) of a measurable space $\mathcal X$ and $\ell$ a
+Let $(P_{h,i})$ be a [tree of coverings](trees-of-coverings/tree-of-coverings.md) of a measurable space $\mathcal X$ and $\ell$ a
 [dissimilarity](dissimilarity.md) on $\mathcal X$, and let $\nu_1 > 0$, $0 < \rho < 1$ and $\nu_2 > 0$. The regions
 *shrink geometrically* with constants $\nu_1$, $\rho$ and $\nu_2$ if, for every depth $h \ge 0$:
 
@@ -25,7 +25,7 @@ $\nu_1 = 2$, $\rho = 1/2$ and $\nu_2 = 1/2$, the points $x^\circ_{h,i}$ being th
 
 ## Depends on
 
-- [Tree of coverings](tree-of-coverings.md)
+- [Tree of coverings](trees-of-coverings/tree-of-coverings.md)
 - [Dissimilarity](dissimilarity.md)
 - [Diameter of a set for a dissimilarity](diameter-of-a-set.md)
 - [Open ball of a dissimilarity](open-ball-of-a-dissimilarity.md)
