@@ -5,7 +5,7 @@ weight $2$ for $\Gamma_0(N)$ that is an eigenfunction of the [Hecke operators](.
 
 ## Expansion
 
-This node is still to be broken down. It is not reachable in general with the material on `main`: a good expansion
+This node is still to be broken down. A good expansion
 states and links, each with a source that proves it, Deligne's theorem in weight $2$, that is,
 
 - the Eichler–Shimura congruence $T_p = F + F^t$ on the reduction of $X_0(N)$ at a prime $p \nmid N$ (Darmon, §2.5, p. 19),
@@ -15,7 +15,7 @@ states and links, each with a source that proves it, Deligne's theorem in weight
 For an eigenform whose Fourier coefficients $a_p$ at the good primes are the Frobenius traces of a Weierstrass model over
 $\mathbb{Z}$ whose bad primes divide $N$, as for the newform of an elliptic curve over $\mathbb{Q}$, the bound is Hasse's inequality
 $|p + 1 - \#E(\mathbb{F}_p)| \le 2\sqrt p$ (Darmon, §1.3, p. 6), the
-[Hasse bound](../../../../../AlgebraicGeometry/elliptic-curves/hasse-bound/hasse-bound.md) proved on `main`.
+[Hasse bound](../../../../../AlgebraicGeometry/elliptic-curves/hasse-bound/hasse-bound.md).
 
 ## Depends on
 
