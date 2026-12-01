@@ -50,7 +50,7 @@ private def rawClass (g : G) (a : ℤ) : groupHomology A 1 := H1π A (rawCycle g
 private lemma rawCycle_coordinate (g : G) (a : ℤ) :
     rawCycle g a = (cycles₁IsoOfIsTrivial A).inv (Finsupp.single g a) := by
   apply Subtype.ext
-  exact (cycles₁IsoOfIsTrivial_inv_apply A (Finsupp.single g a)).symm
+  exact (cycles₁IsoOfIsTrivial_inv_apply (A := A) (Finsupp.single g a)).symm
 
 private lemma actual_H1_coordinate (g : G) (a : ℤ) :
     (H1IsoOfMulEquivInt ℤ G orientation).hom (rawClass g a) = g.toAdd • a := by
@@ -134,7 +134,7 @@ private def wrongOrderSimplex : N _⦋2⦌ :=
 private def directWord : D.X 2 := (N.ιChainComplex (R := Z) directSimplex).hom 3
 private def wrongInverseWord : D.X 2 := (N.ιChainComplex (R := Z) wrongInverseSimplex).hom 3
 private def wrongOrderWord : D.X 2 := (N.ιChainComplex (R := Z) wrongOrderSimplex).hom 3
-private def e := groupHomology.trivialNerveChainIso ℤ G
+private abbrev e := groupHomology.trivialNerveChainIso ℤ G
 
 private theorem inverseWord_eq : (fun i => (word i)⁻¹) = inverseWord := by
   funext i
@@ -213,11 +213,17 @@ private def oneSimplex (x : G) : N _⦋1⦌ :=
   (CategoryTheory.nerve.singleObjEquiv G 1).symm (fun _ => x)
 private def oneNerveChain (x : G) : D.X 1 := (N.ιChainComplex (R := Z) (oneSimplex x)).hom 3
 
+private theorem degreeOne_generator (x : G) :
+    ModuleCat.ofHom (X := Z) (Y := C.X 1)
+        (Finsupp.lsingle (fun _ : Fin 1 => x) (R := ℤ) (M := ℤ)) ≫ e.hom.f 1 =
+      N.ιChainComplex (R := Z) (oneSimplex x⁻¹) := by
+  exact groupHomology.trivialNerveChainIso_generator ℤ G 1 (fun _ => x)
+
 private theorem oneComparison (x : G) :
     (e.hom.f 1).hom (Finsupp.single (fun _ : Fin 1 => x) (3 : ℤ)) =
       oneNerveChain x⁻¹ := by
-  exact ConcreteCategory.congr_hom
-    (groupHomology.trivialNerveChainIso_generator ℤ G 1 (fun _ => x)) (3 : ℤ)
+  have h := congrArg (fun f : Z ⟶ D.X 1 => f.hom (3 : ℤ)) (degreeOne_generator x)
+  exact h
 
 private theorem source_boundary :
     (C.d 2 1).hom sourceWord =
@@ -278,7 +284,12 @@ private theorem direct_boundary_coefficient :
   rw [direct_boundary, (SSet.chainComplexFreeIso N ℤ 1).hom.hom.map_add,
     (SSet.chainComplexFreeIso N ℤ 1).hom.hom.map_sub, hc, hc, hc]
   simp only [Finsupp.add_apply, Finsupp.sub_apply]
-  norm_num [Finsupp.single_apply, h₁, h₂, Ne.symm h₁, Ne.symm h₂]
+  have hz₁ : (Finsupp.single (oneSimplex a⁻¹) (3 : ℤ))
+      (oneSimplex (g * a)⁻¹) = 0 := Finsupp.single_eq_of_ne h₁.symm
+  have hz₂ : (Finsupp.single (oneSimplex g⁻¹) (3 : ℤ))
+      (oneSimplex (g * a)⁻¹) = 0 := Finsupp.single_eq_of_ne h₂.symm
+  rw [hz₁, hz₂, Finsupp.single_eq_same]
+  norm_num
 
 -- Sign modulo two is a real detector out of the native homology cokernel.
 private def parity (x : G) : ZMod 2 := if Equiv.Perm.sign x = 1 then 0 else 1
@@ -287,6 +298,7 @@ private theorem parity_mul (x y : G) : parity (x * y) = parity x + parity y := b
   rcases Int.units_eq_one_or (Equiv.Perm.sign x) with hx | hx <;>
     rcases Int.units_eq_one_or (Equiv.Perm.sign y) with hy | hy <;>
     norm_num [parity, Equiv.Perm.sign_mul, hx, hy]
+  exact (ZMod.natCast_self 2).symm
 
 private def parityLinear (x : G) : ℤ →ₗ[ℤ] ZMod 2 :=
   ({ toFun := fun n => n • parity x
@@ -364,7 +376,8 @@ private def cycle (x : G) : C.cycles 1 :=
 private def cycleClass (x : G) : C.homology 1 := (C.homologyπ 1).hom (cycle x)
 
 private theorem cycle_inclusion (x : G) : (C.iCycles 1).hom (cycle x) = cycleChain x :=
-  groupHomology.iCycles_mk (ChainComplex.next_nat_succ 0) _ _
+  groupHomology.iCycles_mk (ChainComplex.next_nat_succ 0)
+    (cycleChain x) (cycleChain_closed x)
 
 private theorem class_detected (x : G) : homologyDetector.hom (cycleClass x) = parity x := by
   have h := ConcreteCategory.congr_hom detector_projection (cycle x)
@@ -381,9 +394,9 @@ private theorem transposition_class_nonzero : cycleClass a ≠ 0 := by
 private def nerveCycleChain (x : G) : D.X 1 :=
   (N.ιChainComplex (R := Z) (oneSimplex x⁻¹)).hom (1 : ℤ)
 
-private theorem cycleComparison (x : G) : (e.hom.f 1).hom (cycleChain x) = nerveCycleChain x :=
-  ConcreteCategory.congr_hom
-    (groupHomology.trivialNerveChainIso_generator ℤ G 1 (fun _ => x)) (1 : ℤ)
+private theorem cycleComparison (x : G) : (e.hom.f 1).hom (cycleChain x) = nerveCycleChain x := by
+  have h := congrArg (fun f : Z ⟶ D.X 1 => f.hom (1 : ℤ)) (degreeOne_generator x)
+  exact h
 
 private theorem nerveCycleChain_closed (x : G) : (D.d 1 0).hom (nerveCycleChain x) = 0 := by
   have h := ConcreteCategory.congr_hom (e.hom.comm 1 0) (cycleChain x)
@@ -405,6 +418,8 @@ private theorem homologyComparison (x : G) : hIso.hom.hom (cycleClass x) = nerve
   have hc : (HomologicalComplex.cyclesMap e.hom 1).hom (cycle x) = nerveCycle x := by
     apply (ModuleCat.mono_iff_injective (D.iCycles 1)).mp inferInstance
     have h := ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i e.hom 1) (cycle x)
+    change (D.iCycles 1).hom ((HomologicalComplex.cyclesMap e.hom 1).hom (cycle x)) =
+      (e.hom.f 1).hom ((C.iCycles 1).hom (cycle x)) at h
     rw [cycle_inclusion, cycleComparison] at h
     exact h.trans (nerveCycle_inclusion x).symm
   have h := ConcreteCategory.congr_hom (HomologicalComplex.homologyπ_naturality e.hom 1)
@@ -458,6 +473,9 @@ private theorem homologyConjugation_class (x : G) :
     apply (ModuleCat.mono_iff_injective (C.iCycles 1)).mp inferInstance
     have h := ConcreteCategory.congr_hom (HomologicalComplex.cyclesMap_i conjugationChains 1)
       (cycle x)
+    change (C.iCycles 1).hom
+        ((HomologicalComplex.cyclesMap conjugationChains 1).hom (cycle x)) =
+      (conjugationChains.f 1).hom ((C.iCycles 1).hom (cycle x)) at h
     rw [cycle_inclusion] at h
     have hm := groupHomology.chainsMap_f_single conjugation coefficientIdentity 1
       (fun _ : Fin 1 => x) (1 : ℤ)
@@ -614,7 +632,8 @@ private lemma small_inverse (q : I) (a : ℤ) :
 private lemma large_map_point (q : I) (a : ℤ) :
     (largeChainTurn.f 1).hom (largePoint q a) = largePoint (turn q) a := by
   have h := ConcreteCategory.congr_hom
-    (SSet.ι_chainComplexMap_f (f := largeTurn) (R := QLarge) (n := 1) (ULift.up q))
+    (SSet.ι_chainComplexMap_f (X := Large) (Y := Large) (f := largeTurn)
+      (R := QLarge) (n := 1) (ULift.up q))
     (ULift.up a)
   change (largeChainTurn.f 1).hom (largePoint q a) = largePoint (turn q) a at h
   exact h
@@ -622,7 +641,8 @@ private lemma large_map_point (q : I) (a : ℤ) :
 private lemma small_map_point (q : I) (a : ℤ) :
     (smallChainTurn.f 1).hom (smallPoint q a) = smallPoint (turn q) a := by
   have h := ConcreteCategory.congr_hom
-    (SSet.ι_chainComplexMap_f (f := smallTurn) (R := QSmall) (n := 1) q) a
+    (SSet.ι_chainComplexMap_f (X := Small) (Y := Small) (f := smallTurn)
+      (R := QSmall) (n := 1) q) a
   change (smallChainTurn.f 1).hom (smallPoint q a) = smallPoint (turn q) a at h
   exact h
 
@@ -674,7 +694,10 @@ example : (eLarge.hom.hom (largePoint 0 2)) (ULift.up (0 : I)) = 2 := by
 example : (eLarge.hom.hom (largePoint 0 2)) (ULift.up (1 : I)) = 0 := by
   classical
   rw [large_coordinates]
-  exact Finsupp.single_eq_of_ne (by decide)
+  exact Finsupp.single_eq_of_ne (by
+    intro h
+    have hv := congrArg (fun x : ULift.{1} I => x.down.val) h
+    norm_num at hv)
 
 example : largePoint 0 2 ≠ 0 := by
   intro h
@@ -696,9 +719,15 @@ example :
     exact Finsupp.single_eq_same
   · constructor
     · rw [large_turn_coordinates]
-      exact Finsupp.single_eq_of_ne (by decide)
+      exact Finsupp.single_eq_of_ne (by
+        intro h
+        have hv := congrArg (fun x : ULift.{1} I => x.down.val) h
+        norm_num at hv)
     · rw [large_turn_coordinates]
-      exact Finsupp.single_eq_of_ne (by decide)
+      exact Finsupp.single_eq_of_ne (by
+        intro h
+        have hv := congrArg (fun x : ULift.{1} I => x.down.val) h
+        norm_num at hv)
 
 example : (largeChainTurn.f 1).hom (largePoint 0 2) ≠ largePoint 0 2 := by
   intro h
