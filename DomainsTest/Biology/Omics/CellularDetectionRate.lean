@@ -31,7 +31,13 @@ example : cellularDetectionRate measurements 0 (by decide) 1 = 0 := by
   intro g
   fin_cases g <;> norm_num [measurements]
 
--- All four measurements are strictly above zero, so the rate is one.
+-- At threshold zero, all four entries of (1, 2, 3, 4) contribute 1, giving 4 / 4.
+example : cellularDetectionRate measurements 0 (by decide) 2 = 1 := by
+  rw [cellularDetectionRate_eq_indicator_average]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero]
+  norm_num [measurements]
+
+-- The full-detection lemma gives the same result to a client that checks each entry.
 example : cellularDetectionRate measurements 0 (by decide) 2 = 1 := by
   apply cellularDetectionRate_eq_one_of_forall_lt
   intro g
