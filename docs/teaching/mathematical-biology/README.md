@@ -1,50 +1,48 @@
-# Mathematical biology: a guide to the research literature
+# Mathematical biology: field guides in the dependency graph
 
-**Partial public reading guide: 3,177 publications in 32 lists.** The research selection contains 100 publications per field (3,200 distinct works). This edition lists 3,177 of them: 1,800 in the original 18 fields and 1,377 in the six biochemistry and eight physiology lists. 23 frozen citations are not included in this edition; their places are unfilled. No alternative is counted. This is not the complete research selection or a count of formalized results. Papers were selected for mathematical contributions and breadth, not by citation rank alone. The publication window is December 1, 2001 through November 30, 2026.
+The [Biology roadmap](../../../blueprint/roadmap/Biology/README.md#field-reading-routes) organizes 3,177 publications across 32 mathematical reading guides. Each guide is a graph article with prerequisites, selected sources for its mathematical exposition, and a chronological bibliography. A citation is not a claim of a formalized theorem. Five guides contain fewer than 100 entries.
 
-This is a bibliography, not a count of formalized theorems. Links labeled “cited on the roadmap” point to existing articles that actually cite the paper, and are not theorem or proof dependencies. The [Biology roadmap](../../../blueprint/roadmap/Biology/README.md) is the source of those statements and their status.
+## Population, inference and dynamics
 
-## Fields
+- [Bioinformatics](../../../blueprint/roadmap/Biology/bioinformatics/count-splitting-for-latent-variable-inference/bioinformatics-reading-guide.md) (100).
+- [Statistical cancer genomics](../../../blueprint/roadmap/Biology/cancer-genomics/cancer-genomics-reading-guide.md) (100).
+- [Coalescent theory](../../../blueprint/roadmap/Biology/coalescent-theory/inverse-instantaneous-coalescence-rate/coalescent-theory-reading-guide.md) (100).
+- [Conservation genetics](../../../blueprint/roadmap/Biology/conservation-genetics/conservation-genetics-reading-guide.md) (100).
+- [Detecting selection](../../../blueprint/roadmap/Biology/detecting-selection/selection-from-allele-frequency-time-series/detecting-selection-reading-guide.md) (100).
+- [Epidemiologic inference](../../../blueprint/roadmap/Biology/epidemiology/sensitivity-specificity-and-predictive-values/causal-inference-and-biostatistics/epidemiology-reading-guide.md) (100).
+- [Mathematical neuroscience](../../../blueprint/roadmap/Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control/mathematical-neuroscience-reading-guide.md) (100).
+- [Microbial community statistics](../../../blueprint/roadmap/Biology/microbiology/microbiology-reading-guide.md) (100).
+- [Molecular evolution](../../../blueprint/roadmap/Biology/molecular-evolution/origination-fixation-dynamics/molecular-evolution-reading-guide.md) (100).
+- [Pattern formation](../../../blueprint/roadmap/Biology/pattern-formation/turing-and-wave-instabilities-in-n-component-systems/pattern-formation-reading-guide.md) (100).
+- [Statistical pharmacokinetics](../../../blueprint/roadmap/Biology/pharmacokinetics/pharmacokinetics-reading-guide.md) (100).
+- [Phylogenetics](../../../blueprint/roadmap/Biology/phylogenetics/principal-loci-of-frechet-means-in-tree-space/phylogenetics-reading-guide.md) (100).
+- [Population dynamics](../../../blueprint/roadmap/Biology/population-dynamics/matrix-population-models/stochastic-and-random-environment-dynamics/population-dynamics-reading-guide.md) (100).
+- [Population genetics](../../../blueprint/roadmap/Biology/population-genetics/inbreeding-and-regular-systems-of-mating/population-genetics-reading-guide.md) (100).
+- [Population structure](../../../blueprint/roadmap/Biology/population-structure/eigenanalysis-of-population-structure/population-structure-reading-guide.md) (100).
+- [Quantitative genetics](../../../blueprint/roadmap/Biology/quantitative-genetics/gene-dropping-and-identity-by-descent/quantitative-genetics-reading-guide.md) (100).
+- [Statistical genetics](../../../blueprint/roadmap/Biology/statistical-genetics/combining-p-values/statistical-genetics-reading-guide.md) (100).
+- [Inference in systems biology](../../../blueprint/roadmap/Biology/systems-biology/systems-biology-reading-guide.md) (100).
 
-- [Bioinformatics](bioinformatics.md)
-- [Statistical genetics](statistical-genetics.md)
-- [Quantitative genetics](quantitative-genetics.md)
-- [Population genetics](population-genetics.md)
-- [Population structure](population-structure.md)
-- [Detecting selection](detecting-selection.md)
-- [Coalescent theory](coalescent-theory.md)
-- [Phylogenetics](phylogenetics.md)
-- [Molecular evolution](molecular-evolution.md)
-- [Conservation genetics](conservation-genetics.md)
-- [Population dynamics](population-dynamics.md)
-- [Pattern formation](pattern-formation.md)
-- [Epidemiology](epidemiology.md)
-- [Cancer genomics](cancer-genomics.md)
-- [Pharmacokinetics](pharmacokinetics.md)
-- [Mathematical neuroscience](mathematical-neuroscience.md)
-- [Systems biology](systems-biology.md)
-- [Microbial community statistics](https://github.com/facebookresearch/atlas-lean/blob/a581238f36d5c7e548f13bb5dbcd29d2660cce63/docs/teaching/microbial-community-statistics.md)
+## Biochemistry
 
-## Biochemistry reading lists
+- [Biochemical signaling and feedback](../../../blueprint/roadmap/Biology/biochemistry/biochemical-signaling-and-feedback-reading-guide.md) (96).
+- [Deterministic enzyme kinetics and reaction networks](../../../blueprint/roadmap/Biology/biochemistry/enzyme-kinetics-and-reaction-networks-reading-guide.md) (100).
+- [Metabolic network mathematics and bioenergetics](../../../blueprint/roadmap/Biology/biochemistry/metabolic-network-mathematics-reading-guide.md) (88).
+- [Molecular biophysics](../../../blueprint/roadmap/Biology/biochemistry/molecular-biophysics-reading-guide.md) (100).
+- [Spatial biochemistry](../../../blueprint/roadmap/Biology/biochemistry/spatial-biochemistry-reading-guide.md) (97).
+- [Stochastic biochemical kinetics](../../../blueprint/roadmap/Biology/biochemistry/stochastic-biochemical-kinetics-reading-guide.md) (99).
 
-- [Deterministic enzyme kinetics and reaction networks](enzyme-kinetics-and-reaction-networks.md)
-- [Stochastic biochemical kinetics](stochastic-biochemical-kinetics.md): 99 listed
-- [Metabolic network mathematics and bioenergetics](metabolic-network-mathematics.md): 88 listed
-- [Biochemical signaling and feedback](biochemical-signaling-and-feedback.md): 96 listed
-- [Molecular biophysics](molecular-biophysics.md)
-- [Spatial biochemistry](spatial-biochemistry.md): 97 listed
+## Physiology
 
-## Physiology reading lists
+- [Cellular and cardiac electrophysiology](../../../blueprint/roadmap/Biology/physiology/cellular-and-cardiac-electrophysiology-reading-guide.md) (100).
+- [Circulatory and microvascular hemodynamics](../../../blueprint/roadmap/Biology/physiology/circulatory-and-microvascular-hemodynamics-reading-guide.md) (100).
+- [Endocrine and metabolic homeostasis](../../../blueprint/roadmap/Biology/physiology/endocrine-and-metabolic-homeostasis-reading-guide.md) (100).
+- [Gastrointestinal physiology](../../../blueprint/roadmap/Biology/physiology/gastrointestinal-physiology-reading-guide.md) (100).
+- [Hematopoietic and cellular homeostasis](../../../blueprint/roadmap/Biology/physiology/hematopoietic-and-cellular-homeostasis-reading-guide.md) (100).
+- [Muscle and tissue biomechanics](../../../blueprint/roadmap/Biology/physiology/muscle-and-tissue-biomechanics-reading-guide.md) (100).
+- [Renal and epithelial transport](../../../blueprint/roadmap/Biology/physiology/renal-and-epithelial-transport-reading-guide.md) (100).
+- [Respiratory physiology](../../../blueprint/roadmap/Biology/physiology/respiratory-physiology-reading-guide.md) (97).
 
-- [Cellular and cardiac electrophysiology](cellular-and-cardiac-electrophysiology.md)
-- [Circulatory and microvascular hemodynamics](circulatory-and-microvascular-hemodynamics.md)
-- [Respiratory physiology](respiratory-physiology.md): 97 listed
-- [Renal and epithelial transport](renal-and-epithelial-transport.md)
-- [Endocrine and metabolic homeostasis](endocrine-and-metabolic-homeostasis.md)
-- [Muscle and tissue biomechanics](muscle-and-tissue-biomechanics.md)
-- [Gastrointestinal physiology](gastrointestinal-physiology.md)
-- [Hematopoietic and cellular homeostasis](hematopoietic-and-cellular-homeostasis.md)
+## Further reading
 
-## Supplementary reading
-
-[Eight uncounted alternatives](uncounted-alternatives.md) are provided separately. They do not fill missing places in the field lists.
+[Eight supplementary references](uncounted-alternatives.md) are separate from the field bibliographies.
