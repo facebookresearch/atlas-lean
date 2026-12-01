@@ -34,7 +34,7 @@ a contrastive Hebbian rule between the free and the weakly clamped equilibria.
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
 
 ## Expansion
 

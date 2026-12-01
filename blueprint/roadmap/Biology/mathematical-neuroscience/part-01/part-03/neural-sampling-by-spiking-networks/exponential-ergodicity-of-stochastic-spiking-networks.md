@@ -16,7 +16,7 @@ $$\| \mu P^{\tau} - \nu P^{\tau} \|_{TV} \ \le\ (1 - \varepsilon)\, \| \mu - \nu
 
 ## Depends on
 
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
 
 ## Expansion
 
