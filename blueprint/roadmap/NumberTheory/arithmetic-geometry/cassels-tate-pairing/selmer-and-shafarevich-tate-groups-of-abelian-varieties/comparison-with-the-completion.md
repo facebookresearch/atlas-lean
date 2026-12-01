@@ -1,0 +1,45 @@
+# The first cohomology of an abelian variety over a henselian field and over its completion
+
+Let $R$ be an excellent henselian discrete valuation ring with finite residue field, $K$ its field of fractions, $\hat K$ the
+completion of $K$, and $A$ an [abelian variety](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
+over $K$. Then the map
+
+$$H^1(K, A) \to H^1(\hat K, A),$$
+
+induced by $K \subseteq \hat K$ on Galois cohomology, with $H^1(K, A) = H^1(\operatorname{Gal}(\bar K/K), A(\bar K))$ and likewise
+over $\hat K$, is an isomorphism.
+
+Milne's proof: the injectivity follows from Greenberg's approximation theorem, because an element of $H^1(K, A)$ is
+represented by a torsor $P$ over $K$, which extends to a flat projective scheme $\mathcal{P}$ over $R$; if $P(\hat K)$ is nonempty,
+then $\mathcal{P}(R/\mathfrak{m}^i)$ is nonempty for all $i$, which, by Greenberg's theorem, implies that $\mathcal{P}(R)$ is nonempty. For
+the surjectivity, endow $H^1(\hat K, A)$ with its natural topology; $H^1(K, A)$ is dense in it, because for any finite Galois
+extension $L$ of $K$ the group $Z^1(L/K, A)$ has a natural structure of algebraic group, to which Greenberg's theorem applies
+again, and the topology on $H^1(\hat K, A)$ is discrete, by Milne's Proposition I.3.8.
+
+## Expansion
+
+This node is still to be broken down. A good expansion states and links:
+
+- Greenberg's approximation theorem over an excellent henselian discrete valuation ring (Greenberg 1966, as cited by Milne);
+- the extension of a torsor over $K$ to a flat projective scheme over $R$;
+- the structure of algebraic group on $Z^1(L/K, A)$ (Milne cites Milne 1980, p. 115), the natural topology on $H^1(\hat K, A)$,
+  and its discreteness from Proposition I.3.8 in its general form,
+  $H^1(G/I, A(\hat K^{\mathrm{un}})) = H^1(G/I, \pi_0(\mathcal{A}_0))$ for the Néron model $\mathcal{A}$, beside the good reduction case of
+  [Places of good reduction](places-of-good-reduction.md).
+
+## Depends on
+
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $K$ and $\hat K$
+- [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for Galois cohomology
+
+## Proof depends on
+
+- [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model in Proposition I.3.8
+
+## Sources
+
+- J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
+  Chapter I, Remark 3.10 (a) (ii) and its proof, pp. 47–48 ("Let $R$ be an excellent Henselian discrete valuation ring with
+  finite residue field, and let $K$ be the field of fractions of $R$. … Let $\hat K$ be the completion of $K$. Then … (ii) the map
+  $H^1(K, A) \to H^1(\hat K, A)$ is an isomorphism"), and Proposition 3.8, pp. 46–47.
+- M. J. Greenberg, 1966 (the approximation theorem), and J. S. Milne, 1980, p. 115, as cited by Milne, pp. 47–48; not read.
