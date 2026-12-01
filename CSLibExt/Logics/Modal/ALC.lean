@@ -83,14 +83,14 @@ def Interpretation.ModelsABox (I : Interpretation.{u, v, w, d} ConceptName Role 
   ∀ α ∈ A, α.Holds I
 
 /-- A concept is satisfiable relative to a TBox if some element of a model realizes it.
-The universe `d` specifies the allowed domain types. -/
+The universe `d` specifies the allowed domain types. TBox queries need no individual names. -/
 def ConceptSatisfiable (T : TBox ConceptName Role) (C : Concept ConceptName Role) : Prop :=
-  ∃ I : Interpretation.{u, v, w, d} ConceptName Role Individual,
+  ∃ I : Interpretation.{u, v, 0, d} ConceptName Role Empty,
     I.ModelsTBox T ∧ ∃ x, Satisfies I.modal x C
 
 /-- `C` is subsumed by `D` relative to `T` if their inclusion holds in every model of `T`. -/
 def Subsumes (T : TBox ConceptName Role) (C D : Concept ConceptName Role) : Prop :=
-  ∀ I : Interpretation.{u, v, w, d} ConceptName Role Individual,
+  ∀ I : Interpretation.{u, v, 0, d} ConceptName Role Empty,
     I.ModelsTBox T → ∀ x, Satisfies I.modal x C → Satisfies I.modal x D
 
 /-- An ABox is consistent relative to a TBox if they have a common model. -/
@@ -106,8 +106,7 @@ def Entails (T : TBox ConceptName Role) (A : ABox ConceptName Role Individual)
 
 /-- Subsumption reduces to unsatisfiability of `C ⊓ ¬D` under the same TBox. -/
 theorem subsumes_iff_not_satisfiable (T : TBox ConceptName Role) (C D : Concept ConceptName Role) :
-    Subsumes.{u, v, w, d} (Individual := Individual) T C D ↔
-      ¬ ConceptSatisfiable.{u, v, w, d} (Individual := Individual) T (C.and D.not) := by
+    Subsumes.{u, v, d} T C D ↔ ¬ ConceptSatisfiable.{u, v, d} T (C.and D.not) := by
   classical
   constructor
   · intro h ⟨I, hT, x, hx⟩

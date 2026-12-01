@@ -95,27 +95,29 @@ example : ¬ Satisfies model.modal true (d⟨()⟩(.true : TestConcept)) := by
   obtain ⟨_, hx, _⟩ := Satisfies.dynDiamond_iff_exists.mp h
   exact Bool.noConfusion hx.1
 
--- The realization can be at an unnamed world, and adding a TBox can rule it out.
+-- TBox-only queries reuse the same frame and valuation without supplying any names.
+private def namelessModel : Interpretation.{0, 0, 0, 0} Bool Unit Empty :=
+  ⟨model.Domain, model.nonempty_domain, model.modal, Empty.elim⟩
+
 private def noTrueConcept : TBox Bool Unit := [⟨.atom true, .false⟩]
 
-example : ConceptSatisfiable.{0, 0, 0, 0} (Individual := Bool) [] (.atom true : TestConcept) :=
-  ⟨model, by simp [Interpretation.ModelsTBox], true, rfl⟩
+example : ConceptSatisfiable.{0, 0, 0} [] (.atom true : TestConcept) :=
+  ⟨namelessModel, by simp [Interpretation.ModelsTBox], true, rfl⟩
 
-example : ¬ ConceptSatisfiable.{0, 0, 0, 0} (Individual := Bool) noTrueConcept (.atom true) := by
+example : ¬ ConceptSatisfiable.{0, 0, 0} noTrueConcept (.atom true) := by
   rintro ⟨I, hT, x, hx⟩
   exact hT ⟨.atom true, .false⟩ (by simp [noTrueConcept]) x hx
 
-example : ¬ Subsumes.{0, 0, 0, 0} (Individual := Bool) [] (.atom true : TestConcept)
-    (.atom false) := by
+example : ¬ Subsumes.{0, 0, 0} [] (.atom true : TestConcept) (.atom false) := by
   intro h
-  exact Bool.noConfusion (h model (by simp [Interpretation.ModelsTBox]) true rfl)
+  exact Bool.noConfusion (h namelessModel (by simp [Interpretation.ModelsTBox]) true rfl)
 
 private theorem subsumesFalse :
-    Subsumes.{0, 0, 0, 0} (Individual := Bool) noTrueConcept (.atom true) .false := by
+    Subsumes.{0, 0, 0} noTrueConcept (.atom true) .false := by
   intro I hT x hx
   exact hT ⟨.atom true, .false⟩ (by simp [noTrueConcept]) x hx
 
-example : ¬ ConceptSatisfiable.{0, 0, 0, 0} (Individual := Bool) noTrueConcept
+example : ¬ ConceptSatisfiable.{0, 0, 0} noTrueConcept
     ((.atom true : TestConcept).and (.false : TestConcept).not) :=
   (subsumes_iff_not_satisfiable noTrueConcept _ _).mp subsumesFalse
 
