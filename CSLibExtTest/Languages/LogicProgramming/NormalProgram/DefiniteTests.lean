@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Languages.LogicProgramming.NormalProgram.Definite
+import CSLibExt.Languages.LogicProgramming.NormalAnswerSets
 
 /-!
 # Tests for definite normal programs as sets of definite clauses
@@ -110,5 +111,20 @@ theorem tD4_immediateConsequence_ne : negOne.immediateConsequence {q} ≠
   have hm : p ∈ ({p} : Set Atom) := by simp
   rw [← h] at hm
   simp at hm
+
+/-- The ground rule's head projection returns the head atom itself. -/
+theorem tD8_groundRule_head : (GroundRule.ofLists p [q] [r]).head = p := by
+  rfl
+
+/-- The answer-set rule's head projection returns an optional atom: `none` for a constraint. -/
+theorem tD9_normalRule_head_none :
+    (NormalRule.mk none {p} {q} : NormalRule Atom).head = none := by
+  rfl
+
+/-- Both head projections coexist under their distinct names in one environment. -/
+theorem tD10_both_heads :
+    (GroundRule.ofLists p [q] [r]).head = p ∧
+      (NormalRule.mk (some q) {p} ∅ : NormalRule Atom).head = some q := by
+  exact ⟨rfl, rfl⟩
 
 end CSLibExtTest.Languages.LogicProgramming.NormalProgram.Definite
