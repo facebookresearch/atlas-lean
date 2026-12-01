@@ -13,7 +13,8 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
+open Domains.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
+open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted (exposurePrevalence levin observedRisk)
 
 private noncomputable def weights : Fin 2 → ℝ := ![1 / 2, 1 / 2]
 private noncomputable def exposure : Fin 2 → ℝ := ![1 / 4, 3 / 4]
