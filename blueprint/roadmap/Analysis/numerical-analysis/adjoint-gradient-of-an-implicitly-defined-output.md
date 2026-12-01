@@ -26,7 +26,7 @@ The point of the formula is cost: computing $x_p$ directly needs $P$ linear solv
 
 ## Depends on
 
-Its statement uses only the notions recalled above.
+- [Jacobian matrix](../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 
 ## Proof depends on
 

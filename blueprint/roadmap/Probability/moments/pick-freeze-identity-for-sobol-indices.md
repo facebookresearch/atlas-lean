@@ -16,7 +16,7 @@ Consequently $\underline{\tau}_u^2 = \operatorname{Cov}\bigl(f(x), f(x_u{:}z_{-u
 
 **Proof.** Expand $f(x) = \sum_v f_v(x)$. If $v$ contains some $j \notin u$, integrating $f_v(x) f(x_u{:}z_{-u})$ first in $x_j$ gives $0$, since the second factor does not depend on $x_j$ and $\int_0^1 f_v\,dx_j = 0$. For $v \subseteq u$, expanding the second factor too and using orthogonality of the ANOVA terms leaves $\int f_v(x) f_v(x_u{:}z_{-u}) = \int f_v^2 = \sigma_v^2$ when $v \ne \emptyset$, and $\mu^2$ when $v = \emptyset$. Summing over $v \subseteq u$ gives the identity. Since $f(x)$ and $f(x_u{:}z_{-u})$ both have mean $\mu$, the covariance form follows; the total index follows from $\overline{\tau}_u^2 = \sigma^2 - \underline{\tau}_{-u}^2$ and the identity for $-u$.
 
-Freezing $x_u$ at a value $c_u$ drawn uniformly costs mean square error $\mathbb{E}\bigl[(f(x) - f(x_{-u}{:}c_u))^2\bigr] = 2\overline{\tau}_u^2$ on average over $c_u$.
+Freezing $x_u$ at a value $c_u$ drawn uniformly and independently of $x$ costs mean square error $\mathbb{E}\bigl[(f(x) - f(x_{-u}{:}c_u))^2\bigr] = 2\overline{\tau}_u^2$ on average over $c_u$.
 
 ## Depends on
 
