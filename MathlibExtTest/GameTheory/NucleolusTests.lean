@@ -69,3 +69,65 @@ example : (excessProfile incompatible (fun _ => 0)).length = 2 := by
 
 -- If largest excesses tie, the second-largest one decides the lexicographic comparison.
 example : ([3, 1] : List ℝ) < [3, 2] := List.Lex.cons (List.Lex.rel (by norm_num))
+
+private noncomputable def paired : CoopGame (Fin 3) := by
+  classical
+  exact ⟨fun S => if 0 ∈ S ∧ 1 ∈ S then (if 2 ∈ S then 1 else 2) else 0, by simp⟩
+
+private noncomputable def splitPair (i : Fin 3) : ℝ := if i = 2 then 0 else 1 / 2
+private def payFirst (i : Fin 3) : ℝ := if i = 0 then 1 else 0
+
+private theorem splitPair_imputation : splitPair ∈ imputations paired := by
+  classical
+  constructor
+  · change (∑ i, splitPair i) = paired.charFun Set.univ
+    norm_num [Fin.sum_univ_succ, splitPair, paired]
+  · norm_num [Fin.forall_fin_succ, splitPair, paired]
+
+private theorem payFirst_imputation : payFirst ∈ imputations paired := by
+  classical
+  constructor
+  · change (∑ i, payFirst i) = paired.charFun Set.univ
+    norm_num [Fin.sum_univ_succ, payFirst, paired]
+  · norm_num [Fin.forall_fin_succ, payFirst, paired]
+
+private theorem paired_profile_eq (x : Fin 3 → ℝ) (l : List ℝ)
+    (hm : (l : Multiset ℝ) = properCoalitions.val.map (excess paired x))
+    (hl : l.Pairwise (· ≥ ·)) : excessProfile paired x = l := by
+  have hperm : (excessProfile paired x).Perm l := by
+    apply Multiset.coe_eq_coe.mp
+    rw [excessProfile_val, hm]
+  exact hperm.eq_of_pairwise' (r := (· ≥ ·)) (excessProfile_pairwise paired x) hl
+
+private theorem splitPair_profile :
+    excessProfile paired splitPair = [1, 0, -1 / 2, -1 / 2, -1 / 2, -1 / 2] := by
+  refine paired_profile_eq _ _ ?_ ?_
+  · have hs : (properCoalitions (Player := Fin 3)).val =
+        ↑([{0, 1}, {2}, {0}, {0, 2}, {1}, {1, 2}] : List (Finset (Fin 3))) := by decide
+    rw [hs]
+    norm_num [Multiset.map_coe, excess, paired, splitPair, Finset.sum_insert]
+  · norm_num [List.pairwise_cons]
+
+private theorem payFirst_profile : excessProfile paired payFirst = [1, 0, 0, 0, -1, -1] := by
+  refine paired_profile_eq _ _ ?_ ?_
+  · have hs : (properCoalitions (Player := Fin 3)).val =
+        ↑([{0, 1}, {2}, {1}, {1, 2}, {0}, {0, 2}] : List (Finset (Fin 3))) := by decide
+    rw [hs]
+    norm_num [Multiset.map_coe, excess, paired, payFirst, Finset.sum_insert]
+  · norm_num [List.pairwise_cons]
+
+private theorem splitPair_lt_payFirst :
+    excessProfile paired splitPair < excessProfile paired payFirst := by
+  rw [splitPair_profile, payFirst_profile]
+  exact List.Lex.cons (List.Lex.cons (List.Lex.rel (by norm_num)))
+
+-- Both payoffs are imputations and share their two largest excesses. The next excess,
+-- not the maximum excess, rules out the unequal split for both solution concepts.
+example : payFirst ∈ imputations paired ∧ payFirst ∉ nucleolus paired := by
+  refine ⟨payFirst_imputation, fun h => ?_⟩
+  exact (not_le_of_gt splitPair_lt_payFirst) (h.2 splitPair splitPair_imputation)
+
+example : payFirst ∈ preimputations paired ∧ payFirst ∉ prenucleolus paired := by
+  refine ⟨imputations_subset_preimputations paired payFirst_imputation, fun h => ?_⟩
+  exact (not_le_of_gt splitPair_lt_payFirst)
+    (h.2 splitPair (imputations_subset_preimputations paired splitPair_imputation))
