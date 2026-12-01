@@ -6,9 +6,11 @@ Let $P$ be a set of $d$ allelic typing profiles (for instance MLST or cgMLST all
 
 **Theorem 1.** If the profile letters are i.i.d. uniform over $\Sigma$, the algorithm reports all pairs at Hamming distance at most $k$ in $O(md)$ average-case time and space provided
 
-$$k < \frac{(m - k - 1)\log\sigma}{\log(md)} .$$
+$$(k+1)\log(md) \le (m - k - 1)\log\sigma .$$
 
-**Theorem 2.** Under the same model, with the profiles indexed by a suffix tree, all profiles within distance $k$ of a query profile are found in $O(m)$ average-case time under the same condition on $k$ (worst case $O(md + m\log md)$).
+(The source prints this condition as $k < (m-k-1)\log\sigma/\log(md)$; its proof bounds the expected time by $O\big(md + (md)^{2 - (m-k-1)\log\sigma / ((k+1)\log(md))}\big)$, which is $O(md)$ when the exponent is at most $1$, that is, under the condition displayed above.)
+
+**Theorem 2.** Under the same model, with the profiles indexed by a suffix tree, all profiles within distance $k$ of a query profile are found in $O(m)$ average-case time under the same condition on $k$ (worst case $O(md + m\log md)$). (The source prints this condition too as $k < (m-k-1)\log\sigma/\log(md)$; its proof bounds the expected time by $O\big(m + m\,(md)^{1 - (m-k-1)\log\sigma / ((k+1)\log(md))}\big)$, which is $O(m)$ under the condition displayed in Theorem 1.)
 
 ## Depends on
 
@@ -22,7 +24,7 @@ $$k < \frac{(m - k - 1)\log\sigma}{\log(md)} .$$
 
 ## Expansion
 
-The expected number of spurious candidate pairs is at most $B d/\sigma^{L}$, where $B = d\lfloor m/L\rfloor$ is the number of blocks, since two random aligned blocks agree with probability $\sigma^{-L}$. Each costs $O(k)$ to verify, giving $O\big(md + (md)^{2 - (m-k-1)\log\sigma / ((k+1)\log(md))}\big)$, which is linear exactly under the stated condition. In practice the LCP-cluster method is up to two orders of magnitude faster than naive all-pairs computation for goeBURST on large bacterial typing databases.
+The expected number of spurious candidate pairs is at most $B d/\sigma^{L}$, where $B = d\lfloor m/L\rfloor$ is the number of blocks, since two random aligned blocks agree with probability $\sigma^{-L}$. Each costs $O(k)$ to verify, giving $O\big(md + (md)^{2 - (m-k-1)\log\sigma / ((k+1)\log(md))}\big)$, which is $O(md)$ when the exponent is at most $1$, that is, under the condition $(k+1)\log(md) \le (m-k-1)\log\sigma$ of Theorem 1; under the source's printed condition $k < (m-k-1)\log\sigma/\log(md)$ the exponent can exceed $1$. In the source's experiments (Table 3) the LCP-cluster method computes the pairs within distance $k$ up to two orders of magnitude faster than the naive method in most cases. The goeBURST integration instead uses the suffix-array binary-search variant (the LCP-cluster approach was not incorporated because its running time "did not improve much"), which on the C. jejuni dataset at $k = 52$ takes about 36 s against about 115 s for the naive approach, a threefold speedup.
 
 ## Sources
 

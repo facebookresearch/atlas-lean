@@ -5,7 +5,7 @@
 **Results.**
 
 1. $\mathrm{imbalance}(G)$ is even.
-2. In any unique walk cover, at least $|\mathrm{imbalance}(v)|$ walks start at $v$, or at least that many end at $v$.
+2. In any unique walk cover, (number of walks starting at $v$) $+$ (number of walks ending at $v$) $\ge |\mathrm{imbalance}(v)|$, a walk that starts and ends at $v$ counting twice. (The source's Lemma 9 is printed in the form "either at least $|\mathrm{imbalance}(v)|$ walks start in $v$, or at least $|\mathrm{imbalance}(v)|$ walks end in $v$", which fails: for a normal node $v$ with exactly two arcs, both attached at $v^{\oplus}$ and leading to distinct nodes, $\mathrm{imbalance}(v) = 2$, and the unique walk cover made of the first arc traversed away from $v$ and the second traversed towards $v$ has one walk starting and one walk ending at $v$. Its proof gives the sum form stated here.)
 3. Every unique walk cover of $G$ has at least $\mathrm{imbalance}(G)/2$ walks.
 4. A connected bigraph can be made Eulerian (all imbalances zero) by inserting arcs between unbalanced nodes in $O(|V| + |E|)$ time, choosing the arcs by $c$: a node with $c(v) = 1$ and odd degree receives one inserted arc end $v^{\odot}$, and a node with $c(v) = 0$ and imbalance $i \ne 0$ receives $|i|$ inserted arc ends of the sign that cancels it; and a Eulerian cycle of a connected Eulerian bigraph can be found in $O(|V| + |E|)$ time. Breaking the cycle at the inserted arcs gives a walk cover with $\max\bigl(1, \mathrm{imbalance}(G)/2\bigr)$ walks, which is minimum.
 

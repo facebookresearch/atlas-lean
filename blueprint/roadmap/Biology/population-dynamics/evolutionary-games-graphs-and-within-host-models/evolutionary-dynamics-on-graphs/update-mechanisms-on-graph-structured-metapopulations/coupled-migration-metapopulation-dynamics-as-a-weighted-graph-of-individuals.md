@@ -10,7 +10,7 @@ Consider a graph-structured metapopulation: patches $i = 1, \dots, M$ carry well
 - to each individual of its own patch (itself included) with weight $(1 - \lambda)/N_i$,
 - to each individual of patch $j \ne i$ with weight $\lambda w_{ij} / \sum_k w_{ik} N_k$.
 
-These weights sum to $1$ over all recipients. More generally, a coupled-migration update reduces to an update on a weighted graph of individuals whenever, for each of the birth and death events, selection acts either at both the patch and the individual level or at neither.
+These weights sum to $1$ over all recipients. Among the other coupled-migration updates in which the second event involves no selection at either level, the source lists MDDbb as equivalent to Db on a weighted graph of individuals, and Mbbdd and Mddbb as equivalent to a completely neutral model.
 
 ## Expansion
 

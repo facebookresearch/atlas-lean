@@ -21,7 +21,7 @@ For pulled waves the power-law exponent is $0$ and the decay is logarithmic, $\L
 
 ## Expansion
 
-Perturbation theory expresses $\Lambda$ and $D_f$ as ratios of integrals of powers of the front profile, the numerators diverging at the leading edge in the semipushed regime. Cutting off the profile where the density falls to order one individual, at distance $\sim \ln N / k$, turns the divergence into the power law; the exponent is $(2v/D - 3k)/(\text{decay rate of the denominator})$ evaluated with $k$ from the edge equation. At $v/v_F = 3/(2\sqrt2)$ the formula equals $-1$, matching the fully pushed regime continuously.
+Perturbation theory expresses $\Lambda$ and $D_f$ as $1/N$ times ratios of integrals of powers of the front profile, the numerators diverging at the leading edge in the semipushed regime: there $\rho \sim e^{-k\zeta}$ with $k = \frac{v}{2D}(1 + s)$, $s = \sqrt{1 - v_F^2/v^2}$, and the numerator integrands scale as $e^{(2v/D - 3k)\zeta}$. A cutoff at one individual, $\rho_c \sim 1/N$, is appropriate only for deterministic fronts; for fluctuating fronts the integrals are cut off where $\rho$ falls below $(1/N)^{1/(v/(Dk) - 1)}$, at distance $\sim ((1+s)/(1-s))\ln N/k$, which gives $\Lambda \sim N^{-2s/(1-s)}$, with the same exponent for $D_f$. At $v/v_F = 3/(2\sqrt2)$ the formula equals $-1$, matching the fully pushed regime continuously.
 
 ## Sources
 

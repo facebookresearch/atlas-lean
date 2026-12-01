@@ -4,11 +4,15 @@ Let $G = (V, E, \sigma)$ be a pangenome graph, each vertex $v$ labelled by a str
 
 $$\sum_{j=1}^{q} \mathrm{weight}(s_j) - \sum_{j=1}^{q-1}\big(\mathrm{gap}_Q(s_j,s_{j+1}) + \mathrm{gap}_G(s_j,s_{j+1})\big),$$
 
-where $\mathrm{gap}_Q$ is the query gap and $\mathrm{gap}_G(s_j,s_{j+1}) = s_{j+1}.x - s_j.y - 1$ plus $D(s_j.v, s_{j+1}.v)$ between different vertices, plus $0$ for ordered anchors on one vertex, and plus $D^\circ(s_j.v)$ when the chain must go around a cycle to revisit a vertex.
+where $\mathrm{gap}_Q(s_j,s_{j+1}) = s_{j+1}.c - s_j.d - 1$ is the query gap and $\mathrm{gap}_G(s_j,s_{j+1}) = s_{j+1}.x - s_j.y - 1$ plus $D(s_j.v, s_{j+1}.v)$ between different vertices, plus $0$ for ordered anchors on one vertex, and plus $D^\circ(s_j.v)$ when the chain must go around a cycle to revisit a vertex.
 
 **Lemma (exact).** With the exact distances, the optimal chain score is computable in $\Theta(|V||E| + |V|^2\log|V| + N^2)$ time (all-pairs Dijkstra plus quadratic dynamic programming over sorted anchors).
 
-**Path-cover formulation.** Fix a path cover $\mathcal{P}$ (paths covering every vertex; computing a minimum one is NP-hard on cyclic graphs, but a lower bound follows from a minimum-flow computation) and replace $D$ by the distance $D_{\mathcal{P}}$ measured through the last vertex on each path that reaches the target (**last2reach**).
+**Path-cover formulation.** Fix a path cover $\mathcal{P} = \{P_1, \dots, P_{|\mathcal P|}\}$ (paths covering every vertex; computing a minimum one is NP-hard on cyclic graphs, but a lower bound follows from a minimum-flow computation). Let $\mathrm{paths}(v) = \{i : P_i \text{ includes } v\}$, let $\mathrm{dist2begin}(v, i)$ be the length of the sub-path of $P_i$ from its start to $v$, and let $\mathrm{last2reach}(v, i)$ (**last2reach**) be the last vertex on $P_i$ that can reach $v$ (counting $v$ itself), if any. For $v_1$ reaching $v_2$,
+
+$$D_{\mathcal P}(v_1, v_2) = \min_{i \in \mathrm{paths}(v_1)} \mathrm{dist2begin}(\alpha_i, i) - \mathrm{dist2begin}(v_1, i) + D(\alpha_i, v_2),$$
+
+where $\alpha_i = v_2$ if $v_2$ lies on $P_i$ at or after $v_1$, and $\alpha_i = \mathrm{last2reach}(v_2, i)$ otherwise; $D_{\mathcal P}(v_1, v_2) = \infty$ if $v_2$ is not reachable from $v_1$. For $v$ on a proper cycle let $D^\circ_{\mathcal P}(v) = \min_{u \in N^+(v)} |\sigma(v)| + D_{\mathcal P}(u, v)$, with $N^+(v)$ the out-neighbours of $v$, and $D^\circ_{\mathcal P}(v) = \infty$ otherwise. The path-cover problem uses $\mathrm{gap}_G$ with $D_{\mathcal P}$ and $D^\circ_{\mathcal P}$ in place of $D$ and $D^\circ$.
 
 **Lemma (preprocessing).** Iterative relaxation of last2reach ranks and distances converges within $|V|$ iterations; preprocessing takes $O((\Gamma_l + \Gamma_d + \log|V|)\,|\mathcal{P}|\,|E|)$ time, where $\Gamma_l, \Gamma_d$ are the iteration counts used.
 

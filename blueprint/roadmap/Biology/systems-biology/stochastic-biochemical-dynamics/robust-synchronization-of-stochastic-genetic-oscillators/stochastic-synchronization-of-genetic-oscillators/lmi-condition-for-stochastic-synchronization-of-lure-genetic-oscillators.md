@@ -4,7 +4,7 @@
 
 $$dx_i = \Big[F(x_i) + \sum_{j=1}^N G_{ij} D x_j\Big]dt + v_i(t)\,dw_i(t),\qquad i = 1,\dots,N, \tag{1}$$
 
-with inner coupling matrix $D \in \mathbb R^{n\times n}$, coupling matrix $G$ with $G_{ij} \ge 0$ for $i \ne j$ and $G_{ii} = -\sum_{j\ne i} G_{ij}$, noise intensities $v_i \in L^2[0,\infty)$ and independent scalar Wiener processes $w_i$. Let $U$ be a symmetric combination matrix with zero row sums and nonpositive off-diagonal entries, and $\|z\|_{E_2}^2 = \mathbb E\int_0^\infty |z|^2\,dt$.
+with inner coupling matrix $D \in \mathbb R^{n\times n}$, coupling matrix $G$ with $G_{ij} \ge 0$ for $i \ne j$ and $G_{ii} = -\sum_{j\ne i} G_{ij}$, noise intensities $v_i \in L^2[0,\infty)$ and independent scalar Wiener processes $w_i$. Let $U$ be a symmetric irreducible combination matrix with zero row sums and nonpositive off-diagonal entries, and $\|z\|_{E_2}^2 = \mathbb E\int_0^\infty |z|^2\,dt$.
 
 **Definition.** For $\gamma > 0$, network (1) is stochastically synchronous with disturbance attenuation $\gamma$ if it synchronizes asymptotically when $v_i \equiv 0$, and, from identical initial conditions,
 
@@ -36,7 +36,7 @@ then the noisy network of oscillators (5) is stochastically synchronous with att
 
 ## Expansion
 
-With $V(x) = x^{\mathsf T}(U\otimes P)x$ and Itô's formula, the zero-row-sum structure of $U$ rewrites the drift term as $\sum_{i<j}(-U_{ij})\,2(x_i-x_j)^{\mathsf T}P(F(x_i)-F(x_j))$ plus the coupling term, while the Itô correction is bounded by $\rho\sum_i|v_i|^2$ through $U\otimes P \le \rho I$; conditions (3) then make $\mathbb E\int_0^t\big[\sum_{i<j}(-U_{ij})|x_i-x_j|^2 - \gamma\sum_i|v_i|^2\big]ds \le \mathbb E V(x(0)) = 0$. For Lur'e oscillators, choosing $Q = PT$ and adding the S-procedure terms $-2\sum_i \lambda_{li}\Delta f_i(\Delta f_i - k_{li}\Delta y_i) \ge 0$ from the sector conditions turns the nonlinear first inequality of (3) into the first LMI of (8). Because $\gamma$ enters linearly, minimizing $\gamma$ subject to (8) gives a design rule for coupling strength and topology that best attenuates noise; mean-square synchronization is generally not achievable under persistent additive noise, which motivates the attenuation definition.
+With $V(x) = x^{\mathsf T}(U\otimes P)x$ and Itô's formula, the zero-row-sum structure of $U$ rewrites the drift term as $\sum_{i<j}(-U_{ij})\,2(x_i-x_j)^{\mathsf T}P(F(x_i)-F(x_j))$ plus the coupling term, while the Itô correction is bounded by $\rho\sum_i|v_i|^2$ through $U\otimes P \le \rho I$; conditions (3) then make $\mathbb E\int_0^t\big[\sum_{i<j}(-U_{ij})|x_i-x_j|^2 - \gamma\sum_i|v_i|^2\big]ds \le \mathbb E V(x(0)) = 0$. For Lur'e oscillators, choosing $Q = PT$ and adding the S-procedure terms $-2\sum_i \lambda_{li}\Delta f_i(\Delta f_i - k_{li}\Delta y_i) \ge 0$ from the sector conditions turns the nonlinear first inequality of (3) into the first LMI of (8). Since $\gamma$ enters (8) only through $\rho/\gamma$ and the conditions are homogeneous in $(P, \Lambda_1, \Lambda_2, Q, \rho)$, one may fix $\rho = 1$ and maximize $1/\gamma$ subject to (8), an LMI problem; minimizing $\gamma$ in this way gives a design rule for coupling strength and topology that best attenuates noise; mean-square synchronization is generally not achievable under persistent additive noise, which motivates the attenuation definition.
 
 ## Sources
 
