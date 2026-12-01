@@ -6,6 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+The signed coordinate steps, displacement, and row, environment, and path conventions
+adapt the definitions below. The IID row law follows the same product measure construction.
+The ellipticity predicates use the same lower-bound conditions with the full environment law.
+The directional escape predicate adapts the corresponding pathwise limit.
+
+* `DirectionalWalk.lean`, lines 10–32 and 82–83:
+  https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectionalWalk.lean#L10-L32
+  https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectionalWalk.lean#L82-L83
+* `DirectionalBallisticity.lean`, lines 10–25:
+  https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectionalBallisticity.lean#L10-L25
+* `VelocityHemisphere.lean`, lines 10–25:
+  https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/VelocityHemisphere.lean#L10-L25
+
+Published by the OpenAI `openai/math` project under the Apache License, Version 2.0.
+The source history records the author as Anonymous; the files carry no separate copyright notice.
+-/
+
 module
 
 public import Mathlib.Probability.Kernel.Composition.MeasureComp
