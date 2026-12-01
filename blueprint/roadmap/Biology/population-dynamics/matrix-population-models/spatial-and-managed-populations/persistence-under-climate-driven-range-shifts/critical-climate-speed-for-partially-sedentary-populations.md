@@ -14,7 +14,7 @@ the population persists if $\lambda > 1$, and the **critical speed** $c^*$ solve
 
 $$u(x) = \frac{B\,(\lambda^{n(x)} - q^{n(x)})}{\lambda^{n(x)}(\lambda - q)}, \qquad B = \frac{Rp}{4\beta}\int_{-L/2}^{L/2} u(y)\,dy,$$
 
-with $\lceil L/c \rceil = N + 1$ steps. Writing $\epsilon = L/c - N$, the critical speed satisfies
+with $\lceil L/c \rceil = N + 1$ steps. Writing $\epsilon = L/c - N \in (0, 1]$, the critical speed satisfies (for $q \ne 1$; at $q = 1$ take the limit $c = 4\beta/\big(pR\,(N+1)(N/2 + \epsilon)\big)$)
 
 $$c = \frac{4\beta\,(1 - q)}{pR\,\Big(N + \epsilon\,(1 - q^{N+1}) - \dfrac{q\,(1 - q^{N})}{1 - q}\Big)} .$$
 

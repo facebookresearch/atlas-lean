@@ -6,7 +6,7 @@ In the setting of [Delta–Notch fixed points are minimal vertex covers](delta-n
 1. From every non-fixed state of $N$ (resp. $F$) there is a path in $AD_N$ (resp. $AD_F$) to a fixed point; in particular the asynchronous dynamics has no cyclic attractors.
 2. Every fixed point of $N$ is reachable from both constant states $\mathbf 1$ and $\mathbf 0$. Every fixed point of $F$ is reachable from any state in which all Notch levels or all Delta levels are equal (all $0$ or all $1$).
 3. For $x\in\mathbb B^L$, partition $\{i:x_i=0\}$ into the maximal subsets $I_\nu$ inducing connected subgraphs of $\mathcal G$. A fixed point $y$ of $N$ is reachable from $x$ if and only if every $I_\nu$ contains some $i$ with $y_i=0$.
-4. The trap spaces of $N$ are the subcubes $x[I]$ with $x$ a fixed point such that each $i\in\mathcal S(I)\setminus I$ has a neighbour $j\in\mathcal S(i)\setminus I$ with $x_j=0$; for every state $y$ of $F$, every fixed point in the minimal trap space containing $y$ is reachable from $y$.
+4. Write $x[I] = \{y \in \mathbb B^L : y_i = x_i \text{ for } i \notin I\}$ and $\mathcal S(I) = \bigcup_{i \in I}\mathcal S(i)$. The trap spaces of $N$ are the subcubes $x[I]$ with $x$ a fixed point such that each $i\in\mathcal S(I)\setminus I$ has a neighbour $j\in\mathcal S(i)\setminus I$ with $x_j=0$; for every state $y$ of $F$, every fixed point in the minimal trap space containing $y$ is reachable from $y$.
 
 ## Expansion
 

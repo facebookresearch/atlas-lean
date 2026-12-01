@@ -8,7 +8,7 @@ $$E\,S_j(n) = \sum_{i=1}^k \binom{n}{j} p_i^j (1 - p_i)^{n-j}, \qquad E\,S(n) = 
 
 $$E\,S(n) - E\,S(n - m) = \sum_{i=1}^k \big(1 - (1 - p_i)^m\big)(1 - p_i)^{n-m}$$
 
-species; in the Poisson limit $n p_i \to \Lambda_i$ this is approximately $\sum_i (1 - e^{-m p_i}) e^{-(n-m)p_i}$. The same identity with $n - m$ replaced by $n + m$ gives extrapolation of the species accumulation curve.
+species; in the Poisson limit $n p_i \to \Lambda_i$ this is approximately $\sum_i (1 - e^{-m p_i}) e^{-(n-m)p_i}$. Applied with $n + m$ in place of $n$, the same identity gives the extrapolation $E\,S(n + m) - E\,S(n) = \sum_i \big(1 - (1 - p_i)^m\big)(1 - p_i)^{n}$ of the species accumulation curve.
 
 **Corollary (coverage).** The coverage, the probability that the $n$-th individual belongs to a species already seen among the first $n - 1$, is
 

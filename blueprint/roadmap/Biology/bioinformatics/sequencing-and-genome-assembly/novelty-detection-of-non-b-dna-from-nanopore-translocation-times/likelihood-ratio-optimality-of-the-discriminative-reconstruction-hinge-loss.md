@@ -6,7 +6,7 @@
 
 $$\frac{1}{n_B} \sum_{i=1}^{n_B} d\bigl(x_i, G_\phi(F_\theta(x_i))\bigr) + \frac{\omega}{n_N} \sum_{i=1}^{n_N} \max\bigl(0, \delta - d(z_i, G_\phi(F_\theta(z_i)))\bigr) \pm \lambda\, T\bigl(\{F_\theta(x_i)\}\bigr),$$
 
-with $x_i \in X^B$ and $z_i \in X^N$. B-DNA should reconstruct well, motif windows are pushed beyond the margin, and the regularizer makes the encoded B-DNA close to Gaussian.
+with $x_i \in X^B$ and $z_i \in X^N$, a regularization parameter $\lambda \ge 0$, and the sign of the regularizer fixed by the direction of the test statistic $T$ (as in the source's Eqs. (1)-(2)). B-DNA should reconstruct well, motif windows are pushed beyond the margin, and the regularizer makes the encoded B-DNA close to Gaussian.
 
 **Proposition.** Let $K(x) = \delta^{-1} d(x, G_\phi(F_\theta(x)))$ and let
 

@@ -4,7 +4,7 @@
 
 $$\partial_t C_I = d\,\Delta C_I + r\big[M(x)(1 - \gamma_{21}I_\omega(x)) - \chi C_I\big] C_I - \big(n + \gamma_1 I_\omega(x)\big) C_I, \qquad \partial_\nu C_I = 0,$$
 
-Here $r$ is the vector birth rate, $\chi$ the vector intraspecific competition rate and $n$ the vector mortality rate. With the transmission-reducing controls, the four classes obey, with $\partial_\nu s_1 = \partial_\nu i_1 = 0$ on $\partial\Omega$ (source system (21)–(24)),
+Here $r > 0$ is the vector birth rate, $\chi > 0$ the vector intraspecific competition rate and $n > 0$ the vector mortality rate. With the transmission-reducing controls, the four classes obey, with $\partial_\nu s_1 = \partial_\nu i_1 = 0$ on $\partial\Omega$ (source system (21)–(24)),
 
 $$\begin{aligned}
 \partial_t s_1 &= d\,\Delta s_1 + r C_I\big[M(x)(1 - \gamma_{21}I_\omega(x)) - \chi s_1\big] - \big(n + \gamma_1 I_\omega(x)\big) s_1 - \beta(1 - \gamma_{23})\, s_1 \int_\Omega k(x, x')\, i_2(x', t)\,dx',\\

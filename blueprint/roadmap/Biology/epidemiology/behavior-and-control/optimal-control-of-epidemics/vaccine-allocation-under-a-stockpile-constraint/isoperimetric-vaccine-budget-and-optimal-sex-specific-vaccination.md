@@ -1,6 +1,6 @@
 # Isoperimetric vaccine budget and optimal sex-specific vaccination
 
-**Problem.** Control the two-sex STI vaccination model (states $S_k, V_k, I_k$ for $k = f, m$; see the control reproduction number article) with time-dependent vaccination rates $u_f(t), u_m(t)$, bounded and Lebesgue measurable with $0 \le u_k(t) \le u_{\max}$ on $[0, t_f]$. A fixed stockpile of $W$ doses, $W < N$, must be used exactly:
+**Problem.** Control the two-sex STI vaccination model (states $S_k, V_k, I_k$ for $k = f, m$; see the control reproduction number article) with time-dependent vaccination rates $u_f(t), u_m(t)$, bounded and Lebesgue measurable with $0 \le u_k(t) \le u_{\max}$ on $[0, t_f]$. A fixed stockpile of $W$ doses, $W < N := N_f^* + N_m^*$ (fewer doses than the total population), must be used exactly:
 
 $$\int_0^{t_f} \bigl(u_f(t) S_f(t) + u_m(t) S_m(t)\bigr)\, dt = W \qquad \text{(isoperimetric constraint)},$$
 

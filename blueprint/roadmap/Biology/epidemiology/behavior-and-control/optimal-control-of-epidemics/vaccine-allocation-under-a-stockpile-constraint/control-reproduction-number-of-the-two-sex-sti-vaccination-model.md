@@ -24,7 +24,7 @@ $$\mathcal R_0 = \mathcal R_c(0, 0) = \sqrt{\frac{\beta_{f\to m}}{\alpha_f + d_f
 
 and $\mathcal R_c(u_f, u_m) < \mathcal R_0$ whenever $u_f, u_m > 0$ and $\epsilon_f, \epsilon_m > 0$.
 
-Since each factor under the square root depends on only one sex's vaccination, vaccinating one sex alone multiplies $\mathcal R_0^2$ by that sex's effective susceptible fraction $s_k^0 + (1-\epsilon_k)v_k^0 = 1 - \epsilon_k v_k^0$; one-sex coverage $v_k^0 > (1 - \mathcal R_0^{-2})/\epsilon_k$ is therefore enough to push $\mathcal R_c$ below $1$.
+Since each factor under the square root depends on only one sex's vaccination, vaccinating one sex alone multiplies $\mathcal R_0^2$ by that sex's effective susceptible fraction $s_k^0 + (1-\epsilon_k)v_k^0 = 1 - \epsilon_k v_k^0$; for $\epsilon_k > 0$, one-sex coverage $v_k^0 > (1 - \mathcal R_0^{-2})/\epsilon_k$ is therefore enough to push $\mathcal R_c$ below $1$.
 
 ## Depends on
 

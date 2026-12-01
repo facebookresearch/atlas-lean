@@ -1,12 +1,12 @@
 # Learned and derived pattern rivalry in a four-node Wilson network
 
-**Model.** Four nodes $ij \in \{11, 21, 12, 22\}$ each carry an activity $x_{ij}^E$ and a fatigue variable $x_{ij}^H$. With equal inputs $I$, a nondecreasing gain function $G$, learned-pattern excitation $w > 0$, lateral excitation $\delta \ge 0$, reciprocal inhibition $\beta > 0$, fatigue strength $g > 0$ and time-scale ratio $\varepsilon$, the network (System 11) is
+**Model.** Four nodes $ij \in \{11, 21, 12, 22\}$ each carry an activity $x_{ij}^E$ and a fatigue variable $x_{ij}^H$. With equal inputs $I$, a nondecreasing gain function $G$, learned-pattern excitation $w > 0$, lateral excitation $\delta \ge 0$, reciprocal inhibition $\beta > 0$, fatigue strength $g > 0$ and time-scale ratio $\varepsilon \in (0,1)$, the network (System 11) is
 
 $$\varepsilon \dot x_{11}^E = -x_{11}^E + G\big(I + w x_{22}^E + \delta x_{12}^E - \beta x_{21}^E - g x_{11}^H\big), \qquad \dot x_{11}^H = x_{11}^E - x_{11}^H,$$
 
 and the analogous equations obtained by the index permutations, so that $\{11, 22\}$ and $\{21, 12\}$ are the two **learned patterns** (joined by $w$), $11 \leftrightarrow 12$ and $21 \leftrightarrow 22$ are lateral pairs (joined by $\delta$), and $11 \leftrightarrow 21$, $12 \leftrightarrow 22$ are rival pairs (joined by $\beta$). The **derived patterns** $\{11, 12\}$ and $\{21, 22\}$ were not learned.
 
-**Linearization.** At a fusion equilibrium $x_{ij}^E = x_{ij}^H = x_0$, with $G' = G'(I + (w + \delta - \beta - g)x_0)$, the symmetry splits the Jacobian into four $2 \times 2$ blocks $J_{\pm\pm}$ on the isotypic components, with traces (Equation 17)
+**Linearization.** At a fusion equilibrium $x_{ij}^E = x_{ij}^H = x_0$, with $G' = G'(I + (w + \delta - \beta - g)x_0)$, the symmetry splits the Jacobian into four $2 \times 2$ blocks on the isotypic components. Write $J_{\pm\pm}$ for $\varepsilon$ times these blocks, as the source does in its Equations 15 to 17; since $\varepsilon > 0$ this rescaling does not change the signs or zero sets of traces and determinants. Their traces are (Equation 17)
 
 $$\operatorname{tr} J_{++} = -1 + (w + \delta - \beta)G' - \varepsilon,\quad \operatorname{tr} J_{+-} = -1 - (w + \delta + \beta)G' - \varepsilon,$$
 

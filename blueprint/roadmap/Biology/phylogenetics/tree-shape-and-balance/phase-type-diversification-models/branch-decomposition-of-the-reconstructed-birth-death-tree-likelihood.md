@@ -8,7 +8,7 @@ be the probability (Kendall) that a lineage born at time $0$ has no descendants 
 
 **Theorem.** The likelihood of $T^*$ factorizes over branches as
 
-$$\mathcal L(T^*\mid\lambda,\mu)=(\ell-1)!\prod_{i=1}^{k}G_{x_i,t}(b_i)\,\lambda\prod_{j=1}^{\ell}D_t^{(1)}(\tilde b_j),$$
+$$\mathcal L(T^*\mid\lambda,\mu)=(\ell-1)!\prod_{i=1}^{k}\bigl(\lambda\,G_{x_i,t}(b_i)\bigr)\prod_{j=1}^{\ell}D_t^{(1)}(\tilde b_j),$$
 
 where $G_{x,t}$ and $D_t^{(1)}$ solve the linear equations
 
@@ -18,7 +18,7 @@ with value $1$ at $z=0$, namely
 
 $$G_{x,t}(z)=\Bigl(\frac{\lambda-\mu e^{(\mu-\lambda)x}}{\lambda-\mu e^{(\mu-\lambda)(z+x)}}\Bigr)^2e^{(\mu-\lambda)z},\qquad D_t^{(1)}(z)=\Bigl(\frac{(\lambda-\mu)e^{\mu z}}{\lambda-\mu e^{(\mu-\lambda)z}}\Bigr)^2e^{-(\lambda+\mu)z}.$$
 
-$G_{x,t}(b)$ is the probability that a reconstructed internal branch persists for length $b$ with all hidden side branches going extinct before the present, and $D_t^{(1)}(\tilde b)$ the corresponding probability for a pendant branch that survives to the present. Conditioning on survival of both root lineages recovers the classical reconstructed-tree likelihood of Nee et al. (1994): $\mathcal L_{\mathrm{Nee}}=\mathcal L/(1-E(x_2))^2$ in the four-tip example of the paper.
+$G_{x,t}(b)$ is the probability that a reconstructed internal branch persists for length $b$ with all hidden side branches going extinct before the present, and $D_t^{(1)}(\tilde b)$ the corresponding probability for a pendant branch that survives to the present. Conditioning on survival of both root lineages recovers the classical reconstructed-tree likelihood of Nee et al. (1994): $\mathcal L_{\mathrm{Nee}}=\mathcal L/(1-E(x_2))^2$ in the three-tip example of the paper (root age ignored, one internal branch, hence a single factor $\lambda$).
 
 ## Expansion
 

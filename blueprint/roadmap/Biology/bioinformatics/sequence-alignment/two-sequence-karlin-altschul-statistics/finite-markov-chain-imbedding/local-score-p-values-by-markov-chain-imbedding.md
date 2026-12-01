@@ -8,11 +8,11 @@ Hence, given $X_1=s$ transient, the probability of absorption by time $n$ is the
 
 **Local score.** For real scores $S_1,\dots,S_n$, the local score
 
-$$H_n=\max_{1\le i\le j\le n}\sum_{k=i}^{j}S_k$$
+$$H_n=\max\Big(0,\ \max_{1\le i\le j\le n}\sum_{k=i}^{j}S_k\Big)$$
 
-is the largest segment sum. With $U_0=0$ and $U_j=\max\{0,U_{j-1}+S_j\}$ (Lindley's recursion), $H_n=\max_jU_j$, computable in $O(n)$. For i.i.d. integer scores and a threshold $a>0$, the event $\{H_n\ge a\}$ is absorption of the chain $\min(U_j,a)$ on $\{0,1,\dots,a-1\}\cup\{a\}$, whose transient block $R$ has at most $a^2$ nonzero entries, so $\mathbb P(H_n\ge a)$ is computed exactly in $O(na^2)$ time.
+is the largest segment sum, the empty segment (sum $0$) included, so that $H_n \ge 0$. With $U_0=0$ and $U_j=\max\{0,U_{j-1}+S_j\}$ (Lindley's recursion), $H_n=\max_jU_j$, computable in $O(n)$. For i.i.d. integer scores and a threshold $a>0$, the event $\{H_n\ge a\}$ is absorption by time $n$ of the chain obtained by stopping $U_j$ at its first passage to $[a,\infty)$ and lumping all values $\ge a$ into the absorbing state $a$, on $\{0,1,\dots,a-1\}\cup\{a\}$, whose transient block $R$ has at most $a^2$ nonzero entries, so $\mathbb P(H_n\ge a)$ is computed exactly in $O(na^2)$ time.
 
-**Asymptotics.** If $R$ is diagonalizable with largest eigenvalue $0<\lambda<1$ and second largest eigenvalue magnitude $\nu$, then $R^i-\lambda^iR_\infty=O(\nu^i)$ uniformly in $i$ with $R_\infty=\lim_iR^i/\lambda^i$, so $\mathbb P(H_n<a)$ decays geometrically like $\lambda^n$, with an explicit error term of order $\nu^\alpha$ when the first $\alpha$ steps are computed exactly.
+**Asymptotics.** If $R$ is diagonalizable with largest eigenvalue $0<\lambda<1$ and second largest eigenvalue magnitude $\nu<\lambda$ (as holds when $R$ is primitive; the source's Proposition 4 omits this gap condition, without which $R^i/\lambda^i$ need not converge), then $R^i-\lambda^iR_\infty=O(\nu^i)$ uniformly in $i$ with $R_\infty=\lim_iR^i/\lambda^i$, so $\mathbb P(H_n<a)=O(\lambda^n)$, with an explicit error term of order $\nu^\alpha$ when the first $\alpha$ steps are computed exactly.
 
 ## Proof depends on
 

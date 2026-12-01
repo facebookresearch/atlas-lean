@@ -29,7 +29,7 @@ $2b\,2^{-m}\rho(m-1) = b\,2^{-(m-1)}\rho(m-1)$ telescopes against the division l
 
 $$\partial_t \sum_{m\le M} 2^{-m}\rho(m) = L^*_{\Psi,\tau}\sum_{m\le M}2^{-m}\rho(m) - d\sum_{m\le M}2^{-m}\rho(m) - b\,2^{-M}\rho(M),$$
 
-and the remainder vanishes as $M\to\infty$ because each $\rho_t(m)$ has finite mass. Intuitively, a cell
+and the remainder vanishes as $M\to\infty$ because the masses of the $\rho_t(M)$ are bounded, uniformly in $M$, by the total expected population, at most $e^{\|b\|_\infty t}$. Intuitively, a cell
 of generation $m$ is one of $2^m$ descendant lineages of an ancestor, so the weight $2^{-m}$ restores
 one unit of mass per ancestral lineage. With deaths or subsampling, the observable generation numbers
 undercount divisions and the reweighted measure follows an SDE with a biased drift that depends on

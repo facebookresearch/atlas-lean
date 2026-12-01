@@ -4,7 +4,7 @@ A **fragmentation tree** of a compound measured by tandem mass spectrometry is a
 
 Let $n_i = |V_i|$, let $d_i$ be the maximum out-degree of $T_i$, $\Delta = \max(d_1, d_2)$ and $\delta = \min(d_1, d_2)$.
 
-**Theorem.** The maximum score $\sigma(T_1, T_2)$ of a local alignment, with joins, can be computed in time $O(3^{\Delta} \, 2^{\delta} \, \delta \, n_1 n_2)$. More generally, any pairwise unordered tree alignment (global or local, scoring nodes, arcs or both, with similarities or costs) can be computed within the same bound.
+**Theorem.** The maximum score $\sigma(T_1, T_2)$ of a local alignment, with joins, can be computed in time $O(3^{\Delta} \, 2^{\delta} \, \max(\delta, 1) \, n_1 n_2)$ (the source prints the factor $\delta$, which makes the bound $0$ in the degenerate case $\delta = 0$ where one tree is a single node; for $\delta \ge 1$ the two forms agree). More generally, any pairwise unordered tree alignment (global or local, scoring nodes, arcs or both, with similarities or costs) can be computed within the same bound.
 
 ## Expansion
 

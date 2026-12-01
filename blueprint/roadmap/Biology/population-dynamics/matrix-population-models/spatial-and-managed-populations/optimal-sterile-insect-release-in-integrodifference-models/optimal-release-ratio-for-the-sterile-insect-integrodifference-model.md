@@ -22,11 +22,11 @@ and the optimal release ratio is
 
 $$r_t^*(x) = \big(X - 1\big)\,\frac{W_t(x)}{\bar W(x)},$$
 
-where $X$ is the real root of the cubic $X^3 + bX^2 + d = 0$ with
+where $X$ is the unique positive root of the cubic $X^3 + bX^2 + d = 0$ (unique when $f(W_t, x)\int_\Omega \lambda_{t+1}(y)k(y,x)\,dy > 0$, so that $d < 0$; the cubic can also have negative roots) with
 
 $$b = \frac{n_t}{2 s_t W_t(x)} - 1, \qquad d = -\,\frac{f\big(W_t(x), x\big)\int_\Omega \lambda_{t+1}(y)k(y,x)\,dy}{2 s_t\, W_t(x)^2} ;$$
 
-when the root gives a negative ratio the control is set to zero (no release).
+the optimal control is this value projected onto $[0, r_{\max}]$: zero (no release) when the root gives a negative ratio and $r_{\max}$ when it exceeds $r_{\max}$, since the stationarity condition is increasing in $r$ (the source states only the truncation at zero).
 
 ## Expansion
 

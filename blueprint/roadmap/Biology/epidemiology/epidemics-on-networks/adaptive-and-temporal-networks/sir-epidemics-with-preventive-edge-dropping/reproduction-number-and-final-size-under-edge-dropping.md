@@ -6,7 +6,7 @@
 
 $$R_0 = \frac{\beta}{\beta + \gamma + \omega}\left(\mu_D + \frac{\sigma_D^2}{\mu_D} - 1\right).$$
 
-The first factor is the probability that an infective transmits across a given edge before it recovers or the neighbour drops the edge; the second is the mean excess degree $\mathbb{E}[\tilde D] - 1$ of the size-biased neighbour degree $P(\tilde D = k) = k p_k / \mu_D$. $R_0$ is strictly decreasing in $\omega$.
+The first factor is the probability that an infective transmits across a given edge before it recovers or the neighbour drops the edge; the second is the mean excess degree $\mathbb{E}[\tilde D] - 1$ of the size-biased neighbour degree $P(\tilde D = k) = k p_k / \mu_D$. $R_0$ is strictly decreasing in $\omega$ when $\beta > 0$ and $P(D \ge 2) > 0$; otherwise $\beta$ or the mean excess degree $\mathbb E[D(D-1)]/\mu_D$ vanishes and $R_0 = 0$ for every $\omega$.
 
 **Final size (Proposition 5.1(b)).** If $R_0 > 1$, the fraction ultimately infected in the large-population deterministic limit of a major outbreak is
 

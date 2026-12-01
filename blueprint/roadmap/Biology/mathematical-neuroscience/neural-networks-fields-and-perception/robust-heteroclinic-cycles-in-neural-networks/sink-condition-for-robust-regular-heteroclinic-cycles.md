@@ -2,7 +2,7 @@
 
 Use the setting of [robustness under invariant-subspace constraints](robustness-of-heteroclinic-cycles-under-invariant-subspace-constraints.md): $f \in X_{\mathcal{I}}$ leaves invariant every subspace of an intersection-closed family $\mathcal{I}$, and a heteroclinic cycle $\Sigma$ joins $x_1, \dots, x_p$ with $I_{c(i)}$ the smallest element of $\mathcal{I}$ containing the connection $s_i$.
 
-A heteroclinic cycle is **regular** if it consists of hyperbolic equilibria and connections $s_i \subset W^u(x_i)$ with $W^u(x_i) \subset W^s(x_{i+1})$ for every $i$.
+A heteroclinic cycle is **regular** if it consists of hyperbolic equilibria and connections $s_i \subset W^u(x_i)$ with $W^u(x_i) \setminus \{x_i\} \subset W^s(x_{i+1})$ for every $i$ (the source prints $W^u(x_i) \subset W^s(x_{i+1})$, which no cycle satisfies because $x_i \in W^u(x_i)$ while $x_i \notin W^s(x_{i+1})$).
 
 **Theorem (equilibria).** Let $\Sigma$ be a regular heteroclinic cycle of $f \in X_{\mathcal{I}}$ between hyperbolic equilibria. If for every $i$ the next equilibrium is a sink for the dynamics restricted to the connecting subspace,
 

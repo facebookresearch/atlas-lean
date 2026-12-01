@@ -20,7 +20,7 @@ which is Wilson and Cowan's equation with $\tau_J=1/\beta_J$, refractory period 
 
 ## Expansion
 
-On a boundary face where some fraction vanishes, its derivative is a sum of nonnegative terms, so the field points into $\mathcal D_n$. For Proposition 2, at a point of $\mathcal D_n^{\mathrm{WC}}$ with $A_K=x$ chosen so that $\frac{\alpha_K\gamma_K}{\alpha_K\beta_K+\alpha_K\gamma_K+\beta_K\gamma_K}<x<\frac{\gamma_K}{\beta_K+\gamma_K}$ and $F_K$ suitably placed, the field has a nonzero component normal to the subspace, so it is not tangent. For Proposition 3 the divergence of the planar field is $-\beta-\gamma-\alpha F+\alpha c(1-A-R)F'\le-\beta-\gamma+\alpha c\sup F'<0$, and Bendixson's criterion excludes cycles. The extra refractory dimension is what lets an excitatory population oscillate, and two excitatory populations already produce chaotic dynamics in numerical examples.
+On a boundary face where some fraction vanishes, its derivative is a sum of nonnegative terms, so the field points into $\mathcal D_n$. For Proposition 2, at a point of $\mathcal D_n^{\mathrm{WC}}$ with $A_K=x$ chosen so that $\frac{\alpha_K\gamma_K}{\alpha_K\beta_K+\alpha_K\gamma_K+\beta_K\gamma_K}<x<\frac{\gamma_K}{\beta_K+\gamma_K}$ and $F_K$ suitably placed, the field has a nonzero component normal to the subspace, so it is not tangent. For Proposition 3 the divergence of the planar field is $-\beta-\gamma-\alpha F+\alpha c(1-A-R)F'\le-\beta-\gamma+\alpha\max(c,0)\sup F'<0$ (for $c < 0$ the hypothesis holds automatically when $\sup F' < \infty$), and Bendixson's criterion excludes cycles. The extra refractory dimension is what lets an excitatory population oscillate, and two excitatory populations already produce chaotic dynamics in numerical examples.
 
 ## Sources
 

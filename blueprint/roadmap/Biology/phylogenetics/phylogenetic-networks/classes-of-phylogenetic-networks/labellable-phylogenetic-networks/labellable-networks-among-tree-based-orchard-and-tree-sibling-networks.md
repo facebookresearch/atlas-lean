@@ -9,7 +9,7 @@
 3. *Orchard networks are labellable.* Equivalently, no orchard network has two vertices with the same set of children.
 4. *Visibility.* In any network, if $c_N(u) = c_N(v)$ for $u \ne v$, then neither $u$ nor $v$ is visible. Hence tree-child networks, and the normal networks contained in them, are labellable.
 5. *Tree-sibling networks are labellable.*
-6. *Derived network.* The relation $x \sim y \iff c_N(x) = c_N(y)$ is an equivalence. Quotienting by it, and repeating until no two vertices share a child set, gives a labellable network $D(N)$ on the same leaf set. The map $N \mapsto D(N)$ is canonical and idempotent, and it fixes normal networks: $D(\mathcal{N}(N)) = \mathcal{N}(N)$ for the normalization $\mathcal{N}$. In general $\mathcal{N}(D(N)) \ne \mathcal{N}(N)$.
+6. *Derived network.* On non-leaf vertices the relation $x \sim y \iff c_N(x) = c_N(y)$ is an equivalence, and every leaf forms its own class (all leaves have the empty child set, so the source's relation on all of $V$ would merge the leaves and change the leaf set). Quotienting by it, and repeating until no two vertices share a child set, gives a labellable network $D(N)$ on the same leaf set. The map $N \mapsto D(N)$ is canonical and idempotent, and it fixes normal networks: $D(\mathcal{N}(N)) = \mathcal{N}(N)$ for the normalization $\mathcal{N}$. In general $\mathcal{N}(D(N)) \ne \mathcal{N}(N)$.
 
 ## Depends on
 

@@ -10,7 +10,7 @@ with recovery and death kernels $r, d \ge 0$ satisfying $\int_\eta^{t_0}(r+d)(x,
 
 $$\partial_t S = -\alpha(x)S\!\int_0^\infty\! W(y)I(y,t)\,dy, \qquad \partial_t I = \alpha(x)S\!\int_0^\infty\! W(y)I(y,t)\,dy - (\gamma(x)+\delta(x))I, \qquad \partial_t R = \gamma(x) I, \quad \partial_t D = \delta(x) I.$$
 
-**Theorem.** For this system with initial susceptible density $S_0(x)$ and initial infected density $I_0(x) \ge 0$, let
+**Theorem.** For this system, assume $\inf_x\big(\gamma(x)+\delta(x)\big) > 0$, take an initial susceptible density $S_0(x) \ge 0$ and an initial infected density $I_0(x) \ge 0$ for which the integrals below are finite, and let
 
 $$\mathcal R_0 = \int_0^\infty \frac{W(y)\,\alpha(y)\,S_0(y)}{\gamma(y) + \delta(y)}\,dy .$$
 

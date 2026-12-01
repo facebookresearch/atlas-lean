@@ -1,6 +1,6 @@
 # Equilibria and eradication threshold of the CAR T-cell lymphoma model
 
-**Model (dimensionless).** Let $C \ge 0$ be the CAR T-cell population and $L \ge 0$ the B-cell lymphoma load in a lymph node, after rescaling. With nonnegative parameters $m_1$ (antigen-driven CAR T expansion), $m_2$ (tumor-induced CAR T inactivation), $m_3$ (saturation of inactivation), $m_4$ (CAR T death and efflux) and $m_5$ (tumor killing by CAR T cells),
+**Model (dimensionless).** Let $C \ge 0$ be the CAR T-cell population and $L \ge 0$ the B-cell lymphoma load in a lymph node, after rescaling. With parameters $m_1, m_3 \ge 0$ and $m_2, m_4, m_5 > 0$ (the source says only nonnegative, but $E_1$ below needs $m_4 > 0$, the coexistence states need $m_5 > 0$ and the quadratic needs $m_2 > 0$), namely $m_1$ (antigen-driven CAR T expansion), $m_2$ (tumor-induced CAR T inactivation), $m_3$ (saturation of inactivation), $m_4$ (CAR T death and efflux) and $m_5$ (tumor killing by CAR T cells),
 
 $$\frac{dC}{dt} = 1 + m_1 \frac{C L}{1 + L} - m_2 \frac{C L}{1 + m_3 C} - m_4 C, \qquad \frac{dL}{dt} = L - m_5 C L,$$
 
@@ -17,7 +17,7 @@ giving a high-load state $E_2$ with $L_2 = (-b - \sqrt\Delta)/(2a)$ and a low-lo
 - $L_2 \ge 0$ iff $m_5 \ge m_4$ or $k \le m_1 + m_5 - m_4$;
 - $L_3 \ge 0$ iff $k \le m_1 + m_5 - m_4$ and $m_5 \le m_4$.
 
-So when killing outpaces CAR T loss ($m_5 > m_4$) the tumor-free state is stable and, since $ac < 0$, exactly one positive coexistence state (the high-load $E_2$) exists; when $m_5 < m_4$ the tumor-free state is unstable and zero or two positive coexistence states exist.
+So when killing outpaces CAR T loss ($m_5 > m_4$) the tumor-free state is stable and, since $ac < 0$, exactly one positive coexistence state (the high-load $E_2$) exists; when $m_5 < m_4$ the tumor-free state is unstable and zero, one (a double root, $\Delta = 0$) or two positive coexistence states exist.
 
 **Theorem 5 (transcritical bifurcation).** At $m_4 = m_5$ the tumor-free state exchanges stability with $E_2$ if $m_2 > m_1(1 + m_3/m_5)$ and with $E_3$ if $m_2 < m_1(1 + m_3/m_5)$.
 

@@ -23,7 +23,7 @@ $$\mathcal R_S=\mathcal N(b_S,\delta_S,\mu_{F,S})\Bigl(1+\frac{b_{SS}}{b_S}\frac
 
 ## Expansion
 
-At the extinction state with releases, wild matings vanish and every female is sterile-mated, so the linearization is a cooperative system whose growth is governed by the offspring of sterile-mated females, $\varepsilon\mathcal R_S$; the threshold uses only larval, pupal and sterile-mated female parameters, and reduces without re-mating to $\varepsilon\mathcal N_{0,W}<1$. Above the critical release rate the wild population cannot sustain itself even from large densities, which gives global stability (proofs in the paper's appendices). Entomopathogenic fungi raise adult and pupal mortality, which lowers $\mathcal R_S$ and so raises the tolerable residual fertility $1/\mathcal R_S$.
+At the extinction state with releases, wild matings vanish and every female is sterile-mated, so the linearization is a cooperative system whose growth is governed by the offspring of sterile-mated females, $\varepsilon\mathcal R_S$; the threshold uses only larval, pupal and sterile-mated female parameters, and reduces without re-mating to $\varepsilon\,\mathcal N(b_S,0,\mu_{F,S})<1$, which is the earlier single-mating condition $\varepsilon\,\mathcal N(b_W,0,\mu_F)<1$ when sterile-mated females have wild-type fecundity and mortality. Above the critical release rate the wild population cannot sustain itself even from large densities, which gives global stability (proofs in the paper's appendices). Entomopathogenic fungi raise adult and pupal mortality, which lowers $\mathcal R_S$ and so raises the tolerable residual fertility $1/\mathcal R_S$.
 
 ## Sources
 

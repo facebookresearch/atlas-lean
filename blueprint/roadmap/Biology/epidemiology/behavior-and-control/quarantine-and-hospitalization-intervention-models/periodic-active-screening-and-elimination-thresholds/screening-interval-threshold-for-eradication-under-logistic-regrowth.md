@@ -4,7 +4,7 @@ Between screening rounds, the expected prevalence $f(t)$ in a community follows 
 
 $$\frac{df}{dt} = \kappa f\left(1 - \frac{f}{K}\right), \qquad \kappa > 0,\ 0 < K \le 1,$$
 
-so that after the $n$-th round $f(S_n + \delta) = K / (1 + A_n e^{-\kappa\delta})$ with $A_n = K/f(S_n^+) - 1$. Each round, held every $\tau > 0$ time units, detects and removes the infected who participate (fraction $p \in (0,1]$) and test positive (sensitivity $s \in (0,1]$), so $f(S_n^+) = (1 - ps)\,f(S_n^-)$ with $ps < 1$.
+so that after the $n$-th round $f(S_n + \delta) = K / (1 + A_n e^{-\kappa\delta})$ with $A_n = K/f(S_n^+) - 1$. Each round, held every $\tau > 0$ time units, detects and removes the infected who participate (fraction $p \in (0,1]$) and test positive (sensitivity $s \in (0,1]$), so $f(S_n^+) = (1 - ps)\,f(S_n^-)$ with $ps < 1$. The initial prevalence satisfies $f(0) > 0$, as in the source.
 
 Then $A_{n+1} = \alpha A_n + \beta$ with
 

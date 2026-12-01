@@ -15,7 +15,7 @@ The problem is **Ulam–Hyers stable** if there is $C > 0$ such that for every $
 2. every $\zeta$-approximate solution $V$ satisfies $\|V - \mathcal T V\| \le a\zeta$;
 3. the model is Ulam–Hyers stable with constant $C = \dfrac{a}{1 - aL_Z}$, and hence generalized Ulam–Hyers stable.
 
-The same argument applies to the Atangana–Baleanu–Caputo derivative of order $k \in (0,1]$, whose integral operator is $\frac{1-k}{AB(k)} f(t) + \frac{k}{AB(k)\Gamma(k)}\int_0^t (t-s)^{k-1} f(s)\,ds$ with $AB(k) = 1 - k + k/\Gamma(k)$: replacing $a$ by $a_{AB} = \frac{1-k}{AB(k)} + \frac{\tau^{k}}{AB(k)\Gamma(k)}$, the condition $a_{AB} L_Z < 1$ gives uniqueness and Ulam–Hyers stability with $C = a_{AB}/(1 - a_{AB}L_Z)$.
+The same argument applies to the Atangana–Baleanu–Caputo derivative of order $k \in (0,1]$, whose integral operator is $\frac{1-k}{AB(k)} f(t) + \frac{k}{AB(k)\Gamma(k)}\int_0^t (t-s)^{k-1} f(s)\,ds$ with $AB(k) = 1 - k + k/\Gamma(k)$: replacing $a$ by $a_{AB} = \frac{1-k}{AB(k)} + \frac{\tau^{k}}{AB(k)\Gamma(k)}$, the condition $a_{AB} L_Z < 1$ gives a unique fixed point of the ABC integral operator and, relative to it, Ulam–Hyers stability with $C = a_{AB}/(1 - a_{AB}L_Z)$. For $k < 1$ this fixed point solves the initial value problem only if $Z(0, P_0) = 0$: the ABC derivative of an absolutely continuous function tends to $0$ as $t \to 0^+$, so otherwise the problem has no solution (for $Z \equiv 1$, $P_0 = 0$, $k = 1/2$, every $\zeta \ge 1$ admits the $\zeta$-approximate solution $V \equiv 0$, yet no exact solution exists). The cited source applies the integral operator without stating this compatibility condition.
 
 ## Expansion
 

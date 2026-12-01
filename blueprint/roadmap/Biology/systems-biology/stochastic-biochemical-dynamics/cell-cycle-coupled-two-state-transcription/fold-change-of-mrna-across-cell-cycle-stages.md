@@ -17,7 +17,7 @@ $$r^* = \frac{2(\delta + \kappa_1)(a + \kappa_1) + \kappa_2(a + \kappa_2)}{\kapp
 1. **Full range.** For every $C > 0$ there are admissible parameters with $r^* = C$: doubling the gene dosage does not constrain the fold change.
 2. **Dependence on $\kappa_1$.** As $\kappa_1$ increases from $0$ to $\infty$, $r^*$ increases from a value below $2$ to a unique maximum and then decreases to $2$; moreover $r^* > 2$ iff $\kappa_1 > \kappa_2 + \dfrac{\kappa_2(\kappa_2 + a)}{2\delta}$.
 3. **Dependence on $\kappa_2$.** As $\kappa_2$ increases from $0$ to $\infty$, $r^*$ decreases from a value above $2$ to a unique minimum and then increases to $1$; moreover $r^* < 1$ iff $\kappa_2 > a + 2\kappa_1 + \dfrac{\kappa_1(a + \kappa_1)}{\delta}$.
-4. If $\kappa_1 \le \kappa_2$, then $r^*$ is bounded above by a constant strictly less than $2$.
+4. If $\kappa_1 \le \kappa_2$, then $r^* < 2$; for fixed $\kappa_2$, $\delta$, $a$ the supremum of $r^*$ over $\kappa_1 \in (0, \kappa_2]$ is strictly less than $2$. No bound below $2$ is uniform in all parameters: for $\kappa_1 = \kappa_2 = \kappa$, $r^* = (2\delta + 3\kappa)/(\delta + 2\kappa) \to 2$ as $\delta \to \infty$.
 
 ## Expansion
 

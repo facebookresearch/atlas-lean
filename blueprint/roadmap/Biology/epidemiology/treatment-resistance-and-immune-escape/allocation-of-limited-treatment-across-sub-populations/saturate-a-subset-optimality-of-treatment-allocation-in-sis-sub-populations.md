@@ -10,7 +10,7 @@ Let $C_0^{(i)} = 1 - 1/\beta_i$ (untreated endemic level) and $C_T^{(i)} = 1 - (
 
 $$I_i^\infty = \tfrac12\Bigl(C_0^{(i)} + \sqrt{(C_0^{(i)})^2 - 4\eta_i\gamma_i/\beta_i}\Bigr).$$
 
-**Minimal saturating treatment.** If $\eta_i < (\beta_i - 1)/2$, or if $I_i(0) < C_T^{(i)}$, it is $\gamma_C^{(i)} = C_T^{(i)}$. Otherwise the system is bistable and $\gamma_C^{(i)} = \frac{\beta_i}{\eta_i} I_i(0)\bigl(C_0^{(i)} - I_i(0)\bigr)$ for $C_T^{(i)} < I_i(0) \le C_0^{(i)}/2$, and $\gamma_C^{(i)} = \beta_i (C_0^{(i)})^2/(4\eta_i)$ for $I_i(0) > C_0^{(i)}/2$. The saturating cost therefore depends on initial prevalence.
+**Minimal saturating treatment.** If $\eta_i < (\beta_i - 1)/2$, or if $I_i(0) \le C_T^{(i)}$, it is $\gamma_C^{(i)} = C_T^{(i)}$. Otherwise the system is bistable and $\gamma_C^{(i)} = \frac{\beta_i}{\eta_i} I_i(0)\bigl(C_0^{(i)} - I_i(0)\bigr)$ for $C_T^{(i)} < I_i(0) \le C_0^{(i)}/2$, and $\gamma_C^{(i)} = \beta_i (C_0^{(i)})^2/(4\eta_i)$ for $I_i(0) > C_0^{(i)}/2$. The saturating cost therefore depends on initial prevalence.
 
 **Theorem (structure of the optimum).** The objective has a unique interior critical point, $x_i^\star = a_i - b_i (\sum_j a_j - 1)/\sum_j b_j$ with $a_i = N_i (C_0^{(i)})^2 \beta_i k_i/(4\eta_i M)$ and $b_i = \eta_i N_i/(4M\beta_i k_i)$, and its Hessian has a negative eigenvalue, so it is not a minimum. Hence every optimal allocation saturates a subset $S$ of sub-populations, chosen so that the leftover $M_R = M - \sum_{i\in S} N_i k_i \gamma_C^{(i)}$ cannot saturate any other, and puts all of $M_R$ into a single remaining sub-population.
 
