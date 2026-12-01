@@ -21,6 +21,7 @@ public import MathlibExt.Combinatorics.Additive.SquareSetPrimePowerCount
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
+public import MathlibExt.Combinatorics.Additive.SquareWeightedDavenportOddPrimePower
 
 namespace MetaMathlibExt
 
@@ -342,17 +343,6 @@ public theorem_wanted three_unitSquare_cosets_cover (p r : ℕ) (hp : p.Prime)
       (unitSquareSet (p ^ r) * {y₂} ∪ {0} + (unitSquareSet (p ^ r) * {y₃} ∪ {0})) =
         Set.univ
 
-/-- **The square-weighted Davenport constant of an even power of an odd prime is at most five.**
-Let $p$ be an odd prime, let $r$ be a nonzero even natural number, let $S(p^r)$ be the set of
-nonzero squares in $\mathbb{Z}_{p^r}$, and let $A$ be the set of integers $a$ with $0 \le a < p^r$
-whose residue modulo $p^r$ lies in $S(p^r)$. Then the $A$-weighted Davenport constant
-$D_{S(p^r)}$ of $\mathbb{Z}_{p^r}$ is at most $5$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Theorem 28. -/
-public theorem_wanted weightedDavenport_squareSet_oddPrimePower_le_five (p r : ℕ)
-    (hp : p.Prime) (hpOdd : Odd p) (hr0 : r ≠ 0) (hrEven : Even r) :
-    weightedDavenport (zmodWeightReps (squareSet (p ^ r))) (ZMod (p ^ r)) ≤ 5
 
 /-- **The square-weighted Davenport constant of an odd square is five.** Let $n \ge 2$ be an odd
 perfect square, let $S(n)$ be the set of nonzero squares in $\mathbb{Z}_n$, and let $A$ be the set
