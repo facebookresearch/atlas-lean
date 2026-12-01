@@ -71,9 +71,9 @@ Eldon (2026, Remark 2.7) records the factor `(k_i - α)_{k_i}` in place of
 
 open Finset
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.PoissonDirichletCoalescent
+namespace Domains.Biology.PopulationGenetics.Coalescent.PoissonDirichletCoalescent
 
-open PartitionCoalescent
+open MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent
 
 variable {n : ℕ}
 
@@ -163,4 +163,4 @@ theorem transitionMatrix_nonneg {α : ℝ} (h0 : 0 ≤ α) (h1 : α ≤ 1) (π �
     linarith
   · exact le_rfl
 
-end MathlibExt.Biology.PopulationGenetics.Coalescent.PoissonDirichletCoalescent
+end Domains.Biology.PopulationGenetics.Coalescent.PoissonDirichletCoalescent

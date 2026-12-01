@@ -30,8 +30,9 @@ open scoped ENNReal
 
 namespace DomainsTest.Biology.PopulationGenetics.Coalescent.SupercriticalSampling
 
-open MathlibExt.Biology.PopulationGenetics.Coalescent
-open Cannings CanningsModel SupercriticalSampling
+open MathlibExt.Biology.PopulationGenetics.Coalescent.Cannings
+open MathlibExt.Biology.PopulationGenetics.Coalescent.Cannings.CanningsModel
+open Domains.Biology.PopulationGenetics.Coalescent.SupercriticalSampling
 
 /-- One potential offspring each: the identity parent map has weight `1 / 2`. -/
 example : sampleWeight ![1, 1] (id : Fin 2 → Fin 2) = 2⁻¹ := by
