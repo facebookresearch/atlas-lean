@@ -11,7 +11,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.l2Space
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-! # Tight-binding chain with a single impurity site -/
 
