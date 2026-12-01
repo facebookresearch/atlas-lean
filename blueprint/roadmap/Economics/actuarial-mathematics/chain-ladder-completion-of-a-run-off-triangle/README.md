@@ -8,3 +8,4 @@
 - [Factor Product](factor-product.md)
 - [Reserve](reserve.md)
 - [Nondecreasing](nondecreasing.md)
+- [Chain-ladder completion of a run-off triangle](chain-ladder-completion.md)
