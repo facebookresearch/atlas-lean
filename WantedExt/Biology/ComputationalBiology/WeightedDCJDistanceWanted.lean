@@ -30,25 +30,29 @@ balanced and `n_u` unbalanced ones, and `p` the largest number of parts of a par
 unbalanced cycles into parts of total imbalance `0` (`maxZeroSumParts`), the least number of
 merges turning the unbalanced cycles into balanced ones is `m = n_u - p` (`minMerges`).
 
-**Proposition 2, Theorems 7, 8, 11 and 12** (Fertin–Jean–Tannier 2017). For evenly weighted
-genomes on `N` genes:
+**Proposition 2, Theorems 7, 8, 11 and 12** (Fertin–Jean–Tannier 2017), as stated here. For
+evenly weighted genomes on `N` genes:
 
-1. if every cycle is balanced, `wDCJ(g₁, g₂) = N - n_b = N - c`, which is also the DCJ distance
-   of the unweighted genomes (Bergeron–Mixtacki–Stoye with no telomeres);
+1. if every cycle is balanced, the DCJ distance of the unweighted genomes, that is the `d` that
+   the DCJ distance formula (`DCJDistanceWanted.dcj_distance`) provides, is the wDCJ distance,
+   and it equals `N - n_b = N - c`; the statement takes the DCJ distance formula as a hypothesis;
 2. `wDCJ(g₁, g₂) = N - c + 2m`;
-3. deciding `wDCJ(g₁, g₂) ≤ K` is NP-complete, also with every number in unary (strongly);
+3. deciding `wDCJ(g₁, g₂) ≤ K` is NP-complete, also with the intergene sizes and the bound in
+   unary (strongly; the extremities stay in binary);
 4. the distance is `4/3`-approximable in polynomial time;
-5. the distance is fixed-parameter tractable in `n_u`, computable in time `O*(3^{n_u})`.
+5. the distance is fixed-parameter tractable in `n_u`, and computable in time polynomial in the
+   input length and `3^{n_u}`, that is `2^{O(n_u)} · poly` (the source's bound is `O*(3^{n_u})`).
 
 Complexity is stated with the repository's frameworks: decision problems over bitstrings with the
-canonical bitstring encoding and NP-completeness `Cslib.Complexity.NPComplete`, as in
-`WantedExt.Complexity.NPComplete.DCJMedianWanted`; polynomial time `IsPolyTime`; and
-fixed-parameter time `FPTTime`. Strong NP-completeness is NP-completeness of the problem with its
-intergene sizes and bound in unary. An `O*(3^{n_u})` bound counts operations of an algorithm on a
-random-access machine; simulating it on the multi-stack Turing machines behind `IsPolyTime`
-keeps it polynomial in the input length and `3^{n_u}`, but need not keep its base `3`. The fifth
-item is therefore stated as fixed-parameter tractability together with polynomial time on the
-input padded with `3^{n_u}` entries, the padding convention of `FPTTime` with `f k = 3^k`.
+canonical bitstring encoding, as in `WantedExt.Complexity.NPComplete.DCJMedianWanted`;
+NP-completeness `Cslib.Complexity.NPComplete` (membership in NP and NP-hardness, which
+`DCJMedianWanted` writes out); polynomial time `IsPolyTime`; and fixed-parameter time `FPTTime`.
+Strong NP-completeness is NP-completeness of the problem with its intergene sizes and bound in
+unary. An `O*(3^{n_u})` bound counts operations of an algorithm on a random-access machine;
+simulating it on the multi-stack Turing machines behind `IsPolyTime` keeps it polynomial in the
+input length and `3^{n_u}`, but need not keep its base `3`. The fifth item is therefore stated as
+polynomial time on the input padded with `3^{n_u}` entries, the padding convention of `FPTTime`
+with `f k = 3^k`, together with fixed-parameter tractability (`FPTTime`), which it implies.
 
 Lemma 1, Propositions 3 to 6 (on optimal scenarios), the hardness and approximability of
 MAX-ZERO-SUM-TRIPLETS (Propositions 9 and 10), the integer linear programme and the
@@ -69,6 +73,7 @@ public import Mathlib.Order.Partition.Finpartition
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
+import all WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
 public import WantedExt.Complexity.KeyTheorems.ParameterizedWanted
 public import WantedExt.Complexity.NPComplete.DCJMedianWanted
 
@@ -76,8 +81,9 @@ public import WantedExt.Complexity.NPComplete.DCJMedianWanted
 
 namespace WantedExt.Biology.ComputationalBiology.WeightedDCJDistanceWanted
 
-open MetaMathlibExt.Complexity.NPComplete.DCJMedian (IsGenome IsDCJ DCJWithin)
-open WantedExt.Biology.ComputationalBiology.DCJDistanceWanted (IsCycleComponent numCycles)
+open MetaMathlibExt.Complexity.NPComplete.DCJMedian (IsGenome IsDCJ)
+open WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
+  (IsCycleComponent numCycles dcj_distance)
 open MetaMathlibExt.BitstringEncoding (bitEncode bitDecode)
 open MetaMathlibExt.ComplexityTheory (DecisionProblem IsPolyTime)
 open MetaMathlibExt.Complexity.KeyTheorems.Parameterized (FPTTime)
@@ -164,12 +170,14 @@ theorem maxZeroSumParts_le_card (g h : WeightedGraph N) :
   unfold maxZeroSumParts
   exact Finset.sup_le fun P _ => P.card_parts_le_card
 
-/-- The least number `m` of cycle merges that turn the unbalanced cycles of `g` and `h` into
-balanced cycles: `m = n_u - p`, where `n_u` is the number of unbalanced cycles and
-`p = maxZeroSumParts g h` (`p ≤ n_u` by `maxZeroSumParts_le_card`). A merge joins two cycles into
-one whose imbalance is the sum of theirs, so merges among the unbalanced cycles that leave only
-balanced cycles merge the parts of a partition into zero-sum parts, a part of `k` cycles taking
-`k - 1` merges and all of them `n_u` minus the number of parts. -/
+/-- The least number `m` of cycle merges that turn the unbalanced cycles of evenly weighted
+genomes `g` and `h` into balanced cycles: `m = n_u - p`, where `n_u` is the number of unbalanced
+cycles and `p = maxZeroSumParts g h` (`p ≤ n_u` by `maxZeroSumParts_le_card`). A merge joins two
+cycles into one whose imbalance is the sum of theirs, so merges among the unbalanced cycles that
+leave only balanced cycles merge the parts of a partition into zero-sum parts, a part of `k`
+cycles taking `k - 1` merges and all of them `n_u` minus the number of parts. For weighted
+genomes whose total sizes differ, no such merges exist: there is no zero-sum partition, `p = 0`
+and the value is `n_u`. -/
 noncomputable def minMerges (g h : WeightedGraph N) : ℕ :=
   (unbalancedCycles g h).card - maxZeroSumParts g h
 
@@ -273,11 +281,15 @@ noncomputable def wdcjUnaryDec : DecisionProblem := fun s =>
 unbalanced ones (`unbalancedCycles`), and `m` for `minMerges g h = n_u - p`, where `p` is the
 largest number of parts of a partition of the unbalanced cycles into parts of total imbalance `0`
 (`maxZeroSumParts`). A natural number `d` is the wDCJ distance when at most `d` wDCJs transform
-`g` into `h` and no fewer do (`IsWDCJDistance`). Then:
+`g` into `h` and no fewer do (`IsWDCJDistance`).
 
-1. if every cycle of `G ⊔ H` has imbalance `0`, there is `d` with `d = N - n_b` and `d = N - c`
-   that is the wDCJ distance and also the DCJ distance between `G` and `H`: at most `d` DCJs
-   transform `G` into `H` (`DCJWithin`), and `d ≤ k` whenever at most `k` DCJs do;
+The statement takes the DCJ distance formula (`DCJDistanceWanted.dcj_distance`) as a hypothesis.
+For genomes `A` and `B` on the same genes it provides a `d` with `2d = 2N - 2C - I` (`C` cycles
+and `I` odd paths in the adjacency graph) such that at most `d` DCJs transform `A` into `B` and
+no fewer do: the DCJ distance. Write `d_DCJ(G, H)` for the `d` it provides for `G` and `H`. Then:
+
+1. if every cycle of `G ⊔ H` has imbalance `0`, then `d_DCJ(G, H)` is the wDCJ distance, and
+   `d_DCJ(G, H) = N - c` and `d_DCJ(G, H) = N - n_b`;
 2. there is `d` with `d = N - c + 2m` that is the wDCJ distance.
 
 For the computational problem, inputs are pairs of weighted adjacency lists (`WDCJInput`), whose
@@ -298,19 +310,22 @@ lists describe weighted genomes and that these are evenly weighted. Then:
    `x` and to the number `n_u` of unbalanced cycles of its weighted genomes is their wDCJ
    distance; and there is a polynomial-time computable `A` such that, for every well-formed input
    `x`, `A` applied to the encoding of `x` and to the list of `3^{n_u}` entries `true` is their
-   wDCJ distance, so the distance is computed in time polynomial in the input length and in
-   `3^{n_u}`. This is how the source's random-access-machine bound `O*(3^{n_u})` carries over to
-   the Turing machines behind `IsPolyTime`.
+   wDCJ distance. The first part follows from the second, with `f k = 3^k`. The distance is thus
+   computed in time polynomial in the input length and in `3^{n_u}`, that is in time
+   `2^{O(n_u)} · poly(|x|)`: the base `3` of the source's bound `O*(3^{n_u})`, which counts the
+   operations of a random-access machine, is not kept.
 
 Source: G. Fertin, G. Jean and E. Tannier, "Algorithms for computing the double cut and join
 distance on both gene order and intergenic sizes", Algorithms Mol. Biol. 12 (2017), 16,
-doi:10.1186/s13015-017-0107-y, Proposition 2 and Theorems 7, 8, 11 and 12. -/
+doi:10.1186/s13015-017-0107-y, Statement of the problem (`DCJ(g₁, g₂) = n - c`), Proposition 2,
+Theorems 7, 8, 11 and 12, and the discussion before Theorem 12 (`m = n_u - p`). -/
 theorem_wanted wdcj_distance :
-    (∀ {N : ℕ} (g h : WeightedGraph N), IsWeightedGenome g → IsWeightedGenome h →
+    (∀ {N : ℕ} (g h : WeightedGraph N) (hg : IsWeightedGenome g) (hh : IsWeightedGenome h),
         ∑ e, g.2 e = ∑ e, h.2 e →
       ((∀ K, IsCycleComponent g.1 h.1 K → imbalance g h K = 0) →
-          ∃ d : ℕ, (d : ℤ) = N - (balancedCycles g h).card ∧ (d : ℤ) = N - numCycles g.1 h.1 ∧
-            IsWDCJDistance g h d ∧ DCJWithin g.1 h.1 d ∧ ∀ k, DCJWithin g.1 h.1 k → d ≤ k) ∧
+          IsWDCJDistance g h (❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose ∧
+            ((❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose : ℤ) = N - numCycles g.1 h.1 ∧
+            ((❰dcj_distance❱ g.1 h.1 hg.1 hh.1).choose : ℤ) = N - (balancedCycles g h).card) ∧
         ∃ d : ℕ, (d : ℤ) = N - numCycles g.1 h.1 + 2 * minMerges g h ∧ IsWDCJDistance g h d) ∧
     (Cslib.Complexity.NPComplete wdcjDec ∧ Cslib.Complexity.NPComplete wdcjUnaryDec) ∧
     (∃ A : WDCJInput → ℕ, IsPolyTime A ∧ ∀ x, WellFormed x →
