@@ -60,7 +60,8 @@ theorem isDatum_map {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
     rw [← IsLocalRing.ResidueField.map_residue, ← IsLocalRing.ResidueField.map_residue, hyz,
       map_mul, Function.comp_apply]
 
--- The field `k_f` over a larger `O'` with `𝔪' ∩ O = 𝔪` is the image of the one over `O`.
+-- For a character `ε` with values in `O`, the field `k_f` over a larger `O'` with `𝔪' ∩ O = 𝔪` is
+-- the image of the one over `O`.
 theorem kf_map {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
     (hm : (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) =
       IsLocalRing.maximalIdeal O) {ε : DirichletCharacter ℂ N} (hε : ∀ d, ε d ∈ O)
@@ -86,8 +87,8 @@ theorem kf_map {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
       congr 1
       exact Subtype.ext hy.symm
 
--- Attachedness over `O` is attachedness over a larger `O'` with `𝔪' ∩ O = 𝔪`, through the
--- embedding of residue fields.
+-- For a character `ε` with values in `O`, attachedness over `O` is attachedness over a larger `O'`
+-- with `𝔪' ∩ O = 𝔪`, through the embedding of residue fields.
 theorem isAttached_map_iff {O' : Subring ℂ} [IsLocalRing O'] (hO : O ≤ O')
     (hm : (IsLocalRing.maximalIdeal O').comap (Subring.inclusion hO) =
       IsLocalRing.maximalIdeal O) {k : ℕ} {ε : DirichletCharacter ℂ N} (hε : ∀ d, ε d ∈ O)
