@@ -7,4 +7,6 @@
 - [Forced Easy](forced-easy.md)
 - [Feasible MINIMUM COMPLETE RESEARCH PROGRAM instances](minimum-complete-research-program-feasib.md)
 - [The decision problem MINIMUM COMPLETE RESEARCH PROGRAM](minimum-complete-research-program-dec.md)
+- [MINIMUM COMPLETE RESEARCH PROGRAM belongs to NP](minimum-complete-research-program-mem-np.md)
+- [VERTEX COVER reduces to MINIMUM COMPLETE RESEARCH PROGRAM](vertex-cover-dec-poly-many-one-red-minim.md)
 - [MINIMUM COMPLETE RESEARCH PROGRAM is NP-complete](minimum-complete-research-program-np-com.md)
