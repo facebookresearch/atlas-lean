@@ -93,20 +93,20 @@ def quiver (A : DataStructure Label d) (Γ : Set (Fin d × Fin d)) : Quiver (A.N
   ⟨fun x y ↦ PLift (A.Edge Γ x y)⟩
 
 /-- The radius ball consists of vertices reached by at most `r` arrows from an anchor field. -/
-def Ball (A : DataStructure Label d) (Γ : Set (Fin d × Fin d)) (r : ℕ) (a : A.Node) :
+def ball (A : DataStructure Label d) (Γ : Set (Fin d × Fin d)) (r : ℕ) (a : A.Node) :
     Set (A.Node × Fin d) :=
   letI := A.quiver Γ
   {x | ∃ i : Fin d, ∃ p : Quiver.Path (a, i) x, p.length ≤ r}
 
 /-- Each anchor field is in its own radius ball by the empty path. -/
 theorem mem_ball_self (A : DataStructure Label d) (Γ : Set (Fin d × Fin d))
-    (r : ℕ) (a : A.Node) (i : Fin d) : (a, i) ∈ A.Ball Γ r a := by
+    (r : ℕ) (a : A.Node) (i : Fin d) : (a, i) ∈ A.ball Γ r a := by
   let _ := A.quiver Γ
   exact ⟨i, Quiver.Path.nil, Nat.zero_le _⟩
 
 /-- At radius one, a field is over the anchor or is the target of one allowed edge. -/
 theorem mem_ball_one_iff (A : DataStructure Label d) (Γ : Set (Fin d × Fin d))
-    (a : A.Node) (x : A.Node × Fin d) : x ∈ A.Ball Γ 1 a ↔
+    (a : A.Node) (x : A.Node × Fin d) : x ∈ A.ball Γ 1 a ↔
       x.1 = a ∨ ∃ i : Fin d, A.Edge Γ (a, i) x := by
   let _ := A.quiver Γ
   constructor
@@ -127,7 +127,7 @@ theorem mem_ball_one_iff (A : DataStructure Label d) (Γ : Set (Fin d × Fin d))
 
 /-- The carrier of the view contains precisely the nodes with some field in the ball. -/
 def View (A : DataStructure Label d) (Γ : Set (Fin d × Fin d)) (r : ℕ) (a : A.Node) :=
-  {b : A.Node // ∃ i : Fin d, (b, i) ∈ A.Ball Γ r a}
+  {b : A.Node // ∃ i : Fin d, (b, i) ∈ A.ball Γ r a}
 
 /-- An anchor belongs to its view when there is at least one field per node. -/
 def anchor (A : DataStructure Label (d + 1)) (Γ : Set (Fin (d + 1) × Fin (d + 1)))
@@ -160,7 +160,7 @@ noncomputable def freshValues (A : DataStructure Label d) : A.FreshValues := by
 noncomputable def viewData (A : DataStructure Label d) (Γ : Set (Fin d × Fin d))
     (r : ℕ) (a : A.Node) (F : A.FreshValues) (b : A.View Γ r a) (i : Fin d) : ℕ := by
   classical
-  exact if (b.val, i) ∈ A.Ball Γ r a then A.data b.val i else F.assign (b.val, i)
+  exact if (b.val, i) ∈ A.ball Γ r a then A.data b.val i else F.assign (b.val, i)
 
 /-- The first-order model of the view restricts the labels and uses its updated fields. -/
 @[instance_reducible]
@@ -170,9 +170,10 @@ noncomputable def viewStructure (A : DataStructure Label d) (Γ : Set (Fin d × 
 
 end DataStructure
 
-/-- A sentence of ordinary first-order logic with data is satisfiable in some data structure. -/
+/-- An ordinary first-order data sentence is satisfiable if it holds in a data structure
+with a finite carrier in `Type`. -/
 def DataSat (Γ : Set (Fin d × Fin d)) (φ : (language Label Γ).Sentence) : Prop :=
-  ∃ A : DataStructure.{u, v} Label d, letI := A.toStructure Γ; φ.Realize A.Node
+  ∃ A : DataStructure.{u, 0} Label d, letI := A.toStructure Γ; φ.Realize A.Node
 
 /-- Local formulas over a positive-width data language, indexed by the number of scoped variables.
 A formula under a local modality has at most one free variable, interpreted as the anchor. -/
@@ -217,9 +218,10 @@ def Realize (A : DataStructure Label (d + 1)) (r : ℕ) :
   | _, .neg φ, s => ¬ φ.Realize A r s
   | _, .ex φ, s => ∃ x, φ.Realize A r (Fin.snoc s x)
 
-/-- A local sentence is satisfiable at radius `r` if it holds in some data structure. -/
+/-- A local sentence is satisfiable at radius `r` if it holds in a data structure
+with a finite carrier in `Type`. -/
 def Satisfiable (r : ℕ) (φ : LocalFormula Label Γ 0) : Prop :=
-  ∃ A : DataStructure.{u, v} Label (d + 1), φ.Realize A r Fin.elim0
+  ∃ A : DataStructure.{u, 0} Label (d + 1), φ.Realize A r Fin.elim0
 
 end LocalFormula
 
