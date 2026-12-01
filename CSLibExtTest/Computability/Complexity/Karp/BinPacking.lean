@@ -30,6 +30,13 @@ example (L : DecisionProblem) (h : L ∈ NP) :
     Cslib.CookLevin.PolyManyOneRed L binPackingDec :=
   binPacking_npComplete.2 L h
 
+example : binPackingDec ∈ Cslib.Complexity.NP :=
+  binPacking_mem_NP
+
+example : Cslib.Complexity.PolyManyOneRed
+    MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec binPackingDec :=
+  partitionDec_polyManyOneRed_binPacking
+
 example : binPackingDec (bitEncode (α := BinPackingInstance) ([2, 2], 2, 3)) = true := by
   classical
   rw [binPackingDec, bitDecode_bitEncode, decide_eq_true_eq]
