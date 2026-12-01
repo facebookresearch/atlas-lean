@@ -50,8 +50,8 @@ def tauInclusion : ℂ → ProjectiveLine := fun z => ↑z
 
 /-- The affine coordinate `ζ = 1/τ`, sending `0` to `∞` and each nonzero `z` to `↑(z⁻¹)`; it is
 `OnePoint.invCoe`. -/
-def zetaInclusion : ℂ → ProjectiveLine :=
-  OnePoint.invCoe
+def zetaInclusion (z : ℂ) : ProjectiveLine :=
+  OnePoint.invCoe z
 
 /-- A complex structure on the projective line, the one-point compactification of $ℂ$, in which
 both affine coordinates are holomorphic: charts modelled on $ℂ^1$ forming a complex manifold, for
