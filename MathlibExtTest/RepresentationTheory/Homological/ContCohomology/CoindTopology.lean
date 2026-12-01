@@ -52,7 +52,7 @@ example (X : TopRep k G) :
     ∃ s' : C(resolutionX X 2, resolutionX X 2), ∀ x, resolutionMap (.id G) (𝟙 X) 2 (s' x) = x :=
   exists_section_resolutionMap (𝟙 X) (ContinuousMap.id X) (fun _ ↦ rfl) 2
 
--- Exactness of `0 ⟶ X ⟶ X` at the middle term passes to level `2`.
+-- Exactness of `X —id→ X —0→ X` at the middle term passes to level `2`.
 example (X : TopRep k G) (y : resolutionX X 2) :
     resolutionMap (.id G) (0 : X ⟶ X) 2 y = 0 ↔ y ∈ Set.range (resolutionMap (.id G) (𝟙 X) 2) :=
   resolutionMap_eq_zero_iff (𝟙 X) 0 IsEmbedding.id (fun y ↦ ⟨fun _ ↦ ⟨y, rfl⟩, fun _ ↦ rfl⟩) 2 y
