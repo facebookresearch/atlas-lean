@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.BinomidPartialSum
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import MathlibExt.NumberTheory.BinomidIndexAdd
 
 /-!
 # Periodic extensions of monotone binomid indices
@@ -25,9 +26,9 @@ when repeated, so the same comparison applies to its periodic extension.
   Binomid Index*, INTEGERS 24 (2024), Article A53, pp. 1–13, Lemma 1 (p. 5),
   Proposition 3 (p. 6), and Proposition 5 (p. 11).
   https://math.colgate.edu/~integers/y53/y53.pdf
-* The proof of Proposition 5 uses the first-disagreement comparison extracted from the existing
-  proof of `isLexMinimalExtensionOf_periodic_of_monotoneOn` in this module, rather than the
-  paper's proof via the Average Condition.
+* The proof of Proposition 5 uses the partial-sum criterion
+  `isLexMinimalExtensionOf_of_sum_period` from `MathlibExt.NumberTheory.BinomidIndexAdd`,
+  rather than the paper's proof via the Average Condition.
 -/
 
 namespace MetaMathlibExt
@@ -42,35 +43,9 @@ private theorem sum_range_add_period {f : ℕ → ℕ} {m : ℕ} (hper : ∀ i, 
 
 private theorem isLexMinimalExtensionOf_of_periodic {f : ℕ → ℕ} (hf : IsBinomidIndex f)
     {m : ℕ} (hm : 0 < m) (hper : ∀ i, f (i + m) = f i) : IsLexMinimalExtensionOf f m := by
-  let s (n : ℕ) := ∑ i ∈ Finset.range n, f i
-  have hperiod (j : ℕ) : s (m + j) = s m + s j := sum_range_add_period hper j
-  refine ⟨hf, fun γ hγ hagree => ?_⟩
-  classical
-  by_cases h : ∃ i, f i ≠ γ i
-  · let j := Nat.find h
-    have hne : f j ≠ γ j := Nat.find_spec h
-    have hj : m ≤ j := by
-      by_contra hlt
-      exact hne (hagree j (by omega)).symm
-    have heq (i : ℕ) (hi : i < j) : f i = γ i := not_not.mp (Nat.find_min h hi)
-    let t (n : ℕ) := ∑ i ∈ Finset.range n, γ i
-    have hprefix (n : ℕ) (hn : n ≤ j) : s n = t n :=
-      Finset.sum_congr rfl fun i hi => heq i ((Finset.mem_range.mp hi).trans_le hn)
-    have hsplit : t (j + 1 - m) + t m ≤ t (j + 1) :=
-      (isBinomidIndex_iff_partialSum γ).1.mp hγ m (j + 1) hm (by omega)
-    have hsum := hperiod (j + 1 - m)
-    rw [show m + (j + 1 - m) = j + 1 by omega] at hsum
-    have hsuc : s (j + 1) = s j + f j := Finset.sum_range_succ ..
-    have htsuc : t (j + 1) = t j + γ j := Finset.sum_range_succ ..
-    have hbound : s (j + 1) ≤ t (j + 1) := by
-      rw [hsum, hprefix m hj, hprefix (j + 1 - m) (by omega)]
-      simpa only [add_comm (t m)] using hsplit
-    rw [hsuc, htsuc, ← hprefix j le_rfl] at hbound
-    have hjle : f j ≤ γ j := Nat.le_of_add_le_add_left hbound
-    exact Or.inr ⟨j, heq, lt_of_le_of_ne hjle hne⟩
-  · left
-    funext i
-    exact not_not.mp (fun hi => h ⟨i, hi⟩)
+  simpa only [Nat.zero_add] using
+    isLexMinimalExtensionOf_of_sum_period (N := 0) hf hm (fun n _ => by
+      simpa only [Nat.add_comm] using sum_range_add_period hper n)
 
 /-- **Periodic binomid indices are lex-minimal extensions.** If an infinite binomid index
 $e = (e_1, e_2, \dots)$ is periodic, that is, there is $p \ge 1$ with $e_{i+p} = e_i$ for all
