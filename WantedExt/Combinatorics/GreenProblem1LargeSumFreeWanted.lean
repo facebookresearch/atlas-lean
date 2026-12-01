@@ -52,4 +52,11 @@ trigonometric series, arXiv:2502.08624v1, https://arxiv.org/abs/2502.08624v1. Mo
 -/
 public theorem_wanted conjecture_holds : conjecture
 
+-- Keep this alias after the statements: inside this namespace it would take precedence over the
+-- `open` above.
+/-- Deprecated alias of `MetaMathlibExt.IsSumFree`, where the definition moved: the same predicate
+by definition. -/
+@[deprecated MetaMathlibExt.IsSumFree (since := "2026-12-01")]
+alias IsSumFree := MetaMathlibExt.IsSumFree
+
 end MathlibExt.Combinatorics.GreenProblem1LargeSumFreeWanted
