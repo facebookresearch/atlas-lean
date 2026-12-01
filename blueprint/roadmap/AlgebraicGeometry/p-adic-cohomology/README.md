@@ -4,4 +4,4 @@ Cohomology of schemes and p-adic formal schemes in characteristic p and mixed ch
 
 - [Transition maps of finite tensor products of Breuil–Kisin lines](finite-tensor-transition.md)
 - [Crystalline Dieudonné modules of p-divisible groups](crystalline-dieudonn-modules-of-p-divisible-grou/README.md)
-- [Galois operators on the pro-étale cohomology of the geometric fibre form an action](etale-galois-mul.md)
+- [Composition law for Galois operators on the pro-étale cohomology of the geometric fibre](etale-galois-mul.md)
