@@ -8,8 +8,8 @@
 
 ## Depends on
 
-- [Weak reversibility is equivalent to strongly connected linkage classes](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-weakly-reversible-iff-reachable.md)
-- [Deficiency-zero theorem, weakly reversible case](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
+- [Weak reversibility is equivalent to strongly connected linkage classes](../../complex-balancing-and-the-deficiency-zero-theore/is-weakly-reversible-iff-reachable.md)
+- [Deficiency-zero theorem, weakly reversible case](../../complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium.md)
 
 ## Proof sketch
 

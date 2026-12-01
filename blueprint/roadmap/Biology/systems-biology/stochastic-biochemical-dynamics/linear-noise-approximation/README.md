@@ -4,3 +4,7 @@ The linear noise approximation describes a density-dependent reaction network of
 
 - [Linear noise approximation of density-dependent reaction networks](linear-noise-approximation-of-density-dependent-reaction-networks.md)
 - [Phase-corrected linear noise approximation](phase-corrected-linear-noise-approximation.md)
+- [Averaging principle for hybrid gene-regulation models](averaging-principle-for-hybrid-gene-regulation-models/README.md)
+- [Stationary densities of noisy operon expression](stationary-densities-of-noisy-operon-expression/README.md)
+- [Power spectral density of linear noise models](power-spectral-density-of-linear-noise-models/README.md)
+- [Jump-diffusion approximation of reaction networks](jump-diffusion-approximation-of-reaction-networks/README.md)

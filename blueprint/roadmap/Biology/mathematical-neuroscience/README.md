@@ -52,6 +52,3 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Predicted information gain in embodied exploration](part-02/predicted-information-gain-in-embodied-exploration/README.md)
 - [Transducer-noise models of the psychometric function](part-02/transducer-noise-models-of-the-psychometric-function/README.md)
 - [Fokker–Planck population density of integrate-and-fire neurons](fokker-planck-population-density-of-integrate-and-fire-neurons/README.md)
-- [Single-neuron dynamics and excitability](single-neuron-dynamics-and-excitability/README.md)
-- [Spiking network dynamics](spiking-network-dynamics/README.md)
-- [Learning, connectivity and behaviour](learning-connectivity-and-behaviour/README.md)
