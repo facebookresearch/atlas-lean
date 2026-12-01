@@ -35,13 +35,13 @@ example : ¬MulAction.Supports Symmetry (∅ : Set ℕ) (0 : ℕ) := by
   exact (by decide : (1 : ℕ) ≠ 0) h
 
 -- A relation's support acts on the two inputs simultaneously.
-example : SupportsRelation (G := Symmetry) (∅ : Finset ℕ) (fun x y : ℕ => x = y) := by
+example : SupportsRelation Symmetry (∅ : Finset ℕ) (fun x y : ℕ => x = y) := by
   apply supportsRelation_iff.mpr
   intro g x y
   exact g.val.injective.eq_iff
 
 -- An infinite equality-atom set has one orbit with the empty support.
-example : OrbitFinite (G := Symmetry) (A := ℕ) (Set.univ : Set ℕ) := by
+example : OrbitFinite Symmetry ℕ (Set.univ : Set ℕ) := by
   refine ⟨∅, set_support_iff.mpr (fun _ _ => Iff.rfl),
     {0}, Set.finite_singleton 0, Set.subset_univ _, ?_⟩
   intro x _
@@ -49,7 +49,7 @@ example : OrbitFinite (G := Symmetry) (A := ℕ) (Set.univ : Set ℕ) := by
     MulAction.mem_orbit_iff.mpr ⟨emptyStabilizer (Equiv.swap 0 x), Equiv.swap_apply_left _ _⟩⟩
 
 -- The even-number set has no finite support: swap opposite parities outside the support.
-example : ¬OrbitFinite (G := Symmetry) (A := ℕ) {x : ℕ | x % 2 = 0} := by
+example : ¬OrbitFinite Symmetry ℕ {x : ℕ | x % 2 = 0} := by
   intro h
   obtain ⟨s, hs, _, _, _, _⟩ := h
   let e := 2 * (s.sup id + 1)

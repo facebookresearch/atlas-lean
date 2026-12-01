@@ -30,68 +30,66 @@ namespace Cslib.Modal.Atomic
 open Cslib.Nominal
 open scoped Pointwise
 
-/-- An atomic Kripke model over an atom type `A` and a symmetry group `G` acting on `A`.
-The state set, transition relation and labelling relation share a finite support; each state and
-basic proposition also has finite support. The source's equality and ordered atoms are instances. -/
+/-- An atomic Kripke model over atoms `A` and a symmetry group `G` acting on them.
+The state set, transition relation and valuation share a finite support, and each state and
+proposition has finite support. The ambient Kripke carrier is nonempty; the actual state set
+may be empty. Equality atoms use permutations of a countably infinite set, and ordered atoms
+use order automorphisms of the rationals (Klin and Łełyk, Definition 4.4). -/
 structure AtomicKripkeModel (G A X P : Type*) [Group G] [MulAction G A]
-    [MulAction G X] [MulAction G P] where
-  /-- The actual states, a possibly non-equivariant subset of the ambient carrier. -/
+    [MulAction G X] [MulAction G P] extends Cslib.Modal.KripkeModel X P where
+  /-- The actual states, a possibly empty and non-equivariant subset of the ambient carrier. -/
   states : Set X
-  /-- A transition between states. -/
-  rel : X → X → Prop
-  /-- The basic propositions true at each state. -/
-  label : X → P → Prop
   /-- Every transition stays in the state set. -/
   rel_states : ∀ {x y}, rel x y → x ∈ states ∧ y ∈ states
-  /-- Labels are assigned only at states. -/
-  label_state : ∀ {x p}, label x p → x ∈ states
+  /-- Propositions are true only at states. -/
+  valuation_state : ∀ {x p}, valuation x p → x ∈ states
   /-- Each individual state has finite support. -/
   state_finite_support : ∀ x ∈ states, ∃ S : Finset A, MulAction.Supports G (S : Set A) x
   /-- Each proposition in the equivariant vocabulary has finite support. -/
   proposition_finite_support : ∀ p : P, ∃ S : Finset A, MulAction.Supports G (S : Set A) p
   /-- One common finite support for the state set and the two relations. -/
   supported : ∃ S : Finset A, MulAction.Supports G (S : Set A) states ∧
-    SupportsRelation (G := G) S rel ∧ SupportsRelation (G := G) S label
+    SupportsRelation G S rel ∧ SupportsRelation G S valuation
 
 namespace AtomicKripkeModel
 
 variable {G A X P : Type*} [Group G] [MulAction G A] [MulAction G X] [MulAction G P]
 
 /-- An atomic Kripke model is orbit-finite when its set of states is orbit-finite. -/
-def IsOrbitFinite (M : AtomicKripkeModel G A X P) : Prop := OrbitFinite (G := G) (A := A) M.states
+@[expose] def IsOrbitFinite (M : AtomicKripkeModel G A X P) : Prop := OrbitFinite G A M.states
 
 /-- A model is deterministic if each state has exactly one successor in the state set. -/
 @[expose] def IsDeterministic (M : AtomicKripkeModel G A X P) : Prop :=
   ∀ x ∈ M.states, ∃! y, y ∈ M.states ∧ M.rel x y
 
-/-- The Kripke model on the states of `M`, assumed nonempty, with its transitions and labelling. -/
-def toKripkeModel (M : AtomicKripkeModel G A X P) (h : M.states.Nonempty) :
+/-- Restrict the ambient Kripke model to its actual states when that set is nonempty. -/
+def restrict (M : AtomicKripkeModel G A X P) (h : M.states.Nonempty) :
     KripkeModel M.states P where
   nonempty_world := by
     obtain ⟨x, hx⟩ := h
     exact ⟨⟨x, hx⟩⟩
   rel x y := M.rel x.val y.val
-  valuation x p := M.label x.val p
+  valuation x p := M.valuation x.val p
 
-/-- The forgetful Kripke model has exactly the same edges on its restricted state carrier. -/
-theorem toKripkeModel_rel (M : AtomicKripkeModel G A X P) (h : M.states.Nonempty)
-    (x y : M.states) : (M.toKripkeModel h).rel x y ↔ M.rel x.val y.val := by
-  simp only [toKripkeModel]
+/-- The restricted model has exactly the original edges on actual states. -/
+theorem restrict_rel (M : AtomicKripkeModel G A X P) (h : M.states.Nonempty)
+    (x y : M.states) : (M.restrict h).rel x y ↔ M.rel x.val y.val := by
+  simp only [restrict]
 
-/-- Truth of an ordinary Kripke atom in the forgetful model is the original label. -/
-theorem toKripkeModel_atom (M : AtomicKripkeModel G A X P) (h : M.states.Nonempty)
-    (x : M.states) (p : P) : (M.toKripkeModel h).Satisfies x (.atom p) ↔ M.label x.val p := by
+/-- Truth of a Kripke atom in the restricted model is the original valuation. -/
+theorem restrict_atom (M : AtomicKripkeModel G A X P) (h : M.states.Nonempty)
+    (x : M.states) (p : P) : (M.restrict h).Satisfies x (.atom p) ↔ M.valuation x.val p := by
   rw [KripkeModel.satisfies_atom]
-  simp only [toKripkeModel]
+  simp only [restrict]
 
+variable (A) in
 /-- An ordinary Kripke model is an atomic one when the state and proposition actions are trivial. -/
 def ofClassical (M : KripkeModel X P) (hx : ∀ (g : G) (x : X), g • x = x)
     (hp : ∀ (g : G) (p : P), g • p = p) : AtomicKripkeModel G A X P where
+  toKripkeModel := M
   states := Set.univ
-  rel := M.rel
-  label := M.valuation
   rel_states := fun _ => ⟨Set.mem_univ _, Set.mem_univ _⟩
-  label_state := fun _ => Set.mem_univ _
+  valuation_state := fun _ => Set.mem_univ _
   state_finite_support := fun x _ => ⟨∅, fun g _ => hx g x⟩
   proposition_finite_support := fun p => ⟨∅, fun g _ => hp g p⟩
   supported := by
@@ -104,24 +102,27 @@ def ofClassical (M : KripkeModel X P) (hx : ∀ (g : G) (x : X), g • x = x)
       change M.valuation ((g : G) • x) ((g : G) • p) ↔ M.valuation x p
       rw [hx g x, hp g p]
 
-/-- The classical lift preserves every edge, including the direction of the transition. -/
-theorem ofClassical_rel (M : KripkeModel X P) (hx : ∀ (g : G) (x : X), g • x = x)
-    (hp : ∀ (g : G) (p : P), g • p = p) (x y : X) :
-    (ofClassical (A := A) M hx hp).rel x y ↔ M.rel x y := by
+variable (A) in
+/-- The classical lift has every ambient world as an actual state. -/
+@[simp] theorem ofClassical_states (M : KripkeModel X P) (hx : ∀ (g : G) (x : X), g • x = x)
+    (hp : ∀ (g : G) (p : P), g • p = p) : (ofClassical A M hx hp).states = Set.univ := by
   simp only [ofClassical]
 
-/-- The classical lift preserves each proposition true at each world. -/
-theorem ofClassical_label (M : KripkeModel X P) (hx : ∀ (g : G) (x : X), g • x = x)
-    (hp : ∀ (g : G) (p : P), g • p = p) (x : X) (p : P) :
-    (ofClassical (A := A) M hx hp).label x p ↔ M.valuation x p := by
+variable (A) in
+/-- Forgetting the nominal data of the classical lift recovers the original Kripke model. -/
+@[simp] theorem ofClassical_toKripkeModel (M : KripkeModel X P)
+    (hx : ∀ (g : G) (x : X), g • x = x) (hp : ∀ (g : G) (p : P), g • p = p) :
+    (ofClassical A M hx hp).toKripkeModel = M := by
   simp only [ofClassical]
 
+variable (A) in
 /-- A classical model lifted with trivial actions is orbit-finite exactly when its world type
 is finite. -/
 theorem ofClassical_orbitFinite_iff (M : KripkeModel X P) (hx : ∀ (g : G) (x : X), g • x = x)
     (hp : ∀ (g : G) (p : P), g • p = p) :
-    (ofClassical (A := A) M hx hp).IsOrbitFinite ↔ Finite X := by
-  simp only [IsOrbitFinite, ofClassical, orbitFinite_iff_finite_of_trivial hx, Set.finite_univ_iff]
+    (ofClassical A M hx hp).IsOrbitFinite ↔ Finite X := by
+  simp only [IsOrbitFinite, ofClassical_states, orbitFinite_iff_finite_of_trivial hx,
+    Set.finite_univ_iff]
 
 end AtomicKripkeModel
 end Cslib.Modal.Atomic
