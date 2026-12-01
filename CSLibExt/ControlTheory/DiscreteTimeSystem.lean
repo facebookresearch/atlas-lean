@@ -44,7 +44,8 @@ theorem trajectory_succ (S : Cslib.FLTS X U) (x₀ : X) (input : ℕ → U) (n :
     trajectory S x₀ input (n + 1) = S.tr (trajectory S x₀ input n) (input n) := by
   rfl
 
-/-- The deterministic system viewed as an `LTS` has exactly this trajectory from `x₀`. -/
+/-- For a fixed input stream, `x` starts at `x₀` and follows `S.toLTS` on that stream
+if and only if `x = trajectory S x₀ input`. -/
 theorem trajectory_iff (S : Cslib.FLTS X U) (x₀ : X) (input : ℕ → U) (x : ℕ → X) :
     (x 0 = x₀ ∧ S.toLTS.OmegaExecution x input) ↔ x = trajectory S x₀ input := by
   let a := withStart S x₀
