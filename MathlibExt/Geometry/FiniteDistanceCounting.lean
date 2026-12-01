@@ -18,7 +18,7 @@ An injective labeling of a finite subset of a metric space by linearly ordered i
 enumerate distances and count their multiplicities using just the increasing pairs of labels.
 -/
 
-namespace Finset
+open Finset
 
 variable {ι X : Type*} [LinearOrder ι] [MetricSpace X]
 
@@ -75,5 +75,3 @@ public theorem distanceMultiplicity_map_eq_card_filter_lt (s : Finset ι) (p : �
   rw [distanceMultiplicity, hord, card_map, card_union_of_disjoint hdisj, ← hswap]
   change (P.card + P.card) / 2 = P.card
   omega
-
-end Finset
