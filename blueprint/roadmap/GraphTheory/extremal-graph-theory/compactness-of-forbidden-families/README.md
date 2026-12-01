@@ -1,4 +1,4 @@
-# Compactness of forbidden graph families
+# Compactness of forbidden families
 
 - [Extremal number and compactness of a forbidden family](extremal-number-of-a-forbidden-family.md)
 - [Quantitative counterexample to extremal compactness](quantitative-compactness-counterexample.md)
