@@ -20,7 +20,7 @@ again, and the topology on $H^1(\hat K, A)$ is discrete, by Milne's Proposition 
 
 This node is still to be broken down. A good expansion states and links:
 
-- Greenberg's approximation theorem over an excellent henselian discrete valuation ring (Greenberg 1966, as cited by Milne);
+- Greenberg's approximation theorem over an excellent henselian discrete valuation ring (Milne attributes it to Greenberg 1966, ADT p. 47);
 - the extension of a torsor over $K$ to a flat projective scheme over $R$;
 - the structure of algebraic group on $Z^1(L/K, A)$ (Milne cites Milne 1980, p. 115), the natural topology on $H^1(\hat K, A)$,
   and its discreteness from Proposition I.3.8 in its general form,
@@ -42,4 +42,5 @@ This node is still to be broken down. A good expansion states and links:
   Chapter I, Remark 3.10 (a) (ii) and its proof, pp. 47–48 ("Let $R$ be an excellent Henselian discrete valuation ring with
   finite residue field, and let $K$ be the field of fractions of $R$. … Let $\hat K$ be the completion of $K$. Then … (ii) the map
   $H^1(K, A) \to H^1(\hat K, A)$ is an isomorphism"), and Proposition 3.8, pp. 46–47.
-- M. J. Greenberg, 1966 (the approximation theorem), and J. S. Milne, 1980, p. 115, as cited by Milne, pp. 47–48; not read.
+- Milne attributes the approximation theorem to M. J. Greenberg, 1966, and the structure of algebraic group on
+  $Z^1(L/K, A)$ to J. S. Milne, 1980, p. 115 (ADT pp. 47–48).
