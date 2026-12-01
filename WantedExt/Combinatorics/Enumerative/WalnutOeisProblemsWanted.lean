@@ -14,7 +14,9 @@ public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Nat.Log
 import Mathlib.Data.List.Infix
 public import MathlibExt.Combinatorics.Enumerative.AntiTribonacci
+public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumGap
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindromeLimit
+public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
 
 /-!
 # Problems from the OEIS settled with Walnut
@@ -102,16 +104,6 @@ public theorem_wanted mem_greedySubsumfree_iff {z : ℕ} (hz : 0 < z) :
       z ∈ ({1, 9, 25} : Finset ℕ) ∨ z % 43 ∈ ({4, 5, 6, 7, 8, 26, 27, 28, 29} : Finset ℕ))
 
 
-/-- **The last gap of size one between unsums.** Let $a_1 < a_2 < \cdots$ be the unsums
-(OEIS A260317), and for $i \ge 0$ let $g_i = a_{i+2} - a_{i+1}$ be the $i$-th gap between
-consecutive unsums, counted from zero. Then $g_9 = 1$, and $g_i \ne 1$ for every $i \ge 10$.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Lemma 1 (`jis-2025-25.3.8-lem-1`). -/
-public theorem_wanted upperWythoffUnsumGap_ne_one :
-    upperWythoffUnsumGap 9 = 1 ∧ ∀ i, 10 ≤ i → upperWythoffUnsumGap i ≠ 1
-
 /-- **Digit sums between markers are two less than Fibonacci numbers.** For every $j$, the digit
 sum of the $j$-th word between markers of the unsum gap sequence, plus $2$, is a Fibonacci
 number: it equals $F_m$ for some natural number $m$.
@@ -150,17 +142,6 @@ public theorem_wanted upperWythoffUnsumWord_prefix_next {j : ℕ} {V : List ℕ}
       ((upperWythoffUnsumWord (j + 1)).sum = (upperWythoffUnsumWord j).sum →
         upperWythoffUnsumWord (j + 1) = upperWythoffUnsumWord j)
 
-/-- **When one palindrome is a prefix of the next.** Let $g_k$ be the $k$-th gap between
-consecutive unsums (OEIS A260317), counted from zero, and let $m_0 < m_1 < \cdots$ be the
-markers, the indices $k \ge 10$ with $g_k = 2$, in increasing order. For $i \ge 1$ let $W_i$
-be the word of the gaps $g_k$ with $m_{2i-2} < k < m_{2i-1}$, in increasing order of $k$. Then
-for every $i \ge 1$, the word $W_i$ is a prefix of $W_{i+1}$ if and only if $i$ is odd.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Lemma 7 (`jis-2025-25.3.8-lem-7`). -/
-public theorem_wanted upperWythoffUnsumPalindrome_isPrefix_succ_iff {i : ℕ} (hi : 1 ≤ i) :
-    upperWythoffUnsumPalindrome i <+: upperWythoffUnsumPalindrome (i + 1) ↔ Odd i
 
 /-- **Recursion for the words $W_i$ of the unsum gap sequence.** For each $i$ let $V_i$ be the
 word $W_i$ with its first and last digit removed, write $|W|$ for the length of a word $W$, and

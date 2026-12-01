@@ -18,9 +18,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Finite-window work-in-process balance
 
-Window totals, not instantaneous rates, enter the local balances. Each internal
-transfer is counted once at its source and once at its destination, including
-self-loops. Boundary flows and signed production remain after summing.
+For finitely many operations and transfers, window totals, not instantaneous rates,
+enter the local balances. Each internal transfer is counted once at its source and
+once at its destination, including self-loops. Boundary flows and signed production
+remain after summing.
 -/
 
 open scoped BigOperators
@@ -33,10 +34,13 @@ private theorem sum_transfer_at {V E : Type*} [Fintype V] [Fintype E] [Decidable
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun e _ => Fintype.sum_ite_eq (atVertex e) (fun _ => amount e)
 
-/-- Summing local window balances gives total boundary input plus signed net production
-as good output plus scrap plus the change in total inventory. A single amount per edge
-is used for both its incoming and outgoing contribution. With no boundary output and
-no net production, total input is the inventory increase, even with internal rework.
+/-- Consider finitely many operations and internal transfers. At each operation, assume
+that its stock increase over a window is its boundary input plus signed net production
+and incoming transfers, minus good output, scrap, and outgoing transfers. Each transfer
+uses the same amount at its sending and receiving operation. Then total boundary input
+plus total net production equals total good output plus total scrap plus the change
+in total inventory. If every operation has zero good output, scrap, and net production,
+total input equals the inventory increase, even with internal rework.
 
 Source for the local accumulation balance: Rawlings and Ekerdt, *Chemical Reactor
 Analysis and Design Fundamentals*, second edition, §4.3, Eq. 4.36. -/

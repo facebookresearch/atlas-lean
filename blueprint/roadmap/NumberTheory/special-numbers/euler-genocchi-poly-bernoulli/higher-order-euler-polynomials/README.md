@@ -1,6 +1,7 @@
 # Higher-order Euler polynomials
 
 - [Euler polynomials](euler-poly.md)
+- [Adjacent sum of an Euler polynomial](euler-poly-shift.md)
 - [Generalized Stirling polynomial](gen-stirling-poly.md)
 - [Taylor coefficients of $(2 + 2z)/(2 + 2z + z^2)$](euler-alpha.md)
 - [Truncated recurrence for the Euler numbers of order $\alpha$](euler-num-gen-aux.md)
@@ -11,3 +12,10 @@
 - [Euler polynomials as alternating sums of shifted powers](euler-poly-eq-binomial-average.md)
 - [Euler polynomials via generalized Stirling polynomials](euler-poly-eq-sum-gen-stirling.md)
 - [Double-sum formula for Euler polynomials](euler-poly-eq-double-sum.md)
+- [The composition operator of a formal power series](power-series-op.md)
+- [A composition operator applied to the constant $1$](power-series-op-one.md)
+- [Identities for the Appell sequence of a composition operator](power-series-op-appell-identities.md)
+- [Generating function and closed form of the coefficients $\alpha_k$](euler-alpha-gf-and-closed-form.md)
+- [Euler polynomials at $(x + 1)/2$ as an Appell sequence](euler-poly-half-appell.md)
+- [Commutator of a composition operator with multiplication by $x$](power-series-op-mul-x-sub.md)
+- [Explicit formula for Euler polynomials of order $\alpha$](euler-poly-gen-eq-sum.md)
