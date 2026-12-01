@@ -19,9 +19,9 @@ public import Mathlib.Geometry.Euclidean.Triangle
 # Shape parameters of triangles in the complex plane
 
 For a triangle with vertices `u, v, w` in `ℂ`, the **shape parameter** at `u` is
-`triangleShape u v w = (w - u) / (v - u)`. It determines the triangle up to orientation-preserving
-similarity, and for a counterclockwise triangle (`IsCCW u v w`, positive signed area) its argument
-is the angle at `u`. We prove:
+`triangleShape u v w = (w - u) / (v - u)`. For counterclockwise triangles (`IsCCW u v w`, positive
+signed area) it determines the triangle up to orientation-preserving similarity
+(`exists_affine_of_triangleShape_eq`), and its argument is the angle at `u`. We prove:
 
 * for a counterclockwise triangle, `Im z > 0` for each shape parameter `z`, and
   `EuclideanGeometry.angle v u w = arg (triangleShape u v w)`; shape parameters are invariant
@@ -33,7 +33,8 @@ is the angle at `u`. We prove:
   (`arg_add_arg_add_arg_eq_pi`), the complex form of the angle sum of a triangle (Mathlib's
   `EuclideanGeometry.angle_add_angle_add_angle_eq_pi`);
 * every triple of positive angles with sum `π` is the angle triple of a triangle `0, 1, z`;
-* every counterclockwise triangle is directly similar to `0, 1, z` with `‖z‖ ≤ 1`, `‖z - 1‖ ≤ 1`.
+* every counterclockwise triangle is, after a cyclic relabelling of its vertices, directly
+  similar to `0, 1, z` with `‖z‖ ≤ 1`, `‖z - 1‖ ≤ 1`.
 
 Shape parameters give the edge invariants of ideal tetrahedra in hyperbolic 3-space, via the link
 triangle of an ideal vertex.
@@ -93,7 +94,8 @@ theorem signedArea2_eq_areaForm (u v w : ℂ) :
   simp only [mul_im, conj_re, conj_im]
   ring
 
-/-- The imaginary part of the shape parameter is the signed area divided by `|v - u|²`. -/
+/-- The imaginary part of the shape parameter is twice the signed area, `signedArea2 u v w`,
+divided by `|v - u|²`. -/
 theorem im_triangleShape (u v w : ℂ) :
     (triangleShape u v w).im = signedArea2 u v w / normSq (v - u) := by
   simp only [triangleShape, div_im, signedArea2]
@@ -123,7 +125,8 @@ theorem angle_eq_arg_triangleShape {u v w : ℂ} (h : IsCCW u v w) :
   · rfl
   · exact Complex.arg_nonneg_iff.2 (triangleShape_im_pos h).le
 
-/-- The shape parameter at the second vertex: `z(v) = 1 / (1 - z(u))`. -/
+/-- The shape parameter at the second vertex: if `v ≠ u` and `w ≠ v`, then
+`z(v) = 1 / (1 - z(u))`. -/
 theorem triangleShape_second {u v w : ℂ} (hvu : v ≠ u) (hwv : w ≠ v) :
     triangleShape v w u = 1 / (1 - triangleShape u v w) := by
   have h1 : v - u ≠ 0 := sub_ne_zero.2 hvu
@@ -134,7 +137,8 @@ theorem triangleShape_second {u v w : ℂ} (hvu : v ≠ u) (hwv : w ≠ v) :
   field_simp
   ring
 
-/-- The shape parameter at the third vertex: `z(w) = (z(u) - 1) / z(u)`. -/
+/-- The shape parameter at the third vertex: if `v ≠ u` and `u ≠ w`, then
+`z(w) = (z(u) - 1) / z(u)`. -/
 theorem triangleShape_third {u v w : ℂ} (hvu : v ≠ u) (huw : u ≠ w) :
     triangleShape w u v = (triangleShape u v w - 1) / triangleShape u v w := by
   have h1 : v - u ≠ 0 := sub_ne_zero.2 hvu
