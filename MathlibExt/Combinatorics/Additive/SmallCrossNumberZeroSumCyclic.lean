@@ -27,16 +27,18 @@ Every sequence of `n` elements of `ℤ/nℤ` has a nonempty zero-sum subsequence
 most one (`ZMod.exists_zero_sum_cross_number_le_one`): a set `S` of indices with
 `∑_{i ∈ S} gᵢ = 0` and `∑_{i ∈ S} gcd(gᵢ, n) ≤ n`. This is the theorem of Lemke and Kleitman.
 
-The proof is Chung's pebbling proof, with the bookkeeping of Clarke, Hochberg and Hurlbert. Let
-`p₁ ≤ ⋯ ≤ p_r` be the prime factors of `n` with multiplicity; the directed cube with these weights
-has `n = p₁ ⋯ p_r` as its pebbling number (`WeightedCubePebbling.solv_top_of_prod_le_size`). The
-label of a vertex is the product of the primes on its `true` coordinates, and a pebble is a set of
-indices that is well placed at its vertex: its sum is divisible by the label and its gcd cost is
-at most the label. Each `gᵢ` starts as a pebble on a vertex labelled `gcd(gᵢ, n)`. A move along a
-coordinate of weight `p` takes `p` well-placed pebbles at a vertex of label `d`; their sums divided
-by `d` have a nonempty consecutive block with sum divisible by `p` (the consecutive zero-sum
-constant of `ℤ/pℤ`), and the union of that block is well placed at the vertex of label `p d`.
-A pebble at the top vertex, of label `n`, is the required set.
+The proof is Chung's pebbling proof, with the bookkeeping of Clarke, Hochberg and Hurlbert, run
+through the payload form of Chung's weighted cube theorem
+(`WeightedCubePebbling.hasGoodPayloads_top_of_prod_le_size`). Let `p₁ ≤ ⋯ ≤ p_r` be the prime
+factors of `n` with multiplicity, the weights of the cube, so that `p₁ ⋯ p_r = n`. The label of a
+vertex is the product of the primes on its `true` coordinates. Payloads are multisets of indices,
+and a payload is good (well placed) at a vertex if it is nonempty, the sum of its values is
+divisible by the label and its gcd cost is at most the label. Each `gᵢ` gives the payload `{i}`,
+good at a vertex labelled `gcd(gᵢ, n)`. Admissibility: `p` payloads good at a vertex of label `d`,
+along a coordinate of weight `p`, have sums whose quotients by `d` contain a nonempty consecutive
+block with sum divisible by `p` (the consecutive zero-sum constant of `ℤ/pℤ`); the union of that
+block is good at the vertex of label `p d`. The theorem then gives a payload good at the top
+vertex, of label `n`, that is at most `{0, …, n - 1}`; it is the required set.
 
 ## References
 
@@ -95,9 +97,9 @@ private lemma exists_label : ∀ ws : List ℕ, (∀ p ∈ ws, p.Prime) → ∀ 
 private def wt (f : Fin n → ℕ) : Multiset (Fin n) →+ ℕ :=
   Multiset.sumAddMonoidHom.comp (Multiset.mapAddMonoidHom f)
 
-/-- Clarke–Hochberg–Hurlbert's well-placed pebbles: a payload `b` is good at `x` (with an extra
-factor `c`) if it is nonempty, its value is divisible by `c` times the label of `x`, and its gcd
-cost is at most that number. -/
+/-- Clarke–Hochberg–Hurlbert's well-placed pebbles, as payloads: a payload `b` is good at `x`
+(with an extra factor `c`) if it is nonempty, its value is divisible by `c` times the label of
+`x`, and its gcd cost is at most that number. -/
 private def good (c : ℕ) (ws : List ℕ) (x : Vertex ws) (b : Multiset (Fin n)) : Prop :=
   b ≠ 0 ∧ c * label ws x ∣ wt (fun i => (g i).val) b ∧
     wt (fun i => Nat.gcd (g i).val n) b ≤ c * label ws x
@@ -105,7 +107,7 @@ private def good (c : ℕ) (ws : List ℕ) (x : Vertex ws) (b : Multiset (Fin n)
 private lemma wt_singleton (f : Fin n → ℕ) (i : Fin n) : wt f {i} = f i := by
   simp [wt]
 
-/-- Clarke–Hochberg–Hurlbert, Claims 3.4 and 3.6: `k` good pebbles at a vertex with the next
+/-- Clarke–Hochberg–Hurlbert, Claims 3.4 and 3.6: `k` good payloads at a vertex with the next
 coordinate `false` contain a nonempty group whose union is good after that coordinate is set to
 `true`. The group is a consecutive block found with the consecutive zero-sum constant of
 `ℤ/kℤ` (their Lemma 3.5). -/
@@ -219,7 +221,7 @@ public theorem ZMod.exists_zero_sum_cross_number_le_one {n : ℕ} (hn : 0 < n)
     rw [← Multiset.sum_map_singleton (Finset.univ : Finset (Fin n)).val]
     rw [← Finset.sum_eq_multiset_sum, ← Finset.sum_fiberwise Finset.univ xs]
     exact Finset.sum_congr rfl fun x _ => rfl
-  obtain ⟨R, hRc, hRg, hRs⟩ := solv_top_of_prod_le_size
+  obtain ⟨R, hRc, hRg, hRs⟩ := hasGoodPayloads_top_of_prod_le_size
     (Nat.primeFactorsList_sorted n).pairwise
     (fun p hp => (hprime p hp).two_le) (adm_good g L (fun p hp => (hprime p hp).pos) 1) hgoodC
     (by rw [hprod, hsize])
