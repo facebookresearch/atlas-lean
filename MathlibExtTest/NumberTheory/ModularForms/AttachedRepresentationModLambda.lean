@@ -43,3 +43,10 @@ example (O : Subring ℂ) [IsLocalRing O] (N ℓ k : ℕ) (ε : DirichletCharact
   apply hn
   refine ⟨0, Ideal.zero_mem _, ?_⟩
   simp [UpperHalfPlane.qExpansion_zero]
+
+-- An attached representation identifies `F` with the field `k_f` through `ι`.
+example (O : Subring ℂ) [IsLocalRing O] (N ℓ k : ℕ) (ε : DirichletCharacter ℂ N)
+    (a : ℕ → IsLocalRing.ResidueField O) {F : Type} [Field F] (ρ : GQ →* GL (Fin 2) F)
+    (ι : F →+* IsLocalRing.ResidueField O) (h : IsAttached O N ℓ k ε a ρ ι) :
+    Set.range ι = kf O N ℓ ε a :=
+  h.1
