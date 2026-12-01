@@ -361,9 +361,15 @@ public theorem subword_run_iff_letterPosition_diff {w : ℕ → Bool}
       exact (not_lt_of_ge hwit) hu
     simpa only [p, Bool.not_eq_true] using hno
 
-/-- **Unit relative positions force distinct letters in each pair.** If both letters occur
-infinitely often in `w` and every positive occurrence rank has relative position `1` or `-1`,
-then the letters at indices `2 * k` and `2 * k + 1` differ for every `k`. -/
+/-- **Unit relative positions force $ab$ and $ba$ blocks.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$
+be an infinite word over $\{a, b\}$ indexed from $0$, in which both letters occur infinitely often.
+Write $r(n) = p_b(n) - p_a(n)$, where $p_\alpha(n)$ is the position of the $n$-th occurrence of
+$\alpha$. If $r(n) \in \{1, -1\}$ for every $n \ge 1$, then every block $\ell_{2k} \ell_{2k+1}$
+with $k \ge 0$ is $ab$ or $ba$.
+
+Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
+Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, proof of
+Theorem 70 (p. 34). -/
 public theorem dimers_of_unit_relativePosition {w : ℕ → Bool} (hw : BothLettersInfinite w)
     (hr : ∀ k, relativePosition w (k + 1) = 1 ∨ relativePosition w (k + 1) = -1)
     (k : ℕ) : w (2 * k) ≠ w (2 * k + 1) := by
