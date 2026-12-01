@@ -16,7 +16,6 @@
 - [Points and spanned hyperplanes](points-and-spanned-hyperplanes/README.md)
 - [Point–line incidences](point-line-incidences/README.md)
 - [Steiner ratio](steiner-ratio/README.md)
-- [A discrete subgroup is a lattice iff it has full rank](discrete-full-rank-iff-is-zlattice.md)
 - [Erdős–Anning theorem](erdos-anning.md)
 - [Euler's polyhedron formula](euler-polyhedron-formula.md)
 - [Monsky's theorem](monsky-theorem.md)
