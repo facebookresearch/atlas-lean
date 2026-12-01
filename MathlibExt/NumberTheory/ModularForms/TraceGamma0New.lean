@@ -120,12 +120,17 @@ theorem trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero 
           (setIntegral_gammaFundamentalSet_comp_smul hH1 hH1 (SpecialLinearGroup.mapGL ℝ γ)
             (fun δ h => ⟨_, hHn.conj_mem δ h γ, by simp [map_mul, mul_assoc]⟩)
             (fun δ h => ⟨_, hHn.conj_mem δ h γ⁻¹, by simp [map_mul, mul_assoc]⟩)
-            (fun δ hδ τ => petersson_smul_eq_of_slash_eq (hinvN f (hHN hδ))
-              (hinvN _ (hHN hδ)) τ)).symm
+            (fun δ hδ τ => by
+              rw [← petersson_slash_SL]; simp only [SL_slash]
+              exact congrArg (fun φ => φ τ) (congrArg₂ (UpperHalfPlane.petersson 2)
+                (hinvN f (hHN hδ)) (hinvN _ (hHN hδ))))).symm
       _ = H.relIndex (Gamma0 N) • petersson f (rescaleLin h1 2 G) := by
           rw [petersson_eq_integral]
           exact setIntegral_gammaFundamentalSet_of_le hHN (Gamma0_mem.2 (by simp)) hH1
-            (fun δ hδ τ => petersson_smul_eq_of_slash_eq (hinvN f hδ) (hinvN _ hδ) τ)
+            (fun δ hδ τ => by
+              rw [← petersson_slash_SL]; simp only [SL_slash]
+              exact congrArg (fun φ => φ τ)
+                (congrArg₂ (UpperHalfPlane.petersson 2) (hinvN f hδ) (hinvN _ hδ)))
             (petersson_eq_integral_gammaFundamentalSet f _).1
       _ = 0 := by rw [h0, smul_zero]
   -- Hence `∫_{D_H} ⟨G, G⟩ = 0`.
@@ -148,7 +153,10 @@ theorem trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero 
         H.relIndex (Gamma0 M) • petersson G G := by
       rw [petersson_eq_integral]
       exact setIntegral_gammaFundamentalSet_of_le hHM (Gamma0_mem.2 (by simp)) hH1
-        (fun δ hδ τ => petersson_smul_eq_of_slash_eq (hinvM hδ) (hinvM hδ) τ)
+        (fun δ hδ τ => by
+          rw [← petersson_slash_SL]; simp only [SL_slash]
+          exact congrArg (fun φ => φ τ)
+            (congrArg₂ (UpperHalfPlane.petersson 2) (hinvM hδ) (hinvM hδ)))
         (petersson_eq_integral_gammaFundamentalSet G G).1
     have hr : H.relIndex (Gamma0 M) ≠ 0 := by
       have h := Subgroup.relIndex_mul_index hHM

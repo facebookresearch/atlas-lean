@@ -132,10 +132,13 @@ private lemma petersson_slash_heckeDiagMatrix_smul [NeZero N] (hp0 : p ≠ 0)
   have hδ0 : δ ∈ Gamma0 N := Gamma0_mem.2 (by
     rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
     exact (Dvd.dvd.mul_right (Int.natCast_dvd_natCast.2 (dvd_mul_left N p)) _).trans hdvd)
-  refine petersson_smul_eq_of_slash_eq
-    (SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hδ0)) ?_ τ
-  rw [← SlashAction.slash_mul, e, SlashAction.slash_mul,
-    SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hδ')]
+  have hg' : (⇑g ∣[(2 : ℤ)] heckeDiagMatrix p) ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ δ =
+      ⇑g ∣[(2 : ℤ)] heckeDiagMatrix p := by
+    rw [← SlashAction.slash_mul, e, SlashAction.slash_mul,
+      SlashInvariantFormClass.slash_action_eq g _ (Subgroup.mem_map_of_mem _ hδ')]
+  rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
+  exact congrArg (fun φ => φ τ) (congrArg₂ (UpperHalfPlane.petersson 2)
+    (SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hδ0)) hg')
 
 -- `∫_{D_H} petersson 2 (U_p f) g = p • ∫_{D_H} petersson 2 f (g ∣ diag(p, 1))`, `H = ±Γ(p²N)`.
 private lemma setIntegral_heckeULin [NeZero N] (hp : p.Prime) (hpN : p ∣ N)
@@ -230,13 +233,19 @@ theorem petersson_heckeULin [NeZero N] (hp : p.Prime) (hpN : p ∣ N)
       ∫ τ in gammaFundamentalSet H,
         UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] heckeDiagMatrix p) τ := by
     rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle hG1 hH1
-      (fun γ hγ τ => petersson_smul_eq_of_slash_eq (hinv _ hγ) (hinv g hγ) τ)
+      (fun γ hγ τ => by
+        rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
+        exact congrArg (fun φ => φ τ)
+          (congrArg₂ (UpperHalfPlane.petersson 2) (hinv _ hγ) (hinv g hγ)))
       (petersson_eq_integral_gammaFundamentalSet _ g).1, setIntegral_heckeULin hp hpN]
   have h2 : H.relIndex (Gamma0 N) • petersson f (fricke N 2 (heckeULin 2 hpN (fricke N 2 g))) =
       p • ∫ τ in gammaFundamentalSet H,
         UpperHalfPlane.petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] heckeDiagMatrix p) τ := by
     rw [petersson_eq_integral, ← setIntegral_gammaFundamentalSet_of_le hle hG1 hH1
-      (fun γ hγ τ => petersson_smul_eq_of_slash_eq (hinv f hγ) (hinv _ hγ) τ)
+      (fun γ hγ τ => by
+        rw [← UpperHalfPlane.petersson_slash_SL, ModularForm.SL_slash, ModularForm.SL_slash]
+        exact congrArg (fun φ => φ τ)
+          (congrArg₂ (UpperHalfPlane.petersson 2) (hinv f hγ) (hinv _ hγ)))
       (petersson_eq_integral_gammaFundamentalSet f _).1, setIntegral_fricke_heckeULin_fricke hp hpN]
   rw [← h2, nsmul_eq_mul, nsmul_eq_mul] at h1
   exact mul_left_cancel₀ (Nat.cast_ne_zero.2 hr) h1
