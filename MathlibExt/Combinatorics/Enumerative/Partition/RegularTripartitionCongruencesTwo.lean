@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.Enumerative.Partition.KTupleRegularPartitions
 public import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruences
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Data.ZMod.Basic
@@ -15,7 +16,6 @@ import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.Tactic.Linarith
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
-import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCountComparison
 
 /-!
 # Congruences for 2-regular tripartitions
@@ -60,6 +60,26 @@ private theorem three_dvd_twoRegularTripartitionCount {n : ℕ} (hn : ¬ 3 ∣ n
   apply (ZMod.natCast_eq_zero_iff _ 3).mp
   rw [← coeff_twoRegularPartitionSeries_cube, ← map_frobenius_expand 3 (by decide), coeff_map,
     coeff_expand_of_not_dvd _ _ _ hn, map_zero]
+
+/-- **Equality of the two regular tripartition counts.** For all natural numbers $\ell$ and $n$,
+the antidiagonal count of $\ell$-regular tripartitions of $n$ equals the count obtained by
+specializing the recursive tuple count to triples. -/
+public theorem regularTripartitionCount_eq_tripleRegularPartitionCount (ℓ n : ℕ) :
+    regularTripartitionCount ℓ n = tripleRegularPartitionCount ℓ n := by
+  have hsingle (m : ℕ) : kTupleRegularPartitionCount ℓ 1 m = lRegularPartitionCount ℓ m := by
+    rw [kTupleRegularPartitionCount_succ]
+    simp only [kTupleRegularPartitionCount_zero, Nat.sub_eq_zero_iff_le, mul_ite, mul_one,
+      mul_zero]
+    rw [Finset.sum_eq_single m]
+    · simp
+    · intro i hi him
+      have hnot : ¬ m ≤ i := by have := Finset.mem_range.mp hi; omega
+      simp [hnot]
+    · simp
+  simp only [regularTripartitionCount, tripleRegularPartitionCount,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, kTupleRegularPartitionCount_succ ℓ 2,
+    kTupleRegularPartitionCount_succ ℓ 1, hsingle, Nat.Partition.restricted,
+    lRegularPartitionCount, Finset.mul_sum, mul_assoc]
 
 -- The public tuple-count criterion gives even parity off the triangular degrees.
 private theorem two_dvd_of_not_triangular {n : ℕ} (hn : ∀ t : ℕ, (t + 1).choose 2 ≠ n) :

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCongruencesTwo
-import MathlibExt.Combinatorics.Enumerative.Partition.RegularTripartitionCountComparison
 
 open MetaMathlibExt
 
