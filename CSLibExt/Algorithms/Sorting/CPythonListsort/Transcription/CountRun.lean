@@ -76,9 +76,12 @@ structure ReverseEqualResult (κ : Type u) (ν : Type v) where
   slice : SortSlice κ ν
   fuelExhausted : Bool
 
-/-- Transcription of `REVERSE_LAST_NEQ`.  At loop index `n`, a nonzero `neq`
-means that the final `neq + 1` already-resolved entries form a block for which
-both adjacent comparison directions returned false. -/
+/-- Transcription of `REVERSE_LAST_NEQ`.  For `neq = 0` it returns the slice
+unchanged; otherwise it returns the result of `sortsliceReverse?` on the
+`neq + 1` entries ending just before index `base + n`.  The caller
+(`descendingScan?`) passes in `neq` the length of the trailing tie block, in which
+both adjacent comparison directions returned false; this helper neither checks
+nor proves that. -/
 def reverseLastEqual? (slice : SortSlice κ ν) (base : Int)
     (n neq : Nat) : Option (ReverseEqualResult κ ν) :=
   if neq = 0 then
@@ -89,8 +92,10 @@ def reverseLastEqual? (slice : SortSlice κ ν) (base : Int)
     let reversed ← sortsliceReverse? slice start count
     pure { slice := reversed.slice, fuelExhausted := reversed.fuelExhausted }
 
-/-- Result of the bounded descending probe loop, including the unresolved
-operational-equivalence suffix length. -/
+/-- Result of the bounded descending probe loop.  `equalTail` counts the adjacent
+ties (pairs for which both comparison directions returned false) at the
+unresolved tail of the scan; a positive value `k` identifies a block of `k + 1`
+entries. -/
 structure DescendingScanResult (κ : Type u) (ν : Type v) where
   slice : SortSlice κ ν
   length : Nat

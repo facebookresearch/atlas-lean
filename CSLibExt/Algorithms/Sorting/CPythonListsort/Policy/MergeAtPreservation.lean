@@ -96,8 +96,10 @@ theorem PendingRunsCover.pair_spec
       simp only [List.cons_append, PendingRunsCover] at hcover
       exact ih hcover.2.2.2.2
 
-/-- A pair appearing in a valid pending layout has a sum that is representable
-as a nonnegative signed `Py_ssize_t`. -/
+/-- If `PendingLayout state scanned` holds and `left`, `right` are two consecutive
+runs of the pending stack, in stack order (`state.pending.toList = before ++ left ::
+right :: after`), then their length sum `left.len.toNat + right.len.toNat` is below
+`2 ^ 63`, so it is representable as a nonnegative signed `Py_ssize_t`. -/
 theorem PendingLayout.pairFits
     {state : MergeState κ ν} {scanned : Nat}
     {before after : List PendingRun} {left right : PendingRun}
@@ -162,9 +164,13 @@ private theorem pendingLayout_after_mergeAdjacent
   · simpa only [hlistlen] using hscanned
   · simpa only [hbasekeys, hpending] using hmerged
 
-/-- Every source-admitted `merge_at` result replaces exactly the selected
-adjacent pair by its nonempty, signed-representable union, preserves every
-unselected pending run, and preserves the layout of the same scanned prefix.
+/-- Given `PendingLayout state scanned`, if `mergeAt? state i` returns `some result`,
+then the pending stack splits as `before ++ left :: right :: after` with
+`before.length = i`; the result's pending stack is `before ++ merged :: after`, where
+`merged` is `left` with length `left.len + right.len`; both runs have nonnegative,
+positive lengths; `left.endIndex = right.base`; the length sum does not overflow
+(`(left.len + right.len).toNat = left.len.toNat + right.len.toNat`); and
+`PendingLayout result.state scanned` holds.
 
 The theorem assumes no transitivity, consistency, or other comparator law. -/
 theorem mergeAt_preserves_pendingLayout

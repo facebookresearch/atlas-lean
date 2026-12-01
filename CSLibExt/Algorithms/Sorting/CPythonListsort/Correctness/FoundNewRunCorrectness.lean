@@ -440,8 +440,23 @@ private theorem foundNewRun_correct_of_provider
         comparator := hsemantic.comparator
         consumedFrame := hsemantic.consumedFrame }⟩
 
-/-- End-to-end functional correctness of `found_new_run`, including every
-strict-power merge taken by its real collapse loop. -/
+/-- End-to-end functional correctness of `found_new_run` in the Lean model, including
+every strict-power merge taken by its collapse loop.
+
+Hypotheses: `lt` is a strict weak order (`BoolStrictWeakOrder lt`);
+`PendingRunsCorrect lt input state scanned` (layout, sorted pending runs, stable
+permutation of the scanned input segment); the main data is a whole-entry permutation
+of the occurrence-tagged `source` (`EntrySnapshotPermutation`); the state's comparator
+is `occurrenceComparator lt`; `state.listlen.toNat ≤ PY_LIST_MAX`;
+`PoweredPrefix state`; `newRun` starts at `state.basekeys + scanned`, has a nonnegative,
+positive length and fits (`scanned + newRun.len.toNat ≤ state.listlen.toNat`);
+`TempStorageInv state.a state.alloced` with live temporary storage; and every
+main-data entry matches the values mode `state.a.hasValues`.
+
+Conclusion: some `result` satisfies `FoundNewRunCorrectnessPost`: the safety post
+`FoundNewRunSafetyPost`, `PendingRunsCorrect` for the same `scanned`, the snapshot
+permutation, the unchanged comparator, and main data equal to the input outside the
+range of `scanned` entries at `state.basekeys`. -/
 theorem foundNewRun_correct
     {lt : BoolComparator α} (horder : BoolStrictWeakOrder lt)
     (input : Array α) (source : SortSlice α ν)

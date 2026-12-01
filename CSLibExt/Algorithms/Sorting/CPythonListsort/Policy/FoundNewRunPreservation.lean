@@ -413,10 +413,16 @@ private theorem foundNewRunLoop_preserves_ready
           · exact Or.inl hbeforeEmpty
           · exact hsetOpt
 
-/-- A successful, non-fuel-exhausted execution of the transcribed
-`found_new_run` establishes exactly the policy facts needed by the caller's
-unconditional push.  This theorem deliberately does not prove that such a
-result exists; that fuel/safety obligation belongs to the assembly layer. -/
+/-- A successful (`returnCode = 0`), non-fuel-exhausted result of
+`foundNewRun? state newRun.len.toNat` satisfies `ReadyToPush result.state scanned newRun`,
+the policy facts the caller's unconditional push needs.
+
+Hypotheses: `state.listlen.toNat ≤ PY_LIST_MAX`; `PendingLayout state scanned` and
+`PoweredPrefix state`; and `newRun` is a fresh run just after the scanned prefix:
+`newRun.base = state.basekeys + scanned`, its length is nonnegative and positive,
+`scanned + newRun.len.toNat ≤ state.listlen.toNat`, and `newRun ∉ state.pending.toList`.
+This theorem does not prove that such a result exists; that fuel and safety obligation
+belongs to the assembly layer. -/
 theorem foundNewRun_preserves_readyToPush
     (state : MergeState κ ν) (scanned : Nat) (newRun : PendingRun)
     (result : FoundNewRunResult κ ν)

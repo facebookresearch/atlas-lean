@@ -181,7 +181,8 @@ def ForestStartsAt (input : RunSpan) : List SpannedMergeTree → Prop
   | [] => True
   | first :: _ => first.span.base = input.base
 
-/-- Every represented interval ends within the declared input interval. -/
+/-- Every root span of the forest ends at or before `input.endIndex`.  This is a
+one-sided bound: it does not constrain where a span starts. -/
 def ForestWithin (input : RunSpan) (forest : List SpannedMergeTree) : Prop :=
   ∀ entry ∈ forest, entry.span.endIndex ≤ input.endIndex
 
@@ -223,9 +224,11 @@ theorem forestMergeCost_cons (entry : SpannedMergeTree)
 
 /-- Exact adaptive-minrun relationship recorded by a formed-run event.
 
-The first disjunct is the `naturalLength < target` branch: `binarysort`
-extends the run to `min remainingBefore target`.  The second is the already
-long natural-run branch, where the final run length is unchanged. -/
+It first requires three guards: `0 < push.naturalLength`,
+`push.naturalLength ≤ push.remainingBefore` and `0 < push.target`.  Then one of two
+branches holds.  In the `naturalLength < target` branch, the formed run length is
+`min remainingBefore target` (the run `binarysort` extends).  In the
+`target ≤ naturalLength` branch, the formed run length equals `naturalLength`. -/
 def FormedLengthRelation (push : PendingPushEvent) : Prop :=
   0 < push.naturalLength ∧
     push.naturalLength ≤ push.remainingBefore ∧

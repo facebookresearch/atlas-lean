@@ -12,10 +12,11 @@ import CSLibExt.Algorithms.Sorting.CPythonListsort.Transcription.MergeState
 # Temporary merge-storage representation invariant
 
 CPython stores temporary keys and optional values in one raw pointer block.
-The Lean model pairs one key with its optional value in each logical cell, so a
-keyed logical cell represents two physical pointer slots while an unkeyed cell
-represents one.  The invariant below connects that abstraction to `alloced` and
-to the fixed inline buffer.
+In the Lean model each logical cell is either uninitialised (`none`) or holds an
+entry pairing a key with its optional value. In keyed mode (`hasValues = true`)
+a logical cell represents two physical pointer slots, otherwise one.  The
+invariant below connects that abstraction to `alloced` and to the fixed inline
+buffer.
 -/
 
 namespace CPythonListsort
@@ -34,7 +35,7 @@ def multiplier (storage : TempStorage κ ν) : Nat :=
 def physicalSlots (storage : TempStorage κ ν) : Nat :=
   storage.multiplier * storage.cells.size
 
-/-- Payload cells are accessible exactly while backing storage is live. -/
+/-- The temporary backing is inline or heap, rather than released. -/
 def Live (storage : TempStorage κ ν) : Prop :=
   storage.backing ≠ .released
 
@@ -63,7 +64,8 @@ namespace TempStorageInv
 
 variable {storage : TempStorage κ ν} {alloced : PySSize}
 
-/-- A live invariant exposes exactly `alloced` logical temporary entries. -/
+/-- If `TempStorageInv storage alloced` holds and the storage is live (not released),
+then it has exactly `alloced.toNat` logical cells. -/
 theorem cells_size_eq (hInv : TempStorageInv storage alloced)
     (hLive : storage.Live) : storage.cells.size = alloced.toNat := by
   cases hBacking : storage.backing with
@@ -81,7 +83,8 @@ theorem cells_size_eq (hInv : TempStorageInv storage alloced)
       rw [TempStorage.Live] at hLive
       exact (hLive hBacking).elim
 
-/-- Every logical key slot lies in the represented physical allocation. -/
+/-- If `TempStorageInv storage alloced` holds, the storage is live and
+`i < alloced.toNat`, then key slot `i` lies within the represented physical slots. -/
 theorem keySlot_lt_physicalSlots (hInv : TempStorageInv storage alloced)
     (hLive : storage.Live) {i : Nat} (hi : i < alloced.toNat) :
     i < storage.physicalSlots := by
@@ -89,7 +92,9 @@ theorem keySlot_lt_physicalSlots (hInv : TempStorageInv storage alloced)
   simp only [TempStorage.multiplier]
   split <;> omega
 
-/-- In keyed mode the matching value slot lies in the second physical half. -/
+/-- If `TempStorageInv storage alloced` holds, the storage is live, it is in keyed
+mode (`hasValues = true`) and `i < alloced.toNat`, then the matching value slot
+`alloced.toNat + i` lies within the represented physical slots. -/
 theorem valueSlot_lt_physicalSlots (hInv : TempStorageInv storage alloced)
     (hLive : storage.Live) (hValues : storage.hasValues = true)
     {i : Nat} (hi : i < alloced.toNat) :

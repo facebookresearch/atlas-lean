@@ -13,8 +13,10 @@ import Mathlib.Data.BitVec
 
 The listsort transcription represents every non-pointer `Py_ssize_t` field by
 an explicit 64-bit word. Signed operations use `BitVec.slt` and
-`BitVec.sle`, together with `BitVec.sshiftRight`; unsigned projections appear
-only where C performs an unsigned cast or in specifications and proofs.
+`BitVec.sle`, together with `BitVec.sshiftRight`. Unsigned projections
+(`BitVec.toNat`) appear where C performs an unsigned cast, where the model converts
+counts and indices to the natural numbers that Lean array operations take at run
+time, and in specifications and proofs.
 -/
 
 namespace CPythonListsort

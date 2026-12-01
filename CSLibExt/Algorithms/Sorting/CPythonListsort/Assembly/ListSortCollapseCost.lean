@@ -59,11 +59,12 @@ private theorem traceResult_bind_result_of_eq_some
   rw [hresult]
   rfl
 
-/-- Exact source selector pin for stacks of depth at least three.
+/-- Exact selector of `forceCollapseIndexTraced?` on stacks of depth at least three.
 
-The final three pending runs are exposed as `a,b,c`.  The returned merge index
-is the third-last pair exactly when `a.len < c.len` as naturals; ties and the
-opposite strict inequality select the top pair. -/
+Given `PendingLayout state scanned` and `2 < state.pending.size`, the pending stack
+splits as `before ++ [a, b, c]`, and the traced selector's result is `some` of the
+third-last pair index `before.length` exactly when `a.len.toNat < c.len.toNat`; ties
+and the opposite strict inequality select the top pair index `before.length + 1`. -/
 theorem forceCollapseIndexTraced_exact_selector
     (state : MergeState κ ν) (scanned : Nat)
     (hlayout : PendingLayout state scanned)
@@ -406,9 +407,16 @@ private theorem mergeForceCollapseLoop_cost
           state hsmall]
         exact pendingRunLengths_collapse_small state hsmall
 
-/-- The successful real final-collapse evaluator follows exactly the
-source-level `CPythonForceCollapseCost` relation, including its strict
-third-last-versus-top selector. -/
+/-- The logical merge cost of the policy events traced by `mergeForceCollapseTraced?`
+satisfies `CPythonForceCollapseCost` on the incoming pending run lengths, including
+its strict third-last-versus-top selector.
+
+Hypotheses: `state.listlen.toNat ≤ PY_LIST_MAX`; `PendingLayout state scanned`;
+`TempStorageInv state.a state.alloced` with live temporary storage; every main-data
+entry matches the values mode `state.a.hasValues`
+(`SortSlice.ValuesModeInvariant`); and `MergeForceCollapseSafetyPost state scanned
+result`, in particular that the traced collapse returns `some result` with return code
+`0` and without fuel exhaustion. -/
 theorem mergeForceCollapse_cpythonForceCollapseCost
     (state : MergeState κ ν) (scanned : Nat)
     (result : MergeForceCollapseResult κ ν)
@@ -426,11 +434,19 @@ theorem mergeForceCollapse_cpythonForceCollapseCost
     (by simpa [mergeForceCollapseTraced?] using hsafety.resultEq)
     hsafety.returnCode hsafety.resultFuel hmax hlayout hInv hLive hMode
 
-/-- Final top-level bridge for the real collapse segment.
+/-- Bridge for the final collapse segment: policy replay and cost together.
 
-The checked event replay ends in a forest matching the machine's singleton
-pending stack, while the very same event stream's logical merge cost obeys
-the exact CPython final-collapse relation on the incoming open lengths. -/
+Hypotheses: the replay forest `forest` matches the incoming pending stack
+(`PolicyForestMatches forest state`), plus the hypotheses of
+`mergeForceCollapse_cpythonForceCollapseCost`: `state.listlen.toNat ≤ PY_LIST_MAX`,
+`PendingLayout state scanned`, `TempStorageInv state.a state.alloced` with live
+temporary storage, the values-mode invariant on the main data, and
+`MergeForceCollapseSafetyPost state scanned result`.
+
+Conclusion: replaying the traced policy events from `forest` succeeds with a
+one-tree forest `[root]` that matches `result.state`'s pending stack, and the same
+events' logical merge cost satisfies `CPythonForceCollapseCost` on the open lengths
+of `forest`. -/
 theorem mergeForceCollapse_policyReplay_and_cost
     (input : RunSpan) (forest : List SpannedMergeTree)
     (state : MergeState κ ν) (scanned : Nat)

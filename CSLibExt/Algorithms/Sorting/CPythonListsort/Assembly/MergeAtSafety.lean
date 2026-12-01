@@ -288,8 +288,10 @@ private theorem erase_mergeAtPendingUpdateTraced (state : MergeState κ ν)
     rfl
   · rfl
 
-/-- A source-positioned pending splice emits exactly one logical merge event,
-using the full operands supplied before either trimming gallop runs. -/
+/-- If `i + 2` or `i + 3` equals the pending-stack size (the two positions `merge_at`
+accepts), the traced pending splice `mergeAtPendingUpdateTraced? state i left right`
+emits exactly one policy event: a merge at index `i` of the spans of the supplied runs
+`left` and `right` (the full operands, before either trimming gallop runs). -/
 theorem mergeAtPendingUpdateTraced_policyEvent
     (state : MergeState κ ν) (i : Nat) (left right : PendingRun)
     (hposition : i + 2 = state.pending.size ∨
@@ -857,9 +859,11 @@ def prepareMergeAtTraced? (state : MergeState κ ν) (i : Nat) :
   else
     TraceResult.failure
 
-/-- The trimming and pending-update prefix is memory-history free.  Therefore
-the only merge-memory call event in a completed `merge_at` trace is the one
-appended by its selected directional continuation. -/
+/-- The trimming and pending-update prefix `prepareMergeAtTraced? state i` emits no
+memory events, for every state and index.  Consequently any merge-memory event in a
+`merge_at` trace comes from the selected directional continuation (`merge_lo` or
+`merge_hi`); a preparation that finishes early, for example after a trim, contributes
+none. -/
 theorem prepareMergeAtTraced_memoryEvents_eq_nil
     (state : MergeState κ ν) (i : Nat) :
     (prepareMergeAtTraced? state i).trace.memoryEvents = [] := by
@@ -886,10 +890,12 @@ theorem prepareMergeAtTraced_memoryEvents_eq_nil
         · rfl
   · rfl
 
-/-- On every source-admitted layout, the complete preparation prefix emits
-exactly the one logical merge event attached to the concrete pending splice.
-The event names the adjacent operands as they existed before either trimming
-gallop, including preparations which later return early. -/
+/-- Given `PendingLayout state scanned`, a position with `i + 2` or `i + 3` equal to
+the pending-stack size, and `state.pending[i]? = some left` and
+`state.pending[i + 1]? = some right`, the complete preparation prefix
+`prepareMergeAtTraced? state i` emits exactly one policy event: a merge at index `i` of
+the spans of `left` and `right` as they were before either trimming gallop.  This holds
+also for preparations that later return early. -/
 theorem prepareMergeAtTraced_policyEvent
     (state : MergeState κ ν) (scanned i : Nat) (left right : PendingRun)
     (hlayout : PendingLayout state scanned)
@@ -1044,9 +1050,12 @@ theorem prepareMergeAtTraced_dispatch_trace
   all_goals split <;> simp_all
   all_goals split <;> simp_all
 
-/-- For every source-admitted position and layout, the preparation trace
-starts with the two selected-run reads followed by the concrete pending-update
-events.  Later endpoint and gallop events can only extend this prefix. -/
+/-- Given `PendingLayout state scanned`, a position with `i + 2` or `i + 3` equal to
+the pending-stack size, and `state.pending[i]? = some left` and
+`state.pending[i + 1]? = some right`, the access list of
+`prepareMergeAtTraced? state i` starts with the reads of pending runs `i` and `i + 1`,
+followed by the accesses of `mergeAtPendingUpdateTraced? state i left right`.  Later
+endpoint and gallop accesses can only extend this prefix. -/
 theorem prepareMergeAtTraced_pending_access_prefix
     (state : MergeState κ ν) (scanned i : Nat) (left right : PendingRun)
     (hlayout : PendingLayout state scanned)
@@ -1301,9 +1310,20 @@ structure MergeAtPreparationSafetyPost (pre : MergeState κ ν) (i : Nat)
   dataFrame : prepared.state.data = pre.data
   stableFrame : MergeAtStableFrame pre prepared.state
 
-/-- Safety of the complete `merge_at` preparation prefix.  The index premise
-is the source control-flow fact for the only two positions accepted by
-`merge_at`; all run geometry and data bounds are derived from `PendingLayout`.
+/-- Safety of the complete `merge_at` preparation prefix.
+
+Hypotheses: `PendingLayout pre scanned`; `pre.listlen.toNat ≤ PY_LIST_MAX`; `i + 2` or
+`i + 3` equals the pending-stack size (the only two positions `merge_at` accepts);
+`TempStorageInv pre.a pre.alloced` with live temporary storage; and every main-data
+entry matches the values mode `pre.a.hasValues` (`SortSlice.ValuesModeInvariant`).
+Run geometry and data bounds are derived from `PendingLayout`.
+
+Conclusion: some `prepared` satisfies `MergeAtPreparationSafetyPost`: the traced
+preparation returns `some prepared` without fuel exhaustion or pushes, with every access
+in bounds and every temporary payload access live; its erasure is `prepareMergeAt? pre i`;
+an early finish has return code `0` and no fuel exhaustion; the temporary storage,
+`alloced` and main data are unchanged, so the storage invariant, liveness and values
+mode still hold; and `MergeAtStableFrame` relates `pre` to the prepared state.
 -/
 theorem prepareMergeAtTraced_safe
     (pre : MergeState κ ν) (scanned i : Nat)
@@ -1609,9 +1629,9 @@ theorem finishMergeAtPreparationTraced_mergeHi (call : MergeAtCall κ ν) :
             (MergeMemoryCallEvent.mergeHiMemoryCallEvent call result))).map
         mergeAtFromHi := rfl
 
-/-- The finishing stage never creates logical policy events.  Directional
-merge traces are event-free on this channel, while the surrounding
-`merge_at` preparation already owns the single pre-trim event. -/
+/-- For every preparation, the finishing stage `finishMergeAtPreparationTraced?` emits
+no policy events: an early finish has an empty trace, and the `merge_lo` and `merge_hi`
+traces emit no policy events. -/
 theorem finishMergeAtPreparationTraced_policyEvents_eq_nil
     (prepared : MergeAtPreparation κ ν) :
     (finishMergeAtPreparationTraced? prepared).trace.policyEvents = [] := by
@@ -2149,10 +2169,20 @@ private theorem mergeAt_safe_mergeHi
         simpa [result, mergeAtFromHi, MergeMemorySnapshot.PhysicalBound,
           MergeMemorySnapshot.ofState] using hhi.physicalSlotsBound hBeforeCall }
 
-/-- End-to-end safety of a source-admitted `merge_at` operation.  The theorem
-composes the concrete preparation accesses with the selected traced merge and
-exports both temporary-storage liveness and exact agreement with the reviewed
-transcription. -/
+/-- End-to-end safety of `merge_at` in the Lean model.
+
+Hypotheses: `PendingLayout pre scanned`; `pre.listlen.toNat ≤ PY_LIST_MAX`; `i + 2` or
+`i + 3` equals the pending-stack size; `TempStorageInv pre.a pre.alloced` with live
+temporary storage; and every main-data entry matches the values mode `pre.a.hasValues`.
+
+Conclusion: some `result` satisfies `MergeAtSafetyPost pre scanned i`: the traced call
+`mergeAtTraced? pre i` returns `some result` with return code `0` and no fuel
+exhaustion; every access is in bounds and every temporary payload access is live; its
+memory events are valid (and bounded when `pre` satisfies the physical-slot bound); its
+erasure is `mergeAt? pre i`; the result keeps
+the storage invariant, liveness, values mode and `PendingLayout result.state scanned`;
+and it emits exactly one logical merge event for the pending runs at `i` and `i + 1`,
+whose splice is the result's pending array. -/
 theorem mergeAt_safe
     (pre : MergeState κ ν) (scanned i : Nat)
     (hlayout : PendingLayout pre scanned)
