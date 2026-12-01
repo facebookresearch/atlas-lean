@@ -25,6 +25,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.Convex.Segment
 public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Computability.Ackermann
+public import MathlibExt.Combinatorics.ContinuousTuranDiscreteLowerBound
 
 namespace MetaMathlibExt
 
@@ -270,73 +271,10 @@ public theorem_wanted opx_horizontal_segments_isBigO {k : ℕ} (a b y : Fin k �
     (hy : Function.Injective y) :
     (fun n : ℝ => opx n (⋃ i, Set.Icc (a i) (b i) ×ˢ {y i})) =O[Filter.atTop] (fun n : ℝ => n)
 
-/-- **Containment of a point pattern in a set of grid cells.** A set of cells
-$A \subseteq \mathbb{N} \times \mathbb{N}$, each cell written (column, row), contains a set
-$P \subseteq \mathbb{R}^2$ when there are maps $f_X, f_Y : \mathbb{R} \to \mathbb{N}$ such that
-$f_X$ is strictly increasing on the set of $x$-coordinates of points of $P$, $f_Y$ is strictly
-increasing on the set of $y$-coordinates of points of $P$, and $(f_X(x), f_Y(y)) \in A$ for every
-$(x, y) \in P$.
 
-For finite $P$ this is containment of the 0-1 matrix $M_P$ of $P$ (rows of $P$ listed bottom to
-top; flipping the rows of both matrices preserves containment).
 
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(0-1 matrix containment and the matrix `M_P` of a finite point set). -/
-public def CellsContainPattern (A : Set (ℕ × ℕ)) (P : Set (ℝ × ℝ)) : Prop :=
-  ∃ fX fY : ℝ → ℕ, StrictMonoOn fX (Prod.fst '' P) ∧ StrictMonoOn fY (Prod.snd '' P) ∧
-    ∀ p ∈ P, (fX p.1, fY p.2) ∈ A
 
-/-- **0-1 matrix extremal function of a point pattern.** For a natural number $n$ and a set
-$P \subseteq \mathbb{R}^2$, $\mathrm{ex}(n, M_P)$ is the largest number of cells of the
-$n \times n$ grid $\{0, \dots, n - 1\}^2$ forming a set that does not contain $P$ (cells contain
-$P$ when there are strictly increasing maps from the $x$-coordinates of $P$ to columns and from the
-$y$-coordinates of $P$ to rows that send every point of $P$ to a cell of the set), and $0$ if there
-is no such set (as for $P = \emptyset$). For finite $P$ this is the 0-1 matrix extremal function
-$\mathrm{ex}(n, M_P)$, the maximum number of ones in an $n \times n$ 0-1 matrix that does not
-contain the 0-1 matrix $M_P$ of $P$.
 
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(definitions of `ex(n, M)` and of `M_P`). -/
-public noncomputable def patternEx (n : ℕ) (P : Set (ℝ × ℝ)) : ℕ :=
-  sSup {k | ∃ A : Finset (ℕ × ℕ), A ⊆ Finset.range n ×ˢ Finset.range n ∧ A.card = k ∧
-    ¬ CellsContainPattern (A : Set (ℕ × ℕ)) P}
-
-/-- **The extremal function of the empty pattern vanishes.** For every natural number $n$,
-$\operatorname{ex}(n, M_\emptyset) = 0$, since every set of cells contains the empty pattern.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(definitions of `ex(n, M)` and of `M_P`). -/
-public theorem patternEx_empty (n : ℕ) : patternEx n ∅ = 0 := by
-  have h : ∀ A : Set (ℕ × ℕ), CellsContainPattern A ∅ :=
-    fun A => ⟨fun _ => 0, fun _ => 0, by simp [StrictMonoOn], by simp [StrictMonoOn], by simp⟩
-  simp [patternEx, h]
-
-/-- **The extremal function of a single point vanishes.** For every natural number $n$ and every
-point $p \in \mathbb{R}^2$, the 0-1 matrix extremal function of the one-point pattern $\{p\}$ on
-the $n \times n$ grid is zero: $\mathrm{ex}(n, M_{\{p\}}) = 0$. Indeed, a single point is contained
-in every nonempty set of cells.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(definitions of `ex(n, M)` and of `M_P`). -/
-public theorem patternEx_singleton (n : ℕ) (p : ℝ × ℝ) : patternEx n {p} = 0 := by
-  apply Nat.eq_zero_of_le_zero
-  apply csSup_le'
-  rintro k ⟨A, -, rfl, hA⟩
-  rcases A.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · simp
-  · exact absurd ⟨fun _ => a.1, fun _ => a.2, by simp, by simp, by simpa using ha⟩ hA
-
-/-- **Trivial upper bound for the 0-1 matrix extremal function.** Let $n$ be a natural number and
-$P \subseteq \mathbb{R}^2$ a set, and let $\mathrm{ex}(n, M_P)$ be the largest number of cells of
-the $n \times n$ grid $\{0, \dots, n - 1\}^2$ forming a set that does not contain $P$ ($0$ if
-there is no such set). Then $\mathrm{ex}(n, M_P) \le n^2$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
-(definitions of `ex(n, M)` and of `M_P`). -/
-public theorem patternEx_le_sq (n : ℕ) (P : Set (ℝ × ℝ)) : patternEx n P ≤ n ^ 2 := by
-  apply csSup_le'
-  rintro k ⟨A, hA, rfl, -⟩
-  simpa [sq] using Finset.card_le_card hA
 
 /-- **Inverse Ackermann function.** For a natural number $n$, the inverse Ackermann function
 $\alpha(n)$ is the least natural number $k$ with $n \le A(k, k)$, where $A$ is the two-argument
@@ -401,18 +339,6 @@ Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article 
 public theorem_wanted opx_isTheta_patternEx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
     (fun n : ℕ => opx n P) =Θ[Filter.atTop] (fun n : ℕ => (patternEx n P : ℝ))
 
-/-- **Lower bound for continuous Turán numbers of finite patterns.** Let $P$ be a finite subset of
-$\mathbb{R}^2$. For a natural number $n$, write $\mathrm{opx}(n, P)$ for the continuous Turán
-number of $P$ (the supremum of the Lebesgue measures of the open subsets of $[0, n]^2$ that do not
-contain $P$, or $0$ if there are none) and $\mathrm{ex}(n, M_P)$ for the 0-1 matrix extremal
-function of $P$ on the $n \times n$ grid. Then $\mathrm{ex}(n, M_P) = O(\mathrm{opx}(n, P))$ as
-$n \to \infty$ through the natural numbers; that is,
-$\mathrm{opx}(n, P) = \Omega(\mathrm{ex}(n, M_P))$, with constants depending on $P$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 3.2
-(`integers-2024-A1-thm-3-2`). -/
-public theorem_wanted patternEx_isBigO_opx {P : Set (ℝ × ℝ)} (hP : P.Finite) :
-    (fun n : ℕ => (patternEx n P : ℝ)) =O[Filter.atTop] (fun n : ℕ => opx n P)
 
 /-- **Upper bound for continuous Turán numbers of finite patterns.** Let $P$ be a finite subset of
 $\mathbb{R}^2$. Then the continuous Turán number $\mathrm{opx}(n, P)$ and the 0-1 matrix extremal
