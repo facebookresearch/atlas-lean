@@ -55,9 +55,9 @@ theorem objective_eq (c : κ → ℝ) (μ : ℝ) (x : κ → ℝ) :
 
 variable [Fintype ι]
 
-/-- Given feasibility of `x` and `z`, dual stationarity `Aᵀy + s = c`, and complementarity
-`xⱼsⱼ = μ`, the objective gap is the sum of the scalar gaps `t - 1 - log t` at `t = zⱼ/xⱼ`,
-scaled by `μ`. The equality itself does not need `μ > 0`. -/
+/-- Suppose `Ax = Az = b` and every coordinate of `x` and `z` is strictly positive. Given dual
+stationarity `Aᵀy + s = c` and complementarity `xⱼsⱼ = μ`, the objective gap is the sum of the
+scalar gaps `t - 1 - log t` at `t = zⱼ/xⱼ`, scaled by `μ`. The identity does not require `μ > 0`. -/
 theorem objective_sub_eq_sum_of_certificate {A : Matrix ι κ ℝ} {b : ι → ℝ} {c : κ → ℝ}
     {μ : ℝ} {x z s : κ → ℝ} {y : ι → ℝ}
     (hx : x ∈ positiveFeasible A b) (hz : z ∈ positiveFeasible A b)
@@ -115,8 +115,9 @@ theorem objective_lt_of_certificate {A : Matrix ι κ ℝ} {b : ι → ℝ} {c :
   rw [objective_sub_eq_sum_of_certificate hx hz hdual hcomp]
   exact mul_pos hμ hsum
 
-/-- The certified point `x` minimizes the barrier on the positive feasible set. Any positive
-feasible minimizer equals `x`. This does not assert existence of a central-path certificate. -/
+/-- At a positive parameter, the certified point `x` minimizes the barrier on the positive
+feasible set. Any positive feasible minimizer equals `x`. This does not assert existence of a
+central-path certificate. -/
 theorem isMinOn_and_eq_of_certificate {A : Matrix ι κ ℝ} {b : ι → ℝ} {c : κ → ℝ}
     {μ : ℝ} {x s : κ → ℝ} {y : ι → ℝ}
     (hμ : 0 < μ) (hx : x ∈ positiveFeasible A b)
