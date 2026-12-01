@@ -8,7 +8,7 @@ with $p_i+q_i=1$ and $p_i,q_i>0$ for $i=1,2,3$. Here $s$ is an unpaired base and
 
 $$p_2q_3z^2S(z)^2-(1-p_1q_2z)(1-p_3z^2)S(z)+q_1q_2z(1-p_3z^2)=0 .$$
 
-The grammar is consistent ($S(1)=1$) iff $(1+q_1)q_2\ge1$. The dominant singularity of $S$ is a square-root branch point $\rho_0$ with $1<\rho_0<\min\{1/(p_1q_2),1/\sqrt{p_3}\}$.
+The grammar is consistent ($S(1)=1$) iff $(1+q_1)q_2\ge1$. The dominant singularity of $S$ is a square-root branch point $\rho_0$, the smallest positive root of $R(z)=(1-p_1q_2z)^2(1-p_3z^2)-4p_2q_1q_2q_3z^3$, with $1\le\rho_0<\min\{1/(p_1q_2),1/\sqrt{p_3}\}$. Since $R(1)=q_3(p_2-q_1q_2)^2$, $\rho_0>1$ except on the boundary $(1+q_1)q_2=1$ of the consistent region, where $\rho_0=1$ (the source's Lemma 3.3 prints $1<\rho_0$ for all $p_i,q_i>0$).
 
 **Theorem.** Let $\mathbb X_n$ count, in a random structure with $n$ nucleotides drawn from the grammar, the base pairs, the helices, or the loops of a fixed type (hairpin, bulge, interior, multiloop). For all probability parameters outside a measure-zero set, given by a nondegeneracy condition $f(p_1,p_2,p_3)\ne0$, there are constants $\mu,\sigma>0$ with
 

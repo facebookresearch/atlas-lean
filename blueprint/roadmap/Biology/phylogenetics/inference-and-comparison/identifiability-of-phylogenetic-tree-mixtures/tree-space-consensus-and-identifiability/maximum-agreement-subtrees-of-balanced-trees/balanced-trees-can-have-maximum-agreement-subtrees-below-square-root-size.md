@@ -14,7 +14,7 @@ $$\mathrm{mast}(\mathcal S,\mathcal T)\ge n^{0.17}>n^{1/6}.$$
 
 ## Expansion
 
-The construction is recursive: the leaves are arranged so that each top-level split of $\mathcal S$ is spread evenly across the subtrees of $\mathcal T$ and vice versa, at every scale, which forces any agreement subtree to lose a constant factor of leaves at each of about $\log\log n$ levels relative to $\sqrt n$. The lower bound comes from choosing, at each level, the better of following a common subtree or combining agreement subtrees from the two halves, which yields a recursion with solution $n^{0.17}$. For random (uniform) binary trees the MAST exponent is a separate question, known to be strictly below $1/2$.
+The construction is recursive: the leaves are arranged so that each top-level split of $\mathcal S$ is spread evenly across the subtrees of $\mathcal T$ and vice versa, at every scale, which forces any agreement subtree to lose a constant factor of leaves at each of about $\log\log n$ levels relative to $\sqrt n$. The lower bound comes from choosing, at each level, the better of following a common subtree or combining agreement subtrees from the two halves, which yields a recursion with solution $n^{0.17}$. The counterexamples are atypical: for two balanced trees whose leaf labelings are chosen uniformly at random, the expected MAST size is $\Theta(n^{1/2})$, a result of Misra and Sullivant quoted in the source's Section 1.
 
 ## Sources
 

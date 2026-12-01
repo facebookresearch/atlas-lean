@@ -17,7 +17,7 @@ At stationarity $Y_\infty$ and $u(Y_\infty)f(u(Y_\infty),\xi_1)$ have the same l
 
 $$\mathbb{E}h(Y_\infty)=\mathbb{E}Y_\infty-\mathbb{E}u(Y_\infty)=\mathbb{E}\,\bar G\big(u(Y_\infty)\big)\le\max\bar G=M_{\det},$$
 
-with equality only if the escapement $u(Y_\infty)$ sits at $x_1$ almost surely, which forces the bang-bang policy and a self-sustaining threshold. For constant effort, $\mathbb{E}Y_\infty=\frac{1}{1-\theta}\mathbb{E}\bar F\big((1-\theta)Y_\infty\big)$, and Jensen's inequality for strictly concave $\bar F$ gives the strict loss. Environmental fluctuations are therefore generically detrimental to yield, and even when the mean is preserved the yield becomes variable.
+with equality only if the escapement $u(Y_\infty)$ sits at $x_1$ almost surely, which forces the bang-bang policy and a self-sustaining threshold. For constant effort, stationarity gives $\mathbb{E}Y_\infty=\mathbb{E}\bar F\big((1-\theta)Y_\infty\big)$ (the source's proof of Theorem 3.2 prints an extra factor $\frac{1}{1-\theta}$ here, which is inconsistent with its own next step $\mathbb{E}Y_\infty\le\bar F((1-\theta)\mathbb{E}Y_\infty)$). Jensen's inequality for strictly concave $\bar F$ then gives $\mathbb{E}Y_\infty<\bar F\big((1-\theta)\mathbb{E}Y_\infty\big)$ for non-degenerate $Y_\infty$. Since $y\mapsto\bar F((1-\theta)y)-y$ is concave and vanishes at $0$ and at the deterministic equilibrium $\hat y_\theta$, this forces $\mathbb{E}Y_\infty<\hat y_\theta$, which is the strict loss $\theta\,\mathbb{E}Y_\infty<\theta\hat y_\theta$. Environmental fluctuations are therefore generically detrimental to yield, and even when the mean is preserved the yield becomes variable.
 
 ## Sources
 

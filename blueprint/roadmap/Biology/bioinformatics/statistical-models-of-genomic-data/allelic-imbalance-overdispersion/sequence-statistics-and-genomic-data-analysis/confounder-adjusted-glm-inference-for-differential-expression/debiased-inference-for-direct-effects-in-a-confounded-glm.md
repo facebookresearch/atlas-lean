@@ -17,7 +17,7 @@ Under (H1)–(H4), Theorem 5 of the source gives $\|\hat{\mathbf B}-\mathbf B^*\
 
 $$r_{n,p}=\sqrt{\frac{(sd\log^2(nd))\vee\log(np)}{n}}+\sqrt{\frac{n^{1/2}}{(n\wedge p)^{3/2}\log(nd)}}+\sqrt{\frac{sd}{n\wedge p^{1-k}}},\qquad r'_{n,p}=\sqrt{sd}\,r_{n,p}+\frac{\sqrt n}{(n\wedge p)\log(nd)}.$$
 
-**Sample splitting and $\sigma_j$.** The data are split into $\mathcal D_1=\{(\mathbf x_i,\mathbf y_i)\}_{i=1}^n$ and an independent $\mathcal D_2=\{(\mathbf x_i,\mathbf y_i)\}_{i=n+1}^{2n}$ with latent factors $\mathbf z^*_i$; $(\hat{\mathbf B},\hat{\boldsymbol\Gamma})$ are fitted on $\mathcal D_2$ and the correction uses $\mathcal D_1$. With $\boldsymbol\epsilon_i=\mathbf y_i-A'(\boldsymbol\theta^*_i)$, the target scale is the conditional standard deviation
+**Sample splitting and $\sigma_j$.** The data are split into $\mathcal D_1=\{(\mathbf x_i,\mathbf y_i)\}_{i=1}^n$ and an independent $\mathcal D_2=\{(\mathbf x_i,\mathbf y_i)\}_{i=n+1}^{2n}$ with latent factors $\mathbf z^*_i$; $(\hat{\mathbf B},\hat{\boldsymbol\Gamma})$ are fitted on $\mathcal D_2$ and the correction uses $\mathcal D_1$. With $\boldsymbol\epsilon_i=\mathbf y_i-A'(\boldsymbol\theta^*_i)$, the target scale is the conditional standard deviation (its closed form uses the source's premise that the $\boldsymbol\epsilon_i$ are independent of $\hat{\mathbf u}$ and of the $\mathbf v_i$, equivalently of the $\hat\omega_i$, conditionally on $\{(\mathbf x_i,\mathbf z^*_i)\}_{i=1}^n$ and $\mathcal D_2$, together with $\mathrm{Cov}(\boldsymbol\epsilon_i\mid\boldsymbol\theta^*_i)=\mathrm{diag}(A''(\boldsymbol\theta^*_i))$)
 
 $$\sigma_j^2=\mathrm{Var}\Big(\hat{\mathbf u}^\top\frac{1}{\sqrt n}\sum_{i=1}^n\mathbf x_i\boldsymbol\epsilon_i^\top\mathbf v_i\ \Big|\ \{(\mathbf x_i,\mathbf z^*_i)\}_{i=1}^n,\ \mathcal D_2\Big)=\hat{\mathbf u}^\top\frac1n\sum_{i=1}^n\hat\omega_i^2\big(\mathbf e_j^\top\mathcal P^\perp_{\hat{\boldsymbol\Gamma}}\mathbf M_i\,\mathcal P^\perp_{\hat{\boldsymbol\Gamma}}\mathbf e_j\big)\mathbf x_i\mathbf x_i^\top\hat{\mathbf u},$$
 
@@ -29,7 +29,7 @@ $$\sqrt{n}\,\frac{\hat b^{\mathrm{de}}_{j1} - b^*_{j1}}{\sigma_j} \Rightarrow \m
 
 The choice $\hat\omega_i = A''(\hat\theta_{ij})$, with $\hat\theta_{ij}$ computed from $\mathcal D_2$ (the source's sample-splitting Algorithm E.2), satisfies (ii) with probability tending to one (Lemma E.3) and makes $\hat\sigma_j$ consistent for $\sigma_j$.
 
-**Proposition (simultaneous inference).** Let $t_j = \sqrt{n}(\hat b^{\mathrm{de}}_{j1} - b^*_{j1})/\hat\sigma_j$ and $\mathcal{N}_p = \{j : b^*_{j1} = 0\}$. Under the same assumptions, as $n, p, |\mathcal{N}_p| \to \infty$,
+**Proposition (simultaneous inference).** Fix $\alpha\in(0,1)$, write $z_q=\Phi^{-1}(1-q)$ with $\Phi$ the standard normal distribution function, let $t_j = \sqrt{n}(\hat b^{\mathrm{de}}_{j1} - b^*_{j1})/\hat\sigma_j$ and $\mathcal{N}_p = \{j : b^*_{j1} = 0\}$. Under the same assumptions, as $n, p, |\mathcal{N}_p| \to \infty$,
 
 $$\frac{1}{|\mathcal{N}_p|}\sum_{j \in \mathcal{N}_p}\mathbf{1}\{|t_j| > z_{\alpha/2}\} \xrightarrow{P} \alpha, \qquad \limsup\ \mathbb{P}\Big(\sum_{j \in \mathcal{N}_p}\mathbf{1}\{|t_j| > z_{\alpha/(2p)}\} \ge 1\Big) \le \alpha,$$
 
@@ -45,4 +45,4 @@ A Taylor expansion of $A'$ at $\hat\theta_{ij}$ splits the residual $\mathbf{y}_
 
 ## Sources
 
-- Jin-Hong Du, Larry Wasserman, Kathryn Roeder, "Simultaneous inference for generalized linear models with unmeasured confounders", arXiv:2309.07261 (2023): Section 3.3 (Assumption 4, Corollary 4, Theorem 5 on the estimation error of $\hat{\mathbf{B}}$ with the rates $r_{n,p}$, $r'_{n,p}$), Section 4.1 (debiased estimator (4.1), sample split and $\sigma_j^2$, optimization problem (4.4) for $\hat{\mathbf{u}}$, Theorem 6 on asymptotic normality), Section 4.2 (proposition on simultaneous inference); applied to differential expression in a lupus single-cell cohort (Section 6). <https://doi.org/10.48550/arXiv.2309.07261>
+- Jin-Hong Du, Larry Wasserman, Kathryn Roeder, "Simultaneous inference for generalized linear models with unmeasured confounders", arXiv:2309.07261 (2023): Section 3.3 (Assumption 4, Corollary 4, Theorem 5 on the estimation error of $\hat{\mathbf{B}}$ with the rates $r_{n,p}$, $r'_{n,p}$), Section 4.1 (debiased estimator (4.1), sample split and $\sigma_j^2$, optimization problem (4.4) for $\hat{\mathbf{u}}$, Theorem 6 on asymptotic normality), Section 4.2 (Proposition 7 on simultaneous inference), Appendix E (Algorithm E.2 and Lemma E.3 on the weights $\hat\omega_i$ and the consistency of $\hat\sigma_j$), numbering of v5 (2025); applied to differential expression in a lupus single-cell cohort (Section 6). <https://doi.org/10.48550/arXiv.2309.07261>

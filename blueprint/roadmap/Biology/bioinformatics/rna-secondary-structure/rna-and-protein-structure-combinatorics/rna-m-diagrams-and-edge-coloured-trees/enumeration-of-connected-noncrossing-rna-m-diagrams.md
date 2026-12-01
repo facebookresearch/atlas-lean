@@ -1,6 +1,6 @@
 # Enumeration of connected noncrossing RNA m-diagrams
 
-**Objects.** Fix integers $k, m \ge 1$.
+**Objects.** Fix integers $k\ge1$ and $m\ge3$. (The source states the results for all positive integers $k,m$, but for $m\le2$ the polygon below has at most two sides, and at $m=1$ the quantity $(m-2)k+2$ in (2) and (3) is $0$ for $k=2$ and negative for $k\ge3$.)
 - An *$m$-edge-coloured tree* on $k$ vertices is a tree whose edges carry symbols $S_1,\dots,S_m$ so that no two edges at a vertex share a symbol; it is *labelled* if its vertices are labelled $1,\dots,k$. Each $S_r$ acts on vertices by swapping the endpoints of the $S_r$-edge (fixing vertices with no $S_r$-edge), and the **circular order** of a labelled tree $G$ is the permutation $\sigma_G = S_m S_{m-1}\cdots S_1$, which is always a $k$-cycle.
 - An *RNA $m$-diagram of degree $k$* has $k$ vertices $1,\dots,k$ clockwise on a circle, each carrying the symbols $S_1,\dots,S_m$ clockwise; arcs join equal symbols at different vertices, each symbol used by at most one arc. It is *noncrossing* if it can be drawn without crossing arcs and *connected* if any two vertices are joined by a path (moving between symbols at a vertex is allowed). These are abstract RNA secondary structures in the circle representation, with each vertex a block of $m$ bases.
 - An $m$-angulation of a regular $((m-2)k+2)$-gon divides it by diagonals into $k$ $m$-gons; it is *diagonal-coloured* if each $m$-gon has sides coloured $S_1,\dots,S_m$ clockwise.

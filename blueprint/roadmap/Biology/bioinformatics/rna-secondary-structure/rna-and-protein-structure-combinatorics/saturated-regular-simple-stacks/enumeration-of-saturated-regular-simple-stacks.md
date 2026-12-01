@@ -4,9 +4,9 @@
 
 **Theorem (saturated $m$-regular simple stacks).** The number $R_s(n,k;m)$ of saturated $m$-regular simple stacks on $[n]$ with $k$ arcs is
 
-$$R_s(n,k;m)=[x^{n-2k}y^k]\,\frac{\bigl(y-y^2+xy+x^{m-1}(1-y)^2-x^{m+1}\bigr)^{k+1}}{(k+1)(1-x)^{k+1}(1-y)^{2(k+1)}}\qquad(n,k\ge0).$$
+$$R_s(n,k;m)=[x^{n-2k}y^k]\,\frac{\bigl(y-y^2+xy+x^{m-1}(1-y)^2-x^{m+1}\bigr)^{k+1}}{(k+1)(1-x)^{k+1}(1-y)^{2(k+1)}}\qquad(n\ge m-1,\ k\ge0).$$
 
-For $m=2$,
+For $0\le n\le m-2$ the empty stack is the only one, so $R_s(n,0;m)=1$ and $R_s(n,k;m)=0$ for $k\ge1$, while the formula gives $0$ for every $k$ (the source prints the range $n,k\ge0$). For $m=2$ and $n\ge1$,
 
 $$R_s(n,k;2)=\frac{1}{k+1}\sum_{t=1}^{k+1}\binom{k+1}{t}\binom{2t+k-1}{t-1}\binom{t}{n-2k-t}.$$
 

@@ -14,7 +14,7 @@ For an arbitrary graph, a coloring is *hierarchical* if for every disconnected s
 2. A coloring of $G$ is a **greedy coloring** iff it is hierarchical with respect to **every** binary cotree of $G$. In particular every cograph has a hierarchical coloring with respect to each of its binary cotrees, and one can be computed in polynomial time.
 3. For a coloring $\sigma$ of $G$, the following are equivalent: $\sigma$ is hierarchical with respect to some binary cotree; $\sigma$ is minimal along that cotree; $\sigma$ is modularly minimal; $\sigma$ is hierarchical.
 
-Every graph, not only every cograph, admits a hierarchical, a strictly hierarchical, and a modularly-minimal coloring.
+Every graph, not only every cograph, admits a hierarchical, a strictly hierarchical (for every disconnected strong module $G[X]$, $\sigma(M_i)\cap\sigma(M_j)\in\{\sigma(M_i),\sigma(M_j)\}$ for all maximal strong submodules $M_i,M_j$ of $G[X]$), and a modularly-minimal coloring.
 
 ## Expansion
 

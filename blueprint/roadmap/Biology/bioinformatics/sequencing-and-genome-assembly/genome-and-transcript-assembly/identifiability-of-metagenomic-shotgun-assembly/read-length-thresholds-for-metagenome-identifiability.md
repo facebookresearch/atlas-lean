@@ -1,14 +1,14 @@
 # Read-length thresholds for metagenome identifiability
 
-**Model.** A metagenomic sample consists of $M$ genomes $X^1,\dots,X^M\in\mathcal A^N$ over a finite alphabet $\mathcal A$, genome $m$ having i.i.d. symbols with law $p^m$, and the genomes are generated independently of each other. Shotgun sequencing gives the multiset $\mathcal R(X)$ of all length-$L$ substrings (reads) of all genomes. The collection is **identifiable** (event $I$) if no other collection of genomes, up to relabeling, has the same read multiset. For a law $p$ define the Rényi entropy of order two $H_2(p)=-\log\sum_ap(a)^2$ and, for two laws, $F(p,p')=-\log\sum_ap(a)p'(a)$ (so $F(p,p')\ge\tfrac12H_2(p)+\tfrac12H_2(p')$).
+**Model.** A metagenomic sample consists of $M$ genomes $X^1,\dots,X^M\in\mathcal A^N$ over a finite alphabet $\mathcal A$, genome $m$ having i.i.d. symbols with law $p^m$, and the genomes are generated independently of each other. Shotgun sequencing gives the multiset $\mathcal R(X)$ of all length-$L$ substrings (reads) of all genomes. The collection is **identifiable** (event $I$) if no other collection of genomes, up to relabeling, has the same read multiset. For a law $p$ define the Rényi entropy of order two $H_2(p)=-\log\sum_ap(a)^2$ and, for two laws, $F(p,p')=-\log\sum_ap(a)p'(a)$ (so $F(p,p')\ge\tfrac12H_2(p)+\tfrac12H_2(p')$, by the Cauchy–Schwarz inequality $\sum_ap(a)p'(a)\le(\sum_ap(a)^2)^{1/2}(\sum_ap'(a)^2)^{1/2}$; this remark is not in the source).
 
 **Theorem (sufficient read length).** Consider a sequence of problems $(M_n,N_n,L_n,P_n)$ with $N_n\to\infty$ and $H_2(p_n^m)\ge H_*>0$ for all genomes. If for some $\epsilon>0$
 
 $$L_n\ge\frac{2(1+\epsilon)}{H_*}\log(M_nN_n)$$
 
-for all large $n$, then $\mathbb P(I_n)\to1$, and a simple greedy overlap algorithm reconstructs all genomes.
+for all large $n$, then $\mathbb P(I_n)\to1$, and, with probability tending to one, a simple greedy overlap algorithm reconstructs all genomes.
 
-**Theorem (necessary read length).** Suppose $M_n\ge2$, $N_n\to\infty$, $\log(M_n)/N_n\to0$, there exist $F_*, F^* \in (0, \infty)$ such that $F_* \le F(p_n^m, p_n^{m'}) \le F^*$ for all $n$ and all pairs $1 \le m, m' \le M_n$, and $L_n\le\delta N_n$ for some $\delta<1$. With $C=\min\{1/F^*,\ 1/(2F^*-F_*)\}$, if for some $\epsilon>0$
+**Theorem (necessary read length).** Suppose $M_n\ge2$, $N_n\to\infty$, $\log(M_n)/N_n\to0$, there exist $F_*, F^* \in (0, \infty)$ such that $F_* \le F(p_n^m, p_n^{m'}) \le F^*$ for all $n$ and all pairs $1 \le m, m' \le M_n$, and there is $\delta\in(0,1)$ with $L_n\le\delta N_n$ for all large $n$. With $C=\min\{1/F^*,\ 1/(2F^*-F_*)\}$, if for some $\epsilon>0$
 
 $$L_n\le C(1-\epsilon)\log(M_nN_n)$$
 

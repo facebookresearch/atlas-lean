@@ -8,7 +8,7 @@ Assume $\gamma$ is continuous and positive on $(0,\infty)$, $\varphi\ge0$ with $
 
 $$\int_0^\delta\frac{dx}{\gamma(x)}=\infty,\qquad \int_0^\delta\frac{\varphi(x)}{\gamma(x)}\,dx=\infty .$$
 
-Set $Q(x)=\int_x^{\bar x}\varphi(y)/\gamma(y)\,dy$ and let $K$ be the transition operator of the post-jump chain $Y(t_k)$,
+Fix $\bar x>0$ and set $Q(x)=\int_x^{\bar x}\varphi(y)/\gamma(y)\,dy$ (another choice of $\bar x$ shifts $Q$ by a constant, which cancels in $K$ and in $u^*$) and let $K$ be the transition operator of the post-jump chain $Y(t_k)$,
 
 $$Kv(x)=\int_0^x h(x-z,z)\,\frac{\varphi(z)}{\gamma(z)}\,e^{-Q(z)}\int_z^\infty v(y)\,e^{Q(y)}\,dy\,dz .$$
 

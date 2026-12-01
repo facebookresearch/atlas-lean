@@ -12,7 +12,7 @@ $$
 \end{aligned}
 $$
 
-where $\partial_t^{\alpha}(\phi-\phi_0)=\partial_t\big(g_{1-\alpha}*(\phi-\phi_0)\big)$ with $g_{\beta}(t)=t^{\beta-1}/\Gamma(\beta)$ (a Caputo derivative written through the Riemann–Liouville form, which needs less regularity), $\varepsilon(\vec u)$ is the symmetric gradient, $G>0$ the shear modulus, $\nu<1/2$ the Poisson ratio, and typical uptake terms are $f=\phi(1-\phi)\psi/(K_\psi+\psi)$, $g=\phi(1-\phi)\chi/(K_\chi+\chi)$. Boundary data: no flux for $\mu$; $\vec u=0$ on a part $\Gamma_u$ of positive measure and traction-free elsewhere; Dirichlet data for $\psi,\chi$ on a part $\Gamma_\psi$ of positive measure and Neumann fluxes $\psi_b,\chi_b$ elsewhere.
+where $\partial_t^{\alpha}(\phi-\phi_0)=\partial_t\big(g_{1-\alpha}*(\phi-\phi_0)\big)$ with $g_{\beta}(t)=t^{\beta-1}/\Gamma(\beta)$ (a Caputo derivative written through the Riemann–Liouville form, which needs less regularity), $\varepsilon(\vec u)$ is the symmetric gradient, $G>0$ the shear modulus, $\nu\in(0,1/2)$ the Poisson ratio (the source writes $\nu<\tfrac12$, but (A5) divides by $\nu$, and its energy estimate uses the term $-\tfrac{G\nu}{1-2\nu}\|\nabla\cdot\vec u\|^2$ of the stored energy to absorb $\lambda\phi\,\nabla\cdot\vec u$, which needs $\nu>0$), and typical uptake terms are $f=\phi(1-\phi)\psi/(K_\psi+\psi)$, $g=\phi(1-\phi)\chi/(K_\chi+\chi)$. Boundary data: no flux for $\mu$; $\vec u=0$ on a part $\Gamma_u$ of positive measure and traction-free elsewhere; Dirichlet data for $\psi,\chi$ on a part $\Gamma_\psi$ of positive measure and Neumann fluxes $\psi_b,\chi_b$ elsewhere.
 
 **Theorem.** Assume
 

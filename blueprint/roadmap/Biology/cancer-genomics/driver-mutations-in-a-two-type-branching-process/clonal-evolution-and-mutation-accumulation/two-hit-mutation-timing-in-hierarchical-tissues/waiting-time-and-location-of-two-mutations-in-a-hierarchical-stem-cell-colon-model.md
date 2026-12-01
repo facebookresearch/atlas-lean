@@ -7,7 +7,7 @@
 2. If $1/(N(\log N)^2)\ll v_1v_2\ll 1/N$ and $\sqrt{v_1v_2N}\gg u_1$, then $\sqrt{v_1v_2N}\,\tau\Rightarrow Y$, and $\sigma,\rho\to 1$.
 3. If $v_1v_2\gg 1/N$, then $\sqrt{v_1v_2N}\,\tau\Rightarrow Y$, and $\sigma,\rho\to1$.
 4. If $u_1$ dominates the daughter pathway ($u_1\gg v_1v_2N\log N$ in the first regime, or $u_1\gg\sqrt{v_1v_2N}$ in the second) and $u_2\ll 1/\log N$, $u_2\ll Nv_2$, then $u_1\tau\Rightarrow X$, the first mutation hits the stem cell with probability $\to1$, and $\rho\to\alpha\wedge1$.
-5. Under the same $u_1$-dominance but $u_2\gg1/\log N$ or $u_2\gg Nv_2$: if $u_1\ll u_2$ then $u_1\tau\Rightarrow X$; if $u_1\sim Au_2$ with $A\ge1$ then $u_1\tau\Rightarrow X+Z$ with $Z\sim\mathrm{Exp}(1/A)$ independent; both mutations occur on the stem cell with probability $\to1$.
+5. Under the same $u_1$-dominance but $u_2\gg1/\log N$ or $u_2\gg Nv_2$: if $u_1\ll u_2$ then $u_1\tau\Rightarrow X$; if $u_1\sim Au_2$ with $0<A\le1$ then $u_1\tau\Rightarrow X+Z$ with $Z\sim\mathrm{Exp}(1/A)$ (rate $1/A$) independent (the source prints $A\ge1$, which together with the standing assumption $u_1\le u_2$ leaves only $A=1$); both mutations occur on the stem cell with probability $\to1$.
 
 ## Expansion
 

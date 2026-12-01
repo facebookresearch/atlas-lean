@@ -8,7 +8,7 @@ $$
 
 with correlated Brownian environmental noise $\mathbf E=\Gamma^\top\mathbf B$, $\Gamma^\top\Gamma=\Sigma$. Assume the standing conditions: locally Lipschitz coefficients, non-degenerate noise, dissipativity at infinity, and $g_i^2$ growing slightly slower than $|f_i|$. For an ergodic invariant probability measure $\mu$ with species support $I_\mu\subseteq\{1,2,3\}$, the invasion rates are $\lambda_i(\mu)=\int(f_i-\tfrac{\sigma_{ii}}{2}g_i^2)\,d\mu$. Let $p_y(\mu)$ be the probability, starting from $y$, that the occupation measures $\frac1t\int_0^t\mathbf 1_{\{\mathbf X(s)\in\cdot\}}ds$ converge to $\mu$ and every species outside $I_\mu$ declines at an exponential rate. $\mathbf X$ is **strongly stochastically persistent** if there is a unique invariant probability measure $\mu$ with $I_\mu=\{1,2,3\}$ and $p_y(\mu)=1$ for all $y\in(0,\infty)^3$.
 
-**Theorem.** Assume $\mathbf X$ is not a rock–paper–scissors system, and that all invasion rates are non-zero: $\lambda_i(\mu)\neq0$ for every ergodic $\mu$ and $i\notin I_\mu$.
+**Theorem.** Assume $\mathbf X$ is not a rock–paper–scissors system of either type: type (a) as defined in the dependency below, or type (b), where all six inequalities are reversed, $\max\{\lambda_1(\mu_2),\lambda_2(\mu_3),\lambda_3(\mu_1)\}<0<\min\{\lambda_1(\mu_3),\lambda_2(\mu_1),\lambda_3(\mu_2)\}$ (both types require $\lambda_i(\boldsymbol\delta_0)>0$ for all $i$; exchanging the labels of species $2$ and $3$ turns type (b) into type (a)). Assume also that all invasion rates are non-zero: $\lambda_i(\mu)\neq0$ for every ergodic $\mu$ and $i\notin I_\mu$.
 
 *(1) Persistence.* $\mathbf X$ is strongly stochastically persistent iff
 
