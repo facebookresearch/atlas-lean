@@ -41,12 +41,16 @@ $k$-generalized Markov triple, and every such triple $(a,b,c)$ with $a < b$ and 
 at exactly one path. The ordering of the endpoints identifies the last move, and a Vieta jump
 at the middle entry recovers the preceding vertex.
 
+For every natural number $k$, the two first moves of the wide tree lead to the same triple.
+Thus every wide vertex is a $k$-generalized Markov triple, and each such triple $(a,b,c)$ with
+$a < b$ and $c < b$ occurs on exactly one path in each first branch.
+
 ## References
 
 * Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
   Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Theorems 1.9 and 3.5,
-  Corollary 2.2, Propositions 3.4 (p. 10) and 3.17, and Sections 2 and 3.1 (numerical descent and
-  lifting).
+  Proposition 2.1 and Corollary 2.2 (p. 7), Propositions 3.4 (p. 10) and 3.17, and Sections 2
+  and 3.1 (numerical descent and lifting). https://math.colgate.edu/~integers/aa91/aa91.pdf#page=7
 * Martin Aigner, *Markov's Theorem and 100 Years of the Uniqueness Conjecture:
   A Mathematical Journey from Irrational Numbers to Perfect Matchings*, Springer, Cham, 2013,
   Theorems 4.7 and 4.8, as cited by Gyoda and Maruyama for Theorem 1.9 and the $k=0$ case of
@@ -55,7 +59,8 @@ at the middle entry recovers the preceding vertex.
   identification `cohn_root` from this module.
 * Yasuaki Gyoda and Kodai Matsushita, *Generalization of Markov Diophantine Equation via
   Generalized Cluster Algebra*, Electronic Journal of Combinatorics 30 (4) (2023), #P4.10,
-  pp. 1–20, Theorem 1, as cited by Gyoda and Maruyama for the numerical tree.
+  pp. 1–20, Theorem 1 (p. 2), as cited by Gyoda and Maruyama for the numerical tree.
+  https://www.combinatorics.org/ojs/index.php/eljc/article/view/v30i4p10/pdf
 * The numerical tree proof reuses `markov_child`, `markov_jump`, `markov_descent_lt` and
   `markov_equal_endpoints` in this module and uses the descent and last-step analysis of
   `cohn_exists` and `cohn_tree_injective` for numerical rather than matrix vertices.
@@ -480,6 +485,35 @@ public theorem genMarkovTree_isGenMarkovTriple_and_once (k : ℕ) :
       (genMarkovTree k w).2.2) ∧
     ∀ a b c, IsGenMarkovTriple k a b c → a < b → c < b → ∃! w, genMarkovTree k w = (a, b, c) :=
   ⟨fun w => (markov_tree_vertex k w).1, fun _ _ _ => markov_tree_once⟩
+
+/-- **Generalized Markov triples in the wide Markov tree.** Let $k$ be a natural number. Every
+vertex of the wide $k$-generalized Markov tree $\mathrm{WMT}(k)$ is a $k$-generalized Markov
+triple. Moreover, every $k$-generalized Markov triple $(a, b, c)$ with $a < b$ and $c < b$ is
+the vertex of $\mathrm{WMT}(k)$ at exactly one path that starts with a left step, and at exactly
+one path that starts with a right step.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 2.1 (citing Gyoda and
+Matsushita, Theorem 1). -/
+public theorem wideGenMarkovTree_isGenMarkovTriple_and_twice (k : ℕ) :
+    (∀ w, IsGenMarkovTriple k (wideGenMarkovTree k w).1 (wideGenMarkovTree k w).2.1
+      (wideGenMarkovTree k w).2.2) ∧
+    ∀ a b c, IsGenMarkovTriple k a b c → a < b → c < b →
+      (∃! w, wideGenMarkovTree k (false :: w) = (a, b, c)) ∧
+        ∃! w, wideGenMarkovTree k (true :: w) = (a, b, c) := by
+  obtain ⟨hvertices, hunique⟩ := genMarkovTree_isGenMarkovTriple_and_once k
+  constructor
+  · intro w
+    cases w with
+    | nil =>
+      rw [wideGenMarkovTree_nil]
+      exact isGenMarkovTriple_one_one_one k
+    | cons d w =>
+      rw [wideGenMarkovTree_cons]
+      exact hvertices w
+  · intro a b c h hab hcb
+    have hw := hunique a b c h hab hcb
+    constructor <;> simpa only [wideGenMarkovTree_cons] using hw
 
 private theorem cohn_root {k : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
     (h : IsGenCohnTriple k P Q R 1 (k + 2) 1) :
