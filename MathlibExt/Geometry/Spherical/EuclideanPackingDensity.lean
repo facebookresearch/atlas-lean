@@ -19,8 +19,10 @@ and `euclideanPackingDensity`.
 
 module
 
+public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import Mathlib.Order.Filter.ENNReal
 public import Mathlib.Topology.MetricSpace.Thickening
-public import MathlibExt.Geometry.SpherePackingDensityFour
+public import MathlibExt.Geometry.Spherical.BallPacking
 
 /-!
 # Upper density of a Euclidean sphere packing
@@ -32,10 +34,10 @@ limsup as the radius tends to infinity. The supremum over all such packings is t
 
 ## References
 
+* H. Cohn, *A conceptual breakthrough in sphere packing*, Notices Amer. Math. Soc. 64 (2017),
+  no. 2, 102–115, §1. <https://arxiv.org/abs/1611.01685>
 * OpenAI, `ten-proofs`, `ComparatorChallenges/A_SpherePacking.lean`, lines 58–77.
   <https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/A_SpherePacking.lean#L58-L77>
-* `MathlibExt.Geometry.SpherePackingDensityFour`, for the four-dimensional radius convention
-  and the finite-radius fraction using closed packed balls.
 -/
 
 @[expose] public section
@@ -79,8 +81,11 @@ def densityAtRadius (R : ℝ) : ℝ≥0∞ := coveredBallFraction volume P.occup
 
 /-- **Upper density of a Euclidean packing.** The limit superior of the covered fraction
 in origin-centered open balls as their real radius tends to infinity, in $[0,\infty]$.
-Nonpositive radii do not affect the limit superior. Source: OpenAI, `A_SpherePacking.lean`,
-lines 72–74. -/
+Nonpositive radii do not affect the limit superior.
+
+Source: H. Cohn, *A conceptual breakthrough in sphere packing*, §1 (closed instead of open
+observation balls, with the same volume fraction at positive radii); OpenAI,
+`A_SpherePacking.lean`, lines 72–74. -/
 def upperDensity : ℝ≥0∞ := limsup P.densityAtRadius atTop
 
 /-- **Membership in the occupied region.** A point is occupied exactly when its distance to
@@ -163,42 +168,14 @@ lemma le_upperDensity_of_frequently_le {a : ℝ≥0∞}
 lemma upperDensity_le_one : P.upperDensity ≤ 1 :=
   P.upperDensity_le_of_eventually_le (Eventually.of_forall P.densityAtRadius_le_one)
 
-/-- **Comparison with four-dimensional packed-ball radii.** A separated-center packing in
-$\mathbb{R}^4$ gives a packing with the same centers and packed-ball radius $s/2$ in
-`SpherePackingDensityFour`. For every positive observation radius their finite-radius
-fractions at the origin agree: including the countably many sphere boundaries does not change
-the volume. This compares the fractions at the origin, not a supremum over observation centers. -/
-lemma exists_packingFour (P : EuclideanPacking 4) :
-    ∃ Q : SpherePackingDensityFourWanted.Packing,
-      Q.centers = P.centers ∧ Q.radius = P.separation / 2 ∧
-      ∀ R : SpherePackingDensityFourWanted.PositiveRadius,
-        SpherePackingDensityFourWanted.finiteRadiusDensity Q 0 R = P.densityAtRadius R := by
-  let Q : SpherePackingDensityFourWanted.Packing :=
-    ⟨P.separation / 2, half_pos P.separation_pos, P.centers, P.pairwiseDisjoint_ball⟩
-  refine ⟨Q, rfl, rfl, fun R ↦ ?_⟩
-  simp only [SpherePackingDensityFourWanted.finiteRadiusDensity, densityAtRadius,
-    coveredBallFraction]
-  congr 1
-  apply measure_congr
-  have : Countable P.centers := P.centers_countable.to_subtype
-  have h₁ : SpherePackingDensityFourWanted.packingRegion Q =
-      ⋃ c : P.centers, closedBall c.val (P.separation / 2) := by
-    simp only [SpherePackingDensityFourWanted.packingRegion,
-      SpherePackingDensityFourWanted.packedBall, iUnion_subtype]
-    rfl
-  have hopen : P.occupiedRegion = ⋃ c : P.centers, ball c.val (P.separation / 2) := by
-    rw [occupiedRegion, Metric.thickening_eq_biUnion_ball, iUnion_subtype]
-  rw [h₁, hopen]
-  refine (EventuallyEqSet.countable_iUnion fun c ↦ ?_).inter .rfl
-  rw [ae_eq_set, closedBall_sdiff_ball, sdiff_eq_empty.mpr ball_subset_closedBall, measure_empty]
-  exact ⟨Measure.addHaar_sphere_of_ne_zero volume c.val (half_pos P.separation_pos).ne', rfl⟩
-
 end EuclideanPacking
 
 /-- **Euclidean sphere-packing constant.** In any natural-number dimension $d$, $\Delta_d$ is
 the supremum in $[0,\infty]$ of upper densities over all packings by positively separated
 centers in $\mathbb{R}^d$. The densities use the occupied open balls of half the separation
-and origin-centered open observation balls. No attainment is required. Source: OpenAI,
+and origin-centered open observation balls. No attainment is required.
+
+Source: H. Cohn, *A conceptual breakthrough in sphere packing*, §1; OpenAI,
 `A_SpherePacking.lean`, lines 76–77. -/
 def euclideanPackingDensity (d : ℕ) : ℝ≥0∞ := ⨆ P : EuclideanPacking d, P.upperDensity
 
