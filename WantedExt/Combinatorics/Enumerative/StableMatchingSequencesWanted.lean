@@ -14,7 +14,11 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Rat.Defs
 public import MathlibExt.Combinatorics.Enumerative.GaleShapleyOneRound
+public import MathlibExt.Combinatorics.Enumerative.StableMatchingDisjointProfiles
+public import MathlibExt.Combinatorics.Enumerative.GaleShapleySameTaste
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingHellCouples
+public import MathlibExt.Combinatorics.Enumerative.StableMatchingLatinSoulmates
+public import MathlibExt.Combinatorics.Enumerative.StableMatchingOutcastProfiles
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingSequences
 public import MathlibExt.Combinatorics.Enumerative.StableMatchingSoulmates
 
@@ -29,33 +33,6 @@ namespace StableMatchingSequences
 open Finset Nat
 
 variable {n : ℕ}
-
-/-- **Gale–Shapley rounds when all men have the same preferences.** Let $P$ be a preference
-profile for $n$ men and $n$ women in which all men rank the women in the same order. Then the
-men-proposing Gale–Shapley algorithm on $P$ ends in exactly $n$ rounds.
-
-Source: Borodin, Duncan, Litchev, Liu, Moroz, Qian, Raghavan, Rastogi, Voigt,
-and Khovanova, *Sequences of the Stable Matching Problem*, Journal of Integer
-Sequences 27 (2024), Article 24.2.2, Proposition 1
-(`jis-2024-24.2.2-prop-1`). -/
-public theorem_wanted galeShapleyRounds_of_same_taste (P : PreferenceProfile n)
-    (h : ∀ i i' : Fin n, P.1 i = P.1 i') :
-    galeShapleyRounds P = n
-
-/-- **Counting disjoint preference profiles.** Call a preference profile for $n$ men and $n$ women
-disjoint if for every pair of positions $(r, s)$ there is exactly one man–woman pair in which the
-man ranks the woman at position $r$ and the woman ranks the man at position $s$. For every natural
-number $n$, the number of disjoint profiles is at most $(n^2)!$ and is divisible by $(n!)^2$.
-
-Source: Borodin et al., *Sequences of the Stable Matching Problem*, Journal of
-Integer Sequences 27 (2024), Article 24.2.2, Proposition 3
-(`jis-2024-24.2.2-prop-3`). -/
-public theorem_wanted disjoint_profiles_card_le_and_dvd (n : ℕ) :
-    Nat.card {P : PreferenceProfile n //
-        Function.Bijective fun ij : Fin n × Fin n => ((P.1 ij.1).symm ij.2, (P.2 ij.2).symm ij.1)} ≤
-        (n ^ 2)! ∧
-      (n ! ) ^ 2 ∣ Nat.card {P : PreferenceProfile n //
-        Function.Bijective fun ij : Fin n × Fin n => ((P.1 ij.1).symm ij.2, (P.2 ij.2).symm ij.1)}
 
 /-- **Outsiders without soulmate pairs.** Let $n$ and $k$ be natural numbers, where $n - k$ is
 read as $0$ when $k > n$. Consider the $n - k$ men $k, \dots, n - 1$ and the $n - k$ women
@@ -101,23 +78,6 @@ public theorem_wanted soulmate_profiles_card (n k : ℕ) :
           (-1 : ℤ) ^ i * ((n - k).choose i : ℤ) ^ 2 * ((n - 1)! : ℤ) ^ (2 * i) * (i ! : ℤ) *
             (n ! : ℤ) ^ (2 * n - 2 * k - 2 * i)
 
-/-- **Profiles with Latin-square men's preferences, counted by soulmate pairs.** For all
-$n, k \in \mathbb{N}$, the number of preference profiles of $n$ men and $n$ women in which, for
-every position $r$, different men rank different women at position $r$ (the men's rankings form
-a Latin square), and which have exactly $k$ soulmate pairs, is
-$$L_n \binom{n}{k} (n-1)^{n-k} ((n-1)!)^n,$$
-where $L_n$ is the number of Latin squares of order $n$.
-
-Here $n - 1$ and $n - k$ are truncated subtractions in $\mathbb{N}$.
-
-Source: Borodin et al., *Sequences of the Stable Matching Problem*, Journal of
-Integer Sequences 27 (2024), Article 24.2.2, Theorem 8
-(`jis-2024-24.2.2-thm-8`). -/
-public theorem_wanted men_latin_soulmate_profiles_card (n k : ℕ) :
-    Nat.card {P : PreferenceProfile n //
-        (∀ r : Fin n, Function.Injective fun i => P.1 i r) ∧ soulmatePairCount P = k} =
-      latinSquareCount n * n.choose k * (n - 1) ^ (n - k) * ((n - 1)!) ^ n
-
 /-- **Mutually Latin profiles with $k$ soulmate pairs.** Let $n$ and $k$ be natural numbers and
 let $L_n$ be the number of Latin squares of order $n$. Call the men's preferences of a preference
 profile for $n$ men and $n$ women Latin when, for every position $r$, distinct men rank distinct
@@ -136,20 +96,6 @@ public theorem_wanted mutually_latin_soulmate_profiles_card (n k : ℕ) :
           (∀ r : Fin n, Function.Injective fun j => P.2 j r) ∧ soulmatePairCount P = k} : ℚ) =
       (latinSquareCount n : ℚ) ^ 2 / (n ! : ℚ) * (n.choose k : ℚ) *
         ∑ i ∈ range (n - k + 1), (-1 : ℚ) ^ i * ((n - k)! : ℚ) / (i ! : ℚ)
-
-/-- **Profiles with a pair of outcasts.** In a preference profile for $n$ men and $n$ women, a man
-$i$ and a woman $j$ form a pair of outcasts when every man other than $i$ ranks $j$ last and every
-woman other than $j$ ranks $i$ last. The number of preference profiles with at least one pair of
-outcasts is $14$ if $n = 2$ and $n^4 ((n-1)!)^{2n}$ if $n \ne 2$ (this is $0$ for $n = 0$).
-
-Source: Borodin et al., *Sequences of the Stable Matching Problem*, Journal of
-Integer Sequences 27 (2024), Article 24.2.2, Proposition 14
-(`jis-2024-24.2.2-prop-14`). -/
-public theorem_wanted outcast_profiles_card (n : ℕ) :
-    Nat.card {P : PreferenceProfile n // ∃ i j : Fin n,
-        (∀ i' : Fin n, i' ≠ i → manRank P i' j = n - 1) ∧
-          (∀ j' : Fin n, j' ≠ j → womanRank P j' i = n - 1)} =
-      if n = 2 then 14 else n ^ 4 * ((n - 1)!) ^ (2 * n)
 
 end
 
