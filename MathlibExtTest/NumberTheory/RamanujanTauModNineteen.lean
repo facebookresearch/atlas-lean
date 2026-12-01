@@ -67,3 +67,27 @@ example : generalizedTau 24 39 ≡ generalizedTau 5 39 - generalizedTau 5 20 - 1
         rcases hr with rfl | rfl | rfl <;> simp)
       fun r _ hr => ite_eq_right fun h' => hr (ramanujanTauModNineteenTest_mem h')] at h
   simpa [pentagonal_def, generalizedTau_one, sub_eq_add_neg, add_comm, add_left_comm] using h
+
+-- At n = 1, only r = 0 contributes. The two linear coefficients are -24 and -11.
+example : generalizedTau 24 2 ≡
+    ∑ r ∈ Finset.Icc (-1 : ℤ) 1,
+      if 13 * pentagonal r ≤ 1 then
+        (r.negOnePow : ℤ) * generalizedTau 11 (1 - 13 * pentagonal r + 1)
+      else 0 [ZMOD 13] := by
+  have hEuler : PowerSeries.coeff 1 (PowerSeries.pentagonalSeries ℤ) = -1 := by
+    simpa [pentagonal_def] using PowerSeries.coeff_pentagonalSeries_pentagonal ℤ 1
+  have hlinear (k : ℕ) : generalizedTau k (1 + 1) = -(k : ℤ) := by
+    rw [generalizedTau_natCast, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one_pow,
+      hEuler, constantCoeff_pentagonalSeries_int]
+    simp
+  rw [show generalizedTau 24 2 = -24 from hlinear 24,
+    show Finset.Icc (-1 : ℤ) 1 = {-1, 0, 1} by decide]
+  norm_num [pentagonal_def, show generalizedTau 11 2 = -11 from hlinear 11, Int.ModEq]
+
+-- Client at the first index where the term with r = 1 contributes.
+example : generalizedTau 24 14 ≡
+    ∑ r ∈ Finset.Icc (-13 : ℤ) 13,
+      if 13 * pentagonal r ≤ 13 then
+        (r.negOnePow : ℤ) * generalizedTau 11 (13 - 13 * pentagonal r + 1)
+      else 0 [ZMOD 13] :=
+  ramanujanTau_succ_modEq_pentagonal_tau_eleven 13 (by decide)
