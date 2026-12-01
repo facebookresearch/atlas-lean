@@ -70,15 +70,14 @@ public theorem_wanted polarNewtonSchulz_normalized (G : Matrix (Fin m) (Fin n) �
     (∀ i, s i / ‖G‖ ∈ Ioc 0 1) ∧ X.polarFactor = G.polarFactor ∧
       Tendsto (fun k : ℕ => (polarNewtonSchulz^[k]) X) atTop (𝓝 G.polarFactor)
 
-/-- The canonical polar factor of the zero matrix is zero. -/
-public theorem_wanted polarFactor_zero : (0 : Matrix (Fin m) (Fin n) ℝ).polarFactor = 0
-
 open scoped Matrix.Norms.L2Operator in
-/-- For real rectangular matrices whose full thin singular-value list lies in a positive compact
-interval $[l,u]$, the maximum spectral error of the odd matrix action is
+/-- Let $m,n\ge 1$ be integers and $0<l\le u$. Among real $m\times n$ matrices whose full
+list of $\min(m,n)$ singular values lies in $[l,u]$, the largest spectral-norm distance
+between the canonical polar factor and the odd action $p(X)=Xq(X^{\mathsf T}X)$ is
 $\max_{x\in[l,u]}|1-xq(x^2)|$, and both maxima are attained. See *The Polar Express*,
-arXiv:2505.16932v5, equations (3)–(6) and Appendix E, for the worst-case reduction. Attainment
-here allows a rectangular diagonal matrix with a maximizing singular value. -/
+arXiv:2505.16932v5, equations (3)–(6) and Appendix E, for the worst-case reduction. A
+rectangular diagonal matrix with every singular value equal to a scalar maximizer attains the
+matrix maximum. -/
 public theorem_wanted oddPolarPolynomialEval_worst_case (q : Polynomial ℝ)
     (hm : 0 < m) (hn : 0 < n) {l u : ℝ} (hl : 0 < l) (hlu : l ≤ u) :
     let admissible : Set (Matrix (Fin m) (Fin n) ℝ) := {X |
@@ -101,9 +100,9 @@ public theorem_wanted oddPolarPolynomialEval_iterate_error (q : Polynomial ℝ) 
     IsGreatest (range fun i => |1 - sₖ i|) ‖X.polarFactor - Y‖
 
 /-- With $p(x)=(15x-10x^3+3x^5)/8$, iterating the classical quintic on a compact SVD with
-positive singular values in $(0,1]$ converges to the canonical polar factor. This is the
-classical choice discussed in the polar-iteration task card. The monotone convergence on
-$(0,1]$ follows from $p(x)-x=x(1-x^2)(7-3x^2)/8$ and $p'(x)=15(1-x^2)^2/8$. -/
+positive singular values in $(0,1]$ converges to the canonical polar factor. See *The Polar
+Express*, arXiv:2505.16932v5, §1.2, for the polynomial. Monotone convergence on $(0,1]$
+follows from $p(x)-x=x(1-x^2)(7-3x^2)/8$ and $p'(x)=15(1-x^2)^2/8$. -/
 public theorem_wanted tendsto_polarClassicalQuintic_iterate (X : Matrix (Fin m) (Fin n) ℝ)
     (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ)
     (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hX : X = U * diagonal s * Vᵀ)

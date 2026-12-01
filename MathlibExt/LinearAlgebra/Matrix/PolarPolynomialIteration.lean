@@ -40,41 +40,33 @@ open Polynomial
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
 
 /-- For $q(y)=\sum_j c_j y^j$, the odd polynomial $p(x)=xq(x^2)$ acts on a real rectangular
-matrix $X$ by $\sum_j c_j X(X^{\mathsf T}X)^j$. The powers use the column Gram matrix. -/
+matrix $X$ by $Xq(X^{\mathsf T}X)=\sum_j c_j X(X^{\mathsf T}X)^j$. The powers use the column
+Gram matrix. -/
 @[expose] public noncomputable def oddPolarPolynomialEval (q : Polynomial ℝ) (X : Matrix m n ℝ) :
     Matrix m n ℝ :=
-  q.sum fun j c => c • (X * (Xᵀ * X) ^ j)
+  X * aeval (Xᵀ * X) q
 
 /-- The action of one odd monomial has no other summands. -/
 @[simp] public lemma oddPolarPolynomialEval_monomial (j : ℕ) (c : ℝ) (X : Matrix m n ℝ) :
     oddPolarPolynomialEval (monomial j c) X = c • (X * (Xᵀ * X) ^ j) := by
-  simp [oddPolarPolynomialEval]
+  rw [oddPolarPolynomialEval, aeval_monomial, Algebra.algebraMap_eq_smul_one,
+    Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul]
 
 /-- The constant coefficient of `q` multiplies the linear term in the odd polynomial. -/
 @[simp] public lemma oddPolarPolynomialEval_C (c : ℝ) (X : Matrix m n ℝ) :
     oddPolarPolynomialEval (C c) X = c • X := by
-  simp [oddPolarPolynomialEval]
+  rw [oddPolarPolynomialEval, aeval_C, Algebra.algebraMap_eq_smul_one,
+    Matrix.mul_smul, Matrix.mul_one]
 
 /-- Addition of coefficient polynomials gives pointwise addition of their matrix actions. -/
 public lemma oddPolarPolynomialEval_add (p q : Polynomial ℝ) (X : Matrix m n ℝ) :
     oddPolarPolynomialEval (p + q) X = oddPolarPolynomialEval p X + oddPolarPolynomialEval q X := by
-  unfold oddPolarPolynomialEval
-  exact sum_add_index p q _ (fun _ => zero_smul _ _) (fun _ _ _ => add_smul _ _ _)
-
-/-- The rectangular odd action is ordinary algebra evaluation on the column Gram matrix,
-followed by left multiplication by the input. -/
-public lemma oddPolarPolynomialEval_eq_mul_aeval (q : Polynomial ℝ) (X : Matrix m n ℝ) :
-    oddPolarPolynomialEval q X = X * aeval (Xᵀ * X) q := by
-  induction q using Polynomial.induction_on' with
-  | add p q hp hq => rw [oddPolarPolynomialEval_add, hp, hq, aeval_add, Matrix.mul_add]
-  | monomial j c =>
-    rw [oddPolarPolynomialEval_monomial, aeval_monomial, Algebra.algebraMap_eq_smul_one,
-      Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul]
+  simp only [oddPolarPolynomialEval, aeval_add, Matrix.mul_add]
 
 /-- Every odd polynomial fixes the zero rectangular matrix. -/
 @[simp] public lemma oddPolarPolynomialEval_zero_matrix (p : Polynomial ℝ) :
     oddPolarPolynomialEval p (0 : Matrix m n ℝ) = 0 := by
-  simp [oddPolarPolynomialEval, Polynomial.sum_def]
+  simp only [oddPolarPolynomialEval, Matrix.zero_mul]
 
 /-- One cubic Newton–Schulz update in exact arithmetic:
 $X \mapsto \tfrac32 X - \tfrac12 X(X^{\mathsf T}X)$.
@@ -179,7 +171,7 @@ public lemma oddPolarPolynomialEval_iterate_factorization {r : Type*} [Fintype r
   | succ k ih => rw [Function.iterate_succ_apply', ih, oddPolarPolynomialEval_zero_matrix]
 
 /-- The coefficient polynomial $q(y)=(15-10y+3y^2)/8$ for the classical odd quintic
-$p(x)=xq(x^2)=(15x-10x^3+3x^5)/8$. This is the quintic in the polar-iteration task card. -/
+$p(x)=xq(x^2)=(15x-10x^3+3x^5)/8$. See *The Polar Express*, arXiv:2505.16932v5, §1.2. -/
 @[expose] public noncomputable def polarClassicalQuintic : Polynomial ℝ :=
   C (15 / 8) + monomial 1 (-10 / 8) + monomial 2 (3 / 8)
 
