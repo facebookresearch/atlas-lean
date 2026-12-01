@@ -18,24 +18,35 @@ open MathlibExt.Probability.Statistics.Measurement
 noncomputable section
 
 -- The two-site family has mass `p` at zero and mass `1 - p` at one.
-private def twoSite (p : ℝ) (hp : p ∈ Set.Icc 0 1) : Clustering where
-  locations := {0, 1}
-  weight t := if t = 0 then p else 1 - p
-  nonneg t _ := by split <;> first | exact hp.1 | exact sub_nonneg.mpr hp.2
-  total := by simp [zero_ne_one]
+private def twoSite (p : ℝ) (hp : p ∈ Set.Icc 0 1) : Clustering :=
+  Convexity.StdSimplex.duple 0 1 hp.1 (sub_nonneg.mpr hp.2) (by ring)
+
+private theorem cdf_duple (a b : ℝ) {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hs : p + q = 1)
+    (x : ℝ) :
+    Clustering.cdf (Convexity.StdSimplex.duple a b hp hq hs) x =
+      (if a ≤ x then p else 0) + (if b ≤ x then q else 0) := by
+  rw [Clustering.cdf, Convexity.StdSimplex.weights_duple,
+    Finsupp.sum_add_index' (by simp) (fun t _ _ => by by_cases ht : t ≤ x <;> simp [ht]),
+    Finsupp.sum_single_index (by simp), Finsupp.sum_single_index (by simp)]
 
 private theorem cdf_twoSite (p : ℝ) (hp : p ∈ Set.Icc 0 1) (x : ℝ) :
     (twoSite p hp).cdf x = if x < 0 then 0 else if x < 1 then p else 1 := by
+  rw [twoSite, cdf_duple]
   by_cases hx : x < 0
-  · have hx' : x < 1 := hx.trans zero_lt_one
-    simp [Clustering.cdf, twoSite, Finset.sum_filter, hx, hx.not_ge, hx'.not_ge]
-  · by_cases hy : x < 1
-    · simp [Clustering.cdf, twoSite, Finset.sum_filter, hx, hy, le_of_not_gt hx, hy.not_ge]
-    · simp [Clustering.cdf, twoSite, Finset.sum_filter, hx, hy, le_of_not_gt hx, le_of_not_gt hy]
+  · simp [hx, hx.not_ge, (hx.trans zero_lt_one).not_ge]
+  · by_cases hy : x < 1 <;> simp [hx, hy, le_of_not_gt hx, ← not_lt]
+
+private theorem support_twoSite (p : ℝ) (hp : p ∈ Set.Icc 0 1) :
+    (twoSite p hp).weights.support ⊆ ({0, 1} : Finset ℝ) := by
+  rw [twoSite, Convexity.StdSimplex.weights_duple]
+  exact Finsupp.support_add.trans (Finset.union_subset
+    (Finsupp.support_single_subset.trans (by simp)) (Finsupp.support_single_subset.trans (by simp)))
 
 private theorem emd_twoSite (p q : ℝ) (hp : p ∈ Set.Icc 0 1) (hq : q ∈ Set.Icc 0 1) :
     emd (twoSite p hp) (twoSite q hq) = |p - q| := by
-  rw [emd_eq_rectangleSum_of_grid _ _ [0, 1] (by simp) (by simp [twoSite]) (by simp [twoSite])]
+  rw [emd_eq_rectangleSum_of_grid _ _ [0, 1] (by simp)
+    (fun t ht => by simpa using support_twoSite p hp ht)
+    (fun t ht => by simpa using support_twoSite q hq ht)]
   norm_num [rectangleSum, cdf_twoSite]
 
 -- Degenerate samples: one arbitrary input, and arbitrarily many identical inputs.
@@ -65,8 +76,8 @@ private theorem cdf_twoSite_mono {p q : ℝ} (hp : p ∈ Set.Icc 0 1) (hq : q �
 private theorem median_sorted {n : ℕ} (C : Fin (n + 1) → Clustering) (x : ℝ)
     (h : Monotone (fun i => (C i).cdf x)) :
     (medianClustering C).cdf x = (C ⟨n / 2, by omega⟩).cdf x := by
-  rw [cdf_medianClustering]
-  simp [medianCDF, lowerMedian, orderStatistic, Tuple.sort_eq_refl_iff_monotone.mpr h]
+  rw [(medianClustering_spec C).1 x]
+  simp [orderStatistic, Tuple.sort_eq_refl_iff_monotone.mpr h]
 
 private theorem odd_median (x : ℝ) : (medianClustering oddSample).cdf x = quarter.cdf x := by
   apply median_sorted (n := 2)
@@ -112,11 +123,9 @@ example : (∑ i, emd (evenSample i) (medianClustering evenSample)) = 1 ∧
   norm_num [Fin.sum_univ_succ, evenSample, leftAtom, rightAtom, halfMass, emd_twoSite]
 
 -- A crossing pair: neither input supplies the lower CDF on both finite intervals.
-private def wide : Clustering where
-  locations := {0, 3}
-  weight _ := 1 / 2
-  nonneg _ _ := by norm_num
-  total := by norm_num
+private def wide : Clustering :=
+  Convexity.StdSimplex.duple 0 3 (s := 1 / 2) (t := 1 / 2) (by norm_num) (by norm_num)
+    (by norm_num)
 
 private theorem lowerMedian_pair (v : Fin 2 → ℝ) : lowerMedian v = min (v 0) (v 1) := by
   let e := Tuple.sort v
@@ -137,33 +146,43 @@ example : (medianClustering crossing).cdf 0 = 1 / 4 ∧
     (medianClustering crossing).cdf 1 = 1 / 2 ∧ (medianClustering crossing).cdf 3 = 1 := by
   simp only [cdf_medianClustering, medianCDF, lowerMedian_pair, crossing, Matrix.cons_val_zero,
     Matrix.cons_val_one]
-  norm_num [wide, quarter, twoSite, Clustering.cdf, Finset.filter_insert,
-    Finset.filter_singleton]
+  norm_num [wide, quarter, cdf_twoSite, cdf_duple]
 
 -- Directly exercise the sorted-union formula. The two nonzero rectangles have widths 1 and 2.
 example : emd quarter wide = 5 / 4 := by
   rw [emd_eq_rectangleSum]
-  have hs : quarter.locations ∪ wide.locations = ([0, 1, 3] : List ℝ).toFinset := by
+  have hs : quarter.weights.support ∪ wide.weights.support = ([0, 1, 3] : List ℝ).toFinset := by
     ext t
-    simp [quarter, twoSite, wide]
+    by_cases h₀ : t = 0 <;> by_cases h₁ : t = 1 <;> by_cases h₃ : t = 3 <;>
+      norm_num [quarter, twoSite, wide, Finsupp.mem_support_iff, Finsupp.single_apply,
+        h₀, h₁, h₃, eq_comm]
   rw [hs, (List.toFinset_sort (· ≤ ·) (by norm_num : ([0, 1, 3] : List ℝ).Nodup)).mpr
     (by norm_num)]
-  norm_num [rectangleSum, wide, quarter, twoSite, Clustering.cdf, Finset.filter_insert,
-    Finset.filter_singleton]
+  norm_num [rectangleSum, wide, quarter, cdf_twoSite, cdf_duple]
 
--- This presentation lists zero as well as one, and even assigns nonzero raw weights off-grid.
--- Despite this, its canonical probability is the point mass at one.
-private theorem rightAtom_simplex : rightAtom.toStdSimplex = Convexity.StdSimplex.single 1 := by
+-- Giving zero weight to the left site produces the point mass itself, not just the same CDF.
+private theorem rightAtom_eq_single : rightAtom = Convexity.StdSimplex.single 1 := by
   apply Convexity.StdSimplex.ext
-  ext t
-  by_cases h0 : t = 0 <;> by_cases h1 : t = 1 <;>
-    simp [rightAtom, twoSite, Clustering.toStdSimplex, Finsupp.indicator_apply, h0, h1, eq_comm]
+  simp [rightAtom, twoSite]
 
--- The median realization actually removes the listed zero jump, not just its contribution to EMD.
-example : (medianClustering (fun _ : Fin 1 => rightAtom)).locations = {1} := by
-  rw [locations_medianClustering]
+-- The input at zero is an actual atom of the pooled family, but the median has no jump there.
+example : 0 ∈ pooledLocations evenSample ∧ (medianClustering evenSample).weights.support = {1} := by
+  constructor
+  · apply Finset.mem_biUnion.mpr
+    refine ⟨1, Finset.mem_univ _, ?_⟩
+    norm_num [evenSample, leftAtom, twoSite, Finsupp.mem_support_iff, Finsupp.single_apply]
+  · apply Convexity.StdSimplex.support_weights_eq_singleton.mpr
+    exact ((Clustering.cdf_eq_iff _ _).mp (funext even_median)).trans rightAtom_eq_single
+
+-- Off the support the mass function itself, not only its contribution to the CDF, vanishes.
+example {t : ℝ} (ht : t ≠ 1) : rightAtom.weights t = 0 := by
+  rw [rightAtom_eq_single]
+  simp [ht.symm]
+
+-- A singleton sample returns the original distribution, including its exact support.
+example : (medianClustering (fun _ : Fin 1 => rightAtom)).weights.support = {1} := by
   apply Convexity.StdSimplex.support_weights_eq_singleton.mpr
-  rw [← rightAtom_simplex, ← Clustering.cdf_eq_iff_toStdSimplex_eq]
+  rw [← rightAtom_eq_single, ← Clustering.cdf_eq_iff]
   funext x
   rw [cdf_medianClustering]
   rfl

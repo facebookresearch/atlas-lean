@@ -17,10 +17,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # A median clustering for one-dimensional earth mover's distance
 
-We consider finite probability distributions on the real line. The lower median of their
-cumulative distribution functions is again a finite clustering CDF, and minimizes the sum of
-the distances to the input distributions. This concerns the *unconstrained* median, not the
-subsequent projection onto a prescribed number of locations.
+We consider finitely supported probability distributions on the real line. For a nonempty family,
+`medianClustering_spec` realizes the pointwise lower median of the input CDFs, uses only atoms
+of the input distributions, and minimizes their total earth mover's distance. This is the
+unconstrained median: WeMe's outlier removal, choice of `K`, and projection minimizing the
+distance **to the median** among distributions with at most `K` atoms are separate steps.
 
 Source: Dentro et al., “Characterizing genetic intra-tumor heterogeneity across 2,658 human
 cancer genomes”, *Cell* 184 (2021), STAR Methods, “Weme (WM – Weighted Median)”,
@@ -36,49 +37,29 @@ open MathlibExt.Probability.Statistics.Measurement
 
 noncomputable section
 
-/-- A finite set of locations with nonnegative weights of total mass one. Only the values of
-`weight` on `locations` are used. Locations of weight zero are permitted. -/
-structure Clustering where
-  /-- Locations of the atoms. -/
-  locations : Finset ℝ
-  /-- Weight at each listed location. -/
-  weight : ℝ → ℝ
-  /-- Listed weights are nonnegative. -/
-  nonneg : ∀ t ∈ locations, 0 ≤ weight t
-  /-- The listed weights form a probability distribution. -/
-  total : ∑ t ∈ locations, weight t = 1
+/-- A finite clustering on `ℝ` is a finitely supported mass function `w : ℝ →₀ ℝ` with
+`w(t) ≥ 0` for all `t` and `∑ t ∈ w.support, w(t) = 1`. Its locations are exactly its
+positive-mass atoms; equality is equality of the distributions. -/
+abbrev Clustering := Convexity.StdSimplex ℝ ℝ
 
-/-- Cumulative mass, including the atom at the argument. -/
+/-- For a finite probability distribution `C` on `ℝ`, its CDF is
+`F_C(x) = ∑_{t ≤ x} C.weights(t)`, including the mass at `x`. -/
 @[expose] def Clustering.cdf (C : Clustering) (x : ℝ) : ℝ :=
-  ∑ t ∈ C.locations with t ≤ x, C.weight t
+  C.weights.sum fun t w => if t ≤ x then w else 0
 
-/-- The underlying finitely supported probability distribution. Unlisted weights are set to
-zero, and listed locations of zero weight do not enter its support. -/
-@[expose] def Clustering.toStdSimplex (C : Clustering) : Convexity.StdSimplex ℝ ℝ where
-  weights := Finsupp.indicator C.locations fun t _ => C.weight t
-  nonneg t := by
-    change 0 ≤ Finsupp.indicator C.locations (fun t _ => C.weight t) t
-    by_cases h : t ∈ C.locations
-    · simpa only [Finsupp.indicator_of_mem h] using C.nonneg t h
-    · simp [Finsupp.indicator_of_notMem h]
-  total := by rw [Finsupp.sum_indicator_index C.weight (fun _ _ => rfl), C.total]
+private theorem cdf_eq_sum_filter (C : Clustering) (x : ℝ) :
+    C.cdf x = ∑ t ∈ C.weights.support with t ≤ x, C.weights t := by
+  rw [sum_filter]; rfl
 
-/-- Taking cumulative masses of the canonical simplex recovers the clustering CDF. -/
-theorem Clustering.cdf_toStdSimplex (C : Clustering) (x : ℝ) :
-    C.toStdSimplex.weights.sum (fun t w => if t ≤ x then w else 0) = C.cdf x := by
-  change (Finsupp.indicator C.locations (fun t _ => C.weight t)).sum _ = _
-  rw [Finsupp.sum_indicator_index C.weight (by simp), cdf, sum_filter]
-
-/-- Two finite clusterings have the same CDF exactly when their canonical distributions
-agree, independent of zero-weight locations or off-grid values in either presentation. -/
-theorem Clustering.cdf_eq_iff_toStdSimplex_eq (C D : Clustering) :
-    C.cdf = D.cdf ↔ C.toStdSimplex = D.toStdSimplex := by
+/-- Two finitely supported probability distributions `C, D` on `ℝ` are equal exactly when
+`F_C(x) = F_D(x)` at every real `x`. -/
+theorem Clustering.cdf_eq_iff (C D : Clustering) : C.cdf = D.cdf ↔ C = D := by
   constructor
   · intro h
     apply Convexity.StdSimplex.ext
     apply sub_eq_zero.mp
     by_contra hne
-    let δ := C.toStdSimplex.weights - D.toStdSimplex.weights
+    let δ := C.weights - D.weights
     have hs : δ.support.Nonempty := Finsupp.support_nonempty_iff.mpr hne
     let a := δ.support.min' hs
     -- At the first atom where the weights differ, the CDF difference is exactly that weight.
@@ -88,42 +69,53 @@ theorem Clustering.cdf_eq_iff_toStdSimplex_eq (C D : Clustering) :
         simp [(lt_of_le_of_ne hmin (Ne.symm hta)).not_ge]) (by simp), ite_eq_left le_rfl]
     have hz : δ.sum (fun t w => if t ≤ a then w else 0) = 0 := by
       unfold δ
-      rw [Finsupp.sum_sub_index (fun t _ _ => by by_cases ht : t ≤ a <;> simp [ht]),
-        C.cdf_toStdSimplex, D.cdf_toStdSimplex, congrFun h a, sub_self]
+      rw [Finsupp.sum_sub_index (fun t _ _ => by by_cases ht : t ≤ a <;> simp [ht])]
+      exact sub_eq_zero.mpr (congrFun h a)
     exact Finsupp.mem_support_iff.mp (δ.support.min'_mem hs) (ha.symm.trans hz)
-  · intro h
-    funext x
-    rw [← C.cdf_toStdSimplex, ← D.cdf_toStdSimplex, h]
+  · rintro rfl
+    rfl
 
+/-- For a finite probability distribution `C` on `ℝ` and `x ≤ y`, its cumulative masses
+satisfy `F_C(x) ≤ F_C(y)`. -/
 theorem Clustering.monotone_cdf (C : Clustering) : Monotone C.cdf := by
   intro x y hxy
-  exact sum_le_sum_of_subset_of_nonneg (C.locations.monotone_filter_right
-    fun _ _ ht => ht.trans hxy) fun t ht _ => C.nonneg t (mem_filter.mp ht).1
+  rw [cdf_eq_sum_filter, cdf_eq_sum_filter]
+  exact sum_le_sum_of_subset_of_nonneg (C.weights.support.monotone_filter_right
+    fun _ _ ht => ht.trans hxy) fun t _ _ => C.nonneg t
 
+/-- For any finite probability distribution `C` on `ℝ` and `x ∈ ℝ`, `0 ≤ F_C(x) ≤ 1`. -/
 theorem Clustering.cdf_mem_Icc (C : Clustering) (x : ℝ) : C.cdf x ∈ Set.Icc 0 1 := by
-  refine ⟨sum_nonneg fun t ht => C.nonneg t (mem_filter.mp ht).1, ?_⟩
+  rw [cdf_eq_sum_filter]
+  refine ⟨sum_nonneg fun t _ => C.nonneg t, ?_⟩
   rw [← C.total]
-  exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun t ht _ => C.nonneg t ht
+  exact sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun t _ _ => C.nonneg t
 
-theorem Clustering.cdf_of_lt (C : Clustering) {x : ℝ} (h : ∀ t ∈ C.locations, x < t) :
+/-- If `C` is a finite probability distribution on `ℝ` and `x < t` for every atom `t` of `C`,
+then `F_C(x) = 0`. -/
+theorem Clustering.cdf_of_lt (C : Clustering) {x : ℝ} (h : ∀ t ∈ C.weights.support, x < t) :
     C.cdf x = 0 := by
-  simp [cdf, filter_false_of_mem fun t ht => (h t ht).not_ge]
+  simp [cdf_eq_sum_filter, filter_false_of_mem fun t ht => (h t ht).not_ge]
 
-theorem Clustering.cdf_of_le (C : Clustering) {x : ℝ} (h : ∀ t ∈ C.locations, t ≤ x) :
+/-- If `C` is a finite probability distribution on `ℝ` and every atom `t` of `C` satisfies
+`t ≤ x`, then `F_C(x) = 1`, including when `x` is its largest atom. -/
+theorem Clustering.cdf_of_le (C : Clustering) {x : ℝ} (h : ∀ t ∈ C.weights.support, t ≤ x) :
     C.cdf x = 1 := by
-  simpa [cdf, filter_eq_self.mpr h] using C.total
+  rw [cdf_eq_sum_filter, filter_eq_self.mpr h]
+  exact C.total
 
-/-- The CDF is constant whenever the two cuts include the same atoms. -/
+/-- For a finite probability distribution `C` on `ℝ`, if `t ≤ x ↔ t ≤ y` for each atom `t`,
+then `F_C(x) = F_C(y)`. -/
 theorem Clustering.cdf_eq_of_same_cut (C : Clustering) {x y : ℝ}
-    (h : ∀ t ∈ C.locations, t ≤ x ↔ t ≤ y) : C.cdf x = C.cdf y := by
-  unfold cdf
-  rw [filter_congr h]
+    (h : ∀ t ∈ C.weights.support, t ≤ x ↔ t ≤ y) : C.cdf x = C.cdf y := by
+  rw [cdf_eq_sum_filter, cdf_eq_sum_filter, filter_congr h]
 
+/-- For every finite probability distribution `C` on `ℝ` and every real `x`, its CDF is
+right-continuous at `x`: `lim_{y ↓ x} F_C(y) = F_C(x)`. -/
 theorem Clustering.continuousWithinAt_cdf (C : Clustering) (x : ℝ) :
     ContinuousWithinAt C.cdf (Set.Ici x) x := by
   apply continuousWithinAt_const.congr_of_eventuallyEq (f := fun _ => C.cdf x) _ rfl
-  have cuts : ∀ᶠ y in nhdsWithin x (Set.Ici x), ∀ t ∈ C.locations, t ≤ y ↔ t ≤ x := by
-    apply C.locations.eventually_all.mpr
+  have cuts : ∀ᶠ y in nhdsWithin x (Set.Ici x), ∀ t ∈ C.weights.support, t ≤ y ↔ t ≤ x := by
+    apply C.weights.support.eventually_all.mpr
     intro t _
     by_cases h : t ≤ x
     · filter_upwards [self_mem_nhdsWithin (a := x) (s := Set.Ici x)] with y hy
@@ -132,14 +124,17 @@ theorem Clustering.continuousWithinAt_cdf (C : Clustering) (x : ℝ) :
       exact iff_of_false (not_le_of_gt hy) h
   exact cuts.mono fun _ h => C.cdf_eq_of_same_cut h
 
-/-- In one dimension the earth mover's distance is the area between the two CDFs. -/
+/-- For finitely supported probability distributions `C` and `D` on `ℝ` with CDFs `F_C` and
+`F_D`, the earth mover's distance is `EMD(C, D) = ∫ x, |F_C(x) − F_D(x)| dx`, where the
+integral is over the entire real line against Lebesgue measure. -/
 @[expose] def emd (C D : Clustering) : ℝ := ∫ x, |C.cdf x - D.cdf x|
 
-/-- Both CDFs have the same tails, so their difference has compact support. -/
+/-- For finitely supported probability distributions `C, D` on `ℝ`, the topological closure
+of `{x | F_C(x) − F_D(x) ≠ 0}` is compact, where `F_C` and `F_D` are their CDFs. -/
 theorem hasCompactSupport_cdf_sub (C D : Clustering) :
     HasCompactSupport (fun x => C.cdf x - D.cdf x) := by
-  obtain ⟨a, ha⟩ := (C.locations ∪ D.locations).exists_ge
-  obtain ⟨b, hb⟩ := (C.locations ∪ D.locations).exists_le
+  obtain ⟨a, ha⟩ := (C.weights.support ∪ D.weights.support).exists_ge
+  obtain ⟨b, hb⟩ := (C.weights.support ∪ D.weights.support).exists_le
   apply HasCompactSupport.intro' (isCompact_Icc (a := a) (b := b)) isClosed_Icc
   intro x hx
   by_cases h : a ≤ x
@@ -150,15 +145,17 @@ theorem hasCompactSupport_cdf_sub (C D : Clustering) :
     rw [C.cdf_of_lt fun t ht => hx'.trans_le (ha t (mem_union_left _ ht)),
       D.cdf_of_lt fun t ht => hx'.trans_le (ha t (mem_union_right _ ht)), sub_self]
 
-/-- The EMD integral is finite: restrict the locally integrable difference to its compact
-support, then take the absolute value. -/
+/-- For finitely supported probability distributions `C, D` on `ℝ` with CDFs `F_C, F_D`,
+`x ↦ |F_C(x) − F_D(x)|` is integrable over `ℝ` with respect to Lebesgue measure. -/
 theorem integrable_abs_cdf_sub (C D : Clustering) : Integrable (fun x => |C.cdf x - D.cdf x|) := by
   apply Integrable.abs
   apply (integrableOn_iff_integrable_of_support_subset (subset_tsupport _)).mp
   have h := (C.monotone_cdf.locallyIntegrable (μ := volume)).sub D.monotone_cdf.locallyIntegrable
   exact h.integrableOn_isCompact (hasCompactSupport_cdf_sub C D).isCompact
 
-/-- Sum of rectangle areas on consecutive points of a grid, using left-endpoint heights. -/
+/-- For any `h : ℝ → ℝ` and real list `[a₀, …, aₘ]`, the left-endpoint rectangle sum is
+`∑_{j < m} (a_{j+1} − aⱼ) h(aⱼ)`. It is zero for empty or singleton lists; no ordering
+or sign condition is imposed. -/
 @[expose] def rectangleSum (height : ℝ → ℝ) : List ℝ → ℝ
   | a :: b :: rest => (b - a) * height a + rectangleSum height (b :: rest)
   | _ => 0
@@ -198,17 +195,17 @@ private theorem integral_tail_eq {f : ℝ → ℝ} (hf : Integrable f) (tail : L
     · intro x hx h
       exact htop x (hab.trans hx) (List.forall_mem_cons.mpr ⟨hx, h⟩)
 
-/-- Any strictly increasing grid containing all input locations computes EMD exactly.
-Extra grid points merely subdivide rectangles. -/
+/-- For finitely supported probability distributions `C, D` on `ℝ` with CDFs `F_C, F_D`, if
+`a₀ < ⋯ < aₘ` is a grid containing every atom of both distributions, then
+`EMD(C, D) = ∑_{j < m} (a_{j+1} − aⱼ) |F_C(aⱼ) − F_D(aⱼ)|`. -/
 theorem emd_eq_rectangleSum_of_grid (C D : Clustering) (grid : List ℝ)
-    (hs : grid.Pairwise (· < ·)) (hc : ∀ t ∈ C.locations, t ∈ grid)
-    (hd : ∀ t ∈ D.locations, t ∈ grid) :
+    (hs : grid.Pairwise (· < ·)) (hc : ∀ t ∈ C.weights.support, t ∈ grid)
+    (hd : ∀ t ∈ D.weights.support, t ∈ grid) :
     emd C D = rectangleSum (fun x => |C.cdf x - D.cdf x|) grid := by
   cases grid with
   | nil =>
-    have hempty : C.locations = ∅ := eq_empty_iff_forall_notMem.mpr fun t ht =>
-      List.not_mem_nil (hc t ht)
-    simpa [hempty] using C.total
+    obtain ⟨t, ht⟩ := C.support_weights_nonempty
+    exact (List.not_mem_nil (hc t ht)).elim
   | cons a tail =>
     have hlo (t : ℝ) (ht : t ∈ a :: tail) : a ≤ t := by
       rcases List.mem_cons.mp ht with rfl | h
@@ -229,12 +226,14 @@ theorem emd_eq_rectangleSum_of_grid (C D : Clustering) (grid : List ℝ)
       rw [C.cdf_of_le fun t ht => h' t (hc t ht), D.cdf_of_le fun t ht => h' t (hd t ht),
         sub_self, abs_zero]
 
-/-- The exact finite-interval formula: sort the union of locations and sum the width of each
-successive interval times the absolute CDF difference at its left endpoint. -/
+/-- For finitely supported probability distributions `C, D` on `ℝ` with CDFs `F_C, F_D`, let
+`a₀ < ⋯ < aₘ` list `supp(C) ∪ supp(D)`. Then
+`EMD(C, D) = ∑_{j < m} (a_{j+1} − aⱼ) |F_C(aⱼ) − F_D(aⱼ)|`. -/
 theorem emd_eq_rectangleSum (C D : Clustering) :
     emd C D = rectangleSum (fun x => |C.cdf x - D.cdf x|)
-      ((C.locations ∪ D.locations).sort (· ≤ ·)) := by
-  apply emd_eq_rectangleSum_of_grid _ _ _ (C.locations ∪ D.locations).sortedLT_sort.pairwise
+      ((C.weights.support ∪ D.weights.support).sort (· ≤ ·)) := by
+  apply emd_eq_rectangleSum_of_grid _ _ _
+    (C.weights.support ∪ D.weights.support).sortedLT_sort.pairwise
   · exact fun t ht => (mem_sort _).mpr (mem_union_left _ ht)
   · exact fun t ht => (mem_sort _).mpr (mem_union_right _ ht)
 
@@ -255,46 +254,45 @@ private theorem lowerMedian_mono {n : ℕ} {u v : Fin (n + 1) → ℝ} (h : u �
   have hv := (orderStatistic_le_iff v j (lowerMedian v)).mp le_rfl
   exact hv.trans_le (card_le_card (univ.monotone_filter_right fun i _ hi => (h i).trans hi))
 
-/-- The pointwise lower median CDF, i.e. the order statistic at zero-based index `n / 2`
-for `n + 1` input clusterings. In particular this does not average two central values. -/
+/-- For `H = n + 1` finitely supported probability distributions on `ℝ` with CDFs `Fᵢ`,
+`medianCDF C x` is the `⌈H/2⌉`-th smallest of the `Fᵢ(x)` at each real `x`: index `n / 2`
+counting from zero, not the average of the two central values when `H` is even. -/
 @[expose] def medianCDF {n : ℕ} (C : Fin (n + 1) → Clustering) (x : ℝ) : ℝ :=
   lowerMedian fun i => (C i).cdf x
 
-/-- All locations appearing in any of the input clusterings. -/
+/-- For `H ≥ 1` finitely supported probability distributions `Cᵢ` on `ℝ`, their pooled
+locations are `⋃ᵢ supp(Cᵢ)`, the real points of positive mass in at least one input. -/
 @[expose] def pooledLocations {n : ℕ} (C : Fin (n + 1) → Clustering) : Finset ℝ :=
-  univ.biUnion fun i => (C i).locations
+  univ.biUnion fun i => (C i).weights.support
 
 private def pooledMass {n : ℕ} (C : Fin (n + 1) → Clustering) (s : Finset ℝ) : ℝ :=
-  lowerMedian fun i => ∑ t ∈ (C i).locations ∩ s, (C i).weight t
+  lowerMedian fun i => ∑ t ∈ s, (C i).weights t
 
 private theorem pooledMass_mono {n : ℕ} (C : Fin (n + 1) → Clustering) :
     Monotone (pooledMass C) := by
   intro s t hst
-  apply lowerMedian_mono
-  intro i
-  exact sum_le_sum_of_subset_of_nonneg (inter_subset_inter_left hst) fun a ha _ =>
-    (C i).nonneg a (Finset.mem_inter.mp ha).1
+  exact lowerMedian_mono fun i => sum_le_sum_of_subset_of_nonneg hst fun a _ _ => (C i).nonneg a
 
 private theorem pooledMass_empty {n : ℕ} (C : Fin (n + 1) → Clustering) : pooledMass C ∅ = 0 := by
   simp [pooledMass, lowerMedian, orderStatistic]
 
+private theorem support_subset_pooled {n : ℕ} (C : Fin (n + 1) → Clustering) (i : Fin (n + 1)) :
+    (C i).weights.support ⊆ pooledLocations C :=
+  subset_biUnion_of_mem (fun j => (C j).weights.support) (Finset.mem_univ i)
+
 private theorem pooledMass_all {n : ℕ} (C : Fin (n + 1) → Clustering) :
     pooledMass C (pooledLocations C) = 1 := by
-  have h (i) : (C i).locations ⊆ pooledLocations C :=
-    subset_biUnion_of_mem (fun j => (C j).locations) (Finset.mem_univ i)
-  have hi (i) := Finset.inter_eq_left.mpr (h i)
-  simp [pooledMass, hi, Clustering.total, lowerMedian, orderStatistic]
+  have hi (i) : ∑ t ∈ pooledLocations C, (C i).weights t = 1 := by
+    rw [← (C i).weights.sum_of_support_subset (support_subset_pooled C i) (fun _ w => w) (by simp)]
+    exact (C i).total
+  simp [pooledMass, hi, lowerMedian, orderStatistic]
 
 private theorem pooledMass_cut {n : ℕ} (C : Fin (n + 1) → Clustering) (x : ℝ) :
     pooledMass C ((pooledLocations C).filter (· ≤ x)) = medianCDF C x := by
   apply congrArg lowerMedian
   funext i
-  apply sum_congr _ fun _ _ => rfl
-  ext t
-  have h : (C i).locations ⊆ pooledLocations C :=
-    subset_biUnion_of_mem (fun j => (C j).locations) (Finset.mem_univ i)
-  simp only [Finset.mem_filter, Finset.mem_inter]
-  exact ⟨fun ht => ⟨ht.1, ht.2.2⟩, fun ht => ⟨ht.1, h ht.1, ht.2⟩⟩
+  rw [sum_filter, Clustering.cdf, (C i).weights.sum_of_support_subset (support_subset_pooled C i)
+    _ (by simp)]
 
 private def increment (f : Finset ℝ → ℝ) (s : Finset ℝ) (t : ℝ) : ℝ :=
   f (s.filter (· ≤ t)) - f (s.filter (· < t))
@@ -332,48 +330,35 @@ private theorem increment_nonneg {n : ℕ} (C : Fin (n + 1) → Clustering) (t :
     0 ≤ increment (pooledMass C) (pooledLocations C) t :=
   sub_nonneg.mpr (pooledMass_mono C ((pooledLocations C).monotone_filter_right fun _ _ h => h.le))
 
-/-- Assign to each pooled location the increase of the pointwise median there, retaining
-only positive jumps. The increments telescope to one. -/
+/-- For `H ≥ 1` finite probability distributions on `ℝ`, let `F*(x)` be the `⌈H/2⌉`-th
+smallest input CDF value at `x` (the lower median). The median distribution assigns mass
+`F*(t) − F*(t⁻)` to each atom `t` of the pooled support, and zero elsewhere. -/
 def medianClustering {n : ℕ} (C : Fin (n + 1) → Clustering) : Clustering where
-  locations := (pooledLocations C).filter fun t =>
-    0 < increment (pooledMass C) (pooledLocations C) t
-  weight := increment (pooledMass C) (pooledLocations C)
-  nonneg t _ := increment_nonneg C t
+  weights := Finsupp.indicator (pooledLocations C) fun t _ =>
+    increment (pooledMass C) (pooledLocations C) t
+  nonneg t := by
+    by_cases h : t ∈ pooledLocations C
+    · simpa only [Finsupp.zero_apply, Finsupp.indicator_of_mem h] using increment_nonneg C t
+    · simp [Finsupp.indicator_of_notMem h]
   total := by
-    rw [sum_filter_of_ne (fun t _ h => lt_of_le_of_ne (increment_nonneg C t) (Ne.symm h)),
-      sum_increment, pooledMass_empty, pooledMass_all, sub_zero]
+    rw [Finsupp.sum_indicator_index _ (by simp), sum_increment, pooledMass_empty, pooledMass_all,
+      sub_zero]
 
-/-- The realization has exactly the specified pointwise lower median as its CDF. Together
-with the laws of `Clustering.cdf`, this gives monotonicity, right continuity and the two tails. -/
+/-- For `H ≥ 1` finite probability distributions on `ℝ` and any real `x`, the CDF of their
+median distribution at `x` is the `⌈H/2⌉`-th smallest input CDF value at `x`. -/
 @[simp] theorem cdf_medianClustering {n : ℕ} (C : Fin (n + 1) → Clustering) (x : ℝ) :
     (medianClustering C).cdf x = medianCDF C x := by
-  let s := pooledLocations C
-  let w := increment (pooledMass C) s
-  change ∑ t ∈ (s.filter fun t => 0 < w t) with t ≤ x, w t = _
-  rw [Finset.filter_comm, sum_filter_of_ne (fun t _ h => lt_of_le_of_ne
-    (increment_nonneg C t) (Ne.symm h)), sum_increment_cut, pooledMass_empty, sub_zero,
-    pooledMass_cut]
+  rw [Clustering.cdf, medianClustering, Finsupp.sum_indicator_index _ (by simp), ← sum_filter,
+    sum_increment_cut, pooledMass_empty, sub_zero, pooledMass_cut]
 
-/-- Every location of the median belongs to at least one input clustering; no new locations
-are introduced. -/
+/-- For `H ≥ 1` finite probability distributions `Cᵢ` on `ℝ`, the positive-mass atoms of the
+median distribution `M` satisfy `supp(M) ⊆ ⋃ᵢ supp(Cᵢ)`. -/
 theorem support_medianClustering_subset {n : ℕ} (C : Fin (n + 1) → Clustering) :
-    (medianClustering C).locations ⊆ pooledLocations C := filter_subset _ _
+    (medianClustering C).weights.support ⊆ pooledLocations C := Finsupp.support_indicator_subset _ _
 
-/-- Unlike an arbitrary input presentation, the median lists exactly its positive-mass atoms. -/
-theorem locations_medianClustering {n : ℕ} (C : Fin (n + 1) → Clustering) :
-    (medianClustering C).locations = (medianClustering C).toStdSimplex.weights.support := by
-  ext t
-  rw [Finsupp.mem_support_iff]
-  change t ∈ (medianClustering C).locations ↔
-    Finsupp.indicator (medianClustering C).locations
-      (fun t _ => (medianClustering C).weight t) t ≠ 0
-  by_cases ht : t ∈ (medianClustering C).locations
-  · rw [Finsupp.indicator_of_mem ht]
-    exact iff_of_true ht (ne_of_gt (Finset.mem_filter.mp ht).2)
-  · simp [ht, Finsupp.indicator_of_notMem ht]
-
-/-- The pointwise lower median is a global minimizer of the sum of the one-dimensional earth
-mover's distances among all finite clusterings, regardless of their number of locations. -/
+/-- For `H ≥ 1` finite probability distributions `Cᵢ` on `ℝ`, let `M` have the pointwise
+lower-median CDF (rank `⌈H/2⌉`). For every finite probability distribution `G` on `ℝ`,
+`∑ᵢ EMD(Cᵢ, M) ≤ ∑ᵢ EMD(Cᵢ, G)`, without any bound on the number of atoms. -/
 theorem medianClustering_minimizes_total_emd {n : ℕ} (C : Fin (n + 1) → Clustering)
     (G : Clustering) : (∑ i, emd (C i) (medianClustering C)) ≤ ∑ i, emd (C i) G := by
   let M := medianClustering C
@@ -391,6 +376,22 @@ theorem medianClustering_minimizes_total_emd {n : ℕ} (C : Fin (n + 1) → Clus
   rw [cdf_medianClustering]
   exact (MetaMathlibExt.forall_sum_abs_sub_le_iff_mem_median_interval v _).mpr
     ⟨le_rfl, hm⟩ (G.cdf x)
+
+/-- Let `C₁, …, C_H` be `H ≥ 1` finitely supported probability distributions on `ℝ`, with
+CDFs `Fᵢ(x) = ∑_{t ≤ x} Cᵢ.weights(t)`. Their unconstrained median distribution `M` satisfies:
+* for every `x ∈ ℝ`, `F_M(x)` is the `⌈H/2⌉`-th smallest of `F₁(x), …, F_H(x)`
+  (one-based rank; the lower of the two central values for even `H`);
+* `supp(M) ⊆ ⋃ᵢ supp(Cᵢ)`, where the support is the set of positive-mass atoms;
+* for every finitely supported probability distribution `G` on `ℝ`,
+  `∑ᵢ EMD(Cᵢ, M) ≤ ∑ᵢ EMD(Cᵢ, G)`, with `EMD(A, B) = ∫ x, |F_A(x) − F_B(x)| dx`
+  for Lebesgue measure. There is no constraint on the number of atoms. -/
+theorem medianClustering_spec {n : ℕ} (C : Fin (n + 1) → Clustering) :
+    (∀ x : ℝ, (medianClustering C).cdf x =
+      orderStatistic (fun i => (C i).cdf x) ⟨n / 2, by omega⟩) ∧
+    (medianClustering C).weights.support ⊆ pooledLocations C ∧
+    ∀ G : Clustering, (∑ i, emd (C i) (medianClustering C)) ≤ ∑ i, emd (C i) G :=
+  ⟨cdf_medianClustering C, support_medianClustering_subset C,
+    medianClustering_minimizes_total_emd C⟩
 
 end
 
