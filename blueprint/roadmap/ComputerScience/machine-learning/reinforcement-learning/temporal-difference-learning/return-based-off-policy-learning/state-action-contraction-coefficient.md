@@ -23,7 +23,7 @@ The coefficient equals $\gamma$ when $c_1 = 0$ with probability one (the trace i
 
 - [Error identity for return-based operators](error-identity-for-return-based-operators.md)
 - [Admissible trace products have mean at most one](admissible-trace-products-mean-at-most-one.md)
-- [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 - [Causal trace](causal-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
