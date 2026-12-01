@@ -24,11 +24,17 @@ The positions of consecutive steps satisfy the two-step Störmer recurrence with
 restriction on the real step size. An invertible mass matrix changes the velocity version
 into the corresponding momentum version for a supplied potential gradient.
 
-## Reference
+## References
 
+* C. Størmer, *Sur les trajectoires des corpuscules électrisés dans l'espace sous l'action du
+  magnétisme terrestre avec application aux aurores boréales*, Archives des sciences physiques
+  et naturelles 24 (1907).
+* L. Verlet, *Computer "Experiments" on Classical Fluids. I. Thermodynamical Properties of
+  Lennard-Jones Molecules*, Phys. Rev. 159 (1967), 98–103.
+  <https://doi.org/10.1103/PhysRev.159.98>
 * E. Hairer, C. Lubich, and G. Wanner, *Geometric numerical integration illustrated by the
-  Störmer–Verlet method*, Acta Numerica 12 (2003), 399–450, §§1.1–1.2 and §2.2.
-  <https://hal.science/hal-04957214>
+  Störmer–Verlet method*, Acta Numerica 12 (2003), 399–450, §§1.1–1.2 and §2.2, for the
+  velocity, staggered and momentum formulations. <https://hal.science/hal-04957214>
 -/
 
 @[expose] public section
@@ -39,21 +45,23 @@ namespace MathlibExt.Analysis.Numerical
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
-/-- **Velocity at the half step.** Apply a half kick at `q` to the velocity `v`. -/
+/-- **Velocity at the half step.** At position `q` and velocity `v`, the half kick is
+`v + (h / 2) • f q`, where `f` is the acceleration and `h` the real step size. -/
 noncomputable def verletHalfVelocity (f : E → E) (h : ℝ) (q v : E) : E :=
   v + (h / 2) • f q
 
-/-- **Velocity Störmer–Verlet step.** Inputs and outputs are pairs `(position, velocity)`.
-A half kick at the old position is followed by a full drift and a half kick at the new
-position. The acceleration `f` need not be linear, and the real step `h` can be zero. -/
+/-- **Velocity Störmer–Verlet step.** In a real vector space, put
+`vHalf = v + (h / 2) • f q` and `qNext = q + h • vHalf`. The step sends `(q, v)` to
+`(qNext, vHalf + (h / 2) • f qNext)`. The acceleration `f` need not be linear,
+and the real step `h` can be zero. -/
 noncomputable def stormerVerlet (f : E → E) (h : ℝ) (z : E × E) : E × E :=
   let vHalf := verletHalfVelocity f h z.1 z.2
   let qNext := z.1 + h • vHalf
   (qNext, verletHalfVelocity f h qNext vHalf)
 
-/-- **Staggered leapfrog step.** The input is a position and its incoming half-step
-velocity. The output is the next position and the outgoing half-step velocity, obtained
-by a full kick at the input position followed by a full drift. -/
+/-- **Staggered leapfrog step.** At position `q`, the incoming half-step velocity `w`
+becomes `wNext = w + h • f q` after a full kick. The step returns
+`(q + h • wNext, wNext)`, the next position and outgoing half-step velocity. -/
 def staggeredLeapfrog (f : E → E) (h : ℝ) (z : E × E) : E × E :=
   let vHalf := z.2 + h • f z.1
   (z.1 + h • vHalf, vHalf)
@@ -94,8 +102,8 @@ theorem stormerVerlet_position_recurrence (f : E → E) (h : ℝ) (z : E × E) :
   abel
 
 /-- **Störmer recurrence along a numerical trajectory.** If each state is the ordinary
-Verlet successor of the previous state, its positions satisfy the centered second
-difference at every positive index `n + 1`. -/
+Verlet successor of the previous state and `q n` is its position, then
+`q (n + 2) - (2 : ℝ) • q (n + 1) + q n = h ^ 2 • f (q (n + 1))` for every `n : ℕ`. -/
 theorem stormerVerlet_trajectory_position_recurrence (f : E → E) (h : ℝ)
     (z : ℕ → E × E) (hz : ∀ n, z (n + 1) = stormerVerlet f h (z n)) (n : ℕ) :
     (z (n + 2)).1 - (2 : ℝ) • (z (n + 1)).1 + (z n).1 =
@@ -105,11 +113,12 @@ theorem stormerVerlet_trajectory_position_recurrence (f : E → E) (h : ℝ)
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Momentum Störmer–Verlet step.** For a mass matrix `M` and supplied coordinate
-potential gradient `gradU`, take a half kick in momentum with force `-gradU`, drift by
-`h • (M⁻¹ *ᵥ pHalf)`, then take a half kick at the new position. When `M` is invertible,
-`M⁻¹ *ᵥ pHalf` is the unique velocity `v` with `M *ᵥ v = pHalf`. For singular `M` the
-formula uses the totalized matrix inverse and does not assert such a velocity exists. -/
+/-- **Momentum Störmer–Verlet step.** For a mass matrix `M`, use the force `-gradU`:
+apply a half kick in momentum, drift by `h • (M⁻¹ *ᵥ pHalf)`, and apply a half kick at
+the new position. The map `gradU` can be arbitrary; in the Hamiltonian application it
+is the gradient of the potential. For invertible `M`, `M⁻¹ *ᵥ pHalf` is the unique velocity
+`v` satisfying `M *ᵥ v = pHalf`. For singular `M`, Mathlib's inverse is zero, so the step
+is `(q, p - h • gradU q)`: no drift and one full kick. -/
 noncomputable def stormerVerletMomentum (M : Matrix ι ι ℝ) (gradU : (ι → ℝ) → (ι → ℝ))
     (h : ℝ) (z : (ι → ℝ) × (ι → ℝ)) : (ι → ℝ) × (ι → ℝ) :=
   let pHalf := z.2 - (h / 2) • gradU z.1
