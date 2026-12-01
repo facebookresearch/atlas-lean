@@ -24,7 +24,4 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Cost-constrained double-cut-and-join scenarios](cost-constrained-double-cut-and-join-scenarios/README.md)
 - [Counting complexity of single-cut genome rearrangement scenarios and medians](counting-complexity-of-single-cut-genome-rearrangement-scenarios-and-medians.md)
 - [Counting single cut-and-join sorting scenarios](counting-single-cut-and-join-sorting-scenarios/README.md)
-- [Family-free genome rearrangement distances](family-free-genome-rearrangement-distances/README.md)
-- [Fusion, fission and block-interchange distance](fusion-fission-and-block-interchange-distance/README.md)
-- [Intermediate genomes under double-cut-and-join](genome-rearrangements-intermediate-genomes/README.md)
 - [Phylogenetic scaffolding by ancestral adjacencies](phylogenetic-scaffolding-by-ancestral-adjacencies/README.md)

@@ -18,7 +18,7 @@ and an optimal scenario in canonical order can be computed in $O(n^2)$ time.
 
 ## Depends on
 
-- [Number of cycles of a permutation](../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/cycle-quotient-count.md)
+- [Number of cycles of a permutation](../../../../../Combinatorics/stirling-bell-eulerian/stirling-lah-numbers/stirling-numbers-of-the-first-kind/cycle-quotient-count.md)
 
 ## Expansion
 

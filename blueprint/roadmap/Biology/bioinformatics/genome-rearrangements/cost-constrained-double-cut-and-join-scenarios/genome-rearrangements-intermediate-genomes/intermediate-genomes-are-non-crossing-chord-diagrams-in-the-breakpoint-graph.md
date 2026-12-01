@@ -12,8 +12,8 @@ the product over the $AB$-cycles $K$ with $|K|$ vertices.
 
 ## Depends on
 
-- [Double-cut-and-join distance formula](../double-cut-and-join-distance/dcj-distance.md)
-- [Counting noncrossing perfect matchings](../../../../Combinatorics/set-partitions/noncrossing-partitions/noncrossing-pair-partitions-and-the-catalan-count/card-nc-matching.md)
+- [Double-cut-and-join distance formula](../../double-cut-and-join-distance/dcj-distance.md)
+- [Counting noncrossing perfect matchings](../../../../../Combinatorics/set-partitions/noncrossing-partitions/noncrossing-pair-partitions-and-the-catalan-count/card-nc-matching.md)
 
 ## Expansion
 
