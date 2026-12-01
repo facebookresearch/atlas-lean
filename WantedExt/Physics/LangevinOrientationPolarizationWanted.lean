@@ -37,7 +37,12 @@ polarization along the field is `P = N * p₀ * ⟨cos θ⟩`. Let the Langevin 
    dilute gas, where the local field is the applied field and `ε₀ > 0`.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
-New Millennium Edition, Section 11-3, Eqs. (11.14)–(11.21). -/
+New Millennium Edition, Section 11-3, for the model, Eqs. (11.14)–(11.16) and (11.19), and for the
+weak-field results, Eqs. (11.20) and (11.21), which the source obtains after linearizing the
+Boltzmann factor, Eq. (11.17). The closed form `L`, its properties and the cubic remainder are the
+exact evaluation of the same average, by direct integration, and are not in that section; the
+function is named after P. Langevin, *Sur la théorie du magnétisme*, J. Phys. Théor. Appl. 4 (1905),
+678–693, which was cited for attribution and not consulted. -/
 public theorem_wanted langevin_orientation_polarization {N p₀ k T ε₀ : ℝ} (hN : 0 < N)
     (hp : 0 < p₀) (hk : 0 < k) (hT : 0 < T) (hε : 0 < ε₀) :
     let L : ℝ → ℝ := fun x => if x = 0 then 0 else cosh x / sinh x - 1 / x
