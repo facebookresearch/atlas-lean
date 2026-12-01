@@ -139,6 +139,58 @@ example (η : Bool → List Bool) (h₀ : η false = [false, true]) (h₁ : η t
     rw [hfirst, morphIterate_zero]
     rfl
 
+-- Enumerate every depth-two path from 0 in the Fibonacci substitution, using the two prefix
+-- tests directly. The paths, listed top pair first, have distinct weights 0, 1, and 2.
+example (η : Bool → List Bool) (h₀ : η false = [false, true]) (h₁ : η true = [false]) :
+    let paths : List ((List Bool × Bool) × (List Bool × Bool)) :=
+      [(([], false), ([], false)), (([], false), ([false], true)), (([false], true), ([], false))]
+    (∀ top bottom : List Bool × Bool,
+      (top.1 ++ [top.2] <+: η false ∧ bottom.1 ++ [bottom.2] <+: η top.2) ↔
+        (top, bottom) ∈ paths) ∧
+    (∀ s : ℕ → List Bool × Bool, (s 1, s 0) ∈ paths →
+      IsLetterAdmissibleSequence η false s 1) ∧
+    paths.map (fun (top, bottom) =>
+      (morphIterate η 1 top.1).length + (morphIterate η 0 bottom.1).length) = [0, 1, 2] := by
+  have prefix01 (m : List Bool) (a : Bool) :
+      m ++ [a] <+: [false, true] ↔ (m, a) = ([], false) ∨ (m, a) = ([false], true) := by
+    rcases m with _ | ⟨b, _ | ⟨c, m⟩⟩ <;> simp [List.cons_prefix_cons]
+  have prefix0 (m : List Bool) (a : Bool) :
+      m ++ [a] <+: [false] ↔ (m, a) = ([], false) := by
+    cases m <;> simp [List.cons_prefix_cons]
+  intro paths
+  have enumerate (top bottom : List Bool × Bool) :
+      (top.1 ++ [top.2] <+: η false ∧ bottom.1 ++ [bottom.2] <+: η top.2) ↔
+        (top, bottom) ∈ paths := by
+    change _ ↔ (top, bottom) ∈
+      [(([], false), ([], false)), (([], false), ([false], true)), (([false], true), ([], false))]
+    simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq]
+    constructor
+    · rintro ⟨ht, hb⟩
+      rcases (prefix01 top.1 top.2).mp (h₀ ▸ ht) with ht | ht
+      · rw [Prod.eta] at ht
+        subst top
+        rcases (prefix01 bottom.1 bottom.2).mp (h₀ ▸ hb) with hb | hb
+        · exact Or.inl ⟨rfl, (Prod.eta bottom).symm.trans hb⟩
+        · exact Or.inr (Or.inl ⟨rfl, (Prod.eta bottom).symm.trans hb⟩)
+      · rw [Prod.eta] at ht
+        subst top
+        exact Or.inr (Or.inr ⟨rfl, (Prod.eta bottom).symm.trans
+          ((prefix0 bottom.1 bottom.2).mp (h₁ ▸ hb))⟩)
+    · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> simp [h₀, h₁, List.cons_prefix_cons]
+  refine ⟨enumerate, ?_, ?_⟩
+  · intro s hs
+    obtain ⟨ht, hb⟩ := (enumerate (s 1) (s 0)).mpr hs
+    apply IsLetterAdmissibleSequence.of_top_prefix _ ht
+    apply IsAdmissibleSequence.of_prefixes
+    intro i hi
+    obtain rfl : i = 0 := by omega
+    exact hb
+  · change [(morphIterate η 1 []).length + (morphIterate η 0 []).length,
+      (morphIterate η 1 []).length + (morphIterate η 0 [false]).length,
+      (morphIterate η 1 [false]).length + (morphIterate η 0 []).length] = [0, 1, 2]
+    simp only [morphIterate_succ, morphIterate_zero, morphExtend_nil, morphExtend_singleton, h₀]
+    rfl
+
 -- The public uniqueness clause recovers the two chosen pairs for the uniform substitution.
 example : ∃ s : ℕ → List Bool × Bool, IsLetterAdmissibleSequence letterImage false s 1 ∧
     s 0 = ([], false) ∧ s 1 = ([false], true) := by
