@@ -5,6 +5,8 @@ Extreme first-passage times, glioblastoma-immune dynamics, and weak-form ODE par
 - [Extreme first passage times](extreme-first-passage-times/README.md)
 - [Glioblastoma–immune dynamics with the PD-L1–PD-1 checkpoint](glioblastoma-immune-checkpoint-dynamics/README.md)
 - [Weak-form parameter estimation for ODE models](weak-form-parameter-estimation/README.md)
+- [Extreme first passage times of rare events](extreme-first-passage-times-of-rare-events/README.md)
+- [Stochastic models of T-cell activation](stochastic-models-of-t-cell-activation/README.md)
 - [Data continuation of maximum likelihood estimates](data-continuation-of-maximum-likelihood-estimates/README.md)
 - [Exact ABC with measurement noise](exact-abc-with-measurement-noise/README.md)
 - [Model invalidation by barrier certificates](model-invalidation-by-barrier-certificates/README.md)

@@ -19,4 +19,5 @@ Transmission models with several competing pathogen strains or variants: co-colo
 - [Multi-variant SIR competition](multi-variant-sir-competition/README.md)
 - [Two-strain competition with asymmetric temporary immunity](two-strain-competition-with-asymmetric-temporary-immunity/README.md)
 - [Vaccination and two-strain competitive advantage](vaccination-and-two-strain-competitive-advantage/README.md)
+- [Fixation of pathogen strains in stochastic epidemics](fixation-of-pathogen-strains-in-stochastic-epidemics/README.md)
 - [Co-infection compartmental models](co-infection-compartmental-models/README.md)

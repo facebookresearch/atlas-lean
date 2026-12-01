@@ -19,6 +19,7 @@ Character-based computation on a given tree: Felsenstein's pruning algorithm for
 - [Trees defined by parsimony alignments](trees-defined-by-parsimony-alignments/README.md)
 - [Trees defined by three characters](trees-defined-by-three-characters/README.md)
 - [Two-state maximum parsimony distance](two-state-maximum-parsimony-distance/README.md)
+- [Models, estimators and characters on trees](models-estimators-and-characters-on-trees/README.md)
 - [Darwinian uncertainty principle](darwinian-uncertainty-principle/README.md)
 - [Evolution of gene adjacencies along reconciled gene trees](evolution-of-gene-adjacencies-along-reconciled-gene-trees/README.md)
 - [Consistency of maximum-likelihood tree inference on gapped alignments](consistency-of-maximum-likelihood-tree-inference-on-gapped-alignments/README.md)
