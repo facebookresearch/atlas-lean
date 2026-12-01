@@ -8,26 +8,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Combinatorics.Enumerative.Composition
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.RingTheory.PowerSeries.Inverse
-public import MathlibExt.Combinatorics.Enumerative.PellLucasNumber
-public import MathlibExt.NumberTheory.FibonacciCompanionCompositionSum
-public import MathlibExt.NumberTheory.GibonacciCompositionSum
-public import MathlibExt.NumberTheory.GibonacciNumber
 public import MathlibExt.NumberTheory.LucasSequence
-public import MathlibExt.NumberTheory.PellNumberSequence
-public import MathlibExt.NumberTheory.PellPellLucasCompositionSumsSqrtTwo
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.CompositionWeightedSum
 
 /-!
 # Composition sums with linear and geometric weights
 
-The weighted composition sum is expressed using Fibonacci and Lucas numbers.
+The weighted composition sum is expressed using Fibonacci and Lucas numbers. The sum and the
+target both satisfy $S_{k+3} = 5 S_{k+2} - 5 S_{k+1}$. For the sum this is
+`compositionWeightedSum_recurrence` from
+`MathlibExt.Combinatorics.Enumerative.CompositionWeightedSum`, whose proof first appeared in
+`MathlibExt.NumberTheory.PellPellLucasCompositionSumsSqrtTwo`.
 
 Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
 Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Corollary 1, equation (8).
@@ -36,99 +31,6 @@ Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Corollary 1, equation (8)
 namespace MetaMathlibExt
 
 open Finset
-
-private noncomputable def compSum (w : ℕ → ℚ) (n : ℕ) : ℚ :=
-  ∑ c : Composition n, (c.blocks.map w).prod
-
-private lemma compSum_zero (w : ℕ → ℚ) : compSum w 0 = 1 := by
-  simp [compSum, (Composition.blocks_eq_nil _).mpr rfl, composition_card]
-
-private def prepend (n : ℕ) (p : Σ i : Fin (n + 1), Composition (n - i.val)) :
-    Composition (n + 1) :=
-  ((Composition.single (p.1.val + 1) (Nat.succ_pos _)).append p.2).cast (by
-    have := p.1.isLt
-    omega)
-
-private lemma prepend_bijective (n : ℕ) : Function.Bijective (prepend n) := by
-  constructor
-  · rintro ⟨i, c⟩ ⟨j, d⟩ h
-    have hblocks := congrArg Composition.blocks h
-    change (i.val + 1) :: c.blocks = (j.val + 1) :: d.blocks at hblocks
-    obtain ⟨hij, hcd⟩ := List.cons.inj hblocks
-    have : i = j := Fin.ext (by omega)
-    subst j
-    rw [Composition.ext hcd]
-  · rintro ⟨l, hpos, hsum⟩
-    obtain _ | ⟨b, l⟩ := l
-    · simp at hsum
-    cases b with
-    | zero => simp at hpos
-    | succ i =>
-      simp only [List.sum_cons] at hsum
-      let c : Composition (n - i) :=
-        ⟨l, fun h => hpos (List.mem_cons_of_mem _ h), by omega⟩
-      exact ⟨⟨⟨i, by omega⟩, c⟩, rfl⟩
-
-private lemma compSum_succ (w : ℕ → ℚ) (n : ℕ) :
-    compSum w (n + 1) =
-      ∑ i ∈ range (n + 1), w (i + 1) * compSum w (n - i) := by
-  let e := Equiv.ofBijective (prepend n) (prepend_bijective n)
-  unfold compSum
-  rw [← e.sum_comp, Fintype.sum_sigma, Finset.sum_range]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  change (((i.val + 1) :: c.blocks).map w).prod = _
-  rw [List.map_cons, List.prod_cons]
-
-private lemma sum_range_add_two (f : ℕ → ℚ) (n : ℕ) :
-    ∑ i ∈ range (n + 2), f i = f 0 + f 1 + ∑ i ∈ range n, f (i + 2) := by
-  rw [Finset.sum_range_succ', Finset.sum_range_succ']
-  have h : (∑ i ∈ range n, f (i + 1 + 1)) = ∑ i ∈ range n, f (i + 2) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    congr 1
-  rw [h]
-  change (∑ i ∈ range n, f (i + 2)) + f 1 + f 0 = f 0 + f 1 + ∑ i ∈ range n, f (i + 2)
-  ring
-
-private lemma compSum_recurrence (w : ℕ → ℚ) (a b : ℚ)
-    (hw : ∀ j, 1 ≤ j → w (j + 2) = a * w (j + 1) + b * w j) (k : ℕ) :
-    compSum w (k + 3) =
-      (w 1 + a) * compSum w (k + 2) + (w 2 - a * w 1 + b) * compSum w (k + 1) := by
-  have hS3 := compSum_succ w (k + 2)
-  have hS2 := compSum_succ w (k + 1)
-  have hS1 := compSum_succ w k
-  have hexp : compSum w (k + 3) =
-      w 1 * compSum w (k + 2) + w 2 * compSum w (k + 1) +
-        ∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i) := by
-    have h := sum_range_add_two (fun i => w (i + 1) * compSum w (k + 2 - i)) (k + 1)
-    have htail : (∑ i ∈ range (k + 1), w (i + 2 + 1) * compSum w (k + 2 - (i + 2))) =
-        ∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      congr 2; omega
-    rw [hS3, h, htail, Nat.sub_zero, show k + 2 - 1 = k + 1 by omega]
-  have hsplit2 : compSum w (k + 2) =
-      (∑ i ∈ range (k + 1), w (i + 2) * compSum w (k - i)) +
-        w 1 * compSum w (k + 1) := by
-    rw [hS2, Finset.sum_range_succ']
-    congr 1
-    apply Finset.sum_congr rfl
-    intro i _
-    congr 2; omega
-  have hsumw : ∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i) =
-      a * (∑ i ∈ range (k + 1), w (i + 2) * compSum w (k - i)) +
-        b * compSum w (k + 1) := by
-    have h1 : (∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i)) =
-        ∑ i ∈ range (k + 1), (a * w (i + 2) + b * w (i + 1)) * compSum w (k - i) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [hw (i + 1) (by omega)]
-    rw [h1]
-    simp only [add_mul, Finset.sum_add_distrib, mul_assoc]
-    rw [← Finset.mul_sum, ← Finset.mul_sum, ← hS1]
-  linear_combination hexp + hsumw - a * hsplit2
 
 private def weight (j : ℕ) : ℚ := ((j : ℚ) + 1) * 2 ^ j / 4
 
@@ -144,19 +46,20 @@ private lemma weight_recurrence (j : ℕ) (_hj : 1 ≤ j) :
   ring
 
 private lemma compSum_weight_recurrence (k : ℕ) :
-    compSum weight (k + 3) = 5 * compSum weight (k + 2) - 5 * compSum weight (k + 1) := by
-  have h := compSum_recurrence weight 4 (-4) weight_recurrence k
+    compositionWeightedSum weight (k + 3) =
+      5 * compositionWeightedSum weight (k + 2) - 5 * compositionWeightedSum weight (k + 1) := by
+  have h := compositionWeightedSum_recurrence weight 4 (-4) weight_recurrence k
   norm_num [weight] at h
   simpa only [sub_eq_add_neg] using h
 
-private lemma compSum_weight_one : compSum weight 1 = 1 := by
-  have h := compSum_succ weight 0
-  norm_num [weight, compSum_zero] at h
+private lemma compSum_weight_one : compositionWeightedSum weight 1 = 1 := by
+  have h := compositionWeightedSum_succ weight 0
+  norm_num [weight, compositionWeightedSum_zero] at h
   exact h
 
-private lemma compSum_weight_two : compSum weight 2 = 4 := by
-  have h := compSum_succ weight 1
-  norm_num [sum_range_succ, weight, compSum_zero, compSum_weight_one] at h
+private lemma compSum_weight_two : compositionWeightedSum weight 2 = 4 := by
+  have h := compositionWeightedSum_succ weight 1
+  norm_num [sum_range_succ, weight, compositionWeightedSum_zero, compSum_weight_one] at h
   exact h
 
 private lemma lucas_rel (k : ℕ) : lucasNumber (k + 1) = Nat.fib k + Nat.fib (k + 2) := by
@@ -225,8 +128,8 @@ private lemma target_recurrence (n : ℕ) :
     linear_combination (5 ^ k * 5) * hL
 
 private lemma compSum_weight_eq (k : ℕ) :
-    compSum weight (k + 1) = target (k + 1) ∧
-      compSum weight (k + 2) = target (k + 2) := by
+    compositionWeightedSum weight (k + 1) = target (k + 1) ∧
+      compositionWeightedSum weight (k + 2) = target (k + 2) := by
   induction k with
   | zero =>
     constructor
@@ -236,17 +139,14 @@ private lemma compSum_weight_eq (k : ℕ) :
       norm_num [target, lucasNumber]
   | succ k ih =>
     refine ⟨ih.2, ?_⟩
-    change compSum weight (k + 3) = target (k + 3)
+    change compositionWeightedSum weight (k + 3) = target (k + 3)
     rw [compSum_weight_recurrence, target_recurrence, ih.1, ih.2]
 
 private lemma compSum_eq (n : ℕ) :
-    compSum weight n = ∑ c : Composition n, ∏ i : Fin c.length,
+    compositionWeightedSum weight n = ∑ c : Composition n, ∏ i : Fin c.length,
       ((c.blocksFun i : ℚ) + 1) * (2 : ℚ) ^ ((c.blocksFun i : ℤ) - 2) := by
-  unfold compSum
-  apply Finset.sum_congr rfl
-  intro c _
-  rw [← c.ofFn_blocksFun, List.map_ofFn, List.prod_ofFn]
-  simp only [Function.comp_apply, weight_eq]
+  rw [compositionWeightedSum_eq_sum_prod]
+  simp only [weight_eq]
 
 /-- **A composition sum with weights $(c_i + 1) 2^{c_i - 2}$ in terms of Fibonacci and Lucas
 numbers.** Let $F_k$ be the Fibonacci numbers and $L_k$ the Lucas numbers. For every $n \ge 1$,
