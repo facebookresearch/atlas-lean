@@ -26,12 +26,16 @@ For $r>0$ with the same hypotheses on the prime and the coefficients, the weight
 instead be independently prescribed to be square units or nonsquare units. Lift a
 nonsquare from the prime field and absorb it into the coefficients at the nonsquare
 positions before applying the square-weight theorem.
+Consequently, a sequence with at least three unit entries has a square-weighted zero sum
+modulo $p^r$ for every prime $p \ge 7$ and natural $r$: assign weight $1$ to the remaining
+entries and choose the three square weights to cancel their sum. This includes $r=0$,
+when the ring is trivial.
 
 ## References
 
 * Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to the Jacobi
   Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, pp. 1–17,
-  Lemmas 17 and 18 (p. 6).
+  Lemmas 17 and 18 and Corollary 19 (p. 6).
 * Kenneth Ireland and Michael Rosen, *A Classical Introduction to Modern Number Theory*,
   2nd ed., Springer, 1992, Theorem 2 (p. 43). The paper uses cyclicity of the units of an
   odd prime power from this theorem; here only a nonsquare in the prime field is needed.
@@ -215,5 +219,46 @@ public theorem unit_square_class_three_sumset_eq_univ (p r : ℕ) (hp : p.Prime)
         intro i _
         rw [mul_comm (w i) (b i), mul_assoc]
       _ = z := hsum
+
+set_option quotPrecheck false in
+/-- `x : Fin k → ZMod n` is an `A`-weighted zero-sum sequence. -/
+local notation "IsWeightedZeroSum" n:max k:max A:max x:max =>
+  ∃ a : Fin k → ZMod n, (∀ i, a i ∈ A) ∧ ∑ i, a i * x i = 0
+
+open Classical in
+/-- **Three unit terms force a square-weighted zero sum modulo $p^r$.** Let $p \ge 7$ be a prime,
+$r$ a natural number and $n = p^r$, and let $U(n)^2$ be the set of squares of units of
+$\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$. If a sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}_n$ has
+at least three indices $i$ with $x_i$ a unit, then there are $a_1, \dots, a_k \in U(n)^2$ with
+$a_1 x_1 + \dots + a_k x_k = 0$, that is, the sequence is a $U(n)^2$-weighted zero-sum sequence.
+
+Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
+the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7,
+Corollary 19 (`jis-2024-24.1.7-cor-19`). -/
+public theorem unit_square_weighted_zero_sum_prime_power (p r k : ℕ) (hp : p.Prime)
+    (h7 : 7 ≤ p) (x : Fin k → ZMod (p ^ r))
+    (h : 3 ≤ (Finset.univ.filter fun i => IsUnit (x i)).card) :
+    IsWeightedZeroSum (p ^ r) k (unitSqSet (p ^ r)) x := by
+  obtain ⟨e, he⟩ := Function.Embedding.exists_of_card_le_finset (α := Fin 3)
+    (by simpa only [Fintype.card_fin] using h)
+  let s := Finset.univ.map e
+  obtain ⟨a, ha, hsum⟩ := unit_square_three_sumset_eq_univ p r hp h7 (fun j => x (e j))
+    (fun j => (Finset.mem_filter.mp (he ⟨j, rfl⟩)).2) (-∑ i ∈ Finset.univ \ s, x i)
+  let w := Function.extend e a (fun _ => 1)
+  have hw (j : Fin 3) : w (e j) = a j := e.injective.extend_apply a _ j
+  have hw_rest (i : Fin k) (hi : i ∉ s) : w i = 1 :=
+    Function.extend_apply' a _ i (fun ⟨j, hj⟩ => hi (Finset.mem_map.mpr ⟨j, Finset.mem_univ _, hj⟩))
+  refine ⟨w, fun i => ?_, ?_⟩
+  · by_cases hi : i ∈ s
+    · obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hi
+      rw [hw]
+      exact ha j
+    · rw [hw_rest i hi]
+      exact ⟨1, isUnit_one, one_pow _⟩
+  · rw [← Finset.sum_sdiff (Finset.subset_univ s)]
+    have hrest : ∑ i ∈ Finset.univ \ s, w i * x i = ∑ i ∈ Finset.univ \ s, x i :=
+      Finset.sum_congr rfl fun i hi => by rw [hw_rest i (Finset.mem_sdiff.mp hi).2, one_mul]
+    rw [hrest, Finset.sum_map]
+    simp only [hw, hsum, add_neg_cancel]
 
 end MetaMathlibExt
