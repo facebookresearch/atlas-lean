@@ -3405,9 +3405,7 @@ private theorem consecFreeAt_extremal_above {W : Workspace}
     (hGP : W.GeneralPosition) {p v : plane} (hv : v ∈ W.allVertices)
     (hvc : v 0 = p 0) (hp1 : p 1 ∈ slice W (p 0))
     {z z' : ℝ}
-    (hzmax : ∀ t ∈ frontier (slice W (p 0)), t < p 1 → t ≤ z)
     (hzint : ∀ t, z < t → t < p 1 → t ∈ slice W (p 0))
-    (hz'min : ∀ t ∈ frontier (slice W (p 0)), p 1 < t → z' ≤ t)
     (hz'int : ∀ t, p 1 < t → t < z' → t ∈ slice W (p 0))
     {e₀ e₀' : plane × plane} (he₀ : e₀ ∈ edges W)
     (hz₀ : edgeY e₀ (p 0) = z)
@@ -3512,28 +3510,7 @@ private theorem consecFreeAt_extremal_above {W : Workspace}
           exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
             hbound hfree0
         by_cases hzh : z < edgeY e (p 0)
-        · have hfront : edgeY e (p 0) ∈ frontier (slice W (p 0)) := by
-            apply mem_frontier_slice_of_notMem hnmem
-            intro ε hε
-            set δ := min (ε / 2) ((p 1 - edgeY e (p 0)) / 2) with hδ
-            have hδpos : 0 < δ := by
-              rw [hδ]
-              exact lt_min (by linarith) (by linarith)
-            refine ⟨edgeY e (p 0) + δ, ?_, ?_⟩
-            · apply hzint
-              · linarith
-              · have hleδ : δ ≤ (p 1 - edgeY e (p 0)) / 2 := by
-                  rw [hδ]
-                  exact min_le_right _ _
-                linarith
-            · have heqδ : edgeY e (p 0) + δ - edgeY e (p 0) = δ := by ring
-              rw [heqδ, abs_of_pos hδpos]
-              have hleδ : δ ≤ ε / 2 := by
-                rw [hδ]
-                exact min_le_left _ _
-              linarith
-          have hle := hzmax _ hfront hcmp
-          exact (not_le_of_gt hzh) hle
+        · exact hnmem (hzint _ hzh hcmp)
         · have heq_hz : edgeY e (p 0) = z :=
             le_antisymm (le_of_not_gt hzh) hle_left
           have hee₀ : e = e₀ := extremal_edge_eq hGP hv hvc (ne_of_lt hvz)
@@ -3571,28 +3548,7 @@ private theorem consecFreeAt_extremal_above {W : Workspace}
           exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
             hbound hfree0
         by_cases hhz' : edgeY e (p 0) < z'
-        · have hfront : edgeY e (p 0) ∈ frontier (slice W (p 0)) := by
-            apply mem_frontier_slice_of_notMem hnmem
-            intro ε hε
-            set δ := min ((edgeY e (p 0) - p 1) / 2) (ε / 2) with hδ
-            have hδpos : 0 < δ := by
-              rw [hδ]
-              exact lt_min (by linarith) (by linarith)
-            refine ⟨edgeY e (p 0) - δ, ?_, ?_⟩
-            · apply hz'int
-              · have hleδ : δ ≤ (edgeY e (p 0) - p 1) / 2 := by
-                  rw [hδ]
-                  exact min_le_left _ _
-                linarith
-              · linarith
-            · have heqδ : edgeY e (p 0) - δ - edgeY e (p 0) = -δ := by ring
-              rw [heqδ, abs_neg, abs_of_pos hδpos]
-              have hleδ : δ ≤ ε / 2 := by
-                rw [hδ]
-                exact min_le_right _ _
-              linarith
-          have hle := hz'min _ hfront hcmp
-          exact (not_le_of_gt hhz') hle
+        · exact hnmem (hz'int _ hcmp hhz')
         · have heq_hz' : edgeY e (p 0) = z' :=
             le_antisymm hle_right (le_of_not_gt hhz')
           have hee₀' : e = e₀' := extremal_edge_eq hGP hv hvc
@@ -3648,7 +3604,7 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
       hsgn_hi e₀' he₀' (by rw [hz₀']; exact hz'p)
     have hfree1' : p 1 ∈ slice W x₁ := mem_slice.mpr hfree1
     have hconsecR : ConsecFreeAt W e₀ e₀' x₁ :=
-      consecFreeAt_extremal_above hGP hv hvc hp1mem hzmax hzint hz'min
+      consecFreeAt_extremal_above hGP hv hvc hp1mem hzint
         hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p hvz hslabR hp0x₁
         hx₁a₁ (Or.inl rfl) hfree1' hsign₀ hsign₀'
     obtain ⟨a₀, b₀, hface, ha₀lo, hb₀hi⟩ :=
@@ -3670,7 +3626,7 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
         hsgn0_hi e₀' he₀' (by rw [hz₀']; exact hz'p)
       have hfree0' : p 1 ∈ slice W x₀ := mem_slice.mpr hfree0
       have hconsecL : ConsecFreeAt W e₀ e₀' x₀ :=
-        consecFreeAt_extremal_above hGP hv hvc hp1mem hzmax hzint hz'min
+        consecFreeAt_extremal_above hGP hv hvc hp1mem hzint
           hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p hvz hslabL
           hb₁x₀ hx₀p0 (Or.inr rfl) hfree0' hsign0 hsign0'
       have hcrit : ∀ v' ∈ W.allVertices, v' 0 = p 0 →
@@ -3741,9 +3697,7 @@ private theorem consecFreeAt_extremal_below {W : Workspace}
     (hGP : W.GeneralPosition) {p v : plane} (hv : v ∈ W.allVertices)
     (hvc : v 0 = p 0) (hp1 : p 1 ∈ slice W (p 0))
     {z z' : ℝ}
-    (hzmax : ∀ t ∈ frontier (slice W (p 0)), t < p 1 → t ≤ z)
     (hzint : ∀ t, z < t → t < p 1 → t ∈ slice W (p 0))
-    (hz'min : ∀ t ∈ frontier (slice W (p 0)), p 1 < t → z' ≤ t)
     (hz'int : ∀ t, p 1 < t → t < z' → t ∈ slice W (p 0))
     {e₀ e₀' : plane × plane} (he₀ : e₀ ∈ edges W)
     (hz₀ : edgeY e₀ (p 0) = z)
@@ -3828,29 +3782,11 @@ private theorem consecFreeAt_extremal_below {W : Workspace}
   have hzv : z < v 1 := lt_trans hzp (lt_trans hz'p hvz')
   rcases lt_trichotomy (edgeY e (p 0)) (p 1) with hcmp | hcmp | hcmp
   · by_cases h1c : e.1 0 = p 0
-    · have hverts := mem_allVertices_of_mem_edges he_mem.1
-      have heq : e.1 = v :=
-        eq_of_x_eq_of_gp hGP hverts.1 hv (h1c.trans hvc.symm)
-      have hzero : p 0 - e.1 0 = 0 := by
-        rw [h1c]
-        exact sub_self _
-      have hE : edgeY e (p 0) = e.1 1 := by
-        rw [edgeY_eq, hzero]
-        ring
-      rw [heq] at hE
-      rw [hE] at hcmp
-      exact lt_irrefl _ (lt_trans hcmp (lt_trans hz'p hvz'))
+    · exact extremal_endpoint_contra_below hGP hv hvc hvz' he_mem.1 hnv
+        hle_right (Or.inl h1c)
     · by_cases h2c : e.2 0 = p 0
-      · have hverts := mem_allVertices_of_mem_edges he_mem.1
-        have heq : e.2 = v :=
-          eq_of_x_eq_of_gp hGP hverts.2 hv (h2c.trans hvc.symm)
-        have hseg : e.2 ∈ segment ℝ e.1 e.2 := by
-          rw [segment_symm]
-          exact left_mem_segment ℝ e.2 e.1
-        have hchar := (mem_segment_iff_edgeY hnv).mp hseg
-        rw [h2c, heq] at hchar
-        rw [← hchar.1] at hcmp
-        exact lt_irrefl _ (lt_trans hcmp (lt_trans hz'p hvz'))
+      · exact extremal_endpoint_contra_below hGP hv hvc hvz' he_mem.1 hnv
+          hle_right (Or.inr h2c)
       · have hq0 : ((!₂[p 0, edgeY e (p 0)] : plane)) 0 = p 0 := rfl
         have hq1 : ((!₂[p 0, edgeY e (p 0)] : plane)) 1 = edgeY e (p 0) :=
           rfl
@@ -3867,28 +3803,7 @@ private theorem consecFreeAt_extremal_below {W : Workspace}
           exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
             hbound hfree0
         by_cases hzh : z < edgeY e (p 0)
-        · have hfront : edgeY e (p 0) ∈ frontier (slice W (p 0)) := by
-            apply mem_frontier_slice_of_notMem hnmem
-            intro ε hε
-            set δ := min (ε / 2) ((p 1 - edgeY e (p 0)) / 2) with hδ
-            have hδpos : 0 < δ := by
-              rw [hδ]
-              exact lt_min (by linarith) (by linarith)
-            refine ⟨edgeY e (p 0) + δ, ?_, ?_⟩
-            · apply hzint
-              · linarith
-              · have hleδ : δ ≤ (p 1 - edgeY e (p 0)) / 2 := by
-                  rw [hδ]
-                  exact min_le_right _ _
-                linarith
-            · have heqδ : edgeY e (p 0) + δ - edgeY e (p 0) = δ := by ring
-              rw [heqδ, abs_of_pos hδpos]
-              have hleδ : δ ≤ ε / 2 := by
-                rw [hδ]
-                exact min_le_left _ _
-              linarith
-          have hle := hzmax _ hfront hcmp
-          exact (not_le_of_gt hzh) hle
+        · exact hnmem (hzint _ hzh hcmp)
         · have heq_hz : edgeY e (p 0) = z :=
             le_antisymm (le_of_not_gt hzh) hle_left
           have hee₀ : e = e₀ := extremal_edge_eq hGP hv hvc (ne_of_gt hzv)
@@ -3926,28 +3841,7 @@ private theorem consecFreeAt_extremal_below {W : Workspace}
           exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
             hbound hfree0
         by_cases hhz' : edgeY e (p 0) < z'
-        · have hfront : edgeY e (p 0) ∈ frontier (slice W (p 0)) := by
-            apply mem_frontier_slice_of_notMem hnmem
-            intro ε hε
-            set δ := min ((edgeY e (p 0) - p 1) / 2) (ε / 2) with hδ
-            have hδpos : 0 < δ := by
-              rw [hδ]
-              exact lt_min (by linarith) (by linarith)
-            refine ⟨edgeY e (p 0) - δ, ?_, ?_⟩
-            · apply hz'int
-              · have hleδ : δ ≤ (edgeY e (p 0) - p 1) / 2 := by
-                  rw [hδ]
-                  exact min_le_left _ _
-                linarith
-              · linarith
-            · have heqδ : edgeY e (p 0) - δ - edgeY e (p 0) = -δ := by ring
-              rw [heqδ, abs_neg, abs_of_pos hδpos]
-              have hleδ : δ ≤ ε / 2 := by
-                rw [hδ]
-                exact min_le_right _ _
-              linarith
-          have hle := hz'min _ hfront hcmp
-          exact (not_le_of_gt hhz') hle
+        · exact hnmem (hz'int _ hcmp hhz')
         · have heq_hz' : edgeY e (p 0) = z' :=
             le_antisymm hle_right (le_of_not_gt hhz')
           have hee₀' : e = e₀' := extremal_edge_eq hGP hv hvc
@@ -4002,7 +3896,7 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_below {W : Workspace}
       hsgn_hi e₀' he₀' (by rw [hz₀']; exact hz'p)
     have hfree1' : p 1 ∈ slice W x₁ := mem_slice.mpr hfree1
     have hconsecR : ConsecFreeAt W e₀ e₀' x₁ :=
-      consecFreeAt_extremal_below hGP hv hvc hp1mem hzmax hzint hz'min
+      consecFreeAt_extremal_below hGP hv hvc hp1mem hzint
         hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p hvz' hslabR hp0x₁
         hx₁a₁ (Or.inl rfl) hfree1' hsign₀ hsign₀'
     obtain ⟨a₀, b₀, hface, ha₀lo, hb₀hi⟩ :=
@@ -4024,7 +3918,7 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_below {W : Workspace}
         hsgn0_hi e₀' he₀' (by rw [hz₀']; exact hz'p)
       have hfree0' : p 1 ∈ slice W x₀ := mem_slice.mpr hfree0
       have hconsecL : ConsecFreeAt W e₀ e₀' x₀ :=
-        consecFreeAt_extremal_below hGP hv hvc hp1mem hzmax hzint hz'min
+        consecFreeAt_extremal_below hGP hv hvc hp1mem hzint
           hz'int he₀ hz₀ hstr₀ he₀' hz₀' hstr₀' hzp hz'p hvz' hslabL
           hb₁x₀ hx₀p0 (Or.inr rfl) hfree0' hsign0 hsign0'
       have hcrit : ∀ v' ∈ W.allVertices, v' 0 = p 0 →
