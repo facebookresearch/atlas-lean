@@ -6,3 +6,4 @@ The linear noise approximation describes a density-dependent reaction network of
 - [Phase-corrected linear noise approximation](phase-corrected-linear-noise-approximation.md)
 - [Density-dependent limits of bursty gene expression](density-dependent-limits-of-bursty-gene-expression/README.md)
 - [Backward sde models of gene expression](backward-sde-models-of-gene-expression/README.md)
+- [Stationary laws of bursting gene expression models](stationary-laws-of-bursting-gene-expression-models/README.md)

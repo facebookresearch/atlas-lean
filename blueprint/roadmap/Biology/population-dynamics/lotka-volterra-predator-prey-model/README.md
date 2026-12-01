@@ -22,5 +22,7 @@
 - [CRISPR host-virus coevolution models](crispr-host-virus-coevolution-models/README.md)
 - [Species co-occurrence affinity](species-co-occurrence-affinity/README.md)
 - [Stage-structured Wolbachia invasion model](stage-structured-wolbachia-invasion-model/README.md)
+- [Deterministic population and community models](deterministic-population-and-community-models/README.md)
+- [Stochastic population models](stochastic-population-models/README.md)
 - [Ecological network inference from steady-state samples](ecological-network-inference-from-steady-state-samples/README.md)
 - [Marginal value theorem of optimal foraging](marginal-value-theorem-of-optimal-foraging/README.md)
