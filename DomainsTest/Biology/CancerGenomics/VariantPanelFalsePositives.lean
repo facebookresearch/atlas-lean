@@ -135,6 +135,6 @@ example :
 -- A client uses the event-to-tail identity with the same two independent calls.
 example : upperTail 2 (1 / 2) 2 = 1 / 4 := by
   have hp : (1 / 2 : ℝ) ∈ Set.Ioo 0 1 := by constructor <;> norm_num
-  have h := variant_panel_false_positive_rate (k := 2) (@call 2) hp call_measurable
-    call_law (independent_calls 2)
+  have h := variant_panel_false_positive_rate (@call 2) hp call_measurable
+    call_law (independent_calls 2) 2
   exact h.1.symm.trans two_assay_rates.2
