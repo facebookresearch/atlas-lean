@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessExistsUniqueMem
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessStep
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessVieta
 public import MathlibExt.NumberTheory.GeneralizedMarkovUniquenessParent
+public import MathlibExt.NumberTheory.GeneralizedMarkovPrimePowerDiscriminant
 
 namespace MetaMathlibExt
 
@@ -127,25 +128,6 @@ public theorem_wanted card_maxGenMarkovTriples_le {k b : ℕ}
     ((range (b + 1) ×ˢ range (b + 1)).filter fun q =>
         q.1 ≤ q.2 ∧ IsGenMarkovTriple k q.1 b q.2).card ≤
       2 ^ ((b.primeFactors.filter (· ≠ 2)).card - 1)
-
-/-- **Discriminant condition for prime-power generalized Markov numbers.** Let $p$ be an odd
-prime and $m \ge 2$, and suppose that some $k$-generalized Markov number $b$ equals $p^m$ or
-$2p^m$. Suppose moreover that either $k \ge 4$ is even and $p^2$ divides neither $k/2 + 1$ nor
-$k/2 - 1$, or $k$ is odd and $p^2$ divides neither $k + 2$ nor $k - 2$. Then $p$ does not
-divide $k^2 - 4$.
-
-As printed (without the Markov-number hypothesis) Proposition 4.16 is false: $k = 4$, $p = 3$
-satisfy the divisibility conditions ($9 \nmid 3$, $9 \nmid 1$) but $3 \mid 12$; the paper's
-proof assumes $b = p^m$ is a $k$-generalized Markov number and uses $m \ge 2$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 4.16 and its proof. -/
-public theorem_wanted not_dvd_sq_sub_four_of_genMarkovNumber_prime_pow {k p m b : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) (hm : 2 ≤ m) (hb : IsGenMarkovNumber k b)
-    (hbp : b = p ^ m ∨ b = 2 * p ^ m)
-    (hk : (4 ≤ k ∧ Even k ∧ ¬ p ^ 2 ∣ k / 2 + 1 ∧ ¬ p ^ 2 ∣ k / 2 - 1) ∨
-      (Odd k ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) + 2 ∧ ¬ (p : ℤ) ^ 2 ∣ (k : ℤ) - 2)) :
-    ¬ (p : ℤ) ∣ (k : ℤ) ^ 2 - 4
 
 
 /-- **Uniqueness criterion for classical Markov numbers.** Let $b \ne 1, 2$ be a Markov number
@@ -291,22 +273,6 @@ public theorem_wanted genCohnTriple_reachable (k : ℕ) :
         (genCohnStep k d (P, Q, R)).2.1 0 1 = (genMarkovVieta k d (a, b, c)).2.1 ∧
         (genCohnStep k d (P, Q, R)).2.2 0 1 = (genMarkovVieta k d (a, b, c)).2.2
 
-/-- **Generalized Cohn triples associated with $(1, 1, 1)$.** Let $k$ be a natural number.
-For an integer $\ell$, let $P_{1;\ell}$ be the integer matrix with rows $(\ell, 1)$ and
-$(-\ell^2 + 2k\ell + 3\ell - 1, -\ell + 2k + 3)$, let $Q_{1;\ell}$ be the one with rows
-$(k + \ell + 1, 1)$ and $(k^2 - \ell^2 + 3k + \ell + 1, k - \ell + 2)$, and let $R_{1;\ell}$ be
-the one with rows $(2k + \ell + 2, 1)$ and $(-\ell^2 - 2k\ell + 2k - \ell + 1, -\ell + 1)$.
-Then for every integer $\ell$, $(P_{1;\ell}, Q_{1;\ell}, R_{1;\ell})$ is a $k$-generalized Cohn
-triple associated with $(1, 1, 1)$. Conversely, if $(P, Q, R)$ is a $k$-generalized Cohn triple
-associated with $(1, 1, 1)$, then there is an integer $\ell$ with $P = P_{1;\ell}$,
-$Q = Q_{1;\ell}$ and $R = R_{1;\ell}$.
-
-Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
-Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.4. -/
-public theorem_wanted isGenCohnTriple_one_iff (k : ℕ) :
-    (∀ ℓ, IsGenCohnTriple k (genCohnP1 k ℓ) (genCohnQ1 k ℓ) (genCohnR1 k ℓ) 1 1 1) ∧
-    ∀ P Q R, IsGenCohnTriple k P Q R 1 1 1 →
-      ∃ ℓ, P = genCohnP1 k ℓ ∧ Q = genCohnQ1 k ℓ ∧ R = genCohnR1 k ℓ
 
 /-- **Vertices of the wide generalized Cohn tree are generalized Cohn triples.** Let $k$ be a
 natural number. For every integer $\ell$ and every path $w$, the vertex of the wide
