@@ -1,6 +1,6 @@
 # Enriched categories and full functor mapping objects
 
-Let V be a complete symmetric monoidal closed category, A a small V-category and B a V-category. The enriched functor category [A,B] has hom object [A,B](F,G) = end_a B(Fa,Ga), with composition and identities induced by B. Its enriched natural transformations are the maps from the tensor unit of V into this end. Precomposition and postcomposition give the two functorial variances.
+Let V be a complete symmetric monoidal closed category, A a small V-category and B a V-category. The enriched functor category [A,B] has hom object \([A,B](F,G)\) = end_a B(Fa,Ga), with composition and identities induced by B. Its enriched natural transformations are the maps from the tensor unit of V into this end. Precomposition and postcomposition give the two functorial variances.
 
 ## Depends on
 
