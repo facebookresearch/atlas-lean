@@ -4,7 +4,7 @@ The decision problem PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME 
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES belongs to NP](preemptive-weighted-completion-time-with-3-2.md), and [PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES](partition-dec-poly-many-one-red-preempti.md), a reduction in the direction from PARTITION to this problem. Since PARTITION is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES belongs to NP](part-03/preemptive-weighted-completion-time-with-3-2.md), and [PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES](part-03/partition-dec-poly-many-one-red-preempti.md), a reduction in the direction from PARTITION to this problem. Since PARTITION is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED
 
 ## Proof depends on
 
-- [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES belongs to NP](preemptive-weighted-completion-time-with-3-2.md)
-- [PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES](partition-dec-poly-many-one-red-preempti.md)
+- [PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES belongs to NP](part-03/preemptive-weighted-completion-time-with-3-2.md)
+- [PARTITION reduces to PREEMPTIVE SEQUENCING TO MINIMIZE WEIGHTED COMPLETION TIME WITH RELEASE TIMES](part-03/partition-dec-poly-many-one-red-preempti.md)
 - [PARTITION is NP-complete](../../number-and-packing-problems/partition-problem/partition-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
