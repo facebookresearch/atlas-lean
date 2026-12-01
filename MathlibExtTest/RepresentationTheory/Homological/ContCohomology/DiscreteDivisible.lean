@@ -28,8 +28,9 @@ namespace MathlibExtTest.DiscreteDivisible
 
 variable {G : Type v} [Group G] [TopologicalSpace G] (M : TopRep.{v} ℤ G) (m : ℕ)
 
-example (y : M.torsionBy m) : m • (M.torsionByι m).hom y = 0 :=
-  M.nsmul_coe_torsionBy m y
+example (y : M) (hy : m • y = 0) :
+    (M.torsionByι m).hom ⟨y, M.mem_torsionBy_of_nsmul_eq_zero m hy⟩ = y :=
+  rfl
 
 example : M.torsionByι m ≫ (m • 𝟙 M) = 0 :=
   (M.kummerShortComplex m).zero

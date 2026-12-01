@@ -63,20 +63,14 @@ class IsDiscreteDivisible (M : TopRep.{w} ℤ G) [DiscreteTopology M] (𝓜 : Se
 
 variable (M : TopRep.{w} ℤ G) (m : ℕ)
 
-omit [TopologicalSpace G] in
--- The action of an element of `G` maps the `m`-torsion submodule of `M` to itself.
-theorem ρ_mem_torsionBy (g : G) {y : M} (hy : y ∈ Submodule.torsionBy ℤ M (m : ℤ)) :
-    M.ρ g y ∈ Submodule.torsionBy ℤ M (m : ℤ) := by
-  rw [Submodule.mem_torsionBy_iff] at hy ⊢
-  rw [← (M.ρ g).map_smul, hy, map_zero]
-
 /-- The restriction of the action `M.ρ` of `G` to the `m`-torsion submodule
 `Submodule.torsionBy ℤ M m` of `M`, with the subspace topology, as a continuous representation of
 `G` over `ℤ`. -/
 noncomputable def torsionByρ : ContRepresentation ℤ G (Submodule.torsionBy ℤ M (m : ℤ)) :=
   ContRepresentation.ofMonoidHom
     { toFun g := ((M.ρ g).comp (Submodule.torsionBy ℤ M (m : ℤ)).subtypeL).codRestrict _
-        fun y => M.ρ_mem_torsionBy m g y.2
+        fun y => (Submodule.mem_torsionBy_iff _ _).2 (((M.ρ g).map_smul (m : ℤ) y.1).symm.trans
+          ((congrArg (M.ρ g) ((Submodule.mem_torsionBy_iff _ _).1 y.2)).trans (map_zero _)))
       map_one' := DFunLike.ext _ _ fun y =>
         Subtype.ext (DFunLike.congr_fun (map_one M.ρ) y.1)
       map_mul' g h := DFunLike.ext _ _ fun y =>
@@ -113,12 +107,6 @@ theorem torsionByι_apply (y : M.torsionBy m) :
   rfl
 
 omit [TopologicalSpace G] in
--- An `m`-torsion element is killed by multiplication by `m`.
-theorem nsmul_coe_torsionBy (y : Submodule.torsionBy ℤ M (m : ℤ)) : m • (y : M) = 0 := by
-  rw [← Nat.cast_smul_eq_nsmul ℤ]
-  exact (Submodule.mem_torsionBy_iff _ _).1 y.2
-
-omit [TopologicalSpace G] in
 -- An element killed by multiplication by `m` is `m`-torsion.
 theorem mem_torsionBy_of_nsmul_eq_zero {y : M} (hy : m • y = 0) :
     y ∈ Submodule.torsionBy ℤ M (m : ℤ) := by
@@ -131,7 +119,9 @@ theorem mem_torsionBy_of_nsmul_eq_zero {y : M} (hy : m • y = 0) :
 noncomputable def kummerShortComplex : ShortComplex (TopRep.{w} ℤ G) :=
   ShortComplex.mk (M.torsionByι m) (m • 𝟙 M)
     (TopRep.hom_ext (ContIntertwiningMap.ext (DFunLike.ext _ _ fun y =>
-      M.nsmul_coe_torsionBy m y)))
+      show m • ((y : Submodule.torsionBy ℤ M (m : ℤ)) : M) = 0 from
+        (Nat.cast_smul_eq_nsmul ℤ m (y : M)).symm.trans
+          ((Submodule.mem_torsionBy_iff _ _).1 y.2))))
 
 /-- Let `G` be a topological group, let `M` be a topological representation of `G` over `ℤ` whose
 carrier has the discrete topology and which is discrete divisible for a set `𝓜` of natural
