@@ -28,6 +28,14 @@ example (n : ℕ) :
     (fun p hp => by simp [MonoidWithZeroHom.one_apply_of_ne_zero hp.ne_zero])
     (fun p hp => by simp [MonoidWithZeroHom.one_apply_of_ne_zero hp.ne_zero]) n
 
+/-- The prime-indexed form: with `c = c' = 1`, `‖c p‖ ≤ 1` holds at every prime. -/
+example (n : ℕ) :
+    ‖(MetaMathlibExt.sqCoeff ⇑(1 : ℕ →*₀ ℂ) ⍟ MetaMathlibExt.sqCoeff ⇑(1 : ℕ →*₀ ℂ)) n‖ ≤
+      (MetaMathlibExt.sqWeight ⍟ MetaMathlibExt.sqWeight) n :=
+  MetaMathlibExt.norm_coeff_le_zeta_two_mul_sub_one_sq 1 1
+    (fun p hp => by simp [MonoidWithZeroHom.one_apply_of_ne_zero hp.ne_zero])
+    (fun p hp => by simp [MonoidWithZeroHom.one_apply_of_ne_zero hp.ne_zero]) n
+
 /-- The bound for `G`, for a fundamental discriminant and characters bounded by `1`. -/
 example {D : ℤ} (hD : MetaMathlibExt.IsFundamentalDiscriminant D) (γ η : ℕ →*₀ ℂ)
     (hγ : ∀ p, p.Prime → ‖γ p‖ ≤ 1) (hη : ∀ p, p.Prime → ‖η p‖ ≤ 1) (n : ℕ) :

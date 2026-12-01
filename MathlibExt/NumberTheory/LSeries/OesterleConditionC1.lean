@@ -15,8 +15,10 @@ public import MathlibExt.NumberTheory.LSeries.QuadraticZetaQuotientCoefficients
 /-!
 # Goldfeld's condition (C1) for the series of a weight-two newform
 
-* `MetaMathlibExt.norm_coeff_le_zeta_two_mul_sub_one_sq_of_isSatakePair`: for Satake parameters of
-  absolute value `1`, `∏_p ((1 - α_p² p^{1-2s})(1 - β_p² p^{1-2s}))^{-1} ≪ ζ(2s - 1)²`;
+* `MetaMathlibExt.norm_coeff_le_zeta_two_mul_sub_one_sq`: for `c`, `c'` completely multiplicative
+  with `|c(p)|, |c'(p)| ≤ 1`, `∏_p ((1 - c(p) p^{1-2s})(1 - c'(p) p^{1-2s}))^{-1} ≪ ζ(2s - 1)²`;
+  `MetaMathlibExt.norm_coeff_le_zeta_two_mul_sub_one_sq_of_isSatakePair` is the case
+  `c(p) = α_p²`, `c'(p) = β_p²` for Satake parameters of absolute value `1`;
 * `MetaMathlibExt.norm_coeff_le_dedekindZeta_div_zeta_sq`: for `|γ(p)|, |η(p)| ≤ 1`,
   `∏_p (1 + γ(p) u)(1 + η(p) u)/((1 - χ(p)γ(p) u)(1 - χ(p)η(p) u)) ≪ (∑_n √n ν_D(n) n^{-s})²`,
   `u = p^{1/2-s}`, `ν_D = |μ| ⋆ χ`; for `D ≠ 1` and `K = ℚ(√D)`, `ζ_K(s) = ζ(s) L(s, χ)` makes
@@ -31,7 +33,7 @@ bounds behind the two halves of condition (C1) of Oesterlé's form of Goldfeld's
 here either.
 
 Both series are Dirichlet convolutions of series whose coefficients are bounded termwise: for `Ψ`
-by `|c(m)| = 1`, and for `G` by `|γ(n)| ≤ 1` after grouping `|μ| γ √· ⋆ χ γ √·` into
+by `|c(m)| ≤ 1`, and for `G` by `|γ(n)| ≤ 1` after grouping `|μ| γ √· ⋆ χ γ √·` into
 `γ √· ν_D`, where
 `ν_D = |μ| ⋆ χ ≥ 0`.
 -/
@@ -51,66 +53,6 @@ noncomputable def sqCoeff (c : ℕ → ℂ) (n : ℕ) : ℂ :=
 noncomputable def sqWeight (n : ℕ) : ℝ :=
   if IsSquare n then (Nat.sqrt n : ℝ) else 0
 
--- A completely multiplicative function with values of norm `1` at the primes has values of norm
--- `1` at every positive integer.
-private theorem norm_eq_one_of_norm_prime_eq_one (c : ℕ →*₀ ℂ) (hc : ∀ p, p.Prime → ‖c p‖ = 1)
-    {m : ℕ}
-    (hm : m ≠ 0) : ‖c m‖ = 1 := by
-  induction m using Nat.recOnMul with
-  | zero => exact absurd rfl hm
-  | one => simp
-  | prime p hp => exact hc p hp
-  | mul a b iha ihb =>
-    have ha : a ≠ 0 := left_ne_zero_of_mul hm
-    have hb : b ≠ 0 := right_ne_zero_of_mul hm
-    rw [map_mul, norm_mul, iha ha, ihb hb, one_mul]
-
--- The coefficients of `∑_m c(m) m (m²)^{-s}` are bounded by those of `ζ(2s - 1)`.
-private theorem norm_sqCoeff_le (c : ℕ →*₀ ℂ) (hc : ∀ p, p.Prime → ‖c p‖ = 1) (n : ℕ) :
-    ‖sqCoeff c n‖ ≤ sqWeight n := by
-  unfold sqCoeff sqWeight
-  split_ifs with h
-  · rcases eq_or_ne (Nat.sqrt n) 0 with h0 | h0
-    · simp [h0]
-    · rw [norm_mul, Complex.norm_natCast, norm_eq_one_of_norm_prime_eq_one c hc h0, mul_one]
-  · simp
-
--- Coefficientwise bounds pass to Dirichlet convolutions.
-private theorem norm_convolution_le {f g : ℕ → ℂ} {F G : ℕ → ℝ} (hf : ∀ n, ‖f n‖ ≤ F n)
-    (hg : ∀ n, ‖g n‖ ≤ G n) (n : ℕ) : ‖(f ⍟ g) n‖ ≤ (F ⍟ G) n := by
-  rw [LSeries.convolution_def, LSeries.convolution_def]
-  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun x _ => ?_)
-  rw [norm_mul]
-  exact mul_le_mul (hf _) (hg _) (norm_nonneg _) ((norm_nonneg _).trans (hf _))
-
-/-- **Coefficientwise bound for `L(f, s) L(f ⊗ λ, s)`.** For each prime `p` let `(α_p, β_p)` be a
-Satake pair with local exponent `0` at `p`
-(`MathlibExt.NumberTheory.RamanujanExponent.IsSatakePair`, so `|α_p| = |β_p| = 1`), and let `c`,
-`c'` be completely multiplicative with `c(p) = α_p²` and
-`c'(p) = β_p²`. Then the Dirichlet series
-$$\Psi(s) = \Bigl(\sum_m c(m)\, m \cdot m^{-2s}\Bigr)\Bigl(\sum_m c'(m)\, m \cdot m^{-2s}\Bigr)
-  = \prod_p \frac{1}{(1 - \alpha_p^2 p^{1-2s})(1 - \beta_p^2 p^{1-2s})}$$
-is dominated, coefficient by coefficient, by `ζ(2s - 1)² = (∑_m m · m^{-2s})²`: for every `n`,
-the absolute value of the `n`-th coefficient of `Ψ`, `(sqCoeff c ⍟ sqCoeff c') n`, is at most
-`(sqWeight ⍟ sqWeight) n`.
-
-For a normalized newform `f` of weight two, `Ψ` is `L(f, s) L(f ⊗ λ, s)` at the primes not dividing
-the level, `λ` being completely multiplicative with `λ(p) = -1`: the first half of condition (C1)
-of Oesterlé's form of Goldfeld's criterion. This declaration proves only the coefficient bound;
-the Euler product of `Ψ` and its identification with `L(f, s) L(f ⊗ λ, s)` are not proved here.
-
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2. -/
-theorem norm_coeff_le_zeta_two_mul_sub_one_sq_of_isSatakePair {α β : ℕ → ℂ}
-    (hαβ : ∀ p : ℕ, p.Prime → IsSatakePair (p : ℝ) 0 (α p) (β p)) (c c' : ℕ →*₀ ℂ)
-    (hc : ∀ p, p.Prime → c p = α p ^ 2) (hc' : ∀ p, p.Prime → c' p = β p ^ 2) (n : ℕ) :
-    ‖(sqCoeff c ⍟ sqCoeff c') n‖ ≤ (sqWeight ⍟ sqWeight) n := by
-  have h1 : ∀ p, p.Prime → ‖c p‖ = 1 := fun p hp => by
-    rw [hc p hp, norm_pow, (hαβ p hp).2.1, Real.rpow_zero, one_pow]
-  have h2 : ∀ p, p.Prime → ‖c' p‖ = 1 := fun p hp => by
-    rw [hc' p hp, norm_pow, (hαβ p hp).2.2, neg_zero, Real.rpow_zero, one_pow]
-  exact norm_convolution_le (norm_sqCoeff_le c h1) (norm_sqCoeff_le c' h2) n
-
 -- A completely multiplicative function with values of norm at most `1` at the primes has values
 -- of norm at most `1` at every positive integer.
 private theorem norm_le_one_of_norm_prime_le_one (c : ℕ →*₀ ℂ) (hc : ∀ p, p.Prime → ‖c p‖ ≤ 1)
@@ -125,6 +67,63 @@ private theorem norm_le_one_of_norm_prime_le_one (c : ℕ →*₀ ℂ) (hc : ∀
     have hb : b ≠ 0 := right_ne_zero_of_mul hm
     rw [map_mul, norm_mul]
     exact (mul_le_mul (iha ha) (ihb hb) (norm_nonneg _) zero_le_one).trans_eq (one_mul 1)
+
+-- The coefficients of `∑_m c(m) m (m²)^{-s}` are bounded by those of `ζ(2s - 1)`.
+private theorem norm_sqCoeff_le (c : ℕ →*₀ ℂ) (hc : ∀ p, p.Prime → ‖c p‖ ≤ 1) (n : ℕ) :
+    ‖sqCoeff c n‖ ≤ sqWeight n := by
+  unfold sqCoeff sqWeight
+  split_ifs with h
+  · rcases eq_or_ne (Nat.sqrt n) 0 with h0 | h0
+    · simp [h0]
+    · rw [norm_mul, Complex.norm_natCast]
+      exact (mul_le_mul_of_nonneg_left (norm_le_one_of_norm_prime_le_one c hc h0)
+        (Nat.cast_nonneg _)).trans_eq (mul_one _)
+  · simp
+
+-- Coefficientwise bounds pass to Dirichlet convolutions.
+private theorem norm_convolution_le {f g : ℕ → ℂ} {F G : ℕ → ℝ} (hf : ∀ n, ‖f n‖ ≤ F n)
+    (hg : ∀ n, ‖g n‖ ≤ G n) (n : ℕ) : ‖(f ⍟ g) n‖ ≤ (F ⍟ G) n := by
+  rw [LSeries.convolution_def, LSeries.convolution_def]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun x _ => ?_)
+  rw [norm_mul]
+  exact mul_le_mul (hf _) (hg _) (norm_nonneg _) ((norm_nonneg _).trans (hf _))
+
+/-- **Coefficientwise bound for `L(f, s) L(f ⊗ λ, s)`.** Let `c`, `c'` be completely multiplicative
+with `|c(p)| ≤ 1` and `|c'(p)| ≤ 1` at every prime `p`. Then the Dirichlet series
+$$\Psi(s) = \Bigl(\sum_m c(m)\, m \cdot m^{-2s}\Bigr)\Bigl(\sum_m c'(m)\, m \cdot m^{-2s}\Bigr)
+  = \prod_p \frac{1}{(1 - c(p) p^{1-2s})(1 - c'(p) p^{1-2s})}$$
+is dominated, coefficient by coefficient, by `ζ(2s - 1)² = (∑_m m · m^{-2s})²`: for every `n`,
+the absolute value of the `n`-th coefficient of `Ψ`, `(sqCoeff c ⍟ sqCoeff c') n`, is at most
+`(sqWeight ⍟ sqWeight) n`.
+
+For a normalized newform `f` of weight two and level `N`, `Ψ` is `L(f, s) L(f ⊗ λ, s)`, `λ` being
+completely multiplicative with `λ(p) = -1`, for the following choice at every prime `p`. At
+`p ∤ N`, `c(p) = α_p²` and `c'(p) = β_p²` for the Satake parameters `α_p`, `β_p` of `f` at `p`,
+of absolute value `1`. At `p ∣ N`, where the local factor of `L(f, s)` is `(1 - a_p p^{-s})^{-1}`
+with `|a_p| ≤ 1`, `c(p) = a_p²/p` and `c'(p) = 0`, so that the local factor of `Ψ` is
+`(1 - a_p² p^{-2s})^{-1}`. This is the first half of condition (C1) of Oesterlé's form of
+Goldfeld's criterion. This declaration proves only the coefficient bound; the Euler product of `Ψ`
+and its identification with `L(f, s) L(f ⊗ λ, s)` are not proved here.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2. -/
+theorem norm_coeff_le_zeta_two_mul_sub_one_sq (c c' : ℕ →*₀ ℂ)
+    (hc : ∀ p, p.Prime → ‖c p‖ ≤ 1) (hc' : ∀ p, p.Prime → ‖c' p‖ ≤ 1) (n : ℕ) :
+    ‖(sqCoeff c ⍟ sqCoeff c') n‖ ≤ (sqWeight ⍟ sqWeight) n :=
+  norm_convolution_le (norm_sqCoeff_le c hc) (norm_sqCoeff_le c' hc') n
+
+-- The case of Satake pairs with local exponent `0` at every prime
+-- (`MathlibExt.NumberTheory.RamanujanExponent.IsSatakePair`, so `|α_p| = |β_p| = 1`), with
+-- `c(p) = α_p²` and `c'(p) = β_p²`.
+theorem norm_coeff_le_zeta_two_mul_sub_one_sq_of_isSatakePair {α β : ℕ → ℂ}
+    (hαβ : ∀ p : ℕ, p.Prime → IsSatakePair (p : ℝ) 0 (α p) (β p)) (c c' : ℕ →*₀ ℂ)
+    (hc : ∀ p, p.Prime → c p = α p ^ 2) (hc' : ∀ p, p.Prime → c' p = β p ^ 2) (n : ℕ) :
+    ‖(sqCoeff c ⍟ sqCoeff c') n‖ ≤ (sqWeight ⍟ sqWeight) n :=
+  norm_coeff_le_zeta_two_mul_sub_one_sq c c'
+    (fun p hp => (show ‖c p‖ = 1 by
+      rw [hc p hp, norm_pow, (hαβ p hp).2.1, Real.rpow_zero, one_pow]).le)
+    (fun p hp => (show ‖c' p‖ = 1 by
+      rw [hc' p hp, norm_pow, (hαβ p hp).2.2, neg_zero, Real.rpow_zero, one_pow]).le) n
 
 -- The Dirichlet convolution of `|μ(n)| γ(n) √n` and `χ(n) γ(n) √n`; its Dirichlet series is
 -- formally `∏_p (1 + γ(p) p^{1/2-s}) / (1 - χ(p) γ(p) p^{1/2-s})`, an Euler product not proved
