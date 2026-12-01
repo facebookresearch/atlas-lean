@@ -173,6 +173,118 @@ theorem sharing_notTreeLike : ¬ sharingP.TreeLike := by
   rw [sharing_useCount_two] at h2
   exact absurd h2 (by decide)
 
+/-- The shared subtree at position two unfolds to three nodes. -/
+theorem sharing_subSize_two : sharingP.subSize 2 = 3 := by
+  have h0 : sharingP[0]? = some (ResolutionStep.leaf [(0, true), (1, true)]) := by
+    decide
+  have h1 : sharingP[1]? = some (ResolutionStep.leaf [(0, true), (1, false)]) := by
+    decide
+  have h2 : sharingP[2]? =
+      some (ResolutionStep.resolve 1 0 1 [(0, true), (0, true)]) := by
+    decide
+  have s0 : sharingP.subSize 0 = 1 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subSize
+    simp only [h0]
+  have s1 : sharingP.subSize 1 = 1 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subSize
+    simp only [h1]
+  unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subSize
+  simp only [h2, dite_eq_left (show (0 : Nat) < 2 ∧ (1 : Nat) < 2 from by omega),
+    s0, s1]
+
+/-- The shared root unfolds to eleven nodes, exceeding the eight steps. -/
+theorem sharing_subSize_seven : sharingP.subSize 7 = 11 := by
+  have h3 : sharingP[3]? = some (ResolutionStep.leaf [(0, false), (2, true)]) := by
+    decide
+  have h4 : sharingP[4]? = some (ResolutionStep.resolve 0 2 3 [(2, true)]) := by
+    decide
+  have h5 : sharingP[5]? = some (ResolutionStep.leaf [(0, false), (2, false)]) := by
+    decide
+  have h6 : sharingP[6]? = some (ResolutionStep.resolve 0 2 5 [(2, false)]) := by
+    decide
+  have h7 : sharingP[7]? = some (ResolutionStep.resolve 2 4 6 []) := by
+    decide
+  have s3 : sharingP.subSize 3 = 1 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subSize
+    simp only [h3]
+  have s4 : sharingP.subSize 4 = 5 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subSize
+    simp only [h4, dite_eq_left (show (2 : Nat) < 4 ∧ (3 : Nat) < 4 from by omega),
+      sharing_subSize_two, s3]
+  have s5 : sharingP.subSize 5 = 1 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subSize
+    simp only [h5]
+  have s6 : sharingP.subSize 6 = 5 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subSize
+    simp only [h6, dite_eq_left (show (2 : Nat) < 6 ∧ (5 : Nat) < 6 from by omega),
+      sharing_subSize_two, s5]
+  unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subSize
+  simp only [h7, dite_eq_left (show (4 : Nat) < 7 ∧ (6 : Nat) < 7 from by omega),
+    s4, s6]
+
+/-- The subtree at position four has occurrence width two. -/
+theorem sharing_subWidth_four : sharingP.subWidth 4 = 2 := by
+  have h0 : sharingP[0]? = some (ResolutionStep.leaf [(0, true), (1, true)]) := by
+    decide
+  have h1 : sharingP[1]? = some (ResolutionStep.leaf [(0, true), (1, false)]) := by
+    decide
+  have h2 : sharingP[2]? =
+      some (ResolutionStep.resolve 1 0 1 [(0, true), (0, true)]) := by
+    decide
+  have h3 : sharingP[3]? = some (ResolutionStep.leaf [(0, false), (2, true)]) := by
+    decide
+  have h4 : sharingP[4]? = some (ResolutionStep.resolve 0 2 3 [(2, true)]) := by
+    decide
+  have c0 : (sharingP.clauseAt 0).length = 2 := by
+    decide
+  have c1 : (sharingP.clauseAt 1).length = 2 := by
+    decide
+  have c2 : (sharingP.clauseAt 2).length = 2 := by
+    decide
+  have c3 : (sharingP.clauseAt 3).length = 2 := by
+    decide
+  have c4 : (sharingP.clauseAt 4).length = 1 := by
+    decide
+  have m2 : max (max (2 : Nat) 2) 2 = 2 := by
+    decide
+  have m4 : max (max (2 : Nat) 2) 1 = 2 := by
+    decide
+  have w0 : sharingP.subWidth 0 = 2 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subWidth
+    simp only [h0, c0]
+  have w1 : sharingP.subWidth 1 = 2 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subWidth
+    simp only [h1, c1]
+  have w2 : sharingP.subWidth 2 = 2 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subWidth
+    simp only [h2, dite_eq_left (show (0 : Nat) < 2 ∧ (1 : Nat) < 2 from by omega),
+      w0, w1, c2, m2]
+  have w3 : sharingP.subWidth 3 = 2 := by
+    unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subWidth
+    simp only [h3, c3]
+  unfold Cslib.Logic.LegacyPL.CNF.ResolutionProof.subWidth
+  simp only [h4, dite_eq_left (show (2 : Nat) < 4 ∧ (3 : Nat) < 4 from by omega),
+    w2, w3, c4, m4]
+
+/-- The shared root subtree has occurrence width two. -/
+theorem sharing_subWidth_seven : sharingP.subWidth 7 = 2 := by
+  have h := Cslib.Logic.LegacyPL.CNF.ResolutionProof.subWidth_last sharing_check
+  rw [sharing_size, sharing_width] at h
+  simpa using h
+
+/-- The sample root unfolds to three nodes. -/
+theorem sample_subSize : sampleP.subSize 2 = 3 := by
+  have h := Cslib.Logic.LegacyPL.CNF.ResolutionProof.subSize_last sample_check
+    sample_treeLike
+  rw [sample_size] at h
+  simpa using h
+
+/-- The sample root subtree has occurrence width one. -/
+theorem sample_subWidth : sampleP.subWidth 2 = 1 := by
+  have h := Cslib.Logic.LegacyPL.CNF.ResolutionProof.subWidth_last sample_check
+  rw [sample_size, sample_width] at h
+  simpa using h
+
 /-- Single-clause formula for the repeated-parent exhibit. -/
 def repeatF : CNF := [[(0, true), (0, false)]]
 
@@ -219,6 +331,10 @@ theorem width_check : widthP.check widthF widthGoal = true := by
 /-- The width proof has occurrence width four. -/
 theorem width_width : widthP.width = 4 := by
   decide
+
+/-- The width root subtree width is the resolvent's own occurrence width four. -/
+theorem width_subWidth_two : widthP.subWidth 2 = 4 := by
+  decide +kernel
 
 /-- Proof storing the deduplicated resolvent label. -/
 def widthDedupP : Cslib.Logic.LegacyPL.CNF.ResolutionProof :=
@@ -400,5 +516,12 @@ theorem emptyClause_width : emptyClauseP.width = 0 := by
 #print axioms reject_boundRight
 #print axioms reject_pivotPos
 #print axioms reject_pivotNeg
+#print axioms sharing_subSize_two
+#print axioms sharing_subSize_seven
+#print axioms sharing_subWidth_four
+#print axioms sharing_subWidth_seven
+#print axioms sample_subSize
+#print axioms sample_subWidth
+#print axioms width_subWidth_two
 
 end CSLibExtTest.Logics.Propositional.CNF.ResolutionProof
