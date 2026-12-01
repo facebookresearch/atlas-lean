@@ -64,9 +64,10 @@ theorem_wanted thin_svd_product_attains (hm : 0 < m) (hn : 0 < n)
     U * Vᵀ ∈ spectralBall (Fin m) (Fin n) 1 ∧
     frobeniusPairing G (U * Vᵀ) = nuclearNorm G
 
-/-- Scaling and negating the polar factor gives a linear minimizer on the spectral ball, with
-value minus the radius times the nuclear norm. At positive radius this minimizer is unique
-exactly when the matrix has full rank. At zero radius use `spectralMinimizers_zero_radius`. -/
+/-- For `ρ ≥ 0` and a real `m × n` matrix with `m, n ≥ 1`, the negative polar factor scaled
+by `ρ` minimizes the trace pairing on the closed spectral ball of radius `ρ`. The least value
+is minus `ρ` times the nuclear norm. At positive radius this minimizer is unique exactly when
+the matrix has full rank. At zero radius use `spectralMinimizers_zero_radius`. -/
 theorem_wanted spectral_ball_linear_minimization (hm : 0 < m) (hn : 0 < n)
     (G : Matrix (Fin m) (Fin n) ℝ) (ρ : ℝ) (hρ : 0 ≤ ρ) :
     (-ρ) • G.polarFactor ∈ spectralMinimizers G ρ ∧
