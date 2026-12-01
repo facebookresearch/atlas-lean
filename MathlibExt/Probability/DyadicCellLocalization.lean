@@ -261,10 +261,11 @@ structure ValidDisclosure {n N t : ℕ} (Q : Disclosure n N t) : Prop where
   /-- Each block uses finitely many cell labels over its whole input space. -/
   finite_range (i : Fin t) :
     (Set.range (fun p : Coordinate n × History N (i.val + 1) ↦ Q i p.1 p.2)).Finite
-  /-- The disclosed cell contains the signal and lies in the initial cube. -/
+  /-- For a signal in the initial cube, its disclosed cell contains it and lies in that cube. -/
   contains (i : Fin t) (z : Coordinate n) (_hz : z ∈ initialCube n)
       (w : History N (i.val + 1)) : z ∈ (Q i z w).carrier ∧ (Q i z w).carrier ⊆ initialCube n
-  /-- A later cell lies in the earlier cell at the corresponding history prefix. -/
+  /-- For a signal in the initial cube, the later cell lies in the earlier cell at the
+  corresponding history prefix. -/
   nested (i j : Fin t) (hij : i ≤ j) (z : Coordinate n) (_hz : z ∈ initialCube n)
       (w : History N (j.val + 1)) :
     (Q j z w).carrier ⊆ (Q i z (w.prefix (Nat.succ_le_succ hij))).carrier
@@ -313,9 +314,10 @@ theorem heavyThreshold_lt_one {n d : ℕ} (hn : 0 < n) (hd : 0 < d) : heavyThres
   simpa only [heavyThreshold, Real.rpow_zero] using
     Real.rpow_lt_rpow_of_exponent_lt (by norm_num : (1 : ℝ) < 2) hexp
 
-/-- A strict descendant is heavy if its mass under the supplied current conditional law
-strictly exceeds the cutoff. For example, pass `ProbabilityTheory.cond P E` for a current
-conditioning event `E`; this predicate does not use the unconditional mass under `P`. -/
+/-- A strict descendant is heavy if `(conditionalLaw R.carrier).toReal` strictly exceeds
+ the cutoff. For example, pass `ProbabilityTheory.cond P E` for a current conditioning event
+ `E`; the predicate does not use the unconditional mass under `P`. For an arbitrary supplied
+ measure, `ENNReal.toReal` sends infinite mass to zero. -/
 @[expose] def Heavy {n : ℕ} (conditionalLaw : Measure (Coordinate n)) (Q R : Cell n) : Prop :=
   StrictDescendant Q R ∧ heavyThreshold n (R.level - Q.level) < (conditionalLaw R.carrier).toReal
 

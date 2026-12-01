@@ -90,6 +90,16 @@ example (rules : Rules 1 2 0) (z : Coordinate 1) (w : History 2 0) :
     historyLikelihood rules z w = 1 := by
   simp [historyLikelihood]
 
+-- With no blocks there is just one history, and the joint law retains the whole cube prior.
+example (rules : Rules 1 2 0) :
+    experimentLaw rules = (cubePrior 1).map (fun z ↦ (z, fun i ↦ Fin.elim0 i)) := by
+  let w : History 2 0 := fun i ↦ Fin.elim0 i
+  let : Unique (History 2 0) := ⟨⟨w⟩, fun _ ↦ funext fun i ↦ Fin.elim0 i⟩
+  rw [experimentLaw, Fintype.sum_unique]
+  simp [historyLikelihood]
+  exact congrArg (fun u : History 2 0 ↦ (cubePrior 1).map (fun z ↦ (z, u)))
+    (funext fun i ↦ Fin.elim0 i)
+
 -- The second block sees the second state, while the first sees only the first state.
 private def branch : Disclosure 1 2 2 :=
   fun i _ w ↦ if w (Fin.last i.val) = 0 then rootCell 1 else rightCell
