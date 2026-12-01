@@ -56,16 +56,6 @@ public theorem_wanted rLarge_sdiff_finite (r : ℕ) (D F : Set ℕ) (hr : 2 ≤ 
     (hD : IsRLarge r D) (hF : F.Finite) :
     IsRLarge r (D \ F)
 
-/-- **Sets growing by a factor of three are not 2-large.** Let $d_0 < d_1 < d_2 < \cdots$ be a
-strictly increasing sequence of natural numbers with $d_0 > 0$ and $d_{n+1} \ge 3 d_n$ for every
-$n \in \mathbb{N}$, and let $D = \{d_n : n \in \mathbb{N}\}$. Then $D$ is not $2$-large.
-
-Source: Oscar Quester, *On Some Properties of Accessible Sets*, INTEGERS 25 (2025), Article A64,
-        Theorem 5. -/
-public theorem_wanted not_two_large_of_triple_growth (D : Set ℕ) (d : ℕ → ℕ)
-    (hmono : StrictMono d) (hD : D = Set.range d) (hd0 : 0 < d 0)
-    (hgrowth : ∀ n : ℕ, d (n + 1) ≥ 3 * d n) :
-    ¬ IsRLarge 2 D
 
 /-- **Dilates of a finite union of lacunary sets stay away from the integers.** Let $\ell \ge 1$
 and let $S_0, \dots, S_{\ell-1} \subseteq \mathbb{N}$ be lacunary sets with union

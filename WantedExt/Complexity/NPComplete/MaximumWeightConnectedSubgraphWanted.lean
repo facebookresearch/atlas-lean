@@ -18,6 +18,7 @@ GRAPHS [ND12]).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -50,11 +51,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the vertex count `n`, the edge list, the vertex weights (one per vertex, as
@@ -96,12 +95,18 @@ noncomputable def maximumWeightConnectedSubgraphDec :
   | some i => decide (WellFormed i ∧ MaximumWeightConnectedSubgraphFeasible i)
   | none => false
 
-/-- **MAXIMUM WEIGHT CONNECTED SUBGRAPH is NP-complete.** Source: Johnson (1985),
-NP-completeness column, problem [5] (Vergis). -/
-public theorem_wanted maximumWeightConnectedSubgraph_npComplete :
-    maximumWeightConnectedSubgraphDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumWeightConnectedSubgraphDec
+/-- **MAXIMUM WEIGHT CONNECTED SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted maximumWeightConnectedSubgraph_mem_NP :
+    maximumWeightConnectedSubgraphDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MAXIMUM WEIGHT CONNECTED SUBGRAPH.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson (1985), NP-completeness column, problem [5]
+(Vergis). -/
+public theorem_wanted satDec_polyManyOneRed_maximumWeightConnectedSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumWeightConnectedSubgraphDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraph
