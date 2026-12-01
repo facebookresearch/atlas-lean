@@ -50,8 +50,9 @@ nonnegative too.
   proportional to `d` that sums to `E`.
 
 The source applies the same rescaling down its hierarchy of causes, with the corrected deaths of a
-parent cause in place of the envelope. This file does not model that hierarchy, nor the rule with
-which GBD 2016 moves deaths miscoded to other causes to Alzheimer's and Parkinson's disease.
+parent cause in place of the envelope, and, within a smaller group of causes, to correct the
+miscoding of deaths from Alzheimer's and Parkinson's disease (appendix 1, section 4.1.2). This file
+models one rescaling, not that hierarchy or that correction.
 -/
 
 @[expose] public section
