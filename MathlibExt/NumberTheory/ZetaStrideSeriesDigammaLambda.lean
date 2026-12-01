@@ -178,9 +178,9 @@ private theorem tendsto_and_summable_row_sum (q t : ℕ) (hq : 0 < q) (ht : 0 < 
       (𝓝 ((∑' m : ℕ, (s : ℂ) ^ m / ((m : ℂ) + 1) ^ t *
         (Complex.digamma (((m : ℂ) + 1 + ↑c + q) / (2 * q)) -
           Complex.digamma (((m : ℂ) + 1 + ↑c) / (2 * q)))) / (2 * q))) ∧
-    Summable (fun m : ℕ ↦ (s : ℂ) ^ m / ((m : ℂ) + 1) ^ t *
+    Summable (fun m : ℕ ↦ ‖(s : ℂ) ^ m / ((m : ℂ) + 1) ^ t *
       (Complex.digamma (((m : ℂ) + 1 + ↑c + q) / (2 * q)) -
-        Complex.digamma (((m : ℂ) + 1 + ↑c) / (2 * q)))) := by
+        Complex.digamma (((m : ℂ) + 1 + ↑c) / (2 * q)))‖) := by
   let δ : ℝ := min 1 (1 + c)
   have hδ_pos : 0 < δ := lt_min zero_lt_one (by linarith)
   have hδ_le (m : ℕ) : δ * ((m : ℝ) + 1) ≤ (m : ℝ) + 1 + c := by
@@ -242,15 +242,16 @@ private theorem tendsto_and_summable_row_sum (q t : ℕ) (hq : 0 < q) (ht : 0 < 
     intro m hm
     have hm' : N ≤ m := Nat.le_of_not_gt (fun h ↦ hm (mem_range.mpr h))
     simp [row, Nat.sub_eq_zero_of_le hm', Nat.div_eq_of_lt (show q - 1 < q by omega)]
-  have hg_sum : Summable g := hsum.of_norm_bounded fun m ↦
-    le_of_tendsto (hlim m).norm (Eventually.of_forall fun N ↦ hbound N m)
+  have hg_norm_sum : Summable (fun m ↦ ‖g m‖) :=
+    hsum.of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun m ↦
+      le_of_tendsto (hlim m).norm (Eventually.of_forall fun N ↦ hbound N m)
   have hq2 : (2 : ℂ) * (q : ℂ) ≠ 0 := mul_ne_zero two_ne_zero (by exact_mod_cast hq.ne')
-  have hG_sum : Summable G := by
-    refine (hg_sum.mul_right (2 * (q : ℂ))).congr fun m ↦ ?_
+  have hG_norm_sum : Summable (fun m ↦ ‖G m‖) := by
+    refine (hg_norm_sum.mul_right ‖(2 : ℂ) * (q : ℂ)‖).congr fun m ↦ ?_
     dsimp [g, G]
-    rw [← mul_div_assoc, div_mul_cancel₀ _ hq2]
+    rw [← norm_mul, ← mul_div_assoc, div_mul_cancel₀ _ hq2]
   have htend' := htend.congr htsum
-  exact ⟨by simpa only [row, g, ← mul_div_assoc, tsum_div_const] using htend', hG_sum⟩
+  exact ⟨by simpa only [row, g, ← mul_div_assoc, tsum_div_const] using htend', hG_norm_sum⟩
 
 private theorem tendsto_strideAlternating_reciprocal (q t : ℕ) (hq : 0 < q) (ht : 0 < t)
     (c : ℝ) (hc : -1 < c) :
@@ -265,7 +266,7 @@ private theorem tendsto_strideAlternating_reciprocal (q t : ℕ) (hq : 0 < q) (h
         Complex.digamma (((n : ℂ) + 1 + ↑c) / (2 * q)))) := by
   have h := tendsto_and_summable_row_sum q t hq ht c hc 1 (by simp)
   simp only [Complex.ofReal_one, one_pow] at h
-  refine ⟨h.1.congr fun N ↦ ?_, h.2⟩
+  refine ⟨h.1.congr fun N ↦ ?_, h.2.of_norm⟩
   rw [sum_alternating_stride_reindex hq (fun n ↦ 1 / ((n : ℝ) + 1 + c))]
   simp only [one_pow]
 
@@ -282,8 +283,16 @@ private theorem tendsto_strideSigned_reciprocal (q t : ℕ) (hq : 0 < q) (ht : 0
         Complex.digamma (((n : ℂ) + 1 + ↑c) / (2 * q)))) := by
   have h := tendsto_and_summable_row_sum q t hq ht c hc (-1) (by simp)
   simp only [Complex.ofReal_neg, Complex.ofReal_one] at h
-  refine ⟨h.1.congr fun N ↦ ?_, h.2⟩
+  refine ⟨h.1.congr fun N ↦ ?_, h.2.of_norm⟩
   rw [sum_signed_stride_reindex hq (fun n ↦ 1 / ((n : ℝ) + 1 + c))]
+
+private theorem summable_norm_strideSigned_reciprocal (q t : ℕ) (hq : 0 < q) (ht : 0 < t)
+    (c : ℝ) (hc : -1 < c) :
+    Summable (fun n : ℕ ↦ ‖(-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
+      (Complex.digamma (((n : ℂ) + 1 + ↑c + q) / (2 * q)) -
+        Complex.digamma (((n : ℂ) + 1 + ↑c) / (2 * q)))‖) := by
+  have h := (tendsto_and_summable_row_sum q t hq ht c hc (-1) (by simp)).2
+  simpa only [Complex.ofReal_neg, Complex.ofReal_one] using h
 
 private theorem tsum_add_neg_one_pow_div_two_complex {f : ℕ → ℂ} (hf : Summable f)
     (hf_alt : Summable (fun n : ℕ ↦ (-1 : ℂ) ^ n * f n)) :
@@ -354,6 +363,124 @@ private theorem norm_strideSignedSum_le_harmonic_local {q t : ℕ} (hq : 0 < q) 
             exact_mod_cast hmono (show m + 1 ≤ n by omega)))
         _ = _ := add_comm ..
 
+private theorem abs_strideSignedSum_ge (q t : ℕ) (hq : 0 < q) {n : ℕ} (hn : 0 < n) :
+    1 / (q : ℝ) ^ t - 1 / ((2 * q : ℕ) : ℝ) ^ t ≤ |strideSignedSum q t n| := by
+  set r := (n - 1) % q + 1
+  set k := (n - 1) / q
+  have hr_pos : 0 < r := Nat.succ_pos _
+  have hr_le : r ≤ q := Nat.succ_le_of_lt (Nat.mod_lt _ hq)
+  have hn_eq : n = r + k * q := by
+    have hdiv := Nat.div_add_mod (n - 1) q
+    have hmul : q * ((n - 1) / q) = k * q := mul_comm q k
+    omega
+  rw [hn_eq]
+  have ha_pos (j : ℕ) : (0 : ℝ) < 1 / ((r + j * q : ℕ) : ℝ) ^ t := by positivity
+  have ha_anti {j₁ j₂ : ℕ} (hj : j₁ ≤ j₂) :
+      1 / ((r + j₂ * q : ℕ) : ℝ) ^ t ≤ 1 / ((r + j₁ * q : ℕ) : ℝ) ^ t := by
+    refine one_div_le_one_div_of_le (by positivity) ?_
+    exact pow_le_pow_left₀ (by positivity)
+      (by exact_mod_cast Nat.add_le_add_left (Nat.mul_le_mul_right q hj) r) t
+  have hbase_le :
+      1 / (q : ℝ) ^ t - 1 / ((2 * q : ℕ) : ℝ) ^ t ≤
+        1 / (r : ℝ) ^ t - 1 / ((r + q : ℕ) : ℝ) ^ t := by
+    have hq_pos : (0 : ℝ) < q := by exact_mod_cast hq
+    have hr_posR : (0 : ℝ) < r := by exact_mod_cast hr_pos
+    have hr_leR : (r : ℝ) ≤ q := by exact_mod_cast hr_le
+    set x : ℝ := 1 / (r : ℝ)
+    set y : ℝ := 1 / ((r + q : ℕ) : ℝ)
+    set x' : ℝ := 1 / (q : ℝ)
+    set y' : ℝ := 1 / ((2 * q : ℕ) : ℝ)
+    have hx' : x' ≤ x := one_div_le_one_div_of_le hr_posR hr_leR
+    have hy' : y' ≤ y := one_div_le_one_div_of_le (by positivity) (by push_cast; linarith)
+    have hsub : x' - y' ≤ x - y := by
+      have h1 : x' - y' = (q : ℝ) / ((q : ℝ) * (2 * (q : ℝ))) := by
+        dsimp [x', y']; push_cast; field_simp; ring
+      have h2 : x - y = (q : ℝ) / ((r : ℝ) * ((r : ℝ) + (q : ℝ))) := by
+        dsimp [x, y]; push_cast; field_simp; ring
+      rw [h1, h2]
+      exact div_le_div_of_nonneg_left hq_pos.le (by positivity) (by nlinarith)
+    have hsum_le :
+        (∑ i ∈ range t, x' ^ i * y' ^ (t - 1 - i)) ≤
+          ∑ i ∈ range t, x ^ i * y ^ (t - 1 - i) :=
+      sum_le_sum fun i _ ↦ mul_le_mul
+        (pow_le_pow_left₀ (by positivity) hx' i)
+        (pow_le_pow_left₀ (by positivity) hy' _)
+        (by positivity) (by positivity)
+    have hsub_nn : 0 ≤ x' - y' := by
+      dsimp [x', y']; push_cast
+      have : (q : ℝ) ≤ 2 * (q : ℝ) := by linarith
+      exact sub_nonneg.mpr (one_div_le_one_div_of_le hq_pos this)
+    have hsum_nn : 0 ≤ ∑ i ∈ range t, x ^ i * y ^ (t - 1 - i) :=
+      sum_nonneg fun i _ ↦ by positivity
+    have hpow : x' ^ t - y' ^ t ≤ x ^ t - y ^ t := by
+      rw [← geom_sum₂_mul x' y' t, ← geom_sum₂_mul x y t]
+      exact mul_le_mul hsum_le hsub hsub_nn hsum_nn
+    simpa only [x, y, x', y', one_div_pow] using hpow
+  have hge_diff : 1 / (r : ℝ) ^ t - 1 / ((r + q : ℕ) : ℝ) ^ t ≤
+      |strideSignedSum q t (r + k * q)| := by
+    rcases Nat.even_or_odd q with hq_even | hq_odd
+    · have hsign : (-1 : ℝ) ^ (q + 1) = -1 := by
+        obtain ⟨m, rfl⟩ := hq_even
+        rw [show m + m + 1 = 2 * m + 1 by omega, pow_add, pow_mul]
+        norm_num
+      have h_odd (m : ℕ) :
+          1 / (r : ℝ) ^ t - 1 / ((r + q : ℕ) : ℝ) ^ t ≤
+            -strideSignedSum q t (r + (2 * m + 1) * q) := by
+        induction m with
+        | zero =>
+          have h1 := strideSignedSum_add (t := t) hq hr_pos
+          have h0 := strideSignedSum_of_le (t := t) hr_pos hr_le
+          rw [hsign, h0] at h1
+          have hidx : r + (2 * 0 + 1) * q = r + q := by omega
+          rw [hidx, h1]
+          linarith
+        | succ m ih =>
+          have h1 := strideSignedSum_add (t := t) hq
+            (show 0 < r + (2 * m + 1) * q by omega)
+          have h2 := strideSignedSum_add (t := t) hq
+            (show 0 < r + (2 * m + 2) * q by omega)
+          rw [show r + (2 * m + 1) * q + q = r + (2 * m + 2) * q by ring, hsign] at h1
+          rw [show r + (2 * m + 2) * q + q = r + (2 * (m + 1) + 1) * q by ring, hsign] at h2
+          have hdec := ha_anti (show 2 * m + 2 ≤ 2 * (m + 1) + 1 by omega)
+          linarith
+      rcases Nat.even_or_odd k with ⟨m, hk⟩ | ⟨m, hk⟩
+      · rw [hk]
+        rcases m with _ | m
+        · simp only [add_zero, zero_mul]
+          rw [strideSignedSum_of_le hr_pos hr_le, abs_of_pos (by positivity)]
+          have : (0 : ℝ) < 1 / ((r + q : ℕ) : ℝ) ^ t := by positivity
+          linarith
+        · have h1 := strideSignedSum_add (t := t) hq
+            (show 0 < r + (2 * m + 1) * q by omega)
+          rw [show r + (2 * m + 1) * q + q = r + (m + 1 + (m + 1)) * q by ring, hsign] at h1
+          have ho := h_odd m
+          have hp := ha_pos (m + 1 + (m + 1))
+          have hge : 1 / (r : ℝ) ^ t - 1 / ((r + q : ℕ) : ℝ) ^ t ≤
+              strideSignedSum q t (r + (m + 1 + (m + 1)) * q) := by linarith
+          exact hge.trans (le_abs_self _)
+      · rw [hk]
+        exact (h_odd m).trans (neg_le_abs _)
+    · have hsign : (-1 : ℝ) ^ (q + 1) = 1 := by
+        obtain ⟨m, rfl⟩ := hq_odd
+        rw [show 2 * m + 1 + 1 = 2 * (m + 1) by omega, pow_mul]
+        norm_num
+      have h_all (j : ℕ) : 1 / (r : ℝ) ^ t ≤ strideSignedSum q t (r + j * q) := by
+        induction j with
+        | zero =>
+          simp only [zero_mul, add_zero]
+          rw [strideSignedSum_of_le hr_pos hr_le]
+        | succ j ih =>
+          have h1 := strideSignedSum_add (t := t) hq (show 0 < r + j * q by omega)
+          rw [show r + j * q + q = r + (j + 1) * q by ring, hsign] at h1
+          have hp := ha_pos (j + 1)
+          linarith
+      have hpos_sub : 1 / (r : ℝ) ^ t - 1 / ((r + q : ℕ) : ℝ) ^ t ≤
+          strideSignedSum q t (r + k * q) := by
+        have hp : (0 : ℝ) < 1 / ((r + q : ℕ) : ℝ) ^ t := by positivity
+        linarith [h_all k]
+      exact hpos_sub.trans (le_abs_self _)
+  exact hbase_le.trans hge_diff
+
 @[expose] public section
 
 /-- **Digamma series for the signed stride sum.** Let $q \ge 1$ and $t \ge 1$ be integers, let
@@ -370,8 +497,10 @@ $$
 \left[\psi\left(\frac{n-a-1+2q}{2q}\right) - \psi\left(\frac{n-a-1+q}{2q}\right)\right].
 $$
 
-The first series converges only conditionally, while the two digamma series converge
-absolutely.
+This theorem establishes convergence of the ordered partial sums to the stated limit; the
+failure of absolute convergence of the left-hand series (conditional convergence only) is proved
+in `not_summable_norm_strideSignedSum_digamma`, and absolute convergence of the two right-hand
+digamma series is proved in `summable_norm_strideSignedSum_digamma_rhs`.
 
 Source: Anthony Sofo and Junesang Choi, *New Series Representations for the Riemann Zeta
 Function and Its Associated Functions*, INTEGERS 24 (2024), Article A45, Theorem 2,
@@ -418,6 +547,108 @@ public theorem tendsto_strideSignedSum_digamma (q t : ℕ) (hq : 0 < q) (ht : 0 
     _ = (-1 : ℝ) ^ n * (2 * ((n : ℝ) + 1) + q) /
           (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) *
             strideSignedSum q t (n + 1) := by rw [hpf]; ring
+
+
+/-- **Non-absolute convergence of the signed-stride digamma series.** Under the hypotheses of
+`tendsto_strideSignedSum_digamma` ($q, t \ge 1$ integers and $-1 \le a < 1$), the series of
+absolute values of the left-hand summands in Sofo–Choi (2024), Theorem 2, equation (24),
+$$\sum_{n=1}^{\infty} \left|(-1)^{n+1} \frac{2n + q}{(n + a + 1)(n - a - 1 + q)}
+  T_{q,t}(n)\right|,$$
+diverges (so the convergence in `tendsto_strideSignedSum_digamma` is only conditional).
+
+Source: Anthony Sofo and Junesang Choi, *New Series Representations for the Riemann Zeta
+Function and Its Associated Functions*, INTEGERS 24 (2024), Article A45, Theorem 2,
+equation (24). -/
+public theorem not_summable_norm_strideSignedSum_digamma (q t : ℕ) (hq : 0 < q) (ht : 0 < t)
+    (a : ℝ) (ha : -1 ≤ a) (ha' : a < 1) :
+    ¬ Summable (fun n : ℕ => ‖(-1 : ℝ) ^ n * (2 * ((n : ℝ) + 1) + q) /
+      (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) *
+        strideSignedSum q t (n + 1)‖) := by
+  intro hsum
+  set c : ℝ := 1 / (q : ℝ) ^ t - 1 / ((2 * q : ℕ) : ℝ) ^ t
+  have hc_pos : 0 < c := by
+    dsimp [c]
+    have hq_pos : (0 : ℝ) < q := by exact_mod_cast hq
+    have hlt : (q : ℝ) ^ t < ((2 * q : ℕ) : ℝ) ^ t := by
+      exact pow_lt_pow_left₀ (by push_cast; linarith) hq_pos.le ht.ne'
+    exact sub_pos.mpr (one_div_lt_one_div_of_lt (by positivity) hlt)
+  have hle (n : ℕ) :
+      (c / 3) * ((n : ℝ) + 1)⁻¹ ≤
+        ‖(-1 : ℝ) ^ n * (2 * ((n : ℝ) + 1) + q) /
+          (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) *
+            strideSignedSum q t (n + 1)‖ := by
+    have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
+    have hd1 : 0 < (n : ℝ) + 1 + a + 1 := by linarith
+    have hd2 : 0 < (n : ℝ) + 1 - a - 1 + q := by linarith
+    have hpf : (2 * ((n : ℝ) + 1) + q) /
+        (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) =
+        1 / ((n : ℝ) + 1 + a + 1) + 1 / ((n : ℝ) + 1 - a - 1 + q) := by
+      rw [div_add_div 1 1 hd1.ne' hd2.ne']
+      congr 1
+      ring
+    have hrat_ge : (1 / 3 : ℝ) * ((n : ℝ) + 1)⁻¹ ≤
+        (2 * ((n : ℝ) + 1) + q) /
+          (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) := by
+      rw [hpf]
+      have h1 : (1 / 3 : ℝ) * ((n : ℝ) + 1)⁻¹ ≤ 1 / ((n : ℝ) + 1 + a + 1) := by
+        rw [one_div_mul_eq_div, div_eq_mul_inv, one_div, ← mul_inv]
+        exact inv_anti₀ hd1 (by linarith)
+      have h2 : (0 : ℝ) < 1 / ((n : ℝ) + 1 - a - 1 + q) := by positivity
+      linarith
+    have hT_ge : c ≤ |strideSignedSum q t (n + 1)| :=
+      abs_strideSignedSum_ge q t hq (Nat.succ_pos n)
+    have hnorm :
+        ‖(-1 : ℝ) ^ n * (2 * ((n : ℝ) + 1) + q) /
+          (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) *
+            strideSignedSum q t (n + 1)‖ =
+        ((2 * ((n : ℝ) + 1) + q) /
+          (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q))) *
+            |strideSignedSum q t (n + 1)| := by
+      rw [mul_div_assoc, norm_mul, norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul,
+        Real.norm_of_nonneg (by positivity), Real.norm_eq_abs]
+    rw [hnorm]
+    calc (c / 3) * ((n : ℝ) + 1)⁻¹
+        = ((1 / 3 : ℝ) * ((n : ℝ) + 1)⁻¹) * c := by ring
+      _ ≤ ((2 * ((n : ℝ) + 1) + q) /
+            (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q))) *
+              |strideSignedSum q t (n + 1)| :=
+          mul_le_mul hrat_ge hT_ge hc_pos.le (by positivity)
+  have hharm_scaled : Summable (fun n : ℕ => (c / 3) * ((n : ℝ) + 1)⁻¹) :=
+    hsum.of_nonneg_of_le (fun _ ↦ by positivity) hle
+  have hharm_shift : Summable (fun n : ℕ => ((n : ℝ) + 1)⁻¹) := by
+    have hmul := hharm_scaled.mul_left (c / 3)⁻¹
+    refine hmul.congr fun n ↦ ?_
+    rw [← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
+  have hharm : Summable (fun n : ℕ => (n : ℝ)⁻¹) :=
+    (summable_nat_add_iff 1).mp (by simpa [Nat.cast_add, Nat.cast_one] using hharm_shift)
+  exact Real.not_summable_natCast_inv hharm
+
+/-- **Absolute convergence of the right-hand digamma series in `tendsto_strideSignedSum_digamma`.**
+Under the hypotheses of `tendsto_strideSignedSum_digamma` ($q, t \ge 1$ integers and
+$-1 \le a < 1$), both digamma series on the right-hand side of Sofo–Choi (2024), Theorem 2,
+equation (24), converge absolutely.
+
+Source: Anthony Sofo and Junesang Choi, *New Series Representations for the Riemann Zeta
+Function and Its Associated Functions*, INTEGERS 24 (2024), Article A45, Theorem 2,
+equation (24). -/
+public theorem summable_norm_strideSignedSum_digamma_rhs (q t : ℕ) (hq : 0 < q) (ht : 0 < t)
+    (a : ℝ) (ha : -1 ≤ a) (ha' : a < 1) :
+    Summable (fun n : ℕ => ‖(-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
+      (Complex.digamma (((n : ℂ) + 1 + a + 1 + q) / (2 * q)) -
+        Complex.digamma (((n : ℂ) + 1 + a + 1) / (2 * q)))‖) ∧
+    Summable (fun n : ℕ => ‖(-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
+      (Complex.digamma (((n : ℂ) + 1 - a - 1 + 2 * q) / (2 * q)) -
+        Complex.digamma (((n : ℂ) + 1 - a - 1 + q) / (2 * q)))‖) := by
+  have hqR : (1 : ℝ) ≤ q := by exact_mod_cast hq
+  have h1 := summable_norm_strideSigned_reciprocal q t hq ht (a + 1) (by linarith)
+  have h2 := summable_norm_strideSigned_reciprocal q t hq ht ((q : ℝ) - a - 1) (by linarith)
+  have h₁ (x : ℂ) : x + ((a : ℂ) + 1) = x + a + 1 := by ring
+  have h₂ (x : ℂ) : x + ((q : ℂ) - a - 1) = x - a - 1 + q := by ring
+  have h₃ (x : ℂ) : x - a - 1 + (q : ℂ) + q = x - a - 1 + 2 * q := by ring
+  simp only [Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_one,
+    Complex.ofReal_natCast, h₁, h₂, h₃] at h1 h2
+  exact ⟨h1, h2⟩
 
 /-- **Digamma identity for stride sums over odd indices.** Let $q, t \ge 1$ be integers, let
 $a$ be a real number with $-1 \le a < 1$, let $S_{q,t}(n)$ denote the alternating stride sum and

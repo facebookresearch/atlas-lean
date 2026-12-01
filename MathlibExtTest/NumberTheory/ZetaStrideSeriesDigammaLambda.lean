@@ -89,4 +89,19 @@ example :
   rw [Finset.sum_range_succ, Finset.sum_range_one, ht0, ht1]
   norm_num
 
+example (q t : ℕ) (hq : 0 < q) (ht : 0 < t) (a : ℝ) (ha : -1 ≤ a) (ha' : a < 1) :
+    ¬ Summable (fun n : ℕ => ‖(-1 : ℝ) ^ n * (2 * ((n : ℝ) + 1) + q) /
+      (((n : ℝ) + 1 + a + 1) * ((n : ℝ) + 1 - a - 1 + q)) *
+        strideSignedSum q t (n + 1)‖) :=
+  not_summable_norm_strideSignedSum_digamma q t hq ht a ha ha'
+
+example (q t : ℕ) (hq : 0 < q) (ht : 0 < t) (a : ℝ) (ha : -1 ≤ a) (ha' : a < 1) :
+    Summable (fun n : ℕ => ‖(-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
+      (Complex.digamma (((n : ℂ) + 1 + a + 1 + q) / (2 * q)) -
+        Complex.digamma (((n : ℂ) + 1 + a + 1) / (2 * q)))‖) ∧
+    Summable (fun n : ℕ => ‖(-1 : ℂ) ^ n / ((n : ℂ) + 1) ^ t *
+      (Complex.digamma (((n : ℂ) + 1 - a - 1 + 2 * q) / (2 * q)) -
+        Complex.digamma (((n : ℂ) + 1 - a - 1 + q) / (2 * q)))‖) :=
+  summable_norm_strideSignedSum_digamma_rhs q t hq ht a ha ha'
+
 end MetaMathlibExt.ZetaStrideSeriesDigammaLambdaTest
