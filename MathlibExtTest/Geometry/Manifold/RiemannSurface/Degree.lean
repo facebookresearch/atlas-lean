@@ -29,15 +29,18 @@ variable {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X] [Connecte
   {Y : Type*} [TopologicalSpace Y] [T2Space Y] [CompactSpace Y] [ConnectedSpace Y] [Nonempty Y]
   [ChartedSpace ℂ Y] [IsManifold 𝓘(ℂ) ω Y]
 
--- `degree` has exactly the type of the wanted `degree` of the Jacobian challenge (whose two
--- surfaces live in one universe).
+-- `degree` needs only the charted-space structures of the two spaces and the holomorphy of the
+-- map: this fails if `degree` takes any further binder.
 universe u in
-noncomputable example : ∀ {X : Type u} [TopologicalSpace X] [T2Space X] [CompactSpace X]
-    [ConnectedSpace X] [ChartedSpace ℂ X] [IsManifold (modelWithCornersSelf ℂ ℂ) ω X]
-    {Y : Type u} [TopologicalSpace Y] [T2Space Y] [CompactSpace Y] [ConnectedSpace Y]
-    [Nonempty Y] [ChartedSpace ℂ Y] [IsManifold (modelWithCornersSelf ℂ ℂ) ω Y] (f : X → Y),
+noncomputable example : ∀ {X : Type u} [TopologicalSpace X] [ChartedSpace ℂ X] {Y : Type u}
+    [TopologicalSpace Y] [ChartedSpace ℂ Y] (f : X → Y),
     ContMDiff (modelWithCornersSelf ℂ ℂ) (modelWithCornersSelf ℂ ℂ) ω f → ℕ :=
   @degree
+
+-- The multiplicity of a map constant near a point is `0` there, without holomorphy.
+example {X Y : Type*} [TopologicalSpace X] [ChartedSpace ℂ X] [TopologicalSpace Y]
+    [ChartedSpace ℂ Y] (y₀ : Y) (p : X) : multiplicityAt (fun _ : X ↦ y₀) p = 0 :=
+  multiplicityAt_eq_zero (Eventually.of_forall fun _ ↦ rfl)
 
 -- A constant map has degree `0`.
 example (y₀ : Y) : degree (fun _ : X ↦ y₀) contMDiff_const = 0 :=
