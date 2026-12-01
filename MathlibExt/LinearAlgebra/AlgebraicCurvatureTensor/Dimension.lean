@@ -50,7 +50,7 @@ kernel is the space of algebraic curvature tensors, and rank–nullity gives the
   `AlgebraicCurvatureTensor.finrank_submodule_of_finrank_eq_two`,
   `AlgebraicCurvatureTensor.finrank_submodule_of_finrank_eq_three`: the dimension is `0` for
   `n ≤ 1`, `1` for `n = 2` and `6` for `n = 3`.
-* `AlgebraicCurvatureTensor.eq_zero_of_finrank_le_one`: for `n ≤ 1`, every algebraic curvature
+* `IsAlgebraicCurvatureTensor.eq_zero_of_finrank_le_one`: for `n ≤ 1`, every algebraic curvature
   tensor is zero.
 
 ## References
@@ -1300,13 +1300,6 @@ theorem finrank_submodule_of_finrank_le_one (hV : Module.finrank ℝ V ≤ 1) :
   rw [finrank_submodule]
   interval_cases (Module.finrank ℝ V) <;> norm_num
 
-/-- In dimension at most `1`, the only algebraic curvature tensor is zero: any two vectors are
-linearly dependent, so all curvature numerators vanish. -/
-theorem eq_zero_of_finrank_le_one (hV : Module.finrank ℝ V ≤ 1)
-    {R : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] ℝ} (hR : IsAlgebraicCurvatureTensor R) : R = 0 :=
-  hR.eq_zero_of_forall_apply_eq_zero fun v w ↦ hR.apply_eq_zero_of_not_linearIndependent
-    fun h ↦ by simpa using h.fintype_card_le_finrank.trans hV
-
 /-- In dimension `2`, the algebraic curvature tensors form a line. -/
 theorem finrank_submodule_of_finrank_eq_two (hV : Module.finrank ℝ V = 2) :
     Module.finrank ℝ (submodule V) = 1 := by
@@ -1320,3 +1313,17 @@ theorem finrank_submodule_of_finrank_eq_three (hV : Module.finrank ℝ V = 3) :
   norm_num
 
 end AlgebraicCurvatureTensor
+
+namespace IsAlgebraicCurvatureTensor
+
+variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+
+/-- On a finite-dimensional real inner product space of dimension at most `1`, the only algebraic
+curvature tensor is zero: any two vectors are linearly dependent, so all curvature numerators
+vanish. -/
+theorem eq_zero_of_finrank_le_one {R : V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] V →ₗ[ℝ] ℝ}
+    (hR : IsAlgebraicCurvatureTensor R) (hV : Module.finrank ℝ V ≤ 1) : R = 0 :=
+  hR.eq_zero_of_forall_apply_eq_zero fun v w ↦ hR.apply_eq_zero_of_not_linearIndependent
+    fun h ↦ by simpa using h.fintype_card_le_finrank.trans hV
+
+end IsAlgebraicCurvatureTensor
