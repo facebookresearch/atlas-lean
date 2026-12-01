@@ -2,7 +2,9 @@
 
 Let $T$ be a bounded self-adjoint operator on a nonzero complex Hilbert space $H$. A vector $v$ is cyclic if the set $\{p(T)v:p\in\mathbb C[t]\}$ is dense in $H$. For the spectral projections $E(B)$ of $T$, the scalar measure of a vector $w$ is $\mu_w(B)=\|E(B)w\|^2$ on Borel sets $B\subseteq\mathbb R$. The projections add over disjoint countable unions after application to each vector, not necessarily in operator norm.
 
-Start with a cyclic vector $v$. Its spectral coordinates are fixed by sending $v$ to the constant function $1$ and polynomial multiples of $v$ to the same polynomials as functions of the real spectral variable. Changing the generator need not preserve the measure: $2v$ is still cyclic, but its measure is $4\mu_v$. Cutting down to $E(B)v$ does something different. If the complement of $B$ has positive $\mu_v$-measure, that vector cannot generate anything outside $E(B)H$.
+Start with a cyclic vector $v$. Its spectral coordinates are fixed by sending $v$ to the constant function $1$ and polynomial multiples of $v$ to the same polynomials as functions of the real spectral variable. Changing the generator need not preserve the measure: $2v$ is still cyclic, but its measure is $4\mu_v$. The orbit of $E(B)v$ always stays in $E(B)H$: every polynomial in $T$ commutes with $E(B)$. If $\mu_v(\mathbb R\setminus B)>0$, then $(I-E(B))v\ne0$, so $E(B)H$ is a proper subspace and $E(B)v$ is not cyclic.
+
+For two such operators with chosen cyclic vectors, a unitary intertwiner carrying one chosen vector to the other exists exactly when their scalar measures agree. If the generators need not be matched, the criterion is that the two measures have the same null sets.
 
 ## Expansion
 
@@ -28,6 +30,7 @@ Start with a cyclic vector $v$. Its spectral coordinates are fixed by sending $v
 - [Smooth compactly supported functions are dense in $L^p$](../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): use $p=2$ on the real line, with $\mathbb C$ as a real normed target. The scalar measures are finite, in particular finite on compact sets.
 - [Stone–Weierstrass for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): on $K$ the complex polynomials contain constants, separate points and are closed under conjugation. Uniform approximation on $K$ supplies the second density step.
 - [Spectrum of a multiplication operator on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/spectrum-lp-mul-clm.md): the finite measure is $\sigma$-finite and the coordinate is essentially bounded, so the multiplier's spectrum is its essential range.
+- [Radon–Nikodym theorem for finite signed measures](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/with-density-rn-deriv-eq.md): for the converse of the last outcome, regard the finite positive measure $\mu_{v_1}$ as a signed measure. Since $\mu_{v_1}\ll\mu_{v_2}$, it has a nonnegative density with respect to $\mu_{v_2}$; the reverse absolute continuity makes this density positive $\mu_{v_2}$-almost everywhere.
 
 ## Sources
 
