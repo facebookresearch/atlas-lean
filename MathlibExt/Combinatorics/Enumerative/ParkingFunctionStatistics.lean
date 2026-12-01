@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sort
@@ -597,72 +598,43 @@ private lemma noTies_noValleys_of_shape {f : Fin (n + 1) → α} {p : Fin (n + 1
     · have h' := le_of_not_ge h
       exact (hr h' (h'.trans hjk'.le) hjk').not_gt hv.2
 
-private def flickIndex (p q : Fin (n + 1)) : Fin (n + 1) :=
-  ⟨if q.val ≤ p.val then p.val - q.val else n + 1 + p.val - q.val, by
-    have := p.isLt
-    have := q.isLt
-    split <;> omega⟩
-
-private lemma flickIndex_involutive (p : Fin (n + 1)) : Function.Involutive (flickIndex p) := by
-  intro q
-  apply Fin.ext
-  simp only [flickIndex]
-  have := p.isLt
-  have := q.isLt
-  split <;> split <;> omega
-
+-- Modular subtraction reverses each of the two blocks and is its own inverse.
 private def flickPerm (p : Fin (n + 1)) : Equiv.Perm (Fin (n + 1)) :=
-  ⟨flickIndex p, flickIndex p, flickIndex_involutive p, flickIndex_involutive p⟩
-
-private lemma flickIndex_zero (p : Fin (n + 1)) : flickIndex p 0 = p := by
-  apply Fin.ext
-  simp [flickIndex]
-
-private lemma flickIndex_self (p : Fin (n + 1)) : flickIndex p p = 0 := by
-  apply Fin.ext
-  simp [flickIndex]
-
-private lemma flickIndex_left {p q : Fin (n + 1)} (h : q ≤ p) :
-    (flickIndex p q).val = p.val - q.val := by
-  simp [flickIndex, show q.val ≤ p.val from h]
-
-private lemma flickIndex_right {p q : Fin (n + 1)} (h : p < q) :
-    (flickIndex p q).val = n + 1 + p.val - q.val := by
-  simp [flickIndex, not_le.mpr (show p.val < q.val from h)]
+  ⟨(p - ·), (p - ·), sub_sub_self p, sub_sub_self p⟩
 
 -- Each block reverses its order, and the endpoint inequality orders the new seam.
 private lemma flick_shape {f : Fin (n + 1) → α} {p : Fin (n + 1)}
     (hl : StrictMonoOn f (Set.Iic p)) (hr : StrictAntiOn f (Set.Ici p))
     (hend : f 0 < f (Fin.last n)) :
     StrictAntiOn (f ∘ flickPerm p) (Set.Iic p) ∧ StrictMonoOn (f ∘ flickPerm p) (Set.Ici p) := by
-  have hleft (i : Fin (n + 1)) (hi : i ≤ p) : flickIndex p i ≤ p := by
-    change (flickIndex p i).val ≤ p.val
-    rw [flickIndex_left hi]
+  have hleft (i : Fin (n + 1)) (hi : i ≤ p) : p - i ≤ p := by
+    change (p - i).val ≤ p.val
+    rw [Fin.sub_val_of_le hi]
     omega
-  have hright (i : Fin (n + 1)) (hi : p < i) : p ≤ flickIndex p i := by
-    change p.val ≤ (flickIndex p i).val
-    rw [flickIndex_right hi]
+  have hright (i : Fin (n + 1)) (hi : p < i) : p ≤ p - i := by
+    change p.val ≤ (p - i).val
+    rw [Fin.coe_sub_iff_lt.mpr hi]
     have := i.isLt
     omega
   constructor
   · intro i hi j hj hij
-    change f (flickIndex p j) < f (flickIndex p i)
+    change f (p - j) < f (p - i)
     apply hl (hleft j hj) (hleft i hi)
-    change (flickIndex p j).val < (flickIndex p i).val
-    rw [flickIndex_left hi, flickIndex_left hj]
+    change (p - j).val < (p - i).val
+    rw [Fin.sub_val_of_le hi, Fin.sub_val_of_le hj]
     change i.val < j.val at hij
     change j.val ≤ p.val at hj
     omega
   · intro i hi j _ hij
     change p ≤ i at hi
-    change f (flickIndex p i) < f (flickIndex p j)
+    change f (p - i) < f (p - j)
     have hj := hi.trans_lt hij
     rcases hi.eq_or_lt with rfl | hi
-    · rw [flickIndex_self]
+    · rw [sub_self]
       exact hend.trans_le (hr.antitoneOn (hright j hj) (Fin.le_last _) (Fin.le_last _))
     · apply hr (hright j hj) (hright i hi)
-      change (flickIndex p j).val < (flickIndex p i).val
-      rw [flickIndex_right hi, flickIndex_right hj]
+      change (p - j).val < (p - i).val
+      rw [Fin.coe_sub_iff_lt.mpr hi, Fin.coe_sub_iff_lt.mpr hj]
       change i.val < j.val at hij
       have := j.isLt
       omega
@@ -674,14 +646,15 @@ private lemma last_ne_zero_of_endpoints {f : Fin (n + 1) → α}
   exact lt_irrefl _ h
 
 private lemma flickIndex_last_ne_pivot (p : Fin (n + 1)) (h : Fin.last n ≠ 0) :
-    flickIndex p (Fin.last n) ≠ p := by
-  rw [← flickIndex_zero p]
-  exact (flickIndex_involutive p).injective.ne h
+    p - Fin.last n ≠ p := by
+  have hn := (flickPerm p).injective.ne h
+  change p - Fin.last n ≠ p - 0 at hn
+  simpa only [sub_zero] using hn
 
 private lemma flick_cancel (p : Fin (n + 1)) {β : Type*} (f : Fin (n + 1) → β) :
     (f ∘ flickPerm p) ∘ flickPerm p = f := by
   funext i
-  exact congrArg f (flickIndex_involutive p i)
+  exact congrArg f (sub_sub_self p i)
 
 end ParkingFunctionFlick
 
@@ -741,16 +714,16 @@ public theorem valleyless_tieless_flick_bijOn (n : ℕ) :
     have hs := noTies_noValleys_of_shape (α := (Fin (n + 1))ᵒᵈ)
       (f := v ∘ flickPerm p) hshape.1 hshape.2
     have hz : (v ∘ flickPerm p) p = 0 := by
-      change v (flickIndex p p) = 0
-      rw [flickIndex_self, h0]
+      change v (p - p) = 0
+      rw [sub_self, h0]
     have hmin (j) (hj : j ≠ p) : (v ∘ flickPerm p) p < (v ∘ flickPerm p) j :=
       peak_of_shape (α := (Fin (n + 1))ᵒᵈ) hshape.1 hshape.2 j hj
     refine ⟨p, φ_eq hp, ?_⟩
     rw [φ_eq hp]
     refine ⟨⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, (parking_comp_perm _ _).1 hpf, hs⟩,
       ?_⟩, fun j => ⟨?_, fun he => he ▸ hz⟩⟩
-    · change v (flickIndex p (Fin.last n)) < v (flickIndex p 0)
-      rw [flickIndex_zero]
+    · change v (p - Fin.last n) < v (p - 0)
+      rw [sub_zero]
       exact hp _ hlast'
     · intro hj
       by_contra hne
@@ -759,8 +732,12 @@ public theorem valleyless_tieless_flick_bijOn (n : ℕ) :
   · intro v _ _ _ p hp
     rw [φ_eq hp]
     funext q
-    change v (flickIndex p q) = _
-    by_cases h : q.val ≤ p.val <;> simp [flickIndex, h]
+    change v (p - q) = _
+    by_cases h : q.val ≤ p.val
+    · simp only [h, dite_true]
+      exact congrArg v (Fin.ext (Fin.sub_val_of_le h))
+    · simp only [h, dite_false]
+      exact congrArg v (Fin.ext (Fin.coe_sub_iff_lt.mpr (lt_of_not_ge h)))
   · change Set.BijOn φ S T
     refine ⟨?_, ?_, ?_⟩
     · intro v hv
@@ -788,10 +765,10 @@ public theorem valleyless_tieless_flick_bijOn (n : ℕ) :
       have hshape := flick_shape (α := (Fin (n + 1))ᵒᵈ) hl hr hends
       have hs := noTies_noValleys_of_shape (f := v) hshape.1 hshape.2
       have hv0 : v 0 = 0 := by
-        change g (flickIndex p 0) = 0
-        rw [flickIndex_zero, hz]
+        change g (p - 0) = 0
+        rw [sub_zero, hz]
       have hvlast : v (Fin.last n) ≠ 0 := by
-        change g (flickIndex p (Fin.last n)) ≠ 0
+        change g (p - Fin.last n) ≠ 0
         rw [← hz]
         exact (hmin _ (flickIndex_last_ne_pivot p
           (last_ne_zero_of_endpoints (α := (Fin (n + 1))ᵒᵈ) hends))).ne'
