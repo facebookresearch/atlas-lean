@@ -1,4 +1,5 @@
 # Branching-process approximation of early epidemics
+- [Self-exciting point-process epidemic models](self-exciting-point-process-epidemic-models/README.md)
 
 ## The coupled processes
 
@@ -51,4 +52,4 @@
 - [Large-population limit of extinction by generation n](tendsto-measure-real-epi-size-eq-zero.md)
 - [Survival in the large-population limit](tendsto-measure-real-epi-size-ne-zero.md)
 - [Case isolation and contact tracing](case-isolation-and-contact-tracing/README.md)
-- [Self-exciting point-process epidemic models](self-exciting-point-process-epidemic-models/README.md)
+- [Contact tracing with delay](contact-tracing-with-delay/README.md)

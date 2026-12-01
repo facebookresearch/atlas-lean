@@ -17,5 +17,6 @@ Trees described by their splits, clusters, triplets and quartets: compatibility 
 - [Error exponents of quartet summary methods](error-exponents-of-quartet-summary-methods/README.md)
 - [Nested perfect phylogeny mixtures](nested-perfect-phylogeny-mixtures/README.md)
 - [Tree shapes compatible with a perfect phylogeny](tree-shapes-compatible-with-a-perfect-phylogeny/README.md)
+- [Tree spaces and split systems](tree-spaces-and-split-systems/README.md)
 - [Bayesian triplet and quartet species tree inference](bayesian-triplet-and-quartet-species-tree-inference/README.md)
 - [Common refinement of rooted trees](common-refinement-of-rooted-trees/README.md)
