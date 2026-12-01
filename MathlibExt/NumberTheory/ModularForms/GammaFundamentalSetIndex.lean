@@ -68,10 +68,10 @@ theorem integral_one_gammaFundamentalSet (Γ : Subgroup SL(2, ℤ)) [Γ.FiniteIn
 end GammaFundamentalSet
 
 open GammaFundamentalSet in
--- **Integrals over the fundamental set of a finite-index subgroup scale by the index.** For
--- finite-index subgroups `Γ' ≤ Γ` of `SL(2, ℤ)` containing `-1` and a `Γ`-invariant function `φ`
--- integrable on the fundamental set of `Γ`, the integral over the fundamental set of `Γ'` is
--- `[Γ : Γ']` times the integral over that of `Γ`.
+/-- **Integrals over the fundamental set of a finite-index subgroup scale by the index.** For
+finite-index subgroups `Γ' ≤ Γ` of `SL(2, ℤ)` containing `-1` and a `Γ`-invariant function `φ`
+integrable on the fundamental set of `Γ`, the integral over the fundamental set of `Γ'` is
+`[Γ : Γ']` times the integral over that of `Γ`. -/
 theorem setIntegral_gammaFundamentalSet_of_le {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {Γ' Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex] [Γ'.FiniteIndex] (hle : Γ' ≤ Γ)
     (hΓ : (-1 : SL(2, ℤ)) ∈ Γ) (hΓ' : (-1 : SL(2, ℤ)) ∈ Γ') {φ : ℍ → E}
