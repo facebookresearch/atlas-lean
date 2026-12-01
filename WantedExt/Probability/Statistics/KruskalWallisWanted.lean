@@ -38,7 +38,7 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import MathlibExt.Probability.Distributions.ChiSquare
-public import MathlibExt.Probability.Statistics.KruskalWallis
+public import MathlibExt.Probability.Statistics.KruskalWallisBounds
 public import MathlibExt.Probability.Statistics.Measurement.Scales
 
 @[expose] public section
@@ -86,18 +86,6 @@ public theorem_wanted kruskalWallis_mean_variance (g : Fin N → Fin C) (hN : 2 
       permAverage (fun σ => (kruskalWallis g σ - (C - 1)) ^ 2) =
         2 * (C - 1) - 2 * (3 * C ^ 2 - 6 * C + N * (2 * C ^ 2 - 6 * C + 1)) / (5 * N * (N + 1)) -
           6 / 5 * ∑ i, 1 / (sampleSize g i : ℝ)
-
-/-- **Range of `H`.** For an assignment `g` of `N ≥ 1`
-positions to `C` samples of sizes `n_i ≥ 1` and every ranking `σ`,
-`0 ≤ H ≤ (N³ - ∑ n_i³) / (N (N + 1))`, and some ranking attains the upper bound.
-
-Sources: W. H. Kruskal, "A nonparametric test for the several sample problem", Ann. Math. Statist.
-23 (1952) 525–540, p. 535, equations (7.1)–(7.2); the lower bound is derived. -/
-public theorem_wanted kruskalWallis_bounds (g : Fin N → Fin C) (hN : 0 < N)
-    (hn : ∀ i, 0 < sampleSize g i) :
-    (∀ σ, 0 ≤ kruskalWallis g σ ∧
-      kruskalWallis g σ ≤ ((N : ℝ) ^ 3 - ∑ i, (sampleSize g i : ℝ) ^ 3) / (N * (N + 1))) ∧
-      ∃ σ, kruskalWallis g σ = ((N : ℝ) ^ 3 - ∑ i, (sampleSize g i : ℝ) ^ 3) / (N * (N + 1))
 
 /-- **Distribution-freeness.** Let `μ`
 be a probability measure, `X_1, …, X_N : Ω → ℝ` independent measurable random variables with a
