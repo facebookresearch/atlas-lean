@@ -25,11 +25,11 @@ In matrix terms, every real orthogonal matrix is orthogonally conjugate to a blo
 with diagonal blocks `1`, `-1` and `2 × 2` rotation matrices; this matrix form is not stated here,
 nor is any ordering of the angles.
 
-On a `T`-invariant subspace `U`, the map `T + T⁻¹` is symmetric, and we take a unit eigenvector
-`v` of it. Then `T (T v)` is a combination of `v` and `T v`, so `span {v, T v}` is invariant; it is
-a block of the first kind if `T v = ± v`, and otherwise, after Gram–Schmidt on `v, T v`, a block of
-the second kind. Its orthogonal complement in `U` is again invariant and of smaller dimension,
-which gives an induction on `finrank ℝ U`.
+For `U = ⊥` we take the empty family. On a nonzero `T`-invariant subspace `U`, the map `T + T⁻¹`
+is symmetric, and we take a unit eigenvector `v` of it. Then `T (T v)` is a combination of `v` and
+`T v`, so `span {v, T v}` is invariant; it is a block of the first kind if `T v = ± v`, and
+otherwise, after Gram–Schmidt on `v, T v`, a block of the second kind. Its orthogonal complement
+in `U` is again invariant and of smaller dimension, which gives an induction on `finrank ℝ U`.
 
 ## Main definitions
 
@@ -59,11 +59,11 @@ namespace LinearIsometryEquiv
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
-/-- A *rotation block* of a linear isometry `T` of a real inner product space is a subspace `W`
-with `Set.MapsTo T W W` such that either `finrank ℝ W = 1` and `T w = ε • w` for all `w ∈ W`, for
-some `ε = 1` or `ε = -1`; or `W = span ℝ {e₁, e₂}` for vectors `e₁`, `e₂` with `‖e₁‖ = ‖e₂‖ = 1`
-and `⟪e₁, e₂⟫ = 0`, such that `T e₁ = cos θ • e₁ + sin θ • e₂` and
-`T e₂ = -sin θ • e₁ + cos θ • e₂` for some `0 < θ < π`. -/
+/-- A *rotation block* of a surjective linear isometry `T` of a real inner product space onto
+itself is a subspace `W` with `Set.MapsTo T W W` such that either `finrank ℝ W = 1` and
+`T w = ε • w` for all `w ∈ W`, for some `ε = 1` or `ε = -1`; or `W = span ℝ {e₁, e₂}` for
+vectors `e₁`, `e₂` with `‖e₁‖ = ‖e₂‖ = 1` and `⟪e₁, e₂⟫ = 0`, such that
+`T e₁ = cos θ • e₁ + sin θ • e₂` and `T e₂ = -sin θ • e₁ + cos θ • e₂` for some `0 < θ < π`. -/
 def IsRotationBlock (T : V ≃ₗᵢ[ℝ] V) (W : Submodule ℝ V) : Prop :=
   Set.MapsTo T W W ∧
     ((finrank ℝ W = 1 ∧ ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧ ∀ w ∈ W, T w = ε • w) ∨
