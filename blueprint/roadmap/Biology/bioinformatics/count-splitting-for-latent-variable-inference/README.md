@@ -12,3 +12,7 @@ Selective inference for single-cell RNA-seq when the same counts are used both t
 - [Graph-regularized tensor completion of spatial transcriptomes](graph-regularized-tensor-completion-of-spatial-transcriptomes/README.md)
 - [Pseudobulk differential expression](pseudobulk-differential-expression/README.md)
 - [Single-cell sketching](single-cell-sketching/README.md)
+
+## Further mathematical reading
+
+- [Count splitting for inference on latent variables](bioinformatics-reading-guide.md)

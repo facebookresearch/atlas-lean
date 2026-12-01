@@ -19,3 +19,7 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [Interstitial-fluid monitoring of plasma pharmacokinetics](interstitial-fluid-monitoring-of-plasma-pharmacokinetics/README.md)
 - [Threshold pharmacodynamics under periodic bolus dosing](threshold-pharmacodynamics-under-periodic-bolus-dosing/README.md)
 - [Transit times and mean ages of compartmental systems](transit-times-and-mean-ages-of-compartmental-systems/README.md)
+
+## Further mathematical reading
+
+- [Identifiability in pharmacokinetic models: structural, population and practical](pharmacokinetics-reading-guide.md)
