@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.CeilingHermiteIdentityTverbergSumCeilBounds
-import MathlibExt.NumberTheory.TverbergSumConst
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the bounds on Tverberg's ceiling sum -/
