@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Probability.Statistics.LogisticRegression
 public import MathlibExt.Combinatorics.Graph.ArcNetworkLaplacian
+public import MathlibExt.Combinatorics.EndpointMapMultigraph.Conductance
 import MathlibExt.Analysis.Convex.FirstOrderCondition
 import Mathlib.Analysis.Convex.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -42,45 +43,45 @@ structure Network (p k : ℕ) where
 
 variable {n p k : ℕ} (G : Network p k)
 
-/-- Weighted degree, counting the two ends of each edge. -/
-def Network.degree (v : Fin p) : ℝ :=
-  ∑ e, ((if G.tail e = v then (G.weight e : ℝ) else 0) +
-    (if G.head e = v then (G.weight e : ℝ) else 0))
+-- Keep the bundled graph readable without introducing a second public degree definition.
+local notation "deg(" G ")" => EndpointMapMultigraph.weightedDegree (Network.tail G)
+  (Network.head G) (fun e => (Network.weight G e : ℝ))
 
 /-- The normalized Laplacian energy: a weighted sum of squared differences. An isolated
 coordinate contributes nothing; division by its zero square root degree is totalized to zero. -/
-noncomputable def Network.energy (β : Fin p → ℝ) : ℝ :=
+noncomputable def Network.normalizedEnergy (β : Fin p → ℝ) : ℝ :=
   ∑ e, (G.weight e : ℝ) *
-    (β (G.head e) / √(G.degree (G.head e)) - β (G.tail e) / √(G.degree (G.tail e))) ^ 2
+    (β (G.head e) / √(deg(G) (G.head e)) - β (G.tail e) / √(deg(G) (G.tail e))) ^ 2
 
 /-- The edge formula is the quadratic form of the incidence Laplacian on degree-scaled
 coefficients, i.e. the normalized congruence of the weighted graph Laplacian. -/
-theorem Network.energy_eq_quadratic (β : Fin p → ℝ) :
-    let z := fun v => β v / √(G.degree v)
+theorem Network.normalizedEnergy_eq_quadratic (β : Fin p → ℝ) :
+    let z := fun v => β v / √(deg(G) v)
     let B := ArcNetwork.incidenceMatrix G.tail G.head
-    G.energy β = z ⬝ᵥ ((B * diagonal (fun e => (G.weight e : ℝ)) * Bᵀ) *ᵥ z) :=
+    G.normalizedEnergy β = z ⬝ᵥ ((B * diagonal (fun e => (G.weight e : ℝ)) * Bᵀ) *ᵥ z) :=
   (ArcNetworkLaplacian.dotProduct_weightedLaplacian_mulVec G.tail G.head
-    (fun e => (G.weight e : ℝ)) (fun v => β v / √(G.degree v))).symm
+    (fun e => (G.weight e : ℝ)) (fun v => β v / √(deg(G) v))).symm
 
 private theorem degree_sum_sq (z : Fin p → ℝ) :
-    ∑ v, G.degree v * (z v) ^ 2 =
+    ∑ v, deg(G) v * (z v) ^ 2 =
       ∑ e, (G.weight e : ℝ) * ((z (G.tail e)) ^ 2 + (z (G.head e)) ^ 2) := by
-  simp only [Network.degree, Finset.sum_mul]
+  simp only [EndpointMapMultigraph.weightedDegree, Finset.sum_mul]
   rw [Finset.sum_comm]
   congr 1 with e
-  simp [add_mul, ite_mul, Finset.sum_add_distrib, mul_add]
+  simp [mul_add, mul_ite, add_mul, ite_mul, Finset.sum_add_distrib]
 
 /-- In the degree-minus-adjacency expansion the degree term counts only positive-degree
 vertices. Without isolates it is the squared norm term in equation (2). Each edge contributes
 twice to the adjacency term; for a loop this cancels its contribution to the degree term. -/
-theorem Network.energy_eq_diagonal_sub (β : Fin p → ℝ) :
-    G.energy β = (∑ v, if G.degree v = 0 then 0 else β v ^ 2) -
-      2 * ∑ e, (G.weight e : ℝ) * (β (G.tail e) / √(G.degree (G.tail e))) *
-        (β (G.head e) / √(G.degree (G.head e))) := by
-  let z := fun v => β v / √(G.degree v)
-  have hd (v : Fin p) : 0 ≤ G.degree v := by unfold Network.degree; positivity
-  have diag (v : Fin p) : (if G.degree v = 0 then 0 else β v ^ 2) = G.degree v * (z v) ^ 2 := by
-    by_cases hv : G.degree v = 0
+theorem Network.normalizedEnergy_eq_diagonal_sub (β : Fin p → ℝ) :
+    G.normalizedEnergy β = (∑ v, if deg(G) v = 0 then 0 else β v ^ 2) -
+      2 * ∑ e, (G.weight e : ℝ) * (β (G.tail e) / √(deg(G) (G.tail e))) *
+        (β (G.head e) / √(deg(G) (G.head e))) := by
+  let z := fun v => β v / √(deg(G) v)
+  have hd (v : Fin p) : 0 ≤ deg(G) v :=
+    EndpointMapMultigraph.weightedDegree_nonneg G.tail G.head (fun e => (G.weight e).coe_nonneg) v
+  have diag (v : Fin p) : (if deg(G) v = 0 then 0 else β v ^ 2) = deg(G) v * (z v) ^ 2 := by
+    by_cases hv : deg(G) v = 0
     · simp [hv]
     · simp only [hv, ↓reduceIte, z, div_pow, Real.sq_sqrt (hd v)]
       field_simp
@@ -90,15 +91,15 @@ theorem Network.energy_eq_diagonal_sub (β : Fin p → ℝ) :
 
 /-- Zero graph energy means that degree-scaled coefficients agree on each connected component
 of the positive-weight edges. This leaves isolated coefficients unconstrained. -/
-theorem Network.energy_eq_zero_iff (β : Fin p → ℝ) :
-    G.energy β = 0 ↔ ∀ u v, (ArcNetworkLaplacian.positiveArcGraph G.tail G.head
-      (fun e => (G.weight e : ℝ))).Reachable u v → β u / √(G.degree u) = β v / √(G.degree v) := by
-  let z := fun v => β v / √(G.degree v)
+theorem Network.normalizedEnergy_eq_zero_iff (β : Fin p → ℝ) :
+    G.normalizedEnergy β = 0 ↔ ∀ u v, (ArcNetworkLaplacian.positiveArcGraph G.tail G.head
+      (fun e => (G.weight e : ℝ))).Reachable u v → β u / √(deg(G) u) = β v / √(deg(G) v) := by
+  let z := fun v => β v / √(deg(G) v)
   constructor
   · exact ArcNetworkLaplacian.eq_of_energy_eq_zero G.tail G.head (fun e => (G.weight e : ℝ))
       (fun e => (G.weight e).coe_nonneg) z
   · intro h
-    rw [G.energy_eq_quadratic]
+    rw [G.normalizedEnergy_eq_quadratic]
     have hz := (ArcNetworkLaplacian.weightedLaplacian_mulVec_eq_zero_iff G.tail G.head
       (fun e => (G.weight e : ℝ)) (fun e => (G.weight e).coe_nonneg) z).mpr h
     exact (congrArg (z ⬝ᵥ ·) hz).trans (dotProduct_zero _)
@@ -107,19 +108,20 @@ theorem Network.energy_eq_zero_iff (β : Fin p → ℝ) :
 The Logit-Lapnet mixture takes `λ ≥ 0`, `0 ≤ α ≤ 1`, `a = λ * α` and `b = λ * (1 - α)`. -/
 noncomputable def objective (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     (a b : ℝ) (β : Fin p → ℝ) : ℝ :=
-  logisticNLL X y β + a * ∑ j, |β j| + b * G.energy β
+  logisticNLL X y β + a * ∑ j, |β j| + b * G.normalizedEnergy β
 
 private noncomputable def contrast (e : Fin k) : (Fin p → ℝ) →L[ℝ] ℝ :=
-  (√(G.degree (G.head e)))⁻¹ • ContinuousLinearMap.proj (G.head e) -
-  (√(G.degree (G.tail e)))⁻¹ • ContinuousLinearMap.proj (G.tail e)
+  (√(deg(G) (G.head e)))⁻¹ • ContinuousLinearMap.proj (G.head e) -
+  (√(deg(G) (G.tail e)))⁻¹ • ContinuousLinearMap.proj (G.tail e)
 
-private theorem energy_contrast (x : Fin p → ℝ) :
-    G.energy x = ∑ e, (G.weight e : ℝ) * (contrast G e x) ^ 2 := by
-  simp [Network.energy, contrast, div_eq_inv_mul]
+private theorem normalizedEnergy_contrast (x : Fin p → ℝ) :
+    G.normalizedEnergy x = ∑ e, (G.weight e : ℝ) * (contrast G e x) ^ 2 := by
+  simp [Network.normalizedEnergy, contrast, div_eq_inv_mul]
 
 /-- At the origin the normalized graph penalty has zero derivative, even for singular graphs. -/
-theorem Network.hasFDerivAt_energy_zero : HasFDerivAt G.energy (0 : (Fin p → ℝ) →L[ℝ] ℝ) 0 := by
-  simp_rw [funext (energy_contrast G)]
+theorem Network.hasFDerivAt_normalizedEnergy_zero :
+    HasFDerivAt G.normalizedEnergy (0 : (Fin p → ℝ) →L[ℝ] ℝ) 0 := by
+  simp_rw [funext (normalizedEnergy_contrast G)]
   have term (e : Fin k) : HasFDerivAt (fun x => (G.weight e : ℝ) * (contrast G e x) ^ 2)
       (0 : (Fin p → ℝ) →L[ℝ] ℝ) 0 := by
     simpa using (((contrast G e).hasFDerivAt (x := 0)).pow 2).const_mul (G.weight e : ℝ)
@@ -129,9 +131,9 @@ theorem Network.hasFDerivAt_energy_zero : HasFDerivAt G.energy (0 : (Fin p → �
 logistic loss is convex. No positive definiteness is needed. -/
 theorem convexOn_objective (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) {a b : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) : ConvexOn ℝ univ (objective G X y a b) := by
-  have hE : ConvexOn ℝ univ G.energy := by
+  have hE : ConvexOn ℝ univ G.normalizedEnergy := by
     refine ⟨convex_univ, fun {x} _ {z} _ {r s} hr hs hrs => ?_⟩
-    simp only [energy_contrast, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
+    simp only [normalizedEnergy_contrast, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
     refine Finset.sum_le_sum fun e _ => ?_
     have h := (Even.convexOn_pow (𝕜 := ℝ) even_two).2 (mem_univ (contrast G e x))
       (mem_univ (contrast G e z)) hr hs hrs
@@ -152,7 +154,8 @@ noncomputable def nullScore (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
 /-- For any real graph coefficient `b`, the smooth part at zero has Fréchet derivative
 minus the null-score functional: the quadratic term contributes zero. -/
 theorem hasFDerivAt_smooth_zero (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (b : ℝ) :
-    HasFDerivAt (fun x => logisticNLL X y x + b * G.energy x) (-Real.dotL (nullScore X y)) 0 := by
+    HasFDerivAt (fun x => logisticNLL X y x + b * G.normalizedEnergy x)
+      (-Real.dotL (nullScore X y)) 0 := by
   have h := (GLM.hasFDerivAt_logisticLogLik X 0 y 0).neg
   have he : logisticNLL X y = -GLM.logisticLogLik X 0 y :=
     funext (logisticNLL_eq_neg_logisticLogLik X y)
@@ -160,12 +163,14 @@ theorem hasFDerivAt_smooth_zero (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → 
     rw [he]
     simpa [nullScore, GLM.glmPredictor, Function.comp_def, Pi.sub_def, Real.sigmoid,
       one_add_one_eq_two] using h
-  simpa only [smul_zero, add_zero] using hN.fun_add (G.hasFDerivAt_energy_zero.const_mul b)
+  simpa only [smul_zero, add_zero] using
+    hN.fun_add (G.hasFDerivAt_normalizedEnergy_zero.const_mul b)
 
 /-- Euclidean gradient of the smooth part at zero: minus the summed null score. The L1 term
 is excluded because it need not be differentiable there. -/
 theorem hasGradientAt_smooth_zero (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) (b : ℝ) :
-    HasGradientAt (fun x : EuclideanSpace ℝ (Fin p) => logisticNLL X y x.ofLp + b * G.energy x.ofLp)
+    HasGradientAt (fun x : EuclideanSpace ℝ (Fin p) =>
+      logisticNLL X y x.ofLp + b * G.normalizedEnergy x.ofLp)
       (WithLp.toLp 2 (-nullScore X y)) 0 := by
   have hd := hasFDerivAt_smooth_zero G X y b
   have hneg : Real.dotL (-nullScore X y) = -Real.dotL (nullScore X y) := by
@@ -177,7 +182,7 @@ theorem hasGradientAt_smooth_zero (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n �
 private theorem score_le_penalty_on_ray (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ)
     {a b : ℝ} (h : IsMinOn (objective G X y a b) univ 0) (v : Fin p → ℝ) :
     v ⬝ᵥ nullScore X y ≤ a * ∑ j, |v j| := by
-  let f := fun x => logisticNLL X y x + b * G.energy x
+  let f := fun x => logisticNLL X y x + b * G.normalizedEnergy x
   let c := a * ∑ j, |v j|
   have path : HasDerivAt (fun t : ℝ => t • v) v 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).smul_const v
@@ -216,7 +221,7 @@ theorem isMinOn_zero_iff (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) {a
     apply isMinOn_iff.mpr
     intro x _
     have hc := convexOn_objective G X y (a := 0) le_rfl hb
-    have hc' : ConvexOn ℝ univ (fun z => logisticNLL X y z + b * G.energy z) := by
+    have hc' : ConvexOn ℝ univ (fun z => logisticNLL X y z + b * G.normalizedEnergy z) := by
       exact hc.congr fun z _ => by simp [objective]
     have ht := MathlibExt.Analysis.Convex.FirstOrderCondition.add_fderiv_le_of_convexOn hc'
       (mem_univ 0) (mem_univ x) (hasFDerivAt_smooth_zero G X y b)
@@ -267,7 +272,7 @@ theorem tendsto_objective_cocompact (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n 
   have hn : 0 ≤ logisticNLL X y x := by
     rw [logisticNLL_eq_sum_margin_loss X y hy]
     exact Finset.sum_nonneg fun i _ => Real.log_nonneg (le_add_of_nonneg_right (Real.exp_nonneg _))
-  have he : 0 ≤ G.energy x :=
+  have he : 0 ≤ G.normalizedEnergy x :=
     Finset.sum_nonneg fun e _ => mul_nonneg (G.weight e).coe_nonneg (sq_nonneg _)
   have hl : ‖x‖ ≤ ∑ j, |x j| := by
     apply (pi_norm_le_iff_of_nonneg (Finset.sum_nonneg fun j _ => abs_nonneg (x j))).mpr
@@ -291,7 +296,7 @@ theorem exists_isMinOn_objective (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n →
       (GLM.hasFDerivAt_logisticLogLik X 0 y x).continuousAt).neg
   have hc : Continuous (objective G X y a b) := by
     unfold objective
-    simp_rw [energy_contrast]
+    simp_rw [normalizedEnergy_contrast]
     fun_prop
   obtain ⟨x, hx⟩ := hc.exists_forall_le (tendsto_objective_cocompact G X y hy ha hb)
   exact ⟨x, isMinOn_iff.mpr fun z _ => hx z⟩
