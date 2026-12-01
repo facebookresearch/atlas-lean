@@ -18,10 +18,10 @@ private noncomputable def risks (x _z : Bool) : ℝ :=
   if x then 1 / 2 else 1 / 4
 
 private theorem odds_half : odds (1 / 2) = 1 :=
-  (odds_eq_iff _ _ (by norm_num)).2 (by norm_num)
+  (odds_eq_iff (by norm_num)).2 (by norm_num)
 
 private theorem odds_quarter : odds (1 / 4) = 1 / 3 :=
-  (odds_eq_iff _ _ (by norm_num)).2 (by norm_num)
+  (odds_eq_iff (by norm_num)).2 (by norm_num)
 
 -- Independently compute the two mixtures, then their odds ratio.
 example :
