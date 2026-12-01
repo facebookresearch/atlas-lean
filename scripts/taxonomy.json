@@ -16890,6 +16890,7 @@
   "MathlibExt/Probability/Statistics/Measurement/ContinuousLatentTrait": {"to": "Probability/statistical-estimation", "title": "Item response models"},
   "MathlibExt/Probability/Statistics/Measurement/CorrelatedTwoFactor": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/DIFVersusImpact": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
+  "MathlibExt/Probability/Statistics/Measurement/FactorDegreesOfFreedom": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/GaussianLatentMean": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
   "MathlibExt/Probability/Statistics/Measurement/ItemResponse": {"to": "Probability/statistical-estimation", "title": "Item response models"},
   "MathlibExt/Probability/Statistics/Measurement/OneFactorIdentification": {"to": "Probability/linear-models-multivariate", "title": "Factor analysis and structural equation models"},
