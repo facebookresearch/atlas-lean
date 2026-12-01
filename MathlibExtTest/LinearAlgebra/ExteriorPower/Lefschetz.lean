@@ -16,17 +16,24 @@ namespace MathlibExtTest.LinearAlgebra.ExteriorPower.Lefschetz
 
 open _root_.ExteriorAlgebra
 
-variable {R W : Type*} [CommRing R] [AddCommGroup W] [Module R W] {n : ℕ}
-  (e : Module.Basis (Fin n ⊕ Fin n) R W)
+variable {R W : Type*} [CommRing R] [AddCommGroup W] [Module R W] {κ : Type*} [Fintype κ]
+  (e : Module.Basis (κ ⊕ κ) R W)
 
--- `[L, Λ] = k - n` on `⋀ᵏ W`, over any commutative ring.
+-- `[L, Λ] = k - n` on `⋀ᵏ W`, over any commutative ring, with `n = Fintype.card κ` pairs.
 example {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^k W) :
     lefschetzOp e (dualLefschetzOp e x) - dualLefschetzOp e (lefschetzOp e x) =
-      ((k - n : ℤ) : R) • x :=
+      ((k - Fintype.card κ : ℤ) : R) • x :=
   lefschetzOp_dualLefschetzOp_sub e hx
 
+-- The same for a basis indexed by `Fin n ⊕ Fin n`, with `n` itself.
+example {n : ℕ} (e : Module.Basis (Fin n ⊕ Fin n) R W) {k : ℕ} {x : ExteriorAlgebra R W}
+    (hx : x ∈ ⋀[R]^k W) :
+    lefschetzOp e (dualLefschetzOp e x) - dualLefschetzOp e (lefschetzOp e x) =
+      ((k - n : ℤ) : R) • x :=
+  lefschetzOp_dualLefschetzOp_sub_fin e hx
+
 -- `Λ ω = n`: apply the relation to `1 ∈ ⋀⁰ W`, where `Λ 1 = 0`.
-example : dualLefschetzOp e (fundamentalForm e) = (n : R) • 1 := by
+example : dualLefschetzOp e (fundamentalForm e) = (Fintype.card κ : R) • 1 := by
   have h1 : (1 : ExteriorAlgebra R W) ∈ ⋀[R]^0 W := by
     rw [exteriorPower, pow_zero]
     exact Submodule.one_le.mp le_rfl
@@ -47,14 +54,14 @@ example {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^k W) :
 -- `L` and `Λ` change degrees by `±2`.
 example {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^k W) :
     lefschetzOp e x ∈ ⋀[R]^(k + 2) W :=
-  lefschetzOp_mem e hx
+  lefschetzOp_mem_exteriorPower e hx
 
 example {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^(k + 2) W) :
     dualLefschetzOp e x ∈ ⋀[R]^k W :=
-  dualLefschetzOp_mem e hx
+  dualLefschetzOp_mem_exteriorPower e hx
 
 -- On `a ∧ b` for one pair, `Λ` gives `1`.
-example (a : Fin n) :
+example (a : κ) :
     dualLefschetzOp e (ι R (e (.inl a)) * ι R (e (.inr a))) = 1 := by
   classical
   rw [dualLefschetzOp_apply]

@@ -9,17 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
-public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
 
-import Mathlib.Algebra.Algebra.Bilinear
 import MathlibExt.LinearAlgebra.ExteriorPower.Contraction
 
 /-!
 # The Lefschetz operators on an exterior algebra
 
-Let `R` be a commutative ring, `W` an `R`-module and `e : Basis (Fin n ⊕ Fin n) R W` a basis
-indexed by `n` pairs `(aᵢ, bᵢ) = (e (inl i), e (inr i))`, with coordinate functionals
-`αᵢ, βᵢ`. On the exterior algebra `⋀ W` consider:
+Let `R` be a commutative ring, `W` an `R`-module and `e : Basis (κ ⊕ κ) R W` a basis, for a
+finite type `κ` with `n = Fintype.card κ` elements, indexed by the `n` pairs
+`(aᵢ, bᵢ) = (e (inl i), e (inr i))`, with coordinate functionals `αᵢ, βᵢ` (the indexing of
+symplectic bases, as in `IsSymplecticBasis`). On the exterior algebra `⋀ W` consider:
 
 * the *fundamental form* `ω = ∑ᵢ aᵢ ∧ bᵢ` (`ExteriorAlgebra.fundamentalForm`), the Kähler form of
   a hermitian vector space of dimension `n` written in an adapted real basis;
@@ -39,7 +38,8 @@ The relation follows from the single-pair identity
 `[aᵢ ∧ bᵢ ∧ ·, βⱼ ⌋ αⱼ ⌋ ·] = δᵢⱼ (aᵢ ∧ αᵢ ⌋ · + bᵢ ∧ βᵢ ⌋ · - 1)`, which is
 `ExteriorAlgebra.ι_mul_ι_mul_contractLeft_contractLeft_sub` specialised to basis pairs, and from
 the fact that
-`∑ⱼ eⱼ ∧ (e*ⱼ ⌋ x) = k • x` on `⋀ᵏ W` (`ExteriorAlgebra.sum_ι_mul_contractLeft_coord`).
+`∑ⱼ bⱼ ∧ (b*ⱼ ⌋ x) = k • x` on `⋀ᵏ W` for any finite basis `b`
+(`ExteriorAlgebra.sum_ι_mul_contractLeft_coord`).
 
 ## References
 
@@ -59,11 +59,6 @@ namespace ExteriorAlgebra
 variable {R : Type*} [CommRing R] {W : Type*} [AddCommGroup W] [Module R W]
 
 /-! ### Wedging and contracting with single vectors -/
-
-/-- Two wedge products with vectors anticommute: `a ∧ b ∧ x = -(b ∧ a ∧ x)`. -/
-theorem ι_mul_ι_mul_comm (a b : W) (x : ExteriorAlgebra R W) :
-    ι R a * (ι R b * x) = -(ι R b * (ι R a * x)) := by
-  rw [← mul_assoc, ← mul_assoc, eq_neg_iff_add_eq_zero, ← add_mul, ι_add_mul_swap, zero_mul]
 
 /-- **The single-pair commutation relation.** For vectors `a, b` and functionals `α, β`, the
 commutator of `x ↦ a ∧ b ∧ x` and `x ↦ β ⌋ (α ⌋ x)` is
@@ -85,7 +80,8 @@ theorem ι_mul_ι_mul_contractLeft_contractLeft_sub (a b : W) (α β : Module.Du
 
 variable {ι' : Type*} [Fintype ι'] (b : Module.Basis ι' R W)
 
-/-- `∑ⱼ eⱼ ∧ (e*ⱼ ⌋ ·)` is a derivation for left multiplication by vectors. -/
+/-- For a finite basis `b` of `W`, the operator `N = ∑ⱼ bⱼ ∧ (b*ⱼ ⌋ ·)` satisfies
+`N (m ∧ y) = m ∧ y + m ∧ N y` for every vector `m`. -/
 theorem sum_ι_mul_contractLeft_coord_ι_mul (m : W) (y : ExteriorAlgebra R W) :
     ∑ j, ι R (b j) * contractLeft (b.coord j) (ι R m * y) =
       ι R m * y + ι R m * ∑ j, ι R (b j) * contractLeft (b.coord j) y := by
@@ -94,10 +90,11 @@ theorem sum_ι_mul_contractLeft_coord_ι_mul (m : W) (y : ExteriorAlgebra R W) :
     simp_rw [mul_smul_comm, ← smul_mul_assoc, ← map_smul, ← sum_mul, ← map_sum,
       Module.Basis.coord_apply, b.sum_repr]
   rw [h1]
-  simp only [ι_mul_ι_mul_comm (b _) m, sum_neg_distrib, sub_neg_eq_add]
+  simp only [CliffordAlgebra.ι_mul_ι_mul_of_isOrtho _ (QuadraticMap.IsOrtho.all (b _) m),
+    sum_neg_distrib, sub_neg_eq_add]
 
-/-- **The degree operator.** For a basis `e` of `W` and `x` in the `k`-th exterior power,
-`∑ⱼ eⱼ ∧ (e*ⱼ ⌋ x) = k • x`. -/
+/-- **The degree operator.** For a finite basis `b` of `W` and `x` in the `k`-th exterior power,
+`∑ⱼ bⱼ ∧ (b*ⱼ ⌋ x) = k • x`. -/
 theorem sum_ι_mul_contractLeft_coord {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^k W) :
     ∑ j, ι R (b j) * contractLeft (b.coord j) x = (k : R) • x := by
   rw [← ιMulti_span_fixedDegree R k] at hx
@@ -116,10 +113,10 @@ theorem sum_ι_mul_contractLeft_coord {k : ℕ} {x : ExteriorAlgebra R W} (hx : 
 
 /-! ### The Lefschetz operators -/
 
-variable {n : ℕ} (e : Module.Basis (Fin n ⊕ Fin n) R W)
+variable {κ : Type*} [Fintype κ] (e : Module.Basis (κ ⊕ κ) R W)
 
-/-- The *fundamental form* `ω = ∑ᵢ e (inl i) ∧ e (inr i)` of a basis of `W` indexed by `n`
-pairs. -/
+/-- The *fundamental form* `ω = ∑ᵢ e (inl i) ∧ e (inr i)` of a basis of `W` indexed by `κ ⊕ κ`,
+that is, by `Fintype.card κ` pairs. -/
 def fundamentalForm : ExteriorAlgebra R W :=
   ∑ i, ι R (e (.inl i)) * ι R (e (.inr i))
 
@@ -142,16 +139,16 @@ theorem dualLefschetzOp_apply (x : ExteriorAlgebra R W) :
   simp [dualLefschetzOp]
 
 /-- The fundamental form has degree `2`. -/
-theorem fundamentalForm_mem : fundamentalForm e ∈ ⋀[R]^2 W :=
+theorem fundamentalForm_mem_exteriorPower : fundamentalForm e ∈ ⋀[R]^2 W :=
   Submodule.sum_mem _ fun i _ => by
     rw [exteriorPower, pow_two]
     exact Submodule.mul_mem_mul (LinearMap.mem_range_self _ _) (LinearMap.mem_range_self _ _)
 
 /-- `L` raises degrees by `2`. -/
-theorem lefschetzOp_mem {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^k W) :
+theorem lefschetzOp_mem_exteriorPower {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^k W) :
     lefschetzOp e x ∈ ⋀[R]^(k + 2) W := by
   rw [add_comm, exteriorPower, pow_add]
-  exact Submodule.mul_mem_mul (fundamentalForm_mem e) hx
+  exact Submodule.mul_mem_mul (fundamentalForm_mem_exteriorPower e) hx
 
 /-- Contraction kills the degree-`0` part. -/
 theorem contractLeft_eq_zero_of_mem_exteriorPower_zero (d : Module.Dual R W)
@@ -161,8 +158,8 @@ theorem contractLeft_eq_zero_of_mem_exteriorPower_zero (d : Module.Dual R W)
   exact contractLeft_algebraMap _ d r
 
 /-- `Λ` lowers degrees by `2`. -/
-theorem dualLefschetzOp_mem {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^(k + 2) W) :
-    dualLefschetzOp e x ∈ ⋀[R]^k W := by
+theorem dualLefschetzOp_mem_exteriorPower {k : ℕ} {x : ExteriorAlgebra R W}
+    (hx : x ∈ ⋀[R]^(k + 2) W) : dualLefschetzOp e x ∈ ⋀[R]^k W := by
   rw [dualLefschetzOp_apply]
   exact Submodule.sum_mem _ fun i _ =>
     contractLeft_mem_exteriorPower R W _ k _ (contractLeft_mem_exteriorPower R W _ (k + 1) _ hx)
@@ -178,12 +175,13 @@ theorem dualLefschetzOp_apply_eq_zero_of_lt_two {k : ℕ} (hk : k < 2) {x : Exte
       (contractLeft_mem_exteriorPower R W _ 0 _ hx)
 
 /-- **The commutation relation `[L, Λ] = H`.** For `x` in the `k`-th exterior power of `W`,
-`L (Λ x) - Λ (L x) = (k - n) • x`, where `n` is the number of pairs of the basis `e`. -/
+`L (Λ x) - Λ (L x) = (k - n) • x`, where `n = Fintype.card κ` is the number of pairs of the
+basis `e`. -/
 theorem lefschetzOp_dualLefschetzOp_sub {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^k W) :
     lefschetzOp e (dualLefschetzOp e x) - dualLefschetzOp e (lefschetzOp e x) =
-      ((k - n : ℤ) : R) • x := by
+      ((k - Fintype.card κ : ℤ) : R) • x := by
   classical
-  have hpair (i j : Fin n) :
+  have hpair (i j : κ) :
       ι R (e (.inl i)) * (ι R (e (.inr i)) *
           contractLeft (e.coord (.inr j)) (contractLeft (e.coord (.inl j)) x)) -
         contractLeft (e.coord (.inr j)) (contractLeft (e.coord (.inl j))
@@ -204,8 +202,16 @@ theorem lefschetzOp_dualLefschetzOp_sub {k : ℕ} {x : ExteriorAlgebra R W} (hx 
     (contractLeft (e.coord (.inl j)) (ι R (e (.inl i)) * (ι R (e (.inr i)) * x)))),
     ← sum_sub_distrib]
   simp only [← sum_sub_distrib, hpair, sum_ite_eq, mem_univ, ite_true]
-  rw [sum_sub_distrib, sum_add_distrib, add_comm, hdeg, sum_const, card_univ, Fintype.card_fin]
+  rw [sum_sub_distrib, sum_add_distrib, add_comm, hdeg, sum_const, card_univ]
   push_cast
   simp only [sub_smul, Nat.cast_smul_eq_nsmul]
+
+/-- The commutation relation `L (Λ x) - Λ (L x) = (k - n) • x` on `⋀ᵏ W` for a basis indexed by
+`Fin n ⊕ Fin n`: `lefschetzOp_dualLefschetzOp_sub` with `Fintype.card (Fin n) = n`. -/
+theorem lefschetzOp_dualLefschetzOp_sub_fin {n : ℕ} (e : Module.Basis (Fin n ⊕ Fin n) R W)
+    {k : ℕ} {x : ExteriorAlgebra R W} (hx : x ∈ ⋀[R]^k W) :
+    lefschetzOp e (dualLefschetzOp e x) - dualLefschetzOp e (lefschetzOp e x) =
+      ((k - n : ℤ) : R) • x := by
+  simpa using lefschetzOp_dualLefschetzOp_sub e hx
 
 end ExteriorAlgebra
