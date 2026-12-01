@@ -4,11 +4,8 @@ it, and the tool tests that scripts/test_scripts.sh skips on its word.
 
     python3 -m unittest discover -s scripts -p test_ci_scope.py -v
 
-The paths below are examples. These tests read only ci.yml, ci_scope.py and test_scripts.sh,
-which preflight already follows as code of the required checks, and blueprint-pages.yml and
-test_blueprint_taxonomy.py, only to compare them with ci.yml and ci_scope.py, so that a change to
-either that would fail these tests must change one of those too: scripts/queue/preflight.py relies
-on that (NAMES_ONLY).
+The paths below are examples. These tests read only ci.yml, ci_scope.py and test_scripts.sh, and
+blueprint-pages.yml and test_blueprint_taxonomy.py only to compare them with ci.yml and ci_scope.py.
 """
 
 from __future__ import annotations
@@ -34,6 +31,7 @@ SKIPPED = [
     "scripts/taxonomy.json",
     "scripts/wiki-sync.json",
     "scripts/card-moves.jsonl",
+    "scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl",
     "scripts/mathgraph-map.jsonl",
     "README.md",
     "REVIEWING.md",
@@ -53,6 +51,11 @@ BUILT = [
     "scripts/ci_scope.py",
     "scripts/README.md",
     "scripts/taxonomy.jsonl",
+    "scripts/card-moves.d/nested/20261126T000000Z-moved-pages.jsonl",
+    "scripts/card-moves.d/20261126T000000Z-moved-pages.json",
+    "scripts/card-moves.d/README.md",
+    "scripts/card-moves.d",
+    "scripts/card-moves.jsonl.d/20261126T000000Z-moved-pages.jsonl",
     ".github/workflows/ci.yml",
     ".github/pull_request_template.md",
     ".gitattributes",
@@ -80,6 +83,7 @@ LEAN = [
 TOOL_TESTS = [
     "scripts/import_optimizer test_*.py",
     "scripts test_quality_eval.py",
+    "scripts test_quality_review.py",
     "scripts test_audit_parallel.py",
     "scripts test_formal_math_sync.py",
     "scripts test_public_references.py",
@@ -147,6 +151,17 @@ class NeedsBuildTests(unittest.TestCase):
                              "build=true\ntool_tests=false\nsite_tests=false\n")
             self.assertEqual(decide(b"docs/a.md", b"scripts/x.py"), "build=true\ntool_tests=true\nsite_tests=true\n")
             self.assertEqual(decide(), "build=true\ntool_tests=true\nsite_tests=true\n")
+            # A pull request that only moves pages: its roadmap files, its annotations and its fragment of the move
+            # ledger are graph data, which the site-script tests read and the build and the tool tests do not.
+            self.assertEqual(decide(b"blueprint/roadmap/Algebra/old.md", b"blueprint/roadmap/Algebra/groups/old.md",
+                                    b"blueprint/links/Algebra.jsonl",
+                                    b"scripts/card-moves.d/20261126T000000Z-moved-pages.jsonl"),
+                             "build=false\ntool_tests=false\nsite_tests=true\n")
+            # Anything else below the folder of fragments is no fragment: nested, or not a .jsonl file.
+            for other in (b"scripts/card-moves.d/nested/20261126T000000Z-moved-pages.jsonl",
+                          b"scripts/card-moves.d/20261126T000000Z-moved-pages.json"):
+                self.assertEqual(decide(b"blueprint/roadmap/Algebra/old.md", other),
+                                 "build=true\ntool_tests=true\nsite_tests=true\n")
             result = subprocess.run([sys.executable, "-I", str(ROOT / "scripts/ci_scope.py")],
                                     capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout), (2, ""))

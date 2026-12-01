@@ -12,9 +12,12 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Hull
 public import MathlibExt.NumberTheory.ArithmeticBilliardsRotatedRectangle
 public import MathlibExt.NumberTheory.GobelBSequence
+public import MathlibExt.NumberTheory.GobelHalfPrimeResidueWalk
 public import MathlibExt.NumberTheory.OddMultiplePrimeHalfSets
 public import WantedExt.NumberTheory.GobelSequenceWanted
 public import MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGobelResidueWalkOfOdd
+public import MathlibExt.NumberTheory.GobelNonIntegralityExistsUniqueGobelASequence
+public import MathlibExt.NumberTheory.GobelThreeModFourLocalization
 
 /-!
 # Non-integrality of `(k, l)`-Göbel sequences (statements)
@@ -22,7 +25,9 @@ public import MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGo
 Statement-only targets from Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of
 the (k, l)-Göbel Sequences*. The theorem `diagonal_isZigzagBelow_gobelResidueWalk_of_odd` from
 this paper is proved in
-`MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGobelResidueWalkOfOdd`. The
+`MathlibExt.NumberTheory.GobelNonIntegralityDiagonalIsZigzagBelowGobelResidueWalkOfOdd`, and the
+theorem `existsUnique_gobelASequence` from this paper is proved in
+`MathlibExt.NumberTheory.GobelNonIntegralityExistsUniqueGobelASequence`. The
 sequence `g_{k,l}` is the existing `gobelSequence k l`;
 `x ∈ ℤ_(p)` is `0 ≤ padicValRat p x`, as in `GobelSequenceWanted`. The thresholds `N_{k,l}`
 are not defined; claims about them are stated directly through `gobelSequence`.
@@ -31,19 +36,6 @@ are not defined; claims about them are stated directly through `gobelSequence`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Göbel sequences at index $p$ for primes $p \equiv 3 \pmod 4$.** Let $g_{k,l}$ denote the
-$(k, l)$-Göbel sequence and let $p$ be a prime with $p \equiv 3 \pmod 4$. Then for every natural
-number $l < p$, the $p$-adic valuation of $g_{(p-1)/2,\,l}(p)$ is nonnegative (the valuation of
-$0$ is taken to be $0$); that is, $g_{(p-1)/2,\,l}(p)$ lies in the localization
-$\mathbb{Z}_{(p)}$.
-
-Source: Yuh Kobayashi and
-Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel Sequences*, Journal of Integer
-Sequences 29 (2026), Article 26.3.8, Theorem 1(a). -/
-public theorem_wanted gobelSequence_half_pred_mem_localization_of_three_mod_four
-    (p : ℕ) (hp : p.Prime) (hmod : p % 4 = 3) :
-    ∀ l, l < p → 0 ≤ padicValRat p (gobelSequence ((p - 1) / 2) l p)
 
 /-- **Odd starting values give a $p$-integral $p$-th term when $p \equiv 1 \pmod 4$.** Let $p$ be
 a prime with $p \equiv 1 \pmod 4$, write $k = (p-1)/2$, and let $g_{k,l}$ denote the
@@ -98,25 +90,6 @@ public theorem_wanted gobelSequence_nonintegral_congruence_class_of_odd_multiple
         padicValRat p (gobelSequence k l' p) < 0 ∧
         ∃ n, 1 ≤ n ∧ n ≤ p ∧ ¬∃ z : ℤ, gobelSequence k l' n = z
 
-/-- **Index-scaled Göbel terms with $k = (p-1)/2$ are congruent to the residue walk.** Let $p$
-be an odd prime and $l \le p - 1$ a natural number. Write $k = (p-1)/2$, let $g_{k,l}$ be the
-$(k,l)$-Göbel sequence, and let $\tilde g_l$ be the residue walk of $p$ starting at $l$. Then
-(a) for every $1 \le n \le p$, the rational number $n\,g_{k,l}(n) - \tilde g_l(n)$ is either $0$
-or has $p$-adic valuation at least $1$, that is,
-$n\,g_{k,l}(n) \equiv \tilde g_l(n) \pmod{p}$ in $\mathbb{Z}_{(p)}$; and (b) $g_{k,l}(p)$ lies in
-the localization $\mathbb{Z}_{(p)}$, that is, has nonnegative $p$-adic valuation, if and only if
-$\tilde g_l(p) = 0$ or $\tilde g_l(p) = p$.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel
-Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Lemma 6. -/
-public theorem_wanted gobelSequence_half_pred_congruent_residue_walk
-    (p l : ℕ) (hp : p.Prime) (hpodd : Odd p) (hl : l ≤ p - 1) :
-    (∀ n, 1 ≤ n → n ≤ p →
-      let d : ℚ := (n : ℚ) * gobelSequence ((p - 1) / 2) l n - gobelResidueWalk p l n
-      d = 0 ∨ 1 ≤ padicValRat p d) ∧
-    (0 ≤ padicValRat p (gobelSequence ((p - 1) / 2) l p) ↔
-      gobelResidueWalk p l p = 0 ∨ gobelResidueWalk p l p = p)
-
 /-- **Even residue walks lie zigzag-below the antidiagonal when $p \equiv 3 \pmod 4$.** Let $p$
 be a prime with $p \equiv 3 \pmod 4$, let $l < p$ be an even natural number, and write
 $\tilde g_l$ for the residue walk of $p$ starting at $l$. Then $\tilde g_l$ is zigzag-below the
@@ -168,47 +141,6 @@ public theorem_wanted gobel_boundaries_eq_iff_jacobi_symmetries
           jacobiSym (n : ℤ) p = -jacobiSym (l + 1 - n : ℤ) p) ∧
         (∀ n, 1 ≤ n → n ≤ p - l - 2 →
           jacobiSym (n : ℤ) p = jacobiSym (l + 1 + n : ℤ) p)
-
-/-- **Existence and uniqueness of the sequence $a_{p,l}$.** Let $p$ be a prime with
-$p \equiv 1 \pmod 4$ and let $l$ be an even natural number with $l \le p - 3$. Then exactly one
-function $a : \mathbb{N} \to \mathbb{Z}$ satisfies the defining conditions of $a_{p,l}$:
-$a(n) = \pm 1$ for $1 \le n \le p - 1$, $a(n) = 0$ for $n = 0$ and for $n \ge p$, $a(1) = 1$,
-$a(n) = a(p - n)$ for $1 \le n \le (p - 1)/2$, $a(n) = -a(l + 1 - n)$ for $1 \le n \le l/2$, and
-$a(n) = a(l + 1 + n)$ for $1 \le n \le p - l - 2$.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note
-on Non-Integrality of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 29 (2026),
-Article 26.3.8, Proposition 17. -/
-public theorem_wanted existsUnique_gobelASequence
-    (p l : ℕ) (hp : p.Prime) (hmod : p % 4 = 1) (hleven : Even l) (hl : l ≤ p - 3) :
-    ∃! a : ℕ → ℤ, IsGobelASequence p l a
-
-/-- **Translation and reflection identities for $b_{l,s}$.** Let $l \ge 2$ be an even natural
-number and $s \le l$ a natural number such that $2s + 1$ and $l + 1$ are coprime, let
-$b : \mathbb{Z} \to \mathbb{Z}$ satisfy the defining conditions of $b_{l,s}$, and write
-$t = l/2 - s$. Then the following hold. (a) For every integer $n$ such that neither $n$ nor
-$n + 2s + 1$ is divisible by $l + 1$, $b(n) = -b(n + 2s + 1)$. (b) If $s < l/2$, then for every
-integer $n$ such that neither $n$ nor $n + 2t$ is divisible by $l + 1$, $b(n) = -b(n + 2t)$.
-(c) If $s < l/2$, then for every integer $n$ such that neither $t - n$ nor $t + n$ is divisible
-by $l + 1$, $b(t - n) = b(t + n)$.
-
-Source: Yuh Kobayashi and Shin-ichiro Seki, *A Note on Non-Integrality of the (k, l)-Göbel
-Sequences*, Journal of Integer Sequences 29 (2026), Article 26.3.8, Lemma 23. -/
-public theorem_wanted gobelBSequence_translation_identities
-    (l s : ℕ) (hleven : Even l) (hs : s ≤ l) (hl2 : 2 ≤ l)
-    (hcoprime : Nat.Coprime (2 * s + 1) (l + 1))
-    (b : ℤ → ℤ) (hb : IsGobelBSequence l s b) :
-    (∀ n : ℤ, Int.emod n (l + 1 : ℤ) ≠ 0 →
-      Int.emod (n + (2 * s + 1 : ℕ)) (l + 1 : ℤ) ≠ 0 →
-      b n = -b (n + (2 * s + 1 : ℕ))) ∧
-    (s < l / 2 →
-      ∀ n : ℤ, Int.emod n (l + 1 : ℤ) ≠ 0 →
-        Int.emod (n + (2 * (l / 2 - s) : ℕ)) (l + 1 : ℤ) ≠ 0 →
-        b n = -b (n + (2 * (l / 2 - s) : ℕ))) ∧
-    (s < l / 2 →
-      ∀ n : ℤ, Int.emod (((l / 2 - s : ℕ) : ℤ) - n) (l + 1 : ℤ) ≠ 0 →
-        Int.emod (((l / 2 - s : ℕ) : ℤ) + n) (l + 1 : ℤ) ≠ 0 →
-        b (((l / 2 - s : ℕ) : ℤ) - n) = b (((l / 2 - s : ℕ) : ℤ) + n))
 
 /-- **The sequence $a_{p,l}$ is not multiplicative at an even index.** Let $p \ge 13$ be a prime
 with $p \equiv 1 \pmod 4$, let $l$ be an even natural number with $2 \le l \le p - 3$, and let

@@ -18,13 +18,13 @@ equivalently `s_xx > s_yy` because `s_xx + 2 s_xy + s_yy = 0` on the diagonal; i
 nearby residents when `s_xx > 0`; and nearby strategies on opposite sides are mutually invasible
 when `s_xx + s_yy > 0`. A continuously stable strategy (Eshel and Motro 1981; Eshel 1983) is
 both ESS-stable and convergence-stable; an evolutionary branching point is convergence-stable
-but not ESS-stable. The branching-point theorem `branchingPoint` is proved in
+but not ESS-stable. The diagonal identity and `branchingPoint` are proved in
 `Domains.Biology.Ecology.SingularStrategyClassificationBranchingPoint`, where `fitnessGradient`,
-`sxy`, `syy` and `IsSingular` are also defined. The convergence-stability theorem
+`sxx`, `sxy`, `syy` and `IsSingular` are also defined. The convergence-stability theorem
 `convergenceStable_iff_and_gradient` is proved in
-`Domains.Biology.Ecology.SingularStrategyClassificationConvergenceStableIffAndGradient`, where
-`sxx` is also defined. The statements below are the local, generic
-(strict-inequality) cases, for invasion fitness of class `C²`.
+`Domains.Biology.Ecology.SingularStrategyClassificationConvergenceStableIffAndGradient`.
+The statements below are the local, generic (strict-inequality) cases, for invasion fitness of
+class `C²`.
 
 Sources: S. A. H. Geritz, É. Kisdi, G. Meszéna and J. A. J. Metz, "Evolutionarily singular
 strategies and the adaptive growth and branching of the evolutionary tree", Evol. Ecol. 12
@@ -43,17 +43,6 @@ public import Domains.Biology.Ecology.SingularStrategyClassificationConvergenceS
 @[expose] public section
 
 namespace WantedExt.Biology.Ecology.SingularStrategyClassificationWanted
-
-/-- **Diagonal identity and the derivative of the fitness gradient** (Geritz et al. 1998,
-eq. (7)). For an invasion fitness `s` with singular strategy `x*` (`s` is `C²`, `s x x = 0`,
-`D(x*) = 0`): `s_xx + 2 s_xy + s_yy = 0` at `(x*, x*)`, and `D` has derivative `s_xy + s_yy` at
-`x*`.
-
-Source: Geritz et al. (1998), eq. (7). -/
-public theorem_wanted diagonal_identity_and_hasDerivAt {s : ℝ → ℝ → ℝ} {xs : ℝ}
-    (h : IsSingular s xs) :
-    sxx s xs xs + 2 * sxy s xs xs + syy s xs xs = 0 ∧
-      HasDerivAt (fitnessGradient s) (sxy s xs xs + syy s xs xs) xs
 
 /-- **ESS-stability** (Geritz et al. 1998, eq. (5)). For an invasion fitness `s` with singular
 strategy `x*`: if `s_yy < 0` at `(x*, x*)`, there is `δ > 0` with `s x* y < 0` for every mutant
@@ -74,18 +63,5 @@ Source: Geritz et al. (1998), eq. (9). -/
 public theorem_wanted invades_nearby_residents {s : ℝ → ℝ → ℝ} {xs : ℝ}
     (h : IsSingular s xs) (hxx : 0 < sxx s xs xs) :
     ∃ δ > 0, ∀ x, 0 < |x - xs| → |x - xs| < δ → 0 < s x xs
-
-/-- **Mutual invasibility** (Geritz et al. 1998, eq. (11)). For an invasion fitness `s` with
-singular strategy `x*`: if `s_xx + s_yy > 0` at `(x*, x*)`, there is `δ > 0` such that for
-every `h` with `0 < h < δ` the strategies `x* - h` and `x* + h` invade each other; if
-`s_xx + s_yy < 0`, there is `δ > 0` such that no two distinct strategies within `δ` of `x*`
-invade each other.
-
-Source: Geritz et al. (1998), eq. (11). -/
-public theorem_wanted mutual_invasibility {s : ℝ → ℝ → ℝ} {xs : ℝ} (h : IsSingular s xs) :
-    (0 < sxx s xs xs + syy s xs xs → ∃ δ > 0, ∀ e, 0 < e → e < δ →
-        0 < s (xs - e) (xs + e) ∧ 0 < s (xs + e) (xs - e)) ∧
-      (sxx s xs xs + syy s xs xs < 0 → ∃ δ > 0, ∀ x y, |x - xs| < δ → |y - xs| < δ →
-        x ≠ y → ¬ (0 < s x y ∧ 0 < s y x))
 
 end WantedExt.Biology.Ecology.SingularStrategyClassificationWanted
