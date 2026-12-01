@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.Ecology.MatrixPopulationElasticity
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.NormNum
 
 namespace Domains.Biology.Ecology.MatrixPopulationElasticity
@@ -45,5 +46,15 @@ example : (∑ i, ∑ j, projection i j / (2 : ℝ) * (v i * w j / (v ⬝ᵥ w))
     ⟨1, by decide, fun i j ↦ by norm_num [projection]⟩ 2 w v
     (fun i ↦ by norm_num [stableStage]) (fun i ↦ by norm_num [reproductiveValue])
     rightEigenvector leftEigenvector
+
+-- A nonsymmetric matrix distinguishes the left and right eigenvector factors.
+example :
+    let a₂ : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 6, 3]
+    let v₂ : Fin 2 → ℝ := ![2, 1]
+    let w₂ : Fin 2 → ℝ := ![1, 3]
+    let lam : ℝ := 5
+    (∑ i, ∑ j, a₂ i j / lam * (v₂ i * w₂ j / (v₂ ⬝ᵥ w₂))) = 1 ∧
+      (∑ i, ∑ j, a₂ i j / lam * (w₂ i * v₂ j / (v₂ ⬝ᵥ w₂))) = 2 := by
+  norm_num [Fin.sum_univ_two, dotProduct]
 
 end Domains.Biology.Ecology.MatrixPopulationElasticity
