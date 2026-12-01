@@ -50,9 +50,9 @@ open scoped RealInnerProductSpace
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [NormedAddCommGroup F]
   [InnerProductSpace ℝ F]
 
-/-- If `φ` preserves the three distances between `x₀`, `x` and `y`, then
-`⟪φ x - φ x₀, φ y - φ x₀⟫ = ⟪x - x₀, y - x₀⟫`, as both sides are expressed through these distances
-by the polarization identity. -/
+/-- Let `φ : E → F` be a map between real inner product spaces. If `φ` preserves the three
+distances between `x₀`, `x` and `y`, then `⟪φ x - φ x₀, φ y - φ x₀⟫ = ⟪x - x₀, y - x₀⟫`, as both
+sides are expressed through these distances by the polarization identity. -/
 theorem inner_sub_sub_eq_of_dist_eq {φ : E → F} {x₀ x y : E}
     (h₀ : dist (φ x) (φ x₀) = dist x x₀) (h₁ : dist (φ y) (φ x₀) = dist y x₀)
     (h₂ : dist (φ x) (φ y) = dist x y) :
@@ -78,15 +78,11 @@ theorem existsUnique_eqOn_of_affineSpan_eq_top (hEF : finrank ℝ E = finrank �
     (hφ : ∀ x ∈ s, ∀ y ∈ s, dist (φ x) (φ y) = dist x y) :
     ∃! e : E ≃ᵃⁱ[ℝ] F, EqOn e φ s := by
   classical
-  obtain ⟨x₀, hx₀⟩ : s.Nonempty := by
-    by_contra h
-    rw [not_nonempty_iff_eq_empty] at h
-    rw [h, AffineSubspace.span_empty] at hs
-    exact (AffineSubspace.bot_ne_top ℝ E E) hs
+  obtain ⟨x₀, hx₀⟩ := AffineSubspace.nonempty_of_affineSpan_eq_top ℝ E E hs
   -- A basis of `E` made of vectors `p - x₀` with `p ∈ s`.
   have hspan : Submodule.span ℝ ((· -ᵥ x₀) '' s) = ⊤ := by
-    rw [← vectorSpan_eq_span_vsub_set_right ℝ hx₀, ← direction_affineSpan, hs,
-      AffineSubspace.direction_top]
+    rw [← vectorSpan_eq_span_vsub_set_right ℝ hx₀]
+    exact AffineSubspace.vectorSpan_eq_top_of_affineSpan_eq_top ℝ E E hs
   obtain ⟨t, hts, htspan, hli⟩ := exists_linearIndependent ℝ ((· -ᵥ x₀) '' s)
   let b : Basis t ℝ E := Basis.mk hli (by rw [Subtype.range_coe, htspan, hspan])
   have hb (v : t) : b v = v := Basis.mk_apply _ _ _
