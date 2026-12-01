@@ -20,13 +20,31 @@ example : implicitTrapezoidalRK.IsDiagonallyImplicit := by
     have hdiag := hA (1 : Fin 2) 1 le_rfl
     norm_num [implicitTrapezoidalRK] at hdiag
   · intro i j hij
+    change i < j at hij
     fin_cases i <;> fin_cases j <;> simp_all [implicitTrapezoidalRK]
 
 example : ({ implicitTrapezoidalRK with a := !![0, 1; 0, 0] }).IsFullyImplicit := by
   intro hA
-  have habove := hA (0 : Fin 2) 1 (by decide)
+  have habove := hA (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by decide)
   change (1 : ℝ) = 0 at habove
   exact one_ne_zero habove
+
+private def chainedStages : ButcherTableau 3 where
+  a := !![0, 0, 0; 1, 0, 0; 0, 1, 0]
+  b := fun _ => 0
+  c := fun _ => 0
+
+-- After two substitutions, row 0 is preserved and the unfilled row 2 still contains y.
+example : chainedStages.explicitStageRow (fun _ (x : ℝ) => x) 0 2 1 2 = ![2, 4, 2] := by
+  funext i
+  fin_cases i <;>
+    norm_num [chainedStages, ButcherTableau.explicitStageRow, Fin.sum_univ_three, smul_eq_mul]
+
+-- The third substitution uses row 1, not the initial value or a zero-filled state.
+example : chainedStages.explicitStageRow (fun _ (x : ℝ) => x) 0 2 1 3 = ![2, 4, 6] := by
+  funext i
+  fin_cases i <;>
+    norm_num [chainedStages, ButcherTableau.explicitStageRow, Fin.sum_univ_three, smul_eq_mul]
 
 -- At h = 1 on x' = x from state zero, implicit Euler has different solutions and updates.
 example : ∃ g₀ g₁ : Fin 1 → ℝ,

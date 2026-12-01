@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.LinearAlgebra.Matrix.Block
 public import MathlibExt.Analysis.ODE.RungeKutta
 
 /-!
@@ -62,14 +63,11 @@ def IsExplicit : Prop := ∀ i j : Fin s, i ≤ j → T.a i j = 0
 /-- A tableau is implicit precisely when it is not explicit. -/
 def IsImplicit : Prop := ¬ T.IsExplicit
 
-/-- A lower-triangular tableau has zero entries strictly above the diagonal. -/
-def IsLowerTriangular : Prop := ∀ i j : Fin s, i < j → T.a i j = 0
-
 /-- A diagonally implicit tableau is lower triangular but not strictly lower triangular. -/
-def IsDiagonallyImplicit : Prop := T.IsImplicit ∧ T.IsLowerTriangular
+def IsDiagonallyImplicit : Prop := T.IsImplicit ∧ T.a.IsLowerTriangular
 
 /-- A fully implicit tableau is not lower triangular, which already rules out explicitness. -/
-def IsFullyImplicit : Prop := ¬ T.IsLowerTriangular
+def IsFullyImplicit : Prop := ¬ T.a.IsLowerTriangular
 
 /-- The nodes satisfy `c = A e`, where `e` is the vector of ones. -/
 def HasRowSumNodes : Prop := ∀ i, T.c i = ∑ j, T.a i j
@@ -173,7 +171,8 @@ theorem existsUnique_stageSolution (hA : T.IsExplicit) :
 end Stages
 
 /-- Retain the matrix and weights in the native explicit representation, which computes its own
-nodes from the matrix. The update is preserved when `HasRowSumNodes` holds. -/
+nodes from the matrix. When `HasRowSumNodes` holds, `step_eq_rkStep` identifies the native update
+with the update from a solution of the stage-state equations. -/
 def toExplicit (hA : T.IsExplicit) : RungeKutta.ExplicitRK s := ⟨T.a, T.b, hA⟩
 
 section ExplicitComparison
