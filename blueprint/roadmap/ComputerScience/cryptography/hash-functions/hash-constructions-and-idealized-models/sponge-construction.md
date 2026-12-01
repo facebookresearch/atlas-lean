@@ -9,4 +9,4 @@ A message is padded and cut into $r$-bit blocks before the sponge absorbs them. 
 ## Sources
 
 - G. Bertoni, J. Daemen, M. Peeters and G. Van Assche, "On the Indifferentiability of the Sponge Construction", Advances in Cryptology (EUROCRYPT 2008), LNCS 4965, 2008.
-- National Institute of Standards and Technology, "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions", FIPS PUB 202, 2015.
+- National Institute of Standards and Technology, "SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions", FIPS PUB 202, 2015, §4 (Fig. 7 and Algorithm 8, pp. 18–19).
