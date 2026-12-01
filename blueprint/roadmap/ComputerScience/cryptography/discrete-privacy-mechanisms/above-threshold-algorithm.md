@@ -8,4 +8,4 @@ The technique is applied to queries of sensitivity $\Delta$, with the noise laws
 
 ## Sources
 
-- Cynthia Dwork and Aaron Roth, "The Algorithmic Foundations of Differential Privacy", Foundations and Trends in Theoretical Computer Science, 2014.
+- Cynthia Dwork and Aaron Roth, "The Algorithmic Foundations of Differential Privacy", Foundations and Trends in Theoretical Computer Science, 2014, §3.6, Algorithm 1 (p. 57) and Algorithm 2 (pp. 60–61), in the page numbering of [the authors' copy](https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf).
