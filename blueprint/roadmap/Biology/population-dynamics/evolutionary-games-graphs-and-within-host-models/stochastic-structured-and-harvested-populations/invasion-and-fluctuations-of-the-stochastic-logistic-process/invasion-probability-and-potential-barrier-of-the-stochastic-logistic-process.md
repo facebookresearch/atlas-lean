@@ -28,7 +28,7 @@ $$
 \mathbb{P}_m\{T_a < T_b\} = \frac{\sum_{i=m}^{b-1} \prod_{j=1}^{i} \mu_j/\lambda_j}{\sum_{i=a}^{b-1} \prod_{j=1}^{i} \mu_j/\lambda_j},
 $$
 
-and $\prod_{j \le \iota n} \mu_j/\lambda_j = e^{n V(\iota) + o(n)}$. The sums are dominated by the endpoints of lowest potential (a Laplace-type argument), so the process can reach exactly the densities whose potential lies below the starting potential $V(0) = 0$. Near $\kappa$ the potential is locally symmetric, which is why an established population overshoots the carrying capacity by an amount of order $n$ (up to the barrier $\eta$) before going extinct.
+and $\prod_{j \le \iota n} \mu_j/\lambda_j = e^{n V(\iota) + o(n)}$. The sums are dominated by the endpoints of highest potential (a Laplace-type argument), so the process can reach exactly the densities whose potential lies below the starting potential $V(0) = 0$. Near $\kappa$ the potential is locally symmetric, which is why an established population overshoots the carrying capacity by an amount of order $n$ (up to the barrier $\eta$) before going extinct.
 
 ## Sources
 

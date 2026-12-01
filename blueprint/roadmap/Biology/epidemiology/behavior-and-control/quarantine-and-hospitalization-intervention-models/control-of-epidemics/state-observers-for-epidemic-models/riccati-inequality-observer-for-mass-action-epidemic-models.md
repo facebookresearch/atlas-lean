@@ -10,9 +10,9 @@ with state $x(t) \in \mathcal X \subset \mathbb R^{n_x}$ on a bounded domain, me
 
 $$ \dot z = M z + (ML + J) y + N G f(v), \qquad v = H\hat x + K(y - C\hat x), \qquad \hat x = z + L y . $$
 
-The estimation error $e = x - \hat x$ obeys $\dot e = M e + NG\,[f(Hx) - f(v)]$, and $\|f(Hx) - f(v)\| \le \ell \|(H - KC) e\|$.
+The estimation error $e = x - \hat x$ obeys $\dot e = M e + NG\,[f(Hx) - f(v)]$. Since $Hx - v = (H - KC)e$, the Lipschitz bound on $\mathcal X$ gives $\|f(Hx(t)) - f(v(t))\| \le \ell \|(H - KC) e(t)\|$ only when $v(t) \in H(\mathcal X)$, that is, $v(t) = H\xi$ for some $\xi \in \mathcal X$; the innovation term can move $v(t)$ outside $H(\mathcal X)$, so this bound does not follow from Lipschitz continuity on $\mathcal X$ alone.
 
-**Theorem (Lipschitz criterion).** If there are $P \succ 0$ and gains $J, L, K$ with
+**Theorem (Lipschitz criterion).** Assume $\|f(Hx(t)) - f(v(t))\| \le \ell \|(H - KC) e(t)\|$ for all $t \ge 0$ (the source's property (13), the hypothesis of its Theorem 1; it holds, for example, when $v(t) \in H(\mathcal X)$ for all $t \ge 0$). If there are $P \succ 0$ and gains $J, L, K$ with
 
 $$ M^{\top} P + P M + P N G G^{\top} N^{\top} P + \ell^2 (H - KC)^{\top}(H - KC) \prec 0, $$
 
@@ -22,7 +22,7 @@ $$ \begin{pmatrix} \operatorname{sym}(PA - RCA - SC) + Q & (P - RC) G \\ G^{\top
 
 are feasible, with $\operatorname{sym}(X) = X + X^{\top}$; the gains are then $J = P^{-1} S$ and $L = P^{-1} R$.
 
-**Theorem (generalized Lipschitz criterion).** If instead $\|f(Hx) - f(H\hat x)\|_V \le \|H(x - \hat x)\|_W$ on $\mathcal X$ for some $V, W \succ 0$ (where $\|a\|_V^2 = a^{\top} V a$), the same conclusion holds under
+**Theorem (generalized Lipschitz criterion).** If instead $\|f(Hx) - f(H\hat x)\|_V \le \|H(x - \hat x)\|_W$ on $\mathcal X$ for some $V, W \succ 0$ (where $\|a\|_V^2 = a^{\top} V a$), and correspondingly $\|f(Hx(t)) - f(v(t))\|_V \le \|(H - KC)e(t)\|_W$ for all $t \ge 0$ (again automatic when $v(t) \in H(\mathcal X)$; this is the form in which the source's proof uses Lemma 2 on the error dynamics), the same conclusion holds under
 
 $$ M^{\top} P + P M + P N G V^{-1} G^{\top} N^{\top} P + (H - KC)^{\top} W (H - KC) \prec 0, $$
 

@@ -22,7 +22,7 @@ Large Hill coefficients therefore require the fraction of bound sites to have no
 - (4.2) $\int_0^1|\ln r(u)|\,du < \infty$ (27);
 - (4.3) the limiting birth and death rates $b$, $d$ satisfy $b(x)/(1-x)\to\ell_{b,0}$ and $d(x)/x\to\ell_{d,0}$ as $x\to0^+$, and $b(x)/(1-x)\to\ell_{b,1}$ and $d(x)/x\to\ell_{d,1}$ as $x\to1^-$, with four positive constants $\ell_{b,0},\ell_{b,1},\ell_{d,0},\ell_{d,1}$;
 - (4.4) $r$ is left-continuous on $(0,1)$ and piecewise $C^2$: $r$, $r'$ and $r''$ have finitely many discontinuities in $(0,1)$;
-- (4.5) $M = \limsup_{N\to\infty} \max_{1\le j\le N}\bigl(\sum_{k=1}^{j}\ln\frac{d^{(N)}(k/N)}{b^{(N)}(k/N)} - \sum_{k=1}^{j}\ln r(k/N)\bigr)$ is finite (28).
+- (4.5) $M = \limsup_{N\to\infty} \max_{1\le j\le N}\bigl|\sum_{k=1}^{j}\ln\frac{d^{(N)}(k/N)}{b^{(N)}(k/N)} - \sum_{k=1}^{j}\ln r(k/N)\bigr|$ is finite (28).
 
 For continuous, bounded, strictly increasing $a$:
 
@@ -33,7 +33,11 @@ $$\liminf_{N\to\infty}\frac{\eta_H(v_c)}{N} > 0,$$
 
 and the system is ultrasensitive of order $N$; then $\bar\pi_N$ converges weakly to a mixture $\sum_i c_i\delta_{x_i}$ of point masses at the minimizers.
 
-**Sharp thresholds.** For increasing events $A$ of a site process whose law is monotone and invariant under a transitive group of site permutations, $\frac{d}{dp}\mu_p(A) \ge \frac{c\,\alpha_p}{p(1-p)}\min\{\mu_p(A),1-\mu_p(A)\}\ln N$, a Friedgut–Kalai-type bound that yields switch-like responses as $N$ grows.
+**Sharp thresholds.** Let $\mu$ be a positive probability measure on $\{0,1\}^N$ and, for $0<p<1$, let $\mu_p(n)=Z_p^{-1}\mu(n)\prod_ip^{n_i}(1-p)^{1-n_i}$ ($Z_p$ normalizing), which is the law $\pi$ above with $v=p/(1-p)$. There is an absolute constant $c>0$, independent of $N$, $\mu$, $A$ and $p$, such that the following holds for every increasing event $A\subseteq\{0,1\}^N$: if $\mu_p$ is monotonic for every $p$ (for every set $J$ of sites, the conditional law on $J$ given the configuration outside $J$ gives increasing events in $J$ a probability that is nondecreasing in that configuration) and some subgroup of the permutations of the $N$ sites acts transitively and leaves both $\mu$ and $A$ invariant, then
+
+$$\frac{d}{dp}\mu_p(A) \ge \frac{c\,\alpha_p}{p(1-p)}\min\{\mu_p(A),1-\mu_p(A)\}\ln N,\qquad \alpha_p=\mu_p(n_i=1)\big(1-\mu_p(n_i=1)\big),$$
+
+where $\alpha_p$ does not depend on $i$ by transitivity. This Friedgut–Kalai-type bound yields switch-like responses as $N$ grows.
 
 ## Expansion
 

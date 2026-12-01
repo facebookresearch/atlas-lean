@@ -20,7 +20,7 @@ $$\alpha^k_1 > (\gamma_{R_k} + \gamma_{D_k})\Big(\Gamma + \sum_j M_{kj}\Big), \q
 
 then the input is nonnegative and $B$ remains forward invariant.
 
-**Saturated and observer-based versions.** Because the linearizing gain blows up as $\sum_j M_{kj}I_j \to 0$, the law is replaced by a Lipschitz saturated feedback, equal to a smoothed version of the linearizing law where $S_k \ge \tilde S_k$ and $I_k \ge \tilde I_k$ and to $0$ elsewhere, bounded by $\theta_{\sup}$; with the gains above it keeps the disease-free set pointwise attractive and $S_k, R_k, D_k$ convergent. Using only measured infected counts, a high-gain observer with gains $(\beta^i_1/\epsilon, \beta^i_2/\epsilon^2, \beta^i_3/\epsilon^3)$, where $s^3 + \beta^i_1 s^2 + \beta^i_2 s + \beta^i_3$ is Hurwitz, recovers the same attractivity of the disease-free equilibrium set for all sufficiently small $\epsilon > 0$.
+**Saturated and observer-based versions.** Because the linearizing gain blows up as $\sum_j M_{kj}I_j \to 0$, the law is replaced by a Lipschitz saturated feedback, equal to a smoothed version of the linearizing law where $S_k \ge \tilde S_k$ and $I_k \ge \tilde I_k$ and to $0$ elsewhere, bounded by $\theta_{\sup}$; with the gains above it keeps the disease-free set pointwise attractive and $S_k, R_k, D_k$ convergent. Using only the measured death counts $y_k = D_k$ of each age class, a high-gain observer with gains $(\beta^i_1/\epsilon, \beta^i_2/\epsilon^2, \beta^i_3/\epsilon^3)$, where $s^3 + \beta^i_1 s^2 + \beta^i_2 s + \beta^i_3$ is Hurwitz, recovers the same attractivity of the disease-free equilibrium set for all sufficiently small $\epsilon > 0$.
 
 ## Expansion
 

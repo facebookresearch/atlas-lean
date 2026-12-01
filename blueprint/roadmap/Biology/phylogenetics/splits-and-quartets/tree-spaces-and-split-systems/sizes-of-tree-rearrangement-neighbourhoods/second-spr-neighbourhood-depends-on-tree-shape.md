@@ -6,7 +6,7 @@
 
 1. For every $T\in UB(n)$ with $n\ge3$, $|N^2_{SPR}(T)|\le 4(n-3)^2(2n-7)^2=O(n^4)$.
 2. If $T$ is a caterpillar, $|N^2_{SPR}(T)|=\tfrac12 n^4+O(n^3)$; if $T$ is balanced, $|N^2_{SPR}(T)|=\tfrac13 n^4+O(n^3)$.
-3. There are two families of trees with $n=3m$ leaves ($m\ge3$) and exactly three cherries, Type I and Type II, with
+3. There are two families of trees with $n=3m$ leaves ($m\ge3$) and exactly three cherries, Type I and Type II (Figs 5 and 6). Let $a,b,d$ be the parents of the three cherries and $c$ the unique internal vertex adjacent to no leaf. In a Type I tree, $a$ and $b$ are both adjacent to $c$, and $c$ is joined to $d$ by a path of $n-5$ edges whose $n-6$ interior vertices each carry one pendant leaf. In a Type II tree, $c$ is joined to each of $a$, $b$ and $d$ by a path of $m-1$ edges whose $m-2$ interior vertices each carry one pendant leaf. These trees satisfy
 
 $$|N^2_{SPR}(T_1)|=\tfrac12 n^4+O(n^3)\quad(T_1\text{ of Type I}),\qquad |N^2_{SPR}(T_2)|=\tfrac{23}{54}n^4+O(n^3)\quad(T_2\text{ of Type II}).$$
 

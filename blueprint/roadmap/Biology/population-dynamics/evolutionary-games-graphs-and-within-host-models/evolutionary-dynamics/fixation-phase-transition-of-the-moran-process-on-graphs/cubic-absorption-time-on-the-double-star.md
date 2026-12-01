@@ -10,7 +10,7 @@ $$
 
 ## Expansion
 
-Each star is a barrier: the expected one-step change of the potential $\sum_{v \in S} 1/d(v)$ across the bridge $x_1x_2$ is of order $1/n^2$. Once one star is mostly mutant, the second star is invaded only through the centre edge, and the walk across this bottleneck takes order $n^3$ steps. The bound shows that the general upper bound $n^{3+o(1)}$ on the expected absorption time on connected undirected graphs (same paper, Theorem 1) cannot be improved beyond the $o(1)$ in the exponent.
+The initial mutant lies on a leaf of one star with probability $k/(k+1) \ge 1/2$, and a mutant on a leaf (degree $1$) goes extinct with probability at most $1/r$. The process cannot fixate before a leaf of the other star becomes a mutant, and while the mutants occupy only the first star, each step starts a successful invasion of the second star with probability at most $r^2/(2(k+1)^3)$, of order $1/n^3$ rather than $1/n^2$: the centre $x_1$ must spawn a mutant onto $x_2$ (probability at most $r/(2(k+1)^2)$), and $x_2$ must then spawn before any leaf of the second star does (probability less than $r/(k+1)$). So fixation before time $C(k+1)^3$, $C = (r-1)/r^3$, has probability at most $(r-1)/(2r)$, and the expected absorption time from such a start is at least $C(k+1)^3(1 - 1/r - (r-1)/(2r)) = \frac{(r-1)^2}{2r^4}(k+1)^3$, which gives the bound since $|V(D_k)| = 2(k+1)$. The bound shows that the general upper bound $n^{3+o(1)}$ on the expected absorption time on connected undirected graphs (same paper, Theorem 1) cannot be improved beyond the $o(1)$ in the exponent.
 
 ## Sources
 

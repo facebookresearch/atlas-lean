@@ -6,13 +6,13 @@ $$
 \dot S_{ju} = -r u S_{ju} I^f, \qquad \dot I_{ju} = r u S_{ju} I^f - \alpha_j I_{ju}, \qquad I^f(t) = \sum_{j=1}^2 \int u'\, I_{ju'}(t)\, \mu_j(du'),
 $$
 
-with $S_{ju}(0) = 1 - I_0$, $I_{ju}(0) = I_0$; this system has a unique solution, continuous in $u$. Writing $F(\mu_1, \mu_2) = r \int_0^T I^f(t)\,dt$, an agent of type $j$ playing $u$ pays
+with transmission rate $r > 0$, initial infected probability $0 < I_0 < 1$, $S_{ju}(0) = 1 - I_0$ and $I_{ju}(0) = I_0$; this system has a unique solution, continuous in $u$. Writing $F(\mu_1, \mu_2) = r \int_0^T I^f(t)\,dt$, an agent of type $j$ playing $u$ pays
 
 $$
 J_j(u, \mu_1, \mu_2) = G_j\Big[I_0 + (1 - I_0)\big(1 - e^{-u F}\big)\Big] - s_{j1} u \bar u_1 - s_{j2} u \bar u_2,
 $$
 
-where $G_2 > G_1$ is the expected severity of infection, $\bar u_l$ the mean action of type $l$, and $s_{jl} \ge 0$ the social benefit of interaction.
+where $0 < G_1 < G_2$ are the expected severities of infection for the two types, $\bar u_l$ the mean action of type $l$, and $s_{jl} \ge 0$ the social benefit of interaction.
 
 **Theorem (unconstrained equilibria).** $J_j$ is concave in $u$, so best responses are $u_m$ or $u_M$. Let a fraction $\tilde u_j$ of type $j$ play $u_M$ and $1 - \tilde u_j$ play $u_m$, so $\bar u_j = u_m + (u_M - u_m)\tilde u_j$, and put $\Delta_j = G_j (1 - I_0)\big(e^{-u_m F} - e^{-u_M F}\big) - (u_M - u_m)(s_{j1}\bar u_1 + s_{j2}\bar u_2)$ with $F = F(\tilde u_1, \tilde u_2)$. Then $(\tilde u_1, \tilde u_2)$ is a Nash equilibrium iff for each $j$: $\Delta_j = 0$ if $0 < \tilde u_j < 1$; $\Delta_j \ge 0$ if $\tilde u_j = 0$; $\Delta_j \le 0$ if $\tilde u_j = 1$. If both types value interaction equally ($s_{11} = s_{21}$, $s_{12} = s_{22}$), every equilibrium has one of the forms $(0,0)$, $(\tilde u_1, 0)$, $(1, 0)$, $(1, \tilde u_2)$, $(1,1)$: the vulnerable never go out more than the non-vulnerable. If $u_m = 0$, $(0,0)$ is always an equilibrium.
 

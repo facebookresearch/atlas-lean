@@ -6,7 +6,9 @@ $$
 \liminf_{T\to\infty} \frac1T\, \mathbb{E}_x\Big[\sum_{n : \tau_n \le T} \big(\gamma(X_{\tau_n-}, q) - K\big)\Big] .
 $$
 
-**Theorem.** Under the paper's standing assumptions on the diffusion and the price function:
+**Standing assumptions** (Assumptions 2.1 and 2.7 of the source). (1) $X$ is positively recurrent with an integrable stationary distribution, and $0$ is an entrance boundary. (2) There is $y_1\ge y_0$ such that the drift $\mu$ is increasing on $(0,y_1]$ and strictly decreasing on $(y_1,\infty)$. (3) The scale density $s(x)=\exp\big(-\int_a^x 2\mu(y)/\sigma^2(y)\,dy\big)$ (for a fixed $a>0$) satisfies $s(x)\to\infty$ as $x\to\infty$ (the source's comment on this item calls $s$ the speed density, but it is defined as the scale density). (4) The revenue is $\gamma(y,z)=(y-y_0)\varphi(z)$ for a continuously differentiable, strictly decreasing $\varphi:\big[0,(\hat y_0-y_0)/\xi(\hat y_0)\big]\to\mathbb R_+$, where $\hat y_0$ is the unique maximizer of $y\mapsto(y-y_0)/\xi(y)$ on $(y_0,\infty)$ (Lemma 2.5), so that $(\hat y_0-y_0)/\xi(\hat y_0)$ is the largest harvesting rate a threshold strategy produces.
+
+**Theorem.** Under these assumptions:
 
 1. (Competition) A mean field equilibrium in threshold strategies exists, and it is unique; call its threshold $y^g$.
 2. (Cooperation) The mean field control problem, in which all owners use a common strategy and the market rate is that strategy's own harvesting rate, has value $\sup_y H(y)$ with

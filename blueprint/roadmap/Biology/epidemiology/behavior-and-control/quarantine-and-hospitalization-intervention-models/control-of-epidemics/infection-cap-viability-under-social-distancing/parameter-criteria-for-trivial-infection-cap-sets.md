@@ -6,7 +6,7 @@ For a compartmental epidemic with infection cap $I(t) \le I_{\max}$ on the norma
 
 - $\mathcal{M} = \mathcal{A} = G_\Pi$ if and only if $\beta_{\max} \le \gamma/(1 - I_{\max})$;
 - $\mathcal{M} \subsetneq \mathcal{A} = G_\Pi$ if and only if $\beta_{\max} > \gamma/(1 - I_{\max}) \ge \beta_{\min}$;
-- $\mathcal{M} \subsetneq \mathcal{A} \subsetneq G_\Pi$ if and only if $\beta_{\min} > \gamma/(1 - I_{\max})$.
+- $\mathcal{M} \subseteq \mathcal{A} \subsetneq G_\Pi$ if and only if $\beta_{\min} > \gamma/(1 - I_{\max})$, and then $\mathcal M \subsetneq \mathcal A$ exactly when $\beta_{\min} < \beta_{\max}$: the states with $I = I_{\max}$ and $\gamma/\beta_{\max} < S < \gamma/\beta_{\min}$ stay below the cap under $\beta \equiv \beta_{\min}$ but not under $\beta \equiv \beta_{\max}$, while for $\beta_{\min} = \beta_{\max}$ every admissible input is the same and $\mathcal M = \mathcal A$. (The source states $\mathcal M \subsetneq \mathcal A \subsetneq G_\Pi$ without excluding the one-point range.)
 
 If instead $\gamma(t) \in [\gamma_{\min}, \gamma_{\max}]$ is an uncertain parameter and distancing follows the affine feedback $\hat\beta(I) = \beta_{\max} + (\beta_{\min} - \beta_{\max}) I / I_{\max}$, then $\mathcal{M} = G_\Pi$ if and only if $\beta_{\min} \le \gamma_{\min}/(1 - I_{\max})$.
 
@@ -14,9 +14,9 @@ If instead $\gamma(t) \in [\gamma_{\min}, \gamma_{\max}]$ is an uncertain parame
 
 - $\mathcal{M} = \mathcal{A} = G_\Pi$ if and only if $\eta (1 - I_{\max}) \le \gamma_{\min} I_{\max}$;
 - $\mathcal{M} \subsetneq \mathcal{A} = G_\Pi$ if and only if $\gamma_{\min} I_{\max} < \eta(1 - I_{\max}) \le \gamma_{\max} I_{\max}$;
-- $\mathcal{M} \subsetneq \mathcal{A} \subsetneq G_\Pi$ if and only if $\eta(1 - I_{\max}) > \gamma_{\max} I_{\max}$.
+- $\mathcal{M} \subseteq \mathcal{A} \subsetneq G_\Pi$ if and only if $\eta(1 - I_{\max}) > \gamma_{\max} I_{\max}$, and then $\mathcal M \subsetneq \mathcal A$ whenever $\gamma_{\min} < \gamma_{\max}$: at $S = 0$, $I = I_{\max}$ and $\gamma_{\min}I_{\max} < \eta E < \gamma_{\max}I_{\max}$, the input $\gamma \equiv \gamma_{\max}$ keeps $I$ decreasing for all time while $\gamma \equiv \gamma_{\min}$ breaches the cap at once. For one-point ranges ($\beta_{\min} = \beta_{\max}$, $\gamma_{\min} = \gamma_{\max}$) $\mathcal M = \mathcal A$; the source states $\mathcal M \subsetneq \mathcal A \subsetneq G_\Pi$ with the same gap.
 
-With uncertain $\eta \in [\eta_{\min}, \eta_{\max}]$ under the paper's feedback laws for $\beta$ and $\gamma$, $\mathcal{M} = G_\Pi$ if and only if $\eta_{\max}(1 - I_{\max}) \le \gamma_{\max} I_{\max}$.
+With uncertain $\eta \in [\eta_{\min}, \eta_{\max}]$ under the affine feedback laws ((48)–(49) of the source) $\hat\beta(I) = \beta_{\max} + (\beta_{\min} - \beta_{\max})I/I_{\max}$ and $\hat\gamma(I) = \gamma_{\min} + (\gamma_{\max} - \gamma_{\min})I/I_{\max}$, $\mathcal{M} = G_\Pi$ if and only if $\eta_{\max}(1 - I_{\max}) \le \gamma_{\max} I_{\max}$.
 
 In words: if even the nominal (or least favorable) dynamics cannot push the infected fraction up at the cap, no intervention is ever needed; if only the strongest intervention can, the cap is attainable from everywhere but not robustly; otherwise some initial states are doomed to breach the cap.
 

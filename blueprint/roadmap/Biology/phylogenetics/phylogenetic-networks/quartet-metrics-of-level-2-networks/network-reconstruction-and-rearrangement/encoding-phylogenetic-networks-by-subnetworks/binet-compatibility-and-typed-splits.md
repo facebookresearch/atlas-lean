@@ -7,7 +7,7 @@
 1. (Decomposition) If $D(\mathfrak B)$ has a typed split $A|B$ such that $\mathfrak B|_A$ and $\mathfrak B|_B$ are displayed by binary level-1 networks, then $\mathfrak B$ is displayed by a binary level-1 network. Conversely, if $\mathfrak B$ is displayed by a binary level-1 network, then $D(\mathfrak B)$ has a typed split, and for every typed split both restrictions are displayed by binary level-1 networks.
 2. (Reduction to level 1) $\mathfrak B$ is displayed by some binary network if and only if it is displayed by a binary level-1 network.
 3. (Reticulation number) If $N_1, N_2$ are binary level-1 networks on $X$ with $\mathfrak B(N_1) = \mathfrak B(N_2)$, then they have the same number of reticulations.
-4. (Complexity) Deciding whether some network displays a given thin set of binets is GI-hard; finding a binary level-1 network displaying the maximum number of binets from a given set (MBC) is NP-complete even for dense sets, while some binary level-1 network always displays at least $|\mathfrak B|/3$ of them.
+4. (Complexity) Deciding whether some network displays a given thin set of binets is GI-hard; finding a binary level-1 network displaying the maximum number of binets from a given set is NP-hard: its decision version MBC (given a set $\mathfrak B$ of binary level-1 binets and an integer $k$, is some subset of at least $k$ binets of $\mathfrak B$ displayed by a network?) is NP-complete even for *dense* sets, which contain exactly one binet on each pair of distinct elements of $X$. On the other hand, some binary level-1 network always displays at least $|\mathfrak B|/3$ of the binets.
 
 ## Expansion
 

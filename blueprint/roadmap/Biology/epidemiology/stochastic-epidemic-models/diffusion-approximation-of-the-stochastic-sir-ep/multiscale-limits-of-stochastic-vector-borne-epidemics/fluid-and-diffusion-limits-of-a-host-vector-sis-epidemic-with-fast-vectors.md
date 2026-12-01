@@ -11,7 +11,7 @@ The basic reproduction number is $\mathcal R_0=\sqrt{\dfrac{\beta_h}{\gamma_v}\c
 
 $$\dot i_h=\beta_hi_v(1-i_h)-\gamma_hi_h,\qquad \dot i_v=\beta_vi_h(C_0-i_v)-\gamma_vi_v .$$
 
-**Theorem (fluid limit, Case II).** The vector component equilibrates instantaneously: the occupation measure of $(\bar S^n_v,\bar I^n_v)$ concentrates on $\big(\frac{C_0\gamma_v}{\beta_vi_h+\gamma_v},\frac{C_0\beta_vi_h}{\beta_vi_h+\gamma_v}\big)$, and $\bar I^n_h\to i_h$ with
+**Theorem (fluid limit, Case II).** If the initial fractions $(\bar I^n_h(0),\bar I^n_v(0))$ converge in $L^1$ to $(i_h(0),i_v(0))$, the vector component equilibrates instantaneously: the occupation measure of $(\bar S^n_v,\bar I^n_v)$ concentrates on $\big(\frac{C_0\gamma_v}{\beta_vi_h+\gamma_v},\frac{C_0\beta_vi_h}{\beta_vi_h+\gamma_v}\big)$, and $\bar I^n_h\to i_h$ with
 
 $$\dot i_h=\frac{C_0\beta_h\beta_v\,i_h(1-i_h)}{\beta_vi_h+\gamma_v}-\gamma_hi_h .$$
 
@@ -21,7 +21,7 @@ $$i_h^\ast=\frac{C_0\beta_h\beta_v-\gamma_h\gamma_v}{C_0\beta_h\beta_v+\beta_v\g
 
 (with $i_v^\ast=\frac{C_0\beta_h\beta_v-\gamma_h\gamma_v}{\beta_h(\beta_v+\gamma_v)}$ in Case I). The disease-free equilibrium is globally asymptotically stable for $\mathcal R_0\le1$ (exponentially for $\mathcal R_0<1$) and unstable for $\mathcal R_0>1$, in which case the endemic equilibrium is globally asymptotically stable from any initial condition with positive infection.
 
-**Theorem (diffusion limits).** Under $\sqrt n$-convergence of the rates, the centred and $\sqrt n$-scaled fluctuations converge to the unique solution of a linear SDE driven by Brownian motions: three-dimensional in Case I and one-dimensional in Case II, the latter with drift linearized along the reduced ODE and diffusion coefficient $\sqrt{\beta_hi_v^\ast(t)(1-i_h(t))+\gamma_hi_h(t)}$, $i_v^\ast(t)=\frac{C_0\beta_vi_h(t)}{\beta_vi_h(t)+\gamma_v}$. In Case I the variances of the limiting fluctuations diverge as $t\to\infty$.
+**Theorem (diffusion limits).** Assume $\sqrt n$-convergence of the rates and convergence in distribution of the centred and $\sqrt n$-scaled initial values: of $(\hat I^n_h(0),\hat S^n_v(0),\hat I^n_v(0))$ in Case I, to a limit with $\hat S_v(0)+\hat I_v(0)=0$, and of $\hat I^n_h(0)$ in Case II. Then the centred and $\sqrt n$-scaled fluctuations converge to the unique solution of a linear SDE driven by Brownian motions: three-dimensional in Case I and one-dimensional in Case II, the latter with drift linearized along the reduced ODE and diffusion coefficient $\sqrt{\beta_hi_v^\ast(t)(1-i_h(t))+\gamma_hi_h(t)}$, $i_v^\ast(t)=\frac{C_0\beta_vi_h(t)}{\beta_vi_h(t)+\gamma_v}$. In Case I with $\mathcal R_0>1$ and the fluid limit started (hence staying) at its endemic equilibrium $E^e$, the variances of the limiting fluctuations diverge as $t\to\infty$ (Lemma 4.2): the scaled vector population size $\hat S_v+\hat I_v$ is then a sum of Brownian integrals with constant coefficients, whose variance grows linearly.
 
 ## Expansion
 

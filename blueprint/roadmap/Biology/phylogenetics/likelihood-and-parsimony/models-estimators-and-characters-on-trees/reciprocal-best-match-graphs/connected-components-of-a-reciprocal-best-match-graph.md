@@ -8,7 +8,7 @@ Moreover, if $(G^*,\sigma^*)$ is a connected component with vertex set $L^*$ of 
 
 ## Expansion
 
-Restricting the tree to a component preserves all last-common-ancestor comparisons among its leaves, and no reciprocal best match crosses components, which gives the restriction statement. For the converse, the trees explaining the components are attached below a common root; the component containing all colours guarantees that every leaf keeps a best match of each colour inside its own component, so no spurious edge between components appears. The theorem reduces the characterization of RBMGs to connected ones, which the paper then treats colour class by colour class.
+Restricting the tree to a component preserves all last-common-ancestor comparisons among its leaves, and no reciprocal best match crosses components, which gives the restriction statement. For the converse, the trees explaining the colour-complete components are attached to a common root $\rho'$, and the trees explaining the other components are hung, one per vertex, along a path $v_1v_2\cdots v_l\rho'$ above it, with the root of each such tree identified with its path vertex (the source's tree $T^*_G$). Then the subtree below every path vertex contains a colour-complete component and is therefore colour-complete, and no edge of the graph explained by a tree leaves a colour-complete subtree (Lemma 13); this is the key step in showing that $T^*_G$ explains $(G,\sigma)$. The theorem reduces the characterization of RBMGs to connected ones, which the paper then treats colour class by colour class.
 
 ## Sources
 

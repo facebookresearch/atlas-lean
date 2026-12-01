@@ -6,23 +6,17 @@ $$R^{(n)}_{0,i} = \frac{\beta_i}{\delta + \alpha_i + \gamma_i} = R_0^\star \Bigl
 
 so the deterministic limit has a set $\Omega$ of coexistence equilibria (a curve for two strains) rather than a single stable equilibrium.
 
-**Theorem (diffusion on the coexistence set).** Speed time up by $n$. The rescaled process converges weakly to a diffusion that lives on $\Omega$ and is determined by the infected densities alone: for $i = 1, \dots, m$,
-
-$$d\hat I_i = s_i(\hat{\mathbf{I}})\, \hat I_i\, dt + \frac{1}{\sqrt{R_0^\star}} \sum_{k=1}^m \Bigl( \mathbf{1}_{\{i=k\}} - \frac{(\beta_k - \alpha_k) \beta_i \hat I_i}{\sum_{j=1}^m (\beta_j - \alpha_j) \beta_j \hat I_j} \Bigr) \sqrt{2 \beta_k \hat I_k}\, dB_k ,$$
-
-where the drift $s_i$ is built from the selection coefficients $r_i$ and the projection onto $\Omega$. For two strains, the frequency $P$ of strain 2 is a one-dimensional diffusion with drift $b(p)$ and variance $a(p)$, and its fixation probability from $P(0) = p$ is
-
-$$h(p) = \frac{\int_0^p \exp\bigl(-2 \int^q \frac{b(u)}{a(u)}\, du\bigr)\, dq}{\int_0^1 \exp\bigl(-2 \int^q \frac{b(u)}{a(u)}\, du\bigr)\, dq}.$$
+**Theorem (diffusion on the coexistence set).** Speed time up by $n$. The rescaled process converges weakly to a diffusion that lives on $\Omega$ and is determined by the infected densities alone; the source's supplement gives its drift, built from the selection coefficients $r_i$, and its noise, projected along $\Omega$, explicitly. For two strains, the frequency $P$ of strain 2 is a one-dimensional diffusion on $[0,1]$ with explicit drift and variance coefficients, and its fixation probability $h(p)$ from $P(0) = p$ solves $\mathcal L h = 0$, $h(0) = 0$, $h(1) = 1$ for the generator $\mathcal L$ of $P$.
 
 **Small-difference approximation.** Write $\beta_2 = \beta_1 (1 + \sigma)$ and $\alpha_2 = \alpha_1(1+\theta)$ with $\sigma, \theta$ small, and let $I_e(0)$ be the resident equilibrium infected density. To first order in $\sigma, \theta$,
 
 $$h(p) = p + \frac{1}{2}\Bigl( \frac{\beta_1 - \beta_2}{\beta_2} + \Bigl(1 - \frac{R^{(n)}_{0,1}}{R^{(n)}_{0,2}}\Bigr) n I_e(0) \Bigr) p (1-p),$$
 
-and for a single mutant host ($p = 1/(n I_e(0))$) the fixation probability is approximately
+and substituting $p = 1/(n I_e(0))$, a single mutant host, gives the approximation
 
 $$\frac{1}{n I_e(0)} + \frac{1}{2}\Bigl( \frac{1}{n I_e(0)} \frac{\beta_1 - \beta_2}{\beta_2} + 1 - \frac{R^{(n)}_{0,1}}{R^{(n)}_{0,2}} \Bigr).$$
 
-Hence with equal $R_0$ a strain with **lower** transmission (and correspondingly lower virulence) has a fixation advantage of order $1/(n I_e(0))$: in small pathogen populations, slow and steady strains are favoured, and strains with lower $R_0$ can fix, while in large populations the $R_0$ difference dominates.
+This substitution is heuristic: the proofs take $p$ fixed as $n \to \infty$, so that the number of mutant hosts is proportional to $n$, and do not justify $p = 1/(n I_e(0))$; the source supports the resulting formula by simulations. Hence, at this heuristic level, with equal $R_0$ a strain with **lower** transmission (and correspondingly lower virulence) has a fixation advantage of order $1/(n I_e(0))$: in small pathogen populations, slow and steady strains are favoured, and strains with lower $R_0$ can fix, while in large populations the $R_0$ difference dominates.
 
 ## Proof depends on
 

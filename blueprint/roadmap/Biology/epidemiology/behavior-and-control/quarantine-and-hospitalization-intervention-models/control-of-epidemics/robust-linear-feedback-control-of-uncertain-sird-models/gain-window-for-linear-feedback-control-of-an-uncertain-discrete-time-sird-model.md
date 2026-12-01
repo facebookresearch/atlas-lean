@@ -14,7 +14,7 @@ where the growth rate of undetected or asymptomatic infections $\delta(k)\in[0,\
 
 $$\frac{\delta_{\max}}{v_{\min}}<K<\frac{1-d_{\max}}{v_{\max}},$$
 
-then $I(k)/I_0\to0$ almost surely and $I(k)<I_0$ for all $k$ almost surely; at the boundary gain $K=\delta_{\max}/v_{\min}$ one still has $I(k)\le I_0$.
+then $I(k)/I_0\to0$ almost surely and $I(k)<I_0$ for all $k\ge1$ almost surely (the source prints "for all $k$", but $I(0)=I_0$); at the boundary gain $K=\delta_{\max}/v_{\min}$ one still has $I(k)\le I_0$.
 
 2. (Control in mean.) If $\bar\delta<(1-d_{\max})\bar v/v_{\max}$ and
 
@@ -30,7 +30,7 @@ Under linear feedback the infected count is a product of i.i.d. multipliers,
 
 $$I(k)=I_0\prod_{j=0}^{k-1}\big(1+\delta(j)-v(j)K-d_I(j)\big).$$
 
-If $K>\delta_{\max}/v_{\min}$, every multiplier is at most $1+\delta_{\max}-v_{\min}K<1$; if $K<(1-d_{\max})/v_{\max}$, every multiplier is positive. Almost-sure decay to zero then follows (indeed geometric decay), and the remaining compartments are recovered by telescoping sums of $I$, which are bounded because $\sum_k I(k)<\infty$. In mean, independence gives $\mathbb{E}[I(k)]=I_0(1+\bar\delta-\bar vK-\bar d_I)^k$, which decays exactly when $K>(\bar\delta-\bar d_I)/\bar v$. The quantity $\delta(k)(S+I)/S$ divided by $v(k)K+d_I(k)$ plays the role of a time-varying reproduction ratio, and the gain conditions keep it below one.
+If $K>\delta_{\max}/v_{\min}$, every multiplier is at most $1+\delta_{\max}-v_{\min}K<1$; if $K<(1-d_{\max})/v_{\max}$, every multiplier is positive. Almost-sure decay to zero then follows (indeed geometric decay), and the remaining compartments are recovered by telescoping sums of $I$, which are bounded because $\sum_k I(k)<\infty$. In mean, independence gives $\mathbb{E}[I(k)]=I_0(1+\bar\delta-\bar vK-\bar d_I)^k$, which decays exactly when $K>(\bar\delta-\bar d_I)/\bar v$. The quantity $\delta(k)(S+I)/S$ divided by $v(k)K+d_I(k)$ plays the role of a time-varying reproduction ratio. The gain conditions control the multipliers $1+\delta-vK-d_I$ directly; they do not keep this ratio below one, because of the factor $(S+I)/S>1$ (for example with $d_I\equiv0$ and $K$ just above $\delta_{\max}/v_{\min}$).
 
 ## Sources
 

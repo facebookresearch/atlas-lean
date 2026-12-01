@@ -1,6 +1,6 @@
 # Assortativity decides whether to vaccinate small or large groups first
 
-**Setting.** A metapopulation has groups $i\in\Omega=\{1,\dots,N\}$ (or $\mathbb{N}^*$) of relative sizes $\mu_1\ge\mu_2\ge\dots>0$, $\sum_i\mu_i=1$, and next generation kernel
+**Setting.** A metapopulation has groups $i\in\Omega=\{1,\dots,N\}$ with $N\ge2$ (or $\Omega=\mathbb{N}^*$) of relative sizes $\mu_1\ge\mu_2\ge\dots>0$, $\sum_i\mu_i=1$, and next generation kernel
 
 $$\mathrm{k}(i,j)=\begin{cases}a,& i=j,\\ b,& i\ne j,\end{cases}\qquad b>0,\ a\ge0,$$
 

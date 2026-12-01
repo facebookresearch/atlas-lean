@@ -16,11 +16,11 @@ is the net cost of vaccinating (side-effect costs fall as more influencers vacci
 
 1. If $\rho\le1$, there is a self-eradicating ESSS with $q^*=0$ and limit $(0,0)$. Assume now $\rho>1$.
 2. If $h_i>0$, there is a non-vaccinating ESSS with $q^*=0$ and endemic limit $(\theta^*_{\mathrm{nv}},0)$.
-3. If $h_v<0$ and $\nu_e>b\rho-\nu_b/\theta^*_{\mathrm{nv}}$, there is an eradicating ESSS with $q^*=1$ and limit $(0,\psi^*_e)$.
+3. If $h_v<0$, $\nu_e>b\rho-\nu_b/\theta^*_{\mathrm{nv}}$ and $\nu_e\ge0$, there is an eradicating ESSS with $q^*=1$ and limit $(0,\psi^*_e)$.
 4. If $h^o_v<0$ and $0\le\nu_e<b\rho-\nu_b/\theta^*_{\mathrm{nv}}$, there is a co-occurring ESSS with $q^*=1$ and limit $(\theta^*_o,\psi^*_o)$ (partial control).
 5. Otherwise no ESSS exists.
 
-The eradicating and co-occurring ESSS never coexist, but a non-vaccinating ESSS can coexist with either. Complete eradication (no endemic ESSS and an eradicating one) given $k$ vaccinated influencers holds exactly when $h_i\le0$, $h_v<0$ and $\nu_e>b\rho-\nu_b/\theta^*_{\mathrm{nv}}$. Both $h_i$ and $h_v$ decrease in $k$, so there is a smallest number of vaccinated influencers that guarantees eradication, which the leader targets through incentives.
+The eradicating and co-occurring ESSS never coexist, but a non-vaccinating ESSS can coexist with either. Complete eradication (no endemic ESSS and an eradicating one) given $k$ vaccinated influencers holds exactly when $h_i\le0$, $h_v<0$ and $\nu_e>b\rho-\nu_b/\theta^*_{\mathrm{nv}}$. Assume now that $c_f$ is increasing with $c_{v_1}<c_f(M)$ (the source's assumption A.1: the largest cost of missing the vaccine exceeds its fixed cost) and that $\nu_e>b\rho-\nu_b/\theta^*_{\mathrm{nv}}$ and $\nu_e\ge0$ (the source's admissible supply strategies). Then $h_i$ and $h_v$, viewed as functions of $k$, decrease and $h_i(M)<h_v(M)<0$, so $\bar k=\min\{k:\ h_v(k)<0,\ h_i(k)\le0\}\le M$ exists and complete eradication holds exactly when $k\ge\bar k$ (Theorem 1); this smallest number of vaccinated influencers is what the leader targets through incentives.
 
 ## Expansion
 

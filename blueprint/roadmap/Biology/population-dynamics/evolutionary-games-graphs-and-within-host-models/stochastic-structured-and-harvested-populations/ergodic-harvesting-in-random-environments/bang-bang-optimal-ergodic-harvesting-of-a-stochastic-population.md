@@ -6,7 +6,7 @@ $$
 dX(t) = X(t)\big(\mu(X(t)) - h(t)\big)\,dt + \sigma X(t)\,dB(t), \qquad X(0) = x > 0,
 $$
 
-where $B$ is a Brownian motion, $\sigma > 0$, the per-capita growth rate $\mu$ is locally Lipschitz and decreasing with $\mu(x) \to -\infty$ as $x \to \infty$, and $x\mu(x)$ has a unique maximum. The harvesting rate $h(t) \in [0, M]$ is any process adapted to the Brownian filtration. With a yield function $\Phi$ (continuous, $\Phi(0) = 0$), the goal is to maximize the asymptotic yield
+where $B$ is a Brownian motion, $\sigma > 0$, the per-capita growth rate $\mu$ is locally Lipschitz and decreasing with $\mu(x) \to -\infty$ as $x \to \infty$, and $x\mu(x)$ has a unique maximum. The harvesting rate $h(t) \in [0, M]$ is any process adapted to the Brownian filtration. With a yield function $\Phi:[0,\infty)\to[0,\infty)$ (Assumption 2.2: $\Phi$ is continuous, $\Phi(0) = 0$, and $\Phi$ has subpolynomial growth, i.e. $\Phi(x)/x^n\to0$ as $x\to\infty$ for some $n\in\mathbb N$), the goal is to maximize the asymptotic yield
 
 $$
 \liminf_{T\to\infty} \frac1T \int_0^T \Phi\big(X(t)h(t)\big)\,dt .

@@ -17,7 +17,7 @@ $$\mathbb{E}\bigl[\Phi^{(n)}\bigr] = \binom{n}{2}\frac{2\,(n-H_{n,1})}{n-1}\sim 
 
 and removing the root edge subtracts $\binom{n}{2}$ from the mean, since $\Phi^{(n)}=\Phi^{(n)}_{\mathrm{NRE}}+\binom{n}{2}T_1$ with $T_1\sim\mathrm{Exp}(1)$.
 
-Without branch lengths the limit of the centered discrete index is the fixed point of a Quicksort-type contraction: splitting the tips at the root by a uniform proportion $\tau$, the limit law $Y$ satisfies $Y\overset{d}{=}\tau^2Y+(1-\tau)^2Y'+\tfrac12-3\tau(1-\tau)$ with $Y,Y',\tau$ independent. Quantiles of these limits give a test of whether an observed tree is consistent with the pure-birth model.
+Without branch lengths, let $\tilde\Phi^{(n)}_{\mathrm{NRE}} = \tilde\Phi^{(n)} - \binom{n}{2}$ be the discrete index without the root edge. The limit $Y$ of $n^{-2}\big(\tilde\Phi^{(n)}_{\mathrm{NRE}} - \mathbb{E}\tilde\Phi^{(n)}_{\mathrm{NRE}}\big)$ is the fixed point, among laws with mean $0$ and finite variance, of a Quicksort-type contraction: splitting the tips at the root by a uniform proportion $\tau$, $Y$ satisfies $Y\overset{d}{=}\tau^2Y+(1-\tau)^2Y'+\tfrac12-3\tau(1-\tau)$ with $Y,Y',\tau$ independent. Quantiles of these limits give a test of whether an observed tree is consistent with the pure-birth model.
 
 ## Expansion
 

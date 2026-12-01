@@ -4,13 +4,15 @@
 
 $$x(t)=N^{-1}X(0)+\sum_{\alpha\in\mathscr R}z_\alpha(t)\,\xi_\alpha ,$$
 
-where reaction $\alpha$ fires with intensity $N\lambda_\alpha\big(x(t),u(t)\big)$, $\lambda_\alpha$ continuous, bounded, and zero whenever firing would make a concentration negative. The continuous variables $u\in\mathbb R^m$ (for instance cytosolic calcium) follow an ODE $\dot u=A(u,x)$ driven by $x$, with $A$ continuous, so $(z,x,u)$ is a piecewise-deterministic Markov process (PDMP). Assume, as the source does for Theorem 1.1:
+where reaction $\alpha$ fires with intensity $N\lambda_\alpha\big(x(t),u(t)\big)$, $\lambda_\alpha$ continuous, bounded, and zero whenever firing would make a concentration negative. The continuous variables $u\in\mathbb R^m$ (for instance cytosolic calcium) follow an ODE $\dot u=A(u,x)$ driven by $x$, with $A$ continuous, so $(z,x,u)$ is a piecewise-deterministic Markov process (PDMP). Assume (these hypotheses are at least as strong as those of the source's Theorem 1.1):
 
-- non-random initial conditions $u(0)=\hat u^N_0$ and $x(0)=\hat x^N_0$ with $z(0)=0$, and limits $\hat u^N_0\to\hat u_0$ and $\hat x^N_0\to\hat x_0$ as $N\to\infty$ ((10)–(12));
-- growth bounds: for a constant $K>0$, all $u$, $x$ and all $\alpha\in\mathscr R$, $\lVert A(u,x)\rVert\le K(1+\lVert u\rVert+\lVert x\rVert)$ and $\lambda_\alpha(x,u)\le K$ ((13)–(14));
+- non-random initial conditions $u(0)=\hat u_0$, the same for every $N$, and $x(0)=\hat x^N_0$ with $z(0)=0$ and $\hat x^N_0\to\hat x_0$ as $N\to\infty$ (the preprint's (10)–(12) allow $u(0)=\hat u^N_0\to\hat u_0$, but its path space fixes $u(0)=\hat u$);
+- growth bounds: for a constant $K>0$, all $u$, $x$ and all $\alpha\in\mathscr R$, $\lVert A(u,x)\rVert\le K(1+\lVert u\rVert)$ and $\lambda_\alpha(x,u)\le K$ (the preprint's (13) allows the weaker bound $K(1+\lVert u\rVert+\lVert x\rVert)$);
 - uniform Lipschitz bounds: for a constant $C$, $\lVert A(u,x)-A(\tilde u,\tilde x)\rVert\le C(\lVert u-\tilde u\rVert+\lVert x-\tilde x\rVert)$ and $\sup_{\alpha}\lvert\lambda_\alpha(x,u)-\lambda_\alpha(\tilde x,\tilde u)\rvert\le C(\lVert u-\tilde u\rVert+\lVert x-\tilde x\rVert)$ ((15)–(16)).
 
-**Theorem (large deviation principle).** Let $\mathcal O$ be open and $\mathcal A$ closed in the path space of $(z,x,u)$, and suppose the reaction rates stay bounded away from zero on $\mathcal A\cup\mathcal O$ over every finite time window. Then
+**Path space.** Let $\Upsilon$ be the set of triples $(z,x,u)$ in which each $z_\alpha$ is càdlàg, non-decreasing and finite with $z_\alpha(0)=0$, $x$ is càdlàg with values in $\mathbb R^d_+$ and $x(t)=x(0)+\sum_\alpha z_\alpha(t)\xi_\alpha$, and $u\in C^1([0,\infty),\mathbb R^m)$ solves $\dot u=A(u,x)$ with $u(0)=\hat u_0$. Give each càdlàg factor the Skorokhod $J_1$ topology on $[0,\infty)$ (Billingsley's metric $d^\circ_\infty$) and $\Upsilon$ the induced product topology; by the source's Lemma 1.2, $\Upsilon$ is closed, separable and metrizable, and Skorokhod closeness of $z$ on $[0,t]$ forces uniform closeness of $x$ and $u$ on $[0,t]$. (The source's display of $\Upsilon$ prints the constraint as $\sum_\alpha z_\alpha(t)\zeta_\alpha=x(t)$, dropping $x(0)$ and writing $\zeta_\alpha$ for $\xi_\alpha$; its restatement in Section 2 has $x(t)=x(0)+\sum_\alpha z_\alpha(t)\xi_\alpha$.)
+
+**Theorem (large deviation principle).** Let $\mathcal O$ be open and $\mathcal A$ closed in $\Upsilon$, and suppose the reaction rates stay bounded away from zero on $\mathcal A\cup\mathcal O$ over every finite time window. Then
 
 $$\limsup_{N\to\infty}N^{-1}\log\mathbb P\big((z,x,u)\in\mathcal A\big)\le-\inf_{\mathcal A}\mathcal J,\qquad \liminf_{N\to\infty}N^{-1}\log\mathbb P\big((z,x,u)\in\mathcal O\big)\ge-\inf_{\mathcal O}\mathcal J,$$
 
@@ -18,7 +20,7 @@ with the lower semicontinuous rate function with compact level sets
 
 $$\mathcal J(z,x,u)=\sum_{\alpha\in\mathscr R}\int_0^\infty \ell\!\Big(\frac{\dot z_\alpha(r)}{\lambda_\alpha(x(r),u(r))}\Big)\lambda_\alpha(x(r),u(r))\,dr,\qquad \ell(a)=a\log a-a+1,$$
 
-for absolutely continuous $z$ (and $\mathcal J=\infty$ otherwise, or if some $z_\alpha$ increases on a set of positive measure where $\lambda_\alpha=0$).
+for absolutely continuous $z$ with $x(0)=\hat x_0$; $\mathcal J=\infty$ if $x(0)\ne\hat x_0$, if some $z_\alpha$ is not absolutely continuous, or if some $z_\alpha$ increases on a set of positive measure where $\lambda_\alpha=0$. The condition on $x(0)$, left implicit in the source's display of $\mathcal J$, is forced by the lower bound: $x(0)=\hat x^N_0\to\hat x_0$ deterministically and $x(0)$ depends continuously on the path, so a path with $x(0)\ne\hat x_0$ has an open neighbourhood of probability $0$ for all large $N$.
 
 **Two-state channels.** For $N$ channels switching open$\to$closed at rate $\lambda_1(x,u)$ and closed$\to$open at rate $\lambda_2(x,u)$ (reaction 1 is $1\to0$, reaction 2 is $0\to1$), with $x$ the open fraction, the reduced Lagrangian in terms of $(\dot x,x,u)$ is
 

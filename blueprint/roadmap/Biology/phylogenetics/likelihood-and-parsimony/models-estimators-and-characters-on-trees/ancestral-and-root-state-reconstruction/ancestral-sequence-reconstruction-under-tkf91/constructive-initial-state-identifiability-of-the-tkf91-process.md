@@ -18,7 +18,7 @@ so $M \mapsto \mathbb{E}_M[|\mathcal{I}_h|]$ is injective, with inverse $z \maps
 
 $$ p^{\sigma}_{\vec{x}}(t) = \pi_\sigma \phi(t)\bigl[1 - \eta(t)^M\bigr] + \psi(t)\sum_{i=1}^{M} \mathbf{1}_{\{x_i = \sigma\}}\, \eta(t)^{i-1} + \pi_\sigma \gamma\, \eta(t), $$
 
-with explicit functions $\phi$ and $\psi(t) = (1-\gamma\eta(t))e^{-(\mu+\nu)t} > 0$. For distinct times $0 \le t_1 < \dots < t_M$, the map $\vec{x} \mapsto \bigl(p^\sigma_{\vec{x}}(h + t_j)\bigr)_{\sigma, j}$ is injective. Indeed, subtracting the known $\pi_\sigma$ terms leaves the matrix equation $H = \Psi V Y^{\vec{x}}$. Here $\Psi = \mathrm{diag}(\psi(h+t_j))$, $V$ is the Vandermonde matrix with entries $\eta(h+t_j)^{i-1}$, and $Y^{\vec{x}}_{i\sigma} = \mathbf{1}_{\{x_i = \sigma\}}$. So $Y^{\vec{x}} = V^{-1}\Psi^{-1}H$.
+with $\phi(t) = (1-\gamma\eta(t))\big[e^{-\mu t}(1-e^{-\nu t}) + \big(1 - e^{-\mu t} - \eta(t)\big)\big]/(1-\eta(t))$ and $\psi(t) = (1-\gamma\eta(t))e^{-(\mu+\nu)t} > 0$, as defined in the source's root reconstruction algorithm (Section 2.3). For distinct times $0 \le t_1 < \dots < t_M$, the map $\vec{x} \mapsto \bigl(p^\sigma_{\vec{x}}(h + t_j)\bigr)_{\sigma, j}$ is injective. Indeed, subtracting the known $\pi_\sigma$ terms leaves the matrix equation $H = \Psi V Y^{\vec{x}}$. Here $\Psi = \mathrm{diag}(\psi(h+t_j))$, $V$ is the Vandermonde matrix with entries $\eta(h+t_j)^{i-1}$, and $Y^{\vec{x}}_{i\sigma} = \mathbf{1}_{\{x_i = \sigma\}}$. So $Y^{\vec{x}} = V^{-1}\Psi^{-1}H$.
 
 ## Expansion
 

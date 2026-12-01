@@ -18,7 +18,7 @@ Equivalently, $\sum_{i\notin S}\sum_{j\in S} w^R_{ij} = \sum_{i\notin S}\sum_{j\
 - Hence there are graph pairs with $f = o(a^{-n})$ for every constant $a > 1$ and constant $r$, and pairs with $f \ge 1 - O(1/n)$.
 - If $G_R$ is undirected with $w^R_{xy}/w^R_{yx} \le c$ on every edge and $G_M = K_n$, then for $r > 2c$ the fixation probability is asymptotically at least $1 - c/r$.
 
-**Theorem (approximation).** For undirected $G_R$ with ratio bound $c$ and $G_M = K_n$, $n \ge 3$, and $r \ge 2c\big(1 + \frac{1}{n-2}\big)$, the expected absorption time from any state is at most $\frac{r}{r-c}n^2$, and the fixation probability admits an FPRAS (fully polynomial randomized approximation scheme) by simulation.
+**Theorem (approximation).** For undirected $G_R$ with ratio bound $c$ and $G_M = K_n$, $n \ge 3$, and $r \ge 2c\big(1 + \frac{1}{n-2}\big)$, the expected absorption time from any state is at most $\frac{r}{r-c}n^2$ (Theorem 19). For the strict range $r > 2c\big(1 + \frac{1}{n-2}\big)$, with $r$ encoded in unary so that the simulation length is polynomial in the input size, the fixation probability admits an FPRAS (fully polynomial randomized approximation scheme) by simulation (Theorem 23).
 
 ## Expansion
 

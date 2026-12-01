@@ -4,7 +4,7 @@
 
 $$\frac{dX}{dt} = g(X), \quad t \ne \tau_k, \qquad X(\tau_k^+) = (1+\alpha_k)\,X(\tau_k^-), \qquad X(0) = X_0 \in U,$$
 
-with $g$ locally Lipschitz on an interval $U$, and assume periodic impulses $\tau_k = k\omega$ ($\omega > 0$) of constant size $\alpha_k = \alpha > -1$. The solution is right-continuous, absolutely continuous between impulses, and unique; every bounded solution converges to a periodic one, and a non-constant periodic solution has minimal period $\omega$. Let $\varphi_\omega(X_0)$ be the time-$\omega$ flow of $X' = g(X)$ without impulses (a strictly increasing bijection of $U$) and
+with $g:U\to\mathbb R$ Lipschitz continuous on $U$, where either $U=\mathbb R$, or $g(0)=0$ and $U\in\{\mathbb R_+,\mathbb R_-\}$ (so that $(1+\alpha)x\in U$ for all $x\in U$ and $\alpha>-1$, and the flow of $X'=g(X)$ stays in $U$; global Lipschitz continuity makes that flow defined for all times), and assume periodic impulses $\tau_k = k\omega$ ($\omega > 0$) of constant size $\alpha_k = \alpha > -1$. The solution is right-continuous, absolutely continuous between impulses, and unique; every bounded solution converges to a periodic one, and a non-constant periodic solution has minimal period $\omega$. Let $\varphi_\omega(X_0)$ be the time-$\omega$ flow of $X' = g(X)$ without impulses (a strictly increasing bijection of $U$) and
 
 $$\Gamma_\omega(X_0) = \frac{X_0}{\varphi_\omega(X_0)} - 1 \qquad (\varphi_\omega(X_0) \ne 0).$$
 

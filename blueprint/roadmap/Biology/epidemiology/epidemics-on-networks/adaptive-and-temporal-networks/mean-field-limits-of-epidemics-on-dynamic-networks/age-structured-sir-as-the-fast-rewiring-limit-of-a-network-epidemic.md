@@ -16,7 +16,11 @@ $$\lim_{n\to\infty}\mathbb E\Big[\big\|\big(s_i^{(n)}(t),\beta_i^{(n)}(t)\big)-\
 
 where $(y,w)$ solves the ODE with $y_i(0)=s_{i,0}$, $w_i(0)=\beta_{i,0}$.
 
-**Theorem (converse).** If instead $\lambda^{(n)}\to\lambda_\infty<\infty$, there is no time interval on which all $y_p,w_p$ stay positive and the network fractions converge in probability to the ODE solution: convergence fails on every such interval.
+**Theorem (converse).** If instead $\lambda^{(n)}\to\lambda_\infty<\infty$ (with the same convergence of the initial fractions), there is no interval $[t_1,t_2]$ on which all $y_p,w_p$ stay positive and the network fractions converge in probability to the ODE solution uniformly in $t\in[t_1,t_2]$: for every such interval there are a group $q$ and an $\varepsilon_q>0$ with
+
+$$
+\liminf_{n\to\infty}\sup_{t\in[t_1,t_2]}\Pr\Big(\big\|\big(s_q^{(n)}(t),\beta_q^{(n)}(t)\big)-\big(y_q(t),w_q(t)\big)\big\|_2>\varepsilon_q\Big)>0 .
+$$
 
 ## Expansion
 

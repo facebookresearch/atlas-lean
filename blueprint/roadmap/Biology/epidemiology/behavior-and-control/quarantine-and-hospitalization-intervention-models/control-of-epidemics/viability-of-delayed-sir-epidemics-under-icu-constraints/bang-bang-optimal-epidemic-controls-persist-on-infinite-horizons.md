@@ -17,7 +17,7 @@ under the ICU state constraint $i(t)\le i_M$ for $t\in[0,T]$, with horizon $T\in
 
 On the boundary arc $i'=0$ forces $b(t)\,s(t)=\gamma$, and then $s'=-\gamma i_M$, so $b(t)=\gamma/\bigl(s(\tau_2)-\gamma i_M(t-\tau_2)\bigr)$.
 
-**Abstract principle.** Both statements are instances of a general result: if a family of (possibly state-constrained) optimal control problems $\mathcal{F}_T$ is sequentially equi-coercive along $T_k\to\infty$ and $\Gamma$-converges to the infinite-horizon problem $\mathcal{F}_\infty$, then minimizers of $\mathcal{F}_{T_k}$ have subsequences converging to minimizers of $\mathcal{F}_\infty$, so any closed qualitative pattern shared by all finite-horizon optimal controls (bang-bang with at most $m$ switches, a fixed switching order) is inherited by an infinite-horizon optimal control. For epidemic models, equi-coercivity in the state comes from invariance of the compact triangle $\mathbb{T}$.
+**Abstract principle.** Both statements are instances of a general result: if a family of (possibly state-constrained) optimal control problems $\mathcal{F}_T$ is sequentially equi-coercive along $T_k\to\infty$ and $\Gamma$-converges to the infinite-horizon problem $\mathcal{F}_\infty$, and $\mathcal{F}_\infty$ is not identically $+\infty$, then minimizers of $\mathcal{F}_{T_k}$ have subsequences converging to minimizers of $\mathcal{F}_\infty$, so any closed qualitative pattern shared by all finite-horizon optimal controls (bang-bang with at most $m$ switches, a fixed switching order) is inherited by an infinite-horizon optimal control. For epidemic models, equi-coercivity in the state comes from invariance of the compact triangle $\mathbb{T}$.
 
 ## Depends on
 

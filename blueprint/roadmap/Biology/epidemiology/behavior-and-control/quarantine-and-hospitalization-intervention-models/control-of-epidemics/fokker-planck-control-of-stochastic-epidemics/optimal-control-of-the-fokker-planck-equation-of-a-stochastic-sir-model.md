@@ -4,7 +4,7 @@
 
 $$dS=\big(b-(1-\alpha)\beta SI-(v+\delta)S\big)dt+\sigma_S\,dW_1,\qquad dI=\big((1-\alpha)\beta SI-(\gamma+\eta+\delta)I\big)dt+\sigma_I\,dW_2,$$
 
-with noise intensities $\sigma_S,\sigma_I$ depending on $(S,I)$ and the controls, and with uncertain initial data drawn from a density $f_0$. Writing $dX=F(X,u)dt+\mathrm{diag}(\sigma_1,\sigma_2)\,dW$, the density $f(x,t)$ of $X(t)$ on a bounded positively invariant domain $\Omega\subset\mathbb{R}^2$ solves the Fokker–Planck equation
+with noise intensities $\sigma_S,\sigma_I$ depending on $(S,I)$ and the controls, and with uncertain initial data drawn from a density $f_0$. Writing $dX=F(X,u)dt+\mathrm{diag}(\sigma_1,\sigma_2)\,dW$, the density $f(x,t)$ of $X(t)$ on a bounded positively invariant domain $\Omega\subset\mathbb{R}^2$ with Lipschitz boundary solves the Fokker–Planck equation
 
 $$\partial_tf+\nabla\cdot(F(x,u)f)=\tfrac12\sum_{j=1}^2\partial^2_{x_j}\big(\sigma_j^2(x,u)f\big)\quad\text{in }\Omega\times(0,T],\qquad f(\cdot,0)=f_0,$$
 
@@ -12,7 +12,7 @@ with zero-flux boundary conditions. Admissible controls $u=(\alpha,\eta,v)$ take
 
 $$J(f,u)=\int_0^T\ell(u(t))\,dt+\int_\Omega K(x)f(x,T)\,dx+\int_0^T\!\!\int_\Omega G(x,t)f(x,t)\,dx\,dt,$$
 
-with intervention cost $\ell$, terminal penalty $K$ and running penalty $G$ (for instance on high prevalence).
+with intervention cost $\ell$, terminal penalty $K$ and running penalty $G$ (for instance on high prevalence). Throughout, $\sigma_S^2,\sigma_I^2$ are twice continuously differentiable in $x$ and continuous in $u$, and $K$, $G$ are bounded.
 
 **Theorem.**
 
