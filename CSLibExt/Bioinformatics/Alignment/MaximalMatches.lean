@@ -37,9 +37,9 @@ Positions are zero-based: the match `(i, j, len)` pairs the window `R[i, i + len
 * `encard_isMaximalMatch_flatten_replicate`: the reference `(ba)^k` and the query `(ca)^l` have
   exactly `k * l` MEMs of length at least one, quadratically many; they are listed by
   `isMaximalMatch_flatten_replicate_iff`.
-* `isMaximalMatch_nil_iff_suffixArray`: the MEMs at a query position `j` are read off the suffix
-  array of `R`: their reference positions are the entries of those rows whose suffix starts with
-  `Q[j, j + L)` that give a match maximal to the left, and their lengths are
+* `isMaximalMatch_nil_iff_suffixArray`: for `L ≥ 1`, the MEMs at a query position `j` are read off
+  the suffix array of `R`: their reference positions are the entries of those rows whose suffix
+  starts with `Q[j, j + L)` that give a match maximal to the left, and their lengths are
   longest-common-prefix lengths.
 * `isMaximalMatch_iff_saSearch`: a MEM is unique in a text exactly when the suffix-array interval
   of its string in that text has width one.
@@ -53,6 +53,13 @@ here.
 
 ## References
 
+* A. L. Delcher, S. Kasif, R. D. Fleischmann, J. Peterson, O. White and S. L. Salzberg,
+  *Alignment of whole genomes*, Nucleic Acids Res. 27 (1999), 2369–2376,
+  <https://doi.org/10.1093/nar/27.11.2369>: the first version of MUMmer, which aligns genomes
+  from maximal unique matches found with a suffix tree.
+* M. I. Abouelhoda, S. Kurtz and E. Ohlebusch, *Replacing suffix trees with enhanced suffix
+  arrays*, J. Discrete Algorithms 2 (2004), 53–86,
+  <https://doi.org/10.1016/S1570-8667(03)00065-0>.
 * G. Marçais, A. L. Delcher, A. M. Phillippy, R. Coston, S. L. Salzberg and A. Zimin,
   *MUMmer4: A fast and versatile genome alignment system*, PLoS Comput. Biol. 14 (2018),
   e1005944, section Design and implementation, <https://doi.org/10.1371/journal.pcbi.1005944>.
@@ -120,20 +127,20 @@ section DecidableEq
 
 variable [DecidableEq α]
 
-/-- **Maximal exact matches and maximal unique matches** (MUMmer4, Marçais et al. 2018). Let $R$
-(the reference, of length $n$) and $Q$ (the query, of length $m$) be lists over a type with
-decidable equality, let $L$ be a natural number (the minimum length) and let $U$ be a list of
-lists (the texts in which the match must be unique). Positions are zero-based. A triple
-$(i, j, \lambda)$ of natural numbers is an *exact match* when $\lambda \ge 1$, $i + \lambda \le n$,
-$j + \lambda \le m$ and the windows $R[i, i + \lambda)$ and $Q[j, j + \lambda)$ are equal. It is
-*maximal* when it extends neither to the left ($i = 0$, or $j = 0$, or $R[i - 1] \ne Q[j - 1]$)
-nor to the right ($i + \lambda = n$, or $j + \lambda = m$, or $R[i + \lambda] \ne Q[j + \lambda]$).
-The predicate holds when $(i, j, \lambda)$ is a maximal exact match with $\lambda \ge L$ whose
-string $R[i, i + \lambda)$ occurs exactly once in each list of $U$, overlapping occurrences
-counted.
+/-- **Maximal exact matches and maximal unique matches** (MUMmer: Delcher et al. 1999; MUMmer4,
+Marçais et al. 2018). Let $R$ (the reference, of length $n$) and $Q$ (the query, of length $m$)
+be lists over a type with decidable equality, let $L$ be a natural number (the minimum length)
+and let $U$ be a list of lists (the texts in which the match must be unique). Positions are
+zero-based. A triple $(i, j, \lambda)$ of natural numbers is an *exact match* when
+$\lambda \ge 1$, $i + \lambda \le n$, $j + \lambda \le m$ and the windows $R[i, i + \lambda)$ and
+$Q[j, j + \lambda)$ are equal. It is *maximal* when it extends neither to the left ($i = 0$, or
+$j = 0$, or $R[i - 1] \ne Q[j - 1]$) nor to the right ($i + \lambda = n$, or $j + \lambda = m$, or
+$R[i + \lambda] \ne Q[j + \lambda]$). The predicate holds when $(i, j, \lambda)$ is a maximal
+exact match with $\lambda \ge L$ whose string $R[i, i + \lambda)$ occurs exactly once in each
+list of $U$, overlapping occurrences counted.
 
 With $U$ empty these are the *maximal exact matches* (MEMs) of length at least $L$; with
-$U = [R]$ the *maximal unique matches* (MUMs), unique in the reference, which MUMmer reports by
+$U = [R]$ the *maximal unique matches* (MUMs), unique in the reference, which MUMmer4 reports by
 default; and with $U = [R, Q]$ the stricter matches unique in both the reference and the query.
 The triple $(i, j, \lambda)$ is the match $(i + 1, j + 1, \lambda)$ of one-based positions. -/
 def IsMaximalMatch (U : List (List α)) (R Q : List α) (L i j len : ℕ) : Prop :=

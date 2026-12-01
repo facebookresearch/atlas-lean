@@ -39,9 +39,9 @@ def bruteMatches {α : Type} [DecidableEq α] (U : List (List α)) (R Q : List �
     List (ℕ × ℕ × ℕ) :=
   (candidates R.length Q.length).filter fun t => decide (IsMaximalMatch U R Q L t.1 t.2.1 t.2.2)
 
-/-- `xabyabz` and `abzabw`. -/
+/-- The reference of the first fixture, `xabyabz`. -/
 def R₁ : List Char := "xabyabz".toList
-/-- The query of the first fixture. -/
+/-- The query of the first fixture, `abzabw`. -/
 def Q₁ : List Char := "abzabw".toList
 
 -- `ab` occurs twice in `R₁`, so only `abz` gives a MUM; it is also unique in `Q₁`.
@@ -56,9 +56,9 @@ def Q₁ : List Char := "abzabw".toList
 -- An empty match is never a match.
 #guard !decide (IsMaximalMatch [] R₁ Q₁ 0 0 0 0)
 
-/-- `abzy`. -/
+/-- The reference of the second fixture, `abzy`. -/
 def R₂ : List Char := "abzy".toList
-/-- `abzqabz`, in which `abz` occurs twice. -/
+/-- The query of the second fixture, `abzqabz`, in which `abz` occurs twice. -/
 def Q₂ : List Char := "abzqabz".toList
 
 -- `abz` is unique in `R₂` but not in `Q₂`: two MUMs, at distinct query positions, and no match
