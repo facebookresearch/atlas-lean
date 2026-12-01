@@ -20,9 +20,12 @@ import Mathlib.Analysis.ODE.Gronwall
 Let `V` be a vector field on an open subset `U` of a finite-dimensional real normed space `E`, let
 `J` be an open interval containing `t₀`, let `U₀ ⊆ E` be open, and let `θ : ℝ × E → E` be a family
 of solutions: for each `x ∈ U₀`, the curve `t ↦ θ (t, x)` is an integral curve of `V` on `J` that
-starts at `x` at time `t₀` and stays in `U`. This file proves that `θ` is as smooth as `V`, and
-identifies the derivative of `θ` in the initial point with the solution operator of the
-variational equation, built in `MathlibExt.Analysis.ODE.VariationalEquation`.
+starts at `x` at time `t₀` and stays in `U`. This file proves that for `n ∈ ℕ∞` with `n ≥ 1`, if `V`
+is `Cⁿ` then `θ` is `Cⁿ`, and identifies the derivative of `θ` in the initial point with the
+solution operator of the variational equation, built in
+`MathlibExt.Analysis.ODE.VariationalEquation`. Continuous dependence needs more than continuity of
+`V`, since solutions need not be unique; for locally Lipschitz `V` it is
+`ODE.continuousOn_solutions_of_locallyLipschitzOn` in that file.
 
 ## Main results
 
@@ -47,7 +50,9 @@ derivative is the solution operator `ODE.linearSolutionOperator` of
 ## References
 
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Theorem D.5 (the case
-  `k ≥ 1`; the case `k = 0` is in `MathlibExt.Analysis.ODE.VariationalEquation`).
+  `k ≥ 1`; continuous dependence for locally Lipschitz fields is
+  `ODE.continuousOn_solutions_of_locallyLipschitzOn` in
+  `MathlibExt.Analysis.ODE.VariationalEquation`).
 * Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
@@ -222,7 +227,10 @@ theorem hasFDerivAt_solutions_initial (hU : IsOpen U) (hU₀ : IsOpen U₀) (hJ 
         simp only [ε]
         rw [div_mul_cancel₀ _ (by positivity)]
 
-/-- The solution operator of the variational equation is continuous on `J ×ˢ U₀`. -/
+/-- Under the field, interval and solution-family hypotheses of `ODE.hasFDerivAt_solutions_initial`
+(`V` of class `C¹` on `U`, and for `x ∈ U₀` the curve `t ↦ θ (t, x)` an integral curve of `V` on `J`
+with `θ (t₀, x) = x`), set `A q = fderiv ℝ V (θ q)`. Then the solution operator
+`ODE.linearSolutionOperator A t₀` of the variational equation is jointly continuous on `J ×ˢ U₀`. -/
 theorem continuousOn_linearSolutionOperator_solutions (hU : IsOpen U) (hU₀ : IsOpen U₀)
     (hJ : IsOpen J) (hJc : J.OrdConnected) (hV : ContDiffOn ℝ 1 V U)
     (hmaps : MapsTo θ (J ×ˢ U₀) U) (hθ₀ : ∀ x ∈ U₀, θ (t₀, x) = x)
