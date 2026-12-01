@@ -94,6 +94,9 @@ private lemma adjugate_diagInt' (p : ℕ) : (diagInt' p).adjugate = diagInt p :=
   ext i k
   fin_cases i <;> fin_cases k <;> simp
 
+private lemma adjugate_diagInt (p : ℕ) : (diagInt p).adjugate = diagInt' p := by
+  rw [adjugate_fin_two_of, neg_zero]
+
 include hp in
 private lemma heckeUpperMatrix_eq (j : ℕ) :
     heckeUpperMatrix p j = glZ (upperInt p j) (det_ne_zero hp (det_upperInt p j)) := by
@@ -115,7 +118,8 @@ private lemma slash_adjugate_upperInt (g : CuspForm (Gamma0 N) 2) (j : ℕ) :
   have hT : T ∈ Gamma0 N := Gamma0_mem.2 (by simp [T])
   have hTD : ((T : Matrix (Fin 2) (Fin 2) ℤ) * diagInt p).det ≠ 0 := by
     rw [det_mul, T.2, one_mul]; exact det_ne_zero hp (det_diagInt p)
-  rw [glZ_congr (adjugate_upper (p : ℤ) j) _ hTD, map_intMatrixToGL_mul (det_coe_ne_zero T)
+  rw [glZ_congr (adjugate_fin_two_of_one_zero_eq_mul (p : ℤ) (j : ℤ)) _ hTD,
+    map_intMatrixToGL_mul (det_coe_ne_zero T)
     (det_ne_zero hp (det_diagInt p)), map_intMatrixToGL_coe_eq_mapGL T (det_coe_ne_zero T),
     SlashAction.slash_mul, slash_mapGL_eq g hT]
 
@@ -131,7 +135,20 @@ private lemma setIntegral_diag_eq [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
         UpperHalfPlane.petersson 2 ⇑f
           (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := by
   have := neZero_p hp
-  obtain ⟨γ, hγ, γ', hγ', e⟩ := exists_diag_mul_eq_mul_diag (N := N) hp hpN
+  -- `diag(p, 1) γ' = γ diag(1, p)` with `γ, γ' ∈ Γ₀(N)`, from main's `mem_doubleCoset_diag_iff`
+  -- and `mem_intSet_mul_iff`.
+  obtain ⟨γ, hγ, g₂, hg₂, hy⟩ :=
+    (mem_intSet_mul_iff (Gamma0 N) !![1, 0; 0, (p : ℤ)] !![(p : ℤ), 0; 0, 1]).1
+      ((mem_doubleCoset_diag_iff hp hpN !![(p : ℤ), 0; 0, 1]).2
+        ⟨by simp [Matrix.det_fin_two_of], by simp⟩)
+  obtain ⟨γ', hγ', e⟩ : ∃ γ' ∈ Gamma0 N, diagInt p * (γ' : Matrix (Fin 2) (Fin 2) ℤ) =
+      (γ : Matrix (Fin 2) (Fin 2) ℤ) * diagInt' p := by
+    refine ⟨g₂⁻¹, (Gamma0 N).inv_mem hg₂, ?_⟩
+    have hinv : (g₂ : Matrix (Fin 2) (Fin 2) ℤ) *
+        ((g₂⁻¹ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ) = 1 :=
+      congrArg Subtype.val (mul_inv_cancel g₂)
+    change !![(p : ℤ), 0; 0, 1] * _ = _ * !![1, 0; 0, (p : ℤ)]
+    rw [hy, Matrix.mul_assoc _ (g₂ : Matrix (Fin 2) (Fin 2) ℤ), hinv, Matrix.mul_one]
   set H := Gamma0 N ⊓ (CongruenceSubgroup.Gamma (p ^ 2)).adjoinNegOne
   set D := glZ (diagInt p) (det_ne_zero hp (det_diagInt p))
   set Δ := glZ (diagInt' p) (det_ne_zero hp (det_diagInt' p))
@@ -216,7 +233,7 @@ private lemma setIntegral_heckeTLin [NeZero N] (f g : CuspForm (Gamma0 N) 2) :
         (⇑g ∣[(2 : ℤ)] glZ (diagInt p) (det_ne_zero hp (det_diagInt p))) τ := by
     rw [setIntegral_petersson_slash_eq_adjugate hp hpN (by simp) (det_diagInt p)
       (det_ne_zero hp (det_diagInt p)) (det_adj_ne_zero hp (det_diagInt p)),
-      glZ_congr (adjugate_diag (p : ℤ)) _ (det_ne_zero hp (det_diagInt' p)),
+      glZ_congr (adjugate_diagInt p) _ (det_ne_zero hp (det_diagInt' p)),
       setIntegral_diag_eq hp hpN]
   rw [Finset.sum_congr rfl hup, hdiag, Finset.sum_const, Finset.card_range, succ_nsmul]
 
@@ -260,7 +277,7 @@ theorem petersson_heckeTLin [NeZero N] {p : ℕ} (hp : p.Prime) (hpN : ¬ p ∣ 
     simp_rw [← UpperHalfPlane.petersson_symm]
     rw [setIntegral_petersson_slash_eq_adjugate hp hpN (by simp) (det_diagInt p)
       (det_ne_zero hp (det_diagInt p)) (det_adj_ne_zero hp (det_diagInt p)),
-      glZ_congr (adjugate_diag (p : ℤ)) _ (det_ne_zero hp (det_diagInt' p)),
+      glZ_congr (adjugate_diagInt p) _ (det_ne_zero hp (det_diagInt' p)),
       setIntegral_diag_eq hp hpN]
   have hr : H.relIndex (Gamma0 N) ≠ 0 := by
     have h := Subgroup.relIndex_mul_index hle
