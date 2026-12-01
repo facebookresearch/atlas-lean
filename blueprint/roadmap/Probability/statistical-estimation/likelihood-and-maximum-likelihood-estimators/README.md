@@ -1,4 +1,5 @@
 # Likelihood and maximum likelihood estimators
+- [Logistic and softmax regression](logistic-and-softmax-regression/README.md)
 
 - [Maximum likelihood for Bernoulli samples](bernoulli-mle/README.md)
 - [Consistency of maximum likelihood](consistency-of-maximum-likelihood/README.md)
