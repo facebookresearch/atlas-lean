@@ -27,11 +27,9 @@ then bounds $\log H(x)$.
 
 ## References
 
-* The discrete and continuous bounds below are Lemma 8 (p. 11) of the cited paper.
-
 * Idris Assani, Aiden Chester, and Alex Paschal, *On Robin’s Inequality and the
   Kaneko–Lagarias Inequality*, INTEGERS 26 (2026), Article A86, pp. 1–15,
-  Lemma 7 (p. 11). <https://math.colgate.edu/~integers/aa86/aa86.pdf>
+  Lemmas 7 and 8 (p. 11). <https://math.colgate.edu/~integers/aa86/aa86.pdf>
 -/
 
 namespace MetaMathlibExt
