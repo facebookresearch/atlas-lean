@@ -352,7 +352,6 @@ public theorem_wanted gibonacci_product_four_index_identity
       G (k + s) * H (r + t)
 
 
-
 /-- **Two-sequence Catalan-type identity for gibonacci sequences.** Let $F_m$ be the Fibonacci
 numbers, extended to all integers $m$ by $F_{m+2} = F_{m+1} + F_m$, and let $G$ and $H$ be
 gibonacci sequences, that is, functions $X : \mathbb{Z} \to \mathbb{R}$ with
