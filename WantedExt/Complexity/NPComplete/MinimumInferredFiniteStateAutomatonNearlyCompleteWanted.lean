@@ -21,7 +21,6 @@ and Control 39 (1978), 337-350, doi:10.1016/S0019-9958(78)90683-6.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -68,21 +67,23 @@ reduction from every language in `NP`
 /-- `|Σ^(n)|` for an alphabet of `m` letters: the number of strings of length at most `n`. -/
 def stringsUpTo (m n : ℕ) : ℕ := ∑ k ∈ Finset.range (n + 1), m ^ k
 
-/-- The sample is nearly complete for `ε = p / q`: for some `n`, every string of `S` and `T`
-has length at most `n`, and `|Σ^(n) - (S ∪ T)|^q ≤ |Σ^(n)|^p`. -/
+/-- The sample is nearly complete for `(p, q)`: for some `n`, every string of `S` and `T` has
+length at most `n`, and `(|Σ^(n)| - |S ∪ T|)^q ≤ |Σ^(n)|^p`, where `|S ∪ T|` counts distinct
+strings and the difference of the two cardinalities is truncated at `0`. When `S ∪ T ⊆ Σ^(n)`
+and `q > 0`, this says `|Σ^(n) \ (S ∪ T)| ≤ |Σ^(n)|^ε` with `ε = p / q`. -/
 def NearlyComplete (p q : ℕ) (i : MinimumInferredFiniteStateAutomatonInstance) : Prop :=
   ∃ n, (∀ w ∈ i.2.1 ++ i.2.2.1, w.length ≤ n) ∧
     (stringsUpTo i.1 n - (i.2.1 ++ i.2.2.1).toFinset.card) ^ q ≤ stringsUpTo i.1 n ^ p
 
 /-- Well-formedness of an instance: it is a well-formed MINIMUM INFERRED FINITE STATE
 AUTOMATON instance (letters below `m`, `K` positive), and the sample is nearly complete for
-`ε = p / q`. -/
+`(p, q)` (for `ε = p / q` when `q > 0`). -/
 def WellFormed (p q : ℕ) (i : MinimumInferredFiniteStateAutomatonInstance) : Prop :=
   MinimumInferredFiniteStateAutomaton.WellFormed i ∧ NearlyComplete p q i
 
 open Classical in
 /-- MINIMUM INFERRED FINITE STATE AUTOMATON restricted to nearly complete samples for
-`ε = p / q`, as a decision problem over bitstrings. -/
+`(p, q)`, as a decision problem over bitstrings. -/
 noncomputable def minimumInferredFiniteStateAutomatonNearlyCompleteDec (p q : ℕ) :
     MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
   match MetaMathlibExt.BitstringEncoding.bitDecode
@@ -90,21 +91,16 @@ noncomputable def minimumInferredFiniteStateAutomatonNearlyCompleteDec (p q : �
   | some i => decide (WellFormed p q i ∧ MinimumInferredFiniteStateAutomatonFeasible i)
   | none => false
 
-/-- **MINIMUM INFERRED FINITE STATE AUTOMATON for nearly complete samples belongs to NP for every
-fixed rational `ε = p / q > 0`.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted minimumInferredFiniteStateAutomatonNearlyComplete_mem_NP (p q : ℕ)
-    (hp : 0 < p) (hq : 0 < q) :
-    minimumInferredFiniteStateAutomatonNearlyCompleteDec p q ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM INFERRED FINITE STATE AUTOMATON for nearly complete samples for every
-fixed rational `ε = p / q > 0`.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL8] comment; Angluin (1978). -/
-public theorem_wanted satDec_polyManyOneRed_minimumInferredFiniteStateAutomatonNearlyComplete
+/-- **MINIMUM INFERRED FINITE STATE AUTOMATON for nearly complete samples is NP-complete**, for
+every fixed rational `ε = p / q > 0`. Source: Garey and Johnson (1979), [AL8] comment;
+Angluin (1978). -/
+public theorem_wanted minimumInferredFiniteStateAutomatonNearlyComplete_npComplete
     (p q : ℕ) (hp : 0 < p) (hq : 0 < q) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (minimumInferredFiniteStateAutomatonNearlyCompleteDec p q)
+    minimumInferredFiniteStateAutomatonNearlyCompleteDec p q ∈
+        MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L
+            (minimumInferredFiniteStateAutomatonNearlyCompleteDec p q)
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumInferredFiniteStateAutomatonNearlyComplete

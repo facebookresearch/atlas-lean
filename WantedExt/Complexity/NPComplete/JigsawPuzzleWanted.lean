@@ -17,11 +17,11 @@ doi:10.1007/s00373-007-0713-4 (Section 6, Theorem 5 and Corollary 2).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Logic.Function.Iterate
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -56,15 +56,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An edge `(k, c)`: flat (`k = 0`), a tab of shape `c` (`k = 1`), or a pocket of shape `c`
-(`k = 2`). -/
+/-- An edge `(k, c)`: a pair of naturals, read as flat (`k = 0`), a tab of shape `c`
+(`k = 1`), or a pocket of shape `c` (`k = 2`). The type also holds a tag `k ≥ 3`, which `Fits`
+never matches, and a flat edge still carries a shape `c`, which `Fits` ignores; tags at most
+`2` belong to `WellFormed`. -/
 abbrev Edge := ℕ × ℕ
 
 /-- A piece: its top, right, bottom and left edges. -/

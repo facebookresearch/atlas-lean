@@ -4,7 +4,7 @@ The decision problem THREE-PROCESSOR JOB-SHOP SCHEDULING WITH EQUAL TASK LENGTHS
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when all tasks have the same length](three-processor-equal-length-job-shop-me.md), and [SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when all tasks have the same length](sat-dec-poly-many-one-red-three-processo.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when all tasks have the same length](part-01/three-processor-equal-length-job-shop-me.md), and [SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when all tasks have the same length](part-01/sat-dec-poly-many-one-red-three-processo.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [JOB-SHOP SCHEDULING belongs to NP with `m 
 
 ## Proof depends on
 
-- [JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when all tasks have the same length](three-processor-equal-length-job-shop-me.md)
-- [SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when all tasks have the same length](sat-dec-poly-many-one-red-three-processo.md)
+- [JOB-SHOP SCHEDULING belongs to NP with `m = 3` processors when all tasks have the same length](part-01/three-processor-equal-length-job-shop-me.md)
+- [SAT reduces to JOB-SHOP SCHEDULING with `m = 3` processors when all tasks have the same length](part-01/sat-dec-poly-many-one-red-three-processo.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

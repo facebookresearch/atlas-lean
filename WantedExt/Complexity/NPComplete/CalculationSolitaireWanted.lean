@@ -16,12 +16,12 @@ Information and Systems E106-D (2023), 328-332, doi:10.1587/transinf.2022FCL0002
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Logic.Relation
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -56,15 +56,14 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the number of ranks `k`, the numbers of cards on the foundations (entry
-`i - 1` for the `i`-foundation), the tableau piles and the stock (top card first). -/
+`i - 1` for the `i`-foundation), the tableau piles and the stock, each listed top card
+first. -/
 abbrev CalculationSolitaireInstance := ℕ × List ℕ × List (List ℕ) × List ℕ
 
 /-- The `t`-th card (`t ≥ 1`) of the `i`-foundation: the rank in `1, …, k` congruent to `i t`

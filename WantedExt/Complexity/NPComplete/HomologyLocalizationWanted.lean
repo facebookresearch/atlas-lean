@@ -16,7 +16,6 @@ Computational Geometry 45 (2011), 425-448, doi:10.1007/s00454-010-9322-8.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.Finset.Card
@@ -111,17 +110,12 @@ noncomputable def homologyLocalizationDec :
   | some i => decide (WellFormed i ∧ HomologyLocalizationFeasible i)
   | none => false
 
-/-- **HOMOLOGY LOCALIZATION (one-dimensional, over `Z₂`) belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted homologyLocalization_mem_NP :
-    homologyLocalizationDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to HOMOLOGY LOCALIZATION (one-dimensional, over `Z₂`).** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Chen and Freedman (2011). -/
-public theorem_wanted satDec_polyManyOneRed_homologyLocalization :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec homologyLocalizationDec
+/-- **HOMOLOGY LOCALIZATION (one-dimensional, over `Z₂`) is NP-complete.** Source: Chen and
+Freedman (2011). -/
+public theorem_wanted homologyLocalization_npComplete :
+    homologyLocalizationDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L homologyLocalizationDec
 
 end MetaMathlibExt.Complexity.NPComplete.HomologyLocalization

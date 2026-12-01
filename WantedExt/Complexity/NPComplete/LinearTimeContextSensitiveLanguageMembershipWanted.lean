@@ -21,7 +21,6 @@ Sciences 5 (1971), 397-429, doi:10.1016/S0022-0000(71)80025-9 (time-bounded gram
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Languages.ContextSensitive.Basic
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -83,18 +82,13 @@ noncomputable def membershipDec {N : Type} (g : CSGrammar ℕ N) :
   | some w => decide (w ∈ language g)
   | none => false
 
-/-- **Word membership for every fixed linear-time context-sensitive grammar belongs to NP.** A
-derivation of length linear in the word length is a certificate. The grammar has finitely many
-rules and context-sensitive derivations do not shrink sentential forms. -/
-public theorem_wanted fixedGrammar_mem_NP {N : Type} (g : CSGrammar ℕ N) :
-    IsContextSensitive g → IsLinearTime g → membershipDec g ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to membership for some fixed linear-time context-sensitive grammar.** A single
-choice of nonterminal type and grammar works for all SAT inputs.
-
-For the underlying hardness result: Garey and Johnson (1979), [AL20], comment; Book (1978). -/
-public theorem_wanted exists_fixedGrammar_satReduction :
+/-- **Membership for some fixed linear-time context-sensitive grammar is NP-complete.** Source:
+Garey and Johnson (1979), [AL20], comment; Book (1978). -/
+public theorem_wanted linearTimeContextSensitiveLanguageMembership_npComplete :
     ∃ (N : Type) (g : CSGrammar ℕ N), IsContextSensitive g ∧ IsLinearTime g ∧
-      Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec (membershipDec g)
+      membershipDec g ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+        ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+          L ∈ MetaMathlibExt.ComplexityTheory.NP →
+            Cslib.CookLevin.PolyManyOneRed L (membershipDec g)
 
 end MetaMathlibExt.Complexity.NPComplete.LinearTimeContextSensitiveLanguageMembership

@@ -19,7 +19,6 @@ Computer Sciences E86-A(5) (2003), 1052-1060.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -158,17 +157,12 @@ noncomputable def kakuroDec :
   | some i => decide (WellFormed i ∧ KakuroFeasible i)
   | none => false
 
-/-- **KAKURO (CROSS SUM) belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted kakuro_mem_NP :
-    kakuroDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to KAKURO (CROSS SUM).** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Seta (2002), Section 2.1; Yato and Seta (2003). -/
-public theorem_wanted satDec_polyManyOneRed_kakuro :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec kakuroDec
+/-- **KAKURO (CROSS SUM) is NP-complete.** Source: Seta (2002), Section 2.1; Yato and Seta
+(2003). -/
+public theorem_wanted kakuro_npComplete :
+    kakuroDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L kakuroDec
 
 end MetaMathlibExt.Complexity.NPComplete.Kakuro

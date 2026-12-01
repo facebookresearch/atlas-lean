@@ -23,7 +23,6 @@ module
 
 public import Batteries.Data.List.Basic
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Logic.Relation
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -110,18 +109,12 @@ noncomputable def edolGrammarNonEmptinessDec :
   | some i => decide (WellFormed i ∧ EDOLGrammarNonEmptinessFeasible i)
   | none => false
 
-/-- **EDOL GRAMMAR NON-EMPTINESS belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted edolGrammarNonEmptiness_mem_NP :
-    edolGrammarNonEmptinessDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to EDOL GRAMMAR NON-EMPTINESS.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL16], comment; Jones and Skyum
-(1977, 1979). -/
-public theorem_wanted satDec_polyManyOneRed_edolGrammarNonEmptiness :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec edolGrammarNonEmptinessDec
+/-- **EDOL GRAMMAR NON-EMPTINESS is NP-complete.** Source: Garey and Johnson (1979),
+[AL16], comment; Jones and Skyum (1977, 1979). -/
+public theorem_wanted edolGrammarNonEmptiness_npComplete :
+    edolGrammarNonEmptinessDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L edolGrammarNonEmptinessDec
 
 end MetaMathlibExt.Complexity.NPComplete.EDOLGrammarNonEmptiness

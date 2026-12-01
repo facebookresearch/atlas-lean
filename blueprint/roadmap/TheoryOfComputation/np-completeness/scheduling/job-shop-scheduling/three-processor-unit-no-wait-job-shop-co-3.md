@@ -4,7 +4,7 @@ The decision problem THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME belongs to NP](three-processor-unit-no-wait-job-shop-co-3-2.md), and [SAT reduces to THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME](sat-dec-poly-many-one-red-three-processo-6.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME belongs to NP](part-01/three-processor-unit-no-wait-job-shop-co-3-2.md), and [SAT reduces to THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME](part-01/sat-dec-poly-many-one-red-three-processo-6.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP
 
 ## Proof depends on
 
-- [THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME belongs to NP](three-processor-unit-no-wait-job-shop-co-3-2.md)
-- [SAT reduces to THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME](sat-dec-poly-many-one-red-three-processo-6.md)
+- [THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME belongs to NP](part-01/three-processor-unit-no-wait-job-shop-co-3-2.md)
+- [SAT reduces to THREE-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME](part-01/sat-dec-poly-many-one-red-three-processo-6.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

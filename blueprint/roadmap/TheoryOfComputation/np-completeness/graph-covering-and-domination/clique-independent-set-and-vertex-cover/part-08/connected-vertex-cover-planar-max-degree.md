@@ -4,7 +4,7 @@ The decision problem CONNECTED VERTEX COVER ON PLANAR GRAPHS OF MAXIMUM DEGREE 4
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [CONNECTED VERTEX COVER on planar graphs of maximum degree 4 belongs to NP](connected-vertex-cover-planar-max-degree-4.md), and [SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4](sat-dec-poly-many-one-red-connected-vert.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [CONNECTED VERTEX COVER on planar graphs of maximum degree 4 belongs to NP](../part-09/connected-vertex-cover-planar-max-degree-4.md), and [SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4](../part-09/sat-dec-poly-many-one-red-connected-vert.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [CONNECTED VERTEX COVER on planar graphs of
 
 ## Proof depends on
 
-- [CONNECTED VERTEX COVER on planar graphs of maximum degree 4 belongs to NP](connected-vertex-cover-planar-max-degree-4.md)
-- [SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4](sat-dec-poly-many-one-red-connected-vert.md)
+- [CONNECTED VERTEX COVER on planar graphs of maximum degree 4 belongs to NP](../part-09/connected-vertex-cover-planar-max-degree-4.md)
+- [SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4](../part-09/sat-dec-poly-many-one-red-connected-vert.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

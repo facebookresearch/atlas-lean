@@ -18,7 +18,6 @@ selection", Theory of Computing Systems 39 (2006), 545-560, doi:10.1007/s00224-0
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -95,18 +94,12 @@ noncomputable def distinguishingSubstringSelectionDec :
   | some i => decide (WellFormed i ∧ DistinguishingSubstringSelectionFeasible i)
   | none => false
 
-/-- **DISTINGUISHING SUBSTRING SELECTION belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted distinguishingSubstringSelection_mem_NP :
-    distinguishingSubstringSelectionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to DISTINGUISHING SUBSTRING SELECTION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Lanctot, Li, Ma, Wang and Zhang (2003); Gramm, Guo and
-Niedermeier (2006). -/
-public theorem_wanted satDec_polyManyOneRed_distinguishingSubstringSelection :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec distinguishingSubstringSelectionDec
+/-- **DISTINGUISHING SUBSTRING SELECTION is NP-complete.** Source: Lanctot, Li, Ma, Wang and
+Zhang (2003); Gramm, Guo and Niedermeier (2006). -/
+public theorem_wanted distinguishingSubstringSelection_npComplete :
+    distinguishingSubstringSelectionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L distinguishingSubstringSelectionDec
 
 end MetaMathlibExt.Complexity.NPComplete.DistinguishingSubstringSelection

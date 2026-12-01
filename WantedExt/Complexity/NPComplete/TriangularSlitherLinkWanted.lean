@@ -61,11 +61,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the clue grid, row by row from the top; entry `k` of row `y` is the clue of
@@ -75,7 +73,8 @@ abbrev TriangularSlitherLinkInstance := List (List ℕ)
 /-- The number of rows `h`. -/
 def height (i : TriangularSlitherLinkInstance) : ℕ := i.length
 
-/-- The row length `w` (half the number of triangles in the first row). -/
+/-- The row length `w = ⌊ℓ / 2⌋` (natural-number division) for a first row of `ℓ` entries (`0`
+when there are no rows). -/
 def width (i : TriangularSlitherLinkInstance) : ℕ := (i.headD []).length / 2
 
 /-- The clue entry of triangle `k` of row `y`. -/
@@ -87,7 +86,9 @@ def GridEdge (p q : ℕ × ℕ) : Prop :=
   (q.2 = p.2 ∧ q.1 = p.1 + 1) ∨
     (q.2 = p.2 + 1 ∧ (q.1 = p.1 ∨ if p.2 % 2 = 0 then p.1 = q.1 + 1 else q.1 = p.1 + 1))
 
-/-- The triangular grid with `h` rows of length `w`, on vertices `(x, y)`, `x ≤ w`, `y ≤ h`. -/
+/-- The triangular grid with `h` rows of length `w`, as a graph on all of `ℕ × ℕ`: inside the
+rectangle `0 ≤ x ≤ w`, `0 ≤ y ≤ h` the edges are those of the triangular grid, and every vertex
+outside it is isolated. -/
 def Graph (i : TriangularSlitherLinkInstance) : SimpleGraph (ℕ × ℕ) :=
   SimpleGraph.fromRel fun p q =>
     p.1 ≤ width i ∧ p.2 ≤ height i ∧ q.1 ≤ width i ∧ q.2 ≤ height i ∧ GridEdge p q
@@ -110,7 +111,9 @@ def WellFormed (i : TriangularSlitherLinkInstance) : Prop :=
   1 < height i ∧ 0 < width i ∧ ∀ row ∈ i, row.length = 2 * width i
 
 /-- Some cycle `c` of the grid has, for every clue triangle, exactly as many of the triangle's
-sides among its edges as the clue value. -/
+sides among its edges as the clue value. Only the entries `k < 2 * width i` of each row are
+checked, so when the first row has odd length `2w + 1` its last entry, at index `2w`, is never
+checked. -/
 def TriangularSlitherLinkFeasible (i : TriangularSlitherLinkInstance) : Prop :=
   ∃ u, ∃ c : (Graph i).Walk u u, c.IsCycle ∧
     ∀ y < height i, ∀ k < 2 * width i, 0 < clue i y k →

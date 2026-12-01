@@ -60,11 +60,9 @@ Encoding: the input string `w` is decoded from a bitstring with the repository's
 no-instances, and so is every string with a letter outside the grammar's symbols, which no
 derivation produces.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- A table: a list of productions `(a, w)`, each rewriting the symbol `a` to the string

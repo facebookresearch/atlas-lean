@@ -21,7 +21,6 @@ hardness of approximating stochastic functions", SIAM Journal on Computing 26(2)
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -115,18 +114,12 @@ noncomputable def mahjongSolitaireDec :
   | some i => decide (WellFormed i ∧ MahjongSolitaireFeasible i)
   | none => false
 
-/-- **MAHJONG SOLITAIRE with perfect information belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted mahjongSolitaire_mem_NP :
-    mahjongSolitaireDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MAHJONG SOLITAIRE with perfect information.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: de Bondt (2012), Theorems 2 and 3; model of Condon,
-Feigenbaum, Lund and Shor (1997). -/
-public theorem_wanted satDec_polyManyOneRed_mahjongSolitaire :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec mahjongSolitaireDec
+/-- **MAHJONG SOLITAIRE with perfect information is NP-complete.** Source: de Bondt (2012),
+Theorems 2 and 3; model of Condon, Feigenbaum, Lund and Shor (1997). -/
+public theorem_wanted mahjongSolitaire_npComplete :
+    mahjongSolitaireDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L mahjongSolitaireDec
 
 end MetaMathlibExt.Complexity.NPComplete.MahjongSolitaire

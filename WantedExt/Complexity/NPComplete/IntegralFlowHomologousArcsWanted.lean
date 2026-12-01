@@ -51,11 +51,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted
@@ -70,7 +68,9 @@ abbrev IntegralFlowHomologousArcsInstance :=
 def arcs (i : IntegralFlowHomologousArcsInstance) : List (ℕ × ℕ) :=
   i.2.1.map fun a => (a.1, a.2.1)
 
-/-- The capacity `c(u, v)` of the arc from `u` to `v`, and `0` when there is no such arc. -/
+/-- The capacity `c(u, v)` in the first arc record, in list order, from `u` to `v`, and `0` when
+there is no such record. Records with the same endpoints need not agree; only `WellFormed` rules
+out repeated arcs. -/
 def capacity (i : IntegralFlowHomologousArcsInstance) (u v : ℕ) : ℕ :=
   ((i.2.1.find? fun a => a.1 = u ∧ a.2.1 = v).map fun a => a.2.2).getD 0
 

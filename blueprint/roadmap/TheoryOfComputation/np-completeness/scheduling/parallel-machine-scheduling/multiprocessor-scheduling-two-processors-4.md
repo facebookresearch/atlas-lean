@@ -4,7 +4,7 @@ The decision problem TWO-PROCESSOR MULTIPROCESSOR SCHEDULING belongs to NP, and 
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [MULTIPROCESSOR SCHEDULING with two processors belongs to NP](multiprocessor-scheduling-two-processors-4-2.md), and [SAT reduces to MULTIPROCESSOR SCHEDULING with two processors](sat-dec-poly-many-one-red-multiprocessor-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [MULTIPROCESSOR SCHEDULING with two processors belongs to NP](part-01/multiprocessor-scheduling-two-processors-4-2.md), and [SAT reduces to MULTIPROCESSOR SCHEDULING with two processors](part-01/sat-dec-poly-many-one-red-multiprocessor-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [MULTIPROCESSOR SCHEDULING with two process
 
 ## Proof depends on
 
-- [MULTIPROCESSOR SCHEDULING with two processors belongs to NP](multiprocessor-scheduling-two-processors-4-2.md)
-- [SAT reduces to MULTIPROCESSOR SCHEDULING with two processors](sat-dec-poly-many-one-red-multiprocessor-2.md)
+- [MULTIPROCESSOR SCHEDULING with two processors belongs to NP](part-01/multiprocessor-scheduling-two-processors-4-2.md)
+- [SAT reduces to MULTIPROCESSOR SCHEDULING with two processors](part-01/sat-dec-poly-many-one-red-multiprocessor-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

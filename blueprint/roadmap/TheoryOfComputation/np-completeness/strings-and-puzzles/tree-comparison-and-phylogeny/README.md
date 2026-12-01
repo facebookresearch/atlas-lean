@@ -73,6 +73,3 @@
 - [Well-formed instances of ISOMORPHIC EDGE BISECTION OF TREES](tree-isomorphic-edge-bisection-well-formed.md)
 - [Feasible instances of ISOMORPHIC EDGE BISECTION OF TREES](tree-isomorphic-edge-bisection-feasible.md)
 - [ISOMORPHIC EDGE BISECTION OF TREES as a decision problem](tree-isomorphic-edge-bisection-dec.md)
-- [ISOMORPHIC EDGE BISECTION OF TREES belongs to NP](tree-isomorphic-edge-bisection-mem-np.md)
-- [ISOMORPHIC EDGE BISECTION OF TREES is NP-complete](isomorphic-edge-bisection-of-trees-is-np.md)
-- [SAT reduces to ISOMORPHIC EDGE BISECTION OF TREES](sat-dec-poly-many-one-red-tree-isomorphi.md)

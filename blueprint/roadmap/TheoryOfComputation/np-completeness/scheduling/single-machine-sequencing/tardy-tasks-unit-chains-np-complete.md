@@ -4,7 +4,7 @@ The decision problem SEQUENCING UNIT TASKS WITH CHAIN PRECEDENCE TO MINIMIZE TAR
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP for unit lengths and chains](tardy-tasks-unit-chains-mem-np.md), and [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS for unit lengths and chains](sat-dec-poly-many-one-red-tardy-tasks-un.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP for unit lengths and chains](part-02/tardy-tasks-unit-chains-mem-np.md), and [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS for unit lengths and chains](part-02/sat-dec-poly-many-one-red-tardy-tasks-un.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [SEQUENCING TO MINIMIZE TARDY TASKS belongs
 
 ## Proof depends on
 
-- [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP for unit lengths and chains](tardy-tasks-unit-chains-mem-np.md)
-- [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS for unit lengths and chains](sat-dec-poly-many-one-red-tardy-tasks-un.md)
+- [SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP for unit lengths and chains](part-02/tardy-tasks-unit-chains-mem-np.md)
+- [SAT reduces to SEQUENCING TO MINIMIZE TARDY TASKS for unit lengths and chains](part-02/sat-dec-poly-many-one-red-tardy-tasks-un.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

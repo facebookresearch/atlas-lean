@@ -20,7 +20,6 @@ Computer Science 32, Springer (1975), 358-361, doi:10.1007/3-540-07389-2_221.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -58,9 +57,11 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the number `|S|` of sentences (sentences `0, ..., |S| - 1`), the true sentences
-`T`, the implication relation `R` (pairs `(A, s)`, the premises `A` as a list), and the bound
-`K`. -/
+/-- An instance: a number `|S|`, a list `T` of natural sentence labels (the true sentences), a
+list `R` of pairs `(A, s)` of a list `A` of premise labels and a conclusion label `s` (the
+implication relation), and a bound `K`. The labels are raw: with `|S| = 0` the list `T` can
+still store the label `7`. That every label is a sentence below `|S|` and that `0 < K ≤ |S|`
+belong to `WellFormed`. -/
 abbrev MinimumAxiomSetInstance := ℕ × List ℕ × List (List ℕ × ℕ) × ℕ
 
 /-- Well-formedness of an instance: every true sentence, premise and conclusion is a sentence
@@ -89,17 +90,12 @@ noncomputable def minimumAxiomSetDec :
   | some i => decide (WellFormed i ∧ MinimumAxiomSetFeasible i)
   | none => false
 
-/-- **MINIMUM AXIOM SET belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted minimumAxiomSet_mem_NP :
-    minimumAxiomSetDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM AXIOM SET.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO17]; Pudlák (1975). -/
-public theorem_wanted satDec_polyManyOneRed_minimumAxiomSet :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumAxiomSetDec
+/-- **MINIMUM AXIOM SET is NP-complete.** Source: Garey and Johnson (1979), [LO17];
+Pudlák (1975). -/
+public theorem_wanted minimumAxiomSet_npComplete :
+    minimumAxiomSetDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L minimumAxiomSetDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumAxiomSet

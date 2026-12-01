@@ -22,7 +22,6 @@ NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -86,18 +85,12 @@ noncomputable def minimumDistinguishedOnesDec :
   | some i => decide (WellFormed i ∧ MinimumDistinguishedOnesFeasible i)
   | none => false
 
-/-- **MINIMUM DISTINGUISHED ONES belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted minimumDistinguishedOnes_mem_NP :
-    minimumDistinguishedOnesDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM DISTINGUISHED ONES.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM DISTINGUISHED ONES; Kann
-(1993); Karp (1972). -/
-public theorem_wanted satDec_polyManyOneRed_minimumDistinguishedOnes :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumDistinguishedOnesDec
+/-- **MINIMUM DISTINGUISHED ONES is NP-complete.** Source: Crescenzi and Kann, MINIMUM DISTINGUISHED
+ONES; Kann (1993); Karp (1972). -/
+public theorem_wanted minimumDistinguishedOnes_npComplete :
+    minimumDistinguishedOnesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L minimumDistinguishedOnesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumDistinguishedOnes
