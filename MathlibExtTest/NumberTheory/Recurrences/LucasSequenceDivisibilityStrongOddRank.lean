@@ -8,13 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Normed.Ring.Finite
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum.LegendreSymbol
 import Mathlib.Tactic.NormNum.Prime
 import MathlibExt.NumberTheory.Recurrences.LucasBinomialSum
 import MathlibExt.NumberTheory.Recurrences.LucasPseudoprimeOddPartCertificate
-import MathlibExt.NumberTheory.Recurrences.NondegenerateLucasPairNorm
 
 /-! # Regression tests for Lucas pseudoprimes of odd rank
 
@@ -69,11 +70,18 @@ example : Odd (lucasRankOfAppearance params 49) ∧ IsStrongLucasPseudoprime par
 
 -- Equal root norms would give `19 ≤ 2 * ‖β‖` and `‖β‖² = 18`, hence `361 ≤ 72`.
 private theorem nondegenerate_nineteen_eighteen : IsNondegenerateLucasPair 19 18 := by
-  refine IsNondegenerateLucasPair.of_norm_ne (by norm_num) ?_
-  intro α β hsum hprod hnorm
+  refine ⟨by norm_num, fun α β hsum hprod hfin => ?_⟩
   have hprod_norm := congrArg norm hprod
-  rw [norm_mul, hnorm] at hprod_norm
+  rw [norm_mul] at hprod_norm
   norm_num at hprod_norm
+  have hβ : ‖β‖ ≠ 0 := by
+    intro hz
+    rw [hz, mul_zero] at hprod_norm
+    norm_num at hprod_norm
+  have hquot := hfin.norm_eq_one
+  rw [norm_div] at hquot
+  have hnorm := (div_eq_one_iff_eq hβ).mp hquot
+  rw [hnorm] at hprod_norm
   have htri := norm_add_le α β
   rw [hsum, hnorm] at htri
   norm_num at htri
