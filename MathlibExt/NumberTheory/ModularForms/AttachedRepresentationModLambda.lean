@@ -48,7 +48,9 @@ abbrev GQ := AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClosure ℚ
 
 variable (O : Subring ℂ) [IsLocalRing O] (N ℓ : ℕ)
 
--- The coefficient of `q^n` in `f|T_p`, by Deligne–Serre's formula (1.6.1).
+-- The expression `a_{pn} + ε(p) p^(k-1) a_{n/p}` of Deligne–Serre's formula (1.6.1), the last
+-- term only when `p ∣ n`, with `k - 1` truncated subtraction. For a form of type `(k, ε)` with
+-- `k ≥ 1` and a prime `p ∤ N` it is the coefficient of `q^n` in `f|T_p`; for `k = 0` it is not.
 noncomputable def heckeCoeff {k : ℕ} (ε : DirichletCharacter ℂ N)
     (f : ModularForm (Gamma1 N) (k : ℤ)) (p n : ℕ) : ℂ :=
   qCoeff f (p * n) + ε (p : ZMod N) * (p : ℂ) ^ (k - 1) *
