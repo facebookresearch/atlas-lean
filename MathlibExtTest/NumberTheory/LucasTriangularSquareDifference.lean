@@ -62,3 +62,45 @@ example :
         lucasBracket fibonacciParameters 0) / fibonacciParameters.s *
           lucasBracket fibonacciParameters (0 + 1) ^ 3 :=
   lucasTriangular_sq_sub_sq fibonacciParameters 0
+
+private noncomputable def twoParameters : LucasParameters where
+  s := 2
+  t := 2
+  s_ne_zero := by norm_num
+  t_ne_zero := by norm_num
+  bracket_ne_zero n hn := by
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
+    obtain ⟨h₀, h₁, hrec⟩ := lucasBracketAux_recurrence 2 2
+    have hpos (j : ℕ) : 0 < lucasBracketAux 2 2 (j + 1) ∧ 0 ≤ lucasBracketAux 2 2 j := by
+      induction j with
+      | zero => norm_num [h₀, h₁]
+      | succ j ih =>
+        refine ⟨?_, ih.1.le⟩
+        rw [show j.succ + 1 = j + 2 by omega, hrec j]
+        exact add_pos_of_pos_of_nonneg (mul_pos (by norm_num) ih.1)
+          (mul_nonneg (by norm_num) ih.2)
+    exact (hpos m).1.ne'
+
+-- Nonunit parameters detect both a missing square on t and a missing division by s.
+example :
+    lucasnomial twoParameters 3 2 ^ 2 -
+        twoParameters.t ^ 2 * lucasnomial twoParameters 2 2 ^ 2 = 32 ∧
+      (lucasBracket twoParameters 3 + twoParameters.t * lucasBracket twoParameters 1) /
+        twoParameters.s * lucasBracket twoParameters 2 ^ 3 = 32 := by
+  have hs : twoParameters.s = 2 := rfl
+  have ht : twoParameters.t = 2 := rfl
+  obtain ⟨h₀, h₁⟩ := lucasBracket_initial twoParameters
+  have h₂ : lucasBracket twoParameters 2 = 2 := by
+    have h := bracket_succ_succ twoParameters 0
+    norm_num [hs, ht, h₀, h₁] at h
+    exact h
+  have h₃ : lucasBracket twoParameters 3 = 6 := by
+    have h := bracket_succ_succ twoParameters 1
+    norm_num [hs, ht, h₁, h₂] at h
+    exact h
+  constructor
+  · have h₃₂ := lucasnomial_add_two_two twoParameters 1
+    have h₂₂ := lucasnomial_add_two_two twoParameters 0
+    norm_num [hs, h₁, h₂, h₃] at h₃₂ h₂₂
+    norm_num [h₃₂, h₂₂, ht]
+  · norm_num [hs, ht, h₁, h₂, h₃]
