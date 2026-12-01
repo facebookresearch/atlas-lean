@@ -23,7 +23,7 @@ If some $b_{j,s} < 0$, no network satisfying the conditions generates the system
 ## Depends on
 
 - [Chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md)
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

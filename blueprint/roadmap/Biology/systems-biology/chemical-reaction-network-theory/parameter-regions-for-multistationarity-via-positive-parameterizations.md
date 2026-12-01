@@ -38,7 +38,7 @@ boundary equilibria, and (iii) a positive parameterization exists. Then:
 - [Global determinant criterion for a unique positive equilibrium in every class](determinant-criterion-for-unique-and-multiple-equilibria.md)
 - [Uniqueness criterion](../../not-yet-classified/multistationarity-degree-criterion/exists-unique-equilibrium.md)
 - [Multistationarity criterion](../../not-yet-classified/multistationarity-degree-criterion/multiple-equilibria.md)
-- [Mass-action vector field](../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

@@ -16,7 +16,7 @@ For mass-action (and other standard) kinetics the set of species with positive c
 ## Depends on
 
 - [Chemical reaction network](../../../../Dynamics/smooth-dynamics/reaction-network.md)
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 
