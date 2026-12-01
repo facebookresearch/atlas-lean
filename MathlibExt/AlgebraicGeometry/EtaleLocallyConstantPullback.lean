@@ -28,7 +28,9 @@ the sheaf `U ↦ F(U ×_{Y, α⁻¹} X)` on that of `Y`.
   functions on `X` is that on `Y`, as the composite of the identification of the constant sheaf
   with the locally constant functions, `α⁻¹ = (α⁻¹)_*` and `α⁻¹ M ≅ M`.
 * `pushforwardSectionsEquiv_locallyConstantPushforwardIso_inv`: on sections, its inverse is
-  restriction along the projection `U ×_{Y, α⁻¹} X ⟶ U`.
+  restriction along the projection `U ×_{Y, α⁻¹} X ⟶ U`, and
+  `locallyConstantPushforwardIso_hom_app`: the isomorphism itself is restriction along the inverse
+  of that projection.
 
 The base change functor of `EtaleCohomologyFunctoriality` is private, and its direct image is not
 exposed; this module reaches them with `import all`, and its two `Equiv.refl` bridges give a
@@ -214,5 +216,31 @@ theorem pushforwardSectionsEquiv_locallyConstantPushforwardIso_inv (U : Y.Etale�
         (pullback.fst U.unop.hom α.inv).continuous⟩) := by
   rw [locallyConstantPushforwardIso_inv_eq]
   rfl
+
+/-- On sections, `locallyConstantPushforwardIso` is restriction along the inverse of the
+projection `U ×_{Y, α⁻¹} X ⟶ U`. -/
+theorem locallyConstantPushforwardIso_hom_app (U : Y.Etaleᵒᵖ)
+    (m : ((pushforward α.inv).obj (Etale.locallyConstantModuleSheaf X Scalar M)).obj.obj U) :
+    (((locallyConstantPushforwardIso α M).hom.hom.app U).hom m).down =
+      (pushforwardSectionsEquiv α _ U m).down.comap
+        ⟨inv (pullback.fst U.unop.hom α.inv),
+          (inv (pullback.fst U.unop.hom α.inv)).continuous⟩ := by
+  have hm := pushforwardSectionsEquiv_locallyConstantPushforwardIso_inv α M U
+    (((locallyConstantPushforwardIso α M).hom.hom.app U).hom m)
+  have hi := congrArg (fun φ => (φ.hom.app U).hom m)
+    (Iso.hom_inv_id (locallyConstantPushforwardIso α M))
+  change ((locallyConstantPushforwardIso α M).inv.hom.app U).hom
+      (((locallyConstantPushforwardIso α M).hom.hom.app U).hom m) = m at hi
+  rw [hi] at hm
+  have key : ∀ s : LocallyConstant U.unop.left M,
+      s = (s.comap ⟨pullback.fst U.unop.hom α.inv,
+        (pullback.fst U.unop.hom α.inv).continuous⟩).comap
+        ⟨inv (pullback.fst U.unop.hom α.inv),
+          (inv (pullback.fst U.unop.hom α.inv)).continuous⟩ :=
+    fun s ↦ LocallyConstant.ext fun x ↦
+      congrArg s (congrArg (fun φ => φ x)
+        (IsIso.inv_hom_id (pullback.fst U.unop.hom α.inv))).symm
+  exact (key _).trans (congrArg (fun t => LocallyConstant.comap _ t)
+    (congrArg ULift.down hm).symm)
 
 end MathlibExt.AlgebraicGeometry.EtaleCohomologyFunctoriality
