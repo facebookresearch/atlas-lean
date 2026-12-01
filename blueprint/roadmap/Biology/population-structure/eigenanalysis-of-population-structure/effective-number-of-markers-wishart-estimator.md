@@ -21,12 +21,6 @@ are the unique solution $(\hat n, \hat\sigma^2)$ with $\hat n > 0$ of the two mo
 
 $$L_1 = m \hat n \hat\sigma^2, \qquad 2 L_2 + L_1^2 = m (m + 2)\, \hat n (\hat n + 2)\, \hat\sigma^4.$$
 
-## Depends on
-
-- [Matrix Law](../../../Probability/linear-models-multivariate/finite-real-wishart-matrices/matrix-law.md)
-- [Effective Count](effective-count.md)
-- [Fitted Variance](fitted-variance.md)
-
 ## Proof depends on
 
 - [The square of a standard normal variable is chi-square with one degree of freedom](../../../Probability/distributions/continuous/chi-square-distribution/gaussian-real-map-sq.md)

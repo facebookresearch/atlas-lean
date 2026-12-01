@@ -19,6 +19,7 @@ Equivalently $\mathbb{P}(P_{n,k}=p)=\dfrac{n!}{(n-p)!}\,\dfrac{B_{k,p}(\sigma_\b
 
 - [Ewens sampling formula](../ewens-prob.md)
 - [Partial Bell polynomial](../../../../Combinatorics/stirling-bell-eulerian/bell-fubini-numbers/partial-bell-polynomial.md)
+- [Sufficient statistic for a discrete family](../../../../Probability/statistical-estimation/sufficient-statistics-and-the-factorization-theo/is-sufficient-pmf.md)
 
 ## Proof depends on
 
