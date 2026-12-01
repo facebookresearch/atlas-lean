@@ -24,7 +24,7 @@ An analogous LDP with an explicit rate function, and the corresponding law of la
 
 ## Expansion
 
-By Cayley–Prüfer counting, the number of labeled trees with degree sequence $(d_1,\dots,d_N)$ is the multinomial coefficient $\binom{N-2}{d_1 - 1, \dots, d_N - 1}$. Grouping trees by their degree counts gives a weight $\binom{N}{\chi}\binom{N-2}{(d_j-1)}\, e^{-\beta H}$, whose logarithm is $-N J(\chi/N) + O(\ln N)$ by Stirling's formula. Projecting $\chi/N$ onto the constraint set $\mathcal{M}$ costs at most $2/N$. Comparing with an auxiliary sequence of measures through a ratio bound polynomial in $N$ then transfers Varadhan-type estimates to the Gibbs measures. The minimizer $p^*$ predicts the typical branching statistics of thermodynamically weighted RNA folds.
+By Cayley–Prüfer counting, the number of labeled trees with degree sequence $(d_1,\dots,d_N)$ is the multinomial coefficient $\binom{N-2}{d_1 - 1, \dots, d_N - 1}$. Grouping trees by their degree counts gives a weight $\binom{N}{\chi}\binom{N-2}{(d_j-1)}\, e^{-\beta H}$, whose logarithm is $-N J(\chi/N) + \ln((N-2)!) + O(\ln N)$ by Stirling's formula, uniformly in $\chi$; the term $\ln((N-2)!)$ does not depend on $\chi$ and cancels on normalization. Projecting $\chi/N$ onto the constraint set $\mathcal{M}$ costs at most $2/N$. Comparing with an auxiliary sequence of measures through a ratio bound polynomial in $N$ then transfers Varadhan-type estimates to the Gibbs measures. The minimizer $p^*$ predicts the typical branching statistics of thermodynamically weighted RNA folds.
 
 ## Sources
 

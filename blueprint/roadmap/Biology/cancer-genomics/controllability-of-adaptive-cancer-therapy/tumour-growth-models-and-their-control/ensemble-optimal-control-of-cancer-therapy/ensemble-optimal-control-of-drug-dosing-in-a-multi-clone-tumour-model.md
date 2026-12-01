@@ -15,7 +15,7 @@ $$\mathcal{J}(D) = \int_\Theta \int_0^T \ell\big(N_D^\theta(t)\big)\,dt\,d\mu(\t
 
 $$\nabla_D \mathcal{J}(t) = \int_\Theta g_D^\theta(t)\, F_1^\theta\big(X_D^\theta(t)\big)\,d\mu(\theta),$$
 
-where the covector $g_D^\theta$ solves the backward adjoint equation $\dot g = -\ell'(N)\,\mathbf{1}^\top - g\,(\partial_x F_0^\theta + D\,\partial_x F_1^\theta)$, $g(T) = 0$; moreover projecting $D - \eta\nabla\mathcal{J}$ onto $\mathcal{U}$ equals projecting after first projecting $-\nabla\mathcal{J}$ onto the tangent cone of $\mathcal{U}$.
+where the covector $g_D^\theta$ solves the backward adjoint equation $\dot g = -\ell'(N)\,\mathbf{1}^\top - g\,(\partial_x F_0^\theta + D\,\partial_x F_1^\theta)$, $g(T) = 0$; moreover, for every step size $\eta > 0$, projecting $D - \eta\nabla\mathcal{J}$ onto $\mathcal{U}$ gives the same result as projecting $D + \eta v$, where $v$ is the projection of $-\nabla\mathcal{J}$ onto the tangent cone of $\mathcal{U}$ at $D$ (Proposition 2.8).
 4. (Bang-bang structure.) An optimal dose minimises $\psi(t)\,v$ over $v \in [0,D_{\max}]$: $D^\star = 0$ where $\psi(t) > 0$ and $D^\star = D_{\max}$ where $\psi(t) < 0$, with switching function $\psi(t) = \int_\Theta g^\theta_{D^\star}(t)\,F_1^\theta(X^\theta_{D^\star}(t))\,d\mu(\theta)$; on a positive-measure set where $\psi = 0$ the control is singular. (The source's Remark 4 states the two cases the other way round; the form here is the one its Proposition 2.5 gives for a minimiser, since $\psi = \nabla\mathcal{J}$.)
 
 ## Expansion

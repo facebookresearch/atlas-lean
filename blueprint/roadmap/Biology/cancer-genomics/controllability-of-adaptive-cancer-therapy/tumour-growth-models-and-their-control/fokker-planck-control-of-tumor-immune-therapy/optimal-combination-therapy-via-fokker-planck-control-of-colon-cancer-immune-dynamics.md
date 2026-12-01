@@ -21,7 +21,7 @@ where $Q = \Omega \times (0, T_f)$ and $f^*$ is a target density concentrated on
 1. (Proposition 3.1) For non-negative $f_0 \in H^1(\Omega)$ and $U \in U_{ad}$, the Fokker-Planck system has a unique non-negative solution $f \in L^2(0, T_f; H^1(\Omega)) \cap C([0, T_f]; L^2(\Omega))$.
 2. (Proposition 3.2) The system is conservative: $\int_\Omega f(x,t)\, dx = \int_\Omega f_0\, dx$ for all $t$.
 3. (Proposition 3.3) $\| f(t) \|_{L^2(\Omega)} \le \| f_0 \|_{L^2(\Omega)} \exp\bigl( \| S^{-1} \|_2^2 N^2 t \bigr)$ with $N = \sup_{(x,U) \in \Omega \times U_{ad}} |F(x,U)|$, the supremum of the drift. (The source's Proposition 3.3 prints "$N = \sup_{\Omega\times U}|F(x,\theta)|$" with $\theta$ not defined; the page reads $\theta$ as the control, since $F(x,U)$ is the drift in the source's (3.7).)
-4. (Theorem 3.1, existence of optimal therapies) There is $(f^*_{\mathrm{opt}}, U^*) \in C([0, T_f]; H^1(\Omega)) \times U_{ad}$ with $f^*_{\mathrm{opt}}$ solving the Fokker-Planck system for $U^*$ and $U^*$ minimizing $J$ over $U_{ad}$.
+4. (Theorem 3.1, existence of optimal therapies) For non-negative $f_0 \in H^1(\Omega)$, there is $(f^*_{\mathrm{opt}}, U^*) \in C([0, T_f]; H^1(\Omega)) \times U_{ad}$ with $f^*_{\mathrm{opt}}$ solving the Fokker-Planck system for $U^*$ and $U^*$ minimizing $J$ over $U_{ad}$.
 
 ## Expansion
 
