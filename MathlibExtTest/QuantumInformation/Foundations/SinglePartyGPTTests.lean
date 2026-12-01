@@ -120,27 +120,6 @@ private lemma pairing_nonneg (e x : Plane) (he : e ∈ orthant) (hx : x ∈ orth
   rw [inner_plane]
   exact add_nonneg (mul_nonneg (he 0) (hx 0)) (mul_nonneg (he 1) (hx 1))
 
-private lemma state_affine_dimension : Module.finrank ℝ (affineSpan ℝ states).direction = 1 := by
-  have hpair : ({first, second} : Set Plane) ⊆ states := by
-    rw [insert_subset_iff, singleton_subset_iff]
-    exact ⟨first_state, second_state⟩
-  have heq : affineSpan ℝ states = affineSpan ℝ ({first, second} : Set Plane) := by
-    refine le_antisymm (affineSpan_le.mpr ?_) (affineSpan_mono ℝ hpair)
-    intro x hx
-    have h : x = x 0 • (first - second) + second := by
-      ext i
-      have hn : x 0 + x 1 = 1 := hx.2
-      fin_cases i <;>
-        simp [PiLp.smul_apply, PiLp.add_apply, PiLp.sub_apply, first, second, vec_zero, vec_one]
-      linarith
-    rw [h]
-    exact smul_vsub_rev_vadd_mem_affineSpan_pair (k := ℝ) (x 0) first second
-  have hne : first - second ≠ 0 := by
-    intro h
-    have h' := congrArg (fun x : Plane => x 0) h
-    norm_num [PiLp.sub_apply, PiLp.zero_apply, first, second, vec_zero, vec_one] at h'
-  rw [heq, direction_affineSpan, vectorSpan_pair, vsub_eq_sub, finrank_span_singleton hne]
-
 private lemma bitGPT : IsSinglePartyGPT (d := 1) unit orthant orthant states effects := by
   have hg : orthant.IsReproducing := .of_span_eq_top
     (span_eq_top_of_axes first_state.1 second_state.1)
@@ -148,9 +127,9 @@ private lemma bitGPT : IsSinglePartyGPT (d := 1) unit orthant orthant states eff
   rw [hstates, effects]
   refine isSinglePartyGPT_of_cones orthant_zero orthant_closed orthant_salient hg
     orthant_zero orthant_closed orthant_salient hg (fun e he x hx => pairing_nonneg e x he hx)
-    unit_interior ?_ (span_eq_top_of_axes first_effect second_effect)
-  rw [← hstates]
-  exact state_affine_dimension
+    unit_interior
+
+example : Module.finrank ℝ (affineSpan ℝ states).direction = 1 := bitGPT.finrank_direction
 
 -- The two actual probabilities at (1/4, 3/4) are computed without the GPT API.
 example : ⟪first, vec (1 / 4) (3 / 4)⟫ = 1 / 4 ∧
@@ -271,16 +250,17 @@ private lemma half_mem : halfEffect ∈ intervalEffects := by
 private lemma complement_half_mem : unit - halfEffect ∈ intervalEffects :=
   ⟨half_mem.2, by simpa only [sub_sub_cancel] using half_mem.1⟩
 
-private lemma span_intervalEffects : Submodule.span ℝ intervalEffects = ⊤ := by
+private lemma intervalEffectCone_reproducing : intervalEffectCone.IsReproducing := by
+  apply ConvexCone.IsReproducing.of_span_eq_top
   have hunit : unit ∈ intervalEffects := by
     rw [intervalEffects_iff]
     norm_num [unit, vec_zero, vec_one]
-  let L := Submodule.span ℝ intervalEffects
+  let L := Submodule.span ℝ (intervalEffectCone : Set Plane)
   have hsecond : (2 : ℝ) • halfEffect = second := by
     ext i
     fin_cases i <;> norm_num [PiLp.smul_apply, halfEffect, second, vec_zero, vec_one]
-  have h₂ : second ∈ L := hsecond ▸ L.smul_mem 2 (Submodule.subset_span half_mem)
-  have h₁ : first ∈ L := axes_complement' ▸ L.sub_mem (Submodule.subset_span hunit) h₂
+  have h₂ : second ∈ L := hsecond ▸ L.smul_mem 2 (Submodule.subset_span half_mem.1)
+  have h₁ : first ∈ L := axes_complement' ▸ L.sub_mem (Submodule.subset_span hunit.1) h₂
   apply top_unique
   rw [← span_eq_top_of_axes (s := (L : Set Plane)) h₁ h₂]
   exact Submodule.span_le.mpr Subset.rfl
@@ -305,10 +285,6 @@ private lemma intervalGPT : IsSinglePartyGPT (d := 1) unit orthant intervalEffec
     have hg : ∀ j : Fin 2, e j = 0 := Fin.forall_fin_two.mpr
       ⟨by linarith [h.1, h'.1], by linarith [h.1, h.2, h'.1, h'.2]⟩
     exact hg i
-  have hgen : intervalEffectCone.IsReproducing := .of_span_eq_top <| by
-    apply top_unique
-    rw [← span_intervalEffects]
-    exact Submodule.span_mono fun e he => he.1
   have hint : unit ∈ interior (intervalEffectCone : Set Plane) := by
     refine mem_interior.mpr ⟨{e : Plane | 0 < e 0} ∩ {e : Plane | e 0 < 2 * e 1},
       fun e he => ⟨he.1.le, he.2.le⟩, ?_, ?_⟩
@@ -322,13 +298,13 @@ private lemma intervalGPT : IsSinglePartyGPT (d := 1) unit orthant intervalEffec
   have hstates : states = {x | x ∈ orthant ∧ ⟪unit, x⟫ = 1} := by simp [states, inner_unit]
   rw [hstates, intervalEffects]
   refine isSinglePartyGPT_of_cones orthant_zero orthant_closed orthant_salient hg hzero hclosed
-    hsalient hgen ?_ hint ?_ span_intervalEffects
+    hsalient intervalEffectCone_reproducing ?_ hint
   · intro e he x hx
     have he' : 0 ≤ e 0 ∧ e 0 ≤ 2 * e 1 := he
     rw [inner_plane]
     exact add_nonneg (mul_nonneg he'.1 (hx 0)) (mul_nonneg (by linarith [he'.1, he'.2]) (hx 1))
-  · rw [← hstates]
-    exact state_affine_dimension
+
+example : Submodule.span ℝ intervalEffects = ⊤ := intervalGPT.span_effects
 
 -- An arbitrary physical effect has probability in [0,1] throughout the enlarged interval.
 private lemma interval_pairing {e x : Plane} (he : e ∈ intervalEffects) (hx : x 0 + x 1 = 1)
