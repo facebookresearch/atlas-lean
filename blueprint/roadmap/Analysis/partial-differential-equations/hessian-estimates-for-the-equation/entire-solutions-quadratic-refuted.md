@@ -6,7 +6,9 @@ There is a smooth, coordinate-convex, non-quadratic
 entire solution of `u₁₁u₂₂ = 1`; hence the growth condition in AimPL Problem 1.45 cannot be
 removed.
 
-Mooney and Savin construct such a solution in their Section 4 (their Theorem 1.3). By their Corollary 1 every such solution grows faster than quadratically, and the one their construction gives grows like `|x|² log |x|` along the diagonals.
+## Remarks
+
+- Mooney and Savin construct such a solution in their Section 4 (their Theorem 1.3). By their Corollary 1 every such solution grows faster than quadratically, and the one their construction gives grows like `|x|² log |x|` along the diagonals.
 
 ## Sources
 
