@@ -11,6 +11,7 @@ large numbers in mean square.
 - [The Koopman operator is composition with $T$](koopman-apply-ae-eq.md)
 - [The Koopman operator is a contraction](norm-koopman-le.md)
 - [Von Neumann's mean ergodic theorem](tendsto-birkhoff-average-koopman.md)
+- [Mean ergodic theorem for measure-preserving flows](mean-ergodic-theorem-for-measure-preserving-flows.md)
 
 ## Related topics
 
