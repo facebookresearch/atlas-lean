@@ -24,4 +24,7 @@ Dynamics of biochemical reaction networks and gene regulatory circuits: mass-act
 - [Delayed tumour-immune chemotherapy model](delayed-tumour-immune-chemotherapy-model/README.md)
 - [Two-compartment pump–leak model](two-compartment-pump-leak-model/README.md)
 - [Parameter estimation for dynamic models](parameter-estimation-for-dynamic-models/README.md)
+- [Actin–myosin bistability of lamellipodia](actin-myosin-bistability-of-lamellipodia/README.md)
+- [Nucleated polymerization models of prion strains](nucleated-polymerization-models-of-prion-strains/README.md)
+- [Structured cell-cycle models](structured-cell-cycle-models/README.md)
 - [Cell populations, physiology and cell mechanics](cell-populations-physiology-and-mechanics/README.md)
