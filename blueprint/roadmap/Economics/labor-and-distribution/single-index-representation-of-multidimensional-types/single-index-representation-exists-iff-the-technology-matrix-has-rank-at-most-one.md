@@ -11,7 +11,6 @@ With two skills and two attributes, $\operatorname{rank} Q \le 1$ means $\det Q 
 
 ## Proof depends on
 
-- [Bilinear flow surplus with multidimensional skills and job attributes](bilinear-flow-surplus-with-multidimensional-types.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md), used with both fields equal to $\mathbb R$
 
 *Only if.* Suppose $\xi(x, y) = \tilde\xi(I(x), J(y))$ with $\tilde\xi$, $I$, $J$ twice differentiable, and fix an interior point $(x, y)$. Differentiating along the coordinate line $t \mapsto y + t e_j$ by the one-variable chain rule gives $\partial_{y_j}\xi(x, y) = \partial_2\tilde\xi(I(x), J(y))\, \partial_j J(y)$, and differentiating this along $t \mapsto x + t e_k$ gives $\partial_{x_k}\partial_{y_j}\xi(x, y) = \partial_1\partial_2\tilde\xi(I(x), J(y))\, \partial_k I(x)\, \partial_j J(y)$. Since $\xi$ is bilinear, the left side is $q_{kj}$. Hence $Q = \alpha\,\beta^\top$ with $\alpha_k = \partial_1\partial_2\tilde\xi(I(x), J(y))\,\partial_k I(x)$ and $\beta_j = \partial_j J(y)$, so every column of $Q$ is a multiple of $\alpha$ and $\operatorname{rank} Q \le 1$.
