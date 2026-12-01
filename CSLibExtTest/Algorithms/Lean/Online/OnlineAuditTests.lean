@@ -22,3 +22,4 @@ set_option autoImplicit false
 #check @Cslib.Algorithms.Lean.Online.CompetitiveFramework.pagingProblem
 #check @Cslib.Algorithms.Lean.Online.CompetitiveFramework.lruStrategy
 #check @Cslib.Algorithms.Lean.Online.CompetitiveFramework.run_lruStrategy
+#check @Cslib.Algorithms.Lean.Online.CompetitiveFramework.algCost_lruStrategy
