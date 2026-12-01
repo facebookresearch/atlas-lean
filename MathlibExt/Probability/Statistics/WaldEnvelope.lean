@@ -321,8 +321,8 @@ section Tail
 /-- **The envelope at infinity has small mean far out.** Let `P` be a probability measure and
 `X 0` almost everywhere measurable. From an envelope at infinity `v` and for any `θ₀` (with
 `E ℓ θ₀ (X 0)` the Bochner integral `popCrit P ℓ X θ₀`, taken as `0` when `ℓ θ₀ (X 0)` is not
-integrable), some `n` and some integrable envelope of `ℓ θ` for every `θ ∈ S` at distance `> n`
-from `θc` have mean below `E ℓ θ₀ (X 0)`. -/
+integrable), some `n` and some measurable, integrable envelope of `ℓ θ` for every `θ ∈ S` at
+distance `> n` from `θc` have mean below `E ℓ θ₀ (X 0)`. -/
 theorem exists_tail_envelope_lt [IsProbabilityMeasure P] {S : Set Θ} {ℓ : Θ → α → ℝ}
     {X : ℕ → Ω → α} (hX : AEMeasurable (X 0) P) {θc θ₀ : Θ}
     (htail : HasTailEnvelope P S ℓ X θc) :

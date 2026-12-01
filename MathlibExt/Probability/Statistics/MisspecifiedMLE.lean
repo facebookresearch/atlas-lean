@@ -231,9 +231,7 @@ variable {𝓧 : Type*} [MeasurableSpace 𝓧]
 be a finite-dimensional real inner product space. If `θ₀ : E` is a local maximum of
 `θ ↦ ∫ ℓ θ dμ`, and on the ball of radius `δ > 0` about `θ₀` the function `ℓ · x` has gradient
 `ψ θ x` with `‖ψ θ x‖ ≤ G x` for an integrable `G`, `ℓ θ` is a.e. strongly measurable, `ℓ θ₀`
-integrable and `ψ θ₀` a.e. strongly measurable, then `∫ ψ θ₀ dμ = 0`. No model is involved:
-under misspecification this is the estimating equation `∫ ψ θ* dμ = 0` satisfied by the
-pseudo-true value. -/
+integrable and `ψ θ₀` a.e. strongly measurable, then `∫ ψ θ₀ dμ = 0`. -/
 theorem integral_eq_zero_of_isLocalMax {μ : Measure 𝓧} {ℓ : E → 𝓧 → ℝ} {ψ : E → 𝓧 → E}
     {θ₀ : E} {δ : ℝ} (hδ : 0 < δ) (hmax : IsLocalMax (fun θ => ∫ x, ℓ θ x ∂μ) θ₀)
     (hgrad : ∀ x, ∀ θ ∈ ball θ₀ δ, HasGradientAt (fun t => ℓ t x) (ψ θ x) θ)
