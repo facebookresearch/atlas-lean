@@ -107,7 +107,7 @@ private noncomputable def geometric : Discount where
     change ((1 : ℝ) / 2) ^ (n + 1) < ((1 : ℝ) / 2) ^ n
     rw [pow_succ]
     exact mul_lt_of_lt_one_right (pow_pos (by norm_num) _) (by norm_num)
-  tendsToZero := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  tendsto_zero := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
 
 private noncomputable def Dgeo : Set Discount := {geometric}
 private noncomputable def delayed : Formula Unit Dgeo :=
@@ -175,7 +175,14 @@ example : ((Formula.ofLTL (D := D) (.atom ())).value word 1 : ℝ) = 1 := by
     change 1 = 1 ∧ () = ()
     exact ⟨rfl, rfl⟩
   change (truthValue _ : ℝ) = 1
-  rw [truthValue, ite_eq_left h]
+  rw [truthValue_true h]
   rfl
+
+-- The same imported translation lemma gives zero before the atom occurs.
+example : (Formula.ofLTL (D := D) (.atom ())).value word 0 = ⊥ := by
+  rw [Formula.value_ofLTL]
+  apply truthValue_false
+  change ¬ (0 = 1 ∧ () = ())
+  exact fun h => Nat.zero_ne_one h.1
 
 end Cslib.LTL.Discounted.Tests

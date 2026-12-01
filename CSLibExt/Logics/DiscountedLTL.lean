@@ -35,8 +35,6 @@ open Filter
 
 universe u
 
-local instance : Fact ((0 : ℝ) ≤ 1) := ⟨zero_le_one⟩
-
 /-- A strictly decreasing sequence of unit-interval weights converging to zero. -/
 structure Discount where
   /-- The weight of a delay of `n` positions. -/
@@ -44,7 +42,7 @@ structure Discount where
   /-- Later positions receive strictly smaller weights. -/
   decreasing : StrictAnti weight
   /-- Arbitrarily late positions have weights arbitrarily close to zero. -/
-  tendsToZero : Tendsto (fun n => (weight n : ℝ)) atTop (nhds 0)
+  tendsto_zero : Tendsto (fun n => (weight n : ℝ)) atTop (nhds 0)
 
 /-- Discounted LTL with averaging over atoms `A` and the permitted family of discounts `D`. -/
 inductive Formula (A : Type u) (D : Set Discount) where
@@ -150,21 +148,27 @@ open Classical in
 /-- Embed a Boolean truth value in the unit interval, as one for truth and zero for falsity. -/
 noncomputable def truthValue (P : Prop) : unitInterval := if P then ⊤ else ⊥
 
-private theorem truthValue_true {p : Prop} (hp : p) : truthValue p = ⊤ := by
+/-- The unit-interval value of a true proposition is one. -/
+theorem truthValue_true {p : Prop} (hp : p) : truthValue p = ⊤ := by
   simp [truthValue, hp]
 
-private theorem truthValue_false {p : Prop} (hp : ¬p) : truthValue p = ⊥ := by
+/-- The unit-interval value of a false proposition is zero. -/
+theorem truthValue_false {p : Prop} (hp : ¬p) : truthValue p = ⊥ := by
   simp [truthValue, hp]
 
-private theorem symm_truthValue (p : Prop) :
+/-- Complementing the embedded truth value gives the value of the negation. -/
+theorem symm_truthValue (p : Prop) :
     unitInterval.symm (truthValue p) = truthValue (¬p) := by
   apply Subtype.ext
   by_cases hp : p <;> simp [truthValue, unitInterval.symm, hp]
 
-private theorem sup_truthValue (p q : Prop) : truthValue p ⊔ truthValue q = truthValue (p ∨ q) := by
+/-- The maximum of two embedded truth values gives the value of the disjunction. -/
+theorem sup_truthValue (p q : Prop) : truthValue p ⊔ truthValue q = truthValue (p ∨ q) := by
   by_cases hp : p <;> by_cases hq : q <;> simp [truthValue, hp, hq]
 
-private theorem untilScore_truthValue (l r : ℕ → Prop) :
+/-- On embedded truth values, undiscounted until is the existence of a right-hand witness
+preceded only by true left-hand propositions. -/
+theorem untilScore_truthValue (l r : ℕ → Prop) :
     untilScore (fun _ => 1) (fun n => truthValue (l n)) (fun n => truthValue (r n)) =
       truthValue (∃ n, r n ∧ ∀ j : Fin n, l j) := by
   classical
