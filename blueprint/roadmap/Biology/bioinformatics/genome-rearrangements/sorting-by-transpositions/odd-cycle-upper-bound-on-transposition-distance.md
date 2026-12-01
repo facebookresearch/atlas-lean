@@ -10,6 +10,10 @@ $$
 
 Since the right-hand side is nondecreasing in $n+1-c_{odd}(\pi)$, this gives $TD(n) \le 11 \lfloor n/16 \rfloor + \lfloor 3(n \bmod 16)/4 \rfloor$ for even $n$, where $n+1-c_{odd}(\pi)$ is even and hence at most $n$. For odd $n$ it gives only $TD(n) \le 11 \lfloor (n+1)/16 \rfloor + \lfloor 3((n+1) \bmod 16)/4 \rfloor$, because $c_{odd}(\pi)=0$ can occur (for $\pi=321$ the cycle graph consists of two cycles with two black edges each); the source's Corollary 37 states the even-$n$ form for all $n$. Moreover, an $O(n^6)$-time algorithm sorts every permutation within a factor $1.375$ of $d_t(\pi)$ without first transforming $\pi$ into a simple permutation.
 
+## Depends on
+
+- [Odd Cycles](odd-cycles.md)
+
 ## Expansion
 
 The lower bound (Bafna and Pevzner) holds because one transposition raises $c_{odd}$ by at most $2$ and the identity has $n+1$ odd cycles. The upper bound encodes $\pi$ algebraically as the even permutation $\sigma\pi^{-1}$ and transpositions as applicable $3$-cycles; a case analysis shows that whenever the norm of $\sigma\pi^{-1}$ is at least $8$ there is a sequence of $11$ transpositions raising $c_{odd}$ by $16$ (an $\tfrac{11}{8}$-sequence), and the remainder is finished with $2$-moves of ratio $\tfrac32$. The quotient of the two bounds is not uniformly at most $1.375$ (for $n+1-c_{odd}(\pi)=4$ it is $3/2$); it tends to $11/8$ as $n+1-c_{odd}(\pi)$ grows, since each $\tfrac{11}{8}$-sequence spends $11$ transpositions where the lower bound charges $8$. The approximation factor $1.375$ for every permutation (Theorem 39) needs the algorithm's first step: it applies a $(2,2)$-sequence (two transpositions that are both $2$-moves) when one exists, and otherwise, apart from the trivial case of a single oriented $3$-cycle, the lower bound can be raised by one; with this the ratio is at most $\tfrac{11}{8}$ in every residue class (Table 1 of the source).
