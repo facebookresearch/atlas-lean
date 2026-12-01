@@ -18,6 +18,9 @@ A `Vector Taxon R` records the ranks from the root to a full label. Its list pre
 clades, with `[]` the root. Distinct database records may have identical labels. The expected
 taxonomy retains the longest prefix shared with **some** training record, not a prefix shared
 with **all** of them. Sequences themselves play no part once their record labels are known.
+The operations below assume decidable equality on taxa, records, or group labels wherever they
+compare them. Fold assignments take values in `Fin K`; scoring ranks take values in `Fin R`,
+with index zero denoting the first rank.
 
 Source: M. S. Robeson II et al., *RESCRIPt: Reproducible sequence taxonomy reference database
 management*, PLoS Computational Biology 17 (2021), e1009581, Methods, “Reference database
@@ -32,27 +35,26 @@ variable {Taxon Record : Type*} {R : ℕ}
 
 open Cslib.Algorithms.Lean.SuffixArray (lcp le_lcp_iff lcp_le_left take_eq_of_le_lcp)
 
-/-- Number of consecutive equal ranks, using the library's longest-common-prefix length. -/
-abbrev sharedPrefixLen [DecidableEq Taxon] (xs ys : List Taxon) : ℕ := lcp xs ys
-
-/-- Greatest depth shared by the query with any one training label; zero on empty training. -/
+/-- The maximum length of a common prefix of `query` and any one training label, or zero if
+`training` is empty. -/
 def supportedDepth [DecidableEq Taxon] (label : Record → Vector Taxon R)
     (training : Finset Record) (query : Vector Taxon R) : ℕ :=
-  training.sup fun s ↦ sharedPrefixLen query.toList (label s).toList
+  training.sup fun s ↦ lcp query.toList (label s).toList
 
-/-- The expected taxonomy is the path from the root to the deepest represented clade. -/
+/-- The first `supportedDepth label training query` ranks of `query`, in order from the root. -/
 def expectedTaxonomy [DecidableEq Taxon] (label : Record → Vector Taxon R)
     (training : Finset Record) (query : Vector Taxon R) : List Taxon :=
   query.toList.take (supportedDepth label training query)
 
-/-- A positive rank is supported exactly when a training record agrees through that rank. -/
+/-- For `0 < n`, the supported depth is at least `n` if and only if `n ≤ R` and some training
+label agrees with the query on its first `n` ranks. -/
 theorem le_supportedDepth_iff [DecidableEq Taxon] {label : Record → Vector Taxon R}
     {training : Finset Record} {query : Vector Taxon R} {n : ℕ} (hn : 0 < n) :
     n ≤ supportedDepth label training query ↔
       n ≤ R ∧ ∃ s ∈ training, query.toList.take n = (label s).toList.take n := by
   unfold supportedDepth
   rw [Finset.le_sup_iff hn]
-  simp only [sharedPrefixLen, le_lcp_iff, Vector.length_toList, min_self]
+  simp only [le_lcp_iff, Vector.length_toList, min_self]
   constructor
   · rintro ⟨s, hs, h, he⟩
     exact ⟨h, s, hs, he⟩
@@ -64,7 +66,7 @@ section Truncation
 variable [DecidableEq Taxon] {label : Record → Vector Taxon R} {A B : Finset Record}
   {q : Vector Taxon R}
 
-/-- Training support cannot extend beyond the last rank. -/
+/-- The depth supported by `A` for query `q` is at most the full label length `R`. -/
 theorem supportedDepth_le : supportedDepth label A q ≤ R :=
   Finset.sup_le fun s _ ↦ by
     simpa using lcp_le_left q.toList (label s).toList
@@ -74,14 +76,15 @@ theorem supportedDepth_le : supportedDepth label A q ≤ R :=
     (expectedTaxonomy label A q).length = supportedDepth label A q := by
   simp [expectedTaxonomy, Nat.min_eq_left supportedDepth_le]
 
-/-- Truncation never changes an ancestor or switches to a neighboring branch. -/
+/-- The expected taxonomy of `q` is a prefix of its full label `q.toList`. -/
 theorem expectedTaxonomy_prefix : expectedTaxonomy label A q <+: q.toList := List.take_prefix _ _
 
-/-- Retaining more training records cannot reduce the depth of the expected taxonomy. -/
+/-- If `A ⊆ B`, the depth supported by `A` for `q` is at most the depth supported by `B`. -/
 theorem supportedDepth_mono (h : A ⊆ B) : supportedDepth label A q ≤ supportedDepth label B q :=
   Finset.sup_mono h
 
-/-- With more training records the expected path extends the old one. -/
+/-- If `A ⊆ B`, the expected taxonomy of `q` with training set `A` is a prefix of its
+expected taxonomy with training set `B`. -/
 theorem expectedTaxonomy_prefix_of_subset (h : A ⊆ B) :
     expectedTaxonomy label A q <+: expectedTaxonomy label B q :=
   List.take_prefix_take_left (supportedDepth_mono h)
@@ -90,7 +93,7 @@ theorem expectedTaxonomy_prefix_of_subset (h : A ⊆ B) :
 In particular the construction does not assemble a label from ranks of different records. -/
 theorem exists_training_prefix (h : A.Nonempty) :
     ∃ s ∈ A, expectedTaxonomy label A q <+: (label s).toList := by
-  obtain ⟨s, hs, hd⟩ := A.exists_mem_eq_sup h (fun t ↦ sharedPrefixLen q.toList (label t).toList)
+  obtain ⟨s, hs, hd⟩ := A.exists_mem_eq_sup h (fun t ↦ lcp q.toList (label t).toList)
   have he := take_eq_of_le_lcp hd.le
   refine ⟨s, hs, ?_⟩
   unfold expectedTaxonomy supportedDepth
@@ -109,13 +112,14 @@ theorem expectedTaxonomy_eq_full_iff :
       List.take_of_length_le v.length_toList.le
     simp [h, take_full, Vector.toList_inj, eq_comm (a := q)]
 
-/-- Fitting and testing on the whole database supplies the full target for every member.
-This is a bound on available resolution, not a guarantee about a classifier's prediction. -/
+/-- For `s ∈ A`, the expected taxonomy of `label s` with training set `A` is the full
+`(label s).toList`. This bounds the available resolution, not classifier accuracy. -/
 theorem expectedTaxonomy_of_mem {s : Record} (hs : s ∈ A) :
     expectedTaxonomy label A (label s) = (label s).toList :=
   expectedTaxonomy_eq_full_iff.mpr (.inr ⟨s, hs, rfl⟩)
 
-/-- No training label shares rank one exactly when the query truncates to the root. -/
+/-- If `0 < R`, the expected taxonomy is `[]` if and only if every training label differs
+from `q` at the first rank. -/
 theorem expectedTaxonomy_eq_nil_iff (hR : 0 < R) : expectedTaxonomy label A q = [] ↔
     ∀ s ∈ A, q.toList.take 1 ≠ (label s).toList.take 1 := by
   rw [← List.length_eq_zero_iff, length_expectedTaxonomy,
@@ -129,11 +133,11 @@ section Folds
 
 variable {K : ℕ}
 
-/-- The test set of fold `k` is the fiber of the fold assignment in the database. -/
+/-- The records `s ∈ db` for which `fold s = k`. -/
 def heldOut (db : Finset Record) (fold : Record → Fin K) (k : Fin K) : Finset Record :=
   db.filter fun s ↦ fold s = k
 
-/-- The complementary training records; exclusion is by record, not by label. -/
+/-- The set difference `db \ heldOut db fold k`; exclusion is by record, not by label. -/
 def trainingFold [DecidableEq Record] (db : Finset Record) (fold : Record → Fin K)
     (k : Fin K) : Finset Record := db \ heldOut db fold k
 
@@ -168,13 +172,14 @@ theorem heldOut_partition : Disjoint (heldOut db fold k) (trainingFold db fold k
     heldOut db fold k ∪ trainingFold db fold k = db :=
   ⟨Finset.disjoint_sdiff, Finset.union_sdiff_of_subset (Finset.filter_subset _ _)⟩
 
-/-- The cross-validated target of a record uses the complement of its own fold. -/
+/-- The expected taxonomy of `label s` with training set `trainingFold db fold (fold s)`: the
+longest prefix of that label represented outside the fold of `s`, or `[]` if none is represented. -/
 def foldExpectedTaxonomy [DecidableEq Taxon] (label : Record → Vector Taxon R)
     (db : Finset Record) (fold : Record → Fin K) (s : Record) : List Taxon :=
   expectedTaxonomy label (trainingFold db fold (fold s)) (label s)
 
-/-- At positive depth, full resolution on a held-out query is equivalent to an identical
-label on a record *outside* its fold; a duplicate in the same fold does not suffice. -/
+/-- If `0 < R`, the target for `s` is its full label if and only if some `t ∈ db` satisfies
+`fold t ≠ fold s` and `label t = label s`. No membership assumption on `s` is needed. -/
 theorem foldExpectedTaxonomy_eq_full_iff [DecidableEq Taxon] (hR : 0 < R)
     (label : Record → Vector Taxon R) (s : Record) :
     foldExpectedTaxonomy label db fold s = (label s).toList ↔
@@ -183,22 +188,22 @@ theorem foldExpectedTaxonomy_eq_full_iff [DecidableEq Taxon] (hR : 0 < R)
     mem_trainingFold]
   grind
 
-/-- Coarsening the split can only shorten the supported path **when the new held-out set
-contains the old one**. The numbers of folds alone do not imply this containment. -/
+/-- If the held-out set for `s` under `fold` is contained in its held-out set under `coarse`,
+the target under `coarse` is a prefix of the target under `fold`. Fold count alone is not enough. -/
 theorem foldExpectedTaxonomy_prefix_of_heldOut_subset [DecidableEq Taxon] {J : ℕ}
     (label : Record → Vector Taxon R) (coarse : Record → Fin J) (s : Record)
     (h : heldOut db fold (fold s) ⊆ heldOut db coarse (coarse s)) :
     foldExpectedTaxonomy label db coarse s <+: foldExpectedTaxonomy label db fold s :=
   expectedTaxonomy_prefix_of_subset (Finset.sdiff_subset_sdiff (by rfl) h)
 
-/-- Held-out records whose full label is absent from training. Several records with the same
-label can all be singletons *relative to training* when they are all held out together. -/
+/-- The records `s ∈ db ∩ held` whose full label occurs on no record in `db \ held`. Distinct
+records with the same label can all qualify when they are held out together. -/
 def singletonQueries [DecidableEq Taxon] (label : Record → Vector Taxon R)
     (db held : Finset Record) : Finset Record :=
   (db ∩ held).filter fun s ↦ ∀ t ∈ db \ held, label t ≠ label s
 
-/-- Enlarging a held-out set preserves every existing training-relative singleton; its
-cardinality therefore cannot decrease. No strict increase is guaranteed. -/
+/-- If `small ⊆ large`, every training-relative singleton for `small` is also a singleton
+for `large` in the same database. -/
 theorem singletonQueries_mono [DecidableEq Taxon] (label : Record → Vector Taxon R)
     {small large : Finset Record} (h : small ⊆ large) :
     singletonQueries label db small ⊆ singletonQueries label db large := by
@@ -208,7 +213,8 @@ theorem singletonQueries_mono [DecidableEq Taxon] (label : Record → Vector Tax
   exact Finset.mem_filter.mpr ⟨Finset.mem_inter.mpr ⟨hdb, h ha⟩,
     fun t ht ↦ habs t (Finset.sdiff_subset_sdiff (by rfl) h ht)⟩
 
-/-- At positive depth the singletons are exactly the held-out queries that lose a rank. -/
+/-- If `0 < R` and `s ∈ db ∩ held`, then `s` is a training-relative singleton if and only
+if its expected taxonomy with training set `db \ held` differs from its full label. -/
 theorem mem_singletonQueries_iff [DecidableEq Taxon] (hR : 0 < R)
     (label : Record → Vector Taxon R) {held : Finset Record} {s : Record} (hs : s ∈ db ∩ held) :
     s ∈ singletonQueries label db held ↔ expectedTaxonomy label (db \ held) (label s) ≠
@@ -231,10 +237,10 @@ inductive RankOutcome where
   | misclassified
   deriving DecidableEq
 
-/-- Compare whole prefixes through the requested rank (`0 : Fin R` is rank one). A root-only
-expected path has no represented first rank, so the query has no benchmark outcome (`none`),
-regardless of the prediction. A nonempty expected path remains scorable even at deeper ranks:
-stopping exactly at that clade is correct. -/
+/-- For `rank : Fin R`, compare both paths after taking their first `rank.val + 1` entries.
+An empty expected path gives `none` for every prediction. Otherwise the outcome is `correct`
+for equal prefixes, `underclassified` for a predicted proper prefix of the expected one,
+`overclassified` for the reverse proper prefix, and `misclassified` for incomparable prefixes. -/
 def outcomeAtRank [DecidableEq Taxon] (rank : Fin R) (expected predicted : List Taxon) :
     Option RankOutcome :=
   if expected.isEmpty then none else
@@ -245,7 +251,8 @@ def outcomeAtRank [DecidableEq Taxon] (rank : Fin R) (expected predicted : List 
       else if e <+: p then .overclassified
       else .misclassified
 
-/-- Exactly the mathematical root target is outside the benchmark's scoring domain. -/
+/-- At any `rank : Fin R` and for any prediction, the outcome is `none` if and only if the
+expected path is `[]`. -/
 @[simp] theorem outcomeAtRank_eq_none_iff [DecidableEq Taxon] (rank : Fin R)
     (expected predicted : List Taxon) : outcomeAtRank rank expected predicted = none ↔
     expected = [] := by
@@ -261,11 +268,13 @@ structure RankCounts where
   fn : ℕ
   deriving DecidableEq
 
-/-- Count each scorable record once, against the target computed without its own fold. Root-only
-queries are excluded from all three counts, not counted as correct abstentions or errors. This
-reports scores on the supported subset; RESCRIPt's cross-validation rejects an unknown kingdom.
-For a scorable query, a wrong-branch or too-deep call contributes both a false positive and a
-false negative; stopping early on the right branch contributes only a false negative.
+/-- Pool counts at `rank` over the records of `db`, comparing each prediction with that
+record's `foldExpectedTaxonomy`. An exact match contributes one TP; an early stop on the correct
+branch contributes one FN; an overclassification or wrong-branch call contributes one FP and one
+FN. A root-only target contributes nothing to any count. In contrast, RESCRIPt 2024.10.0 raises
+`RuntimeError` before scoring when no training label shares the query's first rank; see
+`_relabel_stratified_taxonomy` in the tagged implementation:
+<https://github.com/bokulich-lab/RESCRIPt/blob/2024.10.0/rescript/cross_validate.py>.
 
 Source: Bokulich et al., *Microbiome* 6 (2018), 90, Methods, “Novel taxon” simulation analysis
 and “Performance analyses using simulated reads” (<https://doi.org/10.1186/s40168-018-0470-z>). -/
@@ -283,19 +292,20 @@ def RankCounts.precision (c : RankCounts) : ℚ := (c.tp : ℚ) / (c.tp + c.fp :
 /-- Rankwise recall, `TP / (TP + FN)`, with a zero denominator scored as zero. -/
 def RankCounts.recall (c : RankCounts) : ℚ := (c.tp : ℚ) / (c.tp + c.fn : ℕ)
 
-/-- Rankwise F-measure is the harmonic mean of precision and recall (zero if both vanish). -/
+/-- Rankwise F-measure, `2 * precision * recall / (precision + recall)`, zero when both vanish. -/
 def RankCounts.fMeasure (c : RankCounts) : ℚ :=
   2 * c.precision * c.recall / (c.precision + c.recall)
 
 /-! ### Companion database summary -/
 
-/-- Relative frequency of an observed group among the records, not among the distinct labels.
-For rankwise label frequencies use `group s = (label s).toList.take n`. -/
+/-- The number of records `s ∈ db` with `group s = g`, divided by `db.card`; the value is
+zero for an empty database. For rankwise frequencies, group records by `(label s).toList.take n`. -/
 noncomputable def groupFrequency {Group : Type*} [DecidableEq Group] (db : Finset Record)
     (group : Record → Group) (g : Group) : ℝ :=
   ((db.filter fun s ↦ group s = g).card : ℝ) / db.card
 
-/-- The empirical frequencies on a nonempty database sum to one. -/
+/-- If `db` is nonempty, the sum of `groupFrequency db group g` over `g ∈ db.image group`
+is one. -/
 theorem sum_groupFrequency {Group : Type*} [DecidableEq Group] {db : Finset Record}
     (h : db.Nonempty) (group : Record → Group) :
     ∑ g ∈ db.image group, groupFrequency db group g = 1 := by
@@ -303,14 +313,14 @@ theorem sum_groupFrequency {Group : Type*} [DecidableEq Group] {db : Finset Reco
     ← Finset.card_eq_sum_card_image]
   exact mul_inv_cancel₀ (Nat.cast_ne_zero.mpr h.card_pos.ne')
 
-/-- Empirical Shannon entropy in nats, using the natural logarithm as in RESCRIPt. The sum is
-over observed groups, so zero-frequency categories do not contribute. On no observations the
-empty sum returns zero by convention; there is no empirical probability law in that case. -/
+/-- Empirical Shannon entropy in nats: the negative sum of `p * Real.log p` over the distinct
+observed groups, with `p = groupFrequency db group g`. The empty database gives zero by the
+empty-sum convention, not an empirical probability law. -/
 noncomputable def empiricalEntropy {Group : Type*} [DecidableEq Group] (db : Finset Record)
     (group : Record → Group) : ℝ :=
   -∑ g ∈ db.image group, groupFrequency db group g * Real.log (groupFrequency db group g)
 
-/-- All records in a single group carry zero empirical entropy. -/
+/-- For a constant grouping `fun _ ↦ g`, empirical entropy is zero, even if `db` is empty. -/
 @[simp] theorem empiricalEntropy_const {Group : Type*} [DecidableEq Group] (db : Finset Record)
     (g : Group) : empiricalEntropy db (fun _ ↦ g) = 0 := by
   rcases db.eq_empty_or_nonempty with rfl | h

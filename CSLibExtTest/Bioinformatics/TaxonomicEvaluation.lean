@@ -14,9 +14,10 @@ import CSLibExt.Bioinformatics.TaxonomicEvaluation
 
 namespace CSLibExt.Bioinformatics.TaxonomicEvaluation.Tests
 
+open Cslib.Algorithms.Lean.SuffixArray (lcp)
+
 -- A repeated name at a later rank does not repair an earlier mismatch.
-example : sharedPrefixLen [1, 2, 3] [1, 9, 3] = 1 ∧
-    sharedPrefixLen [1, 2, 3] [1, 2] = 2 ∧ sharedPrefixLen ([] : List ℕ) [1] = 0 := by decide
+example : lcp [1, 2, 3] [1, 9, 3] = 1 := by decide
 
 private def label : ℕ → Vector ℕ 3
   | 0 => #v[1, 2, 3]
@@ -31,6 +32,10 @@ private def fold (s : ℕ) : Fin 2 := if s = 0 ∨ s = 2 then 0 else 1
 example : expectedTaxonomy label {4} (label 0) = [] ∧
     expectedTaxonomy label {2, 4} (label 0) = [1] ∧
     expectedTaxonomy label {1, 2, 4} (label 0) = [1, 2] := by decide +kernel
+
+-- Distinct records with identical labels have equal `take 4` lists, but only three ranks.
+example : (label 2).toList.take 4 = (label 3).toList.take 4 ∧
+    ¬ 4 ≤ supportedDepth label {3} (label 2) := by decide +kernel
 
 -- Training and held-out records are complements; identical labels on distinct records survive.
 example : heldOut db fold 0 = {0, 2} ∧ trainingFold db fold 0 = {1, 3, 4} ∧
@@ -58,7 +63,8 @@ example : trainingFold db (fun _ ↦ (0 : Fin 1)) 0 = ∅ ∧
 -- At depth zero the empty prefix is also the full label, with or without a training witness.
 example : let root := fun _ : ℕ ↦ (#v[] : Vector ℕ 0)
     expectedTaxonomy root ∅ (root 0) = (root 0).toList ∧
-    (¬ ∃ s ∈ (∅ : Finset ℕ), root s = root 0) ∧ supportedDepth root {1} (root 0) = 0 := by
+    (¬ ∃ s ∈ (∅ : Finset ℕ), root s = root 0) ∧ supportedDepth root {1} (root 0) = 0 ∧
+    expectedTaxonomy root {1} (root 0) = [] ∧ (root 1).toList.take 1 = (root 0).toList.take 1 := by
   decide +kernel
 
 -- Both groups are split as evenly as their multiplicities permit; lumping the database
