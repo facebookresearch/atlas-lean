@@ -2,9 +2,9 @@
 
 **Model.** The chemotaxis pathway of *Rhodobacter sphaeroides* has two receptor clusters: transmembrane receptors that sense the external ligand $L(t)$ and cytoplasmic receptors that sense an internalized signal $\tilde L(t)$. Let $a, \tilde a \in (0,1)$ be the activities of the two clusters and $m, \tilde m$ their methylation levels. Under a Monod–Wyman–Changeux (two-state allosteric) model,
 
-$$a = \frac{1}{1 + \exp\big(-g_m(m) - g_L(L)\big)}, \qquad g_m(m) = \alpha(m_0 - m), \qquad g_L(L) = \ln\Big(1 + \frac{L}{K_I}\Big) - \ln\Big(1 + \frac{L}{K_A}\Big),$$
+$$a = \frac{1}{1 + \exp\big(g_m(m) + g_L(L)\big)}, \qquad g_m(m) = \alpha(m_0 - m), \qquad g_L(L) = \ln\Big(1 + \frac{L}{K_I}\Big) - \ln\Big(1 + \frac{L}{K_A}\Big),$$
 
-with $K_A \gg K_I > 0$ (ligand binds inactive receptors more strongly). The formula for $\tilde a$ is the same, with $\tilde\alpha, \tilde m_0, \tilde K_I, \tilde K_A$ and $\tilde L$. In the intermediate range $K_I \ll L \ll K_A$ (and likewise for $\tilde L$) this becomes
+with $\alpha > 0$ and $K_A \gg K_I > 0$ (ligand binds inactive receptors more strongly). The formula for $\tilde a$ is the same, with $\tilde\alpha > 0$, $\tilde m_0, \tilde K_I, \tilde K_A$ and $\tilde L$. This is the source's activity $1/(1 + \exp(-E_\Delta))$ with free-energy difference $E_\Delta = -[g_m(m) + g_L(L)]$, so the activity decreases in $L$; the source takes $\alpha = \tilde\alpha = 2$ and $m_0 = \tilde m_0 = 5$. Positivity of $\alpha, \tilde\alpha$ is needed: at $\alpha = 0$ the activity does not depend on $m$, scaling $L$ by $p$ changes it, and the shift $m \mapsto m + \alpha^{-1}\log p$ in the proof is undefined. In the intermediate range $K_I \ll L \ll K_A$ (and likewise for $\tilde L$) this becomes
 
 $$a \approx G(m, L) = \frac{1}{1 + e^{\alpha(m_0 - m)}\,L/K_I}, \qquad \tilde a \approx \tilde G(\tilde m, \tilde L) = \frac{1}{1 + e^{\tilde\alpha(\tilde m_0 - \tilde m)}\,\tilde L/\tilde K_I}.$$
 

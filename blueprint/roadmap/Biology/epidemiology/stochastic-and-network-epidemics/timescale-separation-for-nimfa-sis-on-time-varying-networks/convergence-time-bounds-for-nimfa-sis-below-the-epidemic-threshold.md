@@ -18,7 +18,7 @@ $$\overline T(r) \le \frac{1}{1 - R_0(G,\tau)}\log\frac1r .$$
 
 **Lemma (above threshold, no uniform bound).** If $\tau > \tau_c^{(1)}$, then for every horizon $\mathcal T$ and tolerance $r < y_\infty$ there is $\varepsilon(r) > 0$ such that the start $V(0) = \varepsilon(r)u$ keeps $|y(t) - y_\infty| > r$ for all $t \le \mathcal T$: starts close to the disease-free state converge arbitrarily slowly.
 
-So the quenched-regime boundary is governed by $R_0$ and blows up as $R_0 \to 1$: near the epidemic threshold, timescale separation fails.
+So the bound above on the quenched-regime boundary is governed by $R_0$, and it is this bound that diverges as $R_0$ increases to $1$. The upper-transition time itself stays finite at the threshold: on the complete graph $K_N$ at $R_0 = 1$, started from $u$, the prevalence is $y(t) = 1/(1+t)$ (a lemma in the source's appendix, for every regular graph at $\tau = \tau_c^{(1)}$); since $y_\infty = 0$ there and monotonicity makes every other start decay at least as fast, $\overline T(r) = (1-r)/r$, of order $1/r$ rather than $\log(1/r)$.
 
 ## Proof sketch
 

@@ -12,7 +12,7 @@ $$\limsup_{N\to\infty}\frac1N\log\mathbf{P}\Big[\sup_{t\le T}\Big(\|V_N - v\|^2 
 
 for constants $B(T), C > 0$.
 
-**Theorem (central limit theorems).** Under the same hypotheses:
+**Theorem (central limit theorems).** Under the same hypotheses, and with identical initial conditions $X_N(0) = X(0) = X_0$ for the stochastic model $X_N = (V_N, \mathbf{e}_N)$ and the deterministic model $X = (v, \mathbf{g})$ (as in the source's Theorems 2.2–2.5; otherwise $\sqrt{N}(X_N(0) - X(0))$ can diverge):
 1. The compensated channel fluctuations $R_N = \sqrt{N}\big(\mathbf{e}_N(t) - \mathbf{e}_N(0) - \int_0^t b(X_N(s))\,ds\big)$ converge in law to $\int_0^t\sigma(X(s))\,dW_s$, where $b$ is the drift of $(D)$ and $\sigma^{(j)}\sigma^{(j)\mathsf T} = G^{(j)}$ is the channel-transition covariance evaluated along the deterministic solution.
 2. $Z_N = \sqrt{N}(X_N - X)$ converges in law to the Gaussian process $Z$ solving the linearised equation $dZ = DF(X(t))Z\,dt + (0, \sigma(X(t))\,dW)$ (equivalently, an explicit equation for its characteristic function).
 3. *Spike times.* If the deterministic trajectory reaches a threshold surface $\{\phi = 0\}$ transversally at time $\tau$ ($\nabla\phi\cdot F < 0$ there) and $\tau_N$ is the corresponding hitting time of $X_N$, then

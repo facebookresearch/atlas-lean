@@ -18,7 +18,7 @@ with recruitment $\Lambda$, natural mortality $\mu$, disease mortality $\mu'$ an
 
 $$\mathcal R_0=\frac{\Lambda\beta\,(\delta\upsilon+1-\upsilon)}{\mu(\mu+\mu'+\alpha)} .$$
 
-3. When $\mathcal R_0>1$ there is a unique positive endemic equilibrium $e^{(1)}$, given explicitly in terms of the total infected level $I^{(1)}=I_1^{(1)}+I_2^{(1)}$.
+3. There is a positive endemic equilibrium if and only if $\mathcal R_0>1$, and it is then unique: $e^{(1)}$, given explicitly in terms of the total infected level $I^{(1)}=I_1^{(1)}+I_2^{(1)}$.
 
 ## Proof sketch
 

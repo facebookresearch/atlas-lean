@@ -1,4 +1,4 @@
-# Stochastic reaction–diffusion SIR models with Lévy jumps
+# Stochastic reaction–diffusion SIR models with Levy jumps
 
 Spatial SIR systems driven by proportional pure-jump noise: mild solutions, approximation and positivity.
 

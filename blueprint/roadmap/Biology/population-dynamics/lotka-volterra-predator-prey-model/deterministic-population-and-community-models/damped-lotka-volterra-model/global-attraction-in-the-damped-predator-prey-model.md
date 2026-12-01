@@ -4,7 +4,7 @@
 
 $$\frac{dx}{dt} = \delta - \alpha x - \beta xy, \qquad \frac{dy}{dt} = \gamma xy - \sigma y,$$
 
-with $\alpha, \beta, \gamma, \delta, \sigma > 0$, adds to the classical model ($\delta = \alpha = 0$, $\beta = \gamma$) a constant prey inflow $\delta$ and linear prey loss $\alpha$. The same equations describe target cells $x$ and infected cells $y$ in basic virus dynamics, susceptibles and infectives in SIR models with demography (Soper's model is $\alpha = 0$), and nutrient–hormone interactions in plant growth. The positive quadrant is invariant; the predator-free equilibrium is $(\delta/\alpha, 0)$.
+with $\alpha, \beta, \gamma, \delta, \sigma > 0$, replaces the prey growth term $ax$ ($a > 0$) of the classical Lotka–Volterra model by a constant prey inflow $\delta$ and a linear prey loss $\alpha x$; with $\delta = \alpha = 0$ and $\beta = \gamma$ it is the SIR model. (The source writes "When $\beta=\gamma$ and $\delta=0$ this is the classical Lotka-Volterra model, and when also $\alpha=0$, it becomes the SIR model"; its classical case needs $\alpha = -a < 0$, outside the positive parameters assumed here.) The same equations describe target cells $x$ and infected cells $y$ in basic virus dynamics, susceptibles and infectives in SIR models with demography (Soper's model is $\alpha = 0$), and nutrient–hormone interactions in plant growth. The positive quadrant is invariant; the predator-free equilibrium is $(\delta/\alpha, 0)$.
 
 **Theorem.** Suppose $\gamma\delta > \alpha\sigma$ (equivalently $\mathcal{R} = \frac{\gamma\delta}{\alpha\sigma} > 1$) and put $a = \frac{\gamma}{\sigma}\delta - \alpha > 0$. Then the coexistence equilibrium
 

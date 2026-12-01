@@ -16,21 +16,21 @@ $$
 \nu=-\frac1\theta+\frac{g}{\sqrt{2\pi(1+g^2v_0)}}\,a_k(\nu),\qquad k\in\mathbb{Z}.
 $$
 
-In particular no instability can originate in the variance equation. With $a_M$ the Fourier coefficient of largest real part, the homogeneous state is linearly stable whenever
+In particular no instability can originate in the variance equation, and the homogeneous state is linearly stable if and only if every characteristic root has negative real part. *Without delays* ($\tau \equiv 0$) the coefficients $a_k = \int_\Gamma J(r)e^{-2\pi ikr}\,dr$ do not depend on $\nu$, the roots are $-2/\theta$ and $\nu_k = -1/\theta + a_k\,g/\sqrt{2\pi(1+g^2v_0)}$, and with $a_M$ the Fourier coefficient of largest real part the homogeneous state is linearly stable whenever
 
 $$
 \operatorname{Re}\Big(-\frac1\theta+a_M\,\frac{g}{\sqrt{2\pi(1+g^2v_0)}}\Big)<0 .
 $$
 
-Hence: if $-1/\theta+\operatorname{Re}(a_M)\,g/\sqrt{2\pi}<0$ the state is stable for every noise level; if $-1/\theta+\operatorname{Re}(a_M)\,g/\sqrt{2\pi}>0$ it is unstable for small $\Lambda,\sigma$ and becomes stable once $v_0$ (which increases with $\Lambda^2$ and $\tilde\sigma^2$) is large enough, since the leading root tends to $-1/\theta$ as $v_0\to\infty$.
+Hence, for $\tau \equiv 0$: if $-1/\theta+\operatorname{Re}(a_M)\,g/\sqrt{2\pi}<0$ the state is stable for every noise level; if $-1/\theta+\operatorname{Re}(a_M)\,g/\sqrt{2\pi}>0$ it is unstable for small $\Lambda,\sigma$ and becomes stable once $v_0$ (which increases with $\Lambda^2$ and $\tilde\sigma^2$) is large enough, since the leading root tends to $-1/\theta$ as $v_0\to\infty$. The source (Section 3.1) states this criterion and dichotomy for delayed fields too, where $a_k(\nu)$ depends on $\nu$, so $a_M$ is not defined, and evaluating at $\nu = 0$ fails: for $\theta = g = \Lambda = 1$, $\sigma \equiv 0$, $J \equiv -2\sqrt{3\pi}$, $I = \sqrt{3\pi}$ and $\tau \equiv 2$, one has $v_0 = 1/2$ and the $k = 0$ mode obeys $x'(t) = -x(t) - 2x(t-2)$, which has the roots $\nu \approx 0.109 \pm 1.166i$ and is unstable, while $a_k(0) = 0$ for $k \ne 0$ gives $-1/\theta + \operatorname{Re}(a_M)\,g/\sqrt{2\pi} = -1 < 0$.
 
-**Non-delayed homogeneous system.** Without delays, for large gain $g$ the homogeneous equilibrium undergoes a pitchfork bifurcation as the noise is decreased, along the curve
+**Non-delayed homogeneous system.** Without delays, for large gain $g$ the homogeneous equilibrium undergoes a bifurcation as the noise is decreased, a pitchfork when $\tilde\sigma = 0$ and a transcritical one when $\tilde\sigma \ne 0$, along the curve
 
 $$
 \tilde\sigma^2F_0^2+\Lambda^2=\Big(\frac{\mathcal{J}^2\theta^2g^2}{2\pi}-1\Big)\frac{2}{\theta g^2},
 $$
 
-below which $(\mu_0,v_0)$ is unstable and two further homogeneous equilibria exist. With purely synaptic delays $\tau\equiv\tau_d$ and exponential weights $J(r)=e^{-|r|/s}$, Turing–Hopf roots $\nu=i\omega_k$ exist only when $v_0=\frac{\theta}{2}\big(\tilde\sigma^2F_0^2+\Lambda^2\big)\le \frac{\theta^2}{2\pi}\frac{(1-e^{-1/s})^2}{1/s^2+4\pi^2k^2}-\frac{1}{g^2}$; so sufficiently strong noise suppresses delay-induced oscillatory instabilities.
+below which $(\mu_0,v_0)$ is unstable and two further homogeneous equilibria exist. The source calls it a pitchfork in all cases, but for $\tilde\sigma \ne 0$ the variance equation, through $f^2$, breaks the symmetry $\mu \mapsto -\mu$ (here $f(-\mu,v) = 1 - f(\mu,v)$): on the center manifold $v - v_0 \approx \theta\tilde\sigma^2F_0\,\partial_\mu f(0,v_0)\,\mu$, and the reduced drift of $\mu$ has a nonzero $\mu^2$ term. With purely synaptic delays $\tau\equiv\tau_d$ and exponential weights $J(r)=e^{-|r|/s}$, Turing–Hopf roots $\nu=i\omega_k$ exist only when $v_0=\frac{\theta}{2}\big(\tilde\sigma^2F_0^2+\Lambda^2\big)\le \frac{\theta^2}{2\pi}\frac{(1-e^{-1/s})^2}{1/s^2+4\pi^2k^2}-\frac{1}{g^2}$; so sufficiently strong noise suppresses delay-induced oscillatory instabilities.
 
 ## Depends on
 

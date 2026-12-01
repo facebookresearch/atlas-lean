@@ -8,7 +8,7 @@ $$
 
 with $M$ having complex eigenvalues $-\lambda\pm i\omega$ ($\lambda>0$) and $G=\mathrm{diag}(0,\sigma)$. Choose $Q$ with $Q^{-1}MQ=\begin{pmatrix}-\lambda&\omega\\-\omega&-\lambda\end{pmatrix}$, set $B=Q^{-1}GG^\top Q^{-\top}$ and $\tau^2=\tfrac12\operatorname{tr}B=-\frac{\sigma^2m_{12}}{2\omega^2m_{21}}$.
 
-**Stochastic averaging (Baxendale–Greenwood).** With $R_s$ the rotation by angle $s$, the rescaled process $U_t=\frac{\sqrt\lambda}{\tau}R_{\omega t/\lambda}Q^{-1}X_{t/\lambda}$ converges in law on every finite interval $[0,t^*]$, as $\lambda/\omega\to0$, to the standard two-dimensional Ornstein–Uhlenbeck process $dS_t=-S_t\,dt+dB_t$. Hence, in distribution,
+**Stochastic averaging (Baxendale–Greenwood).** With $R_s$ the rotation by angle $s$, the rescaled process $U_t=\frac{\sqrt\lambda}{\tau}R_{\omega t/\lambda}Q^{-1}X_{t/\lambda}$, started from a fixed $U_0=x\in\mathbb R^2$ (that is, $X_0=\frac{\tau}{\sqrt\lambda}Qx$), converges in law on every finite interval $[0,t^*]$, as $\lambda/\omega\to0$, to the standard two-dimensional Ornstein–Uhlenbeck process $dS_t=-S_t\,dt+dB_t$ with the same initial condition $S_0=x$ (Theorem 1 of the source, quoted from Baxendale–Greenwood). Hence, in distribution,
 
 $$
 X_t\approx\frac{\tau}{\sqrt\lambda}\,Q\,R_{-\omega t}\,S_{\lambda t}:

@@ -15,7 +15,7 @@
 
 No uniqueness is claimed for linear noise: the source notes that the number of steady states is hard to settle here, and that for $b < 0$ the function $I(N)$ may have a minimum.
 
-**Relaxation in the linear case.** For $b = 0$ and $a = a_0$, fast-decaying solutions satisfy, for every smooth convex $G$, a relative-entropy dissipation identity, and there is $\nu > 0$ (a Poincaré constant for the weight $p_\infty$) such that
+**Relaxation in the linear case.** A weak solution is a pair of nonnegative functions $(p, N)$ with $p \in L^\infty(\mathbb R^+; L^1(-\infty, V_F))$ and $N \in L^1_{\rm loc}(\mathbb R^+)$ satisfying the weak formulation of the source's Definition 2.1 for smooth test functions $\phi$ with $\partial_v^2\phi$ and $v\,\partial_v\phi$ bounded; it is *fast-decaying at $-\infty$* if, in addition, $\frac{d}{dt}\int_{-\infty}^{V_F}\phi(v)p(v,t)\,dv = \int_{-\infty}^{V_F}\big[\phi'(v)h(v,N) + a\,\phi''(v)\big]p(v,t)\,dv + N(t)\big[\phi(V_R) - \phi(V_F)\big]$ (the source's (2.2)) holds for all test functions $\phi$ growing algebraically in $v$ (Section 2). For $b = 0$ and $a = a_0$, assume, as the source does throughout Section 4, that the solution has the regularity each step needs and that for every $T > 0$ there is $C_T > 0$ with $p(v,t) \le C_T\,p_\infty(v)$ for $0 \le t \le T$. Then fast-decaying solutions satisfy, for every smooth convex $G$, a relative-entropy dissipation identity, and there is $\nu > 0$ (a Poincaré constant for the weight $p_\infty$) such that
 
 $$\int_{-\infty}^{V_F} p_\infty \Big(\frac{p(v,t) - p_\infty(v)}{p_\infty(v)}\Big)^2 dv \le e^{-2a_0\nu t}\int_{-\infty}^{V_F} p_\infty \Big(\frac{p^0(v) - p_\infty(v)}{p_\infty(v)}\Big)^2 dv.$$
 

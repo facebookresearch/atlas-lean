@@ -8,7 +8,7 @@ dS &= \Big[S\Big(a_2 - \Big(\frac{1}{c + x} + h\Big)(S+I)\Big) - \beta(S,I) S I 
 dI &= \big[\beta(S,I) S I - \alpha I\big]dt + \sigma_3 I\, dW_3,
 \end{aligned}$$
 
-with standard incidence $\beta(S,I) = \beta^*/(S + I + k)$. The predator carrying capacity $a_2/(1/(c+x) + h)$ lies between $a_2 c/(1 + hc)$ and $a_2/h$, and recovered predators return to $S$ ($\gamma$ = recovery rate, $\alpha$ = removal rate of infected predators). Note $\beta(S,I)S \le \beta^*$ and $\beta(S,I) I \le \beta^*$.
+with standard incidence $\beta(S,I) = \beta^*/(S + I + k)$. The predator carrying capacity $a_2/(1/(c+x) + h)$ lies between $a_2 c/(1 + hc)$ and $a_2/h$, and recovered predators return to $S$: $\gamma$ is the recovery rate and $\alpha = \gamma + \alpha^*$, with $\alpha^* > 0$ the mortality of infected predators, is their total removal rate, so $\alpha > \gamma$ (the source's Introduction, which also obtains the incidence from $\beta_0/(1 + \gamma(S+I))$, that is $k = 1/\gamma$ and $\beta^* = \beta_0/\gamma$). Note $\beta(S,I)S \le \beta^*$ and $\beta(S,I) I \le \beta^*$.
 
 **Theorem.** For every initial value in $\overline{\mathbb{R}}_+^3$ there is a unique global solution staying in $\overline{\mathbb{R}}_+^3$ (in $\mathbb{R}_+^3$ if the initial value is positive), and $\sup_t \mathbb{E}\,x(t)^\theta < \infty$ for all $\theta \ge 1$. Moreover, for initial values with $x(0) > 0$ and $S(0) + I(0) > 0$ (on the boundary faces $x \equiv 0$ or $S \equiv I \equiv 0$ the corresponding species stays absent):
 1. *Predator decline.* If $\max\{\beta^* - \alpha,\ a_2\} < \dfrac{1}{2\left(\sigma_2^{-2} + \sigma_3^{-2}\right)}$, then $S(t) \to 0$ and $I(t) \to 0$ a.s.
@@ -18,7 +18,7 @@ with standard incidence $\beta(S,I) = \beta^*/(S + I + k)$. The predator carryin
 $$a_1 - a - \tfrac12\sigma_1^2 > 0, \qquad a_2 - \beta^* - \tfrac12\sigma_2^2 > 0, \qquad \beta^* - \alpha - \tfrac12\sigma_3^2 < 0,$$
 
 then $I(t) \to 0$ a.s. and there is $\varepsilon > 0$, independent of the initial value, with $\liminf_{t\to\infty}\frac1t\int_0^t x\,ds > \varepsilon$ and $\liminf_{t\to\infty}\frac1t\int_0^t S\,ds > \varepsilon$ a.s.
-4. *Invariant measure.* Under the conditions of item 3 and $\alpha > \beta^*$, the transition semigroup has a Borel invariant measure on $\overline{\mathbb{R}}_+^3$.
+4. *Invariant measure.* Under the conditions of item 3 and $\alpha > \beta^*$ (with $\alpha > \gamma$ as in the Model; the moment bound behind this item, the source's Theorem 2.2(ii), needs $\alpha > \max\{\beta^*, \gamma\}$), the transition semigroup has a Borel invariant measure on $\overline{\mathbb{R}}_+^3$.
 
 ## Proof sketch
 

@@ -1,10 +1,10 @@
 # Markov chain approximation of optimal harvesting and stocking under regime switching
 
-**Model.** The population size $X(t) \ge 0$ lives in a random environment $\alpha(t)$, a continuous-time Markov chain on a finite set $\mathcal M = \{1,\dots,m_0\}$ with generator $Q = (q_{kl})$ (sudden environmental changes or catastrophes). A control $U(t) \in \mathcal U$, a compact interval containing both signs, harvests ($U > 0$) or stocks ($U < 0$):
+**Model.** The population size $X(t) \ge 0$ lives in a random environment $\alpha(t)$, an irreducible continuous-time Markov chain on a finite set $\mathcal M = \{1,\dots,m_0\}$ with generator $Q = (q_{kl})$ (sudden environmental changes or catastrophes). A control $U(t) \in \mathcal U$, a compact interval containing both signs, harvests ($U > 0$) or stocks ($U < 0$):
 
 $$dX(t) = \big[b(X(t), \alpha(t)) - U(t)\big]dt + \sigma(X(t), \alpha(t))\,dW(t).$$
 
-With discount rate $\delta > 0$ and net revenue $p(x, \alpha, u)$ (harvesting income minus stocking cost), the value function is
+Here $W$ is a standard Brownian motion independent of $\alpha$ (the source's Section 2). With discount rate $\delta > 0$ and net revenue $p(x, \alpha, u)$ (harvesting income minus stocking cost), the value function is
 
 $$V(x, \alpha) = \sup_{U}\, E_{x,\alpha}\int_0^\infty e^{-\delta s}\, p\big(X(s), \alpha(s), U(s)\big)\,ds,$$
 

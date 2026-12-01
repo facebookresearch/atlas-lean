@@ -14,7 +14,7 @@ with noise intensities $\sigma_1, \dots, \sigma_5 > 0$ (the source's $\sigma_i^2
 
 **Theorem.**
 1. *Well-posedness.* For every initial value in $\mathbb{R}_+^5$ there is a unique global solution, which stays in $\mathbb{R}_+^5$ almost surely.
-2. *Stochastic permanence.* The solution is stochastically ultimately bounded and stochastically permanent: for every $\epsilon \in (0,1)$ there are $0 < \kappa < \chi$ with $\limsup_t \mathbb{P}(\|X(t)\| > \chi) < \epsilon$ and $\liminf_t \mathbb{P}(\|X(t)\| \ge \kappa) \ge 1 - \epsilon$.
+2. *Stochastic permanence.* The solution is stochastically ultimately bounded and stochastically permanent: for every $\epsilon \in (0,1)$ there are constants $0 < \kappa = \kappa(\epsilon) < \chi = \chi(\epsilon)$, independent of the initial value (Definitions 1–2), such that for every initial value $X_0 \in \mathbb{R}_+^5$ the solution $X(t) = X(t, X_0)$ satisfies $\limsup_t \mathbb{P}(\|X(t)\| > \chi) < \epsilon$ and $\liminf_t \mathbb{P}(\|X(t)\| \ge \kappa) \ge 1 - \epsilon$.
 3. *Extinction.* If $\mu > \frac12\sigma_{\max}^2$ and $\sigma_2^2 \wedge \sigma_3^2 > 4\big(\beta h'(0)\tilde S_0 - \mu\big)$, then almost surely
 
 $$\limsup_{t\to\infty}\frac{\ln\big(E(t) + I(t)\big)}{t} \le \beta h'(0)\tilde S_0 - \mu - \frac{\sigma_2^2 \wedge \sigma_3^2}{4} < 0,$$
