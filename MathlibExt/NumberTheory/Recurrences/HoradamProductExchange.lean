@@ -12,13 +12,61 @@ public import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Int.Init
 import Mathlib.Tactic.Ring
 
-/-! # Product exchange for Horadam sequences
+/-!
+# Product exchange for Horadam sequences
 
-The second-order recurrence propagates the identity in both directions, without requiring
-any hypotheses on the roots of its characteristic polynomial.
+The second-order recurrence propagates the product exchange identity in both directions
+when $Q \ne 0$, without hypotheses on its characteristic roots. If the real roots are
+$\sigma,\tau$ with $\sigma+\tau=P$ and $\sigma\tau=Q\ne 0$, the same recurrence also gives
+geometric ratios after subtracting the corresponding root multiple; each ratio requires its
+own initial difference to be nonzero. Lemma 47 appears in the paper's $Q < 0$ case; the recurrence
+argument works also for $Q > 0$ and does not require distinct roots.
+
+## References
+
+* Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of Integer Sequences
+  27 (2024), Article 24.6.2, pp. 1–57, Lemma 47 (p. 51) and Proposition 48, equation (185) (p. 52).
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Adegoke/adegoke12.pdf
 -/
 
 namespace MetaMathlibExt
+
+/-- **Ratio form of the Binet formula for Horadam sequences.** Let $P$, $Q$, $\sigma$, $\tau$ be
+real numbers with $Q \neq 0$, $\sigma + \tau = P$ and $\sigma \tau = Q$, and let
+$W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$ for every integer $j$.
+Then for every integer $k$: if $W_1 \neq \sigma W_0$, then
+$$\frac{W_{k+1} - \sigma W_k}{W_1 - \sigma W_0} = \tau^k,$$
+and if $W_1 \neq \tau W_0$, then
+$$\frac{W_{k+1} - \tau W_k}{W_1 - \tau W_0} = \sigma^k.$$
+
+This covers the paper's sequence $W_j(W_0, W_1; p)$, the case $P = p$, $Q = -1$.
+
+Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
+Integer Sequences 27 (2024), Article 24.6.2, Lemma 47
+(`jis-2024-24.6.2-lem-47`). -/
+public theorem horadam_sub_root_mul_div_eq_zpow
+    (W : ℤ → ℝ) (P Q σ τ : ℝ) (hQ : Q ≠ 0)
+    (hW : ∀ j : ℤ, W (j + 2) = P * W (j + 1) - Q * W j)
+    (hsum : σ + τ = P) (hprod : σ * τ = Q) (k : ℤ) :
+    (W 1 - σ * W 0 ≠ 0 → (W (k + 1) - σ * W k) / (W 1 - σ * W 0) = τ ^ k) ∧
+      (W 1 - τ * W 0 ≠ 0 → (W (k + 1) - τ * W k) / (W 1 - τ * W 0) = σ ^ k) := by
+  have ratio (a b : ℝ) (hab : a + b = P) (hab' : a * b = Q)
+      (hseed : W 1 - a * W 0 ≠ 0) :
+      (W (k + 1) - a * W k) / (W 1 - a * W 0) = b ^ k := by
+    have hb : b ≠ 0 := (mul_ne_zero_iff.mp (hab'.symm ▸ hQ)).2
+    let D (j : ℤ) := W (j + 1) - a * W j
+    have hD (j : ℤ) : D (j + 1) = D j * b := by
+      simp only [D, show j + 1 + 1 = j + 2 by omega, hW j, ← hab, ← hab']
+      ring
+    have hgeom : D k = D 0 * b ^ k := by
+      refine Int.inductionOn' (motive := fun j ↦ D j = D 0 * b ^ j) k 0 (by simp) ?_ ?_
+      · intro j _ ih
+        rw [hD, ih, zpow_add_one₀ hb, mul_assoc]
+      · intro j _ ih
+        apply mul_right_cancel₀ hb
+        rw [← hD, sub_add_cancel, ih, mul_assoc, ← zpow_add_one₀ hb, sub_add_cancel]
+    exact (div_eq_iff hseed).2 (by simpa [D, mul_comm] using hgeom)
+  exact ⟨ratio σ τ hsum hprod, ratio τ σ (by rwa [add_comm]) (by rwa [mul_comm])⟩
 
 /-- **Product exchange identity for two Horadam sequences.** Let $P$, $Q$ be real numbers with
 $Q \neq 0$, and let $W, Z \colon \mathbb{Z} \to \mathbb{R}$ satisfy
