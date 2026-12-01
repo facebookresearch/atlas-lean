@@ -22,12 +22,12 @@ public import Mathlib.Algebra.BigOperators.Finprod
 a set `S` of markers is a simple graph on the extremities whose edges are its adjacencies, with
 each extremity in at most one adjacency (`IsGenome`) and every adjacency between extremities of
 markers of `S` (`IsGenomeOn`); an extremity of a marker of `S` in no adjacency is a telomere
-(`IsTelomere`). Its chromosomes are the components of the adjacencies together with the edges
-joining the two extremities of each marker (`markerGraph`), linear or circular. Two genomes `A`
-on `SA` and `B` on `SB`, with `SA ∪ SB` all the markers, have the common markers `SA ∩ SB`; the
-markers of `SA \ SB` and of `SB \ SA` are exclusive. Each marker occurs at most once in each
-genome, so the genomes are singular; copies of an exclusive marker are distinct markers here,
-as the source allows.
+(`IsTelomere`). The adjacencies and the edges joining the two extremities of each marker
+(`markerGraph`) form a graph, whose components that contain extremities of markers of `S` are the
+genome's chromosomes, linear or circular. Two genomes `A` on `SA` and `B` on `SB`, with
+`SA ∪ SB` all the markers, have the common markers `SA ∩ SB`; the markers of `SA \ SB` and of
+`SB \ SA` are exclusive. Each marker occurs at most once in each genome, so the genomes are
+singular; copies of an exclusive marker are distinct markers here, as the source allows.
 
 **The DCJ-indel model.** An operation is a double cut and join (`IsDCJ`) or an indel: the
 deletion of a contiguous segment of exclusive markers of `A` (`IsSegment`, `deleteSegment`) or
@@ -73,7 +73,8 @@ the `δ = 2P + 3Q + 2T + S + 2M + N` of the source's Theorem 1
 4. without exclusive markers every `λ(C)` is `0`, `c` and `i` are the numbers of cycles and odd
    paths of the adjacency graph (`numCycles`, `numOddPaths`), `d^id_DCJ(A, B)` is the DCJ
    distance `d_DCJ(A, B)` (`DCJWithin`), the one that the DCJ distance formula of Bergeron,
-   Mixtacki and Stoye (`dcj_distance`) provides, and `d^id_DCJ(A, B) = |SA ∩ SB| - c - i/2`;
+   Mixtacki and Stoye (`dcj_distance`) provides, and `d^id_DCJ(A, B) = |SA ∩ SB| - c - i/2`
+   (Section 5.1 of the source);
 
 and every cycle has `0`, `1` or an even number of runs, so `λ(C) = Λ(C)` if `Λ(C) ≤ 1` and
 `λ(C) = Λ(C)/2 + 1` otherwise (Section 6 of the source).
@@ -85,8 +86,9 @@ hypothesis.
 Source: L. Bohnenkämper, M. D. V. Braga, D. Doerr and J. Stoye, "Computing the rearrangement
 distance of natural genomes", Journal of Computational Biology 28 (2021), Sections 2 and 3
 (relational diagram, runs, indel-potential, Lemma 1, the formula for circular genomes,
-Tables 1 to 3 and Theorem 1, after M. D. V. Braga, E. Willing and J. Stoye 2011) and Section 6
-(indel-potential of cycles), doi:10.1089/cmb.2020.0434.
+Tables 1 to 3 and Theorem 1, after M. D. V. Braga, E. Willing and J. Stoye 2011), Section 5.1
+(the formula without exclusive markers) and Section 6 (indel-potential of cycles),
+doi:10.1089/cmb.2020.0434.
 -/
 
 @[expose] public section
@@ -111,8 +113,9 @@ def marker (v : Fin (2 * N)) : Fin N :=
 def IsGenomeOn (S : Finset (Fin N)) (G : SimpleGraph (Fin (2 * N))) : Prop :=
   IsGenome G ∧ ∀ u v, G.Adj u v → marker u ∈ S
 
-/-- The graph joining the two extremities of each marker. With the adjacencies of a genome, its
-components are the genome's chromosomes. -/
+/-- The graph joining the two extremities of each marker. Together with the adjacencies of a
+genome on the markers `S`, its components that contain extremities of markers of `S` are the
+genome's chromosomes. -/
 def markerGraph (N : ℕ) : SimpleGraph (Fin (2 * N)) where
   Adj u v := u ≠ v ∧ marker u = marker v
   symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩
@@ -328,14 +331,15 @@ exclusive markers turning `A` into `B`, exists and:
 4. if `SA = SB`, so that there are no exclusive markers, `λ(C) = 0` for every component, `c` and
    `i` are the numbers of cycles and odd paths of the adjacency graph `A ⊔ B`, `d` is also the DCJ
    distance, the least number of DCJs turning `A` into `B` (`DCJWithin`), the one that the DCJ
-   distance formula `DCJDistanceWanted.dcj_distance` provides, and `2d = 2|SA ∩ SB| - 2c - i`;
+   distance formula `DCJDistanceWanted.dcj_distance` provides, and `2d = 2|SA ∩ SB| - 2c - i`
+   (Section 5.1);
 
 and every cycle `C` has `Λ(C) ≤ 1` runs or an even number of runs, so that `λ(C) = Λ(C)` if
 `Λ(C) ≤ 1` and `λ(C) = Λ(C) / 2 + 1` otherwise (Section 6). The statement takes the DCJ distance
 formula as a hypothesis, through its reference to `dcj_distance`.
 
 Source: L. Bohnenkämper, M. D. V. Braga, D. Doerr and J. Stoye, Journal of Computational Biology
-28 (2021), Lemma 1, Section 3.3, Theorem 1 and Section 6. -/
+28 (2021), Lemma 1, Section 3.3, Theorem 1, Section 5.1 and Section 6. -/
 theorem_wanted dcj_indel_distance (SA SB : Finset (Fin N)) (A B : SimpleGraph (Fin (2 * N)))
     (hA : IsGenomeOn SA A) (hB : IsGenomeOn SB B) (hS : SA ∪ SB = Finset.univ) :
     ∃ d : ℕ, IsDCJIndelDistance SA SB A B d ∧
