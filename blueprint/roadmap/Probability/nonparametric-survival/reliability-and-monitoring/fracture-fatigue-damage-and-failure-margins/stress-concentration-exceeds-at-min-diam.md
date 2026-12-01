@@ -5,8 +5,10 @@ factor $c$, let $M \ne 0$, $A > 0$ and $K > 1$, and let $T$ be any real number. 
 $d_{\min} = (16 \sqrt{4 M^2 + c T^2}/(\pi A))^{1/3}$ be the [minimum
 diameter](shaft-min-diameter.md), and $\sigma$ and $\tau$ the [bending](shaft-bending-stress.md) and
 [shear](shaft-shear-stress.md) stresses of a solid circular shaft of diameter $d_{\min}$ under $M$
-and $T$. Then the nominal demand equals the allowable, and the demand with the bending stress
-multiplied by the stress-concentration factor $K$ exceeds it:
+and $T$, and write $S(\sigma', \tau')$ for the [stress state](bending-torsion-state.md) of bending
+stress $\sigma'$ and shear stress $\tau'$ at its critical point. Then the nominal demand equals the
+allowable, and the demand with the bending stress multiplied by the stress-concentration factor
+$K$ exceeds it:
 
 $$\Phi(S(\sigma, \tau)) = A , \qquad A < \Phi(S(K \sigma, \tau)) .$$
 

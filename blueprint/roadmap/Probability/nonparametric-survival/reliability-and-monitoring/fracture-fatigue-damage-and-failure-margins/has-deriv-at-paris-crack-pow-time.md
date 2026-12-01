@@ -11,4 +11,4 @@ $$\frac{d}{ds}\, a(f s) \Big|_{s = t} = f K\, a(f t)^{1 - r} ,$$
 
 the Paris law $da/dN = K a^{m/2}$, with $1 - r = m/2$, at $f$ cycles per unit time. The derivative
 is that of $s \mapsto a(f s)$; the event path equals it up to the failure time $N_f / f$ and is
-constant afterwards.
+[constant afterwards](saturated-crack-path-of-le.md).
