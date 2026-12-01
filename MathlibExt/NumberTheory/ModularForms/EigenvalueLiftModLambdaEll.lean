@@ -17,7 +17,8 @@ public import MathlibExt.NumberTheory.ModularForms.EigenvalueLiftModLambda
 Théorème 6.7, an eigenform modulo `λ` of the `T_p`, `p ∤ Nℓ`, lifts to a form of type `(k, ε)`
 with coefficients in a discrete valuation ring `O' ⊆ ℂ` over `O`, not `≡ 0` modulo `𝔪'`, that is an
 eigenvector of every `T_p`, `p ∤ N`, with eigenvalues in `O'` lifting the `a_p` for `p ∤ Nℓ`; the
-residue field of `O'` is finite when that of `O` is. Main's Lemme 6.11 is applied once, to the
+residue field of `O'` is finite when that of `O` is. Lemme 6.11
+(`IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq`) is applied once, to the
 `T_p`, `p ∤ Nℓ`, and to `π T_q` for the primes `q ∤ N` dividing `ℓ`, `π` a uniformizer of `O`:
 `π T_q f ≡ 0` modulo `𝔪`, and the eigenvalue of `T_q` lies in `O'` because `T_q` preserves
 integrality and some coefficient of the lifted form is a unit.
@@ -188,8 +189,8 @@ finite when `k_λ` is) and a modular form `f'` of type `(k, ε)` on `Γ₀(N)` s
   `c_{pn}(f') + ε(p) p^{k-1} c_{n/p}(f') = a'_p c_n(f')` for all `n` (Deligne–Serre's (1.6.1));
 * `a'_p ≡ a_p (mod 𝔪')` for every prime `p ∤ Nℓ`.
 
-The Hecke operators are main's `ModularForm.heckeTGamma1` (`heckeFamily`), and the proof is
-`exists_true_eigenform_of_isDatum`: main's Lemme 6.11 applied once to the `T_p`, `p ∤ Nℓ`, and to
+The Hecke operators are `ModularForm.heckeTGamma1` (`heckeFamily`), and the proof is
+`exists_true_eigenform_of_isDatum`: Lemme 6.11 applied once to the `T_p`, `p ∤ Nℓ`, and to
 `π T_q` for the primes `q ∤ N` dividing `ℓ`.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
