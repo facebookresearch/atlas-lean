@@ -19,10 +19,10 @@ namespace WantedExt.Physics
 
 open Real
 
-/-- Let `ω > 0` and `h > 0` with `ω * h < 2`, and let `x₀` and `v₀ = v_{1/2}` be real. The half-step
-(leapfrog) scheme for `x'' = -ω² x` is `x (n + 1) = x n + h * v n` and
-`v (n + 1) = v n - h * ω ^ 2 * x (n + 1)` for `n ≥ 0`, with `x 0 = x₀` and `v 0 = v₀`, where `v n`
-is the velocity `v_{n + 1/2}`. Put `θ = 2 * arcsin (ω * h / 2)` and `ωₕ = θ / h`. Then:
+/-- Let `ω > 0` and `h > 0` with `ω * h < 2`. The half-step (leapfrog) scheme for `x'' = -ω² x` is
+`x (n + 1) = x n + h * v n` and `v (n + 1) = v n - h * ω ^ 2 * x (n + 1)` for `n ≥ 0`, where `v n`
+is the velocity `v_{n + 1/2}`; the initial data `x 0` and `v 0 = v_{1/2}` are arbitrary reals. Put
+`θ = 2 * arcsin (ω * h / 2)` and `ωₕ = θ / h`. Then:
 
 * `θ ∈ (0, π)` and `cos θ = 1 - ω ^ 2 * h ^ 2 / 2`, and there are real `A` and `φ` with
   `x n = A * cos (n * θ + φ)` for all `n ≥ 0`;
@@ -41,8 +41,8 @@ New Millennium Edition, Sections 9-6 and 9-7; L. Verlet, *Computer "Experiments"
 Fluids. I.*, Physical Review 159 (1967), 98–103; E. Hairer, C. Lubich and G. Wanner, *Geometric
 numerical integration illustrated by the Störmer–Verlet method*, Acta Numerica 12 (2003),
 399–450. -/
-public theorem_wanted leapfrog_dispersion {ω h x₀ v₀ : ℝ} (hω : 0 < ω) (hh : 0 < h)
-    (hωh : ω * h < 2) (x v : ℕ → ℝ) (hx0 : x 0 = x₀) (hv0 : v 0 = v₀)
+public theorem_wanted leapfrog_dispersion {ω h : ℝ} (hω : 0 < ω) (hh : 0 < h)
+    (hωh : ω * h < 2) (x v : ℕ → ℝ)
     (hx : ∀ n, x (n + 1) = x n + h * v n)
     (hv : ∀ n, v (n + 1) = v n - h * ω ^ 2 * x (n + 1)) :
     let θ : ℝ := 2 * arcsin (ω * h / 2)
