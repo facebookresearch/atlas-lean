@@ -73,7 +73,7 @@ def stepWith [Ring R] [Fintype fine] [Fintype coarse] (g : TwoGridLevel R fine c
   let corrected := pre + g.Q *ᵥ coarseSolve (g.P *ᵥ (f - g.A *ᵥ pre))
   smootherUpdate g.A g.Bᵀ f corrected
 
-variable [Field R] [Fintype fine] [Fintype coarse] [DecidableEq fine] [DecidableEq coarse]
+variable [CommRing R] [Fintype fine] [Fintype coarse] [DecidableEq fine] [DecidableEq coarse]
 
 /-- One two-grid iteration with the coarse inverse as the solver. It is an exact coarse
 solve when the coarse determinant is a unit. Otherwise the totalized matrix inverse is
@@ -139,7 +139,7 @@ end TwoGridLevel
 /-- A finite multigrid hierarchy indexed by its fine system matrix. A base level has
 an invertible operator for an exact solve. A recursive level strictly decreases the number
 of unknowns, and the next level's operator is precisely the current Galerkin product. -/
-inductive MultigridHierarchy (R : Type*) [Field R] :
+inductive MultigridHierarchy (R : Type*) [CommRing R] :
     {n : ℕ} → Matrix (Fin n) (Fin n) R → Type _
   | base {n : ℕ} (A : Matrix (Fin n) (Fin n) R) (hA : IsUnit A.det) :
       MultigridHierarchy R A
@@ -148,7 +148,7 @@ inductive MultigridHierarchy (R : Type*) [Field R] :
 
 namespace MultigridHierarchy
 
-variable {R : Type*} [Field R]
+variable {R : Type*} [CommRing R]
 
 /-- One multigrid V-cycle. The coarsest system is solved exactly. At each finer level,
 a recursive V-cycle initialized at zero supplies an approximate coarse correction
