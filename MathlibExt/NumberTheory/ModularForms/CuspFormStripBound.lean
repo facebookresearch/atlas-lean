@@ -180,8 +180,8 @@ private lemma comp_I_mul_exp_neg_eq (f : CuspForm (Gamma0 N) 2) {w : ℂ} (hw : 
   field_simp
   linear_combination (c * N * a ^ 2) * I_sq - c * hNa'
 
--- **Decay along the strip.** For `f ∈ S₂(Γ₀(N))` and every `A`, there is `C` with
--- `‖f(i e^{-w}/√N)‖ ≤ C e^{-A |Re w|}` for all `w` with `|Im w| ≤ 1/2`.
+/-- **Decay along the strip.** For `f ∈ S₂(Γ₀(N))` and every `A`, there is `C` with
+`‖f(i e^{-w}/√N)‖ ≤ C e^{-A |Re w|}` for all `w` with `|Im w| ≤ 1/2`. -/
 theorem exists_norm_comp_I_mul_exp_neg_le (f : CuspForm (Gamma0 N) 2) (A : ℝ) :
     ∃ C : ℝ, ∀ w : ℂ, |w.im| ≤ 1 / 2 →
       ‖f (ofComplex (I * (((√(N : ℝ))⁻¹ : ℝ) : ℂ) * cexp (-w)))‖ ≤ C * Real.exp (-A * |w.re|) := by
