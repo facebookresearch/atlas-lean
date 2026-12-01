@@ -19,8 +19,10 @@ We start with the **differentiated** equation (2.7) of Shamsara et al., on the w
 With constant drives, its drift uses delayed spatial input at the current time minus its
 exponentially weighted past, together with a leak. Displacement is measured from the observation
 point and lag backwards from the observation time. Integrals use the Bochner convention (zero
-for a nonintegrable function); the modal characterization proves integrability. The model uses
-an integrable real kernel and positive leak time, rate, coupling and propagation speed.
+for a nonintegrable function); the modal characterization proves integrability. The dispersion
+relation and modal exclusions use an even integrable real kernel and positive leak time, memory
+rate and propagation speed. The coupling and the real transfer slope may have either sign or
+vanish; the source takes positive coupling.
 
 The modal exclusion does not give nonlinear stability, uniform temporal decay, or control of the
 full spectrum. It does not transfer to equation (2.1) without its extra integration condition.
@@ -30,7 +32,7 @@ exponential temporal kernel* (2024), equations (2.7)–(3.6), (4.1)–(4.5),
 <https://doi.org/10.1007/s12064-024-00414-7>.
 -/
 
-@[expose] public section
+public section
 
 namespace Domains.Biology.Neuroscience.ExponentialMemoryModes
 
@@ -41,12 +43,12 @@ noncomputable section
 
 /-- Delayed whole-line input at `(x,t)`, for kernel `J`, propagation speed `ν`, and a real or
 complex activity history `h` indexed by position and time. Positive speed samples only the past. -/
-def current {𝕜 : Type*} [RCLike 𝕜] (J : ℝ → ℝ) (ν : ℝ) (h : ℝ × ℝ → 𝕜) (x t : ℝ) : 𝕜 :=
+@[expose] def current {𝕜 : Type*} [RCLike 𝕜] (J : ℝ → ℝ) (ν : ℝ) (h : ℝ × ℝ → 𝕜) (x t : ℝ) : 𝕜 :=
   ∫ y : ℝ, (J y : 𝕜) * h (x + y, t - |y| / ν)
 
 /-- Unnormalized past of the delayed input: integrate over positive lag and all displacements,
 with exponential weight of rate `α`. Positive `α,ν` give a decaying weight and retarded inputs. -/
-def past {𝕜 : Type*} [RCLike 𝕜] (J : ℝ → ℝ) (α ν : ℝ) (h : ℝ × ℝ → 𝕜) (x t : ℝ) : 𝕜 :=
+@[expose] def past {𝕜 : Type*} [RCLike 𝕜] (J : ℝ → ℝ) (α ν : ℝ) (h : ℝ × ℝ → 𝕜) (x t : ℝ) : 𝕜 :=
   ∫ p : ℝ × ℝ, ((Real.exp (-α * p.1) * J p.2 : ℝ) : 𝕜) *
     h (x + p.2, t - p.1 - |p.2| / ν) ∂(volume.restrict (Ioi 0)).prod volume
 
@@ -65,14 +67,9 @@ theorem past_eq_filter {𝕜 : Type*} [RCLike 𝕜] (J : ℝ → ℝ) (α ν : �
 /-- Drift of differentiated equation (2.7), with time constant `τ`, exponential rate `α`,
 coupling `c`, speed `ν`, external drive `E`, and internal drive `I₀`. The two drives are constant;
 the internal drive occurs in both the current input and its past. -/
-def field (J F : ℝ → ℝ) (τ α c ν E I₀ : ℝ) (v : ℝ × ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose] def field (J F : ℝ → ℝ) (τ α c ν E I₀ : ℝ) (v : ℝ × ℝ → ℝ) (x t : ℝ) : ℝ :=
   E - v (x, t) / τ + α * (c * current J ν (F ∘ v) x t + I₀) -
     α ^ 2 * (c * past J α ν (F ∘ v) x t + (∫ u in Ioi 0, Real.exp (-α * u)) * I₀)
-
-/-- The exponential lag density of positive rate has unit mass on positive lags. -/
-theorem lag_mass {α : ℝ} (hα : 0 < α) : α * (∫ u in Ioi 0, Real.exp (-α * u)) = 1 := by
-  rw [integral_exp_mul_Ioi (neg_lt_zero.mpr hα)]
-  simp [hα.ne']
 
 /-- For positive leak time and exponential rate, with constant drives, the uniform constant
 histories of the differentiated field with zero drift are exactly those at level `τ * E`. -/
@@ -88,7 +85,7 @@ theorem constant_field_eq_zero_iff (J F : ℝ → ℝ) {τ α : ℝ} (hτ : 0 < 
 
 /-- The real variational field, or its complexification, with real transfer slope `d`.
 It takes a delayed input minus its filtered past and includes the variation of the leak. -/
-def variation {𝕜 : Type*} [RCLike 𝕜] (J : ℝ → ℝ) (τ α c ν d : ℝ)
+@[expose] def variation {𝕜 : Type*} [RCLike 𝕜] (J : ℝ → ℝ) (τ α c ν d : ℝ)
     (w : ℝ × ℝ → 𝕜) (x t : ℝ) : 𝕜 :=
   -(w (x, t) / (τ : 𝕜)) + (α * c * d : ℝ) * current J ν w x t -
     (α ^ 2 * c * d : ℝ) * past J α ν w x t
@@ -223,17 +220,17 @@ theorem variation_parts (J : ℝ → ℝ) (τ α c ν d : ℝ) (w : ℝ × ℝ �
 
 /-- Plane wave with real spatial wave number `k` and complex temporal exponent `z`;
 `p.1` is position and `p.2` time. -/
-def wave (z : ℂ) (k : ℝ) (p : ℝ × ℝ) : ℂ :=
+@[expose] def wave (z : ℂ) (k : ℝ) (p : ℝ × ℝ) : ℂ :=
   Complex.exp (z * p.2 + Complex.I * k * p.1)
 
 /-- Fourier–Laplace spatial multiplier with the negative Fourier sign. Its integral converges
 absolutely for integrable real `J`, positive propagation speed and `0 ≤ z.re`. -/
-def symbol (J : ℝ → ℝ) (ν : ℝ) (z : ℂ) (k : ℝ) : ℂ :=
+@[expose] def symbol (J : ℝ → ℝ) (ν : ℝ) (z : ℂ) (k : ℝ) : ℂ :=
   ∫ y : ℝ, (J y : ℂ) * Complex.exp (-z * (|y| / ν : ℝ) - Complex.I * k * y)
 
 /-- The lag transform converges absolutely and has value `1 / (α + z)` whenever
 `α + z.re > 0`. Nonvanishing of the denominator alone does not ensure convergence. -/
-theorem lag_transform {α : ℝ} {z : ℂ} (h : 0 < α + z.re) :
+private theorem lag_transform {α : ℝ} {z : ℂ} (h : 0 < α + z.re) :
     IntegrableOn (fun u : ℝ ↦ Complex.exp (-((α : ℂ) + z) * u)) (Ioi 0) ∧
       (∫ u : ℝ in Ioi 0, Complex.exp (-((α : ℂ) + z) * u)) = 1 / (α + z) := by
   have hn : (-((α : ℂ) + z)).re < 0 := by
@@ -320,7 +317,7 @@ private theorem past_wave (J : ℝ → ℝ) (he : Function.Even J) (ν α : ℝ)
 
 /-- A mode has absolutely integrable delayed inputs, and its time derivative is the
 complexified variational field at every point. No dispersion relation is assumed. -/
-def IsMode (J : ℝ → ℝ) (τ α c ν d : ℝ) (z : ℂ) (k : ℝ) : Prop :=
+@[expose] def IsMode (J : ℝ → ℝ) (τ α c ν d : ℝ) (z : ℂ) (k : ℝ) : Prop :=
   ∀ x t : ℝ, (Integrable (fun y : ℝ ↦ (J y : ℂ) * wave z k (x + y, t - |y| / ν)) ∧
     Integrable (fun p : ℝ × ℝ ↦ ((Real.exp (-α * p.1) * J p.2 : ℝ) : ℂ) *
       wave z k (x + p.2, t - p.1 - |p.2| / ν)) ((volume.restrict (Ioi 0)).prod volume)) ∧
@@ -388,7 +385,8 @@ theorem field_wave_derivatives {J : ℝ → ℝ} (hJ : Integrable J) (F : ℝ �
 /-- For an even integrable real kernel on the line, positive leak time, memory rate and speed,
 a plane wave of nonnegative real growth solves the complexified variational equation iff it
 satisfies the dispersion relation. Here `d` is the real transfer slope; the gain is `α*c*τ*d`,
-with `d = deriv F (τ * E)` for the first variation at the uniform equilibrium. -/
+with `d = deriv F (τ * E)` for the first variation at the uniform equilibrium. The temporal
+integral converges absolutely because `α + z.re > 0`; a nonzero denominator alone is not enough. -/
 theorem mode_iff {J : ℝ → ℝ} (hJ : Integrable J) (he : Function.Even J) {τ α ν : ℝ}
     (hτ : 0 < τ) (hα : 0 < α) (hν : 0 < ν) (c d : ℝ) (z : ℂ) (hz : 0 ≤ z.re) (k : ℝ) :
     IsMode J τ α c ν d z k ↔
