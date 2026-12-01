@@ -67,6 +67,7 @@ structure Valid : Prop where
 def column (r : Fin A.rows) (i : Fin (A.occupied r).card) : Fin (width (A.block r)) :=
   (A.occupied r).orderEmbOfFin rfl (if A.reverse r then i.rev else i)
 
+/-- Different physical offsets in one row select different columns, on either strand. -/
 theorem column_injective (r : Fin A.rows) : Function.Injective (A.column r) := by
   intro i j h
   unfold column at h
@@ -86,7 +87,8 @@ private theorem covers_position (r : Fin A.rows) (i : Fin (A.occupied r).card) :
     A.Covers r (A.position r i).1 (A.position r i).2 :=
   ⟨rfl, Nat.le_add_right _ _, Nat.add_lt_add_left i.isLt _⟩
 
-/-- Non-overlap and coverage make the row-offset parametrization of the assembly bijective. -/
+/-- In a valid assembly (complete, with disjoint supports for distinct blocks and at most one row
+per block), row-offset pairs correspond bijectively to physical positions. -/
 theorem position_bijective (h : A.Valid) :
     Function.Bijective (fun x : (r : Fin A.rows) × Fin (A.occupied r).card ↦
       A.position x.1 x.2) := by
@@ -115,13 +117,14 @@ private theorem cell_injective (h : A.Valid) : Function.Injective (fun
   obtain rfl := A.column_injective r hc
   rfl
 
-/-- Every physical position of this assembly embeds into the shared block-column space.
-The inverse of the physical row parametrization selects the unique covering row and offset. -/
+/-- For a valid assembly, the map from physical positions to block-column pairs is injective.
+Each position determines a unique covering row and an offset in that row. -/
 noncomputable def coordinate (h : A.Valid) : A.Position ↪ ((b : Fin n) × Fin (width b)) :=
   ((Equiv.ofBijective _ (A.position_bijective h)).symm.toEmbedding).trans
     ⟨fun x ↦ ⟨A.block x.1, A.column x.1 x.2⟩, by exact A.cell_injective h⟩
 
-/-- The coordinate of a base on a given physical row uses that row's oriented gap map. -/
+/-- In a valid assembly, a position at offset `i` in row `r` maps to that row's block and
+the column selected by its oriented gap map. -/
 theorem coordinate_position (h : A.Valid) (r : Fin A.rows) (i : Fin (A.occupied r).card) :
     A.coordinate h (A.position r i) = ⟨A.block r, A.column r i⟩ :=
   congrArg (fun (x : (r : Fin A.rows) × Fin (A.occupied r).card) ↦
@@ -137,7 +140,8 @@ private theorem same_start (h : A.Valid) {r s : Fin A.rows}
   · exact ⟨c, le_rfl, A.start_lt_stop r⟩
   · exact ⟨rfl, e.ge, e ▸ A.start_lt_stop s⟩
 
-/-- On one contig, the earlier row ends before or exactly at the later row's start. -/
+/-- In a valid assembly, if two rows on the same contig have different starts, the row that
+starts first has exclusive endpoint at or before the other row's start. -/
 theorem stop_le_start (h : A.Valid) {r s : Fin A.rows} (c : A.contig r = A.contig s)
     (e : A.start r < A.start s) : A.stop r ≤ A.start s := by
   by_contra! hover
@@ -180,7 +184,7 @@ def rank (r : Fin A.rows) : A.Rank :=
   ⟨A.contig r, ((A.starts (A.contig r)).orderIsoOfFin rfl).symm
     ⟨A.start r, by exact A.mem_starts.mpr ⟨r,rfl,rfl⟩⟩⟩
 
-/-- Every rank on every contig comes from exactly one row. -/
+/-- In a valid assembly, each pair of a contig and a rank on it identifies exactly one row. -/
 theorem rank_bijective (h : A.Valid) : Function.Bijective A.rank :=
   (Equiv.sigmaCongrRight (fun c ↦ ((A.starts c).orderIsoOfFin rfl).symm.toEquiv)).bijective.comp
     (A.startKey_bijective h)
@@ -194,7 +198,7 @@ private theorem before_iff (h : A.Valid) (r s : Fin A.rows) :
     A.Before r s ↔ A.contig r = A.contig s ∧ A.start r < A.start s :=
   ⟨fun e ↦ ⟨e.1,e.2.1⟩, fun ⟨c,e⟩ ↦ ⟨c,e,(A.stop_le_start h c e).trans_lt (A.start_lt_stop s)⟩⟩
 
-/-- Distinct intervals on a common contig are strictly ordered by both endpoints. -/
+/-- In a valid assembly, distinct rows on one contig are strictly ordered by both endpoints. -/
 theorem before_or_before (h : A.Valid) {r s : Fin A.rows} (hc : A.contig r = A.contig s)
     (hne : r ≠ s) : A.Before r s ∨ A.Before s r := by
   rcases lt_trichotomy (A.start r) (A.start s) with lt | eq | gt
@@ -211,7 +215,8 @@ private theorem lt_startAt_iff {x y : A.Rank} (hc : x.1 = y.1) :
   obtain rfl : c = d := hc
   exact ((A.starts c).orderEmbOfFin rfl).lt_iff_lt
 
-/-- On each contig, the two-endpoint interval order is exactly the strict order of sorted ranks. -/
+/-- In a valid assembly, one row precedes another in the strict two-endpoint order exactly when
+they lie on the same contig and its sorted rank is smaller. -/
 theorem before_iff_rank (h : A.Valid) (r s : Fin A.rows) :
     A.Before r s ↔ A.contig r = A.contig s ∧ (A.rank r).2.val < (A.rank s).2.val := by
   rw [A.before_iff h]
@@ -219,7 +224,8 @@ theorem before_iff_rank (h : A.Valid) (r s : Fin A.rows) :
   rw [← A.start_at_rank r, ← A.start_at_rank s]
   exact A.lt_startAt_iff (x := A.rank r) (y := A.rank s) hc
 
-/-- The physical no-intermediate definition holds precisely at consecutive sorted ranks. -/
+/-- In a valid assembly, `r` immediately precedes `s` exactly when they lie on the same contig
+and the sorted rank of `s` is one more than that of `r`. -/
 theorem precedes_iff_rank (h : A.Valid) (r s : Fin A.rows) :
     A.Precedes r s ↔ A.contig r = A.contig s ∧ (A.rank r).2.val + 1 = (A.rank s).2.val := by
   constructor
@@ -255,21 +261,22 @@ private theorem row_eq (h : A.Valid) {r s : Fin A.rows} (hc : A.contig r = A.con
   obtain rfl : c = d := hc
   exact congrArg (Sigma.mk c) (Fin.ext he)
 
-/-- A represented row has at most one predecessor. -/
+/-- In a valid assembly, each row has at most one immediate predecessor. -/
 theorem predecessor_unique (h : A.Valid) {r s t : Fin A.rows}
     (hr : A.Precedes r t) (hs : A.Precedes s t) : r = s := by
   obtain ⟨cr,kr⟩ := (A.precedes_iff_rank h r t).1 hr
   obtain ⟨cs,ks⟩ := (A.precedes_iff_rank h s t).1 hs
   exact A.row_eq h (cr.trans cs.symm) (by omega)
 
-/-- A represented row has at most one successor. -/
+/-- In a valid assembly, each row has at most one immediate successor. -/
 theorem successor_unique (h : A.Valid) {r s t : Fin A.rows}
     (hr : A.Precedes t r) (hs : A.Precedes t s) : r = s := by
   obtain ⟨cr,kr⟩ := (A.precedes_iff_rank h t r).1 hr
   obtain ⟨cs,ks⟩ := (A.precedes_iff_rank h t s).1 hs
   exact A.row_eq h (cr.symm.trans cs) (kr.symm.trans ks)
 
-/-- A row adjacent to two distinct neighbors lies strictly between them on their contig. -/
+/-- In a valid assembly, a row adjacent to two distinct rows lies strictly between them on
+their common contig. -/
 theorem between_of_neighbors (h : A.Valid) {r s t : Fin A.rows} (hne : r ≠ s)
     (hr : A.Precedes r t ∨ A.Precedes t r) (hs : A.Precedes s t ∨ A.Precedes t s) :
     (A.Before r t ∧ A.Before t s) ∨ (A.Before s t ∧ A.Before t r) := by
@@ -279,7 +286,8 @@ theorem between_of_neighbors (h : A.Valid) {r s t : Fin A.rows} (hne : r ≠ s)
   · exact Or.inr ⟨hs.1, hr.1⟩
   · exact (hne (A.successor_unique h hr hs)).elim
 
-/-- There is a nonempty rank interval precisely when the contig has physical positions. -/
+/-- In a complete assembly, a contig has at least one row start if and only if its physical
+length is positive. -/
 theorem card_starts_pos_iff (h : A.Complete) (c : Fin A.contigs) :
     0 < (A.starts c).card ↔ 0 < A.length c := by
   rw [Finset.card_pos]
@@ -291,7 +299,8 @@ theorem card_starts_pos_iff (h : A.Complete) (c : Fin A.contigs) :
     obtain ⟨r,hc,-⟩ := h c ⟨0,hp⟩
     exact ⟨A.start r, A.mem_starts.2 ⟨r,hc,rfl⟩⟩
 
-/-- Completeness rules out even an uncovered physical gap between consecutive intervals. -/
+/-- In a valid assembly, consecutive intervals on a contig abut: the predecessor's exclusive
+endpoint equals the successor's start. -/
 theorem stop_eq_start_of_precedes (h : A.Valid) {r s : Fin A.rows} (e : A.Precedes r s) :
     A.stop r = A.start s := by
   obtain ⟨hc, hs⟩ := (A.before_iff h r s).1 e.1
@@ -321,17 +330,20 @@ def Edge (b d : Fin n) : Prop :=
 /-- The carrier of this color projection includes isolated visits, but not absent blocks. -/
 abbrev Visited := Set.range A.block
 
-/-- Match every sorted contig rank to its participating block, bijectively. -/
+/-- In a valid assembly, contig-rank pairs correspond bijectively to the blocks visited by
+that assembly, including visits on one-row contigs. -/
 noncomputable def pathVertices (h : A.Valid) : A.Rank ≃ A.Visited :=
   (Equiv.ofBijective A.rank (A.rank_bijective h)).symm.trans (Equiv.ofInjective A.block h.oneRow)
 
+/-- In a valid assembly, the vertex at a row's rank on its contig is the block of that row. -/
 @[simp] theorem pathVertices_rank (h : A.Valid) (r : Fin A.rows) :
     (A.pathVertices h (A.rank r)).val = A.block r :=
   congrArg A.block ((Equiv.ofBijective A.rank (A.rank_bijective h)).symm_apply_apply r)
 
-/-- The projection is exactly the disjoint union of successor paths on contig ranks:
-`pathVertices` is bijective and transports all and only the indicated edges. Thus a one-row
-contig has one isolated vertex; `card_starts_pos_iff` excludes components for empty contigs. -/
+/-- In a valid assembly, two participating vertices are joined by an edge from the first to the
+second exactly when their ranks lie on the same contig and the second rank is one more than the
+first. This gives one directed path per nonempty contig, including an isolated vertex for a
+one-row contig; an empty contig contributes none. -/
 theorem edge_pathVertices_iff (h : A.Valid) (x y : A.Rank) :
     A.Edge (A.pathVertices h x) (A.pathVertices h y) ↔ x.1 = y.1 ∧ x.2.val + 1 = y.2.val := by
   obtain ⟨r,rfl⟩ := (A.rank_bijective h).surjective x
@@ -347,9 +359,8 @@ theorem edge_pathVertices_iff (h : A.Valid) (x y : A.Rank) :
 
 end Assembly
 
-/-- A multiple alignment with a finite collection of assemblies and no empty block.
-A singleton-row block is allowed. Widths may include padding columns unused by all rows;
-removing such padding changes column labels, not the row intervals or edges. -/
+/-- A multiple alignment with finitely many assemblies and at least one row per block.
+A block may have a single row. Its width may include columns unused by every row. -/
 structure Alignment (colors blocks : ℕ) where
   width : Fin blocks → ℕ
   assembly : Fin colors → Assembly width
