@@ -40,11 +40,13 @@ def GTerm.eval {D : Type*} (f : ℕ → D) (op : D → D → D) : GTerm → D
   | .const c => f c
   | .app t s => op (t.eval f op) (s.eval f op)
 
-/-- Soundness of congruence closure for EUF: if two terms are
-related by the congruence closure of `E`, then they have the
-same value in every interpretation that satisfies all the
-equalities of `E`. The converse (completeness) and a decision
-procedure are not proved here. -/
+/-- Soundness of congruence closure for ground terms built from
+constants indexed by `ℕ` and one binary function symbol `app`
+(`GTerm`). Let `E` be a set of ground equalities, and interpret the
+terms in a set `D`, with `f : ℕ → D` giving the constants and a
+binary operation `op` on `D` giving `app` (`GTerm.eval f op`). If
+the interpretation satisfies every equality of `E`, then any two
+terms related by the congruence closure of `E` have the same value. -/
 theorem congClosure_sound {E : GTerm → GTerm → Prop} {D : Type*}
     {f : ℕ → D} {op : D → D → D}
     (hE : ∀ t s, E t s → GTerm.eval f op t = GTerm.eval f op s)

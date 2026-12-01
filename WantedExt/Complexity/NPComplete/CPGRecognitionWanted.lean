@@ -99,7 +99,8 @@ def IsCPGRepresentation {V : Type*} (G : SimpleGraph V) (N : ℕ) (a b : V → F
       ∀ x, x ∈ (P u).support → x ∈ (P v).support → x = a u ∨ x = b u ∨ x = a v ∨ x = b v) ∧
     ∀ u v, u ≠ v → (G.Adj u v ↔ ∃ x, x ∈ (P u).support ∧ x ∈ (P v).support)
 
-/-- The graph of the instance is a CPG graph: it has a CPG representation on some grid. -/
+/-- The graph of the instance is a CPG graph: for some `N`, it has a CPG representation on the
+`N × N` grid, whose grid points are `Fin N × Fin N`. -/
 def CPGRecognitionFeasible (i : CPGRecognitionInstance) : Prop :=
   ∃ (N : ℕ) (a b : Fin i.1 → Fin N × Fin N) (P : ∀ v, (grid N).Walk (a v) (b v)),
     IsCPGRepresentation (Graph i) N a b P

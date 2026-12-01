@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/GameTheory/SlowANimReductionCap.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4580617c5148906e015b5fe9b5e592ea5d6e66c746591124f979a6dd7d491c6c", "rationale": "Move and prove slowANimLegalSeq_reduction_iff from WantedExt/Combinatorics/SlowANimWanted.lean, preserving its statement and docstring."}
+  ]
+}

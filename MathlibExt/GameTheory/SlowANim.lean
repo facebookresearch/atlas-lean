@@ -109,18 +109,13 @@ public def slowANimGame (n : ℕ) (A : Finset ℕ) : SpragueGrundy.ImpartialGame
   rank_lt := sum_lt_of_mem_slowANimMoves A
   start := fun _ => 0
 
-/-- **Options in Slow$\{1, 2\}$-Nim.** In Slow$A$-Nim with $A = \{1, 2\}$ on $k$ labelled
-stacks (the Princess and the Roses game), a position $q$ is an option of $p$ if and only if
-$q_i \le p_i \le q_i + 1$ for every stack $i$ and
-$\sum_i q_i < \sum_i p_i \le \sum_i q_i + 2$.
-
-Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-INTEGERS 26 (2026), Article G4, Section 2.1 (the move rules). -/
-public theorem mem_slowANimGame_moves_one_two_iff {k : ℕ} {p q : Fin k → ℕ} :
-    q ∈ (slowANimGame k {1, 2}).moves p ↔
+/-- **Membership in the Slow$\{1,2\}$-Nim move set.** For positions `p` and `q` on `k` labelled
+piles, `q` belongs to the finite move set of `p` exactly when each pile decreases by at most one,
+and the total number of objects decreases by one or two. -/
+public theorem mem_slowANimMoves_one_two_iff {k : ℕ} {p q : Fin k → ℕ} :
+    q ∈ slowANimMoves {1, 2} p ↔
       (∀ i, q i ≤ p i ∧ p i ≤ q i + 1) ∧
         (∑ i, q i) < (∑ i, p i) ∧ (∑ i, p i) ≤ (∑ i, q i) + 2 := by
-  change q ∈ slowANimMoves {1, 2} p ↔ _
   simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and,
     Finset.mem_insert, Finset.mem_singleton]
   constructor
@@ -145,6 +140,19 @@ public theorem mem_slowANimGame_moves_one_two_iff {k : ℕ} {p q : Fin k → ℕ
     have hsum := sum_slowANimAfter_add_card p S hpos
     simp only [heq] at hsum
     exact ⟨S, ⟨Finset.card_pos.mp (by omega), by omega, hpos⟩, heq⟩
+
+/-- **Options in Slow$\{1, 2\}$-Nim.** In Slow$A$-Nim with $A = \{1, 2\}$ on $k$ labelled
+stacks (the Princess and the Roses game), a position $q$ is an option of $p$ if and only if
+$q_i \le p_i \le q_i + 1$ for every stack $i$ and
+$\sum_i q_i < \sum_i p_i \le \sum_i q_i + 2$.
+
+Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
+INTEGERS 26 (2026), Article G4, Section 2.1 (the move rules). -/
+public theorem mem_slowANimGame_moves_one_two_iff {k : ℕ} {p q : Fin k → ℕ} :
+    q ∈ (slowANimGame k {1, 2}).moves p ↔
+      (∀ i, q i ≤ p i ∧ p i ≤ q i + 1) ∧
+        (∑ i, q i) < (∑ i, p i) ∧ (∑ i, p i) ≤ (∑ i, q i) + 2 :=
+  mem_slowANimMoves_one_two_iff
 
 /-- **The empty position has no options.** For every finite set $A$ of natural numbers, the
 position of Slow$A$-Nim on $n$ stacks in which every stack is empty has no options.
