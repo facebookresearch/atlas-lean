@@ -15,13 +15,16 @@ import Mathlib.GroupTheory.SpecificGroups.Dihedral
 /-!
 # Tests for Kourovka Notebook Problem 6.53
 
-Compute the delta embedding and two shift differences with noncommuting values. Independently
-check the kernel and complement conditions on the six elements of the dihedral group of order six.
+Compute the production shift difference in both directions on noncommuting values, and check the
+Frobenius predicate for the rotation subgroup and a reflection subgroup of the dihedral group of
+order six.
 -/
 
 namespace MathlibExtTest.GroupTheory.FrobeniusKernelComplementKourovka6Problem53
 
 open DihedralGroup
+open scoped Pointwise
+open MathlibExt.GroupTheory.FrobeniusGroupShared (IsFrobeniusGroup)
 open MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53Wanted
 
 private abbrev D := DihedralGroup 3
@@ -32,12 +35,16 @@ private def u (i : ℤ) : D :=
   if i < 0 then 1 else if i < 2 then sr 0 else r 1 * sr 0
 
 example :
-    (u 0 * (u (-1))⁻¹, u 1 * (u 0)⁻¹, u 2 * (u 1)⁻¹, u 3 * (u 2)⁻¹) =
-      (sr 0, 1, r 1, 1) := by decide
+    (Int.mulShiftDifference 1 u 0, Int.mulShiftDifference 1 u 1,
+      Int.mulShiftDifference 1 u 2, Int.mulShiftDifference 1 u 3) = (sr 0, 1, r 1, 1) := by
+  simp only [Int.mulShiftDifference_apply]
+  decide
 
 example :
-    (u (-1) * (u 0)⁻¹, u 0 * (u 1)⁻¹, u 1 * (u 2)⁻¹, u 2 * (u 3)⁻¹) =
-      (sr 0, 1, r 2, 1) := by decide
+    (Int.mulShiftDifference (-1) u (-1), Int.mulShiftDifference (-1) u 0,
+      Int.mulShiftDifference (-1) u 1, Int.mulShiftDifference (-1) u 2) = (sr 0, 1, r 2, 1) := by
+  simp only [Int.mulShiftDifference_apply]
+  decide
 
 local instance : NeZero (3 : ℕ) := ⟨by decide⟩
 
@@ -52,19 +59,44 @@ example : ∀ a b : D,
 private def rotations : List D := [1, r 1, r 2]
 private def complement : List D := [1, sr 0]
 
-example : ∀ x g : D, x ∈ rotations → g * x * g⁻¹ ∈ rotations := by decide
+private def subgroupOfList (s : List D) (hone : (1 : D) ∈ s)
+    (hmul : ∀ x y : D, x ∈ s → y ∈ s → x * y ∈ s)
+    (hinv : ∀ x : D, x ∈ s → x⁻¹ ∈ s) : Subgroup D where
+  carrier := {x | x ∈ s}
+  one_mem' := hone
+  mul_mem' := hmul _ _
+  inv_mem' := hinv _
 
-example : ∀ x : D, x ∈ rotations → x ∈ complement → x = 1 := by decide
+private def F : Subgroup D := subgroupOfList rotations (by decide) (by decide) (by decide)
+private def H : Subgroup D := subgroupOfList complement (by decide) (by decide) (by decide)
 
-example : ∀ g : D, ∃ f h : D, f ∈ rotations ∧ h ∈ complement ∧ f * h = g := by decide
-
-example : r 1 ∈ rotations ∧ (r 1 : D) ≠ 1 ∧ sr 0 ∈ complement ∧ (sr 0 : D) ≠ 1 := by decide
-
-example : ∀ g h : D, g ∉ complement → h ∈ complement → g * h * g⁻¹ ∈ complement → h = 1 := by
-  decide
-
-example : ∀ x : D,
-    (x ∈ rotations ∧ x ≠ 1) ↔ ∀ g h : D, h ∈ complement → g * h * g⁻¹ ≠ x := by decide
+example : IsFrobeniusGroup F H := by
+  apply IsFrobeniusGroup.of_unique_kernel_conjugator
+  · have h : ∀ x g : D, x ∈ rotations → g * x * g⁻¹ ∈ rotations := by decide
+    exact ⟨fun x hx g => h x g hx⟩
+  · apply Subgroup.isComplement'_of_disjoint_and_mul_eq_univ
+    · refine disjoint_iff_inf_le.mpr fun x hx => Subgroup.mem_bot.mpr ?_
+      exact (by decide : ∀ x : D, x ∈ rotations → x ∈ complement → x = 1) x hx.1 hx.2
+    · refine Set.eq_univ_of_forall fun x => Set.mem_mul.mpr ?_
+      exact (by decide : ∀ x : D, ∃ f ∈ rotations, ∃ h ∈ complement, f * h = x) x
+  · rw [Subgroup.ne_bot_iff_exists_ne_one]
+    exact ⟨⟨r 1, (by decide : r 1 ∈ rotations)⟩, fun h =>
+      (by decide : (r 1 : D) ≠ 1) (congrArg Subtype.val h)⟩
+  · rw [Subgroup.ne_bot_iff_exists_ne_one]
+    exact ⟨⟨sr 0, (by decide : sr 0 ∈ complement)⟩, fun h =>
+      (by decide : (sr 0 : D) ≠ 1) (congrArg Subtype.val h)⟩
+  · let candidates (x : D) := rotations.filter fun f => decide (f⁻¹ * x * f ∈ complement)
+    have hcount : ∀ x : D, x ∉ rotations → (candidates x).length = 1 := by decide
+    intro x hx
+    obtain ⟨f, hf⟩ := List.length_eq_one_iff.mp (hcount x hx)
+    have hmem : f ∈ candidates x := by rw [hf]; simp
+    obtain ⟨hfrot, hfc⟩ := List.mem_filter.mp hmem
+    have hfc' : f⁻¹ * x * f ∈ complement := of_decide_eq_true hfc
+    refine ⟨⟨f, hfrot⟩, hfc', fun g hg => Subtype.ext ?_⟩
+    change g.val⁻¹ * x * g.val ∈ complement at hg
+    have hmem' : g.val ∈ candidates x := List.mem_filter.mpr ⟨g.property, decide_eq_true hg⟩
+    rw [hf] at hmem'
+    exact List.mem_singleton.mp hmem'
 
 example : everyGroupEmbedsInFrobeniusKernel := everyGroupEmbedsInFrobeniusKernel_holds
 
