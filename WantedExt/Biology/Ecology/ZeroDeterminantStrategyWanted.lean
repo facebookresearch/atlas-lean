@@ -41,6 +41,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Order.Interval.Set.Basic
 public import Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDet
 public import Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
+public import Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
 
 @[expose] public section
 
@@ -48,9 +49,6 @@ namespace WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 
 open Matrix Set
 
-/-- X's stage payoffs `S_X = (R, S, T, P)` over `cc, cd, dc, dd`. -/
-def payoffX (R S T P : ℝ) : Fin 4 → ℝ :=
-  ![R, S, T, P]
 
 /-- **Zero-determinant strategies** (Press and Dyson 2012, eq. (7)). Let `p` be a memory-one
 strategy with `p̃ = α S_X + β S_Y + γ 1` for reals `α, β, γ` and payoffs `R, S, T, P`. Then for
@@ -87,14 +85,5 @@ public theorem_wanted exists_strategy_fixing_score {R S T P : ℝ} (hTR : R < T)
       ∀ q : Fin 4 → ℝ, IsStrategy q → ∀ v : Fin 4 → ℝ,
         IsStationary (markovMatrix p q) v → v ⬝ᵥ payoffY R S T P = σ
 
-/-- **X cannot fix her own score** (Press and Dyson 2012, eq. (10)). If `T > R > P > S` and a
-memory-one strategy `p` satisfies `p̃ = α S_X + γ 1` for reals `α, γ`, then `α = 0` and `p` is
-the singular strategy `(1, 1, 0, 0)`.
-
-Source: Press and Dyson (2012), "X tries to set her own score", eq. (10). -/
-public theorem_wanted own_score_singular {R S T P α γ : ℝ} (hTR : R < T) (hRP : P < R)
-    (hPS : S < P) {p : Fin 4 → ℝ} (hp : IsStrategy p)
-    (hzd : pTilde p = fun i => α * payoffX R S T P i + γ) :
-    α = 0 ∧ p = ![1, 1, 0, 0]
 
 end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
