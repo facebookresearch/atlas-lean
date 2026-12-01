@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Tactic.NormNum
-import MathlibExt.NumberTheory.LucasTetrahedralRecurrence
+import MathlibExt.NumberTheory.LucasTriangularSquareDifference
 
 /-! # Tests for the difference of squared Lucas triangular numbers -/
 
@@ -44,14 +44,11 @@ example :
   obtain ⟨h₀, h₁⟩ := lucasBracket_zero_one fibonacciParameters
   have h₂ : lucasBracket fibonacciParameters (1 + 1) = 1 := by
     simpa only [zero_add, hs, ht, h₀, h₁, one_mul, add_zero] using
-      bracket_succ_succ fibonacciParameters 0
+      lucasBracket_add_two fibonacciParameters 0
   have h₃ : lucasBracket fibonacciParameters (1 + 2) = 2 := by
-    rw [bracket_succ_succ fibonacciParameters 1, h₂, h₁, hs, ht]
+    rw [lucasBracket_add_two fibonacciParameters 1, h₂, h₁, hs, ht]
     norm_num
-  rw [lucasnomial_add_two_two fibonacciParameters 1,
-    show lucasnomial fibonacciParameters (1 + 1) 2 =
-      lucasBracket fibonacciParameters (1 + 1) * lucasBracket fibonacciParameters 1 /
-        fibonacciParameters.s from lucasnomial_add_two_two fibonacciParameters 0,
+  rw [lucasnomial_succ_two fibonacciParameters 2, lucasnomial_succ_two fibonacciParameters 1,
     h₃, h₂, h₁, hs, ht]
   norm_num
 
@@ -91,16 +88,16 @@ example :
   have ht : twoParameters.t = 2 := rfl
   obtain ⟨h₀, h₁⟩ := lucasBracket_zero_one twoParameters
   have h₂ : lucasBracket twoParameters 2 = 2 := by
-    have h := bracket_succ_succ twoParameters 0
+    have h := lucasBracket_add_two twoParameters 0
     norm_num [hs, ht, h₀, h₁] at h
     exact h
   have h₃ : lucasBracket twoParameters 3 = 6 := by
-    have h := bracket_succ_succ twoParameters 1
+    have h := lucasBracket_add_two twoParameters 1
     norm_num [hs, ht, h₁, h₂] at h
     exact h
   constructor
-  · have h₃₂ := lucasnomial_add_two_two twoParameters 1
-    have h₂₂ := lucasnomial_add_two_two twoParameters 0
-    norm_num [hs, h₁, h₂, h₃] at h₃₂ h₂₂
+  · have h₃₂ := lucasnomial_succ_two twoParameters 2
+    have h₂₂ := lucasnomial_succ_two twoParameters 1
+    norm_num [h₁, h₂, h₃] at h₃₂ h₂₂
     norm_num [h₃₂, h₂₂, ht]
   · norm_num [hs, ht, h₁, h₂, h₃]
