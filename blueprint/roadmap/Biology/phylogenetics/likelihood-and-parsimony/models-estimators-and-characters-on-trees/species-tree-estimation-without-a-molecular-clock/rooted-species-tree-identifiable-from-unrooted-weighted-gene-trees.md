@@ -1,6 +1,6 @@
 # Rooted species tree identifiable from unrooted weighted gene trees
 
-**Setting.** A species phylogeny $S = (V_s, E_s; r, \vec\tau, \vec\mu)$ with $n \ge 3$ leaves, edge lengths $\tau_e$ and arbitrary positive edge mutation rates $\mu_e$ (no molecular clock). A gene tree $G$ is drawn from the multispecies coalescent on $S$; its branch $e$ gets the rate-weighted length $\delta_e$, and $\delta_{ab}$ denotes the induced path-length metric on leaves.
+**Setting.** A species phylogeny $S = (V_s, E_s; r, \vec\tau, \vec\mu)$ with $n \ge 3$ leaves, edge lengths $\tau_e$ and arbitrary positive edge mutation rates $\mu_e$ (no molecular clock). A gene tree $G$ is drawn from the multispecies coalescent on $S$; its branch $e$ gets the rate-weighted length $\delta_e$, and $\delta_{ab}$ denotes the induced path-length metric on leaves. On the species side, $r$ is the root of $S$ and $\mu_{ab} = \sum_{e \in \pi(a,b;S)} \tau_e\mu_e$ is the rate-weighted length of the path $\pi(a,b;S)$ between vertices $a$ and $b$ of $S$.
 
 **Theorem.** The rooted topology of $S$ is identifiable from the distribution of the *unrooted* weighted gene tree $G$, i.e. from the joint law of the metric $(\delta_{ab})_{a,b \in L}$.
 

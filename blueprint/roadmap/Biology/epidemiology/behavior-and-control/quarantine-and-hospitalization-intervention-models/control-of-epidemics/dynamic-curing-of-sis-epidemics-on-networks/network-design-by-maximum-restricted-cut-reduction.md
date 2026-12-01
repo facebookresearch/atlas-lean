@@ -10,7 +10,7 @@ A controller may also reduce edge weights, $w_{uv} \mapsto w_{uv} - \Delta_{uv}$
 
 **Theorem.**
 
-1. If the curing capacity satisfies $r' \ge 2 \log n$ at all times and the network is modified so that $\phi_{G'}(I(t)) \le r'/4$, the curing policy achieves sublinear expected extinction time.
+1. Suppose the curing rates are allocated to the infected nodes in an arbitrary order (the order is not chosen by the controller), but their sum $r(t)$ over the infected set $I(t)$ always exceeds a constant $r'$ with $r' \ge 2 \log n$. Consider the policy that alternates network-design periods and segments: at the start of a design period the graph is modified to $G'$ with $\phi_{G'}(I(t)) \le r'/4$ and $A$ is set to the current infected set $I(t)$; a segment then runs, and a new design period starts as soon as $|I(t) \setminus A| \ge r'/(4d_{\max}) - 1$, where $d_{\max}$ is the largest weighted degree $d_u = \sum_v w_{uv}$. This policy achieves sublinear expected extinction time (Theorem 7).
 2. There is a polynomial-time algorithm computing weight reductions $\Delta_{uv}$ within budget $b$ such that $\phi_{G'}(A) \le 1.14\,\phi_{\tilde G}(A)$ for every graph $\tilde G$ obtained from $G$ by reductions with the same budget.
 
 ## Depends on

@@ -1,6 +1,6 @@
 # Strong-selection invasion probability of a mutant pathogen strain
 
-**Model.** Hosts immigrate at rate $\lambda n$, die naturally at rate $\delta$, and strain $i \in \{1, \dots, d\}$ is transmitted at rate $\beta_i S/N$ per infected host, kills its host at extra rate $\alpha_i$ (virulence) and is cleared at rate $\gamma_i$. As the scale $n \to \infty$, the densities $(\bar S^{(n)}, \bar I^{(n)}_i, \bar N^{(n)})$ converge almost surely, uniformly on compact time intervals, to the solution of
+**Model.** Hosts immigrate at rate $\lambda n$, die naturally at rate $\delta$, and strain $i \in \{1, \dots, d\}$ is transmitted at rate $\beta_i S/N$ per infected host, kills its host at extra rate $\alpha_i$ (virulence) and is cleared at rate $\gamma_i$. If the initial densities converge, $(\bar S^{(n)}(0), \bar I^{(n)}_i(0), \bar N^{(n)}(0)) \to (S(0), I_i(0), N(0))$ as the scale $n \to \infty$, then the densities $(\bar S^{(n)}, \bar I^{(n)}_i, \bar N^{(n)})$ converge almost surely, uniformly on compact time intervals, to the solution with these initial data of
 
 $$\dot S = \lambda - \Bigl(\sum_{i=1}^d \beta_i \frac{I_i}{N} + \delta\Bigr) S, \qquad \dot I_i = \Bigl(\beta_i \frac{S}{N} - (\delta + \alpha_i + \gamma_i)\Bigr) I_i, \qquad \dot N = \lambda - \delta N - \sum_{i=1}^d \alpha_i I_i .$$
 

@@ -8,7 +8,7 @@ $$
 \frac{1}{C(r)\,|V(G)|} \le f_{G,r} \le \frac{C(r)}{|V(G)|}.
 $$
 
-Quantitatively, for the digraphs $G_{k,a}$ of the construction with $a = \lceil 4r \rceil$, $r > 1$: for all $k \ge 2$ an advantageous mutant fixates with probability at most $72 r \log_2(r+1)/|V(G_{k,a})|$, and for $k \ge 7 + \lceil \log_2(5r^2) \rceil$ a disadvantageous mutant of fitness $1/r$ fixates with probability at least $1/\big(|V(G_{k,a})|\,(9r)^{60r^2}\big)$.
+Quantitatively, for integers $k, a \ge 1$ let $G_{k,a}$ have vertices $w_1, \dots, w_{ka}, v_1, \dots, v_k$ and the arcs of the directed cycle $w_1 w_2 \cdots w_{ka} v_k v_{k-1} \cdots v_1 w_1$ together with an arc from every vertex of $I_i = \{w_{(i-1)a+1}, \dots, w_{ia}\}$ to $v_i$ for each $i \in [k]$, so $|V(G_{k,a})| = k(a+1)$. With $a = \lceil 4r \rceil$ and $r > 1$: for all $k \ge 2$ an advantageous mutant fixates with probability at most $72 r \log_2(r+1)/|V(G_{k,a})|$, and for $k \ge 7 + \lceil \log_2(5r^2) \rceil$ a disadvantageous mutant of fitness $1/r$ fixates with probability at least $1/\big(|V(G_{k,a})|\,(9r)^{60r^2}\big)$.
 
 ## Expansion
 

@@ -8,7 +8,9 @@ $$
 
 For a set $\mathbf{x}$ of types, (B$_{\mathbf{x}}$) asks for weights $\theta_x > 0$ with $\theta_x \alpha(x,y) = \theta_y \alpha(y,x)$ and $\sum_{x,y \in \mathbf{x}} \theta_x \alpha(x,y) u(x)u(y) > 0$ for $u \ne 0$; then (if all $r(x) > 0$) the mutation-free Lotka–Volterra system on $\mathbf{x}$ has a unique globally attracting equilibrium $\bar\xi_{\mathbf{x}}$. The *invasion fitness* of $y$ against residents $\mathbf{x}$ at equilibrium is $f_{y,\mathbf{x}} = r(y) - \sum_{x \in \mathbf{x}} \alpha(y,x)\bar\xi_{\mathbf{x}}(x)$.
 
-**Invasion times.** Start with residents $\mathbf{x}^0$ near $\bar\xi_{\mathbf{x}^0}$ and every other type $y$ of order $\mu^{\lambda_y}$. Set $T_0 = 0$, $\rho^0_y = \min_z [\lambda_z + |z - y|]$, and recursively
+**Initial condition $\mathrm{IC}(\mathbf{x}^0,\eta,\bar c)$ (Definition 2.7).** The Lotka–Volterra system on $\mathbf{x}^0$ has exactly one equilibrium with all coordinates positive, $\bar\xi_{\mathbf{x}^0}$, and there are $\mu_0\in(0,1]$ and constants $0\le c_y\le C_y<\infty$ and $\lambda_y\ge0$ such that $\xi^\mu_0(y)\in[c_y\mu^{\lambda_y},C_y\mu^{\lambda_y}]$ for every type $y$ and every $\mu\in(0,\mu_0]$, where each resident $y\in\mathbf{x}^0$ has $\lambda_y=0$ and $c_y,C_y\in[\bar\xi_{\mathbf{x}^0}(y)-\eta\bar c/\sqrt{|\mathbf{x}^0|},\ \bar\xi_{\mathbf{x}^0}(y)+\eta\bar c/\sqrt{|\mathbf{x}^0|}]$, and each other type $y$ has either $\lambda_y>0$, or $\lambda_y=0$, $C_y\le\eta/3$ and $f_{y,\mathbf{x}^0}<0$; a type with $\xi^\mu_0(y)\equiv0$ is assigned any $\lambda_y>\max\{\lambda_z:\xi^\mu_0(z)>0\}+n$.
+
+**Invasion times.** Start from $\xi^\mu_0\in\mathrm{IC}(\mathbf{x}^0,\eta,\bar c)$, so the residents $\mathbf{x}^0$ are near $\bar\xi_{\mathbf{x}^0}$ and every other type $y$ is of order $\mu^{\lambda_y}$. Set $T_0 = 0$, $\rho^0_y = \min_z [\lambda_z + |z - y|]$, and recursively
 
 $$
 T_i = T_{i-1} + \min_{y : f_{y,\mathbf{x}^{i-1}} > 0} \frac{\rho^{i-1}_y}{f_{y,\mathbf{x}^{i-1}}}, \qquad y^i_* = \operatorname*{argmin}_{y : f_{y,\mathbf{x}^{i-1}} > 0} \frac{\rho^{i-1}_y}{f_{y,\mathbf{x}^{i-1}}},
@@ -20,7 +22,7 @@ $$
 
 where $\rho^i_y$ is the $\mu$-exponent of the size of type $y$ at the $i$-th invasion and $\mathbf{x}^i$ is the support of the Lotka–Volterra equilibrium of $\mathbf{x}^{i-1} \cup \{y^i_*\}$.
 
-**Theorem.** Assume (A) and (B$_{\mathbf{x}^{i-1} \cup y^i_*}$) for $1 \le i < I$, where $I$ is the first step at which the minimizer $y^i_*$ is not unique or some type in $(\mathbf{x}^{i-1} \cup y^i_*) \setminus \mathbf{x}^i$ has $f_{y,\mathbf{x}^i} \ge 0$ ($I = \infty$ if neither happens). Then for every $t \in [0, T_I)$ other than the $T_i$,
+**Theorem.** Let $\xi^\mu_0\in\mathrm{IC}(\mathbf{x}^0,\eta,\bar c)$ with $\eta$ small enough, and assume (A) and (B$_{\mathbf{x}^{i-1} \cup y^i_*}$) for $1 \le i < I$, where $I$ is the first step at which the minimizer $y^i_*$ is not unique or some type in $(\mathbf{x}^{i-1} \cup y^i_*) \setminus \mathbf{x}^i$ has $f_{y,\mathbf{x}^i} \ge 0$ ($I = \infty$ if neither happens). Then for every $t \in [0, T_I)$ other than the $T_i$,
 
 $$
 \lim_{\mu \to 0} \xi^\mu_{t \ln(1/\mu)} = \sum_{i=0}^{I-1} \mathbf{1}_{T_i \le t < T_{i+1}} \sum_{x \in \mathbf{x}^i} \bar\xi_{\mathbf{x}^i}(x)\, \delta_x.

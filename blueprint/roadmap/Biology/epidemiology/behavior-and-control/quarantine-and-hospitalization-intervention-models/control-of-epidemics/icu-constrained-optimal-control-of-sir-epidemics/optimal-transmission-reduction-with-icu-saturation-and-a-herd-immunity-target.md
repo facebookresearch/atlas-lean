@@ -4,7 +4,7 @@
 
 $$J(t_f,b)=\int_0^{t_f}\big[\lambda_1+\lambda_2(\beta-b(t))\big]\,dt,\qquad \lambda_2>0,$$
 
-subject to the ICU constraint $(s(t),i(t))\in\mathcal{B}$ and the herd-immunity target $s(t_f)<\gamma/\beta$, so that the epidemic can be released without further effort. Let $\mathcal{A}$ be the no-effort set, $\mathcal{B}_0=([0,\gamma/\beta_*]\times[0,i_M])\cap\mathbb{T}$, and $\Phi_\mathcal{B}$ the boundary of $\mathcal{B}$.
+subject to the ICU constraint $(s(t),i(t))\in\mathcal{B}$ and the herd-immunity target $s(t_f)<\gamma/\beta$, so that the epidemic can be released without further effort. Let $\mathcal{A}$ be the no-effort set, $\mathcal{B}_0=([0,\gamma/\beta_*]\times[0,i_M])\cap\mathbb{T}$, and $\Phi_\mathcal{B}$ the function with $\mathcal B=\{(s,i)\in\mathbb T: i\le\Phi_\mathcal{B}(s)\}$: $\Phi_\mathcal{B}(s)=i_M$ for $s\le\gamma/\beta_*$, $\Phi_\mathcal{B}(s)=i_M-s+\frac{\gamma}{\beta_*}+\frac{\gamma}{\beta_*}\log\frac{\beta_*s}{\gamma}$ for $\gamma/\beta_*\le s\le s^*_M$, and $\Phi_\mathcal{B}(s)=0$ for $s>s^*_M$, where $s^*_M>\gamma/\beta_*$ is the zero of the middle expression. As in the source (from its Section 2 on), assume $s^*_M\le1$, i.e. $\Phi_\mathcal{B}(1)=0$, so that $\{i\le\Phi_\mathcal{B}(s)\}\subseteq\mathbb T$; without it, $\partial\mathcal B$ contains part of the line $s+i=1$, and the first hit of $\partial\mathcal B$ would be $t=0$ for initial states there.
 
 **Theorem.** Let $s_0,i_0>0$, $(s_0,i_0)\in\mathcal{B}$.
 
@@ -13,7 +13,7 @@ subject to the ICU constraint $(s(t),i(t))\in\mathcal{B}$ and the herd-immunity 
 
 $$b^{opt}(t)=\begin{cases}\beta,& t\in(0,\tau_1\wedge\tau_0),\\ \beta_*,& t\in(\tau_0,\tau_1)\ \text{if }\tau_0<\tau_1,\\ \dfrac{\beta}{1+\beta i_M(\tau_2-t)},& t\in(\tau_1,\tau_2),\\ \beta,& t>\tau_2,\end{cases}$$
 
-where $\tau_0$ is the first time the uncontrolled trajectory hits the viability boundary $\partial\mathcal{B}$, $\tau_1$ is the time the resulting trajectory reaches the ICU capacity $i=i_M$, and $\tau_2=\tau_1+\big(s(\tau_1)-\gamma/\beta\big)/(\gamma i_M)$ is the time at which $s$ reaches $\gamma/\beta$. On $(\tau_1,\tau_2)$ the infected fraction is held exactly at $i_M$: $b(t)=\gamma/s(t)$ and $s$ decreases linearly at rate $\gamma i_M$.
+where $\tau_0=\inf\{t\ge0: i(t)=\Phi_\mathcal{B}(s(t))\}$ is the first time the uncontrolled trajectory ($b\equiv\beta$) reaches the curve $i=\Phi_\mathcal{B}(s)$, $\tau_1$ is the time the resulting trajectory reaches the ICU capacity $i=i_M$, and $\tau_2=\tau_1+\big(s(\tau_1)-\gamma/\beta\big)/(\gamma i_M)$ is the time at which $s$ reaches $\gamma/\beta$. On $(\tau_1,\tau_2)$ the infected fraction is held exactly at $i_M$: $b(t)=\gamma/s(t)$ and $s$ decreases linearly at rate $\gamma i_M$.
 
 3. In feedback form: no intervention in the interior of $\mathcal{B}$ and on $\partial\mathcal{A}$; maximal intervention $\beta_*$ on $\partial\mathcal{B}\setminus\mathcal{B}_0$; and $b=\gamma/s$ on the saturation segment $(\gamma/\beta,\gamma/\beta_*)\times\{i_M\}$. This control is optimal for every $t_f$ beyond the time it needs to reach $s=\gamma/\beta$, and it is unique up to a Lebesgue-null set.
 

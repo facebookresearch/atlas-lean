@@ -4,9 +4,9 @@
 
 **Theorem.** Every tree-child network is reduced by some TCS. Let $N$ and $N'$ be tree-child networks on the same leaf set $X$ that lie in a common reconstructible class of cherry-picking networks. Then
 
-$$ N' \text{ is contained in } N \iff \text{every TCS of } N \text{ reduces } N' , $$
+$$ N' \text{ is contained in } N \iff \text{every minimal TCS of } N \text{ reduces } N' , $$
 
-and in that case any single TCS of $N$ already witnesses containment. For semi-binary tree-child networks the same statement holds with "contained in" replaced by "is a subnetwork of" (obtained by deleting reticulation edges and suppressing degree-$2$ vertices).
+where a cherry-picking sequence is *minimal* for $N$ if it reduces $N$ and each of its pairs changes the network it is applied to (the source writes "a CPS of $N$" for a minimal one); conversely, a single minimal TCS of $N$ that reduces $N'$ already witnesses containment. For semi-binary tree-child networks the same statement (again with minimal TCSs of $N$) holds with "contained in" replaced by "is a subnetwork of" (obtained by deleting reticulation edges and suppressing degree-$2$ vertices).
 
 **Algorithm.** Given semi-binary tree-child networks $N$ and $N'$ on $X$, with $r$ the reticulation number of $N$, one can decide in time $O(|X|+r)$ whether $N'$ is a subnetwork of $N$: compute one minimal TCS of $N$ in $O(|X|+r)$ time and test whether it reduces $N'$ in time linear in its length. Consequently, isomorphism of two semi-binary tree-child networks on $X$ is also decidable in $O(|X|+r)$ time.
 

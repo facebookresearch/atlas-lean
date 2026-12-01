@@ -4,7 +4,7 @@
 
 $$\partial_t S + \partial_\xi\big(g(\xi,u_1,u_2)\,S\big) = -\big(f(\xi) + \alpha(I)\big)S, \qquad \dot I = -\beta I + \alpha(I)\int_0^1 S(t,\xi)\,d\xi,$$
 
-where $\alpha$ is Lipschitz with $\alpha(0) = 0$ (force of infection), $\beta > 0$ is the removal rate, $f$ is Lipschitz, non-decreasing, $f(0) = 0$, $f(1) = 1$ (vaccination rate by leaning), and the opinion flux $g$ is continuous, $C^2$ in $\xi$, vanishes at $\xi = 0, 1$ and has $|\partial_\xi g| \le \gamma$. The discounted cost, minimized by player 1 and maximized by player 2 ($\mathcal{F}_1 + \mathcal{F}_2 = 0$), is
+where $\alpha : [0,\infty) \to [0,\infty)$ is Lipschitz with $\alpha(0) = 0$ (infection rate), $\beta > 0$ is the removal rate, $f$ is Lipschitz, non-decreasing, $f(0) = 0$, $f(1) = 1$ (vaccination rate by leaning), and the opinion flux $g$ is continuous, $C^2$ in $\xi$, vanishes at $\xi = 0, 1$ and has $|\partial_\xi g| \le \gamma$. With constants $\kappa, \theta > 0$, the discounted cost, minimized by player 1 and maximized by player 2 ($\mathcal{F}_1 + \mathcal{F}_2 = 0$), is
 
 $$\mathcal{F}(S_o,I_o,u_1,u_2) = \int_0^\infty e^{-\theta t}\Big(\kappa\big(I(t) + u_1(t)\big) - u_2(t) - \int_0^1 g(\xi,u_1(t),u_2(t))\,d\xi\Big)\,dt.$$
 

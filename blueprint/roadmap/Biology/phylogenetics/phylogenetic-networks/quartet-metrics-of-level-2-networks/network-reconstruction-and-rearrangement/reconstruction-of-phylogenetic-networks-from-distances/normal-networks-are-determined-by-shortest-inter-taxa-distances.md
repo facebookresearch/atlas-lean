@@ -9,6 +9,10 @@ A phylogenetic network $\mathcal{N}$ on a leaf set $X$ is a rooted acyclic direc
 
 Both statements extend to temporal tree-child networks, which have no shortcuts, but not to general tree-child networks, where shortest distances cannot detect shortcuts.
 
+## Depends on
+
+- [Tree-child networks](../../../classes-of-phylogenetic-networks/tree-child-networks.md)
+
 ## Expansion
 
 The algorithm repeatedly takes a pair $\{s,t\}$ minimizing $d_{\min}$. In an equidistant normal network such a pair is a cherry or a reticulated cherry, and which case holds, and which leaf is the reticulation leaf, is read off from the distances to the other taxa ($d_{\min}(s,x) = d_{\min}(t,x)$ for all other $x$ signals a cherry). Reducing the cherry or cutting the reticulated cherry gives a smaller normal network whose minimum distance matrix is computed from the current one, so induction reconstructs the network. Earlier results needed the full set or multiset of all up-down path lengths, of which there can be exponentially many; the theorem shows that only the shortest ones are needed for normal networks.

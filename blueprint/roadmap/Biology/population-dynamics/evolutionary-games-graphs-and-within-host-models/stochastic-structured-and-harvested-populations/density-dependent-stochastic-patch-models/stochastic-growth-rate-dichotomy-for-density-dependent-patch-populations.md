@@ -15,7 +15,7 @@ the almost-sure Lyapunov exponent $\lim_{t\to\infty}t^{-1}\ln\sum_i\mathcal{X}_i
 **Theorem.**
 
 1. If $r>0$, $\mathbf{X}$ has a unique invariant probability measure $\pi$ on $(0,\infty)^n$, absolutely continuous with respect to Lebesgue measure; for every $q>0$ and every $\mathbf{x}\in(0,\infty)^n$, $t^{q}\,\|P(t,\mathbf{x},\cdot)-\pi\|_{TV}\to0$; and time averages of $\pi$-integrable functions converge almost surely to their $\pi$-means from every nonzero initial state. In particular the population is stochastically persistent.
-2. If $r<0$, then for every patch $i$ and every initial state, $\lim_{t\to\infty}t^{-1}\ln X_i(t)=r$ almost surely, so every patch goes extinct exponentially fast.
+2. If $r<0$, then for every patch $i$ and every nonzero initial state $\mathbf{x}\in[0,\infty)^n\setminus\{\mathbf{0}\}$, $\lim_{t\to\infty}t^{-1}\ln X_i(t)=r$ almost surely, so every patch goes extinct exponentially fast. (The source's Theorem 2.2 is printed for every $\mathbf{x}\in\mathbb{R}^n_+$, but from $\mathbf{x}=\mathbf{0}$ the solution stays at $\mathbf{0}$ and $\ln X_i$ is undefined; from a nonzero state, irreducible dispersal makes every coordinate positive at all positive times.)
 3. $r$ depends continuously on $(\mathbf{a},D,\Sigma)$, and persistence is robust: sufficiently small, possibly density-dependent, perturbations of the growth rates, dispersal matrix and noise covariance keep a persistent system persistent; extinction is robust under small constant perturbations.
 
 ## Expansion

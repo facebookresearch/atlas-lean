@@ -32,7 +32,13 @@ $$
 (1-x_1)^2=\frac{\mu_1\hat D_2}{\mu_2\hat D_1}x_1^2+\frac{x_1(1-x_1)}{\mu_2}\Bigl[\Bigl(1+\frac{\hat D_2}{\hat D_1}\Bigr)x_1-1\Bigr].
 $$
 
-The equilibrium with $N_-^*$ is unstable; $N_+^*$ lies between $\frac{r+\sqrt{r^2-4b\mu_2^2}}{2\mu_2}$ and $\frac{r+\sqrt{r^2-4b\mu_1^2}}{2\mu_1}$, increases with the inside allocation $x_1^*$ and decreases with $x_2^*$, $\mu_1$ and $\hat D_2/\hat D_1$. The inside allocation exceeds an explicit threshold $\hat x_1<1/(1+\hat D_2/\hat D_1)$, increases with $\hat D_1/\hat D_2$ and with $\mu_2$, and decreases with $\mu_1$.
+The equilibrium with $N_-^*$ is unstable; $N_+^*$ lies between $\frac{r+\sqrt{r^2-4b\mu_2^2}}{2\mu_2}$ and $\frac{r+\sqrt{r^2-4b\mu_1^2}}{2\mu_1}$, increases with the inside allocation $x_1^*$ and decreases with $x_2^*$, $\mu_1$ and $\hat D_2/\hat D_1$. The inside allocation exceeds the threshold
+
+$$
+\hat x_1=\frac{\rho(1+\mu_1)+2-\sqrt{\rho^2(1+\mu_1)^2+4\rho\mu_1}}{2(1+\rho)},\qquad \rho=\frac{\hat D_2}{\hat D_1},
+$$
+
+the smaller positive root of $x^2-\frac{\rho(1+\mu_1)+2}{1+\rho}\,x+\frac1{1+\rho}$, which satisfies $0<\hat x_1<1/(1+\rho)$; and $x_1^*$ increases with $\hat D_1/\hat D_2$ and with $\mu_2$, and decreases with $\mu_1$.
 
 ## Expansion
 

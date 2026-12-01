@@ -11,7 +11,7 @@ For $T\in\mathcal T^{\mathcal L}$ with splits $P_1,\dots,P_{2n-3}$ and weights $
 3. *(Extension space equals preimage.)* $E_T^N=\Psi_{\mathcal L}^{-1}(T)\subset\mathcal T^N$.
 4. *(Connectivity and dimension.)* If $T$ is binary, $E_T^N$ is connected, and for adjacent orthants $\mathcal O_1,\mathcal O_2\subset S_T^N$ one has $E_T^{\mathcal O_1\cap\mathcal O_2}=E_T^{\mathcal O_1}\cap\mathcal O_2=\mathcal O_1\cap E_T^{\mathcal O_2}$. In each orthant the solution set has dimension $(2N-3)-(2n-3)=2\ell$.
 5. *(Complexity.)* The connection space has $\frac{(2(n+\ell)-5)!!}{(2n-5)!!}\in O(N^{\ell})$ topologies, all projection matrices are computed in $O(N^{\ell+2})$ time, and membership of a given $\bar x\in\mathcal T^N$ in $E_T^N$ is decided in $O(N)$ by checking $\Psi_{\mathcal L}(\bar x)=T$.
-6. *(Distance zero.)* For extension spaces $E_{T,n,\ell}$ and $E_{T',n',\ell'}$ with $n+\ell=n'+\ell'=N$, $d(E_{T,n,\ell},E_{T',n',\ell'})=0$ if and only if some tree in $\mathcal T^N$ contains all splits of $T$ and of $T'$ with the lengths they have in $T$ and $T'$.
+6. *(Distance zero.)* For $T\in\mathcal T^{\mathcal L}$ and $T'\in\mathcal T^{\mathcal L'}$ with $\mathcal L,\mathcal L'\subseteq[N]$, let $d(E_T^N,E_{T'}^N):=\inf\{d_{\mathcal T^N}(\bar T,\bar T'):\bar T\in E_T^N,\ \bar T'\in E_{T'}^N\}$, where $d_{\mathcal T^N}$ is the BHV distance. Then $d(E_T^N,E_{T'}^N)=0$ if and only if some tree $\mathfrak T\in\mathcal T^N$ satisfies $\Psi_{\mathcal L}(\mathfrak T)=T$ and $\Psi_{\mathcal L'}(\mathfrak T)=T'$, that is, the two extension spaces intersect (Lemma 3.17 with item 3). This $d$ is not a pseudometric (Remark 3.16).
 
 ## Expansion
 

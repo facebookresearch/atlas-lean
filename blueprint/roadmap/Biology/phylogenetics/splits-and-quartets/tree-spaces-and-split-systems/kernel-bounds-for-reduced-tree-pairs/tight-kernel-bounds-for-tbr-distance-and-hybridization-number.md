@@ -11,7 +11,7 @@ $$|X'| \le 15\,d_{\mathrm{TBR}}(T,T') - 9.$$
 
 The bound is tight: for every $k\ge2$ there are subtree- and chain-reduced pairs with $d_{\mathrm{TBR}}=k$ and exactly $15k-9$ leaves. It remains tight for $k\ge4$ even when the common-cluster reduction is also applied, so smaller kernels need genuinely new reduction rules. This improves the earlier Allen-Steel bound $|X'|\le 28\,d_{\mathrm{TBR}}$.
 
-**Theorem (rooted hybridization number).** Let $S,S'$ be rooted binary phylogenetic trees on $X$ with hybridization number $h(S,S')\ge1$.
+**Theorem (rooted hybridization number).** Let $S,S'$ be rooted binary phylogenetic trees on $X$ (root of out-degree $2$) with hybridization number $h(S,S')\ge1$, the minimum number of reticulations of a rooted binary phylogenetic network displaying both. In the rooted setting of Section 5, $S,S'$ are *subtree reduced* if they have no common pendant subtree with at least two leaves, and *chain reduced* if they have no common rooted $n$-chain with $n\ge3$, where $(\ell_1,\dots,\ell_n)$ is a rooted $n$-chain of $S$ if $p_{\ell_1}=p_{\ell_2}$ or $p_{\ell_1}$ is a child of $p_{\ell_2}$, and $p_{\ell_i}$ is a child of $p_{\ell_{i+1}}$ for $2\le i\le n-1$ ($p_\ell$ the parent of $\ell$); they are *cluster reduced* if they have no common non-trivial cluster, a set $Y\subsetneq X$ with $|Y|\ge2$ that is the set of leaf descendants of a vertex.
 
 1. If $S,S'$ are subtree and chain reduced, then $|X|\le 9h(S,S')-2$, and this bound is tight.
 2. If in addition they are cluster reduced (no common non-trivial cluster), then $|X|\le 9h(S,S')-4$, and this bound is tight.

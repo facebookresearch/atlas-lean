@@ -1,6 +1,6 @@
 # Optimal radiotherapy control of a Fisher-KPP brain-tumour model
 
-**Model.** On a bounded domain $\Omega\subset\mathbb{R}^d$, $d\in\{1,2,3\}$, the tumour cell density $u(x,t)$ (normalized by the carrying capacity) solves
+**Model.** On a bounded domain $\Omega\subset\mathbb{R}^d$ with smooth boundary, $d\in\{1,2,3\}$, the tumour cell density $u(x,t)$ (normalized by the carrying capacity) solves
 
 $$u_t-\nabla\cdot\bigl(D(x)\nabla u\bigr)=a(x,t)\,u(1-u)\ \ \text{in }\Omega_T,\qquad \nabla u\cdot\mathbf{n}=0\ \ \text{on }\partial\Omega\times(0,T),\qquad u(\cdot,0)=u_0,$$
 

@@ -16,13 +16,15 @@ with $B_1 > 0$ the unit cost of effort at low effort and $B_2 > 0$ the rate at w
 2. *(Existence of an optimal control.)* For $K > K^*$ there exists $h^* \in U$ maximizing $J$.
 3. *(Characterization.)* If $c < 2(1-H)$ and $K$, $\lambda$ are large, any optimal control satisfies
 
-$$h(x) = \min\Big\{H,\ \max\Big\{0,\ \frac{u_h - p\,u_h - B_1}{2B_2}\Big\}\Big\},$$
+$$h(x) = \min\Big\{H,\ \max\Big\{0,\ \frac{u_h - \lambda\,p\,u_h - B_1}{2B_2}\Big\}\Big\},$$
 
 where $p \in H^2(\Omega)$ solves the adjoint problem
 
 $$-\Delta p - \lambda\Big(p - \frac{2u_h p}{K} - \frac{2c\,u_h}{(1+u_h^2)^2}\,p - h(x)\,p\Big) = h(x) \ \text{ in } \Omega, \qquad \frac{\partial p}{\partial\eta} + q p = 0 \ \text{ on } \partial\Omega.$$
 
-4. *(Uniqueness.)* For $N \in \{2,3\}$ and $B_2$ large, the optimality system for $(h, p, u_h)$ with $u_h > 0$ has a unique solution.
+   The factor $\lambda$ in front of $p\,u_h$ is needed. The source's Theorem 1.3, display (1.3), prints the numerator as $u_h-pu_h-B_1$, but its own derivation in Section 4 ends with $-\lambda u_hp+u_h-B_1-2B_2h=0$ on $\{0<h<H\}$ and states the characterization as (4.11), $h=\min\{H,\max\{0,(u_h-\lambda pu_h-B_1)/(2B_2)\}\}$: with the adjoint normalized as above, pairing it with the sensitivity of $u_h$ in a direction $\gamma$ produces the term $-\lambda\gamma u_hp$. The uniqueness proof also uses (4.11).
+
+4. *(Uniqueness.)* For $N \in \{2,3\}$ and $B_2$ large, the optimality system (state equation, adjoint equation and the characterization of item 3) for $(h, p, u_h)$ with $u_h > 0$ has a unique solution.
 
 ## Expansion
 

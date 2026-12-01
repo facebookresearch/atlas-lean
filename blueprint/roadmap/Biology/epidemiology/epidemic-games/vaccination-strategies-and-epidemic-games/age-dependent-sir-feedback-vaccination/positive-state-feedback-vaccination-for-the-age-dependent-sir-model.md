@@ -20,7 +20,19 @@ $$
 \tilde\alpha_2(a) = 3\nu + 2\Gamma + \beta(a)N, \qquad \tilde\alpha_1(a) = -\big(\mu(a) + \gamma(a)\big)\big(\mu(a) + \gamma(a) - \tilde\alpha_2(a)\big),
 $$
 
-the closed-loop system is locally exponentially stable and the vaccination law $\Theta$ is non-negative. More generally, whenever the tuning constants satisfy the paper's explicit inequalities, the feedback drives the infected population to zero exponentially: $\|I(t,\cdot)\|_{L^1} \to 0$ as $t \to \infty$. For a time-independent vaccination rate $\Theta^\star(a)$, with $c(b) = B\exp(-\int_0^b \mu)$ the limiting age profile and $\Gamma(b) = \exp(-\int_0^b \gamma)$, define
+the closed-loop system is locally exponentially stable and the vaccination law $\Theta$ is non-negative. More generally, assume $\beta$ is positive and differentiable, put
+
+$$
+g(a) = -\beta(a)\frac{d}{da}\Big(\frac{\gamma(a)+\mu(a)}{\beta(a)}\Big), \qquad h(a) = \frac{\beta'(a)}{\beta(a)},
+$$
+
+let $\kappa$ be a bounded $C^1$ solution, with $\kappa \le K$ on $[0,L]$, of $\kappa' + \kappa^2 - (h - \tilde\alpha_2)\kappa + (g - \tilde\alpha_1) = 0$, and choose constants $c_1, c_2$ with
+
+$$
+c_1 > \max\Big\{1, \sup_a\big(\tilde\alpha_1(a) - g(a)\big), \frac{\beta(0)B}{K}\Big\}, \quad c_2 > \max\Big\{0, \frac{\beta(0)B(1+Kc_1)}{1+\beta(0)B} - K, \sup_a\big(\tilde\alpha_2(a) - h(a)\big)\Big\}, \quad c_2 \le K(c_1 - 1)
+$$
+
+(the source writes $\beta_0$ for $\beta(0)$ here). In the coordinates $\bar I = I$, $\bar S = -(\gamma+\mu)I + \beta S\int_0^L I$ the closed loop is a linear transport system whose boundary term at age $0$ involves a Dirac mass $\delta_0$; replace $\delta_0$ by a term $d_k$ of a Dirac sequence on $[0,L]$, a bounded perturbation (the source also notes that vaccinating exactly at birth is unrealistic). For this approximated model the feedback drives the infected population to zero exponentially, $\|I_k(t,\cdot)\|_{L^1} \to 0$ as $t \to \infty$ (the source's Theorem 5, via its Lemma 5). For the original model with $\delta_0$ the source only conjectures this (the remark after Theorem 5), on the heuristic that $I_k \to I$ as $k \to \infty$ and on simulations. For a time-independent vaccination rate $\Theta^\star(a)$, with $c(b) = B\exp(-\int_0^b \mu)$ the limiting age profile and $\Gamma(b) = \exp(-\int_0^b \gamma)$, define
 
 $$
 R(0) = \int_0^L c(b)\,\Gamma(b) \int_0^b \frac{\beta(\sigma)}{\Gamma(\sigma)} \exp\Big(-\int_0^\sigma \Theta^\star(\eta)\,d\eta\Big)\,d\sigma\,db ;

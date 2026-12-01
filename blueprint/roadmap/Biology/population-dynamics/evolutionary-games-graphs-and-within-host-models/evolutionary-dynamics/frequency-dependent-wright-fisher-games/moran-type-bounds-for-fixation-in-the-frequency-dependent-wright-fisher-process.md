@@ -1,6 +1,6 @@
 # Moran-type bounds for fixation in the frequency-dependent Wright–Fisher process
 
-Two strategies $A$ and $B$ play a symmetric $2\times2$ game with positive payoffs $a$ ($A$ vs $A$), $b$ ($A$ vs $B$), $c$ ($B$ vs $A$), $d$ ($B$ vs $B$). In a population of size $N$ with $i$ individuals of type $A$, fitnesses are $f_N(i)=1-w+w\frac{a(i-1)+b(N-i)}{N-1}$ and $g_N(i)=1-w+w\frac{ci+d(N-i-1)}{N-1}$ with selection parameter $w\in(0,1)$. The Wright–Fisher chain moves from $i$ to $\mathrm{Bin}(N,\xi_N(i))$, where
+Two strategies $A$ and $B$ play a symmetric $2\times2$ game with positive payoffs $a$ ($A$ vs $A$), $b$ ($A$ vs $B$), $c$ ($B$ vs $A$), $d$ ($B$ vs $B$). In a population of size $N$ with $i$ individuals of type $A$, fitnesses are $f_N(i)=1-w+w\frac{a(i-1)+b(N-i)}{N-1}$ and $g_N(i)=1-w+w\frac{ci+d(N-i-1)}{N-1}$ with selection parameter $w\in(0,1]$ (the model is defined for $w\in[0,1]$, and the assumption below fails at $w=0$, where $f_N\equiv g_N\equiv1$). The Wright–Fisher chain moves from $i$ to $\mathrm{Bin}(N,\xi_N(i))$, where
 
 $$ \xi_N(i)=\frac{i f_N(i)}{i f_N(i)+(N-i)g_N(i)}, $$
 
@@ -10,7 +10,7 @@ and $p_N(i)$ is the probability of absorption at $N$ (fixation of $A$) from $i$.
 
 $$ \frac{1-\rho^i}{1-\rho^N}\le p_N(i)\le\frac{1-\theta^i}{1-\theta^N}\qquad\text{for all }N\ge N_0,\ 1\le i\le N-1. $$
 
-Both bounds have the form of the Moran fixation probability $(1-r^{-i})/(1-r^{-N})$ for a constant fitness ratio, so the frequency-dependent chain is sandwiched between two constant-selection benchmarks. Consequently $\liminf_{N\to\infty}p_N(i)>0$ for each fixed $i$, and $p_N(i_N)\to1$ whenever $i_N\to\infty$. For fixed $N$, $p_N(i)$ is strictly increasing in $i$, and it increases with $w$ and $b$ and decreases with $c$.
+Both bounds have the form of the Moran fixation probability $(1-r^{-i})/(1-r^{-N})$ for a constant fitness ratio, so the frequency-dependent chain is sandwiched between two constant-selection benchmarks. Consequently $\liminf_{N\to\infty}p_N(i)>0$ for each fixed $i$, and $p_N(i_N)\to1$ whenever $i_N\to\infty$. For each fixed $N\ge N_0$, $p_N(i)$ is strictly increasing in $i$; and on the parameter domain $w\in(0,1)$, $a>c>0$, $b>d>0$ it is a differentiable function of $(a,b,c,d,w)$, strictly increasing in $w$ and $b$ and strictly decreasing in $c$ (Corollary 8).
 
 ## Depends on
 

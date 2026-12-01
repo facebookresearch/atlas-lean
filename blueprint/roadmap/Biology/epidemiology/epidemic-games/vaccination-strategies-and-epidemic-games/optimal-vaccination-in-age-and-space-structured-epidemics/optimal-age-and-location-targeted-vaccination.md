@@ -10,13 +10,15 @@ $$ J(u,y) = \frac12 \int_0^T \int_0^{a_{\max}} \int_\Omega |g \cdot y(t,a,x)|^2\
 
 over admissible controls and the corresponding states.
 
+**Horizon.** The source works on a horizon on which every admissible control has a state on all of $(0,T)$, while the linked model page provides states only on $(0,T^*)$. Since $T^*$ there depends only on the control bound and the data, take $T \le T^*$ for the bound $\bar u$ below; then every control with $0 \le u_{ij} \le \bar u$ has a unique state $y(u)$ on $(0,T)$.
+
 **Existence.** Suppose either (C1) the cost is augmented by $\frac{\alpha_d}{2} \|\partial_t u\|^2_{L^2}$ with $\alpha_d > 0$, or (C2) the controls also satisfy $\|\partial_t u\|_{L^p((0,T))} \le \bar u_d$ for some $1 < p \le \infty$. Then the optimal control problem has a solution.
 
 **First-order conditions.** The adjoint equation
 
 $$ -(\partial_t + \partial_a) p + (L + \Lambda(y) + \tilde K(u))^{\top} p + \tilde\Lambda_{y}(p) - \sigma\Delta p - \beta(a,x)^{\top} p(t, 0, x) = -g^{\top} g\, y, \qquad p(T,\cdot,\cdot) = 0, \quad p(t, a_{\max}, \cdot) = 0, $$
 
-with Neumann conditions, has a unique solution; here $\tilde\Lambda_y$ is the linear nonlocal operator coming from differentiating $\Lambda(y) y$ in $y$. Every optimal pair $(y^*, u^*)$ with adjoint $p^*$ satisfies the variational inequality
+with Neumann conditions, has a unique solution; here $\tilde K(u) := K\big(\sum_{i,j} u_{ij}(t)\mathbf 1_{\Omega_i}(x)\mathbf 1_{[a_{j-1},a_j]}(a)\big)$ is the control term as a function of the coefficient matrix $u(t) = (u_{ij}(t))$, $\tilde K^*$ is the adjoint of the linear map $u \mapsto \tilde K(u)$, characterized by $\big(\tilde K^*(\operatorname{diag}(y \odot p)), k\big)_{L^2((0,T),\mathbb R^{M\times N})} = \big(p, \tilde K(k)\,y\big)_{L^2((0,T)\times(0,a_{\max})\times\Omega)}$ for all $k$, and $\tilde\Lambda_y$ is the linear nonlocal operator coming from differentiating $\Lambda(y) y$ in $y$. Every optimal pair $(y^*, u^*)$ with adjoint $p^*$ satisfies the variational inequality
 
 $$ \left(\alpha u^* + \tilde K^{*}\big(\operatorname{diag}(y^* \odot p^*)\big),\; u - u^*\right)_{L^2((0,T), \mathbb R^{M\times N})} \ge 0 \quad \text{for all admissible } u . $$
 

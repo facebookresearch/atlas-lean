@@ -18,17 +18,17 @@ $$-\partial_t u + \beta(t)\,x y\,\partial_x u + x\,(\partial_x u)_+ + \bigl(\gam
 
 in $(0,\infty)\times(\mu,\infty)\times(0,\infty)$.
 
-2. (Choice of threshold.) For every $\mu_0>0$ there is $\mu_1\in(0,\mu_0]$, depending only on $\mu_0$ and the rate bounds, such that for every threshold $\mu\in(0,\mu_1]$ the two eradication times agree, $u:=\overline u=\underline u$ on $[0,\infty)\times[\mu_0,\infty)\times[0,\infty)$; $u$ is then a viscosity solution of the equation above in $(0,\infty)\times(\mu_0,\infty)\times(0,\infty)$, and it is the unique nonnegative viscosity solution with its boundary values on $\{y=\mu_0\}$, $\{x=0\}$ and $\{t=0\}$.
+2. (Choice of threshold.) For every $\mu_0>0$ there is $\mu_1\in(0,\mu_0]$, depending only on $\mu_0$ and the rate functions $\beta$, $\gamma$ (not only on their bounds: rates that keep $I$ decaying for a long time and then raise $\beta$ produce a local minimum of $I$ below any threshold fixed in advance), such that for every threshold $\mu\in(0,\mu_1]$ the two eradication times agree, $u:=\overline u=\underline u$ on $[0,\infty)\times[\mu_0,\infty)\times[0,\infty)$; $u$ is then a viscosity solution of the equation above in $(0,\infty)\times(\mu_0,\infty)\times(0,\infty)$, and it is the unique nonnegative viscosity solution that agrees with $u$ on $\{y=\mu_0,\ 0\le x\le\overline\gamma/\underline\beta\}$, on $\{x=0\}$ and on $\{t=0,\ 0\le x\le\overline\gamma/\underline\beta\}$; only this part of the boundary is needed.
 
 3. If moreover the rates are constant, $\beta\equiv\beta_0$ and $\gamma\equiv\gamma_0$, after time $\frac{1}{2\overline\gamma}\log(\mu_0/\mu)$, then $u$ is locally semiconcave.
 
-The key fact behind item 2 is that, starting from $I(0)\ge\mu_0$, every local extremum of $I$ along every controlled trajectory stays above $\mu_1$, so once $I$ drops below a threshold $\mu\le\mu_1$ it can never return above it.
+The key fact behind item 2 is that, for the given rate functions, starting from $I(0)\ge\mu_0$, every local extremum of $I$ along every controlled trajectory stays above $\mu_1$, so once $I$ drops below a threshold $\mu\le\mu_1$ it can never return above it.
 
 ## Expansion
 
 1. Continuity of the flow in the data (with the weak-$*$ topology on controls) and existence of optimal controls give the semicontinuity and the dynamic programming principle.
 2. The dynamic programming principle yields the sub- and supersolution properties in the usual way; the Hamiltonian is convex in $\partial_x u$ through the term $x(\partial_x u)_+$, which encodes the optimal bang-bang vaccination choice.
-3. A compactness argument over all rate functions and controls bounds the critical values of $I$ from below by some $\mu_1>0$, ruling out oscillations across small thresholds; uniqueness follows from a comparison principle with the given boundary data.
+3. For the given rate functions, a compactness argument over initial states and controls bounds the critical values of $I$ from below by some $\mu_1>0$, ruling out oscillations across small thresholds; uniqueness follows from a comparison principle with the given boundary data.
 
 ## Sources
 

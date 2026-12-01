@@ -14,7 +14,7 @@ Let $\boldsymbol{\pi}$ be the stationary population distribution, $F^* = F(\bold
 2. $(\mathbf{0}, \boldsymbol\pi)$ is a disease-free equilibrium; it is globally asymptotically stable if and only if $\mu(BF^* - D - L^*) \le 0$, and unstable otherwise.
 3. An endemic equilibrium $(\mathbf{p}_{\mathrm{end}}, \boldsymbol\pi)$ with $\mathbf{p}_{\mathrm{end}} \gg \mathbf{0}$ exists if and only if $\mu(BF^* - D - L^*) > 0$, and it is then almost globally asymptotically stable with region of attraction $[0,1]^{nm} \setminus \{\mathbf{0}\}$.
 
-When layers are not strongly connected, the same dichotomy holds for the reduced model on the sink nodes of each layer, with the corresponding reduced matrices.
+When layers are not strongly connected, every individual eventually resides in the sink components of its layer, and the infected fractions on the sink nodes follow a reduced model (Corollary 5) with matrices $\bar B$, $\bar F^*$, $\bar D$, $\bar L^*$ restricted to those nodes. If $\bar B\bar F^* - \bar D - \bar L^*$ is irreducible and every strongly connected sink component of every layer $\alpha$ contains a node $i$ with $\delta_i^\alpha > 0$ (the source's Assumption 2), the same dichotomy holds for the reduced model: its disease-free equilibrium is globally asymptotically stable if and only if $\mu(\bar B\bar F^* - \bar D - \bar L^*) \le 0$ and unstable otherwise, and for $\mu(\bar B\bar F^* - \bar D - \bar L^*) > 0$ its endemic equilibrium is almost globally asymptotically stable (Corollary 6). Without irreducibility the reduced matrix splits into irreducible diagonal blocks, which the source says can be analyzed one by one; it proves the dichotomy only in the irreducible case.
 
 ## Expansion
 

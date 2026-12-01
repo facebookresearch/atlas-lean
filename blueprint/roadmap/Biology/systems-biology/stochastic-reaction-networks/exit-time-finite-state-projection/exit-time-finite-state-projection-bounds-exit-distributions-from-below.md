@@ -24,7 +24,7 @@ on $[0, t^r_f]$, extended by $0$ elsewhere. The approximating measures are $\nu^
 4. *(Monotonicity.)* $\|\mu-\mu^r\|$ and $\varepsilon_r$ are nonincreasing in $r$, and so are $\|\nu-\nu^r\|$ and its bound when $\mathbb{E}[\tau\wedge T_\infty]<\infty$.
 5. *(Convergence.)* If $\bigcup_r \mathcal{S}_r = \mathcal{S}$ and $t^r_f \to \infty$, then $\|\mu-\mu^r\|\to0$, the same holds for the time and space marginals of $\mu$, and $\varepsilon_r\to0$ if and only if $\mathbb{P}(\tau<\infty)=1$. If in addition $\mathbb{E}[\tau\wedge T_\infty]<\infty$, then $\|\nu-\nu^r\|\to0$, and likewise for the marginals of $\nu$. Without this integrability $\nu$ can have infinite mass (a chain that stays forever in one state of $\mathcal{D}$), and no finite cutoff approximates it in total variation.
 
-For the classical finite state projection (FSP) of the time-$t$ law $p_t$, the analogous statements are: $p^r_t$ increases to $p_t$, has mass $\mathbb{P}(t < \tau_r)$, and $\|p_t - p^r_t\| = \mathbb{P}(t < T_\infty) - \mathbb{P}(t < \tau_r) \le 1 - p^r_t(\mathcal{S}_r)$ with equality iff the chain is non-explosive.
+For the classical finite state projection (FSP) of the time-$t$ law $p_t$, the analogous statements (Theorem 2.5) are: $p^r_t$ increases with $r$ and stays below $p_t$ (part (i)), has mass $\mathbb{P}(t < \tau_r)$, and $\|p_t - p^r_t\| = \mathbb{P}(t < T_\infty) - \mathbb{P}(t < \tau_r) \le 1 - p^r_t(\mathcal{S}_r)$ with equality iff the chain is non-explosive; if $\bigcup_r\mathcal{S}_r=\mathcal{S}$, then $\|p_t-p^r_t\|\to0$ for every $t\ge0$ (part (v)).
 
 ## Expansion
 

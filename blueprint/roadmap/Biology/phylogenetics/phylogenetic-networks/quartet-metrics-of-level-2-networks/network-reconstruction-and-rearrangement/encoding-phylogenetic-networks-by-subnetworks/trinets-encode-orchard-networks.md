@@ -8,6 +8,10 @@
 
 In particular (Theorem 1.2) every tree-child network on at least three leaves is encoded by its trinets, and it can be rebuilt from them in polynomial time.
 
+## Depends on
+
+- [Tree-child networks](../../../classes-of-phylogenetic-networks/tree-child-networks.md)
+
 ## Expansion
 
 Orchard networks are recoverable (Lemma 3.1), and picking a cherry or reticulated cherry from an orchard network leaves an orchard network, in any order (Lemma 1.1). The trinets see the local structure that drives this reduction: $\{a,b\}$ is a cherry of $\mathcal N$ if and only if it is a cherry of every trinet $\mathcal N_A$ with $\{a,b\} \subseteq A$, and likewise for reticulated cherries (Lemma 3.3). After reducing or cutting, the trinets of the smaller network are computable from those of $\mathcal N$ (Lemmas 3.4–3.5), so induction on the length of a cherry-picking sequence proves encoding, and each step is a polynomial search over the trinet set. Unlike tree-child networks, orchard networks can have arbitrarily many vertices and arbitrarily high level for a fixed leaf set. The paper's final example exhibits two non-isomorphic recoverable level-4 networks with the same trinets, so the largest level at which all recoverable networks are trinet-encoded is at most 3. This generalizes the classical fact that a rooted binary tree is determined by its rooted triples.

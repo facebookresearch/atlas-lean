@@ -16,7 +16,7 @@ Run the TKF91 insertion–deletion–substitution process on $T^k$ (rates $\nu$,
 
 **Theorem.** Under the taxon-rich assumptions:
 
-1. *(Consistency.)* For any $s_k \downarrow 0$, the estimators $F_k = F_{k,s_k}$ satisfy $\lim_{k\to\infty}\mathbb{P}\bigl[F_k(\vec{X}_{\partial T^k}) = \vec{X}_\rho\bigr] = 1$.
+1. *(Consistency.)* For any $s_k \in (0, h^*/2]$ with $s_k \to 0$ and $|\partial T^k(s_k)| \to \infty$ (such sequences exist by the big bang condition), the estimators $F_k = F_{k,s_k}$ satisfy $\lim_{k\to\infty}\mathbb{P}\bigl[F_k(\vec{X}_{\partial T^k}) = \vec{X}_\rho\bigr] = 1$. The source's Theorem 1 prints "any sequence" $s_k > 0$ with $s_k \downarrow 0$; that is too strong: if $s_k$ decreases so fast that $|\partial T^k(s_k)|$ stays bounded, the estimator reads boundedly many leaves, and for two different root sequences the probability that all of these leaves are empty stays bounded below, so the error does not tend to $0$. The error bound of item 2 gives consistency along sequences with $|\partial T^k(s_k)| \to \infty$.
 2. *(Error bound.)* For every $\epsilon > 0$ there are constants $C_1, C_2, C_3 > 0$ such that, for all $s \in (0, h^*/2]$ and $k \ge 1$,
 
 $$ \mathbb{P}^{\Pi}\bigl[F_{k,s}(\vec{X}_{\partial T^k}) \ne \vec{X}_\rho\bigr] \le \epsilon + C_1 \exp\bigl(-C_2 |\partial T^k(s)|\bigr) + C_3 s. $$

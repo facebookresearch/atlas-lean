@@ -6,7 +6,7 @@
 
 1. (*Buneman-type theorem*) If $\widetilde T$ is a rooted binary phylogenetic $X$-tree on which every character of $\mathcal A^p_T$ is persistent, then $\widetilde T^u=T^u$. Thus the $2(n-3)$ characters of $\mathcal A^p_T$ with status $p$ determine the unrooted tree.
 2. A non-constant binary character has $l(f,T)=1$ if and only if both $f$ and $\bar f$ are persistent on $T$; if $l(f,T)=2$ and $f$ is persistent, then $\bar f$ is not.
-3. Adding at most three further carefully chosen characters fixes the root position: $2(n-3)+3=2n-3$ characters together with their persistence status distinguish $T$ from every other rooted binary phylogenetic $X$-tree (two extra characters suffice when $n=4$).
+3. For $n \ge 4$, adding at most three further carefully chosen characters fixes the root position: $2(n-3)+3=2n-3$ characters together with their persistence status distinguish $T$ from every other rooted binary phylogenetic $X$-tree (two extra characters suffice when $n=4$). For $n = 3$ the claim fails: every binary character is persistent on each of the three rooted binary trees, so no list of characters with their persistence status distinguishes them.
 
 ## Depends on
 

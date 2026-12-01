@@ -4,7 +4,7 @@
 
 $$\rho_A=\Big(1+\sum_{k=1}^{N-1}\prod_{j=1}^k\frac{f_B(j)}{f_A(j)}\Big)^{-1}.$$
 
-Weak selection replaces each payoff $x$ by $1+wx$ with $w\to0$. A statement $S(N,w)$ holds in the *$wN$ limit* if $\exists N^\ast\,\forall N\ge N^\ast\,\exists w^\ast\,\forall w<w^\ast$: $S(N,w)$; it holds in the *$Nw$ limit* if $\exists w^\ast\,\forall w<w^\ast\,\exists N^\ast\,\forall N\ge N^\ast$: $S(N,w)$.
+Weak selection replaces each payoff $x$ by $1+wx$ with $w\to0$. A statement $S(N,w)$ holds in the *$wN$ limit* if $\exists N^\ast\,\forall N\ge N^\ast\,\exists w^\ast\,\forall w<w^\ast$: $S(N,w)$; it holds in the *$Nw$ limit* if $\exists w^\ast\,\forall w<w^\ast\,\exists N^\ast\,\forall N\ge N^\ast$: $S(N,w)$ (Definitions 1 and 3; here $w^\ast>0$ and $0<w<w^\ast$). For functions $f(N,w)$ and $g(N,w)$, *$f\sim g+o(w)$ in the $wN$ limit* means $f(N,w)=g(N,w)+wR(N,w)$ with $\lim_{N\to\infty}\lim_{w\to0}R(N,w)=0$, and *$f\sim g+o(w)$ in the $Nw$ limit* means the same with $\lim_{w\to0}\lim_{N\to\infty}R(N,w)=0$ (Definitions 2 and 4). The asymptotic statements below are meant in this sense.
 
 **Theorem ($wN$ limit).** In the $wN$ limit,
 
