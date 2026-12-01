@@ -4,7 +4,7 @@ Let $S$ be a scheme, $X$ and $Y$ schemes locally of finite presentation over $S$
 $f \colon X \to Y$ a flat morphism over $S$. Then $f$ is étale at a point $x$ of a fibre $X_s$ if
 and only if $f_s \colon X_s \to Y_s$ is étale at $x$.
 
-On affine opens $\operatorname{Spec} B \to \operatorname{Spec} A$ around $x$ and $y = f(x)$, with
+**Proof sketch.** On affine opens $\operatorname{Spec} B \to \operatorname{Spec} A$ around $x$ and $y = f(x)$, with
 primes $\mathfrak q$ and $\mathfrak p$, both $f$ and its base change $f_s$ are flat and of finite
 presentation, so by [étaleness of a flat algebra at a prime](etaleness-of-a-flat-algebra-at-a-prime.md)
 each is étale at $x$ exactly when $\kappa(x) / \kappa(y)$ is finite separable and the maximal ideal of

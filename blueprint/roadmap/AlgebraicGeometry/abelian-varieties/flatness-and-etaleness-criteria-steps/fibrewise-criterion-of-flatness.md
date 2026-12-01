@@ -6,7 +6,7 @@ Then $X$ is flat over $S$ at $x$ and $f_s \colon X_s \to Y_s$ is flat at $x$ if 
 flat over $S$ at $y$ and $f$ is flat at $x$. In particular, if $X$ and $Y$ are flat over $S$, then
 $f$ is flat if and only if $f_s$ is flat for every $s \in S$.
 
-On local rings, with $R = \mathcal{O}_{S,s}$, the ring maps are $R \to \mathcal{O}_{Y,y} \to
+**Proof sketch.** On local rings, with $R = \mathcal{O}_{S,s}$, the ring maps are $R \to \mathcal{O}_{Y,y} \to
 \mathcal{O}_{X,x}$, and the stalk of $\mathcal{O}_{X_s}$ at $x$ is
 $\mathcal{O}_{X,x} / \mathfrak m_s \mathcal{O}_{X,x}$. One implication is the
 [criterion for local rings](fibrewise-criterion-of-flatness-finite-presentation-case.md); for the
@@ -26,7 +26,3 @@ flat over $\mathcal{O}_{Y_s, y}$.
 
 - The Stacks project, <https://stacks.math.columbia.edu>: More on Morphisms, Theorem 37.16.2
   (Tag 039C), with $\mathcal{F} = \mathcal{O}_X$, the equivalence of its conditions (1) and (2).
-- A. Grothendieck, avec la collaboration de J. Dieudonné, *Éléments de géométrie algébrique IV.
-  Étude locale des schémas et des morphismes de schémas, troisième partie*, Publications
-  Mathématiques de l'IHÉS 28 (1966): Théorème (11.3.10), case 2°, as cited by the node it expands;
-  not consulted.

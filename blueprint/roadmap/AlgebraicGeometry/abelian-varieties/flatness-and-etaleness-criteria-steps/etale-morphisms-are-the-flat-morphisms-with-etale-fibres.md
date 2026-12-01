@@ -4,7 +4,7 @@ Let $f \colon X \to Y$ be a morphism of schemes locally of finite presentation. 
 and only if $f$ is flat and, for every point $y \in Y$, the fibre
 $X_y \to \operatorname{Spec} \kappa(y)$ is étale.
 
-An étale morphism is flat, and its fibres are étale as base changes. Conversely, on affine opens
+**Proof sketch.** An étale morphism is flat, and its fibres are étale as base changes. Conversely, on affine opens
 $\operatorname{Spec} B \to \operatorname{Spec} A$ the fibre over a prime $\mathfrak p$ is
 $\operatorname{Spec}(\kappa(\mathfrak p) \otimes_A B)$; its étaleness makes the module of
 differentials $\Omega_{B/A}$, a finite $B$-module, vanish after tensoring with every
