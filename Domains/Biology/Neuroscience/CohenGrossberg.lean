@@ -40,7 +40,7 @@ time at which every coordinate is positive. The derivative is a sum of nonpositi
 
 @[expose] public section
 
-namespace WantedExt.Biology.Neuroscience.CohenGrossbergWanted
+namespace Domains.Biology.Neuroscience.CohenGrossberg
 
 open MeasureTheory Set
 
@@ -58,12 +58,12 @@ noncomputable def lyapunov (b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ) (lo
   -(∑ i, ∫ ξ in lowerLimit i..x i, b i ξ * deriv (d i) ξ) +
     (1 / 2) * ∑ j, ∑ k, C j k * d j (x j) * d k (x k)
 
-/-- **Coordinate velocity via matrix multiplication.** The interaction input to coordinate `i`
+/- **Coordinate velocity via matrix multiplication.** The interaction input to coordinate `i`
 is the `i`th entry of the product of `C` with the vector of signal values. -/
 theorem field_apply (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ) (x : ι → ℝ) (i : ι) :
     field a b d C x i = a i (x i) * (b i (x i) - C.mulVec (fun k => d k (x k)) i) := rfl
 
-/-- **Lyapunov function as an integral term plus a quadratic form.** The interaction energy is
+/- **Lyapunov function as an integral term plus a quadratic form.** The interaction energy is
 half the dot product of the signal vector with its image under `C`. -/
 theorem lyapunov_eq (b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ) (lowerLimit x : ι → ℝ) :
     lyapunov b d C lowerLimit x =
@@ -164,4 +164,4 @@ theorem hasDerivAt_lyapunov (a b d : ι → ℝ → ℝ) (C : Matrix ι ι ℝ)
       exact ((hstd.monotoneOn_d i).mono Ioi_subset_Ici_self).derivWithin_nonneg
     exact mul_nonneg (mul_nonneg (hstd.pos_a i _ (hxt i)).le hp) (sq_nonneg _)
 
-end WantedExt.Biology.Neuroscience.CohenGrossbergWanted
+end Domains.Biology.Neuroscience.CohenGrossberg

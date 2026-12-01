@@ -17,7 +17,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-open WantedExt.Biology.Neuroscience.CohenGrossbergWanted
+open Domains.Biology.Neuroscience.CohenGrossberg
 
 private def amplification : Fin 2 → ℝ → ℝ := fun _ _ => 1
 private def input : Fin 2 → ℝ → ℝ := fun _ _ => 5

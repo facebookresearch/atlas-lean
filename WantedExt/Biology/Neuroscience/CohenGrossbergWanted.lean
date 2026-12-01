@@ -56,10 +56,9 @@ public import Domains.Biology.Neuroscience.CohenGrossberg
 namespace WantedExt.Biology.Neuroscience.CohenGrossbergWanted
 
 open Filter Topology MeasureTheory
+open Domains.Biology.Neuroscience.CohenGrossberg
 
 variable {ι : Type*} [Fintype ι]
-
-
 
 
 /-- Hypotheses e) and f) of Theorem 1 of Cohen and Grossberg (1983, Eqs. (33)–(36)): for each
