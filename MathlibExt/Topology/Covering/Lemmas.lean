@@ -25,7 +25,7 @@ This file collects topological facts about covering maps (`IsCoveringMap`):
 * if the base of a covering map is Hausdorff, so is its domain (`IsCoveringMap.t2Space`);
 * a covering map is proper if and only if all its fibres are finite
   (`IsCoveringMap.isProperMap_iff_finite_preimage_singleton`);
-* the fibres of a covering map with second-countable domain are countable
+* the fibres of a covering map with separable domain are countable
   (`IsCoveringMap.countable_preimage_singleton`);
 * the range of a covering map is open and closed (`IsCoveringMap.isClopen_range`), so a covering
   map from a nonempty space to a preconnected space is surjective (`IsCoveringMap.surjective`);
@@ -36,8 +36,8 @@ This file collects topological facts about covering maps (`IsCoveringMap`):
   (`IsCoveringMap.isHomeomorph_of_locallyPathConnectedSpace`);
 * if the domain is locally connected, the restriction of a covering map to a connected component
   of its domain is a covering map, which is surjective when the base is preconnected
-  (`IsCoveringMap.restrict_connectedComponent`,
-  `IsCoveringMap.surjective_restrict_connectedComponent`).
+  (`IsCoveringMap.domRestrict_connectedComponent`,
+  `IsCoveringMap.surjective_domRestrict_connectedComponent`).
 
 ## References
 
@@ -161,12 +161,23 @@ theorem isProperMap_iff_finite_preimage_singleton (hf : IsCoveringMap f) :
   rw [heq]
   exact (isProperMap_fst_of_compactSpace.comp (H x).isProperMap).isClosedMap
 
-/-- If `f : E → X` is a covering map and `E` is second countable, then every fibre of `f` is
+/-- If `f : E → X` is a covering map and `E` is separable, then every fibre of `f` is
 countable. -/
-theorem countable_preimage_singleton [SecondCountableTopology E] (hf : IsCoveringMap f) (x : X) :
-    (f ⁻¹' {x}).Countable := by
-  have := (hf x).discreteTopology_fiber
-  exact countable_coe_iff.mp (TopologicalSpace.separableSpace_iff_countable.mp inferInstance)
+theorem countable_preimage_singleton [TopologicalSpace.SeparableSpace E] (hf : IsCoveringMap f)
+    (x : X) : (f ⁻¹' {x}).Countable := by
+  obtain ⟨_, U, hxU, -, hfU, H, -⟩ := hf x
+  -- the sheets over `U`, one for each point of the fibre, are open, nonempty and disjoint
+  refine countable_coe_iff.mp (Pairwise.countable_of_isOpen_disjoint
+    (s := fun i : f ⁻¹' {x} => Subtype.val '' (H ⁻¹' (univ ×ˢ {i}))) ?_ (fun i => ?_) fun i => ?_)
+  · rintro i j hij
+    refine disjoint_left.mpr ?_
+    rintro _ ⟨a, ha, rfl⟩ ⟨b, hb, hab⟩
+    rw [Subtype.val_injective hab] at hb
+    exact hij ((mem_singleton_iff.mp (mem_prod.mp ha).2).symm.trans
+      (mem_singleton_iff.mp (mem_prod.mp hb).2))
+  · exact hfU.isOpenMap_subtype_val _
+      ((isOpen_univ.prod (isOpen_discrete {i})).preimage H.continuous)
+  · exact ⟨_, H.symm (⟨x, hxU⟩, i), by simp, rfl⟩
 
 /-- The range of a covering map is open and closed. -/
 theorem isClopen_range (hf : IsCoveringMap f) : IsClopen (range f) := by
@@ -268,7 +279,7 @@ private theorem exists_sheets [LocallyConnectedSpace E] (hf : IsCoveringMap f) (
 
 /-- Let `f : E → X` be a covering map with locally connected domain. Then the restriction of `f`
 to any connected component of `E` is a covering map. -/
-theorem restrict_connectedComponent [LocallyConnectedSpace E] (hf : IsCoveringMap f) (e : E) :
+theorem domRestrict_connectedComponent [LocallyConnectedSpace E] (hf : IsCoveringMap f) (e : E) :
     IsCoveringMap ((connectedComponent e).domRestrict f) := by
   intro x
   obtain ⟨U, H, hxU, hdisc, hH, V, hxV, hVo, hVU, hkey⟩ := exists_sheets hf e x
@@ -299,9 +310,9 @@ theorem restrict_connectedComponent [LocallyConnectedSpace E] (hf : IsCoveringMa
 
 /-- Let `f : E → X` be a covering map with locally connected domain and preconnected base. Then
 the restriction of `f` to any connected component of `E` is surjective. -/
-theorem surjective_restrict_connectedComponent [LocallyConnectedSpace E] [PreconnectedSpace X]
+theorem surjective_domRestrict_connectedComponent [LocallyConnectedSpace E] [PreconnectedSpace X]
     (hf : IsCoveringMap f) (e : E) : Surjective ((connectedComponent e).domRestrict f) :=
   have : Nonempty (connectedComponent e) := ⟨⟨e, mem_connectedComponent⟩⟩
-  (hf.restrict_connectedComponent e).surjective
+  (hf.domRestrict_connectedComponent e).surjective
 
 end IsCoveringMap

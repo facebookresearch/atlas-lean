@@ -82,7 +82,7 @@ example {E X : Type*} [TopologicalSpace E] [TopologicalSpace X] [LocallyConnecte
     [ConnectedSpace X] {f : E → X} (hf : IsCoveringMap f) (e : E) :
     IsCoveringMap ((connectedComponent e).domRestrict f) ∧
       Function.Surjective ((connectedComponent e).domRestrict f) :=
-  ⟨hf.restrict_connectedComponent e, hf.surjective_restrict_connectedComponent e⟩
+  ⟨hf.domRestrict_connectedComponent e, hf.surjective_domRestrict_connectedComponent e⟩
 
 -- A disconnected domain: two copies of `ℝ` over `ℝ` (with a one-point factor). The restriction
 -- to the component of `(0, 0)` is a surjective covering map.
@@ -97,11 +97,11 @@ private theorem locallyConnectedSpace_real : LocallyConnectedSpace ℝ :=
 example : IsCoveringMap ((connectedComponent ((0 : ℝ), (0 : Fin 2))).domRestrict
     (Prod.map (id : ℝ → ℝ) (fun _ : Fin 2 => ()))) :=
   have := locallyConnectedSpace_real
-  isCoveringMap_twoSheets.restrict_connectedComponent _
+  isCoveringMap_twoSheets.domRestrict_connectedComponent _
 
 example : Function.Surjective ((connectedComponent ((0 : ℝ), (0 : Fin 2))).domRestrict
     (Prod.map (id : ℝ → ℝ) (fun _ : Fin 2 => ()))) :=
   have := locallyConnectedSpace_real
-  isCoveringMap_twoSheets.surjective_restrict_connectedComponent _
+  isCoveringMap_twoSheets.surjective_domRestrict_connectedComponent _
 
 end MathlibExtTest.Topology.Covering.Lemmas
