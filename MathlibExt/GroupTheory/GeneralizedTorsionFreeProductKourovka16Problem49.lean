@@ -10,7 +10,7 @@ module
 
 public import Mathlib.GroupTheory.CoprodI
 public import Mathlib.GroupTheory.Finiteness
-public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Algebra.Group.Pi.Lemmas
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.List.Rotate
