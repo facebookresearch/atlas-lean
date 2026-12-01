@@ -19,7 +19,7 @@ which is identified.
 
 for an unknown continuously differentiable $m : \mathbb{R} \times \tilde X_2 \times \tilde E \to \mathbb{R}$, strictly decreasing in its last argument, and a known continuously differentiable $q : \tilde Z \times \tilde X_1 \to \mathbb{R}$, and that the distribution $F_\varepsilon$ is known. For $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ let $\tilde Q(x_2, \varepsilon) = \{t \in \mathbb{R} : q(s(x_1, x_2, \varepsilon), x_1) = t \text{ for some } x_1 \in \tilde X_1\}$. Then $U_z(z, x_1, x_2, \varepsilon)$ is identified at every $(z, x_1, x_2, \varepsilon)$ with $(x_2, \varepsilon) \in \tilde X_2 \times \tilde E$ and $q(z, x_1) \in \tilde Q(x_2, \varepsilon)$.
 
-Without restrictions, a single market cannot trace out $U_z$ on its whole domain, because equilibrium ties $z$ to $(x, \varepsilon)$ through $s$: this is the nonparametric form of the Brown–Rosen nonidentification result. The separability restriction in part 2 lets variation in $x_1$ move the index $q(z, x_1)$ while $(x_2, \varepsilon)$ stays fixed.
+The separability restriction in part 2 lets variation in $x_1$ move the index $q(z, x_1)$ while $(x_2, \varepsilon)$ stays fixed.
 
 ## Depends on
 
@@ -33,4 +33,4 @@ The rest is the source's argument: given $t_1 \in \tilde Q(x_2, \varepsilon)$, p
 
 ## Sources
 
-- J. J. Heckman, R. L. Matzkin and L. Nesheim, "Nonparametric identification and estimation of nonadditive hedonic models", *Econometrica* 78(5):1569–1591, 2010, <https://doi.org/10.3982/ECTA6388>: Section 3.1 (the nonidentification result and equation (3.1)), Section 3.2 with equation (3.2), and Section 3.3.1 with Theorem 3.1.
+- J. J. Heckman, R. L. Matzkin and L. Nesheim, "Nonparametric identification and estimation of nonadditive hedonic models", *Econometrica* 78(5):1569–1591, 2010, <https://doi.org/10.3982/ECTA6388>: Section 3.1 (equation (3.1)), Section 3.2 with equation (3.2), and Section 3.3.1 with Theorem 3.1.

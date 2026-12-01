@@ -22,7 +22,7 @@ $$
 
 When both selectors are the source's feasible Lasso, a weighted $\ell_1$-penalized least squares with data-driven penalty loadings on the coefficients (the unweighted [Lagrangian Lasso objective](../../../../Probability/linear-models-multivariate/lasso-error-bounds-under-restricted-eigenvalues/lasso-objective.md) is background, not its definition), $\check\alpha$ is the *post-double-Lasso* estimator.
 
-Selecting controls from both equations, rather than from the outcome equation alone, is what makes the estimator robust to moderate selection mistakes: a control strongly related to the treatment but only weakly to the outcome is still included.
+Because $\hat I$ contains $\hat I_1$, a control that the treatment-equation selector picks is used even when it is only weakly related to the outcome.
 
 ## Depends on
 

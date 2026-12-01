@@ -6,11 +6,13 @@ $$
 P(\{a_t, x_t\}_{t=1}^T) = \sum_{m=1}^M \pi_m\, p^{*m}(x_1, a_1) \prod_{t=2}^T f(x_t \mid x_{t-1}, a_{t-1})\, P^m(a_t \mid x_t),
 $$
 
-with type-specific initial distributions $p^{*m}$. Since $f$ is identified directly from the data, dividing by it gives the observable function
+with type-specific initial distributions $p^{*m}$. Because $f$ is the same for every type, summing this distribution over $a_t$ and over all periods other than $t - 1$ and $t$ gives $P(x_t \mid x_{t-1}, a_{t-1}) = f(x_t \mid x_{t-1}, a_{t-1})$ whenever $P(x_{t-1}, a_{t-1}) > 0$, so $f$ is the observed conditional law of $x_t$ given $(x_{t-1}, a_{t-1})$ at every transition of a history of positive probability. As $f > 0$, dividing by it gives the observable function
 
 $$
-\tilde P(\{a_t, x_t\}_{t=1}^T) = \sum_{m=1}^M \pi_m\, p^{*m}(x_1, a_1) \prod_{t=2}^T P^m(a_t \mid x_t).
+\tilde P(\{a_t, x_t\}_{t=1}^T) = \sum_{m=1}^M \pi_m\, p^{*m}(x_1, a_1) \prod_{t=2}^T P^m(a_t \mid x_t),
 $$
+
+which is $0$ on histories of probability $0$.
 
 Write $\lambda^{*m}_\xi = p^{*m}((a_1, x_1) = (1, \xi))$ and $\lambda^m_\xi = P^m(a = 1 \mid x = \xi)$ for $\xi \in X$, $V = \operatorname{diag}(\pi_1, \dots, \pi_M)$ and $D_k = \operatorname{diag}(\lambda^{*1}_k, \dots, \lambda^{*M}_k)$. For $\xi_1, \dots, \xi_{M-1} \in X$, $L$ is the $M \times M$ matrix whose $m$-th row is $(1, \lambda^m_{\xi_1}, \dots, \lambda^m_{\xi_{M-1}})$. From $T = 3$ observed periods with every $a_t = 1$, the observable functions
 

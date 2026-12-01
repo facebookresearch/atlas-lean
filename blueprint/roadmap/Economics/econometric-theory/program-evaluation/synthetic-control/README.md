@@ -4,7 +4,7 @@ When untreated outcomes follow a linear factor model and a convex combination of
 
 ## Idea
 
-A single treated unit, such as a state that adopts a policy, has no natural control; a weighted average of untreated units chosen to track it before the intervention serves as one. Unlike difference-in-differences, the factor model lets unobserved confounders have time-varying effects, and a long pre-intervention fit is what makes the weights match those confounders.
+A single treated unit, such as a state that adopts a policy, has no natural control; a weighted average of untreated units chosen to track it before the intervention serves as one. Unlike difference-in-differences, the factor model lets unobserved confounders have time-varying effects; fitting the treated unit's pre-intervention trajectory is meant to make the weights track those confounders too.
 
 ## Statements
 
