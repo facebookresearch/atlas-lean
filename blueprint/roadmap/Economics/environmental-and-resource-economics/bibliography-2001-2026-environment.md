@@ -220,6 +220,7 @@ Background used by several entries lives elsewhere: [Pigouvian taxes](../partial
 - Martin L Weitzman, "On Modeling and Interpreting the Economics of Catastrophic Climate Change", *Review of Economics and Statistics* (vol. 91, no. 1, pp. 1-19), 2009. <https://doi.org/10.1162/rest.91.1.1>
     - Contribution: Shows that structural uncertainty about parameters, even after Bayesian updating, fattens the tails of posterior-predictive distributions; with CRRA utility, fat-tailed uncertainty about catastrophic damages can make expected marginal utility diverge (the 'dismal theorem') and outweigh discounting in climate policy evaluation.
     - Text consulted: author's final version read.
+    - In this wiki: [dismal theorem under an added condition on the shock density](structural-uncertainty-and-fat-tails/dismal-theorem-with-shock-density-bounded-below-near-zero.md).
 - Tatiana Kiseleva and F.O.O. Wagener, "Bifurcations of optimal vector fields in the shallow lake model", *Journal of Economic Dynamics and Control* (vol. 34, no. 5, pp. 825-843), 2010. <https://doi.org/10.1016/j.jedc.2009.11.008>
     - Contribution: Performs a complete bifurcation analysis of optimal vector fields in the nonconvex shallow-lake problem as the relative cost of pollution and the discount rate vary, classifying the qualitatively different optimal solution structures including Skiba (indifference) points.
     - Text consulted: only a working-paper version read.
