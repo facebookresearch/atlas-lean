@@ -22,7 +22,4 @@
 - [Piecewise-affine gene network models](piecewise-affine-gene-network-models/README.md)
 - [Subnetwork motifs under gene duplication](subnetwork-motifs-under-gene-duplication/README.md)
 - [Trap spaces and motif-avoidant attractors](trap-spaces-and-motif-avoidant-attractors/README.md)
-- [Networked partial correlation](networked-partial-correlation/README.md)
-- [Time-varying gene network estimation](time-varying-gene-network-estimation/README.md)
-- [Zinc uptake regulation model](zinc-uptake-regulation-model/README.md)
 - [Three-stage model of protein production](three-stage-model-of-protein-production/README.md)

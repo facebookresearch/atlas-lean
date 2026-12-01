@@ -4,3 +4,4 @@ Stochastic (continuous-time Markov chain) counterparts of the classical complex-
 
 - [Stochastic complex balance is equivalent to deterministic complex balance](stochastic-complex-balance-is-equivalent-to-deterministic-complex-balance.md)
 - [Stochastic deficiency zero theorem](stochastic-deficiency-zero-theorem.md)
+- [Stationary distributions of stochastic reaction networks](stationary-distributions-of-stochastic-reaction-networks/README.md)

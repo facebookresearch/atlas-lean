@@ -4,3 +4,4 @@ Markov models of a polymer growing and shrinking at its tip by attachment and de
 
 - [Recurrence, composition and growth speed of stochastic copolymerization](recurrence-composition-and-growth-speed-of-stochastic-copolymerization.md)
 - [Stochastic nucleated polymerization](stochastic-nucleated-polymerization/README.md)
+- [Condensation in the generalized Poland–Scheraga model](condensation-in-the-generalized-poland-scheraga-model/README.md)
