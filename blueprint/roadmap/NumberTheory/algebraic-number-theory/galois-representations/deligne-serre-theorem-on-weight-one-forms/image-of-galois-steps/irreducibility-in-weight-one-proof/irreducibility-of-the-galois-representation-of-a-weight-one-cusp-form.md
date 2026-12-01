@@ -28,7 +28,7 @@ $\sum_p p^{-s} = \log\bigl(1/(s-1)\bigr) + O(1)$ and the finitely many primes di
 
 $$\sum_{p \nmid N} |a_p|^2 p^{-s} \ge 2 \log\bigl(1/(s-1)\bigr) - O(1) \qquad (s \to 1,\ s > 1),$$
 
-which contradicts (5.1.1) of [Rankin's bound](../../rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md) for $k = 1$. Deligne and
+which contradicts (5.1.1) of [Rankin's bound](../../analytic-input-steps/proof-of-rankin-bound/rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md) for $k = 1$. Deligne and
 Serre instead show that $\chi_1 \overline{\chi}_2$ is nontrivial, from $\chi_1 \chi_2 = \varepsilon$ and $\varepsilon(-1) = -1$; the two cases above make
 that step unnecessary.
 
@@ -42,7 +42,7 @@ that step unnecessary.
 - [A reducible two-dimensional representation with finite image is a sum of two characters](reducible-two-dimensional-representation-with-finite-image.md), for $\chi_1$ and $\chi_2$
 - [Characters of Gal(Q̄/Q) of finite order unramified outside N come from Dirichlet characters](galois-characters-unramified-outside-n.md), for $\psi$
 - [Prime sums of Dirichlet characters near s = 1](prime-sums-of-dirichlet-characters-near-one.md), for $\sum p^{-s} = \log(1/(s-1)) + O(1)$ and $\sum \psi(p) p^{-s} = O(1)$ when $\psi \ne 1$
-- [Rankin's bound for the mean square of Hecke eigenvalues](../../rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md), for the contradiction
+- [Rankin's bound for the mean square of Hecke eigenvalues](../../analytic-input-steps/proof-of-rankin-bound/rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md), for the contradiction
 
 ## Sources
 
