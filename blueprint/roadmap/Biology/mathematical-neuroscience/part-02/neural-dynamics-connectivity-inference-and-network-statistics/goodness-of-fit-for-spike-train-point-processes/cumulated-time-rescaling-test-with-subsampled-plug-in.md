@@ -16,11 +16,11 @@ Rejecting when the statistic exceeds the $1-\alpha$ quantile of $K$ gives a test
 
 ## Depends on
 
-- [Poisson process](../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+- [Poisson process](../../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
 ## Proof depends on
 
-- [Inhomogeneous Poisson processes by a deterministic time change](../../../../Probability/point-processes/poisson-processes/inhomogeneous-poisson-processes-by-deterministic.md)
+- [Inhomogeneous Poisson processes by a deterministic time change](../../../../../Probability/point-processes/poisson-processes/inhomogeneous-poisson-processes-by-deterministic.md)
 
 ## Expansion
 

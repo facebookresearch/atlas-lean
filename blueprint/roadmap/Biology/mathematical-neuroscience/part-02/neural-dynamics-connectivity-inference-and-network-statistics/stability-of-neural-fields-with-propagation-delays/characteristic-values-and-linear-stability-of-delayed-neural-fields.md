@@ -16,7 +16,7 @@ where $L_0 = \operatorname{diag}(l_1,\dots,l_p)$ with $l_i > 0$, $S(x) = (S(\sig
 
 ## Proof depends on
 
-- [Essential Spectrum add compact](../../../../Analysis/not-yet-classified/essential-spectrum/essential-spectrum-add-compact.md)
+- [Essential Spectrum add compact](../../../../../Analysis/not-yet-classified/essential-spectrum/essential-spectrum-add-compact.md)
 
 ## Expansion
 

@@ -16,7 +16,7 @@ $$\kappa_m[Z] = \sum_{a=1}^{\xi} a^m\,\nu_a\,h .$$
 
 ## Depends on
 
-- [Poisson process](../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+- [Poisson process](../../../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
 ## Expansion
 
