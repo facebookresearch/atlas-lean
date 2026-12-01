@@ -16,6 +16,29 @@ namespace MathlibExtTest.NumberTheory.Recurrences.HoradamProductExchange
 
 open MetaMathlibExt
 
+private noncomputable def geometricSum (j : ℤ) : ℝ := (2 : ℝ) ^ j + (3 : ℝ) ^ j
+
+-- With roots 2 and 3, the two ratios at k = -1 are 1/3 and 1/2, respectively.
+example :
+    (geometricSum ((-1 : ℤ) + 1) - 2 * geometricSum (-1)) /
+        (geometricSum 1 - 2 * geometricSum 0) = (3 : ℝ) ^ (-1 : ℤ) ∧
+      (geometricSum ((-1 : ℤ) + 1) - 3 * geometricSum (-1)) /
+        (geometricSum 1 - 3 * geometricSum 0) = (2 : ℝ) ^ (-1 : ℤ) := by
+  constructor <;> norm_num [geometricSum, zpow_neg]
+
+example :
+    (geometricSum ((-1 : ℤ) + 1) - 2 * geometricSum (-1)) /
+        (geometricSum 1 - 2 * geometricSum 0) = (3 : ℝ) ^ (-1 : ℤ) ∧
+      (geometricSum ((-1 : ℤ) + 1) - 3 * geometricSum (-1)) /
+        (geometricSum 1 - 3 * geometricSum 0) = (2 : ℝ) ^ (-1 : ℤ) := by
+  have hW (j : ℤ) : geometricSum (j + 2) = 5 * geometricSum (j + 1) - 6 * geometricSum j := by
+    simp only [geometricSum, zpow_add₀ (show (2 : ℝ) ≠ 0 by norm_num),
+      zpow_add₀ (show (3 : ℝ) ≠ 0 by norm_num), zpow_one, zpow_two]
+    ring
+  obtain ⟨h₂, h₃⟩ := horadam_sub_root_mul_div_eq_zpow geometricSum 5 6 2 3
+    (by norm_num) hW (by norm_num) (by norm_num) (-1)
+  exact ⟨h₂ (by norm_num [geometricSum]), h₃ (by norm_num [geometricSum])⟩
+
 private def first (j : ℤ) : ℝ := (j : ℝ) + 2
 private def second (j : ℤ) : ℝ := 2 * (j : ℝ) - 1
 
