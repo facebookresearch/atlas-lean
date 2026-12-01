@@ -192,8 +192,8 @@ private theorem signed_divisor_sum_double {N : ℕ} (hN : 1 < N) (c : ℕ → �
 /-- If `n` is `{-1, 1}`-perfect, then so is `2 n`.
 
 Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Lemma 14 (`jis-2024-24.7.5-lem-14`). Stated for all integers
-`n`; the paper's proof does not use the sign of `n`. -/
+Article 24.7.5, Lemma 14 (`jis-2024-24.7.5-lem-14`). The paper treats positive inputs (p. 2);
+this formalization also proves the result for negative integers. -/
 public theorem isSPerfect_neg_one_one_two_mul (n : ℤ) (h : IsSPerfect {-1, 1} n) :
     IsSPerfect {-1, 1} (2 * n) := by
   rw [isSPerfect_neg_one_one_iff_signed_divisor_sum_zero] at h ⊢
