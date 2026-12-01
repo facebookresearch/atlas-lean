@@ -168,7 +168,7 @@ $F_k^j$ is its $j$-fold iterate.
 
 Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
 Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Theorem 22 (`jis-2026-26.3.3-thm-22`). -/
+Theorem 7.4 (p. 20) (`jis-2026-26.3.3-thm-22`). -/
 theorem hofstadterF_iterate_le_succ {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
     (hofstadterF k)^[j] ≤ (hofstadterF (k + 1))^[j] :=
   (hofL_iterate_le_iff_hofstadterF_iterate_le (hk.trans (Nat.le_succ k)) hk j j).1.mp
