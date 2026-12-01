@@ -93,8 +93,9 @@ def cutPoint (m k i : ℕ) : ℕ :=
   i * (2 * m - 1) / (2 * k + 4)
 
 /-- **The fragments of the doubled pattern.** For a pattern $x$ of length $m$ and natural numbers
-$k$ and $i$, the $i$-th fragment is the factor $x'[c_i..c_{i+1}-1]$ of the doubled pattern $x'$
-between the evenly spread cut points $c_i = \lfloor i(2m-1)/(2k+4) \rfloor$ and $c_{i+1}$. -/
+$k$ and $i < 2k + 4$, the $i$-th fragment is the factor $x'[c_i..c_{i+1}-1]$ of the doubled
+pattern $x'$ between the evenly spread cut points $c_i = \lfloor i(2m-1)/(2k+4) \rfloor$ and
+$c_{i+1}$. The fragments with $i \ge 2k + 4$ are empty. -/
 def fragment (x : List α) (k i : ℕ) : List α :=
   ((doubledPattern x).drop (cutPoint x.length k i)).take
     (cutPoint x.length k (i + 1) - cutPoint x.length k i)
@@ -104,6 +105,9 @@ $\alpha$, $u \equiv_k v$ when $u$ and $v$ have the same length and their Hamming
 number of positions at which they differ, is at most $k$. -/
 def HammingLE [DecidableEq α] (k : ℕ) (u v : List α) : Prop :=
   ∃ h : u.length = v.length, hammingDist u.get (v.get ∘ Fin.cast h) ≤ k
+
+instance [DecidableEq α] (k : ℕ) (u v : List α) : Decidable (HammingLE k u v) :=
+  inferInstanceAs (Decidable (∃ _ : _, _))
 
 /-- **Fragment hits.** For a pattern $x$, a natural number $k$ and a text $t$, the number of pairs
 $(i, q)$ with $0 \le i < 2k + 4$ and $0 \le q \le |t|$ such that the $i$-th fragment
@@ -178,8 +182,9 @@ theorem exists_eq_rotate_of_isInfix {x u : List α} (hx : x ≠ []) (hu : u <:+:
 
 -- Pigeonhole over consecutive intervals: if at most `k` positions are marked, one of the `k + 1`
 -- consecutive intervals `[b j, b (j + 1))`, `j ≤ k`, of a monotone sequence `b` holds none of them.
-theorem exists_forall_not_mem_Ico {b : ℕ → ℕ} (hb : Monotone b) {k : ℕ} {D : Finset ℕ}
-    (hD : #D ≤ k) : ∃ j < k + 1, ∀ d ∈ D, ¬(b j ≤ d ∧ d < b (j + 1)) := by
+theorem exists_forall_notMem_Ico {b : ℕ → ℕ} (hb : Monotone b) {k : ℕ} {D : Finset ℕ}
+    (hD : #D ≤ k) : ∃ j < k + 1, ∀ d ∈ D, d ∉ Set.Ico (b j) (b (j + 1)) := by
+  simp only [Set.mem_Ico]
   by_contra! h
   choose! f hfD hf using h
   have hinj : Set.InjOn f (range (k + 1) : Set ℕ) := by
@@ -221,7 +226,7 @@ theorem hammingDist_get_eq_card [DecidableEq α] {u v : List α} (h : u.length =
     simpa using heq
 
 -- Positions outside the set of mismatch positions carry equal entries.
-theorem getElem?_eq_of_not_mem [DecidableEq α] {u v : List α} (huv : u.length = v.length)
+theorem getElem?_eq_of_notMem [DecidableEq α] {u v : List α} (huv : u.length = v.length)
     {j : ℕ} (hj : j ∉ ({j ∈ range u.length | u[j]? ≠ v[j]?} : Finset ℕ)) : u[j]? = v[j]? := by
   by_contra hne
   apply hj
@@ -253,7 +258,7 @@ theorem exists_matchAt_of_hammingLE [DecidableEq α] {k : ℕ} {z : List α} {ys
     dsimp only
     rw [← Nat.add_sub_cancel' hij, List.take_add, List.flatten_append, List.length_append]
     exact Nat.le_add_right _ _
-  obtain ⟨j, hj, hfree⟩ := exists_forall_not_mem_Ico hb hd
+  obtain ⟨j, hj, hfree⟩ := exists_forall_notMem_Ico hb hd
   have hj' : j < ys.length := by omega
   have hsucc : (ys.take (j + 1)).flatten.length = (ys.take j).flatten.length + ys[j].length := by
     rw [List.take_add_one, List.getElem?_eq_getElem hj', Option.toList_some, List.flatten_append,
@@ -268,8 +273,8 @@ theorem exists_matchAt_of_hammingLE [DecidableEq α] {k : ℕ} {z : List α} {ys
     exact Nat.le_add_right _ _
   · rw [List.prefix_iff_eq_take]
     conv_lhs => rw [← hblock]
-    refine take_drop_eq_of_getElem?_eq fun i hi => (getElem?_eq_of_not_mem hzy fun hmem => ?_).symm
-    exact hfree _ hmem ⟨by omega, by rw [hsucc]; omega⟩
+    refine take_drop_eq_of_getElem?_eq fun i hi => (getElem?_eq_of_notMem hzy fun hmem => ?_).symm
+    exact hfree _ hmem (Set.mem_Ico.2 ⟨by omega, by rw [hsucc]; omega⟩)
 
 /-! ### Evenly spread cut points (Lemma 3) -/
 
@@ -298,7 +303,7 @@ theorem cutPoint_add_le (m k j : ℕ) : cutPoint m k (j + (k + 2)) ≤ cutPoint 
         omega
     _ = j * (2 * m - 1) / (2 * k + 4) + m := Nat.add_mul_div_right _ _ hD
 
--- The first `k + 1` fragments end before position `m - 1`: `c_{k+1} < m`.
+-- The first `k + 1` fragments lie in `[0, m)`: `c_{k+1} < m`.
 theorem cutPoint_lt (m k : ℕ) (hm : 0 < m) : cutPoint m k (k + 1) < m := by
   unfold cutPoint
   rw [Nat.div_lt_iff_lt_mul (by omega)]
@@ -436,7 +441,7 @@ theorem exists_fragment_matchAt [DecidableEq α] {x : List α} (hx : x ≠ []) (
   rw [hammingDist_get_eq_card] at hd
   have hb : Monotone fun j => cutPoint x.length k (a + j) - s := fun _ _ hij =>
     Nat.sub_le_sub_right (monotone_cutPoint x.length k (by omega)) s
-  obtain ⟨j, hj, hfree⟩ := exists_forall_not_mem_Ico hb hd
+  obtain ⟨j, hj, hfree⟩ := exists_forall_notMem_Ico hb hd
   obtain ⟨hsi, hi1⟩ := hwin (a + j) (by omega) (by omega)
   refine ⟨a + j, by omega, hsi, hi1, ?_, ?_⟩
   · have := monotone_cutPoint x.length k (show a + j ≤ a + j + 1 by omega)
@@ -451,8 +456,9 @@ theorem exists_fragment_matchAt [DecidableEq α] {x : List α} (hx : x ≠ []) (
         cutPoint x.length k (a + j + 1) - cutPoint x.length k (a + j) by omega,
       Nat.sub_zero] at htext
     rw [fragment, hfrag, htext]
-    refine take_drop_eq_of_getElem?_eq fun i hi => (getElem?_eq_of_not_mem huv fun hmem => ?_).symm
-    exact hfree _ hmem ⟨by omega, show _ < cutPoint x.length k (a + j + 1) - s by omega⟩
+    refine take_drop_eq_of_getElem?_eq fun i hi => (getElem?_eq_of_notMem huv fun hmem => ?_).symm
+    exact hfree _ hmem
+      (Set.mem_Ico.2 ⟨by omega, show _ < cutPoint x.length k (a + j + 1) - s by omega⟩)
 
 -- Every fragment is at least `⌊(2m-1)/(2k+4)⌋` long.
 theorem div_le_length_fragment (x : List α) {k i : ℕ} (hi : i < 2 * k + 4) :
@@ -512,7 +518,7 @@ theorem card_isPrefix_ofFn (w : List α) (n : ℕ) :
           exact ⟨mem_univ _, rfl, hf.2⟩
         · intro t ht
           rw [mem_coe, mem_filter, List.ofFn_succ, List.cons_prefix_cons] at ht
-          simp only
+          dsimp only
           rw [ht.2.1]
           exact Fin.cons_self_tail t
         · intro f _
@@ -624,7 +630,7 @@ natural number. Write $x' = x[0..m-1]\,x[0..m-2]$ for the doubled pattern, of le
 $x^s = x[s..m-1]\,x[0..s-1]$ ($0 \le s < m$) for the rotations of $x$, and $u \equiv_k v$ when
 the strings $u$ and $v$ have the same length and differ in at most $k$ positions. Let
 $c_i = \lfloor i(2m-1)/(2k+4) \rfloor$ for $0 \le i \le 2k + 4$, and let $\ell_i = c_{i+1} - c_i$
-be the length of the fragment $x'[c_i..c_{i+1}-1]$. Then:
+be the length of the fragment $x'[c_i..c_{i+1}-1]$ for $0 \le i < 2k + 4$. Then:
 
 1. (Fact 1) every rotation $x^s$ is a factor of $x'$, and every factor of $x'$ of length $m$ is a
    rotation $x^s$ for some $0 \le s < m$;
@@ -653,9 +659,10 @@ be the length of the fragment $x'[c_i..c_{i+1}-1]$. Then:
    $\sum_{i < 2k+4} (n + 1 - \ell_i)/\sigma^{\ell_i}$, where $n + 1 - \ell_i$ is read as $0$ when
    $\ell_i > n$, and it is at most $(2k + 4)(n + 1)/\sigma^{\lfloor (2m-1)/(2k+4) \rfloor}$.
 
-Items 4 and 5 correct the source's Lemma 3, which is stated for any arrangement of the two
-fragment lengths, and item 7 corrects the source's count $(2k+4)n/\sigma^{(2m-1)/(2k+4)}$ of the
-expected fragment occurrences.
+The source states Lemma 3 for any arrangement of the two fragment lengths, which item 5 shows to
+fail for containment in the factor; item 4 proves it for the evenly spread cut points. Item 7
+gives exactly the expected number of fragment occurrences, which the source counts as
+$(2k+4)n/\sigma^{(2m-1)/(2k+4)}$.
 
 Source: C. Barton, C. S. Iliopoulos, S. P. Pissis, "Fast algorithms for approximate circular
 string matching", Algorithms for Molecular Biology 9 (2014) 9, Fact 1, Lemmas 1–3 and the proof
