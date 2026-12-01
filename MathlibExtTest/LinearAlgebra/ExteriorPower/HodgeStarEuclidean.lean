@@ -83,6 +83,6 @@ example (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V) {k l : ℕ}
     hodgeStar (volumeEquivOfBasis b) hkl (b.toBasis.exteriorPower k I) =
       ((Set.powersetCard.sign I : ℤ) : ℝ) •
         b.toBasis.exteriorPower l (Set.powersetCard.compl hlk I) :=
-  hodgeStar_basis b _ (volumeEquivOfBasis_topVector b) hkl hlk I
+  hodgeStar_basis b _ (volumeEquivOfBasis_topVector b) hkl I
 
 end MathlibExtTest.LinearAlgebra.ExteriorPower.HodgeStarEuclidean
