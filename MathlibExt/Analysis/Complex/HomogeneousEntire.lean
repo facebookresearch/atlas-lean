@@ -32,7 +32,7 @@ degree `k` (Mathlib's `MvPolynomial.IsHomogeneous.eval_smul`), and we prove the 
 * `Complex.homogeneousEntireEquiv`: evaluation is a linear equivalence from the homogeneous
   polynomials of degree `k` in `n` variables onto the homogeneous entire functions of degree `k`
   (`Complex.homogeneousEntire`);
-* `Continuous.eq_zero_of_forall_smul_eq_zpow_mul`: a continuous function on `ℂⁿ` that is
+* `Continuous.eq_zero_of_forall_smul_eq_zpow_mul_of_neg`: a continuous function on `ℂⁿ` that is
   homogeneous of negative degree vanishes.
 
 For the first point, `c ↦ f (c • z) = c ^ k f(z)` has `k`-th derivative `k! f(z)` at `0`, while by
@@ -44,8 +44,8 @@ in `z`. Smoothness of entire functions of several variables comes from ATLAS's
 
 * D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer (2005), proof of
   Proposition 2.4.1 (here for entire homogeneous functions on `ℂⁿ`).
-  `Continuous.eq_zero_of_forall_smul_eq_zpow_mul` is the analogue for functions of Corollary 2.4.2,
-  which Huybrechts deduces from Proposition 2.4.1 and Exercise 2.2.5.
+  `Continuous.eq_zero_of_forall_smul_eq_zpow_mul_of_neg` is the analogue for functions of
+  Corollary 2.4.2, which Huybrechts deduces from Proposition 2.4.1 and Exercise 2.2.5.
 * Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
@@ -188,7 +188,7 @@ end Complex
 
 /-- **No homogeneous functions of negative degree.** A continuous function `f` on `ℂⁿ` with
 `f (c • z) = c ^ k * f z` for all `c ≠ 0` and `z`, for some integer `k < 0`, vanishes. -/
-theorem Continuous.eq_zero_of_forall_smul_eq_zpow_mul {n : ℕ} {f : (Fin n → ℂ) → ℂ}
+theorem Continuous.eq_zero_of_forall_smul_eq_zpow_mul_of_neg {n : ℕ} {f : (Fin n → ℂ) → ℂ}
     (hf : Continuous f) {k : ℤ} (hk : k < 0)
     (hhom : ∀ (c : ℂ), c ≠ 0 → ∀ z, f (c • z) = c ^ k * f z) : f = 0 := by
   funext z
