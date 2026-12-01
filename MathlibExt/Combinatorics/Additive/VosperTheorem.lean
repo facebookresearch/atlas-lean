@@ -77,8 +77,10 @@ private theorem ap_image_key {G : Type*} [AddCommMonoid G] [DecidableEq G]
   · rintro ⟨n, hn, rfl⟩
     exact ⟨n, by exact_mod_cast hn, rfl⟩
 
-/-- An image equality yields the set-level progression. -/
-private theorem isAPOfLengthWith_of_image_eq {G : Type*} [AddCommMonoid G]
+/-- **Arithmetic progressions from a finite range.** If a finset `S` in an additive commutative
+monoid is the image of `Finset.range S.card` under `i ↦ a + i • d`, its underlying set is an
+arithmetic progression of length `S.card`, with first term `a` and difference `d`. -/
+public theorem isAPOfLengthWith_of_image_eq {G : Type*} [AddCommMonoid G]
     [DecidableEq G] (S : Finset G) (a d : G)
     (h : S = Finset.image (fun i : ℕ => a + i • d) (Finset.range S.card)) :
     (S : Set G).IsAPOfLengthWith S.card a d := by
