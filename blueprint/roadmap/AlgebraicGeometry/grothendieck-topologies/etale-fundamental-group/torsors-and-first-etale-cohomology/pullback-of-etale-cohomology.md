@@ -7,7 +7,9 @@ $U \mapsto U \times_X Y$, is exact and left adjoint to the direct image $g_*$, a
 constant sheaf with value an $R$-module $A$ on $X_{\mathrm{et}}$ to the constant sheaf with value
 $A$ on $Y_{\mathrm{et}}$. Hence for a sheaf $F$ of $R$-modules on $X_{\mathrm{et}}$, a sheaf $G$ on
 $Y_{\mathrm{et}}$ and a morphism $c \colon g^{-1} F \to G$ there are maps
+
 $$g^* \colon \operatorname{Ext}^n(R, F) \longrightarrow \operatorname{Ext}^n(R, G), \qquad n \ge 0,$$
+
 with $R$ the constant sheaves, applying $g^{-1}$, identifying $g^{-1} R$ with $R$ and composing
 with $c$. They are compatible with composition: precomposing $c$ with $g^{-1}(f)$ for a morphism
 $f \colon F' \to F$ corresponds to composing with $f$ before $g^*$, and composing $c$ with a morphism

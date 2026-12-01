@@ -4,7 +4,9 @@ Let $\mathcal{C}$ be a category with morphisms in universe $v$ and objects in un
 Grothendieck topology on it, $R$ a ring in universe $\max(u, v)$ and $M$ a sheaf of $R$-modules,
 with $R$-modules in that universe, on $(\mathcal{C}, J)$. Let $P$ be an $M$-torsor. Over each
 object $U$ let
+
 $$E^{\mathrm{pre}}_P(U) = \bigl(M(U) \times R[P(U)]\bigr) / \langle (m, [p] - [p \cdot m]) \rangle,$$
+
 the quotient of the product of $M(U)$ with the free $R$-module on $P(U)$ by the submodule spanned by
 the elements $(m, [p] - [p \cdot m])$ for $p \in P(U)$ and $m \in M(U)$, so that $[p \cdot m]$ is
 identified with $[p] + m$. These form a presheaf of $R$-modules, with the maps
@@ -14,8 +16,10 @@ presheaf, $[p] \mapsto 1$.
 1. The presheaf sequence $M \to E^{\mathrm{pre}}_P \to R$ is exact, and its first map is injective
    on the sections over every object.
 2. Let $E_P$ be the sheafification of $E^{\mathrm{pre}}_P$. The sequence of sheaves of $R$-modules
-   $$0 \to M \to E_P \to R \to 0,$$
-   with $R$ the constant sheaf, obtained by sheafifying, is short exact.
+
+    $$0 \to M \to E_P \to R \to 0,$$
+
+    with $R$ the constant sheaf, obtained by sheafifying, is short exact.
 
 The augmentation $E^{\mathrm{pre}}_P(U) \to R$ is surjective over every $U$ with $P(U)$ nonempty,
 hence locally surjective as $P$ is locally nonempty; sheafification is exact and turns locally

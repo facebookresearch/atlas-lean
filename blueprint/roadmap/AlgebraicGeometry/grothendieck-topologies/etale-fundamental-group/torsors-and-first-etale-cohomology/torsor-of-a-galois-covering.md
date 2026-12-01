@@ -3,8 +3,10 @@
 Let $X$ be a scheme and $M$ an abelian group. A *Galois covering* of $X$ with group $M$ is a scheme
 $P$ étale over $X$, with $P \to X$ surjective, together with a right action of $M$ on $P$ by
 automorphisms over $X$ such that the morphism
+
 $$\coprod_{m \in M} P \longrightarrow P \times_X P, \qquad (p \text{ in the copy } m) \mapsto
 (p, p \cdot m),$$
+
 is an isomorphism. For a ring $R$ over which $M$ is a module, the sheaf
 $U \mapsto \operatorname{Hom}_X(U, P)$ on the small étale site $X_{\mathrm{et}}$ is a torsor under
 the sheaf of $R$-modules of locally constant $M$-valued functions, which is the constant sheaf of

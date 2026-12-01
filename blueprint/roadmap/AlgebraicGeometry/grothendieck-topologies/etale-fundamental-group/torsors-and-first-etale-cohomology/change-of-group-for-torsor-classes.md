@@ -3,7 +3,9 @@
 Let $(\mathcal{C}, J)$ be a site and $R$ a ring, with the hypotheses of
 [The class of a torsor](class-of-a-torsor.md), $f \colon M \to M'$ a morphism of sheaves of
 $R$-modules and $P$ an $M$-torsor. Then
+
 $$f_*[P] = [P \times^M M'] \in \operatorname{Ext}^1(R, M'),$$
+
 where $f_* \colon \operatorname{Ext}^1(R, M) \to \operatorname{Ext}^1(R, M')$ is composition with
 $f$. On the small étale site of a scheme $X$, for constant sheaves of finite abelian groups and the
 torsor of a Galois covering $V$, this says that $f_*$ sends the class of $V$ to the class of

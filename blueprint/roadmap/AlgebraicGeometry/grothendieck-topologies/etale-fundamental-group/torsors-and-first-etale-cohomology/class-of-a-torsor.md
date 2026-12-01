@@ -5,7 +5,9 @@ Let $(\mathcal{C}, J)$ be a site and $R$ a ring as in
 of presheaves of $R$-modules exists and commutes with the forgetful functor to sets, and such that
 the category of sheaves of $R$-modules has Ext groups. For a sheaf $M$ of $R$-modules and an
 $M$-torsor $P$, the *class* of $P$ is the extension class
+
 $$[P] \in \operatorname{Ext}^1(R, M)$$
+
 of the short exact sequence $0 \to M \to E_P \to R \to 0$ attached to $P$, with $R$ the constant
 sheaf, in Mathlib's convention for the class of a short exact sequence
 (`CategoryTheory.ShortComplex.ShortExact.extClass`). Then:

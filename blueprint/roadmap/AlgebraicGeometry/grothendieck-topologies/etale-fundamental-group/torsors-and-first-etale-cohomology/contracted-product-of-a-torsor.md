@@ -3,7 +3,9 @@
 Let $(\mathcal{C}, J)$ be a site, $R$ a ring, $f \colon M \to M'$ a morphism of sheaves of
 $R$-modules and $P$ an $M$-torsor. The *contracted product* $P \times^M M'$ is the sheafification
 of the presheaf
+
 $$U \longmapsto \bigl(P(U) \times M'(U)\bigr) / \sim, \qquad (p \cdot m, m') \sim (p, f(m) + m'),$$
+
 with $M'$ acting by $[p, m'] \cdot n = [p, m' + n]$. It is an $M'$-torsor, and the map
 $P \to P \times^M M'$, $p \mapsto [p, 0]$, satisfies $[p \cdot m, 0] = [p, 0] \cdot f(m)$.
 

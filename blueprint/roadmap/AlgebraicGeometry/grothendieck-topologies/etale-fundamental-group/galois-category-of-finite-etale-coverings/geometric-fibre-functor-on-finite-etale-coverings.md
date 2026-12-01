@@ -2,8 +2,10 @@
 
 Let $X$ be a scheme and $\bar x \colon \operatorname{Spec} \Omega \to X$ a geometric point, with
 $\Omega$ algebraically closed. For a finite étale morphism $Y \to X$, the set
+
 $$F_{\bar x}(Y) = \{\bar y \colon \operatorname{Spec} \Omega \to Y \mid \bar y \text{ composed with }
 Y \to X \text{ is } \bar x\}$$
+
 of geometric points of $Y$ over $\bar x$ is finite, and a morphism $f \colon Y \to Y'$ over $X$
 sends $\bar y$ to $f \circ \bar y$. This defines a functor
 $F_{\bar x} \colon \mathrm{F\acute{E}t}_X \to \mathrm{FinSet}$ to finite sets, Mathlib's
