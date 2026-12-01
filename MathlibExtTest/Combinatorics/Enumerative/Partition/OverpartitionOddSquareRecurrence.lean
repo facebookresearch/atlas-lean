@@ -40,4 +40,87 @@ example : overpartitionOddPartsCount 8 + 2 = 2 * overpartitionOddPartsCount 6 :=
     8 ∉ (Finset.Icc 1 8).image (fun m : ℕ => m ^ 2) by decide] at h
   omega
 
+private noncomputable def leftSum (n : ℕ) : ℤ :=
+  ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) / 2 ≤ (n : ℤ)),
+    (-1 : ℤ) ^ k.natAbs * (overpartitionOddPartsCount (n - (k * (3 * k + 1) / 2).toNat) : ℤ)
+
+private def rightSum (n : ℕ) : ℤ :=
+  ∑ k ∈ (Finset.Icc (-(n : ℤ)) n).filter (fun k : ℤ => k * (3 * k + 1) ≤ (n : ℤ)),
+    (-1 : ℤ) ^ k.natAbs * ((Nat.Partition.oddDistincts (n - (k * (3 * k + 1)).toNat)).card : ℤ)
+
+-- The square recurrence supplies the small counts independently of the pentagonal identity.
+private theorem count_one : overpartitionOddPartsCount 1 = 2 := by
+  have h := overpartitionOdd_square_recurrence 1
+  rw [show ((Finset.Icc 1 1).filter fun k : ℕ => 2 * k ^ 2 ≤ 1) = ∅ by decide] at h
+  norm_num at h
+  omega
+
+private theorem oddDistincts_zero : (Nat.Partition.oddDistincts 0).card = 1 := by
+  have h : Nat.Partition.oddDistincts 0 = Finset.univ := by
+    ext p
+    simp [Nat.Partition.oddDistincts, Nat.Partition.odds, Nat.Partition.restricted,
+      Nat.Partition.distincts]
+  rw [h, Finset.card_univ, Fintype.card_unique]
+
+private theorem oddDistincts_one : (Nat.Partition.oddDistincts 1).card = 1 := by
+  have h : Nat.Partition.oddDistincts 1 = Finset.univ := by
+    ext p
+    simp [Nat.Partition.oddDistincts, Nat.Partition.odds, Nat.Partition.restricted,
+      Nat.Partition.distincts]
+  rw [h, Finset.card_univ, Fintype.card_unique]
+
+-- The only possible odd part at size two is 1, so it would have to occur twice.
+private theorem oddDistincts_two : (Nat.Partition.oddDistincts 2).card = 0 := by
+  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+  intro p hp
+  simp only [Nat.Partition.oddDistincts, Nat.Partition.odds, Nat.Partition.restricted,
+    Nat.Partition.distincts, Finset.mem_inter, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+  obtain ⟨hodd, hnodup⟩ := hp
+  have hparts : p.parts = Multiset.replicate p.parts.card 1 := by
+    apply Multiset.eq_replicate_card.mpr
+    intro i hi
+    have hpos := p.parts_pos hi
+    have hle := (Multiset.le_sum_of_mem hi).trans_eq p.parts_sum
+    have hne : i ≠ 2 := by
+      rintro rfl
+      exact hodd 2 hi (by decide)
+    omega
+  have hc : p.parts.card = 2 := by
+    simpa only [p.parts_sum, Multiset.sum_replicate, nsmul_eq_mul, Nat.cast_id, mul_one] using
+      (congrArg Multiset.sum hparts).symm
+  rw [hparts, hc] at hnodup
+  exact (by decide : ¬ (Multiset.replicate 2 (1 : ℕ)).Nodup) hnodup
+
+-- At degree one only the undilated kernel includes a nonzero index.
+example : leftSum 1 = 1 := by
+  unfold leftSum
+  rw [show ((Finset.Icc (-((1 : ℕ) : ℤ)) (1 : ℕ)).filter
+    (fun k : ℤ => k * (3 * k + 1) / 2 ≤ ((1 : ℕ) : ℤ))) = {-1, 0} by decide]
+  norm_num [Finset.sum_insert, count_one, overpartitionOddPartsCount_zero]
+
+example : rightSum 1 = 1 := by
+  unfold rightSum
+  rw [show ((Finset.Icc (-((1 : ℕ) : ℤ)) (1 : ℕ)).filter
+    (fun k : ℤ => k * (3 * k + 1) ≤ ((1 : ℕ) : ℤ))) = {0} by decide]
+  norm_num
+  exact oddDistincts_one
+
+-- At degree two the undilated kernel has indices -1, 0, 1, while the dilated kernel has -1, 0.
+example : leftSum 2 = -1 := by
+  unfold leftSum
+  rw [show ((Finset.Icc (-((2 : ℕ) : ℤ)) (2 : ℕ)).filter
+    (fun k : ℤ => k * (3 * k + 1) / 2 ≤ ((2 : ℕ) : ℤ))) = {-1, 0, 1} by decide]
+  norm_num [Finset.sum_insert, count_one, count_two, overpartitionOddPartsCount_zero]
+
+example : rightSum 2 = -1 := by
+  unfold rightSum
+  rw [show ((Finset.Icc (-((2 : ℕ) : ℤ)) (2 : ℕ)).filter
+    (fun k : ℤ => k * (3 * k + 1) ≤ ((2 : ℕ) : ℤ))) = {-1, 0} by decide]
+  norm_num [Finset.sum_insert]
+  change -(↑(Nat.Partition.oddDistincts 0).card : ℤ) + ↑(Nat.Partition.oddDistincts 2).card = -1
+  norm_num [oddDistincts_zero, oddDistincts_two]
+
+example : leftSum 2 = rightSum 2 :=
+  overpartitionOdd_pentagonal_sum_eq_oddDistincts 2
+
 end MetaMathlibExt.overpartitionOdd_square_recurrence
