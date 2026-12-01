@@ -12,6 +12,8 @@ public import MathlibExt.Probability.Configuration.BernoulliErgodicity
 public import MathlibExt.Probability.Percolation.Theta
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.UniqueInfiniteComponent
 
+import MathlibExt.MeasureTheory.Measure.PiWithDensity
+
 /-!
 # Finite modifications of Bernoulli bond percolation
 
@@ -241,54 +243,6 @@ theorem infinitePi_map_piEquivPiSubtypeProd
     obtain ⟨j2, _, hj2⟩ := ha2
     change (j2 : ι) = (j1 : ι) at hj2
     exact j2.2 (hj2 ▸ j1.2)
-
-theorem pi_absolutelyContinuous_fin :
-    ∀ (n : ℕ) {Y : Fin n → Type*} [∀ k, MeasurableSpace (Y k)]
-      (ν μ : (k : Fin n) → Measure (Y k))
-      [∀ k, IsProbabilityMeasure (μ k)] [∀ k, IsProbabilityMeasure (ν k)],
-      (∀ k, ν k ≪ μ k) → Measure.pi ν ≪ Measure.pi μ := by
-  intro n
-  induction n with
-  | zero =>
-    intro Y _ ν μ _ _ _
-    have heq : Measure.pi ν = Measure.pi μ := by
-      ext s _
-      rcases Set.eq_empty_or_nonempty s with rfl | ⟨x, hx⟩
-      · simp
-      · have hsu : s = Set.univ := by
-          ext y; simp only [Set.mem_univ, iff_true]; rwa [Subsingleton.elim y x]
-        rw [hsu, measure_univ, measure_univ]
-    rw [heq]
-  | succ n ih =>
-    intro Y _ ν μ _ _ h
-    set e := MeasurableEquiv.piFinSuccAbove Y 0 with he
-    have hμ : Measure.pi μ
-        = ((μ 0).prod (Measure.pi fun j => μ (Fin.succAbove 0 j))).map e.symm := by
-      rw [← (measurePreserving_piFinSuccAbove μ 0).map_eq, ← he,
-        Measure.map_map e.symm.measurable e.measurable, MeasurableEquiv.symm_comp_self,
-        Measure.map_id]
-    have hν : Measure.pi ν
-        = ((ν 0).prod (Measure.pi fun j => ν (Fin.succAbove 0 j))).map e.symm := by
-      rw [← (measurePreserving_piFinSuccAbove ν 0).map_eq, ← he,
-        Measure.map_map e.symm.measurable e.measurable, MeasurableEquiv.symm_comp_self,
-        Measure.map_id]
-    rw [hμ, hν]
-    exact (Measure.AbsolutelyContinuous.prod (h 0)
-      (ih (fun j => ν (Fin.succAbove 0 j)) (fun j => μ (Fin.succAbove 0 j))
-        (fun j => h _))).map e.symm.measurable
-
-theorem pi_absolutelyContinuous_fintype {κ : Type*} [Fintype κ] {Y : κ → Type*}
-    [∀ k, MeasurableSpace (Y k)] (ν μ : (k : κ) → Measure (Y k))
-    [∀ k, IsProbabilityMeasure (μ k)] [∀ k, IsProbabilityMeasure (ν k)]
-    (h : ∀ k, ν k ≪ μ k) : Measure.pi ν ≪ Measure.pi μ := by
-  classical
-  set ee := Fintype.equivFin κ with hee
-  have hmpμ := measurePreserving_piCongrLeft (fun k => μ k) ee.symm
-  have hmpν := measurePreserving_piCongrLeft (fun k => ν k) ee.symm
-  have hfin := pi_absolutelyContinuous_fin (Fintype.card κ)
-    (fun n => ν (ee.symm n)) (fun n => μ (ee.symm n)) (fun n => h _)
-  rw [← hmpμ.map_eq, ← hmpν.map_eq]
-  exact hfin.map (MeasurableEquiv.piCongrLeft Y ee.symm).measurable
 
 theorem infinitePi_ac_of_finite_diff
     (ν μ : (i : ι) → Measure (X i)) [∀ i, IsProbabilityMeasure (μ i)]
