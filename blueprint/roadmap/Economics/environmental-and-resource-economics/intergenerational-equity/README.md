@@ -9,6 +9,9 @@ These requirements formalize treating all generations equally while respecting u
 ## Statements
 
 - [Ethical preference relations on infinite utility streams](ethical-preference-relations-on-infinite-utility-streams.md)
+- [No ethical preference relation on $[0,1]^{\mathbb{N}}$ is measurable](no-ethical-preference-relation-is-measurable.md): the measure-theoretic obstruction
+- [No equitable, strongly Paretian preference relation on $\{0,1\}^{\mathbb{N}}$ is measurable](no-strongly-paretian-equitable-relation-on-binary-streams-is-measurable.md): the binary-domain version
+- [Equitable, strongly Paretian orders that compare almost every pair](equitable-strongly-paretian-orders-comparing-almost-every-pair.md): a measurable indifference set is possible
 
 ## Sources
 
