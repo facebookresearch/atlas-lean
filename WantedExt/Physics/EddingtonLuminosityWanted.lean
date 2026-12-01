@@ -19,7 +19,8 @@ namespace WantedExt.Physics
 open Real
 
 /-- Let a spherical star be in hydrostatic equilibrium, with total pressure `P = Pgas + Prad`
-(`Prad = a T ^ 4 / 3`, though only its derivative enters), at radii `r` of a set `S` of positive
+(physically `Prad = a T ^ 4 / 3`; this relation is background, not a hypothesis, and the
+statement only uses the two gradient equations below), at radii `r` of a set `S` of positive
 radii at which the density `ρ r`, the enclosed mass `m r` and the Rosseland mean opacity `κ r` are
 positive, `Pgas` and `Prad` are differentiable, and, with `G` the gravitational constant, `c` the
 speed of light and `l r` the luminosity through the sphere of radius `r`,
