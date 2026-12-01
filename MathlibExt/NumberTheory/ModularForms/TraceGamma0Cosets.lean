@@ -8,15 +8,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSlash
-public import MathlibExt.NumberTheory.ModularForms.TraceGamma0New
+public import Mathlib.NumberTheory.ModularForms.NormTrace
 import Mathlib.Algebra.Field.ZMod
 
 /-!
 # Coset representatives for the trace from `Γ₀(pM)` to `Γ₀(M)`
 
-Mathlib's trace `CuspForm.trace ℋ f` sums `f ∣ h⁻¹` over the left cosets `h 𝒢` of `ℋ`. If
-`s i ∈ ℋ` meet each right coset `𝒢 h` exactly once, the trace is `∑ᵢ f ∣ s i`
-(`CuspForm.coe_trace_eq_sum_slash`).
+Mathlib's trace `SlashInvariantForm.trace ℋ f` sums `f ∣ h⁻¹` over the left cosets `h 𝒢` of `ℋ`.
+If `s i ∈ ℋ` meet each right coset `𝒢 h` exactly once, the trace is `∑ᵢ f ∣ s i`
+(`SlashInvariantForm.coe_trace_eq_sum_slash`; for Mathlib's `CuspForm.trace`,
+`CuspForm.coe_trace_eq_sum_slash`).
 
 For a prime `p` and `N = pM`, with `L_j = !![1, 0; -M j, 1]` (`0 ≤ j < p`):
 
@@ -45,17 +46,17 @@ set_option autoImplicit false
 open Matrix CongruenceSubgroup ModularForm
 open scoped MatrixGroups
 
-namespace CuspForm
+namespace SlashInvariantForm
 
 /-! ### The trace as a sum over explicit coset representatives -/
 
 -- If the `s i ∈ ℋ` meet each right coset `𝒢 h`, `h ∈ ℋ`, exactly once, then the trace of `f` to
 -- `ℋ` is `∑ᵢ f ∣ s i`.
 theorem coe_trace_eq_sum_slash {𝒢 ℋ : Subgroup (GL (Fin 2) ℝ)} [𝒢.IsFiniteRelIndex ℋ]
-    {F : Type*} [FunLike F UpperHalfPlane ℂ] {k : ℤ} [CuspFormClass F 𝒢 k] {ι : Type*}
+    {F : Type*} [FunLike F UpperHalfPlane ℂ] {k : ℤ} [SlashInvariantFormClass F 𝒢 k] {ι : Type*}
     [Fintype ι] (s : ι → GL (Fin 2) ℝ) (hs : ∀ i, s i ∈ ℋ)
     (hinj : ∀ i j, s i * (s j)⁻¹ ∈ 𝒢 → i = j) (hsurj : ∀ h ∈ ℋ, ∃ i, s i * h ∈ 𝒢) (f : F) :
-    ⇑(CuspForm.trace ℋ f) = ∑ i, ⇑f ∣[k] s i := by
+    ⇑(SlashInvariantForm.trace ℋ f) = ∑ i, ⇑f ∣[k] s i := by
   let : Fintype (↥ℋ ⧸ 𝒢.subgroupOf ℋ) := Fintype.ofFinite _
   rw [coe_trace]
   symm
@@ -71,6 +72,19 @@ theorem coe_trace_eq_sum_slash {𝒢 ℋ : Subgroup (GL (Fin 2) ℝ)} [𝒢.IsFi
       (⟨(s i)⁻¹, inv_mem (hs i)⟩ : ℋ)
     simp only [inv_inv] at e
     exact e.symm
+
+end SlashInvariantForm
+
+namespace CuspForm
+
+-- The same for Mathlib's trace of a cusp form, `CuspForm.trace`.
+theorem coe_trace_eq_sum_slash {𝒢 ℋ : Subgroup (GL (Fin 2) ℝ)} [𝒢.IsFiniteRelIndex ℋ]
+    {F : Type*} [FunLike F UpperHalfPlane ℂ] {k : ℤ} [CuspFormClass F 𝒢 k] {ι : Type*}
+    [Fintype ι] (s : ι → GL (Fin 2) ℝ) (hs : ∀ i, s i ∈ ℋ)
+    (hinj : ∀ i j, s i * (s j)⁻¹ ∈ 𝒢 → i = j) (hsurj : ∀ h ∈ ℋ, ∃ i, s i * h ∈ 𝒢) (f : F) :
+    ⇑(CuspForm.trace ℋ f) = ∑ i, ⇑f ∣[k] s i := by
+  rw [coe_trace, ← SlashInvariantForm.coe_trace ℋ f]
+  exact SlashInvariantForm.coe_trace_eq_sum_slash s hs hinj hsurj f
 
 -- The same for `Γ₀(N) ≤ Γ₀(M)` and representatives in `SL(2, ℤ)`.
 private lemma coe_trace_Gamma0_eq_sum {M N : ℕ} [NeZero M] [NeZero N] {k : ℤ} {ι : Type*}
