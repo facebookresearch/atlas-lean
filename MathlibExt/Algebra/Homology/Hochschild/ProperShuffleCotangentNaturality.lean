@@ -91,7 +91,8 @@ private theorem shuffleCutEnd_linear_naturality (g : A →ₗ[k] B) {n : ℕ}
   simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply,
     TensorPower.signedShuffleEnd, LinearMap.sum_apply,
     ← Int.cast_smul_eq_zsmul k, LinearMap.smul_apply, map_sum, map_smul,
-    LinearEquiv.coe_toLinearMap, PiTensorProduct.reindex_tprod, PiTensorProduct.map_tprod]
+    Pi.smul_apply, map_zsmul, LinearEquiv.coe_toLinearMap,
+    PiTensorProduct.reindex_tprod, PiTensorProduct.map_tprod]
 
 private theorem coefficientShuffleCutEnd_linear_naturality (g : A →ₗ[k] B)
     (f : M →ₗ[k] N) {n : ℕ} (z : TensorPower.ShuffleDegreeCut n) :
@@ -457,12 +458,20 @@ by
       (F := MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
       (c := ComplexShape.down ℕ)
     intro p q h
-    have hι := HomologicalComplex.ι_mapBifunctorMap
-      (f₁ := F₁) (f₂ := F₂)
-      (F := MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
-      (c := ComplexShape.down ℕ) p q n h
-    dsimp only [MonoidalCategory.curriedTensor] at hι
-    rw [← MonoidalCategory.tensorHom_def_assoc] at hι
+    have hι : HomologicalComplex.ιMapBifunctor
+        (chainComplex k A (ULift.{w} A)) (chainComplex k A M)
+        (MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
+        (ComplexShape.down ℕ) p q n h ≫ (HomologicalComplex.tensorHom F₁ F₂).f n =
+      MonoidalCategory.tensorHom (F₁.f p) (F₂.f q) ≫
+        HomologicalComplex.ιMapBifunctor
+          (chainComplex k B (ULift.{w} B)) (chainComplex k B N)
+          (MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
+          (ComplexShape.down ℕ) p q n h := by
+      simpa only [HomologicalComplex.tensorHom, MonoidalCategory.curriedTensor,
+        ← MonoidalCategory.tensorHom_def_assoc] using
+        (HomologicalComplex.ι_mapBifunctorMap (f₁ := F₁) (f₂ := F₂)
+          (F := MonoidalCategory.curriedTensor (ModuleCat.{max u v w} k))
+          (c := ComplexShape.down ℕ) p q n h)
     rw [← Category.assoc, hι, Category.assoc]
     change (MonoidalCategory.tensorHom (F₁.f p) (F₂.f q)) ≫
         HomologicalComplex.ChainGradedPairing.pairAt (pairing k B N) p q n h =
@@ -572,15 +581,9 @@ theorem chainMap_comp {C : Type v} [CommRing C] [Algebra k C]
     rw [hf, hf']
   change ((chainMap k h f' hf').f n).hom (((chainMap k g f hf).f n).hom x) =
     ((chainMap k (h.comp g) (f'.comp f) hc).f n).hom x
-  calc
-    _ = quotientLinearMap k h f' n (((chainMap k g f hf).f n).hom x) :=
-      DFunLike.congr_fun (chainMap_f k h f' hf' n) _
-    _ = quotientLinearMap k h f' n (quotientLinearMap k g f n x) :=
-      congrArg (quotientLinearMap k h f' n)
-        (DFunLike.congr_fun (chainMap_f k g f hf n) x)
-    _ = quotientLinearMap k (h.comp g) (f'.comp f) n x :=
-      DFunLike.congr_fun (quotientLinearMap_comp k g h f f' n) x
-    _ = _ := (DFunLike.congr_fun (chainMap_f k (h.comp g) (f'.comp f) hc n) x).symm
+  simpa only [chainMap_f k h f' hf' n, chainMap_f k g f hf n,
+    chainMap_f k (h.comp g) (f'.comp f) hc n] using
+    DFunLike.congr_fun (quotientLinearMap_comp k g h f f' n) x
 
 /-- Let k be a commutative ring, A and B commutative k-algebras, M a left A-module and N a left
 B-module, with their k-actions induced by the algebra maps. Let g : A → B be a k-algebra map and
