@@ -1,7 +1,7 @@
-# A binary hierarchical partition is a tree of coverings
+# A binary hierarchical partition with measurable cells is a tree of coverings
 
 Let $(\mathcal X, \mathcal A)$ be a measurable space and $(X_{h,i}, x_{h,i})$ a
-[hierarchical partition](../hierarchical-partition.md) of $\mathcal X$ with branching factor $2$ whose cells are
+[hierarchical partition](../../hierarchical-partition.md) of $\mathcal X$ with branching factor $2$ whose cells are
 measurable. Then the sets $P_{h,i} = X_{h, i-1}$, for $h \ge 0$ and $1 \le i \le 2^h$, form a
 [tree of coverings](tree-of-coverings.md) of $\mathcal X$.
 
@@ -23,5 +23,5 @@ The statement is a direct re-indexing of the two definitions, not a result print
 
 ## Depends on
 
-- [Hierarchical partition](../hierarchical-partition.md)
+- [Hierarchical partition](../../hierarchical-partition.md)
 - [Tree of coverings](tree-of-coverings.md)
