@@ -223,11 +223,14 @@ theorem wave_ne_zero {G : Network n} (m : SpatialMode G) (z : ℂ) {b : Fin 3 �
   change b k ≠ 0 at hk
   simp [wave, hk, hi] at heq
 
-/-- Voltage diagonal shift of an actual mode, including the derivative of the cubic reaction. -/
+/-- Voltage diagonal shift evaluated at a real parameter `Λ`, including the derivative of the
+cubic reaction at the scalar rest. It is a modal shift when `Λ` is the signed Laplacian
+eigenvalue of a nonzero graph eigenfunction. -/
 @[expose] noncomputable def voltageShift (p : Parameters) (e : Rest p) (Λ : ℝ) : ℝ :=
   3 * p.a * e.x ^ 2 - 2 * p.b * e.x - p.d₁ * Λ
 
-/-- Recovery diagonal shift at a spatial eigenvalue for recovery diffusion `d₂`. -/
+/-- Recovery diagonal shift evaluated at a real parameter `Λ` for recovery diffusion `d₂`.
+It is a modal shift when `Λ` is the signed Laplacian eigenvalue of a nonzero graph eigenfunction. -/
 @[expose] noncomputable def recoveryShift (p : Parameters) (Λ : ℝ) : ℝ := 1 - p.d₂ * Λ
 
 /-- Modal characteristic matrix for a nonnegative delay in slow feedback. Its argument `Λ`
@@ -319,8 +322,10 @@ theorem isExponent_iff {G : Network n} (m : SpatialMode G) (p : Parameters) (e :
   simp [characteristic]
   ring
 
-/-- Quadratic, linear and constant coefficients (in that order) of the zero-delay modal cubic
-at a spatial eigenvalue; `u` and `w` are the voltage and recovery shifts. -/
+/-- Quadratic, linear and constant coefficients evaluated at a real parameter `Λ`, with `u`
+and `w` the voltage and recovery shifts at that parameter. These are the coefficients of the
+zero-delay modal cubic when `Λ` is the signed Laplacian eigenvalue of a nonzero graph
+eigenfunction. -/
 @[expose] noncomputable def coefficients (p : Parameters) (e : Rest p) (Λ : ℝ) : ℝ × ℝ × ℝ :=
   let u := voltageShift p e Λ
   let w := recoveryShift p Λ
@@ -339,9 +344,9 @@ theorem isExponent_zero_iff {G : Network n} (m : SpatialMode G) (p : Parameters)
   apply eq_iff_eq_cancel_right.mpr
   ring
 
-/-- All zero-delay exponential modes about a homogeneous equilibrium along this nonzero
-spatial eigenfunction decay strictly in the spectral sense exactly when `A > 0`, `C > 0`
-and `A * B > C`. No assertion is made about finite-amplitude trajectories. -/
+/-- At a homogeneous equilibrium on a nonzero spatial eigenfunction, let `A`, `B`, `C` be
+the quadratic, linear and constant coefficients of its zero-delay monic cubic. All exponents of
+this mode have negative real part exactly when `A > 0`, `C > 0` and `A * B > C`. -/
 theorem strict_spectrum_iff {G : Network n} (m : SpatialMode G) (p : Parameters) (e : Rest p) :
     (∀ z : ℂ, IsExponent m p e 0 z → z.re < 0) ↔
       let (A, B, C) := coefficients p e m.eigenvalue
@@ -384,8 +389,8 @@ namespace UnitEdge
   nonneg := by intro i j; fin_cases i <;> fin_cases j <;> norm_num
   two_le := le_rfl
 
-/-- Parameters of the two-neuron example: ordinary diffusion strengths `1/100` and `5`,
-slow rate `1`, sensitivity `1/4`, and reference voltage `1`. -/
+/-- The two-neuron unit-edge example uses reaction parameters `(a,b,c,d,I,r,s,xr) =
+(1,7/4,1,1,-3/4,1,1/4,1)` and ordinary diffusion strengths `(d₁,d₂) = (1/100,5)`. -/
 @[expose] noncomputable def params : Parameters :=
   ⟨1, 7/4, 1, 1, -3/4, 1, 1/4, 1, 1/100, 5, by norm_num, by norm_num, by norm_num, by norm_num⟩
 
@@ -407,9 +412,10 @@ slow rate `1`, sensitivity `1/4`, and reference voltage `1`. -/
   ne_zero := by intro h; simpa using congrFun h 0
   eigen := by intro i; fin_cases i <;> norm_num [diffusion, network, Fin.sum_univ_two]
 
-/-- For the two-neuron unit edge with `params` at the rest `(1,0,0)` and zero delay,
-all homogeneous exponents have negative real part, whereas the alternating mode has constant
-coefficient `-53/100` and a strictly positive real exponent. -/
+/-- On the two-neuron unit edge, take `(a,b,c,d,I,r,s,xr) = (1,7/4,1,1,-3/4,1,1/4,1)`,
+`(d₁,d₂) = (1/100,5)`, the homogeneous rest `(1,0,0)` and zero delay. All homogeneous exponents
+have negative real part, whereas the alternating mode has constant coefficient `-53/100` and a
+strictly positive real exponent. -/
 theorem spectral_contrast :
     (∀ z : ℂ, IsExponent homogeneous params rest 0 z → z.re < 0) ∧
     (coefficients params rest alternating.eigenvalue).2.2 = -53/100 ∧
