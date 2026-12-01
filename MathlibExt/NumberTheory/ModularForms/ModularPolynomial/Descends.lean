@@ -283,7 +283,8 @@ section GaloisMap
 
 variable {R S : Type*} [CommRing R] [CommRing S]
 
-private theorem coeffMap_qTwist (σ : R →+* S) (u : Rˣ) (v : Sˣ) (huv : (v : S) = σ (u : R))
+-- Coefficient maps commute with twists: `σ(f(uq)) = σ(f)(σ(u)q)`.
+theorem coeffMap_qTwist (σ : R →+* S) (u : Rˣ) (v : Sˣ) (huv : (v : S) = σ (u : R))
     (f : LaurentSeries R) : coeffMap σ (qTwist u f) = qTwist v (coeffMap σ f) := by
   have hmap : Units.map (σ : R →* S) u = v :=
     Units.ext (by rw [Units.coe_map, huv]; rfl)
