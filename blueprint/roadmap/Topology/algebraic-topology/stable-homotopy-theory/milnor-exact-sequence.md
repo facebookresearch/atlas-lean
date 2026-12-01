@@ -1,7 +1,7 @@
 # Milnor exact sequence for a CW union
 
 Let $(X,A)$ be the union of an increasing sequence of CW pairs
-$(X_i,A_i)$ by subcomplex inclusions. Let $\widetilde E^*$ be a reduced
+$(X_i,A_i)$ with $A_i=X_i\cap A$, by subcomplex inclusions. Let $\widetilde E^*$ be a reduced
 generalized cohomology theory with the wedge axiom, and use
 $E^q(X,A)=\widetilde E^q(X/A)$, adjoining a disjoint basepoint if $A$
 is empty. For every integer $q$ there is a natural short exact sequence
@@ -41,4 +41,5 @@ short exact sequence.
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), University of Chicago Press, 1974, Part III, §8, Proposition 8.1, its mapping telescope proof sketch, and the preceding discussion of inverse systems.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, University of Chicago Press, 1974, Part III, §8, Proposition 8.1, its mapping telescope proof sketch, and the preceding discussion of inverse systems.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Theorem 3F.8, for the absolute union theorem. Apply it to the increasing union of the quotient CW complexes $X_i/A_i$.

@@ -18,6 +18,7 @@ graded direct sum over the degrees.
 ## Depends on
 
 - [Singular cohomology with coefficients](singular-cohomology-coefficients.md)
+- [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
 ## Sources
 

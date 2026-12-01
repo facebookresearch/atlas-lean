@@ -23,5 +23,5 @@ In Ravenel's proof, compute ordinary homology of $MU$ and the image of the stabl
 ## Sources
 
 - D. Quillen, [“On the formal group laws of unoriented and complex cobordism theory”](https://doi.org/10.1090/S0002-9904-1969-12401-8), *Bull. Amer. Math. Soc.* **75** (1969), 1293–1299.
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, Theorems 8.1 and 8.2.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, Theorems 8.1 and 8.2.
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Theorem 4.1.6 and its proof.

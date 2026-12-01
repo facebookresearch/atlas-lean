@@ -12,6 +12,9 @@ a chain in $X\setminus Z$.
 
 - [Relative singular homology](singular-homology/relative-homology.md): form the quotient of singular chains of the two spaces.
 - [Singular homology with coefficients](singular-homology-functor.md): use the coefficient group $G$ in the complexes giving the relative groups.
+- [Closure of a subset](../../topological-spaces/open-and-closed-sets/closure-of-subset.md)
+- [Interior of a subset](../../topological-spaces/open-and-closed-sets/interior-of-subset.md)
+- [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 
 ## Proof depends on
 

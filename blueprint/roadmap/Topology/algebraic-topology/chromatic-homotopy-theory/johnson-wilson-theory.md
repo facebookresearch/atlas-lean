@@ -12,6 +12,7 @@ The [Bousfield class calculation](johnson-wilson-bousfield-class.md) shows that 
 
 - [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
 - [Landweber exactness](../complex-oriented-cohomology/landweber-exactness.md)
+- [Regular sequence](../../../RingTheory/local-rings/regular-sequence.md)
 
 ## Sources
 

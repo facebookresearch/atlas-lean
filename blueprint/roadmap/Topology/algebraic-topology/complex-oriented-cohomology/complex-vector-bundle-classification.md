@@ -25,4 +25,4 @@ Construct a fibrewise embedding into the trivial bundle with fibre $\mathbb C^\i
 
 - Allen Hatcher, [*Vector Bundles and K-Theory*](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf), version 2.2 (2017), §1.2, Theorem 1.16 and the complex version following its proof.
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), §4.1, the universal bundles and their stabilization.
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, §2, the tensor product classifying map before Lemma 2.7.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, §2, the tensor product classifying map before Lemma 2.7.

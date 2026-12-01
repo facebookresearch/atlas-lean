@@ -2,7 +2,7 @@
 
 For a homotopy-associative unital ring spectrum $R$, a homogeneous element of $\pi_*R$ is nilpotent if and only if its image under the $MU$-Hurewicz map to $MU_*R$ is nilpotent. In particular, if its image is zero then some power of the original element is zero. The theorem makes a map into a generalized homology theory a test for a property of multiplication in stable homotopy.
 
-A finite-spectrum form uses the height theories: if a map $f:X\to Y$ of finite $p$-local spectra induces zero on $K(n)_*$ for every finite height $n\ge0$, then some smash power $f^{\wedge N}$ is null. Because both spectra are finite, the periods of sufficiently high $K(n)$ exceed their cell ranges, so the cellular homology spectral sequence detects the ordinary mod-$p$ map as well. For a self-map of a finite $p$-local spectrum, nilpotence under composition is detected by nilpotence of its actions on all the $K(n)$-homology groups. Smash powers and iterated composition are separate assertions; neither criterion says that the original map must already be null.
+A finite-spectrum form uses the height theories: if a map $f:X\to Y$ of finite $p$-local spectra induces zero on $K(n)_*$ for every finite height $n\ge0$, then some smash power $f^{\wedge N}$ is null. Because both spectra are finite, the periods of sufficiently high $K(n)$ exceed their cell ranges, so the cellular homology spectral sequence detects the ordinary mod-$p$ map as well. The conclusion concerns a smash power of the map.
 
 ## Depends on
 

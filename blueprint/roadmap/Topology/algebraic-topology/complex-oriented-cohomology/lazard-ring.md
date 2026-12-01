@@ -11,5 +11,5 @@ Lazard's polynomiality theorem states that $L$ is a polynomial ring over $\mathb
 ## Sources
 
 - M. Lazard, [“Sur les groupes de Lie formels à un paramètre”](https://www.numdam.org/item/BSMF_1955__83__251_0/), *Bull. Soc. Math. France* **83** (1955), 251–274.
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, §§5 and 7.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, §§5 and 7.
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Theorem A2.1.8.

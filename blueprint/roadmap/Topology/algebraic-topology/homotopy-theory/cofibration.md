@@ -18,3 +18,4 @@ continuous map on all of $X\times I$.
 ## Sources
 
 - [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, Chapter 0, “The Homotopy Extension Property”.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.H, for the cofibration terminology.

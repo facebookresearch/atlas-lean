@@ -1,15 +1,16 @@
 # Generalized homology represented by a spectrum
 
-Let $E$ be a spectrum. For a based CW complex $X$, the reduced homology
-theory represented by $E$ is
-$\widetilde E_q(X)=\pi_q(E\wedge \Sigma^\infty X)$, for each integer $q$.
-For an unbased space use $E_q(X)=\widetilde E_q(X_+)$, where $X_+$ adjoins
-a disjoint basepoint. The functor is covariant; a based cofiber sequence
-induces a long exact homology sequence, and a wedge gives a direct sum.
+Choose a sequential CW spectrum with spaces $E_m$ representing $E$.
+For a based CW complex $X$ its reduced homology groups are
 
-The exact sequence comes from stability and preservation of cofibers
-by smashing with $E$. For the sphere spectrum one recovers stable
-homotopy groups of the suspension spectrum.
+$$
+\widetilde E_q(X)=\mathop{\mathrm{colim}}_{m\,:\,m+q\ge 2}
+  \pi_{m+q}(E_m\wedge X),\qquad q\in\mathbb Z.
+$$
+
+The transitions use suspension and the structure maps of $E$.
+This gives a reduced homology theory on based CW complexes. For
+unbased spaces use the disjoint-basepoint construction.
 
 ## Depends on
 
@@ -19,5 +20,5 @@ homotopy groups of the suspension spectrum.
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), University of Chicago Press, 1974, Part III, §6, Proposition 6.1 and the discussion following it, for homology of CW complexes via suspension spectra.
-- Douglas C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://doi.org/10.1090/chel/347), second edition, Appendix A, spectra and generalized homology.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.F, for homology with coefficients in a spectrum.
+- Douglas C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Princeton University Press, 1992, Definition A.3.4.

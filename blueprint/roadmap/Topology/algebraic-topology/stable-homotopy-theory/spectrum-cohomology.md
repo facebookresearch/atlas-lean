@@ -1,13 +1,17 @@
 # The reduced cohomology theory of a spectrum
 
-Let $E$ be a spectrum. On based CW complexes the groups
+Choose an $\Omega$-spectrum with spaces $E_m$ representing $E$. For
+each integer $q$, on based CW complexes put
 
 $$
-\widetilde E^q(X)=[\Sigma^\infty X,\Sigma^q E],\qquad q\in\mathbb Z,
+\widetilde E^q(X)=[\Sigma^m X,E_{m+q}]_*,
+\qquad m\geq \max(0,-q),
 $$
 
-with pullback by precomposition and the suspension isomorphisms
-from stabilization, form a reduced generalized cohomology theory.
+using based homotopy classes of maps of spaces. The adjoint structure
+equivalences identify these groups as $m$ increases, and the resulting
+functors form a reduced cohomology theory with its suspension
+isomorphisms.
 
 ## Proof sketch
 
@@ -38,4 +42,5 @@ the suspension isomorphism in the reduced theory.
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), University of Chicago Press, 1974, Part III, §6, Proposition 6.1 and the discussion following it, for the represented theory and its passage to based CW complexes.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, University of Chicago Press, 1974, Part III, §6, Proposition 6.1 and the discussion following it, for the represented theory and its passage to based CW complexes.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §4.F, for cohomology represented by an $\Omega$-spectrum.

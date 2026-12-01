@@ -1,6 +1,6 @@
 # Multiplicative Serre spectral sequence
 
-For the cohomological Serre spectral sequence of a Serre fibration over a path connected CW base, with coefficients in a commutative ring, the pages from $E_2$ onward have products that add bidegrees. On $E_2$, the product uses the cup product on the base with local coefficients and the pairing of local systems given by the fibre cup product, with the grading sign from exchanging a fibre degree and a base degree. The limiting product is the associated graded product of the cup product on $H^*(E;R)$.
+For the cohomological Serre spectral sequence of a fibration over a path connected CW base, take coefficients in a commutative ring $R$ and assume the action of $\pi_1(B)$ on fibre cohomology is trivial. The pages from $E_2$ onward have products that add bidegrees. For terms of bidegrees $(s,t)$ and $(s',t')$ on $E_2$, use the cup product on the base with constant coefficients paired by the fibre cup product, with sign $(-1)^{ts'}$. The limiting product is the associated graded product of the cup product on $H^*(E;R)$.
 
 For a homogeneous element $a\in E_r^{s,t}$ and an element $b$ on the same page, the differential obeys the Leibniz rule
 

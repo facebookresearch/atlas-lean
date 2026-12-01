@@ -18,6 +18,7 @@ sequence of the two small-chain summands.
 
 - [Singular homology with coefficients](singular-homology-functor.md): the maps in the sequence are induced by the inclusions, with coefficient group $G$.
 - [Exactness of sequences of groups](../../../Algebra/modules/exact-sequence-groups.md): images and kernels agree at successive terms.
+- [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 
 ## Proof depends on
 

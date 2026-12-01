@@ -29,5 +29,5 @@ Develop the relative embedding and tubular neighborhood constructions needed for
 
 ## Sources
 
-- R. M. Switzer, [*Algebraic Topology—Homotopy and Homology*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/switzer.pdf), Example 12.24(4), Theorem 12.30, and §13.89, for unitary bordism, the collapse isomorphism, and compatibility with products.
-- R. E. Stong, [*Notes on Cobordism Theory*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/stong.pdf), Chapter II, pp. 18–25, and Chapter IV, Example 3, pp. 41–42.
+- R. M. Switzer, *Algebraic Topology—Homotopy and Homology*, Example 12.24(4), Theorem 12.30, and §13.89, for unitary bordism, the collapse isomorphism, and compatibility with products.
+- R. E. Stong, *Notes on Cobordism Theory*, Chapter II, pp. 18–25, and Chapter IV, Example 3, pp. 41–42.

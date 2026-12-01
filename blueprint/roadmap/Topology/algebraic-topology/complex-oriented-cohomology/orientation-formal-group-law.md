@@ -31,6 +31,6 @@ used above. The trivial line gives the identity; associativity and symmetry foll
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, Lemmas 2.5 and 2.7, and Example 2.8.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, Lemmas 2.5 and 2.7, and Example 2.8.
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Lemma 4.1.4.
 - Jacob Lurie, [*Complex-Oriented Cohomology Theories*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture4.pdf), Lecture 4, Examples 8–9 and Proposition 10.

@@ -13,6 +13,7 @@ at every point and has identity transport.
 ## Depends on
 
 - [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md): the functor uses path classes and their composition, with loop classes giving the monodromy action.
+- [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 
 ## Sources
 

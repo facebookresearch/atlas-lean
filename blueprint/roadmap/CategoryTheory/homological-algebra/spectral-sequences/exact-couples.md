@@ -1,25 +1,25 @@
 # Exact couples
 
-An exact couple is an exact triangle $D\xrightarrow{i}D\xrightarrow{j}E\xrightarrow{k}D$ of graded groups. The map $d=j\circ k$ on $E$ satisfies $d^2=0$ because $k\circ j=0$. In the derived couple, $D'=\operatorname{im} i$ and $E'=H(E,d)$.
+An exact couple is an exact triangle $D\xrightarrow{i}D\xrightarrow{j}E\xrightarrow{k}D$ of graded abelian groups. The map $d=j\circ k$ on $E$ satisfies $d^2=0$ because $k\circ j=0$. In the derived couple, $D'=\operatorname{im} i$ and $E'=H(E,d)$.
 The maps are $i'=i|_{D'}$, $j'(i(x))=[j(x)]$ and $k'([e])=k(e)$.
-Exactness makes the formulas well defined: $j$ takes values in cycles
+The derived couple is again exact. Exactness makes the formulas well defined: $j$ takes values in cycles
 and sends $\ker i$ to boundaries, while $k$ sends $d$-cycles into
 $\operatorname{im} i$ and kills $d$-boundaries. Repeating the construction
 gives the successive pages and their differentials.
 
-For an increasing filtered chain complex, take $D^1_{p,q}=H_{p+q}(F_pC)$ and $E^1_{p,q}=H_{p+q}(F_pC/F_{p-1}C)$. The map $i$ comes from inclusion of filtered stages, $j$ comes from the quotient, and $k$ is the connecting homomorphism of the short exact sequence of complexes. Thus $d_1$ is the boundary into $H_{p+q-1}(F_{p-1}C)$ followed by its map to the preceding relative group.
+For an increasing filtration of a space by subspaces $X_p$, fix coefficients in an abelian group and take $D^1_{p,q}=H_{p+q}(X_p)$ and $E^1_{p,q}=H_{p+q}(X_p,X_{p-1})$. The maps are those of the long exact sequences of the pairs. In particular, $d_1$ is the boundary into $H_{p+q-1}(X_{p-1})$ followed by its map to the preceding relative group.
 
 ## Depends on
 
 - [Exactness of sequences of groups](../../../Algebra/modules/exact-sequence-groups.md): the image of each map in the triangle is the kernel of the next.
-- [Filtered complexes](filtered-complexes.md): the successive quotients give the $E^1$ terms of the exact couple.
+- [The long exact sequence of a pair](../../../Topology/algebraic-topology/homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md): the exact couple of a filtration of spaces arranges these sequences in a single triangle.
 
 ## Proof sketch
 
-For the filtered-complex example, lift a cycle of $F_pC/F_{p-1}C$
-to $F_pC$ and take the boundary in $F_{p-1}C$. This gives the
-connecting arrow; exactness follows by adjusting representatives by
-boundaries and terms from $F_{p-1}C$.
+For the filtered-space example, a relative cycle in
+$(X_p,X_{p-1})$ has boundary in $X_{p-1}$. Its boundary class is
+the connecting arrow. The three exactness assertions are exactly
+the adjacent exactness assertions of the sequence of the pair.
 
 ## Sources
 

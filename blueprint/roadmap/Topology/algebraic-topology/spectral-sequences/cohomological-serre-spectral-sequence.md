@@ -1,6 +1,6 @@
 # Cohomological Serre spectral sequence
 
-For a Serre fibration $F\to E\xrightarrow{p}B$ over a path connected CW base with nonempty fibre and with coefficients in a commutative ring $R$, the first-quadrant cohomological spectral sequence has
+For a fibration $F\to E\xrightarrow{p}B$ over a path connected CW base with nonempty fibre and with coefficients in a commutative ring $R$, the first-quadrant cohomological spectral sequence has
 
 $$
 E_2^{s,t}=H^s(B;\mathcal H^t(F;R))\quad\Longrightarrow\quad H^{s+t}(E;R),
@@ -8,7 +8,7 @@ E_2^{s,t}=H^s(B;\mathcal H^t(F;R))\quad\Longrightarrow\quad H^{s+t}(E;R),
 d_r\colon E_r^{s,t}\longrightarrow E_r^{s+r,t-r+1}.
 $$
 
-The coefficient system $\mathcal H^t(F;R)$ uses the contravariance of fibre cohomology. The abutment is described by a decreasing filtration: $E_\infty^{s,n-s}\cong F^sH^n(E;R)/F^{s+1}H^n(E;R)$. In this filtration $F^sH^n(E;R)=\ker(H^n(E;R)\to H^n(p^{-1}(B^{(s-1)});R))$. Its base edge is induced by $p^*$ when the fibre is path connected. The other edge comes from restricting a cohomology class to a fibre; its image lies in the monodromy invariants, the group $H^0(B;\mathcal H^t(F;R))$. The classes that can be restricted from the total space are the ones that survive the outgoing differentials from that edge.
+The coefficient system $\mathcal H^t(F;R)$ uses the contravariance of fibre cohomology. The abutment is described by a decreasing filtration: $E_\infty^{s,n-s}\cong F^sH^n(E;R)/F^{s+1}H^n(E;R)$. In this filtration $F^sH^n(E;R)=\ker(H^n(E;R)\to H^n(p^{-1}(B^{(s-1)});R))$.
 
 The cohomological sequence is built from cohomology of the filtered space, with its own coefficient action and extension problems. In particular, over a general ring it cannot be obtained merely by taking the algebraic dual of every group in the homological sequence.
 

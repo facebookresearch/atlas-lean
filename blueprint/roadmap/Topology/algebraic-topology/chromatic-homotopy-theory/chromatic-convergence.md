@@ -48,3 +48,4 @@ itself to have zero first derived limit.
 
 - D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Princeton University Press, 1992, Theorem 7.5.7 and §8.6, especially Lemmas 8.6.4–8.6.5.
 - Jacob Lurie, [*The Chromatic Convergence Theorem*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture32.pdf), Lecture 32, Theorems 1 and 3, Proposition 4 and Proposition 7, for the corresponding $MU$-Adams approach.
+- D. C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Proposition A.5.15, for the inverse-limit sequence of a tower of spectra.

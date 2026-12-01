@@ -18,6 +18,7 @@ topology.
 ## Depends on
 
 - [Pointed topological spaces](../../not-yet-classified/pointed-top-cat/pointed-top-cat.md)
+- [CW complex](../homotopy-theory/cw-complex.md)
 
 ## Sources
 
