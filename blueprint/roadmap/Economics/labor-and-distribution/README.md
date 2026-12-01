@@ -3,8 +3,10 @@
 Labor supply and human capital, wage decompositions, flows between employment and unemployment, and the measurement of inequality and poverty: the Gini coefficient, the principle of transfers, inequality-averse social welfare and poverty indices.
 
 - [Automation and new tasks in a task-based model](automation-and-new-tasks-in-a-task-based-model/README.md)
+- [Bargained wages with decreasing returns to labor](bargained-wages-with-decreasing-returns-to-labor/README.md)
 - [Concave social welfare and equalization](concave-social-welfare-and-equalization/README.md)
 - [Education as an investment](education-as-an-investment/README.md)
+- [Efficient firm dynamics under competitive search](efficient-firm-dynamics-under-competitive-search/README.md)
 - [Foster–Greer–Thorbecke poverty measures](foster-greer-thorbecke-poverty-measures/README.md)
 - [Gini coefficient](gini-coefficient/README.md)
 - [Inequality and the transition to human-capital-led growth](inequality-and-the-transition-to-human-capital-led-growth/README.md)
