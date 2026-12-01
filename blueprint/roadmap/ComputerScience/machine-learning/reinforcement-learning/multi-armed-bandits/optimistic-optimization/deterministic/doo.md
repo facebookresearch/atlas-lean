@@ -36,3 +36,5 @@ $T_t$ is the tree after $t$ expansions, and $n$ is the number of expansions, as 
 
 - [Hierarchical partition](../hierarchical-partition.md)
 - [Exploration trees](../exploration-trees.md)
+- [Expanded nodes of an exploration tree](../expanded-nodes.md)
+- [Number of expanded nodes of an exploration tree](../number-of-expanded-nodes.md)
