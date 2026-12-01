@@ -22,3 +22,4 @@ Continuum neural fields, firing-rate and threshold-linear networks, and networks
 - [Winner-take-all in adaptive phase oscillator networks](winner-take-all-in-adaptive-phase-oscillator-networks/README.md)
 - [Z2-symmetric two-delay neocortex model](z2-symmetric-two-delay-neocortex-model/README.md)
 - [Neural field models](neural-field-models/README.md)
+- [Neural networks, fields and perception](neural-networks-fields-and-perception/README.md)
