@@ -28,7 +28,7 @@ example {N p : ℕ} [NeZero N] {k : ℤ} (hp : p.Prime) (hpN : p ∣ N)
 example {N : ℕ} [NeZero N] {k : ℤ} {f : CuspForm (Gamma0 N) k}
     (hold : f ∈ CuspForm.oldSubmoduleGamma0 N k) (hnew : f ∈ CuspForm.newSubmoduleGamma0 N k) :
     f = 0 :=
-  CuspForm.eq_zero_of_mem_oldSubmoduleGamma0 hold hnew
+  CuspForm.eq_zero_of_mem_oldSubmoduleGamma0_of_mem_newSubmoduleGamma0 hold hnew
 
 -- `T_ℓ` preserves the old subspace.
 example {N ℓ : ℕ} [NeZero N] {k : ℤ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N)

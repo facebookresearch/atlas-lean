@@ -29,7 +29,7 @@ is `n/2`, linear in the horizon `n`, in the model of Lattimore and Szepesvári, 
 
 As in `Cslib.MachineLearning.Bandit.Adversarial`, arms and rounds are counted from `0`, so the
 source's `x_{t,1}` and `x_{t,2}` are `x (t - 1) 0` and `x (t - 1) 1`. The source's model takes the
-rewards in `[0, 1]`, and the wiki page also takes the horizon `n ≥ 1`; the formula holds for every
+rewards in `[0, 1]`; the formula needs neither rewards in `[0, 1]` nor `n ≥ 1`: it holds for every
 horizon, `n = 0` included, where both sides are `0`, and for every real reward table.
 
 ## Proof outline
@@ -113,7 +113,7 @@ horizon `n` and every real reward table `x = (x_{t,i})`,
 `R_n(π, x) = ½ |∑_{t ≤ n} (x_{t,1} - x_{t,2})|`.
 For example, the table with `x_{t,1} = 1` and `x_{t,2} = 0` for every `t` gives `R_n(π, x) = n/2`,
 so the uniform policy has regret linear in `n` on this table; for `n = 2` the regret is `1`. The
-page takes `n ≥ 1` and rewards `x ∈ [0, 1]^{n × 2}`; the formula holds for every horizon, `n = 0`
+formula needs neither `n ≥ 1` nor rewards in `[0, 1]`: it holds for every horizon, `n = 0`
 included, and every real table. Rounds and arms are counted from `0`: the source's `x_{t,1}` and
 `x_{t,2}` are `x (t - 1) 0` and `x (t - 1) 1`, and the example table is `fun _ ↦ ![1, 0]`. -/
 theorem regret_uniform_two_arms (π : Policy 2) (hπ : ∀ t h i, π t h i = 2⁻¹) :

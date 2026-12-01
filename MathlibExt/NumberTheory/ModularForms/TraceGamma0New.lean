@@ -20,7 +20,8 @@ public import MathlibExt.NumberTheory.ModularForms.PeterssonSlashMove
 
 For `M ∣ N` with `M ≠ N` and a cusp form `f` of weight `2` in the new subspace of `S₂(Γ₀(N))`
 (`CuspForm.newSubmoduleGamma0`), the trace `Tr^N_M f = ∑ f ∣ γ` over `Γ₀(N) \ Γ₀(M)`
-(Mathlib's `CuspForm.trace`) is `0` (`CuspForm.trace_eq_zero_of_mem_newSubmoduleGamma0`).
+(Mathlib's `CuspForm.trace`) is `0`
+(`CuspForm.trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0`).
 
 Write `G = Tr^N_M f` and `H = ±Γ(N)`, a normal subgroup of `SL(2, ℤ)` contained in `Γ₀(N)`. On the
 fundamental set of `H`, `⟨G, G⟩ = ∑ ⟨f ∣ γ, G ∣ γ⟩`, and each term integrates to
@@ -33,9 +34,10 @@ level `M` and `⟨f, G⟩` at level `N`. The second is `0` because `G`, seen at 
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), Remark 11.1.7, p. 96:
   the new subspace as an intersection of kernels of trace maps (statement, attributed there to
   Li).
-* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level* (2022), Proposition 6.3,
-  pp. 11–12: the `ℓ`-new forms of level `Nℓ`, `ℓ ∤ N`, are the forms in the kernels of `Tr_ℓ` and
-  `Tr_ℓ W_ℓ`.
+* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), Proposition 6.3, pp. 11–12: the
+  `ℓ`-new forms of level `Nℓ`, `ℓ ∤ N`, are the forms in the kernels of `Tr_ℓ` and `Tr_ℓ W_ℓ`
+  (statement, attributed there to Serre).
 -/
 
 @[expose] public section
@@ -51,7 +53,7 @@ variable {M N : ℕ}
 
 -- For `M ∣ N`, `M ≠ N` and `f` in the new subspace of `S₂(Γ₀(N))`, the trace of `f` to
 -- `S₂(Γ₀(M))` is `0`.
-theorem trace_eq_zero_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero M] (hMN : M ∣ N)
+theorem trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero M] (hMN : M ∣ N)
     (hM : M ≠ N) {f : CuspForm (Gamma0 N) 2} (hf : f ∈ newSubmoduleGamma0 N 2) :
     CuspForm.trace (Subgroup.map (SpecialLinearGroup.mapGL ℝ) (Gamma0 M)) f = 0 := by
   obtain ⟨G, hG⟩ : ∃ G, G = CuspForm.trace (Subgroup.map (SpecialLinearGroup.mapGL ℝ)
@@ -66,7 +68,8 @@ theorem trace_eq_zero_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero M] (hMN : M �
   have hG' : (⇑(rescaleLin h1 2 G) : ℍ → ℂ) = ⇑G := by
     rw [rescaleLin_eq_levelInclusionLin h1 hMN, coe_levelInclusionLin_apply]
   have h0 : petersson f (rescaleLin h1 2 G) = 0 :=
-    petersson_eq_zero_of_mem_newSubmoduleGamma0 hf (rescaleLin_mem_oldSubmoduleGamma0 h1 hM G)
+    petersson_eq_zero_of_mem_newSubmoduleGamma0_of_mem_oldSubmoduleGamma0 hf
+      (rescaleLin_mem_oldSubmoduleGamma0 h1 hM G)
   -- The group `H = ±Γ(N)`.
   set H := (Gamma N).adjoinNegOne
   have hHN : H ≤ Gamma0 N := by
@@ -81,8 +84,7 @@ theorem trace_eq_zero_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero M] (hMN : M �
   have hHn : H.Normal := inferInstance
   have hdet : ∀ γ : SL(2, ℤ),
       (0 : ℝ) < (GeneralLinearGroup.det (SpecialLinearGroup.mapGL ℝ γ) : ℝ) := fun γ => by
-    rw [GeneralLinearGroup.val_det_apply, SpecialLinearGroup.mapGL_coe_matrix,
-      (SpecialLinearGroup.map (algebraMap ℤ ℝ) γ).2]
+    rw [SpecialLinearGroup.det_mapGL, Units.val_one]
     exact one_pos
   have hinvN : ∀ (F : CuspForm (Gamma0 N) 2) {γ : SL(2, ℤ)}, γ ∈ Gamma0 N →
       ⇑F ∣[(2 : ℤ)] SpecialLinearGroup.mapGL ℝ γ = ⇑F := fun F _ hγ =>
