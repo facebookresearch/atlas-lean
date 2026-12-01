@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.JacobiKernelLift
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePower
 public import MathlibExt.NumberTheory.WeightedZeroSumCoprimeLift
 public import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
+public import MathlibExt.NumberTheory.UnitSquareThreeSumset
 
 /-!
 # Zero-sum constants related to the Jacobi symbol: wishlist
@@ -161,18 +162,6 @@ public theorem_wanted jacobi_kernel_index_two (n : ℕ) (hn : Odd n) :
         H.index = 2) ∧
     (IsSquare n → ∀ u : (ZMod n)ˣ, jacobiSym (((u : ZMod n).val : ℕ) : ℤ) n = 1)
 
-/-- **Three-term sums of square-weighted units cover $\mathbb{Z}_{p^r}$.** Let $p \ge 7$ be a
-prime, $r$ a natural number and $n = p^r$; write $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$ and
-$A = U(n)^2$ for the set of squares of units of $\mathbb{Z}_n$. For all units $x_1, x_2, x_3$ of
-$\mathbb{Z}_n$, $A x_1 + A x_2 + A x_3 = \mathbb{Z}_n$: every $z \in \mathbb{Z}_n$ equals
-$a_1 x_1 + a_2 x_2 + a_3 x_3$ for some $a_1, a_2, a_3 \in A$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Lemma 17
-(`jis-2024-24.1.7-lem-17`). -/
-public theorem_wanted unit_square_three_sumset_eq_univ (p r : ℕ) (hp : p.Prime) (h7 : 7 ≤ p)
-    (x : Fin 3 → ZMod (p ^ r)) (hx : ∀ i, IsUnit (x i)) (z : ZMod (p ^ r)) :
-    ∃ a : Fin 3 → ZMod (p ^ r), (∀ i, a i ∈ unitSqSet (p ^ r)) ∧ ∑ i, a i * x i = z
 
 /-- **Three-term sums with prescribed square classes cover $\mathbb{Z}_{p^r}$.** Let $p \ge 7$ be
 a prime, $r \ge 1$ and $n = p^r$; write $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, $U(n)$ for its
