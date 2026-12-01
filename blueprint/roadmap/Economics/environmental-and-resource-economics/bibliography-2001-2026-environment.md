@@ -38,6 +38,7 @@ Background used by several entries lives elsewhere: [Pigouvian taxes](../partial
 - Hans-Werner Sinn, "Public policies against global warming: a supply side approach", *International Tax and Public Finance* (vol. 15, no. 4, pp. 360-394), 2008. <https://doi.org/10.1007/s10797-008-9082-z>
     - Contribution: Shows in an intertemporal Hotelling supply framework that demand-side climate policies by a subset of countries are offset by price adjustments, and that an anticipated, gradually tightening policy (rising carbon tax path) makes resource owners extract faster, accelerating emissions: the green paradox.
     - Text consulted: published text read.
+    - In this wiki: [model](exhaustible-resources-and-climate-policy/resource-owners-problem-under-cash-flow-and-sales-taxes.md), [arbitrage conditions under taxes](exhaustible-resources-and-climate-policy/hotelling-arbitrage-conditions-under-resource-taxes.md).
 - Brian R Copeland and M. Scott Taylor, "Trade, Tragedy, and the Commons", *American Economic Review* (vol. 99, no. 3, pp. 725-749), 2009. <https://doi.org/10.1257/aer.99.3.725>
     - Contribution: Develops a theory in which the degree of resource management is endogenous: world prices determine whether a country stays in open access or sustains planner-like management, yielding a classification into Hardin, Ostrom and Clark economies by mortality, resource growth and technology.
     - Text consulted: only a working-paper version read.
@@ -247,7 +248,7 @@ Background used by several entries lives elsewhere: [Pigouvian taxes](../partial
 - Michael Barnett, William Brock and Lars Peter Hansen, "Pricing Uncertainty Induced by Climate Change", *The Review of Financial Studies* (vol. 33, no. 3, pp. 1024-1066), 2020. <https://doi.org/10.1093/rfs/hhz144>
     - Contribution: Provides a decision-theoretic framework for climate policy that combines climate and damage-model uncertainty with robust-control/ambiguity tools from asset pricing, characterizing how uncertainty about both climate dynamics and damages is priced in the social valuation of emissions.
     - Text consulted: authors' final version read.
-    - In this wiki: [model](climate-economy-models/stochastic-climate-economy-with-reserves-and-damages.md).
+    - In this wiki: [model](climate-economy-models/stochastic-climate-economy-with-reserves-and-damages.md), [shadow prices and social cost of carbon](climate-economy-models/shadow-prices-and-social-cost-of-carbon-from-hjb-first-order-conditions.md).
 - Derek Lemoine, "The Climate Risk Premium: How Uncertainty Affects the Social Cost of Carbon", *Journal of the Association of Environmental and Resource Economists* (vol. 8, no. 1, pp. 27-57), 2021. <https://doi.org/10.1086/710667>
     - Contribution: Proves that uncertainty about warming, about consumption damages from warming, and stochastic consumption-growth shocks each raise the social cost of carbon under conventional preferences, decomposing the resulting climate risk premium.
     - Text consulted: only a working-paper version read.

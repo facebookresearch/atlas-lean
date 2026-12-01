@@ -4,6 +4,7 @@ Mathematical models of natural resources and the environment: optimal extraction
 
 - [Intergenerational equity and infinite utility streams](intergenerational-equity/README.md)
 - [Irreversibility and optimal timing](irreversibility-and-optimal-timing/README.md)
+- [Exhaustible resources and climate policy](exhaustible-resources-and-climate-policy/README.md)
 - [Sustainability measurement](sustainability-measurement/README.md)
 - [Climate–economy models](climate-economy-models/README.md)
 - [Averting multiple catastrophes](averting-multiple-catastrophes/README.md)
