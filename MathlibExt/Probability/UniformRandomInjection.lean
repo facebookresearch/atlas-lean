@@ -33,11 +33,6 @@ namespace PMF
 
 variable {T α : Type*} [Fintype T] [Fintype α] [Nonempty (T ↪ α)]
 
-/-- The probability that a uniform injection from `T` to `α` maps every point of `T` into `s`. -/
-noncomputable def uniformInjectionAllIn (s : Finset α) : ℝ≥0∞ := by
-  classical
-  exact (uniformFintype (T ↪ α)).toOuterMeasure {e | ∀ i, e i ∈ s}
-
 private def embeddingInFinsetEquiv (s : Finset α) :
     ↥({e : T ↪ α | ∀ i, e i ∈ s} : Set (T ↪ α)) ≃ (T ↪ ↥s) where
   toFun e := ⟨fun i => ⟨e.1 i, e.2 i⟩, fun _ _ h => e.1.injective (congrArg Subtype.val h)⟩
@@ -48,7 +43,7 @@ private def embeddingInFinsetEquiv (s : Finset α) :
 /-- The all-in event counts injections into the target finset and divides by the number
 of injections into the ambient type. In particular the numerator vanishes when `s` is too small. -/
 theorem uniformInjectionAllIn_eq_descFactorial (s : Finset α) :
-    uniformInjectionAllIn (T := T) s =
+    (uniformFintype (T ↪ α)).toOuterMeasure {e | ∀ i, e i ∈ s} =
       (s.card.descFactorial (Fintype.card T) : ℝ≥0∞) /
         ((Fintype.card α).descFactorial (Fintype.card T) : ℝ≥0∞) := by
   classical
@@ -56,7 +51,7 @@ theorem uniformInjectionAllIn_eq_descFactorial (s : Finset α) :
       s.card.descFactorial (Fintype.card T) := by
     simpa only [Fintype.card_embedding_eq, Fintype.card_coe] using
       Fintype.card_congr (embeddingInFinsetEquiv (T := T) s)
-  rw [uniformInjectionAllIn, toOuterMeasure_uniformFintype_apply, hs, Fintype.card_embedding_eq]
+  rw [toOuterMeasure_uniformFintype_apply, hs, Fintype.card_embedding_eq]
 
 private theorem descFactorial_mul_pow_le {q n : ℕ} (hqn : q ≤ n) (k : ℕ) :
     q.descFactorial k * n ^ k ≤ n.descFactorial k * q ^ k := by
@@ -73,13 +68,19 @@ private theorem descFactorial_mul_pow_le {q n : ℕ} (hqn : q ≤ n) (k : ℕ) :
       _ ≤ (n.descFactorial k * q ^ k) * ((n - k) * q) := Nat.mul_le_mul ih hstep
       _ = (n - k) * n.descFactorial k * (q ^ k * q) := by ac_rfl
 
-/-- **Without-replacement bound for uniform injections.** For finite types `T` and `α`,
-with `α` nonempty and an injection `T ↪ α` available, the probability that the image of a
-uniform injection is contained in `s` is at most `(|s| / |α|)^|T|`. -/
-theorem uniformInjectionAllIn_le_pow [Nonempty α] (s : Finset α) :
-    uniformInjectionAllIn (T := T) s ≤
+/-- **Without-replacement bound for uniform injections.** For finite types `T` and `α`
+with an injection `T ↪ α` available, the probability that the image of a uniform injection is
+contained in `s` is at most `(|s| / |α|)^|T|`. If `T` is empty, both sides are `1`. -/
+theorem uniformInjectionAllIn_le_pow (s : Finset α) :
+    (uniformFintype (T ↪ α)).toOuterMeasure {e | ∀ i, e i ∈ s} ≤
       ((s.card : ℝ≥0∞) / (Fintype.card α : ℝ≥0∞)) ^ Fintype.card T := by
   classical
+  by_cases hT : Fintype.card T = 0
+  · rw [uniformInjectionAllIn_eq_descFactorial, hT]
+    simp
+  have hα₀ : Fintype.card α ≠ 0 := fun h =>
+    hT (Nat.eq_zero_of_le_zero (h ▸ Fintype.card_le_of_embedding
+      (Classical.choice ‹Nonempty (T ↪ α)›)))
   have divPow (x y : ℝ≥0∞) (k : ℕ) : (x / y) ^ k = x ^ k / y ^ k := by
     simp only [div_eq_mul_inv, mul_pow, ENNReal.inv_pow]
   rw [uniformInjectionAllIn_eq_descFactorial, divPow]
@@ -88,8 +89,7 @@ theorem uniformInjectionAllIn_le_pow [Nonempty α] (s : Finset α) :
     exact Fintype.card_ne_zero
   have htotal' : ((Fintype.card α).descFactorial (Fintype.card T) : ℝ≥0∞) ≠ 0 := by
     exact_mod_cast htotal
-  have hα : (Fintype.card α : ℝ≥0∞) ≠ 0 := by
-    exact_mod_cast Fintype.card_ne_zero (α := α)
+  have hα : (Fintype.card α : ℝ≥0∞) ≠ 0 := by exact_mod_cast hα₀
   have hpow : (Fintype.card α : ℝ≥0∞) ^ Fintype.card T ≠ 0 := pow_ne_zero _ hα
   have hpowTop : (Fintype.card α : ℝ≥0∞) ^ Fintype.card T ≠ ⊤ :=
     ENNReal.pow_ne_top (ENNReal.natCast_ne_top _)
