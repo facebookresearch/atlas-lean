@@ -21,15 +21,15 @@ explicit constant $C(g)$ above.
 
 This node is still to be broken down. A good expansion states and links:
 
-- Masser's matrix lemma, for which Pazuki, p. 21, cites D. W. Masser, *Small values of heights on
+- Masser's matrix lemma, for which Pazuki's Remark 1.2 cites D. W. Masser, *Small values of heights on
   families of abelian varieties*, in *Diophantine approximation and transcendence theory* (Bonn,
   1985), Lecture Notes in Math. 1290, Springer, 1987, 109–148, p. 115, and D. Masser and G. Wüstholz,
   *Periods and minimal abelian subvarieties*, Ann. of Math. 137 (1993), 407–458, p. 436;
-- the explicit form, for which Pazuki, p. 21, cites S. David and P. Philippon, *Minorations des
+- the explicit form, for which Pazuki's Remark 1.2 cites S. David and P. Philippon, *Minorations des
   hauteurs normalisées des sous-variétés de variétés abéliennes II*, Comment. Math. Helv. 77 (2002),
   639–700, p. 697, and the calculation that gives $C(g)$.
 
-Pazuki, p. 21, also points to a similar statement with the Faltings height in place of the theta
+Pazuki's Remark 1.2 also points to a similar statement with the Faltings height in place of the theta
 height, P. Graftieaux, *Formal groups and the isogeny theorem*, Duke Math. J. 106 (2001), 81–121,
 Lemma 2.12, p. 99. [Autissier's matrix lemma](../../gaudron-r-mond-isogeny-estimate/autissier-matrix-lemma.md)
 is another form of the matrix lemma for the Faltings height: it bounds $\sum_\sigma

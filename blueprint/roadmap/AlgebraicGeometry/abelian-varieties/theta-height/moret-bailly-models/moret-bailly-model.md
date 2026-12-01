@@ -64,13 +64,13 @@ MB-model gives an MB-model again.
 This node is still to be broken down. A good expansion states and links:
 
 - cubist structures on $\mathbb{G}_m$-torsors and their symmetry and cocycle conditions, for which
-  Pazuki, p. 31, cites Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985),
-  I.2.4.5, (i) and (iii), with the two consequences and the characterization stated above; on p. 33
+  Pazuki, §3.1, cites Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985),
+  I.2.4.5, (i) and (iii), with the two consequences and the characterization stated above; in §3.2
   Pazuki also refers to Breen, *Fonctions thêta et théorème du cube*, Lecture Notes in Math. 980, for
   the properties of MB-models;
 - the coherence of $\pi_* \mathcal{M}$ for a line bundle $\mathcal{M}$ on $\mathcal{A}$, and the
   ampleness of $\mathcal{L}$ when $\overline{\mathcal{L}}$ is cubist and $\mathcal{L}_K$ is ample,
-  for which Pazuki, p. 32, cites Moret-Bailly, *Pinceaux*, Lemma VI, I.4.2, and Raynaud, *Hauteurs et
+  for which Pazuki, §3.1, cites Moret-Bailly, *Pinceaux*, Lemma VI, I.4.2, and Raynaud, *Hauteurs et
   isogénies*, Astérisque 127 (1985), Theorem VIII.2, with Moret-Bailly, *Pinceaux*, Proposition
   VI.2.1;
 - Remark 3.5, that $\overline{\mathcal{L}}^{\otimes r^2}$ again gives an MB-model.
@@ -94,5 +94,5 @@ This node is still to be broken down. A good expansion states and links:
   line bundles, the hermitian vector bundle $\pi_* \overline{\mathcal{L}}$); Definition 3.1, p. 32;
   Definition 3.2, p. 32; Theorem 3.4 (iii)–(iv), pp. 33–34; Remark 3.5, p. 34; §2.2, p. 26 (the
   Arakelov degree of a hermitian vector bundle); the numbering agrees with arXiv:0907.1458v2.
-  Pazuki, p. 31, follows J.-B. Bost, *Intrinsic heights of stable varieties and abelian varieties*,
-  Duke Math. J. 82 (1996), 21–70, §4.2.
+  In the introduction to his §3, Pazuki follows J.-B. Bost, *Intrinsic heights of stable varieties and
+  abelian varieties*, Duke Math. J. 82 (1996), 21–70, §4.2.
