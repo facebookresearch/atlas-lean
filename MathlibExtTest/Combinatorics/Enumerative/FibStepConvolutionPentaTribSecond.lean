@@ -13,16 +13,17 @@ import Mathlib.Tactic.Linarith
 
 namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
 
-open PowerSeries FibStepGF
+open PowerSeries
 
 -- Compute from the public denominator equation, without unfolding the sequences.
 private lemma denominator_coeff (m k : ℕ) :
     (fibStep m k : ℚ) - ∑ j ∈ Finset.Icc 1 m, (fibStep m (k - j) : ℚ) =
       if k = 1 then 1 else 0 := by
-  have h := congrArg (coeff k (R := ℚ)) (fibStepGF_denom m)
+  have h := congrArg (coeff k (R := ℚ)) (one_sub_sum_X_pow_mul_fibStepGF m)
   have hc : coeff k (fibStepGF m) = (fibStep m k : ℚ) := by
-    simpa using coeff_shift m 0 k
-  simpa only [sub_mul, one_mul, Finset.sum_mul, map_sub, map_sum, hc, coeff_shift, coeff_X] using h
+    simpa using coeff_X_pow_mul_fibStepGF m 0 k
+  simpa only [sub_mul, one_mul, Finset.sum_mul, map_sub, map_sum, hc,
+    coeff_X_pow_mul_fibStepGF, coeff_X] using h
 
 -- Index two is the first nonzero convolution: only the term at j = 1 contributes.
 example : 2 * ∑ j ∈ Finset.range 3, fibStep 5 j * fibStep 3 (2 - j) = 2 := by
