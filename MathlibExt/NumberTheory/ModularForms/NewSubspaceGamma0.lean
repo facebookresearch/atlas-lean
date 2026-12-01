@@ -25,8 +25,9 @@ For `N ≥ 1` and a weight `k`, this file defines
 * `CuspForm.IsGamma0Newform f`: `f ∈ S₂(Γ₀(N))` is a normalized newform, a form of the new subspace
   with `a₁ = 1` that is an eigenvector of the Hecke operators `T_ℓ` for the primes `ℓ ∤ N`.
 
-The new subspace meets the old one only in `0` (`CuspForm.eq_zero_of_mem_oldSubmoduleGamma0`), by
-the positivity of the Petersson pairing (`CuspForm.petersson_self_pos`).
+The new subspace meets the old one only in `0`
+(`CuspForm.eq_zero_of_mem_oldSubmoduleGamma0_of_mem_newSubmoduleGamma0`), by the positivity of the
+Petersson pairing (`CuspForm.petersson_self_pos`).
 
 ## Relation to the forms of type `(k, ε)` on `Γ₁(N)`
 
@@ -102,20 +103,18 @@ theorem iSup_range_rescaleLin_prime_le_oldSubmoduleGamma0 :
   exact rescaleLin_mem_oldSubmoduleGamma0 _
     (Nat.div_lt_self (Nat.pos_of_ne_zero (NeZero.ne N)) hp.one_lt).ne g
 
--- A form that is both old and new is zero: the `Γ₀`, trivial-character analogue of the same
--- statement for `CuspForm.MemNewSubspace` and `CuspForm.peterssonGamma1` on `Γ₁(N)`
--- (`PrimitiveFormsTypeKEpsilon`).
-theorem eq_zero_of_mem_oldSubmoduleGamma0 {f : CuspForm (Gamma0 N) k}
+-- A form that is both old and new is zero, by the positivity of the Petersson pairing.
+theorem eq_zero_of_mem_oldSubmoduleGamma0_of_mem_newSubmoduleGamma0 {f : CuspForm (Gamma0 N) k}
     (hold : f ∈ oldSubmoduleGamma0 N k) (hnew : f ∈ newSubmoduleGamma0 N k) : f = 0 := by
   by_contra hf
   have hpos := (petersson_self_pos hf).2
   rw [hnew f hold, Complex.zero_re] at hpos
   exact lt_irrefl 0 hpos
 
--- A new form is orthogonal to every old form on the right as well: the `Γ₀`, trivial-character
--- analogue of the same statement for `CuspForm.MemNewSubspace` and `CuspForm.peterssonGamma1` on
--- `Γ₁(N)` (`PrimitiveFormsTypeKEpsilon`).
-theorem petersson_eq_zero_of_mem_newSubmoduleGamma0 {f h : CuspForm (Gamma0 N) k}
+-- A new form is orthogonal to every old form on the right as well, by conjugate symmetry of the
+-- Petersson pairing.
+theorem petersson_eq_zero_of_mem_newSubmoduleGamma0_of_mem_oldSubmoduleGamma0
+    {f h : CuspForm (Gamma0 N) k}
     (hf : f ∈ newSubmoduleGamma0 N k) (hh : h ∈ oldSubmoduleGamma0 N k) : petersson f h = 0 := by
   rw [petersson_conj_symm, hf h hh, map_zero]
 
