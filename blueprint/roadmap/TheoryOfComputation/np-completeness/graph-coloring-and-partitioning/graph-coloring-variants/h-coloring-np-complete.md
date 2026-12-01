@@ -1,4 +1,4 @@
-# H-COLORING is NP-complete
+# H-COLORING is NP-complete for every fixed simple non-bipartite H
 
 For every pattern $H = (m, hs)$ that is a simple edge list on $m$ vertices and not bipartite, the decision problem H-COLORING belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
@@ -9,6 +9,7 @@ The proof has two independent parts: [H-COLORING belongs to NP for every fixed n
 ## Depends on
 
 - [H-COLORING as a decision problem](h-coloring-dec.md)
+- [Valid H-COLORING patterns](valid-pattern.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on

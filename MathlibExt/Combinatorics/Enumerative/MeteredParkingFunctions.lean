@@ -12,12 +12,31 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunction
 
 /-!
 # Metered parking functions
 
 Cars park in order. When a car arrives, only the previous `t` cars can still occupy spots.
 Spots and preferences are numbered from zero.
+
+For a tail of length `m - 1`, with `1 ≤ m ≤ n` and `1 ≤ k ≤ n`, the admissible first
+preferences on `n` spots are exactly the zero-based preferences below `k` if and only if
+that tail is a parking-function shuffle with parameter `k`.
+
+In a successful `t`-metered parking run on `n` spots, each window of `t + 1` consecutive cars
+has at most `n - i` cars preferring spots above the one-based threshold `1 ≤ i ≤ n`. The
+window bound also covers `t = 0`, when each window contains one car.
+
+## References
+
+* Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking Functions*,
+  INTEGERS 25 (2025), Article A73, pp. 1–37, Section 2, Proposition 1 (p. 7), and Section 4,
+  Definitions 5–6 and Theorem 3.
+* Persi Diaconis and Angela Hicks, *Probabilizing parking functions*, Advances in Applied
+  Mathematics 89 (2017), pp. 125–155, p. 129 and Theorem 1 (the square parking shuffle).
+* Richard Kenyon and Mei Yin, *Parking Functions: From Combinatorics to Probability*, Methodology
+  and Computing in Applied Probability 25 (2023), Article 32, pp. 1–30 (partial parking shuffles).
 -/
 
 namespace MetaMathlibExt
@@ -195,6 +214,114 @@ public instance instDecidableIsMeteredParkingFunction {m n : ℕ} (t : ℕ) (f :
   unfold IsMeteredParkingFunction
   infer_instance
 
+-- A car parks at or above its preference, and its spot differs from those of the
+-- preceding `t` cars, whose outcomes are still in the occupied suffix.
+private theorem meteredOutcome_spot_spec {t n b s : ℕ} {prefs : List ℕ} (hb : b < prefs.length)
+    (hs : (meteredOutcome t n prefs)[b]? = some (some s)) :
+    prefs[b] ≤ s ∧ s < n ∧
+      ∀ a, a < b → b ≤ a + t → (meteredOutcome t n prefs)[a]? ≠ some (some s) := by
+  let out := meteredOutcome t n (prefs.take b)
+  let next (hist : List (Option ℕ)) (a : ℕ) :=
+    (List.range' a (n - a)).find? (fun x => decide (x ∉ (hist.drop (hist.length - t)).filterMap id))
+  have hfind : next out prefs[b] = some s :=
+    Option.some.inj ((getElem?_meteredOutcome (t := t) (n := n) prefs hb).symm.trans hs)
+  obtain ⟨hlo, hhi⟩ := List.mem_range'_1.mp (List.mem_of_find?_eq_some hfind)
+  have hfresh : s ∉ (out.drop (out.length - t)).filterMap id := by
+    have hpass := List.find?_some hfind
+    exact of_decide_eq_true hpass
+  refine ⟨hlo, by omega, ?_⟩
+  intro a hab htab ha
+  obtain ⟨tail, hout, hlen⟩ := foldl_append_singleton_suffix next (prefs.take b) []
+  change out = [] ++ tail at hout
+  have houtlen : out.length = b := by
+    simpa only [hout, List.nil_append, List.length_take, Nat.min_eq_left hb.le] using hlen
+  obtain ⟨rest, hrest, _⟩ := foldl_append_singleton_suffix next (prefs.drop b) out
+  have hfull : meteredOutcome t n prefs = out ++ rest := by
+    conv_lhs => rw [← List.take_append_drop b prefs]
+    simpa only [meteredOutcome, out, List.foldl_append, next] using hrest
+  rw [hfull, List.getElem?_append_left (by omega : a < out.length)] at ha
+  have hrecent : (out.drop (out.length - t))[a - (out.length - t)]? = some (some s) := by
+    simpa only [List.getElem?_drop, Nat.add_sub_of_le (by omega : out.length - t ≤ a)] using ha
+  exact hfresh (List.mem_filterMap.mpr ⟨some s, List.mem_of_getElem? hrecent, rfl⟩)
+
+/-- **Window condition for metered parking functions.** Number the cars $1, \dots, m$ and the
+spots $1, \dots, n$, and let $a_k$ be the preferred spot of car $k$. If $(a_1, \dots, a_m)$ is a
+$t$-metered $(m, n)$-parking function, then for every $i$ with $1 \le i \le n$ and every $j$ with
+$1 \le j \le m - t$ (truncated subtraction, so there is no such $j$ when $m \le t$),
+$$t + 1 + i \le \#\{k : j \le k \le j + t,\ a_k \le i\} + n,$$
+that is, at least $t + 1 - n + i$ of the cars $j, \dots, j + t$ prefer one of the spots
+$1, \dots, i$.
+
+Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
+Functions*, INTEGERS 25 (2025), Article A73, Proposition 1 (`integers-2025-A73-prop-1`). -/
+public theorem metered_window_count_ge {m n t : ℕ} {f : Fin m → Fin n}
+    (hf : IsMeteredParkingFunction t f) (i j : ℕ) (hi : i ∈ Finset.Icc 1 n)
+    (hj : j ∈ Finset.Icc 1 (m - t)) :
+    t + 1 + i ≤
+      (Finset.univ.filter fun k : Fin m =>
+          j ≤ (k : ℕ) + 1 ∧ (k : ℕ) + 1 ≤ j + t ∧ (f k : ℕ) + 1 ≤ i).card + n := by
+  obtain ⟨_, hin⟩ := Finset.mem_Icc.mp hi
+  obtain ⟨hjpos, hjend⟩ := Finset.mem_Icc.mp hj
+  let window := Finset.univ.filter fun k : Fin m => j ≤ (k : ℕ) + 1 ∧ (k : ℕ) + 1 ≤ j + t
+  have hcard : window.card = t + 1 := by
+    calc
+      window.card = (Finset.Icc j (j + t)).card := by
+        refine Finset.card_bij (fun k _ => (k : ℕ) + 1) ?_ ?_ ?_
+        · intro k hk
+          exact Finset.mem_Icc.mpr (Finset.mem_filter.mp hk).2
+        · intro a _ b _ h
+          exact Fin.ext (Nat.add_right_cancel h)
+        · intro k hk
+          obtain ⟨hjk, hkt⟩ := Finset.mem_Icc.mp hk
+          refine ⟨⟨k - 1, by omega⟩, ?_, by dsimp; omega⟩
+          simp only [window, Finset.mem_filter, Finset.mem_univ, true_and]
+          omega
+      _ = t + 1 := by rw [Nat.card_Icc]; omega
+  let low (k : Fin m) := (f k : ℕ) + 1 ≤ i
+  suffices h : t + 1 + i ≤ (window.filter low).card + n by
+    simpa only [window, low, Finset.filter_filter, and_assoc] using h
+  by_cases ht : t = 0
+  · -- In a singleton window the bound is nontrivial only at the last threshold.
+    by_cases hi' : i = n
+    · have hall : window.filter low = window := Finset.filter_eq_self.mpr fun k _ => by
+        simpa only [low, hi'] using Nat.succ_le_of_lt (f k).isLt
+      rw [hall, hcard, hi']
+    · omega
+  let prefs := List.ofFn fun k => (f k : ℕ)
+  have hindex (k : Fin m) : (k : ℕ) < prefs.length := by simp [prefs]
+  have hsuccess (k : Fin m) : ∃ s, (meteredOutcome t n prefs)[(k : ℕ)]? = some (some s) := by
+    have hsome : ((meteredOutcome t n prefs)[(k : ℕ)]?).isSome := by
+      rw [getElem?_meteredOutcome prefs (hindex k)]
+      rfl
+    obtain ⟨o, ho⟩ := Option.isSome_iff_exists.mp hsome
+    obtain ⟨s, hs⟩ := Option.ne_none_iff_exists'.mp (hf o (List.mem_of_getElem? ho))
+    exact ⟨s, ho.trans (congrArg some hs)⟩
+  choose spot hspot using hsuccess
+  have hspec (k : Fin m) := meteredOutcome_spot_spec (hindex k) (hspot k)
+  have hne {a b : Fin m} (ha : a ∈ window) (hb : b ∈ window) (hab : (a : ℕ) < b) :
+      spot a ≠ spot b := by
+    have hja := (Finset.mem_filter.mp ha).2.1
+    have hbt := (Finset.mem_filter.mp hb).2.2
+    intro heq
+    exact (hspec b).2.2 a hab (by omega) (heq ▸ hspot a)
+  -- The high-preference cars inject into the zero-based spots in `[i, n)`.
+  have hhigh : (window.filter fun k => ¬ low k).card ≤ (Finset.Ico i n).card := by
+    refine Finset.card_le_card_of_injOn spot ?_ ?_
+    · intro k hk
+      have hnot := (Finset.mem_filter.mp (Finset.mem_coe.mp hk)).2
+      have hle : (f k : ℕ) ≤ spot k := by simpa [prefs] using (hspec k).1
+      exact Finset.mem_coe.mpr (Finset.mem_Ico.mpr ⟨by dsimp [low] at hnot; omega, (hspec k).2.1⟩)
+    · intro a ha b hb heq
+      have ha' := (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).1
+      have hb' := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).1
+      rcases lt_trichotomy (a : ℕ) (b : ℕ) with hab | hab | hab
+      · exact (hne ha' hb' hab heq).elim
+      · exact Fin.ext hab
+      · exact (hne hb' ha' hab heq.symm).elim
+  rw [Nat.card_Ico] at hhigh
+  have hsplit := Finset.card_filter_add_card_filter_not (s := window) low
+  omega
+
 /-- **Number of metered parking functions.** For natural numbers $t$, $m$ and $n$,
 $\mathrm{mpf}_{m,n}(t)$ is the number of $t$-metered $(m, n)$-parking functions, that is, of maps
 $f$ from the $m$ cars $\{0, \dots, m-1\}$ to the $n$ spots $\{0, \dots, n-1\}$ under which every
@@ -366,6 +493,134 @@ public theorem isParkingShuffle_example :
     IsParkingShuffle 6 8 6 ![2, 6, 1, 0, 6, 1] := by
   unfold IsParkingShuffle
   decide
+
+/-- **Parking-function shuffles and the first entry.** Let $1 \le m \le n$ and $1 \le k \le n$,
+and let $w = (w_1, \dots, w_{m-1})$ be a word with entries in $\{0, \dots, n-1\}$. Then the set
+of spots $j \in \{0, \dots, n-1\}$ for which $(j, w_1, \dots, w_{m-1})$ is a partial parking
+function with $m$ cars and $n$ spots equals $\{0, \dots, k-1\}$ if and only if $w$ lies in the
+set $\mathrm{Sh}_m(k - 1, n - k)$ of $(m, n)$-parking-function shuffles with parameter $k$.
+
+Source: Spencer Daugherty, Pamela E. Harris, Ian Klein, and Matt McClinton, *Metered Parking
+Functions*, INTEGERS 25 (2025), Article A73, Theorem 3 (`integers-2025-A73-thm-3`), with
+Definition 6 (the sets `A^n`). -/
+public theorem firstEntrySet_eq_iff_isParkingShuffle {m' n k : ℕ} (hmn : m' + 1 ≤ n)
+    (hk : k ∈ Finset.Icc 1 n) (π : Fin m' → Fin n) :
+    (Finset.univ.filter fun j : Fin n => IsPartialParkingFunction (m' + 1) n (Fin.cons j π)) =
+        Finset.univ.filter (fun j : Fin n => (j : ℕ) < k) ↔
+      IsParkingShuffle m' n k π := by
+  obtain ⟨hkpos, hkn⟩ := Finset.mem_Icc.mp hk
+  let tailCount (t : ℕ) := (Finset.univ.filter fun i => t ≤ (π i : ℕ)).card
+  have tailCount_zero : tailCount 0 = m' := by simp [tailCount]
+  -- If no letter equals `k - 1`, the letters at least `t` split across that spot.
+  have split (hgap : ∀ i, (π i : ℕ) + 1 ≠ k) (t : ℕ) (ht : t ≤ k - 1) :
+      tailCount t =
+        (Finset.univ.filter fun i => t ≤ (π i : ℕ) ∧ (π i : ℕ) < k - 1).card +
+          tailCount k := by
+    have h := Finset.card_filter_add_card_filter_not
+      (s := Finset.univ.filter fun i => t ≤ (π i : ℕ)) (fun i => (π i : ℕ) < k - 1)
+    simp only [Finset.filter_filter] at h
+    have hhigh :
+        (Finset.univ.filter fun i => t ≤ (π i : ℕ) ∧ ¬(π i : ℕ) < k - 1) =
+          Finset.univ.filter (fun i => k ≤ (π i : ℕ)) := by
+      ext i
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      have := hgap i
+      omega
+    rw [hhigh] at h
+    exact h.symm
+  rw [Finset.ext_iff]
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, isPartialParkingFunction_cons_iff,
+    Fin.le_def]
+  change ((∀ j : Fin n,
+    (∀ t : Fin n, (if (t : ℕ) ≤ (j : ℕ) then 1 else 0) + tailCount t ≤ n - (t : ℕ)) ↔
+      (j : ℕ) < k) ↔ _)
+  constructor
+  · intro h
+    let last : Fin n := ⟨k - 1, by omega⟩
+    have hlast := (h last).mpr (by change k - 1 < k; omega)
+    -- When `k < n`, moving the first preference from `k - 1` to `k` changes
+    -- only the inequality at threshold `k`, so that bound must be tight.
+    have htight : tailCount k = n - k := by
+      by_cases hlt : k < n
+      · let next : Fin n := ⟨k, hlt⟩
+        have hbound := hlast next
+        change (if k ≤ k - 1 then 1 else 0) + tailCount k ≤ n - k at hbound
+        simp only [ite_eq_right (show ¬k ≤ k - 1 by omega), zero_add] at hbound
+        by_contra hne
+        have hnext : (next : ℕ) < k := (h next).mp (by
+          intro t
+          change (if (t : ℕ) ≤ k then 1 else 0) + tailCount t ≤ n - (t : ℕ)
+          by_cases ht : (t : ℕ) = k
+          · simp only [ht, le_refl, ite_true]
+            omega
+          · have hsame : ((t : ℕ) ≤ k) ↔ ((t : ℕ) ≤ k - 1) := by omega
+            simpa only [hsame] using hlast t)
+        exact (lt_irrefl k) hnext
+      · have hempty : (Finset.univ.filter fun i => k ≤ (π i : ℕ)) = ∅ := by
+          refine Finset.filter_eq_empty_iff.mpr fun i _ hi => ?_
+          have := (π i).isLt
+          omega
+        simp [tailCount, hempty, Nat.sub_eq_zero_of_le (le_of_not_gt hlt)]
+    -- The threshold at `k - 1` has room for the prepended letter but no equal tail letter.
+    have hprev : tailCount (k - 1) ≤ tailCount k := by
+      have hbound := hlast last
+      change (if k - 1 ≤ k - 1 then 1 else 0) + tailCount (k - 1) ≤ n - (k - 1) at hbound
+      simp only [le_refl, ite_true] at hbound
+      omega
+    have hsubset : (Finset.univ.filter fun i => k ≤ (π i : ℕ)) ⊆
+        Finset.univ.filter (fun i => k - 1 ≤ (π i : ℕ)) :=
+      Finset.monotone_filter_right _ fun _ _ hi => (Nat.sub_le k 1).trans hi
+    have heq := Finset.eq_of_subset_of_card_le hsubset hprev
+    have hgap (i : Fin m') (hi : (π i : ℕ) + 1 = k) : False := by
+      have hmem : i ∈ Finset.univ.filter (fun i => k - 1 ≤ (π i : ℕ)) := by
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        omega
+      rw [← heq] at hmem
+      have := (Finset.mem_filter.mp hmem).2
+      omega
+    refine ⟨hgap, ?_, ?_, ?_, ?_⟩
+    · have hsum := split hgap 0 (Nat.zero_le _)
+      simp only [tailCount_zero, Nat.zero_le, true_and] at hsum
+      have hlo (i : Fin m') : (π i : ℕ) + 1 < k ↔ (π i : ℕ) < k - 1 := by omega
+      simp only [hlo]
+      omega
+    · simpa only [Nat.lt_succ_iff] using htight
+    · intro t ht
+      have hbound := hlast ⟨t, by omega⟩
+      change (if t ≤ k - 1 then 1 else 0) + tailCount t ≤ n - t at hbound
+      rw [ite_eq_left ht.le, split hgap t ht.le] at hbound
+      omega
+    · intro t ht
+      obtain ⟨htk, htn⟩ := Finset.mem_Ico.mp ht
+      have hbound := hlast ⟨t, htn⟩
+      change (if t ≤ k - 1 then 1 else 0) + tailCount t ≤ n - t at hbound
+      simpa only [ite_eq_right (show ¬t ≤ k - 1 by omega), zero_add] using hbound
+  · rintro ⟨hgap, _, htight, hlow, hhigh⟩ j
+    have hcount : tailCount k = n - k := by simpa only [Nat.lt_succ_iff] using htight
+    constructor
+    · intro hj
+      by_contra! hkj
+      have hbound := hj ⟨k, hkj.trans_lt j.isLt⟩
+      change (if k ≤ (j : ℕ) then 1 else 0) + tailCount k ≤ n - k at hbound
+      rw [ite_eq_left hkj, hcount] at hbound
+      omega
+    · intro hj t
+      by_cases ht : k ≤ (t : ℕ)
+      · simp only [ite_eq_right (show ¬(t : ℕ) ≤ (j : ℕ) by omega), zero_add]
+        exact hhigh t (Finset.mem_Ico.mpr ⟨ht, t.isLt⟩)
+      · have hfirst : (if (t : ℕ) ≤ (j : ℕ) then 1 else 0) ≤ 1 := by split <;> simp
+        by_cases ht0 : (t : ℕ) = 0
+        · simpa only [ht0, tailCount_zero, Nat.zero_le, ite_true, Nat.sub_zero, Nat.add_comm]
+            using hmn
+        have hsplit := split hgap t (by omega)
+        by_cases htk : (t : ℕ) < k - 1
+        · have := hlow t htk
+          omega
+        · have hempty : (Finset.univ.filter
+              fun i => (t : ℕ) ≤ (π i : ℕ) ∧ (π i : ℕ) < k - 1).card = 0 := by
+            rw [Finset.card_eq_zero]
+            exact Finset.filter_eq_empty_iff.mpr fun _ _ hi => htk (hi.1.trans_lt hi.2)
+          omega
 
 end
 
