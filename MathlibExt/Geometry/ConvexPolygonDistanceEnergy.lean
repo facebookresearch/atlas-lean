@@ -20,10 +20,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Squared distance multiplicities of convex polygons (Erdős Problem 94)
 
-For a finite set of $n$ points in the Euclidean plane in convex position, the sum of the squares
-of the unordered-pair distance multiplicities is at most $3n^3/4$. The proof uses Cauchy–Schwarz
-and counts ordered equal-distance triples by their endpoints. Distinct endpoints have at most two
-possible centers on their perpendicular bisector, since no three of the points are collinear.
+For finite sets of points in the Euclidean plane in convex position, the sum of the squares of
+unordered-pair distance multiplicities is bounded by a constant times $n^3$, where $n$ is the
+number of points. The proof takes the constant to be $3/4$. It uses Cauchy–Schwarz and counts
+ordered equal-distance triples by their endpoints. Distinct endpoints have at most two possible
+centers on their perpendicular bisector, since no three of the points are collinear.
 
 ## References
 

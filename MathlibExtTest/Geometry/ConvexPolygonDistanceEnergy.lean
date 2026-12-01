@@ -59,7 +59,7 @@ private theorem sqrt_two_ne_one : Real.sqrt 2 ≠ 1 := by
 open Classical in
 example : ∑ u ∈ distanceSet square, (distanceMultiplicity square u : ℝ) ^ 2 = 20 := by
   have hset : distanceSet square = {1, Real.sqrt 2} := by
-    rw [square, Finset.distanceSet_map_eq_image_filter_lt]
+    rw [square, distanceSet_map_eq_image_filter_lt]
     ext u
     simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_product, Finset.mem_univ,
       true_and, Finset.mem_insert, Finset.mem_singleton]
@@ -78,7 +78,7 @@ example : ∑ u ∈ distanceSet square, (distanceMultiplicity square u : ℝ) ^ 
         rw [dist_vertex]
         norm_num [squaredDistance]
   have edgeCount : distanceMultiplicity square 1 = 4 := by
-    rw [square, Finset.distanceMultiplicity_map_eq_card_filter_lt]
+    rw [square, distanceMultiplicity_map_eq_card_filter_lt]
     let edges : Finset (Fin 4 × Fin 4) := {(0, 1), (0, 3), (1, 2), (2, 3)}
     have he : edges.card = 4 := by decide
     refine (congrArg Finset.card ?_).trans he
@@ -88,7 +88,7 @@ example : ∑ u ∈ distanceSet square, (distanceMultiplicity square u : ℝ) ^ 
     rw [dist_vertex]
     fin_cases i <;> fin_cases j <;> norm_num [squaredDistance, edges, sqrt_two_ne_one]
   have diagonalCount : distanceMultiplicity square (Real.sqrt 2) = 2 := by
-    rw [square, Finset.distanceMultiplicity_map_eq_card_filter_lt]
+    rw [square, distanceMultiplicity_map_eq_card_filter_lt]
     let diagonals : Finset (Fin 4 × Fin 4) := {(0, 2), (1, 3)}
     have hd : diagonals.card = 2 := by decide
     refine (congrArg Finset.card ?_).trans hd
