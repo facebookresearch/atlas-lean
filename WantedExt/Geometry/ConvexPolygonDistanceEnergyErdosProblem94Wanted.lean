@@ -37,5 +37,4 @@ n³` is one constant `C` for all `n`. Compared with the formal-conjectures state
 -/
 
 
-
 end MathlibExt.Geometry.ConvexPolygonDistanceEnergyErdosProblem94Wanted
