@@ -62,7 +62,7 @@ This reading list accompanies the [physiology roadmap](../../../blueprint/roadma
 - [A mathematical model of rat ascending Henle limb. I. Cotransporter function](<https://doi.org/10.1152/ajprenal.00230.2009>). *American Journal of Physiology-Renal Physiology*.
 - [A model for cyst lumen expansion and size regulation via fluid secretion](<https://doi.org/10.1016/j.jtbi.2010.03.021>). *Journal of Theoretical Biology*.
 - [Feedback-mediated dynamics in a model of a compliant thick ascending limb](<https://doi.org/10.1016/j.mbs.2010.10.002>). *Mathematical Biosciences*.
-- [Two-compartment model of inner medullary vasculature supports dual modes of vasopressin-regulated inner medullary blood flow](<https://doi.org/10.1152/ajprenal.00072.2010>). *American Journal of Physiology-Renal Physiology*.
+- [Nitric oxide and superoxide transport in a cross section of the rat outer medulla. I. Effects of low medullary oxygen tension](<https://doi.org/10.1152/ajprenal.00680.2009>). *American Journal of Physiology-Renal Physiology*.
 ### 2011
 
 - [A mathematical model of diffusional shunting of oxygen from arteries to veins in the kidney](<https://doi.org/10.1152/ajprenal.00544.2010>). *American Journal of Physiology-Renal Physiology*.
