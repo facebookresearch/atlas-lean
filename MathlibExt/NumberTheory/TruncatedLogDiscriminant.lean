@@ -21,7 +21,9 @@ import Mathlib.Tactic.Primality
 We prove that the discriminants of the truncated logarithmic polynomials of degrees
 `3 * q`, `5 * q`, and `7 * q` are nonsquares for every prime `q`. For $q$ prime, $m<q$
 and $mq$ odd, nonvanishing of the reduced resultant also rules out a square discriminant
-in degree $mq$.
+in degree $mq$. Equation (6), `discr_truncatedLog_mul_lcm`, gives the discriminant in terms of
+the resultant product for $n>0$. For even $n$ and a prime $p$ with $p<n<2p$,
+`not_isSquare_discr_truncatedLog_of_even` rules out a rational square discriminant.
 
 ## References
 
@@ -498,14 +500,16 @@ private lemma nonsquare_of_odd_monomial {p e n : ℕ} [Fact p.Prime] (he : e ≠
 end not_isSquare_discr_truncatedLog_three_five_seven_mul
 
 open not_isSquare_discr_truncatedLog_three_five_seven_mul in
-/-- **Nonsquare discriminant in even degree from a prime in the upper half.** Suppose $n$ is
-even, $p$ is prime, $p\le n<2p$, and the residue of $n$ modulo $p$ is nonzero. Then the
-discriminant of $F_n$ is not a square in $\mathbb{Q}$. -/
-public lemma not_isSquare_discr_truncatedLog_of_even {p n : ℕ} [Fact p.Prime] (he : Even n)
-    (hlo : p ≤ n) (hhalf : n < 2 * p) (hnp : (n : ZMod p) ≠ 0) :
-    ¬ IsSquare (truncatedLogPolynomial n).discr := by
+/-- **Nonsquare discriminant in even degree from a prime in the upper half.** If $n$ is even
+and $p$ is a prime with $p<n<2p$, then the discriminant of $F_n$ is not a square in $\mathbb{Q}$. -/
+public lemma not_isSquare_discr_truncatedLog_of_even {p n : ℕ} (hp : p.Prime) (he : Even n)
+    (hlt : p < n) (hhalf : n < 2 * p) : ¬ IsSquare (truncatedLogPolynomial n).discr := by
   intro h
-  have hp : p.Prime := Fact.out
+  have : Fact p.Prime := ⟨hp⟩
+  have hnp : (n : ZMod p) ≠ 0 := by
+    rw [ne_eq, ZMod.natCast_eq_zero_iff, ← Nat.dvd_sub_iff_left hlt.le (dvd_refl p)]
+    exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
+  have hlo := hlt.le
   have hhi : n < p ^ (1 + 1) := by
     rw [show 1 + 1 = 2 by decide, pow_two]
     exact hhalf.trans_le (Nat.mul_le_mul_right _ hp.two_le)
@@ -696,19 +700,16 @@ private lemma nonsquare_forty_nine : ¬ IsSquare (truncatedLogPolynomial 49).dis
   exact not_square_of_euler (by decide) (by decide) (by decide)
 
 private lemma nonsquare_six : ¬ IsSquare (truncatedLogPolynomial 6).discr := by
-  let _ : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   exact not_isSquare_discr_truncatedLog_of_even (p := 5)
-    (by decide) (by decide) (by decide) (by decide)
+    (by norm_num) (by decide) (by decide) (by decide)
 
 private lemma nonsquare_ten : ¬ IsSquare (truncatedLogPolynomial 10).discr := by
-  let _ : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   exact not_isSquare_discr_truncatedLog_of_even (p := 7)
-    (by decide) (by decide) (by decide) (by decide)
+    (by norm_num) (by decide) (by decide) (by decide)
 
 private lemma nonsquare_fourteen : ¬ IsSquare (truncatedLogPolynomial 14).discr := by
-  let _ : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   exact not_isSquare_discr_truncatedLog_of_even (p := 11)
-    (by decide) (by decide) (by decide) (by decide)
+    (by norm_num) (by decide) (by decide) (by decide)
 
 private lemma nonsquare_fifteen : ¬ IsSquare (truncatedLogPolynomial 15).discr := by
   let _ : Fact (Nat.Prime 3) := ⟨by norm_num⟩

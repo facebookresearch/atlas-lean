@@ -11,7 +11,7 @@ module
 import Mathlib.Tactic.NormDet
 import Mathlib.Tactic.NormNum.IsSquare
 import Mathlib.Tactic.NormNum.Prime
-import MathlibExt.NumberTheory.TruncatedLogResultantPos
+import MathlibExt.NumberTheory.TruncatedLogDiscriminant
 
 open MetaMathlibExt Polynomial
 
@@ -78,7 +78,3 @@ private lemma discr_truncatedLogPolynomial_four : (truncatedLogPolynomial 4).dis
 example : ¬ IsSquare (truncatedLogPolynomial 4).discr := by
   rw [discr_truncatedLogPolynomial_four]
   norm_num
-
--- The public theorem also handles positive even degrees with positive discriminant.
-example : ¬ IsSquare (truncatedLogPolynomial 4).discr :=
-  not_isSquare_discr_truncatedLog_of_mod_four (by decide) (Or.inl rfl)

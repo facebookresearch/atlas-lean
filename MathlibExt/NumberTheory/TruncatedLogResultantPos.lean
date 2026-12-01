@@ -214,25 +214,11 @@ public theorem not_isSquare_discr_truncatedLog_of_mod_four {n : ℕ} (hn : 1 ≤
     (h : n % 4 = 0 ∨ n % 4 = 2 ∨ n % 4 = 3) :
     ¬ IsSquare (truncatedLogPolynomial n).discr := by
   rcases h with h₀ | hneg
-  · -- Bertrand's prime in the upper half cannot divide n: the only multiple below 2p is p.
-    obtain ⟨p, hp, hlt, hle⟩ := Nat.exists_prime_lt_and_le_two_mul (n / 2) (by omega)
+  · obtain ⟨p, hp, hlt, hle⟩ := Nat.exists_prime_lt_and_le_two_mul (n / 2) (by omega)
     have hpn : p < n := by
       rcases hp.eq_two_or_odd with hp₂ | hpodd <;> omega
-    have hhalf : n < 2 * p := by omega
-    have : Fact p.Prime := ⟨hp⟩
     have he : Even n := Nat.even_iff.mpr (by omega)
-    apply not_isSquare_discr_truncatedLog_of_even (p := p) he hpn.le hhalf
-    rw [ne_eq, ZMod.natCast_eq_zero_iff]
-    rintro ⟨k, hk⟩
-    have hk₀ : k ≠ 0 := by
-      rintro rfl
-      simp at hk
-      omega
-    by_cases hk₁ : k = 1
-    · simp [hk₁] at hk
-      omega
-    · have htwo := Nat.mul_le_mul_left p (show 2 ≤ k by omega)
-      omega
+    exact not_isSquare_discr_truncatedLog_of_even hp he hpn (by omega)
   · have hsign : Odd (n * (n - 1) / 2) := by
       rcases hneg with h₂ | h₃
       · obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = 4 * k + 2 := ⟨n / 4, by omega⟩
