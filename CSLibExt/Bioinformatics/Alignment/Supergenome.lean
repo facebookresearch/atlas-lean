@@ -14,7 +14,8 @@ public import Mathlib.Combinatorics.Quiver.Basic
 # Supergenome coordinates and assembly-colored paths
 
 Gärtner, Höner zu Siederdissen, Müller and Stadler, *Coordinate systems for supergenomes*
-(2018), Definitions 1–5 and Lemma 1, <https://doi.org/10.1186/s13015-018-0133-4>.
+(2018), <https://doi.org/10.1186/s13015-018-0133-4>: Definitions 1, 2 and 5, Lemma 1,
+the coordinate map following Definition 1, and the directed-path observation following Definition 5.
 Rows are positional: their occupied columns represent consecutive bases on one contig,
 read in either direction. No equality or uniqueness of the letters at those bases is needed.
 We use zero-based half-open intervals in place of one-based inclusive endpoints.
@@ -22,11 +23,14 @@ We use zero-based half-open intervals in place of one-based inclusive endpoints.
 
 @[expose] public section
 
-namespace Cslib.Bioinformatics.Supergenome
+namespace Cslib.Bioinformatics.Alignment.Supergenome
 
-/-- The rows of a multiple alignment belonging to one assembly. An absent block has no row.
-Each occupied column accounts for one physical position; all other columns are gaps in that row.
-The block widths are shared by the assemblies. Unused padding columns need not be removed. -/
+/-- One assembly in a multiple alignment, with finitely many contigs of specified lengths.
+Each row specifies a block, a contig, a physical start, a strand, and a nonempty set of occupied
+columns within the block's shared width. It spans one position per occupied column, starting at
+`start r`; its exclusive end is at most the contig length. On a reverse row the occupied columns
+are read in decreasing order as physical positions increase. Other columns are gaps in that row;
+a block absent from the assembly has no row. -/
 structure Assembly {n : ℕ} (width : Fin n → ℕ) where
   contigs : ℕ
   length : Fin contigs → ℕ
@@ -46,7 +50,8 @@ variable {n : ℕ} {width : Fin n → ℕ} (A : Assembly width)
 /-- Exclusive physical endpoint, independent of strand. -/
 def stop (r : Fin A.rows) : ℕ := A.start r + (A.occupied r).card
 
-/-- Positional support, not equality of interval descriptions or letter values. -/
+/-- Row `r` covers position `p` of contig `c` exactly when its contig is `c` and
+`start r ≤ p < stop r`, regardless of strand. -/
 def Covers (r : Fin A.rows) (c : Fin A.contigs) (p : ℕ) : Prop :=
   A.contig r = c ∧ A.start r ≤ p ∧ p < A.stop r
 
@@ -149,7 +154,8 @@ theorem stop_le_start (h : A.Valid) {r s : Fin A.rows} (c : A.contig r = A.conti
     ⟨c, e.le, hover⟩ ⟨rfl, le_rfl, A.start_lt_stop s⟩)
   exact e.ne (congrArg A.start same)
 
-/-- The source interval order compares both endpoints on the same contig. -/
+/-- Row `r` is before row `s` exactly when both lie on the same contig, `start r < start s`,
+and their exclusive ends satisfy `stop r < stop s`. -/
 def Before (r s : Fin A.rows) : Prop :=
   A.contig r = A.contig s ∧ A.start r < A.start s ∧ A.stop r < A.stop s
 
@@ -361,20 +367,22 @@ end Assembly
 
 /-- A multiple alignment with finitely many assemblies and at least one row per block.
 A block may have a single row. Its width may include columns unused by every row. -/
-structure Alignment (colors blocks : ℕ) where
+structure MultipleAlignment (colors blocks : ℕ) where
   width : Fin blocks → ℕ
   assembly : Fin colors → Assembly width
   represented (b : Fin blocks) : ∃ g r, (assembly g).block r = b
 
 /-- A supergenome is complete, positionally irredundant, and visits each block at most once
 per assembly. No compatibility is required between the orders of different colors. -/
-def Alignment.IsSupergenome {colors blocks : ℕ} (M : Alignment colors blocks) : Prop :=
+def MultipleAlignment.IsSupergenome {colors blocks : ℕ}
+    (M : MultipleAlignment colors blocks) : Prop :=
   ∀ g, (M.assembly g).Valid
 
 /-- The directed multigraph on *all* blocks: an arrow is its assembly color with evidence of
 physical succession. Two colors witnessing the same ordered pair are different arrows. -/
 @[instance_reducible]
-def Alignment.quiver {colors blocks : ℕ} (M : Alignment colors blocks) : Quiver (Fin blocks) :=
+def MultipleAlignment.quiver {colors blocks : ℕ}
+    (M : MultipleAlignment colors blocks) : Quiver (Fin blocks) :=
   ⟨fun b d ↦ {g : Fin colors // (M.assembly g).Edge b d}⟩
 
-end Cslib.Bioinformatics.Supergenome
+end Cslib.Bioinformatics.Alignment.Supergenome

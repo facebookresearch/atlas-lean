@@ -18,7 +18,7 @@ Positions are distinguishable even if *every* letter is the same. The first asse
 block 2 has a middle gap, whereas the second assembly occupies all three columns there.
 -/
 
-namespace Cslib.Bioinformatics.Supergenome.Tests
+namespace Cslib.Bioinformatics.Alignment.Supergenome.Tests
 
 private def widths (b : Fin 6) := if b = 2 then 3 else 1
 
@@ -61,7 +61,7 @@ private theorem valid (g : Bool) : (rows g).Valid := by
   · unfold Function.Injective
     cases g <;> decide +kernel
 
-private def msa : Alignment 2 6 where
+private def msa : MultipleAlignment 2 6 where
   width := widths
   assembly g := rows (g != 0)
   represented := by decide +kernel
@@ -212,4 +212,4 @@ private theorem padding_unused : ∀ (r : Fin 2), (1 : Fin 2) ∉ (pair true fal
 private theorem no_empty_row {n : ℕ} {w : Fin n → ℕ} (A : Assembly w) (r : Fin A.rows) :
     A.occupied r ≠ ∅ := (A.nonempty r).ne_empty
 
-end Cslib.Bioinformatics.Supergenome.Tests
+end Cslib.Bioinformatics.Alignment.Supergenome.Tests
