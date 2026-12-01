@@ -15,10 +15,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Probability raising for two events
 
-The conditional difference for two events detects positive association. Comparing the *ratios*
-requires more: each event must have positive probability outside the other. On this domain,
-under positive association the larger marginal gives the larger forward ratio. This orders
-frequencies, not occurrence times or causal effects.
+Let `P` be a probability measure and `A`, `B` measurable events. If `0 < P(A) < 1`, the
+conditional difference `P(B | A) - P(B | Aᶜ)` has the sign of `P(A ∩ B) - P(A)P(B)`.
+If also `0 < P(B) < 1`, then `A` raises the probability of `B` exactly when `B` raises
+that of `A`. The one-way real-measure identity itself needs no hypothesis on `B`.
+
+With both marginals strictly between zero and one, the two ordinary conditional ratios are
+finite when both `P(B ∖ A)` and `P(A ∖ B)` are positive. On that domain, if
+`P(A ∩ B) > P(A)P(B)`, the forward ratio exceeds the reverse ratio exactly when `P(A) > P(B)`.
+This orders frequencies, not occurrence times or causal effects.
 
 Source: L. Olde Loohuis et al., *Inferring Tree Causal Models of Cancer Progression with
 Probability Raising* (2014), propositions 1–3 and File S1, pp. 19–20,
