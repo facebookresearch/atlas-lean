@@ -1,6 +1,6 @@
 # Individual infection risk and reproduction number from the quanta emission distribution
 
-**Setting.** In the [well-mixed room model](transient-quanta-concentration-and-dose-in-a-well-mixed-room.md) with one infectious occupant ($I = 1$) and $n_0 = 0$, fix the room, the removal rate, the exposure time $T$ and the inhalation rate $\mathrm{IR}$ of the exposed. The quanta emission rate of the infected occupant is computed forward from the sputum viral load,
+**Setting.** In the [well-mixed room model](transient-quanta-concentration-and-dose-in-a-well-mixed-room.md) with one infectious occupant ($I = 1$) and $n_0 = 0$, fix the room, the removal rate, the exposure time $T \ge 0$ and the inhalation rate $\mathrm{IR} > 0$ of the exposed. The quanta emission rate of the infected occupant is computed forward from the sputum viral load,
 
 $$\mathrm{ER}_q = c_v\, c_i\, \mathrm{IR}_e\, V_d, \qquad c_i = \frac{1}{c_{\mathrm{RNA}}\, c_{\mathrm{PFU}}},$$
 
@@ -19,7 +19,7 @@ and, for $S$ exposed susceptibles, the event reproduction number is $R_0^{\mathr
 1. $R = 1 - \mathcal{L}_\mu(\kappa)$, where $\mathcal{L}_\mu(s) = \int e^{-s e}\,\mu(de)$ is the Laplace transform of the emission law. In particular $R$ is increasing and concave in the exposure parameter $\kappa$, and $R \to \mu(\{e > 0\})$ as $T \to \infty$.
 2. (Jensen bound) $R \le P_I(\mathbb{E}\,\mathrm{ER}_q) = 1 - \exp(-\kappa\, \mathbb{E}\,\mathrm{ER}_q)$ whenever $\mathbb{E}\,\mathrm{ER}_q < \infty$: plugging in the mean emission rate overstates the risk.
 3. (Acceptable exposure time) For a target risk $R^\ast \in (0, \mu(\{e>0\}))$ there is a unique maximum exposure time $T^\ast$ with $R(T^\ast) = R^\ast$, and $R \le R^\ast$ exactly for $T \le T^\ast$.
-4. (Crowding) $R_0^{\mathrm{event}} < 1$ if and only if $S < 1/R$.
+4. (Crowding) If $R > 0$, then $R_0^{\mathrm{event}} < 1$ if and only if $S < 1/R$ (if $R = 0$, $R_0^{\mathrm{event}} = 0$).
 
 ## Depends on
 

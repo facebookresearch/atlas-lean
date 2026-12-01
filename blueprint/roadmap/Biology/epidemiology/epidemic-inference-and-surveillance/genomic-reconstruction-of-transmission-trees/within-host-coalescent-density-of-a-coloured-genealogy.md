@@ -6,13 +6,15 @@ Consider an outbreak in which all $n$ infected hosts are observed and one pathog
 - within each host, lineages follow a neutral Kingman coalescent with constant timescale $N_e g$ (effective size times generation time), so that each pair of lineages coalesces at rate $1/(N_e g)$;
 - the transmission bottleneck is complete: a single lineage, sampled at random from the infector, founds each new infection.
 
-Colour each point of $G$ by the host in which that stretch of evolution occurred. For host $i$ let $G_i$ be the subtree of $G$ coloured $i$: its root is at the infection time $r_i$ of host $i$, and its $n_i$ leaves are at the removal time of $i$ and at the times of the transmissions from $i$. Then
+Colour each point of $G$ by the host in which that stretch of evolution occurred. For host $i$ let $G_i$ be the subtree of $G$ coloured $i$: its root is at the infection time $r_i$ of host $i$, and its $n_i$ leaves are at the removal time of $i$ and at the times of the transmissions from $i$. Didelot et al. take the genealogy likelihood to be
 
 $$p(G \mid T, N_e g) \;=\; \prod_{i=1}^{n} p\bigl(G_i \mid d_{i,1}, \dots, d_{i,n_i},\, r_i,\, N_e g\bigr),$$
 
-where $p(G_i \mid \cdot)$ is the density of the within-host coalescent with dated leaves $d_{i,j}$ conditioned on all lineages having merged by time $r_i$. Computing it by adding leaves in order of increasing age: if, when leaf $j \ge 2$ is added, $A_j$ is the total branch length of the partial genealogy available to it between its date and the time it joins, and $B_j$ the total branch length available between its date and $r_i$, then
+where $p(G_i \mid \cdot)$, with dated leaves $d_{i,j}$, is the term of Didelot et al., Eq. (3): the leaves of $G_i$ are added in order of increasing age, and each added lineage is conditioned to join the partial genealogy before time $r_i$. If, when leaf $j \ge 2$ is added, $A_j$ is the total branch length of the partial genealogy available to it between its date and the time it joins, and $B_j$ the total branch length available between its date and $r_i$, then
 
 $$p\bigl(G_i \mid \cdot\bigr) \;=\; \prod_{j=2}^{n_i} \frac{\dfrac{1}{N_e g}\, e^{-A_j/(N_e g)}}{1 - e^{-B_j/(N_e g)}} .$$
+
+(Remark on Eq. (3). For $n_i \le 2$ this term is the within-host coalescent density with dated leaves $d_{i,j}$ conditioned on all lineages having merged by time $r_i$. For $n_i \ge 3$ it is not: exact conditioning divides the unconditioned density $\prod_{j=2}^{n_i} (N_e g)^{-1} e^{-A_j/(N_e g)}$ by the constant probability that all lineages merge by $r_i$, whereas the denominators $1 - e^{-B_j/(N_e g)}$ with $j \ge 3$ vary with $G_i$ through the partial genealogy.)
 
 The joint posterior is $p(T, \beta, \gamma, N_e g \mid G) \propto p(G \mid T, N_e g)\, p(T \mid \beta, \gamma)\, p(\beta)\,p(\gamma)\,p(N_e g)$, and transmission events coincide with coalescent nodes of $G$ only in the limit $N_e g \to 0$.
 

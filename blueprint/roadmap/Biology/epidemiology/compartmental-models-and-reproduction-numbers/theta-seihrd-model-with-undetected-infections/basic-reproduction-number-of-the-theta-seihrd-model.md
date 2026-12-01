@@ -10,7 +10,7 @@ H_R' &= (\theta - \omega)\gamma_I I - \gamma_{H_R} H_R, \qquad H_D' = \omega\gam
 R_d' &= \gamma_{H_R} H_R, \qquad R_u' = \gamma_{I_u} I_u, \qquad D' = \gamma_{H_D} H_D .
 \end{aligned}$$
 
-**Proposition.** At the disease-free state $S = N$, the next-generation matrix of the infected compartments $(E, I, I_u, H_R, H_D)$ has rank one and spectral radius
+**Proposition.** At the disease-free state $S = N$, the next-generation matrix of the infected compartments $(E, I, I_u, H_R, H_D)$ has rank at most one (exactly one unless every $\beta_X$ is zero) and spectral radius
 
 $$R_0 = \frac{\beta_E}{\gamma_E} + \frac{\beta_I}{\gamma_I} + \frac{(1 - \theta)\beta_{I_u}}{\gamma_{I_u}} + \frac{(\theta - \omega)\beta_{H_R}}{\gamma_{H_R}} + \frac{\omega\beta_{H_D}}{\gamma_{H_D}} .$$
 

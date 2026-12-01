@@ -13,7 +13,7 @@ where $\mathcal{C}(T)$ is the set of clades of $T$.
 **Properties.**
 
 1. $\hat P$ is a probability distribution on the set of amalgamable trees: summing $\hat P$ over all of them gives one, because at every clade the conditional frequencies over its observed splits sum to one.
-2. $\hat P$ is exact when the posterior over trees has the conditional-independence structure it assumes: the split of a clade is independent of how the rest of the tree is resolved, given that the clade is present.
+2. If the posterior satisfies conditional clade independence (the split of a clade is independent of the rest of the tree given that the clade is present), the posterior probability of a tree $T$ equals the product over the clades $\gamma$ of $T$ of its conditional clade probabilities $P(\text{split of } \gamma \mid \gamma)$ under the posterior exactly; $\hat P$ is the plug-in estimate of that product, replacing each factor by its sample frequency.
 3. The set of amalgamable trees can be much larger than the set of distinct sampled trees, and sums or maximizations of $\hat P(T)\,g(T)$ for any score $g$ that factorizes over clades (such as a reconciliation likelihood computed by dynamic programming over clades) can be computed exactly by a recursion over the observed clades, ordered by size, without enumerating trees.
 
 ## Expansion

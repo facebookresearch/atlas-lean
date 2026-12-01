@@ -6,7 +6,7 @@ $$\frac{dq_P}{dt} = s\, q_P (1 - q_P), \tag{1a}$$
 
 $$s = S(1 - f)\,\Delta\beta_P - S\beta_P\,\Delta f - \Delta\kappa_P. \tag{1b}$$
 
-Since the genetic variation $q_P(1 - q_P)$ is positive, the mutant increases exactly when $s > 0$: when it transmits more while pre-symptomatic, produces fewer asymptomatic infections, or stays pre-symptomatic (infectious) longer.
+Under weak selection, this is the selection coefficient to first order in the trait differences. Since the genetic variation $q_P(1 - q_P)$ is positive, to this order the mutant increases exactly when $s > 0$: when it transmits more while pre-symptomatic, produces fewer asymptomatic infections, or stays pre-symptomatic (infectious) longer.
 
 ## Depends on
 

@@ -10,7 +10,7 @@ $$\hat\theta = \frac{(\sigma^2 + \alpha y) - \sqrt{(\sigma^2 - \alpha y)^2 + 4 \
 
 **Approximation.** The second-order saddle-point (tilted Edgeworth) approximation of the density is
 
-$$\hat f_X(x) = \frac{\exp\big(K(\hat\theta) - \hat\theta x\big)}{\sqrt{2\pi K''(\hat\theta)}} \left(1 + \frac{\rho_4}{8} - \frac{5 \rho_3^2}{24}\right), \qquad \rho_r = \frac{K^{(r)}(\hat\theta)}{K''(\hat\theta)^{r/2}} ,$$
+$$\hat f_X(x) = \frac{\exp\big(K(\hat\theta) - \hat\theta x\big)}{\sqrt{2\pi K''(\hat\theta)}} \exp\!\left(\frac{\rho_4}{8} - \frac{5 \rho_3^2}{24}\right), \qquad \rho_r = \frac{K^{(r)}(\hat\theta)}{K''(\hat\theta)^{r/2}} ,$$
 
 and its logarithm is a closed-form expression, which retains good relative accuracy far into the tails where the exact density suffers from cancellation.
 

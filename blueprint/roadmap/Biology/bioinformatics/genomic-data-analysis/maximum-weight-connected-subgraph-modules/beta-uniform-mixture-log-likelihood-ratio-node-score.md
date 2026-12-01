@@ -16,9 +16,7 @@ a uniform noise component with weight $\lambda$ and a $\mathrm{Beta}(a, 1)$ sign
 
 $$S(x) = \log\frac{a x^{a - 1}}{a \tau^{a - 1}} = (a - 1)\big(\log x - \log \tau\big),$$
 
-which is positive exactly when $x < \tau$ (because $a < 1$) and negative for $x > \tau$. The threshold is chosen so that the estimated false discovery rate among nodes with $x \le \tau$ equals a target $\mathrm{FDR}$; using the Pounds–Morris upper bound $\hat\pi = \lambda + (1 - \lambda)a$ on the null proportion, $\widehat{\mathrm{FDR}}(\tau) = \hat\pi\tau / F(\tau)$ with $F(\tau) = \lambda\tau + (1 - \lambda)\tau^{a}$, which gives
-
-$$\tau(\mathrm{FDR}) = \left(\frac{\hat\pi - \mathrm{FDR}\cdot\lambda}{\mathrm{FDR}\,(1 - \lambda)}\right)^{1/(a - 1)} .$$
+which is positive exactly when $x < \tau$ (because $a < 1$) and negative for $x > \tau$. As detailed in Pounds and Morris (2003), the mixture model allows the estimation of the false discovery rate (FDR); from it the source calculates a threshold $P$-value $\tau(\mathrm{FDR})$, which controls the FDR for the positively scoring $P$-values.
 
 A subnetwork's score is the sum of its node scores.
 
@@ -30,7 +28,7 @@ A subnetwork's score is the sum of its node scores.
 
 ## Expansion
 
-The order-statistic law follows because $X_{(i)} \le x$ iff at least $i$ of the $n$ uniform values fall below $x$. The mixture likelihood is maximized numerically (L-BFGS-B in the source, giving $\hat\lambda \approx 0.54$ and $\hat a \approx 0.28$ for the lymphoma data). The threshold formula solves $\hat\pi\tau / (\lambda\tau + (1 - \lambda)\tau^{a}) = \mathrm{FDR}$ for $\tau$: dividing by $\tau$ gives $\hat\pi / \mathrm{FDR} = \lambda + (1 - \lambda)\tau^{a - 1}$. The score is a likelihood ratio test statistic shifted by the constant $(a - 1)\log\tau$, so adjusted and unadjusted scores differ by an additive offset, and the single parameter FDR controls module size.
+The order-statistic law follows because $X_{(i)} \le x$ iff at least $i$ of the $n$ uniform values fall below $x$. The mixture likelihood is maximized numerically (L-BFGS-B in the source, giving $\hat\lambda \approx 0.54$ and $\hat a \approx 0.28$ for the lymphoma data). The source prints neither the FDR estimate nor a closed form for $\tau(\mathrm{FDR})$; it defers both to Pounds and Morris (2003). The score is a likelihood ratio test statistic shifted by the constant $(a - 1)\log\tau$, so adjusted and unadjusted scores differ by an additive offset, and the single parameter FDR controls module size.
 
 ## Sources
 
