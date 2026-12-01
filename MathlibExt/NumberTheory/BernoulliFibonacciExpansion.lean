@@ -31,8 +31,20 @@ shares between them, are unchanged.
 
 Binet's formula and the generating series of the Bernoulli numbers show that the inner
 coefficient `∑ k ∈ range (n + 1), √5 ^ k * n.choose k * B k * F (n - k + 1) / (n - k + 1)` is
-`β ^ n`. The identity then follows from the binomial theorem for `(β + x) ^ (m - s)` and the
-identity `m.descFactorial s * (m - s).choose n = m.choose n * (m - n).descFactorial s`.
+`β ^ n`. The derivative identity then follows from the binomial theorem for `(β + x) ^ (m - s)`
+when `s ≤ m` and the identity
+`m.descFactorial s * (m - s).choose n = m.choose n * (m - n).descFactorial s`.
+For every natural `m`, the variant weighted by `(-2)^n` instead is the binomial expansion of
+`(1 - 2 * β)^m = (√5)^m`.
+
+## References
+
+* Fatima Zohra Bensaci, Rachid Boumahdi, and Laala Khaldi, *Finite Sums Involving Fibonacci and
+  Lucas Numbers*, Journal of Integer Sequences 27 (2024), Article 24.7.2, pp. 4–5: Theorem 1,
+  Corollary 3 (p. 5), and Corollary 4. The proof of Corollary 3 here reuses the inner coefficient
+  identity `sum_bernoulli_fib_eq_fibBeta_pow` from this module.
+* P. F. Byrd, *New relations between Fibonacci and Bernoulli numbers*, Fibonacci Quarterly 13
+  (1975), pp. 59–69. The inner coefficient formula is credited to Byrd after Corollary 3.
 -/
 
 @[expose] public section
@@ -195,5 +207,31 @@ theorem add_fibBeta_pow_eq_sum (m : ℕ) (x : ℝ) :
           x ^ (m - n) := by
   simpa only [Nat.descFactorial_zero, Nat.cast_one, Nat.sub_zero, one_mul, mul_one] using
     descFactorial_mul_add_fibBeta_pow m 0 (Nat.zero_le m) x
+
+/-- **Bernoulli–Fibonacci double sum with weights $(-2)^n$.** Let $B_k$ be the Bernoulli
+numbers, with $B_1 = -1/2$, and let $F_k$ be the Fibonacci numbers ($F_0 = 0$, $F_1 = 1$). For every
+natural number $m$,
+$$\sum_{n=0}^{m} \sum_{k=0}^{n} (-2)^n (\sqrt{5})^k \binom{n}{k} \binom{m}{n} B_k
+\frac{F_{n-k+1}}{n-k+1} = (\sqrt{5})^m.$$
+
+Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
+Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
+Corollary 3. -/
+theorem sum_neg_two_pow_bernoulli_fib (m : ℕ) :
+    ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
+        (-2 : ℝ) ^ n * (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
+          (Nat.choose m n : ℝ) * (bernoulli k : ℝ) *
+          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) =
+      (Real.sqrt 5) ^ m := by
+  calc
+    _ = ∑ n ∈ range (m + 1), ((-2 : ℝ) * fibBeta) ^ n * (m.choose n : ℝ) := by
+      refine sum_congr rfl fun n _ => ?_
+      rw [mul_pow, ← sum_bernoulli_fib_eq_fibBeta_pow n, mul_sum, sum_mul]
+      exact sum_congr rfl fun k _ => by ring
+    _ = ((-2 : ℝ) * fibBeta + 1) ^ m := by simp only [add_pow, one_pow, mul_one]
+    _ = (Real.sqrt 5) ^ m := by
+      congr 1
+      rw [fibBeta]
+      ring
 
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
