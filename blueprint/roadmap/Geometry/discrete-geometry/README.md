@@ -20,7 +20,6 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Points and spanned hyperplanes](part-01/points-and-spanned-hyperplanes/README.md)
 - [Point–line incidences](part-01/point-line-incidences/README.md)
 - [Steiner ratio](part-01/steiner-ratio/README.md)
-- [A discrete subgroup is a lattice iff it has full rank](part-01/discrete-full-rank-iff-is-zlattice.md)
 - [Erdős–Anning theorem](part-01/erdos-anning.md)
 - [Euler's polyhedron formula](part-01/euler-polyhedron-formula.md)
 - [Monsky's theorem](part-01/monsky-theorem.md)
@@ -89,5 +88,6 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 
 ## Contents
 
+- [Discrete subgroups of Euclidean space](discrete-subgroups-of-euclidean-space/README.md)
 - [Euclidean Steinitz–Bergström bound with one constant](euclidean-signed-and-reordered-prefix-bound.md)
 - [Fair partitions of convex polygons](fair-partitions-of-convex-polygons/README.md)

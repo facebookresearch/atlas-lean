@@ -71,6 +71,38 @@ and by its reviewers ([REVIEWING.md](../REVIEWING.md#wiki-and-graph-prs)).
   included), states its result precisely enough that a reader knows exactly
   which statement is meant, and cites the source it follows. It is reviewed
   against that source as a linked page is reviewed against its declaration.
+- **Rest on settled sources.** A planned page cites sources that settle its
+  statement, a result or a definition: a statement is settled when settling
+  sources support each of its clauses; one source need not support them all.
+  Refereed work, however recent, and a published book, monograph or accepted
+  thesis settle what they prove or define. A curated reference such as the
+  Stacks Project, cited at a fixed version, settles what it proves or presents
+  as established; a survey or lecture notes, published or not, settles what it
+  presents as established; neither settles a statement whose only proof or
+  definition is in other unrefereed work. A specification cited at a fixed
+  version settles what it specifies. Other unrefereed work (a preprint,
+  report, draft, manuscript, submission under review, online answer, blog post
+  or talk), an open wiki such as Wikipedia or nLab, and a problem list such as
+  the Kourovka Notebook settle nothing, at any version, though a page may cite
+  them beside a settling source; no other source settles a statement either.
+  One exception: a page that states a conjecture or open question as such is
+  settled by the source that poses it, a problem list included; a page that
+  states its resolution needs a source that settles the resolution. Leave a
+  new planned page whose statement is not settled out of the pull request
+  until it is; the pull request that later adds it cites the settling sources.
+  Any clause whose mathematics a pull request adds or changes on a planned
+  page rests on a settling source; leave out any that none supports. This rule
+  does not sweep pages already on `main`: a clause whose mathematics a pull
+  request leaves as it is stays, even if its wording is fixed, and so does the
+  restatement that the pull request needs in order to hold a declaration back
+  (State what the declaration states) or to unlink a page whose declaration
+  was removed with no successor ([Maintaining
+  articles](#maintaining-articles)). Any other clause that the pull request
+  adds or changes on a page already on `main` rests on a settling source. A
+  reviewer may open a page-problem issue for an unsettled clause in either.
+  The rule covers statement pages with no Lean link, held pages included;
+  folder pages are outside it, and a card's folder page follows
+  [cards.md](cards.md).
 - **Leave no gaps.** A planned page writes its own `## Depends on` and
   `## Proof depends on`: nothing else records its prerequisites, and they
   count toward its readiness. It links a
@@ -640,8 +672,9 @@ places of modules that are gone; and it links a planned page that a merged
 pull request's `Graph:` line names to that pull request's one candidate for it,
 when it has exactly one. One batch is open at a time, made on a fresh
 `main` every one or two hours by whoever runs the batches. So `main`'s graph
-trails its Lean by about one batch, plus the batch's review and queue time;
-the site, built from `main` once a day, can trail `main` by up to a day more.
+trails its Lean by about one batch, plus the batch's review and queue time.
+The site builds from `main` every six hours, so a merge can wait about six
+hours for the next scheduled run, plus build and publication time.
 
 ```sh
 git fetch https://github.com/facebookresearch/atlas-lean.git main
@@ -994,8 +1027,8 @@ receipt of that commit and with or without card data
 
 ## GitHub Actions and publication
 
-`Blueprint Pages` runs on `main` once a day at 03:17 UTC and on manual runs
-(**Actions → Blueprint Pages → Run workflow**), and builds the site on each. It
+`Blueprint Pages` builds the site from `main` at 03:17, 09:17, 15:17 and
+21:17 UTC and on manual runs (**Actions → Blueprint Pages → Run workflow**). It
 starts on every PR too, but its first job, `decide whether to build`, lets the
 build run only when the PR's merge commit changes, compared with its first
 parent, what builds and checks the site: the scripts its jobs run and their
@@ -1039,7 +1072,7 @@ and the document the tests read besides the graph's data and their own code.
 than a failure, CI's `check the graph` checks the graph as committed and, on
 every PR and merge group, the move ledger's integrity
 ([Move ledger](cards.md#move-ledger)), `Graph sync` checks every PR's
-declarations, and `main`'s daily build checks the whole wiki, its site and its
+declarations, and `main`'s scheduled build checks the whole wiki, its site and its
 cards as they stand, a failure there being fixed on `main`. The ledger step,
 `scripts/card_moves.py check --base` against the commit the merge commit or
 group was made from, is there because fragments, with distinct names, merge

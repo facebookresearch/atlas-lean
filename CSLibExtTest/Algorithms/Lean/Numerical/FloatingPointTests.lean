@@ -113,6 +113,25 @@ example : fl 3 (15 / 8 : ℚ) = 2 := by decide +kernel
 /-- Over the reals: double precision has unit roundoff `2^(-53)`. -/
 example (x : ℝ) : |fl 53 x - x| ≤ 2 ^ (-(53 : ℤ)) * |x| := abs_fl_sub_le x
 
+example (x : ℝ) : ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 x = x * (1 + δ) :=
+  exists_fl_eq_mul_one_add x
+
+example (x y : ℝ) :
+    ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x + y) = (x + y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add _
+
+example (x y : ℝ) :
+    ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x * y) = (x * y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add _
+
+example (x y : ℝ) :
+    ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x - y) = (x - y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add _
+
+example (x y : ℝ) :
+    ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x / y) = (x / y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add _
+
 example (x y : ℝ) (hx : IsFloat 53 x) (hy : IsFloat 53 y) (h₁ : y / 2 ≤ x) (h₂ : x ≤ 2 * y) :
     fl 53 (x - y) = x - y :=
   fl_sub_eq_sub (by norm_num) hx hy h₁ h₂
@@ -122,11 +141,43 @@ example (x : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x|)
     (hhi : |x| ≤ (2 ^ 53 - 1) * 2 ^ (971 : ℤ)) : IsFloatIn 53 (-1074) 971 (fl 53 x) :=
   isFloatIn_fl (by norm_num) hlo hhi
 
+example (x : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x|)
+    (hhi : |x| ≤ (2 ^ 53 - 1) * 2 ^ (971 : ℤ)) :
+    IsFloatIn 53 (-1074) 971 (fl 53 x) ∧
+      ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 x = x * (1 + δ) :=
+  exists_fl_eq_mul_one_add_of_normal (by norm_num) hlo hhi
+
+example (x y : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x + y|)
+    (hhi : |x + y| ≤ (2 ^ 53 - 1) * 2 ^ (971 : ℤ)) :
+    IsFloatIn 53 (-1074) 971 (fl 53 (x + y)) ∧
+      ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x + y) = (x + y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add_of_normal (by norm_num) hlo hhi
+example (x y : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x - y|)
+    (hhi : |x - y| ≤ (2 ^ 53 - 1) * 2 ^ (971 : ℤ)) :
+    IsFloatIn 53 (-1074) 971 (fl 53 (x - y)) ∧
+      ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x - y) = (x - y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add_of_normal (by norm_num) hlo hhi
+
+example (x y : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x * y|)
+    (hhi : |x * y| ≤ (2 ^ 53 - 1) * 2 ^ (971 : ℤ)) :
+    IsFloatIn 53 (-1074) 971 (fl 53 (x * y)) ∧
+      ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x * y) = (x * y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add_of_normal (by norm_num) hlo hhi
+
+example (x y : ℝ) (hlo : (2 : ℝ) ^ ((-1074 : ℤ) + ((53 : ℤ) - 1)) ≤ |x / y|)
+    (hhi : |x / y| ≤ (2 ^ 53 - 1) * 2 ^ (971 : ℤ)) :
+    IsFloatIn 53 (-1074) 971 (fl 53 (x / y)) ∧
+      ∃ δ : ℝ, |δ| ≤ 2 ^ (-(53 : ℤ)) ∧ fl 53 (x / y) = (x / y) * (1 + δ) :=
+  exists_fl_eq_mul_one_add_of_normal (by norm_num) hlo hhi
+
 #print axioms abs_fl_sub_le
 #print axioms abs_fl_sub_le_of_isFloat
 #print axioms isFloat_fl
 #print axioms isFloatIn_fl
 #print axioms isFloat_sub
 #print axioms isFloatIn_sub
+#print axioms fl_sub_eq_sub
+#print axioms exists_fl_eq_mul_one_add
+#print axioms exists_fl_eq_mul_one_add_of_normal
 
 end Cslib.Algorithms.Lean.FloatingPoint
