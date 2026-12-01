@@ -9,8 +9,14 @@ frontier at rate $\eta > 0$, becoming type $\ell$. Firms discount at $r$; a repr
 discount rate $\rho > 0$ gives $r = \rho + g$ on a balanced growth path.
 
 Value functions satisfy
-$rV_\ell = Z + \lambda_\ell(V_h - V_\ell) + \eta(V_\ell(\bar Z) - V_\ell) + \partial_tV_\ell$ and
-$rV_h = Z + \gamma Z\partial_ZV_h + \lambda_h(V_\ell - V_h) + \eta(V_\ell(\bar Z) - V_h) + \partial_tV_h$; adoption follows a common
+
+$$rV_\ell = Z + \lambda_\ell(V_h - V_\ell) + \eta(V_\ell(\bar Z) - V_\ell) + \partial_tV_\ell$$
+
+and
+
+$$rV_h = Z + \gamma Z\partial_ZV_h + \lambda_h(V_\ell - V_h) + \eta(V_\ell(\bar Z) - V_h) + \partial_tV_h;$$
+
+adoption follows a common
 threshold $M(t)$ with value matching $V_i(t, M(t)) = \int_{M(t)}^{\bar Z(t)}V_\ell(t, Z)\,d\Phi(t, Z) - \zeta M(t)$, and the distributions
 follow the Kolmogorov forward equations of the source (adopters re-enter type $\ell$ according to $\Phi$, leapfroggers at $\bar Z$).
 A *recursive competitive equilibrium* consists of initial distributions, adoption thresholds, value functions, interest rates

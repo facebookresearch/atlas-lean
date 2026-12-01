@@ -1,10 +1,18 @@
 # New Keynesian economy with money and policy rules
 
-A representative household maximizes $\mathbb{E}_t\sum_{T\ge t}\beta^{T-t}\{u(C_T, M_T/P_T; \xi_T) - \int_0^1 \upsilon(H_T(j); \xi_T)dj\}$, where $C$ is a Dixit–Stiglitz
+A representative household maximizes
+
+$$\mathbb{E}_t\sum_{T\ge t}\beta^{T-t}\{u(C_T, M_T/P_T; \xi_T) - \int_0^1 \upsilon(H_T(j); \xi_T)dj\},$$
+
+where $C$ is a Dixit–Stiglitz
 aggregate with elasticity $\theta > 1$, $P$ the corresponding price index, $M$ end-of-period base money and $H(j)$ labour of type $j$; $u$ is
 concave, increasing in consumption, and increasing in real balances up to a satiation level $\bar m(C; \xi)$ beyond which it is constant,
 and $\upsilon$ is increasing and convex. Markets are complete. Writing $L(Y, i; \xi)$ for real money demand (with $L(Y, 0; \xi) = \bar m(Y; \xi)$),
-household optimality is the Euler equation $u_c(Y_t, M_t/P_t; \xi_t) = \beta\mathbb{E}_t[u_c(Y_{t+1}, M_{t+1}/P_{t+1}; \xi_{t+1})(1 + i_t)P_t/P_{t+1}]$, the
+household optimality is the Euler equation
+
+$$u_c(Y_t, M_t/P_t; \xi_t) = \beta\mathbb{E}_t[u_c(Y_{t+1}, M_{t+1}/P_{t+1}; \xi_{t+1})(1 + i_t)P_t/P_{t+1}],$$
+
+the
 conditions $M_t/P_t \ge L(Y_t, i_t; \xi_t)$ and $i_t \ge 0$ with complementary slackness, a finiteness bound and a transversality condition on
 total government liabilities $D_t$. Goods $y_t(i) = A_tf(h_t(i))$ are produced by monopolistic competitors; a fraction $\alpha \in (0, 1)$ of industries
 keeps its price each period, revising industries choose $p^*_t$ by the Calvo first-order condition, and

@@ -29,7 +29,8 @@ $K(\theta, y) = \int k(x, y)\, dP(x \mid \theta, y)$ and
 $\sigma_k(\theta, y) = \bigl[\int (k(x, y) - K(\theta, y))^2\, dP(x\mid\theta,y)\bigr]^{1/2}$, where $P(x \mid \theta, y) = N(\theta, \sigma_x^2)$. An *equilibrium* is a
 strategy such that, for all $(x, y)$, $k(x, y)$ maximizes $\mathbb{E}[U(k', K(\theta, y), \sigma_k(\theta, y), \theta) \mid x, y]$
 over $k'$. An *efficient allocation* is a strategy maximizing ex ante utility
-$\mathbb{E}u = \int\int U(k(x,y), K(\theta,y), \sigma_k(\theta,y), \theta)\, dP(x\mid\theta,y)\, dP(\theta,y)$.
+
+$$\mathbb{E}u = \int\int U(k(x,y), K(\theta,y), \sigma_k(\theta,y), \theta)\, dP(x\mid\theta,y)\, dP(\theta,y).$$
 
 The derived quantities are as follows.
 

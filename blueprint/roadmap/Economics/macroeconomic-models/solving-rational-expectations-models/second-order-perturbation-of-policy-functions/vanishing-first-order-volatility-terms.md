@@ -10,7 +10,9 @@ $$y_t = g(x_t, \sigma),\qquad x_{t+1} = h(x_t, \sigma) + \eta\sigma\epsilon_{t+1
 
 with $g, h$ twice differentiable, and let $(\bar x, \bar y)$ be the non-stochastic steady state, $f(\bar y, \bar y, \bar x, \bar x) = 0$,
 so $\bar y = g(\bar x, 0)$ and $\bar x = h(\bar x, 0)$. Write
-$F(x, \sigma) = \mathbb{E}\, f\bigl(g(h(x,\sigma) + \eta\sigma\epsilon', \sigma), g(x, \sigma), h(x, \sigma) + \eta\sigma\epsilon', x\bigr)$,
+
+$$F(x, \sigma) = \mathbb{E}\, f\bigl(g(h(x,\sigma) + \eta\sigma\epsilon', \sigma), g(x, \sigma), h(x, \sigma) + \eta\sigma\epsilon', x\bigr),$$
+
 which vanishes identically.
 
 1. $F_\sigma(\bar x, 0) = 0$ is a linear homogeneous system of $n$ equations in the $n$ unknowns $(g_\sigma(\bar x, 0), h_\sigma(\bar x, 0))$;

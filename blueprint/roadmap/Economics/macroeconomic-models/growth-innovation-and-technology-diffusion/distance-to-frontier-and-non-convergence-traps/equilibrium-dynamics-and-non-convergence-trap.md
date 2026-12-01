@@ -14,7 +14,11 @@ Proximity to the frontier therefore evolves as
 $$a_t = \begin{cases} \dfrac{1+\sigma}{2(1+g)}\,(\eta + \lambda\gamma a_{t-1}) & \text{if } a_{t-1} \le a_r(\mu, \delta),\\[2mm]
 \dfrac{1}{2(1+g)}\bigl[(\lambda + \sigma + (1-\lambda)\sigma)\eta + (1 + \sigma + (1-\lambda)\sigma)\lambda\gamma a_{t-1}\bigr] & \text{if } a_{t-1} > a_r(\mu, \delta).\end{cases}$$
 
-Suppose the frontier grows at $g = \tfrac12\bigl[(\lambda + \sigma + (1-\lambda)\sigma)\eta + (1 + \sigma + (1-\lambda)\sigma)\lambda\gamma\bigr] - 1 > 0$ (the second
+Suppose the frontier grows at
+
+$$g = \tfrac12\bigl[(\lambda + \sigma + (1-\lambda)\sigma)\eta + (1 + \sigma + (1-\lambda)\sigma)\lambda\gamma\bigr] - 1 > 0$$
+
+(the second
 branch at $a = 1$) and $(1-\sigma)\eta/\sigma < \lambda\gamma$, and let $a_{\mathrm{trap}} = \dfrac{(1+\sigma)\eta}{2(1+g) - \lambda\gamma(1+\sigma)}$. Then, from an
 initial $a_0$:
 

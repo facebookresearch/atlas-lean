@@ -7,7 +7,10 @@ where $0 < D^{high} < \tfrac12(\beta/(1-\beta))Y$. Goods clear, $C^s_t + C^b_t =
 Euler equation $1/C^s_t = (1 + r_t)\beta\,\mathbb{E}_t[1/C^s_{t+1}]$ gives $r = (1-\beta)/\beta$. Then $\beta(b)(1 + r) = \beta(b)/\beta < 1$, so the borrower's
 Euler equation $1/C^b_t \ge (1 + r_t)\beta(b)\,\mathbb{E}_t[1/C^b_{t+1}]$, which holds with equality when the limit is slack, holds strictly: the impatient
 agent borrows up to the limit, $(1 + r)D^b = D^{high}$. Its budget $D^b = (1 + r)D^b - \tfrac12 Y + C^b$ gives
-$C^b = \tfrac12 Y - rD^b = \tfrac12 Y - \frac{r}{1+r}D^{high} = \tfrac12 Y - (1-\beta)D^{high}$, which is positive because $D^{high} < \tfrac12(\beta/(1-\beta))Y$, and goods
+
+$$C^b = \tfrac12 Y - rD^b = \tfrac12 Y - \frac{r}{1+r}D^{high} = \tfrac12 Y - (1-\beta)D^{high},$$
+
+which is positive because $D^{high} < \tfrac12(\beta/(1-\beta))Y$, and goods
 clearing gives $C^s = \tfrac12 Y + \frac{r}{1+r}D^{high}$.
 
 ## Depends on
