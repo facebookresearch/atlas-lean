@@ -25,9 +25,10 @@ procedure runs `|U|` rounds and reports `t` deducible when the last set contains
 
 Main results: every message the saturation reaches is deducible from `S` (soundness); after the
 `|U|` rounds one more round adds nothing (termination at a fixed point); and a finite set of
-messages has at most as many subterms as its total size, so the number of rounds is linear in the
-size of `S` and `t`, and each round tests at most `|U|` candidates against a set of at most `|U|`
-messages.
+messages has at most as many subterms as its total size (`card_subtermSet_le`,
+`card_subtermSet_insert_le`). By the definitions of `saturation` and `saturationRound`, a remark
+rather than a theorem of this file, the number of rounds is therefore linear in the size of `S` and
+`t`, and each round tests at most `|U|` candidates against a set of at most `|U|` messages.
 
 Model boundaries: finite knowledge sets; the inference system of Figure 3.1 without a public-key
 composition rule, as in `Deducible`. The converse of soundness (every deducible goal is reached)
@@ -126,7 +127,10 @@ def saturation {A : Type u} [DecidableEq A] (S : Finset (Msg A)) (t : Msg A) :
     Finset (Msg A) :=
   (saturationRound (subtermSet (insert t S)))^[(subtermSet (insert t S)).card] S
 
-/-- The saturation procedure: `true` when the saturation of `S` for `t` contains `t`. -/
+/-- **Deducibility**: the saturation procedure returns `true` when the saturation of `S` for `t`
+contains `t`. A `true` answer means that `t` is deducible from `S` (`deducible_of_isDeducible`);
+that every deducible goal gets `true`, which would make the procedure decide deducibility, is not
+proved here. -/
 def isDeducible {A : Type u} [DecidableEq A] (S : Finset (Msg A)) (t : Msg A) : Bool :=
   decide (t ∈ saturation S t)
 
@@ -301,8 +305,10 @@ theorem card_subtermSet_le {A : Type u} [DecidableEq A] (S : Finset (Msg A)) :
   simp only [subtermSet]
   exact le_trans Finset.card_biUnion_le (Finset.sum_le_sum (fun s _ => hpt s))
 
-/-- **Round bound.** The saturation of `S` for `t` runs `|st(S ∪ {t})|` rounds, which is at most
-the size of `t` plus the total size of `S`; each round tests at most that many candidates. -/
+/-- **Subterm bound.** The number `|st(S ∪ {t})|` of subterms of `S` and `t` is at most the size of
+`t` plus the total size of `S`. Remark, not proved here: by the definitions of `saturation` and
+`saturationRound`, the saturation of `S` for `t` runs that many rounds, each testing at most that
+many candidates. -/
 theorem card_subtermSet_insert_le {A : Type u} [DecidableEq A] (S : Finset (Msg A))
     (t : Msg A) : (subtermSet (insert t S)).card ≤ t.size + ∑ s ∈ S, s.size := by
   have h := card_subtermSet_le (insert t S)
