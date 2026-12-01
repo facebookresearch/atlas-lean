@@ -25,9 +25,10 @@ Its characteristic determinant factors independently of the feed-forward entry w
 entries are fixed. For decay `s=1/τ` and cortical feedback product `c<0`, a positive cortical
 frequency exists at some nonnegative delay exactly when `−c>s²`; then it is `√(−c−s²)`.
 Both sine and cosine matter: (18)'s principal arcsine loses the quadrant for `s²<−c<2s²`.
-In (25) the quadratic coefficient starts with `6s²`, not `4s²`, and the constant coefficient
-contains `+a₂₂cs`, not `−a₂₂cs`. The STN–GPe eliminant is only necessary;
-there need not be four admissible frequencies, and (16) can divide by zero. These linear
+Expanding the zero-delay determinant gives `6s²` in the quadratic coefficient and `+a₂₂cs`
+in the constant coefficient; equation (25) prints `4s²` and `−a₂₂cs`, respectively.
+For the STN–GPe factor we prove a necessary polynomial condition, not its converse. We do not
+derive four admissible frequencies from it, and (16) can divide by zero. These linear
 mode results do not establish a nonlinear Hopf bifurcation, a stability interval, oscillation
 in patients, or any empirical fit. They do not cover the separate delays and times of (1).
 -/
@@ -253,8 +254,8 @@ theorem exists_cortical_frequency_iff {s c : ℝ} (hs : 0 < s) (hc : c < 0) :
   · intro h
     exact ⟨_, (cortical_frequency_iff hs hc).mpr ⟨h, rfl⟩⟩
 
-/-- A necessary, not sufficient, real polynomial condition for an imaginary root of the
-STN–GPe factor (8). Here `s=1/τ`, `a=a₂₂`, `p=a₁₂a₂₁` in the model; the algebra works
+/-- An imaginary root of the STN–GPe factor (8) satisfies this necessary polynomial condition
+(its converse is not proved here). Here `s=1/τ`, `a=a₂₂`, `p=a₁₂a₂₁` in the model; the algebra works
 for arbitrary real coefficients and lag. The proof never divides by `Q+p`, so also covers
 its zero, where using (16) to recover a phase can entail `0/0`. -/
 theorem stn_eliminant {s a p ω T : ℝ}
