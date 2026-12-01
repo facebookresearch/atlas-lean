@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.TraceFrickeHeckeU
+public import MathlibExt.NumberTheory.ModularForms.TraceGamma0New
 public import MathlibExt.NumberTheory.ModularForms.NewformHeckeUFrickeEigen
 import MathlibExt.NumberTheory.ModularForms.NormalizedEigenform
 
@@ -18,15 +19,15 @@ Let `f = ∑ aₙ qⁿ` be a normalized newform of weight `2` on `Γ₀(N)` (`Cu
 `p` a prime dividing `N`, with `M = N / p`.
 
 * The form `W_N f` is new, so its trace to level `M` vanishes
-  (`CuspForm.trace_eq_zero_of_mem_newSubmoduleGamma0`).
-* If `p² ∣ N`, conjugating that trace by `W_M` gives `U_p f = a_p f`
-  (`CuspForm.trace_fricke_slash_frickeGL_of_sq_dvd`), so `a_p = 0`
-  (`CuspForm.IsGamma0Newform.qCoeff_eq_zero_of_sq_dvd`).
+  (`CuspForm.trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0`).
+* If `p² ∣ N`, conjugating that trace by `W_M` gives `0 = U_p f = a_p f`: the first equality is
+  `CuspForm.trace_fricke_slash_frickeGL_of_sq_dvd` applied to the vanishing trace, the second the
+  eigenform equation. So `a_p = 0` (`CuspForm.IsGamma0Newform.qCoeff_eq_zero_of_sq_dvd`).
 * If `p ∥ N`, it gives `U_p f + f ∣ W = 0` for an Atkin–Lehner datum `W`
   (`CuspForm.trace_fricke_slash_frickeGL_of_atkinLehnerDatum`), so `f ∣ W = -a_p f`
   (`CuspForm.IsGamma0Newform.alSlash_eq_neg_smul`). The square of the matrix `!![p a, b; N, p]` of
   `W` is `p` times a matrix of `Γ₀(N)`, so `f ∣ W ∣ W = f` and `a_p² = 1`
-  (`CuspForm.IsGamma0Newform.qCoeff_eq_one_or_eq_neg_one`).
+  (`CuspForm.IsGamma0Newform.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd`).
 
 `CuspForm.IsGamma0Newform.qCoeff_of_prime_dvd` states both cases. In particular `a_p` is real and
 `|a_p| ≤ 1`.
@@ -37,8 +38,9 @@ Let `f = ∑ aₙ qⁿ` be a normalized newform of weight `2` on `Γ₀(N)` (`Cu
   Theorem 11.1.10(2)(b), p. 96 (statement only, printed for level `MN` and a character `ε` mod
   `MN/q`: `a_q = 0` if `q² ∣ MN`, and `a_q² = ε(q) q^{k-2}` if `q² ∤ MN`). The case here is `k = 2`
   with `ε` trivial.
-* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level* (2022), §3.3.1(1), p. 6: for a
-  new eigenform of level `Nℓ` with `ℓ ∤ N`, `w_ℓ f = ε(f) f` with `ε(f) = ±1` and
+* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §3.3.1(1), p. 6: for a new
+  eigenform of level `Nℓ` with `ℓ ∤ N`, `w_ℓ f = ε(f) f` with `ε(f) = ±1` and
   `a_ℓ(f) = -ε(f) ℓ^{(k-2)/2}` (statement, citing Atkin–Lehner).
 -/
 
@@ -72,7 +74,7 @@ theorem qCoeff_eq_zero_of_sq_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prim
   have hMN : p * c ≠ N := by
     rw [hNM]
     exact (lt_mul_left (Nat.pos_of_ne_zero hM0) hp.one_lt).ne
-  have htr := trace_eq_zero_of_mem_newSubmoduleGamma0 (Dvd.intro_left p hNM.symm) hMN
+  have htr := trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0 (Dvd.intro_left p hNM.symm) hMN
     (fricke_mem_newSubmoduleGamma0 hf.1)
   have key := trace_fricke_slash_frickeGL_of_sq_dvd hp hNM (dvd_mul_right p c) f
   rw [htr, FunLike.coe_zero, SlashAction.zero_slash, hf.heckeULin_eq_smul hp] at key
@@ -88,8 +90,8 @@ theorem alSlash_eq_neg_smul (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
     have h' : W.R = p * W.R := h.trans W.hM
     have := hp.one_lt
     nlinarith [Nat.pos_of_ne_zero hR0]
-  have htr := trace_eq_zero_of_mem_newSubmoduleGamma0 (Dvd.intro_left p W.hM.symm) hRN
-    (fricke_mem_newSubmoduleGamma0 hf.1)
+  have htr := trace_eq_zero_of_dvd_of_ne_of_mem_newSubmoduleGamma0 (Dvd.intro_left p W.hM.symm)
+    hRN (fricke_mem_newSubmoduleGamma0 hf.1)
   have key := trace_fricke_slash_frickeGL_of_atkinLehnerDatum hp W f
   rw [htr, FunLike.coe_zero, SlashAction.zero_slash, hf.heckeULin_eq_smul hp,
     FunLike.coe_smul] at key
@@ -162,8 +164,9 @@ private lemma nonempty_atkinLehnerDatum {p : ℕ} (hp : p.Prime) (hpN : p ∣ N)
   exact ⟨⟨R, hR, u, -v, by linear_combination huv⟩⟩
 
 -- If `p ∥ N` then `a_p = ±1`.
-theorem qCoeff_eq_one_or_eq_neg_one (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
-    (hpN : p ∣ N) (h2 : ¬ p ^ 2 ∣ N) : qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1 :=
+theorem qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd (hf : IsGamma0Newform f)
+    {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) (h2 : ¬ p ^ 2 ∣ N) :
+    qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1 :=
   hf.qCoeff_eq_one_or_eq_neg_one_of_atkinLehnerDatum hp
     (nonempty_atkinLehnerDatum hp hpN h2).some
 
@@ -175,13 +178,15 @@ the eigenvalue of the Atkin–Lehner involution `W_p` on `f`.
 Here `f` is a `CuspForm.IsGamma0Newform` on `Γ₀(N)`, `aₙ` is `ModularFormClass.qCoeff f n`, and
 `p ∥ N` is `¬ p ^ 2 ∣ N`. `W_p` is the slash `ModularForm.alSlash W 2` by the matrix
 `!![p a, b; N, p]` of an Atkin–Lehner datum `W : ModularForm.AtkinLehnerDatum N p`, with
-`p a - (N / p) b = 1`; such a datum exists when `p ∥ N`, and the statement holds for each one. -/
+`p a - (N / p) b = 1`, and the statement holds for each such datum. That a datum exists when
+`p ∥ N` is not part of this statement. -/
 theorem qCoeff_of_prime_dvd (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime) (hpN : p ∣ N) :
     (p ^ 2 ∣ N → qCoeff ⇑f p = 0) ∧
       (¬ p ^ 2 ∣ N → (qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1) ∧
         ∀ W : AtkinLehnerDatum N p, ∃ w : ℂ, (w = 1 ∨ w = -1) ∧
           alSlash W 2 ⇑f = w • ⇑f ∧ qCoeff ⇑f p = -w) :=
-  ⟨hf.qCoeff_eq_zero_of_sq_dvd hp, fun h2 => ⟨hf.qCoeff_eq_one_or_eq_neg_one hp hpN h2, fun W =>
+  ⟨hf.qCoeff_eq_zero_of_sq_dvd hp, fun h2 =>
+    ⟨hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2, fun W =>
     ⟨-qCoeff ⇑f p, (hf.qCoeff_eq_one_or_eq_neg_one_of_atkinLehnerDatum hp W).symm.imp
       (fun h => by rw [h, neg_neg]) (fun h => by rw [h]),
       hf.alSlash_eq_neg_smul hp W, (neg_neg _).symm⟩⟩⟩
@@ -191,7 +196,7 @@ private lemma qCoeff_eq_zero_or_one_or_neg_one (hf : IsGamma0Newform f) {p : ℕ
     (hpN : p ∣ N) : qCoeff ⇑f p = 0 ∨ qCoeff ⇑f p = 1 ∨ qCoeff ⇑f p = -1 := by
   by_cases h2 : p ^ 2 ∣ N
   · exact Or.inl (hf.qCoeff_eq_zero_of_sq_dvd hp h2)
-  · exact Or.inr (hf.qCoeff_eq_one_or_eq_neg_one hp hpN h2)
+  · exact Or.inr (hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2)
 
 -- The `q`-coefficients at primes dividing the level are real.
 open UpperHalfPlane in

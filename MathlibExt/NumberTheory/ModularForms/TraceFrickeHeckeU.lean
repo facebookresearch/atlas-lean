@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.TraceGamma0Cosets
-public import MathlibExt.NumberTheory.ModularForms.HeckeUNewSubspace
+public import MathlibExt.NumberTheory.ModularForms.HeckeOperator
+public import MathlibExt.NumberTheory.ModularForms.FrickeCuspForm
 
 /-!
 # The Fricke-conjugated trace from `Γ₀(pM)` to `Γ₀(M)`
@@ -32,10 +33,11 @@ The scalar `M` acts trivially in weight two.
 
 ## References
 
-* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level* (2022), §4, p. 8: the trace
-  (4.1) from level `Nℓ` to level `N`, `ℓ ∤ N`, and the formula `Tr_ℓ f = f + ℓ^{1−k/2} U_ℓ w_ℓ f`
-  stated after it. The identities here are formulas of the same kind, proved directly from the
-  coset representatives.
+* S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §4, p. 8: the trace (4.1) from
+  level `Nℓ` to level `N`, `ℓ ∤ N`, and the formula `Tr_ℓ f = f + ℓ^{1−k/2} U_ℓ w_ℓ f` stated
+  after it. The identities here are formulas of the same kind, proved directly from the coset
+  representatives.
 -/
 
 @[expose] public section
@@ -143,7 +145,7 @@ theorem trace_fricke_slash_frickeGL_of_sq_dvd {p M N : ℕ} [NeZero N] [NeZero M
   exact Finset.sum_congr rfl fun j _ =>
     fricke_slash_lower_slash_frickeGL hp.ne_zero hNM f j _ rfl
 
--- For an Atkin–Lehner datum `p a - M b = 1`, `N = pM`:
+-- For a prime `p` and an Atkin–Lehner datum `p a - M b = 1`, `N = pM`:
 -- `(Tr_{Γ₀(N)}^{Γ₀(M)} (W_N f)) ∣ W_M = U_p f + f ∣ W` in weight two.
 theorem trace_fricke_slash_frickeGL_of_atkinLehnerDatum {p N : ℕ} [NeZero N] (hp : p.Prime)
     (W : AtkinLehnerDatum N p) [NeZero W.R] (f : CuspForm (Gamma0 N) 2) :
