@@ -19,7 +19,12 @@ puts every $\bar k$-point in it. Its complement is closed with no $\bar k$-point
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md),
+  the affine Noetherian case of the openness of the flat locus
+- [Density of rational points over an algebraically closed field](../../schemes-and-morphisms/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md),
+  for the closed complement with no $\bar k$-point
+
+Its other inputs are listed under Expansion.
 
 ## Expansion
 

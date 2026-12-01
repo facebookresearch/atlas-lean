@@ -15,7 +15,12 @@ $\mathcal{O}_{Y,y} \to \mathcal{O}_{X,x}$ is flat and the fibre $X_y \to \operat
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md),
+  the Noetherian case of the openness of the flat locus
+- [Étaleness of a flat algebra at a prime](etaleness-of-a-flat-algebra-at-a-prime.md), on a flat
+  neighbourhood of $x$
+
+Its other inputs are listed under Expansion.
 
 ## Expansion
 
