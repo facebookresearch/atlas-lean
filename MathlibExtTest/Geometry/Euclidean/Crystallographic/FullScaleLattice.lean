@@ -13,9 +13,10 @@ public import MathlibExt.Geometry.Euclidean.Crystallographic.FullScaleLattice
 /-!
 # Tests for full-scale lattices
 
-These examples check that the integer lattice `ℤ²` in the plane is full-scale, and apply to it, and
-to an abstract full-scale lattice with a basis of short lattice vectors, the packing bound, the
-perpendicular-component bound, the bounded denominators and the bounded integer matrix entries.
+These examples check that the integer lattice `ℤ²` is full-scale and that at most 196 points of
+norm at most 2 in the plane are pairwise at distance at least 1, and apply the orthogonal-component
+bound, the bounded denominators, the coordinate bound and the bounded integer matrix entries to an
+abstract full-scale lattice with a basis of short lattice vectors.
 -/
 
 @[expose] public section
