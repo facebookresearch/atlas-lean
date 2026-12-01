@@ -26,6 +26,22 @@ After reflecting the angles to the full circle, the terms group in pairs on eith
 an evaluation angle. The closest pair is bounded separately, and a telescoping sum of
 logarithms of sines bounds the rest. This gives the upper bound of Trefethen's
 *Approximation Theory and Approximation Practice*, Theorem 15.2.
+
+For $n \ge 1$ and a real function $f$, if a polynomial $q$ of degree at most $n$ obeys
+$|f-q| \le E$ on $[-1,1]$, then the degree-$n$ Chebyshev interpolant of $f$ has error at most
+$(2 + (2/\pi)\log(n+1))E$ there. This is the interpolation bound in Theorem 16.1, written for
+any such comparison polynomial, with no continuity assumption needed.
+
+## References
+
+* Lloyd N. Trefethen, *Approximation Theory and Approximation Practice, Extended Edition*,
+  SIAM, Philadelphia (2019), Chapter 16, “Best and Near-Best,” Theorem 16.1, p. 120,
+  inequality (16.2), https://doi.org/10.1137/1.9781611975949.ch16.
+* Trefethen, same edition, Chapter 15, Theorem 15.1 for the near-best argument and
+  Theorem 15.2, inequality (15.8a), for the Chebyshev-extrema Lebesgue bound.
+* H. Ehlich and K. Zeller, *Auswertung der Normen von Interpolationsoperatoren*,
+  Mathematische Annalen 164 (1966), pp. 105–112, Theorem 4, the source Trefethen credits for
+  (15.8a).
 -/
 
 open Finset Polynomial Real
@@ -656,5 +672,50 @@ public theorem sum_abs_lagrange_basis_chebyshev_le {n : ℕ} (hn : 1 ≤ n) {x :
         (cot (((j : ℝ) + d) * a) + cot (((j : ℝ) + 1 - d) * a))) := by
       rw [← mul_sum, hsum, ht, abs_sin_shift hd hd']
     _ ≤ _ := paired_cot_sum_le hn hd hd'
+
+/-- **Chebyshev interpolants are near-best** (ATAP Theorem 16.1): for `n ≥ 1`, if a polynomial
+`q` of degree `≤ n` satisfies `|f - q| ≤ E` on `[-1, 1]`, then the Chebyshev interpolant
+`p_n` of the real function `f` satisfies `|f - p_n| ≤ (2 + (2/π) log(n + 1)) E` there.
+Taking `q` the best approximation gives the usual form `‖f - p_n‖ ≤ (2 + (2/π) log(n + 1))
+‖f - p_n^*‖`. -/
+public theorem abs_sub_chebInterp_le_of_near_best {f : ℝ → ℝ} {n : ℕ} (hn : 1 ≤ n)
+    {q : ℝ[X]} (hq : q.natDegree ≤ n) {E : ℝ}
+    (hE : ∀ y ∈ Set.Icc (-1 : ℝ) 1, |f y - q.eval y| ≤ E) {x : ℝ}
+    (hx : x ∈ Set.Icc (-1) 1) :
+    |f x - (Lagrange.interpolate (Finset.univ : Finset (Fin (n + 1)))
+        (fun j => Chebyshev.node n j) (fun j => f (Chebyshev.node n j))).eval x| ≤
+      (2 + 2 / π * Real.log (n + 1)) * E := by
+  let v (j : Fin (n + 1)) := Chebyshev.node n j
+  let interpolate := Lagrange.interpolate Finset.univ v
+  let a (j : Fin (n + 1)) := f (v j)
+  let b (j : Fin (n + 1)) := q.eval (v j)
+  have hq_interp : q = interpolate b := by
+    apply Lagrange.eq_interpolate (cheb_node_injective n).injOn
+    rw [Finset.card_univ, Fintype.card_fin]
+    exact q.degree_le_natDegree.trans_lt (by exact_mod_cast Nat.lt_succ_of_le hq)
+  let basisValue (j : Fin (n + 1)) := (Lagrange.basis Finset.univ v j).eval x
+  have hresidual : |(interpolate a).eval x - q.eval x| ≤ (2 / π * log (n + 1) + 1) * E := by
+    rw [← eval_sub, hq_interp, ← map_sub]
+    change |(Lagrange.interpolate Finset.univ v (a - b)).eval x| ≤ _
+    simp only [Lagrange.interpolate_apply, eval_finsetSum, eval_mul, eval_C, Pi.sub_apply]
+    change |∑ j, (a j - b j) * basisValue j| ≤ _
+    calc
+      _ ≤ ∑ j, |a j - b j| * |basisValue j| := by
+        simpa only [abs_mul] using
+          Finset.abs_sum_le_sum_abs (fun j ↦ (a j - b j) * basisValue j) Finset.univ
+      _ ≤ ∑ j, E * |basisValue j| :=
+        Finset.sum_le_sum fun j _ ↦
+          mul_le_mul_of_nonneg_right (hE (v j) Chebyshev.node_mem_Icc) (abs_nonneg _)
+      _ ≤ _ := by
+        rw [← Finset.mul_sum, mul_comm E]
+        exact mul_le_mul_of_nonneg_right (sum_abs_lagrange_basis_chebyshev_le hn hx)
+          ((abs_nonneg _).trans (hE x hx))
+  change |f x - (interpolate a).eval x| ≤ _
+  calc
+    _ ≤ |f x - q.eval x| + |(interpolate a).eval x - q.eval x| := by
+      rw [abs_sub_comm ((interpolate a).eval x) (q.eval x)]
+      exact abs_sub_le _ _ _
+    _ ≤ E + (2 / π * log (n + 1) + 1) * E := add_le_add (hE x hx) hresidual
+    _ = _ := by ring
 
 end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted

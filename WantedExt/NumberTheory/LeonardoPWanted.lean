@@ -50,6 +50,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.NumberTheory.LeonardoPCompanionQPowApply
+public import MathlibExt.NumberTheory.LeonardoPStrideSum
 
 set_option autoImplicit false
 
@@ -57,44 +58,7 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.LeonardoPWanted
 
-/-- **The Hankel matrix $R_{p,m}$.** For a natural number $p$, a sequence
-$H : \mathbb{Z} \to \mathbb{Z}$ and a natural number $m$, $R_{p,m}$ is the $(2p+1) \times (2p+1)$
-integer matrix, with rows and columns indexed by $0, 1, \dots, 2p$, whose $(a, b)$ entry is
-$H(m - a - b)$. -/
-def rMatrix (p : ℕ) (H : ℤ → ℤ) (m : ℕ) :
-    Matrix (Fin (2 * p + 1)) (Fin (2 * p + 1)) ℤ :=
-  Matrix.of fun a b => H ((m : ℤ) - a.val - b.val)
 
-/-- **Stride sums of the generalized Leonardo $p$-numbers.** Let $p \ge 1$ and $k \ge 1$ be
-natural numbers, and let $\mathcal{L}_{p,k}$ denote the generalized Leonardo $p$-numbers
-($\mathcal{L}_{p,k}(j) = 1$ for $0 \le j \le p$ and
-$\mathcal{L}_{p,k}(j) = \mathcal{L}_{p,k}(j-1) + \mathcal{L}_{p,k}(j-p-1) + k$ for $j > p$).
-Then for all natural numbers $m \le p$ and $n$, the sum
-$S = \sum_{i=0}^{n} \mathcal{L}_{p,k}((p+1)i + m)$ satisfies
-$S = \mathcal{L}_{p,k}((p+1)n + m + 1) - kn$ if $m < p$, and
-$S = \mathcal{L}_{p,k}((p+1)(n+1)) - k(n+1) - 1$ if $m = p$.
-
-Source: "On Generalized Leonardo `p`-Numbers", Journal
-of Integer Sequences 27 (2024), Article 24.4.6, Theorem 4. -/
-theorem_wanted sum_leonardoPK_stride (p k m n : ℕ)
-    (hp : 1 ≤ p) (hk : 1 ≤ k) (hm : m ≤ p) :
-    ∑ i ∈ Finset.range (n + 1), leonardoPK p k ((p + 1) * i + m) =
-      if m < p then
-        leonardoPK p k ((p + 1) * n + m + 1) - (k : ℤ) * n
-      else
-        leonardoPK p k ((p + 1) * (n + 1)) - (k : ℤ) * (n + 1) - 1
-
-/-- **Fibonacci $p$-numbers as differences of $A_p$.** For all natural numbers $p \ge 1$ and
-$n \ge 1$, the Fibonacci $p$-number $F_p(n)$ equals $A_p(n) - A_p(n-p)$. Here
-$A_p : \mathbb{Z} \to \mathbb{Z}$ is the sequence with $A_p(t) = 0$ for $-p \le t \le 0$,
-$A_p(t) = 1$ for $1 \le t \le p$, and $A_p(t) = A_p(t-1) + A_p(t-p) - A_p(t-2p-1)$ for every
-integer $t$.
-
-Source: "On Generalized Leonardo `p`-Numbers", Journal
-of Integer Sequences 27 (2024), Article 24.4.6, Theorem 5. -/
-theorem_wanted fibonacciP_eq_seqAZ_sub (p n : ℕ) (hp : 1 ≤ p)
-    (hn : 1 ≤ n) :
-    (MetaMathlibExt.fibonacciP p n : ℤ) = seqAZ p (n : ℤ) - seqAZ p ((n : ℤ) - p)
 
 /-- **The sequence $A_p$ as a sum of Fibonacci $p$-numbers.** For natural numbers $p$, $j$ and $m$
 with $j < p$, the auxiliary sequence $A_p$ and the Fibonacci $p$-numbers $F_p$ satisfy
@@ -148,22 +112,6 @@ theorem_wanted seqAZ_eq_seqBZ (p n : ℕ) (hp : 2 ≤ p) :
       if n % p = 0 then seqBZ p ((n : ℤ) + 1) - 1
       else seqBZ p ((n : ℤ) + 1)
 
-/-- **Powers of $Q_p$ shift the Hankel matrices $R_{p,m}$.** Let $p \ge 2$ be a natural number and
-let $H : \mathbb{Z} \to \mathbb{Z}$ satisfy $H(t) = H(t-1) + H(t-p) - H(t-2p-1)$ for every
-integer $t$. For a natural number $m$, let $R_{p,m}$ be the $(2p+1) \times (2p+1)$ integer matrix
-whose $(a, b)$ entry is $H(m - a - b)$ for $0 \le a, b \le 2p$, and let $Q_p$ be the
-$(2p+1) \times (2p+1)$ companion matrix with entries $1$ at $(0, 0)$, at $(p-1, 0)$ and on the
-superdiagonal, $-1$ at $(2p, 0)$, and $0$ elsewhere. Then $R_{p,m} Q_p^n = R_{p,m+n}$ for all
-natural numbers $m \ge 1$ and $n$.
-
-Source: "On Generalized Leonardo `p`-Numbers", Journal
-of Integer Sequences 27 (2024), Article 24.4.6,
-Theorem 10. -/
-theorem_wanted rMatrix_mul_companionQ_pow (p : ℕ) (hp : 2 ≤ p)
-    (H : ℤ → ℤ)
-    (hH : ∀ n : ℤ, H n = H (n - 1) + H (n - p) - H (n - 2 * p - 1))
-    (m n : ℕ) (hm : 1 ≤ m) :
-    rMatrix p H m * companionQ p ^ n = rMatrix p H (m + n)
 
 /-- **Convolution identity for sequences in $H(p)$.** Let $p \ge 2$ be a natural number and let
 $\mathcal{H} : \mathbb{Z} \to \mathbb{Z}$ be a sequence in $H(p)$, that is,

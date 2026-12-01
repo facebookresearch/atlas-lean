@@ -40,8 +40,9 @@ nothing; no code imported).
 open Asymptotics Filter
 
 /-- `f_ε(p)`: the least `m ≥ 1` such that `∑_{n ≤ N} (n / p) < ε N` for every `N ≥ m`, where
-`(n / p)` is the Legendre symbol (`jacobiSym n p` for prime `p`); it exists for `ε > 0`, since the
-partial sums are bounded by `p`. -/
+`(n / p)` is the Legendre symbol (`jacobiSym n p` for prime `p`), and `0` if there is no such `m`.
+Known, not proved here: for `ε > 0` and an odd prime `p` such an `m` exists, since the partial sums
+are bounded by `p`. -/
 noncomputable def characterSumThreshold (ε : ℝ) (p : ℕ) : ℕ :=
   sInf {m : ℕ | 1 ≤ m ∧ ∀ N : ℕ, m ≤ N → ((∑ n ∈ Finset.Icc 1 N, jacobiSym n p : ℤ) : ℝ) < ε * N}
 

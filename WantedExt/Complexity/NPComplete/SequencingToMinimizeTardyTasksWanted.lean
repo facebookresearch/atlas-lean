@@ -21,6 +21,7 @@ doi:10.1016/0377-2217(80)90111-3, Theorem 1.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -61,11 +62,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from CLIQUE (`Cslib.Complexity.Karp.cliqueDec`).
 -/
 
 /-- An instance: the pairs `(l(t), d(t))` of length and deadline of the tasks `0, …, n - 1`,
@@ -110,12 +109,18 @@ noncomputable def sequencingToMinimizeTardyTasksDec :
   | some i => decide (WellFormed i ∧ SequencingToMinimizeTardyTasksFeasible i)
   | none => false
 
-/-- **SEQUENCING TO MINIMIZE TARDY TASKS is NP-complete.** Source: Garey and Johnson
-(1979), [SS2] and Section 3.2.3; Lenstra and Rinnooy Kan (1980), Theorem 1. -/
-public theorem_wanted sequencingToMinimizeTardyTasks_npComplete :
-    sequencingToMinimizeTardyTasksDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sequencingToMinimizeTardyTasksDec
+/-- **SEQUENCING TO MINIMIZE TARDY TASKS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted sequencingToMinimizeTardyTasks_mem_NP :
+    sequencingToMinimizeTardyTasksDec ∈ Cslib.Complexity.NP
+
+/-- **CLIQUE reduces to SEQUENCING TO MINIMIZE TARDY TASKS.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS2] and Section 3.2.3; Lenstra
+and Rinnooy Kan (1980), Theorem 1. -/
+public theorem_wanted cliqueDec_polyManyOneRed_sequencingToMinimizeTardyTasks :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.cliqueDec sequencingToMinimizeTardyTasksDec
 
 end MetaMathlibExt.Complexity.NPComplete.SequencingToMinimizeTardyTasks
