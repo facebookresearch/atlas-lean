@@ -9,4 +9,5 @@ Invasion rates, stochastic persistence and exclusion, random-environment branchi
 - [Second derivatives of population growth rates](second-derivatives-of-population-growth-rates.md)
 - [Eigenvalue sensitivity formula: further results](eigenvalue-sensitivity-formula-further-results.md)
 - [Stochastic growth rate of random products of projection matrices](furstenberg-kesten-almost-sure-stochastic-growth-rate-of-random-matrix.md)
+- [Integrodifference equations in random environments](integrodifference-equations-in-random-environments/README.md)
 - [Stochastic population models](stochastic-population-models/README.md)
