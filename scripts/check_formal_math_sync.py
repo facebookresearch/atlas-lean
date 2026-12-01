@@ -388,9 +388,43 @@ def unique_fields(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
+def nested_files(files) -> list[tuple[Path, Path]]:
+    """The pairs (outer, inner) of ledger files where `inner` would sit inside `outer`, as in a
+    directory of that name. A legacy shard and a module file can collide so, but only when a
+    source directory is named like a ledger file, as in `<library>/X.json/Y.lean`."""
+    files = set(files)
+    return [(parent, path) for path in sorted(files) for parent in path.parents if parent in files]
+
+
+def placed_modules(manifest_path: Path, manifest: dict, modules, moving) -> set[str]:
+    """The rows to keep in module files: `modules`, the rows already there, and each row of
+    `moving` whose module file collides with no other ledger file. A row whose module file would
+    sit inside another ledger file, or contain one, stays in its legacy shard until that path is
+    free; a row already in its module file never moves back."""
+    placed = set(modules) | set(moving)
+    if manifest["schema_version"] != SHARDED_SCHEMA_VERSION:
+        return placed
+    movable = set(moving) - set(modules)
+    while True:
+        homes = {row["path"]: (module_path if row["path"] in placed else shard_path)(manifest_path, row["path"])
+                 for row in manifest["rows"]}
+        files = {home: path for path, home in homes.items() if path in placed}
+        stay = set()
+        for outer, inner in nested_files(homes.values()):
+            for home in (inner, outer):  # the inner file gives way first
+                if files.get(home) in movable:
+                    stay.add(files[home])
+                    break
+        if not stay:
+            return placed
+        placed -= stay
+        movable -= stay
+
+
 def manifest_documents(manifest_path: Path, manifest: dict, modules=frozenset()) -> dict[Path, str]:
     """Serialize the logical ledger to its on-disk layout without changing any row: a row whose
-    path is in `modules` to its module file, any other to its legacy shard."""
+    path is in `modules` to its module file, any other to its legacy shard. Refuses a layout with
+    a file inside another (see `placed_modules`)."""
     version = manifest["schema_version"]
     if version == SCHEMA_VERSION:
         return {manifest_path: dump_manifest(manifest)}
@@ -400,6 +434,8 @@ def manifest_documents(manifest_path: Path, manifest: dict, modules=frozenset())
     for row in manifest["rows"]:
         home = module_path if row["path"] in modules else shard_path
         groups.setdefault(home(manifest_path, row["path"]), []).append(row)
+    for outer, inner in nested_files(groups):
+        raise ValueError(f"{inner} would sit inside another ledger file, {outer}")
     header = {key: value for key, value in manifest.items() if key != "rows"}
     documents = {manifest_path: json.dumps(header, indent=2, ensure_ascii=False, sort_keys=True) + "\n"}
     for shard, rows in sorted(groups.items()):
@@ -480,16 +516,17 @@ def write_manifest(manifest_path: Path, manifest: dict, *, paths: list[str] | No
     """Write the ledger, or just the files that the edited paths leave and enter.
 
     In the sharded layout a row whose path is in `modules` goes to its module file, and so does
-    every edited path; a legacy shard left without rows is deleted. Either every file changes or,
-    on failure, none does."""
+    every edited path whose module file collides with no other ledger file (`placed_modules`); a
+    legacy shard left without rows is deleted. Either every file changes or, on failure, none does."""
     sharded = manifest["schema_version"] == SHARDED_SCHEMA_VERSION
     if paths is not None and sharded:
-        modules = set(modules) | set(paths)
+        modules = placed_modules(manifest_path, manifest, modules, paths)
     documents: dict[Path, str | None] = dict(manifest_documents(manifest_path, manifest, modules))
     if paths is not None and sharded:
         targets = {home(manifest_path, path) for path in paths for home in (shard_path, module_path)}
-        documents = {target: documents.get(target) for target in targets
-                     if target in documents or target.exists()}  # None: an emptied legacy shard
+        # None: an emptied legacy shard. A directory is left alone: it holds other rows' module files.
+        documents = {target: documents.get(target) for target in targets if target in documents
+                     or target.is_symlink() or (target.exists() and not target.is_dir())}
     # Validate and stage every changed file before replacing or deleting any ledger document.
     changes: dict[Path, tuple[bytes | None, bytes | None, int]] = {}
     for target, text in documents.items():

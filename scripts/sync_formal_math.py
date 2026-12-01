@@ -32,8 +32,8 @@ from check_formal_math_sync import (  # noqa: E402  (the checker owns the header
     BACKPORT, MANIFEST, ROOTS, SCHEMA_VERSION, UPSTREAM_REPOSITORY, count_rows, is_flt,
     git as atlas_git,
     last_committed_text, leading_notice, library_files, load, load_revision, manifest_documents,
-    manifest_rel, module_rows, retired_row, row_structure_problems, shard_directory, sha256, split_published,
-    upstream_body, worktree_shards, write_manifest,
+    manifest_rel, module_rows, placed_modules, retired_row, row_structure_problems, shard_directory, sha256,
+    split_published, upstream_body, worktree_shards, write_manifest,
 )
 
 ZERO = "0" * 40
@@ -333,10 +333,10 @@ def main(argv: list[str] | None = None) -> int:
         except OSError as error:
             print(f"sync: cannot write report {a.report}: {error}; ledger not written", file=sys.stderr)
             return 1
-    # Every existing row stays in the file it is in, and a new row goes to its own module file: a
-    # sync that moved rows would rewrite the whole ledger.
+    # Every existing row stays in the file it is in, and a new row goes to its own module file
+    # unless another ledger file holds that path: a sync that moved rows would rewrite the whole ledger.
     new_rows = {row["path"] for row in manifest["rows"]} - {row["path"] for row in previous.get("rows", [])}
-    write_manifest(manifest_path, manifest, modules=kept | new_rows)
+    write_manifest(manifest_path, manifest, modules=placed_modules(manifest_path, manifest, kept, new_rows))
     print(f"wrote ledger at {manifest_path} ({len(manifest['rows'])} rows)")
     return 0
 

@@ -27,7 +27,11 @@ A row recorded in both files, or in any other file, fails, and so does a symlink
 the files that row leaves and enters, and delete a legacy shard they empty; if a write fails, the
 ledger is left as it was. A sync keeps every existing row in the file it is in and writes each new
 row to its module file. Nothing moves the other rows, so the legacy shards empty as their rows are
-edited, without a bulk migration. The checker validates the whole logical ledger together,
+edited, without a bulk migration. A row whose module file would sit inside another ledger file, or
+contain one, stays in its legacy shard until that path is free. This happens only when a source
+directory is named like a ledger file: `MathlibExt/X.json/Y.lean` needs a directory
+`formal-math-sync.d/MathlibExt/X.json/` while the legacy shard of `MathlibExt/X/` is a file of that
+name. No row ever leaves its module file. The checker validates the whole logical ledger together,
 including cross-domain copies and renames, and compares it with the base by path, wherever a
 row lives.
 
