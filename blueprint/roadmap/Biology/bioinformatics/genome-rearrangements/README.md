@@ -14,6 +14,7 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 
 - [Weighted double-cut-and-join distance](weighted-double-cut-and-join-distance/README.md)
 - [Distance estimation under the fragile breakage model](fragile-breakage-model-distance-estimation/README.md)
+- [Greedy breakpoint algorithm for sorting by reversals: further results](greedy-breakpoint-bound-for-unsigned-sorting-by-reversals-further-results.md)
 - [Cost-constrained double-cut-and-join scenarios](cost-constrained-double-cut-and-join-scenarios/README.md)
 - [Counting complexity of single-cut genome rearrangement scenarios and medians](counting-complexity-of-single-cut-genome-rearrangement-scenarios-and-medians.md)
 - [Counting single cut-and-join sorting scenarios](counting-single-cut-and-join-sorting-scenarios/README.md)

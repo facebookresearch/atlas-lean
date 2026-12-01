@@ -1,6 +1,6 @@
 # Regions of small suboptimality
 
-Let $(P_{h,i})$ be a [tree of coverings](tree-of-coverings.md) of $\mathcal X$ and $\ell$ a
+Let $(P_{h,i})$ be a [tree of coverings](trees-of-coverings/tree-of-coverings.md) of $\mathcal X$ and $\ell$ a
 [dissimilarity](dissimilarity.md) such that the regions [shrink geometrically](geometrically-shrinking-regions.md) with
 constants $\nu_1$, $\rho$, $\nu_2$, and let the mean-payoff function $f$ of a Markov kernel from $\mathcal X$ to
 $[0, 1]$ (see [mean-payoff function](mean-payoff-function.md)) be [weakly Lipschitz](weakly-lipschitz-function.md) with
@@ -30,7 +30,7 @@ $c\nu_1\rho^h + \eta + \max\{c\nu_1\rho^h + \eta, \nu_1\rho^h\}$. Letting $\eta 
 
 ## Depends on
 
-- [Tree of coverings](tree-of-coverings.md)
+- [Tree of coverings](trees-of-coverings/tree-of-coverings.md)
 - [Noisy evaluations](noisy-evaluations.md)
 - [Mean-payoff function](mean-payoff-function.md)
 - [Best mean payoff](best-mean-payoff.md)
