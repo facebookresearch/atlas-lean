@@ -31,12 +31,13 @@ namespace CuspForm
 
 variable {D : ℕ} [NeZero D]
 
-/-- The translation `z ↦ z + q` of the upper half-plane, as the matrix `[[1, q], [0, 1]]` of
-`GL(2, ℝ)`, the image of Mathlib's `GeneralLinearGroup.upperRightHom q` in `GL(2, ℚ)`. -/
+/-- **Translation by a rational.** The translation `z ↦ z + q` of the upper half-plane, as the
+matrix `[[1, q], [0, 1]]` of `GL(2, ℝ)`: the image in `GL(2, ℝ)` of Mathlib's
+`GeneralLinearGroup.upperRightHom q ∈ GL(2, ℚ)`. -/
 noncomputable def twistTranslate (q : ℚ) : GL (Fin 2) ℝ :=
   GeneralLinearGroup.map (Rat.castHom ℝ) (GeneralLinearGroup.upperRightHom q)
 
-/-- For a Dirichlet character `χ` modulo `D`, the function
+/-- **Twist by a Dirichlet character.** For a Dirichlet character `χ` modulo `D`, the function
 `g(χ̄)⁻¹ ∑_{u mod D} χ̄(u) f|_k [[1, u/D], [0, 1]]`, with `g(χ̄)` the Gauss sum of `χ̄ = χ⁻¹` for
 the standard additive character. For primitive `χ` it is the twist `f ⊗ χ` of `f` by `χ`, with
 coefficients `χ(n) a_n(f)` (`CuspForm.twistFun_properties`). For imprimitive `χ` the Gauss sum
