@@ -30,8 +30,11 @@ These are stipulated-law identities, not reserves inference.
 
 ## ii. Key results
 
-- `ReservoirBalance.produced_mass_eq`: the produced-mass identity, with
-  depletion positive and injection negative.
+- `ReservoirBalance.produced_mass_eq`: the produced-mass identity.
+- `ReservoirBalance.produced_mass_pos` and
+  `ReservoirBalance.produced_mass_neg_of_pressure_increase`: for positive
+  `Vp`, `rho0` and `cfl`, depletion gives positive and injection negative
+  produced mass.
 - `ReservoirBalance.porevolume_identified`: pore volume from produced
   mass under a nonzero pressure excursion.
 - `ReservoirBalance.not_identified_at_initial`: zero excitation cannot
