@@ -927,17 +927,59 @@ say exactly what is proved.
 
 ## PhyslibExt (third round)
 
-The third round ports the physics remainder in parts: the random-cluster (FK), Ising, sharpness,
-Onsager, Beffara–Duminil-Copin, percolation, OSSS and wall modules that the physics results need.
-This table lists 301 of the 357 sources accounted for so far (of 635): 299 rows name new modules and
-2 name existing modules of the root libraries that already cover their sources; the ported modules
-of the other 56 were removed (see "Ported, then deleted" below). The remaining 278 sources are
-listed under "Physics remainder, not yet ported" below. Duplicate and vacuous declarations were
-removed during the port. Several ported modules state conditional results or record refutations;
-their module docs say exactly what is proved.
+The third round ported the physics remainder: the random-cluster (FK), Ising, sharpness, Onsager,
+Beffara–Duminil-Copin, percolation, OSSS and wall modules that the physics results need. This table
+lists 579 of the 635 sources: 577 rows name new modules and 2 name existing modules of the root
+libraries that already cover their sources; the ported modules of the other 56 were removed (see
+"Ported, then deleted" below). Duplicate and vacuous declarations were removed during the port.
+Several ported modules state conditional results or record refutations; their module docs say
+exactly what is proved.
 
 | Source file | Module |
 | --- | --- |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/ActiveInfluence.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ActiveInfluence` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/ActiveInfluenceQOne.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ActiveInfluenceQOne` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/ActiveRussoHamming.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ActiveRussoHamming` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/AnimalLLN.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.AnimalLLN` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/AnimalLLNas.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.AnimalLLNAlmostSure` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/AnimalLLNsigned.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.AnimalLLNSigned` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/ClusterDomination.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ClusterDomination` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/ClusterMoments.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ClusterMoments` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/Duality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Duality` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/EulerTorus.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.EulerTorus` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/FiniteMoments.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.FiniteMoments` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/FiniteMomentsFull.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ClusterSizeMoments` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/Hamming.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Hamming` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/LongRectangleGeometry.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.LongRectangleGeometry` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/LongRectangleSqrtTrick.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.LongRectangleSqrtTrick` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/LongRectangleTorusCover.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.LongRectangleTorusCover` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/LongRectangleTorusPushforward.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.LongRectangleTorusPushforward` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/LongRectangleTranslationClosure.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.LongRectangleTranslationClosure` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/MaxInfluenceHalf.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.MaxInfluenceHalf` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/MaxInfluencePBiased.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.MaxInfluencePBiased` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/PlanarFKDuality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.PlanarFKDuality` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/RussoHamming.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.RussoHamming` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/SymmetricThreshold.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.SymmetricThreshold` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/ThresholdLift.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ThresholdLift` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusCellComplement.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusCellComplement` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusCellCrossing.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusCellCrossing` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusCellDefectClassify.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusCellDefectClassify` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusCellDual.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusCellDual` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusCellFKDuality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusCellFKDuality` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusCellRN.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusCellRN` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusConnected.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusConnected` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusDefectComplement.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusDefectComplement` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusFKDuality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusFKDuality` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusGeometricEuler.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusGeometricEuler` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusSquareCrossing.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusSquareCrossing` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusSquareCrossingCounterexample.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusSquareCrossingCounterexample` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusSquareCrossingCover.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusSquareCrossingCover` |
+| `Atlas/StatisticalMechanics/Code/BeffaraDC/TorusWindingThinObstruction.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.TorusWindingThinObstruction` |
+| `Atlas/StatisticalMechanics/Code/FK/ActiveBoundaryEdges.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.ActiveBoundaryEdges` |
+| `Atlas/StatisticalMechanics/Code/FK/ActiveBoundaryEquiv.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.ActiveBoundaryEquiv` |
+| `Atlas/StatisticalMechanics/Code/FK/ActiveEdgeRussoP.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.ActiveEdgeRussoP` |
+| `Atlas/StatisticalMechanics/Code/FK/ActiveEdges.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.ActiveEdges` |
+| `Atlas/StatisticalMechanics/Code/FK/BoundaryEdgeAbsorption.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BoundaryEdgeAbsorption` |
 | `Atlas/StatisticalMechanics/Code/FK/BoundaryRusso.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BoundaryRusso` |
 | `Atlas/StatisticalMechanics/Code/FK/BoundaryScoreLipschitz.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BoundaryScoreLipschitz` |
 | `Atlas/StatisticalMechanics/Code/FK/BoxConnectionFullConnection.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BoxConnectionInfiniteConnection` |
@@ -952,32 +994,258 @@ their module docs say exactly what is proved.
 | `Atlas/StatisticalMechanics/Code/FK/DlrInfiniteSandwich.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.DlrInfiniteSandwich` |
 | `Atlas/StatisticalMechanics/Code/FK/EdgeConfigEventLaw.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.EdgeConfigEventLaw` |
 | `Atlas/StatisticalMechanics/Code/FK/EdgeMarginalInfinite.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.EdgeMarginalInfinite` |
+| `Atlas/StatisticalMechanics/Code/FK/EdgeSubsetDomainMarkov.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.EdgeSubsetDomainMarkov` |
+| `Atlas/StatisticalMechanics/Code/FK/FKGeneralQClusterFKG.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FKGeneralQClusterFKG` |
 | `Atlas/StatisticalMechanics/Code/FK/FKGeneralQInfiniteFKG.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FKGeneralQInfiniteFKG` |
 | `Atlas/StatisticalMechanics/Code/FK/FKGeneralQTranslation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FKGeneralQTranslation` |
 | `Atlas/StatisticalMechanics/Code/FK/FKLimitsAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FKQ2InfiniteVolumeLimits` |
 | `Atlas/StatisticalMechanics/Code/FK/FKLimitsErgodicUncond.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.WiredLimitErgodicity` |
 | `Atlas/StatisticalMechanics/Code/FK/FKQ2Sharp.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FKQ2Sharp` |
 | `Atlas/StatisticalMechanics/Code/FK/FinitePatternEnergy.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FinitePatternEnergy` |
+| `Atlas/StatisticalMechanics/Code/FK/FreeDLRExtreme.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FreeDLRExtreme` |
 | `Atlas/StatisticalMechanics/Code/FK/FreeDLRKernel.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FreeDLRKernel` |
 | `Atlas/StatisticalMechanics/Code/FK/FreeNestedDecreasing.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FreeNestedDecreasing` |
+| `Atlas/StatisticalMechanics/Code/FK/FreePairMixingFromTail.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FreePairMixingFromTail` |
 | `Atlas/StatisticalMechanics/Code/FK/FreeTailErgodicityPrereq.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TailEventWindow` |
+| `Atlas/StatisticalMechanics/Code/FK/FreeTailTriviality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.FreeTailTriviality` |
+| `Atlas/StatisticalMechanics/Code/FK/HexagonalOffCentre.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.HexagonalTranslatedBoxes` |
+| `Atlas/StatisticalMechanics/Code/FK/HexagonalSharpness.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.HexagonalSharpness` |
+| `Atlas/StatisticalMechanics/Code/FK/HexagonalSharpnessOffCentre.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.HexagonalOSSSUniform` |
+| `Atlas/StatisticalMechanics/Code/FK/HexagonalSharpnessThreshold.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.HexagonalSharpnessThreshold` |
 | `Atlas/StatisticalMechanics/Code/FK/InclusionExclusion.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.InclusionExclusion` |
 | `Atlas/StatisticalMechanics/Code/FK/IndexedBoundaryCondition.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.IndexedBoundaryCondition` |
+| `Atlas/StatisticalMechanics/Code/FK/IndexedEdgeLumping.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.IndexedEdgeLumping` |
 | `Atlas/StatisticalMechanics/Code/FK/InfiniteFiniteEnergy.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.InfiniteFiniteEnergy` |
+| `Atlas/StatisticalMechanics/Code/FK/InhomogeneousFKG.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.InhomogeneousFKG` |
 | `Atlas/StatisticalMechanics/Code/FK/IvDensityDeviation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.OpenCountDensityDeviation` |
 | `Atlas/StatisticalMechanics/Code/FK/OffCentreConditionalLowerProduct.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.OffCentreConditionalLowerProduct` |
 | `Atlas/StatisticalMechanics/Code/FK/OffCentreEventLaw.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.OffCentreEventLaw` |
 | `Atlas/StatisticalMechanics/Code/FK/OffCentreFreeDomination.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.OffCentreFreeDomination` |
 | `Atlas/StatisticalMechanics/Code/FK/PairMixingGenMixing.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PairMixingGenMixing` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarAspectOrientationNoGo.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.FKGIncreasingComparisonNoGo` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarBurtonKeaneCore.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.BurtonKeaneCore` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarBurtonKeaneMerge.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.BurtonKeaneMerge` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarBurtonKeanePattern.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.BurtonKeanePattern` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarBurtonKeaneTail.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.BurtonKeaneTail` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarBurtonKeaneTrifurcation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.BurtonKeaneTrifurcation` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarBurtonKeaneUniqueness.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.BurtonKeaneUniqueness` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCanonicalErgodicity.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CanonicalErgodicity` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCanonicalFKG.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CanonicalFKG` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCanonicalFiniteEnergy.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CanonicalFiniteEnergy` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCanonicalSheffieldFKG.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CanonicalSheffieldFKG` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCanonicalTranslation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CanonicalTranslation` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCoherentLimit.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CoherentLimit` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCoverage.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Coverage` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCoverageShells.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CoverageShells` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCoverageUpgrade.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CoverageUpgrade` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCriticalAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CriticalAssembly` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCriticalReduction.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CriticalReduction` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarCrossingGluing.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.CrossingGluing` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarDiagonalLimit.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.DiagonalLimit` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarDualBurtonKeane.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.DualBurtonKeane` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarDualPair.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.DualPair` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarDuality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Duality` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarGraph.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Graph` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarParameterMonotonicity.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.ParameterMonotonicity` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarPercolationApproximation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.PercolationApproximation` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffield.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.Basic` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldAdaptiveEndpoint.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.CrossNestedEndpoint` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldAdjacentHeight.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.AdjacentHeight` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldApproximatePreference.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.ApproximatePreference` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldArrayClosure.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.ArrayClosure` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldAxisNegation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.AxisNegation` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldAxisSwap.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.AxisSwap` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldBoundaryBandAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.BoundaryBandAssembly` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldBoundaryBandPadding.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.BoundaryBandPadding` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldBoundaryEnlargement.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.BoundaryEnlargement` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldBoundaryGrid.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.BoundaryGrid` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldCommonArray.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.CommonArray` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldCommonRectangle.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.CommonRectangle` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldCommonSquareEnlarge.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.CommonSquareEnlarge` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldConnectorReadyCommonSquare.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.ConnectorReadyCommonSquare` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldCrosscut.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.Crosscut` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldCrossingFromArms.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.CrossingFromArms` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDeepConnector.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DeepConnector` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDeepConnectorCage.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DeepConnectorCage` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDeepConnectorCageSchedule.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DeepConnectorCageSchedule` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDeepConnectorCrosscut.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DeepConnectorCrosscut` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDeepConnectorMeasureClosure.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DeepConnectorMeasureClosure` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDeepConnectorRows.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DeepConnectorRows` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDeepTemplateGridAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DeepTemplateGridAssembly` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDualBoundaryBands.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DualBoundaryBands` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDualTranslated.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DualTranslated` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldDualTransverse.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.DualTransverse` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldExclusion.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.TemplateCrossings` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldGlobalAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.GlobalAssembly` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldGridAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.GridAssembly` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlane.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlane` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneBarrier.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneBarrier` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneCage.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneCage` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneCluster.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneCluster` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneEscape.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneEscape` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneExclusion.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneExclusion` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneFiniteStripArms.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneFiniteStripArms` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneInfiniteArm.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneInfiniteArm` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneInteriorArm.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneInteriorArm` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneJoinedArms.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneJoinedArms` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneJoinedArmsHighProbability.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneJoinedArmsHighProbability` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneMerge.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneMerge` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneStrip.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneStrip` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneStripUnion.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneStripUnion` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneTopologyClosure.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneTopologyClosure` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldHalfPlaneTranslation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.HalfPlaneTranslation` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldLastContact.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.LastContact` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldMacroArrayAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.MacroArrayAssembly` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldNearBoundary.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.NearBoundary` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldNormalBoundaryBandAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.NormalBoundaryBandAssembly` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldNormalRotatedSlack.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.NormalRotatedSlack` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldOpenBoundaryCorridor.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.OpenBoundaryCorridor` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldOpenBoundaryCrossover.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.OpenBoundaryCrossover` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldOpenBoundarySource.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.OpenBoundarySource` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldOrientedBoundary.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.OrientedBoundary` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldPairedRecurrence.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.PairedRecurrence` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldPatternSurgery.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.PatternSurgery` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldPreferenceClosure.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.PreferenceClosure` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldPreferenceInterface.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.PreferenceInterface` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldRectangleLimit.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.RectangleLimit` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldRectangleMonotonicity.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.RectangleMonotonicity` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldRectanglePreference.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.RectanglePreference` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldRectangleTranslation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.RectangleTranslation` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldRecursiveLimits.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.RecursiveLimits` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldRotated.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.Rotated` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldRotatedBoundaryBands.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.RotatedBoundaryBands` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldSourceTransport.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.AdjacentHeightTransport` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldSynchronization.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.ArrayCrossingContradiction` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldTangentialLimitTransport.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.TangentialLimitTransport` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldTemplateGridAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.TemplateGridAssembly` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldTemplateMerge.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.TemplateMerge` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldTransverseAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.StripDualBlocking` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldTripleBranchSelection.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.TripleBranchSelection` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldVariablePadding.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.VariablePadding` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarSheffieldWholeArcCrosscut.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.WholeArcCrosscut` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarStrictNoCoexistenceReduction.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.StrictNoCoexistenceReduction` |
+| `Atlas/StatisticalMechanics/Code/FK/PeriodicPlanarThermodynamicDuality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.ThermodynamicDuality` |
 | `Atlas/StatisticalMechanics/Code/FK/PlacementClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.LimitTranslationInvariance` |
 | `Atlas/StatisticalMechanics/Code/FK/PositiveAssociation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.PositiveAssociation` |
 | `Atlas/StatisticalMechanics/Code/FK/RussoDerivative.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.RussoDerivative` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexCoarseGeometry.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.CoarseGeometry` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexCriticalReduction.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.CriticalReduction` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexDecayTransport.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.DecayTransport` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexFKExternalWeight.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKExternalWeight` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexFKFiniteWiredGraphs.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKFiniteWiredGraphs` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexFKFiniteWiredSweep.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKFiniteWiredSweep` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexFKFiniteWiredWeights.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKFiniteWiredWeights` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexFKGlobalSweep.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKSimultaneousStarTriangle` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexFKStarTriangle.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKStarTriangle` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexFKTorusBoundaryReach.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKTorusBoundaryReach` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexFKTorusHomogeneous.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKTorusHomogeneous` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexFKTorusSweep.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKTorusSweep` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexPairOrbitCharts.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.PairOrbitCharts` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexPeriodicCrossingGeometry.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.PeriodicCrossingGeometry` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexPeriodicDual.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.PeriodicDual` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexPeriodicDualShift.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.PeriodicDualShift` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexPeriodicPlaneEmbedding.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.PeriodicPlaneEmbedding` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexPeriodicStraightIntersection.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.PeriodicStraightIntersection` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexPeriodicVertexGeometry.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.PeriodicVertexGeometry` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexTorusComparison.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.TorusComparison` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexTorusDefectClassify.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.TorusDefectClassify` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexTorusDuality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.TorusDuality` |
+| `Atlas/StatisticalMechanics/Code/FK/TriHexTorusPressureDuality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.TorusPressureDuality` |
+| `Atlas/StatisticalMechanics/Code/FK/TriangularOffCentre.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.TriangularTranslatedBoxes` |
+| `Atlas/StatisticalMechanics/Code/FK/TriangularSharpness.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.TriangularSharpness` |
+| `Atlas/StatisticalMechanics/Code/FK/TriangularSharpnessOffCentre.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.TriangularOSSSUniform` |
+| `Atlas/StatisticalMechanics/Code/FK/TriangularSharpnessThreshold.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.TriangularSharpnessThreshold` |
+| `Atlas/StatisticalMechanics/Code/FK/TrifurcationPatternCapstone.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TrifurcationPatternUniqueness` |
 | `Atlas/StatisticalMechanics/Code/FK/TwoPointPathLower.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TwoPointPathLower` |
+| `Atlas/StatisticalMechanics/Code/FK/WeightedParameterMonotoneClosed.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.WeightedParameterMonotone` |
+| `Atlas/StatisticalMechanics/Code/FrontierA/FKCriticalAlgebra.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.CriticalAlgebra` |
+| `Atlas/StatisticalMechanics/Code/FrontierA/FKTrihexDuality.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.FKDuality` |
 | `Atlas/StatisticalMechanics/Code/FrontierA/FiniteCutHubCount.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.FiniteCutHubCount` |
 | `Atlas/StatisticalMechanics/Code/Ising/BackboneExists.lean` | `PhyslibExt.CondensedMatter.IsingModel.BackboneExists` |
 | `Atlas/StatisticalMechanics/Code/Ising/DualWalkBoundsClose.lean` | `PhyslibExt.CondensedMatter.IsingModel.KramersWannier.DualWalkLeftRegion` |
 | `Atlas/StatisticalMechanics/Code/Ising/HdomNativeWeight.lean` | `PhyslibExt.CondensedMatter.IsingModel.ThreePointSplitMass` |
 | `Atlas/StatisticalMechanics/Code/Ising/KWGeometricDual.lean` | `PhyslibExt.CondensedMatter.IsingModel.KramersWannier.GeometricDual` |
+| `Atlas/StatisticalMechanics/Code/OSSS/ActiveBoundaryDifferential.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.ActiveBoundaryDifferential` |
+| `Atlas/StatisticalMechanics/Code/OSSS/ActiveEdgeDifferential.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.ActiveEdgeDifferential` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptCondBBProof2.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptFiberCross` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptCondReduction.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptCondReduction` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptDisintegration.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptDisintegration` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptMConditional.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptMConditional` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCausalCrossBridge.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCausalCrossBridge` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCausalCrossMomentClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCausalCrossFlipMoment` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCausalKernel.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCausalKernel` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCausalMoments.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCausalMoments` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCausalOSSS.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCausalOSSS` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCausalRootFlip.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCausalRootFlip` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCausalSplice.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCausalSplice` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCausalWeightedMoments.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCausalWeightedMoments` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCodingLaw.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCodingLaw` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCovLowerClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCovLowerPoincare` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveCovLowerGeom.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveCovLowerGeom` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptivePredictableOrder.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptivePredictableOrder` |
+| `Atlas/StatisticalMechanics/Code/OSSS/AdaptiveTau.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveTau` |
+| `Atlas/StatisticalMechanics/Code/OSSS/CenteredFirstHit.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.CenteredFirstHit` |
+| `Atlas/StatisticalMechanics/Code/OSSS/CouplingStructure.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.CouplingStructure` |
+| `Atlas/StatisticalMechanics/Code/OSSS/CrossMonotone.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.CrossMonotone` |
+| `Atlas/StatisticalMechanics/Code/OSSS/CrossVFKG.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.CrossVFKG` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKQ2SharpUncond.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.FKQ2SharpTheorem` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKRevealmentClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.RevealmentCovLowerBound` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.Assembly` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessFinal.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.BernoulliPointwiseDifferential` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessUncond.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.SubcriticalCrossingDecay` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeighted.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.Weighted` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedCoherentLimit.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedCoherentLimit` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedDomain.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedDomain` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedDomainActive.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedDomainActive` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedHighBeta.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedHighBeta` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedInfiniteVolume.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedInfiniteVolume` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedIntegration.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedIntegration` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedLocalized.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedLocalized` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedPeriodic.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedPeriodic` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedPeriodicRepair.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedPeriodicRepair` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedPhaseClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedPhaseCommonCritical` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedPhaseTransport.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedPhaseTransport` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedSelectedLaws.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedSelectedLaws` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedStrict.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedStrict` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedThreshold.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedThreshold` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FKSharpnessWeightedWeakLimit.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedWeakLimit` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FamilyEqzzzResolution.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveFamilyCovLower` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FiniteGraphBoundaryDifferential.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.FiniteGraphBoundaryDifferential` |
+| `Atlas/StatisticalMechanics/Code/OSSS/FrontierFamilyClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.FrontierFamilyRevealment` |
+| `Atlas/StatisticalMechanics/Code/OSSS/GrandCoupling.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.GrandCoupling` |
+| `Atlas/StatisticalMechanics/Code/OSSS/GrandCouplingAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.GrandCouplingAssembly` |
+| `Atlas/StatisticalMechanics/Code/OSSS/HBridgeClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.HorizontalBridgeDecay` |
+| `Atlas/StatisticalMechanics/Code/OSSS/Lindeberg.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.Lindeberg` |
+| `Atlas/StatisticalMechanics/Code/OSSS/LindebergTree.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.LindebergTree` |
+| `Atlas/StatisticalMechanics/Code/OSSS/LocalizedCrossTree.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.LocalizedCrossTree` |
+| `Atlas/StatisticalMechanics/Code/OSSS/LogCesaroLimit.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.LogCesaroLimit` |
+| `Atlas/StatisticalMechanics/Code/OSSS/MargMonoRand.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.MargMonoRand` |
+| `Atlas/StatisticalMechanics/Code/OSSS/MonotoneOSSSAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.MonotoneOSSSAssembly` |
+| `Atlas/StatisticalMechanics/Code/OSSS/MonotonicOSSS.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.MonotonicOSSS` |
+| `Atlas/StatisticalMechanics/Code/OSSS/OSFKAssemblyClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.PottsDecay` |
+| `Atlas/StatisticalMechanics/Code/OSSS/OptionalStopping.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.OptionalStopping` |
+| `Atlas/StatisticalMechanics/Code/OSSS/PerScaleRevealmentClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.PerScaleRevealment` |
+| `Atlas/StatisticalMechanics/Code/OSSS/PoincareApp.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.PoincareApp` |
+| `Atlas/StatisticalMechanics/Code/OSSS/PredictableTreeQuery.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.PredictableTreeQuery` |
+| `Atlas/StatisticalMechanics/Code/OSSS/PrefixCoversClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.PrefixCoversCluster` |
+| `Atlas/StatisticalMechanics/Code/OSSS/QueriedCrossTreeClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.QueriedCrossTree` |
+| `Atlas/StatisticalMechanics/Code/OSSS/ReachBoxCrossing.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.ReachBoxCrossing` |
+| `Atlas/StatisticalMechanics/Code/OSSS/ReachDomination.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.ReachDomination` |
+| `Atlas/StatisticalMechanics/Code/OSSS/RevealmentBoundAssembly.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.RevealmentBoundAssembly` |
+| `Atlas/StatisticalMechanics/Code/OSSS/RevealmentBoxCrossing.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.RevealmentBoxCrossing` |
+| `Atlas/StatisticalMechanics/Code/OSSS/RevealmentTranslation.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.RevealmentTranslation` |
+| `Atlas/StatisticalMechanics/Code/OSSS/SharpnessUncond.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.SubcriticalDecayDischarged` |
+| `Atlas/StatisticalMechanics/Code/OSSS/SpliceST1.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.TailSelMPSplice` |
+| `Atlas/StatisticalMechanics/Code/OSSS/StepCov.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.StepCov` |
+| `Atlas/StatisticalMechanics/Code/OSSS/TailCondLaw.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.TailCondLaw` |
+| `Atlas/StatisticalMechanics/Code/OSSS/TailCondLawClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.TailCondLawConstant` |
+| `Atlas/StatisticalMechanics/Code/OSSS/TailSelMP.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.TailSelMP` |
+| `Atlas/StatisticalMechanics/Code/OSSS/TailSelMPClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.TailSelMPRecovery` |
+| `Atlas/StatisticalMechanics/Code/OSSS/UBlockFactor.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.UBlockFactor` |
+| `Atlas/StatisticalMechanics/Code/OSSS/UFactorHelper.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.FactorOneComponent` |
+| `Atlas/StatisticalMechanics/Code/OSSS/WiredBoxDifferential.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WiredBoxDifferential` |
+| `Atlas/StatisticalMechanics/Code/OSSS/WiredBoxLocalized.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WiredBoxLocalized` |
+| `Atlas/StatisticalMechanics/Code/OSSS/WiredBoxOffCentre.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WiredBoxOffCentre` |
 | `Atlas/StatisticalMechanics/Code/Percolation/ArmEndDisjointClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.ArmEndDisjoint` |
 | `Atlas/StatisticalMechanics/Code/Percolation/ArmReachComponentClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.ArmReachComponent` |
 | `Atlas/StatisticalMechanics/Code/Percolation/AvoidingAttachment.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.AvoidingAttachment` |
@@ -1054,6 +1322,7 @@ their module docs say exactly what is proved.
 | `Atlas/StatisticalMechanics/Code/Percolation/TrifurcationPatternMeasure.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.TrifurcationPatternMeasure` |
 | `Atlas/StatisticalMechanics/Code/Percolation/TwoFoldForestArmsClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.LeafDisjointSelection` |
 | `Atlas/StatisticalMechanics/Code/Percolation/TwoFoldHallClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.TwoFoldForestArms` |
+| `Atlas/StatisticalMechanics/Code/Probability/MeasurableFKGClosure.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.MeasurableFKGClosure` |
 | `Atlas/StatisticalMechanics/Code/Sharpness/ABBoundaryLimit.lean` | `PhyslibExt.CondensedMatter.IsingModel.Sharpness.ABBoundaryLimit` |
 | `Atlas/StatisticalMechanics/Code/Sharpness/ABBoundaryPhi.lean` | `PhyslibExt.CondensedMatter.IsingModel.Sharpness.ABBoundaryPhi` |
 | `Atlas/StatisticalMechanics/Code/Sharpness/ABBoundaryProfile.lean` | `PhyslibExt.CondensedMatter.IsingModel.Sharpness.ABBoundaryProfile` |
@@ -1103,6 +1372,14 @@ their module docs say exactly what is proved.
 | `Atlas/StatisticalMechanics/Code/Sharpness/PercoSusceptibility.lean` | `PhyslibExt.CondensedMatter.IsingModel.Sharpness.PercoSusceptibility` |
 | `Atlas/StatisticalMechanics/Code/Sharpness/PivotalFactorComplete.lean` | `PhyslibExt.CondensedMatter.IsingModel.Sharpness.PivotalSurfaceFactor` |
 | `Atlas/StatisticalMechanics/Code/Sharpness/SharpnessAssembly.lean` | `PhyslibExt.CondensedMatter.IsingModel.Sharpness.SharpnessAssembly` |
+| `Atlas/StatisticalMechanics/Code/TwoDim/ZhangBKData.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ZhangBKData` |
+| `Atlas/StatisticalMechanics/Code/TwoDim/ZhangFaithfulExclusive.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ZhangFaithfulExclusive` |
+| `Atlas/StatisticalMechanics/Code/TwoDim/ZhangFixedK.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ZhangFixedK` |
+| `Atlas/StatisticalMechanics/Code/TwoDim/ZhangHarris.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ZhangHarris` |
+| `Atlas/StatisticalMechanics/Code/Universality/BXPMinimalHyp.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.BXPMinimalHyp` |
+| `Atlas/StatisticalMechanics/Code/Universality/ConnectedRCoastClose.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.LeftFillInteriorArc` |
+| `Atlas/StatisticalMechanics/Code/Universality/KestenBXPWire.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.KestenBXP` |
+| `Atlas/StatisticalMechanics/Code/Universality/RSWLowestCrossing.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.RSWLowestCrossing` |
 | `Atlas/StatisticalMechanics/Code/Walls/bc101mengergap.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.MengerGapThreeArms` |
 | `Atlas/StatisticalMechanics/Code/Walls/bc102armleafboundary.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.ArmLeafBoundary` |
 | `Atlas/StatisticalMechanics/Code/Walls/bc103contractdeg.lean` | `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.ContractedGraphDegree` |
@@ -1243,34 +1520,16 @@ their module docs say exactly what is proved.
 ## Not ported
 
 The following stays in `Atlas/StatisticalMechanics/Code` and outside the root build. Counts are
-modules (`.lean` files) and lines (`wc -l`) with 357 of the 635 third-round sources accounted for.
-Each module is counted once, under the first category that applies in the order below. All 6,970
-`.lean` files under `Code/` are accounted for: 655 first-round rows (654 map to a module; the
+modules (`.lean` files) and lines (`wc -l`) after the third round. Each module is counted once,
+under the first category that applies in the order below. All 6,970 `.lean` files under `Code/` are
+accounted for: 655 first-round rows (654 map to a module; the
 `Code/Percolation/ClusterDualContour.lean` row records its removal), 235 second-round rows (199
-MathlibExt and 36 CSLibExt), 301 third-round rows (299 map to a new module and 2 to an existing
-one), 4 second-round and 56 third-round ported-then-deleted modules, and 5,720 modules in the
+MathlibExt and 36 CSLibExt), 579 third-round rows (577 map to a new module and 2 to an existing
+one), 4 second-round and 56 third-round ported-then-deleted modules, and 5,442 modules in the
 categories below. `Code/Percolation/ClusterDualContour.lean` occurs in both the first- and
 second-round tables (removed in the first round, its definition ported in the second):
-655 + 235 + 301 - 1 + 4 + 56 + 5,720 = 6,970. The root import file
+655 + 235 + 579 - 1 + 4 + 56 + 5,442 = 6,970. The root import file
 `Atlas/StatisticalMechanics/Code.lean` is not a counted source.
-
-### Physics remainder, not yet ported (278 modules, 155,125 lines)
-
-These are the modules that the physics results (random-cluster/FK, Ising, sharpness, Onsager,
-Beffara–Duminil-Copin, and the physics-facing percolation, OSSS and wall modules) need, minus
-everything accounted for above. The remaining parts of the third round port them. Every module they
-import is accounted for above (including the third-round sources whose ported modules were removed)
-or is in this group, so those parts need nothing from the categories further down.
-
-| Area | Modules | Lines |
-| --- | ---: | ---: |
-| `BeffaraDC` | 38 | 11,656 |
-| `FK` | 148 | 86,360 |
-| `FrontierA` | 2 | 294 |
-| `OSSS` | 81 | 40,089 |
-| `Probability` | 1 | 362 |
-| `TwoDim` | 4 | 3,138 |
-| `Universality` | 4 | 13,226 |
 
 ### Excluded from the physics port (1 module, 293 lines)
 
@@ -1286,9 +1545,9 @@ elaborates. They hold no reusable mathematics, and no ported module imports them
 
 ### Frontier and exploratory directories (2,087 modules, 1,025,815 lines)
 
-These are exploratory attempts on open or out-of-scope problems. No ported module and no module of
-the physics remainder imports them. The counts exclude `Check*` files and the 3 `FrontierA` modules
-that belong to the physics remainder. The `Exact3D` row includes the root file `Code/Exact3D.lean`.
+These are exploratory attempts on open or out-of-scope problems. No ported module imports them. The
+counts exclude `Check*` files and the 3 `FrontierA` modules ported in the third round. The `Exact3D`
+row includes the root file `Code/Exact3D.lean`.
 
 | Directory | Modules | Lines |
 | --- | ---: | ---: |
@@ -1300,8 +1559,7 @@ that belong to the physics remainder. The `Exact3D` row includes the root file `
 
 ### Unused scaffolding (1,034 modules, 507,152 lines)
 
-These are intermediate steps and alternative routes that no ported module and no module of the
-physics remainder imports.
+These are intermediate steps and alternative routes that no ported module imports.
 
 | Directory | Modules | Lines |
 | --- | ---: | ---: |
@@ -1310,8 +1568,7 @@ physics remainder imports.
 
 ### Unused modules in the physics areas (339 modules, 129,039 lines)
 
-These modules sit in physics directories but are imported by no ported module and no module of the
-physics remainder. They are used only by `Check*` files, frontier files or each other, or by nothing
+These modules sit in physics directories but are imported by no ported module. They are used only by `Check*` files, frontier files or each other, or by nothing
 at all: superseded routes, conditional "close" files, and obstruction notes.
 
 | Directory | Modules | Lines |
@@ -1333,9 +1590,8 @@ at all: superseded routes, conditional "close" files, and obstruction notes.
   in its ported copy was a wrapper around Mathlib's `MeasureTheory.Measure.infinitePi` API with no
   users, so the declarations were deleted and the empty module was removed. Use Mathlib's
   `Measure.infinitePi` instead.
-- Third round (357 of 635 sources accounted for so far): 2 sources are covered by existing modules
-  of the root libraries, and the ported modules of 56 sources were removed; each of the other 299
-  has its own module.
+- Third round: 2 of the 635 sources are covered by existing modules of the root libraries, and the
+  ported modules of 56 sources were removed; each of the other 577 has its own module.
   Sources covered by existing modules of the root libraries (their rows above name these modules):
   - `Code/Percolation/BurtonKeaneMergeGeom.lean` →
     `MathlibExt.Probability.Percolation.BurtonKeane.FiniteModification`, whose module doc names this
@@ -1403,12 +1659,12 @@ at all: superseded routes, conditional "close" files, and obstruction notes.
     `Code/Walls/bptpartitioncount.lean`, `Code/Walls/briraysintree.lean`,
     `Code/Walls/bscsupercut.lean`, `Code/Walls/bsdsepdegree.lean`, `Code/Walls/bsgspantreegn.lean`,
     `Code/Walls/bskspanningtree.lean`, `Code/Walls/btrtrifnotion.lean`, `Code/Walls/bxpxpos.lean`.
-  Eighty-five ported declarations were retired inside their modules in favour of declarations
-  already in the root libraries or in Mathlib, or in another ported module; their users call the
-  replacement instead (except where an entry says otherwise), and statements that mentioned a
-  retired definition now mention its replacement. Unlike other declarations deleted inside surviving
-  modules (last item below), they are listed here, grouped by how the replacement relates to the
-  original; the pull-request description lists them too (original → replacement):
+  Ninety-two ported declarations were retired inside their modules in favour of declarations already
+  in the root libraries or in Mathlib, or in another ported module; their users call the replacement
+  instead (except where an entry says otherwise), and statements that mentioned a retired definition
+  now mention its replacement. Unlike other declarations deleted inside surviving modules (last item
+  below), they are listed here, grouped by how the replacement relates to the original; the
+  pull-request description lists them too (original → replacement):
   - Same full type up to definitional equality (for definitions and instances, also a definitionally
     equal value):
     - `StatMech.FK.feu_wiredIV_isErgodic` (from `Code/FK/FKLimitsErgodicUncond.lean`, in
@@ -1603,6 +1859,27 @@ at all: superseded routes, conditional "close" files, and obstruction notes.
       `MathlibExt.Probability.Percolation.BurtonKeaneWanted.measure_encounter_pos_of_infinite_count`
       (in `MathlibExt.Probability.Percolation.BurtonKeane.EncounterConstruction`), whose statement
       differs only in using `StatMech.FK.setPattern`, which is definitionally main's `setPattern`;
+    - `StatMech.OSSS.FamilyEqzzzResolution.wired_box_theta_tendsto` (from
+      `Code/OSSS/FamilyEqzzzResolution.lean`, in
+      `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.AdaptiveFamilyCovLower`) →
+      `StatMech.FK.boxBoundaryConnProfile_tendsto` (from `Code/FK/WiredDomChain.lean`, in
+      `PhyslibExt.StatisticalMechanics.RandomCluster.WiredDomChain`), which it only applied; it had
+      no users;
+    - `StatMech.OSSS.FKSharpnessWeightedSelectedLaws.weightedOpenTolerance` (from
+      `Code/OSSS/FKSharpnessWeightedSelectedLaws.lean`, in
+      `PhyslibExt.StatisticalMechanics.RandomCluster.Sharpness.WeightedSelectedLaws`) →
+      `StatMech.FK.reducedDensity` (from `Code/FK/ComparisonHolley.lean`, in
+      `PhyslibExt.StatisticalMechanics.RandomCluster.ComparisonHolley`), the same definition
+      `p / (p + q * (1 - p))`; `weightedOpenTolerance_pos` stays, stated for `FK.reducedDensity`;
+    - `StatMech.TwoDim.zbd_measurableSet_connectedWithin` (from `Code/TwoDim/ZhangBKData.lean`, in
+      `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.ZhangBKData`) →
+      `StatMech.RSW.Box.measurableSet_connectedWithin` (from `Code/RSW/Defs.lean`, in
+      `MathlibExt.Probability.Percolation.RSW.Defs`);
+    - the instance `StatMech.FK.PeriodicPlanar.triHexTorusNeZero` (from
+      `Code/FK/TriHexTorusDuality.lean`, in
+      `PhyslibExt.StatisticalMechanics.RandomCluster.TriHex.TorusDuality`) → the instance
+      `StatMech.Onsager.instNeZeroOfFact` (from `Code/Onsager/Torus.lean`, in
+      `PhyslibExt.CondensedMatter.IsingModel.Onsager.Torus`, which `TorusDuality` now imports);
   - Special cases of a more general declaration (the original statement is an instance of it):
     - `StatMech.Sharpness.BackboneP2CoordinateReindex.edgeFinset_subset` (from
       `Code/Sharpness/BackboneP2CoordinateReindex.lean`, in
@@ -1675,6 +1952,35 @@ at all: superseded routes, conditional "close" files, and obstruction notes.
       - `StatMech.Walls.bc58_burton_keane_bernoulli_of_originTrifModification` (from
         `Code/Walls/bc58wholebox.lean`, in
         `PhyslibExt.StatisticalMechanics.RandomCluster.BurtonKeane.WholeBoxOpenTrif`);
+  - Equivalent under the probability assumption their statements already make, but neither
+    definitionally nor in general:
+    - `StatMech.FK.PeriodicPlanar.IsFKG` (from `Code/FK/PeriodicPlanarSheffield.lean`, in
+      `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.Basic`) →
+      `StatMech.Universality.PositivelyAssociated` (from `Code/Universality/Defs.lean`, in
+      `MathlibExt.Probability.Percolation.Universality.Defs`), equivalent to it under the
+      probability-measure assumption, by
+      `StatMech.Universality.positivelyAssociated_iff_of_isProbabilityMeasure`, but not in general
+      (twice a Dirac mass satisfies `PositivelyAssociated` but not the original inequality); the
+      declarations that used it concern probability measures and now assume `PositivelyAssociated`,
+      except `StatMech.FK.PeriodicPlanar.not_fkg_implies_increasing_event_orientation_comparison`,
+      which keeps its unrestricted `∀ μ` and writes the original inequality out instead;
+    - `StatMech.FK.PeriodicPlanar.IsFKG.inter_decreasing` (from
+      `Code/FK/PeriodicPlanarSheffieldExclusion.lean`, in
+      `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.TemplateCrossings`) →
+      `StatMech.Universality.PositivelyAssociated.decreasing` (from
+      `Code/Universality/RSWStrip.lean`, in
+      `MathlibExt.Probability.Percolation.Universality.RSWStrip`), the same bound for decreasing
+      events, for the probability measures both assume, once the hypothesis is transported by that
+      equivalence;
+    - `StatMech.FK.PeriodicPlanar.measurable_sqrt_trick` (from
+      `Code/FK/PeriodicPlanarSheffield.lean`, in
+      `PhyslibExt.StatisticalMechanics.RandomCluster.PeriodicPlanar.Sheffield.Basic`) →
+      `StatMech.Universality.rsw_sqrt_trick` (from `Code/Universality/RSWStrip.lean`, in
+      `MathlibExt.Probability.Percolation.Universality.RSWStrip`), the same square-root bound, for
+      the probability measures both assume, once the hypothesis is transported;
+      `four_event_sqrt_trick` and `four_event_max_tendsto_one` stay, now assuming
+      `PositivelyAssociated`, since main's four-event form `StatMech.TwoDim.zhg_sqrt_trick_four`
+      assumes equal probabilities;
   - Definitions equal only extensionally, not definitionally (statements that used the original are
     now stated with the replacement):
     - `StatMech.Ising.kwg_deleteVertexGraph` (from `Code/Ising/KWGeometricDual.lean`, in
