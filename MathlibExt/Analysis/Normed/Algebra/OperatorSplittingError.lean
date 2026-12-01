@@ -26,6 +26,9 @@ For real matrices we use the operator norm induced by the vector sup norm.
 The bounds are for bounded operators and do not assume or assert stability
 under spatial refinement or results for unbounded generators.
 
+For the symmetric half–full–half construction, see G. Strang,
+*On the construction and comparison of difference schemes*, SIAM J. Numer. Anal.
+5 (1968), 506–517, p. 510, scheme (5), <https://doi.org/10.1137/0705041>.
 For background on splitting and the Baker–Campbell–Hausdorff expansion, see
 D. Lanser and J. G. Verwer, *Analysis of operator splitting for
 advection–diffusion–reaction problems from air pollution modelling*, J. Comput.
@@ -56,7 +59,8 @@ def lieStep (A B : 𝔸) (h : ℝ) : 𝔸 := exp (h • A) * exp (h • B)
 def strangStep (A B : 𝔸) (h : ℝ) : 𝔸 :=
   exp ((h / 2) • A) * exp (h • B) * exp ((h / 2) • A)
 
-/-- The coefficient of `h²` in the Lie step minus the exact step. -/
+/-- The coefficient of `h²` in the Lie step minus the exact step is the half-commutator
+`(1 / 2 : ℝ) • (A * B - B * A)`. -/
 def lieCoefficient (A B : 𝔸) : 𝔸 := (1 / 2 : ℝ) • (A * B - B * A)
 
 /-- The quadratic Lie error coefficient vanishes exactly for commuting generators. -/
@@ -291,9 +295,11 @@ private lemma exp_quadBound (h : ℝ) (X : 𝔸) {M : ℝ} (hh : |h| ≤ 1) (hX 
         unfold baseBound
         linarith only [hM, sq_nonneg M, hE]
 
-/-- Uniform cubic local bounds on `|h| ≤ 1`, for all generators with sum of norms at
-most `M`. For Lie splitting one subtracts `h²` times the quadratic commutator coefficient;
-for Strang splitting no subtraction is needed. -/
+/-- In a real Banach algebra with `‖1‖ = 1`, for each `M ≥ 0` there is a constant `C > 0`
+depending only on `M` that gives the following uniform bounds. For `‖A‖ + ‖B‖ ≤ M`
+and `|h| ≤ 1`, the error relative to `exp (h • (A + B))` has norm at most `C * |h| ^ 3`
+for the Lie step after subtracting `h ^ 2 • lieCoefficient A B`, and for the
+Strang step without a correction. -/
 theorem local_errors (M : ℝ) (hM : 0 ≤ M) :
     ∃ C : ℝ, 0 < C ∧ ∀ (A B : 𝔸) (h : ℝ), ‖A‖ + ‖B‖ ≤ M → |h| ≤ 1 →
       ‖lieStep A B h - exp (h • (A + B)) - h ^ 2 • lieCoefficient A B‖ ≤ C * |h| ^ 3 ∧
@@ -399,9 +405,10 @@ private lemma grid_bound (X Z : 𝔸) (n k : ℕ) {h M T K : ℝ}
     _ ≤ T * (K * Real.exp (T * M) * h ^ k) := mul_le_mul_of_nonneg_right ht (by positivity)
     _ = _ := by ring
 
-/-- Uniform grid error bounds for positive steps `h ≤ 1`, up to time `T > 0` and
-including the initial grid point `n = 0`. The common constant depends only on `M`
-(an upper bound for `‖A‖ + ‖B‖`) and `T`. -/
+/-- For `M ≥ 0` and `T > 0`, one constant `C > 0` depending only on `M` and `T`
+bounds the Lie grid error by `C * h` and the Strang grid error by `C * h ^ 2`,
+both relative to `exp (((n : ℝ) * h) • (A + B))`. This holds whenever
+`‖A‖ + ‖B‖ ≤ M`, `0 < h ≤ 1`, and `n * h ≤ T`, including `n = 0`. -/
 theorem grid_errors (M T : ℝ) (hM : 0 ≤ M) (hT : 0 < T) :
     ∃ C : ℝ, 0 < C ∧ ∀ (A B : 𝔸) (h : ℝ) (n : ℕ),
       ‖A‖ + ‖B‖ ≤ M → 0 < h → h ≤ 1 → (n : ℝ) * h ≤ T →
@@ -474,14 +481,21 @@ theorem matrix_lie_term_mulVec_ne_zero (A B : Matrix ι ι ℝ) (u : ι → ℝ)
 
 variable [Nonempty ι]
 
-/-- The local Lie and Strang bounds for real matrices in the induced sup operator norm. -/
+/-- For real square matrices of a nonempty finite size, use the operator norm induced
+by the vector sup norm. For `M ≥ 0` there is one `C > 0` such that, uniformly over
+`‖A‖ + ‖B‖ ≤ M` and `|h| ≤ 1`, the local Lie error after subtracting
+`h ^ 2 • lieCoefficient A B` and the uncorrected local Strang error each have norm at most
+`C * |h| ^ 3`, relative to the exact step `exp (h • (A + B))`. -/
 theorem matrix_local_errors (M : ℝ) (hM : 0 ≤ M) :
     ∃ C : ℝ, 0 < C ∧ ∀ (A B : Matrix ι ι ℝ) (h : ℝ), ‖A‖ + ‖B‖ ≤ M → |h| ≤ 1 →
       ‖lieStep A B h - exp (h • (A + B)) - h ^ 2 • lieCoefficient A B‖ ≤ C * |h| ^ 3 ∧
         ‖strangStep A B h - exp (h • (A + B))‖ ≤ C * |h| ^ 3 :=
   local_errors (𝔸 := Matrix ι ι ℝ) M hM
 
-/-- The first and second order grid bounds for real matrices in the induced sup operator norm. -/
+/-- For real square matrices of a nonempty finite size in the induced sup operator norm,
+one `C > 0` for `M ≥ 0` and `T > 0` bounds the Lie grid error by `C * h` and the Strang grid
+error by `C * h ^ 2`, relative to `exp (((n : ℝ) * h) • (A + B))`, under the conditions
+`‖A‖ + ‖B‖ ≤ M`, `0 < h ≤ 1`, and `n * h ≤ T`. -/
 theorem matrix_grid_errors (M T : ℝ) (hM : 0 ≤ M) (hT : 0 < T) :
     ∃ C : ℝ, 0 < C ∧ ∀ (A B : Matrix ι ι ℝ) (h : ℝ) (n : ℕ),
       ‖A‖ + ‖B‖ ≤ M → 0 < h → h ≤ 1 → (n : ℝ) * h ≤ T →
