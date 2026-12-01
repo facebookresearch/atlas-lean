@@ -14,7 +14,7 @@ A point $M$ of the median from $A$ satisfies $c \, d(M, AB) = b \, d(M, AC)$, si
 
 ## Depends on
 
-- [The symmedians are concurrent](lemoine-point.md)
+None among the graph's pages: the statement uses only distances to lines, medians, internal bisectors and reflections, defined in its opening.
 
 ## Proof depends on
 

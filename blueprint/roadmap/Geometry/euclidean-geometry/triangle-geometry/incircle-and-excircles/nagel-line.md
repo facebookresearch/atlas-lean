@@ -22,7 +22,7 @@ The excircle tangent lengths put $E_A$ at $((s - b) B + (s - c) C)/a$, and simil
 
 ## Depends on
 
-- [The Nagel point](nagel-point.md)
+None among the graph's pages: the statement uses only the excircles, their touch points, the incenter and the centroid, defined in its opening.
 
 ## Proof depends on
 
