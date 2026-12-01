@@ -34,7 +34,8 @@ open Computability MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityThe
 open Cslib.CookLevin Cslib.Complexity.Karp
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
-/-- Accessibility of an exact score: some word of the matrix width attains the target. -/
+/-- A target is accessible if a word of the matrix width attains it under `score`: the sum of
+the entries selected at its positions, in an additive commutative monoid. -/
 def Accessible {R : Type*} [AddCommMonoid R] {m : ℕ} {α : Type*}
     (W : Fin m → α → R) (t : R) : Prop := ∃ w, score W w = t
 
@@ -42,10 +43,12 @@ def Accessible {R : Type*} [AddCommMonoid R] {m : ℕ} {α : Type*}
 def twoLetterMatrix {R : Type*} (cols : List (R × R)) (i : Fin cols.length) (b : Bool) : R :=
   if b then (cols.get i).1 else (cols.get i).2
 
-/-- The matrix of the reduction: in column `i`, the first letter earns item `i`, the other zero. -/
+/-- The two-letter matrix for an indexed list of natural numbers: column `i` has coefficient
+`as.get i` for `true` and zero for `false`. -/
 def itemMatrix (as : List ℕ) (i : Fin as.length) (b : Bool) : ℕ := if b then as.get i else 0
 
-/-- The score of each individual word is the sum of the occurrences selected by its mask. -/
+/-- In the two-letter matrix with columns `(aᵢ, 0)`, the score of a word equals the sum of the
+indexed natural numbers selected by its `true` letters. -/
 theorem score_itemMatrix (as : List ℕ) (w : Fin as.length → Bool) :
     score (itemMatrix as) w = (SSVerify.pick as (List.ofFn w)).sum := by
   induction as with
@@ -57,7 +60,8 @@ theorem score_itemMatrix (as : List ℕ) (w : Fin as.length → Bool) :
     rw [ih]
     cases w 0 <;> simp [SSVerify.pick]
 
-/-- The paper's word/subset correspondence, for indexed items (including repeated values). -/
+/-- A natural target is accessible for columns `(aᵢ, 0)` over two letters if and only if some
+sublist of the natural-number items sums to it. Repeated values are separate occurrences. -/
 theorem accessible_itemMatrix_iff (as : List ℕ) (t : ℕ) :
     Accessible (itemMatrix as) t ↔ ∃ l : List ℕ, l.Sublist as ∧ l.sum = t := by
   constructor
@@ -70,19 +74,23 @@ theorem accessible_itemMatrix_iff (as : List ℕ) (t : ℕ) :
 
 private def row (ns : List ℕ) := ns.flatMap fun n => delimit (encodeNat n)
 
-/-- Binary two-letter table: the outer frame contains the target and first row, each entry
-in a canonical binary frame. The suffix consists of the framed entries of the second row. -/
+/-- Encode a two-letter matrix of natural numbers and its natural target as bits. The first
+outer frame holds the target followed by the first row, each number in its own canonical binary
+frame. The suffix contains the framed entries of the second row in the same position order. -/
 def encodeNatTable (cols : List (ℕ × ℕ)) (t : ℕ) : List Bool :=
   delimit (encodeSS (cols.map Prod.fst) t) ++ (cols.map Prod.snd).flatMap (fun n =>
     delimit (encodeNat n))
 
-/-- Decode both complete rows and reject unequal widths, noncanonical numbers or broken frames. -/
+/-- Parse a bit string as a two-letter matrix of natural numbers and a natural target, or
+return `none` for unequal row widths, noncanonical numbers, a missing target, or broken frames. -/
 def decodeNatTable (x : List Bool) : Option (List (ℕ × ℕ) × ℕ) := do
   let (left, right) ← undelimit x
   let (as, t) ← SSVerify.decodeSS left
   let bs ← SSVerify.numsAux right.length right
   if as.length = bs.length then some (as.zip bs, t) else none
 
+/-- Decoding the binary encoding of any two-letter table of natural-number columns and natural
+target recovers the same columns, in order, and the same target. -/
 @[simp] theorem decodeNatTable_encode (cols : List (ℕ × ℕ)) (t : ℕ) :
     decodeNatTable (encodeNatTable cols t) = some (cols, t) := by
   have hr (bs : List ℕ) : SSVerify.numsAux (row bs).length (row bs) = some bs :=
@@ -107,7 +115,9 @@ private theorem accessible_itemCols (as : List ℕ) (t : ℕ) :
   simp [twoLetterMatrix, itemMatrix, List.get_eq_getElem]
 
 open Classical in
-/-- ACCESSIBLE SCORE on binary-encoded nonnegative tables and targets. Malformed input is false. -/
+/-- The decision problem on bit strings encoding a two-letter matrix of nonnegative integer
+coefficients and a nonnegative integer target in binary. It accepts exactly when some word of
+the matrix width scores the target; malformed encodings are rejected. -/
 noncomputable def natAccessibleDec : DecisionProblem := fun x =>
   match decodeNatTable x with
   | some (cols, t) => decide (Accessible (twoLetterMatrix cols) t)
@@ -118,7 +128,8 @@ The first field preserves the raw input, so an invalid SUBSET-SUM code remains i
 def subsetSumToTable (x : List Bool) : List Bool :=
   delimit x ++ marks [false] (field false true x)
 
-/-- The raw-bit emitter is polynomial-time in the canonical machine model. -/
+/-- The bit-string map from SUBSET-SUM to nonnegative two-letter tables is computable in
+polynomial time in the input length, including on malformed inputs. -/
 theorem isPolyTime_subsetSumToTable : IsPolyTime subsetSumToTable :=
   polyAppend polyDelimit ((polyField false true).comp (polyBlocks ..))
 
@@ -140,12 +151,15 @@ theorem subsetSumToTable_encode (as : List ℕ) (t : ℕ) :
   change delimit _ ++ marks [false] (field false true (delimit (encodeNat t) ++ row as)) = _
   simp [field_delimit, marks_row, List.map_map, Function.comp_def]
 
-/-- A malformed source cannot acquire a target or a valid first row in translation. -/
+/-- If the SUBSET-SUM decoder rejects a bit string, decoding its translation as a nonnegative
+two-letter table fails, rather than producing an instance with a different target. -/
 theorem decode_subsetSumToTable_of_invalid {x : List Bool} (h : SSVerify.decodeSS x = none) :
     decodeNatTable (subsetSumToTable x) = none := by
   simp [decodeNatTable, subsetSumToTable, h]
 
-/-- Lemma 1 of Touzet and Varré: SUBSET-SUM reduces on all bit strings to ACCESSIBLE SCORE. -/
+/-- SUBSET-SUM has a polynomial-time many-one reduction to exact-score accessibility for
+two-letter matrices with binary nonnegative integer entries and targets, on all bit strings
+(Touzet and Varré, Lemma 1). -/
 theorem subsetSum_polyManyOneRed_natAccessible : PolyManyOneRed subsetSumDec natAccessibleDec := by
   refine ⟨subsetSumToTable, isPolyTime_subsetSumToTable, fun x => ?_⟩
   cases hd : SSVerify.decodeSS x with
@@ -161,14 +175,16 @@ theorem subsetSum_polyManyOneRed_natAccessible : PolyManyOneRed subsetSumDec nat
     simp [subsetSumDec_encodeSS_eq_true, natAccessibleDec, accessible_itemCols,
       accessible_itemMatrix_iff]
 
-/-- **ACCESSIBLE SCORE is NP-hard**, already for two letters, nonnegative integer coefficients
-and a nonnegative target, all given in binary (Touzet and Varré, Theorem 1). -/
+/-- Exact-score accessibility for two-letter matrices with binary nonnegative integer entries
+and targets is NP-hard under polynomial-time many-one reductions. This is the two-letter case of
+Touzet and Varré, Theorem 1, by the reduction in the proof of Lemma 1. -/
 theorem natAccessibleDec_npHard :
     ∀ L : DecisionProblem, L ∈ NP → PolyManyOneRed L natAccessibleDec :=
   Cslib.Complexity.NPHard.of_polyManyOneRed subsetSumDec_npHard
     subsetSum_polyManyOneRed_natAccessible
 
-/-- Every accepted table encoding is canonical, including the widths of both rows. -/
+/-- A bit string decodes to given nonnegative two-letter columns and target if and only if it
+is their canonical encoding. -/
 theorem decodeNatTable_eq_some {x : List Bool} {cols : List (ℕ × ℕ)} {t : ℕ} :
     decodeNatTable x = some (cols, t) ↔ encodeNatTable cols t = x := by
   refine ⟨fun h => ?_, fun e => e ▸ decodeNatTable_encode cols t⟩
@@ -191,8 +207,9 @@ def encodeIntTable (cols : List (ℤ × ℤ)) (t : ℤ) : List Bool :=
       cols.map fun c => decide (c.2 < 0)))
 
 open Classical in
-/-- Exact-score accessibility for arbitrary integer columns and target. Only encodings of
-actual signed tables can be accepted. -/
+/-- The decision problem for a two-letter matrix with binary signed integer entries and target.
+It accepts a bit string exactly when it encodes such a table and some word of the matrix width
+scores the target. Malformed encodings are rejected. -/
 noncomputable def intAccessibleDec : DecisionProblem := fun x =>
   decide (∃ cols t, encodeIntTable cols t = x ∧ Accessible (twoLetterMatrix cols) t)
 
@@ -200,6 +217,8 @@ noncomputable def intAccessibleDec : DecisionProblem := fun x =>
 def natTableToIntTable (x : List Bool) : List Bool :=
   delimit x ++ (marks [false] (field true false x) ++ marks [false] (field false true x))
 
+/-- The bit-string map embedding nonnegative two-letter tables in signed two-letter tables
+is polynomial-time in the input length. The bound applies to every raw bit string. -/
 theorem isPolyTime_natTableToIntTable : IsPolyTime natTableToIntTable :=
   polyAppend polyDelimit (polyAppend ((polyField true false).comp (polyBlocks ..))
     ((polyField false true).comp (polyBlocks ..)))
@@ -238,6 +257,8 @@ theorem encodeIntTable_inj {cs ds : List (ℤ × ℤ)} {t u : ℤ}
   exact Prod.ext (int_eq_of_abs_sign (congrArg Prod.fst hc) (atIndex hx))
     (int_eq_of_abs_sign (congrArg Prod.snd hc) (atIndex hy))
 
+/-- The signed two-letter decision problem accepts the encoding of given integer columns and
+an integer target exactly when a word of their width scores that target. -/
 @[simp] theorem intAccessibleDec_encode (cs : List (ℤ × ℤ)) (t : ℤ) :
     intAccessibleDec (encodeIntTable cs t) = true ↔ Accessible (twoLetterMatrix cs) t := by
   simp only [intAccessibleDec, decide_eq_true_eq]
@@ -255,7 +276,8 @@ private theorem accessible_castCols (cs : List (ℕ × ℕ)) (t : ℕ) :
       cases b <;> simp [twoLetterMatrix, castCols, List.get_eq_getElem]) (t : ℤ)
   simpa only [Accessible, score, ← Nat.cast_sum, Int.natCast_inj] using h
 
-/-- The all-nonnegative embedding reduces the whole unsigned language to the signed one. -/
+/-- Exact-score accessibility for binary nonnegative two-letter tables and targets reduces by
+a polynomial-time many-one reduction to the signed integer problem on the same two letters. -/
 theorem natAccessible_polyManyOneRed_intAccessible :
     PolyManyOneRed natAccessibleDec intAccessibleDec := by
   refine ⟨natTableToIntTable, isPolyTime_natTableToIntTable, fun x => Bool.eq_iff_iff.mpr ?_⟩
@@ -275,15 +297,18 @@ theorem natAccessible_polyManyOneRed_intAccessible :
     have h := decodeNatTable_eq_some.mpr hm.1
     simp [hd] at h
 
-/-- Allowing arbitrary binary signed integer coefficients and targets preserves NP-hardness. -/
+/-- Exact-score accessibility for a two-letter matrix with binary signed integer entries and a
+binary signed integer target is NP-hard under polynomial-time many-one reductions. -/
 theorem intAccessibleDec_npHard :
     ∀ L : DecisionProblem, L ∈ NP → PolyManyOneRed L intAccessibleDec :=
   Cslib.Complexity.NPHard.of_polyManyOneRed natAccessibleDec_npHard
     natAccessible_polyManyOneRed_intAccessible
 
-/-- For integer scores, the difference between adjacent exact tails is the mass at that score.
-The identity holds for arbitrary real letter weights. The tails are probabilities when the letter
-weights are nonnegative and sum to one. -/
+/-- For an integer matrix on a finite alphabet and arbitrary real letter weights, the exact
+weighted tail at `t` minus that at `t + 1` equals the weight of words scoring `t`.
+For context, if the letter weights are nonnegative and sum to one, the product weights of all
+words sum to one (`sum_bgLik`). The tail sums the weights of the words meeting its threshold
+(`pValue_eq`), so it is a probability. -/
 theorem pValue_sub_succ {α : Type*} [Fintype α] {m : ℕ} (q : α → ℝ)
     (W : Fin m → α → ℤ) (t : ℤ) : pValue q W t - pValue q W (t + 1) = scoreDist q W t := by
   classical
@@ -294,8 +319,9 @@ theorem pValue_sub_succ {α : Type*} [Fintype α] {m : ℕ} (q : α → ℝ)
   · simp [h]
   · simp [h.le, show t + 1 ≤ score W w by omega, h.ne']
 
-/-- With positive letter weights an integer score is accessible exactly where the exact tail
-strictly drops. This is a comparison of exact values, not a bound for approximate computation. -/
+/-- For an integer matrix on a finite alphabet with strictly positive letter weights, a target
+`t` is accessible exactly when the product-weighted tail at `t + 1` is less than that at `t`.
+No normalization is needed for this exact comparison; it is not a complexity bound. -/
 theorem accessible_iff_pValue_drop {α : Type*} [Fintype α] {m : ℕ} (q : α → ℝ)
     (hq : ∀ b, 0 < q b) (W : Fin m → α → ℤ) (t : ℤ) :
     Accessible W t ↔ pValue q W (t + 1) < pValue q W t := by
