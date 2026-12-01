@@ -15,7 +15,8 @@ public import MathlibExt.Topology.MetricSpace.OrbitDistance
 
 Vorontsov, Kulakovskiy and Makeev (2013), doi:10.1186/1748-7188-8-23, Appendix.
 The relative alignment induced by composing two optimal alignments need not overlap.
-We therefore optimize over the entire infinite dihedral group, not just overlapping shifts.
+For nonempty threshold word sets under a full-support, complement-symmetric i.i.d. background,
+we therefore optimize over every integer shift and both orientations, not just overlapping shifts.
 -/
 
 @[expose] public section
@@ -62,7 +63,8 @@ private theorem aligned_mass (B : Background) (M : Model) (g : DihedralGroup 0) 
     (M.event B).val.isOpen.measurableSet,
     (frame_preserving B g).map_eq, Model.event_mass]
 
-/-- When the windows do not overlap, the two events are independent even if one is reflected. -/
+/-- For disjoint windows under an i.i.d. background, the intersection mass factors. Strand
+symmetry ensures that the factors are the original PWM tail probabilities even after reflection. -/
 theorem disjoint_inter_mass (B : Background) (M N : Model) (g h : DihedralGroup 0)
     (hd : Disjoint (sites M g) (sites N h)) :
     B.sequence.real ((alignment B g (M.event B)).carrier ∩ (alignment B h (N.event B)).carrier) =
@@ -75,7 +77,8 @@ theorem disjoint_inter_mass (B : Background) (M N : Model) (g h : DihedralGroup 
   rw [← aligned_mass B M g, ← aligned_mass B N h, carrier_eq, carrier_eq]
   exact (congrArg ENNReal.toReal he).trans (ENNReal.toReal_mul ..)
 
-/-- The value outside overlapping shifts, expressed using the two marginal tail probabilities. -/
+/-- For disjoint windows of nonempty models under a full-support, strand-symmetric i.i.d.
+background, fixed distance is `1 - pq / (p + q - pq)` for the two marginal tail probabilities. -/
 theorem disjoint_distance (B : Background) (M N : Model) (g : DihedralGroup 0)
     (hd : Disjoint (sites M 1) (sites N g)) :
     dist (M.event B) (alignment B g (N.event B)) =
@@ -188,7 +191,8 @@ noncomputable instance (B : Background) : PseudoMetricSpace (Models B) where
   dist_comm M N := orbitDist_comm _ (M.event B) (N.event B)
   dist_triangle M N O := orbitDist_triangle _ (M.event B) (N.event B) (O.event B)
 
-/-- Zero distance means literal equality of the two threshold events in some common frame. -/
+/-- For nonempty models under a full-support, strand-symmetric i.i.d. background, optimized
+distance zero means literal equality of the two threshold events in some common frame. -/
 theorem distance_zero_iff (B : Background) (M N : Model) :
     distance B M N = 0 ↔ ∃ g, (M.event B).carrier = frame g ⁻¹' (N.event B).carrier := by
   rw [distance, orbitDist_eq_zero_iff _ (finite_distances B M N)]
@@ -237,8 +241,9 @@ private theorem translate_orient (B : Background) (N : Model) (g : DihedralGroup
     change a = (1 - (N.width : ℤ)) - (1 - N.width - a)
     omega
 
-/-- Zero optimized distance is equivalent to ordinary equality of the finite word sets after
-optionally reverse-complementing the second matrix and padding each side out to a common width.
+/-- For nonempty models under a full-support, strand-symmetric i.i.d. background, optimized
+distance zero is equivalent to equality of the finite word sets after optionally reverse-
+complementing the second matrix and padding both to a common width.
 In particular this formulation of the equivalence needs no infinite test sequences. -/
 theorem distance_zero_iff_padded_words (B : Background) (M N : Model) :
     distance B M N = 0 ↔ ∃ (flip : Bool) (l r l' r' : ℕ),
@@ -274,8 +279,9 @@ theorem distance_zero_iff_padded_words (B : Background) (M N : Model) :
       rw [Model.event_reverseComplement, ← IsometryEquiv.mul_apply, ← map_mul] at hc
       exact ⟨_, hc⟩
 
-/-- Two points of the binding-model metric space coincide precisely when the represented
-finite word sets agree after padding to a common width and optionally reversing one strand. -/
+/-- For nonempty models under a full-support, strand-symmetric i.i.d. law, two points of the
+quotient metric space coincide precisely when their finite word sets agree after padding to a
+common width and optionally reverse-complementing the second model. -/
 theorem bindingModels_eq_iff (B : Background) (M N : Models B) :
     (SeparationQuotient.mk M : BindingModels B) = SeparationQuotient.mk N ↔
       ∃ (flip : Bool) (l r l' r' : ℕ),
