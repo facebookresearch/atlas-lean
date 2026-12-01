@@ -76,12 +76,14 @@ def stepWith [Ring R] [Fintype fine] [Fintype coarse] (g : TwoGridLevel R fine c
 variable [Field R] [Fintype fine] [Fintype coarse] [DecidableEq fine] [DecidableEq coarse]
 
 /-- One two-grid iteration with the coarse inverse as the solver. It is an exact coarse
-solve when the coarse determinant is a unit. -/
+solve when the coarse determinant is a unit. Otherwise the totalized matrix inverse is
+zero, so the coarse correction vanishes and only the two smoothing updates remain. -/
 noncomputable def step (g : TwoGridLevel R fine coarse) (f u : fine → R) : fine → R :=
   g.stepWith (fun r ↦ g.coarseMatrix⁻¹ *ᵥ r) f u
 
 /-- The three error factors in application order (right to left): presmoother, coarse
-correction, transpose postsmoother. -/
+correction, transpose postsmoother. If the coarse determinant is not a unit, the
+coarse inverse is zero and the middle factor is the identity. -/
 noncomputable def errorMatrix (g : TwoGridLevel R fine coarse) : Matrix fine fine R :=
   (1 - g.Bᵀ * g.A) * (1 - g.Q * g.coarseMatrix⁻¹ * g.P * g.A) * (1 - g.B * g.A)
 
