@@ -71,24 +71,26 @@ recorded there.
 public theorem_wanted eventuallyRepresentableLogLog_refuted : ¬ eventuallyRepresentableLogLog
 
 /--
-The negative answer to the second question of Erdős Problem 205: there is no `ε > 0` such that
-every sufficiently large `n` is `2 ^ k + m` with `k ≥ 0`, `0 < m` and `Ω(m) < ε log log m`, where
-`Ω(m)` counts the prime factors of `m` with multiplicity; equivalently, for every `ε > 0`,
-infinitely many `n` have no such representation. The bound `c (log n / log log n)^{1/2}` claimed
-for the first question on erdosproblems.com/205 (an AI-assisted argument and forum discussion)
-would give this, as it eventually exceeds `ε log log n ≥ ε log log m`. Source: T. F. Bloom, Erdős
-Problems, Problem #205, https://www.erdosproblems.com/205; claimed resolution: an AI-assisted
-argument and forum discussion recorded there.
+The negative answer to the second question of Erdős Problem 205: there is no `ε > 0` such that every
+sufficiently large `n` is `2 ^ k + m` with `k ≥ 0`, `0 < m` and `Ω(m) < ε log log m`, where `Ω(m)`
+counts the prime factors of `m` with multiplicity; equivalently, for every `ε > 0`, infinitely many
+`n` have no such representation. An AI-assisted argument and forum discussion recorded on
+erdosproblems.com/205 claim a negative answer to the problem, with the bound that for infinitely
+many `n`, every `n - 2^k` with `2^k < n` has at least `c (log n / log log n)^{1/2}` prime factors,
+for a constant `c > 0`. Source: T. F. Bloom, Erdős Problems, Problem #205,
+https://www.erdosproblems.com/205; claimed resolution: an AI-assisted argument and forum discussion
+recorded there.
 -/
 public theorem_wanted eventuallyRepresentableEpsLogLog_refuted : ¬ eventuallyRepresentableEpsLogLog
 
 /--
 The negative answer to the third question of Erdős Problem 205: there is no `g : ℕ → ℝ` with
 `g(m) = o(log log m)` such that every sufficiently large `n` is `2 ^ k + m` with `k ≥ 0`, `0 < m`
-and `Ω(m) < g(m)`, where `Ω(m)` counts the prime factors of `m` with multiplicity; equivalently,
-for every such `g`, infinitely many `n` have no such representation. The bound
-`c (log n / log log n)^{1/2}` claimed for the first question on erdosproblems.com/205 (an
-AI-assisted argument and forum discussion) would give this too. Source: T. F. Bloom, Erdős
+and `Ω(m) < g(m)`, where `Ω(m)` counts the prime factors of `m` with multiplicity; equivalently, for
+every such `g`, infinitely many `n` have no such representation. An AI-assisted argument and forum
+discussion recorded on erdosproblems.com/205 claim a negative answer to the problem, with the bound
+that for infinitely many `n`, every `n - 2^k` with `2^k < n` has at least
+`c (log n / log log n)^{1/2}` prime factors, for a constant `c > 0`. Source: T. F. Bloom, Erdős
 Problems, Problem #205, https://www.erdosproblems.com/205; claimed resolution: an AI-assisted
 argument and forum discussion recorded there.
 -/

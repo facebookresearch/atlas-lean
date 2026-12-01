@@ -46,9 +46,9 @@ attribute [local instance] TensorProduct.Algebra.module
 
 /-- **A nonzero submodule of a simple module over an extension of scalars generates it.** Let `k`
 be a commutative ring, `K` a commutative `k`-algebra (a field extension of `k`, for instance), `A`
-a `k`-algebra, `W` an `A`-module with a commuting `K`-module structure, simple as a module over
-`K ⊗[k] A`, and `V` a nonzero `A`-submodule of `W`. Then the `K ⊗[k] A`-linear map
-`K ⊗[k] V → W`, `c ⊗ v ↦ c • v`, is onto. -/
+a `k`-algebra, `W` an `A`-module with a commuting `K`-module structure, the two inducing the same
+`k`-action, simple as a module over `K ⊗[k] A`, and `V` a nonzero `A`-submodule of `W`. Then the
+`K ⊗[k] A`-linear map `K ⊗[k] V → W`, `c ⊗ v ↦ c • v`, is onto. -/
 theorem IsSimpleModule.exists_baseChange_surjective (k K : Type*) {A W : Type*} [CommRing k]
     [CommRing K] [Algebra k K] [Ring A] [Algebra k A] [AddCommGroup W] [Module k W] [Module K W]
     [Module A W] [IsScalarTower k K W] [IsScalarTower k A W] [SMulCommClass K A W]
@@ -107,9 +107,9 @@ theorem IsSimpleModule.exists_isSimpleModule_baseChange_surjective (k K A W : Ty
 
 /-- **Every simple module over an extension of scalars of a finite-dimensional algebra is a quotient
 of the base change of a simple module.** Let `K/k` be a field extension, `A` a finite-dimensional
-`k`-algebra, and `W` an `A`-module with a commuting `K`-vector space structure, simple as a module
-over `K ⊗[k] A`. Then there are a simple `A`-submodule `V` of `W` and a surjective
-`K ⊗[k] A`-linear map `K ⊗[k] V → W`.
+`k`-algebra, and `W` an `A`-module with a commuting `K`-vector space structure, the two inducing
+the same `k`-action, simple as a module over `K ⊗[k] A`. Then there are a simple `A`-submodule `V`
+of `W` and a surjective `K ⊗[k] A`-linear map `K ⊗[k] V → W`.
 
 Source: G. Wiese, *Galois Representations*, lecture notes, Universität Duisburg-Essen, 2008,
 version of 13 February 2012, Lemma 2.2.5, p. 28, in quotient form. -/

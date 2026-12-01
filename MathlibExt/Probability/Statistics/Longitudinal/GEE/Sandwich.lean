@@ -512,7 +512,7 @@ sums of the transformed scores `-A⁻¹ U k β₀` converge in distribution to e
 measurable `W` whose projections `⟪W, t⟫` are centered Gaussians with variance
 `⟪A⁻¹ B A⁻ᵀ t, t⟫`, i.e.
 `W ∼ N(0, sandwichCovariance A B)`. Here `A⁻¹` is `Ring.inverse A`; invertibility of `A` is not
-needed (for a singular `A` the sums vanish and `W = 0` almost surely). -/
+needed. -/
 theorem tendstoInDistribution_inv_sqrt_smul_sum_sandwich {U : ℕ → E → Ω → E} {β₀ : E}
     {A B : E →L[ℝ] E}
     (hmeas : ∀ k, Measurable (U k β₀)) (hindep : iIndepFun (fun k ↦ U k β₀) P)

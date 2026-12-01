@@ -374,8 +374,7 @@ finite-dimensional real inner product space and `F` a real normed space. Under t
 hypotheses of
 `tendstoInDistribution_inv_sqrt_smul_sum_of_lindeberg` for the scores `U k β₀ θ₀` at the
 limiting nuisance value `θ₀`, the estimated-weight score `(√n)⁻¹ • ∑_{i<n} U i β₀ (θhat n)`,
-assumed almost everywhere measurable, converges in distribution to the same centered limit `Y`
-as with the nuisance known. -/
+assumed almost everywhere measurable, converges in distribution to `Y`. -/
 theorem tendstoInDistribution_inv_sqrt_smul_sum_estimatedWeights {U : ℕ → E → F → Ω → E}
     {DθU : ℕ → F → Ω → F →L[ℝ] E} {β₀ : E} {θ₀ : F} {δ : ℝ} (hδ : 0 < δ)
     (hdiff : ∀ i ω, ∀ θ ∈ Metric.ball θ₀ δ, HasFDerivAt (fun a ↦ U i β₀ a ω) (DθU i θ ω) θ)
@@ -417,8 +416,7 @@ at `(β₀, θ₀)` with meat quadratic form `⟪B t, t⟫`, and that `βhat n` 
 `∑_{i<n} U i β₀ (θhat n)` are almost everywhere measurable. Then
 `√n • (βhat n - β₀) → N(0, sandwichCovariance A B)` in distribution, to every almost everywhere
 measurable `W` whose projections `⟪W, t⟫` are centered Gaussians with variance
-`⟪sandwichCovariance A B t, t⟫`: the same sandwich as with the nuisance fixed at its limit `θ₀`.
-The working correlation at `θ₀` need not be the true correlation. -/
+`⟪sandwichCovariance A B t, t⟫`. -/
 theorem tendstoInDistribution_sqrt_smul_sub_sandwich_estimatedWeights {U : ℕ → E → F → Ω → E}
     {DθU : ℕ → F → Ω → F →L[ℝ] E} {β₀ : E} {θ₀ : F} {δ : ℝ} (hδ : 0 < δ)
     {A B : E →L[ℝ] E} (hA : IsUnit A)
@@ -565,8 +563,9 @@ in `β` near `(β₀, θ₀)` and, at `β₀`, in the nuisance `θ`, an averaged
 probability, uniformly near `(β₀, θ₀)`, to a sensitivity `Abar` continuous at `(β₀, θ₀)` with
 `Abar (β₀, θ₀)` invertible, an asymptotically negligible averaged nuisance derivative, a
 `√n`-consistent nuisance estimator `θhat`, a consistent root `βhat` of the estimated-weight
-equation, the cluster CLT hypotheses at `(β₀, θ₀)`, and `βhat n` and the sums
-`∑_{i<n} U i β₀ (θhat n)` almost everywhere measurable,
+equation with probability tending to one, the cluster CLT hypotheses at `(β₀, θ₀)` with meat
+quadratic form `⟪B t, t⟫`, and `βhat n` and the sums `∑_{i<n} U i β₀ (θhat n)` almost everywhere
+measurable,
 `√n • (βhat n - β₀) → N(0, sandwichCovariance (Abar (β₀, θ₀)) B)` in distribution, to every almost
 everywhere measurable `W` whose projections `⟪W, t⟫` are centered Gaussians with variance
 `⟪sandwichCovariance (Abar (β₀, θ₀)) B t, t⟫`. -/
