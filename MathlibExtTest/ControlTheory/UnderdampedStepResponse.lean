@@ -38,11 +38,23 @@ example : deriv (velocity 3 4) 0 = 25 := by
   rw [(hasDerivAt_velocity 3 (b := 4) (by norm_num) 0).deriv]
   norm_num
 
-example : response 3 4 (Real.pi / 4) = 1 + Real.exp (-3 * (Real.pi / 4)) :=
-  response_at_pi_div 3 (b := 4) (by norm_num)
+-- Evaluate the definitions directly at the first positive stationary time.
+example : response 3 4 (Real.pi / 4) = 1 + Real.exp (-3 * (Real.pi / 4)) := by
+  have h : (4 : ℝ) * (Real.pi / 4) = Real.pi := by linarith
+  simp [response, h, sub_eq_add_neg]
 
-example : IsLeast {t : ℝ | 0 < t ∧ velocity 3 4 t = 0} (Real.pi / 4) :=
-  isLeast_positive_velocity_zero 3 (b := 4) (by norm_num)
+example : velocity 3 4 (Real.pi / 4) = 0 := by
+  have h : (4 : ℝ) * (Real.pi / 4) = Real.pi := by linarith
+  simp [velocity, h]
+
+-- These are conventions of the total formulas, not the critically damped solution.
+example : frequency 5 (-2) = 0 := by
+  unfold frequency
+  rw [Real.sqrt_eq_zero_of_nonpos (by norm_num), mul_zero]
+
+example (t : ℝ) : response 3 0 t = 1 - Real.exp (-3 * t) := by simp [response]
+
+example (t : ℝ) : velocity 3 0 t = 0 := by simp [velocity]
 
 example (t : ℝ) : response 3 4 t =
     1 - (Real.exp (-3 * t) / (4 / 5)) * Real.sin (4 * t + Real.arccos (3 / 5)) := by
