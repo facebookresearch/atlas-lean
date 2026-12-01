@@ -69,14 +69,19 @@ example : ∃ p : Fin 1 → ℝ, tinyMarket.IsEquilibrium p ![![1 / 4], ![3 / 4]
 example : ∃ p : Fin 1 → ℝ, tinyMarket.SatisfiesEquilibriumConditions p ![![1 / 4], ![3 / 4]] :=
   tinyMarket_isEisenbergGaleOptimal.exists_satisfiesEquilibriumConditions
 
-/-- In the one-good market the equilibrium price from the marginal rates is `4`, and the good
-is fully sold. -/
-example : ∃ p : Fin 1 → ℝ, (∀ j, 0 < p j) ∧
+/-- In the one-good market the equilibrium price from the marginal rates is `4`: every buyer's
+rate is `4`, so the rate bounds pin the price, and the good is fully sold. -/
+example : ∃ p : Fin 1 → ℝ, p = fun _ => 4 ∧
     (∀ i j, tinyMarket.budget i * tinyMarket.utility i j /
       (tinyMarket.utility i ⬝ᵥ (![![1 / 4], ![3 / 4]] : Fin 2 → Fin 1 → ℝ) i) ≤ p j) ∧
     (∀ j, ∑ i, (![![1 / 4], ![3 / 4]] : Fin 2 → Fin 1 → ℝ) i j = 1) := by
-  obtain ⟨p, hp, hle, -, hfull⟩ := tinyMarket_isEisenbergGaleOptimal.exists_price_ratio_le
-  exact ⟨p, hp, hle, hfull⟩
+  obtain ⟨p, -, hle, heq, hfull⟩ := tinyMarket_isEisenbergGaleOptimal.exists_price_ratio_le
+  refine ⟨p, ?_, hle, hfull⟩
+  funext j
+  fin_cases j
+  have h := heq 0 0 (by norm_num)
+  norm_num [tinyMarket, dotProduct, Fin.sum_univ_one] at h
+  exact h.symm
 
 #print axioms LinearFisherMarket.IsEisenbergGaleOptimal.exists_price_ratio_le
 #print axioms LinearFisherMarket.IsEisenbergGaleOptimal.exists_satisfiesEquilibriumConditions
