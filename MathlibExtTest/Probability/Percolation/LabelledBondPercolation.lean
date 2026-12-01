@@ -27,6 +27,23 @@ private lemma loop_ends : graph.ends 0 = s(false, false) := rfl
 private lemma left_ends : graph.ends 1 = s(false, true) := rfl
 private lemma right_ends : graph.ends 2 = s(false, true) := rfl
 
+private lemma graph_aut_not_move_loop (a : graph.Aut) : a.vertex false ≠ true := by
+  intro h
+  have he := a.preserves 0
+  rw [loop_ends, Sym2.map_mk, h] at he
+  change (if a.edge 0 = 0 then s(false, false) else s(false, true)) = s(true, true) at he
+  by_cases h0 : a.edge 0 = 0 <;> simp [h0] at he
+
+example : ¬ ∃ a : graph.Aut, a.vertex false = true := by
+  rintro ⟨a, ha⟩
+  exact graph_aut_not_move_loop a ha
+
+example : graph.QuasiTransitive := by
+  let a : graph.Aut := ⟨Equiv.refl _, Equiv.refl _, fun e ↦ by
+    change graph.ends e = Sym2.map id (graph.ends e)
+    rw [Sym2.map_id, id_eq]⟩
+  exact ⟨Finset.univ, fun x ↦ ⟨x, Finset.mem_univ x, a, rfl⟩⟩
+
 private def onlyLoop : Set (Fin 3) := {0}
 private def onlyLeft : Set (Fin 3) := {1}
 private def onlyRight : Set (Fin 3) := {2}
@@ -192,14 +209,13 @@ private lemma pointGraph_twoPoint (p : unitInterval) : pointGraph.twoPoint p () 
 
 private lemma pointGraph_hasKernel_id (p : unitInterval) :
     pointGraph.HasKernel p (ContinuousLinearMap.id ℂ (ComplexL2 Unit)) := by
+  apply (pointGraph.hasKernel_iff p _).mpr
   intro x y
   cases x
   cases y
-  let : DecidableEq Unit := fun x y ↦ Classical.propDecidable (x = y)
   rw [ContinuousLinearMap.id_apply, lp.single_apply_self, pointGraph_twoPoint, Complex.ofReal_one]
 
 example (p : unitInterval) : pointGraph.operatorNorm p = 1 := by
-  let : DecidableEq Unit := fun x y ↦ Classical.propDecidable (x = y)
   apply le_antisymm
   · calc
       _ ≤ ENNReal.ofReal ‖ContinuousLinearMap.id ℂ (ComplexL2 Unit)‖ := by
@@ -214,7 +230,8 @@ example (p : unitInterval) : pointGraph.operatorNorm p = 1 := by
     have hv : ‖v‖ = 1 := by
       rw [show v = lp.single 2 () (1 : ℂ) from rfl, lp.norm_single (by norm_num), norm_one]
     have hTv : (T v) () = 1 := by
-      simpa only [v, pointGraph_twoPoint, Complex.ofReal_one] using hT () ()
+      simpa only [v, pointGraph_twoPoint, Complex.ofReal_one] using
+        (pointGraph.hasKernel_iff p T).mp hT () ()
     have h₁ : 1 ≤ ‖T v‖ := by
       simpa only [hTv, norm_one] using lp.norm_apply_le_norm (by norm_num) (T v) ()
     have h₂ := h₁.trans (T.le_opNorm v)
@@ -225,14 +242,13 @@ example : pointGraph.p₂ = 1 := by
   change sSup {p | pointGraph.OperatorBounded p} = ⊤
   exact top_unique (le_sSup ⟨_, pointGraph_hasKernel_id 1⟩)
 
-example {Γ : Type*} [Group Γ] [Subsingleton Γ] : RightFolner Γ := by
-  classical
-  intro K ε hε
-  refine ⟨{1}, Finset.singleton_nonempty _, ?_⟩
-  intro k _
-  have h : k = 1 := Subsingleton.elim _ _
-  simpa only [h, mul_one, Finset.image_id', Finset.sdiff_self, Finset.card_empty,
-    Nat.cast_zero, Finset.card_singleton, Nat.cast_one] using hε
+example {Γ : Type*} [Group Γ] [Subsingleton Γ] : RightFolner Γ :=
+  (rightFolner_iff_isAmenable Γ).mpr (isAmenable_of_subsingleton Γ)
+
+example : ¬ RightFolner (FreeGroup (Fin 2)) := by
+  intro h
+  exact not_isAmenable_of_freeGroupRankTwo_embedding (MonoidHom.id _) Function.injective_id
+    ((rightFolner_iff_isAmenable _).mp h)
 
 -- With all bonds retained on the complete graph on ℕ, a kernel column would be all ones.
 private def completeGraph : BondGraph ℕ (Sym2 ℕ) := ⟨id⟩
@@ -246,11 +262,11 @@ private lemma completeGraph_twoPoint_one (x y : ℕ) : completeGraph.twoPoint 1 
   rw [BondGraph.twoPoint, setBernoulli_one, Measure.dirac_apply_of_mem h', ENNReal.toReal_one]
 
 private lemma completeGraph_not_operatorBounded : ¬ completeGraph.OperatorBounded 1 := by
-  let : DecidableEq ℕ := fun x y ↦ Classical.propDecidable (x = y)
   rintro ⟨T, hT⟩
   let v : ComplexL2 ℕ := T (lp.single 2 0 (1 : ℂ))
   have hv (i : ℕ) : v i = 1 := by
-    simpa only [v, completeGraph_twoPoint_one, Complex.ofReal_one] using hT i 0
+    simpa only [v, completeGraph_twoPoint_one, Complex.ofReal_one] using
+      (completeGraph.hasKernel_iff 1 T).mp hT i 0
   have hs := (lp.memℓp v).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
   have ht : Filter.Tendsto (fun _ : ℕ ↦ (1 : ℝ)) Filter.atTop (nhds 0) := by
     simpa only [hv, norm_one, Real.one_rpow] using hs.tendsto_atTop_zero
@@ -258,5 +274,29 @@ private lemma completeGraph_not_operatorBounded : ¬ completeGraph.OperatorBound
 
 example : completeGraph.operatorNorm 1 = ⊤ :=
   completeGraph.operatorNorm_eq_top_of_not_bounded 1 completeGraph_not_operatorBounded
+
+private lemma completeGraph_boundary_infinite (A : Finset ℕ) (hA : A.Nonempty) :
+    (completeGraph.vertexBoundary A).Infinite := by
+  obtain ⟨x, hx⟩ := hA
+  apply A.finite_toSet.infinite_compl.mono
+  intro y hy
+  change y ∉ A at hy
+  have hxy : x ≠ y := fun h ↦ hy (h ▸ hx)
+  exact ⟨hy, x, hx, (completeGraph.openGraph_adj Set.univ x y).mpr
+    ⟨hxy, s(x, y), Set.mem_univ _, rfl⟩⟩
+
+example : completeGraph.vertexExpansion = 0 := by
+  have h : {r : ℝ | ∃ A : Finset ℕ, A.Nonempty ∧
+      r = (completeGraph.vertexBoundary A).ncard / (A.card : ℝ)} = {0} := by
+    ext r
+    rw [Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨A, hA, rfl⟩
+      rw [(completeGraph_boundary_infinite A hA).ncard, Nat.cast_zero, zero_div]
+    · rintro rfl
+      refine ⟨{0}, Finset.singleton_nonempty _, ?_⟩
+      rw [(completeGraph_boundary_infinite {0} (Finset.singleton_nonempty _)).ncard,
+        Nat.cast_zero, zero_div]
+  rw [BondGraph.vertexExpansion, h, csInf_singleton]
 
 end LabelledBondPercolationTest
