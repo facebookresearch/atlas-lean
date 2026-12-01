@@ -10,6 +10,7 @@
 - [Security of the BGW protocol against semi-honest adversaries](security-of-the-bgw-protocol-against-semi.md)
 - [Security of Yao's garbled-circuit protocol against semi-honest adversaries](security-of-yao-s-garbled-circuit-protocol.md)
 - [UC emulation](uc-emulation.md)
+- [Emulation for one-exchange bit protocols](one-exchange-bit-protocols/README.md)
 - [Universal composition theorem](universal-composition-theorem.md)
 - [Foundations of Semi-Honest Multiparty Computation](semi-honest-mpc-foundations/README.md)
 - [Arithmetic MPC: BGW, Beaver Triples and SPDZ](arithmetic-mpc-protocols/README.md)
