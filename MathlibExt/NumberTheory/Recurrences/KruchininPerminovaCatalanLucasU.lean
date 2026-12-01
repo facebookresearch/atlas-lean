@@ -45,20 +45,20 @@ open PowerSeries
 
 namespace MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
 
-/-- **Corollary 5** (integer specialization): with `a = P`,
-`b = -Q`, `V₃(x) = ∑_n C_n F_n x ^ n` satisfies
-`V₃(x) = (1 - √((2 b √(1 - 4 a x - 16 b x²) + 4 a b x + 2 b + a²) /
-(4 b + a²))) / (2 b x)`.
+/-- **Squared generating function for the Catalan–Lucas $U$ product.** Let $P, Q$ be integers
+with $Q \ne 0$. Write $C_n$ for the $n$-th Catalan number and $U_n$ for the Lucas sequence
+with parameters $P,Q$ and initial values $U_0=0$, $U_1=1$. Set
+$F = \sum_{n \ge 0} C_n U_n X^n$ in the rational formal power series ring. If a series $S$ in
+this ring satisfies $S(0)=1$ and $S^2 = 1 - 4PX + 16QX^2$, then
 
-Source: Vladimir V. Kruchinin and Maria Y. Perminova,
-"Identities and Hadamard Product of the Generalized
-Fibonacci, Lucas, Catalan, and Harmonic Numbers",
-Journal of Integer Sequences 28 (2025), Article 25.8.8, Corollary 5 (`jis-2025-25.8.8-cor-5`).
-Stated over
-`ℚ⟦X⟧` with `S` the square root of `1 - 4 a X - 16 b X²` with
-constant term `1`; the outer square root is removed by
-squaring `1 - 2 b X V₃` and multiplying by `4 b + a²` (when
-`4 b + a² = 0` both sides vanish). -/
+$$(P^2 - 4Q)(1 + 2QXF)^2 = -2QS - 4PQX + (P^2 - 2Q).$$
+
+This squared identity includes the repeated-root case $P^2 = 4Q$, when both sides vanish.
+
+Source: Vladimir V. Kruchinin and Maria Y. Perminova, *Identities and Hadamard Product of the
+Generalized Fibonacci, Lucas, Catalan, and Harmonic Numbers*, Journal of Integer Sequences 28
+(2025), Article 25.8.8, Corollary 5, equation (16) (p. 14) (`jis-2025-25.8.8-cor-5`). The
+identity is the squared, denominator-cleared form of their formula with $a=P$ and $b=-Q$. -/
 public theorem catalan_mul_lucasU_powerSeries
     (params : MetaMathlibExt.LucasSequenceParams) (S : PowerSeries ℚ)
     (hS0 : PowerSeries.constantCoeff S = 1)
