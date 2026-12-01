@@ -22,11 +22,19 @@ For a prime $p \ge 7$ and any natural exponent $r$, three unit coefficients in
 $\mathbb{Z}/p^r\mathbb{Z}$ suffice to represent every residue with unit-square weights.
 For $r=0$ the ring is trivial. For $r>0$, apply Cauchy–Davenport twice modulo $p$;
 then correct one summand by a square in the kernel of reduction on units.
+For $r>0$ with the same hypotheses on the prime and the coefficients, the weights may
+instead be independently prescribed to be square units or nonsquare units. Lift a
+nonsquare from the prime field and absorb it into the coefficients at the nonsquare
+positions before applying the square-weight theorem.
 
 ## References
 
 * Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to the Jacobi
-  Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, pp. 1–17, Lemma 17 (p. 6).
+  Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, pp. 1–17,
+  Lemmas 17 and 18 (p. 6).
+* Kenneth Ireland and Michael Rosen, *A Classical Introduction to Modern Number Theory*,
+  2nd ed., Springer, 1992, Theorem 2 (p. 43). The paper uses cyclicity of the units of an
+  odd prime power from this theorem; here only a nonsquare in the prime field is needed.
 * M. N. Chintamani and B. K. Moriya, *Generalizations of some zero sum theorems*, Proceedings
   of the Indian Academy of Sciences (Mathematical Sciences) 122 (2012), pp. 15–21, Lemma 1
   (the original result cited by Mondal, Paul and Paul).
@@ -153,5 +161,59 @@ public theorem unit_square_three_sumset_eq_univ (p r : ℕ) (hp : p.Prime) (h7 :
     change (t * u 0) ^ 2 * x 0 + u 1 ^ 2 * x 1 + u 2 ^ 2 * x 2 = z
     rw [mul_pow, hty, mul_assoc, ← hc, hy, add_assoc]
     exact sub_add_cancel _ _
+
+/-- **Three-term sums with prescribed square classes cover $\mathbb{Z}_{p^r}$.** Let $p \ge 7$ be
+a prime, $r \ge 1$ and $n = p^r$; write $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, $U(n)$ for its
+group of units, $A_1 = U(n)^2$ for the set of squares of units and $A_2 = U(n) \setminus U(n)^2$.
+For all units $x_1, x_2, x_3$ of $\mathbb{Z}_n$ and every $f : \{1, 2, 3\} \to \{1, 2\}$,
+$A_{f(1)} x_1 + A_{f(2)} x_2 + A_{f(3)} x_3 = \mathbb{Z}_n$: every $z \in \mathbb{Z}_n$ equals
+$a_1 x_1 + a_2 x_2 + a_3 x_3$ for some $a_1 \in A_{f(1)}$, $a_2 \in A_{f(2)}$, $a_3 \in A_{f(3)}$.
+
+The hypothesis $r \ge 1$ is needed: for $r = 0$, $\mathbb{Z}_1 = \{0\}$ has $0 = 0^2$ as its only
+unit, so $A_2$ is empty.
+
+Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
+the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Lemma 18
+(`jis-2024-24.1.7-lem-18`). -/
+public theorem unit_square_class_three_sumset_eq_univ (p r : ℕ) (hp : p.Prime)
+    (h7 : 7 ≤ p) (hr : 0 < r) (x : Fin 3 → ZMod (p ^ r)) (hx : ∀ i, IsUnit (x i))
+    (f : Fin 3 → Bool) (z : ZMod (p ^ r)) :
+    ∃ a : Fin 3 → ZMod (p ^ r),
+      (∀ i, IsUnit (a i) ∧ (a i ∈ unitSqSet (p ^ r) ↔ f i = true)) ∧ ∑ i, a i * x i = z := by
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨g, hg⟩ := FiniteField.exists_nonsquare (F := ZMod p)
+    ((ZMod.ringChar_zmod_n p).trans_ne (by omega))
+  have hg₀ : g ≠ 0 := fun h => hg (h.symm ▸ IsSquare.zero)
+  let c : ZMod (p ^ r) := g.val
+  have hcu : IsUnit c := (ZMod.isUnit_natCast_iff_not_dvd_pow hp hr).mpr fun hd =>
+    hg₀ ((ZMod.natCast_zmod_val g).symm ▸ (ZMod.natCast_eq_zero_iff _ _).mpr hd)
+  let ρ := ZMod.castHom (dvd_pow_self p hr.ne') (ZMod p)
+  have hρ : ρ c = g := by simp [ρ, c]
+  have hnc : ¬ IsSquare c := fun hc => hg (hρ ▸ hc.map ρ)
+  let w (i : Fin 3) : ZMod (p ^ r) := if f i then 1 else c
+  have hw (i : Fin 3) : IsUnit (w i) := by
+    cases hfi : f i with
+    | false => simpa [w, hfi] using hcu
+    | true => simp [w, hfi]
+  obtain ⟨b, hb, hsum⟩ := unit_square_three_sumset_eq_univ p r hp h7
+    (fun i => w i * x i) (fun i => (hw i).mul (hx i)) z
+  refine ⟨fun i => w i * b i, fun i => ?_, ?_⟩
+  · obtain ⟨v, hv, hv₂⟩ := hb i
+    refine ⟨(hw i).mul (hv₂ ▸ hv.pow 2), ?_⟩
+    cases hfi : f i with
+    | true => simpa [w, hfi] using hb i
+    | false =>
+      simp only [w, hfi, Bool.false_eq_true, ↓reduceIte, iff_false]
+      rintro ⟨u, -, hu₂⟩
+      obtain ⟨e, he⟩ := hv
+      have hcancel : (c * b i) * (↑e⁻¹ : ZMod (p ^ r)) ^ 2 = c := by
+        rw [← hv₂, ← he, mul_assoc, ← mul_pow, Units.mul_inv, one_pow, mul_one]
+      exact hnc (hcancel ▸ (hu₂ ▸ IsSquare.sq u).mul (IsSquare.sq _))
+  · calc
+      ∑ i, (w i * b i) * x i = ∑ i, b i * (w i * x i) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [mul_comm (w i) (b i), mul_assoc]
+      _ = z := hsum
 
 end MetaMathlibExt
