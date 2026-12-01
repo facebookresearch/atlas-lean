@@ -44,8 +44,9 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.UnitaryConvolution
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentities
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesConvolutionLucasABFibAB
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesConvolutionSpecializations
-public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegOnePowFib
+public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegOnePowKLucasAB
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegBPowLucasAB
+public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegOnePowFib
 
 set_option autoImplicit false
 
@@ -86,20 +87,6 @@ theorem_wanted sum_neg_b_pow_lucasAB_shift (a b : ℂ) (hb : b ≠ 0)
           (-b) ^ (n - i) * lucasAB a b (2 * (i + m)) =
         fibAB a b (n + m + 1) * lucasAB a b (n + m) +
           (-1) ^ n * b ^ (n + 1) * fibAB a b m * lucasAB a b (m - 1))
-
-/-- **Alternating sums of even-indexed k-Lucas numbers.** Let $k$ be a complex number, and let
-$(F_{k,n})$ and $(L_{k,n})$ be the $k$-Fibonacci and $k$-Lucas numbers, that is, the
-$(k, 1)$-Fibonacci and $(k, 1)$-Lucas numbers. Then for all integers $m \ge 1$ and $n \ge 0$,
-$$\sum_{i=0}^{n} (-1)^i L_{k,2(i+m)} = (-1)^n F_{k,2(n+m)+1} + F_{k,2m-1}.$$
-
-Source: Emil Daniel Schwab, "Fibonacci Numbers
-via Dirichlet Convolution and Lucas Numbers via
-Unitary Convolution", Corollary 9. -/
-theorem_wanted sum_neg_one_pow_k_lucasAB (k : ℂ) (m n : ℕ)
-    (hm : 1 ≤ m) :
-    ∑ i ∈ Finset.range (n + 1),
-        (-1 : ℂ) ^ i * lucasAB k 1 (2 * (i + m)) =
-      (-1) ^ n * fibAB k 1 (2 * (n + m) + 1) + fibAB k 1 (2 * m - 1)
 
 /-- **Lemma 6**: `H_m^{a,b}((-b)ⁿ, 0) = (-1)ⁿ b^{n+1} F_{m-1}^{a,b}`,
 stated for `m + 1` (every `m ≥ 1`) and, for `b ≠ 0`, at
