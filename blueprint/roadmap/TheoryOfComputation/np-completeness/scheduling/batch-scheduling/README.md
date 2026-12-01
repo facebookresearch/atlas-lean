@@ -4,6 +4,7 @@
 - [Well-formed instances of BOUNDED PARALLEL BATCHING, MAXIMUM LATENESS](well-formed.md)
 - [Feasible instances of BOUNDED PARALLEL BATCHING, MAXIMUM LATENESS](bounded-parallel-batching-max-lateness-f.md)
 - [BOUNDED PARALLEL BATCHING, MAXIMUM LATENESS as a decision problem](bounded-parallel-batching-max-lateness-d.md)
+- [BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (`1|p-batch;b<n|L_max`) belongs to NP](bounded-parallel-batching-max-lateness-m.md)
 - [BOUNDED PARALLEL BATCHING, MAXIMUM LATENESS is NP-complete](bounded-parallel-batching-max-lateness-n.md)
 - [Instances of single-machine batching problems](bounded-parallel-batching-release-comple.md)
 - [Number of jobs in a bounded parallel batching instance](num-jobs.md)
@@ -82,6 +83,28 @@
 - [Well-formed unbounded parallel batching without release dates](well-formed-11.md)
 - [UNBOUNDED PARALLEL BATCHING, WEIGHTED TARDINESS as a decision problem](unbounded-parallel-batching-weighted-tar.md)
 - [UNBOUNDED PARALLEL BATCHING, WEIGHTED TARDINESS is NP-complete](unbounded-parallel-batching-weighted-tar-2.md)
+
+- [SAT reduces to BOUNDED PARALLEL-BATCHING MAXIMUM LATENESS (`1|p-batch;b<n|L_max`)](sat-dec-poly-many-one-red-bounded-parall.md)
+
+- [BOUNDED PARALLEL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES (`1|p-batch;r_i;b<n|ΣC_i`) belongs to NP](bounded-parallel-batching-release-comple-4-2.md)
+
+- [SAT reduces to BOUNDED PARALLEL-BATCHING TOTAL COMPLETION TIME WITH RELEASE DATES (`1|p-batch;r_i;b<n|ΣC_i`)](sat-dec-poly-many-one-red-bounded-parall-2.md)
+
+- [BOUNDED PARALLEL-BATCHING MAKESPAN WITH RELEASE DATES (`1|p-batch;r_i;b<n|C_max`) belongs to NP](bounded-parallel-batching-release-makesp-3-2.md)
+
+- [SAT reduces to BOUNDED PARALLEL-BATCHING MAKESPAN WITH RELEASE DATES (`1|p-batch;r_i;b<n|C_max`)](sat-dec-poly-many-one-red-bounded-parall-3.md)
+
+- [SERIAL BATCHING WITH CHAINS TO MINIMIZE TOTAL COMPLETION TIME belongs to NP](chains-serial-batching-completion-time-m.md)
+
+- [SAT reduces to SERIAL BATCHING WITH CHAINS TO MINIMIZE TOTAL COMPLETION TIME](sat-dec-poly-many-one-red-chains-serial.md)
+
+- [PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣU_i` belongs to NP](chains-unit-parallel-batching-late-jobs-4-2.md)
+
+- [SAT reduces to PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣU_i`](sat-dec-poly-many-one-red-chains-unit-pa.md)
+
+- [SERIAL BATCHING WITH CHAINS AND UNIT PROCESSING TIMES TO MINIMIZE TOTAL WEIGHTED COMPLETION TIME belongs to NP](chains-unit-serial-batching-weighted-com-4-2.md)
+
+- [SAT reduces to SERIAL BATCHING WITH CHAINS AND UNIT PROCESSING TIMES TO MINIMIZE TOTAL WEIGHTED COMPLETION TIME](sat-dec-poly-many-one-red-chains-unit-se.md)
 - [Instances of PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max`](out-tree-unit-parallel-batching-max-late.md)
 - [Well-formed instances of PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max`](well-formed-7.md)
 - [Feasible instances of PARALLEL BATCHING `1|outtree;p_i=1;p-batch;b<n|L_max`](out-tree-unit-parallel-batching-max-late-2.md)

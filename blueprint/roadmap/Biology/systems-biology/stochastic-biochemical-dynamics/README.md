@@ -22,3 +22,6 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [Stochastic parameterized graph grammars](stochastic-parameterized-graph-grammars/README.md)
 - [Stochastic simulation in a growing volume](stochastic-simulation-in-a-growing-volume/README.md)
 - [Ribosome flow model with extended objects and drop-off](ribosome-flow-model-with-extended-objects-and-drop-off/README.md)
+- [Cell-cycle-coupled two-state transcription](cell-cycle-coupled-two-state-transcription/README.md)
+- [First passage under signal inactivation](first-passage-under-signal-inactivation/README.md)
+- [Probability flow inference from cross-sectional snapshots](probability-flow-inference-from-cross-sectional-snapshots/README.md)
