@@ -10,10 +10,10 @@ module
 
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import MathlibExt.NumberTheory.Padics.PadicValRat
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.NatFib
-import MathlibExt.NumberTheory.Padics.PadicValRat
 import MathlibExt.NumberTheory.Padics.FibonomialPrimePowerValuation
 import MathlibExt.NumberTheory.Recurrences.FibonacciPrimeDivisibility
 
