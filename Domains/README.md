@@ -7,6 +7,7 @@ Use `Domains/<Subject>/` for a proved model whose definitions or hypotheses belo
 - [Materials science: composition conventions](MaterialsScience/)
 - [Operations research: inventory and its applications](OperationsResearch/)
 - [Chemistry: aqueous equilibria and isotope patterns](Chemistry/)
+- [Physics: independent physical models](Physics/)
 - [Transport: accessibility](Transport/)
 - [Urban planning: demand and stock balance](Urban/)
 
