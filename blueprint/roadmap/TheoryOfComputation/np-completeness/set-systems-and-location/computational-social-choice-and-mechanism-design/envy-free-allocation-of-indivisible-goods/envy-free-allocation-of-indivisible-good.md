@@ -20,4 +20,4 @@ The proof has two independent parts: [ENVY-FREE ALLOCATION OF INDIVISIBLE GOODS 
 
 ## Sources
 
-- Lipton, Markakis, Mossel, and Saberi (2004), Section 3.1.1.
+- R. J. Lipton, E. Markakis, E. Mossel, and A. Saberi, "On approximately fair allocations of indivisible goods", Proceedings of the 5th ACM Conference on Electronic Commerce (EC 2004), 125-131, doi:10.1145/988772.988792, Section 3.1.1.

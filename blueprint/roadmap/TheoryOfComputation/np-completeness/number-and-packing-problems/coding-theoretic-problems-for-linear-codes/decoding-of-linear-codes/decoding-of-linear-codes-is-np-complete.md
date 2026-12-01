@@ -20,4 +20,5 @@ The proof has two independent parts: [DECODING OF LINEAR CODES belongs to NP](de
 
 ## Sources
 
-- Garey and Johnson (1979), [MS7]; Berlekamp, McEliece, and van Tilborg (1978).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [MS7] DECODING OF LINEAR CODES.
+- E. R. Berlekamp, R. J. McEliece, and H. C. A. van Tilborg, "On the inherent intractability of certain coding problems", IEEE Transactions on Information Theory 24 (1978), 384-386, doi:10.1109/TIT.1978.1055873 (COSET WEIGHTS).

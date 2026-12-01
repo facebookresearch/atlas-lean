@@ -21,4 +21,3 @@
 - [POWER DOMINATING SET is NP-complete](power-dominating-set-np-complete.md)
 - [DOMATIC NUMBER](domatic-number/README.md)
 - [DOMATIC NUMBER of circular-arc graphs](domatic-number-of-circular-arc-graphs/README.md)
-- [DOMATIC NUMBER for every fixed `K ≥ 3`](domatic-number-for-every-fixed-k-3/README.md)

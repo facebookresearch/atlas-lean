@@ -20,4 +20,4 @@ The proof has two independent parts: [DETERMINISTIC MECHANISM DESIGN WITH DOMINA
 
 ## Sources
 
-- Conitzer and Sandholm (2002), Theorem 1.
+- V. Conitzer and T. Sandholm, "Complexity of mechanism design", Proceedings of the Eighteenth Conference on Uncertainty in Artificial Intelligence (UAI 2002), 103-110, arXiv:cs/0205075, Definitions 1-3 and 5, Theorem 1.

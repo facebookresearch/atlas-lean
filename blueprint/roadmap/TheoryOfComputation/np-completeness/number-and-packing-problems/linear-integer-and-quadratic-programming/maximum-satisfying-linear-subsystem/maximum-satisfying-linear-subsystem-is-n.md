@@ -20,4 +20,5 @@ The proof has two independent parts: [MAXIMUM SATISFYING LINEAR SUBSYSTEM belong
 
 ## Sources
 
-- Crescenzi and Kann, MAXIMUM SATISFYING LINEAR SUBSYSTEM; Amaldi and Kann (1995).
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MAXIMUM SATISFYING LINEAR SUBSYSTEM (decision version: at least `K` equations satisfied).
+- E. Amaldi and V. Kann, "The complexity and approximability of finding maximum feasible subsystems of linear relations", Theoretical Computer Science 147 (1995), 181-210, doi:10.1016/0304-3975(94)00254-G.

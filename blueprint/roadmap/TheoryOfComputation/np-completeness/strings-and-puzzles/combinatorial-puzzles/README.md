@@ -68,4 +68,3 @@
 - [WITNESS PUZZLES WITH EDGE HEXAGONS belongs to NP](witness-edge-hexagons-mem-np.md)
 - [SAT reduces to WITNESS PUZZLES WITH EDGE HEXAGONS](sat-dec-poly-many-one-red-witness-edge-h.md)
 - [WITNESS PUZZLES WITH EDGE HEXAGONS are NP-complete](witness-edge-hexagons-np-complete.md)
-- [GRAND TOUR](grand-tour/README.md)

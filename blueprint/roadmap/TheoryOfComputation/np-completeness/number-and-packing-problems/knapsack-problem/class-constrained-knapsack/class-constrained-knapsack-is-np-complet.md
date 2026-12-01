@@ -20,4 +20,5 @@ The proof has two independent parts: [CLASS-CONSTRAINED KNAPSACK belongs to NP](
 
 ## Sources
 
-- Crescenzi and Kann, MAXIMUM CLASS-CONSTRAINED KNAPSACK; Shachnai and Tamir (2001).
+- P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web edition, 2000), problem MAXIMUM CLASS-CONSTRAINED KNAPSACK.
+- H. Shachnai and T. Tamir, "On two class-constrained versions of the multiple knapsack problem", Algorithmica 29 (2001), 442-467, doi:10.1007/s004530010057 (the class-constrained multiple knapsack problem, CMKP, is NP-hard).

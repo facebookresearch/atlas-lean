@@ -20,4 +20,5 @@ The proof has two independent parts: [CONTINUOUS MULTIPLE CHOICE KNAPSACK belong
 
 ## Sources
 
-- Garey and Johnson (1979), [MP11]; Ibaraki (1980).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [MP11] CONTINUOUS MULTIPLE CHOICE KNAPSACK.
+- T. Ibaraki, "Approximate algorithms for the multiple-choice continuous knapsack problems", Journal of the Operations Research Society of Japan 23 (1980), 28-63, doi:10.15807/jorsj.23.28.

@@ -20,4 +20,4 @@ The proof has two independent parts: [COST-PARAMETRIC LINEAR PROGRAMMING belongs
 
 ## Sources
 
-- Garey and Johnson (1979), [MP3], comment; Jeroslow (1976).
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [MP3] COST-PARAMETRIC LINEAR PROGRAMMING, p. 245 ("Reference: [Jeroslow, 1976]. Transformation from 3SAT. Comment: Remains NP-complete for any fixed q > 0."), crediting R. G. Jeroslow, "Bracketing discrete problems by two problems of linear optimization", Proceedings of the First Symposium on Operations Research (Heidelberg), Verlag Anton Hain, Meisenheim (1976), 205-216.

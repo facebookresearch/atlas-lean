@@ -20,4 +20,4 @@ The proof has two independent parts: [BOTTLENECK TRAVELING SALESMAN belongs to N
 
 ## Sources
 
-- Garey and Johnson (1979), [ND24].
+- M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND24] BOTTLENECK TRAVELING SALESMAN (transformation from HAMILTONIAN CIRCUIT; NP-complete even with all distances in `{1, 2}`).
