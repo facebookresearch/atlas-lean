@@ -34,6 +34,39 @@
         ],
         "comparison": "Every one-based prime index n>=1 corresponds to k=n-1 in Nat.nth Nat.Prime, whose first values are2 and3. Both primes are cast to the reals before Real.sqrt; the difference is strictly less than1. source_indexing checks both directions and first_pair checks the first pair. No pair is omitted and no extra hypothesis is added. The encyclopedic references present this as a conjecture; the1986 primary article was not inspected, and no exhaustive current-status claim is made."
       }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/ErdosMoserEquation/Statement.lean",
+      "imported_sha256": "4bfb7f609a3986c60e4cc016894745c2f26e7886aacecdf8a4acd27f4b883d8b",
+      "statements": [
+        "OpenConjectures.NumberTheory.ErdosMoserEquation.conjecture"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "2c817e975be7a95478b72a8429155ca568e1a3de",
+          "path": "FormalConjectures/Wikipedia/ErdosMoser.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/2c817e975be7a95478b72a8429155ca568e1a3de/FormalConjectures/Wikipedia/ErdosMoser.lean",
+          "sha256": "9426bcd33895dc00faadb2408acad3c8c4ccb12822c7ff2740f8bb8485265d4d",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2026 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.ErdosMoserEquation.conjecture"
+        ],
+        "sources": [
+          {
+            "citation": "Y. Gallot, P. Moree and W. Zudilin, The Erdős–Moser equation 1^k+2^k+...+(m-1)^k=m^k revisited using continued fractions, arXiv:0907.1356v1, pp.1–2; Wikipedia, Erdős–Moser equation, defining equation.",
+            "url": "https://arxiv.org/abs/0907.1356v1"
+          }
+        ],
+        "comparison": "Both variables range over positive natural numbers; Finset.Ico 1 m includes1 and excludes m. The conclusion fixes exponent1 and base3. source_sum gives the shifted range-sum characterization; source_interface checks pair uniqueness. The known (1,3) solution and excluded (0,2) and (2,0) solutions show that the conditions are nonvacuous and both positivity guards matter. The retrieved references state the conjecture, not a proved uniqueness result."
+      }
     }
   ]
 }
