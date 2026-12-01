@@ -125,9 +125,11 @@ scalar derivative at zero, ensures that every continuous history gives a continu
 def input (p : Field) (S : ℝ → ℝ) (hS : Continuous S) (φ : History p.h ℝ) : C(Site, ℝ) :=
   integrateSamples p ((⟨S, hS⟩ : C(ℝ, ℝ)).comp φ)
 
-/-- For continuous `S` the value at any site is the delayed integral of `S` of the sampled
-history, against the signed exponential kernel. `IccExtend` only extends the integrand outside
-the integration interval. -/
+/-- For real parameters with `μ > 0`, `τ₀ = offset ≥ 0` and `h ≥ τ₀ + 2`, let `S : ℝ → ℝ` be
+continuous and `φ` a continuous history on `[-h,0] × [-1,1]`. At every `x ∈ [-1,1]` the input is
+$\alpha\int_{-1}^{1}\eta e^{-\mu|x-y|}S(\varphi(-\tau_0-|x-y|,y))\,dy$.
+Here `α` and `η` are arbitrary real numbers; `IccExtend` only extends the integrand outside the
+integration interval. -/
 theorem input_apply (p : Field) (S : ℝ → ℝ) (hS : Continuous S) (φ : History p.h ℝ)
     (x : Site) : input p S hS φ x = p.α * ∫ y in (-1 : ℝ)..1,
       IccExtend (by norm_num) (fun y : Site =>
@@ -296,9 +298,11 @@ private theorem hyperbolicIntegral (odd : Bool) (k ρ : ℂ) (hn : k ^ 2 ≠ ρ 
     simp only [↓reduceIte, Complex.cosh, Complex.sinh, neg_mul] at *
     linear_combination hp / 2 - hm / 2
 
-/-- For any site (endpoints included) and `k = μ + z` with `k² ≠ ρ²`, the action of the
-complexified real first variation with slope `s` on the exponential-time even profile includes
-both endpoint contributions. It does not assert the Neumann condition. -/
+/-- Take `μ > 0`, `τ₀ = offset ≥ 0`, `h ≥ τ₀ + 2`, real `α, η, s` and complex `z, ρ`. Put
+$k=\mu+z$ and $c=\alpha s\eta e^{-\tau_0 z}$. If $k^2\ne\rho^2$, the complex-linear variation
+with slope `s`, applied to the history $e^{z\theta}\cosh(\rho y)$, has value
+$$\frac{2c\,[k\cosh(\rho x)-e^{-k}\cosh(kx)(k\cosh\rho+\rho\sinh\rho)]}{k^2-\rho^2}$$
+at every `x ∈ [-1,1]`, including both endpoints. No Neumann condition is imposed. -/
 theorem variation_cosh (p : Field) (s : ℝ) (z ρ : ℂ) (x : Site)
     (hn : ((p.μ : ℂ) + z) ^ 2 ≠ ρ ^ 2) :
     let k := (p.μ : ℂ) + z
@@ -312,9 +316,11 @@ theorem variation_cosh (p : Field) (s : ℝ) (z ρ : ℂ) (x : Site)
   rw [variation_mode, hi]
   ring
 
-/-- For every site, including the endpoints, the odd exponential-time profile acquires an odd
-boundary correction with coefficient `ρ cosh ρ + k sinh ρ`. Here `k = μ + z` and `k² ≠ ρ²`;
-this is a calculation of the complexified linear input, not an eigenfunction criterion. -/
+/-- Take `μ > 0`, `τ₀ = offset ≥ 0`, `h ≥ τ₀ + 2`, real `α, η, s` and complex `z, ρ`. Put
+$k=\mu+z$ and $c=\alpha s\eta e^{-\tau_0 z}$. If $k^2\ne\rho^2$, the complex-linear variation
+with slope `s`, applied to the history $e^{z\theta}\sinh(\rho y)$, has value
+$$\frac{2c\,[k\sinh(\rho x)-e^{-k}\sinh(kx)(\rho\cosh\rho+k\sinh\rho)]}{k^2-\rho^2}$$
+at every `x ∈ [-1,1]`, including both endpoints. This does not assert an eigenfunction criterion. -/
 theorem variation_sinh (p : Field) (s : ℝ) (z ρ : ℂ) (x : Site)
     (hn : ((p.μ : ℂ) + z) ^ 2 ≠ ρ ^ 2) :
     let k := (p.μ : ℂ) + z
@@ -356,8 +362,10 @@ theorem residual_profile (p : Field) (s : ℝ) (z a b ρ : ℂ) (x : Site) :
   rw [h₁, (profileDeriv (b * ρ) (a * ρ) ρ x).deriv]
   ring
 
-/-- The two no-flux tests for `a cosh(ρx) + b sinh(ρx)` are independent of the interior
-residual: the derivative must vanish at each endpoint. No nonresonance is needed for this test. -/
+/-- For arbitrary complex `a, b, ρ`, let $q(x)=a\cosh(\rho x)+b\sinh(\rho x)$ for real `x`.
+The two Neumann conditions $q'(-1)=q'(1)=0$ hold if and only if both endpoint equations hold:
+$b\rho\cosh\rho-a\rho\sinh\rho=0$ at `−1` and $b\rho\cosh\rho+a\rho\sinh\rho=0$ at `1`.
+No nonresonance or interior equation is assumed. -/
 theorem neumann_profile_iff (a b ρ : ℂ) :
     let q := fun y : ℝ => a * cosh (ρ * y) + b * sinh (ρ * y)
     (deriv q (-1) = 0 ∧ deriv q 1 = 0) ↔
