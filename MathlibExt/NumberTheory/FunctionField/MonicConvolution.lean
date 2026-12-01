@@ -26,10 +26,11 @@ multiplicative functions.
 
 * Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
   Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, pp. 1–31, Section 3,
-  eq. (3), Lemma 4 and Theorem 6.
+  eq. (3), Lemma 3 (p. 10), Lemma 4, and Theorem 6.
 * André Pierro de Camargo, *Weighted Summation of Dirichlet Convolutions and Applications to
   Some Divisor Problems over k-Free and B-Free Integers*, INTEGERS 24 (2024), Article A75,
-  pp. 1–16, Lemma 4 (the integer identity whose proof is adapted in Jaber–Lalín, Lemma 4).
+  pp. 1–16, Lemma 3 (p. 8, the integer analogue cited by Jaber–Lalín) and Lemma 4
+  (the integer identity whose proof is adapted in Jaber–Lalín, Lemma 4).
 -/
 
 open Polynomial UniqueFactorizationMonoid
@@ -214,10 +215,7 @@ private theorem monic_quotient {a b : F[X]} (ha : a.Monic) (hb : b.Monic) (hab :
     (b /ₘ a).Monic :=
   ha.of_mul_monic_left (by rwa [mul_quotient ha hab])
 
-/-- **Finiteness of monic polynomials of bounded degree.** Over a finite field, the set of
-monic polynomials whose natural degree, cast to the integers, is at most `k` is finite. -/
-public theorem _root_.MetaMathlibExt.finite_monic_natDegree_le
-    [Finite F] (k : ℤ) :
+private theorem finite_monics [Finite F] (k : ℤ) :
     {g : F[X] | g.Monic ∧ (g.natDegree : ℤ) ≤ k}.Finite := by
   let : Finite (degreeLT F (k.toNat + 1)) :=
     Finite.of_injective _ (degreeLTEquiv F (k.toNat + 1)).injective
@@ -228,7 +226,7 @@ public theorem _root_.MetaMathlibExt.finite_monic_natDegree_le
     g.natDegree < k.toNat + 1 by omega)))
 
 private noncomputable def monics [Finite F] (k : ℤ) : Finset F[X] :=
-  (finite_monic_natDegree_le k).toFinset
+  (finite_monics k).toFinset
 
 private theorem mem_monics [Finite F] {k : ℤ} {g : F[X]} :
     g ∈ monics k ↔ g.Monic ∧ (g.natDegree : ℤ) ≤ k := Set.Finite.mem_toFinset _
@@ -523,7 +521,7 @@ private theorem divisor_coefficient {f a b : F[X]} (hf : f.Monic) :
 
 private theorem partial_eq_pairs [Finite F] (α β : F[X] → ℂ) (k : ℤ) :
     monicConvPartialSum α β k = ∑ p ∈ pairs k, α p.1 * β p.2 := by
-  rw [monicConvPartialSum, finsum_mem_eq_finite_toFinset_sum _ (finite_monic_natDegree_le k)]
+  rw [monicConvPartialSum, finsum_mem_eq_finite_toFinset_sum _ (finite_monics k)]
   simpa only [monics, one_mul] using sum_conv_eq_pairs α β (fun _ => 1) k
 
 open Classical in
@@ -578,7 +576,7 @@ private theorem shifted_eq_pairs [Finite F] (α β : F[X] → ℂ) {f : F[X]}
     ext g
     simp only [Set.mem_ofPred_eq]
     exact and_congr_right fun _ => by omega
-  rw [monicConvShiftedSum, hset, finsum_mem_eq_finite_toFinset_sum _ (finite_monic_natDegree_le _)]
+  rw [monicConvShiftedSum, hset, finsum_mem_eq_finite_toFinset_sum _ (finite_monics _)]
   change (∑ g ∈ monics ((n : ℤ) - f.natDegree), monicDirichletConv α β (f * g)) = _
   calc
     _ = ∑ h ∈ (monics (n : ℤ)).filter (f ∣ ·), monicDirichletConv α β h := by
@@ -672,7 +670,7 @@ public theorem weightedMonicConvSum_eq_of_completelyMultiplicative {F : Type*} [
     ext f
     simp
   rw [weightedMonicConvSum, hset]
-  simp only [finsum_mem_eq_finite_toFinset_sum _ (finite_monic_natDegree_le (F := F) (n : ℤ))]
+  simp only [finsum_mem_eq_finite_toFinset_sum _ (finite_monics (F := F) (n : ℤ))]
   change (∑ f ∈ monics (n : ℤ), _) = ∑ f ∈ monics (n : ℤ), _
   rw [sum_conv_eq_pairs, sum_weighted_pairs]
   apply Finset.sum_congr rfl
@@ -704,11 +702,39 @@ public theorem weightedMonicConvSum_eq_sum_shifted {F : Type*} [Field F] [Finite
     ext f
     simp
   rw [weightedMonicConvSum, hset]
-  simp only [finsum_mem_eq_finite_toFinset_sum _ (finite_monic_natDegree_le (F := F) (n : ℤ))]
+  simp only [finsum_mem_eq_finite_toFinset_sum _ (finite_monics (F := F) (n : ℤ))]
   change (∑ f ∈ monics (n : ℤ), _) = ∑ f ∈ monics (n : ℤ), _
   rw [sum_conv_eq_pairs, sum_weighted_pairs]
   apply Finset.sum_congr rfl
   intro f hf
   rw [shifted_eq_pairs α β (mem_monics.mp hf).1 n]
+
+open weightedMonicConvSum_eq_of_completelyMultiplicative in
+/-- **Shifted partial sums for completely multiplicative functions.** Let $F$ be a finite field
+and let $\alpha, \beta \colon F[T] \to \mathbb{C}$ be completely multiplicative, that is, monoid
+homomorphisms from the multiplicative monoid of $F[T]$ to $\mathbb{C}$. Write $\mu$ for the Möbius
+function of $F[T]$. For $f \in F[T]$, a natural number $n$ and an integer $k$, write
+$S_f[\alpha, \beta](n)$ and $D[\alpha, \beta](k)$ for the shifted partial sums and the partial
+sums of the Dirichlet convolution of $\alpha$ and $\beta$ over monic divisors, where
+$D[\alpha, \beta](k) = 0$ for $k < 0$. Then for every monic $f \in F[T]$ and every natural number
+$n$,
+$$S_f[\alpha, \beta](n) = \sum_{d \mid f} \alpha(d)\, \beta(f/d) \sum_{\ell \mid d} \mu(\ell)\,
+\beta(\ell)\, D[\alpha, \beta](n - \deg(f \ell)),$$
+where $d$ runs over the monic divisors of $f$, $\ell$ over the monic divisors of $d$, and
+$n - \deg(f \ell)$ is computed in the integers.
+
+The paper states this for every $f \in F[T]$, monic or not; its proof applies Lemma 2, which needs
+$f$ monic.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 3
+(`integers-2026-A80-lem-3`). -/
+public theorem monicConvShiftedSum_eq_of_completelyMultiplicative {F : Type*} [Field F]
+    [Finite F] (α β : F[X] →* ℂ) {f : F[X]} (hf : f.Monic) (n : ℕ) :
+    monicConvShiftedSum α β f n =
+      ∑ᶠ d ∈ {d : F[X] | d.Monic ∧ d ∣ f}, α d * β (f /ₘ d) *
+        ∑ᶠ ℓ ∈ {ℓ : F[X] | ℓ.Monic ∧ ℓ ∣ d},
+          (moebius ℓ : ℂ) * β ℓ * monicConvPartialSum α β ((n : ℤ) - (f * ℓ).natDegree) :=
+  (shifted_eq_pairs α β hf n).trans (divisor_sum_eq_pairs α β hf n).symm
 
 end MetaMathlibExt
