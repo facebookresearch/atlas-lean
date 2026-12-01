@@ -137,7 +137,7 @@ private theorem endpoint_unit : ‖tiedBlock ties (√2)‖ = 1 := by
   rw [h.2.1, ties_top]; norm_num
 
 -- For this nonsymmetric matrix at the first left coordinate the next right score is the first
--- row, not the first column. The zero first column would give a different update.
+-- row, not the first column. The zero first column would give a different right score.
 private theorem transpose_score :
     let X : Matrix (Fin 2) (Fin 2) ℝ := !![0, 2; 0, 0]
     toLp 2 (Xᵀ *ᵥ (pair 1 0).ofLp) = pair 0 2 ∧
