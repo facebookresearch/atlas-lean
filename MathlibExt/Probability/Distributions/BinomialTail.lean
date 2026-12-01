@@ -17,12 +17,13 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Data.Nat.Choose.Sum
 
 /-!
-# The binomial upper tail as a function of the success probability
+# The binomial upper tail
 
 The upper tail `P(Bin(n, p) ≥ k) = ∑_{i = k}^{n} C(n, i) p^i (1 - p)^(n - i)` as an explicit
-polynomial in `p`, with its boundary values, its derivative in `p`, and its monotonicity in
-`p` and in `k`. `upperTail_binomial` (`MathlibExt.Probability.Statistics.ExactTests`) identifies
-it with the upper tail of Mathlib's `binomial` measure for `p ∈ [0, 1]`.
+polynomial in `p`, with its boundary values, its derivative in `p`, its trial-count recursion,
+and its monotonicity in `p`, the cutoff `k` and the number of trials `n`.
+`upperTail_binomial` (`MathlibExt.Probability.Statistics.ExactTests`) identifies it with the upper
+tail of Mathlib's `binomial` measure for `p ∈ [0, 1]`.
 
 ## Main results
 
@@ -30,10 +31,9 @@ it with the upper tail of Mathlib's `binomial` measure for `p ∈ [0, 1]`.
 * `binomTail_zero_right`, `binomTail_one_right`: the values `0` at `p = 0` (for `k ≥ 1`) and
   `1` at `p = 1` (for `k ≤ n`).
 * `binomTail_succ_le`: the tail is nonincreasing in `k` (for `p ∈ [0, 1]`).
-* `MetaMathlibExt.BinomialTail.binomTail_succ_trials`: adding one trial increases the tail
+* `binomTail_succ_trials`: adding one trial increases the tail
   at cutoff `k + 1` by `p` times the binomial mass at `k`, as a polynomial identity.
-* `MetaMathlibExt.BinomialTail.strictMonoOn_binomTail_trials` and
-  `MetaMathlibExt.BinomialTail.strictAntiOn_binomTail_cutoff`: for `0 < p < 1`, the tail
+* `strictMonoOn_binomTail_trials` and `strictAntiOn_binomTail_cutoff`: for `0 < p < 1`, the tail
   increases strictly in the trial count from `k - 1` (for `k ≥ 1`), and decreases strictly
   in the cutoff from `0` through `n + 1`.
 * `continuous_binomTail`, `hasDerivAt_binomTail`:
@@ -97,12 +97,6 @@ theorem binomTail_succ_le (n k : ℕ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) 
     mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hp0 _))
       (pow_nonneg (sub_nonneg.2 hp1) _)
 
-end ProbabilityTheory
-
-namespace MetaMathlibExt.BinomialTail
-
-open ProbabilityTheory
-
 private theorem binomTail_eq_mass_add_of_le {n k : ℕ} (hkn : k ≤ n) (p : ℝ) :
     binomTail n k p = (n.choose k : ℝ) * p ^ k * (1 - p) ^ (n - k) +
       binomTail n (k + 1) p := by
@@ -153,28 +147,8 @@ theorem binomTail_succ_trials (n k : ℕ) (p : ℝ) :
       Nat.choose_eq_zero_of_lt (by omega : n < k)]
     simp
 
-/-- **Strict increase in the number of trials.** For `k ≥ 1` and `0 < p < 1`, the binomial
-upper tail at cutoff `k` strictly increases with the trial count from `k - 1` onward. -/
-theorem strictMonoOn_binomTail_trials {k : ℕ} (hk : 1 ≤ k) {p : ℝ} (hp : p ∈ Set.Ioo 0 1) :
-    StrictMonoOn (fun n : ℕ ↦ binomTail n k p) (Set.Ici (k - 1)) := by
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
-  have h : StrictMono (fun m : ℕ ↦ binomTail (m + j) (j + 1) p) := by
-    apply strictMono_nat_of_lt_succ
-    intro m
-    simp only [Nat.succ_add]
-    rw [binomTail_succ_trials]
-    have hc : (0 : ℝ) < (m + j).choose j := Nat.cast_pos.mpr (Nat.choose_pos (by omega))
-    have hq : 0 < 1 - p := sub_pos.mpr hp.2
-    have hm := mul_pos (mul_pos hc (pow_pos hp.1 j)) (pow_pos hq (m + j - j))
-    exact lt_add_of_pos_right _ (mul_pos hp.1 hm)
-  intro a ha b hb hab
-  have ha' : j ≤ a := by simpa using ha
-  have hb' : j ≤ b := by simpa using hb
-  simpa only [Nat.sub_add_cancel ha', Nat.sub_add_cancel hb'] using
-    h (show a - j < b - j by omega)
-
 /-- **Strict decrease in the cutoff.** For `0 < p < 1` and `n` trials, the binomial upper
- tail strictly decreases as the cutoff increases from `0` through `n + 1`. -/
+tail strictly decreases as the cutoff increases from `0` through `n + 1`. -/
 theorem strictAntiOn_binomTail_cutoff (n : ℕ) {p : ℝ} (hp : p ∈ Set.Ioo 0 1) :
     StrictAntiOn (fun k : ℕ ↦ binomTail n k p) (Set.Iic (n + 1)) := by
   intro a _ b hb hab
@@ -188,10 +162,6 @@ theorem strictAntiOn_binomTail_cutoff (n : ℕ) {p : ℝ} (hp : p ∈ Set.Ioo 0 
   change binomTail n b p < binomTail n a p
   rw [binomTail_eq_mass_add_of_le han p]
   exact hle.trans_lt (lt_add_of_pos_left _ hpos)
-
-end MetaMathlibExt.BinomialTail
-
-namespace ProbabilityTheory
 
 private theorem sum_Icc_pred_sub {k n : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n)
     (f : ℕ → ℝ) :
@@ -301,5 +271,25 @@ theorem strictMonoOn_binomTail {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
     have hp₀ : 0 < p := hp.1
     have hp₁ : 0 < 1 - p := sub_pos.mpr hp.2
     positivity
+
+/-- **Strict increase in the number of trials.** For `k ≥ 1` and `0 < p < 1`, the binomial
+upper tail at cutoff `k` strictly increases with the trial count from `k - 1` onward. -/
+theorem strictMonoOn_binomTail_trials {k : ℕ} (hk : 1 ≤ k) {p : ℝ} (hp : p ∈ Set.Ioo 0 1) :
+    StrictMonoOn (fun n : ℕ ↦ binomTail n k p) (Set.Ici (k - 1)) := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hk)
+  have h : StrictMono (fun m : ℕ ↦ binomTail (m + j) (j + 1) p) := by
+    apply strictMono_nat_of_lt_succ
+    intro m
+    simp only [Nat.succ_add]
+    rw [binomTail_succ_trials]
+    have hc : (0 : ℝ) < (m + j).choose j := Nat.cast_pos.mpr (Nat.choose_pos (by omega))
+    have hq : 0 < 1 - p := sub_pos.mpr hp.2
+    have hm := mul_pos (mul_pos hc (pow_pos hp.1 j)) (pow_pos hq (m + j - j))
+    exact lt_add_of_pos_right _ (mul_pos hp.1 hm)
+  intro a ha b hb hab
+  have ha' : j ≤ a := by simpa using ha
+  have hb' : j ≤ b := by simpa using hb
+  simpa only [Nat.sub_add_cancel ha', Nat.sub_add_cancel hb'] using
+    h (show a - j < b - j by omega)
 
 end ProbabilityTheory
