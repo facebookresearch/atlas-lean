@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.Real.Sqrt
+public import MathlibExt.Probability.FiniteProbability
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring
 
@@ -33,8 +34,7 @@ this precise endpoint convention are modeling choices, not specified in the pape
 
 namespace Domains.Biology.Omics.ChromosomalMovingAverage
 
-open Finset
-
+open Finset MathlibExt.Probability.FiniteProbability
 variable {ι G : Type*} [Fintype ι]
 
 /-- Subtract the mean over the supplied positions. For a cell these are its valid window
@@ -73,19 +73,32 @@ noncomputable def zScore (ref : G → ι → ℝ) (y : G → ℝ) (g : RetainedG
 theorem referenceSD_sq (x : ι → ℝ) : referenceSD x ^ 2 = panelVariance x :=
   Real.sq_sqrt (expect_nonneg fun i _ ↦ sq_nonneg (recenter x i))
 
+private theorem expect_eq_sampleMean (x : ι → ℝ) : univ.expect x = sampleMean x := by
+  rw [Fintype.expect_eq_sum_div_card, sampleMean_eq_sum_div]
+
+/-- The reference-panel variance is exactly the shared sample variance with divisor `n`. -/
+theorem panelVariance_eq_sampleVar (x : ι → ℝ) : panelVariance x = sampleVar x := by
+  simp only [panelVariance, recenter, expect_eq_sampleMean, sampleMean_eq_sum_div, sampleVar]
+
+/-- On a member of the reference panel, the query-cell z-score agrees with standardization
+of that gene's reference observations. -/
+theorem zScore_reference_eq_standardize (ref : G → ι → ℝ) (g : RetainedGene ref) :
+    (fun i ↦ zScore ref (fun k ↦ ref k i) g) = standardize (ref g) := by
+  funext i
+  rw [zScore, referenceSD, panelVariance_eq_sampleVar, expect_eq_sampleMean, standardize]
+
 /-- A retained gene's reference z-scores have mean zero. -/
-theorem expect_zScore [Nonempty ι] (ref : G → ι → ℝ) (g : RetainedGene ref) :
+theorem expect_zScore (ref : G → ι → ℝ) (g : RetainedGene ref) :
     (univ.expect fun i ↦ zScore ref (fun k ↦ ref k i) g) = 0 := by
-  change (univ.expect fun i ↦ recenter (ref g) i / referenceSD (ref g)) = 0
-  rw [← expect_div, expect_recenter, zero_div]
+  rw [zScore_reference_eq_standardize, expect_eq_sampleMean, sampleMean_standardize]
 
 /-- A retained gene's reference z-scores have population variance one. -/
-theorem panelVariance_zScore [Nonempty ι] (ref : G → ι → ℝ) (g : RetainedGene ref) :
+theorem panelVariance_zScore (ref : G → ι → ℝ) (g : RetainedGene ref) :
     panelVariance (fun i ↦ zScore ref (fun k ↦ ref k i) g) = 1 := by
-  simp only [panelVariance, recenter, expect_zScore, sub_zero]
-  simp only [zScore, div_pow, ← expect_div]
-  change panelVariance (ref g) / referenceSD (ref g) ^ 2 = 1
-  rw [← referenceSD_sq, div_self (pow_ne_zero 2 g.property.ne')]
+  rw [zScore_reference_eq_standardize, panelVariance_eq_sampleVar]
+  apply sampleVar_standardize
+  rw [← panelVariance_eq_sampleVar, ← referenceSD_sq]
+  exact pow_ne_zero _ g.property.ne'
 
 /-- Recomputing both reference moments after a positive affine change of scale multiplies the
 standard deviation by the slope, regardless of the offset. -/

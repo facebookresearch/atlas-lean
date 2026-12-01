@@ -11,7 +11,6 @@ module
 import Domains.Biology.Omics.ChromosomalMovingAverage
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 open Domains.Biology.Omics.ChromosomalMovingAverage Finset
