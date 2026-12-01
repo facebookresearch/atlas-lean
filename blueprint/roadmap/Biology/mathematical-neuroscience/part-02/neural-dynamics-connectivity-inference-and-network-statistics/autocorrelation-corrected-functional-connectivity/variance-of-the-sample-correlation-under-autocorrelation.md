@@ -4,18 +4,18 @@
 
 **Quadratic-form lemma.** If $G \sim N(0, \Phi)$ and $A, B$ are fixed symmetric matrices, then $\mathrm{Cov}(G^{\mathsf T}AG, G^{\mathsf T}BG) = 2\,\mathrm{tr}(\Phi A \Phi B)$. With $G = (X, Y)$, the inner products $X^{\mathsf T}X$, $Y^{\mathsf T}Y$, $X^{\mathsf T}Y$ are quadratic forms in $G$.
 
-**Variance (xDF).** Propagating these moments through $\hat\rho$ gives
+**Variance (xDF).** Propagating these moments through $\hat\rho$ by a first-order (delta-method) expansion around the expectations gives the xDF variance approximation
 
-$$V(\hat\rho) = N^{-2}\Big[\tfrac{\rho^2}{2}\mathrm{tr}(\Sigma_X^2) + \tfrac{\rho^2}{2}\mathrm{tr}(\Sigma_Y^2) + \rho^2\,\mathrm{tr}(\Sigma_{YX}\Sigma_{XY}) + \mathrm{tr}(\Sigma_{XY}^2) + \mathrm{tr}(\Sigma_X\Sigma_Y) - \rho\,\mathrm{tr}(\Sigma_X\Sigma_{XY}) - \rho\,\mathrm{tr}(\Sigma_{YX}\Sigma_X) - \rho\,\mathrm{tr}(\Sigma_{XY}\Sigma_Y) - \rho\,\mathrm{tr}(\Sigma_Y\Sigma_{YX})\Big],$$
+$$V(\hat\rho) \approx V_{\mathrm{xDF}} := N^{-2}\Big[\tfrac{\rho^2}{2}\mathrm{tr}(\Sigma_X^2) + \tfrac{\rho^2}{2}\mathrm{tr}(\Sigma_Y^2) + \rho^2\,\mathrm{tr}(\Sigma_{YX}\Sigma_{XY}) + \mathrm{tr}(\Sigma_{XY}^2) + \mathrm{tr}(\Sigma_X\Sigma_Y) - \rho\,\mathrm{tr}(\Sigma_X\Sigma_{XY}) - \rho\,\mathrm{tr}(\Sigma_{YX}\Sigma_X) - \rho\,\mathrm{tr}(\Sigma_{XY}\Sigma_Y) - \rho\,\mathrm{tr}(\Sigma_Y\Sigma_{YX})\Big],$$
 
 which for stationary series can be rewritten as weighted sums over lags of products of auto- and cross-correlations.
 
 **Special cases.**
 
-1. White but correlated series ($\Sigma_X = \Sigma_Y = I$, $\Sigma_{XY} = \rho I$): $V(\hat\rho) = (1-\rho^2)^2/N$, the classical result.
-2. Autocorrelated but mutually uncorrelated series ($\Sigma_{XY} = 0$): $V(\hat\rho) = N^{-2}\mathrm{tr}(\Sigma_X\Sigma_Y) = N^{-2}\big(N + 2\sum_{k=1}^{N-1}(N-k)\rho_{XX,k}\rho_{YY,k}\big)$, the Bayley–Hammersley variance inflation.
+1. White but correlated series ($\Sigma_X = \Sigma_Y = I$, $\Sigma_{XY} = \rho I$): $V(\hat\rho) \approx V_{\mathrm{xDF}} = (1-\rho^2)^2/N$, the classical first-order approximation (Eq. (3)).
+2. Autocorrelated but mutually uncorrelated series ($\Sigma_{XY} = 0$): $V(\hat\rho) \approx V_{\mathrm{xDF}} = N^{-2}\mathrm{tr}(\Sigma_X\Sigma_Y) = N^{-2}\big(N + 2\sum_{k=1}^{N-1}(N-k)\rho_{XX,k}\rho_{YY,k}\big)$, the Bayley–Hammersley variance inflation.
 
-**Effective degrees of freedom.** Writing $V(\hat\rho) = (1 - \rho^2)^2/\hat N$ defines an effective sample size $\hat N$. Under $\rho = 0$, case 2 gives $\hat N = N\big(1 + 2\sum_{k=1}^{N-1}(1 - k/N)\rho_{XX,k}\rho_{YY,k}\big)^{-1}$. As $N \to \infty$ with $\sum_k |\rho_{XX,k}\rho_{YY,k}| < \infty$ and $\sum_{k=-\infty}^{\infty}\rho_{XX,k}\rho_{YY,k} > 0$ (summability alone allows this sum to vanish, for instance for series with disjoint spectral supports, and then the limit is not finite), $\hat N/N \to \big(\sum_{k=-\infty}^{\infty}\rho_{XX,k}\rho_{YY,k}\big)^{-1}$ (Quenouille), which for two AR(1) series with lag-one coefficients $\phi_X, \phi_Y$ is $\frac{1 - \phi_X\phi_Y}{1 + \phi_X\phi_Y}$ (Bartlett).
+**Effective degrees of freedom.** Writing $V_{\mathrm{xDF}} = (1 - \rho^2)^2/\hat N$ defines an effective sample size $\hat N$. Under $\rho = 0$, case 2 gives $\hat N = N\big(1 + 2\sum_{k=1}^{N-1}(1 - k/N)\rho_{XX,k}\rho_{YY,k}\big)^{-1}$. As $N \to \infty$ with $\sum_k |\rho_{XX,k}\rho_{YY,k}| < \infty$ and $\sum_{k=-\infty}^{\infty}\rho_{XX,k}\rho_{YY,k} > 0$ (summability alone allows this sum to vanish, for instance for series with disjoint spectral supports, and then the limit is not finite), $\hat N/N \to \big(\sum_{k=-\infty}^{\infty}\rho_{XX,k}\rho_{YY,k}\big)^{-1}$ (Quenouille), which for two AR(1) series with lag-one coefficients $\phi_X, \phi_Y$ is $\frac{1 - \phi_X\phi_Y}{1 + \phi_X\phi_Y}$ (Bartlett).
 
 ## Depends on
 
