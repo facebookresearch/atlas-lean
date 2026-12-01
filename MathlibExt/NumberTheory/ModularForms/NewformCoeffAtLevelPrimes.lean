@@ -99,7 +99,7 @@ theorem alSlash_eq_neg_smul (hf : IsGamma0Newform f) {p : ℕ} (hp : p.Prime)
   exact (neg_eq_of_add_eq_zero_right key.symm).symm
 
 -- `!![p a, b; N, p]² = p · γ₀` with `γ₀ = !![p a² + M b, b (a + 1); N (a + 1), M b + p]`.
-private def alSqSL {p : ℕ} (W : AtkinLehnerDatum N p) : SL(2, ℤ) :=
+def alSqSL {p : ℕ} (W : AtkinLehnerDatum N p) : SL(2, ℤ) :=
   ⟨!![(p : ℤ) * W.a ^ 2 + W.R * W.b, W.b * (W.a + 1); (p : ℤ) * W.R * (W.a + 1),
       (W.R : ℤ) * W.b + p],
     by rw [det_fin_two_of]; linear_combination ((p : ℤ) * W.a - W.R * W.b + 1) * W.bezout⟩
@@ -111,13 +111,15 @@ private lemma coe_alSqSL {p : ℕ} (W : AtkinLehnerDatum N p) :
         (W.R : ℤ) * W.b + p] := rfl
 
 omit [NeZero N] in
-private lemma alSqSL_mem {p : ℕ} (W : AtkinLehnerDatum N p) : alSqSL W ∈ Gamma0 N := by
+-- `γ₀ = alSqSL W` lies in `Γ₀(N)`: its bottom-left entry is `N (a + 1)`.
+lemma alSqSL_mem {p : ℕ} (W : AtkinLehnerDatum N p) : alSqSL W ∈ Gamma0 N := by
   have hNZ : (N : ℤ) = p * W.R := by exact_mod_cast W.hM
   refine Gamma0_mem.2 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ?_)
   rw [coe_alSqSL, hNZ]
   exact ⟨W.a + 1, rfl⟩
 
-private lemma alGL_mul_alGL {p : ℕ} (hp0 : (p : ℝ) ≠ 0) (W : AtkinLehnerDatum N p) :
+-- In `GL₂(ℝ)`, the square of the matrix of `W` is `γ₀ = alSqSL W` times the scalar `p`.
+lemma alGL_mul_alGL {p : ℕ} (hp0 : (p : ℝ) ≠ 0) (W : AtkinLehnerDatum N p) :
     W.alGL * W.alGL =
       SpecialLinearGroup.mapGL ℝ (alSqSL W) *
         GeneralLinearGroup.scalar (Fin 2) (Units.mk0 _ hp0) := by
