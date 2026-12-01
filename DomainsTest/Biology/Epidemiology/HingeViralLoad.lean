@@ -78,8 +78,10 @@ example : (11 / 3 : ℝ) ∈ {t | 3 ≤ t ∧ (5 : ℝ) ≤ logViralLoad 3 5 9 1
 example : (11 / 3 : ℝ) ∉ {t | 3 ≤ t ∧ (5 : ℝ) < logViralLoad 3 5 9 10 t} := by
   norm_num [logViralLoad]
 
--- Below `10³` the window starts at `t₀`, not at the formula's `a₁ = 7 / 3`: this is why the
--- window needs `3 ≤ ℓ`.
+-- Below `10³` the window starts at `t₀`, not at the formula's `a₁ = 7 / 3`, where only the
+-- continued rising piece reaches `1`: this is why the window needs `3 ≤ ℓ`.
+example : logViralLoad 3 5 9 10 (7 / 3) = 1 := by norm_num [logViralLoad]
+
 example : (7 / 3 : ℝ) ∉ {t | 3 ≤ t ∧ (1 : ℝ) ≤ logViralLoad 3 5 9 10 t} := by
   norm_num
 
@@ -94,7 +96,7 @@ example : {t | 6 < logViralLoad 3 5 9 10 t} = Ioo 4 10 := by
     (by norm_num)).1]
   norm_num
 
--- The rapid antigen test detects the infection at every infectious time, `2 / 3` of a day before
+-- The rapid antigen test detects the infection at every infectious time, `1 / 3` of a day before
 -- infectiousness begins; PCR does so a day before.
 example : {t | 6 < logViralLoad 3 5 9 10 t} ⊆ {t | 3 ≤ t ∧ (5 : ℝ) ≤ logViralLoad 3 5 9 10 t} :=
   (infectious_window (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.1.2
