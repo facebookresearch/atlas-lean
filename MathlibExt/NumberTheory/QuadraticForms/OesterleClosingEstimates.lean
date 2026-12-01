@@ -11,22 +11,39 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.Nat.Prime.Basic
+public import MathlibExt.NumberTheory.QuadraticForms.OesterleClosingPrimeTerms
 
 /-!
 # Uniform estimates for the closing constants of Oesterlé's proof
 
-In the last step of Oesterlé's proof of the Goldfeld–Oesterlé class number bound (§3.5), the
-error terms in the constants `α₅` and `α₆` tend to `0` as `λ → ∞`, uniformly in `d`, `h` and the
-set `P` of primes involved, subject to `d ≥ e^{λh}`. Here `U = (√d/2)^{1/m}` is Oesterlé's
-parameter, with `1 ≤ m ≤ √(h/2) + 1`; `V = (d/4)^{1/h}`; and `P` is a set of primes with at most
-`log₂ h + 1` elements. For a fundamental discriminant `-d` with class number `h`, `m` is
-Oesterlé's parameter of Lemme 1 and `P` the set of primes dividing `d` other than the largest one.
-The proof bounds every term by `exp(-y) y^k ≤ k!`, using `log U ≥ log d/(8√h) ≥ λ√h/8`.
+In the last step of Oesterlé's proof of the Goldfeld–Oesterlé class number bound (§3.5,
+pp. 318–319), the constants `α₅` and `α₆` must satisfy `α₆ > 0` and `α₅/α₆ ≤ 1 + c₇(λ)`, with
+`c₇(λ) → 0` as `λ → ∞`, whenever `d ≥ e^{λh}`. Here `U = (√d/2)^{1/m}` with
+`1 ≤ m ≤ √(h/2) + 1`, `V = (d/4)^{1/h}`, and `P` is a set of primes with at most `log₂ h + 1`
+elements; for a fundamental discriminant `-d` with class number `h`, `m` is Oesterlé's parameter
+of §3.5 and `P` is his `P(d)`, the primes dividing `d` other than the largest one. This file shows
+that six quantities tend to `0` as `λ → ∞`, uniformly in `d`, `h`, `m` and `P`:
+
+* three terms of `α₅ = α₁ + (c₄/c₅)(h/√U)(|log(dM/U)| + 3)⁴ + (c₆/c₅) h/√d`, where
+  `α₁ = (1 + h/U)(1 + V⁻¹)/(1 - V⁻¹)`: `h/U`, `(h/√U)(|log(dM/U)| + 3)⁴` and `h/√d`;
+* in `α₆`, the term `∏_{p ∈ P} (1 - p^{-1/4})^{-2} (log d)⁻¹`, without its factor `c₃α₄/|c₁|`;
+* two upper bounds standing in for source terms of `α₆`: `V^{-1/4} log V`, which bounds
+  `α₃ = 4V^{-1/2}(1 - V⁻¹)⁻¹ log V` up to a constant factor, and
+  `(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)`, standing in for the sum over `P(d)` of
+  `Re(G'_p(1)/G_p(1))` divided by `log d`.
+
+The other terms of `α₅` and `α₆` (the powers of `V` in `α₁`, `α₂` and `α₄`, and `c₂ (log d)⁻¹`)
+are not treated here. The first four bounds use `exp(-y) y^k ≤ k!` and
+`log U ≥ log d/(8√h) ≥ λ√h/8`. The two quantities over `P` are bounded in
+`MathlibExt.NumberTheory.QuadraticForms.OesterleClosingPrimeTerms`: the sum by counting (at most
+`3h` terms in `[0, 4]`, against `log d ≥ λh`), the product by `A · 2^{#P} ≤ 2Ah`, with
+`A = ∏_{p < 137} (1 - p^{-1/4})^{-2}`: every factor is at least `1`, and the factors at the
+primes `p ≥ 137` are at most `2`.
 
 ## Main results
 
 * `MetaMathlibExt.exists_closingErrorTerms_le`: for `ε > 0` there is `λ₁` such that, whenever
-  `d ≥ e^{λ₁h}`, each of the seven error terms has absolute value at most `ε`.
+  `d ≥ e^{λ₁h}`, each of the six quantities has absolute value at most `ε`.
 -/
 
 @[expose] public section
@@ -46,42 +63,9 @@ private theorem exp_neg_mul_pow_le (k : ℕ) {y : ℝ} (hy : 0 ≤ y) :
   have h2 : exp (-y) * exp y = 1 := by rw [← exp_add]; simp
   nlinarith [exp_pos (-y)]
 
--- `log₂ h + 1 ≤ 3h` for `h ≥ 1`, from `h < 2 ^ h`.
-private theorem logb_two_add_one_le {h : ℕ} (hh : 1 ≤ h) : logb 2 h + 1 ≤ 3 * (h : ℝ) := by
-  have hh' : (1 : ℝ) ≤ h := by exact_mod_cast hh
-  have h1 : (h : ℝ) < 2 ^ h := by exact_mod_cast Nat.lt_two_pow_self
-  have h2 : logb 2 h < h := by
-    have := Real.logb_lt_logb (b := 2) (by norm_num) (by linarith) h1
-    rwa [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one] at this
-  linarith
-
--- For `1 ≤ h`, `0 < λ` and `0 ≤ C`: a sum over a finite set of primes of terms in `[0, C]`,
--- divided by `log d ≥ λ h`, is at most `3C/λ` when the set has at most `log₂ h + 1` elements.
-private theorem sum_div_log_le {P : Finset ℕ} {f : ℕ → ℝ} {C lam d : ℝ} {h : ℕ} (hh : 1 ≤ h)
-    (hlam : 0 < lam) (hC : 0 ≤ C) (hcard : (P.card : ℝ) ≤ logb 2 h + 1) (hd : lam * h ≤ log d)
-    (hf : ∀ p ∈ P, 0 ≤ f p ∧ f p ≤ C) :
-    0 ≤ (log d)⁻¹ * ∑ p ∈ P, f p ∧ (log d)⁻¹ * ∑ p ∈ P, f p ≤ 3 * C / lam := by
-  have hL : 0 < log d := lt_of_lt_of_le (by positivity) hd
-  have hs0 : 0 ≤ ∑ p ∈ P, f p := Finset.sum_nonneg fun p hp => (hf p hp).1
-  have hs : ∑ p ∈ P, f p ≤ P.card * C := by
-    have := Finset.sum_le_sum fun p hp => (hf p hp).2
-    simpa [mul_comm] using this
-  have hcard' : (P.card : ℝ) ≤ 3 * h := hcard.trans (logb_two_add_one_le hh)
-  refine ⟨mul_nonneg (inv_nonneg.mpr hL.le) hs0, ?_⟩
-  rw [inv_mul_le_iff₀ hL, ← mul_div_assoc, le_div_iff₀ hlam]
-  nlinarith [mul_le_mul_of_nonneg_right (hs.trans (mul_le_mul_of_nonneg_right hcard' hC)) hlam.le,
-    mul_le_mul_of_nonneg_left hd (show 0 ≤ 3 * C by positivity)]
-
 -- `x ≤ log d` from `exp x ≤ d`.
 private theorem le_log_of_exp_le {x d : ℝ} (hd : exp x ≤ d) : x ≤ log d :=
   (log_exp x).symm.le.trans (log_le_log (exp_pos _) hd)
-
--- `0 ≤ -2 log (1 - 2^{-1/4})`.
-private theorem closing_C_nonneg : 0 ≤ -2 * log (1 - (2 : ℝ) ^ (-(1 / 4) : ℝ)) := by
-  have hc1 : (2 : ℝ) ^ (-(1 / 4) : ℝ) < 1 :=
-    rpow_lt_one_of_one_lt_of_neg (by norm_num) (by norm_num)
-  have hc0 : 0 < (2 : ℝ) ^ (-(1 / 4) : ℝ) := by positivity
-  linarith [log_nonpos (x := 1 - (2 : ℝ) ^ (-(1 / 4) : ℝ)) (by linarith) (by linarith)]
 
 -- `√(exp x) = exp (x / 2)`.
 private theorem sqrt_exp_eq (x : ℝ) : √(exp x) = exp (x / 2) := by
@@ -89,7 +73,7 @@ private theorem sqrt_exp_eq (x : ℝ) : √(exp x) = exp (x / 2) := by
   congr 1
   ring
 
--- The bound behind `h/U` and `U^{-1/2} log₂ h`: if `t ≥ 1`, `λ ≥ 1`, `z ≥ 0`, `λ t ≤ 16 z` and
+-- The bound behind `h/U`: if `t ≥ 1`, `λ ≥ 1`, `z ≥ 0`, `λ t ≤ 16 z` and
 -- `z ≤ w`, then `t² e^{-w} λ ≤ 24576`.
 private theorem sq_mul_exp_neg_mul_le {t lam z w : ℝ} (ht : 1 ≤ t) (hlam : 1 ≤ lam) (hz : 0 ≤ z)
     (hzl : lam * t ≤ 16 * z) (hzw : z ≤ w) : t ^ 2 * exp (-w) * lam ≤ 24576 := by
@@ -148,46 +132,6 @@ private theorem exp_neg_quarter_mul_le {x lam : ℝ} (hx : lam ≤ 2 * x) (hlam 
   calc exp (-(x / 4)) * x * lam ≤ exp (-(x / 4)) * x * (2 * x) := by gcongr
     _ = 32 * (exp (-(x / 4)) * (x / 4) ^ 2) := by ring
     _ ≤ 64 := by linarith
-
--- The terms of the product: for a prime `p`, `0 ≤ log (1 - p^{-1/4})^{-2} ≤ -2 log (1 - 2^{-1/4})`.
-private theorem log_inv_one_sub_rpow_sq_mem {p : ℕ} (hp : p.Prime) :
-    0 ≤ log (((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹) ∧
-      log (((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹) ≤ -2 * log (1 - (2 : ℝ) ^ (-(1 / 4) : ℝ)) := by
-  have hc1 : (2 : ℝ) ^ (-(1 / 4) : ℝ) < 1 :=
-    rpow_lt_one_of_one_lt_of_neg (by norm_num) (by norm_num)
-  have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
-  have hxp : (p : ℝ) ^ (-(1 / 4) : ℝ) ≤ (2 : ℝ) ^ (-(1 / 4) : ℝ) :=
-    rpow_le_rpow_of_nonpos (by norm_num) hp2 (by norm_num)
-  have hxp0 : 0 < (p : ℝ) ^ (-(1 / 4) : ℝ) := by positivity
-  rw [log_inv, log_pow]
-  push_cast
-  have h1 : log (1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ≤ 0 := log_nonpos (by linarith) (by linarith)
-  have h2 : log (1 - (2 : ℝ) ^ (-(1 / 4) : ℝ)) ≤ log (1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) :=
-    log_le_log (by linarith) (by linarith)
-  constructor <;> linarith
-
--- The terms of the sum: for a prime `p`, `0 ≤ p^{-1/2} log p / (1 - p⁻¹) ≤ 4`.
-private theorem rpow_mul_log_div_mem {p : ℕ} (hp : p.Prime) :
-    0 ≤ (p : ℝ) ^ (-(1 / 2) : ℝ) * log p / (1 - (p : ℝ)⁻¹) ∧
-      (p : ℝ) ^ (-(1 / 2) : ℝ) * log p / (1 - (p : ℝ)⁻¹) ≤ 4 := by
-  have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
-  have hp0 : (0 : ℝ) < p := by linarith
-  have hinv : (p : ℝ)⁻¹ ≤ 1 / 2 := by rw [inv_le_comm₀ hp0 (by norm_num)]; linarith
-  have hden : 1 / 2 ≤ 1 - (p : ℝ)⁻¹ := by linarith
-  have hlogp : 0 ≤ log p := log_nonneg (by linarith)
-  have hsqrt : (p : ℝ) ^ (-(1 / 2) : ℝ) * (p : ℝ) ^ (1 / 2 : ℝ) = 1 := by
-    rw [← rpow_add hp0]
-    norm_num
-  have hlog : log p ≤ (p : ℝ) ^ (1 / 2 : ℝ) / (1 / 2) := log_le_rpow_div hp0.le (by norm_num)
-  have hpos : 0 ≤ (p : ℝ) ^ (-(1 / 2) : ℝ) := by positivity
-  have hnum : (p : ℝ) ^ (-(1 / 2) : ℝ) * log p ≤ 2 := by
-    have := mul_le_mul_of_nonneg_left hlog hpos
-    rw [mul_div_assoc', hsqrt] at this
-    linarith
-  have hnum0 : 0 ≤ (p : ℝ) ^ (-(1 / 2) : ℝ) * log p := mul_nonneg hpos hlogp
-  refine ⟨div_nonneg hnum0 (by linarith), ?_⟩
-  rw [div_le_iff₀ (by linarith)]
-  nlinarith
 
 -- The common setup: with `t = √h`, `U = exp a` and `z = log d / (16 t)`, the inequalities that
 -- drive all the estimates.
@@ -285,80 +229,28 @@ private theorem closing_item_d {d lam : ℝ} {h : ℕ} (hh : 1 ≤ h) (hlam : 26
     show (log d - log 4) / h * (-(1 / 4)) = -((log d - log 4) / h / 4) by ring]
   exact ⟨by positivity, exp_neg_quarter_mul_le hx_lo (by linarith)⟩
 
--- `(1 + U ^ (-1/2)) ^ (2 log₂ h) - 1`.
-private theorem closing_item_e {d m lam : ℝ} {h : ℕ} (hh : 1 ≤ h) (hm : 1 ≤ m)
-    (hmh : m ≤ √((h : ℝ) / 2) + 1) (hlam : 262144 ≤ lam) (hd : exp (lam * h) ≤ d) :
-    0 ≤ (1 + ((√d / 2) ^ (1 / m)) ^ (-(1 / 2) : ℝ)) ^ (2 * logb 2 h) - 1 ∧
-      ((1 + ((√d / 2) ^ (1 / m)) ^ (-(1 / 2) : ℝ)) ^ (2 * logb 2 h) - 1) * lam ≤ 294912 := by
-  obtain ⟨t, a, z, ht1, htt, -, -, hU, -, -, hz0, hz_a, hz_lam, -⟩ :=
-    closing_setup hh hm hmh hlam hd
-  have hh1 : (1 : ℝ) ≤ h := by exact_mod_cast hh
-  have hlam0 : 0 < lam := by linarith
-  rw [hU, rpow_def_of_pos (exp_pos _), log_exp]
-  have hu : exp (a * (-(1 / 2))) ≤ exp (-z) := exp_le_exp.mpr (by linarith)
-  set u := exp (a * (-(1 / 2))) with hu_def
-  have hu0 : 0 < u := exp_pos _
-  have hlb : 0 ≤ logb 2 (h : ℝ) := logb_nonneg (by norm_num) hh1
-  have hs : 2 * logb 2 (h : ℝ) ≤ 6 * t ^ 2 := by rw [htt]; linarith [logb_two_add_one_le hh]
-  set s := 2 * logb 2 (h : ℝ) with hs_def
-  have hs0 : 0 ≤ s := by linarith
-  have hus : u * s * lam ≤ 147456 := by
-    calc u * s * lam ≤ exp (-z) * (6 * t ^ 2) * lam := by gcongr
-      _ = 6 * (t ^ 2 * exp (-z) * lam) := by ring
-      _ ≤ 6 * 24576 := by
-          gcongr
-          exact sq_mul_exp_neg_mul_le ht1 (by linarith) hz0 hz_lam le_rfl
-      _ = 147456 := by norm_num
-  have hus1 : u * s ≤ 1 := le_of_mul_le_mul_right (by linarith : u * s * lam ≤ 1 * lam) hlam0
-  have hus0 : 0 ≤ u * s := by positivity
-  have hup : (1 + u) ^ s ≤ exp (u * s) := by
-    rw [exp_mul]
-    exact rpow_le_rpow (by positivity) (by linarith [add_one_le_exp u]) hs0
-  have hge : 1 ≤ (1 + u) ^ s := one_le_rpow (by linarith) hs0
-  have hexp := abs_exp_sub_one_le (x := u * s) (by rw [abs_of_nonneg hus0]; exact hus1)
-  rw [abs_of_nonneg hus0] at hexp
-  refine ⟨by linarith, ?_⟩
-  calc ((1 + u) ^ s - 1) * lam ≤ (exp (u * s) - 1) * lam := by gcongr
-    _ ≤ 2 * (u * s) * lam := by gcongr; exact (le_abs_self _).trans hexp
-    _ = 2 * (u * s * lam) := by ring
-    _ ≤ 294912 := by linarith
-
--- The product and the sum over `P`.
-private theorem closing_items_fg {d lam : ℝ} {h : ℕ} {P : Finset ℕ} (hh : 1 ≤ h)
-    (hlam : 262144 ≤ lam) (hP : ∀ p ∈ P, p.Prime) (hcard : (P.card : ℝ) ≤ logb 2 h + 1)
-    (hd : exp (lam * h) ≤ d) :
-    (0 ≤ (log d)⁻¹ * log (∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹) ∧
-      (log d)⁻¹ * log (∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹) * lam ≤
-        3 * (-2 * log (1 - (2 : ℝ) ^ (-(1 / 4) : ℝ)))) ∧
-    (0 ≤ (log d)⁻¹ * ∑ p ∈ P, (p : ℝ) ^ (-(1 / 2) : ℝ) * log p / (1 - (p : ℝ)⁻¹) ∧
-      ((log d)⁻¹ * ∑ p ∈ P, (p : ℝ) ^ (-(1 / 2) : ℝ) * log p / (1 - (p : ℝ)⁻¹)) * lam ≤
-        3 * 4) := by
-  have hlam0 : 0 < lam := by linarith
-  have hLlam : lam * h ≤ log d := le_log_of_exp_le hd
-  have hne : ∀ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹ ≠ 0 := fun p hp => by
-    have := rpow_lt_one_of_one_lt_of_neg (z := -(1 / 4))
-      (show (1 : ℝ) < p by exact_mod_cast (hP p hp).one_lt) (by norm_num)
-    have : 1 - (p : ℝ) ^ (-(1 / 4) : ℝ) ≠ 0 := by linarith
-    positivity
-  rw [log_prod hne]
-  obtain ⟨h0, h1⟩ := sum_div_log_le hh hlam0 closing_C_nonneg hcard hLlam
-    fun p hp => log_inv_one_sub_rpow_sq_mem (hP p hp)
-  obtain ⟨h2, h3⟩ := sum_div_log_le hh hlam0 (by norm_num) hcard hLlam
-    fun p hp => rpow_mul_log_div_mem (hP p hp)
-  exact ⟨⟨h0, (le_div_iff₀ hlam0).mp h1⟩, h2, (le_div_iff₀ hlam0).mp h3⟩
-
 /-- **Uniform estimates for the closing constants of Oesterlé's proof.** Let `M` be a real
 number. For every `ε > 0` there is `λ₁` with the following property. Let `h ≥ 1` be an integer,
 `d` a real number with `d ≥ e^{λ₁h}`, `m` a real number with `1 ≤ m ≤ √(h/2) + 1`,
 `U = (√d/2)^{1/m}`, `V = (d/4)^{1/h}`, and `P` a finite set of primes with at most `log₂ h + 1`
-elements. Then each of `h/U`, `(h/√U)(|log(dM/U)| + 3)⁴`, `h/√d`, `V^{-1/4} log V`,
-`(1 + U^{-1/2})^{2 log₂ h} - 1`, `(log d)⁻¹ log ∏_{p ∈ P} (1 - p^{-1/4})^{-2}` and
-`(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)` has absolute value at most `ε`. So these error
-terms tend to `0` as `λ → ∞`, uniformly in `d`, `h`, `m` and `P` subject to `d ≥ e^{λh}`.
+elements. Then each of the following has absolute value at most `ε`:
+
+* `h/U`, `(h/√U)(|log(dM/U)| + 3)⁴` and `h/√d`, terms of Oesterlé's `α₅` (with `h/U` inside
+  `α₁`);
+* `V^{-1/4} log V`, an upper bound standing in, up to a constant factor, for Oesterlé's
+  `α₃ = 4V^{-1/2}(1 - V⁻¹)⁻¹ log V` in `α₆`;
+* `(log d)⁻¹ ∏_{p ∈ P} (1 - p^{-1/4})^{-2}`, the product term of `α₆` without its factor
+  `c₃α₄/|c₁|`;
+* `(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)`, an upper bound standing in for the sum over
+  `P(d)` of `Re(G'_p(1)/G_p(1))` in `α₆`, divided by `log d`.
+
+So these six quantities tend to `0` as `λ → ∞`, uniformly in `d`, `h`, `m` and `P` subject to
+`d ≥ e^{λh}`; the other terms of `α₅` and `α₆` are not covered. For `M ≤ 0`, `log(dM/U)` is
+Lean's `Real.log`, with `log 0 = 0` and `log x = log |x|`.
 
 Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
-Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, p. 319 ("on
-vérifie aisément"). -/
+Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, pp. 318–319
+(`α₁`, `α₃`, `α₅`, `α₆`; "on vérifie aisément", p. 319). -/
 theorem exists_closingErrorTerms_le (M : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ lam₁ : ℝ, ∀ (d m : ℝ) (h : ℕ) (P : Finset ℕ), 1 ≤ h → 1 ≤ m →
       m ≤ √((h : ℝ) / 2) + 1 → (∀ p ∈ P, p.Prime) →
@@ -367,12 +259,13 @@ theorem exists_closingErrorTerms_le (M : ℝ) {ε : ℝ} (hε : 0 < ε) :
       |h / √((√d / 2) ^ (1 / m)) * (|log (d * M / (√d / 2) ^ (1 / m))| + 3) ^ 4| ≤ ε ∧
       |h / √d| ≤ ε ∧
       |((d / 4) ^ (1 / (h : ℝ))) ^ (-(1 / 4) : ℝ) * log ((d / 4) ^ (1 / (h : ℝ)))| ≤ ε ∧
-      |(1 + ((√d / 2) ^ (1 / m)) ^ (-(1 / 2) : ℝ)) ^ (2 * logb 2 h) - 1| ≤ ε ∧
-      |(log d)⁻¹ * log (∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹)| ≤ ε ∧
+      |(log d)⁻¹ * ∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹| ≤ ε ∧
       |(log d)⁻¹ * ∑ p ∈ P, (p : ℝ) ^ (-(1 / 2) : ℝ) * log p / (1 - (p : ℝ)⁻¹)| ≤ ε := by
-  set C := -2 * log (1 - (2 : ℝ) ^ (-(1 / 4) : ℝ)) with hC_def
-  have hC0 : 0 ≤ C := closing_C_nonneg
-  set K : ℝ := 48 ^ 4 * 16 ^ 6 * 3628800 + 3 * C + 300000 with hK_def
+  set A := ∏ p ∈ Finset.range 137 with p.Prime, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹
+    with hA_def
+  have hA := abs_nonneg A
+  have hAA := le_abs_self A
+  set K : ℝ := 48 ^ 4 * 16 ^ 6 * 3628800 + 2 * |A| + 300000 with hK_def
   refine ⟨max (max 262144 (|log M| + 3)) (K / ε), ?_⟩
   intro d m h P hh hm hmh hP hcard hd
   set lam := max (max 262144 (|log M| + 3)) (K / ε) with hlam_def
@@ -392,8 +285,9 @@ theorem exists_closingErrorTerms_le (M : ℝ) {ε : ℝ} (hε : 0 < ε) :
     key _ _ (closing_item_b M hh hm hmh hlam1 hlamA hd) (by linarith),
     key _ _ (closing_items_ac hh hm hmh hlam1 hd).2 (by linarith),
     key _ _ (closing_item_d hh hlam1 hd) (by linarith),
-    key _ _ (closing_item_e hh hm hmh hlam1 hd) (by linarith),
-    key _ _ (closing_items_fg hh hlam1 hP hcard hd).1 (by linarith),
-    key _ _ (closing_items_fg hh hlam1 hP hcard hd).2 (by linarith)⟩
+    key _ _ (OesterleClosing.prod_div_log_le hh hlam0 hP hcard (le_log_of_exp_le hd))
+      (by linarith),
+    key _ _ (OesterleClosing.sum_div_log_le hh hlam0 hP hcard (le_log_of_exp_le hd))
+      (by linarith)⟩
 
 end MetaMathlibExt
