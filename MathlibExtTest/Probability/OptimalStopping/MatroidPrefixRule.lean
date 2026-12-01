@@ -91,7 +91,7 @@ private def hiddenRule : HiddenRule 3 1 where
   core := sampleRule
 
 example : hiddenRule.observed bitOn changedWeights 2 = 0 := by
-  apply HiddenRule.observed_of_not_mem
+  apply HiddenRule.observed_of_notMem
   change (2 : Fin 3) ∉ ({0} : Finset (Fin 3))
   decide
 
@@ -156,10 +156,7 @@ private theorem sortedTail_le (σ : ArrivalOrder 3) : sortedTailOrder σ 1 ≤ s
   · assumption
   · simpa [h₁, h₂] using le_of_not_ge ‹¬ σ 1 ≤ σ 2›
 
-private instance : IsProbabilityMeasure (uniformArrivalLaw 3) where
-  measure_univ := by
-    rw [uniformArrivalLaw, Measure.uniformOfFinset_apply]
-    simp [Fintype.card_perm, ENNReal.div_self, Nat.factorial_ne_zero]
+example (n : ℕ) : IsProbabilityMeasure (uniformArrivalLaw n) := inferInstance
 
 -- The experiment allows the actual order to depend on the reference.
 example : secretary.Experiment (uniformArrivalLaw 3) (PMF.pure 1) (fun _ => 1) id

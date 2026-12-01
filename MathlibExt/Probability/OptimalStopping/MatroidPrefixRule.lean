@@ -40,6 +40,15 @@ The same rule type models a separate sample from each label, a hidden weight vec
 seed-selected observations, and secretary selection after a seed-selected training prefix.
 In the secretary experiment the reference permutation is independent of the seed and uniform;
 the actual order must agree on the training prefix, with no restriction on its suffix.
+
+## References
+
+* *One Sample Suffices for Matroid Prophet Inequalities against an Almighty Adversary*,
+  Theorem 1.1 for the one-sample model, §2 (Proposition 2.1) for the hidden-vector model,
+  and §7 (Corollary 7.1) for the uniform-prefix secretary model.
+  [Pinned manuscript](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/One-Sample-Suffices-for-Matroid-Prophet-Inequalities-against-an-Almighty-Adversary-September-23-2026/final.pdf)
+* Pinned model definitions: [MatroidProphet.lean, lines 18–87](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidProphet.lean#L18-L87)
+  and [MatroidSecretary.lean, lines 102–231](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatroidSecretary.lean#L102-L231).
 -/
 
 @[expose] public section
@@ -212,8 +221,8 @@ noncomputable def independentSets (M : Matroid (Fin n)) : Finset (Finset (Fin n)
 theorem independentSets_nonempty (M : Matroid (Fin n)) : (independentSets M).Nonempty :=
   ⟨∅, mem_independentSets.mpr (by simp)⟩
 
-/-- The exact finite maximum weight of an independent set. The empty set contributes zero,
-so the comparison is valid also for signed weights. -/
+/-- The exact finite maximum weight of an independent set. The empty set is independent,
+so the maximum is nonnegative even for signed weights. -/
 noncomputable def offlineOptimum (M : Matroid (Fin n)) (w : Weights n) : ℝ := by
   classical
   exact ((independentSets M).image (weight w)).max' ((independentSets_nonempty M).image _)
@@ -268,7 +277,7 @@ theorem observed_of_mem (r : BitSeed bits) (w : Weights n) {e : Fin n} (he : e �
     A.observed r w e = w e := by
   simp [observed, he]
 
-theorem observed_of_not_mem (r : BitSeed bits) (w : Weights n) {e : Fin n}
+theorem observed_of_notMem (r : BitSeed bits) (w : Weights n) {e : Fin n}
     (he : e ∉ A.mask r) : A.observed r w e = 0 := by
   simp [observed, he]
 
@@ -327,6 +336,11 @@ def SamePrefix (t : ℕ) (σ π : ArrivalOrder n) : Prop :=
 permutation when `n = 0`. -/
 noncomputable def uniformArrivalLaw (n : ℕ) : Measure (ArrivalOrder n) :=
   Measure.uniformOfFinset (Finset.univ : Finset (ArrivalOrder n))
+
+instance (n : ℕ) : IsProbabilityMeasure (uniformArrivalLaw n) where
+  measure_univ := by
+    rw [uniformArrivalLaw, Measure.uniformOfFinset_apply]
+    simp [Fintype.card_perm, ENNReal.div_self, Nat.factorial_ne_zero]
 
 namespace SecretaryRule
 
