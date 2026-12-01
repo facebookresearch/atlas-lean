@@ -58,11 +58,11 @@ it states no result of its own and counts toward no total.
    groups are defined from these (Scholze Definition 5.1). The linked predicate
    [CondensedMod.IsSolid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Solid.lean#L82 "CondensedMod.IsSolid") agrees with this notion for `R = ℤ`. For general rings `R` it is not
    the notion of solid `R`-module. Continue with the existing light-condensed development:
-   [solid light condensed abelian groups](../../../Topology/algebraic-topology/solid-condensed-homology-of-cw-complexes/is-solid.md),
-   [the solidification adjunction](../../../Topology/algebraic-topology/solid-condensed-homology-of-cw-complexes/solidification-adjunction.md),
-   [the derived category of light condensed abelian groups](../../../Topology/algebraic-topology/solid-condensed-homology-of-cw-complexes/dlight-cond-ab.md)
+   [solid light condensed abelian groups](../../../Topology/algebraic-topology/homology-cohomology/solid-condensed-homology-of-cw-complexes/is-solid.md),
+   [the solidification adjunction](../../../Topology/algebraic-topology/homology-cohomology/solid-condensed-homology-of-cw-complexes/solidification-adjunction.md),
+   [the derived category of light condensed abelian groups](../../../Topology/algebraic-topology/homology-cohomology/solid-condensed-homology-of-cw-complexes/dlight-cond-ab.md)
    and the rest of
-   [solid condensed homology of CW complexes](../../../Topology/algebraic-topology/solid-condensed-homology-of-cw-complexes/README.md).
+   [solid condensed homology of CW complexes](../../../Topology/algebraic-topology/homology-cohomology/solid-condensed-homology-of-cw-complexes/README.md).
 7. **Analytic rings.** Scholze Lectures VII–VIII (Definitions 7.1 and 7.4, Theorem 8.1) are the
    horizon of this guide and are reading only.
 
