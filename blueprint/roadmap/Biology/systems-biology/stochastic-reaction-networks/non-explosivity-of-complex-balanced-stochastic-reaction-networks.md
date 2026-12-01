@@ -5,7 +5,7 @@ This node covers the following result. Every stochastically modeled mass-action 
 ## Depends on
 
 - [Complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md)
-- [Chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md)
+- [Chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 
 ## Expansion
 

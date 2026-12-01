@@ -20,6 +20,7 @@ Science, University of Western Ontario, London, Ontario (1979), as cited by the 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -65,11 +66,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
 -/
 
 /-- Well-formedness of an instance: `n` is written in unary as `[true, ..., true]`, the edge
@@ -99,12 +98,18 @@ noncomputable def embeddingDimensionDec :
   | some i => decide (WellFormed i ∧ EmbeddingDimensionFeasible i)
   | none => false
 
-/-- **EMBEDDING DIMENSION is NP-complete.** Source: Johnson, NP-completeness column (1982),
-problem [4]; Dewdney (1979). -/
-public theorem_wanted embeddingDimension_npComplete :
-    embeddingDimensionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L embeddingDimensionDec
+/-- **EMBEDDING DIMENSION belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted embeddingDimension_mem_NP :
+    embeddingDimensionDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to EMBEDDING DIMENSION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1982), problem [4];
+Dewdney (1979). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_embeddingDimension :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec embeddingDimensionDec
 
 end MetaMathlibExt.Complexity.NPComplete.EmbeddingDimension
