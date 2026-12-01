@@ -26,7 +26,13 @@ private lemma small_images :
     oozToBZ [2, 1] = word [2, 1] := by
   have h23 : Finset.Icc 2 3 = {2, 3} := by decide
   have h12 : Finset.Icc 1 2 = {1, 2} := by decide
-  norm_num [oozToBZ, oozToBZTail, h23, h12, Finsupp.mapDomain_add, Nat.choose, add_assoc]
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> ext v <;>
+    rcases v with _ | ⟨a, _ | ⟨b, _ | ⟨c, cs⟩⟩⟩ <;>
+    norm_num [oozToBZ_cons_apply, oozToBZTail_apply, h23, h12, Finsupp.single_apply, Nat.choose]
+  all_goals
+    by_cases ha2 : a = 2 <;> by_cases ha3 : a = 3 <;>
+      by_cases hb1 : b = 1 <;> by_cases hb2 : b = 2 <;>
+      norm_num [ha2, ha3, hb1, hb2, eq_comm] at *
 
 private noncomputable def preimage : List ℕ →₀ ℚ :=
   word [3, 2] - word [3, 1] - word [2, 2] + word [2, 1]

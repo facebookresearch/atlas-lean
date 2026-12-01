@@ -682,6 +682,55 @@ Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Art
 Proposition 12 (i). -/
 public theorem oozToBZ_nil : oozToBZ [] = Finsupp.single [] 1 := rfl
 
+private lemma binomial_cons_apply (lo b : ℕ) (f : List ℕ →₀ ℚ) (v : List ℕ) :
+    (∑ n ∈ Finset.Icc lo b, (((b - lo).choose (n - lo) : ℕ) : ℚ) •
+      f.mapDomain (List.cons n)) v =
+    match v with
+    | [] => 0
+    | n :: v => if n ∈ Finset.Icc lo b then (((b - lo).choose (n - lo) : ℕ) : ℚ) • f v else 0 := by
+  cases v with
+  | nil =>
+    rw [Finset.sum_apply']
+    exact Finset.sum_eq_zero fun n _ => by
+      rw [Finsupp.smul_apply, Finsupp.mapDomain_of_notMem_range _ _ (by simp [Set.mem_range]),
+        smul_zero]
+  | cons n v =>
+    have hmap (m : ℕ) (hmn : m ≠ n) : f.mapDomain (List.cons m) (n :: v) = 0 :=
+      Finsupp.mapDomain_of_notMem_range _ _ fun ⟨_, h⟩ => hmn (List.cons.inj h).1
+    simp only [Finset.sum_apply', Finsupp.smul_apply]
+    split_ifs with hn
+    · rw [Finset.sum_eq_single_of_mem n hn]
+      · rw [Finsupp.mapDomain_apply_of_injective (List.cons_injective (a := n))]
+      · intro m _ hmn
+        rw [hmap m hmn, smul_zero]
+    · exact Finset.sum_eq_zero fun m hm => by rw [hmap m (fun h => hn (h ▸ hm)), smul_zero]
+
+/-- **Coefficients for the tail of $U$.** The empty input gives coefficient $1$ at the empty
+output and $0$ elsewhere. For nonempty input $(b,w)$ and output $(n,v)$ with $1 \le n \le b$,
+the coefficient is $\binom{b-1}{n-1}$ times the coefficient of $v$ in the tail transform of $w$.
+All other coefficients are zero. -/
+public theorem oozToBZTail_apply (w v : List ℕ) :
+    oozToBZTail w v =
+      match w, v with
+      | [], [] => 1
+      | b :: w, n :: v =>
+        if n ∈ Finset.Icc 1 b then (((b - 1).choose (n - 1) : ℕ) : ℚ) • oozToBZTail w v else 0
+      | _, _ => 0 := by
+  cases w with
+  | nil => cases v <;> simp [oozToBZTail]
+  | cons b w => cases v <;> exact binomial_cons_apply 1 b (oozToBZTail w) _
+
+/-- **Coefficients of $U$ on a nonempty index.** For input $(b,w)$ and output $(n,v)$ with
+$2 \le n \le b$, the coefficient is $\binom{b-2}{n-2}$ times the coefficient of $v$ in the
+tail transform of $w$. The empty output and heads outside $[2,b]$ have coefficient zero. -/
+public theorem oozToBZ_cons_apply (b : ℕ) (w v : List ℕ) :
+    oozToBZ (b :: w) v =
+      match v with
+      | [] => 0
+      | n :: v =>
+        if n ∈ Finset.Icc 2 b then (((b - 2).choose (n - 2) : ℕ) : ℚ) • oozToBZTail w v else 0 :=
+  binomial_cons_apply 2 b (oozToBZTail w) v
+
 /-- **The map $U$ fixes $z_2$.** The map $U$ from OOZ to BZ words sends the one-letter word $z_2$
 to itself with coefficient $1$: $U(z_2) = z_2$.
 
@@ -692,42 +741,21 @@ public theorem oozToBZ_two : oozToBZ [2] = Finsupp.single [2] 1 := by
 
 end
 
-private lemma binomial_cons_triangular (lo b : ℕ) (w : List ℕ) (f : List ℕ →₀ ℚ)
+private lemma binomial_cons_triangular (lo b : ℕ) (w : List ℕ) (f g : List ℕ →₀ ℚ)
     (hlo : 1 ≤ lo) (hb : lo ≤ b) (hdiag : f w = 1)
-    (hsupp : ∀ v, f v ≠ 0 → (∀ a ∈ v, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum)) :
-    let g := ∑ n ∈ Finset.Icc lo b, (((b - lo).choose (n - lo) : ℕ) : ℚ) •
-      f.mapDomain (List.cons n)
+    (hsupp : ∀ v, f v ≠ 0 → (∀ a ∈ v, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum))
+    (hcoeff : ∀ v, g v = match v with
+      | [] => 0
+      | n :: v => if n ∈ Finset.Icc lo b then (((b - lo).choose (n - lo) : ℕ) : ℚ) • f v else 0) :
     g (b :: w) = 1 ∧ ∀ v, g v ≠ 0 →
       ((∀ a ∈ v, 1 ≤ a) ∧ ∀ a ∈ v.head?, lo ≤ a) ∧
         (v = b :: w ∨ v.sum < (b :: w).sum) := by
-  intro g
-  have hmap (m n : ℕ) (v : List ℕ) (hmn : m ≠ n) :
-      f.mapDomain (List.cons m) (n :: v) = 0 :=
-    Finsupp.mapDomain_of_notMem_range _ _ fun ⟨_, h⟩ => hmn (List.cons.inj h).1
-  have hcoeff (n : ℕ) (v : List ℕ) : g (n :: v) =
-      if n ∈ Finset.Icc lo b then (((b - lo).choose (n - lo) : ℕ) : ℚ) • f v else 0 := by
-    dsimp only [g]
-    simp only [Finset.sum_apply', Finsupp.smul_apply]
-    split_ifs with hn
-    · rw [Finset.sum_eq_single_of_mem n hn]
-      · rw [Finsupp.mapDomain_apply_of_injective (List.cons_injective (a := n))]
-      · intro m _ hmn
-        rw [hmap m n v hmn, smul_zero]
-    · exact Finset.sum_eq_zero fun m hm => by
-        rw [hmap m n v (fun h => hn (h ▸ hm)), smul_zero]
   refine ⟨?_, ?_⟩
-  · rw [hcoeff, ite_eq_left (Finset.mem_Icc.mpr ⟨hb, le_rfl⟩), Nat.choose_self, Nat.cast_one,
-      one_smul, hdiag]
+  · simp only [hcoeff, ite_eq_left (Finset.mem_Icc.mpr ⟨hb, le_rfl⟩), Nat.choose_self,
+      Nat.cast_one, one_smul, hdiag]
   · intro v hv
     cases v with
-    | nil =>
-      exfalso
-      apply hv
-      dsimp only [g]
-      rw [Finset.sum_apply']
-      exact Finset.sum_eq_zero fun n _ => by
-        rw [Finsupp.smul_apply, Finsupp.mapDomain_of_notMem_range _ _ (by simp [Set.mem_range]),
-          smul_zero]
+    | nil => exact (hv (hcoeff [])).elim
     | cons n v =>
       have hn : n ∈ Finset.Icc lo b := by
         by_contra h
@@ -750,14 +778,15 @@ private lemma oozToBZTail_triangular (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a) 
       (∀ a ∈ v, 1 ≤ a) ∧ (v = w ∨ v.sum < w.sum) := by
   induction w with
   | nil =>
-    refine ⟨by simp [oozToBZTail], fun v hv => ?_⟩
-    have : v = [] := by simpa [oozToBZTail, Finsupp.single_apply, Ne.symm] using hv
-    subst v
-    simp
+    refine ⟨by simp [oozToBZTail_apply], fun v hv => ?_⟩
+    cases v with
+    | nil => simp
+    | cons n v => exact (hv (oozToBZTail_apply [] (n :: v))).elim
   | cons b w ih =>
     have hb := hw b (by simp)
     obtain ⟨hdiag, hsupp⟩ := ih (fun a ha => hw a (List.mem_cons_of_mem b ha))
-    obtain ⟨hd, hs⟩ := binomial_cons_triangular 1 b w (oozToBZTail w) le_rfl hb hdiag hsupp
+    obtain ⟨hd, hs⟩ := binomial_cons_triangular 1 b w (oozToBZTail w) (oozToBZTail (b :: w))
+      le_rfl hb hdiag hsupp (fun v => by cases v <;> exact oozToBZTail_apply (b :: w) _)
     exact ⟨hd, fun v hv => ⟨(hs v hv).1.1, (hs v hv).2⟩⟩
 
 private lemma oozToBZ_triangular (w : List ℕ)
@@ -774,7 +803,8 @@ private lemma oozToBZ_triangular (w : List ℕ)
     have hb := hw.2 b (by simp)
     obtain ⟨hdiag, hsupp⟩ := oozToBZTail_triangular w
       (fun a ha => hw.1 a (List.mem_cons_of_mem b ha))
-    exact binomial_cons_triangular 2 b w (oozToBZTail w) (by decide) hb hdiag hsupp
+    exact binomial_cons_triangular 2 b w (oozToBZTail w) (oozToBZ (b :: w))
+      (by decide) hb hdiag hsupp (oozToBZ_cons_apply b w)
 
 /-- **The map $U$ is a bijection on combinations of admissible indices.** Call an index
 $(k_1, \dots, k_r)$ of natural numbers admissible if all $k_i \ge 1$ and, when $r \ge 1$,
