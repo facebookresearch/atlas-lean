@@ -8,10 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.LucasTriangularSquareDifference
 
-/-! # Tests for the difference of squared Lucas triangular numbers -/
+/-! # Tests for weighted identities of squared Lucas triangular numbers -/
 
 open MetaMathlibExt
 
@@ -78,12 +79,9 @@ private noncomputable def twoParameters : LucasParameters where
           (mul_nonneg (by norm_num) ih.2)
     exact (hpos m).1.ne'
 
--- Nonunit parameters detect both a missing square on t and a missing division by s.
-example :
-    lucasnomial twoParameters 3 2 ^ 2 -
-        twoParameters.t ^ 2 * lucasnomial twoParameters 2 2 ^ 2 = 32 ∧
-      (lucasBracket twoParameters 3 + twoParameters.t * lucasBracket twoParameters 1) /
-        twoParameters.s * lucasBracket twoParameters 2 ^ 3 = 32 := by
+private lemma twoParameters_brackets :
+    lucasBracket twoParameters 0 = 0 ∧ lucasBracket twoParameters 1 = 1 ∧
+      lucasBracket twoParameters 2 = 2 ∧ lucasBracket twoParameters 3 = 6 := by
   have hs : twoParameters.s = 2 := rfl
   have ht : twoParameters.t = 2 := rfl
   obtain ⟨h₀, h₁⟩ := lucasBracket_zero_one twoParameters
@@ -95,9 +93,40 @@ example :
     have h := lucasBracket_add_two twoParameters 1
     norm_num [hs, ht, h₁, h₂] at h
     exact h
+  exact ⟨h₀, h₁, h₂, h₃⟩
+
+-- Nonunit parameters detect both a missing square on t and a missing division by s.
+example :
+    lucasnomial twoParameters 3 2 ^ 2 -
+        twoParameters.t ^ 2 * lucasnomial twoParameters 2 2 ^ 2 = 32 ∧
+      (lucasBracket twoParameters 3 + twoParameters.t * lucasBracket twoParameters 1) /
+        twoParameters.s * lucasBracket twoParameters 2 ^ 3 = 32 := by
+  have hs : twoParameters.s = 2 := rfl
+  have ht : twoParameters.t = 2 := rfl
+  obtain ⟨_, h₁, h₂, h₃⟩ := twoParameters_brackets
   constructor
   · have h₃₂ := lucasnomial_succ_two twoParameters 2
     have h₂₂ := lucasnomial_succ_two twoParameters 1
     norm_num [h₁, h₂, h₃] at h₃₂ h₂₂
     norm_num [h₃₂, h₂₂, ht]
   · norm_num [hs, ht, h₁, h₂, h₃]
+
+-- At n = 2 the nonunit weight is 4, so the left side is 4 + 32 and the right side is 6².
+example :
+    (∑ k ∈ Finset.Icc 1 2, twoParameters.t ^ (2 * (2 - k)) *
+      ((lucasBracket twoParameters (k + 1) + twoParameters.t *
+        lucasBracket twoParameters (k - 1)) / twoParameters.s) * lucasBracket twoParameters k ^ 3) =
+      36 ∧ lucasnomial twoParameters 3 2 ^ 2 = 36 := by
+  have hs : twoParameters.s = 2 := rfl
+  have ht : twoParameters.t = 2 := rfl
+  obtain ⟨h₀, h₁, h₂, h₃⟩ := twoParameters_brackets
+  constructor
+  · norm_num [Finset.sum_Icc_succ_top, hs, ht, h₀, h₁, h₂, h₃]
+  · norm_num [lucasnomial_succ_two twoParameters 2, h₂, h₃]
+
+example :
+    (∑ k ∈ Finset.Icc 1 2, twoParameters.t ^ (2 * (2 - k)) *
+      ((lucasBracket twoParameters (k + 1) + twoParameters.t *
+        lucasBracket twoParameters (k - 1)) / twoParameters.s) * lucasBracket twoParameters k ^ 3) =
+      lucasnomial twoParameters 3 2 ^ 2 :=
+  sum_cubes_eq_lucasTriangular_sq twoParameters 2
