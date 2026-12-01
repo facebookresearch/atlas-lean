@@ -8,20 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.BitIndices
 public import MathlibExt.NumberTheory.TwoComplexity
+import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Nat.Log
+import MathlibExt.NumberTheory.TwoComplexityLowerBound
 
 /-!
 # Binary exclusions for 2-complexity
 
 Each of the exceptional forms in Zhang's Corollary 4 is a sum of at most four powers of two.
 Adding a single power of two increases the number of set bits by at most one: it can carry
-through existing set bits. Thus the exclusion also works when exponents coincide.
+through existing set bits. Thus the exclusion also works when exponents coincide. In particular,
+for a positive even number with at least five distinct powers in its binary expansion, the
+2-complexity is at least its real base-2 logarithm plus two.
 
 ## References
 
 * Pengcheng Zhang, *The 2-Complexity of Even Positive Integers*, INTEGERS 24 (2024),
-  Article A109, pp. 1–11, Corollaries 3 and 4.
+  Article A109, pp. 1–11, Corollaries 3 and 4 (the five-power clause is in Corollary 4, p. 9).
   <https://math.colgate.edu/~integers/y109/y109.pdf>
 -/
 
@@ -82,5 +88,33 @@ public theorem not_twoComplexity_forms_of_four_lt_bitIndices_length {m n : ℕ}
     · exact hsum [m, a, b, c] (by simp) (by simpa [add_assoc] using heq)
     · exact hsum [m, m - 3, a, a - 1] (by simp) (by simpa [add_assoc] using heq)
     · exact hsum [m, m - 5, m - 6, m - 7] (by simp) (by simpa [add_assoc] using heq)
+
+/-- **Lower bound for the 2-complexity of even sums of five or more distinct powers of two.**
+Write $\|n\|_2$ for the 2-complexity of $n$. Let $n \ge 1$ be an even natural number and let $S$
+be a finite set of natural numbers with at least five elements such that $n = \sum_{e \in S} 2^e$.
+Then $\log_2 n + 2 \le \|n\|_2$, where $\log_2$ is the real base-2 logarithm.
+
+This is a particular case of Corollary 4 of the source.
+
+Source: Pengcheng Zhang, "The 2-Complexity of Even Positive
+Integers", Corollary 4. -/
+public theorem logb_two_add_two_le_of_five_powers (n : ℕ)
+    (s : Finset ℕ) (h2n : 2 ∣ n) (hn : 1 ≤ n)
+    (hs : n = ∑ e ∈ s, 2 ^ e) (hcard : 5 ≤ s.card) :
+    Real.logb 2 n + 2 ≤ (complexityL 2 n : ℝ) := by
+  have hsum : n = (s.sort.map (fun e ↦ 2 ^ e)).sum := by
+    rw [hs, Finset.sum_eq_multiset_sum, ← Finset.sort_eq s (· ≤ ·),
+      Multiset.map_coe, Multiset.sum_coe]
+  have hbits : 4 < n.bitIndices.length := by
+    rw [hsum, Nat.bitIndices_sum_map_two_pow s.sortedLT_sort, Finset.length_sort]
+    exact hcard
+  let m := Nat.log 2 n
+  obtain ⟨hpow, hform⟩ := not_twoComplexity_forms_of_four_lt_bitIndices_length (m := m) hbits
+  have hlo : 2 ^ m < n := by
+    refine lt_of_le_of_ne (Nat.pow_log_le_self 2 (by omega)) ?_
+    intro heq
+    rw [← heq, Nat.bitIndices_two_pow] at hbits
+    simp at hbits
+  exact logb_two_add_two_le m n h2n hn hlo (Nat.lt_pow_succ_log_self (by decide) n).le hpow hform
 
 end MathlibExt.NumberTheory.TwoComplexityWanted
