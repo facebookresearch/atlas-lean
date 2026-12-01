@@ -40,14 +40,6 @@ namespace WantedExt.Biology.StatisticalGenetics.KongCoxAlleleSharingWanted
 
 variable {V : Type*} [Fintype V]
 
-/-- **The linear model has total mass one** (Kong and Cox 1997, model (1)). Let `V` be a finite
-set and `P₀ : V → ℝ` with `∑_v P₀(v) = 1`, and let `S : V → ℝ` be a score with positive null
-variance `σ² > 0`. Then for every weight `γ` and every `δ`, `∑_v P₀(v) (1 + δ γ Z(v)) = 1`.
-
-Source: Kong and Cox (1997), model (1). -/
-public theorem_wanted sum_linearModel (P₀ S : V → ℝ) (hsum : ∑ v, P₀ v = 1)
-    (hvar : 0 < nullVariance P₀ S) (γ δ : ℝ) :
-    ∑ v, linearModel P₀ S γ δ v = 1
 
 /-- **Admissible range of `δ`** (Kong and Cox 1997, bound on `δ`). Let `V` be a finite set, let
 `P₀ : V → ℝ` be nonnegative with `∑_v P₀(v) = 1`, and let the score `S : V → ℝ` have positive null
