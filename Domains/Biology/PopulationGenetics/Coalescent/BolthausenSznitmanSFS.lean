@@ -28,6 +28,9 @@ Bolthausen–Sznitman coalescent through Gamma-function integrals over `p ∈ (0
 * `f₁ u`: the density in `u ∈ (0, 1)` of the expected spectrum of a large sample;
 * `G x = (1 + e^x) / (π² + x²)`: the function in the limit law of the lengths of large families.
 
+Where a mutation rate appears below, `μ` is the mutation rate per lineage per unit time: the
+source's `θ`, and `θ / 2` in the convention `θ = 4Nu` of `Domains/Biology/README.md`.
+
 The arguments `n`, `b`, `b₁`, `b₂` are natural numbers, cast to `ℝ` inside the integrands. The
 integrals are interval integrals, with Lean's conventions `x / 0 = 0` and `Real.Gamma` vanishing
 at the nonpositive integers; these affect the integrands only on null sets (finitely many points,
@@ -99,7 +102,7 @@ def L₃ (n b₁ b₂ : ℕ) : ℝ :=
 /-- **The frequency density** of Kersting, Siri-Jégousse and Wences (equation (2) of the
 introduction, (1.2) in the journal version):
 `f₁(u) = ∫₀¹ u^{-1-p} (1 - u)^{p-1} sin(π p) / (π p) dp` for `u ∈ (0, 1)`, with real powers. It
-is the limit of `n E[SFS_{n,b}] / θ` when `b / n → u`, and the density of the expected spectrum
+is the limit of `n E[SFS_{n,b}] / μ` when `b / n → u`, and the density of the expected spectrum
 of the coalescent of an infinite population. The source uses it only for `u ∈ (0, 1)`; at
 `p = 0`, where Lean reads `sin(π p) / (π p)` as `0`, the integrand is changed on a null set
 only. -/
