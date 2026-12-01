@@ -4,7 +4,7 @@ When potential outcomes are strictly increasing in a uniformly distributed rank,
 
 ## Idea
 
-Conditioning on an instrument usually fails to recover causal quantities when effects are heterogeneous. Rank invariance, or its weaker form rank similarity, keeps an individual's position in the outcome distribution comparable across treatment states, so the event "the outcome is below the $\tau$-quantile of its potential outcome" has probability $\tau$ whatever treatment is selected. The result gives a causal foundation for nonlinear quantile moment conditions; it is stated here for a binary treatment, and the source extends it to discrete and continuous treatments.
+Rank invariance, or its weaker form rank similarity, keeps an individual's position in the outcome distribution comparable across treatment states, so the event "the outcome is below the $\tau$-quantile of its potential outcome" has probability $\tau$ whatever treatment is selected. The result gives a causal foundation for nonlinear quantile moment conditions; it is stated here for a binary treatment, and the source also treats discrete and continuous treatments.
 
 ## Statements
 

@@ -4,7 +4,7 @@ When agents of finitely many unobserved types make repeated binary choices whose
 
 ## Idea
 
-Unobserved heterogeneity in dynamic choice models is usually modeled by a finite mixture, but mixtures without covariates need long panels to be identified. Because the state changes from period to period, each combination of states yields a different mixture of products of choice probabilities; arranging these into matrices turns identification into an eigenvalue problem whose eigenvalues are the types' initial choice probabilities.
+Unobserved heterogeneity in dynamic choice models is usually modeled by a finite mixture. Because the state changes from period to period, each combination of states yields a different mixture of products of choice probabilities; arranging these into matrices turns identification into an eigenvalue problem whose eigenvalues are the types' initial choice probabilities.
 
 ## Statements
 
