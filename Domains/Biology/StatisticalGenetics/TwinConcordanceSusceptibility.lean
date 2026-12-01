@@ -24,19 +24,20 @@ penetrance `xᵢ` (lifetime risk) for a disease `D`. A monozygotic twin model
 (`IsMonozygoticTwinModel`) is a probability space for a twin pair drawn from it: the genotype the
 twins share has the population's law, each twin develops `D` with the penetrance of that genotype,
 and given the genotype the two outcomes are independent. The susceptible genotypes are
-`G = {i | 0 < xᵢ}`, with `m` elements, mean penetrance `x = (1/m) · ∑_{i ∈ G} xᵢ` and penetrance
-variance `σ_X² = (1/m) · ∑_{i ∈ G} (xᵢ - x)²`; the co-twin recurrence risk `x'` is the
-probability that a twin develops `D` given that its co-twin does.
+`G = {i | 0 < xᵢ}`, with `m` elements, mean penetrance `x̄ = (1/m) · ∑_{i ∈ G} xᵢ` (written `x`
+in the source) and penetrance variance `σ_X² = (1/m) · ∑_{i ∈ G} (xᵢ - x̄)²`; the co-twin
+recurrence risk `x'` is the probability that the twin develops `D` given that its co-twin does,
+and `P(D)` is the probability that the twin develops `D`.
 
 For every such model with `m ≥ 1`, `penetranceVariance_identity_and_susceptibleFraction` derives,
-from the model alone, that the fraction `P(G) = m / n` of the population that is susceptible is
-`P(D) / x`; that given an affected co-twin the genotype `i ∈ G` has probability `xᵢ / (m · x)`,
-so that `x' = x + σ_X² / x`; that `x` is a root of `x² - x' · x + σ_X² = 0`, hence
-`σ_X² ≤ (x' / 2)²`; that `x` lies in `[x' / 2, x']` (the `+` root) or in `(0, x' / 2]` (the `-`
-root), with `x = x'` exactly when the susceptible penetrances are all equal; and that
-`P(G) ≥ P(D) / x'`. It also shows that the boundary `x = x' / 2` is attained, by three
-susceptible genotypes with penetrances `t`, `t` and `(4 + 3 · √2) · t` for `0 < t` with
-`(4 + 3 · √2) · t ≤ 1`, where the largest penetrance exceeds `x'`.
+from the model alone, that the probability `P(G) = m / n` that the twins' genotype is susceptible
+is `P(D) / x̄`; that given a susceptible genotype and an affected co-twin, the genotype is `i ∈ G`
+with probability `xᵢ / (m · x̄)`, so that `x' = x̄ + σ_X² / x̄`; that `x̄` is a root of
+`x̄² - x' · x̄ + σ_X² = 0`, hence `σ_X² ≤ (x' / 2)²`; that `x̄` lies in `[x' / 2, x']` (the `+`
+root) or in `(0, x' / 2]` (the `-` root), with `x̄ = x'` exactly when the susceptible penetrances
+are all equal; and that `P(G) ≥ P(D) / x'`. It also shows that the boundary `x̄ = x' / 2` is
+attained, by three susceptible genotypes with penetrances `t`, `t` and `(4 + 3 · √2) · t` for
+`0 < t` with `(4 + 3 · √2) · t ≤ 1`, where the largest penetrance exceeds `x'`.
 
 ## References
 
@@ -45,8 +46,8 @@ susceptible genotypes with penetrances `t`, `t` and `(4 + 3 · √2) · t` for `
   Methods (the relation `P(G) = P(MS) / P(MS | G)`) and the proof of Proposition #1 (the
   size-biased law, the variance identity and the quadratic in `x`),
   <https://doi.org/10.1371/journal.pone.0246157>. The paper states the two ranges as
-  `x' / 2 < x ≤ x'` and `0 < x < x' / 2`; the boundary case `x = x' / 2`, the characterisation of
-  `x = x'` and the example are derived results.
+  `x' / 2 < x̄ ≤ x'` and `0 < x̄ < x' / 2`; the boundary case `x̄ = x' / 2`, the characterisation
+  of `x̄ = x'` and the example are derived results.
 -/
 
 @[expose] public section
@@ -63,14 +64,14 @@ positive. -/
 noncomputable def susceptibleGenotypes (x : ι → ℝ) : Finset ι :=
   univ.filter fun i => 0 < x i
 
-/-- **Mean penetrance** `x = (1/m) · ∑_{i ∈ G} xᵢ` of the `m` susceptible genotypes
+/-- **Mean penetrance** `x̄ = (1/m) · ∑_{i ∈ G} xᵢ` of the `m` susceptible genotypes
 `G = susceptibleGenotypes x`. Its value is `0` when `G` is empty. -/
 noncomputable def meanPenetrance (x : ι → ℝ) : ℝ :=
   (∑ i ∈ susceptibleGenotypes x, x i) / (susceptibleGenotypes x).card
 
-/-- **Penetrance variance** `σ_X² = (1/m) · ∑_{i ∈ G} (xᵢ - x)²`: the population variance of the
+/-- **Penetrance variance** `σ_X² = (1/m) · ∑_{i ∈ G} (xᵢ - x̄)²`: the population variance of the
 penetrances of the `m` susceptible genotypes `G = susceptibleGenotypes x` about their mean
-`x = meanPenetrance x`. Its value is `0` when `G` is empty. -/
+`x̄ = meanPenetrance x`. Its value is `0` when `G` is empty. -/
 noncomputable def penetranceVariance (x : ι → ℝ) : ℝ :=
   (∑ i ∈ susceptibleGenotypes x, (x i - meanPenetrance x) ^ 2) / (susceptibleGenotypes x).card
 
@@ -111,8 +112,10 @@ structure IsMonozygoticTwinModel {Ω : Type*} [MeasurableSpace Ω] (μ : Measure
   /-- Given the genotype, the outcomes of the two twins are independent. -/
   indepSet_cond (i : ι) : IndepSet A B μ[|g ⁻¹' {i}]
 
-/-- **Co-twin recurrence risk** `x' = μ(A | B)`: in a monozygotic twin model, the probability
-that the twin develops the disease (`A`) given that its co-twin does (`B`). -/
+/-- **Co-twin recurrence risk** `x' = μ(A | B)`, the conditional probability of `A` given `B`
+under `μ`; its value is `0` when `μ(B) = 0`. In a monozygotic twin model
+(`IsMonozygoticTwinModel`), it is the probability that the twin develops the disease (`A`) given
+that its co-twin does (`B`). -/
 noncomputable def coTwinRecurrenceRisk {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (A B : Set Ω) : ℝ :=
   (μ[|B]).real A
