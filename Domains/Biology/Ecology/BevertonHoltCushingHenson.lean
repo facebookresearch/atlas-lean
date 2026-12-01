@@ -37,12 +37,19 @@ same argument covers constant carrying capacity with `p = 1`.
 * Saber Elaydi and Robert J. Sacker, *Nonautonomous Beverton-Holt equations and the
   Cushing-Henson conjectures*, Journal of Difference Equations and Applications 11 (2005),
   337–346, §4, the fixed-point argument for the first conjecture.
+  https://doi.org/10.1080/10236190412331335418
+* Saber Elaydi and Robert J. Sacker, *Global stability of periodic orbits of non-autonomous
+  difference equations and population biology*, Journal of Differential Equations 208 (2005),
+  258–273. https://doi.org/10.1016/j.jde.2003.10.024
 * Stevo Stević, *A Short Proof of the Cushing-Henson Conjecture*, Discrete Dynamics in Nature
   and Society (2006), Article ID 37264, 1–5, equations (1.2)–(1.4) and Remark 1.4.
   The proof uses the reciprocal change of variables from this argument.
   https://doi.org/10.1155/DDNS/2006/37264
-* The homogeneous difference formula uses `IsAffineRecurrence.eq_pow_mul_add_geom_sum`
-  from `MathlibExt.Algebra.AffineRecurrence` with zero forcing.
+
+## Implementation notes
+
+The homogeneous difference formula uses `IsAffineRecurrence.eq_pow_mul_add_geom_sum`
+from `MathlibExt.Algebra.AffineRecurrence` with zero forcing.
 -/
 
 @[expose] public section
