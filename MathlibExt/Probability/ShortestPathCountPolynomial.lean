@@ -97,7 +97,8 @@ theorem shortestCount_self : shortestCount G s s = 1 := by
 noncomputable def incidence (e : G.edgeSet) : G.Path s t →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm (fun h => if e.val ∈ h.val.edges then 1 else 0)
 
-/-- The exponent vector obtained by adding the incidence vectors of the retained edges. -/
+/-- In a finite simple graph with fixed endpoints, the coordinate of each ambient simple path
+between them is the number of its edges retained by the configuration. -/
 noncomputable def exponents (ω : G.edgeSet → Bool) : G.Path s t →₀ ℕ :=
   ∑ e, if ω e then incidence G s t e else 0
 
