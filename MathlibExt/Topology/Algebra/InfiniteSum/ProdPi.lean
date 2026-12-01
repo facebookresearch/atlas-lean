@@ -74,20 +74,19 @@ private theorem hasSum_prod_pi_aux {R κ : Type*} [NormedCommRing R] [CompleteSp
 
 /-- **Finite products of absolutely summable families.** In a complete commutative normed ring,
 if each family sums absolutely to `a i` for `i` in a finite type `ι`, then the products indexed by
-choices `x : ι → κ` also sum absolutely, to `∏ i, a i`. -/
+choices `x : ι → κ` sum to `∏ i, a i`. -/
 theorem hasSum_prod_pi_of_summable_norm {R κ : Type*} [NormedCommRing R] [CompleteSpace R]
     {ι : Type u} [Fintype ι] {f : ι → κ → R} {a : ι → R}
     (hnorm : ∀ i, Summable (fun k => ‖f i k‖)) (hf : ∀ i, HasSum (f i) (a i)) :
-    Summable (fun x : ι → κ => ‖∏ i, f i (x i)‖) ∧
-      HasSum (fun x : ι → κ => ∏ i, f i (x i)) (∏ i, a i) :=
-  hasSum_prod_pi_aux ι f a hnorm hf
+    HasSum (fun x : ι → κ => ∏ i, f i (x i)) (∏ i, a i) :=
+  (hasSum_prod_pi_aux ι f a hnorm hf).2
 
 /-- A finite product of nonnegative summable families is summable over the function space, with
 sum the product of the sums: `∑_{x : ι → κ} ∏ i, f i (x i) = ∏ i, ∑_k f i k`. -/
 theorem hasSum_prod_pi {ι : Type u} {κ : Type*} [Fintype ι] {f : ι → κ → ℝ} {a : ι → ℝ}
     (hf0 : ∀ i k, 0 ≤ f i k) (hf : ∀ i, HasSum (f i) (a i)) :
     HasSum (fun x : ι → κ => ∏ i, f i (x i)) (∏ i, a i) :=
-  (hasSum_prod_pi_of_summable_norm
-    (fun i => (hf i).summable.congr fun k => (Real.norm_of_nonneg (hf0 i k)).symm) hf).2
+  hasSum_prod_pi_of_summable_norm
+    (fun i => (hf i).summable.congr fun k => (Real.norm_of_nonneg (hf0 i k)).symm) hf
 
 end MetaMathlibExt

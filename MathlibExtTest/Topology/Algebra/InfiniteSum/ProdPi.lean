@@ -12,7 +12,8 @@ public import MathlibExt.Topology.Algebra.InfiniteSum.ProdPi
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Algebra.BigOperators.Fin
 
-/-! Tests for `MetaMathlibExt.hasSum_prod_pi`. -/
+/-! Tests for `MetaMathlibExt.hasSum_prod_pi_of_summable_norm` and
+`MetaMathlibExt.hasSum_prod_pi`. -/
 
 @[expose] public section
 
@@ -76,7 +77,7 @@ example : HasSum (fun x : Fin 2 → ℕ => ∏ i, signedFactors i (x i)) (-6) :=
     refine (hasSum_ite_eq i.val ‖(if i = 0 then -2 else 3 : ℝ)‖).summable.congr fun n => ?_
     by_cases hni : n = i.val <;> simp [signedFactors, hni]
   norm_num [Fin.prod_univ_two] at ⊢
-  have hc := (hasSum_prod_pi_of_summable_norm hn h).2
+  have hc := hasSum_prod_pi_of_summable_norm hn h
   norm_num [Fin.prod_univ_two] at hc
   exact hc
 
