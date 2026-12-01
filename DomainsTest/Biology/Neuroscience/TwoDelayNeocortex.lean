@@ -66,7 +66,7 @@ example : ¬ ∃ v, v ≠ 0 ∧ SolvesLinear lags 1 1 (mode 0 v) := by
   rw [exists_zero_mode_iff lags (by norm_num) (by norm_num)]
   norm_num
 
--- At zero cross-gain both factors coincide; the strict cross-gain hypothesis is necessary.
+-- At zero cross-gain both factors coincide: separation need not hold if zero is admitted.
 example (z : ℂ) : diagonal lags 1 z - crossTerm lags 0 z = diagonal lags 1 z + crossTerm lags 0 z := by
   simp [crossTerm]
 

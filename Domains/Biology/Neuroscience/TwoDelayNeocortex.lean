@@ -23,13 +23,15 @@ In dimensionless time, both populations have unit leak. Each receives its own de
 inhibitory input and the other population's delayed excitatory input, with the same law `S`
 for both. For positive delays, strengths and input scales and strictly increasing `S`, the
 constant equilibria are exactly the diagonal pairs satisfying one scalar balance equation.
-Only differentiability at the two sampled inputs is needed for the history derivative.
-For positive sampled gains the two exponential-mode factors never vanish together, and a
-zero-frequency mode exists exactly when the cross-gain is one plus the self-gain; it is then
-symmetric. These are statements about the linearization, not nonlinear periodic solutions.
+At the diagonal constant history `(s,s)`, the history derivative needs differentiability of
+`S` only at `b₁*s` and `b₂*s`. Positive cross-gain separates the two exponential-mode factors.
+With nonnegative self-gain and positive cross-gain, a nonzero constant mode (exponent zero)
+exists exactly when the cross-gain is one plus the self-gain, and every such mode is symmetric.
+These linear statements do not establish nonlinear periodic solutions.
 
 Source: S. Visser et al., *Analysis of stability and bifurcations of fixed points and periodic
-solutions of a lumped model of neocortex with two delays* (2012), §2, equations (3)–(11), (14).
+solutions of a lumped model of neocortex with two delays* (2012), §1, equations (3)–(4);
+§2.1, equations (5)–(11); §2.2, equations (14a,b).
 <https://doi.org/10.1186/2190-8567-2-8>
 -/
 
