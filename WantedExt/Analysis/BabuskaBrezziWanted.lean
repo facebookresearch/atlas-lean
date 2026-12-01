@@ -24,7 +24,8 @@ satisfies a lower inf–sup bound and right nondegeneracy, and `b` satisfies a l
 bound in the multiplier variable. The lower bounds use the dual norm, i.e., the supremum
 of the absolute value on the closed unit ball. This formulation also covers the zero spaces.
 
-For any positive lower bounds `α` and `β` as above, the solution exists with
+If `a` is right nondegenerate on the constraint kernel, then for any positive lower bounds
+`α` and `β` as above, the unique solution exists and satisfies
 `‖u‖ ≤ α⁻¹ ‖f‖ + β⁻¹ (1 + ‖a‖ / α) ‖g‖` and
 `‖p‖ ≤ β⁻¹ (1 + ‖a‖ / α) ‖f‖ + (‖a‖ / β²) (1 + ‖a‖ / α) ‖g‖`,
 where `‖a‖` is the operator norm of the curried form.
