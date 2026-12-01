@@ -97,6 +97,37 @@ public noncomputable def lStarInf (L : List ℕ) (ε : ℕ → ℕ) : ℕ → �
       else maxLStarBlock L (h.choose + 1) i
   else ε
 
+/-- **$\inf(\varepsilon) = \varepsilon$ for infinite support.** Let $L$ be a list of natural
+numbers and $\varepsilon : \mathbb{N} \to \mathbb{N}$ a coefficient function with infinitely many
+nonzero entries (for every $c$ there is $i > c$ with $\varepsilon_i \ne 0$). Then
+$\inf(\varepsilon) = \varepsilon$, where $\inf$ is taken with respect to $L$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Section 2 (arXiv:2308.12872v1, Section 2.3). -/
+public theorem lStarInf_of_infinite_support (L : List ℕ) {ε : ℕ → ℕ}
+    (hε : ∀ c, ∃ i, c < i ∧ ε i ≠ 0) : lStarInf L ε = ε := by
+  have h : ¬ ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 := by
+    rintro ⟨c, -, hc⟩
+    obtain ⟨i, hi, hne⟩ := hε c
+    exact hne (hc i hi)
+  simp [lStarInf, h]
+
+/-- **The lower representative at a last nonzero digit.** If $\varepsilon_c \ne 0$ and every
+later entry is zero, then $\inf(\varepsilon)$ agrees with $\varepsilon$ before $c$, has digit
+$\varepsilon_c - 1$ at $c$, and is the maximal $L^*$-block starting at $c+1$ after $c$. -/
+public theorem lStarInf_of_last_nonzero (L : List ℕ) {ε : ℕ → ℕ} {c : ℕ}
+    (hc : ε c ≠ 0) (hzero : ∀ i, c < i → ε i = 0) :
+    (∀ i < c, lStarInf L ε i = ε i) ∧ lStarInf L ε c = ε c - 1 ∧
+      ∀ i, c < i → lStarInf L ε i = maxLStarBlock L (c + 1) i := by
+  have h : ∃ j, ε j ≠ 0 ∧ ∀ i, j < i → ε i = 0 := ⟨c, hc, hzero⟩
+  have hchoose : h.choose = c := by
+    rcases lt_trichotomy h.choose c with hlt | heq | hgt
+    · exact (hc (h.choose_spec.2 c hlt)).elim
+    · exact heq
+    · exact (h.choose_spec.1 (hzero _ hgt)).elim
+  rw [lStarInf, dite_eq_left h, hchoose]
+  exact ⟨fun i hi => by simp [hi], by simp, fun i hi => by simp [not_lt_of_ge hi.le, hi.ne']⟩
+
 end
 
 section FundamentalSequence
@@ -929,21 +960,19 @@ public theorem tsum_lStarInf_mul_eq (L : List ℕ) (hL : 2 ≤ L.length)
     ∑' k, (ε k : ℝ) * Q k = ∑' k, (lStarInf L ε k : ℝ) * Q k := by
   classical
   by_cases hlast : ∃ c, ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0
-  · let c := hlast.choose
-    have hc : ε c ≠ 0 ∧ ∀ i, c < i → ε i = 0 := hlast.choose_spec
+  · obtain ⟨c, hc, hzero⟩ := hlast
+    obtain ⟨hbefore, hat, hafter⟩ := lStarInf_of_last_nonzero L hc hzero
     have h : FundHyp L Q := ⟨hL, he, hQ, fun n => (hQ01 n).1, fun n => (hQ01 n).2, hbij⟩
     have hterm (k : ℕ) : (lStarInf L ε k : ℝ) * Q k =
         (ε k : ℝ) * Q k + (maxLStarBlock L (c + 1) k : ℝ) * Q k -
           (if k = c then Q c else 0) := by
-      rw [lStarInf, dite_eq_left hlast]
-      change (↑(if k < c then ε k else if k = c then ε k - 1
-        else maxLStarBlock L (c + 1) k) : ℝ) * Q k = _
-      rcases lt_trichotomy k c with hk | rfl | hk
-      · simp [hk, hk.ne, maxLStarBlock_of_lt (show k < c + 1 by omega)]
-      · simp [maxLStarBlock_of_lt (Nat.lt_succ_self c),
-          Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hc.1)]
+      rcases lt_trichotomy k c with hk | hkc | hk
+      · simp [hbefore k hk, hk.ne, maxLStarBlock_of_lt (show k < c + 1 by omega)]
+      · subst k
+        simp [hat, maxLStarBlock_of_lt (Nat.lt_succ_self c),
+          Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hc)]
         ring
-      · simp [not_lt_of_ge hk.le, hk.ne', hc.2 k hk]
+      · simp [hafter k hk, hk.ne', hzero k hk]
     have hs : Summable (fun k => if k = c then Q c else 0) :=
       summable_of_ne_finset_zero (s := {c}) fun k hk =>
         ite_eq_right (by simpa using hk)
