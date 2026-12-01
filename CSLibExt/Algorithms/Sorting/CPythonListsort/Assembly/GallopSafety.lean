@@ -160,14 +160,14 @@ theorem trace_readTraced (source : GallopKeySource κ ν) (index : Int) :
 
 /-- If `source.ValidRange n` holds and `i < n`, the direct read at logical
 offset `i` succeeds. -/
-theorem read_eq_some (source : GallopKeySource κ ν) {n i : Nat}
+theorem read_eq_some_of_validRange_of_lt (source : GallopKeySource κ ν) {n i : Nat}
     (hvalid : source.ValidRange n) (hi : i < n) :
     ∃ entry, source.read? (Int.ofNat i) = some entry :=
   hvalid.2.2 i hi
 
 /-- If `source.ValidRange n` holds and `i < n`, every access event of the traced
 read at logical offset `i` (a single read event) is in bounds. -/
-theorem readTraced_inBounds (source : GallopKeySource κ ν) {n i : Nat}
+theorem readTraced_inBounds_of_validRange_of_lt (source : GallopKeySource κ ν) {n i : Nat}
     (hvalid : source.ValidRange n) (hi : i < n) :
     (source.readTraced? (Int.ofNat i)).trace.allAccessesInBounds := by
   rcases hvalid with ⟨hbase, hupper, hreadable⟩
@@ -183,7 +183,7 @@ theorem readTraced_inBounds (source : GallopKeySource κ ν) {n i : Nat}
 
 /-- If `source.Live` holds (temporary backing is live; vacuous for main data),
 the traced read at any index emits no access to released temporary backing. -/
-theorem readTraced_live (source : GallopKeySource κ ν) (index : Int)
+theorem readTraced_live_of_live (source : GallopKeySource κ ν) (index : Int)
     (hlive : source.Live) :
     (source.readTraced? index).trace.tempPayloadAccessesLive := by
   rw [trace_readTraced]
@@ -1344,7 +1344,7 @@ theorem gallopRightFromSource_main (state : MergeState κ ν)
 `hint + maxOffset ≤ n`, the direct-source rightward exponential phase of
 `gallop_left` equals `gallopLeftRightExponential?` on the slice, for every fuel,
 `lastOffset` and `offset`. -/
-theorem gallopLeftRightExponentialFromSource_eq_slice (fuel : Nat)
+theorem gallopLeftRightExponentialFromSource_eq_slice_of_agreesWithSlice (fuel : Nat)
     (lt : BoolComparator κ) (source : GallopKeySource κ ν)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ)
     (hint maxOffset lastOffset offset n : Nat)
@@ -1380,7 +1380,7 @@ theorem gallopLeftRightExponentialFromSource_eq_slice (fuel : Nat)
 `hint < n` and `maxOffset ≤ hint + 1`, the direct-source leftward exponential
 phase of `gallop_left` equals `gallopLeftLeftExponential?` on the slice, for
 every fuel, `lastOffset` and `offset`. -/
-theorem gallopLeftLeftExponentialFromSource_eq_slice (fuel : Nat)
+theorem gallopLeftLeftExponentialFromSource_eq_slice_of_agreesWithSlice (fuel : Nat)
     (lt : BoolComparator κ) (source : GallopKeySource κ ν)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ)
     (hint maxOffset lastOffset offset n : Nat)
@@ -1420,7 +1420,7 @@ theorem gallopLeftLeftExponentialFromSource_eq_slice (fuel : Nat)
 (`source.AgreesWithSlice slice sliceBase n`) and
 `upper ≤ n`, the direct-source left-biased binary phase equals
 `gallopLeftBinary?` on the slice, for every fuel and `lower`. -/
-theorem gallopLeftBinaryFromSource_eq_slice (fuel : Nat)
+theorem gallopLeftBinaryFromSource_eq_slice_of_agreesWithSlice (fuel : Nat)
     (lt : BoolComparator κ) (source : GallopKeySource κ ν)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ)
     (lower upper n : Nat)
@@ -1459,7 +1459,7 @@ theorem gallopLeftBinaryFromSource_eq_slice (fuel : Nat)
 `hint < n` and `maxOffset ≤ hint + 1`, the direct-source leftward exponential
 phase of `gallop_right` equals `gallopRightLeftExponential?` on the slice, for
 every fuel, `lastOffset` and `offset`. -/
-theorem gallopRightLeftExponentialFromSource_eq_slice (fuel : Nat)
+theorem gallopRightLeftExponentialFromSource_eq_slice_of_agreesWithSlice (fuel : Nat)
     (lt : BoolComparator κ) (source : GallopKeySource κ ν)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ)
     (hint maxOffset lastOffset offset n : Nat)
@@ -1500,7 +1500,7 @@ theorem gallopRightLeftExponentialFromSource_eq_slice (fuel : Nat)
 `hint + maxOffset ≤ n`, the direct-source rightward exponential phase of
 `gallop_right` equals `gallopRightRightExponential?` on the slice, for every
 fuel, `lastOffset` and `offset`. -/
-theorem gallopRightRightExponentialFromSource_eq_slice (fuel : Nat)
+theorem gallopRightRightExponentialFromSource_eq_slice_of_agreesWithSlice (fuel : Nat)
     (lt : BoolComparator κ) (source : GallopKeySource κ ν)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ)
     (hint maxOffset lastOffset offset n : Nat)
@@ -1535,7 +1535,7 @@ theorem gallopRightRightExponentialFromSource_eq_slice (fuel : Nat)
 (`source.AgreesWithSlice slice sliceBase n`) and
 `upper ≤ n`, the direct-source right-biased binary phase equals
 `gallopRightBinary?` on the slice, for every fuel and `lower`. -/
-theorem gallopRightBinaryFromSource_eq_slice (fuel : Nat)
+theorem gallopRightBinaryFromSource_eq_slice_of_agreesWithSlice (fuel : Nat)
     (lt : BoolComparator κ) (source : GallopKeySource κ ν)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ)
     (lower upper n : Nat)
@@ -1574,7 +1574,7 @@ theorem gallopRightBinaryFromSource_eq_slice (fuel : Nat)
 direct-source left-biased finishing phase equals `finishGallopLeft?` on the
 slice for all arguments.  No window bound is needed: the phase's own signed
 guard supplies the binary phase's upper bound. -/
-theorem finishGallopLeftFromSource_eq_slice (fuel : Nat)
+theorem finishGallopLeftFromSource_eq_slice_of_agreesWithSlice (fuel : Nat)
     (lt : BoolComparator κ) (source : GallopKeySource κ ν)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ) (n : Nat)
     (lastOffset upperOffset : Int) (exhausted : Bool)
@@ -1593,7 +1593,7 @@ theorem finishGallopLeftFromSource_eq_slice (fuel : Nat)
       rw [ite_eq_left hinner, ite_eq_left hinner]
       cases exhausted with
       | false =>
-          exact gallopLeftBinaryFromSource_eq_slice fuel lt source slice
+          exact gallopLeftBinaryFromSource_eq_slice_of_agreesWithSlice fuel lt source slice
             sliceBase key (lastOffset + 1).toNat upperOffset.toNat n hagrees
             (Int.toNat_le.mpr houter.2.2)
       | true => rfl
@@ -1609,7 +1609,7 @@ theorem finishGallopLeftFromSource_eq_slice (fuel : Nat)
 direct-source right-biased finishing phase equals `finishGallopRight?` on the
 slice for all arguments; the phase's own signed guard supplies the binary
 phase's upper bound. -/
-theorem finishGallopRightFromSource_eq_slice (fuel : Nat)
+theorem finishGallopRightFromSource_eq_slice_of_agreesWithSlice (fuel : Nat)
     (lt : BoolComparator κ) (source : GallopKeySource κ ν)
     (slice : SortSlice κ ν) (sliceBase : Int) (key : κ) (n : Nat)
     (lastOffset upperOffset : Int) (exhausted : Bool)
@@ -1628,7 +1628,7 @@ theorem finishGallopRightFromSource_eq_slice (fuel : Nat)
       rw [ite_eq_left hinner, ite_eq_left hinner]
       cases exhausted with
       | false =>
-          exact gallopRightBinaryFromSource_eq_slice fuel lt source slice
+          exact gallopRightBinaryFromSource_eq_slice_of_agreesWithSlice fuel lt source slice
             sliceBase key (lastOffset + 1).toNat upperOffset.toNat n hagrees
             (Int.toNat_le.mpr houter.2.2)
       | true => rfl
@@ -1664,7 +1664,7 @@ theorem gallopLeftFromSource_eq_slice_of_ssize (state : MergeState κ ν)
   by_cases hcompare : iflt state.key_compare hinted.key key = true
   · rw [ite_eq_left hcompare, ite_eq_left hcompare]
     dsimp only
-    have hphaseEq := gallopLeftRightExponentialFromSource_eq_slice
+    have hphaseEq := gallopLeftRightExponentialFromSource_eq_slice_of_agreesWithSlice
       (n + 1) state.key_compare source slice sliceBase key hint (n - hint)
       0 1 n hagrees (by omega)
     rw [hphaseEq]
@@ -1681,14 +1681,14 @@ theorem gallopLeftFromSource_eq_slice_of_ssize (state : MergeState κ ν)
               (Int.ofNat exponential.lastOffset + Int.ofNat hint)
               (Int.ofNat (min exponential.offset (n - hint)) + Int.ofNat hint)
               exponential.fuelExhausted
-        exact finishGallopLeftFromSource_eq_slice (n + 1) state.key_compare
+        exact finishGallopLeftFromSource_eq_slice_of_agreesWithSlice (n + 1) state.key_compare
           source slice sliceBase key n
           (Int.ofNat exponential.lastOffset + Int.ofNat hint)
           (Int.ofNat (min exponential.offset (n - hint)) + Int.ofNat hint)
           exponential.fuelExhausted hagrees
   · rw [ite_eq_right hcompare, ite_eq_right hcompare]
     dsimp only
-    have hphaseEq := gallopLeftLeftExponentialFromSource_eq_slice
+    have hphaseEq := gallopLeftLeftExponentialFromSource_eq_slice_of_agreesWithSlice
       (n + 1) state.key_compare source slice sliceBase key hint (hint + 1)
       0 1 n hagrees hhint (by omega)
     rw [hphaseEq]
@@ -1705,13 +1705,13 @@ theorem gallopLeftFromSource_eq_slice_of_ssize (state : MergeState κ ν)
               (Int.ofNat hint - Int.ofNat (min exponential.offset (hint + 1)))
               (Int.ofNat hint - Int.ofNat exponential.lastOffset)
               exponential.fuelExhausted
-        exact finishGallopLeftFromSource_eq_slice (n + 1) state.key_compare
+        exact finishGallopLeftFromSource_eq_slice_of_agreesWithSlice (n + 1) state.key_compare
           source slice sliceBase key n
           (Int.ofNat hint - Int.ofNat (min exponential.offset (hint + 1)))
           (Int.ofNat hint - Int.ofNat exponential.lastOffset)
           exponential.fuelExhausted hagrees
 
-/-- Right-biased counterpart of `gallopLeftFromSource_eq_slice`.  It remains
+/-- Right-biased counterpart of `gallopLeftFromSource_eq_slice_of_agreesWithSlice`.  It remains
 valid for an arbitrary Boolean comparator. -/
 theorem gallopRightFromSource_eq_slice_of_ssize (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
@@ -1734,7 +1734,7 @@ theorem gallopRightFromSource_eq_slice_of_ssize (state : MergeState κ ν)
   by_cases hcompare : iflt state.key_compare key hinted.key = true
   · rw [ite_eq_left hcompare, ite_eq_left hcompare]
     dsimp only
-    have hphaseEq := gallopRightLeftExponentialFromSource_eq_slice
+    have hphaseEq := gallopRightLeftExponentialFromSource_eq_slice_of_agreesWithSlice
       (n + 1) state.key_compare source slice sliceBase key hint (hint + 1)
       0 1 n hagrees hhint (by omega)
     rw [hphaseEq]
@@ -1751,14 +1751,14 @@ theorem gallopRightFromSource_eq_slice_of_ssize (state : MergeState κ ν)
               (Int.ofNat hint - Int.ofNat (min exponential.offset (hint + 1)))
               (Int.ofNat hint - Int.ofNat exponential.lastOffset)
               exponential.fuelExhausted
-        exact finishGallopRightFromSource_eq_slice (n + 1) state.key_compare
+        exact finishGallopRightFromSource_eq_slice_of_agreesWithSlice (n + 1) state.key_compare
           source slice sliceBase key n
           (Int.ofNat hint - Int.ofNat (min exponential.offset (hint + 1)))
           (Int.ofNat hint - Int.ofNat exponential.lastOffset)
           exponential.fuelExhausted hagrees
   · rw [ite_eq_right hcompare, ite_eq_right hcompare]
     dsimp only
-    have hphaseEq := gallopRightRightExponentialFromSource_eq_slice
+    have hphaseEq := gallopRightRightExponentialFromSource_eq_slice_of_agreesWithSlice
       (n + 1) state.key_compare source slice sliceBase key hint (n - hint)
       0 1 n hagrees (by omega)
     rw [hphaseEq]
@@ -1775,7 +1775,7 @@ theorem gallopRightFromSource_eq_slice_of_ssize (state : MergeState κ ν)
               (Int.ofNat exponential.lastOffset + Int.ofNat hint)
               (Int.ofNat (min exponential.offset (n - hint)) + Int.ofNat hint)
               exponential.fuelExhausted
-        exact finishGallopRightFromSource_eq_slice (n + 1) state.key_compare
+        exact finishGallopRightFromSource_eq_slice_of_agreesWithSlice (n + 1) state.key_compare
           source slice sliceBase key n
           (Int.ofNat exponential.lastOffset + Int.ofNat hint)
           (Int.ofNat (min exponential.offset (n - hint)) + Int.ofNat hint)
@@ -1787,7 +1787,7 @@ theorem gallopRightFromSource_eq_slice_of_ssize (state : MergeState κ ν)
 `gallopLeftFromSource?` equals `gallopLeft?` on the slice.  Wrapper of
 `gallopLeftFromSource_eq_slice_of_ssize` for the list-allocation bound; the
 `source.ValidRange n` hypothesis is unused. -/
-theorem gallopLeftFromSource_eq_slice (state : MergeState κ ν)
+theorem gallopLeftFromSource_eq_slice_of_agreesWithSlice (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
     (_hvalid : source.ValidRange n)
@@ -1807,7 +1807,7 @@ theorem gallopLeftFromSource_eq_slice (state : MergeState κ ν)
 `gallopRightFromSource?` equals `gallopRight?` on the slice.  Wrapper of
 `gallopRightFromSource_eq_slice_of_ssize` for the list-allocation bound; the
 `source.ValidRange n` hypothesis is unused. -/
-theorem gallopRightFromSource_eq_slice (state : MergeState κ ν)
+theorem gallopRightFromSource_eq_slice_of_agreesWithSlice (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
     (_hvalid : source.ValidRange n)
@@ -1825,7 +1825,7 @@ theorem gallopRightFromSource_eq_slice (state : MergeState κ ν)
 `sliceBase` on `[0, n)`, `0 < n`, `hint < n` and `n ≤ PY_LIST_MAX`, erasing the
 trace of the traced left gallop `gallopLeftTraced?` on `source` gives exactly
 `gallopLeft?` on the slice. -/
-theorem erase_gallopLeftTraced_eq_slice (state : MergeState κ ν)
+theorem erase_gallopLeftTraced_eq_slice_of_agreesWithSlice (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
     (hvalid : source.ValidRange n)
@@ -1834,14 +1834,14 @@ theorem erase_gallopLeftTraced_eq_slice (state : MergeState κ ν)
     (gallopLeftTraced? state source key n hint).erase =
       gallopLeft? state slice sliceBase key n hint := by
   rw [erase_gallopLeftTraced]
-  exact gallopLeftFromSource_eq_slice state source slice sliceBase key n hint
+  exact gallopLeftFromSource_eq_slice_of_agreesWithSlice state source slice sliceBase key n hint
     hvalid hagrees hn hhint hnmax
 
 /-- If `source.ValidRange n` holds, `source` agrees with `slice` at base
 `sliceBase` on `[0, n)`, `0 < n`, `hint < n` and `n ≤ PY_LIST_MAX`, erasing the
 trace of the traced right gallop `gallopRightTraced?` on `source` gives exactly
 `gallopRight?` on the slice. -/
-theorem erase_gallopRightTraced_eq_slice (state : MergeState κ ν)
+theorem erase_gallopRightTraced_eq_slice_of_agreesWithSlice (state : MergeState κ ν)
     (source : GallopKeySource κ ν) (slice : SortSlice κ ν)
     (sliceBase : Int) (key : κ) (n hint : Nat)
     (hvalid : source.ValidRange n)
@@ -1850,7 +1850,7 @@ theorem erase_gallopRightTraced_eq_slice (state : MergeState κ ν)
     (gallopRightTraced? state source key n hint).erase =
       gallopRight? state slice sliceBase key n hint := by
   rw [erase_gallopRightTraced]
-  exact gallopRightFromSource_eq_slice state source slice sliceBase key n hint
+  exact gallopRightFromSource_eq_slice_of_agreesWithSlice state source slice sliceBase key n hint
     hvalid hagrees hn hhint hnmax
 
 /-- Exact erasure of the traced left gallop on main data. -/
@@ -1912,12 +1912,12 @@ theorem GallopKeySource.readTraced_safe (source : GallopKeySource κ ν)
     ∃ entry,
       (source.readTraced? (Int.ofNat i)).result = some entry ∧
         GallopTraceSafe (source.readTraced? (Int.ofNat i)) := by
-  rcases source.read_eq_some hvalid hi with ⟨entry, hentry⟩
+  rcases source.read_eq_some_of_validRange_of_lt hvalid hi with ⟨entry, hentry⟩
   refine ⟨entry, ?_, ?_⟩
   · simpa [TraceResult.erase] using
       (source.erase_readTraced (Int.ofNat i)).trans hentry
-  · refine ⟨?_, ?_, source.readTraced_inBounds hvalid hi,
-      source.readTraced_live (Int.ofNat i) hlive⟩
+  · refine ⟨?_, ?_, source.readTraced_inBounds_of_validRange_of_lt hvalid hi,
+      source.readTraced_live_of_live (Int.ofNat i) hlive⟩
     · rw [source.trace_readTraced]
       rfl
     · rw [source.trace_readTraced]

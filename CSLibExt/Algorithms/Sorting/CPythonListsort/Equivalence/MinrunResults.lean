@@ -72,8 +72,9 @@ theorem minrunExponentSpecLoop_characterization (fuel listSize exponent : Nat)
           · exact hleast j (by omega) hjUpper
 
 /-- For a nonnegative list size at most `PY_LIST_MAX`, the arbitrary-precision exponent loop
-`minrunExponentSpecLoop 64 listSize.toNat 0` (which `minrunInit_exponent_eq_spec` relates to
-the transcribed `merge_init` loop) stops, returns an exponent below 64, and returns the least
+`minrunExponentSpecLoop 64 listSize.toNat 0` (which
+`minrunInit_exponent_eq_spec_of_nonnegative` relates to the transcribed `merge_init` loop)
+stops, returns an exponent below 64, and returns the least
 exponent `e` with `listSize.toNat / 2 ^ e < 64`. -/
 theorem minrunExponentCharacterization (listSize : PySSize)
     (_hlistSize : listSize.Nonnegative)
@@ -108,7 +109,7 @@ theorem minrunInit_stops_and_exponent_lt_64 (listSize : PySSize)
     (hmax : listSize.toNat ≤ PY_LIST_MAX) :
     (minrunInitTraced listSize).stopped = true ∧
       (minrunInit listSize).mr_e.toNat < 64 := by
-  have hinit := minrunInit_exponent_eq_spec listSize hlistSize
+  have hinit := minrunInit_exponent_eq_spec_of_nonnegative listSize hlistSize
   have hcharacterization := minrunExponentCharacterization listSize hlistSize hmax
   dsimp only at hinit hcharacterization ⊢
   exact ⟨hinit.2.2.trans hcharacterization.1, hinit.1.trans_lt hcharacterization.2.1⟩
@@ -134,12 +135,12 @@ theorem minrunExponent_le_60 (listSize : PySSize)
 /-- For a nonnegative list size at most `PY_LIST_MAX` and positive, the initialized modulus
 `2 ^ mr_e` does not exceed the list length.  This uses only the exponent search, not the
 mask. -/
-theorem minrunInit_modulus_le_listSize
+theorem minrunInit_modulus_le_listSize_of_pos
     (listSize : PySSize) (hNonnegative : listSize.Nonnegative)
     (hMax : listSize.toNat ≤ PY_LIST_MAX) (hPositive : 0 < listSize.toNat) :
     2 ^ (minrunInit listSize).mr_e.toNat ≤ listSize.toNat := by
   let out := minrunExponentSpecLoop 64 listSize.toNat 0
-  have hinit := minrunInit_exponent_eq_spec listSize hNonnegative
+  have hinit := minrunInit_exponent_eq_spec_of_nonnegative listSize hNonnegative
   have hcharacterization :=
     minrunExponentCharacterization listSize hNonnegative hMax
   change 2 ^ (minrunInit listSize).mr_e.toNat ≤ listSize.toNat
@@ -168,7 +169,7 @@ theorem minrunInit_mask_lt_modulus
     (minrunInit listSize).mr_mask.toNat <
       2 ^ (minrunInit listSize).mr_e.toNat := by
   simp only [minrunInit, minrunInitTraced]
-  rw [minrunExponentLoop_eq_spec 64 listSize 0 hNonnegative]
+  rw [minrunExponentLoop_eq_spec_of_nonnegative 64 listSize 0 hNonnegative]
   have hbound := minrunExponent_lt_64 listSize hNonnegative hMax
   have hlt : (minrunExponentSpecLoop 64 listSize.toNat 0).1 < 2 ^ 64 := by
     norm_num at hbound ⊢
@@ -260,7 +261,7 @@ private theorem minrunInit_rangeInv
     (listSize : PySSize) (hNonnegative : listSize.Nonnegative)
     (hMax : listSize.toNat ≤ PY_LIST_MAX) (hPositive : 0 < listSize.toNat) :
     MinrunRangeInv (minrunInit listSize) := by
-  have hinit := minrunInit_exponent_eq_spec listSize hNonnegative
+  have hinit := minrunInit_exponent_eq_spec_of_nonnegative listSize hNonnegative
   have hcharacterization :=
     minrunExponentCharacterization listSize hNonnegative hMax
   constructor
@@ -270,7 +271,7 @@ private theorem minrunInit_rangeInv
   · rw [hinit.2.1]
     simp
   · exact minrunInit_mask_lt_modulus listSize hNonnegative hMax
-  · exact minrunInit_modulus_le_listSize listSize hNonnegative hMax hPositive
+  · exact minrunInit_modulus_le_listSize_of_pos listSize hNonnegative hMax hPositive
   · rw [hinit.1]
     exact hcharacterization.2.2.1
 
@@ -411,7 +412,7 @@ theorem minrunSpecTrace_prefix (calls listlen exponent current : Nat)
 outputs and residual) and pass every signed-overflow assertion, for a state whose exponent is
 below 32 (and at most 60), whose mask is exactly `(1 <<< mr_e) - 1`, whose residual is below
 `2 ^ mr_e`, and whose list length is at most `PY_LIST_MAX`. -/
-theorem minrunNextN_eq_spec (calls : Nat) (state : MinrunState)
+theorem minrunNextN_eq_spec_of_state_invariants (calls : Nat) (state : MinrunState)
     (hexponent : state.mr_e.toNat < 32)
     (hexponent60 : state.mr_e.toNat ≤ 60)
     (hmask : state.mr_mask = ((1 : PySSize) <<< state.mr_e.toNat) - 1)
@@ -431,7 +432,8 @@ theorem minrunNextN_eq_spec (calls : Nat) (state : MinrunState)
         rw [pyListMax_eq] at hlistMax
         norm_num at hpowLe hlistMax ⊢
         omega
-      have hstep := minrunNext_eq_spec state hexponent hmask hnoOverflow
+      have hstep :=
+        minrunNext_eq_spec_of_exponent_lt_32_of_noOverflow state hexponent hmask hnoOverflow
       let next := minrunNext state
       let specified := minrunNextSpec state.listlen.toNat state.mr_current.toNat
         state.mr_e.toNat
@@ -495,11 +497,11 @@ theorem minrunPrefixSum (listSize : PySSize)
       run.assertionsPassed = true := by
   let state := minrunInit listSize
   let exponentResult := minrunExponentSpecLoop 64 listSize.toNat 0
-  have hinitExponent := minrunInit_exponent_eq_spec listSize hlistSize
+  have hinitExponent := minrunInit_exponent_eq_spec_of_nonnegative listSize hlistSize
   have hspecified32 : exponentResult.1 < 32 := by
     rw [← hinitExponent.1]
     exact hexponent32
-  have hinit := minrunInit_eq_spec listSize hlistSize hspecified32
+  have hinit := minrunInit_eq_spec_of_nonnegative_of_exponent_lt_32 listSize hlistSize hspecified32
   change state.mr_e.toNat = exponentResult.1 ∧
       state.mr_mask = ((1 : PySSize) <<< exponentResult.1) - 1 ∧
       state.mr_current = 0 ∧ (minrunInitTraced listSize).stopped = exponentResult.2 at hinit
@@ -516,8 +518,8 @@ theorem minrunPrefixSum (listSize : PySSize)
     simp
   have hstateList : state.listlen.toNat = listSize.toNat := by
     simp [state, minrunInit, minrunInitTraced]
-  have hrun := minrunNextN_eq_spec calls state hexponent hexponent60 hmask hcurrent
-    (by rwa [hstateList])
+  have hrun := minrunNextN_eq_spec_of_state_invariants calls state hexponent hexponent60 hmask
+    hcurrent (by rwa [hstateList])
   have hpure := minrunSpecTrace_prefix calls state.listlen.toNat
     state.mr_e.toNat state.mr_current.toNat hcurrent
   change
@@ -680,11 +682,11 @@ theorem minrunSequence (listSize : PySSize)
       run.state.mr_current.toNat + listSize.toNat < 2 ^ 63 ∧
       run.assertionsPassed = true at hpref
   let exponentResult := minrunExponentSpecLoop 64 listSize.toNat 0
-  have hinitExponent := minrunInit_exponent_eq_spec listSize hlistSize
+  have hinitExponent := minrunInit_exponent_eq_spec_of_nonnegative listSize hlistSize
   have hspecified32 : exponentResult.1 < 32 := by
     rw [← hinitExponent.1]
     exact hexponent32
-  have hinit := minrunInit_eq_spec listSize hlistSize hspecified32
+  have hinit := minrunInit_eq_spec_of_nonnegative_of_exponent_lt_32 listSize hlistSize hspecified32
   change state.mr_e.toNat = exponentResult.1 ∧
       state.mr_mask = ((1 : PySSize) <<< exponentResult.1) - 1 ∧
       state.mr_current = 0 ∧ (minrunInitTraced listSize).stopped = exponentResult.2 at hinit
@@ -704,8 +706,8 @@ theorem minrunSequence (listSize : PySSize)
     simp
   have hstateList : state.listlen.toNat = listSize.toNat := by
     simp [state, minrunInit, minrunInitTraced]
-  have hrun := minrunNextN_eq_spec modulus state hexponent hexponent60 hmask hcurrent
-    (by rwa [hstateList])
+  have hrun := minrunNextN_eq_spec_of_state_invariants modulus state hexponent hexponent60 hmask
+    hcurrent (by rwa [hstateList])
   dsimp only at hrun
   rcases hrun with ⟨houtputs, _, _⟩
   have hlength : run.outputs.length = modulus := by

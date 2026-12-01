@@ -24,7 +24,7 @@ erasure and legacy-trace projection theorems at
 `merge_at` exports exactly one event for the selected pre-trim adjacent runs in
 the `MergeAtSafetyPost.logicalMerge` field at
 `Assembly/MergeAtSafety.lean:1683-1686`; `mergeAt_safe` proves
-that postcondition at `Assembly/MergeAtSafety.lean:2156`.  The kernel-checked
+that postcondition at `Assembly/MergeAtSafety.lean:2186`.  The kernel-checked
 early-trim regression at `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Assembly/MergeAtSafety.lean:60`
 records that logical event while recording no directional memory event.
 
@@ -41,7 +41,7 @@ after the optional `binarysort`.  Its logical-merge channel records every
 successful pending-stack combination with the two adjacent **pre-trim** run
 lengths, base, and selected stack index.  The top-level theorem
 `listSortTraced_policyBridge_active` at
-`Assembly/ListSortPolicyBridge.lean:137` proves the split at the
+`Assembly/ListSortPolicyBridge.lean:140` proves the split at the
 exact `merge_force_collapse` call boundary; the exported `traceSplit` and
 `reachedCollapse` fields are visible at
 `Assembly/ListSortCostBound.lean:56-53`.  Thus each merge is

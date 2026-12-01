@@ -15,12 +15,12 @@ aggregate theorem independently projects the broader storage-safety post from
 the same kernel-checked top-level certificate.
 
 The completed public boundary is `listSort_mergeMemory_safe`
-(`Assembly/MergeMemorySafety.lean:208`). Its raw counterpart is
+(`Assembly/MergeMemorySafety.lean:212`). Its raw counterpart is
 `listSortImpl_mergeMemory_safe`
-(`Assembly/MergeMemorySafety.lean:167`). The unique exact
+(`Assembly/MergeMemorySafety.lean:171`). The unique exact
 initial-to-calls-to-cleanup projection is
 `listSortImpl_mergeMemory_lifecycle` at
-`Assembly/MergeMemorySafety.lean:30`.
+`Assembly/MergeMemorySafety.lean:34`.
 
 Pending-stack storage is intentionally unbounded in the Lean model and every
 push succeeds. The trace records each resulting post-push depth, and the final

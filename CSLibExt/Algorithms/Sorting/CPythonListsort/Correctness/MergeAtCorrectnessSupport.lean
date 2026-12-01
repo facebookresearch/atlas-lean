@@ -127,7 +127,7 @@ theorem pendingRunOccurrenceKeys_eq_of_equalOutsideRange
 /-- If `pre ++ original ++ suffix` is pairwise `R`, and `replacement` is pairwise `R` and a
 permutation of `original`, then `pre ++ replacement ++ suffix` is pairwise `R`: replacing one
 contiguous segment of a pairwise list by such a permutation preserves the relation. -/
-theorem pairwise_replaceSegmentPerm
+theorem pairwise_replaceSegmentPerm_of_pairwise
     {R : α → α → Prop}
     {pre original replacement suffix : List α}
     (whole : (pre ++ original ++ suffix).Pairwise R)
@@ -168,7 +168,7 @@ theorem replaceSegment
       (pre ++ replacement ++ suffix) := by
   refine ⟨?_, ?_⟩
   · exact ((segment.1.append_left pre).append_right suffix).trans whole.1
-  · exact pairwise_replaceSegmentPerm whole.2 segment.2 segment.1
+  · exact pairwise_replaceSegmentPerm_of_pairwise whole.2 segment.2 segment.1
 
 end StableOccurrencePermutation
 

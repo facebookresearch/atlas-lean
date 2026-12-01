@@ -31,7 +31,7 @@ theorem TempStorageInv.physicalSlots_eq
     {storage : TempStorage κ ν} {alloced : PySSize}
     (hInv : TempStorageInv storage alloced) (hLive : storage.Live) :
     storage.physicalSlots = storage.multiplier * alloced.toNat := by
-  rw [TempStorage.physicalSlots, TempStorageInv.cells_size_eq hInv hLive]
+  rw [TempStorage.physicalSlots, TempStorageInv.cells_size_eq_of_live hInv hLive]
 
 /-- A nonnegative signed reuse request is no larger than the reused logical
 capacity when viewed as a natural number.  The signed comparison itself forces
@@ -268,7 +268,7 @@ theorem mergeGetmem_reused_storage_valid
       invariant := hInv
       valuesMode := rfl
       nonStorageFrame := rfl
-      logicalCapacity := TempStorageInv.cells_size_eq hInv hLive
+      logicalCapacity := TempStorageInv.cells_size_eq_of_live hInv hLive
       requestFits := toNat_le_of_sle_of_nonnegative hNeed hReuse
       physicalSlots := hInv.physicalSlots_eq hLive
       reuseAccounting := fun _ => rfl

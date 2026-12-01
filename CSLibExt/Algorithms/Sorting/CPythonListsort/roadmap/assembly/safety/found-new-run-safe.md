@@ -68,17 +68,17 @@ For lifecycle composition, the public `FoundNewRunSafetyPost` additionally
 exports semantic validity and directional-only classification for every memory
 event, physical boundedness from the incoming initialized bound, preservation
 of that bound to the result state, and a continuous memory segment. The exact
-fields are at `Assembly/FoundNewRunSafety.lean:721`,
-`Assembly/FoundNewRunSafety.lean:724`,
-`Assembly/FoundNewRunSafety.lean:726`,
-`Assembly/FoundNewRunSafety.lean:729`, and
-`Assembly/FoundNewRunSafety.lean:732`; they are produced without
+fields are at `Assembly/FoundNewRunSafety.lean:725`,
+`Assembly/FoundNewRunSafety.lean:728`,
+`Assembly/FoundNewRunSafety.lean:730`,
+`Assembly/FoundNewRunSafety.lean:733`, and
+`Assembly/FoundNewRunSafety.lean:736`; they are produced without
 additional premises by
 the existing `foundNewRun_safe` theorem at
-`Assembly/FoundNewRunSafety.lean:990`. In the proof body, the
+`Assembly/FoundNewRunSafety.lean:1005`. In the proof body, the
 recursive equation explicitly concatenates the literal `merge_at` event list
 with the recursive event list at
-`Assembly/FoundNewRunSafety.lean:478`; this line explains the
+`Assembly/FoundNewRunSafety.lean:482`; this line explains the
 construction but is not a separate pinning theorem. The exported
 `memorySegment` field above is the theorem-level consumer boundary.
 

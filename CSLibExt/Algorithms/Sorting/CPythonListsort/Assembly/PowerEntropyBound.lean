@@ -135,7 +135,7 @@ theorem gap_pow_lt_of_firstDifferingQuotientBit
 (`IsFirstDifferingQuotientBit a b n k`), and a leaf length with `0 < leafLength ≤ n` and
 `leafLength ≤ b - a`, the power `k + 1` is strictly below the logarithmic bound with the
 additive constant used by PowerSort: `k + 1 < logb 2 (n / leafLength) + 2` over the reals. -/
-theorem firstDifferingPower_lt_logb_gap_add_two
+theorem firstDifferingPower_lt_logb_leaf_add_two_of_isFirstDifferingQuotientBit
     {a b n k leafLength : Nat}
     (ha : a < b) (hb : b < 2 * n)
     (hk : IsFirstDifferingQuotientBit a b n k)
@@ -183,7 +183,7 @@ theorem firstDifferingPower_lt_logb_gap_add_two
 `leafLength ≤ n1 + n2` (in particular either run length), the transcribed result satisfies
 `powerloop s1 n1 n2 n < logb 2 (n.toNat / leafLength) + 2` over the reals. Here `n1 + n2` is the
 gap between the doubled midpoints. -/
-theorem powerloop_lt_logb_component_add_two
+theorem powerloop_lt_logb_component_add_two_of_validPowerloopInput
     (s1 n1 n2 n : PySSize) (leafLength : Nat)
     (hvalid : ValidPowerloopInput s1 n1 n2 n)
     (hleaf : 0 < leafLength)
@@ -205,7 +205,8 @@ theorem powerloop_lt_logb_component_add_two
   have hleafN : leafLength ≤ n.toNat := by
     have hsum := hvalid.2.2.2.2.2.2.1
     omega
-  apply firstDifferingPower_lt_logb_gap_add_two hab hb hk hleaf hleafN
+  apply firstDifferingPower_lt_logb_leaf_add_two_of_isFirstDifferingQuotientBit
+    hab hb hk hleaf hleafN
   rwa [hgap]
 
 end CPythonListsort

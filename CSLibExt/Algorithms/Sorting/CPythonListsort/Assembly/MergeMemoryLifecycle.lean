@@ -162,7 +162,7 @@ theorem activeCore_ofState (mode : Bool) (state : MergeState κ ν)
     (ofState state).ActiveCore mode := by
   refine ⟨(storageInv_ofState_iff state).2 hInv,
     (live_ofState_iff state).2 hLive, ?_, ?_⟩
-  · exact TempStorageInv.cells_size_eq hInv hLive
+  · exact TempStorageInv.cells_size_eq_of_live hInv hLive
   · apply (valuesMode_ofState_iff mode state).2
     refine ⟨hBit, ?_⟩
     simpa [hBit] using hMode

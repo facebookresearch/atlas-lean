@@ -187,9 +187,9 @@ gallop used by the transcription: if `start + count` is within `state.a.cells.si
 temporary cells from `start` are initialized (`MergeLoTempRangeInitialized`), they materialize as
 `slice` (`mergeLoTempRun? state.a start count = some slice`), and `0 < count ≤ PY_LIST_MAX`, then
 the traced temporary right gallop with hint 0 erases to `gallopRight? state slice 0 key count 0`.
-`erase_mergeLoTemporaryGallopRightRaw` proves the same equation from the materialization premise
-alone. -/
-theorem erase_mergeLoTemporaryGallopRight (state : MergeState κ ν)
+`erase_mergeLoTemporaryGallopRightRaw_of_tempRun_eq_some` proves the same equation from the
+materialization premise alone. -/
+theorem erase_mergeLoTemporaryGallopRight_of_tempRun_eq_some (state : MergeState κ ν)
     (start count : Nat) (slice : SortSlice κ ν) (key : κ)
     (hbound : start + count ≤ state.a.cells.size)
     (hinitialized : MergeLoTempRangeInitialized state.a start count)
@@ -198,7 +198,7 @@ theorem erase_mergeLoTemporaryGallopRight (state : MergeState κ ν)
     (gallopRightTraced? state
       (.temporary state.a (Int.ofNat start)) key count 0).erase =
         gallopRight? state slice 0 key count 0 := by
-  apply erase_gallopRightTraced_eq_slice state
+  apply erase_gallopRightTraced_eq_slice_of_agreesWithSlice state
     (.temporary state.a (Int.ofNat start)) slice 0 key count 0
   · exact mergeLoTemporary_validRange state.a start count hbound hinitialized
   · exact tempRun_agreesWithSlice_of_eq_some state.a start count slice hslice
@@ -3769,7 +3769,7 @@ private theorem mergeLo_finish
       mergeLoInitialDataToTempPermit call.na (mergeLoAllocated call).state 0
       call.ssa).bind (mergeLoTracedAfterCopy call)).trace.HasTempAccess .read
     exact hprefixed
-  have hlogical := TempStorageInv.cells_size_eq hcore.tempInvariant hcore.tempLive
+  have hlogical := TempStorageInv.cells_size_eq_of_live hcore.tempInvariant hcore.tempLive
   have hphysicalBound :
       call.state.a.physicalSlots ≤ PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES →
         result.state.a.physicalSlots ≤
@@ -3902,7 +3902,7 @@ theorem erase_mergeLoInitialDataToTempTraced
 temporary cells from `start` materialize as `slice`
 (`mergeLoTempRun? state.a start count = some slice`), the traced temporary right gallop with hint 0
 erases to `gallopRight? state slice 0 key count 0`. No other hypothesis is needed. -/
-theorem erase_mergeLoTemporaryGallopRightRaw
+theorem erase_mergeLoTemporaryGallopRightRaw_of_tempRun_eq_some
     (state : MergeState κ ν) (start count : Nat)
     (slice : SortSlice κ ν) (key : κ)
     (hslice : mergeLoTempRun? state.a start count = some slice) :
@@ -4005,7 +4005,7 @@ theorem erase_mergeLoGallopRoundTraced
           min_gallop := if (1 : PySSize).slt machine.minGallop then
             machine.minGallop - 1 else machine.minGallop }
         activeA 0 firstB.key machine.na 0)
-      _ _ (erase_mergeLoTemporaryGallopRightRaw
+      _ _ (erase_mergeLoTemporaryGallopRightRaw_of_tempRun_eq_some
         { machine.state with
           min_gallop := if (1 : PySSize).slt machine.minGallop then
             machine.minGallop - 1 else machine.minGallop }

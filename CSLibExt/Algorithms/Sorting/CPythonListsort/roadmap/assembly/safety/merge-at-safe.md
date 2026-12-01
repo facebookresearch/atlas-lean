@@ -51,16 +51,16 @@ top-level lifecycle: every emitted event is `Valid`, only directional-call
 events occur, the initialized physical bound makes every call event `Bounded`,
 and the trace is a continuous `MergeMemorySegment` from the caller snapshot to
 the result snapshot. These fields are stated at
-`Assembly/MergeAtSafety.lean:1417`,
-`Assembly/MergeAtSafety.lean:1420`,
-`Assembly/MergeAtSafety.lean:1423`, and
-`Assembly/MergeAtSafety.lean:1433`; the final physical-bound
-transport is at `Assembly/MergeAtSafety.lean:1444`. Exact
+`Assembly/MergeAtSafety.lean:1437`,
+`Assembly/MergeAtSafety.lean:1440`,
+`Assembly/MergeAtSafety.lean:1443`, and
+`Assembly/MergeAtSafety.lean:1453`; the final physical-bound
+transport is at `Assembly/MergeAtSafety.lean:1464`. Exact
 cardinality is also public: each admitted call emits either `[]` or one
 singleton directional-call event
-(`Assembly/MergeAtSafety.lean:1428`). All fields are produced
+(`Assembly/MergeAtSafety.lean:1448`). All fields are produced
 by the existing `mergeAt_safe` theorem at
-`Assembly/MergeAtSafety.lean:1849`; no new caller premise was
+`Assembly/MergeAtSafety.lean:2186`; no new caller premise was
 added.
 
 ## Depends on

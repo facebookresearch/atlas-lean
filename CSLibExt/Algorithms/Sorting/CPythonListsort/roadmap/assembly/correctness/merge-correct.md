@@ -14,7 +14,7 @@ input `EntrySnapshotPermutation`, comparator binding, the `PY_LIST_MAX` bound,
 one of CPython's two admitted stack positions, `TempStorageInv`, live temporary
 backing, and synchronized values mode.  It returns a result satisfying
 `MergeAtCorrectnessPost`
-(`Correctness/MergeAtCorrectness.lean:1760`).
+(`Correctness/MergeAtCorrectness.lean:1788`).
 
 `MergeAtCorrectnessPost` embeds the traced `MergeAtSafetyPost`, preserves
 `PendingRunsCorrect` and the whole-entry snapshot, re-exports comparator
@@ -37,18 +37,18 @@ The public theorem has no extra call-site `MergeSemanticPre`, trimming, or
 canonical-stability premise: those obligations are discharged inside the
 composition from `PendingRunsCorrect` and the two verified gallops.  This is a
 fact about the public theorem's signature at
-`Correctness/MergeAtCorrectness.lean:1760`; the internal
+`Correctness/MergeAtCorrectness.lean:1788`; the internal
 derivation is a proof-body fact, not an additional public theorem.
 
 ## Review pins
 
 - The complete evaluator returns the global post above under only the stated
   scan, storage, position, and order premises: `mergeAt_correct`
-  (`Correctness/MergeAtCorrectness.lean:1760`).
+  (`Correctness/MergeAtCorrectness.lean:1788`).
 - Under the strict weak order and sorted-run premises, the defensive
   post-second-gallop `nb = 0` branch is impossible:
-  `mergeAt_secondTrimZero_impossible`
-  (`Correctness/MergeAtCorrectness.lean:707`).
+  `mergeAt_secondTrimZero_false_of_sorted`
+  (`Correctness/MergeAtCorrectness.lean:873`).
 - Concrete executions observably reach the successful early-left-exhaustion,
   nonempty `merge_lo`, and nonempty `merge_hi` preparation outcomes
   (`CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/MergeAtCorrectness.lean:132`,

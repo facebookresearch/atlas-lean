@@ -14,52 +14,52 @@ total involution: an origin below the input extent `size` is sent to
 `size - 1 - origin`, while an out-of-range origin is left fixed.  The fixed
 outside branch matters for fabricated or stale temporary cells; plain
 truncated subtraction would not be an involution there
-(`Correctness/OriginRelabelEquivariance.lean:31`, definition;
-`Correctness/OriginRelabelEquivariance.lean:39`, theorem).
+(`Correctness/OriginRelabelEquivariance.lean:35`, definition;
+`Correctness/OriginRelabelEquivariance.lean:43`, theorem).
 
 The relabeling is lifted through occurrences, synchronized entries, slices,
 temporary storage, and complete merge states.  By definition it changes
 neither values nor payloads, pending-run geometry, nor allocation metadata
-(`Correctness/OriginRelabelEquivariance.lean:52` and
-`Correctness/OriginRelabelEquivariance.lean:72`; definitional
+(`Correctness/OriginRelabelEquivariance.lean:56` and
+`Correctness/OriginRelabelEquivariance.lean:76`; definitional
 evidence).  Comparator preservation is theorem-pinned by
 `occurrenceComparator_mirror`
-(`Correctness/OriginRelabelEquivariance.lean:159`).  The module
+(`Correctness/OriginRelabelEquivariance.lean:164`).  The module
 also exports exact commutation lemmas for the data-moving primitives used
 before the merge layer: reads and writes
-(`Correctness/OriginRelabelEquivariance.lean:174` and
-`Correctness/OriginRelabelEquivariance.lean:182`),
+(`Correctness/OriginRelabelEquivariance.lean:179` and
+`Correctness/OriginRelabelEquivariance.lean:187`),
 single-entry copies
-(`Correctness/OriginRelabelEquivariance.lean:234` and
-`Correctness/OriginRelabelEquivariance.lean:248`),
+(`Correctness/OriginRelabelEquivariance.lean:239` and
+`Correctness/OriginRelabelEquivariance.lean:253`),
 `memcpyCore?` and complete `memmove?`
-(`Correctness/OriginRelabelEquivariance.lean:292` and
-`Correctness/OriginRelabelEquivariance.lean:336`), and slice
-reversal (`Correctness/OriginRelabelEquivariance.lean:390`).
+(`Correctness/OriginRelabelEquivariance.lean:297` and
+`Correctness/OriginRelabelEquivariance.lean:341`), and slice
+reversal (`Correctness/OriginRelabelEquivariance.lean:395`).
 The two largest public pins in this layer are `mirrorCountRun`
-(`Correctness/OriginRelabelEquivariance.lean:591`) and
+(`Correctness/OriginRelabelEquivariance.lean:596`) and
 `mirrorBinarysort`
-(`Correctness/OriginRelabelEquivariance.lean:730`).
+(`Correctness/OriginRelabelEquivariance.lean:735`).
 
 Ordinary `PendingRunsCorrect` is deliberately **not** claimed for a mirrored
 state: mirroring reverses the origin order used by its stability clause.
 `CanonicalMirroredPendingRunsCorrect` instead requires ordinary layout and
 sortedness on the real mirrored state while checking stability after applying
 the involution back to its pending keys
-(`Correctness/OriginRelabelEquivariance.lean:811`, definition).
+(`Correctness/OriginRelabelEquivariance.lean:818`, definition).
 The analogous whole-entry and suffix relations are
 `CanonicalMirroredEntrySnapshotPermutation` and
 `CanonicalMirroredScanRemainderEntriesMatch`
-(`Correctness/OriginRelabelEquivariance.lean:823` and
-`Correctness/OriginRelabelEquivariance.lean:831`, definitions).
+(`Correctness/OriginRelabelEquivariance.lean:830` and
+`Correctness/OriginRelabelEquivariance.lean:838`, definitions).
 Forward certificates transport into those reverse-oriented relations, and
 unmirroring recovers the exact signed forward predicates
-(`Correctness/OriginRelabelEquivariance.lean:850`,
-`Correctness/OriginRelabelEquivariance.lean:867`,
-`Correctness/OriginRelabelEquivariance.lean:882`,
-`Correctness/OriginRelabelEquivariance.lean:893`,
-`Correctness/OriginRelabelEquivariance.lean:903`, and
-`Correctness/OriginRelabelEquivariance.lean:920`).
+(`Correctness/OriginRelabelEquivariance.lean:857`,
+`Correctness/OriginRelabelEquivariance.lean:874`,
+`Correctness/OriginRelabelEquivariance.lean:889`,
+`Correctness/OriginRelabelEquivariance.lean:900`,
+`Correctness/OriginRelabelEquivariance.lean:910`, and
+`Correctness/OriginRelabelEquivariance.lean:927`).
 
 The nonidentity regression uses kernel reduction via `decide`: origin zero at
 extent four becomes origin three, and the second application restores the

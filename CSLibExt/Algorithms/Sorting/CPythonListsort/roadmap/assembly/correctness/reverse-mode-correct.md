@@ -29,33 +29,33 @@ return, fuel non-exhaustion, sortedness for the swapped comparator,
 occurrence-level stability, and the whole-entry snapshot
 (`Correctness/ReverseModeCorrectness.lean:34`).  The theorem has
 only the strict-weak-order law, validated input, and nontrivial size bounds as
-premises (`Correctness/ReverseModeCorrectness.lean:52`).  Inside
+premises (`Correctness/ReverseModeCorrectness.lean:56`).  Inside
 the proof, local facts establish that the transcribed final whole-range
 reversal makes the resulting occurrence array exactly the reverse of the
 pre-finish one, then derive all three exported semantic conclusions from that
 equation
-(`Correctness/ReverseModeCorrectness.lean:70`,
-`Correctness/ReverseModeCorrectness.lean:94`, and
-`Correctness/ReverseModeCorrectness.lean:104`).  Those equality
+(`Correctness/ReverseModeCorrectness.lean:74`,
+`Correctness/ReverseModeCorrectness.lean:98`, and
+`Correctness/ReverseModeCorrectness.lean:108`).  Those equality
 facts are proof-body evidence, not additional fields of the public post.
 
 There are two deliberately different views of the keyed final reversal.  The
 physical C-facing trace selects only the `.values` phase in keyed mode
-(`Assembly/ListSortTrace.lean:126`), matching the
+(`Assembly/ListSortTrace.lean:128`), matching the
 `reverse_slice(saved_ob_item, ...)` call.  Separately, the functional theorem
 reasons directly about the paired-snapshot `finishListSort?` model.  The
 phase selection is defined by `finalReversePhase`
-(`Assembly/ListSortSupport.lean:394`; definitional fidelity
+(`Assembly/ListSortSupport.lean:401`; definitional fidelity
 evidence).  The structural erasure theorems are separate fidelity certificates
 connecting that model to the phase-specific trace; they are not logical
 premises of `reverseMode_correct`
-(`Assembly/ListSortSupport.lean:404` and
-`Assembly/ListSortTrace.lean:353`).  Thus the semantic proof
+(`Assembly/ListSortSupport.lean:411` and
+`Assembly/ListSortTrace.lean:361`).  Thus the semantic proof
 does not pretend that the C performs a second keyed two-phase reversal.  The
 phase trace still returns a paired-snapshot semantic update rather than a
 literal intermediate separate-array C store; that declared abstraction
 boundary is documented at
-`Assembly/ReverseSliceSafety.lean:91` and remains part of the C-to-model
+`Assembly/ReverseSliceSafety.lean:92` and remains part of the C-to-model
 transcription, not a machine-checked C refinement.
 
 ## Depends on

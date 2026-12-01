@@ -719,7 +719,7 @@ ranges `[leftBase, leftBase + leftCount)` and `[rightBase, rightBase + rightCoun
 left range with hint `0` returns `trimA`, with `0 < leftCount - trimA.index`; `lastA` is read at
 the last cell of the left range; `gallopLeft?` of `lastA.key` over the right range with hint
 `rightCount - 1` returns `trimB`; and `trimB.index = 0`. -/
-theorem mergeAt_secondTrimZero_impossible
+theorem mergeAt_secondTrimZero_false_of_sorted
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (state : MergeState (Occurrence alpha) nu)
     (slice : SortSlice (Occurrence alpha) nu)
@@ -1624,7 +1624,7 @@ private theorem prepareMergeAt_finished_target
                             · rw [ite_eq_right hpastB] at hprepare
                               by_cases hnbZero : trimB.index = 0
                               · exfalso
-                                exact mergeAt_secondTrimZero_impossible horder
+                                exact mergeAt_secondTrimZero_false_of_sorted horder
                                   call pre.data left.base left.len.toNat
                                   right.base right.len.toNat firstB lastA trimA
                                   trimB hcallCompare hleftStop hrightStop

@@ -109,7 +109,7 @@ private theorem toNat_two_mul_add (x y : PySSize)
 `state.a.toNat ≤ state.b.toNat`, and `2 * state.a.toNat` and `2 * state.b.toNat` are below
 `2 ^ 63`), then one transcribed step, projected by `toNatState`, equals the natural-number
 quotient-bit step `powerloopNatStep n.toNat` on the projected state. -/
-theorem powerloopStep_eq_spec (n : PySSize) (state : PowerloopState)
+theorem powerloopStep_eq_spec_of_stepSafe (n : PySSize) (state : PowerloopState)
     (hsafe : PowerloopStepSafe n state) :
     (powerloopStep n state).toNatState =
       powerloopNatStep n.toNat state.toNatState := by
@@ -146,7 +146,7 @@ theorem powerloopStep_eq_spec (n : PySSize) (state : PowerloopState)
 /-- If `PowerloopTraceSafe fuel n state` holds (`PowerloopStepSafe` at every non-stopped
 state the `fuel`-bounded loop visits), then the transcribed loop, projected by `toNatState`,
 equals the natural-number loop `powerloopNatLoop fuel n.toNat` on the projected state. -/
-theorem powerloopLoop_eq_spec (fuel : Nat) (n : PySSize) (state : PowerloopState)
+theorem powerloopLoop_eq_spec_of_traceSafe (fuel : Nat) (n : PySSize) (state : PowerloopState)
     (hsafe : PowerloopTraceSafe fuel n state) :
     (powerloopLoop fuel n state).toNatState =
       powerloopNatLoop fuel n.toNat state.toNatState := by
@@ -168,7 +168,7 @@ theorem powerloopLoop_eq_spec (fuel : Nat) (n : PySSize) (state : PowerloopState
           simp only [powerloopLoop, powerloopNatLoop, hstopped, Bool.false_eq_true,
             ite_false]
           rw [ih (powerloopStep n state) hsafeTail]
-          rw [powerloopStep_eq_spec n state hsafeStep]
+          rw [powerloopStep_eq_spec_of_stepSafe n state hsafeStep]
           simp [PowerloopState.toNatState, hstopped]
 
 /-- Natural-number specification initialized from the exact doubled midpoints. -/
@@ -195,7 +195,7 @@ specification `powerloopNatSpec s1 n1 n2 n`, provided the initial midpoints do n
 (`2 * s1.toNat + n1.toNat < 2 ^ 63` and `2 * s1.toNat + n1.toNat + n1.toNat + n2.toNat < 2 ^ 63`)
 and `PowerloopTraceSafe 64 n` holds for the initial state with `result = 0`, `a = 2 * s1 + n1`,
 `b = a + n1 + n2` and `stopped = false`. -/
-theorem powerloopTraced_eq_spec (s1 n1 n2 n : PySSize)
+theorem powerloopTraced_eq_spec_of_traceSafe (s1 n1 n2 n : PySSize)
     (haInit : 2 * s1.toNat + n1.toNat < 2 ^ 63)
     (hbInit : 2 * s1.toNat + n1.toNat + n1.toNat + n2.toNat < 2 ^ 63)
     (hsafe :
@@ -219,7 +219,7 @@ theorem powerloopTraced_eq_spec (s1 n1 n2 n : PySSize)
         BitVec.toNat_add_of_lt (by rw [habNat]; norm_num at hbInit ⊢; omega)
       _ = 2 * s1.toNat + n1.toNat + n1.toNat + n2.toNat := by rw [habNat]
   unfold powerloopTraced powerloopNatSpec
-  rw [powerloopLoop_eq_spec 64 n _ hsafe]
+  rw [powerloopLoop_eq_spec_of_traceSafe 64 n _ hsafe]
   simp only [PowerloopState.toNatState]
   rw [haNat, hbNat]
 

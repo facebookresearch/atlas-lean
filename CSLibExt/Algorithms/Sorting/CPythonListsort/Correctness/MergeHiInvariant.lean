@@ -369,7 +369,7 @@ theorem mergeHi_ssa_add_na_toNat
 /-- Under the `merge_at` call geometry `MergeAtSafetyGeometry pre scanned i call`, the
 `call.na + call.nb` main-data entries at `call.ssa` are the concatenation of the two
 trimmed runs, `mergeHiLeftEntries call ++ mergeHiRightEntries call`. -/
-theorem mergeHiCombinedEntries_eq_append
+theorem mergeHiCombinedEntries_eq_append_of_geometry
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
     (hgeometry : MergeAtSafetyGeometry pre scanned i call) :

@@ -3,7 +3,7 @@ declaration: theorem
 origin: bridged
 statement: formalized
 proof: formalized
-lean: CPythonListsort.powerloopTraced_eq_spec
+lean: CPythonListsort.powerloopTraced_eq_spec_of_traceSafe
 ---
 
 # `powerloop` recurrence equivalence

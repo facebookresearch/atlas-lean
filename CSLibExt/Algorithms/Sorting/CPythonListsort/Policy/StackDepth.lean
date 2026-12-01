@@ -34,7 +34,7 @@ universe u v
 /-- A strictly increasing list contained in `1 .. POWER_BOUND` has at most
 `POWER_BOUND` entries.  This is the finite pigeonhole step behind the pending
 stack bound. -/
-theorem increasingPowers_length_le_powerBound
+theorem increasingPowers_length_le_powerBound_of_range
     {powers : List Nat}
     (hrange : ∀ power ∈ powers, 1 ≤ power ∧ power ≤ POWER_BOUND)
     (hstrict : powers.Pairwise (· < ·)) :
@@ -56,7 +56,7 @@ theorem IncreasingPendingPowers.length_le_powerBound
   have hrange' : ∀ power ∈ powers, 1 ≤ power ∧ power ≤ POWER_BOUND := by
     simpa [POWER_BOUND] using hrange
   rw [← hlength]
-  exact increasingPowers_length_le_powerBound hrange' hstrict
+  exact increasingPowers_length_le_powerBound_of_range hrange' hstrict
 
 /-- Under `ReadyToPush state scanned newRun` (immediately before the caller pushes the
 newly discovered run), the current pending stack has depth at most 60: by

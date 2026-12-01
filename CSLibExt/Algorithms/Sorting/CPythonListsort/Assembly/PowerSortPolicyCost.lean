@@ -287,7 +287,7 @@ theorem canonicalTopPairRoot_valid (input : RunSpan)
 /-- If every root of the forest `first :: rest` is valid (its tree's leaf lengths total its span
 length, `SpannedMergeTree.Valid`), canonical completion has exactly the forest's already-incurred
 internal cost plus Algorithm 2's repeated-top-pair completion cost. -/
-theorem canonicalTopPairRoot_mergeCost
+theorem canonicalTopPairRoot_mergeCost_of_valid
     (input : RunSpan) (first : SpannedMergeTree)
     (rest : List SpannedMergeTree)
     (hvalid : ∀ entry ∈ first :: rest, entry.Valid) :
@@ -321,7 +321,7 @@ theorem canonicalTopPairRoot_mergeCost
 /-- Plan-level exact cost identity for canonical top-pair completion: if every root of the forest is
 valid (its tree's leaf lengths total its span length, `SpannedMergeTree.Valid`), the completed
 plan's merge cost is the forest's merge cost plus the repeated-top-pair completion cost. -/
-theorem canonicalTopPairCompletion_mergeCost
+theorem canonicalTopPairCompletion_mergeCost_of_valid
     (input : RunSpan) (forest : List SpannedMergeTree)
     (hvalid : ∀ entry ∈ forest, entry.Valid) :
     (canonicalTopPairCompletion input forest).mergeCost =
@@ -330,7 +330,7 @@ theorem canonicalTopPairCompletion_mergeCost
   cases forest with
   | nil => rfl
   | cons first rest =>
-      exact canonicalTopPairRoot_mergeCost input first rest hvalid
+      exact canonicalTopPairRoot_mergeCost_of_valid input first rest hvalid
 
 /-! ## From the open certificate to a valid PowerSort plan -/
 
@@ -641,7 +641,7 @@ theorem PowerOpenForestCertificate.canonicalCompletion_cost
     (canonicalTopPairCompletion input forest).mergeCost =
       forestMergeCost forest +
         topPairCompletionCost (openForestLengths forest) :=
-  canonicalTopPairCompletion_mergeCost input forest
+  canonicalTopPairCompletion_mergeCost_of_valid input forest
     (fun entry hentry => (certificate.treeValid entry hentry).1)
 
 /-- The two facts consumed by the paper-facing cost theorem, for a forest with a
@@ -694,7 +694,7 @@ theorem PowerOpenForestCertificate.cpythonForceCollapseCost_le_canonical
       CPythonForceCollapseCost (openForestLengths forest) collapseCost) :
     forestMergeCost forest + collapseCost ≤
       (canonicalTopPairCompletion input forest).mergeCost := by
-  rw [canonicalTopPairCompletion_mergeCost input forest
+  rw [canonicalTopPairCompletion_mergeCost_of_valid input forest
     (fun entry hentry => (certificate.treeValid entry hentry).1)]
   exact Nat.add_le_add_left hcollapse.le_topPairCompletionCost _
 

@@ -145,7 +145,7 @@ theorem initialMergeState_package
   · simp [PoweredPrefix, initialMergeState]
   · simpa [initialMergeState, listWord] using htempInv
   · simpa [initialMergeState, listWord] using htempLive
-  · exact TempStorageInv.cells_size_eq
+  · exact TempStorageInv.cells_size_eq_of_live
       (by simpa [initialMergeState, listWord] using htempInv)
       (by simpa [initialMergeState, listWord] using htempLive)
   · let initialized :=

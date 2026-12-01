@@ -25,7 +25,7 @@ both quantitative conclusions at
 ```
 
 `PowerMergePlanValid.mergeCost_le_entropy_add_two_of_profile` supplies the
-paper bound at `Assembly/PowerTreeEntropy.lean:297`; the
+paper bound at `Assembly/PowerTreeEntropy.lean:299`; the
 alphabetic entropy lower bound and optimum corollary are
 `RunProfile.entropy_mul_le_optimalAlphabeticMergeCost` and
 `mergeCost_le_optimalAlphabetic_add_two` at

@@ -37,7 +37,7 @@ namespace RunProfile
 
 /-- For a run profile whose prescribed total length is zero (`RunProfile 0`), the run-length
 list is empty: positivity of each run leaves no other profile of total zero. -/
-theorem lengths_eq_nil (profile : RunProfile 0) : profile.lengths = [] := by
+theorem lengths_eq_nil_of_total_zero (profile : RunProfile 0) : profile.lengths = [] := by
   cases hlengths : profile.lengths with
   | nil => rfl
   | cons length rest =>
@@ -55,7 +55,7 @@ theorem lengths_eq_nil_iff (profile : RunProfile n) :
     simp
   · intro hn
     subst n
-    exact profile.lengths_eq_nil
+    exact profile.lengths_eq_nil_of_total_zero
 
 /-- Real-valued run fractions, with Lean's totalized division convention at
 total length zero. -/
@@ -86,7 +86,7 @@ theorem binaryEntropy_nil : binaryEntropy [] = 0 := by
 
 @[simp]
 theorem RunProfile.entropy_zero (profile : RunProfile 0) : profile.entropy = 0 := by
-  rw [RunProfile.entropy, RunProfile.fractions, profile.lengths_eq_nil]
+  rw [RunProfile.entropy, RunProfile.fractions, profile.lengths_eq_nil_of_total_zero]
   simp
 
 /-- A binary merge tree.  Leaves store run lengths and each internal node
@@ -254,7 +254,7 @@ Hypotheses: the first components of `leaves` are exactly the run lengths of `pro
 (`hdepth`).  Then the weighted external path length `∑ length * depth` is at most
 `n * profile.entropy + 2n`.  This statement includes the `n = 0`, zero-run case; its depth
 premise is then vacuous. -/
-theorem weightedPathLength_le_entropy_add_two
+theorem weightedPathLength_le_entropy_add_two_of_depth_le
     {n : Nat} (profile : RunProfile n) (leaves : List (Nat × Nat))
     (hlengths : leaves.map Prod.fst = profile.lengths)
     (hdepth : ∀ leaf ∈ leaves,
@@ -264,7 +264,7 @@ theorem weightedPathLength_le_entropy_add_two
       (n : ℝ) * profile.entropy + 2 * (n : ℝ) := by
   by_cases hnzero : n = 0
   · subst n
-    have hprofile : profile.lengths = [] := profile.lengths_eq_nil
+    have hprofile : profile.lengths = [] := profile.lengths_eq_nil_of_total_zero
     have hleaves : leaves = [] := by
       exact List.eq_nil_of_map_eq_nil (hlengths.trans hprofile)
     subst leaves
@@ -320,12 +320,12 @@ theorem weightedPathLength_le_entropy_add_two
             _ = profile.entropy := rfl
         rw [hentropy, hcastLengths]
 
-/-- Tree-level wrapper for `weightedPathLength_le_entropy_add_two`: if the plan's run lengths
-equal `profile.lengths` and every leaf `(length, depth)` of the plan has
+/-- Tree-level wrapper for `weightedPathLength_le_entropy_add_two_of_depth_le`: if the plan's
+run lengths equal `profile.lengths` and every leaf `(length, depth)` of the plan has
 `depth ≤ logb 2 (n / length) + 2`, then `plan.mergeCost ≤ n * profile.entropy + 2n`.
 Proving the PowerSort theorem is thereby reduced to constructing a matching plan and
 establishing its per-leaf depth bound. -/
-theorem MergePlan.mergeCost_le_entropy_add_two
+theorem MergePlan.mergeCost_le_entropy_add_two_of_depth_le
     {n : Nat} (plan : MergePlan) (profile : RunProfile n)
     (hlengths : plan.runLengths = profile.lengths)
     (hdepth : ∀ leaf ∈ plan.leavesWithDepth,
@@ -338,18 +338,18 @@ theorem MergePlan.mergeCost_le_entropy_add_two
   | empty =>
       simpa only [MergePlan.weightedPathLength, List.map_nil, List.sum_nil,
         Nat.cast_zero] using
-        weightedPathLength_le_entropy_add_two profile []
+        weightedPathLength_le_entropy_add_two_of_depth_le profile []
           (by simpa [MergePlan.runLengths] using hlengths) (by simp)
   | tree root =>
       simpa only [MergePlan.weightedPathLength, MergeTree.weightedPathLength,
         MergeTree.weightedPathLengthAt] using
-          weightedPathLength_le_entropy_add_two profile (root.leavesWithDepth 0)
+          weightedPathLength_le_entropy_add_two_of_depth_le profile (root.leavesWithDepth 0)
             (by simpa [MergePlan.runLengths] using hlengths) hdepth
 
 /-- Source-order form of the Munro--Wild headline bound, `M ≤ H₂ · n + 2n`, for a merge plan
 whose run lengths equal `profile.lengths` and each of whose leaves `(length, depth)` satisfies
 `depth ≤ logb 2 (n / length) + 2`. -/
-theorem MergePlan.mergeCost_le_entropy_mul_add_two
+theorem MergePlan.mergeCost_le_entropy_mul_add_two_of_depth_le
     {n : Nat} (plan : MergePlan) (profile : RunProfile n)
     (hlengths : plan.runLengths = profile.lengths)
     (hdepth : ∀ leaf ∈ plan.leavesWithDepth,
@@ -358,6 +358,6 @@ theorem MergePlan.mergeCost_le_entropy_mul_add_two
     (plan.mergeCost : ℝ) ≤
       profile.entropy * (n : ℝ) + 2 * (n : ℝ) := by
   simpa only [mul_comm] using
-    plan.mergeCost_le_entropy_add_two profile hlengths hdepth
+    plan.mergeCost_le_entropy_add_two_of_depth_le profile hlengths hdepth
 
 end CPythonListsort

@@ -223,7 +223,7 @@ theorem mergeLo_ssa_add_na_toNat
 which makes the runs adjacent: `call.ssa + call.na = call.ssb`), the pre-state range of
 `call.na + call.nb` entries at `call.ssa` is exactly the left snapshot followed by the
 right snapshot. -/
-theorem mergeLoCombinedEntries_eq_append
+theorem mergeLoCombinedEntries_eq_append_of_geometry
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
     (hgeometry : MergeAtSafetyGeometry pre scanned i call) :
@@ -355,7 +355,7 @@ theorem mergeLoRightEntries_length
 /-- Pointwise signed read of the immutable left snapshot: given the `merge_at` call-site
 geometry (`MergeAtSafetyGeometry pre scanned i call`) and `offset < call.na`, entry
 `offset` of the left snapshot is the read of `call.state.data` at `call.ssa + offset`. -/
-theorem mergeLoLeftEntries_getElem?_eq_read
+theorem mergeLoLeftEntries_getElem?_eq_read_of_geometry
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
     (hgeometry : MergeAtSafetyGeometry pre scanned i call)
@@ -390,7 +390,7 @@ theorem mergeLoLeftEntries_getElem?_eq_read
 /-- Pointwise signed read of the immutable right snapshot: given the `merge_at` call-site
 geometry (`MergeAtSafetyGeometry pre scanned i call`) and `offset < call.nb`, entry
 `offset` of the right snapshot is the read of `call.state.data` at `call.ssb + offset`. -/
-theorem mergeLoRightEntries_getElem?_eq_read
+theorem mergeLoRightEntries_getElem?_eq_read_of_geometry
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
     (hgeometry : MergeAtSafetyGeometry pre scanned i call)
@@ -610,7 +610,7 @@ theorem MergeLoSemanticMachineInvariant.left_drop_eq_cons
 /-- Under the semantic machine invariant, if `0 < machine.nb` and the read of the main
 data at `machine.bPos` returns `entry`, the right snapshot from `call.nb - machine.nb` on is
 `entry` followed by the snapshot from `call.nb - machine.nb + 1` on. -/
-theorem MergeLoSemanticMachineInvariant.right_drop_eq_cons
+theorem MergeLoSemanticMachineInvariant.right_drop_eq_cons_of_read
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
     {machine : MergeLoMachine (Occurrence alpha) nu}
@@ -729,7 +729,7 @@ theorem MergeLoSemanticMachineInvariant.copyA
     have hright := h.rightCount
     omega
   have hleftDrop := h.left_drop_eq_cons leftHead hleftRead
-  have hrightDrop := h.right_drop_eq_cons hnb rightHead hrightRead
+  have hrightDrop := h.right_drop_eq_cons_of_read hnb rightHead hrightRead
   have hpeel :
       stableEntryMerge lt
           ((mergeLoLeftEntries call).drop machine.aPos)
@@ -874,7 +874,7 @@ theorem MergeLoSemanticMachineInvariant.copyB
     have hright := h.rightCount
     omega
   have hleftDrop := h.left_drop_eq_cons leftHead hleftRead
-  have hrightDrop := h.right_drop_eq_cons hnb rightHead hrightRead
+  have hrightDrop := h.right_drop_eq_cons_of_read hnb rightHead hrightRead
   have hpeel :
       stableEntryMerge lt
           ((mergeLoLeftEntries call).drop machine.aPos)
@@ -1323,7 +1323,7 @@ theorem mergeLoSemantic_initialMachine
       have hcopied := mergeLoMemcpyDataToTemp_read_range_of_eq_some
         .initialDataToTemp hdirection call.na (mergeLoAllocated call).state copied
           0 call.ssa hcopy offset hoffset
-      have hsource := mergeLoLeftEntries_getElem?_eq_read stage.geometry
+      have hsource := mergeLoLeftEntries_getElem?_eq_read_of_geometry stage.geometry
         offset hoffset
       rw [hdataAllocated] at hcopied
       simpa only [Nat.zero_add] using hcopied.trans hsource.symm
@@ -1334,7 +1334,7 @@ theorem mergeLoSemantic_initialMachine
     · intro offset hoffset
       rw [hdataCopied]
       simpa only [Nat.zero_add] using
-        (mergeLoRightEntries_getElem?_eq_read stage.geometry offset hoffset).symm
+        (mergeLoRightEntries_getElem?_eq_read_of_geometry stage.geometry offset hoffset).symm
   have hlastStrict : call.nb > 0 →
       ∃ lastLeft lastRight,
         mergeLoTempRead? copied.a (call.na - 1) = some lastLeft ∧
@@ -1349,7 +1349,7 @@ theorem mergeLoSemantic_initialMachine
       have hread' : mergeLoTempRead? copied.a (call.na - 1) =
           (mergeLoLeftEntries call)[call.na - 1]? := by
         simpa only [Nat.zero_add] using hread
-      have hsnapshot := mergeLoLeftEntries_getElem?_eq_read stage.geometry
+      have hsnapshot := mergeLoLeftEntries_getElem?_eq_read_of_geometry stage.geometry
         (call.na - 1) (Nat.sub_lt hsemantic.leftNonempty (by omega))
       exact hread'.trans (hsnapshot.trans hleftLast)
     · have hread := hmainActive.2 (call.nb - 1) (by omega)
@@ -1357,7 +1357,7 @@ theorem mergeLoSemantic_initialMachine
           (call.ssb + Int.ofNat (call.nb - 1)) =
             (mergeLoRightEntries call)[call.nb - 1]? := by
         simpa only [Nat.zero_add] using hread
-      have hsnapshot := mergeLoRightEntries_getElem?_eq_read stage.geometry
+      have hsnapshot := mergeLoRightEntries_getElem?_eq_read_of_geometry stage.geometry
         (call.nb - 1) (Nat.sub_lt hsemantic.rightNonempty (by omega))
       exact hread'.trans (hsnapshot.trans hrightLast)
   refine
@@ -1408,7 +1408,7 @@ theorem mergeLoSemantic_afterForcedB
     have hread' : mergeLoTempRead? initial.state.a initial.aPos =
         (mergeLoLeftEntries call)[0]? := by
       simpa [initial, mergeLoInitialMachine] using hread
-    have hsnapshot := mergeLoLeftEntries_getElem?_eq_read stage.geometry 0
+    have hsnapshot := mergeLoLeftEntries_getElem?_eq_read_of_geometry stage.geometry 0
       hsemantic.leftNonempty
     have hfirstLeft' : call.state.data.read?
         (call.ssa + Int.ofNat 0) = some firstLeft := by
@@ -1420,7 +1420,7 @@ theorem mergeLoSemantic_afterForcedB
     have hread' : initial.state.data.read? initial.bPos =
         (mergeLoRightEntries call)[0]? := by
       simpa [initial, mergeLoInitialMachine] using hread
-    have hsnapshot := mergeLoRightEntries_getElem?_eq_read stage.geometry 0
+    have hsnapshot := mergeLoRightEntries_getElem?_eq_read_of_geometry stage.geometry 0
       hsemantic.rightNonempty
     have hfirstRight' : call.state.data.read?
         (call.ssb + Int.ofNat 0) = some firstRight := by
@@ -1578,7 +1578,7 @@ theorem MergeLoSemanticMachineInvariant.copyABlock
     have hleft := h.leftCount
     have hright := h.rightCount
     omega
-  have hrightDrop := h.right_drop_eq_cons hnb rightHead hrightRead
+  have hrightDrop := h.right_drop_eq_cons_of_read hnb rightHead hrightRead
   have hleftSplit : (mergeLoLeftEntries call).drop machine.aPos =
       block ++ (mergeLoLeftEntries call).drop (machine.aPos + count) := by
     dsimp only [block]
@@ -1828,7 +1828,7 @@ the semantic machine invariant, the live temporary suffix (`machine.na` entries 
 `machine.aPos`) is a sorted gallop source for `machine.state.key_compare`
 (`GallopSortedRange`): it is pointwise equal to a suffix of the immutable sorted left
 run. -/
-theorem MergeLoSemanticMachineInvariant.temporaryGallopSorted
+theorem MergeLoSemanticMachineInvariant.temporaryGallopSorted_of_semanticPre
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
     {machine : MergeLoMachine (Occurrence alpha) nu}
@@ -1890,7 +1890,7 @@ the semantic machine invariant, the live main-data suffix (`machine.nb` entries 
 `machine.bPos`) is a sorted gallop source for `machine.state.key_compare`
 (`GallopSortedRange`): it is pointwise equal to a suffix of the immutable sorted right
 run. -/
-theorem MergeLoSemanticMachineInvariant.mainGallopSorted
+theorem MergeLoSemanticMachineInvariant.mainGallopSorted_of_semanticPre
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
     {machine : MergeLoMachine (Occurrence alpha) nu}
@@ -1961,7 +1961,7 @@ theorem MergeLoSemanticMachineInvariant.gallopRight_exists
     machine.na 0 h.safety.temporaryValidRange
     (tempRun_agreesWithSlice_of_eq_some machine.state.a machine.aPos machine.na
       activeA hactiveA)
-    (h.order horder) (h.temporaryGallopSorted hsemantic) h.leftPositive
+    (h.order horder) (h.temporaryGallopSorted_of_semanticPre hsemantic) h.leftPositive
     h.leftPositive h.safety.leftWordBound
 
 /-- Correctness of the left-biased gallop on the live main B suffix. Assume `lt` is a strict
@@ -1989,7 +1989,7 @@ theorem MergeLoSemanticMachineInvariant.gallopLeft_exists
     firstA.key machine.nb 0 h.safety.rightValidRange
     (GallopKeySource.main_agreesWithSlice machine.state.data machine.bPos
       machine.nb)
-    (h.order horder) (h.mainGallopSorted hsemantic) hnb (by omega)
+    (h.order horder) (h.mainGallopSorted_of_semanticPre hsemantic) hnb (by omega)
     h.safety.rightWordBound
 
 /-- The right-biased A gallop cannot consume all of A. Assume the `merge_at` call-site
@@ -1999,7 +1999,7 @@ is the high-end sentinel), `0 < machine.nb`, `firstB` read at `machine.bPos`, th
 suffix materialized as `activeA`, and an `index` satisfying `GallopRightPartition` for
 `firstB.key` over `machine.na` entries. Then `index < machine.na`; this discharges the
 raw evaluator's `na = 0` adversarial-comparator branch. -/
-theorem MergeLoSemanticMachineInvariant.gallopRightIndex_lt
+theorem MergeLoSemanticMachineInvariant.gallopRightIndex_lt_of_sorted
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -2056,7 +2056,7 @@ theorem MergeLoSemanticMachineInvariant.gallopRightIndex_lt
     rw [List.length_drop, mergeLoRightEntries_length hgeometry]
     have := h.rightCount
     omega
-  have hrightDrop := h.right_drop_eq_cons hnb firstB hfirstB
+  have hrightDrop := h.right_drop_eq_cons_of_read hnb firstB hfirstB
   have hrightNe : hright ≠ [] := by
     dsimp only [hright]
     rw [hrightDrop]

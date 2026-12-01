@@ -167,7 +167,7 @@ not a claim about ISO C behavior for undefined large signed shifts.  Exact
 balanced-cycle equivalence is therefore limited to `mr_e < 32`; the public
 results instead consume the unconditional bound `1 ≤ minrun ≤ 64`, proved by
 `minrunNextN_output_bounds`
-(`Equivalence/MinrunResults.lean:303`).
+(`Equivalence/MinrunResults.lean:310`).
 
 For very large lists, this bound depends on the convention above.
 `merge_init` computes `(1 << ms->mr_e) - 1`. For lists of 2^37 (~137

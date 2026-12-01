@@ -4410,7 +4410,7 @@ theorem mergeHi_safe
   have hobservable := mergeHi_observables pre scanned i call copied forced
     result hprepared hlockstep
   have hcore := hobservable.core
-  have hlogical := TempStorageInv.cells_size_eq hcore.tempInvariant
+  have hlogical := TempStorageInv.cells_size_eq_of_live hcore.tempInvariant
     hcore.tempLive
   have hphysicalBound :
       call.state.a.physicalSlots ≤ PY_SSIZE_T_MAX / PY_OBJECT_PTR_BYTES →

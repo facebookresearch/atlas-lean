@@ -3,7 +3,7 @@ declaration: theorem
 origin: bridged
 statement: formalized
 proof: formalized
-lean: CPythonListsort.minrunInit_eq_spec
+lean: CPythonListsort.minrunInit_eq_spec_of_nonnegative_of_exponent_lt_32
 ---
 
 # `merge_init` exponent and conditional mask equivalence
@@ -11,10 +11,10 @@ lean: CPythonListsort.minrunInit_eq_spec
 For a nonnegative representable list length, prove that the finite-width
 initialization takes the same branches as the arbitrary-precision exponent
 recurrence. The unconditional bridge exports the stored exponent, zero
-residual, and bounded-loop status as `minrunInit_exponent_eq_spec`
-(`Equivalence/Minrun.lean:113`). The exact-mask theorem
-`minrunInit_eq_spec` additionally assumes that the selected exponent is below
-32 (`Equivalence/Minrun.lean:131`); under that premise the
+residual, and bounded-loop status as `minrunInit_exponent_eq_spec_of_nonnegative`
+(`Equivalence/Minrun.lean:118`). The exact-mask theorem
+`minrunInit_eq_spec_of_nonnegative_of_exponent_lt_32` additionally assumes that the selected exponent is below
+32 (`Equivalence/Minrun.lean:160`); under that premise the
 selected 32-bit transcription mask equals the mathematical low-bit mask.
 
 No exact-mask conclusion is claimed over the full admitted input domain. The

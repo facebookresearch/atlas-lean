@@ -165,7 +165,7 @@ private theorem gallopLeftBinaryFromSource_partition
           dsimp [middle]
           omega
         have hmiddleN : middle < n := by omega
-        rcases source.read_eq_some hvalid hmiddleN with ⟨entry, hread⟩
+        rcases source.read_eq_some_of_validRange_of_lt hvalid hmiddleN with ⟨entry, hread⟩
         have hread' :
             source.read? (Int.ofNat (lower + (upper - lower) / 2)) =
               some entry := by
@@ -256,7 +256,7 @@ private theorem gallopLeftRightExponential_partition
   | succ fuel ih =>
       by_cases hprobe : offset < maxOffset
       · have hindex : hint + offset < n := by omega
-        rcases source.read_eq_some hvalid hindex with ⟨entry, hread⟩
+        rcases source.read_eq_some_of_validRange_of_lt hvalid hindex with ⟨entry, hread⟩
         have hread' :
             source.read? (Int.ofNat hint + Int.ofNat offset) = some entry := by
           simpa using hread
@@ -347,7 +347,7 @@ private theorem gallopLeftLeftExponential_partition
         have hindexEq :
             Int.ofNat hint - Int.ofNat offset = Int.ofNat (hint - offset) := by
           exact (Int.ofNat_sub hoffsetHint).symm
-        rcases source.read_eq_some hvalid hindex with ⟨entry, hreadNat⟩
+        rcases source.read_eq_some_of_validRange_of_lt hvalid hindex with ⟨entry, hreadNat⟩
         have hread : source.read? (Int.ofNat hint - Int.ofNat offset) =
             some entry := by rw [hindexEq]; exact hreadNat
         by_cases hcompare : iflt lt entry.key key = true
@@ -415,7 +415,7 @@ private theorem gallopLeftFromSource_partition
     omega
   have hinput : 0 < n ∧ hint < n ∧ n ≤ PY_SSIZE_T_MAX :=
     ⟨hn, hhint, hnSsize⟩
-  rcases source.read_eq_some hvalid hhint with ⟨hinted, hhinted⟩
+  rcases source.read_eq_some_of_validRange_of_lt hvalid hhint with ⟨hinted, hhinted⟩
   by_cases hcompare : iflt state.key_compare hinted.key key = true
   · have hcompareRaw : state.key_compare hinted.key key = true := by
       simpa only [iflt] using hcompare
@@ -593,7 +593,7 @@ private theorem gallopBefore_prefix_of_sorted
     GallopPrefix (GallopBefore lt source key) n := by
   intro i j hij hj hjBefore
   rcases hjBefore with ⟨later, hlater, hlaterKey⟩
-  rcases source.read_eq_some hvalid (by omega : i < n) with ⟨earlier, heariler⟩
+  rcases source.read_eq_some_of_validRange_of_lt hvalid (by omega : i < n) with ⟨earlier, heariler⟩
   have hlaterEarlierFalse :=
     hsorted i j (by omega) hj hij earlier later heariler hlater
   have hlaterEarlier : ¬lt later.key earlier.key = true := by
@@ -625,7 +625,7 @@ private theorem gallopAfter_suffix_of_sorted
       GallopAfter lt source key j := by
   intro i j hij hj hiAfter
   rcases hiAfter with ⟨earlier, heariler, hkeyEarlier⟩
-  rcases source.read_eq_some hvalid hj with ⟨later, hlater⟩
+  rcases source.read_eq_some_of_validRange_of_lt hvalid hj with ⟨later, hlater⟩
   have hlaterEarlierFalse :=
     hsorted i j (by omega) hj hij earlier later heariler hlater
   have hlaterEarlier : ¬lt later.key earlier.key = true := by
@@ -659,7 +659,7 @@ private theorem gallopDualBefore_prefix_of_sorted
   rcases hjBefore with ⟨later, hlater, hdualLater⟩
   have hlaterNotAfter : ¬GallopAfter lt source key j :=
     read_not_after_of_dual_true lt source key hlater hdualLater
-  rcases source.read_eq_some hvalid (by omega : i < n) with ⟨earlier, heariler⟩
+  rcases source.read_eq_some_of_validRange_of_lt hvalid (by omega : i < n) with ⟨earlier, heariler⟩
   by_cases hafter : lt key earlier.key = true
   · exact False.elim (hlaterNotAfter
       (hsuffix i j hij hj ⟨earlier, heariler, hafter⟩))
@@ -708,7 +708,7 @@ private theorem leftPartition_to_slice
       (Int.ofNat_lt.mpr hin)
     exact ⟨entry, hagree.symm.trans hread, hcompare⟩
   · intro i hki hin
-    rcases source.read_eq_some hvalid hin with ⟨entry, hread⟩
+    rcases source.read_eq_some_of_validRange_of_lt hvalid hin with ⟨entry, hread⟩
     have hagree := hagrees (Int.ofNat i) (Int.natCast_nonneg i)
       (Int.ofNat_lt.mpr hin)
     have hnot := hafter i hki hin
@@ -737,7 +737,7 @@ private theorem dualPartition_to_right_slice
       simpa [gallopComparatorDual] using hdual
     exact ⟨entry, hagree.symm.trans hread, hcompare⟩
   · intro i hki hin
-    rcases source.read_eq_some hvalid hin with ⟨entry, hread⟩
+    rcases source.read_eq_some_of_validRange_of_lt hvalid hin with ⟨entry, hread⟩
     have hagree := hagrees (Int.ofNat i) (Int.natCast_nonneg i)
       (Int.ofNat_lt.mpr hin)
     have hnot := hafter i hki hin
@@ -777,7 +777,7 @@ theorem gallopLeft_correct (state : MergeState κ ν)
   refine ⟨result, ?_, hfuel,
     leftPartition_to_slice state.key_compare source slice base key n
       result.index hvalid hagrees hpartition⟩
-  rw [← gallopLeftFromSource_eq_slice state source slice base key n hint
+  rw [← gallopLeftFromSource_eq_slice_of_agreesWithSlice state source slice base key n hint
     hvalid hagrees hn hhint hnmax]
   exact hresult
 
@@ -819,7 +819,7 @@ theorem gallopRight_correct (state : MergeState κ ν)
   refine ⟨result, ?_, hfuel,
     dualPartition_to_right_slice state.key_compare source slice base key n
       result.index hvalid hagrees (by simpa using hpartition)⟩
-  rw [← gallopRightFromSource_eq_slice state source slice base key n hint
+  rw [← gallopRightFromSource_eq_slice_of_agreesWithSlice state source slice base key n hint
     hvalid hagrees hn hhint hnmax]
   exact hrightResult
 

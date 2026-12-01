@@ -66,7 +66,7 @@ variable {storage : TempStorage κ ν} {alloced : PySSize}
 
 /-- If `TempStorageInv storage alloced` holds and the storage is live (not released),
 then it has exactly `alloced.toNat` logical cells. -/
-theorem cells_size_eq (hInv : TempStorageInv storage alloced)
+theorem cells_size_eq_of_live (hInv : TempStorageInv storage alloced)
     (hLive : storage.Live) : storage.cells.size = alloced.toNat := by
   cases hBacking : storage.backing with
   | inline =>
@@ -85,21 +85,22 @@ theorem cells_size_eq (hInv : TempStorageInv storage alloced)
 
 /-- If `TempStorageInv storage alloced` holds, the storage is live and
 `i < alloced.toNat`, then key slot `i` lies within the represented physical slots. -/
-theorem keySlot_lt_physicalSlots (hInv : TempStorageInv storage alloced)
+theorem keySlot_lt_physicalSlots_of_live_of_lt_alloced (hInv : TempStorageInv storage alloced)
     (hLive : storage.Live) {i : Nat} (hi : i < alloced.toNat) :
     i < storage.physicalSlots := by
-  rw [TempStorage.physicalSlots, cells_size_eq hInv hLive]
+  rw [TempStorage.physicalSlots, cells_size_eq_of_live hInv hLive]
   simp only [TempStorage.multiplier]
   split <;> omega
 
 /-- If `TempStorageInv storage alloced` holds, the storage is live, it is in keyed
 mode (`hasValues = true`) and `i < alloced.toNat`, then the matching value slot
 `alloced.toNat + i` lies within the represented physical slots. -/
-theorem valueSlot_lt_physicalSlots (hInv : TempStorageInv storage alloced)
+theorem valueSlot_lt_physicalSlots_of_live_of_hasValues_of_lt_alloced
+    (hInv : TempStorageInv storage alloced)
     (hLive : storage.Live) (hValues : storage.hasValues = true)
     {i : Nat} (hi : i < alloced.toNat) :
     alloced.toNat + i < storage.physicalSlots := by
-  rw [TempStorage.physicalSlots, cells_size_eq hInv hLive]
+  rw [TempStorage.physicalSlots, cells_size_eq_of_live hInv hLive]
   simp [TempStorage.multiplier, hValues]
   omega
 

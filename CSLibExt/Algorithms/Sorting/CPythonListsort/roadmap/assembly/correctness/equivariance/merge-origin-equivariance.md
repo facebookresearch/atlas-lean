@@ -19,10 +19,10 @@ result.  These are theorem-pinned by `mirrorMergeLo` and `mirrorMergeHi`
 
 The selected-continuation theorem composes both directions, including the
 already-finished branch
-(`Correctness/OriginRelabelScan.lean:526`).  The public node
+(`Correctness/OriginRelabelScan.lean:528`).  The public node
 closes at `mirrorMergeAt`: the complete raw `mergeAt?` call commutes with
 mirroring, with no order-law or semantic sortedness premise
-(`Correctness/OriginRelabelScan.lean:588`).  Thus reverse-scan
+(`Correctness/OriginRelabelScan.lean:590`).  Thus reverse-scan
 transport consumes one explicit merge-level result rather than silently
 depending on thousands of lines of unrepresented support.
 

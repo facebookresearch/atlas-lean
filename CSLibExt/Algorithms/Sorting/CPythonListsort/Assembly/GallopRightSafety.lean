@@ -67,7 +67,7 @@ theorem gallopRight_safe (state : MergeState κ ν)
     ⟨result, hresult, hnotExhausted, hbound,
       htraceFuel, htracePushes, htraceBounds, htraceLive⟩
   exact ⟨result, hresult, hnotExhausted, hbound, htraceFuel, htracePushes,
-    htraceBounds, htraceLive, erase_gallopRightTraced_eq_slice state source slice
+    htraceBounds, htraceLive, erase_gallopRightTraced_eq_slice_of_agreesWithSlice state source slice
       sliceBase key n hint hvalid hagrees hn hhint hnmax⟩
 
 /-- Main-data convenience form of `gallopRight_safe`. -/

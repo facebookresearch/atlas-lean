@@ -18,14 +18,14 @@ targets `target` satisfying
 ```
 
 The main result is `minrunNextN_output_bounds` at
-`Equivalence/MinrunResults.lean:303`. Its companion
+`Equivalence/MinrunResults.lean:310`. Its companion
 `minrunNext_after_init_bounds` at
-`Equivalence/MinrunResults.lean:317` packages the exact
+`Equivalence/MinrunResults.lean:325` packages the exact
 one-step form consumed by the top-level scan after any reachable call prefix.
 That consumption is explicit in `adaptiveMinrun_step_facts` at
-`Assembly/ListSortSupport.lean:278`.
+`Assembly/ListSortSupport.lean:282`.
 
-The proof must not route through `minrunInit_eq_spec`, `minrunPrefixSum`, or
+The proof must not route through `minrunInit_eq_spec_of_nonnegative_of_exponent_lt_32`, `minrunPrefixSum`, or
 `minrunSequence`. Instead, use the exponent characterization to show that the
 mathematical modulus lies below the positive list length and that the base
 quotient is below 64; show separately that the actual zero-extended 32-bit

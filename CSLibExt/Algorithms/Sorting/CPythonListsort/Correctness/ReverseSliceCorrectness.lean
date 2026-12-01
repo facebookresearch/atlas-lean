@@ -121,7 +121,7 @@ theorem getElem?_reverseRange_after (xs : Array α) (start stop k : Nat)
 
 /-- If `start ≤ stop ≤ xs.size`, reversing the range `[start, stop)` of `xs` twice returns
 `xs`. -/
-theorem reverseRange_involutive (xs : Array α) (start stop : Nat)
+theorem reverseRange_involutive_of_le_of_le_size (xs : Array α) (start stop : Nat)
     (hstart : start ≤ stop) (hstop : stop ≤ xs.size) :
     reverseRangeEntries (reverseRangeEntries xs start stop) start stop = xs := by
   apply Array.ext_getElem?
@@ -155,7 +155,7 @@ theorem reverseRange_empty (xs : Array α) (start : Nat)
 /-- If `start ≤ stop ≤ xs.size`, reversing the range `[start, stop)` of `xs` yields a list
 permutation of `xs.toList` (the multiset of whole entries is preserved).  Both bounds are
 hypotheses, although the proof uses only `start ≤ stop`. -/
-theorem reverseRange_perm (xs : Array α) (start stop : Nat)
+theorem reverseRange_perm_of_le_of_le_size (xs : Array α) (start stop : Nat)
     (hstart : start ≤ stop) (_hstop : stop ≤ xs.size) :
     (reverseRangeEntries xs start stop).toList.Perm xs.toList := by
   rw [toList_reverseRange]
@@ -435,7 +435,7 @@ private theorem sortsliceReverse_involutive_from_result
   refine ⟨second, hsecond, hsecondFuel, ?_⟩
   apply congrArg SortSlice.mk
   rw [hsecondEntries, hfirstEntries]
-  exact ReverseRangeSpec.reverseRange_involutive slice.entries base.toNat
+  exact ReverseRangeSpec.reverseRange_involutive_of_le_of_le_size slice.entries base.toNat
     (base.toNat + n) (by omega) hbaseStop
 
 /-- Public exactness packet for the genuinely traced two-physical-phase
@@ -498,7 +498,7 @@ theorem sortsliceReverseTraced_correct
   · rw [hentries, ReverseRangeSpec.toList_reverseRange]
     simp
   · rw [hentries]
-    exact ReverseRangeSpec.reverseRange_perm slice.entries base.toNat
+    exact ReverseRangeSpec.reverseRange_perm_of_le_of_le_size slice.entries base.toNat
       (base.toNat + n) (by omega) hbaseStop
   · intro k hk
     rw [hentries]
@@ -514,7 +514,7 @@ theorem sortsliceReverseTraced_correct
 (`SortSlice.RangeInBounds slice base n`), executing `sortsliceReverse?` on it twice succeeds
 both times, the second run does not exhaust its fuel, and it restores `slice` exactly
 (every whole key/payload entry). -/
-theorem sortsliceReverse_involutive
+theorem sortsliceReverse_involutive_of_rangeInBounds
     (slice : SortSlice κ ν) (base : Int) (n : Nat)
     (hrange : SortSlice.RangeInBounds slice base n) :
     ∃ first second,

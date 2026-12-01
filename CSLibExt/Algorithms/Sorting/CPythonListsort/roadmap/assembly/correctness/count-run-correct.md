@@ -28,7 +28,7 @@ field, is defined at
 `Correctness/CountRunCorrectness.lean:95`; the public theorem
 that pins these conclusions and its exact-erasure join to `countRun_safe` is
 machine-checked at
-`Correctness/CountRunCorrectness.lean:1737`.
+`Correctness/CountRunCorrectness.lean:1744`.
 
 The canonical-origin premise is not a free top-level assumption.  The
 unscanned-suffix invariant exports the exact bridge
@@ -58,23 +58,23 @@ and final tail/whole reversal plus ascending extension
   `Correctness/CountRunCorrectness.lean:253`.
 - The first/last direction gate in
   `sources/listobject-excerpts.md:658`–`674` is transcribed by
-  `countRun?` at `Transcription/CountRun.lean:185` and is owned
+  `countRun?` at `Transcription/CountRun.lean:190` and is owned
   by the complete raw-evaluator theorem `countRun_raw_correct` at
   `Correctness/CountRunCorrectness.lean:1521`, not by
   `ascendingScan_correct`.
 - `REVERSE_LAST_NEQ` in
   `sources/listobject-excerpts.md:632`–`642`, including its two call
   sites at `:695` and `:704`, is transcribed by `reverseLastEqual?` at
-  `Transcription/CountRun.lean:82` and proved exact at
+  `Transcription/CountRun.lean:85` and proved exact at
   `Correctness/CountRunCorrectness.lean:524`.
 - The descending comparison loop in
   `sources/listobject-excerpts.md:681`–`695` is transcribed by
-  `descendingScan?` at `Transcription/CountRun.lean:102` and its
+  `descendingScan?` at `Transcription/CountRun.lean:107` and its
   actual-evaluator induction starts at
   `Correctness/CountRunCorrectness.lean:762`.
 - Final equal-tail reversal, whole-run reversal, and ascending extension in
   `sources/listobject-excerpts.md:696`–`708` are transcribed by
-  `finishDescending?` at `Transcription/CountRun.lean:142` and
+  `finishDescending?` at `Transcription/CountRun.lean:147` and
   composed at `Correctness/CountRunCorrectness.lean:1065`.
 
 ## Review pins

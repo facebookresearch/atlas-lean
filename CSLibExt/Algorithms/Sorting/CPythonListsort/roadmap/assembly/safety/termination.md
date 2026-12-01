@@ -73,8 +73,8 @@ post exposes the same two facts for `listSortTraced?` at
 `Assembly/ListSortTermination.lean:525` and
 `Assembly/ListSortTermination.lean:537`. They are
 produced by `listSortImplTraced_safe` and `listSortTraced_safe`, whose exact
-premises are stated at `Assembly/ListSortTermination.lean:2105`
-and `Assembly/ListSortTermination.lean:2113`.
+premises are stated at `Assembly/ListSortTermination.lean:2124`
+and `Assembly/ListSortTermination.lean:2133`.
 
 Within the induction, the private execution post carries three separate facts:
 every recorded call is semantically valid, every recorded call is physically

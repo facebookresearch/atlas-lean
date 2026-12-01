@@ -138,7 +138,7 @@ theorem powerloopNatLoop_result_le (fuel n : Nat) (state : PowerloopNatState) :
 
 /-- Sixty iterations stop the loop from an unstopped state satisfying `PowerloopNatBounds`
 (`0 < n`, `a < b < 2 * n`) whose gap `b - a` is at least two, provided `n ≤ PY_LIST_MAX`. -/
-theorem powerloopNatLoop_stops_by_sixty (n : Nat) (state : PowerloopNatState)
+theorem powerloopNatLoop_stops_by_sixty_of_bounds (n : Nat) (state : PowerloopNatState)
     (hstopped : state.stopped = false)
     (hbounds : PowerloopNatBounds n state)
     (hgap : 2 ≤ state.b - state.a)
@@ -189,7 +189,7 @@ theorem powerloopTraceSafe_of_bounds (fuel : Nat) (n : PySSize) (state : Powerlo
         ⟨hn, haNonnegative, hbNonnegative, hab.le, haFit, hbFit⟩
       simp only [PowerloopTraceSafe, hstopped, Bool.false_eq_true, ite_false]
       refine ⟨hsafe, ?_⟩
-      have heq := powerloopStep_eq_spec n state hsafe
+      have heq := powerloopStep_eq_spec_of_stepSafe n state hsafe
       have hstateStopped : state.toNatState.stopped = false := by
         simpa [PowerloopState.toNatState] using hstopped
       have hstep := powerloopNatStep_bounds n.toNat state.toNatState
@@ -469,7 +469,7 @@ theorem powerloopNatResult_of_gap_two (a b n : Nat)
   let initial : PowerloopNatState :=
     { result := 0, a := a, b := b, stopped := false }
   have hbounds : PowerloopNatBounds n initial := ⟨hn, hab, hbn⟩
-  have hstop60 := powerloopNatLoop_stops_by_sixty n initial rfl hbounds hgap hnmax
+  have hstop60 := powerloopNatLoop_stops_by_sixty_of_bounds n initial rfl hbounds hgap hnmax
   have houtEq : powerloopNatLoop 64 n initial = powerloopNatLoop 60 n initial := by
     calc
       powerloopNatLoop 64 n initial = powerloopNatLoop (60 + 4) n initial := by norm_num
@@ -570,7 +570,7 @@ theorem powerloopResult (s1 n1 n2 n : PySSize)
   have htrace := powerloopTraceSafetyCore s1 n1 n2 n hvalid
   have hprojection :
       (powerloopTraced s1 n1 n2 n).toNatState = powerloopNatSpec s1 n1 n2 n := by
-    apply powerloopTraced_eq_spec
+    apply powerloopTraced_eq_spec_of_traceSafe
     · simpa using hbounds.2.2.2.1
     · simpa [Nat.add_assoc] using hbounds.2.2.2.2.1
     · exact htrace

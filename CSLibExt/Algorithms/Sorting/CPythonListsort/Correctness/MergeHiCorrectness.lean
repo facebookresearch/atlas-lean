@@ -147,7 +147,7 @@ theorem mergeHiCorrectnessPost_of_exactRange
     exact hpure.1
   · rw [hkeys]
     exact hpure.2.1
-  · rw [hexact, mergeHiCombinedEntries_eq_append hsafety.geometry]
+  · rw [hexact, mergeHiCombinedEntries_eq_append_of_geometry hsafety.geometry]
     exact hpure.2.2
 
 /-- The safety certificate's signed main-range bound, expressed at the natural

@@ -44,16 +44,16 @@ reverse-stability, and the whole-entry snapshot
 (`Correctness/ReverseScanTransport.lean:97`).  The public
 theorem assumes only the strict-weak-order law, a validated input, and the
 nontrivial top-level size bounds
-(`Correctness/ReverseScanTransport.lean:148`).  Its proof calls
+(`Correctness/ReverseScanTransport.lean:151`).  Its proof calls
 the complete forward scan theorem on the canonical reversed input, transports
 the actual evaluator result through `mirrorListSortScan`, and derives the
 three semantic pre-finish fields rather than assuming them
-(`Correctness/ReverseScanTransport.lean:169`,
-`Correctness/OriginRelabelScan.lean:1261`, invoked at
-`Correctness/ReverseScanTransport.lean:180`; and
-`Correctness/ReverseScanTransport.lean:229`,
-`Correctness/ReverseScanTransport.lean:233`, and
-`Correctness/ReverseScanTransport.lean:241`).
+(`Correctness/ReverseScanTransport.lean:172`,
+`Correctness/OriginRelabelScan.lean:1266`, invoked at
+`Correctness/ReverseScanTransport.lean:183`; and
+`Correctness/ReverseScanTransport.lean:232`,
+`Correctness/ReverseScanTransport.lean:236`, and
+`Correctness/ReverseScanTransport.lean:244`).
 
 ## Depends on
 

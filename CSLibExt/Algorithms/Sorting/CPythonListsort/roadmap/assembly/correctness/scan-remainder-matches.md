@@ -45,12 +45,12 @@ still be rejected because its unscanned suffix is wrong.
 - Initialization for an arbitrary validated `ListSortInput`, with its exact
   `hasKeyfunc` mode, is proved by
   `scanRemainderEntriesMatch_initial_listSortInput`
-  (`Correctness/ScanRemainder.lean:394`).
+  (`Correctness/ScanRemainder.lean:416`).
 - A consumed-range update preserves the whole-entry suffix by
   `ScanRemainderEntriesMatch.preserve_consumed_update`
-  (`Correctness/ScanRemainder.lean:273`), and consuming a new
+  (`Correctness/ScanRemainder.lean:286`), and consuming a new
   framed interval advances it by `ScanRemainderEntriesMatch.advance`
-  (`Correctness/ScanRemainder.lean:299`).
+  (`Correctness/ScanRemainder.lean:318`).
 - The wrong-suffix anti-vacuity regression exhibits a state accepted by
   `PendingRunsCorrect` and rejected by `ScanRemainderMatches`
   (`CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/ScanRemainder.lean:57`).

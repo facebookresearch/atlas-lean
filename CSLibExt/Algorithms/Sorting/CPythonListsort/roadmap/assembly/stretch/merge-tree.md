@@ -10,7 +10,7 @@ lean: CPythonListsort.listsort_mergeTree_cost_le_powerSort
 
 The public implementation bridge is
 `listsort_mergeTree_cost_le_powerSort` in
-`Assembly/ListSortCostBound.lean:622`.  It has only the arbitrary
+`Assembly/ListSortCostBound.lean:627`.  It has only the arbitrary
 Boolean comparator, reverse flag, validated input, and platform size bound as
 premises.  It returns the successful real execution's checked merge plan and
 a `PowerMergePlanValid` canonical plan on the same exact formed-run profile,
@@ -24,7 +24,7 @@ state is the state actually passed to `merge_force_collapse`, the historical
 canonical-top-pair plan identity, and the final cost dominance.  The public
 top-level construction that discharges initialization, reverse mode, scan
 fuel, storage, and loop invariants is `listSortTraced_policyBridge_active` at
-`Assembly/ListSortPolicyBridge.lean:137`.
+`Assembly/ListSortPolicyBridge.lean:140`.
 
 The final-collapse comparison is intentionally an inequality, not tree
 equality.  `CPythonForceCollapseCost.le_topPairCompletionCost` is proved at

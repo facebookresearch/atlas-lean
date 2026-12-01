@@ -47,7 +47,7 @@ private theorem shifted_slt_maxMinrun (x : PySSize) (exponent : Nat)
 `minrunExponentLoop` and the arbitrary-precision `minrunExponentSpecLoop` (applied to
 `listSize.toNat`) return the same exponent and stop flag, for every fuel and starting
 exponent. -/
-theorem minrunExponentLoop_eq_spec (fuel : Nat) (listSize : PySSize) (exponent : Nat)
+theorem minrunExponentLoop_eq_spec_of_nonnegative (fuel : Nat) (listSize : PySSize) (exponent : Nat)
     (hlistSize : listSize.Nonnegative) :
     minrunExponentLoop fuel listSize exponent =
       minrunExponentSpecLoop fuel listSize.toNat exponent := by
@@ -115,14 +115,14 @@ initialization `minrunInit` stores the exponent computed by
 `minrunInitTraced` reports that loop's stop flag.  This part is independent of the
 width of C's mask expression.
 -/
-theorem minrunInit_exponent_eq_spec
+theorem minrunInit_exponent_eq_spec_of_nonnegative
     (listSize : PySSize) (hlistSize : listSize.Nonnegative) :
     let specified := minrunExponentSpecLoop 64 listSize.toNat 0
     (minrunInit listSize).mr_e.toNat = specified.1 ∧
       (minrunInit listSize).mr_current = 0 ∧
       (minrunInitTraced listSize).stopped = specified.2 := by
   simp only [minrunInit, minrunInitTraced]
-  rw [minrunExponentLoop_eq_spec 64 listSize 0 hlistSize]
+  rw [minrunExponentLoop_eq_spec_of_nonnegative 64 listSize 0 hlistSize]
   have hbound := minrunExponentSpecLoop_le 64 listSize.toNat 0
   have hlt : (minrunExponentSpecLoop 64 listSize.toNat 0).1 < 2 ^ 64 := by
     norm_num at hbound ⊢
@@ -136,7 +136,7 @@ theorem minrunInit_exponent_eq_spec
 `int` width; the condition is on the specified exponent, not the stored field),
 `minrunInit` stores `e`, the low-bit mask `(1 <<< e) - 1` as a `PySSize`, and zero
 residual, and `minrunInitTraced` reports the specification loop's stop flag. -/
-theorem minrunInit_eq_spec
+theorem minrunInit_eq_spec_of_nonnegative_of_exponent_lt_32
     (listSize : PySSize) (hlistSize : listSize.Nonnegative)
     (hexponent : (minrunExponentSpecLoop 64 listSize.toNat 0).1 < 32) :
     let specified := minrunExponentSpecLoop 64 listSize.toNat 0
@@ -145,7 +145,7 @@ theorem minrunInit_eq_spec
       (minrunInit listSize).mr_current = 0 ∧
       (minrunInitTraced listSize).stopped = specified.2 := by
   simp only [minrunInit, minrunInitTraced]
-  rw [minrunExponentLoop_eq_spec 64 listSize 0 hlistSize]
+  rw [minrunExponentLoop_eq_spec_of_nonnegative 64 listSize 0 hlistSize]
   have hbound := minrunExponentSpecLoop_le 64 listSize.toNat 0
   have hlt : (minrunExponentSpecLoop 64 listSize.toNat 0).1 < 2 ^ 64 := by
     norm_num at hbound ⊢
@@ -199,7 +199,7 @@ For a minrun state whose exponent `mr_e` is below `32`, whose `mr_mask` equals
 returns the quotient and stores the remainder given by `minrunNextSpec` on
 `listlen`, `mr_current` and `mr_e`, and its assertion passes.
 -/
-theorem minrunNext_eq_spec (state : MinrunState)
+theorem minrunNext_eq_spec_of_exponent_lt_32_of_noOverflow (state : MinrunState)
     (hexponent : state.mr_e.toNat < 32)
     (hmask : state.mr_mask = ((1 : PySSize) <<< state.mr_e.toNat) - 1)
     (hnoOverflow : state.mr_current.toNat + state.listlen.toNat < 2 ^ 63) :

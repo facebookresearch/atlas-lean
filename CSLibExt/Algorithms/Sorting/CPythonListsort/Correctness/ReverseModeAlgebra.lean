@@ -102,7 +102,7 @@ theorem Sorted.reverse_swapped
 /-- If `earlier < later` and `later < size`, then
 `mirrorOrigin size later < mirrorOrigin size earlier`: on origins below `size`,
 mirroring strictly reverses origin order. -/
-theorem mirrorOrigin_lt_mirrorOrigin
+theorem mirrorOrigin_lt_mirrorOrigin_of_lt_of_lt_size
     {size earlier later : Nat} (hearlier : earlier < later)
     (hlater : later < size) :
     mirrorOrigin size later < mirrorOrigin size earlier := by
@@ -173,7 +173,7 @@ theorem StableOccurrencePermutation.mirror
             (mirrorOccurrence size earlier).origin := by
       apply h.2.imp_of_mem
       intro earlier later _ hlater hstable hequivalent
-      exact mirrorOrigin_lt_mirrorOrigin (hstable hequivalent)
+      exact mirrorOrigin_lt_mirrorOrigin_of_lt_of_lt_size (hstable hequivalent)
         (hCanonicalOrigins later (h.1.mem_iff.mp hlater))
     exact hmirrored.map (mirrorOccurrence size) (fun _ _ relation => relation)
 
@@ -461,7 +461,7 @@ theorem StableOccurrencePermutation.mirror_reverse
           ComparatorEquivalent lt earlier.value later.value :=
         ⟨hequivalent.2, hequivalent.1⟩
       have horigin : earlier.origin < later.origin := hstable hequivalent'
-      exact mirrorOrigin_lt_mirrorOrigin horigin
+      exact mirrorOrigin_lt_mirrorOrigin_of_lt_of_lt_size horigin
         (hCanonicalOrigins later (h.1.mem_iff.mp hlater))
     exact hmirrored.map (mirrorOccurrence size) (fun _ _ relation => relation)
 

@@ -21,11 +21,11 @@ order, they are `hcomparator`, which binds the call-state comparator to
 `occurrenceComparator lt`; `hstable`, which states the shared
 `StableOccurrencePermutation` of the concatenated retained key ranges directly
 against `canonical`; and `hsemantic : MergeLoSemanticPre lt call`
-(`Correctness/MergeLoCorrectness.lean:1160`,
-`Correctness/MergeLoCorrectness.lean:1161`, and
-`Correctness/MergeLoCorrectness.lean:1164`, respectively).
+(`Correctness/MergeLoCorrectness.lean:1186`,
+`Correctness/MergeLoCorrectness.lean:1187`, and
+`Correctness/MergeLoCorrectness.lean:1190`, respectively).
 These are premises of the machine-checked public theorem declared at
-`Correctness/MergeLoCorrectness.lean:1148`.
+`Correctness/MergeLoCorrectness.lean:1174`.
 
 `MergeLoSemanticPre` is definitionally an abbreviation of the public shared
 `MergeSemanticPre` (`Correctness/MergeLoInvariant.lean:66`).
@@ -53,12 +53,12 @@ and occurrence stability; `List.Perm` of the complete entries in exactly that
 range; and `SortSlice.EqualOutsideRange` for every surrounding cell. The post
 is defined at `Correctness/MergeLoCorrectness.lean:29`, and the
 theorem inhabiting that exact post is machine-checked at
-`Correctness/MergeLoCorrectness.lean:1148`.
+`Correctness/MergeLoCorrectness.lean:1174`.
 Definitionally, `mergeLoTargetEntries` is the left-biased whole-entry
 `stableEntryMerge` of the two retained runs
 (`Correctness/MergeLoInvariant.lean:44`). Snapshot preservation
 is exported as a separate proved corollary at
-`Correctness/MergeLoCorrectness.lean:159`.
+`Correctness/MergeLoCorrectness.lean:166`.
 
 The direction-independence claim is also exported rather than left as a review
 observation: `mergeLoTargetEntries_eq_mergeHiTargetEntries` proves that the two
@@ -75,7 +75,7 @@ The downstream public `mergeAt_correct` theorem now consumes
 `PendingRunsCorrect`, the input snapshot, comparator binding, the list-size
 and admitted-position guards, and the storage premises; it has no additional
 top-level `MergeSemanticPre`, trimming, or canonical-stability hypothesis
-(`Correctness/MergeAtCorrectness.lean:1760`).  Consequently the
+(`Correctness/MergeAtCorrectness.lean:1788`).  Consequently the
 local `.mergeLo` selector equation, explicit nonemptiness, shared `Sorted`
 facts, direct-range stability, and both strict trimming endpoints are
 discharged by the `merge_at` composition rather than left to its caller.  The
@@ -90,41 +90,41 @@ external frame.  Those are definition fields of
 `MergeAtSelectedPairCorrectness` at
 `Correctness/MergeAtCorrectness.lean:59`; the end-to-end theorem
 inhabiting the enclosing post is `mergeAt_correct` at
-`Correctness/MergeAtCorrectness.lean:1760`.
+`Correctness/MergeAtCorrectness.lean:1788`.
 
 ## Source-to-declaration map
 
 - Setup, allocation, copying A to temporary storage, and the forced first B
   copy in the pinned C excerpt
   (`sources/listobject-excerpts.md:1016`–`1029`) are transcribed by
-  `mergeLo?` at `Transcription/MergeLo.lean:831`. Their
+  `mergeLo?` at `Transcription/MergeLo.lean:840`. Their
   composition with the semantic invariant is covered by the raw theorem
   `mergeLo_raw_correct` at
-  `Correctness/MergeLoCorrectness.lean:1122`.
+  `Correctness/MergeLoCorrectness.lean:1138`.
 - The ordinary loop and its winner counters
   (`sources/listobject-excerpts.md:1039`–`1063`) are transcribed by
-  `mergeLoLoop?` at `Transcription/MergeLo.lean:581`. The B,
+  `mergeLoLoop?` at `Transcription/MergeLo.lean:590`. The B,
   A, and equal-key control equations are theorem-pinned at
-  `Transcription/MergeLo.lean:750`,
-  `Transcription/MergeLo.lean:774`, and
-  `Transcription/MergeLo.lean:798`; the
+  `Transcription/MergeLo.lean:759`,
+  `Transcription/MergeLo.lean:783`, and
+  `Transcription/MergeLo.lean:807`; the
   semantic preservation theorem for a complete ordinary step is at
-  `Correctness/MergeLoCorrectness.lean:428`.
+  `Correctness/MergeLoCorrectness.lean:435`.
 - The `gallop_right(..., hint = 0)` / `gallop_left(..., hint = 0)` round and its
   bulk movements (`sources/listobject-excerpts.md:1071`–`1117`) are
   transcribed by `mergeLoGallopRound?` at
-  `Transcription/MergeLo.lean:509` and exposed by its public
-  equation theorem at `Transcription/MergeLo.lean:675`. The
+  `Transcription/MergeLo.lean:518` and exposed by its public
+  equation theorem at `Transcription/MergeLo.lean:684`. The
   complete galloping semantic step is machine-checked at
-  `Correctness/MergeLoCorrectness.lean:584`.
+  `Correctness/MergeLoCorrectness.lean:591`.
 - `Succeed` and `CopyB`
   (`sources/listobject-excerpts.md:1119`–`1130`) are transcribed by
   `mergeLoSucceed?` and `mergeLoCopyB?` at
-  `Transcription/MergeLo.lean:483` and
-  `Transcription/MergeLo.lean:491`. Their total
+  `Transcription/MergeLo.lean:492` and
+  `Transcription/MergeLo.lean:500`. Their total
   semantic theorems are at
-  `Correctness/MergeLoCorrectness.lean:173` and
-  `Correctness/MergeLoCorrectness.lean:194`.
+  `Correctness/MergeLoCorrectness.lean:180` and
+  `Correctness/MergeLoCorrectness.lean:201`.
   Comparator-error `Fail` is absent from the total-Boolean-comparator model;
   the shared remainder copy remains in `mergeLoSucceed?`.
 
@@ -133,10 +133,10 @@ inhabiting the enclosing post is `mergeAt_correct` at
 - The unconditional raw evaluator result—successful exact whole-entry target
   plus external frame, without a raw-correctness premise—is proved by
   `mergeLo_raw_correct`
-  (`Correctness/MergeLoCorrectness.lean:1122`).
+  (`Correctness/MergeLoCorrectness.lean:1138`).
 - The public theorem exports the actual traced safety result together with
   sortedness, shared stability, whole-entry permutation, and frame
-  (`Correctness/MergeLoCorrectness.lean:1148`).
+  (`Correctness/MergeLoCorrectness.lean:1174`).
 - The forward and backward target wrappers compute the identical mathematical
   result for the same call; the public consistency theorem is
   `mergeLoTargetEntries_eq_mergeHiTargetEntries`
@@ -144,22 +144,22 @@ inhabiting the enclosing post is `mergeAt_correct` at
 - The pure target simultaneously has sorted keys, the shared occurrence
   stability predicate, and whole-entry permutation by
   `stableEntryMerge_correct`
-  (`Correctness/StableMerge.lean:278`).
+  (`Correctness/StableMerge.lean:284`).
 - The ordinary equal-key branch selects A, and the executable nonzero-base
   fixture retains the left equal occurrence before the right while preserving
   payloads and both outside sentinels
-  (`Transcription/MergeLo.lean:798` and
+  (`Transcription/MergeLo.lean:807` and
   `CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/MergeLoCorrectness.lean:20`).
 - The min-gallop-one fixture pins the final stable equal-key/payload result
   (`CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/MergeLoCorrectness.lean:38`). It does not by
   itself observably pin entry into galloping mode; gallop semantics are instead
   covered parametrically by the theorem at
-  `Correctness/MergeLoCorrectness.lean:584`.
+  `Correctness/MergeLoCorrectness.lean:591`.
 - The raw inconsistent-comparator `na = 0` hedge is observably exercised with
   a continuation that always fails, while the strict-order correctness proof
   excludes that outcome through the strict gallop bound
   (`CSLibExtTest/Algorithms/Sorting/CPythonListsort/Transcription/MergeLo.lean:135` and
-  `Correctness/MergeLoInvariant.lean:1919`).
+  `Correctness/MergeLoInvariant.lean:2094`).
 - The concrete fixture's declared temporary allocation satisfies
   `TempStorageInv`
   (`CSLibExtTest/Algorithms/Sorting/CPythonListsort/Correctness/MergeLoCorrectness.lean:56`).

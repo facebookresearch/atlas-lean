@@ -131,7 +131,7 @@ theorem mergeLoCorrectnessPost_of_exactRange
     exact hpure.1
   · rw [hkeys]
     exact hpure.2.1
-  · rw [hexact, mergeLoCombinedEntries_eq_append hsafety.geometry]
+  · rw [hexact, mergeLoCombinedEntries_eq_append_of_geometry hsafety.geometry]
     exact hpure.2.2
 
 /-- Exact-erasure bridge from the traced safety certificate to the raw result. -/
@@ -640,7 +640,7 @@ private theorem mergeLoGalloping_correct_step
     ⟨gallopA, hgallopA, hgallopAFuel, hpartitionA⟩
   let aCount := gallopA.index
   have haCountLt : aCount < adjusted.na :=
-    hadjusted.gallopRightIndex_lt hgeometry horder hsemantic (by omega)
+    hadjusted.gallopRightIndex_lt_of_sorted hgeometry horder hsemantic (by omega)
       firstB hfirstB activeA hactiveA aCount hpartitionA
   have haNotGreater : ¬ adjusted.na < aCount := by omega
   rcases mergeLoCopyABlock_total hgeometry hadjusted aCount haCountLt
