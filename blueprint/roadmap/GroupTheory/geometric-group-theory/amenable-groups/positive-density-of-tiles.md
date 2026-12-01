@@ -1,4 +1,4 @@
-# Positive density of interior tiles
+# Interior tiles have positive density along a right Følner sequence
 
 Let $G$ be a countable group with a [right Følner sequence](right-folner-sequences.md) $(F_n)$. Let $E\subseteq G$ be finite and nonempty and $T$ an [$E$-tiling](separated-covering-sets.md). Define
 
@@ -23,4 +23,4 @@ None beyond the displayed finite union estimate and the Følner condition.
 
 ## Sources
 
-- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), Lemma 5.15 and equation (5.17).
+- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), Lemma 5.15 and equation (5.16).

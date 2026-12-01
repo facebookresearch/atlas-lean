@@ -1,33 +1,33 @@
 # The amenable Garden-of-Eden theorem
 
-For a cellular automaton on a full shift over a countable amenable group, surjectivity is equivalent to pre-injectivity: no two configurations differing only at finitely many sites have the same image. The proof links a local information-loss witness to a strict loss of pattern entropy. It does not confuse pre-injectivity with injectivity, and it needs no quiescent state.
+For a cellular automaton on a full shift over a countable amenable group, surjectivity is equivalent to pre-injectivity: no two distinct configurations differing only at finitely many sites have the same image. The proof links a local information-loss witness to a strict loss of pattern entropy. It does not confuse pre-injectivity with injectivity, and it needs no quiescent state.
 
 Start with [group foundations](../group-foundations/README.md), then follow the definitions, counting lemmas and two entropy implications below. The alphabet is always finite and nonempty. Pattern entropy is defined only for nonempty sets, so no argument relies on a value for $\log 0$. All entropy comparisons use one fixed right Følner sequence.
 
 ## Følner sets and pattern counts
 
-- [Right Følner sequences](right-folner-sequences.md)
-- [The countable Følner criterion](countable-folner-criterion.md)
-- [Finite thickening is negligible](finite-thickening-is-negligible.md)
+- [Right Følner sequences](../../../../GroupTheory/geometric-group-theory/amenable-groups/right-folner-sequences.md)
+- [The countable Følner criterion](../../../../GroupTheory/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
+- [Finite thickening is negligible along a right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/finite-thickening-is-negligible.md)
 - [Pattern entropy along a Følner sequence](pattern-entropy.md)
 - [Entropy of the full shift](entropy-of-full-shift.md)
 - [Cellular automata do not increase pattern entropy](entropy-does-not-increase.md)
 
 ## Packing local losses
 
-- [$E$-tilings of groups](separated-covering-sets.md)
-- [Existence of $E$-tilings](existence-of-separated-coverings.md)
-- [Positive density of interior tiles](positive-density-of-tiles.md)
+- [$E$-tilings of groups](../../../../GroupTheory/geometric-group-theory/amenable-groups/separated-covering-sets.md)
+- [Existence of $E$-tilings](../../../../GroupTheory/geometric-group-theory/amenable-groups/existence-of-separated-coverings.md)
+- [Interior tiles have positive density along a right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/positive-density-of-tiles.md)
 - [A missing pattern on each tile forces an entropy gap](missing-pattern-entropy-gap.md)
 - [Proper nonempty subshifts have an entropy gap](proper-subshift-entropy-gap.md)
 
 ## Flagship theorem and consequences
 
-- [Pre-injective images have full entropy](pre-injective-images-full-entropy.md)
-- [Full-entropy images force pre-injectivity](full-entropy-images-pre-injective.md)
+- [Pre-injective cellular automata $A^G\to A^G$ have full-entropy images](pre-injective-images-full-entropy.md)
+- [Full-entropy images force pre-injectivity for cellular automata $A^G\to A^G$](full-entropy-images-pre-injective.md)
 - [Garden-of-Eden theorem for countable amenable groups](garden-of-eden-amenable-groups.md)
 - [Surjunctivity of countable amenable groups](surjunctivity-of-amenable-groups.md)
-- [A surjective cellular automaton cannot increase alphabet size](no-alphabet-increasing-factor.md)
+- [Surjective cellular automata over countable amenable groups cannot increase alphabet size](no-alphabet-increasing-factor.md)
 
 ## Related topics
 

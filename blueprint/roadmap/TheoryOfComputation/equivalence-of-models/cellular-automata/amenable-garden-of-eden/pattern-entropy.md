@@ -1,6 +1,6 @@
 # Pattern entropy along a Følner sequence
 
-Let $G$ be a countable group, $A$ a finite nonempty alphabet, $\mathcal F=(F_n)$ a [right Følner sequence](right-folner-sequences.md), and $\varnothing\ne X\subseteq A^G$. For finite $E\subseteq G$, write $X_E=\{x|_E:x\in X\}$. The **pattern entropy along $\mathcal F$** is
+Let $G$ be a countable group, $A$ a finite nonempty alphabet, $\mathcal F=(F_n)$ a [right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/right-folner-sequences.md), and $\varnothing\ne X\subseteq A^G$. For finite $E\subseteq G$, write $X_E=\{x|_E:x\in X\}$. The **pattern entropy along $\mathcal F$** is
 
 $$
 h_{\mathcal F}(X)=\limsup_{n\to\infty}\frac{\log |X_{F_n}|}{|F_n|},
@@ -13,8 +13,7 @@ The set $X$ need not be closed or shift-invariant. The fixed sequence $\mathcal 
 ## Depends on
 
 - [Configurations and translation shifts](../group-foundations/group-configurations.md)
-- [Finite patterns and cylinders](../group-foundations/finite-patterns-and-cylinders.md)
-- [Right Følner sequences](right-folner-sequences.md)
+- [Right Følner sequences](../../../../GroupTheory/geometric-group-theory/amenable-groups/right-folner-sequences.md)
 
 ## Proof depends on
 
@@ -22,4 +21,4 @@ None; this page defines the quantity and records the entropy upper bound.
 
 ## Sources
 
-- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.2, equation (5.12), the entropy bound immediately following it, and Remark 5.9.
+- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), §5.2, equation (5.12) and the entropy bound immediately following it.

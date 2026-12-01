@@ -20,5 +20,5 @@ An injective map is pre-injective. Apply the Garden-of-Eden theorem for countabl
 
 ## Sources
 
-- T. Ceccherini-Silberstein and M. Coornaert, *Linear cellular automata: Garden of Eden Theorem, L-surjunctivity and group rings*, [Algebra and Discrete Mathematics, no. 2 (2006), 22–35](https://nasplib.isofts.kiev.ua/server/api/core/bitstreams/d5c6ca51-12ac-4ca5-a89c-1c130a55836b/content), §2.1, pp. 28–29: the definition of surjunctivity and the statement that amenable groups are surjunctive, following Theorem 1.2 on p. 28.
+- T. Ceccherini-Silberstein and M. Coornaert, *Linear cellular automata: Garden of Eden Theorem, L-surjunctivity and group rings*, [Algebra and Discrete Mathematics, no. 2 (2006), 22–35](https://adm.luguniv.edu.ua/downloads/issues/2006/N2/adm-n2-3.pdf), §2.1, pp. 28–29: the definition of surjunctivity and the statement that amenable groups are surjunctive, following Theorem 1.2 on p. 28.
 - T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), Theorem 5.18 and the observation following Definition 3.14 that injectivity implies pre-injectivity.

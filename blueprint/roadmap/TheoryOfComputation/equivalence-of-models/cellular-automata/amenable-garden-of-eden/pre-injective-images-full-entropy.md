@@ -1,4 +1,4 @@
-# Pre-injective images have full entropy
+# Pre-injective cellular automata $A^G\to A^G$ have full-entropy images
 
 Let $G$ be a countable group with a right Følner sequence $\mathcal F=(F_n)$, let $A$ be a finite nonempty alphabet, and let $\tau:A^G\to A^G$ be a [pre-injective cellular automaton](../group-foundations/pre-injectivity.md). Then
 
@@ -26,7 +26,7 @@ Fix $a_0\in A$ and vary the input arbitrarily on $F_n$, fixing it equal to $a_0$
 
 ## Proof depends on
 
-- [Finite thickening is negligible](finite-thickening-is-negligible.md)
+- [Finite thickening is negligible along a right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/finite-thickening-is-negligible.md)
 
 ## Sources
 

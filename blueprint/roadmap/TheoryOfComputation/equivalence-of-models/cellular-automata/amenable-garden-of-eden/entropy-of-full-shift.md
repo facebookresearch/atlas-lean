@@ -1,6 +1,6 @@
 # Entropy of the full shift
 
-For a countable group $G$, a finite nonempty alphabet $A$, and a [right Følner sequence](right-folner-sequences.md) $\mathcal F=(F_n)$, the [pattern entropy](pattern-entropy.md) of the full shift is
+For a countable group $G$, a finite nonempty alphabet $A$, and a [right Følner sequence](../../../../GroupTheory/geometric-group-theory/amenable-groups/right-folner-sequences.md) $\mathcal F=(F_n)$, the [pattern entropy](pattern-entropy.md) of the full shift is
 
 $$
 h_{\mathcal F}(A^G)=\log|A|.

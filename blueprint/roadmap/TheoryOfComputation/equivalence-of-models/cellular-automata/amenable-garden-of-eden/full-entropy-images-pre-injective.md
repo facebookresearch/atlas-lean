@@ -1,4 +1,4 @@
-# Full-entropy images force pre-injectivity
+# Full-entropy images force pre-injectivity for cellular automata $A^G\to A^G$
 
 Let $G$ be a countable group with a right Følner sequence $\mathcal F=(F_n)$, let $A$ be a finite nonempty alphabet, and let $\tau:A^G\to A^G$ be a cellular automaton. If
 
@@ -35,7 +35,7 @@ a contradiction. The existence of distinct patterns ensures $|A|\ge2$.
 ## Proof depends on
 
 - [Pre-injectivity is the absence of distinct mutually erasable patterns](../group-foundations/pre-injectivity-and-patterns.md)
-- [Existence of $E$-tilings](existence-of-separated-coverings.md)
+- [Existence of $E$-tilings](../../../../GroupTheory/geometric-group-theory/amenable-groups/existence-of-separated-coverings.md)
 - [A missing pattern on each tile forces an entropy gap](missing-pattern-entropy-gap.md)
 - [Cellular automata do not increase pattern entropy](entropy-does-not-increase.md)
 

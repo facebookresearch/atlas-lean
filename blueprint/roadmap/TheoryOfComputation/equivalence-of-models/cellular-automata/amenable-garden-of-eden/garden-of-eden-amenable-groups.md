@@ -23,13 +23,14 @@ This extends the Moore–Myhill theorem over $\mathbb Z^d$ stated as Theorem 4.1
 
 ## Proof depends on
 
-- [The countable Følner criterion](countable-folner-criterion.md)
+- [The countable Følner criterion](../../../../GroupTheory/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
 - [The image of a cellular automaton is a subshift](../group-foundations/image-is-a-subshift.md)
 - [Entropy of the full shift](entropy-of-full-shift.md)
 - [Proper nonempty subshifts have an entropy gap](proper-subshift-entropy-gap.md)
-- [Pre-injective images have full entropy](pre-injective-images-full-entropy.md)
-- [Full-entropy images force pre-injectivity](full-entropy-images-pre-injective.md)
+- [Pre-injective cellular automata $A^G\to A^G$ have full-entropy images](pre-injective-images-full-entropy.md)
+- [Full-entropy images force pre-injectivity for cellular automata $A^G\to A^G$](full-entropy-images-pre-injective.md)
 
 ## Sources
 
-- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), Theorem 5.18 and its proof, with Definition 3.14 and Example 3.15 distinguishing pre-injectivity from injectivity, and Theorem 4.1 for $\mathbb Z^d$. The survey attributes the amenable-group extension to T. Ceccherini-Silberstein, A. Machì and F. Scarabotti, *Amenable groups and cellular automata*, Annales de l'Institut Fourier 49(2) (1999), 673–685.
+- T. Ceccherini-Silberstein and M. Coornaert, *The Garden of Eden theorem: old and new*, [arXiv:1707.08898v2](https://arxiv.org/abs/1707.08898v2), Theorem 5.18 and its proof, with Definition 3.14 and Example 3.15 distinguishing pre-injectivity from injectivity, and Theorem 4.1 for $\mathbb Z^d$.
+- For the earlier finitely generated case, see T. Ceccherini-Silberstein, A. Machì and F. Scarabotti, *Amenable groups and cellular automata*, [Annales de l'Institut Fourier 49(2) (1999), 673–685](https://aif.centre-mersenne.org/item/10.5802/aif.1686.pdf), Theorem 3, pp. 679–681.

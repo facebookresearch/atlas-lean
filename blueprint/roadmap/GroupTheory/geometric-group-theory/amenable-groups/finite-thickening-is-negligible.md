@@ -1,4 +1,4 @@
-# Finite thickening is negligible
+# Finite thickening is negligible along a right Følner sequence
 
 Let $(F_n)$ be a [right Følner sequence](right-folner-sequences.md) in a countable group $G$, and let $S\subseteq G$ be finite. Then
 
