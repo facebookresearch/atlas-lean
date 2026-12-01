@@ -40,6 +40,12 @@ noncomputable def odds (t : ℝ) : ℝ :=
 
 end
 
+end WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
+
+namespace Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
+
+open WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted (odds)
+
 /-- **No association, no change** (Greenland, Robins and Pearl 1999, p. 39). Let `q ∈ [0, 1]` be
 `P(Z = 1)`, let every stratum risk `r x z` lie in `(0, 1)`, and let
 `m x = q r(x, 1) + (1 - q) r(x, 0)` be the marginal risk. If `Z` is not associated with the
@@ -62,15 +68,21 @@ public theorem marginalOddsRatio_eq_of_no_assoc (q : ℝ) (hq0 : 0 ≤ q) (hq1 :
   rw [hmix true, hmix false, hψ false]
   exact mul_div_cancel_right₀ ψ hden.ne'
 
-end WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
-
-namespace Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
-
-open WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted (odds)
-
 /-- **Characterization of odds by cross-multiplication.** For `t ≠ 1`, the odds of `t` equal `o`
 exactly when `t = o * (1 - t)`. -/
 theorem odds_eq_iff {t o : ℝ} (ht : t ≠ 1) : odds t = o ↔ t = o * (1 - t) :=
   div_eq_iff (sub_ne_zero.mpr ht.symm)
 
 end Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
+
+/-! ## Deprecated names
+
+`marginalOddsRatio_eq_of_no_assoc` moved to this module's namespace,
+`Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility`. -/
+
+namespace WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
+
+@[deprecated (since := "2026-12-01")] alias marginalOddsRatio_eq_of_no_assoc :=
+  Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility.marginalOddsRatio_eq_of_no_assoc
+
+end WantedExt.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted
