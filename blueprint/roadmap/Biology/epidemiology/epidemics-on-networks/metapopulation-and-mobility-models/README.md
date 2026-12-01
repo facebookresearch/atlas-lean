@@ -7,3 +7,4 @@ Epidemics carried by movement between places: metapopulation models with travel 
 - [Commuting-phase-structured epidemic models](commuting-phase-structured-epidemic-models/README.md)
 - [Multi-patch SIS models with infection during travel](multi-patch-sis-with-infection-during-travel/README.md)
 - [Metastable coarse-graining of agent-based epidemics](metastable-coarse-graining-of-agent-based-epidemics/README.md)
+- [Spatial spread and epidemic data](spatial-spread-and-epidemic-data/README.md)

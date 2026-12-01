@@ -21,7 +21,7 @@ In particular $P(X^N_{\mathrm{acr}}(t)\in A)\to P(J\in A)$ uniformly on $[\delta
 
 ## Depends on
 
-- [Poisson averaging limit for low-copy species in multiscale reaction networks](poisson-averaging-limit-for-low-copy-species-in-multiscale-reaction-networks.md)
+- [Poisson averaging limit for low-copy species in multiscale reaction networks](short-time-reduction-of-multiscale-stochastic-reaction-networks/poisson-averaging-limit-for-low-copy-species-in-multiscale-reaction-networks.md)
 
 ## Proof sketch
 

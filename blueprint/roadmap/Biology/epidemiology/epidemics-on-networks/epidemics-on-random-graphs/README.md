@@ -9,3 +9,4 @@ SIR and SIS epidemics on random graph models: configuration-model and random int
 - [Degree heterogeneity and disease-induced herd immunity in mean-field network SIR models](degree-heterogeneity-and-disease-induced-herd-immunity.md)
 - [Multilayer bond percolation with quarantine](multilayer-bond-percolation-with-quarantine/README.md)
 - [SIR epidemics on household-structured networks](sir-epidemics-on-household-structured-networks/README.md)
+- [Stochastic and network epidemics](stochastic-and-network-epidemics/README.md)

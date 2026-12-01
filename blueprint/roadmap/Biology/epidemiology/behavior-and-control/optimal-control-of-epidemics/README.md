@@ -7,3 +7,4 @@ Optimal control of epidemic models: the timing, strength and duration of lockdow
 - [Optimal vaccine allocation in multigroup SIR models](optimal-vaccine-allocation-in-multigroup-sir-models/README.md)
 - [Ordering of elimination across coupled areas](ordering-of-elimination-across-coupled-areas/README.md)
 - [Vaccine allocation under a stockpile constraint](vaccine-allocation-under-a-stockpile-constraint/README.md)
+- [Vaccination and epidemic control](vaccination-and-epidemic-control/README.md)
