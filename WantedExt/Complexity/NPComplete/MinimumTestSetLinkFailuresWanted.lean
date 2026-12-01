@@ -22,6 +22,7 @@ D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algori
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Prod
@@ -64,11 +65,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- The test `p = (u, v)` fails when the link `(a, b)` fails: `u` reaches `a` and `b` reaches
@@ -98,12 +97,17 @@ noncomputable def minimumTestSetLinkFailuresDec :
       MinimumTestSetLinkFailuresFeasible i)
   | none => false
 
-/-- **MINIMUM TEST SET FOR LOCATING SINGLE LINK FAILURES is NP-complete.** Source: Ibaraki,
-Kameda and Toida (1981); Johnson (1985). -/
-public theorem_wanted minimumTestSetLinkFailures_npComplete :
-    minimumTestSetLinkFailuresDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L minimumTestSetLinkFailuresDec
+/-- **MINIMUM TEST SET FOR LOCATING SINGLE LINK FAILURES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted minimumTestSetLinkFailures_mem_NP :
+    minimumTestSetLinkFailuresDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM TEST SET FOR LOCATING SINGLE LINK FAILURES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ibaraki, Kameda and Toida (1981); Johnson (1985). -/
+public theorem_wanted satDec_polyManyOneRed_minimumTestSetLinkFailures :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumTestSetLinkFailuresDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumTestSetLinkFailures
