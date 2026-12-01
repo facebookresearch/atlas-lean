@@ -27,17 +27,19 @@ import Mathlib.MeasureTheory.Integral.Prod
 The *Cauchy–Green transform* of `g : ℂ → ℂ` is the convolution of `g` with the locally integrable
 kernel `z ↦ (π z)⁻¹` (`Complex.cauchyGreenTransform`):
 `T g (z) = π⁻¹ ∫ g(w) / (z - w) dw` (`Complex.cauchyGreenTransform_apply'`). Write
-`barDeriv f = ∂f/∂z̄ = ½ (∂f/∂x + i ∂f/∂y)` for the Wirtinger derivative (ATLAS's
-`MathlibExt.Analysis.Complex.HartogsWanted.barDeriv`). We prove:
+`barDeriv f = ∂f/∂z̄` for the Wirtinger derivative (ATLAS's
+`MathlibExt.Analysis.Complex.HartogsWanted.barDeriv`), which is `½ (∂f/∂x + i ∂f/∂y)` where `f` is
+real differentiable; the definition uses Mathlib's `fderiv`, which is `0` elsewhere. We prove:
 
 * the *Cauchy–Pompeiu formula* for `C¹` compactly supported `g`:
   `g = T (∂g/∂z̄)` (`Complex.cauchyGreenTransform_barDeriv`), equivalently
   `∫ (∂h/∂z̄)(z) / z dz = -π h 0` (`Complex.integral_inv_mul_barDeriv`);
-* if `g` is `Cⁿ` with compact support, then `T g` is `Cⁿ`
-  (`Complex.contDiff_cauchyGreenTransform`), its real derivative is the transform of that of `g`
-  (`Complex.fderiv_cauchyGreenTransform_apply`), and for `n ≥ 1` it solves the `∂̄`-equation:
-  `∂(T g)/∂z̄ = g` (`Complex.barDeriv_cauchyGreenTransform`);
-* `T g` is complex differentiable at every zero of `g`, hence holomorphic off the support of `g`
+* if `g` is `Cⁿ` with compact support, for any `n` including `0`, then `T g` is `Cⁿ`
+  (`Complex.contDiff_cauchyGreenTransform`);
+* if `g` is real `C¹` with compact support, then the real derivative of `T g` is the transform of
+  that of `g` (`Complex.fderiv_cauchyGreenTransform_apply`), `T g` solves the `∂̄`-equation
+  `∂(T g)/∂z̄ = g` (`Complex.barDeriv_cauchyGreenTransform`), and `T g` is complex differentiable
+  at every zero of `g`, hence holomorphic off the support of `g`
   (`Complex.differentiableAt_cauchyGreenTransform`,
   `Complex.differentiableOn_cauchyGreenTransform_compl_tsupport`);
 * the `∂̄`-equation on a disc without support condition: if `a` is `Cⁿ` (`n ≥ 1`) on the disc
