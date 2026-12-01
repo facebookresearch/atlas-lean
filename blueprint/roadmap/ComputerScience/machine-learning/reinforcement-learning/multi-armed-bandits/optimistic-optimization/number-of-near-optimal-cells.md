@@ -51,3 +51,5 @@ Here $|I_h|$ is a natural number, compared as a real number with $C \delta(h)^{-
 ## Proof depends on
 
 - [Counting through a map that is injective on a finite set](../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-le-card-of-inj-on.md)
+- [Each point lies in exactly one cell of each depth](each-point-lies-in-one-cell-of-each-depth.md)
+- [Open ball of a semi-metric](open-ball-of-a-semi-metric.md)
