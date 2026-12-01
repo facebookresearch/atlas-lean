@@ -138,7 +138,8 @@ example : fragmentLaw (emission false) diag = fragmentLaw (emission false) offDi
 example (w : Fin 4 → ℝ) : (incidence panel *ᵥ w) 5 = 0 := by
   norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_four, incidence_entry, leftArc, rightArc]
 
--- Whole-path phasing distinguishes transcripts that share single-junction totals.
+-- Whole-path phasing distinguishes the two abundance mixtures that have the same
+-- single-junction totals.
 private def phased : Panel (Fin 4) (Fin 6) (Fin 4) (Fin 4) :=
   { panel with pattern := route, phasing := fun i ↦ ⟨by simp [route], 0, 3, panel.valid i⟩ }
 
