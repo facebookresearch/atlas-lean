@@ -108,18 +108,6 @@ public theorem_wanted card_extremely_lucky_stirling (n : ℕ) (hn : 1 ≤ n) :
     Nat.card {w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} =
       catalan n
 
-/-- **Extending admissible lucky sets.** Let $n \ge 1$. If $S$ is an $n$-admissible lucky set,
-then both $S$ and $S \cup \{2n + 1\}$ are $(n + 1)$-admissible lucky sets.
-
-The hypothesis $n \ge 1$ is added: the empty set is $0$-admissible but not $1$-admissible.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Theorem 3.3 (`jis-2024-24.6.7-thm-23`). -/
-public theorem_wanted IsAdmissibleLuckySet.succ (n : ℕ) (hn : 1 ≤ n) (S : Finset ℕ)
-    (hS : IsAdmissibleLuckySet n S) :
-    IsAdmissibleLuckySet (n + 1) S ∧ IsAdmissibleLuckySet (n + 1) (insert (2 * n + 1) S)
-
 /-- **A second lucky car beyond $n$ is odd.** Let $w = w_1 \cdots w_{2n}$ be a Stirling
 permutation of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car
 of $w$ such that exactly one lucky car of $w$ is smaller than $x$, so that $x$ is the
