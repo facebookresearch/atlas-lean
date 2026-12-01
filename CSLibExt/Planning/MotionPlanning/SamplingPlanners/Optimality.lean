@@ -14,7 +14,7 @@ public import Mathlib.Topology.Homotopy.Path
 public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
 public import Mathlib.Data.Set.Finite.List
-public import Mathlib.Data.List.GetD
+import Mathlib.Data.List.GetD
 
 /-!
 # Robust optimality and graph costs for sampling-based planners
