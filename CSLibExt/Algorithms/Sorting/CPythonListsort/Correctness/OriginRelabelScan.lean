@@ -258,8 +258,9 @@ theorem mirrorForceCollapseIndex (size : Nat)
 
 /-! ## `merge_at` -/
 
-/-- The stack splice and both trimming searches commute with mirrored-origin
-relabeling.  In particular, the retained endpoint entries in a selected call
+/-- When the state's comparator is `occurrenceComparator lt`, the stack splice and both
+trimming searches of `prepareMergeAt?` commute with mirroring occurrence origins at `size`
+(`mirrorMergeState size`).  In particular, the retained endpoint entries in a selected call
 are relabeled along with the state; all numeric geometry and gallop results
 are identical. -/
 theorem mirrorPrepareMergeAt (lt : BoolComparator alpha) (size : Nat)
@@ -520,9 +521,10 @@ theorem prepareMergeAt?_key_compare_of_eq_some
               simp at hresult
   · simp [hposition] at hresult
 
-/-- Executing an already selected merge continuation commutes with origin
-relabeling.  The comparator equation remains explicit because both merge
-implementations make executable comparison observations. -/
+/-- When the preparation state's comparator is `occurrenceComparator lt`, executing an already
+selected merge continuation commutes with mirroring occurrence origins at `size`.  The
+comparator hypothesis is needed because both merge implementations make executable comparison
+observations. -/
 theorem mirrorFinishMergeAtPreparation (lt : BoolComparator alpha)
     (size : Nat) (preparation : MergeAtPreparation (Occurrence alpha) nu)
     (hcompare : preparation.state.key_compare = occurrenceComparator lt) :
@@ -582,8 +584,8 @@ theorem finishMergeAtPreparation?_key_compare_of_eq_some
           simpa only [MergeAtPreparation.state] using
             (mergeHi?_key_compare_of_eq_some hmerge)
 
-/-- The complete raw `merge_at` evaluator commutes with mirrored-origin
-relabeling. -/
+/-- When the state's comparator is `occurrenceComparator lt`, the complete raw `merge_at`
+evaluator commutes with mirroring occurrence origins at `size`. -/
 @[simp]
 theorem mirrorMergeAt (lt : BoolComparator alpha) (size : Nat)
     (state : MergeState (Occurrence alpha) nu) (i : Nat)
@@ -688,7 +690,8 @@ theorem foundNewRunLoop?_key_compare_of_eq_some
             subst result
             exact setTopPower?_key_compare_of_eq_some state updated power hset
 
-/-- The raw policy loop commutes with origin relabeling. -/
+/-- When the state's comparator is `occurrenceComparator lt`, the raw `found_new_run` policy
+loop commutes, for every fuel, with mirroring occurrence origins at `size`. -/
 theorem mirrorFoundNewRunLoop (lt : BoolComparator alpha) (size fuel : Nat)
     (state : MergeState (Occurrence alpha) nu) (power : Nat)
     (hcompare : state.key_compare = occurrenceComparator lt) :
@@ -780,8 +783,8 @@ theorem foundNewRun?_key_compare_of_eq_some
           · exact foundNewRunLoop?_key_compare_of_eq_some _ _ _ _ hresult
         · simp_all
 
-/-- The complete raw `found_new_run` evaluator commutes with mirrored-origin
-relabeling. -/
+/-- When the state's comparator is `occurrenceComparator lt`, the complete raw `found_new_run`
+evaluator commutes with mirroring occurrence origins at `size`. -/
 @[simp]
 theorem mirrorFoundNewRun (lt : BoolComparator alpha) (size : Nat)
     (state : MergeState (Occurrence alpha) nu) (n2 : Nat)
@@ -853,7 +856,8 @@ theorem mergeForceCollapseLoop?_key_compare_of_eq_some
         subst result
         rfl
 
-/-- The fuel-bounded final-collapse loop commutes with origin relabeling. -/
+/-- When the state's comparator is `occurrenceComparator lt`, the fuel-bounded final-collapse
+loop commutes, for every fuel, with mirroring occurrence origins at `size`. -/
 theorem mirrorMergeForceCollapseLoop (lt : BoolComparator alpha)
     (size fuel : Nat) (state : MergeState (Occurrence alpha) nu)
     (hcompare : state.key_compare = occurrenceComparator lt) :
@@ -900,8 +904,8 @@ theorem mirrorMergeForceCollapseLoop (lt : BoolComparator alpha)
       · rw [ite_eq_right hdepth, ite_eq_right hdepth]
         rfl
 
-/-- The complete raw final-collapse evaluator commutes with origin
-relabeling. -/
+/-- When the state's comparator is `occurrenceComparator lt`, the complete raw final-collapse
+evaluator commutes with mirroring occurrence origins at `size`. -/
 @[simp]
 theorem mirrorMergeForceCollapse (lt : BoolComparator alpha) (size : Nat)
     (state : MergeState (Occurrence alpha) nu)
@@ -915,8 +919,9 @@ theorem mirrorMergeForceCollapse (lt : BoolComparator alpha) (size : Nat)
 
 /-! ## Cleanup -/
 
-/-- Final reverse and temporary-storage cleanup commute with occurrence-origin
-relabeling. -/
+/-- Final reverse and temporary-storage cleanup (`finishListSort?`) commute with mirroring
+occurrence origins at the given `size`, for every state and argument; no comparator hypothesis
+is needed. -/
 @[simp]
 theorem mirrorFinishListSort (size : Nat)
     (state : MergeState (Occurrence alpha) nu) (reverse : Bool)
@@ -1254,9 +1259,9 @@ private theorem listSortScan_succ_of_remaining_ne_zero
         simp [hextendBase, hcountBad]
         split <;> simp_all
 
-/-- The raw scan/final-collapse evaluator commutes with mirrored-origin
-relabeling.  The comparator binding is the only semantic premise; no ordering
-law is needed for this evaluator equation. -/
+/-- When the state's comparator is `occurrenceComparator lt`, the raw scan/final-collapse
+evaluator commutes, for every fuel, with mirroring occurrence origins at `size`.  That comparator
+equation is the only hypothesis; no ordering law is needed for this evaluator equation. -/
 @[simp]
 theorem mirrorListSortScan (lt : BoolComparator alpha) (size fuel : Nat)
     (state : MergeState (Occurrence alpha) nu) (lo remaining : Nat)

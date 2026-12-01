@@ -86,9 +86,17 @@ theorem pushPendingRun_restores_poweredPrefix
   · simp [pushPendingRun]
   · simpa [pushPendingRun] using hready.virtual_boundary_powers
 
-/-- Full policy postcondition of the actual `list_sort_impl` push.  The
-operation mutates unconditionally; the premise proves properties of that
-result, including the concrete release-build capacity bound. -/
+/-- Policy postcondition of the actual `list_sort_impl` push.  Assume
+`ReadyToPush state scanned newRun`: the pending stack satisfies `PendingLayout state scanned`
+(it covers exactly the `scanned` entries from `basekeys`), its runs satisfy
+`IncreasingPendingPowers`, the boundary powers are exact (`ExactBoundaryPowers`) on the virtual
+list `pending ++ [newRun]`, and `newRun` is
+not already on the stack, starts at `basekeys + scanned`, has positive nonnegative length, and
+ends within the input.
+Then the pushed stack is `pending ++ [newRun]`, satisfies `PendingLayout` for
+`scanned + newRun.len.toNat` and `PoweredPrefix`, and has size `pending.size + 1`, at most `61`
+and below `MAX_MERGE_PENDING`.  The push itself mutates unconditionally; the hypothesis is what
+proves these facts, including the release-build capacity bound. -/
 theorem pushPendingRun_preserves_policy
     (state : MergeState κ ν) (scanned : Nat) (newRun : PendingRun)
     (hready : ReadyToPush state scanned newRun) :
@@ -121,9 +129,17 @@ theorem pushPendingRunTraced_is_total
   simp [pushPendingRunTraced, pushPendingRun, AccessTrace.singletonPushDepth,
     AccessTrace.stackDepthMax]
 
-/-- Traced form of the complete push postcondition.  In particular, the trace
-records the same concrete depth that the preservation theorem proves to be at
-most 61 and strictly below 64. -/
+/-- Traced form of the push postcondition.  Assume
+`ReadyToPush state scanned newRun`: the pending stack satisfies `PendingLayout state scanned`
+(it covers exactly the `scanned` entries from `basekeys`), its runs satisfy
+`IncreasingPendingPowers`, the boundary powers are exact (`ExactBoundaryPowers`) on the virtual
+list `pending ++ [newRun]`, and `newRun` is
+not already on the stack, starts at `basekeys + scanned`, has positive nonnegative length, and
+ends within the input.
+Then the traced push returns `pushPendingRun state newRun`, records the single push depth
+`pending.size + 1` as its maximum stack depth, that depth is at most `61` and below
+`MAX_MERGE_PENDING`, and the pushed state satisfies `PendingLayout` for
+`scanned + newRun.len.toNat` and `PoweredPrefix`. -/
 theorem pushPendingRunTraced_preserves_policy
     (state : MergeState κ ν) (scanned : Nat) (newRun : PendingRun)
     (hready : ReadyToPush state scanned newRun) :

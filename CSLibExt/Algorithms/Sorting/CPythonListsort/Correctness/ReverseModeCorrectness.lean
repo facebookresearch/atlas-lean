@@ -47,8 +47,12 @@ structure ReverseModeCorrectnessPost
     result.occurrences.toList
   entrySnapshot : EntrySnapshotPermutation input.slice result.state.data
 
-/-- The actual final reversal in `finishListSort?` realizes the mathematical
-reverse-mode contract for every validated nontrivial input. -/
+/-- Reverse-mode correctness: for a comparator `lt` that is a strict weak order
+(`BoolStrictWeakOrder`) and an input (whose entries agree with its key-function mode, as
+`ListSortInput` requires) with `2 ≤ size ≤ PY_LIST_MAX`, the `reverse = true` scan, including the
+final reversal in `finishListSort?`, satisfies `ReverseModeCorrectnessPost`: it returns a result
+with code `0` and no fuel exhaustion, sorted and stable under the swapped comparator, whose
+entries are a permutation of the input snapshot. -/
 theorem reverseMode_correct
     (lt : BoolComparator alpha) (horder : BoolStrictWeakOrder lt)
     (input : ListSortInput alpha nu)

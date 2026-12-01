@@ -246,9 +246,11 @@ theorem minrun_eq (h : MergeGetmemStoragePost before need result) :
 
 end MergeGetmemStoragePost
 
-/-- The reuse branch leaves the entire state unchanged while preserving live,
-invariant-valid storage with enough logical capacity for the request.  The
-`Live` premise deliberately rules out stale-capacity reuse after release. -/
+/-- The reuse branch: if the temporary storage satisfies `TempStorageInv` and is live, `need`
+is nonnegative, and the signed comparison `need ≤ alloced` holds, then `merge_getmem` returns
+the state unchanged with outcome `reused`, and `MergeGetmemStoragePost` holds (live,
+invariant-satisfying storage with enough logical capacity for the request).  The `Live` premise
+deliberately rules out stale-capacity reuse after release. -/
 theorem mergeGetmem_reused_storage_valid
     (state : MergeState κ ν) (need : PySSize)
     (hInv : TempStorageInv state.a state.alloced)

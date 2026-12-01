@@ -87,8 +87,9 @@ def copyValuesFromTraced? (destination source : SortSlice κ ν)
   (TraceResult.sortSliceValuesRead? source src).bind fun entry =>
     TraceResult.sortSliceValuesWrite? destination dst entry
 
-/-- Traced `sortslice_copy`: key read/write first, followed by values
-read/write exactly when `valuesPresent` is true. -/
+/-- Traced `sortslice_copy`: the key read and write come first.  The values read and write run
+only when the key copy succeeds and `valuesPresent` is true; that values copy starts again from
+the original `destination` store, modelling C's separate values array. -/
 def copyFromTraced? (valuesPresent : Bool)
     (destination source : SortSlice κ ν) (dst src : Int) :
     TraceResult (SortSlice κ ν) :=
@@ -179,8 +180,9 @@ def memmoveForwardValuesTraced? :
       (copyValuesFromTraced? slice slice dst src).bind fun updated =>
         memmoveForwardValuesTraced? count updated (dst + 1) (src + 1)
 
-/-- Backward key phase.  The first event is at offset `count`, matching the
-source-safe right-to-left traversal in the transcription. -/
+/-- Backward key phase.  For a call with count `n + 1` the first copy is at offset `n`
+(`dst + n` from `src + n`, the last cell of each range); recursion then proceeds toward offset
+`0`, matching the right-to-left traversal in the transcription. -/
 def memmoveBackwardKeysTraced? :
     Nat → SortSlice κ ν → Int → Int → TraceResult (SortSlice κ ν)
   | 0, slice, _, _ => TraceResult.pure slice
@@ -832,8 +834,9 @@ theorem copyValuesFromTraced_accesses
     hread, TraceResult.captureAccess, AccessTrace.singletonAccess,
     AccessTrace.compose, valuesCopyAccesses]
 
-/-- Exact C order for `sortslice_copy`: the optional values pair occurs after
-the key pair iff the explicit pointer mode is true. -/
+/-- Exact C order for `sortslice_copy`: when `dst` indexes an existing cell of `destination`
+and `src` an existing cell of `source`, the trace is the key read/write pair, followed by the
+values read/write pair iff `valuesPresent` is true. -/
 theorem copyFromTraced_accesses
     (valuesPresent : Bool) (destination source : SortSlice κ ν)
     (dst src : Int) (hdst : IndexInBounds destination dst)
@@ -860,8 +863,9 @@ theorem copyFromTraced_accesses
       copyValuesFromTraced_accesses destination source dst src hdst hsrc,
       TraceResult.pure, AccessTrace.compose, AccessTrace.empty]
 
-/-- Advancing the two cursors adds no event: the general incrementing copy has
-exactly the key-before-values event order of its underlying two-slice copy. -/
+/-- Advancing the two cursors adds no event: when `dst` indexes an existing cell of
+`destination` and `src` an existing cell of `source`, the incrementing copy has exactly the
+key-before-values event order of its underlying two-slice copy. -/
 theorem copyFromIncrTraced_accesses
     (valuesPresent : Bool) (destination source : SortSlice κ ν)
     (dst src : Int) (hdst : IndexInBounds destination dst)
@@ -874,8 +878,9 @@ theorem copyFromIncrTraced_accesses
   simpa [copyFromIncrTraced?, TraceResult.map] using
     copyFromTraced_accesses valuesPresent destination source dst src hdst hsrc
 
-/-- Retreating the two cursors adds no event: the general decrementing copy
-has exactly the key-before-values event order of its underlying two-slice copy. -/
+/-- Retreating the two cursors adds no event: when `dst` indexes an existing cell of
+`destination` and `src` an existing cell of `source`, the decrementing copy has exactly the
+key-before-values event order of its underlying two-slice copy. -/
 theorem copyFromDecrTraced_accesses
     (valuesPresent : Bool) (destination source : SortSlice κ ν)
     (dst src : Int) (hdst : IndexInBounds destination dst)
@@ -1130,8 +1135,10 @@ theorem memcpyKeysTraced_safe (count : Nat)
         exact ⟨copyKeysFromTraced_allAccessesInBounds destination source dst src
           hdstHead hsrcHead, hrestBounds⟩
 
-/-- The optional-values phase of `memcpy` has the same success, bounds, and
-extent facts as the key phase. -/
+/-- The values phase of `memcpy` has the same success, bounds and extent facts as the key
+phase: if `[dst, dst + count)` lies in `destination` and `[src, src + count)` lies in `source`
+(each range in its own store), it succeeds with only in-bounds accesses and the result keeps
+`destination`'s size. -/
 theorem memcpyValuesTraced_safe (count : Nat)
     (destination source : SortSlice κ ν) (dst src : Int)
     (hdst : RangeInBounds destination dst count)
@@ -1207,9 +1214,10 @@ theorem memcpyTraced_safe
         rw [htrace, AccessTrace.allAccessesInBounds_compose]
         exact ⟨hkeysBounds, hvaluesBounds⟩
 
-/-- Source-level bulk ordering: all key-array events precede the optional
-values-array phase, and that second phase is selected solely by the explicit
-mode bit. -/
+/-- Bulk ordering for `memcpy`: if the source provenance is admissible for the call (disjoint
+ranges for a shared backing) and `[dst, dst + count)` and `[src, src + count)` lie in the
+destination and source stores, all key-array events precede the values-array phase, and that
+second phase occurs iff `valuesPresent` is true. -/
 theorem memcpyTraced_phase_order
     (valuesPresent : Bool) (count : Nat)
     (destination : SortSlice κ ν) (source : MemcpySource destination)
@@ -1228,9 +1236,9 @@ theorem memcpyTraced_phase_order
     simp [memcpyTraced?, hadmissible, TraceResult.trace_bind, hkeys,
       TraceResult.pure, AccessTrace.compose, AccessTrace.empty]
 
-/-- Regression: distinct provenance remains admissible independently of
-contents, and values mode retains the complete key phase before the values
-phase. -/
+/-- Regression: for a distinct-backing source (admissible independently of contents) with
+`[dst, dst + count)` in `destination` and `[src, src + count)` in `source`, the values-mode
+trace is exactly the key phase followed by the values phase. -/
 theorem memcpyTraced_distinctBacking_values_phase_order
     (count : Nat) (destination source : SortSlice κ ν) (dst src : Int)
     (hdst : RangeInBounds destination dst count)
@@ -1283,7 +1291,9 @@ theorem memmoveForwardKeysTraced_safe (count : Nat)
         exact ⟨copyKeysFromTraced_allAccessesInBounds slice slice dst src
           hdstHead hsrcHead, hrestBounds⟩
 
-/-- Forward synchronized-values traversal is safe on the same ranges. -/
+/-- Forward synchronized-values traversal is safe: if `[dst, dst + count)` and
+`[src, src + count)` both lie in `slice`, it succeeds with only in-bounds accesses and the result
+keeps `slice`'s size. -/
 theorem memmoveForwardValuesTraced_safe (count : Nat)
     (slice : SortSlice κ ν) (dst src : Int)
     (hdst : RangeInBounds slice dst count)
@@ -1324,8 +1334,9 @@ theorem memmoveForwardValuesTraced_safe (count : Nat)
         exact ⟨copyValuesFromTraced_allAccessesInBounds slice slice dst src
           hdstHead hsrcHead, hrestBounds⟩
 
-/-- Backward key traversal starts at the last cell of each range and remains
-safe while recursing toward the first. -/
+/-- Backward key traversal is safe: if `[dst, dst + count)` and `[src, src + count)` both lie
+in `slice`, it succeeds with only in-bounds accesses (starting at the last cell of each range)
+and the result keeps `slice`'s size. -/
 theorem memmoveBackwardKeysTraced_safe (count : Nat)
     (slice : SortSlice κ ν) (dst src : Int)
     (hdst : RangeInBounds slice dst count)
@@ -1483,8 +1494,9 @@ theorem memmoveTraced_safe
             rw [htrace, AccessTrace.allAccessesInBounds_compose]
             exact ⟨hkeysBounds, hvaluesBounds⟩
 
-/-- Exact key-before-values phase order for `memmove`, with both phases using
-the source-selected traversal direction. -/
+/-- Exact key-before-values phase order for `memmove`: for `[dst, dst + count)` and
+`[src, src + count)` in `slice`, the trace is the key phase followed, iff `valuesPresent`, by
+the values phase, both in the direction chosen by `memmoveDirection dst src`. -/
 theorem memmoveTraced_phase_order
     (valuesPresent : Bool) (slice : SortSlice κ ν)
     (dst src : Int) (count : Nat)
@@ -1620,8 +1632,9 @@ theorem memmoveFromTraced_distinctBacking_phase_order
     memmoveFromTraced_phase_order valuesPresent destination
       (.distinctBacking source) dst src count hdst hsrc
 
-/-- Full one-cell copy safety, including success and common-extent
-preservation. -/
+/-- One-cell copy safety: if `dst` indexes an existing cell of `destination` and `src` an
+existing cell of `source`, the copy succeeds with only in-bounds accesses and the result keeps
+`destination`'s size. -/
 theorem copyFromTraced_safe
     (valuesPresent : Bool) (destination source : SortSlice κ ν)
     (dst src : Int) (hdst : IndexInBounds destination dst)
@@ -1780,8 +1793,10 @@ theorem advanceTraced_safe (valuesPresent : Bool) (slice : SortSlice κ ν)
   exact ⟨rfl, rfl, AccessTrace.allAccessesInBounds_empty,
     hmovement.result, hinvariant⟩
 
-/-- One-cell copy safety with the matching source/destination values mode
-made explicit and preserved in the result. -/
+/-- One-cell copy safety with values-mode preservation: if both stores satisfy
+`ValuesModeInvariant valuesPresent`, `dst` indexes an existing cell of `destination` and `src`
+an existing cell of `source`, the copy succeeds with only in-bounds accesses, and the result
+keeps `destination`'s size and satisfies the same invariant. -/
 theorem copyFromTraced_mode_safe
     (valuesPresent : Bool) (destination source : SortSlice κ ν)
     (dst src : Int)
@@ -1800,7 +1815,9 @@ theorem copyFromTraced_mode_safe
     copyFromTraced_valuesModeInvariant valuesPresent destination source updated
       dst src hdestination hsource hresult⟩
 
-/-- Shared-store copy safety with values-mode preservation. -/
+/-- Shared-store copy safety with values-mode preservation: if `slice` satisfies
+`ValuesModeInvariant valuesPresent` and `dst` and `src` index existing cells of `slice`, the copy
+succeeds with only in-bounds accesses, and the result keeps the size and the invariant. -/
 theorem copyTraced_mode_safe
     (valuesPresent : Bool) (slice : SortSlice κ ν) (dst src : Int)
     (hinvariant : ValuesModeInvariant valuesPresent slice)
@@ -1816,8 +1833,11 @@ theorem copyTraced_mode_safe
     copyTraced_valuesModeInvariant valuesPresent slice updated dst src
       hinvariant hresult⟩
 
-/-- Nonoverlapping bulk-copy safety with matching modes on both stores and a
-mode-valid destination result. -/
+/-- Bulk-copy safety for `memcpy`: if the source provenance is admissible (disjoint ranges for
+a shared backing), both stores satisfy `ValuesModeInvariant valuesPresent`, and
+`[dst, dst + count)` and `[src, src + count)` lie in the destination and source stores, the copy
+succeeds with only in-bounds accesses, and the result keeps the destination size and the
+invariant. -/
 theorem memcpyTraced_mode_safe
     (valuesPresent : Bool) (count : Nat)
     (destination : SortSlice κ ν) (source : MemcpySource destination)
@@ -1840,7 +1860,9 @@ theorem memcpyTraced_mode_safe
     memcpyTraced_valuesModeInvariant valuesPresent count destination source
       updated dst src hdestination hsource hresult⟩
 
-/-- Overlap-safe bulk movement preserves the single store's values mode. -/
+/-- Overlap-safe bulk movement safety: if `slice` satisfies `ValuesModeInvariant valuesPresent`
+and `[dst, dst + count)` and `[src, src + count)` lie in `slice`, the move succeeds with only
+in-bounds accesses, and the result keeps the size and the invariant. -/
 theorem memmoveTraced_mode_safe
     (valuesPresent : Bool) (slice : SortSlice κ ν)
     (dst src : Int) (count : Nat)
@@ -1858,10 +1880,11 @@ theorem memmoveTraced_mode_safe
     memmoveTraced_valuesModeInvariant valuesPresent slice updated dst src count
       hinvariant hresult⟩
 
-/-- General two-store movement preserves the destination mode and leaves the
-explicitly selected source store mode-valid.  For same-backing provenance the
-source witness is the original destination invariant; for distinct provenance
-it records that the separate source store is unchanged. -/
+/-- General two-store movement safety: if the destination and the selected source store both
+satisfy `ValuesModeInvariant valuesPresent`, and `[dst, dst + count)` and `[src, src + count)`
+lie in them, the move succeeds with only in-bounds accesses, the result keeps the destination
+size and the invariant, and the source store still satisfies the invariant (the hypothesis
+itself: for same-backing provenance it is the original destination's). -/
 theorem memmoveFromTraced_mode_safe
     (valuesPresent : Bool) (destination : SortSlice κ ν)
     (source : MemmoveSource destination) (dst src : Int) (count : Nat)
@@ -1977,12 +2000,15 @@ theorem memmoveFromTraced_entries_size_of_eq_some
 
 /-! ## Umbrella contract -/
 
-/-- The complete public contract represented by the roadmap's
-`sortslice-safe` node.  It bundles erasure for every movement primitive,
-source-order facts under a global explicit-values-mode invariant, in-bounds
-execution under exact cell/range premises, cursor validity (including only the
-documented one-past endpoint), mode preservation, and common-extent
-preservation on every successful array-mutating result. -/
+/-- The public contract represented by the roadmap's `sortslice-safe` node.  Its fields state:
+* unconditionally, that every traced movement primitive erases to its untraced transcription, that
+  a same-backing `memcpy` with overlapping ranges fails with an empty trace, and that a
+  one-entry store holding a payload does not satisfy `ValuesModeInvariant false`;
+* under `ValuesModeInvariant valuesPresent` for the stores involved and exact cell or range
+  bounds (plus `memcpy` admissibility, and positive indices for the decrementing copies), the
+  key-before-values event order, success with only in-bounds accesses, extent and mode
+  preservation, and validity of the moved cursors (including only the one-past endpoint);
+* for any inputs, that a successful array-mutating result keeps the destination's size. -/
 structure SortSlicePrimitiveSafety (key : Type u) (value : Type v) : Prop where
   eraseCopyFrom : ∀ (valuesPresent : Bool)
       (destination source : SortSlice key value) (dst src : Int),

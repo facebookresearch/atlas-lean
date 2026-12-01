@@ -50,7 +50,8 @@ theorem mergeDataMemmove_eq (site : MergeMemmoveCallsite)
     mergeDataMemmove? site data dst src count = data.memmove? dst src count :=
   rfl
 
-/-- The provenance tag does not change the main backing's extent. -/
+/-- If the tagged main-data move returns `some updated`, then `updated` has the same size as
+`data`: the provenance tag does not change the main backing's extent. -/
 @[aesop safe forward]
 theorem mergeDataMemmove_entries_size_of_eq_some
     (site : MergeMemmoveCallsite) (data updated : SortSlice κ ν)
@@ -155,8 +156,10 @@ theorem mergeGetmem_reused (state : MergeState κ ν) (need : PySSize)
     mergeGetmem state need = { state := state, outcome := .reused } := by
   simp [mergeGetmem, hReuse]
 
-/-- An oversized request observes the post-`merge_freemem` state because the C
-source frees old heap storage before checking the unsigned allocation bound. -/
+/-- Rejection of an oversized request: if the signed `need` exceeds `alloced` (the reuse test
+fails) and its unsigned value `need.toNat` exceeds `mergeGetmemAllocationLimit state.a`, the
+result is the post-`merge_freemem` state with outcome `guardRejected`, because the C source frees
+old heap storage before checking the unsigned allocation bound. -/
 @[simp]
 theorem mergeGetmem_guardRejected (state : MergeState κ ν) (need : PySSize)
     (hReuse : need.sle state.alloced = false)
@@ -192,15 +195,18 @@ theorem mergeGetmem_grown_physicalSlots (state : MergeState κ ν)
       simp [mergeGetmem, hReuse, Nat.not_lt.mpr hGuard, mergeFreemem, hInline,
         TempStorage.physicalSlots, TempStorage.multiplier, hValues]
 
-/-- Equality at the allocation limit is admitted, matching the strict `>` C
-guard. -/
+/-- Equality at the allocation limit is admitted, matching the strict `>` C guard: if the
+signed `need` exceeds `alloced` (the reuse test fails) and `need.toNat` equals
+`mergeGetmemAllocationLimit state.a`, the outcome is `grown`. -/
 theorem mergeGetmem_atAllocationLimit (state : MergeState κ ν)
     (need : PySSize) (hReuse : need.sle state.alloced = false)
     (hLimit : need.toNat = mergeGetmemAllocationLimit state.a) :
     (mergeGetmem state need).outcome = .grown := by
   exact (mergeGetmem_grown state need hReuse (by omega)).1
 
-/-- One logical cell beyond the allocation limit takes the rejecting path. -/
+/-- One logical cell beyond the allocation limit takes the rejecting path: if the signed `need`
+exceeds `alloced` (the reuse test fails) and `need.toNat` is
+`mergeGetmemAllocationLimit state.a + 1`, the outcome is `guardRejected`. -/
 theorem mergeGetmem_onePastAllocationLimit (state : MergeState κ ν)
     (need : PySSize) (hReuse : need.sle state.alloced = false)
     (hLimit : need.toNat = mergeGetmemAllocationLimit state.a + 1) :

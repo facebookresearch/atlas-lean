@@ -1179,10 +1179,12 @@ private theorem SortSlice.EqualOutsideRange.getElem?_eq_of_outside
       exact hk'
     rw [Array.getElem?_eq_none hk', Array.getElem?_eq_none hkAfter]
 
-/-- Public correctness certificate for the exact traced `binarysort`
-execution.  The stability premise is intentionally attached to the whole
-target range: binary insertion preserves the pre-existing order of equal
-occurrences, so it cannot repair an already non-canonical equal-key suffix. -/
+/-- Output condition for a traced `binarysort` result on the range `[base, base + n)` of
+`before`: `BinarysortSafetyPost` holds; the result's range keys are sorted under
+`occurrenceComparator lt` and are a stable occurrence permutation of `canonical`; the result's
+range entries are a permutation of those of `before`; and the result agrees with `before` outside
+the range.  Stability is stated relative to `canonical`; `binarysort_correct` establishes it only
+when the whole input range is already a stable occurrence permutation of `canonical`. -/
 structure BinarysortCorrectnessPost
     (lt : BoolComparator alpha) (canonical : List (Occurrence alpha))
     (state : MergeState (Occurrence alpha) nu)
@@ -1201,10 +1203,14 @@ structure BinarysortCorrectnessPost
   afterFrame : ∀ k, base + n ≤ k →
     result.slice.entries[k]? = before.entries[k]?
 
-/-- The source-admitted traced evaluator safely returns the stable sorted
-permutation of its target range.  No law beyond `BoolStrictWeakOrder` is added
-to the modeled comparator, and the proof identifies the functional result via
-the safety theorem's exact erasure field. -/
+/-- Correctness of the traced `binarysort` on `[base, base + n)`: the result satisfies
+`BinarysortCorrectnessPost` (safe, sorted, stable relative to `canonical`, a permutation of the
+range, unchanged outside it).  Hypotheses: `lt` is a strict weak order (`BoolStrictWeakOrder`);
+the state's comparator is `occurrenceComparator lt`; `1 ≤ n ≤ MAX_MINRUN`, `ok ≤ n`, and the
+range lies in `slice`; `slice` satisfies `ValuesModeInvariant state.a.hasValues`; the prefix
+`[base, base + ok)` is already sorted; and the keys of the whole range are a stable occurrence
+permutation of `canonical`.  The proof identifies the functional result via the safety theorem's
+exact erasure field. -/
 theorem binarysort_correct
     {lt : BoolComparator alpha} (horder : BoolStrictWeakOrder lt)
     (canonical : List (Occurrence alpha))

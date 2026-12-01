@@ -19,8 +19,9 @@ set_option autoImplicit true
 # `merge_hi` traced execution and safety
 
 This module instruments the right-to-left merge directly.  Its evaluator does
-not run `mergeHi?` and attach a second, decorative trace: every state transition
-is produced by the typed operation that emits its access events.  The three
+not run `mergeHi?` and attach a second, decorative trace: every cell access is
+performed by the typed operation that emits its access event, while pure cursor
+bookkeeping and the `merge_getmem` allocation emit no access event.  The three
 `memcpy` paths retain their exact source call-site tag and distinct-backing
 permit, main-data block movement uses the overlap-safe traced `memmove`, and
 temporary gallops read their live storage through `GallopKeySource.temporary`.
@@ -77,7 +78,11 @@ def mergeHiCopyTempDecrTraced? (state : MergeState κ ν) (dst src : Int) :
   (tempToMainCellTraced? state dst src).map fun copied =>
     { state := copied, dst := dst - 1, src := src - 1 }
 
-/-- Consume a suffix of the active left run with overlap-safe main movement. -/
+/-- Left-run block move.  For `count = 0` the cursor is unchanged.  Otherwise the overlap-safe
+traced main-data `memmove` copies the `count` cells ending at `cursor.ssa` to the `count` cells
+ending at `cursor.dest`; both cursors then move down by `count` and `na` becomes
+`cursor.na - count`.  The moved cells are a suffix of the active left run only when the cursor
+satisfies its invariant and `count ≤ cursor.na`. -/
 def mergeHiMoveABlockTraced? (cursor : MergeHiCursor κ ν) (count : Nat) :
     TraceResult (MergeHiCursor κ ν) :=
   if count = 0 then
@@ -93,8 +98,12 @@ def mergeHiMoveABlockTraced? (cursor : MergeHiCursor κ ν) (count : Nat) :
           ssa := ssa
           na := cursor.na - count }
 
-/-- Consume a suffix of the active temporary right run.  The tagged permit is
-part of the operation, so no same-backing `memcpy` interpretation is possible. -/
+/-- Right-run block move.  For `count = 0` the cursor is unchanged.  Otherwise the
+temporary-to-main `memcpy` tagged `gallopTempToData` copies the `count` temporary cells ending at
+`cursor.ssb` to the `count` main cells ending at `cursor.dest`; both cursors then move down by
+`count` and `nb` becomes `cursor.nb - count`.  The moved cells are a suffix of the active
+temporary right run only when the cursor satisfies its invariant and `count ≤ cursor.nb`.  The
+tagged permit is part of the operation, so no same-backing `memcpy` interpretation is possible. -/
 def mergeHiMoveBBlockTraced? (cursor : MergeHiCursor κ ν) (count : Nat) :
     TraceResult (MergeHiCursor κ ν) :=
   if count = 0 then
@@ -1222,8 +1231,9 @@ private theorem mergeHiTraced_topLevelEvents_empty
           exact mergeHiMemoryEventFree_loop _ _
   · exact mergeHiMemoryEventFree_failure
 
-/-- A raw directional `merge_hi` contributes no top-level merge-memory event;
-the surrounding `merge_at` wrapper therefore owns exactly one call event. -/
+/-- For any inputs, the trace of a raw directional `merge_hi` contains no top-level
+merge-memory event.  This lemma proves nothing about the events of the enclosing `merge_at`
+wrapper. -/
 theorem mergeHiTraced_memoryEvents_empty
     (state : MergeState κ ν) (ssa ssb : Int) (na nb : Nat) :
     (mergeHiTraced? state ssa ssb na nb).trace.memoryEvents = [] :=
@@ -1815,9 +1825,13 @@ theorem physicalSlots_eq {before after : MergeState κ ν}
 
 end MergeHiStorageFrame
 
-/-- Inductive invariant for every live right-to-left merge cursor.  The three
-equalities are the subtraction-sensitive core: they retain the legal `-1`
-sentinels rather than coercing backward cursors through `Nat`. -/
+/-- Invariant that the safety proof maintains for a right-to-left merge cursor, relative to the
+call's `origin` state and temporary request `request`.  It requires a nonnegative `basea`; the
+three cursor equations; the merged main range within `data`; `na, nb ≤ PY_LIST_MAX`; `nb` within
+the temporary capacity, with temporary cells `[0, nb)` in values mode; `TempStorageInv` and live
+temporary storage; `request ≤ alloced`; the values-mode invariant on `data`; and the stable and
+storage frames from `origin`.  The three equalities are the subtraction-sensitive core: they
+retain the legal `-1` sentinels rather than coercing backward cursors through `Nat`. -/
 structure MergeHiCursorInvariant (origin : MergeState κ ν) (request : Nat)
     (cursor : MergeHiCursor κ ν) : Prop where
   baseNonnegative : 0 ≤ cursor.basea
@@ -3986,9 +4000,14 @@ structure MergeHiPrepared
   initialFuel : MergeHiFuelInvariant (call.na + call.nb)
     (mergeHiInitialCursor call forced)
 
-/-- The allocation and initial-copy stage derives every cursor premise from
-the actual `prepareMergeAt?` branch, rather than asking the loop proof to
-reconstruct call-site geometry. -/
+/-- Step lemma for `mergeHi_safe`: the allocation and initial-copy stage.  If the pending runs
+of `pre` satisfy `PendingLayout pre scanned`, `pre.listlen.toNat ≤ PY_LIST_MAX`,
+`prepareMergeAt? pre i` selects the `merge_hi` branch with `call`, the temporary storage satisfies
+`TempStorageInv` and is live, and `pre.data` satisfies
+`ValuesModeInvariant pre.a.hasValues`, then there are a copied
+state and a forced first copy satisfying `MergeHiPrepared` (allocation and initial-copy
+certificates, the cursor invariant and the fuel invariant for the initial loop cursor).  Every
+cursor premise is derived from the actual `prepareMergeAt?` branch. -/
 theorem mergeHi_prepare
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (hlayout : PendingLayout pre scanned)
@@ -4364,10 +4383,16 @@ private theorem mergeHi_observables
   rw [hlockstep.tracedEntry]
   exact hprefixed
 
-/-- Safety of the concrete `merge_hi` continuation selected by `merge_at`.
-All cursor geometry, allocation admissibility, positivity, word bounds, and
-backward-sentinel arithmetic are derived from the pending layout and the
-actual preparation equation. -/
+/-- Safety of the concrete `merge_hi` continuation selected by `merge_at`.  If the pending runs
+of `pre` satisfy `PendingLayout pre scanned`, `pre.listlen.toNat ≤ PY_LIST_MAX`,
+`prepareMergeAt? pre i` selects the `merge_hi` branch with `call`, the temporary storage satisfies
+`TempStorageInv` and is live, and `pre.data` satisfies
+`ValuesModeInvariant pre.a.hasValues`, then the traced merge
+satisfies `MergeHiSafetyPost`: it succeeds with return code `0` and no fuel exhaustion, all
+accesses are in bounds and temporary payload accesses live, it erases exactly to `mergeHi?`, and
+the result keeps the storage and values-mode invariants.  All cursor geometry, allocation
+admissibility, positivity, word bounds, and backward-sentinel arithmetic are derived from these
+hypotheses. -/
 theorem mergeHi_safe
     (pre : MergeState κ ν) (scanned i : Nat) (call : MergeAtCall κ ν)
     (hlayout : PendingLayout pre scanned)

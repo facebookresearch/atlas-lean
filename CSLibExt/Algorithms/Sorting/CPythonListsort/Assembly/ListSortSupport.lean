@@ -93,8 +93,10 @@ structure InitialMergeStatePackage
   minrunState : state.minrunState = minrunInit state.listlen
   minrunStopped : (initialMergeState lt hasKeyfunc input).2 = true
 
-/-- `merge_init` establishes the complete state package needed at the head of
-the top-level scan. -/
+/-- `merge_init` establishes the state package needed at the head of the top-level scan: for an
+input with `input.entries.size ≤ PY_LIST_MAX` whose entries agree with the values mode
+`hasKeyfunc` (`ValuesModeInvariant hasKeyfunc input`: every payload present iff `hasKeyfunc`),
+the initial merge state satisfies `InitialMergeStatePackage`. -/
 theorem initialMergeState_package
     (lt : BoolComparator κ) (hasKeyfunc : Bool) (input : SortSlice κ ν)
     (hsize : input.entries.size ≤ PY_LIST_MAX)
@@ -214,9 +216,11 @@ theorem minrunNextN_succ (calls : Nat) (state : MinrunState) :
         (prior.assertionsPassed && next.assertionPassed) := by
   simpa [minrunNextN] using minrunNextN_add calls 1 state
 
-/-- State carried between scan iterations. `emittedLeScanned` records that
-every already-emitted minrun target was covered by the actual runs consumed so
-far; natural runs may make the inequality strict. -/
+/-- State carried between scan iterations: `listSize` is nonnegative and at most
+`PY_LIST_MAX`, `state` is the minrun generator state after `calls` calls of `minrunNext` from
+`minrunInit listSize`, `scanned ≤ listSize.toNat`, and `emittedLeScanned` records that the sum
+of the `calls` emitted minrun targets is at most `scanned`.  Natural runs may make that
+inequality strict. -/
 structure AdaptiveMinrunScanInvariant
     (listSize : PySSize) (calls scanned : Nat) (state : MinrunState) : Prop where
   listNonnegative : listSize.Nonnegative
@@ -226,8 +230,8 @@ structure AdaptiveMinrunScanInvariant
     (minrunNextN calls (minrunInit listSize)).outputs.sum ≤ scanned
   scannedBound : scanned ≤ listSize.toNat
 
-/-- The initialized generator satisfies the scan invariant before any input is
-consumed. -/
+/-- For a nonnegative `listSize` with `listSize.toNat ≤ PY_LIST_MAX`, the initialized generator
+satisfies the scan invariant with zero calls and nothing scanned. -/
 theorem adaptiveMinrunScanInvariant_initial
     (listSize : PySSize) (hNonnegative : listSize.Nonnegative)
     (hMax : listSize.toNat ≤ PY_LIST_MAX) :
@@ -286,8 +290,11 @@ theorem adaptiveMinrun_step_facts
       nextState := hnextState
       emittedOutputs := houtputs }
 
-/-- After the caller consumes at least the emitted target, the updated
-generator state satisfies the invariant for the next scan iteration. -/
+/-- Step lemma for the scan invariant: if it holds with `scanned < listSize.toNat` (input
+remains), the caller consumes `consumed` entries with at least the emitted target
+`(minrunNext state).result.toNat ≤ consumed`, and `scanned + consumed ≤ listSize.toNat`, then
+the updated generator state satisfies the invariant with `calls + 1` calls and
+`scanned + consumed` entries scanned. -/
 theorem AdaptiveMinrunScanInvariant.advance
     {listSize : PySSize} {calls scanned consumed : Nat} {state : MinrunState}
     (hInv : AdaptiveMinrunScanInvariant listSize calls scanned state)
@@ -407,8 +414,11 @@ theorem erase_finalReversePhaseTraced (hasValues : Bool)
       slice lo hi).erase = reverseSlice? slice lo hi := by
   exact erase_reverseSlicePhaseTraced _ _ _ _
 
-/-- Safety specialization for the one physical phase used by CPython's final
-top-level reversal. -/
+/-- Safety specialization for the one physical phase used by CPython's final top-level
+reversal: for `0 ≤ lo ≤ hi ≤ slice.entries.size` and a slice satisfying
+`ValuesModeInvariant hasValues`, the phase selected by `finalReversePhase hasValues` satisfies
+`ReverseSlicePhaseSafetyPost` (success without fuel exhaustion, in-bounds and live accesses,
+exact erasure, preserved values mode and size). -/
 theorem finalReversePhase_safe (hasValues : Bool) (slice : SortSlice κ ν)
     (lo hi : Int) (hlo : 0 ≤ lo) (hhi : hi ≤ Int.ofNat slice.entries.size)
     (hordered : lo ≤ hi)

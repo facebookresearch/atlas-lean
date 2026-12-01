@@ -124,8 +124,9 @@ theorem pendingRunOccurrenceKeys_eq_of_equalOutsideRange
   exact frame.keys_eq_of_disjoint run.base run.len.toNat (by
     simpa only [PendingRun.endIndex] using disjoint)
 
-/-- Replacing one contiguous segment by a permutation with its own pairwise
-relation preserves the pairwise relation on the complete list. -/
+/-- If `pre ++ original ++ suffix` is pairwise `R`, and `replacement` is pairwise `R` and a
+permutation of `original`, then `pre ++ replacement ++ suffix` is pairwise `R`: replacing one
+contiguous segment of a pairwise list by such a permutation preserves the relation. -/
 theorem pairwise_replaceSegmentPerm
     {R : α → α → Prop}
     {pre original replacement suffix : List α}
@@ -173,12 +174,16 @@ end StableOccurrencePermutation
 
 namespace PendingRunsCorrect
 
-/-- Replace two adjacent correct pending runs by one correct stable merge.
+/-- Replace two adjacent correct pending runs by one correct stable merge.  Hypotheses: the whole
+before stack satisfies `PendingRunsCorrect lt input beforeState scanned`; `afterState` satisfies
+`PendingLayout afterState scanned` and has the same `basekeys`; the before stack is
+`pre ++ left :: right :: suffix` and the after stack `pre ++ merged :: suffix`; every run of `pre`
+and `suffix` has the same occurrence keys in both states; the keys of `merged` are sorted under
+`occurrenceComparator lt` and are a stable occurrence permutation of the keys of `left` followed
+by those of `right`.  Conclusion: `PendingRunsCorrect lt input afterState scanned`.
 
-The structural postcondition is supplied directly by
-`mergeAt_preserves_pendingLayout`.  The two unchanged-run premises are the
-precise frame obligations: they can be discharged with
-`pendingRunOccurrenceKeys_eq_of_equalOutsideRange`. -/
+The layout hypothesis can be supplied by `mergeAt_preserves_pendingLayout`, and the two
+unchanged-run hypotheses by `pendingRunOccurrenceKeys_eq_of_equalOutsideRange`. -/
 theorem replaceAdjacent
     {lt : BoolComparator α} {input : Array α}
     {beforeState afterState : MergeState (Occurrence α) ν}
@@ -241,8 +246,11 @@ end PendingRunsCorrect
 
 namespace EntrySnapshotPermutation
 
-/-- The exact snapshot/frame lifting shape used after either concrete merge
-implementation has established a local whole-entry permutation. -/
+/-- Snapshot/frame lifting used after either concrete merge implementation has established a
+local whole-entry permutation: if `EntrySnapshotPermutation source before` holds, `before` and
+`after` agree outside `[start, start + count)`, the range ends within the before slice
+(`start + count ≤ before.entries.size`), and the entries of `after` in that range are a
+permutation of those of `before`, then `EntrySnapshotPermutation source after` holds. -/
 theorem preserve_mergeRange
     {source : SortSlice κ ν}
     {before after : SortSlice (Occurrence κ) ν}

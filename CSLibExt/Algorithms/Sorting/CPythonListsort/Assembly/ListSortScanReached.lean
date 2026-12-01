@@ -14,9 +14,9 @@ import CSLibExt.Algorithms.Sorting.CPythonListsort.Assembly.ListSortTrace
 The logical policy-event projection does not retain the machine state passed
 to `merge_force_collapse`.  This module records that state separately, by
 following the successful `TraceResult.bind` path of the genuine traced scan.
-The certificate is intentionally independent of policy events: policy-free
-helper prefixes can wrap it only when their actual result selects the certified
-continuation.
+The certificate is intentionally independent of policy events: the
+`bindPrefix` constructor wraps it in a helper prefix only when that prefix
+succeeds and its actual result value selects the certified continuation.
 -/
 
 namespace CPythonListsort
@@ -25,12 +25,16 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
-/-- `openState` is the actual state at a successful terminal scan call, hence
-the state passed by that call to `mergeForceCollapseTraced?`.
+/-- `openState` is the state given to a terminal scan call (`listSortScanTraced?` with
+remaining count `0`), hence the state that call passes to `mergeForceCollapseTraced?`, and the
+terminal collapse on it succeeded with result `collapsed`, return code `0` and no fuel
+exhaustion.  The certificate records that the terminal collapse succeeded, not that the whole
+scan did.
 
 `bindPrefix` preserves this provenance through a genuine successful helper
-prefix.  In particular, it cannot transport the certificate merely because
-two executions happen to have equal policy-event projections. -/
+prefix, and `prependMemoryEvent` through a prepended merge-memory event.  In
+particular, it cannot transport the certificate merely because two executions
+happen to have equal policy-event projections. -/
 inductive ListSortScanReachedCollapse
     (reverse : Bool) (inputSize : Nat)
     (openState : MergeState κ ν)
