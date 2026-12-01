@@ -1,6 +1,6 @@
 # Model comparisons preserving higher categorical semantics
 
-Extend valid Quillen or derived presentation comparisons with their semantic content on the actual comparison maps. Identify objects, mapping objects and cores; compare functors and evaluation, adjunctions with both triangles, symmetric monoidal structure and fully dualizable core maps.
+Use the named Quillen and cosmological comparisons between the coherent-nerve, Joyal, Rezk and Segal-category presentations. They compare derived mapping spaces, homotopy categories, maximal cores and functor categories. Adjunction comparison uses the stated homotopy 2-category equivalences; fixed coherent extensions retain the one-triangle boundary of the walking-adjunction theorem. Higher and symmetric monoidal comparisons retain their own structured presentation data before transporting duality and fully dualizable cores.
 
 ## Depends on
 
@@ -9,23 +9,25 @@ Extend valid Quillen or derived presentation comparisons with their semantic con
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
 - [Functorial bicategory extraction and replacement invariance](functorial-bicategories.md)
 - [Fully dualizable Kan cores and structured preservation](fully-dualizable-core.md)
-- [All-height Dwyer–Kan recognition and semantic transport](higher-dwyer-kan-recognition.md)
+- [Dwyer–Kan recognition for higher Segal models](higher-dwyer-kan-recognition.md)
 - [All-arity symmetric monoidal higher functor semantics](symmetric-monoidal-semantics.md)
-- [Coherent nerves, enriched bridges and strict fixtures](enriched-nerve-semantic-bridges.md)
+- [Coherent nerves and semantic comparisons](enriched-nerve-semantic-bridges.md)
 - [Quillen presentation comparisons and coherence](../../../../Topology/homotopical-algebra/model-category-development/presentation-comparisons.md)
 
 ## Expansion
 
 1. Object, mapping-category/space and maximal-core identification.
 2. Functor-object and evaluation transport.
-3. Adjunction and duality witness comparison, retaining the units, counits and triangles.
+3. Adjunction and duality comparison with their unit/counit data, using the precise fixed-boundary conditions of the walking-adjunction page.
 4. Symmetric monoidal and fully dualizable-core comparison.
 5. Coherent unit/counit and identity/composition comparisons.
 6. The exact one-fold Joyal/Rezk comparison maps and separately justified genuine higher-height extensions.
 
 ## References
 
-- Jacob Lurie, [*Higher Topos Theory*](https://arxiv.org/abs/math/0608040), Princeton University Press, 2009.
-- Charles Rezk, [*A model for the homotopy theory of homotopy theory*](https://arxiv.org/abs/math/9811037), 2001.
-- Damien Calaque and Claudia Scheimbauer, [*A note on the (∞, n)-category of cobordisms*](https://arxiv.org/abs/1509.08906v2), 2015, the n-fold Segal and symmetric monoidal constructions.
-- Emily Riehl and Dominic Verity, [*Homotopy coherent adjunctions and the formal theory of monads*](https://arxiv.org/abs/1310.8279v4), 2016.
+- Jacob Lurie, [*Higher Topos Theory*](https://www.math.ias.edu/~lurie/papers/HTT.pdf), Princeton University Press, 2009, Theorem 1.1.5.13 and Propositions 1.2.5.3 and1.2.7.3.
+- Charles Rezk, [*A model for the homotopy theory of homotopy theory*](https://doi.org/10.1090/S0002-9947-00-02653-2), *Transactions of the American Mathematical Society*353(2001),973–1007, Proposition 7.6 and Theorem 7.7.
+- Damien Calaque and Claudia Scheimbauer, [*A note on the (∞,n)-category of cobordisms*](https://doi.org/10.2140/agt.2019.19.533), *Algebraic & Geometric Topology*19(2019),533–655, Remark 1.26 and Definition 3.6.
+- Emily Riehl and Dominic Verity, [*Homotopy coherent adjunctions and the formal theory of monads*](https://emilyriehl.github.io/files/adjunctions.pdf), *Advances in Mathematics*286(2016),802–888, Theorem 4.3.11 and Remark 4.3.12.
+- Emily Riehl and Dominic Verity, [*Infinity category theory from scratch*](https://higher-structures.math.cas.cz/api/files/issues/Vol4Iss1/RiehlVerity), *Higher Structures*4(1)(2020),115–167, Example 3.6.3, Proposition 3.6.4 and Theorem 3.6.6.
+- André Joyal and Myles Tierney, [*Quasi-categories vs Segal spaces*](https://doi.org/10.1090/conm/431/08278), *Contemporary Mathematics*431(2007),277–326, Theorems 4.11 and4.12, for the Joyal/Rezk comparisons.

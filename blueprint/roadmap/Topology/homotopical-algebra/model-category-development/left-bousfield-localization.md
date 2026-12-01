@@ -1,6 +1,6 @@
 # Enriched and monoidal left Bousfield localization
 
-For a small family S of original maps, construct left Bousfield localization under the chosen left proper cellular or combinatorial existence hypotheses. Derive the common rank, accessibility and solution-set or cellular capture inputs rather than assuming recognition output. Cofibrations are unchanged; fibrant objects are base-fibrant S-local objects, and local weak maps between them are precisely base weak maps. Prove the Quillen universal property and enrichment, tensor-closure and derived-shift criteria. Cellular CGWH/spectrum sources do not acquire local presentability by assumption.
+Left Bousfield localization inverts a specified set of maps by testing against local fibrant objects. Cellular and combinatorial hypotheses give two existence theorems. Tensor tests give criteria for preserving monoidal structure, and suspension closure of the local objects detects stability.
 
 ## Depends on
 
@@ -23,81 +23,44 @@ Retain the following mathematical requirements and their distinct source hypothe
 
 ## Source-specific criteria
 
-### Combinatorial localization recognition
+### Cellular and combinatorial existence
 
-Let C be a left proper combinatorial simplicial model category with actual cofibrant generation and a small family S of original maps. Use its generated functorial replacements and compatible homotopy-function-complex calculus. From actual local presentability and the small set of generating/localizing sources, construct a common accessibility rank, accessibility of the full derived local-equivalence class, its solution set and all Smith recognition inputs. Also produce an appropriate small family of cofibrant homotopy generators. The desired local model, weak factorization system and recognition dictionary are outputs of the construction, not additional supplied fields.
+Let C be a left proper cellular model category and S a set of maps. The localization L_S C is left proper and cellular on the same category, has the same cofibrations, and has the S-local equivalences as its weak equivalences. A fibrant object in L_S C is fibrant in C and its derived mapping spaces carry each s in S to a weak equivalence by precomposition. Trivial fibrations agree with those in C. Between local fibrant objects the localized weak equivalences are the original weak equivalences. Use the cellular proof with its original generating families and relative smallness, and the functorial local replacement of Definition 4.3.2. The simplicial structure is inherited when C is simplicial. [Hirschhorn, Theorems 3.2.13 and 4.1.1, Proposition 3.3.3, Definition 4.3.2](https://doi.org/10.1090/surv/099)
 
-### Cellular and compact native localization sources
+For a left proper combinatorial model category and a small set of homotopy classes of maps, use Smith's existence theorem. The proof uses an accessible fibrant replacement and cosimplicial resolutions, the accessibility of the local objects and local-equivalence arrows, and the closure of local trivial cofibrations under pushout and transfinite composition. The localization is left proper and combinatorial. For a simplicial source and a set of cofibrations, the original simplicial structure gives the local mapping tests. [Barwick, Proposition 2.2, Lemmas 4.5–4.6 and Theorem 4.7](https://doi.org/10.4310/HHA.2010.v12.n2.a9) [Riehl, Digression 12.3.3, p. 156](https://emilyriehl.github.io/files/cathtpy.pdf)
 
-For a left proper cellular coefficient model use its actual cellular generating families, compact/small domains and original controlled cell chains to construct cellular left-localization existence inputs for a small family S. In native pointed CGWH/spectrum contexts use the source compact closed-chain, cofibrant-generation, quasitractability and strong-admissible-generation proofs, together with the appropriate level-cofibrant sphere monoid alternative. Do not assume CGWH is combinatorial, locally presentable or pretty small. Retain all actual free-spectrum maps, original ordinal shapes and source-Hom colimit comparisons.
+For the pointed compactly generated weak Hausdorff coefficient model, the Serre model structure carries the pointed disk and cylinder generators from the ordinary topological model. Its cofibrations are closed inclusions. The smallness calculation uses factorization of maps from compact spaces through stages of continuous chains of closed T₁ inclusions. [Hovey, Proposition 2.4.2, Theorem 2.4.25 and Corollary 2.4.26](https://doi.org/10.1090/surv/063)
 
-### Enriched localization and Quillen descent
+### Local weak arrows, solution sets and homotopy generators
 
-From the conventional combinatorial or cellular existence theorem above, construct the actual selected L_S(C) model on the original category, with unchanged cofibrations, derived S-local weak equivalences and local fibrations. Fibrant objects are precisely base-fibrant S-local objects and maps between them are local weak exactly when base weak. Produce functorial local replacements from actual generated factors, preserve the compatible enrichment, and prove the Quillen universal property: a left Quillen functor from C whose derived images of every original S map are weak descends through this localization with the full original adjunction and comparison maps. Apply the recognition theorem only after its hypotheses have been produced.
+For the combinatorial source, local-equivalence arrows form an accessibly embedded accessible subcategory of the original arrow category. Choose a regular rank for this inclusion and the original generating-cofibration arrows. A square from a generating cofibration to an arbitrary local-equivalence arrow then factors through a square to one of a small set of local-equivalence arrows. This is the generatorwise solution set used in Smith's recognition argument. The proof of localization gives cobase-change and transfinite-composition closure of the original cofibrations that are local equivalences. The resulting left lifting class is also closed under coproducts and retracts. [Barwick, Lemmas 2.3–2.4 and 4.5–4.6 and Theorem 4.7](https://doi.org/10.4310/HHA.2010.v12.n2.a9)
 
-### Generator tensor tests for monoidal localization
+For the base weak tests, take cofibrant replacements of all domains and codomains of the original generating cofibrations. In a left proper cofibrantly generated model category the derived mapping spaces out of these objects detect weak equivalences at arbitrary arrow endpoints. [Hovey, Proposition 3.2](https://doi.org/10.1016/S0022-4049(00)00172-9)
 
-Let C be a left proper cellular or combinatorial monoidal model category whose cofibrant objects are flat, with the actual chosen generating domains/codomains cofibrant in the generator-set version. Let S be a small family of cofibrations between cofibrant objects after actual replacement. Prove that if tensoring each original S map with every chosen generating domain/codomain is a local equivalence, then the same holds with every cofibrant object and L_S(C) has the full monoidal pushout-product and replacement-unit axioms. Construct the actual monoidal saturation when necessary and retain all original tensor/adjunction maps. The tensor-local source condition is substantive; no monoidal localized model outcome is an input.
+### Quillen descent and enriched localization
 
-### Ordinary stable localization
+If a left Quillen functor from C takes cofibrant approximations of S to weak equivalences, the same adjunction is Quillen out of L_S C. The identity C → L_S C is initial among such left Quillen functors. For a left proper tractable model category enriched over a tractable monoidal model category V, enriched localization uses the isomorphism test in Ho(V) on the derived V-valued Hom. It is the ordinary localization at pushout products of cofibrant representatives of S with the generating cofibrations of V, and has the corresponding universal property for V-enriched left Quillen functors. [Hirschhorn, Proposition 3.3.18 and Theorem 3.3.19](https://doi.org/10.1090/surv/099) [Barwick, Theorem 4.46](https://doi.org/10.4310/HHA.2010.v12.n2.a9)
 
-For an actual ordinary stable model C and its constructed left localization at S, assume the specified localizing class is closed under both derived ordinary suspension and loop shifts, equivalently verify the appropriate source local-object closure. Prove the localized ordinary suspension/loop adjunction remains an equivalence and that localization is exact with its original source maps. State enrichment and monoidal compatibility through the corresponding proved tensor criteria. A T-coordinate inversion assertion alone is not this shift-closure hypothesis.
+### Monoidal localization
 
-### The separate localization source routes
+Let C be a cofibrantly generated monoidal model category with flat cofibrant objects, let L_S C exist, and choose S as cofibrations between cofibrant objects. White's criterion identifies monoidal left Bousfield localization with the requirement that s tensor K be an S-local equivalence for every s in S and every cofibrant K. If the generating cofibrations of C have cofibrant domains, it suffices to take their domains and codomains as K. Monoidal localization gives the pushout-product and unit axioms and flatness of cofibrant objects in L_S C. When C is left proper and cellular or combinatorial and the generating cofibrations have cofibrant domains, localization at the tensors of S with the generating endpoints gives the smallest monoidal localization inverting S. [White, Definition 4.4, Theorems 4.5–4.6, Definition 4.7 and Proposition 4.8 in the author version](https://arxiv.org/abs/1404.5197v2) [Published chapter](https://doi.org/10.1017/9781108942874.007)
 
-- The generic cellular source starts with the actual left proper cellular model, its generating families, compact/small sources and controlled cell chains. It does not assume local presentability. Applying it to T-spectra requires cellular source conditions for the actual constructed level carriers to be proved from the coefficient model.
-- The combinatorial source starts with an actual left proper combinatorial simplicial model, local presentability, cofibrant generation and a small original S family. Local-equivalence accessibility, source solution sets, local trivial-cofibration closure and cofibrant homotopy generators are outputs.
-- The native source retains compact closed-chain, quasitractability, strong admissible generation and the stated sphere-monoid alternative. Its structured source histories continue to require the original word/enveloping filtrations. CGWH is not declared locally presentable, combinatorial or pretty small.
-- Each localization route constructs the actual original-category model, its five classes, local-fibrant and Whitehead criteria, functorial local replacements, compatible enrichment and full Quillen universal property. The localization recognition theorem is applied after its mathematical hypotheses have been proved.
-- Each monoidal route retains cofibrant flatness, source cofibrant generating endpoints, actual cofibrant replacements of S and the substantive tensor-local source test. All-cofibrant extension, saturation, both acyclic pushout-product orientations and replacement-unit laws are conclusions.
-- T-stabilization uses the generic cellular route at its original source hypotheses. Its actual free maps, generating domains/codomains, QA arrows, symmetric block actions and original internal-Hom adjoint bonding maps are unchanged.
+For a proper cellular monoidal stable model category with cofibrant generating-cofibration domains, a stable set S of cofibrations between cofibrant objects gives a monoidal localization precisely when every pushout product of a map in S with a generating cofibration is an S-equivalence. Localizing at those pushout products gives a stable monoidal model inverting S. [Barnes–Roitzheim, Lemmas 6.1 and 6.4](https://doi.org/10.1017/S0017089512000882)
 
-### The distinction between base and local-equivalence accessibility
+### Stable localization
 
-Accessibility of the base weak-arrow category and accessibility of derived S-local-equivalence arrows are distinct results. Common-rank and generator-tensor properness theorems do not by themselves prove cellular localization existence or accessibility of local equivalences. A cellular coefficient model must not be required to carry a strictly simplicial mapping presentation unless the cited source requires it.
-
-### Cellular localization recognition
-
-Let C be a left proper cellular model category. Retain its actual cellular generating families, compact/small source data, original controlled cell chains, generated functorial replacements and compatible homotopy-function-complex calculus. For a small family S of original arrows, construct the cellular left-localization existence and recognition data from these source hypotheses. The construction must produce the localized weak factorization system, its exact trivial-fibration comparison, the base-fibrant local-object criterion and the local Whitehead comparison, for the actual derived S-local weak class on the original category. Every original S arrow, ordinal shape and source-Hom comparison is retained.
-
-### Native compact closed-chain localization inputs
-
-In the original pointed CGWH and native spectrum settings, retain the source compact closed-chain, cofibrant-generation, quasitractability and strong-admissible-generation hypotheses and proofs, and the stated level-cofibrant sphere-monoid alternative. For the original small localizing family, construct the native cellular localization inputs from the actual free-spectrum and structured generating maps. Preserve the original ordinal shapes, evaluated closed-inclusion histories, created colimit cocones and source-Hom colimit comparisons. CGWH is not assumed combinatorial, locally presentable or pretty small.
-
-### Accessibility and solution sets for local weak arrows
-
-Let C be a left proper combinatorial simplicial model category with its actual cofibrant generation, generated replacements and compatible function-complex calculus, and let S be a small family of original arrows. Produce a regular accessibility rank for the full subcategory of derived S-local-equivalence arrows and its original inclusion into Arrow C. Derive the generatorwise small solution sets for the actual original generating cofibrations. Both arbitrary arrow endpoints and all commuting squares are retained. Accessibility of this desired local-equivalence class is the conclusion.
-
-### Closure of actual local trivial cofibrations
-
-For the same left proper combinatorial simplicial source model C, actual generation and small original S family, prove that original cofibrations which are derived S-local equivalences are stable under original cobase changes, coproducts, well-order continuous transfinite compositions and whole Arrow retracts. Retain arbitrary source endpoints and every supplied pushout, ordinal and colimit cocone. These closure properties of the actual class are conclusions, not additional recognition fields.
-
-### Constructed small cofibrant homotopy generators
-
-Let C be the original left proper combinatorial simplicial model category with actual cofibrant generation, generated replacements and compatible homotopy-function complexes. Construct an appropriate small family of actual cofibrant homotopy generators from its original source families and local-presentability data. Prove that the corresponding derived mapping tests detect base weak equivalences at arbitrary arrow endpoints. Retain the chosen cofibrant approximations and all original comparison and naturality maps; no homotopy-generator or detector outcome is supplied.
-
-### Combinatorial localization and enriched Quillen descent
-
-Under the original left proper combinatorial simplicial source hypotheses and a small original arrow family S, use the recognition data constructed from those hypotheses to produce the actual selected localization on the original category. Retain unchanged cofibrations, derived S-local weak equivalences, local fibrations, exact base-fibrant local objects and the base weak comparison between local-fibrant objects. Produce functorial local replacements from the actual generated factors, preserve the compatible enrichment, and prove Quillen descent for every original left Quillen adjunction whose derived images of S are weak, with all original comparison maps.
-
-### Cellular localization and enriched Quillen descent
-
-Under the original left proper cellular source hypotheses and a small original arrow family S, use the cellular recognition data constructed from those hypotheses to produce the actual selected localization on the original category. Retain unchanged cofibrations, derived S-local weak equivalences, local fibrations, exact base-fibrant local objects and the base weak comparison between local-fibrant objects. Produce functorial local replacements from the actual generated factors, preserve the compatible source enrichment, and prove Quillen descent for every original left Quillen adjunction whose derived images of S are weak, with all original comparison maps.
-
-### Cellular monoidal localization
-
-Let C be a left proper cellular monoidal model category whose cofibrant objects are flat. In the generator-set version retain the actual chosen generating domains and codomains as cofibrant objects. Let S be a small family of original cofibrations between cofibrant objects after actual replacement. Assume the substantive source condition that tensoring each original S map with every chosen generating domain or codomain is a derived local equivalence. Prove the same statement for every cofibrant object and prove the full pushout-product and replacement-unit axioms on the actual constructed cellular localization. Construct its actual monoidal saturation when needed, retaining all tensor, replacement-unit, unitor and adjunction maps.
-
-### Combinatorial monoidal localization
-
-Let C be a left proper combinatorial monoidal model category whose cofibrant objects are flat. In the generator-set version retain the actual chosen generating domains and codomains as cofibrant objects. Let S be a small family of original cofibrations between cofibrant objects after actual replacement. Assume the substantive source condition that tensoring each original S map with every chosen generating domain or codomain is a derived local equivalence. Prove the same statement for every cofibrant object and prove the full pushout-product and replacement-unit axioms on the actual constructed combinatorial localization. Construct its actual monoidal saturation when needed, retaining all tensor, replacement-unit, unitor and adjunction maps.
+Let C be an ordinary stable model category and assume L_S C exists. Derived loops preserve the S-local objects. The localized model is stable precisely when ordinary derived suspension also preserves them. Equivalently, the S-local equivalences are closed under derived loops, since they are already closed under suspension. The loop functor of the localization is the restriction, up to natural isomorphism, of derived loops of C to the full subcategory of local objects. The derived identity to the stable localization preserves cofiber sequences. [Barnes–Roitzheim, Definition 4.2, Lemma 4.4 and Proposition 4.6](https://doi.org/10.1017/S0017089512000882) [Hovey, Proposition 6.4.1 and Corollary 6.4.2](https://doi.org/10.1090/surv/063)
 
 ### Related source criteria
 
-- See [functorial replacements](functorial-replacements.md#source-specific-criteria).
-- See [stable spectrum models](stable-spectrum-models.md#source-specific-criteria).
+- See [Functorial factorization and replacement](functorial-replacements.md#source-specific-criteria).
+- See [Stable models for general T-spectra](stable-spectrum-models.md#source-specific-criteria).
 
 ## References
 
-- Philip S. Hirschhorn, *Model Categories and Their Localizations*, AMS, 2003, with the author’s 2018-08-01 errata.
-- Mark Hovey, *Model Categories*, AMS, 1999.
+- Philip S. Hirschhorn, [*Model Categories and Their Localizations*](https://doi.org/10.1090/surv/099), AMS, 2003. [Readable text](https://doi.org/10.1090/surv/099) [2018 errata](https://math.mit.edu/~psh/MCATL-errata-2018-08-01.pdf)
+- Clark Barwick, [*On left and right model categories and left and right Bousfield localizations*](https://doi.org/10.4310/HHA.2010.v12.n2.a9), *Homology, Homotopy and Applications* 12 (2010), 245–320.
+- Emily Riehl, [*Categorical Homotopy Theory*](https://emilyriehl.github.io/files/cathtpy.pdf), Cambridge University Press, 2014, Digression 12.3.3.
+- David White, [*Monoidal Bousfield Localizations and Algebras over Operads*](https://doi.org/10.1017/9781108942874.007), in *Equivariant Topology and Derived Algebra*, Cambridge University Press, 2021, 180–240. The cited locators are in the [fixed author version](https://arxiv.org/abs/1404.5197v2).
+- David Barnes and Constanze Roitzheim, [*Stable left and right Bousfield localisations*](https://doi.org/10.1017/S0017089512000882), *Glasgow Mathematical Journal* 56 (2014), 13–42. [Readable published text](https://eprints.gla.ac.uk/79976/1/79976.pdf)
+- Mark Hovey, [*Model Categories*](https://doi.org/10.1090/surv/063), AMS, 1999. [Readable text](https://doi.org/10.1090/surv/063)

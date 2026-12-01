@@ -1,6 +1,6 @@
 # Quillen presentation comparisons and coherence
 
-Compare sequential, symmetric and other supported spectrum presentations by Quillen adjunctions, proving equivalence under the hypotheses of the chosen comparison theorem. Retain the original units and counits and their compatibility with shifts, stabilization and mappings. For composable Quillen functors, construct derived composition and identity comparisons with their coherence laws. Monoidal comparisons include their own source conditions.
+Compare sequential, symmetric and other spectrum presentations by Quillen adjunctions or zigzags of Quillen equivalences, under the hypotheses of the chosen comparison theorem. Retain the units and counits and their compatibility with shifts, stabilization and mappings. For composable Quillen functors, construct derived composition and identity comparisons with their coherence laws. Monoidal comparisons include their own source conditions.
 
 ## Depends on
 
@@ -13,7 +13,7 @@ Compare sequential, symmetric and other supported spectrum presentations by Quil
 
 Retain the following mathematical requirements and their distinct source hypotheses.
 
-- **6.1** Provide Quillen comparisons between sequential, symmetric, and other supported spectrum presentations, and between compatible enriched base models.
+- **6.1** Provide the specified Quillen adjunctions or zigzags between sequential, symmetric, and other supported spectrum presentations, and between compatible enriched base models.
 
 - **6.2** prove Quillen equivalence under the stated hypotheses; expose derived units/counits and compatibility with shifts, stabilization, and mappings.
 
@@ -25,11 +25,31 @@ Retain the following mathematical requirements and their distinct source hypothe
 
 ### The cyclic-symmetry presentation criterion
 
-For a left proper cellular symmetric monoidal base with the source cofibrant-unit and generating-domain hypotheses, let T be cofibrant and a symmetric object in Hovey's sense: retain a specified actual left homotopy from the cyclic permutation of T cubed to the identity, or the source's weakly equivalent symmetric replacement and its comparison maps. Construct the actual sequential/symmetric spectrum Quillen adjunction and prove Quillen equivalence with full derived units/counits, shifts, stabilization and mapping comparisons. Bare cofibrancy of an arbitrary T does not replace this symmetry input.
+Let V be a left proper cellular symmetric monoidal model category with cofibrant unit and generating cofibrations with cofibrant domains. Let C be a left proper cellular V-model category, and let T be cofibrant in V. Assume either that T is symmetric in Hovey’s Definition 10.2, with its specified unit interval and homotopy from the cyclic permutation of T cubed to the identity, or that the generating cofibrations of C have cofibrant domains and T is weakly equivalent to a symmetric object. Write G_C(X)=X⊗T, and let G_Σ be the tensor-with-T action on Sp^Σ(C,T) inherited from its V-model structure.
+
+Hovey’s published Theorems 10.1 and 10.3, summarized by Corollary 10.4, give the two-leg zigzag of V-Quillen equivalences
+
+Sp^Σ(C,T) → E ← Sp^N(C,G_C),
+
+where E=Sp^N(Sp^Σ(C,T),G_Σ), with the stable model structures. The left leg is the free-zero ordinary-spectrum adjunction. The right leg is the free-zero symmetric-spectrum adjunction into E′=Sp^Σ(Sp^N(C,G_C),T), followed by the coordinate-switch isomorphism E′≅E constructed in the proof of Theorem 10.1. This particular coordinate switch retains the two T-actions and their twist compatibility.
+
+Retain the two adjoint pairs L_Σ⊣R_Σ and L_N⊣R_N, their units η_i:Id→R_iL_i and counits ε_i:L_iR_i→Id, and the derived units and counits formed from them and the replacement maps. The resulting comparison of homotopy categories is the total right derived functor of R_N composed with the total left derived functor of L_Σ; its inverse uses the total right derived functor of R_Σ and the total left derived functor of L_N. Theorem 10.1 also gives the natural comparison of maps from F_0A to F_0B. This general criterion states a zigzag; direct sequential/symmetric adjunctions have the separate simplicial and topological source cases below.
+
+### The direct simplicial and topological comparison cases
+
+For the usual sphere coordinate in pointed simplicial sets, Hovey–Shipley–Smith’s published Theorem 4.2.5 states that the forgetful functor U:Sp^Σ→Sp^N and its left adjoint V form a Quillen equivalence of the stable model categories. Section 4.3 constructs V. Retain this adjunction’s original unit and counit and the derived comparison maps used in the proof.
+
+For the based topological diagram spectra of Mandell–May–Schwede–Shipley, use the original prolongation–restriction adjunctions P⊣U. Proposition 3.2 supplies prolongation and the free-object comparison on the relevant diagram or spectrum indexing categories; Proposition 3.4 gives the sphere-module formulation in its stated monoidal scope. Lemma 10.1 gives Quillen behavior; Lemmas 10.2 and 10.3 give the indicated weak-equivalence creation and cofibrant-unit results. Theorem 10.4 proves the direct N/orthogonal and symmetric/orthogonal Quillen equivalences, as well as the separate orthogonal/W-space case. Corollary 10.5 proves the direct N/symmetric adjunction a Quillen equivalence by cancellation through orthogonal spectra. Retain η:Id→UP, ε:PU→Id and the full cofibrant-source/fibrant-target adjoint-map criterion for each pair.
+
+The weak-equivalence creation assertions of Lemma 10.2 have their stated restriction functors; the symmetric-to-N forgetful functor is explicitly excluded from that assertion. Monoidal naturality of units and counits is supplied by Proposition 3.3 when the index functor is strong symmetric monoidal. The derived smash comparison involving N-spectra uses Theorem 0.3 and Section 11, rather than following from Quillen equivalence alone.
 
 ### Full derived compositor coherence
 
-For composable actual Quillen functors with their chosen functorial replacements, construct the natural comparisons between the derived composite and the composite of derived functors, together with the identity comparison. Preserve all original map functions, derived unit/counit and replacement weak maps. Prove the associativity/pentagon and unit/triangle coherences and compatibility with the full derived Hom adjunction. These are actual natural transformations and their inverse equations, not pointwise isomorphisms lacking morphism naturality.
+For composable left Quillen functors, their total left derived functors form a pseudofunctor; the analogous result holds for right Quillen functors. Their natural compositor and identity isomorphisms satisfy the associativity and unit coherence diagrams, including the pentagon and unit triangle laws. Shulman’s Theorem 3.2 states these laws. With chosen cofibrant replacements Q_C and Q_D, the left compositor is represented by
+
+L_2 Q_D L_1 Q_C → L_2 L_1 Q_C,
+
+using the original replacement counit q_D; the identity comparison uses q_C. Retain the dual original fibrant-replacement maps for right derived functors. Theorem 7.6 gives the double pseudofunctor of homotopy categories for mixed left/right derived transformations and mates, and Corollary 7.7 supplies the derived adjunction of each original Quillen adjunction. Retain its units, counits and triangle identities with these compositor constraints.
 
 ### Separate full-iteration and native comparison assertions
 
@@ -65,13 +85,13 @@ Construct the complete free-zero Kan unit and its operator-weight/co-Yoneda inve
 
 ### Related source criteria
 
-- See [indexed base change](indexed-base-change.md#source-specific-criteria).
-- See [stable spectrum models](stable-spectrum-models.md#source-specific-criteria).
+- See [Coherent change of indexing and base](indexed-base-change.md#source-specific-criteria).
+- See [Stable models for general T-spectra](stable-spectrum-models.md#source-specific-criteria).
 
 ## References
 
-- Mark Hovey, [*Spectra and symmetric spectra in general model categories*](https://arxiv.org/abs/math/0004051v3).
-- Mark Hovey, *Model Categories*, AMS, 1999.
-- Mandell, May, Schwede and Shipley, [*Model categories of diagram spectra*](https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf), Sections 10 and 12.
-- Mandell, May, Schwede and Shipley, [*Model categories of diagram spectra*](https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf), Sections 3, 10, 12 and Appendix A.2.
-- Hovey, Shipley and Smith, [*Symmetric spectra*](https://arxiv.org/abs/math/9801077), Section 4.
+- Mark Hovey, [*Spectra and symmetric spectra in general model categories*](https://doi.org/10.1016/S0022-4049(00)00172-9), *Journal of Pure and Applied Algebra* 165 (2001), 63–127, Theorem 10.1 and its proof, Definition 10.2, Theorem 10.3 and Corollary 10.4. [Readable published PDF](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/hovey-symm.pdf).
+- Mark Hovey, Brooke Shipley and Jeff Smith, [*Symmetric spectra*](https://doi.org/10.1090/S0894-0347-99-00320-3), *Journal of the American Mathematical Society* 13 (2000), 149–208, Theorem 4.2.5 and Section 4.3. [Readable published PDF](https://homepages.math.uic.edu/~bshipley/symmetric.pdf).
+- Michael A. Mandell, J. Peter May, Stefan Schwede and Brooke Shipley, [*Model categories of diagram spectra*](https://doi.org/10.1112/S0024611501012692), *Proceedings of the London Mathematical Society* (3) 82 (2001), 441–512, Propositions 3.2–3.4, Lemmas 10.1–10.3, Theorem 10.4, Corollary 10.5 and Lemma A.2; Theorem 0.3 and Section 11 for derived smash comparisons. [Readable published PDF](https://www.math.uni-bonn.de/~schwede/MMSS.pdf).
+- Michael Shulman, [*Comparing composites of left and right derived functors*](https://nyjm.albany.edu/j/2011/17-5p.pdf), *New York Journal of Mathematics* 17 (2011), 75–125, Theorem 3.2, Theorem 7.6 and Corollary 7.7.
+- Mark Hovey, [*Model Categories*](https://doi.org/10.1090/surv/063), AMS, 1999, Theorem 1.3.7 and Theorem 1.4.3, for the derived comparison laws.

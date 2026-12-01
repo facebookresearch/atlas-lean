@@ -2,7 +2,7 @@
 
 This chapter connects the model-category foundations to stable homotopy theory and structured algebra. Its reading order follows the prerequisites of the constructions: generating-source factorizations and diagram models lead to localization and stabilization; derived mappings and tensor structure lead to exactness, algebra and module models; comparison theorems join the presentations and support structured localization.
 
-Start with [the existing foundations](foundations.md). The scope nodes below separate the mathematical constructions and the hypotheses that make them valid. Their expansions use one canonical result for each definition or theorem and reuse the existing Quillen chapters.
+Start with [Starting points for model-category theory](foundations.md). The scope nodes below separate the mathematical constructions and the hypotheses that make them valid. Their expansions use one canonical result for each definition or theorem and reuse the existing Quillen chapters.
 
 ## Generating sources, diagrams and localization
 
@@ -41,7 +41,7 @@ Existence is derived from conventional sufficient hypotheses. Existence of a loc
 
 ## Higher-category interfaces
 
-- [Bicategories, tricategories and strict higher categories](../../../CategoryTheory/higher-categories/development-route/README.md)
-- [Enriched categories, Yoneda and Day convolution](../../../CategoryTheory/enriched-categories/development-route/README.md)
-- [Simplicial higher-category presentations](../../simplicial-homotopy-theory/development-route/README.md)
-- [Higher-category semantics, dualizability and structured cores](../../../CategoryTheory/higher-categories/development-route/complete-segal-semantics/README.md)
+- [Higher-category development route](../../../CategoryTheory/higher-categories/development-route/README.md)
+- [Enriched-category development route](../../../CategoryTheory/enriched-categories/development-route/README.md)
+- [Higher-category development route](../../simplicial-homotopy-theory/development-route/README.md)
+- [Higher-category semantics of complete Segal models](../../../CategoryTheory/higher-categories/development-route/complete-segal-semantics/README.md)

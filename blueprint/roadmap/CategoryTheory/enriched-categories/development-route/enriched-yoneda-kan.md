@@ -1,6 +1,6 @@
 # Enriched Yoneda, weighted limits and Kan extension
 
-Develop enriched representables and Yoneda/co-Yoneda comparisons, weighted ends and coends and their universal properties. Construct left and right Kan extensions with their adjunctions when the necessary smallness, tensors/cotensors and (co)limits exist. Keep graded balancing and the whole enriched hom relation, including empty and point-weight cases.
+Let V be a complete and cocomplete closed symmetric monoidal category, and let A be a small V-category. Develop the enriched Yoneda and co-Yoneda isomorphisms, indexed (weighted) limits and colimits, and ends and coends. Construct enriched Kan extensions where the target has the required tensors, cotensors and limits or colimits. Their universal properties are isomorphisms of V-valued hom objects, natural in the diagrams and weights.
 
 ## Depends on
 
@@ -9,9 +9,9 @@ Develop enriched representables and Yoneda/co-Yoneda comparisons, weighted ends 
 ## Expansion
 
 1. Representables and enriched Yoneda/co-Yoneda.
-2. Full weighted end/coend balance, descent and uniqueness.
+2. Indexed limits and colimits, their end/coend formulas and enriched universal properties.
 3. Kan extension adjunctions, naturality and reindexing.
 
 ## References
 
-- G. M. Kelly, *Basic Concepts of Enriched Category Theory*, Cambridge University Press, 1982, Chapters 2–4.
+- G. M. Kelly, [*Basic Concepts of Enriched Category Theory*](https://tac.mta.ca/tac/reprints/articles/10/tr10.pdf), Cambridge University Press, 1982; published TAC reprint (2005), Section 2.4, equation (2.31), Section 3.1, equations (3.1), (3.5) and (3.10), and Sections 4.1–4.4, including Theorem 4.50.
