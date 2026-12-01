@@ -1,0 +1,4 @@
+# Filtering of multiscale reaction networks
+
+- [Filtering multiscale reaction networks through their hybrid reduced model](filtering-multiscale-reaction-networks-through-their-hybrid-reduced-model.md)
+- [Fast-reaction elimination in stochastic reaction networks](fast-reaction-elimination-in-stochastic-reaction-networks/README.md)

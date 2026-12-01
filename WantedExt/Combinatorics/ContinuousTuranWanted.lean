@@ -34,18 +34,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Rotation and reflection invariance of the continuous Turán number.** For every real
-number $n$ and every set $P \subseteq \mathbb{R}^2$, the value $\operatorname{opx}(n, P)$ does
-not change when $P$ is replaced by its image under the rotation by $90^\circ$,
-$(x, y) \mapsto (-y, x)$, under the reflection $(x, y) \mapsto (-x, y)$, or under the
-reflection $(x, y) \mapsto (x, -y)$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.1
-(`integers-2024-A1-lem-2-1`). -/
-public theorem_wanted opx_rotate_reflect (n : ℝ) (P : Set (ℝ × ℝ)) :
-    opx n ((fun p : ℝ × ℝ => (-p.2, p.1)) '' P) = opx n P ∧
-      opx n ((fun p : ℝ × ℝ => (-p.1, p.2)) '' P) = opx n P ∧
-      opx n ((fun p : ℝ × ℝ => (p.1, -p.2)) '' P) = opx n P
 
 /-- **Superadditivity of the continuous Turán number.** For every set $P \subseteq \mathbb{R}^2$
 and all real numbers $m, n > 0$,
