@@ -4,7 +4,7 @@ A unanimous, independent and non-dictatorial social welfare function for $n \ge 
 
 ## Idea
 
-Tang and Lin observe that [Arrow's impossibility theorem](../../arrow-s-impossibility-theorem/README.md) follows by induction from a single finite base case. Deleting a well-chosen alternative, or merging two voters by letting one copy the other, keeps unanimity and independence of irrelevant alternatives and, for a suitable choice, non-dictatorship. Iterating reduces every case to two voters and three alternatives, which they verify by computer; the same scheme reproves the Muller–Satterthwaite and Sen theorems.
+Tang and Lin observe that [Arrow's impossibility theorem](../../arrow-s-impossibility-theorem/README.md) follows by induction from a single finite base case. Deleting a well-chosen alternative, or merging two voters by letting one copy the other, keeps unanimity and independence of irrelevant alternatives and, for a suitable choice, non-dictatorship. Iterating reduces every case to two voters and three alternatives, which they verify by computer.
 
 ## Statements
 

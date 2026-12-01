@@ -4,7 +4,7 @@ A set $X \subseteq \{0, 1\}^m$ of feasible yes/no evaluations of $m$ issues, wit
 
 ## Idea
 
-Arrow's theorem, judgment aggregation over logically connected propositions and many other aggregation problems are instances of one model: individuals report feasible binary evaluations and society must output a feasible one, issue by issue. Total blockedness, the strong connectivity of a graph of conditional entailments between positions, propagates decisiveness from one issue to all others; affine subspaces are the exception, since there a parity of the positions of an odd set of individuals is always feasible. Dokow and Holzman show that these two conditions exactly characterize the feasibility constraints that force dictatorship, which yields [Arrow's impossibility theorem](../../arrow-s-impossibility-theorem/README.md) for strict preferences as a corollary.
+In this model individuals report feasible binary evaluations of several issues and society must output a feasible one, issue by issue. Total blockedness, the strong connectivity of a graph of conditional entailments between positions, propagates decisiveness from one issue to all others; affine subspaces are the exception, since there a parity of the positions of an odd set of individuals is always feasible. Dokow and Holzman show that these two conditions exactly characterize the feasibility constraints that force dictatorship. For preference aggregation, see [Arrow's impossibility theorem](../../arrow-s-impossibility-theorem/README.md).
 
 ## Statements
 
