@@ -6,11 +6,24 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+module
+
 import CSLibExt.Bioinformatics.Clustering.CCCMaxNodes
+meta import CSLibExt.Bioinformatics.Clustering.CCCMaxNodes
 
 /-! # Exact contiguous-column coherence: finite oracle and boundary examples -/
 
 namespace Cslib.Bioinformatics.CCC.Tests
+
+-- An ordinary module import must expose the specification used by the output theorem.
+example {R C : Nat} {α : Type*} [DecidableEq α] (A : Fin R → Fin C → α) (x : Rectangle R)
+    (hx : x ∈ maximalRectangles A) (i j : Fin R) (hi : i ∈ x.rowIds) (hj : j ∈ x.rowIds)
+    (k : Fin C) (hl : x.first ≤ k.val) (hr : k.val < x.stop) : A i k = A j k := by
+  have hm := (mem_maximalRectangles_iff A x).mp hx
+  unfold Maximal at hm
+  obtain ⟨hc, _⟩ := hm
+  unfold Coherent at hc
+  exact hc.2.2.2 i hi j hj k hl hr
 
 private def duplicateRows (_ : Fin 2) (j : Fin 2) : Bool := j == 1
 private def firstTag : Symbol 2 Bool := .inl (0, false)
