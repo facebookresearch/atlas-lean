@@ -19,13 +19,16 @@ For natural numbers `k` and `r` with `r < 2 ^ k`, the difference of the Takagi v
 `r / 2 ^ k` and `(r + 1) / 2 ^ k` determines the number of ones in the binary expansion of
 `2 ^ k + r`. The proof works directly with the coefficient series: appending a zero leaves
 its value unchanged, and appending a one changes the last prefix term and the geometric tail.
+Solving the resulting identity for the value at `(r + 1) / 2 ^ k` gives the consecutive-value
+recurrence under the same hypotheses.
 
 ## References
 
 * Laura Monroe, *Takagi Function Identities on Dyadic Rationals*,
   Journal of Integer Sequences 27 (2024), Article 24.2.7, pp. 1–14, Definition 3,
-  Lemma 13 and Theorem 28. Unlike the paper's derivation from Theorem 26, the proof here
-  uses the binary coefficients of Definition 3 directly.
+  Lemma 13 and Theorems 26 and 28. The paper derives Theorem 28 from Theorem 26;
+  here we prove Theorem 28 directly from the binary coefficients of Definition 3 and
+  rearrange it to obtain Theorem 26.
 -/
 
 namespace MetaMathlibExt
@@ -217,5 +220,20 @@ public theorem hammingWeight_eq_takagi_diff (k r : ℕ) (hr : r < 2 ^ k) :
         ((k : ℝ) + 2) / 2 := by
   rw [hammingWeight_two_pow_add k r hr, Nat.cast_add, Nat.cast_one]
   linear_combination -(1 / 2) * scaled_takagi_sub k r hr
+
+/-- **Consecutive Takagi values at dyadic rationals.** Let $k$ and $r$ be natural numbers with
+$r < 2^k$ and put $n = 2^k + r$. Write $\tau(m, k-1)$ for the Takagi value of the dyadic
+presentation $m/2^k$, and $s_1(n)$ for the number of ones in the binary expansion of $n$. Then
+$\tau(r+1, k-1) = \tau(r, k-1) + (k - 2 s_1(n) + 2)/2^k$.
+
+Source: Laura Monroe, *Takagi Function Identities on Dyadic Rationals*, Journal of Integer
+Sequences 27 (2024), Article 24.2.7, Theorem 26 (`jis-2024-24.2.7-thm-26`). -/
+public theorem takagi_dyadic_succ (k r : ℕ) (hr : r < 2 ^ k) :
+    takagiNewdef (r + 1) ((k : ℤ) - 1) =
+      takagiNewdef r ((k : ℤ) - 1) +
+        ((k : ℝ) - 2 * (Nat.digits 2 (2 ^ k + r)).sum + 2) / 2 ^ k := by
+  rw [add_comm (takagiNewdef r ((k : ℤ) - 1)), ← sub_eq_iff_eq_add,
+    eq_div_iff (pow_ne_zero k two_ne_zero)]
+  linear_combination 2 * hammingWeight_eq_takagi_diff k r hr
 
 end MetaMathlibExt
