@@ -36,21 +36,32 @@ example {D : Set (FreeSemigroup Unit)} (hD : IsCentralSet D) :
   have hm : StrictMono (fun i : Fin 1 => (i : ℕ)) := fun _ _ h => h
   simpa using hprod 0 (fun i => (i : ℕ)) (fun _ _ => ()) hm (fun _ i => i.elim0)
 
--- Coloring binary words by the parity of their length, a single substituted variable word
--- has the same color for both letters.
-example : ∃ (w : ℕ → List (Option Bool)) (k : Bool), (∀ n, none ∈ w n) ∧
-    ∀ b : Bool, (fun u : List Bool => decide (u.length % 2 = 0))
-      ((w 0).map fun o => o.getD b) = k := by
+-- Color a binary word by whether it contains `true`. Since `w 0 (true)` contains `true` and
+-- `w 0 (false)` has the same color, the variable word `w 0` must contain the letter `true`.
+example : ∃ w : ℕ → List (Option Bool), some true ∈ w 0 := by
   obtain ⟨w, k, hw, hc⟩ :=
-    infinitary_halesJewett (A := Bool) (fun u => decide (u.length % 2 = 0))
-  refine ⟨w, k, hw, fun b => ?_⟩
+    infinitary_halesJewett (A := Bool) (κ := Bool) fun u => decide (true ∈ u)
+  refine ⟨w, ?_⟩
   have hm : StrictMono (fun _ : Fin 1 => (0 : ℕ)) := fun i j h => absurd h (by omega)
-  simpa using hc 1 (fun _ => 0) (fun _ => b) le_rfl hm
+  have h1 := hc 1 (fun _ => 0) (fun _ => true) le_rfl hm
+  have h0 := hc 1 (fun _ => 0) (fun _ => false) le_rfl hm
+  simp only [List.ofFn_succ, List.ofFn_zero, List.flatten_cons, List.flatten_nil,
+    List.append_nil] at h1 h0
+  have hT : true ∈ (w 0).map fun o => o.getD true := List.mem_map.mpr ⟨none, hw 0, rfl⟩
+  have hk : k = true := by rw [← h1]; simpa using hT
+  rw [hk, decide_eq_true_iff, List.mem_map] at h0
+  obtain ⟨o, ho, hoe⟩ := h0
+  cases o with
+  | none => simp at hoe
+  | some b => cases b <;> simp_all
 
--- With alphabets `{0, …, i}`, letters of the variable words stay inside the alphabets.
+-- With the constant alphabets `{0, 1}` inside `ℕ`, the variable words only use the letters
+-- `0` and `1`.
 example (c : List ℕ → Fin 3) :
-    ∃ w : ℕ → List (Option ℕ), ∀ n, none ∈ w n ∧
-      ∀ x, some x ∈ w n → ∃ i, x ∈ Finset.range (i + 1) := by
+    ∃ w : ℕ → List (Option ℕ), ∀ n x, some x ∈ w n → x ≤ 1 := by
   obtain ⟨w, -, hw, -⟩ := infinitary_halesJewett_increasing_alphabets
-    (fun i => Finset.range (i + 1)) (fun _ _ h => Finset.range_mono (by omega)) c
-  exact ⟨w, hw⟩
+    (fun _ => ({0, 1} : Finset ℕ)) monotone_const c
+  refine ⟨w, fun n x hx => ?_⟩
+  obtain ⟨i, hi⟩ := (hw n).2 x hx
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+  omega

@@ -23,16 +23,23 @@ the required words.
 The same ideal is closed in the space of ultrafilters, so by the Ellis idempotent theorem it
 contains an idempotent ultrafilter, and one color class of every finite coloring is a C-set.
 Applied with one variable, the configuration theorem then gives the infinitary Hales–Jewett
-theorem of Bergelson, Blass and Hindman and its version for increasing alphabets due to
-Karagiannis.
+theorem, due to Carlson and, independently, to Furstenberg and Katznelson (Theorem 2 of
+Karagiannis), and its version for increasing alphabets (Theorem 3 of Karagiannis, who notes
+that it is a consequence of Carlson's Theorem 15).
 
 ## References
 
+* Timothy J. Carlson, *Some unifying principles in Ramsey theory*, Discrete Mathematics 68
+  (1988), 117–169 (the infinitary Hales–Jewett theorem; by Karagiannis, the version for
+  increasing alphabets is a consequence of Theorem 15).
+* Hillel Furstenberg and Yitzhak Katznelson, *Idempotents in compact semigroups and Ramsey
+  theory*, Israel Journal of Mathematics 68 (1989), 257–270 (the infinitary Hales–Jewett
+  theorem).
 * Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales-Jewett Theorem*,
   INTEGERS 24 (2024), Article A74, Theorem 3.5 and Corollary 3.6.
 * Nikolaos Karagiannis, *A combinatorial proof of an infinite version of the Hales-Jewett
-  theorem*, Journal of Combinatorics 4 (2013), 273–291, Theorem 3 (the increasing-alphabet
-  result that Theorem 3.5 extends to central sets).
+  theorem*, Journal of Combinatorics 4 (2013), 273–291, Theorems 2 and 3 (Theorem 3 is the
+  increasing-alphabet result that Theorem 3.5 extends to central sets).
 * Aninda Chakraborty and Sayan Goswami, *Hales–Jewett type configurations in small sets*,
   European Journal of Combinatorics 104 (2022), Article 103539, Theorem 2.3 (the J-set
   configuration used by the C-set result).
