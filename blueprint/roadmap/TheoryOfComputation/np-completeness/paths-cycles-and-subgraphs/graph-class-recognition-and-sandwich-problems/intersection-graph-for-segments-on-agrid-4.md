@@ -4,7 +4,7 @@ The decision problem INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP, an
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP](intersection-graph-for-segments-on-agrid-4-2.md), and [SAT reduces to INTERSECTION GRAPH FOR SEGMENTS ON A GRID](sat-dec-poly-many-one-red-intersection-g-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP](part-03/intersection-graph-for-segments-on-agrid-4-2.md), and [SAT reduces to INTERSECTION GRAPH FOR SEGMENTS ON A GRID](part-03/sat-dec-poly-many-one-red-intersection-g-2.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [INTERSECTION GRAPH FOR SEGMENTS ON A GRID 
 
 ## Proof depends on
 
-- [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP](intersection-graph-for-segments-on-agrid-4-2.md)
-- [SAT reduces to INTERSECTION GRAPH FOR SEGMENTS ON A GRID](sat-dec-poly-many-one-red-intersection-g-2.md)
+- [INTERSECTION GRAPH FOR SEGMENTS ON A GRID belongs to NP](part-03/intersection-graph-for-segments-on-agrid-4-2.md)
+- [SAT reduces to INTERSECTION GRAPH FOR SEGMENTS ON A GRID](part-03/sat-dec-poly-many-one-red-intersection-g-2.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

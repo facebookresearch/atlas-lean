@@ -58,11 +58,9 @@ bitstrings decoding to malformed instances, are no-instances. Each integer coord
 `(p, q)` of naturals standing for `p - q`, and `T` is the set of the listed points (a repeated
 point does not change it).
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: the points of `T`, each a pair of integer coordinates given as

@@ -19,11 +19,9 @@ available).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.AlgebraicEquationsOverGF2Wanted
+public import CSLibExt.Complexity.NPComplete.QuadraticEquationsOverGF2Defs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -51,27 +49,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed ALGEBRAIC EQUATIONS OVER GF[2] instance in
-which no term involves more than two variables. -/
-def WellFormed (i : AlgebraicEquationsOverGF2Instance) : Prop :=
-  AlgebraicEquationsOverGF2.WellFormed i ∧ ∀ P ∈ i.2, ∀ t ∈ P, t.length ≤ 2
-
-open Classical in
-/-- ALGEBRAIC EQUATIONS OVER GF[2] with at most two variables per term as a decision problem
-over bitstrings. -/
-noncomputable def quadraticEquationsOverGF2Dec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := AlgebraicEquationsOverGF2Instance) x with
-  | some i => decide (WellFormed i ∧ AlgebraicEquationsOverGF2Feasible i)
-  | none => false
 
 /-- **ALGEBRAIC EQUATIONS OVER GF[2] with at most two variables per term belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

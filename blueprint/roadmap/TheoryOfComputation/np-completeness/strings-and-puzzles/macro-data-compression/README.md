@@ -1,6 +1,7 @@
 # Macro data compression
 
 - [Instances of macro data compression with a fixed pointer cost](external-macro-data-compression-fixed-po.md)
+- [Inserting a fixed pointer cost](with-cost.md)
 - [The EXTERNAL MACRO DATA COMPRESSION decision problem with a fixed pointer cost](external-macro-data-compression-fixed-po-2.md)
 - [EXTERNAL MACRO DATA COMPRESSION belongs to NP for every fixed pointer cost `h ≥ 2`](external-macro-data-compression-fixed-po-3-2.md)
 - [SAT reduces to EXTERNAL MACRO DATA COMPRESSION for every fixed pointer cost `h ≥ 2`](sat-dec-poly-many-one-red-external-macro.md)

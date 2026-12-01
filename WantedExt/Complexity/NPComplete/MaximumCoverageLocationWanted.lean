@@ -62,11 +62,9 @@ canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances. The radius `r(v)` is a pair
 `(a, b)` of naturals with `a > 0` and `b > 0`, standing for `a / b`.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`), the edge list with lengths (an entry
@@ -93,7 +91,9 @@ def walkLength (i : MaximumCoverageLocationInstance) {u v : Fin i.1}
 def gain (i : MaximumCoverageLocationInstance) (v : Fin i.1) : ℕ :=
   (i.2.2.1.getD v (0, 0, 1)).1
 
-/-- The threshold radius `r(v) = a / b` of the customer at vertex `v`. -/
+/-- The threshold radius `r(v) = a / b` of the customer `(w, a, b)` listed for vertex `v`, with
+`a / b` computed in the reals, so a listed customer `(w, a, 0)` has radius `0`; only `WellFormed`
+requires `0 < a` and `0 < b`. A vertex with no listed customer has radius `0`. -/
 noncomputable def radius (i : MaximumCoverageLocationInstance) (v : Fin i.1) : ℝ :=
   ((i.2.2.1.getD v (0, 0, 1)).2.1 : ℝ) / (i.2.2.1.getD v (0, 0, 1)).2.2
 

@@ -20,7 +20,6 @@ doi:10.1016/j.jda.2004.08.015 (bounded and binary alphabets).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Algorithms.Lean.DynamicProgramming.EditDistance.Algorithm
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -80,18 +79,12 @@ noncomputable def medianStringEditDistanceDec :
   | some i => decide (WellFormed i ∧ MedianStringEditDistanceFeasible i)
   | none => false
 
-/-- **MEDIAN STRING under the edit distance belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted medianStringEditDistance_mem_NP :
-    medianStringEditDistanceDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MEDIAN STRING under the edit distance.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: de la Higuera and Casacuberta (2000); Nicolas and Rivals
-(2005). -/
-public theorem_wanted satDec_polyManyOneRed_medianStringEditDistance :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec medianStringEditDistanceDec
+/-- **MEDIAN STRING under the edit distance is NP-complete.** Source: de la Higuera and
+Casacuberta (2000); Nicolas and Rivals (2005). -/
+public theorem_wanted medianStringEditDistance_npComplete :
+    medianStringEditDistanceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L medianStringEditDistanceDec
 
 end MetaMathlibExt.Complexity.NPComplete.MedianStringEditDistance

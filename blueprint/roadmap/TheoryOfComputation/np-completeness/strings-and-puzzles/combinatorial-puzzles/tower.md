@@ -1,3 +1,0 @@
-# Tower
-
-The tower.

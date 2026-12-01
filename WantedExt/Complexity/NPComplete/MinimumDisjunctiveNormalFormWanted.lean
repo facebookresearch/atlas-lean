@@ -23,11 +23,9 @@ Journal on Computing 38 (2008), 63-84, doi:10.1137/060664537.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.KeyTheorems.KarpLubyWanted
+public import CSLibExt.Complexity.NPComplete.MinimumDisjunctiveNormalFormDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -52,38 +50,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the number `n` of variables, the list of truth assignments `A`, and the bound
-`K`. -/
-abbrev MinimumDisjunctiveNormalFormInstance := ℕ × List (List Bool) × ℕ
-
-/-- Well-formedness of an instance: every listed truth assignment has length `n`, and `K` is
-positive. -/
-def WellFormed (i : MinimumDisjunctiveNormalFormInstance) : Prop :=
-  (∀ a ∈ i.2.1, a.length = i.1) ∧ 0 < i.2.2
-
-/-- Some DNF expression over `u₀, …, u_{n-1}` with at most `K` disjuncts is true on exactly the
-assignments in `A`. -/
-def MinimumDisjunctiveNormalFormFeasible (i : MinimumDisjunctiveNormalFormInstance) : Prop :=
-  ∃ E : List (List (ℕ × Bool)), E.length ≤ i.2.2 ∧ (∀ t ∈ E, ∀ l ∈ t, l.1 < i.1) ∧
-    ∀ a : List Bool, a.length = i.1 →
-      (MetaMathlibExt.Complexity.KeyTheorems.KarpLuby.dnfSat (fun x => a.getD x false) E ↔
-        a ∈ i.2.1)
-
-open Classical in
-/-- MINIMUM DISJUNCTIVE NORMAL FORM as a decision problem over bitstrings. -/
-noncomputable def minimumDisjunctiveNormalFormDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumDisjunctiveNormalFormInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumDisjunctiveNormalFormFeasible i)
-  | none => false
 
 /-- **MINIMUM DISJUNCTIVE NORMAL FORM belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/

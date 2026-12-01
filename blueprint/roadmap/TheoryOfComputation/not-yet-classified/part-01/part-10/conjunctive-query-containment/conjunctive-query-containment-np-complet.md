@@ -8,6 +8,7 @@ The proof has two independent parts: [CONJUNCTIVE QUERY CONTAINMENT belongs to N
 
 ## Depends on
 
+- [Conjunctive query containment](conjunctive-query-containment-feasible.md)
 - [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on

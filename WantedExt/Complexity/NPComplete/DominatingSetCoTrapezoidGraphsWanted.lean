@@ -58,15 +58,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The trapezoid between the lines `y = 1` and `y = 0` with top side `[a, b]` and bottom side
-`[c, d]`: the convex hull of its corners `(a, 1)`, `(b, 1)`, `(c, 0)`, `(d, 0)`. -/
+/-- The trapezoid between the lines `y = 1` and `y = 0` whose top side joins `(a, 1)` and
+`(b, 1)` and whose bottom side joins `(c, 0)` and `(d, 0)`: the convex hull of these four corners.
+No order of the endpoints is assumed; `a ≤ b` and `c ≤ d` are imposed only in `IsTrapezoidGraph`.
+-/
 def trapezoid (a b c d : ℝ) : Set (ℝ × ℝ) :=
   convexHull ℝ {(a, 1), (b, 1), (c, 0), (d, 0)}
 

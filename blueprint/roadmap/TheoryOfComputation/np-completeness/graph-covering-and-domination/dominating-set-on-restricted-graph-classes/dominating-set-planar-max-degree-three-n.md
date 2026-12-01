@@ -4,7 +4,7 @@ The decision problem DOMINATING SET ON PLANAR GRAPHS OF MAXIMUM DEGREE 3 belongs
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [DOMINATING SET on planar graphs of maximum degree 3 belongs to NP](dominating-set-planar-max-degree-three-m.md), and [SAT reduces to DOMINATING SET on planar graphs of maximum degree 3](sat-dec-poly-many-one-red-dominating-set-16.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [DOMINATING SET on planar graphs of maximum degree 3 belongs to NP](part-01/dominating-set-planar-max-degree-three-m.md), and [SAT reduces to DOMINATING SET on planar graphs of maximum degree 3](part-01/sat-dec-poly-many-one-red-dominating-set-16.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [DOMINATING SET on planar graphs of maximum
 
 ## Proof depends on
 
-- [DOMINATING SET on planar graphs of maximum degree 3 belongs to NP](dominating-set-planar-max-degree-three-m.md)
-- [SAT reduces to DOMINATING SET on planar graphs of maximum degree 3](sat-dec-poly-many-one-red-dominating-set-16.md)
+- [DOMINATING SET on planar graphs of maximum degree 3 belongs to NP](part-01/dominating-set-planar-max-degree-three-m.md)
+- [SAT reduces to DOMINATING SET on planar graphs of maximum degree 3](part-01/sat-dec-poly-many-one-red-dominating-set-16.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

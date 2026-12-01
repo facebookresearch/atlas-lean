@@ -17,7 +17,6 @@ T. D. Howell, "Grouping by swapping is NP-complete", unpublished manuscript (197
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -92,18 +91,12 @@ noncomputable def groupingBySwappingDec :
   | some i => decide (WellFormed i ∧ GroupingBySwappingFeasible i)
   | none => false
 
-/-- **GROUPING BY SWAPPING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted groupingBySwapping_mem_NP :
-    groupingBySwappingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to GROUPING BY SWAPPING.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SR21]; Howell (1977,
-unpublished). -/
-public theorem_wanted satDec_polyManyOneRed_groupingBySwapping :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec groupingBySwappingDec
+/-- **GROUPING BY SWAPPING is NP-complete.** Source: Garey and Johnson (1979), [SR21]; Howell
+(1977, unpublished). -/
+public theorem_wanted groupingBySwapping_npComplete :
+    groupingBySwappingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L groupingBySwappingDec
 
 end MetaMathlibExt.Complexity.NPComplete.GroupingBySwapping

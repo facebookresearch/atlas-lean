@@ -17,7 +17,6 @@ problem and breakpoints; Corollary 4.9: the signed permutations median problem i
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -101,17 +100,11 @@ noncomputable def breakpointMedianDec :
   | some i => decide (WellFormed i ∧ BreakpointMedianFeasible i)
   | none => false
 
-/-- **BREAKPOINT MEDIAN belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted breakpointMedian_mem_NP :
-    breakpointMedianDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to BREAKPOINT MEDIAN.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Pe'er and Shamir (1998), Corollary 4.9. -/
-public theorem_wanted satDec_polyManyOneRed_breakpointMedian :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec breakpointMedianDec
+/-- **BREAKPOINT MEDIAN is NP-complete.** Source: Pe'er and Shamir (1998), Corollary 4.9. -/
+public theorem_wanted breakpointMedian_npComplete :
+    breakpointMedianDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L breakpointMedianDec
 
 end MetaMathlibExt.Complexity.NPComplete.BreakpointMedian

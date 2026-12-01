@@ -20,7 +20,6 @@ L. D. Baxter, "The NP-completeness of subsumption", unpublished manuscript (1977
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -76,18 +75,12 @@ noncomputable def firstOrderSubsumptionFixedTargetsDec (n : ℕ) :
   | some i => decide (WellFormed n i ∧ FirstOrderSubsumptionFeasible i)
   | none => false
 
-/-- **FIRST ORDER SUBSUMPTION with a fixed number `n ≥ 3` of target expressions belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted firstOrderSubsumptionFixedTargets_mem_NP (n : ℕ) (_hn : 3 ≤ n) :
-    firstOrderSubsumptionFixedTargetsDec n ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FIRST ORDER SUBSUMPTION with a fixed number `n ≥ 3` of target expressions.**
-The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO18]; Baxter (1976, 1977). -/
-public theorem_wanted satDec_polyManyOneRed_firstOrderSubsumptionFixedTargets (n : ℕ)
-    (_hn : 3 ≤ n) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (firstOrderSubsumptionFixedTargetsDec n)
+/-- **FIRST ORDER SUBSUMPTION with a fixed number `n ≥ 3` of target expressions is
+NP-complete.** Source: Garey and Johnson (1979), [LO18]; Baxter (1976, 1977). -/
+public theorem_wanted firstOrderSubsumptionFixedTargets_npComplete (n : ℕ) (_hn : 3 ≤ n) :
+    firstOrderSubsumptionFixedTargetsDec n ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (firstOrderSubsumptionFixedTargetsDec n)
 
 end MetaMathlibExt.Complexity.NPComplete.FirstOrderSubsumptionFixedTargets

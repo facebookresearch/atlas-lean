@@ -18,11 +18,11 @@ Theorem 9 (BSP); arXiv:2202.09495.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Logic.Relation
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -58,15 +58,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance `(h, k, F)`: the capacity `h`, the number `k` of empty bins, and the full bins
-`F`, each the list of its colors from bottom to top. -/
+/-- An instance `(h, k, F)`: the capacity `h`, the number `k` of empty bins, and a list `F` of
+lists of natural colors, read as the full bins, each from bottom to top. A bin of `F` may hold
+more or fewer than `h` balls; that every bin of `F` is full, with exactly `h` balls, belongs to
+`WellFormed`. -/
 abbrev BallSortPuzzleInstance := ℕ × ℕ × List (List ℕ)
 
 /-- The initial configuration: the full bins followed by `k` empty bins. -/

@@ -16,7 +16,6 @@ L. Longpré and P. McKenzie, "The complexity of Solitaire", Theoretical Computer
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -169,17 +168,11 @@ noncomputable def klondikeSolitaireDec :
   | some i => decide (WellFormed i ∧ KlondikeSolitaireFeasible i)
   | none => false
 
-/-- **KLONDIKE SOLITAIRE belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted klondikeSolitaire_mem_NP :
-    klondikeSolitaireDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to KLONDIKE SOLITAIRE.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Longpré and McKenzie (2009), Theorem 2. -/
-public theorem_wanted satDec_polyManyOneRed_klondikeSolitaire :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec klondikeSolitaireDec
+/-- **KLONDIKE SOLITAIRE is NP-complete.** Source: Longpré and McKenzie (2009), Theorem 2. -/
+public theorem_wanted klondikeSolitaire_npComplete :
+    klondikeSolitaireDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L klondikeSolitaireDec
 
 end MetaMathlibExt.Complexity.NPComplete.KlondikeSolitaire

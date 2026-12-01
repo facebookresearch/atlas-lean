@@ -20,7 +20,6 @@ L. D. Baxter, "The NP-completeness of subsumption", unpublished manuscript (1977
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.Karp.ThreeSat
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -54,7 +53,7 @@ closed terms `(lang ar).Term Empty`; `s(Eᵢ)` is `Term.subst`.
 Expressions are given by the prefix token lists `tokens` of that module (Mathlib's
 `Term.listEncode`): `(0, u)` is the variable `u` and `(1, f)` the function symbol `f`, followed
 by the tokens of its arguments. Since the arities are part of the instance, a token list
-determines the expression.
+determines the expression (not proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -67,8 +66,11 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the arities of the function symbols of `C`, the number `|U|` of variables, the
-token lists of `E₁, ..., Eₘ` and the token lists of `F₁, ..., Fₙ`. -/
+/-- An instance: a list of natural arities (the function symbols of `C`), a number `|U|`, and
+two lists of raw token lists (each a list of natural pairs), read as the terms `E₁, ..., Eₘ`
+and `F₁, ..., Fₙ`. A token list may be empty or fail to parse; which term it represents is
+defined only when parsing succeeds. Successful parsing and the symbol and variable bounds
+belong to `WellFormed`. -/
 abbrev FirstOrderSubsumptionInstance :=
   List ℕ × ℕ × List (List (ℕ × ℕ)) × List (List (ℕ × ℕ))
 
@@ -101,17 +103,12 @@ noncomputable def firstOrderSubsumptionDec :
   | some i => decide (WellFormed i ∧ FirstOrderSubsumptionFeasible i)
   | none => false
 
-/-- **FIRST ORDER SUBSUMPTION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted firstOrderSubsumption_mem_NP :
-    firstOrderSubsumptionDec ∈ Cslib.Complexity.NP
-
-/-- **3SAT reduces to FIRST ORDER SUBSUMPTION.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO18]; Baxter (1976, 1977). -/
-public theorem_wanted sat3Dec_polyManyOneRed_firstOrderSubsumption :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.sat3Dec firstOrderSubsumptionDec
+/-- **FIRST ORDER SUBSUMPTION is NP-complete.** Source: Garey and Johnson (1979), [LO18];
+Baxter (1976, 1977). -/
+public theorem_wanted firstOrderSubsumption_npComplete :
+    firstOrderSubsumptionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L firstOrderSubsumptionDec
 
 end MetaMathlibExt.Complexity.NPComplete.FirstOrderSubsumption

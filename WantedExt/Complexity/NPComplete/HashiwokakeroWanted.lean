@@ -16,7 +16,6 @@ D. Andersson, "Hashiwokakero is NP-complete", Information Processing Letters 109
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,17 +111,11 @@ noncomputable def hashiwokakeroDec :
   | some i => decide (WellFormed i ∧ HashiwokakeroFeasible i)
   | none => false
 
-/-- **HASHIWOKAKERO belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted hashiwokakero_mem_NP :
-    hashiwokakeroDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to HASHIWOKAKERO.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Andersson (2009). -/
-public theorem_wanted satDec_polyManyOneRed_hashiwokakero :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hashiwokakeroDec
+/-- **HASHIWOKAKERO is NP-complete.** Source: Andersson (2009). -/
+public theorem_wanted hashiwokakero_npComplete :
+    hashiwokakeroDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L hashiwokakeroDec
 
 end MetaMathlibExt.Complexity.NPComplete.Hashiwokakero

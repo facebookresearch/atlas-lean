@@ -18,7 +18,6 @@ MINIMUM BEND NUMBER.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -112,18 +111,12 @@ noncomputable def bendNumberDec :
   | some i => decide (WellFormed i ∧ BendNumberFeasible i)
   | none => false
 
-/-- **BEND NUMBER belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted bendNumber_mem_NP :
-    bendNumberDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to BEND NUMBER.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Garg and Tamassia (2001); Crescenzi and Kann, MINIMUM BEND
-NUMBER. -/
-public theorem_wanted satDec_polyManyOneRed_bendNumber :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec bendNumberDec
+/-- **BEND NUMBER is NP-complete.** Source: Garg and Tamassia (2001); Crescenzi and Kann,
+MINIMUM BEND NUMBER. -/
+public theorem_wanted bendNumber_npComplete :
+    bendNumberDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L bendNumberDec
 
 end MetaMathlibExt.Complexity.NPComplete.BendNumber

@@ -20,12 +20,12 @@ doi:10.2197/ipsjjip.25.730.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Data.Fintype.Card
 public import WantedExt.Complexity.NPComplete.LatinSquareCompletionWanted
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -65,17 +65,19 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 open LatinSquareCompletion
 
-/-- An instance: the size `n` and the partial Latin square `S` (`0` = blank), and the Building
-numbers `(top, bottom, left, right)` (`0` = none). -/
+/-- An instance: a size `n` and a list of rows of naturals, read as the partial Latin square
+`S` (`0` = blank), and four lists of naturals, read as the Building numbers
+`(top, bottom, left, right)` (`0` = none). The data are raw: `S` need not be an `n × n` grid
+(`entry` reads a missing square as a blank), its entries may exceed `n`, a nonzero entry may
+repeat in a row or column, and the four lists need not have length `n` or entries at most `n`;
+these conditions and `n ≥ 1` belong to `WellFormed`. -/
 abbrev BuildingPuzzleInstance :=
   LatinSquareCompletionInstance × (List ℕ × List ℕ × List ℕ × List ℕ)
 

@@ -20,7 +20,6 @@ exponential time (preliminary report)", STOC 1973, 1-9, doi:10.1145/800125.80402
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -62,7 +61,9 @@ reduction from every language in `NP`
 the transitions `((s, a), t)`. -/
 abbrev AutomatonData := ℕ × ℕ × List ℕ × List ((ℕ × ℕ) × ℕ)
 
-/-- An instance: the alphabet size `m` (letters `0, …, m - 1`) and the automata `A₁`, `A₂`. -/
+/-- An instance: the alphabet size `m` (letters `0, …, m - 1`) and the automata `A₁`, `A₂`.
+The alphabet size is a free field of the raw data: validation requires `m = 1`, and the
+languages are compared over natural letters whatever `m` is. -/
 abbrev AutomatonInequivalenceInstance := ℕ × AutomatonData × AutomatonData
 
 /-- The automaton as a CSLibExt `EncodedNFA`: start state `q₀`, the accept states, the
@@ -82,7 +83,9 @@ alphabet has exactly one letter. -/
 def WellFormed (i : AutomatonInequivalenceInstance) : Prop :=
   AutomatonWellFormed i.1 i.2.1 ∧ AutomatonWellFormed i.1 i.2.2 ∧ i.1 = 1
 
-/-- `A₁` and `A₂` recognize different languages. -/
+/-- `A₁` and `A₂`, read as automata without ε-moves over natural-number letters, recognize
+different languages. The alphabet size `m` is not consulted: words with letters `≥ m` count
+too. -/
 def AutomatonInequivalenceFeasible (i : AutomatonInequivalenceInstance) : Prop :=
   (toEncodedNFA i.2.1).language ≠ (toEncodedNFA i.2.2).language
 
@@ -96,17 +99,12 @@ noncomputable def automatonInequivalenceUnaryDec :
   | some i => decide (WellFormed i ∧ AutomatonInequivalenceFeasible i)
   | none => false
 
-/-- **FINITE STATE AUTOMATON INEQUIVALENCE over a one-letter alphabet belongs to NP.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted automatonInequivalenceUnary_mem_NP :
-    automatonInequivalenceUnaryDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FINITE STATE AUTOMATON INEQUIVALENCE over a one-letter alphabet.** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AL1], comment. -/
-public theorem_wanted satDec_polyManyOneRed_automatonInequivalenceUnary :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec automatonInequivalenceUnaryDec
+/-- **FINITE STATE AUTOMATON INEQUIVALENCE over a one-letter alphabet is NP-complete.** Source:
+Garey and Johnson (1979), [AL1], comment. -/
+public theorem_wanted automatonInequivalenceUnary_npComplete :
+    automatonInequivalenceUnaryDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L automatonInequivalenceUnaryDec
 
 end MetaMathlibExt.Complexity.NPComplete.FiniteStateAutomatonInequivalenceUnary

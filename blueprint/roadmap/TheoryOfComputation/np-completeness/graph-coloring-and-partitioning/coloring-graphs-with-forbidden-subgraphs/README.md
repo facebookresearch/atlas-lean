@@ -92,4 +92,4 @@
 - [k-COLORABILITY OF TRIANGLE-FREE GRAPHS as a decision problem](triangle-free-kcolorability-dec.md)
 - [K-COLORABILITY OF TRIANGLE-FREE GRAPHS belongs to NP for every fixed `K ≥ 3`](triangle-free-kcolorability-mem-np.md)
 - [SAT reduces to K-COLORABILITY OF TRIANGLE-FREE GRAPHS for every fixed `K ≥ 3`](sat-dec-poly-many-one-red-triangle-free.md)
-- [k-COLORABILITY OF TRIANGLE-FREE GRAPHS is NP-complete](triangle-free-kcolorability-np-complete.md)
+- [k-COLORABILITY OF TRIANGLE-FREE GRAPHS is NP-complete for every fixed k ≥ 3](triangle-free-kcolorability-np-complete.md)

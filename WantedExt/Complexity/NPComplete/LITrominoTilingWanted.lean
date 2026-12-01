@@ -17,7 +17,6 @@ doi:10.1007/s00454-017-9884-9, Theorem 3 (LI-tiling).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -102,18 +101,12 @@ noncomputable def liTrominoTilingDec :
   | some i => decide (WellFormed i ∧ LITrominoTilingFeasible i)
   | none => false
 
-/-- **TILING A POLYGON WITH L- AND I-TROMINOES belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted liTrominoTiling_mem_NP :
-    liTrominoTilingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to TILING A POLYGON WITH L- AND I-TROMINOES.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Horiyama, Ito, Nakatsuka, Suzuki and Uehara (2017), Theorem
-3. -/
-public theorem_wanted satDec_polyManyOneRed_liTrominoTiling :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec liTrominoTilingDec
+/-- **TILING A POLYGON WITH L- AND I-TROMINOES is NP-complete.** Source: Horiyama, Ito,
+Nakatsuka, Suzuki and Uehara (2017), Theorem 3. -/
+public theorem_wanted liTrominoTiling_npComplete :
+    liTrominoTilingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L liTrominoTilingDec
 
 end MetaMathlibExt.Complexity.NPComplete.LITrominoTiling

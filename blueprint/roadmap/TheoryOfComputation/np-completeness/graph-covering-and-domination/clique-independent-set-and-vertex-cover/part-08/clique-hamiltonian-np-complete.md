@@ -4,7 +4,7 @@ The decision problem CLIQUE ON HAMILTONIAN GRAPHS belongs to NP, and every decis
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [CLIQUE on Hamiltonian graphs belongs to NP](clique-hamiltonian-mem-np.md), and [CLIQUE reduces to CLIQUE on Hamiltonian graphs](clique-dec-poly-many-one-red-clique-hami.md), a reduction in the direction from CLIQUE to this problem. Since CLIQUE is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [CLIQUE on Hamiltonian graphs belongs to NP](../part-09/clique-hamiltonian-mem-np.md), and [CLIQUE reduces to CLIQUE on Hamiltonian graphs](../part-09/clique-dec-poly-many-one-red-clique-hami.md), a reduction in the direction from CLIQUE to this problem. Since CLIQUE is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [CLIQUE on Hamiltonian graphs belongs to NP
 
 ## Proof depends on
 
-- [CLIQUE on Hamiltonian graphs belongs to NP](clique-hamiltonian-mem-np.md)
-- [CLIQUE reduces to CLIQUE on Hamiltonian graphs](clique-dec-poly-many-one-red-clique-hami.md)
+- [CLIQUE on Hamiltonian graphs belongs to NP](../part-09/clique-hamiltonian-mem-np.md)
+- [CLIQUE reduces to CLIQUE on Hamiltonian graphs](../part-09/clique-dec-poly-many-one-red-clique-hami.md)
 - [CLIQUE is NP-complete](clique-dec-np-complete.md)
 - [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

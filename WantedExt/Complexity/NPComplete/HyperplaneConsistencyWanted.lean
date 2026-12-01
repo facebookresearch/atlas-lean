@@ -23,7 +23,6 @@ Science 6 (1978), 93-107, doi:10.1016/0304-3975(78)90006-3.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -102,18 +101,12 @@ noncomputable def hyperplaneConsistencyDec :
   | some i => decide (WellFormed i ∧ HyperplaneConsistencyFeasible i)
   | none => false
 
-/-- **HYPERPLANE CONSISTENCY belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted hyperplaneConsistency_mem_NP :
-    hyperplaneConsistencyDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to HYPERPLANE CONSISTENCY.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM HYPERPLANE CONSISTENCY; Amaldi
-and Kann (1995). -/
-public theorem_wanted satDec_polyManyOneRed_hyperplaneConsistency :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hyperplaneConsistencyDec
+/-- **HYPERPLANE CONSISTENCY is NP-complete.** Source: Crescenzi and Kann, MAXIMUM HYPERPLANE
+CONSISTENCY; Amaldi and Kann (1995). -/
+public theorem_wanted hyperplaneConsistency_npComplete :
+    hyperplaneConsistencyDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L hyperplaneConsistencyDec
 
 end MetaMathlibExt.Complexity.NPComplete.HyperplaneConsistency

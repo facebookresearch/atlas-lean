@@ -1,4 +1,3 @@
-# Well Formed
+# Well-formed instances of ORIENTEERING
 
-Well-formedness of an instance: `m ≥ 1`; the distances form an `m × m` symmetric matrix
-with zero diagonal and positive off-diagonal entries; and `B` is positive.
+Well-formedness of an instance of ORIENTEERING: the travel-time matrix is `n × n` and symmetric, `s` and `t` are different vertices, there is one score per vertex, and `s` and `t` have score `0`.

@@ -16,7 +16,6 @@ Chapter 1 and Chapter 4.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -115,17 +114,11 @@ noncomputable def doubleChocoDec :
   | some i => decide (WellFormed i ∧ DoubleChocoFeasible i)
   | none => false
 
-/-- **DOUBLE CHOCO belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted doubleChoco_mem_NP :
-    doubleChocoDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to DOUBLE CHOCO.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Đurić (2022), Chapter 4. -/
-public theorem_wanted satDec_polyManyOneRed_doubleChoco :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec doubleChocoDec
+/-- **DOUBLE CHOCO is NP-complete.** Source: Đurić (2022), Chapter 4. -/
+public theorem_wanted doubleChoco_npComplete :
+    doubleChocoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L doubleChocoDec
 
 end MetaMathlibExt.Complexity.NPComplete.DoubleChoco

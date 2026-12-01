@@ -18,7 +18,6 @@ Bioinformatics 15 (1999), 909-917, doi:10.1093/bioinformatics/15.11.909) and The
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -109,17 +108,11 @@ noncomputable def exemplarBreakpointDistanceDec :
   | some i => decide (WellFormed i ∧ ExemplarBreakpointDistanceFeasible i)
   | none => false
 
-/-- **EXEMPLAR BREAKPOINT DISTANCE belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted exemplarBreakpointDistance_mem_NP :
-    exemplarBreakpointDistanceDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to EXEMPLAR BREAKPOINT DISTANCE.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Bryant (2000), Theorem 1. -/
-public theorem_wanted satDec_polyManyOneRed_exemplarBreakpointDistance :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec exemplarBreakpointDistanceDec
+/-- **EXEMPLAR BREAKPOINT DISTANCE is NP-complete.** Source: Bryant (2000), Theorem 1. -/
+public theorem_wanted exemplarBreakpointDistance_npComplete :
+    exemplarBreakpointDistanceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L exemplarBreakpointDistanceDec
 
 end MetaMathlibExt.Complexity.NPComplete.ExemplarBreakpointDistance

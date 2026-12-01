@@ -23,7 +23,6 @@ doi:10.1007/s00037-007-0229-6, Theorem 2.3(i) (`MF(∪, +)` is NP-complete).
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -85,7 +84,10 @@ def IntExpr.tokens : IntExpr → List (ℕ × ℕ)
   | .union f g => (1, 0) :: (f.tokens ++ g.tokens)
   | .plus f g => (2, 0) :: (f.tokens ++ g.tokens)
 
-/-- An instance: the prefix token list of the expression `e`, and the target `K`. -/
+/-- An instance: a raw list of natural pairs, read as the prefix token list of an integer
+expression `e`, and the target `K`. The list may be empty or fail to be the token list of an
+expression, and a number token `(0, n)` may carry `n = 0`; that the list is the token list of
+an expression with positive numbers and that `0 < K` belong to `WellFormed`. -/
 abbrev IntegerExpressionMembershipInstance := List (ℕ × ℕ) × ℕ
 
 /-- Well-formedness of an instance: the token list is the prefix token list of an integer
@@ -106,18 +108,12 @@ noncomputable def integerExpressionMembershipDec :
   | some i => decide (WellFormed i ∧ IntegerExpressionMembershipFeasible i)
   | none => false
 
-/-- **INTEGER EXPRESSION MEMBERSHIP belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted integerExpressionMembership_mem_NP :
-    integerExpressionMembershipDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to INTEGER EXPRESSION MEMBERSHIP.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [AN18]; Stockmeyer and Meyer
-(1973); McKenzie and Wagner (2007), Theorem 2.3(i). -/
-public theorem_wanted satDec_polyManyOneRed_integerExpressionMembership :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec integerExpressionMembershipDec
+/-- **INTEGER EXPRESSION MEMBERSHIP is NP-complete.** Source: Garey and Johnson (1979), [AN18];
+Stockmeyer and Meyer (1973); McKenzie and Wagner (2007), Theorem 2.3(i). -/
+public theorem_wanted integerExpressionMembership_npComplete :
+    integerExpressionMembershipDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L integerExpressionMembershipDec
 
 end MetaMathlibExt.Complexity.NPComplete.IntegerExpressionMembership

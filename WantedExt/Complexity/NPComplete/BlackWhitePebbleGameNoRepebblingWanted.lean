@@ -20,7 +20,6 @@ doi:10.1007/BF00264496 (cited by Johnson as a 1980 manuscript; full text not ava
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -124,18 +123,12 @@ noncomputable def blackWhitePebbleGameNoRepebblingDec :
   | some i => decide (WellFormed i ∧ BlackWhitePebbleGameNoRepebblingFeasible i)
   | none => false
 
-/-- **BLACK-WHITE PEBBLE GAME WITHOUT RE-PEBBLING belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted blackWhitePebbleGameNoRepebbling_mem_NP :
-    blackWhitePebbleGameNoRepebblingDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to BLACK-WHITE PEBBLE GAME WITHOUT RE-PEBBLING.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Johnson (1983), NP-completeness column, THE PEBBLE GAME;
-Lengauer (1981). -/
-public theorem_wanted satDec_polyManyOneRed_blackWhitePebbleGameNoRepebbling :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec blackWhitePebbleGameNoRepebblingDec
+/-- **BLACK-WHITE PEBBLE GAME WITHOUT RE-PEBBLING is NP-complete.** Source: Johnson (1983),
+NP-completeness column, THE PEBBLE GAME; Lengauer (1981). -/
+public theorem_wanted blackWhitePebbleGameNoRepebbling_npComplete :
+    blackWhitePebbleGameNoRepebblingDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L blackWhitePebbleGameNoRepebblingDec
 
 end MetaMathlibExt.Complexity.NPComplete.BlackWhitePebbleGameNoRepebbling

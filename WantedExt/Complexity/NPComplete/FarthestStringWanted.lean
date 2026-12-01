@@ -18,7 +18,6 @@ doi:10.1016/S0890-5401(03)00057-9 (preliminary version: Proc. 10th ACM-SIAM SODA
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -96,17 +95,11 @@ noncomputable def farthestStringDec :
   | some i => decide (WellFormed i ∧ FarthestStringFeasible i)
   | none => false
 
-/-- **FARTHEST STRING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted farthestString_mem_NP :
-    farthestStringDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to FARTHEST STRING.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Lanctot, Li, Ma, Wang, and Zhang (2003). -/
-public theorem_wanted satDec_polyManyOneRed_farthestString :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec farthestStringDec
+/-- **FARTHEST STRING is NP-complete.** Source: Lanctot, Li, Ma, Wang, and Zhang (2003). -/
+public theorem_wanted farthestString_npComplete :
+    farthestStringDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L farthestStringDec
 
 end MetaMathlibExt.Complexity.NPComplete.FarthestString

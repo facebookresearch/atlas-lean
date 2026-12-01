@@ -20,7 +20,6 @@ Computer Science 32, Springer (1975), 358-361, doi:10.1007/3-540-07389-2_221.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -82,17 +81,12 @@ noncomputable def minimumAxiomSetAllSentencesTrueDec :
   | some i => decide (WellFormed i ∧ MinimumAxiomSetFeasible i)
   | none => false
 
-/-- **MINIMUM AXIOM SET with all sentences true belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted minimumAxiomSetAllSentencesTrue_mem_NP :
-    minimumAxiomSetAllSentencesTrueDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM AXIOM SET with all sentences true.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO17]; Pudlák (1975). -/
-public theorem_wanted satDec_polyManyOneRed_minimumAxiomSetAllSentencesTrue :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumAxiomSetAllSentencesTrueDec
+/-- **MINIMUM AXIOM SET with all sentences true is NP-complete.** Source: Garey and Johnson
+(1979), [LO17]; Pudlák (1975). -/
+public theorem_wanted minimumAxiomSetAllSentencesTrue_npComplete :
+    minimumAxiomSetAllSentencesTrueDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L minimumAxiomSetAllSentencesTrueDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumAxiomSetAllSentencesTrue

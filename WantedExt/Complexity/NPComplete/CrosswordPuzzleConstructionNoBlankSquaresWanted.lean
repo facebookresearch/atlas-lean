@@ -19,7 +19,6 @@ algorithms", Scientific American 238(1) (1978), 96-109, doi:10.1038/scientificam
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -77,18 +76,12 @@ noncomputable def crosswordPuzzleConstructionNoBlankSquaresDec :
   | some i => decide (WellFormed i ∧ CrosswordPuzzleConstructionFeasible i)
   | none => false
 
-/-- **CROSSWORD PUZZLE CONSTRUCTION with no blank squares belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted crosswordPuzzleConstructionNoBlankSquares_mem_NP :
-    crosswordPuzzleConstructionNoBlankSquaresDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to CROSSWORD PUZZLE CONSTRUCTION with no blank squares.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GP14], comment; Lewis and
-Papadimitriou (1978). -/
-public theorem_wanted satDec_polyManyOneRed_crosswordPuzzleConstructionNoBlankSquares :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec crosswordPuzzleConstructionNoBlankSquaresDec
+/-- **CROSSWORD PUZZLE CONSTRUCTION with no blank squares is NP-complete.** Source: Garey and
+Johnson (1979), [GP14], comment; Lewis and Papadimitriou (1978). -/
+public theorem_wanted crosswordPuzzleConstructionNoBlankSquares_npComplete :
+    crosswordPuzzleConstructionNoBlankSquaresDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L crosswordPuzzleConstructionNoBlankSquaresDec
 
 end MetaMathlibExt.Complexity.NPComplete.CrosswordPuzzleConstructionNoBlankSquares

@@ -117,6 +117,8 @@
 
 ## [The summing loop of the SUBSET-SUM verifier to Binary addition of framed numbers in quadratic time](part-06/README.md)
 
+- [Count pick](part-06/count-pick.md)
+- [Ss Check encode](part-06/ss-check-encode.md)
 - [The summing loop of the SUBSET-SUM verifier](part-06/loop-run.md)
 - [Cubic bound on the verifier's phase costs](part-06/cost-le.md)
 - [The SUBSET-SUM verifier machine](part-06/run.md)
@@ -145,3 +147,4 @@
 - [Finite Field Subset Sum Dec](part-07/finite-field-subset-sum-dec.md)
 - [FINITE-FIELD SUBSET SUM belongs to NP](part-07/finite-field-subset-sum-mem-np.md)
 - [SAT reduces to FINITE-FIELD SUBSET SUM](part-07/sat-dec-poly-many-one-red-finite-field-s.md)
+- [FINITE-FIELD SUBSET SUM is NP-complete](part-07/finite-field-subset-sum-is-np-complete.md)

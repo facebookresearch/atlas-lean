@@ -21,11 +21,8 @@ P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems* (web
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MaxSatWanted
+public import CSLibExt.Complexity.NPComplete.MaximumKSatisfiabilityDefs
 
 @[expose] public section
 
@@ -70,33 +67,13 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- Well-formedness of an instance for the constant `k`: a well-formed MAXIMUM SATISFIABILITY
-instance (variables below the variable count) in which every clause has at most `k` literals,
-and `0 < K`. -/
-def WellFormed (k : ℕ) (i : MaxSatInstance) : Prop :=
-  MaxSat.WellFormed i ∧ (∀ clause ∈ i.2.1, clause.length ≤ k) ∧ 0 < i.2.2
-
-open Classical in
-/-- MAXIMUM K-SATISFIABILITY for the constant `k` as a decision problem over bitstrings. -/
-noncomputable def maximumKSatisfiabilityDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaxSatInstance) x with
-  | some i => decide (WellFormed k i ∧ MaxSatFeasible i)
-  | none => false
-
-/-- **MAXIMUM K-SATISFIABILITY belongs to NP for every fixed `k ≥ 2`.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted maximumKSatisfiability_mem_NP (k : ℕ) (hk : 2 ≤ k) :
-    maximumKSatisfiabilityDec k ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MAXIMUM K-SATISFIABILITY for every fixed `k ≥ 2`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey, Johnson and Stockmeyer (1976); Garey and Johnson
-(1979), [LO5]; Crescenzi and Kann, MAXIMUM K-SATISFIABILITY. -/
-public theorem_wanted satDec_polyManyOneRed_maximumKSatisfiability (k : ℕ) (hk : 2 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (maximumKSatisfiabilityDec k)
+/-- **MAXIMUM K-SATISFIABILITY is NP-complete for every fixed `k ≥ 2`.** Source: Garey, Johnson
+and Stockmeyer (1976); Garey and Johnson (1979), [LO5]; Crescenzi and Kann, MAXIMUM
+K-SATISFIABILITY. -/
+public theorem_wanted maximumKSatisfiability_npComplete (k : ℕ) (hk : 2 ≤ k) :
+    maximumKSatisfiabilityDec k ∈ MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L (maximumKSatisfiabilityDec k)
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumKSatisfiability

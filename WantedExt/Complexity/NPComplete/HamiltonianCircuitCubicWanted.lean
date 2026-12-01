@@ -19,7 +19,6 @@ NP-complete", SIAM Journal on Computing 5 (1976), 704-714, doi:10.1137/0205049.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -62,18 +61,14 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- **HAMILTONIAN CIRCUIT ON CUBIC GRAPHS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitCubic_mem_NP :
-    HamiltonianCircuitRegular.hamiltonianCircuitRegularDec 3 ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to HAMILTONIAN CIRCUIT ON CUBIC GRAPHS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Garey, Johnson and Tarjan
-(1976). -/
-public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitCubic :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (HamiltonianCircuitRegular.hamiltonianCircuitRegularDec 3)
+/-- **HAMILTONIAN CIRCUIT ON CUBIC GRAPHS is NP-complete**: HAMILTONIAN CIRCUIT on `k`-regular
+graphs for `k = 3`. Source: Garey and Johnson (1979), [GT37]; Garey, Johnson and Tarjan (1976). -/
+public theorem_wanted hamiltonianCircuitCubic_npComplete :
+    HamiltonianCircuitRegular.hamiltonianCircuitRegularDec 3 ∈
+        MetaMathlibExt.ComplexityTheory.NP ∧
+      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
+        L ∈ MetaMathlibExt.ComplexityTheory.NP →
+          Cslib.CookLevin.PolyManyOneRed L
+            (HamiltonianCircuitRegular.hamiltonianCircuitRegularDec 3)
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitCubic

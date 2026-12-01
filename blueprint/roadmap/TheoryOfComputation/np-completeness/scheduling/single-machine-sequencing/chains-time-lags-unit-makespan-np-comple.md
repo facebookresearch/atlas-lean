@@ -4,7 +4,7 @@ The decision problem SINGLE-MACHINE UNIT JOBS WITH CHAINS AND TIME LAGS, MAKESPA
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP](chains-time-lags-unit-makespan-mem-np.md), and [SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times](sat-dec-poly-many-one-red-chains-time-la.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP](part-01/chains-time-lags-unit-makespan-mem-np.md), and [SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times](part-01/sat-dec-poly-many-one-red-chains-time-la.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [SINGLE-MACHINE MAKESPAN with chains, time 
 
 ## Proof depends on
 
-- [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP](chains-time-lags-unit-makespan-mem-np.md)
-- [SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times](sat-dec-poly-many-one-red-chains-time-la.md)
+- [SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP](part-01/chains-time-lags-unit-makespan-mem-np.md)
+- [SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times](part-01/sat-dec-poly-many-one-red-chains-time-la.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

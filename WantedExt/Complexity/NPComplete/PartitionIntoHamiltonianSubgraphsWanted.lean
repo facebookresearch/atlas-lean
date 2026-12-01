@@ -50,19 +50,18 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n` (vertices `Fin n`) and the arc list; a pair `(u, v)` is the
 arc `u → v`. -/
 abbrev PartitionIntoHamiltonianSubgraphsInstance := ℕ × List (ℕ × ℕ)
 
-/-- The directed graph of the instance, with an arc `u → v` for each pair `(u, v)` of the arc
-list. -/
+/-- The directed graph of the instance on the vertices below `n`, with an arc `u → v` for each
+pair `(u, v)` of the arc list with both endpoints below `n`. Pairs with an endpoint at least `n`
+give no arc, and a listed pair `(u, u)` gives a loop. -/
 def Graph (i : PartitionIntoHamiltonianSubgraphsInstance) : Digraph (Fin i.1) where
   Adj u v := ((u : ℕ), (v : ℕ)) ∈ i.2
 

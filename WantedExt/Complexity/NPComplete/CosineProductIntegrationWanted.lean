@@ -62,11 +62,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
 -/
 
 /-- An instance: the sequence `(a₁, ..., aₙ)`, each integer as a pair (positive part,
@@ -93,8 +91,11 @@ noncomputable def cosineProductIntegrationNonzeroDec :
   | some i => decide (WellFormed i ∧ CosineProductIntegrationNonzeroFeasible i)
   | none => false
 
-/-- **COSINE PRODUCT INTEGRATION (nonzero form) belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
+/-- **COSINE PRODUCT INTEGRATION (nonzero form) belongs to NP.** A certificate is a sign vector
+$\varepsilon \in \{\pm 1\}^n$ with $\sum_i \varepsilon_i a_i = 0$. Writing
+$\cos x = (e^{ix} + e^{-ix})/2$ and using $\int_0^{2\pi} \cos(k\theta)\,d\theta = 2\pi\,[k = 0]$
+for an integer $k$, the integral equals $2\pi \cdot 2^{-n}$ times the number of such sign
+vectors, so it is nonzero exactly when one exists. -/
 public theorem_wanted cosineProductIntegrationNonzero_mem_NP :
     cosineProductIntegrationNonzeroDec ∈ Cslib.Complexity.NP
 
