@@ -89,7 +89,7 @@ def ConceptSatisfiable (T : TBox ConceptName Role) (C : Concept ConceptName Role
     I.ModelsTBox T ∧ ∃ x, Satisfies I.modal x C
 
 /-- `C` is subsumed by `D` relative to `T` if their inclusion holds in every model of `T`. -/
-def Subsumes (T : TBox ConceptName Role) (C D : Concept ConceptName Role) : Prop :=
+def IsSubsumedBy (T : TBox ConceptName Role) (C D : Concept ConceptName Role) : Prop :=
   ∀ I : Interpretation.{u, v, 0, d} ConceptName Role Empty,
     I.ModelsTBox T → ∀ x, Satisfies I.modal x C → Satisfies I.modal x D
 
@@ -105,8 +105,9 @@ def Entails (T : TBox ConceptName Role) (A : ABox ConceptName Role Individual)
     I.ModelsTBox T → I.ModelsABox A → α.Holds I
 
 /-- Subsumption reduces to unsatisfiability of `C ⊓ ¬D` under the same TBox. -/
-theorem subsumes_iff_not_satisfiable (T : TBox ConceptName Role) (C D : Concept ConceptName Role) :
-    Subsumes.{u, v, d} T C D ↔ ¬ ConceptSatisfiable.{u, v, d} T (C.and D.not) := by
+theorem isSubsumedBy_iff_not_satisfiable (T : TBox ConceptName Role)
+    (C D : Concept ConceptName Role) :
+    IsSubsumedBy.{u, v, d} T C D ↔ ¬ ConceptSatisfiable.{u, v, d} T (C.and D.not) := by
   classical
   constructor
   · intro h ⟨I, hT, x, hx⟩

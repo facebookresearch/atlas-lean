@@ -108,20 +108,24 @@ example : ¬ ConceptSatisfiable.{0, 0, 0} noTrueConcept (.atom true) := by
   rintro ⟨I, hT, x, hx⟩
   exact hT ⟨.atom true, .false⟩ (by simp [noTrueConcept]) x hx
 
-example : ¬ Subsumes.{0, 0, 0} [] (.atom true : TestConcept) (.atom false) := by
+example : ¬ IsSubsumedBy.{0, 0, 0} [] (.atom true : TestConcept) (.atom false) := by
   intro h
   exact Bool.noConfusion (h namelessModel (by simp [Interpretation.ModelsTBox]) true rfl)
 
-private theorem subsumesFalse :
-    Subsumes.{0, 0, 0} noTrueConcept (.atom true) .false := by
+example : IsSubsumedBy.{0, 0, 0} [] (.false : TestConcept) .true := by
+  intro _ _ _ h
+  exact h.elim
+
+private theorem isSubsumedByFalse :
+    IsSubsumedBy.{0, 0, 0} noTrueConcept (.atom true) .false := by
   intro I hT x hx
   exact hT ⟨.atom true, .false⟩ (by simp [noTrueConcept]) x hx
 
 example : ¬ ConceptSatisfiable.{0, 0, 0} noTrueConcept
     ((.atom true : TestConcept).and (.false : TestConcept).not) :=
-  (subsumes_iff_not_satisfiable noTrueConcept _ _).mp subsumesFalse
+  (isSubsumedBy_iff_not_satisfiable noTrueConcept _ _).mp isSubsumedByFalse
 
--- Even when there are no individual names, an empty domain cannot satisfy this TBox.
+-- The inclusion `⊤ ⊑ ⊥` has no ALC model, even without individual names.
 example : ¬ Consistent.{0, 0, 0, 0} ([⟨.true, .false⟩] : TBox Bool Unit)
     ([] : ABox Bool Unit PEmpty) := by
   rintro ⟨I, hT, _⟩
