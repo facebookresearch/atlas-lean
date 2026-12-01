@@ -1,4 +1,4 @@
-# Metric and nonlinear geometry of Banach spaces
+# Metric and nonlinear geometry
 
 - [Quantified bi-Lipschitz equivalence without a linear isomorphism](bilipschitz-equivalence-without-linear-isomorphism.md)
 - [Nontrivial Markov type and uniformly convex renorming](markov-type-and-uniformly-convex-renorming.md)
