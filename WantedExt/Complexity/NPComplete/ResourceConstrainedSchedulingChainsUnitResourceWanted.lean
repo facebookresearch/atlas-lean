@@ -21,6 +21,7 @@ NP-Completeness*, W. H. Freeman (1979), problem [SS10] RESOURCE CONSTRAINED SCHE
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -66,11 +67,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- The partial order is a set of chains: no task has more than one immediate successor, and no
@@ -95,13 +94,18 @@ noncomputable def resourceConstrainedSchedulingChainsUnitResourceDec :
   | some i => decide (WellFormed i ∧ PrecedenceFeasible i)
   | none => false
 
-/-- **RESOURCE CONSTRAINED SCHEDULING with two processors, chains and a unit resource is
-NP-complete.** Source: Błażewicz, Lenstra and Rinnooy Kan (1983), Theorem 7; Garey and Johnson
-(1979), [SS10]. -/
-public theorem_wanted resourceConstrainedSchedulingChainsUnitResource_npComplete :
-    resourceConstrainedSchedulingChainsUnitResourceDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L resourceConstrainedSchedulingChainsUnitResourceDec
+/-- **RESOURCE CONSTRAINED SCHEDULING with two processors, chains and a unit resource belongs to
+NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted resourceConstrainedSchedulingChainsUnitResource_mem_NP :
+    resourceConstrainedSchedulingChainsUnitResourceDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to RESOURCE CONSTRAINED SCHEDULING with two processors, chains and a unit
+resource.** The reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Błażewicz, Lenstra and Rinnooy Kan (1983), Theorem 7; Garey
+and Johnson (1979), [SS10]. -/
+public theorem_wanted satDec_polyManyOneRed_resourceConstrainedSchedulingChainsUnitResource :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec resourceConstrainedSchedulingChainsUnitResourceDec
 
 end MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingChainsUnitResource
