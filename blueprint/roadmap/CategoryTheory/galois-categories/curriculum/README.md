@@ -71,7 +71,7 @@ an exposition: it states no result of its own and counts toward no total.
 7. **Example: covering spaces and schemes.** Finite coverings of a connected, locally
    connected space (Lenstra §3), and finite étale covers of a connected scheme (Lenstra §5). The
    latter give the étale fundamental group, stated in
-   [the étale fundamental group and first étale cohomology](../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group-and-first-cohomology.md).
+   [the étale fundamental group and first étale cohomology](../../../AlgebraicGeometry/grothendieck-topologies/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md).
 
 ## Examples and exercises
 
