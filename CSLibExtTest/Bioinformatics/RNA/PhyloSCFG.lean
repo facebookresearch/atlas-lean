@@ -22,8 +22,8 @@ import Mathlib.Tactic.NormNum
   mismatched (pairing) states and `1/10` on the two matched ones, fRNA prior `1/2` on each of the
   two structures and background prior `1`:
   * for the columns `false`, `true`, `P(x | φ_fRNA) = 1/2 · 1/4 + 1/2 · 2/5 = 13/40`,
-    `P(x | φ_bg) = 1/4`, the score is `log (13/10) > 0` (also through the pair ratio), and the
-    pair `(0, 1)` is the predicted structure;
+    `P(x | φ_bg) = 1/4`, the score is `log (13/10) > 0` (also through the pair ratio), its value
+    per column `log (13/10) / 2`, and the pair `(0, 1)` is the predicted structure;
   * for the columns `false`, `false`, the score is `log (7/10) < 0` and the predicted structure
     is empty.
 * Non-vacuity of the positivity hypotheses: with rate matrices with unit jump rates and branches
@@ -131,6 +131,12 @@ theorem foldPotentialScore_xPair :
 example : 0 < foldPotentialScore (cherry 0) 0 π₁ 0 π₂ prior₀ 1 2 xPair := by
   rw [foldPotentialScore_xPair]
   exact Real.log_pos (by norm_num)
+
+/-- Per column, over the two columns, the score is `log (13/10) / 2`. -/
+example : normalizedFoldPotentialScore (cherry 0) 0 π₁ 0 π₂ prior₀ 1 2 xPair =
+    Real.log (13 / 10) / 2 := by
+  rw [normalizedFoldPotentialScore, foldPotentialScore_xPair]
+  norm_num
 
 /-- The same value through the pair ratio `(2/5) / (1/2 · 1/2) = 8/5`:
 `log (1/2 + 1/2 · 8/5) = log (13/10)`. -/
