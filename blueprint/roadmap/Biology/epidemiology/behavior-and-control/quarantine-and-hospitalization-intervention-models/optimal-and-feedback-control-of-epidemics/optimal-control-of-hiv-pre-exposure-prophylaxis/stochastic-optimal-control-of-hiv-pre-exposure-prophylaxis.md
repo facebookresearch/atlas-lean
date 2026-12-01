@@ -16,12 +16,24 @@ $$J(u) = \mathbb{E}\Big[\int_0^T \big(w_1 I(t) + w_2\,u(t)^2\big)\,dt\Big], \qqu
 
 $$\hat u(t) = \min\Big\{\max\Big\{0,\ \frac{S(t)\,\big(p_1(t) - p_5(t)\big)}{2 w_2}\Big\},\ 1\Big\},$$
 
-where $(p,q)$ is the unique solution of the linear adjoint backward SDE system of the stochastic maximum principle and $p_1, p_5$ are the adjoints of $S$ and $E$.
+where $\mathbf p = (p_1,\dots,p_5)$ and $\mathbf q = (q_1,\dots,q_5)$, the adjoints of $(S, I, C, A, E)$, form the unique adapted solution of the linear adjoint BSDE system $d\mathbf p = -\nabla_x \mathcal H\,dt + \mathbf q\,dB$, $\mathbf p(T) = 0$ (the source's (4.4)–(4.5)) for the Hamiltonian $\mathcal H = w_1 I + w_2 u^2 + b \cdot \mathbf p + g \cdot \mathbf q$, in which $b$ is the drift and $g = (-\sigma\Phi S,\ \sigma\Phi S,\ 0,\ 0,\ 0)$ the diffusion coefficient of the state system. Along the optimal pair this system reads
+
+$$
+\begin{aligned}
+dp_1 &= \big[(\beta\Phi + \mu + \psi + \hat u)\,p_1 - \beta\Phi\,p_2 - (\psi + \hat u)\,p_5 + \sigma\Phi\,(q_1 - q_2)\big]\,dt + q_1\,dB,\\
+dp_2 &= \big[-w_1 + \beta S\,(p_1 - p_2) + \xi_3\,p_2 - \phi\,p_3 - \rho\,p_4 + \sigma S\,(q_1 - q_2)\big]\,dt + q_2\,dB,\\
+dp_3 &= \big[\beta\eta_C S\,(p_1 - p_2) - \omega\,p_2 + \xi_2\,p_3 + \sigma\eta_C S\,(q_1 - q_2)\big]\,dt + q_3\,dB,\\
+dp_4 &= \big[\beta\eta_A S\,(p_1 - p_2) - \alpha\,p_2 + \xi_1\,p_4 + \sigma\eta_A S\,(q_1 - q_2)\big]\,dt + q_4\,dB,\\
+dp_5 &= \big[-\theta\,p_1 + \xi_4\,p_5\big]\,dt + q_5\,dB, \qquad p_i(T) = 0 \quad (i = 1,\dots,5).
+\end{aligned}
+$$
+
+(The source's (4.5) prints the $p_1$ term of $dp_4$ as $-\beta x_1\eta_A p_1$; differentiating $\mathcal H$ in $A$ gives $+\beta\eta_A S\,p_1$, the analogue of the $dp_3$ line. Its matrix form (4.2) also omits $\theta E$ from the drift of $S$, which (4.5) keeps through $-\theta p_1$ in $dp_5$. The formula for $\hat u$ uses only $\partial_u \mathcal H = 2w_2 u - S\,(p_1 - p_5)$ and is unaffected by either slip.)
 3. (Budget constraints by Lagrange multipliers.) For a constraint $\mathbb{E}\big[\int_0^T M(t,X,u)\,dt\big] = 0$ (Type I) or $\int_0^T M(t,X,u)\,dt = 0$ almost surely (Type II), suppose the penalised unconstrained problem with multiplier $\lambda \in \mathbb{R}$ (Type I) or random multiplier $\mu$ (Type II) is solvable by $u^\ast_\lambda$. If some $\lambda_0$ makes $u^\ast_{\lambda_0}$ satisfy the constraint, then $u^\ast_{\lambda_0}$ solves the constrained problem; for an inequality constraint $\mathbb{E}\big[\int_0^T M\,dt\big] \le 0$ (respectively $\int_0^T M\,dt \le 0$ almost surely) the same holds when $\lambda_0 \ge 0$ (respectively $\mu_0 \ge 0$ almost surely) and $u^\ast_{\lambda_0}$ attains the constraint with equality.
 
 ## Expansion
 
-Positivity and global existence follow from a Lyapunov argument on $\sum \log$ of the components, as for the uncontrolled stochastic HIV/PrEP model, because $u \in [0,1]$ enters only as a bounded extra removal rate from $S$ to $E$. The Hamiltonian is $H = w_1 I + w_2 u^2 + p \cdot b(X,u) + q \cdot \sigma(X)$, whose $u$-dependent part is $w_2 u^2 - u\,S\,(p_1 - p_5)$, a convex parabola; minimising it over $[0,1]$ gives the clipped formula, which reads as "put more people on PrEP when the shadow value of a susceptible exceeds that of a PrEP user, scaled by the number of susceptibles". The Lagrange theorems are the stochastic analogue of weak duality: if the penalised optimum happens to be feasible, no feasible control can beat it, since it beats every control on the penalised objective and the penalty vanishes on the feasible set. A budget such as $S(t)u(t) \le \mathcal{V}$ is handled this way after relaxing it to an expected or pathwise integral constraint.
+Positivity and global existence follow from a Lyapunov argument on $\sum \log$ of the components, as for the uncontrolled stochastic HIV/PrEP model, because $u \in [0,1]$ enters only as a bounded extra removal rate from $S$ to $E$. The $u$-dependent part of the Hamiltonian $\mathcal H$ of item 2 is $w_2 u^2 - u\,S\,(p_1 - p_5)$, a convex parabola; minimising it over $[0,1]$ gives the clipped formula, which reads as "put more people on PrEP when the shadow value of a susceptible exceeds that of a PrEP user, scaled by the number of susceptibles". The Lagrange theorems are the stochastic analogue of weak duality: if the penalised optimum happens to be feasible, no feasible control can beat it, since it beats every control on the penalised objective and the penalty vanishes on the feasible set. A budget such as $S(t)u(t) \le \mathcal{V}$ is handled this way after relaxing it to an expected or pathwise integral constraint.
 
 ## Sources
 

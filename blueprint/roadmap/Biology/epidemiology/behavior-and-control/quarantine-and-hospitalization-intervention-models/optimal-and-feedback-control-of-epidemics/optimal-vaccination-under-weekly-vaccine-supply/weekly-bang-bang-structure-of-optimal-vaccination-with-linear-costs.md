@@ -8,6 +8,23 @@ with $f_i \ge 0$ the force of infection, $g$ the within-group progression ($\sum
 
 $$J[u] = c_v\,V(T) + \sum_{i=1}^K \int_0^T n_i\, f_0\big(x^{(i)}(t)\big)\,dt, \qquad c_v > 0.$$
 
+**Adjoints.** For a process $(\boldsymbol s, \boldsymbol x, V, u)$ the Pontryagin Hamiltonian (the source's (9), in the maximum-principle sign convention) is
+
+$$H = -\sum_{i=1}^K \psi_i^s\,s^{(i)}\big(f_i(\boldsymbol x) + u_i\big) + \sum_{i=1}^K \big\langle \psi^{x^{(i)}},\ s^{(i)} f_i(\boldsymbol x)\,e_1 + g(x^{(i)})\big\rangle + \psi^V \sum_{i=1}^K u_i\,n_i\,s^{(i)} - \lambda\Big(\sum_{i=1}^K u_i\,n_i\,s^{(i)} - D_\epsilon'(t)\Big) - \lambda_0 \sum_{i=1}^K n_i\,f_0(x^{(i)}),$$
+
+with $\psi^{x^{(i)}} = (\psi_1^{x^{(i)}},\dots,\psi_d^{x^{(i)}})$. The multipliers of an optimal process (the source's Sec. III, (10)–(14)) are a scalar $\lambda_0 \ge 0$, absolutely continuous $\psi_i^s$, $\psi_k^{x^{(i)}}$, $\psi^V$, a function $\lambda$ that is constant on every interval where $V < D_\epsilon$, left-continuous on $(0,T)$ and nonincreasing with $\lambda(T) = 0$ (so $\lambda \ge 0$), and essentially bounded $r_j, r_{j+K} \ge 0$, with $\lambda_0$, $\psi$ and $\lambda$ not all zero, such that for $i, j = 1,\dots,K$ and $k = 1,\dots,d$
+
+$$
+\begin{aligned}
+\dot\psi_i^s &= (\psi_i^s - \psi_1^{x^{(i)}})\,f_i(\boldsymbol x) - \big((\psi^V - \lambda)\,n_i - \psi_i^s\big)\,u_i + r_i\,u_i,\\
+\dot\psi_k^{x^{(i)}} &= \sum_{j=1}^K (\psi_j^s - \psi_1^{x^{(j)}})\,s^{(j)}\,\frac{\partial f_j}{\partial x_k^{(i)}}(\boldsymbol x) - \sum_{l=1}^d \psi_l^{x^{(i)}}\,\frac{\partial g_l}{\partial x_k}(x^{(i)}) + \lambda_0\,n_i\,\frac{\partial f_0}{\partial x_k}(x^{(i)}), \qquad \dot\psi^V = 0,\\
+\psi_i^s(T) &= \psi_k^{x^{(i)}}(T) = 0, \qquad \psi^V(T) = -\lambda_0\,c_v,\\
+\big((\psi^V - \lambda)\,n_j - \psi_j^s\big)\,s^{(j)} &= r_j\,s^{(j)} - r_{j+K}, \qquad r_j\big(u_j s^{(j)} - v_j^{\max}\big) = r_{j+K}\,u_j = 0 \quad \text{a.e. in } [0,T].
+\end{aligned}
+$$
+
+The first two lines are $-\partial H/\partial s^{(i)}$ and $-\partial H/\partial x_k^{(i)}$, plus the mixed-constraint term $r_i u_i$. Once $\lambda_0 > 0$ one may take $\lambda_0 = 1$; then $\psi^V \equiv -c_v$, and multiplying the stationarity condition by $u_i/s^{(i)}$ reduces the first line to $\dot\psi_i^s = (\psi_i^s - \psi_1^{x^{(i)}})\,f_i(\boldsymbol x)$. The adjoints in item 1 below are these, with $\lambda_0 = 1$.
+
 **Theorem.** Solutions exist, are unique, stay nonnegative with $s^{(i)} \ge l_i > 0$, and the problem has a global minimiser whose Pontryagin multiplier is normal ($\lambda_0 > 0$). Assume further that $f_i$, $f_0$ and $g$ are linear with $\beta_{ij} = \nabla_{x^{(i)}} f_j \ge 0$, $\nabla f_0 \ge 0$, $Dg$ Metzler, that vaccination reaches at least one cost-bearing state, and that $f_i(\boldsymbol{x}(t)) > 0$. Then on every week window $W_{w,\epsilon} = [7w + \epsilon,\, 7(w+1) - \epsilon]$:
 1. (Shadow prices.) The adjoints satisfy $\psi_1^{x^{(i)}}(t) < \psi_i^{s}(t) < 0$, $\dot\psi_i^s > 0$, $\dot\psi_1^{x^{(i)}} \ge 0$.
 2. (No singular arcs.) There is no open interval on which $0 < u_i s^{(i)} < v_i^{\max}$ almost everywhere, so each group is vaccinated either at full capacity or not at all.
