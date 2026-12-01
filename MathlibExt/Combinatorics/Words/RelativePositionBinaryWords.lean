@@ -44,6 +44,12 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 public def BothLettersInfinite (w : ℕ → Bool) : Prop :=
   {i | w i = true}.Infinite ∧ {i | w i = false}.Infinite
 
+/-- **Occurrence-set characterization of `BothLettersInfinite`.** A binary word has both letters
+infinitely often exactly when each of its two sets of occurrence indices is infinite. -/
+public theorem bothLettersInfinite_iff {w : ℕ → Bool} :
+    BothLettersInfinite w ↔ {i | w i = true}.Infinite ∧ {i | w i = false}.Infinite :=
+  Iff.rfl
+
 /-- **Position function of a letter.** For an infinite binary word $w = \ell_0 \ell_1 \cdots$,
 a letter $\alpha$ and $n \ge 1$, $p_\alpha(n)$ is the position of the $n$-th occurrence of $\alpha$
 in $w$, counting positions from $0$; that is, $p_\alpha(n)$ is the $n$-th smallest index $i$ with
@@ -57,6 +63,11 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 (definition of position functions). -/
 public noncomputable def letterPosition (w : ℕ → Bool) (α : Bool) (n : ℕ) : ℕ :=
   Nat.nth (fun i => w i = α) (n - 1)
+
+/-- **Zero-based enumeration of letter positions.** The position returned at index $n$ is the
+$(n-1)$-indexed element of the set of occurrences, with subtraction in the natural numbers. -/
+public theorem letterPosition_eq_nth (w : ℕ → Bool) (α : Bool) (n : ℕ) :
+    letterPosition w α n = Nat.nth (fun i => w i = α) (n - 1) := rfl
 
 /-- **Relative position function.** Let $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over
 $\{a, b\}$, and for a letter $\alpha$ and $n \ge 1$ let $p_\alpha(n)$ be the position (counting
@@ -164,6 +175,12 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, S
 (definition of the counting function). -/
 public def letterCount (w : ℕ → Bool) (α : Bool) (m : ℕ) : ℕ :=
   ((Finset.range m).filter fun i => w i = α).card
+
+/-- **Letter counts as predicate counts.** The count of $\alpha$ in the first $m$ letters is the
+number of indices below $m$ at which the word takes the value $\alpha$. -/
+public theorem letterCount_eq_count (w : ℕ → Bool) (α : Bool) (m : ℕ) :
+    letterCount w α m = Nat.count (fun i => w i = α) m :=
+  (Nat.count_eq_card_filter_range (fun i => w i = α) m).symm
 
 /-- **The letter-counting function at zero.** For every infinite binary word $w$ and every
 letter $\alpha$, $\#_\alpha(0) = 0$, where $\#_\alpha(m)$ is the number of letters $\alpha$ among

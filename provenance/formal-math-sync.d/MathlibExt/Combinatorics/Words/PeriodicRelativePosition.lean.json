@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Words/PeriodicRelativePosition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "75b95a59ede35f60a2c890c068cb7cf967d97ab37a72dd602c0f3ce586033a70", "rationale": "Prove the statement of Corollary 17 moved from WantedExt/Combinatorics/RelativePositionBinaryWordsWanted.lean, keeping its qualified name, statement, and docstring. Also: Prove Lemma 19 in the existing periodic-word module while preserving its statement, docstring and public import path."}
+  ]
+}
