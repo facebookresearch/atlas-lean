@@ -47,7 +47,8 @@ The carrier is in the universe of the atom type, as in first-order satisfiabilit
 def GlobalSatisfiable (Φ : frameLanguage.Sentence) (φ : Cslib.Modal.Formula Atom) : Prop :=
   ∃ (V : Type u) (M : KripkeModel V Atom), FrameModels M Φ ∧ M.Valid φ
 
-/-- There is such a model with a finite carrier. -/
+/-- There is a Kripke model with a finite carrier on a frame realizing `Φ` in which `φ`
+holds at every world. The carrier is in the universe of the atom type. -/
 def FiniteGlobalSatisfiable (Φ : frameLanguage.Sentence) (φ : Cslib.Modal.Formula Atom) : Prop :=
   ∃ (V : Type u) (M : KripkeModel V Atom), Finite V ∧ FrameModels M Φ ∧ M.Valid φ
 
