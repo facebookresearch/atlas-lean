@@ -4,7 +4,7 @@ In a finite school-choice market, students have strict preferences including an 
 
 ## Idea
 
-A quota leaves a seat unavailable to a majority applicant even when no minority applicant wants it. A reserve instead changes priority while allowing the seat to be filled. Comparing the resulting blocking pairs explains why the policies can produce different stable outcomes.
+A quota leaves a seat unavailable to a majority applicant even when no minority applicant wants it. A reserve instead changes priority while allowing the seat to be filled.
 
 ## Statements
 
