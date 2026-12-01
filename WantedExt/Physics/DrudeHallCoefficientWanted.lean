@@ -11,7 +11,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-! # The Hall coefficient of the Drude model -/
 
@@ -31,9 +30,12 @@ a steady state, `dv/dt = 0`, so `q * (E + v × B) - (m / τ) * v = 0`. Then
 The components are indexed `0, 1, 2` for `x, y, z`.
 
 Sources: TU Delft, *Open Solid State Notes*, chapter "Drude model", section on the Hall effect;
-P. Drude, *Zur Elektronentheorie der Metalle*, Annalen der Physik 306 (1900), 566–613. -/
+P. Drude, *Zur Elektronentheorie der Metalle*, Annalen der Physik 306 (1900), 566–613, for the
+model; P. Drude, *Zur Elektronentheorie der Metalle; II. Teil. Galvanomagnetische und
+thermomagnetische Effecte*, Annalen der Physik 308 (1900), 369–402, §2, eq. (18), for the Hall
+field. -/
 public theorem_wanted drude_hall_coefficient {q m n τ b : ℝ} (hq : q ≠ 0) (hm : 0 < m)
-    (hn : 0 < n) (hτ : 0 < τ) (E v : Fin 3 → ℝ)
+    (hn : 0 < n) (hτ : 0 < τ) {E v : Fin 3 → ℝ}
     (hSteady : q • (E + v ⨯₃ ![0, 0, b]) - (m / τ) • v = 0) :
     let j : Fin 3 → ℝ := (n * q) • v
     E = (m / (n * q ^ 2 * τ)) • j - (1 / (n * q)) • (j ⨯₃ ![0, 0, b]) ∧
