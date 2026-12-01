@@ -51,16 +51,21 @@ discrete topology, on which `σ : Gal(L/K)` acts by applying `σ` to the coordin
 noncomputable abbrev pointsTopRep : TopRep.{u} ℤ Gal(L/K) :=
   TopRep.ofDiscrete ℤ Gal(L/K) (W'⁄L).Point
 
--- The `m`-torsion points of `W'` with coordinates in `L`, as a discrete object of
--- `TopRep ℤ Gal(L/K)`; an `abbrev` for the same reason as `pointsTopRep`.
+/-- The `m`-torsion points `Submodule.torsionBy ℤ (W'⁄L).Point m` of the Weierstrass curve `W'`
+with coordinates in `L`, as an object of `TopRep ℤ Gal(L/K)`: its carrier has the discrete
+topology, and `σ : Gal(L/K)` acts by applying `σ` to the coordinates. -/
+-- An `abbrev` for the same reason as `pointsTopRep`.
 noncomputable abbrev torsionTopRep (m : ℕ) : TopRep.{u} ℤ Gal(L/K) :=
   TopRep.ofDiscrete ℤ Gal(L/K) (Submodule.torsionBy ℤ (W'⁄L).Point m)
 
--- The inclusion of the `m`-torsion points into all points.
+/-- The inclusion of the `m`-torsion points of `W'` with coordinates in `L` into all of its points
+with coordinates in `L`, as a morphism `W'.torsionTopRep L m ⟶ W'.pointsTopRep L` in
+`TopRep ℤ Gal(L/K)`. -/
 noncomputable def torsionTopRepι (m : ℕ) : W'.torsionTopRep L m ⟶ W'.pointsTopRep L :=
   TopRep.ofDiscreteHom (Submodule.torsionBy ℤ (W'⁄L).Point m).subtype fun _ _ => rfl
 
--- Multiplication by an integer `m` on the points.
+/-- Multiplication by an integer `m`, `P ↦ m • P`, on the points of `W'` with coordinates in `L`,
+as an endomorphism of `W'.pointsTopRep L` in `TopRep ℤ Gal(L/K)`. -/
 noncomputable def pointsTopRepZSMul (m : ℤ) : W'.pointsTopRep L ⟶ W'.pointsTopRep L :=
   TopRep.ofDiscreteHom (m • LinearMap.id) fun σ P => (Point.algEquiv_smul_zsmul σ m P).symm
 
@@ -97,13 +102,17 @@ namespace WeierstrassCurve
 
 variable {K : Type u} [Field K] (W : WeierstrassCurve K) [DecidableEq (AlgebraicClosure K)]
 
--- The points of `W` over `AlgebraicClosure K`, as an object of
--- `TopRep ℤ (Field.absoluteGaloisGroup K)`.
+/-- The points of the Weierstrass curve `W` over `K` with coordinates in `AlgebraicClosure K`, as
+an object of `TopRep ℤ (Field.absoluteGaloisGroup K)`: the object
+`W.toAffine.pointsTopRep (AlgebraicClosure K)`, whose carrier has the discrete topology and on
+which the absolute Galois group acts by applying automorphisms to the coordinates. -/
 noncomputable abbrev galoisPoints : TopRep.{u} ℤ (Field.absoluteGaloisGroup K) :=
   W.toAffine.pointsTopRep (AlgebraicClosure K)
 
--- The `m`-torsion points of `W` over `AlgebraicClosure K`, as an object of
--- `TopRep ℤ (Field.absoluteGaloisGroup K)`.
+/-- The `m`-torsion points of the Weierstrass curve `W` over `K` with coordinates in
+`AlgebraicClosure K`, as an object of `TopRep ℤ (Field.absoluteGaloisGroup K)`: the object
+`W.toAffine.torsionTopRep (AlgebraicClosure K) m`, whose carrier has the discrete topology and on
+which the absolute Galois group acts by applying automorphisms to the coordinates. -/
 noncomputable abbrev galoisTorsion (m : ℕ) : TopRep.{u} ℤ (Field.absoluteGaloisGroup K) :=
   W.toAffine.torsionTopRep (AlgebraicClosure K) m
 
