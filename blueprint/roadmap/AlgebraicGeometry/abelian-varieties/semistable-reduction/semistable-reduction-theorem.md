@@ -126,7 +126,8 @@ A good expansion states and links the following steps of Conrad's proof, which t
 - The Stacks Project, <https://stacks.math.columbia.edu>: Tag 01T6 (Morphisms, Lemma 29.15.6), Tag 01OZ
   (Properties, Lemma 28.5.5), Tag 04MF (Topology, Lemma 5.9.6), Tag 04ME (Topology, Lemma 5.7.11) and
   Tag 0B7R (Groupoids, Proposition 39.7.11), for the identity component of a group scheme locally of
-  finite type over a field.
+  finite type over a field; and Tag 02L5 (Descent, Lemma 35.23.20: being affine is fpqc local on the base), for the
+  affineness of a torus over $k$.
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
   <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Remark 17.2 and Theorem 17.3
   (statement: an abelian variety acquires semistable reduction after a finite extension).
