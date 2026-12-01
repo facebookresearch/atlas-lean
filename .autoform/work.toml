@@ -31,20 +31,21 @@ claim = "draft"
 
 [review]
 # Codex reviews only when a maintainer asks for it, so the loop waits for no review bot. The reviewer reads these
-# files as main has them; it reviews only Lean and graph content, so it skips the paths that need a maintainer.
+# files as main has them; it reviews only Lean and graph content, so it skips the paths that need a maintainer, and
+# graph-sync batches, which REVIEWING.md has verified with scripts/graph_batch.py from main, which it cannot run.
 guide = ["REVIEWING.md", ".agents/skills/atlas-security/SKILL.md", "CONTRIBUTING.md", "docs/BLUEPRINT.md",
          "WantedExt/README.md"]
 claim = "I claim the review of this pull request: an AI agent that AutoformBot's worker loop runs will review each new head until it merges. <!-- atlas-review-claim -->"
 skip_paths = ["/.github/", "/scripts/", "/CONTRIBUTING.md", "/REVIEWING.md", "/AGENTS.md", "/.agents/", "/.claude/",
               "/.autoform/", "/docs/", "/lean-toolchain", "/lake-manifest.json", "/lakefile.toml"]
+skip_trailers = ["Graph-sync-base", "Graph-sync-through"]
 max_lines = 2000
 
 [merge]
-# main's copy of preflight, from a clean checkout of main: read-only first; --enqueue runs only on its READY for a
-# branch in this repository, and preflight checks again and queues pinned to the head it checked. A fork's head
-# (the worker's default) or a missing Codex verdict needs a maintainer: the worker then says so on an approved head.
+# main's copy of preflight, from a clean checkout of main, read-only: the worker never queues. Workers push from
+# forks, and only a maintainer queues a fork's head (atlas-solve-issue, step 6): on an approved head that fails only
+# the fork and Codex checks, the worker says so once.
 check = ["python3", "-I", "scripts/queue/preflight.py", "{number}", "--json"]
-command = ["python3", "-I", "scripts/queue/preflight.py", "{number}", "--enqueue", "--json"]
 handoff = ["fork", "codex"]
 
 [agent]

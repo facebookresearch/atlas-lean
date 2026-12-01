@@ -4,10 +4,10 @@
 `.autoform/work.toml`. The worker itself carries out the lifecycle steps of
 `atlas-solve-issue` and `atlas-review-pr`: it picks a task and claims it with a
 draft pull request, claims reviews, follows each pull request, posts the
-replies and verdicts you write, and runs `scripts/queue/preflight.py`, asking
-for a maintainer where only one can queue. Do only the job your prompt gives
-you: never open, claim, comment on, review, queue or close a pull request
-yourself.
+replies and verdicts you write, and runs `scripts/queue/preflight.py`
+read-only, asking a maintainer to queue an approved head from a fork. Do only
+the job your prompt gives you: never open, claim, comment on, review, queue or
+close a pull request yourself.
 
 ## Rules
 
@@ -68,5 +68,5 @@ yourself.
 
 Review against `REVIEWING.md` and the rules it links, which your prompt holds
 as `main` has them. You can run nothing: where the guide asks for a build or a
-script run from `main`, such as `scripts/graph_batch.py verify` on a graph-sync
-batch, say that you could not run it and review what you can read.
+script run from `main`, say that you could not run it, review what you can read,
+and request changes rather than approve when the verdict depends on that run.
