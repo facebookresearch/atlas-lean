@@ -68,7 +68,7 @@ private def targetScalarTower :
   change (r • b.down) * n.down = r • (b.down * n.down)
   simp only [Algebra.smul_def, mul_assoc]
 
-attribute [local instance] groundModule targetModule
+attribute [local instance] groundModule targetModule targetSmulCommClass targetScalarTower
 
 private def g : A →ₐ[k] B := (ULift.algEquiv : B ≃ₐ[k] A).symm.toAlgHom
 private def h : B →ₐ[k] A := (ULift.algEquiv : B ≃ₐ[k] A).toAlgHom

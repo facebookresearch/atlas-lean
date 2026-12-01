@@ -142,7 +142,7 @@ private lemma signed_shuffle (a b : A) :
     Finset.sum_insert hn,
     Finset.sum_singleton,
     LinearMap.add_apply, LinearMap.smul_apply, ho, hc, one_smul, neg_one_smul]
-  simp only [raw_ordered, raw_crossing, sub_eq_add_neg]
+  simp only [LinearMap.neg_apply, raw_ordered, raw_crossing, sub_eq_add_neg]
 
 private abbrev relation : A ⊗[ℚ] TensorPower ℚ 2 A :=
   word₂ Polynomial.X (Polynomial.X ^ 2) - word₂ (Polynomial.X ^ 2) Polynomial.X
@@ -296,8 +296,8 @@ example : ((1 : A) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
   letI : Unique (Shuffle 1 0) :=
     { default := Shuffle.rightUnitShuffle 1
       uniq := fun s => Shuffle.eq_rightUnitShuffle s }
-  let x : (ULift A ⊗[ℚ] TensorPower ℚ 1 A) ⊗[ℚ] (A ⊗[ℚ] TensorPower ℚ 0 A) :=
-    (ULift.up (1 : A) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
+  let x : (ULift.{0} A ⊗[ℚ] TensorPower ℚ 1 A) ⊗[ℚ] (A ⊗[ℚ] TensorPower ℚ 0 A) :=
+    ((ULift.up (1 : A) : ULift.{0} A) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
       (fun _ : Fin 1 => (Polynomial.X : A))) ⊗ₜ[ℚ]
         ((1 : A) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ Fin.elim0)
   have h := HomologicalComplex.ChainGradedPairing.pairAt_mem_firstPositiveImages
@@ -305,7 +305,7 @@ example : ((1 : A) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
   change ((pairing ℚ A A).pair 1 0).hom x ∈ firstPositiveOne at h
   have hx : ((pairing ℚ A A).pair 1 0).hom x =
       (1 : A) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ (fun _ : Fin 1 => (Polynomial.X : A)) := by
-    let L : (ULift A ⊗[ℚ] TensorPower ℚ 1 A) ⊗[ℚ]
+    let L : (ULift.{0} A ⊗[ℚ] TensorPower ℚ 1 A) ⊗[ℚ]
         (A ⊗[ℚ] TensorPower ℚ 0 A) →ₗ[ℚ] A ⊗[ℚ] TensorPower ℚ 1 A :=
       ((pairing ℚ A A).pair 1 0).hom
     change L x = (1 : A) ⊗ₜ[ℚ]
@@ -318,11 +318,11 @@ example : ((1 : A) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
       have hNative := congrArg
         (fun y : ((chainComplex ℚ A A).X (1 + 0)) =>
           (show A ⊗[ℚ] TensorPower ℚ 1 A from y))
-        (pairing_pair_tprod ℚ A A 1 0 (ULift.up (1 : A)) (1 : A)
+        (pairing_pair_tprod ℚ A A 1 0 (ULift.up (1 : A) : ULift.{0} A) (1 : A)
           (fun _ : Fin 1 => (Polynomial.X : A)) Fin.elim0)
       change L x =
         ∑ s : Shuffle 1 0, shuffleSignZ s •
-          (((ULift.up (1 : A)).down • (1 : A)) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
+          ((((ULift.up (1 : A) : ULift.{0} A).down) • (1 : A)) ⊗ₜ[ℚ] PiTensorProduct.tprod ℚ
             (fun i => Fin.append (fun _ : Fin 1 => (Polynomial.X : A))
               Fin.elim0 (s.perm.symm i))) at hNative
       simpa only [ULift.down_up, one_smul] using hNative
