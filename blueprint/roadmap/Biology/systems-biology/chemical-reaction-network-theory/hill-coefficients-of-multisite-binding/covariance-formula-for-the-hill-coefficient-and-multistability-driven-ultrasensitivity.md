@@ -16,7 +16,7 @@ $$\eta_H(v) = N\,\frac{\operatorname{Cov}_\pi\big(a(|n|/N),\,|n|/N\big)\,a(k^*/N
 
 Large Hill coefficients therefore require the fraction of bound sites to have non-vanishing variance at large $N$.
 
-**Theorem (multistability and ultrasensitivity).** Let the number of bound sites be a density-dependent birth–death process on $\{0,\dots,N\}$ with rates $Nb^{(N)}(k/N)$ and $Nd^{(N)}(k/N)$, $b^{(N)}$ linear in $v$, $b^{(N)} - d^{(N)} \to F$ and $\ln(d^{(N)}/b^{(N)}) \to \ln r$, so that $X_N = Y_N/N$ follows $\dot x = F(x)$ in the limit and its stationary law $\bar\pi_N$ (of the above form) satisfies a large deviation principle with rate $I(x) = \int_0^x \ln r(u)\,du - \min_{[0,1]}\int_0^{\cdot}\ln r$. Assume the source's Assumption 4 in full:
+**Theorem (multistability and ultrasensitivity).** Let the number of bound sites be a density-dependent birth–death process on $\{0,\dots,N\}$ with rates $Nb^{(N)}(k/N)$ and $Nd^{(N)}(k/N)$, where $b^{(N)}$ and $d^{(N)}$ are Lipschitz continuous on $[0,1]$, positive on $(0,1)$, with $b^{(N)}(1)=d^{(N)}(0)=0$ (the standing hypotheses of the source's Section 4), $b^{(N)}$ linear in $v$, $b^{(N)} - d^{(N)} \to F$ and $\ln(d^{(N)}/b^{(N)}) \to \ln r$, so that $X_N = Y_N/N$ follows $\dot x = F(x)$ in the limit and its stationary law $\bar\pi_N$ (of the above form) satisfies a large deviation principle with rate $I(x) = \int_0^x \ln r(u)\,du - \min_{[0,1]}\int_0^{\cdot}\ln r$. Assume the source's Assumption 4 in full:
 
 - (4.1) $\dot x = F(x)$ has finitely many equilibria $x_1,\dots,x_m$, and $I(x_i)=0$, $I'(x_i)=0$ and $I''>0$ in a neighbourhood of each $x_i$;
 - (4.2) $\int_0^1|\ln r(u)|\,du < \infty$ (27);
@@ -26,7 +26,7 @@ Large Hill coefficients therefore require the fraction of bound sites to have no
 
 For continuous, bounded, strictly increasing $a$:
 
-1. if $I$ has a unique minimizer $x_1$ in the interior, then $\eta_H(v)/N \to 0$ (monostable systems are not ultrasensitive of order $N$);
+1. if $I$ attains its minimum at a unique point $x_1$ with $0<x_1<\lim_{N\to\infty}k^*/N$, then $\eta_H(v)/N \to 0$ (monostable systems are not ultrasensitive of order $N$);
 2. if at some critical concentration $v_c$ the function $I$ attains its minimum at two distinct points $x_1 \ne x_2$, then
 
 $$\liminf_{N\to\infty}\frac{\eta_H(v_c)}{N} > 0,$$

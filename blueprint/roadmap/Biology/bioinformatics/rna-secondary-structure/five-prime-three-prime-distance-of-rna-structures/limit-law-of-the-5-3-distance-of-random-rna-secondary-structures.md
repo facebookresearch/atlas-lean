@@ -22,7 +22,11 @@ $$q(d)\sim\frac{C}{\delta}\,(d+1)\,\delta^{-(d+1)},$$
 
 the shape of a discretized $\Gamma(\ln\delta,2)$ density, for a constant $C>0$. In particular the 5'–3' distance of a random structure stays bounded in probability as $n\to\infty$: the two ends of a long random RNA are close in the structure, as observed empirically for real RNAs.
 
-An analogous closed form holds for $r$-canonical structures (every helix has at least $r$ base pairs), with $z^2$ replaced by $z^{2r}$, $S$ by the generating function $S_r$ of $r$-canonical structures, and an extra factor $1-z^2+z^{2r}$ in the denominator.
+An analogous closed form holds for $r$-canonical structures (every helix has at least $r$ base pairs): with $S_r$ the generating function of $r$-canonical structures,
+
+$$W_r(z,u)=\frac{u z^{2r}\,(S_r(z)-1)}{(1-zu)^2(1-z^2+z^{2r})-(1-zu)\,u^2z^{2r}\,(S_r(z)-1)}+\frac{z}{1-zu},$$
+
+which reduces to $W$ for $r=1$.
 
 ## Expansion
 

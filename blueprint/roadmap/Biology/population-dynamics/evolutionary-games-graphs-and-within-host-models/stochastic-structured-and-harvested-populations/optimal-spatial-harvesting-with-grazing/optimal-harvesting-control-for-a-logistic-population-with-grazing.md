@@ -12,7 +12,7 @@ with $B_1 > 0$ the unit cost of effort at low effort and $B_2 > 0$ the rate at w
 
 **Theorem.**
 
-1. *(State equation.)* If $c < 2(1-H)$, there is $K^* > 0$ such that for $K > K^*$ and all sufficiently large $\lambda$ the boundary value problem has a unique positive solution $u_h$ for every $h \in U$; moreover, for any $\delta > 0$ and $\lambda$ large, $\frac{K(1-H)}{2} < u_H < u_0 < K$ on $\overline\Omega$.
+1. *(State equation.)* If $c < 2(1-H)$, there is $K^* > 0$ such that for $K > K^*$ and all sufficiently large $\lambda$ the boundary value problem has a unique positive solution $u_h$ for every $h \in U$; moreover, for all sufficiently large $\lambda$, $\frac{K(1-H)}{2} < u_H < u_0 < K$ on $\overline\Omega$.
 2. *(Existence of an optimal control.)* For $K > K^*$ there exists $h^* \in U$ maximizing $J$.
 3. *(Characterization.)* If $c < 2(1-H)$ and $K$, $\lambda$ are large, any optimal control satisfies
 

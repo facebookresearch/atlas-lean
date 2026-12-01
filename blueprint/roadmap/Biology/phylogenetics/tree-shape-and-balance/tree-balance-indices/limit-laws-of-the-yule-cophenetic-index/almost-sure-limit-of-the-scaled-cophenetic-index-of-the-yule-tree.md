@@ -10,7 +10,7 @@ The discrete version $\tilde\Phi^{(n)}$ counts edges instead of time (the total 
 
 1. $(W_n)_{n\ge2}$ is a positive submartingale (with respect to the tree-growth filtration) that converges almost surely and in $L^2$ to a random variable $W_\infty$ with finite first and second moments.
 2. $(\tilde W_n)_{n\ge2}$ is likewise a submartingale converging almost surely and in $L^2$.
-3. $W_n = \sum_{i=1}^{n-1} V_i^{(n)} Z_i$, where $Z_1,\dots,Z_{n-1}$ are i.i.d. $\mathrm{Exp}(1)$ (the scaled inter-speciation times) and the weights $V_i^{(n)}$ depend only on the tree shape.
+3. $W_n = \sum_{i=1}^{n-1} V_i^{(n)} Z_i$, where $Z_1,\dots,Z_{n-1}$ are i.i.d. $\mathrm{Exp}(1)$ (the scaled inter-speciation times) and the weights are $V_i^{(n)}=\frac1i\sum_{k=i}^{n-1}\mathbb E\big[1_k^{(n)}\mid\mathcal T_n\big]$, with $1_k^{(n)}$ the indicator that a uniformly sampled pair of distinct tips coalesces at the $k$-th speciation event counted from the origin (Definitions 2.5–2.6); they are functions of the ranked tree topology (the tree shape together with the order of its speciation events), not of the unranked shape alone.
 4. With $H_{n,1}=\sum_{k=1}^n 1/k$,
 
 $$\mathbb{E}\bigl[\Phi^{(n)}\bigr] = \binom{n}{2}\frac{2\,(n-H_{n,1})}{n-1}\sim n^2, \qquad \mathrm{Var}\bigl[\Phi^{(n)}\bigr]\sim\frac{2\pi^2-9}{36}\,n^4,$$

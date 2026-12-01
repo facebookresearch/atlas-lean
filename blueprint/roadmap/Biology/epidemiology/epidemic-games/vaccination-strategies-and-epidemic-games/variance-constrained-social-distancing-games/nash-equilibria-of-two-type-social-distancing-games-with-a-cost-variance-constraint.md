@@ -20,7 +20,7 @@ where $0 < G_1 < G_2$ are the expected severities of infection for the two types
 
 ## Expansion
 
-Concavity follows from $\partial_u^2 J_j = -G_j(1 - I_0) F^2 e^{-uF} < 0$, and the conditions on $\Delta_j = J_j(u_m) - J_j(u_M)$ say that mixing types are indifferent and pure types weakly prefer their action. In the variance-constrained game an individual cannot affect the variance, so equilibrium is defined through small-group deviations and Gateaux derivatives; the variance derivative is computed from the linearized epidemic system along $\delta\mu_j$, and the two-point reduction holds because the deviation test involves only two linear functionals of $\delta\mu_j$. In the source's numerical study, tightening $C$ lowers the cost of the vulnerable monotonically, can also improve the cost of the non-vulnerable relative to the unconstrained game, and slows the epidemic and lowers its prevalence.
+Concavity follows from $\partial_u^2 J_j = -G_j(1 - I_0) F^2 e^{-uF} < 0$, and the conditions on $\Delta_j = J_j(u_M) - J_j(u_m)$ say that mixing types are indifferent and pure types weakly prefer their action. In the variance-constrained game an individual cannot affect the variance, so equilibrium is defined through small-group deviations and Gateaux derivatives; the variance derivative is computed from the linearized epidemic system along $\delta\mu_j$, and the two-point reduction holds because the deviation test involves only two linear functionals of $\delta\mu_j$. In the source's numerical study, tightening $C$ lowers the cost of the vulnerable monotonically, can also improve the cost of the non-vulnerable relative to the unconstrained game, and slows the epidemic and lowers its prevalence.
 
 ## Sources
 

@@ -6,7 +6,7 @@ $$\dot S=-\beta SI-\rho\Bigl(1-\frac V\kappa\Bigr)S+\omega R,\qquad \dot I=\beta
 
 $$\dot R=\gamma I-\omega R-\rho\Bigl(1-\frac V\kappa\Bigr)R,\qquad \dot V=\rho\Bigl(1-\frac V\kappa\Bigr)(S+R),$$
 
-with transmission rate $\beta$, recovery rate $\gamma$, waning-immunity rate $\omega$, vaccine roll-out rate $\rho$, all positive, and *vaccine confidence* $\kappa>0$: the vaccinated fraction behaves like a logistic population with carrying capacity $\kappa$, and $1/\kappa$ measures vaccine hesitancy. Let $\underline\kappa=\min\{1,\kappa\}$; if $V(t_0)\in[0,\underline\kappa]$ then $V(t)\in[0,\underline\kappa]$ and the simplex is invariant.
+with transmission rate $\beta$, recovery rate $\gamma$, waning-immunity rate $\omega$, vaccine roll-out rate $\rho$, all positive, and *vaccine confidence* $\kappa>0$: the vaccinated fraction behaves like a logistic population with carrying capacity $\kappa$, and $1/\kappa$ measures vaccine hesitancy. Let $\underline\kappa=\min\{1,\kappa\}$. As in the source, states are restricted to the admissible set $\mathcal S$ of points of the simplex with $V\in[0,\underline\kappa]$, which is invariant: if $V(t_0)\in[0,\underline\kappa]$ then $V(t)\in[0,\underline\kappa]$ for all $t\ge t_0$. (Without this restriction, for $\kappa<1$ the point $(0,0,0,1)$ is a second disease-free equilibrium.)
 
 **Theorem.**
 
@@ -22,7 +22,7 @@ Thus the herd-immunity condition is a condition on confidence, not on roll-out s
 
 ## Expansion
 
-1. $V$ increases monotonically toward $\underline\kappa$ and every equilibrium has $V=\underline\kappa$ or $S+R=0$; with $I=0$ this forces the disease-free point.
+1. $V$ increases monotonically toward $\underline\kappa$, and every equilibrium has $V=\kappa$ or $S+R=0$. With $I=0$, the first case gives $R=0$ (from $\dot R=0$) and $S=1-\kappa$, and the second gives $V=1$; inside $\mathcal S$ (where $V\le\underline\kappa$) the first case occurs only for $\kappa\le1$ and the second only for $\kappa\ge1$, and both give the disease-free point $(1-\underline\kappa,0,0,\underline\kappa)$.
 2. At an endemic equilibrium, $\dot I=0$ gives $S=\gamma/\beta$, $\dot V=0$ with $S+R>0$ gives $V=\kappa$, and $\dot R=0$ gives $I/R=\omega/\gamma$; the simplex constraint fixes $I$ and $R$, positive iff $1-\kappa-\gamma/\beta>0$.
 3. For global stability, $V(t)\to\underline\kappa$, so eventually $S\le1-\kappa+\epsilon$ and $\dot I\le(\beta(1-\kappa+\epsilon)-\gamma)I$; when $(1-\kappa)\beta\le\gamma$ a Lyapunov / asymptotically autonomous argument gives $I\to0$, while if $(1-\kappa)\beta>\gamma$ the disease-free point is unstable.
 

@@ -10,7 +10,7 @@ and $p_N(i)$ is the probability of absorption at $N$ (fixation of $A$) from $i$.
 
 $$ \lim_{N\to\infty}p_N(i)=1-q^i,\qquad q=e^{-\lambda(1-q)},\qquad \lambda=\frac{1-w+wb}{1-w+wd}, $$
 
-where $q$ is the unique root in $(0,1)$ (it exists because $\lambda>1$ when $b>d$). Thus $i$ mutants playing the dominant strategy invade an infinitely large resident population with positive probability, equal to the survival probability of $i$ independent Galton–Watson processes with Poisson($\lambda$) offspring. With the explicit constants $\theta=e^{-2(1-\alpha)/\alpha}\le\rho=e^{-2(1-\gamma)}$ of the finite-$N$ bounds one has $\theta\le q\le\rho$. The same paper gives two-sided bounds on the law of the fixation time, $P(T\le m\mid X_0=k)$, in terms of $\lambda$ and $q$ up to errors of order $J^{3/2}/N$.
+where $q$ is the unique root in $(0,1)$ (it exists because $\lambda>1$ when $b>d$). Thus $i$ mutants playing the dominant strategy invade an infinitely large resident population with positive probability, equal to the survival probability of $i$ independent Galton–Watson processes with Poisson($\lambda$) offspring. With the explicit constants $\theta=e^{-2(1-\alpha)/\alpha}\le\rho=e^{-2(1-\gamma)}$ of the finite-$N$ bounds one has $\theta\le q\le\rho$. The same paper gives two-sided bounds on the law of the fixation time, $P(T\le m\mid X_0=k)$, in terms of $\lambda$ and $q$, for every integer cutoff $J\in\{1,\dots,N-1\}$, up to errors of order $mJ^{3/2}/N$ plus terms exponentially small in $J$ and in $N$ (for fixed $k$ and $m$).
 
 ## Proof depends on
 

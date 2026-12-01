@@ -8,7 +8,7 @@ $$
 \frac{n+1-c_{odd}(\pi)}{2} \;\le\; d_t(\pi) \;\le\; 11 \left\lfloor \frac{n+1-c_{odd}(\pi)}{16} \right\rfloor + \left\lfloor \frac{3\big((n+1-c_{odd}(\pi)) \bmod 16\big)}{4} \right\rfloor .
 $$
 
-In particular $TD(n) \le 11 \lfloor n/16 \rfloor + \lfloor 3(n \bmod 16)/4 \rfloor$, and an $O(n^6)$-time algorithm sorts every permutation within a factor $1.375$ of $d_t(\pi)$ without first transforming $\pi$ into a simple permutation.
+Since the right-hand side is nondecreasing in $n+1-c_{odd}(\pi)$, this gives $TD(n) \le 11 \lfloor n/16 \rfloor + \lfloor 3(n \bmod 16)/4 \rfloor$ for even $n$, where $n+1-c_{odd}(\pi)$ is even and hence at most $n$. For odd $n$ it gives only $TD(n) \le 11 \lfloor (n+1)/16 \rfloor + \lfloor 3((n+1) \bmod 16)/4 \rfloor$, because $c_{odd}(\pi)=0$ can occur (for $\pi=321$ the cycle graph consists of two cycles with two black edges each); the source's Corollary 37 states the even-$n$ form for all $n$. Moreover, an $O(n^6)$-time algorithm sorts every permutation within a factor $1.375$ of $d_t(\pi)$ without first transforming $\pi$ into a simple permutation.
 
 ## Expansion
 

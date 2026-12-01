@@ -1,6 +1,6 @@
 # Expected order of saturated RNA secondary structures
 
-Write an RNA secondary structure of size $n$ in dot-bracket form. It is *saturated* if no further base pair (arc) can be added without violating the secondary-structure conditions; the generating function $S(z)$ of saturated structures satisfies
+Write an RNA secondary structure of size $n$ in dot-bracket form. It is *saturated* if no further base pair (arc) can be added without violating the secondary-structure conditions (non-crossing arcs, each position in at most one arc, and no arc $(i,i+1)$; the functional equation below counts exactly these, giving $1,1,1,3,5,8,18,36$ saturated structures for $n=1,\dots,8$); the generating function $S(z)$ of saturated structures satisfies
 
 $$
 -S(z)^3 z^4 - S(z)^2 z^2 (z^2 - 2) + S(z)(z^2 - 1) + z(1+z) = 0 .

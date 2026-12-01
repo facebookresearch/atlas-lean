@@ -1,6 +1,6 @@
 # Optimal switching time for minimum-time SIR vaccination
 
-Setting: the vaccination-controlled SIR system $\dot S = -\beta S I - r S$, $\dot I = \beta S I - \gamma I$ with $\beta, \gamma > 0$, controls $r(t) \in [0,1]$, threshold $\mu > 0$, eradication time $u^r(x,y) = \inf\{t > 0 : I^r(t) = \mu\}$ from $S(0) = x \ge 0$, $I(0) = y \ge \mu$, and value function $u = \min_r u^r$. Every optimal vaccination rate is a single bang-bang switch
+Setting: the vaccination-controlled SIR system $\dot S = -\beta S I - r S$, $\dot I = \beta S I - \gamma I$ with $\beta, \gamma > 0$, controls $r(t) \in [0,1]$, threshold $\mu > 0$, eradication time $u^r(x,y) = \inf\{t > 0 : I^r(t) = \mu\}$ from $S(0) = x \ge 0$, $I(0) = y \ge \mu$ (with $u^r(x,\mu) := 0$ for $0 \le x \le \gamma/\beta$, where the set in the infimum is empty, as on the linked value-function page), and value function $u = \min_r u^r$. Every optimal vaccination rate is a single bang-bang switch
 
 $$r_\tau(t) = \begin{cases} 0, & t \in [0,\tau], \\ 1, & t > \tau, \end{cases}$$
 
@@ -8,9 +8,9 @@ for some $\tau \ge 0$ (no vaccination, then maximal vaccination). Write $u^{r_0}
 
 **Theorem (optimal stopping representation).** Let $(S, I)$ solve the uncontrolled SIR system $\dot S = -\beta S I$, $\dot I = \beta S I - \gamma I$ with $S(0) = x \ge 0$, $I(0) = y \ge \mu$. Then
 
-$$u(x,y) = \min_{\tau \ge 0} \bigl\{ \tau + u^{r_0}(S(\tau), I(\tau)) \bigr\},$$
+$$u(x,y) = \min_{0 \le \tau \le u(x,y)} \bigl\{ \tau + u^{r_0}(S(\tau), I(\tau)) \bigr\},$$
 
-any minimizing $\tau$ gives an optimal vaccination rate $r_\tau$, and
+where the range of $\tau$ stops at $u(x,y)$ because $u(x,y)$ is at most the eradication time of the never-vaccinating control $r \equiv 0$, the first time the uncontrolled $I$ reaches $\mu$, so $I(\tau) \ge \mu$ and $u^{r_0}(S(\tau), I(\tau))$ is defined on this range (the source prints $\min_{\tau \ge 0}$, which also evaluates $u^{r_0}$ at points with $I(\tau) < \mu$); any minimizing $\tau$ gives an optimal vaccination rate $r_\tau$, and
 
 $$\tau^* = \min\{ t \ge 0 : u(S(t), I(t)) = u^{r_0}(S(t), I(t)) \}$$
 

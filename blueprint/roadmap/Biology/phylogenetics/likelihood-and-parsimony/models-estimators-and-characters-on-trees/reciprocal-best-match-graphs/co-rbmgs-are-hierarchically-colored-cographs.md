@@ -20,7 +20,7 @@ where $(H,\sigma_H)$ and $(H',\sigma_{H'})$ are hc-cographs. A *co-RBMG* is a gr
 
 ## Expansion
 
-Dropping the colour constraints in (K2) and (K3) recovers the usual cograph recursion, so hc-cographs are cographs. A join of two graphs on disjoint colour sets is explained by a root with the two explaining subtrees as children: every cross pair is a reciprocal best match because no closer leaf of the same colour exists. A disjoint union whose colour sets are nested is explained similarly, since the subtree carrying all colours absorbs the best matches of the other. Conversely, the cotree of a co-RBMG can be relabelled to satisfy (K2cc) and (K3cc). Recognition reduces to computing the cotree (linear time) and checking the colour constraints at every inner vertex. RBMGs are the graphs on which reciprocal-best-hit orthology inference operates; the cograph case is the one compatible with an orthology relation.
+Dropping the colour constraints in (K2) and (K3) recovers the usual cograph recursion, so hc-cographs are cographs. A join of two graphs on disjoint colour sets is explained by a root with the two explaining subtrees as children: every cross pair is a reciprocal best match because no closer leaf of the same colour exists. A disjoint union whose colour sets are nested is explained similarly, since the subtree carrying all colours absorbs the best matches of the other. Conversely, the cotree of a co-RBMG can be relabelled to satisfy the colour constraints of (K2) and (K3). Recognition reduces to computing the cotree (linear time) and checking the colour constraints at every inner vertex. RBMGs are the graphs on which reciprocal-best-hit orthology inference operates; the cograph case is the one compatible with an orthology relation.
 
 ## Sources
 

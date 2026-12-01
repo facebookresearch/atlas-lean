@@ -14,7 +14,13 @@ $$B^{(n)}(\rho_n + t) \to B^*(t) := \sum_{i=1}^{K^*(t)} Y_i(t - T_i^*),$$
 
 where $T_i^* = \inf\{t \in \mathbb{R} : K^*(t) = i\}$ and the clone processes $Y_i$ are independent of $K^*$. In particular $B^{(n)}(\rho_n) \to B^* = B^*(0) \overset{d}{=} \sum_{i=1}^{K^*}Y_i(\xi_i)$ in distribution, with $K^* = K^*(0) \sim \mathrm{Poisson}(\theta/\lambda_A)$ and i.i.d. clone ages $\xi_i \sim \mathrm{Exp}(\lambda_A)$ independent of the $Y_i$ and of $K^*$. Its generating function is
 
-$$\mathbb{E}\big[z^{B^*}\big] = \exp\!\Big(\frac{\theta}{\lambda_A}\big(r(z) - 1\big)\Big), \qquad r(z) = 1 - (1-q_B)\,{}_2F_1\!\Big(1, \frac{\lambda_A}{\lambda_B}; 1 + \frac{\lambda_A}{\lambda_B}; \frac{q_B - z}{1-z}\Big).$$
+$$\mathbb{E}\big[z^{B^*}\big] = \exp\!\Big(\frac{\theta}{\lambda_A}\big(r(z) - 1\big)\Big), \qquad r(z) = \mathbb{E}\big[z^{Y_i(\xi_i)}\big] = \int_0^\infty \lambda_A e^{-\lambda_A t}\,\mathbb{E}\big[z^{Y_i(t)}\big]\,dt,$$
+
+and for $\lambda_B > 0$ (so $q_B < 1$)
+
+$$r(z) = 1 - (1-q_B)\,{}_2F_1\!\Big(1, \frac{\lambda_A}{\lambda_B}; 1 + \frac{\lambda_A}{\lambda_B}; \frac{q_B - z}{1-z}\Big).$$
+
+The source states this hypergeometric form without a sign condition on $\lambda_B$, but it fails otherwise: $\lambda_A/\lambda_B$ is undefined for $\lambda_B = 0$, for $\lambda_B < 0$ the argument $(q_B - z)/(1-z)$ exceeds $1$ for real $z \in [0,1)$, and for $\lambda_A/\lambda_B \in \{-1,-2,\dots\}$ the lower parameter is a non-positive integer.
 
 For $\alpha_B = \lambda_A$, $\beta_B = 0$ this reduces to the Luria–Delbrück law $\mathbb{E}[z^{B^*}] = (1-z)^{\frac{\theta}{\lambda_A}(z^{-1}-1)}$. For $\lambda_B > 0$ the tails are power laws:
 

@@ -6,7 +6,7 @@ $$
 \Delta u_i = s_i(u_i) \sum_{j=1}^n d_{ij} f_j(u_j) u_j - m_i(u_i) u_i, \qquad 1 \le i \le n,
 $$
 
-with $\Delta u_i = du_i/dt$ in continuous time and $\Delta u_i = u_i(t+1) - u_i(t)$ in discrete time. Here $f_j$ is fecundity, $d_{ij}$ the fraction of offspring from patch $j$ that settle in patch $i$, $s_i$ settlement survival and $m_i$ mortality. Assumptions: (A1) $(d_{ij})$ is nonnegative, column stochastic, and irreducible (continuous time) or primitive (discrete time); (A2) $f_i, s_i$ are continuous, positive, non-increasing and $m_i$ is continuous, positive, non-decreasing; (A3) $u_i f_i(u_i)$ is strictly increasing (in discrete time, the stronger condition $\partial_{u_i}[s_i d_{ii} f_i + (1 - m_i) u_i] > 0$); (A4) the patch fitness
+with $\Delta u_i = du_i/dt$ in continuous time and $\Delta u_i = u_i(t+1) - u_i(t)$ in discrete time. Here $f_j$ is fecundity, $d_{ij}$ the fraction of offspring from patch $j$ that settle in patch $i$, $s_i$ settlement survival and $m_i$ mortality. Assumptions: (A1) $(d_{ij})$ is nonnegative, column stochastic, and irreducible (continuous time) or primitive (discrete time); (A2) $f_i, s_i$ are continuous, positive, non-increasing and $m_i$ is continuous, positive, non-decreasing; (A3) $u_i f_i(u_i)$ is strictly increasing (in discrete time, the stronger condition $\partial_{u_i}[s_i(u_i) d_{ii} f_i(u_i) u_i + (1 - m_i(u_i)) u_i] > 0$; the source's Section 2 display omits the factor $u_i$ in the first term, which its Theorem 4 and its proof include); (A4) the patch fitness
 
 $$
 g_i(u_i) = \frac{s_i(u_i) f_i(u_i)}{m_i(u_i)}

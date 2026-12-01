@@ -22,7 +22,7 @@ and the threshold strategy $R(y^p)$ at a maximizer $y^p$ of $H$ is optimal among
 
 ## Expansion
 
-For a fixed market rate the single-owner problem is a classical long-run average impulse control problem, solved by maximizing $(f(y) - K - \text{running cost})/\xi(y)$ over thresholds. The competitive equilibrium is a fixed point of the map from a market rate to the rate induced by the best-response threshold, obtained by continuity and monotonicity. In the cooperative problem each owner internalizes the price effect of the common harvest rate, which, as in a cartel, lowers harvesting intensity and lengthens rotations. When prices depend instead on the mean stationary stand size, the paper shows the order reverses.
+For a fixed market rate the single-owner problem is a classical long-run average impulse control problem, solved by maximizing $(\gamma(y,q) - K)/\xi(y)$ over thresholds $y>y_0$. The competitive equilibrium is a fixed point of the map from a market rate to the rate induced by the best-response threshold, obtained by continuity and monotonicity. In the cooperative problem each owner internalizes the price effect of the common harvest rate, which, as in a cartel, lowers harvesting intensity and lengthens rotations. When prices depend instead on the mean stationary stand size, the paper shows the order reverses.
 
 ## Sources
 

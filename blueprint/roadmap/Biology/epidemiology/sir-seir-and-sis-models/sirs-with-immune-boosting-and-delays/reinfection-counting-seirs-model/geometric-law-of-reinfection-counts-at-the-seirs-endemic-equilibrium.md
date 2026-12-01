@@ -1,6 +1,6 @@
 # Geometric law of reinfection counts at the SEIRS endemic equilibrium
 
-Consider the SEIRS model with birth rate $b \ge 0$, natural death rate $\mu \ge 0$, contact rate $\beta > 0$, latency exit rate $\sigma > 0$, recovery rate $\gamma > 0$, waning rate $\omega > 0$ and disease-induced death rate $\nu \ge 0$. Split every compartment by the number of infections an individual has had: for $i \ge 1$, $S_i$ are susceptibles who have recovered $i-1$ times, $E_i$ and $I_i$ are exposed and infectious individuals in their $i$-th infection, and $R_i$ are those immune after their $i$-th recovery. The reinfection-counting system is
+Consider the SEIRS model with birth rate $b > 0$ (the source allows $b \ge 0$, but its endemic formulas divide by $b$ and the statements below fail at $b = 0$), natural death rate $\mu \ge 0$, contact rate $\beta > 0$, latency exit rate $\sigma > 0$, recovery rate $\gamma > 0$, waning rate $\omega > 0$ and disease-induced death rate $\nu \ge 0$. Split every compartment by the number of infections an individual has had: for $i \ge 1$, $S_i$ are susceptibles who have recovered $i-1$ times, $E_i$ and $I_i$ are exposed and infectious individuals in their $i$-th infection, and $R_i$ are those immune after their $i$-th recovery. The reinfection-counting system is
 
 $$ \dot S_i = \omega R_{i-1} - \beta S_i \tfrac{I}{N} - \mu S_i, \quad \dot E_i = \beta S_i \tfrac{I}{N} - (\sigma+\mu) E_i, \quad \dot I_i = \sigma E_i - (\gamma+\mu+\nu) I_i, \quad \dot R_i = \gamma I_i - (\omega+\mu) R_i, $$
 

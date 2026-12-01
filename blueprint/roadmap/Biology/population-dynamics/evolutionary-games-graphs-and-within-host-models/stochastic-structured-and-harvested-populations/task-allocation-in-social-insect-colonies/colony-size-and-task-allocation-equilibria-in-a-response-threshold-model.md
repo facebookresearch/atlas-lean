@@ -10,7 +10,7 @@ D_i'&=N\bigl[\gamma_i-\alpha_ix_iD_i\bigr].
 \end{aligned}
 $$
 
-Let $f(N,\mu)=\mu(b+N^s)-rN^{s-1}$, $N_c(\mu)=r(s-1)/(\mu s)$, and $\hat D_i=\gamma_i/(\theta_i\alpha_i)$ (relative demand). If $s>1$ and $f(N_c(\mu_m),\mu_m)<0$, there are roots $N_1^\pm$, $N_m^\pm$ of $f(\cdot,\mu_1)$, $f(\cdot,\mu_m)$ with $N_1^-<N_m^-<N_m^+\le N_1^+$. Condition **H**: $s>1$, $f(N_c(\mu_m),\mu_m)<0$ and $N(0)>N_m^-$.
+Let $f(N,\mu)=\mu(b+N^s)-rN^{s-1}$, $N_c(\mu)=r(s-1)/(\mu s)$, and $\hat D_i=\gamma_i/(\theta_i\alpha_i)$ (relative demand). If $s>1$ and $f(N_c(\mu_m),\mu_m)<0$, there are roots $N_1^\pm$, $N_m^\pm$ of $f(\cdot,\mu_1)$, $f(\cdot,\mu_m)$ with $N_1^-\le N_m^-<N_m^+\le N_1^+$ (the outer inequalities are strict when $\mu_1<\mu_m$). Condition **H**: $s>1$, $f(N_c(\mu_m),\mu_m)<0$ and $N(0)>N_m^-$.
 
 **Theorem (basic dynamics).** With positive parameters and **H**, the state space $\mathbb{R}_+\times\{x\in[0,1]^m:\sum x_i=1\}\times\mathbb{R}_+^m$ is positively invariant, solutions are bounded, and
 

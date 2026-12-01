@@ -8,7 +8,7 @@ $$\left\lceil \log_2\big(\mathrm{desc}(\sigma)+1\big)\right\rceil$$
 
 steps, where $\mathrm{desc}(\sigma)$ is the number of descents. The permutations obtainable in at most $p$ steps form a pattern-avoiding class whose (finite) basis is the set of pattern-minimal permutations with exactly $2^p$ descents.
 
-**Theorem (one step).** $\mathcal C(K,1)$ is the class of permutations avoiding the $3+2^{K-1}$ patterns $\{321,3142,2143\}\cup D$, where $D$ is the set of permutations of $S_{K+1}$ with exactly one descent that neither start with $1$ nor end with $K+1$.
+**Theorem (one step).** For finite $K\ge2$, $\mathcal C(K,1)$ is the class of permutations avoiding the $3+2^{K-1}$ patterns $\{321,3142,2143\}\cup D$, where $D$ is the set of permutations of $S_{K+1}$ with exactly one descent that neither start with $1$ nor end with $K+1$.
 
 **Theorem ($p$ steps).** For all $K,p$, $\mathcal C(K,p)$ is a pattern-avoiding class with a finite basis, all of whose patterns have size at most $(Kp+2)^2-2$.
 

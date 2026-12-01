@@ -21,7 +21,7 @@ $$
 
 5. for any $f$, $\mathbb{E}[c_kf(N)]=\frac{1}{k}\frac{\alpha}{r}(\frac{r}{\mu})^k\,\mathbb{E}[f(N+k)]$, which gives the expected Shannon entropy and Simpson index of the abundance distribution.
 
-**Mutation at birth.** If each newborn founds a new species with probability $\epsilon\in[0,1]$, $P(N)$ is unchanged, species sizes follow the logarithmic series law with parameter $r(1-\epsilon)/\mu$, and
+**Mutation at birth.** If each newborn founds a new species with probability $\epsilon\in[0,1)$, $P(N)$ is unchanged (for $\epsilon=1$ every individual founds its own species, so $C=N$ and $\mathbb{E}C=\mathbb{E}N$, the $\epsilon\to1$ limit of the formula below), species sizes follow the logarithmic series law with parameter $r(1-\epsilon)/\mu$, and
 
 $$
 \mathbb{E}C=\frac{\alpha/\mu}{1-r/\mu}\,\log\Bigl(\frac{1}{1-r(1-\epsilon)/\mu}\Bigr)\,\frac{1-r(1-\epsilon)/\mu}{r(1-\epsilon)/\mu}.

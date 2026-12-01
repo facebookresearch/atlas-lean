@@ -27,10 +27,10 @@ $$
 3. *(Supercritical with finite mean, $a \in (0,1)$.)* $\mu^{-n} N_n \to W$ in law, where with $\alpha = \frac{1-a}{a+b-1}$, $\beta = \frac{b}{a+b-1}$ the Laplace–Stieltjes transform of $W$ is
 
 $$
-\mathbb{E}\, e^{-\lambda W} = 1 - \lambda\, \alpha^{1/\theta} \big(\beta \lambda^\theta + 1\big)^{-1/\theta},
+\mathbb{E}\, e^{-\lambda W} = 1 - \lambda\, \alpha^{1/\theta} \big(\alpha + \beta \lambda^\theta\big)^{-1/\theta} = 1 - \lambda \Big(1 + \frac{\beta}{\alpha} \lambda^\theta\Big)^{-1/\theta},
 $$
 
-   solving the Poincaré equation $\phi_W(\mu\lambda) = \phi(\phi_W(\lambda))$; the extinction probability is $\rho = 1 - (\alpha/\beta)^{1/\theta}$ and $W$ has an atom of mass $\rho$ at $0$. For $\theta = 1$, $W$ given $W > 0$ is exponential with mean $\beta$.
+   solving the Poincaré equation $\phi_W(\mu\lambda) = \phi(\phi_W(\lambda))$; the extinction probability is $\rho = 1 - (\alpha/\beta)^{1/\theta}$, $W$ has an atom of mass $\rho$ at $0$, and $\mathbb{E}W = 1$. For $\theta = 1$, $W$ given $W > 0$ is exponential with mean $\beta/\alpha = b/(1-a)$. (The source's Proposition 7 prints $\big(\beta\lambda^\theta + 1\big)^{-1/\theta}$ in place of $\big(\alpha + \beta\lambda^\theta\big)^{-1/\theta}$, giving mean $\alpha^{1/\theta}$, which is the transform of $\alpha^{1/\theta}W$; the limit of the conjugated iterates is $\big(1-\phi^{\circ n}(e^{-\lambda\mu^{-n}})\big)^{-\theta}\to\lambda^{-\theta}+b/(1-a)$. For example, $\theta = 1$, $a = 1/2$, $b = 2$ give extinction probability $3/4$ and $\mathbb{E}[W \mid W > 0] = 4$, not $\beta = 4/3$.)
 
 ## Expansion
 

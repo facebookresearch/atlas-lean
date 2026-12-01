@@ -9,7 +9,7 @@ with heterogeneous diffusivity $D\in L^\infty(\Omega)$, $D\ge d_0>0$ (grey versu
 **Theorem (well-posedness).**
 
 1. For nonnegative $u_0\in L^2(\Omega)$ and $a\in L^\infty$, there is a unique nonnegative weak solution on some interval $(0,T^*)$, with $T^*$ depending only on $\|u_0\|_{L^2}$, $\|a\|_{L^\infty}$, $|\Omega|$, $d$ and $d_0$.
-2. If moreover $u_0\in L^\infty(\Omega)$, the solution is bounded on some $(0,T^{**}]$, and higher regularity holds for smoother data.
+2. If moreover $u_0\in L^\infty(\Omega)$, the solution is bounded on some $(0,T^{**}]$ (Theorem 3.2). If $0\le u_0\le1$ and $\int_\Omega(|\ln u_0|+|\ln(1-u_0)|)\,dx<\infty$ (the source's (3.3)), then the solution of item 1 satisfies $0\le u\le1$ a.e. in $\Omega_{T^*}$, $\int_\Omega(|\ln u(x,t)|+|\ln(1-u(x,t))|)\,dx<\infty$ for $t\in[0,T^*]$, and $\ln u,\ln(1-u)\in L^2(0,T^*;H^1(\Omega))$ (Theorem 3.3); by Corollary 3.1 it is then a unique global weak solution, with $0\le u\le1$ and the log-integrability on every finite interval.
 3. If $a\ge0$ (i.e. $R\le\rho$), these local results hold on every finite interval $(0,T)$, and $0\le u_0\le1$ implies $0\le u\le1$: the biologically relevant set is invariant.
 
 **Theorem (optimal radiotherapy).** Fix a dose cap $M>0$ and a total dose $\Gamma>0$ with $0<\Gamma/M\le T|\Omega|$, and let

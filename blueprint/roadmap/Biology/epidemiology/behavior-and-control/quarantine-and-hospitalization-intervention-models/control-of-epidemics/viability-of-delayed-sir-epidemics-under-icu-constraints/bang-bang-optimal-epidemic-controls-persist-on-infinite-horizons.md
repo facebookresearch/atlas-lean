@@ -21,7 +21,7 @@ On the boundary arc $i'=0$ forces $b(t)\,s(t)=\gamma$, and then $s'=-\gamma i_M$
 
 ## Depends on
 
-- [Maximal forward-invariant and viable sets of a delayed SIR model under an ICU constraint](maximal-viable-set-of-the-delayed-sir-model-with-an-icu-constraint.md)
+- [Viable and no-effort sets of the SIR model under an ICU constraint](../icu-constrained-optimal-control-of-sir-epidemics/viable-and-no-effort-sets-of-the-sir-model-under-an-icu-constraint.md)
 
 ## Expansion
 

@@ -8,7 +8,7 @@
 2. The permutations obtainable in at most $p$ steps are exactly those with at most $2^p - 1$ descents.
 3. This set is a pattern-avoiding class with finite basis $\mathcal{B}_d$, $d = 2^p$: the permutations with $d$ descents that are minimal for $\prec$.
 
-**Theorem (local characterization).** A permutation $\sigma$ of size $n$ is minimal with $d$ descents if and only if it has exactly $d$ descents and every ascent $\sigma_i\sigma_{i+1}$ satisfies $2 \le i \le n-2$ with $\sigma_{i-1}\sigma_i\sigma_{i+1}\sigma_{i+2}$ an occurrence of $2143$ or $3142$. In particular every ascent is surrounded by descents and $d+1 \le n \le 2d$.
+**Theorem (local characterization).** Let $d\ge1$. A permutation $\sigma$ of size $n$ is minimal with $d$ descents if and only if it has exactly $d$ descents and every ascent $\sigma_i\sigma_{i+1}$ satisfies $2 \le i \le n-2$ with $\sigma_{i-1}\sigma_i\sigma_{i+1}\sigma_{i+2}$ an occurrence of $2143$ or $3142$. In particular every ascent is surrounded by descents and $d+1 \le n \le 2d$.
 
 **Theorem (enumeration of extreme sizes).**
 
