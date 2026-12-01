@@ -8,9 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Bioinformatics.Phylogenetics.FelsensteinPruning
+public import CSLibExt.Bioinformatics.Phylogenetics.BranchLengthTree
 public import CSLibExt.Bioinformatics.RNA.PartitionFunction
-public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -26,23 +25,20 @@ likelihood `P(x i, x j | T, Q₂)` of the column of di-nucleotides under a di-nu
 `P(x, σ | φ) = P(σ | φ) ∏_{i unpaired} P(x i | T, Q₁) ∏_{(i, j) ∈ σ} P(x i, x j | T, Q₂)` and
 `P(x | φ) = ∑_σ P(x, σ | φ)`.
 
-**EvoFold** (Pedersen et al. 2006) compares two phylo-SCFGs with the same substitution models:
-an fRNA model, made of a structural component (folds: segments whose first and last bases pair)
-and a non-structural one (unpaired columns), and a background model, the non-structural
-component alone. It predicts the most probable structure under the fRNA model, which may be
-empty, and scores the alignment by the **fold potential score**
-`fps(x) = log (P(x | φ_fRNA) / P(x | φ_bg))`, normalized by length to rank candidates.
+**EvoFold** (Pedersen et al. 2006) compares two phylo-SCFGs: an fRNA model, made of a structural
+component (folds: segments whose first and last bases pair) and a non-structural one (unpaired
+columns), and a background model, the non-structural component alone. It predicts the most
+probable structure under the fRNA model, which may be empty, and scores the alignment by the
+**fold potential score** `fps(x) = log (P(x | φ_fRNA) / P(x | φ_bg))`, normalized by length to
+rank candidates.
 
 ## Modelling
 
-* The tree is a `BranchLengthTree`, a rooted binary tree with branch lengths. A model with rate
-  matrix `Q` puts the transition matrix `ctmcTransition Q t = exp (t • Q)` on a branch of length
-  `t` (`BranchLengthTree.toTree`), and the probability of a column is Felsenstein's site
-  likelihood (`FelsensteinPruning.likelihood`) of its leaf states (`columnLik`). A multifurcation
-  can be resolved into binary nodes joined by branches of length `0`, which carry the identity
-  matrix (`ProbabilityTheory.ctmcTransition_zero`). EvoFold scales the branch lengths of its two
-  models differently; scaling the branch lengths of a model scales its rate matrix
-  (`ProbabilityTheory.ctmcTransition_smul`).
+* The column likelihoods are `BranchLengthTree.columnLik`: Felsenstein's likelihood of the leaf
+  states under the continuous-time Markov model with a rate matrix and a root distribution on
+  the tree `T` with branch lengths. EvoFold scales the branch lengths of its single- and
+  di-nucleotide models differently (Protocol S1, "Phylogenetic tree"); scaling the branch
+  lengths of a model scales its rate matrix (`ProbabilityTheory.ctmcTransition_smul`).
 * Positions are `0, …, L - 1` (the page's `1, …, L`). The alignment is `x : ℕ → Lf → B`, its
   column at position `i < L` being the nucleotides `x i l` at the leaves `l`; positions from `L`
   on are never read (`foldPotentialScore_congr`).
@@ -50,21 +46,32 @@ empty, and scores the alignment by the **fold potential score**
   positions may pair: the sets `σ` of pairs `(i, j)`, `i < j < L`, with every position in at most
   one pair and no two pairs crossing (`IsStructure (fun _ _ : Unit => True) 0
   (List.replicate L ())`, as in `PartitionFunction.card_structures_eq_watermanNumber`).
-* A grammar enters the likelihood only through its **structure prior** `prior σ = P(σ | φ)`, the
-  probability that its derivations generate `L` columns with the structure `σ`; it vanishes on
-  the structures the grammar cannot generate. Every secondary structure is a sequence of folds
-  (its outermost pairs with the positions they enclose) and unpaired positions between them, so
-  the fRNA model's two components are covered by its prior on all structures: the structural
-  component's unpaired columns (loops and bulges) and the non-structural component's columns are
-  all emitted from `Q₁`, as in EvoFold. The background model generates only the empty structure,
-  with prior `w`, the probability that the non-structural component generates `L` columns.
+* A grammar enters the likelihood only through its structure prior `P(σ | φ)`, the probability
+  that its derivations generate `L` columns with the structure `σ`. It vanishes on the
+  structures the grammar cannot generate: EvoFold's grammar, for instance, allows no hairpin loop
+  of fewer than three bases (Protocol S1). The definitions take the prior as any real function
+  `prior` on structures. Every secondary structure is a sequence of folds (its outermost pairs
+  with the positions they enclose) and unpaired positions between them, so the fRNA model's two
+  components are covered by a prior on all structures; the structural component's unpaired
+  columns (loops and bulges) and the non-structural component's columns are all emitted from the
+  single-nucleotide model, as in EvoFold. The background model generates only the empty
+  structure, and the real `w` stands for the probability that it generates `L` columns.
+* The two models share the tree `T` and the single-nucleotide model `(Q₁, π₁)`; only the fRNA
+  model emits paired columns, from the di-nucleotide model `(Q₂, π₂)`. EvoFold gives the
+  single-nucleotide model, and so the background model, the nucleotide composition of the
+  di-nucleotide model by deriving `(Q₁, π₁)` from `(Q₂, π₂)` as averaged marginals
+  (`averagedMarginalRate`, `averagedMarginalRoot`; Protocol S1, "Single-nucleotide model").
+  `foldPotentialScore` takes `(Q₁, π₁)` as given and does not impose this.
+* The definitions are total in their real parameters. They are the probabilities above for a
+  grammar's structure probabilities, rate matrices, nonnegative branch lengths and probability
+  vectors `π₁`, `π₂`.
 
 ## Main definitions
 
-* `BranchLengthTree`, `BranchLengthTree.toTree`, `columnLik`: column likelihoods on a tree with
-  branch lengths.
-* `jointProb`, `marginalProb`: the phylo-SCFG probabilities `P(x, σ | φ)` and `P(x | φ)`.
+* `jointProb`, `marginalProb`: the phylo-SCFG quantities `P(x, σ | φ)` and `P(x | φ)`.
 * `IsPredictedStructure`: EvoFold's predicted structures, the maximizers of `P(x, σ | φ_fRNA)`.
+* `averagedMarginalRoot`, `averagedMarginalRate`: EvoFold's single-nucleotide model derived from
+  its di-nucleotide model.
 * `foldPotentialScore`, `normalizedFoldPotentialScore`: the fold potential score and its value
   per column.
 
@@ -72,16 +79,18 @@ empty, and scores the alignment by the **fold potential score**
 
 * `marginalProb_eq_sum_structures`: the marginal is a finite sum over
   `PartitionFunction.structures`.
-* `marginalProb_background`: the background likelihood is `w ∏_{i < L} P(x i | T, Q₁)`.
+* `marginalProb_background`: the background quantity is `w ∏_{i < L} P(x i | T, Q₁)`.
 * `exists_isPredictedStructure`: a predicted structure exists; `isStructure_empty`: the empty
   structure is a candidate.
-* `columnLik_pos`, `marginalProb_pos`, `foldPotentialScore_eq_log_sub_log`: with positive
-  off-diagonal rates, branch lengths and root distributions, a nonnegative fRNA prior that is
-  positive on the empty structure and `w > 0`, both likelihoods are positive and the score is the
-  log-likelihood ratio.
+* `marginalProb_pos`, `foldPotentialScore_eq_log_sub_log`: with a nonnegative fRNA prior that
+  is positive on the empty structure, `w > 0` and positive column likelihoods
+  (`BranchLengthTree.columnLik_pos`), both quantities are positive, and the score is the
+  log-likelihood ratio whenever both are nonzero.
 * `foldPotentialScore_eq_log_sum_pairRatio`: the single-nucleotide likelihoods cancel, and the
   score depends on the alignment only through the ratios
   `P(x i, x j | T, Q₂) / (P(x i | T, Q₁) P(x j | T, Q₁))` of the candidate pairs.
+* `sum_averagedMarginalRoot`, `isRateMatrix_averagedMarginalRate`: the derived single-nucleotide
+  model has the total mass of `π₂` and a rate matrix.
 
 ## Scope
 
@@ -107,104 +116,23 @@ set_option autoImplicit false
 
 namespace Cslib.Bioinformatics.RNA.PhyloSCFG
 
-open Finset ProbabilityTheory Cslib.Bioinformatics.Phylogenetics
-open Cslib.Bioinformatics.RNA.Nussinov Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning
+open Finset ProbabilityTheory Cslib.Bioinformatics.Phylogenetics BranchLengthTree
+open Cslib.Bioinformatics.RNA.Nussinov
 
-/-! ### Column likelihoods on a tree with branch lengths -/
-
-/-- A rooted binary phylogenetic tree with leaf labels `Lf` and branch lengths: `node a l b r`
-has the subtree `l` on a branch of length `a` and the subtree `r` on a branch of length `b`. -/
-inductive BranchLengthTree (Lf : Type*) where
-  /-- A leaf with label `l`. -/
-  | leaf : Lf → BranchLengthTree Lf
-  /-- An internal node with its two subtrees and the lengths of the branches to them. -/
-  | node : ℝ → BranchLengthTree Lf → ℝ → BranchLengthTree Lf → BranchLengthTree Lf
-
-namespace BranchLengthTree
-
-variable {Lf S : Type*} [Fintype S] [DecidableEq S]
-
-/-- The pruning tree (`FelsensteinPruning.Tree`) of the continuous-time Markov model with rate
-matrix `Q` on `T`: a branch of length `t` carries the transition matrix
-`ctmcTransition Q t = exp (t • Q)`. -/
-noncomputable def toTree (Q : Matrix S S ℝ) :
-    BranchLengthTree Lf → FelsensteinPruning.Tree Lf S ℝ
-  | leaf l => .leaf l
-  | node a l b r => .node (ctmcTransition Q a) (toTree Q l) (ctmcTransition Q b) (toTree Q r)
-
-/-- Every branch of the tree has positive length. -/
-def LengthsPos : BranchLengthTree Lf → Prop
-  | leaf _ => True
-  | node a l b r => 0 < a ∧ LengthsPos l ∧ 0 < b ∧ LengthsPos r
-
-end BranchLengthTree
-
-open BranchLengthTree
-
-variable {Lf : Type*}
-
-/-- **The likelihood of an alignment column** `P(c | T, Q)`: for the states `c l ∈ S` at the
-leaves `l` of the tree `T` with branch lengths, Felsenstein's site likelihood
-(`FelsensteinPruning.likelihood`) of the indicator leaf data `Pi.single (c l) 1` on the pruning
-tree `T.toTree Q` of the continuous-time Markov model with rate matrix `Q`, with root
-distribution `π`. For a rate matrix `Q`, nonnegative branch lengths and a probability vector `π`,
-it is the probability that every leaf `l` is in state `c l`. -/
-noncomputable def columnLik {S : Type*} [Fintype S] [DecidableEq S] (T : BranchLengthTree Lf)
-    (Q : Matrix S S ℝ) (π : S → ℝ) (c : Lf → S) : ℝ :=
-  likelihood (fun l => Pi.single (c l) 1) (T.toTree Q) π
-
-/-- Felsenstein's pruning computes the column likelihood. -/
-theorem columnLik_eq_sum_prune {S : Type*} [Fintype S] [DecidableEq S] (T : BranchLengthTree Lf)
-    (Q : Matrix S S ℝ) (π : S → ℝ) (c : Lf → S) :
-    columnLik T Q π c = ∑ s, π s * prune (fun l => Pi.single (c l) 1) (T.toTree Q) s :=
-  likelihood_eq_sum_prune _ _ π
-
-/-- **Column likelihoods are positive** for a rate matrix `Q` with positive off-diagonal rates, a
-tree whose branches all have positive length and a positive root distribution `π`. -/
-theorem columnLik_pos {S : Type*} [Fintype S] [DecidableEq S] {T : BranchLengthTree Lf}
-    {Q : Matrix S S ℝ} {π : S → ℝ} (hQ : IsRateMatrix Q) (hoff : ∀ i j, i ≠ j → 0 < Q i j)
-    (hT : T.LengthsPos) (hπ : ∀ s, 0 < π s) (c : Lf → S) : 0 < columnLik T Q π c := by
-  have key : ∀ T : BranchLengthTree Lf, T.LengthsPos →
-      (∀ s, 0 ≤ prune (fun l => Pi.single (c l) (1 : ℝ)) (T.toTree Q) s) ∧
-        ∃ s, 0 < prune (fun l => Pi.single (c l) (1 : ℝ)) (T.toTree Q) s := by
-    intro T
-    induction T with
-    | leaf l =>
-      intro _
-      refine ⟨fun s => ?_, c l, ?_⟩
-      · simp only [toTree, prune, Pi.single_apply]
-        split_ifs <;> norm_num
-      · simp [toTree, prune]
-    | node a l b r ihl ihr =>
-      rintro ⟨ha, hl, hb, hr⟩
-      obtain ⟨hl0, sl, hsl⟩ := ihl hl
-      obtain ⟨hr0, sr, hsr⟩ := ihr hr
-      have hpos :
-          ∀ s, 0 < prune (fun l => Pi.single (c l) (1 : ℝ)) ((node a l b r).toTree Q) s := by
-        intro s
-        simp only [toTree, prune]
-        refine mul_pos ?_ ?_
-        · exact sum_pos' (fun u _ => mul_nonneg (hQ.ctmcTransition_pos hoff ha s u).le (hl0 u))
-            ⟨sl, mem_univ _, mul_pos (hQ.ctmcTransition_pos hoff ha s sl) hsl⟩
-        · exact sum_pos' (fun u _ => mul_nonneg (hQ.ctmcTransition_pos hoff hb s u).le (hr0 u))
-            ⟨sr, mem_univ _, mul_pos (hQ.ctmcTransition_pos hoff hb s sr) hsr⟩
-      exact ⟨fun s => (hpos s).le, sl, hpos sl⟩
-  obtain ⟨h0, s, hs⟩ := key T hT
-  rw [columnLik_eq_sum_prune]
-  exact sum_pos' (fun u _ => mul_nonneg (hπ u).le (h0 u)) ⟨s, mem_univ _, mul_pos (hπ s) hs⟩
+variable {Lf B : Type*} [Fintype B] [DecidableEq B] (T : BranchLengthTree Lf)
+  (Q₁ : Matrix B B ℝ) (π₁ : B → ℝ) (Q₂ : Matrix (B × B) (B × B) ℝ) (π₂ : B × B → ℝ)
 
 /-! ### The phylo-SCFG likelihood -/
-
-variable {B : Type*} [Fintype B] [DecidableEq B] (T : BranchLengthTree Lf) (Q₁ : Matrix B B ℝ)
-  (π₁ : B → ℝ) (Q₂ : Matrix (B × B) (B × B) ℝ) (π₂ : B × B → ℝ)
 
 /-- **The phylo-SCFG joint probability** `P(x, σ | φ)` (Knudsen and Hein 1999; Pedersen et al.
 2006) of the alignment `x` of `L` columns (the column at position `i` is `x i : Lf → B`, the
 nucleotides at the leaves of `T`) and the set of base pairs `σ` on the positions `0, …, L - 1`:
-`prior σ = P(σ | φ)`, the probability that the grammar's derivations generate `L` columns with
-the structure `σ`, times the single-nucleotide likelihoods `columnLik T Q₁ π₁ (x i)` of the
-positions `i < L` in no pair of `σ`, times the di-nucleotide likelihoods
-`columnLik T Q₂ π₂ (fun l => (x i l, x j l))` of the pairs `(i, j) ∈ σ`. -/
+`prior σ`, a real function on structures standing for the grammar's `P(σ | φ)` (the probability
+that its derivations generate `L` columns with the structure `σ`), times the single-nucleotide
+likelihoods `columnLik T Q₁ π₁ (x i)` of the positions `i < L` in no pair of `σ`, times the
+di-nucleotide likelihoods `columnLik T Q₂ π₂ (fun l => (x i l, x j l))` of the pairs
+`(i, j) ∈ σ`. For a grammar's structure probabilities, rate matrices `Q₁`, `Q₂`, nonnegative
+branch lengths and probability vectors `π₁`, `π₂`, this is `P(x, σ | φ)`. -/
 noncomputable def jointProb (prior : Finset (ℕ × ℕ) → ℝ) (L : ℕ) (x : ℕ → Lf → B)
     (σ : Finset (ℕ × ℕ)) : ℝ :=
   prior σ * (∏ i ∈ range L with ∀ p ∈ σ, p.1 ≠ i ∧ p.2 ≠ i, columnLik T Q₁ π₁ (x i)) *
@@ -216,7 +144,9 @@ columns: the sum of `jointProb` over the secondary structures `σ` on the positi
 `0, …, L - 1`, the sets of pairs of positions below `L` with
 `IsStructure (fun _ _ : Unit => True) 0 (List.replicate L ()) σ`, i.e. pairs `(i, j)` with
 `i < j`, every position in at most one pair and no two pairs crossing, any two positions being
-allowed to pair. -/
+allowed to pair. For a grammar's structure probabilities `prior`, rate matrices `Q₁`, `Q₂`,
+nonnegative branch lengths and probability vectors `π₁`, `π₂`, this is the likelihood
+`P(x | φ)`. -/
 noncomputable def marginalProb (prior : Finset (ℕ × ℕ) → ℝ) (L : ℕ) (x : ℕ → Lf → B) : ℝ :=
   ∑ σ ∈ (range L ×ˢ range L).powerset with
       IsStructure (fun _ _ : Unit => True) 0 (List.replicate L ()) σ,
@@ -224,42 +154,120 @@ noncomputable def marginalProb (prior : Finset (ℕ × ℕ) → ℝ) (L : ℕ) (
 
 /-- **EvoFold's predicted structures** `σ̂ = argmax_σ P(x, σ | φ_fRNA)`: the secondary structures
 `σ` on the positions `0, …, L - 1` (`IsStructure (fun _ _ : Unit => True) 0
-(List.replicate L ())`) whose joint probability `jointProb` under the fRNA model, with structure
-prior `prior`, is at least that of every secondary structure on these positions. Several
-structures may tie, and one always exists (`exists_isPredictedStructure`). The empty structure,
-which predicts no base pair, is among the candidates (`isStructure_empty`) and is predicted when
-no structure is more probable. -/
+(List.replicate L ())`) whose value of `jointProb` under the fRNA model, with structure prior
+`prior`, is at least that of every secondary structure on these positions. Several structures
+may tie, and one always exists (`exists_isPredictedStructure`). The empty structure, which
+predicts no base pair, is among the candidates (`isStructure_empty`) and is predicted when no
+structure has a larger value. -/
 def IsPredictedStructure (prior : Finset (ℕ × ℕ) → ℝ) (L : ℕ) (x : ℕ → Lf → B)
     (σ : Finset (ℕ × ℕ)) : Prop :=
   IsStructure (fun _ _ : Unit => True) 0 (List.replicate L ()) σ ∧
     ∀ τ, IsStructure (fun _ _ : Unit => True) 0 (List.replicate L ()) τ →
       jointProb T Q₁ π₁ Q₂ π₂ prior L x τ ≤ jointProb T Q₁ π₁ Q₂ π₂ prior L x σ
 
+/-! ### EvoFold's single-nucleotide model -/
+
+omit [DecidableEq B] in
+/-- The averaged marginal of a distribution `π₂` on di-nucleotides:
+`(π_left a + π_right a) / 2`, where `π_left a = ∑ b, π₂ (a, b)` is the marginal of the left
+nucleotide and `π_right a = ∑ b, π₂ (b, a)` that of the right one. EvoFold takes it as the
+equilibrium distribution `π₁` of its single-nucleotide model (Pedersen et al. 2006, Protocol S1,
+"Single-nucleotide model"). -/
+noncomputable def averagedMarginalRoot (π₂ : B × B → ℝ) (a : B) : ℝ :=
+  ((∑ b, π₂ (a, b)) + ∑ b, π₂ (b, a)) / 2
+
+omit [DecidableEq B] in
+/-- The averaged marginal rate matrix `(Q_left + Q_right) / 2` of a di-nucleotide model
+`(Q₂, π₂)`: `Q_left a b = ∑ c, ∑ d, π₂ (a, c) / π_left a * Q₂ (a, c) (b, d)` is the rate from
+`a` to `b` of the left nucleotide, averaged over the right one with weights `π₂`, and
+`Q_right a b = ∑ c, ∑ d, π₂ (c, a) / π_right a * Q₂ (c, a) (d, b)` that of the right
+nucleotide, with the marginals `π_left a = ∑ c, π₂ (a, c)` and `π_right a = ∑ c, π₂ (c, a)`
+(by Lean's `x / 0 = 0`, the row `a` of `Q_left` is `0` when `π_left a = 0`, and likewise for
+`Q_right`). EvoFold takes it as the rate matrix `Q₁` of its single-nucleotide model
+(Pedersen et al. 2006, Protocol S1, "Single-nucleotide model"). -/
+noncomputable def averagedMarginalRate (Q₂ : Matrix (B × B) (B × B) ℝ) (π₂ : B × B → ℝ) :
+    Matrix B B ℝ :=
+  fun a b => ((∑ c, ∑ d, π₂ (a, c) / (∑ e, π₂ (a, e)) * Q₂ (a, c) (b, d)) +
+    ∑ c, ∑ d, π₂ (c, a) / (∑ e, π₂ (e, a)) * Q₂ (c, a) (d, b)) / 2
+
+omit [DecidableEq B] in
+/-- The averaged marginal has the total mass of `π₂`: it sums to `1` when `π₂` does. -/
+theorem sum_averagedMarginalRoot (π₂ : B × B → ℝ) :
+    ∑ a, averagedMarginalRoot π₂ a = ∑ c, π₂ c := by
+  have h₁ : ∑ a, ∑ b, π₂ (a, b) = ∑ c, π₂ c := (Fintype.sum_prod_type π₂).symm
+  have h₂ : ∑ a, ∑ b, π₂ (b, a) = ∑ c, π₂ c := by
+    rw [sum_comm]
+    exact h₁
+  simp only [averagedMarginalRoot, ← sum_div, sum_add_distrib, h₁, h₂]
+  ring
+
+omit [DecidableEq B] in
+/-- The averaged marginal rate matrix of a rate matrix is a rate matrix, for a nonnegative
+`π₂`. -/
+theorem isRateMatrix_averagedMarginalRate {Q₂ : Matrix (B × B) (B × B) ℝ} {π₂ : B × B → ℝ}
+    (hQ : IsRateMatrix Q₂) (hπ : ∀ c, 0 ≤ π₂ c) :
+    IsRateMatrix (averagedMarginalRate Q₂ π₂) := by
+  refine ⟨fun a b hab => ?_, fun a => ?_⟩
+  · have hl : ∀ c d, 0 ≤ π₂ (a, c) / (∑ e, π₂ (a, e)) * Q₂ (a, c) (b, d) := fun c d =>
+      mul_nonneg (div_nonneg (hπ _) (sum_nonneg fun e _ => hπ _))
+        (hQ.nonneg_of_ne (by simp [hab]))
+    have hr : ∀ c d, 0 ≤ π₂ (c, a) / (∑ e, π₂ (e, a)) * Q₂ (c, a) (d, b) := fun c d =>
+      mul_nonneg (div_nonneg (hπ _) (sum_nonneg fun e _ => hπ _))
+        (hQ.nonneg_of_ne (by simp [hab]))
+    exact div_nonneg (add_nonneg (sum_nonneg fun c _ => sum_nonneg fun d _ => hl c d)
+      (sum_nonneg fun c _ => sum_nonneg fun d _ => hr c d)) zero_le_two
+  · have hl : ∑ b, ∑ c, ∑ d, π₂ (a, c) / (∑ e, π₂ (a, e)) * Q₂ (a, c) (b, d) = 0 := by
+      rw [sum_comm]
+      refine sum_eq_zero fun c _ => ?_
+      simp_rw [← mul_sum]
+      rw [← Fintype.sum_prod_type (Q₂ (a, c)), hQ.sum_row (a, c), mul_zero]
+    have hr : ∑ b, ∑ c, ∑ d, π₂ (c, a) / (∑ e, π₂ (e, a)) * Q₂ (c, a) (d, b) = 0 := by
+      rw [sum_comm]
+      refine sum_eq_zero fun c _ => ?_
+      simp_rw [← mul_sum]
+      rw [sum_comm, ← Fintype.sum_prod_type (Q₂ (c, a)), hQ.sum_row (c, a), mul_zero]
+    simp only [averagedMarginalRate, ← sum_div, sum_add_distrib]
+    rw [hl, hr]
+    simp
+
+/-! ### The fold potential score -/
+
 /-- **The fold potential score** of EvoFold (Pedersen et al. 2006, Materials and Methods),
 `fps(x) = log (P(x | φ_fRNA) / P(x | φ_bg))`, of the alignment `x` of `L` columns (the column
 at position `i < L` is `x i : Lf → B`, the nucleotides at the leaves of the tree `T` with branch
-lengths; positions `0, …, L - 1`). Both likelihoods are phylo-SCFG likelihoods `marginalProb`,
-`P(x | φ) = ∑_σ P(σ | φ) ∏_{i unpaired} P(x i | T, Q₁) ∏_{(i, j) ∈ σ} P(x i, x j | T, Q₂)` over
-the secondary structures `σ` on the positions (`IsStructure (fun _ _ : Unit => True) 0
-(List.replicate L ())`), with the same column likelihoods `columnLik`, hence the same nucleotide
-composition: Felsenstein's likelihood of the leaf states on `T` under the continuous-time Markov
-model with rate matrix `Q₁` and root distribution `π₁` on the nucleotides `B` (four states for
-RNA) for a column, and with rate matrix `Q₂` and root distribution `π₂` on the di-nucleotides
-`B × B` (then sixteen states) for the pair of columns `(x i l, x j l)`. The two models differ in
-their structure priors `P(σ | φ)`: the fRNA model, made of a structural component (folds, whose
-first and last bases pair) and a non-structural one, has the prior `prior` on all secondary
-structures, and the background model, the non-structural component alone, generates only the
-empty structure, with prior `w`, so that `P(x | φ_bg) = w ∏_{i < L} P(x i | T, Q₁)`
-(`marginalProb_background`). Division and `Real.log` follow Lean's conventions (`a / 0 = 0`,
-`Real.log 0 = 0`, `Real.log a = Real.log |a|`): when both likelihoods are positive, this is the
-log-likelihood ratio (`foldPotentialScore_eq_log_sub_log`), and it is `0` when either is `0`. -/
+lengths; positions `0, …, L - 1`). Both quantities are `marginalProb`,
+`∑_σ P(σ | φ) ∏_{i unpaired} P(x i | T, Q₁) ∏_{(i, j) ∈ σ} P(x i, x j | T, Q₂)` over the
+secondary structures `σ` on the positions (`IsStructure (fun _ _ : Unit => True) 0
+(List.replicate L ())`), where `P(c | T, Q)` is `columnLik`, Felsenstein's likelihood of the leaf
+states on `T` under the continuous-time Markov model with rate matrix `Q₁` and root distribution
+`π₁` on the nucleotides `B` (four states for RNA) for a column, and with rate matrix `Q₂` and
+root distribution `π₂` on the di-nucleotides `B × B` (then sixteen states) for the pair of
+columns `(x i l, x j l)`. The two models share `T` and `(Q₁, π₁)` and differ in their structure
+priors, real functions on structures standing for `P(σ | φ)`: the fRNA model, made of a
+structural component (folds, whose first and last bases pair) and a non-structural one, has the
+prior `prior` on all secondary structures, and the background model, the non-structural
+component alone, generates only the empty structure, with prior `w`, standing for its
+probability of the `L` columns. So only the fRNA model uses `(Q₂, π₂)`, and the background
+quantity is `w ∏_{i < L} P(x i | T, Q₁)` (`marginalProb_background`). EvoFold gives the
+single-nucleotide model, and so the background model, the nucleotide composition of the
+di-nucleotide model by taking `Q₁ = averagedMarginalRate Q₂ π₂` and
+`π₁ = averagedMarginalRoot π₂`; this definition does not impose it. For structure
+probabilities `prior` and `w`, rate matrices `Q₁`, `Q₂`, nonnegative branch lengths and
+probability vectors `π₁`, `π₂`, the two quantities are the likelihoods `P(x | φ_fRNA)` and
+`P(x | φ_bg)`. Division and `Real.log` follow Lean's conventions (`a / 0 = 0`,
+`Real.log 0 = 0`, `Real.log a = Real.log |a|`): when both quantities are nonzero the score is
+`log P(x | φ_fRNA) - log P(x | φ_bg)` (`foldPotentialScore_eq_log_sub_log`), and it is `0` when
+either is `0`. -/
 noncomputable def foldPotentialScore (prior : Finset (ℕ × ℕ) → ℝ) (w : ℝ) (L : ℕ)
     (x : ℕ → Lf → B) : ℝ :=
   Real.log (marginalProb T Q₁ π₁ Q₂ π₂ prior L x /
     marginalProb T Q₁ π₁ Q₂ π₂ (fun σ => if σ = ∅ then w else 0) L x)
 
-/-- The fold potential score per column, `foldPotentialScore / L`: the score normalized by the
-length `L` of the alignment, to rank candidates of different lengths (`0` for `L = 0`). -/
+/-- The fold potential score per column, `foldPotentialScore / L` (`0` for `L = 0`): the score
+normalized by the length `L` of the alignment scored, to rank candidates of different lengths.
+EvoFold calculates the score for each predicted fold, so that `x` is the segment of the alignment
+the fold spans and `L` its length, and then normalizes it by length (Pedersen et al. 2006,
+Protocol S1, "Score calculation"). -/
 noncomputable def normalizedFoldPotentialScore (prior : Finset (ℕ × ℕ) → ℝ) (w : ℝ) (L : ℕ)
     (x : ℕ → Lf → B) : ℝ :=
   foldPotentialScore T Q₁ π₁ Q₂ π₂ prior w L x / L
@@ -285,8 +293,8 @@ private theorem lt_of_isStructure {L : ℕ} {σ : Finset (ℕ × ℕ)}
   simp only [List.length_replicate] at h₁ h₂
   exact ⟨h₁, h₂⟩
 
-/-- The phylo-SCFG likelihood is the sum of the joint probabilities over
-`PartitionFunction.structures`, the secondary structures on the `L` positions. -/
+/-- `marginalProb` is the sum of `jointProb` over `PartitionFunction.structures`, the secondary
+structures on the `L` positions. -/
 theorem marginalProb_eq_sum_structures (prior : Finset (ℕ × ℕ) → ℝ) (L : ℕ) (x : ℕ → Lf → B) :
     marginalProb T Q₁ π₁ Q₂ π₂ prior L x =
       ∑ σ ∈ PartitionFunction.structures (fun _ _ : Unit => True) 0 (List.replicate L ()),
@@ -301,8 +309,8 @@ theorem marginalProb_eq_sum_structures (prior : Finset (ℕ × ℕ) → ℝ) (L 
   simp only [mem_product, mem_range]
   exact h
 
-/-- **The background likelihood**: the background model generates only the empty structure, so
-`P(x | φ_bg) = w ∏_{i < L} P(x i | T, Q₁)`, with single-nucleotide emissions only. -/
+/-- **The background model**: with the prior `w` on the empty structure only, `marginalProb` is
+`w ∏_{i < L} columnLik T Q₁ π₁ (x i)`, with single-nucleotide emissions only. -/
 theorem marginalProb_background (w : ℝ) (L : ℕ) (x : ℕ → Lf → B) :
     marginalProb T Q₁ π₁ Q₂ π₂ (fun σ => if σ = ∅ then w else 0) L x =
       w * ∏ i ∈ range L, columnLik T Q₁ π₁ (x i) := by
@@ -313,8 +321,8 @@ theorem marginalProb_background (w : ℝ) (L : ℕ) (x : ℕ → Lf → B) :
   · intro h
     exact absurd (empty_mem_structures L) h
 
-/-- The fold potential score with the background likelihood written out:
-`fps(x) = log (P(x | φ_fRNA) / (w ∏_{i < L} P(x i | T, Q₁)))`. -/
+/-- The fold potential score with the background quantity written out:
+`fps(x) = log (marginalProb … prior L x / (w ∏_{i < L} columnLik T Q₁ π₁ (x i)))`. -/
 theorem foldPotentialScore_eq_log_div (prior : Finset (ℕ × ℕ) → ℝ) (w : ℝ) (L : ℕ)
     (x : ℕ → Lf → B) :
     foldPotentialScore T Q₁ π₁ Q₂ π₂ prior w L x =
@@ -323,7 +331,7 @@ theorem foldPotentialScore_eq_log_div (prior : Finset (ℕ × ℕ) → ℝ) (w :
   rw [foldPotentialScore, marginalProb_background]
 
 /-- **A predicted structure exists**: the secondary structures on `L` positions form a finite
-nonempty set, so some structure maximizes `P(x, σ | φ_fRNA)`. -/
+nonempty set, so some structure maximizes `jointProb`. -/
 theorem exists_isPredictedStructure (prior : Finset (ℕ × ℕ) → ℝ) (L : ℕ) (x : ℕ → Lf → B) :
     ∃ σ, IsPredictedStructure T Q₁ π₁ Q₂ π₂ prior L x σ := by
   obtain ⟨σ, hσ, hmax⟩ := exists_max_image
@@ -334,9 +342,10 @@ theorem exists_isPredictedStructure (prior : Finset (ℕ × ℕ) → ℝ) (L : �
 
 /-! ### Positivity and the log-likelihood ratio -/
 
-/-- **The phylo-SCFG likelihood is positive** when the structure prior is nonnegative and
-positive on the empty structure, the single-nucleotide column likelihoods are positive and the
-di-nucleotide ones nonnegative (as `columnLik_pos` gives). -/
+variable {T Q₁ π₁ Q₂ π₂} in
+/-- **`marginalProb` is positive** when the structure prior is nonnegative and positive on the
+empty structure, the single-nucleotide column likelihoods are positive and the di-nucleotide
+ones nonnegative (as `BranchLengthTree.columnLik_pos` gives). -/
 theorem marginalProb_pos {prior : Finset (ℕ × ℕ) → ℝ} {L : ℕ} {x : ℕ → Lf → B}
     (hprior : ∀ σ, 0 ≤ prior σ) (hempty : 0 < prior ∅) (h₁ : ∀ c, 0 < columnLik T Q₁ π₁ c)
     (h₂ : ∀ c, 0 ≤ columnLik T Q₂ π₂ c) : 0 < marginalProb T Q₁ π₁ Q₂ π₂ prior L x := by
@@ -347,22 +356,24 @@ theorem marginalProb_pos {prior : Finset (ℕ × ℕ) → ℝ} {L : ℕ} {x : �
   · rw [jointProb, prod_empty, mul_one]
     exact mul_pos hempty (prod_pos fun i _ => h₁ _)
 
+variable {T Q₁ π₁ Q₂ π₂} in
 /-- **The fold potential score is the log-likelihood ratio**
-`log P(x | φ_fRNA) - log P(x | φ_bg)` when both likelihoods are positive (`marginalProb_pos`
-and `columnLik_pos` give sufficient conditions). -/
+`log P(x | φ_fRNA) - log P(x | φ_bg)` when both quantities are nonzero (`marginalProb_pos` and
+`BranchLengthTree.columnLik_pos` give conditions for them to be positive). -/
 theorem foldPotentialScore_eq_log_sub_log {prior : Finset (ℕ × ℕ) → ℝ} {w : ℝ} {L : ℕ}
-    {x : ℕ → Lf → B} (hfRNA : 0 < marginalProb T Q₁ π₁ Q₂ π₂ prior L x)
-    (hbg : 0 < marginalProb T Q₁ π₁ Q₂ π₂ (fun σ => if σ = ∅ then w else 0) L x) :
+    {x : ℕ → Lf → B} (hfRNA : marginalProb T Q₁ π₁ Q₂ π₂ prior L x ≠ 0)
+    (hbg : marginalProb T Q₁ π₁ Q₂ π₂ (fun σ => if σ = ∅ then w else 0) L x ≠ 0) :
     foldPotentialScore T Q₁ π₁ Q₂ π₂ prior w L x =
       Real.log (marginalProb T Q₁ π₁ Q₂ π₂ prior L x) -
         Real.log (marginalProb T Q₁ π₁ Q₂ π₂ (fun σ => if σ = ∅ then w else 0) L x) := by
-  rw [foldPotentialScore, Real.log_div hfRNA.ne' hbg.ne']
+  rw [foldPotentialScore, Real.log_div hfRNA hbg]
 
 /-! ### Cancellation of the single-nucleotide likelihoods -/
 
+variable {T Q₁ π₁ Q₂ π₂} in
 /-- For a secondary structure `σ` on `L` positions whose columns have nonzero single-nucleotide
-likelihoods, `P(x, σ | φ)` is `P(σ | φ) ∏_{i < L} P(x i | T, Q₁)` times the product over the
-pairs `(i, j) ∈ σ` of the ratios `P(x i, x j | T, Q₂) / (P(x i | T, Q₁) P(x j | T, Q₁))`. -/
+likelihoods, `jointProb` is `prior σ ∏_{i < L} P(x i | T, Q₁)` times the product over the pairs
+`(i, j) ∈ σ` of the ratios `P(x i, x j | T, Q₂) / (P(x i | T, Q₁) P(x j | T, Q₁))`. -/
 theorem jointProb_eq_mul_prod_div {prior : Finset (ℕ × ℕ) → ℝ} {L : ℕ} {x : ℕ → Lf → B}
     {σ : Finset (ℕ × ℕ)} (hσ : IsStructure (fun _ _ : Unit => True) 0 (List.replicate L ()) σ)
     (hx : ∀ i < L, columnLik T Q₁ π₁ (x i) ≠ 0) :
@@ -415,11 +426,12 @@ theorem jointProb_eq_mul_prod_div {prior : Finset (ℕ × ℕ) → ℝ} {L : ℕ
     ← hratio]
   ring
 
+variable {T Q₁ π₁ Q₂ π₂} in
 /-- **Only the pair ratios matter**: when every column has a nonzero single-nucleotide
 likelihood, the single-nucleotide likelihoods cancel between the two models, and
-`fps(x) = log ((∑_σ P(σ | φ_fRNA) ∏_{(i, j) ∈ σ} r i j) / w)` over the secondary structures `σ` on
+`fps(x) = log ((∑_σ prior σ ∏_{(i, j) ∈ σ} r i j) / w)` over the secondary structures `σ` on
 the `L` positions, with `r i j = P(x i, x j | T, Q₂) / (P(x i | T, Q₁) P(x j | T, Q₁))`. -/
-theorem foldPotentialScore_eq_log_sum_pairRatio (prior : Finset (ℕ × ℕ) → ℝ) (w : ℝ) {L : ℕ}
+theorem foldPotentialScore_eq_log_sum_pairRatio {prior : Finset (ℕ × ℕ) → ℝ} {w : ℝ} {L : ℕ}
     {x : ℕ → Lf → B} (hx : ∀ i < L, columnLik T Q₁ π₁ (x i) ≠ 0) :
     foldPotentialScore T Q₁ π₁ Q₂ π₂ prior w L x =
       Real.log ((∑ σ ∈ PartitionFunction.structures (fun _ _ : Unit => True) 0
@@ -431,7 +443,7 @@ theorem foldPotentialScore_eq_log_sum_pairRatio (prior : Finset (ℕ × ℕ) →
   rw [foldPotentialScore_eq_log_div, marginalProb_eq_sum_structures]
   congr 1
   rw [sum_congr rfl fun σ hσ =>
-      jointProb_eq_mul_prod_div T Q₁ π₁ Q₂ π₂ ((PartitionFunction.mem_structures _ _ _ _).1 hσ) hx]
+      jointProb_eq_mul_prod_div ((PartitionFunction.mem_structures _ _ _ _).1 hσ) hx]
   simp_rw [mul_right_comm _ (∏ i ∈ range L, columnLik T Q₁ π₁ (x i)), ← sum_mul]
   rw [mul_div_mul_right _ _ hE]
 
