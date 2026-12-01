@@ -41,4 +41,20 @@ example : maximumNimGrundy (· / 2) 1 = maximumNimGrundy (· / 2) 0 := by
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
   exact h₁.trans h₂
 
+
+-- With k = 3 * 2 + 2 and i = 1, the third step still subtracts three stones.
+example : maximumNimGrundy (· / 8) 23 = maximumNimGrundy (· / 8) 14 := by
+  obtain ⟨h₁, h₂⟩ := maximumNimGrundy_mul_sub_eq_succ_iterate_F 8 3 2 2 1
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact h₁.trans h₂
+
+-- At i = h the t-th pile is a multiple, and the extra step can change the value.
+#guard ([23, 20, 17, 14, 22, 19, 16].map (maximumNimGrundy (· / 8))) == [1, 1, 1, 1, 2, 2, 2]
+
+-- The smallest admissible n with h > i has n = h = 2, so n - h is zero.
+example : maximumNimGrundy (· / 4) 7 = maximumNimGrundy (· / 4) 3 := by
+  obtain ⟨h₁, h₂⟩ := maximumNimGrundy_mul_sub_eq_succ_iterate_F 4 2 1 2 1
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact h₁.trans h₂
+
 end MathlibExtTest.MaximumNimFloorIterate
