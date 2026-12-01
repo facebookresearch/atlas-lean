@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Analysis.Complex.Basic
 import Mathlib.Geometry.Manifold.Instances.Real
 public import MathlibExt.Geometry.Manifold.LocallyPathConnected
 
@@ -28,6 +29,13 @@ example : LocallyConnectedSpace (Set.Icc (0 : ℝ) 1) :=
 -- Any charted space over a real model space is locally path-connected.
 example {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
     (I : ModelWithCorners ℝ E H) [TopologicalSpace M] [ChartedSpace H M] :
+    LocallyPathConnectedSpace M :=
+  I.locallyPathConnectedSpace_of_chartedSpace M
+
+-- Any charted space over a complex model space is locally path-connected, the model vector space
+-- being a real normed space by restriction of scalars.
+example {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [TopologicalSpace H]
+    (I : ModelWithCorners ℂ E H) [TopologicalSpace M] [ChartedSpace H M] :
     LocallyPathConnectedSpace M :=
   I.locallyPathConnectedSpace_of_chartedSpace M
 

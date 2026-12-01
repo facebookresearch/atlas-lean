@@ -13,10 +13,12 @@ public import Mathlib.Geometry.Manifold.IsManifold.Basic
 import Mathlib.Topology.Algebra.Module.LocallyConvex
 
 /-!
-# Real charted spaces are locally path-connected
+# Charted spaces over models with corners are locally path-connected
 
-The range of a model with corners `I : ModelWithCorners ℝ E H` is a convex subset of the real
-normed space `E`, and `I` is an embedding, so the model space `H` is locally path-connected. Hence
+Let `I : ModelWithCorners 𝕜 E H` be a model with corners over a nontrivially normed field `𝕜`,
+where `E` is also a real normed space (for instance `𝕜 = ℝ`, or `𝕜 = ℂ` with `E` viewed as a real
+normed space). The range of `I` is a convex subset of the real normed space `E`, and `I` is an
+embedding, so the model space `H` is locally path-connected. Hence
 every charted space modelled on `H` is locally path-connected, and in particular locally
 connected. Mathlib proves the latter statements under the assumption that `H` itself is locally
 (path-)connected (`ChartedSpace.locallyConnectedSpace`, `ChartedSpace.locallyPathConnectedSpace`);
@@ -24,7 +26,7 @@ here that assumption is derived from the model with corners.
 
 ## Main results
 
-* `ModelWithCorners.locallyPathConnectedSpace`: the model space of a real model with corners is
+* `ModelWithCorners.locallyPathConnectedSpace`: the model space of such a model with corners is
   locally path-connected.
 * `ModelWithCorners.locallyPathConnectedSpace_of_chartedSpace` and
   `ModelWithCorners.locallyConnectedSpace_of_chartedSpace`: a charted space over such a model
@@ -41,24 +43,27 @@ here that assumption is derived from the model with corners.
 
 namespace ModelWithCorners
 
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedSpace ℝ E] [TopologicalSpace H]
 
-/-- For a model with corners `I : ModelWithCorners ℝ E H` over the reals, the model space `H` is
-locally path-connected. -/
-theorem locallyPathConnectedSpace (I : ModelWithCorners ℝ E H) : LocallyPathConnectedSpace H :=
+/-- For a model with corners `I : ModelWithCorners 𝕜 E H` over a nontrivially normed field `𝕜`,
+where `E` is also a real normed space, the model space `H` is locally path-connected. -/
+theorem locallyPathConnectedSpace (I : ModelWithCorners 𝕜 E H) : LocallyPathConnectedSpace H :=
   have := I.convex_range.locallyPathConnectedSpace
   I.isClosedEmbedding.isEmbedding.toHomeomorph.symm.locallyPathConnectedSpace
 
-/-- For a model with corners `I : ModelWithCorners ℝ E H` over the reals, every charted space
-modelled on `H` is locally path-connected. -/
-theorem locallyPathConnectedSpace_of_chartedSpace (I : ModelWithCorners ℝ E H) (M : Type*)
+/-- For a model with corners `I : ModelWithCorners 𝕜 E H` over a nontrivially normed field `𝕜`,
+where `E` is also a real normed space, every charted space modelled on `H` is locally
+path-connected. -/
+theorem locallyPathConnectedSpace_of_chartedSpace (I : ModelWithCorners 𝕜 E H) (M : Type*)
     [TopologicalSpace M] [ChartedSpace H M] : LocallyPathConnectedSpace M :=
   have := I.locallyPathConnectedSpace
   ChartedSpace.locallyPathConnectedSpace H M
 
-/-- For a model with corners `I : ModelWithCorners ℝ E H` over the reals, every charted space
-modelled on `H` is locally connected. -/
-theorem locallyConnectedSpace_of_chartedSpace (I : ModelWithCorners ℝ E H) (M : Type*)
+/-- For a model with corners `I : ModelWithCorners 𝕜 E H` over a nontrivially normed field `𝕜`,
+where `E` is also a real normed space, every charted space modelled on `H` is locally
+connected. -/
+theorem locallyConnectedSpace_of_chartedSpace (I : ModelWithCorners 𝕜 E H) (M : Type*)
     [TopologicalSpace M] [ChartedSpace H M] : LocallyConnectedSpace M :=
   have := I.locallyPathConnectedSpace_of_chartedSpace M
   inferInstance
