@@ -26,9 +26,11 @@ below give the one-step bounds behind the sufficient basin $0<x<\sqrt 3$.
 ## References
 
 * N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express*, arXiv:2505.16932v5,
-  equation (2) and the notation at the end of §1.
+  §2 (the unnumbered Gram-power formula) and §1.2 (the printed Jordan coefficients).
 * J. Bernstein and L. Newhouse, *Old Optimizer, New Norm*, arXiv:2409.20325v2, Appendix A,
-  equations (36)–(37).
+  equations (36)–(37) (Newton–Schulz and its convergence interval).
+* The classical polynomial orthogonalization iterations go back to Kovářík (1970) and
+  Björck–Bowie (1971); see also N. J. Higham, *Functions of Matrices* (2008), Chapter 8.
 -/
 
 namespace Matrix
@@ -37,7 +39,8 @@ open Polynomial
 
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
 
-/-- Evaluate the odd polynomial $xq(x^2)$ at a real rectangular matrix, using Gram powers. -/
+/-- For $q(y)=\sum_j c_j y^j$, the odd polynomial $p(x)=xq(x^2)$ acts on a real rectangular
+matrix $X$ by $\sum_j c_j X(X^{\mathsf T}X)^j$. The powers use the column Gram matrix. -/
 @[expose] public noncomputable def oddPolarPolynomialEval (q : Polynomial ℝ) (X : Matrix m n ℝ) :
     Matrix m n ℝ :=
   q.sum fun j c => c • (X * (Xᵀ * X) ^ j)
@@ -73,7 +76,11 @@ public lemma oddPolarPolynomialEval_eq_mul_aeval (q : Polynomial ℝ) (X : Matri
     oddPolarPolynomialEval p (0 : Matrix m n ℝ) = 0 := by
   simp [oddPolarPolynomialEval, Polynomial.sum_def]
 
-/-- One exact arithmetic cubic Newton–Schulz step toward the polar factor. -/
+/-- One cubic Newton–Schulz update in exact arithmetic:
+$X \mapsto \tfrac32 X - \tfrac12 X(X^{\mathsf T}X)$.
+On a singular value $x$ the scalar update is $f(x)=(3x-x^3)/2$. For $0<x<\sqrt 3$ the first
+step lands in $(0,1]$, where subsequent nonfixed iterates increase toward $1$. At $x=\sqrt 3$
+the step gives zero, and for $x>\sqrt 3$ the signed scalar update is negative. -/
 @[expose] public noncomputable def polarNewtonSchulz (X : Matrix m n ℝ) : Matrix m n ℝ :=
   (3 / 2 : ℝ) • X - (1 / 2 : ℝ) • (X * (Xᵀ * X))
 
@@ -88,7 +95,8 @@ omit [DecidableEq n] in
 @[simp] public lemma polarNewtonSchulz_zero : polarNewtonSchulz (0 : Matrix m n ℝ) = 0 := by
   simp [polarNewtonSchulz]
 
-/-- The scalar polynomial represented by the coefficient polynomial `q`. -/
+/-- Evaluate the odd scalar polynomial $p(x)=xq(x^2)$ at $x$, where $q$ is the
+coefficient polynomial. -/
 @[expose] public noncomputable def oddPolarScalarEval (q : Polynomial ℝ) (x : ℝ) : ℝ :=
   x * q.eval (x ^ 2)
 
@@ -170,11 +178,14 @@ public lemma oddPolarPolynomialEval_iterate_factorization {r : Type*} [Fintype r
   | zero => rfl
   | succ k ih => rw [Function.iterate_succ_apply', ih, oddPolarPolynomialEval_zero_matrix]
 
-/-- The coefficients of the classical quintic $(15x-10x^3+3x^5)/8$. -/
+/-- The coefficient polynomial $q(y)=(15-10y+3y^2)/8$ for the classical odd quintic
+$p(x)=xq(x^2)=(15x-10x^3+3x^5)/8$. This is the quintic in the polar-iteration task card. -/
 @[expose] public noncomputable def polarClassicalQuintic : Polynomial ℝ :=
   C (15 / 8) + monomial 1 (-10 / 8) + monomial 2 (3 / 8)
 
-/-- Jordan's quintic coefficients as printed in *The Polar Express*, §1.2. -/
+/-- The coefficient polynomial $q(y)=(34445-47750y+20315y^2)/10000$ for the printed
+Jordan quintic $p(x)=xq(x^2)$. These are the coefficients in *The Polar Express*,
+arXiv:2505.16932v5, §1.2; they give $p(1)=701/1000$. -/
 @[expose] public noncomputable def polarPrintedJordanQuintic : Polynomial ℝ :=
   C (34445 / 10000) + monomial 1 (-47750 / 10000) + monomial 2 (20315 / 10000)
 
@@ -223,7 +234,8 @@ omit [DecidableEq n] in
 @[simp] public lemma polarNewtonSchulzScalar_one : polarNewtonSchulzScalar 1 = 1 := by
   norm_num [polarNewtonSchulzScalar]
 
-/-- The scalar displacement factors, making its sign on $(0,1)$ explicit. -/
+/-- If $f(x)=(3x-x^3)/2$, then $f(x)-x=x(1-x^2)/2$. In particular the update
+strictly increases $x$ on $(0,1)$. -/
 public lemma polarNewtonSchulzScalar_sub (x : ℝ) :
     polarNewtonSchulzScalar x - x = x * (1 - x ^ 2) / 2 := by
   unfold polarNewtonSchulzScalar
