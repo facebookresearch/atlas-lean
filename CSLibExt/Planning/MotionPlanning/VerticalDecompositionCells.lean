@@ -3591,7 +3591,7 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_above {W : Workspace}
     have hverts₀ := mem_allVertices_of_mem_edges he₀
     have hp0crit : p 0 ∈ critX W := mem_critX.mpr ⟨v, hv, hvc⟩
     obtain ⟨eR, heRcrit, hp0R⟩ : ∃ eR, eR ∈ critX W ∧ p 0 < eR := by
-      rcases hstr₀ with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      rcases hstr₀ with ⟨-, h2⟩ | ⟨-, h2⟩
       · exact ⟨e₀.2 0, mem_critX.mpr ⟨e₀.2, hverts₀.2, rfl⟩, h2⟩
       · exact ⟨e₀.1 0, mem_critX.mpr ⟨e₀.1, hverts₀.1, rfl⟩, h2⟩
     obtain ⟨a₁, hslabR, -⟩ := exists_isSlab_right hp0crit heRcrit hp0R
@@ -3883,7 +3883,7 @@ theorem mem_faceTrapList_carrier_or_wallSet_of_below {W : Workspace}
     have hverts₀ := mem_allVertices_of_mem_edges he₀
     have hp0crit : p 0 ∈ critX W := mem_critX.mpr ⟨v, hv, hvc⟩
     obtain ⟨eR, heRcrit, hp0R⟩ : ∃ eR, eR ∈ critX W ∧ p 0 < eR := by
-      rcases hstr₀ with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      rcases hstr₀ with ⟨-, h2⟩ | ⟨-, h2⟩
       · exact ⟨e₀.2 0, mem_critX.mpr ⟨e₀.2, hverts₀.2, rfl⟩, h2⟩
       · exact ⟨e₀.1 0, mem_critX.mpr ⟨e₀.1, hverts₀.1, rfl⟩, h2⟩
     obtain ⟨a₁, hslabR, -⟩ := exists_isSlab_right hp0crit heRcrit hp0R
