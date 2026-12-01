@@ -27,10 +27,10 @@ speed of light and `l r` the luminosity through the sphere of radius `r`,
 * `deriv (Pgas + Prad) r = -G * m r * ρ r / r ^ 2` (hydrostatic equilibrium), and
 * `deriv Prad r = -κ r * ρ r * l r / (4 * π * c * r ^ 2)` (radiative diffusion).
 
-Then at every `r ∈ S`, with `lEdd r = 4 * π * c * G * m r / κ r`, the gas pressure decreases
-outward exactly when `l r < lEdd r`, its gradient vanishes exactly when `l r = lEdd r`, and it is
-positive exactly when `l r > lEdd r`. Hence if the gas pressure decreases outward throughout `S`,
-the luminosity is below the local Eddington value `lEdd` throughout `S`.
+Then at every `r ∈ S`, with `lEdd r = 4 * π * c * G * m r / κ r`, the gas-pressure gradient
+`deriv Pgas r` is negative exactly when `l r < lEdd r`, zero exactly when `l r = lEdd r`, and
+positive exactly when `l r > lEdd r`. Hence if the gradient is negative at every radius in `S`, the
+luminosity is below the local Eddington value `lEdd` throughout `S`.
 
 The page's numerical value of the electron-scattering Eddington luminosity is not stated here.
 
