@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerSlash
 public import MathlibExt.NumberTheory.ModularForms.FrickeNewSubspace
+public import MathlibExt.NumberTheory.ModularForms.NewformCoeffAtLevelPrimes
 
 /-!
 # Atkin–Lehner operators on cusp forms for `Γ₀(N)`
@@ -139,21 +140,6 @@ theorem toConjAct_alGL_inv_smul [NeZero N] (W : AtkinLehnerDatum N Q) :
     obtain ⟨γ', hγ', h⟩ := W.exists_alGL_mul_mapGL_eq hγ
     exact ⟨γ', hγ', by rw [h, mul_inv_cancel_right]⟩
 
--- An identity `W.mat * W.mat = Q γ` of integer matrices, read in `GL(2, ℝ)`.
-private lemma alGL_mul_self_of_mat [NeZero N] (W : AtkinLehnerDatum N Q) {γ : SL(2, ℤ)}
-    (h : W.mat * W.mat = (Q : ℤ) • (γ : Matrix (Fin 2) (Fin 2) ℤ)) :
-    W.alGL * W.alGL = SpecialLinearGroup.mapGL ℝ γ *
-      GeneralLinearGroup.scalar (Fin 2) (Units.mk0 (Q : ℝ) (Nat.cast_ne_zero.2 W.q_pos.ne')) := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, alGL_coe, SpecialLinearGroup.mapGL_coe_matrix,
-    SpecialLinearGroup.map_apply_coe, ← Matrix.map_mul, h,
-    show ((GeneralLinearGroup.scalar (Fin 2)
-      (Units.mk0 (Q : ℝ) (Nat.cast_ne_zero.2 W.q_pos.ne')) : GL (Fin 2) ℝ) :
-        Matrix (Fin 2) (Fin 2) ℝ) = Matrix.scalar (Fin 2) (Q : ℝ) from rfl]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Matrix.natCast_apply, mul_comm]
-
 end ModularForm.AtkinLehnerDatum
 
 namespace CuspForm
@@ -188,33 +174,18 @@ theorem coe_atkinLehner (W : AtkinLehnerDatum N Q) (k : ℤ) (f : CuspForm (Gamm
     ⇑(atkinLehner W k f) = alSlash W k ⇑f :=
   rfl
 
--- `W.mat ^ 2 = Q γ₀` with `γ₀ = !![Q a² + b R, b (a + 1); N (a + 1), R b + Q] ∈ Γ₀(N)`.
-private lemma exists_alGL_mul_self_eq (W : AtkinLehnerDatum N Q) : ∃ γ ∈ Gamma0 N,
-    W.alGL * W.alGL = SpecialLinearGroup.mapGL ℝ γ *
-      GeneralLinearGroup.scalar (Fin 2) (Units.mk0 (Q : ℝ) (Nat.cast_ne_zero.2 W.q_pos.ne')) := by
-  have hN := W.hM_int
-  let A : Matrix (Fin 2) (Fin 2) ℤ :=
-    !![Q * W.a ^ 2 + W.b * W.R, W.b * (W.a + 1); N * (W.a + 1), W.R * W.b + Q]
-  have hdet : A.det = 1 := by
-    rw [det_fin_two_of, hN]
-    linear_combination (Q * W.a - W.R * W.b + 1) * W.bezout
-  have hA : W.mat * W.mat = (Q : ℤ) • A := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [A, AtkinLehnerDatum.mat, Matrix.mul_apply, Fin.sum_univ_two, hN] <;> ring
-  exact ⟨(⟨A, hdet⟩ : SL(2, ℤ)),
-    Gamma0_mem.2 ((ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ⟨_, rfl⟩), W.alGL_mul_self_of_mat hA⟩
-
 -- The square of the Atkin–Lehner operator is multiplication by `Q ^ (k - 2)`; for `Q = N` and
--- `k = 2` this is the Fricke involution `CuspForm.fricke_fricke_two`.
+-- `k = 2` this is the Fricke involution `CuspForm.fricke_fricke_two`. It uses
+-- `W.mat ^ 2 = Q γ₀` with `γ₀ ∈ Γ₀(N)` (`CuspForm.IsGamma0Newform.alGL_mul_alGL`,
+-- `CuspForm.IsGamma0Newform.alSqSL_mem`).
 theorem atkinLehner_atkinLehner (W : AtkinLehnerDatum N Q) (k : ℤ) (f : CuspForm (Gamma0 N) k) :
     atkinLehner W k (atkinLehner W k f) = ((Q : ℂ) ^ (k - 2)) • f := by
-  obtain ⟨γ, hγ, h⟩ := exists_alGL_mul_self_eq W
   apply DFunLike.coe_injective
   rw [FunLike.coe_smul]
   change (⇑f ∣[k] W.alGL) ∣[k] W.alGL = _
-  rw [← SlashAction.slash_mul, h, SlashAction.slash_mul,
-    SlashInvariantFormClass.slash_action_eq f _ (Subgroup.mem_map_of_mem _ hγ),
+  rw [← SlashAction.slash_mul, IsGamma0Newform.alGL_mul_alGL (Nat.cast_ne_zero.2 W.q_pos.ne') W,
+    SlashAction.slash_mul, SlashInvariantFormClass.slash_action_eq f _
+      (Subgroup.mem_map_of_mem _ (IsGamma0Newform.alSqSL_mem W)),
     slash_scalar_natCast]
 
 -- The Atkin–Lehner operator preserves the Petersson product on `S₂(Γ₀(N))`; for `Q = N` this is
