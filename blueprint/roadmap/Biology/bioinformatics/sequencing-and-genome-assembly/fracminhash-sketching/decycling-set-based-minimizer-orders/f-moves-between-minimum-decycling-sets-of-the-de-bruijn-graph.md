@@ -7,10 +7,10 @@
 **Companions and F-moves.** For $f \in \Sigma^{k-1}$ the left companions are $\mathrm{lc}(f) = \{af : a \in \Sigma\}$ and the right companions are $\mathrm{rc}(f) = \{fa : a \in \Sigma\}$; every left companion of $f$ has an edge to every right companion of $f$. An **F-move** at $f$ replaces the left companions by the right companions,
 
 $$
-fM = \big(M \cup \mathrm{rc}(f)\big) \setminus \mathrm{lc}(f), \qquad \text{valid when } \mathrm{lc}(f) \subseteq M ,
+fM = \big(M \setminus \mathrm{lc}(f)\big) \cup \mathrm{rc}(f), \qquad \text{valid when } \mathrm{lc}(f) \subseteq M ,
 $$
 
-and an RF-move is the reverse replacement.
+and an RF-move is the reverse replacement, $\big(M\setminus\mathrm{rc}(f)\big)\cup\mathrm{lc}(f)$, valid when $\mathrm{rc}(f)\subseteq M$. The order of the two operations matters only when $f=a^{k-1}$ is a homopolymer: then $af=fa=a^k$ lies in both companion sets and must stay in $fM$. The source writes $fM \triangleq M \cup \mathrm{rc}(f) \setminus \mathrm{lc}(f)$ and describes the move as exchanging the left companions for the right ones; read as $\big(M\cup\mathrm{rc}(f)\big)\setminus\mathrm{lc}(f)$, it would drop $a^k$ and leave the loop $a^k\to a^k$, for example for $\sigma=k=2$, $M=\{00,10,11\}$ and $f=0$.
 
 **Proposition (existence).** Every MDS $M$ contains $\mathrm{lc}(f)$ for some $f \in \Sigma^{k-1}$ and $\mathrm{rc}(f')$ for some $f' \in \Sigma^{k-1}$.
 

@@ -1,6 +1,6 @@
 # Reproduction number and global stability of the CoVCom9 disease-free state
 
-**Model.** The CoVCom9 model has nine compartments: susceptible $S$; exposed $E$ (asymptomatic, infectious with relative weight $\alpha_1$); symptomatic infectious $I$; quarantined suspects $Q$; test-positive $P$; hospitalized $H$; critical care $C$; fatal/terminal $F$; and recovered $R$. Infection follows standard incidence,
+**Model.** The CoVCom9 model has nine compartments: susceptible $S$; exposed $E$ (asymptomatic, infectious with relative weight $\alpha_1$); symptomatic infectious $I$; quarantined suspects $Q$; test-positive $P$; hospitalized $H$; critical care $C$; self-isolated at home $F$ (confirmed-positive individuals on medication at home); and recovered $R$. Infection follows standard incidence,
 
 $$f = \varphi\,\frac{\alpha_1E + I + \alpha_2Q + \alpha_3P + \beta_1H + \beta_2C + \beta_3F}{N}\,S,\qquad N = S+E+I+Q+P+H+C+F+R .$$
 

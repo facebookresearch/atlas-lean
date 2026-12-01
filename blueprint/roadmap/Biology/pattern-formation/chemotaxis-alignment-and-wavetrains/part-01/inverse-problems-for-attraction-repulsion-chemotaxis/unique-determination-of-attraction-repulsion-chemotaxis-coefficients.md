@@ -1,6 +1,6 @@
 # Unique determination of attraction–repulsion chemotaxis coefficients from boundary data
 
-**System.** On a bounded domain $\Omega\subset\mathbb R^n$ with $Q=\Omega\times(0,T)$ and $\Sigma=\partial\Omega\times(0,T)$, a cell density $u$ moves up the gradient of an attractant $v$ and down the gradient of a repellent $w$:
+**System.** On a bounded Lipschitz domain $\Omega\subset\mathbb R^n$, $n\ge2$ (the source's standing hypotheses), with $Q=\Omega\times(0,T)$ and $\Sigma=\partial\Omega\times(0,T)$, a cell density $u$ moves up the gradient of an attractant $v$ and down the gradient of a repellent $w$:
 
 $$
 \begin{cases}
@@ -30,7 +30,7 @@ with zero-flux boundary conditions, and given $\beta,\delta,\chi,\xi$ satisfying
 
 ## Expansion
 
-Take initial data $(u_0,v_0,w_0)+\sum_k\varepsilon^k(f_k,g_k,h_k)/k!$ and differentiate the solution in $\varepsilon$ at $0$ (high-order variation). The first-order variation solves a linear system with constant coefficients around the constant state; its boundary and final-time data determine the linear Taylor coefficients of $F,G,H$ and the products $\chi u_0$, $\xi u_0$, using special exponential solutions $e^{\theta t}l(x;\theta)$ of $\partial_tu-q\Delta u+ku=0$ with Neumann data and the multiplicative-separable structure (independence of one variable) to pass from integral identities to pointwise equality. Each higher-order variation solves the same linear operator with a source built from lower orders and the next Taylor coefficient, so induction recovers every coefficient. Positivity is preserved because the perturbations are around a nonnegative constant state.
+Take initial data $(u_0,v_0,w_0)+\sum_k\varepsilon^k(f_k,g_k,h_k)/k!$ and differentiate the solution in $\varepsilon$ at $0$ (high-order variation). The first-order variation solves a linear system around the constant state whose coefficients are the first-order Taylor coefficients of $F,G,H$, possibly $x$-dependent (for example the production rates $\alpha^{10}(x)$, $\beta^{10}(x)$ of the corollary's model); its boundary and final-time data determine the linear Taylor coefficients of $F,G,H$ and the products $\chi u_0$, $\xi u_0$, using special exponential solutions $e^{\theta t}l(x;\theta)$ of $\partial_tu-q\Delta u+ku=0$ with Neumann data and the multiplicative-separable structure (independence of one variable) to pass from integral identities to pointwise equality. Each higher-order variation solves the same linear operator with a source built from lower orders and the next Taylor coefficient, so induction recovers every coefficient. Positivity is preserved because the perturbations are around a nonnegative constant state.
 
 ## Sources
 

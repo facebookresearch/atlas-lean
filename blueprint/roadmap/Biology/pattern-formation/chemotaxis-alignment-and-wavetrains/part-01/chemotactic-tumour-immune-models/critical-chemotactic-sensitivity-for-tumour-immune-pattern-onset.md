@@ -12,17 +12,17 @@ $$
 
 on a bounded smooth domain with no-flux conditions, let $(u^*,v^*,w^*)$ be a homogeneous coexistence equilibrium and let $0=\mu_0<\mu_1\le\mu_2\le\cdots$ be the Neumann eigenvalues of $-\Delta$. Linearizing the physical no-flux conditions at a homogeneous state gives exactly componentwise Neumann conditions, so perturbations decompose into Neumann modes; mode $k$ grows like $e^{\lambda t}$ with $\lambda$ a root of a cubic $\lambda^3+a_1(k)\lambda^2+a_2(k;\xi)\lambda+a_3(k;\xi)=0$. Write $\omega_k(\xi)$ for the largest real part of its roots.
 
-**Proposition.** Assume the equilibrium is stable to the homogeneous mode $k=0$. Then for every $k\ge1$:
+**Proposition.** Assume $\gamma>0$ and that at $\xi=0$ the equilibrium is linearly stable to every Neumann mode, $\omega_k(0)<0$ for all $k\ge0$. Then for every $k\ge1$:
 
-1. $a_1(k)>0$; $a_2(k;\xi)$ is affine and strictly decreasing in $\xi$ with slope $-v^*\mu_kt<0$, for a positive constant $t$ fixed by the equilibrium; $a_3(k;\xi)$ is affine in $\xi$ with slope $-v^*\mu_k(A_kt-ps)$, where $A_k$ and $s,p$ are fixed by the mode and the equilibrium, so it is decreasing if and only if $A_kt>ps$. (The source's Proposition 6.2(i) prints "both strictly decreasing", against its own slope formula; its Remark 6.3 notes $A_kt-ps<0$ throughout the unstable band for its Table 3, where $a_3$ increases in $\xi$.) Hence the Hurwitz determinant $H_k(\xi)=a_1a_2-a_3$ is affine in $\xi$, and $\xi\mapsto\omega_k(\xi)$ is continuous and eventually positive.
-2. Since $\omega_k(0)<0$ for all $k$ and $\omega_k(\xi)\to+\infty$ as $\xi\to\infty$ whenever $\mu_k>0$, the critical sensitivity
+1. $a_1(k)>0$; $a_2(k;\xi)$ is affine and strictly decreasing in $\xi$ with slope $-v^*\mu_kt<0$, where $t=\gamma u^*$ is positive because $\gamma>0$; $a_3(k;\xi)$ is affine in $\xi$ with slope $-v^*\mu_k(A_kt-ps)$, where $A_k$ and $s,p$ are fixed by the mode and the equilibrium, so it is decreasing if and only if $A_kt>ps$. (The source's Proposition 6.2(i) prints "both strictly decreasing", against its own slope formula; its Remark 6.3 notes $A_kt-ps<0$ throughout the unstable band for its Table 3, where $a_3$ increases in $\xi$.) Hence the Hurwitz determinant $H_k(\xi)=a_1a_2-a_3$ is affine in $\xi$, and $\xi\mapsto\omega_k(\xi)$ is continuous and eventually positive.
+2. Since $\omega_k(0)<0$ for all $k$ by assumption and $\omega_k(\xi)\to+\infty$ as $\xi\to\infty$ whenever $\mu_k>0$, the critical sensitivity
 
 $$
 \xi_c=\inf\Big\{\xi\ge0:\max_{k\ge1}\omega_k(\xi)\ge0\Big\}
 $$
 
-lies in $(0,\infty)$ and is attained at a finite mode $k^*\ge1$.
-3. At $\xi=\xi_c$ exactly one of the following holds for the critical mode: (a) $a_3(k^*;\xi_c)=0$ with $a_1a_2-a_3>0$, a simple real eigenvalue crossing zero (stationary, Turing-type onset); or (b) $a_1a_2-a_3=0$ with $a_3>0$, a complex pair crossing the imaginary axis at $\pm i\sqrt{a_2}$ (oscillatory, Hopf-type onset).
+lies in $(0,\infty)$ and is attained at a finite mode $k^*\ge1$. The source assumes stability to the homogeneous mode only and infers $\omega_k(0)<0$ for $k\ge1$ from the claim that diffusion cannot destabilize at $\xi=0$; that inference is invalid in general, since subtracting a positive diagonal matrix from a stable matrix can destabilize it (a Turing instability), and then $\xi_c=0$.
+3. If $a_3(k^*;\xi_c)$ and $H_{k^*}(\xi_c)$ do not vanish together (a genericity condition that the source's dichotomy tacitly assumes), then at $\xi=\xi_c$ exactly one of the following holds for the critical mode: (a) $a_3(k^*;\xi_c)=0$ with $a_1a_2-a_3>0$, a simple real eigenvalue crossing zero (stationary, Turing-type onset); or (b) $a_1a_2-a_3=0$ with $a_3>0$, a complex pair crossing the imaginary axis at $\pm i\sqrt{a_2}$ (oscillatory, Hopf-type onset).
 
 ## Expansion
 

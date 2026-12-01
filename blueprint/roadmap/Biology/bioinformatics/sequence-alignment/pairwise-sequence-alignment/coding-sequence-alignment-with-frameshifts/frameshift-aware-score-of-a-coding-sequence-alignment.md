@@ -25,6 +25,11 @@ where the outer sum runs over the two directions $A\to B$ and $B\to A$.
 
 Classical frameshift-aware aligners penalize only the opening of a frameshift, so a long stretch translated in a shifted frame costs the same as a short one. This score charges every codon translated in a shifted frame (an FSext codon) a fixed extension cost while still scoring its amino-acid similarity at half weight per direction, and charges each codon broken by a frameshift an opening cost, so the alignment can distinguish a genuine short frameshift from a spurious long one. In-frame matches are counted once (both directions coincide), while frameshifted material is scored from each sequence's own reading frame, hence the factors $\tfrac12$.
 
+## Depends on
+
+- [Alignment](../alignment.md)
+- [Valid alignment of two sequences](../is-alignment.md)
+
 ## Sources
 
 - S. Jammali, E. Kuitche, A. Rachati, F. Bélanger, M. Scott and A. Ouangraoua, "Aligning coding sequences with frameshift extension penalties", Algorithms for Molecular Biology 12 (2017), article 10, sections "Preliminaries: Score of CDS alignment" and "Method": Definitions 1–4, Lemmas 1–2 and Theorem 1, <https://doi.org/10.1186/s13015-017-0101-4>; preprint arXiv:1610.08809, <https://doi.org/10.48550/arXiv.1610.08809>.

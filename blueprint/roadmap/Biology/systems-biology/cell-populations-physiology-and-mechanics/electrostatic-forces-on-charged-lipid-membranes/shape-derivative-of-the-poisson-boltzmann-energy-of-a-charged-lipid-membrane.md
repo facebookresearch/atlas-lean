@@ -4,7 +4,7 @@
 
 $$\rho[\Gamma]=\frac{C\,\gamma'(\phi)}{\beta q_l\int_\Gamma\gamma(\phi)\,dS},$$
 
-for a given smooth function $\gamma$ and constant $C$. With $\gamma(\phi)=-e^{-q_l\beta\phi}$ and $C=\int_\Gamma\rho\,dS$ the total number of charged lipids, $\rho$ is the Boltzmann distribution. This is the steady state of the surface electrodiffusion equation $\partial_t\rho=\nabla_s\cdot(D\nabla_s\rho+Dq_l\rho\nabla_s\phi)$.
+for a given smooth function $\gamma$ and constant $C$. With $\gamma(\phi)=e^{-q_l\beta\phi}$ and $C=-N$, where $N=\int_\Gamma\rho\,dS$ is the total number of charged lipids, this gives $\rho=N e^{-q_l\beta\phi}/\int_\Gamma e^{-q_l\beta\phi}\,dS$, the Boltzmann distribution, which is the zero-flux steady state with total mass $N$ of the surface electrodiffusion equation $\partial_t\rho=\nabla_s\cdot(D\nabla_s\rho+D\beta q_l\rho\nabla_s\phi)$. The source's sentence after (2.5) takes $\gamma(\phi)=-e^{-q_l\beta\phi}$ and $C=\int_\Gamma\rho\,dS$; with that choice the formula above gives $\int_\Gamma\rho\,dS=-C$ and the logarithm in $G$ below has a negative argument, so the page corrects the sign. The source's (2.6) also omits the factor $\beta$ in the drift term, which the Boltzmann factor $e^{-q_l\beta\phi}$ requires.
 
 **Theorem.**
 

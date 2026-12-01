@@ -2,10 +2,10 @@
 
 **Model.** A tumor starts from one cell; each cell divides at rate $r_0$ and dies at rate $d_0<r_0$, so $Z_0(t)$ is a supercritical binary birth–death process with net growth rate $\lambda_0=r_0-d_0$, extinction probability $p_0=d_0/r_0$ and survival probability $q_0=\lambda_0/r_0$. At each division the daughter cells acquire new neutral mutations, $w$ on average per division, under the infinite-sites assumption. $S_j(t)$ is the number of mutations carried by exactly $j$ cells at time $t$; $\tilde S_j(t)$ is the same count among **skeleton** cells (cells with an infinite line of descent). Let $t_N=\log(q_0N+p_0)/\lambda_0$ (the time at which a surviving tumor has expected size $N$) and $\tau_N=\inf\{t:Z_0(t)=N\}$.
 
-**Proposition (skeleton spectrum, Proposition 1).** For the skeleton at the corresponding fixed time $\tilde t_N$, for all $N,j\ge1$,
+**Proposition (skeleton spectrum, Proposition 1).** Let $\Omega_\infty$ be the event that the tumor never goes extinct ($\mathbb P(\Omega_\infty)=q_0$), and let $\tilde t_N=\log(N)/\lambda_0$ be the fixed time at which the skeleton, conditional on $\Omega_\infty$, has expected size $N$ ($e^{\lambda_0\tilde t_N}=N$). Then, for all $N,j\ge1$,
 
 $$
-\mathbb E[\tilde S_j(\tilde t_N)]=\frac{w}{q_0}N\int_0^{1-1/N}(1-y)y^{j-1}\,dy=\frac{w}{q_0}N\Bigl(1-\frac1N\Bigr)^j\Bigl(\frac{1}{j(j+1)}+\frac1N\frac{1}{j+1}\Bigr),
+\mathbb E[\tilde S_j(\tilde t_N)\mid\Omega_\infty]=\frac{w}{q_0}N\int_0^{1-1/N}(1-y)y^{j-1}\,dy=\frac{w}{q_0}N\Bigl(1-\frac1N\Bigr)^j\Bigl(\frac{1}{j(j+1)}+\frac1N\frac{1}{j+1}\Bigr),
 $$
 
 a $1/j^2$ law depending on $w$ and $p_0$ only through the effective rate $w/q_0$.

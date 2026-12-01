@@ -6,7 +6,7 @@ Let $X'=F(X)$, $X\in\mathbb R^2$, with $F\in C^1$, have an asymptotically stable
 
 $$L(P)=\frac{\operatorname{Area}\bigl(\mathcal A(P)\cap C\bigr)}{\operatorname{Area}(C)}\in[0,1].$$
 
-If the only attractors in $C$ are $P$ and $Q$ and the separatrix has zero area, then $L(P)+L(Q)=1$; a globally stable equilibrium has latitude $1$.
+Basins of distinct equilibria are disjoint, so if every point of $C$ outside a set of zero area lies in $\mathcal A(P)\cup\mathcal A(Q)$, then $L(P)+L(Q)=1$. This is the case the source uses: in the bistable parameter region of its tumour model, with $C$ the smallest box containing the two stable equilibria, it states $L(P_0)+L(P_2)=1$. A globally stable equilibrium, whose basin contains $C$, has latitude $1$.
 
 - **Precariousness** (smallest perturbation that leaves the basin): for a set $Z(P)$ of biologically relevant perturbation directions,
 

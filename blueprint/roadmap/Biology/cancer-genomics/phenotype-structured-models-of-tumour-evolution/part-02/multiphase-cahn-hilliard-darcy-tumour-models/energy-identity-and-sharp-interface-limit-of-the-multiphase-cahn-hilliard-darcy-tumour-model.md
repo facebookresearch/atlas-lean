@@ -17,7 +17,9 @@ Here $\Psi$ is a multi-well potential with minima at the pure phases, $a$ is a g
 
 **Theorem (energy identity).** Smooth solutions satisfy
 
-$$\frac{d}{dt}\mathcal E=-\int_\Omega\Big(\mathbb C\nabla(\mathbb P\bm\mu):\nabla(\mathbb P\bm\mu)+\mathbb D\nabla N_{,\bm\sigma}:\nabla N_{,\bm\sigma}+\frac{|\vec v|^2}{K}\Big)dx-\int_\Omega\big(\bm S\cdot N_{,\bm\sigma}-\bm U\cdot\mathbb P\bm\mu\big)\,dx-\int_\Omega(\mathbf 1\cdot\bm U)\big(\bm\varphi\cdot\mathbb P\bm\mu+\bm\sigma\cdot N_{,\bm\sigma}-N-p\big)\,dx+(\text{boundary terms}).$$
+$$\frac{d}{dt}\mathcal E=-\int_\Omega\Big(\mathbb C\nabla(\mathbb P\bm\mu):\nabla(\mathbb P\bm\mu)+\mathbb D\nabla N_{,\bm\sigma}:\nabla N_{,\bm\sigma}+\frac{|\vec v|^2}{K}\Big)dx+\int_\Omega\big(\bm S\cdot N_{,\bm\sigma}+\bm U\cdot\mathbb P\bm\mu\big)\,dx-\int_\Omega(\mathbf 1\cdot\bm U)\big(\bm\varphi\cdot\mathbb P\bm\mu+\bm\sigma\cdot N_{,\bm\sigma}-N-p\big)\,dx+(\text{boundary terms}).$$
+
+The source's Theorem 2.1 prints this source term as $-\int_\Omega \bm S\cdot N_{,\bm\sigma}-\bm U\cdot\mathbb P\bm\mu\,dx$, which gives $\bm S\cdot N_{,\bm\sigma}$ the wrong sign: its proof, (2.36) and (2.39), contributes $+\int_\Omega\bm U\cdot\mathbb P\bm\mu\,dx$ and $+\int_\Omega\bm S\cdot N_{,\bm\sigma}\,dx$, as testing the $\bm\sigma$-equation with $N_{,\bm\sigma}$ confirms.
 
 Hence, with no-flux boundary conditions and no source terms ($\bm U=\bm S=0$), the free energy is non-increasing, which makes the model thermodynamically consistent.
 

@@ -22,6 +22,8 @@ In the hardness proof, $0/1$ turning costs restrict which transitions a zero-cos
 ## Depends on
 
 - [Line graph of an edge-indexed multigraph](../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/line-graph.md)
+- [Eulerian indexed walk](../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/is-eulerian.md)
+- [Maximum degree of a multigraph](../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/max-degree.md)
 
 ## Proof depends on
 

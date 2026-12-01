@@ -24,7 +24,7 @@ $$
 C^{-1}\le\frac{\mu_\psi([w])}{\exp\bigl\{-nP(\Sigma,\psi)+\sum_{i=1}^{n-2}\psi(w_iw_{i+1}w_{i+2})\bigr\}}\le C .
 $$
 
-**Theorem (maximal pressure, Theorem 5.4).** The largest possible pressure at length $n$, attained by a de Bruijn-type word containing every length-$n$ word, is $P_{\max}(\psi,n)=\frac1n\log_4\sum_{u\in\mathcal A^n}\exp\{\sum_{i=1}^{n-2}\psi(u_iu_{i+1}u_{i+2})\}=\log_4\|M^{n-2}\|^{1/n}$, and $\|M^{n-2}\|^{1/n}\to\lambda$ exponentially fast.
+**Theorem (maximal pressure, Theorem 5.4).** The largest possible pressure at length $n$, attained by a de Bruijn-type word containing every length-$n$ word, is $P_{\max}(\psi,n)=\frac1n\log_4\sum_{u\in\mathcal A^n}\exp\{\sum_{i=1}^{n-2}\psi(u_iu_{i+1}u_{i+2})\}=\log_4\|M^{n-2}\|^{1/n}$, where $\|A\|=\sum_{i,j}|a_{ij}|$ is the entrywise $\ell^1$ norm of a matrix (the norm the source uses), and $\|M^{n-2}\|^{1/n}\to\lambda$ exponentially fast.
 
 ## Expansion
 

@@ -12,9 +12,11 @@ A **rooted nearest neighbour interchange** (rNNI) move on arcs on $\{a,b\}, \{b,
 
 A similar statement handles moves at the root.
 
-**Theorem (connectivity).** For every leaf set $X$ and every $k \ge 0$, the space of rooted tree-based networks on $X$ with $k$ reticulations is connected under rNNI moves: any two such networks are joined by a sequence of rNNI moves through tree-based networks.
+**Theorem (connectivity).** For every leaf set $X$ and every $k \ge 0$, the space of rooted tree-based networks on $X$ with $k$ reticulations and root out-degree $2$ is connected under rNNI moves: any two such networks are joined by a sequence of rNNI moves through tree-based networks.
 
 **Theorem (tail moves).** The same space is connected under distance-$1$ tail moves.
+
+The root out-degree $d$ cannot be left free. Counting in- and out-degrees gives $|X|+k-d$ tree vertices and $|E|=2|X|+3k-d$ arcs, and both kinds of move keep the vertex set and $|E|$, so they never change $d$: for $|X|=2$ and $k=0$ the cherry ($d=2$) and the planted cherry ($d=1$) are not connected. The source's definition allows $d\in\{1,2\}$ and states both theorems for all tree-based networks on $X$; its proof routes every network to a burl-rooted tree, whose root has out-degree $2$.
 
 ## Expansion
 
