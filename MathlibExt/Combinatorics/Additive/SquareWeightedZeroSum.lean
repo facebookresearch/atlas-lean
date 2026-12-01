@@ -675,9 +675,7 @@ public theorem not_isWeightedZeroSumFree_iff_exists_zmod_weights {n : ℕ} [NeZe
       ∃ J : Finset (Fin S.length), J.Nonempty ∧
         ∃ a : Fin S.length → ZMod n, (∀ i ∈ J, a i ∈ A) ∧ ∑ i ∈ J, a i * S.get i = 0 := by
   classical
-  change (¬∀ J : Finset (Fin S.length), J.Nonempty → ∀ a : Fin S.length → ℕ,
-    (∀ i ∈ J, a i ∈ zmodWeightReps A) → ∑ i ∈ J, a i • S.get i ≠ 0) ↔ _
-  push Not
+  rw [not_isWeightedZeroSumFree_iff]
   constructor
   · rintro ⟨J, hJ, a, ha, hz⟩
     exact ⟨J, hJ, fun i => a i, fun i hi => (mem_zmodWeightReps.mp (ha i hi)).2,
