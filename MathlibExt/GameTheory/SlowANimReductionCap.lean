@@ -20,11 +20,14 @@ import MathlibExt.GameTheory.SlowANimReducedMin
 A play on a reduced truncation lifts to the original position. Conversely, a play that
 removes `h` tokens from one stack forces the truncation at `h` to satisfy the reducedness
 criterion. The terminal positions used to minimize different stack heights may differ.
+For $A \subseteq \{1, \dots, n\}$, reduction also preserves each finite legal sequence
+of moves on the labelled stacks, not just the existence of a play of a given length.
 
 ## References
 
 * Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
-  Slow A-Nim*, INTEGERS 26 (2026), G3, Definition 2 and Lemmas 2–3.
+  Slow A-Nim*, INTEGERS 26 (2026), Article G3, pp. 1–25, Definition 2 and Lemmas 1–3.
+  Lemma 1 (p. 8) compares stack usage with the minimum reachable terminal height.
 -/
 
 namespace MetaMathlibExt
@@ -152,5 +155,56 @@ public theorem slowANimReduction_eq_min (n : ℕ) (A : Finset ℕ) (hA : A ⊆ F
     exact le_of_not_gt fun hgt => hmax _ hgt ((Nat.sub_le ..).trans hM)
       (reduced_cap_of_play hA ht i)
   · exact hpi.trans hM
+
+-- Reading a legal list as a play accounts for every token spent on each stack.
+private theorem play_of_legalSeq {n : ℕ} {A : Finset ℕ} {p : Fin n → ℕ}
+    {ss : List (Finset (Fin n))} (h : SlowANimLegalSeq A p ss) :
+    ∃ q, Play A p q ∧ ∀ i : Fin n, q i + ss.countP (fun S => decide (i ∈ S)) = p i := by
+  induction ss generalizing p with
+  | nil => exact ⟨p, .refl, by simp⟩
+  | cons S ss ih =>
+    rw [SlowANimLegalSeq] at h
+    obtain ⟨hne, hcard, hpos, htail⟩ := h
+    have step : slowANimAfter p S ∈ slowANimMoves A p := by
+      simp only [slowANimMoves, Finset.mem_image, Finset.mem_filter]
+      exact ⟨S, ⟨Finset.mem_univ _, hne, hcard, hpos⟩, rfl⟩
+    obtain ⟨q, hq, hcount⟩ := ih htail
+    refine ⟨q, hq.head step, fun i => ?_⟩
+    have hi' := hcount i
+    by_cases hi : i ∈ S
+    · have hp := hpos i hi
+      simp [slowANimAfter, hi] at hi'
+      simp [hi]
+      omega
+    · simpa [slowANimAfter, hi] using hi'
+
+/-- **Legal move sequences depend only on the reduction.** Let $A \subseteq \{1, \dots, n\}$ and
+let $p$ be a position of Slow$A$-Nim on $n$ stacks, with reduction $r(p)$. A finite sequence of
+moves, each given by its set of stacks, is legal from $r(p)$ if and only if it is legal from $p$.
+
+Source: Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of
+Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Lemma 1. -/
+public theorem slowANimLegalSeq_reduction_iff (n : ℕ) (A : Finset ℕ)
+    (hA : A ⊆ Finset.Icc 1 n) (p : Fin n → ℕ) (ss : List (Finset (Fin n))) :
+    SlowANimLegalSeq A (slowANimReduction A p) ss ↔ SlowANimLegalSeq A p ss := by
+  have hAz : 0 ∉ A := fun h => (by decide : ¬ 1 ≤ (0 : ℕ)) (Finset.mem_Icc.mp (hA h)).1
+  constructor
+  · intro h
+    obtain ⟨hsizes, hcount⟩ := (slowANimLegalSeq_iff_countP_le hAz _ _).mp h
+    exact (slowANimLegalSeq_iff_countP_le hAz _ _).mpr
+      ⟨hsizes, fun i => (hcount i).trans (slowANimReduction_le A p i)⟩
+  · intro h
+    refine (slowANimLegalSeq_iff_countP_le hAz _ _).mpr
+      ⟨((slowANimLegalSeq_iff_countP_le hAz _ _).mp h).1, fun i => ?_⟩
+    obtain ⟨q, hq, hcount⟩ := play_of_legalSeq h
+    obtain ⟨t, ht, hterminal⟩ := terminal_descendant A q
+    obtain ⟨_, hbounds, _⟩ := play_budget ht 0 (fun _ _ => Nat.zero_le _)
+    have hmin := Nat.sInf_le (s := (fun u : Fin n → ℕ => u i) '' {u | Play A p u ∧
+      slowANimMoves A u = ∅}) (show t i ∈ _ from ⟨t, ⟨hq.trans ht, hterminal⟩, rfl⟩)
+    have hlo := hmin.trans (hbounds i).1
+    have hspent := hcount i
+    unfold slowANimReduction
+    simp only [Play] at hlo
+    omega
 
 end MetaMathlibExt
