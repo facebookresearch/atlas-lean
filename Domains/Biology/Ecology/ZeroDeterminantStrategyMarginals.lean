@@ -12,6 +12,7 @@ public import Domains.Biology.Ecology.ZeroDeterminantStrategyDotProductEqDivPdDe
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -21,11 +22,15 @@ For simultaneous play in outcome order `CC, CD, DC, DD`, the Press–Dyson matri
 row-stochastic when both memory-one vectors have entries in `[0, 1]`. Summing the
 columns in which a player cooperates gives that player's one-step marginal.
 
+For Prisoner's Dilemma payoffs `T > R > P > S`, if a feasible memory-one strategy
+has adjusted column `α S_X + γ 1`, then `α = 0` and the strategy is `(1, 1, 0, 0)`.
+
 ## References
 
-* William H. Press and Freeman J. Dyson, "Iterated Prisoner's Dilemma contains strategies that
+* William H. Press and Freeman J. Dyson, "Iterated Prisoner’s Dilemma contains strategies that
   dominate any evolutionary opponent", Proc. Natl. Acad. Sci. USA 109 (2012), 10409–10413,
-  equation (1). https://doi.org/10.1073/pnas.1206569109
+  equation (1), and equation (10) with the feasibility conclusion that follows it (p. 10411).
+  https://doi.org/10.1073/pnas.1206569109
 -/
 
 public section
@@ -67,3 +72,47 @@ theorem vecMul_markovMatrix_marginals (p q v : Fin 4 → ℝ) :
   constructor <;> norm_num [vecMul, dotProduct, Fin.sum_univ_four, markovMatrix, yView] <;> ring
 
 end Domains.Biology.Ecology.ZeroDeterminantStrategyMarginals
+
+namespace WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+
+/-- X's stage payoffs `S_X = (R, S, T, P)` over `cc, cd, dc, dd`. -/
+@[expose] def payoffX (R S T P : ℝ) : Fin 4 → ℝ :=
+  ![R, S, T, P]
+
+/-- **X cannot fix her own score** (Press and Dyson 2012, eq. (10)). If `T > R > P > S` and a
+memory-one strategy `p` satisfies `p̃ = α S_X + γ 1` for reals `α, γ`, then `α = 0` and `p` is
+the singular strategy `(1, 1, 0, 0)`.
+
+Source: Press and Dyson (2012), "X tries to set her own score", eq. (10). -/
+theorem own_score_singular {R S T P α γ : ℝ} (hTR : R < T) (hRP : P < R)
+    (hPS : S < P) {p : Fin 4 → ℝ} (hp : IsStrategy p)
+    (hzd : pTilde p = fun i => α * payoffX R S T P i + γ) :
+    α = 0 ∧ p = ![1, 1, 0, 0] := by
+  have _ := hPS
+  have hcc : -1 + p 0 = α * R + γ := by
+    simpa [pTilde, payoffX] using congrFun hzd (0 : Fin 4)
+  have hdc : p 2 = α * T + γ := by
+    simpa [pTilde, payoffX] using congrFun hzd (2 : Fin 4)
+  have hdd : p 3 = α * P + γ := by
+    simpa [pTilde, payoffX] using congrFun hzd (3 : Fin 4)
+  have hcc_nonpos : α * R + γ ≤ 0 := by
+    rw [← hcc]
+    linarith only [(hp 0).2]
+  have hdc_nonneg : 0 ≤ α * T + γ := hdc ▸ (hp 2).1
+  have hdd_nonneg : 0 ≤ α * P + γ := hdd ▸ (hp 3).1
+  have hα_nonneg : 0 ≤ α := by
+    by_contra! hα
+    have hprod := mul_pos_of_neg_of_neg hα (sub_neg.mpr hTR)
+    linarith only [hcc_nonpos, hdc_nonneg, hprod]
+  have hα_nonpos : α ≤ 0 := by
+    by_contra! hα
+    have hprod := mul_pos hα (sub_pos.mpr hRP)
+    linarith only [hcc_nonpos, hdd_nonneg, hprod]
+  have hα := le_antisymm hα_nonpos hα_nonneg
+  have hγ : γ = 0 := le_antisymm
+    (by simpa [hα] using hcc_nonpos) (by simpa [hα] using hdc_nonneg)
+  refine ⟨hα, funext fun i => ?_⟩
+  have hi : pTilde p i = 0 := by simp [hzd, hα, hγ]
+  fin_cases i <;> simp [pTilde] at hi ⊢ <;> linarith only [hi]
+
+end WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
