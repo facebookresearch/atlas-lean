@@ -14,7 +14,7 @@ Sequences* 29 (2026), Article 26.1.8
 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Fried/fried21.html>).
 
 Stated: Theorem 2 (a diagonal coefficient), Theorem 5 (arithmetic progressions of `[n]`),
-Theorem 6 (digit insertion and the digit sum), Theorem 7 (a binomial sum modulo `4`), Theorem 8
+Theorem 6 (digit insertion and the digit sum), Theorem 8
 (the Bala-Somos parity conjectures from A067567 and A305123), Lemmas 9-11 and Theorem 12 (the
 ceiling of `cot (π / (2m))`), Theorem 14 and Corollary 15 (cevians), and Theorem 16 and
 Corollaries 17 and 21 (intersections and regions in the two-fan construction). Theorems 18 and 20
@@ -22,6 +22,10 @@ and Corollary 19 stay blocked (see the source audit table).
 
 Proved in `MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity`, which this
 module imports: Lemma 1 (`fried_alternating_binomial_identity`).
+Theorem 7 (a binomial sum modulo `4`, `bala_binomial_sum_odd_imp_mod_four`) is proved in
+`MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour`, which this
+module imports.
+Lemma 11 is proved in `MathlibExt.Combinatorics.Enumerative.CeilCotSingleton`.
 Theorem 13 (A285273) is proved in `MathlibExt.Combinatorics.Enumerative.RepeatingDecimalRatio`.
 `exists_sq_near_triangular_beatty_sqrt_two` (triangular numbers near squares along `⌊n√2⌋`) is
 proved in `MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqrtTwo`, which this
@@ -44,9 +48,12 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Topology.Connected.Clopen
 public import MathlibExt.Combinatorics.AP.Basic
+public import MathlibExt.Combinatorics.Enumerative.CeilCotSingleton
 public import MathlibExt.Combinatorics.Enumerative.FriedAlternatingBinomialIdentity
 public import MathlibExt.Combinatorics.Enumerative.RepeatingDecimalRatio
 public import MathlibExt.Combinatorics.Enumerative.TriangularNearSquareBeattySqrtTwo
+public import MathlibExt.Combinatorics.Enumerative.TenOeisConjecturesBalaBinomialSumOddImpModFour
+public import MathlibExt.NumberTheory.Digits.DecimalDigitInsertion
 
 namespace MetaMathlibExt
 
@@ -105,35 +112,6 @@ public theorem_wanted ncard_arithProg_eq_sum_divisorSummatory (n : ℕ) (hn : 1 
         ∃ a d : ℕ, 1 ≤ d ∧ (S : Set ℕ).IsAPOfLengthWith S.card a d}.ncard =
       ∑ m ∈ Finset.range n, ∑ k ∈ Finset.Icc 1 m, m / k
 
-/-- **Inserting a digit and the digit sum.** Let $n \ge 1$ have the $\ell$ decimal digits
-$d_{\ell-1} \dots d_1 d_0$, so that $n = \sum_{j<\ell} d_j 10^j$. Let $S(n)$ be the set of the
-numbers $\sum_{j<i} d_j 10^j + x \cdot 10^i + \sum_{i \le j < \ell} d_j 10^{j+1}$ with
-$0 \le i \le \ell$ and $x \in \{0, \dots, 9\}$, excluding $i = \ell$ with $x = 0$: these are the
-numbers obtained by inserting one decimal digit $x$ anywhere in the decimal expansion of $n$,
-without creating a leading zero. Then the number of elements of $S(n)$ that are at most $10n$,
-that is, the position of $10n$ when $S(n)$ is listed in increasing order, equals the digit sum
-$d_0 + d_1 + \dots + d_{\ell-1}$ of $n$ (A007953).
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 6 (`jis-2026-26.1.8-thm-6`). -/
-public theorem_wanted card_digitInsertion_le_ten_mul_eq_digitSum (n : ℕ) (hn : 1 ≤ n) :
-    let L := Nat.digits 10 n
-    let S : Finset ℕ := (((Finset.range (L.length + 1)) ×ˢ Finset.range 10).filter
-        fun p => ¬(p.1 = L.length ∧ p.2 = 0)).image fun p => Nat.ofDigits 10 (L.insertIdx p.1 p.2)
-    (S.filter (· ≤ 10 * n)).card = L.sum
-
-/-- **Odd values of Bala's binomial sum are $1$ modulo $4$.** For a natural number $n$, let
-$a(n) = \sum_{k=0}^{n} \binom{2n+1}{n+k+1} (-2)^k$. If $a(n)$ is odd, then $a(n) \equiv 1 \pmod 4$.
-
-The paper's $a(n)$ is A026641 (the number of even-outdegree nodes in all ordered trees with $n$
-edges); its proof works with this binomial sum (Bala's formula, display (13)), which is taken as
-the definition here.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Theorem 7 (`jis-2026-26.1.8-thm-7`). -/
-public theorem_wanted bala_binomial_sum_odd_imp_mod_four (n : ℕ)
-    (h : Odd (∑ k ∈ Finset.range (n + 1), ((2 * n + 1).choose (n + k + 1) : ℤ) * (-2) ^ k)) :
-    (∑ k ∈ Finset.range (n + 1), ((2 * n + 1).choose (n + k + 1) : ℤ) * (-2) ^ k) % 4 = 1
 
 /-- **The ceiling of $\cot(\pi/(2m))$ rises in steps of $0$ or $1$.** For $m \ge 1$ let
 $g(m) = \lceil \cot(\pi/(2m)) \rceil$. Then for every $m \ge 1$, $g(m) \le g(m+1)$ and
@@ -159,18 +137,6 @@ public theorem_wanted ncard_ceil_cot_le_eq_two_mul_sub_singletons (r : ℕ) (hr 
     let g : ℕ → ℤ := fun m => ⌈Real.cot (Real.pi / (2 * m))⌉
     let mult : ℕ → ℕ := fun j => {m : ℕ | 1 ≤ m ∧ g m = j}.ncard
     {m : ℕ | 2 ≤ m ∧ g m ≤ r}.ncard = 2 * r - ((Finset.Icc 1 r).filter fun j => mult j = 1).card
-
-/-- **Values taken once by the ceiling of $\cot(\pi/(2m))$.** For $m \ge 1$ let
-$g(m) = \lceil \cot(\pi/(2m)) \rceil$. Let $r \ge 1$ and $m \ge 2$ be integers. Then $m$ is the
-only integer $m' \ge 1$ with $g(m') = r$ if and only if $g(m-1) = r - 1$, $g(m) = r$ and
-$g(m+1) = r + 1$.
-
-Source: Sela Fried, *Proofs of Ten Conjectures From the OEIS*, Journal of Integer Sequences 29
-(2026), Article 26.1.8, Lemma 11 (`jis-2026-26.1.8-lem-11`). -/
-public theorem_wanted ceil_cot_singleton_iff (r m : ℕ) (hr : 1 ≤ r) (hm : 2 ≤ m) :
-    let g : ℕ → ℤ := fun m => ⌈Real.cot (Real.pi / (2 * m))⌉
-    {m' : ℕ | 1 ≤ m' ∧ g m' = r} = {m} ↔
-      g (m - 1) = (r : ℤ) - 1 ∧ g m = r ∧ g (m + 1) = (r : ℤ) + 1
 
 /-- **Jeffery's conjecture on singletons of $\lfloor \cot(\pi/(2m)) \rfloor$.** Let
 $f(m) = \lfloor \cot(\pi / (2m)) \rfloor$ for nonzero integers $m$. Let $a_1 < a_2 < \cdots$ list

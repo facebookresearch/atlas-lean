@@ -40,15 +40,54 @@ following the paper through its Lemma 3.1, the reciprocal-sum estimate of its
 Proposition 2.3, the covering estimate of its Lemma 2.2, and a direct count
 for the remaining case of twice a prime power.
 
+Lemma 3.1 is `card_primeFactors_div_minFac_lt`: if `n > 1` is non-intersecting
+and `p` is its smallest prime factor, then `n / p` has fewer than `p` distinct
+prime factors.
+
 ## References
 
 * Sarosh Adenwalla, *A Question of Erdős and Graham on Covering Systems*,
-  INTEGERS 26 (2026), Article A52.
+  INTEGERS 26 (2026), Article A52, pp. 1–10, Section 1, Lemma 3.1 and Theorem 3.2.
+  https://math.colgate.edu/~integers/aa52/aa52.pdf
 -/
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.ErdosGrahamCoveringWanted
+
+/-- `a` gives a CD congruence set of `n`: the classes
+`a d (mod d)` for the divisors `d > 1` of `n`, where
+two distinct classes overlap (share an integer) only
+if their moduli are coprime.
+
+Source: Sarosh Adenwalla, "A Question of Erdős and
+Graham on Covering Systems", INTEGERS 26 (2026),
+Article A52, Section 1 (CD congruence set of `n`). -/
+def IsCDCongruenceSetOf (n : ℕ) (a : ℕ → ℤ) : Prop :=
+  ∀ d ∈ n.divisors, ∀ d' ∈ n.divisors, 1 < d → 1 < d' → d ≠ d' →
+    (∃ x : ℤ, x ≡ a d [ZMOD (d : ℤ)] ∧ x ≡ a d' [ZMOD (d' : ℤ)]) →
+      Nat.Coprime d d'
+
+/-- `n` is non-intersecting if it has a CD congruence
+set.
+
+Source: Sarosh Adenwalla, "A Question of Erdős and
+Graham on Covering Systems", INTEGERS 26 (2026),
+Article A52, Section 1. -/
+def IsNonIntersecting (n : ℕ) : Prop :=
+  ∃ a : ℕ → ℤ, IsCDCongruenceSetOf n a
+
+/-- Characteristic example: a prime is
+non-intersecting (its only divisor `d > 1` is itself).
+
+Source: Sarosh Adenwalla, "A Question of Erdős and
+Graham on Covering Systems", INTEGERS 26 (2026),
+Article A52, Section 1. -/
+theorem isNonIntersecting_of_prime {p : ℕ} (hp : p.Prime) :
+    IsNonIntersecting p := by
+  refine ⟨fun _ => 0, fun d hd d' hd' h1 h1' hne _ => ?_⟩
+  rw [Nat.Prime.divisors hp, Finset.mem_insert, Finset.mem_singleton] at hd hd'
+  omega
 
 /-- The sum of the reciprocals of the divisors of `n` factors as a product
 over its prime factors of finite geometric sums. -/
@@ -232,15 +271,19 @@ private theorem exists_int_modEq_of_modEq_gcd {m n : ℕ} (hm : 0 < m) (hn : 0 <
   · have h1 : (k : ℤ) ≡ (b' : ℤ) [ZMOD (n : ℤ)] := Int.natCast_modEq_iff.mpr hk2
     exact h1.trans (by rw [hcastB]; exact Int.mod_modEq B (n : ℤ))
 
-/-- **Lemma 3.1**: if `n > 1` admits a congruence set of divisor form whose
-distinct classes overlap only at coprime moduli, then `n / n.minFac` has
-fewer than `n.minFac` distinct prime divisors. -/
-private theorem card_primeFactors_div_minFac_lt_of_cd {n : ℕ} (hn : 1 < n)
-    (a : ℕ → ℤ)
-    (ha : ∀ d d' : ℕ, d ∣ n → d' ∣ n → 1 < d → 1 < d' → d ≠ d' →
-      (∃ x : ℤ, x ≡ a d [ZMOD (d : ℤ)] ∧ x ≡ a d' [ZMOD (d' : ℤ)]) →
-        Nat.Coprime d d') :
+/-- **Lemma 3.1**: if `n > 1` is non-intersecting and
+`p` is the smallest prime dividing `n`, then `n / p`
+has fewer than `p` distinct prime divisors.
+
+Source: Sarosh Adenwalla, "A Question of Erdős and
+Graham on Covering Systems", INTEGERS 26 (2026),
+Article A52, Lemma 3.1 (`integers-2026-A52-lem-3-1`). -/
+theorem card_primeFactors_div_minFac_lt (n : ℕ) (hn : 1 < n)
+    (h : IsNonIntersecting n) :
     (n / n.minFac).primeFactors.card < n.minFac := by
+  obtain ⟨a, ha⟩ := h
+  have hn0 : n ≠ 0 := by omega
+  simp only [IsCDCongruenceSetOf, Nat.mem_divisors, and_iff_left hn0] at ha
   set p := n.minFac with hpdef
   by_contra hcon
   have hle : p ≤ (n / p).primeFactors.card := Nat.not_lt.mp hcon
@@ -284,7 +327,7 @@ private theorem card_primeFactors_div_minFac_lt_of_cd {n : ℕ} (hn : 1 < n)
         Nat.eq_of_mul_eq_mul_left hp.pos (by rw [mul_one]; exact hEq.symm)
       have hq2 := (hqprime i).two_le
       omega
-    have hcop := ha p (p * e i) hpdvd (hdiv i) (by omega) (h1lt i) hne
+    have hcop := ha p hpdvd (p * e i) (hdiv i) (by omega) (h1lt i) hne
       ⟨a (p * e i), hmodeq, Int.ModEq.refl _⟩
     exact hcop_false p (p * e i) (dvd_refl p) (Dvd.dvd.mul_right (dvd_refl p) _) hcop
   · rw [Function.not_injective_iff] at hinj
@@ -299,7 +342,7 @@ private theorem card_primeFactors_div_minFac_lt_of_cd {n : ℕ} (hn : 1 < n)
       rw [hgcd]; exact hmodeq
     obtain ⟨x, hx1, hx2⟩ := exists_int_modEq_of_modEq_gcd
       (Nat.mul_pos hp.pos (hqprime i).pos) (Nat.mul_pos hp.pos (hqprime j).pos) hmodgcd
-    have hcop := ha (p * e i) (p * e j) (hdiv i) (hdiv j) (h1lt i) (h1lt j) (by
+    have hcop := ha (p * e i) (hdiv i) (p * e j) (hdiv j) (h1lt i) (h1lt j) (by
       intro hEq
       exact hine (e.injective (Nat.mul_left_cancel (by omega : 0 < p) hEq)))
       ⟨x, hx1, hx2⟩
@@ -1061,7 +1104,9 @@ theorem not_covering_of_nonintersecting (n : ℕ)
   rintro ⟨b, hcov⟩
   by_cases hn1 : 1 < n
   · obtain ⟨a, ha⟩ := hnonint
-    have hcard := card_primeFactors_div_minFac_lt_of_cd hn1 a ha
+    have hcard := card_primeFactors_div_minFac_lt n hn1 ⟨a, by
+      intro d hd d' hd'
+      exact ha d d' (Nat.dvd_of_mem_divisors hd) (Nat.dvd_of_mem_divisors hd')⟩
     by_cases hsq : n.minFac ^ 2 ∣ n
     · have hsum2 := sum_inv_divisors_lt_two hn1 hcard (Or.inl hsq)
       have hge := one_le_sum_inv_divisors_of_covering b hcov

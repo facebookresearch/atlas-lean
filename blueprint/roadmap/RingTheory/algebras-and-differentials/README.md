@@ -1,6 +1,6 @@
 # Étale algebras, norms and differentials
 
-Algebras over commutative rings: étale algebras and the trace form, norm and trace maps, Kähler differentials and derivations.
+Algebras over commutative rings: étale algebras and the trace form, norm and trace maps, Kähler differentials and derivations, the de Rham complex as a dg algebra, the Hochschild–Kostant–Rosenberg theorem, and the cotangent complex of a ring map.
 
 - [Algebra homomorphisms into an algebraically closed field](algebra-homomorphisms-into-an-algebraically-clos/README.md)
 - [Conormal bases from finite weakly regular sequences](conormal-bases-from-finite-weakly-regular-sequen/README.md)
@@ -16,7 +16,12 @@ Algebras over commutative rings: étale algebras and the trace form, norm and tr
 - [The algebraic de Rham differential on exterior powers](the-algebraic-de-rham-differential-on-exterior-p/README.md)
 - [The differential of Kähler one-forms](the-differential-of-k-hler-one-forms/README.md)
 - [Étale algebras and the trace form](tale-algebras-and-the-trace-form/README.md)
+- [Lifting pure tensors through an idempotent quotient](exists-eq-one-tmul-of-map-eq-one-tmul.md)
 - [Universal-property criterion for a pushout square of algebras](is-pushout-of-forall-exists-unique-alg-h.md)
 - [Surjectivity after localization at corresponding primes](local-ring-hom-surjective.md)
+- [Weil restriction along a finite free extension](exists-weil-restriction-points-equiv.md)
 - [A finitely generated commutative algebra over a Noetherian commutative ring is Noetherian](finitely-generated-algebra-noetherian.md)
 - [Discriminants under a change of basis](discriminant-change-of-basis.md)
+- [Finitely generated algebra](finitely-generated-algebra.md)
+- [Étale, unramified and quasi-finite algebras](etale-unramified-and-quasi-finite-algebras/README.md)
+- [Smooth and formally smooth algebras](smooth-and-formally-smooth-algebras/README.md)
