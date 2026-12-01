@@ -37,10 +37,10 @@ the residue `x mod n` of an element `x` of `ZMod n` is its representative `x.val
 ## References
 
 * Alfred J. Menezes, Paul C. van Oorschot and Scott A. Vanstone, *Handbook of Applied
-  Cryptography*, CRC Press (1996), Chapter 14, §14.3.2: Fact 14.29 with its justification, and
-  Note 14.30.
+  Cryptography*, CRC Press (1996), Chapter 14, §14.3.2: the choice `R = bⁿ` discussed before
+  Fact 14.29, Fact 14.29 with its justification, and Note 14.30.
 * Peter L. Montgomery, *Modular multiplication without trial division*, Mathematics of
-  Computation 44 (1985), 519–521.
+  Computation 44 (1985), 519–521, where the method originates.
 -/
 
 set_option autoImplicit false
@@ -130,8 +130,9 @@ private theorem coprime_clauses {m R m' T U : ℕ} (hm : 1 ≤ m) (hR : 1 ≤ R)
   number.
 
 Source: Menezes, van Oorschot and Vanstone, *Handbook of Applied Cryptography* (1996), §14.3.2:
-Fact 14.29 with its justification, and Note 14.30(i)–(ii); Montgomery, *Modular multiplication
-without trial division*, Mathematics of Computation 44 (1985). -/
+the choice $R = b^n$ discussed before Fact 14.29, Fact 14.29 with its justification, and
+Note 14.30(i)–(ii). The method is due to Montgomery, *Modular multiplication without trial
+division*, Mathematics of Computation 44 (1985). -/
 theorem reduction_spec (m R : ℕ) (hm : 1 ≤ m) (hR : 1 ≤ R) :
     (Nat.Coprime m R → ∀ m' T U : ℕ, m' = (-(m : ZMod R)⁻¹).val → T < m * R →
       U = T * m' % R →
