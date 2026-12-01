@@ -21,7 +21,7 @@ matrices over a finite index type, and Borel measurability of matrix inversion.
 
 ## Main results
 
-* `measurableSet_posDef`: Borel measurability of the positive definite matrices.
+* `measurableSet_posDef`: Borel measurability of the positive definite matrices when ι is finite.
 * `measurable_matrix_inv`: measurability of matrix inversion.
 -/
 

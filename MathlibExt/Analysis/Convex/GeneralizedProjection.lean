@@ -42,18 +42,18 @@ inversion (`measurable_matrix_inv`), live in `MathlibExt.Analysis.Matrix.Measura
 ## Main results
 
 * `IsGenProj`: generalized projection onto a set.
-* `exists_isGenProj`: existence of a generalized projection.
-* `quadForm_le_of_isGenProj`: generalized-projection non-expansiveness.
-* `eq_of_isGenProj`: uniqueness of the generalized projection.
-* `existsUnique_isGenProj`: existence and uniqueness of the generalized projection.
+* `exists_isGenProj`: existence of a generalized projection when K is compact and nonempty.
+* `quadForm_le_of_isGenProj`: generalized-projection non-expansiveness for posSemidef A, convex K.
+* `eq_of_isGenProj`: uniqueness of the generalized projection when A positive definite and K convex.
+* `existsUnique_isGenProj`: existence and uniqueness for posDef A onto compact convex nonempty K.
 * `genProj`: totalized generalized projection.
-* `genProj_spec`: the totalized projection is a generalized projection.
-* `genProj_mem`: the totalized projection lies in the set.
-* `genProj_eq_of_isGenProj`: the totalized projection equals any generalized projection.
-* `continuous_genProj_posDef`: joint continuity on the positive definite subtype.
-* `measurable_genProj_posDef`: joint measurability on the positive definite subtype.
-* `measurable_genProj_comp`: composition measurability for an arbitrary σ-algebra.
-* `measurable_genProj`: global measurability of the totalized projection.
+* `genProj_spec`: totalized projection is a generalized projection for compact nonempty K, posDef A.
+* `genProj_mem`: totalized projection lies in the set for compact nonempty K, posDef A.
+* `genProj_eq_of_isGenProj`: equals any generalized projection for compact convex K, posDef A.
+* `continuous_genProj_posDef`: joint continuity on the positive definite subtype over convex K.
+* `measurable_genProj_posDef`: joint measurability on the positive definite subtype over convex K.
+* `measurable_genProj_comp`: composition measurability over convex K for an arbitrary σ-algebra.
+* `measurable_genProj`: global measurability of the totalized projection over convex K.
 -/
 
 @[expose] public section
