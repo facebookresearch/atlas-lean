@@ -10,7 +10,6 @@ Species-tree estimation from gene trees under the multispecies coalescent, phylo
 - [Online phylogenetic sequential Monte Carlo](online-phylogenetic-sequential-monte-carlo/README.md)
 - [Embeddability of Kimura 3ST Markov matrices](embeddability-of-kimura-3st-markov-matrices/README.md)
 - [Lie closures of codon models](lie-closures-of-codon-models/README.md)
-- [Parsimony $A_k$-alignments of phylogenetic trees](parsimony-k-alignments-of-phylogenetic-trees/README.md)
 - [Maximum parsimony on k-tuple-site data](parsimony-on-k-tuple-site-data/README.md)
 - [Unambiguous maximum parsimony root states](unambiguous-maximum-parsimony-root-states/README.md)
 - [Enumeration of convex characters](enumeration-of-convex-characters/README.md)
