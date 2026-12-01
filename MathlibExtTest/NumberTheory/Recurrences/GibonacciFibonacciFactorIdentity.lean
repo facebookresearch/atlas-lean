@@ -87,4 +87,51 @@ example (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
   norm_num at h
   linarith
 
+private noncomputable def fourIndexLhs (G H : ℤ → ℝ) (k r s t : ℤ) : ℝ :=
+  (Int.fib s : ℝ) * (G 0 * H (k + r + t - 1) + G 1 * H (k + r + t)) -
+    (-1 : ℝ) ^ r * (Int.fib (s - r) : ℝ) * G k * (H (t + 1) + H (t - 1)) +
+    (-1 : ℝ) ^ r * G k * H (s - r + t)
+
+private noncomputable def fourIndexRhs (G H : ℤ → ℝ) (k r s t : ℤ) : ℝ :=
+  G (k + s) * H (r + t)
+
+-- The three summands are 8, 6, and -4 in the first test and 6, -4, and -1 in the second.
+-- The second test exercises both a negative exponent r and a negative difference s - r.
+example :
+    let F : ℤ → ℝ := fun j => (Int.fib j : ℝ)
+    (fourIndexLhs F F 3 1 2 2 = 10 ∧ fourIndexRhs F F 3 1 2 2 = 10) ∧
+      (fourIndexLhs F F 2 (-1) (-3) 3 = 1 ∧ fourIndexRhs F F 2 (-1) (-3) 3 = 1) := by
+  intro F
+  have h3 : Int.fib 3 = 2 := by
+    calc
+      Int.fib 3 = Int.fib 1 + Int.fib 2 := Int.fib_add_two 1
+      _ = 2 := by norm_num [Int.fib_one, Int.fib_two]
+  have h4 : Int.fib 4 = 3 := by
+    calc
+      Int.fib 4 = Int.fib 2 + Int.fib 3 := Int.fib_add_two 2
+      _ = 3 := by norm_num [Int.fib_two, h3]
+  have h5 : Int.fib 5 = 5 := by
+    calc
+      Int.fib 5 = Int.fib 3 + Int.fib 4 := Int.fib_add_two 3
+      _ = 5 := by norm_num [h3, h4]
+  have h6 : Int.fib 6 = 8 := by
+    calc
+      Int.fib 6 = Int.fib 4 + Int.fib 5 := Int.fib_add_two 4
+      _ = 8 := by norm_num [h4, h5]
+  have hm3 : Int.fib (-3) = 2 := by
+    calc
+      Int.fib (-3) = Int.fib (-1) - Int.fib (-2) :=
+        Int.fib_eq_fib_add_two_sub_fib_add_one (-3)
+      _ = 2 := by norm_num [Int.fib_neg_one, Int.fib_neg_two]
+  norm_num [fourIndexLhs, fourIndexRhs, F, Int.fib_zero, Int.fib_one, Int.fib_two,
+    Int.fib_neg_one, Int.fib_neg_two, h3, h4, h5, h6, hm3]
+
+-- Apply the public theorem to two distinct sequences, Fibonacci and Lucas.
+example :
+    let F : ℤ → ℝ := fun j => (Int.fib j : ℝ)
+    let L : ℤ → ℝ := fun j => (Int.fib (j - 1) + Int.fib (j + 1) : ℝ)
+    fourIndexLhs F L 2 (-1) (-3) 3 = fourIndexRhs F L 2 (-1) (-3) 3 := by
+  intro F L
+  exact gibonacci_product_four_index_identity F L fib_add_two lucas_add_two 2 (-1) (-3) 3
+
 end MetaMathlibExt.gibonacci_mul_add_neg_one_pow_eq_fib_mul.Tests
