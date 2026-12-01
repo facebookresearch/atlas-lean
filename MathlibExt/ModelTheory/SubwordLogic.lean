@@ -127,10 +127,16 @@ def Prefix.dual : Prefix → Prefix
   | .sigma => .pi
   | .pi => .sigma
 
-/-- The nonprenex `Σₙ` and `Πₙ` fragments. A quantifier of the fragment's own kind keeps its
-level, which must be positive. A quantifier of the other kind is allowed only at levels at
-least two; its body lies one level lower in the other fragment. Thus `Σ₁` is existential
-and `Π₁` is universal. At level zero both fragments are quantifier-free. -/
+/-- Membership of a formula in the nonprenex alternation fragment `Σₙ` or `Πₙ`.
+
+Atomic formulas belong to both fragments at every level. Negation exchanges the fragments at the
+same level; conjunction requires both conjuncts to belong to the indicated fragment.
+An existential quantifier in `Σₙ` or a universal quantifier in `Πₙ` requires `0 < n` and a body in
+the same fragment and level. An opposite-kind quantifier requires `2 ≤ n` and a body in the other
+fragment at level `n - 1`. This last bound is the convention of the planned page, in place of the
+printed `0 < n` for the opposite-kind clause in Karandikar and Schnoebelen, §2. In particular,
+level zero is quantifier-free. At level one, a quantifier must match the polarity at its
+occurrence. -/
 def InFragment : NamedFormula L V → Prefix → Nat → Prop
   | .equal _ _, _, _ | .rel _ _, _, _ => True
   | .neg φ, s, n => φ.InFragment s.dual n
