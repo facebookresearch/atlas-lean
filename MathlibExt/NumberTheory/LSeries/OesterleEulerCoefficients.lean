@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.ArithmeticFunction.PrimePowerValues
 public import MathlibExt.NumberTheory.LSeries.OesterleEulerFactorShape
-public import Mathlib.NumberTheory.EulerProduct.Basic
 public import Mathlib.NumberTheory.LSeries.Convolution
-public import Mathlib.NumberTheory.LSeries.Injectivity
-public import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.NumberTheory.EulerProduct.Basic
+import Mathlib.NumberTheory.LSeries.Injectivity
 
 /-!
 # The Dirichlet coefficients of an Oesterlé Euler product at prime powers
@@ -25,85 +25,58 @@ and `k ≥ 0`, `g_{p^k}` is the coefficient of `X^k` in
 (`MetaMathlibExt.OesterleFundamentalIdentity.eulerFactorCoeff`).
 
 The proof writes the Euler product as the Dirichlet series of the convolution of four
-multiplicative functions, with prime-power values the coefficients of `1 + α_p X`, `1 + β_p X`,
-`(1 + α'_p X)⁻¹` and `(1 + β'_p X)⁻¹`. The coefficients are then compared by the uniqueness of
-Dirichlet coefficients (`LSeries.eq_of_LSeries_eventually_eq`).
+multiplicative functions `ArithmeticFunction.ofPrimePowerValues a`, with prime-power values the
+coefficients of `1 + α_p X`, `1 + β_p X`, `(1 + α'_p X)⁻¹` and `(1 + β'_p X)⁻¹`. The coefficients
+are then compared by the uniqueness of Dirichlet coefficients
+(`LSeries.eq_of_LSeries_eventually_eq`).
+
+Generic facts used on the way, stated outside the Oesterlé namespace:
+* `ArithmeticFunction.norm_ofPrimePowerValues_le_sqrt`,
+  `ArithmeticFunction.LSeriesSummable_ofPrimePowerValues` and
+  `ArithmeticFunction.LSeries_ofPrimePowerValues_eulerProduct_hasProd`: the bound `|f(n)| ≤ √n`,
+  summability for `Re s > 3/2` and the Euler product of `f = ofPrimePowerValues a` when
+  `|a p k| ≤ √(p ^ k)`;
+* `LSeries.convolution_apply_prime_pow` and `LSeries.mk_convolution_prime_pow`: the values of a
+  Dirichlet convolution at the powers of a prime are the Cauchy product of the values of its
+  factors.
 
 ## Main results
 
-* `MetaMathlibExt.OesterleFundamentalIdentity.lSeries_coeff_primePow_eq`.
+* `MetaMathlibExt.OesterleFundamentalIdentity.lSeries_coeff_prime_pow_eq`.
 -/
 
 @[expose] public section
 
-namespace MetaMathlibExt
-namespace OesterleFundamentalIdentity
-
 open PowerSeries Complex
+open scoped LSeries.notation
 
--- The multiplicative function with value `e p k` at `p ^ k`.
-noncomputable def ofLocal (e : ℕ → ℕ → ℂ) (n : ℕ) : ℂ :=
-  if n = 0 then 0 else n.factorization.prod e
+namespace ArithmeticFunction
 
-lemma ofLocal_one (e : ℕ → ℕ → ℂ) : ofLocal e 1 = 1 := by
-  simp [ofLocal]
-
-lemma ofLocal_mul (e : ℕ → ℕ → ℂ) {m n : ℕ} (hmn : m.Coprime n) :
-    ofLocal e (m * n) = ofLocal e m * ofLocal e n := by
-  rcases eq_or_ne m 0 with rfl | hm
-  · rw [(Nat.coprime_zero_left n).mp hmn]
-    simp [ofLocal]
+-- If `|a p k| ≤ √(p ^ k)` for every prime `p` and `k ≠ 0`, then the multiplicative function
+-- `f = ofPrimePowerValues a` satisfies `|f(n)| ≤ √n` for every `n`.
+theorem norm_ofPrimePowerValues_le_sqrt {R : Type*} [NormedField R] {a : ℕ → ℕ → R}
+    (hb : ∀ p k, p.Prime → k ≠ 0 → ‖a p k‖ ≤ √((p : ℝ) ^ k)) {n : ℕ} :
+    ‖ofPrimePowerValues a n‖ ≤ √(n : ℝ) := by
   rcases eq_or_ne n 0 with rfl | hn
-  · rw [(Nat.coprime_zero_right m).mp hmn]
-    simp [ofLocal]
-  simp only [ofLocal, mul_ne_zero hm hn, hm, hn, ↓reduceIte]
-  rw [Nat.factorization_mul_of_coprime hmn, Finsupp.prod_add_index_of_disjoint]
-  rw [Nat.support_factorization, Nat.support_factorization]
-  exact hmn.disjoint_primeFactors
-
-lemma ofLocal_prime_pow {e : ℕ → ℕ → ℂ} (he : ∀ p, e p 0 = 1) {p : ℕ} (hp : p.Prime)
-    (k : ℕ) : ofLocal e (p ^ k) = e p k := by
-  simp [ofLocal, hp.ne_zero, hp.factorization_pow, Finsupp.prod_single_index (he p)]
-
--- `√(p ^ k) = √p ^ k`.
-private lemma sqrt_pow_eq (p : ℝ) (hp : 0 ≤ p) (k : ℕ) : √(p ^ k) = √p ^ k := by
-  rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity), ← mul_pow,
-    Real.mul_self_sqrt hp]
-
--- If `|e p k| ≤ √(p ^ k)` at prime powers, then `|f(n)| ≤ √n`.
-lemma norm_ofLocal_le {e : ℕ → ℕ → ℂ}
-    (hb : ∀ p k, p.Prime → ‖e p k‖ ≤ √((p : ℝ) ^ k)) {n : ℕ} (hn : n ≠ 0) :
-    ‖ofLocal e n‖ ≤ √(n : ℝ) := by
+  · simp
   have hsq : √(n : ℝ) = n.factorization.prod fun p k => √(((p ^ k : ℕ) : ℝ)) :=
     Nat.multiplicative_factorization (fun n : ℕ => √(n : ℝ))
       (fun x y _ => by push_cast; exact Real.sqrt_mul (Nat.cast_nonneg _) _) (by simp) hn
-  rw [hsq]
-  simp only [ofLocal, hn, ↓reduceIte]
-  rw [Finsupp.prod, Finsupp.prod, norm_prod]
+  rw [hsq, ofPrimePowerValues_apply_of_ne_zero a hn, Finsupp.prod, Finsupp.prod, norm_prod]
   refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun p hp => ?_
+  have hk : n.factorization p ≠ 0 := Finsupp.mem_support_iff.mp hp
   rw [Nat.support_factorization] at hp
   push_cast
-  exact hb p _ (Nat.prime_of_mem_primeFactors hp)
+  exact hb p _ (Nat.prime_of_mem_primeFactors hp) hk
 
--- The convolution at a prime power.
-lemma convolution_prime_pow (F G : ℕ → ℂ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
-    LSeries.convolution F G (p ^ k) = ∑ i ∈ Finset.range (k + 1), F (p ^ i) * G (p ^ (k - i)) := by
-  rw [LSeries.convolution_def]
-  dsimp only
-  rw [Nat.sum_divisorsAntidiagonal (fun a b => F a * G b),
-    Nat.divisors_prime_pow hp, Finset.sum_map]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  rw [Function.Embedding.coeFn_mk, Nat.pow_div (by simpa [Nat.lt_succ_iff] using hi) hp.pos]
-
--- The prime-power values of a convolution form the product of the power series.
-lemma mk_convolution (F G : ℕ → ℂ) {p : ℕ} (hp : p.Prime) :
-    mk (fun k => LSeries.convolution F G (p ^ k)) =
-      mk (fun k => F (p ^ k)) * mk (fun k => G (p ^ k)) := by
-  ext k
-  rw [coeff_mk, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-    (fun i j => coeff i (mk fun k => F (p ^ k)) * coeff j (mk fun k => G (p ^ k))),
-    convolution_prime_pow F G hp]
-  simp [coeff_mk]
+-- Under the same bound, the Dirichlet series of `ofPrimePowerValues a` converges absolutely for
+-- `Re s > 3/2`.
+theorem LSeriesSummable_ofPrimePowerValues {a : ℕ → ℕ → ℂ}
+    (hb : ∀ p k, p.Prime → k ≠ 0 → ‖a p k‖ ≤ √((p : ℝ) ^ k)) {s : ℂ} (hs : 3 / 2 < s.re) :
+    LSeriesSummable (ofPrimePowerValues a) s := by
+  refine LSeriesSummable_of_le_const_mul_rpow (x := 3 / 2) hs ⟨1, fun n _ => ?_⟩
+  rw [one_mul, show (3 / 2 : ℝ) - 1 = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow]
+  exact norm_ofPrimePowerValues_le_sqrt hb
 
 -- `(p ^ e)^s = (p^s)^e` for natural numbers.
 private lemma natCast_pow_cpow (p e : ℕ) (s : ℂ) : ((p ^ e : ℕ) : ℂ) ^ s = ((p : ℂ) ^ s) ^ e := by
@@ -111,40 +84,78 @@ private lemma natCast_pow_cpow (p e : ℕ) (s : ℂ) : ((p ^ e : ℕ) : ℂ) ^ s
   | zero => simp
   | succ e ih => rw [pow_succ, Nat.cast_mul, natCast_mul_natCast_cpow, ih, pow_succ]
 
--- The coefficients of `1 + aX`.
-private lemma coeff_one_add_C_mul_X (a : ℂ) (k : ℕ) :
-    coeff k (1 + C a * X : PowerSeries ℂ) = if k = 0 then 1 else if k = 1 then a else 0 := by
-  rw [map_add, coeff_one, coeff_C_mul, coeff_X]
-  rcases k with _ | _ | k <;> simp
-
--- The Euler product and the summability of the Dirichlet series of `ofLocal e` for
--- `Re s > 3/2`, under `|e p k| ≤ √(p ^ k)`.
-lemma ofLocal_euler {e : ℕ → ℕ → ℂ} (he : ∀ p, e p 0 = 1)
-    (hb : ∀ p k, p.Prime → ‖e p k‖ ≤ √((p : ℝ) ^ k)) {s : ℂ} (hs : 3 / 2 < s.re) :
-    LSeriesSummable (ofLocal e) s ∧
-      HasProd (fun p : Nat.Primes => ∑' k, e p k * ((p : ℂ) ^ (-s)) ^ k)
-        (LSeries (ofLocal e) s) := by
-  have hsum : LSeriesSummable (ofLocal e) s := by
-    refine LSeriesSummable_of_le_const_mul_rpow (x := 3 / 2) hs ⟨1, fun n hn => ?_⟩
-    rw [one_mul, show (3 / 2 : ℝ) - 1 = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow]
-    exact norm_ofLocal_le hb hn
-  refine ⟨hsum, ?_⟩
-  have h := EulerProduct.eulerProduct_hasProd (f := LSeries.term (ofLocal e) s)
-    (by rw [LSeries.term_of_ne_zero one_ne_zero, ofLocal_one]; simp)
+-- Under the same bound, and with `a p 0 = 1` at every prime, the Dirichlet series of
+-- `ofPrimePowerValues a` is the Euler product `∏_p ∑_k a p k p^{-ks}` for `Re s > 3/2`.
+theorem LSeries_ofPrimePowerValues_eulerProduct_hasProd {a : ℕ → ℕ → ℂ}
+    (ha : ∀ p, p.Prime → a p 0 = 1) (hb : ∀ p k, p.Prime → k ≠ 0 → ‖a p k‖ ≤ √((p : ℝ) ^ k))
+    {s : ℂ} (hs : 3 / 2 < s.re) :
+    HasProd (fun p : Nat.Primes => ∑' k, a p k * ((p : ℂ) ^ (-s)) ^ k)
+      (LSeries (ofPrimePowerValues a) s) := by
+  have hsum := LSeriesSummable_ofPrimePowerValues hb hs
+  have hmul := isMultiplicative_ofPrimePowerValues a
+  have h := EulerProduct.eulerProduct_hasProd (f := LSeries.term (ofPrimePowerValues a) s)
+    (by rw [LSeries.term_of_ne_zero one_ne_zero, hmul.map_one]; simp)
     (fun {m n} hmn => by
       rcases eq_or_ne m 0 with rfl | hm
       · simp
       rcases eq_or_ne n 0 with rfl | hn
       · simp
       rw [LSeries.term_of_ne_zero (mul_ne_zero hm hn), LSeries.term_of_ne_zero hm,
-        LSeries.term_of_ne_zero hn, ofLocal_mul e hmn, Nat.cast_mul, natCast_mul_natCast_cpow,
-        mul_div_mul_comm])
+        LSeries.term_of_ne_zero hn, hmul.map_mul_of_coprime hmn, Nat.cast_mul,
+        natCast_mul_natCast_cpow, mul_div_mul_comm])
     hsum.norm (by simp)
-  rw [show LSeries (ofLocal e) s = ∑' n, LSeries.term (ofLocal e) s n from rfl]
+  rw [show LSeries (ofPrimePowerValues a) s =
+    ∑' n, LSeries.term (ofPrimePowerValues a) s n from rfl]
   convert h using 2 with p
   refine tsum_congr fun k => ?_
-  rw [LSeries.term_of_ne_zero (pow_ne_zero _ p.prop.ne_zero), ofLocal_prime_pow he p.prop,
-    natCast_pow_cpow, cpow_neg, inv_pow, div_eq_mul_inv]
+  rw [LSeries.term_of_ne_zero (pow_ne_zero _ p.prop.ne_zero)]
+  rcases eq_or_ne k 0 with rfl | hk
+  · simp [ha p p.prop, hmul.map_one]
+  rw [ofPrimePowerValues_prime_pow a p.prop hk, natCast_pow_cpow, cpow_neg, inv_pow,
+    div_eq_mul_inv]
+
+end ArithmeticFunction
+
+namespace LSeries
+
+-- The Dirichlet convolution at a prime power `p ^ k` is the sum over `i ≤ k` of
+-- `f (p ^ i) g (p ^ (k - i))`.
+theorem convolution_apply_prime_pow {R : Type*} [Semiring R] (f g : ℕ → R) {p : ℕ}
+    (hp : p.Prime) (k : ℕ) :
+    (f ⍟ g) (p ^ k) = ∑ i ∈ Finset.range (k + 1), f (p ^ i) * g (p ^ (k - i)) := by
+  rw [LSeries.convolution_def]
+  dsimp only
+  rw [Nat.sum_divisorsAntidiagonal (fun a b => f a * g b),
+    Nat.divisors_prime_pow hp, Finset.sum_map]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Function.Embedding.coeFn_mk, Nat.pow_div (by simpa [Nat.lt_succ_iff] using hi) hp.pos]
+
+-- The values of a Dirichlet convolution at the powers of a prime form the product of the power
+-- series of the values of its factors there.
+theorem mk_convolution_prime_pow {R : Type*} [Semiring R] (f g : ℕ → R) {p : ℕ}
+    (hp : p.Prime) :
+    mk (fun k => (f ⍟ g) (p ^ k)) = mk (fun k => f (p ^ k)) * mk (fun k => g (p ^ k)) := by
+  ext k
+  rw [coeff_mk, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+    (fun i j => coeff i (mk fun k => f (p ^ k)) * coeff j (mk fun k => g (p ^ k))),
+    convolution_apply_prime_pow f g hp]
+  simp [coeff_mk]
+
+end LSeries
+
+namespace MetaMathlibExt
+namespace OesterleFundamentalIdentity
+
+-- `√(p ^ k) = √p ^ k`.
+private lemma sqrt_pow_eq (p : ℝ) (hp : 0 ≤ p) (k : ℕ) : √(p ^ k) = √p ^ k := by
+  rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity), ← mul_pow,
+    Real.mul_self_sqrt hp]
+
+-- The coefficients of `1 + aX`.
+private lemma coeff_one_add_C_mul_X (a : ℂ) (k : ℕ) :
+    coeff k (1 + C a * X : PowerSeries ℂ) = if k = 0 then 1 else if k = 1 then a else 0 := by
+  rw [map_add, coeff_one, coeff_C_mul, coeff_X]
+  rcases k with _ | _ | k <;> simp
 
 -- The local factor of `1 + aX`: `∑ coeff_k (1 + aX) x^k = 1 + ax`.
 private lemma tsum_coeff_one_add (a x : ℂ) :
@@ -165,8 +176,11 @@ def geomLocal (a : ℕ → ℂ) (q k : ℕ) : ℂ := (-a q) ^ k
 -- `linLocal α`, `linLocal β`, `geomLocal α'` and `geomLocal β'`; its Dirichlet series is the
 -- Euler product of Oesterlé's factors `eulerFactor α β α' β'`.
 noncomputable def eulerConvolution (α β α' β' : ℕ → ℂ) : ℕ → ℂ :=
-  LSeries.convolution (LSeries.convolution (LSeries.convolution (ofLocal (linLocal α))
-    (ofLocal (linLocal β))) (ofLocal (geomLocal α'))) (ofLocal (geomLocal β'))
+  LSeries.convolution (LSeries.convolution (LSeries.convolution
+    (ArithmeticFunction.ofPrimePowerValues (linLocal α))
+    (ArithmeticFunction.ofPrimePowerValues (linLocal β)))
+    (ArithmeticFunction.ofPrimePowerValues (geomLocal α')))
+    (ArithmeticFunction.ofPrimePowerValues (geomLocal β'))
 
 private lemma linLocal_zero (a : ℕ → ℂ) (q : ℕ) : linLocal a q 0 = 1 := by
   simp [linLocal, coeff_one_add_C_mul_X]
@@ -198,14 +212,22 @@ theorem hasProd_eulerFactor_convolution {α β α' β' : ℕ → ℂ}
     LSeriesSummable (eulerConvolution α β α' β') s ∧
       HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s)
         (LSeries (eulerConvolution α β α' β') s) := by
-  obtain ⟨sA, pA⟩ := ofLocal_euler (linLocal_zero α)
-    (norm_linLocal_le fun q hq => (hC2 q hq).1) hs
-  obtain ⟨sB, pB⟩ := ofLocal_euler (linLocal_zero β)
-    (norm_linLocal_le fun q hq => (hC2 q hq).2.1) hs
-  obtain ⟨sA', pA'⟩ := ofLocal_euler (geomLocal_zero α')
-    (norm_geomLocal_le fun q hq => (hC2 q hq).2.2.1) hs
-  obtain ⟨sB', pB'⟩ := ofLocal_euler (geomLocal_zero β')
-    (norm_geomLocal_le fun q hq => (hC2 q hq).2.2.2) hs
+  have bA := fun q k hq (_ : k ≠ 0) => norm_linLocal_le (fun q hq => (hC2 q hq).1) q k hq
+  have bB := fun q k hq (_ : k ≠ 0) => norm_linLocal_le (fun q hq => (hC2 q hq).2.1) q k hq
+  have bA' := fun q k hq (_ : k ≠ 0) => norm_geomLocal_le (fun q hq => (hC2 q hq).2.2.1) q k hq
+  have bB' := fun q k hq (_ : k ≠ 0) => norm_geomLocal_le (fun q hq => (hC2 q hq).2.2.2) q k hq
+  have sA := ArithmeticFunction.LSeriesSummable_ofPrimePowerValues bA hs
+  have sB := ArithmeticFunction.LSeriesSummable_ofPrimePowerValues bB hs
+  have sA' := ArithmeticFunction.LSeriesSummable_ofPrimePowerValues bA' hs
+  have sB' := ArithmeticFunction.LSeriesSummable_ofPrimePowerValues bB' hs
+  have pA := ArithmeticFunction.LSeries_ofPrimePowerValues_eulerProduct_hasProd
+    (fun q _ => linLocal_zero α q) bA hs
+  have pB := ArithmeticFunction.LSeries_ofPrimePowerValues_eulerProduct_hasProd
+    (fun q _ => linLocal_zero β q) bB hs
+  have pA' := ArithmeticFunction.LSeries_ofPrimePowerValues_eulerProduct_hasProd
+    (fun q _ => geomLocal_zero α' q) bA' hs
+  have pB' := ArithmeticFunction.LSeries_ofPrimePowerValues_eulerProduct_hasProd
+    (fun q _ => geomLocal_zero β' q) bB' hs
   have sAB := sA.convolution sB
   have sABA := sAB.convolution sA'
   refine ⟨sABA.convolution sB', ?_⟩
@@ -255,7 +277,7 @@ every prime `p` and every `k ≥ 0`, `g_{p^k}` is the coefficient of `X^k` in
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
 exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1) and (C2) (p. 314), as used in
 §3.5 (pp. 318–319): the comparison of the Dirichlet coefficients at the powers of `p`. -/
-theorem lSeries_coeff_primePow_eq {g : ℕ → ℂ} {α β α' β' : ℕ → ℂ}
+theorem lSeries_coeff_prime_pow_eq {g : ℕ → ℂ} {α β α' β' : ℕ → ℂ}
     (hg : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable g s)
     (hprod : ∀ s : ℂ, 3 / 2 < s.re →
       HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s) (LSeries g s))
@@ -266,13 +288,18 @@ theorem lSeries_coeff_primePow_eq {g : ℕ → ℂ} {α β α' β' : ℕ → ℂ
       (1 + C (α p) * X) * (1 + C (β p) * X) * mk (fun i => (-α' p) ^ i) *
         mk (fun i => (-β' p) ^ i) := by
     have hloc : ∀ e : ℕ → ℕ → ℂ, (∀ q, e q 0 = 1) →
-        mk (fun k => ofLocal e (p ^ k)) = mk (fun k => e p k) := fun e he => by
-      ext k
-      rw [coeff_mk, coeff_mk, ofLocal_prime_pow he hp]
+        mk (fun k => ArithmeticFunction.ofPrimePowerValues e (p ^ k)) = mk (fun k => e p k) :=
+      fun e he => by
+        ext k
+        rw [coeff_mk, coeff_mk]
+        rcases eq_or_ne k 0 with rfl | hk
+        · rw [pow_zero, (ArithmeticFunction.isMultiplicative_ofPrimePowerValues e).map_one, he]
+        · exact ArithmeticFunction.ofPrimePowerValues_prime_pow e hp hk
     have hmkA : ∀ a : ℕ → ℂ, mk (fun k => linLocal a p k) = 1 + C (a p) * X := fun a => by
       ext k
       rw [coeff_mk, linLocal]
-    rw [eulerConvolution, mk_convolution _ _ hp, mk_convolution _ _ hp, mk_convolution _ _ hp,
+    rw [eulerConvolution, LSeries.mk_convolution_prime_pow _ _ hp,
+      LSeries.mk_convolution_prime_pow _ _ hp, LSeries.mk_convolution_prime_pow _ _ hp,
       hloc _ (linLocal_zero α), hloc _ (linLocal_zero β), hloc _ (geomLocal_zero α'),
       hloc _ (geomLocal_zero β'), hmkA, hmkA]
     rfl
