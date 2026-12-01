@@ -15,7 +15,7 @@ import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualBoundedCo
 open CategoryTheory Limits
 open MathlibExt.AlgebraicGeometry.CompactSupportIndSheaves
 open MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
-open WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
+open MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
 
 attribute [local instance] HasDerivedCategory.standard
 
