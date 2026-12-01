@@ -10,31 +10,35 @@ module
 
 import MathlibExt.Probability.Statistics.WeightedGaussianObservation
 
-/-! # Boundary checks for a normalized displacement law -/
+/-! # Probability, mean and variance of a Gaussian location posterior -/
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
 namespace MathlibExtTest.WeightedGaussianObservation
 
-/-- A point placement remains a point mass for nonunit variance and nonzero displacement. -/
-theorem point_mean : (∫ x, x ∂weightedGaussianObservation (Measure.dirac 7) 11 4 8) = 7 := by
-  rw [integral_weightedGaussianObservation, shiftedGaussianMass, gaussianMixtureDensity]
-  simp only [integral_dirac]
-  rw [gaussianPDFReal_reflected_location]
-  exact mul_div_cancel_right₀ _ (gaussianPDFReal_pos _ _ _ (by norm_num)).ne'
+/-- A point prior gives a probability measure even when the observation differs from the atom. -/
+theorem point_probability : IsProbabilityMeasure (gaussianLocationPosterior (Measure.dirac 7) 4 3) :=
+  inferInstance
 
-/-- The derivative correction for the point placement is nonzero; its sign depends on using
-`μ - d`, not `μ + d`. -/
-theorem point_score : deriv (shiftedGaussianMass (Measure.dirac 7) 11 4) 8 =
-    -gaussianPDFReal 11 4 15 := by
-  rw [(hasDerivAt_shiftedGaussianMass _ _ _ _).deriv, integral_dirac]
+/-- At observation 3 and variance 4 the location remains 7, with variance zero. -/
+theorem point_moments : (∫ x, x ∂gaussianLocationPosterior (Measure.dirac 7) 4 3) = 7 ∧
+    Var[id; gaussianLocationPosterior (Measure.dirac 7) 4 3] = 0 := by
+  have h := (gaussianPDFReal_pos 7 4 3 (by norm_num)).ne'
+  simp [integral_gaussianLocationPosterior_id, variance_gaussianLocationPosterior,
+    gaussianPosteriorMean, gaussianPosteriorSecondMoment, gaussianMixtureDensity, h]
+
+/-- The improved second-moment result applies to a prior with unbounded support. Here the
+normal-normal posterior shrinks observation 6 to 2 under prior variance 2 and noise variance 4. -/
+theorem gaussian_prior : MemLp (id : ℝ → ℝ) 2 (gaussianLocationPosterior (gaussianReal 0 2) 4 6) ∧
+    (∫ x, x ∂gaussianLocationPosterior (gaussianReal 0 2) 4 6) = 2 := by
+  refine ⟨memLp_id_gaussianLocationPosterior _ _ _, ?_⟩
+  rw [integral_gaussianLocationPosterior_id, gaussianPosteriorMean_gaussianReal]
   norm_num
 
-/-- With zero placement mass, both the normalizer and the integral of one vanish. The
-unrestricted weighted-integral identity still holds but does not define a probability law. -/
-theorem zero_placement : shiftedGaussianMass 0 11 4 8 = 0 ∧
-    (∫ _x, (1 : ℝ) ∂weightedGaussianObservation 0 11 4 8) = 0 := by
-  simp [shiftedGaussianMass, gaussianMixtureDensity, weightedGaussianObservation]
+/-- Zero prior mass gives zero kernel mass and zero integral of one, not a probability law. -/
+theorem zero_placement : gaussianMixtureDensity 0 4 3 = 0 ∧
+    (∫ _x, (1 : ℝ) ∂gaussianLocationPosterior 0 4 3) = 0 := by
+  simp [gaussianMixtureDensity, gaussianLocationPosterior]
 
 end MathlibExtTest.WeightedGaussianObservation

@@ -11,136 +11,118 @@ module
 public import MathlibExt.Probability.Statistics.Tweedie
 public import Mathlib.MeasureTheory.Measure.Tilted
 public import Mathlib.Probability.Moments.Variance
-import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.SpecialFunctions.MulExpNegMulSq
 
 /-!
-# A Gaussian location posterior as an observation law
+# The posterior measure in a Gaussian location mixture
 
-A finite nonzero measure `P` gives relative weights to real observations `x`. Multiplying it
-by the physical Gaussian density at `x + d` and normalizing gives a probability law. Its
-moments reuse Tweedie's identities at the reflected argument `μ - d`. Differentiating with
-respect to the displacement `d` rather than the location reverses the sign of the mean correction.
+For a finite nonzero prior `P` and positive observation variance `v`, weighting `P` by the
+Gaussian likelihood at `y` and normalizing gives a probability law on the location `x`.
+Its mean and variance are Tweedie's posterior moments, even for priors without finite moments:
+the Gaussian likelihood bounds the weighted squared distance to `y`.
 -/
 
 @[expose] public noncomputable section
 
 open MeasureTheory Real
-open scoped NNReal ENNReal
+open scoped NNReal
 
 namespace ProbabilityTheory
 
-/-- Integral of the displaced Gaussian kernel, with `v` its variance, not its standard deviation.
-For a finite nonzero placement measure this is a positive normalizing constant. It is zero
-for the zero measure, and the Bochner integral is also zero when the kernel is not integrable. -/
-def shiftedGaussianMass (P : Measure ℝ) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) : ℝ :=
-  gaussianMixtureDensity P v (μ - d)
+/-- Gaussian location posterior at observation `y`, with known variance `v > 0`.
+For a finite nonzero prior `P` it is a probability measure. For `P = 0` it is the zero measure. -/
+def gaussianLocationPosterior (P : Measure ℝ) (v : ℝ≥0) [NeZero v] (y : ℝ) : Measure ℝ :=
+  P.tilted fun x => log (gaussianPDFReal x v y)
 
-/-- The displacement-coordinate kernel is the physical Gaussian density at `x + d`. -/
-theorem gaussianPDFReal_reflected_location (μ : ℝ) (v : ℝ≥0) (x d : ℝ) :
-    gaussianPDFReal x v (μ - d) = gaussianPDFReal μ v (x + d) := by
-  simp only [gaussianPDFReal_def]
-  rw [show (μ - d - x) ^ 2 = (x + d - μ) ^ 2 by ring]
-
-/-- Tilt the placement measure by the Gaussian likelihood. The law is normalized when the
-placement measure is finite and nonzero. -/
-def weightedGaussianObservation (P : Measure ℝ) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) : Measure ℝ :=
-  P.tilted (fun x => log (gaussianPDFReal x v (μ - d)))
-
-private theorem exp_log_kernel (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
-    (fun x => exp (log (gaussianPDFReal x v (μ - d)))) = fun x => gaussianPDFReal x v (μ - d) :=
-  funext fun x => exp_log (gaussianPDFReal_pos x v (μ - d) (NeZero.ne v))
-
-private theorem integrable_logWeight_exp (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P]
-    (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
-    Integrable (fun x => exp (log (gaussianPDFReal x v (μ - d)))) P := by
-  rw [exp_log_kernel]
+private theorem kernel_integrable (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P]
+    (v : ℝ≥0) [NeZero v] (y : ℝ) : Integrable (fun x => exp (log (gaussianPDFReal x v y))) P := by
+  simp only [exp_log (gaussianPDFReal_pos _ _ _ (NeZero.ne v))]
   by_contra h
-  exact (gaussianMixtureDensity_pos P (v := v) (μ - d)).ne' (integral_undef h)
+  exact (gaussianMixtureDensity_pos P (v := v) y).ne' (integral_undef h)
 
-instance (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P] (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
-    IsProbabilityMeasure (weightedGaussianObservation P μ v d) :=
-  isProbabilityMeasure_tilted (integrable_logWeight_exp P μ v d)
+instance (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P] (v : ℝ≥0) [NeZero v] (y : ℝ) :
+    IsProbabilityMeasure (gaussianLocationPosterior P v y) :=
+  isProbabilityMeasure_tilted (kernel_integrable P v y)
 
-/-- Integrating against the Gaussian tilt gives the weighted integral divided by the kernel mass.
-For a finite nonzero `P` (or whenever the kernel has positive finite integral), the tilt is a
-probability measure, and this ratio is the expectation of an observable integrable under it.
-The identity itself uses totalized Bochner integration and division: for `P = 0` even `h = 1`
-gives zero on both sides, not an expectation under a probability law. -/
-theorem integral_weightedGaussianObservation (P : Measure ℝ) (μ : ℝ) (v : ℝ≥0) [NeZero v]
-    (d : ℝ) (h : ℝ → ℝ) :
-    (∫ x, h x ∂weightedGaussianObservation P μ v d) =
-      (∫ x, h x * gaussianPDFReal μ v (x + d) ∂P) / shiftedGaussianMass P μ v d := by
-  rw [weightedGaussianObservation, integral_tilted, ← integral_div]
-  simp only [smul_eq_mul, Real.exp_log (gaussianPDFReal_pos _ _ _ (NeZero.ne v)),
-    shiftedGaussianMass, gaussianMixtureDensity]
+/-- The Gaussian likelihood ratio gives the posterior expectation for a finite nonzero prior,
+positive variance, and a posterior-integrable observable. The integral identity itself holds
+with totalized integration and division: for a zero prior even the integral of `1` is zero. -/
+theorem integral_gaussianLocationPosterior (P : Measure ℝ) (v : ℝ≥0) [NeZero v] (y : ℝ)
+    (h : ℝ → ℝ) : (∫ x, h x ∂gaussianLocationPosterior P v y) =
+      (∫ x, h x * gaussianPDFReal x v y ∂P) / gaussianMixtureDensity P v y := by
+  rw [gaussianLocationPosterior, integral_tilted, ← integral_div]
+  simp only [smul_eq_mul, exp_log (gaussianPDFReal_pos _ _ _ (NeZero.ne v)), gaussianMixtureDensity]
   congr 1
   ext x
-  rw [← gaussianPDFReal_reflected_location]
   ring
 
-private theorem integral_obs_eq_posterior (P : Measure ℝ) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
-    (∫ x, x ∂weightedGaussianObservation P μ v d) = gaussianPosteriorMean P v (μ - d) := by
-  rw [integral_weightedGaussianObservation, gaussianPosteriorMean]
-  simp only [← gaussianPDFReal_reflected_location, shiftedGaussianMass]
+/-- With positive variance the integral of the location equals Tweedie's posterior mean ratio.
+For finite nonzero `P` this is an expectation; for general `P` both sides are totalized. -/
+theorem integral_gaussianLocationPosterior_id (P : Measure ℝ) (v : ℝ≥0) [NeZero v] (y : ℝ) :
+    (∫ x, x ∂gaussianLocationPosterior P v y) = gaussianPosteriorMean P v y :=
+  integral_gaussianLocationPosterior P v y id
 
-/-- Mean of the weighted observation, differentiating the normalizer in the displacement
-coordinate. The chain rule contributes a minus sign. -/
-theorem integral_weightedGaussianObservation_id (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P]
-    (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
-    (∫ x, x ∂weightedGaussianObservation P μ v d) = μ - d -
-      v * deriv (shiftedGaussianMass P μ v) d / shiftedGaussianMass P μ v d := by
-  rw [integral_obs_eq_posterior, gaussianPosteriorMean_eq_add_mul_deriv_log,
-    ((hasDerivAt_gaussianMixtureDensity P (v := v) (μ - d)).log
-      (gaussianMixtureDensity_pos P (v := v) (μ - d)).ne').deriv]
-  have hd : deriv (shiftedGaussianMass P μ v) d = -deriv (gaussianMixtureDensity P v) (μ - d) :=
-    deriv_comp_const_sub _ _ _
-  rw [hd, (hasDerivAt_gaussianMixtureDensity P (v := v) _).deriv, shiftedGaussianMass]
-  ring
+/-- With positive variance the integral of the squared location equals Tweedie's second-moment
+ratio. For finite nonzero `P` it is a finite second moment; the general identity is totalized. -/
+theorem integral_gaussianLocationPosterior_sq (P : Measure ℝ) (v : ℝ≥0) [NeZero v] (y : ℝ) :
+    (∫ x, x ^ 2 ∂gaussianLocationPosterior P v y) = gaussianPosteriorSecondMoment P v y :=
+  integral_gaussianLocationPosterior P v y (· ^ 2)
 
-/-- Variance of an actual observation under the normalized law. A bounded interval carrying
-all placement mass ensures the identity is square-integrable. Reflection leaves the second
-logarithmic derivative unchanged. -/
-theorem variance_weightedGaussianObservation (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P]
-    {a b : ℝ} (hab : ∀ᵐ x ∂P, x ∈ Set.Icc a b) (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) :
-    Var[id; weightedGaussianObservation P μ v d] = v * (1 + v *
-      deriv (deriv fun k => log (shiftedGaussianMass P μ v k)) d) := by
-  have hbound : ∀ᵐ x ∂weightedGaussianObservation P μ v d, x ∈ Set.Icc a b :=
-    (tilted_absolutelyContinuous _ _).ae_le hab
-  have hL : MemLp (id : ℝ → ℝ) 2 (weightedGaussianObservation P μ v d) :=
-    MemLp.of_bound (by fun_prop) (max |a| |b|) (hbound.mono fun x hx => by
-      simpa only [id_eq, Real.norm_eq_abs] using abs_le_max_abs_abs hx.1 hx.2)
-  rw [variance_eq_sub hL]
-  change (∫ x, x ^ 2 ∂weightedGaussianObservation P μ v d) -
-    (∫ x, x ∂weightedGaussianObservation P μ v d) ^ 2 = _
-  rw [integral_obs_eq_posterior, integral_weightedGaussianObservation]
-  simp_rw [← gaussianPDFReal_reflected_location]
-  change gaussianPosteriorSecondMoment P v (μ - d) - gaussianPosteriorMean P v (μ - d) ^ 2 = _
-  rw [gaussianPosteriorSecondMoment_sub_sq_eq]
-  let f := fun y => log (gaussianMixtureDensity P v y)
-  have h : deriv (fun k => log (shiftedGaussianMass P μ v k)) = fun k => -deriv f (μ - k) :=
-    funext fun k => deriv_comp_const_sub f μ k
-  rw [h, deriv.fun_neg, deriv_comp_const_sub, neg_neg]
+private theorem centered_sq_bound (v : ℝ≥0) [NeZero v] (x y : ℝ) :
+    (x - y) ^ 2 * gaussianPDFReal x v y ≤
+      (√(4 * (v : ℝ))) ^ 2 * (√(2 * π * v))⁻¹ := by
+  have hv : 0 < (v : ℝ) := NNReal.coe_pos.mpr (pos_iff_ne_zero.mpr (NeZero.ne v))
+  let ε := (4 * (v : ℝ))⁻¹
+  have he : 0 < ε := by dsimp [ε]; positivity
+  have h := Real.abs_mulExpNegMulSq_le (x := x - y) he
+  have hs := sq_le_sq' (neg_le_of_abs_le h) (le_of_abs_le h)
+  have hs' : (mulExpNegMulSq ε (x - y)) ^ 2 ≤ (√(4 * (v : ℝ))) ^ 2 := by
+    convert hs using 1
+    simp [ε]
+  have hex : (mulExpNegMulSq ε (x - y)) ^ 2 =
+      (x - y) ^ 2 * exp (-(y - x) ^ 2 / (2 * v)) := by
+    rw [mulExpNegSq_apply, mul_pow, ← Real.exp_nat_mul]
+    congr 2
+    dsimp [ε]
+    field_simp
+    ring
+  rw [hex] at hs'
+  simpa only [gaussianPDFReal, mul_assoc, mul_left_comm, mul_comm] using
+    (mul_le_mul_of_nonneg_right hs' (by positivity : 0 ≤ (√(2 * π * v))⁻¹))
 
-/-- The derivative of the physical Gaussian PDF in its argument. Specializing the mixture
-score to a point mass avoids any separate convention for the scale parameter. -/
+/-- For a finite nonzero prior and positive observation variance the Gaussian posterior has a
+finite second moment, without any bounded-support or prior-moment assumption. -/
+theorem memLp_id_gaussianLocationPosterior (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P]
+    (v : ℝ≥0) [NeZero v] (y : ℝ) : MemLp (id : ℝ → ℝ) 2 (gaussianLocationPosterior P v y) := by
+  have hc : MemLp (fun x : ℝ => x - y) 2 (gaussianLocationPosterior P v y) := by
+    rw [memLp_two_iff_integrable_sq (by fun_prop), gaussianLocationPosterior,
+      integrable_tilted_iff (kernel_integrable P v y)]
+    simp only [exp_log (gaussianPDFReal_pos _ _ _ (NeZero.ne v)), smul_eq_mul]
+    refine (integrable_const ((√(4 * (v : ℝ))) ^ 2 * (√(2 * π * v))⁻¹)).mono' (by fun_prop) ?_
+    filter_upwards with x
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (gaussianPDFReal_nonneg _ _ _) (sq_nonneg _)),
+      mul_comm]
+    exact centered_sq_bound v x y
+  exact (memLp_congr_ae (ae_of_all _ fun x => by simp [Pi.add_apply] :
+    ((fun x : ℝ => x - y) + fun _ => y) =ᵐ[gaussianLocationPosterior P v y] id)).mp
+      (hc.add (memLp_const y))
+
+/-- For every finite nonzero prior and positive observation variance the variance of the actual
+posterior equals Tweedie's second moment minus its squared mean. -/
+theorem variance_gaussianLocationPosterior (P : Measure ℝ) [IsFiniteMeasure P] [NeZero P]
+    (v : ℝ≥0) [NeZero v] (y : ℝ) : Var[id; gaussianLocationPosterior P v y] =
+      gaussianPosteriorSecondMoment P v y - gaussianPosteriorMean P v y ^ 2 := by
+  rw [variance_eq_sub (memLp_id_gaussianLocationPosterior P v y)]
+  exact congrArg₂ (· - ·) (integral_gaussianLocationPosterior_sq P v y)
+    (congrArg (· ^ 2) (integral_gaussianLocationPosterior_id P v y))
+
+/-- The derivative of the positive-variance Gaussian PDF in its observation argument,
+obtained by specializing the Gaussian mixture score to a point prior. -/
 theorem hasDerivAt_gaussianPDFReal_argument (μ : ℝ) (v : ℝ≥0) [NeZero v] (y : ℝ) :
     HasDerivAt (gaussianPDFReal μ v) ((μ - y) / v * gaussianPDFReal μ v y) y := by
   convert hasDerivAt_gaussianMixtureDensity (Measure.dirac μ) (v := v) y using 1
   · ext t
     simp [gaussianMixtureDensity]
   · simp
-
-/-- Differentiating the weighted normalizer amounts to integrating the physical density's
-first derivative; differentiation under the integral follows from the finite-mixture theorem. -/
-theorem hasDerivAt_shiftedGaussianMass (P : Measure ℝ) [IsFiniteMeasure P]
-    (μ : ℝ) (v : ℝ≥0) [NeZero v] (d : ℝ) : HasDerivAt (shiftedGaussianMass P μ v)
-      (∫ x, (μ - (x + d)) / v * gaussianPDFReal μ v (x + d) ∂P) d := by
-  have h := (hasDerivAt_gaussianMixtureDensity P (v := v) (μ - d)).comp_const_sub μ d
-  apply h.congr_deriv
-  rw [← integral_neg]
-  apply integral_congr_ae
-  filter_upwards with x
-  rw [gaussianPDFReal_reflected_location]
-  ring
 
 end ProbabilityTheory
