@@ -33,7 +33,7 @@ We prove:
 * the **Lefschetz decomposition**: `grade k = ⨁_{r ≥ 0} L ^ r (P (k - 2 r))`, as an equality of
   submodules (`Module.End.IsLefschetzPair.iSup_map_pow_lefschetzPrimitive`) together with the
   independence of the summands (`Module.End.IsLefschetzPair.iSupIndep_map_pow_lefschetzPrimitive`);
-* primitive vectors live in degrees `j ≤ n`
+* nonzero primitive vectors live in degrees `j ≤ n`
   (`Module.End.IsLefschetzPair.eq_zero_of_mem_lefschetzPrimitive_of_lt`), are killed by `L ^ m`
   for `m > n - j` (`Module.End.IsLefschetzPair.pow_apply_eq_zero_of_mem_lefschetzPrimitive`), and
   `L ^ m` is injective on `P j` for `m ≤ n - j`
