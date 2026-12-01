@@ -31,6 +31,37 @@ private theorem parallel_length_one (q : TerminalPath twoTail twoHead) : q.edges
     | nil => rfl
     | cons b l => exact absurd (List.isChain_cons_cons.mp h.2.2.1).1 Bool.noConfusion
 
+private def parallelRoute (e : Bool) : TerminalPath twoTail twoHead where
+  origin := false
+  dest := true
+  edges := [e]
+  source := fun _ => Bool.noConfusion
+  sink := fun _ => Bool.noConfusion
+  walk := walk_singleton rfl rfl
+  nodup := List.nodup_singleton _
+
+/-- Enumerating the terminal trails of two parallel arcs gives exactly the two distinct
+singleton arc lists. Both routes visit the two endpoint vertices without repetition. -/
+private theorem parallel_route_inventory :
+    ∃ routes : Finset (TerminalPath twoTail twoHead), (∀ p, p ∈ routes) ∧
+      routes.image TerminalPath.edges = {[false], [true]} ∧
+      ∀ p ∈ routes, (p.origin :: p.edges.map twoHead).Nodup := by
+  classical
+  let _ := Fintype.ofFinite (TerminalPath twoTail twoHead)
+  refine ⟨Finset.univ, Finset.mem_univ, ?_, fun p _ => p.vertices_nodup_of_rank twoRank
+    (fun _ => Nat.zero_lt_one)⟩
+  ext l
+  constructor
+  · intro hl
+    obtain ⟨p, _, rfl⟩ := Finset.mem_image.mp hl
+    obtain ⟨e, he⟩ := List.length_eq_one_iff.mp (parallel_length_one p)
+    rw [he]
+    cases e <;> simp
+  · intro hl
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hl
+    rcases hl with rfl | rfl <;>
+      exact Finset.mem_image.mpr ⟨parallelRoute _, Finset.mem_univ _, rfl⟩
+
 /-- On two parallel labeled arcs with loads one and two, every finite family realizing
 those loads has at least two members, even if arbitrary real weights are allowed. -/
 private theorem parallel_lower_bound {n : ℕ} (p : Fin n → TerminalPath twoTail twoHead)

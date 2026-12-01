@@ -16,15 +16,20 @@ import Mathlib.Tactic.Linarith
 # Paths carrying a flow on a ranked arc network
 
 In general a terminal trail may revisit vertices, but not labeled arcs. When a vertex rank
-increases strictly along each arc, every such trail is a vertex-simple path.
+increases strictly along each arc, `TerminalPath.vertices_nodup_of_rank` shows that every
+such trail is a vertex-simple path.
 On a finite labeled network whose vertex rank increases strictly along every arc, every
 nonnegative real arc load conserved away from sources and sinks can be recovered from weighted
 terminal paths. Sources and sinks are determined by the full network, not by which
 arcs currently carry positive load. A vertex incident to no arc has both roles; a route with
 no arcs contributes no junction load and is unnecessary for a decomposition.
 
-See A. I. Tomescu et al., *A novel min-cost flow method for estimating transcript expression
-with RNA-Seq* (2013), section “From a flow to a set of paths”,
+For directed flow decomposition and its bottleneck-subtraction proof, see R. K. Ahuja,
+T. L. Magnanti and J. B. Orlin, *Network Flows* (MIT Operations Research Center, August
+1988), §2.1, Theorem 2.1, “Flow Decomposition (Directed Case)”. Their general theorem
+allows cycles; here the strict rank excludes cycles and each subtraction exhausts an arc.
+For the junction-fitting application see A. I. Tomescu et al., *A novel min-cost flow method
+for estimating transcript expression with RNA-Seq* (2013), section “From a flow to a set of paths”,
 <https://doi.org/10.1186/1471-2105-14-S5-S15>.
 -/
 
@@ -35,8 +40,9 @@ namespace MathlibExt.Combinatorics.Graph.ArcNetwork
 variable {V E : Type*} {tail head : E → V}
 
 /-- An arc-simple terminal walk (trail) starts at a vertex with no incoming arc and ends at
-a vertex with no outgoing arc. No labeled arc repeats; vertices may repeat unless the network
-is acyclic. An empty walk is allowed at an isolated vertex, which has both terminal roles. -/
+a vertex with no outgoing arc. No labeled arc repeats. Vertices may repeat in general;
+`TerminalPath.vertices_nodup_of_rank` rules this out under a strictly increasing vertex rank.
+An empty walk is allowed at an isolated vertex, which has both terminal roles. -/
 structure TerminalPath (tail head : E → V) where
   origin : V
   dest : V
@@ -66,6 +72,24 @@ private theorem walk_rank_tail_le (rank : V → ℕ) (hr : ∀ e, rank (tail e) 
     rcases List.mem_cons.mp he with rfl | he
     · exact le_rfl
     · exact (hr a).le.trans (ih hw e he)
+
+private theorem walk_vertices_nodup (rank : V → ℕ) (hr : ∀ e, rank (tail e) < rank (head e))
+    {s t : V} {l : List E} (hl : IsArcWalk tail head s t l) : (s :: l.map head).Nodup := by
+  induction l generalizing s with
+  | nil => simp
+  | cons a l ih =>
+    obtain ⟨rfl, hw⟩ := walk_cons_pair hl
+    refine List.nodup_cons.mpr ⟨?_, ih hw⟩
+    intro h
+    obtain ⟨e, he, heq⟩ := List.mem_map.mp h
+    have hlt := (walk_rank_tail_le rank hr (walk_cons_mk rfl hw) e he).trans_lt (hr e)
+    exact hlt.ne (congrArg rank heq.symm)
+
+/-- If the vertex rank strictly increases along every labeled arc, the visited vertices of
+any terminal walk, including its origin and the head of each successive arc, do not repeat. -/
+theorem TerminalPath.vertices_nodup_of_rank (p : TerminalPath tail head) (rank : V → ℕ)
+    (hr : ∀ e, rank (tail e) < rank (head e)) : (p.origin :: p.edges.map head).Nodup :=
+  walk_vertices_nodup rank hr p.walk
 
 /-- A strictly increasing vertex rank prevents repetitions of any labeled arc in a walk. -/
 theorem IsArcWalk.nodup_of_rank (rank : V → ℕ) (hr : ∀ e, rank (tail e) < rank (head e))
@@ -144,7 +168,8 @@ private theorem positive_route (rank : V → ℕ) (hr : ∀ e, rank (tail e) < r
 /-- On a finite network with strictly increasing vertex rank, each nonnegative real load
 balanced wherever arcs both enter and leave is the traversal-count volume of a finite family
 of positively weighted nonempty terminal paths. Its size is at most the number of initially positive
-arcs; consequently the zero load admits the empty decomposition. -/
+arcs; consequently the zero load admits the empty decomposition. For the general directed
+path-and-cycle theorem see Ahuja, Magnanti and Orlin, *Network Flows* (1988), §2.1, Thm 2.1. -/
 theorem exists_terminalPath_decomposition (rank : V → ℕ)
     (hr : ∀ e, rank (tail e) < rank (head e)) {x : E → ℝ} (hx : IsTerminalFlow tail head x) :
     ∃ (k : ℕ) (p : Fin k → TerminalPath tail head) (w : Fin k → ℝ),

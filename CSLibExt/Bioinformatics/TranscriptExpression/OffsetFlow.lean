@@ -20,8 +20,9 @@ An arc-only fitting instance consists of a finite labeled directed graph, nonneg
 junction coverages and one real penalty per junction. Forward and backward adjustments are
 priced separately; free boundary arcs and saturated demand arcs account for conservation.
 For strictly ranked networks and continuous nondecreasing penalties on nonnegative errors,
-optimal loads are realized by weighted source-to-sink paths. Off a DAG the route domain is
-arc-simple terminal walks (trails), which may revisit vertices. Only junctions contribute cost:
+optimal loads are realized by weighted source-to-sink paths. `TerminalPath.vertices_nodup_of_rank`
+gives vertex simplicity in this setting. Off a DAG the route domain is arc-simple terminal
+walks (trails), which may revisit vertices. Only junctions contribute cost:
 isolated vertices are both sources and sinks but carry no original arc throughput.
 
 Source: A. I. Tomescu, A. Kuosmanen, R. Rizzi and V. Mäkinen, *A novel min-cost flow
@@ -263,7 +264,8 @@ theorem boundary_totals {x : E → ℝ} (hx : IsTerminalFlow tail head x) :
 
 /-- The canonical adjustment for arbitrary real inputs: positive and negative parts of
 load minus coverage, terminal net outflows/inflows, their return, and demand capacities.
-On nonnegative coverage and a terminal flow this restricts to a feasible offset assignment. -/
+For nonnegative coverage and a terminal flow, `lift_feasible` proves that its restriction to
+installed arcs is feasible. -/
 noncomputable def liftValue (tail head : E → V) (c x : E → ℝ) : Slot V E → ℝ
   | forward e => max (x e - c e) 0
   | backward e => max (c e - x e) 0
@@ -355,8 +357,9 @@ noncomputable def junctionFit (c : E → ℝ) (f : E → ℝ → ℝ) (x : E →
   ∑ e, f e |x e - c e|
 
 /-- The junction-only fit of a finite tuple of arc-simple terminal walks with real weights:
-each traversal contributes the walk's weight to its arc. Weights are nonnegative for a
-feasible family. Off a DAG the walks may revisit vertices. -/
+each traversal contributes the walk's weight to its arc. Real weights may be signed here;
+the minimization theorems compare nonnegatively weighted families. Off a DAG the walks may
+revisit vertices. -/
 noncomputable def pathFit {P : Type*} [Fintype P] (c : E → ℝ) (f : E → ℝ → ℝ)
     (p : P → TerminalPath tail head) (w : P → ℝ) : ℝ :=
   junctionFit c f (edgeVolume (fun i => (p i).edges) w)
@@ -454,7 +457,8 @@ omit [Fintype V] [DecidableEq V] in
 /-- For real coverage targets on a finite labeled graph and penalties continuous and
 nondecreasing on nonnegative errors, some finite tuple of arc-simple terminal walks with
 nonnegative real weights minimizes junction fit among all such tuples. These trails may
-revisit vertices; on a DAG they are vertex-simple paths. Empty arc and route sets are allowed. -/
+revisit vertices; under a strictly increasing rank `TerminalPath.vertices_nodup_of_rank`
+shows they are vertex-simple paths. Empty arc and route sets are allowed. -/
 theorem exists_path_minimum [Finite V] (tail head : E → V) (c : E → ℝ)
     (f : E → ℝ → ℝ) (hf : ∀ e, MonotoneOn (f e) (Set.Ici 0))
     (hcont : ∀ e, ContinuousOn (f e) (Set.Ici 0)) :
@@ -540,19 +544,46 @@ theorem optimal_decompositions (rank : V → ℕ) (hr : ∀ e, rank (tail e) < r
   intro k p w hp n q u hu
   simpa only [pathFit, hp] using optimal_projection hc hf hz _ (terminalFlow_edgeVolume q hu)
 
+open scoped Classical in
+/-- The junction-only conclusions of Tomescu et al. (2013), Theorem 1. On a finite labeled
+network with nonnegative real coverage and penalties nondecreasing on nonnegative errors,
+an optimal offset projects to nonnegative loads balanced at every internal vertex. Original
+source outflow equals original sink inflow, and every compatible nonnegatively weighted
+terminal-trail family minimizes fit among all such families. Under strictly increasing rank,
+`optimal_decompositions` supplies a decomposition and `TerminalPath.vertices_nodup_of_rank`
+shows its trails are vertex-simple paths. The comparison here is conditional on optimality. -/
+theorem junctions_of_optimal_offset {f : E → ℝ → ℝ} {z : Arc tail head c → ℝ}
+    (hc : ∀ e, 0 ≤ c e) (hf : ∀ e, MonotoneOn (f e) (Set.Ici 0))
+    (hz : IsOptimal tail head c f z) :
+    let x := project c z
+    IsTerminalFlow tail head x ∧
+      ((∑ v, if ∀ a, head a ≠ v then ∑ e, if tail e = v then x e else 0 else 0) =
+        ∑ v, if ∀ a, tail a ≠ v then ∑ e, if head e = v then x e else 0 else 0) ∧
+      ∀ (k : ℕ) (p : Fin k → TerminalPath tail head) (w : Fin k → ℝ),
+        edgeVolume (fun i => (p i).edges) w = x →
+        ∀ (n : ℕ) (q : Fin n → TerminalPath tail head) (u : Fin n → ℝ), (∀ i, 0 ≤ u i) →
+          pathFit c f p w ≤ pathFit c f q u := by
+  have hx := project_feasible hz.1
+  refine ⟨hx, boundary_totals hx, ?_⟩
+  intro k p w he n q u hu
+  simpa only [pathFit, he] using optimal_projection hc hf hz _ (terminalFlow_edgeVolume q hu)
+
 /-- For nonnegative real coverage on a finite strictly ranked network, real penalties
 continuous and nondecreasing on the nonnegative ray admit a minimum-cost feasible offset.
-One such offset is the canonical lift of loads realized by a path family with minimum fit;
-its cost is that family's fit plus the sum of all zero-argument penalties. -/
+One such offset is the canonical lift of a finite nonnegatively weighted terminal-path family
+that minimizes junction fit among all finite nonnegatively weighted terminal-path families.
+Its cost is that family's fit plus the sum of all zero-argument penalties. -/
 theorem exists_optimal_offset (rank : V → ℕ) (hr : ∀ e, rank (tail e) < rank (head e))
     (c : E → ℝ) (hc : ∀ e, 0 ≤ c e) (f : E → ℝ → ℝ)
     (hf : ∀ e, MonotoneOn (f e) (Set.Ici 0)) (hcont : ∀ e, ContinuousOn (f e) (Set.Ici 0)) :
     ∃ (k : ℕ) (p : Fin k → TerminalPath tail head) (w : Fin k → ℝ), (∀ i, 0 ≤ w i) ∧
       let z := lift tail head c (edgeVolume (fun i => (p i).edges) w)
-      IsOptimal tail head c f z ∧ offsetCost f z = pathFit c f p w + ∑ e, f e 0 := by
+      IsOptimal tail head c f z ∧ offsetCost f z = pathFit c f p w + ∑ e, f e 0 ∧
+        ∀ (n : ℕ) (q : Fin n → TerminalPath tail head) (u : Fin n → ℝ), (∀ i, 0 ≤ u i) →
+          pathFit c f p w ≤ pathFit c f q u := by
   obtain ⟨k, p, w, hw, hmin⟩ := exists_path_minimum tail head c f hf hcont
   have hx := terminalFlow_edgeVolume p hw
-  refine ⟨k, p, w, hw, ⟨lift_feasible hc hx, ?_⟩, cost_lift hx f⟩
+  refine ⟨k, p, w, hw, ⟨lift_feasible hc hx, ?_⟩, cost_lift hx f, hmin⟩
   intro y hy
   obtain ⟨n, q, u, _, hu, he⟩ := exists_terminalPath_decomposition rank hr (project_feasible hy)
   have h := hmin n q u (fun i => (hu i).1.le)
