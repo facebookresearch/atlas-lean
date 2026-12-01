@@ -6,6 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`Mathlib/NumberTheory/ModularForms/LFunction.lean` (Mathlib):
+Copyright (c) 2025 David Loeffler. All rights reserved.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: David Loeffler
+-/
+
 module
 
 public import MathlibExt.NumberTheory.ModularForms.FrickeCuspForm
@@ -44,6 +53,14 @@ Nothing here assumes that `f` is a newform or a Hecke eigenform.
   Mathematics 101, American Mathematical Society (2004), author's version, §2.4, pp. 17–18:
   (2.11), `Λ(f, s) := (2π)^{-s} Γ(s) N^{s/2} L(f, s) = N^{s/2} ∫₀^∞ f(it) t^{s-1} dt`, and (2.14),
   `Λ(f, s) = -Λ(w_N(f), 2 - s)`, for a newform `f` of level `N`; Exercises 8 and 9, p. 27.
+  Here (2.14) holds with `w_N(f) = f ∣[2] W_N = (Nτ²)⁻¹ f(-1/(Nτ))` (`CuspForm.fricke N 2`, the
+  pull-back of `f(τ) dτ` under `τ ↦ -1/(Nτ)`): it is `CuspForm.completedLFunction_two_sub` at
+  `2 - s`. Darmon's (2.12), as printed in the author's version, defines
+  `w_N(f) = (-1/(Nτ²)) f(-1/(Nτ²))`, with the opposite sign and the argument `-1/(Nτ²)` in place
+  of `-1/(Nτ)`; with that sign, (2.14) would read `Λ(f, s) = Λ(f ∣[2] W_N, 2 - s)`.
+
+The asymptotics along the imaginary axis and the construction of `CuspForm.frickeFEPair` follow
+Mathlib's `ModularForm.weakFEPair` (`Mathlib/NumberTheory/ModularForms/LFunction.lean`).
 -/
 
 @[expose] public section
@@ -58,7 +75,9 @@ namespace CuspForm
 
 variable (N : ℕ) [NeZero N]
 
--- `t ↦ it` tends to the cusp `i∞` as `t → ∞`.
+-- `t ↦ it` tends to the cusp `i∞` as `t → ∞`; a copy of Mathlib's private
+-- `ModularForm.tendsto_ofComplex_I_mul_atTop_atImInfty`
+-- (`Mathlib/NumberTheory/ModularForms/LFunction.lean`).
 private lemma tendsto_ofComplex_I_mul_atTop :
     Tendsto (fun t : ℝ ↦ ofComplex (I * t)) atTop atImInfty := by
   rw [atImInfty, tendsto_comap_iff]
@@ -67,7 +86,9 @@ private lemma tendsto_ofComplex_I_mul_atTop :
   simp [ofComplex_apply_of_im_pos, ht, ← coe_im]
 
 omit [NeZero N] in
--- For `a > 0`, `t ↦ h(iat)` decays faster than any power of `t` as `t → ∞`.
+-- For `a > 0`, `t ↦ h(iat)` decays faster than any power of `t` as `t → ∞`; adapted from the
+-- proof of Mathlib's private `ModularForm.isBigO_comp_ofComplex_I_mul_sub_valueAtInfty`
+-- (`Mathlib/NumberTheory/ModularForms/LFunction.lean`).
 private lemma isBigO_comp_ofComplex_I_mul_rpow {k : ℤ} (h : CuspForm (Gamma0 N) k) {a : ℝ}
     (ha : 0 < a) (r : ℝ) :
     (fun t : ℝ ↦ h (ofComplex (I * ((a * t : ℝ) : ℂ)))) =O[atTop] (fun t : ℝ ↦ t ^ r) := by
@@ -136,8 +157,12 @@ private lemma fricke_relation (h : CuspForm (Gamma0 N) 2) {x : ℝ} (hx : 0 < x)
   field_simp
   linear_combination (c * a ^ 2 * N) * I_sq - c * hNa'
 
--- **The Fricke FE-pair** of `f ∈ S₂(Γ₀(N))`: `t ↦ f(it/√N)` and `t ↦ (f ∣[2] W_N)(it/√N)`, of
--- weight `2` and root number `-1`, with constant terms `0`.
+-- Built field by field like Mathlib's `ModularForm.weakFEPair`
+-- (`Mathlib/NumberTheory/ModularForms/LFunction.lean`).
+/-- **The Fricke FE-pair** of a weight-two cusp form `f` on `Γ₀(N)`, `N ≥ 1`: the functions
+`t ↦ f(it/√N)` and `t ↦ (f ∣[2] W_N)(it/√N)` on `t > 0`, with `W_N = !![0, -1; N, 0]`
+(`CuspForm.fricke N 2 f`), as a Mathlib `WeakFEPair` of weight `2`, root number `-1` and constant
+terms `0`; its functional equation is `f(i/(√N t)) = -t² (f ∣[2] W_N)(it/√N)`. -/
 noncomputable def frickeFEPair (f : CuspForm (Gamma0 N) 2) : WeakFEPair ℂ where
   f t := f (ofComplex (I * (((√(N : ℝ))⁻¹ * t : ℝ) : ℂ)))
   g t := fricke N 2 f (ofComplex (I * (((√(N : ℝ))⁻¹ * t : ℝ) : ℂ)))
@@ -162,17 +187,21 @@ noncomputable def frickeFEPair (f : CuspForm (Gamma0 N) 2) : WeakFEPair ℂ wher
   hg_top r := by
     simpa using isBigO_comp_ofComplex_I_mul_rpow N (fricke N 2 f) (inv_sqrt_pos N) r
 
--- The Fricke FE-pair is a strong FE-pair: both constant terms are `0`.
+/-- For `N ≥ 1` and a weight-two cusp form `f` on `Γ₀(N)`, the Fricke FE-pair
+`CuspForm.frickeFEPair N f` is a strong FE-pair: both of its constant terms are `0`. -/
 theorem isStrongFEPair_frickeFEPair (f : CuspForm (Gamma0 N) 2) :
     IsStrongFEPair (frickeFEPair N f) :=
   ⟨rfl, rfl⟩
 
--- **The completed `L`-function** `Λ(f, s) = N^{s/2} (2π)^{-s} Γ(s) L(f, s)` of `f ∈ S₂(Γ₀(N))`,
--- defined as the `Λ` of the Fricke FE-pair; see `completedLFunction_eq_LSeries` for `Re s > 2`.
+/-- **The completed `L`-function** `Λ(f, s)` of a weight-two cusp form `f` on `Γ₀(N)`, `N ≥ 1`:
+the `Λ` of the Fricke FE-pair `CuspForm.frickeFEPair N f`. It is
+`N^{s/2} ∫₀^∞ f(it) t^{s-1} dt` for every `s` (`CuspForm.completedLFunction_eq_mellin`) and
+`N^{s/2} (2π)^{-s} Γ(s) L(f, s)` for `Re s > 2` (`CuspForm.completedLFunction_eq_LSeries`). -/
 noncomputable def completedLFunction (f : CuspForm (Gamma0 N) 2) : ℂ → ℂ :=
   (frickeFEPair N f).Λ
 
--- `Λ(f, ·)` is entire.
+/-- For `N ≥ 1` and a weight-two cusp form `f` on `Γ₀(N)`, the completed `L`-function `Λ(f, ·)`
+(`CuspForm.completedLFunction N f`) is entire. -/
 theorem differentiable_completedLFunction (f : CuspForm (Gamma0 N) 2) :
     Differentiable ℂ (completedLFunction N f) :=
   (isStrongFEPair_frickeFEPair N f).differentiable_Λ
@@ -189,7 +218,9 @@ private lemma inv_sqrt_cpow_neg (s : ℂ) :
   push_cast
   ring
 
--- **The integral representation**: `Λ(f, s) = N^{s/2} ∫₀^∞ f(it) t^{s-1} dt` for every `s`.
+/-- **The integral representation of `Λ(f, s)`.** For `N ≥ 1`, a weight-two cusp form `f` on
+`Γ₀(N)` and every `s ∈ ℂ`, `Λ(f, s) = N^{s/2} ∫₀^∞ f(it) t^{s-1} dt`, the integral being the Mellin
+transform `mellin (fun t ↦ f(it)) s`. -/
 theorem completedLFunction_eq_mellin (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
     completedLFunction N f s =
       (N : ℂ) ^ (s / 2) * mellin (fun t : ℝ ↦ f (ofComplex (I * t))) s := by
@@ -199,14 +230,16 @@ theorem completedLFunction_eq_mellin (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
     mellin_comp_mul_left (fun u : ℝ ↦ f (ofComplex (I * (u : ℂ)))) s (inv_sqrt_pos N),
     inv_sqrt_cpow_neg, smul_eq_mul]
 
--- `Λ(f, s)` is `N^{s/2}` times Mathlib's completed `L`-function `ModularForm.Λ` of `f`.
+/-- For `N ≥ 1`, a weight-two cusp form `f` on `Γ₀(N)` and every `s ∈ ℂ`, `Λ(f, s)` is `N^{s/2}`
+times Mathlib's completed `L`-function `ModularForm.Λ` of `f`. -/
 theorem completedLFunction_eq_cpow_mul_Λ (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
     completedLFunction N f s =
       (N : ℂ) ^ (s / 2) * ModularForm.Λ (by norm_num : (0 : ℤ) < 2) f s := by
   rw [completedLFunction_eq_mellin, CuspForm.Λ_eq_mellin]
 
--- **The Dirichlet series**: for `Re s > 2`, `Λ(f, s) = N^{s/2} (2π)^{-s} Γ(s) L(f, s)`, with
--- `L(f, s) = ∑ aₙ n^{-s}` and `aₙ` the `q`-expansion coefficients of `f`.
+/-- **The Dirichlet series of `Λ(f, s)`.** For `N ≥ 1`, a weight-two cusp form `f` on `Γ₀(N)` and
+`Re s > 2`, `Λ(f, s) = N^{s/2} (2π)^{-s} Γ(s) L(f, s)`, where `L(f, s) = ∑ aₙ n^{-s}` and `aₙ` is
+the `n`-th coefficient of the `q`-expansion of `f` of width `1`. -/
 theorem completedLFunction_eq_LSeries (f : CuspForm (Gamma0 N) 2) {s : ℂ} (hs : 2 < s.re) :
     completedLFunction N f s = (N : ℂ) ^ (s / 2) * (2 * π) ^ (-s) * Gamma s *
       LSeries (fun n ↦ (UpperHalfPlane.qExpansion 1 f).coeff n) s := by
@@ -227,7 +260,9 @@ theorem completedLFunction_eq_LSeries (f : CuspForm (Gamma0 N) 2) {s : ℂ} (hs 
   rw [completedLFunction_eq_mellin, ← heq]
   ring
 
--- **The functional equation** `Λ(f, 2 - s) = -Λ(f ∣[2] W_N, s)`.
+/-- **The functional equation of `Λ(f, s)`.** For `N ≥ 1`, a weight-two cusp form `f` on `Γ₀(N)`
+and every `s ∈ ℂ`, `Λ(f, 2 - s) = -Λ(f ∣[2] W_N, s)`, where `f ∣[2] W_N = CuspForm.fricke N 2 f`,
+`(f ∣[2] W_N)(τ) = (Nτ²)⁻¹ f(-1/(Nτ))`. -/
 theorem completedLFunction_two_sub (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
     completedLFunction N f (2 - s) = -completedLFunction N (fricke N 2 f) s := by
   have hfe := (frickeFEPair N f).functional_equation s
@@ -238,15 +273,16 @@ theorem completedLFunction_two_sub (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
   rw [show (frickeFEPair N f).ε = -1 from rfl, neg_one_smul]
   rfl
 
--- `Λ(c f, s) = c Λ(f, s)`.
+/-- For `N ≥ 1`, a weight-two cusp form `f` on `Γ₀(N)`, `c ∈ ℂ` and every `s ∈ ℂ`,
+`Λ(c f, s) = c Λ(f, s)`. -/
 theorem completedLFunction_smul (c : ℂ) (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
     completedLFunction N (c • f) s = c * completedLFunction N f s := by
   rw [completedLFunction, completedLFunction, (isStrongFEPair_frickeFEPair N _).Λ_eq,
     (isStrongFEPair_frickeFEPair N f).Λ_eq, ← smul_eq_mul, ← mellin_const_smul]
   rfl
 
--- **The Fricke eigenvalue is a sign**: if `f ∣[2] W_N = -ε f` and `f ≠ 0`, then `ε² = 1`, by
--- `fricke_fricke_two`.
+/-- **The Fricke eigenvalue is a sign.** For `N ≥ 1` and a nonzero weight-two cusp form `f` on
+`Γ₀(N)` with `f ∣[2] W_N = -ε f` (`CuspForm.fricke N 2 f = -ε • f`), `ε² = 1`. -/
 theorem sq_eq_one_of_fricke_eq_neg_smul (f : CuspForm (Gamma0 N) 2) {ε : ℂ}
     (hf : fricke N 2 f = -ε • f) (h0 : f ≠ 0) : ε ^ 2 = 1 := by
   have h := fricke_fricke_two N f
