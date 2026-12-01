@@ -82,7 +82,7 @@ example : completeMatchingDec (bitEncode (graph, 2)) = true := by
 
 example : ¬ GroupsAreMatchings (3, [[(0, 1), (1, 2)]], [0], [2]) := by decide
 
-example : ¬ Feasible graph 1 1 1 := by
+private theorem notFeasibleOne : ¬ Feasible graph 1 1 1 := by
   intro h
   obtain ⟨choice, hcard, hcover⟩ := (feasible_iff graph 1 1 1).mp h
   have empty : choice = ∅ := Finset.card_eq_zero.mp (by omega)
@@ -95,5 +95,41 @@ example : thresholdDec (bitEncode (graph, 2, 0, 0)) = false := by
   apply Bool.eq_false_iff.mpr
   intro h
   exact (by decide : ¬ 0 < (0 : ℕ)) ((thresholdDec_bitEncode_iff graph 2 0 0).mp h).2.1
+
+-- The strict budget admits only the no-solution response here.
+example {output : List Bool} (h : CompleteMatchingOutput (bitEncode (graph, 1)) output) :
+    output = [false] := by
+  rw [CompleteMatchingOutput, bitDecode_bitEncode] at h
+  rcases h with ⟨hout, _⟩ | ⟨_, s, _, _, _, _, hqual, _⟩
+  · exact hout
+  · exact (notFeasibleOne ((feasible_iff graph 1 1 1).mpr ⟨s, hqual⟩)).elim
+
+private def parallelGroups : GraphInput := (2, [[(0, 1)], [(0, 1)]], [0], [1])
+
+private theorem singletonQualifies (i : Fin parallelGroups.2.1.length) :
+    SelectionQualifies parallelGroups 2 1 1 {i} := by
+  refine ⟨by simp, (coversAtLeast_one_iff _ _ _ _).mpr ?_⟩
+  intro v hv
+  have h1 : v = 1 := by simpa [parallelGroups] using hv
+  subst v
+  have he : ∀ j : Fin parallelGroups.2.1.length,
+      (0, 1) ∈ parallelGroups.2.1.get j := by decide
+  exact reaches_step (reaches_seed _ _ (by decide : 0 ∈ parallelGroups.2.2.1.toFinset))
+    (step_of_mem (i := i) (by simp) (he i))
+
+-- Equal edge lists at two indices must both appear as separate singleton selections.
+example {output : List Bool}
+    (h : ThresholdEnumerationOutput (bitEncode (parallelGroups, 2, 1, 1)) output) :
+    ∃ answers : List (List ℕ),
+      output = (!answers.isEmpty) :: bitEncode answers ∧
+      (∃ labels ∈ answers, EncodesSelection labels
+        ({⟨0, by decide⟩} : Finset (Fin parallelGroups.2.1.length))) ∧
+      (∃ labels ∈ answers, EncodesSelection labels
+        ({⟨1, by decide⟩} : Finset (Fin parallelGroups.2.1.length))) := by
+  rw [ThresholdEnumerationOutput, bitDecode_bitEncode] at h
+  rcases h with ⟨_, hbad⟩ | ⟨_, _, _, answers, hout, _, _, hcomplete⟩
+  · exact (hbad ⟨by decide, by decide, by decide⟩).elim
+  · exact ⟨answers, hout, hcomplete _ (singletonQualifies ⟨0, by decide⟩),
+      hcomplete _ (singletonQualifies ⟨1, by decide⟩)⟩
 
 end AtomTransferPathwayTest

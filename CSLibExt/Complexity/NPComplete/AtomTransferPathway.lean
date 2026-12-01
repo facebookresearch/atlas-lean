@@ -19,13 +19,18 @@ public import MathlibExt.Computability.BinaryNatEncoding
 An input lists directed edges in separately indexed groups. Selecting a group makes all of its
 edges available. A target is covered if it is reachable from any seed, including by a path of
 length zero. The objective counts distinct covered targets, not paths or occurrences in the input.
-The decision versions ask for a selection strictly below the given group budget.
+The decision versions ask for a selection strictly below the given group budget. The output
+specifications require a smallest complete selection or an exhaustive list of qualifying selections,
+and the leading-bit lemmas relate those outputs to the decision versions.
 
 ## References
 
 * E. Pitkänen, P. Jouhten, and J. Rousu, *Inferring branching pathways in genome-scale metabolic
   networks*, BMC Systems Biology 3 (2009), 103, Methods, Computational Problems 1–2, Lemma 1,
-  and Corollary 1. This module uses the abstract finite directed graph formulation.
+  and Corollary 1. This abstract graph model allows a path of length zero, unlike the source's
+  transfer score. An overlapping seed and target can therefore be covered here without an edge.
+  The cited hardness construction has disjoint seed and target sets, so this convention does
+  not affect the hardness claims.
 -/
 
 public section
@@ -183,7 +188,8 @@ noncomputable def thresholdDec : Cslib.Complexity.DecisionProblem := by
     | none => false
     | some (g, budget, p, q) => decide (WellFormed g ∧ 0 < q ∧ p ≤ q ∧ Feasible g budget p q)
 
-/-- An encoded instance of the complete-coverage problem is accepted exactly on feasibility. -/
+/-- An encoded graph and budget are accepted exactly when the graph is well formed, every group
+is a matching, and a selection strictly below budget reaches every target. -/
 theorem completeMatchingDec_bitEncode_iff (g : GraphInput) (budget : ℕ) :
     completeMatchingDec (bitEncode (g, budget)) = true ↔
       WellFormed g ∧ GroupsAreMatchings g ∧ Feasible g budget 1 1 := by
@@ -198,5 +204,92 @@ theorem thresholdDec_bitEncode_iff (g : GraphInput) (budget p q : ℕ) :
   classical
   rw [thresholdDec, bitDecode_bitEncode]
   simp
+
+/-- An indexed selection qualifies when it covers the required fraction of targets and uses
+strictly fewer groups than the budget. -/
+@[expose] def SelectionQualifies (g : GraphInput) (budget p q : ℕ)
+    (selection : Finset (Fin g.2.1.length)) : Prop :=
+  selection.card < budget ∧
+    CoversAtLeast g.2.1.get selection g.2.2.1.toFinset g.2.2.2.toFinset p q
+
+/-- The label list represents the selection of group indices, with no repeated labels. -/
+def EncodesSelection {n : ℕ} (labels : List ℕ) (selection : Finset (Fin n)) : Prop :=
+  labels.Nodup ∧ labels.toFinset = selection.image Fin.val
+
+/-- A correct complete-coverage optimization response returns a minimum-cardinality qualifying
+selection from a well-formed graph of matching groups. The false tag occurs exactly when no
+selection is accepted (including malformed inputs); otherwise the true tag precedes the chosen
+index list. This is an output specification, not an optimization procedure. -/
+@[expose] def CompleteMatchingOutput (input output : List Bool) : Prop :=
+  match bitDecode (α := GraphInput × ℕ) input with
+  | none => output = [false]
+  | some (g, budget) =>
+    (output = [false] ∧ ¬ (WellFormed g ∧ GroupsAreMatchings g ∧ Feasible g budget 1 1)) ∨
+    ∃ (labels : List ℕ) (selection : Finset (Fin g.2.1.length)),
+      output = true :: bitEncode labels ∧ WellFormed g ∧ GroupsAreMatchings g ∧
+      EncodesSelection labels selection ∧ SelectionQualifies g budget 1 1 selection ∧
+      ∀ alternative : Finset (Fin g.2.1.length),
+        SelectionQualifies g budget 1 1 alternative → selection.card ≤ alternative.card
+
+/-- A correct threshold enumeration response lists exactly the qualifying indexed selections
+without repeating any selection. Its tag records whether that list is nonempty; invalid inputs
+return the false tag alone. No ordering among selections is required. -/
+@[expose] def ThresholdEnumerationOutput (input output : List Bool) : Prop :=
+  match bitDecode (α := GraphInput × ℕ × ℕ × ℕ) input with
+  | none => output = [false]
+  | some (g, budget, p, q) =>
+    (output = [false] ∧ ¬ (WellFormed g ∧ 0 < q ∧ p ≤ q)) ∨
+    WellFormed g ∧ 0 < q ∧ p ≤ q ∧ ∃ answers : List (List ℕ),
+      output = (!answers.isEmpty) :: bitEncode answers ∧
+      answers.Pairwise (fun a b => a.toFinset ≠ b.toFinset) ∧
+      (∀ labels ∈ answers, ∃ selection : Finset (Fin g.2.1.length),
+        EncodesSelection labels selection ∧ SelectionQualifies g budget p q selection) ∧
+      ∀ selection : Finset (Fin g.2.1.length), SelectionQualifies g budget p q selection →
+        ∃ labels ∈ answers, EncodesSelection labels selection
+
+/-- The tag of a correct minimum-complete-selection answer is the decision answer. -/
+theorem completeMatchingDec_eq_outputHead {input output : List Bool}
+    (h : CompleteMatchingOutput input output) :
+    completeMatchingDec input = output.headD false := by
+  classical
+  cases hdecode : bitDecode (α := GraphInput × ℕ) input with
+  | none =>
+    simp only [CompleteMatchingOutput, hdecode] at h
+    simp [completeMatchingDec, hdecode, h]
+  | some gb =>
+    obtain ⟨g, budget⟩ := gb
+    simp only [CompleteMatchingOutput, hdecode] at h
+    rcases h with ⟨hout, hnone⟩ | ⟨_, s, hout, hw, hm, _, hqual, _⟩
+    · simp [completeMatchingDec, hdecode, hout, hnone]
+    · have hf : Feasible g budget 1 1 := ⟨s, hqual⟩
+      simp [completeMatchingDec, hdecode, hout, hw, hm, hf]
+
+/-- The tag of a correct full enumeration answer is the threshold decision answer. -/
+theorem thresholdDec_eq_outputHead {input output : List Bool}
+    (h : ThresholdEnumerationOutput input output) :
+    thresholdDec input = output.headD false := by
+  classical
+  cases hdecode : bitDecode (α := GraphInput × ℕ × ℕ × ℕ) input with
+  | none =>
+    simp only [ThresholdEnumerationOutput, hdecode] at h
+    simp [thresholdDec, hdecode, h]
+  | some gb =>
+    obtain ⟨g, budget, p, q⟩ := gb
+    simp only [ThresholdEnumerationOutput, hdecode] at h
+    rcases h with ⟨hout, hbad⟩ | ⟨hw, hq, hpq, answers, hout, _, hsound, hcomplete⟩
+    · have hn : ¬ (WellFormed g ∧ 0 < q ∧ p ≤ q ∧ Feasible g budget p q) :=
+        fun ⟨hw, hq, hpq, _⟩ => hbad ⟨hw, hq, hpq⟩
+      simp [thresholdDec, hdecode, hout, hn]
+    · cases answers with
+      | nil =>
+        have hn : ¬ Feasible g budget p q := by
+          rintro ⟨selection, hqual⟩
+          obtain ⟨labels, hmem, _⟩ := hcomplete selection hqual
+          simp at hmem
+        simp [thresholdDec, hdecode, hout, hw, hq, hpq, hn]
+      | cons labels tail =>
+        obtain ⟨selection, _, hqual⟩ := hsound labels (by simp)
+        have hf : Feasible g budget p q := ⟨selection, hqual⟩
+        simp [thresholdDec, hdecode, hout, hw, hq, hpq, hf]
 
 end CSLibExt.Complexity.NPComplete.AtomTransferPathway
