@@ -16,7 +16,7 @@ namespace MetaMathlibExt
 
 open Finsupp
 
--- At the first weight where the additional two-pair combine is legal, it leaves three threes.
+-- The 2·C₂ move omitted in Figure 2 is first legal at n = 9 and leaves three threes.
 example : AccelZeckMove (single 1 2 + single 2 2 + single 3 1) (single 3 3) := by
   refine ⟨2, by decide, Or.inl ⟨2, by decide, by simp, by simp, ?_⟩⟩
   ext i
