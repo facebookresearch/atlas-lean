@@ -19,18 +19,25 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 On the unit sphere `Metric.sphere (0 : E) 1` of a real inner product space `E`, the angle
 `InnerProductGeometry.angle x y` between two points is a metric, the *angle metric* (or great-circle
 distance), and it induces the usual topology of the sphere. A self-map of the sphere preserving
-angles is the restriction of a unique linear isometry of `E`, and the surjective isometries of the
-angle metric, the angle-preserving permutations of the sphere, form a group isomorphic to
-`E ≃ₗᵢ[ℝ] E`. Surjectivity matters in infinite dimension: the right shift on the real Hilbert
-space of square-summable sequences preserves angles on the unit sphere but is not surjective.
+angles is the restriction of a unique linear isometry of `E`, and Mathlib's isometry group
+`sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1` of the sphere, whose elements are exactly the
+angle-preserving permutations of the sphere (the surjective isometries of the angle metric), is
+isomorphic to `E ≃ₗᵢ[ℝ] E`. Surjectivity matters in infinite dimension: the right shift on the real
+Hilbert space of square-summable sequences preserves angles on the unit sphere but is not
+surjective.
 
 The metric is given as a definition, `InnerProductGeometry.sphereAngleMetricSpace`, not as an
-instance: the sphere keeps the metric induced from `E` (the chord distance).
+instance: the sphere keeps the metric induced from `E` (the chord distance). The angle metric is
+built on the sphere's own uniformity and bornology, so its uniformity, topology and bornology are
+definitionally those of the sphere.
 
 ## Main results
 
 * `InnerProductGeometry.sphereAngleMetricSpace E`: the angle metric on `Metric.sphere (0 : E) 1`.
-* `InnerProductGeometry.topology_sphereAngleMetricSpace`: it induces the subspace topology.
+* `InnerProductGeometry.topology_sphereAngleMetricSpace`,
+  `InnerProductGeometry.uniformSpace_sphereAngleMetricSpace` and
+  `InnerProductGeometry.bornology_sphereAngleMetricSpace`: its topology, uniformity and bornology
+  are the sphere's, by `rfl`.
 * `InnerProductGeometry.norm_sub_le_angle` and
   `InnerProductGeometry.angle_le_mul_norm_sub`: for unit vectors,
   `‖x - y‖ ≤ angle x y ≤ π / 2 * ‖x - y‖`.
@@ -40,8 +47,10 @@ instance: the sphere keeps the metric induced from `E` (the chord distance).
   version with `E ≃ₗᵢ[ℝ] E`.
 * `InnerProductGeometry.existsUnique_linearIsometryEquiv_of_angle_eq_of_surjective`: the same for
   a surjective map, in any dimension, with `E ≃ₗᵢ[ℝ] E`.
-* `InnerProductGeometry.sphereAngleIsometryGroupMulEquiv`: the group of angle-preserving
-  permutations of the unit sphere is isomorphic to `E ≃ₗᵢ[ℝ] E`.
+* `InnerProductGeometry.angle_map_of_isometry`: isometries of the unit sphere preserve angles.
+* `InnerProductGeometry.sphereIsometryEquivMulEquiv`: Mathlib's isometry group
+  `sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1` is isomorphic to `E ≃ₗᵢ[ℝ] E`, with inverse the
+  restriction `LinearIsometryEquiv.toSphereIsometryEquiv`.
 
 ## References
 
@@ -60,24 +69,6 @@ open scoped RealInnerProductSpace
 namespace InnerProductGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-variable (E) in
-/-- The angle metric on the unit sphere of a real inner product space: the distance between `x`
-and `y` is the angle `InnerProductGeometry.angle x y ∈ [0, π]`. This is a definition, not an
-instance; the instance on `Metric.sphere (0 : E) 1` is the chord distance induced from `E`. -/
-@[instance_reducible]
-def sphereAngleMetricSpace : MetricSpace (sphere (0 : E) 1) where
-  dist x y := angle (x : E) y
-  dist_self x := angle_self (ne_zero_of_mem_unit_sphere x)
-  dist_comm x y := angle_comm _ _
-  dist_triangle x y z := angle_le_angle_add_angle _ _ _
-  eq_of_dist_eq_zero {x y} h :=
-    Subtype.ext (eq_of_angle_eq_zero_of_norm_eq h
-      (by rw [norm_eq_of_mem_sphere, norm_eq_of_mem_sphere]))
-
-theorem sphereAngleMetricSpace_dist (x y : sphere (0 : E) 1) :
-    (sphereAngleMetricSpace E).dist x y = angle (x : E) y :=
-  rfl
 
 /-- For unit vectors, `⟪x, y⟫ = 1 - ‖x - y‖ ^ 2 / 2`. -/
 private lemma inner_eq_one_sub_norm_sub_sq {x y : E} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) :
@@ -119,29 +110,70 @@ theorem angle_le_mul_norm_sub {x y : E} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) :
   rw [norm_sub_eq_two_mul_sin hx hy]
   nlinarith
 
+variable (E) in
+/-- The angle metric on the unit sphere of a real inner product space: the distance between `x`
+and `y` is the angle `InnerProductGeometry.angle x y ∈ [0, π]`. This is a definition, not an
+instance; the instance on `Metric.sphere (0 : E) 1` is the chord distance induced from `E`. Its
+uniformity, topology and bornology are those of the sphere, definitionally
+(`MetricSpace.replaceUniformity`, `MetricSpace.replaceBornology`, by the chord bounds
+`norm_sub_le_angle` and `angle_le_mul_norm_sub`). -/
+@[instance_reducible]
+def sphereAngleMetricSpace : MetricSpace (sphere (0 : E) 1) :=
+  letI m : MetricSpace (sphere (0 : E) 1) :=
+    { dist x y := angle (x : E) y
+      dist_self x := angle_self (ne_zero_of_mem_unit_sphere x)
+      dist_comm x y := angle_comm _ _
+      dist_triangle x y z := angle_le_angle_add_angle _ _ _
+      eq_of_dist_eq_zero {x y} h :=
+        Subtype.ext (eq_of_angle_eq_zero_of_norm_eq h
+          (by rw [norm_eq_of_mem_sphere, norm_eq_of_mem_sphere])) }
+  (m.replaceUniformity (by
+    ext t
+    rw [Metric.mem_uniformity_dist, @Metric.mem_uniformity_dist _ m.toPseudoMetricSpace]
+    constructor
+    · rintro ⟨ε, hε, h⟩
+      refine ⟨ε, hε, fun {a b} hab ↦ h ?_⟩
+      rw [Subtype.dist_eq, dist_eq_norm]
+      exact (norm_sub_le_angle (norm_eq_of_mem_sphere a) (norm_eq_of_mem_sphere b)).trans_lt hab
+    · rintro ⟨ε, hε, h⟩
+      refine ⟨ε / (Real.pi / 2), by positivity, fun {a b} hab ↦ h ?_⟩
+      rw [Subtype.dist_eq, dist_eq_norm] at hab
+      change angle (a : E) b < ε
+      refine (angle_le_mul_norm_sub (norm_eq_of_mem_sphere a)
+        (norm_eq_of_mem_sphere b)).trans_lt ?_
+      rw [lt_div_iff₀ (by positivity)] at hab
+      linarith)).replaceBornology fun t ↦ by
+    constructor <;> intro _
+    · refine @Metric.isBounded_iff _ (m.replaceUniformity _).toPseudoMetricSpace _ |>.2
+        ⟨Real.pi, fun x _ y _ ↦ angle_le_pi _ _⟩
+    · refine Metric.isBounded_iff.2 ⟨2, fun x _ y _ ↦ ?_⟩
+      rw [Subtype.dist_eq, dist_eq_norm]
+      refine (norm_sub_le _ _).trans ?_
+      rw [norm_eq_of_mem_sphere, norm_eq_of_mem_sphere]
+      norm_num
+
+theorem sphereAngleMetricSpace_dist (x y : sphere (0 : E) 1) :
+    (sphereAngleMetricSpace E).dist x y = angle (x : E) y :=
+  rfl
+
+/-- The uniformity of the angle metric is the uniformity of the sphere, definitionally. -/
+theorem uniformSpace_sphereAngleMetricSpace :
+    (sphereAngleMetricSpace E).toPseudoMetricSpace.toUniformSpace =
+      (inferInstance : UniformSpace (sphere (0 : E) 1)) :=
+  rfl
+
+/-- The bornology of the angle metric is the bornology of the sphere, definitionally. -/
+theorem bornology_sphereAngleMetricSpace :
+    (sphereAngleMetricSpace E).toPseudoMetricSpace.toBornology =
+      (inferInstance : Bornology (sphere (0 : E) 1)) :=
+  rfl
+
 /-- **The angle metric induces the usual topology.** The topology of the angle metric on the unit
-sphere is the subspace topology of `Metric.sphere (0 : E) 1`. -/
+sphere is the subspace topology of `Metric.sphere (0 : E) 1`, definitionally. -/
 theorem topology_sphereAngleMetricSpace :
     (sphereAngleMetricSpace E).toPseudoMetricSpace.toUniformSpace.toTopologicalSpace =
-      (inferInstance : TopologicalSpace (sphere (0 : E) 1)) := by
-  apply TopologicalSpace.ext
-  funext s
-  apply propext
-  rw [@Metric.isOpen_iff _ (sphereAngleMetricSpace E).toPseudoMetricSpace, Metric.isOpen_iff]
-  constructor
-  · intro hs x hx
-    obtain ⟨r, hr, hball⟩ := hs x hx
-    refine ⟨r / (Real.pi / 2), by positivity, fun y hy ↦ hball ?_⟩
-    change angle (y : E) x < r
-    have hy' : ‖(y : E) - x‖ < r / (Real.pi / 2) := by
-      simpa [Metric.mem_ball, Subtype.dist_eq, dist_eq_norm] using hy
-    refine (angle_le_mul_norm_sub (norm_eq_of_mem_sphere y) (norm_eq_of_mem_sphere x)).trans_lt ?_
-    simpa [mul_comm] using (lt_div_iff₀ (by positivity : 0 < Real.pi / 2)).mp hy'
-  · intro hs x hx
-    obtain ⟨r, hr, hball⟩ := hs x hx
-    refine ⟨r, hr, fun y hy ↦ hball ?_⟩
-    have hc := (norm_sub_le_angle (norm_eq_of_mem_sphere y) (norm_eq_of_mem_sphere x)).trans_lt hy
-    simpa [Metric.mem_ball, Subtype.dist_eq, dist_eq_norm] using hc
+      (inferInstance : TopologicalSpace (sphere (0 : E) 1)) :=
+  rfl
 
 /-- A self-map of the unit sphere is an isometry for the angle metric exactly when it preserves
 angles. -/
@@ -268,62 +300,66 @@ theorem existsUnique_linearIsometryEquiv_of_angle_eq [FiniteDimensional ℝ E]
   refine ⟨F.toLinearIsometryEquiv rfl, hF, fun G hG ↦ ?_⟩
   exact LinearIsometryEquiv.toLinearIsometry_injective (huniq G.toLinearIsometry hG)
 
-/-! ### The isometry group of the angle metric -/
+/-! ### The isometry group of the sphere -/
 
-variable (E) in
-/-- The group of permutations of the unit sphere of `E` preserving angles, that is, the isometry
-group of the angle metric `InnerProductGeometry.sphereAngleMetricSpace E`. -/
-def sphereAngleIsometryGroup : Subgroup (Equiv.Perm (sphere (0 : E) 1)) where
-  carrier := {f | ∀ x y : sphere (0 : E) 1, angle (f x : E) (f y) = angle (x : E) y}
-  one_mem' _ _ := rfl
-  mul_mem' hf hg x y := (hf _ _).trans (hg x y)
-  inv_mem' {f} hf x y := by simpa using (hf (f.symm x) (f.symm y)).symm
+/-- An isometry of the unit sphere, for its chord metric, preserves angles. So the isometries of
+the sphere are also isometries of the angle metric `InnerProductGeometry.sphereAngleMetricSpace`
+(`isometry_sphereAngleMetricSpace_iff`). -/
+theorem angle_map_of_isometry {f : sphere (0 : E) 1 → sphere (0 : E) 1} (hf : Isometry f)
+    (x y : sphere (0 : E) 1) : angle (f x : E) (f y) = angle (x : E) y := by
+  have hd : ‖(f x : E) - f y‖ = ‖(x : E) - y‖ := by
+    simpa [Subtype.dist_eq, dist_eq_norm] using hf.dist_eq x y
+  unfold angle
+  rw [inner_eq_one_sub_norm_sub_sq (norm_eq_of_mem_sphere (f x)) (norm_eq_of_mem_sphere (f y)),
+    inner_eq_one_sub_norm_sub_sq (norm_eq_of_mem_sphere x) (norm_eq_of_mem_sphere y), hd,
+    norm_eq_of_mem_sphere, norm_eq_of_mem_sphere, norm_eq_of_mem_sphere, norm_eq_of_mem_sphere]
 
-/-- The restriction of a linear isometric equivalence of `E` to the unit sphere, as a permutation
-of the sphere preserving angles. -/
-def _root_.LinearIsometryEquiv.toSphereAngleIsometryGroup :
-    (E ≃ₗᵢ[ℝ] E) →* sphereAngleIsometryGroup E where
-  toFun F := ⟨{ toFun x := ⟨F x, by simp⟩
-                invFun x := ⟨F.symm x, by simp⟩
-                left_inv x := Subtype.ext (F.symm_apply_apply x)
-                right_inv x := Subtype.ext (F.apply_symm_apply x) },
-    fun x y ↦ F.toLinearIsometry.angle_map (x : E) y⟩
+/-- The restriction of a linear isometric equivalence of `E` to the unit sphere, as an element of
+Mathlib's isometry group `sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1`. -/
+def _root_.LinearIsometryEquiv.toSphereIsometryEquiv :
+    (E ≃ₗᵢ[ℝ] E) →* (sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1) where
+  toFun F :=
+    { toFun x := ⟨F x, by simp⟩
+      invFun x := ⟨F.symm x, by simp⟩
+      left_inv x := Subtype.ext (F.symm_apply_apply x)
+      right_inv x := Subtype.ext (F.apply_symm_apply x)
+      isometry_toFun := Isometry.of_dist_eq fun x y ↦ by
+        simp only [Subtype.dist_eq]
+        exact F.dist_map x y }
   map_one' := rfl
   map_mul' _ _ := rfl
 
 @[simp]
-theorem _root_.LinearIsometryEquiv.coe_toSphereAngleIsometryGroup_apply (F : E ≃ₗᵢ[ℝ] E)
+theorem _root_.LinearIsometryEquiv.coe_toSphereIsometryEquiv_apply (F : E ≃ₗᵢ[ℝ] E)
     (x : sphere (0 : E) 1) :
-    (((LinearIsometryEquiv.toSphereAngleIsometryGroup F : sphereAngleIsometryGroup E) :
-      Equiv.Perm (sphere (0 : E) 1)) x : E) = F x :=
+    (LinearIsometryEquiv.toSphereIsometryEquiv F x : E) = F x :=
   rfl
 
 /-- **The isometry group of the sphere is the orthogonal group.** For a real inner product space
-`E`, restriction to the unit sphere is an isomorphism from `E ≃ₗᵢ[ℝ] E` onto the group of
-angle-preserving permutations of the unit sphere; this is its inverse. -/
-def sphereAngleIsometryGroupMulEquiv :
-    sphereAngleIsometryGroup E ≃* (E ≃ₗᵢ[ℝ] E) := by
-  refine (MulEquiv.ofBijective (LinearIsometryEquiv.toSphereAngleIsometryGroup (E := E))
+`E`, restriction to the unit sphere is an isomorphism from `E ≃ₗᵢ[ℝ] E` onto Mathlib's isometry
+group `sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1` (for the chord metric; its elements are exactly the
+angle-preserving permutations of the sphere, by `angle_map_of_isometry`); this is its inverse. -/
+def sphereIsometryEquivMulEquiv :
+    (sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1) ≃* (E ≃ₗᵢ[ℝ] E) := by
+  refine (MulEquiv.ofBijective (LinearIsometryEquiv.toSphereIsometryEquiv (E := E))
     ⟨fun F G hFG ↦ ?_, fun f ↦ ?_⟩).symm
   · apply LinearIsometryEquiv.toLinearIsometry_injective
     refine linearIsometry_ext_sphere fun x ↦ ?_
-    exact congrArg (fun h : sphereAngleIsometryGroup E ↦
-      ((h : Equiv.Perm (sphere (0 : E) 1)) x : E)) hFG
+    exact congrArg (fun h : sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1 ↦ (h x : E)) hFG
   · obtain ⟨F, hF, -⟩ := existsUnique_linearIsometryEquiv_of_angle_eq_of_surjective
-      (fun x ↦ (f : Equiv.Perm (sphere (0 : E) 1)) x)
-      (f : Equiv.Perm (sphere (0 : E) 1)).surjective f.property
-    exact ⟨F, Subtype.ext (Equiv.ext fun x ↦ Subtype.ext (hF x))⟩
+      (fun x ↦ f x) f.surjective (angle_map_of_isometry f.isometry)
+    exact ⟨F, IsometryEquiv.ext fun x ↦ Subtype.ext (hF x)⟩
 
 @[simp]
-theorem sphereAngleIsometryGroupMulEquiv_toSphereAngleIsometryGroup (F : E ≃ₗᵢ[ℝ] E) :
-    sphereAngleIsometryGroupMulEquiv (LinearIsometryEquiv.toSphereAngleIsometryGroup F) = F :=
+theorem sphereIsometryEquivMulEquiv_toSphereIsometryEquiv (F : E ≃ₗᵢ[ℝ] E) :
+    sphereIsometryEquivMulEquiv (LinearIsometryEquiv.toSphereIsometryEquiv F) = F :=
   MulEquiv.symm_apply_apply _ F
 
 @[simp]
-theorem sphereAngleIsometryGroupMulEquiv_apply (f : sphereAngleIsometryGroup E)
+theorem sphereIsometryEquivMulEquiv_apply (f : sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1)
     (x : sphere (0 : E) 1) :
-    sphereAngleIsometryGroupMulEquiv f (x : E) = ((f : Equiv.Perm (sphere (0 : E) 1)) x : E) := by
-  conv_rhs => rw [← (sphereAngleIsometryGroupMulEquiv (E := E)).symm_apply_apply f]
+    sphereIsometryEquivMulEquiv f (x : E) = (f x : E) := by
+  conv_rhs => rw [← (sphereIsometryEquivMulEquiv (E := E)).symm_apply_apply f]
   rfl
 
 end InnerProductGeometry
