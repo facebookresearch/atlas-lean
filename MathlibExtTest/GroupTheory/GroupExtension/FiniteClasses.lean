@@ -39,6 +39,22 @@ example (hS : S.conjAct = ρ.comp S.rightHom) (σ : S.Section) (g h l : Q) :
     σ.cocycle g h * σ.cocycle (g * h) l = ρ g (σ.cocycle h l) * σ.cocycle g (h * l) :=
   σ.cocycle_mul_cocycle hS g h l
 
+-- The cocycle identity in any extension, without commutativity of the kernel, twisted by the
+-- conjugation action of the section.
+example {N₀ E₀ : Type*} [Group N₀] [Group E₀] {S₀ : GroupExtension N₀ E₀ Q} (σ : S₀.Section)
+    (g h l : Q) :
+    σ.cocycle g h * σ.cocycle (g * h) l =
+      S₀.conjAct (σ g) (σ.cocycle h l) * σ.cocycle g (h * l) :=
+  σ.cocycle_mul_cocycle_conjAct g h l
+
+-- Equal cocycles and equal conjugation along the sections give equivalent extensions, again
+-- without commutativity of the kernel.
+example {N₀ E₀ E₁ : Type*} [Group N₀] [Group E₀] [Group E₁] {S₀ : GroupExtension N₀ E₀ Q}
+    {S₁ : GroupExtension N₀ E₁ Q} (σ : S₀.Section) (σ' : S₁.Section)
+    (hconj : ∀ g, S₀.conjAct (σ g) = S₁.conjAct (σ' g)) (h : σ.cocycle = σ'.cocycle) :
+    Nonempty (S₀.Equiv S₁) :=
+  ⟨equivOfCocycleEqOfConjAct σ σ' hconj h⟩
+
 -- Every element is written in normal form `inl n * σ g` by its coordinate.
 example (σ : S.Section) (e : E) : S.inl (σ.coord e) * σ (S.rightHom e) = e :=
   σ.inl_coord_mul e
