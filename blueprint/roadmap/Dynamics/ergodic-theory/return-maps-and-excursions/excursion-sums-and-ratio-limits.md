@@ -13,6 +13,7 @@ Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic
 
 ## Depends on
 
+- [What it means for the invariant measure to be σ-finite](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
 - [Return times, invariant section probability and induced ergodicity](return-clock-and-section-law.md)
 
 ## Proof depends on
@@ -21,5 +22,6 @@ Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic
 
 ## Sources
 
+- R. Zweimüller, [*Surrey Notes on Infinite Ergodic Theory*, §3, Lemma 2, pp. 14–15](https://mat.univie.ac.at/~zweimueller/MyPub/SurreyNotes.pdf#page=14): integrating the sum over one excursion against the restricted measure recovers the ambient integral. Its mean under the section probability therefore has the additional factor $1/\mu(A)$.
 - [Orsay M2 ergodic theory, 2024–25 homework](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/DM_TheoErg2024.pdf), Part II(1–4), pp.1–2; [English version](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/DM_TheoErg2024_en.pdf). The intermediate comparison for a set disjoint from the section is in II(4b); the last step allows a signed denominator of nonzero integral.
 - [Frédéric Paulin, *Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf), preliminary 2026–27 version, Theorem 1.2 (pp.33–34), Theorem 2.2 (pp.40–43), E.17 (pp.67–68) and the setup of E.51 (p.166). The worked route through excursions comes from the homework, not the E.51 heading alone.

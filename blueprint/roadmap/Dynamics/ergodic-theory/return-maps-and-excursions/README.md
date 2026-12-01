@@ -1,6 +1,6 @@
 # Return maps and excursion sums
 
-Watching an orbit only when it visits a chosen set changes its clock. The distribution of that clock determines how much time the system spends away from the set. In an invertible system, wandering sets also describe the part where recurrence fails. Conversely, an integer height over each observed point can reconstruct the unseen time. Counting completed excursions also gives a useful reference for orbit sums when the ambient measure is infinite.
+Watching an orbit only when it visits a chosen set changes its clock. In a finite invariant measure, integrating the positive return time against the unnormalised measure on the set gives the mass of the points that will visit it, not necessarily the mass of the whole space. An integer-height tower records the time between visits. Wandering sets distinguish the dissipative part of an invertible system, while in a conservative ergodic system the visit count can normalise orbit sums even when the ambient measure is infinite.
 
 - [What a return time measures](return-clock-and-section-law.md)
 - [Which part of a system can wander?](wandering-and-conservative-parts.md)
