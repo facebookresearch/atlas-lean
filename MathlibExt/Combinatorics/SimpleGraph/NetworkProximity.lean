@@ -8,11 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Combinatorics.SimpleGraph.Diam
-public import Mathlib.Combinatorics.SimpleGraph.Finite
 
+import Mathlib.Algebra.BigOperators.Expect
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
@@ -23,18 +22,22 @@ import Mathlib.Tactic.Positivity
 
 For a finite connected undirected simple graph `G = (V, E)` with shortest-path distance
 `G.dist : V → V → ℕ` and two nonempty finite vertex sets `C, T ⊆ V`, the symmetric closest
-network proximity is
+network proximity of Zhou et al. (2020), Eq. (1), is
 
   `⟨d_{CT}⟩ = (∑ c ∈ C, min_{t ∈ T} d(c, t) + ∑ t ∈ T, min_{c ∈ C} d(c, t)) / (|C| + |T|)`.
 
-Given `B` randomized pairs `(C_b, T_b)` whose degree multisets match those of `C` and `T`, let
+This symmetric formula averages nearest-neighbor distances in both directions, in contrast to the
+related directional closest measure of Guney et al. (2016), which averages only from targets in
+`T` to `C`.
+
+Given `B` reference pairs `(C_b, T_b)` whose degree multisets match those of `C` and `T`, let
 `d̄_r` and `σ_r` be their empirical mean and population standard deviation. When `σ_r > 0`, the
-degree-matched proximity z-score is
+proximity z-score of Zhou et al. (2020), Eq. (2), is
 
   `Z_{d_{CT}} = (⟨d_{CT}⟩ - d̄_r) / σ_r`.
 
 When `σ_r = 0`—for example when `C = T = V`, so every degree-matched draw returns `(V, V)` and
-all randomized proximities vanish—the z-score is undefined (`none`).
+all reference proximities vanish—the z-score is undefined (`none`).
 
 ## Conventions
 
@@ -44,14 +47,24 @@ all randomized proximities vanish—the z-score is undefined (`none`).
   `0` on the empty set and `0 / 0 = 0`). Theorems that require nonemptiness—in particular the
   vanishing characterization `closestProximity_eq_zero_iff`—state `C.Nonempty` and `T.Nonempty`
   explicitly.
-* `nullProximityStd` uses the `1 / B` population variance normalization
-  `√((∑ b : Fin B, (d_b - d̄_r) ^ 2) / B)`. For `0 < B`, `nullProximityStd G draws = 0` holds
-  exactly when the randomized proximities are constant across all `B` draws.
-* `empiricalPValue` is the lower-tail fraction
-  `(Finset.univ.filter fun b => d_b ≤ ⟨d_{CT}⟩).card / B`, measuring how often randomized draws
-  are at least as close as `(C, T)`.
-* `IsProximal` tests `z < zThresh` and `p < pThresh`, defaulting to the Zhou et al. (2020)
-  thresholds `zThresh = -3 / 2` and `pThresh = 1 / 20`.
+* `HasSameDegreeMultiset` models exact equality of vertex-degree multisets, which is a strict
+  specialization of Zhou et al.'s "similar degree distributions" (it does not formalize
+  approximate degree binning or a probabilistic random-sampling law).
+* `nullProximityMean` is the uniform empirical average `(∑ b : Fin B, d_b) / B` (equal to
+  `Finset.univ.expect` of the draw proximities). `nullProximityStd` uses the `1 / B` population
+  variance normalization `√((∑ b : Fin B, (d_b - d̄_r) ^ 2) / B)`. For `0 < B`,
+  `nullProximityStd G draws = 0` holds exactly when the reference proximities are constant across
+  all `B` draws.
+* `empiricalLowerTailFraction` is the descriptive lower-tail fraction
+  `(Finset.univ.filter fun b => d_b ≤ ⟨d_{CT}⟩).card / B`, counting ties with `≤` and without a
+  `(k + 1) / (B + 1)` correction. No probabilistic null sampling model or finite-sample
+  calibration guarantee is assumed.
+* `IsProximal` is the deterministic threshold classification rule requiring a degree-matched
+  sample (`IsDegreeMatchedSample G C T draws`), a defined z-score strictly below `zThresh`, and
+  `empiricalLowerTailFraction` strictly below `pThresh`, defaulting to Zhou et al.'s cutoffs
+  `zThresh = -3 / 2` and `pThresh = 1 / 20`. The raw summary functions (`nullProximityMean`,
+  `nullProximityStd`, `proximityZScore`, `empiricalLowerTailFraction`) remain defined for
+  arbitrary draw families for reusability.
 
 ## Main definitions
 
@@ -60,14 +73,15 @@ all randomized proximities vanish—the z-score is undefined (`none`).
 * `SimpleGraph.NetworkProximity.closestProximity`: the symmetric closest network proximity
   `⟨d_{CT}⟩`.
 * `SimpleGraph.NetworkProximity.HasSameDegreeMultiset` and
-  `SimpleGraph.NetworkProximity.IsDegreeMatchedSample`: degree-distribution matching for vertex
-  sets and null samples.
+  `SimpleGraph.NetworkProximity.IsDegreeMatchedSample`: exact degree-multiset matching for vertex
+  sets and reference samples.
 * `SimpleGraph.NetworkProximity.nullProximityMean`,
   `SimpleGraph.NetworkProximity.nullProximityStd`, and
-  `SimpleGraph.NetworkProximity.proximityZScore`: empirical null summary statistics and `Option ℝ`
+  `SimpleGraph.NetworkProximity.proximityZScore`: empirical summary statistics and `Option ℝ`
   z-score.
-* `SimpleGraph.NetworkProximity.empiricalPValue` and
-  `SimpleGraph.NetworkProximity.IsProximal`: lower-tail permutation p-value and proximity call.
+* `SimpleGraph.NetworkProximity.empiricalLowerTailFraction` and
+  `SimpleGraph.NetworkProximity.IsProximal`: descriptive lower-tail fraction and degree-matched
+  threshold classification.
 
 ## Main results
 
@@ -79,6 +93,8 @@ all randomized proximities vanish—the z-score is undefined (`none`).
   `⟨d_{CT}⟩ ≤ G.diam`.
 * `SimpleGraph.NetworkProximity.proximityZScore_univ_eq_none`: when `C = T = univ`, every
   degree-matched sample has constant zero proximity, zero standard deviation, and no z-score.
+* `SimpleGraph.NetworkProximity.not_isProximal_univ`: full-graph sets `C = T = univ` are never
+  classified as proximal under any sample `draws`.
 
 ## References
 
@@ -86,7 +102,8 @@ all randomized proximities vanish—the z-score is undefined (`none`).
   for novel coronavirus 2019-nCoV/SARS-CoV-2*, Cell Discovery 6 (2020), 14, Methods, "Network
   proximity measure", Eqs. (1)–(2). <https://doi.org/10.1038/s41421-020-0153-3>
 * E. Guney, J. Menche, M. Vidal, and A.-L. Barabási, *Network-based in silico drug efficacy
-  screening*, Nature Communications 7 (2016), 10331. <https://doi.org/10.1038/ncomms10331>
+  screening*, Nature Communications 7 (2016), 10331 (related directional closest proximity).
+  <https://doi.org/10.1038/ncomms10331>
 -/
 
 open scoped BigOperators
@@ -294,8 +311,9 @@ theorem closestProximity_map_iso {W : Type*} {G : SimpleGraph V} {H : SimpleGrap
 
 section DegreeMatchedNull
 
-/-- Two finite vertex sets `S` and `S'` in `G` have matching degree distributions when they have
-the same multiset of vertex degrees. -/
+/-- Two finite vertex sets `S` and `S'` in `G` have matching degree multisets when the multisets
+of vertex degrees in `S` and `S'` coincide. This is an exact specialization of Zhou et al.'s
+"similar degree distributions" condition. -/
 def HasSameDegreeMultiset (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (S S' : Finset V) : Prop :=
   S'.val.map (fun v => G.degree v) = S.val.map (fun v => G.degree v)
@@ -332,21 +350,36 @@ theorem HasSameDegreeMultiset.eq_univ_of_eq_univ {G : SimpleGraph V} [Fintype V]
     S' = Finset.univ :=
   Finset.eq_univ_of_card S' (by simpa using h.card_eq)
 
-/-- A family of `B` randomized pairs `(C_b, T_b)` is a degree-matched null sample for `(C, T)`
-when every `C_b` matches the degree multiset of `C` and every `T_b` matches that of `T`. -/
+/-- A family of `B` reference pairs `(C_b, T_b)` is an exact degree-matched sample for `(C, T)`
+when every `C_b` has the same degree multiset as `C` and every `T_b` has the same degree multiset
+as `T`. -/
 def IsDegreeMatchedSample (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
     (C T : Finset V) {B : ℕ} (draws : Fin B → Finset V × Finset V) : Prop :=
   ∀ b, HasSameDegreeMultiset G C (draws b).1 ∧ HasSameDegreeMultiset G T (draws b).2
 
+theorem isDegreeMatchedSample_swap (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj]
+    (C T : Finset V) {B : ℕ} (draws : Fin B → Finset V × Finset V) :
+    IsDegreeMatchedSample G T C (fun b => ((draws b).2, (draws b).1)) ↔
+      IsDegreeMatchedSample G C T draws := by
+  simp only [IsDegreeMatchedSample, and_comm]
+
 end DegreeMatchedNull
 
-/-- Empirical mean `d̄_r` of closest network proximity across `B` randomized pairs. -/
+/-- Empirical mean `d̄_r` of closest network proximity across `B` reference pairs. -/
 noncomputable def nullProximityMean (G : SimpleGraph V) {B : ℕ}
     (draws : Fin B → Finset V × Finset V) : ℝ :=
   (∑ b : Fin B, closestProximity G (draws b).1 (draws b).2) / (B : ℝ)
 
+/-- `nullProximityMean` equals Mathlib's uniform average `Finset.expect` over `Fin B`. -/
+theorem nullProximityMean_eq_expect (G : SimpleGraph V) {B : ℕ}
+    (draws : Fin B → Finset V × Finset V) :
+    nullProximityMean G draws =
+      Finset.univ.expect (fun b : Fin B => closestProximity G (draws b).1 (draws b).2) := by
+  rw [nullProximityMean, Finset.expect_eq_sum_div_card]
+  simp
+
 /-- Empirical (population `1 / B`) standard deviation `σ_r` of closest network proximity across
-`B` randomized pairs. -/
+`B` reference pairs. -/
 noncomputable def nullProximityStd (G : SimpleGraph V) {B : ℕ}
     (draws : Fin B → Finset V × Finset V) : ℝ :=
   Real.sqrt
@@ -390,7 +423,7 @@ theorem nullProximityStd_swap (G : SimpleGraph V) {B : ℕ}
   simp only [nullProximityStd, nullProximityMean_swap, closestProximity_comm]
 
 /-- For a nonempty sample (`0 < B`), the null standard deviation `σ_r` vanishes if and only if
-every randomized draw achieves the same closest network proximity. -/
+every reference draw achieves the same closest network proximity. -/
 theorem nullProximityStd_eq_zero_iff (G : SimpleGraph V) {B : ℕ} (hB : 0 < B)
     (draws : Fin B → Finset V × Finset V) :
     nullProximityStd G draws = 0 ↔
@@ -434,8 +467,10 @@ theorem nullProximityStd_eq_zero_iff (G : SimpleGraph V) {B : ℕ} (hB : 0 < B)
       rw [hsum, mul_div_cancel_left₀ _ hBpos.ne']
     exact Finset.sum_eq_zero fun b _ => by rw [hmean b, sub_self, zero_pow two_ne_zero]
 
-/-- **Degree-matched proximity z-score** `Z_{d_{CT}} = (⟨d_{CT}⟩ - d̄_r) / σ_r`, defined (`some`)
-precisely when `σ_r > 0` and `none` when the randomized proximities have zero dispersion.
+/-- **Proximity z-score** `Z_{d_{CT}} = (⟨d_{CT}⟩ - d̄_r) / σ_r` relative to a reference sample
+`draws`, defined (`some`) precisely when `σ_r > 0` and `none` when the reference proximities have
+zero dispersion. This raw arithmetic helper does not enforce degree matching; see `IsProximal` for
+the degree-matched classification predicate.
 
 Source: Zhou et al., *Cell Discovery* 6 (2020), 14, Eq. (2). -/
 noncomputable def proximityZScore (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
@@ -468,7 +503,7 @@ theorem proximityZScore_swap (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
   simp only [proximityZScore, nullProximityStd_swap, nullProximityMean_swap, closestProximity_comm]
 
 /-- When `C` and `T` are both the entire vertex set `Finset.univ`, every degree-matched draw must
-also return `(Finset.univ, Finset.univ)`, so every randomized proximity is `0`, `σ_r = 0`, and no
+also return `(Finset.univ, Finset.univ)`, so every reference proximity is `0`, `σ_r = 0`, and no
 z-score is computed (`proximityZScore = none`). -/
 theorem proximityZScore_univ_eq_none [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {B : ℕ} {draws : Fin B → Finset V × Finset V}
@@ -486,23 +521,24 @@ theorem proximityZScore_univ_eq_none [Fintype V] {G : SimpleGraph V} [DecidableR
     simp [nullProximityStd, hmean, hdraw]
   exact ⟨hmean, hstd, (proximityZScore_eq_none_iff G Finset.univ Finset.univ draws).mpr hstd⟩
 
-/-- Lower-tail empirical permutation p-value: the fraction of the `B` randomized draws whose
-closest network proximity is at most the observed proximity `⟨d_{CT}⟩`. -/
-noncomputable def empiricalPValue (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
+/-- Descriptive lower-tail fraction: the proportion of the `B` reference draws whose closest
+network proximity is at most the observed proximity `⟨d_{CT}⟩`, counting ties with `≤` and
+without a `(k + 1) / (B + 1)` adjustment. -/
+noncomputable def empiricalLowerTailFraction (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
     (draws : Fin B → Finset V × Finset V) : ℝ :=
   ((Finset.univ.filter fun b : Fin B =>
       closestProximity G (draws b).1 (draws b).2 ≤ closestProximity G C T).card : ℝ) / (B : ℝ)
 
-theorem empiricalPValue_nonneg (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
+theorem empiricalLowerTailFraction_nonneg (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
     (draws : Fin B → Finset V × Finset V) :
-    0 ≤ empiricalPValue G C T draws := by
-  unfold empiricalPValue
+    0 ≤ empiricalLowerTailFraction G C T draws := by
+  unfold empiricalLowerTailFraction
   positivity
 
-theorem empiricalPValue_le_one (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
+theorem empiricalLowerTailFraction_le_one (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
     (draws : Fin B → Finset V × Finset V) :
-    empiricalPValue G C T draws ≤ 1 := by
-  unfold empiricalPValue
+    empiricalLowerTailFraction G C T draws ≤ 1 := by
+  unfold empiricalLowerTailFraction
   rcases Nat.eq_zero_or_pos B with rfl | hB
   · simp
   · have hBpos : (0 : ℝ) < (B : ℝ) := Nat.cast_pos.mpr hB
@@ -514,37 +550,40 @@ theorem empiricalPValue_le_one (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
         (fun b => closestProximity G (draws b).1 (draws b).2 ≤ closestProximity G C T)
     exact_mod_cast hle
 
-theorem empiricalPValue_swap (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
+theorem empiricalLowerTailFraction_swap (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
     (draws : Fin B → Finset V × Finset V) :
-    empiricalPValue G T C (fun b => ((draws b).2, (draws b).1)) =
-      empiricalPValue G C T draws := by
-  simp only [empiricalPValue, closestProximity_comm]
+    empiricalLowerTailFraction G T C (fun b => ((draws b).2, (draws b).1)) =
+      empiricalLowerTailFraction G C T draws := by
+  simp only [empiricalLowerTailFraction, closestProximity_comm]
 
-/-- Proximity call predicate: `(C, T)` is significantly proximal under the permutation sample
-`draws` when the z-score is defined and strictly below `zThresh` (default `-1.5`) and the
-empirical permutation p-value is strictly below `pThresh` (default `0.05`).
+/-- Degree-matched threshold classification rule for closest network proximity: `draws` is an
+exact degree-matched sample for `(C, T)`, the proximity z-score is defined and strictly below
+`zThresh` (default `-1.5`), and `empiricalLowerTailFraction` is strictly below `pThresh` (default
+`0.05`). This is a deterministic threshold predicate on the given sample rather than a calibrated
+statistical significance test under a sampling law.
 
 Source: Zhou et al., *Cell Discovery* 6 (2020), 14, Methods, "Network proximity measure". -/
-def IsProximal (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
-    (draws : Fin B → Finset V × Finset V)
+def IsProximal [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (C T : Finset V) {B : ℕ} (draws : Fin B → Finset V × Finset V)
     (zThresh : ℝ := -3 / 2) (pThresh : ℝ := 1 / 20) : Prop :=
-  ∃ z, proximityZScore G C T draws = some z ∧ z < zThresh ∧
-    empiricalPValue G C T draws < pThresh
+  IsDegreeMatchedSample G C T draws ∧
+    ∃ z, proximityZScore G C T draws = some z ∧ z < zThresh ∧
+      empiricalLowerTailFraction G C T draws < pThresh
 
-theorem isProximal_swap (G : SimpleGraph V) (C T : Finset V) {B : ℕ}
-    (draws : Fin B → Finset V × Finset V) (zThresh pThresh : ℝ) :
+theorem isProximal_swap [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (C T : Finset V) {B : ℕ} (draws : Fin B → Finset V × Finset V) (zThresh pThresh : ℝ) :
     IsProximal G T C (fun b => ((draws b).2, (draws b).1)) zThresh pThresh ↔
       IsProximal G C T draws zThresh pThresh := by
-  simp only [IsProximal, proximityZScore_swap, empiricalPValue_swap]
+  simp only [IsProximal, isDegreeMatchedSample_swap, proximityZScore_swap,
+    empiricalLowerTailFraction_swap]
 
-/-- Full-graph sets `C = T = univ` are never classified as proximal under any degree-matched null
-sample, because the z-score is undefined. -/
-theorem not_isProximal_univ [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    {B : ℕ} {draws : Fin B → Finset V × Finset V}
-    (hmatch : IsDegreeMatchedSample G Finset.univ Finset.univ draws)
-    (zThresh pThresh : ℝ) :
+/-- Full-graph sets `C = T = univ` never satisfy `IsProximal` for any reference sample `draws`:
+unmatched samples fail the degree-matching condition, and every degree-matched sample has zero
+dispersion and hence an undefined z-score. -/
+theorem not_isProximal_univ [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    {B : ℕ} (draws : Fin B → Finset V × Finset V) (zThresh pThresh : ℝ) :
     ¬ IsProximal G Finset.univ Finset.univ draws zThresh pThresh := by
-  rintro ⟨z, hz, _, _⟩
+  rintro ⟨hmatch, z, hz, _, _⟩
   have hnone := (proximityZScore_univ_eq_none hmatch).2.2
   rw [hnone] at hz
   simp at hz

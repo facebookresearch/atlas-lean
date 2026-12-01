@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -17,36 +19,31 @@ import MathlibExt.Combinatorics.SimpleGraph.NetworkProximity
 # Tests for `MathlibExt.Combinatorics.SimpleGraph.NetworkProximity`
 
 Verifies closest network proximity, diameter bounds, degree-matched z-score computation,
-full-graph degeneracy, isomorphism invariance, and boundary controls (disconnected graph and
-empty set) on concrete finite graphs.
+full-graph degeneracy, unmatched-sample rejection, isomorphism invariance, and boundary controls
+(disconnected graph and empty set) on concrete finite graphs.
 -/
 
 open SimpleGraph SimpleGraph.NetworkProximity
 
 namespace MathlibExtTest.Combinatorics.SimpleGraph.NetworkProximity
 
-/-- The four-vertex path graph `0 - 1 - 2 - 3`. -/
-private def path4 : SimpleGraph (Fin 4) where
-  Adj u v := (u.val + 1 = v.val) ∨ (v.val + 1 = u.val)
-  symm := ⟨fun _ _ h => h.symm⟩
-  loopless := ⟨fun u h => by omega⟩
+/-- The four-vertex path graph `0 - 1 - 2 - 3` from Mathlib's `SimpleGraph.pathGraph`. -/
+private abbrev path4 : SimpleGraph (Fin 4) := SimpleGraph.pathGraph 4
 
-private instance : DecidableRel path4.Adj := fun u v =>
-  inferInstanceAs (Decidable ((u.val + 1 = v.val) ∨ (v.val + 1 = u.val)))
+private lemma path4_connected : path4.Connected :=
+  SimpleGraph.connected_pathGraph_add_one 3
 
-private lemma path4_adj_01 : path4.Adj 0 1 := by left; decide
-private lemma path4_adj_12 : path4.Adj 1 2 := by left; decide
-private lemma path4_adj_23 : path4.Adj 2 3 := by left; decide
+private lemma path4_adj_01 : path4.Adj 0 1 := by
+  rw [SimpleGraph.pathGraph_adj]
+  left; decide
 
-private lemma path4_connected : path4.Connected := by
-  refine ⟨fun u v => ?_⟩
-  have h0 (w : Fin 4) : path4.Reachable 0 w := by
-    fin_cases w
-    · exact SimpleGraph.Reachable.refl 0
-    · exact path4_adj_01.reachable
-    · exact path4_adj_01.reachable.trans path4_adj_12.reachable
-    · exact (path4_adj_01.reachable.trans path4_adj_12.reachable).trans path4_adj_23.reachable
-  exact (h0 u).symm.trans (h0 v)
+private lemma path4_adj_12 : path4.Adj 1 2 := by
+  rw [SimpleGraph.pathGraph_adj]
+  left; decide
+
+private lemma path4_adj_23 : path4.Adj 2 3 := by
+  rw [SimpleGraph.pathGraph_adj]
+  left; decide
 
 private lemma path4_dist_ge_abs_diff {u v : Fin 4} (w : path4.Walk u v) :
     (Int.natAbs ((u.val : ℤ) - (v.val : ℤ))) ≤ w.length := by
@@ -54,6 +51,7 @@ private lemma path4_dist_ge_abs_diff {u v : Fin 4} (w : path4.Walk u v) :
   | nil => simp
   | @cons a b c hab p ih =>
     simp only [SimpleGraph.Walk.length_cons]
+    rw [SimpleGraph.pathGraph_adj] at hab
     rcases hab with h | h <;> omega
 
 private lemma path4_dist_eq (u v : Fin 4) :
@@ -96,110 +94,6 @@ private lemma path4_diam : path4.diam = 3 := by
     simpa using hle
 
 /-- Exact closest proximity on `P₄` between `{0, 1}` and `{2, 3}` is `3 / 2`. -/
-example : closestProximity path4 ({0, 1} : Finset (Fin 4)) {2, 3} = 3 / 2 := by
-  have hv0 : vertexSetDist path4 0 ({2, 3} : Finset (Fin 4)) = 2 := by
-    rw [vertexSetDist_of_nonempty _ _ (by simp)]
-    apply le_antisymm
-    · exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨2, by simp, path4_dist_eq 0 2⟩)
-    · rw [Finset.le_min'_iff]
-      rintro d hd
-      rcases Finset.mem_image.mp hd with ⟨s, hs, rfl⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
-      rcases hs with rfl | rfl <;> simp [path4_dist_eq]
-  have hv1 : vertexSetDist path4 1 ({2, 3} : Finset (Fin 4)) = 1 := by
-    rw [vertexSetDist_of_nonempty _ _ (by simp)]
-    apply le_antisymm
-    · exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨2, by simp, path4_dist_eq 1 2⟩)
-    · rw [Finset.le_min'_iff]
-      rintro d hd
-      rcases Finset.mem_image.mp hd with ⟨s, hs, rfl⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
-      rcases hs with rfl | rfl <;> simp [path4_dist_eq]
-  have hv2 : vertexSetDist path4 2 ({0, 1} : Finset (Fin 4)) = 1 := by
-    rw [vertexSetDist_of_nonempty _ _ (by simp)]
-    apply le_antisymm
-    · exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨1, by simp, path4_dist_eq 2 1⟩)
-    · rw [Finset.le_min'_iff]
-      rintro d hd
-      rcases Finset.mem_image.mp hd with ⟨s, hs, rfl⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
-      rcases hs with rfl | rfl <;> simp [path4_dist_eq]
-  have hv3 : vertexSetDist path4 3 ({0, 1} : Finset (Fin 4)) = 2 := by
-    rw [vertexSetDist_of_nonempty _ _ (by simp)]
-    apply le_antisymm
-    · exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨1, by simp, path4_dist_eq 3 1⟩)
-    · rw [Finset.le_min'_iff]
-      rintro d hd
-      rcases Finset.mem_image.mp hd with ⟨s, hs, rfl⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
-      rcases hs with rfl | rfl <;> simp [path4_dist_eq]
-  rw [closestProximity]
-  have hsum1 :
-      ∑ c ∈ ({0, 1} : Finset (Fin 4)), (vertexSetDist path4 c {2, 3} : ℝ) = 3 := by
-    rw [Finset.sum_pair (by decide), hv0, hv1]
-    norm_num
-  have hsum2 :
-      ∑ t ∈ ({2, 3} : Finset (Fin 4)), (vertexSetDist path4 t {0, 1} : ℝ) = 3 := by
-    rw [Finset.sum_pair (by decide), hv2, hv3]
-    norm_num
-  have hc1 : ({0, 1} : Finset (Fin 4)).card = 2 := by decide
-  have hc2 : ({2, 3} : Finset (Fin 4)).card = 2 := by decide
-  rw [hsum1, hsum2, hc1, hc2]
-  norm_num
-
-/-- The diameter bound `closestProximity G C T ≤ G.diam` is attained tightly by `{0}` and `{3}`
-on `P₄`. -/
-example :
-    closestProximity path4 ({0} : Finset (Fin 4)) {3} = (path4.diam : ℝ) := by
-  have h03 : vertexSetDist path4 0 ({3} : Finset (Fin 4)) = 3 := by
-    rw [vertexSetDist_of_nonempty _ _ (by simp)]
-    simp [path4_dist_eq]
-  have h30 : vertexSetDist path4 3 ({0} : Finset (Fin 4)) = 3 := by
-    rw [vertexSetDist_of_nonempty _ _ (by simp)]
-    simp [path4_dist_eq]
-  rw [closestProximity, path4_diam]
-  simp [h03, h30]
-  norm_num
-
-/-- Exact closest proximity on `P₄` between `{0, 1}` and `{1, 3}` is `3 / 4`. -/
-private lemma path4_prox_01_13 :
-    closestProximity path4 ({0, 1} : Finset (Fin 4)) {1, 3} = 3 / 4 := by
-  have hv0 : vertexSetDist path4 0 ({1, 3} : Finset (Fin 4)) = 1 := by
-    rw [vertexSetDist_of_nonempty _ _ (by simp)]
-    apply le_antisymm
-    · exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨1, by simp, path4_dist_eq 0 1⟩)
-    · rw [Finset.le_min'_iff]
-      rintro d hd
-      rcases Finset.mem_image.mp hd with ⟨s, hs, rfl⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
-      rcases hs with rfl | rfl <;> simp [path4_dist_eq]
-  have hv1 : vertexSetDist path4 1 ({1, 3} : Finset (Fin 4)) = 0 :=
-    vertexSetDist_eq_zero_of_mem path4 (by simp)
-  have hv1' : vertexSetDist path4 1 ({0, 1} : Finset (Fin 4)) = 0 :=
-    vertexSetDist_eq_zero_of_mem path4 (by simp)
-  have hv3 : vertexSetDist path4 3 ({0, 1} : Finset (Fin 4)) = 2 := by
-    rw [vertexSetDist_of_nonempty _ _ (by simp)]
-    apply le_antisymm
-    · exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨1, by simp, path4_dist_eq 3 1⟩)
-    · rw [Finset.le_min'_iff]
-      rintro d hd
-      rcases Finset.mem_image.mp hd with ⟨s, hs, rfl⟩
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
-      rcases hs with rfl | rfl <;> simp [path4_dist_eq]
-  rw [closestProximity]
-  have hsum1 :
-      ∑ c ∈ ({0, 1} : Finset (Fin 4)), (vertexSetDist path4 c {1, 3} : ℝ) = 1 := by
-    rw [Finset.sum_pair (by decide), hv0, hv1]
-    norm_num
-  have hsum2 :
-      ∑ t ∈ ({1, 3} : Finset (Fin 4)), (vertexSetDist path4 t {0, 1} : ℝ) = 2 := by
-    rw [Finset.sum_pair (by decide), hv1', hv3]
-    norm_num
-  have hc1 : ({0, 1} : Finset (Fin 4)).card = 2 := by decide
-  have hc2 : ({1, 3} : Finset (Fin 4)).card = 2 := by decide
-  rw [hsum1, hsum2, hc1, hc2]
-  norm_num
-
 private lemma path4_prox_01_23 :
     closestProximity path4 ({0, 1} : Finset (Fin 4)) {2, 3} = 3 / 2 := by
   have hv0 : vertexSetDist path4 0 ({2, 3} : Finset (Fin 4)) = 2 := by
@@ -252,14 +146,72 @@ private lemma path4_prox_01_23 :
   rw [hsum1, hsum2, hc1, hc2]
   norm_num
 
-/-- Non-vacuous degree-matched null sample on `P₄` where `C = T = {0, 1}` is significantly
-proximal (`z < -1.5` and `p < 0.05`) under Zhou et al.'s default thresholds, whereas the
-separated pair `({0, 1}, {2, 3})` is not proximal. -/
+/-- Exact closest proximity on `P₄` between `{0, 1}` and `{1, 3}` is `3 / 4`. -/
+private lemma path4_prox_01_13 :
+    closestProximity path4 ({0, 1} : Finset (Fin 4)) {1, 3} = 3 / 4 := by
+  have hv0 : vertexSetDist path4 0 ({1, 3} : Finset (Fin 4)) = 1 := by
+    rw [vertexSetDist_of_nonempty _ _ (by simp)]
+    apply le_antisymm
+    · exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨1, by simp, path4_dist_eq 0 1⟩)
+    · rw [Finset.le_min'_iff]
+      rintro d hd
+      rcases Finset.mem_image.mp hd with ⟨s, hs, rfl⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+      rcases hs with rfl | rfl <;> simp [path4_dist_eq]
+  have hv1 : vertexSetDist path4 1 ({1, 3} : Finset (Fin 4)) = 0 :=
+    vertexSetDist_eq_zero_of_mem path4 (by simp)
+  have hv1' : vertexSetDist path4 1 ({0, 1} : Finset (Fin 4)) = 0 :=
+    vertexSetDist_eq_zero_of_mem path4 (by simp)
+  have hv3 : vertexSetDist path4 3 ({0, 1} : Finset (Fin 4)) = 2 := by
+    rw [vertexSetDist_of_nonempty _ _ (by simp)]
+    apply le_antisymm
+    · exact Finset.min'_le _ _ (Finset.mem_image.mpr ⟨1, by simp, path4_dist_eq 3 1⟩)
+    · rw [Finset.le_min'_iff]
+      rintro d hd
+      rcases Finset.mem_image.mp hd with ⟨s, hs, rfl⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hs
+      rcases hs with rfl | rfl <;> simp [path4_dist_eq]
+  rw [closestProximity]
+  have hsum1 :
+      ∑ c ∈ ({0, 1} : Finset (Fin 4)), (vertexSetDist path4 c {1, 3} : ℝ) = 1 := by
+    rw [Finset.sum_pair (by decide), hv0, hv1]
+    norm_num
+  have hsum2 :
+      ∑ t ∈ ({1, 3} : Finset (Fin 4)), (vertexSetDist path4 t {0, 1} : ℝ) = 2 := by
+    rw [Finset.sum_pair (by decide), hv1', hv3]
+    norm_num
+  have hc1 : ({0, 1} : Finset (Fin 4)).card = 2 := by decide
+  have hc2 : ({1, 3} : Finset (Fin 4)).card = 2 := by decide
+  rw [hsum1, hsum2, hc1, hc2]
+  norm_num
+
+/-- Closest proximity on `P₄` between `{0, 1}` and `{2, 3}` is `3 / 2`, and is symmetric. -/
+example :
+    closestProximity path4 ({0, 1} : Finset (Fin 4)) {2, 3} = 3 / 2 ∧
+      closestProximity path4 ({2, 3} : Finset (Fin 4)) {0, 1} = 3 / 2 :=
+  ⟨path4_prox_01_23, by rw [closestProximity_comm, path4_prox_01_23]⟩
+
+/-- The diameter bound `closestProximity G C T ≤ G.diam` is attained tightly by `{0}` and `{3}`
+on `P₄`. -/
+example :
+    closestProximity path4 ({0} : Finset (Fin 4)) {3} = (path4.diam : ℝ) := by
+  have h03 : vertexSetDist path4 0 ({3} : Finset (Fin 4)) = 3 := by
+    rw [vertexSetDist_of_nonempty _ _ (by simp)]
+    simp [path4_dist_eq]
+  have h30 : vertexSetDist path4 3 ({0} : Finset (Fin 4)) = 3 := by
+    rw [vertexSetDist_of_nonempty _ _ (by simp)]
+    simp [path4_dist_eq]
+  rw [closestProximity, path4_diam]
+  simp [h03, h30]
+  norm_num
+
+/-- Non-vacuous exact degree-matched sample on `P₄` where `C = T = {0, 1}` satisfies `IsProximal`
+under Zhou et al.'s default cutoffs (`z < -1.5`, lower-tail fraction `< 0.05`), whereas the
+separated pair `({0, 1}, {2, 3})` does not. -/
 example :
     let draws : Fin 21 → Finset (Fin 4) × Finset (Fin 4) :=
       fun b => if b = 0 then ({0, 1}, {1, 3}) else ({0, 1}, {2, 3})
-    IsDegreeMatchedSample path4 {0, 1} {0, 1} draws ∧
-      IsProximal path4 {0, 1} {0, 1} draws ∧
+    IsProximal path4 {0, 1} {0, 1} draws ∧
       ¬ IsProximal path4 {0, 1} {2, 3} draws := by
   intro draws
   have hdeg13 : HasSameDegreeMultiset path4 {0, 1} {1, 3} := by
@@ -274,8 +226,9 @@ example :
     split_ifs
     · exact ⟨HasSameDegreeMultiset.refl path4 {0, 1}, hdeg13⟩
     · exact ⟨HasSameDegreeMultiset.refl path4 {0, 1}, hdeg23⟩
-  refine ⟨hmatch, ?_, ?_⟩
-  · have hval (b : Fin 21) :
+  constructor
+  · refine ⟨hmatch, ?_⟩
+    have hval (b : Fin 21) :
         closestProximity path4 (draws b).1 (draws b).2 = if b = 0 then (3 / 4 : ℝ) else 3 / 2 := by
       dsimp only [draws]
       split_ifs <;> simp [path4_prox_01_13, path4_prox_01_23]
@@ -314,8 +267,8 @@ example :
     have hz_lt : (0 - (41 / 28 : ℝ)) / nullProximityStd path4 draws < -3 / 2 := by
       rw [div_lt_iff₀ hσ_pos]
       linarith
-    have hp_eq : empiricalPValue path4 {0, 1} {0, 1} draws = 0 := by
-      unfold empiricalPValue
+    have hp_eq : empiricalLowerTailFraction path4 {0, 1} {0, 1} draws = 0 := by
+      unfold empiricalLowerTailFraction
       have hemp :
           (Finset.univ.filter fun b : Fin 21 =>
             closestProximity path4 (draws b).1 (draws b).2 ≤
@@ -329,7 +282,7 @@ example :
     exact ⟨(0 - (41 / 28 : ℝ)) / nullProximityStd path4 draws, hz_eq, hz_lt, by
       rw [hp_eq]
       norm_num⟩
-  · rintro ⟨_, _, _, hp⟩
+  · rintro ⟨_, _, _, _, hp⟩
     have hval (b : Fin 21) :
         closestProximity path4 (draws b).1 (draws b).2 ≤
           closestProximity path4 ({0, 1} : Finset (Fin 4)) {2, 3} := by
@@ -342,19 +295,91 @@ example :
             closestProximity path4 ({0, 1} : Finset (Fin 4)) {2, 3}) = Finset.univ := by
       ext b
       simp [hval b]
-    have hp1 : empiricalPValue path4 {0, 1} {2, 3} draws = 1 := by
-      unfold empiricalPValue
+    have hp1 : empiricalLowerTailFraction path4 {0, 1} {2, 3} draws = 1 := by
+      unfold empiricalLowerTailFraction
       rw [hall]
       simp
     linarith
 
+/-- Unmatched-sample negative control on `K₂`: taking `C = T = univ` and two unmatched draws
+`({0}, {1})` (proximity `1`) and `({0, 1}, {0})` (proximity `1 / 3`) yields raw `z = -2` and
+lower-tail fraction `0`, yet `IsProximal` is false because `draws` is not degree-matched. -/
+example :
+    let draws : Fin 2 → Finset (Fin 2) × Finset (Fin 2) :=
+      fun b => if b = 0 then ({0}, {1}) else ({0, 1}, {0})
+    proximityZScore (⊤ : SimpleGraph (Fin 2)) Finset.univ Finset.univ draws = some (-2) ∧
+      empiricalLowerTailFraction (⊤ : SimpleGraph (Fin 2)) Finset.univ Finset.univ draws = 0 ∧
+      ¬ IsProximal (⊤ : SimpleGraph (Fin 2)) Finset.univ Finset.univ draws := by
+  intro draws
+  have hprox0 : closestProximity (⊤ : SimpleGraph (Fin 2)) ({0} : Finset (Fin 2)) {1} = 1 := by
+    have h01 : vertexSetDist (⊤ : SimpleGraph (Fin 2)) 0 ({1} : Finset (Fin 2)) = 1 := by
+      rw [vertexSetDist_of_nonempty _ _ (by simp)]
+      simp [SimpleGraph.dist_top]
+    have h10 : vertexSetDist (⊤ : SimpleGraph (Fin 2)) 1 ({0} : Finset (Fin 2)) = 1 := by
+      rw [vertexSetDist_of_nonempty _ _ (by simp)]
+      simp [SimpleGraph.dist_top]
+    simp [closestProximity, h01, h10]
+  have hprox1 :
+      closestProximity (⊤ : SimpleGraph (Fin 2)) ({0, 1} : Finset (Fin 2)) {0} = 1 / 3 := by
+    have h00 : vertexSetDist (⊤ : SimpleGraph (Fin 2)) 0 ({0} : Finset (Fin 2)) = 0 :=
+      vertexSetDist_eq_zero_of_mem _ (by simp)
+    have h10 : vertexSetDist (⊤ : SimpleGraph (Fin 2)) 1 ({0} : Finset (Fin 2)) = 1 := by
+      rw [vertexSetDist_of_nonempty _ _ (by simp)]
+      simp [SimpleGraph.dist_top]
+    have h001 : vertexSetDist (⊤ : SimpleGraph (Fin 2)) 0 ({0, 1} : Finset (Fin 2)) = 0 :=
+      vertexSetDist_eq_zero_of_mem _ (by simp)
+    rw [closestProximity]
+    have hs1 :
+        ∑ c ∈ ({0, 1} : Finset (Fin 2)),
+          (vertexSetDist (⊤ : SimpleGraph (Fin 2)) c ({0} : Finset (Fin 2)) : ℝ) = 1 := by
+      rw [Finset.sum_pair (by decide), h00, h10]
+      norm_num
+    have hs2 :
+        ∑ t ∈ ({0} : Finset (Fin 2)),
+          (vertexSetDist (⊤ : SimpleGraph (Fin 2)) t ({0, 1} : Finset (Fin 2)) : ℝ) = 0 := by
+      simp [h001]
+    have hc1 : ({0, 1} : Finset (Fin 2)).card = 2 := by decide
+    have hc2 : ({0} : Finset (Fin 2)).card = 1 := by decide
+    rw [hs1, hs2, hc1, hc2]
+    norm_num
+  have hmean : nullProximityMean (⊤ : SimpleGraph (Fin 2)) draws = 2 / 3 := by
+    unfold nullProximityMean
+    rw [Fin.sum_univ_two]
+    dsimp only [draws]
+    simp [hprox0, hprox1]
+    norm_num
+  have hstd : nullProximityStd (⊤ : SimpleGraph (Fin 2)) draws = 1 / 3 := by
+    unfold nullProximityStd
+    rw [Fin.sum_univ_two, hmean]
+    dsimp only [draws]
+    simp only [↓reduceIte, Fin.one_eq_zero_iff, OfNat.ofNat_ne_one, hprox0, hprox1]
+    have hsq : ((1 - (2 / 3 : ℝ)) ^ 2 + (1 / 3 - 2 / 3) ^ 2) / ((2 : ℕ) : ℝ) = (1 / 3) ^ 2 := by
+      norm_num
+    rw [hsq, Real.sqrt_sq (by norm_num)]
+  refine ⟨?_, ?_, not_isProximal_univ (⊤ : SimpleGraph (Fin 2)) draws _ _⟩
+  · dsimp only [proximityZScore]
+    rw [hstd, hmean, closestProximity_self, ite_eq_left (by norm_num)]
+    congr 1
+    norm_num
+  · unfold empiricalLowerTailFraction
+    have hemp :
+        (Finset.univ.filter fun b : Fin 2 =>
+          closestProximity (⊤ : SimpleGraph (Fin 2)) (draws b).1 (draws b).2 ≤
+            closestProximity (⊤ : SimpleGraph (Fin 2)) Finset.univ Finset.univ) = ∅ := by
+      ext b
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false,
+        not_le, closestProximity_self]
+      fin_cases b <;> dsimp only [draws] <;> simp [hprox0, hprox1]
+    rw [hemp]
+    simp
+
 /-- Full-graph degeneracy: when `C = T = univ` on `P₄`, any degree-matched sample has zero
-standard deviation, undefined z-score (`none`), and is never proximal. -/
+standard deviation and undefined z-score (`none`), and `IsProximal` fails for every sample. -/
 example (draws : Fin 5 → Finset (Fin 4) × Finset (Fin 4))
     (hmatch : IsDegreeMatchedSample path4 Finset.univ Finset.univ draws) :
     proximityZScore path4 Finset.univ Finset.univ draws = none ∧
       ¬ IsProximal path4 Finset.univ Finset.univ draws :=
-  ⟨(proximityZScore_univ_eq_none hmatch).2.2, not_isProximal_univ hmatch _ _⟩
+  ⟨(proximityZScore_univ_eq_none hmatch).2.2, not_isProximal_univ path4 draws _ _⟩
 
 /-- Negative control for connectedness: on the disconnected edgeless graph `⊥` on `Fin 2`,
 `{0} ≠ {1}` are both nonempty yet `closestProximity ⊥ {0} {1} = 0`, showing why `G.Connected` is
@@ -386,7 +411,7 @@ example :
         right_inv := fun i => by ext; dsimp; omega
         map_rel_iff' := by
           intro a b
-          simp only [Equiv.coe_fn_mk, path4]
+          simp only [Equiv.coe_fn_mk, path4, SimpleGraph.pathGraph_adj]
           omega }
     closestProximity path4
         (({0, 1} : Finset (Fin 4)).map rev.toEquiv.toEmbedding)
