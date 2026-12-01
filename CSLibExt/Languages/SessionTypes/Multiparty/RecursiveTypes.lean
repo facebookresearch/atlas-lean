@@ -21,27 +21,28 @@ under action prefixes and recursion is read equi-recursively (9:13, 9:22), and a
 specialization, not a verbatim source statement.
 
 Contents:
-* the carriers `RecGlobalType` and `RecLocalType` (de Bruijn indices: `mu` binds index 0
-  in its body), closedness, guardedness, label validity, shifting, substitution, one-step
-  unfolding and head normal form;
+* the generic carrier `RecType A C L` (de Bruijn indices: `mu` binds index 0 in its body)
+  with action heads `A`, choice heads `C` and labels `L`, closedness, guardedness, label
+  validity, shifting, substitution, one-step unfolding and head normal form;
 * regular-tree equality `TreeEq`, the strong bisimilarity of an observation system on head
-  normal forms that observes completion, constructor, peer and payload, the head of a
-  choice, and every label of a choice with its continuation. Read as branch-order-
-  independent session-tree equality, this is for closed, guarded, label-valid terms; on raw
+  normal forms that observes completion, each action with its head, the head of a choice,
+  and every label of a choice with its continuation. Read as branch-order-independent
+  session-tree equality, this is for closed, guarded, label-valid terms; on raw
   syntax the observation relation uses the first matching branch for a repeated label, and
   free variables and unguarded binders such as `mu t. t` have no observation edges, so such
   stuck terms are all related to each other;
 * finite binding graphs (`resolve`), and the decision procedure `treeEqB` for the stated
   observation relation `TreeEq` on closed guarded types; `treeEqB` is not a closedness,
   guardedness, or label-validity check;
-* the embeddings `GlobalType.toRec` and `LocalType.toRec` of the finite types.
+* the carriers `RecGlobalType` and `RecLocalType` as instances of `RecType`, and the
+  embeddings `GlobalType.toRec` and `LocalType.toRec` of the finite types.
 
 Guardedness is checked inside each variable's own binder: a prefix outside the binder does
 not guard it, so `mu t. t`, `mu t. mu u. t` and `p -> q : U. mu t. t` are unguarded.
 Equality is never decided by a fixed unfolding depth or by agreement on a bounded prefix.
 
-Project-specific, not from the source: the de Bruijn representation, the observation
-system, the graph decision procedure and the theorem statements. This module defines no
+Project-specific, not from the source: the generic carrier, the de Bruijn representation, the
+observation system, the graph decision procedure and the theorem statements. This module defines no
 projection, transition system or process typing for recursive types; those for the finite
 types are in `Multiparty.Projection`, `Multiparty.LTS` and `Multiparty.Typing`. No
 progress, fairness, completeness or maximality claim is made.
@@ -54,13 +55,14 @@ set_option autoImplicit false
 namespace Cslib.SessionTypes
 
 /-- Same label set (as sets) of two labelled successor lists. -/
-def Graph.sameLabels {L α β : Type} [DecidableEq L] (branches : List (L × α))
+def RecType.Graph.sameLabels {L α β : Type} [DecidableEq L] (branches : List (L × α))
     (branches' : List (L × β)) : Bool :=
   branches.all (fun entry => (List.lookup entry.1 branches').isSome) &&
     branches'.all (fun entry => (List.lookup entry.1 branches).isSome)
 
-/-- Successor pairs of two labelled successor lists, paired by label. -/
-def Graph.labelPairs {L α β : Type} [DecidableEq L] (branches : List (L × α))
+/-- Successor pairs of two labelled successor lists: for each entry of the first list whose
+label occurs in the second, one pair with the first matching entry of the second. -/
+def RecType.Graph.labelPairs {L α β : Type} [DecidableEq L] (branches : List (L × α))
     (branches' : List (L × β)) : List (α × β) :=
   branches.filterMap fun entry =>
     match List.lookup entry.1 branches, List.lookup entry.1 branches' with
@@ -77,244 +79,248 @@ private theorem lookup_cons_ite' {L α : Type} [DecidableEq L] (label entryLabel
     simp
   · simp [List.lookup, beq_eq_false_iff_ne.2 h, h]
 
-/-! ## Global types -/
+
+/-! ## The generic carrier -/
 
 mutual
-/-- Guarded recursive global type over participants `P`, payload sorts `S` and choice labels
-`L`: inaction, one message, a labelled choice, a recursion binder (binding index 0 in its
-body) or a recursion variable. -/
-inductive RecGlobalType (P S L : Type) where
-  | end : RecGlobalType P S L
-  | msg (sender receiver : P) (payload : S) (next : RecGlobalType P S L) :
-    RecGlobalType P S L
-  | choice (sender receiver : P) (branches : RecGlobalType.Branches P S L) :
-    RecGlobalType P S L
-  | mu (body : RecGlobalType P S L) : RecGlobalType P S L
-  | var (index : Nat) : RecGlobalType P S L
+/-- Recursive type over action heads `A`, choice heads `C` and choice labels `L` (raw syntax;
+`Closed` and `Guarded` select the closed guarded ones): inaction, one action, a labelled
+choice, a recursion binder (binding index 0 in its body) or a recursion variable. -/
+inductive RecType (A C L : Type) where
+  | end : RecType A C L
+  | act (head : A) (next : RecType A C L) :
+    RecType A C L
+  | choice (head : C) (branches : RecType.Branches A C L) :
+    RecType A C L
+  | mu (body : RecType A C L) : RecType A C L
+  | var (index : Nat) : RecType A C L
 deriving DecidableEq
 
-/-- Ordered association list of labelled recursive global continuations. -/
-inductive RecGlobalType.Branches (P S L : Type) where
-  | nil : RecGlobalType.Branches P S L
-  | cons (label : L) (head : RecGlobalType P S L) (tail : RecGlobalType.Branches P S L) :
-    RecGlobalType.Branches P S L
+/-- Ordered association list of labelled recursive continuations. -/
+inductive RecType.Branches (A C L : Type) where
+  | nil : RecType.Branches A C L
+  | cons (label : L) (head : RecType A C L) (tail : RecType.Branches A C L) :
+    RecType.Branches A C L
 deriving DecidableEq
 end
 
-/-- Association-list entries of a recursive global branch list, in order. -/
-def RecGlobalType.Branches.entries {P S L : Type} (branches : RecGlobalType.Branches P S L) :
-    List (L × RecGlobalType P S L) :=
+/-- Association-list entries of a recursive branch list, in order. -/
+def RecType.Branches.entries {A C L : Type} (branches : RecType.Branches A C L) :
+    List (L × RecType A C L) :=
   match branches with
   | .nil => []
   | .cons label head tail => (label, head) :: tail.entries
 
-/-- Labels of a recursive global branch list, in order. -/
-def RecGlobalType.Branches.labels {P S L : Type} (branches : RecGlobalType.Branches P S L) :
+/-- Labels of a recursive branch list, in order. -/
+def RecType.Branches.labels {A C L : Type} (branches : RecType.Branches A C L) :
     List L :=
   branches.entries.map Prod.fst
 
 /-- First match on the raw ordered list, or `none` if absent. -/
-def RecGlobalType.Branches.lookup {P S L : Type} [DecidableEq L]
-    (branches : RecGlobalType.Branches P S L) (label : L) : Option (RecGlobalType P S L) :=
+def RecType.Branches.lookup {A C L : Type} [DecidableEq L]
+    (branches : RecType.Branches A C L) (label : L) : Option (RecType A C L) :=
   match branches with
   | .nil => none
   | .cons entryLabel head tail => if label = entryLabel then some head else tail.lookup label
 
 mutual
-/-- Number of syntactic positions (constructor occurrences) of a recursive global type. -/
-def RecGlobalType.nodeCount {P S L : Type} : RecGlobalType P S L → Nat
+/-- Number of syntactic positions (constructor occurrences) of a recursive type. -/
+def RecType.nodeCount {A C L : Type} : RecType A C L → Nat
   | .end => 1
-  | .msg _ _ _ next => next.nodeCount + 1
-  | .choice _ _ branches => branches.nodeCount + 1
+  | .act _ next => next.nodeCount + 1
+  | .choice _ branches => branches.nodeCount + 1
   | .mu body => body.nodeCount + 1
   | .var _ => 1
 
 /-- Number of syntactic positions of the continuations of a branch list. -/
-def RecGlobalType.Branches.nodeCount {P S L : Type} : RecGlobalType.Branches P S L → Nat
+def RecType.Branches.nodeCount {A C L : Type} : RecType.Branches A C L → Nat
   | .nil => 0
   | .cons _ head tail => head.nodeCount + tail.nodeCount
 end
 
 mutual
 /-- Every variable is bound when `bound` binders enclose the type. -/
-def RecGlobalType.closedAt {P S L : Type} : Nat → RecGlobalType P S L → Bool
+def RecType.closedAt {A C L : Type} : Nat → RecType A C L → Bool
   | _, .end => true
-  | bound, .msg _ _ _ next => next.closedAt bound
-  | bound, .choice _ _ branches => branches.closedAt bound
+  | bound, .act _ next => next.closedAt bound
+  | bound, .choice _ branches => branches.closedAt bound
   | bound, .mu body => body.closedAt (bound + 1)
   | bound, .var index => decide (index < bound)
 
 /-- Every variable of every continuation is bound under `bound` binders. -/
-def RecGlobalType.Branches.closedAt {P S L : Type} : Nat → RecGlobalType.Branches P S L → Bool
+def RecType.Branches.closedAt {A C L : Type} : Nat → RecType.Branches A C L → Bool
   | _, .nil => true
   | bound, .cons _ head tail => head.closedAt bound && tail.closedAt bound
 end
 
-/-- A closed recursive global type has no free recursion variable. -/
-def RecGlobalType.Closed {P S L : Type} (G : RecGlobalType P S L) : Prop :=
+/-- A closed recursive type has no free recursion variable. -/
+def RecType.Closed {A C L : Type} (G : RecType A C L) : Prop :=
   G.closedAt 0 = true
 
-/-- Closedness of recursive global types is decidable by `closedAt`. -/
-instance RecGlobalType.decidableClosed {P S L : Type} (G : RecGlobalType P S L) :
+/-- Closedness of recursive types is decidable by `closedAt`. -/
+instance RecType.decidableClosed {A C L : Type} (G : RecType A C L) :
     Decidable G.Closed :=
   inferInstanceAs (Decidable (G.closedAt 0 = true))
 
 mutual
-/-- Own-binder guard check. `entered` counts the binders entered since the last action
-prefix: a message or choice resets it to zero, `mu` raises it, and `var index` passes
-exactly when `entered ≤ index`, that is when its own binder lies outside that run. -/
-def RecGlobalType.guardedAt {P S L : Type} : Nat → RecGlobalType P S L → Bool
+/-- Own-binder guard check. `entered` counts the binders entered since the last action or
+choice prefix: an action or a choice resets it to zero, `mu` raises it, and `var index` passes
+exactly when `entered ≤ index`, that is when its own binder lies outside that run. This
+constrains every bound occurrence; a free variable has an index at least the number of
+enclosing binders, so it always passes `guardedAt 0` (`Closed` excludes it). -/
+def RecType.guardedAt {A C L : Type} : Nat → RecType A C L → Bool
   | _, .end => true
-  | _, .msg _ _ _ next => next.guardedAt 0
-  | _, .choice _ _ branches => branches.guardedAt
+  | _, .act _ next => next.guardedAt 0
+  | _, .choice _ branches => branches.guardedAt
   | entered, .mu body => body.guardedAt (entered + 1)
   | entered, .var index => decide (entered ≤ index)
 
 /-- Own-binder guard check of the continuations of a choice (each starts after a prefix). -/
-def RecGlobalType.Branches.guardedAt {P S L : Type} : RecGlobalType.Branches P S L → Bool
+def RecType.Branches.guardedAt {A C L : Type} : RecType.Branches A C L → Bool
   | .nil => true
   | .cons _ head tail => head.guardedAt 0 && tail.guardedAt
 end
 
-/-- Every variable is guarded by an action prefix strictly inside its own binder. -/
-def RecGlobalType.Guarded {P S L : Type} (G : RecGlobalType P S L) : Prop :=
+/-- Every bound occurrence of a variable is guarded by an action or choice prefix strictly
+inside its own binder. Free variables always pass `guardedAt 0`; `Closed` excludes them. -/
+def RecType.Guarded {A C L : Type} (G : RecType A C L) : Prop :=
   G.guardedAt 0 = true
 
-/-- Guardedness of recursive global types is decidable by `guardedAt`. -/
-instance RecGlobalType.decidableGuarded {P S L : Type} (G : RecGlobalType P S L) :
+/-- Guardedness of recursive types is decidable by `guardedAt`. -/
+instance RecType.decidableGuarded {A C L : Type} (G : RecType A C L) :
     Decidable G.Guarded :=
   inferInstanceAs (Decidable (G.guardedAt 0 = true))
 
 mutual
 /-- Label validity: every choice has a nonempty branch list with distinct labels. -/
-inductive RecGlobalType.LabelsValid {P S L : Type} : RecGlobalType P S L → Prop where
-  | end : RecGlobalType.LabelsValid .end
-  | msg {sender receiver : P} {payload : S} {next : RecGlobalType P S L} :
-    RecGlobalType.LabelsValid next →
-      RecGlobalType.LabelsValid (.msg sender receiver payload next)
-  | choice {sender receiver : P} {branches : RecGlobalType.Branches P S L} :
-    branches ≠ .nil → RecGlobalType.Branches.LabelsValid branches →
-      RecGlobalType.LabelsValid (.choice sender receiver branches)
-  | mu {body : RecGlobalType P S L} :
-    RecGlobalType.LabelsValid body → RecGlobalType.LabelsValid (.mu body)
-  | var {index : Nat} : RecGlobalType.LabelsValid (.var index)
+inductive RecType.LabelsValid {A C L : Type} : RecType A C L → Prop where
+  | end : RecType.LabelsValid .end
+  | act {head : A} {next : RecType A C L} :
+    RecType.LabelsValid next →
+      RecType.LabelsValid (.act head next)
+  | choice {head : C} {branches : RecType.Branches A C L} :
+    branches ≠ .nil → RecType.Branches.LabelsValid branches →
+      RecType.LabelsValid (.choice head branches)
+  | mu {body : RecType A C L} :
+    RecType.LabelsValid body → RecType.LabelsValid (.mu body)
+  | var {index : Nat} : RecType.LabelsValid (.var index)
 
 /-- Label validity of a branch list: distinct labels and label-valid continuations. -/
-inductive RecGlobalType.Branches.LabelsValid {P S L : Type} :
-    RecGlobalType.Branches P S L → Prop where
-  | nil : RecGlobalType.Branches.LabelsValid .nil
-  | cons {label : L} {head : RecGlobalType P S L} {tail : RecGlobalType.Branches P S L} :
-    label ∉ tail.labels → RecGlobalType.LabelsValid head →
-      RecGlobalType.Branches.LabelsValid tail →
-        RecGlobalType.Branches.LabelsValid (.cons label head tail)
+inductive RecType.Branches.LabelsValid {A C L : Type} :
+    RecType.Branches A C L → Prop where
+  | nil : RecType.Branches.LabelsValid .nil
+  | cons {label : L} {head : RecType A C L} {tail : RecType.Branches A C L} :
+    label ∉ tail.labels → RecType.LabelsValid head →
+      RecType.Branches.LabelsValid tail →
+        RecType.Branches.LabelsValid (.cons label head tail)
 end
 
 mutual
-/-- Boolean label-validity checker for recursive global types. -/
-def RecGlobalType.labelsCheck {P S L : Type} [DecidableEq L] : RecGlobalType P S L → Bool
+/-- Boolean label-validity checker for recursive types. -/
+def RecType.labelsCheck {A C L : Type} [DecidableEq L] : RecType A C L → Bool
   | .end => true
-  | .msg _ _ _ next => next.labelsCheck
-  | .choice _ _ branches =>
+  | .act _ next => next.labelsCheck
+  | .choice _ branches =>
     !branches.labels.isEmpty && decide branches.labels.Nodup && branches.labelsCheck
   | .mu body => body.labelsCheck
   | .var _ => true
 
-/-- Boolean label-validity checker for recursive global branch lists. -/
-def RecGlobalType.Branches.labelsCheck {P S L : Type} [DecidableEq L] :
-    RecGlobalType.Branches P S L → Bool
+/-- Boolean label-validity checker for recursive branch lists. -/
+def RecType.Branches.labelsCheck {A C L : Type} [DecidableEq L] :
+    RecType.Branches A C L → Bool
   | .nil => true
   | .cons label head tail =>
     decide (label ∉ tail.labels) && head.labelsCheck && tail.labelsCheck
 end
 
 mutual
-/-- Entries of a recursive global branch list are nonempty exactly for `cons`. -/
-private theorem RecGlobalType.Branches.labels_eq_nil_iff {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L), branches.labels = [] ↔ branches = .nil
-  | .nil => by simp [RecGlobalType.Branches.labels, RecGlobalType.Branches.entries]
-  | .cons _ _ _ => by simp [RecGlobalType.Branches.labels, RecGlobalType.Branches.entries]
+/-- Entries of a recursive branch list are nonempty exactly for `cons`. -/
+private theorem RecType.Branches.labels_eq_nil_iff {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L), branches.labels = [] ↔ branches = .nil
+  | .nil => by simp [RecType.Branches.labels, RecType.Branches.entries]
+  | .cons _ _ _ => by simp [RecType.Branches.labels, RecType.Branches.entries]
 end
 
 /-- Labels of a `cons` branch list. -/
-private theorem RecGlobalType.Branches.labels_cons {P S L : Type} (label : L)
-    (head : RecGlobalType P S L) (tail : RecGlobalType.Branches P S L) :
-    (RecGlobalType.Branches.cons label head tail).labels = label :: tail.labels := by
-  simp [RecGlobalType.Branches.labels, RecGlobalType.Branches.entries]
+private theorem RecType.Branches.labels_cons {A C L : Type} (label : L)
+    (head : RecType A C L) (tail : RecType.Branches A C L) :
+    (RecType.Branches.cons label head tail).labels = label :: tail.labels := by
+  simp [RecType.Branches.labels, RecType.Branches.entries]
 
 mutual
 /-- The Boolean checker decides label validity (term part of the mutual induction). -/
-private theorem RecGlobalType.labelsCheck_iff_aux {P S L : Type} [DecidableEq L] :
-    ∀ (G : RecGlobalType P S L), G.labelsCheck = true ↔ G.LabelsValid
-  | .end => by simp [RecGlobalType.labelsCheck, RecGlobalType.LabelsValid.end]
-  | .msg _ _ _ next => by
-    rw [show (RecGlobalType.msg _ _ _ next).labelsCheck = next.labelsCheck from rfl,
-      RecGlobalType.labelsCheck_iff_aux next]
-    exact ⟨RecGlobalType.LabelsValid.msg, fun h => by cases h; assumption⟩
-  | .choice _ _ branches => by
-    have ih := RecGlobalType.Branches.labelsCheck_iff_aux branches
-    have hnodup := RecGlobalType.Branches.labels_nodup_of_labelsValid branches
-    simp only [RecGlobalType.labelsCheck, Bool.and_eq_true, Bool.not_eq_true',
+private theorem RecType.labelsCheck_iff_aux {A C L : Type} [DecidableEq L] :
+    ∀ (G : RecType A C L), G.labelsCheck = true ↔ G.LabelsValid
+  | .end => by simp [RecType.labelsCheck, RecType.LabelsValid.end]
+  | .act _ next => by
+    rw [show (RecType.act _ next).labelsCheck = next.labelsCheck from rfl,
+      RecType.labelsCheck_iff_aux next]
+    exact ⟨RecType.LabelsValid.act, fun h => by cases h; assumption⟩
+  | .choice _ branches => by
+    have ih := RecType.Branches.labelsCheck_iff_aux branches
+    have hnodup := RecType.Branches.labels_nodup_of_labelsValid branches
+    simp only [RecType.labelsCheck, Bool.and_eq_true, Bool.not_eq_true',
       List.isEmpty_eq_false_iff, decide_eq_true_eq, ih]
     constructor
     · rintro ⟨⟨hne, _⟩, hv⟩
-      exact RecGlobalType.LabelsValid.choice
-        (fun h => hne ((RecGlobalType.Branches.labels_eq_nil_iff branches).2 h)) hv
+      exact RecType.LabelsValid.choice
+        (fun h => hne ((RecType.Branches.labels_eq_nil_iff branches).2 h)) hv
     · intro h
       cases h with
       | choice hne hv =>
-        exact ⟨⟨fun h => hne ((RecGlobalType.Branches.labels_eq_nil_iff branches).1 h),
+        exact ⟨⟨fun h => hne ((RecType.Branches.labels_eq_nil_iff branches).1 h),
           hnodup hv⟩, hv⟩
   | .mu body => by
-    rw [show (RecGlobalType.mu body).labelsCheck = body.labelsCheck from rfl,
-      RecGlobalType.labelsCheck_iff_aux body]
-    exact ⟨RecGlobalType.LabelsValid.mu, fun h => by cases h; assumption⟩
-  | .var _ => by simp [RecGlobalType.labelsCheck, RecGlobalType.LabelsValid.var]
+    rw [show (RecType.mu body).labelsCheck = body.labelsCheck from rfl,
+      RecType.labelsCheck_iff_aux body]
+    exact ⟨RecType.LabelsValid.mu, fun h => by cases h; assumption⟩
+  | .var _ => by simp [RecType.labelsCheck, RecType.LabelsValid.var]
 
 /-- The Boolean checker decides label validity (branch part of the mutual induction). -/
-private theorem RecGlobalType.Branches.labelsCheck_iff_aux {P S L : Type} [DecidableEq L] :
-    ∀ (branches : RecGlobalType.Branches P S L),
+private theorem RecType.Branches.labelsCheck_iff_aux {A C L : Type} [DecidableEq L] :
+    ∀ (branches : RecType.Branches A C L),
       branches.labelsCheck = true ↔ branches.LabelsValid
-  | .nil => by simp [RecGlobalType.Branches.labelsCheck, RecGlobalType.Branches.LabelsValid.nil]
+  | .nil => by simp [RecType.Branches.labelsCheck, RecType.Branches.LabelsValid.nil]
   | .cons label head tail => by
-    have ih := RecGlobalType.labelsCheck_iff_aux head
-    have ih' := RecGlobalType.Branches.labelsCheck_iff_aux tail
-    simp only [RecGlobalType.Branches.labelsCheck, Bool.and_eq_true, decide_eq_true_eq, ih, ih']
+    have ih := RecType.labelsCheck_iff_aux head
+    have ih' := RecType.Branches.labelsCheck_iff_aux tail
+    simp only [RecType.Branches.labelsCheck, Bool.and_eq_true, decide_eq_true_eq, ih, ih']
     constructor
     · rintro ⟨⟨hl, hh⟩, ht⟩
-      exact RecGlobalType.Branches.LabelsValid.cons hl hh ht
+      exact RecType.Branches.LabelsValid.cons hl hh ht
     · intro h
       cases h with
       | cons hl hh ht => exact ⟨⟨hl, hh⟩, ht⟩
 
 /-- Label-valid branch lists have distinct labels. -/
-private theorem RecGlobalType.Branches.labels_nodup_of_labelsValid {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L), branches.LabelsValid → branches.labels.Nodup
-  | .nil, _ => by simp [RecGlobalType.Branches.labels, RecGlobalType.Branches.entries]
+private theorem RecType.Branches.labels_nodup_of_labelsValid {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L), branches.LabelsValid → branches.labels.Nodup
+  | .nil, _ => by simp [RecType.Branches.labels, RecType.Branches.entries]
   | .cons label head tail, h => by
     cases h with
     | cons hl _ ht =>
-      rw [RecGlobalType.Branches.labels_cons]
-      exact List.nodup_cons.2 ⟨hl, RecGlobalType.Branches.labels_nodup_of_labelsValid tail ht⟩
+      rw [RecType.Branches.labels_cons]
+      exact List.nodup_cons.2 ⟨hl, RecType.Branches.labels_nodup_of_labelsValid tail ht⟩
 end
 
-/-- The Boolean checker decides label validity of recursive global types. -/
-theorem RecGlobalType.labelsCheck_iff {P S L : Type} [DecidableEq L] (G : RecGlobalType P S L) :
+/-- The Boolean checker decides label validity of recursive types. -/
+theorem RecType.labelsCheck_iff {A C L : Type} [DecidableEq L] (G : RecType A C L) :
     G.labelsCheck = true ↔ G.LabelsValid := by
-  exact RecGlobalType.labelsCheck_iff_aux G
+  exact RecType.labelsCheck_iff_aux G
 
 mutual
 /-- Shift every free index at least `cutoff` up by one. -/
-def RecGlobalType.liftAt {P S L : Type} : Nat → RecGlobalType P S L → RecGlobalType P S L
+def RecType.liftAt {A C L : Type} : Nat → RecType A C L → RecType A C L
   | _, .end => .end
-  | cutoff, .msg sender receiver payload next =>
-    .msg sender receiver payload (next.liftAt cutoff)
-  | cutoff, .choice sender receiver branches => .choice sender receiver (branches.liftAt cutoff)
+  | cutoff, .act head next =>
+    .act head (next.liftAt cutoff)
+  | cutoff, .choice head branches => .choice head (branches.liftAt cutoff)
   | cutoff, .mu body => .mu (body.liftAt (cutoff + 1))
   | cutoff, .var index => if cutoff ≤ index then .var (index + 1) else .var index
 
 /-- Shift every free index at least `cutoff` up by one in each continuation. -/
-def RecGlobalType.Branches.liftAt {P S L : Type} :
-    Nat → RecGlobalType.Branches P S L → RecGlobalType.Branches P S L
+def RecType.Branches.liftAt {A C L : Type} :
+    Nat → RecType.Branches A C L → RecType.Branches A C L
   | _, .nil => .nil
   | cutoff, .cons label head tail => .cons label (head.liftAt cutoff) (tail.liftAt cutoff)
 end
@@ -322,20 +328,20 @@ end
 mutual
 /-- Substitute `value` for index `index`, lifting `value` under binders and lowering the
 free indices above `index` (the binder of `index` is removed). -/
-def RecGlobalType.substAt {P S L : Type} :
-    RecGlobalType P S L → Nat → RecGlobalType P S L → RecGlobalType P S L
+def RecType.substAt {A C L : Type} :
+    RecType A C L → Nat → RecType A C L → RecType A C L
   | .end, _, _ => .end
-  | .msg sender receiver payload next, index, value =>
-    .msg sender receiver payload (next.substAt index value)
-  | .choice sender receiver branches, index, value =>
-    .choice sender receiver (branches.substAt index value)
+  | .act head next, index, value =>
+    .act head (next.substAt index value)
+  | .choice head branches, index, value =>
+    .choice head (branches.substAt index value)
   | .mu body, index, value => .mu (body.substAt (index + 1) (value.liftAt 0))
   | .var other, index, value =>
     if other < index then .var other else if other = index then value else .var (other - 1)
 
 /-- Substitution in every continuation of a branch list. -/
-def RecGlobalType.Branches.substAt {P S L : Type} :
-    RecGlobalType.Branches P S L → Nat → RecGlobalType P S L → RecGlobalType.Branches P S L
+def RecType.Branches.substAt {A C L : Type} :
+    RecType.Branches A C L → Nat → RecType A C L → RecType.Branches A C L
   | .nil, _, _ => .nil
   | .cons label head tail, index, value =>
     .cons label (head.substAt index value) (tail.substAt index value)
@@ -343,173 +349,174 @@ end
 
 /-- One-step unfolding: `mu body` becomes `body` with `mu body` for index 0; any other type
 is unchanged. -/
-def RecGlobalType.unfold {P S L : Type} : RecGlobalType P S L → RecGlobalType P S L
+def RecType.unfold {A C L : Type} : RecType A C L → RecType A C L
   | .mu body => body.substAt 0 (.mu body)
   | other => other
 
 /-- Number of leading `mu` binders. -/
-def RecGlobalType.leadingMus {P S L : Type} : RecGlobalType P S L → Nat
+def RecType.leadingMus {A C L : Type} : RecType A C L → Nat
   | .mu body => body.leadingMus + 1
   | _ => 0
 
 /-- Head normal form: unfold once per leading binder. The bound is structural (the number of
-leading binders of the presentation), not a chosen fuel. -/
-def RecGlobalType.hnf {P S L : Type} (G : RecGlobalType P S L) : RecGlobalType P S L :=
-  RecGlobalType.unfold^[G.leadingMus] G
+leading binders of the presentation), not a chosen fuel. It exposes a head only for closed
+guarded input (`hnf_ne_mu`, `hnf_ne_var`). -/
+def RecType.hnf {A C L : Type} (G : RecType A C L) : RecType A C L :=
+  RecType.unfold^[G.leadingMus] G
 
 mutual
 /-- Closedness is monotone in the number of enclosing binders. -/
-private theorem RecGlobalType.closedAt_mono {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (m n : Nat), m ≤ n → G.closedAt m = true →
+private theorem RecType.closedAt_mono {A C L : Type} :
+    ∀ (G : RecType A C L) (m n : Nat), m ≤ n → G.closedAt m = true →
       G.closedAt n = true
   | .end, _, _, _, _ => rfl
-  | .msg _ _ _ next, m, n, h, hc => RecGlobalType.closedAt_mono next m n h hc
-  | .choice _ _ branches, m, n, h, hc => RecGlobalType.Branches.closedAt_mono branches m n h hc
-  | .mu body, m, n, h, hc => RecGlobalType.closedAt_mono body (m + 1) (n + 1) (by omega) hc
+  | .act _ next, m, n, h, hc => RecType.closedAt_mono next m n h hc
+  | .choice _ branches, m, n, h, hc => RecType.Branches.closedAt_mono branches m n h hc
+  | .mu body, m, n, h, hc => RecType.closedAt_mono body (m + 1) (n + 1) (by omega) hc
   | .var _, _, _, h, hc => by
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc ⊢
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc ⊢
     omega
 
 /-- Closedness of branch lists is monotone in the number of enclosing binders. -/
-private theorem RecGlobalType.Branches.closedAt_mono {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (m n : Nat), m ≤ n →
+private theorem RecType.Branches.closedAt_mono {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (m n : Nat), m ≤ n →
       branches.closedAt m = true → branches.closedAt n = true
   | .nil, _, _, _, _ => rfl
   | .cons _ head tail, m, n, h, hc => by
-    simp only [RecGlobalType.Branches.closedAt, Bool.and_eq_true] at hc ⊢
-    exact ⟨RecGlobalType.closedAt_mono head m n h hc.1,
-      RecGlobalType.Branches.closedAt_mono tail m n h hc.2⟩
+    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc ⊢
+    exact ⟨RecType.closedAt_mono head m n h hc.1,
+      RecType.Branches.closedAt_mono tail m n h hc.2⟩
 end
 
 mutual
 /-- Shifting does not change a type closed under at most `cutoff` binders. -/
-private theorem RecGlobalType.liftAt_of_closedAt {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (bound cutoff : Nat), bound ≤ cutoff →
+private theorem RecType.liftAt_of_closedAt {A C L : Type} :
+    ∀ (G : RecType A C L) (bound cutoff : Nat), bound ≤ cutoff →
       G.closedAt bound = true → G.liftAt cutoff = G
   | .end, _, _, _, _ => rfl
-  | .msg _ _ _ next, bound, cutoff, h, hc => by
-    rw [show (RecGlobalType.msg _ _ _ next).liftAt cutoff = .msg _ _ _ (next.liftAt cutoff)
-      from rfl, RecGlobalType.liftAt_of_closedAt next bound cutoff h hc]
-  | .choice _ _ branches, bound, cutoff, h, hc => by
-    rw [show (RecGlobalType.choice _ _ branches).liftAt cutoff =
-      .choice _ _ (branches.liftAt cutoff) from rfl,
-      RecGlobalType.Branches.liftAt_of_closedAt branches bound cutoff h hc]
+  | .act _ next, bound, cutoff, h, hc => by
+    rw [show (RecType.act _ next).liftAt cutoff = .act _ (next.liftAt cutoff)
+      from rfl, RecType.liftAt_of_closedAt next bound cutoff h hc]
+  | .choice _ branches, bound, cutoff, h, hc => by
+    rw [show (RecType.choice _ branches).liftAt cutoff =
+      .choice _ (branches.liftAt cutoff) from rfl,
+      RecType.Branches.liftAt_of_closedAt branches bound cutoff h hc]
   | .mu body, bound, cutoff, h, hc => by
-    rw [show (RecGlobalType.mu body).liftAt cutoff = .mu (body.liftAt (cutoff + 1)) from rfl,
-      RecGlobalType.liftAt_of_closedAt body (bound + 1) (cutoff + 1) (by omega) hc]
+    rw [show (RecType.mu body).liftAt cutoff = .mu (body.liftAt (cutoff + 1)) from rfl,
+      RecType.liftAt_of_closedAt body (bound + 1) (cutoff + 1) (by omega) hc]
   | .var index, bound, cutoff, h, hc => by
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecGlobalType.liftAt]
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc
+    simp only [RecType.liftAt]
     have h1 : ¬ cutoff ≤ index := by omega
     simp only [h1, ↓reduceIte]
 
 /-- Shifting does not change a branch list closed under at most `cutoff` binders. -/
-private theorem RecGlobalType.Branches.liftAt_of_closedAt {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (bound cutoff : Nat), bound ≤ cutoff →
+private theorem RecType.Branches.liftAt_of_closedAt {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (bound cutoff : Nat), bound ≤ cutoff →
       branches.closedAt bound = true → branches.liftAt cutoff = branches
   | .nil, _, _, _, _ => rfl
   | .cons _ head tail, bound, cutoff, h, hc => by
-    simp only [RecGlobalType.Branches.closedAt, Bool.and_eq_true] at hc
-    rw [show (RecGlobalType.Branches.cons _ head tail).liftAt cutoff =
+    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
+    rw [show (RecType.Branches.cons _ head tail).liftAt cutoff =
       .cons _ (head.liftAt cutoff) (tail.liftAt cutoff) from rfl,
-      RecGlobalType.liftAt_of_closedAt head bound cutoff h hc.1,
-      RecGlobalType.Branches.liftAt_of_closedAt tail bound cutoff h hc.2]
+      RecType.liftAt_of_closedAt head bound cutoff h hc.1,
+      RecType.Branches.liftAt_of_closedAt tail bound cutoff h hc.2]
 end
 
 mutual
 /-- Substituting a closed type for index `index` leaves `index` binders to close. -/
-private theorem RecGlobalType.closedAt_substAt {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (index : Nat) (value : RecGlobalType P S L),
+private theorem RecType.closedAt_substAt {A C L : Type} :
+    ∀ (G : RecType A C L) (index : Nat) (value : RecType A C L),
       G.closedAt (index + 1) = true → value.closedAt 0 = true →
         (G.substAt index value).closedAt index = true
   | .end, _, _, _, _ => rfl
-  | .msg _ _ _ next, index, value, hc, hv =>
-    RecGlobalType.closedAt_substAt next index value hc hv
-  | .choice _ _ branches, index, value, hc, hv =>
-    RecGlobalType.Branches.closedAt_substAt branches index value hc hv
+  | .act _ next, index, value, hc, hv =>
+    RecType.closedAt_substAt next index value hc hv
+  | .choice _ branches, index, value, hc, hv =>
+    RecType.Branches.closedAt_substAt branches index value hc hv
   | .mu body, index, value, hc, hv => by
     change (body.substAt (index + 1) (value.liftAt 0)).closedAt (index + 1) = true
-    rw [RecGlobalType.liftAt_of_closedAt value 0 0 le_rfl hv]
-    exact RecGlobalType.closedAt_substAt body (index + 1) value hc hv
+    rw [RecType.liftAt_of_closedAt value 0 0 le_rfl hv]
+    exact RecType.closedAt_substAt body (index + 1) value hc hv
   | .var other, index, value, hc, hv => by
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecGlobalType.substAt]
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc
+    simp only [RecType.substAt]
     by_cases h1 : other < index
     · simp only [h1, ↓reduceIte]
-      simpa [RecGlobalType.closedAt] using h1
+      simpa [RecType.closedAt] using h1
     · have h2 : other = index := by omega
       subst h2
       simp only [Nat.lt_irrefl, ↓reduceIte]
-      exact RecGlobalType.closedAt_mono value 0 other (Nat.zero_le _) hv
+      exact RecType.closedAt_mono value 0 other (Nat.zero_le _) hv
 
 /-- Substitution of a closed type in a branch list. -/
-private theorem RecGlobalType.Branches.closedAt_substAt {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (index : Nat) (value : RecGlobalType P S L),
+private theorem RecType.Branches.closedAt_substAt {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (index : Nat) (value : RecType A C L),
       branches.closedAt (index + 1) = true → value.closedAt 0 = true →
         (branches.substAt index value).closedAt index = true
   | .nil, _, _, _, _ => rfl
   | .cons _ head tail, index, value, hc, hv => by
-    simp only [RecGlobalType.Branches.closedAt, Bool.and_eq_true] at hc
+    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
     change (head.substAt index value).closedAt index &&
       (tail.substAt index value).closedAt index = true
-    rw [RecGlobalType.closedAt_substAt head index value hc.1 hv,
-      RecGlobalType.Branches.closedAt_substAt tail index value hc.2 hv]
+    rw [RecType.closedAt_substAt head index value hc.1 hv,
+      RecType.Branches.closedAt_substAt tail index value hc.2 hv]
     rfl
 end
 
 /-- Unfolding preserves closedness. -/
-theorem RecGlobalType.closed_unfold {P S L : Type} {G : RecGlobalType P S L} (hc : G.Closed) :
+theorem RecType.closed_unfold {A C L : Type} {G : RecType A C L} (hc : G.Closed) :
     G.unfold.Closed := by
   cases G with
-  | mu body => exact RecGlobalType.closedAt_substAt body 0 (.mu body) hc hc
+  | mu body => exact RecType.closedAt_substAt body 0 (.mu body) hc hc
   | _ => exact hc
 
 mutual
 /-- Guardedness is antitone in the number of binders entered since the last prefix. -/
-private theorem RecGlobalType.guardedAt_mono {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (m n : Nat), m ≤ n → G.guardedAt n = true →
+private theorem RecType.guardedAt_mono {A C L : Type} :
+    ∀ (G : RecType A C L) (m n : Nat), m ≤ n → G.guardedAt n = true →
       G.guardedAt m = true
   | .end, _, _, _, _ => rfl
-  | .msg _ _ _ _, _, _, _, hg => hg
-  | .choice _ _ _, _, _, _, hg => hg
-  | .mu body, m, n, h, hg => RecGlobalType.guardedAt_mono body (m + 1) (n + 1) (by omega) hg
+  | .act _ _, _, _, _, hg => hg
+  | .choice _ _, _, _, _, hg => hg
+  | .mu body, m, n, h, hg => RecType.guardedAt_mono body (m + 1) (n + 1) (by omega) hg
   | .var _, _, _, h, hg => by
-    simp only [RecGlobalType.guardedAt, decide_eq_true_eq] at hg ⊢
+    simp only [RecType.guardedAt, decide_eq_true_eq] at hg ⊢
     omega
 end
 
 /-- A type closed and guarded under `bound` binders is guarded at every count: no variable
 occurs before its first action prefix. -/
-private theorem RecGlobalType.guardedAt_of_closedAt {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (bound : Nat), G.closedAt bound = true →
+private theorem RecType.guardedAt_of_closedAt {A C L : Type} :
+    ∀ (G : RecType A C L) (bound : Nat), G.closedAt bound = true →
       G.guardedAt bound = true → ∀ entered, G.guardedAt entered = true
   | .end, _, _, _, _ => rfl
-  | .msg _ _ _ _, _, _, hg, _ => hg
-  | .choice _ _ _, _, _, hg, _ => hg
+  | .act _ _, _, _, hg, _ => hg
+  | .choice _ _, _, _, hg, _ => hg
   | .mu body, bound, hc, hg, entered =>
-    RecGlobalType.guardedAt_of_closedAt body (bound + 1) hc hg (entered + 1)
+    RecType.guardedAt_of_closedAt body (bound + 1) hc hg (entered + 1)
   | .var _, _, hc, hg, _ => by
-    simp only [RecGlobalType.closedAt, RecGlobalType.guardedAt, decide_eq_true_eq] at hc hg
+    simp only [RecType.closedAt, RecType.guardedAt, decide_eq_true_eq] at hc hg
     omega
 
 mutual
 /-- Substituting a closed type guarded at every count preserves guardedness. -/
-private theorem RecGlobalType.guardedAt_substAt {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (index entered : Nat) (value : RecGlobalType P S L),
+private theorem RecType.guardedAt_substAt {A C L : Type} :
+    ∀ (G : RecType A C L) (index entered : Nat) (value : RecType A C L),
       G.guardedAt entered = true → G.closedAt (index + 1) = true → value.closedAt 0 = true →
         (∀ m, value.guardedAt m = true) → (G.substAt index value).guardedAt entered = true
   | .end, _, _, _, _, _, _, _ => rfl
-  | .msg _ _ _ next, index, _, value, hg, hc, hv, hvg =>
-    RecGlobalType.guardedAt_substAt next index 0 value hg hc hv hvg
-  | .choice _ _ branches, index, _, value, hg, hc, hv, hvg =>
-    RecGlobalType.Branches.guardedAt_substAt branches index value hg hc hv hvg
+  | .act _ next, index, _, value, hg, hc, hv, hvg =>
+    RecType.guardedAt_substAt next index 0 value hg hc hv hvg
+  | .choice _ branches, index, _, value, hg, hc, hv, hvg =>
+    RecType.Branches.guardedAt_substAt branches index value hg hc hv hvg
   | .mu body, index, entered, value, hg, hc, hv, hvg => by
     change (body.substAt (index + 1) (value.liftAt 0)).guardedAt (entered + 1) = true
-    rw [RecGlobalType.liftAt_of_closedAt value 0 0 le_rfl hv]
-    exact RecGlobalType.guardedAt_substAt body (index + 1) (entered + 1) value hg hc hv hvg
+    rw [RecType.liftAt_of_closedAt value 0 0 le_rfl hv]
+    exact RecType.guardedAt_substAt body (index + 1) (entered + 1) value hg hc hv hvg
   | .var other, index, entered, value, hg, hc, _, hvg => by
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecGlobalType.substAt]
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc
+    simp only [RecType.substAt]
     by_cases h1 : other < index
     · simp only [h1, ↓reduceIte]
       exact hg
@@ -519,355 +526,354 @@ private theorem RecGlobalType.guardedAt_substAt {P S L : Type} :
       exact hvg entered
 
 /-- Substitution in a branch list preserves guardedness. -/
-private theorem RecGlobalType.Branches.guardedAt_substAt {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (index : Nat) (value : RecGlobalType P S L),
+private theorem RecType.Branches.guardedAt_substAt {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (index : Nat) (value : RecType A C L),
       branches.guardedAt = true → branches.closedAt (index + 1) = true →
         value.closedAt 0 = true → (∀ m, value.guardedAt m = true) →
           (branches.substAt index value).guardedAt = true
   | .nil, _, _, _, _, _, _ => rfl
   | .cons _ head tail, index, value, hg, hc, hv, hvg => by
-    simp only [RecGlobalType.Branches.guardedAt, RecGlobalType.Branches.closedAt,
+    simp only [RecType.Branches.guardedAt, RecType.Branches.closedAt,
       Bool.and_eq_true] at hg hc
     change (head.substAt index value).guardedAt 0 && (tail.substAt index value).guardedAt = true
-    rw [RecGlobalType.guardedAt_substAt head index 0 value hg.1 hc.1 hv hvg,
-      RecGlobalType.Branches.guardedAt_substAt tail index value hg.2 hc.2 hv hvg]
+    rw [RecType.guardedAt_substAt head index 0 value hg.1 hc.1 hv hvg,
+      RecType.Branches.guardedAt_substAt tail index value hg.2 hc.2 hv hvg]
     rfl
 end
 
 /-- Unfolding a closed guarded type preserves guardedness. -/
-theorem RecGlobalType.guarded_unfold {P S L : Type} {G : RecGlobalType P S L}
+theorem RecType.guarded_unfold {A C L : Type} {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) : G.unfold.Guarded := by
   cases G with
   | mu body =>
-    exact RecGlobalType.guardedAt_substAt body 0 0 (.mu body)
-      (RecGlobalType.guardedAt_mono body 0 1 (Nat.zero_le _) hg) hc hc
-      (RecGlobalType.guardedAt_of_closedAt (.mu body) 0 hc hg)
+    exact RecType.guardedAt_substAt body 0 0 (.mu body)
+      (RecType.guardedAt_mono body 0 1 (Nat.zero_le _) hg) hc hc
+      (RecType.guardedAt_of_closedAt (.mu body) 0 hc hg)
   | _ => exact hg
 
 mutual
 /-- Shifting does not change labels. -/
-private theorem RecGlobalType.Branches.labels_liftAt {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (cutoff : Nat),
+private theorem RecType.Branches.labels_liftAt {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (cutoff : Nat),
       (branches.liftAt cutoff).labels = branches.labels
   | .nil, _ => rfl
   | .cons label _ tail, cutoff => by
-    change (RecGlobalType.Branches.cons label _ (tail.liftAt cutoff)).labels = _
-    rw [RecGlobalType.Branches.labels_cons, RecGlobalType.Branches.labels_cons,
-      RecGlobalType.Branches.labels_liftAt tail cutoff]
+    change (RecType.Branches.cons label _ (tail.liftAt cutoff)).labels = _
+    rw [RecType.Branches.labels_cons, RecType.Branches.labels_cons,
+      RecType.Branches.labels_liftAt tail cutoff]
 end
 
 mutual
 /-- Substitution does not change labels. -/
-private theorem RecGlobalType.Branches.labels_substAt {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (index : Nat) (value : RecGlobalType P S L),
+private theorem RecType.Branches.labels_substAt {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (index : Nat) (value : RecType A C L),
       (branches.substAt index value).labels = branches.labels
   | .nil, _, _ => rfl
   | .cons label _ tail, index, value => by
-    change (RecGlobalType.Branches.cons label _ (tail.substAt index value)).labels = _
-    rw [RecGlobalType.Branches.labels_cons, RecGlobalType.Branches.labels_cons,
-      RecGlobalType.Branches.labels_substAt tail index value]
+    change (RecType.Branches.cons label _ (tail.substAt index value)).labels = _
+    rw [RecType.Branches.labels_cons, RecType.Branches.labels_cons,
+      RecType.Branches.labels_substAt tail index value]
 end
 
 mutual
 /-- Shifting preserves label validity. -/
-private theorem RecGlobalType.labelsValid_liftAt {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (cutoff : Nat), G.LabelsValid → (G.liftAt cutoff).LabelsValid
+private theorem RecType.labelsValid_liftAt {A C L : Type} :
+    ∀ (G : RecType A C L) (cutoff : Nat), G.LabelsValid → (G.liftAt cutoff).LabelsValid
   | .end, _, h => h
-  | .msg _ _ _ next, cutoff, h => by
+  | .act _ next, cutoff, h => by
     cases h with
-    | msg h => exact RecGlobalType.LabelsValid.msg (RecGlobalType.labelsValid_liftAt next cutoff h)
-  | .choice _ _ branches, cutoff, h => by
+    | act h => exact RecType.LabelsValid.act (RecType.labelsValid_liftAt next cutoff h)
+  | .choice _ branches, cutoff, h => by
     cases h with
     | choice hne h =>
-      refine RecGlobalType.LabelsValid.choice ?_
-        (RecGlobalType.Branches.labelsValid_liftAt branches cutoff h)
+      refine RecType.LabelsValid.choice ?_
+        (RecType.Branches.labelsValid_liftAt branches cutoff h)
       cases branches with
       | nil => exact absurd rfl hne
-      | cons _ _ _ => exact fun h => by simp [RecGlobalType.Branches.liftAt] at h
+      | cons _ _ _ => exact fun h => by simp [RecType.Branches.liftAt] at h
   | .mu body, cutoff, h => by
     cases h with
-    | mu h => exact RecGlobalType.LabelsValid.mu (RecGlobalType.labelsValid_liftAt body _ h)
+    | mu h => exact RecType.LabelsValid.mu (RecType.labelsValid_liftAt body _ h)
   | .var index, cutoff, _ => by
-    simp only [RecGlobalType.liftAt]
-    split <;> exact RecGlobalType.LabelsValid.var
+    simp only [RecType.liftAt]
+    split <;> exact RecType.LabelsValid.var
 
 /-- Shifting preserves label validity of branch lists. -/
-private theorem RecGlobalType.Branches.labelsValid_liftAt {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (cutoff : Nat),
+private theorem RecType.Branches.labelsValid_liftAt {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (cutoff : Nat),
       branches.LabelsValid → (branches.liftAt cutoff).LabelsValid
   | .nil, _, h => h
   | .cons _ head tail, cutoff, h => by
     cases h with
     | cons hl hh ht =>
-      exact RecGlobalType.Branches.LabelsValid.cons
-        (by rw [RecGlobalType.Branches.labels_liftAt]; exact hl)
-        (RecGlobalType.labelsValid_liftAt head cutoff hh)
-        (RecGlobalType.Branches.labelsValid_liftAt tail cutoff ht)
+      exact RecType.Branches.LabelsValid.cons
+        (by rw [RecType.Branches.labels_liftAt]; exact hl)
+        (RecType.labelsValid_liftAt head cutoff hh)
+        (RecType.Branches.labelsValid_liftAt tail cutoff ht)
 end
 
 mutual
 /-- Substituting a label-valid type preserves label validity. -/
-private theorem RecGlobalType.labelsValid_substAt {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (index : Nat) (value : RecGlobalType P S L),
+private theorem RecType.labelsValid_substAt {A C L : Type} :
+    ∀ (G : RecType A C L) (index : Nat) (value : RecType A C L),
       G.LabelsValid → value.LabelsValid → (G.substAt index value).LabelsValid
   | .end, _, _, h, _ => h
-  | .msg _ _ _ next, index, value, h, hv => by
+  | .act _ next, index, value, h, hv => by
     cases h with
-    | msg h =>
-      exact RecGlobalType.LabelsValid.msg (RecGlobalType.labelsValid_substAt next index value h hv)
-  | .choice _ _ branches, index, value, h, hv => by
+    | act h =>
+      exact RecType.LabelsValid.act (RecType.labelsValid_substAt next index value h hv)
+  | .choice _ branches, index, value, h, hv => by
     cases h with
     | choice hne h =>
-      refine RecGlobalType.LabelsValid.choice ?_
-        (RecGlobalType.Branches.labelsValid_substAt branches index value h hv)
+      refine RecType.LabelsValid.choice ?_
+        (RecType.Branches.labelsValid_substAt branches index value h hv)
       cases branches with
       | nil => exact absurd rfl hne
-      | cons _ _ _ => exact fun h => by simp [RecGlobalType.Branches.substAt] at h
+      | cons _ _ _ => exact fun h => by simp [RecType.Branches.substAt] at h
   | .mu body, index, value, h, hv => by
     cases h with
     | mu h =>
-      exact RecGlobalType.LabelsValid.mu (RecGlobalType.labelsValid_substAt body (index + 1)
-        (value.liftAt 0) h (RecGlobalType.labelsValid_liftAt value 0 hv))
+      exact RecType.LabelsValid.mu (RecType.labelsValid_substAt body (index + 1)
+        (value.liftAt 0) h (RecType.labelsValid_liftAt value 0 hv))
   | .var other, index, value, _, hv => by
-    simp only [RecGlobalType.substAt]
+    simp only [RecType.substAt]
     split
-    · exact RecGlobalType.LabelsValid.var
+    · exact RecType.LabelsValid.var
     · split
       · exact hv
-      · exact RecGlobalType.LabelsValid.var
+      · exact RecType.LabelsValid.var
 
 /-- Substitution in a branch list preserves label validity. -/
-private theorem RecGlobalType.Branches.labelsValid_substAt {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (index : Nat) (value : RecGlobalType P S L),
+private theorem RecType.Branches.labelsValid_substAt {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (index : Nat) (value : RecType A C L),
       branches.LabelsValid → value.LabelsValid → (branches.substAt index value).LabelsValid
   | .nil, _, _, h, _ => h
   | .cons _ head tail, index, value, h, hv => by
     cases h with
     | cons hl hh ht =>
-      exact RecGlobalType.Branches.LabelsValid.cons
-        (by rw [RecGlobalType.Branches.labels_substAt]; exact hl)
-        (RecGlobalType.labelsValid_substAt head index value hh hv)
-        (RecGlobalType.Branches.labelsValid_substAt tail index value ht hv)
+      exact RecType.Branches.LabelsValid.cons
+        (by rw [RecType.Branches.labels_substAt]; exact hl)
+        (RecType.labelsValid_substAt head index value hh hv)
+        (RecType.Branches.labelsValid_substAt tail index value ht hv)
 end
 
 /-- Unfolding preserves label validity. -/
-theorem RecGlobalType.labelsValid_unfold {P S L : Type} {G : RecGlobalType P S L}
+theorem RecType.labelsValid_unfold {A C L : Type} {G : RecType A C L}
     (hl : G.LabelsValid) : G.unfold.LabelsValid := by
   cases G with
   | mu body =>
     cases hl with
-    | mu h => exact RecGlobalType.labelsValid_substAt body 0 (.mu body) h (.mu h)
+    | mu h => exact RecType.labelsValid_substAt body 0 (.mu body) h (.mu h)
   | _ => exact hl
 
 /-- The head normal form of a closed type is closed. -/
-theorem RecGlobalType.closed_hnf {P S L : Type} {G : RecGlobalType P S L} (hc : G.Closed) :
+theorem RecType.closed_hnf {A C L : Type} {G : RecType A C L} (hc : G.Closed) :
     G.hnf.Closed := by
-  unfold RecGlobalType.hnf
+  unfold RecType.hnf
   generalize G.leadingMus = n
   induction n generalizing G with
   | zero => exact hc
   | succ n ih =>
     rw [Function.iterate_succ_apply]
-    exact ih (RecGlobalType.closed_unfold hc)
+    exact ih (RecType.closed_unfold hc)
 
 /-- The head normal form of a closed guarded type is guarded. -/
-theorem RecGlobalType.guarded_hnf {P S L : Type} {G : RecGlobalType P S L}
+theorem RecType.guarded_hnf {A C L : Type} {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) : G.hnf.Guarded := by
-  unfold RecGlobalType.hnf
+  unfold RecType.hnf
   generalize G.leadingMus = n
   induction n generalizing G with
   | zero => exact hg
   | succ n ih =>
     rw [Function.iterate_succ_apply]
-    exact ih (RecGlobalType.closed_unfold hc) (RecGlobalType.guarded_unfold hc hg)
+    exact ih (RecType.closed_unfold hc) (RecType.guarded_unfold hc hg)
 
 /-- The leading binder chain of a type does not end in a variable. -/
-private def RecGlobalType.HeadOk {P S L : Type} : RecGlobalType P S L → Prop
+private def RecType.HeadOk {A C L : Type} : RecType A C L → Prop
   | .mu body => body.HeadOk
   | .var _ => False
   | _ => True
 
 /-- A type closed and guarded under `bound` binders has no variable at the end of its leading
 binder chain. -/
-private theorem RecGlobalType.headOk_of_closedAt {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (bound : Nat), G.closedAt bound = true →
+private theorem RecType.headOk_of_closedAt {A C L : Type} :
+    ∀ (G : RecType A C L) (bound : Nat), G.closedAt bound = true →
       G.guardedAt bound = true → G.HeadOk
   | .end, _, _, _ => trivial
-  | .msg _ _ _ _, _, _, _ => trivial
-  | .choice _ _ _, _, _, _ => trivial
-  | .mu body, bound, hc, hg => RecGlobalType.headOk_of_closedAt body (bound + 1) hc hg
+  | .act _ _, _, _, _ => trivial
+  | .choice _ _, _, _, _ => trivial
+  | .mu body, bound, hc, hg => RecType.headOk_of_closedAt body (bound + 1) hc hg
   | .var _, _, hc, hg => by
-    simp only [RecGlobalType.closedAt, RecGlobalType.guardedAt, decide_eq_true_eq] at hc hg
+    simp only [RecType.closedAt, RecType.guardedAt, decide_eq_true_eq] at hc hg
     omega
 
 /-- Substitution keeps the leading binder chain and its non-variable end. -/
-private theorem RecGlobalType.headOk_substAt {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (index : Nat) (value : RecGlobalType P S L), G.HeadOk →
+private theorem RecType.headOk_substAt {A C L : Type} :
+    ∀ (G : RecType A C L) (index : Nat) (value : RecType A C L), G.HeadOk →
       (G.substAt index value).HeadOk ∧ (G.substAt index value).leadingMus = G.leadingMus
   | .end, _, _, _ => ⟨trivial, rfl⟩
-  | .msg _ _ _ _, _, _, _ => ⟨trivial, rfl⟩
-  | .choice _ _ _, _, _, _ => ⟨trivial, rfl⟩
+  | .act _ _, _, _, _ => ⟨trivial, rfl⟩
+  | .choice _ _, _, _, _ => ⟨trivial, rfl⟩
   | .mu body, index, value, h => by
-    obtain ⟨h1, h2⟩ := RecGlobalType.headOk_substAt body (index + 1) (value.liftAt 0) h
+    obtain ⟨h1, h2⟩ := RecType.headOk_substAt body (index + 1) (value.liftAt 0) h
     exact ⟨h1, by
       change (body.substAt (index + 1) (value.liftAt 0)).leadingMus + 1 = body.leadingMus + 1
       rw [h2]⟩
   | .var _, _, _, h => h.elim
 
 /-- Unfolding along the leading binder chain reaches a head with no leading binder. -/
-private theorem RecGlobalType.headOk_iterate {P S L : Type} :
-    ∀ (n : Nat) (G : RecGlobalType P S L), G.HeadOk → G.leadingMus = n →
-      (RecGlobalType.unfold^[n] G).HeadOk ∧ (RecGlobalType.unfold^[n] G).leadingMus = 0
+private theorem RecType.headOk_iterate {A C L : Type} :
+    ∀ (n : Nat) (G : RecType A C L), G.HeadOk → G.leadingMus = n →
+      (RecType.unfold^[n] G).HeadOk ∧ (RecType.unfold^[n] G).leadingMus = 0
   | 0, _, h, hn => ⟨h, hn⟩
   | n + 1, G, h, hn => by
     cases G with
     | mu body =>
       rw [Function.iterate_succ_apply]
-      obtain ⟨h1, h2⟩ := RecGlobalType.headOk_substAt body 0 (.mu body) h
-      have h1' : (RecGlobalType.mu body).unfold.HeadOk := h1
-      have h2' : (RecGlobalType.mu body).unfold.leadingMus = body.leadingMus := h2
-      exact RecGlobalType.headOk_iterate n _ h1' (by
+      obtain ⟨h1, h2⟩ := RecType.headOk_substAt body 0 (.mu body) h
+      have h1' : (RecType.mu body).unfold.HeadOk := h1
+      have h2' : (RecType.mu body).unfold.leadingMus = body.leadingMus := h2
+      exact RecType.headOk_iterate n _ h1' (by
         rw [h2']
-        simpa [RecGlobalType.leadingMus] using hn)
-    | _ => simp [RecGlobalType.leadingMus] at hn
+        simpa [RecType.leadingMus] using hn)
+    | _ => simp [RecType.leadingMus] at hn
 
 /-- The head normal form of a closed guarded type has no variable or leading binder. -/
-private theorem RecGlobalType.hnf_headOk {P S L : Type} {G : RecGlobalType P S L}
+private theorem RecType.hnf_headOk {A C L : Type} {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) : G.hnf.HeadOk ∧ G.hnf.leadingMus = 0 :=
-  RecGlobalType.headOk_iterate _ G (RecGlobalType.headOk_of_closedAt G 0 hc hg) rfl
+  RecType.headOk_iterate _ G (RecType.headOk_of_closedAt G 0 hc hg) rfl
 
 /-- The head normal form of a closed guarded type is not a binder. -/
-theorem RecGlobalType.hnf_ne_mu {P S L : Type} {G : RecGlobalType P S L}
-    (hc : G.Closed) (hg : G.Guarded) (body : RecGlobalType P S L) : G.hnf ≠ .mu body := by
+theorem RecType.hnf_ne_mu {A C L : Type} {G : RecType A C L}
+    (hc : G.Closed) (hg : G.Guarded) (body : RecType A C L) : G.hnf ≠ .mu body := by
   intro h
-  have := (RecGlobalType.hnf_headOk hc hg).2
+  have := (RecType.hnf_headOk hc hg).2
   rw [h] at this
-  simp [RecGlobalType.leadingMus] at this
+  simp [RecType.leadingMus] at this
 
 /-- The head normal form of a closed guarded type is not a variable. -/
-theorem RecGlobalType.hnf_ne_var {P S L : Type} {G : RecGlobalType P S L}
+theorem RecType.hnf_ne_var {A C L : Type} {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) (index : Nat) : G.hnf ≠ .var index := by
   intro h
-  have := (RecGlobalType.hnf_headOk hc hg).1
+  have := (RecType.hnf_headOk hc hg).1
   rw [h] at this
   exact this
 
-/-- Observations of a recursive global type: completion, a message, the head of a choice,
+/-- Observations of a recursive type: completion, an action, the head of a choice,
 or one label of a choice. -/
-inductive RecGlobalType.Obs (P S L : Type) where
-  | done : RecGlobalType.Obs P S L
-  | msg (sender receiver : P) (payload : S) : RecGlobalType.Obs P S L
-  | choiceHead (sender receiver : P) : RecGlobalType.Obs P S L
-  | choice (sender receiver : P) (label : L) : RecGlobalType.Obs P S L
+inductive RecType.Obs (A C L : Type) where
+  | done : RecType.Obs A C L
+  | act (head : A) : RecType.Obs A C L
+  | choiceHead (head : C) : RecType.Obs A C L
+  | choice (head : C) (label : L) : RecType.Obs A C L
 deriving DecidableEq
 
 /-- Observation edges, read off the head normal form: completion and the head of a choice
-are self-loops, a message leads to its continuation, and a label leads to the continuation
+are self-loops, an action leads to its continuation, and a label leads to the continuation
 that `Branches.lookup` finds for it. -/
-inductive RecGlobalType.ObsEdge {P S L : Type} [DecidableEq L] :
-    RecGlobalType P S L → RecGlobalType.Obs P S L → RecGlobalType P S L → Prop where
-  | done {G : RecGlobalType P S L} : G.hnf = .end → RecGlobalType.ObsEdge G .done G
-  | msg {G next : RecGlobalType P S L} {sender receiver : P} {payload : S} :
-    G.hnf = .msg sender receiver payload next →
-      RecGlobalType.ObsEdge G (.msg sender receiver payload) next
-  | choiceHead {G : RecGlobalType P S L} {sender receiver : P}
-    {branches : RecGlobalType.Branches P S L} :
-    G.hnf = .choice sender receiver branches →
-      RecGlobalType.ObsEdge G (.choiceHead sender receiver) G
-  | choice {G next : RecGlobalType P S L} {sender receiver : P}
-    {branches : RecGlobalType.Branches P S L} {label : L} :
-    G.hnf = .choice sender receiver branches → branches.lookup label = some next →
-      RecGlobalType.ObsEdge G (.choice sender receiver label) next
+inductive RecType.ObsEdge {A C L : Type} [DecidableEq L] :
+    RecType A C L → RecType.Obs A C L → RecType A C L → Prop where
+  | done {G : RecType A C L} : G.hnf = .end → RecType.ObsEdge G .done G
+  | act {G next : RecType A C L} {head : A} :
+    G.hnf = .act head next →
+      RecType.ObsEdge G (.act head) next
+  | choiceHead {G : RecType A C L} {head : C}
+    {branches : RecType.Branches A C L} :
+    G.hnf = .choice head branches →
+      RecType.ObsEdge G (.choiceHead head) G
+  | choice {G next : RecType A C L} {head : C}
+    {branches : RecType.Branches A C L} {label : L} :
+    G.hnf = .choice head branches → branches.lookup label = some next →
+      RecType.ObsEdge G (.choice head label) next
 
-/-- The observation system of recursive global types as a `Cslib.LTS`. -/
-def RecGlobalType.obsLTS {P S L : Type} [DecidableEq L] :
-    _root_.Cslib.LTS (RecGlobalType P S L) (RecGlobalType.Obs P S L) :=
-  ⟨RecGlobalType.ObsEdge⟩
+/-- The observation system of recursive types as a `Cslib.LTS`. -/
+def RecType.obsLTS {A C L : Type} [DecidableEq L] :
+    _root_.Cslib.LTS (RecType A C L) (RecType.Obs A C L) :=
+  ⟨RecType.ObsEdge⟩
 
-/-- Strong bisimilarity of the observation system `obsLTS` on recursive global types. On
+/-- Strong bisimilarity of the observation system `obsLTS` on recursive types. On
 closed, guarded, label-valid types this is equality of the regular trees they denote, with
 choices compared as label-indexed families (`treeEq_iff_head`). On other terms it is only
 this observation relation: a repeated label is observed at its first entry, and free
 variables and unguarded binders such as `mu t. t` have no observations, so they are all
 related to each other. It is not equality of presentations and not agreement on a bounded
 prefix. -/
-def RecGlobalType.TreeEq {P S L : Type} [DecidableEq L] :
-    RecGlobalType P S L → RecGlobalType P S L → Prop :=
-  _root_.Cslib.LTS.HomBisimilarity RecGlobalType.obsLTS
+def RecType.TreeEq {A C L : Type} [DecidableEq L] :
+    RecType A C L → RecType A C L → Prop :=
+  _root_.Cslib.LTS.HomBisimilarity RecType.obsLTS
 
-/-- Exact correspondence of two heads for a relation on continuations: same constructor,
-participants and payload; equal label sets, compared as sets; related continuations for
-every label. -/
-inductive RecGlobalType.HeadMatch {P S L : Type} [DecidableEq L]
-    (R : RecGlobalType P S L → RecGlobalType P S L → Prop) :
-    RecGlobalType P S L → RecGlobalType P S L → Prop where
-  | done : RecGlobalType.HeadMatch R .end .end
-  | msg {sender receiver : P} {payload : S} {next next' : RecGlobalType P S L} :
+/-- Exact correspondence of two heads for a relation on continuations: same constructor and
+head; equal label sets, compared as sets; related continuations for every label. -/
+inductive RecType.HeadMatch {A C L : Type} [DecidableEq L]
+    (R : RecType A C L → RecType A C L → Prop) :
+    RecType A C L → RecType A C L → Prop where
+  | done : RecType.HeadMatch R .end .end
+  | act {head : A} {next next' : RecType A C L} :
     R next next' →
-      RecGlobalType.HeadMatch R (.msg sender receiver payload next)
-        (.msg sender receiver payload next')
-  | choice {sender receiver : P} {branches branches' : RecGlobalType.Branches P S L} :
+      RecType.HeadMatch R (.act head next)
+        (.act head next')
+  | choice {head : C} {branches branches' : RecType.Branches A C L} :
     (∀ label, label ∈ branches.labels ↔ label ∈ branches'.labels) →
     (∀ label next next', branches.lookup label = some next →
       branches'.lookup label = some next' → R next next') →
-      RecGlobalType.HeadMatch R (.choice sender receiver branches)
-        (.choice sender receiver branches')
+      RecType.HeadMatch R (.choice head branches)
+        (.choice head branches')
 
 /-- A label found by `lookup` is among the labels. -/
-private theorem RecGlobalType.Branches.mem_labels_of_lookup {P S L : Type} [DecidableEq L] :
-    ∀ (branches : RecGlobalType.Branches P S L) (label : L) (next : RecGlobalType P S L),
+private theorem RecType.Branches.mem_labels_of_lookup {A C L : Type} [DecidableEq L] :
+    ∀ (branches : RecType.Branches A C L) (label : L) (next : RecType A C L),
       branches.lookup label = some next → label ∈ branches.labels
-  | .nil, _, _, h => by simp [RecGlobalType.Branches.lookup] at h
+  | .nil, _, _, h => by simp [RecType.Branches.lookup] at h
   | .cons entryLabel _ tail, label, next, h => by
-    rw [RecGlobalType.Branches.labels_cons]
+    rw [RecType.Branches.labels_cons]
     by_cases hl : label = entryLabel
     · exact List.mem_cons.2 (Or.inl hl)
     · have h' : tail.lookup label = some next := by
-        simpa [RecGlobalType.Branches.lookup, hl] using h
+        simpa [RecType.Branches.lookup, hl] using h
       exact List.mem_cons.2
-        (Or.inr (RecGlobalType.Branches.mem_labels_of_lookup tail label next h'))
+        (Or.inr (RecType.Branches.mem_labels_of_lookup tail label next h'))
 
 /-- Every label has a continuation found by `lookup`. -/
-private theorem RecGlobalType.Branches.lookup_of_mem_labels {P S L : Type} [DecidableEq L] :
-    ∀ (branches : RecGlobalType.Branches P S L) (label : L), label ∈ branches.labels →
+private theorem RecType.Branches.lookup_of_mem_labels {A C L : Type} [DecidableEq L] :
+    ∀ (branches : RecType.Branches A C L) (label : L), label ∈ branches.labels →
       ∃ next, branches.lookup label = some next
-  | .nil, _, h => by simp [RecGlobalType.Branches.labels, RecGlobalType.Branches.entries] at h
+  | .nil, _, h => by simp [RecType.Branches.labels, RecType.Branches.entries] at h
   | .cons entryLabel head tail, label, h => by
-    rw [RecGlobalType.Branches.labels_cons] at h
+    rw [RecType.Branches.labels_cons] at h
     by_cases hl : label = entryLabel
-    · exact ⟨head, by simp [RecGlobalType.Branches.lookup, hl]⟩
-    · obtain ⟨next, hn⟩ := RecGlobalType.Branches.lookup_of_mem_labels tail label
+    · exact ⟨head, by simp [RecType.Branches.lookup, hl]⟩
+    · obtain ⟨next, hn⟩ := RecType.Branches.lookup_of_mem_labels tail label
         ((List.mem_cons.1 h).resolve_left hl)
-      exact ⟨next, by simpa [RecGlobalType.Branches.lookup, hl] using hn⟩
+      exact ⟨next, by simpa [RecType.Branches.lookup, hl] using hn⟩
 
 /-- Head correspondence is monotone in the relation on continuations. -/
-private theorem RecGlobalType.HeadMatch.mono {P S L : Type} [DecidableEq L]
-    {R R' : RecGlobalType P S L → RecGlobalType P S L → Prop} (hRR : ∀ G G', R G G' → R' G G')
-    {G G' : RecGlobalType P S L} (h : RecGlobalType.HeadMatch R G G') :
-    RecGlobalType.HeadMatch R' G G' := by
+private theorem RecType.HeadMatch.mono {A C L : Type} [DecidableEq L]
+    {R R' : RecType A C L → RecType A C L → Prop} (hRR : ∀ G G', R G G' → R' G G')
+    {G G' : RecType A C L} (h : RecType.HeadMatch R G G') :
+    RecType.HeadMatch R' G G' := by
   cases h with
   | done => exact .done
-  | msg h => exact .msg (hRR _ _ h)
+  | act h => exact .act (hRR _ _ h)
   | choice hl hc =>
     exact .choice hl fun label next next' h1 h2 => hRR _ _ (hc label next next' h1 h2)
 
 /-- Head correspondence for the converse relation. -/
-private theorem RecGlobalType.HeadMatch.flip {P S L : Type} [DecidableEq L]
-    {R : RecGlobalType P S L → RecGlobalType P S L → Prop} {G G' : RecGlobalType P S L}
-    (h : RecGlobalType.HeadMatch R G G') : RecGlobalType.HeadMatch (fun a b => R b a) G' G := by
+private theorem RecType.HeadMatch.flip {A C L : Type} [DecidableEq L]
+    {R : RecType A C L → RecType A C L → Prop} {G G' : RecType A C L}
+    (h : RecType.HeadMatch R G G') : RecType.HeadMatch (fun a b => R b a) G' G := by
   cases h with
   | done => exact .done
-  | msg h => exact .msg h
+  | act h => exact .act h
   | choice hl hc =>
     exact .choice (fun label => (hl label).symm)
       fun label next next' h1 h2 => hc label next' next h2 h1
 
 /-- Matching heads let every observation of the first type be answered by the second. -/
-private theorem RecGlobalType.headMatch_forward {P S L : Type} [DecidableEq L]
-    {R : RecGlobalType P S L → RecGlobalType P S L → Prop} {G G' : RecGlobalType P S L}
-    (hr : R G G') (hm : RecGlobalType.HeadMatch R G.hnf G'.hnf) :
-    ∀ obs G₁, RecGlobalType.ObsEdge G obs G₁ →
-      ∃ G₂, RecGlobalType.ObsEdge G' obs G₂ ∧ R G₁ G₂ := by
+private theorem RecType.headMatch_forward {A C L : Type} [DecidableEq L]
+    {R : RecType A C L → RecType A C L → Prop} {G G' : RecType A C L}
+    (hr : R G G') (hm : RecType.HeadMatch R G.hnf G'.hnf) :
+    ∀ obs G₁, RecType.ObsEdge G obs G₁ →
+      ∃ G₂, RecType.ObsEdge G' obs G₂ ∧ R G₁ G₂ := by
   intro obs G₁ htr
   cases htr with
   | done h1 =>
@@ -875,48 +881,48 @@ private theorem RecGlobalType.headMatch_forward {P S L : Type} [DecidableEq L]
     generalize h2 : G'.hnf = x at hm
     cases hm with
     | done => exact ⟨G', .done h2, hr⟩
-  | msg h1 =>
+  | act h1 =>
     rw [h1] at hm
     generalize h2 : G'.hnf = x at hm
     cases hm with
-    | msg h => exact ⟨_, .msg h2, h⟩
+    | act h => exact ⟨_, .act h2, h⟩
   | choiceHead h1 =>
     rw [h1] at hm
     generalize h2 : G'.hnf = x at hm
     cases hm with
-    | choice _ _ => exact ⟨G', .choiceHead h2, hr⟩
+    | choice _ => exact ⟨G', .choiceHead h2, hr⟩
   | choice h1 hl =>
     rw [h1] at hm
     generalize h2 : G'.hnf = x at hm
     cases hm with
     | choice hlab hcont =>
-      obtain ⟨next', hn⟩ := RecGlobalType.Branches.lookup_of_mem_labels _ _
-        ((hlab _).1 (RecGlobalType.Branches.mem_labels_of_lookup _ _ _ hl))
+      obtain ⟨next', hn⟩ := RecType.Branches.lookup_of_mem_labels _ _
+        ((hlab _).1 (RecType.Branches.mem_labels_of_lookup _ _ _ hl))
       exact ⟨next', .choice h2 hn, hcont _ _ _ hl hn⟩
 
 /-- A relation whose pairs have matching heads is a bisimulation of the observation system. -/
-private theorem RecGlobalType.isBisimulation_of_headMatch {P S L : Type} [DecidableEq L]
-    {R : RecGlobalType P S L → RecGlobalType P S L → Prop}
-    (hR : ∀ G G', R G G' → RecGlobalType.HeadMatch R G.hnf G'.hnf) :
-    _root_.Cslib.LTS.IsBisimulation RecGlobalType.obsLTS RecGlobalType.obsLTS R := by
+private theorem RecType.isBisimulation_of_headMatch {A C L : Type} [DecidableEq L]
+    {R : RecType A C L → RecType A C L → Prop}
+    (hR : ∀ G G', R G G' → RecType.HeadMatch R G.hnf G'.hnf) :
+    _root_.Cslib.LTS.IsBisimulation RecType.obsLTS RecType.obsLTS R := by
   intro G G' hr obs
-  exact ⟨RecGlobalType.headMatch_forward hr (hR G G' hr) obs,
+  exact ⟨RecType.headMatch_forward hr (hR G G' hr) obs,
     fun G₂ htr => by
-      obtain ⟨G₁, h1, h2⟩ := RecGlobalType.headMatch_forward (R := fun a b => R b a) hr
-        (RecGlobalType.HeadMatch.flip (hR G G' hr)) obs G₂ htr
+      obtain ⟨G₁, h1, h2⟩ := RecType.headMatch_forward (R := fun a b => R b a) hr
+        (RecType.HeadMatch.flip (hR G G' hr)) obs G₂ htr
       exact ⟨G₁, h1, h2⟩⟩
 
 /-- Types with the same head normal form are tree-equal. -/
-private theorem RecGlobalType.treeEq_of_hnf_eq {P S L : Type} [DecidableEq L]
-    {G G' : RecGlobalType P S L} (h : G.hnf = G'.hnf) : G.TreeEq G' := by
+private theorem RecType.treeEq_of_hnf_eq {A C L : Type} [DecidableEq L]
+    {G G' : RecType A C L} (h : G.hnf = G'.hnf) : G.TreeEq G' := by
   refine ⟨fun a b => a.hnf = b.hnf, h, ?_⟩
-  have fwd : ∀ (a b : RecGlobalType P S L), a.hnf = b.hnf → ∀ obs a',
-      RecGlobalType.ObsEdge a obs a' →
-        ∃ b', RecGlobalType.ObsEdge b obs b' ∧ a'.hnf = b'.hnf := by
+  have fwd : ∀ (a b : RecType A C L), a.hnf = b.hnf → ∀ obs a',
+      RecType.ObsEdge a obs a' →
+        ∃ b', RecType.ObsEdge b obs b' ∧ a'.hnf = b'.hnf := by
     intro a b hab obs a' htr
     cases htr with
     | done h1 => exact ⟨b, .done (hab ▸ h1), hab⟩
-    | msg h1 => exact ⟨a', .msg (hab ▸ h1), rfl⟩
+    | act h1 => exact ⟨a', .act (hab ▸ h1), rfl⟩
     | choiceHead h1 => exact ⟨b, .choiceHead (hab ▸ h1), hab⟩
     | choice h1 hl => exact ⟨a', .choice (hab ▸ h1) hl, rfl⟩
   intro a b hab obs
@@ -924,66 +930,66 @@ private theorem RecGlobalType.treeEq_of_hnf_eq {P S L : Type} [DecidableEq L]
     obtain ⟨a', h1, h2⟩ := fwd b a hab.symm obs b' htr
     exact ⟨a', h1, h2.symm⟩⟩
 
-/-- The head normal form of a closed guarded type is a completion, a message or a choice. -/
-private theorem RecGlobalType.hnf_cases {P S L : Type} {G : RecGlobalType P S L}
+/-- The head normal form of a closed guarded type is a completion, an action or a choice. -/
+private theorem RecType.hnf_cases {A C L : Type} {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) :
-    G.hnf = .end ∨ (∃ sender receiver payload next, G.hnf = .msg sender receiver payload next) ∨
-      ∃ sender receiver branches, G.hnf = .choice sender receiver branches := by
-  have h1 := RecGlobalType.hnf_ne_mu hc hg
-  have h2 := RecGlobalType.hnf_ne_var hc hg
+    G.hnf = .end ∨ (∃ head next, G.hnf = .act head next) ∨
+      ∃ head branches, G.hnf = .choice head branches := by
+  have h1 := RecType.hnf_ne_mu hc hg
+  have h2 := RecType.hnf_ne_var hc hg
   generalize G.hnf = x at h1 h2 ⊢
   cases x with
   | «end» => exact Or.inl rfl
-  | msg s r u n => exact Or.inr (Or.inl ⟨s, r, u, n, rfl⟩)
-  | choice s r b => exact Or.inr (Or.inr ⟨s, r, b, rfl⟩)
+  | act hd n => exact Or.inr (Or.inl ⟨hd, n, rfl⟩)
+  | choice ch b => exact Or.inr (Or.inr ⟨ch, b, rfl⟩)
   | mu body => exact absurd rfl (h1 body)
   | var i => exact absurd rfl (h2 i)
 
 /-- Regular-tree equality is reflexive. -/
-theorem RecGlobalType.TreeEq.refl {P S L : Type} [DecidableEq L] (G : RecGlobalType P S L) :
+theorem RecType.TreeEq.refl {A C L : Type} [DecidableEq L] (G : RecType A C L) :
     G.TreeEq G := by
   exact _root_.Cslib.LTS.HomBisimilarity.refl G
 
 /-- Regular-tree equality is symmetric. -/
-theorem RecGlobalType.TreeEq.symm {P S L : Type} [DecidableEq L] {G G' : RecGlobalType P S L}
+theorem RecType.TreeEq.symm {A C L : Type} [DecidableEq L] {G G' : RecType A C L}
     (h : G.TreeEq G') : G'.TreeEq G := by
   exact _root_.Cslib.LTS.Bisimilarity.symm h
 
 /-- Regular-tree equality is transitive. -/
-theorem RecGlobalType.TreeEq.trans {P S L : Type} [DecidableEq L]
-    {G G' G'' : RecGlobalType P S L} (h : G.TreeEq G') (h' : G'.TreeEq G'') :
+theorem RecType.TreeEq.trans {A C L : Type} [DecidableEq L]
+    {G G' G'' : RecType A C L} (h : G.TreeEq G') (h' : G'.TreeEq G'') :
     G.TreeEq G'' := by
   exact _root_.Cslib.LTS.Bisimilarity.trans h h'
 
 /-- Regular-tree equality is an equivalence relation. -/
-theorem RecGlobalType.treeEq_equivalence {P S L : Type} [DecidableEq L] :
-    Equivalence (RecGlobalType.TreeEq (P := P) (S := S) (L := L)) := by
-  exact ⟨RecGlobalType.TreeEq.refl, RecGlobalType.TreeEq.symm, RecGlobalType.TreeEq.trans⟩
+theorem RecType.treeEq_equivalence {A C L : Type} [DecidableEq L] :
+    Equivalence (RecType.TreeEq (A := A) (C := C) (L := L)) := by
+  exact ⟨RecType.TreeEq.refl, RecType.TreeEq.symm, RecType.TreeEq.trans⟩
 
 /-- Coinduction: a relation whose related types have matching head normal forms is contained
 in regular-tree equality. -/
-theorem RecGlobalType.TreeEq.coind {P S L : Type} [DecidableEq L]
-    {R : RecGlobalType P S L → RecGlobalType P S L → Prop}
-    (hR : ∀ G G', R G G' → RecGlobalType.HeadMatch R G.hnf G'.hnf)
-    {G G' : RecGlobalType P S L} (h : R G G') : G.TreeEq G' := by
-  exact ⟨R, h, RecGlobalType.isBisimulation_of_headMatch hR⟩
+theorem RecType.TreeEq.coind {A C L : Type} [DecidableEq L]
+    {R : RecType A C L → RecType A C L → Prop}
+    (hR : ∀ G G', R G G' → RecType.HeadMatch R G.hnf G'.hnf)
+    {G G' : RecType A C L} (h : R G G') : G.TreeEq G' := by
+  exact ⟨R, h, RecType.isBisimulation_of_headMatch hR⟩
 
 /-- On closed guarded types, regular-tree equality is exactly head correspondence with
 tree-equal continuations. -/
-theorem RecGlobalType.treeEq_iff_head {P S L : Type} [DecidableEq L]
-    {G G' : RecGlobalType P S L} (hc : G.Closed) (hg : G.Guarded) (hc' : G'.Closed)
+theorem RecType.treeEq_iff_head {A C L : Type} [DecidableEq L]
+    {G G' : RecType A C L} (hc : G.Closed) (hg : G.Guarded) (hc' : G'.Closed)
     (hg' : G'.Guarded) :
-    G.TreeEq G' ↔ RecGlobalType.HeadMatch RecGlobalType.TreeEq G.hnf G'.hnf := by
+    G.TreeEq G' ↔ RecType.HeadMatch RecType.TreeEq G.hnf G'.hnf := by
   constructor
   · intro h
-    have fwd : ∀ obs G₁, RecGlobalType.ObsEdge G obs G₁ →
-        ∃ G₂, RecGlobalType.ObsEdge G' obs G₂ ∧ G₁.TreeEq G₂ :=
+    have fwd : ∀ obs G₁, RecType.ObsEdge G obs G₁ →
+        ∃ G₂, RecType.ObsEdge G' obs G₂ ∧ G₁.TreeEq G₂ :=
       fun obs G₁ htr => _root_.Cslib.LTS.Bisimilarity.follow_fst h htr
-    have bwd : ∀ obs G₂, RecGlobalType.ObsEdge G' obs G₂ →
-        ∃ G₁, RecGlobalType.ObsEdge G obs G₁ ∧ G₁.TreeEq G₂ :=
+    have bwd : ∀ obs G₂, RecType.ObsEdge G' obs G₂ →
+        ∃ G₁, RecType.ObsEdge G obs G₁ ∧ G₁.TreeEq G₂ :=
       fun obs G₂ htr => _root_.Cslib.LTS.Bisimilarity.follow_snd h htr
-    rcases RecGlobalType.hnf_cases hc hg with hG | ⟨s, r, u, n, hG⟩ | ⟨s, r, b, hG⟩ <;>
-      rcases RecGlobalType.hnf_cases hc' hg' with hG' | ⟨s', r', u', n', hG'⟩ | ⟨s', r', b', hG'⟩
+    rcases RecType.hnf_cases hc hg with hG | ⟨hd, n, hG⟩ | ⟨ch, b, hG⟩ <;>
+      rcases RecType.hnf_cases hc' hg' with hG' | ⟨hd', n', hG'⟩ | ⟨ch', b', hG'⟩
     · rw [hG, hG']
       exact .done
     · obtain ⟨_, htr, _⟩ := fwd _ _ (.done hG)
@@ -992,20 +998,20 @@ theorem RecGlobalType.treeEq_iff_head {P S L : Type} [DecidableEq L]
     · obtain ⟨_, htr, _⟩ := fwd _ _ (.done hG)
       cases htr with
       | done h2 => rw [hG'] at h2; cases h2
-    · obtain ⟨_, htr, _⟩ := fwd _ _ (.msg hG)
+    · obtain ⟨_, htr, _⟩ := fwd _ _ (.act hG)
       cases htr with
-      | msg h2 => rw [hG'] at h2; cases h2
-    · obtain ⟨n₂, htr, hn⟩ := fwd _ _ (.msg hG)
+      | act h2 => rw [hG'] at h2; cases h2
+    · obtain ⟨n₂, htr, hn⟩ := fwd _ _ (.act hG)
       cases htr with
-      | msg h2 =>
+      | act h2 =>
         rw [hG'] at h2
-        simp only [RecGlobalType.msg.injEq] at h2
-        obtain ⟨rfl, rfl, rfl, rfl⟩ := h2
+        simp only [RecType.act.injEq] at h2
+        obtain ⟨rfl, rfl⟩ := h2
         rw [hG, hG']
-        exact .msg hn
-    · obtain ⟨_, htr, _⟩ := fwd _ _ (.msg hG)
+        exact .act hn
+    · obtain ⟨_, htr, _⟩ := fwd _ _ (.act hG)
       cases htr with
-      | msg h2 => rw [hG'] at h2; cases h2
+      | act h2 => rw [hG'] at h2; cases h2
     · obtain ⟨_, htr, _⟩ := fwd _ _ (.choiceHead hG)
       cases htr with
       | choiceHead h2 => rw [hG'] at h2; cases h2
@@ -1016,45 +1022,45 @@ theorem RecGlobalType.treeEq_iff_head {P S L : Type} [DecidableEq L]
       cases htr with
       | choiceHead h2 =>
         rw [hG'] at h2
-        simp only [RecGlobalType.choice.injEq] at h2
-        obtain ⟨rfl, rfl, -⟩ := h2
+        simp only [RecType.choice.injEq] at h2
+        obtain ⟨rfl, -⟩ := h2
         rw [hG, hG']
         refine .choice (fun label => ⟨fun hl => ?_, fun hl => ?_⟩) fun label next next' h1 h2 => ?_
-        · obtain ⟨next, hn⟩ := RecGlobalType.Branches.lookup_of_mem_labels _ _ hl
+        · obtain ⟨next, hn⟩ := RecType.Branches.lookup_of_mem_labels _ _ hl
           obtain ⟨_, htr, _⟩ := fwd _ _ (.choice hG hn)
           cases htr with
           | choice h3 h4 =>
             rw [hG'] at h3
-            simp only [RecGlobalType.choice.injEq] at h3
-            obtain ⟨-, -, rfl⟩ := h3
-            exact RecGlobalType.Branches.mem_labels_of_lookup _ _ _ h4
-        · obtain ⟨next', hn⟩ := RecGlobalType.Branches.lookup_of_mem_labels _ _ hl
+            simp only [RecType.choice.injEq] at h3
+            obtain ⟨-, rfl⟩ := h3
+            exact RecType.Branches.mem_labels_of_lookup _ _ _ h4
+        · obtain ⟨next', hn⟩ := RecType.Branches.lookup_of_mem_labels _ _ hl
           obtain ⟨_, htr, _⟩ := bwd _ _ (.choice hG' hn)
           cases htr with
           | choice h3 h4 =>
             rw [hG] at h3
-            simp only [RecGlobalType.choice.injEq] at h3
-            obtain ⟨-, -, rfl⟩ := h3
-            exact RecGlobalType.Branches.mem_labels_of_lookup _ _ _ h4
+            simp only [RecType.choice.injEq] at h3
+            obtain ⟨-, rfl⟩ := h3
+            exact RecType.Branches.mem_labels_of_lookup _ _ _ h4
         · obtain ⟨_, htr, hn⟩ := fwd _ _ (.choice hG h1)
           cases htr with
           | choice h3 h4 =>
             rw [hG'] at h3
-            simp only [RecGlobalType.choice.injEq] at h3
-            obtain ⟨-, -, rfl⟩ := h3
+            simp only [RecType.choice.injEq] at h3
+            obtain ⟨-, rfl⟩ := h3
             rw [h2] at h4
             cases h4
             exact hn
   · intro hm
     refine ⟨fun a b => (a = G ∧ b = G') ∨ a.TreeEq b, Or.inl ⟨rfl, rfl⟩, ?_⟩
-    have hm' : RecGlobalType.HeadMatch (fun a b => (a = G ∧ b = G') ∨ a.TreeEq b) G.hnf G'.hnf :=
-      RecGlobalType.HeadMatch.mono (fun _ _ h => Or.inr h) hm
+    have hm' : RecType.HeadMatch (fun a b => (a = G ∧ b = G') ∨ a.TreeEq b) G.hnf G'.hnf :=
+      RecType.HeadMatch.mono (fun _ _ h => Or.inr h) hm
     intro a b hab obs
     rcases hab with ⟨rfl, rfl⟩ | hab
-    · exact ⟨RecGlobalType.headMatch_forward (Or.inl ⟨rfl, rfl⟩) hm' obs, fun b' htr => by
-        obtain ⟨a', h1, h2⟩ := RecGlobalType.headMatch_forward
+    · exact ⟨RecType.headMatch_forward (Or.inl ⟨rfl, rfl⟩) hm' obs, fun b' htr => by
+        obtain ⟨a', h1, h2⟩ := RecType.headMatch_forward
           (R := fun x y => (y = a ∧ x = b) ∨ y.TreeEq x) (Or.inl ⟨rfl, rfl⟩)
-          (RecGlobalType.HeadMatch.flip hm') obs b' htr
+          (RecType.HeadMatch.flip hm') obs b' htr
         exact ⟨a', h1, h2⟩⟩
     · exact ⟨fun a' htr => by
         obtain ⟨b', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hab htr
@@ -1062,97 +1068,97 @@ theorem RecGlobalType.treeEq_iff_head {P S L : Type} [DecidableEq L]
         obtain ⟨a', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hab htr
         exact ⟨a', h1, Or.inr h2⟩⟩
 
-/-- Folding and unfolding denote the same tree. -/
-theorem RecGlobalType.treeEq_unfold {P S L : Type} [DecidableEq L] {G : RecGlobalType P S L}
+/-- For a closed guarded type, folding and unfolding denote the same tree. -/
+theorem RecType.treeEq_unfold {A C L : Type} [DecidableEq L] {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) : G.TreeEq G.unfold := by
   cases G with
   | mu body =>
-    apply RecGlobalType.treeEq_of_hnf_eq
-    obtain ⟨-, h2⟩ := RecGlobalType.headOk_substAt body 0 (.mu body)
-      (RecGlobalType.headOk_of_closedAt (.mu body) 0 hc hg)
-    have h2' : (RecGlobalType.mu body).unfold.leadingMus = body.leadingMus := h2
-    unfold RecGlobalType.hnf
+    apply RecType.treeEq_of_hnf_eq
+    obtain ⟨-, h2⟩ := RecType.headOk_substAt body 0 (.mu body)
+      (RecType.headOk_of_closedAt (.mu body) 0 hc hg)
+    have h2' : (RecType.mu body).unfold.leadingMus = body.leadingMus := h2
+    unfold RecType.hnf
     rw [h2']
     exact Function.iterate_succ_apply _ _ _
-  | _ => exact RecGlobalType.TreeEq.refl _
+  | _ => exact RecType.TreeEq.refl _
 
 /-- A closed guarded type and its head normal form denote the same tree. -/
-theorem RecGlobalType.treeEq_hnf {P S L : Type} [DecidableEq L] {G : RecGlobalType P S L}
+theorem RecType.treeEq_hnf {A C L : Type} [DecidableEq L] {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) : G.TreeEq G.hnf := by
-  apply RecGlobalType.treeEq_of_hnf_eq
-  change G.hnf = RecGlobalType.unfold^[G.hnf.leadingMus] G.hnf
-  rw [(RecGlobalType.hnf_headOk hc hg).2]
+  apply RecType.treeEq_of_hnf_eq
+  change G.hnf = RecType.unfold^[G.hnf.leadingMus] G.hnf
+  rw [(RecType.hnf_headOk hc hg).2]
   rfl
 
-/-! ## Global binding graphs and the decision of `TreeEq` -/
+/-! ## Binding graphs and the decision of `TreeEq` -/
 
-/-- A node of a global binding graph with successors of type `I`: completion, a message, a
+/-- A node of a binding graph with successors of type `I`: completion, an action, a
 choice with labelled successors, or an alias (a resolved binder or variable). -/
-inductive RecGlobalType.Node (P S L I : Type) where
-  | end : RecGlobalType.Node P S L I
-  | msg (sender receiver : P) (payload : S) (next : I) : RecGlobalType.Node P S L I
-  | choice (sender receiver : P) (branches : List (L × I)) : RecGlobalType.Node P S L I
-  | alias (target : I) : RecGlobalType.Node P S L I
+inductive RecType.Node (A C L I : Type) where
+  | end : RecType.Node A C L I
+  | act (head : A) (next : I) : RecType.Node A C L I
+  | choice (head : C) (branches : List (L × I)) : RecType.Node A C L I
+  | alias (target : I) : RecType.Node A C L I
 deriving DecidableEq
 
 /-- Rename the successors of a node. -/
-def RecGlobalType.Node.map {P S L I J : Type} (f : I → J) :
-    RecGlobalType.Node P S L I → RecGlobalType.Node P S L J
+def RecType.Node.map {A C L I J : Type} (f : I → J) :
+    RecType.Node A C L I → RecType.Node A C L J
   | .end => .end
-  | .msg sender receiver payload next => .msg sender receiver payload (f next)
-  | .choice sender receiver branches =>
-    .choice sender receiver (branches.map fun entry => (entry.1, f entry.2))
+  | .act head next => .act head (f next)
+  | .choice head branches =>
+    .choice head (branches.map fun entry => (entry.1, f entry.2))
   | .alias target => .alias (f target)
 
-/-- A finite global binding graph: nodes indexed by `Fin size`, and a root. -/
-structure RecGlobalType.Graph (P S L : Type) where
+/-- A finite binding graph: nodes indexed by `Fin size`, and a root. -/
+structure RecType.Graph (A C L : Type) where
   /-- Number of nodes. -/
   size : Nat
   /-- The node the type starts at. -/
   root : Fin size
   /-- The nodes. -/
-  node : Fin size → RecGlobalType.Node P S L (Fin size)
+  node : Fin size → RecType.Node A C L (Fin size)
 
 /-- Successor positions of the continuations of a branch list whose first continuation
 starts at position `start`. -/
-def RecGlobalType.branchTargets {P S L : Type} :
-    Nat → List (L × RecGlobalType P S L) → List (L × Nat)
+def RecType.branchTargets {A C L : Type} :
+    Nat → List (L × RecType A C L) → List (L × Nat)
   | _, [] => []
   | start, (label, head) :: rest =>
-    (label, start) :: RecGlobalType.branchTargets (start + head.nodeCount) rest
+    (label, start) :: RecType.branchTargets (start + head.nodeCount) rest
 
 mutual
 /-- Nodes of the positions of a type in pre-order, starting at position `start`; `binders`
 lists the positions of the enclosing binders, innermost first. A binder is an alias of its
 body; a variable is an alias of its binder (a free variable aliases itself). -/
-def RecGlobalType.rawNodes {P S L : Type} :
-    List Nat → Nat → RecGlobalType P S L → List (RecGlobalType.Node P S L Nat)
+def RecType.rawNodes {A C L : Type} :
+    List Nat → Nat → RecType A C L → List (RecType.Node A C L Nat)
   | _, _, .end => [.end]
-  | binders, start, .msg sender receiver payload next =>
-    .msg sender receiver payload (start + 1) :: next.rawNodes binders (start + 1)
-  | binders, start, .choice sender receiver branches =>
-    .choice sender receiver (RecGlobalType.branchTargets (start + 1) branches.entries) ::
+  | binders, start, .act head next =>
+    .act head (start + 1) :: next.rawNodes binders (start + 1)
+  | binders, start, .choice head branches =>
+    .choice head (RecType.branchTargets (start + 1) branches.entries) ::
       branches.rawNodes binders (start + 1)
   | binders, start, .mu body => .alias (start + 1) :: body.rawNodes (start :: binders) (start + 1)
   | binders, start, .var index => [.alias (binders.getD index start)]
 
 /-- Nodes of the continuations of a branch list, each after the previous one. -/
-def RecGlobalType.Branches.rawNodes {P S L : Type} :
-    List Nat → Nat → RecGlobalType.Branches P S L → List (RecGlobalType.Node P S L Nat)
+def RecType.Branches.rawNodes {A C L : Type} :
+    List Nat → Nat → RecType.Branches A C L → List (RecType.Node A C L Nat)
   | _, _, .nil => []
   | binders, start, .cons _ head tail =>
     head.rawNodes binders start ++ tail.rawNodes binders (start + head.nodeCount)
 end
 
 /-- A type has at least one position. -/
-theorem RecGlobalType.nodeCount_pos {P S L : Type} (G : RecGlobalType P S L) :
+theorem RecType.nodeCount_pos {A C L : Type} (G : RecType A C L) :
     0 < G.nodeCount := by
-  cases G <;> simp [RecGlobalType.nodeCount]
+  cases G <;> simp [RecType.nodeCount]
 
 /-- The binding graph of a type: one node per syntactic position, root at position 0.
 Successor numbers are read modulo the size, which never changes them (each is a position of
 the type). -/
-def RecGlobalType.resolve {P S L : Type} (G : RecGlobalType P S L) : RecGlobalType.Graph P S L :=
+def RecType.resolve {A C L : Type} (G : RecType A C L) : RecType.Graph A C L :=
   let raw := G.rawNodes [] 0
   { size := G.nodeCount
     root := ⟨0, G.nodeCount_pos⟩
@@ -1161,8 +1167,8 @@ def RecGlobalType.resolve {P S L : Type} (G : RecGlobalType P S L) : RecGlobalTy
         ⟨index % G.nodeCount, Nat.mod_lt index G.nodeCount_pos⟩ }
 
 /-- Follow aliases for at most `fuel` steps; `none` on an alias cycle. -/
-def RecGlobalType.Graph.follow {P S L : Type} (graph : RecGlobalType.Graph P S L) :
-    Nat → Fin graph.size → Option (RecGlobalType.Node P S L (Fin graph.size))
+def RecType.Graph.follow {A C L : Type} (graph : RecType.Graph A C L) :
+    Nat → Fin graph.size → Option (RecType.Node A C L (Fin graph.size))
   | 0, _ => none
   | fuel + 1, position =>
     match graph.node position with
@@ -1171,215 +1177,215 @@ def RecGlobalType.Graph.follow {P S L : Type} (graph : RecGlobalType.Graph P S L
 
 /-- The first non-alias node reached from a node; at most `size` aliases are followed, which
 reaches it whenever no alias cycle intervenes. -/
-def RecGlobalType.Graph.head {P S L : Type} (graph : RecGlobalType.Graph P S L)
-    (position : Fin graph.size) : Option (RecGlobalType.Node P S L (Fin graph.size)) :=
+def RecType.Graph.head {A C L : Type} (graph : RecType.Graph A C L)
+    (position : Fin graph.size) : Option (RecType.Node A C L (Fin graph.size)) :=
   graph.follow graph.size position
 
-/-- Observation edges of a global binding graph, as `ObsEdge` reads them off a type. -/
-inductive RecGlobalType.Graph.Edge {P S L : Type} [DecidableEq L]
-    (graph : RecGlobalType.Graph P S L) :
-    Fin graph.size → RecGlobalType.Obs P S L → Fin graph.size → Prop where
+/-- Observation edges of a binding graph, as `ObsEdge` reads them off a type. -/
+inductive RecType.Graph.Edge {A C L : Type} [DecidableEq L]
+    (graph : RecType.Graph A C L) :
+    Fin graph.size → RecType.Obs A C L → Fin graph.size → Prop where
   | done {position : Fin graph.size} :
-    graph.head position = some .end → RecGlobalType.Graph.Edge graph position .done position
-  | msg {position next : Fin graph.size} {sender receiver : P} {payload : S} :
-    graph.head position = some (.msg sender receiver payload next) →
-      RecGlobalType.Graph.Edge graph position (.msg sender receiver payload) next
-  | choiceHead {position : Fin graph.size} {sender receiver : P}
+    graph.head position = some .end → RecType.Graph.Edge graph position .done position
+  | act {position next : Fin graph.size} {head : A} :
+    graph.head position = some (.act head next) →
+      RecType.Graph.Edge graph position (.act head) next
+  | choiceHead {position : Fin graph.size} {head : C}
     {branches : List (L × Fin graph.size)} :
-    graph.head position = some (.choice sender receiver branches) →
-      RecGlobalType.Graph.Edge graph position (.choiceHead sender receiver) position
-  | choice {position next : Fin graph.size} {sender receiver : P}
+    graph.head position = some (.choice head branches) →
+      RecType.Graph.Edge graph position (.choiceHead head) position
+  | choice {position next : Fin graph.size} {head : C}
     {branches : List (L × Fin graph.size)} {label : L} :
-    graph.head position = some (.choice sender receiver branches) →
+    graph.head position = some (.choice head branches) →
       List.lookup label branches = some next →
-        RecGlobalType.Graph.Edge graph position (.choice sender receiver label) next
+        RecType.Graph.Edge graph position (.choice head label) next
 
-/-- The observation system of a global binding graph as a `Cslib.LTS`. -/
-def RecGlobalType.Graph.obsLTS {P S L : Type} [DecidableEq L]
-    (graph : RecGlobalType.Graph P S L) :
-    _root_.Cslib.LTS (Fin graph.size) (RecGlobalType.Obs P S L) :=
+/-- The observation system of a binding graph as a `Cslib.LTS`. -/
+def RecType.Graph.obsLTS {A C L : Type} [DecidableEq L]
+    (graph : RecType.Graph A C L) :
+    _root_.Cslib.LTS (Fin graph.size) (RecType.Obs A C L) :=
   ⟨graph.Edge⟩
 
 mutual
 /-- Simultaneous substitution of closed types for the free indices (index `depth + j` becomes
 `env[j]`); bound indices below `depth` are kept. -/
-private def RecGlobalType.substEnv {P S L : Type} :
-    Nat → List (RecGlobalType P S L) → RecGlobalType P S L → RecGlobalType P S L
+private def RecType.substEnv {A C L : Type} :
+    Nat → List (RecType A C L) → RecType A C L → RecType A C L
   | _, _, .end => .end
-  | depth, env, .msg sender receiver payload next =>
-    .msg sender receiver payload (RecGlobalType.substEnv depth env next)
-  | depth, env, .choice sender receiver branches =>
-    .choice sender receiver (RecGlobalType.Branches.substEnv depth env branches)
-  | depth, env, .mu body => .mu (RecGlobalType.substEnv (depth + 1) env body)
+  | depth, env, .act head next =>
+    .act head (RecType.substEnv depth env next)
+  | depth, env, .choice head branches =>
+    .choice head (RecType.Branches.substEnv depth env branches)
+  | depth, env, .mu body => .mu (RecType.substEnv (depth + 1) env body)
   | depth, env, .var index =>
     if index < depth then .var index else env.getD (index - depth) (.var index)
 
 /-- Simultaneous substitution in every continuation of a branch list. -/
-private def RecGlobalType.Branches.substEnv {P S L : Type} :
-    Nat → List (RecGlobalType P S L) → RecGlobalType.Branches P S L →
-      RecGlobalType.Branches P S L
+private def RecType.Branches.substEnv {A C L : Type} :
+    Nat → List (RecType A C L) → RecType.Branches A C L →
+      RecType.Branches A C L
   | _, _, .nil => .nil
   | depth, env, .cons label head tail =>
-    .cons label (RecGlobalType.substEnv depth env head)
-      (RecGlobalType.Branches.substEnv depth env tail)
+    .cons label (RecType.substEnv depth env head)
+      (RecType.Branches.substEnv depth env tail)
 end
 
 mutual
 /-- The closed types denoted by the positions of a type in pre-order, under the closed types
 `env` of the enclosing binders (innermost first); they mirror `rawNodes`. -/
-private def RecGlobalType.closures {P S L : Type} :
-    List (RecGlobalType P S L) → RecGlobalType P S L → List (RecGlobalType P S L)
+private def RecType.closures {A C L : Type} :
+    List (RecType A C L) → RecType A C L → List (RecType A C L)
   | _, .end => [.end]
-  | env, .msg sender receiver payload next =>
-    .msg sender receiver payload (RecGlobalType.substEnv 0 env next) ::
-      RecGlobalType.closures env next
-  | env, .choice sender receiver branches =>
-    .choice sender receiver (RecGlobalType.Branches.substEnv 0 env branches) ::
-      RecGlobalType.Branches.closures env branches
+  | env, .act head next =>
+    .act head (RecType.substEnv 0 env next) ::
+      RecType.closures env next
+  | env, .choice head branches =>
+    .choice head (RecType.Branches.substEnv 0 env branches) ::
+      RecType.Branches.closures env branches
   | env, .mu body =>
-    .mu (RecGlobalType.substEnv 1 env body) ::
-      RecGlobalType.closures (.mu (RecGlobalType.substEnv 1 env body) :: env) body
+    .mu (RecType.substEnv 1 env body) ::
+      RecType.closures (.mu (RecType.substEnv 1 env body) :: env) body
   | env, .var index => [env.getD index (.var index)]
 
 /-- The closed types denoted by the positions of the continuations of a branch list. -/
-private def RecGlobalType.Branches.closures {P S L : Type} :
-    List (RecGlobalType P S L) → RecGlobalType.Branches P S L → List (RecGlobalType P S L)
+private def RecType.Branches.closures {A C L : Type} :
+    List (RecType A C L) → RecType.Branches A C L → List (RecType A C L)
   | _, .nil => []
   | env, .cons _ head tail =>
-    RecGlobalType.closures env head ++ RecGlobalType.Branches.closures env tail
+    RecType.closures env head ++ RecType.Branches.closures env tail
 end
 
 mutual
 /-- One closure per position. -/
-private theorem RecGlobalType.length_closures {P S L : Type} :
-    ∀ (env : List (RecGlobalType P S L)) (G : RecGlobalType P S L),
-      (RecGlobalType.closures env G).length = G.nodeCount
+private theorem RecType.length_closures {A C L : Type} :
+    ∀ (env : List (RecType A C L)) (G : RecType A C L),
+      (RecType.closures env G).length = G.nodeCount
   | _, .end => rfl
-  | env, .msg _ _ _ next => by
-    simp [RecGlobalType.closures, RecGlobalType.nodeCount, RecGlobalType.length_closures env next]
-  | env, .choice _ _ branches => by
-    simp [RecGlobalType.closures, RecGlobalType.nodeCount,
-      RecGlobalType.Branches.length_closures env branches]
+  | env, .act _ next => by
+    simp [RecType.closures, RecType.nodeCount, RecType.length_closures env next]
+  | env, .choice _ branches => by
+    simp [RecType.closures, RecType.nodeCount,
+      RecType.Branches.length_closures env branches]
   | env, .mu body => by
-    simp [RecGlobalType.closures, RecGlobalType.nodeCount, RecGlobalType.length_closures _ body]
+    simp [RecType.closures, RecType.nodeCount, RecType.length_closures _ body]
   | _, .var _ => rfl
 
 /-- One closure per position of a branch list. -/
-private theorem RecGlobalType.Branches.length_closures {P S L : Type} :
-    ∀ (env : List (RecGlobalType P S L)) (branches : RecGlobalType.Branches P S L),
-      (RecGlobalType.Branches.closures env branches).length = branches.nodeCount
+private theorem RecType.Branches.length_closures {A C L : Type} :
+    ∀ (env : List (RecType A C L)) (branches : RecType.Branches A C L),
+      (RecType.Branches.closures env branches).length = branches.nodeCount
   | _, .nil => rfl
   | env, .cons _ head tail => by
-    simp [RecGlobalType.Branches.closures, RecGlobalType.Branches.nodeCount,
-      RecGlobalType.length_closures env head, RecGlobalType.Branches.length_closures env tail]
+    simp [RecType.Branches.closures, RecType.Branches.nodeCount,
+      RecType.length_closures env head, RecType.Branches.length_closures env tail]
 end
 
 mutual
 /-- One raw node per position. -/
-private theorem RecGlobalType.length_rawNodes {P S L : Type} :
-    ∀ (binders : List Nat) (start : Nat) (G : RecGlobalType P S L),
+private theorem RecType.length_rawNodes {A C L : Type} :
+    ∀ (binders : List Nat) (start : Nat) (G : RecType A C L),
       (G.rawNodes binders start).length = G.nodeCount
   | _, _, .end => rfl
-  | binders, start, .msg _ _ _ next => by
-    simp [RecGlobalType.rawNodes, RecGlobalType.nodeCount,
-      RecGlobalType.length_rawNodes binders _ next]
-  | binders, start, .choice _ _ branches => by
-    simp [RecGlobalType.rawNodes, RecGlobalType.nodeCount,
-      RecGlobalType.Branches.length_rawNodes binders _ branches]
+  | binders, start, .act _ next => by
+    simp [RecType.rawNodes, RecType.nodeCount,
+      RecType.length_rawNodes binders _ next]
+  | binders, start, .choice _ branches => by
+    simp [RecType.rawNodes, RecType.nodeCount,
+      RecType.Branches.length_rawNodes binders _ branches]
   | binders, start, .mu body => by
-    simp [RecGlobalType.rawNodes, RecGlobalType.nodeCount,
-      RecGlobalType.length_rawNodes _ _ body]
+    simp [RecType.rawNodes, RecType.nodeCount,
+      RecType.length_rawNodes _ _ body]
   | _, _, .var _ => rfl
 
 /-- One raw node per position of a branch list. -/
-private theorem RecGlobalType.Branches.length_rawNodes {P S L : Type} :
-    ∀ (binders : List Nat) (start : Nat) (branches : RecGlobalType.Branches P S L),
+private theorem RecType.Branches.length_rawNodes {A C L : Type} :
+    ∀ (binders : List Nat) (start : Nat) (branches : RecType.Branches A C L),
       (branches.rawNodes binders start).length = branches.nodeCount
   | _, _, .nil => rfl
   | binders, start, .cons _ head tail => by
-    simp [RecGlobalType.Branches.rawNodes, RecGlobalType.Branches.nodeCount,
-      RecGlobalType.length_rawNodes binders start head,
-      RecGlobalType.Branches.length_rawNodes binders _ tail]
+    simp [RecType.Branches.rawNodes, RecType.Branches.nodeCount,
+      RecType.length_rawNodes binders start head,
+      RecType.Branches.length_rawNodes binders _ tail]
 end
 
 /-- The first closure is the substituted type itself. -/
-private theorem RecGlobalType.closures_head {P S L : Type} (env : List (RecGlobalType P S L))
-    (G : RecGlobalType P S L) :
-    (RecGlobalType.closures env G)[0]? = some (RecGlobalType.substEnv 0 env G) := by
-  cases G <;> simp [RecGlobalType.closures, RecGlobalType.substEnv]
+private theorem RecType.closures_head {A C L : Type} (env : List (RecType A C L))
+    (G : RecType A C L) :
+    (RecType.closures env G)[0]? = some (RecType.substEnv 0 env G) := by
+  cases G <;> simp [RecType.closures, RecType.substEnv]
 
 /-- A branch list has at most as many entries as positions. -/
-private theorem RecGlobalType.Branches.length_entries_le {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L), branches.entries.length ≤ branches.nodeCount
+private theorem RecType.Branches.length_entries_le {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L), branches.entries.length ≤ branches.nodeCount
   | .nil => le_rfl
   | .cons _ head tail => by
-    have h1 := RecGlobalType.Branches.length_entries_le tail
+    have h1 := RecType.Branches.length_entries_le tail
     have h2 := head.nodeCount_pos
-    simp only [RecGlobalType.Branches.entries, RecGlobalType.Branches.nodeCount,
+    simp only [RecType.Branches.entries, RecType.Branches.nodeCount,
       List.length_cons]
     omega
 
 mutual
 /-- Substitution of closed types closes the free indices. -/
-private theorem RecGlobalType.closedAt_substEnv {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (depth : Nat) (env : List (RecGlobalType P S L)),
+private theorem RecType.closedAt_substEnv {A C L : Type} :
+    ∀ (G : RecType A C L) (depth : Nat) (env : List (RecType A C L)),
       G.closedAt (depth + env.length) = true → (∀ w ∈ env, w.closedAt 0 = true) →
-        (RecGlobalType.substEnv depth env G).closedAt depth = true
+        (RecType.substEnv depth env G).closedAt depth = true
   | .end, _, _, _, _ => rfl
-  | .msg _ _ _ next, depth, env, hc, he =>
-    RecGlobalType.closedAt_substEnv next depth env hc he
-  | .choice _ _ branches, depth, env, hc, he =>
-    RecGlobalType.Branches.closedAt_substEnv branches depth env hc he
+  | .act _ next, depth, env, hc, he =>
+    RecType.closedAt_substEnv next depth env hc he
+  | .choice _ branches, depth, env, hc, he =>
+    RecType.Branches.closedAt_substEnv branches depth env hc he
   | .mu body, depth, env, hc, he =>
-    RecGlobalType.closedAt_substEnv body (depth + 1) env (by
+    RecType.closedAt_substEnv body (depth + 1) env (by
       have : depth + 1 + env.length = depth + env.length + 1 := by omega
       rw [this]
       exact hc) he
   | .var index, depth, env, hc, he => by
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecGlobalType.substEnv]
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc
+    simp only [RecType.substEnv]
     by_cases h1 : index < depth
-    · simp only [h1, ↓reduceIte, RecGlobalType.closedAt, decide_eq_true_eq]
+    · simp only [h1, ↓reduceIte, RecType.closedAt, decide_eq_true_eq]
     · simp only [h1, ↓reduceIte]
       have h2 : index - depth < env.length := by omega
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2, Option.getD_some]
-      exact RecGlobalType.closedAt_mono _ 0 depth (Nat.zero_le _)
+      exact RecType.closedAt_mono _ 0 depth (Nat.zero_le _)
         (he _ (List.getElem_mem h2))
 
 /-- Substitution of closed types in a branch list. -/
-private theorem RecGlobalType.Branches.closedAt_substEnv {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (depth : Nat) (env : List (RecGlobalType P S L)),
+private theorem RecType.Branches.closedAt_substEnv {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (depth : Nat) (env : List (RecType A C L)),
       branches.closedAt (depth + env.length) = true → (∀ w ∈ env, w.closedAt 0 = true) →
-        (RecGlobalType.Branches.substEnv depth env branches).closedAt depth = true
+        (RecType.Branches.substEnv depth env branches).closedAt depth = true
   | .nil, _, _, _, _ => rfl
   | .cons _ head tail, depth, env, hc, he => by
-    simp only [RecGlobalType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecGlobalType.Branches.substEnv, RecGlobalType.Branches.closedAt,
+    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
+    simp only [RecType.Branches.substEnv, RecType.Branches.closedAt,
       Bool.and_eq_true]
-    exact ⟨RecGlobalType.closedAt_substEnv head depth env hc.1 he,
-      RecGlobalType.Branches.closedAt_substEnv tail depth env hc.2 he⟩
+    exact ⟨RecType.closedAt_substEnv head depth env hc.1 he,
+      RecType.Branches.closedAt_substEnv tail depth env hc.2 he⟩
 end
 
 mutual
 /-- Substitution of closed types guarded at every count preserves guardedness. -/
-private theorem RecGlobalType.guardedAt_substEnv {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (depth entered : Nat) (env : List (RecGlobalType P S L)),
+private theorem RecType.guardedAt_substEnv {A C L : Type} :
+    ∀ (G : RecType A C L) (depth entered : Nat) (env : List (RecType A C L)),
       G.guardedAt entered = true → G.closedAt (depth + env.length) = true →
         (∀ w ∈ env, ∀ m, w.guardedAt m = true) →
-          (RecGlobalType.substEnv depth env G).guardedAt entered = true
+          (RecType.substEnv depth env G).guardedAt entered = true
   | .end, _, _, _, _, _, _ => rfl
-  | .msg _ _ _ next, depth, _, env, hg, hc, he =>
-    RecGlobalType.guardedAt_substEnv next depth 0 env hg hc he
-  | .choice _ _ branches, depth, _, env, hg, hc, he =>
-    RecGlobalType.Branches.guardedAt_substEnv branches depth env hg hc he
+  | .act _ next, depth, _, env, hg, hc, he =>
+    RecType.guardedAt_substEnv next depth 0 env hg hc he
+  | .choice _ branches, depth, _, env, hg, hc, he =>
+    RecType.Branches.guardedAt_substEnv branches depth env hg hc he
   | .mu body, depth, entered, env, hg, hc, he =>
-    RecGlobalType.guardedAt_substEnv body (depth + 1) (entered + 1) env hg (by
+    RecType.guardedAt_substEnv body (depth + 1) (entered + 1) env hg (by
       have : depth + 1 + env.length = depth + env.length + 1 := by omega
       rw [this]
       exact hc) he
   | .var index, depth, entered, env, hg, hc, he => by
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecGlobalType.substEnv]
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc
+    simp only [RecType.substEnv]
     by_cases h1 : index < depth
     · simp only [h1, ↓reduceIte]
       exact hg
@@ -1389,158 +1395,158 @@ private theorem RecGlobalType.guardedAt_substEnv {P S L : Type} :
       exact he _ (List.getElem_mem h2) entered
 
 /-- Substitution in a branch list preserves guardedness. -/
-private theorem RecGlobalType.Branches.guardedAt_substEnv {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (depth : Nat) (env : List (RecGlobalType P S L)),
+private theorem RecType.Branches.guardedAt_substEnv {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (depth : Nat) (env : List (RecType A C L)),
       branches.guardedAt = true → branches.closedAt (depth + env.length) = true →
         (∀ w ∈ env, ∀ m, w.guardedAt m = true) →
-          (RecGlobalType.Branches.substEnv depth env branches).guardedAt = true
+          (RecType.Branches.substEnv depth env branches).guardedAt = true
   | .nil, _, _, _, _, _ => rfl
   | .cons _ head tail, depth, env, hg, hc, he => by
-    simp only [RecGlobalType.Branches.guardedAt, RecGlobalType.Branches.closedAt,
+    simp only [RecType.Branches.guardedAt, RecType.Branches.closedAt,
       Bool.and_eq_true] at hg hc
-    simp only [RecGlobalType.Branches.substEnv, RecGlobalType.Branches.guardedAt,
+    simp only [RecType.Branches.substEnv, RecType.Branches.guardedAt,
       Bool.and_eq_true]
-    exact ⟨RecGlobalType.guardedAt_substEnv head depth 0 env hg.1 hc.1 he,
-      RecGlobalType.Branches.guardedAt_substEnv tail depth env hg.2 hc.2 he⟩
+    exact ⟨RecType.guardedAt_substEnv head depth 0 env hg.1 hc.1 he,
+      RecType.Branches.guardedAt_substEnv tail depth env hg.2 hc.2 he⟩
 end
 
 mutual
 /-- Substitution does not change a type with no free index at or above `index`. -/
-private theorem RecGlobalType.substAt_of_closedAt {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (bound index : Nat) (value : RecGlobalType P S L),
+private theorem RecType.substAt_of_closedAt {A C L : Type} :
+    ∀ (G : RecType A C L) (bound index : Nat) (value : RecType A C L),
       G.closedAt bound = true → bound ≤ index → G.substAt index value = G
   | .end, _, _, _, _, _ => rfl
-  | .msg _ _ _ next, bound, index, value, hc, h => by
-    simp only [RecGlobalType.substAt, RecGlobalType.substAt_of_closedAt next bound index value hc h]
-  | .choice _ _ branches, bound, index, value, hc, h => by
-    simp only [RecGlobalType.substAt,
-      RecGlobalType.Branches.substAt_of_closedAt branches bound index value hc h]
+  | .act _ next, bound, index, value, hc, h => by
+    simp only [RecType.substAt, RecType.substAt_of_closedAt next bound index value hc h]
+  | .choice _ branches, bound, index, value, hc, h => by
+    simp only [RecType.substAt,
+      RecType.Branches.substAt_of_closedAt branches bound index value hc h]
   | .mu body, bound, index, value, hc, h => by
-    simp only [RecGlobalType.substAt,
-      RecGlobalType.substAt_of_closedAt body (bound + 1) (index + 1) _ hc (by omega)]
+    simp only [RecType.substAt,
+      RecType.substAt_of_closedAt body (bound + 1) (index + 1) _ hc (by omega)]
   | .var other, bound, index, value, hc, h => by
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc
     have h1 : other < index := by omega
-    simp only [RecGlobalType.substAt, h1, ↓reduceIte]
+    simp only [RecType.substAt, h1, ↓reduceIte]
 
 /-- Substitution does not change a closed branch list. -/
-private theorem RecGlobalType.Branches.substAt_of_closedAt {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (bound index : Nat) (value : RecGlobalType P S L),
+private theorem RecType.Branches.substAt_of_closedAt {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (bound index : Nat) (value : RecType A C L),
       branches.closedAt bound = true → bound ≤ index → branches.substAt index value = branches
   | .nil, _, _, _, _, _ => rfl
   | .cons _ head tail, bound, index, value, hc, h => by
-    simp only [RecGlobalType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecGlobalType.Branches.substAt,
-      RecGlobalType.substAt_of_closedAt head bound index value hc.1 h,
-      RecGlobalType.Branches.substAt_of_closedAt tail bound index value hc.2 h]
+    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
+    simp only [RecType.Branches.substAt,
+      RecType.substAt_of_closedAt head bound index value hc.1 h,
+      RecType.Branches.substAt_of_closedAt tail bound index value hc.2 h]
 end
 
 mutual
 /-- Substituting for the innermost free index after a simultaneous substitution of the outer
 ones is the simultaneous substitution of all of them. -/
-private theorem RecGlobalType.substAt_substEnv {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (depth : Nat) (value : RecGlobalType P S L)
-      (env : List (RecGlobalType P S L)),
+private theorem RecType.substAt_substEnv {A C L : Type} :
+    ∀ (G : RecType A C L) (depth : Nat) (value : RecType A C L)
+      (env : List (RecType A C L)),
       G.closedAt (depth + 1 + env.length) = true → value.closedAt 0 = true →
         (∀ w ∈ env, w.closedAt 0 = true) →
-          (RecGlobalType.substEnv (depth + 1) env G).substAt depth value =
-            RecGlobalType.substEnv depth (value :: env) G
+          (RecType.substEnv (depth + 1) env G).substAt depth value =
+            RecType.substEnv depth (value :: env) G
   | .end, _, _, _, _, _, _ => rfl
-  | .msg _ _ _ next, depth, value, env, hc, hv, he => by
-    simp only [RecGlobalType.substEnv, RecGlobalType.substAt,
-      RecGlobalType.substAt_substEnv next depth value env hc hv he]
-  | .choice _ _ branches, depth, value, env, hc, hv, he => by
-    simp only [RecGlobalType.substEnv, RecGlobalType.substAt,
-      RecGlobalType.Branches.substAt_substEnv branches depth value env hc hv he]
+  | .act _ next, depth, value, env, hc, hv, he => by
+    simp only [RecType.substEnv, RecType.substAt,
+      RecType.substAt_substEnv next depth value env hc hv he]
+  | .choice _ branches, depth, value, env, hc, hv, he => by
+    simp only [RecType.substEnv, RecType.substAt,
+      RecType.Branches.substAt_substEnv branches depth value env hc hv he]
   | .mu body, depth, value, env, hc, hv, he => by
-    simp only [RecGlobalType.substEnv, RecGlobalType.substAt,
-      RecGlobalType.liftAt_of_closedAt value 0 0 le_rfl hv]
-    rw [RecGlobalType.substAt_substEnv body (depth + 1) value env (by
+    simp only [RecType.substEnv, RecType.substAt,
+      RecType.liftAt_of_closedAt value 0 0 le_rfl hv]
+    rw [RecType.substAt_substEnv body (depth + 1) value env (by
       have : depth + 1 + 1 + env.length = depth + 1 + env.length + 1 := by omega
       rw [this]
       exact hc) hv he]
   | .var index, depth, value, env, hc, hv, he => by
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecGlobalType.substEnv]
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc
+    simp only [RecType.substEnv]
     by_cases h1 : index < depth
     · have h2 : index < depth + 1 := by omega
-      simp only [h2, h1, ↓reduceIte, RecGlobalType.substAt]
+      simp only [h2, h1, ↓reduceIte, RecType.substAt]
     · by_cases h2 : index = depth
       · subst h2
-        simp [RecGlobalType.substAt]
+        simp [RecType.substAt]
       · have h3 : ¬ index < depth + 1 := by omega
         have h4 : index - (depth + 1) < env.length := by omega
         have h5 : index - depth = index - (depth + 1) + 1 := by omega
         simp only [h3, h1, ↓reduceIte, h5]
         rw [List.getD_cons_succ, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h4,
           Option.getD_some]
-        exact RecGlobalType.substAt_of_closedAt _ 0 depth value
+        exact RecType.substAt_of_closedAt _ 0 depth value
           (he _ (List.getElem_mem h4)) (Nat.zero_le _)
 
 /-- The same composition for a branch list. -/
-private theorem RecGlobalType.Branches.substAt_substEnv {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (depth : Nat) (value : RecGlobalType P S L)
-      (env : List (RecGlobalType P S L)),
+private theorem RecType.Branches.substAt_substEnv {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (depth : Nat) (value : RecType A C L)
+      (env : List (RecType A C L)),
       branches.closedAt (depth + 1 + env.length) = true → value.closedAt 0 = true →
         (∀ w ∈ env, w.closedAt 0 = true) →
-          (RecGlobalType.Branches.substEnv (depth + 1) env branches).substAt depth value =
-            RecGlobalType.Branches.substEnv depth (value :: env) branches
+          (RecType.Branches.substEnv (depth + 1) env branches).substAt depth value =
+            RecType.Branches.substEnv depth (value :: env) branches
   | .nil, _, _, _, _, _, _ => rfl
   | .cons _ head tail, depth, value, env, hc, hv, he => by
-    simp only [RecGlobalType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecGlobalType.Branches.substEnv, RecGlobalType.Branches.substAt,
-      RecGlobalType.substAt_substEnv head depth value env hc.1 hv he,
-      RecGlobalType.Branches.substAt_substEnv tail depth value env hc.2 hv he]
+    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
+    simp only [RecType.Branches.substEnv, RecType.Branches.substAt,
+      RecType.substAt_substEnv head depth value env hc.1 hv he,
+      RecType.Branches.substAt_substEnv tail depth value env hc.2 hv he]
 end
 
 mutual
 /-- Substituting an empty environment does not change a type with no free index. -/
-private theorem RecGlobalType.substEnv_nil {P S L : Type} :
-    ∀ (G : RecGlobalType P S L) (depth : Nat), G.closedAt depth = true →
-      RecGlobalType.substEnv depth [] G = G
+private theorem RecType.substEnv_nil {A C L : Type} :
+    ∀ (G : RecType A C L) (depth : Nat), G.closedAt depth = true →
+      RecType.substEnv depth [] G = G
   | .end, _, _ => rfl
-  | .msg _ _ _ next, depth, hc => by
-    simp only [RecGlobalType.substEnv, RecGlobalType.substEnv_nil next depth hc]
-  | .choice _ _ branches, depth, hc => by
-    simp only [RecGlobalType.substEnv, RecGlobalType.Branches.substEnv_nil branches depth hc]
+  | .act _ next, depth, hc => by
+    simp only [RecType.substEnv, RecType.substEnv_nil next depth hc]
+  | .choice _ branches, depth, hc => by
+    simp only [RecType.substEnv, RecType.Branches.substEnv_nil branches depth hc]
   | .mu body, depth, hc => by
-    simp only [RecGlobalType.substEnv, RecGlobalType.substEnv_nil body (depth + 1) hc]
+    simp only [RecType.substEnv, RecType.substEnv_nil body (depth + 1) hc]
   | .var index, depth, hc => by
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecGlobalType.substEnv, hc, ↓reduceIte]
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc
+    simp only [RecType.substEnv, hc, ↓reduceIte]
 
 /-- Substituting an empty environment in a branch list. -/
-private theorem RecGlobalType.Branches.substEnv_nil {P S L : Type} :
-    ∀ (branches : RecGlobalType.Branches P S L) (depth : Nat), branches.closedAt depth = true →
-      RecGlobalType.Branches.substEnv depth [] branches = branches
+private theorem RecType.Branches.substEnv_nil {A C L : Type} :
+    ∀ (branches : RecType.Branches A C L) (depth : Nat), branches.closedAt depth = true →
+      RecType.Branches.substEnv depth [] branches = branches
   | .nil, _, _ => rfl
   | .cons _ head tail, depth, hc => by
-    simp only [RecGlobalType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecGlobalType.Branches.substEnv, RecGlobalType.substEnv_nil head depth hc.1,
-      RecGlobalType.Branches.substEnv_nil tail depth hc.2]
+    simp only [RecType.Branches.closedAt, Bool.and_eq_true] at hc
+    simp only [RecType.Branches.substEnv, RecType.substEnv_nil head depth hc.1,
+      RecType.Branches.substEnv_nil tail depth hc.2]
 end
 
 /-- Continuations of a closure branch list against the labelled successor positions of a raw
 choice node, entry by entry. -/
-private def RecGlobalType.BranchCorr {P S L : Type} (cl : List (RecGlobalType P S L)) :
-    RecGlobalType.Branches P S L → List (L × Nat) → Prop
+private def RecType.BranchCorr {A C L : Type} (cl : List (RecType A C L)) :
+    RecType.Branches A C L → List (L × Nat) → Prop
   | .nil, [] => True
   | .cons label head tail, (label', target) :: rest =>
-    label = label' ∧ cl[target]? = some head ∧ RecGlobalType.BranchCorr cl tail rest
+    label = label' ∧ cl[target]? = some head ∧ RecType.BranchCorr cl tail rest
   | _, _ => False
 
 /-- The meaning of one raw node against the closure list: the closure at the position is closed
 and guarded, and the node's successors carry the closures of its continuations. -/
-private def RecGlobalType.NodeOk {P S L : Type} (raw : List (RecGlobalType.Node P S L Nat))
-    (cl : List (RecGlobalType P S L)) (position : Nat) : Prop :=
+private def RecType.NodeOk {A C L : Type} (raw : List (RecType.Node A C L Nat))
+    (cl : List (RecType A C L)) (position : Nat) : Prop :=
   ∃ c, cl[position]? = some c ∧ c.Closed ∧ c.Guarded ∧
     match raw[position]? with
     | some .end => c = .end
-    | some (.msg sender receiver payload target) =>
-      ∃ c', cl[target]? = some c' ∧ c = .msg sender receiver payload c'
-    | some (.choice sender receiver targets) =>
-      ∃ branches, c = .choice sender receiver branches ∧
-        RecGlobalType.BranchCorr cl branches targets ∧ targets.length < raw.length
+    | some (.act head target) =>
+      ∃ c', cl[target]? = some c' ∧ c = .act head c'
+    | some (.choice head targets) =>
+      ∃ branches, c = .choice head branches ∧
+        RecType.BranchCorr cl branches targets ∧ targets.length < raw.length
     | some (.alias target) =>
       ∃ c', cl[target]? = some c' ∧
         ((∃ body, c = .mu body ∧ target = position + 1 ∧ c' = c.unfold) ∨
@@ -1548,119 +1554,119 @@ private def RecGlobalType.NodeOk {P S L : Type} (raw : List (RecGlobalType.Node 
     | none => False
 
 /-- The labelled successor positions of a branch list are one per entry. -/
-private theorem RecGlobalType.length_branchTargets {P S L : Type} :
-    ∀ (start : Nat) (entries : List (L × RecGlobalType P S L)),
-      (RecGlobalType.branchTargets start entries).length = entries.length
+private theorem RecType.length_branchTargets {A C L : Type} :
+    ∀ (start : Nat) (entries : List (L × RecType A C L)),
+      (RecType.branchTargets start entries).length = entries.length
   | _, [] => rfl
   | start, (_, head) :: rest => by
-    simp [RecGlobalType.branchTargets, RecGlobalType.length_branchTargets _ rest]
+    simp [RecType.branchTargets, RecType.length_branchTargets _ rest]
 
 /-- The closure of a type under a closed guarded environment is closed and guarded. -/
-private theorem RecGlobalType.substEnv_closed_guarded {P S L : Type} (G : RecGlobalType P S L)
-    (env : List (RecGlobalType P S L)) (entered : Nat) (he : ∀ w ∈ env, w.Closed ∧ w.Guarded)
+private theorem RecType.substEnv_closed_guarded {A C L : Type} (G : RecType A C L)
+    (env : List (RecType A C L)) (entered : Nat) (he : ∀ w ∈ env, w.Closed ∧ w.Guarded)
     (hc : G.closedAt env.length = true) (hg : G.guardedAt entered = true) :
-    (RecGlobalType.substEnv 0 env G).Closed ∧ (RecGlobalType.substEnv 0 env G).Guarded := by
+    (RecType.substEnv 0 env G).Closed ∧ (RecType.substEnv 0 env G).Guarded := by
   have hc' : G.closedAt (0 + env.length) = true := by rw [Nat.zero_add]; exact hc
-  exact ⟨RecGlobalType.closedAt_substEnv G 0 env hc' fun w hw => (he w hw).1,
-    RecGlobalType.guardedAt_substEnv G 0 0 env
-      (RecGlobalType.guardedAt_mono G 0 entered (Nat.zero_le _) hg) hc'
-      fun w hw m => RecGlobalType.guardedAt_of_closedAt w 0 (he w hw).1 (he w hw).2 m⟩
+  exact ⟨RecType.closedAt_substEnv G 0 env hc' fun w hw => (he w hw).1,
+    RecType.guardedAt_substEnv G 0 0 env
+      (RecType.guardedAt_mono G 0 entered (Nat.zero_le _) hg) hc'
+      fun w hw m => RecType.guardedAt_of_closedAt w 0 (he w hw).1 (he w hw).2 m⟩
 
 mutual
 /-- Every position of a type laid out at `start` satisfies `NodeOk`, given the binder
 positions and their closures. -/
-private theorem RecGlobalType.nodeOk_segment {P S L : Type}
-    (raw : List (RecGlobalType.Node P S L Nat)) (cl : List (RecGlobalType P S L)) :
-    ∀ (G : RecGlobalType P S L) (binders : List Nat) (start entered : Nat)
-      (env : List (RecGlobalType P S L)),
+private theorem RecType.nodeOk_segment {A C L : Type}
+    (raw : List (RecType.Node A C L Nat)) (cl : List (RecType A C L)) :
+    ∀ (G : RecType A C L) (binders : List Nat) (start entered : Nat)
+      (env : List (RecType A C L)),
       binders.length = env.length →
       (∀ j (hj : j < binders.length), binders[j] < start ∧ cl[binders[j]]? = env[j]?) →
       (∀ w ∈ env, w.Closed ∧ w.Guarded) →
       G.closedAt env.length = true → G.guardedAt entered = true →
       (∀ k < G.nodeCount, raw[start + k]? = (G.rawNodes binders start)[k]? ∧
-        cl[start + k]? = (RecGlobalType.closures env G)[k]?) →
-      ∀ k < G.nodeCount, RecGlobalType.NodeOk raw cl (start + k)
+        cl[start + k]? = (RecType.closures env G)[k]?) →
+      ∀ k < G.nodeCount, RecType.NodeOk raw cl (start + k)
   | .end, binders, start, entered, env, _, _, he, hc, hg, hseg => by
     intro k hk
-    have hk0 : k = 0 := by simp [RecGlobalType.nodeCount] at hk; omega
+    have hk0 : k = 0 := by simp [RecType.nodeCount] at hk; omega
     subst hk0
-    obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecGlobalType.nodeCount])
-    simp only [RecGlobalType.rawNodes, RecGlobalType.closures, List.getElem?_cons_zero] at hr hcl
-    unfold RecGlobalType.NodeOk
+    obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecType.nodeCount])
+    simp only [RecType.rawNodes, RecType.closures, List.getElem?_cons_zero] at hr hcl
+    unfold RecType.NodeOk
     rw [hr]
     exact ⟨_, hcl, rfl, rfl, rfl⟩
-  | .msg sender receiver payload next, binders, start, entered, env, hlen, hbind, he, hc, hg,
+  | .act head next, binders, start, entered, env, hlen, hbind, he, hc, hg,
       hseg => by
     intro k hk
     rcases k with _ | k
-    · obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecGlobalType.nodeCount])
+    · obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecType.nodeCount])
       obtain ⟨-, hcl1⟩ := hseg 1 (by
         have := next.nodeCount_pos
-        simp [RecGlobalType.nodeCount]
+        simp [RecType.nodeCount]
         omega)
-      simp only [RecGlobalType.rawNodes, RecGlobalType.closures, List.getElem?_cons_zero]
+      simp only [RecType.rawNodes, RecType.closures, List.getElem?_cons_zero]
         at hr hcl
-      simp only [RecGlobalType.closures, List.getElem?_cons_succ,
-        RecGlobalType.closures_head] at hcl1
-      have hcg := RecGlobalType.substEnv_closed_guarded
-        (.msg sender receiver payload next) env entered he hc hg
-      unfold RecGlobalType.NodeOk
+      simp only [RecType.closures, List.getElem?_cons_succ,
+        RecType.closures_head] at hcl1
+      have hcg := RecType.substEnv_closed_guarded
+        (.act head next) env entered he hc hg
+      unfold RecType.NodeOk
       rw [hr]
       exact ⟨_, hcl, hcg.1, hcg.2, _, hcl1, rfl⟩
-    · have hk' : k < next.nodeCount := by simp [RecGlobalType.nodeCount] at hk; omega
-      have := RecGlobalType.nodeOk_segment raw cl next binders (start + 1) 0 env hlen
+    · have hk' : k < next.nodeCount := by simp [RecType.nodeCount] at hk; omega
+      have := RecType.nodeOk_segment raw cl next binders (start + 1) 0 env hlen
         (fun j hj => ⟨by have := (hbind j hj).1; omega, (hbind j hj).2⟩) he hc hg
         (fun k' hk' => by
-          obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecGlobalType.nodeCount]; omega)
-          simp only [RecGlobalType.rawNodes, RecGlobalType.closures,
+          obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecType.nodeCount]; omega)
+          simp only [RecType.rawNodes, RecType.closures,
             List.getElem?_cons_succ] at h1 h2
           rw [show start + 1 + k' = start + (k' + 1) by omega]
           exact ⟨h1, h2⟩) k hk'
       rwa [show start + 1 + k = start + (k + 1) by omega] at this
-  | .choice sender receiver branches, binders, start, entered, env, hlen, hbind, he, hc, hg,
+  | .choice head branches, binders, start, entered, env, hlen, hbind, he, hc, hg,
       hseg => by
-    have hb := RecGlobalType.Branches.nodeOk_segment raw cl branches binders (start + 1) env hlen
+    have hb := RecType.Branches.nodeOk_segment raw cl branches binders (start + 1) env hlen
       (fun j hj => ⟨by have := (hbind j hj).1; omega, (hbind j hj).2⟩) he hc hg
       (fun k' hk' => by
-        obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecGlobalType.nodeCount]; omega)
-        simp only [RecGlobalType.rawNodes, RecGlobalType.closures,
+        obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecType.nodeCount]; omega)
+        simp only [RecType.rawNodes, RecType.closures,
           List.getElem?_cons_succ] at h1 h2
         rw [show start + 1 + k' = start + (k' + 1) by omega]
         exact ⟨h1, h2⟩)
     intro k hk
     rcases k with _ | k
-    · obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecGlobalType.nodeCount])
-      simp only [RecGlobalType.rawNodes, RecGlobalType.closures, List.getElem?_cons_zero]
+    · obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecType.nodeCount])
+      simp only [RecType.rawNodes, RecType.closures, List.getElem?_cons_zero]
         at hr hcl
-      have hcg := RecGlobalType.substEnv_closed_guarded
-        (.choice sender receiver branches) env entered he hc hg
-      have hlast := (hseg branches.nodeCount (by simp [RecGlobalType.nodeCount])).1
+      have hcg := RecType.substEnv_closed_guarded
+        (.choice head branches) env entered he hc hg
+      have hlast := (hseg branches.nodeCount (by simp [RecType.nodeCount])).1
       have hlen' : start + branches.nodeCount < raw.length := by
         by_contra hcon
         rw [List.getElem?_eq_none (by omega)] at hlast
-        have : branches.nodeCount < (RecGlobalType.rawNodes binders start
-            (.choice sender receiver branches)).length := by
-          rw [RecGlobalType.length_rawNodes]
-          simp [RecGlobalType.nodeCount]
+        have : branches.nodeCount < (RecType.rawNodes binders start
+            (.choice head branches)).length := by
+          rw [RecType.length_rawNodes]
+          simp [RecType.nodeCount]
         rw [List.getElem?_eq_getElem this] at hlast
         cases hlast
-      unfold RecGlobalType.NodeOk
+      unfold RecType.NodeOk
       rw [hr]
       refine ⟨_, hcl, hcg.1, hcg.2, _, rfl, hb.2, ?_⟩
-      rw [RecGlobalType.length_branchTargets]
-      have := RecGlobalType.Branches.length_entries_le branches
+      rw [RecType.length_branchTargets]
+      have := RecType.Branches.length_entries_le branches
       omega
-    · have hk' : k < branches.nodeCount := by simp [RecGlobalType.nodeCount] at hk; omega
+    · have hk' : k < branches.nodeCount := by simp [RecType.nodeCount] at hk; omega
       have := hb.1 k hk'
       rwa [show start + 1 + k = start + (k + 1) by omega] at this
   | .mu body, binders, start, entered, env, hlen, hbind, he, hc, hg, hseg => by
-    obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecGlobalType.nodeCount])
-    simp only [RecGlobalType.rawNodes, RecGlobalType.closures, List.getElem?_cons_zero]
+    obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecType.nodeCount])
+    simp only [RecType.rawNodes, RecType.closures, List.getElem?_cons_zero]
       at hr hcl
-    have hcg := RecGlobalType.substEnv_closed_guarded (.mu body) env entered he hc hg
-    have hcg' : (RecGlobalType.mu (RecGlobalType.substEnv 1 env body)).Closed ∧
-        (RecGlobalType.mu (RecGlobalType.substEnv 1 env body)).Guarded := hcg
-    have he' : ∀ w ∈ (RecGlobalType.mu (RecGlobalType.substEnv 1 env body) :: env),
+    have hcg := RecType.substEnv_closed_guarded (.mu body) env entered he hc hg
+    have hcg' : (RecType.mu (RecType.substEnv 1 env body)).Closed ∧
+        (RecType.mu (RecType.substEnv 1 env body)).Guarded := hcg
+    have he' : ∀ w ∈ (RecType.mu (RecType.substEnv 1 env body) :: env),
         w.Closed ∧ w.Guarded := by
       intro w hw
       rcases List.mem_cons.1 hw with rfl | hw
@@ -1670,20 +1676,20 @@ private theorem RecGlobalType.nodeOk_segment {P S L : Type}
     rcases k with _ | k
     · obtain ⟨-, hcl1⟩ := hseg 1 (by
         have := body.nodeCount_pos
-        simp [RecGlobalType.nodeCount]
+        simp [RecType.nodeCount]
         omega)
-      simp only [RecGlobalType.closures, List.getElem?_cons_succ,
-        RecGlobalType.closures_head] at hcl1
-      have hcomp := RecGlobalType.substAt_substEnv body 0
-        (.mu (RecGlobalType.substEnv 1 env body)) env
+      simp only [RecType.closures, List.getElem?_cons_succ,
+        RecType.closures_head] at hcl1
+      have hcomp := RecType.substAt_substEnv body 0
+        (.mu (RecType.substEnv 1 env body)) env
         (by rw [Nat.zero_add, Nat.add_comm]; exact hc) hcg'.1 fun w hw => (he w hw).1
-      unfold RecGlobalType.NodeOk
+      unfold RecType.NodeOk
       rw [hr]
       exact ⟨_, hcl, hcg'.1, hcg'.2, _, hcl1,
         Or.inl ⟨_, rfl, rfl, hcomp.symm⟩⟩
-    · have hk' : k < body.nodeCount := by simp [RecGlobalType.nodeCount] at hk; omega
-      have := RecGlobalType.nodeOk_segment raw cl body (start :: binders) (start + 1)
-        (entered + 1) (.mu (RecGlobalType.substEnv 1 env body) :: env)
+    · have hk' : k < body.nodeCount := by simp [RecType.nodeCount] at hk; omega
+      have := RecType.nodeOk_segment raw cl body (start :: binders) (start + 1)
+        (entered + 1) (.mu (RecType.substEnv 1 env body) :: env)
         (by simp [hlen])
         (fun j hj => by
           rcases j with _ | j
@@ -1693,125 +1699,125 @@ private theorem RecGlobalType.nodeOk_segment {P S L : Type}
             exact ⟨by simp; omega, by simpa using h2⟩)
         he' (by rw [List.length_cons]; exact hc) hg
         (fun k' hk' => by
-          obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecGlobalType.nodeCount]; omega)
-          simp only [RecGlobalType.rawNodes, RecGlobalType.closures,
+          obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecType.nodeCount]; omega)
+          simp only [RecType.rawNodes, RecType.closures,
             List.getElem?_cons_succ] at h1 h2
           rw [show start + 1 + k' = start + (k' + 1) by omega]
           exact ⟨h1, h2⟩) k hk'
       rwa [show start + 1 + k = start + (k + 1) by omega] at this
   | .var index, binders, start, entered, env, hlen, hbind, he, hc, _, hseg => by
     intro k hk
-    have hk0 : k = 0 := by simp [RecGlobalType.nodeCount] at hk; omega
+    have hk0 : k = 0 := by simp [RecType.nodeCount] at hk; omega
     subst hk0
-    obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecGlobalType.nodeCount])
-    simp only [RecGlobalType.rawNodes, RecGlobalType.closures, List.getElem?_cons_zero] at hr hcl
-    simp only [RecGlobalType.closedAt, decide_eq_true_eq] at hc
+    obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecType.nodeCount])
+    simp only [RecType.rawNodes, RecType.closures, List.getElem?_cons_zero] at hr hcl
+    simp only [RecType.closedAt, decide_eq_true_eq] at hc
     have hi : index < binders.length := by omega
     obtain ⟨hlt, hbc⟩ := hbind index hi
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at hr
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hc, Option.getD_some] at hcl
     rw [List.getElem?_eq_getElem hc] at hbc
-    unfold RecGlobalType.NodeOk
+    unfold RecType.NodeOk
     rw [hr]
     exact ⟨_, hcl, (he _ (List.getElem_mem hc)).1, (he _ (List.getElem_mem hc)).2, _, hbc,
       Or.inr ⟨rfl, hlt⟩⟩
 
 /-- Every position of a branch list laid out at `start` satisfies `NodeOk`, and the closures of
 its entries correspond to their start positions. -/
-private theorem RecGlobalType.Branches.nodeOk_segment {P S L : Type}
-    (raw : List (RecGlobalType.Node P S L Nat)) (cl : List (RecGlobalType P S L)) :
-    ∀ (branches : RecGlobalType.Branches P S L) (binders : List Nat) (start : Nat)
-      (env : List (RecGlobalType P S L)),
+private theorem RecType.Branches.nodeOk_segment {A C L : Type}
+    (raw : List (RecType.Node A C L Nat)) (cl : List (RecType A C L)) :
+    ∀ (branches : RecType.Branches A C L) (binders : List Nat) (start : Nat)
+      (env : List (RecType A C L)),
       binders.length = env.length →
       (∀ j (hj : j < binders.length), binders[j] < start ∧ cl[binders[j]]? = env[j]?) →
       (∀ w ∈ env, w.Closed ∧ w.Guarded) →
       branches.closedAt env.length = true → branches.guardedAt = true →
       (∀ k < branches.nodeCount, raw[start + k]? = (branches.rawNodes binders start)[k]? ∧
-        cl[start + k]? = (RecGlobalType.Branches.closures env branches)[k]?) →
-      (∀ k < branches.nodeCount, RecGlobalType.NodeOk raw cl (start + k)) ∧
-        RecGlobalType.BranchCorr cl (RecGlobalType.Branches.substEnv 0 env branches)
-          (RecGlobalType.branchTargets start branches.entries)
+        cl[start + k]? = (RecType.Branches.closures env branches)[k]?) →
+      (∀ k < branches.nodeCount, RecType.NodeOk raw cl (start + k)) ∧
+        RecType.BranchCorr cl (RecType.Branches.substEnv 0 env branches)
+          (RecType.branchTargets start branches.entries)
   | .nil, _, _, _, _, _, _, _, _, _ => ⟨fun k hk => by
-      simp [RecGlobalType.Branches.nodeCount] at hk, trivial⟩
+      simp [RecType.Branches.nodeCount] at hk, trivial⟩
   | .cons label head tail, binders, start, env, hlen, hbind, he, hc, hg, hseg => by
-    simp only [RecGlobalType.Branches.closedAt, RecGlobalType.Branches.guardedAt,
+    simp only [RecType.Branches.closedAt, RecType.Branches.guardedAt,
       Bool.and_eq_true] at hc hg
     have hpos := head.nodeCount_pos
-    have hhead := RecGlobalType.nodeOk_segment raw cl head binders start 0 env hlen hbind he
+    have hhead := RecType.nodeOk_segment raw cl head binders start 0 env hlen hbind he
       hc.1 hg.1 (fun k hk => by
-        obtain ⟨h1, h2⟩ := hseg k (by simp [RecGlobalType.Branches.nodeCount]; omega)
-        simp only [RecGlobalType.Branches.rawNodes, RecGlobalType.Branches.closures] at h1 h2
-        rw [List.getElem?_append_left (by rw [RecGlobalType.length_rawNodes]; exact hk)] at h1
-        rw [List.getElem?_append_left (by rw [RecGlobalType.length_closures]; exact hk)] at h2
+        obtain ⟨h1, h2⟩ := hseg k (by simp [RecType.Branches.nodeCount]; omega)
+        simp only [RecType.Branches.rawNodes, RecType.Branches.closures] at h1 h2
+        rw [List.getElem?_append_left (by rw [RecType.length_rawNodes]; exact hk)] at h1
+        rw [List.getElem?_append_left (by rw [RecType.length_closures]; exact hk)] at h2
         exact ⟨h1, h2⟩)
-    have htail := RecGlobalType.Branches.nodeOk_segment raw cl tail binders
+    have htail := RecType.Branches.nodeOk_segment raw cl tail binders
       (start + head.nodeCount) env hlen
       (fun j hj => ⟨by have := (hbind j hj).1; omega, (hbind j hj).2⟩) he hc.2 hg.2
       (fun k hk => by
         obtain ⟨h1, h2⟩ := hseg (head.nodeCount + k)
-          (by simp [RecGlobalType.Branches.nodeCount]; omega)
-        simp only [RecGlobalType.Branches.rawNodes, RecGlobalType.Branches.closures] at h1 h2
-        rw [List.getElem?_append_right (by rw [RecGlobalType.length_rawNodes]; omega),
-          RecGlobalType.length_rawNodes] at h1
-        rw [List.getElem?_append_right (by rw [RecGlobalType.length_closures]; omega),
-          RecGlobalType.length_closures] at h2
+          (by simp [RecType.Branches.nodeCount]; omega)
+        simp only [RecType.Branches.rawNodes, RecType.Branches.closures] at h1 h2
+        rw [List.getElem?_append_right (by rw [RecType.length_rawNodes]; omega),
+          RecType.length_rawNodes] at h1
+        rw [List.getElem?_append_right (by rw [RecType.length_closures]; omega),
+          RecType.length_closures] at h2
         rw [show start + head.nodeCount + k = start + (head.nodeCount + k) by omega]
         simpa using And.intro h1 h2)
     refine ⟨fun k hk => ?_, ?_⟩
     · by_cases hk' : k < head.nodeCount
       · exact hhead k hk'
       · have := htail.1 (k - head.nodeCount) (by
-          simp [RecGlobalType.Branches.nodeCount] at hk
+          simp [RecType.Branches.nodeCount] at hk
           omega)
         rwa [show start + head.nodeCount + (k - head.nodeCount) = start + k by omega] at this
-    · obtain ⟨-, h2⟩ := hseg 0 (by simp [RecGlobalType.Branches.nodeCount]; omega)
-      simp only [RecGlobalType.Branches.closures, Nat.add_zero] at h2
-      rw [List.getElem?_append_left (by rw [RecGlobalType.length_closures]; exact hpos),
-        RecGlobalType.closures_head] at h2
+    · obtain ⟨-, h2⟩ := hseg 0 (by simp [RecType.Branches.nodeCount]; omega)
+      simp only [RecType.Branches.closures, Nat.add_zero] at h2
+      rw [List.getElem?_append_left (by rw [RecType.length_closures]; exact hpos),
+        RecType.closures_head] at h2
       exact ⟨rfl, h2, htail.2⟩
 end
 
 /-- A type with no leading binder is its own head normal form. -/
-private theorem RecGlobalType.hnf_of_leadingMus_eq_zero {P S L : Type} {G : RecGlobalType P S L}
+private theorem RecType.hnf_of_leadingMus_eq_zero {A C L : Type} {G : RecType A C L}
     (h : G.leadingMus = 0) : G.hnf = G := by
-  unfold RecGlobalType.hnf
+  unfold RecType.hnf
   rw [h]
   rfl
 
 /-- Unfolding a binder whose chain ends in a head keeps the head normal form. -/
-private theorem RecGlobalType.hnf_unfold_of_headOk {P S L : Type} (body : RecGlobalType P S L)
-    (h : (RecGlobalType.mu body).HeadOk) :
-    (RecGlobalType.mu body).unfold.hnf = (RecGlobalType.mu body).hnf := by
-  obtain ⟨-, h2⟩ := RecGlobalType.headOk_substAt body 0 (.mu body) h
-  have h2' : (RecGlobalType.mu body).unfold.leadingMus = body.leadingMus := h2
-  unfold RecGlobalType.hnf
+private theorem RecType.hnf_unfold_of_headOk {A C L : Type} (body : RecType A C L)
+    (h : (RecType.mu body).HeadOk) :
+    (RecType.mu body).unfold.hnf = (RecType.mu body).hnf := by
+  obtain ⟨-, h2⟩ := RecType.headOk_substAt body 0 (.mu body) h
+  have h2' : (RecType.mu body).unfold.leadingMus = body.leadingMus := h2
+  unfold RecType.hnf
   rw [h2']
   exact (Function.iterate_succ_apply _ _ _).symm
 
 /-- The closure list entries match their labelled successors (`lookup` direction). -/
-private theorem RecGlobalType.BranchCorr.lookup {P S L : Type} [DecidableEq L]
-    {cl : List (RecGlobalType P S L)} :
-    ∀ (branches : RecGlobalType.Branches P S L) (targets : List (L × Nat)) (label : L)
-      (next : RecGlobalType P S L), RecGlobalType.BranchCorr cl branches targets →
+private theorem RecType.BranchCorr.lookup {A C L : Type} [DecidableEq L]
+    {cl : List (RecType A C L)} :
+    ∀ (branches : RecType.Branches A C L) (targets : List (L × Nat)) (label : L)
+      (next : RecType A C L), RecType.BranchCorr cl branches targets →
       branches.lookup label = some next →
         ∃ target, List.lookup label targets = some target ∧ cl[target]? = some next
-  | .nil, _, _, _, _, h => by simp [RecGlobalType.Branches.lookup] at h
+  | .nil, _, _, _, _, h => by simp [RecType.Branches.lookup] at h
   | .cons _ _ _, [], _, _, hb, _ => hb.elim
   | .cons entryLabel head tail, (label', target) :: rest, label, next, hb, h => by
     obtain ⟨rfl, h1, h2⟩ := hb
     by_cases hl : label = entryLabel
-    · simp only [RecGlobalType.Branches.lookup, hl, ↓reduceIte, Option.some.injEq] at h
+    · simp only [RecType.Branches.lookup, hl, ↓reduceIte, Option.some.injEq] at h
       subst h
       exact ⟨target, by simp [hl], h1⟩
-    · simp only [RecGlobalType.Branches.lookup, hl, ↓reduceIte] at h
-      obtain ⟨t, ht1, ht2⟩ := RecGlobalType.BranchCorr.lookup tail rest label next h2 h
+    · simp only [RecType.Branches.lookup, hl, ↓reduceIte] at h
+      obtain ⟨t, ht1, ht2⟩ := RecType.BranchCorr.lookup tail rest label next h2 h
       exact ⟨t, by simp [lookup_cons_ite', hl, ht1], ht2⟩
 
 /-- The closure list entries match their labelled successors (`List.lookup` direction). -/
-private theorem RecGlobalType.BranchCorr.listLookup {P S L : Type} [DecidableEq L]
-    {cl : List (RecGlobalType P S L)} :
-    ∀ (branches : RecGlobalType.Branches P S L) (targets : List (L × Nat)) (label : L)
-      (target : Nat), RecGlobalType.BranchCorr cl branches targets →
+private theorem RecType.BranchCorr.listLookup {A C L : Type} [DecidableEq L]
+    {cl : List (RecType A C L)} :
+    ∀ (branches : RecType.Branches A C L) (targets : List (L × Nat)) (label : L)
+      (target : Nat), RecType.BranchCorr cl branches targets →
       List.lookup label targets = some target →
         ∃ next, branches.lookup label = some next ∧ cl[target]? = some next
   | _, [], _, _, _, h => by simp at h
@@ -1821,10 +1827,10 @@ private theorem RecGlobalType.BranchCorr.listLookup {P S L : Type} [DecidableEq 
     by_cases hl : label = entryLabel
     · simp only [lookup_cons_ite', hl, ↓reduceIte, Option.some.injEq] at h
       subst h
-      exact ⟨head, by simp [RecGlobalType.Branches.lookup, hl], h1⟩
+      exact ⟨head, by simp [RecType.Branches.lookup, hl], h1⟩
     · simp only [lookup_cons_ite', hl, ↓reduceIte] at h
-      obtain ⟨x, hx1, hx2⟩ := RecGlobalType.BranchCorr.listLookup tail rest label target h2 h
-      exact ⟨x, by simp [RecGlobalType.Branches.lookup, hl, hx1], hx2⟩
+      obtain ⟨x, hx1, hx2⟩ := RecType.BranchCorr.listLookup tail rest label target h2 h
+      exact ⟨x, by simp [RecType.Branches.lookup, hl, hx1], hx2⟩
 
 /-- `List.lookup` commutes with renaming the successors. -/
 private theorem lookup_map' {L α β : Type} [DecidableEq L] (f : α → β) (label : L) :
@@ -1838,49 +1844,49 @@ private theorem lookup_map' {L α β : Type} [DecidableEq L] (f : α → β) (la
     · simp [lookup_cons_ite', hl, lookup_map' f label rest]
 
 /-- Every position of the binding graph of a closed guarded type satisfies `NodeOk`. -/
-private theorem RecGlobalType.nodeOk_resolve {P S L : Type} {G : RecGlobalType P S L}
+private theorem RecType.nodeOk_resolve {A C L : Type} {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) :
     ∀ position < G.nodeCount,
-      RecGlobalType.NodeOk (G.rawNodes [] 0) (RecGlobalType.closures [] G) position := by
+      RecType.NodeOk (G.rawNodes [] 0) (RecType.closures [] G) position := by
   intro position hp
-  have := RecGlobalType.nodeOk_segment (G.rawNodes [] 0) (RecGlobalType.closures [] G) G [] 0 0
+  have := RecType.nodeOk_segment (G.rawNodes [] 0) (RecType.closures [] G) G [] 0 0
     [] rfl (fun j hj => by simp at hj) (fun w hw => by simp at hw) hc hg
     (fun k _ => by simp) position hp
   simpa using this
 
 /-- The root closure of a closed type is the type. -/
-private theorem RecGlobalType.closures_root {P S L : Type} {G : RecGlobalType P S L}
-    (hc : G.Closed) : (RecGlobalType.closures [] G)[0]? = some G := by
-  rw [RecGlobalType.closures_head, RecGlobalType.substEnv_nil G 0 hc]
+private theorem RecType.closures_root {A C L : Type} {G : RecType A C L}
+    (hc : G.Closed) : (RecType.closures [] G)[0]? = some G := by
+  rw [RecType.closures_head, RecType.substEnv_nil G 0 hc]
 
 /-- Measure for alias following: leading binders of the closure first, then the position. -/
-private def RecGlobalType.aliasMeasure {P S L : Type} (G : RecGlobalType P S L)
+private def RecType.aliasMeasure {A C L : Type} (G : RecType A C L)
     (position : Nat) : Nat :=
-  ((RecGlobalType.closures [] G)[position]?.getD .end).leadingMus * G.nodeCount + position
+  ((RecType.closures [] G)[position]?.getD .end).leadingMus * G.nodeCount + position
 
 /-- Following aliases from any node of the binding graph of a closed guarded type reaches a
 non-alias node whose closure is the head normal form of the node's closure. -/
-private theorem RecGlobalType.follow_resolve {P S L : Type} {G : RecGlobalType P S L}
+private theorem RecType.follow_resolve {A C L : Type} {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) :
     ∀ (fuel : Nat) (position : Fin G.resolve.size),
       (Finset.univ.filter (fun other : Fin G.resolve.size =>
         G.aliasMeasure other.val < G.aliasMeasure position.val)).card < fuel →
-      ∃ (target : Nat) (node : RecGlobalType.Node P S L Nat) (c c' : RecGlobalType P S L),
+      ∃ (target : Nat) (node : RecType.Node A C L Nat) (c c' : RecType A C L),
         (G.rawNodes [] 0)[target]? = some node ∧ (∀ t, node ≠ .alias t) ∧
         G.resolve.follow fuel position =
           some (node.map fun index => ⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩) ∧
-        (RecGlobalType.closures [] G)[position.val]? = some c ∧
-        (RecGlobalType.closures [] G)[target]? = some c' ∧ c.hnf = c' ∧
-        RecGlobalType.NodeOk (G.rawNodes [] 0) (RecGlobalType.closures [] G) target
+        (RecType.closures [] G)[position.val]? = some c ∧
+        (RecType.closures [] G)[target]? = some c' ∧ c.hnf = c' ∧
+        RecType.NodeOk (G.rawNodes [] 0) (RecType.closures [] G) target
   | 0, _, h => absurd h (Nat.not_lt_zero _)
   | fuel + 1, position, h => by
-    have hok := RecGlobalType.nodeOk_resolve hc hg position.val position.isLt
+    have hok := RecType.nodeOk_resolve hc hg position.val position.isLt
     have hok' := hok
     obtain ⟨c, hcl, hcc, hcg, hmatch⟩ := hok
     have hnode : G.resolve.node position = (((G.rawNodes [] 0)[position.val]?).getD .end).map
         fun index => ⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩ := rfl
-    have hlen : (RecGlobalType.closures [] G).length = G.nodeCount :=
-      RecGlobalType.length_closures [] G
+    have hlen : (RecType.closures [] G).length = G.nodeCount :=
+      RecType.length_closures [] G
     generalize hraw : (G.rawNodes [] 0)[position.val]? = rawNode at hmatch hnode
     rcases rawNode with _ | node
     · exact hmatch.elim
@@ -1896,17 +1902,17 @@ private theorem RecGlobalType.follow_resolve {P S L : Type} {G : RecGlobalType P
       have hmeasure : (c'.leadingMus * G.nodeCount + target) <
           (c.leadingMus * G.nodeCount + position.val) := by
         rcases hstep with ⟨body, rfl, rfl, rfl⟩ | ⟨rfl, hlt⟩
-        · have hhead := RecGlobalType.headOk_of_closedAt (.mu body) 0 hcc hcg
-          obtain ⟨-, h2⟩ := RecGlobalType.headOk_substAt body 0 (.mu body) hhead
-          have h2' : (RecGlobalType.mu body).unfold.leadingMus = body.leadingMus := h2
+        · have hhead := RecType.headOk_of_closedAt (.mu body) 0 hcc hcg
+          obtain ⟨-, h2⟩ := RecType.headOk_substAt body 0 (.mu body) hhead
+          have h2' : (RecType.mu body).unfold.leadingMus = body.leadingMus := h2
           rw [h2']
-          simp only [RecGlobalType.leadingMus, Nat.add_mul, Nat.one_mul]
+          simp only [RecType.leadingMus, Nat.add_mul, Nat.one_mul]
           omega
         · omega
       have hm1 : G.aliasMeasure target = c'.leadingMus * G.nodeCount + target := by
-        simp [RecGlobalType.aliasMeasure, hcl']
+        simp [RecType.aliasMeasure, hcl']
       have hm2 : G.aliasMeasure position.val = c.leadingMus * G.nodeCount + position.val := by
-        simp [RecGlobalType.aliasMeasure, hcl]
+        simp [RecType.aliasMeasure, hcl]
       have hcard := Finset.card_lt_card (s := Finset.univ.filter (fun other : Fin G.resolve.size =>
           G.aliasMeasure other.val < G.aliasMeasure target))
         (t := Finset.univ.filter (fun other : Fin G.resolve.size =>
@@ -1923,20 +1929,20 @@ private theorem RecGlobalType.follow_resolve {P S L : Type} {G : RecGlobalType P
             simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this
             omega)
       obtain ⟨t', node', d, d', h1, h2, h3, h4, h5, h6, h7⟩ :=
-        RecGlobalType.follow_resolve hc hg fuel ⟨target, htarget⟩
+        RecType.follow_resolve hc hg fuel ⟨target, htarget⟩
           (lt_of_lt_of_le hcard (Nat.lt_succ_iff.mp h))
       rw [hcl'] at h4
       cases h4
       refine ⟨t', node', c, d', h1, h2, ?_, hcl, h5, ?_, h7⟩
-      · simp only [RecGlobalType.Graph.follow]
+      · simp only [RecType.Graph.follow]
         rw [hnode]
-        simp only [Option.getD_some, RecGlobalType.Node.map]
+        simp only [Option.getD_some, RecType.Node.map]
         convert h3 using 2
         · exact Fin.ext (Nat.mod_eq_of_lt htarget)
         · rfl
       · rcases hstep with ⟨body, rfl, rfl, rfl⟩ | ⟨rfl, _⟩
-        · rw [← RecGlobalType.hnf_unfold_of_headOk body
-            (RecGlobalType.headOk_of_closedAt (.mu body) 0 hcc hcg)]
+        · rw [← RecType.hnf_unfold_of_headOk body
+            (RecType.headOk_of_closedAt (.mu body) 0 hcc hcg)]
           exact h6
         · exact h6
     | _ =>
@@ -1947,44 +1953,44 @@ private theorem RecGlobalType.follow_resolve {P S L : Type} {G : RecGlobalType P
           | (obtain ⟨_, _, rfl⟩ := hmatch; rfl)
           | (obtain ⟨_, rfl, _⟩ := hmatch; rfl)
       refine ⟨position.val, _, c, c, hraw, fun t ht => by simp [hnodeAlias] at ht, ?_, hcl,
-        hcl, RecGlobalType.hnf_of_leadingMus_eq_zero hzero, ?_⟩
-      · simp only [RecGlobalType.Graph.follow]
+        hcl, RecType.hnf_of_leadingMus_eq_zero hzero, ?_⟩
+      · simp only [RecType.Graph.follow]
         rw [hnode]
-        simp [RecGlobalType.Node.map, hnodeAlias]
+        simp [RecType.Node.map, hnodeAlias]
       · exact hok'
 
 /-- A closure position is a node position. -/
-private theorem RecGlobalType.lt_of_closures {P S L : Type} {G : RecGlobalType P S L}
-    {position : Nat} {c : RecGlobalType P S L}
-    (h : (RecGlobalType.closures [] G)[position]? = some c) : position < G.nodeCount := by
-  rw [← RecGlobalType.length_closures [] G]
+private theorem RecType.lt_of_closures {A C L : Type} {G : RecType A C L}
+    {position : Nat} {c : RecType A C L}
+    (h : (RecType.closures [] G)[position]? = some c) : position < G.nodeCount := by
+  rw [← RecType.length_closures [] G]
   exact (List.getElem?_eq_some_iff.1 h).1
 
 /-- The head of any node of the binding graph of a closed guarded type: a non-alias raw node
 whose closure is the head normal form of the node's closure. -/
-private theorem RecGlobalType.head_resolve {P S L : Type} {G : RecGlobalType P S L}
+private theorem RecType.head_resolve {A C L : Type} {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) (position : Fin G.resolve.size) :
-    ∃ (target : Nat) (node : RecGlobalType.Node P S L Nat) (c c' : RecGlobalType P S L),
+    ∃ (target : Nat) (node : RecType.Node A C L Nat) (c c' : RecType A C L),
       (G.rawNodes [] 0)[target]? = some node ∧ (∀ t, node ≠ .alias t) ∧
       G.resolve.head position =
         some (node.map fun index => ⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩) ∧
-      (RecGlobalType.closures [] G)[position.val]? = some c ∧
-      (RecGlobalType.closures [] G)[target]? = some c' ∧ c.hnf = c' ∧
-      RecGlobalType.NodeOk (G.rawNodes [] 0) (RecGlobalType.closures [] G) target := by
-  apply RecGlobalType.follow_resolve hc hg
+      (RecType.closures [] G)[position.val]? = some c ∧
+      (RecType.closures [] G)[target]? = some c' ∧ c.hnf = c' ∧
+      RecType.NodeOk (G.rawNodes [] 0) (RecType.closures [] G) target := by
+  apply RecType.follow_resolve hc hg
   refine lt_of_lt_of_le (Finset.card_lt_card ?_) (le_of_eq (Finset.card_univ.trans ?_))
   · exact Finset.filter_ssubset.2 ⟨position, Finset.mem_univ _, lt_irrefl _⟩
   · exact Fintype.card_fin _
 
 /-- Adequacy of binding graphs: a closed guarded type is bisimilar to the root of its graph. -/
-theorem RecGlobalType.resolve_adequate {P S L : Type} [DecidableEq L] {G : RecGlobalType P S L}
+theorem RecType.resolve_adequate {A C L : Type} [DecidableEq L] {G : RecType A C L}
     (hc : G.Closed) (hg : G.Guarded) :
-    _root_.Cslib.LTS.Bisimilarity RecGlobalType.obsLTS G.resolve.obsLTS G G.resolve.root := by
-  refine ⟨fun t position => (RecGlobalType.closures [] G)[position.val]? = some t,
-    RecGlobalType.closures_root hc, ?_⟩
+    _root_.Cslib.LTS.Bisimilarity RecType.obsLTS G.resolve.obsLTS G G.resolve.root := by
+  refine ⟨fun t position => (RecType.closures [] G)[position.val]? = some t,
+    RecType.closures_root hc, ?_⟩
   intro t position ht obs
   obtain ⟨target, node, c, c', hraw, hna, hhead, hcl, hcl', hhnf, hok⟩ :=
-    RecGlobalType.head_resolve hc hg position
+    RecType.head_resolve hc hg position
   rw [ht] at hcl
   cases hcl
   obtain ⟨d, hd, -, -, hmatch⟩ := hok
@@ -1999,25 +2005,25 @@ theorem RecGlobalType.resolve_adequate {P S L : Type} [DecidableEq L] {G : RecGl
       subst h1
       cases node with
       | «end» => exact ⟨position, .done (by rw [hhead]; rfl), ht⟩
-      | msg s r u x =>
+      | act hd x =>
         obtain ⟨_, _, h⟩ := hmatch
         cases h
-      | choice s r ts =>
+      | choice ch ts =>
         obtain ⟨_, h, _⟩ := hmatch
         cases h
       | «alias» x => exact absurd rfl (hna x)
-    | msg h1 =>
+    | act h1 =>
       rw [hhnf] at h1
       subst h1
       cases node with
       | «end» => cases hmatch
-      | msg s r u x =>
+      | act hd x =>
         obtain ⟨c₂, hc₂, h⟩ := hmatch
-        simp only [RecGlobalType.msg.injEq] at h
-        obtain ⟨rfl, rfl, rfl, rfl⟩ := h
-        exact ⟨_, .msg (by rw [hhead]; rfl),
-          by simpa [Nat.mod_eq_of_lt (RecGlobalType.lt_of_closures hc₂)] using hc₂⟩
-      | choice s r ts =>
+        simp only [RecType.act.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        exact ⟨_, .act (by rw [hhead]; rfl),
+          by simpa [Nat.mod_eq_of_lt (RecType.lt_of_closures hc₂)] using hc₂⟩
+      | choice ch ts =>
         obtain ⟨_, h, _⟩ := hmatch
         cases h
       | «alias» x => exact absurd rfl (hna x)
@@ -2026,13 +2032,13 @@ theorem RecGlobalType.resolve_adequate {P S L : Type} [DecidableEq L] {G : RecGl
       subst h1
       cases node with
       | «end» => cases hmatch
-      | msg s r u x =>
+      | act hd x =>
         obtain ⟨_, _, h⟩ := hmatch
         cases h
-      | choice s r ts =>
+      | choice ch ts =>
         obtain ⟨_, h, _⟩ := hmatch
-        simp only [RecGlobalType.choice.injEq] at h
-        obtain ⟨rfl, rfl, -⟩ := h
+        simp only [RecType.choice.injEq] at h
+        obtain ⟨rfl, -⟩ := h
         exact ⟨position, .choiceHead (by rw [hhead]; rfl), ht⟩
       | «alias» x => exact absurd rfl (hna x)
     | choice h1 hl =>
@@ -2040,20 +2046,20 @@ theorem RecGlobalType.resolve_adequate {P S L : Type} [DecidableEq L] {G : RecGl
       subst h1
       cases node with
       | «end» => cases hmatch
-      | msg s r u x =>
+      | act hd x =>
         obtain ⟨_, _, h⟩ := hmatch
         cases h
-      | choice s r ts =>
+      | choice ch ts =>
         obtain ⟨_, h, hcorr, -⟩ := hmatch
-        simp only [RecGlobalType.choice.injEq] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        obtain ⟨x, hx1, hx2⟩ := RecGlobalType.BranchCorr.lookup _ ts _ _ hcorr hl
+        simp only [RecType.choice.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        obtain ⟨x, hx1, hx2⟩ := RecType.BranchCorr.lookup _ ts _ _ hcorr hl
         refine ⟨⟨x % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩,
           .choice (by rw [hhead]; rfl) ?_, ?_⟩
         · exact (lookup_map' (fun index : Nat =>
             (⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩ : Fin G.resolve.size)) _ ts).trans
             (by rw [hx1]; rfl)
-        · simpa [Nat.mod_eq_of_lt (RecGlobalType.lt_of_closures hx2)] using hx2
+        · simpa [Nat.mod_eq_of_lt (RecType.lt_of_closures hx2)] using hx2
       | «alias» x => exact absurd rfl (hna x)
   · intro q₁ htr
     cases htr with
@@ -2063,30 +2069,30 @@ theorem RecGlobalType.resolve_adequate {P S L : Type} [DecidableEq L] {G : RecGl
       | «end» =>
         have : c' = .end := hmatch
         exact ⟨t, .done (hhnf.trans this), ht⟩
-      | msg s r u x => cases h1
-      | choice s r ts => cases h1
+      | act hd x => cases h1
+      | choice ch ts => cases h1
       | «alias» x => cases h1
-    | msg h1 =>
+    | act h1 =>
       rw [hhead] at h1
       cases node with
       | «end» => cases h1
-      | msg s r u x =>
-        simp only [RecGlobalType.Node.map, Option.some.injEq, RecGlobalType.Node.msg.injEq] at h1
-        obtain ⟨rfl, rfl, rfl, rfl⟩ := h1
+      | act hd x =>
+        simp only [RecType.Node.map, Option.some.injEq, RecType.Node.act.injEq] at h1
+        obtain ⟨rfl, rfl⟩ := h1
         obtain ⟨c₂, hc₂, h⟩ := hmatch
-        exact ⟨c₂, .msg (hhnf.trans h),
-          by simpa [Nat.mod_eq_of_lt (RecGlobalType.lt_of_closures hc₂)] using hc₂⟩
-      | choice s r ts => cases h1
+        exact ⟨c₂, .act (hhnf.trans h),
+          by simpa [Nat.mod_eq_of_lt (RecType.lt_of_closures hc₂)] using hc₂⟩
+      | choice ch ts => cases h1
       | «alias» x => cases h1
     | choiceHead h1 =>
       rw [hhead] at h1
       cases node with
       | «end» => cases h1
-      | msg s r u x => cases h1
-      | choice s r ts =>
-        simp only [RecGlobalType.Node.map, Option.some.injEq,
-          RecGlobalType.Node.choice.injEq] at h1
-        obtain ⟨rfl, rfl, -⟩ := h1
+      | act hd x => cases h1
+      | choice ch ts =>
+        simp only [RecType.Node.map, Option.some.injEq,
+          RecType.Node.choice.injEq] at h1
+        obtain ⟨rfl, -⟩ := h1
         obtain ⟨bs, h, -, -⟩ := hmatch
         exact ⟨t, .choiceHead (hhnf.trans h), ht⟩
       | «alias» x => cases h1
@@ -2094,44 +2100,50 @@ theorem RecGlobalType.resolve_adequate {P S L : Type} [DecidableEq L] {G : RecGl
       rw [hhead] at h1
       cases node with
       | «end» => cases h1
-      | msg s r u x => cases h1
-      | choice s r ts =>
-        simp only [RecGlobalType.Node.map, Option.some.injEq,
-          RecGlobalType.Node.choice.injEq] at h1
-        obtain ⟨rfl, rfl, rfl⟩ := h1
+      | act hd x => cases h1
+      | choice ch ts =>
+        simp only [RecType.Node.map, Option.some.injEq,
+          RecType.Node.choice.injEq] at h1
+        obtain ⟨rfl, rfl⟩ := h1
         obtain ⟨bs, h, hcorr, -⟩ := hmatch
         have hl' := (lookup_map' (fun index : Nat =>
           (⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩ : Fin G.resolve.size)) _
           ts).symm.trans hl
         obtain ⟨x, hx1, hx2⟩ := Option.map_eq_some_iff.1 hl'
-        obtain ⟨y, hy1, hy2⟩ := RecGlobalType.BranchCorr.listLookup bs ts _ x hcorr hx1
+        obtain ⟨y, hy1, hy2⟩ := RecType.BranchCorr.listLookup bs ts _ x hcorr hx1
         subst hx2
         exact ⟨y, .choice (hhnf.trans h) hy1,
-          by simpa [Nat.mod_eq_of_lt (RecGlobalType.lt_of_closures hy2)] using hy2⟩
+          by simpa [Nat.mod_eq_of_lt (RecType.lt_of_closures hy2)] using hy2⟩
       | «alias» x => cases h1
 
 /-- Head check of a pair of nodes: `none` when the observations at the two heads differ,
-else the pairs of successors reached by a common observation. Label sets are compared as
-sets, and successors are paired by label. -/
-def RecGlobalType.Graph.pairCheck {P S L : Type} [DecidableEq P] [DecidableEq S]
-    [DecidableEq L] (graph graph' : RecGlobalType.Graph P S L) (position : Fin graph.size)
+else the successor pairs still to check: the continuations of a common action, or the
+labelled continuation pairs of a common choice (label sets compared as sets, one first-match
+pair per branch entry of the first node). Completion and the head observation of a choice are
+self-loops covered by the current pair and give no pair (`some []`), as do two nodes without
+a head. -/
+def RecType.Graph.pairCheck {A C L : Type} [DecidableEq A] [DecidableEq C]
+    [DecidableEq L] (graph graph' : RecType.Graph A C L) (position : Fin graph.size)
     (position' : Fin graph'.size) : Option (List (Fin graph.size × Fin graph'.size)) :=
   match graph.head position, graph'.head position' with
   | none, none => some []
   | some .end, some .end => some []
-  | some (.msg sender receiver payload next), some (.msg sender' receiver' payload' next') =>
-    if sender = sender' ∧ receiver = receiver' ∧ payload = payload' then some [(next, next')]
+  | some (.act head next), some (.act head' next') =>
+    if head = head' then some [(next, next')]
     else none
-  | some (.choice sender receiver branches), some (.choice sender' receiver' branches') =>
-    if sender = sender' ∧ receiver = receiver' ∧ Graph.sameLabels branches branches' = true then
-      some (Graph.labelPairs branches branches')
+  | some (.choice head branches), some (.choice head' branches') =>
+    if head = head' ∧ RecType.Graph.sameLabels branches branches' = true then
+      some (RecType.Graph.labelPairs branches branches')
     else none
   | _, _ => none
 
 /-- Explore the pairs of nodes reachable from a worklist by common observations, checking
-each pair once; `false` on a head mismatch, or if `fuel` runs out before the worklist does. -/
-def RecGlobalType.Graph.explore {P S L : Type} [DecidableEq P] [DecidableEq S]
-    [DecidableEq L] (graph graph' : RecGlobalType.Graph P S L) :
+each pair once; `false` on a head mismatch, or if `fuel` runs out before the worklist does.
+Pairs already in `seen` are trusted and skipped without a check. Every step, a skip included,
+uses one unit of fuel, and returning `true` at the empty worklist needs one more unit, so an
+empty worklist with fuel `0` gives `false`. `treeEqB` starts with no pair in `seen`. -/
+def RecType.Graph.explore {A C L : Type} [DecidableEq A] [DecidableEq C]
+    [DecidableEq L] (graph graph' : RecType.Graph A C L) :
     Nat → List (Fin graph.size × Fin graph'.size) → List (Nat × Nat) → Bool
   | 0, _, _ => false
   | _ + 1, [], _ => true
@@ -2143,13 +2155,14 @@ def RecGlobalType.Graph.explore {P S L : Type} [DecidableEq P] [DecidableEq S]
       | some next =>
         graph.explore graph' fuel (next ++ rest) ((position.val, position'.val) :: seen)
 
-/-- Decision procedure for `TreeEq` on closed guarded recursive global types
+/-- Decision procedure for `TreeEq` on closed guarded recursive types
 (`treeEqB_iff`); it checks neither closedness, guardedness nor label validity. It explores
-the pairs of graph nodes reachable from the two roots. The exploration bound is derived
-from the two graph sizes (each pair is checked once and pushes at most one successor pair
-per label). -/
-def RecGlobalType.treeEqB {P S L : Type} [DecidableEq P] [DecidableEq S] [DecidableEq L]
-    (G G' : RecGlobalType P S L) : Bool :=
+the pairs of graph nodes reachable from the two roots, starting with no pair marked checked.
+The exploration bound is derived from the two graph sizes: each pair is checked once and
+pushes at most one successor pair per branch entry of the first node (a repeated label can
+push a duplicate pair). -/
+def RecType.treeEqB {A C L : Type} [DecidableEq A] [DecidableEq C] [DecidableEq L]
+    (G G' : RecType A C L) : Bool :=
   let graph := G.resolve
   let graph' := G'.resolve
   graph.explore graph' (1 + graph.size * graph'.size * (graph.size + graph'.size + 1))
@@ -2169,12 +2182,13 @@ private theorem lookup_isSome_of_mem' {L α : Type} [DecidableEq L] :
       (List.lookup entry.1 entries).isSome = true :=
   fun _ entry h => List.lookup_isSome_iff.2 ⟨entry, h, by simp⟩
 
-/-- Members of `Graph.labelPairs` are successors found under one label. -/
+/-- Members of `RecType.Graph.labelPairs` are successors found under one label. -/
 private theorem mem_labelPairs {L α β : Type} [DecidableEq L] {entries : List (L × α)}
-    {entries' : List (L × β)} {pair : α × β} (h : pair ∈ Graph.labelPairs entries entries') :
+    {entries' : List (L × β)} {pair : α × β}
+    (h : pair ∈ RecType.Graph.labelPairs entries entries') :
     ∃ label, List.lookup label entries = some pair.1 ∧
       List.lookup label entries' = some pair.2 := by
-  unfold Graph.labelPairs at h
+  unfold RecType.Graph.labelPairs at h
   obtain ⟨entry, -, he⟩ := List.mem_filterMap.1 h
   revert he
   cases h1 : List.lookup entry.1 entries <;> cases h2 : List.lookup entry.1 entries' <;>
@@ -2183,55 +2197,57 @@ private theorem mem_labelPairs {L α β : Type} [DecidableEq L] {entries : List 
   subst he
   exact ⟨entry.1, h1, h2⟩
 
-/-- Successors found under one label are in `Graph.labelPairs`. -/
+/-- Successors found under one label are in `RecType.Graph.labelPairs`. -/
 private theorem labelPairs_mem {L α β : Type} [DecidableEq L] {entries : List (L × α)}
     {entries' : List (L × β)} {label : L} {a : α} {b : β}
     (ha : List.lookup label entries = some a) (hb : List.lookup label entries' = some b) :
-    (a, b) ∈ Graph.labelPairs entries entries' := by
-  unfold Graph.labelPairs
+    (a, b) ∈ RecType.Graph.labelPairs entries entries' := by
+  unfold RecType.Graph.labelPairs
   refine List.mem_filterMap.2 ⟨(label, a), lookup_mem' label entries a ha, ?_⟩
   simp [ha, hb]
 
-/-- `Graph.labelPairs` has at most one pair per entry of its first argument. -/
+/-- `RecType.Graph.labelPairs` has at most one pair per entry of its first argument. -/
 private theorem length_labelPairs_le {L α β : Type} [DecidableEq L] (entries : List (L × α))
-    (entries' : List (L × β)) : (Graph.labelPairs entries entries').length ≤ entries.length :=
+    (entries' : List (L × β)) :
+    (RecType.Graph.labelPairs entries entries').length ≤ entries.length :=
   List.length_filterMap_le _ _
 
-/-- `Graph.sameLabels` compares the two label sets. -/
+/-- `RecType.Graph.sameLabels` compares the two label sets. -/
 private theorem sameLabels_iff {L α β : Type} [DecidableEq L] (entries : List (L × α))
     (entries' : List (L × β)) :
-    Graph.sameLabels entries entries' = true ↔
+    RecType.Graph.sameLabels entries entries' = true ↔
       (∀ entry ∈ entries, (List.lookup entry.1 entries').isSome = true) ∧
         ∀ entry ∈ entries', (List.lookup entry.1 entries).isSome = true := by
-  simp [Graph.sameLabels, List.all_eq_true]
+  simp [RecType.Graph.sameLabels, List.all_eq_true]
 
 /-- Following aliases never stops at an alias. -/
-private theorem RecGlobalType.Graph.follow_ne_alias {P S L : Type}
-    (graph : RecGlobalType.Graph P S L) :
+private theorem RecType.Graph.follow_ne_alias {A C L : Type}
+    (graph : RecType.Graph A C L) :
     ∀ (fuel : Nat) (position target : Fin graph.size),
       graph.follow fuel position ≠ some (.alias target)
-  | 0, _, _ => by simp [RecGlobalType.Graph.follow]
+  | 0, _, _ => by simp [RecType.Graph.follow]
   | fuel + 1, position, target => by
-    simp only [RecGlobalType.Graph.follow]
+    simp only [RecType.Graph.follow]
     cases h : graph.node position with
-    | «alias» next => exact RecGlobalType.Graph.follow_ne_alias graph fuel next target
+    | «alias» next => exact RecType.Graph.follow_ne_alias graph fuel next target
     | _ => simp
 
 /-- The possible results of a successful head check. -/
-private theorem RecGlobalType.Graph.pairCheck_eq_some {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {graph graph' : RecGlobalType.Graph P S L}
+private theorem RecType.Graph.pairCheck_eq_some {A C L : Type} [DecidableEq A]
+    [DecidableEq C] [DecidableEq L] {graph graph' : RecType.Graph A C L}
     {position : Fin graph.size} {position' : Fin graph'.size}
     {next : List (Fin graph.size × Fin graph'.size)}
     (h : graph.pairCheck graph' position position' = some next) :
     (graph.head position = none ∧ graph'.head position' = none ∧ next = []) ∨
     (graph.head position = some .end ∧ graph'.head position' = some .end ∧ next = []) ∨
-    (∃ sender receiver payload a b, graph.head position = some (.msg sender receiver payload a) ∧
-      graph'.head position' = some (.msg sender receiver payload b) ∧ next = [(a, b)]) ∨
-    (∃ sender receiver targets targets',
-      graph.head position = some (.choice sender receiver targets) ∧
-      graph'.head position' = some (.choice sender receiver targets') ∧
-      Graph.sameLabels targets targets' = true ∧ next = Graph.labelPairs targets targets') := by
-  unfold RecGlobalType.Graph.pairCheck at h
+    (∃ head a b, graph.head position = some (.act head a) ∧
+      graph'.head position' = some (.act head b) ∧ next = [(a, b)]) ∨
+    (∃ head targets targets',
+      graph.head position = some (.choice head targets) ∧
+      graph'.head position' = some (.choice head targets') ∧
+      RecType.Graph.sameLabels targets targets' = true ∧
+        next = RecType.Graph.labelPairs targets targets') := by
+  unfold RecType.Graph.pairCheck at h
   cases h1 : graph.head position with
   | none =>
     cases h2 : graph'.head position' with
@@ -2252,140 +2268,140 @@ private theorem RecGlobalType.Graph.pairCheck_eq_some {P S L : Type} [DecidableE
       · exact Or.inr (Or.inl ⟨rfl, rfl, (Option.some.inj h).symm⟩)
       · split at h
         · rename_i hc
-          obtain ⟨rfl, rfl, rfl⟩ := hc
-          exact Or.inr (Or.inr (Or.inl ⟨_, _, _, _, _, rfl, rfl, (Option.some.inj h).symm⟩))
+          obtain rfl := hc
+          exact Or.inr (Or.inr (Or.inl ⟨_, _, _, rfl, rfl, (Option.some.inj h).symm⟩))
         · cases h
       · split at h
         · rename_i hc
-          obtain ⟨rfl, rfl, hl⟩ := hc
-          exact Or.inr (Or.inr (Or.inr ⟨_, _, _, _, rfl, rfl, hl, (Option.some.inj h).symm⟩))
+          obtain ⟨rfl, hl⟩ := hc
+          exact Or.inr (Or.inr (Or.inr ⟨_, _, _, rfl, rfl, hl, (Option.some.inj h).symm⟩))
         · cases h
 
 /-- A successful head check answers every observation of the first node. -/
-private theorem RecGlobalType.Graph.pairCheck_forward {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {graph graph' : RecGlobalType.Graph P S L}
+private theorem RecType.Graph.pairCheck_forward {A C L : Type} [DecidableEq A]
+    [DecidableEq C] [DecidableEq L] {graph graph' : RecType.Graph A C L}
     {position : Fin graph.size} {position' : Fin graph'.size}
     {next : List (Fin graph.size × Fin graph'.size)}
     (h : graph.pairCheck graph' position position' = some next) :
     ∀ obs a, graph.Edge position obs a → ∃ b, graph'.Edge position' obs b ∧
       ((a, b) ∈ next ∨ (a = position ∧ b = position')) := by
   intro obs a htr
-  rcases RecGlobalType.Graph.pairCheck_eq_some h with
-    ⟨h1, -, -⟩ | ⟨h1, h2, -⟩ | ⟨s, r, u, x, y, h1, h2, rfl⟩ | ⟨s, r, ts, ts', h1, h2, hl, rfl⟩
+  rcases RecType.Graph.pairCheck_eq_some h with
+    ⟨h1, -, -⟩ | ⟨h1, h2, -⟩ | ⟨hd, x, y, h1, h2, rfl⟩ | ⟨ch, ts, ts', h1, h2, hl, rfl⟩
   · cases htr <;> simp_all
   · cases htr with
     | done _ => exact ⟨_, .done h2, Or.inr ⟨rfl, rfl⟩⟩
-    | msg h3 => rw [h1] at h3; cases h3
+    | act h3 => rw [h1] at h3; cases h3
     | choiceHead h3 => rw [h1] at h3; cases h3
     | choice h3 _ => rw [h1] at h3; cases h3
   · cases htr with
     | done h3 => rw [h1] at h3; cases h3
-    | msg h3 =>
+    | act h3 =>
       rw [h1] at h3
-      simp only [Option.some.injEq, RecGlobalType.Node.msg.injEq] at h3
-      obtain ⟨rfl, rfl, rfl, rfl⟩ := h3
-      exact ⟨_, .msg h2, Or.inl (List.mem_singleton.2 rfl)⟩
+      simp only [Option.some.injEq, RecType.Node.act.injEq] at h3
+      obtain ⟨rfl, rfl⟩ := h3
+      exact ⟨_, .act h2, Or.inl (List.mem_singleton.2 rfl)⟩
     | choiceHead h3 => rw [h1] at h3; cases h3
     | choice h3 _ => rw [h1] at h3; cases h3
   · cases htr with
     | done h3 => rw [h1] at h3; cases h3
-    | msg h3 => rw [h1] at h3; cases h3
+    | act h3 => rw [h1] at h3; cases h3
     | choiceHead h3 =>
       rw [h1] at h3
-      simp only [Option.some.injEq, RecGlobalType.Node.choice.injEq] at h3
-      obtain ⟨rfl, rfl, -⟩ := h3
+      simp only [Option.some.injEq, RecType.Node.choice.injEq] at h3
+      obtain ⟨rfl, -⟩ := h3
       exact ⟨_, .choiceHead h2, Or.inr ⟨rfl, rfl⟩⟩
     | choice h3 h4 =>
       rw [h1] at h3
-      simp only [Option.some.injEq, RecGlobalType.Node.choice.injEq] at h3
-      obtain ⟨rfl, rfl, rfl⟩ := h3
+      simp only [Option.some.injEq, RecType.Node.choice.injEq] at h3
+      obtain ⟨rfl, rfl⟩ := h3
       obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1
         (((sameLabels_iff _ ts').1 hl).1 _ (lookup_mem' _ _ _ h4))
       exact ⟨b, .choice h2 hb, Or.inl (labelPairs_mem h4 hb)⟩
 
 /-- A successful head check answers every observation of the second node. -/
-private theorem RecGlobalType.Graph.pairCheck_backward {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {graph graph' : RecGlobalType.Graph P S L}
+private theorem RecType.Graph.pairCheck_backward {A C L : Type} [DecidableEq A]
+    [DecidableEq C] [DecidableEq L] {graph graph' : RecType.Graph A C L}
     {position : Fin graph.size} {position' : Fin graph'.size}
     {next : List (Fin graph.size × Fin graph'.size)}
     (h : graph.pairCheck graph' position position' = some next) :
     ∀ obs b, graph'.Edge position' obs b → ∃ a, graph.Edge position obs a ∧
       ((a, b) ∈ next ∨ (a = position ∧ b = position')) := by
   intro obs b htr
-  rcases RecGlobalType.Graph.pairCheck_eq_some h with
-    ⟨-, h1, -⟩ | ⟨h2, h1, -⟩ | ⟨s, r, u, x, y, h2, h1, rfl⟩ | ⟨s, r, ts, ts', h2, h1, hl, rfl⟩
+  rcases RecType.Graph.pairCheck_eq_some h with
+    ⟨-, h1, -⟩ | ⟨h2, h1, -⟩ | ⟨hd, x, y, h2, h1, rfl⟩ | ⟨ch, ts, ts', h2, h1, hl, rfl⟩
   · cases htr <;> simp_all
   · cases htr with
     | done _ => exact ⟨_, .done h2, Or.inr ⟨rfl, rfl⟩⟩
-    | msg h3 => rw [h1] at h3; cases h3
+    | act h3 => rw [h1] at h3; cases h3
     | choiceHead h3 => rw [h1] at h3; cases h3
     | choice h3 _ => rw [h1] at h3; cases h3
   · cases htr with
     | done h3 => rw [h1] at h3; cases h3
-    | msg h3 =>
+    | act h3 =>
       rw [h1] at h3
-      simp only [Option.some.injEq, RecGlobalType.Node.msg.injEq] at h3
-      obtain ⟨rfl, rfl, rfl, rfl⟩ := h3
-      exact ⟨_, .msg h2, Or.inl (List.mem_singleton.2 rfl)⟩
+      simp only [Option.some.injEq, RecType.Node.act.injEq] at h3
+      obtain ⟨rfl, rfl⟩ := h3
+      exact ⟨_, .act h2, Or.inl (List.mem_singleton.2 rfl)⟩
     | choiceHead h3 => rw [h1] at h3; cases h3
     | choice h3 _ => rw [h1] at h3; cases h3
   · cases htr with
     | done h3 => rw [h1] at h3; cases h3
-    | msg h3 => rw [h1] at h3; cases h3
+    | act h3 => rw [h1] at h3; cases h3
     | choiceHead h3 =>
       rw [h1] at h3
-      simp only [Option.some.injEq, RecGlobalType.Node.choice.injEq] at h3
-      obtain ⟨rfl, rfl, -⟩ := h3
+      simp only [Option.some.injEq, RecType.Node.choice.injEq] at h3
+      obtain ⟨rfl, -⟩ := h3
       exact ⟨_, .choiceHead h2, Or.inr ⟨rfl, rfl⟩⟩
     | choice h3 h4 =>
       rw [h1] at h3
-      simp only [Option.some.injEq, RecGlobalType.Node.choice.injEq] at h3
-      obtain ⟨rfl, rfl, rfl⟩ := h3
+      simp only [Option.some.injEq, RecType.Node.choice.injEq] at h3
+      obtain ⟨rfl, rfl⟩ := h3
       obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1
         (((sameLabels_iff ts _).1 hl).2 _ (lookup_mem' _ _ _ h4))
       exact ⟨a, .choice h2 ha, Or.inl (labelPairs_mem ha h4)⟩
 
-/-- Inversion of a completion edge of a global binding graph. -/
-private theorem RecGlobalType.Graph.edge_done_inv {P S L : Type} [DecidableEq L]
-    {graph : RecGlobalType.Graph P S L} {position next : Fin graph.size}
+/-- Inversion of a completion edge of a binding graph. -/
+private theorem RecType.Graph.edge_done_inv {A C L : Type} [DecidableEq L]
+    {graph : RecType.Graph A C L} {position next : Fin graph.size}
     (h : graph.Edge position .done next) : graph.head position = some .end ∧ next = position := by
   cases h with
   | done h => exact ⟨h, rfl⟩
 
-/-- Inversion of a message edge of a global binding graph. -/
-private theorem RecGlobalType.Graph.edge_msg_inv {P S L : Type} [DecidableEq L]
-    {graph : RecGlobalType.Graph P S L} {position next : Fin graph.size} {sender receiver : P}
-    {payload : S} (h : graph.Edge position (.msg sender receiver payload) next) :
-    graph.head position = some (.msg sender receiver payload next) := by
+/-- Inversion of an action edge of a binding graph. -/
+private theorem RecType.Graph.edge_msg_inv {A C L : Type} [DecidableEq L]
+    {graph : RecType.Graph A C L} {position next : Fin graph.size} {head : A}
+    (h : graph.Edge position (.act head) next) :
+    graph.head position = some (.act head next) := by
   cases h with
-  | msg h => exact h
+  | act h => exact h
 
-/-- Inversion of a choice-head edge of a global binding graph. -/
-private theorem RecGlobalType.Graph.edge_choiceHead_inv {P S L : Type} [DecidableEq L]
-    {graph : RecGlobalType.Graph P S L} {position next : Fin graph.size} {sender receiver : P}
-    (h : graph.Edge position (.choiceHead sender receiver) next) :
-    ∃ targets, graph.head position = some (.choice sender receiver targets) ∧ next = position := by
+/-- Inversion of a choice-head edge of a binding graph. -/
+private theorem RecType.Graph.edge_choiceHead_inv {A C L : Type} [DecidableEq L]
+    {graph : RecType.Graph A C L} {position next : Fin graph.size} {head : C}
+    (h : graph.Edge position (.choiceHead head) next) :
+    ∃ targets, graph.head position = some (.choice head targets) ∧ next = position := by
   cases h with
   | choiceHead h => exact ⟨_, h, rfl⟩
 
-/-- Inversion of a labelled choice edge of a global binding graph. -/
-private theorem RecGlobalType.Graph.edge_choice_inv {P S L : Type} [DecidableEq L]
-    {graph : RecGlobalType.Graph P S L} {position next : Fin graph.size} {sender receiver : P}
-    {label : L} (h : graph.Edge position (.choice sender receiver label) next) :
-    ∃ targets, graph.head position = some (.choice sender receiver targets) ∧
+/-- Inversion of a labelled choice edge of a binding graph. -/
+private theorem RecType.Graph.edge_choice_inv {A C L : Type} [DecidableEq L]
+    {graph : RecType.Graph A C L} {position next : Fin graph.size} {head : C}
+    {label : L} (h : graph.Edge position (.choice head label) next) :
+    ∃ targets, graph.head position = some (.choice head targets) ∧
       List.lookup label targets = some next := by
   cases h with
   | choice h1 h2 => exact ⟨_, h1, h2⟩
 
-/-- Bisimilar nodes of two global binding graphs pass the head check, with bisimilar successor
+/-- Bisimilar nodes of two binding graphs pass the head check, with bisimilar successor
 pairs. -/
-private theorem RecGlobalType.Graph.pairCheck_of_bisimilar {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {graph graph' : RecGlobalType.Graph P S L}
+private theorem RecType.Graph.pairCheck_of_bisimilar {A C L : Type} [DecidableEq A]
+    [DecidableEq C] [DecidableEq L] {graph graph' : RecType.Graph A C L}
     {position : Fin graph.size} {position' : Fin graph'.size}
     (h : _root_.Cslib.LTS.Bisimilarity graph.obsLTS graph'.obsLTS position position') :
     ∃ next, graph.pairCheck graph' position position' = some next ∧
       ∀ pair ∈ next, _root_.Cslib.LTS.Bisimilarity graph.obsLTS graph'.obsLTS pair.1 pair.2 := by
-  unfold RecGlobalType.Graph.pairCheck
+  unfold RecType.Graph.pairCheck
   cases h1 : graph.head position with
   | none =>
     cases h2 : graph'.head position' with
@@ -2395,75 +2411,75 @@ private theorem RecGlobalType.Graph.pairCheck_of_bisimilar {P S L : Type} [Decid
       cases node' with
       | «end» =>
         obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-          (RecGlobalType.Graph.Edge.done (graph := graph') h2)
+          (RecType.Graph.Edge.done (graph := graph') h2)
         cases htr
         simp_all
-      | msg s r u x =>
+      | act hd x =>
         obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-          (RecGlobalType.Graph.Edge.msg (graph := graph') h2)
+          (RecType.Graph.Edge.act (graph := graph') h2)
         cases htr
         simp_all
-      | choice s r ts =>
+      | choice ch ts =>
         obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-          (RecGlobalType.Graph.Edge.choiceHead (graph := graph') h2)
+          (RecType.Graph.Edge.choiceHead (graph := graph') h2)
         cases htr
         simp_all
-      | «alias» x => exact RecGlobalType.Graph.follow_ne_alias graph' _ _ x h2
+      | «alias» x => exact RecType.Graph.follow_ne_alias graph' _ _ x h2
   | some node =>
     cases node with
     | «end» =>
       obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecGlobalType.Graph.Edge.done (graph := graph) h1)
-      obtain ⟨h2, -⟩ := RecGlobalType.Graph.edge_done_inv htr
+        (RecType.Graph.Edge.done (graph := graph) h1)
+      obtain ⟨h2, -⟩ := RecType.Graph.edge_done_inv htr
       rw [h2]
       exact ⟨[], rfl, by simp⟩
-    | msg s r u x =>
+    | act hd x =>
       obtain ⟨y, htr, hxy⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecGlobalType.Graph.Edge.msg (graph := graph) h1)
-      rw [RecGlobalType.Graph.edge_msg_inv htr]
+        (RecType.Graph.Edge.act (graph := graph) h1)
+      rw [RecType.Graph.edge_msg_inv htr]
       exact ⟨[(x, y)], by simp, by simpa using hxy⟩
-    | choice s r ts =>
+    | choice ch ts =>
       obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecGlobalType.Graph.Edge.choiceHead (graph := graph) h1)
-      obtain ⟨ts', h2, -⟩ := RecGlobalType.Graph.edge_choiceHead_inv htr
+        (RecType.Graph.Edge.choiceHead (graph := graph) h1)
+      obtain ⟨ts', h2, -⟩ := RecType.Graph.edge_choiceHead_inv htr
       rw [h2]
-      have hsame : Graph.sameLabels ts ts' = true := by
+      have hsame : RecType.Graph.sameLabels ts ts' = true := by
         refine (sameLabels_iff ts ts').2 ⟨fun entry he => ?_, fun entry he => ?_⟩
         · obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts entry he)
           obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-            (RecGlobalType.Graph.Edge.choice (graph := graph) h1 ha)
-          obtain ⟨ts'', h3, h4⟩ := RecGlobalType.Graph.edge_choice_inv htr'
+            (RecType.Graph.Edge.choice (graph := graph) h1 ha)
+          obtain ⟨ts'', h3, h4⟩ := RecType.Graph.edge_choice_inv htr'
           rw [h2] at h3
-          simp only [Option.some.injEq, RecGlobalType.Node.choice.injEq, true_and] at h3
+          simp only [Option.some.injEq, RecType.Node.choice.injEq, true_and] at h3
           subst h3
           rw [h4]
           rfl
         · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts' entry he)
           obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-            (RecGlobalType.Graph.Edge.choice (graph := graph') h2 hb)
-          obtain ⟨ts'', h3, h4⟩ := RecGlobalType.Graph.edge_choice_inv htr'
+            (RecType.Graph.Edge.choice (graph := graph') h2 hb)
+          obtain ⟨ts'', h3, h4⟩ := RecType.Graph.edge_choice_inv htr'
           rw [h1] at h3
-          simp only [Option.some.injEq, RecGlobalType.Node.choice.injEq, true_and] at h3
+          simp only [Option.some.injEq, RecType.Node.choice.injEq, true_and] at h3
           subst h3
           rw [h4]
           rfl
-      refine ⟨Graph.labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
+      refine ⟨RecType.Graph.labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
       obtain ⟨label, ha, hb⟩ := mem_labelPairs hp
       obtain ⟨y, htr', hxy⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecGlobalType.Graph.Edge.choice (graph := graph) h1 ha)
-      obtain ⟨ts'', h3, h4⟩ := RecGlobalType.Graph.edge_choice_inv htr'
+        (RecType.Graph.Edge.choice (graph := graph) h1 ha)
+      obtain ⟨ts'', h3, h4⟩ := RecType.Graph.edge_choice_inv htr'
       rw [h2] at h3
-      simp only [Option.some.injEq, RecGlobalType.Node.choice.injEq, true_and] at h3
+      simp only [Option.some.injEq, RecType.Node.choice.injEq, true_and] at h3
       subst h3
       rw [hb] at h4
       cases h4
       exact hxy
-    | «alias» x => exact absurd h1 (RecGlobalType.Graph.follow_ne_alias graph _ _ x)
+    | «alias» x => exact absurd h1 (RecType.Graph.follow_ne_alias graph _ _ x)
 
 /-- Soundness of the exploration: a `true` answer leaves a set of checked pairs closed under
 successors and containing every pair that was seen or pending. -/
-private theorem RecGlobalType.Graph.explore_sound {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] (graph graph' : RecGlobalType.Graph P S L) :
+private theorem RecType.Graph.explore_sound {A C L : Type} [DecidableEq A]
+    [DecidableEq C] [DecidableEq L] (graph graph' : RecType.Graph A C L) :
     ∀ (fuel : Nat) (work : List (Fin graph.size × Fin graph'.size)) (seen : List (Nat × Nat)),
       graph.explore graph' fuel work seen = true →
       (∀ a b, (a.val, b.val) ∈ seen → ∃ next, graph.pairCheck graph' a b = some next ∧
@@ -2473,17 +2489,17 @@ private theorem RecGlobalType.Graph.explore_sound {P S L : Type} [DecidableEq P]
           ∀ pair ∈ next, (pair.1.val, pair.2.val) ∈ seen') ∧
         ∀ pair : Fin graph.size × Fin graph'.size,
           ((pair.1.val, pair.2.val) ∈ seen ∨ pair ∈ work) → (pair.1.val, pair.2.val) ∈ seen'
-  | 0, _, _, h, _ => by simp [RecGlobalType.Graph.explore] at h
+  | 0, _, _, h, _ => by simp [RecType.Graph.explore] at h
   | _ + 1, [], seen, _, hinv => ⟨seen, fun a b hab => by
       obtain ⟨next, h1, h2⟩ := hinv a b hab
       exact ⟨next, h1, fun pair hp => (h2 pair hp).resolve_right (by simp)⟩,
       fun pair hp => hp.resolve_right (by simp)⟩
   | fuel + 1, (a, b) :: rest, seen, h, hinv => by
-    simp only [RecGlobalType.Graph.explore] at h
+    simp only [RecType.Graph.explore] at h
     split at h
     · rename_i hcon
       have hmem : (a.val, b.val) ∈ seen := List.contains_iff_mem.1 hcon
-      obtain ⟨seen', h1, h2⟩ := RecGlobalType.Graph.explore_sound graph graph' fuel rest seen h
+      obtain ⟨seen', h1, h2⟩ := RecType.Graph.explore_sound graph graph' fuel rest seen h
         (fun x y hxy => by
           obtain ⟨next, hn1, hn2⟩ := hinv x y hxy
           refine ⟨next, hn1, fun pair hp => ?_⟩
@@ -2501,7 +2517,7 @@ private theorem RecGlobalType.Graph.explore_sound {P S L : Type} [DecidableEq P]
     · split at h
       · cases h
       · rename_i next hnext
-        obtain ⟨seen', h1, h2⟩ := RecGlobalType.Graph.explore_sound graph graph' fuel
+        obtain ⟨seen', h1, h2⟩ := RecType.Graph.explore_sound graph graph' fuel
           (next ++ rest) ((a.val, b.val) :: seen) h (fun x y hxy => by
             by_cases hk : (x.val, y.val) = (a.val, b.val)
             · simp only [Prod.mk.injEq] at hk
@@ -2526,8 +2542,8 @@ private theorem RecGlobalType.Graph.explore_sound {P S L : Type} [DecidableEq P]
           · exact h2 pair (Or.inr (List.mem_append_right _ hp))
 
 /-- Recording a new pair as seen removes exactly that pair from the unseen ones. -/
-private theorem RecGlobalType.Graph.card_unseen {P S L : Type}
-    (graph graph' : RecGlobalType.Graph P S L) (seen : List (Nat × Nat))
+private theorem RecType.Graph.card_unseen {A C L : Type}
+    (graph graph' : RecType.Graph A C L) (seen : List (Nat × Nat))
     (a : Fin graph.size) (b : Fin graph'.size) (h : (a.val, b.val) ∉ seen) :
     (Finset.univ.filter (fun pair : Fin graph.size × Fin graph'.size =>
         (pair.1.val, pair.2.val) ∉ (a.val, b.val) :: seen)).card + 1 =
@@ -2551,8 +2567,8 @@ private theorem RecGlobalType.Graph.card_unseen {P S L : Type}
 
 /-- Completeness of the exploration: from bisimilar pending pairs, with enough fuel for the
 pending pairs and `bound` successors per unseen pair, the answer is `true`. -/
-private theorem RecGlobalType.Graph.explore_complete {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] (graph graph' : RecGlobalType.Graph P S L) (bound : Nat)
+private theorem RecType.Graph.explore_complete {A C L : Type} [DecidableEq A]
+    [DecidableEq C] [DecidableEq L] (graph graph' : RecType.Graph A C L) (bound : Nat)
     (hbound : ∀ a b next, graph.pairCheck graph' a b = some next → next.length ≤ bound) :
     ∀ (fuel : Nat) (work : List (Fin graph.size × Fin graph'.size)) (seen : List (Nat × Nat)),
       (∀ pair ∈ work, _root_.Cslib.LTS.Bisimilarity graph.obsLTS graph'.obsLTS pair.1 pair.2) →
@@ -2562,20 +2578,20 @@ private theorem RecGlobalType.Graph.explore_complete {P S L : Type} [DecidableEq
   | 0, _, _, _, h => absurd h (Nat.not_lt_zero _)
   | _ + 1, [], _, _, _ => rfl
   | fuel + 1, (a, b) :: rest, seen, hwork, hfuel => by
-    simp only [RecGlobalType.Graph.explore]
+    simp only [RecType.Graph.explore]
     split
-    · apply RecGlobalType.Graph.explore_complete graph graph' bound hbound fuel rest seen
+    · apply RecType.Graph.explore_complete graph graph' bound hbound fuel rest seen
         (fun pair hp => hwork pair (List.mem_cons_of_mem _ hp))
       simp only [List.length_cons] at hfuel
       omega
     · rename_i hcon
       have hnot : (a.val, b.val) ∉ seen := fun hm => hcon (List.contains_iff_mem.2 hm)
       obtain ⟨next, hnext, hbis⟩ :=
-        RecGlobalType.Graph.pairCheck_of_bisimilar (hwork (a, b) List.mem_cons_self)
+        RecType.Graph.pairCheck_of_bisimilar (hwork (a, b) List.mem_cons_self)
       rw [hnext]
       have hlen := hbound a b next hnext
-      have hcard := RecGlobalType.Graph.card_unseen graph graph' seen a b hnot
-      apply RecGlobalType.Graph.explore_complete graph graph' bound hbound fuel (next ++ rest)
+      have hcard := RecType.Graph.card_unseen graph graph' seen a b hnot
+      apply RecType.Graph.explore_complete graph graph' bound hbound fuel (next ++ rest)
         ((a.val, b.val) :: seen) (fun pair hp => by
           rcases List.mem_append.1 hp with hp | hp
           · exact hbis pair hp
@@ -2587,59 +2603,59 @@ private theorem RecGlobalType.Graph.explore_complete {P S L : Type} [DecidableEq
 
 /-- Choice nodes of the binding graph of a closed guarded type have fewer successors than the
 graph has nodes. -/
-private theorem RecGlobalType.length_choice_resolve {P S L : Type} {G : RecGlobalType P S L}
-    (hc : G.Closed) (hg : G.Guarded) (position : Fin G.resolve.size) {sender receiver : P}
+private theorem RecType.length_choice_resolve {A C L : Type} {G : RecType A C L}
+    (hc : G.Closed) (hg : G.Guarded) (position : Fin G.resolve.size) {head : C}
     {targets : List (L × Fin G.resolve.size)}
-    (h : G.resolve.head position = some (.choice sender receiver targets)) :
+    (h : G.resolve.head position = some (.choice head targets)) :
     targets.length < G.resolve.size := by
   obtain ⟨target, node, c, c', hraw, -, hhead, -, -, -, hok⟩ :=
-    RecGlobalType.head_resolve hc hg position
+    RecType.head_resolve hc hg position
   rw [hhead] at h
   obtain ⟨d, -, -, -, hmatch⟩ := hok
   rw [hraw] at hmatch
   cases node with
-  | choice s r ts =>
-    simp only [RecGlobalType.Node.map, Option.some.injEq, RecGlobalType.Node.choice.injEq] at h
-    obtain ⟨-, -, rfl⟩ := h
+  | choice ch ts =>
+    simp only [RecType.Node.map, Option.some.injEq, RecType.Node.choice.injEq] at h
+    obtain ⟨-, rfl⟩ := h
     obtain ⟨_, -, -, hlen⟩ := hmatch
     rw [List.length_map]
-    rw [RecGlobalType.length_rawNodes] at hlen
+    rw [RecType.length_rawNodes] at hlen
     exact hlen
-  | «end» => simp [RecGlobalType.Node.map] at h
-  | msg s r u x => simp [RecGlobalType.Node.map] at h
-  | «alias» x => simp [RecGlobalType.Node.map] at h
+  | «end» => simp [RecType.Node.map] at h
+  | act hd x => simp [RecType.Node.map] at h
+  | «alias» x => simp [RecType.Node.map] at h
 
 /-- Every successful head check on two binding graphs of closed guarded types yields at most
 as many successor pairs as the two graphs have nodes together. -/
-private theorem RecGlobalType.length_pairCheck_resolve {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {G G' : RecGlobalType P S L} (hc : G.Closed)
+private theorem RecType.length_pairCheck_resolve {A C L : Type} [DecidableEq A]
+    [DecidableEq C] [DecidableEq L] {G G' : RecType A C L} (hc : G.Closed)
     (hg : G.Guarded) :
     ∀ a b next, G.resolve.pairCheck G'.resolve a b = some next →
       next.length ≤ G.resolve.size + G'.resolve.size := by
   intro a b next h
   have hn : G.resolve.size = G.nodeCount := rfl
   have h1 := G.nodeCount_pos
-  rcases RecGlobalType.Graph.pairCheck_eq_some h with
-    ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨_, _, _, _, _, -, -, rfl⟩ | ⟨_, _, ts, ts', hts, -, -, rfl⟩
+  rcases RecType.Graph.pairCheck_eq_some h with
+    ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨_, _, _, -, -, rfl⟩ | ⟨_, ts, ts', hts, -, -, rfl⟩
   · simp
   · simp
   · simp only [List.length_singleton]
     omega
-  · have := RecGlobalType.length_choice_resolve hc hg a hts
+  · have := RecType.length_choice_resolve hc hg a hts
     have := length_labelPairs_le ts ts'
     omega
 
-/-- `treeEqB` decides the observation relation `TreeEq` on closed guarded recursive global
-types; it does not check label validity. -/
-theorem RecGlobalType.treeEqB_iff {P S L : Type} [DecidableEq P] [DecidableEq S]
-    [DecidableEq L] {G G' : RecGlobalType P S L} (hc : G.Closed) (hg : G.Guarded)
+/-- `treeEqB` decides the observation relation `TreeEq` on closed guarded recursive types;
+it does not check label validity. -/
+theorem RecType.treeEqB_iff {A C L : Type} [DecidableEq A] [DecidableEq C]
+    [DecidableEq L] {G G' : RecType A C L} (hc : G.Closed) (hg : G.Guarded)
     (hc' : G'.Closed) (hg' : G'.Guarded) : G.treeEqB G' = true ↔ G.TreeEq G' := by
-  have hG := RecGlobalType.resolve_adequate hc hg
-  have hG' := RecGlobalType.resolve_adequate hc' hg'
-  simp only [RecGlobalType.treeEqB]
+  have hG := RecType.resolve_adequate hc hg
+  have hG' := RecType.resolve_adequate hc' hg'
+  simp only [RecType.treeEqB]
   constructor
   · intro h
-    obtain ⟨seen, hclosed, hroot⟩ := RecGlobalType.Graph.explore_sound _ _ _ _ _ h
+    obtain ⟨seen, hclosed, hroot⟩ := RecType.Graph.explore_sound _ _ _ _ _ h
       (fun a b hab => by simp at hab)
     have hbis : _root_.Cslib.LTS.Bisimilarity G.resolve.obsLTS G'.resolve.obsLTS
         G.resolve.root G'.resolve.root := by
@@ -2647,12 +2663,12 @@ theorem RecGlobalType.treeEqB_iff {P S L : Type} [DecidableEq P] [DecidableEq S]
       intro a b hab obs
       obtain ⟨next, hnext, hsucc⟩ := hclosed a b hab
       refine ⟨fun a' htr => ?_, fun b' htr => ?_⟩
-      · obtain ⟨b', h1, h2⟩ := RecGlobalType.Graph.pairCheck_forward hnext obs a' htr
+      · obtain ⟨b', h1, h2⟩ := RecType.Graph.pairCheck_forward hnext obs a' htr
         refine ⟨b', h1, ?_⟩
         rcases h2 with h2 | ⟨rfl, rfl⟩
         · exact hsucc _ h2
         · exact hab
-      · obtain ⟨a', h1, h2⟩ := RecGlobalType.Graph.pairCheck_backward hnext obs b' htr
+      · obtain ⟨a', h1, h2⟩ := RecType.Graph.pairCheck_backward hnext obs b' htr
         refine ⟨a', h1, ?_⟩
         rcases h2 with h2 | ⟨rfl, rfl⟩
         · exact hsucc _ h2
@@ -2662,7 +2678,7 @@ theorem RecGlobalType.treeEqB_iff {P S L : Type} [DecidableEq P] [DecidableEq S]
   · intro h
     have hbis := _root_.Cslib.LTS.Bisimilarity.trans (_root_.Cslib.LTS.Bisimilarity.symm hG)
       (_root_.Cslib.LTS.Bisimilarity.trans h hG')
-    apply RecGlobalType.Graph.explore_complete _ _ _ (RecGlobalType.length_pairCheck_resolve hc hg)
+    apply RecType.Graph.explore_complete _ _ _ (RecType.length_pairCheck_resolve hc hg)
     · intro pair hp
       rw [List.mem_singleton] at hp
       subst hp
@@ -2681,3134 +2697,278 @@ theorem RecGlobalType.treeEqB_iff {P S L : Type} [DecidableEq P] [DecidableEq S]
       rw [List.length_singleton, h3]
       omega
 
-/-! ## Local types -/
+/-! ## Global and local types
 
-mutual
-/-- Guarded recursive local type: inaction, send or receive one payload to or from a peer,
-select or branch over labelled continuations with one peer, a recursion binder (binding
-index 0 in its body) or a recursion variable. -/
-inductive RecLocalType (P S L : Type) where
-  | end : RecLocalType P S L
-  | send (peer : P) (payload : S) (next : RecLocalType P S L) : RecLocalType P S L
-  | recv (peer : P) (payload : S) (next : RecLocalType P S L) : RecLocalType P S L
-  | select (peer : P) (branches : RecLocalType.Branches P S L) : RecLocalType P S L
-  | branch (peer : P) (branches : RecLocalType.Branches P S L) : RecLocalType P S L
-  | mu (body : RecLocalType P S L) : RecLocalType P S L
-  | var (index : Nat) : RecLocalType P S L
-deriving DecidableEq
+`RecGlobalType` and `RecLocalType` are instances of `RecType`. A global message has the head
+`(sender, receiver, payload)` and a global choice the head `(sender, receiver)`. A local
+action has the head `(direction, peer, payload)` and a local choice the head `(direction,
+peer)`, with direction `true` for a send or a select and `false` for a receive or a branch.
+The constructors below give the source syntax for these heads; every operation and theorem
+on `RecType` applies to both. -/
+
+/-- Recursive global type over participants `P`, payload sorts `S` and choice labels `L`:
+`RecType` with message heads `(sender, receiver, payload)` and choice heads
+`(sender, receiver)`. -/
+abbrev RecGlobalType (P S L : Type) : Type := RecType (P × P × S) (P × P) L
+
+/-- Ordered association list of labelled recursive global continuations. -/
+abbrev RecGlobalType.Branches (P S L : Type) : Type := RecType.Branches (P × P × S) (P × P) L
+
+/-- Recursive local type over peers `P`, payload sorts `S` and labels `L`: `RecType`
+with action heads `(direction, peer, payload)` and choice heads `(direction, peer)`; the
+direction is `true` for a send or a select and `false` for a receive or a branch. -/
+abbrev RecLocalType (P S L : Type) : Type := RecType (Bool × P × S) (Bool × P) L
 
 /-- Ordered association list of labelled recursive local continuations. -/
-inductive RecLocalType.Branches (P S L : Type) where
-  | nil : RecLocalType.Branches P S L
-  | cons (label : L) (head : RecLocalType P S L) (tail : RecLocalType.Branches P S L) :
-    RecLocalType.Branches P S L
-deriving DecidableEq
-end
+abbrev RecLocalType.Branches (P S L : Type) : Type := RecType.Branches (Bool × P × S) (Bool × P) L
 
-/-- Association-list entries of a recursive local branch list, in order. -/
-def RecLocalType.Branches.entries {P S L : Type} (branches : RecLocalType.Branches P S L) :
-    List (L × RecLocalType P S L) :=
-  match branches with
-  | .nil => []
-  | .cons label head tail => (label, head) :: tail.entries
+instance RecGlobalType.instDecidableEq {P S L : Type} [DecidableEq P] [DecidableEq S]
+    [DecidableEq L] : DecidableEq (RecGlobalType P S L) :=
+  inferInstanceAs (DecidableEq (RecType (P × P × S) (P × P) L))
 
-/-- Labels of a recursive local branch list, in order. -/
-def RecLocalType.Branches.labels {P S L : Type} (branches : RecLocalType.Branches P S L) :
-    List L :=
-  branches.entries.map Prod.fst
+instance RecLocalType.instDecidableEq {P S L : Type} [DecidableEq P] [DecidableEq S]
+    [DecidableEq L] : DecidableEq (RecLocalType P S L) :=
+  inferInstanceAs (DecidableEq (RecType (Bool × P × S) (Bool × P) L))
 
-/-- First match on the raw ordered list, or `none` if absent. -/
-def RecLocalType.Branches.lookup {P S L : Type} [DecidableEq L]
-    (branches : RecLocalType.Branches P S L) (label : L) : Option (RecLocalType P S L) :=
-  match branches with
-  | .nil => none
-  | .cons entryLabel head tail => if label = entryLabel then some head else tail.lookup label
+@[match_pattern] abbrev RecGlobalType.end {P S L : Type} : RecGlobalType P S L := RecType.end
 
-mutual
-/-- Number of syntactic positions (constructor occurrences) of a recursive local type. -/
-def RecLocalType.nodeCount {P S L : Type} : RecLocalType P S L → Nat
-  | .end => 1
-  | .send _ _ next => next.nodeCount + 1
-  | .recv _ _ next => next.nodeCount + 1
-  | .select _ branches => branches.nodeCount + 1
-  | .branch _ branches => branches.nodeCount + 1
-  | .mu body => body.nodeCount + 1
-  | .var _ => 1
+@[match_pattern] abbrev RecGlobalType.msg {P S L : Type} (sender receiver : P) (payload : S)
+    (next : RecGlobalType P S L) : RecGlobalType P S L :=
+  RecType.act (sender, receiver, payload) next
 
-/-- Number of syntactic positions of the continuations of a branch list. -/
-def RecLocalType.Branches.nodeCount {P S L : Type} : RecLocalType.Branches P S L → Nat
-  | .nil => 0
-  | .cons _ head tail => head.nodeCount + tail.nodeCount
-end
+@[match_pattern] abbrev RecGlobalType.choice {P S L : Type} (sender receiver : P)
+    (branches : RecGlobalType.Branches P S L) : RecGlobalType P S L :=
+  RecType.choice (sender, receiver) branches
 
-mutual
-/-- Every variable is bound when `bound` binders enclose the type. -/
-def RecLocalType.closedAt {P S L : Type} : Nat → RecLocalType P S L → Bool
-  | _, .end => true
-  | bound, .send _ _ next => next.closedAt bound
-  | bound, .recv _ _ next => next.closedAt bound
-  | bound, .select _ branches => branches.closedAt bound
-  | bound, .branch _ branches => branches.closedAt bound
-  | bound, .mu body => body.closedAt (bound + 1)
-  | bound, .var index => decide (index < bound)
+@[match_pattern] abbrev RecGlobalType.mu {P S L : Type} (body : RecGlobalType P S L) :
+    RecGlobalType P S L :=
+  RecType.mu body
 
-/-- Every variable of every continuation is bound under `bound` binders. -/
-def RecLocalType.Branches.closedAt {P S L : Type} : Nat → RecLocalType.Branches P S L → Bool
-  | _, .nil => true
-  | bound, .cons _ head tail => head.closedAt bound && tail.closedAt bound
-end
+@[match_pattern] abbrev RecGlobalType.var {P S L : Type} (index : Nat) : RecGlobalType P S L :=
+  RecType.var index
 
-/-- A closed recursive local type has no free recursion variable. -/
-def RecLocalType.Closed {P S L : Type} (T : RecLocalType P S L) : Prop :=
-  T.closedAt 0 = true
+@[match_pattern] abbrev RecGlobalType.Branches.nil {P S L : Type} :
+    RecGlobalType.Branches P S L :=
+  RecType.Branches.nil
 
-/-- Closedness of recursive local types is decidable by `closedAt`. -/
-instance RecLocalType.decidableClosed {P S L : Type} (T : RecLocalType P S L) :
-    Decidable T.Closed :=
-  inferInstanceAs (Decidable (T.closedAt 0 = true))
+@[match_pattern] abbrev RecGlobalType.Branches.cons {P S L : Type} (label : L)
+    (head : RecGlobalType P S L) (tail : RecGlobalType.Branches P S L) :
+    RecGlobalType.Branches P S L :=
+  RecType.Branches.cons label head tail
 
-mutual
-/-- Own-binder guard check, as `RecGlobalType.guardedAt`: send, receive, select and branch
-are the action prefixes. -/
-def RecLocalType.guardedAt {P S L : Type} : Nat → RecLocalType P S L → Bool
-  | _, .end => true
-  | _, .send _ _ next => next.guardedAt 0
-  | _, .recv _ _ next => next.guardedAt 0
-  | _, .select _ branches => branches.guardedAt
-  | _, .branch _ branches => branches.guardedAt
-  | entered, .mu body => body.guardedAt (entered + 1)
-  | entered, .var index => decide (entered ≤ index)
+@[match_pattern] abbrev RecLocalType.end {P S L : Type} : RecLocalType P S L := RecType.end
 
-/-- Own-binder guard check of the continuations of a select or branch. -/
-def RecLocalType.Branches.guardedAt {P S L : Type} : RecLocalType.Branches P S L → Bool
-  | .nil => true
-  | .cons _ head tail => head.guardedAt 0 && tail.guardedAt
-end
+@[match_pattern] abbrev RecLocalType.send {P S L : Type} (peer : P) (payload : S)
+    (next : RecLocalType P S L) : RecLocalType P S L :=
+  RecType.act (true, peer, payload) next
 
-/-- Every variable is guarded by an action prefix strictly inside its own binder. -/
-def RecLocalType.Guarded {P S L : Type} (T : RecLocalType P S L) : Prop :=
-  T.guardedAt 0 = true
+@[match_pattern] abbrev RecLocalType.recv {P S L : Type} (peer : P) (payload : S)
+    (next : RecLocalType P S L) : RecLocalType P S L :=
+  RecType.act (false, peer, payload) next
 
-/-- Guardedness of recursive local types is decidable by `guardedAt`. -/
-instance RecLocalType.decidableGuarded {P S L : Type} (T : RecLocalType P S L) :
-    Decidable T.Guarded :=
-  inferInstanceAs (Decidable (T.guardedAt 0 = true))
+@[match_pattern] abbrev RecLocalType.select {P S L : Type} (peer : P)
+    (branches : RecLocalType.Branches P S L) : RecLocalType P S L :=
+  RecType.choice (true, peer) branches
 
-mutual
-/-- Label validity: every select and branch has a nonempty list with distinct labels. -/
-inductive RecLocalType.LabelsValid {P S L : Type} : RecLocalType P S L → Prop where
-  | end : RecLocalType.LabelsValid .end
-  | send {peer : P} {payload : S} {next : RecLocalType P S L} :
-    RecLocalType.LabelsValid next → RecLocalType.LabelsValid (.send peer payload next)
-  | recv {peer : P} {payload : S} {next : RecLocalType P S L} :
-    RecLocalType.LabelsValid next → RecLocalType.LabelsValid (.recv peer payload next)
-  | select {peer : P} {branches : RecLocalType.Branches P S L} :
-    branches ≠ .nil → RecLocalType.Branches.LabelsValid branches →
-      RecLocalType.LabelsValid (.select peer branches)
-  | branch {peer : P} {branches : RecLocalType.Branches P S L} :
-    branches ≠ .nil → RecLocalType.Branches.LabelsValid branches →
-      RecLocalType.LabelsValid (.branch peer branches)
-  | mu {body : RecLocalType P S L} :
-    RecLocalType.LabelsValid body → RecLocalType.LabelsValid (.mu body)
-  | var {index : Nat} : RecLocalType.LabelsValid (.var index)
+@[match_pattern] abbrev RecLocalType.branch {P S L : Type} (peer : P)
+    (branches : RecLocalType.Branches P S L) : RecLocalType P S L :=
+  RecType.choice (false, peer) branches
 
-/-- Label validity of a branch list: distinct labels and label-valid continuations. -/
-inductive RecLocalType.Branches.LabelsValid {P S L : Type} :
-    RecLocalType.Branches P S L → Prop where
-  | nil : RecLocalType.Branches.LabelsValid .nil
-  | cons {label : L} {head : RecLocalType P S L} {tail : RecLocalType.Branches P S L} :
-    label ∉ tail.labels → RecLocalType.LabelsValid head →
-      RecLocalType.Branches.LabelsValid tail →
-        RecLocalType.Branches.LabelsValid (.cons label head tail)
-end
+@[match_pattern] abbrev RecLocalType.mu {P S L : Type} (body : RecLocalType P S L) :
+    RecLocalType P S L :=
+  RecType.mu body
 
-mutual
-/-- Boolean label-validity checker for recursive local types. -/
-def RecLocalType.labelsCheck {P S L : Type} [DecidableEq L] : RecLocalType P S L → Bool
-  | .end => true
-  | .send _ _ next => next.labelsCheck
-  | .recv _ _ next => next.labelsCheck
-  | .select _ branches =>
-    !branches.labels.isEmpty && decide branches.labels.Nodup && branches.labelsCheck
-  | .branch _ branches =>
-    !branches.labels.isEmpty && decide branches.labels.Nodup && branches.labelsCheck
-  | .mu body => body.labelsCheck
-  | .var _ => true
+@[match_pattern] abbrev RecLocalType.var {P S L : Type} (index : Nat) : RecLocalType P S L :=
+  RecType.var index
 
-/-- Boolean label-validity checker for recursive local branch lists. -/
-def RecLocalType.Branches.labelsCheck {P S L : Type} [DecidableEq L] :
-    RecLocalType.Branches P S L → Bool
-  | .nil => true
-  | .cons label head tail =>
-    decide (label ∉ tail.labels) && head.labelsCheck && tail.labelsCheck
-end
+@[match_pattern] abbrev RecLocalType.Branches.nil {P S L : Type} :
+    RecLocalType.Branches P S L :=
+  RecType.Branches.nil
 
-mutual
-/-- Entries of a recursive global branch list are nonempty exactly for `cons`. -/
-private theorem RecLocalType.Branches.labels_eq_nil_iff {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L), branches.labels = [] ↔ branches = .nil
-  | .nil => by simp [RecLocalType.Branches.labels, RecLocalType.Branches.entries]
-  | .cons _ _ _ => by simp [RecLocalType.Branches.labels, RecLocalType.Branches.entries]
-end
-
-/-- Labels of a `cons` branch list. -/
-private theorem RecLocalType.Branches.labels_cons {P S L : Type} (label : L)
+@[match_pattern] abbrev RecLocalType.Branches.cons {P S L : Type} (label : L)
     (head : RecLocalType P S L) (tail : RecLocalType.Branches P S L) :
-    (RecLocalType.Branches.cons label head tail).labels = label :: tail.labels := by
-  simp [RecLocalType.Branches.labels, RecLocalType.Branches.entries]
+    RecLocalType.Branches P S L :=
+  RecType.Branches.cons label head tail
 
-mutual
-/-- The Boolean checker decides label validity (term part of the mutual induction). -/
-private theorem RecLocalType.labelsCheck_iff_aux {P S L : Type} [DecidableEq L] :
-    ∀ (G : RecLocalType P S L), G.labelsCheck = true ↔ G.LabelsValid
-  | .end => by simp [RecLocalType.labelsCheck, RecLocalType.LabelsValid.end]
-  | .send _ _ next => by
-    rw [show (RecLocalType.send _ _ next).labelsCheck = next.labelsCheck from rfl,
-      RecLocalType.labelsCheck_iff_aux next]
-    exact ⟨RecLocalType.LabelsValid.send, fun h => by cases h; assumption⟩
-  | .recv _ _ next => by
-    rw [show (RecLocalType.recv _ _ next).labelsCheck = next.labelsCheck from rfl,
-      RecLocalType.labelsCheck_iff_aux next]
-    exact ⟨RecLocalType.LabelsValid.recv, fun h => by cases h; assumption⟩
-  | .select _ branches => by
-    have ih := RecLocalType.Branches.labelsCheck_iff_aux branches
-    have hnodup := RecLocalType.Branches.labels_nodup_of_labelsValid branches
-    simp only [RecLocalType.labelsCheck, Bool.and_eq_true, Bool.not_eq_true',
-      List.isEmpty_eq_false_iff, decide_eq_true_eq, ih]
-    constructor
-    · rintro ⟨⟨hne, _⟩, hv⟩
-      exact RecLocalType.LabelsValid.select
-        (fun h => hne ((RecLocalType.Branches.labels_eq_nil_iff branches).2 h)) hv
-    · intro h
-      cases h with
-      | select hne hv =>
-        exact ⟨⟨fun h => hne ((RecLocalType.Branches.labels_eq_nil_iff branches).1 h),
-          hnodup hv⟩, hv⟩
-  | .branch _ branches => by
-    have ih := RecLocalType.Branches.labelsCheck_iff_aux branches
-    have hnodup := RecLocalType.Branches.labels_nodup_of_labelsValid branches
-    simp only [RecLocalType.labelsCheck, Bool.and_eq_true, Bool.not_eq_true',
-      List.isEmpty_eq_false_iff, decide_eq_true_eq, ih]
-    constructor
-    · rintro ⟨⟨hne, _⟩, hv⟩
-      exact RecLocalType.LabelsValid.branch
-        (fun h => hne ((RecLocalType.Branches.labels_eq_nil_iff branches).2 h)) hv
-    · intro h
-      cases h with
-      | branch hne hv =>
-        exact ⟨⟨fun h => hne ((RecLocalType.Branches.labels_eq_nil_iff branches).1 h),
-          hnodup hv⟩, hv⟩
-  | .mu body => by
-    rw [show (RecLocalType.mu body).labelsCheck = body.labelsCheck from rfl,
-      RecLocalType.labelsCheck_iff_aux body]
-    exact ⟨RecLocalType.LabelsValid.mu, fun h => by cases h; assumption⟩
-  | .var _ => by simp [RecLocalType.labelsCheck, RecLocalType.LabelsValid.var]
+@[match_pattern] abbrev RecType.msg {P S L : Type} (sender receiver : P) (payload : S)
+    (next : RecGlobalType P S L) : RecGlobalType P S L :=
+  RecType.act (sender, receiver, payload) next
 
-/-- The Boolean checker decides label validity (branch part of the mutual induction). -/
-private theorem RecLocalType.Branches.labelsCheck_iff_aux {P S L : Type} [DecidableEq L] :
-    ∀ (branches : RecLocalType.Branches P S L),
-      branches.labelsCheck = true ↔ branches.LabelsValid
-  | .nil => by simp [RecLocalType.Branches.labelsCheck, RecLocalType.Branches.LabelsValid.nil]
-  | .cons label head tail => by
-    have ih := RecLocalType.labelsCheck_iff_aux head
-    have ih' := RecLocalType.Branches.labelsCheck_iff_aux tail
-    simp only [RecLocalType.Branches.labelsCheck, Bool.and_eq_true, decide_eq_true_eq, ih, ih']
-    constructor
-    · rintro ⟨⟨hl, hh⟩, ht⟩
-      exact RecLocalType.Branches.LabelsValid.cons hl hh ht
-    · intro h
-      cases h with
-      | cons hl hh ht => exact ⟨⟨hl, hh⟩, ht⟩
+@[match_pattern] abbrev RecType.send {P S L : Type} (peer : P) (payload : S)
+    (next : RecLocalType P S L) : RecLocalType P S L :=
+  RecType.act (true, peer, payload) next
 
-/-- Label-valid branch lists have distinct labels. -/
-private theorem RecLocalType.Branches.labels_nodup_of_labelsValid {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L), branches.LabelsValid → branches.labels.Nodup
-  | .nil, _ => by simp [RecLocalType.Branches.labels, RecLocalType.Branches.entries]
-  | .cons label head tail, h => by
-    cases h with
-    | cons hl _ ht =>
-      rw [RecLocalType.Branches.labels_cons]
-      exact List.nodup_cons.2 ⟨hl, RecLocalType.Branches.labels_nodup_of_labelsValid tail ht⟩
-end
+@[match_pattern] abbrev RecType.recv {P S L : Type} (peer : P) (payload : S)
+    (next : RecLocalType P S L) : RecLocalType P S L :=
+  RecType.act (false, peer, payload) next
 
-/-- The Boolean checker decides label validity of recursive local types. -/
-theorem RecLocalType.labelsCheck_iff {P S L : Type} [DecidableEq L] (T : RecLocalType P S L) :
-    T.labelsCheck = true ↔ T.LabelsValid := by
-  exact RecLocalType.labelsCheck_iff_aux T
+@[match_pattern] abbrev RecType.select {P S L : Type} (peer : P)
+    (branches : RecLocalType.Branches P S L) : RecLocalType P S L :=
+  RecType.choice (true, peer) branches
 
-mutual
-/-- Shift every free index at least `cutoff` up by one. -/
-def RecLocalType.liftAt {P S L : Type} : Nat → RecLocalType P S L → RecLocalType P S L
-  | _, .end => .end
-  | cutoff, .send peer payload next => .send peer payload (next.liftAt cutoff)
-  | cutoff, .recv peer payload next => .recv peer payload (next.liftAt cutoff)
-  | cutoff, .select peer branches => .select peer (branches.liftAt cutoff)
-  | cutoff, .branch peer branches => .branch peer (branches.liftAt cutoff)
-  | cutoff, .mu body => .mu (body.liftAt (cutoff + 1))
-  | cutoff, .var index => if cutoff ≤ index then .var (index + 1) else .var index
+@[match_pattern] abbrev RecType.branch {P S L : Type} (peer : P)
+    (branches : RecLocalType.Branches P S L) : RecLocalType P S L :=
+  RecType.choice (false, peer) branches
 
-/-- Shift every free index at least `cutoff` up by one in each continuation. -/
-def RecLocalType.Branches.liftAt {P S L : Type} :
-    Nat → RecLocalType.Branches P S L → RecLocalType.Branches P S L
-  | _, .nil => .nil
-  | cutoff, .cons label head tail => .cons label (head.liftAt cutoff) (tail.liftAt cutoff)
-end
+/-- Observations of recursive global types. -/
+abbrev RecGlobalType.Obs (P S L : Type) : Type := RecType.Obs (P × P × S) (P × P) L
 
-mutual
-/-- Substitute `value` for index `index`, as `RecGlobalType.substAt`. -/
-def RecLocalType.substAt {P S L : Type} :
-    RecLocalType P S L → Nat → RecLocalType P S L → RecLocalType P S L
-  | .end, _, _ => .end
-  | .send peer payload next, index, value => .send peer payload (next.substAt index value)
-  | .recv peer payload next, index, value => .recv peer payload (next.substAt index value)
-  | .select peer branches, index, value => .select peer (branches.substAt index value)
-  | .branch peer branches, index, value => .branch peer (branches.substAt index value)
-  | .mu body, index, value => .mu (body.substAt (index + 1) (value.liftAt 0))
-  | .var other, index, value =>
-    if other < index then .var other else if other = index then value else .var (other - 1)
+/-- Observations of recursive local types. -/
+abbrev RecLocalType.Obs (P S L : Type) : Type := RecType.Obs (Bool × P × S) (Bool × P) L
 
-/-- Substitution in every continuation of a branch list. -/
-def RecLocalType.Branches.substAt {P S L : Type} :
-    RecLocalType.Branches P S L → Nat → RecLocalType P S L → RecLocalType.Branches P S L
-  | .nil, _, _ => .nil
-  | .cons label head tail, index, value =>
-    .cons label (head.substAt index value) (tail.substAt index value)
-end
+@[match_pattern] abbrev RecGlobalType.Obs.done {P S L : Type} : RecGlobalType.Obs P S L :=
+  RecType.Obs.done
 
-/-- One-step unfolding: `mu body` becomes `body` with `mu body` for index 0; any other type
-is unchanged. -/
-def RecLocalType.unfold {P S L : Type} : RecLocalType P S L → RecLocalType P S L
-  | .mu body => body.substAt 0 (.mu body)
-  | other => other
+@[match_pattern] abbrev RecGlobalType.Obs.msg {P S L : Type} (sender receiver : P)
+    (payload : S) : RecGlobalType.Obs P S L :=
+  RecType.Obs.act (sender, receiver, payload)
 
-/-- Number of leading `mu` binders. -/
-def RecLocalType.leadingMus {P S L : Type} : RecLocalType P S L → Nat
-  | .mu body => body.leadingMus + 1
-  | _ => 0
+@[match_pattern] abbrev RecGlobalType.Obs.choiceHead {P S L : Type} (sender receiver : P) :
+    RecGlobalType.Obs P S L :=
+  RecType.Obs.choiceHead (sender, receiver)
 
-/-- Head normal form: unfold once per leading binder. -/
-def RecLocalType.hnf {P S L : Type} (T : RecLocalType P S L) : RecLocalType P S L :=
-  RecLocalType.unfold^[T.leadingMus] T
+@[match_pattern] abbrev RecGlobalType.Obs.choice {P S L : Type} (sender receiver : P)
+    (label : L) : RecGlobalType.Obs P S L :=
+  RecType.Obs.choice (sender, receiver) label
 
-mutual
-/-- Closedness is monotone in the number of enclosing binders. -/
-private theorem RecLocalType.closedAt_mono {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (m n : Nat), m ≤ n → G.closedAt m = true →
-      G.closedAt n = true
-  | .end, _, _, _, _ => rfl
-  | .send _ _ next, m, n, h, hc => RecLocalType.closedAt_mono next m n h hc
-  | .recv _ _ next, m, n, h, hc => RecLocalType.closedAt_mono next m n h hc
-  | .select _ branches, m, n, h, hc => RecLocalType.Branches.closedAt_mono branches m n h hc
-  | .branch _ branches, m, n, h, hc => RecLocalType.Branches.closedAt_mono branches m n h hc
-  | .mu body, m, n, h, hc => RecLocalType.closedAt_mono body (m + 1) (n + 1) (by omega) hc
-  | .var _, _, _, h, hc => by
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc ⊢
-    omega
+@[match_pattern] abbrev RecLocalType.Obs.done {P S L : Type} : RecLocalType.Obs P S L :=
+  RecType.Obs.done
 
-/-- Closedness of branch lists is monotone in the number of enclosing binders. -/
-private theorem RecLocalType.Branches.closedAt_mono {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (m n : Nat), m ≤ n →
-      branches.closedAt m = true → branches.closedAt n = true
-  | .nil, _, _, _, _ => rfl
-  | .cons _ head tail, m, n, h, hc => by
-    simp only [RecLocalType.Branches.closedAt, Bool.and_eq_true] at hc ⊢
-    exact ⟨RecLocalType.closedAt_mono head m n h hc.1,
-      RecLocalType.Branches.closedAt_mono tail m n h hc.2⟩
-end
+@[match_pattern] abbrev RecLocalType.Obs.send {P S L : Type} (peer : P) (payload : S) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.act (true, peer, payload)
 
-mutual
-/-- Shifting does not change a type closed under at most `cutoff` binders. -/
-private theorem RecLocalType.liftAt_of_closedAt {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (bound cutoff : Nat), bound ≤ cutoff →
-      G.closedAt bound = true → G.liftAt cutoff = G
-  | .end, _, _, _, _ => rfl
-  | .send _ _ next, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.send _ _ next).liftAt cutoff = .send _ _ (next.liftAt cutoff)
-      from rfl, RecLocalType.liftAt_of_closedAt next bound cutoff h hc]
-  | .recv _ _ next, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.recv _ _ next).liftAt cutoff = .recv _ _ (next.liftAt cutoff)
-      from rfl, RecLocalType.liftAt_of_closedAt next bound cutoff h hc]
-  | .select _ branches, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.select _ branches).liftAt cutoff =
-      .select _ (branches.liftAt cutoff) from rfl,
-      RecLocalType.Branches.liftAt_of_closedAt branches bound cutoff h hc]
-  | .branch _ branches, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.branch _ branches).liftAt cutoff =
-      .branch _ (branches.liftAt cutoff) from rfl,
-      RecLocalType.Branches.liftAt_of_closedAt branches bound cutoff h hc]
-  | .mu body, bound, cutoff, h, hc => by
-    rw [show (RecLocalType.mu body).liftAt cutoff = .mu (body.liftAt (cutoff + 1)) from rfl,
-      RecLocalType.liftAt_of_closedAt body (bound + 1) (cutoff + 1) (by omega) hc]
-  | .var index, bound, cutoff, h, hc => by
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.liftAt]
-    have h1 : ¬ cutoff ≤ index := by omega
-    simp only [h1, ↓reduceIte]
+@[match_pattern] abbrev RecLocalType.Obs.recv {P S L : Type} (peer : P) (payload : S) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.act (false, peer, payload)
 
-/-- Shifting does not change a branch list closed under at most `cutoff` binders. -/
-private theorem RecLocalType.Branches.liftAt_of_closedAt {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (bound cutoff : Nat), bound ≤ cutoff →
-      branches.closedAt bound = true → branches.liftAt cutoff = branches
-  | .nil, _, _, _, _ => rfl
-  | .cons _ head tail, bound, cutoff, h, hc => by
-    simp only [RecLocalType.Branches.closedAt, Bool.and_eq_true] at hc
-    rw [show (RecLocalType.Branches.cons _ head tail).liftAt cutoff =
-      .cons _ (head.liftAt cutoff) (tail.liftAt cutoff) from rfl,
-      RecLocalType.liftAt_of_closedAt head bound cutoff h hc.1,
-      RecLocalType.Branches.liftAt_of_closedAt tail bound cutoff h hc.2]
-end
+@[match_pattern] abbrev RecLocalType.Obs.selectHead {P S L : Type} (peer : P) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.choiceHead (true, peer)
 
-mutual
-/-- Substituting a closed type for index `index` leaves `index` binders to close. -/
-private theorem RecLocalType.closedAt_substAt {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (index : Nat) (value : RecLocalType P S L),
-      G.closedAt (index + 1) = true → value.closedAt 0 = true →
-        (G.substAt index value).closedAt index = true
-  | .end, _, _, _, _ => rfl
-  | .send _ _ next, index, value, hc, hv =>
-    RecLocalType.closedAt_substAt next index value hc hv
-  | .recv _ _ next, index, value, hc, hv =>
-    RecLocalType.closedAt_substAt next index value hc hv
-  | .select _ branches, index, value, hc, hv =>
-    RecLocalType.Branches.closedAt_substAt branches index value hc hv
-  | .branch _ branches, index, value, hc, hv =>
-    RecLocalType.Branches.closedAt_substAt branches index value hc hv
-  | .mu body, index, value, hc, hv => by
-    change (body.substAt (index + 1) (value.liftAt 0)).closedAt (index + 1) = true
-    rw [RecLocalType.liftAt_of_closedAt value 0 0 le_rfl hv]
-    exact RecLocalType.closedAt_substAt body (index + 1) value hc hv
-  | .var other, index, value, hc, hv => by
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.substAt]
-    by_cases h1 : other < index
-    · simp only [h1, ↓reduceIte]
-      simpa [RecLocalType.closedAt] using h1
-    · have h2 : other = index := by omega
-      subst h2
-      simp only [Nat.lt_irrefl, ↓reduceIte]
-      exact RecLocalType.closedAt_mono value 0 other (Nat.zero_le _) hv
+@[match_pattern] abbrev RecLocalType.Obs.branchHead {P S L : Type} (peer : P) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.choiceHead (false, peer)
 
-/-- Substitution of a closed type in a branch list. -/
-private theorem RecLocalType.Branches.closedAt_substAt {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (index : Nat) (value : RecLocalType P S L),
-      branches.closedAt (index + 1) = true → value.closedAt 0 = true →
-        (branches.substAt index value).closedAt index = true
-  | .nil, _, _, _, _ => rfl
-  | .cons _ head tail, index, value, hc, hv => by
-    simp only [RecLocalType.Branches.closedAt, Bool.and_eq_true] at hc
-    change (head.substAt index value).closedAt index &&
-      (tail.substAt index value).closedAt index = true
-    rw [RecLocalType.closedAt_substAt head index value hc.1 hv,
-      RecLocalType.Branches.closedAt_substAt tail index value hc.2 hv]
-    rfl
-end
+@[match_pattern] abbrev RecLocalType.Obs.select {P S L : Type} (peer : P) (label : L) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.choice (true, peer) label
 
-/-- Unfolding preserves closedness. -/
-theorem RecLocalType.closed_unfold {P S L : Type} {T : RecLocalType P S L} (hc : T.Closed) :
-    T.unfold.Closed := by
-  cases T with
-  | mu body => exact RecLocalType.closedAt_substAt body 0 (.mu body) hc hc
-  | _ => exact hc
+@[match_pattern] abbrev RecLocalType.Obs.branch {P S L : Type} (peer : P) (label : L) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.choice (false, peer) label
 
-mutual
-/-- Guardedness is antitone in the number of binders entered since the last prefix. -/
-private theorem RecLocalType.guardedAt_mono {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (m n : Nat), m ≤ n → G.guardedAt n = true →
-      G.guardedAt m = true
-  | .end, _, _, _, _ => rfl
-  | .send _ _ _, _, _, _, hg => hg
-  | .recv _ _ _, _, _, _, hg => hg
-  | .select _ _, _, _, _, hg => hg
-  | .branch _ _, _, _, _, hg => hg
-  | .mu body, m, n, h, hg => RecLocalType.guardedAt_mono body (m + 1) (n + 1) (by omega) hg
-  | .var _, _, _, h, hg => by
-    simp only [RecLocalType.guardedAt, decide_eq_true_eq] at hg ⊢
-    omega
-end
+@[match_pattern] abbrev RecType.Obs.msg {P S L : Type} (sender receiver : P) (payload : S) :
+    RecGlobalType.Obs P S L :=
+  RecType.Obs.act (sender, receiver, payload)
 
-/-- A type closed and guarded under `bound` binders is guarded at every count: no variable
-occurs before its first action prefix. -/
-private theorem RecLocalType.guardedAt_of_closedAt {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (bound : Nat), G.closedAt bound = true →
-      G.guardedAt bound = true → ∀ entered, G.guardedAt entered = true
-  | .end, _, _, _, _ => rfl
-  | .send _ _ _, _, _, hg, _ => hg
-  | .recv _ _ _, _, _, hg, _ => hg
-  | .select _ _, _, _, hg, _ => hg
-  | .branch _ _, _, _, hg, _ => hg
-  | .mu body, bound, hc, hg, entered =>
-    RecLocalType.guardedAt_of_closedAt body (bound + 1) hc hg (entered + 1)
-  | .var _, _, hc, hg, _ => by
-    simp only [RecLocalType.closedAt, RecLocalType.guardedAt, decide_eq_true_eq] at hc hg
-    omega
+@[match_pattern] abbrev RecType.Obs.send {P S L : Type} (peer : P) (payload : S) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.act (true, peer, payload)
 
-mutual
-/-- Substituting a closed type guarded at every count preserves guardedness. -/
-private theorem RecLocalType.guardedAt_substAt {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (index entered : Nat) (value : RecLocalType P S L),
-      G.guardedAt entered = true → G.closedAt (index + 1) = true → value.closedAt 0 = true →
-        (∀ m, value.guardedAt m = true) → (G.substAt index value).guardedAt entered = true
-  | .end, _, _, _, _, _, _, _ => rfl
-  | .send _ _ next, index, _, value, hg, hc, hv, hvg =>
-    RecLocalType.guardedAt_substAt next index 0 value hg hc hv hvg
-  | .recv _ _ next, index, _, value, hg, hc, hv, hvg =>
-    RecLocalType.guardedAt_substAt next index 0 value hg hc hv hvg
-  | .select _ branches, index, _, value, hg, hc, hv, hvg =>
-    RecLocalType.Branches.guardedAt_substAt branches index value hg hc hv hvg
-  | .branch _ branches, index, _, value, hg, hc, hv, hvg =>
-    RecLocalType.Branches.guardedAt_substAt branches index value hg hc hv hvg
-  | .mu body, index, entered, value, hg, hc, hv, hvg => by
-    change (body.substAt (index + 1) (value.liftAt 0)).guardedAt (entered + 1) = true
-    rw [RecLocalType.liftAt_of_closedAt value 0 0 le_rfl hv]
-    exact RecLocalType.guardedAt_substAt body (index + 1) (entered + 1) value hg hc hv hvg
-  | .var other, index, entered, value, hg, hc, _, hvg => by
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.substAt]
-    by_cases h1 : other < index
-    · simp only [h1, ↓reduceIte]
-      exact hg
-    · have h2 : other = index := by omega
-      subst h2
-      simp only [Nat.lt_irrefl, ↓reduceIte]
-      exact hvg entered
+@[match_pattern] abbrev RecType.Obs.recv {P S L : Type} (peer : P) (payload : S) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.act (false, peer, payload)
 
-/-- Substitution in a branch list preserves guardedness. -/
-private theorem RecLocalType.Branches.guardedAt_substAt {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (index : Nat) (value : RecLocalType P S L),
-      branches.guardedAt = true → branches.closedAt (index + 1) = true →
-        value.closedAt 0 = true → (∀ m, value.guardedAt m = true) →
-          (branches.substAt index value).guardedAt = true
-  | .nil, _, _, _, _, _, _ => rfl
-  | .cons _ head tail, index, value, hg, hc, hv, hvg => by
-    simp only [RecLocalType.Branches.guardedAt, RecLocalType.Branches.closedAt,
-      Bool.and_eq_true] at hg hc
-    change (head.substAt index value).guardedAt 0 && (tail.substAt index value).guardedAt = true
-    rw [RecLocalType.guardedAt_substAt head index 0 value hg.1 hc.1 hv hvg,
-      RecLocalType.Branches.guardedAt_substAt tail index value hg.2 hc.2 hv hvg]
-    rfl
-end
+@[match_pattern] abbrev RecType.Obs.selectHead {P S L : Type} (peer : P) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.choiceHead (true, peer)
 
-/-- Unfolding a closed guarded type preserves guardedness. -/
-theorem RecLocalType.guarded_unfold {P S L : Type} {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) : T.unfold.Guarded := by
-  cases T with
-  | mu body =>
-    exact RecLocalType.guardedAt_substAt body 0 0 (.mu body)
-      (RecLocalType.guardedAt_mono body 0 1 (Nat.zero_le _) hg) hc hc
-      (RecLocalType.guardedAt_of_closedAt (.mu body) 0 hc hg)
-  | _ => exact hg
+@[match_pattern] abbrev RecType.Obs.branchHead {P S L : Type} (peer : P) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.choiceHead (false, peer)
 
-mutual
-/-- Shifting does not change labels. -/
-private theorem RecLocalType.Branches.labels_liftAt {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (cutoff : Nat),
-      (branches.liftAt cutoff).labels = branches.labels
-  | .nil, _ => rfl
-  | .cons label _ tail, cutoff => by
-    change (RecLocalType.Branches.cons label _ (tail.liftAt cutoff)).labels = _
-    rw [RecLocalType.Branches.labels_cons, RecLocalType.Branches.labels_cons,
-      RecLocalType.Branches.labels_liftAt tail cutoff]
-end
+@[match_pattern] abbrev RecType.Obs.select {P S L : Type} (peer : P) (label : L) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.choice (true, peer) label
 
-mutual
-/-- Substitution does not change labels. -/
-private theorem RecLocalType.Branches.labels_substAt {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (index : Nat) (value : RecLocalType P S L),
-      (branches.substAt index value).labels = branches.labels
-  | .nil, _, _ => rfl
-  | .cons label _ tail, index, value => by
-    change (RecLocalType.Branches.cons label _ (tail.substAt index value)).labels = _
-    rw [RecLocalType.Branches.labels_cons, RecLocalType.Branches.labels_cons,
-      RecLocalType.Branches.labels_substAt tail index value]
-end
+@[match_pattern] abbrev RecType.Obs.branch {P S L : Type} (peer : P) (label : L) :
+    RecLocalType.Obs P S L :=
+  RecType.Obs.choice (false, peer) label
 
-mutual
-/-- Shifting preserves label validity. -/
-private theorem RecLocalType.labelsValid_liftAt {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (cutoff : Nat), G.LabelsValid → (G.liftAt cutoff).LabelsValid
-  | .end, _, h => h
-  | .send _ _ next, cutoff, h => by
-    cases h with
-    | send h => exact RecLocalType.LabelsValid.send (RecLocalType.labelsValid_liftAt next cutoff h)
-  | .recv _ _ next, cutoff, h => by
-    cases h with
-    | recv h => exact RecLocalType.LabelsValid.recv (RecLocalType.labelsValid_liftAt next cutoff h)
-  | .select _ branches, cutoff, h => by
-    cases h with
-    | select hne h =>
-      refine RecLocalType.LabelsValid.select ?_
-        (RecLocalType.Branches.labelsValid_liftAt branches cutoff h)
-      cases branches with
-      | nil => exact absurd rfl hne
-      | cons _ _ _ => exact fun h => by simp [RecLocalType.Branches.liftAt] at h
-  | .branch _ branches, cutoff, h => by
-    cases h with
-    | branch hne h =>
-      refine RecLocalType.LabelsValid.branch ?_
-        (RecLocalType.Branches.labelsValid_liftAt branches cutoff h)
-      cases branches with
-      | nil => exact absurd rfl hne
-      | cons _ _ _ => exact fun h => by simp [RecLocalType.Branches.liftAt] at h
-  | .mu body, cutoff, h => by
-    cases h with
-    | mu h => exact RecLocalType.LabelsValid.mu (RecLocalType.labelsValid_liftAt body _ h)
-  | .var index, cutoff, _ => by
-    simp only [RecLocalType.liftAt]
-    split <;> exact RecLocalType.LabelsValid.var
-
-/-- Shifting preserves label validity of branch lists. -/
-private theorem RecLocalType.Branches.labelsValid_liftAt {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (cutoff : Nat),
-      branches.LabelsValid → (branches.liftAt cutoff).LabelsValid
-  | .nil, _, h => h
-  | .cons _ head tail, cutoff, h => by
-    cases h with
-    | cons hl hh ht =>
-      exact RecLocalType.Branches.LabelsValid.cons
-        (by rw [RecLocalType.Branches.labels_liftAt]; exact hl)
-        (RecLocalType.labelsValid_liftAt head cutoff hh)
-        (RecLocalType.Branches.labelsValid_liftAt tail cutoff ht)
-end
-
-mutual
-/-- Substituting a label-valid type preserves label validity. -/
-private theorem RecLocalType.labelsValid_substAt {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (index : Nat) (value : RecLocalType P S L),
-      G.LabelsValid → value.LabelsValid → (G.substAt index value).LabelsValid
-  | .end, _, _, h, _ => h
-  | .send _ _ next, index, value, h, hv => by
-    cases h with
-    | send h =>
-      exact RecLocalType.LabelsValid.send (RecLocalType.labelsValid_substAt next index value h hv)
-  | .recv _ _ next, index, value, h, hv => by
-    cases h with
-    | recv h =>
-      exact RecLocalType.LabelsValid.recv (RecLocalType.labelsValid_substAt next index value h hv)
-  | .select _ branches, index, value, h, hv => by
-    cases h with
-    | select hne h =>
-      refine RecLocalType.LabelsValid.select ?_
-        (RecLocalType.Branches.labelsValid_substAt branches index value h hv)
-      cases branches with
-      | nil => exact absurd rfl hne
-      | cons _ _ _ => exact fun h => by simp [RecLocalType.Branches.substAt] at h
-  | .branch _ branches, index, value, h, hv => by
-    cases h with
-    | branch hne h =>
-      refine RecLocalType.LabelsValid.branch ?_
-        (RecLocalType.Branches.labelsValid_substAt branches index value h hv)
-      cases branches with
-      | nil => exact absurd rfl hne
-      | cons _ _ _ => exact fun h => by simp [RecLocalType.Branches.substAt] at h
-  | .mu body, index, value, h, hv => by
-    cases h with
-    | mu h =>
-      exact RecLocalType.LabelsValid.mu (RecLocalType.labelsValid_substAt body (index + 1)
-        (value.liftAt 0) h (RecLocalType.labelsValid_liftAt value 0 hv))
-  | .var other, index, value, _, hv => by
-    simp only [RecLocalType.substAt]
-    split
-    · exact RecLocalType.LabelsValid.var
-    · split
-      · exact hv
-      · exact RecLocalType.LabelsValid.var
-
-/-- Substitution in a branch list preserves label validity. -/
-private theorem RecLocalType.Branches.labelsValid_substAt {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (index : Nat) (value : RecLocalType P S L),
-      branches.LabelsValid → value.LabelsValid → (branches.substAt index value).LabelsValid
-  | .nil, _, _, h, _ => h
-  | .cons _ head tail, index, value, h, hv => by
-    cases h with
-    | cons hl hh ht =>
-      exact RecLocalType.Branches.LabelsValid.cons
-        (by rw [RecLocalType.Branches.labels_substAt]; exact hl)
-        (RecLocalType.labelsValid_substAt head index value hh hv)
-        (RecLocalType.Branches.labelsValid_substAt tail index value ht hv)
-end
-
-/-- Unfolding preserves label validity. -/
-theorem RecLocalType.labelsValid_unfold {P S L : Type} {T : RecLocalType P S L}
-    (hl : T.LabelsValid) : T.unfold.LabelsValid := by
-  cases T with
-  | mu body =>
-    cases hl with
-    | mu h => exact RecLocalType.labelsValid_substAt body 0 (.mu body) h (.mu h)
-  | _ => exact hl
-
-/-- The head normal form of a closed type is closed. -/
-theorem RecLocalType.closed_hnf {P S L : Type} {T : RecLocalType P S L} (hc : T.Closed) :
-    T.hnf.Closed := by
-  unfold RecLocalType.hnf
-  generalize T.leadingMus = n
-  induction n generalizing T with
-  | zero => exact hc
-  | succ n ih =>
-    rw [Function.iterate_succ_apply]
-    exact ih (RecLocalType.closed_unfold hc)
-
-/-- The head normal form of a closed guarded type is guarded. -/
-theorem RecLocalType.guarded_hnf {P S L : Type} {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) : T.hnf.Guarded := by
-  unfold RecLocalType.hnf
-  generalize T.leadingMus = n
-  induction n generalizing T with
-  | zero => exact hg
-  | succ n ih =>
-    rw [Function.iterate_succ_apply]
-    exact ih (RecLocalType.closed_unfold hc) (RecLocalType.guarded_unfold hc hg)
-
-/-- The leading binder chain of a type does not end in a variable. -/
-private def RecLocalType.HeadOk {P S L : Type} : RecLocalType P S L → Prop
-  | .mu body => body.HeadOk
-  | .var _ => False
-  | _ => True
-
-/-- A type closed and guarded under `bound` binders has no variable at the end of its leading
-binder chain. -/
-private theorem RecLocalType.headOk_of_closedAt {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (bound : Nat), G.closedAt bound = true →
-      G.guardedAt bound = true → G.HeadOk
-  | .end, _, _, _ => trivial
-  | .send _ _ _, _, _, _ => trivial
-  | .recv _ _ _, _, _, _ => trivial
-  | .select _ _, _, _, _ => trivial
-  | .branch _ _, _, _, _ => trivial
-  | .mu body, bound, hc, hg => RecLocalType.headOk_of_closedAt body (bound + 1) hc hg
-  | .var _, _, hc, hg => by
-    simp only [RecLocalType.closedAt, RecLocalType.guardedAt, decide_eq_true_eq] at hc hg
-    omega
-
-/-- Substitution keeps the leading binder chain and its non-variable end. -/
-private theorem RecLocalType.headOk_substAt {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (index : Nat) (value : RecLocalType P S L), G.HeadOk →
-      (G.substAt index value).HeadOk ∧ (G.substAt index value).leadingMus = G.leadingMus
-  | .end, _, _, _ => ⟨trivial, rfl⟩
-  | .send _ _ _, _, _, _ => ⟨trivial, rfl⟩
-  | .recv _ _ _, _, _, _ => ⟨trivial, rfl⟩
-  | .select _ _, _, _, _ => ⟨trivial, rfl⟩
-  | .branch _ _, _, _, _ => ⟨trivial, rfl⟩
-  | .mu body, index, value, h => by
-    obtain ⟨h1, h2⟩ := RecLocalType.headOk_substAt body (index + 1) (value.liftAt 0) h
-    exact ⟨h1, by
-      change (body.substAt (index + 1) (value.liftAt 0)).leadingMus + 1 = body.leadingMus + 1
-      rw [h2]⟩
-  | .var _, _, _, h => h.elim
-
-/-- Unfolding along the leading binder chain reaches a head with no leading binder. -/
-private theorem RecLocalType.headOk_iterate {P S L : Type} :
-    ∀ (n : Nat) (G : RecLocalType P S L), G.HeadOk → G.leadingMus = n →
-      (RecLocalType.unfold^[n] G).HeadOk ∧ (RecLocalType.unfold^[n] G).leadingMus = 0
-  | 0, _, h, hn => ⟨h, hn⟩
-  | n + 1, G, h, hn => by
-    cases G with
-    | mu body =>
-      rw [Function.iterate_succ_apply]
-      obtain ⟨h1, h2⟩ := RecLocalType.headOk_substAt body 0 (.mu body) h
-      have h1' : (RecLocalType.mu body).unfold.HeadOk := h1
-      have h2' : (RecLocalType.mu body).unfold.leadingMus = body.leadingMus := h2
-      exact RecLocalType.headOk_iterate n _ h1' (by
-        rw [h2']
-        simpa [RecLocalType.leadingMus] using hn)
-    | _ => simp [RecLocalType.leadingMus] at hn
-
-/-- The head normal form of a closed guarded type has no variable or leading binder. -/
-private theorem RecLocalType.hnf_headOk {P S L : Type} {G : RecLocalType P S L}
-    (hc : G.Closed) (hg : G.Guarded) : G.hnf.HeadOk ∧ G.hnf.leadingMus = 0 :=
-  RecLocalType.headOk_iterate _ G (RecLocalType.headOk_of_closedAt G 0 hc hg) rfl
-
-/-- The head normal form of a closed guarded type is not a binder. -/
-theorem RecLocalType.hnf_ne_mu {P S L : Type} {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) (body : RecLocalType P S L) : T.hnf ≠ .mu body := by
-  intro h
-  have := (RecLocalType.hnf_headOk hc hg).2
-  rw [h] at this
-  simp [RecLocalType.leadingMus] at this
-
-/-- The head normal form of a closed guarded type is not a variable. -/
-theorem RecLocalType.hnf_ne_var {P S L : Type} {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) (index : Nat) : T.hnf ≠ .var index := by
-  intro h
-  have := (RecLocalType.hnf_headOk hc hg).1
-  rw [h] at this
-  exact this
-
-/-- Observations of a recursive local type: completion, a send or receive, the head of a
-select or branch, or one of its labels. -/
-inductive RecLocalType.Obs (P S L : Type) where
-  | done : RecLocalType.Obs P S L
-  | send (peer : P) (payload : S) : RecLocalType.Obs P S L
-  | recv (peer : P) (payload : S) : RecLocalType.Obs P S L
-  | selectHead (peer : P) : RecLocalType.Obs P S L
-  | branchHead (peer : P) : RecLocalType.Obs P S L
-  | select (peer : P) (label : L) : RecLocalType.Obs P S L
-  | branch (peer : P) (label : L) : RecLocalType.Obs P S L
-deriving DecidableEq
-
-/-- Observation edges, read off the head normal form, as `RecGlobalType.ObsEdge`. -/
-inductive RecLocalType.ObsEdge {P S L : Type} [DecidableEq L] :
-    RecLocalType P S L → RecLocalType.Obs P S L → RecLocalType P S L → Prop where
-  | done {T : RecLocalType P S L} : T.hnf = .end → RecLocalType.ObsEdge T .done T
-  | send {T next : RecLocalType P S L} {peer : P} {payload : S} :
-    T.hnf = .send peer payload next → RecLocalType.ObsEdge T (.send peer payload) next
-  | recv {T next : RecLocalType P S L} {peer : P} {payload : S} :
-    T.hnf = .recv peer payload next → RecLocalType.ObsEdge T (.recv peer payload) next
-  | selectHead {T : RecLocalType P S L} {peer : P} {branches : RecLocalType.Branches P S L} :
-    T.hnf = .select peer branches → RecLocalType.ObsEdge T (.selectHead peer) T
-  | branchHead {T : RecLocalType P S L} {peer : P} {branches : RecLocalType.Branches P S L} :
-    T.hnf = .branch peer branches → RecLocalType.ObsEdge T (.branchHead peer) T
-  | select {T next : RecLocalType P S L} {peer : P} {branches : RecLocalType.Branches P S L}
-    {label : L} :
-    T.hnf = .select peer branches → branches.lookup label = some next →
-      RecLocalType.ObsEdge T (.select peer label) next
-  | branch {T next : RecLocalType P S L} {peer : P} {branches : RecLocalType.Branches P S L}
-    {label : L} :
-    T.hnf = .branch peer branches → branches.lookup label = some next →
-      RecLocalType.ObsEdge T (.branch peer label) next
-
-/-- The observation system of recursive local types as a `Cslib.LTS`. -/
-def RecLocalType.obsLTS {P S L : Type} [DecidableEq L] :
-    _root_.Cslib.LTS (RecLocalType P S L) (RecLocalType.Obs P S L) :=
-  ⟨RecLocalType.ObsEdge⟩
-
-/-- Strong bisimilarity of the observation system `obsLTS` on recursive local types. On
-closed, guarded, label-valid types this is equality of the regular trees they denote, with
-choices compared as label-indexed families (`treeEq_iff_head`). On other terms it is only
-this observation relation: a repeated label is observed at its first entry, and free
-variables and unguarded binders such as `mu t. t` have no observations, so they are all
-related to each other. -/
-def RecLocalType.TreeEq {P S L : Type} [DecidableEq L] :
-    RecLocalType P S L → RecLocalType P S L → Prop :=
-  _root_.Cslib.LTS.HomBisimilarity RecLocalType.obsLTS
-
-/-- Exact correspondence of two local heads for a relation on continuations. -/
-inductive RecLocalType.HeadMatch {P S L : Type} [DecidableEq L]
-    (R : RecLocalType P S L → RecLocalType P S L → Prop) :
-    RecLocalType P S L → RecLocalType P S L → Prop where
-  | done : RecLocalType.HeadMatch R .end .end
-  | send {peer : P} {payload : S} {next next' : RecLocalType P S L} :
-    R next next' → RecLocalType.HeadMatch R (.send peer payload next) (.send peer payload next')
-  | recv {peer : P} {payload : S} {next next' : RecLocalType P S L} :
-    R next next' → RecLocalType.HeadMatch R (.recv peer payload next) (.recv peer payload next')
-  | select {peer : P} {branches branches' : RecLocalType.Branches P S L} :
-    (∀ label, label ∈ branches.labels ↔ label ∈ branches'.labels) →
-    (∀ label next next', branches.lookup label = some next →
-      branches'.lookup label = some next' → R next next') →
-      RecLocalType.HeadMatch R (.select peer branches) (.select peer branches')
-  | branch {peer : P} {branches branches' : RecLocalType.Branches P S L} :
-    (∀ label, label ∈ branches.labels ↔ label ∈ branches'.labels) →
-    (∀ label next next', branches.lookup label = some next →
-      branches'.lookup label = some next' → R next next') →
-      RecLocalType.HeadMatch R (.branch peer branches) (.branch peer branches')
-
-/-- A label found by `lookup` is among the labels. -/
-private theorem RecLocalType.Branches.mem_labels_of_lookup {P S L : Type} [DecidableEq L] :
-    ∀ (branches : RecLocalType.Branches P S L) (label : L) (next : RecLocalType P S L),
-      branches.lookup label = some next → label ∈ branches.labels
-  | .nil, _, _, h => by simp [RecLocalType.Branches.lookup] at h
-  | .cons entryLabel _ tail, label, next, h => by
-    rw [RecLocalType.Branches.labels_cons]
-    by_cases hl : label = entryLabel
-    · exact List.mem_cons.2 (Or.inl hl)
-    · have h' : tail.lookup label = some next := by
-        simpa [RecLocalType.Branches.lookup, hl] using h
-      exact List.mem_cons.2
-        (Or.inr (RecLocalType.Branches.mem_labels_of_lookup tail label next h'))
-
-/-- Every label has a continuation found by `lookup`. -/
-private theorem RecLocalType.Branches.lookup_of_mem_labels {P S L : Type} [DecidableEq L] :
-    ∀ (branches : RecLocalType.Branches P S L) (label : L), label ∈ branches.labels →
-      ∃ next, branches.lookup label = some next
-  | .nil, _, h => by simp [RecLocalType.Branches.labels, RecLocalType.Branches.entries] at h
-  | .cons entryLabel head tail, label, h => by
-    rw [RecLocalType.Branches.labels_cons] at h
-    by_cases hl : label = entryLabel
-    · exact ⟨head, by simp [RecLocalType.Branches.lookup, hl]⟩
-    · obtain ⟨next, hn⟩ := RecLocalType.Branches.lookup_of_mem_labels tail label
-        ((List.mem_cons.1 h).resolve_left hl)
-      exact ⟨next, by simpa [RecLocalType.Branches.lookup, hl] using hn⟩
-
-/-- Head correspondence is monotone in the relation on continuations. -/
-private theorem RecLocalType.HeadMatch.mono {P S L : Type} [DecidableEq L]
-    {R R' : RecLocalType P S L → RecLocalType P S L → Prop} (hRR : ∀ T T', R T T' → R' T T')
-    {T T' : RecLocalType P S L} (h : RecLocalType.HeadMatch R T T') :
-    RecLocalType.HeadMatch R' T T' := by
-  cases h with
-  | done => exact .done
-  | send h => exact .send (hRR _ _ h)
-  | recv h => exact .recv (hRR _ _ h)
-  | select hl hc =>
-    exact .select hl fun label next next' h1 h2 => hRR _ _ (hc label next next' h1 h2)
-  | branch hl hc =>
-    exact .branch hl fun label next next' h1 h2 => hRR _ _ (hc label next next' h1 h2)
-
-/-- Head correspondence for the converse relation. -/
-private theorem RecLocalType.HeadMatch.flip {P S L : Type} [DecidableEq L]
-    {R : RecLocalType P S L → RecLocalType P S L → Prop} {T T' : RecLocalType P S L}
-    (h : RecLocalType.HeadMatch R T T') : RecLocalType.HeadMatch (fun a b => R b a) T' T := by
-  cases h with
-  | done => exact .done
-  | send h => exact .send h
-  | recv h => exact .recv h
-  | select hl hc =>
-    exact .select (fun label => (hl label).symm)
-      fun label next next' h1 h2 => hc label next' next h2 h1
-  | branch hl hc =>
-    exact .branch (fun label => (hl label).symm)
-      fun label next next' h1 h2 => hc label next' next h2 h1
-
-/-- Matching heads let every observation of the first type be answered by the second. -/
-private theorem RecLocalType.headMatch_forward {P S L : Type} [DecidableEq L]
-    {R : RecLocalType P S L → RecLocalType P S L → Prop} {T T' : RecLocalType P S L}
-    (hr : R T T') (hm : RecLocalType.HeadMatch R T.hnf T'.hnf) :
-    ∀ obs T₁, RecLocalType.ObsEdge T obs T₁ →
-      ∃ T₂, RecLocalType.ObsEdge T' obs T₂ ∧ R T₁ T₂ := by
-  intro obs T₁ htr
-  cases htr with
-  | done h1 =>
-    rw [h1] at hm
-    generalize h2 : T'.hnf = x at hm
-    cases hm with
-    | done => exact ⟨T', .done h2, hr⟩
-  | send h1 =>
-    rw [h1] at hm
-    generalize h2 : T'.hnf = x at hm
-    cases hm with
-    | send h => exact ⟨_, .send h2, h⟩
-  | recv h1 =>
-    rw [h1] at hm
-    generalize h2 : T'.hnf = x at hm
-    cases hm with
-    | recv h => exact ⟨_, .recv h2, h⟩
-  | selectHead h1 =>
-    rw [h1] at hm
-    generalize h2 : T'.hnf = x at hm
-    cases hm with
-    | select _ _ => exact ⟨T', .selectHead h2, hr⟩
-  | branchHead h1 =>
-    rw [h1] at hm
-    generalize h2 : T'.hnf = x at hm
-    cases hm with
-    | branch _ _ => exact ⟨T', .branchHead h2, hr⟩
-  | select h1 hl =>
-    rw [h1] at hm
-    generalize h2 : T'.hnf = x at hm
-    cases hm with
-    | select hlab hcont =>
-      obtain ⟨next', hn⟩ := RecLocalType.Branches.lookup_of_mem_labels _ _
-        ((hlab _).1 (RecLocalType.Branches.mem_labels_of_lookup _ _ _ hl))
-      exact ⟨next', .select h2 hn, hcont _ _ _ hl hn⟩
-  | branch h1 hl =>
-    rw [h1] at hm
-    generalize h2 : T'.hnf = x at hm
-    cases hm with
-    | branch hlab hcont =>
-      obtain ⟨next', hn⟩ := RecLocalType.Branches.lookup_of_mem_labels _ _
-        ((hlab _).1 (RecLocalType.Branches.mem_labels_of_lookup _ _ _ hl))
-      exact ⟨next', .branch h2 hn, hcont _ _ _ hl hn⟩
-
-/-- A relation whose pairs have matching heads is a bisimulation of the observation system. -/
-private theorem RecLocalType.isBisimulation_of_headMatch {P S L : Type} [DecidableEq L]
-    {R : RecLocalType P S L → RecLocalType P S L → Prop}
-    (hR : ∀ T T', R T T' → RecLocalType.HeadMatch R T.hnf T'.hnf) :
-    _root_.Cslib.LTS.IsBisimulation RecLocalType.obsLTS RecLocalType.obsLTS R := by
-  intro T T' hr obs
-  exact ⟨RecLocalType.headMatch_forward hr (hR T T' hr) obs,
-    fun T₂ htr => by
-      obtain ⟨T₁, h1, h2⟩ := RecLocalType.headMatch_forward (R := fun a b => R b a) hr
-        (RecLocalType.HeadMatch.flip (hR T T' hr)) obs T₂ htr
-      exact ⟨T₁, h1, h2⟩⟩
-
-/-- Types with the same head normal form are tree-equal. -/
-private theorem RecLocalType.treeEq_of_hnf_eq {P S L : Type} [DecidableEq L]
-    {T T' : RecLocalType P S L} (h : T.hnf = T'.hnf) : T.TreeEq T' := by
-  refine ⟨fun a b => a.hnf = b.hnf, h, ?_⟩
-  have fwd : ∀ (a b : RecLocalType P S L), a.hnf = b.hnf → ∀ obs a',
-      RecLocalType.ObsEdge a obs a' →
-        ∃ b', RecLocalType.ObsEdge b obs b' ∧ a'.hnf = b'.hnf := by
-    intro a b hab obs a' htr
-    cases htr with
-    | done h1 => exact ⟨b, .done (hab ▸ h1), hab⟩
-    | send h1 => exact ⟨a', .send (hab ▸ h1), rfl⟩
-    | recv h1 => exact ⟨a', .recv (hab ▸ h1), rfl⟩
-    | selectHead h1 => exact ⟨b, .selectHead (hab ▸ h1), hab⟩
-    | branchHead h1 => exact ⟨b, .branchHead (hab ▸ h1), hab⟩
-    | select h1 hl => exact ⟨a', .select (hab ▸ h1) hl, rfl⟩
-    | branch h1 hl => exact ⟨a', .branch (hab ▸ h1) hl, rfl⟩
-  intro a b hab obs
-  exact ⟨fwd a b hab obs, fun b' htr => by
-    obtain ⟨a', h1, h2⟩ := fwd b a hab.symm obs b' htr
-    exact ⟨a', h1, h2.symm⟩⟩
-
-/-- The head normal form of a closed guarded local type is a completion, a send, a receive,
-a select or a branch. -/
-private theorem RecLocalType.hnf_cases {P S L : Type} {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) :
-    T.hnf = .end ∨ (∃ peer payload next, T.hnf = .send peer payload next) ∨
-      (∃ peer payload next, T.hnf = .recv peer payload next) ∨
-      (∃ peer branches, T.hnf = .select peer branches) ∨
-      ∃ peer branches, T.hnf = .branch peer branches := by
-  have h1 := RecLocalType.hnf_ne_mu hc hg
-  have h2 := RecLocalType.hnf_ne_var hc hg
-  generalize T.hnf = x at h1 h2 ⊢
-  cases x with
-  | «end» => exact Or.inl rfl
-  | send p u n => exact Or.inr (Or.inl ⟨p, u, n, rfl⟩)
-  | recv p u n => exact Or.inr (Or.inr (Or.inl ⟨p, u, n, rfl⟩))
-  | select p b => exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, b, rfl⟩)))
-  | branch p b => exact Or.inr (Or.inr (Or.inr (Or.inr ⟨p, b, rfl⟩)))
-  | mu body => exact absurd rfl (h1 body)
-  | var i => exact absurd rfl (h2 i)
-
-/-- Regular-tree equality is reflexive. -/
-theorem RecLocalType.TreeEq.refl {P S L : Type} [DecidableEq L] (T : RecLocalType P S L) :
-    T.TreeEq T := by
-  exact _root_.Cslib.LTS.HomBisimilarity.refl T
-
-/-- Regular-tree equality is symmetric. -/
-theorem RecLocalType.TreeEq.symm {P S L : Type} [DecidableEq L] {T T' : RecLocalType P S L}
-    (h : T.TreeEq T') : T'.TreeEq T := by
-  exact _root_.Cslib.LTS.Bisimilarity.symm h
-
-/-- Regular-tree equality is transitive. -/
-theorem RecLocalType.TreeEq.trans {P S L : Type} [DecidableEq L]
-    {T T' T'' : RecLocalType P S L} (h : T.TreeEq T') (h' : T'.TreeEq T'') :
-    T.TreeEq T'' := by
-  exact _root_.Cslib.LTS.Bisimilarity.trans h h'
-
-/-- Regular-tree equality is an equivalence relation. -/
-theorem RecLocalType.treeEq_equivalence {P S L : Type} [DecidableEq L] :
-    Equivalence (RecLocalType.TreeEq (P := P) (S := S) (L := L)) := by
-  exact ⟨RecLocalType.TreeEq.refl, RecLocalType.TreeEq.symm, RecLocalType.TreeEq.trans⟩
-
-/-- Coinduction: a relation whose related types have matching head normal forms is contained
-in regular-tree equality. -/
-theorem RecLocalType.TreeEq.coind {P S L : Type} [DecidableEq L]
-    {R : RecLocalType P S L → RecLocalType P S L → Prop}
-    (hR : ∀ T T', R T T' → RecLocalType.HeadMatch R T.hnf T'.hnf)
-    {T T' : RecLocalType P S L} (h : R T T') : T.TreeEq T' := by
-  exact ⟨R, h, RecLocalType.isBisimulation_of_headMatch hR⟩
-
-/-- On closed guarded types, regular-tree equality is exactly head correspondence with
-tree-equal continuations. -/
-theorem RecLocalType.treeEq_iff_head {P S L : Type} [DecidableEq L]
-    {T T' : RecLocalType P S L} (hc : T.Closed) (hg : T.Guarded) (hc' : T'.Closed)
-    (hg' : T'.Guarded) :
-    T.TreeEq T' ↔ RecLocalType.HeadMatch RecLocalType.TreeEq T.hnf T'.hnf := by
-  constructor
-  · intro h
-    have fwd : ∀ obs T₁, RecLocalType.ObsEdge T obs T₁ →
-        ∃ T₂, RecLocalType.ObsEdge T' obs T₂ ∧ T₁.TreeEq T₂ :=
-      fun obs T₁ htr => _root_.Cslib.LTS.Bisimilarity.follow_fst h htr
-    have bwd : ∀ obs T₂, RecLocalType.ObsEdge T' obs T₂ →
-        ∃ T₁, RecLocalType.ObsEdge T obs T₁ ∧ T₁.TreeEq T₂ :=
-      fun obs T₂ htr => _root_.Cslib.LTS.Bisimilarity.follow_snd h htr
-    have hT' := RecLocalType.hnf_cases hc' hg'
-    rcases RecLocalType.hnf_cases hc hg with
-      hT | ⟨p, u, n, hT⟩ | ⟨p, u, n, hT⟩ | ⟨p, b, hT⟩ | ⟨p, b, hT⟩
-    · rcases hT' with hT' | ⟨p', u', n', hT'⟩ | ⟨p', u', n', hT'⟩ | ⟨p', b', hT'⟩ | ⟨p', b', hT'⟩
-      · rw [hT, hT']
-        exact .done
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.done hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.done hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.done hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.done hT)
-        cases htr
-        simp_all
-    · rcases hT' with hT' | ⟨p', u', n', hT'⟩ | ⟨p', u', n', hT'⟩ | ⟨p', b', hT'⟩ | ⟨p', b', hT'⟩
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.send hT)
-        cases htr
-        simp_all
-      · obtain ⟨n₂, htr, hn⟩ := fwd _ _ (.send hT)
-        cases htr with
-        | send h2 =>
-          rw [hT'] at h2
-          simp only [RecLocalType.send.injEq] at h2
-          obtain ⟨rfl, rfl, rfl⟩ := h2
-          rw [hT, hT']
-          exact .send hn
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.send hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.send hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.send hT)
-        cases htr
-        simp_all
-    · rcases hT' with hT' | ⟨p', u', n', hT'⟩ | ⟨p', u', n', hT'⟩ | ⟨p', b', hT'⟩ | ⟨p', b', hT'⟩
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.recv hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.recv hT)
-        cases htr
-        simp_all
-      · obtain ⟨n₂, htr, hn⟩ := fwd _ _ (.recv hT)
-        cases htr with
-        | recv h2 =>
-          rw [hT'] at h2
-          simp only [RecLocalType.recv.injEq] at h2
-          obtain ⟨rfl, rfl, rfl⟩ := h2
-          rw [hT, hT']
-          exact .recv hn
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.recv hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.recv hT)
-        cases htr
-        simp_all
-    · rcases hT' with hT' | ⟨p', u', n', hT'⟩ | ⟨p', u', n', hT'⟩ | ⟨p', b', hT'⟩ | ⟨p', b', hT'⟩
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.selectHead hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.selectHead hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.selectHead hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.selectHead hT)
-        cases htr with
-        | selectHead h2 =>
-          rw [hT'] at h2
-          simp only [RecLocalType.select.injEq] at h2
-          obtain ⟨rfl, -⟩ := h2
-          rw [hT, hT']
-          refine .select (fun label => ⟨fun hl => ?_, fun hl => ?_⟩)
-            fun label next next' h1 h2 => ?_
-          · obtain ⟨next, hn⟩ := RecLocalType.Branches.lookup_of_mem_labels _ _ hl
-            obtain ⟨_, htr, _⟩ := fwd _ _ (.select hT hn)
-            cases htr with
-            | select h3 h4 =>
-              rw [hT'] at h3
-              simp only [RecLocalType.select.injEq] at h3
-              obtain ⟨-, rfl⟩ := h3
-              exact RecLocalType.Branches.mem_labels_of_lookup _ _ _ h4
-          · obtain ⟨next', hn⟩ := RecLocalType.Branches.lookup_of_mem_labels _ _ hl
-            obtain ⟨_, htr, _⟩ := bwd _ _ (.select hT' hn)
-            cases htr with
-            | select h3 h4 =>
-              rw [hT] at h3
-              simp only [RecLocalType.select.injEq] at h3
-              obtain ⟨-, rfl⟩ := h3
-              exact RecLocalType.Branches.mem_labels_of_lookup _ _ _ h4
-          · obtain ⟨_, htr, hn⟩ := fwd _ _ (.select hT h1)
-            cases htr with
-            | select h3 h4 =>
-              rw [hT'] at h3
-              simp only [RecLocalType.select.injEq] at h3
-              obtain ⟨-, rfl⟩ := h3
-              rw [h2] at h4
-              cases h4
-              exact hn
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.selectHead hT)
-        cases htr
-        simp_all
-    · rcases hT' with hT' | ⟨p', u', n', hT'⟩ | ⟨p', u', n', hT'⟩ | ⟨p', b', hT'⟩ | ⟨p', b', hT'⟩
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.branchHead hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.branchHead hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.branchHead hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.branchHead hT)
-        cases htr
-        simp_all
-      · obtain ⟨_, htr, _⟩ := fwd _ _ (.branchHead hT)
-        cases htr with
-        | branchHead h2 =>
-          rw [hT'] at h2
-          simp only [RecLocalType.branch.injEq] at h2
-          obtain ⟨rfl, -⟩ := h2
-          rw [hT, hT']
-          refine .branch (fun label => ⟨fun hl => ?_, fun hl => ?_⟩)
-            fun label next next' h1 h2 => ?_
-          · obtain ⟨next, hn⟩ := RecLocalType.Branches.lookup_of_mem_labels _ _ hl
-            obtain ⟨_, htr, _⟩ := fwd _ _ (.branch hT hn)
-            cases htr with
-            | branch h3 h4 =>
-              rw [hT'] at h3
-              simp only [RecLocalType.branch.injEq] at h3
-              obtain ⟨-, rfl⟩ := h3
-              exact RecLocalType.Branches.mem_labels_of_lookup _ _ _ h4
-          · obtain ⟨next', hn⟩ := RecLocalType.Branches.lookup_of_mem_labels _ _ hl
-            obtain ⟨_, htr, _⟩ := bwd _ _ (.branch hT' hn)
-            cases htr with
-            | branch h3 h4 =>
-              rw [hT] at h3
-              simp only [RecLocalType.branch.injEq] at h3
-              obtain ⟨-, rfl⟩ := h3
-              exact RecLocalType.Branches.mem_labels_of_lookup _ _ _ h4
-          · obtain ⟨_, htr, hn⟩ := fwd _ _ (.branch hT h1)
-            cases htr with
-            | branch h3 h4 =>
-              rw [hT'] at h3
-              simp only [RecLocalType.branch.injEq] at h3
-              obtain ⟨-, rfl⟩ := h3
-              rw [h2] at h4
-              cases h4
-              exact hn
-  · intro hm
-    refine ⟨fun a b => (a = T ∧ b = T') ∨ a.TreeEq b, Or.inl ⟨rfl, rfl⟩, ?_⟩
-    have hm' : RecLocalType.HeadMatch (fun a b => (a = T ∧ b = T') ∨ a.TreeEq b) T.hnf T'.hnf :=
-      RecLocalType.HeadMatch.mono (fun _ _ h => Or.inr h) hm
-    intro a b hab obs
-    rcases hab with ⟨rfl, rfl⟩ | hab
-    · exact ⟨RecLocalType.headMatch_forward (Or.inl ⟨rfl, rfl⟩) hm' obs, fun b' htr => by
-        obtain ⟨a', h1, h2⟩ := RecLocalType.headMatch_forward
-          (R := fun x y => (y = a ∧ x = b) ∨ y.TreeEq x) (Or.inl ⟨rfl, rfl⟩)
-          (RecLocalType.HeadMatch.flip hm') obs b' htr
-        exact ⟨a', h1, h2⟩⟩
-    · exact ⟨fun a' htr => by
-        obtain ⟨b', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst hab htr
-        exact ⟨b', h1, Or.inr h2⟩, fun b' htr => by
-        obtain ⟨a', h1, h2⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd hab htr
-        exact ⟨a', h1, Or.inr h2⟩⟩
-
-/-- Folding and unfolding denote the same tree. -/
-theorem RecLocalType.treeEq_unfold {P S L : Type} [DecidableEq L] {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) : T.TreeEq T.unfold := by
-  cases T with
-  | mu body =>
-    apply RecLocalType.treeEq_of_hnf_eq
-    obtain ⟨-, h2⟩ := RecLocalType.headOk_substAt body 0 (.mu body)
-      (RecLocalType.headOk_of_closedAt (.mu body) 0 hc hg)
-    have h2' : (RecLocalType.mu body).unfold.leadingMus = body.leadingMus := h2
-    unfold RecLocalType.hnf
-    rw [h2']
-    exact Function.iterate_succ_apply _ _ _
-  | _ => exact RecLocalType.TreeEq.refl _
-
-/-- A closed guarded type and its head normal form denote the same tree. -/
-theorem RecLocalType.treeEq_hnf {P S L : Type} [DecidableEq L] {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) : T.TreeEq T.hnf := by
-  apply RecLocalType.treeEq_of_hnf_eq
-  change T.hnf = RecLocalType.unfold^[T.hnf.leadingMus] T.hnf
-  rw [(RecLocalType.hnf_headOk hc hg).2]
-  rfl
-
-/-! ## Local binding graphs and the decision of `TreeEq` -/
-
-/-- A node of a local binding graph with successors of type `I`. -/
-inductive RecLocalType.Node (P S L I : Type) where
-  | end : RecLocalType.Node P S L I
-  | send (peer : P) (payload : S) (next : I) : RecLocalType.Node P S L I
-  | recv (peer : P) (payload : S) (next : I) : RecLocalType.Node P S L I
-  | select (peer : P) (branches : List (L × I)) : RecLocalType.Node P S L I
-  | branch (peer : P) (branches : List (L × I)) : RecLocalType.Node P S L I
-  | alias (target : I) : RecLocalType.Node P S L I
-deriving DecidableEq
-
-/-- Rename the successors of a node. -/
-def RecLocalType.Node.map {P S L I J : Type} (f : I → J) :
-    RecLocalType.Node P S L I → RecLocalType.Node P S L J
-  | .end => .end
-  | .send peer payload next => .send peer payload (f next)
-  | .recv peer payload next => .recv peer payload (f next)
-  | .select peer branches => .select peer (branches.map fun entry => (entry.1, f entry.2))
-  | .branch peer branches => .branch peer (branches.map fun entry => (entry.1, f entry.2))
-  | .alias target => .alias (f target)
-
-/-- A finite local binding graph: nodes indexed by `Fin size`, and a root. -/
-structure RecLocalType.Graph (P S L : Type) where
-  /-- Number of nodes. -/
-  size : Nat
-  /-- The node the type starts at. -/
-  root : Fin size
-  /-- The nodes. -/
-  node : Fin size → RecLocalType.Node P S L (Fin size)
-
-/-- Successor positions of the continuations of a branch list whose first continuation
-starts at position `start`. -/
-def RecLocalType.branchTargets {P S L : Type} :
-    Nat → List (L × RecLocalType P S L) → List (L × Nat)
-  | _, [] => []
-  | start, (label, head) :: rest =>
-    (label, start) :: RecLocalType.branchTargets (start + head.nodeCount) rest
-
-mutual
-/-- Nodes of the positions of a local type in pre-order, as `RecGlobalType.rawNodes`. -/
-def RecLocalType.rawNodes {P S L : Type} :
-    List Nat → Nat → RecLocalType P S L → List (RecLocalType.Node P S L Nat)
-  | _, _, .end => [.end]
-  | binders, start, .send peer payload next =>
-    .send peer payload (start + 1) :: next.rawNodes binders (start + 1)
-  | binders, start, .recv peer payload next =>
-    .recv peer payload (start + 1) :: next.rawNodes binders (start + 1)
-  | binders, start, .select peer branches =>
-    .select peer (RecLocalType.branchTargets (start + 1) branches.entries) ::
-      branches.rawNodes binders (start + 1)
-  | binders, start, .branch peer branches =>
-    .branch peer (RecLocalType.branchTargets (start + 1) branches.entries) ::
-      branches.rawNodes binders (start + 1)
-  | binders, start, .mu body => .alias (start + 1) :: body.rawNodes (start :: binders) (start + 1)
-  | binders, start, .var index => [.alias (binders.getD index start)]
-
-/-- Nodes of the continuations of a branch list, each after the previous one. -/
-def RecLocalType.Branches.rawNodes {P S L : Type} :
-    List Nat → Nat → RecLocalType.Branches P S L → List (RecLocalType.Node P S L Nat)
-  | _, _, .nil => []
-  | binders, start, .cons _ head tail =>
-    head.rawNodes binders start ++ tail.rawNodes binders (start + head.nodeCount)
-end
-
-/-- A local type has at least one position. -/
-theorem RecLocalType.nodeCount_pos {P S L : Type} (T : RecLocalType P S L) :
-    0 < T.nodeCount := by
-  cases T <;> simp [RecLocalType.nodeCount]
-
-/-- The binding graph of a local type: one node per syntactic position, root at position 0. -/
-def RecLocalType.resolve {P S L : Type} (T : RecLocalType P S L) : RecLocalType.Graph P S L :=
-  let raw := T.rawNodes [] 0
-  { size := T.nodeCount
-    root := ⟨0, T.nodeCount_pos⟩
-    node := fun position =>
-      ((raw[position.val]?).getD .end).map fun index =>
-        ⟨index % T.nodeCount, Nat.mod_lt index T.nodeCount_pos⟩ }
-
-/-- Follow aliases for at most `fuel` steps; `none` on an alias cycle. -/
-def RecLocalType.Graph.follow {P S L : Type} (graph : RecLocalType.Graph P S L) :
-    Nat → Fin graph.size → Option (RecLocalType.Node P S L (Fin graph.size))
-  | 0, _ => none
-  | fuel + 1, position =>
-    match graph.node position with
-    | .alias target => graph.follow fuel target
-    | other => some other
-
-/-- The first non-alias node reached from a node, following at most `size` aliases. -/
-def RecLocalType.Graph.head {P S L : Type} (graph : RecLocalType.Graph P S L)
-    (position : Fin graph.size) : Option (RecLocalType.Node P S L (Fin graph.size)) :=
-  graph.follow graph.size position
-
-/-- Observation edges of a local binding graph, as `RecLocalType.ObsEdge` reads them. -/
-inductive RecLocalType.Graph.Edge {P S L : Type} [DecidableEq L]
-    (graph : RecLocalType.Graph P S L) :
-    Fin graph.size → RecLocalType.Obs P S L → Fin graph.size → Prop where
-  | done {position : Fin graph.size} :
-    graph.head position = some .end → RecLocalType.Graph.Edge graph position .done position
-  | send {position next : Fin graph.size} {peer : P} {payload : S} :
-    graph.head position = some (.send peer payload next) →
-      RecLocalType.Graph.Edge graph position (.send peer payload) next
-  | recv {position next : Fin graph.size} {peer : P} {payload : S} :
-    graph.head position = some (.recv peer payload next) →
-      RecLocalType.Graph.Edge graph position (.recv peer payload) next
-  | selectHead {position : Fin graph.size} {peer : P} {branches : List (L × Fin graph.size)} :
-    graph.head position = some (.select peer branches) →
-      RecLocalType.Graph.Edge graph position (.selectHead peer) position
-  | branchHead {position : Fin graph.size} {peer : P} {branches : List (L × Fin graph.size)} :
-    graph.head position = some (.branch peer branches) →
-      RecLocalType.Graph.Edge graph position (.branchHead peer) position
-  | select {position next : Fin graph.size} {peer : P} {branches : List (L × Fin graph.size)}
-    {label : L} :
-    graph.head position = some (.select peer branches) → List.lookup label branches = some next →
-      RecLocalType.Graph.Edge graph position (.select peer label) next
-  | branch {position next : Fin graph.size} {peer : P} {branches : List (L × Fin graph.size)}
-    {label : L} :
-    graph.head position = some (.branch peer branches) → List.lookup label branches = some next →
-      RecLocalType.Graph.Edge graph position (.branch peer label) next
-
-/-- The observation system of a local binding graph as a `Cslib.LTS`. -/
-def RecLocalType.Graph.obsLTS {P S L : Type} [DecidableEq L] (graph : RecLocalType.Graph P S L) :
-    _root_.Cslib.LTS (Fin graph.size) (RecLocalType.Obs P S L) :=
-  ⟨graph.Edge⟩
-
-mutual
-/-- Simultaneous substitution of closed types for the free indices (index `depth + j` becomes
-`env[j]`); bound indices below `depth` are kept. -/
-private def RecLocalType.substEnv {P S L : Type} :
-    Nat → List (RecLocalType P S L) → RecLocalType P S L → RecLocalType P S L
-  | _, _, .end => .end
-  | depth, env, .send peer payload next =>
-    .send peer payload (RecLocalType.substEnv depth env next)
-  | depth, env, .recv peer payload next =>
-    .recv peer payload (RecLocalType.substEnv depth env next)
-  | depth, env, .select peer branches =>
-    .select peer (RecLocalType.Branches.substEnv depth env branches)
-  | depth, env, .branch peer branches =>
-    .branch peer (RecLocalType.Branches.substEnv depth env branches)
-  | depth, env, .mu body => .mu (RecLocalType.substEnv (depth + 1) env body)
-  | depth, env, .var index =>
-    if index < depth then .var index else env.getD (index - depth) (.var index)
-
-/-- Simultaneous substitution in every continuation of a branch list. -/
-private def RecLocalType.Branches.substEnv {P S L : Type} :
-    Nat → List (RecLocalType P S L) → RecLocalType.Branches P S L →
-      RecLocalType.Branches P S L
-  | _, _, .nil => .nil
-  | depth, env, .cons label head tail =>
-    .cons label (RecLocalType.substEnv depth env head)
-      (RecLocalType.Branches.substEnv depth env tail)
-end
-
-mutual
-/-- The closed types denoted by the positions of a type in pre-order, under the closed types
-`env` of the enclosing binders (innermost first); they mirror `rawNodes`. -/
-private def RecLocalType.closures {P S L : Type} :
-    List (RecLocalType P S L) → RecLocalType P S L → List (RecLocalType P S L)
-  | _, .end => [.end]
-  | env, .send peer payload next =>
-    .send peer payload (RecLocalType.substEnv 0 env next) ::
-      RecLocalType.closures env next
-  | env, .recv peer payload next =>
-    .recv peer payload (RecLocalType.substEnv 0 env next) ::
-      RecLocalType.closures env next
-  | env, .select peer branches =>
-    .select peer (RecLocalType.Branches.substEnv 0 env branches) ::
-      RecLocalType.Branches.closures env branches
-  | env, .branch peer branches =>
-    .branch peer (RecLocalType.Branches.substEnv 0 env branches) ::
-      RecLocalType.Branches.closures env branches
-  | env, .mu body =>
-    .mu (RecLocalType.substEnv 1 env body) ::
-      RecLocalType.closures (.mu (RecLocalType.substEnv 1 env body) :: env) body
-  | env, .var index => [env.getD index (.var index)]
-
-/-- The closed types denoted by the positions of the continuations of a branch list. -/
-private def RecLocalType.Branches.closures {P S L : Type} :
-    List (RecLocalType P S L) → RecLocalType.Branches P S L → List (RecLocalType P S L)
-  | _, .nil => []
-  | env, .cons _ head tail =>
-    RecLocalType.closures env head ++ RecLocalType.Branches.closures env tail
-end
-
-mutual
-/-- One closure per position. -/
-private theorem RecLocalType.length_closures {P S L : Type} :
-    ∀ (env : List (RecLocalType P S L)) (G : RecLocalType P S L),
-      (RecLocalType.closures env G).length = G.nodeCount
-  | _, .end => rfl
-  | env, .send _ _ next => by
-    simp [RecLocalType.closures, RecLocalType.nodeCount, RecLocalType.length_closures env next]
-  | env, .recv _ _ next => by
-    simp [RecLocalType.closures, RecLocalType.nodeCount, RecLocalType.length_closures env next]
-  | env, .select _ branches => by
-    simp [RecLocalType.closures, RecLocalType.nodeCount,
-      RecLocalType.Branches.length_closures env branches]
-  | env, .branch _ branches => by
-    simp [RecLocalType.closures, RecLocalType.nodeCount,
-      RecLocalType.Branches.length_closures env branches]
-  | env, .mu body => by
-    simp [RecLocalType.closures, RecLocalType.nodeCount, RecLocalType.length_closures _ body]
-  | _, .var _ => rfl
-
-/-- One closure per position of a branch list. -/
-private theorem RecLocalType.Branches.length_closures {P S L : Type} :
-    ∀ (env : List (RecLocalType P S L)) (branches : RecLocalType.Branches P S L),
-      (RecLocalType.Branches.closures env branches).length = branches.nodeCount
-  | _, .nil => rfl
-  | env, .cons _ head tail => by
-    simp [RecLocalType.Branches.closures, RecLocalType.Branches.nodeCount,
-      RecLocalType.length_closures env head, RecLocalType.Branches.length_closures env tail]
-end
-
-mutual
-/-- One raw node per position. -/
-private theorem RecLocalType.length_rawNodes {P S L : Type} :
-    ∀ (binders : List Nat) (start : Nat) (G : RecLocalType P S L),
-      (G.rawNodes binders start).length = G.nodeCount
-  | _, _, .end => rfl
-  | binders, start, .send _ _ next => by
-    simp [RecLocalType.rawNodes, RecLocalType.nodeCount,
-      RecLocalType.length_rawNodes binders _ next]
-  | binders, start, .recv _ _ next => by
-    simp [RecLocalType.rawNodes, RecLocalType.nodeCount,
-      RecLocalType.length_rawNodes binders _ next]
-  | binders, start, .select _ branches => by
-    simp [RecLocalType.rawNodes, RecLocalType.nodeCount,
-      RecLocalType.Branches.length_rawNodes binders _ branches]
-  | binders, start, .branch _ branches => by
-    simp [RecLocalType.rawNodes, RecLocalType.nodeCount,
-      RecLocalType.Branches.length_rawNodes binders _ branches]
-  | binders, start, .mu body => by
-    simp [RecLocalType.rawNodes, RecLocalType.nodeCount,
-      RecLocalType.length_rawNodes _ _ body]
-  | _, _, .var _ => rfl
-
-/-- One raw node per position of a branch list. -/
-private theorem RecLocalType.Branches.length_rawNodes {P S L : Type} :
-    ∀ (binders : List Nat) (start : Nat) (branches : RecLocalType.Branches P S L),
-      (branches.rawNodes binders start).length = branches.nodeCount
-  | _, _, .nil => rfl
-  | binders, start, .cons _ head tail => by
-    simp [RecLocalType.Branches.rawNodes, RecLocalType.Branches.nodeCount,
-      RecLocalType.length_rawNodes binders start head,
-      RecLocalType.Branches.length_rawNodes binders _ tail]
-end
-
-/-- The first closure is the substituted type itself. -/
-private theorem RecLocalType.closures_head {P S L : Type} (env : List (RecLocalType P S L))
-    (G : RecLocalType P S L) :
-    (RecLocalType.closures env G)[0]? = some (RecLocalType.substEnv 0 env G) := by
-  cases G <;> simp [RecLocalType.closures, RecLocalType.substEnv]
-
-/-- A branch list has at most as many entries as positions. -/
-private theorem RecLocalType.Branches.length_entries_le {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L), branches.entries.length ≤ branches.nodeCount
-  | .nil => le_rfl
-  | .cons _ head tail => by
-    have h1 := RecLocalType.Branches.length_entries_le tail
-    have h2 := head.nodeCount_pos
-    simp only [RecLocalType.Branches.entries, RecLocalType.Branches.nodeCount,
-      List.length_cons]
-    omega
-
-mutual
-/-- Substitution of closed types closes the free indices. -/
-private theorem RecLocalType.closedAt_substEnv {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (depth : Nat) (env : List (RecLocalType P S L)),
-      G.closedAt (depth + env.length) = true → (∀ w ∈ env, w.closedAt 0 = true) →
-        (RecLocalType.substEnv depth env G).closedAt depth = true
-  | .end, _, _, _, _ => rfl
-  | .send _ _ next, depth, env, hc, he =>
-    RecLocalType.closedAt_substEnv next depth env hc he
-  | .recv _ _ next, depth, env, hc, he =>
-    RecLocalType.closedAt_substEnv next depth env hc he
-  | .select _ branches, depth, env, hc, he =>
-    RecLocalType.Branches.closedAt_substEnv branches depth env hc he
-  | .branch _ branches, depth, env, hc, he =>
-    RecLocalType.Branches.closedAt_substEnv branches depth env hc he
-  | .mu body, depth, env, hc, he =>
-    RecLocalType.closedAt_substEnv body (depth + 1) env (by
-      have : depth + 1 + env.length = depth + env.length + 1 := by omega
-      rw [this]
-      exact hc) he
-  | .var index, depth, env, hc, he => by
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.substEnv]
-    by_cases h1 : index < depth
-    · simp only [h1, ↓reduceIte, RecLocalType.closedAt, decide_eq_true_eq]
-    · simp only [h1, ↓reduceIte]
-      have h2 : index - depth < env.length := by omega
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2, Option.getD_some]
-      exact RecLocalType.closedAt_mono _ 0 depth (Nat.zero_le _)
-        (he _ (List.getElem_mem h2))
-
-/-- Substitution of closed types in a branch list. -/
-private theorem RecLocalType.Branches.closedAt_substEnv {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (depth : Nat) (env : List (RecLocalType P S L)),
-      branches.closedAt (depth + env.length) = true → (∀ w ∈ env, w.closedAt 0 = true) →
-        (RecLocalType.Branches.substEnv depth env branches).closedAt depth = true
-  | .nil, _, _, _, _ => rfl
-  | .cons _ head tail, depth, env, hc, he => by
-    simp only [RecLocalType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecLocalType.Branches.substEnv, RecLocalType.Branches.closedAt,
-      Bool.and_eq_true]
-    exact ⟨RecLocalType.closedAt_substEnv head depth env hc.1 he,
-      RecLocalType.Branches.closedAt_substEnv tail depth env hc.2 he⟩
-end
-
-mutual
-/-- Substitution of closed types guarded at every count preserves guardedness. -/
-private theorem RecLocalType.guardedAt_substEnv {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (depth entered : Nat) (env : List (RecLocalType P S L)),
-      G.guardedAt entered = true → G.closedAt (depth + env.length) = true →
-        (∀ w ∈ env, ∀ m, w.guardedAt m = true) →
-          (RecLocalType.substEnv depth env G).guardedAt entered = true
-  | .end, _, _, _, _, _, _ => rfl
-  | .send _ _ next, depth, _, env, hg, hc, he =>
-    RecLocalType.guardedAt_substEnv next depth 0 env hg hc he
-  | .recv _ _ next, depth, _, env, hg, hc, he =>
-    RecLocalType.guardedAt_substEnv next depth 0 env hg hc he
-  | .select _ branches, depth, _, env, hg, hc, he =>
-    RecLocalType.Branches.guardedAt_substEnv branches depth env hg hc he
-  | .branch _ branches, depth, _, env, hg, hc, he =>
-    RecLocalType.Branches.guardedAt_substEnv branches depth env hg hc he
-  | .mu body, depth, entered, env, hg, hc, he =>
-    RecLocalType.guardedAt_substEnv body (depth + 1) (entered + 1) env hg (by
-      have : depth + 1 + env.length = depth + env.length + 1 := by omega
-      rw [this]
-      exact hc) he
-  | .var index, depth, entered, env, hg, hc, he => by
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.substEnv]
-    by_cases h1 : index < depth
-    · simp only [h1, ↓reduceIte]
-      exact hg
-    · simp only [h1, ↓reduceIte]
-      have h2 : index - depth < env.length := by omega
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h2, Option.getD_some]
-      exact he _ (List.getElem_mem h2) entered
-
-/-- Substitution in a branch list preserves guardedness. -/
-private theorem RecLocalType.Branches.guardedAt_substEnv {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (depth : Nat) (env : List (RecLocalType P S L)),
-      branches.guardedAt = true → branches.closedAt (depth + env.length) = true →
-        (∀ w ∈ env, ∀ m, w.guardedAt m = true) →
-          (RecLocalType.Branches.substEnv depth env branches).guardedAt = true
-  | .nil, _, _, _, _, _ => rfl
-  | .cons _ head tail, depth, env, hg, hc, he => by
-    simp only [RecLocalType.Branches.guardedAt, RecLocalType.Branches.closedAt,
-      Bool.and_eq_true] at hg hc
-    simp only [RecLocalType.Branches.substEnv, RecLocalType.Branches.guardedAt,
-      Bool.and_eq_true]
-    exact ⟨RecLocalType.guardedAt_substEnv head depth 0 env hg.1 hc.1 he,
-      RecLocalType.Branches.guardedAt_substEnv tail depth env hg.2 hc.2 he⟩
-end
-
-mutual
-/-- Substitution does not change a type with no free index at or above `index`. -/
-private theorem RecLocalType.substAt_of_closedAt {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (bound index : Nat) (value : RecLocalType P S L),
-      G.closedAt bound = true → bound ≤ index → G.substAt index value = G
-  | .end, _, _, _, _, _ => rfl
-  | .send _ _ next, bound, index, value, hc, h => by
-    simp only [RecLocalType.substAt, RecLocalType.substAt_of_closedAt next bound index value hc h]
-  | .recv _ _ next, bound, index, value, hc, h => by
-    simp only [RecLocalType.substAt, RecLocalType.substAt_of_closedAt next bound index value hc h]
-  | .select _ branches, bound, index, value, hc, h => by
-    simp only [RecLocalType.substAt,
-      RecLocalType.Branches.substAt_of_closedAt branches bound index value hc h]
-  | .branch _ branches, bound, index, value, hc, h => by
-    simp only [RecLocalType.substAt,
-      RecLocalType.Branches.substAt_of_closedAt branches bound index value hc h]
-  | .mu body, bound, index, value, hc, h => by
-    simp only [RecLocalType.substAt,
-      RecLocalType.substAt_of_closedAt body (bound + 1) (index + 1) _ hc (by omega)]
-  | .var other, bound, index, value, hc, h => by
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc
-    have h1 : other < index := by omega
-    simp only [RecLocalType.substAt, h1, ↓reduceIte]
-
-/-- Substitution does not change a closed branch list. -/
-private theorem RecLocalType.Branches.substAt_of_closedAt {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (bound index : Nat) (value : RecLocalType P S L),
-      branches.closedAt bound = true → bound ≤ index → branches.substAt index value = branches
-  | .nil, _, _, _, _, _ => rfl
-  | .cons _ head tail, bound, index, value, hc, h => by
-    simp only [RecLocalType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecLocalType.Branches.substAt,
-      RecLocalType.substAt_of_closedAt head bound index value hc.1 h,
-      RecLocalType.Branches.substAt_of_closedAt tail bound index value hc.2 h]
-end
-
-mutual
-/-- Substituting for the innermost free index after a simultaneous substitution of the outer
-ones is the simultaneous substitution of all of them. -/
-private theorem RecLocalType.substAt_substEnv {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (depth : Nat) (value : RecLocalType P S L)
-      (env : List (RecLocalType P S L)),
-      G.closedAt (depth + 1 + env.length) = true → value.closedAt 0 = true →
-        (∀ w ∈ env, w.closedAt 0 = true) →
-          (RecLocalType.substEnv (depth + 1) env G).substAt depth value =
-            RecLocalType.substEnv depth (value :: env) G
-  | .end, _, _, _, _, _, _ => rfl
-  | .send _ _ next, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.substEnv, RecLocalType.substAt,
-      RecLocalType.substAt_substEnv next depth value env hc hv he]
-  | .recv _ _ next, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.substEnv, RecLocalType.substAt,
-      RecLocalType.substAt_substEnv next depth value env hc hv he]
-  | .select _ branches, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.substEnv, RecLocalType.substAt,
-      RecLocalType.Branches.substAt_substEnv branches depth value env hc hv he]
-  | .branch _ branches, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.substEnv, RecLocalType.substAt,
-      RecLocalType.Branches.substAt_substEnv branches depth value env hc hv he]
-  | .mu body, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.substEnv, RecLocalType.substAt,
-      RecLocalType.liftAt_of_closedAt value 0 0 le_rfl hv]
-    rw [RecLocalType.substAt_substEnv body (depth + 1) value env (by
-      have : depth + 1 + 1 + env.length = depth + 1 + env.length + 1 := by omega
-      rw [this]
-      exact hc) hv he]
-  | .var index, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.substEnv]
-    by_cases h1 : index < depth
-    · have h2 : index < depth + 1 := by omega
-      simp only [h2, h1, ↓reduceIte, RecLocalType.substAt]
-    · by_cases h2 : index = depth
-      · subst h2
-        simp [RecLocalType.substAt]
-      · have h3 : ¬ index < depth + 1 := by omega
-        have h4 : index - (depth + 1) < env.length := by omega
-        have h5 : index - depth = index - (depth + 1) + 1 := by omega
-        simp only [h3, h1, ↓reduceIte, h5]
-        rw [List.getD_cons_succ, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h4,
-          Option.getD_some]
-        exact RecLocalType.substAt_of_closedAt _ 0 depth value
-          (he _ (List.getElem_mem h4)) (Nat.zero_le _)
-
-/-- The same composition for a branch list. -/
-private theorem RecLocalType.Branches.substAt_substEnv {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (depth : Nat) (value : RecLocalType P S L)
-      (env : List (RecLocalType P S L)),
-      branches.closedAt (depth + 1 + env.length) = true → value.closedAt 0 = true →
-        (∀ w ∈ env, w.closedAt 0 = true) →
-          (RecLocalType.Branches.substEnv (depth + 1) env branches).substAt depth value =
-            RecLocalType.Branches.substEnv depth (value :: env) branches
-  | .nil, _, _, _, _, _, _ => rfl
-  | .cons _ head tail, depth, value, env, hc, hv, he => by
-    simp only [RecLocalType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecLocalType.Branches.substEnv, RecLocalType.Branches.substAt,
-      RecLocalType.substAt_substEnv head depth value env hc.1 hv he,
-      RecLocalType.Branches.substAt_substEnv tail depth value env hc.2 hv he]
-end
-
-mutual
-/-- Substituting an empty environment does not change a type with no free index. -/
-private theorem RecLocalType.substEnv_nil {P S L : Type} :
-    ∀ (G : RecLocalType P S L) (depth : Nat), G.closedAt depth = true →
-      RecLocalType.substEnv depth [] G = G
-  | .end, _, _ => rfl
-  | .send _ _ next, depth, hc => by
-    simp only [RecLocalType.substEnv, RecLocalType.substEnv_nil next depth hc]
-  | .recv _ _ next, depth, hc => by
-    simp only [RecLocalType.substEnv, RecLocalType.substEnv_nil next depth hc]
-  | .select _ branches, depth, hc => by
-    simp only [RecLocalType.substEnv, RecLocalType.Branches.substEnv_nil branches depth hc]
-  | .branch _ branches, depth, hc => by
-    simp only [RecLocalType.substEnv, RecLocalType.Branches.substEnv_nil branches depth hc]
-  | .mu body, depth, hc => by
-    simp only [RecLocalType.substEnv, RecLocalType.substEnv_nil body (depth + 1) hc]
-  | .var index, depth, hc => by
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc
-    simp only [RecLocalType.substEnv, hc, ↓reduceIte]
-
-/-- Substituting an empty environment in a branch list. -/
-private theorem RecLocalType.Branches.substEnv_nil {P S L : Type} :
-    ∀ (branches : RecLocalType.Branches P S L) (depth : Nat), branches.closedAt depth = true →
-      RecLocalType.Branches.substEnv depth [] branches = branches
-  | .nil, _, _ => rfl
-  | .cons _ head tail, depth, hc => by
-    simp only [RecLocalType.Branches.closedAt, Bool.and_eq_true] at hc
-    simp only [RecLocalType.Branches.substEnv, RecLocalType.substEnv_nil head depth hc.1,
-      RecLocalType.Branches.substEnv_nil tail depth hc.2]
-end
-
-/-- Continuations of a closure branch list against the labelled successor positions of a raw
-choice node, entry by entry. -/
-private def RecLocalType.BranchCorr {P S L : Type} (cl : List (RecLocalType P S L)) :
-    RecLocalType.Branches P S L → List (L × Nat) → Prop
-  | .nil, [] => True
-  | .cons label head tail, (label', target) :: rest =>
-    label = label' ∧ cl[target]? = some head ∧ RecLocalType.BranchCorr cl tail rest
-  | _, _ => False
-
-/-- The meaning of one raw node against the closure list: the closure at the position is closed
-and guarded, and the node's successors carry the closures of its continuations. -/
-private def RecLocalType.NodeOk {P S L : Type} (raw : List (RecLocalType.Node P S L Nat))
-    (cl : List (RecLocalType P S L)) (position : Nat) : Prop :=
-  ∃ c, cl[position]? = some c ∧ c.Closed ∧ c.Guarded ∧
-    match raw[position]? with
-    | some .end => c = .end
-    | some (.send peer payload target) =>
-      ∃ c', cl[target]? = some c' ∧ c = .send peer payload c'
-    | some (.recv peer payload target) =>
-      ∃ c', cl[target]? = some c' ∧ c = .recv peer payload c'
-    | some (.select peer targets) =>
-      ∃ branches, c = .select peer branches ∧
-        RecLocalType.BranchCorr cl branches targets ∧ targets.length < raw.length
-    | some (.branch peer targets) =>
-      ∃ branches, c = .branch peer branches ∧
-        RecLocalType.BranchCorr cl branches targets ∧ targets.length < raw.length
-    | some (.alias target) =>
-      ∃ c', cl[target]? = some c' ∧
-        ((∃ body, c = .mu body ∧ target = position + 1 ∧ c' = c.unfold) ∨
-          (c' = c ∧ target < position))
-    | none => False
-
-/-- The labelled successor positions of a branch list are one per entry. -/
-private theorem RecLocalType.length_branchTargets {P S L : Type} :
-    ∀ (start : Nat) (entries : List (L × RecLocalType P S L)),
-      (RecLocalType.branchTargets start entries).length = entries.length
-  | _, [] => rfl
-  | start, (_, head) :: rest => by
-    simp [RecLocalType.branchTargets, RecLocalType.length_branchTargets _ rest]
-
-/-- The closure of a type under a closed guarded environment is closed and guarded. -/
-private theorem RecLocalType.substEnv_closed_guarded {P S L : Type} (G : RecLocalType P S L)
-    (env : List (RecLocalType P S L)) (entered : Nat) (he : ∀ w ∈ env, w.Closed ∧ w.Guarded)
-    (hc : G.closedAt env.length = true) (hg : G.guardedAt entered = true) :
-    (RecLocalType.substEnv 0 env G).Closed ∧ (RecLocalType.substEnv 0 env G).Guarded := by
-  have hc' : G.closedAt (0 + env.length) = true := by rw [Nat.zero_add]; exact hc
-  exact ⟨RecLocalType.closedAt_substEnv G 0 env hc' fun w hw => (he w hw).1,
-    RecLocalType.guardedAt_substEnv G 0 0 env
-      (RecLocalType.guardedAt_mono G 0 entered (Nat.zero_le _) hg) hc'
-      fun w hw m => RecLocalType.guardedAt_of_closedAt w 0 (he w hw).1 (he w hw).2 m⟩
-
-mutual
-/-- Every position of a type laid out at `start` satisfies `NodeOk`, given the binder
-positions and their closures. -/
-private theorem RecLocalType.nodeOk_segment {P S L : Type}
-    (raw : List (RecLocalType.Node P S L Nat)) (cl : List (RecLocalType P S L)) :
-    ∀ (G : RecLocalType P S L) (binders : List Nat) (start entered : Nat)
-      (env : List (RecLocalType P S L)),
-      binders.length = env.length →
-      (∀ j (hj : j < binders.length), binders[j] < start ∧ cl[binders[j]]? = env[j]?) →
-      (∀ w ∈ env, w.Closed ∧ w.Guarded) →
-      G.closedAt env.length = true → G.guardedAt entered = true →
-      (∀ k < G.nodeCount, raw[start + k]? = (G.rawNodes binders start)[k]? ∧
-        cl[start + k]? = (RecLocalType.closures env G)[k]?) →
-      ∀ k < G.nodeCount, RecLocalType.NodeOk raw cl (start + k)
-  | .end, binders, start, entered, env, _, _, he, hc, hg, hseg => by
-    intro k hk
-    have hk0 : k = 0 := by simp [RecLocalType.nodeCount] at hk; omega
-    subst hk0
-    obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecLocalType.nodeCount])
-    simp only [RecLocalType.rawNodes, RecLocalType.closures, List.getElem?_cons_zero] at hr hcl
-    unfold RecLocalType.NodeOk
-    rw [hr]
-    exact ⟨_, hcl, rfl, rfl, rfl⟩
-  | .send peer payload next, binders, start, entered, env, hlen, hbind, he, hc, hg,
-      hseg => by
-    intro k hk
-    rcases k with _ | k
-    · obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecLocalType.nodeCount])
-      obtain ⟨-, hcl1⟩ := hseg 1 (by
-        have := next.nodeCount_pos
-        simp [RecLocalType.nodeCount]
-        omega)
-      simp only [RecLocalType.rawNodes, RecLocalType.closures, List.getElem?_cons_zero]
-        at hr hcl
-      simp only [RecLocalType.closures, List.getElem?_cons_succ,
-        RecLocalType.closures_head] at hcl1
-      have hcg := RecLocalType.substEnv_closed_guarded
-        (.send peer payload next) env entered he hc hg
-      unfold RecLocalType.NodeOk
-      rw [hr]
-      exact ⟨_, hcl, hcg.1, hcg.2, _, hcl1, rfl⟩
-    · have hk' : k < next.nodeCount := by simp [RecLocalType.nodeCount] at hk; omega
-      have := RecLocalType.nodeOk_segment raw cl next binders (start + 1) 0 env hlen
-        (fun j hj => ⟨by have := (hbind j hj).1; omega, (hbind j hj).2⟩) he hc hg
-        (fun k' hk' => by
-          obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecLocalType.nodeCount]; omega)
-          simp only [RecLocalType.rawNodes, RecLocalType.closures,
-            List.getElem?_cons_succ] at h1 h2
-          rw [show start + 1 + k' = start + (k' + 1) by omega]
-          exact ⟨h1, h2⟩) k hk'
-      rwa [show start + 1 + k = start + (k + 1) by omega] at this
-  | .recv peer payload next, binders, start, entered, env, hlen, hbind, he, hc, hg,
-      hseg => by
-    intro k hk
-    rcases k with _ | k
-    · obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecLocalType.nodeCount])
-      obtain ⟨-, hcl1⟩ := hseg 1 (by
-        have := next.nodeCount_pos
-        simp [RecLocalType.nodeCount]
-        omega)
-      simp only [RecLocalType.rawNodes, RecLocalType.closures, List.getElem?_cons_zero]
-        at hr hcl
-      simp only [RecLocalType.closures, List.getElem?_cons_succ,
-        RecLocalType.closures_head] at hcl1
-      have hcg := RecLocalType.substEnv_closed_guarded
-        (.recv peer payload next) env entered he hc hg
-      unfold RecLocalType.NodeOk
-      rw [hr]
-      exact ⟨_, hcl, hcg.1, hcg.2, _, hcl1, rfl⟩
-    · have hk' : k < next.nodeCount := by simp [RecLocalType.nodeCount] at hk; omega
-      have := RecLocalType.nodeOk_segment raw cl next binders (start + 1) 0 env hlen
-        (fun j hj => ⟨by have := (hbind j hj).1; omega, (hbind j hj).2⟩) he hc hg
-        (fun k' hk' => by
-          obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecLocalType.nodeCount]; omega)
-          simp only [RecLocalType.rawNodes, RecLocalType.closures,
-            List.getElem?_cons_succ] at h1 h2
-          rw [show start + 1 + k' = start + (k' + 1) by omega]
-          exact ⟨h1, h2⟩) k hk'
-      rwa [show start + 1 + k = start + (k + 1) by omega] at this
-  | .select peer branches, binders, start, entered, env, hlen, hbind, he, hc, hg,
-      hseg => by
-    have hb := RecLocalType.Branches.nodeOk_segment raw cl branches binders (start + 1) env hlen
-      (fun j hj => ⟨by have := (hbind j hj).1; omega, (hbind j hj).2⟩) he hc hg
-      (fun k' hk' => by
-        obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecLocalType.nodeCount]; omega)
-        simp only [RecLocalType.rawNodes, RecLocalType.closures,
-          List.getElem?_cons_succ] at h1 h2
-        rw [show start + 1 + k' = start + (k' + 1) by omega]
-        exact ⟨h1, h2⟩)
-    intro k hk
-    rcases k with _ | k
-    · obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecLocalType.nodeCount])
-      simp only [RecLocalType.rawNodes, RecLocalType.closures, List.getElem?_cons_zero]
-        at hr hcl
-      have hcg := RecLocalType.substEnv_closed_guarded
-        (.select peer branches) env entered he hc hg
-      have hlast := (hseg branches.nodeCount (by simp [RecLocalType.nodeCount])).1
-      have hlen' : start + branches.nodeCount < raw.length := by
-        by_contra hcon
-        rw [List.getElem?_eq_none (by omega)] at hlast
-        have : branches.nodeCount < (RecLocalType.rawNodes binders start
-            (.select peer branches)).length := by
-          rw [RecLocalType.length_rawNodes]
-          simp [RecLocalType.nodeCount]
-        rw [List.getElem?_eq_getElem this] at hlast
-        cases hlast
-      unfold RecLocalType.NodeOk
-      rw [hr]
-      refine ⟨_, hcl, hcg.1, hcg.2, _, rfl, hb.2, ?_⟩
-      rw [RecLocalType.length_branchTargets]
-      have := RecLocalType.Branches.length_entries_le branches
-      omega
-    · have hk' : k < branches.nodeCount := by simp [RecLocalType.nodeCount] at hk; omega
-      have := hb.1 k hk'
-      rwa [show start + 1 + k = start + (k + 1) by omega] at this
-  | .branch peer branches, binders, start, entered, env, hlen, hbind, he, hc, hg,
-      hseg => by
-    have hb := RecLocalType.Branches.nodeOk_segment raw cl branches binders (start + 1) env hlen
-      (fun j hj => ⟨by have := (hbind j hj).1; omega, (hbind j hj).2⟩) he hc hg
-      (fun k' hk' => by
-        obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecLocalType.nodeCount]; omega)
-        simp only [RecLocalType.rawNodes, RecLocalType.closures,
-          List.getElem?_cons_succ] at h1 h2
-        rw [show start + 1 + k' = start + (k' + 1) by omega]
-        exact ⟨h1, h2⟩)
-    intro k hk
-    rcases k with _ | k
-    · obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecLocalType.nodeCount])
-      simp only [RecLocalType.rawNodes, RecLocalType.closures, List.getElem?_cons_zero]
-        at hr hcl
-      have hcg := RecLocalType.substEnv_closed_guarded
-        (.branch peer branches) env entered he hc hg
-      have hlast := (hseg branches.nodeCount (by simp [RecLocalType.nodeCount])).1
-      have hlen' : start + branches.nodeCount < raw.length := by
-        by_contra hcon
-        rw [List.getElem?_eq_none (by omega)] at hlast
-        have : branches.nodeCount < (RecLocalType.rawNodes binders start
-            (.branch peer branches)).length := by
-          rw [RecLocalType.length_rawNodes]
-          simp [RecLocalType.nodeCount]
-        rw [List.getElem?_eq_getElem this] at hlast
-        cases hlast
-      unfold RecLocalType.NodeOk
-      rw [hr]
-      refine ⟨_, hcl, hcg.1, hcg.2, _, rfl, hb.2, ?_⟩
-      rw [RecLocalType.length_branchTargets]
-      have := RecLocalType.Branches.length_entries_le branches
-      omega
-    · have hk' : k < branches.nodeCount := by simp [RecLocalType.nodeCount] at hk; omega
-      have := hb.1 k hk'
-      rwa [show start + 1 + k = start + (k + 1) by omega] at this
-  | .mu body, binders, start, entered, env, hlen, hbind, he, hc, hg, hseg => by
-    obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecLocalType.nodeCount])
-    simp only [RecLocalType.rawNodes, RecLocalType.closures, List.getElem?_cons_zero]
-      at hr hcl
-    have hcg := RecLocalType.substEnv_closed_guarded (.mu body) env entered he hc hg
-    have hcg' : (RecLocalType.mu (RecLocalType.substEnv 1 env body)).Closed ∧
-        (RecLocalType.mu (RecLocalType.substEnv 1 env body)).Guarded := hcg
-    have he' : ∀ w ∈ (RecLocalType.mu (RecLocalType.substEnv 1 env body) :: env),
-        w.Closed ∧ w.Guarded := by
-      intro w hw
-      rcases List.mem_cons.1 hw with rfl | hw
-      · exact hcg'
-      · exact he w hw
-    intro k hk
-    rcases k with _ | k
-    · obtain ⟨-, hcl1⟩ := hseg 1 (by
-        have := body.nodeCount_pos
-        simp [RecLocalType.nodeCount]
-        omega)
-      simp only [RecLocalType.closures, List.getElem?_cons_succ,
-        RecLocalType.closures_head] at hcl1
-      have hcomp := RecLocalType.substAt_substEnv body 0
-        (.mu (RecLocalType.substEnv 1 env body)) env
-        (by rw [Nat.zero_add, Nat.add_comm]; exact hc) hcg'.1 fun w hw => (he w hw).1
-      unfold RecLocalType.NodeOk
-      rw [hr]
-      exact ⟨_, hcl, hcg'.1, hcg'.2, _, hcl1,
-        Or.inl ⟨_, rfl, rfl, hcomp.symm⟩⟩
-    · have hk' : k < body.nodeCount := by simp [RecLocalType.nodeCount] at hk; omega
-      have := RecLocalType.nodeOk_segment raw cl body (start :: binders) (start + 1)
-        (entered + 1) (.mu (RecLocalType.substEnv 1 env body) :: env)
-        (by simp [hlen])
-        (fun j hj => by
-          rcases j with _ | j
-          · exact ⟨by simp, by simpa using hcl⟩
-          · have hj' : j < binders.length := by simpa using hj
-            obtain ⟨h1, h2⟩ := hbind j hj'
-            exact ⟨by simp; omega, by simpa using h2⟩)
-        he' (by rw [List.length_cons]; exact hc) hg
-        (fun k' hk' => by
-          obtain ⟨h1, h2⟩ := hseg (k' + 1) (by simp [RecLocalType.nodeCount]; omega)
-          simp only [RecLocalType.rawNodes, RecLocalType.closures,
-            List.getElem?_cons_succ] at h1 h2
-          rw [show start + 1 + k' = start + (k' + 1) by omega]
-          exact ⟨h1, h2⟩) k hk'
-      rwa [show start + 1 + k = start + (k + 1) by omega] at this
-  | .var index, binders, start, entered, env, hlen, hbind, he, hc, _, hseg => by
-    intro k hk
-    have hk0 : k = 0 := by simp [RecLocalType.nodeCount] at hk; omega
-    subst hk0
-    obtain ⟨hr, hcl⟩ := hseg 0 (by simp [RecLocalType.nodeCount])
-    simp only [RecLocalType.rawNodes, RecLocalType.closures, List.getElem?_cons_zero] at hr hcl
-    simp only [RecLocalType.closedAt, decide_eq_true_eq] at hc
-    have hi : index < binders.length := by omega
-    obtain ⟨hlt, hbc⟩ := hbind index hi
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some] at hr
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hc, Option.getD_some] at hcl
-    rw [List.getElem?_eq_getElem hc] at hbc
-    unfold RecLocalType.NodeOk
-    rw [hr]
-    exact ⟨_, hcl, (he _ (List.getElem_mem hc)).1, (he _ (List.getElem_mem hc)).2, _, hbc,
-      Or.inr ⟨rfl, hlt⟩⟩
-
-/-- Every position of a branch list laid out at `start` satisfies `NodeOk`, and the closures of
-its entries correspond to their start positions. -/
-private theorem RecLocalType.Branches.nodeOk_segment {P S L : Type}
-    (raw : List (RecLocalType.Node P S L Nat)) (cl : List (RecLocalType P S L)) :
-    ∀ (branches : RecLocalType.Branches P S L) (binders : List Nat) (start : Nat)
-      (env : List (RecLocalType P S L)),
-      binders.length = env.length →
-      (∀ j (hj : j < binders.length), binders[j] < start ∧ cl[binders[j]]? = env[j]?) →
-      (∀ w ∈ env, w.Closed ∧ w.Guarded) →
-      branches.closedAt env.length = true → branches.guardedAt = true →
-      (∀ k < branches.nodeCount, raw[start + k]? = (branches.rawNodes binders start)[k]? ∧
-        cl[start + k]? = (RecLocalType.Branches.closures env branches)[k]?) →
-      (∀ k < branches.nodeCount, RecLocalType.NodeOk raw cl (start + k)) ∧
-        RecLocalType.BranchCorr cl (RecLocalType.Branches.substEnv 0 env branches)
-          (RecLocalType.branchTargets start branches.entries)
-  | .nil, _, _, _, _, _, _, _, _, _ => ⟨fun k hk => by
-      simp [RecLocalType.Branches.nodeCount] at hk, trivial⟩
-  | .cons label head tail, binders, start, env, hlen, hbind, he, hc, hg, hseg => by
-    simp only [RecLocalType.Branches.closedAt, RecLocalType.Branches.guardedAt,
-      Bool.and_eq_true] at hc hg
-    have hpos := head.nodeCount_pos
-    have hhead := RecLocalType.nodeOk_segment raw cl head binders start 0 env hlen hbind he
-      hc.1 hg.1 (fun k hk => by
-        obtain ⟨h1, h2⟩ := hseg k (by simp [RecLocalType.Branches.nodeCount]; omega)
-        simp only [RecLocalType.Branches.rawNodes, RecLocalType.Branches.closures] at h1 h2
-        rw [List.getElem?_append_left (by rw [RecLocalType.length_rawNodes]; exact hk)] at h1
-        rw [List.getElem?_append_left (by rw [RecLocalType.length_closures]; exact hk)] at h2
-        exact ⟨h1, h2⟩)
-    have htail := RecLocalType.Branches.nodeOk_segment raw cl tail binders
-      (start + head.nodeCount) env hlen
-      (fun j hj => ⟨by have := (hbind j hj).1; omega, (hbind j hj).2⟩) he hc.2 hg.2
-      (fun k hk => by
-        obtain ⟨h1, h2⟩ := hseg (head.nodeCount + k)
-          (by simp [RecLocalType.Branches.nodeCount]; omega)
-        simp only [RecLocalType.Branches.rawNodes, RecLocalType.Branches.closures] at h1 h2
-        rw [List.getElem?_append_right (by rw [RecLocalType.length_rawNodes]; omega),
-          RecLocalType.length_rawNodes] at h1
-        rw [List.getElem?_append_right (by rw [RecLocalType.length_closures]; omega),
-          RecLocalType.length_closures] at h2
-        rw [show start + head.nodeCount + k = start + (head.nodeCount + k) by omega]
-        simpa using And.intro h1 h2)
-    refine ⟨fun k hk => ?_, ?_⟩
-    · by_cases hk' : k < head.nodeCount
-      · exact hhead k hk'
-      · have := htail.1 (k - head.nodeCount) (by
-          simp [RecLocalType.Branches.nodeCount] at hk
-          omega)
-        rwa [show start + head.nodeCount + (k - head.nodeCount) = start + k by omega] at this
-    · obtain ⟨-, h2⟩ := hseg 0 (by simp [RecLocalType.Branches.nodeCount]; omega)
-      simp only [RecLocalType.Branches.closures, Nat.add_zero] at h2
-      rw [List.getElem?_append_left (by rw [RecLocalType.length_closures]; exact hpos),
-        RecLocalType.closures_head] at h2
-      exact ⟨rfl, h2, htail.2⟩
-end
-
-/-- A type with no leading binder is its own head normal form. -/
-private theorem RecLocalType.hnf_of_leadingMus_eq_zero {P S L : Type} {G : RecLocalType P S L}
-    (h : G.leadingMus = 0) : G.hnf = G := by
-  unfold RecLocalType.hnf
-  rw [h]
-  rfl
-
-/-- Unfolding a binder whose chain ends in a head keeps the head normal form. -/
-private theorem RecLocalType.hnf_unfold_of_headOk {P S L : Type} (body : RecLocalType P S L)
-    (h : (RecLocalType.mu body).HeadOk) :
-    (RecLocalType.mu body).unfold.hnf = (RecLocalType.mu body).hnf := by
-  obtain ⟨-, h2⟩ := RecLocalType.headOk_substAt body 0 (.mu body) h
-  have h2' : (RecLocalType.mu body).unfold.leadingMus = body.leadingMus := h2
-  unfold RecLocalType.hnf
-  rw [h2']
-  exact (Function.iterate_succ_apply _ _ _).symm
-
-/-- The closure list entries match their labelled successors (`lookup` direction). -/
-private theorem RecLocalType.BranchCorr.lookup {P S L : Type} [DecidableEq L]
-    {cl : List (RecLocalType P S L)} :
-    ∀ (branches : RecLocalType.Branches P S L) (targets : List (L × Nat)) (label : L)
-      (next : RecLocalType P S L), RecLocalType.BranchCorr cl branches targets →
-      branches.lookup label = some next →
-        ∃ target, List.lookup label targets = some target ∧ cl[target]? = some next
-  | .nil, _, _, _, _, h => by simp [RecLocalType.Branches.lookup] at h
-  | .cons _ _ _, [], _, _, hb, _ => hb.elim
-  | .cons entryLabel head tail, (label', target) :: rest, label, next, hb, h => by
-    obtain ⟨rfl, h1, h2⟩ := hb
-    by_cases hl : label = entryLabel
-    · simp only [RecLocalType.Branches.lookup, hl, ↓reduceIte, Option.some.injEq] at h
-      subst h
-      exact ⟨target, by simp [hl], h1⟩
-    · simp only [RecLocalType.Branches.lookup, hl, ↓reduceIte] at h
-      obtain ⟨t, ht1, ht2⟩ := RecLocalType.BranchCorr.lookup tail rest label next h2 h
-      exact ⟨t, by simp [lookup_cons_ite', hl, ht1], ht2⟩
-
-/-- The closure list entries match their labelled successors (`List.lookup` direction). -/
-private theorem RecLocalType.BranchCorr.listLookup {P S L : Type} [DecidableEq L]
-    {cl : List (RecLocalType P S L)} :
-    ∀ (branches : RecLocalType.Branches P S L) (targets : List (L × Nat)) (label : L)
-      (target : Nat), RecLocalType.BranchCorr cl branches targets →
-      List.lookup label targets = some target →
-        ∃ next, branches.lookup label = some next ∧ cl[target]? = some next
-  | _, [], _, _, _, h => by simp at h
-  | .nil, _ :: _, _, _, hb, _ => hb.elim
-  | .cons entryLabel head tail, (label', target') :: rest, label, target, hb, h => by
-    obtain ⟨rfl, h1, h2⟩ := hb
-    by_cases hl : label = entryLabel
-    · simp only [lookup_cons_ite', hl, ↓reduceIte, Option.some.injEq] at h
-      subst h
-      exact ⟨head, by simp [RecLocalType.Branches.lookup, hl], h1⟩
-    · simp only [lookup_cons_ite', hl, ↓reduceIte] at h
-      obtain ⟨x, hx1, hx2⟩ := RecLocalType.BranchCorr.listLookup tail rest label target h2 h
-      exact ⟨x, by simp [RecLocalType.Branches.lookup, hl, hx1], hx2⟩
-
-/-- Every position of the binding graph of a closed guarded type satisfies `NodeOk`. -/
-private theorem RecLocalType.nodeOk_resolve {P S L : Type} {G : RecLocalType P S L}
-    (hc : G.Closed) (hg : G.Guarded) :
-    ∀ position < G.nodeCount,
-      RecLocalType.NodeOk (G.rawNodes [] 0) (RecLocalType.closures [] G) position := by
-  intro position hp
-  have := RecLocalType.nodeOk_segment (G.rawNodes [] 0) (RecLocalType.closures [] G) G [] 0 0
-    [] rfl (fun j hj => by simp at hj) (fun w hw => by simp at hw) hc hg
-    (fun k _ => by simp) position hp
-  simpa using this
-
-/-- The root closure of a closed type is the type. -/
-private theorem RecLocalType.closures_root {P S L : Type} {G : RecLocalType P S L}
-    (hc : G.Closed) : (RecLocalType.closures [] G)[0]? = some G := by
-  rw [RecLocalType.closures_head, RecLocalType.substEnv_nil G 0 hc]
-
-/-- Measure for alias following: leading binders of the closure first, then the position. -/
-private def RecLocalType.aliasMeasure {P S L : Type} (G : RecLocalType P S L)
-    (position : Nat) : Nat :=
-  ((RecLocalType.closures [] G)[position]?.getD .end).leadingMus * G.nodeCount + position
-
-/-- Following aliases from any node of the binding graph of a closed guarded type reaches a
-non-alias node whose closure is the head normal form of the node's closure. -/
-private theorem RecLocalType.follow_resolve {P S L : Type} {G : RecLocalType P S L}
-    (hc : G.Closed) (hg : G.Guarded) :
-    ∀ (fuel : Nat) (position : Fin G.resolve.size),
-      (Finset.univ.filter (fun other : Fin G.resolve.size =>
-        G.aliasMeasure other.val < G.aliasMeasure position.val)).card < fuel →
-      ∃ (target : Nat) (node : RecLocalType.Node P S L Nat) (c c' : RecLocalType P S L),
-        (G.rawNodes [] 0)[target]? = some node ∧ (∀ t, node ≠ .alias t) ∧
-        G.resolve.follow fuel position =
-          some (node.map fun index => ⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩) ∧
-        (RecLocalType.closures [] G)[position.val]? = some c ∧
-        (RecLocalType.closures [] G)[target]? = some c' ∧ c.hnf = c' ∧
-        RecLocalType.NodeOk (G.rawNodes [] 0) (RecLocalType.closures [] G) target
-  | 0, _, h => absurd h (Nat.not_lt_zero _)
-  | fuel + 1, position, h => by
-    have hok := RecLocalType.nodeOk_resolve hc hg position.val position.isLt
-    have hok' := hok
-    obtain ⟨c, hcl, hcc, hcg, hmatch⟩ := hok
-    have hnode : G.resolve.node position = (((G.rawNodes [] 0)[position.val]?).getD .end).map
-        fun index => ⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩ := rfl
-    have hlen : (RecLocalType.closures [] G).length = G.nodeCount :=
-      RecLocalType.length_closures [] G
-    generalize hraw : (G.rawNodes [] 0)[position.val]? = rawNode at hmatch hnode
-    rcases rawNode with _ | node
-    · exact hmatch.elim
-    cases hnodeAlias : node with
-    | «alias» target =>
-      rw [hnodeAlias] at hmatch hnode
-      obtain ⟨c', hcl', hstep⟩ := hmatch
-      have htarget : target < G.nodeCount := by
-        rw [← hlen]
-        exact (List.getElem?_eq_some_iff.1 hcl').1
-      have hfin : (⟨target % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩ : Fin G.nodeCount) =
-          ⟨target, htarget⟩ := Fin.ext (Nat.mod_eq_of_lt htarget)
-      have hmeasure : (c'.leadingMus * G.nodeCount + target) <
-          (c.leadingMus * G.nodeCount + position.val) := by
-        rcases hstep with ⟨body, rfl, rfl, rfl⟩ | ⟨rfl, hlt⟩
-        · have hhead := RecLocalType.headOk_of_closedAt (.mu body) 0 hcc hcg
-          obtain ⟨-, h2⟩ := RecLocalType.headOk_substAt body 0 (.mu body) hhead
-          have h2' : (RecLocalType.mu body).unfold.leadingMus = body.leadingMus := h2
-          rw [h2']
-          simp only [RecLocalType.leadingMus, Nat.add_mul, Nat.one_mul]
-          omega
-        · omega
-      have hm1 : G.aliasMeasure target = c'.leadingMus * G.nodeCount + target := by
-        simp [RecLocalType.aliasMeasure, hcl']
-      have hm2 : G.aliasMeasure position.val = c.leadingMus * G.nodeCount + position.val := by
-        simp [RecLocalType.aliasMeasure, hcl]
-      have hcard := Finset.card_lt_card (s := Finset.univ.filter (fun other : Fin G.resolve.size =>
-          G.aliasMeasure other.val < G.aliasMeasure target))
-        (t := Finset.univ.filter (fun other : Fin G.resolve.size =>
-          G.aliasMeasure other.val < G.aliasMeasure position.val)) (by
-          refine ⟨fun x hx => ?_, fun hsub => ?_⟩
-          · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-            omega
-          · have hmem : (⟨target, htarget⟩ : Fin G.resolve.size) ∈
-                Finset.univ.filter (fun other : Fin G.resolve.size =>
-                  G.aliasMeasure other.val < G.aliasMeasure position.val) := by
-              simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-              omega
-            have := hsub hmem
-            simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this
-            omega)
-      obtain ⟨t', node', d, d', h1, h2, h3, h4, h5, h6, h7⟩ :=
-        RecLocalType.follow_resolve hc hg fuel ⟨target, htarget⟩
-          (lt_of_lt_of_le hcard (Nat.lt_succ_iff.mp h))
-      rw [hcl'] at h4
-      cases h4
-      refine ⟨t', node', c, d', h1, h2, ?_, hcl, h5, ?_, h7⟩
-      · simp only [RecLocalType.Graph.follow]
-        rw [hnode]
-        simp only [Option.getD_some, RecLocalType.Node.map]
-        convert h3 using 2
-        · exact Fin.ext (Nat.mod_eq_of_lt htarget)
-        · rfl
-      · rcases hstep with ⟨body, rfl, rfl, rfl⟩ | ⟨rfl, _⟩
-        · rw [← RecLocalType.hnf_unfold_of_headOk body
-            (RecLocalType.headOk_of_closedAt (.mu body) 0 hcc hcg)]
-          exact h6
-        · exact h6
-    | _ =>
-      have hzero : c.leadingMus = 0 := by
-        rw [hnodeAlias] at hmatch
-        first
-          | (rw [hmatch]; rfl)
-          | (obtain ⟨_, _, rfl⟩ := hmatch; rfl)
-          | (obtain ⟨_, rfl, _⟩ := hmatch; rfl)
-      refine ⟨position.val, _, c, c, hraw, fun t ht => by simp [hnodeAlias] at ht, ?_, hcl,
-        hcl, RecLocalType.hnf_of_leadingMus_eq_zero hzero, ?_⟩
-      · simp only [RecLocalType.Graph.follow]
-        rw [hnode]
-        simp [RecLocalType.Node.map, hnodeAlias]
-      · exact hok'
-
-/-- A closure position is a node position. -/
-private theorem RecLocalType.lt_of_closures {P S L : Type} {G : RecLocalType P S L}
-    {position : Nat} {c : RecLocalType P S L}
-    (h : (RecLocalType.closures [] G)[position]? = some c) : position < G.nodeCount := by
-  rw [← RecLocalType.length_closures [] G]
-  exact (List.getElem?_eq_some_iff.1 h).1
-
-/-- The head of any node of the binding graph of a closed guarded type: a non-alias raw node
-whose closure is the head normal form of the node's closure. -/
-private theorem RecLocalType.head_resolve {P S L : Type} {G : RecLocalType P S L}
-    (hc : G.Closed) (hg : G.Guarded) (position : Fin G.resolve.size) :
-    ∃ (target : Nat) (node : RecLocalType.Node P S L Nat) (c c' : RecLocalType P S L),
-      (G.rawNodes [] 0)[target]? = some node ∧ (∀ t, node ≠ .alias t) ∧
-      G.resolve.head position =
-        some (node.map fun index => ⟨index % G.nodeCount, Nat.mod_lt _ G.nodeCount_pos⟩) ∧
-      (RecLocalType.closures [] G)[position.val]? = some c ∧
-      (RecLocalType.closures [] G)[target]? = some c' ∧ c.hnf = c' ∧
-      RecLocalType.NodeOk (G.rawNodes [] 0) (RecLocalType.closures [] G) target := by
-  apply RecLocalType.follow_resolve hc hg
-  refine lt_of_lt_of_le (Finset.card_lt_card ?_) (le_of_eq (Finset.card_univ.trans ?_))
-  · exact Finset.filter_ssubset.2 ⟨position, Finset.mem_univ _, lt_irrefl _⟩
-  · exact Fintype.card_fin _
-
-/-- Adequacy of binding graphs: a closed guarded local type is bisimilar to the root of its
-graph. -/
-theorem RecLocalType.resolve_adequate {P S L : Type} [DecidableEq L] {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) :
-    _root_.Cslib.LTS.Bisimilarity RecLocalType.obsLTS T.resolve.obsLTS T T.resolve.root := by
-  refine ⟨fun t position => (RecLocalType.closures [] T)[position.val]? = some t,
-    RecLocalType.closures_root hc, ?_⟩
-  intro t position ht obs
-  obtain ⟨target, node, c, c', hraw, hna, hhead, hcl, hcl', hhnf, hok⟩ :=
-    RecLocalType.head_resolve hc hg position
-  rw [ht] at hcl
-  cases hcl
-  obtain ⟨d, hd, -, -, hmatch⟩ := hok
-  rw [hcl'] at hd
-  cases hd
-  rw [hraw] at hmatch
-  constructor
-  · intro t₁ htr
-    cases htr with
-    | done h1 =>
-      rw [hhnf] at h1
-      subst h1
-      cases node with
-      | «end» => exact ⟨position, .done (by rw [hhead]; rfl), ht⟩
-      | _ => first | exact absurd rfl (hna _) | simp_all
-    | send h1 =>
-      rw [hhnf] at h1
-      subst h1
-      cases node with
-      | send p u x =>
-        obtain ⟨c₂, hc₂, h⟩ := hmatch
-        simp only [RecLocalType.send.injEq] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        exact ⟨_, .send (by rw [hhead]; rfl),
-          by simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hc₂)] using hc₂⟩
-      | _ => first | exact absurd rfl (hna _) | simp_all
-    | recv h1 =>
-      rw [hhnf] at h1
-      subst h1
-      cases node with
-      | recv p u x =>
-        obtain ⟨c₂, hc₂, h⟩ := hmatch
-        simp only [RecLocalType.recv.injEq] at h
-        obtain ⟨rfl, rfl, rfl⟩ := h
-        exact ⟨_, .recv (by rw [hhead]; rfl),
-          by simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hc₂)] using hc₂⟩
-      | _ => first | exact absurd rfl (hna _) | simp_all
-    | selectHead h1 =>
-      rw [hhnf] at h1
-      subst h1
-      cases node with
-      | select p ts =>
-        obtain ⟨_, h, _⟩ := hmatch
-        simp only [RecLocalType.select.injEq] at h
-        obtain ⟨rfl, -⟩ := h
-        exact ⟨position, .selectHead (by rw [hhead]; rfl), ht⟩
-      | _ => first | exact absurd rfl (hna _) | simp_all
-    | branchHead h1 =>
-      rw [hhnf] at h1
-      subst h1
-      cases node with
-      | branch p ts =>
-        obtain ⟨_, h, _⟩ := hmatch
-        simp only [RecLocalType.branch.injEq] at h
-        obtain ⟨rfl, -⟩ := h
-        exact ⟨position, .branchHead (by rw [hhead]; rfl), ht⟩
-      | _ => first | exact absurd rfl (hna _) | simp_all
-    | select h1 hl =>
-      rw [hhnf] at h1
-      subst h1
-      cases node with
-      | select p ts =>
-        obtain ⟨_, h, hcorr, -⟩ := hmatch
-        simp only [RecLocalType.select.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        obtain ⟨x, hx1, hx2⟩ := RecLocalType.BranchCorr.lookup _ ts _ _ hcorr hl
-        refine ⟨⟨x % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩,
-          .select (by rw [hhead]; rfl) ?_, ?_⟩
-        · exact (lookup_map' (fun index : Nat =>
-            (⟨index % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩ : Fin T.resolve.size)) _ ts).trans
-            (by rw [hx1]; rfl)
-        · simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hx2)] using hx2
-      | _ => first | exact absurd rfl (hna _) | simp_all
-    | branch h1 hl =>
-      rw [hhnf] at h1
-      subst h1
-      cases node with
-      | branch p ts =>
-        obtain ⟨_, h, hcorr, -⟩ := hmatch
-        simp only [RecLocalType.branch.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        obtain ⟨x, hx1, hx2⟩ := RecLocalType.BranchCorr.lookup _ ts _ _ hcorr hl
-        refine ⟨⟨x % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩,
-          .branch (by rw [hhead]; rfl) ?_, ?_⟩
-        · exact (lookup_map' (fun index : Nat =>
-            (⟨index % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩ : Fin T.resolve.size)) _ ts).trans
-            (by rw [hx1]; rfl)
-        · simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hx2)] using hx2
-      | _ => first | exact absurd rfl (hna _) | simp_all
-  · intro q₁ htr
-    cases htr with
-    | done h1 =>
-      rw [hhead] at h1
-      cases node with
-      | «end» =>
-        have : c' = .end := hmatch
-        exact ⟨t, .done (hhnf.trans this), ht⟩
-      | _ => first | exact absurd rfl (hna _) | cases h1
-    | send h1 =>
-      rw [hhead] at h1
-      cases node with
-      | send p u x =>
-        simp only [RecLocalType.Node.map, Option.some.injEq, RecLocalType.Node.send.injEq] at h1
-        obtain ⟨rfl, rfl, rfl⟩ := h1
-        obtain ⟨c₂, hc₂, h⟩ := hmatch
-        exact ⟨c₂, .send (hhnf.trans h),
-          by simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hc₂)] using hc₂⟩
-      | _ => first | exact absurd rfl (hna _) | cases h1
-    | recv h1 =>
-      rw [hhead] at h1
-      cases node with
-      | recv p u x =>
-        simp only [RecLocalType.Node.map, Option.some.injEq, RecLocalType.Node.recv.injEq] at h1
-        obtain ⟨rfl, rfl, rfl⟩ := h1
-        obtain ⟨c₂, hc₂, h⟩ := hmatch
-        exact ⟨c₂, .recv (hhnf.trans h),
-          by simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hc₂)] using hc₂⟩
-      | _ => first | exact absurd rfl (hna _) | cases h1
-    | selectHead h1 =>
-      rw [hhead] at h1
-      cases node with
-      | select p ts =>
-        simp only [RecLocalType.Node.map, Option.some.injEq,
-          RecLocalType.Node.select.injEq] at h1
-        obtain ⟨rfl, -⟩ := h1
-        obtain ⟨bs, h, -, -⟩ := hmatch
-        exact ⟨t, .selectHead (hhnf.trans h), ht⟩
-      | _ => first | exact absurd rfl (hna _) | cases h1
-    | branchHead h1 =>
-      rw [hhead] at h1
-      cases node with
-      | branch p ts =>
-        simp only [RecLocalType.Node.map, Option.some.injEq,
-          RecLocalType.Node.branch.injEq] at h1
-        obtain ⟨rfl, -⟩ := h1
-        obtain ⟨bs, h, -, -⟩ := hmatch
-        exact ⟨t, .branchHead (hhnf.trans h), ht⟩
-      | _ => first | exact absurd rfl (hna _) | cases h1
-    | select h1 hl =>
-      rw [hhead] at h1
-      cases node with
-      | select p ts =>
-        simp only [RecLocalType.Node.map, Option.some.injEq,
-          RecLocalType.Node.select.injEq] at h1
-        obtain ⟨rfl, rfl⟩ := h1
-        obtain ⟨bs, h, hcorr, -⟩ := hmatch
-        have hl' := (lookup_map' (fun index : Nat =>
-          (⟨index % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩ : Fin T.resolve.size)) _
-          ts).symm.trans hl
-        obtain ⟨x, hx1, hx2⟩ := Option.map_eq_some_iff.1 hl'
-        obtain ⟨y, hy1, hy2⟩ := RecLocalType.BranchCorr.listLookup bs ts _ x hcorr hx1
-        subst hx2
-        exact ⟨y, .select (hhnf.trans h) hy1,
-          by simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hy2)] using hy2⟩
-      | _ => first | exact absurd rfl (hna _) | cases h1
-    | branch h1 hl =>
-      rw [hhead] at h1
-      cases node with
-      | branch p ts =>
-        simp only [RecLocalType.Node.map, Option.some.injEq,
-          RecLocalType.Node.branch.injEq] at h1
-        obtain ⟨rfl, rfl⟩ := h1
-        obtain ⟨bs, h, hcorr, -⟩ := hmatch
-        have hl' := (lookup_map' (fun index : Nat =>
-          (⟨index % T.nodeCount, Nat.mod_lt _ T.nodeCount_pos⟩ : Fin T.resolve.size)) _
-          ts).symm.trans hl
-        obtain ⟨x, hx1, hx2⟩ := Option.map_eq_some_iff.1 hl'
-        obtain ⟨y, hy1, hy2⟩ := RecLocalType.BranchCorr.listLookup bs ts _ x hcorr hx1
-        subst hx2
-        exact ⟨y, .branch (hhnf.trans h) hy1,
-          by simpa [Nat.mod_eq_of_lt (RecLocalType.lt_of_closures hy2)] using hy2⟩
-      | _ => first | exact absurd rfl (hna _) | cases h1
-
-/-- Head check of a pair of local nodes, as `RecGlobalType.Graph.pairCheck`. -/
-def RecLocalType.Graph.pairCheck {P S L : Type} [DecidableEq P] [DecidableEq S]
-    [DecidableEq L] (graph graph' : RecLocalType.Graph P S L) (position : Fin graph.size)
-    (position' : Fin graph'.size) : Option (List (Fin graph.size × Fin graph'.size)) :=
-  match graph.head position, graph'.head position' with
-  | none, none => some []
-  | some .end, some .end => some []
-  | some (.send peer payload next), some (.send peer' payload' next') =>
-    if peer = peer' ∧ payload = payload' then some [(next, next')] else none
-  | some (.recv peer payload next), some (.recv peer' payload' next') =>
-    if peer = peer' ∧ payload = payload' then some [(next, next')] else none
-  | some (.select peer branches), some (.select peer' branches') =>
-    if peer = peer' ∧ Graph.sameLabels branches branches' = true then
-      some (Graph.labelPairs branches branches')
-    else none
-  | some (.branch peer branches), some (.branch peer' branches') =>
-    if peer = peer' ∧ Graph.sameLabels branches branches' = true then
-      some (Graph.labelPairs branches branches')
-    else none
-  | _, _ => none
-
-/-- Explore the pairs of local nodes reachable from a worklist, as
-`RecGlobalType.Graph.explore`. -/
-def RecLocalType.Graph.explore {P S L : Type} [DecidableEq P] [DecidableEq S]
-    [DecidableEq L] (graph graph' : RecLocalType.Graph P S L) :
-    Nat → List (Fin graph.size × Fin graph'.size) → List (Nat × Nat) → Bool
-  | 0, _, _ => false
-  | _ + 1, [], _ => true
-  | fuel + 1, (position, position') :: rest, seen =>
-    if seen.contains (position.val, position'.val) then graph.explore graph' fuel rest seen
-    else
-      match graph.pairCheck graph' position position' with
-      | none => false
-      | some next =>
-        graph.explore graph' fuel (next ++ rest) ((position.val, position'.val) :: seen)
-
-/-- Decision procedure for `TreeEq` on closed guarded recursive local types
-(`treeEqB_iff`); it checks neither closedness, guardedness nor label validity. -/
-def RecLocalType.treeEqB {P S L : Type} [DecidableEq P] [DecidableEq S] [DecidableEq L]
-    (T T' : RecLocalType P S L) : Bool :=
-  let graph := T.resolve
-  let graph' := T'.resolve
-  graph.explore graph' (1 + graph.size * graph'.size * (graph.size + graph'.size + 1))
-    [(graph.root, graph'.root)] []
-
-/-- Following aliases never stops at an alias. -/
-private theorem RecLocalType.Graph.follow_ne_alias {P S L : Type}
-    (graph : RecLocalType.Graph P S L) :
-    ∀ (fuel : Nat) (position target : Fin graph.size),
-      graph.follow fuel position ≠ some (.alias target)
-  | 0, _, _ => by simp [RecLocalType.Graph.follow]
-  | fuel + 1, position, target => by
-    simp only [RecLocalType.Graph.follow]
-    cases h : graph.node position with
-    | «alias» next => exact RecLocalType.Graph.follow_ne_alias graph fuel next target
-    | _ => simp
-
-/-- The possible results of a successful local head check. -/
-private theorem RecLocalType.Graph.pairCheck_eq_some {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {graph graph' : RecLocalType.Graph P S L}
-    {position : Fin graph.size} {position' : Fin graph'.size}
-    {next : List (Fin graph.size × Fin graph'.size)}
-    (h : graph.pairCheck graph' position position' = some next) :
-    (graph.head position = none ∧ graph'.head position' = none ∧ next = []) ∨
-    (graph.head position = some .end ∧ graph'.head position' = some .end ∧ next = []) ∨
-    (∃ peer payload a b, graph.head position = some (.send peer payload a) ∧
-      graph'.head position' = some (.send peer payload b) ∧ next = [(a, b)]) ∨
-    (∃ peer payload a b, graph.head position = some (.recv peer payload a) ∧
-      graph'.head position' = some (.recv peer payload b) ∧ next = [(a, b)]) ∨
-    (∃ peer targets targets', graph.head position = some (.select peer targets) ∧
-      graph'.head position' = some (.select peer targets') ∧
-      Graph.sameLabels targets targets' = true ∧ next = Graph.labelPairs targets targets') ∨
-    (∃ peer targets targets', graph.head position = some (.branch peer targets) ∧
-      graph'.head position' = some (.branch peer targets') ∧
-      Graph.sameLabels targets targets' = true ∧ next = Graph.labelPairs targets targets') := by
-  unfold RecLocalType.Graph.pairCheck at h
-  cases h1 : graph.head position with
-  | none =>
-    cases h2 : graph'.head position' with
-    | none =>
-      rw [h1, h2] at h
-      exact Or.inl ⟨rfl, rfl, (Option.some.inj h).symm⟩
-    | some node' =>
-      rw [h1, h2] at h
-      cases node' <;> simp at h
-  | some node =>
-    cases h2 : graph'.head position' with
-    | none =>
-      rw [h1, h2] at h
-      cases node <;> simp at h
-    | some node' =>
-      rw [h1, h2] at h
-      cases node <;> cases node' <;> simp only [reduceCtorEq] at h
-      · exact Or.inr (Or.inl ⟨rfl, rfl, (Option.some.inj h).symm⟩)
-      · split at h
-        · rename_i hc
-          obtain ⟨rfl, rfl⟩ := hc
-          exact Or.inr (Or.inr (Or.inl ⟨_, _, _, _, rfl, rfl, (Option.some.inj h).symm⟩))
-        · cases h
-      · split at h
-        · rename_i hc
-          obtain ⟨rfl, rfl⟩ := hc
-          exact Or.inr (Or.inr (Or.inr (Or.inl ⟨_, _, _, _, rfl, rfl,
-            (Option.some.inj h).symm⟩)))
-        · cases h
-      · split at h
-        · rename_i hc
-          obtain ⟨rfl, hl⟩ := hc
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨_, _, _, rfl, rfl, hl,
-            (Option.some.inj h).symm⟩))))
-        · cases h
-      · split at h
-        · rename_i hc
-          obtain ⟨rfl, hl⟩ := hc
-          exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨_, _, _, rfl, rfl, hl,
-            (Option.some.inj h).symm⟩))))
-        · cases h
-
-/-- A successful local head check answers every observation of the first node. -/
-private theorem RecLocalType.Graph.pairCheck_forward {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {graph graph' : RecLocalType.Graph P S L}
-    {position : Fin graph.size} {position' : Fin graph'.size}
-    {next : List (Fin graph.size × Fin graph'.size)}
-    (h : graph.pairCheck graph' position position' = some next) :
-    ∀ obs a, graph.Edge position obs a → ∃ b, graph'.Edge position' obs b ∧
-      ((a, b) ∈ next ∨ (a = position ∧ b = position')) := by
-  intro obs a htr
-  rcases RecLocalType.Graph.pairCheck_eq_some h with
-    ⟨h1, -, -⟩ | ⟨h1, h2, -⟩ | ⟨p, u, x, y, h1, h2, rfl⟩ | ⟨p, u, x, y, h1, h2, rfl⟩ |
-      ⟨p, ts, ts', h1, h2, hl, rfl⟩ | ⟨p, ts, ts', h1, h2, hl, rfl⟩
-  · cases htr <;> simp_all
-  · cases htr with
-    | done _ => exact ⟨_, .done h2, Or.inr ⟨rfl, rfl⟩⟩
-    | send h3 => rw [h1] at h3; cases h3
-    | recv h3 => rw [h1] at h3; cases h3
-    | selectHead h3 => rw [h1] at h3; cases h3
-    | branchHead h3 => rw [h1] at h3; cases h3
-    | select h3 _ => rw [h1] at h3; cases h3
-    | branch h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | send h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.send.injEq] at h3
-      obtain ⟨rfl, rfl, rfl⟩ := h3
-      exact ⟨_, .send h2, Or.inl (List.mem_singleton.2 rfl)⟩
-    | recv h3 => rw [h1] at h3; cases h3
-    | selectHead h3 => rw [h1] at h3; cases h3
-    | branchHead h3 => rw [h1] at h3; cases h3
-    | select h3 _ => rw [h1] at h3; cases h3
-    | branch h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | send h3 => rw [h1] at h3; cases h3
-    | recv h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.recv.injEq] at h3
-      obtain ⟨rfl, rfl, rfl⟩ := h3
-      exact ⟨_, .recv h2, Or.inl (List.mem_singleton.2 rfl)⟩
-    | selectHead h3 => rw [h1] at h3; cases h3
-    | branchHead h3 => rw [h1] at h3; cases h3
-    | select h3 _ => rw [h1] at h3; cases h3
-    | branch h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | send h3 => rw [h1] at h3; cases h3
-    | recv h3 => rw [h1] at h3; cases h3
-    | selectHead h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.select.injEq] at h3
-      obtain ⟨rfl, -⟩ := h3
-      exact ⟨_, .selectHead h2, Or.inr ⟨rfl, rfl⟩⟩
-    | branchHead h3 => rw [h1] at h3; cases h3
-    | select h3 h4 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.select.injEq] at h3
-      obtain ⟨rfl, rfl⟩ := h3
-      obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff _ ts').1 hl).1 _ (lookup_mem' _ _ _ h4))
-      exact ⟨b, .select h2 hb, Or.inl (labelPairs_mem h4 hb)⟩
-    | branch h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | send h3 => rw [h1] at h3; cases h3
-    | recv h3 => rw [h1] at h3; cases h3
-    | selectHead h3 => rw [h1] at h3; cases h3
-    | branchHead h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.branch.injEq] at h3
-      obtain ⟨rfl, -⟩ := h3
-      exact ⟨_, .branchHead h2, Or.inr ⟨rfl, rfl⟩⟩
-    | select h3 _ => rw [h1] at h3; cases h3
-    | branch h3 h4 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.branch.injEq] at h3
-      obtain ⟨rfl, rfl⟩ := h3
-      obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff _ ts').1 hl).1 _ (lookup_mem' _ _ _ h4))
-      exact ⟨b, .branch h2 hb, Or.inl (labelPairs_mem h4 hb)⟩
-
-/-- A successful local head check answers every observation of the second node. -/
-private theorem RecLocalType.Graph.pairCheck_backward {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {graph graph' : RecLocalType.Graph P S L}
-    {position : Fin graph.size} {position' : Fin graph'.size}
-    {next : List (Fin graph.size × Fin graph'.size)}
-    (h : graph.pairCheck graph' position position' = some next) :
-    ∀ obs b, graph'.Edge position' obs b → ∃ a, graph.Edge position obs a ∧
-      ((a, b) ∈ next ∨ (a = position ∧ b = position')) := by
-  intro obs b htr
-  rcases RecLocalType.Graph.pairCheck_eq_some h with
-    ⟨-, h1, -⟩ | ⟨h2, h1, -⟩ | ⟨p, u, x, y, h2, h1, rfl⟩ | ⟨p, u, x, y, h2, h1, rfl⟩ |
-      ⟨p, ts, ts', h2, h1, hl, rfl⟩ | ⟨p, ts, ts', h2, h1, hl, rfl⟩
-  · cases htr <;> simp_all
-  · cases htr with
-    | done _ => exact ⟨_, .done h2, Or.inr ⟨rfl, rfl⟩⟩
-    | send h3 => rw [h1] at h3; cases h3
-    | recv h3 => rw [h1] at h3; cases h3
-    | selectHead h3 => rw [h1] at h3; cases h3
-    | branchHead h3 => rw [h1] at h3; cases h3
-    | select h3 _ => rw [h1] at h3; cases h3
-    | branch h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | send h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.send.injEq] at h3
-      obtain ⟨rfl, rfl, rfl⟩ := h3
-      exact ⟨_, .send h2, Or.inl (List.mem_singleton.2 rfl)⟩
-    | recv h3 => rw [h1] at h3; cases h3
-    | selectHead h3 => rw [h1] at h3; cases h3
-    | branchHead h3 => rw [h1] at h3; cases h3
-    | select h3 _ => rw [h1] at h3; cases h3
-    | branch h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | send h3 => rw [h1] at h3; cases h3
-    | recv h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.recv.injEq] at h3
-      obtain ⟨rfl, rfl, rfl⟩ := h3
-      exact ⟨_, .recv h2, Or.inl (List.mem_singleton.2 rfl)⟩
-    | selectHead h3 => rw [h1] at h3; cases h3
-    | branchHead h3 => rw [h1] at h3; cases h3
-    | select h3 _ => rw [h1] at h3; cases h3
-    | branch h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | send h3 => rw [h1] at h3; cases h3
-    | recv h3 => rw [h1] at h3; cases h3
-    | selectHead h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.select.injEq] at h3
-      obtain ⟨rfl, -⟩ := h3
-      exact ⟨_, .selectHead h2, Or.inr ⟨rfl, rfl⟩⟩
-    | branchHead h3 => rw [h1] at h3; cases h3
-    | select h3 h4 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.select.injEq] at h3
-      obtain ⟨rfl, rfl⟩ := h3
-      obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff ts _).1 hl).2 _ (lookup_mem' _ _ _ h4))
-      exact ⟨a, .select h2 ha, Or.inl (labelPairs_mem ha h4)⟩
-    | branch h3 _ => rw [h1] at h3; cases h3
-  · cases htr with
-    | done h3 => rw [h1] at h3; cases h3
-    | send h3 => rw [h1] at h3; cases h3
-    | recv h3 => rw [h1] at h3; cases h3
-    | selectHead h3 => rw [h1] at h3; cases h3
-    | branchHead h3 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.branch.injEq] at h3
-      obtain ⟨rfl, -⟩ := h3
-      exact ⟨_, .branchHead h2, Or.inr ⟨rfl, rfl⟩⟩
-    | select h3 _ => rw [h1] at h3; cases h3
-    | branch h3 h4 =>
-      rw [h1] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.branch.injEq] at h3
-      obtain ⟨rfl, rfl⟩ := h3
-      obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1
-        (((sameLabels_iff ts _).1 hl).2 _ (lookup_mem' _ _ _ h4))
-      exact ⟨a, .branch h2 ha, Or.inl (labelPairs_mem ha h4)⟩
-
-/-- Inversion of a completion edge of a local binding graph. -/
-private theorem RecLocalType.Graph.edge_done_inv {P S L : Type} [DecidableEq L]
-    {graph : RecLocalType.Graph P S L} {position next : Fin graph.size}
-    (h : graph.Edge position .done next) : graph.head position = some .end ∧ next = position := by
-  cases h with
-  | done h => exact ⟨h, rfl⟩
-
-/-- Inversion of a send edge of a local binding graph. -/
-private theorem RecLocalType.Graph.edge_send_inv {P S L : Type} [DecidableEq L]
-    {graph : RecLocalType.Graph P S L} {position next : Fin graph.size} {peer : P}
-    {payload : S} (h : graph.Edge position (.send peer payload) next) :
-    graph.head position = some (.send peer payload next) := by
-  cases h with
-  | send h => exact h
-
-/-- Inversion of a receive edge of a local binding graph. -/
-private theorem RecLocalType.Graph.edge_recv_inv {P S L : Type} [DecidableEq L]
-    {graph : RecLocalType.Graph P S L} {position next : Fin graph.size} {peer : P}
-    {payload : S} (h : graph.Edge position (.recv peer payload) next) :
-    graph.head position = some (.recv peer payload next) := by
-  cases h with
-  | recv h => exact h
-
-/-- Inversion of a select-head edge of a local binding graph. -/
-private theorem RecLocalType.Graph.edge_selectHead_inv {P S L : Type} [DecidableEq L]
-    {graph : RecLocalType.Graph P S L} {position next : Fin graph.size} {peer : P}
-    (h : graph.Edge position (.selectHead peer) next) :
-    ∃ targets, graph.head position = some (.select peer targets) ∧ next = position := by
-  cases h with
-  | selectHead h => exact ⟨_, h, rfl⟩
-
-/-- Inversion of a branch-head edge of a local binding graph. -/
-private theorem RecLocalType.Graph.edge_branchHead_inv {P S L : Type} [DecidableEq L]
-    {graph : RecLocalType.Graph P S L} {position next : Fin graph.size} {peer : P}
-    (h : graph.Edge position (.branchHead peer) next) :
-    ∃ targets, graph.head position = some (.branch peer targets) ∧ next = position := by
-  cases h with
-  | branchHead h => exact ⟨_, h, rfl⟩
-
-/-- Inversion of a labelled select edge of a local binding graph. -/
-private theorem RecLocalType.Graph.edge_select_inv {P S L : Type} [DecidableEq L]
-    {graph : RecLocalType.Graph P S L} {position next : Fin graph.size} {peer : P}
-    {label : L} (h : graph.Edge position (.select peer label) next) :
-    ∃ targets, graph.head position = some (.select peer targets) ∧
-      List.lookup label targets = some next := by
-  cases h with
-  | select h1 h2 => exact ⟨_, h1, h2⟩
-
-/-- Inversion of a labelled branch edge of a local binding graph. -/
-private theorem RecLocalType.Graph.edge_branch_inv {P S L : Type} [DecidableEq L]
-    {graph : RecLocalType.Graph P S L} {position next : Fin graph.size} {peer : P}
-    {label : L} (h : graph.Edge position (.branch peer label) next) :
-    ∃ targets, graph.head position = some (.branch peer targets) ∧
-      List.lookup label targets = some next := by
-  cases h with
-  | branch h1 h2 => exact ⟨_, h1, h2⟩
-
-/-- Bisimilar nodes of two local binding graphs pass the head check, with bisimilar successor
-pairs. -/
-private theorem RecLocalType.Graph.pairCheck_of_bisimilar {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {graph graph' : RecLocalType.Graph P S L}
-    {position : Fin graph.size} {position' : Fin graph'.size}
-    (h : _root_.Cslib.LTS.Bisimilarity graph.obsLTS graph'.obsLTS position position') :
-    ∃ next, graph.pairCheck graph' position position' = some next ∧
-      ∀ pair ∈ next, _root_.Cslib.LTS.Bisimilarity graph.obsLTS graph'.obsLTS pair.1 pair.2 := by
-  unfold RecLocalType.Graph.pairCheck
-  cases h1 : graph.head position with
-  | none =>
-    cases h2 : graph'.head position' with
-    | none => exact ⟨[], rfl, by simp⟩
-    | some node' =>
-      exfalso
-      cases node' with
-      | «end» =>
-        obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-          (RecLocalType.Graph.Edge.done (graph := graph') h2)
-        cases htr
-        simp_all
-      | send p u x =>
-        obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-          (RecLocalType.Graph.Edge.send (graph := graph') h2)
-        cases htr
-        simp_all
-      | recv p u x =>
-        obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-          (RecLocalType.Graph.Edge.recv (graph := graph') h2)
-        cases htr
-        simp_all
-      | select p ts =>
-        obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-          (RecLocalType.Graph.Edge.selectHead (graph := graph') h2)
-        cases htr
-        simp_all
-      | branch p ts =>
-        obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-          (RecLocalType.Graph.Edge.branchHead (graph := graph') h2)
-        cases htr
-        simp_all
-      | «alias» x => exact RecLocalType.Graph.follow_ne_alias graph' _ _ x h2
-  | some node =>
-    cases node with
-    | «end» =>
-      obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecLocalType.Graph.Edge.done (graph := graph) h1)
-      obtain ⟨h2, -⟩ := RecLocalType.Graph.edge_done_inv htr
-      rw [h2]
-      exact ⟨[], rfl, by simp⟩
-    | send p u x =>
-      obtain ⟨y, htr, hxy⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecLocalType.Graph.Edge.send (graph := graph) h1)
-      rw [RecLocalType.Graph.edge_send_inv htr]
-      exact ⟨[(x, y)], by simp, by simpa using hxy⟩
-    | recv p u x =>
-      obtain ⟨y, htr, hxy⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecLocalType.Graph.Edge.recv (graph := graph) h1)
-      rw [RecLocalType.Graph.edge_recv_inv htr]
-      exact ⟨[(x, y)], by simp, by simpa using hxy⟩
-    | select p ts =>
-      obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecLocalType.Graph.Edge.selectHead (graph := graph) h1)
-      obtain ⟨ts', h2, -⟩ := RecLocalType.Graph.edge_selectHead_inv htr
-      rw [h2]
-      have hsame : Graph.sameLabels ts ts' = true := by
-        refine (sameLabels_iff ts ts').2 ⟨fun entry he => ?_, fun entry he => ?_⟩
-        · obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts entry he)
-          obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-            (RecLocalType.Graph.Edge.select (graph := graph) h1 ha)
-          obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_select_inv htr'
-          rw [h2] at h3
-          simp only [Option.some.injEq, RecLocalType.Node.select.injEq, true_and] at h3
-          subst h3
-          rw [h4]
-          rfl
-        · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts' entry he)
-          obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-            (RecLocalType.Graph.Edge.select (graph := graph') h2 hb)
-          obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_select_inv htr'
-          rw [h1] at h3
-          simp only [Option.some.injEq, RecLocalType.Node.select.injEq, true_and] at h3
-          subst h3
-          rw [h4]
-          rfl
-      refine ⟨Graph.labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
-      obtain ⟨label, ha, hb⟩ := mem_labelPairs hp
-      obtain ⟨y, htr', hxy⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecLocalType.Graph.Edge.select (graph := graph) h1 ha)
-      obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_select_inv htr'
-      rw [h2] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.select.injEq, true_and] at h3
-      subst h3
-      rw [hb] at h4
-      cases h4
-      exact hxy
-    | branch p ts =>
-      obtain ⟨_, htr, _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecLocalType.Graph.Edge.branchHead (graph := graph) h1)
-      obtain ⟨ts', h2, -⟩ := RecLocalType.Graph.edge_branchHead_inv htr
-      rw [h2]
-      have hsame : Graph.sameLabels ts ts' = true := by
-        refine (sameLabels_iff ts ts').2 ⟨fun entry he => ?_, fun entry he => ?_⟩
-        · obtain ⟨a, ha⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts entry he)
-          obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-            (RecLocalType.Graph.Edge.branch (graph := graph) h1 ha)
-          obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_branch_inv htr'
-          rw [h2] at h3
-          simp only [Option.some.injEq, RecLocalType.Node.branch.injEq, true_and] at h3
-          subst h3
-          rw [h4]
-          rfl
-        · obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 (lookup_isSome_of_mem' ts' entry he)
-          obtain ⟨_, htr', _⟩ := _root_.Cslib.LTS.Bisimilarity.follow_snd h
-            (RecLocalType.Graph.Edge.branch (graph := graph') h2 hb)
-          obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_branch_inv htr'
-          rw [h1] at h3
-          simp only [Option.some.injEq, RecLocalType.Node.branch.injEq, true_and] at h3
-          subst h3
-          rw [h4]
-          rfl
-      refine ⟨Graph.labelPairs ts ts', by simp [hsame], fun pair hp => ?_⟩
-      obtain ⟨label, ha, hb⟩ := mem_labelPairs hp
-      obtain ⟨y, htr', hxy⟩ := _root_.Cslib.LTS.Bisimilarity.follow_fst h
-        (RecLocalType.Graph.Edge.branch (graph := graph) h1 ha)
-      obtain ⟨ts'', h3, h4⟩ := RecLocalType.Graph.edge_branch_inv htr'
-      rw [h2] at h3
-      simp only [Option.some.injEq, RecLocalType.Node.branch.injEq, true_and] at h3
-      subst h3
-      rw [hb] at h4
-      cases h4
-      exact hxy
-    | «alias» x => exact absurd h1 (RecLocalType.Graph.follow_ne_alias graph _ _ x)
-
-/-- Soundness of the exploration: a `true` answer leaves a set of checked pairs closed under
-successors and containing every pair that was seen or pending. -/
-private theorem RecLocalType.Graph.explore_sound {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] (graph graph' : RecLocalType.Graph P S L) :
-    ∀ (fuel : Nat) (work : List (Fin graph.size × Fin graph'.size)) (seen : List (Nat × Nat)),
-      graph.explore graph' fuel work seen = true →
-      (∀ a b, (a.val, b.val) ∈ seen → ∃ next, graph.pairCheck graph' a b = some next ∧
-        ∀ pair ∈ next, (pair.1.val, pair.2.val) ∈ seen ∨ pair ∈ work) →
-      ∃ seen' : List (Nat × Nat),
-        (∀ a b, (a.val, b.val) ∈ seen' → ∃ next, graph.pairCheck graph' a b = some next ∧
-          ∀ pair ∈ next, (pair.1.val, pair.2.val) ∈ seen') ∧
-        ∀ pair : Fin graph.size × Fin graph'.size,
-          ((pair.1.val, pair.2.val) ∈ seen ∨ pair ∈ work) → (pair.1.val, pair.2.val) ∈ seen'
-  | 0, _, _, h, _ => by simp [RecLocalType.Graph.explore] at h
-  | _ + 1, [], seen, _, hinv => ⟨seen, fun a b hab => by
-      obtain ⟨next, h1, h2⟩ := hinv a b hab
-      exact ⟨next, h1, fun pair hp => (h2 pair hp).resolve_right (by simp)⟩,
-      fun pair hp => hp.resolve_right (by simp)⟩
-  | fuel + 1, (a, b) :: rest, seen, h, hinv => by
-    simp only [RecLocalType.Graph.explore] at h
-    split at h
-    · rename_i hcon
-      have hmem : (a.val, b.val) ∈ seen := List.contains_iff_mem.1 hcon
-      obtain ⟨seen', h1, h2⟩ := RecLocalType.Graph.explore_sound graph graph' fuel rest seen h
-        (fun x y hxy => by
-          obtain ⟨next, hn1, hn2⟩ := hinv x y hxy
-          refine ⟨next, hn1, fun pair hp => ?_⟩
-          rcases hn2 pair hp with hp | hp
-          · exact Or.inl hp
-          · rcases List.mem_cons.1 hp with rfl | hp
-            · exact Or.inl hmem
-            · exact Or.inr hp)
-      refine ⟨seen', h1, fun pair hp => ?_⟩
-      rcases hp with hp | hp
-      · exact h2 pair (Or.inl hp)
-      · rcases List.mem_cons.1 hp with rfl | hp
-        · exact h2 _ (Or.inl hmem)
-        · exact h2 pair (Or.inr hp)
-    · split at h
-      · cases h
-      · rename_i next hnext
-        obtain ⟨seen', h1, h2⟩ := RecLocalType.Graph.explore_sound graph graph' fuel
-          (next ++ rest) ((a.val, b.val) :: seen) h (fun x y hxy => by
-            by_cases hk : (x.val, y.val) = (a.val, b.val)
-            · simp only [Prod.mk.injEq] at hk
-              obtain ⟨hx, hy⟩ := hk
-              have hx' : x = a := Fin.ext hx
-              have hy' : y = b := Fin.ext hy
-              subst hx' hy'
-              exact ⟨next, hnext, fun pair hp => Or.inr (List.mem_append_left _ hp)⟩
-            · have hxy' : (x.val, y.val) ∈ seen := (List.mem_cons.1 hxy).resolve_left hk
-              obtain ⟨next', hn1, hn2⟩ := hinv x y hxy'
-              refine ⟨next', hn1, fun pair hp => ?_⟩
-              rcases hn2 pair hp with hp | hp
-              · exact Or.inl (List.mem_cons_of_mem _ hp)
-              · rcases List.mem_cons.1 hp with rfl | hp
-                · exact Or.inl List.mem_cons_self
-                · exact Or.inr (List.mem_append_right _ hp))
-        refine ⟨seen', h1, fun pair hp => ?_⟩
-        rcases hp with hp | hp
-        · exact h2 pair (Or.inl (List.mem_cons_of_mem _ hp))
-        · rcases List.mem_cons.1 hp with rfl | hp
-          · exact h2 _ (Or.inl List.mem_cons_self)
-          · exact h2 pair (Or.inr (List.mem_append_right _ hp))
-
-/-- Recording a new pair as seen removes exactly that pair from the unseen ones. -/
-private theorem RecLocalType.Graph.card_unseen {P S L : Type}
-    (graph graph' : RecLocalType.Graph P S L) (seen : List (Nat × Nat))
-    (a : Fin graph.size) (b : Fin graph'.size) (h : (a.val, b.val) ∉ seen) :
-    (Finset.univ.filter (fun pair : Fin graph.size × Fin graph'.size =>
-        (pair.1.val, pair.2.val) ∉ (a.val, b.val) :: seen)).card + 1 =
-      (Finset.univ.filter (fun pair : Fin graph.size × Fin graph'.size =>
-        (pair.1.val, pair.2.val) ∉ seen)).card := by
-  have hmem : (a, b) ∈ Finset.univ.filter (fun pair : Fin graph.size × Fin graph'.size =>
-      (pair.1.val, pair.2.val) ∉ seen) := by simpa using h
-  rw [← Finset.card_erase_add_one hmem]
-  congr 1
-  apply congrArg
-  ext pair
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, List.mem_cons,
-    not_or]
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨fun hp => h1 (by rw [hp]), h2⟩
-  · rintro ⟨h1, h2⟩
-    refine ⟨fun hp => h1 ?_, h2⟩
-    simp only [Prod.mk.injEq] at hp
-    exact Prod.ext (Fin.ext hp.1) (Fin.ext hp.2)
-
-/-- Completeness of the exploration: from bisimilar pending pairs, with enough fuel for the
-pending pairs and `bound` successors per unseen pair, the answer is `true`. -/
-private theorem RecLocalType.Graph.explore_complete {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] (graph graph' : RecLocalType.Graph P S L) (bound : Nat)
-    (hbound : ∀ a b next, graph.pairCheck graph' a b = some next → next.length ≤ bound) :
-    ∀ (fuel : Nat) (work : List (Fin graph.size × Fin graph'.size)) (seen : List (Nat × Nat)),
-      (∀ pair ∈ work, _root_.Cslib.LTS.Bisimilarity graph.obsLTS graph'.obsLTS pair.1 pair.2) →
-      work.length + bound * (Finset.univ.filter (fun pair : Fin graph.size × Fin graph'.size =>
-        (pair.1.val, pair.2.val) ∉ seen)).card < fuel →
-      graph.explore graph' fuel work seen = true
-  | 0, _, _, _, h => absurd h (Nat.not_lt_zero _)
-  | _ + 1, [], _, _, _ => rfl
-  | fuel + 1, (a, b) :: rest, seen, hwork, hfuel => by
-    simp only [RecLocalType.Graph.explore]
-    split
-    · apply RecLocalType.Graph.explore_complete graph graph' bound hbound fuel rest seen
-        (fun pair hp => hwork pair (List.mem_cons_of_mem _ hp))
-      simp only [List.length_cons] at hfuel
-      omega
-    · rename_i hcon
-      have hnot : (a.val, b.val) ∉ seen := fun hm => hcon (List.contains_iff_mem.2 hm)
-      obtain ⟨next, hnext, hbis⟩ :=
-        RecLocalType.Graph.pairCheck_of_bisimilar (hwork (a, b) List.mem_cons_self)
-      rw [hnext]
-      have hlen := hbound a b next hnext
-      have hcard := RecLocalType.Graph.card_unseen graph graph' seen a b hnot
-      apply RecLocalType.Graph.explore_complete graph graph' bound hbound fuel (next ++ rest)
-        ((a.val, b.val) :: seen) (fun pair hp => by
-          rcases List.mem_append.1 hp with hp | hp
-          · exact hbis pair hp
-          · exact hwork pair (List.mem_cons_of_mem _ hp))
-      simp only [List.length_cons] at hfuel
-      rw [List.length_append]
-      rw [← hcard, Nat.mul_add, Nat.mul_one] at hfuel
-      omega
-
-/-- Select nodes of the binding graph of a closed guarded local type have fewer
-successors than the graph has nodes. -/
-private theorem RecLocalType.length_select_resolve {P S L : Type} {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) (position : Fin T.resolve.size) {peer : P}
-    {targets : List (L × Fin T.resolve.size)}
-    (h : T.resolve.head position = some (.select peer targets)) :
-    targets.length < T.resolve.size := by
-  obtain ⟨target, node, c, c', hraw, -, hhead, -, -, -, hok⟩ :=
-    RecLocalType.head_resolve hc hg position
-  rw [hhead] at h
-  obtain ⟨d, -, -, -, hmatch⟩ := hok
-  rw [hraw] at hmatch
-  cases node with
-  | select p ts =>
-    simp only [RecLocalType.Node.map, Option.some.injEq, RecLocalType.Node.select.injEq] at h
-    obtain ⟨-, rfl⟩ := h
-    obtain ⟨_, -, -, hlen⟩ := hmatch
-    rw [List.length_map]
-    rw [RecLocalType.length_rawNodes] at hlen
-    exact hlen
-  | «end» => simp [RecLocalType.Node.map] at h
-  | send p u x => simp [RecLocalType.Node.map] at h
-  | recv p u x => simp [RecLocalType.Node.map] at h
-  | branch p ts => simp [RecLocalType.Node.map] at h
-  | «alias» x => simp [RecLocalType.Node.map] at h
-
-/-- Branch nodes of the binding graph of a closed guarded local type have fewer
-successors than the graph has nodes. -/
-private theorem RecLocalType.length_branch_resolve {P S L : Type} {T : RecLocalType P S L}
-    (hc : T.Closed) (hg : T.Guarded) (position : Fin T.resolve.size) {peer : P}
-    {targets : List (L × Fin T.resolve.size)}
-    (h : T.resolve.head position = some (.branch peer targets)) :
-    targets.length < T.resolve.size := by
-  obtain ⟨target, node, c, c', hraw, -, hhead, -, -, -, hok⟩ :=
-    RecLocalType.head_resolve hc hg position
-  rw [hhead] at h
-  obtain ⟨d, -, -, -, hmatch⟩ := hok
-  rw [hraw] at hmatch
-  cases node with
-  | branch p ts =>
-    simp only [RecLocalType.Node.map, Option.some.injEq, RecLocalType.Node.branch.injEq] at h
-    obtain ⟨-, rfl⟩ := h
-    obtain ⟨_, -, -, hlen⟩ := hmatch
-    rw [List.length_map]
-    rw [RecLocalType.length_rawNodes] at hlen
-    exact hlen
-  | «end» => simp [RecLocalType.Node.map] at h
-  | send p u x => simp [RecLocalType.Node.map] at h
-  | recv p u x => simp [RecLocalType.Node.map] at h
-  | select p ts => simp [RecLocalType.Node.map] at h
-  | «alias» x => simp [RecLocalType.Node.map] at h
-
-/-- Every successful head check on two local binding graphs of closed guarded types yields at
-most as many successor pairs as the two graphs have nodes together. -/
-private theorem RecLocalType.length_pairCheck_resolve {P S L : Type} [DecidableEq P]
-    [DecidableEq S] [DecidableEq L] {T T' : RecLocalType P S L} (hc : T.Closed)
-    (hg : T.Guarded) :
-    ∀ a b next, T.resolve.pairCheck T'.resolve a b = some next →
-      next.length ≤ T.resolve.size + T'.resolve.size := by
-  intro a b next h
-  have hn : T.resolve.size = T.nodeCount := rfl
-  have h1 := T.nodeCount_pos
-  rcases RecLocalType.Graph.pairCheck_eq_some h with
-    ⟨-, -, rfl⟩ | ⟨-, -, rfl⟩ | ⟨_, _, _, _, -, -, rfl⟩ | ⟨_, _, _, _, -, -, rfl⟩ |
-      ⟨_, ts, ts', hts, -, -, rfl⟩ | ⟨_, ts, ts', hts, -, -, rfl⟩
-  · simp
-  · simp
-  · simp only [List.length_singleton]
-    omega
-  · simp only [List.length_singleton]
-    omega
-  · have := RecLocalType.length_select_resolve hc hg a hts
-    have := length_labelPairs_le ts ts'
-    omega
-  · have := RecLocalType.length_branch_resolve hc hg a hts
-    have := length_labelPairs_le ts ts'
-    omega
-
-/-- `treeEqB` decides the observation relation `TreeEq` on closed guarded recursive local
-types; it does not check label validity. -/
-theorem RecLocalType.treeEqB_iff {P S L : Type} [DecidableEq P] [DecidableEq S]
-    [DecidableEq L] {T T' : RecLocalType P S L} (hc : T.Closed) (hg : T.Guarded)
-    (hc' : T'.Closed) (hg' : T'.Guarded) : T.treeEqB T' = true ↔ T.TreeEq T' := by
-  have hG := RecLocalType.resolve_adequate hc hg
-  have hG' := RecLocalType.resolve_adequate hc' hg'
-  simp only [RecLocalType.treeEqB]
-  constructor
-  · intro h
-    obtain ⟨seen, hclosed, hroot⟩ := RecLocalType.Graph.explore_sound _ _ _ _ _ h
-      (fun a b hab => by simp at hab)
-    have hbis : _root_.Cslib.LTS.Bisimilarity T.resolve.obsLTS T'.resolve.obsLTS
-        T.resolve.root T'.resolve.root := by
-      refine ⟨fun a b => (a.val, b.val) ∈ seen, hroot _ (Or.inr (List.mem_singleton.2 rfl)), ?_⟩
-      intro a b hab obs
-      obtain ⟨next, hnext, hsucc⟩ := hclosed a b hab
-      refine ⟨fun a' htr => ?_, fun b' htr => ?_⟩
-      · obtain ⟨b', h1, h2⟩ := RecLocalType.Graph.pairCheck_forward hnext obs a' htr
-        refine ⟨b', h1, ?_⟩
-        rcases h2 with h2 | ⟨rfl, rfl⟩
-        · exact hsucc _ h2
-        · exact hab
-      · obtain ⟨a', h1, h2⟩ := RecLocalType.Graph.pairCheck_backward hnext obs b' htr
-        refine ⟨a', h1, ?_⟩
-        rcases h2 with h2 | ⟨rfl, rfl⟩
-        · exact hsucc _ h2
-        · exact hab
-    exact _root_.Cslib.LTS.Bisimilarity.trans hG
-      (_root_.Cslib.LTS.Bisimilarity.trans hbis (_root_.Cslib.LTS.Bisimilarity.symm hG'))
-  · intro h
-    have hbis := _root_.Cslib.LTS.Bisimilarity.trans (_root_.Cslib.LTS.Bisimilarity.symm hG)
-      (_root_.Cslib.LTS.Bisimilarity.trans h hG')
-    apply RecLocalType.Graph.explore_complete _ _ _ (RecLocalType.length_pairCheck_resolve hc hg)
-    · intro pair hp
-      rw [List.mem_singleton] at hp
-      subst hp
-      exact hbis
-    · have hU := Finset.card_filter_le
-        (Finset.univ : Finset (Fin T.resolve.size × Fin T'.resolve.size))
-        (fun pair => (pair.1.val, pair.2.val) ∉ ([] : List (Nat × Nat)))
-      rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin] at hU
-      have h1 : 0 < T.resolve.size * T'.resolve.size :=
-        Nat.mul_pos T.nodeCount_pos T'.nodeCount_pos
-      have h2 := Nat.mul_le_mul_left (T.resolve.size + T'.resolve.size) hU
-      have h3 : T.resolve.size * T'.resolve.size * (T.resolve.size + T'.resolve.size + 1) =
-          (T.resolve.size + T'.resolve.size) * (T.resolve.size * T'.resolve.size) +
-            T.resolve.size * T'.resolve.size := by
-        rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm (T.resolve.size * T'.resolve.size)]
-      rw [List.length_singleton, h3]
-      omega
+/-- Nodes of global binding graphs. -/
+abbrev RecGlobalType.Node (P S L I : Type) : Type := RecType.Node (P × P × S) (P × P) L I
+
+/-- Nodes of local binding graphs. -/
+abbrev RecLocalType.Node (P S L I : Type) : Type := RecType.Node (Bool × P × S) (Bool × P) L I
+
+@[match_pattern] abbrev RecType.Node.msg {P S L I : Type} (sender receiver : P) (payload : S)
+    (next : I) : RecGlobalType.Node P S L I :=
+  RecType.Node.act (sender, receiver, payload) next
+
+/-- Global binding graphs. -/
+abbrev RecGlobalType.Graph (P S L : Type) : Type := RecType.Graph (P × P × S) (P × P) L
+
+/-- Local binding graphs. -/
+abbrev RecLocalType.Graph (P S L : Type) : Type := RecType.Graph (Bool × P × S) (Bool × P) L
+
+@[match_pattern] abbrev RecGlobalType.Node.msg {P S L I : Type} (sender receiver : P)
+    (payload : S) (next : I) : RecGlobalType.Node P S L I :=
+  RecType.Node.act (sender, receiver, payload) next
+
+@[match_pattern] abbrev RecGlobalType.Node.choice {P S L I : Type} (sender receiver : P)
+    (branches : List (L × I)) : RecGlobalType.Node P S L I :=
+  RecType.Node.choice (sender, receiver) branches
+
+@[match_pattern] abbrev RecLocalType.Node.send {P S L I : Type} (peer : P) (payload : S)
+    (next : I) : RecLocalType.Node P S L I :=
+  RecType.Node.act (true, peer, payload) next
+
+@[match_pattern] abbrev RecLocalType.Node.recv {P S L I : Type} (peer : P) (payload : S)
+    (next : I) : RecLocalType.Node P S L I :=
+  RecType.Node.act (false, peer, payload) next
+
+@[match_pattern] abbrev RecLocalType.Node.select {P S L I : Type} (peer : P)
+    (branches : List (L × I)) : RecLocalType.Node P S L I :=
+  RecType.Node.choice (true, peer) branches
+
+@[match_pattern] abbrev RecLocalType.Node.branch {P S L I : Type} (peer : P)
+    (branches : List (L × I)) : RecLocalType.Node P S L I :=
+  RecType.Node.choice (false, peer) branches
+
+@[match_pattern] abbrev RecType.Node.send {P S L I : Type} (peer : P) (payload : S)
+    (next : I) : RecLocalType.Node P S L I :=
+  RecType.Node.act (true, peer, payload) next
+
+@[match_pattern] abbrev RecType.Node.recv {P S L I : Type} (peer : P) (payload : S)
+    (next : I) : RecLocalType.Node P S L I :=
+  RecType.Node.act (false, peer, payload) next
+
+@[match_pattern] abbrev RecType.Node.select {P S L I : Type} (peer : P)
+    (branches : List (L × I)) : RecLocalType.Node P S L I :=
+  RecType.Node.choice (true, peer) branches
+
+@[match_pattern] abbrev RecType.Node.branch {P S L I : Type} (peer : P)
+    (branches : List (L × I)) : RecLocalType.Node P S L I :=
+  RecType.Node.choice (false, peer) branches
+
+namespace RecGlobalType
+export RecType (closed_hnf closed_unfold guarded_hnf guarded_unfold hnf_ne_mu hnf_ne_var
+  labelsCheck_iff labelsValid_unfold obsLTS resolve_adequate treeEqB_iff treeEq_equivalence
+  treeEq_hnf treeEq_iff_head treeEq_unfold)
+end RecGlobalType
+
+namespace RecLocalType
+export RecType (closed_hnf closed_unfold guarded_hnf guarded_unfold hnf_ne_mu hnf_ne_var
+  labelsCheck_iff labelsValid_unfold obsLTS resolve_adequate treeEqB_iff treeEq_equivalence
+  treeEq_hnf treeEq_iff_head treeEq_unfold)
+end RecLocalType
+
+namespace RecGlobalType.TreeEq
+export RecType.TreeEq (coind refl symm trans)
+end RecGlobalType.TreeEq
+
+namespace RecLocalType.TreeEq
+export RecType.TreeEq (coind refl symm trans)
+end RecLocalType.TreeEq
+
+namespace RecGlobalType.Node
+export RecType.Node (map)
+end RecGlobalType.Node
+
+namespace RecLocalType.Node
+export RecType.Node (map)
+end RecLocalType.Node
 
 /-! ## Embedding of the finite types -/
 
@@ -5894,7 +3054,7 @@ private theorem GlobalType.Branches.labels_toRec {P S L : Type} :
   | .nil => rfl
   | .cons label _ tail => by
     change (RecGlobalType.Branches.cons label _ tail.toRec).labels = _
-    rw [RecGlobalType.Branches.labels_cons, GlobalType.Branches.labels_toRec tail]
+    rw [RecType.Branches.labels_cons, GlobalType.Branches.labels_toRec tail]
     simp [GlobalType.Branches.labels, GlobalType.Branches.entries]
 end
 
@@ -5908,10 +3068,10 @@ private theorem GlobalType.labelsValid_toRec_iff_aux {P S L : Type} :
     constructor
     · intro h
       cases h with
-      | msg h => exact .msg (ih.1 h)
+      | act h => exact .msg (ih.1 h)
     · intro h
       cases h with
-      | msg h => exact .msg (ih.2 h)
+      | msg h => exact .act (ih.2 h)
   | .choice _ _ branches => by
     have ih := GlobalType.Branches.labelsValid_toRec_iff_aux branches
     have hnil : branches.toRec = .nil ↔ branches = .nil := by
@@ -6199,7 +3359,7 @@ private theorem LocalType.Branches.labels_toRec {P S L : Type} :
   | .nil => rfl
   | .cons label _ tail => by
     change (RecLocalType.Branches.cons label _ tail.toRec).labels = _
-    rw [RecLocalType.Branches.labels_cons, LocalType.Branches.labels_toRec tail,
+    rw [RecType.Branches.labels_cons, LocalType.Branches.labels_toRec tail,
       LocalType.Branches.labels_cons]
 end
 
@@ -6211,32 +3371,32 @@ private theorem LocalType.Branches.lookup_toRec {P S L : Type} [DecidableEq L] :
   | .cons entryLabel _ tail, label => by
     change (RecLocalType.Branches.cons entryLabel _ tail.toRec).lookup label = _
     by_cases hl : label = entryLabel
-    · simp [RecLocalType.Branches.lookup, LocalType.Branches.lookup, hl]
-    · simp only [RecLocalType.Branches.lookup, LocalType.Branches.lookup, hl, ↓reduceIte]
+    · simp [RecType.Branches.lookup, LocalType.Branches.lookup, hl]
+    · simp only [RecType.Branches.lookup, LocalType.Branches.lookup, hl, ↓reduceIte]
       exact LocalType.Branches.lookup_toRec tail label
 
 /-- An embedded finite local type is its own head normal form. -/
 private theorem LocalType.hnf_toRec {P S L : Type} (T : LocalType P S L) :
     T.toRec.hnf = T.toRec := by
-  apply RecLocalType.hnf_of_leadingMus_eq_zero
+  apply RecType.hnf_of_leadingMus_eq_zero
   cases T <;> rfl
 
 mutual
-/-- Regular-tree equality of embedded finite local types is brace equality, by structural
-recursion on the first type. -/
+/-- For well-formed finite local types, regular-tree equality of the embeddings is brace
+equality, by structural recursion on the first type. -/
 private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [DecidableEq S]
     [DecidableEq L] :
     ∀ (T T' : LocalType P S L), T.WellFormed → T'.WellFormed →
       (T.toRec.TreeEq T'.toRec ↔ T.braceEq T' = true)
   | .end, T', _, _ => by
-    rw [RecLocalType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
+    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
       (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
       LocalType.hnf_toRec]
     cases T' with
     | «end» => exact ⟨fun _ => rfl, fun _ => .done⟩
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
   | .send peer payload next, T', hT, hT' => by
-    rw [RecLocalType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
+    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
       (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
       LocalType.hnf_toRec]
     cases T' with
@@ -6247,12 +3407,12 @@ private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [D
       constructor
       · intro h
         cases h with
-        | send h => exact ⟨⟨rfl, rfl⟩, ih.1 h⟩
+        | act h => exact ⟨⟨rfl, rfl⟩, ih.1 h⟩
       · rintro ⟨⟨rfl, rfl⟩, h⟩
-        exact .send (ih.2 h)
+        exact .act (ih.2 h)
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
   | .recv peer payload next, T', hT, hT' => by
-    rw [RecLocalType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
+    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
       (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
       LocalType.hnf_toRec]
     cases T' with
@@ -6263,12 +3423,12 @@ private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [D
       constructor
       · intro h
         cases h with
-        | recv h => exact ⟨⟨rfl, rfl⟩, ih.1 h⟩
+        | act h => exact ⟨⟨rfl, rfl⟩, ih.1 h⟩
       · rintro ⟨⟨rfl, rfl⟩, h⟩
-        exact .recv (ih.2 h)
+        exact .act (ih.2 h)
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
   | .select peer branches, T', hT, hT' => by
-    rw [RecLocalType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
+    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
       (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
       LocalType.hnf_toRec]
     cases T' with
@@ -6283,7 +3443,7 @@ private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [D
       constructor
       · intro h
         cases h with
-        | select hlab hcont =>
+        | choice hlab hcont =>
           refine ⟨rfl, fun label => ?_, fun label x x' hx hx' => ?_⟩
           · rw [← LocalType.Branches.labels_toRec, ← LocalType.Branches.labels_toRec]
             exact hlab label
@@ -6291,7 +3451,7 @@ private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [D
               (hcont label _ _ (by rw [LocalType.Branches.lookup_toRec, hx]; rfl)
                 (by rw [LocalType.Branches.lookup_toRec, hx']; rfl))
       · rintro ⟨rfl, hlab, hcont⟩
-        refine .select (fun label => ?_) (fun label y y' hy hy' => ?_)
+        refine .choice (fun label => ?_) (fun label y y' hy hy' => ?_)
         · rw [LocalType.Branches.labels_toRec, LocalType.Branches.labels_toRec]
           exact hlab label
         · rw [LocalType.Branches.lookup_toRec] at hy hy'
@@ -6301,7 +3461,7 @@ private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [D
             (hcont label x x' hx hx')
     | _ => exact ⟨fun h => (by cases h), fun h => (by simp [LocalType.braceEq] at h)⟩
   | .branch peer branches, T', hT, hT' => by
-    rw [RecLocalType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
+    rw [RecType.treeEq_iff_head (LocalType.toRec_closed _) (LocalType.toRec_guarded _)
       (LocalType.toRec_closed T') (LocalType.toRec_guarded T'), LocalType.hnf_toRec,
       LocalType.hnf_toRec]
     cases T' with
@@ -6316,7 +3476,7 @@ private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [D
       constructor
       · intro h
         cases h with
-        | branch hlab hcont =>
+        | choice hlab hcont =>
           refine ⟨rfl, fun label => ?_, fun label x x' hx hx' => ?_⟩
           · rw [← LocalType.Branches.labels_toRec, ← LocalType.Branches.labels_toRec]
             exact hlab label
@@ -6324,7 +3484,7 @@ private theorem LocalType.treeEq_toRec_iff_aux {P S L : Type} [DecidableEq P] [D
               (hcont label _ _ (by rw [LocalType.Branches.lookup_toRec, hx]; rfl)
                 (by rw [LocalType.Branches.lookup_toRec, hx']; rfl))
       · rintro ⟨rfl, hlab, hcont⟩
-        refine .branch (fun label => ?_) (fun label y y' hy hy' => ?_)
+        refine .choice (fun label => ?_) (fun label y y' hy hy' => ?_)
         · rw [LocalType.Branches.labels_toRec, LocalType.Branches.labels_toRec]
           exact hlab label
         · rw [LocalType.Branches.lookup_toRec] at hy hy'
