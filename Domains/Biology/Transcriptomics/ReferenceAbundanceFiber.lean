@@ -30,8 +30,8 @@ positive column sums (effective lengths); selection weights each copy fraction b
 and emission divides the affinity by that same length. When the affinities factor through finite
 contiguous-path incidence with nonnegative shared coefficients, positive-proportional phasing
 totals of the copy fractions give equal fragment laws and iid likelihoods, even at unequal
-lengths. Equal raw phasing totals need not fix total copy number, so normalizing molecule
-counts gives a ray of fractional profiles, not just a single fractional profile. For direct
+lengths. Equal raw phasing totals need not fix total copy number, so the fractional profiles lie
+on the same positive ray but need not be equal. For direct
 sampling weights, factorization of the normalized conditional probabilities suffices instead.
 Support alone is insufficient. Each coordinate in one anchored simplex fiber fills an attained
 interval; this is neither a sampling confidence interval nor a description of all maximizers.
