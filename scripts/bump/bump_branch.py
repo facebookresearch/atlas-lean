@@ -1149,6 +1149,28 @@ def finish_merge(commit: bool, adjacent: bool, regenerate: bool, *, sharded: boo
                                         f"merge would write a second copy to {', '.join(copies)}, so that file is "
                                         "left as it is too: finish it by hand, with the row in one file")
                         blocked |= set(copies)
+        # A file git does not track is not among the changes, but one at the other home of a row the merge would
+        # write is a person's draft of that row: then neither file is written, so the row never gets two copies.
+        for path, merged in sorted(changes.items()):
+            if merged is None or path == MANIFEST or path in theirs or path in blocked:
+                continue
+            for row_path in sorted(entry["path"] for entry in json.loads(merged)["rows"]):
+                row_homes = {home(Path(MANIFEST), row_path).as_posix() for home in (fms.shard_path, fms.module_path)}
+                for other in sorted(row_homes - {path} - set(changes) - set(index)):
+                    if not (REPO / other).exists():
+                        continue
+                    try:
+                        what = "holds a draft of this row" if row_path in {
+                            entry["path"] for entry in json.loads((REPO / other).read_text(encoding="utf-8"))["rows"]
+                        } else None
+                    except (OSError, ValueError, KeyError, TypeError):
+                        what = "cannot be read as a ledger file, so it may hold a draft of this row"
+                    if what:
+                        problems.append(f"{row_path}: {other} is not staged and {what}, and the merge would write "
+                                        f"the row to {path}, so both files are left as they are: stage the draft "
+                                        f"with `git add -- {other}`, or move it out of the ledger, then run "
+                                        "resolve-manifest again")
+                        blocked.add(path)
         if unreadable:  # its rows are unknown, so no other file can be laid out safely
             manual = True
             print(f"{', '.join(unreadable)} changed since the merge and cannot be read as a ledger file: fix it, "
