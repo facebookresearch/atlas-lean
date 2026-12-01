@@ -8,7 +8,7 @@ $$\varphi(T) = \left\lceil \frac{\mathrm{diam}(T)}{2} \right\rceil - 1,$$
 
 and the number of contractions is the number of internal edges of $T$. A greedy procedure (Contract-Tree) that repeatedly flips the centre of the tree, the midpoint of a longest chain, and contracts its now monochromatic edges attains this optimum. If $\mathrm{diam}(T)$ is odd there are two centres, so the label of the final star can be chosen.
 
-**Theorem (2-approximation).** Contract every pair of maximal bad subtrees $S \subseteq T$, $S' \subseteq T'$ to stars with Contract-Tree, flip once if the two star labels differ, and extend back to $T'$. The number $d$ of operations used satisfies $d \le 2\,\delta(T,T')$, where $\delta$ is the labeled edit distance.
+**Theorem (2-approximation).** First contract every non-mixed bad edge of $T$ and $T'$ (each such contraction lowers $\delta$ by exactly one); in the resulting trees $T_c$, $T_c'$ every maximal bad subtree is mixed. Then contract every pair of maximal bad subtrees $S \subseteq T_c$, $S' \subseteq T_c'$ to stars with Contract-Tree, flip once if the two star labels differ, and extend back to $T'$. The total number $d$ of operations used, including the initial contractions, satisfies $d \le 2\,\delta(T,T')$, where $\delta$ is the labeled edit distance.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ Minimizing flips is not the same as making all labels equal, which would take $\
 
 ## Sources
 
-- S. Briand, C. Dessimoz, N. El-Mabrouk, M. Lafond and G. Lobinska, "A generalized Robinson–Foulds distance for labeled trees", BMC Genomics 21 (Suppl 10) (2020), Lemmas 6–7 and Theorems 1–2, <https://doi.org/10.1186/s12864-020-07011-0>, PMCID: PMC7677779.
+- S. Briand, C. Dessimoz, N. El-Mabrouk, M. Lafond and G. Lobinska, "A generalized Robinson–Foulds distance for labeled trees", BMC Genomics 21 (Suppl 10) (2020), Lemmas 4, 6–7 and Theorems 1–2, <https://doi.org/10.1186/s12864-020-07011-0>, PMCID: PMC7677779.
