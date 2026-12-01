@@ -8,6 +8,7 @@ The proof has two independent parts: [SHORTEST COMMON SUPERSTRING belongs to NP]
 
 ## Depends on
 
+- [SHORTEST COMMON SUPERSTRING as a decision problem](shortest-common-superstring-dec.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on

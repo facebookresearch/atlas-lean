@@ -8,6 +8,7 @@ The proof has two independent parts: [OPTIMAL DELETE-FREE PLANNING belongs to NP
 
 ## Depends on
 
+- [OPTIMAL DELETE-FREE PLANNING as a decision problem](optimal-delete-free-planning-dec.md)
 - [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
