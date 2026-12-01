@@ -18,6 +18,7 @@ For example, the mean is elicited by $S(t, y) = (y - t)^2$ on distributions with
 
 - [Fermat's rule for convex functions](../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/fermat-s-rule-for-convex-functions.md): the first-order conditions showing that the squared and the asymmetric piecewise-linear losses are strictly consistent for the mean and the quantiles.
 - Quantile function of a real measure, linked under Depends on: quantiles as minimizers of the asymmetric piecewise-linear loss.
+- Strict consistency of an order-sensitive scoring function needs no further prerequisite: taking $t_1 = T(P)$ in the definition of order sensitivity gives $E_{Y \sim P} S(T(P), Y) < E_{Y \sim P} S(t, Y)$ for every $t \in A$ with $t \ne T(P)$.
 
 ## Sources
 
