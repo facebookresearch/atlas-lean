@@ -2,8 +2,11 @@
 # Bilinear flow surplus with multidimensional skills and job attributes
 
 Workers have skill bundles $x \in \mathcal X \subseteq \mathbb R_+^{X}$ and jobs have attribute bundles $y \in \mathcal Y \subseteq \mathbb R_+^{Y}$, with $X, Y \ge 1$. Output in a match is bilinear,
+
 $$p(x, y) = (x + a)^\top Q\, y = \sum_{k=1}^{X} \sum_{j=1}^{Y} q_{kj}\,(x_k + a_k)\, y_j,$$
+
 for a fixed $X \times Y$ matrix $Q = (q_{kj})$ and a fixed vector $a \in \mathbb R^{X}$; the income flow of a nonemployed worker is linear, $p_0(x) = (x + a)^\top Q\, b$ for a fixed $b \in \mathbb R^{Y}$; and for some attribute $j$ the marginal product $\partial p(x, y)/\partial y_j = \sum_k q_{kj}(x_k + a_k)$ is positive for all $x \in \mathcal X$. The *flow surplus* of a match is then
+
 $$\xi(x, y) = p(x, y) - p_0(x) = (x + a)^\top Q\,(y - b).$$
 
 The heterogeneity has a *single-index representation* if there are twice-differentiable functions $\tilde\xi \colon \mathbb R^2 \to \mathbb R$, $I \colon \mathbb R_+^{X} \to \mathbb R$ and $J \colon \mathbb R_+^{Y} \to \mathbb R$ such that $\xi(x, y) = \tilde\xi(I(x), J(y))$ for all $(x, y) \in \mathcal X \times \mathcal Y$: skill and attribute bundles can be collapsed into scalar indices without changing the surplus of any match.

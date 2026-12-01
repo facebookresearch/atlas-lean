@@ -2,7 +2,9 @@
 # Full-trade mechanisms that give buyers the same utility give the seller the same revenue
 
 With a [meeting technology and full-trade mechanisms](meeting-technology-and-full-trade-mechanisms.md), fix a buyer–seller ratio $\lambda > 0$. For every full-trade mechanism $m$,
+
 $$\Pi(m, \lambda) = 1 - P_0(\lambda) - \lambda\, U(m, \lambda).$$
+
 Consequently, any two full-trade mechanisms $m$ and $m'$ with $U(m', \lambda) = U(m, \lambda)$ give the seller the same expected payoff, $\Pi(m', \lambda) = \Pi(m, \lambda)$.
 
 So under directed search, where competition pins down the utility a seller must offer buyers, every full-trade mechanism, whether a posted price or an auction, yields the same revenue: the seller keeps the expected surplus from trading minus what buyers must be promised.
