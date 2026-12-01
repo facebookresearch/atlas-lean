@@ -17,9 +17,9 @@ import Mathlib.Tactic.Ring
 # Fourier modes in a predictive-coding hierarchy
 
 The identity-weight network has an implicit feedforward term: the layer below contributes
-at the **new** time as well as at the old time. On the two-sided lattice, substitution of a
-plane wave determines its time multiplier. For nonnegative prediction weights `a`, `l` and
-instantaneous weight `0 ≤ b < 1`, all modes have modulus at most one exactly when `a + l ≤ 1`.
+at the **new** time as well as at the old time. When `0 ≤ b < 1`, substituting a plane wave
+on the two-sided lattice uniquely determines its time multiplier. For nonnegative prediction
+weights `a`, `l` and `0 ≤ b < 1`, all modes have modulus at most one exactly when `a + l ≤ 1`.
 This is a modal criterion, not an operator bound for arbitrary initial data.
 
 Source: G. Faye, G. Fouilhé and R. VanRullen, *Mathematical Derivation of Wave Propagation
