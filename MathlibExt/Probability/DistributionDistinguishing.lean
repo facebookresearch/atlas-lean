@@ -12,6 +12,27 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 /-!
 # Distribution distinguishing problems
 
+A distribution distinguishing problem is a null law and an alternative law on the same observation
+type. An indexed family can vary its observation type with the index. No computation model,
+encoding, or resource bound is assumed.
+
+## Main definitions
+
+* `DistinguishingProblem.law` selects the null law for `false` and the alternative law for `true`.
+* `DistinguishingProblem.experiment` samples from the selected law and runs a randomized test that
+  sees only the observation.
+* `DistinguishingProblem.acceptance` is the probability that the test outputs `true`, as a real
+  number. `DistinguishingProblem.advantage` is the absolute difference in acceptance probabilities.
+* `DistinguishingProblem.map` and `DistinguishingProblem.bind` apply a common deterministic map or
+  discrete Markov kernel to both laws, respectively.
+
+## Main results
+
+* `DistinguishingProblem.experiment_map` and `DistinguishingProblem.experiment_bind` say that
+  testing after a transformation is equivalent to composing the transformation with the test.
+* `DistinguishingProblem.advantage_map` and `DistinguishingProblem.advantage_bind` give the
+  corresponding equalities for the advantages of these tests.
+
 ## Background references
 
 * O. Goldreich, *Computational Complexity: A Conceptual Perspective*,
@@ -21,24 +42,12 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 public section
 
-universe u v w
+universe u v
 
 namespace ProbabilityTheory
 
 /-- A distribution distinguishing problem consists of two discrete probability laws on the same
-observation type `X`. Both are normalized PMFs; the type `X` itself need not be countable.
-
-The hypothesis `false` selects the null law and `true` selects the alternative law. A randomized
-test `A : X → PMF Bool` receives only the sampled observation. The experiment binds the selected
-law with `A`. The acceptance probability is the output mass at `true`, viewed as a real number, and
-the advantage is the absolute value of the alternative acceptance probability minus the null
-acceptance probability.
-
-A function `f : X → Y` or a discrete Markov kernel `K : X → PMF Y` acts on both laws by `PMF.map`
-or `PMF.bind`, respectively. Under either hypothesis, testing the transformed observation with
-`B : Y → PMF Bool` gives the same output law as testing the original observation with `B ∘ f` or
-with `fun x ↦ (K x).bind B`, respectively. In an indexed family, the observation type can vary
-with the index. There is no computation model, encoding, or resource bound. -/
+observation type `X`. Both are normalized PMFs; the type `X` itself need not be countable. -/
 structure DistinguishingProblem (X : Type u) where
   /-- The law of the observation under the null hypothesis. -/
   null : PMF X
@@ -142,9 +151,6 @@ theorem advantage_map (P : DistinguishingProblem X) (f : X → Y) (B : Y → PMF
 theorem advantage_bind (P : DistinguishingProblem X) (K : X → PMF Y) (B : Y → PMF Bool) :
     (P.bind K).advantage B = P.advantage (fun x ↦ (K x).bind B) := by
   simp only [advantage_eq, acceptance_eq, experiment_bind]
-
-/-- A family of distinguishing problems with observation type `X i` at index `i`. -/
-abbrev Family {ι : Type w} (X : ι → Type u) := (i : ι) → DistinguishingProblem (X i)
 
 end DistinguishingProblem
 end ProbabilityTheory

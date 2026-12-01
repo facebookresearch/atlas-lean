@@ -81,7 +81,7 @@ private def Observation : Bool → Type
   | false => Unit
   | true => Bool
 
-private noncomputable def family : DistinguishingProblem.Family Observation
+private noncomputable def family : (b : Bool) → DistinguishingProblem (Observation b)
   | false => ⟨PMF.pure (), PMF.pure ()⟩
   | true => separated
 
