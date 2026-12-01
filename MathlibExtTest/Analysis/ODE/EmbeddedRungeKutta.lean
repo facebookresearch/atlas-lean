@@ -12,11 +12,12 @@ import MathlibExt.Analysis.ODE.EmbeddedRungeKutta
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 namespace MathlibExtTest.Analysis.ODE
 
-open MathlibExt.Analysis.ODE.RungeKutta
-open scoped Matrix
+open MathlibExt.Analysis.ODE.RungeKutta Asymptotics
+open scoped Matrix Topology
 
 private def field (t u : ℝ) : ℝ := t + u
 
@@ -113,6 +114,44 @@ example : bogackiShampine.trial (fun t (_ : ℝ) => t ^ 2) 0 0 2 .perUnitTime 2 
   rw [bogackiShampine.trial_retry f 0 0 2 .perUnitTime 2 _ (by norm_num) (by norm_num) hbad,
     hs, hsome, hhalf]
   norm_num
+
+-- For u' = t² at (0, 0), the scalar evaluations at times 0, h/2, 3h/4, h
+-- are independent of the stage state. The coefficients give 3h³/8 and h³/3.
+private theorem squareTimeCandidates (h : ℝ) :
+    bogackiShampine.candidates (fun t (_ : ℝ) => t ^ 2) 0 0 h =
+      (3 * h ^ 3 / 8, h ^ 3 / 3) := by
+  have hk : stage bogackiShampine.lower (fun t (_ : ℝ) => t ^ 2) 0 0 h =
+      ![0, (h / 2) ^ 2, (3 * h / 4) ^ 2, h ^ 2] := by
+    funext i
+    fin_cases i <;> rw [stage_eq] <;>
+      norm_num [bogackiShampine, ExplicitRK.c, Fin.sum_univ_four] <;> ring
+  simp only [EmbeddedPair.candidates, hk]
+  congr 1 <;> norm_num [bogackiShampine, Fin.sum_univ_four, smul_eq_mul] <;> ring
+
+-- The exact solution increment is h³/3. The lower defect is −h³/24
+-- and the higher defect is zero; a fourth-order bound for the lower row is not assumed.
+example : bogackiShampine.HasLocalOrdersAt (fun t (_ : ℝ) => t ^ 2) 0 0 2
+    (fun h => h ^ 3 / 3) := by
+  have hlo : (fun h : ℝ => h ^ 3 / 3 -
+      (bogackiShampine.candidates (fun t (_ : ℝ) => t ^ 2) 0 0 h).1) =
+        fun h => -(1 / 24) * h ^ 3 := by
+    funext h
+    rw [squareTimeCandidates]
+    ring
+  have hhi : (fun h : ℝ =>
+      (bogackiShampine.candidates (fun t (_ : ℝ) => t ^ 2) 0 0 h).2 - h ^ 3 / 3) =
+        fun _ => 0 := by
+    funext h
+    rw [squareTimeCandidates]
+    exact sub_self _
+  unfold EmbeddedPair.HasLocalOrdersAt
+  simp only [hlo, hhi]
+  constructor <;> apply IsBigO.of_bound' <;> apply Filter.Eventually.of_forall
+  · intro h
+    rw [norm_mul]
+    exact mul_le_of_le_one_left (norm_nonneg _) (by norm_num [Real.norm_eq_abs])
+  · intro h
+    simpa only [norm_zero] using (norm_nonneg (h ^ (2 + 2 : ℕ)))
 
 -- The rate model compares the estimate divided by the current step length.
 example : PredictionMode.perUnitTime.scaledError 2 (1 / 12) = (1 / 24 : ℝ) := by
