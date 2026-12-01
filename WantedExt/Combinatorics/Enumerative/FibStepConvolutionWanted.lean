@@ -55,6 +55,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePo
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumSumFibStepMul
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumJacobsthalMulTrib
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubEven
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumPellMulFib
 
 set_option autoImplicit false
@@ -161,24 +162,6 @@ theorem_wanted sum_trib_mul_tetra_eq (n : ℕ) :
     ∑ j ∈ Finset.range (n + 3), fibStep 3 j * fibStep 4 (n + 2 - j) =
       ∑ j ∈ Finset.range (n + 1), 2 ^ j *
         (fibStep 3 (n + 1 - j) - fibStep 4 (n - j))
-
-/-- **Alternating sum of differences of $2m$-step and $(2m-2)$-step Fibonacci numbers.** Write
-$F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later
-term is the sum of the $m$ terms before it, terms at negative indices being $0$). For all natural
-numbers $m \ge 2$ and $n \ge 2m - 1$,
-$$\sum_{j=0}^{n-1} (-1)^j \bigl(F^{(2m)}_j - F^{(2m-2)}_j\bigr) =
-(-1)^{n+1} \sum_{j=0}^{n-2m+1} F^{(2m)}_j F^{(2m-2)}_{n-2m+1-j}.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 15. -/
-theorem_wanted sum_neg_one_pow_sub_even (m n : ℕ)
-    (hm : 2 ≤ m) (hn : 2 * m - 1 ≤ n) :
-    ∑ j ∈ Finset.range n, (-1 : ℤ) ^ j *
-        (fibStep (2 * m) j - fibStep (2 * m - 2) j) =
-      (-1 : ℤ) ^ (n + 1) *
-        ∑ j ∈ Finset.range (n - 2 * m + 2),
-          fibStep (2 * m) j * fibStep (2 * m - 2) (n - 2 * m + 1 - j)
 
 /-- **Convolution of the $m$-step and $(m-2)$-step Fibonacci numbers via Jacobsthal numbers.**
 Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
