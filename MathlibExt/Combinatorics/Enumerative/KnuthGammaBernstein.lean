@@ -9,10 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.SpecialFunctions.HalfAngleBetaIntegral
-import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.RingTheory.Polynomial.ShiftedLegendre
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -24,7 +24,7 @@ We implement the moment transform of Corollary 3, Equation (41), on the two side
 Equation (51). The moments are characterized by their Gamma recurrences. On polynomials
 these recurrences express the integration-by-parts identity for the symmetric weight
 $(1-Y^2)^{(v-1)/2}$, without needing endpoint regularity. The same moments transfer Simons's
-polynomial identity (Equation (61)) to Proposition 7.
+polynomial identity (Equation (61)), derived by shifted Legendre reflection, to Proposition 7.
 -/
 
 namespace MetaMathlibExt
@@ -298,64 +298,33 @@ public theorem knuth_poly_gammaBinom_mul_pow (n : ℕ) (v : ℝ) (hv : -1 < v) (
     rw [← evenMoment_eq t ht k]
     ring
 
--- Taking a coefficient after expanding `((1 + X) - 1)^m` evaluates the alternating sum.
-private lemma sum_shifted_choose (a b m : ℕ) (hm : m ≤ b) :
-    ∑ l ∈ range (m + 1), (-1 : ℂ) ^ (m - l) * (m.choose l : ℂ) * ((a + l).choose b : ℂ) =
-      (a.choose (b - m) : ℂ) := by
-  have h : ∑ l ∈ range (m + 1),
-      C ((-1 : ℂ) ^ (m - l) * (m.choose l : ℂ)) * (1 + X : ℂ[X]) ^ (a + l) =
-        (1 + X) ^ a * X ^ m := by
-    calc
-      _ = (1 + X : ℂ[X]) ^ a * ((1 + X) + (-1)) ^ m := by
-        rw [add_pow (1 + X : ℂ[X]) (-1) m, mul_sum]
-        refine sum_congr rfl fun l _ ↦ ?_
-        rw [map_mul, map_pow, map_neg, map_one, C_eq_natCast, pow_add]
-        ring
-      _ = _ := by rw [show (1 + X : ℂ[X]) + (-1) = X by ring]
-  have hc := congrArg (fun p : ℂ[X] ↦ p.coeff b) h
-  simpa only [finsetSum_coeff, coeff_C_mul, coeff_one_add_X_pow, coeff_mul_X_pow', ite_eq_left hm]
-    using hc
-
 private noncomputable def simonsCoeff (n k : ℕ) : ℂ := (n.choose k : ℂ) * ((n + k).choose k : ℂ)
 
--- Simons's polynomial identity (Equation (61) in Adegoke).
+-- Simons's polynomial identity (Adegoke, Equation (61)) is shifted Legendre reflection at `-X`.
 private lemma simons_polynomial (n : ℕ) :
     ∑ k ∈ range (n + 1), C ((-1) ^ (n - k) * simonsCoeff n k) * (1 + X : ℂ[X]) ^ k =
       ∑ k ∈ range (n + 1), C (simonsCoeff n k) * X ^ k := by
-  ext j
-  simp only [finsetSum_coeff, coeff_C_mul, coeff_one_add_X_pow, coeff_X_pow]
-  by_cases hj : j ≤ n
-  · have hj' : j ∈ range (n + 1) := mem_range.mpr (by omega)
-    conv_rhs =>
-      rw [sum_eq_single_of_mem j hj' (fun k _ hk ↦ by simp [Ne.symm hk]), ite_eq_left rfl, mul_one]
-    rw [show n + 1 = j + (n - j + 1) by omega, sum_range_add,
-      sum_eq_zero (fun k hk ↦ by
-        rw [Nat.choose_eq_zero_of_lt (mem_range.mp hk), Nat.cast_zero, mul_zero]), zero_add]
-    calc
-      _ = (n.choose j : ℂ) * ∑ l ∈ range (n - j + 1),
-          (-1 : ℂ) ^ (n - j - l) * ((n - j).choose l : ℂ) * ((n + j + l).choose n : ℂ) := by
-        rw [mul_sum]
-        refine sum_congr rfl fun l _ ↦ ?_
-        have hc : (n.choose (j + l) : ℂ) * ((j + l).choose j : ℂ) =
-            (n.choose j : ℂ) * ((n - j).choose l : ℂ) := by
-          exact_mod_cast (Nat.choose_mul (n := n) (show j ≤ j + l by omega)).trans
-            (by rw [Nat.add_sub_cancel_left])
-        have hs : (n + (j + l)).choose (j + l) = (n + j + l).choose n := by
-          simpa only [Nat.add_assoc] using (Nat.choose_symm_add (a := n) (b := j + l)).symm
-        simp only [simonsCoeff, hs, show n - (j + l) = n - j - l by omega]
-        calc
-          _ = (-1 : ℂ) ^ (n - j - l) * ((n + j + l).choose n : ℂ) *
-                ((n.choose (j + l) : ℂ) * ((j + l).choose j : ℂ)) := by ring
-          _ = _ := by rw [hc]; ring
-      _ = simonsCoeff n j := by
-        rw [sum_shifted_choose _ _ _ (Nat.sub_le n j),
-          show n - (n - j) = j by omega, simonsCoeff]
-  · have hk_lt (k : ℕ) (hk : k ∈ range (n + 1)) : k < j := by
-      have := mem_range.mp hk
-      omega
-    rw [sum_eq_zero (fun k hk ↦ by
-      rw [Nat.choose_eq_zero_of_lt (hk_lt k hk), Nat.cast_zero, mul_zero]),
-      sum_eq_zero (fun k hk ↦ by simp [(hk_lt k hk).ne.symm])]
+  have h := (shiftedLegendre_eval_symm n (-X : ℂ[X])).symm
+  simp only [sub_neg_eq_add, shiftedLegendre, map_sum, map_mul, map_pow, aeval_X,
+    map_neg, map_one, map_natCast, Nat.choose_symm_add (a := n), mul_sum] at h
+  have cancel_sign (k : ℕ) : (-1 : ℂ[X]) ^ k * (-1) ^ k = 1 := by
+    rw [← mul_pow]
+    simp
+  refine Eq.trans ?_ (h.trans ?_)
+  · refine sum_congr rfl fun k hk ↦ ?_
+    have hkn : k ≤ n := Nat.le_of_lt_succ (mem_range.mp hk)
+    have sign : (-1 : ℂ[X]) ^ n * (-1) ^ k = (-1) ^ (n - k) := by
+      calc
+        _ = (-1 : ℂ[X]) ^ (n - k + k) * (-1) ^ k := by rw [Nat.sub_add_cancel hkn]
+        _ = _ := by rw [pow_add, mul_assoc, cancel_sign, mul_one]
+    simp only [simonsCoeff, map_mul, map_pow, map_neg, map_one, C_eq_natCast, ← mul_assoc]
+    rw [sign]
+  · refine sum_congr rfl fun k _ ↦ ?_
+    rw [neg_eq_neg_one_mul (X : ℂ[X]), mul_pow]
+    simp only [simonsCoeff, map_mul, C_eq_natCast]
+    rw [show (-1 : ℂ[X]) ^ k * (n.choose k : ℂ[X]) * ((n + k).choose k : ℂ[X]) *
+          ((-1) ^ k * X ^ k) = (-1) ^ k * (-1) ^ k * ((n.choose k : ℂ[X]) *
+            ((n + k).choose k : ℂ[X])) * X ^ k by ring, cancel_sign, one_mul]
 
 /-- **Simons-type identity for generalized central binomial coefficients.** Let $\binom{a}{b}$
 denote the generalized binomial coefficient $\Gamma(a+1)/(\Gamma(b+1)\Gamma(a-b+1))$. For every
