@@ -31,8 +31,8 @@ Let `f : M → N` be a `C^n` submersion at every point, in the sense of Mathlib'
   `f`;
 * if `f` is surjective, smoothness of a map `F` out of `N` can be tested on `F ∘ f`: for `m ≤ n`,
   `F` is `C^m` exactly when `F ∘ f` is;
-* if `f` is surjective, every `C^m` map out of `M` that takes equal values at points with equal
-  images under `f` is `Φ' ∘ f` for exactly one `C^m` map `Φ'` out of `N`;
+* if `f` is surjective and `m ≤ n`, every `C^m` map out of `M` that takes equal values at points
+  with equal images under `f` is `Φ' ∘ f` for exactly one `C^m` map `Φ'` out of `N`;
 * if `f₁ : M → N₁` and `f₂ : M → N₂` are surjective submersions identifying the same points of
   `M`, exactly one `C^n` diffeomorphism `e : N₁ ≃ N₂` satisfies `e ∘ f₁ = f₂`.
 
