@@ -24,9 +24,10 @@ set_option autoImplicit false
 namespace Cslib.Algorithms.Lean.ShoupMultiplication
 
 /-- With `β = 16`, `p = 7` and `W = 6`, the precomputed word is `W' = ⌊6 * 16 / 7⌋ = 13`. For every
-input `T < 16`, such as `T = 11`, where `Q = 8`, `r = 66 - 56 = 10`, the low words `2` and `8`
-of `66` and `56` wrap around and the conditional subtraction is taken, the remainder candidate is
-the difference of the low words modulo `16`, and one conditional subtraction gives `6 * T % 7`. -/
+input `T < 16`, the remainder candidate `r` is the difference of the low words modulo `16`, and one
+conditional subtraction gives `6 * T % 7`. For `T = 11`, `Q = 8` and `r = 66 - 56 = 10`: the low
+words `2` and `8` of `66` and `56` wrap around, `(2 - 8) % 16 = 10`, and the subtraction is taken,
+`10 - 7 = 3 = 66 % 7`. -/
 example (T : ℕ) (hT : T < 16) :
     let Q : ℕ := 13 * T / 16
     let r : ℤ := 6 * T - Q * 7
