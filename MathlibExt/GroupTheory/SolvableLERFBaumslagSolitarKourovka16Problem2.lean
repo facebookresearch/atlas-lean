@@ -493,9 +493,8 @@ private theorem bs23_not_locally_embeddable : ¬ IsLocallyEmbeddableIntoFinite B
 The one-relator group $\langle a,b \mid a b^2 a^{-1} = b^3\rangle$ is not locally embeddable
 into finite groups. Source: E. I. Khukhro and V. D. Mazurov (eds.), *Unsolved Problems in
 Group Theory: The Kourovka Notebook*, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved
-Problems, Problem 3.15 (M. I. Kargapolov), https://arxiv.org/html/1401.0300v49#p1508. The Archive
-cites A. I. Budkin and V. A. Gorbunov, *Quasivarieties of algebraic systems*, Algebra and Logic
-14 (1975), no. 2, 73–84, https://doi.org/10.1007/BF01668420, and records Yu. I. Merzlyakov's
+Problems, Problem 3.15 (M. I. Kargapolov), https://arxiv.org/abs/1401.0300v49. The Archive cites
+A. I. Budkin and V. A. Gorbunov, Algebra and Logic 14 (1975), 73-84, and records Yu. I. Merzlyakov's
 example using this group (1969).
 -/
 public theorem oneRelatorGroupsLocallyEmbeddable_refuted :
