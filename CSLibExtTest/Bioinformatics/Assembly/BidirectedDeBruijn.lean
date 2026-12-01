@@ -85,4 +85,10 @@ private def reads : List Word := [[], [A], [A,T], [T,A], [A,A], [T,T], [A,C,T],
 #guard (dnaKey (k := 1) ⟨windowDart dnaComplement [T,A], by constructor <;> rfl⟩).toList
   == [0,1,0,0]
 
+-- Clients can recover an observed contiguous window without unfolding either table.
+example {k : ℕ} {rs : List Word} {d : Dart (Fin 4)} (hd : d ∈ dnaEdges k rs) :
+    ∃ r ∈ rs, ∃ w : Word, w.length = k + 1 ∧ w <:+: r ∧ normal (windowDart dnaComplement w) = d := by
+  obtain ⟨r, hr, w, hw, he⟩ := mem_edges.mp (mem_dnaEdges.mp hd)
+  exact ⟨r, hr, w, (mem_kmers_iff.mp hw).1, (mem_kmers_iff.mp hw).2, he⟩
+
 end Cslib.Bioinformatics.Assembly.BidirectedDeBruijnTest

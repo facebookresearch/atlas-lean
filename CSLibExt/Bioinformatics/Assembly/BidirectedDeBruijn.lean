@@ -11,6 +11,7 @@ module
 public import CSLibExt.Bioinformatics.Assembly.DeBruijn
 public import CSLibExt.Algorithms.Lean.Sort.Radix
 public import Mathlib.Data.Bool.Basic
+public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.List.Lex
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Prod.Lex.Basic
@@ -130,7 +131,9 @@ def normal [LinearOrder α] (d : Dart α) : Dart α := min d (flip d)
 @[simp] theorem normal_flip [LinearOrder α] (d : Dart α) : normal (flip d) = normal d := by
   simp [normal, min_comm]
 
-private theorem mem_kmers_iff {k : ℕ} {s w : List α} :
+/-- A word occurs among the `k`-mers of `s` exactly when it has length `k` and is a contiguous
+subword of `s`. Membership does not count repeated occurrences. -/
+theorem mem_kmers_iff {k : ℕ} {s w : List α} :
     w ∈ kmers k s ↔ w.length = k ∧ w <:+: s := by
   constructor
   · rintro h
@@ -153,33 +156,15 @@ private theorem rc_mem_kmers {c : α → α} (hc : Function.Involutive c) {s w :
     exact mem_kmers_iff.mpr ⟨by simpa [rc] using hl, (hi.map c).reverse⟩
   exact ⟨fun h => by simpa [rc_rc hc] using go h, fun h => by simpa [rc_rc hc] using go h⟩
 
-/-- The sorted support of an ordered list: sort first, then collapse equal runs. -/
-def support {β : Type*} [LinearOrder β] (xs : List β) : List β :=
-  (xs.mergeSort (fun a b => decide (a ≤ b))).destutter (· ≠ ·)
-
-private theorem support_eq {β : Type*} [LinearOrder β] (xs : List β) :
-    support xs = (xs.mergeSort (fun a b => decide (a ≤ b))).dedup := by
-  have h : (xs.mergeSort (fun a b => decide (a ≤ b))).Pairwise (· ≤ ·) := by
-    simpa only [decide_eq_true_eq] using List.pairwise_mergeSort
-      (le := fun a b : β => decide (a ≤ b)) (by intro a b c; simpa using @le_trans β _ a b c)
-      (by simpa using @le_total β _) xs
-  exact h.destutter_eq_dedup
-
-@[simp] theorem mem_support {β : Type*} [LinearOrder β] {xs : List β} {x : β} :
-    x ∈ support xs ↔ x ∈ xs := by simp [support_eq, List.mem_mergeSort]
-
-theorem nodup_support {β : Type*} [LinearOrder β] (xs : List β) : (support xs).Nodup := by
-  rw [support_eq]
-  exact List.nodup_dedup _
-
-/-- Vertex support includes an exact-length read even when that read yields no edge. -/
+/-- The vertices are the sorted set of observed canonical `k`-mers, including those from reads
+of length exactly `k`, even when those reads yield no edge. -/
 def vertices [LinearOrder α] (c : α → α) (k : ℕ) (reads : List (List α)) : List (List α) :=
-  support ((reads.flatMap (kmers k)).map fun w => (ofLex (signed c w)).1)
+  ((reads.flatMap (kmers k)).map fun w => (ofLex (signed c w)).1).toFinset.sort (· ≤ ·)
 
 /-- All and only the molecules of the observed `k`-mers occur as vertices. -/
 theorem mem_vertices [LinearOrder α] {c : α → α} {k : ℕ} {rs : List (List α)} {v : List α} :
     v ∈ vertices c k rs ↔ ∃ r ∈ rs, ∃ w ∈ kmers k r, (ofLex (signed c w)).1 = v := by
-  simp only [vertices, mem_support, List.mem_map, List.mem_flatMap]
+  simp only [vertices, Finset.mem_sort, List.mem_toFinset, List.mem_map, List.mem_flatMap]
   grind
 
 /-- One normalized full dart for each window occurrence, separately within each read. -/
@@ -188,11 +173,13 @@ def records [LinearOrder α] (c : α → α) (k : ℕ) (rs : List (List α)) : L
 
 /-- Edge support: sorted, distinct representatives, with no occurrence multiplicities. -/
 def edges [LinearOrder α] (c : α → α) (k : ℕ) (rs : List (List α)) : List (Dart α) :=
-  support (records c k rs)
+  (records c k rs).toFinset.sort (· ≤ ·)
 
-private theorem mem_edges [LinearOrder α] {c : α → α} {k : ℕ} {rs : List (List α)} {d : Dart α} :
+/-- A dart belongs to the edge table exactly when it is the normalized signed dart of a
+length-`k + 1` window of a single input read. This records support, not multiplicity. -/
+theorem mem_edges [LinearOrder α] {c : α → α} {k : ℕ} {rs : List (List α)} {d : Dart α} :
     d ∈ edges c k rs ↔ ∃ r ∈ rs, ∃ w ∈ kmers (k + 1) r, normal (windowDart c w) = d := by
-  simp only [edges, records, mem_support, List.mem_map, List.mem_flatMap]
+  simp only [edges, records, Finset.mem_sort, List.mem_toFinset, List.mem_map, List.mem_flatMap]
   grind
 
 /-- Decode the two slots of an oriented dart as a directed pair. -/
@@ -330,8 +317,7 @@ def radixTable {k : ℕ} (xs : List {d : Dart (Fin 4) // HasWidth k d}) :=
 
 open Cslib.Algorithms.Lean.TimeM in
 /-- The actual radix-and-reduce output has no repeats, retains exactly the input support, and
-is ordered by the fixed-width digit vectors. Key formation and reduction are not part of the
-radix cost. -/
+is ordered by the fixed-width digit vectors. This theorem states no running-time bound. -/
 theorem radixTable_spec {k : ℕ} (xs : List {d : Dart (Fin 4) // HasWidth k d}) :
     (radixTable xs).Nodup ∧ (∀ x, x ∈ radixTable xs ↔ x ∈ xs) ∧
       (radixTable xs).Pairwise (fun a b => dnaKey a ≤ dnaKey b) := by
@@ -349,7 +335,7 @@ def dnaEdges (k : ℕ) (rs : List (List (Fin 4))) : List (Dart (Fin 4)) :=
 /-- Radix-reduced edges agree in support with the generic construction on every input. -/
 theorem mem_dnaEdges {k : ℕ} {rs : List (List (Fin 4))} {d : Dart (Fin 4)} :
     d ∈ dnaEdges k rs ↔ d ∈ edges dnaComplement k rs := by
-  simp only [dnaEdges, List.mem_map, edges, mem_support]
+  simp only [dnaEdges, List.mem_map, edges, Finset.mem_sort, List.mem_toFinset]
   constructor
   · rintro ⟨x, hx, rfl⟩
     exact (List.mem_attachWith _ _).mp ((radixTable_spec _).2.1 x |>.mp hx)
