@@ -26,3 +26,5 @@
 - [Somatic allelic fraction increases with purity](somatic-af-mono-purity.md)
 - [Somatic allelic fraction decreases with copy number](somatic-af-anti-copy.md)
 - [Somatic allelic fraction increases with multiplicity](somatic-af-mono-mult.md)
+
+- [Allele-specific copy number from logR and BAF](allele-specific-copy-number-from-logr-and-baf/README.md)
