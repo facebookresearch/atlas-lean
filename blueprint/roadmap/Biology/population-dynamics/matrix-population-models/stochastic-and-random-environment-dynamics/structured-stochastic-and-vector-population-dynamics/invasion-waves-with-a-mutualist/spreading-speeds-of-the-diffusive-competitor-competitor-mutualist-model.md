@@ -34,7 +34,7 @@ $$
 a_1 = \frac{1}{b^2}\Big( b(1+mL) + (2-b) ml - 2\sqrt{ml(1-b)\big(b(1+mL) + ml\big)} \Big),
 $$
 
-the invasion ends in coexistence $E_7^+$ with a single spreading speed; otherwise it ends in extinction of the resident $p_1$ (state $(0,1,L) = E_4$; the source's Theorem 3 prints "the resident extinction $E_6$", but $E_6 = (1,0,L+l)$ is the state the invasion starts from, and with $p_1$ extinct the mutualist settles at its own capacity $L$). In all cases the slowest spreading speed is at least $c_1 = 2\sqrt{\beta D_2 (1-b)}$; if $D_1 \le 2 D_2$ and $\frac{ab-1}{1-b} \le \frac{\beta}{\alpha}\big(2 - \frac{D_1}{D_2}\big)$, both competitors spread at this speed, and when the outcome is $E_7^+$ the system is linearly determinate.
+the invasion ends in coexistence $E_7^+$, with a single spreading speed equal to the wave speed of a travelling wave connecting $E_6$ to $E_7^+$; otherwise it ends in extinction of the resident $p_1$ (state $(0,1,L) = E_4$; the source's Theorem 3 prints "the resident extinction $E_6$", but $E_6 = (1,0,L+l)$ is the state the invasion starts from, and with $p_1$ extinct the mutualist settles at its own capacity $L$). In all cases the slowest spreading speed is at least $c_1 = 2\sqrt{\beta D_2 (1-b)}$; if $D_1 \le 2 D_2$ and $\frac{ab-1}{1-b} \le \frac{\beta}{\alpha}\big(2 - \frac{D_1}{D_2}\big)$, both competitors spread at this speed, and when the outcome is $E_7^+$ the system is linearly determinate.
 
 ## Depends on
 

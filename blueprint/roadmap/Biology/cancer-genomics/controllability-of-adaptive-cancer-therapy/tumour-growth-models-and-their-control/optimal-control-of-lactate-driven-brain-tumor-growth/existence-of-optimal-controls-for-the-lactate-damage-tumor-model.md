@@ -33,7 +33,7 @@ with non-negative weights not all zero (H10).
 
 **Theorem.**
 
-1. (Well-posedness) For every admissible-type control the state system has a unique weak solution with $0 \le \varphi \le N$, $0 \le \sigma \le M$, $0 < z < 1$, the regularity $\varphi \in H^1(0,T;H^1) \cap L^\infty(0,T;H^2) \cap L^2(0,T;H^3)$, $z \in H^1(0,T;H^1) \cap L^\infty(0,T;H^2)$, and a uniform a-priori bound on bounded sets of controls; the solution depends continuously on the controls.
+1. (Well-posedness) For every admissible-type control the state system has a unique weak solution with $0 \le \varphi \le N$, $0 \le \sigma \le M$ for a constant $M = M(M_0, S^*)$ depending only on $M_0$ and $S^*$, $0 < z < 1$, the regularity $\varphi \in H^1(0,T;H^1) \cap L^\infty(0,T;H^2) \cap L^2(0,T;H^3)$, $z \in H^1(0,T;H^1) \cap L^\infty(0,T;H^2)$, and a uniform a-priori bound on bounded sets of controls; the solution depends continuously on the controls.
 2. (Separation) On each bounded control set there are constants $0 < r_* \le r^* < 1$ with $r_* \le z \le r^*$ a.e. in $Q$, so the singular graph $\beta$ is never active at the degenerate values.
 3. (Existence) The problem $\min_{\boldsymbol{\chi} \in \mathcal{U}_{ad}} \mathcal{J}$ has at least one minimizer $\boldsymbol{\chi}^*$.
 

@@ -12,7 +12,7 @@ with initial data $T(0) \ge 0$, $V(0) \ge 0$, $i(0,\cdot) \in L^1_+(0,\infty)$. 
 
 $$ Q = K P\big[\Lambda P + c(r-\mu)\big] - c^2 r . $$
 
-If $Q > 0$, there is a unique positive equilibrium, with
+There is a positive equilibrium if and only if $Q > 0$; it is then unique, with
 
 $$ \bar T = \frac{c}{P}, \qquad \int_0^\infty \bar i(a)\, da = \frac{Q}{P\,[K(N\sigma\beta_1 + c\beta_2) + c r]}, \qquad \bar V = \frac{N\sigma}{c}\int_0^\infty \bar i(a)\,da , $$
 

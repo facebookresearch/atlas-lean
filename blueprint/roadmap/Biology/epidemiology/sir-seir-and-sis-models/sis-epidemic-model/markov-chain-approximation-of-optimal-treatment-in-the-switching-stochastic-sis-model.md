@@ -2,9 +2,9 @@
 
 **Model.** Let $\alpha(t)$ be a continuous-time Markov chain on $\mathcal M=\{1,\dots,m_0\}$ with generator $\Lambda=(\Lambda_{\iota\ell})$, and $w(t)$ an independent standard Brownian motion. The normalized SIS model with regime-switching parameters, white-noise perturbation $\lambda_{\alpha}\to\lambda_\alpha+\sigma_\alpha\dot w$ of the contact rate, and a treatment (or isolation) control $C(t)\ge0$ that raises the recovery rate is
 
-$$dS=\big[\mu_{\alpha}-\lambda_{\alpha}SI+\gamma_{\alpha}I-\mu_{\alpha}S\big]dt-\sigma_{\alpha}SI\,dw,\qquad dI=\big[\lambda_{\alpha}SI-(\mu_{\alpha}+\gamma_{\alpha}+C)I\big]dt+\sigma_{\alpha}SI\,dw,$$
+$$dS=\big[\mu_{\alpha}-\lambda_{\alpha}SI+(\gamma_{\alpha}+C)I-\mu_{\alpha}S\big]dt-\sigma_{\alpha}SI\,dw,\qquad dI=\big[\lambda_{\alpha}SI-(\mu_{\alpha}+\gamma_{\alpha}+C)I\big]dt+\sigma_{\alpha}SI\,dw,$$
 
-with $\alpha=\alpha(t)$, $C(t)$ taking values in a compact set $\mathcal U\subset[0,\infty)$ containing $0$, and $\mu_\ell$, $\gamma_\ell$, $\lambda_\ell$ nonnegative for each $\ell\in\mathcal M$ (the source's assumption (A)).
+with $\alpha=\alpha(t)$, $C(t)$ taking values in a compact set $\mathcal U\subset[0,\infty)$ containing $0$, and $\mu_\ell$, $\gamma_\ell$, $\lambda_\ell$ nonnegative for each $\ell\in\mathcal M$ (the source's assumption (A)). Treated or isolated individuals return to the susceptible class: the source's (2.4) omits the term $CI$ from the $S$-equation, but then $d(S+I)=[\mu_\alpha(1-S-I)-CI]\,dt$, so for $C\equiv c_0>0$ the conservation $S+I=1$ asserted by its Theorem 2.1 fails at once; with the term, $d(S+I)=\mu_\alpha(1-S-I)\,dt$, and the equation for $I$ below (its (2.5)) is unchanged.
 
 **Theorem (well-posedness).** For $(s_0,i_0)\in(0,1)^2$ with $s_0+i_0=1$, any $\ell_0\in\mathcal M$ and constant control $C\equiv c_0\in\mathcal U$, there is a unique global solution with $(S(t),I(t))\in(0,1)^2$ and $S(t)+I(t)=1$ for all $t\ge0$, almost surely. Hence $I$ solves the switching stochastic logistic equation
 

@@ -4,7 +4,7 @@
 
 $$U_{ad}=\{u\in L^\infty(0,T):\ 0\le u(t)\le M_{tol}\ \text{a.e.}\}.$$
 
-Cells move with a *nonlocal* velocity depending on the convolution $w_p(t,x)=\int_\Omega K(x,y)\,p(t,y)\,dy$ (long-range cell–cell interaction), proliferate at rate $F(p)$ and are killed at rate $C(d,p)$; the drug diffuses and is supplied through $\Gamma(I,d)$:
+Cells move with a *nonlocal* velocity depending on the convolution $w_p(t,x)=\int_\Omega K(x,y)\,p(t,y)\,dy$ over a fixed domain $\Omega\subseteq\mathbb{R}^N$ of nonlocal sensitivity (long-range cell–cell interaction), proliferate at rate $F(p)$ and are killed at rate $C(d,p)$; the drug diffuses and is supplied through $\Gamma(I,d)$:
 
 $$\partial_t p+\operatorname{div}\bigl(\mathrm V[w_p]\,p\bigr)=F(p)-C(d,p),\qquad \partial_t d-\operatorname{div}\bigl(D(x)\nabla d\bigr)=\Gamma(I(t),d),$$
 

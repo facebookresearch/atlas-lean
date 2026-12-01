@@ -38,7 +38,7 @@ and it is globally asymptotically stable on the interior of $\Omega$.
 
 ## Expansion
 
-$R_0$ comes from the next-generation matrix of the infected subsystem $(I, C, A)$. The infectiousness of the treated and AIDS classes is weighted by $\eta_C$, $\eta_A$ and by the expected time an infected person spends in each class, which explains the factors $\eta_C\phi\xi_1$ and $\rho\eta_A\xi_2$ in $\mathcal{N}$. Global stability of both equilibria is proved by Lyapunov's direct method combined with LaSalle's invariance principle. The equilibrium formulas show that the endemic state exists exactly when $\Lambda\mathcal{N} > \mu\mathcal{D}$, i.e. when $R_0 > 1$.
+$R_0$ comes from the next-generation matrix of the infected subsystem $(I, C, A)$. The infectiousness of the treated and AIDS classes is weighted by $\eta_C$, $\eta_A$ and by the expected time an infected person spends in each class, which explains the factors $\eta_C\phi\xi_1$ and $\rho\eta_A\xi_2$ in $\mathcal{N}$. Global stability of both equilibria is proved by Lyapunov's direct method combined with LaSalle's invariance principle; for the endemic equilibrium a working Volterra function is $V_S+V_I+\frac{\beta\eta_CS^*+\omega}{\xi_2}V_C+\frac{\beta\eta_AS^*+\alpha}{\xi_1}V_A$ with $V_x=x-x^*-x^*\ln(x/x^*)$. The source's proof of its Theorem 2 uses the weights $\omega/\xi_2$ and $\alpha/\xi_1$, which drop the infectiousness of $C$ and $A$; with them $\dot V$ can be positive (for $\Lambda=10$ and all other parameters $1$, it equals $7275/3146$ at $(S^*,2I^*,4C^*,4A^*)$). The equilibrium formulas show that the endemic state exists exactly when $\Lambda\mathcal{N} > \mu\mathcal{D}$, i.e. when $R_0 > 1$.
 
 ## Sources
 

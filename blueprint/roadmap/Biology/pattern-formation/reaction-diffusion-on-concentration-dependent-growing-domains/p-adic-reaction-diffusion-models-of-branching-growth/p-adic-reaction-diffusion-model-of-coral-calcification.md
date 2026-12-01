@@ -6,7 +6,7 @@ $$ \boldsymbol{D}^\alpha u(x) = \frac{1 - p^{\alpha}}{1 - p^{-\alpha-1}} \int_{\
 
 restricted (as $\overline{\boldsymbol{D}}^\alpha$) to locally constant functions supported in $\mathbb{Z}_p$.
 
-**Chemistry.** With the reactions $\mathrm{CO_2 + H_2O + CO_3^{2-}} \to 2\,\mathrm{HCO_3^-}$ (rate $k_1$) and $\mathrm{Ca^{2+} + 2\,HCO_3^-} \to \mathrm{CaCO_3 + H_2O + CO_2}$ (rate $k_2$), mass-action kinetics for carbonate $u$, calcium $v$ and calcium carbonate $w$, together with the conservation identities $[\mathrm{CO_2}] = z_0 - s$ and $s = v - u + u_0 - v_0$ for bicarbonate $s$ (no initial products), reduce the system to three species. Letting only carbonate and calcium diffuse and nondimensionalizing gives
+**Chemistry.** With the reactions $\mathrm{CO_2 + H_2O + CO_3^{2-}} \to 2\,\mathrm{HCO_3^-}$ (rate $k_1$) and $\mathrm{Ca^{2+} + 2\,HCO_3^-} \to \mathrm{CaCO_3 + H_2O + CO_2}$ (rate $k_2$), the source's rate equations for carbonate $u$, calcium $v$ and calcium carbonate $w$ (its (7)-(11), mass action with $\partial_t s = k_1' u z - k_2 v s^2$, which omits the stoichiometric factor $2$ of bicarbonate; with that factor $s$ doubles, $[\mathrm{CO_2}] = z_0 - s/2$, and the reduced system below keeps its form with $k_2$ replaced by $4k_2$), together with the conservation identities $[\mathrm{CO_2}] = z_0 - s$ and $s = v - u + u_0 - v_0$ for bicarbonate $s$ (no initial products), reduce the system to three species. Letting only carbonate and calcium diffuse and nondimensionalizing gives
 
 $$ \partial_t u = -\overline{\boldsymbol{D}}^\alpha u - u (u - v + \sigma - \beta), \qquad \partial_t v = -d\, \overline{\boldsymbol{D}}^\alpha v - \eta v (v - u + \beta)^2, \qquad \partial_t w = \eta v (v - u + \beta)^2, $$
 

@@ -27,13 +27,13 @@ $$
 \boldsymbol m^*(d,m) = \frac{4q(1-q)}{1 + \sqrt{1 - C(d,m)\,4q(1-q)}}, \qquad C(d,m) = \frac{-1 + 2m + d^2}{m^2},
 $$
 
-and with $\tau = \inf\{t : m_t \in \{0,1\}\}$ the stopped process $y^{N^2}_{\cdot\wedge\tau}$ converges weakly to the one-dimensional diffusion on $\Gamma$ (the source's (12))
+and with $\tau = \inf\{t : m_t \in \{0,\bar m\}\}$ (on $\Gamma$ the specialist counts are $N(1-m\pm(2q-1))/2$, so $\Gamma\cap S$ ends at $m = \bar m := 1 - |2q-1|$, where the less favoured specialist goes extinct; the source writes $\{0,1\}$, which are the endpoints only when $q = 1/2$) the stopped process $y^{N^2}_{\cdot\wedge\tau}$ converges weakly to the one-dimensional diffusion on $\Gamma$ (the source's (12))
 
 $$
-\boldsymbol m^*_t = \boldsymbol m^*_0 + \int_0^t \beta_{\boldsymbol m^*}\,ds + \int_0^t \alpha_{\boldsymbol m^*}\,dw_s, \qquad \boldsymbol m^* \in [0,1],
+\boldsymbol m^*_t = \boldsymbol m^*_0 + \int_0^t \beta_{\boldsymbol m^*}\,ds + \int_0^t \alpha_{\boldsymbol m^*}\,dw_s, \qquad \boldsymbol m^* \in [0,\bar m],
 $$
 
-stopped when it first reaches $\{0,1\}$, where $w$ is a standard Brownian motion in $\mathbb{R}$ and the coefficients, evaluated at the current point of $\Gamma$, are (the source's (10) and (11))
+stopped when it first reaches $\{0,\bar m\}$, where $w$ is a standard Brownian motion in $\mathbb{R}$ and the coefficients, evaluated at the current point of $\Gamma$, are (the source's (10) and (11))
 
 $$
 \beta_{\boldsymbol m^*} = \frac12\frac{\partial^2\boldsymbol m^*}{\partial d^2}a_{dd} + \frac12\frac{\partial^2\boldsymbol m^*}{\partial m^2}a_{mm} + \frac{\partial^2\boldsymbol m^*}{\partial d\,\partial m}a_{dm}, \qquad \alpha_{\boldsymbol m^*} = \sqrt{\Big(\frac{\partial\boldsymbol m^*}{\partial d}\Big)^2 a_{dd} + \Big(\frac{\partial\boldsymbol m^*}{\partial m}\Big)^2 a_{mm} + 2\,\frac{\partial\boldsymbol m^*}{\partial d}\frac{\partial\boldsymbol m^*}{\partial m}\,a_{dm}}.

@@ -36,7 +36,7 @@ Since $\beta\ge\beta_{\min}>0$, the time change $\tau=g(t)=\int_0^t\beta(s-h_1)\
 
 $$\dot\varepsilon(\tau)=B_0(\tau)\varepsilon(\tau)+B_1\varepsilon(\tau-\eta(\tau))+H(\tau,\varepsilon(\tau))\varepsilon(\tau),\qquad B_0(\tau)=A_0(g^{-1}(\tau)),\quad B_1=A_1,\quad H(\tau,\varepsilon)=G(g^{-1}(\tau),\varepsilon),$$
 
-with the time-varying delay $\eta(\tau)=\tau-g(g^{-1}(\tau)-h)$, which satisfies $\beta_{\min}h\le\eta(\tau)\le\beta_{\max}h=\bar\eta$; the term $H(\tau,\varepsilon)\varepsilon$ is of higher order. While the state stays in the rectangle $[0,1]\times[0,\bar I]$ ($S\in[0,1]$, $I\in[0,\bar I]$, with $I_{\max}\le\bar I\le1$), $B_0(\tau)$ lies in the polytope (the source's (16))
+with the time-varying delay $\eta(\tau)=\tau-g(g^{-1}(\tau)-h)$, which satisfies $\beta_{\min}h\le\eta(\tau)\le\beta_{\max}h=\bar\eta$; the term $H(\tau,\varepsilon)\varepsilon$ is of higher order. While the state stays in the rectangle $[0,1]\times[0,\bar I]$ ($S\in[0,1]$, $I\in[0,\bar I]$, where $0<\bar I\le1$ bounds $I$ along the trajectory; the source takes $\bar I$ at least its ICU threshold $I_{\max}$), $B_0(\tau)$ lies in the polytope (the source's (16))
 
 $$B_0(\tau)\in\operatorname{Co}\{C_1,C_2,C_3\},\qquad C_1=\begin{pmatrix}0&1\\0&0\end{pmatrix},\quad C_2=\begin{pmatrix}0&1\\0&-\bar I\end{pmatrix},\quad C_3=\begin{pmatrix}0&1\\-\bar I&-\bar I\end{pmatrix}.$$
 

@@ -12,7 +12,7 @@ where $U_t \in [0,1]$ is the agent's activity level, $\eta > 0$ a baseline rate,
 
 $$ -\frac{d v_t(s)}{dt} + (\gamma + \eta)\, v_t(s) = \eta\, \bar\phi(a) + \min_{u \in [0,1]} \Bigl( \lambda^{SA} \beta_t \bigl( \bar\phi(a) - v_t(s) \bigr) - \alpha \Bigr) u. $$
 
-2. (Proposition 3) Suppose also $\gamma > 0$, $\bar\phi(i) > 0$ and $\beta_t \equiv \bar\beta$. Set
+2. (Proposition 3) Suppose also $\gamma > 0$, $\bar\phi(a) > 0$ and $\beta_t \equiv \bar\beta$. (The source assumes $\bar\phi(i) > 0$; that gives $\bar\phi(a) > 0$ when $c^h(a) \ge 0$ and $\bar\phi(r) \ge 0$, but not in general, since $\bar\phi(a)$ also contains $\lambda^{AR}\bar\phi(r)$, and the threshold below divides by $\bar\phi(a)$.) Set
 
 $$ \bar\beta^{\mathrm{crit}} = \frac{\alpha}{\lambda^{SA} \bar\phi(a)} \Bigl( 1 + \frac{\eta}{\gamma} \Bigr). $$
 

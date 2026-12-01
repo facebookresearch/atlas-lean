@@ -10,11 +10,11 @@ where $D = d\, \frac{(L/T)^l}{s' + (L/T)^l}$ is the ratio-dependent CD8$^+$ kill
 
 $$ \partial_t f + \nabla \cdot (F(x, U) f) = \tfrac{1}{2} \nabla \cdot (S^2 \nabla f) \ \text{ in } \Omega \times (0, T_f), \qquad \Bigl( \tfrac{\sigma_j^2}{2} \partial_{x_j} f - F_j f \Bigr)_j \cdot \hat n = 0 \ \text{ on } \partial\Omega, \qquad f(\cdot, 0) = f_0. $$
 
-The therapy $U = (u_1, u_2)$ ranges over $U_{ad} = \{ U \in L^2(0,T) : 0 \le u_i(t) \le D_i \text{ for all } t \in [0,T],\ i = 1,2 \}$ with dose bounds $D_i > 0$ (the source's admissible set) and minimizes
+The therapy $U = (u_1, u_2)$ ranges over $U_{ad} = \{ U \in L^2(0,T_f)^2 : 0 \le u_i(t) \le D_i \text{ for all } t \in [0,T_f],\ i = 1,2 \}$ with dose bounds $D_i > 0$ (the source's admissible set) and minimizes
 
-$$ J(f, U) = \frac{\alpha}{2} \int_Q (f - f^*)^2 \, dx\, dt + \frac{\nu_1}{2} \int_0^T u_1^2\, dt + \frac{\nu_2}{2} \int_0^T u_2^2\, dt $$
+$$ J(f, U) = \frac{\alpha}{2} \int_Q (f - f^*)^2 \, dx\, dt + \frac{\nu_1}{2} \int_0^{T_f} u_1^2\, dt + \frac{\nu_2}{2} \int_0^{T_f} u_2^2\, dt $$
 
-for a target density $f^*$ concentrated on low tumor burden.
+where $Q = \Omega \times (0, T_f)$ and $f^*$ is a target density concentrated on low tumor burden. (The source writes the control horizon as $[0,T]$; it is the final time $T_f$, and $T$ also names the tumor population.)
 
 **Theorem.**
 

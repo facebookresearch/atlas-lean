@@ -13,7 +13,7 @@ $$q(T) = \alpha_2(\varphi^*(T) - \varphi_\Omega) + \alpha_3, \qquad r(T) = \alph
 
 $$-\int_Q \varphi^*\Big(1 - \frac{\varphi^*}{N}\Big)(\chi_1 - \chi_1^*)\, q + \int_Q S(\varphi^*, z^*)(\chi_2 - \chi_2^*)\, r + \alpha_9 \int_Q \boldsymbol{\chi}^* \cdot (\boldsymbol{\chi} - \boldsymbol{\chi}^*) \ge 0.$$
 
-In particular, when $\alpha_9 > 0$ each optimal control is the pointwise projection of the corresponding adjoint-weighted sensitivity onto the box constraints (for $\chi_2$; for $\chi_1$ up to the additional $L^2(H^1)$-ball constraint).
+(The source's Theorem 6.2 prints the last term as $\alpha_9 \int_Q \boldsymbol{\chi} \cdot (\boldsymbol{\chi} - \boldsymbol{\chi}^*)$. The derivative of $\frac{\alpha_9}{2}\|\boldsymbol{\chi}\|^2_{L^2(Q)}$ at $\boldsymbol{\chi}^*$ in the direction $\boldsymbol{\chi} - \boldsymbol{\chi}^*$ is $\alpha_9 \int_Q \boldsymbol{\chi}^* \cdot (\boldsymbol{\chi} - \boldsymbol{\chi}^*)$, as written here; the printed form follows from this one, since the two differ by $\alpha_9\|\boldsymbol{\chi} - \boldsymbol{\chi}^*\|^2_{L^2(Q)} \ge 0$.) In particular, when $\alpha_9 > 0$, $\chi_2^*$ is the pointwise projection of $-S(\varphi^*, z^*)\,r/\alpha_9$ onto $[\underline{\chi}_2, \overline{\chi}_2]$, and $\chi_1^*$ is the $L^2(Q)$-projection of $\varphi^*(1 - \varphi^*/N)\,q/\alpha_9$ onto $\mathcal{U}^1_{ad}$, which is not pointwise in general because of the $L^2(0,T;H^1(\Omega))$-ball constraint.
 
 ## Depends on
 

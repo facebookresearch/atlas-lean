@@ -6,7 +6,7 @@ $$ {}^{\mathrm{MC}}_{L}D_t^{\alpha} f(t) = \frac{1}{\Gamma(1-\alpha)} \int_{t-L}
 
 which keeps the Caputo kernel but only remembers the window $[t-L, t]$.
 
-**Zero mean over a period.** If $s$ is absolutely continuous and $T$-periodic, then for every $L > 0$ and $\alpha \in (0,1]$
+**Zero mean over a period.** If $s$ is absolutely continuous and $T$-periodic, then for every $L > 0$ and $\alpha \in (0,1)$ (and for $\alpha = 1$ under the source's convention ${}^{\mathrm{MC}}_{L}D_t^{1} s = s'$)
 
 $$ \int_0^T {}^{\mathrm{MC}}_{L}D_t^{\alpha} s(t)\, dt = 0 . $$
 

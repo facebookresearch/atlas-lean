@@ -6,7 +6,7 @@ $$\dot s=-\beta si-us,\qquad \dot e=\beta si-\gamma e,\qquad \dot i=\gamma e-\mu
 
 The single-control systems are the cases $p\equiv0$ and $u\equiv0$; admissible controls are bounded measurable functions on $[0,T]$.
 
-**Theorem (vaccination-only problem).** For the problem of minimizing $\int_0^T\bigl(i(t)+u(t)^2\bigr)dt$ over $0\le u\le u_{\max}$ with fixed horizon $T$ and nonnegative initial data, there is a unique optimal solution, and the optimal control is
+**Theorem (vaccination-only problem).** For the problem of minimizing $\int_0^T\bigl(i(t)+u(t)^2\bigr)dt$ over $0\le u\le u_{\max}$ with fixed horizon $T$ and nonnegative initial data, there is an optimal solution, and every optimal control is
 
 $$u^*(t)=\min\Bigl\{\max\Bigl\{0,\ \frac{(\lambda_4(t)-\lambda_1(t))\,s(t)}{2}\Bigr\},\ u_{\max}\Bigr\},$$
 
@@ -16,7 +16,7 @@ Variants of the objective reward recovered individuals as well ($\int_0^T(r-i-u^
 
 ## Expansion
 
-Existence follows from Filippov–Cesari: the state equations are Lipschitz in the state, affine in the controls, and the running cost is convex in $u$ over a compact convex control set. The Hamiltonian $H=-i-u^2+\lambda\cdot f(x,u)$ is strictly concave in $u$, so its maximizer over $[0,u_{\max}]$ is the projection of the stationary point $u=(\lambda_4-\lambda_1)s/2$; uniqueness follows from boundedness of the states and adjoints and the Lipschitz property of the system. The adjoint equations are $\dot\lambda=-\partial H/\partial x$ with transversality $\lambda(T)=0$, since there is no terminal cost.
+Existence follows from Filippov–Cesari: the state equations are Lipschitz in the state, affine in the controls, and the running cost is convex in $u$ over a compact convex control set. The Hamiltonian $H=-i-u^2+\lambda\cdot f(x,u)$ is strictly concave in $u$, so its maximizer over $[0,u_{\max}]$ is the projection of the stationary point $u=(\lambda_4-\lambda_1)s/2$; the source's Theorem 1 also asserts uniqueness for every $T$, citing the boundedness of the states and adjoints and the Lipschitz property of the system; that contraction argument for the optimality system gives uniqueness only when $T$ is small enough, so the page does not state uniqueness. The adjoint equations are $\dot\lambda=-\partial H/\partial x$ with transversality $\lambda(T)=0$, since there is no terminal cost.
 
 ## Sources
 

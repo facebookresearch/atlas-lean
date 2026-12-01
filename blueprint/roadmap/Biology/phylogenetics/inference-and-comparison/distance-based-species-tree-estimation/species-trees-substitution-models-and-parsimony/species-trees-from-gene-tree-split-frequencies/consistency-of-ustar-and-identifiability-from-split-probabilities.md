@@ -1,6 +1,6 @@
 # Consistency of USTAR and identifiability from gene-tree split probabilities
 
-Let $\sigma = (\psi,\lambda)$ be a binary species tree on taxa $\mathcal X$ with topology $\psi$ and internal edge lengths $\lambda$ (coalescent units), and let gene trees arise under the multispecies coalescent on $\sigma$. Give each edge of an unrooted topological gene tree $T$ length $1$ and let $D_T(a,b)$ be the number of edges on the path between leaves $a$ and $b$. For a distribution $\mu$ on gene trees, the **USTAR dissimilarity** is
+Let $\sigma = (\psi,\lambda)$ be a species tree on taxa $\mathcal X$ (a rooted topological tree, not necessarily binary, with leaves bijectively labelled by $\mathcal X$) with topology $\psi$ and positive internal edge lengths $\lambda$ (coalescent units), and let gene trees arise under the multispecies coalescent on $\sigma$. Give each edge of an unrooted topological gene tree $T$ length $1$ and let $D_T(a,b)$ be the number of edges on the path between leaves $a$ and $b$. For a distribution $\mu$ on gene trees, the **USTAR dissimilarity** is
 
 $$D = \mathbb E_\mu(D_T) = \sum_T \mu(T)\, D_T,$$
 
@@ -9,7 +9,7 @@ estimated by the mean of the $D_T$ over a sample of gene trees. A USTAR method a
 **Theorem.**
 
 1. (Exact fit) Under the multispecies coalescent on $\sigma$, $D = \mathbb E_\sigma(D_T)$ is a tree metric whose tree has the unrooted topology of $\psi$.
-2. (Consistency) If $M$ returns the unique tree fitting any tree metric and is continuous at tree metrics of binary trees, then USTAR/$M$ is a statistically consistent estimator of the unrooted species tree topology from gene trees. This covers neighbor joining, so $\mathrm{NJ}_{st}$ is consistent for any number of taxa.
+2. (Consistency) If $\sigma$ is binary and $M$ returns the unique tree fitting any tree metric and is continuous at tree metrics of binary trees, then USTAR/$M$ is a statistically consistent estimator of the unrooted species tree topology from gene trees. This covers neighbor joining, so $\mathrm{NJ}_{st}$ is consistent for any number of taxa.
 3. (Splits suffice) For any gene-tree distribution $\mu$, the split probabilities $\mathbb P_\mu(A \mid B)$ over all bipartitions $A \mid B$ of the leaf set determine $\mathbb E_\mu(D_T)$.
 4. (Identifiability) Consequently the unrooted species tree topology is identifiable from gene-tree split probabilities under the multispecies coalescent.
 

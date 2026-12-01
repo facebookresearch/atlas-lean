@@ -6,7 +6,7 @@ $$ \partial_t S = D_1 \Delta S - \Lambda S + \xi R - \chi_{\Omega_n} v S, \qquad
 
 $$ \partial_t A = D_4 \Delta A - \eta A + (1-z) k E, \qquad \partial_t I = D_5 \Delta I + z k E + (1-p) \eta A - (f + u) I, \qquad \partial_t R = D_6 \Delta R - \xi R + \alpha f I + u I + p \eta A, $$
 
-where $\Lambda = \delta E + (1-q) I + \mu A$ is the force of infection, $D_i > 0$, the parameters $\eta, p, k, z, \alpha, f, \xi$ lie in $[0,1]$, $\xi$ is the reinfection (immunity loss) rate, and the controls are the treatment rate $0 \le u(t,x) \le 1$ and the regional quarantine rate $0 \le v(t,x) \le 1/n$. The cost is
+where $\Lambda = \delta E + (1-q) I + \mu A$, with $\delta > 0$, $1 - q > 0$ and $\mu > 0$ (the reduced transmissibility factors of exposed, infected and asymptomatic contacts, as in the source's Section 2), is the force of infection, $D_i > 0$, the parameters $\eta, p, k, z, \alpha, f, \xi$ lie in $[0,1]$, $\xi$ is the reinfection (immunity loss) rate, and the controls are the treatment rate $0 \le u(t,x) \le 1$ and the regional quarantine rate $0 \le v(t,x) \le 1/n$. The cost is
 
 $$ \mathcal{J}(y,u,v) = \int_0^\tau \!\! \int_\Omega \Bigl( \rho_1 \chi_{\Omega_n} S + \rho_3 E + \rho_4 A + \rho_5 I \Bigr) dx\, dt + \frac{\sigma_1}{2} \int_0^\tau \!\! \int_\Omega u^2 \, dx\, dt + \frac{\sigma_2}{2} \int_0^\tau \!\! \int_\Omega \chi_{\Omega_n} v^2 \, dx\, dt. $$
 

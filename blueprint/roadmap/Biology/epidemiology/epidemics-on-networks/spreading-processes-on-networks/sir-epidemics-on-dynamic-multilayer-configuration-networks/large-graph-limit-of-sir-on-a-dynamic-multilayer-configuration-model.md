@@ -26,7 +26,7 @@ with $\bar\kappa_{jl}(\mathbf{x}) = \dfrac{\psi(\mathbf{x})\,\partial^2_{jl}\psi
 
 **Corollaries.**
 
-1. For a static network ($\delta_j = \eta_j = 0$), the limit is the edge-based model with multiple modes of transmission:
+1. For a static network ($\delta_j = \eta_j = 0$) whose edges are all active ($m = r$; a static layer whose edges all start inactive never transmits, and its $\theta_j$ stays $1$), the limit is the edge-based model with multiple modes of transmission:
 
 $$
 \frac{d\theta_j}{dt} = -\beta_j \theta_j + \beta_j \alpha^S \frac{\partial_j \psi(\boldsymbol\theta)}{\partial_j \psi(\mathbf{1})} + \gamma (1 - \theta_j) + \beta_j \alpha^R, \qquad \frac{dR}{dt} = \gamma I,
