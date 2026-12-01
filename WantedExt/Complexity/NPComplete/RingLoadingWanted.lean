@@ -63,8 +63,9 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the demand table (row `i` is `[d_{i,i+1}, …, d_{i,n-1}]`, so the ring size `n`
-is the number of rows) and the target `K`. -/
+/-- An instance: the demand table, whose number of rows is the ring size `n`, and the target `K`.
+Entry `j` of row `i` is the demand `d_{i,i+j+1}` (`demand`); `WellFormed` requires row `i` to have
+exactly the `n - i - 1` entries `d_{i,i+1}, …, d_{i,n-1}`. -/
 abbrev RingLoadingInstance := List (List ℕ) × ℕ
 
 /-- The ring size `n`: the number of rows of the demand table. -/
