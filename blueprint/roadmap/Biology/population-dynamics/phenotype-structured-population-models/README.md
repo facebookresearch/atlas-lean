@@ -4,3 +4,6 @@ Non-local partial differential equations for a population density $n(t,x,y)$ str
 
 - [Gaussian solutions of the phenotype-structured logistic model](gaussian-solutions-of-the-phenotype-structured-logistic-model.md)
 - [Monomorphic invasion fronts in phenotype-structured pressure-driven models](monomorphic-invasion-fronts-in-phenotype-structured-models.md)
+- [Plasmid-load structured populations](plasmid-load-structured-populations/README.md)
+- [Plasticity-structured cell population model](plasticity-structured-cell-population-model/README.md)
+- [Self-renewal-structured clonal selection](self-renewal-structured-clonal-selection/README.md)
