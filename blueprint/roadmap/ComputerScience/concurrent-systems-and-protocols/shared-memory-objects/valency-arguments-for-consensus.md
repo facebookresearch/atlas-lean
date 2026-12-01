@@ -6,7 +6,7 @@ A configuration is *bivalent* if it can be extended by executions of the protoco
 
 ## Depends on
 
-- [The asynchronous shared-memory model](the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](progress-conditions-for-concurrent.md)
 - [Shared-memory configurations](asynchronous-shared-memory-executions/configuration.md)
 - [Shared-memory transition rules](asynchronous-shared-memory-executions/step.md)

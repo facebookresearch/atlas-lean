@@ -7,7 +7,6 @@
 - [Linearizability](linearizability.md)
 - [Linearizability is nonblocking](linearizability-is-nonblocking.md)
 - [Atomic snapshot objects](atomic-snapshot-objects.md)
-- [The asynchronous shared-memory model](the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](progress-conditions-for-concurrent.md)
 - [A lock-free universal construction from consensus](a-lock-free-universal-construction-from.md)
 - [A wait-free atomic snapshot](a-wait-free-atomic-snapshot.md)

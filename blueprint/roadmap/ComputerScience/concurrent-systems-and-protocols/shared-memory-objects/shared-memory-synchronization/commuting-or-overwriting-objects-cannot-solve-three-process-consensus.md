@@ -9,7 +9,7 @@ Take a critical bivalent configuration where the next steps of two processes lea
 ## Depends on
 
 - [Consensus number](../consensus-number.md)
-- [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 
 ## Proof depends on
 

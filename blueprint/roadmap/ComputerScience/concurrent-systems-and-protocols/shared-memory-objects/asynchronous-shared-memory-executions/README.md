@@ -1,8 +1,9 @@
 # Asynchronous shared-memory configurations and executions
 
 This section collects the states, transitions, executions, and fairness conditions of
-the [asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md).
+the [asynchronous shared-memory model](the-asynchronous-shared-memory-model.md).
 
+- [The asynchronous shared-memory model](the-asynchronous-shared-memory-model.md)
 - [Process states in shared-memory executions](status.md)
 - [Classifying a process as running or halted](local-status.md)
 - [Shared-memory configurations](configuration.md)
