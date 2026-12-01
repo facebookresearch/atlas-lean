@@ -29,7 +29,7 @@ can be read off the formula, the coefficient of $q^m$ in both being
 $a_{pp'm} + \varepsilon(p)p^{k-1} a_{p'm/p} + \varepsilon(p')p'^{k-1} a_{pm/p'} + \varepsilon(pp')(pp')^{k-1} a_{m/pp'}$. For 3:
 if every coefficient of $f$ lies in $\mathfrak{m}_\lambda = \pi \mathcal{O}_\lambda$, then $f/\pi$ lies in $M$. For cusp
 forms on $\Gamma_1(N)$ with rational integral coefficients the analogous lattice is that of
-[the integral lattice of cusp forms](../integral-lattice-of-cusp-forms-and-algebraicity-of-hecke-eigenvalues.md).
+[the integral lattice of cusp forms](../analytic-input-steps/proof-of-the-integral-lattice-of-cusp-forms/integral-lattice-of-cusp-forms-and-algebraicity-of-hecke-eigenvalues.md).
 
 ## Depends on
 
