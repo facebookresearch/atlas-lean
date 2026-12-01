@@ -204,8 +204,9 @@ theorem fullWeighting1D_mul_dirichletMatrix1D (m : ℕ) (h : ℝ) :
 
 namespace TwoGridLevel
 
-/-- For a unit-interval model level with fine spacing `1 / (2 * (m + 1))`,
-`coarseMatrix` is the rediscretized Dirichlet matrix at spacing `1 / (m + 1)`.
+/-- If `g.A` is `dirichletMatrix1D (2 * m + 1) (1 / (2 * (m + 1)))`,
+`g.Q` is `linearProlongation1D m`, and `g.P` is `fullWeighting1D m`, then
+`g.coarseMatrix` is the rediscretized Dirichlet matrix at spacing `1 / (m + 1)`.
 For every eligible coarsening (`m ≥ 1`), this rewrites the child index of
 `Matrix.MultigridHierarchy.finer`, so a hierarchy for the rediscretized matrix
 can serve as its coarse argument. -/
