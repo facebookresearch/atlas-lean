@@ -70,4 +70,18 @@ example (Γ : Subgroup (E² ≃ᵃⁱ[ℝ] E²)) [DiscreteTopology Γ] {v w : E�
 example (Γ : Subgroup (E² ≃ᵃⁱ[ℝ] E²)) [Finite Γ] : ∃ a : E², ∀ f ∈ Γ, f a = a :=
   exists_forall_mem_apply_eq Γ
 
+-- The linear part of a translation is the identity.
+example (v : Multiplicative (EuclideanSpace ℝ (Fin 2))) :
+    linearIsometryEquivHom _ (constVAddHom _ v) = 1 := by
+  simp only [constVAddHom_apply, linearIsometryEquivHom_apply, linearIsometryEquiv_constVAdd]
+  rfl
+
+-- The translation and linear-part API applies to normed spaces that are not inner product spaces,
+-- such as `ℝ²` with the sup norm.
+example (v : ℝ × ℝ) : (constVAdd ℝ (ℝ × ℝ) v).linearIsometryEquiv = LinearIsometryEquiv.refl ℝ _ :=
+  linearIsometryEquiv_constVAdd v
+
+example (Γ : Subgroup ((ℝ × ℝ) ≃ᵃⁱ[ℝ] (ℝ × ℝ))) [Finite Γ] : ∃ a, ∀ f ∈ Γ, f a = a :=
+  exists_forall_mem_apply_eq Γ
+
 end MathlibExtTest.Geometry.Euclidean.DiscreteIsometryGroups.Basic
