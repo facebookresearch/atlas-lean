@@ -63,13 +63,13 @@ namespace LinearIsometryEquiv
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- A vector fixed by a linear isometry `A` is orthogonal to the range of `A - 1`. -/
+/-- A vector fixed by a linear isometric equivalence `A` is orthogonal to the range of `A - 1`. -/
 theorem inner_sub_self_eq_zero (A : E ≃ₗᵢ[ℝ] E) {w : E} (hw : A w = w) (v : E) :
     inner ℝ w (A v - v) = 0 := by
   rw [inner_sub_right, ← hw, LinearIsometryEquiv.inner_map_map, hw, sub_self]
 
-/-- For a linear isometry `A` of a finite-dimensional real inner product space, the range of
-`A - 1` is the orthogonal complement of its kernel, the space of vectors fixed by `A`. -/
+/-- For a linear isometric equivalence `A` of a finite-dimensional real inner product space, the
+range of `A - 1` is the orthogonal complement of its kernel, the space of vectors fixed by `A`. -/
 theorem range_sub_one_eq_orthogonal_ker [FiniteDimensional ℝ E] (A : E ≃ₗᵢ[ℝ] E) :
     LinearMap.range ((A : E →ₗ[ℝ] E) - 1) =
       (LinearMap.ker ((A : E →ₗ[ℝ] E) - 1))ᗮ := by
@@ -159,8 +159,8 @@ theorem mul_constVAdd_mul_inv (f : E ≃ᵃⁱ[ℝ] E) (v : E) :
   rw [vadd_eq_add, vadd_eq_add, apply_symm_apply] at h
   exact h
 
-/-- A finite group of affine isometries of a real normed space fixes a point: the centroid
-of the orbit of `0`. -/
+/-- A finite group of affine isometries of a real normed space has a common fixed point. (The proof
+takes the average of the orbit of `0`; this declaration does not say which point is fixed.) -/
 theorem exists_forall_mem_apply_eq (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)) [Finite Γ] :
     ∃ a : E, ∀ f ∈ Γ, f a = a := by
   classical
@@ -231,7 +231,8 @@ theorem forall_ne_iff_exists_line [FiniteDimensional ℝ E] (f : E ≃ᵃⁱ[ℝ
     rw [hdiff, show y + b - x - (y - x) = b by abel, real_inner_self_eq_norm_sq] at hinner
     exact hb (norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hinner))
 
-/-- The powers of an affine isometry without fixed points form a discrete group. -/
+/-- The powers of an affine isometry without fixed points of a finite-dimensional real inner product
+space form a discrete group. -/
 theorem discreteTopology_zpowers [FiniteDimensional ℝ E] {f : E ≃ᵃⁱ[ℝ] E} (hf : ∀ x, f x ≠ x) :
     DiscreteTopology (Subgroup.zpowers f) := by
   obtain ⟨y, b, hb, hline⟩ := (forall_ne_iff_exists_line f).1 hf
@@ -282,10 +283,11 @@ theorem discreteTopology_zpowers [FiniteDimensional ℝ E] {f : E ≃ᵃⁱ[ℝ]
 
 /-! ### Discrete groups -/
 
-/-- In a discrete group `Γ` of affine isometries, let `χ ∈ Γ` have linear part `C` with
-`‖C - 1‖ < 1`, for the operator norm. If the translation by `c` lies in `Γ`, then `C c = c`. The
-iterated commutators of `χ` with this translation are the translations by `(C - 1)ᵐ c`, which
-tend to the identity. -/
+/-- In a finite-dimensional real inner product space, let `Γ` be a discrete group of affine
+isometries and let `χ ∈ Γ` have linear part `C` with `‖C - 1‖ < 1`, for the operator norm. If the
+translation by `c` lies in `Γ`, then `C c = c`. (The proof uses that the iterated commutators of `χ`
+with this translation are the translations by `(C - 1)ᵐ c`, which tend to the identity; this is not
+part of the statement.) -/
 theorem linearIsometryEquiv_apply_eq_of_constVAdd_mem [FiniteDimensional ℝ E]
     (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E))
     [DiscreteTopology Γ] {χ : E ≃ᵃⁱ[ℝ] E} (hχ : χ ∈ Γ)
@@ -355,8 +357,9 @@ theorem linearIsometryEquiv_apply_eq_of_constVAdd_mem [FiniteDimensional ℝ E]
     have := hker k hm0
     simpa [T, sub_eq_zero] using this
 
-/-- In a discrete group of affine isometries, two elements whose linear parts commute and are
-within `1` of the identity in operator norm commute. -/
+/-- In a finite-dimensional real inner product space, two elements of a discrete group of affine
+isometries whose linear parts commute and are within `1` of the identity in operator norm commute.
+-/
 theorem commute_of_commute_linearIsometryEquiv [FiniteDimensional ℝ E]
     (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)) [DiscreteTopology Γ] {φ ψ : E ≃ᵃⁱ[ℝ] E} (hφ : φ ∈ Γ)
     (hψ : ψ ∈ Γ) (hA : ‖(φ.linearIsometryEquiv : E →L[ℝ] E) - 1‖ < 1)
