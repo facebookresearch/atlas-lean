@@ -8,6 +8,8 @@ Models of transcription-factor binding and gene regulation: position weight matr
 - [Activity-by-contact model of enhancer–gene regulation](activity-by-contact-enhancer-gene-model/README.md)
 - [Exact p-values of position weight matrix scores](exact-p-values-of-position-weight-matrix-scores/README.md)
 - [Jaccard distance between PWM binding-site models](jaccard-distance-between-pwm-binding-site-models/README.md)
+- [Kinase motif specificity matrices](kinase-motif-specificity-matrices/README.md)
+- [Ranking-and-recovery motif enrichment](ranking-and-recovery-motif-enrichment/README.md)
 - [Aho–Corasick automata for motif counting](aho-corasick-automata-for-motif-counting/README.md)
 - [CTCF-constrained network models of TADs](ctcf-constrained-network-models-of-tads/README.md)
 - [Periodicity-based repeat detection](periodicity-based-repeat-detection/README.md)

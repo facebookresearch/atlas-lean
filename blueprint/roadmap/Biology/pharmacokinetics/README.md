@@ -13,3 +13,4 @@ models of concentration measurements. Enzyme kinetics as such is under Systems b
 - [Two-compartment pharmacokinetics](two-compartment-pharmacokinetics/README.md)
 - [Optimal combination therapy for positive bilinear systems](optimal-combination-therapy-for-positive-bilinear-systems/README.md)
 - [Mutant selection window](mutant-selection-window/README.md)
+- [Drug combination reference models](drug-combination-reference-models/README.md)
