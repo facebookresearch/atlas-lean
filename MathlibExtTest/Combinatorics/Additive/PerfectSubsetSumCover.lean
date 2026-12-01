@@ -131,7 +131,8 @@ local instance (S : Finset Klein) : Decidable (containsHorizontalCover S) := by
   unfold containsHorizontalCover
   infer_instance
 
--- The horizontal generator is forced; either element of the nonzero coset can lift it.
+-- The horizontal generator is forced, and the second member is a lift of the nonzero
+-- quotient element: either `(0, 1)` or `(1, 1)`.
 private theorem horizontalCovers :
     (Finset.univ.filter fun S : Finset Klein => IsPerfectCover S ∧ containsHorizontalCover S) =
       {{(1, 0), (0, 1)}, {(1, 0), (1, 1)}} := by
