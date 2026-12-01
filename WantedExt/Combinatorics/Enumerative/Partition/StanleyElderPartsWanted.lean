@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.NColorEvenPartsDivi
 public import MathlibExt.Combinatorics.Enumerative.Partition.StanleyElderParts
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorDistinctPartCountSeries
 public import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartsDivisorSum
+public import MathlibExt.Combinatorics.Enumerative.Partition.NColorOddPartitionParts
 
 /-!
 # Stanley's and Elder's theorems on parts of partitions
@@ -144,21 +145,6 @@ public theorem_wanted sigma_eq_sum_nColor_distinctPartsDiff (m : ℕ) (hm : 1 �
               ℤ)) *
           (nColorPartitions (m - k)).card
 
-/-- **Number of parts in n-color partitions into odd parts as a divisor sum.** For $i \ge 0$ let
-$Q(O, i)$ be the total number of parts, counted with multiplicity, over the $n$-color partitions
-of $i$ into odd parts (every part has odd size), and let $C(O, i)$ be the number of such
-partitions. Then for every $m \ge 1$,
-$$
-Q(O, m) = \sum_{k=1}^{m} \sigma_{\mathrm{odd}}(k)\, C(O, m-k),
-$$
-where $\sigma_{\mathrm{odd}}(k)$ is the sum of the odd divisors of $k$.
-
-Source: Shruti Sharma and Amandeep Kaur, *Enumerating Parts of n-Color Partitions*,
-INTEGERS 25 (2025), Article A94, Corollary 10 (`integers-2025-A94-cor-10`). -/
-public theorem_wanted nColor_oddPartitionParts_eq_sum_sigmaOdd (m : ℕ) (hm : 1 ≤ m) :
-    ∑ s ∈ (nColorPartitions m).filter (fun s => ∀ p ∈ s, Odd p.1), s.card =
-      ∑ k ∈ Finset.Icc 1 m,
-        sigmaOdd k * ((nColorPartitions (m - k)).filter fun s => ∀ p ∈ s, Odd p.1).card
 
 
 
