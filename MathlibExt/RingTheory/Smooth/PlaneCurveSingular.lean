@@ -41,7 +41,7 @@ prime of `S` at the `k`-rational point `p = (a, b)`, that is, the prime whose pr
 `∂f/∂y (p) ≠ 0`.
 
 This is the direct direction of the Jacobian criterion for a plane curve, at a rational point over
-a field; together with `MvPolynomial.isSmoothAt_quotient_span_singleton_of_pderiv_notMem` it
+a field; together with `MvPolynomial.isSmoothAt_planeCurve_of_pderiv_notMem` it
 characterizes the smooth rational points of a plane curve. -/
 theorem eval_pderiv_ne_zero_or_of_isSmoothAt {f : MvPolynomial (Fin 2) k} (hf : f ≠ 0)
     (p : Fin 2 → k) (q : Ideal (MvPolynomial (Fin 2) k ⧸ Ideal.span {f})) [q.IsPrime]
