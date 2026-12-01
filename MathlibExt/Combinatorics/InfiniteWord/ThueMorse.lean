@@ -10,17 +10,20 @@ module
 
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Nat.Digits.Defs
+import Mathlib.Data.Nat.Digits.Lemmas
 
 /-!
-# The Thue–Morse substitution and sequence
+# The Thue–Morse sequence
 
-The sequence is given by binary digit parity. Its radix-two recurrence preserves the bit
-when appending a zero to the index, and flips it when appending a one.
+The Thue–Morse word comes from the substitution $0 \mapsto 01$, $1 \mapsto 10$.
+Doubling an index preserves its bit; doubling and adding one complements it.
 
 ## References
 
-* The Lean proof of `thueMorse_two` is moved from
-  `MathlibExt.Combinatorics.Words.MetaAutomaticTwoDigitMask.thueMorse_two`, where it was private.
+* László Tóth, *Evaluating ζ(s) at Odd Positive Integers Using Automatic Dirichlet Series*,
+  Journal of Integer Sequences 28 (2025), Article 25.4.4, pp. 1–10, §1.1, p. 2.
+* The proofs of `thueMorse_double` and `thueMorse_double_add_one` are moved from the private
+  lemmas of the same names in `MathlibExt.Combinatorics.ThueMorseReducedComplexity`.
 -/
 
 @[expose] public section
@@ -59,26 +62,16 @@ block. -/
 def thueMorse (n : Nat) : Bool :=
   decide ((Nat.digits 2 n).count 1 % 2 = 1)
 
-/-- **Initial Thue–Morse bit.** The bit at index zero is zero. -/
-@[simp] theorem thueMorse_zero : thueMorse 0 = false := rfl
+/-- **Thue–Morse at even indices.** Doubling a natural index preserves its Thue–Morse bit. -/
+theorem thueMorse_double (i : ℕ) : thueMorse (2 * i) = thueMorse i := by
+  rcases i with _ | i
+  · rfl
+  · simp [thueMorse]
 
-/-- **Binary recurrence for the Thue–Morse sequence.** Appending a binary digit `r < 2` to
-an index preserves the bit if `r = 0` and flips it if `r = 1`. -/
-theorem thueMorse_two (n r : ℕ) (hr : r < 2) :
-    thueMorse (2 * n + r) = xor (thueMorse n) (decide (r = 1)) := by
-  by_cases h : 2 * n + r = 0
-  · have hn : n = 0 := by omega
-    have h₀ : r = 0 := by omega
-    simp [hn, h₀]
-  have hd : Nat.digits 2 (2 * n + r) = r :: Nat.digits 2 n := by
-    rw [Nat.add_comm (2 * n) r, Nat.digits_add 2 (by decide) r n hr (by omega)]
-  unfold thueMorse
-  rw [hd]
-  obtain rfl | rfl : r = 0 ∨ r = 1 := by omega
-  · simp
-  · rw [List.count_cons_self, show decide ((1 : ℕ) = 1) = true by decide, Bool.xor_true]
-    by_cases hp : (Nat.digits 2 n).count 1 % 2 = 1 <;>
-      simp [hp, show ((Nat.digits 2 n).count 1 + 1) % 2 = 1 ↔
-        (Nat.digits 2 n).count 1 % 2 ≠ 1 by omega]
+/-- **Thue–Morse at odd indices.** The bit at $2i+1$ complements the bit at $i$. -/
+theorem thueMorse_double_add_one (i : ℕ) : thueMorse (2 * i + 1) = !thueMorse i := by
+  rw [Nat.add_comm, thueMorse, Nat.digits_add 2 (by decide) 1 i (by decide) (Or.inl (by decide))]
+  simp [thueMorse, ← decide_not]
+  omega
 
 end MetaMathlibExt
