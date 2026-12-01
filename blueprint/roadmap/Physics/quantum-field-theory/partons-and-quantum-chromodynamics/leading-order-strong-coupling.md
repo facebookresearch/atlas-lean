@@ -18,7 +18,7 @@ and put $b_0 = (33 - 2n_f)/(12\pi)$.
     \frac{d\alpha_s}{d\ln Q^2} = -\,b_0\, \alpha_s^2 .
     $$
 
-2. If $n_f \le 16$, every positive solution of this differential equation on an interval of values of $\ln Q^2$ is of the form above for a unique $\Lambda$ below that interval.
+2. Use fixed momentum units and write $t=\ln Q^2$. If $n_f\le16$, every positive solution on a nonempty interval $I$ of $t$ has the displayed form for a unique $\Lambda>0$, with $\ln\Lambda^2<t$ for every $t\in I$ (equivalently, $\Lambda<Q$ throughout).
 3. If $n_f \le 16$, then $b_0 > 0$, $\alpha_s > 0$, $\alpha_s$ is strictly decreasing in $Q$ and $\alpha_s(Q^2) \to 0$ as $Q \to \infty$; if $n_f \ge 17$ the formula is negative for $Q > \Lambda$ and the decreasing-to-zero behavior is lost.
 
 The equation in item 1 is a truncation: the coefficient $b_0$ is the one-loop term of the QCD beta function, a perturbative result about the renormalized coupling, and the page asserts nothing about a nonperturbative construction of QCD. As a historical application, Feynman, Field and Fox used $n_f=4$ and a process-dependent correction $\pm C$ in the logarithmic denominator (their Eq. (3.1), p. 3323). With $C=0$ they reported a range of 0.3 to 0.7 GeV/$c$ for $\Lambda$ from the scale-breaking data they considered (p. 3324). That fitted range is not a consequence of the one-loop equation. The Review of Particle Physics states the renormalization-group equation $d\alpha_s/d\ln\mu_R^2 = -(b_0\alpha_s^2 + b_1\alpha_s^3 + \cdots)$ with $b_0 = (33 - 2n_f)/(12\pi)$ (Eq. (9.3)) and, keeping only the $b_0$ term at fixed $n_f$, the solution $\alpha_s(\mu_R^2) = (b_0\ln(\mu_R^2/\Lambda^2))^{-1}$ with $\Lambda$ a constant of integration (Sec. 9.1.1).
@@ -33,7 +33,7 @@ None.
 
 ## Expansion
 
-Item 1 is differentiation. Item 2: $d(1/\alpha_s)/d\ln Q^2 = b_0$ integrates to $1/\alpha_s = b_0(\ln Q^2 - \ln\Lambda^2)$. Item 3 reads off signs; $33 - 2n_f > 0$ exactly when $n_f \le 16$. Deriving $b_0$ from QCD Feynman rules (the one-loop gluon, ghost and quark vacuum-polarization graphs in a gauge-invariant regularization) is a separate, much larger node not proposed here.
+Item 1 is differentiation. For item 2, $d(1/\alpha_s)/dt=b_0$, so $t_* = t-1/(b_0\alpha_s)$ is constant on $I$. Positivity gives $t_*<t$ at each point. Taking $\Lambda=e^{t_*/2}$ in the fixed units gives the formula and proves uniqueness. An open interval can have $t_*$ as its left endpoint. Item 3 reads off signs; $33 - 2n_f > 0$ exactly when $n_f \le 16$. Deriving $b_0$ from QCD Feynman rules (the one-loop gluon, ghost and quark vacuum-polarization graphs in a gauge-invariant regularization) is a separate, much larger node not proposed here.
 
 ## Sources
 

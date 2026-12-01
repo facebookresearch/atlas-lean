@@ -6,7 +6,7 @@ In the relaxation-time model, a particle of mass $m$ whose velocity is randomise
 
 $$v_d = \frac{F}{m}\,\mathbb E[\text{time since last collision}] = \frac{F\tau}{m},$$
 
-the mobility is $\mu = v_d/F = \tau/m$, and in a field $E$ with $F = qE$ the current density $j = nqv_d$ obeys Ohm's law $j = \sigma E$ with $\sigma = nq^2\tau/m$.
+so the mechanical mobility is the coefficient $\mu=\tau/m$ in $v_d=\mu F$ for every constant force, including $F=0$. For a nonzero scalar force, this also gives $\mu=v_d/F$. In an electric field $E$ with $F=qE$, the current density $j=nqv_d$ obeys Ohm's law $j=\sigma E$ with $\sigma=nq^2\tau/m$.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ For a stationary Poisson process the backward recurrence time (age since the las
 
 ## Sources
 
-- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 43-3 and 43-4: [Chapter 43](https://www.feynmanlectures.caltech.edu/I_43.html).
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I, New Millennium Edition (Basic Books, 2010), online edition by the California Institute of Technology, Secs. 43-3 and 43-4, especially Eqs. (43.13)–(43.15) for drift and mechanical mobility: [Chapter 43](https://www.feynmanlectures.caltech.edu/I_43.html).

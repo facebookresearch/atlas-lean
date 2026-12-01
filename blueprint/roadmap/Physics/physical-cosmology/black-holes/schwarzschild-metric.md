@@ -28,7 +28,7 @@ In SI units $2M$ stands for $r_s = 2GM/c^2$ and $A = 16\pi G^2 M^2 / c^4$. The c
 
 ## Expansion
 
-Parts 1 and 2 are curvature computations for a diagonal metric $-e^{2a(r)}dt^2 + e^{2b(r)}dr^2 + r^2 d\Omega^2$, with $e^{2a} = e^{-2b} = 1 - 2M/r$; a good expansion first states the Christoffel symbols and Ricci components of that ansatz as a page, then specializes. Parts 3 to 5 are immediate. Birkhoff's theorem, that every spherically symmetric vacuum metric is locally isometric to this one, is a separate result and is not part of this page. The pages of this folder use this metric as their common model.
+For parts 1 and 2, compute the curvature from $g_{tt}=-f$, $g_{rr}=1/f$ and the round angular metric, where $f(r)=1-2M/r$. These components work on both $0<r<2M$ and $r>2M$; the Schwarzschild chart excludes $r=2M$. Writing $f=e^{2a}=e^{-2b}$ with real $a,b$ would restrict the computation to the exterior. A useful precursor is the Ricci tensor of this metric for a general smooth, nonvanishing $f$. Parts 3 to 5 are immediate. Birkhoff's theorem, that every spherically symmetric vacuum metric is locally isometric to this one, is a separate result and is not part of this page. The pages of this folder use this metric as their common model.
 
 ## Sources
 
