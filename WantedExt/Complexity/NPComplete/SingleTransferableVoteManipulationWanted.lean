@@ -61,9 +61,10 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: the candidates `C` (in the fixed tie-breaking order), the sincere preferences
-`V` (each, in a well-formed instance, a list of all candidates, most preferred first), and the
-distinguished candidate `c`. -/
+/-- An instance of SINGLE TRANSFERABLE VOTE MANIPULATION is a value of type
+`List ℕ × List (List ℕ) × ℕ`: the candidates `C` (in the fixed tie-breaking order), the sincere
+preferences `V` (lists of candidates, most preferred first; in a well-formed instance each lists
+every candidate exactly once), and the distinguished candidate `c`. -/
 abbrev SingleTransferableVoteManipulationInstance := List ℕ × List (List ℕ) × ℕ
 
 /-- The candidate a ballot counts for while the candidates `R` remain: its most preferred
