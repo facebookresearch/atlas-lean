@@ -11,6 +11,7 @@ There exists one such program and bounds for every $A\in\mathbb Q^{m\times d}$, 
 ## Proof depends on
 
 - Correctness and operation count for the exact feasibility algorithm; reduced scalar bit-length bound independent of the chosen input values except through total input length.
+- [Farkas certificates for linear rational arithmetic](../../decision-procedures/satisfiability-modulo-theories/farkas-certificates-for-linear-rational.md)
 
 ## Expansion
 

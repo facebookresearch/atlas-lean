@@ -1,6 +1,6 @@
 # Plays below a suboptimal node by HOO
 
-Let $(P_{h,i})$ be a [tree of coverings](tree-of-coverings.md) of a measurable space $\mathcal X$ and $\ell$ a
+Let $(P_{h,i})$ be a [tree of coverings](trees-of-coverings/tree-of-coverings.md) of a measurable space $\mathcal X$ and $\ell$ a
 [dissimilarity](dissimilarity.md) such that the regions [shrink geometrically](geometrically-shrinking-regions.md) with
 constants $\nu_1$, $\rho$, $\nu_2$, and let the mean-payoff function $f$ of a Markov kernel from $\mathcal X$ to
 $[0, 1]$ be [weakly Lipschitz](weakly-lipschitz-function.md) with respect to $\ell$, with $f^* = \sup_{\mathcal X} f$.
@@ -75,8 +75,8 @@ most the stated bound. The powers $1/2$ and $\rho^h$ are read as real powers.
 
 ## Depends on
 
-- [Tree of coverings](tree-of-coverings.md)
-- [Descendants of a node in a tree of coverings](descendants-of-a-node.md)
+- [Tree of coverings](trees-of-coverings/tree-of-coverings.md)
+- [Descendants of a node in a tree of coverings](trees-of-coverings/descendants-of-a-node.md)
 - [Dissimilarity](dissimilarity.md)
 - [Geometrically shrinking regions](geometrically-shrinking-regions.md)
 - [Weakly Lipschitz function](weakly-lipschitz-function.md)
@@ -91,7 +91,8 @@ most the stated bound. The powers $1/2$ and $\rho^h$ are read as real powers.
 ## Proof depends on
 
 - [Regions of small suboptimality](regions-of-small-suboptimality.md)
-- [The region of a descendant lies in the region of the node](regions-of-descendants.md)
+- [The region of a descendant lies in the region of the node](trees-of-coverings/regions-of-descendants.md)
+- [Descendants of a node through its children](trees-of-coverings/descendants-through-children.md)
 - [Conditional law of a reward in the interaction](strategies-and-interaction/conditional-law-of-a-reward.md)
 - [The mean-payoff function is measurable with values in the unit interval](mean-payoff-function-is-measurable.md)
 - [Hoeffding's lemma in centred exponential form](../../../../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/pac-bayes-bounds/integral-exp-mul-sub-le.md)
