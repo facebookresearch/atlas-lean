@@ -15,9 +15,16 @@ $\mathrm{Val}_X(x \mathbin{\dot\in} y) = \{\rho : \rho(x) \in \rho(y)\}$, comple
 $\dot\lnot$, union for $\dot\lor$, and
 $\mathrm{Val}_X(\dot\exists x\, f) = \{\rho : \exists a \in X\ (\rho[x \mapsto a] \in \mathrm{Val}_X(f))\}$.
 For $f$ with free variables among $x_1, \dots, x_n$ and $a_1, \dots, a_n \in X$, the *satisfaction*
-relation $X \models f(a_1, \dots, a_n)$ holds when some (equivalently every) valuation sending each
-$x_i$ to $a_i$ lies in $\mathrm{Val}_X(f)$. Satisfaction is defined by one formula of the language of
-set theory, uniformly in $X$ and $f$.
+relation $X \models f(a_1, \dots, a_n)$ holds when some valuation sending each $x_i$ to $a_i$ lies in
+$\mathrm{Val}_X(f)$; for nonempty $X$ this holds if and only if every such valuation lies in
+$\mathrm{Val}_X(f)$. Satisfaction is defined by one formula of the language of set theory, uniformly
+in all sets $X$ and all $f$. For $X = \emptyset$ there is no valuation, so $\emptyset \models f$ fails for
+every $f$, and "some" and "every" differ.
+
+## Depends on
+
+- [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
+- [The cumulative hierarchy in ZF](../rank-and-the-von-neumann-hierarchy/cumulative-hierarchy.md)
 
 ## Sources
 
@@ -25,4 +32,5 @@ set theory, uniformly in $X$ and $f$.
   Universidad de la República, Montevideo, 2014, Chapter 2, Section 2.1: Definition 2.1 (the set
   $\mathrm{Form}$), Section 2.1.2 (codes of external formulas), Definitions 2.2 and 2.3, Fact 2.4
   and the definition of the satisfaction predicate,
-  <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap2.pdf>.
+  <https://www.fing.edu.uy/~amiquel/forcing/forcing-chap2.pdf>. The notes state that "some" and
+  "every" agree without the hypothesis that $X$ is nonempty; at $X = \emptyset$ they differ.

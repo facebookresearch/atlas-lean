@@ -3,8 +3,14 @@
 The *language of set theory* is the first-order language with equality whose only non-logical
 symbol is a binary relation symbol $\in$. *Zermelo–Fraenkel set theory* ZF is the following set of
 sentences of this language. In the two schemata, $\varphi$ ranges over all formulas of the language,
-$\vec w$ lists the free variables of $\varphi$ other than those displayed (its parameters), and the
-variables $z$ and $y$ bound in the conclusion do not occur free in $\varphi$.
+and the displayed variables $u, v, v', x, y, z$ are pairwise distinct. In Separation, $\vec w$ lists
+the free variables of $\varphi$ other than $u$, and neither $x$ nor $z$ occurs free in $\varphi$. In
+Replacement, $\vec w$ lists the free variables of $\varphi$ other than $u$ and $v$, none of $x$, $y$
+and $z$ occurs free in $\varphi$, $v'$ does not occur in $\varphi$ at all, and $\varphi(u, v', \vec w)$
+is the result of replacing the free occurrences of $v$ in $\varphi$ by $v'$. These conditions only
+keep the bound variables of each axiom from capturing parameters: every formula can be rewritten,
+by renaming variables, into one that meets them, so a parameter that should bound the domain is
+passed as a member of $\vec w$ under another name.
 
 - Extensionality: $\forall x\,\forall y\,(\forall z\,(z \in x \leftrightarrow z \in y) \to x = y)$.
 - Pairing: $\forall x\,\forall y\,\exists z\,\forall u\,(u \in z \leftrightarrow u = x \lor u = y)$.

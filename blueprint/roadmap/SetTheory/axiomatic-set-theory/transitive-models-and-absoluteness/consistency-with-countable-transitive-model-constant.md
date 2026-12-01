@@ -27,5 +27,9 @@ inconsistency derived from finitely many of its axioms would contradict the cons
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,
   Section 7, Theorems 40 and 41, and Section 8 (the ground model situation),
   <http://www.math.uni-bonn.de/ag/logik/teaching/2013SS/models_of_set_theory_1/Skript.pdf>.
-- T. Y. Chow, "A beginner's guide to forcing", preprint, version 2 (2008), Section 3.3 and its
-  footnote 3, <https://arxiv.org/abs/0712.1320>.
+- T. Y. Chow, "A beginner's guide to forcing", in T. Y. Chow and D. C. Isaksen (eds.),
+  *Communicating Mathematics*, Contemporary Mathematics 479, American Mathematical Society, 2009,
+  pp. 25–40, <https://doi.org/10.1090/conm/479/09340>, cited from the accepted version,
+  <https://arxiv.org/abs/0712.1320v2>: Section 3.3 and its
+  footnote 3 (the existence of a standard model of ZFC is a stronger assumption than the
+  consistency of ZFC).
