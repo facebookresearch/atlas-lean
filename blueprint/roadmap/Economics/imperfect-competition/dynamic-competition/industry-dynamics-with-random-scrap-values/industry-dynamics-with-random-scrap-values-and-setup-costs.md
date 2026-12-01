@@ -21,13 +21,19 @@ An *action* of firm $n$ in state $\omega$ is $u_n(\omega) = (\xi_n(\omega), x_n(
 its probability of remaining (if $\omega_n \le M$) or of entering (if $\omega_n = M + 1$), and $x_n(\omega)$ its investment; a
 *stationary Markovian strategy* assigns an action to every state. Given value functions $V_n \colon S \to \mathbb{R}$ and
 actions $u(\omega)$, firm $n$'s *local income* is
+
 $$h_n(\omega, u(\omega), V_n) = \pi_n(\omega) + (1 - \xi_n(\omega))\bar\phi + \int_{\phi_n > F^{-1}(\xi_n(\omega))}(\phi_n - \bar\phi)\,dF(\phi_n) + \xi_n(\omega)\Bigl\{-x_n(\omega) + \beta\,\mathbb{E}\bigl[V_n(\omega') \bigm| \omega, \omega'_n \ne M + 1, \xi_{-n}(\omega), x(\omega)\bigr]\Bigr\}$$
+
 if $\omega_n \le M$, and
+
 $$h_n(\omega, u(\omega), V_n) = -\int_{\phi^e_n < F^{e\,-1}(\xi_n(\omega))}(\phi^e_n - \bar\phi^e)\,dF^e(\phi^e_n) + \xi_n(\omega)\Bigl\{-\bar\phi^e - x_n(\omega) + \beta\,\mathbb{E}\bigl[V_n(\omega') \bigm| \omega, \omega'_n \ne M + 1, \xi_{-n}(\omega), x(\omega)\bigr]\Bigr\}$$
+
 if $\omega_n = M + 1$, where the expectation is over $\omega'$ under $P$ with the rivals' exit and entry decisions drawn
 independently with probabilities $\xi_{-n}(\omega)$. A *stationary Markov-perfect equilibrium* is a profile of value
 functions $V = (V_1, \dots, V_N)$ and strategies $u = (u_1, \dots, u_N)$ such that for every firm $n$ and state $\omega$,
+
 $$V_n(\omega) = \sup_{\tilde u_n \in U_n(\omega)} h_n\bigl(\omega, (\tilde u_n, u_{-n}(\omega)), V_n\bigr)$$
+
 and $u_n(\omega)$ attains this supremum, where $U_n(\omega) = [0, 1] \times [0, \bar x]$ for an incumbent and
 $[0, 1] \times [0, \bar x^e]$ for a potential entrant.
 

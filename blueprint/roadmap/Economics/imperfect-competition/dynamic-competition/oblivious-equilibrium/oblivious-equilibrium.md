@@ -7,11 +7,15 @@ all firms use $\mu \in \tilde M$, each firm's quality evolves as a transient Mar
 subprobabilities $P_\mu^k$, and the long-run expected industry state is
 $\tilde s_{\mu, \lambda}(x) = \lambda \sum_{k \ge 0} P_\mu^k(x_e, x)$. The *oblivious value function* of a firm that
 follows $\mu' \in \tilde M$ is
+
 $$\tilde V(x \mid \mu', \mu, \lambda) = \mathbb{E}_{\mu'}\Bigl[\sum_{k = t}^{\tau_i} \beta^{k - t}\bigl(\pi(x_{ik}, \tilde s_{\mu, \lambda}) - d\,\iota_{ik}\bigr) + \beta^{\tau_i - t}\phi_{i,\tau_i} \Bigm| x_{it} = x\Bigr],$$
+
 its value when its competitors' state is $\tilde s_{\mu,\lambda}$ forever, and
 $\tilde V(x \mid \mu, \lambda) = \tilde V(x \mid \mu, \mu, \lambda)$. An *oblivious equilibrium* is a pair
 $(\mu, \lambda) \in \tilde M \times \tilde\Lambda$ such that
+
 $$\sup_{\mu' \in \tilde M} \tilde V(x \mid \mu', \mu, \lambda) = \tilde V(x \mid \mu, \lambda) \quad \text{for all } x \in \mathbb{N},$$
+
 and $\beta\,\tilde V(x_e \mid \mu, \lambda) - \kappa \le 0$, $\lambda \ge 0$, and
 $\lambda\,\bigl(\beta\,\tilde V(x_e \mid \mu, \lambda) - \kappa\bigr) = 0$.
 

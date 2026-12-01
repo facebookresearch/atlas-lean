@@ -4,14 +4,20 @@ In the [model of a bundle and a one-product entrant](bundle-and-one-product-entr
 sell the bundle of $A$ and $B$ at price $x \in (0, 1]$ and let the entrant sell a substitute for $B$ at price
 $p_e \in [0, x]$. The entrant sells to the consumers with $\alpha_B \ge p_e$ and $\alpha_A \le x - p_e$, so its profit
 is
+
 $$\Pi_e(p_e) = p_e\,(1 - p_e)\,(x - p_e),$$
+
 and over $p_e \in [0, x]$ this profit is maximized at
+
 $$p_e^* = \frac{1 + x}{3} - \frac13\sqrt{1 - x + x^2},$$
+
 which satisfies $x/3 \le p_e^* < x/3 + 0.045$.
 
 A maximizer exists because $\Pi_e$ is continuous on the compact interval $[0, x]$. Since $\Pi_e$ vanishes at $0$ and $x$
 and is positive between them, a maximizer is interior and so a local maximum of the cubic $\Pi_e$ on $\mathbb{R}$. Expanding,
+
 $$\Pi_e(p + h) - \Pi_e(p) = h\bigl(x - 2(1 + x)p + 3p^2\bigr) + h^2\bigl(3p - 1 - x\bigr) + h^3,$$
+
 so $\Pi_e$ has derivative $x - 2(1 + x)p + 3p^2 = (1 - 2p)(x - p) - p(1 - p)$ at $p$, and the maximizer solves
 $3p^2 - 2(1 + x)p + x = 0$. Of its two roots $\tfrac{1 + x}{3} \pm \tfrac13\sqrt{1 - x + x^2}$, the larger is at least $x$, because
 $\sqrt{1 - x + x^2} \ge 2x - 1$: this is clear when $2x - 1 < 0$, and otherwise squaring gives the equivalent

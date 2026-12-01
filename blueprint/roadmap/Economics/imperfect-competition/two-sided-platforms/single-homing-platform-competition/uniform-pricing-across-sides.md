@@ -5,9 +5,12 @@ $4 t_1 t_2 > (\alpha_1 + \alpha_2)^2$ and $f_1 = f_2 = f$, and suppose each plat
 both groups, so that its market shares are those of the model at $p_1^i = p_2^i = p^i$ and its profit is
 $(p^i - f)(n_1^i + n_2^i)$. Then there is exactly one equilibrium of the game in which each platform chooses its uniform
 price to maximize its profit given the other's, and in it both platforms charge
+
 $$p = f + \frac{2 (t_1 t_2 - \alpha_1 \alpha_2)}{t_1 + t_2 + \alpha_1 + \alpha_2}.$$
+
 Each platform's profit in the equilibrium with group-specific prices (with prices $f + t_1 - \alpha_2$ and
 $f + t_2 - \alpha_1$) is higher than in this uniform-price equilibrium if and only if
+
 $$(t_1 - t_2)^2 > (\alpha_1 - \alpha_2)^2 .$$
 
 Total demand for platform $i$ is $n_1^i + n_2^i = 1 + \tfrac12\, \frac{t_1 + t_2 + \alpha_1 + \alpha_2}{t_1 t_2 - \alpha_1 \alpha_2}\,(p^j - p^i)$,

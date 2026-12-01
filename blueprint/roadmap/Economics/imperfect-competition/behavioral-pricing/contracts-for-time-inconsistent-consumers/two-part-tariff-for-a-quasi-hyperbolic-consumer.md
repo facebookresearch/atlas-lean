@@ -12,9 +12,11 @@ dates $s \ge t$ are worth $u_t + \beta \sum_{s > t} \delta^{s - t} u_s$ at date 
 short-run discount factor is $\hat\beta$, with $\beta \le \hat\beta \le 1$. So at $t = 1$ she consumes when
 $c \le \beta\delta b - p$, while at $t = 0$ she expects to consume when $c \le \hat\beta\delta b - p$. The firm's problem
 is
+
 $$\max_{L, p}\ \delta\bigl\{L - K + F(\beta\delta b - p)\,(p - a)\bigr\}
 \quad\text{subject to}\quad
 \beta\delta\Bigl[-L + \int_{-\infty}^{\hat\beta\delta b - p} (\delta b - p - c)\,dF(c)\Bigr] = \beta\delta\bar u .$$
+
 The density $f$ has *asymptotically bounded peaks* if there are $M$ and $z$ with $f(y'') \le M f(y')$ whenever
 $z < |y'| < |y''|$ and $y' y'' > 0$.
 

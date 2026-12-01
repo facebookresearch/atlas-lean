@@ -7,9 +7,13 @@ utilities $u_1, u_2 \in \mathbb{R}$ to the two groups; then $n_1 = \phi_1(u_1)$ 
 $n_2 = \phi_2(u_2)$ agents of group $2$ join. An agent's utility is the benefit from the other group less the price it
 pays, $u_1 = \alpha_1 n_2 - p_1$ and $u_2 = \alpha_2 n_1 - p_2$, so the utilities $(u_1, u_2)$ correspond to the
 *implied prices*
+
 $$p_1 = \alpha_1 \phi_2(u_2) - u_1, \qquad p_2 = \alpha_2 \phi_1(u_1) - u_2.$$
+
 The platform's profit $n_1 (p_1 - f_1) + n_2 (p_2 - f_2)$ is, as a function of the utilities,
+
 $$\pi(u_1, u_2) = \phi_1(u_1)\,\bigl[\alpha_1 \phi_2(u_2) - u_1 - f_1\bigr] + \phi_2(u_2)\,\bigl[\alpha_2 \phi_1(u_1) - u_2 - f_2\bigr].$$
+
 A *profit-maximizing outcome* is a pair $(u_1, u_2) \in \mathbb{R}^2$ that maximizes $\pi$.
 
 ## Depends on

@@ -13,12 +13,16 @@ for $\theta > \theta_s^\dagger$ and $\partial F_s(\theta)/\partial s > 0$ for $\
 Consumers use a reservation threshold $u$: they buy the current product when its utility is at least $u$ and search
 on otherwise. If a firm of quality $v$ uses price $p_v$ and design $s_v$, the threshold is the $u$ that equates the
 expected gain from one more search with its cost,
+
 $$\int_{-\infty}^{\infty}\Bigl(\int_{u + p_v - v}^{\infty}(v + \varepsilon - p_v - u)\,f_{s_v}(\varepsilon)\,d\varepsilon\Bigr)\,h(v)\,dv = c,$$
+
 where $h$ is the density of $H$; the left-hand side is strictly decreasing in $u$, so there is at most one solution, and
 consumers search at all only if $u \ge 0$. Let $\rho = \int \bigl(1 - F_{s_v}(p_v + u - v)\bigr)\,h(v)\,dv$ be the
 probability that a consumer who visits a random firm buys there. A firm of quality $v$ with design $s$ and price $p$
 then has demand $\frac{m}{\rho}\bigl(1 - F_s(p + u - v)\bigr)$ and profit
+
 $$\Pi_v(p, s) = \frac{m}{\rho}\,p\,\bigl(1 - F_s(p + u - v)\bigr),$$
+
 taking $u$ and $\rho$ as given. An *equilibrium* is a threshold $u$ and a price and design $(p_v, s_v)$ for each
 quality $v$ such that $u$ satisfies the search condition above for these strategies and, for every $v$, $(p_v, s_v)$
 maximizes $\Pi_v$ given $u$ and the $\rho$ the strategies induce. These are the Nash equilibria of the static game in

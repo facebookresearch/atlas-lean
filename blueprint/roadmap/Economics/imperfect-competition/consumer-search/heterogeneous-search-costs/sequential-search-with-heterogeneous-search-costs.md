@@ -10,14 +10,18 @@ independent across consumers with a differentiable distribution function $G$ on 
 $g$. Consumers hold correct beliefs about the equilibrium price and do not observe a deviation before searching.
 
 For $c \in [0, \mathbb{E}[\varepsilon]]$ let $\hat x(c)$ be the solution of
+
 $$\int_x^{\bar\varepsilon} (\varepsilon - x)\,f(\varepsilon)\,d\varepsilon = c$$
+
 in $x \in [0, \bar\varepsilon]$, unique because the left-hand side decreases strictly from $\mathbb{E}[\varepsilon]$ to $0$; a
 consumer with search cost $c$ who expects every firm to charge $p^*$ stops at the first product with
 $\varepsilon - p > \hat x(c) - p^*$. A consumer participates exactly when $c \le \tilde c(p^*) = \int_{p^*}^{\bar\varepsilon}(\varepsilon - p^*)\,f(\varepsilon)\,d\varepsilon$,
 and $c_0(p^*) = \min\{\bar c, \tilde c(p^*)\}$. A firm charging $p_i$ while all others charge $p^*$ earns
 $\pi(p_i; p^*) = (p_i - r)\,D(p_i, p^*)$, with demand
+
 $$D(p_i, p^*) = \int_{\underline c}^{c_0(p^*)} \frac{1 - F(\hat x(c) + p_i - p^*)}{1 - F(\hat x(c))}\,g(c)\,dc \quad (p_i < p^*), \qquad
 D(p_i, p^*) = \int_{\max\{\underline c, \hat c(p_i)\}}^{c_0(p^*)} \frac{1 - F(\hat x(c) + p_i - p^*)}{1 - F(\hat x(c))}\,g(c)\,dc \quad (p_i \ge p^*),$$
+
 where $\hat c(p_i)$ solves $\hat x(c) + p_i - p^* = \bar\varepsilon$. A *symmetric Nash equilibrium* is a price $p^*$ that
 maximizes $\pi(\cdot\,; p^*)$.
 

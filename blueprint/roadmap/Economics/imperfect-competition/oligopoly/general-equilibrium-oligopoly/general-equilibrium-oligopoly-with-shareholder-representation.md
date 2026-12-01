@@ -17,7 +17,9 @@ relative to $L$. A *Cournot–Walras equilibrium with shareholder representation
 a plan vector $L^*$ such that the prices $(W(L^*), P(L^*))$ and the allocation are a competitive equilibrium relative to
 $L^*$, and $L^*$ is a pure-strategy Nash equilibrium of the game among the $J$ firms in which firm $j$ chooses
 $L_j \in [0, T]$ and receives
+
 $$\frac{\pi_j}{p} + \lambda\sum_{k \ne j}\frac{\pi_k}{p}, \qquad \lambda = \frac{(2 - \phi)\phi}{(1 - \phi)^2 J + (2 - \phi)\phi},$$
+
 with $p = P(L)$, $w = W(L)$ and $\pi_j = pF(L_j) - wL_j$. This payoff is a positive multiple of the share-weighted average
 of the owners' indirect utilities $W_i/p$, the weights being the groups' shares in firm $j$; collecting the coefficients
 of $\pi_j$ and of each $\pi_k$ in that average gives $\lambda$.

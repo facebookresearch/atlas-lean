@@ -17,7 +17,9 @@ and an exit cutoff $\rho \colon \mathbb{N} \times S \to \mathbb{R}_+$: firm $i$ 
 exactly when $\phi_{it} \ge \rho(x_{it}, s_{-i,t})$; $M$ is the set of strategies and $\Lambda$ the set of entry rate
 functions $\lambda \colon S \to \mathbb{R}_+$. For a firm that follows $\mu'$ while its competitors follow $\mu$, with
 entry rate $\lambda$,
+
 $$V(x, s \mid \mu', \mu, \lambda) = \mathbb{E}_{\mu', \mu, \lambda}\Bigl[\sum_{k = t}^{\tau_i} \beta^{k - t}\bigl(\pi(x_{ik}, s_{-i,k}) - d\,\iota_{ik}\bigr) + \beta^{\tau_i - t}\phi_{i,\tau_i} \Bigm| x_{it} = x,\ s_{-i,t} = s\Bigr],$$
+
 where $\tau_i$ is its exit time, and $V(x, s \mid \mu, \lambda) = V(x, s \mid \mu, \mu, \lambda)$. A (symmetric, pure
 strategy) *Markov perfect equilibrium* is a pair $(\mu, \lambda) \in M \times \Lambda$ with
 $\sup_{\mu' \in M} V(x, s \mid \mu', \mu, \lambda) = V(x, s \mid \mu, \lambda)$ for all $x$ and $s$, and with, at every
