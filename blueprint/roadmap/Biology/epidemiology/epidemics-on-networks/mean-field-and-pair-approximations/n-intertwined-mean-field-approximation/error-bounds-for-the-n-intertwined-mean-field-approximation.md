@@ -14,7 +14,7 @@ This is sharp in $\tilde r_{\max}$: take the SI process on an unweighted graph w
 
 $$\frac1N\sum_i\max_s|y_{i,s}(t)-z_{i,s}(t)|\le4t^2e^{3\delta_{\max}t}\,\frac1N\sum_m(R^2)_{mm}=4t^2e^{3\delta_{\max}t}\,\frac{\|R\|_F^2}{N},$$
 
-and also $\le4t^2e^{3\|R\|_2t}\big(\frac1N\sum_m(R^2)_{mm}^2\big)^{1/2}$. For the SI process with i.i.d. $\mathrm{Ber}(1/2)$ initial infections the average error is at least $\frac1{16N}\sum_{i,j}e^{-(\delta_i+\delta_j)}\bar r_{ji}^2$, so for $\delta_{\max}=O(1)$ the average error is $\Theta(\|R\|_F^2/N)$. On an unweighted graph with $\bar r_{ij}=a_{ij}/\bar d$ and $\|R\|_2=O(1)$ the error is therefore of order $1/\bar d$, improving the earlier $1/\sqrt{\bar d}$ bound.
+and also $\le4t^2e^{3\|R\|_2t}\big(\frac1N\sum_m(R^2)_{mm}^2\big)^{1/2}$. For the SI process with i.i.d. $\mathrm{Ber}(1/2)$ initial infections the average error at time $t=1$ is at least $\frac1{16N}\sum_{i,j}e^{-(\delta_i+\delta_j)}\bar r_{ji}^2$, so for $\delta_{\max}=O(1)$ the average error at $t=1$ is $\Theta(\|R\|_F^2/N)$. On an unweighted graph with $\bar r_{ij}=a_{ij}/\bar d$ and $\|R\|_2=O(1)$ the average error at $t=1$ is of order $1/\bar d$ (the source's lower bound there is $\frac1{32}e^{-8\|R\|_2^2}\frac1{\bar d}$), improving the earlier $1/\sqrt{\bar d}$ bound.
 
 **Theorem (concentration).** For $\emptyset\ne\mathcal M\subseteq V$ and $M=1$, the fraction $\bar\xi^{\mathcal M}_s(t)$ of $\mathcal M$ in state $s$ satisfies $\mathrm{Var}\,\bar\xi^{\mathcal M}_s(t)\le|\mathcal M|^{-1}e^{2\|R\|_2t}$.
 

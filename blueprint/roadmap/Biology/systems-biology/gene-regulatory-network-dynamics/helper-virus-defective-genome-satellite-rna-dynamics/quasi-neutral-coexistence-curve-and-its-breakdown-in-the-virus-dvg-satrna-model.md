@@ -7,14 +7,14 @@ $$\dot V = \alpha(1-\omega)Vp\Omega - \varepsilon V,\quad \dot S = \beta S p\Ome
 **Results.**
 
 1. There are no periodic orbits in the biologically relevant region.
-2. *Satellite-free equilibria* $Q_1 = (V_1, 0, D_1, p_1)$ require $\alpha(1-\omega) > \max\{\gamma,\varepsilon\}$; at such an equilibrium $p_1(1 - V_1 - D_1) = \varepsilon/(\alpha(1-\omega))$.
+2. *Satellite-free equilibria* $Q_1 = (V_1, 0, D_1, p_1)$ with $V_1 \neq 0$ (other than the origin, which is an equilibrium for all parameters) require $\alpha(1-\omega) > \max\{\gamma,\varepsilon\}$; at such an equilibrium $p_1(1 - V_1 - D_1) = \varepsilon/(\alpha(1-\omega))$.
 3. *Coexistence equilibria* ($S \neq 0$) exist only if
 
     $$\alpha(1-\omega) = \beta \quad\text{and}\quad \beta > \gamma ;$$
 
     then they form a curve $\Gamma$ (a piece of a hyperbola in the $(V,S)$ coordinates) inside the plane $D = \frac{\beta\omega}{(\beta-\gamma)(1-\omega)}V$, with $p = 1 - \varepsilon_p/(\kappa V + \varepsilon_p)$. In this case the plane is invariant and $S/V$ is a first integral, so $\Gamma$ is a quasi-neutral curve of non-isolated equilibria.
 
-4. Let $\mu = \alpha - \alpha^*$ with $\alpha^* = \beta/(1-\omega)$, let $\mathcal U = \{V, S, D \ge 0,\ 0 \le p \le 1,\ V + S + D \le 1\}$, and let $\mu < 0$. Every orbit starting in the interior of $\mathcal U$ converges to the origin (extinction of all three RNAs). For such an orbit let $\tau_1$ be the least time after which $p\Omega < \varepsilon/\beta$ for good, and, if the set of times $t < \tau_1$ at which $p\Omega$ equals $\varepsilon/\beta$ or $\varepsilon/(\alpha(1-\omega))$ is nonempty, let $\tau_0$ be its supremum. If moreover $S(0), V(0) \ne 0$, then
+4. Let $\mu = \alpha - \alpha^*$ with $\alpha^* = \beta/(1-\omega)$, let $\mathcal U = \{V, S, D \ge 0,\ 0 \le p \le 1,\ V + S + D \le 1\}$, and let $\mu < 0$. Assume, as the source does on numerical evidence, that every $\omega$-limit set of an orbit in the interior of $\mathcal U$ is a satellite-free equilibrium $Q_1$ or the origin. Then every orbit starting in the interior of $\mathcal U$ converges to the origin (extinction of all three RNAs). For such an orbit let $\tau_1$ be the least time after which $p\Omega < \varepsilon/\beta$ for good, and, if the set of times $t < \tau_1$ at which $p\Omega$ equals $\varepsilon/\beta$ or $\varepsilon/(\alpha(1-\omega))$ is nonempty, let $\tau_0$ be its supremum. If moreover $S(0), V(0) \ne 0$, then
 
     $$\tau_1 - \tau_0 > \frac{\tilde K\alpha}{\varepsilon}\,\frac{1}{|\mu|}, \qquad \tilde K = \max\Big\{\log\frac{V(\tau_0)}{V(\tau_1)},\ \log\frac{S(\tau_1)}{S(\tau_0)}\Big\} > 0.$$
 

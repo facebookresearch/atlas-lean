@@ -4,7 +4,7 @@
 
 **Theorem (extinction of the stochastic model).** If $\mathbb{E}\langle \nu_v(0),1\rangle < \infty$, then under Assumption 1 the total virus population of the individual-based process goes extinct almost surely.
 
-**Theorem (large-population limit, $\lambda = 1$).** Assume that viruses carried by vectors do not die, $\gamma \equiv 0$. Let vectors move by reflected Brownian motion, and let the initial masses have finite third moments and converge to deterministic limits that are absolutely continuous (with respect to counting measure on $E$ and Lebesgue measure). Then $\nu^{(K)} \to \xi$ in law, where $\xi$ has densities $(g_v, g_u, g_c)$ forming the unique solution of
+**Theorem (large-population limit, $\lambda = 1$).** Assume that viruses carried by vectors do not die, $\gamma \equiv 0$. Let vectors move by reflected Brownian motion, and assume, beyond Assumption 1, that $\beta$ is Lipschitz continuous in all its arguments and $\eta$ is continuous (Assumption 2 of the source). Let the initial masses satisfy Assumption 3 of the source: their third moments are bounded uniformly in $K$, $\sup_K\mathbb{E}\big[\langle\nu^{(K)}_\alpha(0),1\rangle^3\big]<\infty$ for $\alpha\in\{v,u,c\}$, and they converge in law, for the weak topology, to deterministic limits that are absolutely continuous (with respect to counting measure on $E$ and Lebesgue measure). Then $\nu^{(K)} \to \xi$ in law, where $\xi$ has densities $(g_v, g_u, g_c)$ forming the unique solution of
 
 $$\partial_t g_v = (1-\mu)b\,g_v + \mu\!\int_{\mathcal{X}}\! b(x,z')m(z',z)g_v(z')\,dz' - \Big[d(z) + c\!\int_{\mathcal{X}}\! g_v\,dz'\Big]g_v - \Big[\int_D \beta\big(y,x,\textstyle\int g_v,z\big) g_u(y)\,dy\Big] g_v + \int_D \eta(y,x,z)\,g_c(y,z)\,dy,$$
 

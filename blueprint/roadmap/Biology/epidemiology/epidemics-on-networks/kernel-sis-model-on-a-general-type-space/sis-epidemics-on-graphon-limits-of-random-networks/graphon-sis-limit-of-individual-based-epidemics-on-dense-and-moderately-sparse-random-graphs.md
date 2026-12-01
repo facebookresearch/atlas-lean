@@ -1,12 +1,12 @@
 # Graphon SIS limit of individual-based epidemics on dense and moderately sparse random graphs
 
-**Model.** Nodes $i\le n$ carry features $x_i$ in a space $\mathbb{X}$ with empirical distribution $\mu^{(n)}$. Edges $\{i,j\}$ are present independently with probability $w^{(n)}_E(x_i,x_j)$; along an edge an infected node infects a susceptible neighbour at rate $w^{(n)}_I(x_i,x_j)$, and infected nodes recover at rate $\gamma^{(n)}(x_i)$. The state is the empirical measure $\eta^{(n)}_t=\frac1n\sum_i\delta_{(x_i,E_i(t))}$ on $\mathbb{X}\times\{S,I\}$, a pure-jump Markov process given the graph. Define the effective transmission kernel
+**Model.** Nodes $i\le n$ carry features $x_i$ in a space $\mathbb{X}$ with empirical distribution $\mu^{(n)}$. Edges $\{i,j\}$ are present independently with probability $w^{(n)}_E(x_i,x_j)$; along an edge an infected node infects a susceptible neighbour at rate $w^{(n)}_I(x_i,x_j)$, and infected nodes recover at rate $\gamma^{(n)}(x_i)$. The state is the empirical measure $\eta^{(n)}_t=\frac1n\sum_i\delta_{(x_i,E_i(t))}$ on $\mathbb{X}\times\{S,I\}$, a pure-jump Markov process given the features and the graph when the features $x_i$ are pairwise distinct (Proposition 2.2). Define the effective transmission kernel
 
 $$w^{(n)}(x,y)=n\,w^{(n)}_E(x,y)\,w^{(n)}_I(x,y)$$
 
 and $\mathcal{I}_n(g)=\mathbb{E}\int g\,d\mu^{(n)}\otimes d\mu^{(n)}$.
 
-**Assumptions.** $\eta^{(n)}_0\to\eta_0$ in probability; $w^{(n)}\to w$ and $\gamma^{(n)}\to\gamma$ uniformly, with $w$ bounded and $\mu^{\otimes2}$-a.e. continuous and $\gamma$ bounded and $\mu$-a.e. continuous; and the per-edge infection rate vanishes on average,
+**Assumptions.** $\eta^{(n)}_0\to\eta_0$ in probability, where $\eta_0$ is deterministic, $\eta_0(dx,de)=\mu(dx)\big((1-u_0(x))\,\delta_S(de)+u_0(x)\,\delta_I(de)\big)$ with $u_0:\mathbb{X}\to[0,1]$ measurable; $w^{(n)}\to w$ and $\gamma^{(n)}\to\gamma$ uniformly, with $w$ bounded and $\mu^{\otimes2}$-a.e. continuous and $\gamma$ bounded and $\mu$-a.e. continuous; and the per-edge infection rate vanishes on average,
 
 $$\mathcal{I}_n\big(w^{(n)}_I\wedge1\big)\to0 .$$
 

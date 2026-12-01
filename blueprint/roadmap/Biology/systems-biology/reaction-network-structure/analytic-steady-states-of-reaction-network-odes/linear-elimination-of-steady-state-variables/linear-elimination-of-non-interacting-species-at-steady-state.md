@@ -7,7 +7,7 @@
 1. *(Cut case.)* If $\mathcal S_\alpha$ is a cut, $G_{\mathcal S_\alpha}$ is connected, and $G_{\mathcal S_\alpha}$ has a spanning tree rooted at $S_i$, then the steady-state equations for $C_\alpha$ hold iff each $c_j \in C_\alpha$ equals $c_i$ times a zero-or-S-positive rational function of $C^c_\alpha$ and the rate constants; combined with the conservation law, every $c_j$ is determined by the conserved total.
 2. *(Non-cut case.)* If $\mathcal S_\alpha$ is non-interacting, not a cut, and $\widehat G_{\mathcal S_\alpha}$ has a spanning tree rooted at $*$, then the equations hold iff $c_i = \varphi_i(C^c_\alpha)$ for zero-or-S-positive rational functions $\varphi_i$ with coefficients in the rate constants, and there is no conservation law among $C_\alpha$.
 
-Positive steady states of the full network therefore correspond to positive solutions of a smaller polynomial system in the core variables $C^c_\alpha$.
+Consequently (Theorem 9.1), if $\mathcal S_\alpha$ is split into disjoint sets $\mathcal S^j_\alpha$, each satisfying the hypotheses of item 1 or of item 2, then for given total amounts the non-negative steady states that are positive on $C^c_\alpha$ are in one-to-one correspondence with the positive solutions of a smaller polynomial system in the core variables $C^c_\alpha$ (the remaining steady-state equations after elimination, together with the conservation laws). If moreover every $\widehat G_{\mathcal S^j_\alpha}$ is strongly connected, the positive steady states of the full network correspond one-to-one to these positive solutions (Corollary 9.2). Without strong connectivity an eliminated concentration can vanish at every steady state, so a positive solution of the reduced system need not give a positive steady state.
 
 ## Depends on
 
@@ -19,4 +19,4 @@ The linear system has the form $A x + z = 0$ with nonnegative off-diagonal entri
 
 ## Sources
 
-- Elisenda Feliu and Carsten Wiuf, "Variable Elimination in Chemical Reaction Networks with Mass-Action Kinetics", SIAM Journal on Applied Mathematics 72 (2012), 959–981, <https://doi.org/10.1137/110847305>; numbering as in arXiv:1109.1505: Proposition 7.2, Corollaries 7.3–7.4, Lemma 8.3 and Propositions 8.5, 8.9, 8.10 and 8.11.
+- Elisenda Feliu and Carsten Wiuf, "Variable Elimination in Chemical Reaction Networks with Mass-Action Kinetics", SIAM Journal on Applied Mathematics 72 (2012), 959–981, <https://doi.org/10.1137/110847305>; numbering as in arXiv:1109.1505: Proposition 7.2, Corollaries 7.3–7.4, Lemma 8.3, Propositions 8.5, 8.9, 8.10 and 8.11, Theorem 9.1 and Corollary 9.2.

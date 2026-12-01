@@ -20,7 +20,7 @@ $$x^*_i \ge 0, \qquad r_i - x^*_i + (\Gamma\boldsymbol x^*)_i \le 0, \qquad x^*_
 
 2. *(Feasibility threshold.)* Let $\boldsymbol r = \mathbf 1$, $\alpha_N \to \infty$, $\alpha^*_N = \sqrt{2\log N}$, and in the elliptic case $\mu < 1$; let $\boldsymbol x^* = (I - \Gamma)^{-1}\mathbf 1$. If $\alpha_N \le (1-\varepsilon)\alpha^*_N$ for some $\varepsilon > 0$ then $\mathbb{P}(\min_i x^*_i > 0) \to 0$; if $\alpha_N \ge (1+\varepsilon)\alpha^*_N$ then $\mathbb{P}(\min_i x^*_i > 0) \to 1$.
 
-So with interaction strength of order $1/\sqrt N$ the community has a unique stable equilibrium in which some species go extinct, and full coexistence of all $N$ species requires the interactions to be weaker by a factor $\sqrt{2\log N}$.
+So for fixed $\alpha$ satisfying the conditions of item 1 (sufficient conditions, not known to be sharp) the community has a unique globally stable equilibrium, and with $\boldsymbol r=\mathbf 1$ and $\alpha_N\to\infty$ all $N$ species coexist ($\min_i x^*_i>0$) with probability tending to $1$ when $\alpha_N\ge(1+\varepsilon)\sqrt{2\log N}$ and to $0$ when $\alpha_N\le(1-\varepsilon)\sqrt{2\log N}$. That some species go extinct at fixed $\alpha$ is a heuristic of Dougoud et al. reported in the source (each $x^*_i$ behaves like a Gaussian centered at $1$ with variance not depending on $N$), not a theorem.
 
 ## Expansion
 

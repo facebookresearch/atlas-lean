@@ -1,6 +1,6 @@
 # Möbius fold circles and odd cusp counts in two-parameter fate landscapes
 
-**Setting.** Let $X_\theta$ be a smooth family of vector fields on $\mathbb{R}^n$ (a gene-regulatory model) depending on a parameter $\theta\in\mathbb{R}^2$ (e.g. two morphogen levels), generic in the sense of singularity theory. The *catastrophe manifold*
+**Setting.** Let $X_\theta$ be a smooth family of vector fields on $\mathbb{R}^n$ (a gene-regulatory model) depending on a parameter $\theta\in\mathbb{R}^2$ (e.g. two morphogen levels), generic in the sense of singularity theory. As in the source (SI Sec. 2), every fold is between an attractor and an index-$1$ saddle: at each fold point, all eigenvalues of the Jacobian of $X_\theta$ other than the zero eigenvalue have negative real part. The *catastrophe manifold*
 
 $$\mathcal{M}=\{(x,\theta): X_\theta(x)=0\}\subset\mathbb{R}^n\times\mathbb{R}^2$$
 

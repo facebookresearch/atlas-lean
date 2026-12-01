@@ -12,7 +12,7 @@ with $x_0 = (\mu/\lambda)\, x_1$. For every $n \ge 1$ and every prescribed $x_{n
 
 ## Expansion
 
-A third-order linear recursion has a three-dimensional solution space, and generic solutions eventually change sign or grow factorially. Positivity and summability pick out a one-dimensional ray, the minimal solution, which can be computed stably by shooting on the two free initial values. This gives a numerical scheme for the steady-state distribution that avoids truncating the master equation.
+A third-order linear recursion has a three-dimensional solution space. The coefficient of $x_{n+1}$ tends to $(\psi+\mu)/\mu>1$ while those of $x_n$ and $x_{n-1}$ are $O(1/n)$ and $O(1/n^2)$, so generic solutions grow geometrically, with $x_{n+1}/x_n\to(\psi+\mu)/\mu$, while the positive summable solution decays. Positivity and summability pick out a one-dimensional ray, the minimal solution, which can be computed stably by shooting on the two free initial values. This gives a numerical scheme for the steady-state distribution that avoids truncating the master equation.
 
 ## Sources
 

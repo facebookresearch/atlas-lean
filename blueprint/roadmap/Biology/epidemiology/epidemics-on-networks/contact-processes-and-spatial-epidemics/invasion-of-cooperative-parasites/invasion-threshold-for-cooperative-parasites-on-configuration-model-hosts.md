@@ -1,8 +1,8 @@
 # Invasion threshold for cooperative parasites on a configuration-model host graph
 
-**Model.** $N$ hosts sit on the vertices of a $d_N$-regular configuration-model graph, one host per vertex. One host is initially infected; an infection kills the host and releases $v_N$ offspring parasites. In each discrete generation every free parasite moves to a uniformly chosen neighboring vertex. A host attacked by at least two parasites simultaneously is infected (cooperative infection); a host attacked by a single parasite is infected only with probability $\rho_N$. Each infection kills the host and the attacking parasites and produces $v_N$ new parasites; parasites landing on empty vertices keep moving. Let $\bar I_n^{(N)}$ be the number of hosts infected up to generation $n$, and $E_u^{(N)} = \{\exists n : \bar I_n^{(N)} \ge uN\}$ the event of invasion of a fraction $u \in (0,1]$.
+**Model.** $N$ hosts sit on the vertices of a $d_N$-regular configuration-model graph, one host per vertex. One host is initially infected; an infection kills the host and releases $v_N$ offspring parasites. In each discrete generation every free parasite moves to a uniformly chosen neighboring vertex. A host attacked by at least two parasites simultaneously is infected (cooperative infection); a host attacked by a single parasite is infected only with probability $\rho_N$; otherwise the parasite dies and the host survives. Each infection kills the host and the attacking parasites and produces $v_N$ new parasites; parasites landing on empty vertices keep moving. Let $\bar I_n^{(N)}$ be the number of hosts infected up to generation $n$, and $E_u^{(N)} = \{\exists n : \bar I_n^{(N)} \ge uN\}$ the event of invasion of a fraction $u \in (0,1]$.
 
-**Theorem.** Assume $d_N = \Theta(N^\beta)$ for some $0 < \beta < 1$ and $\rho_N v_N \to x \in [0,1]$.
+**Theorem.** Assume $d_N = \Theta(N^\beta)$ for some $0 < \beta < 1$, $v_N \to \infty$ and $\rho_N v_N \to x \in [0,1]$.
 
 1. If $v_N = o(\sqrt{d_N})$, then $\mathbb{P}(E_u^{(N)}) \to 0$ for every $u \in (0,1]$.
 2. If $v_N \sim c\sqrt{d_N}$ with $c > 0$, then for every $u \in (0,1]$

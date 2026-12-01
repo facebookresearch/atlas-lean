@@ -35,7 +35,7 @@ In a *random* game the payoffs are random; item 1 treats three laws of the $\bet
 
     Consequently $0 \le p_m \le \tfrac12$ for all $m$, $p_{d-1} \le 2^{-(d-1)}$, $p_{d-2} \le (d-1)2^{-(d-1)}$, and $p_{d-1}, p_{d-2} \to 0$ as $d \to \infty$.
 
-4. *(Asymmetric case.)* If $\mathbb{P}(\beta_k > 0) = \alpha$ for all $k$, the same Descartes bound holds with sign-change probabilities computed recursively in $\alpha$; in particular for $d = 2$, $p_0 = \alpha^2 + (1-\alpha)^2$ and $p_1 = 2\alpha(1-\alpha)$, and for $d = 3$, $p_1 = 2\alpha(1-\alpha)$.
+4. *(Asymmetric case.)* If the $\beta_k$ are independent with $\mathbb{P}(\beta_k > 0) = \alpha$ and $\mathbb{P}(\beta_k < 0) = 1-\alpha$ for all $k$ (Section 4.2 of the source; its Section 1 prints this case as "$\mathbb{P}(\beta_k>0)=\mathbb{P}(\beta_k<0)=\alpha$", which would force $\alpha=1/2$), the same Descartes bound holds with sign-change probabilities computed recursively in $\alpha$; in particular for $d = 2$, $p_0 = \alpha^2 + (1-\alpha)^2$ and $p_1 = 2\alpha(1-\alpha)$, and for $d = 3$, $p_1 = 2\alpha(1-\alpha)$.
 
 ## Expansion
 
