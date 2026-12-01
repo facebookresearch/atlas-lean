@@ -17,6 +17,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import MathlibExt.Analysis.SpecialFunctions.Pow.NegRpowBranch
 public import MathlibExt.NumberTheory.LucasSequence
+public import MathlibExt.NumberTheory.Recurrences.FibonacciLucasCubeDivisibility
 public import MathlibExt.NumberTheory.Recurrences.GelinCesaroAlternatingSum
 public import MathlibExt.NumberTheory.Recurrences.GibonacciCandido
 public import MathlibExt.NumberTheory.Recurrences.GibonacciCatalanIdentity
@@ -26,9 +27,12 @@ public import MathlibExt.NumberTheory.Recurrences.GibonacciFibonacciLucasIdentit
 public import MathlibExt.NumberTheory.Recurrences.GibonacciIndexDoubling
 public import MathlibExt.NumberTheory.Recurrences.GibonacciLucasLikeSum
 public import MathlibExt.NumberTheory.Recurrences.GibonacciLucasMultiplier
+public import MathlibExt.NumberTheory.Recurrences.GibonacciProductIdentity
 public import MathlibExt.NumberTheory.Recurrences.GibonacciProductSum
 public import MathlibExt.NumberTheory.Recurrences.GibonacciShiftedProduct
 public import MathlibExt.NumberTheory.Recurrences.GibonacciTripleProduct
+public import MathlibExt.NumberTheory.Recurrences.GibonacciTripleProductSeed
+public import MathlibExt.NumberTheory.Recurrences.HoradamProductExchange
 public import MathlibExt.NumberTheory.Recurrences.LucasFibonacciTelescoping
 
 /-!
@@ -129,18 +133,6 @@ public theorem_wanted fib_cube_mul_sum_choose_lucas_pow (k n : ℕ) :
           (lucasNumber k : ℝ) ^ (2 * j) =
       1 / 10 * ((2 * n + 1) * (Nat.fib (2 * k) : ℝ) * (lucasNumber ((2 * n + 1) * k) : ℝ) -
         (Nat.fib ((2 * n + 1) * k) : ℝ) * (lucasNumber k : ℝ) ^ 2)
-
-/-- **Ten times a Fibonacci cube divides a Fibonacci–Lucas combination.** Let $F_m$ denote the
-Fibonacci numbers and $L_m$ the Lucas numbers. For all natural numbers $k$ and $n$, the integer
-$10 F_k^3$ divides $(2n+1) F_{2k} L_{(2n+1)k} - F_{(2n+1)k} L_k^2$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 6
-(`jis-2024-24.6.2-prop-6`). -/
-public theorem_wanted ten_mul_fib_cube_dvd (k n : ℕ) :
-    10 * (Nat.fib k : ℤ) ^ 3 ∣
-      (2 * n + 1) * (Nat.fib (2 * k) : ℤ) * (lucasNumber ((2 * n + 1) * k) : ℤ) -
-        (Nat.fib ((2 * n + 1) * k) : ℤ) * (lucasNumber k : ℤ) ^ 2
 
 /-- **Cubic gibonacci identity from Candido's identity.** Let $G : \mathbb{Z} \to \mathbb{R}$ be
 a gibonacci sequence, that is, $G_{j+2} = G_{j+1} + G_j$ for every integer $j$. Then for every
@@ -287,44 +279,6 @@ public theorem_wanted sum_two_pow_lucasV_div_lucasU_sq_doubling
             (lucasU ⟨P, -1, by norm_num⟩ k : ℝ) ^ 2 +
           2 * (1 - (-1 : ℝ) ^ k) * (lucasV ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) /
             (lucasU ⟨P, -1, by norm_num⟩ (2 * k) : ℝ) ^ 2)
-
-/-- **An identity for products of two gibonacci sequences.** Let
-$G, H : \mathbb{Z} \to \mathbb{R}$ satisfy $G_{j+2} = G_{j+1} + G_j$ and
-$H_{j+2} = H_{j+1} + H_j$ for every integer $j$. Then for all integers $k$, $r$ and $s$,
-$$
-5 G_k H_{k+s-r} - \left(G_{k+1} + G_{k-1}\right) \left(H_{k+s-r+1} + H_{k+s-r-1}\right)
-= 2 (-1)^{k-r+1} \left(G_{r+1} + G_{r-1}\right) \left(H_{s+1} + H_{s-1}\right) +
-2 (-1)^{k-r} \left(G_0 \left(H_{r+s} + H_{r+s-2}\right) +
-G_1 \left(H_{r+s+1} + H_{r+s-1}\right)\right).
-$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 19
-(`jis-2024-24.6.2-prop-19`). -/
-public theorem_wanted five_gibonacci_mul_sub_two_gibonacci
-    (G H : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j) (k r s : ℤ) :
-    5 * G k * H (k + s - r) - (G (k + 1) + G (k - 1)) * (H (k + s - r + 1) + H (k + s - r - 1)) =
-      (-1 : ℝ) ^ (k - r + 1) * 2 * (G (r + 1) + G (r - 1)) * (H (s + 1) + H (s - 1)) +
-        (-1 : ℝ) ^ (k - r) * 2 *
-          (G 0 * (H (r + s) + H (r + s - 2)) + G 1 * (H (r + s + 1) + H (r + s - 1)))
-
-/-- **Seed expansion of a triple gibonacci product.** Let $G, H, I \colon \mathbb{Z} \to \mathbb{R}$
-satisfy $G_{j+2} = G_{j+1} + G_j$, $H_{j+2} = H_{j+1} + H_j$ and $I_{j+2} = I_{j+1} + I_j$ for
-every integer $j$. Then for all integers $k$, $r$, $s$,
-$$G_0 H_0 I_{k+r+s-2} + (G_0 H_1 + G_1 H_0) I_{k+r+s-1} + G_1 H_1 I_{k+r+s}
-= G_{s+1} H_{r+1} I_{k+1} + G_s H_r I_k - G_{s-1} H_{r-1} I_{k-1}.$$
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 27
-(`jis-2024-24.6.2-prop-27`). -/
-public theorem_wanted gibonacci_triple_product_seed_identity
-    (G H I : ℤ → ℝ) (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j)
-    (hH : ∀ j : ℤ, H (j + 2) = H (j + 1) + H j)
-    (hI : ∀ j : ℤ, I (j + 2) = I (j + 1) + I j) (k r s : ℤ) :
-    G 0 * H 0 * I (k + r + s - 2) + (G 0 * H 1 + G 1 * H 0) * I (k + r + s - 1) +
-        G 1 * H 1 * I (k + r + s) =
-      G (s + 1) * H (r + 1) * I (k + 1) + G s * H r * I k - G (s - 1) * H (r - 1) * I (k - 1)
 
 /-- **Lucas expansion of shifted gibonacci sums.** Let $F_m$ be the Fibonacci numbers, extended
 to all integers $m$ by $F_{m+2} = F_{m+1} + F_m$, and let $L_m = F_{m-1} + F_{m+1}$ be the
@@ -586,23 +540,6 @@ public theorem_wanted horadam_sub_root_mul_div_eq_zpow
     (hsum : σ + τ = P) (hprod : σ * τ = Q) (k : ℤ) :
     (W 1 - σ * W 0 ≠ 0 → (W (k + 1) - σ * W k) / (W 1 - σ * W 0) = τ ^ k) ∧
       (W 1 - τ * W 0 ≠ 0 → (W (k + 1) - τ * W k) / (W 1 - τ * W 0) = σ ^ k)
-
-/-- **Product exchange identity for two Horadam sequences.** Let $P$, $Q$ be real numbers with
-$Q \neq 0$, and let $W, Z \colon \mathbb{Z} \to \mathbb{R}$ satisfy
-$W_{j+2} = P W_{j+1} - Q W_j$ and $Z_{j+2} = P Z_{j+1} - Q Z_j$ for every integer $j$. Then for
-all integers $r$, $k$,
-$$Z_r W_{k+1} - Q Z_{r-1} W_k = W_1 Z_{k+r} - Q W_0 Z_{k+r-1}.$$
-
-The paper states this for $Q < 0$; the identity holds for every $Q \neq 0$.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 48
-(`jis-2024-24.6.2-prop-48`). -/
-public theorem_wanted horadam_product_exchange_identity
-    (W Z : ℤ → ℝ) (P Q : ℝ) (hQ : Q ≠ 0)
-    (hW : ∀ j : ℤ, W (j + 2) = P * W (j + 1) - Q * W j)
-    (hZ : ∀ j : ℤ, Z (j + 2) = P * Z (j + 1) - Q * Z j) (r k : ℤ) :
-    Z r * W (k + 1) - Q * Z (r - 1) * W k = W 1 * Z (k + r) - Q * W 0 * Z (k + r - 1)
 
 /-- **Companion Lucas sequence identity for Horadam sequences.** Let $P$, $Q$ be real numbers
 with $Q \neq 0$. Let $W \colon \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = P W_{j+1} - Q W_j$

@@ -63,6 +63,7 @@ subgroup of a `T₁` topological group acts properly discontinuously by right mu
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Theorem 21.13, existence part: a
   smooth structure on the quotient for which the quotient map is a smooth covering map (the
   topological-manifold and uniqueness parts are not included).
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section

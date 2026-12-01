@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Data.Nat.Nth
+public import MathlibExt.Combinatorics.Enumerative.ExtraTribLeftExtension
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 
 /-!
@@ -16,7 +18,8 @@ public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 
 If the Tribonacci representation of `n` ends in one, its one-based row number is `n` minus
 the value of the remaining digits. The Tribonacci recurrence also gives a weighted digit
-sum for that row number.
+sum for that row number. If every term of an extraTrib is divisible by `n`, the one-based row
+number of its tail is `1` modulo `n`.
 -/
 
 namespace MetaMathlibExt
@@ -251,5 +254,104 @@ public theorem trithoff_row_number_eq (a : List ℕ) (n : ℕ)
   · have hd := weight_difference a
     change value (1 :: a) 0 = tribonacciValue a + _ at hd
     omega
+
+/-- Row entries are successive shifts of the same digits. -/
+private theorem value_replicate_zero_append (w : List ℕ) (j k : ℕ) :
+    value (List.replicate j 0 ++ w) k = value w (k + j) := by
+  induction j generalizing k with
+  | zero => simp
+  | succ j ih =>
+    rw [List.replicate_succ, List.cons_append, value_cons, zero_mul, zero_add, ih]
+    congr 1
+    omega
+
+/-- For any digit word, twice its value plus its once-shifted value equals its twice-shifted
+value plus the digit sum weighted by `Tᵢ + Tᵢ₊₁`. -/
+private theorem row_weight_eq_of_shifts (w : List ℕ) :
+    value w 0 + value w 0 + value w 1 = value w 2 +
+      ∑ i ∈ Finset.range w.length, w.getD i 0 * (tribonacci i + tribonacci (i + 1)) := by
+  unfold value
+  simp only [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← Nat.mul_add, ← Nat.mul_add, ← Nat.mul_add]
+  congr 1
+  have h₁ := tribonacci.eq_4 i
+  have h₂ := tribonacci.eq_4 (i + 2)
+  change tribonacci (i + 3) = tribonacci (i + 2) + tribonacci (i + 1) + tribonacci i at h₁
+  change tribonacci (i + 5) = tribonacci (i + 4) + tribonacci (i + 3) + tribonacci (i + 2) at h₂
+  change tribonacci (i + 3) + tribonacci (i + 3) + tribonacci (i + 4) =
+    tribonacci (i + 5) + (tribonacci i + tribonacci (i + 1))
+  omega
+
+/-- **Row numbers of divisible extraTribs.** Let $S$ be an extraTrib and let $n$ be a natural
+number dividing every term $S(k)$, $k \in \mathbb{Z}$. Let $f_0 < f_1 < f_2 < \dots$ be the
+positive integers whose Tribonacci representation has least significant digit $1$ (the first
+column of the Trithoff array), let $r$ be a natural number, and let $w$ be a Tribonacci
+representation of $f_r$. For a digit list $v$ written least significant digit first, let
+$[v]_T$ be its value in the Tribonacci base and $0^j v$ be $v$ preceded by $j$ zeros in the
+least significant positions. If there is an integer $k_0$ with $S(k_0 + j) = [0^j w]_T$ for
+every natural number $j$, that is, the tail $S(k_0), S(k_0 + 1), \dots$ is row $r + 1$ of the
+Trithoff array, then $r + 1 \equiv 1 \pmod{n}$.
+
+Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
+Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
+Theorem 18 (`jis-2025-25.5.4-thm-18`). -/
+public theorem extraTrib_row_number_modEq_one (S : ℤ → ℤ) (hS : IsExtraTrib S) (n : ℕ)
+    (hn : ∀ k, (n : ℤ) ∣ S k) (r : ℕ) (w : List ℕ) (hw : IsTribonacciRepr w (Nat.nth (fun m => 0 < m
+        ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) r))
+    (k₀ : ℤ) (hrow : ∀ j : ℕ, S (k₀ + j) = tribonacciValue (List.replicate j 0 ++ w)) :
+    r + 1 ≡ 1 [MOD n] := by
+  classical
+  let m := Nat.nth column r
+  have valid : Valid w := ⟨hw.1, hw.2.1⟩
+  have hm : value w 0 = m := hw.2.2
+  have atShift (j : ℕ) : S (k₀ + j) = value w j := by
+    have h := hrow j
+    change S (k₀ + j) = (value (List.replicate j 0 ++ w) 0 : ℤ) at h
+    simpa only [value_replicate_zero_append, zero_add] using h
+  -- The default zero from an out-of-range `Nat.nth` cannot yield an eventually positive row.
+  have hm₀ : m ≠ 0 := by
+    intro hzero
+    obtain ⟨N, hpos⟩ := hS.2
+    let j := (N - k₀).toNat
+    have hj : N ≤ k₀ + (j : ℤ) := by dsimp only [j]; omega
+    have hz := value_of_zero_digits (digits_of_value_zero valid (hm.trans hzero)) j
+    exact (lt_irrefl (0 : ℤ)) (by simpa only [atShift j, hz, Int.natCast_zero] using hpos _ hj)
+  have hcol : column m := Nat.nth_mem_of_ne_zero hm₀
+  have hd : w.getD 0 0 = 1 := (column_iff w valid).mp (hm ▸ hcol)
+  have hcount := count_column m w valid hm
+  have hr : Nat.count column m = r := Nat.count_nth (Nat.lt_card_toFinset_of_nth_ne_zero hm₀)
+  rw [hr, hd] at hcount
+  have hweight : r = ∑ i ∈ Finset.range w.length,
+      w.getD i 0 * (tribonacci i + tribonacci (i + 1)) := by
+    cases w with
+    | nil => simp at hd
+    | cons d w =>
+      change d = 1 at hd
+      subst d
+      have h := weight_difference w
+      rw [hm] at h
+      change r + value w 0 + 1 = m at hcount
+      simp only [List.length_cons]
+      omega
+  have hvalues := row_weight_eq_of_shifts w
+  rw [← hweight] at hvalues
+  have hcast : (value w 0 : ℤ) + value w 0 + value w 1 = value w 2 + (r : ℤ) := by
+    exact_mod_cast hvalues
+  have h0 : S k₀ = (value w 0 : ℤ) := by
+    have h := atShift 0
+    change S (k₀ + 0) = (value w 0 : ℤ) at h
+    simpa only [add_zero] using h
+  have h1 : S (k₀ + 1) = (value w 1 : ℤ) := atShift 1
+  have h2 : S (k₀ + 2) = (value w 2 : ℤ) := atShift 2
+  have hdvd : (n : ℤ) ∣ (r : ℤ) := by
+    obtain ⟨a, ha⟩ := hn k₀
+    obtain ⟨b, hb⟩ := hn (k₀ + 1)
+    obtain ⟨c, hc⟩ := hn (k₀ + 2)
+    refine ⟨a + a + b - c, ?_⟩
+    rw [show (r : ℤ) = S k₀ + S k₀ + S (k₀ + 1) - S (k₀ + 2) by omega]
+    simp only [ha, hb, hc, Int.mul_sub, Int.mul_add]
+  exact (Nat.modEq_zero_iff_dvd.mpr (by exact_mod_cast hdvd)).add_right 1
 
 end MetaMathlibExt
