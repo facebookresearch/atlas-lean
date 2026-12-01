@@ -3,7 +3,7 @@
 Let $(P_{h,i})$ be a [tree of coverings](tree-of-coverings.md) of $\mathcal X$ and $\ell$ a
 [dissimilarity](dissimilarity.md) such that the regions [shrink geometrically](geometrically-shrinking-regions.md) with
 constants $\nu_1$, $\rho$, $\nu_2$, and let the mean-payoff function $f$ of a Markov kernel from $\mathcal X$ to
-$[0, 1]$ (see [noisy evaluations](noisy-evaluations.md)) be [weakly Lipschitz](weakly-lipschitz-function.md) with
+$[0, 1]$ (see [mean-payoff function](mean-payoff-function.md)) be [weakly Lipschitz](weakly-lipschitz-function.md) with
 respect to $\ell$, with $f^* = \sup_{\mathcal X} f$. The *suboptimality* of a node $(h, i)$ is
 $\Delta_{h,i} = f^* - \sup_{P_{h,i}} f \ge 0$. If $\Delta_{h,i} \le c \nu_1 \rho^h$ for some $c \ge 0$, then
 
@@ -32,7 +32,13 @@ $c\nu_1\rho^h + \eta + \max\{c\nu_1\rho^h + \eta, \nu_1\rho^h\}$. Letting $\eta 
 
 - [Tree of coverings](tree-of-coverings.md)
 - [Noisy evaluations](noisy-evaluations.md)
+- [Mean-payoff function](mean-payoff-function.md)
+- [Best mean payoff](best-mean-payoff.md)
 - [Dissimilarity](dissimilarity.md)
 - [Geometrically shrinking regions](geometrically-shrinking-regions.md)
 - [Weakly Lipschitz function](weakly-lipschitz-function.md)
 - [Real power of a real number](../../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+
+## Proof depends on
+
+- [Diameter of a set for a dissimilarity](diameter-of-a-set.md)
