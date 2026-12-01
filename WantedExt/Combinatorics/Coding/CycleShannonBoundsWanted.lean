@@ -43,13 +43,6 @@ namespace MathlibExt.Combinatorics.Coding.CycleShannonBoundsWanted
 
 open MathlibExt.Combinatorics.Coding.CycleGraphCode
 
-/-- **Vesel–Žerovnik lower bound for the capacity of the 7-cycle.** The Shannon capacity of the
-$7$-cycle is at least $108^{1/4}$.
-
-Source: Vesel--Žerovnik (2002), exact rate row; no unprinted code is supplied. -/
-theorem_wanted veselZerovnik2002LowerBound :
-  ENNReal.rpow 108 ((4 : ℝ)⁻¹) ≤ shannonCapacityCycle 7
-
 /-- **Itty–Rosin–Carstensen–Reichman lower bound for the capacity of the 7-cycle.** The Shannon
 capacity of the $7$-cycle is at least $134753^{1/10}$, as an inequality in $[0, \infty]$.
 
