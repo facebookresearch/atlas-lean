@@ -94,7 +94,7 @@ example :
     ⨆ r : ℕ, (lefschetzPrimitive planeΛ planeGrade (2 - 2 * r)).map (planeL ^ r) = planeGrade 2 :=
   isLefschetzPair.iSup_map_pow_lefschetzPrimitive 2
 
--- Degree `2 > n` has no primitive vectors; `(0, 1)` is not killed by `planeΛ`.
+-- Degree `2 > n` has no nonzero primitive vectors; `(0, 1)` is not killed by `planeΛ`.
 example : planeΛ (0, 1) ≠ 0 := by
   intro h
   have := isLefschetzPair.eq_zero_of_mem_lefschetzPrimitive_of_lt (j := 2) (p := (0, 1))
@@ -114,7 +114,8 @@ example : (planeL ^ 1) (1, 0) ≠ 0 := by
 /-! ### General statements -/
 
 attribute [local instance] LieRing.ofAssociativeRing in
--- An `sl₂`-triple with `H` acting by `k - n` on degree `k` gives a Lefschetz pair.
+-- For grades supported in `[0, 2n]`, an `sl₂`-triple with `H` acting by `k - n` on degree `k`,
+-- `L` of degree `+2` and `Λ` of degree `-2` gives a Lefschetz pair.
 example {K A : Type*} [Field K] [AddCommGroup A] [Module K A] {H L Λ : Module.End K A}
     (t : IsSl2Triple H L Λ) {grade : ℤ → Submodule K A} {n : ℕ}
     (hH : ∀ ⦃k : ℤ⦄ ⦃x : A⦄, x ∈ grade k → H x = ((k - n : ℤ) : K) • x)
