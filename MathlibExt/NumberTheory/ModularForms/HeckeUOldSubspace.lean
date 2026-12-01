@@ -41,13 +41,6 @@ namespace CuspForm
 
 variable {N : ℕ} {k : ℤ}
 
-private lemma qCoeff_smul (c : ℂ) (F : CuspForm (Gamma0 N) k) (n : ℕ) :
-    qCoeff ⇑(c • F) n = c * qCoeff ⇑F n := by
-  rw [FunLike.coe_smul]
-  simp only [qCoeff]
-  rw [ModularForm.qExpansion_smul one_pos (one_mem_strictPeriods_Gamma0 N), PowerSeries.coeff_smul,
-    smul_eq_mul]
-
 private lemma qCoeff_add (F G : CuspForm (Gamma0 N) k) (n : ℕ) :
     qCoeff ⇑(F + G) n = qCoeff ⇑F n + qCoeff ⇑G n := by
   rw [FunLike.coe_add]
