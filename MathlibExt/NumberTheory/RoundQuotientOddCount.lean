@@ -12,6 +12,8 @@ public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Rat.Floor
+public import Mathlib.NumberTheory.Divisors
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Analysis.Real.Pi.Leibniz
 import MathlibExt.NumberTheory.AlternatingSumFloorDiv
@@ -145,6 +147,111 @@ public theorem roundQuotientOddCount_eq_alternating_sum (n : ℕ) :
         rw [sum_congr rfl (fun d hd => by rw [hmin d hd])]
         simp
         ring
+
+/-!
+## Divisor-sum formula
+
+For a natural number `n`, grouping the alternating floor sum by multiples of each odd
+integer gives the sum of divisor-count differences up to `2 * n`, with the same correction `-n`.
+The case `n = 0` has empty sums on both sides.
+
+## References
+
+* Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted Fractions with a Common
+  Numerator*, Journal of Integer Sequences **27** (2024), Article 24.2.5, pp. 1–39:
+  Section 1 (pp. 1–2), Figure 1 (p. 2), Proposition 14 (p. 10), and Lemma 15 (pp. 11–12).
+  https://cs.uwaterloo.ca/journals/JIS/VOL27/Shor/shor3.pdf
+-/
+
+open Finset in
+/-- **Divisor-sum formula for the rounding sequence parity count.** For a positive integer $k$
+and $r \in \{1, 3\}$, let $d_{r,4}(k)$ be the number of positive divisors of $k$ congruent to
+$r$ modulo $4$. Then for every natural number $n$, the rounding sequence parity count
+$\mathcal{R}_n$ satisfies $\mathcal{R}_n = -n + \sum_{k=1}^{2n} (d_{1,4}(k) - d_{3,4}(k))$.
+
+Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
+Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
+Article 24.2.5, Lemma 15 (`jis-2024-24.2.5-lem-15`). -/
+public theorem roundQuotientOddCount_eq_sum_divisor_difference (n : ℕ) :
+    (roundQuotientOddCount n : ℤ) =
+      -n + ∑ k ∈ Finset.Icc 1 (2 * n),
+        (((k.divisors.filter (fun d : ℕ => d % 4 = 1)).card : ℤ) -
+          (k.divisors.filter (fun d : ℕ => d % 4 = 3)).card) := by
+  rw [roundQuotientOddCount_eq_alternating_sum]
+  congr 1
+  let d (i : ℕ) := 2 * i - 1
+  let w (a : ℕ) : ℤ := if a % 4 = 1 then 1 else -1
+  let s : Finset (Σ _ : ℕ, ℕ) := (Icc 1 n).sigma fun i => Icc 1 (2 * n / d i)
+  let t : Finset (Σ _ : ℕ, ℕ) := (Icc 1 (2 * n)).sigma fun k => k.divisors.filter (· % 2 = 1)
+  have hleft : (∑ i ∈ Icc 1 n, ((2 * n / (2 * i - 1) : ℕ) : ℤ) * (-1) ^ (i + 1)) =
+      ∑ p ∈ s, (-1 : ℤ) ^ (p.1 + 1) := by
+    rw [sum_sigma]
+    refine sum_congr rfl fun i _ => ?_
+    simp [d, sum_const, Nat.card_Icc]
+  have hright : (∑ p ∈ t, w p.2) = ∑ k ∈ Icc 1 (2 * n),
+      (((k.divisors.filter (· % 4 = 1)).card : ℤ) - (k.divisors.filter (· % 4 = 3)).card) := by
+    rw [sum_sigma]
+    refine sum_congr rfl fun k _ => ?_
+    rw [sum_filter, ← sum_boole (· % 4 = 1), ← sum_boole (· % 4 = 3), ← sum_sub_distrib]
+    refine sum_congr rfl fun a _ => ?_
+    dsimp [w]
+    split_ifs <;> omega
+  rw [hleft, ← hright]
+  -- A multiple indexed by `(i, q)` gives the odd divisor `2 * i - 1` of `(2 * i - 1) * q`.
+  refine sum_nbij (fun p => ⟨d p.1 * p.2, d p.1⟩) ?_ ?_ ?_ ?_
+  · rintro ⟨i, q⟩ hp
+    obtain ⟨hi, hq⟩ := mem_sigma.mp hp
+    change i ∈ Icc 1 n at hi
+    change q ∈ Icc 1 (2 * n / d i) at hq
+    have hi₁ := (mem_Icc.mp hi).1
+    obtain ⟨hq₁, hq₂⟩ := mem_Icc.mp hq
+    have hd : 0 < d i := by dsimp [d]; omega
+    have hpos : 0 < d i * q := Nat.mul_pos hd hq₁
+    have hle : d i * q ≤ 2 * n := by
+      simpa only [Nat.mul_comm q (d i)] using (Nat.le_div_iff_mul_le hd).mp hq₂
+    exact mem_sigma.mpr ⟨mem_Icc.mpr ⟨hpos, hle⟩,
+      mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨dvd_mul_right _ _, hpos.ne'⟩, by dsimp [d]; omega⟩⟩
+  · rintro ⟨i, q⟩ hp ⟨j, r⟩ hr he
+    have hi : 1 ≤ i := (mem_Icc.mp (mem_sigma.mp hp).1).1
+    have hj : 1 ≤ j := (mem_Icc.mp (mem_sigma.mp hr).1).1
+    have hd : d i = d j := congrArg (fun p : Σ _ : ℕ, ℕ => p.2) he
+    have hij : i = j := by dsimp [d] at hd; omega
+    subst j
+    have hdpos : 0 < d i := by dsimp [d]; omega
+    have hprod : d i * q = d i * r := congrArg Sigma.fst he
+    have hqr := Nat.eq_of_mul_eq_mul_left hdpos hprod
+    subst r
+    rfl
+  · rintro ⟨k, a⟩ hp
+    obtain ⟨hk, ha⟩ := mem_sigma.mp hp
+    change k ∈ Icc 1 (2 * n) at hk
+    change a ∈ k.divisors.filter (· % 2 = 1) at ha
+    obtain ⟨hdiv, hodd⟩ := mem_filter.mp ha
+    obtain ⟨hk₁, hk₂⟩ := mem_Icc.mp hk
+    obtain ⟨q, hq⟩ := Nat.dvd_of_mem_divisors hdiv
+    have hale := Nat.divisor_le hdiv
+    have hpos : 0 < a := Nat.pos_of_mem_divisors hdiv
+    have hd : d (a / 2 + 1) = a := by dsimp [d]; omega
+    have hq₁ : 1 ≤ q := by
+      by_contra! h
+      have hzero : q = 0 := by omega
+      simp [hzero] at hq
+      omega
+    have hi : a / 2 + 1 ∈ Icc 1 n := mem_Icc.mpr ⟨by omega, by omega⟩
+    refine ⟨⟨a / 2 + 1, q⟩, mem_sigma.mpr ⟨hi, ?_⟩, ?_⟩
+    · change q ∈ Icc 1 (2 * n / d (a / 2 + 1))
+      rw [mem_Icc, hd]
+      exact ⟨hq₁, (Nat.le_div_iff_mul_le hpos).mpr (by simpa only [Nat.mul_comm q a, ← hq])⟩
+    · change (⟨d (a / 2 + 1) * q, d (a / 2 + 1)⟩ : Σ _ : ℕ, ℕ) = ⟨k, a⟩
+      rw [hd, ← hq]
+  · rintro ⟨i, q⟩ hp
+    have hi : 1 ≤ i := (mem_Icc.mp (mem_sigma.mp hp).1).1
+    change (-1 : ℤ) ^ (i + 1) = w (d i)
+    dsimp [w, d]
+    by_cases he : (i + 1) % 2 = 0
+    · rw [(Nat.even_iff.mpr he).neg_one_pow, ite_eq_left (by omega)]
+    · rw [(Nat.odd_iff.mpr (by omega : (i + 1) % 2 = 1)).neg_one_pow,
+        ite_eq_right (by omega)]
 
 end
 
