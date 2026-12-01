@@ -887,8 +887,8 @@
       "path": "MathlibExt/Algebra/DeepPowerSumCongruences/DividedPowerIdeal.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "702540859399e8c4361883ae9696fd15fb67afa49fbffcf61583cb1820ced2cf",
-      "rationale": "Moved the divided-power ideal definition and the statement on powers of congruent elements from WantedExt/Algebra/DeepPowerSumCongruencesWanted.lean when the latter was proved, preserving their names, types and the definition body. Also: Extracted the arbitrary-exponent power congruence from the existing proof so it can also be used for products over partitions. Also: Proved the prime-power criterion for divided-power ideals (Corollary 4) with its original name, statement and docstring, using Proposition 3 and the unit factor of each factorial. Continue the pending backport for this moved declaration and docstring."
+      "published_sha256": "746776a9c30b1d85530310b7ea4a0f1f60b253572fb224962f5beeebd6b385c5",
+      "rationale": "Moved the divided-power ideal definition and the statement on powers of congruent elements from WantedExt/Algebra/DeepPowerSumCongruencesWanted.lean when the latter was proved, preserving their names, types and the definition body. Also: Extracted the arbitrary-exponent power congruence from the existing proof so it can also be used for products over partitions. Also: Proved the prime-power criterion for divided-power ideals (Corollary 4) with its original name, statement and docstring, using Proposition 3 and the unit factor of each factorial. Continue the pending backport for this moved declaration and docstring. Also: Prove the product closure theorem (Corollary 6) directly by factorial divisibility, and preserve its name, statement and docstring."
     },
     {
       "path": "MathlibExt/Algebra/DeepPowerSumCongruences/DividedPowerSpan.lean",
@@ -910,6 +910,13 @@
       "disposition": "diverged",
       "published_sha256": "5fd6d955635d1c36cf16e6b423cb9b9f12927e46ad8c70334c26493062c75f87",
       "rationale": "Holds the p-splitting, p-equivalence class and class-sum definitions with their two lemmas, and pEquivClassSum_eq_neg_one_pow_smul (the constant sign of a class sum for odd p), moved from WantedExt/Algebra/DeepPowerSumCongruencesWanted.lean, which keeps its other wanted statements, when the latter was proved; same names, statements, docstrings and definition bodies."
+    },
+    {
+      "path": "MathlibExt/Algebra/DeepPowerSumCongruences/PEquivClassDisjointProduct.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "38f0b1d1ea5f0c4e2689fd59f7e65748cc2ec4afe05a8030007d79ac0e7329a2",
+      "rationale": "Move and prove pEquivClassSum_add_of_disjoint (Lemma 34) from WantedExt/Algebra/DeepPowerSumCongruencesWanted.lean, preserving its public name, statement and docstring."
     },
     {
       "path": "MathlibExt/Algebra/DeepPowerSumCongruences/PadicInt.lean",
@@ -949,6 +956,27 @@
       "rationale": "Retain the graded-algebra structure on the canonical internalGrade coordinate family. Remove the duplicated algebra-specific family, decomposition, membership, coordinate and graded-action interfaces; use existing internalGrade lemmas and the weaker semiring internalGradeGradedSMul instance. Preserve the graded semiring/algebra assumptions, independent universes, unit and homogeneous multiplication laws.",
       "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
       "upstream_sha256": "81d781b5688bbe70db6dc93110f8960b600e4ede06e8d429b2ea650a549cc0c4"
+    },
+    {
+      "path": "MathlibExt/Algebra/EvenDegreeWeightedLaguerreRealZero.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "82895124acb556eed78fece54e870a711d9fcacca6049112be24168a97576f93",
+      "rationale": "Move the upstream-derived proposition `evenDegreeWeightedLaguerreRealZero` and its docstring from `WantedExt/Algebra/EvenDegreeWeightedLaguerreRealZeroAMR21Problem0019Wanted.lean` and prove the counterexample under its existing qualified name."
+    },
+    {
+      "path": "MathlibExt/Algebra/ExoticUnitsC2C2C2C6.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "1da1044838334093eff32065f6a07408bacfd13509e3342b807564e6546d04fd",
+      "rationale": "Move the declarations from WantedExt/Algebra/ExoticUnitsC2C2C2C6Wanted.lean when proving the wanted statement, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Algebra/ExoticUnitsC2C2C2C6Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The November 25 review by akiezun requested removing the former module path from the theorem docstring’s source paragraph. Also: Restored the complete theorem docstring from the wanted declaration. Also: The theorem docstring's source paragraph no longer names the former module path, as that review requested."
+    },
+    {
+      "path": "MathlibExt/Algebra/ForsgardShapiroParityBound.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "38e86f4c9d586cf0b87e972682bf0ab2ada89747f2c6806b1a61c6642f574ef0",
+      "rationale": "Move the coefficient, parity, and conjecture definitions and their docstrings from `WantedExt/Algebra/ForsgardShapiroParityBoundAMR21Problem0015Wanted.lean`, and prove the counterexample under its existing qualified name. Also: verify the exact parity-change and root counts for the rescaled witness and distinguish the cited higher-degree family from this proof."
     },
     {
       "path": "MathlibExt/Algebra/Group/CodiagonalCommutativity.lean",
@@ -2993,6 +3021,13 @@
       "rationale": "Moved from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean when the two Gaussian norm product formulas were proved, preserving the declaration name and statement. Also: Prove the two Gaussian norm formulas as differences of squares and move the declaration here unchanged."
     },
     {
+      "path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqParity.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "05f45472995cf1e7595a1dbe1c85c6df102919c9f14f7d3d1a13ba0f71ae99a2",
+      "rationale": "Move and prove the modulo-two group determinant congruences from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement and docstring."
+    },
+    {
       "path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqProductClasses.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -3005,6 +3040,13 @@
       "disposition": "diverged",
       "published_sha256": "cb78693a9398a06ec7bc3f7cfa4a9c13bd7cb10880ddfd440e33cb92ec4dee84",
       "rationale": "Move and prove Lemma 10 from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement and docstring. Also: Make the existing signed congruence public so that the product classification can reuse it without duplicating the proof."
+    },
+    {
+      "path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqProductTwoPower.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "7146660fcd37d3b1c6565cb3bdc077c9e16ce716b86ed89113a10e28cde6b729",
+      "rationale": "Move and prove Lemma 15 from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement, and docstring."
     },
     {
       "path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqSums.lean",
@@ -3152,6 +3194,13 @@
       "upstream_sha256": "7143bf0932bf19666f884de240f2698853967ace9b9866c6831d9128941ba45d"
     },
     {
+      "path": "MathlibExt/Algebra/LocallyIntegerPolynomialCircuitCoeffDen.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "f7a80569fd7c7e3a0a5407256abaf39fd3445af37899d703a4141057ab426e83",
+      "rationale": "Move the proved gluing theorem for intersecting natural arithmetic progressions from WantedExt/Algebra/LocallyIntegerPolynomialWanted.lean, preserving its name, signature and docstring."
+    },
+    {
       "path": "MathlibExt/Algebra/Module/AlgHomAction.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -3282,6 +3331,13 @@
       "disposition": "diverged",
       "published_sha256": "31a867eeda503b53d5018bc5926fbeaa0a45c79de3a6b52869ad0635e71ec1d4",
       "rationale": "Moved the arithmetic-progression polynomial identity from WantedExt/Algebra/Polynomial/ArithmeticProgressionIrreducibleWanted.lean when it was proved, preserving its name, statement and docstring. The moved docstring retains the ATLAS wiki audit text whose backport remains pending."
+    },
+    {
+      "path": "MathlibExt/Algebra/Polynomial/ArithmeticProgressionPrimitiveRoot.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "975e4abf8d996f91264c8b9840f1515c0bc21988b113565639030601ae24ab59",
+      "rationale": "Move arithProgPoly_irreducible_of_primitiveRoot (Kakuma, Proposition 6) from WantedExt/Algebra/Polynomial/ArithmeticProgressionIrreducibleWanted.lean and prove it without changing its name, statement, or docstring."
     },
     {
       "path": "MathlibExt/Algebra/Polynomial/ArithmeticProgressionRootNorm.lean",
@@ -3415,8 +3471,8 @@
       "path": "MathlibExt/Algebra/Polynomial/InterpolationPolyExchange.lean",
       "backport": "pending",
       "disposition": "diverged",
-      "published_sha256": "d4e9a3e3f95b87770f06200cc74bd2bb8bc3771dd0d921a71d563e516c3f759f",
-      "rationale": "Moved from WantedExt/Algebra/LocallyIntegerPolynomialWanted.lean when the wanted statement was proved; same names and statements."
+      "published_sha256": "acf84bb18f29729cc5e39847614781cc7e86f4d92b52f17254a5f9cdfca920d4",
+      "rationale": "Moved from WantedExt/Algebra/LocallyIntegerPolynomialWanted.lean when the wanted statement was proved; same names and statements. Also: Prove lipSubring_newton_series by telescoping successive integral interpolants and proving uniqueness at the nodes."
     },
     {
       "path": "MathlibExt/Algebra/Polynomial/KasselReutenauerChebyshevApproximation.lean",
@@ -3609,6 +3665,13 @@
       "upstream_sha256": "61c8d0dc327e21356cb14341c1fa0ad0fec30c07151d81ae594a9bcb42480981"
     },
     {
+      "path": "MathlibExt/Algebra/Polynomial/SplitsDerivative.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "be5be57620c4874de4f85ae9a2ae5aa049659fa665d072ea8c99973d379b81fc",
+      "rationale": "Provide Rolle's theorem for real polynomials with only real zeros as splits_derivative, taken from the private lemma of MathlibExt/Combinatorics/Enumerative/FixedPointsKPermutationsDerangementPolynomial.lean."
+    },
+    {
       "path": "MathlibExt/Algebra/Polynomial/Taylor.lean",
       "backport": "pending",
       "disposition": "diverged",
@@ -3746,6 +3809,13 @@
       "disposition": "diverged",
       "published_sha256": "76fde2d76571078fbcc91c992ef85d0595667b91b9a68b6507463fc42de605fc",
       "rationale": "Move VirtualRackIso unchanged from VirtualQuandleWanted and prove virtualRackIso_iff_isConj in the production library, preserving the theorem statement and docstring. Also: Reuse the VirtualRackIso definition already moved to MathlibExt/Algebra/VirtualQuandle.lean rather than defining it here."
+    },
+    {
+      "path": "MathlibExt/Algebra/WeightedHawaiiConjecture.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "5da3f82b8fca2a8ee1eb2c54780a47732fd1741a793cb53e008517f04f595cbb",
+      "rationale": "Move the upstream-derived proposition `weightedHawaiiConjecture` and its docstring from `WantedExt/Algebra/WeightedHawaiiConjectureAMR21Problem0018Wanted.lean` and prove the counterexample under its existing qualified name."
     },
     {
       "path": "MathlibExt/Algebra/ZModPermutationPolynomial.lean",
