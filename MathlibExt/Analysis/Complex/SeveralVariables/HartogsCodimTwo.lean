@@ -21,9 +21,11 @@ import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Let `E` be a finite-dimensional complex normed space and `U` an open subset of `ℂ × ℂ × E`. A
 function complex differentiable on `U` minus the subspace `P = {z₀ = z₁ = 0}` of codimension two
-extends uniquely to a function complex differentiable on `U`
-(`existsUnique_differentiableOn_eqOn_diff_codimTwo`). For `ℂⁿ`, `n ≥ 2`, with the subspace
-`{z₀ = z₁ = 0}`, this is `existsUnique_differentiableOn_eqOn_diff_codimTwo_pi`.
+extends to a function complex differentiable on `U`, and the extension is unique on `U`. The
+statement `existsUnique_differentiableOn_eqOn_diff_codimTwo` is about total functions, so it
+obtains uniqueness by normalising the extension to be `0` outside `U`. For `ℂⁿ`, `n ≥ 2`, with
+the subspace `{z₀ = z₁ = 0}`, this is `existsUnique_differentiableOn_eqOn_diff_codimTwo_pi`, with
+the same normalisation.
 
 The compact Hartogs extension theorem does not apply, since `P ∩ U` is not compact in general
 (when `E ≠ 0`). Instead, near a
