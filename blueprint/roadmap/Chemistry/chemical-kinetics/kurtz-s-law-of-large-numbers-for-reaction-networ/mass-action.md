@@ -1,6 +1,6 @@
 # Stochastic mass-action reaction network at system size N
 
-Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/reaction-network.md) with
+Let $G$ be a [chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with
 finite species set $S$ and reaction set $\rho$, let $\kappa \in \mathbb{R}^\rho$ be nonnegative rate
 constants, $\kappa_r \ge 0$ for every reaction $r$, and let $N$ be a natural number. The stochastic
 mass-action network at system size $N$ is the

@@ -56,7 +56,8 @@ them.
 
 Terms are given by Mathlib's prefix encoding `Term.listEncode`, as token lists (`tokens`): `(0, v)`
 is the variable `v` and `(1, f)` the function symbol `f`, followed by the tokens of its arguments.
-Since the arity of every symbol is part of the instance, a token list determines the term.
+Since the arity of every symbol is part of the instance, a token list determines the term (not
+proved here).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
@@ -83,8 +84,11 @@ def ACEquiv {ar : List ℕ} (acs : List ℕ) {β : Type} (s t : (lang ar).Term �
       R (f.apply₂ u v) (f.apply₂ v u)) →
     R s t
 
-/-- An instance: the arities of the function symbols, the indices of the AC symbols, the number
-of variables `|V|`, and the token lists of the pattern `s` and of the subject `t`. -/
+/-- An instance: a list of natural arities of the function symbols, a list of natural indices
+of the AC symbols, a number `|V|` of pattern variables, and the raw token lists of the pattern
+`s` and of the subject `t`. The token lists need not parse and may be empty or refer to
+undeclared symbols or variables, and an AC index need not name a binary symbol; these
+conditions, and that the subject `t` is a ground term, belong to `WellFormed`. -/
 abbrev ACMatchingInstance := List ℕ × List ℕ × ℕ × List (ℕ × ℕ) × List (ℕ × ℕ)
 
 /-- Well-formedness of an instance: every AC symbol is a binary symbol, `s` is a term with
