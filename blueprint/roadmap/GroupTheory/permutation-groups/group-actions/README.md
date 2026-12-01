@@ -6,6 +6,8 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 - [The orbits of a group action partition the set acted on](orbits-partition.md)
 - [Action of a monoid or a group on a set](group-action.md)
 - [An orbit is in bijection with the cosets of the stabilizer](orbit-in-bijection-with-cosets-of-stabilizer.md)
+- [A group action is a homomorphism to the symmetric group](action-as-homomorphism-to-symmetric-group.md)
+- [The kernel of the action on cosets is the normal core](kernel-of-action-on-cosets-is-normal-core.md)
 
 ## In Mathlib
 
