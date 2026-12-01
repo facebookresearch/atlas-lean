@@ -43,6 +43,29 @@ namespace PropositionalCalculus
 
 variable {L : Language} {imp : L.Functions 2}
 
+/-- Substitution into an implication substitutes in both its arguments. -/
+@[simp] theorem subst_imp {α β : Type*} (i : L.Functions 2) (A B : L.Term α)
+    (σ : α → L.Term β) : (i.apply₂ A B).subst σ = i.apply₂ (A.subst σ) (B.subst σ) := by
+  apply congrArg (Language.Term.func i)
+  funext j
+  refine Fin.cases rfl (fun k ↦ ?_) j
+  have hk : k = 0 := Subsingleton.elim _ _
+  subst k
+  rfl
+
+/-- Implications built with the same connective are equal exactly when their arguments agree. -/
+theorem imp_eq_iff {α : Type*} (i : L.Functions 2) {A B C D : L.Term α} :
+    i.apply₂ A B = i.apply₂ C D ↔ A = C ∧ B = D := by
+  constructor
+  · intro h
+    unfold Language.Functions.apply₂ at h
+    injection h with _ _ hArgs
+    have hs : (![A, B] : Fin 2 → L.Term α) = ![C, D] := hArgs
+    exact ⟨congrArg (fun xs : Fin 2 → L.Term α ↦ xs 0) hs,
+      congrArg (fun xs : Fin 2 → L.Term α ↦ xs 1) hs⟩
+  · rintro ⟨rfl, rfl⟩
+    rfl
+
 /-- Derivability from the axioms by modus ponens and simultaneous substitution. -/
 inductive Derives (P : PropositionalCalculus imp) : L.Term ℕ → Prop where
   | axiom {A : L.Term ℕ} : A ∈ P.axioms → Derives P A
@@ -93,24 +116,26 @@ def implicationalLanguage : Language.{0, 0} :=
 /-- The sole binary connective of the pure implicational signature. -/
 def implication : implicationalLanguage.Functions 2 := ()
 
-/-- The axioms `x → (y → x)` and `(x → (y → z)) → ((x → y) → (x → z))`. -/
-def intuitionisticImplicational : PropositionalCalculus implication :=
-  let x : implicationalLanguage.Term ℕ := .var 0
-  let y : implicationalLanguage.Term ℕ := .var 1
-  let z : implicationalLanguage.Term ℕ := .var 2
-  let arr := implication.apply₂
+/-- The intuitionistic axioms `x → (y → x)` and `(x → (y → z)) → ((x → y) → (x → z))`,
+read over the signature of the designated implication. -/
+def intuitionisticImplicational (i : L.Functions 2) : PropositionalCalculus i :=
+  let x : L.Term ℕ := .var 0
+  let y : L.Term ℕ := .var 1
+  let z : L.Term ℕ := .var 2
+  let arr := i.apply₂
   ⟨[arr x (arr y x), arr (arr x (arr y z)) (arr (arr x y) (arr x z))]⟩
 
-/-- The classical implicational axioms add Peirce's law `((x → y) → x) → x`. -/
-def classicalImplicational : PropositionalCalculus implication :=
-  let x : implicationalLanguage.Term ℕ := .var 0
-  let y : implicationalLanguage.Term ℕ := .var 1
-  let arr := implication.apply₂
-  ⟨arr (arr (arr x y) x) x :: intuitionisticImplicational.axioms⟩
+/-- The classical implicational axioms over the same signature add Peirce's law
+`((x → y) → x) → x`. -/
+def classicalImplicational (i : L.Functions 2) : PropositionalCalculus i :=
+  let x : L.Term ℕ := .var 0
+  let y : L.Term ℕ := .var 1
+  let arr := i.apply₂
+  ⟨arr (arr (arr x y) x) x :: (intuitionisticImplicational i).axioms⟩
 
-/-- The classical implicational calculus extends the intuitionistic one. -/
-theorem intuitionisticImplicational_le_classicalImplicational :
-    intuitionisticImplicational ≤ classicalImplicational := by
+/-- The classical implicational calculus extends the intuitionistic one over each signature. -/
+theorem intuitionisticImplicational_le_classicalImplicational (i : L.Functions 2) :
+    intuitionisticImplicational i ≤ classicalImplicational i := by
   apply le_iff_derives_axioms.mpr
   intro A hA
   exact Derives.axiom (List.mem_cons_of_mem _ hA)
