@@ -17,9 +17,13 @@ open Finset MathlibExt.GraphTheory.ErdosProblem1022Wanted
 private def mixedFamily : Finset (Finset (Fin 4)) := {{0, 1}, {1, 2, 3}}
 
 -- For this family, the size and strict sparsity bounds work even though one member is not a pair.
-example : (∀ A ∈ mixedFamily, 2 ≤ A.card) ∧
+private theorem mixedFamily_sparse : (∀ A ∈ mixedFamily, 2 ≤ A.card) ∧
     ∀ X : Finset (Fin 4), X.Nonempty → (mixedFamily.filter (· ⊆ X)).card < X.card := by
   decide
+
+-- Apply the generic criterion on a vertex type other than ℕ.
+example : mixedFamily.HasPropertyB :=
+  Finset.hasPropertyB_of_card_filter_subset_lt mixedFamily_sparse.1 mixedFamily_sparse.2
 
 -- Colour vertex 1 differently from all the others; both members are bichromatic.
 example : ∀ A ∈ mixedFamily, ∃ x ∈ A, ∃ y ∈ A, (x == 1) ≠ (y == 1) := by
@@ -37,3 +41,7 @@ example : ¬ ∃ colour : Fin 3 → Fin 2, ∀ A ∈ triangle, ∃ x ∈ A, ∃ 
   decide
 
 example : pairsOptimumOne := pairsOptimumOne_holds
+
+-- The proved optimum excludes this specific larger sparsity constant.
+example : ¬ SparseImpliesPropertyB 2 2 :=
+  not_sparseImpliesPropertyB_two_of_one_lt (by norm_num)
