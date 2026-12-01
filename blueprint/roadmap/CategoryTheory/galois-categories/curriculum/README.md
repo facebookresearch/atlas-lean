@@ -54,12 +54,20 @@ an exposition: it states no result of its own and counts toward no total.
    [CategoryTheory.PreGaloisCategory.functorToAction](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Galois/Action.lean#L35 "CategoryTheory.PreGaloisCategory.functorToAction")) is an equivalence. Read Lenstra Theorem
    3.5 and Stacks Proposition 0BN4. A topological group that satisfies the conclusion is
    recognized by [CategoryTheory.PreGaloisCategory.IsFundamentalGroup](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Galois/IsFundamentalgroup.lean#L229 "CategoryTheory.PreGaloisCategory.IsFundamentalGroup").
-5. **Functoriality.** An exact functor between Galois categories compatible with the fiber
-   functors induces a continuous homomorphism of fundamental groups, with a commutative square
-   relating the two equivalences (Lenstra Theorem 3.20; Stacks Lemma 0BN5).
-6. **Example: fields.** Finite étale algebras over a field `K` form a Galois category with
-   fundamental group `Gal(K^sep/K)` (Lenstra §2, Theorem 2.9 and Example 3.3). Read the
-   correspondence in [Galois theory](../../../FieldTheory/galois-theory/README.md).
+5. **Functoriality.** An exact functor `E : C → D` between Galois categories, together with a
+   chosen isomorphism `F_D ∘ E ≅ F_C`, induces a continuous homomorphism
+   `Aut(F_D) → Aut(F_C)` by precomposition and transport along that isomorphism. The two
+   equivalences commute up to natural isomorphism with restriction of actions along this
+   homomorphism (Lenstra Theorem 3.20; Stacks Lemma 0BN5).
+6. **Example: fields.** For a field `K`, the opposite category of finite étale `K`-algebras,
+   equivalently finite étale schemes over `Spec K`, is a Galois category. For a chosen separable closure
+   `K^sep`, the fiber at `Spec A` is the set of `K`-algebra maps `Hom_K(A, K^sep)`, with
+   fundamental group `Gal(K^sep/K)`. An algebra map `u : A → B` sends a fiber element
+   `β : B → K^sep` to `β ∘ u : A → K^sep`: the fiber map goes from `B` to `A`, covariantly
+   with the scheme map `Spec B → Spec A`. In particular, the diagonal `K → K×K` induces a
+   two-point-to-one-point fiber map. Read Lenstra §2, Theorem 2.9 and Example 3.3, Stacks
+   Theorem 0BND and Lemma 0BNE, and the correspondence in
+   [Galois theory](../../../FieldTheory/galois-theory/README.md).
 7. **Example: covering spaces and schemes.** Finite coverings of a connected, locally
    connected space (Lenstra §3), and finite étale covers of a connected scheme (Lenstra §5). The
    latter give the étale fundamental group, stated in
@@ -72,8 +80,9 @@ an exposition: it states no result of its own and counts toward no total.
 - Show that a connected object `X` with a point `x ∈ F X` gives an injection `Hom(X, Y) → F Y`,
   `f ↦ F f (x)`.
 - Show that a Galois object `X` has `|Aut X| = |F X|`.
-- For a finite separable extension `L/K`, find the Galois closure as a Galois object in the
-  Galois category of finite étale `K`-algebras.
+- For a finite separable extension `L/K`, choose an embedding into `K^sep` and let `M` be
+  its Galois closure. Show that `Spec M` is a Galois object among finite étale schemes over
+  `Spec K`, and identify the covering map `Spec M → Spec L` induced by `L ↪ M`.
 - Show that every action of `ℤ` on a finite set extends uniquely to a continuous action of the
   profinite completion `ℤ̂`. Deduce that finite `ℤ`-sets and finite continuous `ℤ̂`-sets are
   equivalent, so only the profinite completion of a group is seen by its finite sets.
@@ -92,4 +101,5 @@ an exposition: it states no result of its own and counts toward no total.
   (electronic edition), §§2–3 and 5 (Definition 3.1, Examples 3.3, §§3.12–3.14, Theorems 3.5 and
   3.20).
 - The Stacks Project (version ed88ff78), Chapter "Fundamental Groups of Schemes" (Tag 0BQ6),
-  Section 3 "Galois categories" (Definition 0BMY; Lemmas 0BN2, 0BN5; Proposition 0BN4).
+  Section 3 "Galois categories" (Definition 0BMY; Lemmas 0BN2, 0BN5; Proposition 0BN4) and
+  Section 6 "Fundamental groups" (Theorem 0BND; Lemma 0BNE).
