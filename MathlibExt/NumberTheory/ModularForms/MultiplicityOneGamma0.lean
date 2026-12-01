@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.NumberTheory.ModularForms.RescaleHeckeT
+public import MathlibExt.NumberTheory.ModularForms.NewSubspaceGamma0
 public import MathlibExt.NumberTheory.ModularForms.AtkinLehnerMainLemma
 import MathlibExt.NumberTheory.ModularForms.StrictPeriodsGamma0
 
