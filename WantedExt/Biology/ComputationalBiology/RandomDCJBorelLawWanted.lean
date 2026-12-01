@@ -117,13 +117,120 @@ instance : DiscreteMeasurableSpace (DCJScenario P k) :=
 end DCJScenario
 
 /-- `k` random DCJs from `P`: the uniform probability on the DCJ scenarios of length `k` from `P`.
-For a circular `P` with `N` adjacencies, each genome of a scenario has exactly `N (N - 1)` DCJs,
-one for each pair of adjacencies and each of the two other ways of rejoining them, and distinct
-DCJs give distinct genomes; so this is the law of `k` successive DCJs, each choosing two
-adjacencies and a way of rejoining them uniformly at random. -/
+For a circular `P` with `N ≥ 2` adjacencies, each genome of a scenario has exactly `N (N - 1)`
+DCJs, one for each pair of adjacencies and each of the two other ways of rejoining them, and
+distinct DCJs give distinct genomes; so this is the law of `k` successive DCJs, each choosing two
+adjacencies and a way of rejoining them uniformly at random. (With no scenario, as for `N = 1` and
+`k ≥ 1`, it is the zero measure.) -/
 noncomputable abbrev randomDCJs (P : SimpleGraph (Fin (2 * N))) (k : ℕ) :
     Measure (DCJScenario P k) :=
   uniformOn Set.univ
+
+/- The model is not vacuous: every `N` has a circular genome, and a circular genome with at least
+two adjacencies has DCJ scenarios of every length, on which `randomDCJs` is then a probability
+measure. -/
+
+theorem exists_isCircularGenome (N : ℕ) : ∃ G : SimpleGraph (Fin (2 * N)), IsCircularGenome G := by
+  refine ⟨SimpleGraph.fromRel fun a b : Fin (2 * N) => a.val / 2 = b.val / 2, ?_, fun v => ?_⟩
+  · intro v x y hx hy
+    simp only [SimpleGraph.fromRel_adj, ne_eq, Fin.ext_iff] at hx hy
+    exact Fin.ext (by omega)
+  · refine ⟨⟨if v.val % 2 = 0 then v.val + 1 else v.val - 1, ?_⟩, ?_⟩
+    · have := v.isLt
+      split_ifs <;> omega
+    · simp only [SimpleGraph.fromRel_adj, ne_eq, Fin.ext_iff]
+      split_ifs <;> omega
+
+theorem IsCircularGenome.exists_isDCJ {G : SimpleGraph (Fin (2 * N))} (hG : IsCircularGenome G)
+    (hN : 2 ≤ N) : ∃ H, IsCircularGenome H ∧ IsDCJ G H := by
+  obtain ⟨hgen, hcov⟩ := hG
+  obtain ⟨p⟩ : Nonempty (Fin (2 * N)) := ⟨⟨0, by omega⟩⟩
+  obtain ⟨q, hpq⟩ := hcov p
+  obtain ⟨r, hrp, hrq⟩ : ∃ r : Fin (2 * N), r ≠ p ∧ r ≠ q := by
+    by_contra! h
+    have hsub : (Finset.univ : Finset (Fin (2 * N))) ⊆ {p, q} := by
+      intro r _
+      by_cases hr : r = p
+      · simp [hr]
+      · simp [h r hr]
+    have h1 := Finset.card_le_card hsub
+    have h2 : ({p, q} : Finset (Fin (2 * N))).card ≤ 2 := Finset.card_le_two
+    simp only [Finset.card_univ, Fintype.card_fin] at h1
+    omega
+  obtain ⟨s, hrs⟩ := hcov r
+  have hsp : s ≠ p := by
+    rintro rfl
+    exact hrq (hgen s r q hrs.symm hpq)
+  have hsq : s ≠ q := by
+    rintro rfl
+    exact hrp (hgen s r p hrs.symm hpq.symm)
+  have hqp : q ≠ p := hpq.ne.symm
+  have hsr : s ≠ r := hrs.ne.symm
+  have key : ∀ a b, (G.deleteEdges {s(p, q), s(r, s)} ⊔ SimpleGraph.edge p r ⊔
+      SimpleGraph.edge q s).Adj a b ↔
+        (a = p ∧ b = r ∨ a = r ∧ b = p ∨ a = q ∧ b = s ∨ a = s ∧ b = q) ∨
+          (G.Adj a b ∧ a ≠ p ∧ a ≠ q ∧ a ≠ r ∧ a ≠ s) := by
+    intro a b
+    simp only [SimpleGraph.sup_adj, SimpleGraph.deleteEdges_adj, SimpleGraph.edge_adj,
+      Set.mem_insert_iff, Set.mem_singleton_iff, Sym2.eq_iff]
+    constructor
+    · rintro ((⟨hab, hne⟩ | ⟨hab | hab, -⟩) | ⟨hab | hab, -⟩)
+      · right
+        refine ⟨hab, ?_, ?_, ?_, ?_⟩ <;> rintro rfl
+        · exact hne (Or.inl (Or.inl ⟨rfl, hgen _ _ _ hab hpq⟩))
+        · exact hne (Or.inl (Or.inr ⟨rfl, hgen _ _ _ hab hpq.symm⟩))
+        · exact hne (Or.inr (Or.inl ⟨rfl, hgen _ _ _ hab hrs⟩))
+        · exact hne (Or.inr (Or.inr ⟨rfl, hgen _ _ _ hab hrs.symm⟩))
+      all_goals tauto
+    · rintro ((⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨hab, hap, haq, har, has⟩)
+      · exact Or.inl (Or.inr ⟨Or.inl ⟨rfl, rfl⟩, hrp.symm⟩)
+      · exact Or.inl (Or.inr ⟨Or.inr ⟨rfl, rfl⟩, hrp⟩)
+      · exact Or.inr ⟨Or.inl ⟨rfl, rfl⟩, hsq.symm⟩
+      · exact Or.inr ⟨Or.inr ⟨rfl, rfl⟩, hsq⟩
+      · exact Or.inl (Or.inl ⟨hab, by tauto⟩)
+  refine ⟨_, ⟨fun v x y hx hy => ?_, fun v => ?_⟩,
+    Or.inr (Or.inr (Or.inr ⟨p, q, r, s, hpq, hrs, ?_, rfl⟩))⟩
+  · rw [key] at hx hy
+    rcases hx with (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | ⟨hx, h5, h6, h7, h8⟩ <;>
+      rcases hy with (⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩ | ⟨h1, rfl⟩) | ⟨hy, h1, h2, h3, h4⟩ <;>
+      first
+        | rfl
+        | (exfalso; tauto)
+        | exact hgen _ _ _ hx hy
+  · by_cases hvp : v = p
+    · exact ⟨r, (key _ _).2 (Or.inl (Or.inl ⟨hvp, rfl⟩))⟩
+    by_cases hvr : v = r
+    · exact ⟨p, (key _ _).2 (Or.inl (Or.inr (Or.inl ⟨hvr, rfl⟩)))⟩
+    by_cases hvq : v = q
+    · exact ⟨s, (key _ _).2 (Or.inl (Or.inr (Or.inr (Or.inl ⟨hvq, rfl⟩))))⟩
+    by_cases hvs : v = s
+    · exact ⟨q, (key _ _).2 (Or.inl (Or.inr (Or.inr (Or.inr ⟨hvs, rfl⟩))))⟩
+    obtain ⟨w, hvw⟩ := hcov v
+    exact ⟨w, (key _ _).2 (Or.inr ⟨hvw, hvp, hvq, hvr, hvs⟩)⟩
+  · simp only [ne_eq, Sym2.eq_iff, not_or, not_and]
+    exact ⟨fun h => absurd h.symm hrp, fun h => absurd h.symm hsp⟩
+
+theorem DCJScenario.nonempty {P : SimpleGraph (Fin (2 * N))} (hP : IsCircularGenome P)
+    (hN : 2 ≤ N) : ∀ k, Nonempty (DCJScenario P k)
+  | 0 => ⟨⟨fun _ => P, rfl, fun _ => hP, fun i => i.elim0⟩⟩
+  | k + 1 => by
+    obtain ⟨ω⟩ := DCJScenario.nonempty hP hN k
+    obtain ⟨H, hH, hdcj⟩ := (ω.isCircularGenome (Fin.last k)).exists_isDCJ hN
+    refine ⟨⟨Fin.snoc (α := fun _ => SimpleGraph (Fin (2 * N))) ω.genome H, ?_, fun i => ?_,
+      fun i => ?_⟩⟩
+    · rw [← Fin.castSucc_zero, Fin.snoc_castSucc, ω.genome_zero]
+    · induction i using Fin.lastCases with
+      | last => simpa only [Fin.snoc_last] using hH
+      | cast j => simpa only [Fin.snoc_castSucc] using ω.isCircularGenome j
+    · induction i using Fin.lastCases with
+      | last => simpa only [Fin.succ_last, Fin.snoc_last, Fin.snoc_castSucc] using hdcj
+      | cast j =>
+        simpa only [Fin.succ_castSucc, Fin.snoc_castSucc] using ω.isDCJ j
+
+theorem isProbabilityMeasure_randomDCJs {P : SimpleGraph (Fin (2 * N))}
+    (hP : IsCircularGenome P) (hN : 2 ≤ N) (k : ℕ) : IsProbabilityMeasure (randomDCJs P k) :=
+  have := DCJScenario.nonempty hP hN k
+  inferInstance
 
 /-- The number `c_ℓ` of `ℓ`-cycles of the breakpoint graph `G(A, B)`: the cycles of the adjacency
 graph of `A` and `B` (`IsCycleComponent`) through `2ℓ` extremities. For genomes `A` and `B` these
@@ -212,20 +319,22 @@ by `k_n` random DCJs (`randomDCJs`). Let `c_ℓ` be the number of `ℓ`-cycles o
   `C` with `P(√n |ℓ c_ℓ / n - p_ℓ| > C) < ε` for all `n`;
 * (Lemma 1) for every `ℓ ≥ 1`, `E c̃_ℓ = (n / ℓ) p_ℓ + O(1)` as `n → ∞`;
 * (Lemma 2) for every `ℓ ≥ 1`, `Var c̃_ℓ = O(n)`;
-* (Lemma 3) in every DCJ scenario from `P_n`, of any length, each step merges two cycles of the
-  breakpoint graph into one (the number of cycles drops by one), splits one cycle into two (it
-  rises by one) or preserves the cycle structure (the cycles keep their extremities); and for
-  every `M ≥ 1` and every `j`, the limit superior as `n → ∞` of the probability that at least `j`
-  steps are `M`-splitting is at most the probability that a Poisson variable with mean `γ M / 2`
-  is at least `j`, and likewise for `M`-preserving steps with mean `γ M² / 4`;
+* (Lemma 3) in every DCJ scenario from `P_n`, of any length, each step merges two cycles
+  (`DCJScenario.IsMerging`, and the number of cycles of the breakpoint graph drops by one),
+  splits one cycle into two (`DCJScenario.IsSplitting`, and the number rises by one) or preserves
+  the cycle structure (`DCJScenario.IsPreserving`, and the cycles keep their extremities); and
+  for every `M ≥ 1` and every `j`, the limit superior as `n → ∞` of the probability that at least
+  `j` steps are `M`-splitting is at most the probability that a Poisson variable with mean
+  `γ M / 2` is at least `j`, and likewise for `M`-preserving steps with mean `γ M² / 4`;
 * in every DCJ scenario from `P_n`, of any length, `c_ℓ ≤ c̃_ℓ + 2 (s + t)`, where `s` and `t` are
   the numbers of `ℓ`-splitting and `ℓ`-preserving steps; and for every `ℓ ≥ 1`,
   `c_ℓ - c̃_ℓ = O_p(1)`: for every `ε > 0` there is `C` with `P(c_ℓ - c̃_ℓ > C) < ε` for all `n`;
 * if `γ < 1`: the weights `p_ℓ`, `ℓ ≥ 1`, sum to `1` (the Borel distribution with parameter `γ`);
   for every `ℓ ≥ 1` the probability `E[ℓ c_ℓ / n]` that a uniformly random adjacency of `P_n` lies
   in an `ℓ`-cycle tends to `p_ℓ`; `1 - ∑_{ℓ ≥ 1} p_ℓ / ℓ = γ / 2`; and the DCJ distance `d` of
-  `P_n` and `Q_n`, the one the DCJ distance formula gives, is `k_n (1 + o_p(1))`: for every
-  `ε > 0`, `P(|d - k_n| > ε k_n) → 0`.
+  `P_n` and `Q_n` is `k_n (1 + o_p(1))`: for every `ε > 0`, `P(|d - k_n| > ε k_n) → 0`. Here `d`
+  is the distance that the DCJ distance formula (`DCJDistanceWanted.dcj_distance`), which the
+  statement takes as a hypothesis, provides.
 
 Source: N. Alexeev and M. A. Alekseyev, "Estimation of the true evolutionary distance under the
 fragile breakage model", BMC Genomics 18 (Suppl 4) (2017), 356, Theorem 1 and Lemmas 1–3. -/
