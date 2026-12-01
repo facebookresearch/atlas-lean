@@ -25,8 +25,3 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Counting complexity of single-cut genome rearrangement scenarios and medians](counting-complexity-of-single-cut-genome-rearrangement-scenarios-and-medians.md)
 - [Counting single cut-and-join sorting scenarios](counting-single-cut-and-join-sorting-scenarios/README.md)
 - [Chromosome territory proximity from exchange aberrations](chromosome-territory-proximity-from-exchange-aberrations/README.md)
-- [DCJ-indel distances with duplicated genes](dcj-indel-distances-with-duplicated-genes/README.md)
-- [Estimating the rate of transpositions from breakpoint graphs](estimating-the-rate-of-transpositions-from-breakpoint-graphs/README.md)
-- [Generating function for genomes with a given breakpoint-graph cycle structure](generating-function-for-genomes-with-a-given-breakpoint-graph-cycle-structure.md)
-- [PQ-tree search for gene clusters](pq-tree-search-for-gene-clusters/README.md)
-- [Weighted genome rearrangement distance](weighted-genome-rearrangement-distance/README.md)

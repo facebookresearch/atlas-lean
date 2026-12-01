@@ -31,7 +31,7 @@ The total jump rate is at most $c+(\bar r+d)N_t$, so jump times can be defined r
 
 ## Proof depends on
 
-- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 

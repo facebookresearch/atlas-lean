@@ -41,7 +41,7 @@ Positivity follows from $\dot x_i\ge -w_ix_i$, since every production term is no
 
 ## Proof depends on
 
-- [Brouwer's fixed-point theorem for products of simplices](../../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point-pi.md)
+- [Brouwer's fixed-point theorem for products of simplices](../../../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point-pi.md)
 
 ## Sources
 

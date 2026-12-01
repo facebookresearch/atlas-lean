@@ -33,7 +33,7 @@ The statements are Lemma 2.1 and Propositions 2.1–2.2 (Section 2), Theorems 3.
 
 ## Proof depends on
 
-- [LaSalle's invariance principle](../../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
+- [LaSalle's invariance principle](../../../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
 
 ## Sources
 
