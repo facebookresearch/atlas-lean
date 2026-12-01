@@ -44,6 +44,31 @@ there need not be a feasible bound; in that case the infimum in `ℕ` is `0`. -/
 noncomputable def listChromaticNumber {V : Type*} (G : SimpleGraph V) : ℕ :=
   sInf {k : ℕ | G.IsListColorable k}
 
+/-- **A least list-coloring bound gives the list chromatic number.** If `G` is `k`-list-colorable
+but is not `j`-list-colorable for any `j < k`, its list chromatic number is `k`. -/
+theorem listChromaticNumber_eq_of_isListColorable {V : Type*} {G : SimpleGraph V} {k : ℕ}
+    (hk : G.IsListColorable k) (hmin : ∀ j < k, ¬ G.IsListColorable j) :
+    listChromaticNumber G = k := by
+  apply le_antisymm (Nat.sInf_le hk)
+  have hne : {j : ℕ | G.IsListColorable j}.Nonempty := ⟨k, hk⟩
+  exact le_of_not_gt fun h ↦ hmin _ h (Nat.sInf_mem hne)
+
+/-- **List chromatic number with no finite bound.** If `G` is not `k`-list-colorable for any
+natural number `k`, its list chromatic number in `ℕ` is `0`. -/
+theorem listChromaticNumber_eq_zero_of_not_isListColorable {V : Type*} {G : SimpleGraph V}
+    (h : ∀ k, ¬ G.IsListColorable k) : listChromaticNumber G = 0 := by
+  have hempty : {k : ℕ | G.IsListColorable k} = ∅ := Set.eq_empty_iff_forall_notMem.mpr h
+  rw [listChromaticNumber, hempty, Nat.sInf_empty]
+
+/-- **Edgeless graphs are one-list-colorable.** Any nonempty list at each vertex suffices,
+since an edgeless graph has no adjacency condition on the choices. -/
+theorem _root_.SimpleGraph.isListColorable_bot_one {V : Type*} :
+    (⊥ : SimpleGraph V).IsListColorable 1 := by
+  intro C _ lists hlists
+  have h (v : V) : (lists v).Nonempty := Finset.card_pos.mp (hlists v)
+  choose c hc using h
+  exact ⟨Coloring.mk c (by simp), hc⟩
+
 /-- Alon's `(n log n)^{1/2}` upper bound (established). -/
 def alonUpperBound : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∃ G : SimpleGraph (Fin n),
@@ -178,16 +203,9 @@ private theorem union_bound_condition {n r k : ℕ} (hn : 0 < n) (hr : 0 < r)
         show (k : ℝ) * -(1 / (r : ℝ)) = -((k : ℝ) / r) by ring]
     _ < 1 := Real.exp_lt_one_iff.mpr (sub_neg.mpr hk)
 
-/--
-Resolved false: Answered negatively per erdosproblems.com/753 (DISPROVED (LEAN)): Alon [Al92]
-proved that for every n ≥ 2 some n-vertex graph G has χ_L(G) + χ_L(G^c) ≪ (n log n)^(1/2), so no c >
-0 gives the n^(1/2+c) lower bound. The registered lowerBoundClaim is refuted; the companion
-target alonUpperBound records Alon's bound, which holds. This target holds: Alon's theorem as
-recorded on erdosproblems.com/753 ([Al92]): for every n ≥ 2 there is an n-vertex graph with χ_L(G) +
-χ_L(G^c) at most an absolute constant times (n log n)^{1/2}. Source: Alon [Al92], per
-erdosproblems.com/753, https://www.erdosproblems.com/753. Moved from
-`OpenConjectures/GraphTheory/ErdosProblem753`.
--/
+/-- **Alon's upper bound for complementary choice numbers.** For every natural number `n ≥ 2`
+there is a graph on `n` vertices whose list chromatic number and that of its complement sum to
+at most an absolute constant times $\sqrt{n \log n}$. See Alon, Corollary 1.2. -/
 theorem alonUpperBound_holds : alonUpperBound := by
   refine ⟨10, by norm_num, fun n hn => ?_⟩
   have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
