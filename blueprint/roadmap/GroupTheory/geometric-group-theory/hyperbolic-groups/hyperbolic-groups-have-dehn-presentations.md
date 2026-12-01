@@ -2,7 +2,7 @@
 
 Let $G$ be a word-hyperbolic group and let $S$ be a non-empty finite generating set of $G$. Then there is a Dehn presentation $(u_j,v_j)_{j=1}^n$ on $S$ such that the inclusion of $S$ induces an isomorphism $\langle S\mid u_jv_j^{-1}\ (j=1,\dots,n)\rangle\cong G$.
 
-The empty generating set of the trivial group admits no Dehn presentation, since the only word over the empty alphabet is the empty word; Löh's statement leaves this case implicit.
+**Remark (not part of the statement).** The empty generating set of the trivial group admits no Dehn presentation, since the only word over the empty alphabet is the empty word; Löh's statement leaves this case implicit.
 
 ## Depends on
 
