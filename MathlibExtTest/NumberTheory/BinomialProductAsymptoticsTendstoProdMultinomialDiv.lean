@@ -14,7 +14,8 @@ import MathlibExt.NumberTheory.CentralBinomialProductAsymptotics
 /-!
 # Tests for multinomial-product asymptotics
 
-These tests specialize the theorem to two equal parts and compare the resulting constants.
+These tests specialize the multinomial limit to two equal parts and check the single-factorial
+normalization and limiting constant for `k = 1`.
 -/
 
 namespace MathlibExtTest.NumberTheory.BinomialProductAsymptoticsTendstoProdMultinomialDiv
@@ -43,5 +44,41 @@ example :
   convert (tendsto_prod_multinomial_div 2 (by decide)
     (fun _ => 1) (fun _ => by decide)).1 using 1 <;>
     norm_num [Fin.sum_univ_two, Fin.prod_univ_two, hn, pow_two]
+
+-- At `k = 1`, `n = 2`, the factors in the numerator are `1!` and `2!`.
+example : (∏ ν ∈ Finset.Icc 1 2, ((1 * ν).factorial : ℝ)) = 2 := by
+  rw [show Finset.Icc (1 : ℕ) 2 = {1, 2} by decide, Finset.prod_insert (by decide),
+    Finset.prod_singleton]
+  norm_num [Nat.factorial]
+
+-- Independently compress the same denominator: the power of `2` is `3 + 1 + 5/12`,
+-- the power of `2π` is `1/4 + 1`, and the exponent of `e` is `-9/2 - 1/2`.
+example :
+    glaisherKinkelinConstant ^ (1 : ℕ) * (2 * Real.pi) ^ ((1 : ℝ) / 4) *
+        ((1 : ℝ) * Real.exp (-3 / 2) * 2) ^ ((1 : ℝ) * (2 * (2 + 1) / 2)) *
+        (2 * Real.pi * 1 * Real.exp ((1 : ℝ) / 2 - 1) * 2) ^ ((2 : ℝ) / 2) *
+        (2 : ℝ) ^ (((1 : ℝ) ^ 2 + 3 * 1 + 1) / (12 * 1)) =
+      glaisherKinkelinConstant * (2 * Real.pi) ^ ((5 : ℝ) / 4) *
+        (2 : ℝ) ^ ((53 : ℝ) / 12) * Real.exp (-5) := by
+  have hA := glaisherKinkelinConstant_pos
+  apply Real.log_injOn_pos (by change 0 < _; positivity) (by change 0 < _; positivity)
+  simp (disch := positivity) only [Real.log_mul, Real.log_pow, Real.log_rpow, Real.log_exp,
+    mul_one, one_mul]
+  ring
+
+-- The first limiting constant can be evaluated from the public logarithm formula.
+example : factorialProductConstant 1 = Real.exp
+    (Real.log (2 * Real.pi) / 4 + 1 / 12 - 2 * Real.log glaisherKinkelinConstant) := by
+  rw [← Real.exp_log (factorialProductConstant_pos 1), log_factorialProductConstant_one]
+  congr 1
+  ring
+
+example : Tendsto (fun n : ℕ => (∏ ν ∈ Finset.Icc 1 n, (ν.factorial : ℝ)) /
+    (glaisherKinkelinConstant * (2 * Real.pi) ^ ((1 : ℝ) / 4) *
+      (Real.exp (-3 / 2) * n) ^ ((n : ℝ) * (n + 1) / 2) *
+      (2 * Real.pi * Real.exp (-1 / 2) * n) ^ ((n : ℝ) / 2) * (n : ℝ) ^ ((5 : ℝ) / 12)))
+    atTop (𝓝 (factorialProductConstant 1)) := by
+  convert tendsto_prod_factorial_mul_div 1 (by decide) using 1
+  norm_num
 
 end MathlibExtTest.NumberTheory.BinomialProductAsymptoticsTendstoProdMultinomialDiv
