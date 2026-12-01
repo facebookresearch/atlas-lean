@@ -18,7 +18,8 @@ For a finite-index subgroup `Γ` of `SL(2, ℤ)` containing `-1`, the fundamenta
 `gammaFundamentalSet Γ` is a fundamental domain, for the hyperbolic measure, of the quotient of `Γ`
 by the elements acting trivially on `ℍ`
 (`GammaFundamentalSet.isFundamentalDomain_gammaFundamentalSet`). If `α ∈ GL(2, ℝ)` conjugates `Γ₂`
-onto `Γ₁`, then `α` carries the fundamental set of `Γ₂` to another fundamental domain for `Γ₁`, so
+onto `Γ₁`, then `α` carries the fundamental set of `Γ₂` to another fundamental domain for the
+effective quotient `Eff Γ₁`, so
 the integral of a `Γ₁`-invariant function over the fundamental set of `Γ₁` is the integral of
 `φ (α • ·)` over that of `Γ₂` (`setIntegral_gammaFundamentalSet_comp_smul`).
 -/
@@ -62,8 +63,8 @@ instance (Γ : Subgroup SL(2, ℤ)) : SMulInvariantMeasure (Eff Γ) ℍ volume w
       change volume ((fun τ : ℍ => (γ : SL(2, ℤ)) • τ) ⁻¹' s) = volume s
       exact measure_preimage_smul _ _ _
 
--- A set is a fundamental domain for the effective quotient when its `Γ`-translates cover `ℍ`
--- and the translate by each element acting nontrivially meets it in a null set.
+-- A null-measurable set is a fundamental domain for the effective quotient when its `Γ`-translates
+-- cover `ℍ` and the translate by each element acting nontrivially meets it in a null set.
 theorem isFundamentalDomain_eff {Γ : Subgroup SL(2, ℤ)} {s : Set ℍ}
     (hs : NullMeasurableSet s) (hcov : ∀ τ, ∃ γ ∈ Γ, γ • τ ∈ s)
     (hdisj : ∀ γ ∈ Γ, (∃ τ : ℍ, γ • τ ≠ τ) → AEDisjoint volume (γ • s) s) :
@@ -160,7 +161,10 @@ open GammaFundamentalSet in
 /-- **Moving an integral between fundamental sets of conjugate subgroups.** For finite-index
 subgroups `Γ₁, Γ₂` of `SL(2, ℤ)` containing `-1`, and `α ∈ GL(2, ℝ)` conjugating `Γ₂` onto `Γ₁`,
 the integral of a `Γ₁`-invariant function over the fundamental set of `Γ₁` equals the integral of
-`φ (α • ·)` over the fundamental set of `Γ₂`. -/
+`φ (α • ·)` over the fundamental set of `Γ₂`.
+
+Here `φ : ℍ → E` takes values in a real normed space `E`, and both sides are Bochner integrals for
+the hyperbolic volume on `ℍ`. -/
 theorem setIntegral_gammaFundamentalSet_comp_smul {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {Γ₁ Γ₂ : Subgroup SL(2, ℤ)} [Γ₁.FiniteIndex] [Γ₂.FiniteIndex]
     (h₁ : (-1 : SL(2, ℤ)) ∈ Γ₁) (h₂ : (-1 : SL(2, ℤ)) ∈ Γ₂) (α : GL (Fin 2) ℝ)
