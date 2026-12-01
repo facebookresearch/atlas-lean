@@ -160,32 +160,6 @@ public theorem_wanted gibonacci_sum_sq_mul_sum_lucas_like
           4 * G (k + n) ^ 3 * (G (k + n + 1) + G (k + n - 1)) +
           G (k + n + 1) ^ 3 * (G (k + n + 2) + G (k + n)))
 
-/-- **Derivative form of the Gelin–Cesàro identity for generalized Fibonacci sequences.** Let
-$p$ be a real number, let $W : \mathbb{Z} \to \mathbb{R}$ satisfy $W_{j+2} = p W_{j+1} + W_j$
-for every integer $j$, and put $\gamma_W = (p W_0 W_1 + W_0^2 - W_1^2)(p^2 - 1)$. Then for every
-integer $k$,
-
-$$
-(W_{k-1} + W_{k-3}) W_{k-1} W_{k+1} W_{k+2} + W_{k-2} (W_k + W_{k-2}) W_{k+1} W_{k+2} +
-W_{k-2} W_{k-1} (W_k + W_{k+2}) W_{k+2} + W_{k-2} W_{k-1} W_{k+1} (W_{k+3} + W_{k+1}) =
-2 W_k (W_{k+1} + W_{k-1}) \bigl(2 W_k^2 + (-1)^k \gamma_W\bigr).
-$$
-
-This is the derivative form of the Horadam–Shannon Gelin–Cesàro identity. The paper's standing
-assumption $p \ne 0$ is not needed.
-
-Source: Kunle Adegoke, *Fibonacci Identities via Fibonacci Functions*, Journal of
-Integer Sequences 27 (2024), Article 24.6.2, Proposition 9
-(`jis-2024-24.6.2-prop-9`). -/
-public theorem_wanted generalized_fibonacci_gelin_cesaro_derivative
-    (W : ℤ → ℝ) (p : ℝ) (hW : ∀ j : ℤ, W (j + 2) = p * W (j + 1) + W j) (k : ℤ) :
-    (W (k - 1) + W (k - 3)) * W (k - 1) * W (k + 1) * W (k + 2) +
-        W (k - 2) * (W k + W (k - 2)) * W (k + 1) * W (k + 2) +
-        W (k - 2) * W (k - 1) * (W k + W (k + 2)) * W (k + 2) +
-        W (k - 2) * W (k - 1) * W (k + 1) * (W (k + 3) + W (k + 1)) =
-      2 * W k * (W (k + 1) + W (k - 1)) *
-        (2 * W k ^ 2 + (-1 : ℝ) ^ k *
-          ((p * W 0 * W 1 + W 0 ^ 2 - W 1 ^ 2) * (p ^ 2 - 1)))
 
 /-- **Alternating Fibonacci and Lucas sums from the Gelin–Cesàro identity.** Let $F_m$ and $L_m$
 denote the Fibonacci and Lucas numbers. For every natural number $n$,
