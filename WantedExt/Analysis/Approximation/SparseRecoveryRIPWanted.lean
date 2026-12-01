@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Approximation.SparseRecoveryRIP
-public import MathlibExt.Analysis.Approximation.SparseRecoveryRIPNoiseless
 
 /-!
 # Stable sparse recovery by `ℓ₁` minimization under the restricted isometry property
