@@ -31,35 +31,20 @@ private theorem dependentRows_rank : dependentRows.rank = 1 := by
     norm_num [dependentRows, r, c, Matrix.submatrix, Matrix.vecMulVec, Matrix.one_apply]
   simpa [hsub] using dependentRows.rank_submatrix_le r c
 
-private theorem factorization_at_rank (A : Matrix (Fin 2) (Fin 3) ℝ) (r : ℕ)
-    (hr : A.rank = r) :
-    ∃ (C : Matrix (Fin 2) (Fin r) ℝ) (H : Matrix (Fin r) (Fin 3) ℝ),
-      A = C * H ∧ H * Hᵀ = 1 := by
-  subst r
-  exact A.exists_orthonormal_row_factorization
-
+-- The theorem accepts a known rank without a separate transport lemma.
 example :
     ∃ (C : Matrix (Fin 2) (Fin 1) ℝ) (H : Matrix (Fin 1) (Fin 3) ℝ),
       dependentRows = C * H ∧ H * Hᵀ = 1 :=
-  factorization_at_rank dependentRows 1 dependentRows_rank
+  dependentRows.exists_orthonormal_row_factorization dependentRows_rank
 
 -- Zero rank is represented by an empty inner dimension, not a padded one-dimensional basis.
 example :
     ∃ (C : Matrix (Fin 2) (Fin 0) ℝ) (H : Matrix (Fin 0) (Fin 3) ℝ),
       (0 : Matrix (Fin 2) (Fin 3) ℝ) = C * H ∧ H * Hᵀ = 1 :=
-  factorization_at_rank 0 0 Matrix.rank_zero
+  (0 : Matrix (Fin 2) (Fin 3) ℝ).exists_orthonormal_row_factorization Matrix.rank_zero
 
--- Full row rank can require two directions; the bound is on the inner dimension.
-example (G : Matrix (Fin 2) (Fin 3) ℝ) :
-    ∃ k ≤ 2, ∃ (C : Matrix (Fin 2) (Fin k) ℝ) (H : Matrix (Fin k) (Fin 3) ℝ),
-      G = C * H ∧ H * Hᵀ = 1 := by
-  simpa using Matrix.exists_orthonormal_row_factorization_mul (1 : Matrix (Fin 2) (Fin 2) ℝ) G
-
--- Even when no supplied factors exist, the product theorem applies and forces zero directions.
-example (Γ : Matrix (Fin 2) (Fin 0) ℝ) (G : Matrix (Fin 0) (Fin 3) ℝ) :
-    ∃ (C : Matrix (Fin 2) (Fin 0) ℝ) (H : Matrix (Fin 0) (Fin 3) ℝ),
-      Γ * G = C * H ∧ H * Hᵀ = 1 := by
-  obtain ⟨k, hk, C, H, h₁, h₂⟩ := Matrix.exists_orthonormal_row_factorization_mul Γ G
-  have h0 : k = 0 := Nat.le_zero.mp (by simpa using hk)
-  subst k
-  exact ⟨C, H, h₁, h₂⟩
+-- No nonemptiness assumption is needed. The rank can be used directly.
+example (A : Matrix (Fin 2) (Fin 0) ℝ) :
+    ∃ (C : Matrix (Fin 2) (Fin A.rank) ℝ) (H : Matrix (Fin A.rank) (Fin 0) ℝ),
+      A = C * H ∧ H * Hᵀ = 1 :=
+  A.exists_orthonormal_row_factorization rfl

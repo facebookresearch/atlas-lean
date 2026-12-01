@@ -17,30 +17,29 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Every finite real matrix $A$ factors as $A = C H$, where the rows of $H$ form an orthonormal
 basis of the row space of $A$. There are exactly $\operatorname{rank}(A)$ such rows, and the rows
-of $C$ contain the coordinates of the rows of $A$ in that basis. For a product $\Gamma G$ with
-inner dimension $L$, this gives an orthonormal reparameterization with at most $L$ directions.
-The zero matrix uses zero directions.
+of $C$ contain the coordinates of the rows of $A$ in that basis. The zero matrix uses no rows
+in $H$.
 
-The product case is the algebraic reparameterization in J. T. Leek and J. D. Storey,
-*Capturing Heterogeneity in Gene Expression Studies by Surrogate Variable Analysis*,
-PLoS Genetics 3 (2007), e161, Materials and Methods, doi:10.1371/journal.pgen.0030161.
-The source takes the right singular vectors with nonzero singular values; the proof here takes
-an orthonormal basis of the same row space, without an estimation procedure.
+Applied to a product $\Gamma G$, this chooses $\operatorname{rank}(\Gamma G)$ row directions.
+The domain-specific surrogate-variable statement is already formalized separately as
+`Domains.Biology.Omics.SurrogateVariableModel.exists_surrogateVariables`.
 -/
 
 @[expose] public section
 
 namespace Matrix
 
-variable {m n l : Type*} [Finite m] [Fintype n]
+variable {m n : Type*} [Finite m] [Fintype n]
 
 /-- **Rank-sized orthonormal row factorization.** Every finite real matrix $A$ of rank $r$ can
 be written $A = C H$ with $C$ having $r$ columns and $H$ having $r$ rows. The rows of $H$ have
 unit norm and are pairwise orthogonal: $H H^{\mathsf T} = I_r$. The statement includes $r=0$,
-when the product has an empty summation index. -/
-theorem exists_orthonormal_row_factorization (A : Matrix m n ℝ) :
-    ∃ (C : Matrix m (Fin A.rank) ℝ) (H : Matrix (Fin A.rank) n ℝ),
+when the product has an empty summation index. Pass `rfl` to use the rank of $A$ directly, or a
+rank equality to index the factors by a known dimension. -/
+theorem exists_orthonormal_row_factorization (A : Matrix m n ℝ) {r : ℕ} (hrank : A.rank = r) :
+    ∃ (C : Matrix m (Fin r) ℝ) (H : Matrix (Fin r) n ℝ),
       A = C * H ∧ H * Hᵀ = 1 := by
+  subst r
   classical
   let e : EuclideanSpace ℝ n ≃ₗ[ℝ] (n → ℝ) := WithLp.linearEquiv 2 ℝ (n → ℝ)
   let S : Submodule ℝ (EuclideanSpace ℝ n) :=
@@ -69,18 +68,5 @@ theorem exists_orthonormal_row_factorization (A : Matrix m n ℝ) :
     rw [inner_matrix_row_row] at hij
     simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply, Matrix.one_apply,
       eq_comm] using hij
-
-/-- **Orthonormal reparameterization of a matrix product.** Let $\Gamma$ be a finite real matrix
-with $L$ columns and $G$ a real matrix with $L$ rows. There is a $k\le L$ such that the product
-$\Gamma G$ can be written $C H$, where $C$ has $k$ columns and $H$ has $k$ orthonormal rows
-($H H^{\mathsf T}=I_k$). One can take $k=\operatorname{rank}(\Gamma G)$, even when the supplied
-factors are dependent or their product is zero. This is the algebraic reparameterization in
-Leek and Storey (2007), Materials and Methods, doi:10.1371/journal.pgen.0030161. -/
-theorem exists_orthonormal_row_factorization_mul [Fintype l]
-    (Γ : Matrix m l ℝ) (G : Matrix l n ℝ) :
-    ∃ k ≤ Fintype.card l, ∃ (C : Matrix m (Fin k) ℝ) (H : Matrix (Fin k) n ℝ),
-      Γ * G = C * H ∧ H * Hᵀ = 1 :=
-  ⟨(Γ * G).rank, (rank_mul_le_left Γ G).trans Γ.rank_le_card_width,
-    (Γ * G).exists_orthonormal_row_factorization⟩
 
 end Matrix
