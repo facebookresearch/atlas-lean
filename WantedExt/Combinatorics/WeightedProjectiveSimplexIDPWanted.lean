@@ -21,6 +21,8 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
 public import MathlibExt.Geometry.LatticePointEnumerator
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -71,20 +73,6 @@ public def SatisfiesIDPNecessary {n : ℕ} (q : Fin n → ℕ) : Prop :=
 
 /-! ## Theorems 1--9 -/
 
-/-- **Reflexivity criterion in support form.** Let $d \ge 1$, let $r_1, \dots, r_d$ be pairwise
-distinct natural numbers with $r_i \ge 1$, and let $x_1, \dots, x_d$ be natural numbers with
-$x_i \ge 1$. Let $q = (r_1^{x_1}, \dots, r_d^{x_d})$ be the weight vector in which each $r_i$ is
-repeated $x_i$ times, in this order. The weighted projective simplex with weights $q$ is
-reflexive if and only if $\operatorname{lcm}(r_1, \dots, r_d)$ divides
-$1 + \sum_{i=1}^d x_i r_i$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 1. -/
-public theorem_wanted reflexive_support_iff_lcm_dvd {d : ℕ} (r x : Fin d → ℕ)
-    (hvalid : ValidSupport r x) :
-    IsReflexive (weightedSimplexList (expandSupport r x)) ↔
-      weightLcm (List.ofFn r) ∣ 1 + ∑ i, x i * r i
 
 /-- **Affine free sum.** For sets $P \subseteq \mathbb{R}^n$ and $Q \subseteq \mathbb{R}^m$ and a
 point $v \in \mathbb{R}^m$, the affine free sum $P *_v Q \subseteq \mathbb{R}^n \times \mathbb{R}^m$
@@ -232,25 +220,6 @@ INTEGERS 24 (2024), Article A60, Theorem 5. -/
 public theorem_wanted weightedSimplex_hStar_formula (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) :
     IsHStarPolynomial (weightedSimplexList q) (hStarFormula q)
 
-/-- **Multiplicity bounds for IDP reflexive weighted simplices.** Let $r_1 < r_2 < \dots < r_d$
-be positive integers, let $x_1, \dots, x_d$ be positive integers, and let
-$q = (r_1^{x_1}, \dots, r_d^{x_d})$ be the weight vector in which each $r_i$ is repeated $x_i$
-times. Suppose the weighted projective space simplex $\Delta_{(1,q)}$ is reflexive and has the
-integer decomposition property. Then $x_i \le \lfloor r_{i+1} / r_i \rfloor$ for every $i < d$,
-and for every $j < d$ with $r_j \nmid r_d$ we have $x_d \le \lfloor r_j / (r_d \bmod r_j) \rfloor$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 7. -/
-public theorem_wanted idp_reflexive_multiplicity_bounds {d : ℕ} (r x : Fin d → ℕ)
-    (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) (hrinc : StrictMono r)
-    (href : IsReflexive (weightedSimplexList (expandSupport r x)))
-    (hidp : HasIDP (weightedSimplexList (expandSupport r x))) :
-    (∀ i : Fin d, ∀ h : i.val + 1 < d,
-      x i ≤ r ⟨i.val + 1, h⟩ / r i) ∧
-    (∀ j : Fin d, ∀ h : j.val + 1 < d,
-      let last : Fin d := ⟨d - 1, Nat.sub_lt (Nat.zero_lt_of_lt h) (by omega)⟩
-      ¬r j ∣ r last → x last ≤ r j / (r last % r j))
 
 /-- **IDP reflexive two-supported weighted simplices.** Let $r = (r_1, r_2)$ and
 $x = (x_1, x_2)$ be pairs of positive integers with $r_1 < r_2$, and let
