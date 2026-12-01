@@ -70,6 +70,28 @@ example : ¬ noEquality.Contains equality := by
   intro h
   exact Bool.noConfusion (h.2.2.1 trivial)
 
+-- Equality in the right branch of an implication under a universal binder still counts.
+private def nestedEquality : PrenexFormula tiny Empty 0 :=
+  .quant .all (.imp .bot (.equal (.var (.inr 0)) (.var (.inr 0))))
+
+private def universalWithoutEquality : PrefixVocabularyClass where
+  prefixBlocks := some [.one .all]
+  relationBound := fun _ => 0
+  functionBound := fun _ => 0
+  allowsEquality := false
+
+example :
+    ({ universalWithoutEquality with allowsEquality := true }).Contains nestedEquality ∧
+      ¬ universalWithoutEquality.Contains nestedEquality := by
+  constructor
+  · refine ⟨.quant (.matrix ⟨trivial, trivial⟩), ⟨[], rfl, rfl⟩, fun _ => rfl, ?_, ?_⟩
+    all_goals
+      intro n
+      simp [nestedEquality, PrenexFormula.toBoundedFormula, formulaSymbols, termSymbols,
+        universalWithoutEquality]
+  · intro h
+    exact Bool.noConfusion (h.2.2.1 (Or.inr trivial))
+
 -- A binder hidden under a connective is not part of a prenex matrix.
 example :
     ¬ noEquality.Contains
