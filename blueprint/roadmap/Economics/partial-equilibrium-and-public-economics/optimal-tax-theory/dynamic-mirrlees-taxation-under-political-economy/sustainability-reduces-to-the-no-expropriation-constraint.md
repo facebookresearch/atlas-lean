@@ -22,7 +22,10 @@ increasing the best deviation value is $v(F(K_t, L_t))$, which gives item 2.
 
 ## Proof depends on
 
-- [Sustainable mechanisms with a self-interested politician](sustainable-mechanisms-with-a-self-interested-politician.md)
+No page beyond the model listed under Depends on: the proof idea above is the whole argument. It uses only that model's timing and
+Assumption 3. The politician can always deviate by expropriating all current output; since $v(0) = 0$ and $v' > 0$, $v \ge 0$ on
+$\mathbb{R}_+$, so $v^c \ge 0$, and a replaced politician, who receives no further rents, has continuation value $0$; and since $v$ is
+increasing, the best deviation is worth $v(F(K_t, L_t)) + \delta v^c$.
 
 ## Sources
 
