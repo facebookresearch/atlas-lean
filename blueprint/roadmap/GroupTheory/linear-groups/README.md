@@ -19,7 +19,7 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [Selberg's lemma, unique-roots form](selberg-finite-index-has-unique-roots.md)
 - [Selberg's lemma](selberg-finite-index-torsion-free.md)
 - [Stable sets of linear automorphisms](has-stable-series.md)
-- [Generation of the special linear group by elementary transvections](generation-of-special-linear-groups-by-transvections.md)
+- [Generation of the special linear group by elementary transvections](generation-of-the-special-linear-group-by-elemen/README.md)
 - [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](parabolic-subgroups-and-rational-bruhat-decomposition.md)
 - [Every square matrix is a product of transvections and a diagonal matrix](transvection-diagonal-factorization.md)
 - [Relative roots, root space decompositions and root subgroups of reductive groups](relative-root-systems-and-root-subgroups.md)
