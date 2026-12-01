@@ -11,6 +11,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [REVIEWING.md](REVIEWING.md) before 
 | [atlas-graph-pr](.agents/skills/atlas-graph-pr/SKILL.md) | Expanding a planned node, editing or moving graph pages, or changing annotations or links |
 | [atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md) | Reviewing a PR, and seeing it through to the merge |
 | [atlas-merge-queue](.agents/skills/atlas-merge-queue/SKILL.md) | Queueing a PR, taking one out of the merge queue, handling a removal, and re-checking PRs after a bump |
+| [atlas-orchestrate-fleet](.agents/skills/atlas-orchestrate-fleet/SKILL.md) | Running a fleet of agents across machines, with one manager per machine |
+| [atlas-manage-machine](.agents/skills/atlas-manage-machine/SKILL.md) | Managing the agents on one machine of a fleet |
 
 An author claims work with a draft PR, and a reviewer claims a review with a comment on the PR. Each then stays with that PR until it merges or closes, woken by its GitHub notifications; a reviewer works on nothing else meanwhile.
 
