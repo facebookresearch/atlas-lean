@@ -14,7 +14,7 @@ Let $Y$ be the joint state of the ancestors of $V_k$ and $W=X_k$. Because $V_k$ 
 
 $$\mathrm{Var}(W)=\mathbb E[\Lambda]+\mathrm{Var}(\Lambda)\ge\mathbb E[\Lambda]=\mathbb E[W],$$
 
-with equality iff $\Lambda$ is deterministic. Feedback or self-regulation would break the conditional-Poisson structure, which is why they are the only routes to sub-Poissonian noise in this class. The constant-$g_k$ assumption matters: if other genes change the degradation rate, the conditional law is no longer a time-changed Poisson with deterministic thinning.
+with equality iff $\Lambda$ is deterministic. Feedback or self-regulation would break the conditional-Poisson structure, which is why they are the only routes to sub-Poissonian noise in this class. The source's moment proof uses constant $g_k$, and the source conjectures (Conjecture 1) that this requirement can be dropped.
 
 ## Sources
 

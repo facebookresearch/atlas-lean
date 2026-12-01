@@ -4,7 +4,7 @@
 
 $$A^+ \underline x - A^- \overline x \le A x \le A^+ \overline x - A^- \underline x .$$
 
-In the scalar positive case $x_{t+1} = a_t x_t + d_t$ with $x_t, a_t \ge 0$, $x_0 \in [\underline x_0, \overline x_0]$, $a_t \in [\underline a_t, \overline a_t]$, $d_t \in [\underline d_t, \overline d_t]$, the recursions $\underline x_{t+1} = \underline a_t \underline x_t + \underline d_t$ and $\overline x_{t+1} = \overline a_t \overline x_t + \overline d_t$ give $\underline x_t \le x_t \le \overline x_t$ for all $t$. The bounds stay bounded if $\overline a_t \le 1 - \epsilon$.
+In the scalar positive case $x_{t+1} = a_t x_t + d_t$ with $x_t, a_t \ge 0$, $x_0 \in [\underline x_0, \overline x_0]$, $a_t \in [\underline a_t, \overline a_t]$, $d_t \in [\underline d_t, \overline d_t]$, where $0 \le \underline x_0 \le \overline x_0$ and $0 \le \underline a_t \le \overline a_t$, the recursions $\underline x_{t+1} = \underline a_t \underline x_t + \underline d_t$ and $\overline x_{t+1} = \overline a_t \overline x_t + \overline d_t$ give $\underline x_t \le x_t \le \overline x_t$ for all $t$. The bounds stay bounded if $\overline a_t \le 1 - \epsilon$ for some $\epsilon \in (0, 1)$ and the input bounds $\underline d_t, \overline d_t$ are bounded.
 
 **Model.** Consider the daily SEIR model with deaths on a population of size $N = S + E + I + R + D$,
 
@@ -15,7 +15,7 @@ I_{t+1} &= (1 - \gamma - \mu) I_t + \sigma E_t, &
 R_{t+1} &= R_t + \gamma I_t + \kappa\sigma E_t, \qquad D_{t+1} = D_t + \mu I_t,
 \end{aligned}$$
 
-where $b$ is the transmission rate, $p_t \le r_t$ are daily contact numbers of infectious and exposed individuals (lowered by confinement) acting with delays $\tau_p, \tau_r$, $\sigma$ and $\kappa\sigma$ are the rates at which the exposed become symptomatic or recover without symptoms, and $\gamma, \mu$ are recovery and death rates. Suppose that $\sigma, \gamma, \mu, b, p_t, r_t$ may vary in time within known nonnegative intervals, and that the initial states lie in known intervals.
+where $b$ is the transmission rate, $p_t \le r_t$ are daily contact numbers of infectious and exposed individuals (lowered by confinement) acting with delays $\tau_p, \tau_r$, $\sigma$ and $\kappa\sigma$ are the rates at which the exposed become symptomatic or recover without symptoms, and $\gamma, \mu$ are recovery and death rates. Suppose that $\sigma, \gamma, \mu, b, p_t, r_t$ may vary in time within known nonnegative intervals, and that the initial states lie in known intervals contained in $[0, N]$ (the source's (8) asks only for nonnegative endpoints; the upper endpoints must also be at most $N$ for the predicted bounds to lie in $[0, N]$ at $t = 0$).
 
 **Theorem.** Define the lower predictor
 

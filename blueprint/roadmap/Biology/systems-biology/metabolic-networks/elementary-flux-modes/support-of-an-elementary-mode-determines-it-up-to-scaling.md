@@ -16,12 +16,13 @@ $$N_{R(e)}\, x = 0, \qquad x \in \mathbb{R}^{|R(e)|},$$
 has a one-dimensional solution space, spanned by the restriction of $e$ to its support. Hence the
 binary support pattern of an EM already determines the EM up to a positive factor.
 
-**Maximal pathway length.** If $\operatorname{rank} N = m$, every elementary mode satisfies
+**Maximal pathway length.** Every elementary mode satisfies
 
-$$|R(e)| \le m + 1 ,$$
+$$|R(e)| \le \operatorname{rank} N + 1 \le m + 1 ,$$
 
 because the extreme ray $e$ makes $q - 1$ linearly independent constraints active, of which at most
-$m$ come from $N e = 0$, so at least $q - 1 - m$ sign constraints $e_i \ge 0$ hold with equality.
+$\operatorname{rank} N$ come from $N e = 0$, so at least $q - 1 - \operatorname{rank} N$ sign constraints $e_i \ge 0$ hold with
+equality. The bound $m + 1$ is Eq. (15).
 
 ## Depends on
 

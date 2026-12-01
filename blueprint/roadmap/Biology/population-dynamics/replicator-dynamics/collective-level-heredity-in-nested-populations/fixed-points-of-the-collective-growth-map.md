@@ -20,7 +20,13 @@ where $\theta = (r_0, r_1, A)$. Ignoring dilution noise, the colour of successiv
 
     $$x^* = \frac{a_{11} - a_{01}}{\operatorname{Tr}(A) - \operatorname{CoTr}(A)}, \qquad \operatorname{Tr}(A) = a_{00} + a_{11},\ \operatorname{CoTr}(A) = a_{10} + a_{01}.$$
 
-4. *Bifurcations.* Between these limits the monochromatic fixed points change stability through transcritical bifurcations along curves in the $(T, B)$ plane that can be computed exactly by linearising $G_\theta$ at $\phi = 0$ and $\phi = 1$.
+4. *Bifurcations.* The stability of $0$ changes at $(T_B^*, B_B^*)$ and the stability of $1$ at $(T_R^*, B_R^*)$ such that
+
+    $$B_R^* = \frac{e^{-\alpha_1 T_R^*} - e^{r_0 T_R^*}}{a_{00}\big(1 - e^{-\alpha_1 T_R^*}\big)} \quad \text{with } \alpha_1 = r_0 r_1 \frac{a_{00} - a_{10}}{r_0 a_{00} - r_1 a_{10}},$$
+
+    $$B_B^* = \frac{e^{-\alpha_0 T_B^*} - e^{r_1 T_B^*}}{a_{11}\big(1 - e^{-\alpha_0 T_B^*}\big)} \quad \text{with } \alpha_0 = r_0 r_1 \frac{a_{11} - a_{01}}{r_1 a_{11} - r_0 a_{01}}.$$
+
+    Along these curves in the $(T, B)$ plane, obtained by linearising the dynamics near the monochromatic fixed points, $\phi = 0$ and $\phi = 1$ change stability through transcritical bifurcations; they delimit the region where $G_\theta$ has an interior fixed point.
 
 An interior stable fixed point of $G_\theta$ means that offspring collectives founded with a perturbed colour return toward the parental colour within a generation: heredity at the collective level emerges from particle ecology.
 
