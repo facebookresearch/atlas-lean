@@ -25,6 +25,13 @@ equal-length prefixes for consecutive alphabet sizes.
 The proof follows the simultaneous comparison of substitution lengths in Section 7 of
 Letouzey, Li, and Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H,
 and Beyond*. Counting the blocks in each prefix then gives the order of the one counts.
+
+## References
+
+* Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter
+  Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
+  pp. 1–26, Section 1.2 and Theorem 7.2 (p. 19).
+  https://cs.uwaterloo.ca/journals/JIS/VOL29/Letouzey/letouzey3.pdf
 -/
 
 namespace MetaMathlibExt
@@ -786,9 +793,11 @@ private theorem endpoint {k : ℕ} (hk : 1 ≤ k) (m : ℕ) :
       simp [hofTauList, hofTau, ht] at hi he
       omega
 
-/-- Compare image lengths simultaneously. The shifted comparison at shorter prefixes
-controls the number of top letters, which in turn controls the one-step image length. -/
-private theorem compare_images {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
+/-- **Comparing consecutive Hofstadter substitution lengths.** For `k ≥ 2`, the one-step
+image of a prefix of length `n` for alphabet size `k + 1` is no longer than the one for `k`.
+If `n > 0` and `j ≤ k`, the `(j + 1)`-step image for `k + 1` is strictly longer than the
+`j`-step image for `k`. This is the `k ≥ 2` case of Theorem 7.2 (p. 19). -/
+theorem compare_images {k : ℕ} (hk : 2 ≤ k) (n : ℕ) :
     imageLength (k + 1) 1 n ≤ imageLength k 1 n ∧
       ∀ j ≤ k, 0 < n → imageLength k j n < imageLength (k + 1) (j + 1) n := by
   have hk₁ : 1 ≤ k := by omega
