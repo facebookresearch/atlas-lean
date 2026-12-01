@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Data.Nat.PadicValNat
+import Mathlib.Data.Nat.Totient
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.Basic
 import Mathlib.NumberTheory.Multiplicity
@@ -20,8 +21,17 @@ import Mathlib.Tactic.Zify
 /-!
 # Prime-power valuations for repetend tables
 
-For a base of order `6 * p ^ j` modulo `p ^ i`, the sixth cyclotomic factor has
-`p`-adic valuation `i - j`.
+For a natural base of order `6 * p ^ j` modulo `p ^ i`, where `p` is prime,
+`0 < j` and `2 * j ≤ i`, powers modulo `p ^ j` depend only on the exponent modulo six.
+Unlike the paper's Class C setting, this congruence allows any prime (the order hypothesis
+rules out `p = 2`) and any two congruent natural exponents.
+If additionally `p % 6 = 1`, the sixth cyclotomic factor has `p`-adic valuation `i - j`.
+
+## References
+
+* R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
+  Article A26, Lemma 8 (pp. 16–17) and Lemma 10 (p. 18).
+  https://math.colgate.edu/~integers/z26/z26.pdf
 -/
 
 namespace MetaMathlibExt
@@ -123,5 +133,68 @@ public theorem padicValNat_sq_sub_add_one_of_orderOf_eq (p i j B : ℕ) (hp : p.
     Nat.multiplicity_mul (by omega) (by omega), multiplicity_eq_zero_of_not_dvd hn3,
     multiplicity_eq_zero_of_not_dvd hn1, zero_add, zero_add] at hval
   simpa only [Nat.padicValNat_def] using hval
+
+/-- **Powers of a base of order $6p^j$ modulo $p^j$ depend only on the exponent modulo $6$.** Let
+$p$ be a prime, let $i$ and $j$ be natural numbers with $j \ge 1$ and $i \ge 2j$, and let $b$ be a
+natural number whose multiplicative order modulo $p^i$ is $6p^j$. If $y$ and $s$ are natural
+numbers with $y \equiv s \pmod 6$, then $b^y \equiv b^s \pmod{p^j}$.
+
+Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
+Article A26, Lemma 10 (`integers-2025-A26-lem-10`). -/
+public theorem pow_modEq_pow_of_modEq_six (p i j b y s : ℕ) (hp : p.Prime) (hj : 0 < j)
+    (hij : 2 * j ≤ i) (hb : orderOf (b : ZMod (p ^ i)) = 6 * p ^ j) (hys : y ≡ s [MOD 6]) :
+    b ^ y ≡ b ^ s [MOD p ^ j] := by
+  have hi : 0 < i := by omega
+  have : Fact (1 < p ^ i) := ⟨Nat.one_lt_pow hi.ne' hp.one_lt⟩
+  have horder : 0 < 6 * p ^ j := Nat.mul_pos (by decide) (pow_pos hp.pos j)
+  have hpodd : Odd p := hp.odd_of_ne_two (by
+    intro htwo
+    subst p
+    have hfin : IsOfFinOrder (b : ZMod (2 ^ i)) := orderOf_pos_iff.mp (hb ▸ horder)
+    obtain ⟨u, hu⟩ := hfin.isUnit
+    have : NeZero (2 ^ i) := ⟨pow_ne_zero _ (by decide)⟩
+    have hcard := orderOf_dvd_card (x := u)
+    rw [← orderOf_units, hu, hb, ZMod.card_units_eq_totient,
+      Nat.totient_prime_pow Nat.prime_two hi, show 2 - 1 = 1 by decide, mul_one] at hcard
+    exact (by decide : ¬3 ∣ 2) (Nat.prime_three.dvd_of_dvd_pow
+      (dvd_trans (dvd_mul_of_dvd_left (by decide : 3 ∣ 6) _) hcard)))
+  have hbgt : 1 < b := by
+    have hzero : b ≠ 0 := by
+      rintro rfl
+      rw [Nat.cast_zero, orderOf_zero] at hb
+      exact horder.ne' hb.symm
+    have hone : b ≠ 1 := by
+      rintro rfl
+      rw [Nat.cast_one, orderOf_one] at hb
+      have := pow_pos hp.pos j
+      omega
+    omega
+  let B := b ^ 6
+  have hBgt : 1 < B := Nat.one_lt_pow (by decide) hbgt
+  have hbig : (b : ZMod (p ^ i)) ^ (6 * p ^ j) = 1 := hb ▸ pow_orderOf_eq_one _
+  -- Reduction modulo `p` removes the `p`-power from the exponent by Fermat's theorem.
+  have : Fact p.Prime := ⟨hp⟩
+  have hsmall : (B : ZMod p) = 1 := by
+    have h := congrArg (ZMod.castHom (dvd_pow_self p hi.ne') (ZMod p)) hbig
+    simpa only [map_pow, map_natCast, map_one, pow_mul, ZMod.pow_card_pow, B, Nat.cast_pow] using h
+  have hdiv : p ∣ B - 1 := by
+    have h := (pow_eq_one_iff_dvd_sub (n := p) (k := 1) (by simpa using hBgt.le)).mp
+      (by simpa only [pow_one] using hsmall)
+    simpa only [pow_one] using h
+  have hnot : ¬p ∣ B := fun h ↦ one_ne_zero <|
+    hsmall.symm.trans ((ZMod.natCast_eq_zero_iff B p).mpr h)
+  have hexp : p ^ j ≠ 0 := pow_ne_zero _ hp.ne_zero
+  have hpow : 1 < B ^ (p ^ j) := Nat.one_lt_pow hexp hBgt
+  have hdivBig : p ^ i ∣ B ^ (p ^ j) - 1 :=
+    (pow_eq_one_iff_dvd_sub hpow.le).mp (by simpa only [B, Nat.cast_pow, pow_mul] using hbig)
+  have hval := (multiplicity_dvd_iff_le (Nat.sub_ne_zero_of_lt hpow)).mp hdivBig
+  have hlte := Nat.multiplicity_pow_sub_pow hpodd hBgt hdiv hnot hexp
+  simp only [one_pow, Nat.multiplicity_prime_pow] at hlte
+  rw [hlte] at hval
+  have hdivSmall : p ^ j ∣ B - 1 :=
+    (multiplicity_dvd_iff_le (Nat.sub_ne_zero_of_lt hBgt)).mpr (by omega)
+  have hperiod : (b : ZMod (p ^ j)) ^ 6 = 1 := (pow_eq_one_iff_dvd_sub hBgt.le).mpr hdivSmall
+  rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_pow]
+  exact pow_eq_pow_of_modEq hys hperiod
 
 end MetaMathlibExt
