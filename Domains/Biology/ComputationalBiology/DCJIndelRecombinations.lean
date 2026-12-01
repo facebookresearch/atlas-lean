@@ -52,7 +52,8 @@ table.
 namespace Domains.Biology.ComputationalBiology.DCJIndelRecombinations
 
 /-- The indel-potential of a component of the relational diagram with `r` runs: `0` if `r = 0`,
-and `⌈(r + 1) / 2⌉ = ⌊(r + 2) / 2⌋` otherwise. -/
+and `⌈(r + 1) / 2⌉ = ⌊(r + 2) / 2⌋` otherwise (Bohnenkämper, Braga, Doerr and Stoye 2021,
+Section 3.2). -/
 def indelPotentialOfRuns (r : ℕ) : ℕ :=
   if r = 0 then 0 else (r + 2) / 2
 
@@ -108,8 +109,9 @@ structure RecombinationGroup where
   /-- The types of the source paths, with repetition. -/
   sources : List PathType
 
-/-- The groups of chained recombinations of Table 3, in the order of the table, each with its
-family and its source paths; the comments give the table's labels. -/
+/-- The groups of chained recombinations of Table 3 of Bohnenkämper, Braga, Doerr and Stoye
+(2021), in the order of the table, each with its family and its source paths; the comments give
+the table's labels. -/
 def table3 : List RecombinationGroup :=
   [⟨.P, [.aaAB, .bbAB]⟩, -- `WM`
     ⟨.Q, [.aaAB, .aaAB, .bbA, .bbB]⟩, -- `WWM̄M̲`
@@ -163,9 +165,9 @@ def greedyCopies : List RecombinationGroup → (PathType → ℕ) → List ℕ
 def familyCount (avail : PathType → ℕ) (f : Family) : ℕ :=
   (((table3.zip (greedyCopies table3 avail)).filter fun x => x.1.family = f).map (·.2)).sum
 
-/-- The deduction `δ = 2P + 3Q + 2T + S + 2M + N` of Theorem 1 of the source, for `avail` paths
-of each type, where `P, Q, T, S, M, N` count the groups of each family of Table 3 applied
-greedily (`familyCount`). -/
+/-- The deduction `δ = 2P + 3Q + 2T + S + 2M + N` of Theorem 1 of Bohnenkämper, Braga, Doerr and
+Stoye (2021), for `avail` paths of each type, where `P, Q, T, S, M, N` count the groups of each
+family of Table 3 applied greedily (`familyCount`). -/
 def deduction (avail : PathType → ℕ) : ℕ :=
   2 * familyCount avail .P + 3 * familyCount avail .Q + 2 * familyCount avail .T +
     familyCount avail .S + 2 * familyCount avail .M + familyCount avail .N

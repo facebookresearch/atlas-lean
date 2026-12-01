@@ -164,7 +164,8 @@ def IsDCJIndelStep (UA UB : Finset (Fin N))
 /-- At most `k` operations of the DCJ-indel model (`IsDCJIndelStep`), deleting only markers of
 `SA \ SB` and inserting only markers of `SB \ SA`, turn the genome `A` on the markers `SA` into
 the genome `B` on the markers `SB`: a sequence of at most `k + 1` genomes from `A` to `B`, each
-obtained from the previous one by one operation. -/
+obtained from the previous one by one operation (Bohnenkämper, Braga, Doerr and Stoye 2021,
+Section 2.1). -/
 def DCJIndelWithin (SA SB : Finset (Fin N)) (A B : SimpleGraph (Fin (2 * N))) (k : ℕ) : Prop :=
   ∃ l : List (Finset (Fin N) × SimpleGraph (Fin (2 * N))), l.length ≤ k + 1 ∧
     l.head? = some (SA, A) ∧ l.getLast? = some (SB, B) ∧
@@ -189,7 +190,7 @@ def indelGraph (SA SB : Finset (Fin N)) : SimpleGraph (Fin (2 * N)) where
 /-- The relational diagram `R(A, B)` of the genome `A` on the markers `SA` and the genome `B` on
 the markers `SB`, with its extremity edges contracted: the graph on the extremities made of the
 adjacencies of `A`, those of `B`, and the indel edges (`indelGraph`). Its components correspond
-one to one to those of `R(A, B)`. -/
+one to one to those of `R(A, B)` (Bohnenkämper, Braga, Doerr and Stoye 2021, Section 3.1). -/
 def relDiagram (SA SB : Finset (Fin N)) (A B : SimpleGraph (Fin (2 * N))) :
     SimpleGraph (Fin (2 * N)) :=
   A ⊔ B ⊔ indelGraph SA SB
@@ -254,14 +255,16 @@ def runGraph : SimpleGraph (Fin N) where
   loopless := ⟨fun _ h => h.1 rfl⟩
 
 /-- The number `Λ(K)` of runs of the component `K` of the relational diagram: the number of
-components of `runGraph` that contain an exclusive marker with an extremity in `K`. -/
+components of `runGraph` that contain an exclusive marker with an extremity in `K` (Bohnenkämper,
+Braga, Doerr and Stoye 2021, Section 3.2). -/
 noncomputable def numRuns (K : (relDiagram SA SB A B).ConnectedComponent) : ℕ :=
   Nat.card {R : (runGraph SA SB A B).ConnectedComponent //
     ∃ v ∈ K.supp, (marker v ∈ SA \ SB ∨ marker v ∈ SB \ SA) ∧
       (runGraph SA SB A B).connectedComponentMk (marker v) = R}
 
 /-- The indel-potential `λ(K)` of the component `K` of the relational diagram: `0` if `K` has no
-run, and `⌈(Λ(K) + 1) / 2⌉` otherwise. -/
+run, and `⌈(Λ(K) + 1) / 2⌉` otherwise (Bohnenkämper, Braga, Doerr and Stoye 2021,
+Section 3.2). -/
 noncomputable def indelPotential (K : (relDiagram SA SB A B).ConnectedComponent) : ℕ :=
   indelPotentialOfRuns (numRuns K)
 
@@ -282,7 +285,8 @@ def RunAtEndIn (U : Finset (Fin N)) (A B : SimpleGraph (Fin (2 * N))) (t : Fin (
 /-- The component `K` of the relational diagram is a path of type `τ` of Table 3 (`PathType`),
 judged by the genomes of its ends, the parity of its number of runs, and the genome of its run
 at an end: for an odd number of runs the first and last runs are in the same genome, and an
-`AB`-path is read from its end in `A`. -/
+`AB`-path is read from its end in `A` (Bohnenkämper, Braga, Doerr and Stoye 2021,
+Section 3.4.1). -/
 def HasPathType (K : (relDiagram SA SB A B).ConnectedComponent) : PathType → Prop
   | .aaAB => IsAAPath K ∧ Even (numRuns K) ∧ numRuns K ≠ 0
   | .aaA => IsAAPath K ∧ Odd (numRuns K) ∧
