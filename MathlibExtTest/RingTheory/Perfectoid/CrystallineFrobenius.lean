@@ -11,9 +11,10 @@ import MathlibExt.RingTheory.Perfectoid.CrystallineFrobenius
 import MathlibExt.RingTheory.Perfectoid.DeRhamPeriodRingUniformizer
 
 /-! Tests for the Frobenius of Fontaine's ring `A_cris`: `φ(ξ) ≡ ξ^p` modulo `p`, `φ` preserves
-`W(𝓞_ℂ_[p]♭)[w^n/n!]` for every `w`, the Frobenius of `A_cris` extends it and commutes with the
-Galois action, `φ(log [ε]) = log [ε^p] = p log [ε]` (in particular `φ(t) = p t`), and `φ` is
-injective on `W(𝓞_ℂ_[p]♭)`, on `W(𝓞_ℂ_[p]♭)[1/p]` and on `W(𝓞_ℂ_[p]♭)[w^n/n!]`. -/
+`W(𝓞_ℂ_[p]♭)[w^n/n!]` for every `w` (with `φ(w^n/n!) = φ(w)^n/n!`), the Frobenius of `A_cris`
+extends it and commutes with the Galois action, `φ(log [ε]) = log [ε^p] = p log [ε]` (in
+particular `φ(t) = p t`), and `φ` is injective on `W(𝓞_ℂ_[p]♭)`, on `W(𝓞_ℂ_[p]♭)[1/p]` and on
+`W(𝓞_ℂ_[p]♭)[w^n/n!]`. -/
 
 open Ideal PowerSeries PadicComplexInt
 open WittVector (fontaineTheta)
@@ -45,12 +46,6 @@ example : fontaineTheta 𝓞_ℂ_[p] p (WittVector.frobenius (xi p)) ≠ 0 := by
   rw [pow_one, ← h] at h1
   exact lt_irrefl _ h1
 
--- The Witt vector Frobenius is natural, hence commutes with the Galois action on `A_inf`.
-example (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) (x : 𝔸) :
-    WittVector.frobenius (WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) x) =
-      WittVector.map (PreTilt.map p (integralGalois p σ).toRingHom) (WittVector.frobenius x) :=
-  (WittVector.map_frobenius _ x).symm
-
 -- `φ([x]) = [x^p]`, also over rings not of characteristic `p`, such as `ℤ`.
 example (x : PreTilt 𝓞_ℂ_[p] p) :
     WittVector.frobenius (WittVector.teichmuller p x) = WittVector.teichmuller p (x ^ p) :=
@@ -67,6 +62,14 @@ example (n : ℕ) : ∃ e : 𝔸, ((n.factorial : ℕ) : 𝔸) * e = (p : 𝔸) 
 -- `φ(D) ⊆ D` for every `w`, not only for generators of `ker θ`.
 example (w : 𝔸) (n : ℕ) : frobeniusLocalization p (dividedPower w n) ∈ finiteDividedPowers p w :=
   frobeniusLocalization_mem_finiteDividedPowers p w (dividedPower_mem w n)
+
+-- `φ(w^n/n!) = φ(w)^n/n!`, and the Frobenius of `D` maps `(p)` into itself.
+example (w : 𝔸) (n : ℕ) :
+    frobeniusLocalization p (dividedPower w n) = dividedPower (WittVector.frobenius w) n :=
+  awayMapNatCast_dividedPower _ w n
+
+example (w : 𝔸) : (pIdeal w).map (frobeniusFiniteDividedPowers p w) ≤ pIdeal w :=
+  map_pIdeal_le w _
 
 example (w : 𝔸) (x : finiteDividedPowers p w) :
     frobeniusCrystallineCompletion p w

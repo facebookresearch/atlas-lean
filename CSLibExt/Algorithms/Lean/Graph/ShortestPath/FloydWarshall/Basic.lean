@@ -139,6 +139,32 @@ theorem IsNegativeCycle.exists_closed_path {n : Nat} {weight : Fin n → Fin n �
   obtain ⟨v, hp, hlen, _, _⟩ := h
   exact ⟨v, hp, hlen⟩
 
+/-- **Negative cycles with three edges.** For extended-integer weights `w` on `Fin n` and
+pairwise distinct vertices `a`, `b`, and `c`, the list `[a, b, c, a]` is a negative cycle if and
+only if `w a b + w b c + w c a < 0`. A weight of `⊤` makes the sum `⊤`. -/
+theorem isNegativeCycle_triangle_iff {n : Nat} {w : Fin n → Fin n → WithTop Int}
+    {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    IsNegativeCycle w [a, b, c, a] ↔ w a b + w b c + w c a < 0 := by
+  have hsum : pathWeight w [a, b, c, a] = w a b + w b c + w c a := by
+    simp [pathWeight, add_assoc]
+  constructor
+  · rintro ⟨_, _, _, _, h⟩
+    rwa [hsum] at h
+  · intro h
+    have hfin : w a b + w b c + w c a ≠ ⊤ := ne_of_lt (h.trans_le le_top)
+    rw [WithTop.add_ne_top, WithTop.add_ne_top] at hfin
+    obtain ⟨⟨hab', hbc'⟩, hca'⟩ := hfin
+    have hpath : ([a, b, c, a] : List (Fin n)).IsChainFromTo (fun u v => w u v ≠ ⊤) a a := by
+      apply List.IsChainFromTo.cons (b := b)
+      · exact hab'
+      apply List.IsChainFromTo.cons (b := c)
+      · exact hbc'
+      apply List.IsChainFromTo.cons (b := a)
+      · exact hca'
+      exact List.isChainFromTo_singleton
+    refine ⟨a, isWeightedPath_iff.mpr hpath, by simp, by simp [hab, hac, hbc], ?_⟩
+    rwa [hsum]
+
 /-- **Floyd–Warshall cost record.** A cost record for the Floyd–Warshall algorithm is a pair of
 natural numbers: the number of initialization events (input matrix cells copied into the initial
 distance table) and the number of min-plus transition events (table entries updated). -/

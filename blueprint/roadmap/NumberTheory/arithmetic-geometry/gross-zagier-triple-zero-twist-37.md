@@ -49,7 +49,7 @@ analytic rank-one case of the same circle of results.
 ## Proof depends on
 
 - [Gross–Zagier formula for the Heegner point](gross-zagier-formula.md), for the height formula behind Theorem (7.3)
-- [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../zeta-l-functions/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the sign and the parity of the order of vanishing
+- [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the sign and the parity of the order of vanishing
 
 ## Sources
 
