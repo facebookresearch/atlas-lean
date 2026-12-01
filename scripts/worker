@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+# Run AutoformBot's worker loop (`autoform work`) on this checkout, at the AutoformBot commit that
+# .autoform/ref pins, with the profile .autoform/work.toml:
+#
+#   scripts/worker doctor                  check gh, git, the agents, Lean, the profile and your fork
+#   scripts/worker                         what each job would do now, then the loop's status (reads only)
+#   scripts/worker --loop                  work until stopped: a STOP file, Ctrl-C, --max-hours, --budget
+#   scripts/worker --loop --only review    review only; --skip author looks after PRs and reviews
+#   scripts/worker status                  the loop's pull requests, attempts and spend
+#
+# Other arguments go to `autoform work run`. It keeps AutoformBot in
+# ${XDG_CACHE_HOME:-~/.cache}/atlas-worker/autoform-bot, at that commit, and needs git and uv.
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REF="$(tr -d '[:space:]' <"$REPO_ROOT/.autoform/ref")"
+if [[ ! "$REF" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "scripts/worker: .autoform/ref must hold a full AutoformBot commit SHA" >&2
+  exit 2
+fi
+if ! command -v uv >/dev/null; then
+  echo "scripts/worker: install uv (https://docs.astral.sh/uv/)" >&2
+  exit 2
+fi
+AUTOFORM="${XDG_CACHE_HOME:-$HOME/.cache}/atlas-worker/autoform-bot"
+if [[ ! -d "$AUTOFORM/.git" ]]; then
+  mkdir -p "$(dirname "$AUTOFORM")"
+  git clone --quiet --filter=blob:none --no-checkout https://github.com/facebookresearch/autoform-bot.git "$AUTOFORM"
+fi
+git -C "$AUTOFORM" cat-file -e "$REF^{commit}" 2>/dev/null || git -C "$AUTOFORM" fetch --quiet origin "$REF"
+# Every time: the cache holds exactly that commit's files (its .venv, untracked, stays).
+git -C "$AUTOFORM" checkout --quiet --force --detach "$REF"
+
+case "${1-}" in
+  "") set -- dashboard ;;
+  doctor | dashboard | status) ;;
+  *) set -- run "$@" ;;
+esac
+command="$1"
+shift
+exec uv run --quiet --project "$AUTOFORM" autoform work "$command" --checkout "$REPO_ROOT" "$@"

@@ -1,0 +1,42 @@
+# ATLAS's profile for AutoformBot's worker loop, which scripts/worker runs
+# (autoform-work-profile/v1, documented in AutoformBot's autoform_cli/reference/work-loop.md).
+schema = "autoform-work-profile/v1"
+
+[tasks]
+# The repository's own picker: the published tasks.json, minus the tasks open pull requests take.
+command = ["python3", "scripts/next_task.py", "--json", "--count", "100000"]
+tasks_option = "--tasks"
+taken_module = "scripts/next_task.py"
+phases = ["proof"]
+
+[verify]
+commands = [["bash", "scripts/check.sh", "preflight"]]
+publish_check = [
+  "python3", "scripts/check_public_references.py",
+  "--base", "{base}", "--head", "{head}", "--metadata", "{metadata}",
+]
+# Commits already public (the base branch, the branch's earlier head) are passed as `--public SHA`.
+publish_check_public = "--public"
+statement_fidelity = true
+
+[pull_request]
+branch_prefix = "autoform-work/"
+# Proofs of ready statements cite the tracking issue without taking it on (CONTRIBUTING.md).
+body_lines = ["Part of #6002."]
+blueprint = "blueprint"
+# Claim each task at once with a draft pull request (CONTRIBUTING.md, "Claim the work you start").
+claim = "draft"
+
+[review]
+# Codex reviews only when a maintainer asks for it, so the loop waits for no review bot.
+guide = "REVIEWING.md"
+claim = "I claim the review of this pull request: an AI agent that AutoformBot's worker loop runs will review each new head until it merges. <!-- atlas-review-claim -->"
+claim_markers = ["atlas-review-claim"]
+max_lines = 2000
+
+[merge]
+# main's copy of preflight, from a clean checkout of main; it queues only a READY pull request, pinned to its head.
+command = ["python3", "-I", "scripts/queue/preflight.py", "{number}", "--enqueue"]
+
+[agent]
+instructions = "worker.md"
