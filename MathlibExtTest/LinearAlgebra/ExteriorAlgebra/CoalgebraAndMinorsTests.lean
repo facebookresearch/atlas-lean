@@ -17,6 +17,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.Associator
 public meta import Mathlib.Tactic.Abel
 public meta import Mathlib.Tactic.NormNum
 public meta import Mathlib.Tactic.FinCases
+public meta import Lean.Elab.Tactic.Omega
 
 /-!
 # Exterior signs, integral minors and finite coordinate support
@@ -49,9 +50,9 @@ lemma coordinate_ι (i : Fin 2) (v : V) :
 lemma coordinate_one (i : Fin 2) : coordinate i (1 : E) = 0 := by
   let moduleOp : Module ℤᵐᵒᵖ V :=
     Module.compHom _ ((RingHom.id ℤ).fromOpposite mul_comm)
-  letI : SMul ℤᵐᵒᵖ V := moduleOp.toDistribMulAction.toMulAction.toSMul
-  letI : Module ℤᵐᵒᵖ V := moduleOp
-  letI : IsCentralScalar ℤ V := ⟨fun r v => rfl⟩
+  let : SMul ℤᵐᵒᵖ V := moduleOp.toDistribMulAction.toMulAction.toSMul
+  let : Module ℤᵐᵒᵖ V := moduleOp
+  let : IsCentralScalar ℤ V := ⟨fun r v => rfl⟩
   change ((ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)) (1 : E)).snd i = 0
   exact congrArg (fun z : TrivSqZeroExt ℤ V => z.snd i)
     (ExteriorAlgebra.toTrivSqZeroExt (R := ℤ) (M := V)).toRingHom.map_one'
@@ -114,6 +115,7 @@ example : Coalgebra.counit (R := ℤ) (algebraMap ℤ E 3) = (3 : ℤ) := by
 def matrix : Matrix (Fin 1) (Fin 2) ℤ := !![2, 0]
 
 example : Matrix.minorIdeal 0 matrix = ⊤ := by
+  rw [Matrix.minorIdeal_eq_span_ordered]
   apply (Ideal.eq_top_iff_one _).mpr
   let sr : Set.powersetCard (Fin 1) 0 := ⟨∅, by simp⟩
   let sc : Set.powersetCard (Fin 2) 0 := ⟨∅, by simp⟩
@@ -123,8 +125,9 @@ example : Matrix.minorIdeal 0 matrix = ⊤ := by
 
 lemma minorOne : Matrix.minorIdeal 1 matrix = Ideal.span ({2} : Set ℤ) := by
   classical
+  rw [Matrix.minorIdeal_eq_span_ordered]
   apply le_antisymm
-  · rw [Matrix.minorIdeal, Ideal.span_le]
+  · rw [Ideal.span_le]
     rintro _ ⟨⟨sr, sc⟩, rfl⟩
     change (matrix.submatrix
       (Set.powersetCard.ofFinEmbEquiv.symm sr)
@@ -171,8 +174,9 @@ example : (1 : ℤ) ∉ Matrix.minorIdeal 1 matrix := by
   norm_num
 
 example : Matrix.minorIdeal 2 matrix = ⊥ := by
+  rw [Matrix.minorIdeal_eq_span_ordered]
   apply le_antisymm
-  · rw [Matrix.minorIdeal, Ideal.span_le]
+  · rw [Ideal.span_le]
     rintro _ ⟨⟨sr, sc⟩, rfl⟩
     let e : Fin 2 ↪o Fin 1 := Set.powersetCard.ofFinEmbEquiv.symm sr
     have h : (0 : Fin 2) = 1 := e.injective (Subsingleton.elim _ _)
@@ -241,5 +245,135 @@ example :
     Finsupp.finsetInclude ℤ support (Finsupp.finsetRestrict ℤ support vector) 7 = (0 : ℤ) := by
   rw [inclusionRestriction]
   simp [vector]
+
+private def diagonal23 : Matrix (Fin 2) (Fin 2) ℤ := !![2, 0; 0, 3]
+private def standardTwo := Pi.basisFun ℤ (Fin 2)
+private def diagonalMap : (Fin 2 → ℤ) →ₗ[ℤ] (Fin 2 → ℤ) :=
+  Matrix.toLin standardTwo standardTwo diagonal23
+
+private lemma increasing_fin_two (e : Fin 2 ↪o Fin 2) (i : Fin 2) : e i = i := by
+  have hl : (e 0).val < (e 1).val := e.strictMono (by decide : (0 : Fin 2) < 1)
+  have hb0 : (e 0).val < 2 := (e 0).isLt
+  have hb1 : (e 1).val < 2 := (e 1).isLt
+  have h0 : (e 0).val = 0 := by omega
+  have h1 : (e 1).val = 1 := by omega
+  fin_cases i
+  · exact Fin.ext h0
+  · exact Fin.ext h1
+
+private lemma diagonal23_minor (sr sc : Set.powersetCard (Fin 2) 2) :
+    (diagonal23.submatrix (Set.powersetCard.ofFinEmbEquiv.symm sr)
+      (Set.powersetCard.ofFinEmbEquiv.symm sc)).det = 6 := by
+  have hr : (Set.powersetCard.ofFinEmbEquiv.symm sr : Fin 2 → Fin 2) = id :=
+    funext (increasing_fin_two _)
+  have hc : (Set.powersetCard.ofFinEmbEquiv.symm sc : Fin 2 → Fin 2) = id :=
+    funext (increasing_fin_two _)
+  change (diagonal23.submatrix
+    (Set.powersetCard.ofFinEmbEquiv.symm sr : Fin 2 → Fin 2)
+    (Set.powersetCard.ofFinEmbEquiv.symm sc : Fin 2 → Fin 2)).det = 6
+  rw [hr, hc]
+  decide
+
+private lemma diagonal23_minorIdeal :
+    Matrix.minorIdeal 2 diagonal23 = Ideal.span ({6} : Set ℤ) := by
+  rw [Matrix.minorIdeal_eq_span_ordered]
+  apply le_antisymm
+  · rw [Ideal.span_le]
+    rintro _ ⟨⟨sr, sc⟩, rfl⟩
+    exact (diagonal23_minor sr sc).symm ▸ Ideal.subset_span (Set.mem_singleton (6 : ℤ))
+  · rw [Ideal.span_le]
+    intro a ha
+    rcases Set.mem_singleton_iff.mp ha with rfl
+    let s : Set.powersetCard (Fin 2) 2 := ⟨Finset.univ, by simp⟩
+    exact Ideal.subset_span ⟨(s, s), diagonal23_minor s s⟩
+
+private def diagonalWord : ⋀[ℤ]^2 (Fin 2 → ℤ) :=
+  exteriorPower.ιMulti ℤ 2 ![Pi.single 0 1, Pi.single 1 1]
+
+private def diagonalReader : Module.Dual ℤ (⋀[ℤ]^2 (Fin 2 → ℤ)) :=
+  exteriorPower.pairingDual ℤ (Fin 2 → ℤ) 2
+    (exteriorPower.ιMulti ℤ 2 ![LinearMap.proj 0, LinearMap.proj 1])
+
+private lemma diagonalCoordinate :
+    diagonalReader (exteriorPower.map 2 diagonalMap diagonalWord) = 6 := by
+  norm_num [diagonalReader, diagonalWord, diagonalMap, standardTwo, diagonal23,
+    exteriorPower.map_apply_ιMulti, exteriorPower.pairingDual_ιMulti_ιMulti,
+    Matrix.toLin_eq_toLin', Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+    Fin.sum_univ_two, Matrix.det_fin_two]
+
+/-- The degree-two coefficient of the literal diagonal map is six, and the public
+map-to-matrix comparison identifies both determinantal ideals with the proper ideal `(6)`. -/
+example : diagonalReader (exteriorPower.map 2 diagonalMap diagonalWord) = 6 ∧
+    diagonalMap.determinantalIdeal 2 = Matrix.minorIdeal 2 diagonal23 ∧
+    diagonalMap.determinantalIdeal 2 = Ideal.span ({6} : Set ℤ) ∧
+    Matrix.minorIdeal 2 diagonal23 = Ideal.span ({6} : Set ℤ) := by
+  have hm : LinearMap.toMatrix standardTwo standardTwo diagonalMap = diagonal23 :=
+    LinearMap.toMatrix_toLin standardTwo standardTwo diagonal23
+  have hb : diagonalMap.determinantalIdeal 2 = Matrix.minorIdeal 2 diagonal23 := by
+    simpa only [hm] using
+      LinearMap.determinantalIdeal_eq_minorIdeal standardTwo standardTwo diagonalMap 2
+  exact ⟨diagonalCoordinate, hb, hb.trans diagonal23_minorIdeal, diagonal23_minorIdeal⟩
+
+private def finiteLeft : support → ℤ :=
+  Finsupp.finsetRestrict ℤ support (Finsupp.single 2 1)
+private def finiteRight : support → ℤ :=
+  Finsupp.finsetRestrict ℤ support (Finsupp.single 5 1)
+private def finiteWord : ⋀[ℤ]^2 (support → ℤ) :=
+  exteriorPower.ιMulti ℤ 2 ![finiteLeft, finiteRight]
+private def ambientWord : ⋀[ℤ]^2 (ℕ →₀ ℤ) :=
+  exteriorPower.ιMulti ℤ 2 ![Finsupp.single 2 1, Finsupp.single 5 1]
+private def finiteReader : Module.Dual ℤ (⋀[ℤ]^2 (support → ℤ)) :=
+  exteriorPower.pairingDual ℤ (support → ℤ) 2
+    (exteriorPower.ιMulti ℤ 2 ![LinearMap.proj ⟨2, by simp [support]⟩,
+      LinearMap.proj ⟨5, by simp [support]⟩])
+private def ambientReader : Module.Dual ℤ (⋀[ℤ]^2 (ℕ →₀ ℤ)) :=
+  exteriorPower.pairingDual ℤ (ℕ →₀ ℤ) 2
+    (exteriorPower.ιMulti ℤ 2 ![Finsupp.lapply 2, Finsupp.lapply 5])
+
+private lemma finiteCoordinate : finiteReader finiteWord = 1 := by
+  norm_num [finiteReader, finiteWord, finiteLeft, finiteRight,
+    exteriorPower.pairingDual_ιMulti_ιMulti, Finsupp.finsetRestrict_apply, Matrix.det_fin_two]
+private lemma ambientCoordinate : ambientReader ambientWord = 1 := by
+  norm_num [ambientReader, ambientWord, exteriorPower.pairingDual_ιMulti_ιMulti,
+    Matrix.det_fin_two]
+
+private lemma finiteExtension :
+    exteriorPower.map 2 (Finsupp.finsetInclude ℤ support) finiteWord = ambientWord := by
+  have hl : Finsupp.finsetInclude ℤ support finiteLeft = Finsupp.single 2 1 :=
+    Finsupp.finsetInclude_restrict_of_support_subset ℤ support _ (by simp [support])
+  have hr : Finsupp.finsetInclude ℤ support finiteRight = Finsupp.single 5 1 :=
+    Finsupp.finsetInclude_restrict_of_support_subset ℤ support _ (by simp [support])
+  rw [finiteWord, exteriorPower.map_apply_ιMulti]
+  apply congrArg (exteriorPower.ιMulti ℤ 2)
+  funext i
+  fin_cases i
+  · exact hl
+  · exact hr
+
+private lemma finiteRetraction :
+    exteriorPower.map 2 (Finsupp.finsetRestrict ℤ support) ambientWord = finiteWord := by
+  rw [ambientWord, exteriorPower.map_apply_ιMulti]
+  apply congrArg (exteriorPower.ιMulti ℤ 2)
+  funext i
+  fin_cases i <;> rfl
+
+/-- Degree-two extension and its exposed split preserve a nonzero wedge on two distinct
+coordinates inside the genuinely infinite ambient coordinate type `ℕ`. -/
+example : exteriorPower.map 2 (Finsupp.finsetRestrict ℤ support)
+      (exteriorPower.map 2 (Finsupp.finsetInclude ℤ support) finiteWord) = finiteWord ∧
+    exteriorPower.map 2 (Finsupp.finsetInclude ℤ support) finiteWord = ambientWord ∧
+    finiteReader finiteWord = 1 ∧ ambientReader ambientWord = 1 ∧
+    finiteWord ≠ 0 ∧ ambientWord ≠ 0 := by
+  refine ⟨(congrArg (exteriorPower.map 2 (Finsupp.finsetRestrict ℤ support))
+    finiteExtension).trans finiteRetraction, finiteExtension, finiteCoordinate,
+    ambientCoordinate, ?_, ?_⟩
+  · intro h
+    have hv := finiteCoordinate
+    rw [h, map_zero] at hv
+    exact (by decide : (0 : ℤ) ≠ 1) hv
+  · intro h
+    have hv := ambientCoordinate
+    rw [h, map_zero] at hv
+    exact (by decide : (0 : ℤ) ≠ 1) hv
 
 end MathlibExtTest.ExteriorCoalgebra
