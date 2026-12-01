@@ -56,10 +56,11 @@ too. Given more than once, it keeps the tasks and nodes of any of them. It names
 or namespace a declaration is in. --type statement or proof prints only the statements still to write or only the
 proofs; graph prints only the nodes to expand, reading graph-tasks.json as --graph does, and no ready task; all
 prints both, as --graph does. --graph goes with no other --type. With either option, --json adds a `selection`: the
-domains, the type (the --type given, `all` with --graph alone, or else `formalization`, the statements and the
-proofs) and the ready, taken and free counts of the tasks it narrows to; and, with the nodes to expand, a
-`graph.selection` with the to_expand, taken and free counts of the nodes it narrows to. Of those it prints the next N
-as above, N of the tasks and N of the nodes.
+domains, the type (the --type given, `all` with --graph and no --type, or else `formalization`, the statements and
+the proofs) and the ready, taken and free counts of the tasks it narrows to; and, with the nodes to expand, a
+`graph.selection` with the to_expand, taken and free counts of the nodes it narrows to. --graph alone lists what
+--type all lists but adds neither, as it narrows nothing. Of those it prints the next N as above, N of the tasks and
+N of the nodes. --t still names --tasks, as it did before --type began with the same letter.
 
 Reading the open pull requests uses GitHub GraphQL when GH_TOKEN (or GITHUB_TOKEN) is set, so a pull request
 closing on an earlier page does not shift the remaining pages. Without a token the open list still uses REST
@@ -247,6 +248,12 @@ def weight(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value < math.inf
 
 
+def area_name(text: str) -> bool:
+    """Whether *text* names an area of the graph: a node id or the start of one that ends before a slash, each part a
+    nonempty text without spaces around it. priorities.json names its areas so, and --domain takes the same names."""
+    return all(part != "" and part.strip() == part for part in text.split("/"))
+
+
 def load_priorities(source: str | os.PathLike) -> dict:
     """blueprint/priorities.json from a URL or a file, checked: its schema, an optional `about` text, the `default`
     priority and the `weights`, each a priority for a subject, a field or a page, named as a node id or as the start
@@ -274,7 +281,7 @@ def load_priorities(source: str | os.PathLike) -> dict:
     if not isinstance(weights, dict):
         raise Failure(f"{source}: its weights are not an object")
     for key, value in weights.items():
-        if any(part == "" or part.strip() != part for part in key.split("/")):
+        if not area_name(key):
             raise Failure(f"{source}: {key!r} is not a node id or the start of one")
         if not weight(value):
             raise Failure(f"{source}: the weight of {key!r}, {value!r}, is not a positive number")
@@ -715,9 +722,8 @@ def ordered(items: list[dict], priorities: dict | None = None) -> list[dict]:
 
 
 def domain(text: str) -> str:
-    """A --domain: a node id or the start of one that ends before a slash, each part a nonempty text without spaces
-    around it, as priorities.json names its areas."""
-    if any(part == "" or part.strip() != part for part in text.split("/")):
+    """A --domain: an area's name (see area_name)."""
+    if not area_name(text):
         raise argparse.ArgumentTypeError("expected a node id or the start of one, such as Biology or "
                                          "Biology/population-genetics")
     return text
@@ -740,7 +746,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-n", "--count", type=positive, default=5, help="how many tasks to print (default 5)")
     parser.add_argument("--json", action="store_true", help="print JSON for agents")
-    parser.add_argument("--tasks", default=TASKS, metavar="FILE_OR_URL", help=f"the task list (default {TASKS})")
+    # --t is named as well: it abbreviated --tasks until --type also began with it.
+    parser.add_argument("--tasks", "--t", default=TASKS, metavar="FILE_OR_URL",
+                        help=f"the task list (default {TASKS})")
     parser.add_argument("--priorities", metavar="FILE_OR_URL",
                         help="the priorities of the graph's areas (default blueprint/priorities.json in the checkout "
                              "this script is in, if there is one; without it all tasks have the same priority)")

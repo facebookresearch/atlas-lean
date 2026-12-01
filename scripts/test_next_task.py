@@ -1088,8 +1088,10 @@ AREA_GRAPH = dict(GRAPH, nodes=[
 AREA_GRAPH_PULLS = [pull(53, "Graph work", "", branch="expand/Biology/epidemiology/sir")]
 
 
-def areas(*args: str, graph: bool = False) -> tuple[int, dict | str, str]:
-    """next_task.py on AREA_TASKS (and AREA_GRAPH when *graph*), with JSON read back when it printed JSON."""
+def areas(*args: str) -> tuple[int, dict | str, str]:
+    """next_task.py run with *args* on AREA_TASKS, AREA_PULLS and AREA_GRAPH_PULLS, with its JSON read back when it
+    printed JSON. The site serves AREA_GRAPH too, but only arguments that list the graph (--graph, --type graph or
+    all) read it."""
     site = Site(tasks=AREA_TASKS, open_pages=(AREA_PULLS + AREA_GRAPH_PULLS,), merged={})
     site.pages[next_task.GRAPH_TASKS] = json.dumps(AREA_GRAPH).encode()
     code, out, err = run(site, *args, env=TOKEN)
@@ -1186,6 +1188,26 @@ class Selecting(unittest.TestCase):
             self.assertIn("expected a node id or the start of one", err, name)
             self.assertEqual(site.read, [], name)
         self.assertEqual(refused(Site(), "--domain")[0], 2)
+
+    def test_a_domain_and_a_priority_area_take_the_same_names_each_with_its_own_error(self) -> None:
+        names = {"Biology": True, "Biology/population-genetics": True, "biology/x y": True, "": False, "/": False,
+                 "/Biology": False, "Biology/": False, "Biology//x": False, " Biology": False, "Biology /x": False}
+        for name, good in names.items():
+            self.assertEqual(next_task.area_name(name), good, name)
+            code, err = refused(Site(tasks=AREA_TASKS), "--domain", name)
+            if good:
+                self.assertIsNone(code, name)
+            else:
+                self.assertEqual(code, 2, name)
+                self.assertIn("expected a node id or the start of one", err, name)
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "priorities.json"
+                path.write_text(json.dumps({"schema": next_task.PRIORITIES_SCHEMA, "default": 1, "weights": {name: 2}}))
+                if good:
+                    self.assertEqual(next_task.load_priorities(path)["weights"], {name: 2})
+                else:
+                    with self.assertRaisesRegex(next_task.Failure, "is not a node id or the start of one"):
+                        next_task.load_priorities(path)
 
     def test_within(self) -> None:
         self.assertTrue(next_task.within("Biology/a", []))
@@ -1296,6 +1318,25 @@ class Selecting(unittest.TestCase):
         self.assertIn("expand: Node Biology/population-genetics/selection", out)
         code, out, _ = areas("-n", "1")
         self.assertNotIn("Selected", out)
+
+
+class Abbreviations(unittest.TestCase):
+    def test_every_abbreviation_of_an_older_option_still_names_it(self) -> None:
+        # Python's argparse takes any unambiguous start of a long option. --domain and --type must not take one
+        # away: --t named --tasks, the only option then starting so.
+        with tempfile.TemporaryDirectory() as folder:
+            tasks, priorities = Path(folder) / "tasks.json", Path(folder) / "priorities.json"
+            tasks.write_text(json.dumps(TASKS))
+            priorities.write_text(json.dumps({"schema": next_task.PRIORITIES_SCHEMA, "default": 1, "weights": {}}))
+            older = {"--count": ["2"], "--json": [], "--tasks": [str(tasks)], "--priorities": [str(priorities)],
+                     "--repo": [REPO], "--graph": []}
+            for option, value in older.items():
+                expected = run(graph_site(), "--json", option, *value, env=TOKEN)
+                self.assertEqual(expected[0], 0, option)
+                for end in range(3, len(option)):
+                    spellings = [[option[:end], *value]] + ([[f"{option[:end]}={value[0]}"]] if value else [])
+                    for spelling in spellings:
+                        self.assertEqual(run(graph_site(), "--json", *spelling, env=TOKEN), expected, spelling)
 
 
 if __name__ == "__main__":
