@@ -25,7 +25,7 @@ example (hf : CuspForm.IsGamma0Newform f) {Q : ℕ} (W : AtkinLehnerDatum N Q) :
 -- For an exact divisor `Q`, a datum exists, so `f` has an Atkin–Lehner sign at `Q`.
 example (hf : CuspForm.IsGamma0Newform f) {Q : ℕ} (hQ : Q ∣ N) (hcop : Q.Coprime (N / Q)) :
     ∃ (W : AtkinLehnerDatum N Q) (ε : ℂ), (ε = 1 ∨ ε = -1) ∧ alSlash W 2 ⇑f = ε • ⇑f := by
-  obtain ⟨W⟩ := AtkinLehnerDatum.nonempty_of_coprime hQ hcop
+  obtain ⟨W⟩ := AtkinLehnerDatum.nonempty_of_dvd_of_coprime hQ hcop
   obtain ⟨ε, hε, h, -⟩ := hf.atkinLehner_eigenvalue W
   exact ⟨W, ε, hε, h⟩
 
