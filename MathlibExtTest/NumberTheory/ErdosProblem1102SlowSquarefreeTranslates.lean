@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import Mathlib.Data.Nat.Prime.Infinite
 import Mathlib.Tactic.NormNum
 import MathlibExt.NumberTheory.ErdosProblem1102SlowSquarefreeTranslates
 
@@ -67,7 +68,7 @@ example : ∃ A : ℕ → ℕ, StrictMono A ∧ HasPropertyP (Set.range A) ∧
     omega
   have hpos (j : ℕ) : dipRate j ≠ 0 := by
     by_cases hj : j = 2 <;> simp [dipRate, hj]
-  obtain ⟨A, hmono, hP, hbound⟩ := arbitrarilySlowP_holds.exists_sequence dipRate hf hpos
+  obtain ⟨A, hA0, hmono, hP, hbound⟩ := exists_slow_propertyP_sequence_starting_zero dipRate hf hpos
   have hb := hbound 2
   have hle : A 2 ≤ 2 := by
     have hreal : (A 2 : ℝ) ≤ 2 := by
@@ -76,4 +77,25 @@ example : ∃ A : ℕ → ℕ, StrictMono A ∧ HasPropertyP (Set.range A) ∧
     exact_mod_cast hreal
   have h01 : A 0 < A 1 := hmono (by decide)
   have h12 : A 1 < A 2 := hmono (by decide)
-  exact ⟨A, hmono, hP, by omega, by omega, by omega⟩
+  exact ⟨A, hmono, hP, hA0, by omega, by omega⟩
+
+-- A finite set satisfies the property at every positive shift, regardless of its squarefree hits.
+example : HasPropertyP ({0, 1, 7} : Set ℕ) := by
+  have h : ({0, 1, 7} : Set ℕ).Finite := by simp
+  exact hasPropertyP_iff_finite_succ_shift.mpr fun _ ↦ h.subset fun _ ha ↦ ha.1
+
+-- At shift one, every prime contributes its predecessor to the squarefree hits of the full set.
+example : ¬ HasPropertyP (Set.univ : Set ℕ) := by
+  intro h
+  have hs := hasPropertyP_iff_finite_succ_shift.mp h 0
+  apply Nat.infinite_setOfPred_prime
+  refine hs.of_injOn (f := fun p : ℕ ↦ p - 1) ?_ ?_
+  · intro p hp
+    have hp1 : 1 ≤ p := (show p.Prime from hp).one_lt.le
+    have heq : 0 + 1 + (p - 1) = p := by omega
+    exact ⟨Set.mem_univ _, heq.symm ▸ (show p.Prime from hp).squarefree⟩
+  · intro p hp q hq heq
+    have hp1 : 1 ≤ p := (show p.Prime from hp).one_lt.le
+    have hq1 : 1 ≤ q := (show q.Prime from hq).one_lt.le
+    change p - 1 = q - 1 at heq
+    omega

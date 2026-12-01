@@ -5,6 +5,18 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1102.lean` (google-deepmind/formal-conjectures at
+`d9f6ffa8dd7fc2b8b597dd1f7a824d27b12b88af`):
+https://github.com/google-deepmind/formal-conjectures/blob/d9f6ffa8dd7fc2b8b597dd1f7a824d27b12b88af/FormalConjectures/ErdosProblems/1102.lean
+Copyright 2025 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+Adapted portions: `HasPropertyP` and the statement of `arbitrarilySlowP`.
+-/
 module
 
 public import Mathlib.Basic.Real.Basic
@@ -42,25 +54,29 @@ namespace MathlibExt.NumberTheory.ErdosProblem1102Wanted
 
 @[expose] public section
 
-/-- `A` has property P if shifted squarefree sets are always finite. -/
+/-- **Property P for squarefree translates.** A set `A` of natural numbers has property P if,
+for every shift `n ≥ 1`, only finitely many `a ∈ A` have `n + a` squarefree. -/
 def HasPropertyP (A : Set ℕ) : Prop :=
   ∀ n ≥ 1, {a ∈ A | Squarefree (n + a)}.Finite
 
-/-- Property-P sequences exist with arbitrarily slow decay (established). -/
+/-- **Arbitrarily slow growth with property P.** Every nowhere-zero natural-valued rate `f`
+tending to infinity admits a strictly increasing sequence `A` with property P whose growth
+satisfies `A j / j ≤ f j` at every natural index `j` (the quotient is zero at `j = 0`). -/
 def arbitrarilySlowP : Prop :=
   ∀ (f : ℕ → ℕ) (_ : Tendsto f atTop atTop) (_ : ∀ n, f n ≠ 0),
     ∃ A : ℕ → ℕ, StrictMono A ∧
     HasPropertyP (Set.range A) ∧
     ∀ j : ℕ, (A j : ℝ) / j ≤ f j
 
-/-- **Instantiate the all-index slow-growth bound.** Given `arbitrarilySlowP` and a nowhere-zero
-rate `f` tending to infinity, obtain a strictly increasing property-P sequence whose ratio
-`A j / j` is at most `f j` at every index `j`. -/
-theorem arbitrarilySlowP.exists_sequence (h : arbitrarilySlowP) (f : ℕ → ℕ)
-    (hf : Tendsto f atTop atTop) (hpos : ∀ n, f n ≠ 0) :
-    ∃ A : ℕ → ℕ, StrictMono A ∧ HasPropertyP (Set.range A) ∧
-      ∀ j : ℕ, (A j : ℝ) / j ≤ f j :=
-  h f hf hpos
+/-- **Successor shifts characterize property P.** A set `A` of natural numbers has property P if
+and only if for every natural number `n`, only finitely many `a ∈ A` have `n + 1 + a` squarefree. -/
+theorem hasPropertyP_iff_finite_succ_shift {A : Set ℕ} :
+    HasPropertyP A ↔ ∀ n : ℕ, {a ∈ A | Squarefree (n + 1 + a)}.Finite := by
+  constructor
+  · intro h n
+    exact h (n + 1) (Nat.succ_pos n)
+  · intro h n hn
+    simpa only [Nat.sub_add_cancel hn] using h (n - 1)
 
 end
 
@@ -129,23 +145,13 @@ private theorem exists_next (m a : ℕ) :
       rw [add_comm, Nat.sub_add_cancel (Nat.mod_lt _ (primeSquare_pos i)).le]
     _ ≡ 0 [MOD primeSquare i] := Nat.modulus_modEq_zero
 
-/--
-Resolved true: All four formalized targets are proved by van Doorn and Tao (arXiv:2512.01087,
-Theorems 1-3): every sequence with property P has density zero (densityZeroOfP), with the
-density allowed to tend to zero arbitrarily slowly (arbitrarilySlowP); every sequence with
-property Q has upper density at most 6/π^2 (upperDensityQ); and a squarefree sequence with
-property Q has density exactly 6/π^2 (sharpDensityQ). erdosproblems.com/1102 (checked
-2026-10-22) lists the problem as solved; whether 2^n ± 1 or n! ± 1 have property P is open there
-and is not formalized (see gaps). This target holds: Theorem 1(ii): for any nowhere-zero
-f : N -> N tending to infinity there is an infinite sequence with property P and
-a_j / j <= f(j) for all j. Source:
-van Doorn and Tao [vDTa25] (growth rates for P and Q), per erdosproblems.com/1102,
-https://www.erdosproblems.com/1102; W. van Doorn and T. Tao, Growth rates of sequences governed
-by the squarefree properties of its translates, arXiv:2512.01087 (2025),
-https://arxiv.org/abs/2512.01087. Moved from `OpenConjectures/NumberTheory/ErdosProblem1102`.
--/
-public theorem arbitrarilySlowP_holds : arbitrarilySlowP := by
-  intro f hf hpos
+/-- **An all-index slow-growth sequence starting at zero.** For a nowhere-zero natural-valued
+rate `f` tending to infinity, there is a strictly increasing property-P sequence `A` starting
+at zero with `A j / j ≤ f j` at every natural index `j`. -/
+public theorem exists_slow_propertyP_sequence_starting_zero (f : ℕ → ℕ)
+    (hf : Tendsto f atTop atTop) (hpos : ∀ n, f n ≠ 0) :
+    ∃ A : ℕ → ℕ, A 0 = 0 ∧ StrictMono A ∧ HasPropertyP (Set.range A) ∧
+      ∀ j : ℕ, (A j : ℝ) / j ≤ f j := by
   obtain ⟨s, hsMono, hsTop, hsBound⟩ := exists_stages f hf hpos
   choose next hlt hgap hdiv using exists_next
   let A : ℕ → ℕ := Nat.rec 0 (fun j a ↦ next (s (j + 1)) a)
@@ -157,7 +163,7 @@ public theorem arbitrarilySlowP_holds : arbitrarilySlowP := by
       rw [hA_succ, Nat.succ_mul]
       exact (hgap _ _).trans (Nat.add_le_add_right
         (ih.trans (Nat.mul_le_mul_left _ (stageModulus_mono (hsMono (Nat.le_succ j))))) _)
-  refine ⟨A, strictMono_nat_of_lt_succ (fun j ↦ hA_succ j ▸ hlt _ _), ?_, ?_⟩
+  refine ⟨A, rfl, strictMono_nat_of_lt_succ (fun j ↦ hA_succ j ▸ hlt _ _), ?_, ?_⟩
   · intro n hn
     obtain ⟨J, hJ⟩ := tendsto_atTop_atTop.mp hsTop n
     refine ((Finset.finite_toSet (Finset.range (J + 1))).image A).subset ?_
@@ -183,5 +189,18 @@ public theorem arbitrarilySlowP_holds : arbitrarilySlowP := by
         A j ≤ j * stageModulus (s j) := hA_bound j
         _ ≤ j * f j := Nat.mul_le_mul_left j (hsBound j)
         _ = f j * j := Nat.mul_comm _ _
+
+/-- **Arbitrarily slow growth with property P.** For every nowhere-zero `f : ℕ → ℕ` tending to
+infinity, there is a strictly increasing sequence `A : ℕ → ℕ` with property P such that
+`A j / j ≤ f j` at every natural index `j` (the quotient is zero at `j = 0`).
+
+Wouter van Doorn and Terence Tao, *Growth rates of sequences governed by the squarefree properties
+of their translates*, Acta Arithmetica 224 (2026), 173–195, Theorem 1(ii), §3,
+https://doi.org/10.4064/aa251207-28-5.
+Moved from `OpenConjectures/NumberTheory/ErdosProblem1102`. -/
+public theorem arbitrarilySlowP_holds : arbitrarilySlowP := by
+  intro f hf hpos
+  obtain ⟨A, _, hmono, hP, hbound⟩ := exists_slow_propertyP_sequence_starting_zero f hf hpos
+  exact ⟨A, hmono, hP, hbound⟩
 
 end MathlibExt.NumberTheory.ErdosProblem1102Wanted
