@@ -23,7 +23,8 @@ namespace MathlibExtTest.DerivedBracket
 
 The algebra `R[x][ξ]/(ξ²)`, realised as `TrivSqZeroExt R[X] R[X]` (the element `(p, q)` is
 `p + q ξ`), graded with `R[x]` in degree `0` and `R[x] ξ` in degree `1`, with `d = 0` and
-`Δ (p + q ξ) = q'`. Its bracket is nonzero: `[x, ξ] = -1`. -/
+`Δ (p + q ξ) = q'`. Its bracket satisfies `[x, ξ] = -1`, which is nonzero when `R` is
+nontrivial. -/
 
 variable (R : Type*) [CommRing R]
 
@@ -183,10 +184,26 @@ def model : DGBVAlgebra (grading R) where
           Int.negOnePow_even 2 even_two] <;> ring
     · simp
 
-/-- In the model, `[x, ξ] = -1`: the bracket is nonzero. -/
+/-- In the model, `[x, ξ] = -1`, over any commutative ring. -/
 example : (model (R := R)).bracket (inl X) (inr 1) = -1 := by
   rw [(model (R := R)).bracket_eq (mem_grading_zero.2 (by simp))]
   refine TrivSqZeroExt.ext ?_ ?_ <;> simp [model]
+
+/-- Over a nontrivial commutative ring, the bracket of the model is nonzero: `[x, ξ] ≠ 0`. -/
+example [Nontrivial R] : (model (R := R)).bracket (inl X) (inr 1) ≠ 0 := by
+  have h : (model (R := R)).bracket (inl X) (inr 1) = -1 := by
+    rw [(model (R := R)).bracket_eq (mem_grading_zero.2 (by simp))]
+    refine TrivSqZeroExt.ext ?_ ?_ <;> simp [model]
+  rw [h]
+  exact neg_ne_zero.2 one_ne_zero
+
+/-- Over `ℤ`, the bracket of the model is nonzero. -/
+example : (model (R := ℤ)).bracket (inl X) (inr 1) ≠ 0 := by
+  have h : (model (R := ℤ)).bracket (inl X) (inr 1) = -1 := by
+    rw [(model (R := ℤ)).bracket_eq (mem_grading_zero.2 (by simp))]
+    refine TrivSqZeroExt.ext ?_ ?_ <;> simp [model]
+  rw [h]
+  exact neg_ne_zero.2 one_ne_zero
 
 /-! ### Consequences in any dGBV algebra -/
 
