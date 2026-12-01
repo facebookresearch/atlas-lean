@@ -12,6 +12,7 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Monotone-risk biomarker tests](monotone-risk-biomarker-tests/README.md)
 - [Partial identification of infection rates](partial-identification-of-infection-rates/README.md)
 - [Inference from surveillance data](inference-from-surveillance-data/README.md)
+- [Early outbreak inference from simulated branching processes](early-outbreak-inference-from-simulated-branching-processes/README.md)
 - [End-of-epidemic declaration](end-of-epidemic-declaration/README.md)
 - [Ensemble Kalman filtering of epidemic models](ensemble-kalman-filtering-of-epidemic-models/README.md)
 - [Epidemic growth under parameter uncertainty](epidemic-growth-under-parameter-uncertainty/README.md)

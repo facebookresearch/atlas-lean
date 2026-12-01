@@ -11,6 +11,8 @@ The basic reproduction number and how it is computed: next-generation matrices a
 - [Minimax distribution of susceptibles in metapopulations](minimax-distribution-of-susceptibles-in-metapopulations/README.md)
 - [Ordering of reproduction numbers in household epidemic models](ordering-of-reproduction-numbers-in-household-epidemic-models/README.md)
 - [Residence-times multipatch SIS model](residence-times-multipatch-sis-model/README.md)
+- [Growth rate and staged infection periods](growth-rate-and-staged-infection-periods/README.md)
+- [Multiplicative regression for the effective reproduction number](multiplicative-regression-for-the-effective-reproduction-number/README.md)
 - [Basic reproduction number in periodic environments](basic-reproduction-number-in-periodic-environments/README.md)
 - [Sensitivity of the reproduction number](sensitivity-of-the-reproduction-number/README.md)
 - [Age structured transmission and contact matrices](age-structured-transmission-and-contact-matrices/README.md)

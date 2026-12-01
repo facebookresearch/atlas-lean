@@ -48,9 +48,8 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Marked point process time-rescaling](part-02/marked-point-process-time-rescaling/README.md)
 - [Predicted information gain in embodied exploration](part-02/predicted-information-gain-in-embodied-exploration/README.md)
 - [Transducer-noise models of the psychometric function](part-02/transducer-noise-models-of-the-psychometric-function/README.md)
-
+- [Fokker–Planck population density of integrate-and-fire neurons](fokker-planck-population-density-of-integrate-and-fire-neurons/README.md)
 ## [Neural network dynamics, mean-field limits and plasticity](part-03/README.md)
-
 - [Balanced and semi-balanced network states](part-03/balanced-and-semi-balanced-network-states/README.md)
 - [Bayesian ring attractor networks](part-03/bayesian-ring-attractor-networks/README.md)
 - [Closed-loop control of neural mass models](part-03/closed-loop-control-of-neural-mass-models/README.md)
@@ -65,9 +64,7 @@ Models of excitable membranes and neurons: the Nernst potential and passive cabl
 - [Readily releasable pool of synaptic vesicles](part-03/readily-releasable-pool-of-synaptic-vesicles/README.md)
 - [Synaptic sampling](part-03/synaptic-sampling/README.md)
 - [Time-discretized integrate-and-fire networks](part-03/time-discretized-integrate-and-fire-networks/README.md)
-
 ## [Neural coding, decision making and brain networks](part-04/README.md)
-
 - [Adaptive learning of neural encoding models](part-04/adaptive-learning-of-neural-encoding-models/README.md)
 - [Attention-weighted sequential sampling models](part-04/attention-weighted-sequential-sampling-models/README.md)
 - [Causal emergence in neural dynamics](part-04/causal-emergence-in-neural-dynamics/README.md)
