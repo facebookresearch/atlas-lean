@@ -27,7 +27,13 @@ presentation finite if it represents a finite group. We say that a presentation 
 is finite and is no longer finite on removal of any relation from it. Is it true that every finite
 group has a just finite presentation?
 
-We prove that every finite group admits a just finite presentation.
+We prove that every finite group admits a just finite presentation. A cyclic group of order `n`
+is presented by the single relator `x ^ n`. For a non-cyclic group the proof closely follows the
+construction in M. Lackenby, *Every finite group admits a just finite presentation*,
+arXiv:2605.10402v2, §2: each relator `r` of an irredundant finite presentation is replaced by the
+two relators `r⁻¹ b_r r = b_r ^ 2` and `b_r⁻¹ r b_r = r ^ 2` in a new generator `b_r`, which
+together force `r = b_r = 1` (B. H. Neumann's lemma), and removing either of them gives an
+infinite group.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 21.10 (Y. Barnea). UnsolvedMath record

@@ -25,11 +25,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Goldreich-Levin: hardcore predicate from one-way permutations
 
-For a one-way permutation `π`, the inner product `⟨x, r⟩ = Σᵢ xᵢ · rᵢ (mod 2)` is a
-*hardcore predicate* for the function `(x, r) ↦ (π x, r)`: no polynomial-size circuit can
-predict `⟨x, r⟩` from `(π x, r)` with non-negligible advantage over `1 / 2`. Equivalently,
-every one-way permutation has a hardcore bit, and one-way functions have hardcore
-predicates. Circuits are non-uniform gate lists, as in the CVP file; the one-wayness
+For a one-way permutation `π`, a family of bijections `π n` of the `n`-bit strings, the inner
+product `⟨x, r⟩ = Σᵢ xᵢ · rᵢ (mod 2)` is a *hardcore predicate* for the function
+`(x, r) ↦ (π x, r)`: no polynomial-size circuit can predict `⟨x, r⟩` from `(π x, r)` with
+non-negligible advantage over `1 / 2`. The source's result for arbitrary one-way functions is not
+stated here. Circuits are non-uniform gate lists, as in the CVP file; the one-wayness
 hypothesis is that every polynomial-size inverter family succeeds with negligible
 probability (the canonical `Negligible` of the `Classes` file), and `π` itself is
 computable by polynomial-size circuits.
