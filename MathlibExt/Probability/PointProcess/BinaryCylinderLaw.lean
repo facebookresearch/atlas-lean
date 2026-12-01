@@ -21,6 +21,7 @@ public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.MeasureTheory.Constructions.Cylinders
 public import Mathlib.MeasureTheory.Constructions.UnitInterval
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Probability.ProductMeasure
@@ -34,6 +35,15 @@ finite marginals, generating polynomials, the strongly Rayleigh property, and de
 cylinder identities. Finite marginal conditions apply to arbitrary index types, including the
 countable sets of interest. On groups we distinguish shift invariance of a law from entrywise
 invariance of a kernel, and specify pointwise equivariant factors of IID uniform labels.
+
+## References
+
+* J. Borcea, P. Brändén, and T. M. Liggett, *Negative dependence and the geometry of polynomials*,
+  J. Amer. Math. Soc. 22 (2009), 521–567 ([arXiv:0707.2340](https://arxiv.org/abs/0707.2340v2)),
+  Definitions 2.9, 2.10, and 2.13 for stability and strongly Rayleigh laws.
+* R. Lyons, *Determinantal probability measures*, Publ. Math. IHÉS 98 (2003), 167–212
+  ([arXiv:math/0204325](https://arxiv.org/abs/math/0204325v4)), (1.1) and §8 for determinantal
+  laws and positive contractions.
 -/
 
 @[expose] public section
@@ -48,36 +58,30 @@ namespace BinaryCylinderLaw
 
 variable {I F Γ : Type*}
 
-/-- The event that a binary configuration agrees with `x` at every site of `s`. -/
-def cylinder (s : Finset I) (x : s → Bool) : Set (I → Bool) := s.restrict ⁻¹' {x}
-
-/-- The pushforward of a binary law by restriction to a finite set of sites. -/
-noncomputable def marginal (μ : BinaryCylinderLaw I) (s : Finset I) : BinaryCylinderLaw s := by
-  have h : Measurable (s.restrict : (I → Bool) → s → Bool) := measurable_restrict s
-  refine ⟨(μ : Measure (I → Bool)).map s.restrict, ⟨?_⟩⟩
-  rw [Measure.map_apply h MeasurableSet.univ, Set.preimage_univ, measure_univ]
-
 /-- An atom of a finite marginal has the mass of the corresponding cylinder. -/
 theorem marginal_apply_singleton (μ : BinaryCylinderLaw I) (s : Finset I) (x : s → Bool) :
-    (μ.marginal s : Measure (s → Bool)) {x} = (μ : Measure (I → Bool)) (cylinder s x) := by
-  change Measure.map s.restrict (μ : Measure (I → Bool)) {x} = _
+    (ProbabilityMeasure.map μ (s.restrict : (I → Bool) → s → Bool) : Measure (s → Bool)) {x} =
+      (μ : Measure (I → Bool)) (MeasureTheory.cylinder s {x}) := by
+  change (ProbabilityMeasure.map μ (s.restrict : (I → Bool) → s → Bool)).toMeasure {x} = _
+  rw [ProbabilityMeasure.toMeasure_map]
   exact Measure.map_apply (measurable_restrict s) (measurableSet_singleton x)
 
-open scoped Classical in
 /-- Average the squarefree monomial of the occupied sites using the real atom masses. -/
 noncomputable def generatingPolynomial [Fintype F] (μ : BinaryCylinderLaw F) :
-    MvPolynomial F ℂ :=
-  ∑ x : F → Bool, C (((μ : Measure (F → Bool)) {x}).toReal : ℂ) *
+    MvPolynomial F ℂ := by
+  classical
+  exact ∑ x : F → Bool, C (((μ : Measure (F → Bool)) {x}).toReal : ℂ) *
     ∏ i : F, if x i = true then X i else 1
 
-open scoped Classical in
 /-- Evaluation is the expectation of the product of the arguments at the occupied sites. -/
-theorem eval_generatingPolynomial [Fintype F] (μ : BinaryCylinderLaw F) (z : F → ℂ) :
+theorem eval_generatingPolynomial [Fintype F] [DecidableEq F] (μ : BinaryCylinderLaw F)
+    (z : F → ℂ) :
     eval z μ.generatingPolynomial =
       ∑ x : F → Bool, (((μ : Measure (F → Bool)) {x}).toReal : ℂ) *
         ∏ i : F, if x i = true then z i else 1 := by
   simp only [generatingPolynomial, map_sum, map_mul, eval_C, map_prod]
-  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  -- The classical and caller-provided instances enumerate the same configurations.
+  refine Finset.sum_congr (Finset.ext fun x ↦ by simp only [Finset.mem_univ]) fun x _ ↦ ?_
   congr 1
   refine Finset.prod_congr rfl fun i _ ↦ ?_
   by_cases hi : x i = true <;> simp [hi]
@@ -118,57 +122,74 @@ def StronglyRayleighFinite [Fintype F] (μ : BinaryCylinderLaw F) : Prop :=
 
 /-- A binary law is strongly Rayleigh when every finite marginal is strongly Rayleigh. -/
 def StronglyRayleigh (μ : BinaryCylinderLaw I) : Prop :=
-  ∀ s : Finset I, (μ.marginal s).StronglyRayleighFinite
-
-/-- The principal compression of a kernel to a finite set of sites. -/
-def principalCompression (K : I → I → ℂ) (s : Finset I) : Matrix s s ℂ :=
-  fun i j ↦ K i.1 j.1
+  ∀ s : Finset I,
+    StronglyRayleighFinite (F := s) (ProbabilityMeasure.map μ (s.restrict : (I → Bool) → s → Bool))
 
 /-- A complex matrix is a positive contraction if it and its complement in the identity
 are positive semidefinite. In particular, both matrices are Hermitian. -/
-def PositiveContractionMatrix [DecidableEq F] (K : Matrix F F ℂ) : Prop :=
+def PositiveContractionMatrix [DecidableEq I] (K : Matrix I I ℂ) : Prop :=
   K.PosSemidef ∧ (1 - K).PosSemidef
 
-/-- A kernel is a positive contraction if every finite principal compression is one.
-Hermitian symmetry of the kernel follows from the condition on its two-site compressions. -/
-def PositiveContractionKernel (K : I → I → ℂ) : Prop := by
-  classical
-  exact ∀ s : Finset I, PositiveContractionMatrix (principalCompression K s)
+/-- A matrix is a positive contraction if and only if every finite principal submatrix is. -/
+theorem positiveContractionMatrix_iff_submatrix_finset [DecidableEq I] (K : Matrix I I ℂ) :
+    PositiveContractionMatrix K ↔
+      ∀ s : Finset I, PositiveContractionMatrix (K.submatrix (↑) (↑) : Matrix s s ℂ) := by
+  have hsub (s : Finset I) :
+      (1 - K).submatrix (Subtype.val : s → I) (Subtype.val : s → I) =
+        (1 : Matrix s s ℂ) - K.submatrix (Subtype.val : s → I) (Subtype.val : s → I) := by
+    calc
+      _ = (1 : Matrix I I ℂ).submatrix (Subtype.val : s → I) (Subtype.val : s → I) -
+          K.submatrix (Subtype.val : s → I) (Subtype.val : s → I) :=
+        congrFun (congrFun (Matrix.submatrix_sub (1 : Matrix I I ℂ) K)
+          (Subtype.val : s → I)) (Subtype.val : s → I)
+      _ = _ := by rw [Matrix.submatrix_one _ Subtype.val_injective]
+  constructor
+  · intro h s
+    refine ⟨Matrix.posSemidef_iff_submatrix_finset.mp h.1 s, ?_⟩
+    rw [← hsub s]
+    exact Matrix.posSemidef_iff_submatrix_finset.mp h.2 s
+  · intro h
+    refine ⟨Matrix.posSemidef_iff_submatrix_finset.mpr fun s ↦ (h s).1, ?_⟩
+    refine Matrix.posSemidef_iff_submatrix_finset.mpr fun s ↦ ?_
+    rw [hsub s]
+    exact (h s).2
 
 /-- For every finite set of sites, including the empty set, the mass of the event that they are
 all occupied equals the corresponding principal minor. The kernel condition is separate. -/
-def IsDeterminantalLaw (μ : BinaryCylinderLaw I) (K : I → I → ℂ) : Prop := by
+def IsDeterminantalLaw (μ : BinaryCylinderLaw I) (K : Matrix I I ℂ) : Prop := by
   classical
   exact ∀ s : Finset I,
-    (((μ : Measure (I → Bool)) (cylinder s (fun _ ↦ true))).toReal : ℂ) =
-      (principalCompression K s).det
+    (((μ : Measure (I → Bool)) (MeasureTheory.cylinder s {fun _ ↦ true})).toReal : ℂ) =
+      (K.submatrix (↑) (↑) : Matrix s s ℂ).det
 
 /-- The left action of a group on configurations by inverse translation of the sites. -/
 def leftShift {α : Type*} [Group Γ] (g : Γ) (x : Γ → α) : Γ → α :=
   fun h ↦ x (g⁻¹ * h)
+
+/-- Left shifts are measurable for the product measurable space. -/
+theorem measurable_leftShift {α : Type*} [MeasurableSpace α] [Group Γ] (g : Γ) :
+    Measurable (leftShift (α := α) g) :=
+  measurable_pi_iff.mpr fun h ↦ measurable_pi_apply (g⁻¹ * h)
 
 /-- A law is left-shift invariant when every left shift preserves its measure. -/
 def InvariantBinaryLaw [Group Γ] (μ : BinaryCylinderLaw Γ) : Prop :=
   ∀ g : Γ, Measure.map (leftShift g) (μ : Measure (Γ → Bool)) = (μ : Measure (Γ → Bool))
 
 /-- A kernel is left-translation invariant when translating both sites leaves its entries fixed. -/
-def TranslationInvariantKernel [Group Γ] (K : Γ → Γ → ℂ) : Prop :=
+def TranslationInvariantKernel [Group Γ] (K : Matrix Γ Γ ℂ) : Prop :=
   ∀ g h k : Γ, K (g * h) (g * k) = K h k
 
-/-- Labels in the closed unit interval, with its canonical uniform probability measure. -/
-abbrev UnitLabel := Set.Icc (0 : ℝ) 1
-
 /-- The product of independent uniform closed-unit-interval labels, one at each site. -/
-noncomputable def iidUnitLabels (I : Type*) : ProbabilityMeasure (I → UnitLabel) :=
-  (Measure.infinitePi (fun _ : I ↦ (volume : Measure UnitLabel))).toProbabilityMeasure
+noncomputable def iidUnitLabels (I : Type*) : ProbabilityMeasure (I → unitInterval) :=
+  (Measure.infinitePi (fun _ : I ↦ (volume : Measure unitInterval))).toProbabilityMeasure
 
 /-- A specified map is a factor of the IID label law if it is measurable, commutes with each
 left shift at every label configuration, and pushes the IID law forward to the given law. -/
 structure IsEquivariantIIDFactor [Group Γ] (μ : BinaryCylinderLaw Γ)
-    (φ : (Γ → UnitLabel) → (Γ → Bool)) : Prop where
+    (φ : (Γ → unitInterval) → (Γ → Bool)) : Prop where
   measurable : Measurable φ
   equivariant : ∀ g u, φ (leftShift g u) = leftShift g (φ u)
-  map_eq : Measure.map φ (iidUnitLabels Γ : Measure (Γ → UnitLabel)) = (μ : Measure (Γ → Bool))
+  map_eq : Measure.map φ (iidUnitLabels Γ : Measure (Γ → unitInterval)) = (μ : Measure (Γ → Bool))
 
 /-- The given law is the pushforward of IID uniform labels by an everywhere left-equivariant
 measurable map. This is the factor property used for laws on countable groups. -/
