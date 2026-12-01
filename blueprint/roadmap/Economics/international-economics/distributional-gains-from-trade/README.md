@@ -4,7 +4,7 @@ In a multi-sector Eaton–Kortum economy whose workers choose sectors given Fré
 
 ## Idea
 
-With Fréchet abilities, a group's expected income per worker is the same in every sector and its income shares equal its employment shares, so the change in a group's income can be read off the change in its employment in any one sector. The group-specific factor depends on the group only through the changes $\hat\pi_{igs}$ in its sectoral employment shares, with exponents $-\beta_{is}/\kappa_{ig}$ set by the dispersion $\kappa_{ig}$ of its abilities.
+With Fréchet abilities, a group's expected income per worker is the same in every sector and its income shares equal its employment shares, so the change in a group's income can be read off the change in its employment in any one sector. The group-specific factor depends on the group through the changes $\hat\pi_{igs}$ in its sectoral employment shares and the dispersion $\kappa_{ig}$ of its abilities, as $\prod_s \hat\pi_{igs}^{-\beta_{is}/\kappa_{ig}}$.
 
 ## Statements
 
