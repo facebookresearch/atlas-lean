@@ -15,7 +15,6 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
-import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Pan-genome and core-genome size curves
