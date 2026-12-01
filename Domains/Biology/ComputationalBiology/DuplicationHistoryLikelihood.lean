@@ -22,7 +22,8 @@ siblings. The algebraic identities hold for all real weights. The probability in
 requires both parameters in `[0,1]`.
 
 Li, Choi, Wu and Zhang, arXiv:1203.2430v1, §2 and Appendix. For absolute mass the absent
-complementarity edge contributes `1 - pc`. The ratio is asserted only on positive support.
+complementarity edge contributes `1 - pc`. The ratio requires `p < 1` and a positive common
+factor; the maximum-likelihood characterization also requires `0 ≤ p`.
 -/
 
 @[expose] public section
@@ -67,7 +68,8 @@ variable {obs : Observation V} {forest : List (FreeMagma V)}
 def loss (G : SimpleGraph V) (h : History obs forest) : ℕ :=
   (h.run.steps.map (Cherry.beta G)).sum
 
-/-- Product of the actual anchor-conditioned transition masses. -/
+/-- Product of the transition weights conditioned on the specified anchors. For `p, pc ∈ [0,1]`
+this is the history likelihood; it excludes the probabilities of selecting the anchors. -/
 def likelihood (G : SimpleGraph V) (p pc : ℝ) (h : History obs forest) : ℝ :=
   (h.run.steps.map (Cherry.mass G p pc)).prod
 
@@ -112,7 +114,8 @@ theorem cross_likelihood (G : SimpleGraph V) (p pc : ℝ) (h k : History obs for
   rw [h.likelihood_eq, k.likelihood_eq, h.common_eq G p pc k]
   ring
 
-/-- On positive support, ratios use an *integer* difference of losses. -/
+/-- For `p < 1` and positive common factor, the ratio of anchor-conditioned weights uses an
+*integer* difference of losses. No nonnegativity hypothesis on `p` is needed for this identity. -/
 theorem likelihood_ratio (G : SimpleGraph V) (p pc : ℝ) (h k : History obs forest)
     (hp : p < 1) (hc : 0 < h.common G p pc) :
     h.likelihood G p pc / k.likelihood G p pc =
@@ -121,15 +124,15 @@ theorem likelihood_ratio (G : SimpleGraph V) (p pc : ℝ) (h k : History obs for
   rw [zpow_sub₀ hq.ne', zpow_natCast, zpow_natCast, h.likelihood_eq, k.likelihood_eq,
     ← h.common_eq G p pc k, mul_div_mul_left _ _ hc.ne']
 
-/-- On positive support, pairwise likelihood order is reverse loss order. -/
+/-- For `0 ≤ p < 1` and a positive common factor, likelihood order is reverse loss order. -/
 theorem likelihood_le_iff (G : SimpleGraph V) (p pc : ℝ) (h k : History obs forest)
     (hp : 0 ≤ p) (hp' : p < 1) (hc : 0 < h.common G p pc) :
     h.likelihood G p pc ≤ k.likelihood G p pc ↔ k.loss G ≤ h.loss G := by
   rw [h.likelihood_eq, k.likelihood_eq, ← h.common_eq G p pc k, mul_le_mul_iff_right₀ hc]
   exact pow_le_pow_iff_right_of_lt_one₀ (by linarith) (by linarith)
 
-/-- The likelihood maximizers are exactly the minimum-loss compatible histories on positive
-support. No uniqueness of the optimizer is implied. -/
+/-- For `0 ≤ p < 1` and a positive common factor, the anchor-conditioned likelihood maximizers
+are exactly the minimum-loss compatible histories. No uniqueness of the optimizer is implied. -/
 theorem maximizes_iff_minimizes (G : SimpleGraph V) (p pc : ℝ) (h : History obs forest)
     (hp : 0 ≤ p) (hp' : p < 1) (hc : 0 < h.common G p pc) :
     (∀ k : History obs forest, k.likelihood G p pc ≤ h.likelihood G p pc) ↔
@@ -155,9 +158,9 @@ theorem likelihood_empty (G : SimpleGraph V) (p pc : ℝ) (h : History obs fores
 
 end History
 
-/-- The common factor is positive exactly when its three factors permit the recorded present
-and absent sibling edges and shared neighbors. At `p = 1`, a positive loss can still make the
-likelihood zero even when the common factor is positive. -/
+/-- For `p ≥ 0` and `0 ≤ pc ≤ 1`, the common factor is positive exactly when its three factors
+permit the recorded sibling-edge presences, absences and shared neighbors. At `p = 1`, a positive
+loss can still make the likelihood zero even when the common factor is positive. -/
 theorem History.common_pos_iff (G : SimpleGraph V) {p pc : ℝ} (hp : 0 ≤ p)
     (hc : 0 ≤ pc) (hc' : pc ≤ 1) {obs : Observation V} {forest : List (FreeMagma V)}
     (h : History obs forest) :
@@ -170,22 +173,24 @@ theorem History.common_pos_iff (G : SimpleGraph V) {p pc : ℝ} (hp : 0 ≤ p)
   simp only [History.common, ne_eq, mul_eq_zero, pow_eq_zero_iff', sub_eq_zero]
   grind
 
-/-- The likelihood-ratio theorem for compatible histories of a fixed duplication forest. The
-cross-product form is unconditional. The quotient and the characterization of maximum likelihood
-by loss use positive support; the quotient's exponent is signed. -/
+/-- For two complete histories of the same observed graph and forest, the seed isomorphism,
+count invariants and cross-product identity hold for all real weights `p, pc`. If `0 ≤ p < 1`
+and the common factor is positive, the ratio has a signed loss exponent, and maximizing
+anchor-conditioned likelihood is equivalent to minimizing loss. -/
 theorem compatible_histories (G : SimpleGraph V) {obs : Observation V} {forest : List (FreeMagma V)}
-    (h k : History obs forest) {p pc : ℝ} (hp : 0 ≤ p) :
+    (h k : History obs forest) {p pc : ℝ} :
     Nonempty (h.seed G ≃g k.seed G) ∧
     (h.run.steps.map (Cherry.delta G)).sum = (k.run.steps.map (Cherry.delta G)).sum ∧
     (h.run.steps.map (Cherry.alpha G)).sum = (k.run.steps.map (Cherry.alpha G)).sum ∧
     h.likelihood G p pc * ((1 - p) / 2) ^ k.loss G =
       k.likelihood G p pc * ((1 - p) / 2) ^ h.loss G ∧
-    (p < 1 → 0 < h.common G p pc →
+    (0 ≤ p → p < 1 → 0 < h.common G p pc →
       h.likelihood G p pc / k.likelihood G p pc = ((1 - p) / 2) ^ ((h.loss G : ℤ) - k.loss G) ∧
       ((∀ j : History obs forest, j.likelihood G p pc ≤ h.likelihood G p pc) ↔
         ∀ j : History obs forest, h.loss G ≤ j.loss G)) := by
   obtain ⟨d, a, _⟩ := h.invariants G k
   exact ⟨⟨h.seedIso G k⟩, d, a, h.cross_likelihood G p pc k,
-    fun hp' hc => ⟨h.likelihood_ratio G p pc k hp' hc, h.maximizes_iff_minimizes G p pc hp hp' hc⟩⟩
+    fun hp hp' hc =>
+      ⟨h.likelihood_ratio G p pc k hp' hc, h.maximizes_iff_minimizes G p pc hp hp' hc⟩⟩
 
 end Domains.Biology.ComputationalBiology.DMC
