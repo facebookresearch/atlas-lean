@@ -41,7 +41,7 @@ open Complex Set Real
 
 namespace Complex
 
--- `main`'s `MathlibExt/Analysis/ArchDatumRDerivative.lean` has private Gamma lemmas of the same
+-- The module `MathlibExt/Analysis/ArchDatumRDerivative.lean` has private Gamma lemmas of the same
 -- kind (`‖Γ(1/2 + iy)‖² = π / cosh (π y)`, `‖Γ(s)‖ ≤ ‖Γ(Re s)‖`, comparisons of `‖Γ‖` at two
 -- abscissae on one line, lower bounds, and bounds for `1/Γ`), but none states a decaying upper
 -- bound for `Γ` in a vertical strip, and that module carries the archimedean Whittaker theory.
