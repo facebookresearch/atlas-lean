@@ -2,20 +2,27 @@
 
 In the [model of exit by an informed large shareholder](exit-threat-model.md) with action-only monitoring and liquidity-shock probability $\theta \in (0, 1)$, consider equilibria in cutoff strategies with an interior cutoff, below $\bar\delta$.
 
-1. In Model B the manager takes the action if and only if $\tilde\delta \le x_B$, and the large shareholder sells if the action is taken, where $x_B$ solves
+In Model B the manager takes the action if and only if $\tilde\delta \le x_B$, and the large shareholder sells if the action is taken, where $x_B$ solves
+
 $$
 \beta - (1 - \theta)\,\omega_1\,E_s(x_B) - \omega_2 x_B = 0, \qquad E_s(x) = \frac{\Pr(\tilde\delta \le x)\,\mathbb{E}(\tilde\delta \mid \tilde\delta \le x)}{\theta + (1 - \theta)\Pr(\tilde\delta < x)}.
 $$
+
 There is at most one such cutoff, and it satisfies $x_B < \beta/\omega_2$, so such an equilibrium is disciplining.
-2. In Model G the manager takes the action if and only if $\tilde\delta \ge x_G$, and the large shareholder sells if the action is not taken, where $x_G$ solves
+
+In Model G the manager takes the action if and only if $\tilde\delta \ge x_G$, and the large shareholder sells if the action is not taken, where $x_G$ solves
+
 $$
 -\beta + (1 - \theta)\,\omega_1\bigl(E_{ns}(x_G) - E_s(x_G)\bigr) + \omega_2 x_G = 0,
 $$
+
 $$
 E_s(x) = \frac{\theta\Pr(\tilde\delta \ge x)\,\mathbb{E}(\tilde\delta \mid \tilde\delta \ge x)}{\theta + (1 - \theta)\Pr(\tilde\delta < x)}, \qquad E_{ns}(x) = \mathbb{E}(\tilde\delta \mid \tilde\delta \ge x).
 $$
+
 There is at most one such cutoff, and it satisfies $x_G < \beta/\omega_2$.
-3. If both interior cutoffs exist for the same $\beta$, $\theta$, $\omega_1$, $\omega_2$ and distribution of $\tilde\delta$, then $x_G < x_B$.
+
+If both interior cutoffs exist for the same $\beta$, $\theta$, $\omega_1$, $\omega_2$ and distribution of $\tilde\delta$, then $x_G < x_B$.
 
 Here $E_s$ and $E_{ns}$ are the market's expectations of $\tilde a\tilde\delta$ after a sale and after no sale by the large shareholder; in Model B, $E_{ns} = 0$. Existence of an interior cutoff is not part of this statement.
 
