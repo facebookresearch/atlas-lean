@@ -13,3 +13,6 @@ The basic reproduction number and how it is computed: next-generation matrices a
 - [Residence-times multipatch SIS model](residence-times-multipatch-sis-model/README.md)
 - [Growth rate and staged infection periods](growth-rate-and-staged-infection-periods/README.md)
 - [Multiplicative regression for the effective reproduction number](multiplicative-regression-for-the-effective-reproduction-number/README.md)
+- [Invasion reproduction numbers in periodic models](invasion-reproduction-numbers-in-periodic-models/README.md)
+- [Invasion reproduction numbers of co-circulating arboviruses](invasion-reproduction-numbers-of-co-circulating-arboviruses/README.md)
+- [Next-generation matrix of epidemic Petri nets](next-generation-matrix-of-epidemic-petri-nets/README.md)
