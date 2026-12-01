@@ -47,8 +47,8 @@ unique edge loads, but not necessarily unique path flows.
 
 * M. Beckmann, C. B. McGuire and C. B. Winsten, *Studies in the Economics of
   Transportation*, Yale University Press, 1956.
-* T. Roughgarden and É. Tardos, "How bad is selfish routing?", J. ACM 49(2) (2002),
-  236–259, Lemma 2.9 (§2.4) and §2.3.
+* N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
+  Cambridge University Press, 2007, Chapter 18 (T. Roughgarden), Theorem 18.8 and Proposition 18.11.
 -/
 
 namespace MathlibExt.GameTheory.SelfishRouting
@@ -64,15 +64,16 @@ variable (N : RoutingInstance E ι P)
 private noncomputable def clampedLatency (e : E) (x : ℝ) : ℝ :=
   N.latency e (max x 0)
 
-/-- The **Beckmann potential** of a finite routing instance, `∑ₑ ∫₀^{fₑ} ℓₑ(x) dx`,
-where `fₑ` is the edge load induced by the path flow `f`. Latencies are extended constantly
-below zero, so the potential is defined on all path flows and agrees with the usual integral
-on feasible flows. -/
+/-- The **Beckmann potential** of a finite routing instance (Beckmann, McGuire and Winsten 1956;
+Roughgarden 2007, Proposition 18.11). For a path flow `f` it is `∑ₑ ∫₀^{fₑ} ℓₑ(x) dx`, where `fₑ`
+is the induced edge load. Latencies are extended constantly below zero, so the potential is
+defined on all path flows and agrees with the usual integral on feasible flows. -/
 noncomputable def beckmannPotential (f : P → ℝ) : ℝ :=
   ∑ e, ∫ x in (0 : ℝ)..N.edgeFlow f e, N.latency e (max x 0)
 
 omit [DecidableEq ι] in
-/-- At a nonnegative path flow the Beckmann potential uses the original edge latencies. -/
+/-- For a nonnegative path flow `f`, the Beckmann potential is `∑ₑ ∫₀^{fₑ} ℓₑ(x) dx`, with
+`fₑ` the induced edge load and `ℓₑ` the original latency (Roughgarden 2007, Proposition 18.11). -/
 theorem beckmannPotential_eq_sum_integral {f : P → ℝ} (hf : ∀ p, 0 ≤ f p) :
     N.beckmannPotential f = ∑ e, ∫ x in (0 : ℝ)..N.edgeFlow f e, N.latency e x := by
   apply sum_congr rfl
@@ -122,9 +123,9 @@ private theorem isCompact_feasible {r : ι → ℝ} : IsCompact {f : P → ℝ |
   rw [← hf.2 (N.commodity p)]
   exact single_le_sum (fun q _ => hf.1 q) (by simp)
 
-/-- A feasible minimizer of the Beckmann potential is a Wardrop equilibrium. Only continuity
-on `[0, ∞)` is required: shifting flow from a used path to a cheaper path of the same commodity
-would give a strictly negative right derivative. -/
+/-- A feasible minimizer of the Beckmann potential for a fixed demand is a Wardrop equilibrium
+(Roughgarden 2007, Proposition 18.11, reverse direction). It suffices that each latency is
+continuous on `[0, ∞)`; this direction does not require monotonicity. -/
 theorem isWardrop_of_isMinOn_beckmannPotential
     (hℓ : ∀ e, ContinuousOn (N.latency e) (Set.Ici 0)) {r : ι → ℝ} {f : P → ℝ}
     (hf : N.IsFeasible r f) (hmin : IsMinOn N.beckmannPotential {g | N.IsFeasible r g} f) :
@@ -203,8 +204,9 @@ private theorem mul_sub_le_intervalIntegral_of_monotone {ℓ : ℝ → ℝ} (hc 
     rw [intervalIntegral.integral_symm y x]
     nlinarith only [hle]
 
-/-- A Wardrop equilibrium globally minimizes the Beckmann potential among flows for the
-same demand, for continuous nondecreasing latencies on `[0, ∞)`. -/
+/-- If a nonnegative path flow `f` meets the demand and is a Wardrop equilibrium, then it
+minimizes the Beckmann potential among nonnegative flows meeting that demand. The latencies
+must be continuous and nondecreasing on `[0, ∞)` (Roughgarden 2007, Proposition 18.11). -/
 theorem isMinOn_beckmannPotential_of_isWardrop [Finite ι]
     (hℓ : ∀ e, ContinuousOn (N.latency e) (Set.Ici 0))
     (hmono : ∀ e, MonotoneOn (N.latency e) (Set.Ici 0)) {r : ι → ℝ} {f : P → ℝ}
@@ -233,9 +235,10 @@ theorem isMinOn_beckmannPotential_of_isWardrop [Finite ι]
     ∫ x in (0 : ℝ)..N.edgeFlow f e, N.clampedLatency e x
   linarith only [ht, hsplit]
 
-/-- **Wardrop equilibria are exactly the Beckmann minimizers** for finite nonatomic routing
-with continuous nondecreasing edge latencies on `[0, ∞)` and fixed demands. The comparison is
-among feasible path flows; no edge capacities are imposed. -/
+/-- For finite nonatomic routing with no edge capacities, a feasible path flow `f` is a
+Wardrop equilibrium exactly when it minimizes `∑ₑ ∫₀^{fₑ} ℓₑ(x) dx` over nonnegative path flows
+meeting the same demands. Here `fₑ` is the induced edge load and the latencies are continuous
+and nondecreasing on `[0, ∞)` (Roughgarden 2007, Proposition 18.11). -/
 theorem isWardrop_iff_isMinOn_beckmannPotential [Finite ι]
     (hℓ : ∀ e, ContinuousOn (N.latency e) (Set.Ici 0))
     (hmono : ∀ e, MonotoneOn (N.latency e) (Set.Ici 0)) {r : ι → ℝ} {f : P → ℝ}
@@ -245,8 +248,9 @@ theorem isWardrop_iff_isMinOn_beckmannPotential [Finite ι]
     N.isWardrop_of_isMinOn_beckmannPotential hℓ hf⟩
 
 omit [Fintype E] in
-/-- For strictly increasing edge latencies on `[0, ∞)`, two Wardrop equilibria for the same
-feasible demand have identical edge loads. The path flows need not coincide. -/
+/-- For strictly increasing edge latencies on `[0, ∞)`, two Wardrop equilibria with
+nonnegative path flows meeting the same demand have identical edge loads
+(Roughgarden 2007, Theorem 18.8(b)). -/
 theorem edgeFlow_eq_of_isWardrop_of_strictMonoOn [Finite ι] [Finite E]
     (hstrict : ∀ e, StrictMonoOn (N.latency e) (Set.Ici 0)) {r : ι → ℝ} {f g : P → ℝ}
     (hf : N.IsFeasible r f) (hg : N.IsFeasible r g) (hWf : N.IsWardrop f) (hWg : N.IsWardrop g) :
@@ -256,11 +260,11 @@ theorem edgeFlow_eq_of_isWardrop_of_strictMonoOn [Finite ι] [Finite E]
     (hWf.latency_edgeFlow_eq (fun e => (hstrict e).monotoneOn) hf hWg hg e)
 
 omit [Fintype E] in
-/-- **Existence of Wardrop equilibria** (Beckmann, McGuire and Winsten 1956; Roughgarden–Tardos
-2002, Lemma 2.9). If every latency is continuous on `[0, ∞)`, every commodity has at least
-one path and every demand is nonnegative, then some flow feasible for the demands is a Wardrop
-equilibrium. The proof minimises the Beckmann potential `∑ₑ ∫₀^{fₑ} ℓₑ` over the compact set of
-feasible flows. -/
+/-- **Existence of Wardrop equilibria** (Beckmann, McGuire and Winsten 1956; see also
+Roughgarden 2007, Theorem 18.8). If every latency is continuous on `[0, ∞)`, every commodity
+has at least one path and every demand is nonnegative, then some feasible flow is a Wardrop
+equilibrium. The proof minimizes `∑ₑ ∫₀^{fₑ} ℓₑ(x) dx` over the compact set of nonnegative path
+flows meeting the demands. -/
 theorem exists_isWardrop [Finite E] (hℓ : ∀ e, ContinuousOn (N.latency e) (Set.Ici 0)) {r : ι → ℝ}
     (hr : ∀ i, 0 ≤ r i) (hpath : ∀ i, ∃ p, N.commodity p = i) :
     ∃ f, N.IsFeasible r f ∧ N.IsWardrop f := by
