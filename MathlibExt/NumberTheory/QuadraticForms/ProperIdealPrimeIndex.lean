@@ -24,8 +24,9 @@ invertible by `PeriodPair.lattice_mul_map_conj_eq_relIndex_smul_of_isProperIdeal
 
 ## References
 
-* A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 17,
-  Theorem 17.10 and the proof of Theorem 17.14, p. 8 (cited as stated).
+* A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 17,
+  <https://math.mit.edu/classes/18.783/2025/LectureNotes17.pdf>: Theorem 17.10, p. 4, and the
+  proof of Theorem 17.14, p. 8.
 -/
 
 @[expose] public section
@@ -164,8 +165,9 @@ period pair that is a proper ideal of `𝒪`, contained in `𝒪`, of prime inde
 let `𝔟` be the lattice of a period pair that is a proper ideal of `𝒪`. Then, for the product
 `𝔭𝔟` of `ℤ`-submodules of `ℂ`, `𝔭𝔟 ⊆ 𝔟` and `[𝔟 : 𝔭𝔟] = p`.
 
-Source: A. V. Sutherland, *18.783 Elliptic Curves*, MIT OpenCourseWare, Fall 2025, Lecture 17,
-proof of Theorem 17.14, p. 8 (`[𝔟 : 𝔞𝔟] = [𝒪 : 𝔞] = N𝔞`), cited as stated. -/
+Source: A. V. Sutherland, *18.783 Elliptic Curves*, lecture notes, MIT, Fall 2025, Lecture 17,
+proof of Theorem 17.14, p. 8 (`[𝔟 : 𝔞𝔟] = [𝒪 : 𝔞] = N𝔞` for invertible `𝒪`-ideals `𝔞`
+and `𝔟`). -/
 theorem lattice_mul_le_and_relIndex_eq_of_relIndex_eq_prime {𝒪 : Subring ℂ} {ω : ℂ}
     (hω : ω.im ≠ 0) (h𝒪 : (𝒪 : Set ℂ) = (ofTau ω hω).lattice) {P B : PeriodPair}
     (hP : P.IsProperIdeal 𝒪) (hPle : (P.lattice : Set ℂ) ⊆ 𝒪) {p : ℕ} (hp : p.Prime)

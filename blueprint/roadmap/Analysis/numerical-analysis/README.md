@@ -36,7 +36,6 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [delta-weakening is monotone](delta-weakening-is-monotone.md)
 - [Nonconvergence of schemes violating the CFL condition](nonconvergence-of-schemes-violating-the-cfl-condition.md)
 - [Upwind scheme](upwind-scheme/README.md)
-- [Finite-volume schemes for transport](finite-volume-schemes-for-transport/README.md)
 - [Operator splitting](operator-splitting/README.md)
 - [Certified numerical analysis](certified-numerical-analysis/README.md)
 - [Global error bound for the periodic Yee leapfrog scheme](global-error-bound-for-the-periodic-yee-leapfrog/README.md)
