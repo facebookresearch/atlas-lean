@@ -16,22 +16,21 @@ Authors: OpenAI (project attribution in lean/formalization.yaml).
 
 module
 
-public import Mathlib.Analysis.Convex.Extreme
-public import Mathlib.Analysis.Convex.Hull
-public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Module.Equiv.Basic
 public import Mathlib.Data.Fintype.EquivFin
-public import MathlibExt.Combinatorics.EndpointMapMultigraph
+public import MathlibExt.Combinatorics.EndpointMapMultigraph.PerfectMatching
 
 /-!
 # Triangle expansion of a labelled multigraph
 
 Remove one vertex of a loopless multigraph and replace it by three tips. The old edge
 labels survive, even for parallel edges. The three new edges are indexed by their
-opposite tips. This module defines the matching polytope in labelled coordinates and
-proves the endpoint and coordinate identities used in the face correspondence.
+opposite tips. The module defines the cut-one part of the labelled perfect-matching
+polytope and proves the endpoint and linear coordinate identities for the construction.
 
 ## References
 
+* OpenAI, [*Entropy and Face Dimension of the Perfect-Matching Polytope*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Entropy-and-Face-Dimension-of-the-Perfect-Matching-Polytope-September-23-2026/main.pdf), 2026, §5.1 and Lemma 5.1.
 * OpenAI, `OAI.TriangleFace198.triangle_expansion_face` and its supporting definitions in
   [TriangleFace.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TriangleFace.lean).
   Here the old endpoint maps and incident/cut API come from `EndpointMapMultigraph`.
@@ -45,33 +44,6 @@ namespace EndpointMapMultigraph
 
 variable {V E : Type*}
 
-/-- A labelled edge set is a perfect matching if each vertex has degree one in it. Endpoint
-incidences are counted with multiplicity, so a loop cannot be selected. -/
-def IsLabelledPerfectMatching (end₁ end₂ : E → V) (M : Finset E) : Prop :=
-  ∀ u, degreeWithin end₁ end₂ M u = 1
-
-/-- In a loopless selected edge set, a perfect matching has exactly one edge incident at each
-vertex, and conversely. -/
-theorem isLabelledPerfectMatching_iff_card_incident {end₁ end₂ : E → V} {M : Finset E}
-    (loopless : ∀ e ∈ M, end₁ e ≠ end₂ e) :
-    IsLabelledPerfectMatching end₁ end₂ M ↔ ∀ u, (incident end₁ end₂ u M).card = 1 := by
-  simp only [IsLabelledPerfectMatching, degreeWithin_eq_card_incident_of_loopless _ _ _ _ loopless]
-
-/-- The real indicator of a finite set of edge identities. -/
-noncomputable def labelledEdgeIndicator (M : Finset E) (e : E) : ℝ := by
-  classical
-  exact if e ∈ M then 1 else 0
-
-/-- The convex hull of labelled perfect-matching indicators in `E → ℝ`. -/
-noncomputable def labelledPerfectMatchingPolytope (end₁ end₂ : E → V) : Set (E → ℝ) :=
-  convexHull ℝ {x | ∃ M : Finset E, IsLabelledPerfectMatching end₁ end₂ M ∧
-    x = labelledEdgeIndicator M}
-
-/-- The intersection of all convex extreme subsets of `P` containing `x`. -/
-def minimalConvexFace {A : Type*} [AddCommGroup A] [Module ℝ A]
-    (P : Set A) (x : A) : Set A :=
-  ⋂₀ {F | Convex ℝ F ∧ IsExtreme ℝ P F ∧ x ∈ F}
-
 namespace TriangleExpansion
 
 variable [Fintype E] (end₁ end₂ : E → V) (v : V)
@@ -81,17 +53,13 @@ structure Labels where
   /-- The bijection between tips and the old edges incident at `v`. -/
   toEquiv : Fin 3 ≃ ↥(incident end₁ end₂ v (Finset.univ : Finset E))
 
-/-- Use a specified bijection between the tips and the incident edges as the labelling. -/
-def Labels.ofEquiv (e : Fin 3 ≃ ↥(incident end₁ end₂ v (Finset.univ : Finset E))) :
-    Labels end₁ end₂ v := ⟨e⟩
-
 /-- The old edge attached to tip `i`. -/
 def edgeAt (labels : Labels end₁ end₂ v) (i : Fin 3) : E := (labels.toEquiv i : E)
 
-/-- A specified bijection assigns the same edge as the labelling it defines. -/
-@[simp] theorem edgeAt_ofEquiv
+/-- The edge at a tip is the value assigned by the chosen bijection. -/
+@[simp] theorem edgeAt_mk
     (e : Fin 3 ≃ ↥(incident end₁ end₂ v (Finset.univ : Finset E))) (i : Fin 3) :
-    edgeAt end₁ end₂ v (Labels.ofEquiv end₁ end₂ v e) i = (e i : E) := rfl
+    edgeAt end₁ end₂ v (⟨e⟩ : Labels end₁ end₂ v) i = (e i : E) := rfl
 
 /-- A vertex incident to exactly three labelled edges has an incident-edge labelling. -/
 noncomputable def labelsOfCard
@@ -209,12 +177,18 @@ theorem inl_mem_cut_tips_iff [DecidableEq V] (labels : Labels end₁ end₂ v)
     Sum.inr i ∉ cut (first end₁ end₂ v labels) (second end₁ end₂ v labels) (tips v) := by
   simp [mem_cut]
 
-/-- Extend an old coordinate vector by giving side `i` the coordinate of the edge at tip `i`. -/
-def extend (labels : Labels end₁ end₂ v) (x : E → ℝ) : E ⊕ Fin 3 → ℝ :=
-  Sum.elim x (fun i => x (edgeAt end₁ end₂ v labels i))
+/-- Extend linearly by keeping the old coordinates and copying each edge at tip `i` to side `i`. -/
+def extend (labels : Labels end₁ end₂ v) : (E → ℝ) →ₗ[ℝ] (E ⊕ Fin 3 → ℝ) where
+  toFun x := Sum.elim x (fun i => x (edgeAt end₁ end₂ v labels i))
+  map_add' x y := by
+    funext e
+    cases e <;> rfl
+  map_smul' c x := by
+    funext e
+    cases e <;> rfl
 
-/-- Restrict a vector to the coordinates of the old edge identities. -/
-def restrict (y : E ⊕ Fin 3 → ℝ) : E → ℝ := fun e => y (Sum.inl e)
+/-- Restrict linearly to the coordinates of the old edge identities. -/
+def restrict : (E ⊕ Fin 3 → ℝ) →ₗ[ℝ] (E → ℝ) := LinearMap.funLeft ℝ ℝ Sum.inl
 
 /-- The coordinate extension preserves every old edge coordinate. -/
 @[simp] theorem extend_old (labels : Labels end₁ end₂ v) (x : E → ℝ) (e : E) :
