@@ -111,5 +111,4 @@ theorem_wanted hasSum_harmonic_mul_lucasU
           (2 * (1 - (params.p : ℝ) * x + (params.q : ℝ) * x ^ 2))))
 
 
-
 end MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted
