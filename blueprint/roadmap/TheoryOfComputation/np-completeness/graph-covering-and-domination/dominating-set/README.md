@@ -6,6 +6,8 @@
 - [Feasibility of a DOMINATING SET instance](dominating-set-feasible.md)
 - [DOMINATING SET as a decision problem](dominating-set-dec.md)
 - [DOMINATING SET is NP-complete](dominating-set-np-complete.md)
+- [DOMINATING SET belongs to NP](dominating-set-mem-np.md)
+- [VERTEX COVER reduces to DOMINATING SET](vertex-cover-dec-poly-many-one-red-domin.md)
 - [Instances of PAIRED DOMINATION](paired-domination-instance.md)
 - [Well-formed instances of PAIRED DOMINATION](well-formed-2.md)
 - [Feasible instances of PAIRED DOMINATION](paired-domination-feasible.md)

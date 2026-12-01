@@ -1,6 +1,8 @@
 # A finitely generated group is quasi-isometric to a finite group if and only if it is finite
 
-A finitely generated group is quasi-isometric to a finite group if and only if it is finite. All finite groups are quasi-isometric to one another, since their word metrics have finite diameter; a finitely generated group quasi-isometric to a finite group has finite diameter for some word metric of a finite generating set, and balls of finite radius in such a metric are finite.
+A finitely generated group is quasi-isometric to a finite group if and only if it is finite.
+
+**Proof sketch.** All finite groups are quasi-isometric to one another, since their word metrics have finite diameter; a finitely generated group quasi-isometric to a finite group has finite diameter for some word metric of a finite generating set, and balls of finite radius in such a metric are finite.
 
 ## Depends on
 

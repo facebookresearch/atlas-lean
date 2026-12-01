@@ -8,11 +8,9 @@ $$
 
 Then $[G:F']=2$, $[\mathrm{SL}(2,\mathbb{Z}):G]=6$, hence $[\mathrm{SL}(2,\mathbb{Z}):F']=12$, and $F=F'$. In particular $\mathrm{SL}(2,\mathbb{Z})$ contains a free subgroup of rank $2$ and index $12$.
 
-The index $6$ comes from reduction modulo $2$: it maps $\mathrm{SL}(2,\mathbb{Z})$ onto $\mathrm{SL}(2,\mathbb{Z}/2\mathbb{Z})$, a group of order $6$, with kernel $G$.
+**Proof idea.** The index $6$ comes from reduction modulo $2$: it maps $\mathrm{SL}(2,\mathbb{Z})$ onto $\mathrm{SL}(2,\mathbb{Z}/2\mathbb{Z})$, a group of order $6$, with kernel $G$.
 
 ## Depends on
-
-- [Kernel of a homomorphism from a group](../../group-basics/group-homomorphism-kernel.md), for reduction modulo $2$
 
 - [A free subgroup of rank two in SL(2, Z)](free-subgroup-of-sl2z.md)
 - [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md)
@@ -21,6 +19,7 @@ The index $6$ comes from reduction modulo $2$: it maps $\mathrm{SL}(2,\mathbb{Z}
 
 - [A free subgroup of rank two in SL(2, Z)](free-subgroup-of-sl2z.md)
 - [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
+- [Kernel of a homomorphism from a group](../../group-basics/group-homomorphism-kernel.md), for reduction modulo $2$
 - [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md)
 
 ## Sources

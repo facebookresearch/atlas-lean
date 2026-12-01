@@ -2,11 +2,11 @@
 
 Let $F$ be a free group with a free basis of at least two elements, and let $n$ be a natural number. Then $F$ has a subgroup that is free on a basis of finite cardinality at least $n$.
 
-The basis of $F$ may be infinite. For a finite free basis with $r\ge2$ elements and a positive integer $k$, the preimage of $k\mathbb{Z}$ under a surjection $F\to\mathbb{Z}$ has index $k$ and is free on a basis of $k(r-1)+1$ elements.
+The basis of $F$ may be infinite.
+
+**Proof sketch.** For a finite free basis with $r\ge2$ elements and a positive integer $k$, the preimage of $k\mathbb{Z}$ under a surjection $F\to\mathbb{Z}$ has index $k$ and is free on a basis of $k(r-1)+1$ elements.
 
 ## Depends on
-
-- [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md), for the finite-basis construction
 
 - [Free group](../free-group.md)
 - [Subgroup](../../group-basics/subgroup.md)

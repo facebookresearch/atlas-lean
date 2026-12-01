@@ -1,12 +1,12 @@
 # Presentations of the dihedral group
 
-Let $n\ge1$ and let $D_n$ be the dihedral group of order $2n$, with elements $r_i,s_i$ for $i\in\mathbb{Z}/n\mathbb{Z}$ and $r_ir_j=r_{i+j}$, $r_is_j=s_{j-i}$, $s_ir_j=s_{i+j}$, $s_is_j=r_{j-i}$. Then $a\mapsto r_1$, $b\mapsto s_0$ defines an isomorphism
+Let $n\ge3$ and let $D_n$ be the dihedral group of order $2n$, with elements $r_i,s_i$ for $i\in\mathbb{Z}/n\mathbb{Z}$ and $r_ir_j=r_{i+j}$, $r_is_j=s_{j-i}$, $s_ir_j=s_{i+j}$, $s_is_j=r_{j-i}$. Then $a\mapsto r_1$, $b\mapsto s_0$ defines an isomorphism
 
 $$
 D_n\cong\langle a,b\mid a^n,\ b^2,\ baba\rangle ,
 $$
 
-and $x\mapsto s_0$, $y\mapsto s_1$ defines an isomorphism $\langle x,y\mid x^2,\ y^2,\ (xy)^n\rangle\cong D_n$. For $n\ge3$, $D_n$ is the symmetry group of a regular $n$-gon, $r_1$ a rotation by $2\pi/n$ and $s_0$ a reflection. In particular the elements $1,a,\dots,a^{n-1},b,ab,\dots,a^{n-1}b$ of $\langle a,b\mid a^n,b^2,baba\rangle$ are pairwise distinct.
+and $x\mapsto s_0$, $y\mapsto s_1$ defines an isomorphism $\langle x,y\mid x^2,\ y^2,\ (xy)^n\rangle\cong D_n$. Here $D_n$ is the symmetry group of a regular $n$-gon, $r_1$ a rotation by $2\pi/n$ and $s_0$ a reflection. In particular the elements $1,a,\dots,a^{n-1},b,ab,\dots,a^{n-1}b$ of $\langle a,b\mid a^n,b^2,baba\rangle$ are pairwise distinct.
 
 ## Depends on
 

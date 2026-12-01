@@ -1,6 +1,6 @@
 # A group containing a free subgroup of rank two admits no left-invariant mean
 
-If a group $G$ contains a subgroup that is free of rank $2$, then $G$ admits no left-invariant mean. The converse, the von Neumann problem, is false: there are groups without left-invariant means that contain no free subgroup of rank $2$.
+If a group $G$ contains a subgroup that is free of rank $2$, then $G$ admits no left-invariant mean.
 
 ## Depends on
 
@@ -12,6 +12,10 @@ If a group $G$ contains a subgroup that is free of rank $2$, then $G$ admits no 
 
 - [The free group of rank two admits no left-invariant mean](free-group-of-rank-two-admits-no-invariant-mean.md)
 - [Subgroups of groups with a left-invariant mean admit one](invariant-means-pass-to-subgroups.md)
+
+## Background
+
+- [Finitely presented non-amenable groups without free subgroups](finitely-presented-nonamenable-no-free-s-2.md): counterexamples to the converse, even among finitely presented groups, in the Følner formulation of amenability (Ol'shanskii and Sapir).
 
 ## Sources
 

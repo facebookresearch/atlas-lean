@@ -1,6 +1,8 @@
 # Abelian groups admit left-invariant means
 
-Every abelian group admits a left-invariant mean. For $\mathbb{Z}$, if $\omega$ is a non-principal ultrafilter on $\mathbb{N}$, then $m(f)=\lim_{n\to\omega}\frac1{2n+1}\sum_{x=-n}^nf(x)$ is one, because the intervals $\{-n,\dots,n\}$ are almost invariant under translation.
+Every abelian group admits a left-invariant mean.
+
+**Example (not part of the statement).** For $\mathbb{Z}$, if $\omega$ is a non-principal ultrafilter on $\mathbb{N}$, then $m(f)=\lim_{n\to\omega}\frac1{2n+1}\sum_{x=-n}^nf(x)$ is one, because the intervals $\{-n,\dots,n\}$ are almost invariant under translation.
 
 ## Depends on
 
