@@ -73,9 +73,13 @@ example (n : ℕ) :
 
 -- `J` is a linear automorphism with inverse `-J`, and conjugating twice gives `J` back.
 example (J : _root_.AlmostComplexStructure (ℝ × ℝ)) (v : ℝ × ℝ) :
-    J.toLinearEquiv.symm (J.toLinearEquiv v) = v :=
-  J.toLinearEquiv.symm_apply_apply v
-example (J : _root_.AlmostComplexStructure (ℝ × ℝ)) : -(-J) = J := J.neg_neg
+    J.toLinearEquiv.symm v = -J v :=
+  J.toLinearEquiv_symm_apply v
+example (J : _root_.AlmostComplexStructure (ℝ × ℝ)) : -(-J) = J := neg_neg J
+
+-- The algebra homomorphism `ℂ →ₐ[ℝ] Module.End ℝ (ℝ × ℝ)` sends `i` to `J`.
+example (J : _root_.AlmostComplexStructure (ℝ × ℝ)) : J.toAlgHom Complex.I = J.toLinearMap :=
+  J.toAlgHom_I
 
 -- The induced complex structure extends the real one.
 example (J : _root_.AlmostComplexStructure (ℝ × ℝ)) :
