@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Subgroup.Ker
 public import WantedExt.GroupTheory.FrobeniusGroupShared
-public import MathlibExt.GroupTheory.Frobenius
+public import MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53
 
 @[expose] public section
 
@@ -34,11 +34,11 @@ Shunkov). UnsolvedMath record UM-00700395 (`KOU-6.53`), dataset ulamai/UnsolvedM
 Frobenius groups are `IsFrobeniusGroup F H` of `FrobeniusGroupShared`, the definition of Problem
 6.53: `G = F ⋊ H` with `H ∩ Hᵍ = 1` for `g ∉ H` and `F \ {1} = G \ ⋃ Hᵍ`, plus non-trivial `F` and
 `H` (with `H = 1` every group would be the kernel of the Frobenius group `G ⋊ 1`, with `F = 1` every
-group would be a complement). The targets are Bludov's two theorems as the zbMATH review Zbl
-0941.20027 states them: every group embeds in the kernel of some Frobenius group, and under such an
-embedding the complement can be any right-ordered group. Right-orderable means some linear order
-invariant under right multiplication; the trivial group is excluded since complements are
-non-trivial.
+group would be a complement). The remaining target is Bludov’s second result (zbMATH review
+Zbl 0941.20027), which allows any nontrivial right-orderable group as the complement. Here
+right-orderable means that some linear order is invariant under right multiplication. The first
+result, embedding any group in a Frobenius kernel, is proved in
+`MathlibExt.GroupTheory.FrobeniusKernelComplementKourovka6Problem53`.
 -/
 
 open MathlibExt.GroupTheory.FrobeniusGroupShared (IsFrobeniusGroup)
