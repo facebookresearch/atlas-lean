@@ -24,10 +24,10 @@ of weight $2$ on $\Gamma_0(N)$, which $f$ is by the [Atkin–Lehner theory](weig
 theory also gives the values of $a_p$ for $p \mid N$ in 2, the sign $\varepsilon$ of 3 and the formula of 4. The reality of $a_p$ for
 $p \nmid N$ is the [self-adjointness argument](weight-two-newform-euler-product-and-sign-proof/reality-of-newform-hecke-eigenvalues.md), and the bound $|a_p| \le 2\sqrt p$ is the
 [Ramanujan–Petersson bound in weight two](weight-two-newform-euler-product-and-sign-proof/ramanujan-petersson-bound-weight-two.md). The continuation, decay and functional equation
-of 3 are the functional equation of the $L$-function of a weight-two Fricke eigenform on $\Gamma_0(N)$ (page
-af_b748ef558f820b6272bd0c4a, `zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md`,
-in the open pull request #11357; this page should link it once that page is on `main`; its sign there is the Fricke
-eigenvalue $-\varepsilon$), applied with the sign of the Atkin–Lehner theory.
+of 3 are Hecke's functional equation for the $L$-function of a weight-two cusp form on $\Gamma_0(N)$ that is an
+eigenform of the Fricke involution, with sign its Fricke eigenvalue $-\varepsilon$: $\Lambda(f, s)$ is the Mellin transform
+$\int_0^\infty f(iy/\sqrt N)\, y^{s - 1}\, dy$, and the Fricke relation $f(i/(\sqrt N y)) = \varepsilon y^2 f(iy/\sqrt N)$, from 3 at
+$\tau = iy/\sqrt N$, exchanges $y$ and $1/y$ in it.
 
 ## Depends on
 

@@ -16,9 +16,8 @@ pole at $w = 1$, and the finite product is holomorphic and nonzero. So $\Psi$ is
 order at $s = 1$ is that of $1/\zeta(2s - 1)$, which is $1$, as $L(\mathrm{Sym}^2 f, 2) \ne 0$. In the vertical strips of
 $\operatorname{Re} s \ge 1$, $L(\mathrm{Sym}^2 f, 2s)$ is bounded by $C e^{2c |\operatorname{Im} s|}$ with $c < \pi/2$, and $1/\zeta(2s - 1)$, away from $s = 1$,
 and the finite product grow at most polynomially, while $\Gamma(s)^2$ decays like $|\operatorname{Im} s|^{2 \operatorname{Re} s - 1} e^{-\pi |\operatorname{Im} s|}$; as
-$2c < \pi$, $\gamma \Psi$ is of rapid decay there. The holomorphy, the simple zero at $1$ and the polynomial growth of $1/\zeta$ on
-$\operatorname{Re} w \ge 1$ are being formalized (in unpublished changes), with the bounds for $\zeta$ and $\zeta'$ in strips next to
-$\operatorname{Re} w = 1$ that they use.
+$2c < \pi$, $\gamma \Psi$ is of rapid decay there. The polynomial growth of $1/\zeta$ on $\operatorname{Re} w \ge 1$, away
+from $w = 1$, comes from bounds for $\zeta$ and $\zeta'$ in strips next to $\operatorname{Re} w = 1$.
 
 ## Depends on
 
