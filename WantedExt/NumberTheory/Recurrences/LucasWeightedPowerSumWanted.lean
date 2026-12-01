@@ -32,38 +32,13 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumAlphaBounds
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumExistsRemaindersWeightedPowerSum
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumLogBoundsNeg
+public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumLogBoundsPos
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumParameterBound
 public import MathlibExt.NumberTheory.Recurrences.LucasWeightedPowerSumRemainderPos
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Logarithmic bounds for weighted Lucas power sums when $y > 0$.** Let $x$ and $y > 0$ be
-integers with $|y + 1| \le x$ and $D = x^2 - 4y > 0$, let $(U_m)$ be the Lucas sequence with
-parameters $(x, y)$, given by $U_0 = 0$, $U_1 = 1$ and $U_{m+2} = x U_{m+1} - y U_m$, and let
-$\alpha = (x + \sqrt{D})/2$. Let $k$ be a natural number and $n$, $p$, $q$ positive integers
-with $\sum_{j=1}^k j U_j^p = U_n^q$. If $k \ge 2$, then
-$\log_\alpha k + p \log_\alpha x + (k - 2)p < q(n - \log_\alpha \sqrt{D})$. If $k \ge 3$, then
-$q \log_\alpha x + (n - 2)q < \log_\alpha k + p(k + 1 - \log_\alpha \sqrt{D}) -
-\log_\alpha(\alpha^p - 1)$.
-
-The hypothesis $D > 0$ is added to the statement of the paper: for $x = 2$, $y = 1$ one has
-$\alpha = 1$, and $\log_\alpha$ is undefined.
-
-Source: Benjamin Earp-Lynch, Simon Earp-Lynch, Omar Kihel and Puntani Pongsumpun, *Extension of the
-Equation ∑ j F_j^p = F_n^q to a Family of Lucas Sequences*, The Fibonacci Quarterly 62 (2024),
-no. 3, Lemma 2.5 (`fq-2024-earplynch07182024-lem-2.5`). -/
-public theorem_wanted weighted_power_sum_log_bounds_of_pos (P : LucasSequenceParams)
-    (hypos : 0 < P.q) (hy : |P.q + 1| ≤ P.p) (hD : 0 < P.p ^ 2 - 4 * P.q) {n k p q : ℕ}
-    (hn : 0 < n) (hp : 0 < p) (hq : 0 < q)
-    (hsol : ∑ j ∈ Finset.Icc 1 k, (j : ℤ) * lucasU P j ^ p = lucasU P n ^ q) :
-    let D : ℝ := P.p ^ 2 - 4 * P.q
-    let α : ℝ := (P.p + Real.sqrt D) / 2
-    (2 ≤ k → Real.logb α k + p * Real.logb α P.p + ((k : ℝ) - 2) * p <
-      q * (n - Real.logb α (Real.sqrt D))) ∧
-    (3 ≤ k → q * Real.logb α P.p + ((n : ℝ) - 2) * q <
-      Real.logb α k + p * ((k : ℝ) + 1 - Real.logb α (Real.sqrt D)) - Real.logb α (α ^ p - 1))
 
 /-- **Valuation of $U_n$ at a prime dividing the discriminant.** Let $x \ge 1$ and $y \ne 0$ be
 coprime integers with $|y + 1| \le x$, let $(U_m)$ be the Lucas sequence with parameters $(x, y)$,
