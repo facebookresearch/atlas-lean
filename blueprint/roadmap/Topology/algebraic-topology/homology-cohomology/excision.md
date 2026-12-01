@@ -16,7 +16,12 @@ a chain in $X\setminus Z$.
 ## Proof depends on
 
 - [Small singular chains for a cover](small-singular-chains.md): the inclusion of small chains is a chain homotopy equivalence. Modulo chains in $A$, the small complex is the relative chain complex of $(X\setminus Z,A\setminus Z)$.
-- [The long exact homology sequence of a short exact sequence of complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md): compare the sequences for the small and ordinary complexes to obtain the relative isomorphisms.
+
+## Proof sketch
+
+The subdivision and homotopy maps preserve the chains supported in
+$A$. They therefore descend to the relative quotients, where the
+chain homotopy equations still hold.
 
 ## Sources
 

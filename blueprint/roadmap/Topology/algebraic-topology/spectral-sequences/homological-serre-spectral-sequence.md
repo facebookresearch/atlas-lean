@@ -26,7 +26,7 @@ In total degree $n$, the limiting entry at $(s,n-s)$ is the quotient of the imag
 ## Proof depends on
 
 - [Exact couples](exact-couples.md): the long exact sequences of consecutive stages assemble the first page and its connecting maps.
-- [The long exact homology sequence of a short exact sequence of complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md): the chain sequence of each pair of consecutive stages with coefficients in $R$ supplies its connecting homomorphism.
+- [Long exact sequence of a pair in singular homology](../singular-homology/homology-long-exact-sequence-pair.md): the lift-and-boundary formula, applied with coefficients in $R$, defines the connecting map for each skeletal pair.
 - [Excision in relative singular homology](../homology-cohomology/excision.md): it separates the relative groups into the contributions over individual cells.
 
 ## Expansion

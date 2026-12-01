@@ -14,9 +14,12 @@ For an increasing filtered chain complex, take $D^1_{p,q}=H_{p+q}(F_pC)$ and $E^
 - [Exactness of sequences of groups](../../../Algebra/modules/exact-sequence-groups.md): the image of each map in the triangle is the kernel of the next.
 - [Filtered complexes](filtered-complexes.md): the successive quotients give the $E^1$ terms of the exact couple.
 
-## Proof depends on
+## Proof sketch
 
-- [The long exact homology sequence of a short exact sequence of complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md): the inclusion, quotient, and connecting maps give the triangle for a filtered chain complex.
+For the filtered-complex example, lift a cycle of $F_pC/F_{p-1}C$
+to $F_pC$ and take the boundary in $F_{p-1}C$. This gives the
+connecting arrow; exactness follows by adjusting representatives by
+boundaries and terms from $F_{p-1}C$.
 
 ## Sources
 

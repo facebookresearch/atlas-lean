@@ -16,8 +16,9 @@ and compatible with suspension.
 Brown's representability theorem for based spaces gives representing
 spaces $E_q$ for the individual degrees. The suspension isomorphisms and
 the suspension-loop adjunction identify the functors represented by $E_q$
-and $\Omega E_{q+1}$. By Yoneda, the representing maps
-$E_q\to\Omega E_{q+1}$ are equivalences. Their adjoints give the structure
+and $\Omega E_{q+1}$. Applying the natural identifications and their
+inverses to the two identity maps produces mutually inverse maps
+$E_q\rightleftarrows\Omega E_{q+1}$ in the homotopy category. Their adjoints give the structure
 maps of an $\Omega$-spectrum representing the graded theory.
 
 ## Depends on
@@ -26,16 +27,13 @@ maps of an $\Omega$-spectrum representing the graded theory.
 - [The category of spectra](spectra.md)
 - [Suspension spectra](suspension-spectra.md)
 
-## Proof depends on
-
-- [Yoneda lemma, applied in the opposite category](../../../CategoryTheory/categories-and-functors/yoneda-lemma.md)
-
 ## Expansion
 
 First isolate degreewise Brown representability on the based homotopy
 category of CW complexes, checking the wedge and Mayer–Vietoris
 conditions. Compare the functors represented by adjacent degrees via
-the given suspension isomorphisms, then use Yoneda to assemble the
+the given suspension isomorphisms, then use the representing identity
+maps to assemble the
 representing spaces into an $\Omega$-spectrum. Finally identify its
 represented groups through the suspension-spectrum adjunction,
 including for disconnected based CW complexes.
