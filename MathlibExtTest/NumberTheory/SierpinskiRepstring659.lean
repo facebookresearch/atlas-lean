@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import MathlibExt.NumberTheory.SierpinskiRepstring659
 
 /-! # Tests for the binary Sierpiński repstrings of 659 -/

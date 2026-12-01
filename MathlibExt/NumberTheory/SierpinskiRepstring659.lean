@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.NumberTheory.RepstringGeomSum
+public import MathlibExt.NumberTheory.SierpinskiRieselRepdigits
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.ModEq
 
 /-!
