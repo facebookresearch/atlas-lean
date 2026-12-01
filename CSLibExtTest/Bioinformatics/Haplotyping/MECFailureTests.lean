@@ -33,7 +33,8 @@ private def inverted : ReadData 3 2 := full fun _ _ => true
 private def origins (i : Fin 3) : Bool := decide (i = 2)
 
 example : (inverted.observedReads 0).card < 2 * inverted.siteErrors ref origins 0 ∧
-    inverted.profiledMEC ref = 0 ∧ inverted.profiledMEC (flipSite ref 0) = 3 := by decide
+    inverted.profiledMEC ref = 0 ∧
+    inverted.profiledMEC (Function.update ref 0 (!ref 0)) = 3 := by decide
 
 example : inverted.IsMEC ref (fun _ => true) := by
   intro g t
@@ -44,21 +45,23 @@ example : inverted.IsMEC ref (fun _ => true) := by
 private def crossed : ReadData 2 2 := full fun i j => decide (i = j)
 
 example : (∀ j, 2 * crossed.siteErrors ref (fun _ => false) j = (crossed.observedReads j).card) ∧
-    crossed.profiledMEC ref = 2 ∧ crossed.profiledMEC (flipSite ref 0) = 0 := by decide
+    crossed.profiledMEC ref = 2 ∧
+    crossed.profiledMEC (Function.update ref 0 (!ref 0)) = 0 := by decide
 
 -- Equality in the column threshold need not give a strict descent, even with close rows.
 private def tied : ReadData 2 2 := full fun i j => decide (i = 1 ∧ j = 0)
 
 example : (∀ i, 2 * tied.rowFlips ref i false ≤ (tied.covered i).card) ∧
     2 * tied.siteErrors ref (fun _ => false) 0 = (tied.observedReads 0).card ∧
-    tied.profiledMEC (flipSite ref 0) = tied.profiledMEC ref := by decide
+    tied.profiledMEC (Function.update ref 0 (!ref 0)) = tied.profiledMEC ref := by decide
 
 -- Rows 10, 10, 01. The flipped candidate improves even with the origins frozen; choosing
 -- its own minimizing origins makes its score strictly better still.
 private def splitReads : ReadData 3 2 := full fun i j => decide ((i = 2) ↔ (j = 1))
 
-example : splitReads.profiledMEC ref = 3 ∧ splitReads.flips (flipSite ref 0) (fun _ => false) = 2 ∧
-    splitReads.profiledMEC (flipSite ref 0) = 0 := by decide
+example : splitReads.profiledMEC ref = 3 ∧
+    splitReads.flips (Function.update ref 0 (!ref 0)) (fun _ => false) = 2 ∧
+    splitReads.profiledMEC (Function.update ref 0 (!ref 0)) = 0 := by decide
 
 example (t : Fin 3 → Bool) : ¬ splitReads.IsMEC ref t ∧ ¬ splitReads.IsMEC (fun _ => true) t :=
   splitReads.not_isMEC_of_site_majority ref (fun _ => false) 0 (by decide) (by decide) t
@@ -101,7 +104,8 @@ private theorem sparse_law (p : I) : (sparse.errorLaw p).real (safe sparse) =
   have c3 : (sparse.observedReads 3).card = 0 := by decide
   norm_num [Fin.prod_univ_four, c0, c1, c2, c3, sum_range_succ, sq]
 
-example : (sparse.errorLaw ⟨1 / 4, by constructor <;> norm_num⟩).real (safe sparse) = 675 / 1024 := by
+example : (sparse.errorLaw ⟨1 / 4, by constructor <;> norm_num⟩).real (safe sparse) =
+    675 / 1024 := by
   rw [sparse_law]
   norm_num
 

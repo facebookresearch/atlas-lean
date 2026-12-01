@@ -123,12 +123,9 @@ theorem flips_eq_sum_siteErrors (h : Fin m → Bool) (s : Fin n → Bool) :
   rw [sum_comm]
   simp only [sum_filter, mem_filter, mem_univ, true_and, ite_and]
 
-/-- Invert just the candidate allele at `k`. -/
-def flipSite (h : Fin m → Bool) (k : Fin m) (j : Fin m) : Bool :=
-  if j = k then !h j else h j
-
 private lemma siteErrors_flip_add (h : Fin m → Bool) (s : Fin n → Bool) (k : Fin m) :
-    D.siteErrors (flipSite h k) s k + D.siteErrors h s k = (D.observedReads k).card := by
+    D.siteErrors (Function.update h k (!h k)) s k + D.siteErrors h s k =
+      (D.observedReads k).card := by
   unfold siteErrors
   rw [add_comm]
   convert (D.observedReads k).card_filter_add_card_filter_not
@@ -138,30 +135,31 @@ private lemma siteErrors_flip_add (h : Fin m → Bool) (s : Fin n → Bool) (k :
   intro i hi
   have hc : k ∈ D.covered i := (mem_filter.mp hi).2
   obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.1 (D.mem_covered.1 hc)
-  cases a <;> cases hh : h k <;> cases s i <;> simp [ha, flipSite, hh]
+  cases a <;> cases h k <;> cases s i <;> simp [ha]
 
 /-- Exact comparison at *fixed* origins: mismatches in the flipped column become matches
 and matches become mismatches. -/
-theorem flips_flipSite_add (h : Fin m → Bool) (s : Fin n → Bool) (k : Fin m) :
-    D.flips (flipSite h k) s + 2 * D.siteErrors h s k = D.flips h s + (D.observedReads k).card := by
+theorem flips_update_add (h : Fin m → Bool) (s : Fin n → Bool) (k : Fin m) :
+    D.flips (Function.update h k (!h k)) s + 2 * D.siteErrors h s k =
+      D.flips h s + (D.observedReads k).card := by
   rw [D.flips_eq_sum_siteErrors, D.flips_eq_sum_siteErrors,
     ← add_sum_erase _ _ (mem_univ k), ← add_sum_erase _ (D.siteErrors h s) (mem_univ k)]
-  have he : ∑ j ∈ univ.erase k, D.siteErrors (flipSite h k) s j =
+  have he : ∑ j ∈ univ.erase k, D.siteErrors (Function.update h k (!h k)) s j =
       ∑ j ∈ univ.erase k, D.siteErrors h s j := by
-    exact sum_congr rfl fun j hj => by simp [siteErrors, flipSite, ne_of_mem_erase hj]
+    exact sum_congr rfl fun j hj => by simp [siteErrors, ne_of_mem_erase hj]
   rw [he]
   have := D.siteErrors_flip_add h s k
   omega
 
 /-- If each read has at most half its observed calls wrong relative to its true copy, a strict
 error majority at `k` gives a lower MEC after the reads may choose their copies anew. -/
-theorem profiledMEC_flipSite_lt (h : Fin m → Bool) (s : Fin n → Bool) (k : Fin m)
+theorem profiledMEC_update_lt (h : Fin m → Bool) (s : Fin n → Bool) (k : Fin m)
     (hrow : ∀ i, 2 * D.rowFlips h i (s i) ≤ (D.covered i).card)
     (hsite : (D.observedReads k).card < 2 * D.siteErrors h s k) :
-    D.profiledMEC (flipSite h k) < D.profiledMEC h := by
+    D.profiledMEC (Function.update h k (!h k)) < D.profiledMEC h := by
   rw [(D.profiledMEC_eq_flips_iff h s).2 hrow]
   apply (D.profiledMEC_le_flips _ s).trans_lt
-  have := D.flips_flipSite_add h s k
+  have := D.flips_update_add h s k
   omega
 
 /-- Suppose every read is at least as close to its true copy as to the opposite copy (ties
@@ -171,10 +169,10 @@ theorem not_isMEC_of_site_majority (h : Fin m → Bool) (s : Fin n → Bool) (k 
     (hrow : ∀ i, 2 * D.rowFlips h i (s i) ≤ (D.covered i).card)
     (hsite : (D.observedReads k).card < 2 * D.siteErrors h s k) (t : Fin n → Bool) :
     ¬ D.IsMEC h t ∧ ¬ D.IsMEC (fun j => !h j) t := by
-  have hlt := D.profiledMEC_flipSite_lt h s k hrow hsite
+  have hlt := D.profiledMEC_update_lt h s k hrow hsite
   constructor <;> intro hmin
   · exact hlt.not_ge ((D.exists_isMEC_iff _).1 ⟨t, hmin⟩ _)
-  · have hle := (D.exists_isMEC_iff _).1 ⟨t, hmin⟩ (flipSite h k)
+  · have hle := (D.exists_isMEC_iff _).1 ⟨t, hmin⟩ (Function.update h k (!h k))
     rw [D.profiledMEC_not] at hle
     exact hlt.not_ge hle
 
