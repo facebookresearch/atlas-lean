@@ -17,10 +17,24 @@ public import Mathlib.Data.Rat.Defs
 /-!
 # Substring complexity from adjacent suffixes
 
-Phan, Gao, Tran and Vo, *How genome complexity can explain the difficulty of aligning reads to
-genomes* (2015), Lemmas 1–3, count nonempty substrings and the positions occupied by repeated
-words of a fixed length. Occurrences may overlap. The suffix array has one row per nonempty
-suffix; its LCP array has one entry per **edge**, with no initial or final sentinel.
+For a text `s` of length `n`, a substring value is counted once even when it occurs at several
+overlapping starts. In contrast, a repeated nonempty `k`-mer contributes all of its starts to the
+repeat count. The empty pattern matches at all `n + 1` text boundaries but does not contribute
+to either count. The all-length distinctness rate is undefined on empty text; both length-`k`
+rates are undefined unless `0 < k ≤ n`.
+
+For a linearly ordered alphabet, the suffix array orders the `n` nonempty suffixes. Its LCP array
+has one length per pair of adjacent rows, with no sentinel. Summing those lengths corrects the
+triangular count of intervals for duplicate substring values. At positive `k`, the first row of
+each full `k`-prefix class contributes one distinct value; a maximal run of `h` LCP edges at
+least `k` contributes `h + 1` repeat starts. The scan costs below count visits to supplied rows or
+edges only, not array construction or machine instructions.
+
+## References
+
+* V. Phan, S. Gao, Q. Tran and N. S. Vo, *How genome complexity can explain the difficulty of
+  aligning reads to genomes*, BMC Bioinformatics 16 (Suppl 17), S3 (2015), Methods, Lemmas 1–3.
+  https://doi.org/10.1186/1471-2105-16-S17-S3
 -/
 
 @[expose] public section
@@ -34,8 +48,9 @@ open Cslib.Bioinformatics.Indexing.SuffixArraySearch
 
 variable {α : Type*}
 
-/-- Number of text positions starting with `p`, including overlapping matches. The empty
-pattern occurs at the `n + 1` boundaries; it is not counted in substring complexity. -/
+/-- Count the boundaries `i` of the text `s` at which `p` is a prefix of `s.drop i`.
+Overlapping starts count separately. In particular, the empty pattern occurs at all
+`s.length + 1` boundaries. -/
 def occurrenceCount [DecidableEq α] (s p : List α) : ℕ :=
   ((List.range (s.length + 1)).filter fun i => p.isPrefixOf (s.drop i)).length
 
@@ -66,8 +81,9 @@ private theorem card_prefixes [DecidableEq α] (lo hi : ℕ) (x : List α) :
 private def wordsAt [DecidableEq α] (s : List α) (lo hi : ℕ) (indices : List ℕ) :=
   indices.toFinset.biUnion fun i => prefixes lo hi (suffix s i)
 
-/-- Distinct substring values with lengths in `(lo, hi]`, enumerated by text position, without
-sorting suffixes. In particular `(0, n]` counts every nonempty value once. -/
+/-- The finite set of distinct contiguous substrings of `s` with lengths in `(lo, hi]`.
+A value appears only once, no matter how many starts it has. The empty word is excluded;
+`lo = 0` and `hi = s.length` select every nonempty substring. -/
 def substrings [DecidableEq α] (s : List α) (lo hi : ℕ) : Finset (List α) :=
   (List.range s.length).toFinset.biUnion fun i =>
     (Finset.Ioc lo (min hi (suffix s i).length)).image fun q => (suffix s i).take q
@@ -77,7 +93,8 @@ private theorem wordsAt_cons [DecidableEq α] (s : List α) (lo hi i : ℕ) (is 
   ext p
   simp [wordsAt]
 
-/-- A value is counted precisely when it has the requested length and a genuine text occurrence. -/
+/-- A word `p` belongs to `substrings s lo hi` if and only if `lo < p.length ≤ hi` and
+`p` occurs at least once in `s`. Occurrences may overlap. -/
 theorem mem_substrings [DecidableEq α] (s p : List α) (lo hi : ℕ) :
     p ∈ substrings s lo hi ↔ lo < p.length ∧ p.length ≤ hi ∧ 0 < occurrenceCount s p := by
   change p ∈ wordsAt s lo hi (List.range s.length) ↔ _
@@ -155,8 +172,13 @@ private theorem triangular (n : ℕ) :
     simpa [Function.comp_def, Nat.mul_succ, Nat.succ_mul, Nat.mul_two, Nat.add_assoc,
       Nat.add_left_comm, Nat.add_comm] using congrArg (fun t => (n + 1) * 2 + t) ih
 
-/-- Lemma 1: deleting one duplicate for each nonempty common prefix of adjacent suffixes
-leaves exactly the distinct nonempty substrings. -/
+/-- For a text `s` of length `n` over a linearly ordered alphabet, the number of distinct
+nonempty substrings is `n * (n + 1) / 2 - (lcpArray s).sum`. The first term counts all nonempty
+intervals; each common prefix of adjacent suffixes accounts for one duplicate. At `n = 0` both
+terms are zero.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Lemma 1. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 theorem distinct_substrings_eq [LinearOrder α] (s : List α) :
     (substrings s 0 s.length).card = s.length * (s.length + 1) / 2 - (lcpArray s).sum := by
   have h := count_balance s 0 s.length _ (pairwise_suffix_suffixArray s)
@@ -169,16 +191,19 @@ theorem distinct_substrings_eq [LinearOrder α] (s : List α) :
   have ht := triangular s.length
   omega
 
-/-- One left-to-right row scan. Rows consume a start and an incoming LCP length together;
-`0 :: edges` supplies the virtual incoming edge for the first row. The second result counts
-exactly the visited rows (not machine instructions). -/
+/-- Pair the supplied starts `is` and incoming LCP lengths `ds` in order. Return `(c, v)`,
+where `c` counts pairs `(i, d)` satisfying `d < k` and `k ≤ n - i`, and `v` is the number of
+pairs visited. Stop at the shorter input. For a text of length `n`, its suffix array and
+`0 :: lcpArray s` supply the starts and incoming lengths; the first row has no predecessor. -/
 def distinctScan (n k : ℕ) : List ℕ → List ℕ → ℕ × ℕ
   | i :: is, d :: ds =>
     let t := distinctScan n k is ds
     ((if d < k ∧ k ≤ n - i then 1 else 0) + t.1, 1 + t.2)
   | _, _ => (0, 0)
 
-/-- Exact number of row visits, also for unequal input lengths. -/
+/-- For any starts `is` and incoming lengths `ds`, the second component of
+`distinctScan n k is ds` is `min is.length ds.length`, even for unequal lengths. This counts
+paired row visits, not the cost of constructing the inputs. -/
 theorem distinctScan_steps (n k : ℕ) (is ds : List ℕ) :
     (distinctScan n k is ds).2 = min is.length ds.length := by
   induction is generalizing ds with
@@ -217,8 +242,13 @@ private theorem edges_fit {α : Type*} [DecidableEq α] (s : List α) (is : List
         apply ih (lcp (suffix s x) (suffix s y)) _ i d hm
         simpa using lcp_le_right (suffix s x) (suffix s y)
 
-/-- Lemma 2: count a row only if it fits a full `k` letters and its incoming LCP is below `k`.
-At `k = 0` both sides are zero by the nonempty-word convention. -/
+/-- For a text `s` of length `n` over a linearly ordered alphabet, the number of distinct
+nonempty length-`k` substrings equals the number of suffix-array rows with start `i` and incoming
+LCP `d` satisfying `d < k ≤ n - i`. Pair `suffixArray s` with `0 :: lcpArray s` so the first row
+has incoming length zero. Both counts are zero for `k = 0` or `k > n`.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Lemma 2. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 theorem distinct_kmers_eq [LinearOrder α] (s : List α) (k : ℕ) :
     (substrings s (k - 1) k).card =
       (distinctScan s.length k (suffixArray s) (0 :: lcpArray s)).1 := by
@@ -238,8 +268,9 @@ theorem distinct_kmers_eq [LinearOrder α] (s : List α) (k : ℕ) :
     rw [← hs]
     exact Nat.add_right_cancel (h.trans hb.symm)
 
-/-- Total number of positions occupied by repeated length-`k` words. Each distinct word
-with at least two occurrences contributes its full multiplicity, not one or one fewer. -/
+/-- Count the starts in `s` of nonempty length-`k` words occurring at least twice. Each
+such word contributes its full number of occurrences, including overlapping starts and the first
+start. The count is zero at `k = 0` or `k > s.length`. -/
 def repeatedPositions [DecidableEq α] (s : List α) (k : ℕ) : ℕ :=
   ∑ p ∈ substrings s (k - 1) k, if 1 < occurrenceCount s p then occurrenceCount s p else 0
 
@@ -311,9 +342,11 @@ private theorem increment_eq [LinearOrder α] (s p : List α) (i : ℕ) (is : Li
     · have hc : freq s p (j :: js) = 0 := by omega
       simp [hc, increment, adjLcp, bonus, hd]
 
-/-- Scan the LCP edges with `r` high edges already pending. Each low edge or the end closes
-one maximal nonempty run, contributing its edge count plus one. Returns mass and edge visits.
-Start with `r = 0`; at `k = 0` no edge qualifies (nonempty words only). -/
+/-- Scan any list of edge lengths `ds`, starting with `r` qualifying edges carried from the
+preceding chunk. An edge qualifies exactly when `0 < k` and its length is at least `k`. Return
+the sum of `h + 1` for nonempty runs of `h` qualifying edges (including the carry), together with
+`ds.length` visits. Both a low edge and end-of-input close a pending run. For a whole LCP array
+start with `r = 0`; at `k = 0` no new edge qualifies. -/
 def repeatScan (k : ℕ) : ℕ → List ℕ → ℕ × ℕ
   | r, [] => (if r = 0 then 0 else r + 1, 0)
   | r, d :: ds =>
@@ -324,7 +357,9 @@ def repeatScan (k : ℕ) : ℕ → List ℕ → ℕ × ℕ
       let t := repeatScan k 0 ds
       ((if r = 0 then 0 else r + 1) + t.1, t.2 + 1)
 
-/-- The exact cost in input edges visited, excluding construction of either index. -/
+/-- For every threshold `k`, incoming run length `r` and edge list `edges`, the second
+component of `repeatScan k r edges` equals `edges.length`: one visit per supplied edge, whether
+or not it qualifies. Constructing the suffix and LCP arrays is not part of this count. -/
 theorem repeatScan_steps (k r : ℕ) (edges : List ℕ) :
     (repeatScan k r edges).2 = edges.length := by
   induction edges generalizing r with
@@ -339,7 +374,10 @@ def runLengths (k : ℕ) : ℕ → List ℕ → List ℕ
   | r, d :: ds => if 0 < k ∧ k ≤ d then runLengths k (r + 1) ds
     else if r = 0 then runLengths k 0 ds else r :: runLengths k 0 ds
 
-/-- Each run of `r` edges contributes `r + 1` positions, including its first row. -/
+/-- For any edge list `ds`, threshold `k` and carry `r`, the first component of
+`repeatScan k r ds` equals the sum of `h + 1` over all lengths `h` in `runLengths k r ds`.
+For a complete array start at `r = 0`: each nonempty run of `h` edges covers `h + 1` suffix
+rows. No edge qualifies when `k = 0`. -/
 theorem repeatScan_eq_sum_runs (k r : ℕ) (ds : List ℕ) :
     (repeatScan k r ds).1 = ((runLengths k r ds).map (· + 1)).sum := by
   induction ds generalizing r with
@@ -422,8 +460,13 @@ private theorem mass_eq_scan [LinearOrder α] (s : List α) (k : ℕ) (is : List
     | nil => rfl
     | cons j js => rw [adjLcp, repeatScan_cons, Nat.add_comm]
 
-/-- Lemma 3: the scan of the canonical LCP array counts overlapping occurrences of all and
-only repeated `k`-mers, with multiplicity. -/
+/-- For a text `s` over a linearly ordered alphabet, the number of starts of repeated
+nonempty `k`-mers equals the first component of `repeatScan k 0 (lcpArray s)`. For `k > 0`,
+a maximal run of `h` adjacent LCPs at least `k` contributes `h + 1` starts, counting overlapping
+occurrences separately. Both counts are zero for `k = 0` or `k > s.length`.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Lemma 3. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 theorem repeatedPositions_eq_scan [LinearOrder α] (s : List α) (k : ℕ) :
     repeatedPositions s k = (repeatScan k 0 (lcpArray s)).1 := by
   rw [lcpArray, ← mass_eq_scan s k _ (pairwise_suffix_suffixArray s)
@@ -434,8 +477,10 @@ theorem repeatedPositions_eq_scan [LinearOrder α] (s : List α) (k : ℕ) :
   rw [freq_sa s p (by intro he; simp [he] at h; omega)]
   rfl
 
-/-- A maximal nonempty run with edge indices `[a, b)`. Its incident suffix rows are `[a, b]`.
-Neither imaginary boundary edge is read. -/
+/-- The nonempty half-open interval `[a, b)` is a maximal run in `ds` at positive threshold
+`k`: `a < b ≤ ds.length`, every edge in the interval is at least `k`, and each immediate neighbor,
+if present, is below `k`. For an LCP array these edges join the suffix rows from `a` through `b`,
+both included. At `k = 0` the predicate is false. -/
 def MaximalRun (ds : List ℕ) (k a b : ℕ) : Prop :=
   0 < k ∧ a < b ∧ b ≤ ds.length ∧ (∀ j, a ≤ j → j < b → k ≤ ds.getD j 0) ∧
     (a = 0 ∨ ds.getD (a - 1) 0 < k) ∧ (b = ds.length ∨ ds.getD b 0 < k)
@@ -458,9 +503,10 @@ private theorem edge_lookup [LinearOrder α] (s : List α) (j : ℕ) (h : j + 1 
     (lcpArray s).getD j 0 = lcp (row s j) (row s (j + 1)) :=
   adj_lookup s _ _ (by simpa using h)
 
-/-- The maximal runs are exactly the occurrence classes of repeated words: the canonical
-suffix-array search for their common `k`-prefix returns precisely the incident rows. Conversely,
-any search interval of at least two rows yields both strict run boundaries. -/
+/-- For a positive length `k` and text `s` over a linearly ordered alphabet, `[a, b)` is a
+maximal run of edges of `lcpArray s` at least `k` if and only if `a < b` and some length-`k` word
+has suffix-array search interval `[a, b + 1)`. The edge run and row interval differ by one
+because both rows incident to the last edge match the word. -/
 theorem maximalRun_iff_search [LinearOrder α] (s : List α) {k a b : ℕ} (hk : 0 < k) :
     MaximalRun (lcpArray s) k a b ↔ a < b ∧
       ∃ p : List α, p.length = k ∧ saSearch s p = (a, b + 1) := by
@@ -532,8 +578,10 @@ theorem maximalRun_iff_search [LinearOrder α] (s : List α) {k a b : ℕ} (hk :
         have := (spec (b + 1) (by omega)).mpr hm
         omega
 
-/-- The size of the suffix-array search interval for a nonempty pattern is its actual number
-of occurrences in the text. In particular a maximal run `[a, b)` has multiplicity `b + 1 - a`. -/
+/-- For any nonempty pattern `p` in a text `s` over a linearly ordered alphabet, the
+number of overlapping occurrences is `ep - sp`, where `saSearch s p = (sp, ep)`. An absent
+pattern has width zero. The nonempty-pattern hypothesis matters: the suffix array lacks the
+terminal empty suffix, whereas the empty pattern matches at all `s.length + 1` boundaries. -/
 theorem occurrenceCount_eq_interval [LinearOrder α] (s p : List α) (hp : p ≠ []) :
     occurrenceCount s p = (saSearch s p).2 - (saSearch s p).1 := by
   let sa := suffixArray s
@@ -559,14 +607,20 @@ theorem occurrenceCount_eq_interval [LinearOrder α] (s p : List α) (hp : p ≠
       exact ⟨by omega, (saSearch_spec s p j (by omega)).mp h⟩
   rw [hinter, Nat.card_Ico]
 
-/-- Compute distinct nonempty substrings from the supplied edge list in one `List.foldl`.
-The second accumulator is incremented only by a visit to an actual edge. -/
+/-- For any natural `n` and supplied edge lengths `edges`, return
+`(n * (n + 1) / 2 - edges.sum, edges.length)` in one fold. Subtraction truncates at zero.
+The first component counts distinct nonempty substrings when `n` is the text length and `edges`
+is its canonical LCP array; arbitrary inputs need not come from a text. -/
 def substringScan (n : ℕ) (edges : List ℕ) : ℕ × ℕ :=
   let t := edges.foldl (fun (acc : ℕ × ℕ) d => (acc.1 + d, acc.2 + 1)) (0, 0)
   (n * (n + 1) / 2 - t.1, t.2)
 
-/-- Correct count and exact number of visited edges for the total-substring scan.
-Neither the cost of sorting suffixes nor the cost of constructing LCPs is included. -/
+/-- For a text `s` of length `n` over a linearly ordered alphabet, scanning `lcpArray s`
+returns the number of distinct nonempty substrings and exactly `n - 1` edge visits (zero when
+`n = 0`). The visits count supplied edges, not construction of the suffix or LCP array.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Lemma 1. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 theorem substringScan_spec [LinearOrder α] (s : List α) :
     substringScan s.length (lcpArray s) = ((substrings s 0 s.length).card, s.length - 1) := by
   have fold (ds : List ℕ) (a b : ℕ) :
@@ -577,46 +631,80 @@ theorem substringScan_spec [LinearOrder α] (s : List α) :
     | cons d ds ih => simp [ih, Nat.add_assoc, Nat.add_comm 1]
   simp [substringScan, fold, distinct_substrings_eq]
 
-/-- Distinctness over all nonempty substrings, undefined for the empty input. -/
+/-- For nonempty `s` of length `n`, return `some` of the number of distinct nonempty
+substring values divided by `n * (n + 1) / 2`, the number of nonempty intervals in the text.
+Return `none` for the empty text.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Methods, definition of D. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 def distinctRate [DecidableEq α] (s : List α) : Option ℚ :=
   if s.length = 0 then none else some ((substrings s 0 s.length).card /
     ((s.length * (s.length + 1) / 2 : ℕ) : ℚ))
 
-/-- Fraction of the `n-k + 1` valid starts represented by distinct word values. -/
+/-- For a text `s` of length `n` and `0 < k ≤ n`, return `some` of the number of distinct
+length-`k` substring values divided by `n - k + 1`, the number of valid starts. Return `none`
+when `k = 0` or `k > n`.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Methods, definition of Dₖ. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 def kmerRate [DecidableEq α] (s : List α) (k : ℕ) : Option ℚ :=
   if 0 < k ∧ k ≤ s.length then
     some ((substrings s (k - 1) k).card / ((s.length - k + 1 : ℕ) : ℚ)) else none
 
-/-- Fraction of valid starts at which a repeated `k`-mer occurs, including its first occurrence. -/
+/-- For a text `s` of length `n` and `0 < k ≤ n`, return `some` of the fraction of its
+`n - k + 1` valid starts whose length-`k` word occurs at least twice. Count every matching start,
+including the first and overlaps. Return `none` when `k = 0` or `k > n`.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Methods, definition of Rₖ. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 def repeatRate [DecidableEq α] (s : List α) (k : ℕ) : Option ℚ :=
   if 0 < k ∧ k ≤ s.length then
     some (repeatedPositions s k / ((s.length - k + 1 : ℕ) : ℚ)) else none
 
-/-- The normalized form of Lemma 1. -/
+/-- For a nonempty text `s` of length `n` over a linearly ordered alphabet, let
+`T = n * (n + 1) / 2`. Then `distinctRate s` is `some ((T - (lcpArray s).sum) / T)`, with a
+rational quotient: `T` counts nonempty intervals and the numerator counts their distinct values.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Lemma 1. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 theorem distinctRate_eq [LinearOrder α] (s : List α) (hn : s.length ≠ 0) :
     distinctRate s = some (((s.length * (s.length + 1) / 2 - (lcpArray s).sum : ℕ) : ℚ) /
       ((s.length * (s.length + 1) / 2 : ℕ) : ℚ)) := by
   simp [distinctRate, hn, distinct_substrings_eq]
 
-/-- The normalized form of Lemma 2, for lengths with at least one valid start. -/
+/-- For a text `s` of length `n` over a linearly ordered alphabet and `0 < k ≤ n`,
+`kmerRate s k` is `some (c / (n - k + 1))`. Here `c` is the count returned by `distinctScan` on
+`suffixArray s` and `0 :: lcpArray s`: one row per start `i` with incoming LCP `d < k ≤ n - i`.
+The division is rational.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Lemma 2. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 theorem kmerRate_eq [LinearOrder α] (s : List α) (k : ℕ) (hk : 0 < k ∧ k ≤ s.length) :
     kmerRate s k = some ((distinctScan s.length k (suffixArray s) (0 :: lcpArray s)).1 /
       ((s.length - k + 1 : ℕ) : ℚ)) := by
   simp [kmerRate, hk, distinct_kmers_eq]
 
-/-- The normalized form of Lemma 3. The sum of `r + 1` over edge runs is the numerator, not
-itself a rate: the denominator is the number of possible length-`k` starts. -/
+/-- For a text `s` of length `n` over a linearly ordered alphabet and `0 < k ≤ n`, let `M`
+be the sum of `h + 1` over the lengths `h` of maximal runs of edges in `lcpArray s` at least `k`.
+Then `repeatRate s k` is `some (M / (n - k + 1))`, with a rational quotient. A run counts all
+starts of its repeated word, not just the starts after the first.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Lemma 3. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 theorem repeatRate_eq [LinearOrder α] (s : List α) (k : ℕ) (hk : 0 < k ∧ k ≤ s.length) :
     repeatRate s k = some (((((runLengths k 0 (lcpArray s)).map (· + 1)).sum : ℕ) : ℚ) /
       ((s.length - k + 1 : ℕ) : ℚ)) := by
   simp [repeatRate, hk, repeatedPositions_eq_scan, repeatScan_eq_sum_runs]
 
-/-- The number of distinct length-`k` words occurring exactly `r` times (positive support). -/
+/-- Count distinct nonempty length-`k` words occurring in `s` exactly `r` times, allowing
+overlapping starts. Absent words are not counted: `spectrum s k 0 = 0`. For `k = 0` or
+`k > s.length` the count is zero for every `r`. -/
 def spectrum [DecidableEq α] (s : List α) (k r : ℕ) : ℕ :=
   ((substrings s (k - 1) k).filter (fun p => occurrenceCount s p = r)).card
 
-/-- Grouping the repeat numerator by multiplicity gives the weighted frequency spectrum.
-`C(k,r)` counts values; the factor `r` turns them into positions. -/
+/-- For a text `s` of length `n`, the number of repeated nonempty length-`k` word starts
+is the sum of `r * spectrum s k r` for `1 < r ≤ n`. Each spectrum entry counts distinct words;
+weighting by `r` counts all their starts. Both sides are zero at `k = 0` or `k > n`. -/
 theorem repeatedPositions_eq_spectrum [DecidableEq α] (s : List α) (k : ℕ) :
     repeatedPositions s k = ∑ r ∈ Finset.Ioc 1 s.length, r * spectrum s k r := by
   let words := (substrings s (k - 1) k).filter fun p => 1 < occurrenceCount s p
@@ -644,8 +732,12 @@ theorem repeatedPositions_eq_spectrum [DecidableEq α] (s : List α) (k : ℕ) :
     grind
   simp [eqs, spectrum, Nat.mul_comm]
 
-/-- The frequency-spectrum formula for the rate includes the divisor `n - k + 1`.
-Without that divisor the weighted spectrum computes the repeat *count*. -/
+/-- For a text `s` of length `n` and `0 < k ≤ n`, `repeatRate s k` is `some` of the sum
+of `r * spectrum s k r` over `1 < r ≤ n`, divided by `n - k + 1`. The unnormalized weighted
+sum counts repeat starts; it is the numerator, not the rate.
+
+Source: V. Phan, S. Gao, Q. Tran and N. S. Vo, BMC Bioinformatics 16 (Suppl 17), S3 (2015),
+Methods, length-sensitive measures of complexity. https://doi.org/10.1186/1471-2105-16-S17-S3 -/
 theorem repeatRate_eq_spectrum [DecidableEq α] (s : List α) (k : ℕ) (hk : 0 < k ∧ k ≤ s.length) :
     repeatRate s k = some (((∑ r ∈ Finset.Ioc 1 s.length, r * spectrum s k r : ℕ) : ℚ) /
       ((s.length - k + 1 : ℕ) : ℚ)) := by
