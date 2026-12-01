@@ -41,12 +41,13 @@ the allelic fraction `germlineAF` of the heterozygous allele `B`), and the log�
 total intensity relative to a normal diploid site, is `log₂ (total / 2)` (`logR`). The allelic
 imbalance is `|ΔBAF| = |BAF - 1/2|` (`allelicImbalance`).
 
-**Conventions.** As in the source, the BAF is the share of `B`. Each alteration here lowers the
-share of `B`, so `BAF = 1/2 - |ΔBAF|` and the share of `A` is `1/2 + |ΔBAF|`; at a site whose `B`
-allele lies on the other homologue the roles of the alleles swap and `BAF = 1/2 + |ΔBAF|`, which
-gives the source's two heterozygote BAF bands `1/2 ± |ΔBAF|`. The fraction `c` lies in `[0, 1]`.
-The definitions are total functions of a real `c`; outside `[0, 1]` they are only the values of
-their formulas, and each statement says which `c` it needs.
+**Conventions.** As in the source, the BAF is the share of `B`. No alteration here raises the share
+of `B`, so for `c ∈ [0, 1]` the BAF is `1/2 - |ΔBAF|` and the share of `A` is `1/2 + |ΔBAF|`. The
+source's two heterozygote BAF bands `1/2 ± |ΔBAF|` are the two orientations of a site:
+`1/2 - |ΔBAF|` here, and `1/2 + |ΔBAF|` at a site whose `B` allele lies on the homologue that is
+kept or gained, where the roles of the alleles swap. The fraction `c` lies in `[0, 1]`; the
+definitions are total functions of a real `c`, which outside `[0, 1]` are only the values of their
+formulas, and each statement says which `c` it needs.
 
 ## Main results
 
@@ -54,11 +55,11 @@ their formulas, and each statement says which `c` it needs.
 a loss, `c / 2` for a copy-neutral loss of heterozygosity and `c / (2 (2 + c))` for a gain, and
 that each is strictly increasing in `c` on `[0, 1]` and vanishes at `c = 0`. To first order in `c`
 the point `(LRR, |ΔBAF|)` of an event moves from the origin along `(-1 / (2 ln 2), 1 / 4)`,
-`(0, 1 / 2)` or `(1 / (2 ln 2), 1 / 4)`, three lines through the origin on which the events of each
-type lie to first order, and all three points tend to the origin as `c → 0`. The theorem also
-states the recovery of `c` from `|ΔBAF|` once the event type is known (`cellFraction`, the source's
-mosaic proportion), and that a copy-neutral loss of heterozygosity produces the largest imbalance
-at each cell fraction.
+`(0, 1 / 2)` or `(1 / (2 ln 2), 1 / 4)`: to first order the events of each type lie on the line
+through the origin in that direction, three lines in all, and all three points tend to the origin
+as `c → 0`. The theorem also states the recovery of `c` from `|ΔBAF|` once the event type is known
+(`cellFraction`, the source's mosaic proportion), and that no event produces a larger imbalance
+than a copy-neutral loss of heterozygosity at the same cell fraction.
 
 ## References
 
@@ -412,9 +413,9 @@ that are `B`, the allelic imbalance `|ΔBAF| = |BAF - 1/2|` and the log₂ R rat
 * to first order in `c` as `c` decreases to `0`, the point `(LRR, |ΔBAF|)` is
   `c (-1 / (2 ln 2), 1 / 4)` for the loss, `c (0, 1 / 2)` for the copy-neutral loss of
   heterozygosity and `c (1 / (2 ln 2), 1 / 4)` for the gain: these are the right derivatives of the
-  point at `c = 0`, where it is the origin, so to first order the events of each type lie on one of
-  three lines through the origin. The copy-neutral loss of heterozygosity leaves the `LRR` at `0`
-  for every `c`;
+  point at `c = 0`, where it is the origin, so that to first order the events of each type lie on
+  the line through the origin in that direction, three lines, one per event type. The copy-neutral
+  loss of heterozygosity leaves the `LRR` at `0` for every `c`;
 * for each event type the point `(LRR, |ΔBAF|)` tends to the origin as `c` decreases to `0`;
 * once the event type is known, `cellFraction` recovers `c ∈ [0, 1]` from `|ΔBAF|`;
 * for `c ∈ [0, 1]`, no event has a larger `|ΔBAF|` than the copy-neutral loss of heterozygosity,
