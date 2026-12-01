@@ -2,6 +2,8 @@
 
 Mathematical biology models populations, genomes, biochemical networks and physiological systems, from coalescents and reaction dynamics to metabolism, organ function and the algorithms that read biological sequences.
 
+The [mathematical-biology reading guide](https://github.com/facebookresearch/atlas-lean/blob/main/docs/teaching/mathematical-biology/README.md) organizes recent mathematical papers by field and links to roadmap statements that cite them.
+
 [Population genetics](population-genetics/README.md) follows allele frequencies under drift, selection and mutation.
 Over half of it is the [diffusion theory](population-genetics/diffusion-theory/README.md) of the Wright–Fisher
 diffusion, from Kimura's fixation probability $(1 - e^{-2\sigma x})/(1 - e^{-2\sigma})$ for an allele at frequency
@@ -49,4 +51,5 @@ compatibility class.
 - [Mathematical epidemiology](epidemiology/README.md)
 - [Molecular evolution](molecular-evolution/README.md)
 - [Conservation genetics](conservation-genetics/README.md)
+- [Biophysics](biophysics/README.md)
 - [Not yet classified](not-yet-classified/README.md)
