@@ -100,6 +100,39 @@
         ],
         "comparison": "The question is compositeness of every Fermat number with index strictly greater than4, not merely finiteness of the Fermat primes. Nat.fermatNumber n is2^(2^n)+1 and is at least3; composite_characterization proves that non-primality means a proper divisor at least2. source_tail covers exactly indices5+k. F4 is prime and641 divides F5. The cited revision lists this universal tail question as open; the retained book reference is bibliography, not a claim of fresh inspection."
       }
+    },
+    {
+      "path": "OpenConjectures/NumberTheory/InfinitelyManyPerfectNumbers/Statement.lean",
+      "imported_sha256": "de27f1a5297eef39a739ef447db32d58f3019ef67e8cb1cd8e7338c66cfaa830",
+      "statements": [
+        "OpenConjectures.NumberTheory.InfinitelyManyPerfectNumbers.conjecture"
+      ],
+      "upstream_code": [
+        {
+          "repo": "google-deepmind/formal-conjectures",
+          "revision": "0a8b856c01b3911c52174ea4d0944097bd398bf7",
+          "path": "FormalConjectures/Wikipedia/PerfectNumbers.lean",
+          "url": "https://github.com/google-deepmind/formal-conjectures/blob/0a8b856c01b3911c52174ea4d0944097bd398bf7/FormalConjectures/Wikipedia/PerfectNumbers.lean",
+          "sha256": "7cd526eb92f5f3f9aced0e68512903ea2bb91196392d81c64accc36a18df2fa2",
+          "license_file_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "license": "Apache-2.0",
+          "license_file": "OpenConjectures/LICENSES/formal-conjectures.txt",
+          "notice": "/-\nCopyright 2025 The Formal Conjectures Authors.\n\nLicensed under the Apache License, Version 2.0 (the \"License\");\nyou may not use this file except in compliance with the License.\nYou may obtain a copy of the License at\n\n    https://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software\ndistributed under the License is distributed on an \"AS IS\" BASIS,\nWITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\nSee the License for the specific language governing permissions and\nlimitations under the License.\n-/"
+        }
+      ],
+      "source_review": {
+        "status": "faithful",
+        "statements": [
+          "OpenConjectures.NumberTheory.InfinitelyManyPerfectNumbers.conjecture"
+        ],
+        "sources": [
+          {
+            "citation": "Wikipedia, Perfect number, revision1387496646, open problems; MathWorld, Perfect Number.",
+            "url": "https://en.wikipedia.org/w/index.php?title=Perfect_number&oldid=1387496646"
+          }
+        ],
+        "comparison": "The claim concerns infinitude of all positive perfect natural numbers. Nat.Perfect n requires both the proper-divisor sum equation and n>0. source_unbounded proves equivalence to finding a perfect number beyond each bound. Zero and one are excluded,6 and28 are included, and12 is excluded. No evenness restriction is added and no equivalence with infinitude of Mersenne primes is asserted. The retrieved encyclopedic sources state the infinitude question as open."
+      }
     }
   ]
 }
