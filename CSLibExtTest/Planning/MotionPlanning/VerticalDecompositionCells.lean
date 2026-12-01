@@ -1538,7 +1538,7 @@ theorem test_consecFreeAt_pair_unique_slant : ∀ e₁' e₂',
   exact ⟨hEq.1.symm, hEq.2.symm⟩
 
 /-- The slant face-trap cell has nonempty carrier. -/
-theorem test_faceTrap_carrier_nonempty_slant :
+theorem test_faceTrapOf_carrier_nonempty_slant :
     (faceTrapOf slantTriWorkspace (slA, slB) (slC, slA) 0 3
       test_isFaceTrap_slant).carrier.Nonempty :=
   VTrap.carrier_nonempty _
