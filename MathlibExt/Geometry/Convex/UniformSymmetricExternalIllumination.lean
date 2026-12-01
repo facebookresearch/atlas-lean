@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Geometry.Convex.Illumination
+import MathlibExt.Geometry.Convex.IlluminationInteriorEquivalence
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Tactic.FieldSimp
@@ -23,8 +24,23 @@ result, `ConvexCovering.uniformSymmetricExternalIlluminationInterpretation`, ded
 centrally symmetric convex body in $\mathbb{R}^n$ is covered by $q$ translates of its interior if
 and only if every such body is illuminated by $q$ external points.
 
-Sources: Arman, Kaire and Prymak, arXiv:2510.25968v3, introduction; Bezdek and Khan,
-arXiv:1602.06040v2, introduction.
+For the same $n$, $K$, and $q$, `ConvexCovering.directionalExternalFormulationsEquivalent`
+composes these conversions with directional illumination by $q$ unit vectors.
+
+## References
+
+* Károly Bezdek and Muhammad A. Khan, *The Geometry of Homothetic Covering and Illumination*,
+  in *Discrete Geometry and Symmetry*, Springer Proceedings in Mathematics & Statistics 234
+  (2018), pp. 1–30, §1, “Shedding Some ‘Light’”, following Figure 2; the equivalence is unnumbered.
+  https://doi.org/10.1007/978-3-319-78434-2_1; preprint: https://arxiv.org/abs/1602.06040v2.
+* Andrii Arman, Jaskaran Singh Kaire, and Andriy Prymak, *Hadwiger's conjecture for cap bodies*,
+  arXiv:2510.25968v3 (2026), §1, for the interior-translate formulation.
+* Hugo Hadwiger, *Ungelöste Probleme Nr. 38*, Elemente der Mathematik 15 (1960), pp. 130–131,
+  for the point-source notion.
+* V. Boltyanski, *The problem of illuminating the boundary of a convex body*,
+  Izv. Mold. Fil. AN SSSR 76 (1960), pp. 77–84, for directional illumination.
+* V. Boltyanski, H. Martini, and P. S. Soltan, *Excursions into Combinatorial Geometry*,
+  Springer, New York (1997), for background on the covering and illumination equivalences.
 -/
 
 public section
@@ -160,5 +176,21 @@ theorem uniformSymmetricExternalIlluminationInterpretation (n : ℕ) (hn : 0 < n
       illuminatedByExternalPoints_of_coveredByInteriorTranslates hn hK (h K hK hsymm),
     fun h K hK hsymm ↦
       coveredByInteriorTranslates_of_illuminatedByExternalPoints hn hK (h K hK hsymm)⟩
+
+/-- **Directional and exterior-point illumination are equivalent.** Let $n \ge 1$, let
+$K \subseteq \mathbb{R}^n$ be a convex body and let $q$ be a natural number. Then some $q$ unit
+vectors $v_1, \dots, v_q$ illuminate $K$ if and only if some $q$ points $p_1, \dots, p_q$ outside
+$K$ illuminate $K$. Here the vectors illuminate $K$ when every boundary point $x$ of $K$ has an $i$
+and a $t > 0$ with $x + t v_i$ in the interior of $K$, and the points illuminate $K$ when every
+boundary point $x$ of $K$ has an $i$ and a $t > 1$ with $p_i + t (x - p_i)$ in the interior of $K$.
+
+Source: Bezdek and Khan, arXiv:1602.06040v2, introduction. -/
+theorem directionalExternalFormulationsEquivalent :
+    ∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
+      ∀ q : ℕ, IlluminatedByDirections K q ↔ IlluminatedByExternalPoints K q := by
+  intro n hn K hK q
+  exact (directionalInteriorFormulationsEquivalent n hn K hK q).trans
+    ⟨illuminatedByExternalPoints_of_coveredByInteriorTranslates hn hK,
+      coveredByInteriorTranslates_of_illuminatedByExternalPoints hn hK⟩
 
 end ConvexCovering
