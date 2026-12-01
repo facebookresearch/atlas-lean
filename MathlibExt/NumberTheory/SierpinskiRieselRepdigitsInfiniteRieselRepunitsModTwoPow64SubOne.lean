@@ -16,33 +16,45 @@ public import MathlibExt.NumberTheory.PrimitiveDivisor
 public import MathlibExt.NumberTheory.RepunitLemmas
 public import MathlibExt.NumberTheory.RieselRepdigit101
 public import MathlibExt.NumberTheory.SierpinskiRepinteger18107
+import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Nat.ChineseRemainder
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.Nat.GCD.BigOperators
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Set.Finite.Basic
+import Mathlib.Order.Interval.Finset.Basic
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.Ring
 
 /-!
-# Infinitely many Riesel repunits in bases `b ≡ 16518444216571 [MOD 2 ^ 64 - 1]`
+# Infinitely many Riesel repunits from primitive prime divisors
 
-For a base `b` congruent to `16518444216571` modulo `2 ^ 64 - 1`, there are infinitely
-many Riesel numbers among the `b`-repunits `(b ^ t - 1) / (b - 1)` with `t ≥ 1`. The proof
-is the covering system method applied to the residue classes `2 ^ (j - 1)` modulo `2 ^ j`
-for `1 ≤ j ≤ 6` together with `0` modulo `64`, using the prime divisors `3`, `5`, `17`,
-`257`, `65537`, `641` and `6700417` of `2 ^ 64 - 1`, and combines the resulting
-congruences on the repunit length with the Chinese remainder theorem.
+Fix `τ` and primitive prime divisors `p j` of `2 ^ (2 ^ j) - 1` for `1 ≤ j ≤ τ`, and a
+primitive prime divisor `q ≠ p τ` of `2 ^ (2 ^ τ) - 1`. If `b > 2` is `1` modulo the
+product of the `p j`, and `b` is `0` or `1` modulo `q` or has multiplicative order modulo
+`q` coprime to that product (with `b` neither `0` nor `1` modulo `q`), then infinitely many
+positive-length `b`-repunits are Riesel numbers. The exponent is either a multiple of `2 ^ τ`,
+where `q` supplies a divisor, or an odd multiple of `2 ^ (j - 1)`, where `p j` supplies a divisor.
+The Chinese remainder theorem gives arbitrarily large odd lengths with the required residues.
+
+In particular, for a base `b` congruent to `16518444216571` modulo `2 ^ 64 - 1`, there are
+infinitely many Riesel numbers among the `b`-repunits `(b ^ t - 1) / (b - 1)` with `t ≥ 1`.
+The primes for this case are `3`, `5`, `17`, `257`, `65537`, `641` and `6700417`.
 
 ## Main results
 
+* `MetaMathlibExt.infinite_riesel_repunits_of_primitive_divisors`
 * `MetaMathlibExt.infinite_riesel_repunits_mod_two_pow_64_sub_one`
 
 ## References
 
-* Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
-  Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Corollary 3.14.
+* Chris Bispels, Matthew Cohen, Joshua Harrington, Joshua Lowrance, Kaelyn Pontes,
+  Leif Schaumann and Tony W. H. Wong, *On Sierpiński and Riesel Repdigits and Repintegers*,
+  INTEGERS 26 (2026), Article A12, pp. 1–13, Section 2 (Equation (3)), Theorem 3.13
+  and Corollary 3.14.
 -/
 
 namespace MetaMathlibExt
@@ -420,5 +432,178 @@ public theorem infinite_riesel_repunits_mod_two_pow_64_sub_one {b : ℕ}
       exact infinite_riesel_repunits_mod_two_pow_64_sub_one.lt_of_eq_add_pos e hPM
     exact hNmono hlt
   exact Set.infinite_of_injective_forall_mem hmono.injective hmem
+
+private theorem repunit_cast_eq_sum {b t d : ℕ} (hb : 2 ≤ b) :
+    (repstring b 1 0 t : ZMod d) = ∑ i ∈ Finset.range t, (b : ZMod d) ^ i := by
+  simp only [repunit_eq_sum hb, Nat.cast_sum, Nat.cast_pow]
+
+private theorem two_pow_eq_one_iff_int_dvd {d n : ℕ} :
+    (2 : ZMod d) ^ n = 1 ↔ (d : ℤ) ∣ (2 : ℤ) ^ n - 1 := by
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  simp only [Int.cast_sub, Int.cast_pow, Int.cast_ofNat, Int.cast_one, sub_eq_zero]
+
+private theorem odd_of_primitive_two_pow_sub_one {n d : ℕ}
+    (h : IntegerSequence.IsPrimitivePrimeDivisor (fun m => (2 : ℤ) ^ m - 1) n d) : Odd d := by
+  apply h.prime.odd_of_ne_two
+  rintro rfl
+  have hz : (2 : ZMod 2) ^ n = 1 := two_pow_eq_one_iff_int_dvd.2 h.dvd
+  have htwo : (2 : ZMod 2) = 0 := by decide
+  rw [htwo, zero_pow (Nat.ne_of_gt h.one_le)] at hz
+  exact zero_ne_one hz
+
+-- The half-period power is a square root of one but cannot be one by primitivity.
+private theorem two_pow_half_period {d j : ℕ}
+    (h : IntegerSequence.IsPrimitivePrimeDivisor
+      (fun m => (2 : ℤ) ^ m - 1) (2 ^ (j + 1)) d) :
+    (2 : ZMod d) ^ (2 ^ j) = -1 := by
+  let : Fact d.Prime := ⟨h.prime⟩
+  have hfull : (2 : ZMod d) ^ (2 ^ (j + 1)) = 1 := two_pow_eq_one_iff_int_dvd.2 h.dvd
+  rw [pow_succ (2 : ℕ) j, pow_mul, pow_two] at hfull
+  refine (mul_self_eq_one_iff.mp hfull).resolve_left fun heq => ?_
+  apply h.not_dvd_of_lt Nat.one_le_two_pow _ (two_pow_eq_one_iff_int_dvd.1 heq)
+  rw [pow_succ]
+  have := Nat.one_le_two_pow (n := j)
+  omega
+
+-- A positive length congruent to one modulo this period makes the repunit one modulo q.
+private theorem exists_repunit_one_period {b q P : ℕ} (hb : 2 ≤ b) (hq : q.Prime)
+    (hPq : Nat.Coprime P q)
+    (hcase : q ∣ b ∨ b ≡ 1 [MOD q] ∨
+      (¬ q ∣ b ∧ ¬ b ≡ 1 [MOD q] ∧ Nat.Coprime P (orderOf (b : ZMod q)))) :
+    ∃ M : ℕ, 0 < M ∧ Nat.Coprime P M ∧
+      ∀ t : ℕ, 0 < t → t ≡ 1 [MOD M] → (repstring b 1 0 t : ZMod q) = 1 := by
+  rcases hcase with hbq | hbq | ⟨hbq0, hbq1, hcop⟩
+  · refine ⟨1, zero_lt_one, Nat.coprime_one_right _, fun t ht _ => ?_⟩
+    rw [repunit_cast_eq_sum hb, (ZMod.natCast_eq_zero_iff _ _).2 hbq, zero_geom_sum,
+      ite_eq_right ht.ne']
+  · refine ⟨q, hq.pos, hPq, fun t _ htq => ?_⟩
+    have hb1 : (b : ZMod q) = 1 := by simpa using (ZMod.natCast_eq_natCast_iff b 1 q).2 hbq
+    have ht1 : (t : ZMod q) = 1 := by simpa using (ZMod.natCast_eq_natCast_iff t 1 q).2 htq
+    simpa [repunit_cast_eq_sum hb, hb1] using ht1
+  · let : Fact q.Prime := ⟨hq⟩
+    let : NeZero q := ⟨hq.ne_zero⟩
+    have hb0 : (b : ZMod q) ≠ 0 := fun h => hbq0 ((ZMod.natCast_eq_zero_iff _ _).1 h)
+    have hb1 : (b : ZMod q) ≠ 1 := fun h =>
+      hbq1 ((ZMod.natCast_eq_natCast_iff b 1 q).1 (by simpa using h))
+    have hM : 0 < orderOf (b : ZMod q) := by
+      simpa only [← orderOf_units, Units.val_mk0] using orderOf_pos (Units.mk0 _ hb0)
+    refine ⟨orderOf (b : ZMod q), hM, hcop, fun t _ ht => ?_⟩
+    have hpow : (b : ZMod q) ^ t = b := by
+      simpa only [pow_one] using pow_eq_pow_of_modEq ht (pow_orderOf_eq_one (b : ZMod q))
+    apply mul_right_cancel₀ (sub_ne_zero.mpr hb1)
+    rw [repunit_cast_eq_sum hb, geom_sum_mul, hpow, one_mul]
+
+/-- **Infinitely many Riesel repunits from primitive divisors of $2^{2^j} - 1$.** Let $\tau$ be a
+natural number. For $1 \le j \le \tau$ let $p_j$ be a primitive prime divisor of $2^{2^j} - 1$ in
+the sequence $(2^m - 1)_{m \ge 0}$, let $q \ne p_\tau$ be a primitive prime divisor of
+$2^{2^\tau} - 1$ in the same sequence, and put $P = p_1 \cdots p_\tau$. Let $b > 2$ be a natural
+number with $b \equiv 1 \pmod P$, and suppose that (i) $q \mid b$, or (ii) $b \equiv 1 \pmod q$, or
+(iii) $q \nmid b$, $b \not\equiv 1 \pmod q$ and $\gcd(P, \operatorname{ord}_q(b)) = 1$, where
+$\operatorname{ord}_q(b)$ is the multiplicative order of $b$ modulo $q$. Then there are infinitely
+many Riesel numbers among the $b$-repunits $(b^t - 1)/(b - 1)$ with $t \ge 1$.
+
+Source: Bispels, Cohen, Harrington, Lowrance, Pontes, Schaumann and Wong, *On Sierpiński and
+Riesel Repdigits and Repintegers*, INTEGERS 26 (2026), Article A12, Theorem 3.13
+(`integers-2026-A12-thm-3-13`). -/
+public theorem infinite_riesel_repunits_of_primitive_divisors (τ : ℕ) (p : ℕ → ℕ)
+    (hp : ∀ j ∈ Finset.Icc 1 τ,
+      IntegerSequence.IsPrimitivePrimeDivisor (fun m => (2 : ℤ) ^ m - 1) (2 ^ j) (p j))
+    (q : ℕ) (hq : IntegerSequence.IsPrimitivePrimeDivisor (fun m => (2 : ℤ) ^ m - 1) (2 ^ τ) q)
+    (hqp : q ≠ p τ) (b : ℕ) (hb : 2 < b) (hbP : b ≡ 1 [MOD ∏ j ∈ Finset.Icc 1 τ, p j])
+    (hcase : q ∣ b ∨ b ≡ 1 [MOD q] ∨
+      (¬ q ∣ b ∧ ¬ b ≡ 1 [MOD q] ∧
+        Nat.Coprime (∏ j ∈ Finset.Icc 1 τ, p j) (orderOf (b : ZMod q)))) :
+    {N : ℕ | ∃ t : ℕ, 1 ≤ t ∧ N = repstring b 1 0 t ∧ IsRieselNumber N}.Infinite := by
+  let S := Finset.Icc 1 τ
+  let P := ∏ j ∈ S, p j
+  have hb2 : 2 ≤ b := by omega
+  have hP2 : Nat.Coprime P 2 := Nat.coprime_prod_left_iff.2 fun j hj =>
+    (odd_of_primitive_two_pow_sub_one (hp j hj)).coprime_two_right
+  have hPpos : 0 < P := by
+    obtain ⟨k, hk⟩ := hP2.odd_of_right
+    omega
+  have hPq : Nat.Coprime P q := by
+    refine Nat.coprime_prod_left_iff.2 fun j hj =>
+      (Nat.coprime_primes (hp j hj).prime hq.prime).2 ?_
+    intro heq
+    have hsame : 2 ^ j = (2 : ℕ) ^ τ := (heq ▸ hp j hj).unique hq
+    have hjτ : j = τ := pow_right_injective₀ (by decide : (0 : ℕ) < 2) (by decide) hsame
+    exact hqp (hjτ ▸ heq.symm)
+  obtain ⟨M, hMpos, hPM, hqres⟩ := exists_repunit_one_period hb2 hq.prime hPq hcase
+  obtain ⟨t₀, ht₀P, ht₀M⟩ := Nat.chineseRemainder (hP2.mul_right hPM) (P - 1) 1
+  apply Set.infinite_iff_exists_gt.2
+  intro bound
+  -- Shift the CRT solution beyond the desired bound and all candidate divisors.
+  let B := max bound (max q (∑ j ∈ S, p j))
+  let stride := P * (2 * M)
+  let t := t₀ + stride * (B + 1)
+  let N := repstring b 1 0 t
+  have hstride : 0 < stride := mul_pos hPpos (by omega)
+  have hBt : B < t := by
+    have hle := Nat.mul_le_mul_right (B + 1) (show 1 ≤ stride from hstride)
+    simp only [one_mul] at hle
+    dsimp [t]
+    omega
+  have ht : 0 < t := by omega
+  have htN : t ≤ N := repunit_ge_length hb2
+  have hshift : stride * (B + 1) ≡ 0 [MOD stride] :=
+    Nat.modEq_zero_iff_dvd.2 (dvd_mul_right _ _)
+  have htP : t ≡ P - 1 [MOD P] :=
+    (by simpa only [t, add_zero] using ht₀P.add (hshift.of_dvd (dvd_mul_right P (2 * M))))
+  have htM : t ≡ 1 [MOD 2 * M] :=
+    (by simpa only [t, add_zero] using ht₀M.add (hshift.of_dvd (dvd_mul_left (2 * M) P)))
+  refine ⟨N, ⟨t, ht, rfl, ?_⟩, lt_of_le_of_lt (le_max_left _ _) (hBt.trans_le htN)⟩
+  refine ⟨?_, ?_⟩
+  · apply ZMod.natCast_eq_one_iff_odd.1
+    change (repstring b 1 0 t : ZMod 2) = 1
+    rw [repunit_cast_eq_sum hb2]
+    rcases Nat.even_or_odd b with he | ho
+    · simp [he.natCast_zmod_two, zero_geom_sum, ht.ne']
+    · have hodd : (t : ZMod 2) = 1 := by
+        simpa using (ZMod.natCast_eq_natCast_iff t 1 2).2 (htM.of_dvd (dvd_mul_right 2 M))
+      simp [ho.natCast_zmod_two, hodd]
+  · intro n hn
+    have hmul := Nat.mul_le_mul_left N (Nat.pow_le_pow_right (by decide : 0 < 2) hn)
+    rw [pow_one] at hmul
+    have hsize : N ≤ N * 2 ^ n - 1 := by omega
+    have hpos : 1 ≤ N * 2 ^ n := by omega
+    have finish (d : ℕ) (hd : d.Prime) (hdB : d ≤ B)
+        (hres : (N : ZMod d) * (2 : ZMod d) ^ n = 1) : ¬ (N * 2 ^ n - 1).Prime := by
+      have hdvd : d ∣ N * 2 ^ n - 1 := (ZMod.natCast_eq_zero_iff _ _).1 (by
+        rw [Nat.cast_sub hpos, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one, hres,
+          sub_self])
+      exact Nat.not_prime_of_dvd_of_lt hdvd hd.two_le (by omega)
+    by_cases hnτ : 2 ^ τ ∣ n
+    · have hNq : (N : ZMod q) = 1 := hqres t ht (htM.of_dvd (dvd_mul_left M 2))
+      have hnq : (2 : ZMod q) ^ n = 1 := by
+        obtain ⟨c, rfl⟩ := hnτ
+        rw [pow_mul, two_pow_eq_one_iff_int_dvd.2 hq.dvd, one_pow]
+      exact finish q hq.prime ((le_max_left q _).trans (le_max_right bound _))
+        (by rw [hNq, hnq, mul_one])
+    · obtain ⟨j, m, ⟨c, hc⟩, hnm⟩ := Nat.exists_eq_two_pow_mul_odd (Nat.ne_of_gt hn)
+      have hj : j < τ := by
+        by_contra! hj
+        exact hnτ (hnm ▸ (pow_dvd_pow 2 hj).trans (dvd_mul_right (2 ^ j) m))
+      have hjs : j + 1 ∈ S := Finset.mem_Icc.2 ⟨Nat.succ_pos _, hj⟩
+      let d := p (j + 1)
+      have hdP : d ∣ P := Finset.dvd_prod_of_mem _ hjs
+      have hb1 : (b : ZMod d) = 1 := by
+        simpa using (ZMod.natCast_eq_natCast_iff b 1 d).2 (hbP.of_dvd hdP)
+      have hN : (N : ZMod d) = -1 := by
+        have htP' : t + 1 ≡ P [MOD P] := by
+          simpa only [Nat.sub_add_cancel hPpos] using htP.add_right 1
+        have htdiv : P ∣ t + 1 :=
+          Nat.modEq_zero_iff_dvd.1 (htP'.trans (Nat.modEq_zero_iff_dvd.2 (dvd_refl P)))
+        have hz : (t : ZMod d) + 1 = 0 := by
+          simpa only [Nat.cast_add, Nat.cast_one] using
+            (ZMod.natCast_eq_zero_iff (t + 1) d).2 (hdP.trans htdiv)
+        change (repstring b 1 0 t : ZMod d) = -1
+        simpa [repunit_cast_eq_sum hb2, hb1] using eq_neg_of_add_eq_zero_left hz
+      have hn2 : (2 : ZMod d) ^ n = -1 := by
+        rw [hnm, pow_mul, two_pow_half_period (hp _ hjs)]
+        simpa only [one_pow] using (show Odd m from ⟨c, hc⟩).neg_pow (1 : ZMod d)
+      have hdB : d ≤ B := (Finset.single_le_sum (fun i _ => Nat.zero_le (p i)) hjs).trans
+        ((le_max_right q _).trans (le_max_right bound _))
+      exact finish d (hp _ hjs).prime hdB (by rw [hN, hn2, neg_mul_neg, one_mul])
 
 end MetaMathlibExt
