@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.DataStructures.SuffixArray
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -29,25 +30,10 @@ namespace CSLibExt.Bioinformatics.TaxonomicEvaluation
 
 variable {Taxon Record : Type*} {R : ℕ}
 
-/-- Number of consecutive equal ranks, starting at the root. Equality after a mismatch does
-not contribute. -/
-def sharedPrefixLen [DecidableEq Taxon] : List Taxon → List Taxon → ℕ
-  | a :: xs, b :: ys => if a = b then sharedPrefixLen xs ys + 1 else 0
-  | _, _ => 0
+open Cslib.Algorithms.Lean.SuffixArray (lcp le_lcp_iff lcp_le_left take_eq_of_le_lcp)
 
-/-- A rank is reached by the common prefix precisely when it exists in the first path and the
-two paths agree through that rank. The equality then implies it exists in the second path too. -/
-theorem le_sharedPrefixLen_iff [DecidableEq Taxon] {n : ℕ} {xs ys : List Taxon} :
-    n ≤ sharedPrefixLen xs ys ↔ n ≤ xs.length ∧ xs.take n = ys.take n := by
-  induction n generalizing xs ys with
-  | zero => simp
-  | succ n ih =>
-    cases xs with
-    | nil => cases ys <;> simp [sharedPrefixLen]
-    | cons a xs =>
-      cases ys with
-      | nil => simp [sharedPrefixLen]
-      | cons b ys => by_cases h : a = b <;> simp [sharedPrefixLen, h, ih]
+/-- Number of consecutive equal ranks, using the library's longest-common-prefix length. -/
+abbrev sharedPrefixLen [DecidableEq Taxon] (xs ys : List Taxon) : ℕ := lcp xs ys
 
 /-- Greatest depth shared by the query with any one training label; zero on empty training. -/
 def supportedDepth [DecidableEq Taxon] (label : Record → Vector Taxon R)
@@ -66,7 +52,7 @@ theorem le_supportedDepth_iff [DecidableEq Taxon] {label : Record → Vector Tax
       n ≤ R ∧ ∃ s ∈ training, query.toList.take n = (label s).toList.take n := by
   unfold supportedDepth
   rw [Finset.le_sup_iff hn]
-  simp only [le_sharedPrefixLen_iff, Vector.length_toList]
+  simp only [sharedPrefixLen, le_lcp_iff, Vector.length_toList, min_self]
   constructor
   · rintro ⟨s, hs, h, he⟩
     exact ⟨h, s, hs, he⟩
@@ -81,7 +67,7 @@ variable [DecidableEq Taxon] {label : Record → Vector Taxon R} {A B : Finset R
 /-- Training support cannot extend beyond the last rank. -/
 theorem supportedDepth_le : supportedDepth label A q ≤ R :=
   Finset.sup_le fun s _ ↦ by
-    simpa using (le_sharedPrefixLen_iff.mp (le_refl (sharedPrefixLen q.toList (label s).toList))).1
+    simpa using lcp_le_left q.toList (label s).toList
 
 /-- The computed depth is the length of the returned path. -/
 @[simp] theorem length_expectedTaxonomy :
@@ -105,7 +91,7 @@ In particular the construction does not assemble a label from ranks of different
 theorem exists_training_prefix (h : A.Nonempty) :
     ∃ s ∈ A, expectedTaxonomy label A q <+: (label s).toList := by
   obtain ⟨s, hs, hd⟩ := A.exists_mem_eq_sup h (fun t ↦ sharedPrefixLen q.toList (label t).toList)
-  have he := (le_sharedPrefixLen_iff.mp hd.le).2
+  have he := take_eq_of_le_lcp hd.le
   refine ⟨s, hs, ?_⟩
   unfold expectedTaxonomy supportedDepth
   rw [he]
@@ -245,17 +231,25 @@ inductive RankOutcome where
   | misclassified
   deriving DecidableEq
 
-/-- Compare whole prefixes through the requested rank (`0 : Fin R` is rank one). An unsupported
-suffix is not a missing true label: stopping exactly at the expected clade is correct. In the
-root-only case this also treats agreement on the empty path as exact agreement. -/
+/-- Compare whole prefixes through the requested rank (`0 : Fin R` is rank one). A root-only
+expected path has no represented first rank, so the query has no benchmark outcome (`none`),
+regardless of the prediction. A nonempty expected path remains scorable even at deeper ranks:
+stopping exactly at that clade is correct. -/
 def outcomeAtRank [DecidableEq Taxon] (rank : Fin R) (expected predicted : List Taxon) :
-    RankOutcome :=
-  let e := expected.take (rank.val + 1)
-  let p := predicted.take (rank.val + 1)
-  if p = e then .correct
-  else if p <+: e then .underclassified
-  else if e <+: p then .overclassified
-  else .misclassified
+    Option RankOutcome :=
+  if expected.isEmpty then none else
+    let e := expected.take (rank.val + 1)
+    let p := predicted.take (rank.val + 1)
+    some <| if p = e then .correct
+      else if p <+: e then .underclassified
+      else if e <+: p then .overclassified
+      else .misclassified
+
+/-- Exactly the mathematical root target is outside the benchmark's scoring domain. -/
+@[simp] theorem outcomeAtRank_eq_none_iff [DecidableEq Taxon] (rank : Fin R)
+    (expected predicted : List Taxon) : outcomeAtRank rank expected predicted = none ↔
+    expected = [] := by
+  cases expected <;> simp [outcomeAtRank]
 
 /-- Pooled true positives, false positives and false negatives for one rank. -/
 structure RankCounts where
@@ -267,18 +261,21 @@ structure RankCounts where
   fn : ℕ
   deriving DecidableEq
 
-/-- Count each database record once, against the target computed without its own fold. A
-wrong-branch or too-deep call contributes both a false positive and a false negative; stopping
-early on the right branch contributes only a false negative. These are the novel-taxon scoring
-conventions of Bokulich et al., *Microbiome* 6 (2018), 90, Methods, “Novel taxon classification”
+/-- Count each scorable record once, against the target computed without its own fold. Root-only
+queries are excluded from all three counts, not counted as correct abstentions or errors. This
+reports scores on the supported subset; RESCRIPt's cross-validation rejects an unknown kingdom.
+For a scorable query, a wrong-branch or too-deep call contributes both a false positive and a
+false negative; stopping early on the right branch contributes only a false negative.
+
+Source: Bokulich et al., *Microbiome* 6 (2018), 90, Methods, “Novel taxon” simulation analysis
 and “Performance analyses using simulated reads” (<https://doi.org/10.1186/s40168-018-0470-z>). -/
 def rankCounts [DecidableEq Taxon] [DecidableEq Record] {K : ℕ} (label : Record → Vector Taxon R)
     (db : Finset Record) (fold : Record → Fin K) (predicted : Record → List Taxon) (rank : Fin R) :
     RankCounts :=
   let outcome s := outcomeAtRank rank (foldExpectedTaxonomy label db fold s) (predicted s)
-  ⟨(db.filter fun s ↦ outcome s = .correct).card,
-   (db.filter fun s ↦ outcome s = .overclassified ∨ outcome s = .misclassified).card,
-   (db.filter fun s ↦ outcome s ≠ .correct).card⟩
+  ⟨(db.filter fun s ↦ outcome s = some .correct).card,
+   (db.filter fun s ↦ outcome s = some .overclassified ∨ outcome s = some .misclassified).card,
+   (db.filter fun s ↦ outcome s ≠ none ∧ outcome s ≠ some .correct).card⟩
 
 /-- Rankwise precision, `TP / (TP + FP)`, with a zero denominator scored as zero. -/
 def RankCounts.precision (c : RankCounts) : ℚ := (c.tp : ℚ) / (c.tp + c.fp : ℕ)

@@ -95,17 +95,38 @@ private def prediction : ℕ → List ℕ
 -- The true but unsupported third rank is an overcall, not a true positive. It makes no
 -- difference at rank two. Conversely, stopping at the expected clade is correct at rank three.
 example : let e := foldExpectedTaxonomy label db fold 0
-    outcomeAtRank (2 : Fin 3) e (label 0).toList = .overclassified ∧
-    outcomeAtRank (1 : Fin 3) e (label 0).toList = .correct ∧
-    outcomeAtRank (2 : Fin 3) e (prediction 0) = .correct ∧
-    outcomeAtRank (2 : Fin 3) e [1] = .underclassified ∧
-    outcomeAtRank (2 : Fin 3) e [8, 2] = .misclassified := by decide +kernel
+    outcomeAtRank (2 : Fin 3) e (label 0).toList = some .overclassified ∧
+    outcomeAtRank (1 : Fin 3) e (label 0).toList = some .correct ∧
+    outcomeAtRank (2 : Fin 3) e (prediction 0) = some .correct ∧
+    outcomeAtRank (2 : Fin 3) e [1] = some .underclassified ∧
+    outcomeAtRank (2 : Fin 3) e [8, 2] = some .misclassified := by decide +kernel
 
--- At rank three: two exact stops, one short call, one wrong branch, one overcall. The
--- latter two count as both FP and FN. Depth-one scoring gives a different confusion count.
+-- Record 4 has no represented first rank and is excluded at every rank. Of the four remaining
+-- predictions, rank three has two exact calls, one underclassification and one wrong branch.
 example : let c := rankCounts label db fold prediction 2
-    c = ⟨2, 2, 3⟩ ∧ c.precision = 1 / 2 ∧ c.recall = 2 / 5 ∧ c.fMeasure = 4 / 9 ∧
-    rankCounts label db fold prediction 0 = ⟨3, 2, 2⟩ := by decide +kernel
+    c = ⟨2, 1, 2⟩ ∧ c.precision = 2 / 3 ∧ c.recall = 1 / 2 ∧ c.fMeasure = 4 / 7 ∧
+    rankCounts label db fold prediction 0 = ⟨3, 1, 1⟩ := by decide +kernel
+
+-- Replacing one correct supported stop by its full, too-deep path converts a TP into FP + FN.
+example : rankCounts label db fold (fun s ↦ if s = 0 then (label s).toList else prediction s) 2 =
+    ⟨1, 2, 3⟩ := by decide +kernel
+
+-- Two balanced folds of A,A,B,C: each A has a match, but B and C have no represented first
+-- rank. Abstentions on B and C earn nothing, and guesses there incur no false positives.
+private def four : Finset ℕ := {0, 1, 2, 3}
+private def fourLabels (s : ℕ) : Vector ℕ 1 := #v[if s < 2 then 0 else s]
+
+example : heldOut four twoFolds 0 = {0, 2} ∧ heldOut four twoFolds 1 = {1, 3} ∧
+    foldExpectedTaxonomy fourLabels four twoFolds 2 = [] ∧
+    foldExpectedTaxonomy fourLabels four twoFolds 3 = [] ∧
+    outcomeAtRank (0 : Fin 1) ([] : List ℕ) [] = none ∧
+    outcomeAtRank (0 : Fin 1) ([] : List ℕ) [2] = none := by decide +kernel
+
+example : let abstain := rankCounts fourLabels four twoFolds (fun _ ↦ []) 0
+    abstain = ⟨0, 0, 2⟩ ∧ abstain.fMeasure = 0 ∧
+    rankCounts fourLabels four twoFolds (fun s ↦ if s = 0 then [0] else []) 0 = ⟨1, 0, 1⟩ ∧
+    rankCounts fourLabels four twoFolds (fun s ↦ if s = 1 then [] else (fourLabels s).toList) 0 =
+      ⟨1, 0, 1⟩ := by decide +kernel
 
 -- No observations: the three count denominators or harmonic-mean denominator can vanish.
 example : let c := rankCounts label ∅ fold prediction 2
