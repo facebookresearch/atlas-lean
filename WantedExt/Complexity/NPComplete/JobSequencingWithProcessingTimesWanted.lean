@@ -17,6 +17,7 @@ problems" (1972).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -36,11 +37,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- **Job-sequencing instances.** An instance of job sequencing with deadlines, processing times
@@ -75,19 +74,19 @@ noncomputable def jobSequencingWithProcessingTimesDec :
   | some i => decide (JobSequencingWithProcessingTimesFeasible i)
   | none => false
 
-/-- **JOB SEQUENCING WITH DEADLINES, PROCESSING TIMES, AND PROFITS is NP-complete.** The decision
-problem of job sequencing with deadlines, processing times and profits on bitstrings is
-NP-complete: it belongs to NP, and every decision problem in NP has a polynomial-time many-one
-reduction to it.
+/-- **JOB SEQUENCING WITH DEADLINES, PROCESSING TIMES, AND PROFITS belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted jobSequencingWithProcessingTimes_mem_NP :
+    jobSequencingWithProcessingTimesDec ∈ Cslib.Complexity.NP
 
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), SEQUENCING WITH
-DEADLINES AND PROFITS (arbitrary processing times); R. M. Karp, "Reducibility among
-combinatorial problems" (1972). -/
-public theorem_wanted jobSequencingWithProcessingTimes_npComplete :
-    jobSequencingWithProcessingTimesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L jobSequencingWithProcessingTimesDec
+/-- **SAT reduces to JOB SEQUENCING WITH DEADLINES, PROCESSING TIMES, AND PROFITS.** The reduction
+is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), SEQUENCING WITH DEADLINES AND PROFITS (arbitrary processing times); R. M.
+Karp, "Reducibility among combinatorial problems" (1972). -/
+public theorem_wanted satDec_polyManyOneRed_jobSequencingWithProcessingTimes :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec jobSequencingWithProcessingTimesDec
 
 end MetaMathlibExt.Complexity.NPComplete.JobSequencingWithProcessingTimes

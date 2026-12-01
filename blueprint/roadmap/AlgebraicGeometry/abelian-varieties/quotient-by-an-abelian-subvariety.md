@@ -1,6 +1,6 @@
 # Quotient of an abelian variety by an abelian subvariety
 
-Let $k$ be a field and $B$ an [abelian variety](abelian-scheme.md) over $k$. An **abelian subvariety**
+Let $k$ be a field and $B$ an [abelian variety](abelian-schemes/abelian-scheme.md) over $k$. An **abelian subvariety**
 of $B$ (defined over $k$) is a closed subgroup scheme $C$ of $B$ that is itself an abelian variety
 over $k$. A **quotient of $B$ by $C$** (over $k$) is a pair $(A, \nu)$ of an abelian variety $A$ over
 $k$ and a [homomorphism](homomorphisms-of-abelian-schemes.md) $\nu \colon B \to A$ over $k$ that is
@@ -17,7 +17,7 @@ $C = \mathrm{Ker}(\nu)$ (cf. Chow [3])".
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md), for abelian varieties over $k$
+- [Abelian scheme](abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 - [Homomorphisms of abelian schemes and commutativity](homomorphisms-of-abelian-schemes.md), for
   homomorphisms of abelian varieties
 

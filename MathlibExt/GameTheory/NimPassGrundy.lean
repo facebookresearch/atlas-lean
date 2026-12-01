@@ -16,7 +16,11 @@ import Mathlib.Data.Finset.Union
 import Mathlib.Data.Nat.Bitwise
 import MathlibExt.GameTheory.ChocolateBarNSPropertyExistsOfLtFoldlXor
 
-/-! # Grundy numbers of Nim with a restricted pass
+/-! # Grundy numbers of height-one chocolate bars
+
+When each coordinate section reaches height one, every legal position has its nim-sum value
+exactly when all section thresholds are even. The argument also covers Nim with a restricted
+pass.
 
 For strictly positive pile thresholds, the Grundy number of every legal position is the
 nim-sum of its pile sizes and pass bit if and only if every threshold is even. Here a
@@ -94,29 +98,22 @@ local notation "pileXor" x:max => (List.foldl (· ^^^ ·) 0 (List.ofFn x))
 private theorem xor_one_div_two (u : ℕ) : (u ^^^ 1) / 2 = u / 2 := by
   simpa using (Nat.xor_div_two (a := u) (b := 1))
 
-private theorem nimPassGrundy_eq_xor_of_even {s : ℕ} {m : Fin s → ℕ}
-    (hm : ∀ i, 0 < m i) (heven : ∀ i, Even (m i)) (x : Fin s → ℕ) (p : ℕ)
-    (hp : p ≤ nimPassIndicator m x) :
-    heightChocolateBarGrundy (nimPassIndicator m) x p = pileXor x ^^^ p := by
-  let F := nimPassIndicator m
-  change p ≤ F x at hp
-  have hp_le := hp.trans (nimPassIndicator_le_one m x)
+private theorem heightChocolateBarGrundy_eq_xor_of_pair {s : ℕ} {F : (Fin s → ℕ) → ℕ}
+    (hle : ∀ x, F x ≤ 1)
+    (hpair : ∀ (x : Fin s → ℕ) i {u v : ℕ}, u / 2 = v / 2 →
+      F (Function.update x i u) = F (Function.update x i v))
+    (x : Fin s → ℕ) (p : ℕ) (hp : p ≤ F x) :
+    heightChocolateBarGrundy F x p = pileXor x ^^^ p := by
+  have hp_le := hp.trans (hle x)
   have hcut (i : Fin s) (u : ℕ) (hu : u < x i) :
       heightChocolateBarGrundy F (Function.update x i u) (min (F (Function.update x i u)) p) =
         pileXor (Function.update x i u) ^^^ min (F (Function.update x i u)) p :=
-    nimPassGrundy_eq_xor_of_even hm heven _ _ (min_le_left ..)
+    heightChocolateBarGrundy_eq_xor_of_pair hle hpair _ _ (min_le_left ..)
   have hpass (v : ℕ) (hv : v < p) : heightChocolateBarGrundy F x v = pileXor x ^^^ v :=
-    nimPassGrundy_eq_xor_of_even hm heven x v (hv.le.trans hp)
+    heightChocolateBarGrundy_eq_xor_of_pair hle hpair x v (hv.le.trans hp)
   have hupdate (i : Fin s) (u : ℕ) :
       pileXor (Function.update x i u) = pileXor x ^^^ (x i ^^^ u) := by
     simpa only [Nat.xor_xor_cancel_left] using foldl_xor_update x i (x i ^^^ u)
-  have hpair (i : Fin s) {u v : ℕ} (h : u / 2 = v / 2) :
-      F (Function.update x i u) = F (Function.update x i v) := by
-    have hns := (nimPassIndicator_sections_hasNSProperty_iff hm).mpr heven x i
-    have he := hns.min_div_two_pow_eq (z' := u) (z := v) (k := 1) (by decide) (by simpa using h) 1
-    simpa only [Nat.sub_self, pow_zero, Nat.div_one,
-      min_eq_left (nimPassIndicator_le_one m (Function.update x i u)),
-      min_eq_left (nimPassIndicator_le_one m (Function.update x i v))] using he
   rw [heightChocolateBarGrundy_eq]
   let missing : Set ℕ := {c | (∀ i u, u < x i →
       heightChocolateBarGrundy F (Function.update x i u) (min (F (Function.update x i u)) p) ≠ c) ∧
@@ -135,7 +132,7 @@ private theorem nimPassGrundy_eq_xor_of_even {s : ℕ} {m : Fin s → ℕ}
       rw [hp1, hu0, Nat.zero_min, Nat.xor_zero, Nat.xor_right_inj] at h
       have hu_eq : u = x i ^^^ 1 := by
         simpa only [Nat.xor_xor_cancel_left] using congrArg (fun n ↦ x i ^^^ n) h
-      rw [hu_eq, hpair i (xor_one_div_two _), Function.update_eq_self] at hu0
+      rw [hu_eq, hpair x i (xor_one_div_two _), Function.update_eq_self] at hu0
       omega
   refine le_antisymm (Nat.sInf_le hmissing) ?_
   by_contra! hlt
@@ -148,10 +145,10 @@ private theorem nimPassGrundy_eq_xor_of_even {s : ℕ} {m : Fin s → ℕ}
       have hu0 : F (Function.update x i u) = 0 := by omega
       let v := u ^^^ 1
       have hvdiv : v / 2 = u / 2 := xor_one_div_two u
-      have hv0 : F (Function.update x i v) = 0 := (hpair i hvdiv).trans hu0
+      have hv0 : F (Function.update x i v) = 0 := (hpair x i hvdiv).trans hu0
       have hdiv : u / 2 < x i / 2 := by
         refine lt_of_le_of_ne (Nat.div_le_div_right hu.le) (fun heq ↦ ?_)
-        rw [hpair i heq, Function.update_eq_self] at hu0
+        rw [hpair x i heq, Function.update_eq_self] at hu0
         omega
       have hv : v < x i := by omega
       apply hmex.1 i v hv
@@ -167,6 +164,102 @@ decreasing_by
       · simp [Function.update_of_ne hj]
     exact Nat.add_lt_add_of_lt_of_le hlt (min_le_right ..)
   · exact Nat.add_lt_add_left hv _
+
+private theorem heightChocolateBarGrundy_eq_xor_of_sections {s : ℕ} {F : (Fin s → ℕ) → ℕ}
+    (hle : ∀ x, F x ≤ 1) (hns : ∀ (x : Fin s → ℕ) i,
+      HasNSProperty fun t ↦ F (Function.update x i t))
+    (x : Fin s → ℕ) (p : ℕ) (hp : p ≤ F x) :
+    heightChocolateBarGrundy F x p = pileXor x ^^^ p := by
+  refine heightChocolateBarGrundy_eq_xor_of_pair hle (fun x i u v huv ↦ ?_) x p hp
+  simpa only [pow_one, Nat.sub_self, pow_zero, Nat.div_one] using
+    (hns x i).2 u v 1 (by decide) (by simpa only [pow_one] using huv)
+
+private theorem heightChocolateBarGrundy_ne_cut {s : ℕ} (F : (Fin s → ℕ) → ℕ)
+    (x : Fin s → ℕ) (p : ℕ) (i : Fin s) {u : ℕ} (hu : u < x i) :
+    heightChocolateBarGrundy F (Function.update x i u) (min (F (Function.update x i u)) p) ≠
+      heightChocolateBarGrundy F x p := by
+  classical
+  let moves := (Finset.univ.biUnion fun j : Fin s ↦ (Finset.range (x j)).image fun v ↦
+    heightChocolateBarGrundy F (Function.update x j v) (min (F (Function.update x j v)) p)) ∪
+    (Finset.range p).image (heightChocolateBarGrundy F x)
+  obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset moves
+  have hgaps : {n | (∀ j v, v < x j → heightChocolateBarGrundy F (Function.update x j v)
+      (min (F (Function.update x j v)) p) ≠ n) ∧
+      ∀ v, v < p → heightChocolateBarGrundy F x v ≠ n}.Nonempty := by
+    refine ⟨c, ?_, ?_⟩
+    · intro j v hv heq
+      exact hc (Finset.mem_union_left _ (Finset.mem_biUnion.mpr
+        ⟨j, Finset.mem_univ _, Finset.mem_image.mpr ⟨v, Finset.mem_range.mpr hv, heq⟩⟩))
+    · intro v hv heq
+      exact hc (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨v, Finset.mem_range.mpr hv, heq⟩))
+  intro hsame
+  conv_rhs at hsame => rw [heightChocolateBarGrundy_eq]
+  exact (Nat.sInf_mem hgaps).1 i u hu hsame
+
+/-- **Height-one chocolate bars with nim-sum Grundy numbers.** Let $s \in \mathbb{N}$ and let
+$F : \mathbb{N}^s \to \mathbb{N}$ be monotone for the coordinatewise order, with $F(x) \le 1$ for
+all $x$. For $x \in \mathbb{N}^s$, $i < s$ and $t \in \mathbb{N}$ write $x[i \mapsto t]$ for $x$
+with its $i$-th coordinate replaced by $t$, and suppose that for all $x$ and $i$ there is a $t$
+with $F(x[i \mapsto t]) = 1$. Write $\oplus$ for nim-sum. Then the following are equivalent:
+(a) for all $x \in \mathbb{N}^s$ and $i < s$ there is an even $m \in \mathbb{N}$ (depending on $x$
+and $i$) such that $F(x[i \mapsto t]) = 1$ for $t \ge m$ and $F(x[i \mapsto t]) = 0$ for $t < m$;
+(b) for all $x \in \mathbb{N}^s$ and $y \in \mathbb{N}$ with $y \le F(x)$, the Grundy number of the
+chocolate bar $\mathrm{CB}(F, x_0, \dots, x_{s-1}, y)$ is
+$x_0 \oplus \cdots \oplus x_{s-1} \oplus y$.
+
+The hypothesis that every section takes the value $1$ is that of Lemma 9, from which the
+corollary is derived.
+
+Source: Ryohei Miyadera, Hikaru Manabe and Aditi Singh, *Generalizations of
+Two-Dimensional and Three-Dimensional Chocolate Bar Games*, INTEGERS 25 (2025),
+Article G3, Corollary 1 (`integers-2025-G3-cor-1`). -/
+public theorem indicator_sections_iff_heightChocolateBarGrundy_eq_xor {s : ℕ}
+    {F : (Fin s → ℕ) → ℕ} (hF : Monotone F) (hle : ∀ x, F x ≤ 1)
+    (hone : ∀ (x : Fin s → ℕ) i, ∃ t, F (Function.update x i t) = 1) :
+    (∀ (x : Fin s → ℕ) i, ∃ m, Even m ∧
+        (fun t ↦ F (Function.update x i t)) = (Set.Ici m).indicator 1) ↔
+      ∀ x y, y ≤ F x → heightChocolateBarGrundy F x y = (List.ofFn x).foldl (· ^^^ ·) 0 ^^^ y := by
+  have hmono (x : Fin s → ℕ) (i : Fin s) : Monotone fun t ↦ F (Function.update x i t) := by
+    intro u v huv
+    apply hF
+    intro j
+    by_cases hj : j = i
+    · subst j
+      simpa only [Function.update_self] using huv
+    · simp only [Function.update_of_ne hj, le_refl]
+  constructor
+  · intro h x y hy
+    exact heightChocolateBarGrundy_eq_xor_of_sections hle (fun z i ↦
+      (indicator_Ici_even_iff_hasNSProperty (hmono z i) (fun t ↦ hle _) (hone z i)).mp
+        (h z i)) x y hy
+  · intro h x i
+    let m := Nat.find (hone x i)
+    have hm : F (Function.update x i m) = 1 := Nat.find_spec (hone x i)
+    have hzero {t : ℕ} (ht : t < m) : F (Function.update x i t) = 0 := by
+      have hne := Nat.find_min (hone x i) ht
+      have hcap := hle (Function.update x i t)
+      omega
+    refine ⟨m, ?_, ?_⟩
+    · by_contra hEven
+      have hOdd := Nat.not_even_iff_odd.mp hEven
+      let z := Function.update x i m
+      let u := m ^^^ 1
+      have hz : z i = m := Function.update_self ..
+      have hu : u < z i := by
+        rw [hz, show u = m ^^^ 1 from rfl, Nat.xor_one_of_odd hOdd]
+        obtain ⟨k, hk⟩ := hOdd
+        omega
+      have hcut : F (Function.update z i u) = 0 := by
+        simpa only [z, Function.update_idem] using hzero (hz ▸ hu)
+      have hp : 1 ≤ F z := hm.ge
+      apply heightChocolateBarGrundy_ne_cut F z 1 i hu
+      rw [hcut, Nat.zero_min, h _ 0 (Nat.zero_le _), h z 1 hp, Nat.xor_zero]
+      simpa only [hz] using foldl_xor_update z i 1
+    · funext t
+      simp only [Set.indicator, Set.mem_Ici, Pi.one_apply]
+      split_ifs with ht
+      · exact le_antisymm (hle _) (hm ▸ hmono x i ht)
+      · exact hzero (Nat.lt_of_not_ge ht)
 
 /-- **Nim with a restricted pass.** Let $s \in \mathbb{N}$ and $m \in \mathbb{N}^s$ with $m_i > 0$
 for every $i < s$, and let $F : \mathbb{N}^s \to \mathbb{N}$ be the pass indicator of $m$:
@@ -212,25 +305,10 @@ public theorem nimPassGrundy_eq_xor_iff {s : ℕ} {m : Fin s → ℕ} (hm : ∀ 
         (min (F (Function.update x i u)) 1) = heightChocolateBarGrundy F x 1 := by
       rw [hcut, Nat.zero_min, h _ _ (Nat.zero_le _), h x 1 hp, Nat.xor_zero]
       exact foldl_xor_update x i 1
-    -- The finite set of followers omits its mex.
-    classical
-    let moves := (Finset.univ.biUnion fun j : Fin s ↦ (Finset.range (x j)).image fun v ↦
-      heightChocolateBarGrundy F (Function.update x j v) (min (F (Function.update x j v)) 1)) ∪
-      (Finset.range 1).image (heightChocolateBarGrundy F x)
-    obtain ⟨c, hc⟩ := Infinite.exists_notMem_finset moves
-    have hgaps : {n | (∀ j v, v < x j → heightChocolateBarGrundy F (Function.update x j v)
-        (min (F (Function.update x j v)) 1) ≠ n) ∧
-        ∀ v, v < 1 → heightChocolateBarGrundy F x v ≠ n}.Nonempty := by
-      refine ⟨c, ?_, ?_⟩
-      · intro j v hv hEq
-        exact hc (Finset.mem_union_left _ (Finset.mem_biUnion.mpr
-          ⟨j, Finset.mem_univ _, Finset.mem_image.mpr ⟨v, Finset.mem_range.mpr hv, hEq⟩⟩))
-      · intro v hv hEq
-        exact hc (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨v, Finset.mem_range.mpr hv, hEq⟩))
-    conv_rhs at hsame => rw [heightChocolateBarGrundy_eq]
-    exact (Nat.sInf_mem hgaps).1 i u hu hsame
+    exact heightChocolateBarGrundy_ne_cut F x 1 i hu hsame
   · intro heven x p hp
-    exact nimPassGrundy_eq_xor_of_even hm heven x p hp
+    exact heightChocolateBarGrundy_eq_xor_of_sections (nimPassIndicator_le_one m)
+      ((nimPassIndicator_sections_hasNSProperty_iff hm).mpr heven) x p hp
 
 end
 
