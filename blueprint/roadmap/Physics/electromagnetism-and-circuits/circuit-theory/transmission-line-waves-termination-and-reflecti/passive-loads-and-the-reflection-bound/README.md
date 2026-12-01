@@ -2,8 +2,6 @@
 
 For a line of characteristic impedance `Z₀ > 0` and a load with `Z_L + Z₀ ≠ 0`, the load is passive, `Re Z_L ≥ 0`, exactly when its reflection coefficient has modulus at most one; with the power delivered to the load and the reflection of resistive and special loads.
 
-## Passive loads and the reflection bound
-
 - [Power-balance identity for the reflection coefficient](one-sub-norm-sq-reflection-coefficient.md)
 - [Passivity criterion for the reflection coefficient](norm-reflection-coefficient-le-one-iff.md)
 - [For Z₀ > 0 and Z_L ≠ −Z₀, the reflection modulus is below one iff Re Z_L > 0](norm-reflection-coefficient-lt-one-iff.md)

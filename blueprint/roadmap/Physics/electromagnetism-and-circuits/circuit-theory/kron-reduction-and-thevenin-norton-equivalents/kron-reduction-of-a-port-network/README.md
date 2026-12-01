@@ -1,6 +1,6 @@
 # Kron reduction of a port network
 
-Kron reduction replaces a conductance network by the Schur complement of its interior block, acting on the ports: solutions of the block nodal equations correspond to reduced port solutions with reconstructed interior potentials, and relabelling the nodes changes neither the dissipation nor the reduced network.
+Kron reduction replaces a conductance network by the Schur complement of its interior block, acting on the ports: solutions of the block nodal equations correspond to reduced port solutions with reconstructed interior potentials, relabelling the nodes does not change the dissipation, and relabelling the interior nodes does not change the reduced network.
 
 - [Block nodal equations iff the reduced port equation and reconstruction](block-solution-iff-reduced.md)
 - [A solution of the block nodal equations solves the reduced equation](reduced-injection-of-full-solution.md)
