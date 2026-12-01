@@ -1100,7 +1100,8 @@ class MoveRecordTests(unittest.TestCase):
 
     def test_what_cannot_be_read_gives_main_no_authority(self):
         # Main's history cannot be established, or a witness lacks a universe input: nothing is proved, so the rows are
-        # not honoured, never honoured as stored; only a proved change of universe inputs is (the pin change test).
+        # unresolved and only weakly reserved; a proved change of universe inputs makes a row stored, which is not
+        # honoured either (the pin-change test).
         repo = self.repo
         c0 = repo.commit(START)
         repo.commit(MOVED, [move("S/f/alpha", c0, "topic", "Alpha", ALPHA, "S/g/alpha")])

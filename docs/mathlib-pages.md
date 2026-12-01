@@ -428,10 +428,12 @@ fails the Mathlib pages job alone. The record never fails `build`.
   required check verifies every row of a pull request that changes
   `scripts/mathlib-moves.d/` at its exact merge, the record stays empty: a move
   of an index page gets no row, and its old address no notice.
-- **The history read grows with `main`.** Judging a nonempty record reads
-  `main`'s whole first-parent chain down to the floor, without blobs: about
-  33,000 commits, 55 MB and a quarter of a minute when this was written, and
-  about 3,000 commits more a day. It is bounded per judgement (15 minutes of
+- **The history read grows with `main`.** On a shallow checkout, as CI's,
+  judging a nonempty record fetches `main`'s whole history without blobs,
+  every commit reachable from its tip: about 33,000 commits, 55 MB and a
+  quarter of a minute when this was written, and about 3,000 commits more a
+  day. It then reads the first-parent chain down to the floor, about 4,000 of
+  those commits then. It is bounded per judgement (15 minutes of
   the git commands that read it, 10 for any one; the rendering of the pages is
   not counted), and beyond that the rows are unresolved. A
   trusted checkpoint would bound it by the history since then, as a follow-up:
