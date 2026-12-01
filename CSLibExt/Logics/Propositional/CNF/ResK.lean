@@ -14,16 +14,22 @@ public import Mathlib.Data.Finset.Image
 # k-DNF resolution
 
 Res(k) extends clausal resolution by allowing conjunctions of at most `k` literals as
-terms in each disjunctive line. We represent terms and lines as finite sets: exchange
-and contraction do not require proof steps. The width bound is on terms, not the number
-of disjuncts. Proof size counts lines in the `Step` presentation below, including repeated
-lines and the final empty line. In particular, weakening adds a singleton literal disjunct,
-not an arbitrary term of width at most `k`. Starting with the single earlier line `p`, it does
-not add `q ∧ r` in one step; AND-introduction for that term uses the earlier lines `p ∨ q`
-and `p ∨ r`. Equivalence of refutability does not identify size measures between presentations.
+terms in each disjunctive line. It originates in Krajíček's bounded-conjunction proof
+systems. The rules of `Step` and the line count of `Refutation.size` here follow
+Sofronova and Sokolov, Section 2.
+
+We represent terms and lines as finite sets, so exchange and contraction do not require
+proof steps. The width bound is on terms, not the number of disjuncts. Proof size counts
+lines, including repeated lines and the final empty line. Weakening adds a singleton
+literal disjunct, not an arbitrary term of width at most `k`. Starting with the single
+earlier line `p`, it does not add `q ∧ r` in one step; AND-introduction for that term uses
+the earlier lines `p ∨ q` and `p ∨ r`. Equivalence of refutability does not identify size
+measures between presentations.
 
 ## References
 
+* J. Krajíček, *On the weak pigeonhole principle*, Fundamenta Mathematicae 170 (2001),
+  123–140, Definition 1.1, <https://doi.org/10.4064/fm170-1-8>.
 * A. Sofronova and D. Sokolov, *A Lower Bound for k-DNF Resolution on Random CNF Formulas
   via Expansion*, CCC 2025, Section 2, <https://doi.org/10.4230/LIPIcs.CCC.2025.32>.
 -/
