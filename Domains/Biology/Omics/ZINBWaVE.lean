@@ -24,10 +24,10 @@ For real inverse dispersion `θ > 0`, negative-binomial mean `μ ≥ 0`, and dro
 `p ∈ [0,1]`, an independent Bernoulli gate replaces a count by zero. At `0 < p < 1`, both dropout
 and a retained negative-binomial zero contribute to the observed zero probability. Conditional on
 the finite real design and parameters, entries of the count array are independent. The regressions
-share a factor matrix, not their loadings. The quadratic penalty
-omits designated intercept rows; its log-dispersion term is a sample variance for at least two
-genes. An additive shift between two unpenalized intercepts is not a general identification of
-the factors.
+share a factor matrix, not their loadings. With nonnegative weights and at least two genes, the
+penalty omits coefficient rows marked as intercepts of constant-one design columns and uses the
+sample variance of gene log inverse dispersions (denominator `J − 1`). When both intercepts are
+marked, opposite shifts between them preserve the objective; this does not identify the factors.
 
 Source: Risso et al., *A general and flexible method for signal extraction from single-cell
 RNA-seq data* (2018), https://doi.org/10.1038/s41467-017-02554-5, Methods, equations (1)–(5)
@@ -93,8 +93,9 @@ theorem observedLaw_atom (p : I) {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) (
     measureReal_nnreal_smul_apply, negBinomialMeasure_real_singleton hθ hμ]
   cases k <;> simp [measureReal_def, unitInterval.coe_symm_eq]
 
-/-- For a gate in `[0,1]`, positive real size and nonnegative NB mean, observed zeros include
-both dropout and the NB zero atom. -/
+/-- For positive real size, nonnegative NB mean and `p ∈ [0,1]`, the observed zero mass is the
+sum of the dropout and retained NB zero masses. Both are positive when `0 < p < 1`; the former
+vanishes at `p = 0` and the latter at `p = 1`. -/
 theorem observedLaw_zero_atom (p : I) {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) :
     (observedLaw p θ μ).real {0} = (p : ℝ) + (1 - (p : ℝ)) * (θ / (θ + μ)) ^ θ := by
   simp [observedLaw_atom p hθ hμ, negBinomialReal_zero]
@@ -154,8 +155,8 @@ theorem observedLaw_mean (p : I) {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) :
   (observed_moment p hθ hμ (fun k => Nat.cast_nonneg k) (by simp)
     (hasSum_mul_negBinomialReal hθ hμ)).2
 
-/-- For gate `p ∈ [0,1]`, positive real size and nonnegative NB mean, the variance under the
-observed law includes both NB variation and variation from the independent gate. -/
+/-- For gate `p ∈ [0,1]`, positive real size `θ` and NB mean `μ ≥ 0`, the observed variance is
+`(1−p)(μ+μ²/θ) + p(1−p)μ²`. Either term can vanish. -/
 theorem observedLaw_variance (p : I) {θ μ : ℝ} (hθ : 0 < θ) (hμ : 0 ≤ μ) :
     variance (fun k : ℕ => (k : ℝ)) (observedLaw p θ μ) =
       (1 - (p : ℝ)) * (μ + μ ^ 2 / θ) + p * (1 - p) * μ ^ 2 := by
@@ -308,7 +309,8 @@ theorem countLaw_congr {n J M L K : ℕ} (P Q : Parameters n J M L K) (D : Desig
 
 /-- With fixed finite real design, offsets, covariate coefficients and log dispersions,
 replacing the shared factor and both loadings while keeping both matrix products unchanged
-preserves the independent count-array law. It need not preserve the squared-norm penalty. -/
+preserves the independent count-array law. For at least two genes and nonnegative weights,
+the quadratic penalty can change or stay the same under such a refactorization. -/
 theorem countLaw_refactor {n J M L K : ℕ} (P : Parameters n J M L K) (D : Design n J M L)
     (W' : Matrix (Fin n) (Fin K) ℝ) (A B : Matrix (Fin K) (Fin J) ℝ)
     (hA : W' * A = P.W * P.nb.alpha) (hB : W' * B = P.W * P.zi.alpha) :
@@ -331,7 +333,7 @@ private lemma mean_add_const {J : ℕ} (z : Fin J → ℝ) (hJ : 2 ≤ J) (c : �
   field_simp
 
 /-- With at least two genes the sample variance of real log inverse dispersions is unchanged by
-adding the same real constant to each log dispersion; this is not a likelihood symmetry. -/
+adding the same real constant to each log dispersion; the likelihood need not be unchanged. -/
 theorem dispersionVariance_add {J : ℕ} (z : Fin J → ℝ) (hJ : 2 ≤ J) (c : ℝ) :
     dispersionVariance (fun j => z j + c) hJ = dispersionVariance z hJ := by
   simp only [dispersionVariance, mean_add_const z hJ c, add_sub_add_right_eq_sub]
@@ -366,8 +368,9 @@ def rowsSq {a b : ℕ} (A : Matrix (Fin a) (Fin b) ℝ) (skipRow : Option (Fin a
 
 /-- For finite real parameters and at least two genes, the source penalty uses half the
 nonnegative weight times each squared Frobenius sum: both channels' coefficients except marked
-intercept rows, the shared factor matrix once, and both loadings. The last term is half its
-weight times the sample variance (denominator `J − 1`) of the gene log inverse dispersions. -/
+intercept rows of constant-one columns, the shared factor matrix once, and both loadings.
+The dispersion term is half its weight times the sample variance of gene log inverse dispersions
+(denominator `J − 1`). -/
 def Parameters.penalty {n J M L K : ℕ} (P : Parameters n J M L K) (D : Design n J M L) (w : Weights)
     (hJ : 2 ≤ J) : ℝ :=
   (w.beta : ℝ) / 2 * (rowsSq P.nb.beta D.xIntercept + rowsSq P.zi.beta D.xIntercept) +
