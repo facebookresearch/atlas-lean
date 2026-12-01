@@ -46,7 +46,7 @@ theorem antitoneOn_integral_div_integral {f g : ℝ → ℝ} {a b : ℝ} (hf : C
   have hR₂' : R₂ ∈ Icc a b := Ioc_subset_Icc_self hR₂
   set c := f R₁ / g R₁
   have hgR₁ := hgpos R₁ hR₁
-  -- `f ≥ c g` on `(0, R₁)` and `f ≤ c g` on `(R₁, R₂)`
+  -- `f ≥ c g` on `(a, R₁)` and `f ≤ c g` on `(R₁, R₂)`
   have hlow : ∀ t ∈ Ioo a R₁, c * g t ≤ f t := fun t ht ↦ by
     have htb : t ∈ Ioc a b := ⟨ht.1, ht.2.le.trans hR₁.2⟩
     have h := hfg htb hR₁ ht.2.le
