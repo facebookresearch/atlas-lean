@@ -462,8 +462,8 @@ theorem isMobius_affineSimilarity [FiniteDimensional ℝ E] (a : E) (r : ℝ) (h
   exact .comp (isMobius_translation a) (.comp (isMobius_dilation r hr)
     (isMobius_linearIsometryEquiv orthogonal))
 
-/-- A linear isometry `φ` maps the coefficient sphere `coefficientSphere leading normal constant`
-onto `coefficientSphere leading (φ normal) constant`. -/
+/-- A surjective linear isometry `φ` of `E` maps the coefficient sphere
+`coefficientSphere leading normal constant` onto `coefficientSphere leading (φ normal) constant`. -/
 theorem orthogonal_coefficientSphere_image (orthogonal : E ≃ₗᵢ[ℝ] E)
     (leading : ℝ) (normal : E) (constant : ℝ) :
     OnePoint.map orthogonal '' coefficientSphere leading normal constant =
