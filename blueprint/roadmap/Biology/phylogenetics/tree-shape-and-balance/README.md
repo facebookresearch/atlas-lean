@@ -26,4 +26,3 @@ Shape statistics of rooted trees: balance indices and their metaconcepts, extrem
 - [Multitype pure-birth tree model](multitype-pure-birth-tree-model/README.md)
 - [Three-dimensional imbalance of rooted trees](three-dimensional-imbalance-of-rooted-trees/README.md)
 - [Merge-tree realizations of barcodes](merge-tree-realizations-of-barcodes/README.md)
-- [Counting serially sampled ranked trees](counting-serially-sampled-ranked-trees/README.md)
