@@ -8,21 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Analysis.Complex.Norm
 import Mathlib.Tactic.NormNum
 import MathlibExt.Analysis.Fourier.ZTransform
 
-/-! ROC radii, boundary, shift, initial-value, and convolution tests for the z-transform. -/
+/-! Tests for ROC radii and disjointness, shifts, initial values, and convolution. -/
 
 open MathlibExt.Analysis.Fourier.ZTransform
 open MathlibExt.Analysis.FunctionalAnalysis.IntConvolution (intConv)
 open scoped BigOperators
 
 set_option warningAsError true
-
-private theorem complex_norm_two : ‖(2 : ℂ)‖ = 2 := by
-  have h : ((2 : ℝ) : ℂ) = 2 := by norm_num
-  rw [← h, Complex.norm_real]
-  norm_num [Real.norm_eq_abs]
 
 -- The negative point on the boundary is excluded too, not just the pole at `1`.
 example : (-1 : ℂ) ∉ roc (geomRight 1) := by
@@ -34,9 +30,12 @@ example : (-1 : ℂ) ∉ roc (geomLeft 1) := by
 example : (0 : ℂ) ∉ roc (geomLeft 1) := by
   simp [mem_roc_geomLeft_iff (by norm_num : (1 : ℂ) ≠ 0)]
 
+example : Disjoint (roc (geomRight 2)) (roc (geomLeft 2)) :=
+  roc_geomRight_disjoint_geomLeft (by norm_num)
+
 private theorem unit_geom_roc : (2 : ℂ) ∈ roc (geomRight 1) := by
   apply mem_roc_geomRight_iff.mpr
-  rw [norm_one, complex_norm_two]
+  rw [norm_one, Complex.norm_two]
   norm_num
 
 -- The right-sided unit geometric sequence admits radius `2` but not the boundary radius `1`.
@@ -61,7 +60,7 @@ example : zTransform (geomLeft 2) 1 = -1 := by
   have ha : (2 : ℂ) ≠ 0 := by norm_num
   have hr : (1 : ℂ) ∈ roc (geomLeft 2) := by
     apply (mem_roc_geomLeft_iff ha).mpr
-    rw [norm_one, complex_norm_two]
+    rw [norm_one, Complex.norm_two]
     norm_num
   rw [zTransform_geomLeft ha hr]
   norm_num
@@ -120,6 +119,9 @@ example : zTransformOneSided (fun n => twoTap (n + 1)) 2 = 4 := by
 -- The native bilateral convolution of two non-summable unweighted inputs has an ROC at `2`.
 example : (2 : ℂ) ∈ roc (intConv (geomRight 1) (geomRight 1)) :=
   mem_roc_intConv unit_geom_roc unit_geom_roc
+
+example : Summable (fun k : ℤ => ‖geomRight 1 k * geomRight 1 (2 - k)‖) :=
+  summable_norm_intConv_term unit_geom_roc unit_geom_roc 2
 
 example : zTransform (intConv (geomRight 1) (geomRight 1)) 2 = 4 := by
   rw [zTransform_intConv unit_geom_roc unit_geom_roc, zTransform_geomRight unit_geom_roc]
