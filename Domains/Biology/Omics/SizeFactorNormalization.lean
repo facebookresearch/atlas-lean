@@ -356,7 +356,7 @@ theorem filteredSizeFactor_pos_iff {K : ℝ} (hK : 0 < K) (i : Fin n) :
       0 < (sizeFactorNormalization C).retainedDepth i := by
   rw [filteredSizeFactor_apply, div_pos_iff_of_pos_right hK, Nat.cast_pos]
 
-/-! ### Consistency of pooling-based estimation -/
+/-! ### Recovery from expected counts -/
 
 /-- **Pooling-based estimation recovers the biases from expected counts while fewer than half
 the genes are differentially expressed.** Let `θ i` be the cell-specific biases, `t i > 0` the

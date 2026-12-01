@@ -18,7 +18,7 @@ public import Mathlib.Probability.Moments.Basic
 # Variance and skewness of `log (1 + X)`
 
 For a nonnegative random variable `X`, the transform `log (1 + X)` used on count data damps the
-variance and does not increase the skewness:
+variance and reduces the skewness, strictly unless `X` takes at most two values:
 
 * `variance_log_one_add_le`, `variance_log_one_add_lt`: `Var (log (1 + X)) ≤ Var X`, strictly
   when `Var X > 0`, since `x ↦ log (1 + x)` is a contraction of `[0, ∞)`;
@@ -44,7 +44,7 @@ the same first two moments, then `E U³ ≤ E V³`, since the cubic `Q` with
 * W. R. van Zwet, *Convex Transformations of Random Variables*, Mathematical Centre Tracts 7,
   Mathematisch Centrum, Amsterdam, 1964, Theorem 2.2.1.
 * A. Eberl and B. Klar, *On the skewness order of van Zwet and Oja*, Math. Methods Statist. 28
-  (2019), no. 4, which states van Zwet's Theorem 2.2.1.
+  (2019), no. 4, 262–278, which states van Zwet's Theorem 2.2.1.
 * M. D. Luecken and F. J. Theis, *Current best practices in single-cell RNA-seq analysis: a
   tutorial*, Mol. Syst. Biol. 15 (2019), e8746, "Normalization".
 -/
@@ -694,12 +694,12 @@ private lemma skewness_log_one_add_aux [IsProbabilityMeasure P] {X : Ω → ℝ}
 
 /-- **`log (1 + X)` does not increase the skewness.** For a random variable `X ≥ 0` in `L³` on a
 probability space, the skewness of `log (1 + X)` is at most that of `X`; both are `0` when the
-variance of `X` is `0`. Equality can hold, as for every two-point distribution
-(`skewness_log_one_add_lt` gives strict inequality for all others). Van Zwet (1964),
-Theorem 2.2.1, shows that a convex, non-decreasing, non-constant transformation does not
-decrease the standardized odd central moments; this is its third-moment case for the convex
-increasing `φ y = exp y - 1`, as `X = φ (log (1 + X))`, proved here directly for every
-nonnegative `X` in `L³`, discrete counts included. -/
+variance of `X` is `0`. Equality can hold, as for every two-point distribution;
+`skewness_log_one_add_lt` gives strict inequality for every `X` that does not take at most two
+values almost surely. Van Zwet (1964), Theorem 2.2.1, shows that a convex, non-decreasing,
+non-constant transformation does not decrease the standardized odd central moments; this is its
+third-moment case for the convex increasing `φ y = exp y - 1`, as `X = φ (log (1 + X))`, proved
+here directly for every nonnegative `X` in `L³`, discrete counts included. -/
 theorem skewness_log_one_add_le [IsProbabilityMeasure P] {X : Ω → ℝ} (hX : MemLp X 3 P)
     (h0 : ∀ᵐ ω ∂P, 0 ≤ X ω) :
     skewness (fun ω => Real.log (1 + X ω)) P ≤ skewness X P := by
