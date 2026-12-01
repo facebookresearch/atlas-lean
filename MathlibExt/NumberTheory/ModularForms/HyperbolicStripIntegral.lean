@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ModularForms.RankinStripIntegral
-public import MathlibExt.NumberTheory.ModularForms.CuspTiles
 public import Mathlib.NumberTheory.ModularForms.Bounds
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
@@ -17,10 +16,11 @@ import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 /-!
 # Integrals over the strip of the upper half-plane
 
-The hyperbolic measure on the strip `0 ≤ re z < 1` of the upper half-plane is `dx dy / y²`
-(`MetaMathlibExt.lintegral_strip_eq_iterated`, `MetaMathlibExt.integral_strip_eq_iterated`), and
-for a cusp form `f` of weight `k ≥ 0` and `σ > 1` the integral of `|f|² y^{σ + k - 2}` over the
-strip is finite (`MetaMathlibExt.lintegral_strip_norm_sq_ne_top`).
+For a cusp form `f` of weight `k ≥ 0` and `σ > 1`,
+`∫₀^∞ ∫₀^1 |f(x + iy)|² y^{σ + k - 2} dx dy < ∞` (`MetaMathlibExt.lintegral_strip_norm_sq_ne_top`).
+By `MetaMathlibExt.setLIntegral_strip_eq_Ioc`, this iterated integral is the integral of
+`|f|² y^{σ + k}` over the strip `0 ≤ re z < 1` of the upper half-plane for the hyperbolic measure
+`dx dy / y²`.
 -/
 
 @[expose] public section
@@ -30,121 +30,12 @@ open scoped ENNReal
 
 namespace MetaMathlibExt
 
--- The image of the strip `0 ≤ re z < 1` of the upper half-plane in `ℂ`, read in coordinates.
-lemma equivRealProd_preimage_strip :
-    Complex.measurableEquivRealProd ⁻¹' (Ico (0 : ℝ) 1 ×ˢ Ioi 0) =
-      UpperHalfPlane.coe '' ModularGroup.strip := by
-  ext w
-  simp only [mem_preimage, Complex.measurableEquivRealProd, mem_prod, mem_Ico, mem_Ioi,
-    mem_image, ModularGroup.strip, mem_ofPred_eq]
-  constructor
-  · rintro ⟨⟨h0, h1⟩, him⟩
-    exact ⟨⟨w, him⟩, ⟨h0, h1⟩, rfl⟩
-  · rintro ⟨z, ⟨h0, h1⟩, rfl⟩
-    exact ⟨⟨h0, h1⟩, z.im_pos⟩
-
--- The hyperbolic measure on the upper half-plane, restricted to `strip`, as `dx dy / y²` on
--- `[0, 1) × (0, ∞)`.
-lemma lintegral_strip_eq_prod (H : ℂ → ℝ≥0∞) (hH : Measurable H) :
-    ∫⁻ z in ModularGroup.strip, H z =
-      ∫⁻ p in Ico (0 : ℝ) 1 ×ˢ Ioi 0,
-        ENNReal.ofReal (p.2 ^ (-2 : ℝ)) * H (p.1 + p.2 * Complex.I) := by
-  set ρ : ℂ → ℝ≥0∞ := fun w => ENNReal.ofReal (w.im ^ (-2 : ℝ)) with hρ
-  have h1 : ∫⁻ z in ModularGroup.strip, H z =
-      ∫⁻ z in ModularGroup.strip, ρ z * H z ∂(Measure.comap UpperHalfPlane.coe volume) := by
-    rw [UpperHalfPlane.volume_def, setLIntegral_withDensity_eq_setLIntegral_mul _ _ _
-      ModularGroup.measurableSet_strip]
-    · refine setLIntegral_congr_fun ModularGroup.measurableSet_strip fun z _ => ?_
-      simp only [Pi.mul_apply, hρ, coe_im]
-      congr 1
-      rw [Real.rpow_neg z.im_pos.le, Real.rpow_two, ← ENNReal.ofReal_coe_nnreal]
-      congr 1
-      simp [NNReal.coe_pow, one_div]
-    · fun_prop
-    · exact hH.comp measurable_coe
-  set S := UpperHalfPlane.coe '' ModularGroup.strip with hS
-  have hSm : MeasurableSet S :=
-    measurableEmbedding_coe.measurableSet_image.2 ModularGroup.measurableSet_strip
-  have h2 : ∫⁻ z in ModularGroup.strip, ρ z * H z ∂(Measure.comap UpperHalfPlane.coe volume) =
-      ∫⁻ w in S, ρ w * H w := by
-    rw [← measurableEmbedding_coe.lintegral_map (fun w => ρ w * H w),
-      ← preimage_image_eq ModularGroup.strip UpperHalfPlane.coe_injective,
-      ← measurableEmbedding_coe.restrict_map, measurableEmbedding_coe.map_comap,
-      Measure.restrict_restrict hSm, inter_eq_left.2 (image_subset_range _ _)]
-  rw [h1, h2, hS, ← equivRealProd_preimage_strip, ← Complex.volume_preserving_equiv_real_prod
-    |>.setLIntegral_comp_preimage_emb Complex.measurableEquivRealProd.measurableEmbedding]
-  refine setLIntegral_congr_fun ?_ fun w _ => ?_
-  · exact Complex.measurableEquivRealProd.measurable (measurableSet_Ico.prod measurableSet_Ioi)
-  · simp [hρ, Complex.measurableEquivRealProd, Complex.re_add_im]
-
--- An integral over the strip of the upper half-plane, with the hyperbolic measure, as an iterated
--- integral against `dx dy / y²`.
-lemma lintegral_strip_eq_iterated (H : ℂ → ℝ≥0∞) (hH : Measurable H) :
-    ∫⁻ z in ModularGroup.strip, H z =
-      ∫⁻ y in Ioi (0 : ℝ), ∫⁻ x in Ioc (0 : ℝ) 1,
-        ENNReal.ofReal (y ^ (-2 : ℝ)) * H (x + y * Complex.I) := by
-  rw [lintegral_strip_eq_prod H hH, Measure.volume_eq_prod, ← Measure.prod_restrict,
-    lintegral_prod_symm]
-  · refine setLIntegral_congr_fun measurableSet_Ioi fun y _ => ?_
-    exact setLIntegral_congr Ico_ae_eq_Ioc
-  · exact (((measurable_snd.pow_const _).ennreal_ofReal).mul
-      (hH.comp (by fun_prop))).aemeasurable
-
--- The same for a complex-valued function whose norm has a finite integral over the strip.
-lemma integral_strip_eq_iterated (F : ℂ → ℂ) (hF : Measurable F)
-    (hfin : ∫⁻ z in ModularGroup.strip, ‖F z‖ₑ ≠ ⊤) :
-    ∫ z in ModularGroup.strip, F z =
-      ∫ y in Ioi (0 : ℝ), ∫ x in Ioc (0 : ℝ) 1, (y ^ (-2 : ℝ) : ℝ) • F (x + y * Complex.I) := by
-  set G : ℝ × ℝ → ℂ := fun p => (p.2 ^ (-2 : ℝ) : ℝ) • F (p.1 + p.2 * Complex.I) with hG
-  have hGm : Measurable G :=
-    (measurable_snd.pow_const _).smul (hF.comp (by fun_prop))
-  -- the integral as one over `[0, 1) × (0, ∞)`
-  have h1 : ∫ z in ModularGroup.strip, F z = ∫ p in Ico (0 : ℝ) 1 ×ˢ Ioi 0, G p := by
-    rw [UpperHalfPlane.volume_def, setIntegral_withDensity_eq_setIntegral_smul (by fun_prop) _
-      ModularGroup.measurableSet_strip]
-    set S := UpperHalfPlane.coe '' ModularGroup.strip with hS
-    have hSm : MeasurableSet S :=
-      measurableEmbedding_coe.measurableSet_image.2 ModularGroup.measurableSet_strip
-    have hG' : ∀ z : ℍ, ((1 / NNReal.mk z.im z.im_pos.le) ^ 2 : NNReal) • F z =
-        (fun w : ℂ => G (Complex.measurableEquivRealProd w)) (z : ℂ) := by
-      intro z
-      have he : Complex.measurableEquivRealProd (z : ℂ) = ((z : ℂ).re, (z : ℂ).im) := rfl
-      have hz : (((z : ℂ).re : ℝ) : ℂ) + (((z : ℂ).im : ℝ) : ℂ) * Complex.I = (z : ℂ) :=
-        Complex.re_add_im (z : ℂ)
-      simp only [he, hG, hz]
-      rw [NNReal.smul_def]
-      congr 1
-      have hpos : 0 < (z : ℂ).im := z.im_pos
-      rw [Real.rpow_neg hpos.le, Real.rpow_two]
-      simp [one_div]
-    simp_rw [hG']
-    rw [← measurableEmbedding_coe.integral_map (fun w : ℂ => G (Complex.measurableEquivRealProd w)),
-      ← preimage_image_eq ModularGroup.strip UpperHalfPlane.coe_injective,
-      ← measurableEmbedding_coe.restrict_map, measurableEmbedding_coe.map_comap,
-      Measure.restrict_restrict hSm, inter_eq_left.2 (image_subset_range _ _),
-      ← equivRealProd_preimage_strip]
-    exact Complex.volume_preserving_equiv_real_prod.setIntegral_preimage_emb
-      Complex.measurableEquivRealProd.measurableEmbedding G _
-  -- integrability on the product
-  have hint : Integrable G ((volume.restrict (Ico (0 : ℝ) 1)).prod (volume.restrict (Ioi 0))) := by
-    refine ⟨hGm.aestronglyMeasurable, ?_⟩
-    rw [HasFiniteIntegral, Measure.prod_restrict, ← Measure.volume_eq_prod]
-    have h := lintegral_strip_eq_prod (fun w => ‖F w‖ₑ) hF.eNorm
-    have hc : ∀ p ∈ Ico (0 : ℝ) 1 ×ˢ Ioi 0, ‖G p‖ₑ =
-        ENNReal.ofReal (p.2 ^ (-2 : ℝ)) * ‖F (p.1 + p.2 * Complex.I)‖ₑ := fun p hp => by
-      rw [hG, eNorm_smul, Real.eNorm_eq_ofReal_abs,
-        abs_of_nonneg (Real.rpow_nonneg (le_of_lt (mem_prod.1 hp).2) _)]
-    rw [setLIntegral_congr_fun (measurableSet_Ico.prod measurableSet_Ioi) hc, ← h]
-    exact hfin.lt_top
-  rw [h1, Measure.volume_eq_prod, ← Measure.prod_restrict, integral_prod_symm G hint]
-  refine setIntegral_congr_fun measurableSet_Ioi fun y _ => ?_
-  exact setIntegral_congr_set Ico_ae_eq_Ioc
-
--- A cusp form for an arithmetic group with `1` as a strict period is the `q`-series of its
--- `q`-expansion coefficients on the upper half-plane.
-lemma eq_qSeries_qExpansion {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic] {k : ℤ}
-    {F : Type*} [FunLike F ℍ ℂ] [CuspFormClass F Γ k] (f : F) (hΓ : (1 : ℝ) ∈ Γ.strictPeriods)
-    (z : ℍ) : f z = qSeries (fun n => (qExpansion 1 f).coeff n) (z : ℂ) := by
+-- A modular form for a group with `∞` as a cusp and `1` as a strict period is the `q`-series of
+-- its `q`-expansion coefficients on the upper half-plane.
+lemma eq_qSeries_qExpansion {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
+    {F : Type*} [FunLike F ℍ ℂ] [ModularFormClass F Γ k] [Fact (IsCusp OnePoint.infty Γ)]
+    (f : F) (hΓ : (1 : ℝ) ∈ Γ.strictPeriods) (z : ℍ) :
+    f z = qSeries (fun n => (qExpansion 1 f).coeff n) (z : ℂ) := by
   rw [qSeries, (ModularForm.hasSum_qExpansion f one_pos hΓ z).tsum_eq.symm]
   refine tsum_congr fun n => ?_
   rw [Function.Periodic.qParam, ← Complex.exp_nat_mul]
@@ -152,10 +43,10 @@ lemma eq_qSeries_qExpansion {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic] {
   push_cast
   ring
 
--- The coefficients of a cusp form satisfy `∑ |a_n| e^{-2π n y} < ∞` for every `y > 0`.
-lemma summable_norm_qExpansion_coeff_mul_exp {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic]
-    {k : ℤ} {F : Type*} [FunLike F ℍ ℂ] [CuspFormClass F Γ k] (f : F)
-    (hΓ : (1 : ℝ) ∈ Γ.strictPeriods) {y : ℝ} (hy : 0 < y) :
+-- The coefficients of such a modular form satisfy `∑ |a_n| e^{-2π n y} < ∞` for every `y > 0`.
+lemma summable_norm_qExpansion_coeff_mul_exp {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
+    {F : Type*} [FunLike F ℍ ℂ] [ModularFormClass F Γ k] [Fact (IsCusp OnePoint.infty Γ)]
+    (f : F) (hΓ : (1 : ℝ) ∈ Γ.strictPeriods) {y : ℝ} (hy : 0 < y) :
     Summable fun n : ℕ => ‖(qExpansion 1 f).coeff n‖ * Real.exp (-(2 * Real.pi * n * y)) := by
   set z : ℍ := ⟨(y / 2 : ℝ) * Complex.I, by simp; linarith⟩ with hz
   have hsum := (ModularForm.hasSum_qExpansion f one_pos hΓ z).summable
@@ -193,11 +84,7 @@ These are the integrals whose finiteness Rankin's integral over the strip
 `y^k |f|²` is bounded on the upper half-plane (`CuspFormClass.petersson_bounded_left`), which
 bounds the integrand by `C y^{σ - 2}` for `y` bounded, and `f = O(e^{-2π y})` as `y → ∞`
 (`CuspFormClass.exp_decay_atImInfty`), which bounds it by `c² y^{σ + k - 2} e^{-4π y}` for `y`
-large.
-
-Source: the bounds and this proof are worked out here. Rankin's identity in A. P. Ogg, *On a
-convolution of L-series*, Invent. Math. 7 (1969), 297–312, §2, p. 302 (cited, not read), contains
-the convergence of these integrals for `Re s > 1`. -/
+large. -/
 lemma lintegral_strip_norm_sq_ne_top {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic] {k : ℤ}
     {F : Type*} [FunLike F ℍ ℂ] [CuspFormClass F Γ k] (f : F) (hΓ : (1 : ℝ) ∈ Γ.strictPeriods)
     (hk : 0 ≤ k) {σ : ℝ} (hσ : 1 < σ) :
