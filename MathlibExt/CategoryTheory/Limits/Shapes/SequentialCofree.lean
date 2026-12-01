@@ -11,9 +11,8 @@ Author: @toskua
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
+public import MathlibExt.CategoryTheory.Limits.Shapes.DiscreteCofree
 public import Mathlib.CategoryTheory.Category.Preorder
-public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
 public import Mathlib.CategoryTheory.Limits.Shapes.FiniteProducts
 public import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
 
@@ -46,8 +45,8 @@ universe u v
 
 /-- The inclusion of the discrete object family of ℕᵒᵖ is the identity on objects. -/
 @[implicit_reducible]
-def sequentialDiscreteInclusion : Discrete ℕᵒᵖ ⥤ ℕᵒᵖ :=
-  Discrete.functor id
+abbrev sequentialDiscreteInclusion : Discrete ℕᵒᵖ ⥤ ℕᵒᵖ :=
+  discreteCofreeInclusion ℕᵒᵖ
 
 /-- The discrete inclusion sends an index to its underlying object of ℕᵒᵖ. -/
 @[simp]
@@ -97,42 +96,54 @@ theorem sequentialPrefixIndexEquivalence_obj (n : ℕ) (i : Fin (n + 1)) :
       StructuredArrow.mk (Y := Discrete.mk (op i.val))
         (homOfLE (Nat.le_of_lt_succ i.isLt)).op := rfl
 
+/-- A finite prefix index is the corresponding outgoing target-arrow pair. -/
+def sequentialPrefixArrowEquiv (n : ℕ) : Fin (n + 1) ≃ discreteCofreeIndex (op n) where
+  toFun i := ⟨op i.val, (homOfLE (Nat.le_of_lt_succ i.isLt)).op⟩
+  invFun p := ⟨p.1.unop, Nat.lt_succ_of_le (leOfHom p.2.unop)⟩
+  left_inv i := Fin.ext rfl
+  right_inv p := by
+    rcases p with ⟨j, f⟩
+    apply Sigma.ext (by rfl)
+    exact heq_of_eq (Subsingleton.elim _ _)
+
 variable (C : Type u) [Category.{v} C]
+
+/-- Finite products suffice for the outgoing pair product at every inverse-sequence index. -/
+instance sequentialIndexHasProducts [HasFiniteProducts C] (i : ℕᵒᵖ) :
+    HasProductsOfShape (discreteCofreeIndex i) C :=
+  hasLimitsOfShape_of_equivalence (Discrete.equivalence (sequentialPrefixArrowEquiv i.unop))
 
 /-- Finite products in C give limits over each outgoing structured-arrow slice of the discrete
 inclusion of ℕᵒᵖ. -/
 instance sequentialCommaHasLimits [HasFiniteProducts C] (n : ℕ) :
     HasLimitsOfShape (StructuredArrow (op n) sequentialDiscreteInclusion) C :=
-  hasLimitsOfShape_of_equivalence (sequentialPrefixIndexEquivalence n)
+  discreteCofreeSliceHasLimits C (op n)
 
 /-- Finite products give the pointwise right Kan extension of any discrete family indexed by ℕᵒᵖ. -/
 instance sequentialDiscreteHasPointwiseRightKanExtension [HasFiniteProducts C]
     (F : Discrete ℕᵒᵖ ⥤ C) :
     Functor.HasPointwiseRightKanExtension sequentialDiscreteInclusion F :=
-  fun X => by
-    have : HasLimitsOfShape (StructuredArrow X sequentialDiscreteInclusion) C :=
-      sequentialCommaHasLimits C X.unop
-    infer_instance
+  discreteCofreeHasPointwiseRightKanExtension C F
 
 /-- Restriction retains every object of an inverse sequence and forgets its transition maps. -/
 abbrev sequentialRestriction : (ℕᵒᵖ ⥤ C) ⥤ (Discrete ℕᵒᵖ ⥤ C) :=
-  (Functor.whiskeringLeft (Discrete ℕᵒᵖ) ℕᵒᵖ C).obj sequentialDiscreteInclusion
+  discreteCofreeRestriction (I := ℕᵒᵖ) C
 
 /-- A morphism of inverse sequences is determined by its components, so discrete restriction is
 faithful. -/
-instance sequentialRestrictionFaithful : (sequentialRestriction C).Faithful where
-  map_injective h := NatTrans.ext (funext fun X => congr_app h (Discrete.mk X))
+instance sequentialRestrictionFaithful : (sequentialRestriction C).Faithful :=
+  inferInstanceAs (discreteCofreeRestriction (I := ℕᵒᵖ) C).Faithful
 
 variable [HasFiniteProducts C]
 
 /-- The cofree envelope of an inverse sequence is the right Kan extension of its discrete object
 family. -/
 abbrev sequentialCofreeFunctor : (ℕᵒᵖ ⥤ C) ⥤ (ℕᵒᵖ ⥤ C) :=
-  sequentialRestriction C ⋙ sequentialDiscreteInclusion.ran
+  discreteCofreeRestriction (I := ℕᵒᵖ) C ⋙ discreteCofreeFunctor (I := ℕᵒᵖ) C
 
 /-- The adjunction unit maps an inverse sequence into its cofree envelope. -/
 abbrev sequentialCofreeUnit : 𝟭 (ℕᵒᵖ ⥤ C) ⟶ sequentialCofreeFunctor C :=
-  (sequentialDiscreteInclusion.ranAdjunction C).unit
+  discreteCofreeUnit (I := ℕᵒᵖ) C
 
 /-- The cofree unit is a monomorphism of inverse sequences because discrete restriction is
 faithful. -/
@@ -145,14 +156,9 @@ m ≤ n. -/
 def sequentialCofreePrefixIso (F : ℕᵒᵖ ⥤ C) (n : ℕ) :
     ((sequentialCofreeFunctor C).obj F).obj (op n) ≅
       ∏ᶜ fun i : Fin (n + 1) => F.obj (op i.val) :=
-  let P := Discrete.functor fun i : Fin (n + 1) => F.obj (op i.val)
-  let G := StructuredArrow.proj (op n) sequentialDiscreteInclusion ⋙
-    (sequentialDiscreteInclusion ⋙ F)
-  let e := sequentialPrefixIndexEquivalence n
-  let w : e.functor ⋙ G ≅ P := Discrete.natIso fun _ => Iso.refl _
-  sequentialDiscreteInclusion.ranObjObjIsoLimit
-      (sequentialDiscreteInclusion ⋙ F) (op n) ≪≫
-    (HasLimit.isoOfEquivalence e w).symm
+  discreteCofreeObjIso C (discreteCofreeInclusion ℕᵒᵖ ⋙ F) (op n) ≪≫
+    (Pi.reindex (sequentialPrefixArrowEquiv n)
+      (fun p : discreteCofreeIndex (op n) => F.obj p.1)).symm
 
 /-- A finite-prefix coordinate of the cofree value is the diagram map to that index followed by
 the counit. -/
@@ -164,25 +170,9 @@ theorem sequentialCofreePrefixIso_hom_π (F : ℕᵒᵖ ⥤ C) (n : ℕ)
           (homOfLE (Nat.le_of_lt_succ i.isLt)).op ≫
         (sequentialDiscreteInclusion.ranCounit.app
           (sequentialDiscreteInclusion ⋙ F)).app (Discrete.mk (op i.val)) := by
-  dsimp only [sequentialCofreePrefixIso, sequentialCofreeFunctor, sequentialRestriction,
-    Functor.comp_obj, Functor.whiskeringLeft_obj_obj]
-  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc,
-    HasLimit.isoOfEquivalence_inv_π, Discrete.natIso_hom_app,
-    Iso.refl_hom]
-  dsimp only [sequentialPrefixIndexEquivalence_obj, StructuredArrow.proj_obj,
-    StructuredArrow.mk_right, sequentialDiscreteInclusion_obj]
-  let p : limit (StructuredArrow.proj (op n) sequentialDiscreteInclusion ⋙
-      sequentialDiscreteInclusion ⋙ F) ⟶ F.obj (op i.val) :=
-    limit.π _ (StructuredArrow.mk (Y := Discrete.mk (op i.val))
-      (homOfLE (Nat.le_of_lt_succ i.isLt)).op)
-  change (sequentialDiscreteInclusion.ranObjObjIsoLimit
-    (sequentialDiscreteInclusion ⋙ F) (op n)).hom ≫ p ≫ 𝟙 _ = _
-  rw [Category.comp_id]
-  simpa only [sequentialPrefixToComma, Discrete.functor_obj,
-    StructuredArrow.mk_hom_eq_self, StructuredArrow.mk_right] using
-      sequentialDiscreteInclusion.ranObjObjIsoLimit_hom_π
-        (sequentialDiscreteInclusion ⋙ F) (op n)
-        ((sequentialPrefixToComma n).obj (Discrete.mk i))
+  rw [sequentialCofreePrefixIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Pi.reindex_inv_π, discreteCofreeObjIso_hom_π]
+  rfl
 
 /-- The component of the unit at n, followed by the projection at m ≤ n, is the given
 inverse-sequence map from n to m. -/
@@ -193,22 +183,7 @@ theorem sequentialCofreeUnit_app_π (F : ℕᵒᵖ ⥤ C) (n : ℕ)
         (sequentialCofreePrefixIso C F n).hom ≫ Pi.π _ i =
       F.map (homOfLE (Nat.le_of_lt_succ i.isLt)).op := by
   rw [sequentialCofreePrefixIso_hom_π]
-  have h := ((sequentialCofreeUnit C).app F).naturality
-    (homOfLE (Nat.le_of_lt_succ i.isLt)).op
-  have ht := sequentialDiscreteInclusion.ranCounit_app_app_ranAdjunction_unit_app_app
-    F (Discrete.mk (op i.val))
-  dsimp only [sequentialCofreeFunctor, sequentialRestriction,
-    Functor.comp_obj, Functor.whiskeringLeft_obj_obj, Functor.id_obj,
-    sequentialDiscreteInclusion_obj] at h ht ⊢
-  calc
-    _ = F.map (homOfLE (Nat.le_of_lt_succ i.isLt)).op ≫
-        (((sequentialCofreeUnit C).app F).app (op i.val) ≫
-          (sequentialDiscreteInclusion.ranCounit.app
-            (sequentialDiscreteInclusion ⋙ F)).app (Discrete.mk (op i.val))) := by
-      simpa only [Category.assoc] using
-        (congrArg (fun f => f ≫ (sequentialDiscreteInclusion.ranCounit.app
-          (sequentialDiscreteInclusion ⋙ F)).app (Discrete.mk (op i.val))) h).symm
-    _ = _ := by rw [ht, Category.comp_id]
+  exact discreteCofreeUnit_app_π C F (op n) (sequentialPrefixArrowEquiv n i)
 
 /-- Projection onto the last coordinate retracts the component of the cofree unit at n. This is a
 retraction in C, not a retraction of diagrams. -/
@@ -244,19 +219,15 @@ theorem sequentialCofreeTransition_π (F : ℕᵒᵖ ⥤ C) (n : ℕ) (i : Fin (
         (sequentialCofreePrefixIso C F n).hom ≫ Pi.π _ i =
       (sequentialCofreePrefixIso C F (n + 1)).hom ≫ Pi.π _ i.castSucc := by
   rw [sequentialCofreePrefixIso_hom_π, sequentialCofreePrefixIso_hom_π]
-  have hc : (homOfLE (Nat.le_succ n)).op ≫
-      (homOfLE (Nat.le_of_lt_succ i.isLt)).op =
-      (homOfLE (Nat.le_of_lt_succ i.castSucc.isLt)).op :=
-    Subsingleton.elim _ _
-  have h := ((sequentialCofreeFunctor C).obj F).map_comp
-    (homOfLE (Nat.le_succ n)).op (homOfLE (Nat.le_of_lt_succ i.isLt)).op
-  rw [hc] at h
-  dsimp only [sequentialCofreeFunctor, sequentialRestriction,
-    Functor.comp_obj, Functor.whiskeringLeft_obj_obj] at h ⊢
-  have h' := congrArg (fun f => f ≫ (sequentialDiscreteInclusion.ranCounit.app
-    (sequentialDiscreteInclusion ⋙ F)).app (Discrete.mk (op i.val))) h
-  dsimp only [Functor.id_obj, Functor.comp_obj, sequentialDiscreteInclusion_obj] at h' ⊢
-  simpa only [Category.assoc, Fin.val_castSucc] using h'.symm
+  have h := discreteCofree_transition_π C (discreteCofreeInclusion ℕᵒᵖ ⋙ F)
+    (homOfLE (Nat.le_succ n)).op (sequentialPrefixArrowEquiv n i)
+  have hp : (⟨op i.val, (homOfLE (Nat.le_succ n)).op ≫
+      (homOfLE (Nat.le_of_lt_succ i.isLt)).op⟩ : discreteCofreeIndex (op (n + 1))) =
+        sequentialPrefixArrowEquiv (n + 1) i.castSucc := by
+    apply Sigma.ext (by rfl)
+    exact heq_of_eq (Subsingleton.elim _ _)
+  rw [hp] at h
+  exact h
 
 /-- Under the finite-prefix product comparisons, the cofree successor transition is the projection
 dropping the last coordinate. -/

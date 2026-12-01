@@ -10,7 +10,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.CategoryTheory.CategoryHomology.Basic
+public import MathlibExt.CategoryTheory.ComposableArrows.NerveFaces
+public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 public import Mathlib.CategoryTheory.Limits.Shapes.Products
 
 /-!
@@ -20,14 +21,17 @@ For M : C → A, the degree-n bar object is the coproduct of M(F.left) over
 length-n composable-arrow chains F in C. Its face and degeneracy maps apply
 the coefficient functor to the corresponding endpoint arrows. Coproduct
 injections characterize these maps. The coefficient category requires sized
-coproducts; the simplicial identities are proved in the companion modules.
+coproducts. Maps for all simplex arrows assemble these objects into a simplicial object;
+its functor laws give the simplicial identities. In a preadditive coefficient category,
+the native alternating-face construction gives the coefficient bar complex.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open CategoryTheory Limits
+open CategoryTheory Limits CategoryTheory.nerve
+open scoped Simplicial
 
 universe v₁ v₂ u₁ u₂
 
@@ -57,36 +61,6 @@ theorem coefficientBar_hom_ext {n : ℕ} {Z : A}
     (h : ∀ F, coefficientBarι M F ≫ f = coefficientBarι M F ≫ g) :
     f = g :=
   Sigma.hom_ext f g h
-
-/-- The zeroth face changes the left endpoint to the old second object. -/
-theorem face_left_zero {n : ℕ} (F : ComposableArrows C (n + 1)) :
-    ((nerve C).δ (0 : Fin (n + 2)) F).left = F.obj' 1 := rfl
-
-/-- A nonzero face preserves the left endpoint. -/
-theorem face_left_eq_of_ne_zero {n : ℕ} {i : Fin (n + 2)}
-    (hi : i.val ≠ 0) (F : ComposableArrows C (n + 1)) :
-    F.left = ((nerve C).δ i F).left := by
-  have hi0 : i ≠ 0 := by
-    intro h
-    apply hi
-    rw [h]
-    rfl
-  change F.obj ⟨0, by omega⟩ = ((nerve C).δ i F).obj (0 : Fin _)
-  rw [CategoryTheory.nerve.δ_obj]
-  congr 1
-  exact (Fin.succAbove_ne_zero_zero hi0).symm
-
-/-- Canonical arrow from the old left endpoint to the left endpoint after a face. It is the image
-under the chain functor of the unique order arrow from zero to the new zeroth index. -/
-noncomputable def faceLeftHom {n : ℕ} (i : Fin (n + 2))
-    (F : ComposableArrows C (n + 1)) :
-    F.left ⟶ ((nerve C).δ i F).left :=
-  F.map (homOfLE (Fin.zero_le (i.succAbove 0)))
-
-/-- The endpoint arrow for the first face is the first arrow of the given composable-arrow chain. -/
-@[simp]
-theorem faceLeftHom_zero {n : ℕ} (F : ComposableArrows C (n + 1)) :
-    faceLeftHom (0 : Fin (n + 2)) F = F.map' 0 1 := rfl
 
 /-- Coefficient morphism on a face summand. -/
 noncomputable def coefficientFaceHom {n : ℕ} (i : Fin (n + 2))
@@ -128,22 +102,6 @@ theorem coefficientBarι_face_zero {n : ℕ}
   rw [coefficientBarι_face, coefficientFaceHom_zero]
   rfl
 
-/-- Degeneracies preserve the left endpoint. -/
-theorem degeneracy_left_eq {n : ℕ} {i : Fin (n + 1)}
-    (F : ComposableArrows C n) :
-    F.left = ((nerve C).σ i F).left := by
-  change F.obj ⟨0, by omega⟩ = ((nerve C).σ i F).obj (0 : Fin _)
-  rw [CategoryTheory.nerve.σ_obj]
-  have h : (⟨0, by omega⟩ : Fin _) = i.predAbove (0 : Fin _) :=
-    Fin.predAbove_right_zero.symm
-  exact congrArg _ h
-
-/-- Canonical arrow from the old left endpoint to the left endpoint after a degeneracy. -/
-noncomputable def degeneracyLeftHom {n : ℕ} (i : Fin (n + 1))
-    (F : ComposableArrows C n) :
-    F.left ⟶ ((nerve C).σ i F).left :=
-  F.map (homOfLE (Fin.zero_le (i.predAbove 0)))
-
 /-- Coefficient morphism on a degeneracy summand. -/
 noncomputable def coefficientDegeneracyHom {n : ℕ} (i : Fin (n + 1))
     (F : ComposableArrows C n) :
@@ -175,6 +133,75 @@ theorem coefficientBarι_degeneracy {n : ℕ} (i : Fin (n + 1))
         coefficientBarι M ((nerve C).σ i F) := by
   dsimp [coefficientBarDegeneracy, coefficientBarι, Sigma.map']
   exact Sigma.ι_comp_desc _ F
+
+/-- A simplex arrow reindexes each chain and applies the coefficient functor
+to its endpoint arrow. -/
+def coefficientBarMap {Δ Δ' : SimplexCategoryᵒᵖ} (f : Δ ⟶ Δ') :
+    coefficientBarObj M Δ.unop.len ⟶ coefficientBarObj M Δ'.unop.len :=
+  Sigma.map' (f := coefficientBarFamily M Δ'.unop.len)
+    (g := coefficientBarFamily M Δ.unop.len)
+    (fun F => (nerve C).map f F) (fun F => M.map (nerve.mapLeftHom f F))
+
+/-- A coefficient bar map is characterized on each chain summand. -/
+@[reassoc (attr := simp)]
+theorem coefficientBarι_map {Δ Δ' : SimplexCategoryᵒᵖ} (f : Δ ⟶ Δ')
+    (F : (nerve C).obj Δ) :
+    coefficientBarι M F ≫ coefficientBarMap M f =
+      M.map (nerve.mapLeftHom f F) ≫ coefficientBarι M ((nerve C).map f F) := by
+  dsimp only [coefficientBarMap, coefficientBarι, Sigma.map']
+  exact Sigma.ι_comp_desc _ F
+
+/-- The coefficient bar is a simplicial object, with the given chain-indexed coproduct terms. -/
+def coefficientBarSimplicial : SimplicialObject A where
+  obj Δ := coefficientBarObj M Δ.unop.len
+  map f := coefficientBarMap M f
+  map_id Δ := by
+    apply coefficientBar_hom_ext M
+    intro F
+    rw [coefficientBarι_map, nerve.mapLeftHom_id, M.map_id]
+    simp only [Category.id_comp, Category.comp_id]
+  map_comp f g := by
+    apply coefficientBar_hom_ext M
+    intro F
+    rw [coefficientBarι_map, coefficientBarι_map_assoc, coefficientBarι_map]
+    rw [← Category.assoc, ← M.map_comp, nerve.mapLeftHom_comp]
+
+/-- The degree-n object of the coefficient bar is its original chain-indexed coproduct. -/
+@[simp]
+theorem coefficientBarSimplicial_obj (n : ℕ) :
+    (coefficientBarSimplicial M).obj (Opposite.op ⦋n⦌) = coefficientBarObj M n := rfl
+
+/-- The simplicial faces are the original coefficient face maps. -/
+@[simp]
+theorem coefficientBarSimplicial_δ {n : ℕ} (i : Fin (n + 2)) :
+    (coefficientBarSimplicial M).δ i = coefficientBarFace M i := rfl
+
+/-- The simplicial degeneracies are the original coefficient degeneracy maps. -/
+@[simp]
+theorem coefficientBarSimplicial_σ {n : ℕ} (i : Fin (n + 1)) :
+    (coefficientBarSimplicial M).σ i = coefficientBarDegeneracy M i := rfl
+
+section Complex
+
+variable [Preadditive A]
+
+/-- The coefficient bar complex is the native alternating-face complex of the simplicial bar. -/
+def coefficientBarComplex : ChainComplex A ℕ :=
+  (AlgebraicTopology.alternatingFaceMapComplex A).obj (coefficientBarSimplicial M)
+
+/-- The coefficient bar complex retains the original coefficient objects in each degree. -/
+@[simp]
+theorem coefficientBarComplex_X (n : ℕ) :
+    (coefficientBarComplex M).X n = coefficientBarObj M n := rfl
+
+/-- The coefficient bar differential is the signed sum of its original face maps. -/
+theorem coefficientBarComplex_d (n : ℕ) :
+    (coefficientBarComplex M).d (n + 1) n =
+      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • coefficientBarFace M i := by
+  simp only [coefficientBarComplex, AlgebraicTopology.alternatingFaceMapComplex_obj_d,
+    AlgebraicTopology.AlternatingFaceMapComplex.objD, coefficientBarSimplicial_δ]
+
+end Complex
 
 end CategoryTheory.CategoryHomology
 
