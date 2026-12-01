@@ -1,0 +1,29 @@
+# Cash-in-advance economy with an interest-rate peg
+
+Households own trees with exogenous state-contingent dividends $y_t$, sell $g_t < y_t$ to the government, pay lump-sum taxes
+$\tau_t$, and trade money $M_t$ and real and nominal Arrow–Debreu securities at prices $m_t$ and $n_t$; purchases of consumption
+must be paid in cash, $p_tc_t \le M_t$. Utility is expected discounted utility of consumption, and households satisfy their
+dynamic budget constraints and a no-Ponzi condition. Monetary policy pegs the nominal interest rate $i_t$ to an exogenous,
+bounded, strictly positive sequence, with $(1 + i_t)^{-1} = \mathbb{E}[n_t]$ and $(1 + r_t)^{-1} = \mathbb{E}[m_t]$. In equilibrium
+$y_t = c_t + g_t$ and initial government liabilities $v_s = w_s + W_s/p_s$ (real plus nominal) equal the market value of future
+taxes plus seignorage $M_t i_t/(p_t(1+i_t))$ minus spending:
+
+$$v_s = \sum_{t\ge s}\int\Bigl(\tau_t + \frac{M_t}{p_t}\frac{i_t}{1 + i_t} - g_t\Bigr)\Bigl(\prod_{j=s}^{t-1}m_j\Bigr)de^t .$$
+
+A *Ricardian policy* specifies taxes and government asset positions satisfying the government's dynamic and intertemporal
+budget constraints for every price sequence; a *non-Ricardian policy* satisfies the dynamic constraint for every price
+sequence but the intertemporal constraint only for some. A *rational expectations equilibrium* consists of a policy of either
+kind, prices, endowments, household choices and multipliers satisfying the household optimality conditions, the cash
+constraint, the asset pricing relations, the intertemporal budget constraint above and market clearing.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- D. Niepelt, "The fiscal myth of the price level", *Quarterly Journal of Economics* 119(1):277–300, 2004, <https://doi.org/10.1162/003355304772839597>, Section III: equations (2)–(12), Definitions 1 and 2.
