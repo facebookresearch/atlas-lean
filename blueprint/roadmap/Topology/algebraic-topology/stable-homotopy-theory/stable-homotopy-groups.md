@@ -1,16 +1,16 @@
 # Homotopy groups of a spectrum
 
-Let $E$ be a spectrum and $k$ an integer. Its $k$th homotopy group is
+Choose a sequential $\Omega$-spectrum with spaces $E_n$ representing
+$E$. For an integer $k$, its $k$th stable homotopy group is
 
 $$
-\pi_k E = [\Sigma^k\mathbb S,E],
+\pi_k E=\mathop{\mathrm{colim}}_{n\,:\,n+k\ge 2}\pi_{n+k}(E_n).
 $$
 
-where $\mathbb S$ is the sphere spectrum and a negative suspension denotes
-an iterate of the inverse of suspension. The abelian group structure is
-that of the morphisms in the stable homotopy category. A map of spectra
-induces the homomorphism given by postcomposition. Taking $E=\mathbb S$
-gives the stable homotopy groups of spheres.
+A transition first suspends and then applies the structure map of
+the spectrum. The abelian group and the maps induced by maps of
+spectra are those of this colimit. Taking $E=\mathbb S$ gives the
+stable homotopy groups of spheres.
 
 ## Depends on
 
@@ -19,5 +19,5 @@ gives the stable homotopy groups of spheres.
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), University of Chicago Press, 1974, Part III, §2, pp. 177–178, for stable homotopy groups, and §6, Proposition 6.1(4) and the preceding definition of $E_n$, for their expression by maps from spheres.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, University of Chicago Press, 1974, Part III, §2, pp. 177–178, for stable homotopy groups, and §6, Proposition 6.1(4) and the preceding definition of $E_n$, for their expression by maps from spheres.
 - D. C. Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., AMS Chelsea Publishing, 2004, introduction.

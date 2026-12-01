@@ -22,8 +22,9 @@ for every wedge of based CW complexes. There is no dimension axiom.
 
 - [CW complexes](../homotopy-theory/cw-complex.md)
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
+- [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 
 ## Sources
 
 - E. H. Brown, Jr., “Cohomology theories,” *Annals of Mathematics* **75** (1962), 467–484.
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), University of Chicago Press, 1974, Part III, §2 for reduced groups, the suspension isomorphism and the wedge axiom; §6, Proposition 6.1, for the cofiber and suspension axioms.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, University of Chicago Press, 1974, Part III, §2 for reduced groups, the suspension isomorphism and the wedge axiom; §6, Proposition 6.1, for the cofiber and suspension axioms.

@@ -18,7 +18,7 @@ For example, Morava $K$-theory admits a complex orientation at the prime $2$, wh
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, §§2–4.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, §§2–4.
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Definition 4.1.1 and Example 4.1.2.
 - Jacob Lurie, [*Complex-Oriented Cohomology Theories*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture4.pdf), Lecture 4, Definition 2 and the definition of a complex orientation following it.
 - Jacob Lurie, [*Morava E-Theory and Morava K-Theory*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture22.pdf), Lecture 22, Definition 5 and Warning 6, for orientations without homotopy commutativity.

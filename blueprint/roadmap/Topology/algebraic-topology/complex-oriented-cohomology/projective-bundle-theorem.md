@@ -27,5 +27,5 @@ Prove the generalized Leray–Hirsch comparison for the projective bundle over t
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, Lemma 2.5, for the finite projective fibre.
-- R. M. Switzer, [*Algebraic Topology—Homotopy and Homology*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/switzer.pdf), Theorem 15.47 and the proof of Theorem 16.2, for the basis comparison and splitting construction.
+- R. M. Switzer, [*Algebraic Topology—Homotopy and Homology*](https://doi.org/10.1007/978-3-642-61923-6_17), Chapter 16, [publisher preview, p. 376](https://page-one.springer.com/pdf/preview/10.1007/978-3-642-61923-6_17), Theorem 16.2 and its proof. The proof displays freeness on the powers of the class of the tautological line under the multiplicative cohomology hypotheses.
+- Jacob Lurie, [*Complex-Oriented Cohomology*](https://www.math.ias.edu/~lurie/252xnotes/Lecture4.pdf), Lecture 4, Example 8, for the compatible finite projective-space basis supplied by a complex orientation.

@@ -31,5 +31,5 @@ Identify the unit sphere bundle of the universal rank $r$ bundle over $BU(r)$ wi
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, §4, the Thom class construction and Thom isomorphism.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, §4, the Thom class construction and Thom isomorphism.
 - Jacob Lurie, [*Complex Bordism*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture5.pdf), Lecture 5, Definition 2, Remark 4, and Proposition 6 with its consequences for Whitney sums and the trivial bundle.

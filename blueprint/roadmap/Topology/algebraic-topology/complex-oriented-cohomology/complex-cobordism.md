@@ -21,6 +21,6 @@ For a homotopy commutative ring spectrum $E$, a complex orientation determines a
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, §§2–4.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, §§2–4.
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Example 4.1.3 and Lemma 4.1.13.
 - Jacob Lurie, [*MU and Complex Orientations*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture6.pdf), Lecture 6, Remarks 4–7 and Theorem 8.

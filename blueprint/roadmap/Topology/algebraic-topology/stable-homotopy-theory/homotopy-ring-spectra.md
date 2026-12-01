@@ -23,4 +23,5 @@ copies of $E$.
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), University of Chicago Press, 1974, Part III, §10, pp. 293–294, definitions of ring spectra and commutative ring spectra.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, University of Chicago Press, 1974, Part III, §10, pp. 293–294, definitions of ring spectra and commutative ring spectra.
+- D. C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Definition A.2.8, for homotopy ring spectra.

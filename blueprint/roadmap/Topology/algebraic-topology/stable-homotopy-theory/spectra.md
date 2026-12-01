@@ -1,14 +1,9 @@
 # The category of spectra
 
-Let $\mathrm{Sp}$ be the $\infty$-categorical localization of the category
-of symmetric spectra of pointed simplicial sets at its stable weak
-equivalences. Concretely, it is presented by the homotopy coherent nerve
-of the simplicial category of cofibrant-fibrant objects in the stable
-model structure on symmetric spectra. Its objects are called spectra.
-We write $[E,F]$ for the morphisms from $E$ to $F$ in its homotopy
-category $h\mathrm{Sp}$, the ordinary localization at the stable weak
-equivalences. Suspension $\Sigma$ and looping $\Omega$ are inverse
-equivalences in $\mathrm{Sp}$.
+Let $\mathrm{Sp}$ be the $\infty$-categorical localization of symmetric spectra of
+pointed simplicial sets at their stable weak equivalences. Its
+objects are spectra. Write $[E,F]$ for maps from $E$ to $F$ in the
+homotopy category, the ordinary localization at those equivalences.
 
 ## Depends on
 

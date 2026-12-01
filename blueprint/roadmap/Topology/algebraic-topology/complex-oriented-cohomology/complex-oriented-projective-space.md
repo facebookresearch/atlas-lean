@@ -27,4 +27,4 @@ does not require the coefficient groups in odd degrees to vanish.
 
 ## Sources
 
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, Lemma 2.5.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, Lemma 2.5.

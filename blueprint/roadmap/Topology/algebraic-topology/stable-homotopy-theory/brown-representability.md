@@ -1,15 +1,16 @@
 # Brown representability for reduced cohomology theories
 
-Let $\widetilde h^*$ be a reduced generalized cohomology theory on based
-CW complexes satisfying the wedge axiom for arbitrary wedges. There is a
-spectrum $E$ and isomorphisms
+Let $\widetilde h^*$ be a reduced generalized cohomology theory on
+based CW complexes satisfying the wedge axiom for arbitrary wedges.
+It has a representing $\Omega$-spectrum with spaces $E_m$. For each
+integer $q$ and $m\geq \max(0,-q)$, there are natural isomorphisms
 
 $$
-\widetilde h^q(X)\cong[\Sigma^\infty X,\Sigma^q E]
+\widetilde h^q(X)\cong [\Sigma^m X,E_{m+q}]_*,
 $$
 
-for all based CW complexes $X$ and all integers $q$, natural in $X$
-and compatible with suspension.
+where the right side consists of based homotopy classes of maps of
+spaces. The identifications are compatible with suspension.
 
 ## Proof sketch
 
@@ -41,4 +42,5 @@ including for disconnected based CW complexes.
 ## Sources
 
 - E. H. Brown, Jr., “Cohomology theories,” *Annals of Mathematics* **75** (1962), 467–484.
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), University of Chicago Press, 1974, Part III, §2, pp. 173–175, for the representing $\Omega$-spectrum, and §6, Remark 6.5.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, University of Chicago Press, 1974, Part III, §2, pp. 173–175, for the representing $\Omega$-spectrum, and §6, Remark 6.5.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Theorem 4E.1 and §4.F, for the based representing spaces and their $\Omega$-spectrum.

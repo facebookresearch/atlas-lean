@@ -29,4 +29,4 @@ Compute the homology of the universal Thom spaces and identify the polynomial ge
 ## Sources
 
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Lemma 4.1.7, Theorem 4.1.11, and Appendix 1, §1.
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, §11.
+- J. F. Adams, *Stable Homotopy and Generalised Homology*, Part II, §11.

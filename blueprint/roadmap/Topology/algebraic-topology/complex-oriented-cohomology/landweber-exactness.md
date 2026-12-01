@@ -1,6 +1,6 @@
 # Landweber exact functor theorem
 
-Let $R$ be a graded commutative $MU_*$-algebra. At each prime $p$, pull the complex cobordism formal group law back to the even part of $R_{(p)}$ and take its $p$-typical coordinate. Write $v_0=p$ and let $v_i$ for $i\geq 1$ be the images in $R_{(p)}$ of the corresponding universal $p$-typical generators. The Landweber condition requires multiplication by $v_n$ on
+Let $R$ be an even-graded commutative $MU_*$-algebra. At each prime $p$, pull the complex cobordism formal group law back to $R_{(p)}$ and take its $p$-typical coordinate. Write $v_0=p$ and let $v_i$ for $i\geq 1$ be the images in $R_{(p)}$ of the corresponding universal $p$-typical generators. The Landweber condition requires multiplication by $v_n$ on
 
 $$
 R_{(p)}/(v_0,\ldots,v_{n-1})
@@ -31,3 +31,4 @@ For the $p$-local proof, establish the Landweber filtration theorem for finitely
 - P. S. Landweber, [“Homological properties of comodules over $MU_*(MU)$ and $BP_*(BP)$”](https://www.jstor.org/stable/2373808), *Amer. J. Math.* **98** (1976), 591–610.
 - D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), 2nd ed., §4.2, pp. 115–116.
 - Jacob Lurie, [*The Landweber Exact Functor Theorem*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture16.pdf), Lecture 16, Theorem 1, for the integral flatness criterion.
+- Jacob Lurie, [*Phantom Maps*](https://www.math.ias.edu/~lurie/252xnotes/Lecture17.pdf), Lecture 17, p. 2, opening paragraph before Theorem 6, for the integral topological functor with an even-graded module and the regularity condition at every prime.

@@ -17,3 +17,4 @@ See also the [compact-spectrum construction](../../not-yet-classified/native-com
 
 - M. Hovey, J. H. Palmieri and N. P. Strickland, *Axiomatic Stable Homotopy Theory*, Memoirs of the American Mathematical Society **128** (1997), no. 610, Chapter 2.
 - D. C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, Annals of Mathematics Studies **128**, Princeton University Press, 1992, Chapter 1.
+- D. C. Ravenel, *Nilpotence and Periodicity in Stable Homotopy Theory*, §5.1, for finite spectra.

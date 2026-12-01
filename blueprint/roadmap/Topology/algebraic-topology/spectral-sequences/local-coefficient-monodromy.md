@@ -1,6 +1,6 @@
 # Fibre monodromy and local coefficients
 
-Let $p\colon E\to B$ be a Serre fibration, and write $F_b=p^{-1}(b)$. A path $\gamma$ from $b_0$ to $b_1$ determines an isomorphism $H_q(F_{b_0};R)\to H_q(F_{b_1};R)$. One way to describe it is to pull the fibration back along $\gamma\colon[0,1]\to B$. The inclusions of the two endpoint fibres into this pullback are weak homotopy equivalences and hence induce isomorphisms on singular homology. Transport is the first inclusion on homology followed by the inverse of the second.
+Let $p\colon E\to B$ be a fibration, and write $F_b=p^{-1}(b)$. The homotopy equivalence of fibres along a path $\gamma$ from $b_0$ to $b_1$ induces the transport isomorphism $H_q(F_{b_0};R)\to H_q(F_{b_1};R)$.
 
 Transport depends on the homotopy class of the path relative to its endpoints, and concatenation composes the transports. Hence $b\mapsto H_q(F_b;R)$ is a local system $\mathcal H_q(F;R)$ on the fundamental groupoid of $B$. At a basepoint, loops act on the fibre homology; this is the *monodromy action*. When $B$ is simply connected, this local system is isomorphic to the constant system with value the homology of a chosen fibre. A connected base alone does not make the action trivial.
 
