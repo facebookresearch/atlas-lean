@@ -99,8 +99,12 @@ private lemma standard_raw_one (u : G) :
     (Finsupp.single ![g] (MonoidAlgebra.single u (1 : ℤ))) = _
   rw [basisIso_inv_single_single]
   have hp1 : Fin.partialProd (![g] : Fin 1 → G) (1 : Fin 2) = g := by
-    simpa only [Fin.partialProd_zero, one_mul] using
-      (Fin.partialProd_succ (![g] : Fin 1 → G) (0 : Fin 1))
+    have hprod := Fin.partialProd_succ (![g] : Fin 1 → G) (0 : Fin 1)
+    have hsucc : (0 : Fin 1).succ = (1 : Fin 2) := rfl
+    have hzero : (0 : Fin 1).castSucc = (0 : Fin 2) := rfl
+    have hvalue : (![g] : Fin 1 → G) (0 : Fin 1) = g := rfl
+    rw [hsucc, hzero, Fin.partialProd_zero, hvalue, one_mul] at hprod
+    exact hprod
   have hp : u • Fin.partialProd (![g] : Fin 1 → G) = vertices u := by
     funext i
     fin_cases i
@@ -157,10 +161,6 @@ private lemma projector_value (u : G) :
   simp only [Rep.hom_id, Representation.IntertwiningMap.id_apply,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   rw [delta_one, standard_sigma_single, hr]
-  have hid := Rep.id_apply (A := S.obj (op ⦋1⦌))
-    (standardSymbol ℤ G 1 (vertices u) 1)
-  rw [hid]
-  rfl
 
 private lemma native_to_standard (u : G) :
     ((Rep.barComplex.isoStandardComplex ℤ G).hom.f 1).hom
@@ -336,8 +336,10 @@ private lemma raw_boundary_identity_coefficient : coefficient
   rw [raw_inclusion_two, raw_boundary_two]
   rw [coefficient_add, coefficient_add, coefficient_raw_one, coefficient_raw_one]
   dsimp only [coefficient, readCoefficient]
+  change ((Finsupp.single (fun _ : Fin 1 => (1 : G))
+    (MonoidAlgebra.single (1 : G) (-1 : ℤ))) (fun _ : Fin 1 => (1 : G))).coeff 1 = -1
   simp only [Finsupp.single_eq_same, MonoidAlgebra.coeff_single,
-    Finsupp.single_eq_same, zero_add, add_zero]
+    Finsupp.single_eq_same]
 
 private lemma raw_normalized_boundary_identity_coefficient : coefficient
     ((rawSection 1).hom ((Q.d 2 1).hom z2)) (fun _ => 1) 1 = 0 := by

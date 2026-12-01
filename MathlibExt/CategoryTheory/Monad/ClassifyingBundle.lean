@@ -15,7 +15,7 @@ module
 public import MathlibExt.CategoryTheory.Monad.MonoidalBar
 
 /-!
-# Two sided classifying bars and augmentation maps
+# Two sided classifying bars and universal bundle maps
 
 For a monoid object `M` in a monoidal category, let `Pt` have a left `M`-action and a right
 `M`-action with the stated unit and associativity laws. The two-sided classifying bar has
@@ -23,7 +23,7 @@ degree `Pt ⊗ T_M^n(Pt)`, and the regular universal bar has degree `M ⊗ T_M^n
 
 Boundary faces use the endpoint actions, interior faces use monad multiplication, and
 degeneracies use the monad unit. A right-action-compatible map `M → Pt` induces the
-augmentation map between these simplicial bars.
+simplicial map between these bars induced by the right module map `aug : M → Pt`.
 
 See J. P. May, The Geometry of Iterated Loop Spaces, LNM 271, Springer, 1972, Chapter 9,
 Construction 9.6 and Remark 9.12, https://doi.org/10.1007/BFb0067491.
@@ -208,10 +208,11 @@ theorem universalBar_s (M : C) [MonObj M] (Pt : C) [ModObj M Pt]
   exact monoidalBar_s M M Pt MonObj.mul (MonObj.mul_one M)
     ((MonObj.mul_assoc M).symm) n i a
 
-/-- Simplicial bar map induced by a compatible augmentation.
+/-- Simplicial bar map induced by a compatible right module map.
 
 A map `aug : M → Pt` satisfying the right-action compatibility gives a simplicial map from the
-regular bar to the classifying bar, with identity inner point map. -/
+regular bar to the classifying bar, with identity inner point map. Its target is the
+classifying bar in every simplicial degree. -/
 noncomputable def universalBundle (M : C) [MonObj M] (Pt : C)
     [ModObj M Pt] (ractPt : Pt ⊗ M ⟶ Pt)
     (hPtOne : (Pt ◁ MonObj.one) ≫ ractPt = (ρ_ Pt).hom)
