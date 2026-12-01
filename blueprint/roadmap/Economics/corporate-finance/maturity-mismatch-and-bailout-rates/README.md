@@ -1,6 +1,6 @@
 # Maturity mismatch and bailout interest rates
 
-A bank that funds a long-term project with short-term debt must trade initial scale against the liquidity it needs to continue in a crisis. A lower crisis interest rate makes refinancing cheaper, so anticipated low rates reduce the liquidity banks hold and raise their scale. A central bank that can commit keeps the rate at its natural level, but one that decides after banks have chosen their liquidity is tempted to lower it, and expectations of low rates become self-fulfilling.
+A bank that funds a long-term project with short-term debt must trade initial scale against the liquidity it needs to continue in a crisis. A lower crisis interest rate makes refinancing cheaper, so when $\alpha + \pi < 1$ anticipated low rates reduce the liquidity banks hold and raise their scale. A central bank that can commit, and whose weight on banks' continuation is small enough, keeps the rate at its natural level; one that decides after banks have chosen their liquidity, with a weight large enough to be tempted to lower it, has equilibria in which expectations of low rates are self-fulfilling.
 
 ## Idea
 

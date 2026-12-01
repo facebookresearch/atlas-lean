@@ -4,7 +4,7 @@ When a firm's operating profit is the product of an idiosyncratic geometric Brow
 
 ## Idea
 
-Each regime's value function satisfies the usual pricing equation of a perpetual claim on a diffusion, plus a term for the jump to the other regime at its switching rate. Because the cash flow is linear in the idiosyncratic shock, the linear guess solves the coupled system, leaving two linear equations for the multiples. Debt and equity values, default thresholds that differ across regimes, and countercyclical leverage are built on this valuation.
+Each regime's value function satisfies the usual pricing equation of a perpetual claim on a diffusion, plus a term for the jump to the other regime at its switching rate. Because the cash flow is linear in the idiosyncratic shock, the linear guess solves the coupled system, leaving two linear equations for the multiples. The source's analysis of debt, equity and default builds on this valuation.
 
 ## Statements
 
