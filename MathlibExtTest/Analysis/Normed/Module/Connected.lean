@@ -18,7 +18,8 @@ open Metric
 
 namespace MathlibExtTest.NormedModuleConnected
 
-/-! A punctured disc in `ℂ` is path-connected, and so is the complement of a closed disc. -/
+/-! The punctured unit disc in `ℂ` is path-connected, and the complement of a closed disc of any
+real radius is connected. -/
 
 example : IsPathConnected (ball (0 : ℂ) 1 \ {0}) :=
   isPathConnected_ball_diff_singleton (by rw [Complex.rank_real_complex]; norm_num) 0 one_pos
