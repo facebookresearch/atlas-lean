@@ -44,11 +44,6 @@ public import Mathlib.Data.Fintype.Fin
 
 namespace WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
 
-open Domains.Biology.StatisticalGenetics.PopulationAttributableFractionWanted (miettinen)
-open Domains.Biology.StatisticalGenetics.PopulationAttributableFractionWanted (riskUnexposed)
-open Domains.Biology.StatisticalGenetics.PopulationAttributableFractionWanted (crudeRR)
-open Domains.Biology.StatisticalGenetics.PopulationAttributableFractionWanted (casePrevalence)
-
 variable {𝒵 : Type*} [Fintype 𝒵]
 
 /-- The risk ratio standardized to the exposed, `∑_z P(z) e(z) r₁(z) / ∑_z P(z) e(z) r₀(z)`. It is

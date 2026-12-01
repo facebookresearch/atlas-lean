@@ -41,10 +41,7 @@ quantity under confounding.
 
 @[expose] public section
 
-namespace Domains.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
-
-open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
-  (exposurePrevalence levin observedRisk)
+namespace WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
 
 variable {𝒵 : Type*} [Fintype 𝒵]
 
@@ -126,4 +123,4 @@ theorem levin_eq_miettinen :
     rw [casePrevalence, crudeRR, hA, hObserved, add_sub_assoc]
     field_simp [hTotal.ne', hden.ne', hunexp.ne']
 
-end Domains.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
+end WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
