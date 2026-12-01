@@ -19,7 +19,23 @@ Bounded complex Borel functions act by bounded operators through a unital star h
 
 ## Proof outline
 
-Generate each separable reducing subspace under both $R=(A+iI)^{-1}$ and $R^*$, choose a maximal orthogonal family, apply the separable multiplication statement and glue its spectral projections. A subspace invariant under $R$ alone does not supply this reduction. The reducing-subspace construction and gluing are included in this statement’s proof.
+Generate each separable reducing subspace under both $R=(A+iI)^{-1}$ and $R^*$, choose a maximal orthogonal family, apply the separable multiplication statement and glue its spectral projections. A subspace invariant under $R$ alone does not supply this reduction. The reducing-subspace construction, its domain identities and PVM gluing require separate source-grounded prerequisites.
+
+## Expansion
+
+Separate the simultaneous reducing-subspace construction for the resolvent and
+its adjoint, maximal orthogonal-family decomposition, direct-sum PVM gluing with
+the exact unbounded domains, and the positive self-adjoint square-root calculation.
+The arbitrary-Hilbert statement is retained. The source settlement of those
+reduction and square-root clauses must be completed before this page is offered
+as a task; the separable multiplication theorem alone does not discharge them.
+
+## Related topics
+
+- [Closed nonnegative forms](closed-nonnegative-form-representation.md)
+- [Polar decomposition of closed operators](polar-decomposition-of-closed-operators.md)
+- [Definition of trace class](trace-class-operators.md)
+- [Trace-class ideal and cyclic trace](trace-class-ideal-and-cyclic-trace.md)
 
 ## Sources
 
