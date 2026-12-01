@@ -45,7 +45,8 @@ private theorem both_on : (otherLaw 1 2 half half 1).real
     have h : (binomial 2 t).real {c : ℕ | (1 : ℝ) < c} = (binomial 2 t).real {2} := by
       apply congrArg ENNReal.toReal
       apply measure_congr
-      have hId : HasLaw id (binomial 2 t) (binomial 2 t) := ⟨measurable_id.aemeasurable, Measure.map_id⟩
+      have hId : HasLaw id (binomial 2 t) (binomial 2 t) :=
+        ⟨measurable_id.aemeasurable, Measure.map_id⟩
       filter_upwards [ae_le_of_hasLaw_binomial hId] with c hc
       change ((1 : ℝ) < c) ↔ c = 2
       change c ≤ 2 at hc
@@ -72,3 +73,30 @@ example {n d : ℕ} (g : Fin n → Bool) (x : Fin d → Bool × (Fin n → Bool)
     ¬ (d : ℝ) < replay true g x := by exact_mod_cast not_lt.mpr (replay_le true g x)
 example {n d : ℕ} (g : Fin n → Bool) (x : Fin d → Bool × (Fin n → Bool)) :
     (-1 : ℝ) < replay false g x := lt_of_lt_of_le (by norm_num : (-1 : ℝ) < 0) (Nat.cast_nonneg _)
+
+example {n d : ℕ} (b : Bool) (g : Fin n → Bool) (x : Fin d → Bool × (Fin n → Bool))
+    {v : ℝ} (hv : 0 ≤ v) : v < (replay b g x : ℝ) ↔ ⌊v⌋₊ + 1 ≤ replay b g x :=
+  (Nat.floor_lt hv).symm
+
+-- All four laws supply their probability instances to an ordinary importer.
+example (n d : ℕ) (p q w : I) :
+    (columns n d p w).real Set.univ = 1 ∧ (otherLaw n d p q w).real Set.univ = 1 ∧
+    (sampleLaw n d p q w).real Set.univ = 1 ∧ (coordinateLaw n p q w).real Set.univ = 1 := by
+  simp
+
+-- At the second of two active coordinates, observe an open cue gate and a present mask.
+-- With independent fair masks, input bits and shared gates, one other item flips it off with
+-- probability 1/4. This is a conditional probability in the *full* two-coordinate space.
+example : (cond (sampleLaw 1 2 half half half) {z | z.1 = true ∧ (z.2.2 1).1 = true}).real
+    {z | stored z.1 (z.2.2 1).1 z.2.1 (z.2.2 1).2 = true} = 3/4 := by
+  rw [present_conditional_sampleLaw]
+  · norm_num [theta, half]
+  · norm_num [half]
+
+-- Without any other items, an open cue gate leaves a present cue synapse on. No conditioning
+-- on the (empty) other-gate vector is needed. The observed cue gate and mask have positive mass.
+example : (cond (sampleLaw 0 1 half half 1) {z | z.1 = true ∧ (z.2.2 0).1 = true}).real
+    {z | stored z.1 (z.2.2 0).1 z.2.1 (z.2.2 0).2 = true} = 1 := by
+  rw [present_conditional_sampleLaw]
+  · norm_num [theta]
+  · norm_num [half]
