@@ -20,14 +20,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- Monotonicity of `𝒫(S)` under unions and intersections of weight sets.
-
-Source: Ross, *A Perfect Number Generalization and Some Euclid-Euler Type Results*, JIS 27 (2024),
-Article 24.7.5, Proposition 4 (`jis-2024-24.7.5-prop-4`). -/
-public theorem_wanted iUnion_setOf_isSPerfect_subset_and_setOf_isSPerfect_iInter_subset
-    {ι : Type*} (S : ι → Set ℤ) :
-    (⋃ i, {n : ℤ | IsSPerfect (S i) n}) ⊆ {n : ℤ | IsSPerfect (⋃ i, S i) n} ∧
-    {n : ℤ | IsSPerfect (⋂ i, S i) n} ⊆ ⋂ i, {n : ℤ | IsSPerfect (S i) n}
 
 /-- If `n` is `{0, m}`-perfect with `m ≥ 1`, then so is `(m + 1) * n`.
 

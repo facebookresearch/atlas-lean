@@ -91,3 +91,4 @@ as $\delta$ is nonincreasing.
 - [Number of near-optimal cells at a given depth](../number-of-near-optimal-cells.md)
 - [Termwise comparison of finite sums](../../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
 - [Multiplying a finite sum by a constant](../../../../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md)
+- [Expanded nodes of an exploration tree](../expanded-nodes.md)
