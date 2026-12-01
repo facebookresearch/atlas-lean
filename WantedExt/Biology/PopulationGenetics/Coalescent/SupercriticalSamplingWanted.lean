@@ -18,7 +18,7 @@ public import Domains.Biology.PopulationGenetics.Coalescent.SupercriticalSamplin
 /-!
 # Coalescent limits of supercritical sampling with heavy-tailed potential offspring
 
-In Schweinsberg's supercritical sampling model (`Cannings.CanningsModel.supercriticalSampling`),
+In Schweinsberg's supercritical sampling model (`SupercriticalSampling.supercriticalSampling`),
 the `N` individuals of a haploid population produce i.i.d. numbers `X_1, …, X_N` of potential
 offspring, `S_N = X_1 + ⋯ + X_N`; if `S_N ≥ N`, then `N` of the potential offspring, sampled
 uniformly without replacement, form the next generation, and otherwise the population is
@@ -57,7 +57,9 @@ open scoped ENNReal
 namespace WantedExt.Biology.PopulationGenetics.Coalescent.SupercriticalSamplingWanted
 
 open MathlibExt.Biology.PopulationGenetics.Coalescent
-open Cannings CanningsModel CanningsKingman PartitionCoalescent SupercriticalSampling
+open Cannings CanningsModel CanningsKingman PartitionCoalescent
+open Domains.Biology.PopulationGenetics.Coalescent
+open SupercriticalSampling
 
 /-- **Coalescent limits of supercritical sampling with heavy-tailed potential offspring**
 (Schweinsberg 2003, Theorem 4 and Lemmas 6, 13 and 16; Eldon 2026, Theorem 2.9). In

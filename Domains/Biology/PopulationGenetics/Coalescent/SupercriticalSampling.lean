@@ -34,7 +34,7 @@ bijection, each with probability `1 / N!`. The weights sum to `1` (`sum_sampleWe
 falling-factorial multinomial theorem `∑_g ∏_i (x_i)_{#g⁻¹(i)} = (∑_i x_i)_m`, the sum over the
 maps `g : Fin m → Fin N`.
 
-The model `CanningsModel.supercriticalSampling p N` averages the weights over `offspringLaw p N`:
+The model `supercriticalSampling p N` averages the weights over `offspringLaw p N`:
 the parent map `f` has probability `∑' x, (∏ i, p (x i)) * sampleWeight x f`
 (`supercriticalSampling_law_apply`). It is exchangeable in the children because the weights
 depend on `f` only through the offspring numbers (`sampleWeight_comp_perm`), and in the parents
@@ -46,7 +46,7 @@ because the potential offspring numbers are i.i.d. (`sampleWeight_perm_comp`,
 * `SupercriticalSampling.offspringLaw p N`: the law of the potential offspring numbers.
 * `SupercriticalSampling.sampleWeight x f`: the probability of the parent map `f` given the
   potential offspring numbers `x`.
-* `Cannings.CanningsModel.supercriticalSampling p N`: the model, as a Cannings model.
+* `SupercriticalSampling.supercriticalSampling p N`: the model, as a Cannings model.
 
 ## References
 
@@ -62,9 +62,10 @@ because the potential offspring numbers are i.i.d. (`sampleWeight_perm_comp`,
 open Finset MeasureTheory
 open scoped ENNReal
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.SupercriticalSampling
+namespace Domains.Biology.PopulationGenetics.Coalescent.SupercriticalSampling
 
-open Cannings CanningsModel
+open MathlibExt.Biology.PopulationGenetics.Coalescent.Cannings
+open MathlibExt.Biology.PopulationGenetics.Coalescent.Cannings.CanningsModel
 
 variable {N : ℕ}
 
@@ -199,12 +200,6 @@ theorem sampleWeight_perm_comp (x : Fin N → ℕ) (f : Fin N → Fin N) (σ : E
         (by simp only [Equiv.symm_apply_apply])
   simp only [sampleWeight, hsum, hprod, Equiv.comp_injective]
 
-end SupercriticalSampling
-
-namespace Cannings.CanningsModel
-
-open SupercriticalSampling
-
 /-- **Schweinsberg's supercritical sampling model** (Schweinsberg 2003; Eldon 2026,
 Definition 2.8) as a Cannings model: the `N` individuals have i.i.d. numbers of potential
 offspring with law `p` (`offspringLaw p N`); if they total at least `N`, then `N` of them sampled
@@ -239,6 +234,4 @@ theorem supercriticalSampling_law_apply (p : PMF ℕ) (N : ℕ) (f : Fin N → F
     (supercriticalSampling p N).law f = ∑' x : Fin N → ℕ, (∏ i, p (x i)) * sampleWeight x f := by
   simp only [supercriticalSampling, PMF.bind_apply, PMF.ofFintype_apply, offspringLaw_apply]
 
-end Cannings.CanningsModel
-
-end MathlibExt.Biology.PopulationGenetics.Coalescent
+end Domains.Biology.PopulationGenetics.Coalescent.SupercriticalSampling

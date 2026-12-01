@@ -30,8 +30,8 @@ open Finset
 
 namespace DomainsTest.Biology.PopulationGenetics.Coalescent.PoissonDirichletCoalescent
 
-open MathlibExt.Biology.PopulationGenetics.Coalescent
-open PartitionCoalescent PoissonDirichletCoalescent
+open MathlibExt.Biology.PopulationGenetics.Coalescent.PartitionCoalescent
+open Domains.Biology.PopulationGenetics.Coalescent.PoissonDirichletCoalescent
 
 /-- The one-block partition of a nonempty sample has the whole sample as its only block. -/
 theorem top_parts (n : ℕ) [NeZero n] : (⊤ : SamplePartition n).parts = {univ} := by
