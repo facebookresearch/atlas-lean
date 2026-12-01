@@ -6,4 +6,5 @@ This resolves [Monier's bound n_k at most k!, as a statement](monier-bound.md), 
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #1063, https://www.erdosproblems.com/1063.
+- T. F. Bloom, Erdős Problems, Problem #1063, https://www.erdosproblems.com/1063 (last edited 01 February 2026; accessed 2026-11-29).
+- J.-M. Monier, Solution of Advanced Problem 6447 (proposed by P. Erdős and J. L. Selfridge), Amer. Math. Monthly 92 (1985), 435–436.
