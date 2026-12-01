@@ -9,8 +9,16 @@ LICENSE file in the root directory of this source tree.
 /-
 # Reduced unicellular hypermonopoles
 
-Statements from Robert Cori and Gábor Hetyei, *On Reduced Unicellular Hypermonopoles*,
-Journal of Integer Sequences 28 (2025), Article 25.3.3 (arXiv:2403.19569). Labels follow the
+Results from Robert Cori and Gábor Hetyei, *On Reduced Unicellular Hypermonopoles*,
+Journal of Integer Sequences 28 (2025), Article 25.3.3 (arXiv:2403.19569). This module
+re-exports the proved statement `MetaMathlibExt.card_reduced_unicellular_hypermonopoles_finRotate`
+from
+`MathlibExt.Combinatorics.Enumerative.ReducedUnicellularHypermonopolesCardReducedUnicellularHypermonopolesFinRotate`,
+along with its other imports
+`MathlibExt.Combinatorics.Enumerative.ReducedUnicellularHypermonopolesGenusBounds`,
+`MathlibExt.Combinatorics.Enumerative.ReducedUnicellularHypermonopolesVanishing`,
+`MathlibExt.Combinatorics.Enumerative.Stirling` and
+`MathlibExt.Combinatorics.Enumerative.UnicellularHypermonopolesFinRotate`. Labels follow the
 journal numbering (Lemma 2, Theorem 4, ...); the arXiv version numbers them by section.
 
 A hypermap on `n` points is a pair `(σ, α)` of permutations of `Fin n`; its vertices,
@@ -21,51 +29,15 @@ and unicellular when `z(α⁻¹σ) = 1`; a bud is a fixed point of `α`, and the
 reduced when it has no bud (Definition 1). The paper's circular permutation
 `(1, …, n)` is `finRotate n`, which maps `i` to `i + 1` modulo `n`.
 
-Transitivity of `⟨σ, α⟩` is not stated separately: it holds whenever `z(σ) = 1`
-(Remark 7). Zagier's Theorem 4 is already proved as
-`MetaMathlibExt.zagier_probability_product_two_cyclic_permutations`. Theorem 5 (the count
-of circular `ψ` with `z((1, …, n) ψ) = k`) follows from it by conjugation, so it is not
-restated here.
+Transitivity of `⟨σ, α⟩` holds whenever `z(σ) = 1` (Remark 7). Zagier's Theorem 4 is
+already proved as `MetaMathlibExt.zagier_probability_product_two_cyclic_permutations`.
+Theorem 5 (the count of circular `ψ` with `z((1, …, n) ψ) = k`) follows from it by
+conjugation.
 -/
 module
 
-import Batteries.Util.ProofWanted
-public import Mathlib.GroupTheory.Perm.Fin
-public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import MathlibExt.Combinatorics.Enumerative.ReducedUnicellularHypermonopolesGenusBounds
 public import MathlibExt.Combinatorics.Enumerative.ReducedUnicellularHypermonopolesVanishing
 public import MathlibExt.Combinatorics.Enumerative.Stirling
 public import MathlibExt.Combinatorics.Enumerative.UnicellularHypermonopolesFinRotate
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-open Polynomial
-
-/-- **Counting reduced unicellular hypermonopoles with a cyclic vertex permutation.** Let
-$n \ge 2$ and $k \ge 1$ be natural numbers with $2k \le n$, let $\sigma$ be the cyclic
-permutation $i \mapsto i + 1$ (modulo $n$) of $\{0, 1, \dots, n - 1\}$, and write $z(\pi)$ for
-the number of cycles of a permutation $\pi$, fixed points included. Let $r(n, k)$ be the number
-of permutations $\alpha$ of $\{0, 1, \dots, n - 1\}$ with no fixed point such that
-$z(\alpha^{-1} \circ \sigma) = 1$ and $z(\alpha) = k$. Then, in terms of the cyclic product
-numbers $H$,
-
-$$r(n, k) = \sum_{i=0}^{k-1} (-1)^i \binom{n}{i} H(n - i, k - i).$$
-
-In the terms of the source, $r(n, k)$ counts the reduced unicellular hypermonopoles
-$(\sigma, \alpha)$ with $\sigma = (1, \dots, n)$ and $z(\alpha) = k$.
-
-Source: Robert Cori and Gábor Hetyei, *On Reduced Unicellular Hypermonopoles*, Journal of
-Integer Sequences 28 (2025), Article 25.3.3, Proposition 12 (`jis-2025-25.3.3-prop-12`). -/
-public theorem_wanted card_reduced_unicellular_hypermonopoles_finRotate {n k : ℕ}
-    (hn : 2 ≤ n) (hk : 1 ≤ k) (hkn : 2 * k ≤ n) :
-    (Fintype.card {α : Equiv.Perm (Fin n) //
-      cycleQuotientCount (α⁻¹ * finRotate n) = 1 ∧ (∀ i, α i ≠ i) ∧
-        cycleQuotientCount α = k} : ℤ) =
-      ∑ i ∈ Finset.range k,
-        (-1) ^ i * (n.choose i : ℤ) * cyclicProductNumber (n - i) (k - i)
-
-end
-
-end MetaMathlibExt
+public import MathlibExt.Combinatorics.Enumerative.ReducedUnicellularHypermonopolesCardReducedUnicellularHypermonopolesFinRotate
