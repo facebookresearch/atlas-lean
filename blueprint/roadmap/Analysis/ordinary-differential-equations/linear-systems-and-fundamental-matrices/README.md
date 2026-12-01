@@ -8,6 +8,7 @@
 - [Variation of constants for time-varying linear systems](variation-of-parameters-time-varying.md)
 - [The state-transition matrix of a time-varying system is not the exponential of the integral](state-transition-matrix-of-a-time-varying-system-is-not-the-exponential-of-the-integral.md)
 - [Carathéodory solutions of linear systems with locally integrable inputs](caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md)
+- [Index-one linear differential-algebraic systems](index-one-linear-differential-algebraic-systems/README.md)
 
 ## Scalar linear relaxation
 
@@ -53,6 +54,8 @@
 
 ## Constant-input scalar relaxation
 
+- [Integral of a decaying exponential kernel](integral-exp-neg-mul-sub.md)
+- [Decaying exponential tends to zero](tendsto-exp-neg-mul.md)
 - [Solution of the constant-input relaxation equation](amount.md)
 - [Equilibrium of the constant-input relaxation equation](steady-amount.md)
 - [Half-life of exponential decay](half-life.md)
