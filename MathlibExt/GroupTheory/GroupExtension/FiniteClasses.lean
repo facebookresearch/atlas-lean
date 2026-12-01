@@ -43,8 +43,8 @@ many isomorphism classes (`GroupExtension.exists_finite_family_mulEquiv`).
 ## References
 
 * J. G. Ratcliffe, *Foundations of Hyperbolic Manifolds*, Graduate Texts in Mathematics 149,
-  Springer (where this extension method is mentioned as a route to the finiteness of
-  crystallographic groups).
+  Springer (background on crystallographic groups, whose finiteness up to isomorphism in each
+  dimension is the motivating application).
 * K. S. Brown, *Cohomology of Groups*, Graduate Texts in Mathematics 87, Springer, Chapters III
   and IV (extensions with abelian kernel are classified by `H²`, which is annihilated by the
   order of a finite group).
