@@ -5,6 +5,7 @@
 - [3-dimensional matching](3-dimensional-matching/README.md)
 - [Coalition formation](coalition-formation/README.md)
 - [Consecutive ones and block minimization](consecutive-ones-and-block-minimization/README.md)
+- [Election control, bribery and winner determination](election-control-bribery-and-winner-determinatio/README.md)
 - [Election manipulation and bribery](election-manipulation-and-bribery/README.md)
 - [Dodgson score](dodgson-score/README.md)
 - [Envy-free pricing for unit-demand consumers](envy-free-pricing-for-unit-demand-consumers/README.md)

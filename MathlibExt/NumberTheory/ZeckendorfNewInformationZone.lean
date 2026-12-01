@@ -63,11 +63,19 @@ Zeckendorf representation of `F_{k+1} + w` is that of `w` with the index `k + 1`
 variation is therefore `0` below `F_ℓ`, which gives `F_{ℓ-2}` zeros. From `F_ℓ` onward it takes
 the values of `D_{ℓ-2}` on `[0, F_{ℓ-1})`, which gives `F_{ℓ-3}` more zeros and `F_{ℓ-2}` ones.
 
+For `ℓ ≥ 3` and `r = F_ℓ`, the variation is zero at every Zeckendorf-adic point of `NIZ_{ℓ+2}`
+(`zeckNIZ_fib_variation_order_add_two`, Proposition 42). The two leading zeros stop the carry
+(Lemma 10). The lower prefix represents `F_{ℓ+1} + w` with `w < F_ℓ`; the addition replaces
+`F_{ℓ+1}` by `F_{ℓ+2}` and leaves the representation of `w` and all higher digits unchanged.
+
 ## References
 
 * Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
   An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-  (2024), Article 24.3.2, pp. 1–48, Sections 3.1, 4 and 5.1, Lemmas 32–33, and Proposition 41.
+  (2024), Article 24.3.2, pp. 1–48, Sections 3.1, 4 and 5.1, Lemmas 10 and 32–33, and
+  Propositions 41–42.
+* The stopped-carry step uses `zeckOdometer_iterate_eq_of_two_zeros` from
+  `MathlibExt.NumberTheory.ZeckendorfOdometer`.
 -/
 
 namespace MetaMathlibExt
@@ -443,17 +451,17 @@ private theorem prefixValue_ofNat {n k : ℕ} (hn : n < fib (k + 2)) :
   rw [zeckAdicPrefixValue, Finset.sum_congr rfl hc, Finset.sum_ite_mem,
     Finset.inter_eq_right.2 hsub, List.sum_toFinset _ hnd, Nat.sum_zeckendorf_fib]
 
-/-- Among the indices $2, \dots, k$, the digit sequence of $n$ has as many digits $1$ as the
-Zeckendorf representation of $n$ has terms, once $k > n$. -/
-private theorem sum_toNat_ofNat {n k : ℕ} (hk : n + 1 ≤ k) :
+/-- Among the indices $2, \dots, k$, the digit sequence of $n < F_{k+1}$ has as many digits $1$
+as the Zeckendorf representation of $n$ has terms. -/
+private theorem sum_toNat_ofNat {n k : ℕ} (hk : n < fib (k + 1)) :
     ∑ i ∈ Finset.Icc 2 k, ((zeckAdicOfNat n i).toNat : ℤ) = (zeckendorf n).length := by
   classical
   obtain ⟨hp, h2⟩ := pairwise_zeckendorf n
   have hnd : (zeckendorf n).Nodup := hp.imp fun h => by omega
   have hsub : (zeckendorf n).toFinset ⊆ Finset.Icc 2 k := fun i hi => by
     rw [List.mem_toFinset] at hi
-    have := Nat.le_fib_add_one i
-    have := fib_le_of_mem hi
+    have hlt : i < k + 1 := lt_of_not_ge fun h =>
+      (hk.trans_le ((Nat.fib_mono h).trans (fib_le_of_mem hi))).false
     exact Finset.mem_Icc.2 ⟨h2 i hi, by omega⟩
   have hc : ∀ i ∈ Finset.Icc 2 k, ((zeckAdicOfNat n i).toNat : ℤ) =
       if i ∈ (zeckendorf n).toFinset then 1 else 0 := fun i _ => by
@@ -469,8 +477,9 @@ private theorem variation_ofNat (r v : ℕ) :
   apply zeckAdicVariation_eq_of_eventually
   rw [Filter.eventually_atTop]
   refine ⟨v + r + 1, fun k hk => ?_⟩
-  rw [zeckAdicTruncVariation, zeckOdometer_iterate_zeckAdicOfNat, sum_toNat_ofNat hk,
-    sum_toNat_ofNat (by omega)]
+  have hf : k ≤ fib (k + 1) := by have := Nat.le_fib_add_one (k + 1); omega
+  rw [zeckAdicTruncVariation, zeckOdometer_iterate_zeckAdicOfNat,
+    sum_toNat_ofNat (show v + r < fib (k + 1) by omega), sum_toNat_ofNat (by omega)]
 
 /-- For $v < F_{n+5}$, the digit sequence of $v$ lies in $\mathrm{NIZ}_{n+3}$ for the shift
 $F_{n+2}$ exactly when $F_{n+1} \le v < F_{n+3}$. -/
@@ -685,5 +694,71 @@ public theorem zeckNIZ_fib_variation_order_succ {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
   rw [key, key, htop, htop, h1, show n + 2 - 1 = n + 1 by omega, show n + 2 - 2 = n by omega]
   simp only [ite_true, ite_false, show ((0 : ℤ) = 1) = False by decide]
   omega
+
+open Nat (fib) in
+open zeckNIZ_cylinder_shift (prefixValue_succ prefixValue_lt) in
+open zeckNIZ_fib_variation_order_succ (length_fib_add sum_toNat_ofNat) in
+/-- **The variation by $F_\ell$ on $\mathrm{NIZ}_{\ell+2}$ is $0$.** Let $\ell \ge 3$, let
+$F_1 = F_2 = 1, F_3 = 2, \dots$ be the Fibonacci numbers, and let $\Delta^{(F_\ell)}$ be the
+variation of the Zeckendorf sum of digits under adding $F_\ell$ on the Zeckendorf-adic integers
+$\mathbb{X}$. Then $\Delta^{(F_\ell)}(x) = 0$ for every $x \in \mathbb{X}$ in the
+new-information zone $\mathrm{NIZ}_{\ell+2}$ of order $\ell + 2$ for $r = F_\ell$.
+
+Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
+An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
+(2024), Article 24.3.2, Proposition 42 (`jis-2024-24.3.2-prop-42`). -/
+public theorem zeckNIZ_fib_variation_order_add_two {ℓ : ℕ} (hℓ : 3 ≤ ℓ) :
+    ∀ x ∈ zeckAdic ∩ zeckNIZ (Nat.fib ℓ) (ℓ + 2), zeckAdicVariation (Nat.fib ℓ) x = 0 := by
+  rintro x ⟨hx, hniz⟩
+  have hℓ' : 2 ≤ ℓ := by omega
+  have hr := Nat.fib_lt_fib_succ hℓ'
+  have hrpos : 0 < fib ℓ := Nat.fib_pos.2 (by omega)
+  obtain ⟨h3, h2⟩ := zeckNIZ_leading_zeros (r := fib ℓ) (k := ℓ + 2) hrpos (by omega) hx hniz
+  let v := zeckAdicPrefixValue ℓ x
+  have hstep : zeckAdicPrefixValue (ℓ + 1) x = v := by
+    simpa [h2] using prefixValue_succ ℓ x
+  have hv : v < fib (ℓ + 2) := prefixValue_lt hx ℓ
+  have hf : fib (ℓ + 2) = fib ℓ + fib (ℓ + 1) := Nat.fib_add_two
+  have hvge : fib (ℓ + 1) ≤ v := by
+    by_contra! hvlt
+    have hnot : x ∉ zeckCST (fib ℓ) (ℓ + 1) := hniz.2
+    apply hnot
+    left
+    rw [hstep]
+    change v + fib ℓ < fib (ℓ + 2)
+    omega
+  -- The Fibonacci addition changes one summand of the low word and retains all the others.
+  let w := v - fib (ℓ + 1)
+  have hw : w < fib ℓ := by dsimp [w]; omega
+  have hvw : fib (ℓ + 1) + w = v := Nat.add_sub_cancel' hvge
+  have hvw' : fib (ℓ + 2) + w = v + fib ℓ := by omega
+  have hlen : (Nat.zeckendorf (v + fib ℓ)).length = (Nat.zeckendorf v).length := by
+    rw [← hvw', ← hvw, length_fib_add (k := ℓ + 1) (hw.trans hr), length_fib_add hw]
+  have hv' : v + fib ℓ < fib (ℓ + 3) := by
+    rw [Nat.fib_add_two (n := ℓ + 1)]
+    exact (Nat.add_lt_add hv hr).trans_eq (Nat.add_comm ..)
+  have hin (i : ℕ) (hi : i ≤ ℓ + 2) : x i = zeckAdicOfNat v i := by
+    have h := zeckOdometer_iterate_eq_of_two_zeros hx hℓ' (r := 0) (hrpos.trans hr) h2 h3 i
+    simpa only [Function.iterate_zero, id_eq, ite_eq_left hi, Nat.add_zero, v, zeckAdicPrefixValue]
+      using h
+  have hout (i : ℕ) (hi : i ≤ ℓ + 2) : zeckOdometer^[fib ℓ] x i = zeckAdicOfNat (v + fib ℓ) i := by
+    simpa only [ite_eq_left hi, v, zeckAdicPrefixValue] using
+      zeckOdometer_iterate_eq_of_two_zeros hx hℓ' hr h2 h3 i
+  have hbase : zeckAdicTruncVariation (fib ℓ) (ℓ + 2) x = 0 := by
+    unfold zeckAdicTruncVariation
+    have hhi (i : ℕ) (hi : i ∈ Finset.Icc 2 (ℓ + 2)) : i ≤ ℓ + 2 := (Finset.mem_Icc.mp hi).2
+    rw [Finset.sum_congr rfl (fun i hi =>
+        congrArg (fun b : Bool => (b.toNat : ℤ)) (hout i (hhi i hi))),
+      Finset.sum_congr rfl (fun i hi =>
+        congrArg (fun b : Bool => (b.toNat : ℤ)) (hin i (hhi i hi))),
+      sum_toNat_ofNat hv', sum_toNat_ofNat (show v < fib (ℓ + 3) by omega), hlen, sub_self]
+  -- Above the stopping zeros the digits agree, so every larger truncation has variation zero.
+  apply zeckAdicVariation_eq_of_eventually
+  refine Filter.eventually_atTop.2 ⟨ℓ + 2, fun k hk => ?_⟩
+  induction k, hk using Nat.le_induction with
+  | base => exact hbase
+  | succ k hk ih =>
+    rw [zeckAdicTruncVariation_succ _ _ (by omega),
+      zeckOdometer_iterate_high_digits hx hℓ' hr h2 h3 (k + 1) (by omega), ih, zero_add, sub_self]
 
 end MetaMathlibExt

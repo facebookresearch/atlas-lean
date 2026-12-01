@@ -12,7 +12,7 @@ Write the CHSH bias as $\langle\psi, \mathcal{B}\psi\rangle$ with $\mathcal{B} =
 
 ## Depends on
 
-- [Classical and entangled values of the CHSH game](../../../../QuantumInformation/quantum-foundations/classical-and-entangled-values-of-the-chsh-game.md)
+- [Classical and entangled values of the CHSH game](../../../../QuantumInformation/quantum-foundations/the-chsh-game/classical-and-entangled-values-of-the-chsh-game.md)
 - [Entangled strategies and the entangled value of a game](entangled-strategies-and-entangled-value.md)
 
 ## Sources

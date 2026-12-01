@@ -647,5 +647,3 @@ example (t₀₁ : F₀ ⟶ F₁) (t₁₂ : F₁ ⟶ F₂) (hsep : IsSeparator 
 end DiagramComposition
 
 end ParticularOrdinaryVarianceClients
-
-

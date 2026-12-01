@@ -4,4 +4,4 @@ Let $G$ be a locally finite simple graph with vertex set $V$ and $o \in V$, and 
 
 $$\rho(G) = \limsup_{n \to \infty} p_{2n}(o, o)^{1/(2n)}.$$
 
-When $o$ has positive degree this is the spectral radius of simple random walk; for vertex-transitive graphs it does not depend on the root $o$. When $o$ is isolated, $p_{2n}(o, o) = 0$ for every $n > 0$ and $\rho(G) = 0$.
+When $o$ has positive degree this is the spectral radius of simple random walk. When $o$ is isolated, $p_{2n}(o, o) = 0$ for every $n > 0$ and $\rho(G) = 0$.

@@ -11,6 +11,14 @@ module
 
 import MathlibExt.CategoryTheory.Enriched.Limits.WeightedCoend
 
+/-!
+# Full enriched co-Yoneda balancing
+
+The clients use the complete Hom-object relation for a representable weight,
+including pullback along an arbitrary enriching-category morphism. These
+relations require no colimit, ordinary index category, or tensor-unit separator.
+-/
+
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.BraidedCategory
 open scoped MonoidalClosed
 

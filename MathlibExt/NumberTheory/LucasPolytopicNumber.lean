@@ -42,6 +42,15 @@ def lucasBracketAux (s t : ℝ) : ℕ → ℝ
   | 1 => 1
   | n + 2 => s * lucasBracketAux s t (n + 1) + t * lucasBracketAux s t n
 
+/-- **Initial values and recurrence of the auxiliary Lucas brackets.** For arbitrary real
+parameters $s$ and $t$, the sequence starts at $0,1$ and each next term is $s$ times the
+preceding term plus $t$ times the term before it. -/
+theorem lucasBracketAux_recurrence (s t : ℝ) :
+    lucasBracketAux s t 0 = 0 ∧ lucasBracketAux s t 1 = 1 ∧
+      ∀ n : ℕ, lucasBracketAux s t (n + 2) =
+        s * lucasBracketAux s t (n + 1) + t * lucasBracketAux s t n :=
+  ⟨rfl, rfl, fun _ => rfl⟩
+
 /-- **Nondegenerate Lucas parameters.** For real numbers $s$ and $t$, let $\{n\}_{s,t}$ be the
 sequence of real numbers with $\{0\}_{s,t} = 0$, $\{1\}_{s,t} = 1$ and
 $\{n+2\}_{s,t} = s\{n+1\}_{s,t} + t\{n\}_{s,t}$ for every natural number $n$. Nondegenerate
@@ -65,6 +74,12 @@ $\{1\}_{s,t} = 1$ and $\{n+2\}_{s,t} = s\{n+1\}_{s,t} + t\{n\}_{s,t}$ for every 
 number $n$. -/
 def lucasBracket (P : LucasParameters) : ℕ → ℝ
   | n => lucasBracketAux P.s P.t n
+
+/-- **Initial Lucas brackets.** For nondegenerate Lucas parameters, the brackets at indices
+$0$ and $1$ are $0$ and $1$, respectively. -/
+theorem lucasBracket_zero_one (P : LucasParameters) :
+    lucasBracket P 0 = 0 ∧ lucasBracket P 1 = 1 :=
+  ⟨(lucasBracketAux_recurrence P.s P.t).1, (lucasBracketAux_recurrence P.s P.t).2.1⟩
 
 theorem lucasBracket_ne_zero (P : LucasParameters) {n : ℕ} (hn : n ≠ 0) :
     lucasBracket P n ≠ 0 :=
@@ -102,6 +117,13 @@ $$\binom{n}{k}_{s,t} = \frac{\{n\}_{s,t}!}{\{k\}_{s,t}! \{n-k\}_{s,t}!}$$
 when $k \le n$, and $\binom{n}{k}_{s,t} = 0$ when $k > n$. -/
 noncomputable def lucasnomial (P : LucasParameters) (n k : ℕ) : ℝ :=
   if k ≤ n then lucasFactorial P n / (lucasFactorial P k * lucasFactorial P (n - k)) else 0
+
+/-- **Lucasnomial quotient in range.** For nondegenerate Lucas parameters and $k\le n$, the
+Lucasnomial coefficient is the $n$-th Lucas factorial divided by the product of the $k$-th
+and $(n-k)$-th Lucas factorials. -/
+theorem lucasnomial_of_le (P : LucasParameters) {n k : ℕ} (h : k ≤ n) :
+    lucasnomial P n k = lucasFactorial P n / (lucasFactorial P k * lucasFactorial P (n - k)) :=
+  ite_eq_left h
 
 @[simp]
 theorem lucasnomial_eq_zero_of_lt (P : LucasParameters) {n k : ℕ} (h : n < k) :
