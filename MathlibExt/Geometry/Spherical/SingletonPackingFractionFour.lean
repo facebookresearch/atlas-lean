@@ -18,9 +18,10 @@ open MeasureTheory Metric
 
 namespace MathlibExt.Geometry.SpherePackingDensityFourWanted
 
-/-- **Covered fraction for a singleton packing.** At any positive real observation radius `r`,
-there is a positive-radius witness with value `r` for which the covered fraction at each point
-is the volume fraction of its observation ball lying in the single closed packed ball. -/
+/-- **Covered fraction for a singleton packing.** For a singleton packing in four-dimensional
+Euclidean space and any positive real observation radius `r`, there is a radius witness with
+value `r`. At each observation center, the covered fraction is the volume fraction of its
+observation ball lying in the single closed packed ball. -/
 lemma exists_finiteRadiusDensity_of_centers_singleton (P : Packing) {c : Space}
     (hc : P.centers = {c}) {r : ℝ} (hr : 0 < r) :
     ∃ R : PositiveRadius, (R : ℝ) = r ∧ ∀ p : Space,
