@@ -15,14 +15,15 @@ public import Mathlib.Data.Nat.Prime.Basic
 /-!
 # The terms over a set of primes in the closing constants of Oesterlé's proof
 
-Two estimates for `MathlibExt.NumberTheory.QuadraticForms.OesterleClosingEstimates`. Let `P` be a
-finite set of primes with at most `log₂ h + 1` elements, `h ≥ 1`, `λ > 0` and `log d ≥ λh`.
+Two estimates for `MathlibExt.NumberTheory.QuadraticForms.OesterleClosingEstimates`, which reaches
+them with `import all`; every declaration here is private. Let `P` be a finite set of primes with
+at most `log₂ h + 1` elements, `h ≥ 1`, `λ > 0` and `log d ≥ λh`.
 
-* `MetaMathlibExt.OesterleClosing.prod_div_log_le`:
+* `prod_div_log_le`:
   `(log d)⁻¹ ∏_{p ∈ P} (1 - p^{-1/4})^{-2} ≤ 2A/λ`, with `A = ∏_{p < 137} (1 - p^{-1/4})^{-2}`.
   Every factor is at least `1` and the factors at the primes `p ≥ 137` are at most `2`, so the
   product is at most `A · 2^{#P} ≤ 2Ah`.
-* `MetaMathlibExt.OesterleClosing.sum_div_log_le`:
+* `sum_div_log_le`:
   `(log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹) ≤ 12/λ`, by counting: at most `3h` terms in
   `[0, 4]`.
 -/
@@ -30,6 +31,8 @@ finite set of primes with at most `log₂ h + 1` elements, `h ≥ 1`, `λ > 0` a
 @[expose] public section
 
 set_option autoImplicit false
+-- Every declaration here is private, for `OesterleClosingEstimates` to reach with `import all`.
+set_option linter.privateModule false
 
 open Real
 
@@ -153,7 +156,7 @@ private theorem prod_inv_one_sub_rpow_sq_le {P : Finset ℕ} (hP : ∀ p ∈ P, 
 -- The product over `P`: for `h ≥ 1`, `λ > 0`, `log d ≥ λh` and a set `P` of primes with at most
 -- `log₂ h + 1` elements, `0 ≤ (log d)⁻¹ ∏_{p ∈ P} (1 - p^{-1/4})^{-2}` and
 -- `(log d)⁻¹ ∏_{p ∈ P} (1 - p^{-1/4})^{-2} · λ ≤ 2A`, `A` the product over the primes `p < 137`.
-theorem prod_div_log_le {d lam : ℝ} {h : ℕ} {P : Finset ℕ} (hh : 1 ≤ h) (hlam : 0 < lam)
+private theorem prod_div_log_le {d lam : ℝ} {h : ℕ} {P : Finset ℕ} (hh : 1 ≤ h) (hlam : 0 < lam)
     (hP : ∀ p ∈ P, p.Prime) (hcard : (P.card : ℝ) ≤ logb 2 h + 1) (hd : lam * h ≤ log d) :
     0 ≤ (log d)⁻¹ * ∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹ ∧
       (log d)⁻¹ * (∏ p ∈ P, ((1 - (p : ℝ) ^ (-(1 / 4) : ℝ)) ^ 2)⁻¹) * lam ≤
@@ -182,7 +185,7 @@ theorem prod_div_log_le {d lam : ℝ} {h : ℕ} {P : Finset ℕ} (hh : 1 ≤ h) 
 
 -- The sum over `P`: under the same hypotheses,
 -- `0 ≤ (log d)⁻¹ ∑_{p ∈ P} p^{-1/2} log p/(1 - p⁻¹)` and that quantity times `λ` is at most `12`.
-theorem sum_div_log_le {d lam : ℝ} {h : ℕ} {P : Finset ℕ} (hh : 1 ≤ h) (hlam : 0 < lam)
+private theorem sum_div_log_le {d lam : ℝ} {h : ℕ} {P : Finset ℕ} (hh : 1 ≤ h) (hlam : 0 < lam)
     (hP : ∀ p ∈ P, p.Prime) (hcard : (P.card : ℝ) ≤ logb 2 h + 1) (hd : lam * h ≤ log d) :
     0 ≤ (log d)⁻¹ * ∑ p ∈ P, (p : ℝ) ^ (-(1 / 2) : ℝ) * log p / (1 - (p : ℝ)⁻¹) ∧
       ((log d)⁻¹ * ∑ p ∈ P, (p : ℝ) ^ (-(1 / 2) : ℝ) * log p / (1 - (p : ℝ)⁻¹)) * lam ≤
