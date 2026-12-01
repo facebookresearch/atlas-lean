@@ -28,7 +28,7 @@ agents' strategies. No probability distribution on types is assumed.
 ## References
 
 * N. Nisan, "Introduction to mechanism design (for computer scientists)", *Algorithmic Game
-  Theory*, Cambridge University Press, 2007, §9.4, Definitions 9.22 and 9.24, pp. 223–224.
+  Theory*, Cambridge University Press, 2007, §9.4, Definitions 9.21, 9.22 and 9.24, pp. 222–224.
 -/
 
 namespace MathlibExt.GameTheory.MechanismDesign
@@ -41,8 +41,9 @@ def IsExPostNash (u : ∀ i, Θ i → O → ℝ) (g : (∀ i, X i) → O) (s : �
   ∀ θ : ∀ i, Θ i,
     PotentialGame.IsPureNash (fun i x ↦ -u i (θ i) (g x)) (fun i ↦ s i (θ i))
 
-/-- At every type profile, no agent gains by changing its action while the others play their
-strategies. Utilities on both sides are evaluated at that agent's actual type. -/
+/-- A strategy profile is an ex-post Nash equilibrium if and only if, at every type profile,
+no agent gains by changing its action while the others play their strategies. The deviating
+agent's utility is evaluated at its actual type before and after the deviation. -/
 theorem isExPostNash_iff {u : ∀ i, Θ i → O → ℝ} {g : (∀ i, X i) → O} {s : ∀ i, Θ i → X i} :
     IsExPostNash u g s ↔ ∀ (θ : ∀ i, Θ i) (i : ι) (a : X i),
       u i (θ i) (g (Function.update (fun j ↦ s j (θ j)) i a)) ≤
