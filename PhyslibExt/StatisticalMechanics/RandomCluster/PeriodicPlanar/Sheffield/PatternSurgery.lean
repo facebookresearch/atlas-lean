@@ -283,8 +283,9 @@ lemma setPattern_complementaryDual_walk_of_edge_replacements
 /-! ## C. Positive probability through surgery -/
 
 omit [Countable V] in
-/-- If imposing the pattern `η` on `I` is absolutely continuous for `μ` and maps an event of
-positive probability into `B`, then `B` has positive probability. -/
+/-- For a finite measure `μ`, if imposing the pattern `η` on `I` is absolutely continuous for `μ`
+and maps an event of positive probability into a measurable event `B`, then `B` has positive
+probability. -/
 lemma measureReal_pos_of_setPattern_preimage
     (mu : Measure (ConfigSpace (Sym2 V))) [IsFiniteMeasure mu]
     (I : Finset (Sym2 V)) (eta : ConfigSpace ↑I)
@@ -307,8 +308,9 @@ lemma measureReal_pos_of_setPattern_preimage
   rw [hAzero] at hApos
   norm_num at hApos
 
-/-- Positive probability transfers through the primal/dual opening surgery for measures with finite
-energy for patterns. -/
+/-- For a finite measure for which imposing any finite pattern is absolutely continuous, if the
+primal/dual opening surgery maps an event of positive probability into a measurable event `B`, then
+`B` has positive probability. -/
 lemma measureReal_pos_of_primalDualOpenPattern_preimage
     (D : PeriodicPlanarDualPair P Pdual)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsFiniteMeasure mu]

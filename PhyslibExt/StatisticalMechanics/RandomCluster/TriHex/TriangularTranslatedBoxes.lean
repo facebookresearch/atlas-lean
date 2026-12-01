@@ -687,8 +687,9 @@ lemma triangularTransBox_inducedWiring_le
     exact triangularTransBox_boundary_of_adj_outside (by omega) y z hyz hz
 
 open scoped Classical in
-/-- Comparison of boundary conditions for translated triangular boxes: for `q ≥ 1` and an increasing
-event of the box of radius `2k` at `x`, its probability under the measure wired at `Λ_{2n}` is at
+/-- Comparison of boundary conditions for translated triangular boxes: for `k ≥ 1`, `2k < n`, a site
+`x` of the box of radius `n`, `q ≥ 1`, `β > 0` and an increasing event of the box of radius `2k` at
+`x`, its probability under the measure wired at `Λ_{2n}` with edge parameters `1 - exp(-β)` is at
 most its probability under the measure wired at the translated box (Grimmett, *The Random-Cluster
 Model*, §4.2). -/
 lemma triangularTransBox_activeBCMean_le

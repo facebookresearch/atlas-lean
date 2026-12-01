@@ -583,8 +583,9 @@ lemma hexagonalTransBox_inducedWiring_le
     exact hz ⟨hzcoord, Set.mem_univ _⟩
 
 open scoped Classical in
-/-- Comparison of boundary conditions for translated hexagonal boxes: for `q ≥ 1` and an increasing
-event of the box of radius `2k` at `x`, its probability under the measure wired at `Λ_{2n}` is at
+/-- Comparison of boundary conditions for translated hexagonal boxes: for `k ≥ 1`, `2k < n`, a site
+`x` of the box of radius `n`, `q ≥ 1`, `β > 0` and an increasing event of the box of radius `2k` at
+`x`, its probability under the measure wired at `Λ_{2n}` with edge parameters `1 - exp(-β)` is at
 most its probability under the measure wired at the translated box (Grimmett, *The Random-Cluster
 Model*, §4.2). -/
 lemma hexagonalTransBox_activeBCMean_le

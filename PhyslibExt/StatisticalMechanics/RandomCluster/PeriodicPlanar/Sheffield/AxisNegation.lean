@@ -206,9 +206,12 @@ lemma PeriodicPlaneEmbedding.exists_rightBoundaryPlacement_tendsto_one
   · simpa [PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent,
       E.axisNeg_leftBoundaryEvent] using hlimit
 
-/-- Right-boundary placement with the source a translated orbit box of radius `N`; same hypotheses
-as `exists_rightBoundaryPlacement_tendsto_one`. Assumes positive association (FKG), translation
-invariance and almost surely exactly one infinite cluster for `mu`. -/
+/-- Right-boundary placement of translated orbit boxes: for a probability measure `mu` with positive
+association (FKG), translation invariance and almost surely exactly one infinite cluster, and every
+real `r`, there are translations `base N` and radii `R_N` such that the translate by `base N` of the
+orbit box of radius `N` lies in the rectangle `[-(r + R_N), -r] × [-R_N, R_N]`, and the probability
+that some vertex of that translate lies in an infinite open cluster and is joined to the right side
+of that rectangle inside it tends to `1` as `N → ∞`. -/
 lemma PeriodicPlaneEmbedding.exists_translatedOrbitBox_rightBoundaryPlacement_tendsto_one
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
@@ -246,10 +249,13 @@ lemma PeriodicPlaneEmbedding.exists_translatedOrbitBox_rightBoundaryPlacement_te
       PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent,
       E.axisNeg_leftBoundaryEvent, neg_neg] using hlimit
 
-/-- Right-boundary placement where the larger orbit box of radius `buffer N` also fits in the
-rectangle; same hypotheses as `exists_rightBoundaryPlacement_tendsto_one`. Assumes positive
-association (FKG), translation invariance and almost surely exactly one infinite cluster for
-`mu`. -/
+/-- Buffered right-boundary placement: for a probability measure `mu` with positive association
+(FKG), translation invariance and almost surely exactly one infinite cluster, radii `buffer N ≥ N`
+and every real `r`, there are translations `base N` and radii `R_N` such that the translate by
+`base N` of the orbit box of radius `buffer N` lies in the rectangle
+`[-(r + R_N), -r] × [-R_N, R_N]`, and the probability that some vertex of the translate of the orbit
+box of radius `N` lies in an infinite open cluster and is joined to the right side of that rectangle
+inside it tends to `1` as `N → ∞`. -/
 lemma PeriodicPlaneEmbedding.exists_buffered_rightBoundaryPlacement_tendsto_one
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]

@@ -534,8 +534,8 @@ lemma hexagonal_outer_inner_hcov_geom
   simpa [hexagonalOuterInnerDenom, mu, M, D] using hmain
 
 open scoped Classical in
-/-- OSSS differential inequality for the outer-wired hexagonal crossing probability: `θ (1 - θ) / Δ
-≤ dθ/dβ` for `q ≥ 1`, `β > 0` (Duminil-Copin–Raoufi–Tassion 2019). -/
+/-- OSSS differential inequality for the outer-wired hexagonal crossing probability:
+`θ (1 - θ) / Δ ≤ dθ/dβ` for `n ≥ 1`, `q ≥ 1` and `β > 0` (Duminil-Copin–Raoufi–Tassion 2019). -/
 lemma hexagonal_outer_inner_differential_logistic
     (n : Nat) (hn : 1 ≤ n) (q beta : Real)
     (hq : 1 ≤ q) (hbeta : 0 < beta) :
@@ -617,8 +617,8 @@ noncomputable def hexagonalBoxDenom
 
 open scoped Classical in
 /-- OSSS differential inequality for the wired hexagonal box crossing probability: `c θ / Δ ≤ dθ/dβ`
-for some `c > 0`, for `q ≥ 1`, `0 < β ≤ β₀` (Duminil-Copin–Raoufi–Tassion 2019). The constant is
-chosen after `n`. -/
+for some `c > 0`, for `n ≥ 1`, `q ≥ 1`, `0 < β ≤ β₀` (Duminil-Copin–Raoufi–Tassion 2019). The
+constant is chosen after `n`. -/
 lemma hexagonalBox_differential_inequality
     (n : Nat) (hn : 1 ≤ n) (q beta beta0 : Real)
     (hq : 1 ≤ q) (hbeta : 0 < beta) (hbeta0 : beta ≤ beta0) :

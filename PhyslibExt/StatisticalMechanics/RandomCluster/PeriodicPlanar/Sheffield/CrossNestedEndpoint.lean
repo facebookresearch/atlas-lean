@@ -3160,9 +3160,9 @@ structure PairedAdjacentCrossNestedOutwardData
     (scheduleData.family n) (scheduleData.familyDual n)
     (scheduleData.schedule n) (index n) padding
 
-/-- Under translation invariance and dual FKG, translation invariance and a.s. existence and
-uniqueness of the infinite cluster, cross-nested outward data exist with current extents above given
-lower bounds. -/
+/-- Under translation invariance of `mu` and positive association (FKG), translation invariance and
+almost surely exactly one infinite cluster for the dual measure `muDual`, cross-nested outward data
+exist with current extents above given lower bounds. -/
 lemma PairedAdjacentBoundaryBandScheduleData.exists_crossNestedOutwardData
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
     {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
@@ -4238,8 +4238,9 @@ structure PairedAdjacentCrossNestedOutwardArrayData
     (scheduleData.family n) (scheduleData.familyDual n)
     (scheduleData.schedule n) (index n) padding (2 * (K n + 1) + 2)
 
-/-- Under translation invariance and dual FKG, translation invariance and a.s. existence and
-uniqueness of the infinite cluster, cross-nested array data exist above given lower bounds. -/
+/-- Under translation invariance of `mu` and positive association (FKG), translation invariance and
+almost surely exactly one infinite cluster for the dual measure `muDual`, cross-nested array data
+exist above given lower bounds. -/
 lemma PairedAdjacentBoundaryBandScheduleData.exists_crossNestedOutwardArrayData
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
     {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
@@ -4943,7 +4944,7 @@ lemma PeriodicPlanarDualPair.nonempty_crossNestedOutwardArrayPreparation
 
 /-- If the free buffered infinite-volume FK measure gives probability one to common uniqueness
 (almost surely exactly one primal and exactly one dual infinite cluster), it has a cross-nested
-array preparation. Also assumes `q ≥ 1`. -/
+array preparation. Also assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma PeriodicPlanarDualPair.exists_canonicalCrossNestedOutwardArrayPreparation_of_common
     (D : PeriodicPlanarDualPair P Pdual)
     {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 <= q)

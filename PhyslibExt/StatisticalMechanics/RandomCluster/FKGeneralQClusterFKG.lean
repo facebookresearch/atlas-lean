@@ -52,7 +52,7 @@ open StatMech.Lattice
 /-! ## A. FKG for infinite-cluster events -/
 
 /-- Harris–FKG inequality for the infinite-cluster events of two sites under the free
-infinite-volume random-cluster measure on `ℤ²` with `q ≥ 1`. -/
+infinite-volume random-cluster measure on `ℤ²` with `0 < p < 1` and `q ≥ 1`. -/
 lemma fkgq_freeInfiniteVolume_clusterInfinite_fkg
     {p q : Real} (hp : 0 < p) (hp1 : p < 1) (hq : 1 <= q)
     (x y : Site 2) :

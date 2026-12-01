@@ -229,8 +229,8 @@ noncomputable def PeriodicGraph.freeInfiniteVolume (P : PeriodicGraph V)
     ProbabilityMeasure (ConfigSpace (Sym2 V)) :=
   (CompactSpace.tendsto_subseq (fun n => P.freeFiniteMeasure n hp hp1 hq)).choose
 
-/-- The free infinite-volume measure is a weak limit along a subsequence of the free orbit-box
-measures. -/
+/-- For a periodic graph, `0 < p < 1` and `q > 0`, the free infinite-volume random-cluster measure
+is a weak limit along a subsequence of the free orbit-box measures. -/
 lemma PeriodicGraph.freeInfiniteVolume_isLimit (P : PeriodicGraph V)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     ∃ phi : ℕ → ℕ, StrictMono phi ∧
@@ -247,8 +247,8 @@ noncomputable def PeriodicGraph.wiredInfiniteVolume (P : PeriodicGraph V)
     ProbabilityMeasure (ConfigSpace (Sym2 V)) :=
   (CompactSpace.tendsto_subseq (fun n => P.wiredFiniteMeasure n hp hp1 hq)).choose
 
-/-- The wired infinite-volume measure is a weak limit along a subsequence of the wired orbit-box
-measures. -/
+/-- For a periodic graph, `0 < p < 1` and `q > 0`, the wired infinite-volume random-cluster measure
+is a weak limit along a subsequence of the wired orbit-box measures. -/
 lemma PeriodicGraph.wiredInfiniteVolume_isLimit (P : PeriodicGraph V)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     ∃ phi : ℕ → ℕ, StrictMono phi ∧

@@ -197,7 +197,7 @@ lemma PeriodicGraph.wiredBufferedInfiniteVolume_fkg_cylinder
     exact P.wiredBufferedMeasure_fkg_cylinder N m hm hp hp1 hq hA hB
 
 /-- The FKG inequality for increasing clopen events under the free buffered infinite-volume FK
-measure. Assumes `q ≥ 1`. -/
+measure. Assumes `0 < p < 1` and `q ≥ 1`. -/
 lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_isClopen
     (P : PeriodicGraph V) {p q : Real}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 <= q)

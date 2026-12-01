@@ -348,9 +348,10 @@ lemma triHexFK_globalSweepSum_identity
           ∏ i, triangleFKTerminalWeight y0 y1 y2 (sector i)) := by
         ring
 
-/-- Simultaneous star–triangle transformation: on the triangular critical surface with dual odds,
-replacing every triangle cell by a star leaves all expectations of sector observables unchanged
-(Grimmett, *The Random-Cluster Model*, §6.6). -/
+/-- Simultaneous star–triangle transformation: for `q ≠ 0`, odds `y₀`, `y₁`, `y₂` with
+`y₀ y₁ y₂ ≠ 0` on the triangular critical surface and dual odds `yᵢ*` with `yᵢ yᵢ* = q`, replacing
+every triangle cell (odds `yᵢ`) by a star (odds `yᵢ*`) leaves the expectation of every sector
+observable unchanged, for every environment (Grimmett, *The Random-Cluster Model*, §6.6). -/
 lemma triHexFK_globalSweepRatio_eq
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     {q y0 y1 y2 y0Star y1Star y2Star : Real}

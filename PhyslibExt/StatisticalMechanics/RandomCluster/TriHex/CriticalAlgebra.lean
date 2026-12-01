@@ -121,9 +121,9 @@ lemma triangularFKCritical_of_dual_hexagonal {q y yStar : ℝ}
   rw [← hdual, hStar]
   ring
 
-/-- Triangular–hexagonal duality of the homogeneous FK critical cubics: when `y * y* = q`, the odds
-`y` solves the triangular critical cubic iff the dual odds `y*` solves the hexagonal one (Grimmett,
-*The Random-Cluster Model*, §6.6). -/
+/-- Triangular–hexagonal duality of the homogeneous FK critical cubics: for nonzero odds `y` and
+`y*` with `y * y* = q`, `y` solves the triangular critical cubic iff `y*` solves the hexagonal one
+(Grimmett, *The Random-Cluster Model*, §6.6). -/
 lemma triangularFKCritical_iff_hexagonal_of_dual {q y yStar : ℝ}
     (hy : y ≠ 0) (hyStar : yStar ≠ 0) (hdual : y * yStar = q) :
     triangularFKCriticalPolynomial q y = 0 ↔

@@ -2505,8 +2505,11 @@ lemma PeriodicPlaneEmbedding.nonempty_alignedSharedLevelStep
     verticalMerge := hvertical
     horizontalMerge := hhorizontal }⟩
 
-/-- A recursively chosen sequence of `AlignedSharedLevelStep`s with prescribed score and merge
-tolerances, under translation invariance and an almost surely unique infinite cluster. -/
+/-- A recursively chosen sequence of `AlignedSharedLevelStep`s: for a probability measure `mu` with
+translation invariance and almost surely exactly one infinite cluster, normal boundary-band families
+of sources `S m` with scores `p m → 1`, vertical and horizontal size requirements, and positive
+score and merge tolerances, there are steps whose states start at `(0, 0)` and are, at each step,
+the previous step's scale plus one and its next connector. -/
 lemma PeriodicPlaneEmbedding.exists_recursiveAlignedSharedLevelSteps
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
@@ -2600,8 +2603,10 @@ lemma uniform_cofinal_diagonal_below_growing_cutoff
   have hone := (tendsto_const_nhds (x := (1 : Real))).sub hzero
   simpa [defect] using hone
 
-/-- Diagonal extraction without a cutoff. See also `uniform_cofinal_diagonal_below_growing_cutoff`,
-which implies this with `cutoff = 0`. -/
+/-- Diagonal extraction without a cutoff: if `f k n ≤ 1` for all `k` and `n`, and `f k n → 1` as
+`n → ∞` for every `k`, there is an index sequence with `n ≤ index n` such that
+`f (k n) (index n) → 1` for every sequence `k` with `k n ≤ n`. See also
+`uniform_cofinal_diagonal_below_growing_cutoff`, which implies this with `cutoff = 0`. -/
 lemma exists_cofinalIndex_uniform_tendsto_one_below_diagonal
     (f : Nat → Nat → Real)
     (hf : ∀ k, Tendsto (f k) atTop (nhds 1))
@@ -2917,9 +2922,16 @@ lemma PeriodicPlaneEmbedding.exists_fourShiftTemplate_outward_crossing_max_tends
 
 namespace PeriodicPlaneEmbedding
 
-/-- Crossing bound for grids of four-shift templates placed outward from a common square, under FKG,
-translation invariance and an almost surely unique infinite cluster, with connector containment
-given by coordinate bounds. -/
+/-- Crossing bound for grids of four-shift templates placed outward from a common square: let `mu`
+be a probability measure with positive association (FKG), translation invariance and almost surely
+exactly one infinite cluster, and let four translates of the orbit box of radius `n` lie in the
+square `[-M_n, M_n]²` and, with probability tending to `1`, contain a vertex of an infinite open
+cluster joined inside the square to its left, right, bottom and top side respectively. Then, for
+nonnegative pads, there are radii such that, if the coordinate bounds of the buffered orbit boxes of
+those radii are at most `M_n`, then for all positive widths `w_n` and heights `h_n` the larger of
+the probabilities of a vertical crossing of `[-M_n, M_n + w_n] × [-M_n - pad_n, M_n + h_n + pad_n]`
+and of a horizontal crossing of `[-M_n - pad_n, M_n + w_n + pad_n] × [-M_n, M_n + h_n]` tends to
+`1`. -/
 lemma fourShift_crossing_tendsto_one_of_coordBounds
     (E : PeriodicPlaneEmbedding P)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
@@ -3043,9 +3055,14 @@ variable {W : Type*} [DecidableEq W] [Countable W]
 
 /-! ## I. Rectangle-array contradictions and certificates -/
 
-/-- Abstract rectangle-array contradiction: crossing probabilities indexed by height, starting
-vertical and ending horizontal, with primal crossings winning at every adjacent pair and dual
-crossings winning at every level, are incompatible with primal-dual exclusion. -/
+/-- Abstract rectangle-array contradiction: primal horizontal and vertical crossing probabilities in
+`[0, 1]` and real dual vertical and horizontal crossing values, all indexed by height, cannot
+satisfy all of the following: the vertical one at height `0` and the horizontal one at height
+`K n + 1` tend to `1`; each primal horizontal (vertical) crossing and the matched dual vertical
+(horizontal) crossing at the same height sum to at most one; along every sequence of heights
+`k n < K n + 1`, the larger of the horizontal crossing at `k n` and the vertical one at `k n + 1`
+tends to `1`; and along every sequence `k n ≤ K n + 1`, the larger of the two dual crossings at
+`k n` tends to `1`. -/
 lemma adjacent_height_array_contradiction_of_primal_dual_bounded_limits
     (horizontal vertical dualVertical dualHorizontal : Nat → Nat → Real)
     (K : Nat → Nat)

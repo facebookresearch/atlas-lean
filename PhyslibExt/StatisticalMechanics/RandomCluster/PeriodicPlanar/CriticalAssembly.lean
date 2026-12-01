@@ -188,8 +188,9 @@ lemma PeriodicGraph.criticalPoint_lt_one_of_dualSubcriticalCoverage
   rw [hinv] at hperc
   exact (ne_of_gt hperc) hzero
 
-/-- Given positive critical points, monotone percolation probabilities and dual subcritical coverage
-in both directions, both critical points lie in `(0, 1)`. -/
+/-- For a periodic graph and a dual periodic graph and `q > 0`: if both critical points are
+positive, the wired percolation probabilities of both are nondecreasing in `p ∈ (0, 1)`, and dual
+subcritical coverage holds in both directions, then both critical points lie in `(0, 1)`. -/
 lemma PeriodicGraph.criticalPoints_mem_Ioo_of_bidirectionalCoverage
     [Countable W]
     (P : PeriodicGraph V) (Pdual : PeriodicGraph W) {q : Real}
@@ -228,9 +229,10 @@ end Countable
 
 /-! ## C. The critical relation -/
 
-/-- Conditional critical-point duality: monotonicity of the primal and dual wired percolation
-probabilities, dual subcritical coverage and no-coexistence give `pc* = (pc)*` and
-`pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
+/-- Conditional critical-point duality: for a periodic graph and a dual periodic graph, `q > 0` and
+critical points `pc`, `pc*` in `(0, 1)`, if the wired percolation probabilities of both are
+nondecreasing in `p ∈ (0, 1)`, dual subcritical coverage holds and there is no coexistence, then
+`pc* = dualParam pc q` and `pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
 lemma PeriodicGraph.dualCritical_relation_of_monotonicity_noCoexistence
     [Countable V] [Countable W]
     (P : PeriodicGraph V) (Pdual : PeriodicGraph W)

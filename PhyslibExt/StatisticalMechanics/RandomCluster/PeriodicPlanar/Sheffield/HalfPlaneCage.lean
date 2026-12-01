@@ -1734,8 +1734,9 @@ lemma PeriodicPlaneEmbedding.finiteOpenExitedJoinedBoundaryArmEvent_isIncreasing
     P.connectedWithinSet_isIncreasing _ _ _ homega hyu,
     P.connectedWithinSet_isIncreasing _ _ _ homega hxy⟩
 
-/-- Finite energy: if an event of positive probability is mapped into `B` by opening finitely
-many edges, then `B` has positive probability. -/
+/-- Finite energy: for a finite measure with finite energy, if an event of positive probability is
+mapped into a measurable event `B` by opening finitely many edges, then `B` has positive
+probability. -/
 lemma measureReal_pos_of_forceOpenFinset_preimage
     {X : Type*} [DecidableEq X] [Countable X]
     (mu : Measure (ConfigSpace (Sym2 X))) [IsFiniteMeasure mu]

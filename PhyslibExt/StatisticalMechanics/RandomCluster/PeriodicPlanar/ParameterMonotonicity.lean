@@ -87,8 +87,8 @@ lemma PeriodicGraph.wiredBufferedMeasure_real_cylinder_monotone_in_p
       (StatMech.Lattice.boundaryCliqueGraph (P.bufferedBoundary m))
       hp1 hp1' hp2 hp2' hp12 hq hA)
 
-/-- For `q ≥ 1`, an increasing cylinder event has probability nondecreasing in `p` under the
-buffered wired infinite-volume measure. -/
+/-- For `0 < p₁ ≤ p₂ < 1` and `q ≥ 1`, an increasing cylinder event is at least as likely under the
+buffered wired infinite-volume measure at `p₂` as at `p₁`. -/
 lemma PeriodicGraph.wiredBufferedInfiniteVolume_real_cylinder_monotone_in_p
     (P : PeriodicGraph V) (N : Nat)
     {p1 p2 q : Real} (hp1 : 0 < p1) (hp1' : p1 < 1)
@@ -143,9 +143,10 @@ end Countable
 
 /-! ## C. The critical relation -/
 
-/-- Conditional critical-point duality: cylinder approximations for the primal and dual graphs, dual
-subcritical coverage and no-coexistence give `pc* = (pc)*` and
-`pc / (1 - pc) · pc* / (1 - pc*) = q`. Assumes `q ≥ 1`. -/
+/-- Conditional critical-point duality: for a periodic graph and a dual periodic graph, `q ≥ 1` and
+critical points `pc`, `pc*` in `(0, 1)`, cylinder approximations of the percolation probabilities of
+both graphs, dual subcritical coverage at `pc` and no-coexistence give `pc* = dualParam pc q` and
+`pc / (1 - pc) · pc* / (1 - pc*) = q`. -/
 lemma PeriodicGraph.dualCritical_relation_of_cylinderApproximation_noCoexistence
     [Countable V] [Countable W]
     (P : PeriodicGraph V) (Pdual : PeriodicGraph W)

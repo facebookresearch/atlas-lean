@@ -155,15 +155,16 @@ lemma triangularFKCriticalSurface_iff_hexagonal_div
   · field_simp
   · field_simp
 
-/-- The FK duality relation `y(p) · y(p*) = q` for the edge odds. See also
-`BeffaraDC.dlt_dual_ratio_rel` (same statement with `fkEdgeOdds` unfolded). -/
+/-- The FK duality relation `y(p) · y(p*) = q` for the edge odds, for `0 < p < 1`, `q > 0` and
+`p* = dualParam p q`. See also `BeffaraDC.dlt_dual_ratio_rel` (same statement with `fkEdgeOdds`
+unfolded). -/
 lemma fkEdgeOdds_mul_dualParam {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     fkEdgeOdds p * fkEdgeOdds (BeffaraDC.dualParam p q) = q := by
   exact BeffaraDC.dlt_dual_ratio_rel hp hp1 hq
 
-/-- Triangular–hexagonal duality of the inhomogeneous FK critical surfaces: for `pᵢ ∈ (0, 1)` and `q
-> 0`, the triangular surface holds at `(p₀, p₁, p₂)` iff the hexagonal surface holds at the dual
+/-- Triangular–hexagonal duality of the inhomogeneous FK critical surfaces: for `pᵢ ∈ (0, 1)` and
+`q > 0`, the triangular surface holds at `(p₀, p₁, p₂)` iff the hexagonal surface holds at the dual
 parameters `dualParam pᵢ q` (Grimmett, *The Random-Cluster Model*, §6.6). -/
 lemma triangularFKCriticalSurface_iff_hexagonal_dualParam
     {p0 p1 p2 q : ℝ}
@@ -194,8 +195,9 @@ private lemma triangular_surface_one_scaled {p0 p1 p2 : ℝ}
   field_simp
   ring
 
-/-- At `q = 1` the triangular FK critical surface is the bond-percolation star–triangle surface
-`κ_△(p₀, p₁, p₂) = 0` (Wierman 1981; Grimmett, *Percolation*, §11.9). -/
+/-- For `p₀, p₁, p₂ ≠ 1`, at `q = 1` the triangular FK critical surface in the edge odds of the `pᵢ`
+is the bond-percolation star–triangle surface `κ_△(p₀, p₁, p₂) = 0` (Wierman 1981;
+Grimmett, *Percolation*, §11.9). -/
 lemma triangularFKCriticalSurface_one_iff_isCriticalTri
     {p0 p1 p2 : ℝ} (hp0 : p0 ≠ 1) (hp1 : p1 ≠ 1) (hp2 : p2 ≠ 1) :
     triangularFKCriticalSurface 1 (fkEdgeOdds p0) (fkEdgeOdds p1) (fkEdgeOdds p2) = 0 ↔
@@ -223,8 +225,9 @@ private lemma hexagonal_surface_one_scaled {p0 p1 p2 : ℝ}
   field_simp
   ring
 
-/-- At `q = 1` the hexagonal FK critical surface is the bond-percolation star–triangle surface
-`κ_⬡(p₀, p₁, p₂) = 0` (Wierman 1981; Grimmett, *Percolation*, §11.9). -/
+/-- For `p₀, p₁, p₂ ≠ 1`, at `q = 1` the hexagonal FK critical surface in the edge odds of the `pᵢ`
+is the bond-percolation star–triangle surface `κ_⬡(p₀, p₁, p₂) = 0` (Wierman 1981;
+Grimmett, *Percolation*, §11.9). -/
 lemma hexagonalFKCriticalSurface_one_iff_isCriticalHex
     {p0 p1 p2 : ℝ} (hp0 : p0 ≠ 1) (hp1 : p1 ≠ 1) (hp2 : p2 ≠ 1) :
     hexagonalFKCriticalSurface 1 (fkEdgeOdds p0) (fkEdgeOdds p1) (fkEdgeOdds p2) = 0 ↔

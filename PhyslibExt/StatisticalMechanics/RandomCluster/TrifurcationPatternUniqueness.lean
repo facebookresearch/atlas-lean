@@ -75,8 +75,8 @@ variable {d : ℕ}
 
 /-! ## A. Trifurcations for `q ≥ 1` -/
 
-/-- For `q ≥ 1`, if the wired infinite-volume measure gives positive mass to infinitely many
-infinite clusters, the origin is a trifurcation with positive probability. -/
+/-- For `0 < p < 1` and `q ≥ 1`, if the wired infinite-volume measure gives positive mass to
+infinitely many infinite clusters, the origin is a trifurcation with positive probability. -/
 lemma wiredInfinite_trifurcation_pos_of_top_pos
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (htop : 0 < (wiredInfiniteVolume d hp hp1
@@ -92,8 +92,8 @@ lemma wiredInfinite_trifurcation_pos_of_top_pos
       (d := d) hp hp1 hq I eta)
     htop
 
-/-- For `q ≥ 1`, if the free infinite-volume measure gives positive mass to infinitely many
-infinite clusters, the origin is a trifurcation with positive probability. -/
+/-- For `0 < p < 1` and `q ≥ 1`, if the free infinite-volume measure gives positive mass to
+infinitely many infinite clusters, the origin is a trifurcation with positive probability. -/
 lemma freeInfinite_trifurcation_pos_of_top_pos
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (htop : 0 < (freeInfiniteVolume d hp hp1
@@ -197,9 +197,9 @@ lemma freeInfinite_q2_canonical_trifurcation_pos_of_top_pos
 
 /-! ## C. Uniqueness of the infinite cluster -/
 
-/-- Burton–Keane uniqueness for the wired `q = 2` limit on `ℤᵈ`: the number of infinite clusters is
-almost surely `0` or almost surely `1`, two or more infinite clusters have probability zero, and at
-most one infinite cluster has probability one. -/
+/-- Burton–Keane uniqueness for the wired `q = 2` limit on `ℤ^d`, `d ≥ 1`, `0 < p < 1`: the number
+of infinite clusters is almost surely `0` or almost surely `1`, two or more infinite clusters have
+probability zero, and at most one infinite cluster has probability one. -/
 theorem wiredInfinite_q2_canonical_uniqueness
     (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     ((wiredInfiniteVolume d hp hp1 (by norm_num : (0 : ℝ) < 2) : Measure _)

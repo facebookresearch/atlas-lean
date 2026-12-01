@@ -229,9 +229,9 @@ lemma PeriodicGraph.setConnectionWithin_union_target
 /-! ## B. The square-root trick with a preferred event -/
 
 omit [DecidableEq V] [Countable V] in
-/-- Square-root trick with a preferred event: if `μ B ≤ μ A` for increasing `A`, `B` under an FKG
-measure, then `1 - √(1 - μ(A ∪ B)) ≤ μ A`. See also `StatMech.Universality.rsw_sqrt_trick_eq`
-(equal probabilities, positive association). -/
+/-- Square-root trick with a preferred event: if `μ B ≤ μ A` for measurable increasing `A`, `B`
+under a positively associated probability measure, then `1 - √(1 - μ(A ∪ B)) ≤ μ A`. See also
+`StatMech.Universality.rsw_sqrt_trick_eq` (equal probabilities, positive association). -/
 lemma directional_sqrt_trick
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (hFKG : Universality.PositivelyAssociated mu) {A B : Set (ConfigSpace (Sym2 V))}
@@ -243,7 +243,8 @@ lemma directional_sqrt_trick
   rwa [max_eq_left hBA] at h
 
 omit [DecidableEq V] [Countable V] in
-/-- Bonferroni lower bound for three events: `μ A + μ B + μ C - 2 ≤ μ (A ∩ B ∩ C)`. -/
+/-- Bonferroni lower bound for three events under a probability measure, with `B` and `C`
+measurable: `μ A + μ B + μ C - 2 ≤ μ (A ∩ B ∩ C)`. -/
 lemma three_event_intersection_lower_bound
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     {A B C : Set (ConfigSpace (Sym2 V))}

@@ -246,8 +246,10 @@ lemma triHexTorusDefectWeightedDualPartitionSum_eq_sectorSum
 
 /-! ## D. Duality of partition functions and numerators -/
 
-/-- Duality of torus partition functions: triangular at `(p, q)` against defect-weighted hexagonal
-at `(p*, q)`. -/
+/-- Duality of torus partition functions: on the triangular/hexagonal torus (`L > 2`), for
+`0 < p < 1`, `q > 0` and `p* = dualParam p q`, the triangular partition function at `(p, q)` times
+`q ^ (|E| + 1)` equals `(p / (1 - p*)) ^ |E| q ^ |V|` times the defect-weighted hexagonal partition
+function at `(p*, q)`, where `|E|` and `|V|` count the edges and sites of the triangular torus. -/
 lemma triHexTorus_partition_duality_defectWeighted
     (L : ℕ) [Fact (2 < L)] {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
@@ -289,7 +291,11 @@ lemma triHexTorus_partition_duality_defectWeighted
               (FK.openSub (triangularTorusGraph L) omega)) := by
       rw [Finset.mul_sum]
 
-/-- Duality of torus expectation numerators. -/
+/-- Duality of torus expectation numerators: on the triangular/hexagonal torus (`L > 2`), for
+`0 < p < 1`, `q > 0` and `p* = dualParam p q`, and every function `F` of hexagonal configurations,
+the triangular numerator of `F` at `(p, q)` times `q ^ (|E| + 1)` equals
+`(p / (1 - p*)) ^ |E| q ^ |V|` times the defect-weighted hexagonal numerator of `F` at `(p*, q)`,
+where `|E|` and `|V|` count the edges and sites of the triangular torus. -/
 lemma triHexTorus_numerator_duality_defectWeighted
     (L : ℕ) [Fact (2 < L)]
     (F : ConfigSpace (Sym2 (HexTorusVertex L)) → ℝ)
@@ -362,7 +368,8 @@ lemma triHexTorus_numerator_duality_defectWeighted
 
 /-! ## E. Removing the topological weight -/
 
-/-- For `q ≥ 1` the defect-weighted hexagonal partition function is between `Z` and `q² Z`. -/
+/-- For `L > 2`, `0 < p < 1` and `q ≥ 1` the defect-weighted hexagonal partition function at
+`dualParam p q` is between `Z` and `q² Z`, where `Z` is the plain one. -/
 lemma triHexTorus_defectWeighted_partition_bounds
     (L : ℕ) [Fact (2 < L)] {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
@@ -441,8 +448,9 @@ lemma triHexTorus_defectWeighted_numerator_bounds
     have hd := (triHexTorus_topologicalCorrection_bounds L omega hq).2
     nlinarith
 
-/-- For `q ≥ 1` and `F ≥ 0` the defect-weighted hexagonal expectation is within a factor `q²` of the
-plain one. -/
+/-- For `L > 2`, `0 < p < 1`, `q ≥ 1` and `F ≥ 0`, if the plain hexagonal partition function at
+`dualParam p q` is positive, the defect-weighted hexagonal expectation of `F` is within a factor
+`q²` of the plain one. -/
 lemma triHexTorus_defectWeighted_normalized_bounds
     (L : ℕ) [Fact (2 < L)]
     (F : ConfigSpace (Sym2 (HexTorusVertex L)) → ℝ)

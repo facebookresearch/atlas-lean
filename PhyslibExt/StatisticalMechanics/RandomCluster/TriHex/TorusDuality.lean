@@ -560,9 +560,11 @@ lemma triHexTorus_edge_card (L : ℕ) [Fact (2 < L)] :
   simpa [SimpleGraph.edgeFinset] using
     Fintype.card_congr (triHexTorusDualEdgeEquiv L)
 
-/-- Random-cluster duality on the triangular/hexagonal torus: the FK weight of `ω` equals that of
-the dual configuration at the dual parameter, up to explicit constants and the topological factor `q
-^ defect`. -/
+/-- Random-cluster duality on the triangular/hexagonal torus: for `L > 2`, `0 < p < 1`, `q > 0` and
+`p* = dualParam p q`, the triangular FK weight of `ω` times `q ^ (|E| + 1)` equals
+`(p / (1 - p*)) ^ |E| q ^ |V|` times the hexagonal FK weight of the dual configuration at `p*` times
+`q ^ defect`, where `|E|` and `|V|` count the edges and sites of the triangular torus and `defect`
+is the Euler defect of the open subgraph of `ω`. -/
 lemma triHexTorus_fkWeight_duality (L : ℕ) [Fact (2 < L)]
     (omega : ConfigSpace (Sym2 (TorusSite L)))
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
@@ -661,7 +663,11 @@ noncomputable def triHexTorusDualSectorSum
           (triHexTorusDualConfig L omega)
     else 0
 
-/-- Duality of the fixed-defect sector sums. -/
+/-- Duality of the fixed-defect sector sums: on the triangular/hexagonal torus (`L > 2`), for
+`0 < p < 1`, `q > 0`, `p* = dualParam p q`, an integer `r` and every function `F` of hexagonal
+configurations, the triangular sector sum of `F` with defect `r` at `(p, q)` times `q ^ (|E| + 1)`
+equals `(p / (1 - p*)) ^ |E| q ^ |V| q ^ r` times the hexagonal sector sum of `F` with the same
+defect `r` at `(p*, q)`, where `|E|` and `|V|` count the edges and sites of the triangular torus. -/
 lemma triHexTorus_sectorSum_duality (L : ℕ) [Fact (2 < L)]
     (r : ℤ) (F : ConfigSpace (Sym2 (HexTorusVertex L)) → ℝ)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
@@ -734,7 +740,11 @@ lemma triHexTorus_sectorSum_duality (L : ℕ) [Fact (2 < L)]
       congr 1
       rw [← Finset.mul_sum]
 
-/-- Duality of the fixed-defect sector partition functions (`F = 1`). -/
+/-- Duality of the fixed-defect sector partition functions (`F = 1`): on the triangular/hexagonal
+torus (`L > 2`), for `0 < p < 1`, `q > 0`, `p* = dualParam p q` and an integer `r`, the triangular
+sector partition function with defect `r` at `(p, q)` times `q ^ (|E| + 1)` equals
+`(p / (1 - p*)) ^ |E| q ^ |V| q ^ r` times the hexagonal one with the same defect `r` at `(p*, q)`.
+-/
 lemma triHexTorus_sectorPartition_duality (L : ℕ) [Fact (2 < L)]
     (r : ℤ) {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     triHexTorusPrimalSectorSum L r p q (fun _ => 1) *
@@ -746,8 +756,9 @@ lemma triHexTorus_sectorPartition_duality (L : ℕ) [Fact (2 < L)]
           (fun _ => 1) * q ^ r :=
   triHexTorus_sectorSum_duality L r (fun _ => 1) hp hp1 hq
 
-/-- Within a fixed-defect sector, the primal expectation of `F(ω*)` equals the dual expectation of
-`F`. -/
+/-- Within a fixed-defect sector `r`, on the triangular/hexagonal torus (`L > 2`), for `0 < p < 1`,
+`q > 0` and `p* = dualParam p q`, if both sector partition functions are nonzero, the primal
+expectation of `F(ω*)` at `(p, q)` equals the dual expectation of `F` at `(p*, q)`. -/
 lemma triHexTorus_sectorNormalized_duality (L : ℕ) [Fact (2 < L)]
     (r : ℤ) (F : ConfigSpace (Sym2 (HexTorusVertex L)) → ℝ)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)

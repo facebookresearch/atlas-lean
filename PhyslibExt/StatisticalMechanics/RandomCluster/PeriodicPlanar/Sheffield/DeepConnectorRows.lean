@@ -282,7 +282,8 @@ noncomputable def finiteDeepConnectorBandSchedule_of_separatedRows
 
 /-- If the separated-row deep connectors are disjoint from the dual band events for every band, an
 ergodic dual measure with a unique infinite cluster has no infinite cluster in `{x ≥ rDual}`. Also
-assumes positive association (FKG) and translation invariance for `mu`. -/
+assumes positive association (FKG), translation invariance and almost surely exactly one infinite
+cluster for `mu`. -/
 lemma complementaryDual_rightHalfPlane_measure_eq_zero_of_separatedRows
     (D : PeriodicPlanarDualPair P Pdual)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]

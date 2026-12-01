@@ -116,10 +116,10 @@ lemma triHexFK_torus_homogeneous_activeSectorRatio_eq
   · exact hdual
   · rwa [FK.TriHex.triangularFKCriticalSurface_diagonal]
 
-/-- Star–triangle transformation of homogeneous FK two-point functions on the torus: at the
-triangular self-dual point, the hexagonal-torus connection probability of white vertices at
-`dualParam p q` equals the triangular-torus connection probability at `p` (Grimmett, *The
-Random-Cluster Model*, §6.6). -/
+/-- Star–triangle transformation of homogeneous FK two-point functions on the torus: on the torus of
+size `L > 2`, for `q > 0` and `p ∈ (0, 1)` at the triangular self-dual point, the hexagonal-torus
+connection probability of white vertices at `dualParam p q` equals the triangular-torus connection
+probability at `p` (Grimmett, *The Random-Cluster Model*, §6.6). -/
 lemma triHexFK_torus_homogeneous_activeTwoPointRatio_eq
     (L : Nat) [Fact (2 < L)] {q p : Real}
     (hq : 0 < q) (hp : p ∈ Ioo (0 : Real) 1)

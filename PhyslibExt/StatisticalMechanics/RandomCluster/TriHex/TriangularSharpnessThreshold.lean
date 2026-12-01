@@ -450,8 +450,8 @@ lemma triangularThresholdSig_le_linear
 /-! ## D. Exponential decay below the threshold -/
 
 /-- Subcritical exponential decay below the OSSS threshold (Duminil-Copin–Raoufi–Tassion 2019,
-subcritical half): for `q ≥ 1`, `0 < β - 2δ`, `β ≤ β₀` and `β < β₁`, `θ_n(β - 2δ) ≤ exp(-(n / Q)
-δ)`. Vacuous if the threshold set is empty, see
+subcritical half): for `q ≥ 1`, `δ > 0`, `0 < β - 2δ`, `β ≤ β₀` and `β < β₁`, there is `Q > 0` such
+that `θ_n(β - 2δ) ≤ exp(-(n / Q) δ)` for all `n ≥ 1`. Vacuous if the threshold set is empty, see
 `triangularThreshold_decay_hypotheses_false_of_thresholdSet_empty`. -/
 lemma triangularOuterInner_subcritical_decay_of_threshold
     (q delta beta beta0 : Real) (hq : 1 <= q)
@@ -583,9 +583,9 @@ lemma triangularOuterInner_subcritical_decay_of_threshold
       hbeta2, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using hnDecay
   exact (div_le_div_iff_of_pos_right hc).mp hdiv
 
-/-- If the threshold set is empty then `β₁ = sInf ∅ = 0`, so the hypotheses `0 < β - 2δ` and
-`β < β₁` of `triangularOuterInner_subcritical_decay_of_threshold` cannot hold together: the decay
-result is then vacuous. -/
+/-- If `δ > 0` and the threshold set is empty, then `β₁ = sInf ∅ = 0`, so the hypotheses
+`0 < β - 2δ` and `β < β₁` of `triangularOuterInner_subcritical_decay_of_threshold` cannot hold
+together: the decay result is then vacuous. -/
 lemma triangularThreshold_decay_hypotheses_false_of_thresholdSet_empty
     (q beta0 delta beta : Real) (hdelta : 0 < delta)
     (hempty : BetaThresholdBound.thresholdSet

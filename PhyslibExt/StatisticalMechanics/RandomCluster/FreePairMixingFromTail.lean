@@ -75,7 +75,8 @@ noncomputable def freeAxisTranslationPower (hd : 1 ≤ d) (n : ℕ) :
     Multiplicative (Site d) :=
   Multiplicative.ofAdd fun i => if i = ⟨0, hd⟩ then (n : ℤ) else 0
 
-/-- The translation by `n` is the `n`-th power of the unit axis translation. -/
+/-- For `d ≥ 1`, the translation by `n` along the first axis is the `n`-th power of the unit axis
+translation. -/
 lemma freeAxisTranslationPower_eq_pow (hd : 1 ≤ d) (n : ℕ) :
     freeAxisTranslationPower hd n = (freeAxisTranslation hd) ^ n := by
   unfold freeAxisTranslationPower freeAxisTranslation
@@ -85,7 +86,7 @@ lemma freeAxisTranslationPower_eq_pow (hd : 1 ≤ d) (n : ℕ) :
   simp only [Pi.smul_apply]
   by_cases hi : i = ⟨0, hd⟩ <;> simp [hi]
 
-/-- Shifting by `n` along the axis is the `n`-th iterate of the unit shift. -/
+/-- For `d ≥ 1`, shifting by `n` along the first axis is the `n`-th iterate of the unit shift. -/
 lemma shift_freeAxisTranslationPower (hd : 1 ≤ d) (n : ℕ) :
     (shift (freeAxisTranslationPower hd n) :
       ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d))) =
@@ -114,7 +115,8 @@ private lemma mem_freeAxisVertexSupport_of_mem
   simpa only [Finset.mem_insert, Finset.mem_singleton] using
     (Sym2.mem_iff.mp hx')
 
-/-- A finite edge set translated far enough along the axis lies outside any given window. -/
+/-- For `d ≥ 1`, a finite edge set translated far enough along the first axis lies outside any given
+window. -/
 lemma freeAxisTranslationPower_escape (hd : 1 ≤ d)
     (F : Finset (Sym2 (Site d))) (k : ℕ) :
     ∃ n : ℕ,
@@ -170,7 +172,8 @@ lemma freeAxisTranslationPower_escape (hd : 1 ≤ d)
 
 /-! ## B. Ergodicity of the axis translation -/
 
-/-- At `q = 2`, the unit axis translation is ergodic for the free infinite-volume measure. -/
+/-- For `d ≥ 1` and `0 < p < 1`, the unit translation along the first axis is ergodic for the free
+infinite-volume random-cluster measure on `ℤ^d` with `q = 2`. -/
 lemma freeInfiniteVolume_axisShift_ergodic
     (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     _root_.Ergodic
@@ -244,7 +247,8 @@ private lemma free_birkhoffAverage_moInd_mem_Icc
               mul_le_mul_of_nonneg_left hsum1 (inv_nonneg.mpr (by positivity))
         _ = 1 := inv_mul_cancel₀ (by positivity)
 
-/-- The integral of an indicator times a Birkhoff average of another indicator is the Cesàro
+/-- For `d ≥ 1` and `0 < p < 1`, under the free infinite-volume random-cluster measure on `ℤ^d` with
+`q = 2`, the integral of an indicator times a Birkhoff average of another indicator is the Cesàro
 average of the translated joint probabilities. -/
 private lemma freeAxis_integral_mul_birkhoffAverage
     (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
@@ -288,8 +292,10 @@ private lemma freeAxis_integral_mul_birkhoffAverage
     exact fmu_integrable_moInd_mul_shift
       (μ := mu) (freeAxisTranslationPower hd k) T U
 
-/-- Cesàro averages of the translated joint probabilities of two multi-edge open events converge
-to the product of their probabilities. -/
+/-- For `d ≥ 1` and `0 < p < 1`, under the free infinite-volume random-cluster measure on `ℤ^d` with
+`q = 2`, the Cesàro averages over `k < n` of the probability that all edges of `T` are open and that
+the configuration shifted by `k` steps along the first axis has all edges of `U` open converge to
+the product of the probabilities that all edges of `T` and that all edges of `U` are open. -/
 lemma freeInfiniteVolume_pairCorrelationAverage_tendsto
     (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (T U : Finset (Sym2 (Site d))) :
@@ -350,7 +356,8 @@ private noncomputable def freePairGap
       shift (freeAxisTranslationPower hd k) ⁻¹' fmu_multiOpen U) -
     mu.real (fmu_multiOpen T) * mu.real (fmu_multiOpen U)
 
-/-- The correlation gap is nonnegative, by the FKG inequality. -/
+/-- For `d ≥ 1` and `0 < p < 1`, under the free infinite-volume random-cluster measure on `ℤ^d` with
+`q = 2`, the correlation gap is nonnegative, by the FKG inequality. -/
 private lemma freePairGap_nonneg
     (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (T U : Finset (Sym2 (Site d))) (k : ℕ) :
@@ -376,7 +383,8 @@ private lemma freePairGap_nonneg
   rw [fmu_shift_multiOpen (freeAxisTranslationPower hd k) U]
   exact sub_nonneg.mpr hfkg
 
-/-- Cesàro averages of the correlation gaps tend to zero. -/
+/-- For `d ≥ 1` and `0 < p < 1`, under the free infinite-volume random-cluster measure on `ℤ^d` with
+`q = 2`, Cesàro averages of the correlation gaps tend to zero. -/
 private lemma freePairGapAverage_tendsto
     (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (T U : Finset (Sym2 (Site d))) :
@@ -405,8 +413,9 @@ private lemma freePairGapAverage_tendsto
   have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
   field_simp
 
-/-- At `q = 2`, the free infinite-volume measure satisfies pair mixing: for every finite family of
-multi-edge open events and every `δ > 0` some translation makes all correlation gaps below `δ`. -/
+/-- For `d ≥ 1` and `0 < p < 1`, the free infinite-volume random-cluster measure on `ℤ^d` with
+`q = 2` satisfies pair mixing: for every finite family of multi-edge open events and every `δ > 0`
+some translation makes all correlation gaps below `δ`. -/
 lemma freeInfiniteVolume_pairMixing_q2
     (hd : 1 ≤ d) {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     fmu_PairMixing (G := Multiplicative (Site d))

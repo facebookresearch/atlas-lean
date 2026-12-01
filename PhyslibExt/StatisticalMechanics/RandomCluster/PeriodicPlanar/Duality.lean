@@ -56,7 +56,8 @@ open BeffaraDC StatMech.Lattice
 
 /-! ## A. The dual parameter -/
 
-/-- The dual parameter map is an involution on `(0, 1)` for `q > 0`. -/
+/-- For `0 < p < 1` and `q > 0`, the dual parameter map is an involution:
+`dualParam (dualParam p q) q = p`. -/
 lemma dualParam_involutive {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     dualParam (dualParam p q) q = p := by
@@ -65,8 +66,8 @@ lemma dualParam_involutive {p q : ℝ}
   field_simp [hd]
   ring
 
-/-- The dual parameter lies in `(0, 1)` and is an involution, and the boundary-condition duality is
-an involution. -/
+/-- For `0 < p < 1` and `q > 0`, the dual parameter `dualParam p q` lies in `(0, 1)` and the dual
+parameter map is an involution, and the boundary-condition duality is an involution. -/
 lemma dual_parameter_boundary_involutive {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (bc : BoundaryCondition) :
@@ -78,9 +79,9 @@ lemma dual_parameter_boundary_involutive {p q : ℝ}
 
 /-! ## B. Finite planar duality -/
 
-/-- Free-to-wired duality on a finite planar subgraph of `ℤ²`: the dual parameter lies in `(0, 1)`,
-free boundary dualizes to wired, and the free random-cluster measure at `(p, q)` equals the
-dual-wired measure at `(p*, q)`. -/
+/-- Free-to-wired duality on a finite planar subgraph of `ℤ²`: for `0 < p < 1` and `q > 0`, the dual
+parameter `p* = dualParam p q` lies in `(0, 1)`, free boundary dualizes to wired, and the free
+random-cluster measure at `(p, q)` equals the dual-wired measure at `(p*, q)`. -/
 lemma finite_planar_free_dual_exchange
     (P : Lattice.PlanarZ2Subgraph) (omega : ConfigSpace (Sym2 P.V))
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :

@@ -1170,9 +1170,14 @@ lemma triHexFK_globalConfigSum_identity
     triangleFKGlobalConfigSum_eq_sweepSum]
   exact triHexFK_globalSweepSum_identity h0 h1 h2 hsurface external
 
-/-- Star–triangle identity for the FK partition functions of the triangular and hexagonal tori on
-the triangular critical surface with dual odds (Baxter–Temperley–Ashley 1978; Grimmett, *The
-Random-Cluster Model*, §6.6). -/
+/-- Star–triangle identity for the FK partition functions of the triangular and hexagonal tori: for
+`L > 2`, odds `y₀`, `y₁`, `y₂` on the triangular critical surface, dual odds `yᵢ*` with
+`yᵢ yᵢ* = q`, and edge parameters `p_e` on the two tori with `p_e = (1 - p_e) y_e`, where `y_e` is
+the triangular sweep edge odds of the `yᵢ` or the hexagonal one of the `yᵢ*`, the product of
+`(y₀ y₁ y₂) ^ |V|`, the factors `1 - p_e` of the triangular edges and the hexagonal partition
+function equals the product of `(q²) ^ |V|`, the factors `1 - p_e` of the hexagonal edges and the
+triangular partition function, where `|V|` counts the sites of the triangular torus
+(Baxter–Temperley–Ashley 1978; Grimmett, *The Random-Cluster Model*, §6.6). -/
 lemma triHexFK_torus_activeZ_identity
     (L : ℕ) [Fact (2 < L)]
     (pfTri : Sym2 (TorusSite L) → ℝ)
@@ -1401,10 +1406,12 @@ lemma hexagonalTorusSectorTwoPointObservable_eq_indicator
       fun hs => h (hiff.mpr hs)
     simp [h, hs]
 
-/-- Star–triangle transformation of FK two-point functions on the torus: at dual parameters on the
-triangular critical surface, the hexagonal-torus connection probability of white vertices `x, y`
-equals the triangular-torus connection probability of `x, y` (Grimmett, *The Random-Cluster Model*,
-§6.6). -/
+/-- Star–triangle transformation of FK two-point functions on the torus: for `L > 2`, `q ≠ 0`, odds
+`y₀`, `y₁`, `y₂` with `y₀ y₁ y₂ ≠ 0` on the triangular critical surface and dual odds `yᵢ*` with
+`yᵢ yᵢ* = q`, and edge parameters different from `1` on the triangular and hexagonal tori whose odds
+`p / (1 - p)` are the triangular sweep edge odds of the `yᵢ` and the hexagonal ones of the `yᵢ*`,
+the hexagonal-torus connection probability of white vertices `x, y` equals the triangular-torus
+connection probability of `x, y` (Grimmett, *The Random-Cluster Model*, §6.6). -/
 lemma triHexFK_torus_activeTwoPointRatio_eq
     (L : ℕ) [Fact (2 < L)]
     (pfTri : Sym2 (TorusSite L) → ℝ)
