@@ -165,41 +165,36 @@ theorem cell_injective (P Q : Composition n) : Function.Injective (cell P Q) := 
   have := (refinement_index_eq_iff P Q _ _).mpr (Prod.ext_iff.mp h)
   simpa only [index_start] using this
 
-theorem joint_factor [NeZero n] (P Q : Composition n) :
+theorem map_cell_segmentLaw_refinement [NeZero n] (P Q : Composition n) :
     (segmentLaw (refinement P Q)).map (cell P Q) = jointLaw P Q := by
   rw [segmentLaw, PMF.map_comp, jointLaw]
   exact congrArg (fun f ↦ (PMF.uniformFintype (Fin n)).map f) (funext (cell_index P Q))
+
+/-- For two segmentations of the same nonempty sequence, the block-label pairs obtained from
+union intervals are exactly the support of the joint law of one uniform position. -/
+theorem range_cell [NeZero n] (P Q : Composition n) :
+    Set.range (cell P Q) = (jointLaw P Q).support := by
+  rw [← map_cell_segmentLaw_refinement, PMF.support_map]
+  ext x
+  constructor
+  · rintro ⟨i, rfl⟩
+    refine ⟨i, (PMF.mem_support_iff _ _).mpr ?_, rfl⟩
+    rw [segmentLaw_apply]
+    simp [ENNReal.div_eq_zero_iff, Nat.ne_of_gt ((refinement P Q).one_le_blocksFun i)]
+  · rintro ⟨i, _, rfl⟩
+    exact ⟨i, rfl⟩
 
 /-- For two segmentations of `n > 0` positions, the intervals between consecutive union
 boundaries are in bijection with the positive-mass pairs of block labels of a single uniform
 position. A pair with disjoint blocks does not belong to this support. -/
 noncomputable def positiveCellEquiv [NeZero n] (P Q : Composition n) :
-    Fin (refinement P Q).length ≃ (jointLaw P Q).support := by
-  have hr : Set.range (cell P Q) = (jointLaw P Q).support := by
-    rw [← joint_factor, PMF.support_map]
-    ext x
-    constructor
-    · rintro ⟨i, rfl⟩
-      refine ⟨i, (PMF.mem_support_iff _ _).mpr ?_, rfl⟩
-      rw [segmentLaw_apply]
-      simp [ENNReal.div_eq_zero_iff, Nat.ne_of_gt ((refinement P Q).one_le_blocksFun i)]
-    · rintro ⟨i, _, rfl⟩
-      exact ⟨i, rfl⟩
-  rw [← hr]
-  exact Equiv.ofInjective _ (cell_injective P Q)
+    Fin (refinement P Q).length ≃ (jointLaw P Q).support :=
+  (Equiv.ofInjective (cell P Q) (cell_injective P Q)).trans (Set.equivOfEq (range_cell P Q))
 
-private theorem entropy_embed {α β : Type*} [Fintype α] [Fintype β] (p : PMF α)
-    (f : α → β) (hf : Function.Injective f) : shannonEntropy (p.map f) = shannonEntropy p := by
-  classical
-  unfold shannonEntropy
-  congr 1
-  symm
-  apply Fintype.sum_of_injective f hf
-  · intro b hb
-    have h (a : α) : b ≠ f a := fun he ↦ hb ⟨a, he.symm⟩
-    simp [PMF.map_apply, h]
-  · intro a
-    simp [PMF.map_apply, hf.eq_iff, tsum_fintype]
+/-- For two segmentations of the same nonempty sequence, the positive-cell bijection sends each
+union interval to the pair of its `Q` and `P` block labels, in that order. -/
+@[simp] theorem positiveCellEquiv_apply [NeZero n] (P Q : Composition n)
+    (i : Fin (refinement P Q).length) : (positiveCellEquiv P Q i).val = cell P Q i := rfl
 
 /-- Shannon entropy in bits of the block of `P` containing a position sampled uniformly from
 its `n > 0` positions. -/
@@ -216,8 +211,8 @@ block labels taken at the same uniformly sampled position, `H(P | Q) = H(U) − 
 theorem conditional_eq_sub [NeZero n] (P Q : Composition n) :
     conditional P Q = entropy (refinement P Q) - entropy Q := by
   have h := shannonEntropy_eq_add_finiteConditionalEntropy (jointLaw P Q)
-  have hj := entropy_embed (segmentLaw (refinement P Q)) _ (cell_injective P Q)
-  rw [joint_factor] at hj
+  have hj := shannonEntropy_map_of_injective (segmentLaw (refinement P Q)) _ (cell_injective P Q)
+  rw [map_cell_segmentLaw_refinement] at hj
   have hm : (jointLaw P Q).map Prod.fst = segmentLaw Q := PMF.map_comp _ _ _
   rw [hm, hj] at h
   exact eq_sub_of_add_eq' h.symm
@@ -227,7 +222,8 @@ private theorem refinement_of_subset (P Q : Composition n) (h : P.boundaries ⊆
 
 /-- Let `P` and `Q` segment the same `n > 0` positions. If every boundary of `P` is a boundary
 of `Q`, the `Q` block of a uniform position determines its `P` block, so `H(P | Q) = 0`. -/
-theorem conditional_of_subset [NeZero n] (P Q : Composition n) (h : P.boundaries ⊆ Q.boundaries) :
+theorem conditional_eq_zero_of_subset [NeZero n] (P Q : Composition n)
+    (h : P.boundaries ⊆ Q.boundaries) :
     conditional P Q = 0 := by rw [conditional_eq_sub, refinement_of_subset P Q h, sub_self]
 
 private theorem single_subset (P : Composition n) (hn : 0 < n) :
@@ -262,11 +258,11 @@ theorem entropy_eq_block_sum [NeZero n] (P : Composition n) : entropy P =
 
 /-- For `n > 0`, the block label of a uniform position in the single-block segmentation is
 constant and has entropy zero. -/
-theorem entropy_single [NeZero n] (hn : 0 < n) : entropy (single n hn) = 0 := by
-  simp [entropy_eq_block_sum, (show (n : ℝ) ≠ 0 by exact_mod_cast hn.ne')]
+theorem entropy_single [NeZero n] : entropy (single n (NeZero.pos n)) = 0 := by
+  simp [entropy_eq_block_sum, (show (n : ℝ) ≠ 0 by exact_mod_cast (NeZero.pos n).ne')]
 
 /-- For `n > 0`, segmenting all `n` positions into unit blocks gives a uniform position's block
-label entropy `log₂ n` bits, the maximum over segmentations of those positions. -/
+label entropy `log₂ n` bits. This attains the upper bound in `entropy_bounds`. -/
 theorem entropy_ones [NeZero n] : entropy (ones n) = Real.logb 2 n := by
   have : Nonempty (Fin (ones n).length) := ⟨⟨0, by simp [NeZero.pos n]⟩⟩
   have h : segmentLaw (ones n) = PMF.uniformFintype (Fin (ones n).length) := by
@@ -284,17 +280,18 @@ theorem entropy_bounds [NeZero n] (P : Composition n) :
 
 /-- Let `P` segment `n > 0` positions and let `S` be the single-block segmentation. Reading
 both labels at one uniform position gives `H(P | S) = H(P)` and `H(S | P) = 0`. -/
-theorem conditional_single [NeZero n] (P : Composition n) (hn : 0 < n) :
-    conditional P (single n hn) = entropy P ∧ conditional (single n hn) P = 0 := by
-  refine ⟨?_, conditional_of_subset _ _ (single_subset P hn)⟩
-  rw [conditional_eq_sub, refinement_comm, refinement_of_subset _ _ (single_subset P hn),
-    entropy_single, sub_zero]
+theorem conditional_single [NeZero n] (P : Composition n) :
+    conditional P (single n (NeZero.pos n)) = entropy P ∧
+      conditional (single n (NeZero.pos n)) P = 0 := by
+  refine ⟨?_, conditional_eq_zero_of_subset _ _ (single_subset P (NeZero.pos n))⟩
+  rw [conditional_eq_sub, refinement_comm,
+    refinement_of_subset _ _ (single_subset P (NeZero.pos n)), entropy_single, sub_zero]
 
 /-- Let `P` segment `n > 0` positions and let `I` be the segmentation into unit blocks.
 Reading both labels at one uniform position gives `H(P | I) = 0` and `H(I | P) = log₂ n − H(P)`. -/
 theorem conditional_ones [NeZero n] (P : Composition n) :
     conditional P (ones n) = 0 ∧ conditional (ones n) P = Real.logb 2 n - entropy P := by
-  refine ⟨conditional_of_subset _ _ (ones_superset P), ?_⟩
+  refine ⟨conditional_eq_zero_of_subset _ _ (ones_superset P), ?_⟩
   rw [conditional_eq_sub, refinement_comm, refinement_of_subset _ _ (ones_superset P), entropy_ones]
 
 /-- For two segmentations `P` and `Q` of `n > 0` positions, their entropy distance in bits is
@@ -311,244 +308,14 @@ theorem distance_eq [NeZero n] (P Q : Composition n) :
 
 theorem distance_comm [NeZero n] (P Q : Composition n) : distance P Q = distance Q P := add_comm _ _
 
-private theorem cond_nonneg {α β : Type*} [Fintype α] [Fintype β] (p : PMF (α × β)) :
-    0 ≤ finiteConditionalEntropy p := by
-  unfold finiteConditionalEntropy
-  rw [neg_nonneg]
-  apply Finset.sum_nonpos
-  intro a _
-  apply Finset.sum_nonpos
-  intro b _
-  have h : (p (a, b)).toReal ≤ ((p.map Prod.fst) a).toReal := by
-    rw [PMF.toReal_map_fst_apply]
-    exact Finset.single_le_sum (f := fun i ↦ (p (a, i)).toReal)
-      (fun _ _ ↦ ENNReal.toReal_nonneg) (Finset.mem_univ b)
-  exact mul_nonpos_of_nonneg_of_nonpos ENNReal.toReal_nonneg
-    (Real.logb_nonpos one_lt_two (by positivity) (div_le_one_of_le₀ h ENNReal.toReal_nonneg))
-
 /-- Read both segmentation labels at one uniform position among `n > 0` positions. If their
 entropy distance is at most `ε`, then `H(P | Q) ≤ ε` and `H(Q | P) ≤ ε`. -/
 theorem conditional_le_of_distance_le [NeZero n] (P Q : Composition n) {ε : ℝ}
     (h : distance P Q ≤ ε) : conditional P Q ≤ ε ∧ conditional Q P ≤ ε := by
-  have hp : 0 ≤ conditional P Q := cond_nonneg _
-  have hq : 0 ≤ conditional Q P := cond_nonneg _
+  have hp : 0 ≤ conditional P Q := finiteConditionalEntropy_nonneg _
+  have hq : 0 ≤ conditional Q P := finiteConditionalEntropy_nonneg _
   unfold distance at h
   constructor <;> linarith
-
-/-! ### A comparison-counted merge of the right endpoints -/
-
-/-- Starting at `s`, add each natural length to the running total and emit the new total.
-No separate starting element is prepended. A zero length repeats the current total;
-positive lengths give strictly increasing right endpoints. -/
-def endsFrom (s : ℕ) : List ℕ → List ℕ
-  | [] => []
-  | k :: ks => (s + k) :: endsFrom (s + k) ks
-
-private theorem length_endsFrom (s : ℕ) (ks : List ℕ) : (endsFrom s ks).length = ks.length := by
-  induction ks generalizing s <;> simp [endsFrom, *]
-
-private theorem get_endsFrom (s : ℕ) (ks : List ℕ) (i : ℕ) (h : i < (endsFrom s ks).length) :
-    (endsFrom s ks)[i] = s + (ks.take (i + 1)).sum := by
-  induction ks generalizing s i with
-  | nil => simp [endsFrom] at h
-  | cons k ks ih => cases i <;> simp [endsFrom, ih, Nat.add_assoc]
-
-private theorem ends_eq (P : Composition n) : endsFrom 0 P.blocks =
-    List.ofFn (fun i : Fin P.length ↦ (P.boundary i.succ).val) := by
-  apply List.ext_getElem
-  · simp [length_endsFrom]
-  · intro i hi hj
-    simp only [get_endsFrom, Nat.zero_add, List.getElem_ofFn]
-    rfl
-
-private theorem ends_sorted (P : Composition n) : (endsFrom 0 P.blocks).Pairwise (· < ·) := by
-  rw [← List.sortedLT_iff_pairwise, ends_eq, List.sortedLT_ofFn_iff]
-  exact fun _ _ h ↦ P.boundary.strictMono (Fin.succ_lt_succ_iff.mpr h)
-
-private theorem mem_ends (P : Composition n) (x : ℕ) : x ∈ endsFrom 0 P.blocks ↔
-    ∃ b ∈ P.boundaries, b.val = x ∧ 0 < x := by
-  rw [ends_eq, List.mem_ofFn']
-  constructor
-  · rintro ⟨i, rfl⟩
-    refine ⟨_, Finset.mem_map.mpr ⟨i.succ, Finset.mem_univ _, rfl⟩, rfl, ?_⟩
-    have h := P.boundary.strictMono (Fin.succ_pos i)
-    change (0 : Fin (n + 1)) < P.boundary i.succ
-    simpa only [P.boundary_zero] using h
-  · rintro ⟨b, hb, rfl, hx⟩
-    obtain ⟨j, _, rfl⟩ := Finset.mem_map.mp hb
-    change 0 < (P.boundary j).val at hx
-    by_cases h : j = 0
-    · simp [h] at hx
-    · exact ⟨j.pred h, congrArg Fin.val (congrArg P.boundary (Fin.succ_pred j h))⟩
-
-/-- Starting with previous endpoint `s`, return each endpoint minus the previous one in list
-order, using natural subtraction. A decrease gives zero; increasing endpoints give block lengths. -/
-def gapsFrom (s : ℕ) : List ℕ → List ℕ
-  | [] => []
-  | x :: xs => (x - s) :: gapsFrom x xs
-
-private theorem gaps_ends (s : ℕ) (ks : List ℕ) : gapsFrom s (endsFrom s ks) = ks := by
-  induction ks generalizing s <;> simp [endsFrom, gapsFrom, *]
-
-/-- Outputs of the scan. `comparisons` counts three-way comparisons and `advances` counts
-consumed input endpoints, including two advances for a tie. -/
-structure Scan where
-  ends : List ℕ
-  comparisons : ℕ
-  advances : ℕ
-  deriving DecidableEq, Repr
-
-/-- Record one comparison, the emitted endpoint and the number of cursors advanced there. -/
-def Scan.emit (x count : ℕ) (r : Scan) : Scan :=
-  ⟨x :: r.ends, r.comparisons + 1, r.advances + count⟩
-
-/-- Merge sorted positive right-end lists, stopping when either input is exhausted. For two
-segmentations both inputs finish at the same terminal cut, so nothing is discarded. -/
-def merge : List ℕ → List ℕ → Scan
-  | [], _ | _, [] => ⟨[], 0, 0⟩
-  | x :: xs, y :: ys =>
-    match compare x y with
-    | .lt => (merge xs (y :: ys)).emit x 1
-    | .eq => (merge xs ys).emit x 2
-    | .gt => (merge (x :: xs) ys).emit y 1
-  termination_by xs ys => xs.length + ys.length
-
-private theorem merge_comparisons (xs ys : List ℕ) :
-    (merge xs ys).comparisons = (merge xs ys).ends.length := by
-  fun_induction merge <;> simp_all [Scan.emit]
-
-private theorem ends_terminal (P : Composition n) (hn : 0 < n) : n ∈ endsFrom 0 P.blocks :=
-  (mem_ends P n).mpr ⟨Fin.last n, P.toCompositionAsSet.getLast_mem, rfl, hn⟩
-
-private theorem ends_bounded (P : Composition n) {x : ℕ}
-    (hx : x ∈ endsFrom 0 P.blocks) : x ≤ n := by
-  obtain ⟨b, _, rfl, _⟩ := (mem_ends P x).mp hx
-  exact Nat.lt_succ_iff.mp b.isLt
-
-private def Cofinal (xs ys : List ℕ) : Prop :=
-  (∀ x ∈ xs, ∃ y ∈ ys, x ≤ y) ∧ (∀ y ∈ ys, ∃ x ∈ xs, y ≤ x)
-
-private theorem merge_spec (xs ys : List ℕ) (hs : xs.Pairwise (· < ·)) (ht : ys.Pairwise (· < ·))
-    (hc : Cofinal xs ys) : (merge xs ys).ends.Pairwise (· < ·) ∧
-      (∀ v, v ∈ (merge xs ys).ends ↔ v ∈ xs ∨ v ∈ ys) ∧
-        (merge xs ys).advances = xs.length + ys.length := by
-  fun_induction merge with
-  | case1 ys =>
-    have he : ys = [] := by cases ys <;> simp_all [Cofinal]; grind
-    simp [he]
-  | case2 xs _ =>
-    have he : xs = [] := by cases xs <;> simp_all [Cofinal]; grind
-    simp [he]
-  | case3 x xs y ys h ih =>
-    have hxy := compare_lt_iff_lt.mp h
-    have htail : Cofinal xs (y :: ys) := by
-      rcases hc with ⟨hl, hr⟩
-      refine ⟨fun v hv ↦ hl v (List.mem_cons_of_mem _ hv), ?_⟩
-      intro v hv
-      obtain ⟨w, hw, hvw⟩ := hr v hv
-      refine ⟨w, ?_, hvw⟩
-      grind [List.pairwise_cons]
-    obtain ⟨a, b, c⟩ := ih (List.pairwise_cons.mp hs).2 ht htail
-    simp only [Scan.emit, List.pairwise_cons, List.mem_cons, List.length_cons] at *
-    grind
-  | case4 x xs y ys h ih =>
-    have hxy := compare_eq_iff_eq.mp h
-    subst y
-    have drop (as bs : List ℕ) (ha : (x :: as).Pairwise (· < ·))
-        (hab : ∀ v ∈ x :: as, ∃ w ∈ x :: bs, v ≤ w) : ∀ v ∈ as, ∃ w ∈ bs, v ≤ w := by
-      intro v hv
-      obtain ⟨w, hw, hvw⟩ := hab v (List.mem_cons_of_mem _ hv)
-      exact ⟨w, by grind [List.pairwise_cons], hvw⟩
-    obtain ⟨a, b, c⟩ := ih (List.pairwise_cons.mp hs).2 (List.pairwise_cons.mp ht).2
-      ⟨drop xs ys hs hc.1, drop ys xs ht hc.2⟩
-    simp only [Scan.emit, List.pairwise_cons, List.mem_cons, List.length_cons] at *
-    grind
-  | case5 x xs y ys h ih =>
-    have hyx := compare_gt_iff_gt.mp h
-    have htail : Cofinal (x :: xs) ys := by
-      rcases hc with ⟨hl, hr⟩
-      refine ⟨?_, fun v hv ↦ hr v (List.mem_cons_of_mem _ hv)⟩
-      intro v hv
-      obtain ⟨w, hw, hvw⟩ := hl v hv
-      refine ⟨w, ?_, hvw⟩
-      grind [List.pairwise_cons]
-    obtain ⟨a, b, c⟩ := ih hs (List.pairwise_cons.mp ht).2 htail
-    simp only [Scan.emit, List.pairwise_cons, List.mem_cons, List.length_cons] at *
-    grind
-
-/-- Scan both compositions' right endpoints, formed by running sums of the block lengths. -/
-def scan (P Q : Composition n) : Scan := merge (endsFrom 0 P.blocks) (endsFrom 0 Q.blocks)
-
-private theorem scan_correct (P Q : Composition n) (hn : 0 < n) :
-    (scan P Q).ends = endsFrom 0 (refinement P Q).blocks ∧
-      (scan P Q).advances = P.length + Q.length := by
-  obtain ⟨hs, hm, ha⟩ := merge_spec _ _ (ends_sorted P) (ends_sorted Q)
-    ⟨fun _ hx ↦ ⟨n, ends_terminal Q hn, ends_bounded P hx⟩,
-      fun _ hy ↦ ⟨n, ends_terminal P hn, ends_bounded Q hy⟩⟩
-  refine ⟨hs.eq_of_mem_iff (ends_sorted _) (fun x ↦ ?_), by simpa [length_endsFrom, scan] using ha⟩
-  rw [hm, mem_ends, mem_ends, mem_ends, refinement_boundaries]
-  simp only [Finset.mem_union]
-  grind
-
-/-- For segmentations `P` and `Q` of `n > 0` positions, the gaps from zero through the scanned
-right endpoints are, in order, the block lengths induced by the union of their boundaries. -/
-theorem scan_gaps (P Q : Composition n) (hn : 0 < n) :
-    gapsFrom 0 (scan P Q).ends = (refinement P Q).blocks := by
-  rw [(scan_correct P Q hn).1, gaps_ends]
-
-/-- A scan on a nonempty sequence makes one three-way comparison per union block and advances
-once per input block. The final shared endpoint saves at least one comparison; zero is not read. -/
-theorem scan_cost (P Q : Composition n) (hn : 0 < n) :
-    (scan P Q).comparisons = (refinement P Q).length ∧ (scan P Q).advances = P.length + Q.length ∧
-      (refinement P Q).length ≤ P.length + Q.length - 1 := by
-  obtain ⟨he, ha⟩ := scan_correct P Q hn
-  refine ⟨(merge_comparisons _ _).trans ((congrArg List.length he).trans (length_endsFrom _ _)),
-    ha, ?_⟩
-  have htwo : 1 < (P.boundaries ∩ Q.boundaries).card := by
-    apply Finset.one_lt_card.mpr
-    refine ⟨0, Finset.mem_inter.mpr ⟨P.toCompositionAsSet.zero_mem, Q.toCompositionAsSet.zero_mem⟩,
-      Fin.last n, Finset.mem_inter.mpr ⟨P.toCompositionAsSet.getLast_mem,
-        Q.toCompositionAsSet.getLast_mem⟩, ?_⟩
-    exact fun h ↦ hn.ne (congrArg Fin.val h)
-  have hc := Finset.card_union_add_card_inter P.boundaries Q.boundaries
-  rw [← refinement_boundaries, card_boundaries_eq_succ_length, card_boundaries_eq_succ_length,
-    card_boundaries_eq_succ_length] at hc
-  omega
-
-/-- For any natural `n` and list of natural lengths, sum `−x ln x` for `x = k/n` over the
-entries `k`, and return that sum paired with the entry count. Division is real and totalized
-at zero; a zero weight contributes zero. When `n > 0` and the lengths sum to `n`, the weights
-are probabilities and dividing the sum by `ln 2` gives their Shannon entropy in bits. -/
-noncomputable def weightedPass (n : ℕ) : List ℕ → ℝ × ℕ
-  | [] => (0, 0)
-  | k :: ks =>
-    let r := weightedPass n ks
-    (Real.negMulLog ((k : ℝ) / n) + r.1, r.2 + 1)
-
-private theorem weighted_spec (n : ℕ) (ks : List ℕ) : weightedPass n ks =
-    ((ks.map fun k : ℕ ↦ Real.negMulLog ((k : ℝ) / n)).sum, ks.length) := by
-  induction ks <;> simp [weightedPass, *]
-
-/-- Apply `weightedPass` to the scanned gaps and to the block lengths of `P` and `Q`. From
-the gap sum subtract each input sum, `Q` first and then `P`, and divide by `ln 2`. Return
-these two values and the total entry count of the three passes. For `n > 0` the values are
-`H(P | Q)` and `H(Q | P)` for block labels at one uniform position. For `n = 0` the arithmetic
-result is `((0, 0), 0)`; there is no uniform-position law. The count measures `negMulLog`
-contributions, not logarithm runtime or bit complexity. -/
-noncomputable def evaluate (P Q : Composition n) : (ℝ × ℝ) × ℕ :=
-  let u := weightedPass n (gapsFrom 0 (scan P Q).ends)
-  let p := weightedPass n P.blocks
-  let q := weightedPass n Q.blocks
-  (((u.1 - q.1) / Real.log 2, (u.1 - p.1) / Real.log 2), u.2 + p.2 + q.2)
-
-/-- For `P` and `Q` on the same `n > 0` positions, the boundary algorithm returns
-`(H(P | Q), H(Q | P))` in bits for the two block labels of one uniform position. Its count is
-`kU + kP + kQ`: one `negMulLog` term per block in the union refinement and the two inputs. -/
-theorem evaluate_correct [NeZero n] (P Q : Composition n) : evaluate P Q =
-    ((conditional P Q, conditional Q P), (refinement P Q).length + P.length + Q.length) := by
-  rw [evaluate, scan_gaps _ _ (NeZero.pos n), conditional_eq_sub, conditional_eq_sub,
-    refinement_comm Q P]
-  simp only [weighted_spec, entropy_eq_block_sum, sub_div]
 
 end Segmentation
 end Composition

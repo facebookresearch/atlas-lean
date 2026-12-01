@@ -19,16 +19,14 @@ open scoped ENNReal
 private abbrev p : Composition 4 := ⟨[1, 3], by simp +decide, rfl⟩
 private abbrev q : Composition 4 := ⟨[2, 2], by simp +decide, rfl⟩
 
-private theorem offsetScan : scan p q = ⟨[1, 2, 4], 3, 4⟩ := by decide +kernel
-private theorem equalScan : scan p p = ⟨[1, 4], 2, 4⟩ := by decide +kernel
-private theorem emptyScan : scan (ones 0) (ones 0) = ⟨[], 0, 0⟩ := by decide +kernel
-private theorem smallestScan : scan (ones 1) (single 1 (by decide)) = ⟨[1], 1, 2⟩ := by decide +kernel
-private theorem singletonScan : scan (ones 4) (single 4 (by decide)) = ⟨[1, 2, 3, 4], 4, 5⟩ := by
-  decide +kernel
-
 private theorem offsetBlocks : (refinement p q).blocks = [1, 1, 2] := by
-  rw [← scan_gaps _ _ (by decide), offsetScan]
-  rfl
+  let u : Composition 4 := ⟨[1, 1, 2], by simp +decide, rfl⟩
+  suffices h : refinement p q = u from congrArg Composition.blocks h
+  apply (compositionEquiv 4).injective
+  apply CompositionAsSet.ext
+  change (refinement p q).boundaries = u.boundaries
+  rw [refinement_boundaries]
+  decide +kernel
 
 private theorem unequalMass : segmentLaw p 1 = (3 : ℝ≥0∞) / 4 := by rw [segmentLaw_apply]; rfl
 private theorem offDiagonal : jointLaw p q (0, 1) = (1 : ℝ≥0∞) / 4 := by
@@ -72,13 +70,7 @@ private theorem reverseDifferent : conditional q p ≠ conditional p q := by
 private theorem unitExtreme : conditional (ones 4) p = Real.logb 2 4 - entropy p :=
   (conditional_ones p).2
 private theorem oneBlockExtreme : conditional (single 4 (by decide)) p = 0 :=
-  (conditional_single p (by decide)).2
-private theorem evaluateSeven : (evaluate p q).2 = 7 := by
-  rw [evaluate_correct]
-  change (refinement p q).blocks.length + 2 + 2 = 7
-  rw [offsetBlocks]
-  rfl
-
+  (conditional_single p).2
 private theorem threePositiveCells : Nat.card (jointLaw p q).support = 3 := by
   rw [← Nat.card_congr (positiveCellEquiv p q), Nat.card_fin]
   change (refinement p q).blocks.length = 3
@@ -87,5 +79,16 @@ private theorem threePositiveCells : Nat.card (jointLaw p q).support = 3 := by
 
 private theorem noEmptyPositionLaw : IsEmpty (PMF (Fin 0)) :=
   ⟨fun r ↦ (r.support_nonempty.elim fun x _ ↦ Fin.elim0 x)⟩
+
+-- A proper embedding adds an unused label, not an entropy contribution.
+private theorem paddedEntropy (r : PMF (Fin 2)) : shannonEntropy (r.map Fin.castSucc) =
+    shannonEntropy r := shannonEntropy_map_of_injective r _ (Fin.castSucc_injective 2)
+
+private theorem nonnegativeJoint (r : PMF (Fin 2 × Fin 3)) : 0 ≤ finiteConditionalEntropy r :=
+  finiteConditionalEntropy_nonneg r
+
+private theorem actualPair (t : Fin 4) :
+    ((positiveCellEquiv p q ((refinement p q).index t)).val) = (q.index t, p.index t) := by
+  rw [positiveCellEquiv_apply, cell_index]
 
 end Composition.Segmentation.Tests
