@@ -18,7 +18,7 @@ $$Y_\tau=\frac{y_0\exp\big((1-\tfrac{\gamma^2}{2})\tau+\gamma B_\tau\big)}{1+y_0
 $$p(y)=M\,y^{\frac{2}{\gamma^2}-2}e^{-2y/\gamma^2},$$
 
 a Gamma law with shape $\frac{2}{\gamma^2}-1$ and scale $\frac{\gamma^2}{2}$, with mode $\max(1-\gamma^2,0)$. If $\gamma^2\ge2$ there is no stationary density, and for $\gamma^2>2$ the population goes extinct, $Y_\tau\to0$ a.s.
-3. *Noise-induced transition.* As $y\to0$, $p(y)\to0$ for $\gamma^2<1$, $p$ stays bounded for $\gamma^2=1$, and $p(y)\to\infty$ for $1<\gamma^2<2$: the mode jumps from the deterministic equilibrium region to $0$ at $\gamma^2=1$ although the population still persists.
+3. *Noise-induced transition.* As $y\to0$, $p(y)\to0$ for $\gamma^2<1$, $p$ stays bounded for $\gamma^2=1$, and $p(y)\to\infty$ for $1<\gamma^2<2$: the mode $1-\gamma^2$ reaches $0$ at $\gamma^2=1$, where $p(0+)$ changes from $0$ to a finite value and then to infinity, although the population still persists.
 
 For $\epsilon=0$ the solution reduces to the deterministic harvested logistic curve, with sustainable yield $\lambda K(1-\lambda/r)$ maximized at $\lambda=r/2$. Noise lowers the effective harvest threshold from $\lambda<r$ to $\lambda<r-\epsilon^2/2$.
 

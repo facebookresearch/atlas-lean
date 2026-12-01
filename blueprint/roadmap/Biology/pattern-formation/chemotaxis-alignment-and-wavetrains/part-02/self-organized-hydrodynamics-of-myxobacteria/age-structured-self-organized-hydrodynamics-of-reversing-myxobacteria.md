@@ -4,9 +4,13 @@
 
 $$M_{\bar\theta}(\theta)=\frac1{Z_d}\exp\Big(-\frac1{d\,|\cos(\theta-\bar\theta)|}\Big),\qquad \langle\phi\rangle_M=\frac{\int_0^{\pi/2}\phi(\theta)e^{-1/(d\cos\theta)}\,d\theta}{\int_0^{\pi/2}e^{-1/(d\cos\theta)}\,d\theta},$$
 
-the generalized von Mises distribution. The reversal rate $\Lambda(\sigma,s)$ vanishes for $s\in[0,1]$ (refractory period) and depends on the opposing density $\sigma$ for $s>1$.
+the generalized von Mises distribution, where $Z_d=\int_{\cos\theta>0}\exp\big(-\frac1{d\cos\theta}\big)\,d\theta$. The reversal rate $\Lambda(\sigma,s)$ vanishes for $s\in[0,1]$ (refractory period) and depends on the opposing density $\sigma$ for $s>1$.
 
-**Equilibria.** The nematic alignment operator has the equilibria $\bar f(\theta)=\rho_+M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)>0$ and $\rho_-M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)<0$: two counter-moving populations of densities $\rho_\pm(s)$ along a common axis $\bar\theta$ (defined modulo $\pi$). Its generalized collision invariants associated with $\bar\theta$ are spanned by the age-weighted indicators of the two half-circles and an explicit function $g(\theta-\bar\theta)$.
+**Equilibria.** The nematic alignment operator has the equilibria $\bar f(\theta)=\rho_+M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)>0$ and $\rho_-M_{\bar\theta}(\theta)$ for $\cos(\theta-\bar\theta)<0$: two counter-moving populations of densities $\rho_\pm(s)$ along a common axis $\bar\theta$ (defined modulo $\pi$). By the source's Lemma 2.2, its generalized collision invariants associated with $\bar\theta$ are spanned by $\psi^\pm_{\bar\theta}(\theta,s)=H\big(\pm\cos(\theta-\bar\theta)\big)\psi_0(s)$, with $H$ the Heaviside function and $\psi_0$ an arbitrary function of $s$, and $g_{\bar\theta}(\theta,s)=g(\theta-\bar\theta)$, where
+
+$$g(\theta)=-\int_0^\theta\frac{\int_\beta^{\pi/2}\sin2\alpha\,\exp\big(-\frac1{d\cos\alpha}\big)\,d\alpha}{\cos^2\beta\,\exp\big(\frac1{d\cos\beta}\big)}\,d\beta\qquad\text{for }\theta\in[0,\pi/2],$$
+
+extended to $[-\pi,\pi)$ by $g(-\theta)=-g(\theta)$ and $g(\pi-\theta)=-g(\theta)$. This $g$ enters the coefficients $d_2$ and $\mu$ below.
 
 **Theorem (formal hydrodynamic limit).** In the hydrodynamic scaling of the kinetic equation (the source's (2.9)–(2.10)), with local interactions, the rescaled distribution $f^\varepsilon(x,\theta,s,t)$ solves
 

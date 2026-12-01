@@ -9,7 +9,7 @@ $$
 \end{aligned}
 $$
 
-with birth rate $\lambda$, natural death rate $\mu$, disease death rate $\gamma$, recovery-with-immunity rate $\rho$ ($\rho = 0$: SIS) and recovery-without-immunity rate $\nu$ ($\nu = 0$: SIR), and noise intensity $\sigma > 0$. The population chooses its contact (transmission) rate $\beta_t \in B$, which the government cannot observe (moral hazard). The government chooses a testing policy $\alpha_t \in A \subset (0,1]$, where smaller $\alpha$ means more testing and isolation of positives, and a terminal tax $\chi$ that may depend on the observed paths of $(S, I)$.
+with birth rate $\lambda$, natural death rate $\mu$, disease death rate $\gamma$, recovery-with-immunity rate $\rho$ ($\rho = 0$: SIS) and recovery-without-immunity rate $\nu$ ($\nu = 0$: SIR), and noise intensity $\sigma > 0$. The population chooses its contact (transmission) rate $\beta_t \in B$, which the government cannot observe (moral hazard). The government chooses a testing policy $\alpha_t \in A := [\varepsilon, 1]$, for a fixed small $\varepsilon \in (0,1)$, where smaller $\alpha$ means more testing and isolation of positives, and a terminal tax $\chi$ that may depend on the observed paths of $(S, I)$.
 
 **Stackelberg game.** Given $(\alpha, \chi)$, the population (agent) solves
 
@@ -19,23 +19,25 @@ $$
 
 where $u$ rewards social interaction up to a natural level $\bar\beta$ and penalizes infection, and $U$ is an increasing bijection with $U(0) = 0$. The government (principal) maximizes $\mathbb{E}\big[\chi - \int_0^T (c(I_t) + k(t, \alpha_t, S_t, I_t))\,\mathrm{d}t\big]$ over policies with $V^{\mathrm A}_0 \ge \underline v$ (participation constraint), anticipating the agent's best response.
 
+**Admissible policies (the source's Section 4.1).** A testing policy $\alpha$ is admissible if it is $A$-valued, the source's controlled dynamics (4.2) under $\alpha$ have a unique weak solution $\mathbb P^\alpha$, and $(S, I)$ is $\mathbb R_+^2$-valued $\mathbb P^\alpha$-a.s. A policy $(\alpha, \chi)$ is admissible if $\alpha$ is an admissible testing policy, $\chi$ is a real-valued $\mathcal F_T$-measurable random variable, there is $p > 1$ with $\mathbb E^{\mathbb P^{\alpha'}}\big[|U(-\chi)|^p\big] < \infty$ for every admissible testing policy $\alpha'$ (the source's (4.8)), and $V^{\mathrm A}_0(\alpha, \chi) \ge \underline v$.
+
 **Assumption (the source's Assumption 4.5).** There is a unique Borel-measurable map $b^\star : [0,T] \times (0,\infty)^2 \times \mathbb{R} \times A \to B$ such that $b^\star(t, s, i, z, a) \in \operatorname{argmax}_{b \in B}\big(u(t, b, i) - b\sqrt{a}\, s i z\big)$ for all $(t, s, i, z, a) \in [0,T] \times (0,\infty)^2 \times \mathbb{R} \times A$.
 
-**Theorem (representation of admissible taxes).** Under this assumption, for each admissible policy $(\alpha, \chi)$ there exist a unique $\mathcal{F}_0$-measurable $Y_0$ and a unique process $Z$ in the appropriate $\mathbb{H}^p$ space such that
+**Theorem (representation of admissible taxes).** Under this assumption, for each admissible policy $(\alpha, \chi)$ there exist a unique $\mathcal{F}_0$-measurable $Y_0$ and a unique $Z \in \mathbb{H}^p(\mathbb P^\alpha)$, with $p$ as in (4.8), such that, $\mathbb P^\alpha$-a.s.,
 
 $$
 U(-\chi) = Y_0 - \int_0^T \Big(Z_t(\mu + \nu + \gamma + \rho) I_t + u(t, \beta^\star_t, I_t) - \beta^\star_t\sqrt{\alpha_t}\, S_t I_t Z_t\Big)\,\mathrm{d}t - \int_0^T Z_t\,\mathrm{d}I_t ,
 $$
 
-where $\beta^\star_t = b^\star(t, S_t, I_t, Z_t, \alpha_t)$ with $b^\star$ the map of the assumption. Moreover $\beta^\star$ is the unique optimal response of the population and $V^{\mathrm A}_0(\alpha, \chi) = \mathbb{E}[Y_0]$. Conversely, every pair $(Y_0, Z)$ defines through this formula a tax with the same optimal response, and replacing $Y_0$ by $\mathbb{E}[Y_0]$ leaves the agent's value unchanged.
+where $\beta^\star_t = b^\star(t, S_t, I_t, Z_t, \alpha_t)$ with $b^\star$ the map of the assumption. Moreover $\beta^\star$ is the unique optimal response of the population and $V^{\mathrm A}_0(\alpha, \chi) = \mathbb{E}^{\mathbb P^\alpha}[Y_0]$. Conversely, every pair $(Y_0, Z)$ defines through this formula a tax with the same optimal response, and replacing $Y_0$ by $\mathbb{E}[Y_0]$ leaves the agent's value unchanged.
 
 **Corollary (reduction of the government problem).** The government's problem becomes a standard stochastic control problem over $(\alpha, Z)$ with state $(S, I, Y)$:
 
 $$
-V^{\mathrm P}_0 = \sup_{(\alpha, Z)} \mathbb{E}\Big[-U^{-1}\big(Y^{\underline v, Z}_T\big) - \int_0^T \big(c(I_s) + k(s, \alpha_s, S_s, I_s)\big)\,\mathrm{d}s\Big],
+V^{\mathrm P}_0 = \sup_{(\alpha, Z)} \mathbb{E}^{\mathbb P^{\star,\alpha,Z}}\Big[-U^{-1}\big(Y^{\underline v, Z}_T\big) - \int_0^T \big(c(I_s) + k(s, \alpha_s, S_s, I_s)\big)\,\mathrm{d}s\Big],
 $$
 
-where $Y^{\underline v, Z}$ starts at $\underline v$ and evolves by the representation above.
+where the supremum is over admissible testing policies $\alpha$ and $Z \in \mathbb{H}^p(\mathbb P^\alpha)$, $Y^{\underline v, Z}$ starts at $\underline v$ and evolves by the representation above, and $\mathbb P^{\star,\alpha,Z}$ is the law of the dynamics under $\alpha$ and the optimal response $\beta^\star = b^\star(\cdot, S, I, Z, \alpha)$.
 
 ## Expansion
 

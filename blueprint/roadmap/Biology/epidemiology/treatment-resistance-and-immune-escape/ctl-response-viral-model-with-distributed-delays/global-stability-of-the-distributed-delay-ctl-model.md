@@ -25,7 +25,7 @@ U_1=\frac{g(x/x_1^*)}{kv_1^*}+\frac{y_1^*\,g(y/y_1^*)}{k_dx_1^*v_1^*}+\frac{v_1^
 +\int_0^{h_1}\!f_1(\tau)\!\int_{t-\tau}^{t}\!g\Big(\frac{x(s)v(s)}{x_1^*v_1^*}\Big)ds\,d\tau+\int_0^{h_2}\!f_2(\tau)\!\int_{t-\tau}^{t}\!g\Big(\frac{y(s)}{y_1^*}\Big)ds\,d\tau ,
 $$
 
-and $U_2$ is the same with $E_2$ in place of $E_1$ and the CTL term replaced by $\frac{pz_2^*}{k_dx_2^*v_2^*q}g(z/z_2^*)$. Using the equilibrium identities ($s=dx^*+kx^*v^*$, $\delta=k_dx^*v^*/y^*$, $\mu=N_d\delta y^*/v^*$), the derivatives reduce to $-c\,x(1-x^*/x)^2$ minus averages of $g$ evaluated at ratios of delayed and current states, plus (for $U_1$) a CTL term of sign $y_1^*-b/q\le0$, which is where $R_1\le1$ enters. LaSalle's invariance principle for functional differential equations then gives global attractivity, and infective histories exclude the boundary invariant sets.
+and $U_2$ is the same with $E_2$ in place of $E_1$ and the CTL term replaced by $\frac{pz_2^*}{k_dx_2^*v_2^*q}g(z/z_2^*)$. Using the equilibrium identities ($s=dx^*+kx^*v^*$ and $\mu=N_d\delta y^*/v^*$ at both equilibria, with $\delta=k_dx_1^*v_1^*/y_1^*$ at $E_1$ and $\delta=(k_dx_2^*v_2^*-py_2^*z_2^*)/y_2^*$ at $E_2$), the derivatives reduce to $-c\,x(1-x^*/x)^2$ minus averages of $g$ evaluated at ratios of delayed and current states, plus (for $U_1$) a CTL term of sign $y_1^*-b/q\le0$, which is where $R_1\le1$ enters. LaSalle's invariance principle for functional differential equations then gives global attractivity, and infective histories exclude the boundary invariant sets.
 
 ## Depends on
 

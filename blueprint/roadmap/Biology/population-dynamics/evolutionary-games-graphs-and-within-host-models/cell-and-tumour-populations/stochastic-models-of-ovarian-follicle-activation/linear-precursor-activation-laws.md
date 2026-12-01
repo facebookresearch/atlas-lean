@@ -24,7 +24,7 @@ $$
 
 ## Expansion
 
-With $\beta=0$ each precursor activates independently after an $\mathrm{Exp}(\alpha_1)$ time, so $F_t$ counts survivors of $f_0$ independent exponentials and $\tau$ is their maximum; the density and the harmonic-sum mean follow. For $\gamma=0$ each precursor contributes itself plus a Poisson number of asymmetric daughters with mean $\alpha_2/\alpha_1$ during its lifetime. For $\alpha_2=0$ the proliferative population is a Yule process fed by activations; conditioning on the successive activation epochs and using $\mathbb{E}[e^{\gamma E}]$ for exponential gaps gives the product formula, which diverges exactly when $\gamma\ge\alpha_1$.
+With $\beta=0$ each precursor activates independently after an $\mathrm{Exp}(\alpha_1)$ time, so $F_t$ counts survivors of $f_0$ independent exponentials and $\tau$ is their maximum; the density and the harmonic-sum mean follow. For $\gamma=0$ each precursor contributes itself plus a geometric number of asymmetric daughters with mean $\alpha_2/\alpha_1$ during its lifetime. For $\alpha_2=0$ the proliferative population is a Yule process fed by activations; conditioning on the successive activation epochs and using $\mathbb{E}[e^{\gamma E}]$ for exponential gaps gives the product formula, which diverges exactly when $\gamma\ge\alpha_1$.
 
 ## Depends on
 

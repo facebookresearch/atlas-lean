@@ -4,7 +4,7 @@
 
 $$\dot x=-bxy-mx+cy+mk,\qquad \dot y=bxy-(m+c)y,$$
 
-with $x$ the susceptible and $y$ the infected part of the population. It is studied on the whole plane, compactified to the Poincaré disc, for $bm\neq0$. Its finite equilibria are the disease-free state $q=(k,0)$ and the state $p=\big(\tfrac{m+c}{b},\,k-\tfrac{m+c}{b}\big)$, which is endemic (positive $y$) exactly when $bk>m+c$.
+with $x$ the susceptible and $y$ the infected part of the population. It is studied on the whole plane, compactified to the Poincaré disc, for $bm\neq0$. Its finite equilibria are the disease-free state $q=(k,0)$ and the state $p=\big(\tfrac{m+c}{b},\,k-\tfrac{m+c}{b}\big)$, which is endemic (positive $y$) exactly when $(bk-m-c)/b>0$, that is, when $bk>m+c$ for $b>0$ and when $bk<m+c$ for $b<0$.
 
 **Theorem.**
 1. (Invariant lines) The lines $y=0$ and $x+y=k$ are invariant, and so is $x=k$ when $c=bk$.

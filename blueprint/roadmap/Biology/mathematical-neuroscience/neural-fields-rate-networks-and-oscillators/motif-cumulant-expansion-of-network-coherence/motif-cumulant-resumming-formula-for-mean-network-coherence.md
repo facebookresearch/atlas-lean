@@ -12,7 +12,7 @@ $$\mu_n=\sum_{(n_1,\dots,n_t)\in\mathcal C(n)}\prod_{i=1}^t\kappa_{n_i},$$
 
 $$\mu_{n,m}=\sum_{\substack{(n_1,\dots,n_t)\in\mathcal C(n)\\(m_1,\dots,m_s)\in\mathcal C(m)}}\Big(\prod_{i=2}^t\kappa_{n_i}\Big)\big(\kappa_{n_1,m_1}+\kappa_{n_1}\kappa_{m_1}\big)\Big(\prod_{j=2}^s\kappa_{m_j}\Big).$$
 
-So $\kappa_1=\mu_1$ is the connection probability, and higher cumulants measure the excess of a motif over what its sub-motifs predict (they vanish in expectation for an Erdős–Rényi graph).
+So $\kappa_1=\mu_1$ is the connection probability, and higher cumulants measure the excess of a motif over what its sub-motifs predict.
 
 **Theorem.** For this network the mean coherence (covariance averaged over all pairs) is
 

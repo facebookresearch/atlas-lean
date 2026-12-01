@@ -30,7 +30,24 @@ $$
 \sup_{s \le T}\big(\|\sigma_1 - \sigma_2\|_{L^2}^2 + \|\varphi_1 - \varphi_2\|_{L^2}^2\big) + \|\mu_1 - \mu_2\|_{L^2(L^2)}^2 + \|\nabla(\sigma_1 - \sigma_2)\|_{L^2(L^2)}^2 + \|\nabla(\varphi_1 - \varphi_2)\|_{L^2(L^2)}^2 \le C\big(\|\sigma_{0,1} - \sigma_{0,2}\|_{L^2}^2 + \|\varphi_{0,1} - \varphi_{0,2}\|_{L^2}^2 + \|\sigma_{\infty,1} - \sigma_{\infty,2}\|_{L^2(L^2(\Gamma))}^2\big),
 $$
 
-with $C$ depending on $\|\sigma_i\|_{L^\infty(L^2)}$, $T$ and the parameters; in particular weak solutions are unique. The quasi-static variant, where the nutrient equation is replaced by its elliptic version $-\operatorname{div}(D(\varphi)(\nabla \sigma - \eta \nabla \varphi)) + \lambda_c \sigma h(\varphi) = 0$, has global weak solutions for every $A > 0$ (no smallness condition) and the analogous continuous dependence estimate.
+with $C$ depending on $\|\sigma_i\|_{L^\infty(L^2)}$, $T$ and the parameters; in particular weak solutions are unique.
+
+**Theorem (quasi-static nutrient).** Let $\eta > 0$ be a constant (it controls active transport) and $D \in C^0(\mathbb{R})$ a mobility with $D_0 \le D \le D_1$ for positive constants $D_0, D_1$. The quasi-static system keeps the equations for $\varphi$ and $\mu$ and the conditions $\nabla\varphi \cdot \nu = \nabla \mu \cdot \nu = 0$, and replaces the nutrient equation and its boundary condition by
+
+$$
+0 = \operatorname{div}\big(D(\varphi) \nabla \sigma\big) - \eta \operatorname{div}\big(D(\varphi) \nabla \varphi\big) - \lambda_c\, \sigma\, h(\varphi) \ \text{ in } \Omega \times (0,T), \qquad D(\varphi) \nabla \sigma \cdot \nu = K(\sigma_\infty - \sigma) \ \text{ on } \Gamma \times (0,T),
+$$
+
+with no initial datum for $\sigma$. Assume the hypotheses above, except that $A > 0$ is arbitrary (the condition $A > 2\chi_\varphi^2/(\chi_\sigma R_1)$ is not needed).
+
+1. (Theorem 2.3.) For every $T > 0$ there exists a weak solution with $\sigma, \mu \in L^2(0,T; H^1)$ and $\varphi \in L^\infty(0,T; H^1) \cap H^1(0,T; (H^1)^*)$; if moreover $\sigma_\infty \in L^\infty(0,T; L^2(\Gamma))$, then $\sigma \in L^\infty(0,T; H^1)$.
+2. (Theorem 2.4.) If $d \le 4$, $h$ is Lipschitz, $m \equiv 1$ and $D$ is constant, then two weak solutions with $\varphi_i \in L^\infty(0,T; H^1) \cap H^1(0,T; (H^1)^*)$, $\mu_i \in L^2(0,T; H^1)$, $\sigma_i \in L^\infty(0,T; H^1)$, initial data $\varphi_{0,i} \in H^1$ and boundary data $\sigma_{\infty,i} \in L^\infty(0,T; L^2(\Gamma))$ satisfy
+
+$$
+\sup_{s \le T}\|\varphi_1 - \varphi_2\|_{L^2}^2 + \|\mu_1 - \mu_2\|_{L^2(L^2)}^2 + \|\nabla(\varphi_1 - \varphi_2)\|_{L^2(L^2)}^2 + \|\nabla(\sigma_1 - \sigma_2)\|_{L^2(L^2)}^2 + \|\sigma_1 - \sigma_2\|_{L^2(L^2(\Gamma))}^2 \le C\big(\|\varphi_{0,1} - \varphi_{0,2}\|_{L^2}^2 + \|\sigma_{\infty,1} - \sigma_{\infty,2}\|_{L^2(L^2(\Gamma))}^2\big),
+$$
+
+with $C$ depending on $\|\sigma_i\|_{L^\infty(H^1)}$, $T$ and the parameters.
 
 ## Expansion
 

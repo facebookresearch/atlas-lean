@@ -1,6 +1,6 @@
 # Coexistence endemic state of the two-patch reinfection model
 
-For patches $j\in\{u,r\}$ (urban, rural) let $S_j$, $I_j$, $\widetilde S_j$ be susceptible, infected and post-recovery susceptible numbers, $N_j=S_j+I_j+\widetilde S_j$, with equal birth and death rate $\mu_j$, infection rate $\beta_j$, recovery rate $\gamma_j$, reinfection rate $\rho_j$, and constant movement fractions $\delta_{ur}$ (urban to rural) and $\delta_{ru}$ (rural to urban). The urban equations are
+For patches $j\in\{u,r\}$ (urban, rural) let $S_j$, $I_j$, $\widetilde S_j$ be susceptible, infected and post-recovery susceptible numbers, $N_j=S_j+I_j+\widetilde S_j$, with equal birth and death rate $\mu_j$, infection rate $\beta_j$, recovery rate $\gamma_j$, reinfection rate $\rho_j$, and constant movement fractions $\delta_{ur} > 0$ (urban to rural) and $\delta_{ru} > 0$ (rural to urban), so that there is movement in both directions (the source's primary scenario; it treats movement in one direction only as a separate case). The urban equations are
 
 $$\begin{aligned}\dot S_u&=\mu_uN_u-\beta_u\frac{I_u}{N_u}S_u-\mu_uS_u+\delta_{ru}S_r-\delta_{ur}S_u,\\ \dot I_u&=\beta_u\frac{I_u}{N_u}S_u-(\mu_u+\gamma_u)I_u+\rho_u\frac{I_u}{N_u}\widetilde S_u+\delta_{ru}I_r-\delta_{ur}I_u,\\ \dot{\widetilde S}_u&=\gamma_uI_u-\rho_u\frac{I_u}{N_u}\widetilde S_u-\mu_u\widetilde S_u+\delta_{ru}\widetilde S_r-\delta_{ur}\widetilde S_u,\end{aligned}$$
 
@@ -8,7 +8,7 @@ and the rural equations are obtained by swapping $u\leftrightarrow r$. Total pat
 
 $$\mathcal R_{0u}=\frac{\beta_u}{\gamma_u+\mu_u},\qquad \mathcal R_{0r}=\frac{\beta_r}{\gamma_r+\mu_r}.$$
 
-**Theorem (endemic state in both patches).** If
+**Theorem (endemic state in both patches).** Assume movement in both directions, $\delta_{ur} > 0$ and $\delta_{ru} > 0$. If
 
 $$\mathcal R_{0u}>1+\frac{\delta_{ur}}{\mu_u+\gamma_u}\quad\text{and}\quad \mathcal R_{0r}>1+\frac{\delta_{ru}}{\mu_r+\gamma_r},$$
 

@@ -17,7 +17,7 @@ The stimulus $f$ is increasing, saturating and smooth with $f(0)=0$; the main ex
 
 $$\eta=\frac{-\big(2d\zeta\psi+(d\omega)^2\big)+\sqrt{(d\omega)^4+4d^3\zeta\psi\omega^2+4(d\zeta\gamma_f)^2}}{2},\qquad \tau_{cr}=\frac{1}{\sqrt\eta}\arccos\Big(\frac{\eta+d\zeta\psi}{d\zeta\gamma_f}\Big).$$
 
-So when the immune system responds to the tumour faster than it is inactivated by it ($\gamma_f>\psi$), a dormant tumour equilibrium exists. This equilibrium is lost to sustained oscillations once the activation delay exceeds $\tau_{cr}$. This offers a mechanism for oscillating tumour burdens.
+So when the immune system responds to the tumour faster than it is inactivated by it ($\gamma_f>\psi$), a dormant tumour equilibrium exists. This equilibrium is unstable once the activation delay exceeds $\tau_{cr}$, and periodic solutions arise through a Hopf bifurcation at $\tau=\tau_{cr}$. This offers a mechanism for oscillating tumour burdens.
 
 ## Expansion
 
@@ -29,7 +29,7 @@ At $\tau=0$ the constant term is $d\zeta(\gamma_f-\psi)$, so $\psi>\gamma_f$ giv
 
 $$(d\zeta\gamma_f)^2=(\eta+d\zeta\psi)^2+(d\omega)^2\eta .$$
 
-This quadratic in $\eta$ has the unique positive root above. The real part gives $\cos(\sqrt\eta\,\tau)=(\eta+d\zeta\psi)/(d\zeta\gamma_f)$, and hence $\tau_{cr}$. The semi-trivial state has characteristic roots $-d$ and $1-\omega$, since $f(0)=0$ makes the delayed term drop out, which explains its delay independence. The non-scaled model is fitted to BCL$_1$ lymphoma growth data in normal and chimeric mice.
+This quadratic in $\eta$ has the unique positive root above. The real part gives $\cos(\sqrt\eta\,\tau)=(\eta+d\zeta\psi)/(d\zeta\gamma_f)$, and hence $\tau_{cr}$. The semi-trivial state has characteristic roots $-d$ and $1-\omega$ for every $\tau$: at $y=0$ the linearized tumour equation $\dot y=(1-\omega)y$ does not involve $x$, so the linearization is triangular and the delayed term $d\rho\omega f'(0)y(t-\tau)$ of the effector equation (present when $f'(0)\ne0$, as for $\alpha=1$) does not enter the characteristic equation, which explains its delay independence. The non-scaled model is fitted to BCL$_1$ lymphoma growth data in normal and chimeric mice.
 
 The statements are the base-model propositions (Section 2) and the existence and stability theorems (Section 3) of the source.
 

@@ -20,6 +20,12 @@ defines the separatrix $S_{\alpha,\lambda}$ between the two types.
 
 **Lemmas.** Assume $F_{13}>0$, $F_{111}<0$, $\alpha>0$, $\lambda_H(\alpha)<\lambda\le0$ and $\delta>0$ small. Then (i) $S_{\alpha,\lambda}$ is tangent to the inflection curve $g(u,v,\lambda)=0$ at $u^*_0=-1/(\delta F_{111})$; (ii) $v^\star_\alpha(\lambda)$ decreases monotonically in $\lambda$ (and in $\alpha$).
 
+**Type II oscillation in three dimensions (the source's Section 3.3.4).** Let $f_{\lambda,\delta}(u)=\big(\delta(\alpha+F_{13}\lambda)+\tfrac u2+\tfrac\delta6F_{111}u^2\big)u$, so that the planar fast system reads $u'=v+f_{\lambda,\delta}(u)$, $v'=-u$; let $v_-^{\lambda}(u)=\tfrac12\Big(-2f_{\lambda,\delta}(u)+uf'_{\lambda,\delta}(u)-\sqrt{u^2\big(f'_{\lambda,\delta}(u)^2-4\big)}\Big)$ (a branch of the inflection curve $g=0$) and let $u^{\lambda}_1,u^{\lambda}_2$ be the roots of $f'_{\lambda,\delta}(u)=2$. Set
+
+$$\mathcal G=\big\{(u,v_-^{\lambda}(u),\lambda):u^{\lambda}_1\le u\le u^{\lambda}_2,\ \lambda_H(\alpha)\le\lambda<0\big\},\qquad \Omega(\alpha)=\big\{(a,b,c)\in\mathbb R^3:b\le1-a^2/2,\ c\in[\lambda_H(\alpha),0]\big\}.$$
+
+A trajectory $\gamma$ of the three-dimensional normal form with $0<|u(0)|,|v(0)|\ll1$ and $\lambda_c(\alpha)<w(0)<0$ makes a *Type II oscillation* if it exits $\Omega(\alpha)$ and crosses $\mathcal G$ with $\partial\gamma/\partial\mathbf n>0$, where $\mathbf n$ is the outward normal vector to $\mathcal G$.
+
 **Theorem (early-warning criterion).** Assume $F_{13}>0$, $F_{111}<0$, $H_3<0$, $H_{11}<0$. For every $\alpha\in(\alpha_c,\alpha_s]$ and $\delta>0$ sufficiently small, a solution of the three-dimensional normal form with $0<|u(0)|,|v(0)|\ll1$ and $w(0)>\lambda_c(\alpha)$ makes a Type II (large-amplitude) oscillation **if and only if** at some time $\tau^+>0$ it crosses the half-plane $\{u=0\}$ with
 
 $$v(\tau^+)>v^\star_\alpha\big(w(\tau^+)\big)\quad\text{and}\quad w(\tau^+)>\lambda_c(\alpha).$$

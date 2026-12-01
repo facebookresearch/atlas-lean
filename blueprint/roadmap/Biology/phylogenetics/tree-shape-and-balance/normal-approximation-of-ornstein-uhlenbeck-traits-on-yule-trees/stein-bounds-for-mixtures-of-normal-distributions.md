@@ -14,11 +14,11 @@ The bounds depend only on the first two moments of the first two conditional mom
 
 Stein's method for $N(\mu,\sigma^2)$ uses the characterizing equation $\mathbb E[\sigma^2f'(Z)-(Z-\mu)f(Z)]=0$. Conditionally on $\mathscr G$, $X$ is exactly normal with parameters $(M,S^2)=(\mathbb E(X\mid\mathscr G),\mathbb V(X\mid\mathscr G))$, so $\mathbb E[S^2f'(X)-(X-M)f(X)\mid\mathscr G]=0$. Plug in the solution $f_h$ of the Stein equation for a test function $h$, either an indicator for $d_K$ or a 1-Lipschitz function for $d_W$. The error then becomes
 
-$$\mathbb E\big[(\sigma^2-S^2)f_h'(X)\big]+\mathbb E\big[(M-\mu)f_h(X)\big].$$
+$$\mathbb E\big[(\sigma^2-S^2)f_h'(X)\big]+\mathbb E\big[(\mu-M)f_h(X)\big].$$
 
 The standard bounds on $\|f_h\|_\infty$, $\|f_h'\|_\infty$ and the Lipschitz constant of $f_h'$, combined with Cauchy–Schwarz, give the stated combinations of $V_V$ and $V_E$. This route avoids computing the third moment that a classical Berry–Esseen argument would need for sums of dependent tip values.
 
-These are the two main theorems and two remarks of Section 2 of the source.
+These are the two main theorems of Section 2 of the source (Theorems 2.1 and 2.2) and its Remark 2.1.
 
 ## Sources
 
