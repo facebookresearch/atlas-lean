@@ -13,4 +13,9 @@ Curvature, tangents and global properties of curves and surfaces in Euclidean sp
 - [Saddle surfaces](saddle-surfaces/README.md)
 - [Smooth embedded surface patches](smooth-embedded-surface-patches/README.md)
 - [Space curves with a tangent line at every point](space-curves-with-a-tangent-line-at-every-point/README.md)
+- [Unit-speed parametrisation of a regular space curve](regular-curve-unit-speed-parametrisation.md)
 - [Wente's shadow problem](wente-s-shadow-problem/README.md)
+
+## Sources
+
+- [Tau Ceti’s geometric measure theory roadmap, G1](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/GeometricMeasureTheory/README.md#L106-L139): the unit-speed parametrisation listed here gives the regular-curve case of the length-interval factorisation.
