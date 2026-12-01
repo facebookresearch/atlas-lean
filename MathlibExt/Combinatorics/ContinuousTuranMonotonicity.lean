@@ -58,21 +58,21 @@ private theorem opx_image_eq_of_involutions (n : ℝ) (P : Set (ℝ × ℝ))
     (hcontains : ∀ {S Q}, PointSetContainsPattern S Q →
       PointSetContainsPattern (g '' S) (f '' Q)) :
     opx n (f '' P) = opx n P := by
-  let areas (Q : Set (ℝ × ℝ)) := (fun S => (volume S).toReal) ''
-    {S | IsOpen S ∧ S ⊆ Icc 0 n ×ˢ Icc 0 n ∧ ¬ PointSetContainsPattern S Q}
-  have step (Q : Set (ℝ × ℝ)) : areas Q ⊆ areas (f '' Q) := by
-    rintro _ ⟨S, ⟨ho, hS, hfree⟩, rfl⟩
-    refine ⟨g '' S, ⟨?_, image_subset_iff.mpr fun p hp => hsq (hS hp), ?_⟩, ?_⟩
-    · rw [hg.image_eq_preimage_symm]
+  have step (Q : Set (ℝ × ℝ)) : opx n Q ≤ opx n (f '' Q) := by
+    refine (opx_le_iff (opx_nonneg n _)).2 fun S ho hS hfree => ?_
+    have hopen : IsOpen (g '' S) := by
+      rw [hg.image_eq_preimage_symm]
       exact ho.preimage hcont
-    · intro h
+    have havoid : ¬ PointSetContainsPattern (g '' S) (f '' Q) := by
+      intro h
       apply hfree
       simpa only [hg.leftInverse.image_image, hf.leftInverse.image_image] using hcontains h
-    · change (volume (g '' S)).toReal = (volume S).toReal
-      rw [hg.image_eq_preimage_symm, hvol.measure_preimage ho.measurableSet.nullMeasurableSet]
-  have hAreas : areas (f '' P) = areas P :=
-    Subset.antisymm (by simpa only [hf.leftInverse.image_image] using step (f '' P)) (step P)
-  exact congrArg sSup hAreas
+    have hArea : volume.real (g '' S) = volume.real S := by
+      rw [hg.image_eq_preimage_symm, hvol.measureReal_preimage ho.measurableSet.nullMeasurableSet]
+    rw [← hArea]
+    exact (opx_le_iff (opx_nonneg n (f '' Q))).1 le_rfl hopen
+      (image_subset_iff.mpr fun p hp => hsq (hS hp)) havoid
+  exact le_antisymm (by simpa only [hf.leftInverse.image_image] using step (f '' P)) (step P)
 
 private theorem opx_image_neg_fst (n : ℝ) (P : Set (ℝ × ℝ)) :
     opx n ((fun p : ℝ × ℝ => (-p.1, p.2)) '' P) = opx n P := by
@@ -92,15 +92,18 @@ private theorem opx_image_neg_fst (n : ℝ) (P : Set (ℝ × ℝ)) :
     exact h.prod (MeasurePreserving.id (volume : Measure ℝ))
   · intro p hp
     exact ⟨⟨sub_nonneg.mpr hp.1.2, sub_le_self _ hp.1.1⟩, hp.2⟩
-  · rintro S Q ⟨f, g, hf, hg, hmem⟩
-    refine ⟨fun x => n - f (-x), g, ?_, ?_, ?_⟩
-    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hlt
-      have h := hf q hq p hp (by simpa only [neg_lt_neg_iff] using hlt)
-      simpa only [neg_neg, neg_sub_neg, sub_sub_sub_cancel_left] using h
-    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hlt
-      exact hg p hp q hq hlt
+  · intro S Q h
+    obtain ⟨f, g, hf, hg, hmem⟩ := pointSetContainsPattern_iff_monotoneOn.mp h
+    refine pointSetContainsPattern_iff_monotoneOn.mpr ⟨fun x => n - f (-x), g, ?_, ?_, ?_⟩
+    · rintro _ ⟨_, ⟨p, hp, rfl⟩, rfl⟩ _ ⟨_, ⟨q, hq, rfl⟩, rfl⟩ hle
+      have hqp := hf (mem_image_of_mem Prod.fst hq) (mem_image_of_mem Prod.fst hp)
+        (by simpa only [neg_le_neg_iff] using hle)
+      change n - f (-(-p.1)) - (-p.1) ≤ n - f (-(-q.1)) - (-q.1)
+      simp only [neg_neg]
+      linarith
+    · simpa only [image_image] using hg
     · rintro _ ⟨p, hp, rfl⟩
-      exact ⟨_, hmem p hp, by simp⟩
+      exact ⟨_, hmem hp, by simp [Prod.map]⟩
 
 private theorem opx_image_swap (n : ℝ) (P : Set (ℝ × ℝ)) :
     opx n (Prod.swap '' P) = opx n P := by
@@ -112,14 +115,13 @@ private theorem opx_image_swap (n : ℝ) (P : Set (ℝ × ℝ)) :
     exact Measure.measurePreserving_swap
   · intro p hp
     exact ⟨hp.2, hp.1⟩
-  · rintro S Q ⟨f, g, hf, hg, hmem⟩
-    refine ⟨g, f, ?_, ?_, ?_⟩
-    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hlt
-      exact hg p hp q hq hlt
-    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hlt
-      exact hf p hp q hq hlt
+  · intro S Q h
+    obtain ⟨f, g, hf, hg, hmem⟩ := pointSetContainsPattern_iff_monotoneOn.mp h
+    refine pointSetContainsPattern_iff_monotoneOn.mpr ⟨g, f, ?_, ?_, ?_⟩
+    · simpa only [image_image, Prod.swap] using hg
+    · simpa only [image_image, Prod.swap] using hf
     · rintro _ ⟨p, hp, rfl⟩
-      exact ⟨_, hmem p hp, rfl⟩
+      exact ⟨_, hmem hp, rfl⟩
 
 /-- **Rotation and reflection invariance of the continuous Turán number.** For every real
 number $n$ and every set $P \subseteq \mathbb{R}^2$, the value $\operatorname{opx}(n, P)$ does
