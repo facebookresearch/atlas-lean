@@ -10,10 +10,11 @@ module
 
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Basic.Real.Basic
-import all MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDerangementPolynomial
+import MathlibExt.Algebra.Polynomial.SplitsDerivative
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Topology.Algebra.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Algebra.Order.Chebyshev
 
