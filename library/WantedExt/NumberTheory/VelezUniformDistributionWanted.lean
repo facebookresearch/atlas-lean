@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.Recurrences.RegularRecurrencePeriods
 public import MathlibExt.NumberTheory.Recurrences.UniformDistributionMod
 public import MathlibExt.NumberTheory.VelezUniformDistributionUniformlyDistributedModTwoPowIff
 public import MathlibExt.NumberTheory.VelezUniformDistributionUniformlyDistributedModPrimeIff
+public import MathlibExt.NumberTheory.Recurrences.IrregularRecurrenceModTwo
 
 namespace MetaMathlibExt
 
@@ -41,18 +42,6 @@ public theorem recurrenceRestrictedPeriodMod_const (c : ℤ) (m : ℕ) :
   rcases Nat.sInf_eq_zero.mp h with h0 | h0
   · exact lt_irrefl 0 h0.1
   · exact (Set.eq_empty_iff_forall_notMem.mp h0) 1 hmem
-
-/-- **Lemma 2.2 (v).** If `b` is odd and `w₀, w₁` are not both even, then `w` is `2`-irregular
-iff `a` is even, `b` is odd and `w₀, w₁` are odd; in that case `2 ∣ D` and every `w_n` is odd.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (v) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted not_isRegularMod_two_iff
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) (hb : ¬ (2 : ℤ) ∣ b)
-        (hw01 : ¬ ((2 : ℤ) ∣ w 0 ∧ (2 : ℤ) ∣ w 1)) :
-    (¬ IsRegularMod w 2 ↔ (2 : ℤ) ∣ a ∧ ¬ (2 : ℤ) ∣ b ∧ ¬ (2 : ℤ) ∣ w 0 ∧ ¬ (2 : ℤ) ∣ w 1) ∧
-      (¬ IsRegularMod w 2 → (2 : ℤ) ∣ a ^ 2 + 4 * b ∧ ∀ n : ℕ, ¬ (2 : ℤ) ∣ w n)
 
 end
 
