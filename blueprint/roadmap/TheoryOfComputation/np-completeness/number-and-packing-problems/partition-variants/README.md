@@ -1,11 +1,14 @@
 # Partition variants
 
 - [Instances of ARRAY PARTITION](array-partition-instance.md)
+- [Entry of an array given by its rows](entry.md)
 - [Divider sequences](is-dividers.md)
 - [Block sum of an array partition](block-sum.md)
 - [Well-formed instances of ARRAY PARTITION](well-formed.md)
 - [Feasible instances of ARRAY PARTITION](array-partition-feasible.md)
 - [ARRAY PARTITION as a decision problem](array-partition-dec.md)
+- [ARRAY PARTITION belongs to NP](array-partition-mem-np.md)
+- [SAT reduces to ARRAY PARTITION](sat-dec-poly-many-one-red-array-partitio.md)
 - [ARRAY PARTITION is NP-complete](array-partition-np-complete.md)
 - [Instances of CONSTRAINED PARTITION](constrained-partition-instance.md)
 - [Well-formed instances of CONSTRAINED PARTITION](well-formed-2.md)
@@ -18,6 +21,7 @@
 - [EQUAL CARDINALITY PARTITION is NP-complete](equal-cardinality-partition-np-complete.md)
 - [Instances of PAIRED PARTITION](paired-partition-instance.md)
 - [Well-formed instances of PAIRED PARTITION](well-formed-4.md)
+- [Size of the element chosen from a pair](chosen.md)
 - [Feasible instances of PAIRED PARTITION](paired-partition-feasible.md)
 - [PAIRED PARTITION as a decision problem](paired-partition-dec.md)
 - [PAIRED PARTITION is NP-complete](paired-partition-np-complete.md)

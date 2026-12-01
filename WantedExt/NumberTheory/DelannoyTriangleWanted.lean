@@ -53,8 +53,10 @@ public import MathlibExt.LinearAlgebra.Matrix.OrdinaryRiordanPascalLikeMatrix
 public import MathlibExt.NumberTheory.BinomialHarmonicExpansion
 public import MathlibExt.NumberTheory.DelannoyBinomialSum
 public import MathlibExt.NumberTheory.DelannoyBinomialCongruence
+public import MathlibExt.NumberTheory.DelannoyCentralTrinomialBridge
 public import MathlibExt.NumberTheory.DelannoyHarmonicCongruence
 public import MathlibExt.NumberTheory.DelannoyPrimeCube
+public import MathlibExt.NumberTheory.DelannoyPrimeCubeGeneralIndex
 public import MathlibExt.NumberTheory.FermatQuotient
 public import MathlibExt.NumberTheory.DelannoyTriangle
 
@@ -63,25 +65,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.DelannoyTriangleWanted
-
-/-- **Delannoy triangle entry $T(np-1, p-1; 1)$ modulo $p^3$.** Let $p \ge 5$ be a prime and
-$n \ge 1$ a natural number, let $q_p(2) = (2^{p-1} - 1)/p$ be the Fermat quotient of $2$, and
-let $T(a, b; 1)$ denote the entry of the ordinary Riordan Pascal-like triangle with $r = 1$
-(the Delannoy triangle). Then
-$$T(np - 1, p - 1; 1) \equiv 1 + (n - 1)\,p\,q_p(2)\,\bigl(2 - p\,q_p(2)\bigr) \pmod{p^3}.$$
-
-Source: Chahinaze Djadi and Hacène Belbachir,
-"Congruence Properties for the Delannoy Triangle
-Coefficients", Theorem 4. -/
-theorem_wanted delannoy_mul_sub_one (p n : ℕ)
-    (hp : p.Prime) (hp5 : 5 ≤ p) (hn : 1 ≤ n)
-    (h2p : IsCoprime (2 : ℤ) (p : ℤ)) :
-    (MetaMathlibExt.ordinaryRiordanPascalLikeMatrix
-          (n * p - 1) (p - 1) 1 : ZMod (p ^ 3)) =
-      1 + ((n : ZMod (p ^ 3)) - 1) * (p : ZMod (p ^ 3)) *
-          (Int.fermatQuotient p hp 2 h2p : ZMod (p ^ 3)) *
-        (2 - (p : ZMod (p ^ 3)) *
-          (Int.fermatQuotient p hp 2 h2p : ZMod (p ^ 3)))
 
 /-- **Sums of $2^k/k$ and $2^k/k^2$ over $1 \le k \le p - 1$.** Let $p > 3$ be a prime and let
 $q_p(2) = (2^{p-1} - 1)/p$ be the Fermat quotient of $2$. Then
@@ -101,20 +84,6 @@ theorem_wanted sum_two_pow_div (p : ℕ) (hp : p.Prime)
       (∑ k ∈ Finset.Icc 1 (p - 1),
           (2 : ZMod p) ^ k * ((k : ZMod p) ^ 2)⁻¹) =
         -((Int.fermatQuotient p hp 2 h2p : ZMod p)) ^ 2
-
-/-- Bridge to the existing symmetric-case API: the constant
-term of `(a x⁻¹ + b + a x)ⁿ`
-(`MetaMathlibExt.centralTrinomial a b n`) is `T_n(b, a²)`.
-
-Source: Chahinaze Djadi and Hacène Belbachir,
-"Congruence Properties for the Delannoy Triangle
-Coefficients", Section 4; Nadav Kohen, *Density and
-Symmetry in the Generalized Motzkin Numbers Modulo p*,
-INTEGERS 26 (2026), Article A22, Definitions. -/
-theorem_wanted centralTrinomial_eq_generalizedCentralTrinomial
-    (a b : ℤ) (n : ℕ) :
-    MetaMathlibExt.centralTrinomial a b n =
-      MetaMathlibExt.generalizedCentralTrinomial b (a ^ 2) n
 
 /-- **Lemma 12** (Sun, Theorem 1.2(i)): for an odd prime
 `p`, `b, c ∈ ℤ` and `m ≢ 0 (mod p)`,
