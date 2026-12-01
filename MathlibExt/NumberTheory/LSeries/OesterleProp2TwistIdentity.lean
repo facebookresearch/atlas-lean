@@ -184,8 +184,8 @@ theorem liouvilleTwist_convolution_twistedFactor_eq {N : ℕ} {D : ℤ} (hD : D 
           PowerSeries.mk (fun k => ((kroneckerSym D p : ℂ) * (γ p * (√(p : ℝ) : ℂ))) ^ k)) *
         ((1 + PowerSeries.C (η p * (√(p : ℝ) : ℂ)) * PowerSeries.X) *
           PowerSeries.mk (fun k => ((kroneckerSym D p : ℂ) * (η p * (√(p : ℝ) : ℂ))) ^ k)) := by
-      rw [hg, OesterleFundamentalIdentity.mk_convolution _ _ hp, hserγ p hp, hserη p hp]
-    have hconv := congrArg (coeff k) (OesterleFundamentalIdentity.mk_convolution la g hp)
+      rw [hg, LSeries.mk_convolution_prime_pow _ _ hp, hserγ p hp, hserη p hp]
+    have hconv := congrArg (coeff k) (LSeries.mk_convolution_prime_pow la g hp)
     rw [coeff_mk, hLa, hG, hc, coeff_mk] at hconv
     rw [hconv, hca]
     simp only [kroneckerSym_pow hD, Int.cast_pow]
