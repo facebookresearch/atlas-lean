@@ -123,6 +123,23 @@ example {L Γ : Type*} [Field L] [LinearOrderedCommGroupWithZero Γ] (v : Valuat
     exact ht
   simpa only [mul_one] using h.mul h (map_one v).le (map_one v).le
 
+#check @WeierstrassCurve.Affine.transEquivHom
+#check @WeierstrassCurve.Affine.transEquivHom_injective
+#check @WeierstrassCurve.Affine.torsionTranslations
+#check @WeierstrassCurve.Affine.mem_torsionTranslations_iff
+#check @WeierstrassCurve.Affine.natCard_torsionTranslations
+#check @WeierstrassCurve.Affine.fieldRange_mulPull_eq_fixedField
+#check @WeierstrassCurve.Affine.finrank_fieldRange_mulPull
+
+/-- Over an algebraically closed field of characteristic zero, the function field has degree `4`
+over the image of `[2]^*`, and there are four `2`-torsion translations. -/
+example {K : Type*} [Field K] [IsAlgClosed K] [DecidableEq K] [CharZero K]
+    (W : WeierstrassCurve K) [W.IsElliptic] :
+    Module.finrank (mulPull W K 2 (zsmul_genericPoint_good W K (by norm_num))).fieldRange
+        (W⁄K).FunctionField = 4 ∧
+      Nat.card (torsionTranslations (K := K) W 2) = 4 :=
+  ⟨finrank_fieldRange_mulPull W (by norm_num) _, natCard_torsionTranslations W (by norm_num)⟩
+
 end FunctionFieldPullbackTest
 
 end

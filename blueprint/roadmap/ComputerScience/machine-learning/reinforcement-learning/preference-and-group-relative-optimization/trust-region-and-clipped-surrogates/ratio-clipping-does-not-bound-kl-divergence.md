@@ -13,7 +13,7 @@ $$\Theta = \{\theta : 1 - \epsilon \le r_t(\theta) \le 1 + \epsilon\}.$$
 
 - [PPO clipped surrogate objective](ppo-clipped-surrogate-objective.md)
 - [Kullback–Leibler divergence on a finite space](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-eq-sum.md)
-- [Kullback-Leibler divergence between multivariate Gaussians](../../../../../InformationTheory/not-yet-classified/part-01/vector-gaussian-kl/kl-div-multivariate-gaussian.md)
+- [Kullback-Leibler divergence between multivariate Gaussians](../../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/vector-gaussian-kl-divergence/kl-div-multivariate-gaussian.md)
 
 ## Proof depends on
 

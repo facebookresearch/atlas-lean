@@ -204,7 +204,9 @@ def gridTime {τ : ℝ} (hτ : 0 ≤ τ) (K k : ℕ) (hk : k ≤ K) : Set.Icc (0
     · rw [div_le_iff₀ (by exact_mod_cast hK), mul_comm τ]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hk) hτ⟩
 
-/-- **Value at the grid times**: `gridPath τ K y (k τ / K) = ∑_{i < k} y i`. -/
+/-- **Value at the grid times**: for `τ > 0` and `k ≤ K`,
+`gridPath τ K y (k τ / K) = ∑_{i < k} y i`, where the grid time `k τ / K` is read as `0` when
+`K = 0`. -/
 theorem gridPath_apply_gridTime {τ : ℝ} (hτ : 0 < τ) (K : ℕ) (y : Fin K → ℝ) (k : ℕ)
     (hk : k ≤ K) :
     gridPath τ K y (gridTime hτ.le K k hk) =
@@ -258,9 +260,12 @@ theorem naErrorIncrement_eq_naMartingaleIncrement {n : ℕ} {N Y : ℕ → Ω �
   congr 1
   linarith
 
-/-- The normalized **Nelson–Aalen error path** `t ↦ √n (Â(t) - (α(t) - α(0)))` in `D([0, τ])`,
-for real processes `N` and `Y` (for instance a counting process and its at-risk process) on the
-grid with `K` steps of length `τ / K` (`naErrorPath_apply_gridTime`). -/
+/-- The normalized **Nelson–Aalen error path** in `D([0, τ])`, for any real `τ` and real processes
+`N` and `Y` (for instance a counting process and its at-risk process): the grid step path with `K`
+steps of length `τ / K` and increments `√n (ΔÂ_{i+1} - Δα_{i+1})`, `i < K`. For `τ > 0` its value
+at the grid time `k τ / K`, `k ≤ K`, is `√n (Â_k - (α_k - α_0))`, where the grid time is read as
+`0` when `K = 0` (`naErrorPath_apply_gridTime`), so it is the step version of
+`t ↦ √n (Â(t) - (α(t) - α(0)))`. -/
 def naErrorPath (τ : ℝ) (K n : ℕ) (N Y : ℕ → Ω → ℝ) (α : ℕ → ℝ) (ω : Ω) : SkorokhodSpace τ :=
   gridPath τ K fun i => naErrorIncrement n N Y α i ω
 
@@ -288,8 +293,10 @@ private lemma sum_filter_fin_lt_eq_sum_range {K k : ℕ} (hk : k ≤ K) (g : ℕ
   simp only [Finset.mem_filter, Finset.mem_range]
   omega
 
-/-- **The error path at the grid times**:
-`naErrorPath τ K n N Y α ω (k τ / K) = √n (Â_k - (α_k - α_0))`. -/
+/-- **The error path at the grid times**: for `τ > 0` and `k ≤ K`,
+`naErrorPath τ K n N Y α ω (k τ / K) = √n (Â_k - (α_k - α_0))`, where the grid time `k τ / K` is
+read as `0` when `K = 0`. Here `N` and `Y` are any real processes and `α` any real sequence (no
+counting-process structure is assumed), and `Â = Y⁻¹ • N` reads `Y⁻¹` as `0` where `Y = 0`. -/
 theorem naErrorPath_apply_gridTime {τ : ℝ} (hτ : 0 < τ) (K n : ℕ) (N Y : ℕ → Ω → ℝ)
     (α : ℕ → ℝ) (ω : Ω) (k : ℕ) (hk : k ≤ K) :
     naErrorPath τ K n N Y α ω (gridTime hτ.le K k hk) =

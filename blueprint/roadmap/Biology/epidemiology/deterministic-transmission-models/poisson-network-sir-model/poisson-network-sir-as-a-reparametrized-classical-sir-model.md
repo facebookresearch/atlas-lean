@@ -18,7 +18,7 @@ so the two models differ only through the recovery term, by the factor $1 - \mat
 
 ## Depends on
 
-- [Solution of the Kermack–McKendrick SIR system](../../kermack-mckendrick-sir-model/is-solution.md)
+- [Solution of the Kermack–McKendrick SIR system](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
 
 ## Expansion
 
