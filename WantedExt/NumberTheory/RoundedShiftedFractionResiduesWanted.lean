@@ -78,20 +78,6 @@ public theorem_wanted floorQuotientOddCount_asymptotic :
       (𝓝 (Real.log 2))
 
 
-/-- **Divisor-sum formula for the rounding sequence parity count.** For a positive integer $k$
-and $r \in \{1, 3\}$, let $d_{r,4}(k)$ be the number of positive divisors of $k$ congruent to
-$r$ modulo $4$. Then for every natural number $n$, the rounding sequence parity count
-$\mathcal{R}_n$ satisfies $\mathcal{R}_n = -n + \sum_{k=1}^{2n} (d_{1,4}(k) - d_{3,4}(k))$.
-
-Source: Nicholas Dent and Caleb M. Shor, *On Residues of Rounded Shifted
-Fractions with a Common Numerator*, Journal of Integer Sequences 27 (2024),
-Article 24.2.5, Lemma 15 (`jis-2024-24.2.5-lem-15`). -/
-public theorem_wanted roundQuotientOddCount_eq_sum_divisor_difference (n : ℕ) :
-    (roundQuotientOddCount n : ℤ) =
-      -n + ∑ k ∈ Finset.Icc 1 (2 * n),
-        (((k.divisors.filter (fun d : ℕ => d % 4 = 1)).card : ℤ) -
-          (k.divisors.filter (fun d : ℕ => d % 4 = 3)).card)
-
 /-- **Jacobi's formula for the number of representations as a sum of two squares.** For every
 integer $n \ge 1$, the number $r_2(n)$ of pairs $(a, b) \in \mathbb{Z}^2$ with $a^2 + b^2 = n$
 equals $4\,(d_{1,4}(n) - d_{3,4}(n))$, where $d_{r,4}(n)$ is the number of positive divisors of
