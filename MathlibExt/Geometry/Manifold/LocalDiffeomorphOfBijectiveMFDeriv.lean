@@ -39,8 +39,9 @@ this characterises local diffeomorphisms by their derivatives.
   only that the map is `C^n` at the point.
 * `IsLocalDiffeomorphAt.of_bijective_mfderiv`: the same with a bijective derivative, both models
   being Banach spaces.
-* `isLocalDiffeomorphAt_iff_isInvertible_mfderiv`: a map is a local diffeomorphism at a point if
-  and only if it is `C^n` near the point and its derivative there is invertible.
+* `isLocalDiffeomorphAt_iff_eventually_contMDiffAt_and_isInvertible_mfderiv`: a map is a local
+  diffeomorphism at a point if and only if it is `C^n` near the point and its derivative there is
+  invertible.
 * `isLocalDiffeomorph_iff_contMDiff_and_bijective_mfderiv`: a map is a local diffeomorphism if
   and only if it is `C^n` and its derivative is injective and surjective at every point; its
   corollary `isLocalDiffeomorph_iff_bijective_mfderiv` assumes the map `C^n`.
@@ -319,8 +320,9 @@ theorem IsLocalDiffeomorphAt.eventually_contMDiffAt {f : M → N} {x : M}
 `M` modelled on a Banach space. A map `f : M → N` is a `C^n` local diffeomorphism at `x` if and
 only if it is `C^n` at every point of a neighbourhood of `x` and its manifold derivative at `x`
 is invertible. -/
-theorem isLocalDiffeomorphAt_iff_isInvertible_mfderiv [IsRCLikeNormedField 𝕜] [CompleteSpace E]
-    [I.Boundaryless] [J.Boundaryless] [IsManifold I n M] [IsManifold J n N]
+theorem isLocalDiffeomorphAt_iff_eventually_contMDiffAt_and_isInvertible_mfderiv
+    [IsRCLikeNormedField 𝕜] [CompleteSpace E] [I.Boundaryless] [J.Boundaryless]
+    [IsManifold I n M] [IsManifold J n N]
     {f : M → N} {x : M} (hn : 1 ≤ n) :
     IsLocalDiffeomorphAt I J n f x ↔
       (∀ᶠ y in 𝓝 x, ContMDiffAt I J n f y) ∧ (mfderiv I J f x).IsInvertible :=
