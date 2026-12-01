@@ -347,7 +347,8 @@ theorem abs_pwmPrimitive_partialCycle_le (T ε : ℝ) (d : ℝ → ℝ) (hε : 0
 
 /-! ### Constant duty (`Ld = 0`) -/
 
-/-- The headline at `Ld = 0`: a constant duty `c ∈ [0, 1]` gives `|q(t)| ≤ ε` on `[0, T]`. -/
+/-- The headline at `Ld = 0`: for `ε > 0`, a constant duty `c ∈ [0, 1]` gives `|q(t)| ≤ ε` on
+`[0, T]`. -/
 theorem abs_pwmPrimitive_le_of_const (T ε c : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (hc : c ∈ Icc 0 1)
     (t : ℝ) (ht : t ∈ Icc 0 T) :
     |pwmPrimitive ε (fun _ => c) t| ≤ ε * (1 + ((0 : ℝ≥0) : ℝ) * T / 2) := by
@@ -454,7 +455,7 @@ theorem pwmPrimitive_ramp : pwmPrimitive 1 (fun u => u / 2) 2 = -1 / 2 := by
 
 /-- Rapidly discontinuous duty: the indicator of the rationals (values in `[0,1]`, Lipschitz on
 no nontrivial interval). For rational `ε > 0` every sample `k ε` is rational, so the switch is
-always on while `d = 0` almost everywhere, and `q(t) = t`. -/
+always on while `d = 0` almost everywhere, and `q(t) = t` for `t ≥ 0`. -/
 theorem pwmPrimitive_ratIndicator (q : ℚ) (hq : 0 < q) (t : ℝ) (ht : 0 ≤ t) :
     pwmPrimitive (q : ℝ) ((range ((↑) : ℚ → ℝ)).indicator 1) t = t := by
   have hnull : ∀ᵐ x ∂(volume : Measure ℝ), x ∉ range ((↑) : ℚ → ℝ) :=
