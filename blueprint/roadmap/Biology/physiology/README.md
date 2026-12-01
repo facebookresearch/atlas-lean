@@ -12,3 +12,4 @@ universal mathematical theorems.
 - [Endocrine feedback](endocrine-feedback/README.md)
 - [Hematopoietic and cellular homeostasis](hematopoietic-and-cellular-homeostasis/README.md): age-structured maturation, distributed delays and their qualitative properties under explicit model assumptions.
 - [Gastrointestinal physiology](gastrointestinal-physiology/README.md): electrical coupling, enteric modulation, peristaltic transport, gastric source reconstruction and emptying feedback.
+- [Cellular and cardiac electrophysiology](electrophysiology/README.md): tissue bidomain equations, calcium-cycling maps, folded singularities and formal response-function drift laws.
