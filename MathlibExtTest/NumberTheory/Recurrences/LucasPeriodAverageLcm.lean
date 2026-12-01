@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import MathlibExt.NumberTheory.Recurrences.LucasBinomialSum
 import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums
 
 open MetaMathlibExt
@@ -21,26 +22,30 @@ private theorem threeBlockChecks (j : ℕ) (hj : 0 < j) :
     (∑ i ∈ Finset.Icc 1 (3 * j), lucasU params i) = 0 ∧
     ∀ w : ℕ → ℤ, (∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) →
       (∑ i ∈ Finset.Icc 1 (3 * j), w i) = 0 := by
-  have hperiod : lucasUPeriod params (3 * j) ∣ 3 := by
-    unfold lucasUPeriod
-    apply Function.isPeriodicPt_iff_minimalPeriod_dvd.mp
-    change ((fun x : ZMod (3 * j) × ZMod (3 * j) =>
-      (x.2, (params.p : ZMod (3 * j)) * x.2 - (params.q : ZMod (3 * j)) * x.1))^[3]) (0, 1) =
-      (0, 1)
-    simp [Function.iterate_succ_apply', params]
+  have hu₃ : lucasU params 3 = 0 :=
+    (lucasU_eq_sum_choose params (r := 3) (by decide)).trans (by decide)
+  have hu₄ : lucasU params 4 = 1 :=
+    (lucasU_eq_sum_choose params (r := 4) (by decide)).trans (by decide)
+  have hperiod : lucasUPeriod params (3 * j) ∣ 3 :=
+    (lucasU_period_dvd_iff_return params (3 * j) 3).mpr (by simp [hu₃, hu₄])
+  obtain ⟨hzero, hone⟩ := (lucasU_period_dvd_iff_return params (3 * j) (3 * j)).mp
+    (hperiod.trans (dvd_mul_right 3 j))
   have hsum (w : ℕ → ℤ) (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
       (∑ i ∈ Finset.Icc 1 (3 * j), w i) = 0 := by
     apply degenerate_secondOrder_sums.2.2.2.2.1
     simpa only [params, neg_one_mul, one_mul] using hw
   have hU := hsum _ (lucasU_add_two params)
-  refine ⟨?_, ?_, hU, hsum⟩
-  · unfold lucasAverageSet lucasPeriodSet
-    exact ⟨⟨Nat.mul_pos (by decide) hj, by simp [params, isCoprime_one_right],
-      hperiod.trans (dvd_mul_right 3 j)⟩, by rw [hU]; exact dvd_zero _⟩
-  · unfold lucasAllAveragesIntegral
-    intro w hw
-    rw [hsum w hw]
+  have hUShift := hsum (fun k => lucasU params (k + 1)) (fun k => by
+    rw [show k + 2 + 1 = k + 1 + 2 by omega]
+    exact lucasU_add_two params (k + 1))
+  have hdvd : ((3 * j : ℕ) : ℤ) ∣ ∑ i ∈ Finset.Icc 1 (3 * j), lucasU params i := by
+    rw [hU]
     exact dvd_zero _
+  refine ⟨?_, ?_, hU, hsum⟩
+  · exact (mem_lucasAverageSet_iff_return_and_dvd_sum params _).mpr
+      ⟨Nat.mul_pos (by decide) hj, by simp [params, isCoprime_one_right], hzero, hone, hdvd⟩
+  · exact (lucasAllAveragesIntegral_iff_dvd_lucas_sums params _).mpr
+      ⟨hdvd, by rw [hUShift]; exact dvd_zero _⟩
 
 -- The moduli share a prime factor and neither divides the other. In particular the lcm
 -- is 18, not the product 54. The block of length 12 is a proper multiple of the first modulus.
