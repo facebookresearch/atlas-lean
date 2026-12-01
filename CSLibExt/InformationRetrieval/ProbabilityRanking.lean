@@ -84,9 +84,9 @@ noncomputable def expectedPrecisionAt {N k : ℕ} (μ : (Fin N → Bool) → ℝ
     (r : Fin k → Fin N) : ℝ :=
   ∑ rel, μ rel * precisionAt (fun i => rel i = true) r
 
-/-- Expected precision is the average of the selected marginal relevances. This
-is linearity of expectation for a finite joint law; no independence between
-documents is assumed. -/
+/-- For `k ≠ 0`, expected precision is the average of the selected marginal relevances. This
+is finite linearity, for arbitrary real weights `μ` (linearity of expectation when `μ` is a
+probability mass function); no independence between documents is assumed. -/
 theorem expectedPrecisionAt_eq_average_marginals {N k : ℕ}
     (μ : (Fin N → Bool) → ℝ) (r : Fin k → Fin N) (hk : k ≠ 0) :
     expectedPrecisionAt μ r =
