@@ -40,7 +40,8 @@ theorem exists_lift_of_surjective {B C : Type*} [CommRing B] [CommRing C] (π : 
     [Fintype H] (hH : IsUnit ((Fintype.card H : ℕ) : B)) (ρ : H →* GL n C) :
     ∃ ρ' : H →* GL n B, (GeneralLinearGroup.map (n := n) π).comp ρ' = ρ := by
   set e := RingHom.quotientKerEquivOfSurjective hπ
-  obtain ⟨ρ', hρ'⟩ := exists_lift_of_mul_eq_bot hker hH
+  obtain ⟨ρ', hρ'⟩ := exists_lift_of_sq_eq_bot (by rw [pow_two]; exact hker)
+    (by rwa [Nat.card_eq_fintype_card])
     ((GeneralLinearGroup.map (n := n) (e.symm : C →+* B ⧸ RingHom.ker π)).comp ρ)
   refine ⟨ρ', ?_⟩
   ext x i j
