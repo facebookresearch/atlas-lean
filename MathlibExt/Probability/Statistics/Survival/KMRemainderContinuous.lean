@@ -65,7 +65,7 @@ Gill's indicator `J = 1{Y > 0}`.
   `S(t) = e^{-t}` (`measureReal_Ioi`), and `Λ = hazardMeasure (Exp(1))` is Lebesgue measure on
   `(0, ∞)` (`hazardMeasure_restrict_Ioi`), so the Volterra hypothesis holds (`volterra_hazard`).
   For `t ≥ 1`, `R(t) = 1{T > 1} (e^t - e)` (`kmRemainder_eq_indicator`) is known at time `1`, and
-  `E[R(t) | ℱ₁] = R(t)` (`condExp_kmRemainder`) is not a.e. zero for `t > 1`
+  `E[R(t) | ℱ₁] = 1{T > 1} (e^t - e)` (`condExp_kmRemainder`) is not a.e. zero for `t > 1`
   (`condExp_kmRemainder_ne_zero`), with `ℱ` the history filtration `historyFiltration`. The mean
   bias is `E[Ŝ(t)/S(t)] - 1 = E[R(t)] = e^{t-1} - 1`
   (`integral_kaplanMeierOne_div_sub_one_eq_integral_kmRemainder`, `integral_kmRemainder`), both

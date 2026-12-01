@@ -148,14 +148,13 @@ noncomputable def hazardMeasure (F : Measure ℝ) : Measure ℝ :=
 /-- The **at-risk integral** `A(t) = ∫_{(-∞, t]} Y(s) dΛ(s)` for any measure `Λ` on `ℝ`, as a real
 number: the integral is computed in `[0, ∞]` and read with `ENNReal.toReal`, so `A(t) = 0` when it
 is infinite. For a general `Λ`, `N - A` need not be a martingale. This definition only constructs
-`A`. The martingale, strict-past measurability and almost-sure finiteness properties are proved
-separately. In the independent-censoring probability model, with measurable `T` and `C`
-independent under a probability measure `μ` and `Λ = hazardMeasure (μ.map T)`,
-`martingale_compensatedProcess` proves that `N - A` is a martingale for the history filtration
-and `lintegral_hazardMeasure_Iic_obsTime_lt_top` that the extended value has finite mean, hence
-is finite almost surely. For measurable `T` and `C` and any `Λ`,
-`measurable_compensator_strictPast` proves that `A(t)` is `ℱ_{t-}`-measurable. Together, in that
-model `A` is a compensator of the counting process. -/
+`A`. The martingale, strict-past measurability and finite-mean properties are proved separately. In
+the independent-censoring probability model, with measurable `T` and `C` independent under a
+probability measure `μ` and `Λ = hazardMeasure (μ.map T)`, `martingale_compensatedProcess` proves
+that `N - A` is a martingale for the history filtration and
+`lintegral_hazardMeasure_Iic_obsTime_lt_top` that the extended value has finite mean. For measurable
+`T` and `C` and any `Λ`, `measurable_compensator_strictPast` proves that `A(t)` is
+`ℱ_{t-}`-measurable. Together, in that model `A` is a compensator of the counting process. -/
 noncomputable def compensator (T C : Ω → ℝ) (Λ : Measure ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   (∫⁻ s in Iic t, ENNReal.ofReal (atRiskProcess T C s ω) ∂Λ).toReal
 
