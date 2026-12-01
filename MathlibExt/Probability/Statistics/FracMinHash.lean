@@ -18,9 +18,9 @@ import MathlibExt.Probability.Sampling.SimpleRandomSampling
 /-!
 # Finite FracMinHash containment moments
 
-The population type consists of the distinct labels of the query set `A`; `B` marks the labels
+The finite query population consists of the distinct labels of `A`; `B` marks the labels
 also present in the reference set. Mathlib's `setBernoulli Set.univ p` independently retains
-labels with probability `p`. The same retention decision is used for both sets. Only decisions
+labels with probability `0 ≤ p ≤ 1`. The same decision is used for both sets. Only decisions
 on `A` affect the ratio: `(A ∩ S) ∩ (B ∩ S) = (A ∩ S) ∩ B`. This is the collision-free
 inclusion model of a perfect continuous hash, not a claim about an integer hash, its threshold
 rounding, or coincident hash values.
@@ -28,8 +28,10 @@ rounding, or coincident hash values.
 Rahman Hera, Pierce-Ward and Koslicki, *Deriving confidence intervals for mutation rates across
 a wide range of evolutionary distances using FracMinHash* (2023), doi:10.1101/gr.277651.123,
 equations (1)–(4), Theorems 1–3 and Corollary 1. The ratio is defined to be zero on an empty
-sketch. The paper's first-order variance is for a linearization, not the exact finite ratio
-variance. No asymptotic or mutation-model result is asserted here.
+sketch. True containment uses a nonempty query of size `N`. Bias correction and the first-order
+expansion at the mean counts require `0 < p ≤ 1`, so that `p*N > 0`. The variance of that
+linearization need not equal the exact finite ratio variance. No asymptotic or mutation-model
+result is asserted here.
 -/
 
 @[expose] public section
@@ -41,7 +43,8 @@ open scoped unitInterval ProbabilityTheory
 
 set_option autoImplicit false
 
-/-- Fraction of retained query labels also present in `B`, with the empty sketch scored zero. -/
+/-- For a finite query, the fraction of retained labels that are also in `B`.
+An empty retained set is scored zero before division. -/
 noncomputable def ratio {α : Type*} [Fintype α] (B : Finset α) (S : Set α) : ℝ :=
   by classical exact if S = ∅ then 0 else ((S ∩ (B : Set α)).ncard : ℝ) / S.toFinset.card
 
@@ -77,7 +80,8 @@ private theorem mix {α : Type*} [Fintype α] (p : unitInterval) (f : Set α →
   change _ = _ * (_ / ((N α).choose k : ℝ))
   field_simp
 
-/-- Nonempty sketch probability, including the endpoint laws. -/
+/-- With `N` finite query labels independently retained at rate `0 ≤ p ≤ 1`, the probability of
+a nonempty sketch is `1 - (1-p)^N`. This includes `N = 0` and both endpoint rates. -/
 theorem prob_nonempty {α : Type*} [Fintype α] (p : unitInterval) :
     (setBer((Set.univ : Set α), p)).real {S | S.Nonempty} =
       1 - (1 - (p : ℝ)) ^ Fintype.card α := by
@@ -92,8 +96,9 @@ private theorem size_mass {α : Type*} [Fintype α] (p : unitInterval) (k : ℕ)
   rw [map_measureReal_apply (by fun_prop) (measurableSet_singleton _)] at h
   simpa [mass, N, Set.ncard_univ, Nat.card_eq_fintype_card, Set.preimage_singleton] using h
 
-/-- Given a size of positive probability, each particular sketch of that size has the same
-conditional probability, the reciprocal of the number of subsets of that size. -/
+/-- For `N` finite query labels independently retained at rate `0 ≤ p ≤ 1`, condition on a
+sketch size `k` of positive probability. Each particular `k`-subset then has conditional
+probability `1 / choose(N,k)`. -/
 theorem cond_size_singleton {α : Type*} [Fintype α] (p : unitInterval) (T : Finset α)
     (h : 0 < (setBer((Set.univ : Set α), p)).real {S | S.ncard = T.card}) :
     (cond (setBer(Set.univ, p)) {S : Set α | S.ncard = T.card}).real {(T : Set α)} =
@@ -132,8 +137,9 @@ private theorem positive_sum (n : ℕ) (p : unitInterval) :
   convert h.symm using 2
   exact sum_congr rfl fun j _ => by unfold mass; ring
 
-/-- Expected uncorrected containment: the empty sketch loses exactly the empty-sample mass
-from the multiplicative factor. Zero and full overlap need no special hypotheses. -/
+/-- For a nonempty finite query with independent retention probability `0 ≤ p ≤ 1`, the
+zero-on-empty ratio has mean `c * (1 - (1-p)^N)`, where `c` is true containment and `N`
+is the query size. Both zero and full overlap are allowed. -/
 theorem integral_ratio {α : Type*} [Fintype α]
     (p : unitInterval) (B : Finset α) (_hN : 0 < Fintype.card α) :
     ∫ S, ratio B S ∂setBer(Set.univ, p) =
@@ -150,14 +156,15 @@ theorem integral_ratio {α : Type*} [Fintype α]
   change mass _ _ _ * randExp _ (sampleMean _) = _
   rw [h, mul_comm]
 
-/-- The zero-on-empty ratio divided by the nonempty-sketch probability. Only defined as a
-statistical correction for positive sampling rate on a nonempty population. -/
+/-- For a nonempty finite query of known size `N` and independent retention at rate `0 < p ≤ 1`,
+divide the zero-on-empty ratio by the nonempty-sketch probability `1 - (1-p)^N`. -/
 noncomputable def corrected {α : Type*} [Fintype α]
     (p : unitInterval) (_hp : 0 < (p : ℝ)) (B : Finset α)
     (_hN : 0 < Fintype.card α) (S : Set α) : ℝ :=
   ratio B S / (1 - (1 - (p : ℝ)) ^ Fintype.card α)
 
-/-- The known query size gives an unbiased corrected containment whenever sampling can succeed. -/
+/-- For a nonempty finite query of known size and independent retention at rate `0 < p ≤ 1`,
+the corrected ratio has mean equal to the fraction of query labels in `B`. -/
 theorem integral_corrected {α : Type*} [Fintype α]
     (p : unitInterval) (hp : 0 < (p : ℝ)) (B : Finset α)
     (hN : 0 < Fintype.card α) :
@@ -166,9 +173,10 @@ theorem integral_corrected {α : Type*} [Fintype α]
   unfold corrected
   rw [integral_div, integral_ratio p B hN, mul_div_cancel_right₀ _ (sub_ne_zero.mpr hq.ne')]
 
-/-- Evaluated positive reciprocal-size moment. With `q = 1-p`, each additional label updates
-`H` to `q H + (1-q^(n+1))/(n+1)`. In particular this needs neither subset enumeration nor
-binomial coefficients. The empty sample contributes zero. -/
+/-- Recurrence for finite query sizes with independent retention probability `0 ≤ p ≤ 1`.
+With `q = 1-p`, start at `H = 0` for size zero and update `H` to
+`q H + (1-q^(n+1))/(n+1)` on adding a label to a query of size `n`. It evaluates the
+unconditional mean reciprocal sketch size with an empty sketch contributing zero. -/
 noncomputable def reciprocalSize (p : unitInterval) : ℕ → ℝ
   | 0 => 0
   | n + 1 => (1 - (p : ℝ)) * reciprocalSize p n + (1 - (1 - (p : ℝ)) ^ (n+1)) / (n+1)
@@ -197,8 +205,9 @@ private lemma sum_mass_div (n : ℕ) (p : unitInterval) :
     rw [sum_add_distrib, ← mul_sum, ← sum_div, positive_sum, sum_range_succ, ih]
     simp [mass, reciprocalSize]
 
-/-- Inverse size on positive sketches has a computable finite recurrence. The integrand is
-explicitly zero when the sketch is empty. -/
+/-- For a finite query with independent retention at rate `0 ≤ p ≤ 1`, the unconditional
+expectation of `1/K` for positive sketch size `K`, scored zero at `K = 0`, is `reciprocalSize`
+at the query size. -/
 theorem integral_reciprocal_size {α : Type*} [Fintype α] (p : unitInterval) :
     ∫ S : Set α, (if S = ∅ then 0 else 1 / (S.ncard : ℝ)) ∂setBer(Set.univ, p) =
       reciprocalSize p (Fintype.card α) := by
@@ -286,9 +295,10 @@ private lemma second_aux {α : Type*} [Fintype α] (B : Finset α) (p : unitInte
   push_cast
   ring
 
-/-- Exact finite second moment of the zero-on-empty ratio. Here `z` is the nonempty probability,
-`c` is the true containment, and `v` is the finite-population variance of its membership marks.
-For one label there is no within-size variation; no divisor `N-1` is used in that case. -/
+/-- Exact second moment of the zero-on-empty ratio for a nonempty finite query with independent
+retention at rate `0 ≤ p ≤ 1`. Here `z` is the nonempty-sketch probability, `c` is true
+containment and `v` is the finite-population variance of the membership marks. For a query of
+one label the within-size variation is zero, without dividing by `N-1`. -/
 theorem integral_ratio_sq {α : Type*} [Fintype α]
     (p : unitInterval) (B : Finset α) (hN : 0 < Fintype.card α) :
     let n : ℝ := Fintype.card α
@@ -404,18 +414,23 @@ private lemma residual_second {α : Type*} [Fintype α]
       · have hsub : (N α : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (by exact_mod_cast h)
         field_simp
 
-/-- The first-order affine approximation at the mean counts. Writing `K` for the sketch size,
-`X` for its marked count and `c` for true containment, this is `c + (X-c*K)/(p*N)`.
-In particular its value at the empty sketch is not forced to be the ratio's value there. -/
+/-- For a nonempty finite query of size `N` and independent retention probability `0 < p ≤ 1`,
+the mean sketch size `p*N` is positive. The first-order affine approximation of `x/k` at the
+mean marked count and mean sketch size is `c + (X-c*K)/(p*N)`, where `X` is the retained
+marked count, `K` the retained query size and `c` true containment. This expands at the mean,
+not at an empty observed sketch. At `p = 0` the mean is `(0,0)`: along `(t,t)` and `(0,t)`
+for `t > 0`, the quotient is respectively one and zero. Scoring the empty sketch zero does
+not make a Taylor expansion at the origin valid. -/
 noncomputable def linearized {α : Type*} [Fintype α]
     (p : unitInterval) (_hp : 0 < (p : ℝ)) (B : Finset α)
     (_hN : 0 < Fintype.card α) (S : Set α) : ℝ :=
   let c := (B.card : ℝ) / Fintype.card α
   c + (((S ∩ (B : Set α)).ncard : ℝ) - c * S.ncard) / ((p : ℝ) * Fintype.card α)
 
-/-- Along the line from the mean overlap and size to their realized values, the derivative of
-`x/k` at the mean is the increment used by `linearized`. The denominator at the expansion
-point is positive; no differentiability at an empty realized sketch is required. -/
+/-- For a nonempty finite query of size `N` and independent retention at rate `0 < p ≤ 1`, the
+mean sketch size `p*N` is positive. Along the line from the mean counts to the realized counts,
+the derivative of `x/k` at the mean is `linearized` minus true containment. No derivative at
+an empty realized sketch is required. -/
 theorem hasDerivAt_ratio_line {α : Type*} [Fintype α]
     (p : unitInterval) (hp : 0 < (p : ℝ)) (B : Finset α)
     (hN : 0 < Fintype.card α) (S : Set α) :
@@ -455,8 +470,9 @@ private lemma linearized_eq {α : Type*} [Fintype α]
     rw [ratio, ite_eq_right_iff.mpr (by simp [hS]), ← Set.ncard_eq_toFinset_card' S]
     field_simp
 
-/-- Source Theorem 3: the variance of the *linearization* is exactly `nm(1-p)/(pN³)`,
-where `N` is query size and `n,m` count marked and unmarked labels, respectively. -/
+/-- Source Theorem 3: for a nonempty finite query of size `N` with independent retention at
+rate `0 < p ≤ 1`, the variance of the *linearization* is exactly `nm(1-p)/(pN³)`. Here `n`
+and `m` count marked and unmarked query labels. This is not the exact variance of the ratio. -/
 theorem variance_linearized {α : Type*} [Fintype α]
     (p : unitInterval) (hp : 0 < (p : ℝ)) (B : Finset α)
     (hN : 0 < Fintype.card α) :
@@ -474,8 +490,9 @@ theorem variance_linearized {α : Type*} [Fintype α]
   change _ / ((p:ℝ)*N α)^2 = _ / ((p:ℝ)*(N α : ℝ)^3)
   field_simp [hp.ne']
 
-/-- Source Corollary 1: deterministic bias correction scales the first-order variance by the
-inverse square of the nonempty probability. It is not the exact variance of `corrected`. -/
+/-- Source Corollary 1: for a nonempty finite query with independent retention at rate
+`0 < p ≤ 1`, dividing the affine statistic by the nonempty-sketch probability `z` divides its
+variance by `z²`. This is the variance of the corrected linearization, not of `corrected`. -/
 theorem variance_linearized_corrected {α : Type*} [Fintype α]
     (p : unitInterval) (hp : 0 < (p : ℝ)) (B : Finset α)
     (hN : 0 < Fintype.card α) :
@@ -485,8 +502,10 @@ theorem variance_linearized_corrected {α : Type*} [Fintype α]
   simp only [div_eq_mul_inv, variance_mul_const, variance_linearized, mul_inv_rev, inv_pow]
   ring
 
-/-- Actual finite variance of the uncorrected ratio. Unlike the linearization it includes both
-within-size variation and variation between empty and nonempty sketches. -/
+/-- For a nonempty finite query of size `N` and independent retention at rate `0 ≤ p ≤ 1`, the
+exact variance of the zero-on-empty ratio includes both within-size variation and the
+between-empty-and-nonempty term `c² z (1-z)`, with true containment `c` and nonempty-sketch
+probability `z`. The one-label case sets the within-size term to zero. -/
 theorem variance_ratio {α : Type*} [Fintype α]
     (p : unitInterval) (B : Finset α) (hN : 0 < Fintype.card α) :
     let n : ℝ := Fintype.card α
@@ -503,8 +522,9 @@ theorem variance_ratio {α : Type*} [Fintype α]
   simp only [Pi.pow_apply, integral_ratio_sq p B hN]
   ring
 
-/-- Exact variance under bias correction, obtained from the actual ratio variance, not from
-its linearization. -/
+/-- For a nonempty finite query of known size and independent retention at rate `0 < p ≤ 1`,
+the variance of `corrected` is the actual zero-on-empty ratio variance divided by the square
+of the nonempty-sketch probability. No linearization is used. -/
 theorem variance_corrected {α : Type*} [Fintype α]
     (p : unitInterval) (hp : 0 < (p : ℝ)) (B : Finset α)
     (hN : 0 < Fintype.card α) :
@@ -513,8 +533,9 @@ theorem variance_corrected {α : Type*} [Fintype α]
   unfold corrected
   simp only [div_eq_mul_inv, variance_mul_const, inv_pow]
 
-/-- Restricting a common ambient mask to the query labels gives precisely the Bernoulli set law
-on that subtype. In particular, labels outside the query do not affect the distribution. -/
+/-- On a finite ambient type, restrict a common Bernoulli mask with independent retention
+probability `0 ≤ p ≤ 1` to the labels of a finite query `A`. Its law on the query subtype is
+the Bernoulli set law with the same rate, including when `A` is empty. -/
 theorem map_query {α : Type*} [Finite α] (p : unitInterval) (A : Finset α) :
     (setBer((Set.univ : Set α), p)).map (fun S => (Subtype.val : A → α) ⁻¹' S) =
       setBer((Set.univ : Set A), p) := by
@@ -528,8 +549,9 @@ theorem map_query {α : Type*} [Finite α] (p : unitInterval) (A : Finset α) :
   rw [Measure.map_map Measurable.of_discrete Measurable.of_discrete] at hh
   exact hh
 
-/-- The ratio on query labels is literally the intersection of the two sketches divided by the
-query sketch size, with the empty case evaluated before division. -/
+/-- For finite sets `A` and `B` in any ambient type and any common mask `S`, the ratio on the
+query labels divides the size of the intersection of the two sketches by the query sketch
+size, scoring an empty query sketch zero. This is a pointwise identity, not a sampling law. -/
 theorem ratio_query {α : Type*} (A B : Finset α) (S : Set α) :
     ratio (B.preimage (Subtype.val : A → α) Subtype.val_injective.injOn)
       ((Subtype.val : A → α) ⁻¹' S) =
@@ -552,9 +574,10 @@ theorem ratio_query {α : Type*} (A B : Finset α) (S : Set α) :
         rw [← hI, Set.ncard_image_of_injective _ Subtype.val_injective,
           Set.ncard_eq_toFinset_card'])
 
-/-- The expected intersection-over-query-size statistic of two sketches formed from the same
-ambient Bernoulli mask. Only the query has to be nonempty; the reference may be empty, disjoint,
-equal to the query, or contain it. -/
+/-- In a finite ambient type, sketch a nonempty finite query `A` and any finite reference `B`
+with the same mask of independent retention probability `0 ≤ p ≤ 1`. The expected
+zero-on-empty ratio is true containment times the nonempty-query-sketch probability.
+No nonemptiness or proper-overlap assumption is needed for `B`. -/
 theorem integral_sketch_containment {α : Type*} [Finite α]
     [DecidableEq α] (p : unitInterval) (A B : Finset α)
     (hA : A.Nonempty) :
@@ -576,15 +599,17 @@ theorem integral_sketch_containment {α : Type*} [Finite α]
         Integrable.of_finite.aestronglyMeasurable]
     _ = _ := by rw [integral_ratio _ _ hN, hmc, Fintype.card_coe]
 
-/-- The actual positive and zero sketch cardinalities follow the binomial law (pushforward of
-the Bernoulli set measure, not an independent assumption on counts). -/
+/-- With `N` finite query labels independently retained at rate `0 ≤ p ≤ 1`, sketch size has
+the binomial law with parameters `N` and `p`, including `N = 0`. This is a pushforward of
+the actual Bernoulli set law, not an assumption about counts. -/
 theorem map_size {α : Type*} [Fintype α] (p : unitInterval) :
     (setBer((Set.univ : Set α), p)).map Set.ncard = Bin(Fintype.card α, p) := by
   refine Measure.ext_of_measureReal_singleton fun k => ?_
   rw [map_measureReal_apply Measurable.of_discrete (measurableSet_singleton _),
     Set.preimage_singleton, size_mass, binomial_real_singleton]; rfl
 
-/-- Expected number of retained query labels, including the empty population. -/
+/-- With `N` finite query labels independently retained at rate `0 ≤ p ≤ 1`, the expected
+sketch size is `p*N`, including the empty query. -/
 theorem integral_size {α : Type*} [Fintype α] (p : unitInterval) :
     (∫ S : Set α, (S.ncard : ℝ) ∂setBer(Set.univ, p)) = (p : ℝ) * Fintype.card α := by
   apply integral_of_hasLaw_binomial (n := Fintype.card α) (p := p)
@@ -592,7 +617,9 @@ theorem integral_size {α : Type*} [Fintype α] (p : unitInterval) :
   rw [← map_size (α := α) p, Measure.map_map Measurable.of_discrete Measurable.of_discrete]
   rfl
 
-/-- Expected numerator count from the very same mask as the random denominator. -/
+/-- On a finite ambient population, let `B` mark the labels of interest. Under a common
+Bernoulli mask with independent retention at rate `0 ≤ p ≤ 1`, their expected retained count
+is `p*|B|`. This includes an empty marked set. -/
 theorem integral_overlap {α : Type*} [Finite α] (p : unitInterval) (B : Finset α) :
     (∫ S : Set α, ((S ∩ (B : Set α)).ncard : ℝ) ∂setBer(Set.univ, p)) = (p : ℝ) * B.card := by
   classical
