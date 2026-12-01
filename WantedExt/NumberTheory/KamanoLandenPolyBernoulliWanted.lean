@@ -224,7 +224,6 @@ public theorem_wanted multiPolyBernoulliStar_duality {m : ℕ} (k : Composition 
     n.factorial * coeff n F = (-1 : ℝ) ^ n * (n.factorial * coeff n G)
 
 
-
 end
 
 end MetaMathlibExt
