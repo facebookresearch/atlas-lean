@@ -26,7 +26,11 @@ open scoped BigOperators Matrix
 
 namespace Domains.Chemistry.ProcessBalances.LinearRecycle
 
-/-- The edgewise steady balances are equivalent to the recycling matrix equation.
+/-- In a finite recycle network, assume nonnegative real return fractions and fresh feeds, and
+assume that the fractions sent out of each unit sum to at most one. The entry `K i j` sums the
+fractions sent from unit `j` to unit `i`. With these hypotheses the edgewise steady balances are
+equivalent to the matrix equation `x = fresh + K *ᵥ x`.
+
 If the spectral radius of `K` is below one, the unique solution is `(1 - K)⁻¹ *ᵥ fresh`,
 which is nonnegative. Total terminal flow equals total fresh feed for any solution,
 without a spectral-radius assumption.
