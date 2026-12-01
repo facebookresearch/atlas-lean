@@ -6,18 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Nat.Bitwise
+public import Mathlib.Data.Int.Basic
+public import Mathlib.Order.MinMax
+import Mathlib.Data.Set.Insert
+
+/-!
 # Myers' bit-vector algorithm for approximate string matching
 
 For a pattern `P` of length `m` and a text `T` of length `n`, the approximate-matching
-dynamic-programming matrix `C` has `C[0, j] = 0` (a match may start anywhere in the text),
-`C[i, 0] = i`, and the unit-cost edit-distance recurrence
+dynamic-programming matrix `C` (`dp`) has `C[0, j] = 0` (a match may start anywhere in the
+text), `C[i, 0] = i`, and the unit-cost edit-distance recurrence
 `C[i+1, j+1] = min(C[i, j+1] + 1, C[i+1, j] + 1, C[i, j] + [P_{i+1} ≠ T_{j+1}])`.
 The pattern matches with at most `k` differences ending at text position `j` exactly when
 `C[m, j] ≤ k`.
 
-**Lemma 1** (Myers 1999). Every vertical delta `C[i+1, j] - C[i, j]` and every horizontal delta
-`C[i, j+1] - C[i, j]` lies in `{-1, 0, 1}`.
+**Lemma 1** (Myers 1999; Kärkkäinen 2016, Lemma 3.15). Every vertical delta
+`C[i+1, j] - C[i, j]` and every horizontal delta `C[i, j+1] - C[i, j]` lies in `{-1, 0, 1}`.
 
 **Algorithm** (Myers 1999). Encode the vertical deltas of column `j` by two `m`-bit vectors
 `Pv` (deltas `+1`) and `Mv` (deltas `-1`), start from `Pv = 1^m`, `Mv = 0^m` and score `m`, and
@@ -25,8 +33,8 @@ update them for each text character with a constant number of bitwise operations
 addition, using the match mask `Eq` of that character (bit `i` set exactly when `P_{i+1}` equals
 it). The score `C[m, j]` changes by the top bit of the horizontal deltas, and position `j` is
 reported when the score is at most `k`. The reported positions are exactly the positions
-`1 ≤ j ≤ n` with `C[m, j] ≤ k`. That correctness statement rests on Lemma 1, so only Lemma 1 is
-stated here, together with the algorithm.
+`1 ≤ j ≤ n` with `C[m, j] ≤ k`; that correctness statement rests on Lemma 1 and is not proved
+in this file.
 
 The update below is Myers' column recurrence in the standard formulation (`Xv`, `Xh`, `Ph`, `Mh`
 with the carry-propagating addition). Bit vectors are natural numbers below `2^m`, with the sum
@@ -34,21 +42,34 @@ and the shifts reduced modulo `2^m`, so a single word of width `m` is modelled. 
 claims (`O(1)` word operations per column for `m ≤ w`, `O(n⌈m/w⌉)` overall, and the `O(kn/w)`
 expected bound) need a word-RAM cost model and are not stated.
 
-Sources: G. Myers, "A fast bit-vector algorithm for approximate string matching based on
-dynamic programming", J. ACM 46(3):395-415, 1999, doi:10.1145/316542.316550, Lemma 1 and the
-column-update algorithm.
--/
-module
+## Main results
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Data.List.Basic
-public import Mathlib.Data.Nat.Bitwise
-public import Mathlib.Data.Int.Basic
-public import Mathlib.Order.MinMax
+* `delta_mem`: **Lemma 1**, for the vertical deltas `dp P T (i+1) j - dp P T i j` with
+  `i < |P|` and `j ≤ |T|` and the horizontal deltas `dp P T i (j+1) - dp P T i j` with
+  `i ≤ |P|` and `j < |T|`, taken in `ℤ`.
+* `dp_succ_left_le`, `dp_le_succ_left`, `dp_succ_right_le`, `dp_le_succ_right`: the four bounds
+  behind it, which hold for all `i` and `j`.
+
+## Implementation notes
+
+The upper bounds `dp P T (i+1) j ≤ dp P T i j + 1` and `dp P T i (j+1) ≤ dp P T i j + 1` are
+read off the recurrence. Each lower bound then follows by induction on the other index: the
+vertical one, `dp P T i j ≤ dp P T (i+1) j + 1`, by induction on `j`, using the horizontal upper
+bound; the horizontal one, `dp P T i j ≤ dp P T i (j+1) + 1`, by induction on `i`, using the
+vertical upper bound. Only the nonnegativity of the mismatch cost is used.
+
+## References
+
+* G. Myers, *A fast bit-vector algorithm for approximate string matching based on dynamic
+  programming*, J. ACM 46(3) (1999), 395–415, doi:10.1145/316542.316550, Lemma 1 and the
+  column-update algorithm.
+* J. Kärkkäinen, *String Processing Algorithms*, lecture notes, University of Helsinki,
+  Autumn 2016, lecture 7, Lemma 3.15.
+-/
 
 @[expose] public section
 
-namespace WantedExt.Biology.ComputationalBiology.MyersBitVectorWanted
+namespace Cslib.Bioinformatics.Alignment.MyersBitVector
 
 variable {α : Type*} [DecidableEq α]
 
@@ -62,6 +83,52 @@ def dp (P T : List α) : ℕ → ℕ → ℕ
     min (min (dp P T i (j + 1) + 1) (dp P T (i + 1) j + 1))
       (dp P T i j + if P[i]? = T[j]? then 0 else 1)
 termination_by i j => (i, j)
+
+@[simp]
+theorem dp_zero_left (P T : List α) (j : ℕ) : dp P T 0 j = 0 := by
+  rw [dp]
+
+@[simp]
+theorem dp_zero_right (P T : List α) (i : ℕ) : dp P T i 0 = i := by
+  cases i <;> rw [dp]
+
+theorem dp_succ_succ (P T : List α) (i j : ℕ) :
+    dp P T (i + 1) (j + 1) =
+      min (min (dp P T i (j + 1) + 1) (dp P T (i + 1) j + 1))
+        (dp P T i j + if P[i]? = T[j]? then 0 else 1) := by
+  rw [dp]
+
+theorem dp_succ_left_le (P T : List α) (i j : ℕ) : dp P T (i + 1) j ≤ dp P T i j + 1 := by
+  cases j with
+  | zero => simp
+  | succ j =>
+    rw [dp_succ_succ]
+    omega
+
+theorem dp_succ_right_le (P T : List α) (i j : ℕ) : dp P T i (j + 1) ≤ dp P T i j + 1 := by
+  cases i with
+  | zero => simp
+  | succ i =>
+    rw [dp_succ_succ]
+    omega
+
+theorem dp_le_succ_left (P T : List α) (i j : ℕ) : dp P T i j ≤ dp P T (i + 1) j + 1 := by
+  induction j with
+  | zero =>
+    simp only [dp_zero_right]
+    omega
+  | succ j ih =>
+    have := dp_succ_right_le P T i j
+    rw [dp_succ_succ]
+    omega
+
+theorem dp_le_succ_right (P T : List α) (i j : ℕ) : dp P T i j ≤ dp P T i (j + 1) + 1 := by
+  induction i with
+  | zero => simp
+  | succ i ih =>
+    have := dp_succ_left_le P T i j
+    rw [dp_succ_succ]
+    omega
 
 /-- The match mask of the character `c`: bit `i` is set exactly when `P[i] = c`. -/
 def eqMask (P : List α) (c : α) : ℕ :=
@@ -112,10 +179,19 @@ Source: G. Myers, J. ACM 46 (1999) 395-415, Lemma 1.
 Source: J. Kärkkäinen, *String Processing Algorithms*, lecture notes, University of Helsinki,
 Autumn 2016, lecture 7, Lemma 3.15,
 <https://www.cs.helsinki.fi/u/tpkarkka/teach/16-17/SPA/lecture07.pdf>. -/
-theorem_wanted delta_mem (P T : List α) :
+theorem delta_mem (P T : List α) :
     (∀ i j, i < P.length → j ≤ T.length →
       ((dp P T (i + 1) j : ℤ) - dp P T i j) ∈ ({-1, 0, 1} : Set ℤ)) ∧
     ∀ i j, i ≤ P.length → j < T.length →
-      ((dp P T i (j + 1) : ℤ) - dp P T i j) ∈ ({-1, 0, 1} : Set ℤ)
+      ((dp P T i (j + 1) : ℤ) - dp P T i j) ∈ ({-1, 0, 1} : Set ℤ) := by
+  refine ⟨fun i j _ _ ↦ ?_, fun i j _ _ ↦ ?_⟩
+  · have := dp_succ_left_le P T i j
+    have := dp_le_succ_left P T i j
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    omega
+  · have := dp_succ_right_le P T i j
+    have := dp_le_succ_right P T i j
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    omega
 
-end WantedExt.Biology.ComputationalBiology.MyersBitVectorWanted
+end Cslib.Bioinformatics.Alignment.MyersBitVector
