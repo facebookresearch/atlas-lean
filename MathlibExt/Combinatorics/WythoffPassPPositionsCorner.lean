@@ -23,7 +23,7 @@ extra move, so the mex recursion identifies these entries with the Grundy number
 ## References
 
 * Ryohei Miyadera, Hikaru Manabe, and Masanori Fukui, *Wythoff's Game with a Pass*,
-  INTEGERS 25 (2025), Article G4, pp. 1–13, Lemma 1 (p. 7) and Figures 3–5 (p. 6).
+  INTEGERS 25 (2025), Article G4, pp. 1–13, Lemma 1 and Figures 3–5 (p. 7).
   https://math.colgate.edu/~integers/zg4/zg4.pdf
 -/
 
