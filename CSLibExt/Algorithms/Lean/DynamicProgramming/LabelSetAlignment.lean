@@ -63,7 +63,8 @@ def PreservesTies (S P : List (Finset α)) (A : Finset α) : Prop :=
  Coordinates use first occurrence, hence unique membership positions for disjoint blocks. -/
 theorem feasible_iff_isChain {S P : List (Finset α)} {i j : ℕ} {A : Finset α}
     (hmem : ∀ a ∈ A, position S a < min i S.length ∧ position P a < min j P.length) :
-    Feasible S P i j A ↔ IsChain (· ≤ ·) ((fun a => (position S a, position P a)) '' (A : Set α)) := by
+    Feasible S P i j A ↔ IsChain (· ≤ ·) ((fun a => (position S a, position P a)) '' (A : Set α)) :=
+by
   constructor
   · rintro hf _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩ _
     have hab := hf.2 a ha b hb
@@ -180,7 +181,7 @@ theorem mem_cell_iff {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
 
 private lemma extend_corner {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
     (hp : P.Pairwise Disjoint) {i j r t : ℕ} (hi : i < S.length) (hj : j < P.length)
-    (hr : r ≤ i+1) (ht : t ≤ j+1) (hprev : r ≤ i ∨ t ≤ j) {A : Finset α}
+    (hr : r ≤ i + 1) (ht : t ≤ j + 1) (hprev : r ≤ i ∨ t ≤ j) {A : Finset α}
     (hA : Feasible S P r t A) :
     Feasible S P (i+1) (j+1) (A ∪ (S[i] ∩ P[j])) ∧ Disjoint A (S[i] ∩ P[j]) := by
   have hc := fun {a : α} => (mem_cell_iff hs hp hi hj (a := a)).mp
@@ -200,7 +201,7 @@ private lemma extend_corner {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
 
 private lemma strip_corner {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
     (hp : P.Pairwise Disjoint) {i j : ℕ} (hi : i < S.length) (hj : j < P.length)
-    {A : Finset α} (hA : Feasible S P (i+1) (j+1) A) :
+    {A : Finset α} (hA : Feasible S P (i + 1) (j + 1) A) :
     let B := A \ (S[i] ∩ P[j])
     Feasible S P i (j+1) B ∨ Feasible S P (i+1) j B := by
   dsimp only
@@ -253,7 +254,7 @@ termination_by i+j
 
 private lemma extend_trace {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
     (hp : P.Pairwise Disjoint) {i j r t : ℕ} (hi : i < S.length) (hj : j < P.length)
-    (hr : r ≤ i+1) (ht : t ≤ j+1) (hprev : r ≤ i ∨ t ≤ j) {w : Multiset α}
+    (hr : r ≤ i + 1) (ht : t ≤ j + 1) (hprev : r ≤ i ∨ t ≤ j) {w : Multiset α}
     (hw : w.Nodup) (hf : Feasible S P r t w.toFinset) :
     let v := w + (S[i] ∩ P[j]).val
     v.Nodup ∧ Feasible S P (i+1) (j+1) v.toFinset := by
@@ -293,7 +294,8 @@ theorem traceback_correct {S P : List (Finset α)} (hs : S.Pairwise Disjoint)
     · rename_i h
       obtain ⟨hn, hf, hc⟩ := traceback_correct hs hp (i+1) j hi (by omega)
       obtain ⟨hn', hf'⟩ := extend_trace hs hp hi' hj' (by omega) (by omega) (Or.inr le_rfl) hn hf
-      exact ⟨hn', hf', by rw [Multiset.card_add, Finset.card_val, hc, max_eq_right (le_of_not_ge h)]⟩
+      exact ⟨hn', hf', by
+        rw [Multiset.card_add, Finset.card_val, hc, max_eq_right (le_of_not_ge h)]⟩
 termination_by i+j
 
 end Cslib.Algorithms.Lean.LabelSetAlignment
