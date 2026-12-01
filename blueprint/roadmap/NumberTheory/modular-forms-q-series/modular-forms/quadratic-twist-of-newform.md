@@ -31,6 +31,12 @@ This node is still to be broken down. A good expansion states and links:
 
 each with a source that proves it. Oesterlé recalls the statement in §2.2 from Vignéras's account.
 
+For $d$ prime to $N$, the twisting operator, the level $N d^2$, the coefficients $a_n(f) \chi(n)$ and the action of the Fricke
+involution on the twist are being formalized from the explicit twist $\sum_u \overline{\chi}(u) f(\tau + u/d)$, without
+strong multiplicity one (in unpublished changes). What stays out of reach of the material on `main` is the rest:
+that the twist is a newform, which needs the multiplicity-one theorem of Atkin and Lehner, and the level and the sign
+when $\gcd(N, d^2)$ is squarefree but not $1$, which need the Atkin–Lehner eigenvalues of $f$ at the primes dividing $N_2$.
+
 ## Depends on
 
 - [Hecke operator](hecke-operators/hecke-operator.md), for the eigenform condition
