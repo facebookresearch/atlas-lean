@@ -10,7 +10,7 @@ module
 import Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
 import Mathlib.Tactic.NormNum
 
-open Finset WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
+open Finset Domains.Biology.StatisticalGenetics.BerksonBiasWanted
 
 private noncomputable def incidence (i : Bool) : ℝ := if i then 1 / 2 else 1 / 3
 
