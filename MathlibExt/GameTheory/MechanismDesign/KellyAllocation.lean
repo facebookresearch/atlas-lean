@@ -21,13 +21,14 @@ public import Mathlib.Basic.NNReal.Basic
 Users bid for a single resource of positive capacity. The common price is total bids divided
 by capacity. Each user receives its bid's share of capacity, or zero if all bids vanish.
 A price taker evaluates deviations at a fixed positive price, whereas a price anticipator
-uses the price induced by the deviating bid. A competitive allocation is socially optimal;
-no existence or uniqueness of an equilibrium is asserted here.
+uses the price induced by the deviating bid. Admissibility of the utilities is stated
+separately from the allocation model. A price-taking equilibrium is socially optimal
+without an admissibility hypothesis; no existence or uniqueness is asserted here.
 
 ## References
 
 * F. P. Kelly, “Charging and rate control for elastic traffic”, *European Transactions on
-  Telecommunications* 8(1) (1997), 33–37, §4 (revised author manuscript).
+  Telecommunications* 8(1) (1997), 33–37; revised §4 in the correction by R. Johari and F. P. Kelly.
 * R. Johari and J. N. Tsitsiklis, “Efficiency Loss in a Network Resource Allocation Game”,
   *Mathematics of Operations Research* 29(3) (2004), 407–435, DOI `10.1287/moor.1040.0091`,
   §2, equations (1)–(4); §2.1, equations (5)–(7) and Theorem 1 (optimality direction);
@@ -44,7 +45,8 @@ Differentiability at zero is relative to that domain. -/
 def IsAdmissibleUtility (u : ℝ → ℝ) : Prop :=
   ConcaveOn ℝ (Set.Ici 0) u ∧ StrictMonoOn u (Set.Ici 0) ∧ DifferentiableOn ℝ u (Set.Ici 0)
 
-/-- A single divisible resource with positive capacity and admissible utilities for its users. -/
+/-- A single divisible resource with positive capacity and utilities for its users.
+Admissibility is a separate condition on those utilities. -/
 structure Model (ι : Type*) where
   /-- The available amount of the resource. -/
   capacity : ℝ
@@ -52,8 +54,6 @@ structure Model (ι : Type*) where
   capacity_pos : 0 < capacity
   /-- Each user's utility as a function of its allocated amount. -/
   utility : ι → ℝ → ℝ
-  /-- The utility hypotheses are imposed only on nonnegative amounts. -/
-  admissible : ∀ i, IsAdmissibleUtility (utility i)
 
 variable {ι : Type*} [Fintype ι]
 
