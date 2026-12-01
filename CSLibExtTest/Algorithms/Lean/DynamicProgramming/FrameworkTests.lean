@@ -148,8 +148,8 @@ def diamondDeps : Fin 5 → List (Fin 5) := ![[], [0], [0], [1, 2], []]
 def diamondSize : Fin 5 → ℕ := ![0, 1, 1, 2, 0]
 
 /-- The diamond problem. Costs `a, b, c, d, e = 1, 2, 4, 8, 16` are distinct powers of two,
-so a total cost determines which subproblems were charged and how often. Each value is one
-plus the sum of the dependency values. -/
+so a total in which each subproblem is charged at most once identifies the charged
+subproblems. Each value is one plus the sum of the dependency values. -/
 def PDiamond : Cslib.Algorithms.Lean.DynamicProgramming.Problem (Fin 5) ℕ where
   deps := diamondDeps
   wf := Cslib.Algorithms.Lean.DynamicProgramming.Problem.wf_of_size diamondSize (by decide)
