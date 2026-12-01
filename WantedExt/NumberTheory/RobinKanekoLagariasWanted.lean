@@ -19,30 +19,18 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.NumberTheory.Harmonic.Defs
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.NumberTheory.Primorial
+public import MathlibExt.NumberTheory.RobinKanekoLagarias
 public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpFiveDivLogBoundLt
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicMulLogDivMonotoneOn
+public import MathlibExt.NumberTheory.HarmonicExtensionNatCast
+public import MathlibExt.NumberTheory.HarmonicExtensionLogBound
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Filter Topology Real
-
-/-- **The real extension of the harmonic numbers.** For a real number $x$, let
-
-$$H(x) = \int_0^1 \frac{t^x - 1}{t - 1}\,dt,$$
-
-where $t^x$ is the real power and the integral is the Lebesgue integral over $[0, 1]$, taken to be
-$0$ when the integrand is not integrable.
-
-This extends the harmonic numbers: $H(n) = 1 + \frac{1}{2} + \cdots + \frac{1}{n}$ for every
-natural number $n$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Section 3.1 (definition of `H(x)`). -/
-noncomputable def harmonicExtension (x : ℝ) : ℝ :=
-  ∫ t in (0 : ℝ)..1, (t ^ x - 1) / (t - 1)
 
 /-- **The real extension of the harmonic numbers vanishes at zero.** The real extension
 $H(x) = \int_0^1 \frac{t^x - 1}{t - 1}\,dt$ of the harmonic numbers satisfies $H(0) = 0$.
@@ -51,16 +39,6 @@ Source: Assani, Chester, and Paschal, INTEGERS 26 (2026), Article A86, Section 3
 `H(x)`). -/
 theorem harmonicExtension_zero : harmonicExtension 0 = 0 := by
   simp [harmonicExtension]
-
-/-- **The real extension agrees with the harmonic numbers.** Let
-$H(x) = \int_0^1 \frac{t^x - 1}{t - 1}\,dt$ for real $x$ be the real extension of the harmonic
-numbers. For every natural number $n$, $H(n) = H_n$, where $H_n = \sum_{i=1}^n 1/i$ is the
-$n$-th harmonic number.
-
-Source: Assani, Chester, and Paschal, INTEGERS 26 (2026), Article A86, Section 3.1 ("`H(n) = H_n`
-for all `n ∈ ℕ`"). -/
-public theorem_wanted harmonicExtension_natCast (n : ℕ) :
-    harmonicExtension n = harmonic n
 
 /-- **Rosser–Schoenfeld and Dusart bounds for the $k$-th prime.** Let $p_k$ be the $k$-th prime
 ($p_1 = 2$) and $\log$ the natural logarithm. For every natural number $k \ge 6$,
@@ -185,15 +163,6 @@ Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 6 (`integers
 public theorem_wanted harmonicExtension_lt_log_add (x : ℝ) (hx : 1 ≤ x) :
     harmonicExtension x < log x + eulerMascheroniConstant + 1 / (2 * x)
 
-/-- **Logarithmic upper bound for $H(x)$ with a $\pi^2$ correction.** With $H$ the real extension of
-the harmonic numbers and $\log$ the natural logarithm, every real $x \ge 4$ satisfies
-$$H(x) < \frac{2 \log x}{1 + 6/(\pi^2 x)}.$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 7 (`integers-2026-A86-lem-7`).
--/
-public theorem_wanted harmonicExtension_lt_two_log (x : ℝ) (hx : 4 ≤ x) :
-    harmonicExtension x < 2 * log x / (1 + 6 / (π ^ 2 * x))
 
 /-- **Upper bounds for harmonic numbers and for the logarithm of their real extension.** Let
 $H_m = 1 + \frac{1}{2} + \cdots + \frac{1}{m}$ be the $m$-th harmonic number, $H(x)$ the real
@@ -256,20 +225,6 @@ public theorem_wanted least_kaneko_lagarias_counterexample_superabundant (n₀ :
       (ArithmeticFunction.sigma 1 n : ℝ) < exp (harmonic n : ℝ) * log (harmonic n : ℝ)) :
     ∀ m : ℕ, 1 ≤ m → m < n₀ →
       (ArithmeticFunction.sigma 1 m : ℝ) / m < (ArithmeticFunction.sigma 1 n₀ : ℝ) / n₀
-
-/-- **Robin's inequality implies the Kaneko–Lagarias inequality.** Let $\sigma(n)$ be the sum of
-the divisors of $n$, $\gamma$ the Euler–Mascheroni constant, $\log$ the natural logarithm and
-$H_n = 1 + \frac{1}{2} + \cdots + \frac{1}{n}$ the $n$-th harmonic number. For every natural
-number $n$, if Robin's inequality $\sigma(n) < e^{\gamma} n \log \log n$ holds, then so does the
-Kaneko–Lagarias inequality $\sigma(n) < e^{H_n} \log H_n$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 10
-(`integers-2026-A86-thm-10`). -/
-public theorem_wanted kaneko_lagarias_of_robin (n : ℕ)
-    (h : (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)) :
-    (ArithmeticFunction.sigma 1 n : ℝ) < exp (harmonic n : ℝ) * log (harmonic n : ℝ)
-
 
 /-- **Mertens-type bound for a product over the first primes with one prime omitted.** Let
 $p_\ell$ be the $\ell$-th prime ($p_1 = 2$), $\log$ the natural logarithm and $B \approx 0.2615$
