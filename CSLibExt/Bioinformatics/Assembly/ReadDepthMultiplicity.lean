@@ -59,7 +59,8 @@ open Filter Topology LanderWaterman
 
 /-- The read depth of a base of a contig that collapses `k` copies of its sequence: the base lies at
 genome position `p c` in copy `c`, every read covering any of these positions maps to the contig,
-and the depths (`depth`) of the `k` positions add up. -/
+and the depths (`depth`) of the `k` positions add up (a read covering several of them counts once
+for each). -/
 def contigDepth {G N k : ℕ} (L : ℕ) (starts : Fin N → Fin G) (p : Fin k → Fin G) : ℕ :=
   ∑ c, depth L starts (p c)
 
@@ -272,8 +273,8 @@ private lemma tendsto_normalizedCount_round_div_eq {G N : ℕ → ℕ} (hG : ∀
 reads of length `L n ≤ G n` at independent uniform start positions on a circular genome of length
 `G n` (all start tuples equally likely, `normalizedCount`), at expected per-base depth
 `D n = N n * L n / G n`. A contig of `ℓ n ≥ 1` bases collapses `k ≥ 1` copies of its sequence:
-base `i` of copy `c` lies at genome position `pos n i c`, and the read depth of base `i` of the
-contig sums the depths of its `k` positions (`contigDepth`). Then:
+base `i` of copy `c` lies at genome position `pos n i c` (any positions), and the read depth of
+base `i` of the contig sums the depths of its `k` positions (`contigDepth`). Then:
 
 1. for every `n` and every base `i`, the expected read depth of base `i` of the contig (its average
    over the `G n ^ N n` start tuples) is `k * D n`;
@@ -283,7 +284,7 @@ contig sums the depths of its `k` positions (`contigDepth`). Then:
    of `Dhat / D` to `1` and of `d / D - k` to `0`), then the probability that
    `round (d n / Dhat n) = k` tends to `1`.
 
-Here `round` rounds half-integers up and `x / 0 = 0`; neither convention affects the limit. -/
+Here `round x = ⌊x + 1 / 2⌋` (half-integers round up) and `x / 0 = 0`. -/
 theorem round_medianContigDepth_div_eq_multiplicity {k : ℕ} (hk : 0 < k) (G N L ℓ : ℕ → ℕ)
     (hL : ∀ n, L n ≤ G n) (hℓ : ∀ n, 0 < ℓ n) (pos : ∀ n, Fin (ℓ n) → Fin k → Fin (G n))
     (D : ℕ → ℝ) (hD : ∀ n, D n = (N n : ℝ) * L n / G n)
