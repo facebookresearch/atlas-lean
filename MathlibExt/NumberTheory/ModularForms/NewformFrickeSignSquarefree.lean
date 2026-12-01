@@ -73,7 +73,8 @@ private lemma alSlash_smul_of_two {q : ℕ} (W : AtkinLehnerDatum N q) (c : ℂ)
   rw [alSlash_def, alSlash_def, ModularForm.smul_slash]
   simp only [UpperHalfPlane.σ, hdet, ↓reduceIte, ContinuousAlgEquiv.refl_apply]
 
--- A datum at `∏_{p ∈ S} p`, for primes `p ∣ N`, acts on `f` by `∏_{p ∈ S} (-a_p)`.
+-- For a normalized newform `f` and squarefree `N`, a datum at `∏_{p ∈ S} p`, for primes `p ∣ N`,
+-- acts on `f` by `∏_{p ∈ S} (-a_p)`.
 private lemma alSlash_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squarefree N)
     (S : Finset ℕ) (hS : S ⊆ N.primeFactors) {q : ℕ} (W : AtkinLehnerDatum N q)
     (hq : q = ∏ p ∈ S, p) : alSlash W 2 ⇑f = (∏ p ∈ S, -qCoeff ⇑f p) • ⇑f := by
@@ -98,7 +99,7 @@ private lemma alSlash_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squ
     rw [← alSlash_alSlash_eq W₁ W₂ W f, hf.alSlash_eq_neg_smul hpa W₁, alSlash_smul_of_two,
       ih hSN W₂ rfl, smul_smul, Finset.prod_insert ha]
 
--- For squarefree `N`, `W_N f = (∏_{p ∣ N} (-a_p)) f`.
+-- For a normalized newform `f` and squarefree `N`, `W_N f = (∏_{p ∣ N} (-a_p)) f`.
 private lemma fricke_eq_prod_neg_qCoeff_smul (hf : IsGamma0Newform f) (hN : Squarefree N) :
     fricke N 2 f = (∏ p ∈ N.primeFactors, -qCoeff ⇑f p) • f := by
   have hNN : N.Coprime (N / N) := by
@@ -152,7 +153,7 @@ theorem atkinLehner_properties (hf : IsGamma0Newform f) :
         (Squarefree N → ε = -∏ p ∈ N.primeFactors, -qCoeff ⇑f p) := by
   obtain ⟨h1, ε, hε1, hε⟩ := hf.heckeULin_fricke_eigen
   exact ⟨h1, ε, ⟨hε1, hε⟩,
-    ⟨fun _ hp h2 => hf.qCoeff_eq_zero_of_sq_dvd hp h2,
+    ⟨fun _ hp h2 => hf.qCoeff_eq_zero_of_prime_of_sq_dvd hp h2,
       fun _ hp hpN h2 => hf.qCoeff_eq_one_or_eq_neg_one_of_prime_of_dvd_of_not_sq_dvd hp hpN h2⟩,
     fun hN => hf.fricke_sign_of_squarefree hN ε hε1 hε⟩
 
