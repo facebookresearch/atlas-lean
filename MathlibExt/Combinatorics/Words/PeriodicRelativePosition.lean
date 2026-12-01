@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 import Mathlib.Algebra.Ring.Periodic
 import Mathlib.Data.List.GetD
+import Mathlib.Logic.Function.Iterate
 
 /-!
 # Relative position differences of periodic binary words
@@ -18,6 +19,18 @@ import Mathlib.Data.List.GetD
 Advancing by one block shifts the occurrence index of each letter by its count in the block.
 At a common multiple of the two counts, the resulting position shifts are constant in the
 occurrence index, so they cancel when taking successive differences of the relative position.
+For an infinite binary word in which both letters occur infinitely often, the gaps between
+successive `b`s are periodic exactly when the word is purely periodic after deleting its initial
+run of `a`s. In one direction, a repeating block of gaps translates the set of `b` positions;
+in the other, each period of the shortened word contributes a fixed number of occurrences.
+
+## References
+
+* Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
+  Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, pp. 1–36.
+  Lemma 16 (pp. 10–11) and Corollary 17 (p. 11) relate periods to occurrence and relative
+  position gaps, and Lemma 19 (p. 11) treats the gaps after removing the initial run of `a`s.
+  https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf
 -/
 
 namespace MetaMathlibExt
@@ -31,7 +44,7 @@ private theorem letterCount_pos (hper : Function.Periodic w q) (hq : 0 < q)
   obtain ⟨i, hi⟩ := hα.nonempty
   have hmod : w (i % q + (i / q) * q) = w (i % q) := hper.nat_mul (i / q) (i % q)
   rw [Nat.mul_comm (i / q) q, Nat.mod_add_div] at hmod
-  rw [letterCount, ← Nat.count_eq_card_filter_range]
+  rw [letterCount_eq_count]
   exact Nat.pos_of_ne_zero (Nat.count_ne_iff_exists.mpr
     ⟨i % q, Nat.mod_lt i hq, hmod.symm.trans hi⟩)
 
@@ -47,10 +60,11 @@ private theorem letterPosition_add_count (hper : Function.Periodic w q)
     funext i
     simp only [p, Nat.add_comm q i, hper i]
   have hj' : p (q + j) := congrFun hshift j ▸ hj
-  have hqcount : Nat.count p q = letterCount w α q := Nat.count_eq_card_filter_range p q
+  have hqcount : Nat.count p q = letterCount w α q := (letterCount_eq_count w α q).symm
   have hcount : Nat.count p (q + j) = n + letterCount w α q - 1 := by
     simp only [Nat.count_add, hshift, hjcount, hqcount]
     omega
+  simp only [letterPosition_eq_nth]
   change Nat.nth p (n + letterCount w α q - 1) = j + q
   rw [← hcount, Nat.nth_count hj', Nat.add_comm]
 
@@ -102,9 +116,62 @@ private theorem letterCount_eq_count_of_prefix (w : ℕ → Bool) (α : Bool) (u
     have hs (i : ℕ) (hi : i < u.length) : w (i + 1) = u.getD i false := by
       simpa only [List.getD_cons_succ] using h (i + 1) (Nat.succ_lt_succ hi)
     have htail := ih (fun i => w (i + 1)) hs
-    simp only [letterCount, ← Nat.count_eq_card_filter_range] at htail ⊢
+    simp only [letterCount_eq_count] at htail ⊢
     rw [List.length_cons, Nat.count_add', Nat.count_one, htail, h₀, List.count_cons]
     cases b <;> cases α <;> rfl
+
+-- If the word has no `false` before `m`, deleting `m` leading `true`s shifts it by `m`.
+private theorem iterate_deleteFirst_eq_shift {w : ℕ → Bool} {m : ℕ}
+    (h : ∀ i < m, w i = true) :
+    (fun v => deleteFirst v true)^[m] w = fun i => w (i + m) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [Function.iterate_succ_apply', ih (fun i hi => h i (Nat.lt_succ_of_lt hi)),
+      deleteFirst_of_head (by simpa only [Nat.zero_add] using h m (Nat.lt_succ_self m))]
+    funext i
+    congr 1
+    omega
+
+-- A repeated gap block translates the strictly increasing enumeration of false positions.
+private theorem periodic_of_false_gaps {v : ℕ → Bool} {q : ℕ} (hq : 0 < q)
+    (hv : {i | v i = false}.Infinite) (h₀ : v 0 = false)
+    (h : ∀ n, 1 ≤ n → letterPosition v false (n + q + 1) - letterPosition v false (n + q) =
+      letterPosition v false (n + 1) - letterPosition v false n) :
+    ∃ t, 0 < t ∧ Function.Periodic v t := by
+  let p : ℕ → Prop := fun i => v i = false
+  let P := Nat.nth p
+  have hP₀ : P 0 = 0 := Nat.nth_zero_of_zero h₀
+  have hm : StrictMono P := Nat.nth_strictMono hv
+  have hgap (k : ℕ) : P (k + q + 1) - P (k + q) = P (k + 1) - P k := by
+    simpa only [letterPosition_eq_nth, P, p, Nat.add_sub_cancel, Nat.add_right_comm k 1 q]
+      using h (k + 1) (Nat.le_add_left 1 k)
+  have hshift (k : ℕ) : P (k + q) = P k + P q := by
+    induction k with
+    | zero => simp only [Nat.zero_add, hP₀]
+    | succ k ih =>
+      have hg := hgap k
+      have hl : P (k + q) ≤ P (k + q + 1) := hm.monotone (Nat.le_succ (k + q))
+      have hr : P k ≤ P (k + 1) := hm.monotone (Nat.le_succ k)
+      change P (k + 1 + q) = P (k + 1) + P q
+      rw [Nat.add_right_comm k 1 q]
+      omega
+  refine ⟨P q, hP₀ ▸ hm hq, fun i => ?_⟩
+  have hfalse : p (i + P q) ↔ p i := by
+    constructor
+    · intro hi
+      have he : P (Nat.count p (i + P q)) = i + P q := Nat.nth_count hi
+      have hq' : q ≤ Nat.count p (i + P q) := hm.le_iff_le.mp (by rw [he]; omega)
+      obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hq'
+      rw [hk, Nat.add_comm q k, hshift] at he
+      have hi' : P k = i := Nat.add_right_cancel he
+      rw [← hi']
+      exact Nat.nth_mem_of_infinite hv k
+    · intro hi
+      rw [← Nat.nth_count hi, ← hshift]
+      exact Nat.nth_mem_of_infinite hv _
+  change (v (i + P q) = false ↔ v i = false) at hfalse
+  cases hi : v i <;> cases hj : v (i + P q) <;> simp_all
 
 end relativePosition_diff_periodic_of_periodic
 
@@ -140,5 +207,64 @@ public theorem relativePosition_diff_periodic_of_periodic {w : ℕ → Bool}
         simpa only [Nat.mod_eq_of_lt hi] using h i
     have hdiff := (diff_period_of_period hw hper hu).2
     rwa [hcount true, hcount false] at hdiff
+
+open relativePosition_diff_periodic_of_periodic in
+/-- **Periodicity of the gaps between the $b$'s.** Let $w$ be an infinite binary word over the
+letters $a$ and $b$ in which both letters occur infinitely often, let $p_b(n)$ be the position
+(counting from $0$) of the $n$-th $b$ in $w$, and let $\Delta p_b(n) = p_b(n+1) - p_b(n)$. Let
+$D_a$ delete the first $a$ of a word, and let $v = D_a^{p_b(1)}(w)$, the word $w$ with its initial
+run of $a$'s deleted. Then there is $q > 0$ with $\Delta p_b(n + q) = \Delta p_b(n)$ for all
+$n \ge 1$ if and only if there is $q > 0$ such that, for every $i \ge 0$, the letters of $v$ at
+positions $i + q$ and $i$ are equal.
+
+Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
+Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 19
+(`jis-2025-25.1.5-lem-19`). -/
+public theorem letterPosition_diff_periodic_iff_deleteFirst_periodic {w : ℕ → Bool}
+    (hw : BothLettersInfinite w) :
+    (∃ q, 0 < q ∧ ∀ n, 1 ≤ n → letterPosition w false (n + q + 1) - letterPosition w false (n + q) =
+        letterPosition w false (n + 1) - letterPosition w false n) ↔
+      ∃ q, 0 < q ∧ ∀ i,
+        (fun v => deleteFirst v true)^[letterPosition w false 1] w (i + q) =
+          (fun v => deleteFirst v true)^[letterPosition w false 1] w i := by
+  let m := letterPosition w false 1
+  let p : ℕ → Prop := fun i => w i = false
+  let v : ℕ → Bool := fun i => w (i + m)
+  have hp := (bothLettersInfinite_iff.mp hw).2
+  have hm : m = Nat.nth p 0 := by simp only [m, letterPosition_eq_nth, Nat.sub_self, p]
+  have hmin {i : ℕ} (hi : p i) : m ≤ i := by
+    rw [hm, ← Nat.nth_count hi]
+    exact Nat.nth_monotone hp (Nat.zero_le _)
+  have htrim : (fun v => deleteFirst v true)^[m] w = v := by
+    apply iterate_deleteFirst_eq_shift
+    intro i hi
+    cases he : w i with
+    | false => exact False.elim (hi.not_ge (hmin he))
+    | true => rfl
+  have hcover : {i | p i} ⊆ Set.range (fun i => i + m) := by
+    intro i hi
+    exact ⟨i - m, Nat.sub_add_cancel (hmin hi)⟩
+  have hv : {i | v i = false}.Infinite := hp.preimage hcover
+  have h₀ : v 0 = false := by
+    simp only [v, Nat.zero_add, hm]
+    exact Nat.nth_mem_of_infinite hp 0
+  have hpos (n : ℕ) : letterPosition v false n + m = letterPosition w false n := by
+    simp only [letterPosition_eq_nth]
+    exact Nat.nth_comp_of_strictMono (p := p) (f := fun i => i + m)
+      (fun _ _ h => Nat.add_lt_add_right h m) (fun _ hi => hcover hi) (fun hf => (hp hf).elim)
+  have hgap (a b : ℕ) : letterPosition w false a - letterPosition w false b =
+      letterPosition v false a - letterPosition v false b := by
+    rw [← hpos a, ← hpos b, Nat.add_sub_add_right]
+  change _ ↔ ∃ q, 0 < q ∧ Function.Periodic ((fun v => deleteFirst v true)^[m] w) q
+  rw [htrim]
+  simp only [hgap]
+  constructor
+  · rintro ⟨q, hq, h⟩
+    exact periodic_of_false_gaps hq hv h₀ h
+  · rintro ⟨q, hq, h⟩
+    refine ⟨letterCount v false q, letterCount_pos h hq hv, fun n hn => ?_⟩
+    rw [Nat.add_right_comm n (letterCount v false q) 1,
+      letterPosition_add_count h hv (by omega : 1 ≤ n + 1),
+      letterPosition_add_count h hv hn, Nat.add_sub_add_right]
 
 end MetaMathlibExt
