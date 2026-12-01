@@ -11,22 +11,43 @@ module
 import Domains.Biology.CancerGenomics.PenalizedPrevalenceClustering
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
-/-! Boundary cases for CliP and three-variant fits of the separate quadratic model. -/
+/-! Regression and boundary tests for the published CliP model. -/
 
 namespace DomainsTest.Biology.CancerGenomics.PenalizedPrevalenceClustering
 
 open Domains.Biology.CancerGenomics.PenalizedPrevalenceClustering
 open Domains.Biology.CancerGenomics.PenalizedPrevalenceClustering renaming multiplicity → clipMult
 open MathlibExt.Biology.CancerGenomics.Absolute
-open scoped NNReal
 
 private def v : Variant := ⟨4, 1, 2, by decide, by decide⟩
 
 -- At purity 1/2, the nearest integer multiplicity is one, and the expected VAF
 -- at logit zero is 1/4 (not 1/8). The binomial observation has probability 27/64.
-example : expectedVAF (1 / 2) v 0 = 1 / 4 ∧ readLikelihood (1 / 2) v 0 = 27 / 64 := by
-  norm_num [expectedVAF, readLikelihood, v, clipMult, mixCopy, Real.sigmoid_zero,
-    MathlibExt.Biology.CancerGenomics.DetectionPower.binomPmf, round_eq]
+private theorem vaf_quarter : expectedVAF (1 / 2) v 0 = 1 / 4 := by
+  norm_num [expectedVAF, v, clipMult, mixCopy, Real.sigmoid_zero, round_eq]
+
+example : readLikelihood (1 / 2) v 0 (by rw [vaf_quarter]; constructor <;> norm_num) = 27 / 64 := by
+  simp only [readLikelihood, vaf_quarter]
+  norm_num [v, MathlibExt.Biology.CancerGenomics.DetectionPower.binomPmf]
+
+-- With one of two reads variant, eight copies and purity 1/5, multiplicity eight
+-- gives VAF 5/4. There can be no domain witness with which to call `readLikelihood`.
+private def outOfRange : Variant := ⟨2, 1, 8, by decide, by decide⟩
+
+example : clipMult (1 / 5) outOfRange = 8 ∧ expectedVAF (1 / 5) outOfRange 0 = 5 / 4 ∧
+    expectedVAF (1 / 5) outOfRange 0 ∉ Set.Icc 0 1 := by
+  norm_num [expectedVAF, clipMult, mixCopy, outOfRange, Real.sigmoid_zero, round_eq, Set.mem_Icc]
+
+-- At the upper endpoint the model is well-defined: both of two reads are variant.
+private def endpoint : Variant := ⟨2, 2, 2, by decide, by decide⟩
+
+private theorem endpoint_vaf : expectedVAF (1 / 2) endpoint 0 = 1 := by
+  norm_num [expectedVAF, clipMult, endpoint, mixCopy, Real.sigmoid_zero, round_eq]
+
+example : readLikelihood (1 / 2) endpoint 0
+    (by rw [endpoint_vaf]; constructor <;> norm_num) = 1 := by
+  simp only [readLikelihood, endpoint_vaf]
+  norm_num [endpoint, MathlibExt.Biology.CancerGenomics.DetectionPower.binomPmf]
 
 -- Two variants at logit zero: the first empirical VAF is 1/4, the second is 1/2.
 -- Only the second contributes: 1/2 * 4 * (1/4 - 1/2)^2 / ((1/4)*(3/4)) = 2/3.
@@ -34,6 +55,15 @@ example : clipObjective 1 ![v, ⟨4, 2, 2, by decide, by decide⟩] (fun t => 3 
     (fun _ => 0) = 2 / 3 := by
   norm_num [clipObjective, profileTerm, expectedVAF, clipMult, v, mixCopy, Real.sigmoid_zero,
     Fin.sum_univ_two, round_eq]
+
+-- At logits zero and one the fidelity terms cancel in the difference. The two diagonal
+-- penalties vanish; the single off-diagonal pair must contribute exactly three.
+private theorem unequalLogits_penalty :
+    clipObjective 1 ![v, v] (fun t => 3 * t) ![0, 1] -
+      clipObjective 1 ![v, v] (fun _ => 0) ![0, 1] = 3 := by
+  unfold clipObjective
+  norm_num [Fin.sum_univ_two, show Finset.Ici (0 : Fin 2) = {0, 1} by decide,
+    show Finset.Ici (1 : Fin 2) = {1} by decide]
 
 private def zeroRead : Variant := ⟨1, 0, 2, by decide, by decide⟩
 
@@ -80,40 +110,5 @@ example : ¬ ConvexOn ℝ Set.univ (fun s : ℝ =>
   simp only [singletonLoss, smul_eq_mul, mul_zero, zero_add] at h
   rw [show 1 / 2 * (2 * Real.log 4) = Real.log 4 by ring] at h
   norm_num [Real.sigmoid_def, Real.exp_neg, two_mul, Real.exp_add, Real.exp_log] at h
-
-private noncomputable def y : Fin 3 → ℝ := ![0, 1 / 4, 1]
-private def a : Fin 3 → ℝ := ![1, 1, 2]
-
-private theorem apos (i : Fin 3) : 0 < a i := by fin_cases i <;> norm_num [a]
-
--- The unpenalized vector is recovered even with unequal precisions.
-example (x : Fin 3 → ℝ) :
-    IsMinOn (quadraticObjective a y (fun _ _ => 1) 0) Set.univ x ↔ x = ![0, 1 / 4, 1] :=
-  quadraticFit_zero_iff a y apos _ _
-
--- Full fusion is at the weighted mean 9/16, not the ordinary mean 5/12.
-example (x : Fin 3 → ℝ) : IsMinOn (quadraticObjective a y (fun _ _ => 1) 2) Set.univ x ↔
-    x = fun _ => 9 / 16 := by
-  apply completeFusion_of_bound a y apos _ _ (0 : Fin 3)
-  · norm_num [a, y, Fin.sum_univ_three]
-  · intro i _; fin_cases i <;> norm_num [a, y]
-
--- Before complete fusion the tied low cluster has shifted up from its raw mean of zero.
--- The third fit shifts down by twice as much; all three still sum to one.
-example : IsMinOn (quadraticObjective (fun _ => 1) ![0, 0, 1] (fun _ _ => 1) (1 / 6))
-    Set.univ (![1 / 6, 1 / 6, 2 / 3] : Fin 3 → ℝ) := by
-  apply isMinOn_univ_iff.mpr
-  intro z
-  norm_num [quadraticObjective, fusionPenalty, Fin.sum_univ_three, abs_sub_comm (z 2) (z 0),
-    abs_sub_comm (z 2) (z 1), abs_sub_comm (z 1) (z 0)]
-  nlinarith only [sq_nonneg (z 0 - 1 / 6), sq_nonneg (z 1 - 1 / 6), sq_nonneg (z 2 - 2 / 3),
-    abs_nonneg (z 0 - z 1), neg_le_abs (z 0 - z 2), neg_le_abs (z 1 - z 2)]
-
--- Disconnected variants need not fuse, however high the tuning parameter is.
-example (lam : ℝ≥0) : IsMinOn (quadraticObjective a y (fun _ _ => 0) lam) Set.univ y := by
-  have h := (quadraticFit_zero_iff a y apos (fun _ _ => 0) y).mpr rfl
-  apply isMinOn_univ_iff.mpr
-  intro z
-  simpa [quadraticObjective, fusionPenalty] using isMinOn_univ_iff.mp h z
 
 end DomainsTest.Biology.CancerGenomics.PenalizedPrevalenceClustering
