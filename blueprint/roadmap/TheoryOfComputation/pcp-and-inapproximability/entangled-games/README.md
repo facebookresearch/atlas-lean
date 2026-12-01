@@ -1,4 +1,4 @@
-# Entangled games and repetition
+# Entangled games
 
 - [Threshold parallel repetition for finite entangled games](entangled-threshold-repetition.md)
 
