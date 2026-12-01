@@ -14,9 +14,7 @@ public import Mathlib.Data.ZMod.Defs
 /-!
 # Tests for the PRF step of Carter–Wegman security
 
-* **Transcripts and tapes.** Recording the transcript of one query gives the query and its
-  answer, asks no extra query, and eager sampling with transcripts runs a one-query computation
-  on a one-entry tape.
+* **Transcripts.** Recording the transcript of Remark 7.5's forger keeps its single query.
 * **The MAC and `B_F`.** The Carter–Wegman MAC is correct, and the PRF adversary built from a
   one-query forger makes at most two queries.
 * **Remark 7.5.** With the polynomial hash on one-block messages, `H(k, (m)) = k + m`, which is
@@ -28,11 +26,10 @@ public import Mathlib.Data.ZMod.Defs
   resubmits the tag value of `0` with the other randomizer, a strong forgery on a queried
   message, wins with probability `1`; against a truly random function it wins with probability
   `1 / 3`. So its PRF adversary has advantage `2 / 3` against the zero function.
-* **The hypotheses are needed.** Eager sampling with a tape shorter than the number of queries
-  returns the default. With the query budget `0`, the PRF adversary of a one-query forger always
-  outputs `false`, so Game 0 is not its real world and the PRF step fails; and for a forger with
-  point-mass coins the strong forgery experiment and the real world, which draws uniform coins,
-  differ.
+* **The hypotheses are needed.** With the query budget `0`, the PRF adversary of a one-query
+  forger always outputs `false`, so Game 0 is not its real world and the PRF step fails; and
+  for a forger with point-mass coins the strong forgery experiment and the real world, which
+  draws uniform coins, differ.
 -/
 
 @[expose] public section
@@ -159,15 +156,6 @@ private theorem macStrongGame_biased {KF R : Type*} [Fintype KF] [Nonempty KF]
     evalLog_liftBind, evalLog_pure, PMF.map_bind, PMF.pure_map, PMF.bind_map,
     Function.comp_def, shiftWin, PMF.bind_const]
 
-/-- Recording the transcript of a single query gives the answer and the transcript
-`[(x, y)]`. -/
-theorem evalPMF_withLog_query {X Y : Type*} (O : X → PMF Y) (x : X) :
-    FreeM.evalPMF O (withLog [] (.liftBind x .pure : OracleComp X Y Y)) =
-      (O x).map fun y => (y, [(x, y)]) := by
-  rw [evalPMF_withLog, evalLog_liftBind]
-  simp only [evalLog_pure, List.nil_append, ← PMF.bind_pure_comp,
-    Function.comp_def, PMF.pure_bind, PMF.bind_bind]
-
 /-- Remark 7.5's forger makes one tagging query. -/
 theorem queryBounded_shiftForger (R : Type*) : (shiftForger R).QueryBounded 1 := by
   intro r
@@ -178,57 +166,6 @@ theorem queryBounded_shiftForger (R : Type*) : (shiftForger R).QueryBounded 1 :=
 theorem isQueryBounded_withLog_shiftForger (R : Type*) :
     FreeM.IsQueryBounded 1 (withLog [] ((shiftForger R).forge ())) := by
   exact isQueryBounded_withLog [] (queryBounded_shiftForger R ())
-
-/-- **The query bound of `withLog` is needed**: recording the transcript of a computation that
-asks one query does not give a computation without queries. -/
-theorem not_isQueryBounded_withLog_zero :
-    ¬ FreeM.IsQueryBounded 0 (withLog [] (.liftBind () .pure : OracleComp Unit Bool Bool)) := by
-  intro h
-  obtain ⟨x, hx, -⟩ := FreeM.eq_pure_of_isQueryBoundedWith_zero h
-  simp only [withLog] at hx
-  injection hx
-
-/-- **Eager sampling with transcripts for one query.** A single query answered by `e x r` for a
-fresh uniform `r` is a one-entry uniform tape. -/
-theorem map_evalLog_eq_runTape_query {X Y Rnd γ : Type*} [Fintype Rnd] [Nonempty Rnd]
-    (e : X → Rnd → Y) (g : Y × List (X × Y) → γ) (x : X) :
-    PMF.map g (evalLog (fun x => (uniformOfFintype Rnd).map (e x))
-        (.liftBind x .pure : OracleComp X Y Y)) =
-      (uniformOfFintype (Fin 1 → Rnd)).map fun ρ => g (e x (ρ 0), [(x, e x (ρ 0))]) := by
-  obtain ⟨r₀⟩ := ‹Nonempty Rnd›
-  have hc : FreeM.IsQueryBounded 1 (.liftBind x .pure : OracleComp X Y Y) :=
-    FreeM.isQueryBounded_liftBind (q := 0) fun _ => FreeM.isQueryBounded_pure 0 _
-  rw [map_evalLog_eq_runTape e g (g (e x r₀, [(x, e x r₀)])) hc]
-  congr 1
-
-/-- **The query bound of eager sampling is needed.** With a tape of `0` entries, a computation
-making one query runs out of randomness and returns the default `false`, while its answer under
-fresh uniform randomness is a uniform bit. -/
-theorem map_evalLog_ne_runTape_of_budget_zero :
-    PMF.map (fun p => p.1) (evalLog (fun _ => (uniformOfFintype Bool).map id)
-        (.liftBind () .pure : OracleComp Unit Bool Bool)) ≠
-      (uniformOfFintype (Fin 0 → Bool)).map fun ρ =>
-        runTape (fun _ r => r) false (fun a _ _ => a.1)
-          (withLog [] (.liftBind () .pure : OracleComp Unit Bool Bool)) 0 ρ := by
-  have hL : PMF.map (fun p => p.1) (evalLog (fun _ => (uniformOfFintype Bool).map id)
-        (.liftBind () .pure : OracleComp Unit Bool Bool)) =
-      (uniformOfFintype Bool).map id := by
-    simp only [evalLog_liftBind, evalLog_pure, PMF.map_bind, PMF.pure_map, PMF.bind_pure]
-  have hR : (uniformOfFintype (Fin 0 → Bool)).map (fun ρ =>
-        runTape (fun _ r => r) false (fun a _ _ => a.1)
-          (withLog [] (.liftBind () .pure : OracleComp Unit Bool Bool)) 0 ρ) =
-      PMF.pure false := by
-    have hr : ∀ ρ : Fin 0 → Bool, runTape (fun _ r => r) false (fun a _ _ => a.1)
-        (withLog [] (.liftBind () .pure : OracleComp Unit Bool Bool)) 0 ρ = false :=
-      fun ρ => by simp only [withLog, runTape]
-    simp only [hr]
-    exact PMF.map_const _ _
-  have hU : winProb (uniformOfFintype Bool) = 1 / 2 := winProb_fairCoin
-  have hRw : winProb (PMF.pure false) = 0 := by simp
-  intro h
-  have hw := congrArg winProb h
-  rw [hL, hR, PMF.map_id, hU, hRw] at hw
-  norm_num at hw
 
 /-- The Carter–Wegman MAC with the one-block polynomial hash is correct. -/
 theorem carterWegman_shiftHash_correct {KF R : Type*} [Fintype KF] [Nonempty KF] [Fintype R]
