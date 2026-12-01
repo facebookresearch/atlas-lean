@@ -119,8 +119,8 @@ This supplies the infinite set `L` of primes `ℓ` with a place `λ_ℓ` of degr
 §8.5 of Deligne–Serre.
 
 Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.2, p. 525, and §8.5, p. 525 ("l'ensemble L des nombres premiers l qui sont
-totalement décomposés dans K"), by the Chebotarev density theorem. -/
+7 (1974), 507–530, §8.2, p. 525 («Soit L l'ensemble des nombres premiers l qui se décomposent
+complètement dans K»), and §8.5, p. 525, by the Chebotarev density theorem. -/
 theorem infinite_primes_surjective (hCheb : ChebotarevDensity) (K : Type*) [Field K]
     [NumberField K] :
     {p : ℕ | p.Prime ∧ ∃ r : 𝓞 K →+* ZMod p, Function.Surjective r}.Infinite := by
