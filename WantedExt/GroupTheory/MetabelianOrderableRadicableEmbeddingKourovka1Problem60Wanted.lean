@@ -39,9 +39,9 @@ Kokorin). UnsolvedMath record UM-00700052 (`KOU-1.60`), dataset ulamai/UnsolvedM
 
 "Orderable" is the Kokorin-Kopytov sense of the problem list (fully ordered): `G` admits a linear
 order invariant under multiplication on both sides (`IsOrderable`). Metabelian means derived length
-at most `2` (`derivedSeries G 2 = ⊥`); radicable means every element has an `n`-th root for every `n
-≥ 1`. The embedding is an injective group homomorphism, as the problem asks; the target group is
-taken in `Type`.
+at most `2` (`Subgroup.derivedSeries G 2 = ⊥`); radicable means every element has an `n`-th root for
+every `n ≥ 1`. The embedding is an injective group homomorphism, as the problem asks; the target
+group is taken in `Type`.
 -/
 
 /-- `G` is radicable: every element has an `n`-th root for every `n ≥ 1`. -/

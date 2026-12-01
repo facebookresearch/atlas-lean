@@ -30,8 +30,8 @@ Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Pro
 Veretennikov). UnsolvedMath record UM-00701348 (`KOU-17.46`), dataset ulamai/UnsolvedMath v1.8.0.
 
 The target is the bound of the resolution: derived length at most `4`, that is `G⁽⁴⁾ = 1`
-(`derivedSeries G 4 = ⊥`), for every prime `p`. The derived subgroup of `⟨x, y⟩` is the commutator
-`⁅⟨x, y⟩, ⟨x, y⟩⁆` of subgroups.
+(`Subgroup.derivedSeries G 4 = ⊥`), for every prime `p`. The derived subgroup of `⟨x, y⟩` is the
+commutator `⁅⟨x, y⟩, ⟨x, y⟩⁆` of subgroups.
 -/
 
 /-- **Kourovka Problem 17.46, with the bound $4$.** The statement that for every prime $p$ and
