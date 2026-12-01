@@ -67,23 +67,6 @@ public theorem_wanted kBoxPaths_decomposition {k : ℕ} (hk : 1 ≤ k) (w : List
         w = (List.ofFn fun i => μ i ++ [U]).flatten ++ List.replicate k D ++ [L]
 
 
-/-- **Counting tailed $k$-box paths.** Let $k \ge 1$ and $n \ge 1$, and let $T$ be the number of
-$k$-box paths of size $n$ that end with $U^{k+1} D^k L$. Then
-$((k+2)(n-1)+1) \cdot T = \binom{(k+2)(n-1)+1}{n-1}$, and if $n \ge 2$ then also
-$(n-1) \cdot T = \binom{(k+2)(n-1)}{n-2}$.
-
-Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
-Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Proposition 7
-(`jis-2024-24.2.4-prop-7`). -/
-public theorem_wanted card_tailed_kBoxPaths {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
-    ((k + 2) * (n - 1) + 1) *
-        ((kBoxPaths k n).filter fun w =>
-          List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card =
-      ((k + 2) * (n - 1) + 1).choose (n - 1) ∧
-    (2 ≤ n → (n - 1) * ((kBoxPaths k n).filter fun w =>
-          List.replicate (k + 1) U ++ List.replicate k D ++ [L] <:+ w).card =
-      ((k + 2) * (n - 1)).choose (n - 2))
-
 /-- **Long-ascent functional equations for $k$-box paths.** Let $\acute F_k(t, x)$ be the
 long-ascent generating function of $k$-box paths and $\acute G_k(t, x)$ that of augmented
 $k$-Dyck paths, including the empty path, both in $\mathbb{Z}[t][[x]]$. Then for every $k \ge 1$
