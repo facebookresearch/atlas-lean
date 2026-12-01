@@ -11,8 +11,7 @@ module
 public import MathlibExt.Algebra.Lie.Sl2LefschetzDecomposition
 public import MathlibExt.LinearAlgebra.ExteriorPower.Lefschetz
 
-import Mathlib.LinearAlgebra.DFinsupp
-import Mathlib.LinearAlgebra.ExteriorPower.Basis
+import Mathlib.LinearAlgebra.ExteriorPower.Basic
 
 /-!
 # The Lefschetz decomposition of an exterior algebra
@@ -32,11 +31,10 @@ Lefschetz pair of length `2 n` (`ExteriorAlgebra.isLefschetzPair_lefschetzOp`), 
 * primitive vectors vanish in degrees `k > n`, and for `k ≤ n` a `k`-vector `α` is primitive if and
   only if `Lⁿ⁻ᵏ⁺¹ α = 0` (`ExteriorAlgebra.dualLefschetzOp_eq_zero_iff_pow_lefschetzOp_eq_zero`).
 
-The last point rests on a general fact about Lefschetz pairs, proved first: in every degree `k`,
-with `m = max(0, n - k + 1)` (the subtraction taken in `ℤ`), the primitive vectors are exactly the
-vectors `x` with `Lᵐ x = 0`
-(`Module.End.IsLefschetzPair.mem_lefschetzPrimitive_iff_pow_apply_eq_zero`). For `k > n` the
-exponent is `0`, so `Lᵐ` is the identity and both sides say `x = 0`.
+The last point is the exterior-algebra case of the primitive criterion for Lefschetz pairs over a
+field of characteristic zero,
+`Module.End.IsLefschetzPair.mem_lefschetzPrimitive_iff_pow_apply_eq_zero`, proved in
+`MathlibExt.Algebra.Lie.Sl2LefschetzDecomposition`.
 
 ## References
 
@@ -51,59 +49,6 @@ exponent is `0`, so `Lᵐ` is the identity and both sides say `x = 0`.
 open Module Finset
 
 noncomputable section
-
-namespace Module.End.IsLefschetzPair
-
-variable {K A : Type*} [Field K] [CharZero K] [AddCommGroup A] [Module K A]
-  {L Λ : Module.End K A} {grade : ℤ → Submodule K A} {n : ℕ}
-
-/-- **Primitive vectors are those killed by `Lᵐ`, `m = max(0, n - k + 1)`.** For a Lefschetz pair
-`L`, `Λ` of length `2 n` for `grade` and `x ∈ grade k` (`k : ℤ`), `x` is primitive (`Λ x = 0`) if
-and only if `Lᵐ x = 0`, where `m = (n - k + 1).toNat = max(0, n - k + 1)`, the subtraction taken in
-`ℤ`. For `k ≤ n` this is `Lⁿ⁻ᵏ⁺¹ x = 0`; for `k > n` the exponent is `0`, so `Lᵐ` is the identity
-and both sides say `x = 0`. -/
-theorem mem_lefschetzPrimitive_iff_pow_apply_eq_zero (h : IsLefschetzPair L Λ grade n)
-    {k : ℤ} {x : A} (hx : x ∈ grade k) :
-    x ∈ lefschetzPrimitive Λ grade k ↔ (L ^ (n - k + 1).toNat) x = 0 := by
-  classical
-  rcases lt_or_ge (n : ℤ) k with hk | hk
-  · rw [show (n - k + 1).toNat = 0 by omega, pow_zero, one_apply_eq_self]
-    exact ⟨fun hp => h.eq_zero_of_mem_lefschetzPrimitive_of_lt hp hk,
-      fun h0 => h0 ▸ Submodule.zero_mem _⟩
-  refine ⟨fun hp => h.pow_apply_eq_zero_of_mem_lefschetzPrimitive hp (by omega), fun h0 => ?_⟩
-  set m := (n - k + 1).toNat
-  rw [← h.iSup_map_pow_lefschetzPrimitive k, Submodule.mem_iSup_iff_exists_finsupp] at hx
-  obtain ⟨f, hf, rfl⟩ := hx
-  -- Apply `L ^ m` to the decomposition and use independence in degree `k + 2 m`.
-  rw [Finsupp.sum, map_sum] at h0
-  have hind := (iSupIndep_iff_finsetSum_eq_zero_imp_eq_zero _).mp
-    (h.iSupIndep_map_pow_lefschetzPrimitive (k + 2 * m))
-  have hmem : ∀ r ∈ f.support.map (addRightEmbedding m), (L ^ m) (f (r - m)) ∈
-      (lefschetzPrimitive Λ grade (k + 2 * m - 2 * r)).map (L ^ r) := by
-    intro r hr
-    obtain ⟨r, -, rfl⟩ := mem_map.mp hr
-    obtain ⟨p, hp, hpr⟩ := hf r
-    simp only [addRightEmbedding_apply, Nat.add_sub_cancel, ← hpr]
-    rw [← mul_apply_eq_comp, ← pow_add, add_comm m r]
-    refine Submodule.mem_map_of_mem ?_
-    rwa [show k + 2 * (m : ℤ) - 2 * ((r + m : ℕ) : ℤ) = k - 2 * r by push_cast; ring]
-  have hzero := hind _ (fun r => (L ^ m) (f (r - m))) hmem (by rw [sum_map]; simpa using h0)
-  -- Every component of positive index vanishes, by injectivity of `L ^ (m + r)`.
-  have hcomp : ∀ r ∈ f.support, r ≠ 0 → f r = 0 := by
-    intro r hr hr0
-    have := hzero (r + m) (mem_map_of_mem _ hr)
-    simp only [Nat.add_sub_cancel] at this
-    obtain ⟨p, hp, hpr⟩ := hf r
-    rw [← hpr, ← mul_apply_eq_comp, ← pow_add,
-      h.pow_apply_eq_zero_iff_of_mem_lefschetzPrimitive hp (by omega)] at this
-    rw [← hpr, this, map_zero]
-  rw [Finsupp.sum, sum_eq_single 0 (fun r hr hr0 => hcomp r hr hr0)
-    (fun h0 => by simp [Finsupp.notMem_support_iff.mp h0])]
-  obtain ⟨p, hp, hpr⟩ := hf 0
-  rw [← hpr, pow_zero, one_apply_eq_self]
-  simpa using hp
-
-end Module.End.IsLefschetzPair
 
 namespace ExteriorAlgebra
 
@@ -129,18 +74,7 @@ end Grade
 
 variable {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
 
-/-- For a finite-dimensional vector space `W`, exterior powers of degree above the dimension vanish:
-`⋀ᵏ W = ⊥` if `finrank K W < k`. (In infinite dimension `finrank K W = 0` by convention, but the
-exterior powers need not vanish.) -/
-theorem exteriorPower_eq_bot_of_finrank_lt [FiniteDimensional K W] {k : ℕ}
-    (hk : finrank K W < k) : ⋀[K]^k W = ⊥ := by
-  rw [← Submodule.finrank_eq_zero, exteriorPower.finrank_eq, Nat.choose_eq_zero_of_lt hk]
-
 variable {κ : Type*} [Fintype κ] (e : Basis (κ ⊕ κ) K W)
-
-include e in
-private theorem finrank_eq_two_mul : finrank K W = 2 * Fintype.card κ := by
-  rw [finrank_eq_card_basis e, Fintype.card_sum, two_mul]
 
 /-- **`L` and `Λ` form a Lefschetz pair** for the grading of the exterior algebra by exterior
 powers. For a basis `e` of `W` indexed by `n = Fintype.card κ` pairs, the pair has length `2 n`
@@ -177,9 +111,11 @@ theorem isLefschetzPair_lefschetzOp :
   grade_eq_bot_of_lt k hk := exteriorGrade_of_neg hk
   grade_eq_bot_of_gt k hk := by
     lift k to ℕ using (by omega)
-    have := Module.Finite.of_basis e
-    rw [exteriorGrade_natCast, exteriorPower_eq_bot_of_finrank_lt
-      (by rw [finrank_eq_two_mul e]; omega)]
+    rw [exteriorGrade_natCast]
+    have : Subsingleton (⋀[K]^k W) :=
+      exteriorPower.subsingleton_of_span_eq_top_of_card_lt (R := K) (g := e) e.span_eq k
+        (by rw [Nat.card_eq_fintype_card, Fintype.card_sum]; omega)
+    exact Submodule.subsingleton_iff_eq_bot.mp this
 
 variable [CharZero K]
 
