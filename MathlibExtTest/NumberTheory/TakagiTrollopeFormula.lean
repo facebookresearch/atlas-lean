@@ -14,10 +14,22 @@ import MathlibExt.NumberTheory.TakagiTrollopeFormula
 
 open Finset MetaMathlibExt
 
--- At `r = 0` the correction term vanishes, and the formula reads `S₁(2 ^ k) = 2 ^ k k / 2`.
+-- At `r = 0` the theorem reduces to `S₁(2 ^ k) = 2 ^ k k / 2`, because `τ(0) = 0` and
+-- `log₂ 1 = 0`. Here `k = 3`, so the digit sum of `0, …, 7` is `12`.
 example : ((∑ i ∈ range (2 ^ 3 + 0), (Nat.digits 2 i).sum : ℕ) : ℝ) = 12 := by
-  have : (∑ i ∈ range (2 ^ 3 + 0), (Nat.digits 2 i).sum) = 12 := by decide
-  rw [this]; norm_num
+  have h := sum_hammingWeight_range_eq_trollope 3 0 (by norm_num)
+  have hτ : takagiNewdef 0 (((3 : ℕ) : ℤ) - 1) = 0 := by
+    rw [takagi_dyadic_eq_dcDNodes_div 3 0 (by norm_num)]
+    have : dcDNodes (2 ^ 3 + 0) = 0 := by
+      rw [show 2 ^ 3 + 0 = 2 * (2 * (2 * 1)) by norm_num, dcDNodes_two_mul (by norm_num),
+        dcDNodes_two_mul (by norm_num), dcDNodes_two_mul (by norm_num), dcDNodes_one]
+    rw [this]; simp
+  have hlog : Real.logb 2 (((2 ^ 3 + 0 : ℕ)) : ℝ) = 3 := by
+    rw [show (((2 ^ 3 + 0 : ℕ)) : ℝ) = 2 ^ 3 by norm_num, Real.logb_pow, Real.logb_self_eq_one
+      (by norm_num)]
+    norm_num
+  rw [h, hτ, hlog]
+  norm_num
 
 -- A client can apply the public theorem with a concrete `k` and `r`.
 example :
