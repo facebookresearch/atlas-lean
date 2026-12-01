@@ -17,15 +17,20 @@ public import MathlibExt.Probability.Distributions.Multinomial
 /-!
 # Λ-Fleming–Viot processes with finite-alleles mutation, and Bayesian inference of `Λ`
 
-Fix `d` genetic types, a mutation rate `θ`, a mutation matrix `M` (`M j i` is the probability
-that a mutant of type `j` has type `i`) and a finite measure `Λ` on `[0, 1]` (a measure on
-`unitInterval`, as in `LambdaCoalescent`). The **Λ-Fleming–Viot process with recurrent,
-finite-sites, finite-alleles mutation** (Koskela, Jenkins and Spanò 2018, Section 2) is the
-Markov process on the simplex of type frequencies
+Fix `d` genetic types, a mutation parameter `θ`, a mutation matrix `M` (`M j i` is the
+probability that a mutant of type `j` has type `i`) and a finite measure `Λ` on `[0, 1]` (a
+measure on `unitInterval`, as in `LambdaCoalescent`). The **Λ-Fleming–Viot process with
+recurrent, finite-sites, finite-alleles mutation** (Koskela, Jenkins and Spanò 2018, Section 2)
+is the Markov process on the simplex of type frequencies
 `S_d = {x ∈ [0, 1]^d : ∑ᵢ xᵢ = 1}` (`freqSimplex d`) with generator (`generator`)
 
-`𝒢 f(x) = Λ{0} / 2 · ∑ᵢⱼ xᵢ (δᵢⱼ - xⱼ) ∂ᵢ∂ⱼ f(x) + θ ∑ᵢⱼ xⱼ (Mⱼᵢ - δᵢⱼ) ∂ᵢ f(x)`
+`𝒢 f(x) = Λ{0} / 2 · ∑ᵢⱼ xᵢ (δᵢⱼ - xⱼ) ∂ᵢ∂ⱼ f(x) + θ / 2 · ∑ᵢⱼ xⱼ (Mⱼᵢ - δᵢⱼ) ∂ᵢ f(x)`
 `  + ∫_{(0,1]} ∑ᵢ xᵢ (f((1 - r) x + r eᵢ) - f(x)) r⁻² Λ(dr)`.
+
+Units follow the library convention (`Domains/Biology/README.md`): in the time unit of the
+generator, a pair of lineages coalesces at rate `Λ [0, 1]` (`1` for the probability measures of
+the source), and mutations fall on each lineage at rate `θ / 2`. The source's mutation rate
+`θ`, in its equation (1), is this `θ / 2`.
 
 Its genealogy is the Λ-coalescent with mutation: a sample of `n` individuals drawn from the
 population at a time has the law of the leaves of the coalescent tree, whose blocks merge at
@@ -39,12 +44,15 @@ This file sets up the objects of the source's statements; it constructs no proce
 * `IsTransitionSemigroup θ M Λ κ`: `κ t` is the transition kernel `P_t` of the process at time
   `t ≥ 0`: Markov kernels with `κ 0 x = δₓ` whose moments solve the Kolmogorov forward
   equation `P_t' = P_t 𝒢` on polynomials, `d/dt ∫ p d(κ t x) = ∫ 𝒢 p d(κ t x)` for every
-  polynomial `p` (Dynkin's formula). As `𝒢` maps polynomial functions of degree at most `n`
-  on `S_d` to such functions, these equations form, for each `n`, a closed linear system, so
-  they determine every moment of `κ t x`, hence `κ t x` (a measure on a compact set is
-  determined by its moments).
-* `simplexVolume d`: the `(d - 1)`-dimensional Hausdorff measure on `S_d`, a constant multiple
-  of its Lebesgue measure, against which the source takes its densities.
+  polynomial `p` (Dynkin's formula). For a finite `Λ`, as `𝒢` maps polynomial functions of
+  degree at most `n` on `S_d` to such functions, these equations form, for each `n`, a closed
+  linear system, so they determine every moment of `κ t x`, hence `κ t x` (a measure on a
+  compact set is determined by its moments).
+* `simplexVolume d`: the `(d - 1)`-dimensional Hausdorff measure on `S_d`, against which the
+  densities are taken. The source takes its densities "with respect to the `d`-dimensional
+  Lebesgue measure `dx`"; as the simplex is null for that measure, this is read as Lebesgue
+  measure on the simplex in the `d - 1` coordinates `x₁, …, x_{d-1}`, of which `simplexVolume d`
+  is a constant multiple (remark below).
 * `sampleCounts ξ n`: the type counts of the first `n` sampled individuals.
 * `IsTypeSample μ X ξ P`: `X` has law `μ`, and given `X` the types `ξ j` of the sampled
   individuals are independent with law `X` (a sample from the population at one time).
@@ -75,7 +83,7 @@ open scoped ENNReal
 
 noncomputable section
 
-namespace MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
+namespace Domains.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
 
 variable {d : ℕ}
 
@@ -85,31 +93,36 @@ def freqSimplex (d : ℕ) : Set (Fin d → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1}
 
 /-- **Lebesgue measure on the simplex of type frequencies**, taken as the `(d - 1)`-dimensional
-Hausdorff measure of `Fin d → ℝ` on `S_d`. It is a translation-invariant, locally finite and
-nonzero measure on the hyperplane `∑ᵢ xᵢ = 1`, so a constant multiple of the Lebesgue measure
-`dx₁ ⋯ dx_{d-1}` of the coordinates `x₁, …, x_{d-1}`; constant multiples change no statement
-about densities used here (whether a density exists, or a ratio of densities at a point). -/
+Hausdorff measure of `Fin d → ℝ` (with Mathlib's sup metric) on `S_d`.
+
+Remark, not proved here: for `d ≥ 2` it is a translation-invariant, locally finite and nonzero
+measure on the hyperplane `∑ᵢ xᵢ = 1`, so, by uniqueness of Haar measure, a constant multiple
+of the Lebesgue measure `dx₁ ⋯ dx_{d-1}` of the coordinates `x₁, …, x_{d-1}`; for `d = 1` it is
+the point mass of the one-point simplex. Constant multiples change no statement about
+densities used here (whether a density exists, or a ratio of densities at a point). -/
 def simplexVolume (d : ℕ) : Measure (freqSimplex d) :=
   Measure.comap Subtype.val μH[(d : ℝ) - 1]
 
-/-- The **generator of the Λ-Fleming–Viot process** with mutation rate `θ` and mutation matrix
-`M`, applied to a polynomial `p` in the type frequencies and evaluated at `x` (Koskela, Jenkins
-and Spanò 2018, equation (1)):
+/-- The **generator of the Λ-Fleming–Viot process**, for a finite measure `Λ`, with mutation
+parameter `θ` and mutation matrix `M`, applied to a polynomial `p` in the type frequencies and
+evaluated at `x` (Koskela, Jenkins and Spanò 2018, equation (1)):
 
-`𝒢 p(x) = Λ{0} / 2 · ∑ᵢⱼ xᵢ (δᵢⱼ - xⱼ) ∂ᵢ∂ⱼ p(x) + θ ∑ᵢⱼ xⱼ (Mⱼᵢ - δᵢⱼ) ∂ᵢ p(x)
+`𝒢 p(x) = Λ{0} / 2 · ∑ᵢⱼ xᵢ (δᵢⱼ - xⱼ) ∂ᵢ∂ⱼ p(x) + θ / 2 · ∑ᵢⱼ xⱼ (Mⱼᵢ - δᵢⱼ) ∂ᵢ p(x)
   + ∫_{(0,1]} ∑ᵢ xᵢ (p((1 - r) x + r eᵢ) - p(x)) / r² Λ(dr)`,
 
 where `eᵢ` is the `i`-th unit vector. The first term is the Wright–Fisher diffusion of the
 Kingman part `Λ{0}`, the second the mutation drift, and the third the multiple-merger
 reproduction events, in which a fraction `r` of the population is replaced by the offspring
-of one individual, of type `i` with probability `xᵢ`. The source writes `∑ᵢ` outside the
-integral; the sum is taken inside, where the integrand stays bounded as `r → 0` for `x` in the
-simplex, whatever `Λ`. -/
+of one individual, of type `i` with probability `xᵢ`. In this time unit a pair of lineages
+coalesces at rate `Λ [0, 1]`, and mutations fall on each lineage at rate `θ / 2`, the library
+convention (`Domains/Biology/README.md`); the source's mutation rate `θ` is this `θ / 2`. The
+source writes `∑ᵢ` outside the integral; the sum is taken inside, where the integrand is
+integrable for `x` in the simplex and every finite `Λ` (`integrableOn_jump`). -/
 def generator (θ : ℝ) (M : Matrix (Fin d) (Fin d) ℝ) (Λ : Measure I)
     (p : MvPolynomial (Fin d) ℝ) (x : Fin d → ℝ) : ℝ :=
   Λ.real {0} / 2 * ∑ i, ∑ j, x i * ((if i = j then 1 else 0) - x j) *
       eval x (pderiv i (pderiv j p)) +
-    θ * ∑ i, ∑ j, x j * (M j i - if i = j then 1 else 0) * eval x (pderiv i p) +
+    θ / 2 * ∑ i, ∑ j, x j * (M j i - if i = j then 1 else 0) * eval x (pderiv i p) +
     ∫ r in Set.Ioi (0 : I),
       (∑ i, x i * (eval ((1 - (r : ℝ)) • x + (r : ℝ) • Pi.single i 1) p - eval x p)) /
         (r : ℝ) ^ 2 ∂Λ
@@ -167,11 +180,12 @@ private lemma coeff_affineRestrict (p : MvPolynomial (Fin d) ℝ) (x v : Fin d �
     congr 1
     simp [Pi.single_apply]
 
-/-- **The jump part of the generator is a genuine integral.** For `x` in the simplex and a
+/- The jump part of the generator is a genuine integral. For `x` in the simplex and a
 polynomial `p`, `r ↦ ∑ᵢ xᵢ (p((1 - r) x + r eᵢ) - p(x)) / r²` is integrable on `(0, 1]` for
 every finite `Λ`: its numerator is a polynomial in `r` whose constant and linear coefficients
 vanish, the latter because `∑ᵢ xᵢ (eᵢ - x) = 0` when `∑ᵢ xᵢ = 1`, so the quotient is a
-polynomial in `r`, bounded on `[0, 1]`. -/
+polynomial in `r`, bounded on `[0, 1]`. (A comment rather than a docstring: this technical
+lemma gets no page of its own.) -/
 theorem integrableOn_jump (Λ : Measure I) [IsFiniteMeasure Λ] (p : MvPolynomial (Fin d) ℝ)
     {x : Fin d → ℝ} (hx : x ∈ freqSimplex d) :
     IntegrableOn (fun r : I =>
@@ -226,18 +240,20 @@ theorem integrableOn_jump (Λ : Measure I) [IsFiniteMeasure Λ] (p : MvPolynomia
   rw [hnum, hR, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X,
     mul_div_cancel_left₀ _ (pow_ne_zero 2 hr0)]
 
-/-- `κ` is the **transition semigroup of the Λ-Fleming–Viot process** with mutation rate `θ`
-and mutation matrix `M`: for `t ≥ 0`, `κ t x` is the law at time `t` of the process started
-at `x`, that is `P_t f(x) = ∫ f d(κ t x)` (Koskela, Jenkins and Spanò 2018, Section 2). It is
+/-- `κ` is the **transition semigroup of the Λ-Fleming–Viot process**, for a finite measure
+`Λ`, with mutation parameter `θ` (mutations at rate `θ / 2` per lineage, as in `generator`) and
+mutation matrix `M`: for `t ≥ 0`, `κ t x` is the law at time `t` of the process started at `x`,
+that is `P_t f(x) = ∫ f d(κ t x)` (Koskela, Jenkins and Spanò 2018, Section 2). It is
 characterized by its generator (`generator`) on polynomials: each `κ t` (`t ≥ 0`) is a Markov
 kernel, `κ 0 x = δₓ`, and for every polynomial `p` and every `x`, the moment
 `t ↦ ∫ p d(κ t x)` has derivative `∫ 𝒢 p d(κ t x)` on `[0, ∞)` (Dynkin's formula for the
-process, that is the Kolmogorov forward equation `P_t' = P_t 𝒢` on polynomials). These
-conditions determine `κ t x` for `t ≥ 0`: `𝒢` maps the polynomial functions on
-the simplex of degree at most `n` to themselves, so the moments of `κ t x` of degree at most
-`n` solve a linear system of differential equations with initial values the moments of `δₓ`,
-and the moments determine a measure on the compact simplex. Values at `t < 0` are not
-constrained. -/
+process, that is the Kolmogorov forward equation `P_t' = P_t 𝒢` on polynomials).
+
+Remark, not proved here: for a finite `Λ` these conditions determine `κ t x` for `t ≥ 0`.
+`𝒢` maps the polynomial functions on the simplex of degree at most `n` to themselves, so the
+moments of `κ t x` of degree at most `n` solve a linear system of differential equations with
+initial values the moments of `δₓ`, and the moments determine a measure on the compact
+simplex. Values at `t < 0` are not constrained. -/
 structure IsTransitionSemigroup (θ : ℝ) (M : Matrix (Fin d) (Fin d) ℝ) (Λ : Measure I)
     (κ : ℝ → Kernel (freqSimplex d) (freqSimplex d)) : Prop where
   /-- Each `κ t`, `t ≥ 0`, is a Markov kernel. -/
@@ -284,4 +300,4 @@ def samplePosterior (Q : Measure (Measure I)) (μ : Measure I → Measure (freqS
     (c : Fin d → ℕ) (A : Set (Measure I)) : ℝ≥0∞ :=
   (∫⁻ Λ in A, sampleLikelihood (μ Λ) c ∂Q) / ∫⁻ Λ, sampleLikelihood (μ Λ) c ∂Q
 
-end MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
+end Domains.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot

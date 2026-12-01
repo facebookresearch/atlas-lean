@@ -14,8 +14,10 @@ public import Domains.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
 # Tests for the Λ-Fleming–Viot setting
 
 The generator on constants and on the coordinate functions (where only the mutation drift
-survives on the simplex), the type counts, the posterior of the empty set and of everything,
-and a witness that the characterization of the transition semigroup is satisfiable (one type).
+survives on the simplex), the type counts, the Lebesgue measure of the one-point simplex, the
+sampling model (a witness for every number of types), the likelihood of a population with
+known frequencies, the posterior of the empty set and of the set of all measures, and a
+witness that the characterization of the transition semigroup is satisfiable (one type).
 -/
 
 @[expose] public section
@@ -23,9 +25,9 @@ and a witness that the characterization of the transition semigroup is satisfiab
 open MeasureTheory ProbabilityTheory MvPolynomial unitInterval
 open scoped ENNReal
 
-namespace MathlibExtTest.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
+namespace DomainsTest.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
 
-open MathlibExt.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
+open Domains.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
 
 variable {d : ℕ}
 
@@ -35,12 +37,12 @@ example (θ : ℝ) (M : Matrix (Fin d) (Fin d) ℝ) (Λ : Measure I) (a : ℝ) (
   simp [generator]
 
 /-- On the simplex, the generator of the coordinate `xᵢ` is the mutation drift
-`θ (∑ⱼ xⱼ Mⱼᵢ - xᵢ)`: the diffusion has no second derivative to act on, and the jumps move
-`xᵢ` to `(1 - r) xᵢ + r δₖᵢ`, which averages to `xᵢ` over the type `k` of the reproducing
-individual. -/
+`θ / 2 · (∑ⱼ xⱼ Mⱼᵢ - xᵢ)` (mutations at rate `θ / 2` per lineage): the diffusion has no second
+derivative to act on, and the jumps move `xᵢ` to `(1 - r) xᵢ + r δₖᵢ`, which averages to `xᵢ`
+over the type `k` of the reproducing individual. -/
 example (θ : ℝ) (M : Matrix (Fin d) (Fin d) ℝ) (Λ : Measure I) (i : Fin d) {x : Fin d → ℝ}
     (hx : x ∈ freqSimplex d) :
-    generator θ M Λ (X i) x = θ * (∑ j, x j * M j i - x i) := by
+    generator θ M Λ (X i) x = θ / 2 * (∑ j, x j * M j i - x i) := by
   classical
   have hjump : ∀ r : I, (∑ k, x k * (eval ((1 - (r : ℝ)) • x + (r : ℝ) • Pi.single k 1) (X i) -
       eval x (X i))) / (r : ℝ) ^ 2 = 0 := by
@@ -87,12 +89,96 @@ example (ξ : ℕ → Fin d) (n : ℕ) : ∑ i, sampleCounts ξ n i = n := by
   ext k
   simp
 
+/-- The simplex of type frequencies is closed, so measurable. -/
+lemma measurableSet_freqSimplex : MeasurableSet (freqSimplex d) := by
+  have h : freqSimplex d = (⋂ i, {x : Fin d → ℝ | 0 ≤ x i}) ∩ {x | ∑ i, x i = 1} := by
+    ext x
+    simp [freqSimplex]
+  have : IsClosed (freqSimplex d) := by
+    rw [h]
+    exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
+      (isClosed_eq (by fun_prop) continuous_const)
+  exact this.measurableSet
+
+/-- The vertex `eᵢ` of the simplex: a population of type `i` only. -/
+def vertex (i : Fin d) : freqSimplex d :=
+  ⟨Pi.single i 1, fun j => by by_cases h : j = i <;> simp [h], by simp⟩
+
+/-- **The Lebesgue measure of the one-point simplex** (one type) is the point mass of its point:
+the `0`-dimensional Hausdorff measure counts points. -/
+example : simplexVolume 1 = Measure.dirac (vertex 0) := by
+  have hsub : ∀ y : freqSimplex 1, y = vertex 0 := by
+    intro y
+    apply Subtype.ext
+    funext i
+    fin_cases i
+    simpa [vertex] using y.2.2
+  ext s hs
+  rw [simplexVolume, (MeasurableEmbedding.subtype_coe measurableSet_freqSimplex).comap_apply,
+    Measure.dirac_apply' _ hs]
+  have h0 : ((1 : ℕ) : ℝ) - 1 = 0 := by norm_num
+  rw [h0]
+  by_cases hv : vertex 0 ∈ s
+  · have : s = Set.univ := Set.eq_univ_of_forall fun y => hsub y ▸ hv
+    subst this
+    rw [Set.image_univ, Subtype.range_coe, Set.indicator_of_mem (Set.mem_univ _)]
+    have : freqSimplex 1 = {((vertex 0 : freqSimplex 1) : Fin 1 → ℝ)} := by
+      ext y
+      refine ⟨fun hy => ?_, fun hy => ?_⟩
+      · exact congrArg Subtype.val (hsub ⟨y, hy⟩)
+      · rw [Set.mem_singleton_iff.1 hy]
+        exact (vertex 0).2
+    rw [Pi.one_apply, this, Measure.hausdorffMeasure_zero_singleton]
+  · have : s = ∅ := Set.eq_empty_of_forall_notMem fun y hy => hv (hsub y ▸ hy)
+    subst this
+    simp
+
+/-- **The sampling model is satisfiable**, for every number of types: a population made of type
+`i` only, every sampled individual of type `i`, on a one-point probability space. -/
+example (i : Fin d) :
+    IsTypeSample (Measure.dirac (vertex i)) (fun _ : Unit => vertex i) (fun _ _ => i)
+      (Measure.dirac ()) := by
+  classical
+  refine ⟨measurable_const, fun _ => measurable_const, fun n t B hB => ?_⟩
+  rw [setLIntegral_dirac]
+  by_cases hiB : vertex i ∈ B
+  · by_cases ht : ∀ j < n, i = t j
+    · have hset : (fun _ : Unit => vertex i) ⁻¹' B ∩ {_ω | ∀ j < n, i = t j} = Set.univ :=
+        Set.eq_univ_of_forall fun _ => ⟨hiB, ht⟩
+      rw [hset, measure_univ]
+      simp only [hiB, ↓reduceIte]
+      symm
+      refine Finset.prod_eq_one fun j hj => ?_
+      rw [← ht j (Finset.mem_range.1 hj)]
+      simp [vertex]
+    · simp only [not_forall] at ht
+      obtain ⟨j, hj, hij⟩ := ht
+      have hset : (fun _ : Unit => vertex i) ⁻¹' B ∩ {_ω | ∀ j < n, i = t j} = ∅ :=
+        Set.eq_empty_of_forall_notMem fun _ h => hij (h.2 j hj)
+      rw [hset, measure_empty]
+      simp only [hiB, ↓reduceIte]
+      symm
+      refine Finset.prod_eq_zero (Finset.mem_range.2 hj) ?_
+      simp [vertex, Ne.symm hij]
+  · have hset : (fun _ : Unit => vertex i) ⁻¹' B ∩ {_ω | ∀ j < n, i = t j} = ∅ :=
+      Set.eq_empty_of_forall_notMem fun _ h => hiB h.1
+    rw [hset, measure_empty]
+    simp only [hiB, ↓reduceIte]
+
+/-- **The likelihood of a population with known frequencies** `x` is the multinomial
+probability `q(c | x)` of the type counts `c`. -/
+example (x : freqSimplex d) (c : Fin d → ℕ) :
+    sampleLikelihood (Measure.dirac x) c =
+      ENNReal.ofReal (multinomialReal (∑ i, c i) (x : Fin d → ℝ) c) := by
+  rw [sampleLikelihood, lintegral_dirac]
+
 /-- The posterior of the empty set is `0`. -/
 example (Q : Measure (Measure I)) (μ : Measure I → Measure (freqSimplex d)) (c : Fin d → ℕ) :
     samplePosterior Q μ c ∅ = 0 := by
   simp [samplePosterior]
 
-/-- When the evidence is positive and finite, the posterior of every measure is `1`. -/
+/-- When the evidence is positive and finite, the posterior of the set of all measures is
+`1`. -/
 example (Q : Measure (Measure I)) (μ : Measure I → Measure (freqSimplex d)) (c : Fin d → ℕ)
     (h0 : ∫⁻ Λ, sampleLikelihood (μ Λ) c ∂Q ≠ 0) (htop : ∫⁻ Λ, sampleLikelihood (μ Λ) c ∂Q ≠ ∞) :
     samplePosterior Q μ c Set.univ = 1 := by
@@ -124,4 +210,4 @@ example (θ : ℝ) (Λ : Measure I) (M : Matrix (Fin 1) (Fin 1) ℝ) (hM : ∑ j
     simp only [Kernel.id_apply, integral_dirac, hG]
     exact hasDerivWithinAt_const _ _ _
 
-end MathlibExtTest.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
+end DomainsTest.Biology.PopulationGenetics.Coalescent.LambdaFlemingViot
