@@ -34,6 +34,8 @@ and `sum_trib_mul_tetra` (in `FibStepConvolutionTribonacciTetranacci`).
   Numbers*, Journal of Integer Sequences 27 (2024), Article 24.8.8, pp. 4–5, Theorem 1 and
   Corollary 2, <https://cs.uwaterloo.ca/journals/JIS/VOL27/Gryszka/gryszka12.html>.
   Theorem 24 supplies the two generating-function differences for the general triple product.
+  The window identity is Lemma 39 of the same paper. The proof compares two
+  successive recurrence windows and groups the sum into blocks of length m.
 * Robert Frontczak, *Some Fibonacci-Lucas-Tribonacci-Lucas Identities*, The Fibonacci Quarterly
   56 (2018), pp. 263–274, Theorem 2.1, credited by Frontczak and Gryszka for the
   Fibonacci–tribonacci case of Corollary 2.
@@ -96,6 +98,64 @@ private lemma fibStep_add_two (m n : ℕ) :
   simp only [length_fibStepSeq, Nat.sub_self, List.getD_cons_zero]
   exact Finset.sum_congr rfl fun j hj =>
     getD_fibStepSeq m (n + 1) _ (by have := (Finset.mem_Icc.mp hj).1; omega)
+
+private lemma fibStep_eq_sum_prev (m n : ℕ) (hm : 2 ≤ m) :
+    fibStep m (n + m) = ∑ k ∈ Finset.range m, fibStep m (n + k) := by
+  have hr := fibStep_add_two m (n + m - 2)
+  rw [show n + m - 2 + 2 = n + m by omega] at hr
+  rw [hr]
+  refine Finset.sum_bij (fun j _ => m - j) ?_ ?_ ?_ ?_
+  · intro j hj
+    have hj' := Finset.mem_Icc.mp hj
+    exact Finset.mem_range.mpr (by omega)
+  · intro i hi j hj h
+    have hi' := Finset.mem_Icc.mp hi
+    have hj' := Finset.mem_Icc.mp hj
+    omega
+  · intro k hk
+    have hk' := Finset.mem_range.mp hk
+    exact ⟨m - k, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
+  · intro j hj
+    have hj' := Finset.mem_Icc.mp hj
+    congr 1
+    omega
+
+/-- **Sum of $2m + 2$ consecutive Fibonacci $m$-step numbers.** Write $F^{(m)}_n$ for the
+Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each later term is the sum of
+the $m$ terms before it, terms at negative indices being $0$). For every natural number $m \ge 2$
+and every natural number $n$,
+$$\sum_{k=0}^{2m+1} F^{(m)}_{n+k} = 4 F^{(m)}_{n+2m}.$$
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Lemma 39. -/
+theorem sum_fibStep_window (m n : ℕ) (hm : 2 ≤ m) :
+    ∑ k ∈ Finset.range (2 * m + 2), fibStep m (n + k) =
+      4 * fibStep m (n + 2 * m) := by
+  have hfirst := fibStep_eq_sum_prev m n hm
+  have hsecond := fibStep_eq_sum_prev m (n + m) hm
+  have hshift : (∑ k ∈ Finset.range m, fibStep m (n + m + (k + 1))) =
+      fibStep m (n + m + 1 + m) := by
+    rw [fibStep_eq_sum_prev m (n + m + 1) hm]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    congr 1
+    omega
+  -- The two decompositions of the same window give the one-step difference.
+  let f (k : ℕ) := fibStep m (n + m + k)
+  have hdiff := (Finset.sum_range_succ f m).symm.trans (Finset.sum_range_succ' f m)
+  change (∑ k ∈ Finset.range m, fibStep m (n + m + k)) + fibStep m (n + m + m) =
+    (∑ k ∈ Finset.range m, fibStep m (n + m + (k + 1))) + fibStep m (n + m) at hdiff
+  rw [← hsecond, hshift] at hdiff
+  have hwindow : (∑ k ∈ Finset.range (m + m), fibStep m (n + k)) =
+      fibStep m (n + m) + fibStep m (n + m + m) := by
+    rw [Finset.sum_range_add, ← hfirst]
+    congr 1
+    simpa only [Nat.add_assoc] using hsecond.symm
+  rw [show 2 * m + 2 = m + m + 1 + 1 by omega, Finset.sum_range_succ,
+    Finset.sum_range_succ, hwindow]
+  rw [show n + (m + m) = n + m + m by omega, show n + (m + m + 1) = n + m + 1 + m by omega,
+    show n + 2 * m = n + m + m by omega]
+  omega
 
 /-- **Alternating sum of the tribonacci numbers.** Write $T_n$ for the tribonacci numbers (the
 Fibonacci $3$-step numbers $F^{(3)}_n$). For every integer $n \ge 0$,
