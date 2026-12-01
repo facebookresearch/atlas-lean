@@ -36,7 +36,7 @@ imported).
 
 open Filter Topology
 
-/-- The set of integers divisible by some `d ≡ 1 (mod m)` with `1 < d < exp(m^α)`. -/
+/-- The set of natural numbers divisible by some `d ≡ 1 (mod m)` with `1 < d < exp(m^α)`. -/
 def oneModDivisible (m : ℕ) (α : ℝ) : Set ℕ :=
   {x | ∃ d : ℕ, d ≡ 1 [MOD m] ∧ 1 < d ∧ (d : ℝ) < Real.exp ((m : ℝ) ^ α) ∧ d ∣ x}
 

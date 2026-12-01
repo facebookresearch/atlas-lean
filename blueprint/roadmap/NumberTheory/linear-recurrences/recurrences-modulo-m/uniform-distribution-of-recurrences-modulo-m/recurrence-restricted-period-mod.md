@@ -1,6 +1,6 @@
 # Restricted period of a sequence modulo m
 
-For an integer sequence $w$ and a natural number $m$, $h_w(m)$ is the least $f > 0$ such that $w_{n+f} \equiv M w_n \pmod m$ for all $n$ for some integer $M$ coprime to $m$ ($0$ if none).
+For an integer sequence $w$ and a natural number $m$, $h_w(m)$ is the least $f > 0$ such that, for some fixed integer $M$ coprime to $m$, $w_{n+f} \equiv M w_n \pmod m$ for all $n$ ($0$ if none).
 
 ## Sources
 
