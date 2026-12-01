@@ -7,5 +7,6 @@ Models that score, predict or select biological sequences for experiments and va
 - [Peptide vaccine population coverage](peptide-vaccine-population-coverage/README.md)
 - [Similarity-aware data splitting](similarity-aware-data-splitting/README.md)
 - [Batch optimization for array dna synthesis](batch-optimization-for-array-dna-synthesis/README.md)
+- [$\ell$-gram profile vectors for DNA storage](gram-profile-vectors-for-dna-storage/README.md)
 - [Generic string kernel for peptides](generic-string-kernel-for-peptides/README.md)
 - [Multi-target RNA sequence design](multi-target-rna-sequence-design/README.md)
