@@ -4,7 +4,7 @@ For a multisite post-translational modification system of the class considered b
 
 ## Depends on
 
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Proof depends on
 

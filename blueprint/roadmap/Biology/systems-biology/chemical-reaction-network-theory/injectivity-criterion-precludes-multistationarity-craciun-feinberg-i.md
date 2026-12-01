@@ -4,7 +4,7 @@ For a reaction network $\mathcal N$ in a continuous-flow stirred-tank reactor, w
 
 ## Depends on
 
-- [Mass-action vector field](../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

@@ -4,7 +4,7 @@ For the mass action model $\Sigma(\kappa, C)$ of the $n$-site sequential distrib
 
 ## Depends on
 
-- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Expansion
 

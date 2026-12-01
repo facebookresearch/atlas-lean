@@ -4,7 +4,7 @@ For a mass action system with $s$ species, $m$ complexes $y_1, \dots, y_m \in \m
 
 ## Depends on
 
-- [Mass-action vector field](../../../Dynamics/smooth-dynamics/mass-action-field.md)
+- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Proof depends on
 

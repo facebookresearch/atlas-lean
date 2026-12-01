@@ -1,10 +1,10 @@
 # Strong error of Euler tau-leaping under the classical scaling
 
-Anderson, Ganguly and Kurtz (2011, Section 2) consider a reaction network with $d$ species and reactions $k = 1, \dots, K$ with source vectors $\nu^s_k$ and reaction vectors $\nu_k$, in the classical scaling: for a system size $V \ge 1$ the initial abundances scale with $V$ and the mass-action rate constants are $c^V_k = d_k/V^{\nu^s_k\cdot\mathbf 1 - 1}$ with $d_k > 0$. Let $x(t)$ be the solution of the deterministic mass-action equation (2.1) with rate constants $d_k$, and let $\gamma \ge 0$ be a $C^\infty$ function with compact support in $\mathbb R^d_{>0}$ with $\gamma(x) = 1$ for all $x \in B_r(x(t))$, for some $r > 0$. The intensities are the truncated mass-action intensities
+Anderson, Ganguly and Kurtz (2011, Section 2) consider a reaction network with $d$ species and reactions $k = 1, \dots, K$ with source vectors $\nu^s_k$ and reaction vectors $\nu_k$, in the classical scaling: for a system size $V \ge 1$ the initial abundances scale with $V$ and the mass-action rate constants are $c^V_k = d_k/V^{\nu^s_k\cdot\mathbf 1 - 1}$ with $d_k > 0$. Let $x(t)$ be the solution of the deterministic mass-action equation (2.1) with rate constants $d_k$, and let $\gamma \ge 0$ be a $C^\infty$ function with compact support in $\mathbb R^d_{>0}$ with $\gamma(x) = 1$ for all $x \in B_r(x(t))$ and all $t \in [0, T]$, for some $r > 0$, where $T > 0$ is the time horizon of the bound below. The intensities are the truncated mass-action intensities
 
 $$\lambda^V_k(x) = \gamma(x/V)\,c^V_k\prod_{\ell=1}^d\frac{x_\ell!}{(x_\ell - \nu^s_{k\ell})!}$$
 
-(their (2.6)), and $A^V_k(x) = V^{-1}\lambda^V_k(Vx)$; for each $k$ there is $L_k > 0$ with $\sup_{x \in \mathbb R^d,\,|\alpha| < \infty}|D^\alpha A^V_k(x)| \le L_k$ (their (2.7)). The normalized process $X^V$ satisfies the random time-change representation
+(their (2.6)), and $A^V_k(x) = V^{-1}\lambda^V_k(Vx)$; for each $k$ and each multi-index $\alpha$ there is $L_{k,\alpha} > 0$, independent of $V \ge 1$, with $\sup_{x \in \mathbb R^d}|D^\alpha A^V_k(x)| \le L_{k,\alpha}$ (their (2.7), which writes a single constant $L_k$ for all $|\alpha| < \infty$; a uniform bound over all orders would force the compactly supported $C^\infty$ function $A^V_k$ to be real analytic and hence zero, and the proof of Theorem 3.2 uses only $|\alpha| \le 1$). The normalized process $X^V$ satisfies the random time-change representation
 
 $$X^V(t) = X^V(0) + \sum_{k=1}^K \frac{\nu_k}{V}\, Y_k\Bigl(V\int_0^t A^V_k(X^V(s))\,ds\Bigr)$$
 
