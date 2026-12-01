@@ -189,9 +189,31 @@ example : coversOrder ∉ theoryOfRealOrder .weak := by
   exact (Set.infinite_range_of_injective (Nat.cast_injective (R := ℝ))).mono
     (Set.subset_univ _) hfin
 
-example {P : Type} [Primcodable (Sentence P)] (T : Set (Sentence P)) :
-    TheoryDecidable T ↔ ComputablePred (· ∈ T) :=
-  Cslib.Decidability.tm2Decidable_iff_computablePred
+-- The encoding is only syntax and is shared with the fixed WS1S numbering.
+example : codeSentence somePoint = WS1S.codeWS1S somePoint.toWS1S := rfl
+
+example : codeSentence (.bot : Sentence Empty) ∉ SentenceCodes {somePoint} := by
+  rw [codeSentence_mem_codes_iff]
+  intro h
+  have heq : (.bot : Sentence Empty) = somePoint := Set.mem_singleton_iff.mp h
+  change Formula.bot = Formula.imp _ _ at heq
+  cases heq
+
+example : codeSentence somePoint ∈ SentenceCodes (theoryOfOrder.{0} .weak) := by
+  rw [codeSentence_mem_codes_iff]
+  intro M _
+  apply (Formula.realize_ex ..).2
+  obtain ⟨a⟩ := M.inhabited
+  exact ⟨a, rfl⟩
+
+-- Codes using WS1S's primitive zero, not an order variable, are not codes of pure sentences.
+example : WS1S.codeWS1S (.eq .zero .zero) ∉ SentenceCodes (Set.univ : Set (Sentence Empty)) := by
+  rintro ⟨φ, _, h⟩
+  have ht := WS1S.codeWS1S_injective h
+  cases φ with
+  | eq x _ | lt x _ | mem x _ => exact x.elim0
+  | pred symbol _ => exact symbol.elim
+  | bot | imp _ _ | all _ | allSet _ => cases ht
 
 example : emptyExists ∈ theoryOf (Model.pure ℕ) .weak := by
   change emptyExists.holds (Model.pure ℕ) .weak

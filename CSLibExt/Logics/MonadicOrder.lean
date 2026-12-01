@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Computability.Decidability.Basic
 public import CSLibExt.Logics.WS1S.Basic
+public import Mathlib.Computability.RE
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Set.Finite.Basic
@@ -25,8 +25,8 @@ Predicate symbols are unary and are interpreted independently of the set variabl
 The theory of an order is its set of true sentences; a class theory consists of
 the sentences true in every order in that class. The pure weak language on ℕ embeds
 into the existing WS1S language, using neither zero nor successor terms. The
-computability predicate uses the repository's multi-stack-machine definition relative to
-an explicit primitive-recursive encoding of sentences.
+same translation gives a fixed injective Gödel numbering for pure sentences,
+independently of the model or the choice of full versus weak set quantifiers.
 
 ## Source
 
@@ -42,7 +42,10 @@ namespace Cslib.Logic.MonadicOrder
 
 universe u v
 
-/-- Formulas over unary predicate symbols `P`, with `n` element and `m` set variables in scope. -/
+/-- Formulas with `n` individual and `m` set variables in scope. Atomic formulas are point
+ equality and order, a unary predicate from `P`, and membership in a set variable. Falsity
+ and implication generate the Boolean connectives; individual and set binders each extend
+ their own scope. -/
 inductive Formula (P : Type u) : ℕ → ℕ → Type u where
   | bot {n m : ℕ} : Formula P n m
   | eq {n m : ℕ} (x y : Fin n) : Formula P n m
@@ -141,7 +144,8 @@ theorem realize_ex (M : Model.{u, v} P) (mode : SetQuantification)
   classical
   simp only [ex, neg, realize, imp_false, not_forall, not_not]
 
-/-- Truth in a model does not require supplying assignments to a closed formula. -/
+/-- Truth of a closed formula in `M`, using the specified range of monadic quantifiers.
+Both assignments are empty because the sentence has no free variables. -/
 def holds (φ : Sentence P) (M : Model.{u, v} P) (mode : SetQuantification) : Prop :=
   φ.realize M mode Fin.elim0 Fin.elim0
 
@@ -218,7 +222,7 @@ def theoryOf {P : Type u} (M : Model.{u, v} P) (mode : SetQuantification) : Set 
 def theoryOfClass {P : Type u} (K : Set (Model.{u, v} P)) (mode : SetQuantification) :
     Set (Sentence P) := {φ | ∀ M ∈ K, φ.holds M mode}
 
-/-- The common theory of all pure linear orders in one carrier universe. -/
+/-- The common theory of all nonempty pure linear orders in the carrier universe `Type v`. -/
 def theoryOfOrder (mode : SetQuantification) : Set (Sentence Empty) :=
   theoryOfClass (Set.univ : Set (Model.{0, v} Empty)) mode
 
@@ -226,8 +230,52 @@ def theoryOfOrder (mode : SetQuantification) : Set (Sentence Empty) :=
 noncomputable def theoryOfRealOrder (mode : SetQuantification) : Set (Sentence Empty) :=
   theoryOf (Model.pure ℝ) mode
 
-/-- Decidability means machine-decidable membership, relative to the given sentence encoding. -/
-def TheoryDecidable {P : Type u} [Primcodable (Sentence P)] (T : Set (Sentence P)) : Prop :=
-  Cslib.Decidability.TM2Decidable (· ∈ T)
+/-- At fixed scopes the pure-syntax translation remembers every constructor and variable. -/
+theorem Formula.toWS1S_injective {n m : ℕ} :
+    Function.Injective (Formula.toWS1S (n := n) (m := m)) := by
+  intro φ ψ h
+  induction φ with
+  | pred p _ => exact p.elim
+  | imp p q ihp ihq =>
+    cases ψ <;> first
+    | exact (‹Empty›).elim
+    | simp only [Formula.toWS1S, WS1S.WS1SFormula.imp.injEq] at h; try contradiction
+    exact congrArg₂ Formula.imp (ihp h.1) (ihq h.2)
+  | all p ih =>
+    cases ψ <;> first
+    | exact (‹Empty›).elim
+    | simp only [Formula.toWS1S, WS1S.WS1SFormula.all.injEq] at h; try contradiction
+    exact congrArg Formula.all (ih h)
+  | allSet p ih =>
+    cases ψ <;> first
+    | exact (‹Empty›).elim
+    | simp only [Formula.toWS1S, WS1S.WS1SFormula.allSet.injEq] at h; try contradiction
+    exact congrArg Formula.allSet (ih h)
+  | _ =>
+    cases ψ <;> first | exact (‹Empty›).elim | simp_all [Formula.toWS1S, Fin.ext_iff]
+
+/-- The fixed Gödel number of a pure order sentence, obtained from the existing WS1S numbering.
+This encodes syntax only; it makes no assumption about the interpretation of the sentence. -/
+def codeSentence (φ : Sentence Empty) : ℕ := WS1S.codeWS1S φ.toWS1S
+
+/-- Distinct pure order sentences have distinct codes. -/
+theorem codeSentence_injective : Function.Injective codeSentence :=
+  WS1S.codeWS1S_injective.comp Formula.toWS1S_injective
+
+/-- Numeric codes of members of a pure monadic theory; numbers outside the syntax are excluded. -/
+def SentenceCodes (T : Set (Sentence Empty)) : Set ℕ := codeSentence '' T
+
+/-- Testing a sentence's code agrees with membership in the original theory. -/
+theorem codeSentence_mem_codes_iff {T : Set (Sentence Empty)} {φ : Sentence Empty} :
+    codeSentence φ ∈ SentenceCodes T ↔ φ ∈ T := by
+  constructor
+  · rintro ⟨ψ, hψ, heq⟩
+    exact codeSentence_injective heq ▸ hψ
+  · intro hφ
+    exact ⟨φ, hφ, rfl⟩
+
+/-- A pure theory is decidable if its fixed set of sentence codes is computable. -/
+def TheoryDecidable (T : Set (Sentence Empty)) : Prop :=
+  ComputablePred (· ∈ SentenceCodes T)
 
 end Cslib.Logic.MonadicOrder
