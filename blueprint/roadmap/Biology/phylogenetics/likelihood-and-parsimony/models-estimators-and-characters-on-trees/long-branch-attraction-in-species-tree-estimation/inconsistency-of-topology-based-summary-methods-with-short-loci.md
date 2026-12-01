@@ -4,9 +4,9 @@ Under the MSC+CFN model (gene trees from the multispecies coalescent, $L$ binary
 
 **Theorem.**
 
-1. For every locus length $L \in \mathbb{N}$ there is a species tree (topology, branch lengths and mutation rates) such that any reasonable summary method applied to maximum likelihood gene trees is positively misleading: as the number of loci $m \to \infty$ its output topology is unique and differs from the true species tree with probability tending to $1$.
+1. For every reasonable summary method $\mathcal{A}$ and every locus length $L \in \mathbb{N}$ there is a species tree (topology, branch lengths and mutation rates) such that $\mathcal{A}$ applied to maximum likelihood gene trees is positively misleading: as the number of loci $m \to \infty$ its output topology is unique and differs from the true species tree with probability tending to $1$.
 2. With a single site per locus, the WSB pipeline followed by a reasonable summary method is not statistically consistent.
-3. For every $L$ there are $B < 1$ and a species tree such that the WSB* pipeline (binning variant) with support threshold $B$ followed by a reasonable summary method is positively misleading.
+3. For every reasonable summary method $\mathcal{A}$ and every $L \in \mathbb{N}$ there are $B < 1$ and a species tree such that the WSB* pipeline (binning variant) with support threshold $B$ followed by $\mathcal{A}$ is positively misleading.
 
 ## Expansion
 

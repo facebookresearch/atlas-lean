@@ -12,13 +12,9 @@ $$|N^2_{SPR}(T_1)|=\tfrac12 n^4+O(n^3)\quad(T_1\text{ of Type I}),\qquad |N^2_{S
 
 Hence, unlike the Robinson–Foulds and NNI neighbourhoods, whose sizes at distance two are determined by $n$ and the number of cherries, the leading term of the second SPR neighbourhood depends on finer features of tree shape and is not a function of $(n,c)$ alone.
 
-## Proof depends on
-
-- [Asymptotic size of the k-th Robinson–Foulds and NNI neighbourhoods](asymptotic-size-of-the-k-th-robinson-foulds-and-nni-neighbourhoods.md)
-
 ## Expansion
 
-The first SPR neighbourhood has the shape-independent size $2(n-3)(2n-7)$, which gives the upper bound in part 1. The leading $n^4$ term of the second neighbourhood comes from pairs of SPR moves acting on far-apart parts of the tree, which can be counted as ordered quadruples of edges lying along a path with pairwise separation at least three. The number of such quadruples depends on the counts $p_\ell(T)$ of paths of each length $\ell$ between edges, and these are not determined by $n$ and $c$ alone: caterpillars have many long paths, balanced trees few, which gives the different constants $1/2$ and $1/3$. The two three-cherry types differ in where their cherries sit, giving different path-length profiles with the same $(n,c)$.
+The first SPR neighbourhood has the shape-independent size $2(n-3)(2n-7)$, which gives the upper bound in part 1. The leading $n^4$ term of the second neighbourhood comes from pairs of SPR moves whose cut and join edges $c_1, j_1, c_2, j_2$ are pairwise at least distance three apart; there are $\tfrac23 n^4 + O(n^3)$ such well-separated quadruples (Lemma 6.4). The $P(T)$ quadruples whose edges lie along a path in the order $j_2, c_1, c_2, j_1$ give distinct second neighbours, while every other second neighbour obtained in this way is counted twice, so $|N^2_{SPR}(T)| = \tfrac13 n^4 + \tfrac12 P(T) + O(n^3)$ (proof of Theorem 6.1). The number $P(T)$ depends on the counts $p_\ell(T)$ of paths of each length $\ell$ between edges, and these are not determined by $n$ and $c$ alone: caterpillars have many long paths ($P(T) = \tfrac13 n^4 + O(n^3)$), balanced trees few ($P(T) = O(n^3)$), which gives the different constants $1/2$ and $1/3$. The two three-cherry types differ in where their cherries sit, giving different path-length profiles with the same $(n,c)$.
 
 ## Sources
 

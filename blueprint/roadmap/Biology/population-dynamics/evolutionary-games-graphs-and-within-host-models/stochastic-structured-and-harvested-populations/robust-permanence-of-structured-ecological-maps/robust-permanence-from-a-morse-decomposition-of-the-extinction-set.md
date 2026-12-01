@@ -10,7 +10,7 @@
 
 **Corollary (two species).** For $m = 2$ and $x \mapsto xA(x)$ of class $C^2$, the model is robustly permanent iff (a) $\max_i r_i(0) > 0$, where $r_i(0)$ is the dominant growth rate of species $i$ at the extinction state, (b) $r_2(\mu) > 0$ for every ergodic $\mu$ supported where only species $1$ is present, and (c) $r_1(\mu) > 0$ for every ergodic $\mu$ supported where only species $2$ is present.
 
-So for two species, robust coexistence is exactly mutual invasibility: each species can invade every ergodic state of the other, including periodic and chaotic ones.
+So for two species, when $x \mapsto xA(x)$ is of class $C^2$ and $\max_i r_i(0) > 0$, robust coexistence is exactly mutual invasibility: each species can invade every ergodic state of the other, including periodic and chaotic ones.
 
 ## Depends on
 

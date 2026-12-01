@@ -18,7 +18,7 @@ So the minimum neighborhood size can be far below the maximum: at most about $\f
 
 ## Expansion
 
-Every tree-child network has $2r-t_3$ SNPR$-$ neighbors, and a reticulation edge can be added from the root edge to each pure tree edge that is not the sibling of a reticulation edge, giving at least $2n-t_3-2\ge n-1$ neighbors since $t_3\le n-1$. In the triangle chain the only prunable non-critical edges are the long sides of the triangles, which may only be regrafted to tree edges not below them, half of which give trivial moves. For the maximum, the descendant sums are smallest for balanced shapes, where $\sum_e\delta(e)$ grows like $n\log_2n$, while the quadratic upper bound bounds each term of the exact formula.
+Every tree-child network has $2r-t_3$ SNPR$-$ neighbors, and a reticulation edge can be added from the root edge to each pure tree edge that is not the sibling of a reticulation edge, giving at least $2n-t_3-2\ge n-1$ neighbors since $t_3\le n-1$. In the triangle chain the only prunable non-critical edges are the long sides of the triangles, which may only be regrafted to tree edges not below them: the long side of the $j$-th triangle from the root has $3j$ such targets, exactly three of which give trivial moves (all of them for the top triangle). For the maximum, the descendant sums are smallest for balanced shapes, where $\sum_e\delta(e)$ grows like $n\log_2n$, while the quadratic upper bound bounds each term of the exact formula.
 
 ## Sources
 
