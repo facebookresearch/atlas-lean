@@ -1,6 +1,6 @@
 # Propagation of chaos in Hodgkin–Huxley and FitzHugh–Nagumo networks
 
-**Network.** $N$ neurons are divided into populations $\alpha \in \mathcal P$ of sizes $N_\alpha$, and $p(i)$ is the population of neuron $i$. Neuron $i$ with $p(i) = \alpha$ has membrane potential $V^i_t$, maximal synaptic conductances $J^{i\gamma}_t$ ($\gamma \in \mathcal P$), a proportion $y^i_t$ of available neurotransmitter, and either the recovery variable $\mathbf x^i = (w^i)$ of the [FitzHugh–Nagumo model](../../fitzhugh-nagumo-model/README.md) or the gating variables $\mathbf x^i = (n^i, m^i, h^i)$ of the [Hodgkin–Huxley model](../../hodgkin-huxley-model/README.md). With sign-preserving conductances,
+**Network.** $N$ neurons are divided into populations $\alpha \in \mathcal P$ of sizes $N_\alpha$, and $p(i)$ is the population of neuron $i$. Neuron $i$ with $p(i) = \alpha$ has membrane potential $V^i_t$, maximal synaptic conductances $J^{i\gamma}_t$ ($\gamma \in \mathcal P$), a proportion $y^i_t$ of available neurotransmitter, and either the recovery variable $\mathbf x^i = (w^i)$ of the [FitzHugh–Nagumo model](../../../fitzhugh-nagumo-model/README.md) or the gating variables $\mathbf x^i = (n^i, m^i, h^i)$ of the [Hodgkin–Huxley model](../../../hodgkin-huxley-model/README.md). With sign-preserving conductances,
 
 $$\begin{aligned}
 dV^i_t &= F_\alpha(t, V^i_t, \mathbf x^i_t)\,dt - \sum_{\gamma\in\mathcal P}(V^i_t - \overline V^{\alpha\gamma})\,\frac{J^{i\gamma}_t}{N_\gamma}\sum_{j:\,p(j)=\gamma} y^j_t\,dt + \sigma_\alpha\,dW^{i,V}_t,\\

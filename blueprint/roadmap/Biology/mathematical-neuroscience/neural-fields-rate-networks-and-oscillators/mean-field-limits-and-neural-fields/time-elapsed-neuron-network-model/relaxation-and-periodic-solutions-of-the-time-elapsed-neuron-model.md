@@ -38,7 +38,7 @@ Integrating the transport equation along characteristics gives $n(s,t) = N(t-s)$
 
 ## Related topics
 
-- [Leaky integrate-and-fire neuron](../../leaky-integrate-and-fire-neuron/README.md)
+- [Leaky integrate-and-fire neuron](../../../leaky-integrate-and-fire-neuron/README.md)
 
 ## Sources
 

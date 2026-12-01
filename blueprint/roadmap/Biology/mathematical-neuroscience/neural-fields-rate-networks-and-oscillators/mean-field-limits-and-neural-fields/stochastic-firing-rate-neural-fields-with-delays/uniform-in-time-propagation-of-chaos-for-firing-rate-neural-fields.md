@@ -32,7 +32,7 @@ The source's Theorem 2 assumes only "If the Lipschitz constant of the sigmoid $S
 
 ## Proof depends on
 
-- [Gronwall inequality (integral form)](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality (integral form)](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Proof sketch
 
