@@ -45,3 +45,8 @@
 - [Intersection graph of unit squares](unit-square-graph.md)
 - [Feasible instances of INDEPENDENT SET OF UNIT SQUARES](unit-square-independent-set-feasible.md)
 - [The INDEPENDENT SET OF UNIT SQUARES decision problem](unit-square-independent-set-dec.md)
+- [Instances of vertex-weighted independent set problems](weighted-independent-set-instance.md)
+- [Vertex weights of a weighted independent set instance](weight.md)
+- [Well-formed weighted independent set instances ($K_{1,4}$, diamond)](well-formed-12.md)
+- [Instances with a heavy independent set](weighted-independent-set-feasible.md)
+- [Weighted independent set on $K_{1,4}$- and diamond-free graphs (decision)](weighted-independent-set-k14-diamond-fre.md)
