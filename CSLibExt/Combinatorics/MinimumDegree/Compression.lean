@@ -12,10 +12,17 @@ public import CSLibExt.Combinatorics.MinimumDegree.Round
 /-!
 # Matching-based compression through several levels
 
-A vertex label denotes its fiber of original reactions. The next labeling identifies
-exactly the selected pairs; arcs between distinct blocks are inherited from original arcs.
-One-level optima can be summed on these actual inputs, not on the inputs of a different
-compression path. This distinction matters in Theorem 1 of Ay, Dang and Kahveci (2012).
+Each block is a fiber of the map from original reactions to current labels. A round
+identifies exactly its selected pairs, and original arcs between distinct blocks induce the
+arcs for the next round. `History.levelOpt_le` sums matching numbers on the graphs visited
+by one history, as in the proof of Theorem 1 of Ay, Dang and Kahveci (2012).
+
+The unrestricted additive bound in part 2 (and hence the minimum in part 3) fails if the
+optimum may follow a different history. For two levels on the tree with edges 02, 04, 05,
+12, 13, first selecting 31 and 20 leaves a star: three merges in total, all at arc degree one.
+First selecting 40 and 21 leaves a four-vertex path: four merges in total. Orienting each
+original edge from its smaller to its larger endpoint gives the test network. This example
+does not refute a separate global factor-of-two bound.
 -/
 
 @[expose] public section
@@ -38,8 +45,9 @@ def neighbors (E : A → A → Prop) (f : A → V) : SimpleGraph V := .fromRel (
 def bidirected (E : A → A → Prop) (f : A → V) : SimpleGraph V :=
   .fromRel fun x y => blockArc E f x y ∧ blockArc E f y x
 
-/-- On a directed network the score really is residual in-degree plus out-degree.
-An edge in both directions counts twice. -/
+/-- For a directed network with finitely many block labels, the arc degree of a block equals
+its number of incoming neighbors plus its number of outgoing neighbors. A bidirected edge
+contributes once to each count. -/
 theorem arcDegree_eq_in_add_out [Finite V] (E : A → A → Prop) (f : A → V) (x : V) :
     arcDegree (bidirected E f) (neighbors E f) x =
       {y | blockArc E f y x}.ncard + {y | blockArc E f x y}.ncard := by
@@ -74,7 +82,8 @@ theorem onto (h : History E c f) : Function.Surjective f := by
   | start => exact Function.surjective_id
   | level _ _ _ hq _ ih => exact hq.comp ih
 
-/-- Merging disjoint pairs once per level doubles the maximum possible fiber size at most. -/
+/-- After `c` levels of compression of a finite set of original vertices, every block
+contains at least one and at most `2 ^ c` original vertices, inclusive. -/
 theorem block_size [Finite A] (h : History E c f) (v : V) :
     1 ≤ (f ⁻¹' {v}).ncard ∧ (f ⁻¹' {v}).ncard ≤ 2 ^ c := by
   constructor
@@ -113,7 +122,8 @@ def next (h : History E c f) (r : Round (bidirected E f) (neighbors E f)) :
     History E (c + 1) (Quotient.mk (pairSetoid r) ∘ f) :=
   h.level r _ Quotient.mk_surjective (fun _ _ => Quotient.eq)
 
-/-- A history exists for any prescribed number of levels, including edgeless networks. -/
+/-- Every finite directed network admits a compression history of any prescribed number of
+levels, including zero levels and networks with no edges. -/
 theorem exists_history [Finite A] (E : A → A → Prop) (c : ℕ) :
     ∃ (V : Type u) (f : A → V), Nonempty (History E c f) := by
   induction c with
@@ -129,7 +139,8 @@ def merges : {c : ℕ} → {V : Type u} → {f : A → V} → History E c f → 
   | _, _, _, .start => 0
   | _, _, _, .level prev r _ _ _ => prev.merges + r.merges
 
-/-- Every merge removes exactly one block over the entire history. -/
+/-- For a compression history on finitely many original vertices, the final block count plus
+the total number of merges equals the original vertex count. -/
 theorem card_add_merges [Finite A] (h : History E c f) : Nat.card V + h.merges = Nat.card A := by
   induction h with
   | start => simp [merges]
@@ -140,22 +151,25 @@ theorem card_add_merges [Finite A] (h : History E c f) : Nat.card V + h.merges =
     simp only [merges]
     omega
 
-/-- Total number of picks without a degree-one candidate in the residual finite input
-at that pick. An empty round contributes zero. -/
+/-- Across all levels, the number of picks for which no vertex in the current residual
+graph had arc degree one. A bidirected edge to a sole neighbor counts twice toward that degree. -/
 noncomputable def noLeaf : {c : ℕ} → {V : Type u} → {f : A → V} → History E c f → ℕ
   | _, _, _, .start => 0
   | _, _, _, .level prev r _ _ _ => prev.noLeaf + r.noLeaf
 
-/-- Sum of the maximum matching sizes on the inputs actually visited. This is *not*
-the maximum number of merges over all alternative histories. -/
+/-- For a finite original network, sum the matching numbers of the input block graphs
+actually visited by this history, one per level. This does not optimize over other histories. -/
 noncomputable def levelOpt [Finite A] :
     {c : ℕ} → {V : Type u} → {f : A → V} → History E c f → ℕ
   | _, _, _, .start => 0
   | _, _, _, .level (f := g) prev _ _ _ _ =>
     letI := Finite.of_surjective g prev.onto
-    prev.levelOpt + matchingOpt (neighbors E g)
+    prev.levelOpt + matchingNum (neighbors E g)
 
-/-- Summing the one-level estimates along the same contraction path. -/
+/-- For a `c`-level history on a finite network, the sum of matching numbers of its visited
+level inputs is at most `min (2 * h.merges) (h.merges + h.noLeaf)`. Here `h.noLeaf` counts picks
+at which no vertex of the residual graph had arc degree one. The bound is for this history’s
+inputs, not for the best compression over different histories. -/
 theorem levelOpt_le [Finite A] (h : History E c f) :
     h.levelOpt ≤ min (2 * h.merges) (h.merges + h.noLeaf) := by
   induction h with

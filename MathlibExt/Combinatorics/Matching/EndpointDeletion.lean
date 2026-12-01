@@ -12,8 +12,8 @@ public import MathlibExt.Combinatorics.Matching.MaximumMatching
 /-!
 # Endpoint deletion in a maximum matching
 
-Choosing an edge and setting its endpoints aside for the rest of a matching round
-costs at most one match relative to the optimum. If one endpoint is a leaf, it costs none.
+On a finite graph, choosing an edge and setting its endpoints aside for the rest of a round
+costs at most one match relative to a maximum matching. If one endpoint is a leaf, it costs none.
 See Ay, Dang and Kahveci, *Metabolic network alignment in large scale by network compression*
 (2012), Lemmas 1 and 2.
 -/
@@ -26,7 +26,8 @@ open SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V} {a b : V}
 
-/-- The residual graph for this round: the two selected endpoints stay as isolated vertices. -/
+/-- Delete all edges incident to `a` or `b`. The vertex type is unchanged: both endpoints
+become isolated, and all edges between other vertices remain. -/
 def afterPair (G : SimpleGraph V) (a b : V) : SimpleGraph V :=
   G.deleteEdges {e | a ∈ e ∨ b ∈ e}
 
@@ -34,15 +35,17 @@ theorem afterPair_adj {u v : V} : (afterPair G a b).Adj u v ↔
     G.Adj u v ∧ a ≠ u ∧ a ≠ v ∧ b ≠ u ∧ b ≠ v := by
   simp [afterPair, Sym2.mem_iff, and_assoc]
 
-/-- The number of edges of a maximum matching, not of an arbitrary maximal matching. -/
-noncomputable def matchingOpt [Finite V] (G : SimpleGraph V) : ℕ :=
+/-- The matching number of a finite simple graph `G`: the largest number of edges in a matching
+of `G`. A maximum matching attains this number; an inclusion-maximal one need not. -/
+noncomputable def matchingNum [Finite V] (G : SimpleGraph V) : ℕ :=
   (exists_maximum_matching G).choose.edgeSet.ncard
 
-theorem IsMaximumMatching.ncard_eq_opt [Finite V] {M : G.Subgraph} (hM : IsMaximumMatching G M) :
-    M.edgeSet.ncard = matchingOpt G := hM.ncard_eq (exists_maximum_matching G).choose_spec
+theorem IsMaximumMatching.ncard_eq_matchingNum [Finite V] {M : G.Subgraph}
+    (hM : IsMaximumMatching G M) :
+    M.edgeSet.ncard = matchingNum G := hM.ncard_eq (exists_maximum_matching G).choose_spec
 
-theorem ncard_le_matchingOpt [Finite V] {M : G.Subgraph} (hM : M.IsMatching) :
-    M.edgeSet.ncard ≤ matchingOpt G := (exists_maximum_matching G).choose_spec.le_ncard hM
+theorem ncard_le_matchingNum [Finite V] {M : G.Subgraph} (hM : M.IsMatching) :
+    M.edgeSet.ncard ≤ matchingNum G := (exists_maximum_matching G).choose_spec.le_ncard hM
 
 private def remainder (M : G.Subgraph) (a b : V) : (afterPair G a b).Subgraph where
   verts := {x | ∃ y, M.Adj x y ∧ (afterPair G a b).Adj x y}
@@ -83,16 +86,17 @@ private theorem incident_bound [Finite V] {M : G.Subgraph} (hM : M.IsMatching) (
 
 private theorem opt_le_residual_add [Finite V] {k : ℕ}
     (h : ∀ M : G.Subgraph, M.IsMatching → (M.incidenceSet a ∪ M.incidenceSet b).ncard ≤ k) :
-    matchingOpt G ≤ matchingOpt (afterPair G a b) + k := by
+    matchingNum G ≤ matchingNum (afterPair G a b) + k := by
   obtain ⟨M, hM⟩ := exists_maximum_matching G
-  rw [← hM.ncard_eq_opt]
+  rw [← hM.ncard_eq_matchingNum]
   have hcard := Set.ncard_le_ncard_sdiff_add_ncard M.edgeSet (M.incidenceSet a ∪ M.incidenceSet b)
   rw [← remainder_edges] at hcard
-  exact hcard.trans (Nat.add_le_add (ncard_le_matchingOpt (matching_remainder hM.1)) (h M hM.1))
+  exact hcard.trans (Nat.add_le_add (ncard_le_matchingNum (matching_remainder hM.1)) (h M hM.1))
 
-/-- At most two edges of a maximum matching are incident to the two endpoints (Lemma 2). -/
-theorem matchingOpt_le_afterPair_add_two [Finite V] (G : SimpleGraph V) (a b : V) :
-    matchingOpt G ≤ matchingOpt (afterPair G a b) + 2 := by
+/-- On a finite vertex type, deleting every edge incident to either `a` or `b` lowers the
+matching number by at most two. The vertices need not be adjacent (Lemma 2). -/
+theorem matchingNum_le_afterPair_add_two [Finite V] (G : SimpleGraph V) (a b : V) :
+    matchingNum G ≤ matchingNum (afterPair G a b) + 2 := by
   apply opt_le_residual_add
   intro M hM
   exact (Set.ncard_union_le ..).trans (Nat.add_le_add (incident_bound hM a) (incident_bound hM b))
@@ -133,9 +137,10 @@ theorem ncard_putPair [Finite V] (h : G.Adj a b) (R : (afterPair G a b).Subgraph
   intro he
   exact (afterPair_adj.mp (R.adj_sub (Subgraph.mem_edgeSet.mp he))).2.1 rfl
 
-/-- A leaf choice preserves the optimum after accounting for the chosen edge (Lemma 1). -/
-theorem matchingOpt_eq_afterPair_add_one [Finite V] (h : G.Adj a b)
-    (hleaf : ∀ x, G.Adj a x → x = b) : matchingOpt G = matchingOpt (afterPair G a b) + 1 := by
+/-- In a finite simple graph, if `b` is the unique neighbor of `a`, the matching number is
+exactly one more than that of the graph after deleting all edges at `a` and `b` (Lemma 1). -/
+theorem matchingNum_eq_afterPair_add_one [Finite V] (h : G.Adj a b)
+    (hleaf : ∀ x, G.Adj a x → x = b) : matchingNum G = matchingNum (afterPair G a b) + 1 := by
   apply le_antisymm
   · apply opt_le_residual_add
     intro M hM
@@ -147,14 +152,16 @@ theorem matchingOpt_eq_afterPair_add_one [Finite V] (h : G.Adj a b)
     rw [Set.union_eq_right.mpr hsub]
     exact incident_bound hM b
   · obtain ⟨R, hR⟩ := exists_maximum_matching (afterPair G a b)
-    simpa [ncard_putPair, hR.ncard_eq_opt] using ncard_le_matchingOpt (putPair_isMatching h hR.1)
+    simpa [ncard_putPair, hR.ncard_eq_matchingNum] using
+      ncard_le_matchingNum (putPair_isMatching h hR.1)
 
-/-- The leaf exchange gives an actual maximum matching containing the prescribed edge. -/
+/-- If `b` is the unique neighbor of `a` in a finite simple graph, some maximum matching
+contains the edge from `a` to `b`. -/
 theorem exists_maximumMatching_with_leaf [Finite V] (h : G.Adj a b)
     (hleaf : ∀ x, G.Adj a x → x = b) : ∃ M : G.Subgraph, IsMaximumMatching G M ∧ M.Adj a b := by
   obtain ⟨R, hR⟩ := exists_maximum_matching (afterPair G a b)
   refine ⟨putPair h R, ⟨putPair_isMatching h hR.1, fun M hM => ?_⟩, (putPair_adj ..).2 (.inl rfl)⟩
-  rw [ncard_putPair, hR.ncard_eq_opt, ← matchingOpt_eq_afterPair_add_one h hleaf]
-  exact ncard_le_matchingOpt hM
+  rw [ncard_putPair, hR.ncard_eq_matchingNum, ← matchingNum_eq_afterPair_add_one h hleaf]
+  exact ncard_le_matchingNum hM
 
 end MathlibExt.Combinatorics.Matching

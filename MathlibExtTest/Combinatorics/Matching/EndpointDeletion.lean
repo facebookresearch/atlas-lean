@@ -16,12 +16,12 @@ namespace EndpointDeletionTests
 -- The empty matching on a nonempty edge is neither maximal nor a factor-two approximation.
 example {V : Type*} [Finite V] {G : SimpleGraph V} {a b : V} (h : G.Adj a b) :
     ¬Maximal Subgraph.IsMatching (⊥ : G.Subgraph) ∧
-      ¬matchingOpt G ≤ 2 * (⊥ : G.Subgraph).edgeSet.ncard := by
+      ¬matchingNum G ≤ 2 * (⊥ : G.Subgraph).edgeSet.ncard := by
   constructor
   · intro H
     have hle := H.2 (Subgraph.IsMatching.subgraphOfAdj h) bot_le
     exact Subgraph.not_bot_adj (hle.2 (G.subgraphOfAdj_adj_self h))
-  · have := ncard_le_matchingOpt (Subgraph.IsMatching.subgraphOfAdj h)
+  · have := ncard_le_matchingNum (Subgraph.IsMatching.subgraphOfAdj h)
     simp [edgeSet_subgraphOfAdj] at this ⊢
     omega
 

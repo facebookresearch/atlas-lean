@@ -12,9 +12,9 @@ public import MathlibExt.Combinatorics.Matching.EndpointDeletion
 /-!
 # One round of minimum-degree selection
 
-On a finite vertex type, select an endpoint of minimum positive residual degree and any
-of its neighbors. Selected endpoints cannot be used again in this round. The degree may count
-both arcs of a bidirected edge, as in Ay, Dang and Kahveci (2012), *Metabolic network
+On a finite vertex type, select a vertex of least positive residual arc degree and any
+of its current neighbors. Delete all edges at both endpoints before the next pick. A bidirected
+edge contributes two to the arc degree, as in Ay, Dang and Kahveci (2012), *Metabolic network
 alignment in large scale by network compression*, Methods, “Minimum degree selection”.
 -/
 
@@ -32,8 +32,10 @@ this is a sum of `Set.ncard`s, each of which is zero on an infinite set. -/
 noncomputable def arcDegree (D G : SimpleGraph V) (x : V) : ℕ :=
   (G.neighborSet x).ncard + ((G ⊓ D).neighborSet x).ncard
 
-/-- A completed round, permitting every tie and neighbor choice. Each pick requires a finite
-vertex type; the empty round on an edgeless graph needs no degree comparison. -/
+/-- A completed round on `G`. While an edge remains, choose a vertex `a` of least positive
+`arcDegree D` in the current graph and any current neighbor `b`. Delete all edges incident to
+`a` or `b` before the next pick. Ties are unrestricted. Each pick requires a finite vertex type;
+the round stops exactly when the graph has no edges. -/
 inductive Round (D : SimpleGraph V) : SimpleGraph V → Type _ where
   | done {G : SimpleGraph V} (terminal : G = ⊥) : Round D G
   | pick [finite : Finite V] {G : SimpleGraph V} {a b : V} (edge : G.Adj a b)
@@ -52,7 +54,8 @@ def merges : {G : SimpleGraph V} → Round D G → ℕ
   | _, .done _ => 0
   | _, .pick (finite := _) _ _ rest => rest.merges + 1
 
-/-- Number of picks with no degree-one vertex in the residual graph. -/
+/-- Number of picks at which no vertex of the current residual graph has `arcDegree D` one.
+A vertex joined to its sole neighbor in both directions has arc degree two, not one. -/
 noncomputable def noLeaf : {G : SimpleGraph V} → Round D G → ℕ
   | _, .done _ => 0
   | G, .pick (finite := _) (a := a) _ _ rest => rest.noLeaf + if arcDegree D G a = 1 then 0 else 1
@@ -87,7 +90,8 @@ theorem covers (r : Round D G) {x y : V} (hxy : G.Adj x y) :
       change x ∈ (putPair h rest.selected).verts ∨ y ∈ (putPair h rest.selected).verts
       grind
 
-/-- Inclusion maximality, not maximum cardinality. -/
+/-- The edges selected by a completed round form an inclusion-maximal matching of the input
+graph: no strictly larger matching contains it. Its cardinality need not be maximum. -/
 theorem maximal (r : Round D G) : Maximal Subgraph.IsMatching r.selected := by
   refine ⟨r.isMatching, fun N hN hle => ?_⟩
   suffices N.edgeSet = r.selected.edgeSet from
@@ -106,7 +110,8 @@ theorem noLeaf_le_merges (r : Round D G) : r.noLeaf ≤ r.merges := by
   | done h => subst_vars; exact le_rfl
   | pick _ _ _ ih => simp only [noLeaf, merges]; split <;> omega
 
-/-- The score of a legal choice is one exactly when some active vertex has score one. -/
+/-- In a finite graph, if `a` is incident to an edge and minimizes `arcDegree D` over vertices
+with neighbors, it has arc degree one exactly when some vertex has arc degree one. -/
 theorem least_eq_one_iff [Finite V] (edge : G.Adj a b)
     (least : ∀ x, (G.neighborSet x).Nonempty → arcDegree D G a ≤ arcDegree D G x) :
     arcDegree D G a = 1 ↔ ∃ x, arcDegree D G x = 1 := by
@@ -122,8 +127,8 @@ theorem least_eq_one_iff [Finite V] (edge : G.Adj a b)
   unfold arcDegree at hle ⊢
   omega
 
-/-- The increment tests for a leaf anywhere in the current graph, not just at an endpoint
-of the chosen edge. -/
+/-- For a legal pick on a finite graph, `noLeaf` equals the residual round’s count plus zero
+if any vertex of the current graph has `arcDegree D` one, and plus one otherwise. -/
 theorem noLeaf_pick [Finite V] (edge : G.Adj a b)
     (least : ∀ x, (G.neighborSet x).Nonempty → arcDegree D G a ≤ arcDegree D G x)
     (rest : Round D (afterPair G a b)) :
@@ -132,16 +137,18 @@ theorem noLeaf_pick [Finite V] (edge : G.Adj a b)
   classical
   simp only [noLeaf, least_eq_one_iff edge least]
 
-/-- The accumulated single-round bound of Ay–Dang–Kahveci, Theorem 1.
-It compares the selected matching with a maximum on the *same* input graph. -/
+/-- For a completed round on a finite graph `G`, its matching number is at most
+`min (2 * r.merges) (r.merges + r.noLeaf)`: twice the number of picks, or the number of picks
+plus those made when no vertex had arc degree one, whichever is smaller. Both matchings are on
+the same input graph (Ay–Dang–Kahveci, Theorem 1 for one level). -/
 theorem opt_le [Finite V] (r : Round D G) :
-    matchingOpt G ≤ min (2 * r.merges) (r.merges + r.noLeaf) := by
-  have hadd : matchingOpt G ≤ r.merges + r.noLeaf := by
+    matchingNum G ≤ min (2 * r.merges) (r.merges + r.noLeaf) := by
+  have hadd : matchingNum G ≤ r.merges + r.noLeaf := by
     induction r with
     | done h =>
       subst_vars
       obtain ⟨M, hM⟩ := exists_maximum_matching (⊥ : SimpleGraph V)
-      rw [← hM.ncard_eq_opt]
+      rw [← hM.ncard_eq_matchingNum]
       have he : M.edgeSet = ∅ := Set.eq_empty_of_subset_empty (by simpa using M.edgeSet_subset)
       simp [he, merges, noLeaf]
     | @pick _ H a b h _ rest ih =>
@@ -151,14 +158,15 @@ theorem opt_le [Finite V] (r : Round D G) :
         have hsub : (H.neighborSet a).Subsingleton := Set.ncard_le_one_iff_subsingleton.mp (by
           unfold arcDegree at hd
           omega)
-        rw [matchingOpt_eq_afterPair_add_one h (fun _ hx => hsub hx h)]
+        rw [matchingNum_eq_afterPair_add_one h (fun _ hx => hsub hx h)]
         omega
-      next => have := matchingOpt_le_afterPair_add_two H a b; omega
+      next => have := matchingNum_le_afterPair_add_two H a b; omega
   have := r.noLeaf_le_merges
   omega
 
-/-- Relabeling disjoint selected pairs decreases the vertex count by exactly the
-number of picks. The only identifications allowed are equality and a selected edge. -/
+/-- For finite vertex and label types, a surjective relabeling that identifies distinct
+vertices exactly when their edge was selected has one fewer label per pick: the original
+vertex count is the label count plus the number of picks. -/
 theorem card_eq_card_add_merges [Finite V] (r : Round D G) {W : Type*} [Finite W]
     (q : V → W) (onto : Function.Surjective q)
     (pairs : ∀ x y, q x = q y ↔ x = y ∨ r.selected.Adj x y) :
@@ -199,10 +207,11 @@ theorem card_eq_card_add_merges [Finite V] (r : Round D G) {W : Type*} [Finite W
     simpa [Nat.card_eq_fintype_card (α := Option W), Nat.card_eq_fintype_card (α := W), merges,
       Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using hc
 
-/-- If every pick was at degree one, the selected matching is maximum rather than just maximal. -/
+/-- If every pick of a round on a finite graph was made with an arc-degree-one vertex
+available, the selected matching has maximum cardinality. -/
 theorem maximum_of_noLeaf_eq_zero [Finite V] (r : Round D G) (h : r.noLeaf = 0) :
     IsMaximumMatching G r.selected := by
-  refine ⟨r.isMatching, fun M hM => (ncard_le_matchingOpt hM).trans ?_⟩
+  refine ⟨r.isMatching, fun M hM => (ncard_le_matchingNum hM).trans ?_⟩
   rw [r.ncard_selected]
   simpa [h] using r.opt_le.trans (min_le_right _ _)
 
