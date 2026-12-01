@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.ContinuousTuran
-public import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 import Mathlib.MeasureTheory.Measure.Real
 
 /-!

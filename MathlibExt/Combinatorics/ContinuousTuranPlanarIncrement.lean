@@ -38,7 +38,8 @@ $\mathrm{opx}(n + \delta, P) < \mathrm{opx}(n, P) + 3 n \delta$.
 
 Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.6
 (`integers-2024-A1-lem-2-6`). -/
-public theorem opx_add_lt (P : Set (ℝ × ℝ)) {n δ : ℝ} (hn : 0 < n) (hδ : 0 < δ) (hδn : δ < n) :
+public theorem opx_add_lt (P : Set (ℝ × ℝ)) {n δ : ℝ} (hn : 0 < n) (hδ : 0 < δ) (hδn : δ < n)
+:
     opx n P ≤ opx (n + δ) P ∧ opx (n + δ) P < opx n P + 3 * n * δ := by
   have hle : n ≤ n + δ := le_add_of_nonneg_right hδ.le
   refine ⟨opx_mono_left P hle, ?_⟩
