@@ -33,7 +33,8 @@ private theorem not_int_of_not_nat (x : ℝ) (hx : 0 < x)
   have : (k.toNat : ℝ) = k := by exact_mod_cast heq
   exact this.trans h.symm
 
-private theorem signed_card_le (A S : Finset ℝ) (hzero : 0 ∈ A)
+/-- **Signed count.** If $0\in A$ and $S\subseteq(A-A)_{>0}$, then $2|S|+1\le|A-A|$. -/
+public theorem signed_card_le (A S : Finset ℝ) (hzero : 0 ∈ A)
     (hS : S ⊆ A - A) (hpos : ∀ z ∈ S, 0 < z) :
     2 * S.card + 1 ≤ (A - A).card := by
   classical
@@ -73,7 +74,8 @@ private theorem signed_card_le (A S : Finset ℝ) (hzero : 0 ∈ A)
   have hN : N.card = S.card := Finset.card_image_of_injective _ neg_injective
   omega
 
-private theorem sum_card_le (n m : ℕ) (x d : ℝ) :
+/-- **Sumset bound.** For $A=I_n\cup J(x,m,d)$, $|A+A|\le\max(2n-1,0)+n(m+1)+2m+1$. -/
+public theorem sum_card_le (n m : ℕ) (x d : ℝ) :
     ((realIntervalSet n ∪ realAPSet x m d) +
       (realIntervalSet n ∪ realAPSet x m d)).card ≤
       (2 * n - 1) + n * (m + 1) + (2 * m + 1) := by
