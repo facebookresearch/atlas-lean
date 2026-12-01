@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Words.DumontThomasNumeration
-import all MathlibExt.Combinatorics.Words.DumontThomasNumeration
 
 /-!
 # Proper prefixes in Dumont–Thomas numeration
@@ -25,8 +24,6 @@ A proper prefix of an iterated image ends before the end of one of the iterated 
 -/
 
 namespace MetaMathlibExt
-
-open morphIterate_getElem_eq_substitutionAutomaton_tail
 
 -- The decomposition works even for erasing morphisms. Keep the substitution hypothesis
 -- of the published statement.
@@ -47,19 +44,16 @@ public theorem properPrefix_morphIterate_decomposition {A : Type*} (η : A → L
       m''.length < (morphIterate η (ℓ - 1) [a']).length ∧
       m = morphIterate η (ℓ - 1) m' ++ m'' := by
   have hnil (n : ℕ) : morphIterate η n [] = [] :=
-    List.append_right_eq_self.mp (iterate_append η n [] []).symm
+    List.append_right_eq_self.mp (morphIterate_append η n [] []).symm
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : ℓ ≠ 0)
-  have hsplit : morphExtend η [a] = η a ++ [] := by simp [morphExtend]
-  have hstep : morphIterate η (n + 1) [a] = morphIterate η n (η a) := by
-    simpa only [hnil, List.append_nil] using iterate_split η hsplit n
-  rw [hstep] at hm hlt
+  rw [morphIterate_succ_right, morphExtend_singleton] at hm hlt
   simp only [Nat.succ_sub_one]
   generalize η a = w at hm hlt ⊢
   induction w generalizing m with
   | nil => simp [hnil] at hlt
   | cons b w ih =>
     have hcons : morphIterate η n (b :: w) =
-        morphIterate η n [b] ++ morphIterate η n w := iterate_append η n [b] w
+        morphIterate η n [b] ++ morphIterate η n w := morphIterate_append η n [b] w
     rw [hcons] at hm hlt
     have hfirst := List.prefix_append (morphIterate η n [b]) (morphIterate η n w)
     by_cases hin : m.length < (morphIterate η n [b]).length
@@ -71,6 +65,6 @@ public theorem properPrefix_morphIterate_decomposition {A : Type*} (η : A → L
       obtain ⟨pre, b', rest, hp, hr, hlen, heq⟩ := ih tail htail hlt
       refine ⟨b :: pre, b', rest, List.cons_prefix_cons.mpr ⟨rfl, hp⟩, hr, hlen, ?_⟩
       change _ = morphIterate η n ([b] ++ pre) ++ rest
-      rw [iterate_append, List.append_assoc, heq]
+      rw [morphIterate_append, List.append_assoc, heq]
 
 end MetaMathlibExt

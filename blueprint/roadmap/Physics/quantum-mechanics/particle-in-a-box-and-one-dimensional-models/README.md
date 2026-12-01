@@ -58,3 +58,4 @@
 - [Free-electron HOMO–LUMO gap of a polyene](polyene-gap.md)
 - [Free-electron absorption wavelength of a polyene](polyene-wavelength.md)
 - [Closed form of the free-electron polyene wavelength](polyene-wavelength-closed-form.md)
+- [Finite-difference energies of a particle in a box](finite-difference-box-energies.md)
