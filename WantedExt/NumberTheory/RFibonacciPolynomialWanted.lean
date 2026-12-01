@@ -199,7 +199,6 @@ public theorem_wanted pqRLucas_eq_mul_add {R : Type*} [CommSemiring R] {r n : â„
         + (1 + s) * y * pqRFibonacci r x (y * q ^ m) p q m (n - r)
 
 
-
 /-- **Explicit sum for the (-r)-Lucas polynomials, second form.** Let $K$ be a field of
 characteristic zero, $r \ge 2$, $x \in K$ and $y \in K$ nonzero, and write
 $V_n = V^{(-r)}_n(x, y)$ for the companion $(-r)$-Lucas sequence. For every $n \ge 1$, $V_n$ is
