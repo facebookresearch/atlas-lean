@@ -1845,16 +1845,18 @@ theorem reportingScale_eq (n : Nat) : reportingScale n = 10 * (Nat.clog 2 n + 1)
   rw [reportingScale, heightBudget_eq_clog, scale]
 
 /-- Prepared ordinary index in `d + 1` coordinates: `d` balanced nested levels followed by
-one sorted catalog. An input list represents its occurrences, not a deduplicated set. -/
+one sorted catalog. An input list represents its occurrences, not a deduplicated set. The index
+retains the coordinate order used to build its catalogs. -/
 structure OrdinaryIndex (α : Type u) (β : Type v) (d : Nat) where
   private mk ::
+  private order : LinearOrder α
   private key : Nat → β → α
   private nested : Nested β (Line β)
 
 /-- Prepare an ordinary index, sorting by the current coordinate at each level. No preprocessing
 time bound is asserted. -/
 def OrdinaryIndex.build (key : Nat → β → α) (d : Nat) (xs : List β) : OrdinaryIndex α β d :=
-  ⟨key, Nested.build (lineBuild (heightBudget xs.length) (key d)) key
+  ⟨inferInstance, key, Nested.build (lineBuild (heightBudget xs.length) (key d)) key
     (heightBudget xs.length) d 0 xs⟩
 
 /-- Count the occupied catalog slots and tree records of the prepared ordinary index. A slot
@@ -1863,16 +1865,20 @@ def OrdinaryIndex.cells {d : Nat} (idx : OrdinaryIndex α β d) : Nat :=
   idx.nested.cells lineCells d
 
 /-- Search the front intervals in the current-coordinate catalogs and emit the last-coordinate
-slices into one output tail using direct indexed reads. The length proof fixes the number of outer
-levels, not the order of the query endpoints. -/
+slices into one output tail using direct indexed reads. All endpoints are interpreted in the
+coordinate order used to build `idx`, regardless of any order in scope at the call. The length
+proof fixes the number of outer levels, not the order of the query endpoints. -/
 def OrdinaryIndex.report {d : Nat} (idx : OrdinaryIndex α β d) (qs : List (α × α))
     (last : α × α) (_ : qs.length = d) : Result β :=
+  letI : LinearOrder α := idx.order
   (idx.nested.query (lineQuery (idx.key d) last) idx.key qs 0).finish
 
 /-- Prepared layered index in `d + 2` coordinates: `d` balanced nested levels, followed
-by a two-dimensional range tree with last-coordinate catalogs and child position tables. -/
+by a two-dimensional range tree with last-coordinate catalogs and child position tables.
+The index retains the coordinate order used to build its catalogs. -/
 structure LayeredIndex (α : Type u) (β : Type v) (d : Nat) where
   private mk ::
+  private order : LinearOrder α
   private key : Nat → β → α
   private nested : Nested β (Plane β)
 
@@ -1880,7 +1886,7 @@ structure LayeredIndex (α : Type u) (β : Type v) (d : Nat) where
 in penultimate-coordinate order and keep the parent order among tied final keys. No preprocessing
 time bound is asserted. -/
 def LayeredIndex.build (key : Nat → β → α) (d : Nat) (xs : List β) : LayeredIndex α β d :=
-  ⟨key, Nested.build (planeBuild (heightBudget xs.length) (key d) (key (d+1)))
+  ⟨inferInstance, key, Nested.build (planeBuild (heightBudget xs.length) (key d) (key (d+1)))
     key (heightBudget xs.length) d 0 xs⟩
 
 /-- Count occupied catalog slots, position-table entries and tree records of the prepared
@@ -1888,11 +1894,12 @@ layered index. A tagged slot holds one point reference and one position. -/
 def LayeredIndex.cells {d : Nat} (idx : LayeredIndex α β d) : Nat :=
   idx.nested.cells planeCells d
 
-/-- Report from a prepared layered index. At each final two-coordinate subtree, search the root
-last-coordinate catalog once for each boundary, follow precomputed child positions, and emit the
+/-- Report from a prepared layered index. In the order used to build `idx`, search each root
+last-coordinate catalog once per boundary, follow precomputed child positions, and emit the
 reported slices into one output tail using direct indexed reads. -/
 def LayeredIndex.report {d : Nat} (idx : LayeredIndex α β d) (qs : List (α × α))
     (penultimate last : α × α) (_ : qs.length = d) : Result β :=
+  letI : LinearOrder α := idx.order
   (idx.nested.query (planeQuery (idx.key d) (idx.key (d+1)) penultimate last) idx.key qs 0).finish
 
 /-- Ordinary orthogonal range reporting. In dimension `qs.length + 1`, the reported sequence is a

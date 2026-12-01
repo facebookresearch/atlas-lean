@@ -62,6 +62,25 @@ example : (catalogCutoff tiedCatalog.toArray belowTwo).1 = 2 := by decide
     [(1, 2, 1), (1, 2, 1), (1, 2, 2)]
 #guard ((LayeredIndex.build axis 1 sample).report [(0, 3)] (3, 1) (1, 2) rfl).points == []
 
+private def ordinaryAscending : OrdinaryIndex Int Int 0 :=
+  OrdinaryIndex.build (fun _ x => x) 0 [0, 1, 2]
+
+private def layeredAscending : LayeredIndex Int Int 1 :=
+  LayeredIndex.build (fun _ x => x) 1 [0, 1, 2]
+
+section OppositeQueryOrder
+
+local instance (priority := high) : LinearOrder Int :=
+  inferInstanceAs (LinearOrder (OrderDual Int))
+
+-- The ambient `LinearOrder` at query time is descending; both indexes were built ascending.
+example : @LE.le Int (inferInstance : LinearOrder Int).toLE 2 1 := by decide
+
+#guard (ordinaryAscending.report [] (1, 1) rfl).points == [1]
+#guard (layeredAscending.report [(1, 1)] (1, 1) (1, 1) rfl).points == [1]
+
+end OppositeQueryOrder
+
 example (p : Point) :
     p ∈ ((LayeredIndex.build axis 1 sample).report [(1, 1)] (2, 2) (1, 2) rfl).points ↔
       p ∈ sample.filter (inBox axis [(1, 1), (2, 2), (1, 2)]) :=

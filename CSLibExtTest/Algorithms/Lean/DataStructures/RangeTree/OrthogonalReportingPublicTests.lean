@@ -48,4 +48,11 @@ example (xs : List ℤ) (q : ℤ × ℤ) :
   simpa only [Result.work_eq_search_add_length, reportingScale_eq] using
     (oneDimensionalRangeReporting (fun x : ℤ => x) xs q).2.2
 
+-- Querying a prepared index needs no `LinearOrder` in the client's scope.
+example {α β : Type} (idx : OrdinaryIndex α β 0) (x : α) : Result β :=
+  idx.report [] (x, x) rfl
+
+example {α β : Type} (idx : LayeredIndex α β 1) (x : α) : Result β :=
+  idx.report [(x, x)] (x, x) (x, x) rfl
+
 end Cslib.Algorithms.Lean.RangeTree.OrthogonalReporting
