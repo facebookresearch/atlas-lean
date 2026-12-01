@@ -13,7 +13,7 @@ A BPG vertex is *regular* if it meets exactly one edge of each type, and *irregu
 2. *(Component decomposition.)* The DCJ-Indel-Exemplar (respectively Matching) distance is optimal iff the choices of exemplar edges (respectively the cycle decomposition) are optimal within each connected component of the BPG. So the global problem splits into independent subproblems on connected components.
 3. *(Regular parts.)* As long as no irregular vertices are involved, regular subgraphs can be used to decompose the multiple breakpoint graph of the median problem. Vertices of singleton genes are stable under every exemplar or matching choice, so they can be bridged out, leaving a smaller graph on the dynamic vertices only.
 
-These reductions keep exact branch-and-bound searches for both distances small on realistic genomes. Upper bounds come from any feasible exemplar or matching. Lower bounds come from deleting all unresolved families for the exemplar variant, or from breakpoint counts for the matching variant.
+**Background (bounds used in the search).** These reductions are used inside exact branch-and-bound searches for both distances. Upper bounds come from any feasible exemplar or matching. For the exemplar variant, deleting all unresolved duplicated families gives a lower bound, by an earlier result on exemplar distances that the source cites. For the matching variant, the breakpoint-count lower bound comes from work on the matching distance without indels and need not bound the DCJ-indel matching distance; the source uses it only as a relaxed lower bound.
 
 ## Expansion
 

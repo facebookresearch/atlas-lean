@@ -1,6 +1,6 @@
 # Exponential convergence of the morphogen–receptor model to its steady gradient
 
-In the Lander–Nie–Wan model of free morphogen $l$ and bound receptors $s$ on a bounded domain $\Omega \subset \mathbb{R}^n$ (diffusion $D$, unbinding $\delta$, degradation of bound morphogen $\epsilon$, source flux $\nu \ge 0$ on $\Gamma_N$, absorbing boundary $\Gamma_D$, $p > n$, initial data $l_0, s_0 \in W^1_p$ with $l_0 \ge 0$, $0 \le s_0 < 1$ and vanishing on $\Gamma_D$), let $(l_\infty, s_\infty)$ be the unique steady state.
+In the Lander–Nie–Wan model of free morphogen $l$ and bound receptors $s$ on a bounded domain (open, connected) $\Omega \subset \mathbb{R}^n$ whose $C^{1,1}$ boundary consists of two disjoint parts, $\partial\Omega = \Gamma_D \sqcup \Gamma_N$ (the source's A2) (diffusion $D$, unbinding $\delta$, degradation of bound morphogen $\epsilon$, source flux $0 \le \nu \in W^{1-1/p}_p(\Gamma_N)$ on $\Gamma_N$ (the source's A3), absorbing boundary $\Gamma_D$, $p > n \ge 1$, initial data $l_0, s_0 \in W^1_p$ with $l_0 \ge 0$, $0 \le s_0 < 1$ and vanishing on $\Gamma_D$), let $(l_\infty, s_\infty)$ be the unique steady state.
 
 **Theorem.** Let $\lambda_1 > 0$ be the first eigenvalue of $-\Delta$ under the homogeneous mixed boundary conditions (Neumann on $\Gamma_N$, Dirichlet on $\Gamma_D$), and set
 

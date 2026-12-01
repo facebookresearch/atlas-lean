@@ -16,7 +16,7 @@ summed over all paths from $(0,0)$ to $(n,m)$. Let $w_t(\theta) = \log Q_\theta(
 2. $w(\theta_0) \ge w(\theta)$, with strict inequality if (A) $\mathbb{E}_\theta(\varepsilon_1)$ is not proportional to $\mathbb{E}_{\theta_0}(\varepsilon_1)$, or (B) $\theta_0, \theta\in\Theta_{\rm marg}$ and $f\ne f_0$ or $g\ne g_0$;
 3. $\{t^{-1}w_t\}_{t\ge1}$ is uniformly equicontinuous on each $\Theta_\delta$.
 
-**Corollary.** Suppose the parameters are given through evolutionary rates $\theta = \theta(\beta)$, and $\beta\mapsto w(\theta(\beta))$ has the unique maximizer $\beta_0$ on the parameter set $B_\delta$. Then the maximum-likelihood estimator $\hat\beta_{n,m}$ converges almost surely to $\beta_0$. If the prior $\nu$ charges every neighbourhood of $\beta_0$, the posterior distributions converge almost surely to the point mass at $\beta_0$.
+**Corollary.** Let $\beta\mapsto\theta(\beta)$ be a continuous parametrization $B\to\Theta$ (for example through evolutionary rates), let $B_\delta=\theta^{-1}(\Theta_\delta)$, and assume that $\beta_0\in B_\delta$, with $\theta(\beta_0)=\theta_0$, for some $\delta>0$. Let $\hat\beta_{n,m}=\operatorname{argmax}_{\beta\in B_\delta}w_{n,m}(\theta(\beta))$. If $\beta\mapsto w(\theta(\beta))$ has the unique maximizer $\beta_0$ on $B_\delta$, then $\hat\beta_{n,m}$ converges almost surely to $\beta_0$. If a prior $\nu$ on $B_\delta$ charges every neighbourhood of $\beta_0$, the posterior distributions converge almost surely to the point mass at $\beta_0$.
 
 ## Expansion
 

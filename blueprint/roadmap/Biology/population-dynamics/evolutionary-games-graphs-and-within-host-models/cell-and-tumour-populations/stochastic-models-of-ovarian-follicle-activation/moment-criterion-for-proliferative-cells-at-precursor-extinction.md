@@ -1,6 +1,6 @@
 # Moment criterion for proliferative cells at precursor extinction
 
-**Model.** A follicle starts with $F_0=f_0$ precursor (flattened) cells and no proliferative (cuboidal) cells. The pure-jump Markov process $(F_t,C_t)$ on $\mathbb{N}^2$ has four events:
+**Model.** A follicle starts with $F_0=f_0\ge1$ precursor (flattened) cells and no proliferative (cuboidal) cells. The pure-jump Markov process $(F_t,C_t)$ on $\mathbb{N}^2$ has four events:
 
 $$
 \begin{aligned}
@@ -11,7 +11,7 @@ $$
 
 (spontaneous activation, auto-amplified activation, asymmetric precursor division, symmetric proliferative division), with $\alpha_1>0$ and $\alpha_2,\beta,\gamma\ge0$. Let $\tau=\inf\{t\ge0:F_t=0\}$ be the precursor extinction time and $C_\tau$ the number of proliferative cells at that time.
 
-**Theorem.** Assume $\alpha_1>0$. For every $p\ge1$,
+**Theorem.** Assume $\alpha_1>0$, and exclude the trivial case $f_0=1$, $\alpha_2=0$, in which $C_\tau=1$ almost surely (the source's Theorem 1 omits this exclusion from its statement; its proof makes it). For every $p\ge1$,
 
 $$
 \mathbb{E}\big[C_\tau^{\,p}\big]<\infty\iff p\,\gamma<\alpha_1+\beta.
@@ -27,7 +27,7 @@ $$
 
 ## Expansion
 
-The last precursor dies at rate between $\alpha_1$ (no feedback) and $\alpha_1+\beta$ (since $\beta\frac{FC}{F+C}\le\beta F$ and $\frac{C}{1+C}\to1$ when $F=1$ and $C$ is large). Meanwhile $C$ grows like a Yule process at rate $\gamma$, so $C_\tau$ has a power-law tail $\mathbb{P}(C_\tau>x)\approx x^{-(\alpha_1+\beta)/\gamma}$, whose $p$-th moment is finite iff $p\gamma<\alpha_1+\beta$. The proof makes this precise by coupling $(F,C)$, stopped when $C$ first reaches $n$, between the independent auxiliary processes above with death rates $\alpha_1$ and $\alpha_1+\beta\frac{n}{1+n}$, then letting $n\to\infty$. Biologically, a finite mean number of proliferative cells at the end of activation requires activation to outpace proliferation.
+The last precursor dies at rate between $\alpha_1$ (no feedback) and $\alpha_1+\beta$ (since $\beta\frac{FC}{F+C}\le\beta F$ and $\frac{C}{1+C}\to1$ when $F=1$ and $C$ is large). Meanwhile $C$ grows like a Yule process at rate $\gamma$, so $C_\tau$ has a power-law tail $\mathbb{P}(C_\tau>x)\approx x^{-(\alpha_1+\beta)/\gamma}$, whose $p$-th moment is finite iff $p\gamma<\alpha_1+\beta$. The proof makes this precise with two bounds. Upper bound: after $C$ first reaches $n$, couple $(F,C)$ below the auxiliary pair with death rate $\alpha_1+\beta\frac{n}{1+n}$, immigration rate $(\alpha_1+\beta+\alpha_2)f_0$ and birth rate $\gamma$ (Proposition 3), and take $n$ large enough that $p\gamma<\alpha_1+\beta\frac{n}{1+n}$. Lower bound: $\tau$ is stochastically bounded below by an exponential time of rate $\alpha_1+\beta$, and after the first event $C$ dominates a Yule process of rate $\gamma$, so that Yule process stopped at an independent exponential time of rate $\alpha_1+\beta$ bounds $C_\tau$ from below. Biologically, a finite mean number of proliferative cells at the end of activation requires activation to outpace proliferation.
 
 ## Depends on
 

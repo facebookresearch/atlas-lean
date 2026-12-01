@@ -10,7 +10,7 @@ the generalized von Mises distribution. The reversal rate $\Lambda(\sigma,s)$ va
 
 **Theorem (formal hydrodynamic limit).** In the hydrodynamic scaling of the kinetic equation (the source's (2.9)–(2.10)), with local interactions, the rescaled distribution $f^\varepsilon(x,\theta,s,t)$ solves
 
-$$\varepsilon\,\partial_tf^\varepsilon+\nabla_x\cdot\big(v(\theta)f^\varepsilon\big)+\frac1T\partial_sf^\varepsilon=Q_{\rm al}(f^\varepsilon)+\varepsilon\,Q_{\rm rev}(f^\varepsilon),\qquad Q_{\rm al}(f)=\partial_\theta\Big(\operatorname{Sign}\big(\cos(\theta-\bar\theta_f)\big)\sin(\theta-\bar\theta_f)f+d\cos^2(\theta-\bar\theta_f)\,\partial_\theta f\Big),$$
+$$\varepsilon\Big(\partial_tf^\varepsilon+\nabla_x\cdot\big(v(\theta)f^\varepsilon\big)+\frac1T\partial_sf^\varepsilon\Big)=Q_{\rm al}(f^\varepsilon)+\varepsilon\,Q_{\rm rev}(f^\varepsilon),\qquad Q_{\rm al}(f)=\partial_\theta\Big(\operatorname{Sign}\big(\cos(\theta-\bar\theta_f)\big)\sin(\theta-\bar\theta_f)f+d\cos^2(\theta-\bar\theta_f)\,\partial_\theta f\Big),$$
 
 where $\bar\theta_f$ is the local nematic mean direction of $f$, $\sigma_f^\pm$ the local masses of the two half-circles, $Q_{\rm rev}(f)=-\big(\Lambda(\sigma_f^-,s)\chi_{\{\cos(\theta-\bar\theta_f)>0\}}+\Lambda(\sigma_f^+,s)\chi_{\{\cos(\theta-\bar\theta_f)<0\}}\big)f$, and the age-zero boundary condition is
 

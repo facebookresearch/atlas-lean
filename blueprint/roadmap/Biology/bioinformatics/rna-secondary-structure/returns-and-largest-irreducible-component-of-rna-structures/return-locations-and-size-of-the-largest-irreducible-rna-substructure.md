@@ -21,11 +21,11 @@ $$\mathbb P\big(|s|=x_n\mid s\text{ unique}\big)\sim\frac{(n-x_n+1)\,x_n^{-\mu}\
 
 so $|s|\ge n-O(1)$.
 3. *(Two irreducible components.)* If a structure has exactly two irreducible substructures $s_1,s_2$ with $x_n=|s_1|\ge|s_2|$, then $\mathbb P(|s_1|=x_n)=o(1)$ when $n-x_n\to\infty$. When $n-x_n\to a<\infty$ the probability is asymptotic to $2(1-\alpha_{k,\sigma})^3c_a\alpha_{k,\sigma}^{a}$ for constants $c_a>0$. Hence the largest component again has size $n-O(1)$ almost surely.
-4. *(Stack-length rescaling.)* The irreducible counts $R_{k,\sigma}(n)$ satisfy
+4. *(Stack-length rescaling.)* Let $R_{k,\sigma}(n)$ count irreducible structures and set $\lambda=\ln\alpha_{k,\sigma}/\ln\alpha_{k,\sigma+1}$, which exceeds $1$ because $0<\alpha_{k,\sigma}<\alpha_{k,\sigma+1}<1$. Then $R_{k,\sigma}(n)$ and $R_{k,\sigma+1}(\lfloor\lambda n\rfloor)$ have the same exponential growth rate $\alpha_{k,\sigma}^{-1}$, and their ratio stays between two positive constants: from $R_{k,\sigma}(n)\sim c_{k,\sigma}\,n^{-\mu}\alpha_{k,\sigma}^{-n}$ with constants $c_{k,\sigma}>0$,
 
-$$R_{k,\sigma}(n)\sim\Big(\frac{\ln\alpha_{k,\sigma}}{\ln\alpha_{k,\sigma+1}}\Big)^{-\mu}R_{k,\sigma+1}\Big(\Big[\frac{\ln\alpha_{k,\sigma}}{\ln\alpha_{k,\sigma+1}}\Big]n\Big),$$
+$$\frac{R_{k,\sigma}(n)}{R_{k,\sigma+1}(\lfloor\lambda n\rfloor)}\sim\frac{c_{k,\sigma}}{c_{k,\sigma+1}}\,\lambda^{\mu}\,\alpha_{k,\sigma+1}^{-\{\lambda n\}},$$
 
-so increasing the minimum stack size acts asymptotically as a linear rescaling of length.
+where $\{\lambda n\}\in[0,1)$ is the fractional part. So increasing the minimum stack size by one acts, up to bounded factors, as a rescaling of length by $\lambda$. The source's Proposition 1 prints $R_{k,\sigma}(n)\sim\lambda^{-\mu}R_{k,\sigma+1}([\lambda]n)$. Its own proof computes $R_{k,\sigma+1}(n+x_n)/R_{k,\sigma}(n)\sim\lambda^{-\mu}$ with $n+x_n=\lfloor\lambda n\rfloor$ (equation (7.4)), which gives the exponent $+\mu$ in the printed form, and it sets the constants $c_{k,\sigma}$ and $c_{k,\sigma+1}$ aside, so only agreement up to bounded factors is supported.
 
 Combined with the discrete-gamma law for the number of irreducible components, a typical long $k$-noncrossing structure has one or two irreducible blocks, and the largest has size $n-O(1)$. This large block is the main factor in the folding time of minimum free energy configurations.
 

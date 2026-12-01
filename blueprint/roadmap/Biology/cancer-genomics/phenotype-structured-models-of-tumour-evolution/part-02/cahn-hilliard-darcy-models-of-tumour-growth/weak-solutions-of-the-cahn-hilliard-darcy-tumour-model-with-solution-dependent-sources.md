@@ -12,7 +12,7 @@ with $\partial_n\varphi=0$, $\sigma=1$ on $\Sigma$ and $\varphi(0)=\varphi_0\in 
 - (Robin) $\vec v=-K(\nabla p-(\mu+\chi\sigma)\nabla\varphi)$, $\mu=0$ and $K\partial_np=a(g-p)$ on $\Sigma$;
 - (Neumann) the same Darcy law with $\partial_n\mu=0$ and $K\partial_np=a(g-p)$ on $\Sigma$.
 
-**Hypotheses.** The mobility satisfies $0<m_0\le m\le m_1$; $0\le h\le1$ is continuous; $\Psi\in C^2$ is non-negative with $\Psi(s)\ge C_1|s|^2-C_2$, $|\Psi''(s)|\le C_3(1+|s|^r)$ for some $r\in[0,2]$, and $|\Psi'(s)|\le C_4(1+\Psi(s))$. The sources are affine in the nutrient,
+**Hypotheses.** The constants $a,T,A,B,\chi,K$ are positive. The mobility $m$ is continuous and satisfies $0<m_0\le m\le m_1$; $0\le h\le1$ is continuous; $\Psi\in C^2$ is non-negative with $\Psi(s)\ge C_1|s|^2-C_2$, $|\Psi''(s)|\le C_3(1+|s|^r)$ for some $r\in[0,2]$, and $|\Psi'(s)|\le C_4(1+\Psi(s))$. The sources are affine in the nutrient,
 
 $$\Gamma_{\vec v}(\varphi,\sigma)=b_{\vec v}(\varphi)\sigma+f_{\vec v}(\varphi),\qquad \Gamma_\varphi(\varphi,\sigma)=b_\varphi(\varphi)\sigma+f_\varphi(\varphi),$$
 

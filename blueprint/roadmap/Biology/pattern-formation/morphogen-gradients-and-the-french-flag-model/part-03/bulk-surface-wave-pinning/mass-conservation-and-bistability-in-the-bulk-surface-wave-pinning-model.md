@@ -17,7 +17,7 @@ with basal and cooperative activation rates $k_0, \gamma > 0$, Hill coefficient 
 $$M(t) = \int_\Omega b(\mathbf{x},t)\, d\mathbf{x} + \int_\Gamma a(\mathbf{x},t)\, ds = M_0 \quad \text{for all } t \ge 0.$$
 
 2. *Well-mixed reduction.* Spatially homogeneous solutions $a_g(t), b_g(t)$ satisfy $\dot a_g = f(a_g, b_g)$, $\omega \dot b_g = -f(a_g, b_g)$, with conserved scaled total $a_g/\omega + b_g = M_0/|\Omega|$.
-3. *Bistability.* For $n = 2$ there are $0 < b_1 < b_2$ such that for each fixed $\bar b \in (b_1, b_2)$ the map $a \mapsto f(a, \bar b)$ can have three zeros $a_1(\bar b) < a_2(\bar b) < a_3(\bar b)$, with
+3. *Bistability.* Let $n = 2$ and $\gamma > 8k_0$ (the source's (11), a necessary condition for bistability). There are $0 < b_1 < b_2$ such that for each fixed $\bar b \in (b_1, b_2)$ the map $a \mapsto f(a, \bar b)$ can have up to three zeros, and when it has three, $a_1(\bar b) < a_2(\bar b) < a_3(\bar b)$, they satisfy
 
 $$\partial_a f(a_1, \bar b) < 0, \qquad \partial_a f(a_2, \bar b) > 0, \qquad \partial_a f(a_3, \bar b) < 0,$$
 

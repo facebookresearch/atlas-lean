@@ -19,13 +19,15 @@ $$
 
 where $u$ rewards social interaction up to a natural level $\bar\beta$ and penalizes infection, and $U$ is an increasing bijection with $U(0) = 0$. The government (principal) maximizes $\mathbb{E}\big[\chi - \int_0^T (c(I_t) + k(t, \alpha_t, S_t, I_t))\,\mathrm{d}t\big]$ over policies with $V^{\mathrm A}_0 \ge \underline v$ (participation constraint), anticipating the agent's best response.
 
-**Theorem (representation of admissible taxes).** For each admissible policy $(\alpha, \chi)$ there exist a unique $\mathcal{F}_0$-measurable $Y_0$ and a unique process $Z$ in the appropriate $\mathbb{H}^p$ space such that
+**Assumption (the source's Assumption 4.5).** There is a unique Borel-measurable map $b^\star : [0,T] \times (0,\infty)^2 \times \mathbb{R} \times A \to B$ such that $b^\star(t, s, i, z, a) \in \operatorname{argmax}_{b \in B}\big(u(t, b, i) - b\sqrt{a}\, s i z\big)$ for all $(t, s, i, z, a) \in [0,T] \times (0,\infty)^2 \times \mathbb{R} \times A$.
+
+**Theorem (representation of admissible taxes).** Under this assumption, for each admissible policy $(\alpha, \chi)$ there exist a unique $\mathcal{F}_0$-measurable $Y_0$ and a unique process $Z$ in the appropriate $\mathbb{H}^p$ space such that
 
 $$
 U(-\chi) = Y_0 - \int_0^T \Big(Z_t(\mu + \nu + \gamma + \rho) I_t + u(t, \beta^\star_t, I_t) - \beta^\star_t\sqrt{\alpha_t}\, S_t I_t Z_t\Big)\,\mathrm{d}t - \int_0^T Z_t\,\mathrm{d}I_t ,
 $$
 
-where $\beta^\star_t = b^\star(t, S_t, I_t, Z_t, \alpha_t)$ maximizes $b \mapsto u(t, b, I_t) - b\sqrt{\alpha_t}\, S_t I_t Z_t$. Moreover $\beta^\star$ is the unique optimal response of the population and $V^{\mathrm A}_0(\alpha, \chi) = \mathbb{E}[Y_0]$. Conversely, every pair $(Y_0, Z)$ defines through this formula a tax with the same optimal response, and replacing $Y_0$ by $\mathbb{E}[Y_0]$ leaves the agent's value unchanged.
+where $\beta^\star_t = b^\star(t, S_t, I_t, Z_t, \alpha_t)$ with $b^\star$ the map of the assumption. Moreover $\beta^\star$ is the unique optimal response of the population and $V^{\mathrm A}_0(\alpha, \chi) = \mathbb{E}[Y_0]$. Conversely, every pair $(Y_0, Z)$ defines through this formula a tax with the same optimal response, and replacing $Y_0$ by $\mathbb{E}[Y_0]$ leaves the agent's value unchanged.
 
 **Corollary (reduction of the government problem).** The government's problem becomes a standard stochastic control problem over $(\alpha, Z)$ with state $(S, I, Y)$:
 
