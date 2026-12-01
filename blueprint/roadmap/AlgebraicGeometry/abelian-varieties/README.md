@@ -23,5 +23,5 @@ Abelian varieties over fields: duals and polarizations, Zarhin's trick, the Nér
 - [Stable Faltings height](stable-faltings-height/README.md)
 - [Gaudron–Rémond isogeny estimate](gaudron-r-mond-isogeny-estimate/README.md)
 - [Theta height](theta-height/README.md)
-- [Complex multiplication of abelian varieties](complex-multiplication/README.md)
+- [Complex multiplication](complex-multiplication/README.md)
 - [Abelian schemes](abelian-schemes/README.md)

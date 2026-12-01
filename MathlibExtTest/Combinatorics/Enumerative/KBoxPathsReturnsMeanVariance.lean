@@ -95,4 +95,52 @@ example : (kBoxPaths 1 2).card = sizeTwoCount 1 :=
 example : (kBoxPaths 2 2).card = sizeTwoCount 2 :=
   sizeTwoSecond ((card_kBoxPaths (k := 2) (n := 2) (by decide) (by decide)).2 (by decide))
 
+-- Count nonempty prefixes that return to height zero in the independently generated words.
+private def returnsByPrefixes (w : List ℕ) : ℕ :=
+  ((List.range w.length).filter fun i ↦
+    let pref := w.take (i + 1)
+    pref.count 0 == pref.count 1 + pref.count 2).length
+
+private def sizeTwoReturnCount (k j : ℕ) : ℕ :=
+  (((placeTwoBoxes k (2 * k + 4) (2 * k + 1) 2 true).filter validSteps).eraseDups.filter
+    (fun w ↦ returnsByPrefixes w == j)).length
+
+private theorem sizeTwoReturnCounts :
+    sizeTwoReturnCount 1 1 = 1 ∧ sizeTwoReturnCount 1 2 = 1 ∧
+      sizeTwoReturnCount 2 1 = 2 ∧ sizeTwoReturnCount 2 2 = 1 := by
+  decide +kernel
+
+private theorem oneReturnFirst {c : ℕ}
+    (h : ((1 + 2) * 2 - 1 - 1) * c = (1 * (1 + 1) - 1) * ((1 + 2) * 2 - 1 - 1).choose (2 - 1)) :
+    c = sizeTwoReturnCount 1 1 := by
+  change 4 * c = 4 at h
+  rw [sizeTwoReturnCounts.1]
+  omega
+
+private theorem twoReturnsFirst {c : ℕ}
+    (h : ((2 + 2) * 2 - 2 - 1) * c = (2 * (2 + 1) - 1) * ((2 + 2) * 2 - 2 - 1).choose (2 - 2)) :
+    c = sizeTwoReturnCount 2 2 := by
+  change 5 * c = 5 at h
+  rw [sizeTwoReturnCounts.2.2.2]
+  omega
+
+private theorem oneReturnSecond {c : ℕ}
+    (h : (2 - 1) * c = (1 * (2 + 1) - 1) * ((2 + 2) * 2 - 1 - 2).choose (2 - 1 - 1)) :
+    c = sizeTwoReturnCount 2 1 := by
+  change 1 * c = 2 at h
+  simpa only [one_mul, sizeTwoReturnCounts.2.2.1] using h
+
+-- The first formula also covers j = n, where the second formula is not used.
+example : ((kBoxPaths 1 2).filter fun w ↦ skewReturns w = 1).card = sizeTwoReturnCount 1 1 :=
+  oneReturnFirst (card_kBoxPaths_returns (k := 1) (n := 2) (j := 1)
+    (by decide) (by decide) (by decide)).1
+
+example : ((kBoxPaths 2 2).filter fun w ↦ skewReturns w = 2).card = sizeTwoReturnCount 2 2 :=
+  twoReturnsFirst (card_kBoxPaths_returns (k := 2) (n := 2) (j := 2)
+    (by decide) (by decide) (by decide)).1
+
+example : ((kBoxPaths 2 2).filter fun w ↦ skewReturns w = 1).card = sizeTwoReturnCount 2 1 :=
+  oneReturnSecond ((card_kBoxPaths_returns (k := 2) (n := 2) (j := 1)
+    (by decide) (by decide) (by decide)).2 (by decide))
+
 end MathlibExtTest.KBoxPathsReturnsMeanVariance
