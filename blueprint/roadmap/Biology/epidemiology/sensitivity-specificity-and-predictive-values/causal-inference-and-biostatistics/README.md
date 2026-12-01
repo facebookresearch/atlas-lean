@@ -11,3 +11,7 @@ Causal identification, interference, semiparametric estimation, survival censori
 - [Distributed multi-site inference](distributed-multi-site-inference/README.md)
 - [Doubly robust estimation](doubly-robust-estimation/README.md)
 - [Testing the Markov property in multi-state models](testing-the-markov-property-in-multi-state-models/README.md)
+
+## Further mathematical reading
+
+- [Causal estimands with competing events: total effects, elimination effects and doubly robust estimation](epidemiology-reading-guide.md)
