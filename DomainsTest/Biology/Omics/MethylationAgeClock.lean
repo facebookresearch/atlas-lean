@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Omics.MethylationAgeClock
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.NormNum
 
 /-! # Boundary, prediction and regression tests for the methylation age clock -/
 
@@ -98,6 +96,12 @@ example : IsClockFit (N := 1) (P := 1) 20 2 (1 / 2) (fun _ _ => ⟨0, by norm_nu
   intro θ _
   norm_num [elasticNetObjective, elasticNetPenalty, linearScore, calibrate, Fin.sum_univ_one]
   positivity
+
+-- Attainment needs no rank assumption: with one sample, three arbitrary measured sites,
+-- and any nonnegative chronological age, there is exactly one joint intercept-and-slope fit.
+example (x : Fin 3 → Icc (0 : ℝ) 1) (t : Ici (0 : ℝ)) :
+    ∃! θ, IsClockFit (N := 1) 20 2 (1 / 2) (fun _ => x) (fun _ => t) θ :=
+  existsUnique_isClockFit (by decide) (by norm_num) (by norm_num) (by norm_num [mem_Ico]) _ _
 
 end
 

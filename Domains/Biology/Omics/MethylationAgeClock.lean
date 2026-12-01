@@ -21,8 +21,14 @@ linear thereafter. The logarithmic formula extends to ages strictly greater than
 its inverse can therefore return a prenatal age for a sufficiently low score. No meaning is
 assigned to the totalized forward formula at or below `-1`.
 
-The Gaussian elastic-net criterion uses half the mean squared error and does not penalize the
-intercept. The paper considers 21,369 CpGs common to two arrays with fewer than ten missing
+The Gaussian elastic-net criterion below uses half the mean squared error and does not penalize
+the intercept. It is the raw-scale criterion: slopes multiply unstandardized beta values and
+are penalized in those units. In Additional file 2, Horvath calls `glmnet` with its default
+`standardize = TRUE`: the penalty acts on slopes for standardized predictors, then coefficients
+are returned on the original scale. Back-transformation preserves that model's predictions;
+it does not in general give the minimizer of the raw-scale criterion at the same penalty weight.
+
+The paper considers 21,369 CpGs common to two arrays with fewer than ten missing
 values. It fixes the mixing parameter at `0.5`; cross-validation selects the penalty weight
 `0.02255706` (reported as `0.0226` in the main text). The 353 nonzero fitted coefficients are
 an empirical result, not a constraint on the optimization problem.
@@ -225,15 +231,18 @@ with the sum of absolute values. -/
 noncomputable def elasticNetPenalty {P : ℕ} (α : ℝ) (b : Fin P → ℝ) : ℝ :=
   ((1 - α) / 2) * ∑ j, (b j) ^ 2 + α * ∑ j, |b j|
 
-/-- The Gaussian elastic-net criterion for transformed responses `y`, unpenalized intercept
-`θ.1`, penalty weight `lam`, and mixing parameter `α`. Its statistical domain has `0 < N`. -/
+/-- Raw-scale Gaussian elastic-net criterion for transformed responses `y`, unpenalized intercept
+`θ.1`, penalty weight `lam`, and mixing parameter `α` (`0 < N` for training). The design `X` is
+used without standardization. This differs in general from Horvath's default `glmnet` fit, which
+penalizes standardized slopes and returns coefficients on the original scale. -/
 noncomputable def elasticNetObjective {N P : ℕ} (X : Fin N → Fin P → ℝ) (y : Fin N → ℝ)
     (lam α : ℝ) (θ : ℝ × (Fin P → ℝ)) : ℝ :=
   (1 / (2 * N)) * ∑ i, (y i - linearScore θ (X i)) ^ 2 +
     lam * elasticNetPenalty α θ.2
 
-/-- An elastic-net clock estimate minimizes the criterion with `yᵢ = F(tᵢ)` for nonnegative
-training ages and beta values in `[0,1]`, with a nonempty cohort and admissible parameters. -/
+/-- A clock fit minimizes the raw-scale criterion with `yᵢ = F(tᵢ)` for a nonempty cohort at
+nonnegative ages and admissible parameters. Its beta values in `[0,1]` are not standardized;
+it need not be the back-transformed fit of Horvath's `glmnet` call. -/
 def IsClockFit {N P : ℕ} (a lam α : ℝ) (X : Fin N → Fin P → Icc (0 : ℝ) 1)
     (age : Fin N → Ici (0 : ℝ)) (θ : ℝ × (Fin P → ℝ)) : Prop :=
   0 < N ∧ 0 < a ∧ 0 < lam ∧ α ∈ Icc (0 : ℝ) 1 ∧
@@ -351,6 +360,81 @@ theorem IsClockFit.unique {N P : ℕ} {a lam α : ℝ} {X : Fin N → Fin P → 
   obtain ⟨hN, _, hl, hα₀, hmin⟩ := hp
   exact (strictConvexOn_elasticNetObjective hN _ _ hl ⟨hα₀.1, hα⟩).eq_of_isMinOn
     hmin hq.2.2.2.2 trivial trivial
+
+private theorem sublevel_sq_bounds {N P : ℕ} (X : Fin N → Fin P → ℝ) (y : Fin N → ℝ)
+    {lam α C : ℝ} (hl : 0 < lam) (hα : α ∈ Ico (0 : ℝ) 1) {θ : ℝ × (Fin P → ℝ)}
+    (hθ : elasticNetObjective X y lam α θ ≤ C) :
+    (1 / (2 * N)) * ∑ i, (y i - linearScore θ (X i)) ^ 2 ≤ C ∧
+      (lam * ((1 - α) / 2)) * ∑ j, θ.2 j ^ 2 ≤ C := by
+  have hR : 0 ≤ (1 / (2 * (N : ℝ))) * ∑ i, (y i - linearScore θ (X i)) ^ 2 := by positivity
+  have hmix : 0 < 1 - α := sub_pos.mpr hα.2
+  have hB : 0 ≤ (lam * ((1 - α) / 2)) * ∑ j, θ.2 j ^ 2 := by positivity
+  have hL : 0 ≤ lam * α * ∑ j, |θ.2 j| := mul_nonneg (mul_nonneg hl.le hα.1) (by positivity)
+  unfold elasticNetObjective elasticNetPenalty at hθ
+  constructor <;> linarith only [hθ, hR, hB, hL]
+
+private theorem coord_abs_bound {K : ℕ} (v : Fin K → ℝ) {w C : ℝ} (hw : 0 < w)
+    (hv : w * ∑ k, v k ^ 2 ≤ C) (k : Fin K) : |v k| ≤ Real.sqrt (C / w) := by
+  have h := Finset.single_le_sum (fun j _ => sq_nonneg (v j)) (Finset.mem_univ k)
+  rw [← Real.sqrt_sq_eq_abs]
+  apply Real.sqrt_le_sqrt ((le_trans h) ((le_div_iff₀ hw).mpr _))
+  simpa only [mul_comm w] using hv
+
+private theorem intercept_abs_bound {P : ℕ} (θ : ℝ × (Fin P → ℝ)) (x : Fin P → ℝ)
+    (y B R : ℝ) (hb : ∀ j, |θ.2 j| ≤ B) (hr : |y - linearScore θ x| ≤ R) :
+    |θ.1| ≤ |y| + R + ∑ j, B * |x j| := by
+  have hdot : |∑ j, θ.2 j * x j| ≤ ∑ j, B * |x j| :=
+    (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => by
+      rw [abs_mul]; exact mul_le_mul_of_nonneg_right (hb j) (abs_nonneg _))
+  calc
+    |θ.1| = |(y - (y - linearScore θ x)) - ∑ j, θ.2 j * x j| := by
+      congr 1; unfold linearScore; ring
+    _ ≤ |y - (y - linearScore θ x)| + |∑ j, θ.2 j * x j| := abs_sub _ _
+    _ ≤ (|y| + |y - linearScore θ x|) + ∑ j, B * |x j| := add_le_add (abs_sub _ _) hdot
+    _ ≤ _ := by linarith
+
+private theorem continuous_objective {N P : ℕ} (X : Fin N → Fin P → ℝ) (y : Fin N → ℝ)
+    (lam α : ℝ) : Continuous (elasticNetObjective X y lam α) := by
+  unfold elasticNetObjective elasticNetPenalty linearScore
+  fun_prop
+
+private theorem isCompact_objective_sublevel {N P : ℕ} (hN : 0 < N) (X : Fin N → Fin P → ℝ)
+    (y : Fin N → ℝ) {lam α : ℝ} (hl : 0 < lam) (hα : α ∈ Ico (0 : ℝ) 1) (C : ℝ) :
+    IsCompact {θ | elasticNetObjective X y lam α θ ≤ C} := by
+  let i : Fin N := ⟨0, hN⟩
+  let B := Real.sqrt (C / (lam * ((1 - α) / 2)))
+  let R := Real.sqrt (C / (1 / (2 * (N : ℝ))))
+  let A := |y i| + R + ∑ j, B * |X i j|
+  have hbox : IsCompact (Icc (-A) A ×ˢ {b : Fin P → ℝ | ∀ j, b j ∈ Icc (-B) B}) :=
+    isCompact_Icc.prod (isCompact_pi_infinite fun _ => isCompact_Icc)
+  apply hbox.of_isClosed_subset (isClosed_le (continuous_objective X y lam α) continuous_const)
+  intro θ hθ
+  obtain ⟨hr, hb⟩ := sublevel_sq_bounds X y hl hα hθ
+  have hmix : 0 < 1 - α := sub_pos.mpr hα.2
+  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
+  have hb' : ∀ j, |θ.2 j| ≤ B := coord_abs_bound θ.2 (by positivity) hb
+  have hr' := coord_abs_bound (fun k => y k - linearScore θ (X k)) (by positivity) hr i
+  exact ⟨abs_le.mp (intercept_abs_bound θ (X i) (y i) B R hb' hr'), fun j => abs_le.mp (hb' j)⟩
+
+/-- For a nonempty cohort and a positive ridge component there exists exactly one raw-scale
+clock fit, even with more sites than samples or identical CpG profiles. The ridge term bounds
+all slopes on an objective sublevel, and one observed residual then bounds the intercept. -/
+theorem existsUnique_isClockFit {N P : ℕ} (hN : 0 < N) {a lam α : ℝ} (ha : 0 < a)
+    (hl : 0 < lam) (hα : α ∈ Ico (0 : ℝ) 1) (X : Fin N → Fin P → Icc (0 : ℝ) 1)
+    (age : Fin N → Ici (0 : ℝ)) : ∃! θ, IsClockFit a lam α X age θ := by
+  let x (i : Fin N) (j : Fin P) : ℝ := X i j
+  let y (i : Fin N) := calibrate a (age i)
+  let f := elasticNetObjective x y lam α
+  let s := {θ | f θ ≤ f 0}
+  have hs : IsCompact s := isCompact_objective_sublevel hN x y hl hα (f 0)
+  have hz : 0 ∈ s := (le_rfl : f 0 ≤ f 0)
+  obtain ⟨p, hp, hmin⟩ := hs.exists_isMinOn ⟨0, hz⟩ (continuous_objective x y lam α).continuousOn
+  have hfit : IsClockFit a lam α X age p := by
+    refine ⟨hN, ha, hl, ⟨hα.1, hα.2.le⟩, isMinOn_iff.mpr fun q _ => ?_⟩
+    by_cases hq : q ∈ s
+    · exact isMinOn_iff.mp hmin q hq
+    · exact le_trans hp (le_of_not_ge hq)
+  exact ⟨p, hfit, fun q hq => hq.unique hfit hα.2⟩
 
 /-- With at least one CpG, a positive absolute-value component makes the penalty
 nondifferentiable at the all-zero coefficient vector. -/
