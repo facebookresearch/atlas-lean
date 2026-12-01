@@ -1,4 +1,4 @@
-# The linear displacement F x / EA solves the end-loaded bar problem
+# For L > 0 and EA ≠ 0, the linear displacement F x / EA solves the end-loaded bar problem
 
 For a length $L > 0$, a rigidity $EA \ne 0$ and an end force $F$, the function $u(x) = F x / EA$
 solves the fixed-traction problem on $[0, L]$ with zero distributed load, the derivatives being

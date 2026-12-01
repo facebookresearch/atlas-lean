@@ -1,4 +1,4 @@
-# System lifetime of measurable continuous monotone damage is measurable
+# System lifetime of measurable continuous monotone damage with measurable thresholds is measurable
 
 Let $\Omega$ carry a σ-algebra and $E$ be a finite set of components. Suppose that for every
 component $i$ and time $t \ge 0$ the damage $\omega \mapsto d_i(\omega, t)$ is measurable, every

@@ -1,4 +1,4 @@
-# At $f = 0$ a crack below $a_c$ never fails, power branch
+# For $K, a_0 > 0$ and $r \ne 0$, at $f = 0$ a crack below $a_c$ never fails, power branch
 
 Let $K > 0$, $r \ne 0$ and $0 < a_0 < a_c$, with $a_c$ the [critical crack
 length](critical-crack-length.md), and let $a(N) = (a_0^r + r K N)^{1/r}$ be the [power-branch

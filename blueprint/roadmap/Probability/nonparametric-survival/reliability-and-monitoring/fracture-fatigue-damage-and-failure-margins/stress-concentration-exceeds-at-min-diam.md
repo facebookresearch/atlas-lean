@@ -1,4 +1,4 @@
-# With $M \ne 0$, a stress concentration $K > 1$ overloads $d_{\min}$
+# With $M \ne 0$ and $A > 0$, a stress concentration $K > 1$ overloads $d_{\min}$
 
 Let $\Phi$ be [calibrated on the bending–torsion states](bending-torsion-calibrated.md) with shear
 factor $c$, let $M \ne 0$, $A > 0$ and $K > 1$, and let $T$ be any real number. Let

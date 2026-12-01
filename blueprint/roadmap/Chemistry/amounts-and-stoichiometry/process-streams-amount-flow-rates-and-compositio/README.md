@@ -43,8 +43,8 @@ stream's flows.
 - [Without positive total mass flow, a stream has no mass composition](mass-composition-eq-none-of-sum-nonpos.md)
 - [Mass composition is mass fractions for positive masses and total flow](mass-composition-eq-mass-fraction.md)
 - [The mass composition of a stream sums to one](sum-mass-composition.md)
-- [Mole-to-mass-to-mole conversion returns a stream's mole fractions](mass-mole-round-trip.md)
-- [Mass-to-mole-to-mass conversion returns a stream's mass fractions](mole-mass-round-trip.md)
+- [For positive molar masses and total flow, mole-to-mass-to-mole conversion returns a stream's mole fractions](mass-mole-round-trip.md)
+- [For positive molar masses and total flow, mass-to-mole-to-mass conversion returns a stream's mass fractions](mole-mass-round-trip.md)
 
 ## Rescaling and species balances
 

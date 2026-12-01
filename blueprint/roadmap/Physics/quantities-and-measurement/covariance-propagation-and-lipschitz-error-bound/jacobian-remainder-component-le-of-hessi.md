@@ -1,4 +1,4 @@
-# Box Hessian bound gives remainder bound $H_i\Vert\delta\Vert^2/2$
+# For $f$ differentiable at $x$ and $f_i$ $C^2$ near a box holding $x$, $x + \delta$, a box Hessian bound gives remainder bound $H_i\Vert\delta\Vert^2/2$
 
 Let $f : \mathbb{R}^n \to \mathbb{R}^m$ be differentiable at $x \in \mathbb{R}^n$, let
 $\delta \in \mathbb{R}^n$, let $i$ be one of the $m$ components and $H_i$ a real number. Let

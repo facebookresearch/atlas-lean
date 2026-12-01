@@ -1,4 +1,4 @@
-# At zero diameter the stress formulas give zero demand and no failure
+# For $A > 0$, at zero diameter the stress formulas give zero demand and no failure
 
 Let $\Phi$ be [calibrated on the bending–torsion states](bending-torsion-calibrated.md) with shear
 factor $c$, let $A > 0$, and let $M$ and $T$ be any real numbers. At diameter $d = 0$ the convention

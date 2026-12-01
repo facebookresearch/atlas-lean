@@ -16,8 +16,8 @@ and $EA / L$ are $0$ at $k = 0$ and $L = 0$ by the convention $x / 0 = 0$.
 ## The bar under an end force with no distributed load
 
 - [With no distributed load the constructed bar displacement is F x / EA](fixed-traction-displacement-zero-load.md)
-- [The linear displacement F x / EA solves the end-loaded bar problem](is-fixed-traction-solution-zero-load.md)
-- [Every solution of the end-loaded bar problem is F x / EA on the bar](eq-on-zero-load-of-is-fixed-traction-sol.md)
+- [For L > 0 and EA ≠ 0, the linear displacement F x / EA solves the end-loaded bar problem](is-fixed-traction-solution-zero-load.md)
+- [For EA ≠ 0, every solution of the end-loaded bar problem is F x / EA on the bar](eq-on-zero-load-of-is-fixed-traction-sol.md)
 
 ## Spring stiffness, tip displacement, compliance and the adjoint
 
@@ -26,7 +26,7 @@ and $EA / L$ are $0$ at $k = 0$ and $L = 0$ by the convention $x / 0 = 0$.
 - [Compliance: the work of the end force on the tip displacement](compliance.md)
 - [Scalar adjoint F / k of the compliance](adjoint-displacement.md)
 - [Positive rigidity and length give a positive axial stiffness](axial-stiffness-pos.md)
-- [The tip displacement of the end-loaded bar is F / k with k = EA / L](tip-eq-of-is-fixed-traction-solution.md)
+- [For L > 0 and EA ≠ 0, the tip displacement of the end-loaded bar is F / k with k = EA / L](tip-eq-of-is-fixed-traction-solution.md)
 - [The scalar adjoint solves k p = F for a nonzero stiffness](stiffness-mul-adjoint-displacement.md)
 
 ## Sensitivity of the compliance
@@ -46,7 +46,7 @@ and $EA / L$ are $0$ at $k = 0$ and $L = 0$ by the convention $x / 0 = 0$.
 ## Endpoints: one-sided conditions, not stationarity
 
 - [For a nonzero force the compliance has no stationary point at k > 0](deriv-compliance-ne-zero.md)
-- [For F ≠ 0 the upper endpoint meets a one-sided first-order condition](compliance-upper-endpoint.md)
+- [For F ≠ 0 and 0 < kmin < kmax the upper endpoint meets a one-sided first-order condition](compliance-upper-endpoint.md)
 
 ## Units
 
@@ -56,7 +56,7 @@ and $EA / L$ are $0$ at $k = 0$ and $L = 0$ by the convention $x / 0 = 0$.
 
 - [The compliance equals F² / k, including k = 0 where both vanish](compliance-eq-sq-div.md)
 - [Force step: bound for force magnitudes at most Fmax and k ≥ kmin > 0](abs-compliance-sub-force-le.md)
-- [Stiffness step: compliance bound for stiffnesses at least kmin > 0](abs-compliance-sub-stiffness-le.md)
+- [Stiffness step: compliance bound for force magnitudes at most Fmax and stiffnesses at least kmin > 0](abs-compliance-sub-stiffness-le.md)
 
 ## Compliance error: composition
 

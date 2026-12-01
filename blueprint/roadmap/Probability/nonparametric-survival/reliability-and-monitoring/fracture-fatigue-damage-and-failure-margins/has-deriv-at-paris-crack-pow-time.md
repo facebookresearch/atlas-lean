@@ -1,4 +1,4 @@
-# Up to failure the event path is $a(f t)$, and $s \mapsto a(f s)$ solves $da/dt = f K a^{1-r}$
+# For $K, f > 0$, $r \ne 0$ and $0 < a_0 < a_c$, up to failure the event path is $a(f t)$, and $s \mapsto a(f s)$ solves $da/dt = f K a^{1-r}$
 
 Let $K > 0$, $r \ne 0$, $f > 0$ and $0 < a_0 < a_c$, with $a_c$ the [critical crack
 length](critical-crack-length.md), and let $a(N) = (a_0^r + r K N)^{1/r}$ be the [power-branch

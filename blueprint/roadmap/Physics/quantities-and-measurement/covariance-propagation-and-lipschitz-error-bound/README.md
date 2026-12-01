@@ -17,11 +17,11 @@ A linear calibration $y = A\theta$ determines $\theta$ exactly when the kernel o
 
 ## First-order remainder bounds for Jacobian propagation
 
-- [$C^2$ Taylor bound $H\delta^2/2$ when $-H\le f''\le H$ on an interval](taylor-first-order-bound.md)
+- [$C^2$ Taylor bound $H\delta^2/2$ for $x$ and $x + \delta$ in an interval where $-H\le f''\le H$](taylor-first-order-bound.md)
 - [First-order remainder $f(x+\delta) - f(x) - Df(x)\,\delta$](jacobian-remainder.md)
-- [Unit-step segment bound $H_i$ gives remainder bound $H_i/2$](jacobian-remainder-component-le.md)
-- [Scaled segment bound gives remainder bound $H_i\Vert\delta\Vert^2/2$](jacobian-remainder-component-le-of-scale.md)
-- [Box Hessian bound gives remainder bound $H_i\Vert\delta\Vert^2/2$](jacobian-remainder-component-le-of-hessi.md)
+- [For $f$ differentiable at $x$ with a $C^2$ segment function, a unit-step segment bound $H_i$ gives remainder bound $H_i/2$](jacobian-remainder-component-le.md)
+- [For $f$ differentiable at $x$ with a $C^2$ segment function, a scaled segment bound gives remainder bound $H_i\Vert\delta\Vert^2/2$](jacobian-remainder-component-le-of-scale.md)
+- [For $f$ differentiable at $x$ and $f_i$ $C^2$ near a box holding $x$, $x + \delta$, a box Hessian bound gives remainder bound $H_i\Vert\delta\Vert^2/2$](jacobian-remainder-component-le-of-hessi.md)
 
 ## Deterministic Lipschitz error bounds
 

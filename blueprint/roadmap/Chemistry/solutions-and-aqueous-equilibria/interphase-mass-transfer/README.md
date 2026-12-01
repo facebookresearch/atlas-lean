@@ -21,6 +21,6 @@ concentration, and the volumetric rate multiplies it by the interfacial area per
 - [For positive $H$, $k_G$, $k_L$ both overall coefficients are positive](overall-pos.md)
 - [Two-film elimination on the liquid basis under interfacial equilibrium](two-film-overall-kl.md)
 - [Two-film elimination on the gas basis under interfacial equilibrium](two-film-overall-kg.md)
-- [As $k_G \to \infty$ the liquid-side overall coefficient tends to $k_L$](tendsto-overall-kl-k-g-at-top.md)
-- [As $k_L \to \infty$ the gas-side overall coefficient tends to $k_G$](tendsto-overall-kg-k-l-at-top.md)
+- [For $H, k_L > 0$, as $k_G \to \infty$ the liquid-side overall coefficient tends to $k_L$](tendsto-overall-kl-k-g-at-top.md)
+- [For $H, k_G > 0$, as $k_L \to \infty$ the gas-side overall coefficient tends to $k_G$](tendsto-overall-kg-k-l-at-top.md)
 - [External balance of an open gas–liquid contactor](open-gas-liquid-contactor/README.md)

@@ -1,4 +1,4 @@
-# Along the event path the power-branch base stays positive
+# For $K > 0$, $r \ne 0$, $0 < a_0 < a_c$ and $f \ge 0$, the power-branch base stays positive along the event path
 
 Let $K > 0$, $r \ne 0$ ($r = 1 - m/2$ for a Paris exponent $m \ne 2$), $f \ge 0$ and
 $0 < a_0 < a_c$, where $a_c = (K_{IC}/(Y\sigma))^2/\pi$ is the [critical crack
