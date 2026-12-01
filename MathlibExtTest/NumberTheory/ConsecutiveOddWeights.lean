@@ -29,8 +29,8 @@ example : ¬ ∃ s t : Fin 3, s ≤ t ∧ ∃ a : Fin 3 → ZMod 4,
 example : IsLeast {k : ℕ | 0 < k ∧ ∀ x : Fin k → ZMod 12, ∃ s t : Fin k, s ≤ t ∧
     ∃ a : Fin k → ZMod 12, (∀ i ∈ Finset.Icc s t, Odd (a i).val) ∧
       ∑ i ∈ Finset.Icc s t, a i • x i = 0} 4 := by
-  have hval : padicValNat 2 12 = 2 := congrArg Prod.fst
-    (Nat.maxPowDvdDiv_of_pow_mul_eq (by decide) (show 2 ^ 2 * 3 = 12 by decide) (by decide))
+  have hval : padicValNat 2 12 = 2 := Nat.padicValNat_def.trans
+    (multiplicity_eq_of_dvd_of_not_dvd (by decide) (by decide))
   have hm : ((12 / 2 ^ padicValNat 2 12 : ℕ) : ZMod 12) ∈ {a | Odd a.val} := by
     rw [hval]
     decide
