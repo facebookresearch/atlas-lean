@@ -203,9 +203,6 @@ public theorem sum_pow_isEquivalent (k : ℕ) (hk : 1 ≤ k) :
   have hmono (a b : ℝ) (ha : 0 ≤ a) :
       MonotoneOn (fun x : ℝ => x ^ k) (Set.Icc a b) :=
     fun _ hx _ _ hxy => pow_le_pow_left₀ (ha.trans hx.1) hxy _
-  have hIcc (n : ℕ) : Finset.Icc 1 n = Finset.Ico 1 (n + 1) := by
-    ext i
-    simp
   have hbounds (n : ℕ) : (n : ℝ) ^ (k + 1) / (k + 1 : ℝ) ≤
       ∑ i ∈ Finset.Icc 1 n, (i : ℝ) ^ k ∧
       (∑ i ∈ Finset.Icc 1 n, (i : ℝ) ^ k) ≤ ((n : ℝ) + 1) ^ (k + 1) / (k + 1 : ℝ) := by
@@ -217,12 +214,12 @@ public theorem sum_pow_isEquivalent (k : ℕ) (hk : 1 ≤ k) :
           ∑ i ∈ Finset.Ico 1 (n + 1), (i : ℝ) ^ k := by
         simpa only [Nat.zero_add, Nat.Ico_zero_eq_range] using
           Finset.sum_Ico_add' (fun i : ℕ => (i : ℝ) ^ k) 0 n (c := 1)
-      rwa [hIcc, ← hshift]
+      rwa [← Finset.Ico_add_one_right_eq_Icc, ← hshift]
     · have hhi := MonotoneOn.sum_le_integral_Ico (a := 1) (b := n + 1)
         (f := fun x : ℝ => x ^ k) (by omega)
         (by simpa only [Nat.cast_one] using hmono 1 (↑(n + 1) : ℝ) zero_le_one)
       simp only [Nat.cast_one, Nat.cast_add, integral_pow, one_pow] at hhi
-      rw [hIcc]
+      rw [← Finset.Ico_add_one_right_eq_Icc]
       exact hhi.trans (div_le_div_of_nonneg_right (sub_le_self _ zero_le_one) (by positivity))
   have hlim : Tendsto (fun n : ℕ => ((n : ℝ) / ((n : ℝ) + 1)) ^ (k + 1)) atTop (𝓝 1) := by
     simpa only [one_pow] using (tendsto_natCast_div_add_atTop (1 : ℝ)).pow (k + 1)
