@@ -14,7 +14,9 @@ import MathlibExt.RepresentationTheory.Homological.ContCohomology.DeltaNaturalit
 
 The same-group naturality is the restriction form along the identity homomorphism; it applies to
 the endomorphisms of a `TopRep.ContShortExact` short complex (the identity followed by the zero
-map to the zero representation, over the trivial representation on `k`) for compact groups; and
+map to the zero representation, over the trivial representation on `k`) for compact groups; it
+also applies to the endomorphisms of the split `k ⟶ k × k ⟶ k` (first inclusion, second
+projection), whose end terms are both nonzero for nontrivial `k`, for compact groups; and
 the restriction form and the Tate–Shafarevich statement apply in general.
 -/
 
@@ -42,6 +44,37 @@ theorem idZero_contShortExact : ContShortExact (idZero : ShortComplex (TopRep k 
   exact y _ := ⟨y, rfl⟩
   exists_section := ⟨ContinuousMap.const _ 0, fun _ ↦ rfl⟩
   continuous_smul := continuous_snd
+
+/-- The trivial representation of `G` on `k × k`. -/
+abbrev trivialRep₂ : TopRep k G := TopRep.of (ContRepresentation.trivial k G (k × k))
+
+/-- The first inclusion `k ⟶ k × k`. -/
+abbrev inlHom : (trivialRep : TopRep k G) ⟶ trivialRep₂ :=
+  TopRep.ofHom ⟨ContinuousLinearMap.inl k k k, fun _ ↦ ContinuousLinearMap.ext fun _ ↦ rfl⟩
+
+/-- The second projection `k × k ⟶ k`. -/
+abbrev sndHom : (trivialRep₂ : TopRep k G) ⟶ trivialRep :=
+  TopRep.ofHom ⟨ContinuousLinearMap.snd k k k, fun _ ↦ ContinuousLinearMap.ext fun _ ↦ rfl⟩
+
+/-- The split short complex `k ⟶ k × k ⟶ k`, with both end terms nonzero for nontrivial `k`. -/
+abbrev splitSES : ShortComplex (TopRep k G) :=
+  ShortComplex.mk inlHom sndHom (TopRep.hom_ext (ContIntertwiningMap.ext
+    (ContinuousLinearMap.ext fun _ ↦ rfl)))
+
+omit [IsTopologicalGroup G] in
+theorem splitSES_contShortExact : ContShortExact (splitSES : ShortComplex (TopRep k G)) where
+  isEmbedding_f := isEmbedding_prodMkLeft (0 : k)
+  exact y hy := ⟨y.1, Prod.ext rfl hy.symm⟩
+  exists_section := ⟨⟨fun z ↦ (0, z), by fun_prop⟩, fun _ ↦ rfl⟩
+  continuous_smul := continuous_snd
+
+-- Naturality for an endomorphism of the split `k ⟶ k × k ⟶ k`, for compact `G`.
+example [CompactSpace G] (F : (splitSES : ShortComplex (TopRep k G)) ⟶ splitSES) (i : ℕ) :
+    δ splitSES_contShortExact i (i + 1) rfl ≫
+        (forget₂ (TopModuleCat k) (ModuleCat k)).map (map (.id G) F.τ₁ (i + 1)) =
+      (forget₂ (TopModuleCat k) (ModuleCat k)).map (map (.id G) F.τ₃ i) ≫
+        δ splitSES_contShortExact i (i + 1) rfl :=
+  δ_naturality _ _ F i (i + 1) rfl
 
 -- The same-group naturality is the restriction form along the identity homomorphism.
 example [LocallyCompactSpace G] {S₁ S₂ : ShortComplex (TopRep k G)} (h₁ : ContShortExact S₁)
