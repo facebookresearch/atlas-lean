@@ -31,10 +31,13 @@ with potential
    (that is, `-(1 / (4 * π * ε₀)) * ⟪p, ∇ (1 / ‖·‖) r⟫`);
 3. for `r ≠ 0` the field `-∇ φdip r` equals
    `(1 / (4 * π * ε₀ * ‖r‖ ^ 3)) • ((3 * ⟪p, r̂⟫) • r̂ - p)`, with `r̂ = ‖r‖⁻¹ • r`;
-4. for fixed `d > 0`, `φd d r - φdip r = O (1 / ‖r‖ ^ 4)` as `‖r‖ → ∞`, where the implied constant
-   depends on `d` (it is of order `qd * d ^ 3`).
+4. for fixed `d > 0`, `φd d r - φdip r = O (1 / ‖r‖ ^ 4)` as `‖r‖ → ∞`;
+5. the convergence in 1 is not uniform near the origin, where `φdip` is singular: for every `ρ > 0`,
+   `φd d` does not converge to `φdip` uniformly on `{r | 0 < ‖r‖ < ρ}` as `d → 0⁺`.
 
-The convergence is not uniform near the origin, where `φdip` is singular.
+Not stated: how the implied constant in 4 varies with `d`; the page's remark that it is of order
+`qd * d ^ 3` is an explanatory estimate. For 5, at `r = d • e` the error is
+`‖p‖ / (12 * π * ε₀ * d ^ 2)`.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
 New Millennium Edition, Section 6-2, Eqs. (6.8), (6.13)–(6.15), and Section 6-4, Eq. (6.16). -/
@@ -51,8 +54,10 @@ public theorem_wanted electricDipole_potential_and_field {ε₀ : ℝ} (hε : 0 
     (∀ r : EuclideanSpace ℝ (Fin 3), r ≠ 0 →
       -gradient φdip r = (1 / (4 * π * ε₀ * ‖r‖ ^ 3)) •
         ((3 * inner ℝ p (‖r‖⁻¹ • r)) • (‖r‖⁻¹ • r) - p)) ∧
-    ∀ d : ℝ, 0 < d →
+    (∀ d : ℝ, 0 < d →
       (fun r => φd d r - φdip r) =O[comap (fun r : EuclideanSpace ℝ (Fin 3) => ‖r‖) atTop]
-        fun r => 1 / ‖r‖ ^ 4
+        fun r => 1 / ‖r‖ ^ 4) ∧
+    ∀ ρ : ℝ, 0 < ρ →
+      ¬ TendstoUniformlyOn φd φdip (𝓝[>] 0) {r | 0 < ‖r‖ ∧ ‖r‖ < ρ}
 
 end WantedExt.Physics
