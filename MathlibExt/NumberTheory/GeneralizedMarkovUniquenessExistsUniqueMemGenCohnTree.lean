@@ -32,7 +32,9 @@ A $k$-generalized Cohn triple with associated entries $(a,b,c)$ and $a < b$, $c 
 unique pair of tree parameter and path in the generalized Cohn trees. In the classical case
 $k=0$, every Markov triple $(a,b,c)$ with $a \le b$ and $c \le b$ lifts to a Cohn triple by taking
 left and right steps from a Cohn triple over $(1,1,1)$, and both steps act by Vieta jumping on the
-$(1,2)$-entries of any classical Cohn triple.
+$(1,2)$-entries of any classical Cohn triple. For any natural number $k$, the $k$-generalized
+Cohn triples associated with $(1,1,1)$ are precisely the displayed root triples parametrized
+by $\ell \in \mathbb{Z}$.
 
 For every natural number $k$, each vertex of the $k$-generalized Markov tree is a
 $k$-generalized Markov triple, and every such triple $(a,b,c)$ with $a < b$ and $c < b$ occurs
@@ -43,10 +45,14 @@ at the middle entry recovers the preceding vertex.
 
 * Yasuaki Gyoda and Shuhei Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
   Are Prime Powers*, INTEGERS 26 (2026), Article A91, pp. 1–27, Theorems 1.9 and 3.5,
-  Corollary 2.2, Proposition 3.17, and Sections 2 and 3.1 (numerical descent and lifting).
+  Corollary 2.2, Propositions 3.4 (p. 10) and 3.17, and Sections 2 and 3.1 (numerical descent and
+  lifting).
 * Martin Aigner, *Markov's Theorem and 100 Years of the Uniqueness Conjecture:
   A Mathematical Journey from Irrational Numbers to Perfect Matchings*, Springer, Cham, 2013,
-  Theorem 4.7, as cited by Gyoda and Maruyama for Theorem 1.9.
+  Theorems 4.7 and 4.8, as cited by Gyoda and Maruyama for Theorem 1.9 and the $k=0$ case of
+  Proposition 3.4, respectively. https://doi.org/10.1007/978-3-319-00888-2
+* The proof of Proposition 3.4 reuses `cohn_wide_root`, `IsGenCohnTriple.step` and the entrywise
+  identification `cohn_root` from this module.
 * Yasuaki Gyoda and Kodai Matsushita, *Generalization of Markov Diophantine Equation via
   Generalized Cluster Algebra*, Electronic Journal of Combinatorics 30 (4) (2023), #P4.10,
   pp. 1–20, Theorem 1, as cited by Gyoda and Maruyama for the numerical tree.
@@ -752,6 +758,41 @@ private theorem cohn_wide_root (k : ℕ) (ℓ : ℤ) :
   fin_cases i <;> fin_cases j <;>
     simp [genCohnP1, genCohnQ1, genCohnR1, genCohnS] <;>
       ring
+
+/-- **Generalized Cohn triples associated with $(1, 1, 1)$.** Let $k$ be a natural number.
+For an integer $\ell$, let $P_{1;\ell}$ be the integer matrix with rows $(\ell, 1)$ and
+$(-\ell^2 + 2k\ell + 3\ell - 1, -\ell + 2k + 3)$, let $Q_{1;\ell}$ be the one with rows
+$(k + \ell + 1, 1)$ and $(k^2 - \ell^2 + 3k + \ell + 1, k - \ell + 2)$, and let $R_{1;\ell}$ be
+the one with rows $(2k + \ell + 2, 1)$ and $(-\ell^2 - 2k\ell + 2k - \ell + 1, -\ell + 1)$.
+Then for every integer $\ell$, $(P_{1;\ell}, Q_{1;\ell}, R_{1;\ell})$ is a $k$-generalized Cohn
+triple associated with $(1, 1, 1)$. Conversely, if $(P, Q, R)$ is a $k$-generalized Cohn triple
+associated with $(1, 1, 1)$, then there is an integer $\ell$ with $P = P_{1;\ell}$,
+$Q = Q_{1;\ell}$ and $R = R_{1;\ell}$.
+
+Source: Y. Gyoda and S. Maruyama, *Uniqueness Theorem of Generalized Markov Numbers That
+Are Prime Powers*, INTEGERS 26 (2026), Article A91, Proposition 3.4. -/
+public theorem isGenCohnTriple_one_iff (k : ℕ) :
+    (∀ ℓ, IsGenCohnTriple k (genCohnP1 k ℓ) (genCohnQ1 k ℓ) (genCohnR1 k ℓ) 1 1 1) ∧
+    ∀ P Q R, IsGenCohnTriple k P Q R 1 1 1 →
+      ∃ ℓ, P = genCohnP1 k ℓ ∧ Q = genCohnQ1 k ℓ ∧ R = genCohnR1 k ℓ := by
+  refine ⟨cohn_wide_root k, ?_⟩
+  intro P Q R h
+  -- Each child lies over $(1,k+2,1)$, where `cohn_root` already determines the entries.
+  have hb : (1 ^ 2 + k * 1 * 1 + 1 ^ 2) / (1 : ℕ) = k + 2 := by
+    simp only [one_pow, mul_one, Nat.div_one]
+    omega
+  obtain ⟨hl, hr⟩ := h.step
+  rw [hb] at hl hr
+  have hleft := cohn_root hl
+  have hright := cohn_root hr
+  have hP : P = genCohnP1 k (P 0 0) := (congrArg Prod.fst hleft).symm
+  have hQ : Q = genCohnQ1 k (P 0 0) := (congrArg (fun T => T.2.2) hleft).symm
+  have hR : R = genCohnQ1 k (Q 0 0) := (congrArg (fun T => T.2.2) hright).symm
+  have hℓ : Q 0 0 = (k : ℤ) + P 0 0 + 1 := congrArg (fun M => M 0 0) hQ
+  refine ⟨P 0 0, hP, hQ, hR.trans ?_⟩
+  rw [hℓ]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [genCohnQ1, genCohnR1] <;> ring
 
 private theorem cohn_tree_vertex (k : ℕ) (ℓ : ℤ) (w : List Bool) :
     CohnVertex k (genCohnTree k ℓ w) := by
