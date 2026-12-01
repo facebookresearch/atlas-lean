@@ -360,6 +360,8 @@ private lemma fibStepGF_sub_succ (m : ℕ) :
   apply X_mul_cancel
   linear_combination fibStepGF (m + 1) * hm - fibStepGF m * hs
 
+/-- **Geometric sum times $1 - X$.** For every natural number $m$, $(1 - X) \sum_{j=1}^{m} X^j =
+X - X^{m+1}$ in $\mathbb{Q}[[X]]$. -/
 private lemma fibStepGF_mul_geometric (m : ℕ) :
     (1 - (X : PowerSeries ℚ)) * ∑ j ∈ Finset.Icc 1 m, X ^ j = X - X ^ (m + 1) := by
   induction m with
@@ -368,7 +370,14 @@ private lemma fibStepGF_mul_geometric (m : ℕ) :
     rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ m + 1), mul_add, ih, pow_succ (X : PowerSeries ℚ)]
     ring
 
-private lemma fibStepGF_sub_scaled (m p : ℕ) :
+/-- **Difference of Fibonacci step generating functions.** For natural numbers $m$ and $p$, with
+$F^{(k)}$ the generating function of the Fibonacci $k$-step numbers,
+$(1 - X)(F^{(m+p)} - F^{(m)}) = X^m (1 - X^p) F^{(m)} F^{(m+p)}$.
+
+Source: Robert Frontczak and Karol Gryszka, "General
+Convolution Sums Involving Fibonacci `m`-Step Numbers",
+Theorem 24 (proof). -/
+lemma fibStepGF_sub_scaled (m p : ℕ) :
     (1 - X) * (fibStepGF (m + p) - fibStepGF m) =
       X ^ m * (1 - X ^ p) * fibStepGF m * fibStepGF (m + p) := by
   have hdenom (k : ℕ) :
