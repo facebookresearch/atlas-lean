@@ -36,12 +36,14 @@ example : phredErrorProb 47 = phredErrorProb 37 / 10 := by
 
 /-- A more accurate call has a higher score: `Q(1 / 100) > Q(1 / 10)`. -/
 example : phredScore (1 / 10) < phredScore (1 / 100) :=
-  phredScore_spec.2.2.2.1 ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩ (by norm_num)
+  phredScore_spec.2.2.2 ⟨by norm_num, by norm_num⟩ ⟨by norm_num, by norm_num⟩ (by norm_num)
 
 /-- The Sanger FASTQ character of score `40` is `I`, of code `73`, and that of the highest score
 `93` is `~`, of code `126`. -/
-example : (Char.ofNat (40 + 33)).toNat = 73 ∧ Char.ofNat (93 + 33) ≤ '~' :=
-  ⟨(phredScore_spec.2.2.1 40 (by norm_num)).1, (phredScore_spec.2.2.1 93 le_rfl).2.2⟩
+example : Char.ofNat (40 + 33) = 'I' ∧ Char.ofNat (93 + 33) = '~' := by decide
+
+/-- The character of the highest score `93` has code `93 + 33 = 126`. -/
+example : (Char.ofNat (93 + 33)).toNat = 126 := (phredScore_spec.2.2.1 93 le_rfl).1
 
 /-- The bound `Q ≤ 93` is the end of the printable range: the character of code `94 + 33 = 127`
 is not among `!` to `~`. -/
@@ -55,17 +57,25 @@ example :
     μ.real {true}ᶜ = 1 - 10 ^ (-1 : ℤ) ∧
       Real.log (μ.real {true}ᶜ) = Real.log (1 - 10 ^ (-1 : ℤ)) := by
   intro μ
-  have hμ : μ.real {true} = phredErrorProb (10 : ℕ) := by
-    rw [Nat.cast_ofNat, phredScore_spec.2.1.1, bernoulliMeasure_real_apply_of_mem_of_notMem _
+  have hμ : μ.real {true} = phredErrorProb 10 := by
+    rw [phredScore_spec.2.1.1, bernoulliMeasure_real_apply_of_mem_of_notMem _
       (measurableSet_singleton _) rfl (by simp)]
     norm_num
   have hind : iIndepSet (fun _ : Unit ↦ ({true} : Set Bool)) μ :=
     (iIndepSet_iff_iIndep _ _).2 iIndep.of_subsingleton
-  have h := phredScore_spec.2.2.2.2 μ (fun _ : Unit ↦ 10) (fun _ ↦ {true})
+  have h := measureReal_iInter_compl_eq_prod_and_log_eq_sum (Q := fun _ : Unit ↦ 10)
     (fun _ ↦ measurableSet_singleton _) hind (fun _ ↦ hμ)
   simp only [Set.iInter_const, Finset.univ_unique, Finset.prod_singleton, Finset.sum_singleton,
-    Nat.cast_ofNat, phredScore_spec.2.1.1] at h
+    phredScore_spec.2.1.1] at h
   exact ⟨h.1, h.2 fun _ ↦ by norm_num⟩
+
+/-- The product formula holds for calls indexed by a type of any universe, over a sample space of
+any universe. -/
+example {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω] {μ : Measure Ω} {Q : ι → ℝ≥0}
+    {W : ι → Set Ω} (hW : ∀ i, MeasurableSet (W i)) (hind : iIndepSet W μ)
+    (hprob : ∀ i, μ.real (W i) = phredErrorProb (Q i)) :
+    μ.real (⋂ i, (W i)ᶜ) = ∏ i, (1 - phredErrorProb (Q i)) :=
+  (measureReal_iInter_compl_eq_prod_and_log_eq_sum hW hind hprob).1
 
 /-- A call of score `0` is wrong with probability `1`, so the logarithm of the probability that it
 and a call of score `10` are both correct is not the sum of the logarithms of `1 - e(Qᵢ)`
