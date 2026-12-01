@@ -128,7 +128,7 @@ theorem historyOperator_apply {K : Type*} [NontriviallyNormedField K] (d : Delay
 with arbitrary real strengths and scales is the two-delay history operator with gains
 `a₁*b₁*s₁` and `a₂*b₂*s₂`, if the firing law has slopes `s₁,s₂` at `b₁*s,b₂*s`.
 Neither equilibrium nor positivity of the sampled slopes is required for this identity. -/
-theorem has_fderiv_at_field (d : Delays) {S : ℝ → ℝ} (a₁ a₂ b₁ b₂ s s₁ s₂ : ℝ)
+theorem hasFDerivAt_field (d : Delays) {S : ℝ → ℝ} (a₁ a₂ b₁ b₂ s s₁ s₂ : ℝ)
     (h₁ : HasDerivAt S s₁ (b₁ * s)) (h₂ : HasDerivAt S s₂ (b₂ * s)) :
     HasFDerivAt (field d S a₁ a₂ b₁ b₂) (historyOperator d (a₁ * b₁ * s₁) (a₂ * b₂ * s₂))
       (.const _ (s, s)) := by
@@ -172,6 +172,7 @@ its negative off diagonal. The delays are positive and the gain is real. -/
 
 /-- The two-population characteristic matrix with positive delays, real gains and exponent `z`.
 Its kernel condition is derived from the real-time delay equation in `mode_iff_matrix`. -/
+@[expose]
 noncomputable def characteristic (d : Delays) (k₁ k₂ : ℝ) (z : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![diagonal d k₁ z, -crossTerm d k₂ z; -crossTerm d k₂ z, diagonal d k₁ z]
 
