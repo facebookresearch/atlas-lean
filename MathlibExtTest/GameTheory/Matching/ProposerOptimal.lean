@@ -81,9 +81,9 @@ example : ∃! μ, IsManOptimalStableSingle mp wp μ :=
   ⟨proposalMatching mp wp, isManOptimalStableSingle_proposalMatching mp wp,
     fun _ h => h.eq (isManOptimalStableSingle_proposalMatching mp wp)⟩
 
-/-- The women-proposing matching is exactly the women-preferred matching `ν`: women-proposing
-optimality against `ν` itself forces each woman's partner, since `ν` already gives each woman
-her top choice (and `w₂` must propose and be rejected everywhere, ending single). -/
+/-- The women-proposing matching is exactly the women-preferred matching `ν`: optimality
+forces the first choices of `w₀` and `w₁`. Both men prefer being single to `w₂`, so
+individual rationality leaves `w₂` single. -/
 example : proposalMatching wp mp = ν.symm := by
   have hst : IsStableSingle wp mp ν.symm := (isStableSingle_symm_iff mp wp ν).mpr hν
   have hw : ∀ w, ¬ (wp w).lt (ν.symm w) (proposalMatching wp mp w) :=
