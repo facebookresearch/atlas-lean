@@ -14,6 +14,7 @@ This node is still to be broken down into the steps of the classification.
 - [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md), for $S_3$
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md), for the cyclic groups
 - [Abelian group](../../group-basics/abelian-group.md), for the abelian and nonabelian groups
+- [Group given by generators and relations](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md), for the presentation
 
 ## Proof depends on
 
