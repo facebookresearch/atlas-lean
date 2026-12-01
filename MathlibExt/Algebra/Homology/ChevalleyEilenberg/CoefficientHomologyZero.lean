@@ -224,7 +224,7 @@ def coefficientHomologyZeroLinearEquiv :
       M ⧸ ⁅(⊤ : LieIdeal R L), (⊤ : LieSubmodule R L M)⁆ :=
   let K := coefficientComplex R L M
   let e0 : (K.sc 0).X₂ ≃ₗ[R] M := coefficientZeroEquiv R L M
-  ((K.isoHomologyι₀ ≪≫ (K.sc 0).moduleCatOpcyclesIso).toLinearEquiv).trans
+  (coefficientHomologyZeroRangeEquiv K).trans
     (Submodule.Quotient.equiv (K.sc 0).f.hom.range
       (⁅(⊤ : LieIdeal R L), (⊤ : LieSubmodule R L M)⁆).toSubmodule
       e0 (by exact coefficientIncomingRange_zeroCoordinates R L M))
