@@ -77,9 +77,10 @@ theorem probingWeight_pos {n : ℕ} (q : Fin n → ℝ) (β RT : ℝ)
 
 variable {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
 
-/-- The probing-weighted partition function over the canonical secondary structures of `s`
-(Definition 1 and equation (11)). `E` is a nearest-neighbor loop-energy model. The physical
-parameters satisfy `β ≥ 0`, `RT > 0`, and `0 ≤ q i ≤ 1`; the finite-sum definition is total. -/
+/-- The probing-weighted partition function over the secondary structures in
+`PartitionFunction.structures pair m s` (Definition 1 and equation (11)).
+`E` is a nearest-neighbor loop-energy model. The physical parameters satisfy
+`β ≥ 0`, `RT > 0`, and `0 ≤ q i ≤ 1`; the finite-sum definition is total. -/
 noncomputable def partitionFunction (E : Zuker.LoopEnergy) (q : Fin s.length → ℝ)
     (β RT : ℝ) : ℝ :=
   ∑ P ∈ PartitionFunction.structures pair m s,
@@ -97,7 +98,8 @@ theorem partitionFunction_pos (E : Zuker.LoopEnergy) (q : Fin s.length → ℝ)
     · exact mul_pos (Real.exp_pos _) (probingWeight_pos q β RT ∅)
 
 /-- The probing-weighted probability of a secondary structure (equation (13)), extended by
-zero outside the canonical admissible structures. The denominator includes every structure. -/
+zero outside `PartitionFunction.structures pair m s`. The denominator includes every
+structure in that ensemble. -/
 noncomputable def structureProb (E : Zuker.LoopEnergy) (q : Fin s.length → ℝ)
     (β RT : ℝ) (P : Finset (ℕ × ℕ)) : ℝ :=
   if P ∈ PartitionFunction.structures pair m s then
@@ -183,7 +185,7 @@ theorem pairProb_eq_zero_of_not_candidate (E : Zuker.LoopEnergy) (q : Fin s.leng
   have hs := (PartitionFunction.mem_structures pair m s P).1 hP
   exact (h ⟨hs.loop (i, j) hij, hs.compl (i, j) hij⟩).elim
 
-/-- Nonnegative probing strength cannot increase a structure's unnormalized probing weight. -/
+/-- For nonnegative `β` and positive `RT`, the unnormalized probing weight is at most one. -/
 theorem probingWeight_le_one {n : ℕ} (q : Fin n → ℝ) (β RT : ℝ)
     (hβ : 0 ≤ β) (hRT : 0 < RT) (P : Finset (ℕ × ℕ)) : probingWeight q β RT P ≤ 1 := by
   rw [probingWeight_eq_exp, Real.exp_le_one_iff]
