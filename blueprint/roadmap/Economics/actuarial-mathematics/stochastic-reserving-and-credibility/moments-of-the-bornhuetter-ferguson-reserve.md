@@ -12,7 +12,8 @@ So $x_i$ is the expected ultimate claims of accident year $i$, and the expected 
 
 ## Proof depends on
 
-- [Variance of a finite sum](../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md): the variance of the reserve, a sum of independent increments, is the sum of their variances.
+- [Variance of a finite sum](../../../Probability/moments/variance-of-a-finite-sum/variance-sum.md): $R_i = S_{i,n+2-i} + \dots + S_{i,n+1}$, each $S_{i,k}$ is square-integrable because (BF3) gives it a finite variance, so $\operatorname{Var}(R_i)$ is the sum of the covariances $\operatorname{cov}(S_{i,k}, S_{i,l})$.
+- [Expectation of a product of independent functions factors](../../../Probability/laws-of-large-numbers/kolmogorov-s-three-series-theorem/three-series-theorem/integral-mul-of-indep-comp.md): taken with both functions the identity, for $k \ne l$ the increments $S_{i,k}$ and $S_{i,l}$ are independent by (BF1), and $S_{i,k} S_{i,l}$ is integrable since both are square-integrable, so $\operatorname{cov}(S_{i,k}, S_{i,l}) = \mathbb E[S_{i,k} S_{i,l}] - \mathbb E[S_{i,k}]\,\mathbb E[S_{i,l}] = 0$; hence $\operatorname{Var}(R_i) = \sum_k \operatorname{Var}(S_{i,k}) = x_i \sum_k s_k^2$.
 
 ## Sources
 

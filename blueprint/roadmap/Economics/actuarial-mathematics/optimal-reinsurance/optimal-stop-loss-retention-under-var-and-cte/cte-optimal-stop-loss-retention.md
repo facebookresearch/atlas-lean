@@ -13,10 +13,13 @@ When it exists, $\tilde d = S_X^{-1}(\rho^*)$ if $\alpha < \rho^*$, and $\tilde 
 - [Stop Loss Transform](../../capped-loss-layers/stop-loss-transform.md): stop-loss premium.
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md): quantile of X.
 - [Value at risk at level α](../../../asset-pricing-and-financial-risk/part-02/value-at-risk/value-at-risk.md): CTE conditions on the value at risk.
+- [Layer-cake formula for powers](../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md): with $p = 1$ applied to $(X - d)_+$, and $\Pr\{X \ge x\} = S_X(x)$ for $x > 0$ because the distribution function is continuous on $(0, \infty)$, it gives the stated identity $\mathbb E[(X - d)_+] = \int_d^\infty S_X(x)\,dx$.
 
 ## Proof depends on
 
 - [Conditional tail expectation of the total cost under a stop-loss treaty](conditional-tail-expectation-of-the-total-cost-under-stop-loss.md): formula (3.5) is minimized over d.
+- [Derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): $S_X$ is bounded, measurable and continuous at every $d > 0$, so $d + \delta(d)$ has derivative $1 - (1 + \rho) S_X(d)$, and for $d > S_X^{-1}(\alpha)$ the second branch of (3.5) has derivative $S_X(d)\,(1/\alpha - 1/\rho^*)$.
+- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the sign of those derivatives on subintervals of $(0, \infty)$ gives the monotonicity of each branch, decreasing then increasing for the first and increasing, constant or decreasing for the second as $\alpha <$, $=$ or $> \rho^*$.
 
 ## Sources
 

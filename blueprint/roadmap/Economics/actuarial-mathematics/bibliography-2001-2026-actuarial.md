@@ -210,7 +210,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   First published online 2015-4-17; issue year 2006.
   Defines a time-series model for the chain ladder and derives a conditional MSEP estimator differing from Mack's formula and coinciding with Murphy's.
   Reading: full text of the published version read.
-  Contribution pages: [Conditional-resampling estimator of the chain-ladder prediction error](stochastic-reserving-and-credibility/conditional-resampling-msep-estimator-for-the-chain-ladder.md), [Moments of conditionally resampled chain-ladder factors](stochastic-reserving-and-credibility/moments-of-resampled-chain-ladder-factors.md).
+  Contribution pages (part of the contribution): [Conditional-resampling estimator of the chain-ladder prediction error](stochastic-reserving-and-credibility/conditional-resampling-msep-estimator-for-the-chain-ladder.md).
 - Thomas Mack (2008). "The Prediction Error of Bornhuetter/Ferguson". *ASTIN Bulletin* 38(1):87-103. <https://doi.org/10.2143/ast.38.1.2030404>
   First published online 2015-4-17; issue year 2008.
   Builds a stochastic model for the BF reserve, derives a prediction-error formula, and shows the appropriate BF development pattern differs from the chain-ladder one.
@@ -245,7 +245,7 @@ One hundred refereed research papers published between December 2001 and Novembe
   First published online 2015-4-17; issue year 2008.
   Derives Bayesian and credibility estimators for chain-ladder reserving combining company and collective data, exact for exponential dispersion families with conjugate priors.
   Reading: full text of the published version read.
-  Contribution pages (part of the contribution): [Bayes chain-ladder model](stochastic-reserving-and-credibility/bayes-chain-ladder-model.md), [Conditional moments of the chain-ladder factor in the Bayes chain-ladder model](stochastic-reserving-and-credibility/conditional-moments-of-the-chain-ladder-factor-in-the-bayes-model.md).
+  Contribution pages (part of the contribution): [Bayes chain-ladder model](stochastic-reserving-and-credibility/bayes-chain-ladder-model.md).
 - José Garrido and Jun Zhou (2009). "Full Credibility with Generalized Linear and Mixed Models". *ASTIN Bulletin* 39(1):61-80. <https://doi.org/10.2143/ast.39.1.2038056>
   First published online 2013-8-9; issue year 2009.
   Studies limited-fluctuation credibility of GLM and GLMM estimators, showing how credibility depends on sample size, covariate distribution and link function.

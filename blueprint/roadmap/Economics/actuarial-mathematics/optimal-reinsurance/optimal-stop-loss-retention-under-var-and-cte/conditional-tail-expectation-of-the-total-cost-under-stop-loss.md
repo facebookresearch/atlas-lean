@@ -17,6 +17,7 @@ For $d \le S_X^{-1}(\alpha)$ the conditional tail expectation equals the value a
 ## Proof depends on
 
 - [Value at risk of the total cost under a stop-loss treaty](value-at-risk-of-the-total-cost-under-stop-loss.md): the CTE is computed above the value at risk (2.4).
+- [Layer-cake formula for powers](../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md): with $p = 1$ applied to $(X \wedge d - v)_+$ for $v = S_X^{-1}(\alpha) < d$, and $\Pr\{X \ge x\} = S_X(x)$ for $x > 0$, it gives $\mathbb E[(X \wedge d - v)_+] = \int_v^d S_X(x)\,dx$, the integral in (3.5).
 
 ## Sources
 

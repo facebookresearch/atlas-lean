@@ -13,10 +13,13 @@ When it exists, $d^* = S_X^{-1}(\rho^*)$ and the minimal value-at-risk is $\math
 - [Stop Loss Transform](../../capped-loss-layers/stop-loss-transform.md): stop-loss premium E[(X - d)_+].
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md): S_X^{-1}(p) is the quantile of X at 1 - p.
 - [Value at risk at level α](../../../asset-pricing-and-financial-risk/part-02/value-at-risk/value-at-risk.md): value at risk of the total cost.
+- [Layer-cake formula for powers](../../../../MeasureTheory/integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md): with $p = 1$ applied to $(X - d)_+$, and $\Pr\{X \ge x\} = S_X(x)$ for $x > 0$ because the distribution function is continuous on $(0, \infty)$, it gives the stated identity $\mathbb E[(X - d)_+] = \int_d^\infty S_X(x)\,dx$.
 
 ## Proof depends on
 
 - [Value at risk of the total cost under a stop-loss treaty](value-at-risk-of-the-total-cost-under-stop-loss.md): formula (2.4) is minimized over d.
+- [Derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): $\delta(d) = (1 + \rho)\bigl(\mathbb E[X] - \int_0^d S_X(x)\,dx\bigr)$, and $S_X$ is bounded, measurable and continuous at every $d > 0$, so $d + \delta(d)$ has derivative $1 - (1 + \rho) S_X(d)$ on $(0, \infty)$.
+- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): on each $[a, b] \subset (0, \infty)$, $d + \delta(d)$ changes by the integral of that derivative, which is $\le 0$ below $S_X^{-1}(\rho^*)$ and $\ge 0$ above it; so $d + \delta(d)$ decreases and then increases, with its minimum at $S_X^{-1}(\rho^*)$.
 
 ## Sources
 
