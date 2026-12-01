@@ -938,7 +938,7 @@ theorem test_not_isSlab_slant_span : ¬ IsSlab slantTriWorkspace 0 4 := by
   exact hnone 3 h3mem ⟨by norm_num, by norm_num⟩
 
 /-- `vertex_outside_of_isSlab` recovers the vertex slab bound on the slant triangle. -/
-theorem test_hslab_isSlab_slant : slC 0 ≤ 0 ∨ 3 ≤ slC 0 := by
+theorem test_vertex_outside_of_isSlab_slant : slC 0 ≤ 0 ∨ 3 ≤ slC 0 := by
   have hmem : slC ∈ slantTriWorkspace.allVertices := by
     rw [allVertices_slantTri]
     simp
@@ -2086,8 +2086,8 @@ theorem test_closed_range_slant :
   exact closed_range_of_mem_crossingEdges test_isSlab_slant_left hax hxb hc
     hcross
 
-/-- Face-trap/wall disjointness in general position: every face-trap
-carrier is disjoint from every wall carrier. -/
+/-- Face-trap/wall disjointness: every face-trap carrier is disjoint
+from every wall carrier. -/
 theorem test_faceTrapList_disjoint_wallSet :
     ∀ (W : Workspace), ∀ T ∈ faceTrapList W, ∀ s ∈ wallSet W,
       Disjoint T.carrier s.carrier := by
@@ -2240,6 +2240,8 @@ theorem test_mem_wallSet_carrier_slant_mem_critX :
     exact absurd hmemS (Set.disjoint_left.mp hdisj hmemT)
   · exact hwall
 
+/-- Unified coverage at the holed critical point: `!₂[3, 2]` lies in a
+face-trap carrier. -/
 theorem test_mem_faceTrapList_carrier_or_wallSet_gpHole :
     ∃ T ∈ faceTrapList gpHoleWorkspace, (!₂[3, 2] : plane) ∈ T.carrier := by
   rcases mem_faceTrapList_carrier_or_wallSet gpHole_gp
@@ -2248,6 +2250,8 @@ theorem test_mem_faceTrapList_carrier_or_wallSet_gpHole :
   · obtain ⟨s, hs, hmem⟩ := hwall
     exact absurd hmem (sample_notMem_wall_gpHole_crit s hs)
 
+/-- Unified coverage at the slant critical point: `!₂[3, 3 / 2]` lies
+on a wall carrier. -/
 theorem test_mem_faceTrapList_carrier_or_wallSet_slant :
     ∃ s ∈ wallSet slantTriWorkspace, (!₂[3, 3 / 2] : plane) ∈ s.carrier := by
   rcases mem_faceTrapList_carrier_or_wallSet slant_gp
