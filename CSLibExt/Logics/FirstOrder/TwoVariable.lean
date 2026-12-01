@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Defs.Unbundled
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Order.RelClasses
 
 /-!
 # Two-variable first-order logic with counting
@@ -21,8 +23,9 @@ The fragment without counting quantifiers is FO²; the full syntax is C².
 
 Counting uses `Set.encard`, so an infinite fiber satisfies every finite lower bound and no
 finite upper bound or exact count. Distinguished binary symbols constrain the interpretations,
-not the grammar. We define satisfiability and finite satisfiability, not decision procedures
-or complexity bounds.
+not the grammar. Successors here are successors of strict linear orders, not successor relations
+induced by a total preorder. We define satisfiability and finite satisfiability, not decision
+procedures or complexity bounds.
 
 ## References
 
@@ -113,6 +116,17 @@ structure Model (U : Type u) (B : Type v) (D : Type w) where
   /-- Interpret each binary symbol as a relation. -/
   binary : B → D → D → Prop
 
+/-- Transport an interpretation along a change of domain, leaving the signature fixed. -/
+def Model.transport {D' : Type*} (M : Model U B D) (e : D ≃ D') : Model U B D' where
+  domain_nonempty := M.domain_nonempty.map e
+  unary r d := M.unary r (e.symm d)
+  binary r d₁ d₂ := M.binary r (e.symm d₁) (e.symm d₂)
+
+@[simp] theorem Model.transport_symm {D' : Type*} (M : Model U B D) (e : D ≃ D') :
+    (M.transport e).transport e.symm = M := by
+  cases M
+  simp [transport]
+
 namespace Formula
 
 /-- Evaluate a formula under a variable assignment. Counting is over domain elements, not
@@ -160,6 +174,37 @@ theorem realize_congr (M : Model U B D) (p : Formula U B) {σ τ : Variable → 
       Set.ext fun d => ih (agree_update h d)
     rw [e]
 
+private theorem comp_update {D' : Type*} (e : D ≃ D') (σ : Variable → D')
+    (a : Variable) (d : D') :
+    e.symm ∘ Function.update σ a d = Function.update (e.symm ∘ σ) a (e.symm d) := by
+  funext z
+  by_cases hz : z = a
+  · subst z
+    simp
+  · simp [Function.update_of_ne hz]
+
+/-- Changing the domain by an equivalence preserves truth, including the size of each fiber. -/
+theorem realize_transport {D' : Type*} (M : Model U B D) (e : D ≃ D') (p : Formula U B)
+    (σ : Variable → D') : p.Realize (M.transport e) σ ↔ p.Realize M (e.symm ∘ σ) := by
+  induction p generalizing σ with
+  | falsum => rfl
+  | equal a b => exact e.symm.injective.eq_iff.symm
+  | unary _ _ | binary _ _ _ => rfl
+  | imp p q ihp ihq => simp only [Realize, ihp, ihq]
+  | all a p ih =>
+    simp only [Realize, ih, comp_update]
+    exact e.symm.forall_congr fun _ => Iff.rfl
+  | ex a p ih =>
+    simp only [Realize, ih, comp_update]
+    exact e.symm.exists_congr fun _ => Iff.rfl
+  | count c k a p ih =>
+    simp only [Realize]
+    have h : {d : D' | p.Realize (M.transport e) (Function.update σ a d)} =
+        e.symm ⁻¹' {d : D | p.Realize M (Function.update (e.symm ∘ σ) a d)} := by
+      ext d
+      exact (ih _).trans (by rw [comp_update]; rfl)
+    rw [h, Set.encard_preimage_of_bijective e.symm.bijective]
+
 end Formula
 
 /-- A C² formula with no free variables. -/
@@ -186,9 +231,31 @@ theorem Sentence.realize_iff (M : Model U B D) (p : Sentence U B) (σ : Variable
   apply (p.formula.realize_congr M ?_).mp h
   simp [p.closed]
 
-/-- The immediate-successor relation of a strict order `lt`. -/
+/-- Equivalent domains give the same truth value to a closed sentence. -/
+theorem Sentence.realize_transport {D' : Type*} (M : Model U B D) (e : D ≃ D')
+    (p : Sentence U B) : p.Realize (M.transport e) ↔ p.Realize M := by
+  constructor
+  · intro h σ
+    have h' := (p.formula.realize_transport M e (e ∘ σ)).mp (h (e ∘ σ))
+    simpa [Function.comp_def] using h'
+  · intro h σ
+    exact (p.formula.realize_transport M e σ).mpr (h (e.symm ∘ σ))
+
+/-- `IsSuccessorOf r lt` says that `r` is the immediate-successor relation of `lt`. -/
 def IsSuccessorOf (r lt : D → D → Prop) : Prop :=
   ∀ a b, r a b ↔ lt a b ∧ ¬ ∃ c, lt a c ∧ lt c b
+
+/-- Immediate successors are preserved by relabeling the domain. -/
+theorem IsSuccessorOf.transport {D' : Type*} {r lt : D → D → Prop} (h : IsSuccessorOf r lt)
+    (e : D ≃ D') : IsSuccessorOf (InvImage r e.symm) (InvImage lt e.symm) := by
+  intro a b
+  change r (e.symm a) (e.symm b) ↔ lt (e.symm a) (e.symm b) ∧
+    ¬ ∃ c, lt (e.symm a) (e.symm c) ∧ lt (e.symm c) (e.symm b)
+  have hmid : (∃ c : D', lt (e.symm a) (e.symm c) ∧ lt (e.symm c) (e.symm b)) ↔
+      (∃ c : D, lt (e.symm a) c ∧ lt c (e.symm b)) :=
+    e.symm.exists_congr fun _ => Iff.rfl
+  rw [hmid]
+  exact h _ _
 
 /-- Prescribed interpretations of binary relation symbols. A successor may be paired
 with a named strict order; an otherwise unmentioned order can also witness a successor. -/
@@ -203,7 +270,7 @@ inductive BinaryRole (B : Type v)
   | totalPreorder
   /-- The successor of some strict linear order on the domain. -/
   | successor
-  /-- The successor of the strict order interpreted by the indicated binary symbol. -/
+  /-- The successor of another binary symbol, which must be declared a strict order. -/
   | successorOf (s : B)
 
 /-- Specify the distinguished symbols and optional bounds on the numbers of unary and
@@ -211,15 +278,17 @@ additional binary symbols. `none` imposes no bound. -/
 structure Vocabulary (B : Type v) where
   /-- Assign each binary symbol its prescribed role. -/
   role : B → BinaryRole B
+  /-- A named order witnessing a successor must itself be a distinguished strict order. -/
+  successorOf_strict : ∀ s t, role s = .successorOf t → role t = .strictOrder
   /-- A bound on the number of unary symbols. -/
   unaryBound : Option ℕ := none
   /-- A bound on the number of binary symbols with no prescribed role. -/
   binaryBound : Option ℕ := none
 
 /-- The signature meets the vocabulary bounds. Distinguished binary symbols do not count
-toward the bound on additional binary symbols. -/
+ toward the bound on additional binary symbols. -/
 def Vocabulary.AllowsSignature (K : Vocabulary B) (U : Type u) : Prop :=
-  (∀ k, K.unaryBound = some k → (Set.univ : Set U).encard ≤ k) ∧
+  (∀ k, K.unaryBound = some k → ENat.card U ≤ k) ∧
   (∀ k, K.binaryBound = some k → {s | K.role s = .arbitrary}.encard ≤ k)
 
 /-- A model obeys all prescriptions for its distinguished binary symbols. -/
@@ -230,23 +299,71 @@ def Model.Obeys (M : Model U B D) (K : Vocabulary B) : Prop :=
   | .linearOrder => IsLinearOrder D (M.binary s)
   | .totalPreorder => IsPreorder D (M.binary s) ∧ Std.Total (M.binary s)
   | .successor => ∃ lt, IsStrictTotalOrder D lt ∧ IsSuccessorOf (M.binary s) lt
-  | .successorOf t => IsStrictTotalOrder D (M.binary t) ∧
-      IsSuccessorOf (M.binary s) (M.binary t)
+  | .successorOf t => IsSuccessorOf (M.binary s) (M.binary t)
 
-/-- A sentence has a model of the prescribed vocabulary at the indicated domain universe. -/
+/-- The named relation used for a successor is a strict total order in every obeying model. -/
+theorem Model.Obeys.strictOrder_of_successorOf {M : Model U B D} {K : Vocabulary B}
+    (h : M.Obeys K) {s t : B} (hs : K.role s = .successorOf t) :
+    IsStrictTotalOrder D (M.binary t) := by
+  simpa only [K.successorOf_strict s t hs] using h t
+
+/-- Equivalent domains preserve every distinguished interpretation. -/
+theorem Model.Obeys.transport {D' : Type*} {M : Model U B D} {K : Vocabulary B}
+    (h : M.Obeys K) (e : D ≃ D') : (M.transport e).Obeys K := by
+  intro s
+  have hr := h s
+  cases hs : K.role s <;> simp only [hs] at hr ⊢
+  case strictOrder =>
+    let hOrder : IsStrictTotalOrder D (M.binary s) := hr
+    exact InvImage.isStrictTotalOrder (r := M.binary s) e.symm.injective
+  case linearOrder =>
+    let hOrder : IsLinearOrder D (M.binary s) := hr
+    exact InvImage.isLinearOrder (r := M.binary s) e.symm.injective
+  case totalPreorder =>
+    let hPre : IsPreorder D (M.binary s) := hr.1
+    let hTotal : Std.Total (M.binary s) := hr.2
+    exact ⟨InvImage.isPreorder (r := M.binary s) e.symm, InvImage.total (r := M.binary s) e.symm⟩
+  case successor =>
+    obtain ⟨lt, o, hlt⟩ := hr
+    let hOrder : IsStrictTotalOrder D lt := o
+    exact ⟨InvImage lt e.symm, InvImage.isStrictTotalOrder (r := lt) e.symm.injective,
+      hlt.transport e⟩
+  case successorOf => exact hr.transport e
+
+/-- Obedience to the vocabulary is invariant under transport in either direction. -/
+@[simp] theorem Model.obeys_transport_iff {D' : Type*} (M : Model U B D) (e : D ≃ D')
+    (K : Vocabulary B) : (M.transport e).Obeys K ↔ M.Obeys K :=
+  ⟨fun h => by simpa using h.transport e.symm, fun h => h.transport e⟩
+
+/-- The signature meets the vocabulary bounds, and the sentence has an obeying model
+ whose carrier lies in the maximum of the two signature universes. -/
 def Satisfiable (K : Vocabulary B) (p : Sentence U B) : Prop :=
-  K.AllowsSignature U ∧ ∃ (D : Type w) (M : Model U B D), M.Obeys K ∧ p.Realize M
+  K.AllowsSignature U ∧ ∃ (D : Type (max u v)) (M : Model U B D), M.Obeys K ∧ p.Realize M
 
-/-- A sentence has a finite model of the prescribed vocabulary. The nonempty-domain
-condition is part of `Model`. -/
+/-- The signature meets the vocabulary bounds, and the sentence has an obeying model
+ on `Fin n` for some `n`. Nonemptiness is part of `Model`. -/
 def FinitelySatisfiable (K : Vocabulary B) (p : Sentence U B) : Prop :=
-  K.AllowsSignature U ∧ ∃ (D : Type w) (M : Model U B D),
-    Finite D ∧ M.Obeys K ∧ p.Realize M
+  K.AllowsSignature U ∧ ∃ (n : ℕ) (M : Model U B (Fin n)), M.Obeys K ∧ p.Realize M
 
-/-- A finite model is a model in the same universe. -/
+/-- The canonical finite predicate is equivalent to existence of a finite model in any universe. -/
+theorem finitelySatisfiable_iff (K : Vocabulary B) (p : Sentence U B) :
+    FinitelySatisfiable K p ↔
+      K.AllowsSignature U ∧ ∃ (D : Type w) (M : Model U B D),
+        Finite D ∧ M.Obeys K ∧ p.Realize M := by
+  constructor
+  · rintro ⟨hK, n, M, hM, hp⟩
+    let e : Fin n ≃ ULift.{w} (Fin n) := Equiv.ulift.symm
+    exact ⟨hK, _, M.transport e, inferInstance, hM.transport e, (p.realize_transport M e).mpr hp⟩
+  · rintro ⟨hK, D, M, hf, hM, hp⟩
+    let hFinite : Finite D := hf
+    obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin D
+    exact ⟨hK, n, M.transport e, hM.transport e, (p.realize_transport M e).mpr hp⟩
+
+/-- A finite model gives a model in the universe of `Satisfiable`. -/
 theorem FinitelySatisfiable.satisfiable {K : Vocabulary B} {p : Sentence U B}
-    (h : FinitelySatisfiable.{u, v, w} K p) : Satisfiable.{u, v, w} K p := by
-  obtain ⟨hK, D, M, _, hM, hp⟩ := h
-  exact ⟨hK, D, M, hM, hp⟩
+    (h : FinitelySatisfiable K p) : Satisfiable K p := by
+  obtain ⟨hK, n, M, hM, hp⟩ := h
+  let e : Fin n ≃ ULift.{max u v} (Fin n) := Equiv.ulift.symm
+  exact ⟨hK, _, M.transport e, hM.transport e, (p.realize_transport M e).mpr hp⟩
 
 end Cslib.Logic.TwoVariable

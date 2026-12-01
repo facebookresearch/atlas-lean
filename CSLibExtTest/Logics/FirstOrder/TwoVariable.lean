@@ -66,40 +66,99 @@ example : (Formula.count .exactly 1 .x (.equal .x .y) : Formula Empty Empty).Rea
     (equalityModel Bool) differentValues := by
   simp [Formula.Realize, CountComparison.Holds, differentValues]
 
-private def unrestricted : Vocabulary Empty := ⟨Empty.elim, none, none⟩
+private def unrestricted : Vocabulary Empty where
+  role := Empty.elim
+  successorOf_strict s := s.elim
 
-example : FinitelySatisfiable.{0, 0, 0} unrestricted exactlyTwo := by
+private theorem finiteTwo : FinitelySatisfiable unrestricted exactlyTwo := by
+  apply (finitelySatisfiable_iff unrestricted exactlyTwo).mpr
   refine ⟨by simp [Vocabulary.AllowsSignature, unrestricted], Bool, equalityModel Bool,
     inferInstance, ?_, exactlyTwo_bool⟩
   intro s
   exact s.elim
 
+example : Satisfiable unrestricted exactlyTwo := finiteTwo.satisfiable
+
+example : ∃ (D : Type 1) (M : Model Empty Empty D), Finite D ∧ M.Obeys unrestricted ∧
+    exactlyTwo.Realize M :=
+  ((finitelySatisfiable_iff.{0, 0, 1} unrestricted exactlyTwo).mp finiteTwo).2
+
 private inductive Symbol
-  | lt | next | extra
+  | lt | next | le | pre | standalone | extra
+
+private def concreteNext (a b : Fin 3) : Prop := b.val = a.val + 1
+
+private theorem concreteNext_ok : IsSuccessorOf concreteNext ((· < ·) : Fin 3 → Fin 3 → Prop) := by
+  intro a b
+  change b.val = a.val + 1 ↔ a.val < b.val ∧
+    ¬ ∃ c : Fin 3, a.val < c.val ∧ c.val < b.val
+  constructor
+  · intro h
+    refine ⟨by omega, ?_⟩
+    rintro ⟨c, ha, hb⟩
+    omega
+  · rintro ⟨h, hgap⟩
+    by_contra hne
+    have hb : a.val + 1 < b.val := by omega
+    let c : Fin 3 := ⟨a.val + 1, by omega⟩
+    exact hgap ⟨c, Nat.lt_succ_self _, hb⟩
+
+private def coarseOrder (a b : Fin 3) : Prop := a.val / 2 ≤ b.val / 2
 
 private def finiteStructure : Model Unit Symbol (Fin 3) where
   domain_nonempty := inferInstance
   unary := fun _ _ => True
   binary
     | .lt => (· < ·)
-    | .next => fun a b => a < b ∧ ¬ ∃ c, a < c ∧ c < b
+    | .next => concreteNext
+    | .le => (· ≤ ·)
+    | .pre => coarseOrder
+    | .standalone => concreteNext
     | .extra => fun _ _ => True
 
 private def policy : Vocabulary Symbol where
   role
     | .lt => .strictOrder
     | .next => .successorOf .lt
+    | .le => .linearOrder
+    | .pre => .totalPreorder
+    | .standalone => .successor
     | .extra => .arbitrary
+  successorOf_strict := by
+    intro s t h
+    cases s <;> cases t <;> cases h
+    rfl
   unaryBound := some 1
   binaryBound := some 1
 
-example : finiteStructure.Obeys policy := by
+private theorem finiteStructure_ok : finiteStructure.Obeys policy := by
   have hlt : IsStrictTotalOrder (Fin 3) (fun a b => a < b) := inferInstance
   intro s
   cases s with
   | lt => exact hlt
-  | next => exact ⟨hlt, fun _ _ => Iff.rfl⟩
+  | next => exact concreteNext_ok
+  | le => exact (by infer_instance : IsLinearOrder (Fin 3) (· ≤ ·))
+  | pre =>
+    change IsPreorder (Fin 3) coarseOrder ∧ Std.Total coarseOrder
+    exact ⟨{ refl := fun _ => le_rfl, trans := fun _ _ _ h k => le_trans h k },
+      ⟨fun _ _ => le_total _ _⟩⟩
+  | standalone => exact ⟨(· < ·), hlt, concreteNext_ok⟩
   | extra => trivial
+
+example : coarseOrder 0 1 ∧ coarseOrder 1 0 ∧ (0 : Fin 3) ≠ 1 := by
+  unfold coarseOrder
+  decide
+
+example : ¬ IsSuccessorOf ((· < ·) : Fin 3 → Fin 3 → Prop) (· < ·) := by
+  intro h
+  have h02 : (0 : Fin 3) < 2 := by decide
+  exact ((h 0 2).mp h02).2 ⟨1, by decide, by decide⟩
+
+example : IsStrictTotalOrder (Fin 3) (finiteStructure.binary .lt) :=
+  finiteStructure_ok.strictOrder_of_successorOf (s := .next) rfl
+
+example : (finiteStructure.transport (Equiv.ulift.symm : Fin 3 ≃ ULift.{1} (Fin 3))).Obeys policy :=
+  finiteStructure_ok.transport _
 
 example : policy.AllowsSignature Unit := by
   have h : {s : Symbol | policy.role s = .arbitrary} = {Symbol.extra} := by
