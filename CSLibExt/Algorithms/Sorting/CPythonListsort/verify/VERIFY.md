@@ -44,8 +44,9 @@ and the twelve original propositions are in
   checked their SHA-256 hashes, and ran `verify_excerpts.py` offline using those
   bytes. Both generated Markdown files matched byte for byte.
 - `verify_citations.py` confirms that every backticked single-line
-  `path.lean:N` citation in this development's Markdown resolves to an
-  existing, non-blank line (it does not check line ranges), and that
+  `path.lean:N` citation in this development's Markdown, outside the
+  historical record below, resolves to an existing, non-blank line (it does
+  not check line ranges), and that
   the roadmap trust ledger cites each of the twelve regressions at its
   `def … : IO Unit :=` line. The integration kept the roadmap's `path:line`
   convention and updated citations where needed, including the eight-line
@@ -149,29 +150,29 @@ The following declarations all report exactly
 `[propext, Classical.choice, Quot.sound]`:
 
 - `CPythonListsort.minrunInit_exponent_eq_spec` —
-  `Equivalence/Minrun.lean:116`
+  `Code/Equivalence/Minrun.lean:105`
 - `CPythonListsort.minrunInit_eq_spec` —
-  `Equivalence/Minrun.lean:134`
+  `Code/Equivalence/Minrun.lean:123`
 - `CPythonListsort.cIntMinrunMask_toNat_lt_pow` —
-  `Equivalence/Minrun.lean:177`
+  `Code/Equivalence/Minrun.lean:166`
 - `CPythonListsort.minrunNext_eq_spec` —
-  `Equivalence/Minrun.lean:194`
+  `Code/Equivalence/Minrun.lean:183`
 - `CPythonListsort.minrunInit_stops_and_exponent_lt_64` —
-  `Equivalence/MinrunResults.lean:105`
+  `Code/Equivalence/MinrunResults.lean:94`
 - `CPythonListsort.minrunInit_modulus_le_listSize` —
-  `Equivalence/MinrunResults.lean:135`
+  `Code/Equivalence/MinrunResults.lean:124`
 - `CPythonListsort.minrunInit_mask_lt_modulus` —
-  `Equivalence/MinrunResults.lean:163`
+  `Code/Equivalence/MinrunResults.lean:152`
 - `CPythonListsort.minrunNextN_output_bounds` —
-  `Equivalence/MinrunResults.lean:306`
+  `Code/Equivalence/MinrunResults.lean:295`
 - `CPythonListsort.minrunNext_after_init_bounds` —
-  `Equivalence/MinrunResults.lean:320`
+  `Code/Equivalence/MinrunResults.lean:309`
 - `CPythonListsort.minrunNextN_eq_spec` —
-  `Equivalence/MinrunResults.lean:416`
+  `Code/Equivalence/MinrunResults.lean:405`
 - `CPythonListsort.minrunPrefixSum` —
-  `Equivalence/MinrunResults.lean:481`
+  `Code/Equivalence/MinrunResults.lean:470`
 - `CPythonListsort.minrunSequence` —
-  `Equivalence/MinrunResults.lean:654`
+  `Code/Equivalence/MinrunResults.lean:643`
 
 The truncation regression is separately kernel-checked with ordinary
 `decide`:
@@ -181,7 +182,7 @@ The truncation regression is separately kernel-checked with ordinary
 depends on axioms: [propext, Quot.sound]
 ```
 
-Its declaration is at `Equivalence/MinrunResults.lean:353`. It proves
+Its declaration is at `Code/Equivalence/MinrunResults.lean:342`. It proves
 that the `e = 33` witness has actual outputs `[63, 63]`, while the ideal
 full-width trace has `[63, 64]`.
 
@@ -264,10 +265,10 @@ verified sources/listsort.md
 ```
 
 The reviewed transcription uses the 32-bit mask operation at
-`Transcription/Minrun.lean:57`. Exact quotient/remainder results carry
+`Code/Transcription/Minrun.lean:47-49`. Exact quotient/remainder results carry
 the explicit `mr_e < 32` premise, while the top-level scan consumes the
 unconditional arbitrary-call band through
-`Assembly/ListSortSupport.lean:261`.
+`Code/Assembly/ListSortSupport.lean:250`.
 
 ## Verdict
 
