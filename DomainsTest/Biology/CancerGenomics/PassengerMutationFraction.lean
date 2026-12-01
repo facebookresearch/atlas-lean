@@ -68,6 +68,23 @@ example : (betaMeasure 1 2).real (Iic (1/2)) = 3/4 := by
   rw [fractionLaw_cdf _ (by constructor <;> norm_num) (by constructor <;> norm_num)]
   norm_num
 
+-- The binomial draw followed by a conditional ratio has the correct law on a non-CDF event.
+example : ((binomial 2 ⟨1 - 1/2, by norm_num, by norm_num⟩).bind conditionalFractionLaw).real
+    {1} = 1/4 := by
+  have hd : (1/2 : ℝ) ∈ Icc 0 1 := by constructor <;> norm_num
+  rw [binomial_bind_conditionalFractionLaw 2 hd, fractionLaw_atom 2 hd.1]
+  norm_num
+
+-- At zero deaths both competitors survive, so the complete two-stage measure reduces to Beta.
+example : (binomial 2 ⟨1 - 0, by norm_num, by norm_num⟩).bind conditionalFractionLaw =
+    betaMeasure 1 2 := by
+  have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
+  rw [binomial_bind_conditionalFractionLaw 2 h0]
+  simpa using fractionLaw_pure_birth_eq_beta (i := 2) (by decide)
+
+-- With zero surviving competitors the conditional measure is exactly the atom, on every event.
+example : conditionalFractionLaw 0 = Measure.dirac 1 := by simp [conditionalFractionLaw]
+
 -- No competitors gives fixation even at zero death rate (the zero exponent is intentional).
 example : (fractionLaw 0 0).real {1} = 1 := by simp [fractionLaw_atom _ le_rfl]
 

@@ -9,15 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import MathlibExt.Probability.Distributions.ExponentialRatio
 public import Mathlib.Probability.Distributions.Binomial
-public import Mathlib.Probability.Distributions.Beta
-public import Mathlib.Probability.Distributions.Exponential
-public import Mathlib.Probability.HasLaw
-public import Mathlib.Probability.Independence.Basic
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Eventual fraction of a neutral passenger mutation
@@ -316,124 +309,11 @@ theorem strictMonoOn_ml {α : ℝ} (ha : α ∈ Ioo 0 1) :
   simpa only [div_neg, neg_div] using one_div_lt_one_div_of_lt
     (neg_pos.mpr (Real.log_neg hr.1 hr.2)) (neg_lt_neg hlt)
 
-private lemma exp_one_pos_ae : ∀ᵐ x ∂expMeasure 1, 0 < x := by
-  let := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
-  have h : (expMeasure 1).real (Iic 0) = 0 := by
-    rw [← cdf_eq_real, cdf_expMeasure_eq zero_lt_one]
-    simp
-  rw [ae_iff]
-  simpa only [not_lt, Iic_def] using (measureReal_eq_zero_iff (measure_ne_top _ _)).mp h
-
-private lemma exp_one_tail {s : ℝ} (hs : 0 ≤ s) :
-    (expMeasure 1).real (Ioi s) = Real.exp (-s) := by
-  let := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
-  rw [← compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real,
-    cdf_expMeasure_eq zero_lt_one, ite_eq_left hs, one_mul, sub_sub_cancel]
-
-private lemma exp_one_laplace {k : ℝ} (hk : 0 ≤ k) :
-    ∫ x, Real.exp (-k * x) ∂expMeasure 1 = 1 / (1 + k) := by
-  change (∫ x, Real.exp (-k * x) ∂volume.withDensity (gammaPDF 1 1)) = _
-  rw [integral_withDensity_eq_integral_toReal_smul (f := gammaPDF 1 1)
-    (ENNReal.measurable_ofReal.comp (measurable_gammaPDFReal 1 1))
-    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  have he (x : ℝ) : (gammaPDF 1 1 x).toReal • Real.exp (-k * x) =
-      (Ici 0).indicator (fun y ↦ Real.exp ((-(1 + k)) * y)) x := by
-    rw [gammaPDF, ENNReal.toReal_ofReal (gammaPDFReal_nonneg zero_lt_one zero_lt_one x)]
-    by_cases hx : 0 ≤ x
-    · simp [gammaPDFReal, hx, ← Real.exp_add, add_mul, add_comm]
-    · simp [gammaPDFReal, hx]
-  simp_rw [he]
-  rw [integral_indicator measurableSet_Ici, ← setIntegral_congr_set Ioi_ae_eq_Ici,
-    integral_exp_mul_Ioi (by linarith)]
-  rw [mul_zero, Real.exp_zero, neg_div_neg_eq]
-
-private lemma prod_ratio_tail (i : ℕ) {α : ℝ} (ha : α ∈ Ico 0 1) :
-    ((expMeasure 1).prod (Measure.pi fun _ : Fin i ↦ expMeasure 1)).real
-      {p : ℝ × (Fin i → ℝ) | α < p.1 / (p.1 + ∑ j, p.2 j)} = (1 - α) ^ i := by
-  let := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
-  let ν := Measure.pi fun _ : Fin i ↦ expMeasure 1
-  let k := α / (1 - α)
-  have h1 := sub_pos.mpr ha.2
-  have hk : 0 ≤ k := div_nonneg ha.1 h1.le
-  let A := {p : ℝ × (Fin i → ℝ) | α < p.1 / (p.1 + ∑ j, p.2 j)}
-  have hm : MeasurableSet A := measurableSet_lt measurable_const (by fun_prop)
-  rw [measureReal_def, Measure.prod_apply_symm hm,
-    ← integral_toReal (measurable_measure_prodMk_right hm).aemeasurable
-      (ae_of_all _ fun _ ↦ measure_lt_top _ _)]
-  have hsum : ∀ᵐ y ∂ν, 0 ≤ ∑ j, y j := by
-    have hall : ∀ᵐ y ∂ν, ∀ j, 0 < y j := ae_all_iff.mpr fun j ↦
-      (measurePreserving_eval (fun _ : Fin i ↦ expMeasure 1) j).quasiMeasurePreserving.ae
-        exp_one_pos_ae
-    filter_upwards [hall] with y hy using Finset.sum_nonneg fun j _ ↦ (hy j).le
-  calc
-    _ = ∫ y, ∏ j, Real.exp (-k * y j) ∂ν := by
-      apply integral_congr_ae
-      filter_upwards [hsum] with y hy
-      change (expMeasure 1).real ((fun x ↦ (x, y)) ⁻¹' A) = _
-      rw [← Real.exp_sum, ← Finset.mul_sum, neg_mul, ← exp_one_tail (mul_nonneg hk hy)]
-      apply measureReal_congr
-      filter_upwards [exp_one_pos_ae] with x hx
-      change (α < x / (x + ∑ j, y j)) ↔ k * (∑ j, y j) < x
-      rw [lt_div_iff₀ (by linarith), show k * (∑ j, y j) = (α * ∑ j, y j) / (1 - α) by
-        unfold k; ring, div_lt_iff₀ h1]
-      constructor <;> intro h <;> linarith
-    _ = _ := by
-      rw [integral_fintype_prod_eq_pow (fun x ↦ Real.exp (-k * x)), exp_one_laplace hk,
-        Fintype.card_fin]
-      congr 1
-      dsimp [k]
-      field_simp
-      ring
-
-/-- Conditional on exactly `i` surviving competitors, the common growth factor cancels. For
-independent unit exponential scales the chance that the founder's share is at most `α < 1`
-is `1 - (1 - α)^i`. This includes the degenerate case `i = 0`. -/
-theorem exponential_ratio_cdf {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {i : ℕ} {V : Fin (i + 1) → Ω → ℝ} (hm : ∀ j, Measurable (V j))
-    (hV : ∀ j, HasLaw (V j) (expMeasure 1) μ) (hi : iIndepFun V μ) {α : ℝ}
-    (ha : α ∈ Ico 0 1) : μ.real {ω | V 0 ω / (V 0 ω + ∑ j : Fin i, V j.succ ω) ≤ α} =
-      1 - (1 - α) ^ i := by
-  let := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
-  let S := {p : ℝ × (Fin i → ℝ) | α < p.1 / (p.1 + ∑ j, p.2 j)}
-  have hS : MeasurableSet S := measurableSet_lt measurable_const (by fun_prop)
-  let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (i + 1) ↦ ℝ) 0
-  let f (ω : Ω) (j : Fin (i + 1)) := V j ω
-  have hf : Measurable f := Measurable.of_eval hm
-  have hp : μ.map f = Measure.pi fun _ ↦ expMeasure 1 := by
-    rw [hi.map_fun_eq_pi_map (fun j ↦ (hm j).aemeasurable)]
-    simp_rw [fun j ↦ (hV j).map_eq]
-  have h := prod_ratio_tail i ha
-  change ((expMeasure 1).prod _).real S = _ at h
-  have he := measurePreserving_piFinSuccAbove (fun _ : Fin (i + 1) ↦ expMeasure 1) 0
-  rw [measureReal_def, ← he.measure_preimage hS.nullMeasurableSet, ← hp] at h
-  change (μ.map f).real (e ⁻¹' S) = _ at h
-  rw [map_measureReal_apply hf (e.measurable hS)] at h
-  have hT : μ.real {ω | α < V 0 ω / (V 0 ω + ∑ j : Fin i, V j.succ ω)} = (1 - α) ^ i := by
-    change μ.real {ω | α < V 0 ω / (V 0 ω + ∑ j : Fin i, V (Fin.succAbove 0 j) ω)} = _ at h
-    simpa only [Fin.zero_succAbove] using h
-  rw [← hT, ← probReal_compl_eq_one_sub (measurableSet_lt measurable_const (by fun_prop))]
-  congr 1
-  ext
-  simp
-
 /-- With no extinction, the fraction measure itself is Mathlib's `Beta(1,i)`, for `i ≥ 1`. -/
 theorem fractionLaw_pure_birth_eq_beta {i : ℕ} (hi : 0 < i) :
     fractionLaw i 0 = betaMeasure 1 i := by
-  have hr : (0 : ℝ) < i := Nat.cast_pos.mpr hi
-  have hb : 1 / beta 1 i = i := by
-    rw [beta, add_comm, Real.Gamma_add_one hr.ne', Real.Gamma_one, one_mul]
-    field_simp [(Real.Gamma_pos_of_pos hr).ne']
-  simp only [fractionLaw, survivorWeight_zero, zero_pow hi.ne', ENNReal.ofReal_zero, zero_smul,
-    add_zero, betaMeasure, continuousPart]
-  rw [← Measure.restrict_congr_set (Ioo_ae_eq_Ioc (a := (0 : ℝ)) (b := 1)),
-    ← withDensity_indicator measurableSet_Ioo]
-  apply withDensity_congr_ae
-  apply ae_of_all
-  intro x
-  by_cases hx : x ∈ Ioo (0 : ℝ) 1
-  · rw [indicator_of_mem hx, betaPDF_of_pos_lt_one hx.1 hx.2, hb]
-    simp [density, ← Real.rpow_natCast, Nat.cast_sub (show 1 ≤ i from hi)]
-  · simp [betaPDF, betaPDFReal, show ¬(0 < x ∧ x < 1) from hx]
+  rw [betaMeasure_one_nat_eq_withDensity hi]
+  simp [fractionLaw, continuousPart, density, hi.ne']
 
 /-- All of the modeled mass lies at or below one. In particular the CDF really is one at one. -/
 theorem fractionLaw_Iic_one (z : ℕ) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
@@ -451,46 +331,6 @@ theorem fractionLaw_cdf_eq_binomial (z : ℕ) {δ α : ℝ} (hd : δ ∈ Icc 0 1
     (fractionLaw z δ).real (Iic α) = ∑ i ∈ Finset.Ico 1 (z + 1),
       survivorWeight z δ i * (1 - (1 - α) ^ i) := by
   rw [fractionLaw_cdf z hd ha, binomial_cdf_identity]
-
-/-- Equation (10) as an identity of probability laws, not just a formula for the density:
-the mutant's share of `i+1` independent unit exponential scales has law `Beta(1,i)`. -/
-theorem hasLaw_exponential_ratio {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {i : ℕ} (hi : 0 < i) {V : Fin (i + 1) → Ω → ℝ}
-    (hm : ∀ j, Measurable (V j)) (hV : ∀ j, HasLaw (V j) (expMeasure 1) μ)
-    (hind : iIndepFun V μ) :
-    HasLaw (fun ω ↦ V 0 ω / (V 0 ω + ∑ j : Fin i, V j.succ ω)) (betaMeasure 1 i) μ := by
-  let X (ω : Ω) := V 0 ω / (V 0 ω + ∑ j : Fin i, V j.succ ω)
-  have hX : Measurable X := by dsimp [X]; fun_prop
-  have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
-  let := isProbabilityMeasure_fractionLaw i h0
-  have hc {a : ℝ} (ha : a ∈ Ico 0 1) : (μ.map X).real (Iic a) =
-      (fractionLaw i 0).real (Iic a) := by
-    rw [map_measureReal_apply hX measurableSet_Iic, fractionLaw_cdf i h0 ha]
-    change μ.real {ω | V 0 ω / (V 0 ω + ∑ j : Fin i, V j.succ ω) ≤ a} = _
-    simpa only [sub_zero, mul_one] using exponential_ratio_cdf hm hV hind ha
-  refine ⟨hX.aemeasurable, ?_⟩
-  rw [← fractionLaw_pure_birth_eq_beta hi]
-  apply Measure.ext_of_Iic
-  intro a
-  apply (measureReal_eq_measureReal_iff ..).mp
-  rcases lt_or_ge a 0 with ha | ha
-  · have hf : (fractionLaw i 0).real (Iic 0) = 0 := by
-      simpa using fractionLaw_cdf i h0 (show (0 : ℝ) ∈ Ico 0 1 from ⟨le_rfl, zero_lt_one⟩)
-    have hx := hc (show (0 : ℝ) ∈ Ico 0 1 from ⟨le_rfl, zero_lt_one⟩)
-    have hsub := Iic_subset_Iic.mpr ha.le
-    rw [measureReal_mono_null hsub (hx.trans hf), measureReal_mono_null hsub hf]
-  rcases lt_or_ge a 1 with ha' | ha'
-  · exact hc ⟨ha, ha'⟩
-  · have hpos : ∀ᵐ ω ∂μ, ∀ j, 0 < V j ω := ae_all_iff.mpr fun j ↦
-        ((hV j).measurePreserving (hm j)).quasiMeasurePreserving.ae exp_one_pos_ae
-    have hfull : X ⁻¹' Iic a =ᵐ[μ] univ := by
-      filter_upwards [hpos] with ω hω
-      have hs : 0 ≤ ∑ j : Fin i, V j.succ ω := Finset.sum_nonneg fun j _ ↦ (hω j.succ).le
-      have h := (div_le_one (add_pos_of_pos_of_nonneg (hω 0) hs)).mpr (le_add_of_nonneg_right hs)
-      exact ⟨fun _ ↦ mem_univ _, fun _ ↦ h.trans ha'⟩
-    rw [map_measureReal_apply hX measurableSet_Iic, measureReal_congr hfull, probReal_univ]
-    exact le_antisymm ((fractionLaw_Iic_one i h0).symm.trans_le
-      (measureReal_mono (Iic_subset_Iic.mpr ha'))) (measureReal_le_one)
 
 /-- The weight in equation (8) is a singleton probability of the standard binomial measure. -/
 theorem binomial_survivorWeight (z i : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 1) :
@@ -553,5 +393,88 @@ theorem density_succ_le_iff {δ α : ℝ} (hd : δ ∈ Ico 0 1) (ha : α ∈ Ioo
   simp only [density, Nat.cast_add_one, Nat.succ_sub_one, pow_succ]
   rw [← mul_le_mul_iff_left₀ h (b := (n + 1 + 1 : ℝ) * (1 - α * (1 - δ))) (c := n + 1)]
   constructor <;> intro H <;> linarith only [H]
+
+/-- Draw the eventual share conditional on the number of surviving competitors. No competitors
+means fixation. Otherwise take the pushforward of independent exponential coordinates by their
+normalized first coordinate; this definition does not use the density of `fractionLaw`. -/
+noncomputable def conditionalFractionLaw (i : ℕ) : Measure ℝ :=
+  if i = 0 then Measure.dirac 1 else
+    (Measure.pi fun _ : Fin (i + 1) ↦ expMeasure 1).map
+      (fun v ↦ v 0 / (v 0 + ∑ j : Fin i, v j.succ))
+
+/-- With a positive number of competitors the exponential sampling step is exactly Beta. -/
+theorem conditionalFractionLaw_eq_beta {i : ℕ} (hi : 0 < i) :
+    conditionalFractionLaw i = betaMeasure 1 i := by
+  let := isProbabilityMeasure_expMeasure (r := 1) zero_lt_one
+  rw [conditionalFractionLaw, ite_eq_right hi.ne']
+  exact (hasLaw_exponential_ratio hi (V := fun j (v : Fin (i + 1) → ℝ) ↦ v j)
+    (fun j ↦ measurable_pi_apply j)
+    (fun j ↦ (measurePreserving_eval (fun _ : Fin (i + 1) ↦ expMeasure 1) j).hasLaw)
+    (iIndepFun_pi (X := fun _ ↦ id) (fun _ ↦ aemeasurable_id))).map_eq
+
+private lemma conditionalFractionLaw_eq_pure_birth (i : ℕ) :
+    conditionalFractionLaw i = fractionLaw i 0 := by
+  rcases i with _ | n
+  · simp [conditionalFractionLaw, fractionLaw, continuousPart, density]
+  · exact (conditionalFractionLaw_eq_beta n.succ_pos).trans
+      (fractionLaw_pure_birth_eq_beta n.succ_pos).symm
+
+private lemma real_Iic_all (z : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 1) (a : ℝ) :
+    (fractionLaw z δ).real (Iic a) =
+      if a < 0 then 0 else if a < 1 then 1 - (1 - a * (1 - δ)) ^ z else 1 := by
+  let := isProbabilityMeasure_fractionLaw z hd
+  split_ifs with h h'
+  · apply measureReal_mono_null (Iic_subset_Iic.mpr h.le)
+    simpa using fractionLaw_cdf z hd (show (0 : ℝ) ∈ Ico 0 1 from ⟨le_rfl, zero_lt_one⟩)
+  · exact fractionLaw_cdf z hd ⟨le_of_not_gt h, h'⟩
+  · exact le_antisymm measureReal_le_one ((fractionLaw_Iic_one z hd).symm.trans_le
+      (measureReal_mono (Iic_subset_Iic.mpr (le_of_not_gt h'))))
+
+/-- The law of the two-stage large-time model: mixing the actual conditional exponential-ratio
+laws by binomial survivor probabilities gives `fractionLaw`, as measures on all Borel sets.
+The zero-survivor component is a point mass at one, not a `Beta(1,0)` distribution. -/
+theorem fractionLaw_eq_survivor_mixture (z : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 1) :
+    fractionLaw z δ = ∑ i ∈ Finset.range (z + 1),
+      (binomial z ⟨1 - δ, sub_nonneg.mpr hd.2, sub_le_self _ hd.1⟩) {i} •
+        conditionalFractionLaw i := by
+  let p : Set.Icc (0 : ℝ) 1 := ⟨1 - δ, sub_nonneg.mpr hd.2, sub_le_self _ hd.1⟩
+  let := isProbabilityMeasure_fractionLaw z hd
+  have h0 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
+  let _ (i : ℕ) := isProbabilityMeasure_fractionLaw i h0
+  simp_rw [conditionalFractionLaw_eq_pure_birth]
+  apply Measure.ext_of_Iic
+  intro a
+  have hf (i : ℕ) : (binomial z p) {i} * fractionLaw i 0 (Iic a) ≠ ⊤ :=
+    ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _)
+  rw [sum_apply]
+  simp only [smul_apply, smul_eq_mul]
+  apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (ENNReal.sum_ne_top.mpr
+    (fun i _ ↦ hf i))).mp
+  rw [ENNReal.toReal_sum (fun i _ ↦ hf i)]
+  have hw (i : ℕ) : (binomial z p).real {i} = survivorWeight z δ i := binomial_survivorWeight z i hd
+  simp only [ENNReal.toReal_mul, ← measureReal_def, hw,
+    real_Iic_all z hd, fun i ↦ real_Iic_all i h0, sub_zero, mul_one]
+  split_ifs with h h'
+  · simp
+  · have H := binomial_cdf_identity z δ a
+    rw [Finset.sum_Ico_eq_sub _ (by omega)] at H
+    simpa using H.symm
+  · simpa using (survivorWeight_probability z hd).2.symm
+
+/-- Draw the survivor count first, then draw from its conditional law. This is the measure-bind
+form of the finite-mixture identity, with the count sampled by Mathlib's binomial measure. -/
+theorem binomial_bind_conditionalFractionLaw (z : ℕ) {δ : ℝ} (hd : δ ∈ Icc 0 1) :
+    (binomial z ⟨1 - δ, sub_nonneg.mpr hd.2, sub_le_self _ hd.1⟩).bind conditionalFractionLaw =
+      fractionLaw z δ := by
+  rw [fractionLaw_eq_survivor_mixture z hd]
+  ext1 s hs
+  rw [Measure.bind_apply hs Measurable.of_discrete.aemeasurable]
+  conv_lhs => rw [binomial_eq_sum_dirac, lintegral_finsetSum_measure]
+  rw [sum_apply]
+  have hI : Finset.Iic z = Finset.range (z + 1) := by ext i; simp
+  rw [hI]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp [lintegral_smul_measure, smul_apply, binomial_singleton]
 
 end Domains.Biology.CancerGenomics.PassengerMutationFraction
