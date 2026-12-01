@@ -22,8 +22,10 @@ For `X`, `Y` with `ChartedSpace ℂ` structures, `f : X → Y` and `y : Y`,
 `RiemannSurface.fiberDegree f y` is the sum of the multiplicities
 `RiemannSurface.multiplicityAt f x` over the fibre `f ⁻¹' {y}`, as a `finsum`: it is `0` when
 infinitely many points of the fibre have nonzero multiplicity. An infinite fibre alone does not
-force this (points where `f` is locally constant have multiplicity `0`); under the hypotheses of the
-main results below every fibre is finite. The results below are for one-dimensional complex
+force this: points where `f` is locally constant have multiplicity `0`, so for a constant map the
+fibre over its value is all of `X` and its fibre degree is `0`. For a nonconstant `f` under the
+hypotheses of `RiemannSurface.fiberDegree_eq_of_ne`, every fibre is finite
+(`RiemannSurface.finite_preimage_singleton`). The results below are for one-dimensional complex
 manifolds (`IsManifold 𝓘(ℂ) 1`).
 
 ## Main results
@@ -31,16 +33,13 @@ manifolds (`IsManifold 𝓘(ℂ) 1`).
 * `RiemannSurface.fiberDegree_eq_of_ne`: if `X` is compact, Hausdorff and preconnected, `Y` is
   Hausdorff and preconnected, and `f` is holomorphic and not constant, then `fiberDegree f y` does
   not depend on `y`. Each fibre is finite (`RiemannSurface.finite_preimage_singleton`).
-* `RiemannSurface.degree`: for compact connected Hausdorff complex-analytic one-dimensional
-  manifolds `X`, `Y` with `Y` nonempty and a holomorphic `f : X → Y`, the degree of `f`.
+* `RiemannSurface.degree f hf`, for `X`, `Y` charted on `ℂ` and `hf` the holomorphy of `f`: the
+  fibre degree of `f` over the image of a point of `X` (`0` if `X` is empty). For complex-analytic
+  one-dimensional manifolds `X` compact, connected and Hausdorff and `Y` connected and Hausdorff,
   `RiemannSurface.degree_eq_fiberDegree` shows that it is `fiberDegree f y` for every `y`, and
   `RiemannSurface.degree_eq_zero_iff` that it vanishes exactly for constant maps (the multiplicities
-  of a constant map are all `0`); a nonconstant map is surjective
+  of a constant map are all `0`); a map of nonzero degree is surjective
   (`RiemannSurface.surjective_of_degree_ne_zero`).
-
-`RiemannSurface.degree` takes exactly the binders of the wanted definition `degree` in
-`WantedExt/Geometry/JacobianChallengeWanted.lean`, in the same order, including the instances it
-does not use; at equal universes its type is the wanted type.
 
 ## References
 
@@ -82,13 +81,26 @@ private lemma card_nthRootsFinset {m : ℕ} (hm : m ≠ 0) {c : ℂ} (hc : c ≠
   rw [Polynomial.nthRootsFinset, Multiset.toFinset_card_of_nodup (hζ.nthRoots_nodup hc)]
   exact hcard
 
-variable [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y] {f : X → Y}
+/-- If `f` is constant near `p`, its multiplicity at `p` is `0`. -/
+theorem multiplicityAt_eq_zero {f : X → Y} {p : X} (h : ∀ᶠ x in 𝓝 p, f x = f p) :
+    multiplicityAt f p = 0 := by
+  have ht : Tendsto (extChartAt 𝓘(ℂ) p).symm (𝓝 (extChartAt 𝓘(ℂ) p p)) (𝓝 p) := by
+    have := (continuousAt_extChartAt_symm (I := 𝓘(ℂ)) p).tendsto
+    rwa [extChartAt_to_inv] at this
+  have hev : ∀ᶠ z in 𝓝 (extChartAt 𝓘(ℂ) p p), writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) p f z -
+      writtenInExtChartAt 𝓘(ℂ) 𝓘(ℂ) p f (extChartAt 𝓘(ℂ) p p) = 0 := by
+    filter_upwards [ht.eventually h] with z hz
+    have hz' : f ((chartAt ℂ p).symm z) = f p := by simpa [mfld_simps] using hz
+    simp [writtenInExtChartAt, hz']
+  rw [multiplicityAt, analyticOrderNatAt, analyticOrderAt_eq_top.mpr hev, ENat.toNat_top]
 
-/-- If `f` is holomorphic near `p` and constant near `p`, its multiplicity at `p` is `0`. -/
-theorem multiplicityAt_eq_zero {p : X} (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x)
-    (h : ∀ᶠ x in 𝓝 p, f x = f p) : multiplicityAt f p = 0 := by
-  by_contra hne
-  exact (one_le_multiplicityAt_iff hf).mp (Nat.one_le_iff_ne_zero.mpr hne) h
+/-- The fibre degree of a constant map is `0`. -/
+theorem fiberDegree_eq_zero_of_forall_eq {f : X → Y} (hc : ∀ a b, f a = f b) (y : Y) :
+    fiberDegree f y = 0 := by
+  refine finsum_mem_eq_zero_of_forall_eq_zero fun x _ ↦ ?_
+  exact multiplicityAt_eq_zero (Eventually.of_forall fun x' ↦ hc x' x)
+
+variable [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y] {f : X → Y}
 
 /-- **Nonconstant maps are locally nonconstant.** Let `X` be preconnected and `Y` Hausdorff, and
 let `f : X → Y` be holomorphic and not constant. Then `f` is constant on no neighbourhood of any
@@ -275,47 +287,46 @@ theorem fiberDegree_eq_of_ne [CompactSpace X] [T2Space X] [PreconnectedSpace X]
       (eventually_fiberDegree_eq hf (not_eventually_eq_of_ne hf hab))
   exact hlc.apply_eq_of_isPreconnected isPreconnected_univ (mem_univ y) (mem_univ y')
 
-/-- The fibre degree of a constant holomorphic map is `0`. -/
-theorem fiberDegree_eq_zero_of_forall_eq (hf : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f)
-    (hc : ∀ a b, f a = f b) (y : Y) : fiberDegree f y = 0 := by
-  refine finsum_mem_eq_zero_of_forall_eq_zero fun x _ ↦ ?_
-  exact multiplicityAt_eq_zero (Eventually.of_forall hf) (Eventually.of_forall fun x' ↦ hc x' x)
-
 end RiemannSurface
 
 namespace RiemannSurface
 
-/-- The degree of a holomorphic map `f : X → Y` between compact connected Hausdorff complex-analytic
-one-dimensional manifolds, `Y` nonempty: the fibre degree of `f` over an arbitrary point of `Y`.
-It is `0` for constant maps and the common value of `fiberDegree f y` otherwise
-(`RiemannSurface.degree_eq_fiberDegree`). The binders are those of the wanted `degree` of the
-Jacobian challenge, written out so that the unused instances are kept. -/
+open scoped Classical in
+/-- The degree of a holomorphic map `f : X → Y` between spaces charted on `ℂ`: the fibre degree of
+`f` over the image of a point of `X`, and `0` if `X` is empty. For complex-analytic
+one-dimensional manifolds `X` compact, connected and Hausdorff and `Y` connected and Hausdorff, it
+is `0` for constant maps and the common value of `fiberDegree f y` otherwise
+(`RiemannSurface.degree_eq_fiberDegree`). -/
 @[nolint unusedArguments]
-noncomputable def degree {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X]
-    [ConnectedSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X] {Y : Type*} [TopologicalSpace Y]
-    [T2Space Y] [CompactSpace Y] [ConnectedSpace Y] [Nonempty Y] [ChartedSpace ℂ Y]
-    [IsManifold 𝓘(ℂ) ω Y] (f : X → Y) (_hf : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω f) : ℕ :=
-  fiberDegree f (Classical.arbitrary Y)
+noncomputable def degree {X : Type*} [TopologicalSpace X] [ChartedSpace ℂ X] {Y : Type*}
+    [TopologicalSpace Y] [ChartedSpace ℂ Y] (f : X → Y) (_hf : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω f) : ℕ :=
+  if h : Nonempty X then fiberDegree f (f h.some) else 0
 
 variable {X : Type*} [TopologicalSpace X] [T2Space X] [CompactSpace X] [ConnectedSpace X]
   [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
-  {Y : Type*} [TopologicalSpace Y] [T2Space Y] [CompactSpace Y] [ConnectedSpace Y] [Nonempty Y]
-  [ChartedSpace ℂ Y] [IsManifold 𝓘(ℂ) ω Y]
+  {Y : Type*} [TopologicalSpace Y] [T2Space Y] [ConnectedSpace Y] [ChartedSpace ℂ Y]
+  [IsManifold 𝓘(ℂ) ω Y]
 
 /-- **The degree is the fibre degree over any point.** -/
 theorem degree_eq_fiberDegree {f : X → Y} (hf : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω f) (y : Y) :
     degree f hf = fiberDegree f y := by
   have hf' : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f := hf.mdifferentiable (by simp)
-  by_cases hc : ∀ a b, f a = f b
-  · rw [degree, fiberDegree_eq_zero_of_forall_eq hf' hc, fiberDegree_eq_zero_of_forall_eq hf' hc]
-  · obtain ⟨a, b, hab⟩ : ∃ a b, f a ≠ f b := by simpa using hc
-    exact fiberDegree_eq_of_ne hf' hab _ _
+  rw [degree]
+  split_ifs with hX
+  · by_cases hc : ∀ a b, f a = f b
+    · rw [fiberDegree_eq_zero_of_forall_eq hc, fiberDegree_eq_zero_of_forall_eq hc]
+    · obtain ⟨a, b, hab⟩ : ∃ a b, f a ≠ f b := by simpa using hc
+      exact fiberDegree_eq_of_ne hf' hab _ _
+  · exact absurd (inferInstance : Nonempty X) hX
 
 /-- **Degree zero.** The degree of `f` is `0` exactly when `f` is constant. -/
 theorem degree_eq_zero_iff {f : X → Y} (hf : ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω f) :
     degree f hf = 0 ↔ ∀ a b, f a = f b := by
   have hf' : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f := hf.mdifferentiable (by simp)
-  refine ⟨fun h ↦ ?_, fun hc ↦ fiberDegree_eq_zero_of_forall_eq hf' hc _⟩
+  refine ⟨fun h ↦ ?_, fun hc ↦ ?_⟩
+  swap
+  · obtain ⟨x⟩ := (inferInstance : Nonempty X)
+    rw [degree_eq_fiberDegree hf (f x), fiberDegree_eq_zero_of_forall_eq hc]
   by_contra hc
   obtain ⟨a, b, hab⟩ : ∃ a b, f a ≠ f b := by simpa using hc
   have hnc := not_eventually_eq_of_ne hf' hab
