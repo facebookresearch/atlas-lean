@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.Matching.StableMarriageWithSingles
-public import Mathlib.Order.FixedPoints
 
 /-! # The proposer-optimal stable matching with singles
 
@@ -20,12 +19,14 @@ those proposals determine and proves that it is the men-optimal stable matching:
 matching gives a man a partner he prefers. By the opposition of interests on stable matchings
 it is also the women-pessimal one.
 
-This is the strict-preference marriage case of A. E. Roth, *Deferred acceptance algorithms:
-history, theory, practice, and open questions*, International Journal of Game Theory 36
-(2008), §1, Theorem 2 (author manuscript p. 4), in the model of §1 (pp. 2–3): sides of any
-finite sizes, unacceptable partners, and remaining single allowed on both sides. Receiver
-pessimality is the endpoints corollary of the lattice theorem, Theorem 3 of §2.1 (p. 5),
-read with the sides exchanged. The proposal matching is modeled by the fixed point of
+This is the strict-preference marriage case of Gale and Shapley, *Amer. Math. Monthly* 69
+(1962), §5, Theorem 2, as reported in A. E. Roth, *Deferred acceptance algorithms: history,
+theory, practice, and open questions*, International Journal of Game Theory 36 (2008), §1,
+Theorem 2 (author manuscript p. 4), in the model of §1 (pp. 2–3): sides of any finite
+sizes, unacceptable partners, and remaining single allowed on both sides. Receiver
+pessimality is the endpoints corollary of the lattice theorem of Conway, as reported in
+D. E. Knuth, *Mariages stables* (1976) and in Roth's §2.1, Theorem 3 (p. 5), read with the
+sides exchanged. The proposal matching is modeled by the fixed point of
 cumulative proposals; that it is the output of the step-by-step deferred acceptance
 procedure is not proved here.
 -/
@@ -119,9 +120,9 @@ theorem proposalMatching_eq_some_iff (mp : MPrefsSingle M W) (wp : WPrefsSingle 
       (m, w) ∈ proposals mp wp ∧ ¬ rejects wp (proposals mp wp) m w := by
   exact Classical.choose_spec (exists_proposalMatching mp wp) m w
 
-/-- **The proposal matching is stable** (Roth 2008, §1, the proof of Theorem 1): it is
-individually rational
-and no man and woman prefer each other to their partners. -/
+/-- **The proposal matching is stable** (Gale and Shapley 1962, §§3–4; Roth 2008, §1, the
+proof of Theorem 1). For finite sides `M` and `W`, it is individually rational and no man
+and woman prefer each other to their partners. -/
 theorem isStableSingle_proposalMatching [Finite M] [Finite W] (mp : MPrefsSingle M W)
     (wp : WPrefsSingle M W) : IsStableSingle mp wp (proposalMatching mp wp) := by
   have hP := proposalStep_proposals mp wp
@@ -239,7 +240,8 @@ theorem not_lt_of_mem_proposals (hν : IsStableSingle mp wp ν) {m : M} {w : W}
   have hle := (proposalStep mp wp).lfp_le hstep
   exact hle h
 
-/-- **No man is rejected by a stable partner** (Roth 2008, §1, the proof of Theorem 2: "no man
+/-- **No man is rejected by a stable partner** (Gale and Shapley 1962, §5; Roth 2008, §1, the
+proof of Theorem 2: "no man
 is ever rejected by a woman who could be matched to him at a stable matching"). If `ν` is
 stable and matches `m` with `w`, then `w` does not reject `m` at the fixed point. -/
 theorem not_rejects_of_isStableSingle (hν : IsStableSingle mp wp ν) {m : M} {w : W}
@@ -268,7 +270,8 @@ theorem not_rejects_of_isStableSingle (hν : IsStableSingle mp wp ν) {m : M} {w
         exact hltu
       exact hν.2.2 t w ⟨h2, hw'⟩
 
-/-- **Proposer optimality** (Roth 2008, §1, Theorem 2): no stable matching gives a man a
+/-- **Proposer optimality** (Gale and Shapley, *Amer. Math. Monthly* 69 (1962), §5,
+Theorem 2; Roth 2008, §1, Theorem 2). With `W` finite, no stable matching gives a man a
 partner, or being single, that he prefers to his partner in the proposal matching. -/
 theorem proposalMatching_proposer_optimal [Finite W] (hν : IsStableSingle mp wp ν) (m : M) :
     ¬ (mp m).lt (ν m) (proposalMatching mp wp m) := by
@@ -314,17 +317,18 @@ theorem not_lt_symm_of_forall_not_lt (hν : IsStableSingle mp wp ν)
     · exact hnm hlt
     · exact hν.2.2 m w ⟨hlt, hw⟩
 
-/-- **Receiver pessimality** (the endpoints corollary of Roth 2008, §2.1, Theorem 3, the
-lattice theorem, with the sides exchanged): no stable
-matching gives a woman a partner, or being single, that she likes less than her partner in
-the proposal matching. -/
+/-- **Receiver pessimality** (the endpoints corollary of the lattice theorem of Conway, as
+reported in Knuth, *Mariages stables* (1976) and in Roth 2008, §2.1, Theorem 3, with the
+sides exchanged). With `W` finite, no stable matching gives a woman a partner, or being
+single, that she likes less than her partner in the proposal matching. -/
 theorem proposalMatching_receiver_pessimal [Finite W] (hν : IsStableSingle mp wp ν) (w : W) :
     ¬ (wp w).lt ((proposalMatching mp wp).symm w) (ν.symm w) := by
   exact not_lt_symm_of_forall_not_lt hν (fun m => proposalMatching_proposer_optimal hν m) w
 
-/-- **Women-optimality of the women-proposing matching** (Roth 2008, §1, Theorem 2, the
-W-optimal stable matching): no stable matching gives a woman a partner, or being single,
-that she prefers to her partner when the women propose. -/
+/-- **Women-optimality of the women-proposing matching** (Gale and Shapley 1962, §5,
+Theorem 2; Roth 2008, §1, Theorem 2, the W-optimal stable matching). With `M` finite, no
+stable matching gives a woman a partner, or being single, that she prefers to her partner
+when the women propose. -/
 theorem proposalMatching_swap_woman_optimal [Finite M] (hν : IsStableSingle mp wp ν) (w : W) :
     ¬ (wp w).lt (ν.symm w) (proposalMatching wp mp w) := by
   have hν' : IsStableSingle wp mp ν.symm := (isStableSingle_symm_iff mp wp ν).mpr hν
@@ -333,11 +337,15 @@ theorem proposalMatching_swap_woman_optimal [Finite M] (hν : IsStableSingle mp 
 /-! ## The men-optimal stable matching -/
 
 /-- **Men-optimal stable matching with singles.** A stable matching that every man likes at
-least as well as every stable matching (Roth 2008, §1, Theorem 2). -/
+least as well as every stable matching (Gale and Shapley 1962, §5, Theorem 2; Roth 2008,
+§1, Theorem 2). -/
 def IsManOptimalStableSingle (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) (μ : M ≃. W) :
     Prop :=
   IsStableSingle mp wp μ ∧ ∀ ν, IsStableSingle mp wp ν → ∀ m, ¬ (mp m).lt (ν m) (μ m)
 
+/-- **The proposal matching is the men-optimal stable matching** (Gale and Shapley 1962, §5,
+Theorem 2; Roth 2008, §1, Theorem 2). In a finite market with singles, the proposal matching
+is stable, and every man likes it at least as well as every stable matching. -/
 theorem isManOptimalStableSingle_proposalMatching [Finite M] [Finite W]
     (mp : MPrefsSingle M W) (wp : WPrefsSingle M W) :
     IsManOptimalStableSingle mp wp (proposalMatching mp wp) := by
@@ -354,8 +362,8 @@ theorem IsManOptimalStableSingle.eq (hμ : IsManOptimalStableSingle mp wp μ)
   · exact hν.2 μ hμ.1 m hlt
   · exact hμ.2 ν hν.1 m hlt
 
-/-- **Every finite market with singles has a men-optimal stable matching** (Roth 2008, §1,
-Theorem 2). -/
+/-- **Every finite market with singles has a men-optimal stable matching** (Gale and Shapley
+1962, §5, Theorem 2; Roth 2008, §1, Theorem 2). -/
 theorem exists_isManOptimalStableSingle [Finite M] [Finite W] (mp : MPrefsSingle M W)
     (wp : WPrefsSingle M W) : ∃ μ, IsManOptimalStableSingle mp wp μ := by
   exact ⟨proposalMatching mp wp, isManOptimalStableSingle_proposalMatching mp wp⟩
