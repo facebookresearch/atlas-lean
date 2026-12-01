@@ -27,9 +27,9 @@ in Carlton's proof of the Atkin-Lehner main lemma.
 
 ## Main statements
 
-* `LinearMap.isCompl_ker_range_of_isAdjointPair`
-* `LinearMap.ker_list_prod_le_iSup_ker_of_isAdjointPair`
-* `LinearMap.ker_mul_one_sub_mul_inf_range_eq`
+* `LinearMap.isCompl_ker_range_of_anisotropic_of_isAdjointPair`
+* `LinearMap.ker_list_prod_le_iSup_ker_of_anisotropic_of_isAdjointPair_of_commute`
+* `LinearMap.ker_mul_one_sub_mul_inf_range_eq_of_anisotropic_of_isIdempotentElem_of_isAdjointPair`
 
 ## References
 
@@ -47,7 +47,7 @@ variable {K V ι : Type*} [Field K] [StarRing K] [AddCommGroup V] [Module K V]
 -- For an operator that is self-adjoint for an anisotropic form, kernel and range
 -- are disjoint. The operator need not be idempotent (for idempotents, Mathlib's
 -- `LinearMap.IsIdempotentElem.isCompl` applies without any form).
-theorem disjoint_ker_range_of_isAdjointPair (hB : ∀ x, B x x = 0 → x = 0)
+theorem disjoint_ker_range_of_anisotropic_of_isAdjointPair (hB : ∀ x, B x x = 0 → x = 0)
     {A : Module.End K V} (hA : IsAdjointPair B B A A) : Disjoint (ker A) (range A) := by
   rw [Submodule.disjoint_def]
   rintro _ hx ⟨y, rfl⟩
@@ -55,22 +55,22 @@ theorem disjoint_ker_range_of_isAdjointPair (hB : ∀ x, B x x = 0 → x = 0)
   rw [hA y (A y), mem_ker.mp hx, map_zero]
 
 -- In finite dimension, kernel and range of such an operator are complements.
-theorem isCompl_ker_range_of_isAdjointPair [FiniteDimensional K V]
+theorem isCompl_ker_range_of_anisotropic_of_isAdjointPair [FiniteDimensional K V]
     (hB : ∀ x, B x x = 0 → x = 0) {A : Module.End K V} (hA : IsAdjointPair B B A A) :
     IsCompl (ker A) (range A) := by
   rw [Submodule.isCompl_iff_disjoint _ _
     ((finrank_range_add_finrank_ker A).symm.trans (add_comm _ _)).le]
-  exact disjoint_ker_range_of_isAdjointPair hB hA
+  exact disjoint_ker_range_of_anisotropic_of_isAdjointPair hB hA
 
 -- In finite dimension, if `A` is self-adjoint for an anisotropic form and commutes
 -- with `C`, then `ker (A * C) ≤ ker A ⊔ ker C`.
-theorem ker_mul_le_ker_sup_ker_of_isAdjointPair [FiniteDimensional K V]
+theorem ker_mul_le_ker_sup_ker_of_anisotropic_of_isAdjointPair_of_commute [FiniteDimensional K V]
     (hB : ∀ x, B x x = 0 → x = 0) {A C : Module.End K V} (hA : IsAdjointPair B B A A)
     (hAC : Commute A C) : ker (A * C) ≤ ker A ⊔ ker C := by
   intro x hx
   rw [mem_ker, mul_apply_eq_comp] at hx
   have hx' : x ∈ ker A ⊔ range A := by
-    rw [(isCompl_ker_range_of_isAdjointPair hB hA).sup_eq_top]
+    rw [(isCompl_ker_range_of_anisotropic_of_isAdjointPair hB hA).sup_eq_top]
     exact Submodule.mem_top
   obtain ⟨x₀, hx₀, _, ⟨y, rfl⟩, rfl⟩ := Submodule.mem_sup.mp hx'
   have hcomm : ∀ z, A (C z) = C (A z) := fun z => by
@@ -82,12 +82,14 @@ theorem ker_mul_le_ker_sup_ker_of_isAdjointPair [FiniteDimensional K V]
     exact hx
   have hrange : C (A y) ∈ range A := ⟨C y, hcomm y⟩
   have h0 : C (A y) = 0 :=
-    (Submodule.disjoint_def.mp (disjoint_ker_range_of_isAdjointPair hB hA)) _ hker hrange
+    (Submodule.disjoint_def.mp (disjoint_ker_range_of_anisotropic_of_isAdjointPair hB hA)) _
+      hker hrange
   exact Submodule.add_mem_sup hx₀ (mem_ker.mpr h0)
 
 -- In finite dimension, the kernel of a product of pairwise commuting operators, each
 -- self-adjoint for an anisotropic form, is contained in the sum of their kernels.
-theorem ker_list_prod_le_iSup_ker_of_isAdjointPair [FiniteDimensional K V]
+theorem ker_list_prod_le_iSup_ker_of_anisotropic_of_isAdjointPair_of_commute
+    [FiniteDimensional K V]
     (hB : ∀ x, B x x = 0 → x = 0) (l : List ι) (A : ι → Module.End K V)
     (hA : ∀ i, IsAdjointPair B B (A i) (A i)) (hc : ∀ i j, Commute (A i) (A j)) :
     ker (l.map A).prod ≤ ⨆ i ∈ l, ker (A i) := by
@@ -103,7 +105,8 @@ theorem ker_list_prod_le_iSup_ker_of_isAdjointPair [FiniteDimensional K V]
       obtain ⟨j, -, rfl⟩ := List.mem_map.mp hb
       exact hc i j
     rw [List.map_cons, List.prod_cons]
-    refine (ker_mul_le_ker_sup_ker_of_isAdjointPair hB (hA i) hcomm).trans (sup_le ?_ ?_)
+    refine (ker_mul_le_ker_sup_ker_of_anisotropic_of_isAdjointPair_of_commute hB (hA i)
+      hcomm).trans (sup_le ?_ ?_)
     · exact le_iSup₂_of_le i List.mem_cons_self le_rfl
     · refine ih.trans (iSup₂_le fun j hj => ?_)
       exact le_iSup₂_of_le j (List.mem_cons_of_mem _ hj) le_rfl
@@ -120,7 +123,8 @@ theorem isAdjointPair_mul_one_sub_mul {p q : Module.End K V} (hp : IsAdjointPair
 
 -- For self-adjoint idempotents `p` and `q` and an anisotropic form,
 -- `ker (p * (1 - q) * p) ⊓ range p = range p ⊓ range q`.
-theorem ker_mul_one_sub_mul_inf_range_eq (hB : ∀ x, B x x = 0 → x = 0)
+theorem ker_mul_one_sub_mul_inf_range_eq_of_anisotropic_of_isIdempotentElem_of_isAdjointPair
+    (hB : ∀ x, B x x = 0 → x = 0)
     {p q : Module.End K V} (hp : IsIdempotentElem p) (hq : IsIdempotentElem q)
     (hpB : IsAdjointPair B B p p) (hqB : IsAdjointPair B B q q) :
     ker (p * (1 - q) * p) ⊓ range p = range p ⊓ range q := by
