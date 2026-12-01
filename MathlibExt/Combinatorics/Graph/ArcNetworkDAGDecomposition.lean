@@ -15,7 +15,8 @@ import Mathlib.Tactic.Linarith
 /-!
 # Paths carrying a flow on a ranked arc network
 
-A finite labeled directed network whose arcs strictly increase a vertex rank is acyclic.
+In general a terminal trail may revisit vertices, but not labeled arcs. When a vertex rank
+increases strictly along each arc, every such trail is a vertex-simple path.
 A nonnegative real arc load conserved away from sources and sinks can then be recovered from
 weighted terminal paths. Sources and sinks are determined by the full network, not by which
 arcs currently carry positive load. A vertex incident to no arc has both roles; a route with
@@ -32,9 +33,9 @@ namespace MathlibExt.Combinatorics.Graph.ArcNetwork
 
 variable {V E : Type*} {tail head : E → V}
 
-/-- A terminal route traverses a list of distinct labeled arcs from a vertex with
-no incoming arc to a vertex with no outgoing arc. Isolated vertices are both terminal kinds,
-so an empty walk there is allowed. -/
+/-- An arc-simple terminal walk (trail) starts at a vertex with no incoming arc and ends at
+a vertex with no outgoing arc. No labeled arc repeats; vertices may repeat unless the network
+is acyclic. An empty walk is allowed at an isolated vertex, which has both terminal roles. -/
 structure TerminalPath (tail head : E → V) where
   origin : V
   dest : V
@@ -44,8 +45,8 @@ structure TerminalPath (tail head : E → V) where
   walk : IsArcWalk tail head origin dest edges
   nodup : edges.Nodup
 
-/-- On finite vertex and arc types there are finitely many terminal paths, even when
-parallel arcs are present: a list with no repeated arc is one of finitely many lists. -/
+/-- On finite vertex and arc types there are finitely many arc-simple terminal walks, even
+with parallel arcs or repeated vertices: only finitely many arc lists have no duplicate. -/
 instance [Finite V] [Finite E] : Finite (TerminalPath tail head) := by
   let _ := Fintype.ofFinite E
   exact Finite.of_injective (fun p : TerminalPath tail head =>
@@ -82,8 +83,9 @@ def IsTerminalFlow (tail head : E → V) (x : E → ℝ) : Prop :=
   (∀ e, 0 ≤ x e) ∧ ∀ v, (∃ e, head e = v) → (∃ e, tail e = v) →
     (incidenceMatrix tail head).mulVec x v = 0
 
-/-- Any finite family of nonnegatively weighted terminal paths yields a nonnegative real
-arc load balanced at all vertices with both incoming and outgoing arcs. -/
+/-- On a finite labeled network, a finite family of arc-simple terminal walks with
+nonnegative real weights yields a nonnegative load balanced at every internal vertex.
+The walks may revisit vertices; acyclicity is not needed. -/
 theorem terminalFlow_edgeVolume {P : Type*} [Fintype P] (p : P → TerminalPath tail head)
     {w : P → ℝ} (hw : ∀ i, 0 ≤ w i) :
     IsTerminalFlow tail head (edgeVolume (fun i => (p i).edges) w) := by

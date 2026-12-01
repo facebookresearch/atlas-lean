@@ -221,4 +221,34 @@ private theorem distinct_pairings :
   · simp [pathFit, hp, junctionFit]
   · simp [pathFit, hq, junctionFit]
 
+private def loopTail (e : Fin 3) : Fin 3 := if e = 0 then 0 else 1
+private def loopHead (e : Fin 3) : Fin 3 := if e = 2 then 2 else 1
+private def loopTrail : TerminalPath loopTail loopHead where
+  origin := 0
+  dest := 2
+  edges := [0, 1, 2]
+  source := by intro e; fin_cases e <;> decide
+  sink := by intro e; fin_cases e <;> decide
+  walk := walk_cons_mk rfl (walk_cons_mk rfl (walk_singleton rfl rfl))
+  nodup := by decide
+
+/-- On the graph with arcs `0 → 1`, `1 → 1` and `1 → 2`, the arc-simple terminal walk
+using the loop has zero absolute error at unit weight and unit coverage. Any tuple of
+terminal walks omitting that loop, in particular any tuple of vertex-simple paths, has
+error at least one irrespective of its weights. -/
+private theorem loop_trail_gap :
+    pathFit (fun _ => 1) (fun _ x => x) (fun _ : Unit => loopTrail) (fun _ => 1) = 0 ∧
+    ∀ (n : ℕ) (p : Fin n → TerminalPath loopTail loopHead) (w : Fin n → ℝ),
+      (∀ i, 1 ∉ (p i).edges) → 1 ≤ pathFit (fun _ => 1) (fun _ x => x) p w := by
+  constructor
+  · norm_num [pathFit, junctionFit, edgeVolume, loopTrail, Fin.sum_univ_succ]
+  · intro n p w h
+    have hv : edgeVolume (fun i => (p i).edges) w 1 = 0 := by
+      simp [edgeVolume, fun i => List.count_eq_zero_of_not_mem (h i)]
+    unfold pathFit junctionFit
+    have one : (1 : ℝ) = |edgeVolume (fun i => (p i).edges) w 1 - 1| := by rw [hv]; norm_num
+    exact one.le.trans
+      (Finset.single_le_sum (f := fun e => |edgeVolume (fun i => (p i).edges) w e - 1|)
+        (fun e _ => abs_nonneg _) (Finset.mem_univ 1))
+
 end OffsetFlowTest
