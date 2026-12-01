@@ -55,12 +55,21 @@ Gaussian curvature `K` and `∇²H = lapH`. -/
 def shapeLHS (p lam kc c₀ H K lapH : ℝ) : ℝ :=
   p - 2 * lam * H + kc * (2 * H + c₀) * (2 * H ^ 2 - c₀ * H - 2 * K) + 2 * kc * lapH
 
+/-- **Shape equation at `K = H²` and `∇²H = 0`.** When the Gaussian curvature is the square
+of the mean curvature and the mean-curvature Laplacian vanishes, the bending term reduces
+to `-k_c c₀ H (2H + c₀)`. -/
+theorem shapeLHS_at_mean_sq (p lam kc c₀ H : ℝ) :
+    shapeLHS p lam kc c₀ H (H ^ 2) 0 = p - 2 * lam * H - kc * c₀ * H * (2 * H + c₀) := by
+  unfold shapeLHS
+  ring
+
 /-- **Spherical substitution in the shape equation.** At radius `R > 0`, multiplying the
 left-hand side at `H = -1/R`, `K = 1/R²` and `∇²H = 0` by `R²` gives the sphere polynomial. -/
 theorem sq_mul_shapeLHS_sphere (p lam kc c₀ R : ℝ) (hR : 0 < R) :
     R ^ 2 * shapeLHS p lam kc c₀ (-1 / R) (1 / R ^ 2) 0 =
       p * R ^ 2 + 2 * lam * R - kc * c₀ * (2 - c₀ * R) := by
-  unfold shapeLHS
+  have hK : (1 / R ^ 2 : ℝ) = (-1 / R) ^ 2 := by simp [div_pow]
+  rw [hK, shapeLHS_at_mean_sq]
   field_simp [hR.ne']
   ring
 
