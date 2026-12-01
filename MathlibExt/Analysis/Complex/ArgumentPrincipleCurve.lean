@@ -146,8 +146,8 @@ Positive orientation, implicit in the source, is the hypothesis that the winding
 (`Complex.two_pi_I_inv_mul_curveIntegral_eq_finsum_residue`). For `f z = z - w` with `w` inside
 `γ` the conclusion is this hypothesis at `w`; for other `f` it is the residue theorem applied to
 `f'/f`. For a simple closed curve the Jordan curve theorem gives `n(γ, w) = ±1` inside, and the
-orientation fixes the sign; with orientation stated this way the proof does not use simplicity,
-which is kept because the source states it. -/
+orientation fixes the sign (neither is proved here); with orientation stated this way the proof
+does not use simplicity, which is kept because the source states it. -/
 public theorem argument_principle {Ω : Set ℂ} (hΩ : IsOpen Ω) {f : ℂ → ℂ}
     (hf : MeromorphicOn f Ω) {x : ℂ} {γ : Path x x} (hγ : γ.IsPiecewiseC1)
     (_hγ_simple : InjOn γ (Iio 1))
