@@ -1,0 +1,7 @@
+# Fractional, spatial and discrete SIR-type models
+
+Variants of the SIS, SIR and SAIR models with Caputo fractional time derivatives, spatial diffusion with no-flux boundary conditions, or nonstandard finite-difference discretizations: reduction to fractional Riccati equations, threshold global stability of the diffusive model, and discrete schemes that keep solutions positive and preserve the equilibria.
+
+- [Caputo fractional SIS model](caputo-fractional-sis-model/README.md)
+- [Diffusive SIR model with vital dynamics](diffusive-sir-model-with-vital-dynamics/README.md)
+- [SAIR model with saturated incidence](sair-model-with-saturated-incidence/README.md)

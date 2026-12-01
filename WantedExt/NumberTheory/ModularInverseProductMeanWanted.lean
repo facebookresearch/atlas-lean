@@ -13,6 +13,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 public import MathlibExt.NumberTheory.ModularInverseProductMean
+public import MathlibExt.NumberTheory.ModularInverseProductMeanCoprimeSumMulAdditiveCharacter
+public import MathlibExt.NumberTheory.ReciprocalRootDistanceSum
 
 namespace MetaMathlibExt
 
@@ -213,24 +215,6 @@ public theorem_wanted weighted_kloosterman_sum_bound {n k m : ℕ} (hn : 1 ≤ n
       2 * (n : ℝ) ^ ((3 : ℝ) / 2) * n.divisors.card * Real.sqrt (Nat.gcd n k) *
         Real.log (Real.exp 1 * n)
 
-/-- **Weighted additive character sum over reduced residues.** For a positive integer $r$ and an
-integer $x$ write $e_r(x) = \exp(2\pi i x / r)$, and let $\mu$ be the Möbius function. For all
-natural numbers $n \ge 2$ and $k \ge 1$,
-
-$$\sum_{1 \le b \le n,\ \gcd(b, n) = 1} b \, e_n(-kb)
-= -n \sum_{d \mid n,\ (n/d) \nmid k} \frac{\mu(d)}{1 - e_{n/d}(-k)} +
-\frac{n}{2} \sum_{d \mid n,\ d < n,\ (n/d) \mid k} \mu(d) \left(\frac{n}{d} - 1\right).$$
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Lemma 4. -/
-public theorem_wanted coprime_sum_mul_additive_character {n k : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) :
-    ∑ b ∈ Icc 1 n with Nat.Coprime b n, (b : ℂ) * exp (2 * Real.pi * I * (-(k * b : ℂ)) / n) =
-      -n * ∑ d ∈ n.divisors with ¬ (n / d) ∣ k,
-          (ArithmeticFunction.moebius d : ℂ) /
-            (1 - exp (2 * Real.pi * I * (-(k : ℂ)) / (n / d : ℕ))) +
-        n / 2 * ∑ d ∈ n.divisors with d < n ∧ (n / d) ∣ k,
-          (ArithmeticFunction.moebius d : ℂ) * ((n / d : ℕ) - 1)
-
 /-- **Splitting a sum by greatest common divisor.** For every function
 $f : \mathbb{N} \to \mathbb{C}$ and every natural number $n$,
 $$\sum_{k=1}^{n} f(k) = \sum_{d \mid n} \sum_{1 \le h \le n/d,\ \gcd(n/d, h) = 1} f(hd).$$
@@ -243,20 +227,6 @@ Inverse*, INTEGERS 24 (2024), Article A33, Lemma 5. -/
 public theorem_wanted sum_Icc_eq_sum_divisors_coprime (f : ℕ → ℂ) (n : ℕ) :
     ∑ k ∈ Icc 1 n, f k =
       ∑ d ∈ n.divisors, ∑ h ∈ Icc 1 (n / d) with Nat.Coprime (n / d) h, f (h * d)
-
-/-- **Sum of reciprocal distances from roots of unity to 1.** Let $q \ge 2$ and $\ell \ge 1$ be
-integers, let $s \in \{1, -1\}$, and write $e_q(x) = e^{2\pi i x / q}$. Then
-$$\sum_{0 \le a < q,\ q \nmid a\ell} \frac{1}{|1 - e_q(s a \ell)|} \le
-\frac{q}{2} \log \frac{e q}{2 \gcd(\ell, q)} < \frac{q}{2} \log(e q).$$
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Lemma 6. -/
-public theorem_wanted sum_inv_norm_one_sub_additive_character {q ℓ : ℕ} (hq : 2 ≤ q)
-    (hℓ : 1 ≤ ℓ) {s : ℤ} (hs : s = 1 ∨ s = -1) :
-    ∑ a ∈ range q with ¬ q ∣ a * ℓ,
-        1 / ‖1 - exp (2 * Real.pi * I * ((s * (a * ℓ : ℕ) : ℤ) : ℂ) / q)‖ ≤
-      q / 2 * Real.log (Real.exp 1 * q / (2 * Nat.gcd ℓ q)) ∧
-    q / 2 * Real.log (Real.exp 1 * q / (2 * Nat.gcd ℓ q)) < q / 2 * Real.log (Real.exp 1 * q)
 
 /-- **Gcd-weighted sum of reciprocal distances from roots of unity to 1.** Let $n \ge 2$, let $d$
 be a divisor of $n$, and write $e_m(x) = e^{2\pi i x / m}$. Then

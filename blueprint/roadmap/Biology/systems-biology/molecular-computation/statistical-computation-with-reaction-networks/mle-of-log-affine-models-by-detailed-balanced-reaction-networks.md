@@ -16,9 +16,9 @@ so that $\dot x = \sum_{\gamma \in \Lambda} \big(c^{\gamma^+} x^{\gamma^-} - c^{
 
 ## Depends on
 
-- [Birch's theorem, existence](../../complex-balancing-and-the-deficiency-zero-theore/exists-pos-sub-mem-log-orthogonal.md)
-- [Birch's theorem, uniqueness](../../complex-balancing-and-the-deficiency-zero-theore/eq-of-sub-mem-log-orthogonal.md)
-- [Horn-Jackson: the positive equilibria](../../complex-balancing-and-the-deficiency-zero-theore/positive-equilibria-eq.md)
+- [Birch's theorem, existence](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-pos-sub-mem-log-orthogonal.md)
+- [Birch's theorem, uniqueness](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/eq-of-sub-mem-log-orthogonal.md)
+- [Horn-Jackson: the positive equilibria](../../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/positive-equilibria-eq.md)
 
 ## Expansion
 

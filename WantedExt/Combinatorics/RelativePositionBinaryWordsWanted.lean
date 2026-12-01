@@ -20,12 +20,14 @@ public import Mathlib.Topology.Instances.EReal.Lemmas
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
 public import MathlibExt.Combinatorics.InfiniteWord.ThueMorse
 public import MathlibExt.Combinatorics.Words.AntitoneRelativePosition
+public import MathlibExt.Combinatorics.Words.BalancedPrefixPositions
 public import MathlibExt.Combinatorics.Words.BoundedRunPositions
 public import MathlibExt.Combinatorics.Words.ClonedWordPositions
 public import MathlibExt.Combinatorics.Words.EquilibriousWord
 public import MathlibExt.Combinatorics.Words.FibonacciIccanobiF
 public import MathlibExt.Combinatorics.Words.GoldenEigenvector
 public import MathlibExt.Combinatorics.Words.LetterPositionReconstruction
+public import MathlibExt.Combinatorics.Words.MetallicEigenvector
 public import MathlibExt.Combinatorics.Words.MonotoneRelativePosition
 public import MathlibExt.Combinatorics.Words.PeriodicRelativePosition
 public import MathlibExt.Combinatorics.Words.PisaEigenvector
@@ -34,6 +36,10 @@ public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 public import MathlibExt.Combinatorics.Words.RelativePositionFrequency
 public import MathlibExt.Combinatorics.Words.RelativePositionIncrements
 public import MathlibExt.Combinatorics.Words.RelativePositionInjective
+public import MathlibExt.Combinatorics.Words.RelativePositionRuns
+public import MathlibExt.Combinatorics.Words.FibonacciSwitch
+public import MathlibExt.Combinatorics.Words.SubstitutionImageFrequency
+public import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -60,49 +66,6 @@ The Fibonacci word `f = abaab⋯` is `fun i => !fibInf i` (`fibInf` encodes `a` 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Characterization of the position functions.** Let $p$ be a function from the natural
-numbers to the natural numbers. There is an infinite word $w$ over the letters $a$ and $b$ that
-starts with $a$, in which both letters occur infinitely often, and whose position function for
-$a$ satisfies $p_a(n) = p(n)$ for all $n \ge 1$, if and only if $p(n) < p(n+1)$ for all $n \ge 1$,
-$p(1) = 0$, and $p(n+1) - p(n) > 1$ for infinitely many $n \ge 1$. Likewise, there is an infinite
-word over $a$ and $b$ that starts with $a$, in which both letters occur infinitely often, and
-whose position function for $b$ satisfies $p_b(n) = p(n)$ for all $n \ge 1$, if and only if
-$p(n) < p(n+1)$ for all $n \ge 1$, $p(1) > 0$, and $p(n+1) - p(n) > 1$ for infinitely many
-$n \ge 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 4
-(`jis-2025-25.1.5-lem-4`). -/
-public theorem_wanted exists_word_letterPosition_eq_iff (p : ℕ → ℕ) :
-    ((∃ w, BothLettersInfinite w ∧ w 0 = true ∧ ∀ n, 1 ≤ n → letterPosition w true n = p n) ↔
-      (∀ n, 1 ≤ n → p n < p (n + 1)) ∧ p 1 = 0 ∧
-        {n | 1 ≤ n ∧ 1 < p (n + 1) - p n}.Infinite) ∧
-    ((∃ w, BothLettersInfinite w ∧ w 0 = true ∧ ∀ n, 1 ≤ n → letterPosition w false n = p n) ↔
-      (∀ n, 1 ≤ n → p n < p (n + 1)) ∧ 0 < p 1 ∧
-        {n | 1 ≤ n ∧ 1 < p (n + 1) - p n}.Infinite)
-
-/-- **Monotonicity of the relative position function and runs of letters.** Let $w$ be an
-infinite word over $\{a, b\}$ that starts with $a$ and in which both letters occur infinitely
-often, let $r$ be its relative position function, and write $\Delta r(n) = r(n+1) - r(n)$. A
-factor of $w$ is a block of consecutive letters. (a) If $r(n) < r(n+1)$ for all $n \ge 1$, then
-$bb$ is not a factor of $w$. (b) If $bb$ is not a factor of $w$, then $r(n) \le r(n+1)$ for all
-$n \ge 1$. (c) For every $k \ge 0$, if $b^k$ is a factor of $w$, then there is $n \ge 0$ with
-$\Delta r(n+j) \le 0$ for all $1 \le j \le k - 1$. (d) For every $k \ge 0$, if $a^k$ is a factor
-of $w$, then there is $n \ge 0$ with $\Delta r(n+j) \ge 0$ for all $1 \le j \le k - 1$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 14
-(`jis-2025-25.1.5-lem-14`). -/
-public theorem_wanted relativePosition_monotonicity_runs {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
-    let r := relativePosition w
-    ((∀ n, 1 ≤ n → r n < r (n + 1)) → ¬ ∃ i, w i = false ∧ w (i + 1) = false) ∧
-      ((¬ ∃ i, w i = false ∧ w (i + 1) = false) → ∀ n, 1 ≤ n → r n ≤ r (n + 1)) ∧
-      (∀ k, (∃ i, ∀ j < k, w (i + j) = false) →
-        ∃ n, ∀ j, 1 ≤ j → j ≤ k - 1 → r (n + j + 1) - r (n + j) ≤ 0) ∧
-      (∀ k, (∃ i, ∀ j < k, w (i + j) = true) →
-        ∃ n, ∀ j, 1 ≤ j → j ≤ k - 1 → 0 ≤ r (n + j + 1) - r (n + j))
 
 /-- **Periodicity of a word and of the gaps between occurrences of its letters.** Let
 $w = w_0 w_1 w_2 \cdots$ be an infinite binary word over $\{a, b\}$ that starts with $a$ and in
@@ -182,24 +145,6 @@ public theorem_wanted isEquilibriousWord_iff_deletion_iterate_prepend (u : List 
     (hu : u.length = 2 * k) :
     IsEquilibriousWord (u.map fun x => if x then 0 else 1) ↔
       ∀ w, BothLettersInfinite w → deletion^[k] (u ++ₛ w) = w
-
-/-- **Prepending an equilibrious word shifts the position functions.** Let $u$ be a finite word
-over $\{a, b\}$ of length $2k$ that is equilibrious (it contains as many letters $a$ as letters
-$b$), and let $w$ be an infinite binary word in which both letters occur infinitely often. For a
-word $v$, write $p_{\alpha,v}(n)$ for the position (counted from $0$) of the $n$-th occurrence of
-the letter $\alpha$ in $v$, and $r_v(n) = p_{b,v}(n) - p_{a,v}(n)$. Then for every $n \ge 1$ the
-concatenation $uw$ satisfies $p_{a,uw}(n+k) = p_{a,w}(n) + 2k$, $p_{b,uw}(n+k) = p_{b,w}(n) + 2k$
-and $r_{uw}(n+k) = r_w(n)$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 22
-(`jis-2025-25.1.5-lem-22`). -/
-public theorem_wanted letterPosition_prepend_equilibrious (u : List Bool) {k : ℕ}
-    (hu : u.length = 2 * k) (hequi : IsEquilibriousWord (u.map fun x => if x then 0 else 1))
-    {w : ℕ → Bool} (hw : BothLettersInfinite w) (n : ℕ) (hn : 1 ≤ n) :
-    letterPosition (u ++ₛ w) true (n + k) = letterPosition w true n + 2 * k ∧
-      letterPosition (u ++ₛ w) false (n + k) = letterPosition w false n + 2 * k ∧
-      relativePosition (u ++ₛ w) (n + k) = relativePosition w n
 
 open Filter in
 /-- **Upper and lower densities of a letter from its position function.** Let $w$ be an infinite
@@ -289,78 +234,7 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
       (Tendsto R atTop (𝓝 ⊤) → Tendsto P atTop (𝓝 ⊤) ∧ Tendsto Q atTop (𝓝 1)) ∧
       (Tendsto R atTop (𝓝 ⊥) → Tendsto P atTop (𝓝 1) ∧ Tendsto Q atTop (𝓝 ⊤))
 
-open Filter Topology in
-/-- **Letter frequencies of a substitution image.** Let $\mu$ be a substitution sending the
-letters $a$ and $b$ to nonempty finite words, extended to words by concatenation, such that both
-$a$ and $b$ occur in $\mu(a)\mu(b)$. For a word $x$ and a letter $\alpha$ write $\#_\alpha(x, m)$
-for the number of letters $\alpha$ among the first $m$ letters of $x$; for a finite word $u$
-write $|u|$ for its length and $|u|_\alpha$ for the number of letters $\alpha$ in it. Let $w$ be
-an infinite binary word in which both letters occur infinitely often, let $v = \mu(w)$, suppose
-that $\#_a(w, m)/m \to f$ for a real number $f$, and let $L = |\mu(a)|\,f + |\mu(b)|\,(1 - f)$.
-Then
 
-$$\frac{\#_a(v, m)}{m} \to \frac{|\mu(a)|_a\,f + |\mu(b)|_a\,(1 - f)}{L}, \qquad
-\frac{\#_b(v, m)}{m} \to \frac{|\mu(a)|_b\,f + |\mu(b)|_b\,(1 - f)}{L}.$$
-
-The paper allows erasing substitutions, but then the formula fails: for $\mu(a)$ empty,
-$\mu(b) = ab$ and $w$ with $b$ exactly at the perfect squares, the frequency of $a$ in $w$ is $1$
-and $\mu(w) = (ab)^\omega$ has frequency of $a$ equal to $1/2$, while $L = 0$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 35
-(`jis-2025-25.1.5-thm-35`). -/
-public theorem_wanted frequency_substitution_image (μ : Bool → List Bool)
-    (hμa : μ true ≠ []) (hμb : μ false ≠ [])
-    (hab : true ∈ μ true ++ μ false ∧ false ∈ μ true ++ μ false)
-    {w : ℕ → Bool} (hw : BothLettersInfinite w) {v : ℕ → Bool} (hv : IsSubstitutionImage μ w v)
-    {f : ℝ} (hf : Tendsto (fun m : ℕ => (letterCount w true m : ℝ) / m) atTop (𝓝 f)) :
-    let L := (μ true).length * f + (μ false).length * (1 - f)
-    Tendsto (fun m : ℕ => (letterCount v true m : ℝ) / m) atTop
-        (𝓝 (((μ true).count true * f + (μ false).count true * (1 - f)) / L)) ∧
-      Tendsto (fun m : ℕ => (letterCount v false m : ℝ) / m) atTop
-        (𝓝 (((μ true).count false * f + (μ false).count false * (1 - f)) / L))
-
-open Polynomial in
-/-- **Integer matrices with a metallic-mean eigenvector.** Let $k \ge 1$ be an integer, let
-$\tau_k = (k + \sqrt{k^2 + 4})/2$ and $\tau_k' = (k - \sqrt{k^2 + 4})/2$, and let $M$ be a
-$2 \times 2$ integer matrix. Then $(\tau_k, 1)^T$ is a right eigenvector of $M$ over $\mathbb{R}$
-if and only if $M$ has rows $(km + n, m)$ and $(m, n)$ for some integers $m, n$. For such $M$ the
-characteristic polynomial of $M$ is $(X - (n + m\tau_k))(X - (n + m\tau_k'))$, so the eigenvalues
-of $M$ are $n + m\tau_k$ and $n + m\tau_k'$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 66
-(`jis-2025-25.1.5-lem-66`). -/
-public theorem_wanted metallic_eigenvector_iff (k : ℕ) (hk : 1 ≤ k)
-    (M : Matrix (Fin 2) (Fin 2) ℤ) :
-    let τ : ℝ := (k + Real.sqrt (k ^ 2 + 4)) / 2
-    let τ' : ℝ := (k - Real.sqrt (k ^ 2 + 4)) / 2
-    ((∃ c : ℝ, (M.map (Int.cast : ℤ → ℝ)).mulVec ![τ, 1] = c • ![τ, 1]) ↔
-        ∃ m n : ℤ, M = !![k * m + n, m; m, n]) ∧
-      ∀ m n : ℤ, M = !![k * m + n, m; m, n] →
-        (M.map (Int.cast : ℤ → ℝ)).charpoly = (X - C ((n : ℝ) + m * τ)) * (X - C ((n : ℝ) + m * τ'))
-
-/-- **Position differences in the Fibonacci word.** Let $f = \ell_0 \ell_1 \ell_2 \cdots =
-abaab\cdots$ be the Fibonacci word, the infinite Fibonacci word with each $0$ written as $a$
-and each $1$ as $b$. Let $p_a(n)$ and $p_b(n)$ be the positions (counted from $0$) of the
-$n$-th $a$ and the $n$-th $b$ in $f$, and let $r(n) = p_b(n) - p_a(n)$. Then for every $n \ge 1$:
-$p_a(n+1) - p_a(n)$ is $2$ if $\ell_{n-1} = a$ and $1$ if $\ell_{n-1} = b$;
-$p_b(n+1) - p_b(n)$ is $3$ if $\ell_{n-1} = a$ and $2$ if $\ell_{n-1} = b$; and $r(n) = n$.
-
-The printed statement gives the codings $(1, 2)$ and $(2, 3)$ instead, which are false:
-$p_a$ takes the values $0, 2, 3, 5, \ldots$, so $p_a(2) - p_a(1) = 2$ while $f$ starts with
-$a$. The codings above are the ones derived in the paper's proof.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 38
-(`jis-2025-25.1.5-thm-38`). -/
-public theorem_wanted fibonacciWord_letterPosition_diff :
-    let f := (fun i => !fibInf i)
-    (∀ n, 1 ≤ n → letterPosition f true (n + 1) - letterPosition f true n =
-        if f (n - 1) then 2 else 1) ∧
-      (∀ n, 1 ≤ n → letterPosition f false (n + 1) - letterPosition f false n =
-        if f (n - 1) then 3 else 2) ∧
-      ∀ n, 1 ≤ n → relativePosition f n = n
 
 /-- **Relative position of the deleted Fibonacci word.** Let $f = abaababaabaab\cdots$ be the
 Fibonacci word, the fixed point of $a \mapsto ab$, $b \mapsto a$. Let $D(f)$ be the word obtained
@@ -388,22 +262,6 @@ Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, T
 (`jis-2025-25.1.5-thm-44`). -/
 public theorem_wanted relativePosition_deletion_iterate_fibonacciWord (k : ℕ) :
     ∃ N, ∀ n, N < n → relativePosition (deletion^[k] (fun i => !fibInf i)) n = n + k
-
-/-- **The Fibonacci switch.** Let $f = abaab\cdots$ be the Fibonacci word, the infinite
-Fibonacci word with each $0$ written as $a$ and each $1$ as $b$, and let $\mu$ be the
-substitution $a \mapsto aab$, $b \mapsto ab$. Then $D(f)$ is the image $\mu(f)$ of $f$ under
-$\mu$, where $D$ deletes the first $b$ and the first $a$ of a word.
-
-In the paper's description, $\mu(f)$ is the word obtained from $f$ by replacing each level-2
-supertile $aba$ by $aab$ and keeping each $ab$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 45
-(`jis-2025-25.1.5-thm-45`). -/
-public theorem_wanted fibonacci_switch :
-    IsSubstitutionImage (fun x => if x then [true, true, false] else [true,
-        false]) (fun i => !fibInf i)
-      (deletion (fun i => !fibInf i))
 
 /-- **Gap codings single out the Fibonacci word among words starting with $a$.** Let
 $w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite binary word over the letters $a$ and $b$ in which

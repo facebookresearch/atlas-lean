@@ -24,6 +24,9 @@ subsolutions, uniqueness on bounded domains, and the one-dimensional Cauchy prob
 - [Weak maximum principle for the heat equation](exists-mem-parabolic-boundary-is-max-on.md)
 - [Uniqueness for the heat equation on a bounded domain](eq-on-of-heat-equation.md)
 - [Single-mode solution of the Dirichlet heat equation](single-mode-solution-of-the-dirichlet-heat-equation.md)
+- [Uniqueness of the Gaussian heat solution in the exponential-growth class](eq-heat-solution-of-exp-growth.md)
+- [The Gaussian heat solution has exponential growth on every strip](heat-solution-has-exp-growth-on-strip.md)
+- [Fick diffusion](fick-diffusion/README.md)
 
 ## Related topics
 
@@ -44,3 +47,6 @@ subsolutions, uniqueness on bounded domains, and the one-dimensional Cauchy prob
 - [The heat semigroup's generator is the Laplacian](heat-semigroup-generator-eq-laplacian.md)
 
 - [The heat semigroup's generator is the Laplacian, in `ENNReal`](heat-semigroup-generator-eq-laplacian-en.md)
+- [Positive classical solutions of u_t − Δu = uᵖ](is-positive-classical-solution.md)
+- [Quittner's conjecture on positive entire solutions of u_t − Δu = uᵖ](positive-solution-iff-supercritical.md)
+- [Liouville theorem for the semilinear heat equation](positive-solution-iff-supercritical-hold.md)

@@ -1,6 +1,6 @@
 # Quantum mechanics
 
-Nonrelativistic quantum mechanics: states, observables and the Born rule in finite dimensions, unitary evolution, and exactly solvable models such as the particle in a box and the harmonic oscillator. Quantum chemistry is under Chemistry and quantum information under Quantum Information.
+Nonrelativistic quantum mechanics: states, observables and the Born rule in finite dimensions, unitary evolution, wave mechanics in electromagnetic potentials, the symmetrized and antisymmetrized states of identical particles, and exactly solvable models such as the particle in a box and the harmonic oscillator. Canonical quantization, the relativistic Dirac electron, thermal statistics and exchange energies of identical particles, and topological phases of potentials are under Quantum theory and particle statistics; quantum chemistry is under Chemistry and quantum information under Quantum Information.
 
 - [Harmonic oscillator eigenstates](harmonic-oscillator-eigenstates/README.md)
 - [Particle in a box and one-dimensional models](particle-in-a-box-and-one-dimensional-models/README.md)
@@ -26,3 +26,6 @@ Nonrelativistic quantum mechanics: states, observables and the Born rule in fini
 - [Laughlin charge gap bounds the rescaled neutral gap](spherical-laughlin-charge-neutral-gap-comparison.md)
 - [Strict positivity of the finite spherical Laughlin charge gap](spherical-laughlin-charge-gap-positive.md)
 - [Eventual lower bound for the spherical Laughlin charge gap](spherical-laughlin-eventual-charge-gap-lower-bound.md)
+- [Electronic models in solids](electronic-models-in-solids/README.md)
+- [Finite fermionic Fock space](finite-fermionic-fock-space/README.md)
+- [Undecidable problems in quantum physics](undecidable-problems-in-quantum-physics/README.md)
