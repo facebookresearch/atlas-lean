@@ -18,8 +18,10 @@ public import MathlibExt.Topology.Algebra.Projectivization
 These examples check that complex projective space is compact, path-connected, second countable
 and Hausdorff, that real projective spaces of finite-dimensional normed spaces are compact,
 path-connected Hausdorff spaces, and that the projective space of an infinite-dimensional Hilbert
-space is Hausdorff. They also evaluate an affine coordinate, use the minor criterion for equality
-of lines, and compute with the zero locus of a homogeneous quadratic polynomial.
+space is Hausdorff. They also test membership in the affine open sets of the projective line,
+use their covering, evaluate an affine coordinate (including its value `0` where the denominator
+vanishes), use the minor criterion for equality of lines, and compute with the zero locus of a
+homogeneous quadratic polynomial.
 -/
 
 @[expose] public section
@@ -55,6 +57,37 @@ example (z : ℂ) :
       (ContinuousLinearMap.proj 1) (mk ℂ ![1, z] (by simp [funext_iff, Fin.forall_fin_two])) =
       z := by
   simp
+
+-- The point `[1 : z]` lies in the affine open set of the first coordinate functional.
+example (z : ℂ) : mk ℂ ![1, z] (by simp [funext_iff, Fin.forall_fin_two]) ∈
+    affineOpen (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 ↦ ℂ) 0) := by
+  simp
+
+-- The point `[0 : 1]` does not lie in it, but lies in that of the second coordinate functional.
+example : mk ℂ ![0, 1] (by simp [funext_iff, Fin.forall_fin_two]) ∉
+    affineOpen (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 ↦ ℂ) 0) := by
+  simp
+
+example : mk ℂ ![0, 1] (by simp [funext_iff, Fin.forall_fin_two]) ∈
+    affineOpen (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 ↦ ℂ) 1) := by
+  simp
+
+-- Outside the first affine open set, the first-chart coordinate `x₁ / x₀` takes the value `0`.
+example :
+    ratio (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 ↦ ℂ) 0)
+      (ContinuousLinearMap.proj 1) (mk ℂ ![0, 1] (by simp [funext_iff, Fin.forall_fin_two])) =
+      0 := by
+  simp
+
+-- Every point of the projective line lies in one of the two affine open sets.
+example (p : ℙ ℂ (Fin 2 → ℂ)) :
+    p ∈ affineOpen (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 ↦ ℂ) 0) ∨
+      p ∈ affineOpen (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 ↦ ℂ) 1) := by
+  have hp : p ∈ ⋃ i : Fin 2,
+      affineOpen (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 2 ↦ ℂ) i) := by
+    rw [iUnion_affineOpen_proj]
+    exact Set.mem_univ p
+  simpa [Fin.exists_fin_two] using hp
 
 -- Proportional vectors span the same line, so all their `2 × 2` minors vanish.
 example (v : Fin 2 → ℂ) (hv : v ≠ 0) (f g : (Fin 2 → ℂ) →L[ℂ] ℂ) :
