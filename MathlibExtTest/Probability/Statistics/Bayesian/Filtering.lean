@@ -157,4 +157,86 @@ example {a b : ℝ≥0∞} (hab : a + b = 1) :
   rw [hu, single true, single false]
   simp [noisyLikelihood]
 
+section GenerativeHistory
+
+-- No filtering equality is used to compute this joint law.
+local instance historyBoolSingleton : (n : ℕ) → MeasurableSingletonClass (History Bool n)
+  | 0 => inferInstanceAs (MeasurableSingletonClass PUnit)
+  | n + 1 => by
+    change MeasurableSingletonClass (History Bool n × Bool)
+    let hSingleton := historyBoolSingleton n
+    infer_instance
+
+private theorem transitionKernel_flip (n : ℕ) (b : Bool) :
+    flipModel.transitionKernel n b = Measure.dirac (!b) := by
+  rw [DensityModel.transitionKernel,
+    Kernel.withDensity_apply _ (flipModel.transition_measurable n), Kernel.const_apply]
+  exact count_withDensity_pointDensity (!b)
+
+private theorem observationKernel_point (n : ℕ) (b : Bool) :
+    flipModel.observationKernel n b = Measure.dirac b := by
+  rw [DensityModel.observationKernel,
+    Kernel.withDensity_apply _ (flipModel.observation_measurable n), Kernel.const_apply]
+  exact count_withDensity_pointDensity b
+
+private theorem advanceFlip (n : ℕ) (h : History Bool n) (b : Bool) :
+    flipModel.advanceState n (Measure.dirac (h, b)) = Measure.dirac (h, !b) := by
+  ext s hs
+  rw [DensityModel.advanceState, Measure.bind_apply hs (Kernel.aemeasurable _), lintegral_dirac,
+    Kernel.parallelComp_apply, Kernel.id_apply, transitionKernel_flip, Measure.dirac_prod_dirac]
+
+private theorem appendFlip (n : ℕ) (h : History Bool n) (b : Bool) :
+    flipModel.appendObservation n (Measure.dirac (h, b)) =
+      (Measure.dirac ((h, b), b) : Measure (History Bool (n + 1) × Bool)) := by
+  refine Measure.ext (fun (s : Set (History Bool (n + 1) × Bool)) hs => ?_)
+  let rotate : (History Bool n × Bool) × Bool → History Bool (n + 1) × Bool :=
+    fun p => ((p.1.1, p.2), p.1.2)
+  have hr : Measurable rotate := by fun_prop
+  have hsect : Measurable fun y : Bool => rotate ((h, b), y) :=
+    hr.comp measurable_prodMk_left
+  unfold DensityModel.appendObservation
+  change ((Measure.dirac (h, b) ⊗ₘ
+    (flipModel.observationKernel n).comap Prod.snd measurable_snd).map rotate) s = _
+  rw [Measure.map_apply hr hs]
+  calc
+    _ = ((flipModel.observationKernel n).comap Prod.snd measurable_snd) (h, b)
+        ((fun y => rotate ((h, b), y)) ⁻¹' s) :=
+      Measure.dirac_compProd_apply
+        (κ := (flipModel.observationKernel n).comap Prod.snd measurable_snd)
+        (a := (h, b)) (s := rotate ⁻¹' s) (hs.preimage hr)
+    _ = _ := by
+      rw [Kernel.comap_apply, observationKernel_point]
+      change (Measure.dirac b) ((fun y => rotate ((h, b), y)) ⁻¹' s) =
+        (Measure.dirac (rotate ((h, b), b))) s
+      have hLeft := Measure.dirac_apply' b (hs.preimage hsect)
+      have hRight := Measure.dirac_apply' (rotate ((h, b), b)) hs
+      exact hLeft.trans hRight.symm
+
+private def h₀ : History Bool 0 := History.empty Bool
+private def h₁ : History Bool 1 := (h₀, true)
+private def h₂ : History Bool 2 := (h₁, false)
+
+private theorem joint₀ : flipModel.jointHistory 0 = Measure.dirac (h₀, false) := by
+  change Measure.dirac h₀ ⊗ₘ Kernel.const (History Bool 0) flipModel.priorLaw = _
+  rw [show flipModel.priorLaw = Measure.dirac false from count_withDensity_pointDensity false,
+    Measure.compProd_const, Measure.dirac_prod_dirac]
+
+private theorem joint₁ : flipModel.jointHistory 1 = Measure.dirac (h₁, true) := by
+  change flipModel.appendObservation 0 (flipModel.advanceState 0 (flipModel.jointHistory 0)) = _
+  rw [joint₀, advanceFlip, Bool.not_false, appendFlip]
+  rfl
+
+example : flipModel.jointHistory 2 = Measure.dirac (h₂, false) := by
+  change flipModel.appendObservation 1 (flipModel.advanceState 1 (flipModel.jointHistory 1)) = _
+  rw [joint₁, advanceFlip, Bool.not_true, appendFlip]
+  rfl
+
+example : flipModel.predictKernel 1 h₁ = Measure.dirac false := by
+  rw [flipModel.predictKernel_apply, h₁, flipModel.filterKernel_succ, flipModel.predictKernel_apply,
+    flipModel.filterKernel_zero]
+  rw [show flipModel.priorLaw = Measure.dirac false from count_withDensity_pointDensity false,
+    prediction_flip 0 false, Bool.not_false, update_correct, prediction_flip 1 true, Bool.not_true]
+
+end GenerativeHistory
+
 end ProbabilityTheory.BayesianFiltering
