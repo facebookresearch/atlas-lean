@@ -127,19 +127,21 @@ variable {𝕜 V : Type*} [NontriviallyNormedField 𝕜] [AddCommGroup V] [Modul
 
 /-! ### Affine opens and ratios of linear functionals -/
 
-/-- The set of points `[v]` of `ℙ 𝕜 V` with `f v ≠ 0`, for a continuous linear functional `f`.
-This condition does not depend on the choice of `v` (`Projectivization.mk_mem_affineOpen`). -/
+/-- For a continuous linear functional `f` on a vector space `V` over a nontrivially normed field
+`𝕜`, the set of points `[v]` of `ℙ 𝕜 V` with `f v ≠ 0`. This condition does not depend on the
+choice of `v` (`Projectivization.mk_mem_affineOpen`). -/
 def affineOpen (f : V →L[𝕜] 𝕜) : Set (ℙ 𝕜 V) :=
   {p | f p.rep ≠ 0}
 
-/-- The function `[v] ↦ g v / f v` on `ℙ 𝕜 V`, for continuous linear functionals `f` and `g`. It
-does not depend on the choice of `v` (`Projectivization.ratio_mk`), and is `0` where `f`
-vanishes. -/
+/-- The function `[v] ↦ g v / f v` on `ℙ 𝕜 V`, for continuous linear functionals `f` and `g` on a
+vector space `V` over a nontrivially normed field `𝕜`. It does not depend on the choice of `v`
+(`Projectivization.ratio_mk`), and is `0` where `f` vanishes. -/
 def ratio (f g : V →L[𝕜] 𝕜) (p : ℙ 𝕜 V) : 𝕜 :=
   g p.rep / f p.rep
 
 omit [ContinuousSMul 𝕜 V] in
-/-- The line spanned by a nonzero vector `v` lies in `affineOpen f` exactly when `f v ≠ 0`. -/
+/-- Over a nontrivially normed field, the line spanned by a nonzero vector `v` lies in
+`affineOpen f` exactly when `f v ≠ 0`. -/
 @[simp]
 theorem mk_mem_affineOpen (f : V →L[𝕜] 𝕜) (v : V) (hv : v ≠ 0) :
     mk 𝕜 v hv ∈ affineOpen f ↔ f v ≠ 0 := by
@@ -147,7 +149,8 @@ theorem mk_mem_affineOpen (f : V →L[𝕜] 𝕜) (v : V) (hv : v ≠ 0) :
   simp [affineOpen, h, ha]
 
 omit [ContinuousSMul 𝕜 V] in
-/-- The value of `ratio f g` at the line spanned by `v` is `g v / f v`. -/
+/-- Over a nontrivially normed field, the value of `ratio f g` at the line spanned by a nonzero
+vector `v` is `g v / f v`. -/
 @[simp]
 theorem ratio_mk (f g : V →L[𝕜] 𝕜) (v : V) (hv : v ≠ 0) :
     ratio f g (mk 𝕜 v hv) = g v / f v := by
@@ -156,7 +159,8 @@ theorem ratio_mk (f g : V →L[𝕜] 𝕜) (v : V) (hv : v ≠ 0) :
   exact mul_div_mul_left _ _ ha
 
 omit [ContinuousSMul 𝕜 V] in
-/-- The set of lines on which a continuous linear functional does not vanish is open. -/
+/-- Over a nontrivially normed field, the set of lines on which a continuous linear functional
+does not vanish is open. -/
 theorem isOpen_affineOpen (f : V →L[𝕜] 𝕜) : IsOpen (affineOpen f) := by
   rw [← isQuotientMap_mk'.isOpen_preimage]
   have : mk' 𝕜 ⁻¹' affineOpen f = {v : {v : V // v ≠ 0} | f v ≠ 0} := by
@@ -165,7 +169,9 @@ theorem isOpen_affineOpen (f : V →L[𝕜] 𝕜) : IsOpen (affineOpen f) := by
   rw [this]
   exact isOpen_ne_fun (f.continuous.comp continuous_subtype_val) continuous_const
 
-/-- The ratio `[v] ↦ g v / f v` is continuous on the affine open set where `f` does not vanish. -/
+/-- For continuous linear functionals `f` and `g` on a vector space `V` over a nontrivially normed
+field `𝕜` with continuous scalar multiplication (`[ContinuousSMul 𝕜 V]`), the ratio
+`[v] ↦ g v / f v` is continuous on the affine open set where `f` does not vanish. -/
 theorem continuousOn_ratio (f g : V →L[𝕜] 𝕜) : ContinuousOn (ratio f g) (affineOpen f) := by
   refine (isOpen_affineOpen f).continuousOn_iff.2 fun p hp ↦ ?_
   induction p using ind with | h v hv => ?_
@@ -179,8 +185,8 @@ theorem continuousOn_ratio (f g : V →L[𝕜] 𝕜) : ContinuousOn (ratio f g) 
     ((f.continuous.comp continuous_subtype_val).continuousAt) hp
 
 omit [ContinuousSMul 𝕜 V] in
-/-- For any index type `ι`, the affine open sets of the coordinate functionals cover
-`ℙ 𝕜 (ι → 𝕜)`. -/
+/-- For a nontrivially normed field `𝕜` and any index type `ι`, the affine open sets of the
+coordinate functionals cover `ℙ 𝕜 (ι → 𝕜)`. -/
 theorem iUnion_affineOpen_proj {ι : Type*} :
     ⋃ i : ι, affineOpen (ContinuousLinearMap.proj (R := 𝕜) (φ := fun _ : ι ↦ 𝕜) i) = univ := by
   refine eq_univ_of_forall fun p ↦ ?_
@@ -191,9 +197,9 @@ theorem iUnion_affineOpen_proj {ι : Type*} :
 /-! ### Separation -/
 
 omit [ContinuousSMul 𝕜 V] in
-/-- Two nonzero vectors `v` and `w` define the same point of `ℙ 𝕜 V` if and only if
-`f v * g w = f w * g v` for all continuous linear functionals `f` and `g`, when these separate the
-points of `V`. -/
+/-- Over a nontrivially normed field `𝕜`, two nonzero vectors `v` and `w` define the same point of
+`ℙ 𝕜 V` if and only if `f v * g w = f w * g v` for all continuous linear functionals `f` and `g`,
+when these separate the points of `V`. -/
 theorem mk_eq_mk_iff_forall_dual [SeparatingDual 𝕜 V] {v w : V} (hv : v ≠ 0) (hw : w ≠ 0) :
     mk 𝕜 v hv = mk 𝕜 w hw ↔ ∀ f g : V →L[𝕜] 𝕜, f v * g w = f w * g v := by
   rw [mk_eq_mk_iff']
@@ -261,8 +267,7 @@ variable [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V] [IsTopologicalAdd
   [ContinuousSMul 𝕜 V]
 
 /-- The projective space of a nontrivial topological vector space over `ℝ` or `ℂ` is
-path-connected: two distinct points `[v]` and `[w]` are joined by the path
-`t ↦ [(1 - t) v + t w]`, `t ∈ [0, 1]`. -/
+path-connected. -/
 instance pathConnectedSpace [Nontrivial V] : PathConnectedSpace (ℙ 𝕜 V) where
   nonempty := by
     obtain ⟨v, hv⟩ := exists_ne (0 : V)
