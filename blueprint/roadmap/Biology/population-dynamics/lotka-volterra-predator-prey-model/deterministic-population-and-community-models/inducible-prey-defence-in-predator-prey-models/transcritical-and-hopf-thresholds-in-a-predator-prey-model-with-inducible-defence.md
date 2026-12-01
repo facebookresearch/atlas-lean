@@ -18,7 +18,7 @@ $$
 predators cannot invade for $m>m_{tc}$ and can for $m<m_{tc}$, where a coexistence equilibrium $E^*$ appears.
 2. **Hopf bifurcation.** When $E^*$ is feasible, a simple Hopf bifurcation occurs at the unique $m=m_H$ where the trace of the Jacobian at $E^*$ vanishes, provided its determinant is positive there.
 
-Numerically, stronger defence ($\omega$ larger) stabilizes coexistence. In the reaction–diffusion version it shrinks the Turing region, but with nonlocal intraspecific prey competition the Turing region expands as defence increases.
+**Remarks (numerical observations of the source, not proved here).** Stronger defence ($\omega$ larger) stabilizes coexistence. In the reaction–diffusion version it shrinks the Turing region. Nonlocal intraspecific prey competition enlarges the Turing domain compared with the local model, and a larger nonlocal range $\sigma$ lowers the Turing curve; more defence still shrinks the Turing domain, since for larger $\sigma$ a spatial-Hopf curve rises with the level of defence and cuts into it (Sections 5 and 6 of the source).
 
 ## Proof sketch
 

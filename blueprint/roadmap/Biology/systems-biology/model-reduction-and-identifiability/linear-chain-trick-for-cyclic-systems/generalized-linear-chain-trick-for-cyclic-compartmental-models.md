@@ -8,11 +8,11 @@ where each $K_i$ is a probability density and the transit functions $f_i$ may be
 
 **Theorem.**
 
-1. Along solutions defined on all of $(-\infty, t]$ (so that every stage equation holds for the whole past and the integrals below converge), each intermediate compartment is a functional of the history of the previous one and of $x_n$:
+1. Along solutions defined on all of $(-\infty, t]$ (so that every stage equation holds for the whole past and the integrals below converge) whose past decays in the sense $\lim_{\sigma\to-\infty}x_i(\sigma)\exp\big(-\int_\sigma^t\mu(x_n(u))\,du\big)=0$ (a bounded past together with $\mu$ bounded below by a positive constant suffices), each intermediate compartment is a functional of the history of the previous one and of $x_n$:
 
 $$x_i(t)=\int_0^\infty f_i\Big(\int_0^\infty x_{i-1}(t-s-\phi)K_i(\phi)\,d\phi\Big)\exp\Big(-\int_{t-s}^t\mu(x_n(u))\,du\Big)ds .$$
 
-Iterating gives $x_i(t)=G_i(x_{n,t})$, a functional of the history segment $x_{n,t}$ of $x_n$ alone.
+Iterating gives $x_i(t)=G_i(x_{n,t})$, a functional of the history segment $x_{n,t}$ of $x_n$ alone. The decay condition is needed: variation of constants leaves exactly this boundary term, and with $f_i=0$ and $\mu\equiv1$ the function $x_i(t)=e^{-t}$ solves every stage equation on the whole line while the integral is $0$. The source's Lemma 2.1 states the formula with no such condition.
 2. Let the initial data $x_i(s)=\xi_i(s)$, $s\le t_0$, be *compatible*: $\xi_i=G_i(\xi_n)$ for $i=1,\dots,n-1$, i.e. the intermediate histories are the ones the cyclic structure produces from the history of $x_n$ (this constrains $\xi_1,\dots,\xi_{n-1}$; arbitrary histories need not be of this form). Then the system is equivalent to the scalar distributed delay differential equation
 
 $$\frac{d}{dt}x_n(t)=f_n\Big(\int_0^\infty G_{n-1}\big(x_n(t-\phi)\big)K_n(\phi)\,d\phi\Big)-\mu(x_n(t))\,x_n(t),$$

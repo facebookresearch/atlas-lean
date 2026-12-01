@@ -20,7 +20,7 @@ Since this is a square polynomial system, probability-one homotopy continuation 
 
 ## Proof sketch
 
-The Gaussian log-likelihood is, up to constants, $-\frac12\sum_i(\hat y_i - y_i)^2/\sigma_i^2$, so maximum likelihood is a nearest-point problem between real algebraic sets. Restricting to a Zariski-open set where $V_{\mathcal M}$ is a complete intersection makes the Lagrange system well posed; the number of its complex solutions for generic data is the Euclidean-distance degree of the model variety, which bounds the work of the homotopy. Applied to cell-death activation, synthetic-biology circuits, HIV progression and multisite phosphorylation, the method discriminates mechanisms using steady-state data alone.
+The Gaussian log-likelihood is, up to constants, $-\frac12\sum_i(\hat y_i - y_i)^2/\sigma_i^2$, so maximum likelihood is a nearest-point problem between real algebraic sets. Restricting to a Zariski-open set where $V_{\mathcal M}$ is a complete intersection makes the Lagrange system well posed. Its solution set need not be finite: when the parameters are not identifiable it has positive-dimensional components (the source's non-isolated solutions), which numerical algebraic geometry encodes by witness sets. Applied to cell-death activation, synthetic-biology circuits, HIV progression and multisite phosphorylation, the method discriminates mechanisms using steady-state data alone.
 
 ## Sources
 

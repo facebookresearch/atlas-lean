@@ -29,7 +29,7 @@ $$\lim_{t\to\infty} t^{\tilde q - 1}\,\big\|P_t(\mathbf{s}, \cdot) - \mu^\circ\b
 
 ## Proof sketch
 
-$\lambda_1$ is the long-run per-capita growth rate of a rare phytoplankton population living on the nutrient at its own stochastic equilibrium, corrected by the Itô term $-\sigma_2^2/2$; $\lambda_2$ is the same for rare zooplankton invading the nutrient–phytoplankton equilibrium. The signs of these invasion rates decide which species persist, as in general stochastic persistence theory for Kolmogorov systems. The difficulty here is that recycling ($\alpha_4, \alpha_5$) breaks the usual dissipativity, so the authors build Lyapunov-type functions that give only polynomial, not exponential, moment bounds; this is why convergence to $\mu^\circ$ is stated at a polynomial rate.
+$\lambda_1$ is the long-run per-capita growth rate of a rare phytoplankton population living on the nutrient at its own stochastic equilibrium, corrected by the Itô term $-\sigma_2^2/2$; $\lambda_2$ is the same for rare zooplankton invading the nutrient–phytoplankton equilibrium. The signs of these invasion rates decide which species persist, as in general stochastic persistence theory for Kolmogorov systems. The difficulty here is that plankton models have only linear losses (no intraspecific competition terms), so the dissipativity condition of the general theory fails, with or without recycling; the authors therefore build Lyapunov-type functions that give only polynomial, not exponential, moment bounds; this is why convergence to $\mu^\circ$ is stated at a polynomial rate.
 
 ## Sources
 

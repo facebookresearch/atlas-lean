@@ -1,6 +1,6 @@
 # Equilibrium moments of gene expression with transcription and translation delays
 
-**Model.** A gene switches between inactive and active states at rates $\lambda_1^+$ (on) and $\lambda_1^-$ (off); set $\tau_1=1/(\lambda_1^++\lambda_1^-)$. An active gene produces RNA at rate $\lambda_2$. Each transcript becomes available only after an independent random delay $G_2\sim\mu$, and it degrades at rate $1/\tau_2$. Each available transcript initiates translation at rate $\lambda_3$. Each protein becomes available after an independent delay $G_3\sim\nu$ and degrades at rate $1/\tau_3$:
+**Model.** A gene switches between inactive and active states at rates $\lambda_1^+$ (on) and $\lambda_1^-$ (off); set $\tau_1=1/(\lambda_1^++\lambda_1^-)$. An active gene produces RNA at rate $\lambda_2$. Each transcript becomes available only after an independent random delay $G_2\sim\mu$. Each available transcript initiates translation at rate $\lambda_3$. Each protein becomes available after an independent delay $G_3\sim\nu$. Available transcripts (resp. proteins) degrade at rate $1/\tau_2$ ($1/\tau_3$); there is no degradation during the delay:
 
 $$\text{inactive}\ \underset{\lambda_1^-}{\overset{\lambda_1^+}{\rightleftharpoons}}\ \text{active},\qquad \text{active}(t)\xrightarrow{\lambda_2}\text{active}(t)+\text{RNA}(t+G_2),\qquad \text{RNA}(t)\xrightarrow{\lambda_3}\text{RNA}(t)+\text{protein}(t+G_3).$$
 
@@ -31,7 +31,7 @@ Means do not depend on the delays. Delays enter the variances only through the L
 
 ## Proof sketch
 
-The model is a cascade of linear birth–death processes driven by a Markov telegraph signal, so equilibrium moments follow from Campbell-type formulas for marked Poisson processes. A transcript created at time $s$ is present at $t$ iff $s+G_2\le t$ and it survives an $\mathrm{Exp}(1/\tau_2)$ lifetime started at creation. Covariances between two transcripts created at different times therefore involve $|G_2-G_2'|$ smoothed against the exponential kernels of the gene switch and of RNA decay. The key identity, for $T,T'$ i.i.d. exponential with mean $\sigma$,
+The model is a cascade of linear birth–death processes driven by a Markov telegraph signal, so equilibrium moments follow from Campbell-type formulas for marked Poisson processes. A transcript created at time $s$ is present at $t$ iff $s+G_2\le t$ and it survives an $\mathrm{Exp}(1/\tau_2)$ lifetime started when it becomes available, at time $s+G_2$. Covariances between two transcripts created at different times therefore involve $|G_2-G_2'|$ smoothed against the exponential kernels of the gene switch and of RNA decay. The key identity, for $T,T'$ i.i.d. exponential with mean $\sigma$,
 
 $$\mathbf E\big[e^{-|t+T+G-T'-G'|/\tau}\big]=\frac{\tau}{\tau+\sigma}\cdot\frac{\tau\mathbf E[e^{-|G'-G-t|/\tau}]-\sigma\mathbf E[e^{-|G'-G-t|/\sigma}]}{\tau-\sigma},$$
 

@@ -22,7 +22,7 @@ With death, the same recursions hold with division and death weights and random 
 
 $$\mathbb{E}[M_i] \approx 2\mu\Big(\beta - \frac{\beta(\beta-\delta)}{\delta}\log\Big(1 - \frac{\delta}{\beta}\Big)(i-1)\Big), \qquad \mathbb{E}[C_i] \approx 2\mu\beta\, \mathbb{E}[N_i]\sum_{i'=1}^{i}\frac{1}{\mathbb{E}[N_{i'}]},$$
 
-the first by summing the first-order site frequency spectrum $\mathbb{E}[S_{j,i}] \approx \sum_{j' \ge 0} 2\mu(\delta/\beta)^{j'}\mathbb{E}[N_i]/((j+j')(j+j'+1))$ over $j$.
+the first from the recurrence $\mathbb{E}[M_{i+1}] = \mathbb{E}[M_i] + 2\mu\beta - \delta\,\mathbb{E}[S_{1,i}/N_i]$ (a death removes the dying cell's singleton mutations), telescoped with $\mathbb{E}[S_{1,i}]/\mathbb{E}[N_i]$ taken from the first-order site frequency spectrum $\mathbb{E}[S_{j,i}] \approx \sum_{j' \ge 0} 2\mu(\delta/\beta)^{j'}\mathbb{E}[N_i]/((j+j')(j+j'+1))$ at $j = 1$.
 
 ## Depends on
 

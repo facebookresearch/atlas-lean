@@ -15,6 +15,10 @@ So checking whether given initial concentrations admit boundary steady states co
 
 If $c_a=0$ for all $a\in Z$, then a species in $Z$ can only be produced by reactions whose reactant complex vanishes. The siphon condition says exactly that all such production terms are zero, which gives invariance. At a boundary steady state, every reaction producing a zero species must have zero flux, so its reactant complex contains a zero species. For strongly connected networks the converse uses the fact that every complex with a vanishing monomial can be chained back through the network.
 
+## Depends on
+
+- [Is Siphon](../../../../not-yet-classified/siphon-prime-decomposition/is-siphon.md)
+
 ## Sources
 
 - Anne Shiu and Bernd Sturmfels, "Siphons in Chemical Reaction Networks", *Bulletin of Mathematical Biology* 72 (2010), 1448–1463, <https://doi.org/10.1007/s11538-010-9502-y>. Preprint version: arXiv:0904.4529 (2009), Section 2 (definition of siphon, Proposition 2.1, Lemmas 2.2–2.4); published in Bulletin of Mathematical Biology 72 (2010), <https://doi.org/10.48550/arXiv.0904.4529>.
