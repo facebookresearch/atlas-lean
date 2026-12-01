@@ -4,7 +4,13 @@ Let $B$ be a real Brownian motion on a probability space $(\Omega, \mathcal{F}, 
 
 1. for each $(y, z)$ the process $g(\cdot, \cdot, y, z)$ is progressive with $E \int_0^T g(t, y, z)^2 \, dt < \infty$;
 2. $g(\omega, t, y, 0) = 0$ for all $\omega$, $t$ and $y$;
-3. there are constants $C_0, \mu > 0$ with $|g(t, y_1, z_1) - g(t, y_2, z_2)| \le C_0 |y_1 - y_2| + \mu |z_1 - z_2|$ for all $y_1, y_2, z_1, z_2$.
+3. there are constants $C_0, \mu > 0$ with
+
+    $$
+    |g(t, y_1, z_1) - g(t, y_2, z_2)| \le C_0 |y_1 - y_2| + \mu |z_1 - z_2|
+    $$
+
+    for all $y_1, y_2, z_1, z_2$.
 
 For $X \in L^2(\Omega, \mathcal{F}_T, P)$ let $(y^X, z^X)$ be the [solution](../is-bsdesolution.md) of the backward equation $-dy^X_t = g(t, y^X_t, z^X_t)\, dt - z^X_t \, dB_t$ with $y^X_T = X$. The *g-expectation* of $X$ is $\mathcal{E}_g[X] = y^X_0$, and its *conditional g-expectation* given $\mathcal{F}_t$ is $\mathcal{E}_g[X \mid \mathcal{F}_t] = y^X_t$. For $\mu > 0$ write $\mathcal{E}_\mu$ for the g-expectation of the driver $g(t, y, z) = \mu |z|$, and $\mathcal{E}_{-\mu}$ for that of $g(t, y, z) = -\mu |z|$.
 
