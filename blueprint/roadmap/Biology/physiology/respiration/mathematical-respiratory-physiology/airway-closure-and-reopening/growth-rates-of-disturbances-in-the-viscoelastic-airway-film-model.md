@@ -10,13 +10,17 @@ $$3\lambda_2\, g^2 + \bigl(3 - s\, We\bigr)\, g - s = 0, \qquad s = k^2 (1 - k^2
 For this quadratic:
 
 1. If $0 < |k| < 1$ (so $s > 0$), it has exactly one positive root,
-   $$g_+(k) = \frac{1}{6\lambda_2}\Bigl(-(3 - s\, We) + \sqrt{(3 - s\, We)^2 + 12 \lambda_2 s}\Bigr),$$
-   and one negative root.
+
+    $$g_+(k) = \frac{1}{6\lambda_2}\Bigl(-(3 - s\, We) + \sqrt{(3 - s\, We)^2 + 12 \lambda_2 s}\Bigr),$$
+
+    and one negative root.
+
 2. If $|k| > 1$ (so $s < 0$), both roots have negative real part, so the mode decays. If $|k| = 1$ (so $s = 0$), the roots
-   are $0$ and $-1/\lambda_2$: the mode is neutral, neither growing nor decaying at linear order. (For $k = 0$ the
-   disturbance is a uniform change of thickness and the same two roots occur.)
+    are $0$ and $-1/\lambda_2$: the mode is neutral, neither growing nor decaying at linear order. (For $k = 0$ the
+    disturbance is a uniform change of thickness and the same two roots occur.)
+
 3. On $0 < |k| < 1$, $g_+$ is a strictly increasing function of $s$, so it is maximal at $|k| = 1/\sqrt 2$, where
-   $s = 1/4$, for every $We$ and $\mu_s$.
+    $s = 1/4$, for every $We$ and $\mu_s$.
 
 For the Maxwell model, $\mu_s = 0$ and hence $\lambda_2 = 0$ (outside the range $\mu_s \in (0, 1]$ above), the relation
 becomes $(3 - s\,We)\, g = s$. If $0 < We < 12$, then $3 - s\, We > 0$ for every real $k$ (because $s \le 1/4$), so

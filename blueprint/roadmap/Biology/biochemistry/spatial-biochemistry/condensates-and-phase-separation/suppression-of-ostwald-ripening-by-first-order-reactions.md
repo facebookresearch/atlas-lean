@@ -17,27 +17,27 @@ reaction–diffusion length $[D_B/(k_f+k_b)]^{1/2}$:
 
 1. For $\phi_0^B\ll1/4$ at fixed $k_f/k_b$, the source reports the saddle-node threshold
 
-   $$k_f^c=\frac{4D_B}{(3\gamma\beta)^2}\frac{(\phi_0^B)^4}{1-\phi_0^B}.$$
+    $$k_f^c=\frac{4D_B}{(3\gamma\beta)^2}\frac{(\phi_0^B)^4}{1-\phi_0^B}.$$
 
-   In the reduced steady-radius equation from its growth law (13),
-   $-(k_b/3)R^3+D_B\phi_0^B R-D_B\gamma\beta=0$, positive roots exist for $k_f\le k_f^c$.
-   At equality the two positive roots coalesce at $R=3\gamma\beta/(2\phi_0^B)$; none exist above the threshold.
-   This equality-case calculation is a consequence derived here from that reduced equation, not a claim about the
-   full phase-field system.
+    In the reduced steady-radius equation from its growth law (13),
+    $-(k_b/3)R^3+D_B\phi_0^B R-D_B\gamma\beta=0$, positive roots exist for $k_f\le k_f^c$.
+    At equality the two positive roots coalesce at $R=3\gamma\beta/(2\phi_0^B)$; none exist above the threshold.
+    This equality-case calculation is a consequence derived here from that reduced equation, not a claim about the
+    full phase-field system.
 
 2. For a state of $N\ge2$ equal droplets of radius $\bar R$, the $(N-1)$-fold material-exchange mode at fixed
-   background fraction and total droplet volume has growth rate
+    background fraction and total droplet volume has growth rate
 
-   $$\lambda=\frac{D_B\gamma\beta}{\bar R^3}-\frac{2k_b}{3}.$$
+    $$\lambda=\frac{D_B\gamma\beta}{\bar R^3}-\frac{2k_b}{3}.$$
 
-   This mode decays exactly when $\lambda<0$, equivalently
-   $\bar R>(3D_B\gamma\beta/(2k_b))^{1/3}$. The source identifies it as the slowest mode of its mean-field model.
-   It does not exist for $N=1$; no single-droplet conclusion is drawn from it.
+    This mode decays exactly when $\lambda<0$, equivalently
+    $\bar R>(3D_B\gamma\beta/(2k_b))^{1/3}$. The source identifies it as the slowest mode of its mean-field model.
+    It does not exist for $N=1$; no single-droplet conclusion is drawn from it.
 
 3. Using the high-density volume estimate $\bar V\approx k_fV_s/((k_f+k_b)N)$, the condition $\lambda<0$ is
-   approximated by $\chi>1$, where
+    approximated by $\chi>1$, where
 
-   $$\chi=\frac{V_s}{2\pi D_B\gamma\beta N}\frac{k_fk_b}{k_f+k_b}.$$
+    $$\chi=\frac{V_s}{2\pi D_B\gamma\beta N}\frac{k_fk_b}{k_f+k_b}.$$
 
 The nonreactive comparison uses only the rate formula at $k_b=0$, giving $\lambda>0$ for every positive radius;
 it does not evaluate $k_f/(k_f+k_b)$ at two zero rates. These are formal effective-model predictions, with an
