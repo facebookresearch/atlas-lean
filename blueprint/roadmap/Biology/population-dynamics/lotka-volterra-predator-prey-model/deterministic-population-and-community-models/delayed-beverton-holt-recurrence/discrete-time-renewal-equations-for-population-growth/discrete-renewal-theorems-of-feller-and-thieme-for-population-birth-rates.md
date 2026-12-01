@@ -38,7 +38,7 @@ The source's Theorem 2.5 prints "The Euler-Lotka equation has a unique real solu
 
 ## Depends on
 
-- [Discrete Euler–Lotka equation](../../../leslie-matrix-model/sum-fertility-mul-survivorship-div-pow-e.md)
+- [Discrete Euler–Lotka equation](../../../../leslie-matrix-model/sum-fertility-mul-survivorship-div-pow-e.md)
 
 ## Proof sketch
 
@@ -46,7 +46,7 @@ Taking $z$-transforms turns the convolution into $\bar b(z) = \bar g(z)/(1 - \ba
 
 ## Related topics
 
-- [Euler–Lotka equation and the reproduction number](../../../../epidemiology/reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/README.md)
+- [Euler–Lotka equation and the reproduction number](../../../../../epidemiology/reproduction-numbers/euler-lotka-equation-and-the-reproduction-number/README.md)
 
 ## Sources
 

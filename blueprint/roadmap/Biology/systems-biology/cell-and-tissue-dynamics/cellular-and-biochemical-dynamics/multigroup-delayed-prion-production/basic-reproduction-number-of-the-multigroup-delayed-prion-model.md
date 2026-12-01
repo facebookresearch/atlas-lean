@@ -20,7 +20,7 @@ $$\mathcal{R}_0 = \frac{R_{01} + R_{02} + \sqrt{(R_{01} - R_{02})^2 + 4\kappa^2\
 
 ## Depends on
 
-- [Basic reproduction number as a spectral radius](../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- [Basic reproduction number as a spectral radius](../../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof sketch
 

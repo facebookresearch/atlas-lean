@@ -18,7 +18,7 @@ The coupling condition in item 3 cannot be dropped: for two uncoupled neurons ($
 ## Depends on
 
 - [Basic reproduction number of the multigroup delayed prion model](basic-reproduction-number-of-the-multigroup-delayed-prion-model.md)
-- [Hurwitz stability of the infected subsystem is equivalent to R0 < 1](../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
+- [Hurwitz stability of the infected subsystem is equivalent to R0 < 1](../../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/is-hurwitz-sub-iff-r0-lt-one.md)
 
 ## Proof sketch
 
