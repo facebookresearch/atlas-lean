@@ -57,22 +57,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.BernoulliSecondKindWanted
 
-/-- **Shifted Stirling convolution formula for Bernoulli numbers.** For natural numbers $k$ and $n$
-with $1 \le k \le n$, write $S(m,j)$ for the Stirling numbers of the second kind, $s(m,j)$ for
-the signed Stirling numbers of the first kind, and $B_m$ for the Bernoulli numbers with
-$B_1 = -\tfrac12$. Then, in $\mathbb{Q}$,
-$$
-\sum_{i=k}^{n} \frac{S(n-1,i-1)\, s(i,k)}{i} = \frac{1}{n} \binom{n}{k} B_{n-k}.
-$$
-
-Source: Bakir Farhi, "Formulas Involving Bernoulli and
-Stirling Numbers of Both Kinds", Corollary 7. -/
-theorem_wanted sum_stirlingSecond_signed_div (n k : ℕ)
-    (hk : 1 ≤ k) (hkn : k ≤ n) :
-    ∑ i ∈ Finset.Icc k n,
-        (Nat.stirlingSecond (n - 1) (i - 1) : ℚ) *
-          (MetaMathlibExt.signedStirlingFirst i k : ℚ) / i =
-      (1 / (n : ℚ)) * (Nat.choose n k : ℚ) * bernoulli (n - k)
 
 /-- **Unshifted Stirling convolution formula for Bernoulli numbers.** For natural numbers $k$
 and $n$ with $1 \le k \le n$, write $S(m,j)$ for the Stirling numbers of the second kind,
