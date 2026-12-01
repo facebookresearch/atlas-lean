@@ -22,3 +22,7 @@ Spiking and threshold neurons and the statistics of spike trains: coincidence de
 - [Neurons, channels and neural coding](neurons-channels-and-neural-coding/README.md)
 - [Spiking network dynamics](spiking-network-dynamics/README.md)
 - [Single-neuron dynamics and excitability](single-neuron-dynamics-and-excitability/README.md)
+
+## Further mathematical reading
+
+- [Rates, interval laws and higher-order coordination: goodness of fit for spike-train models](mathematical-neuroscience-reading-guide.md)
