@@ -499,7 +499,7 @@ class Describe(unittest.TestCase):
         self.assertNotIn(f"`{folder}/page-0.md`", counted)
         self.assertIn("are counted under that batch instead of each having a line; pages newly left, pages this batch "
                       "releases declarations for and pages whose reason changed keep theirs, and `verify` prints the "
-                      "full lists, on which a review's Coverage is based.", counted)
+                      "full lists ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).", counted)
         whole = self.describe(links=batch.LinkPlan(left=left, earlier=earlier), full=True)
         self.assertEqual(whole.count(f"(`{folder}/page-"), 500)
         self.assertNotIn("also left;", whole)
@@ -2698,6 +2698,17 @@ class Batches(unittest.TestCase):
         self.assertIn("-bodies.json has no description for #1, merged in the range of the batch merged in #3, which "
                       "the description recomputes to count the planned pages that batch left", result.stderr)
         self.assertIn("`git reset --hard HEAD^` takes the commit away", result.stderr)
+        # verify, with the same file, checks that commit all the same: only --body, which asks for the description,
+        # needs the earlier range, and fails without it.
+        verified = self.tool("verify", setup=setup)
+        self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
+        self.assertIn("note: no page is counted under an earlier batch: ", verified.stderr)
+        self.assertIn("-bodies.json has no description for #1", verified.stderr)
+        unwritten = self.root.parent / f"{self.root.name}-unwritten.md"
+        self.addCleanup(unwritten.unlink, True)
+        verified = self.tool("verify", "--body", str(unwritten), setup=setup)
+        self.assertEqual(verified.returncode, 1, verified.stdout + verified.stderr)
+        self.assertFalse(unwritten.exists())
         self.git("reset", "-q", "--hard", "HEAD^")
         # The notes of batches that count no page go to stderr, in make and in verify, never into the description.
         self.bodies["1"] = first
