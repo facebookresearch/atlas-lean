@@ -65,6 +65,7 @@ public import MathlibExt.Combinatorics.Enumerative.NColorCompositionBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositions
 public import MathlibExt.Combinatorics.Enumerative.TribonacciAlternateTail
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedRecurrence
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTernary
 
 set_option autoImplicit false
 
@@ -113,38 +114,6 @@ $n$ in which no part has color $b$ or $b+1$, and sends every $n < 0$ to $0$. -/
 noncomputable def ccoProhibitedZ (b : ℕ) (n : ℤ) : ℤ :=
   if 0 ≤ n then (ccoProhibited b n.toNat : ℤ) else 0
 
-/-- **Splitting a ternary string at its zeros, with a prefix.** For strings $w$ and $a$ over
-$\{0, 1, 2\}$, write $w = s_0 \, 0 \, s_1 \, 0 \cdots 0 \, s_m$ where $m$ is the number of $0$s
-in $w$ and each $s_i$ is a (possibly empty) string without $0$. The result is the list of strings
-$a s_0, s_1, \dots, s_m$, in this order, where $a s_0$ is the concatenation of $a$ and $s_0$. -/
-def splitZerosAux : List (Fin 3) → List (Fin 3) → List (List (Fin 3))
-  | [], acc => [acc]
-  | x :: xs, acc =>
-      if x = 0 then acc :: splitZerosAux xs [] else
-        splitZerosAux xs (acc ++ [x])
-
-/-- **Splitting a ternary string at its zeros.** For a string $w$ over $\{0, 1, 2\}$, the list of
-the segments of $w$ obtained by cutting at every $0$: the part before the first $0$, the parts
-between consecutive $0$s and the part after the last $0$, in order and including empty parts.
-A string with $m$ zeros gives $m + 1$ segments; the empty string gives one empty segment. -/
-def splitZeros (w : List (Fin 3)) : List (List (Fin 3)) :=
-  splitZerosAux w []
-
-/-- **Admissible ternary strings.** For natural numbers $b$ and $n$, the strings $w$ over
-$\{0, 1, 2\}$ of length $n - 1$ (truncated subtraction, so length $0$ when $n = 0$) such that
-every segment of $w$ obtained by cutting at its zeros (before the first zero, between
-consecutive zeros and after the last zero, empty segments included) either consists only of
-$1$s and has length at least $b - 1$, or consists only of $2$s and has length at least $b$.
-In particular an empty segment is allowed exactly when $b \le 1$.
-
-This is the segment form of the conditions in Theorem 2 of Hopkins and Wang (no $12$ or $21$
-subwords, run-length bounds, and separation of successive zeros). -/
-def TernaryAdmissible (b n : ℕ) : Type :=
-  { w : List (Fin 3) // w.length = n - 1 ∧
-    ∀ seg ∈ splitZeros w,
-      ((∀ x ∈ seg, x = 1) ∧ b - 1 ≤ seg.length) ∨
-        ((∀ x ∈ seg, x = 2) ∧ b ≤ seg.length) }
-
 /-- **Compositions with two types of part 1 and no equal adjacent 1s.** For a natural
 number $n$, $C^*_{1,2}(n)$ is the set of compositions of $n$ whose parts are $1_1$, $1_2$
 (two types of part of size $1$) and $2$, such that no two adjacent parts are parts $1$ of
@@ -177,26 +146,6 @@ theorem_wanted ccoAllowed_eq_sum (b n : ℕ) (hb : 1 ≤ b) (hn : 1 ≤ n) :
             Nat.choose (i + m - 1) (m - 1) *
               Nat.choose m (n - b * m - i)
           else 0
-
-/-- **Bijection between n-color compositions with colors b, b+1 and ternary strings.** For all
-natural numbers $b \ge 1$ and $n \ge 1$, there is a bijection between $\mathrm{CCo}_{b,b+1}(n)$,
-the $n$-color compositions of $n$ using only the colors $b$ and $b+1$, and the set of strings of
-length $n-1$ over the alphabet $\{0, 1, 2\}$ such that, when the string is cut at each of its
-$0$s, every resulting segment (including the possibly empty segments before the first $0$, after
-the last $0$, and between adjacent $0$s) either consists only of $1$s and has length at least
-$b-1$, or consists only of $2$s and has length at least $b$.
-
-The paper states the condition as: no subword $12$ or $21$, runs of $1$s of length at least
-$b-1$, runs of $2$s of length at least $b$, and successive $0$s separated by at least $b-1$
-digits. The segment form above also constrains the segments before the first and after the last
-$0$; without that, the string $0$ would be a counterexample at $n = 2$, $b = 3$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 2. -/
-theorem_wanted nonempty_equiv_colorCompAllowed_ternary
-    (b n : ℕ) (hb : 1 ≤ b) (hn : 1 ≤ n) :
-    Nonempty (ColorCompAllowed b n ≃ TernaryAdmissible b n)
 
 /-- **n-color compositions with colors 2, 3 and compositions with parts not divisible by 3.** For
 every natural number $n \ge 1$, there is a bijection between $\mathrm{CCo}_{2,3}(n+1)$, the
