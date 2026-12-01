@@ -10,7 +10,7 @@ The first proof in the Wikipedia *Symmedian* article reflects $AT$ in the bisect
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the circumcircle, its tangent lines, the median and reflection in the internal bisector, defined in its opening.
+None among the graph's pages: the statement uses only the circumcircle and its tangent lines, which it names, and the median and reflection in the internal bisector, which it defines.
 
 ## Proof depends on
 

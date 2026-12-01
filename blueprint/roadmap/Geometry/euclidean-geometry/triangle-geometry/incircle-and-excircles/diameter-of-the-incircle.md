@@ -10,7 +10,7 @@ The point $E$ differs from $A$ because $A$ lies outside the incircle.
 
 ## Proof sketch
 
-The homothety centered at $A$ with ratio the exradius over the inradius maps the incircle to the excircle opposite $A$, since both are tangent to the lines $AB$ and $AC$ with centers on the internal bisector at $A$. It maps the tangent to the incircle at $E$, which is parallel to $BC$, to the line $BC$, so it maps $E$ to the touch point $F$. Then $|BD| = s - b = |CF|$ by the two tangent-length results.
+The homothety centered at $A$ with ratio the exradius over the inradius maps the incircle to the excircle opposite $A$, since both are tangent to the lines $AB$ and $AC$ with centers on the internal bisector at $A$. It maps the tangent to the incircle at $E$, which is parallel to $BC$, to the line $BC$, so it maps $E$ to the touch point $F$. Then $|BD| = s - b = |CF|$, where $s = (a + b + c)/2$, by the two tangent-length results.
 
 ## Depends on
 

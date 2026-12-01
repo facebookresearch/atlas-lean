@@ -10,11 +10,11 @@ Equivalently, $2(ab + bc + ca) - (a^2 + b^2 + c^2) \ge 4 \sqrt{3} \, \Delta$.
 
 ## Proof sketch
 
-The Wikipedia article's proof writes $a^2 = (b - c)^2 + 4\Delta \tan(\alpha/2)$, with $\alpha$ the angle at $A$, from the law of cosines and the area formula $\Delta = \tfrac12 bc \sin \alpha$, Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md), sums over the three sides, and bounds $\tan(\alpha/2) + \tan(\beta/2) + \tan(\gamma/2) \ge \sqrt{3}$ by convexity of $\tan$ on $[0, \pi/2)$ and the angle sum.
+The Wikipedia article's proof writes $a^2 = (b - c)^2 + 4\Delta \tan(\alpha/2)$, with $\alpha$, $\beta$, $\gamma$ the angles at $A$, $B$, $C$, from the law of cosines and the area formula $\Delta = \tfrac12 bc \sin \alpha$, Mathlib results listed in the [triangle geometry reading guide](../reading-guide.md), sums over the three sides, and bounds $\tan(\alpha/2) + \tan(\beta/2) + \tan(\gamma/2) \ge \sqrt{3}$ by convexity of $\tan$ on $[0, \pi/2)$ and the angle sum.
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the side lengths and the area, defined in its opening.
+None among the graph's pages: the statement uses only the side lengths, which it defines, and the area, which it names.
 
 ## Proof depends on
 

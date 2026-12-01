@@ -10,7 +10,7 @@ Kedlaya's proof is an angle chase in the cyclic quadrilaterals formed by $P$, th
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the circumcircle and orthogonal projections to the side lines, defined in its opening.
+None among the graph's pages: the statement uses only the circumcircle, which it names, and the orthogonal projections to the side lines, which it defines.
 
 ## Proof depends on
 

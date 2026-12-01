@@ -12,7 +12,7 @@ The inequality follows from the Hadwiger–Finsler inequality by dropping the no
 
 ## Depends on
 
-None among the graph's pages: the statement uses only the side lengths and the area, defined in its opening.
+None among the graph's pages: the statement uses only the side lengths, which it defines, and the area, which it names.
 
 ## Proof depends on
 

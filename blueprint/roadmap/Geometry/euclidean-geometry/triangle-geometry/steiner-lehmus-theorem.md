@@ -16,7 +16,7 @@ Oláh-Gál and Sándor survey trigonometric proofs, and Kedlaya poses the proof 
 
 ## Depends on
 
-None among the graph's pages: the statement uses only internal angle bisectors and distances, defined in its opening.
+None among the graph's pages: the statement uses only distances, which it defines, and internal angle bisectors, which it names.
 
 ## Proof depends on
 
