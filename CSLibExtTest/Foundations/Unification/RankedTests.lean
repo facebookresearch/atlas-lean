@@ -9,7 +9,6 @@ module
 
 import CSLibExt.Foundations.Unification.Ranked
 meta import CSLibExt.Foundations.Unification.Ranked
-meta import Mathlib.Init
 
 /-!
 # Regression tests for ranked-term unification
@@ -113,5 +112,53 @@ example : unify (RankedTerm.encodeSystem cyclic) = none := by
 
 -- An applied unary symbol and a nullary symbol do not unify.
 #guard (unify (RankedTerm.encodeSystem ([(call (.var 0), atom)] : RankedTerm.System arity))).isNone
+
+-- The same binary solver serves native Mathlib first-order terms, not just spines.
+private abbrev testLanguage : FirstOrder.Language where
+  Functions n := Fin (n + 1)
+  Relations _ := Empty
+
+private instance (n : ℕ) : DecidableEq (testLanguage.Functions n) :=
+  inferInstanceAs (DecidableEq (Fin (n + 1)))
+
+private def languageConstant : testLanguage.Term ℕ := .func (l := 0) 0 Fin.elim0
+
+private def languagePair (s t : testLanguage.Term ℕ) : testLanguage.Term ℕ :=
+  .func (l := 2) 0 (fun i ↦ if i.val = 0 then s else t)
+
+example : FirstOrderTerms.encode (languagePair (.var 0) languageConstant) =
+    .node (.node (.const ⟨2, 0⟩) (.var 0)) (.const ⟨0, 0⟩) := rfl
+
+example : (FirstOrderTerms.termEquiv testLanguage).symm
+    ((FirstOrderTerms.termEquiv testLanguage) (languagePair (.var 0) languageConstant)) =
+    languagePair (.var 0) languageConstant :=
+  (FirstOrderTerms.termEquiv testLanguage).symm_apply_apply _
+
+private def languageSystem : FirstOrderTerms.System testLanguage :=
+  [(languagePair (.var 0) (.var 1), languagePair languageConstant languageConstant)]
+
+-- Check the actual binary computation, including a variable not in the input.
+#guard (unify (FirstOrderTerms.encodeSystem languageSystem)).map (fun s ↦ (s 0, s 1, s 9)) ==
+  some (Term.const ⟨0, 0⟩, Term.const ⟨0, 0⟩, Term.var 9)
+
+example (s : Subst (FirstOrderTerms.Symbol testLanguage))
+    (hs : unify (FirstOrderTerms.encodeSystem languageSystem) = some s) :
+    ∃ τ : FirstOrderTerms.Substitution testLanguage,
+      FirstOrderTerms.encodeSubst τ = s ∧ FirstOrderTerms.Solves τ languageSystem ∧
+        ∀ σ : FirstOrderTerms.Substitution testLanguage, FirstOrderTerms.Solves σ languageSystem →
+          ∀ x, σ x = (τ x).subst σ :=
+  ((FirstOrderTerms.unification_through_curried_encoding (L := testLanguage)).2.2
+    languageSystem).1 s hs
+
+private def languageClash : FirstOrderTerms.System testLanguage :=
+  [(.func (l := 1) 0 (fun _ ↦ .var 0), .func (l := 1) 1 (fun _ ↦ .var 0))]
+
+-- Distinct unary symbols still clash when the terms use the same variable.
+#guard (unify (FirstOrderTerms.encodeSystem languageClash)).isNone
+
+example (h : unify (FirstOrderTerms.encodeSystem languageClash) = none)
+    (σ : FirstOrderTerms.Substitution testLanguage) : ¬ FirstOrderTerms.Solves σ languageClash :=
+  ((FirstOrderTerms.unification_through_curried_encoding (L := testLanguage)).2.2
+    languageClash).2 h σ
 
 end Cslib.Unification
