@@ -85,17 +85,6 @@ public theorem_wanted bishopsWhite_eq_sum (m k : ℕ) :
     bishopsWhite m k =
       ∑ j ∈ range (k + 1), ((m + 1) / 2).choose j * extStirlingSecond ((m : ℤ) - j) ((m : ℤ) - k)
 
-/-- **Sum formula for bishops on the black squares.** Let $R_K(m, k)$ be the number of
-nonattacking placements of $k$ bishops on the black squares $(i, j)$, with $i + j$ odd, of the
-board $\{1, \dots, m\}^2$, and let ${n \brace j}$ be Knuth's extended Stirling numbers of the
-second kind. For all natural numbers $m$ and $k$,
-$$R_K(m, k) = \sum_{j=0}^{k} \binom{\lfloor m/2 \rfloor}{j} {m-j \brace m-k}.$$
-
-Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 4 (`jis-2025-25.8.6-thm-4`). -/
-public theorem_wanted bishopsBlack_eq_sum (m k : ℕ) :
-    bishopsBlack m k =
-      ∑ j ∈ range (k + 1), (m / 2).choose j * extStirlingSecond ((m : ℤ) - j) ((m : ℤ) - k)
 
 /-- **Santos's expansion of a product of binomial coefficients.** For natural numbers $p$, $q$
 and complex numbers $x$, $z$,
