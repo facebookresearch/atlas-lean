@@ -34,17 +34,16 @@ half of the Eisenberg–Gale theorem: every optimum of the program is an equilib
 
 ## References
 
-* E. Eisenberg and D. Gale, "Consensus of subjective probabilities: the pari-mutuel method",
-  *Ann. Math. Statist.* 30 (1959), 165–168.
+* E. Eisenberg and D. Gale, *Consensus of subjective probabilities: the pari-mutuel method*,
+  _Ann. Math. Statist._ 30 (1959), 165–168: the Eisenberg–Gale convex program.
 * D. Chakrabarty, N. R. Devanur and V. V. Vazirani, *Rationality and strongly polynomial
-  solvability of Eisenberg–Gale markets with two agents*, §2.1: the convex program (4), the
-  equilibrium conditions (1)–(3) and Theorem 2.1. The numbering "§2.1" and "(1)–(4)" refers
-  to the authors' preprint (www-dev.ics.uci.edu EG2.pdf); the journal version is SIAM J.
-  Discrete Math. 24(3) (2010), 1117–1136, doi:10.1137/070693072.
-* V. V. Vazirani, "Combinatorial algorithms for market equilibria", Chapter 5 of
-  *Algorithmic Game Theory*, edited by N. Nisan, T. Roughgarden, É. Tardos and V. V.
-  Vazirani, Cambridge University Press, 2007, §5.2: optima of the Eisenberg–Gale program
-  (5.1) are market equilibria, via the Karush–Kuhn–Tucker conditions (Theorem 5.1).
+  solvability of Eisenberg–Gale markets with two agents*, Theorem 2.1 (numbering of the
+  preprint; journal version _SIAM J. Discrete Math._ 24(3) (2010), 1117–1136,
+  doi:10.1137/070693072): the convex program (4) and the equilibrium conditions (1)–(3).
+* V. V. Vazirani, *Combinatorial algorithms for market equilibria*, Chapter 5 of
+  _Algorithmic Game Theory_, edited by N. Nisan, T. Roughgarden, É. Tardos and
+  V. V. Vazirani, Cambridge University Press, 2007, §5.2, Theorem 5.1: optima of the
+  Eisenberg–Gale program (5.1) are market equilibria, via the Karush–Kuhn–Tucker conditions.
 -/
 
 namespace MathlibExt.Economics
@@ -498,8 +497,8 @@ private theorem increase_rate_le {x : B → G → ℝ}
   exact hasDerivAt_nonpos_of_eventually_le hderiv hδpos hle
 
 /-- If `x` is an optimal solution of the Eisenberg–Gale program, there are positive prices `p`
-with `budget i * utility i j / (utility i ⬝ᵥ x i) ≤ p j` for every buyer `i` and good `j`, with
-equality whenever `0 < x i j`, and every good is fully sold: `∑ i, x i j = 1`. -/
+with `budget i * utility i j / (utility i ⬝ᵥ x i) ≤ p j` for every buyer `i` and good `j`,
+with equality whenever `0 < x i j`, and every good is fully sold: `∑ i, x i j = 1`. -/
 theorem IsEisenbergGaleOptimal.exists_price_ratio_le {x : B → G → ℝ}
     (hx : M.IsEisenbergGaleOptimal x) :
     ∃ p : G → ℝ, (∀ j, 0 < p j) ∧
