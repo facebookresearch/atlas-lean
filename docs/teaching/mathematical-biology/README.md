@@ -1,6 +1,6 @@
 # Mathematical biology: a guide to the research literature
 
-The papers here were selected for what they contribute mathematically: a definition, theorem, model, estimator, algorithm, or analysis of its limits. Each completed field has 100 distinct journal papers from December 1, 2001, through November 30, 2026. The same paper is assigned to only one field. Citation counts informed discovery, but did not override originality or coverage of different concepts. Entries are chronological rather than a ranking of researchers.
+**Partial public reading guide: 3,177 publications in 32 lists.** The research selection contains 100 publications per field (3,200 distinct works). This edition lists 3,177 of them: 1,800 in the original 18 fields and 1,377 in the six biochemistry and eight physiology lists. 23 frozen citations are not included in this edition; their places are unfilled. No alternative is counted. This is not the complete research selection or a count of formalized results. Papers were selected for mathematical contributions and breadth, not by citation rank alone. The publication window is December 1, 2001 through November 30, 2026.
 
 This is a bibliography, not a count of formalized theorems. Links labeled “cited on the roadmap” point to existing articles that actually cite the paper, and are not theorem or proof dependencies. The [Biology roadmap](../../../blueprint/roadmap/Biology/README.md) is the source of those statements and their status.
 
@@ -28,19 +28,23 @@ This is a bibliography, not a count of formalized theorems. Links labeled “cit
 ## Biochemistry reading lists
 
 - [Deterministic enzyme kinetics and reaction networks](enzyme-kinetics-and-reaction-networks.md)
-- [Stochastic biochemical kinetics](stochastic-biochemical-kinetics.md)
-- [Metabolic network mathematics and bioenergetics](metabolic-network-mathematics.md)
-- [Biochemical signaling and feedback](biochemical-signaling-and-feedback.md)
+- [Stochastic biochemical kinetics](stochastic-biochemical-kinetics.md): 99 listed
+- [Metabolic network mathematics and bioenergetics](metabolic-network-mathematics.md): 88 listed
+- [Biochemical signaling and feedback](biochemical-signaling-and-feedback.md): 96 listed
 - [Molecular biophysics](molecular-biophysics.md)
-- [Spatial biochemistry](spatial-biochemistry.md)
+- [Spatial biochemistry](spatial-biochemistry.md): 97 listed
 
 ## Physiology reading lists
 
 - [Cellular and cardiac electrophysiology](cellular-and-cardiac-electrophysiology.md)
 - [Circulatory and microvascular hemodynamics](circulatory-and-microvascular-hemodynamics.md)
-- [Respiratory physiology](respiratory-physiology.md)
+- [Respiratory physiology](respiratory-physiology.md): 97 listed
 - [Renal and epithelial transport](renal-and-epithelial-transport.md)
 - [Endocrine and metabolic homeostasis](endocrine-and-metabolic-homeostasis.md)
 - [Muscle and tissue biomechanics](muscle-and-tissue-biomechanics.md)
 - [Gastrointestinal physiology](gastrointestinal-physiology.md)
 - [Hematopoietic and cellular homeostasis](hematopoietic-and-cellular-homeostasis.md)
+
+## Supplementary reading
+
+[Eight uncounted alternatives](uncounted-alternatives.md) are provided separately. They do not fill missing places in the field lists.

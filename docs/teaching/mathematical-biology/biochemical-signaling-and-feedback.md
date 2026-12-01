@@ -2,7 +2,7 @@
 
 A steady response can be insensitive to an input while fluctuations or transient responses still depend on it. Stability, adaptation, noise filtering and information transmission are distinct mathematical properties.
 
-This reading list accompanies the [biochemistry roadmap](../../../blueprint/roadmap/Biology/biochemistry/README.md). Its 100 papers are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
+This reading list accompanies the [biochemistry roadmap](../../../blueprint/roadmap/Biology/biochemistry/README.md). It lists 96 of the 100 papers in the research selection; no alternative is counted in place of an omitted citation. Entries are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
 
 ### 2002
 
@@ -20,7 +20,6 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 - [Thermodynamic and kinetic analysis of sensitivity amplification in biological signal transduction](<https://doi.org/10.1016/s0301-4622(03)00068-1>). *Biophysical Chemistry*.
 ### 2004
 
-- [Bifurcation analysis of a model of the budding yeast cell cycle](<https://doi.org/10.1063/1.1780011>). *Chaos: An Interdisciplinary Journal of Nonlinear Science*.
 - [Detection of multistability, bifurcations, and hysteresis in a large class of biological positive-feedback systems](<https://doi.org/10.1073/pnas.0308265100>). *Proceedings of the National Academy of Sciences*.
 - [Formal molecular biology](<https://doi.org/10.1016/j.tcs.2004.03.065>). *Theoretical Computer Science*.
 - [Signaling switches and bistability arising from multisite phosphorylation in protein kinase cascades](<https://doi.org/10.1083/jcb.200308060>). *The Journal of Cell Biology*.
@@ -51,6 +50,7 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 - [Computation with finite stochastic chemical reaction networks](<https://doi.org/10.1007/s11047-008-9067-y>). *Natural Computing*.
 - [Information flow and optimization in transcriptional regulation](<https://doi.org/10.1073/pnas.0806077105>). *Proceedings of the National Academy of Sciences*.
 - [Modeling the chemotactic response of Escherichia coli to time-varying stimuli](<https://doi.org/10.1073/pnas.0807569105>). *Proceedings of the National Academy of Sciences*.
+- [Modular cell biology: retroactivity and insulation](<https://doi.org/10.1038/msb4100204>). *Molecular Systems Biology*.
 - [Molecular Titration and Ultrasensitivity in Regulatory Networks](<https://doi.org/10.1016/j.jmb.2008.09.079>). *Journal of Molecular Biology*.
 - [On the number of steady states in a multiple futile cycle](<https://doi.org/10.1007/s00285-007-0145-z>). *Journal of Mathematical Biology*.
 - [Robust, Tunable Biological Oscillations from Interlinked Positive and Negative Feedback Loops](<https://doi.org/10.1126/science.1156951>). *Science*.
@@ -68,7 +68,6 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 ### 2010
 
 - [DNA as a universal substrate for chemical kinetics](<https://doi.org/10.1073/pnas.0909380107>). *Proceedings of the National Academy of Sciences*.
-- [Effect of feedback on the fidelity of information transmission of time-varying signals](<https://doi.org/10.1103/physreve.82.031914>). *Physical Review E*.
 - [Fold-change detection and scalar symmetry of sensory input fields](<https://doi.org/10.1073/pnas.1002352107>). *Proceedings of the National Academy of Sciences*.
 - [Fundamental limits on the suppression of molecular fluctuations](<https://doi.org/10.1038/nature09333>). *Nature*.
 - [Limits of Sensing Temporal Concentration Changes by Single Cells](<https://doi.org/10.1103/physrevlett.104.248101>). *Physical Review Letters*.
@@ -80,7 +79,6 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 - [A Characterization of Scale Invariant Responses in Enzymatic Networks](<https://doi.org/10.1371/journal.pcbi.1002748>). *PLoS Computational Biology*.
 - [Energetic costs of cellular computation](<https://doi.org/10.1073/pnas.1207814109>). *Proceedings of the National Academy of Sciences*.
 - [Enzyme-sharing as a cause of multi-stationarity in signalling systems](<https://doi.org/10.1098/rsif.2011.0664>). *Journal of The Royal Society Interface*.
-- [Fundamental Limits on Sensing Chemical Concentrations with Linear Biochemical Networks](<https://doi.org/10.1103/physrevlett.109.218103>). *Physical Review Letters*.
 - [Identifying sources of variation and the flow of information in biochemical networks](<https://doi.org/10.1073/pnas.1119407109>). *Proceedings of the National Academy of Sciences*.
 - [Realistic enzymology for post-translational modification: Zero-order ultrasensitivity revisited](<https://doi.org/10.1016/j.jtbi.2012.07.012>). *Journal of Theoretical Biology*.
 - [The Cell Cycle Switch Computes Approximate Majority](<https://doi.org/10.1038/srep00656>). *Scientific Reports*.
@@ -88,7 +86,6 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 ### 2013
 
 - [Decisions on the fly in cellular sensory systems](<https://doi.org/10.1073/pnas.1314081110>). *Proceedings of the National Academy of Sciences*.
-- [Multistationarity in Sequential Distributed Multisite Phosphorylation Networks](<https://doi.org/10.1007/s11538-013-9878-6>). *Bulletin of Mathematical Biology*.
 - [Phenotypic model for early T-cell activation displaying sensitivity, specificity, and antagonism](<https://doi.org/10.1073/pnas.1300752110>). *Proceedings of the National Academy of Sciences*.
 - [Principles of Adaptive Sorting Revealed byIn SilicoEvolution](<https://doi.org/10.1103/physrevlett.110.218102>). *Physical Review Letters*.
 - [The Goodwin Model: Behind the Hill Function](<https://doi.org/10.1371/journal.pone.0069573>). *PLoS ONE*.
@@ -117,7 +114,6 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 - [Sustained oscillations in the MAP kinase cascade](<https://doi.org/10.1016/j.mbs.2016.10.011>). *Mathematical Biosciences*.
 ### 2017
 
-- [Analysis of Homeostatic Mechanisms in Biochemical Networks](<https://doi.org/10.1007/s11538-017-0340-z>). *Bulletin of Mathematical Biology*.
 - [Coherence of biochemical oscillations is bounded by driving force and network topology](<https://doi.org/10.1103/physreve.95.062409>). *Physical Review E*.
 - [Homeostasis, singularities, and networks](<https://doi.org/10.1007/s00285-016-1024-2>). *Journal of Mathematical Biology*.
 - [Multiple steady states and the form of response functions to antigen in a model for the initiation of T-cell activation](<https://doi.org/10.1098/rsos.170821>). *Royal Society Open Science*.

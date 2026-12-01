@@ -18,6 +18,9 @@ This reading list accompanies the [physiology roadmap](../../../blueprint/roadma
 - [Asymptotic behavior of a singular transport equation modelling cell division](<https://doi.org/10.3934/dcdsb.2003.3.439>). *Discrete and Continuous Dynamical Systems - B*.
 - [Global stability of a partial differential equation with distributed delay due to cellular replication](<https://doi.org/10.1016/s0362-546x(03)00197-4>). *Nonlinear Analysis: Theory, Methods & Applications*.
 - [Oscillations in cyclical neutropenia: new evidence based on mathematical modeling](<https://doi.org/10.1016/s0022-5193(03)00090-0>). *Journal of Theoretical Biology*.
+### 2004
+
+- [Modeling and Optimal Regulation of Erythropoiesis Subject to Benzene Intoxication](<https://doi.org/10.3934/mbe.2004.1.15>). *Mathematical Biosciences and Engineering*.
 ### 2005
 
 - [A mathematical model of hematopoiesis—I. Periodic chronic myelogenous leukemia](<https://doi.org/10.1016/j.jtbi.2005.03.033>). *Journal of Theoretical Biology*.
@@ -97,7 +100,6 @@ This reading list accompanies the [physiology roadmap](../../../blueprint/roadma
 ### 2014
 
 - [A mathematical model of multistage hematopoietic cell lineages](<https://doi.org/10.3934/dcdsb.2014.19.1>). *Discrete and Continuous Dynamical Systems - B*.
-- [In Vivo Volume and Hemoglobin Dynamics of Human Red Blood Cells](<https://doi.org/10.1371/journal.pcbi.1003839>). *PLoS Computational Biology*.
 - [Stability Analysis of a Renewal Equation for Cell Population Dynamics with Quiescence](<https://doi.org/10.1137/130940438>). *SIAM Journal on Applied Mathematics*.
 ### 2015
 

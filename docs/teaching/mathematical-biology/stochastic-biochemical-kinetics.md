@@ -2,7 +2,7 @@
 
 A master equation describes a probability law; a simulation algorithm generates sample paths. Approximation error, stationary distributions and first-passage times therefore require different arguments.
 
-This reading list accompanies the [biochemistry roadmap](../../../blueprint/roadmap/Biology/biochemistry/README.md). Its 100 papers are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
+This reading list accompanies the [biochemistry roadmap](../../../blueprint/roadmap/Biology/biochemistry/README.md). It lists 99 of the 100 papers in the research selection; no alternative is counted in place of an omitted citation. Entries are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
 
 ### 2002
 
@@ -20,15 +20,14 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 - [The slow-scale stochastic simulation algorithm](<https://doi.org/10.1063/1.1824902>). *The Journal of Chemical Physics*.
 ### 2005
 
-- [Avoiding negative populations in explicit Poisson tau-leaping](<https://doi.org/10.1063/1.1992473>). *The Journal of Chemical Physics*.
 - [Consistency and Stability of Tau-Leaping Schemes for Chemical Reaction Systems](<https://doi.org/10.1137/040603206>). *Multiscale Modeling & Simulation*.
-- [Exponentially slow transitions on a Markov chain: the frequency of Calcium Sparks](<https://doi.org/10.1017/s0956792505006194>). *European Journal of Applied Mathematics*.
 - [Extinction Times for Birth-Death Processes: Exact Results, Continuum Asymptotics, and the Failure of the Fokker--Planck Approximation](<https://doi.org/10.1137/030602800>). *Multiscale Modeling & Simulation*.
 - [Nested stochastic simulation algorithm for chemical kinetic systems with disparate rates](<https://doi.org/10.1063/1.2109987>). *The Journal of Chemical Physics*.
 - [Sampling Rare Switching Events in Biochemical Networks](<https://doi.org/10.1103/physrevlett.94.018104>). *Physical Review Letters*.
 - [Self-regulating gene: An exact solution](<https://doi.org/10.1103/physreve.72.051907>). *Physical Review E*.
 ### 2006
 
+- [Asymptotic analysis of multiscale approximations to reaction networks](<https://doi.org/10.1214/105051606000000420>). *The Annals of Applied Probability*.
 - [Efficient step size selection for the tau-leaping simulation method](<https://doi.org/10.1063/1.2159468>). *The Journal of Chemical Physics*.
 - [Linking Stochastic Dynamics to Population Distribution: An Analytical Framework of Gene Expression](<https://doi.org/10.1103/physrevlett.97.168302>). *Physical Review Letters*.
 - [Solving the chemical master equation for monomolecular reaction systems analytically](<https://doi.org/10.1007/s00285-006-0034-x>). *Journal of Mathematical Biology*.
