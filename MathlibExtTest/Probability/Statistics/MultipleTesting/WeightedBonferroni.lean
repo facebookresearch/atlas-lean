@@ -55,10 +55,6 @@ example : weightedBonferroniRejections (3 / 10) 1 x3 = {2} := by
   ext j
   fin_cases j <;> norm_num [bonferroniRejections, x3]
 
-/-- The uniform law on `[0, 1]` is a probability measure. -/
-instance : IsProbabilityMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
-  ⟨by simp⟩
-
 /-- `1 - ω` is a valid p-value under the uniform law on `[0, 1]`. -/
 theorem isValidPValue_one_sub :
     IsValidPValue (volume.restrict (Set.Icc (0 : ℝ) 1)) fun ω => 1 - ω := by
@@ -87,6 +83,17 @@ example {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) :
       hmean hα₀ hα₁
   rw [hset]
   exact hbound.trans (ENNReal.ofReal_le_ofReal hle)
+
+/-- Non-vacuity of the zero-weight clause: the third hypothesis, of weight `0`, is a true null
+whose p-value is uniform, and the event that it is rejected has probability `0`. -/
+example {α : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) :
+    volume.restrict (Set.Icc (0 : ℝ) 1) {ω | 2 ∈ weightedBonferroniRejections α w3 fun _ => ω} =
+      0 := by
+  have hw : ∀ j, 0 ≤ w3 j := fun j => by fin_cases j <;> norm_num [w3]
+  have hmean : (∑ j, w3 j) / (3 : ℕ) = 1 := by norm_num [w3, Fin.sum_univ_three]
+  exact (weightedBonferroniRejections_spec (volume.restrict (Set.Icc (0 : ℝ) 1))
+    (fun _ ω => ω) Finset.univ (fun _ _ => isValidPValue_of_hasLaw_uniform HasLaw.id) w3 hw
+    hmean hα₀ hα₁).2.1.2 2 (Finset.mem_univ 2) (by norm_num [w3])
 
 /-- Weights `3/2, 1/2` for two hypotheses. -/
 noncomputable def w2 : Fin 2 → ℝ := ![3 / 2, 1 / 2]
