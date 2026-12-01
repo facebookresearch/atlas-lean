@@ -32,10 +32,11 @@ Main results, for every $d$, every $\omega$ and every input vector:
 
 The exact count is a property of this executor, not a theorem about FFTs in general: it forms
 each twiddle product once, advances a running twiddle after every butterfly (the last advance
-of each pass included), and squares the root once per call. The sources that the executor
-follows give only the $O(n \log n)$ bound: MIT 6.046J Spring 2015 Lecture 3 (page 4) solves
-$T(n) = 2T(n/2) + O(n)$, and Sedgewick and Wayne's FFT.java (commit 7bb62c32, lines 7 and 69)
-states that it runs in $O(n \log n)$ time. `fftR_time_le` is that bound for ring operations.
+of each pass included), and squares the root once in each call with $d \ge 1$, $2^d - 1$ times
+in all. The sources that the executor follows give only the $O(n \log n)$ bound: MIT 6.046J
+Spring 2015 Lecture 3 (page 4) solves $T(n) = 2T(n/2) + O(n)$, and Sedgewick and Wayne's
+FFT.java (commit 7bb62c32, lines 7 and 69) states that it runs in $O(n \log n)$ time.
+`fftR_time_le` is that bound for ring operations.
 
 ## Cost model
 
@@ -103,9 +104,6 @@ def fftR : (d : Nat) → R → Vector R (2 ^ d) → TimeM Nat (Vector R (2 ^ d))
       let combined ← fftButterfliesR omega q r (Vector.replicate (2 ^ d * 2) 0)
       pure combined.2
 
-private theorem fftR_ret_bind {α β : Type u} (m : TimeM Nat α)
-    (f : α → TimeM Nat β) : (m >>= f).ret = (f m.ret).ret := rfl
-
 private theorem fftButterflyR_ret_eq {m : Nat} (omega : R)
     (q r : Vector R m) (state : R × Vector R (m * 2)) (k : Fin m) :
     (fftButterflyR omega q r state k).ret
@@ -125,7 +123,7 @@ private theorem fftButterfliesR_ret {m : Nat} (omega : R)
     | nil => intro state; rfl
     | cons k l ih =>
         intro state
-        simp only [List.foldlM_cons, fftR_ret_bind]
+        simp only [List.foldlM_cons, TimeM.ret_bind]
         rw [fftButterflyR_ret_eq]
         exact ih _
   unfold fftButterfliesR fftButterflies
@@ -142,7 +140,7 @@ theorem fftR_ret (d : Nat) (omega : R) (xs : Vector R (2 ^ d)) :
   | succ d ih =>
       have hq := ih (omega * omega) (fftSplit xs).ret.1
       have hr := ih (omega * omega) (fftSplit xs).ret.2
-      simp only [fftR, fft, fftR_ret_bind]
+      simp only [fftR, fft, TimeM.ret_bind]
       rw [hq, hr, fftButterfliesR_ret]
 
 private theorem fftButterflyR_time {m : Nat} (omega : R) (q r : Vector R m)
