@@ -14,20 +14,31 @@ The cohomological sequence is built from cohomology of the filtered space, with 
 
 ## Depends on
 
-- [Relative singular cohomology](../homology-and-cohomology/relative-cohomology.md)
-- [Cohomology with local coefficients](../homology-and-cohomology/cohomology-with-local-coefficients.md)
-- [CW complexes](../homotopy-and-cw-complexes/cw-complex.md)
-- [Serre fibrations](../homotopy-and-cw-complexes/serre-fibration.md)
-- [Singular cohomology](../singular-cohomology-coefficients.md): relative cohomology gives the exact sequences of the skeletal pairs and restriction defines the fibre edge.
+- [Relative singular cohomology](../homology-cohomology/relative-cohomology.md)
+- [Cohomology with local coefficients](../homology-cohomology/cohomology-with-local-coefficients.md)
+- [CW complexes](../homotopy-theory/cw-complex.md)
+- [Serre fibrations](../homotopy-theory/serre-fibration.md)
+- [Singular cohomology with coefficients](../singular-cohomology-coefficients.md): the abutment and the fibre cohomology use coefficients in $R$, and restriction defines the fibre edge.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md): the inverse path action on cohomology defines the coefficient systems on the base.
-- [Pages and indexing](pages-and-indexing.md): the cohomological differential increases total degree and moves towards larger base degree.
+- [Spectral sequence pages and indexing](pages-and-indexing.md): the cohomological differential increases total degree and moves towards larger base degree.
 - [Convergence and extensions](convergence-and-extensions.md): the decreasing filtration explains which groups on the limiting page assemble into $H^*(E;R)$.
 
 ## Proof depends on
 
-- [Exact couples](exact-couples.md): the cohomology long exact sequences of consecutive inverse images build the sequence.
+- [Exact couples](exact-couples.md): the cohomology exact sequences of consecutive inverse images build the spectral sequence.
+- [The cohomology long exact sequence of a pair](../homology-cohomology/cohomology-long-exact-sequence-pair.md): relative cohomology of consecutive stages and the connecting maps give its first page and differential.
+
+## Expansion
+
+Use cohomological excision and the comparison over each
+characteristic disk to split the first page into cellular cochains
+on the base with fibre cohomology coefficients. Identify the first
+differential with the cellular coboundary for the local system,
+including pullback along the inverse paths. Verify that the abutment
+filtration is by kernels of restriction and that its two edge maps
+are induced by the projection and the inclusion of a fibre.
 
 ## Sources
 
-- Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.2, Theorem 1.14 and the local coefficient discussion that follows its proof.
+- Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.2, Theorem 1.14 for the cohomological construction with trivial action; §1.1, “Local Coefficients,” for the modification by monodromy.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289.007), second edition, “The Leray–Serre spectral sequence I.”

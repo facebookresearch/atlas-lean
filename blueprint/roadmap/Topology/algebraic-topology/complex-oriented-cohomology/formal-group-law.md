@@ -1,13 +1,3 @@
-# One-dimensional commutative formal group laws
+# One-dimensional formal group laws
 
-A one-dimensional commutative formal group law over a commutative ring $R$ is a power series $F(X,Y)\in R[[X,Y]]$ satisfying the identity, associativity, and commutativity equations for addition, including $F(X,0)=X$ and $F(0,Y)=Y$. An inverse power series follows from the linear term $X+Y$.
-
-## Related definitions
-
-- [Homomorphism of formal group laws](../../../RingTheory/formal-power-series/power-series-quotients-and-subrings/homomorphisms-and-isomorphisms-of-formal-group-l/law-hom.md)
-- [Isomorphism of formal group laws](../../../RingTheory/formal-power-series/power-series-quotients-and-subrings/homomorphisms-and-isomorphisms-of-formal-group-l/law-iso.md)
-
-## Sources
-
-- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), Part II, §§1–2.
-- D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), Lemma 4.1.4 and the construction immediately after it.
+Over a commutative ring $R$, a one-dimensional formal group law is a power series $F(X,Y)\in R[[X,Y]]$ with constant coefficient zero and linear part $X+Y$. It satisfies the substitution identity $F(F(X,Y),Z)=F(X,F(Y,Z))$. These are the fields of the structure; commutativity is a [separate property](commutative-formal-group-law.md).

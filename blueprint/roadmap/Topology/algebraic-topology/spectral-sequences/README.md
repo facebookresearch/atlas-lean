@@ -4,9 +4,9 @@ A spectral sequence organizes a computation in stages. A filtration can make the
 
 ## Concepts
 
+- [Spectral sequence pages and indexing](pages-and-indexing.md) describe the pages, their homology, and the direction of differentials.
 - [Filtered complexes](filtered-complexes.md) explain the input and the associated graded complex.
 - [Exact couples](exact-couples.md) explain how long exact sequences produce successive pages.
-- [Pages and indexing](pages-and-indexing.md) track bidegrees and the direction of differentials.
 - [Convergence and extensions](convergence-and-extensions.md) explain what the limiting page determines.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md) describe what a loop in the base does to the homology of a fibre.
 - [Homological Leray–Serre spectral sequence](homological-serre-spectral-sequence.md) computes homology of a total space from its base and fibres.
@@ -14,11 +14,6 @@ A spectral sequence organizes a computation in stages. A filtration can make the
 - [Multiplicative Serre spectral sequence](multiplicative-serre-spectral-sequence.md) uses products to constrain differentials and recover ring structure.
 - [Worked example: the Hopf fibration](worked-hopf-fibration.md) determines a transgression from a four-entry integral page.
 - [Atiyah–Hirzebruch spectral sequence](atiyah-hirzebruch-spectral-sequence.md) uses the skeleta of a space to compute a generalized theory.
-
-## Depends on
-
-- [Singular homology](../singular-homology/README.md): the chain complexes and homology groups that the homological examples compute.
-- [Singular cohomology](../singular-cohomology-coefficients.md): the cohomological groups and cup products that the cohomological examples compute.
 
 ## Sources
 

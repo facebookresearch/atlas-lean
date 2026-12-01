@@ -19,5 +19,5 @@ homotopy groups of the suspension spectrum.
 
 ## Sources
 
-- J. F. Adams, *Stable Homotopy and Generalised Homology*, University of Chicago Press, 1974, Part II, generalized homology of spectra.
+- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), University of Chicago Press, 1974, Part III, §6, Proposition 6.1 and the discussion following it, for homology of CW complexes via suspension spectra.
 - Douglas C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://doi.org/10.1090/chel/347), second edition, Appendix A, spectra and generalized homology.

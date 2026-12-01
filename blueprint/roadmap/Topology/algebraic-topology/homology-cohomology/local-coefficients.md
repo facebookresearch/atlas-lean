@@ -12,7 +12,7 @@ at every point and has identity transport.
 
 ## Depends on
 
-- [Paths in a topological space](../paths-and-path-homotopies/path-topological-space.md)
+- [The fundamental groupoid](../homotopy-theory/fundamental-groupoid.md): the functor uses path classes and their composition, with loop classes giving the monodromy action.
 
 ## Sources
 

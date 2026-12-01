@@ -7,12 +7,18 @@ increasing $r$. Collapsing the complement of the interior of a tubular
 neighborhood, then classifying $\nu$, gives a based map
 $S^{d+2r}\to\operatorname{Th}(\nu)\to\operatorname{Th}(\gamma_r)$.
 Its stable class in $\pi_d(MU)$ depends only on the stable complex
-bordism class of $M$.
+bordism class of $M$: stable normal structures are taken up to homotopy
+and addition of trivial complex summands, and a bordism is a compact
+manifold with boundary carrying a compatible stable normal structure.
 
-The resulting homomorphism from complex bordism to $\pi_*(MU)$ is a
+The resulting homomorphism $\Omega^U_*\to\pi_*(MU)$ from complex bordism is a
 graded ring isomorphism. Disjoint union corresponds to addition;
 Cartesian product, with direct sums of stable normal structures,
 corresponds to the multiplication of $MU$.
+
+## Expansion
+
+Develop the relative embedding and tubular neighborhood constructions needed for bordisms, and the compatibility of collapse with stabilization. Construct an inverse by making a representative transverse to the zero section of the universal bundle over a finite Grassmannian and taking its inverse image. Relative transversality for a homotopy gives the bordism that proves independence of this representative. Finally, compare the collapse for a product embedding with the smash of the two collapse maps.
 
 ## Depends on
 
@@ -23,4 +29,5 @@ corresponds to the multiplication of $MU$.
 
 ## Sources
 
-- D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), §4.1, the identification of complex bordism with $\pi_*(MU)$.
+- R. M. Switzer, [*Algebraic Topology—Homotopy and Homology*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/switzer.pdf), Example 12.24(4), Theorem 12.30, and §13.89, for unitary bordism, the collapse isomorphism, and compatibility with products.
+- R. E. Stong, [*Notes on Cobordism Theory*](https://webhomes.maths.ed.ac.uk/~v1ranick/papers/stong.pdf), Chapter II, pp. 18–25, and Chapter IV, Example 3, pp. 41–42.

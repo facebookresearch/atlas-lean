@@ -16,11 +16,26 @@ The comodule records strict $p$-typical coordinate changes, so calculations can 
 - [Stable homotopy groups](../stable-homotopy-theory/stable-homotopy-groups.md)
 - [Convergence and extensions](../spectral-sequences/convergence-and-extensions.md)
 - [Spectral sequence pages and indexing](../spectral-sequences/pages-and-indexing.md)
-- [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
-- [Brown–Peterson cooperations](bp-cooperations.md)
+- [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
+- [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md)
+
+## Proof depends on
+
+- [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md), for flatness and identification of the cobar terms.
+- [Convergence and extensions](../spectral-sequences/convergence-and-extensions.md), for passage from the tower to its abutment.
+
+## Expansion
+
+Construct the $BP$-Adams tower from the fiber of the unit and
+identify its exact couple. Use the flat Hopf algebroid to compare
+the resulting cochain complex to the comodule cobar resolution,
+with its grading. Separate the connectivity estimate for successive
+fiber smash powers from that $E_2$ identification; it is the step
+that justifies convergence for bounded-below $p$-local spectra.
 
 ## Sources
 
-- Douglas C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://doi.org/10.1090/chel/347), 2nd ed., Chapter 2 and Appendix 1, §2 (the cobar complex A1.2.11).
+- Douglas C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://doi.org/10.1090/chel/347), 2nd ed., §2.2, Theorem 4.4.1, and Appendix 1, §2 (the cobar complex A1.2.11).
+- D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Princeton University Press, 1992, Appendix A, §6, for the construction and convergence of Adams spectral sequences.
 - Paul G. Goerss, [*The Adams–Novikov Spectral Sequence and the Homotopy Groups of Spheres*](https://arxiv.org/abs/0802.1006), lecture survey for the comodule description and chromatic methods.
 - Jacob Lurie, [*The Adams Spectral Sequence for MU*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture9.pdf), Lecture 9, for the tower and Hopf algebroid description.

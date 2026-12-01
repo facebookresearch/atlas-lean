@@ -16,7 +16,7 @@ formula reduces to the ordinary singular complex with coefficients.
 ## Depends on
 
 - [Local coefficient systems](local-coefficients.md)
-- [Singular homology](../singular-homology/README.md)
+- [The singular chain complex with coefficients](singular-chain-complex-functor.md): a constant system gives the same chain groups and face maps.
 
 ## Sources
 

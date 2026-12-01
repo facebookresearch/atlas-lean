@@ -2,28 +2,24 @@
 
 A complex orientation gives a multiplicative cohomology theory a first Chern class for complex line bundles. From that choice one obtains Thom classes and projective bundle formulas. Tensoring line bundles then turns into a formal group law. Complex cobordism is the universal example, and the algebra of its homology cooperations explains when a change of coefficients produces another homology theory.
 
-## Depends on
-
-- [Spectra](../stable-homotopy-theory/spectra.md)
-- [Ring spectra](../stable-homotopy-theory/ring-spectra.md)
-- [Cohomology of projective space](../homology-and-cohomology/projective-space-cohomology.md)
-
 ## Bundle geometry
 
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Complex orientation](complex-orientation.md)
 - [Finite projective space in a complex oriented theory](complex-oriented-projective-space.md)
 - [Projective bundle theorem](projective-bundle-theorem.md)
+- [Chern classes in a complex oriented theory](chern-classes.md)
 - [Thom space of a complex vector bundle](thom-space.md)
 - [Thom isomorphism for complex bundles](thom-isomorphism.md)
-- [Chern classes in a complex oriented theory](chern-classes.md)
 
 ## Formal groups
 
-- [One-dimensional commutative formal group laws](formal-group-law.md)
+- [One-dimensional formal group laws](formal-group-law.md)
+- [Commutative formal group laws](commutative-formal-group-law.md)
 - [Formal group law of a complex orientation](orientation-formal-group-law.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md)
 - [Height of a formal group law](formal-group-height.md)
+- [Lazard ring](lazard-ring.md)
 - [p-typical formal group laws](p-typical-formal-groups.md)
 
 ## Complex cobordism
@@ -31,9 +27,10 @@ A complex orientation gives a multiplicative cohomology theory a first Chern cla
 - [Complex cobordism](complex-cobordism.md)
 - [Pontryagin–Thom identification of complex bordism](pontryagin-thom.md)
 - [Chern numbers and the Newton number](characteristic-numbers.md)
-- [Lazard ring](lazard-ring.md)
 - [Quillen's theorem on complex cobordism](quillen-theorem.md)
 - [Complex cobordism cooperations](mu-cooperations.md)
+- [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
+- [Brown–Peterson cooperations](bp-cooperations.md)
 - [Landweber exact functor theorem](landweber-exactness.md)
 
 ## Sources

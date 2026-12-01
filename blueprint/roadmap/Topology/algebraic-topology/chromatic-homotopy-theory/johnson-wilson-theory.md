@@ -10,9 +10,10 @@ The [Bousfield class calculation](johnson-wilson-bousfield-class.md) shows that 
 
 ## Depends on
 
-- [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
+- [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
 - [Landweber exactness](../complex-oriented-cohomology/landweber-exactness.md)
 
 ## Sources
 
-- Jacob Lurie, [*The Landweber Exact Functor Theorem*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture16.pdf), Lecture 16, and [*The Bousfield Classes of E(n) and K(n)*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture23.pdf), Lecture 23.
+- D. C. Ravenel, [*Complex Cobordism and Stable Homotopy Groups of Spheres*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf), 2nd ed., §4.2, pp. 113–114, for the construction by inverting the last generator of the truncated Brown–Peterson spectrum and the base-change formula.
+- Jacob Lurie, [*The Landweber Exact Functor Theorem*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture16.pdf), Lecture 16, and [*The Bousfield Classes of E(n) and K(n)*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture23.pdf), Lecture 23, for the Landweber-exact height calculation and the Bousfield class.

@@ -20,7 +20,23 @@ ordinary Poincaré duality.
 - [The relative fundamental class](relative-fundamental-class.md)
 - [Relative cap pairings](relative-cap-product.md)
 - [Relative singular homology](../singular-homology/relative-homology.md)
+- [Relative singular cohomology](../homology-cohomology/relative-cohomology.md): one cap map starts with the cohomology of the pair.
 - [Singular cohomology with coefficients](../singular-cohomology-coefficients.md)
+
+## Proof depends on
+
+- [The cohomology long exact sequence of a pair](../homology-cohomology/cohomology-long-exact-sequence-pair.md): compare it by capping to the homology sequence at the boundary.
+- [The long exact homology sequence of a short exact sequence of complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md): the short exact sequence of relative chains with coefficients in $R$ supplies the homology sequence.
+
+## Expansion
+
+Use a boundary collar to identify relative cohomology with compactly
+supported cohomology of the interior, and apply Poincaré duality for
+manifolds without boundary with compact supports. For the other cap map,
+compare the long exact sequences with duality on the boundary and apply
+the five lemma. The comparison needs the result that the connecting
+map sends the relative fundamental class to the boundary fundamental
+class, with the induced orientation.
 
 ## Sources
 

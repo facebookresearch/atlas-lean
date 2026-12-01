@@ -17,7 +17,7 @@ over $\mathbb Z$ with $G$.
 
 ## Depends on
 
-- [CW complexes](../homotopy-and-cw-complexes/cw-complex.md)
+- [CW complexes](../homotopy-theory/cw-complex.md): the chosen cell attachments give the successive skeleta.
 - [Relative homology](../singular-homology/relative-homology.md)
 - [The long exact sequence of a pair](../singular-homology/homology-long-exact-sequence-pair.md)
 
@@ -27,4 +27,4 @@ over $\mathbb Z$ with $G$.
 
 ## Sources
 
-- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §2.2, “Cellular Homology”; §3.1, “Homology and Cohomology with Coefficients”.
+- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §2.2, “Cellular Homology,” Lemma 2.34(a) and the construction before Theorem 2.35; “Homology with Coefficients”.

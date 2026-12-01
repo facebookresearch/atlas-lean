@@ -17,7 +17,8 @@ two pulled-back classes.
 
 ## Depends on
 
-- [Smash of pointed objects](../../not-yet-classified/basic/smash.md)
+- [CW complexes](../homotopy-theory/cw-complex.md)
+- [Smash product of based spaces](smash-product-of-based-spaces.md)
 
 ## Sources
 

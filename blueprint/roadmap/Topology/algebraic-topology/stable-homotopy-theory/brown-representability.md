@@ -23,14 +23,24 @@ maps of an $\Omega$-spectrum representing the graded theory.
 ## Depends on
 
 - [Reduced generalized cohomology theories](generalized-cohomology.md)
-- [Spectra](spectra.md)
+- [The category of spectra](spectra.md)
 - [Suspension spectra](suspension-spectra.md)
 
 ## Proof depends on
 
 - [Yoneda lemma, applied in the opposite category](../../../CategoryTheory/categories-and-functors/yoneda-lemma.md)
 
+## Expansion
+
+First isolate degreewise Brown representability on the based homotopy
+category of CW complexes, checking the wedge and Mayer–Vietoris
+conditions. Compare the functors represented by adjacent degrees via
+the given suspension isomorphisms, then use Yoneda to assemble the
+representing spaces into an $\Omega$-spectrum. Finally identify its
+represented groups through the suspension-spectrum adjunction,
+including for disconnected based CW complexes.
+
 ## Sources
 
 - E. H. Brown, Jr., “Cohomology theories,” *Annals of Mathematics* **75** (1962), 467–484.
-- J. F. Adams, *Stable Homotopy and Generalised Homology*, University of Chicago Press, 1974, Part II.
+- J. F. Adams, [*Stable Homotopy and Generalised Homology*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/Adams-SHGH-latex2.pdf), University of Chicago Press, 1974, Part III, §2, pp. 173–175, for the representing $\Omega$-spectrum, and §6, Remark 6.5.

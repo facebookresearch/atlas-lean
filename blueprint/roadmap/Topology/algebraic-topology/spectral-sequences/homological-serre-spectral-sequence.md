@@ -15,18 +15,30 @@ In total degree $n$, the limiting entry at $(s,n-s)$ is the quotient of the imag
 ## Depends on
 
 - [Relative singular homology](../singular-homology/relative-homology.md)
-- [Homology with local coefficients](../homology-and-cohomology/homology-with-local-coefficients.md)
-- [Serre fibrations](../homotopy-and-cw-complexes/serre-fibration.md)
-- [Pages and indexing](pages-and-indexing.md): the homological bidegrees determine which base and fibre groups can interact.
+- [Homology with local coefficients](../homology-cohomology/homology-with-local-coefficients.md)
+- [Serre fibrations](../homotopy-theory/serre-fibration.md)
+- [Spectral sequence pages and indexing](pages-and-indexing.md): the homological bidegrees determine which base and fibre groups can interact.
 - [Convergence and extensions](convergence-and-extensions.md): the limiting page gives the graded pieces of the homology of the total space.
 - [Fibre monodromy and local coefficients](local-coefficient-monodromy.md): the coefficient of each cellular summand and its action along the boundary come from the fibration.
-- [Singular homology](../singular-homology/README.md): the first page is relative singular homology and the abutment is the singular homology of $E$.
-- [CW complexes](../homotopy-and-cw-complexes/cw-complex.md): the base skeleta and their characteristic cells give the stages and their successive pairs.
+- [Singular homology with coefficients](../homology-cohomology/singular-homology-functor.md): the abutment and the fibre homology use ordinary singular homology with coefficients in $R$.
+- [CW complexes](../homotopy-theory/cw-complex.md): the base skeleta and their characteristic cells give the stages and their successive pairs.
 
 ## Proof depends on
 
 - [Exact couples](exact-couples.md): the long exact sequences of consecutive stages assemble the first page and its connecting maps.
-- [Long exact sequence of a pair](../singular-homology/homology-long-exact-sequence-pair.md): its connecting homomorphism followed by the preceding relative quotient map realizes the first differential.
+- [The long exact homology sequence of a short exact sequence of complexes](../../../CategoryTheory/homological-algebra/complexes-and-homology/long-exact-homology-sequence.md): the chain sequence of each pair of consecutive stages with coefficients in $R$ supplies its connecting homomorphism.
+- [Excision in relative singular homology](../homology-cohomology/excision.md): it separates the relative groups into the contributions over individual cells.
+
+## Expansion
+
+Separate the calculation of the homology of a skeletal pair over a
+single characteristic disk. Use homotopy lifting and the exact
+sequences of triples in the disk pullback to identify this relative
+group with a shifted fibre group. Identify the first differential
+with the cellular boundary of the base, including transport on the
+local coefficients. Prove convergence by the vanishing between
+consecutive filtration stages above the total degree, and identify
+the two edge maps by the maps of filtered spaces.
 
 ## Sources
 

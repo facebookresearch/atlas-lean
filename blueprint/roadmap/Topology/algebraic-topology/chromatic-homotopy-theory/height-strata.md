@@ -18,6 +18,11 @@ These loci are independent of the coordinate used to measure height.
 - [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md)
 - [p-typical formal group laws](../complex-oriented-cohomology/p-typical-formal-groups.md)
 
+## Proof depends on
+
+- [Height of a formal group law](../complex-oriented-cohomology/formal-group-height.md), for invariance under coordinate change.
+- [p-typical formal group laws](../complex-oriented-cohomology/p-typical-formal-groups.md), for the $p$-series coefficients modulo the lower height ideal.
+
 ## Sources
 
 - Jacob Lurie, [*Heights of Formal Groups*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture12.pdf), Lecture 12, and [*The Stratification of MFG*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture13.pdf), Lecture 13.

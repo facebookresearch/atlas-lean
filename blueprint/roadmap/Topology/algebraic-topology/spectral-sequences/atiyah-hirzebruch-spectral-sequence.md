@@ -19,14 +19,25 @@ Serre and Atiyah–Hirzebruch both use a skeletal filtration. In the Atiyah–Hi
 - [Generalized homology represented by a spectrum](../stable-homotopy-theory/generalized-homology.md)
 - [Convergence and extensions](convergence-and-extensions.md): a finite skeletal filtration identifies the graded pieces and isolates the extension problem.
 - [Spectra](../stable-homotopy-theory/spectra.md): a representing spectrum supplies the coefficient groups in all degrees.
-- [Generalized cohomology](../stable-homotopy-theory/generalized-cohomology.md): the theory supplies the abutment and the coefficients of the second page.
-- [CW complexes](../homotopy-and-cw-complexes/cw-complex.md): the skeleta give a finite filtration by cellular stages.
-- [Singular homology](../singular-homology/README.md): ordinary homology gives the homological second page.
+- [Spectral sequence pages and indexing](pages-and-indexing.md): the filtration and complementary degree index the two page complexes.
+- [Cohomology represented by a spectrum](../stable-homotopy-theory/spectrum-cohomology.md): the represented theory supplies the cohomological abutment and the coefficient groups of the second page.
+- [CW complexes](../homotopy-theory/cw-complex.md): the skeleta give a finite filtration by cellular stages.
+- [Singular homology with coefficients](../homology-cohomology/singular-homology-functor.md): ordinary homology gives the homological second page.
 - [Singular cohomology](../singular-cohomology-coefficients.md): ordinary cohomology gives the cohomological second page.
 
 ## Proof depends on
 
 - [Exact couples](exact-couples.md): the long exact sequences of skeletal pairs produce the pages and connecting homomorphisms.
+- [Cellular chains compute singular homology](../homology-cohomology/cellular-homology.md): the ordinary cellular differential identifies the homological second page.
+
+## Expansion
+
+Separate the cofiber description of each pair of consecutive skeleta,
+the suspension and wedge identifications of the generalized groups of
+the cofibres, and the proof that the connecting maps give the ordinary
+cellular differential with coefficients in the theory of a point.
+Include the cellular cochain comparison for the cohomological second
+page and the finite filtration of each abutment.
 
 ## Sources
 
