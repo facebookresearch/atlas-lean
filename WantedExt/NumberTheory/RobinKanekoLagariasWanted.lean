@@ -25,6 +25,7 @@ public import MathlibExt.NumberTheory.RobinKanekoLagariasExpFiveDivLogBoundLt
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicMulLogDivMonotoneOn
 public import MathlibExt.NumberTheory.HarmonicExtensionNatCast
 public import MathlibExt.NumberTheory.HarmonicExtensionLogBound
+public import MathlibExt.NumberTheory.RobinExceptionalCount
 
 namespace MetaMathlibExt
 
@@ -140,18 +141,6 @@ public theorem_wanted robin_inequality_two_pow_mul_odd_and_twentyOne_free :
     ∀ n : ℕ, 5040 < n → (∀ p : ℕ, p.Prime → ¬ p ^ 21 ∣ n) →
       (ArithmeticFunction.sigma 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n)
 
-/-- **Robin's inequality holds on a set of natural density one.** Let $\sigma(n)$ be the sum of
-the divisors of $n$, $\gamma$ the Euler–Mascheroni constant and $\log$ the natural logarithm. The
-proportion of the integers $n$ with $1 \le n \le N$ that satisfy Robin's inequality
-$\sigma(n) < e^{\gamma} n \log \log n$ tends to $1$ as $N \to \infty$.
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 8 (`integers-2026-A86-thm-8`).
--/
-public theorem_wanted robin_inequality_density_one :
-    Tendsto (fun N : ℕ => ((Finset.Icc 1 N).filter fun n : ℕ =>
-        (ArithmeticFunction.sigma 1 n : ℝ) <
-          exp eulerMascheroniConstant * n * log (log n)).card / (N : ℝ)) atTop (𝓝 1)
 
 /-- **Upper bound $H(x) < \log x + \gamma + 1/(2x)$.** With $H$ the real extension of the harmonic
 numbers, $\log$ the natural logarithm and $\gamma$ the Euler–Mascheroni constant, every real
