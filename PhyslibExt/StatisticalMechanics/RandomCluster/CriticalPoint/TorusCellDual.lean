@@ -109,7 +109,7 @@ noncomputable def torusCellDualCutGraph (L : ℕ) [Fact (2 < L)]
 /-! ## B. Dual configurations -/
 
 /-- The dual configuration: a dual edge is open exactly when the primal edge it crosses is
-  closed. -/
+  closed; every pair of sites that is not a torus edge is closed. -/
 noncomputable def torusCellDualConfig (L : ℕ) [Fact (2 < L)]
     (ω : ConfigSpace (Sym2 (ZMod L × ZMod L))) :
     ConfigSpace (Sym2 (ZMod L × ZMod L)) := fun e =>
@@ -348,7 +348,9 @@ lemma torusCellDefect_full (L : ℕ) [Fact (2 < L)]
   ring
 
 /-- An explicit configuration on the `3 × 3` torus, left from an earlier obstruction argument;
-  nothing in the library uses it now. -/
+  nothing in the library uses it now. Its open pairs are the six edges `(x, y)–(x + 1, y)` with
+  `x ∈ {0, 1}` and `y ∈ {0, 1, 2}`, and the two edges `(1, 0)–(1, 1)` and `(1, 1)–(1, 2)`; every
+  other pair is closed. -/
 def torusCellOldObstructionConfig3 :
     ConfigSpace (Sym2 (ZMod 3 × ZMod 3)) := fun e => decide (e ∈ ({
       s(((0, 0) : ZMod 3 × ZMod 3), ((1, 0) : ZMod 3 × ZMod 3)),

@@ -135,8 +135,8 @@ lemma connOpenSet_iff_of_agree {endU endV : E → V} {X w : ConfigSpace E} {B : 
 
 /-! ## B. Cluster-measurable observables -/
 
-/-- The observable `f` takes the same value on configurations that agree on all edges incident to
-  the cluster of `B`. -/
+/-- The property of the observable `f` that `f w = f X` whenever the configuration `w` agrees with
+  `X` on every edge incident to the cluster of `B` in `X`. -/
 def ClusterMeasurable (f : ConfigSpace E → ℝ) (endU endV : E → V) (B : Set V) : Prop :=
   ∀ X w : ConfigSpace E,
     (∀ e', IncidentCluster endU endV X B e' → w e' = X e') → f w = f X
@@ -164,8 +164,8 @@ lemma clusterMeasurable_indicatorConn (endU endV : E → V) (B C : Set V) :
 
 /-! ## C. Frontier connection and covariance bounds -/
 
-/-- Every edge incident to the cluster of `B` comes before `e` in the order `σ`, in every
-  configuration where `e` is not incident. -/
+/-- The proposition that, in every configuration `X`, every edge `e' ≠ e` incident to the cluster
+  of `B` in `X` comes before `e` in the order `σ`. -/
 def PrefixCoversCluster {n : ℕ} (σ : Fin n ≃ E) (endU endV : E → V) (B : Set V)
     (e : E) : Prop :=
   ∀ X : ConfigSpace E, ∀ e' : E, e' ≠ e →

@@ -70,8 +70,9 @@ variable {d : Nat}
 
 /-! ## A. Translated box masses -/
 
-/-- The finite-volume mass of a set of open edges `t` in the box of radius `N` around `v`, for the
-  couplings `K`. -/
+/-- The probability, under the wired random-cluster measure on the box of radius `m` around `v`
+  with couplings `K` (edge parameters `1 - exp(-beta K_e)`, cluster weight `q`), that every edge of
+  `t` is open, where `t`, a set of edges of the box of radius `N ≤ m`, is translated by `v`. -/
 noncomputable def weightedTransBoxMass
     (K : Sym2 (Site d) -> Real) (v : Site d) (N : Nat)
     (t : Finset (Sym2 (boxVerts d N))) (q beta : Real)

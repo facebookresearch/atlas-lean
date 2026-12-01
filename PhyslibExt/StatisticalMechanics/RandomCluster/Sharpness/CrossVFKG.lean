@@ -138,8 +138,11 @@ lemma cvf_cross_succ (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) (h�
 
 /-! ## B. Cross41 and the tail law -/
 
-/-- The cross-term condition at step `t`: the conditional cross term of the coupling equals its tail
-  value. -/
+/-- The proposition that at step `t`, with the first `t` uniform labels fixed to `A` and the others
+  averaged, the cross fiber term `fiberCross μ σ f e (t+1) t` of the coordinate `e = σ t` (the
+  product of the fiber averages of `f` at step `t + 1` and of `ω_e` at step `t`) has average at
+  least `M(f) M(ω_e)`, where `M(g) = ∑ ω, g ω * μ ω` (the expectation when `μ` is a probability
+  mass function). -/
 def cvf_Cross41 (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ)
     (t : ℕ) (htn : t < n) (A : {i : Fin n // (i : ℕ) < t} → ℝ) : Prop :=
   Lindeberg.mean μ f * Lindeberg.mean μ (Lindeberg.coord ((σ : Fin n → E) ⟨t, htn⟩))

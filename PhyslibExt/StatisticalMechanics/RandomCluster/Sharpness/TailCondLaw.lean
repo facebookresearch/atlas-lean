@@ -79,7 +79,10 @@ lemma atc_adaptWt_join_indep_head {n : ℕ} (t s m : ℕ) (hst : t ≤ s)
 
 /-! ## A. Fixed-switch fiber terms -/
 
-/-- The inner expectation of `g` with the first `t` coordinates fixed to `A` and a fixed switch. -/
+/-- The inner expectation of `g` with the labels of index `< t` fixed to `A` and fixed switch
+  parameters `m`, `s`: the expectation of `g` at the configuration coded by `adaptWt U V m s`, where
+  `U` joins `A` with tail labels `B`, and `B` and the fresh labels `V` are independent and uniform
+  on `[0, 1]`. -/
 noncomputable def atc_innerFixed (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (g : ConfigSpace E → ℝ) (t : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ) (m s : ℕ) : ℝ :=
   ∫ B, (∫ V, g (codeMap μ (σ : Fin n → E) (adaptWt (acp_join t A B) V m s)) ∂(Vcube n))
@@ -153,13 +156,16 @@ lemma atc_innerFixed_eq_mean (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ
     congr 1; funext A'; exact hconst A']
   rw [integral_const, probReal_univ]; simp
 
-/-- The diagonal fiber term for coordinate `e` with a fixed switch. -/
+/-- The diagonal fiber term for coordinate `e` with fixed switch parameters `m`, `s`: the
+  expectation over fresh labels `V`, uniform on `[0, 1]^n`, of `f` times the indicator that `e` is
+  open, both at the configuration coded by `adaptWt U V m s`. -/
 noncomputable def atc_fiberDiagFixed (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (e : E) (m s : ℕ) (U : Fin n → ℝ) : ℝ :=
   ∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V m s))
         * Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V m s)) ∂(Vcube n)
 
-/-- The marginal fiber term with a fixed switch. -/
+/-- The marginal fiber term with fixed switch parameters `m`, `s`: the expectation over fresh
+  labels `V`, uniform on `[0, 1]^n`, of `g` at the configuration coded by `adaptWt U V m s`. -/
 noncomputable def atc_fiberMargFixed (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (g : ConfigSpace E → ℝ) (m s : ℕ) (U : Fin n → ℝ) : ℝ :=
   ∫ V, g (codeMap μ (σ : Fin n → E) (adaptWt U V m s)) ∂(Vcube n)
@@ -278,7 +284,10 @@ lemma atc_marg_le_one (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) 
         (integrable_const 1) (fun V => hgC _)
     _ = 1 := by simp
 
-/-- The cross fiber term for coordinate `e` with a fixed switch. -/
+/-- The cross fiber term for coordinate `e` with fixed switch times `s₁` and `s₂`: the expectation
+  over fresh labels `V`, uniform on `[0, 1]^n`, of `f` at the configuration coded by
+  `adaptWt U V m s₁`, times the expectation over `V` of the indicator that `e` is open at the
+  configuration coded by `adaptWt U V m s₂`. -/
 noncomputable def atc_fiberCrossFixed (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (e : E) (m s₁ s₂ : ℕ) (U : Fin n → ℝ) : ℝ :=
   (∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V m s₁)) ∂(Vcube n))
@@ -316,7 +325,12 @@ lemma atc_tailCondLawFixedCross {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 <
 
 /-! ## B. Fixed-switch tail law -/
 
-/-- The tail conditional law with a fixed switch time. -/
+/-- The proposition that the tail conditional law holds with a fixed switch time: for every step
+  `t < n`, every `m` and all head labels `A` (indices `< t`), writing `e` for the coordinate `σ t`
+  revealed at step `t` and averaging over uniform tail labels `B`, the diagonal fiber term with
+  switch `t` and with switch `t + 1` averages to the `μ`-weighted sum `∑ ω, f ω 𝟙[e open] μ ω`,
+  and the cross fiber term with switches `(t, t + 1)` and with switches `(t + 1, t)` averages to at
+  least the product of the `μ`-weighted sums `∑ ω, f ω μ ω` and `∑ ω, 𝟙[e open] μ ω`. -/
 def atc_TailCondLawFixed (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) : Prop :=
   ∀ (t : ℕ) (htn : t < n) (m : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ),

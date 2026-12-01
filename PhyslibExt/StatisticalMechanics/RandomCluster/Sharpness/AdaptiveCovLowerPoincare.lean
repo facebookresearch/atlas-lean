@@ -20,10 +20,10 @@ translation comparison.
 
 ## i. Overview
 
-`crossInd` and `boxReveal` are the crossing indicator and the boundary-exploration revealment for
-edges embedded in `ℤ^d`. `acl_fk_q2_poincare_adaptive` holds under the geometric embedding
-hypotheses only. `acl_fk_q2_hcov_of_translationComparison` is conditional on the translation
-comparison `hcomp` between revealments and connection probabilities.
+`crossInd` is the crossing indicator and `boxReveal` the endpoint connection bound for the
+boundary-exploration revealment, for edges embedded in `ℤ^d`. `acl_fk_q2_poincare_adaptive` holds
+under the geometric embedding hypotheses only. `acl_fk_q2_hcov_of_translationComparison` is
+conditional on the translation comparison `hcomp` between revealments and connection probabilities.
 
 ## ii. Key results
 
@@ -68,13 +68,17 @@ variable {W : Type*} [Fintype W] [DecidableEq W]
 
 /-! ## A. Crossing indicators and revealment -/
 
-/-- The indicator that `o` is connected to the vertex boundary of the box of radius `n`. -/
+/-- The indicator that `o` is connected to the vertex boundary of the box of radius `n` by open
+  edges of the configuration lifted to `ℤ^d` by `edge`. -/
 noncomputable def crossInd (edge : Sym2 W → Sym2 (Site d)) (o : Site d) (n : ℕ) :
     ConfigSpace (Sym2 W) → ℝ :=
   (crossEvent edge o (vertexBoundary d n)).indicator (fun _ => (1 : ℝ))
 
 open Classical in
-/-- The revealment of edge `e` by the exploration from the boundary of the box of radius `k`. -/
+/-- The sum, over the two endpoints `endU e` and `endV e` of the edge `e`, of the total `μ`-weight
+  (the sum of `μ ω`) of the configurations `ω` in which that endpoint is connected to the vertex
+  boundary of the box of radius `k` by open edges of the configuration lifted to `ℤ^d` by `edge`;
+  it is used to bound the revealment of `e` by the exploration from that boundary. -/
 noncomputable def boxReveal (μ : ConfigSpace (Sym2 W) → ℝ)
     (edge : Sym2 W → Sym2 (Site d)) (endU endV : Sym2 W → Site d)
     (k : ℕ) (e : Sym2 W) : ℝ :=

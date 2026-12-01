@@ -86,7 +86,7 @@ lemma torusAmbientTranslateConfig_add
   apply torusPlanarPullback_injective L
   rw [torusPlanarPullback_translate, translateConfig_zero]
 
-/-- Some torus translate of the configuration has a thin crossing. -/
+/-- The property of `omega` that some torus translate of it has a thin crossing. -/
 def bdcTorusThinCrossingTranslationClosure
     (L alpha n : ℕ) [Fact (2 < L)]
     (omega : TorusAmbientConfig L) : Prop :=
@@ -121,7 +121,8 @@ lemma bdcTorusThinCrossingTranslationClosure_translate_iff
     ext i
     simp
 
-/-- The set of torus configurations in the translation closure of the thin-crossing event. -/
+/-- The event that some torus translate of the configuration has a thin crossing (the translation
+  closure of the thin-crossing event). -/
 def bdcTorusThinCrossingTranslationClosureEvent
     (L alpha n : ℕ) [Fact (2 < L)] :
     Set (TorusAmbientConfig L) :=
@@ -136,7 +137,8 @@ lemma bdcTorusThinCrossingTranslationClosureEvent_preimage
   exact bdcTorusThinCrossingTranslationClosure_translate_iff
     L alpha n s omega
 
-/-- The canonical lattice representative of a torus site. -/
+/-- The lattice site with coordinates `u.1.val` and `u.2.val`: for `0 < L`, the representative of
+  the torus site `u` in `[0, L)²`. -/
 def bdcTorusCanonicalShift {L : ℕ} (u : ZMod L × ZMod L) : Site 2 :=
   ![(u.1.val : ℤ), (u.2.val : ℤ)]
 
@@ -173,7 +175,9 @@ lemma torusAmbientTranslateConfig_eq_canonical
 abbrev BdcLongRectangleTorusTranslationIndex (L alpha : ℕ) :=
   (ZMod L × ZMod L) × BdcLongRectangleIndex alpha
 
-/-- The vertical crossing event of a torus-translated long rectangle. -/
+/-- The vertical crossing event of the long rectangle with index `j.2` translated by the lattice
+  site `bdcTorusCanonicalShift j.1` (for `0 < L`, the representative of the torus shift `j.1` in
+  `[0, L)²`). -/
 def bdcLongRectangleTorusTranslatedEvent
     (L alpha n : ℕ)
     (j : BdcLongRectangleTorusTranslationIndex L alpha) :
@@ -181,7 +185,9 @@ def bdcLongRectangleTorusTranslatedEvent
   translateConfig (bdcTorusCanonicalShift j.1) ⁻¹'
     bdcLongRectangleEvent alpha n j.2
 
-/-- The union of all torus-translated long-rectangle crossing events. -/
+/-- The event that, for some torus shift `u` and rectangle index `k`, the long rectangle `k`
+  translated by the lattice site `bdcTorusCanonicalShift u` is crossed vertically: the union of the
+  events `bdcLongRectangleTorusTranslatedEvent`. -/
 def bdcLongRectangleTorusTranslationExpandedUnion
     (L alpha n : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   ⋃ j : BdcLongRectangleTorusTranslationIndex L alpha,
@@ -284,7 +290,9 @@ def bdcLongRectangleTorusTranslationOriginIndex
     omega ∈ bdcLongRectangleBaseEvent alpha n
   rw [translateConfig_zero]
 
-/-- The union over all lattice translations of the long-rectangle crossing events. -/
+/-- The event that, for some lattice vector `t`, some long rectangle of the family indexed by
+  `BdcLongRectangleIndex alpha`, translated by `t`, is crossed vertically: the union over `t` of
+  the preimages of `bdcLongRectangleUnion alpha n` under `translateConfig t`. -/
 def bdcLongRectangleTranslationExpandedUnion (alpha n : ℕ) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
   ⋃ t : Site 2,
@@ -343,8 +351,9 @@ local instance thinTranslationClosureCounterexample_eightFact :
 
 /-! ## C. Counterexample on the 8-torus -/
 
-/-- An explicit configuration on the 8-torus in the translation closure but without a coarse thin
-  crossing. -/
+/-- The configuration on the 8-torus whose open edges are exactly the four vertical edges from
+  `(0, y)` to `(0, y + 1)`, `y = 1, 2, 3, 4`. For `α = 2` and `n = 1` it lies in the translation
+  closure of the thin-crossing event but has no thin crossing itself. -/
 noncomputable def thinTranslationClosureCounterexampleConfig :
     TorusAmbientConfig 8 :=
   fun e =>

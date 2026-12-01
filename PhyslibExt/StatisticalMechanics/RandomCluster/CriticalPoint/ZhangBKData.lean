@@ -268,16 +268,18 @@ lemma zbd_sideHasInfinite_isIncreasing {d : ℕ} (S : Set (Site d)) :
 
 /-! ## C. Two-scale merge -/
 
-/-- The event that infinite clusters from `L` and from `R` are joined inside the box of radius
-  `n`. -/
+/-- The event that some site `x ∈ L` and some site `y ∈ R`, each in an infinite open cluster, are
+  joined by an open path inside the box of radius `n` (in particular both lie in that box). -/
 def zbd_twoScaleMerge {d : ℕ} (L R : Set (Site d)) (n : ℕ) :
     Set (ConfigSpace (Sym2 (Site d))) :=
   {omega | ∃ x ∈ L, ∃ y ∈ R,
     (cluster d omega x).Infinite ∧ (cluster d omega y).Infinite ∧
       omega ∈ zbd_connectedWithinBox x y n}
 
-/-- The event that both `L` and `R` touch infinite clusters but these are not joined inside the box
-  of radius `n`. -/
+/-- The event that some site of `L` and some site of `R` are in infinite open clusters, but no site
+  `x ∈ L` and site `y ∈ R`, each in an infinite open cluster, are joined by an open path inside the
+  box of radius `n`: the event `zbd_sideHasInfinite L ∩ zbd_sideHasInfinite R` minus
+  `zbd_twoScaleMerge L R n`. -/
 def zbd_twoScaleError {d : ℕ} (L R : Set (Site d)) (n : ℕ) :
     Set (ConfigSpace (Sym2 (Site d))) :=
   (zbd_sideHasInfinite L ∩ zbd_sideHasInfinite R) \ zbd_twoScaleMerge L R n
@@ -515,7 +517,8 @@ def zbd_centeredBottomSide (n : ℕ) : Set (Site 2) :=
 def zbd_centeredTopSide (n : ℕ) : Set (Site 2) :=
   {x | x ∈ box 2 n ∧ x 1 = (n : ℤ)}
 
-/-- Rotation by a quarter turn as an isomorphism of open subgraphs. -/
+/-- The inverse quarter turn `rot90Equiv.symm`, as a graph isomorphism from the open subgraph of
+  the rotated configuration `kdi_rotConfig omega` onto the open subgraph of `omega`. -/
 noncomputable def zbd_rotOpenIso (omega : ConfigSpace (Sym2 (Site 2))) :
     openSubgraph 2 (kdi_rotConfig omega) ≃g openSubgraph 2 omega where
   toEquiv := rot90Equiv.symm
@@ -830,8 +833,11 @@ lemma zbd_centeredMerge_subset_horizontalCrossing
   apply zbd_horizontalCrossing_of_centeredSide_connection n M hn hnM hx hy
   simpa using hwithin
 
-/-- The geometric data for Zhang's argument built from side events and the two-scale merge
-  bounds. -/
+/-- The geometric data `ZhangGeometricData halfMeasure A B` for Zhang's argument, under Bernoulli
+  bond percolation `halfMeasure` at `p = 1/2` and for the target events `A n ∪ B n`: its side
+  events are the four quarter-turn copies of the event that some site of `L n` is in an infinite
+  cluster, its error events are the two-scale errors `zbd_twoScaleError (L n) (R n) (M n)`, and it
+  is built from the given bounds. -/
 noncomputable def zbd_geometricData_of_twoScale
     {A B : ℕ → Set (ConfigSpace (Sym2 (Site 2)))}
     (L R : ℕ → Set (Site 2)) (M : ℕ → ℕ)

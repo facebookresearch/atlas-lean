@@ -282,7 +282,8 @@ section Fiber
 
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
-/-- The probability that the coordinate `e` is open under the weight vector `μ`. -/
+/-- The total weight `μ` gives to the configurations in which the coordinate `e` is open (the
+  probability that `e` is open when `μ` is a probability vector). -/
 noncomputable def openMarginal (μ : ConfigSpace E → ℝ) (e : E) : ℝ :=
   ∑ ω ∈ Finset.univ.filter (fun ω : ConfigSpace E => ω e = true), μ ω
 

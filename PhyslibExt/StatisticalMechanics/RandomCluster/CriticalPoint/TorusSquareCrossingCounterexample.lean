@@ -50,8 +50,8 @@ open StatMech.Onsager
 
 /-! ## A. Counterexample -/
 
-/-- The configuration with a single open horizontal edge, which crosses the unit square while its
-  dual also crosses vertically. -/
+/-- The torus configuration whose only open edge is the horizontal edge from `(0, 0)` to `(1, 0)`;
+  it crosses the unit square horizontally while its dual also crosses it vertically. -/
 noncomputable def torusSquareShiftCounterexampleConfig
     (L : ℕ) [Fact (2 < L)] : TorusAmbientConfig L :=
   fun e => decide (e = torusHorizontalEdge L 0 0)

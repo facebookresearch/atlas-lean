@@ -149,8 +149,8 @@ section Analytic
 
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
-/-- The conditional expectation of `f` given the first `t` coordinates queried along the path of
-  `ω`. -/
+/-- The conditional expectation `cExp μ` of `f` under the weight `μ`, given the coordinates queried
+  by the decision tree `T` in its first `t` steps along the path of `ω`, evaluated at `ω`. -/
 noncomputable def adaptM (μ : ConfigSpace E → ℝ) (T : DecisionTree E)
     (f : ConfigSpace E → ℝ) (t : ℕ) (ω : ConfigSpace E) : ℝ :=
   cExp μ (pathPrefix T ω t) f ω
@@ -205,7 +205,8 @@ lemma evalR_sub_mean_eq_sum {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ 
   rw [Finset.sum_range_sub (fun t => adaptM μ T (T.evalR) t ω) (treeDepth T)]
   rw [adaptM_depth hpos T ω, adaptM_zero hμ1 T (T.evalR) ω]
 
-/-- The expectation of `|g|` under `μ`. -/
+/-- The sum `∑ ω, |g ω| * μ ω` against the weight `μ` (the expectation of `|g|` when `μ` is a
+  probability mass function). -/
 noncomputable def meanAbs (μ : ConfigSpace E → ℝ) (g : ConfigSpace E → ℝ) : ℝ :=
   ∑ ω, |g ω| * μ ω
 
@@ -284,11 +285,13 @@ lemma var_le_sum_step {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (h
   exact meanAbs_sum_le hpos (Finset.range (treeDepth T))
     (fun t ω => adaptM μ T (T.evalR) (t + 1) ω - adaptM μ T (T.evalR) t ω)
 
-/-- The indicator that `e` is the coordinate queried at step `t + 1` along the path of `ω`. -/
+/-- The indicator that `e` is queried for the first time at step `t + 1` along the path of `ω`:
+  `e` is among the first `t + 1` queried coordinates but not among the first `t`. -/
 noncomputable def freshAt (T : DecisionTree E) (ω : ConfigSpace E) (t : ℕ) (e : E) : ℝ :=
   if e ∈ pathPrefix T ω (t + 1) ∧ e ∉ pathPrefix T ω t then (1 : ℝ) else 0
 
-/-- The revealment of `e`: the `μ`-probability that the decision tree queries `e`. -/
+/-- The revealment of `e`: the total `μ`-weight of the configurations `ω` along whose path the
+  decision tree `T` queries `e` (a probability when `μ` is a probability mass function). -/
 noncomputable def revealmentMu (μ : ConfigSpace E → ℝ) (T : DecisionTree E) (e : E) : ℝ :=
   mean μ (fun ω => if e ∈ T.queried ω then (1 : ℝ) else 0)
 
@@ -391,8 +394,10 @@ lemma abs_step_eq_sum_freshAt {μ : ConfigSpace E → ℝ} (T : DecisionTree E)
     rw [← Finset.mul_sum, hsumfresh]
     simp
 
-/-- The step covariance bound: each martingale step along the tree is bounded by the covariance of
-  `f` with the freshly queried coordinate. -/
+/-- The proposition that, for every step `t` and coordinate `e`, the sum `mean μ` against `μ` of
+  the absolute martingale step `|adaptM μ T f (t + 1) - adaptM μ T f t|` times the indicator
+  `freshAt T ω t e` (that `e` is first queried at step `t + 1`) is at most `cov μ f (coord e)`
+  times the sum `mean μ` of that indicator. -/
 def StepCovBound (μ : ConfigSpace E → ℝ) (T : DecisionTree E) (f : ConfigSpace E → ℝ) : Prop :=
   ∀ (t : ℕ) (e : E),
     mean μ (fun ω => |adaptM μ T f (t + 1) ω - adaptM μ T f t ω| * freshAt T ω t e)

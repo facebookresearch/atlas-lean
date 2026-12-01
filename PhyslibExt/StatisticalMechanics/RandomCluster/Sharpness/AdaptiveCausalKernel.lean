@@ -181,7 +181,8 @@ lemma thr_realizedEquiv (μ : ConfigSpace E → ℝ)
   unfold thr
   rw [prefixSet_realizedEquiv, Equiv.apply_symm_apply]
 
-/-- Whether coordinate `e` is resampled independently in the causal order run on `ω`. -/
+/-- The independence flag of the node at which the causal order, run on `ω`, reveals the coordinate
+  `e` (`false` if it never reveals `e`). -/
 def independentAt : {R : Finset E} → CausalOrder R →
     ConfigSpace E → E → Bool
   | _, .done, _, _ => false
@@ -199,7 +200,9 @@ noncomputable def causalMixLabels
 
 /-! ## B. Paired causal outputs -/
 
-/-- The probability atom of the coupled pair `(base, target)` for a frozen causal order. -/
+/-- The set of label pairs `z` (first labels `U`, second labels `V`) that the coupling with the
+  causal order `S` frozen at `base` sends to `(base, target)`: decoding along the realized order of
+  `S` on `base`, `U` gives `base` and `causalMixLabels S base U V` gives `target`. -/
 noncomputable def frozenCodeAtom (mu : ConfigSpace E → ℝ)
     (S : CausalOrder (Finset.univ : Finset E))
     (base target : ConfigSpace E) :
@@ -211,7 +214,10 @@ noncomputable def frozenCodeAtom (mu : ConfigSpace E → ℝ)
          codeMap mu (sigma : Fin (Fintype.card E) → E)
            (causalMixLabels S base U V) = target}
 
-/-- The raw (unnormalized) weight of the coupled pair `(base, target)` for a frozen causal order. -/
+/-- The set of label pairs at position `i` for the pair `(base, target)` under the causal order `S`
+  frozen at `base`: with `A` and `B` the raw intervals of labels coding the values of `base` and of
+  `target` at position `i` of the realized order of `S` on `base`, the rectangle `A ×ˢ B` if that
+  coordinate is resampled independently and `(A ∩ B) ×ˢ univ` otherwise. -/
 noncomputable def frozenRawPair (mu : ConfigSpace E → ℝ)
     (S : CausalOrder (Finset.univ : Finset E))
     (base target : ConfigSpace E) (i : Fin (Fintype.card E)) : Set (ℝ × ℝ) :=
@@ -320,7 +326,9 @@ lemma pairedCube_frozenCodeAtom (mu : ConfigSpace E → ℝ)
 
 /-! ## C. Triple orders -/
 
-/-- The mode of a coordinate in the triple coupling: revealed before, at, or after the flip step. -/
+/-- The mode of a coordinate in the triple coupling: in mode `before` both the left and the right
+  sample resample it independently of the base, in mode `flip` only the right sample does, and in
+  mode `after` neither does. -/
 inductive TripleMode where
   | before
   | flip
@@ -357,7 +365,8 @@ def TripleOrder.rightOrder : {R : Finset E} → TripleOrder R → CausalOrder R
   | _, .node e he mode closed opened =>
       .node e he mode.rightIndependent closed.rightOrder opened.rightOrder
 
-/-- The mode of coordinate `e` in the triple order run on `ω`. -/
+/-- The mode of the node at which the triple order, run on `ω`, reveals the coordinate `e` (`after`
+  if it never reveals `e`). -/
 def tripleModeAt : {R : Finset E} → TripleOrder R →
     ConfigSpace E → E → TripleMode
   | _, .done, _, _ => .after
@@ -496,15 +505,19 @@ lemma causalMixLabels_mono_right
   · simpa [h] using hVV i
   · simp [h]
 
-/-- The probability atom of the coupled triple for a frozen triple order. -/
+/-- The set of label pairs that the paired construction with the triple order `S` frozen at `base`
+  sends to `(base, left, right)`: the intersection of `frozenCodeAtom` for the left order of `S`
+  with target `left` and for the right order of `S` with target `right`. -/
 noncomputable def frozenTripleCodeAtom (mu : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E))
     (base left right : ConfigSpace E) : Set (Fin (Fintype.card E) → (ℝ × ℝ)) :=
   frozenCodeAtom mu S.leftOrder base left ∩
     frozenCodeAtom mu S.rightOrder base right
 
-/-- The coupled base, left and right configurations obtained from paired labels, with left and right
-  sharing labels. -/
+/-- The base, left and right configurations decoded from label pairs `z = (U, V)` along the
+  realized order of `S` on the fixed configuration `base`: the base from `U`, the left sample from
+  `V` at coordinates in mode `before` and `U` elsewhere, and the right sample from `V` at
+  coordinates in modes `before` and `flip` and `U` in mode `after`. -/
 noncomputable def pairedCausalOutputs (mu : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E)) (base : ConfigSpace E) :
     (Fin (Fintype.card E) → (ℝ × ℝ)) →
@@ -571,7 +584,9 @@ lemma pairedCausalOutputs_fibre (mu : ConfigSpace E → ℝ)
   rw [realizedEquiv_leftOrder_eq_rightOrder S base]
   tauto
 
-/-- The raw weight of a coupled triple in the paired construction. -/
+/-- The set of label pairs at position `i` for the triple `(base, left, right)` in the paired
+  construction with `S` frozen at `base`: the intersection of `frozenRawPair` for the left order of
+  `S` with target `left` and for the right order of `S` with target `right`. -/
 noncomputable def frozenTripleRawPair (mu : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E))
     (base left right : ConfigSpace E) (i : Fin (Fintype.card E)) : Set (ℝ × ℝ) :=
@@ -607,7 +622,8 @@ lemma pairedCube_frozenTripleCodeAtom (mu : ConfigSpace E → ℝ)
 
 /-! ## D. Orders from decision trees -/
 
-/-- The non-adaptive causal order that reveals the coordinates of a duplicate-free list in order. -/
+/-- The non-adaptive causal order that reveals the coordinates of a duplicate-free list in order,
+  with every coordinate resampled independently. -/
 def fixedListOrder : (l : List E) → l.Nodup → CausalOrder l.toFinset
   | [], _ => .done
   | e :: l, h => by
@@ -621,7 +637,8 @@ def fixedListOrder : (l : List E) → l.Nodup → CausalOrder l.toFinset
         herase.symm ▸ fixedListOrder l ht
       exact CausalOrder.node e hem true child child
 
-/-- The non-adaptive causal order revealing a `Finset` in the order of `Finset.toList`. -/
+/-- The non-adaptive causal order revealing a `Finset` in the order of `Finset.toList`, with every
+  coordinate resampled independently. -/
 noncomputable def fixedOrder (R : Finset E) : CausalOrder R :=
   R.toList_toFinset ▸ fixedListOrder R.toList R.nodup_toList
 
@@ -632,8 +649,12 @@ def TripleOrder.beforeOfCausal : {R : Finset E} → CausalOrder R → TripleOrde
       .node e he .before (TripleOrder.beforeOfCausal closed)
         (TripleOrder.beforeOfCausal opened)
 
-/-- The triple order following a decision tree, flipping at the given step (if any), and extended to
-  the unqueried coordinates. -/
+/-- The triple order on `R` that follows the decision tree, branching on the revealed values: for
+  the step `some t`, the coordinates newly queried at steps `0, …, t - 1` are in mode `before`, the
+  one queried at step `t` in mode `flip` and later ones in mode `after`; for `none`, all queried
+  coordinates are in mode `after`. A node whose coordinate is not in `R` is skipped along the branch
+  given by `known` (not counted as a step); at a leaf the remaining coordinates of `R` are revealed
+  in the order of `Finset.toList`, in mode `before`. -/
 noncomputable def extendDecisionTreeTriple :
     Option ℕ → DecisionTree E → ConfigSpace E → (R : Finset E) → TripleOrder R
   | _, .leaf _, _, R => TripleOrder.beforeOfCausal (fixedOrder R)
@@ -833,8 +854,10 @@ lemma causal_abs_eq_four_terms {μ : ConfigSpace E → ℝ}
     (GrandCouplingAssembly.coord_eq01 e Yr)
     (GrandCouplingAssembly.coord_eq01 e Yl) hcmp (fun h => by rw [hdet h])
 
-/-- The causal order that follows a decision tree on the base configuration and then reveals the
-  remaining coordinates. -/
+/-- The causal order on `R` that follows the decision tree, branching on the revealed values, with
+  each newly queried coordinate shared (not resampled). A node whose coordinate is not in `R` is
+  skipped along the branch given by `known`; at a leaf the remaining coordinates of `R` are revealed
+  in the order of `Finset.toList`, each resampled independently. -/
 noncomputable def extendDecisionTree :
     DecisionTree E → ConfigSpace E → (R : Finset E) → CausalOrder R
   | .leaf _, _, R => fixedOrder R
@@ -1053,7 +1076,11 @@ lemma mean_mem_sharedEdges_extendDecisionTree (μ : ConfigSpace E → ℝ)
       μ base = (if e ∈ T.queried base then (1 : ℝ) else 0) * μ base
   rw [sharedEdges_extendDecisionTree_univ]
 
-/-- The causal order following a decision tree that resamples independently from step `t` on. -/
+/-- The causal order on `R` that follows the decision tree, branching on the revealed values, in
+  which the coordinates newly queried at steps `0, …, t - 1` are resampled independently and those
+  queried at step `t` or later are shared. A node whose coordinate is not in `R` is skipped along
+  the branch given by `known` (not counted as a step); at a leaf the remaining coordinates of `R`
+  are revealed in the order of `Finset.toList`, each resampled independently. -/
 noncomputable def extendDecisionTreeAt :
     ℕ → DecisionTree E → ConfigSpace E → (R : Finset E) → CausalOrder R
   | _, .leaf _, _, R => fixedOrder R
@@ -1471,7 +1498,8 @@ lemma sharedEdges_extendDecisionTreeAt_succ_subset (t : ℕ)
         · simp only [hkb, hb, Bool.false_eq_true, ite_false]
           exact ihc t known R hknown
 
-/-- The indicator that coordinate `e` is shared at step `t` of the decision-tree order. -/
+/-- The indicator that `e` is shared by the causal order `extendDecisionTreeAt t T base univ` run on
+  `base`, that is, that the tree newly queries `e` on `base` at step `t` or later. -/
 noncomputable def sharedAtIndicator (T : DecisionTree E) (base : ConfigSpace E)
     (t : ℕ) (e : E) : ℝ :=
   if e ∈ sharedEdges
@@ -1557,7 +1585,7 @@ lemma mem_sharedEdges_iff_independentAt_false {R : Finset E}
         · by_cases ha : active <;>
             simp [sharedEdges, independentAt, heq, hb, ha, ihc heErase]
 
-/-- The indicator that coordinate `e` is the flip coordinate of the triple order. -/
+/-- The indicator that the triple order `S`, run on `base`, reveals `e` in mode `flip`. -/
 noncomputable def tripleFlipIndicator
     (S : TripleOrder (Finset.univ : Finset E))
     (base : ConfigSpace E) (e : E) : ℝ :=
@@ -1879,7 +1907,10 @@ lemma overlapWeight_comm (a q : ℝ) (b c : Bool) :
 noncomputable def tripleOverlapWeight (a q r : ℝ) (b y z : Bool) : ℝ :=
   (volume (thresholdInterval a b ∩ thresholdInterval q y ∩ thresholdInterval r z)).toReal
 
-/-- The weight of a bit triple in the triple coupling, by mode. -/
+/-- The weight of the bits `b`, `y`, `z` of the base, left and right samples at thresholds `a`,
+  `q`, `r` in the paired triple coupling: `bitWeight a b * overlapWeight q r y z` in mode `before`
+  (left and right share a label), `overlapWeight a q b y * bitWeight r z` in mode `flip` (base and
+  left share a label) and `tripleOverlapWeight a q r b y z` in mode `after` (one shared label). -/
 noncomputable def tripleWeight (mode : TripleMode) (a q r : ℝ) (b y z : Bool) : ℝ :=
   match mode with
   | .before => bitWeight a b * overlapWeight q r y z
@@ -2050,7 +2081,10 @@ lemma tripleWeight_sum_second (mode : TripleMode) (a q r : ℝ)
         splitWeight, ite_false]
       exact tripleOverlapWeight_sum_second a q r ha0 ha1 hq0 hq1 hr0 hr1 b z
 
-/-- The weight of a bit triple in the cross coupling, by mode. -/
+/-- The weight of the bits `b`, `y`, `z` of the base, left and right samples at thresholds `a`,
+  `q`, `r` in the cross coupling: `bitWeight a b * bitWeight q y * bitWeight r z` in mode `before`
+  (three independent labels), `overlapWeight a q b y * bitWeight r z` in mode `flip` (base and left
+  share a label) and `tripleOverlapWeight a q r b y z` in mode `after` (one shared label). -/
 noncomputable def crossTripleWeight (mode : TripleMode) (a q r : ℝ)
     (b y z : Bool) : ℝ :=
   match mode with
@@ -2060,7 +2094,10 @@ noncomputable def crossTripleWeight (mode : TripleMode) (a q r : ℝ)
 
 /-! ## F. Triple causal outputs -/
 
-/-- The probability atom of the cross triple for a frozen triple order. -/
+/-- The set of label triples `z = ((U, V), V')` that the cross construction with the triple order
+  `S` frozen at `base` sends to `(base, left, right)`: decoding along the realized order of `S` on
+  `base`, `U` gives `base`, `causalMixLabels` of the left order with `U`, `V` gives `left` and
+  `causalMixLabels` of the right order with `U`, `V'` gives `right`. -/
 noncomputable def frozenCrossCodeAtom (μ : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E))
     (base left right : ConfigSpace E) :
@@ -2075,7 +2112,10 @@ noncomputable def frozenCrossCodeAtom (μ : ConfigSpace E → ℝ)
          codeMap μ (σ : Fin (Fintype.card E) → E)
            (causalMixLabels S.rightOrder base U V') = right}
 
-/-- The coupled base, left and right configurations obtained from triple labels. -/
+/-- The base, left and right configurations decoded from label triples `z = ((U, V), V')` along the
+  realized order of `S` on the fixed configuration `base`: the base from `U`, the left sample from
+  `V` at coordinates in mode `before` and `U` elsewhere, and the right sample from `V'` at
+  coordinates in modes `before` and `flip` and `U` in mode `after`. -/
 noncomputable def tripleCausalOutputs (μ : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E)) (base : ConfigSpace E) :
     (Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ)) →
@@ -2154,7 +2194,11 @@ lemma tripleCausalOutputs_fibre (μ : ConfigSpace E → ℝ)
   ext z
   simp only [tripleCausalOutputs, frozenCrossCodeAtom, Set.mem_ofPred_eq, Prod.mk.injEq]
 
-/-- The raw weight of a cross triple. -/
+/-- The set of label triples at position `i` for the triple `(base, left, right)` in the cross
+  construction with `S` frozen at `base`: with `A`, `B`, `C` the raw intervals of labels coding the
+  values of `base`, `left`, `right` at that position of the realized order of `S` on `base`, the box
+  `(A ×ˢ B) ×ˢ C` in mode `before`, `((A ∩ B) ×ˢ univ) ×ˢ C` in mode `flip` and
+  `((A ∩ B ∩ C) ×ˢ univ) ×ˢ univ` in mode `after`. -/
 noncomputable def crossRawTriple (μ : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E))
     (base left right : ConfigSpace E) (i : Fin (Fintype.card E)) :
@@ -2281,7 +2325,9 @@ noncomputable def tripleCube (n : ℕ) : Measure (Fin n → ((ℝ × ℝ) × ℝ
     let ν := volume.restrict (Set.Icc (0 : ℝ) 1)
     (ν.prod ν).prod ν
 
-/-- The measurable rearrangement of label triples into three label vectors. -/
+/-- The measurable equivalence from vectors of label triples `Fin n → (ℝ × ℝ) × ℝ` to triples of
+  label vectors `((Fin n → ℝ) × (Fin n → ℝ)) × (Fin n → ℝ)`, sending `z` to its vectors of first,
+  second and third labels. -/
 noncomputable def tripleCubeEquiv (n : ℕ) :
     (Fin n → ((ℝ × ℝ) × ℝ)) ≃ᵐ
       (((Fin n → ℝ) × (Fin n → ℝ)) × (Fin n → ℝ)) :=
@@ -2338,7 +2384,8 @@ noncomputable def tripleLabelCube (n : ℕ) : Measure (Fin n → ((ℝ × ℝ) �
       (volume.restrict (Set.Icc (0 : ℝ) 1))).prod
         (volume.restrict (Set.Icc (0 : ℝ) 1))
 
-/-- The raw atom of the cross triple for a frozen triple order. -/
+/-- The box of label triples whose entry at every position `i` lies in
+  `crossRawTriple μ S base left right i`. -/
 noncomputable def frozenCrossRawAtom (μ : ConfigSpace E → ℝ)
     (S : TripleOrder (Finset.univ : Finset E))
     (base left right : ConfigSpace E) : Set (Fin (Fintype.card E) → ((ℝ × ℝ) × ℝ)) :=
@@ -2444,8 +2491,12 @@ lemma crossTripleWeight_sum_second (mode : TripleMode) (a q r : ℝ)
 
 /-! ## G. Probabilities of realized schedules -/
 
-/-- The probability of the triple `(base, left, right)` under the triple coupling, conditioned on
-  `F`. -/
+/-- The marginal weight of `(left, right)` in the triple coupling along `S` from the revealed set
+  `F`: the sum over all paths of base bits through `S` of the product of the weights
+  `tripleWeight mode a q r b (left e) (right e)` at the nodes `e` of the path, where `b` is the base
+  bit and `a`, `q`, `r` are the conditional probabilities that `e` is closed given agreement on `F`
+  and on the coordinates revealed before with, respectively, `base` updated by the path, `left` and
+  `right`. -/
 noncomputable def tripleProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base left right : ConfigSpace E) : {R : Finset E} → TripleOrder R → ℝ
   | _, .done => 1
@@ -2458,7 +2509,11 @@ noncomputable def tripleProb (μ : ConfigSpace E → ℝ) (F : Finset E)
         + tripleWeight mode a q r true (left e) (right e) *
           tripleProb μ (insert e F) (Function.update base e true) left right opened
 
-/-- The joint probability of a triple under the triple coupling along a triple order. -/
+/-- The weight of `(base, left, right)` in the triple coupling along `S` from the revealed set `F`:
+  the product, over the nodes `e` on the path of `base` through `S`, of
+  `tripleWeight mode a q r (base e) (left e) (right e)`, where `a`, `q`, `r` are the conditional
+  probabilities that `e` is closed given agreement on `F` and on the coordinates revealed before
+  with, respectively, `base`, `left` and `right`. -/
 noncomputable def tripleJointProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base left right : ConfigSpace E) : {R : Finset E} → TripleOrder R → ℝ
   | _, .done => 1
@@ -2542,7 +2597,10 @@ lemma idxOf_fst_tripleRealizedSchedule
     tripleRealizedSchedule_map_fst S base] at hidx
   exact hidx
 
-/-- The product of triple weights along a realized schedule. -/
+/-- The product, over the entries `(e, mode)` of a schedule, of
+  `tripleWeight mode a q r (base e) (left e) (right e)`, where `a`, `q`, `r` are the conditional
+  probabilities that `e` is closed given agreement on `F` and on the coordinates of the earlier
+  entries with, respectively, `base`, `left` and `right`. -/
 noncomputable def tripleScheduleProduct (μ : ConfigSpace E → ℝ) :
     Finset E → ConfigSpace E → ConfigSpace E → ConfigSpace E →
       List (E × TripleMode) → ℝ
@@ -2553,7 +2611,10 @@ noncomputable def tripleScheduleProduct (μ : ConfigSpace E → ℝ) :
           (base e) (left e) (right e) *
         tripleScheduleProduct μ (insert e F) base left right tail
 
-/-- The product of triple weights along a fixed schedule. -/
+/-- The product, over the entries `p = (e, mode)` of `schedule`, of
+  `tripleWeight mode a q r (base e) (left e) (right e)`, where `a`, `q`, `r` are the conditional
+  probabilities that `e` is closed given agreement on `F` and on the coordinates of the entries
+  before the first occurrence of `p` with, respectively, `base`, `left` and `right`. -/
 noncomputable def staticTripleScheduleProduct (μ : ConfigSpace E → ℝ)
     (F : Finset E) (base left right : ConfigSpace E)
     (schedule : List (E × TripleMode)) : ℝ :=
@@ -2668,7 +2729,12 @@ lemma staticTripleScheduleProduct_eq_prod_realized
   intro i _
   simp [g, sigma]
 
-/-- The probability of a triple under the cross coupling, conditioned on `F`. -/
+/-- The marginal weight of `(left, right)` in the cross coupling along `S` from the revealed set
+  `F`: the sum over all paths of base bits through `S` of the product of the weights
+  `crossTripleWeight mode a q r b (left e) (right e)` at the nodes `e` of the path, where `b` is the
+  base bit and `a`, `q`, `r` are the conditional probabilities that `e` is closed given agreement on
+  `F` and on the coordinates revealed before with, respectively, `base` updated by the path, `left`
+  and `right`. -/
 noncomputable def crossTripleProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base left right : ConfigSpace E) : {R : Finset E} → TripleOrder R → ℝ
   | _, .done => 1
@@ -2681,7 +2747,11 @@ noncomputable def crossTripleProb (μ : ConfigSpace E → ℝ) (F : Finset E)
         + crossTripleWeight mode a q r true (left e) (right e) *
           crossTripleProb μ (insert e F) (Function.update base e true) left right opened
 
-/-- The joint probability of a triple under the cross coupling along a triple order. -/
+/-- The weight of `(base, left, right)` in the cross coupling along `S` from the revealed set `F`:
+  the product, over the nodes `e` on the path of `base` through `S`, of
+  `crossTripleWeight mode a q r (base e) (left e) (right e)`, where `a`, `q`, `r` are the
+  conditional probabilities that `e` is closed given agreement on `F` and on the coordinates
+  revealed before with, respectively, `base`, `left` and `right`. -/
 noncomputable def crossTripleJointProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base left right : ConfigSpace E) : {R : Finset E} → TripleOrder R → ℝ
   | _, .done => 1
@@ -2696,7 +2766,10 @@ noncomputable def crossTripleJointProb (μ : ConfigSpace E → ℝ) (F : Finset 
         crossTripleWeight mode a q r false (left e) (right e) *
           crossTripleJointProb μ (insert e F) base left right closed
 
-/-- The triple probability with coordinate `z` flipped in the target. -/
+/-- The part of `tripleProb μ F base left right S` carried by the base paths on which `S` reveals
+  `z` in mode `flip`: as in `tripleProb`, but a path contributes only if it reaches a node revealing
+  `z` in mode `flip`, and then contributes its weight up to that node times `tripleProb` of the
+  subtree rooted there. -/
 noncomputable def flipTripleProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base left right : ConfigSpace E) (z : E) :
     {R : Finset E} → TripleOrder R → ℝ
@@ -2717,7 +2790,10 @@ noncomputable def flipTripleProb (μ : ConfigSpace E → ℝ) (F : Finset E)
             flipTripleProb μ (insert e F) (Function.update base e true)
               left right z opened
 
-/-- The cross triple probability with coordinate `z` flipped in the target. -/
+/-- The part of `crossTripleProb μ F base left right S` carried by the base paths on which `S`
+  reveals `z` in mode `flip`: as in `crossTripleProb`, but a path contributes only if it reaches a
+  node revealing `z` in mode `flip`, and then contributes its weight up to that node times
+  `crossTripleProb` of the subtree rooted there. -/
 noncomputable def flipCrossTripleProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base left right : ConfigSpace E) (z : E) :
     {R : Finset E} → TripleOrder R → ℝ
@@ -2738,7 +2814,10 @@ noncomputable def flipCrossTripleProb (μ : ConfigSpace E → ℝ) (F : Finset E
             flipCrossTripleProb μ (insert e F) (Function.update base e true)
               left right z opened
 
-/-- The base probability with coordinate `z` flipped. -/
+/-- The sum, over the paths of base bits through `S` that reach a node revealing `z` in mode `flip`,
+  of the product of `bitWeight a b` over the nodes `e` before that node, where `b` is the base bit
+  and `a` the conditional probability that `e` is closed given agreement on `F` and on the
+  coordinates revealed before with `base` updated by the path. -/
 noncomputable def flipBaseProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base : ConfigSpace E) (z : E) : {R : Finset E} → TripleOrder R → ℝ
   | _, .done => 0
@@ -2849,7 +2928,10 @@ noncomputable def flipBaseProb (μ : ConfigSpace E → ℝ) (F : Finset E)
         · simp [hb, iho]
         · simp [hb, ihc]
 
-/-- The product of cross weights along a realized schedule. -/
+/-- The product, over the entries `(e, mode)` of a schedule, of
+  `crossTripleWeight mode a q r (base e) (left e) (right e)`, where `a`, `q`, `r` are the
+  conditional probabilities that `e` is closed given agreement on `F` and on the coordinates of the
+  earlier entries with, respectively, `base`, `left` and `right`. -/
 noncomputable def crossScheduleProduct (μ : ConfigSpace E → ℝ) :
     Finset E → ConfigSpace E → ConfigSpace E → ConfigSpace E →
       List (E × TripleMode) → ℝ
@@ -2860,7 +2942,10 @@ noncomputable def crossScheduleProduct (μ : ConfigSpace E → ℝ) :
           (base e) (left e) (right e) *
         crossScheduleProduct μ (insert e F) base left right tail
 
-/-- The product of cross weights along a fixed schedule. -/
+/-- The product, over the entries `p = (e, mode)` of `schedule`, of
+  `crossTripleWeight mode a q r (base e) (left e) (right e)`, where `a`, `q`, `r` are the
+  conditional probabilities that `e` is closed given agreement on `F` and on the coordinates of the
+  entries before the first occurrence of `p` with, respectively, `base`, `left` and `right`. -/
 noncomputable def staticCrossScheduleProduct (μ : ConfigSpace E → ℝ)
     (F : Finset E) (base left right : ConfigSpace E)
     (schedule : List (E × TripleMode)) : ℝ :=
@@ -3018,7 +3103,12 @@ lemma tripleCube_frozenCrossCodeAtom_toReal_eq_crossTripleJointProb
   exact tripleLabelCube_frozenCrossRawAtom_toReal_eq_crossTripleJointProb
     μ hpos S base left right
 
-/-- The conditional probability of the target given the base along a causal order. -/
+/-- The marginal weight of `target` in the paired coupling along `S` from the revealed set `F`: the
+  sum over all paths of base bits through `S` of the product of the weights
+  `splitWeight flag a q b (target e)` at the nodes `e` of the path, where `flag` is the independence
+  flag of the node, `b` the base bit, and `a`, `q` the conditional probabilities that `e` is closed
+  given agreement on `F` and on the coordinates revealed before with, respectively, `base` updated
+  by the path and `target`. -/
 noncomputable def targetProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base target : ConfigSpace E) : {R : Finset E} → CausalOrder R → ℝ
   | _, .done => 1
@@ -3030,7 +3120,11 @@ noncomputable def targetProb (μ : ConfigSpace E → ℝ) (F : Finset E)
         + splitWeight active a q true (target e) *
           targetProb μ (insert e F) (Function.update base e true) target opened
 
-/-- The joint probability of `(base, target)` along a causal order. -/
+/-- The weight of `(base, target)` in the paired coupling along `S` from the revealed set `F`: the
+  product, over the nodes `e` on the path of `base` through `S`, of
+  `splitWeight flag a q (base e) (target e)`, where `flag` is the independence flag of the node and
+  `a`, `q` are the conditional probabilities that `e` is closed given agreement on `F` and on the
+  coordinates revealed before with, respectively, `base` and `target`. -/
 noncomputable def jointProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base target : ConfigSpace E) : {R : Finset E} → CausalOrder R → ℝ
   | _, .done => 1
@@ -3044,7 +3138,9 @@ noncomputable def jointProb (μ : ConfigSpace E → ℝ) (F : Finset E)
         splitWeight independent a q false (target e) *
           jointProb μ (insert e F) base target closed
 
-/-- The probability that the target follows the driver configuration along the causal order. -/
+/-- The product, over the nodes `e` on the path of `driver` through `S`, of `bitWeight q (target e)`
+  (`q` if `target e` is closed, `1 - q` if it is open), where `q` is the conditional probability
+  that `e` is closed given agreement with `target` on `F` and on the coordinates revealed before. -/
 noncomputable def pathProb (μ : ConfigSpace E → ℝ) (F : Finset E)
     (driver target : ConfigSpace E) : {R : Finset E} → CausalOrder R → ℝ
   | _, .done => 1
@@ -3146,7 +3242,10 @@ lemma idxOf_fst_realizedSchedule (S : CausalOrder (Finset.univ : Finset E))
   rw [show l.map Prod.fst = realizedList S base from realizedSchedule_map_fst S base] at hidx
   exact hidx
 
-/-- The product of split weights along a realized schedule. -/
+/-- The product, over the entries `(e, flag)` of a schedule, of
+  `splitWeight flag a q (base e) (target e)`, where `a`, `q` are the conditional probabilities that
+  `e` is closed given agreement on `F` and on the coordinates of the earlier entries with,
+  respectively, `base` and `target`. -/
 noncomputable def scheduleProduct (μ : ConfigSpace E → ℝ) :
     Finset E → ConfigSpace E → ConfigSpace E → List (E × Bool) → ℝ
   | _, _, _, [] => 1
@@ -3155,7 +3254,10 @@ noncomputable def scheduleProduct (μ : ConfigSpace E → ℝ) :
           (condProbClosed μ F target e) (base e) (target e) *
         scheduleProduct μ (insert e F) base target tail
 
-/-- The product of split weights along a fixed schedule. -/
+/-- The product, over the entries `p = (e, flag)` of `schedule`, of
+  `splitWeight flag a q (base e) (target e)`, where `a`, `q` are the conditional probabilities that
+  `e` is closed given agreement on `F` and on the coordinates of the entries before the first
+  occurrence of `p` with, respectively, `base` and `target`. -/
 noncomputable def staticScheduleProduct (μ : ConfigSpace E → ℝ)
     (F : Finset E) (base target : ConfigSpace E) (schedule : List (E × Bool)) : ℝ :=
   (schedule.map fun p =>
@@ -4665,7 +4767,11 @@ lemma jointProb_zero_support_univ (μ : ConfigSpace E → ℝ) (T : DecisionTree
   jointProb_zero_support μ T ∅ Finset.univ base base target
     (by simp) (by simp) (by simp [Agree]) hnz
 
-/-- The integral of an observable of the target along a causal order. -/
+/-- The sum defining `targetProb` (over the paths of base bits through `S` from the revealed set
+  `F`) with each split weight written as a Lebesgue measure: at a node `e` with thresholds `a` (base
+  path) and `q` (`target`), the base bit `b` has weight `|I_a(b)| |I_q(target e)|` if `e` is
+  resampled independently and `|I_a(b) ∩ I_q(target e)|` otherwise, where
+  `I_c(b) = thresholdInterval c b` and `|·|` is Lebesgue measure. -/
 noncomputable def targetIntegral (μ : ConfigSpace E → ℝ) (F : Finset E)
     (base target : ConfigSpace E) : {R : Finset E} → CausalOrder R → ℝ
   | _, .done => 1
@@ -5148,8 +5254,9 @@ lemma jointProb_extendDecisionTreeAt_card_eq_mul_mass
   rw [extendDecisionTreeAt_card_univ_eq_allIndependent]
   exact jointProb_allIndependent_empty_eq_mul_mass μ hpos hμ1 base target _
 
-/-- The pair energy at step `t`: the sum over coupled pairs of the squared increment of the decision
-  tree's value. -/
+/-- The pair energy at step `t`: the sum over all pairs `(base, target)` of
+  `(T.evalR base - T.evalR target) ^ 2` times `jointProb μ ∅ base target` along the causal order
+  `extendDecisionTreeAt t T base univ`. -/
 noncomputable def causalPairEnergy (μ : ConfigSpace E → ℝ)
     (T : DecisionTree E) (t : ℕ) : ℝ :=
   ∑ base, ∑ target, (T.evalR base - T.evalR target) ^ 2 *
@@ -5279,7 +5386,9 @@ lemma causalPairEnergy_succ_sub_le_abs
     (evalR_sqdiff_sub_sqdiff_le_abs T base left right)
     (tripleJointProb_nonneg μ hpos _ base left right)
 
-/-- The absolute jump at step `t` summed over coupled triples. -/
+/-- The absolute jump at step `t`: the sum over all triples `(base, left, right)` of
+  `|T.evalR right - T.evalR left|` times `tripleJointProb μ ∅ base left right` along the triple
+  order `extendDecisionTreeTriple (some t) T base univ`. -/
 noncomputable def causalAbsJump (μ : ConfigSpace E → ℝ)
     (T : DecisionTree E) (t : ℕ) : ℝ :=
   ∑ base, ∑ left, ∑ right, |T.evalR right - T.evalR left| *
@@ -5386,7 +5495,9 @@ lemma tripleJoint_right_energy_eq_causalPairEnergy
   rw [extendDecisionTreeTriple_rightOrder]
   rw [extendDecisionTreeAt_univ_seed_congr (t + 1) T seed base]
 
-/-- The triple jump at step `t` for configurations agreeing with `seed`. -/
+/-- The triple jump at step `t`: the sum over all triples `(base, left, right)` of
+  `|T.evalR right - T.evalR left|` times `tripleJointProb μ ∅ base left right` along the single
+  triple order `extendDecisionTreeTriple (some t) T seed univ` built from `seed`. -/
 noncomputable def causalTripleJump (μ : ConfigSpace E → ℝ)
     (T : DecisionTree E) (t : ℕ) (seed : ConfigSpace E) : ℝ :=
   let S := extendDecisionTreeTriple (some t) T seed
@@ -5618,14 +5729,17 @@ lemma decisionTreeAt_mixed_diag_eq_mean (μ : ConfigSpace E → ℝ)
       (extendDecisionTreeAt t T base (Finset.univ : Finset E)) = Lindeberg.mean μ g :=
   sum_diag_targetIntegral_eq_mean μ hpos hμ1 base _ g
 
-/-- The absolute step increment of `f` on the fiber of the labels `U`. -/
+/-- The average over uniform labels `V ∈ [0, 1]^n` of `|f(Y_t) - f(Y_{t-1})|`, where `Y_s` is the
+  configuration decoded by `codeMap μ σ` from the labels equal to `V` at positions `< s` and to `U`
+  elsewhere (`ℕ` subtraction, so the average is `0` at `t = 0`). -/
 noncomputable def fiberAbsStep (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (U : Fin n → ℝ) (t : ℕ) : ℝ :=
   ∫ V, |f (codeMap μ (σ : Fin n → E) (GrandCoupling.Wt U V t))
       - f (codeMap μ (σ : Fin n → E) (GrandCoupling.Wt U V (t - 1)))|
     ∂(GrandCoupling.Vcube n)
 
-/-- The fiber average of the observable `g` given the labels `U`. -/
+/-- The average over uniform labels `V ∈ [0, 1]^n` of `g(Y_s)`, where `Y_s` is the configuration
+  decoded by `codeMap μ σ` from the labels equal to `V` at positions `< s` and to `U` elsewhere. -/
 noncomputable def fiberObservable (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (g : ConfigSpace E → ℝ) (U : Fin n → ℝ) (s : ℕ) : ℝ :=
   ∫ V, g (codeMap μ (σ : Fin n → E) (GrandCoupling.Wt U V s))
@@ -6249,14 +6363,19 @@ lemma realized_step_fiber_le {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ
   unfold fiberAbsStep fiberObservable
   exact AdaptiveTau.step_fiber_le hpos hmono (realizedEquiv S base) hf hfC t ht htn U
 
-/-- The absolute adaptive step increment of `f` on the fiber of `U`. -/
+/-- The average over uniform labels `V ∈ [0, 1]^n` of `|f(Y_t) - f(Y_{t-1})|`, where `Y_s` is the
+  configuration decoded by `codeMap μ σ` from the adaptive mixture `adaptWt U V m s` (`V` at
+  positions `< s`, `U` at positions in `[s, m)`, `V` from `m` on); `ℕ` subtraction, so the average
+  is `0` at `t = 0`. -/
 noncomputable def fiberAdaptAbsStep (μ : ConfigSpace E → ℝ) {n : ℕ}
     (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ) (U : Fin n → ℝ) (m t : ℕ) : ℝ :=
   ∫ V, |f (codeMap μ (σ : Fin n → E) (AdaptMConditional.adaptWt U V m t))
       - f (codeMap μ (σ : Fin n → E)
           (AdaptMConditional.adaptWt U V m (t - 1)))| ∂(GrandCoupling.Vcube n)
 
-/-- The fiber average of `g` under the adaptive mixture. -/
+/-- The average over uniform labels `V ∈ [0, 1]^n` of `g(Y_s)`, where `Y_s` is the configuration
+  decoded by `codeMap μ σ` from the adaptive mixture `adaptWt U V m s` (`V` at positions `< s`, `U`
+  at positions in `[s, m)`, `V` from `m` on). -/
 noncomputable def fiberAdaptObservable (μ : ConfigSpace E → ℝ) {n : ℕ}
     (σ : Fin n ≃ E) (g : ConfigSpace E → ℝ) (U : Fin n → ℝ) (m s : ℕ) : ℝ :=
   ∫ V, g (codeMap μ (σ : Fin n → E) (AdaptMConditional.adaptWt U V m s))

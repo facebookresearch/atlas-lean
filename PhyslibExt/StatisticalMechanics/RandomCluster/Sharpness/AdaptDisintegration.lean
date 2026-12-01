@@ -18,7 +18,7 @@ the conditional hypothesis `AdaptCondBBB` for monotonic measures.
 
 ## i. Overview
 
-Swapping the two coordinate copies between steps `s` and `m` (`sw2`, `selMap2`) writes each step of
+Swapping the two coordinate copies outside steps `[s, m)` (`sw2`, `selMap2`) writes each step of
 the adaptive telescope as an integral over fibers (`fiberStep`, `fiberDiag`, `fiberCross`). FKG on
 each fiber of a monotonic measure gives `adsD_adaptStepCovBound_of_condBBB`. `adsD_tree_osss_sharp`
 and `adsD_fk_q2_sharp` are conditional on `AdaptCondBBB`. This file is one step of the OSSS chain
@@ -67,8 +67,9 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Coordinate swaps -/
 
-/-- The involution of `Fin n ⊕ Fin n` swapping the two copies of the coordinates with index in `[s,
-  m)`. -/
+/-- The involution of `Fin n ⊕ Fin n` swapping the two copies of each coordinate with index outside
+  `[s, m)` (index `< s` or `≥ m`) and fixing both copies of each coordinate with index in
+  `[s, m)`. -/
 def sw2 (n s m : ℕ) : Fin n ⊕ Fin n → Fin n ⊕ Fin n
   | Sum.inl i => if (i : ℕ) < s ∨ (i : ℕ) ≥ m then Sum.inr i else Sum.inl i
   | Sum.inr i => if (i : ℕ) < s ∨ (i : ℕ) ≥ m then Sum.inl i else Sum.inr i
@@ -85,8 +86,8 @@ noncomputable def sw2Equiv (n s m : ℕ) : Equiv.Perm (Fin n ⊕ Fin n) := (sw2_
 lemma sw2Equiv_symm_apply (n s m : ℕ) (x : Fin n ⊕ Fin n) :
     (sw2Equiv n s m).symm x = sw2 n s m x := rfl
 
-/-- The map selecting the first copy after the coordinate swap: it assembles the coordinates used by
-  step `m` from two independent samples. -/
+/-- The first copy after the coordinate swap `sw2Equiv n s m`: the pair of samples `(U, V)` is sent
+  to the vector equal to `U` on the coordinates with index in `[s, m)` and to `V` elsewhere. -/
 noncomputable def selMap2 (n s m : ℕ) : ((Fin n → ℝ) × (Fin n → ℝ)) → (Fin n → ℝ) :=
   fun p => projInl n
     ((MeasurableEquiv.piCongrLeft (fun _ : Fin n ⊕ Fin n => ℝ) (sw2Equiv n s m)) (combine n p))
@@ -375,27 +376,38 @@ lemma adsD_adapt_step_fiber_le {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < 
 
 /-! ## C. Fiber quantities and the conditional hypothesis -/
 
-/-- The value of the adaptive telescope step `t` on the fiber of `U`. -/
+/-- The adaptive telescope step `t` on the fiber of `U`: the expectation of `|f(X_{t+1}) - f(X_t)|`
+  over a uniform sample `V` of `[0, 1]^n`, where `X_s` is the configuration coded from
+  `adaptWt U V (stopVal μ σ f U) s`. -/
 noncomputable def fiberStep (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (t : ℕ) (U : Fin n → ℝ) : ℝ :=
   ∫ V, |f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) (t+1)))
         - f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) t))| ∂(Vcube n)
 
-/-- The diagonal fiber term for coordinate `e` at step `s`. -/
+/-- The diagonal fiber term for coordinate `e` at step `s`: the expectation of `f(X_s) * ω_e(X_s)`
+  over a uniform sample `V` of `[0, 1]^n`, where `X_s` is the configuration coded from
+  `adaptWt U V (stopVal μ σ f U) s` and `ω_e` is the indicator that `e` is open. -/
 noncomputable def fiberDiag (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (e : E) (s : ℕ) (U : Fin n → ℝ) : ℝ :=
   ∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s))
         * Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s)) ∂(Vcube n)
 
-/-- The cross fiber term for coordinate `e` between steps `s₁` and `s₂`. -/
+/-- The cross fiber term for coordinate `e` between steps `s₁` and `s₂`: the expectation of
+  `f(X_{s₁})` times the expectation of `ω_e(X_{s₂})`, both over a uniform sample `V` of `[0, 1]^n`,
+  where `X_s` is the configuration coded from `adaptWt U V (stopVal μ σ f U) s` and `ω_e` is the
+  indicator that `e` is open. -/
 noncomputable def fiberCross (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (e : E) (s₁ s₂ : ℕ) (U : Fin n → ℝ) : ℝ :=
   (∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s₁)) ∂(Vcube n))
     * (∫ V, Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s₂))
         ∂(Vcube n))
 
-/-- The adaptive conditional covariance hypothesis: for every step, the conditional cross terms are
-  bounded by the diagonal ones. -/
+/-- The proposition that for every step `t < n`, with `e = σ t`, `ω_e` the indicator that `e` is
+  open, `M(g) = Lindeberg.mean μ g = ∑ ω, g ω * μ ω`, `T(U) = truncInd μ σ f U (t + 1)` and
+  integrals over `U` uniform on `[0, 1]^n`: the integrals of `fiberDiag μ σ f e t U * T(U)` and of
+  `fiberDiag μ σ f e (t + 1) U * T(U)` both equal `M(f ω_e) * ∫ T`, and the integrals of
+  `fiberCross μ σ f e t (t + 1) U * T(U)` and of `fiberCross μ σ f e (t + 1) t U * T(U)` are both
+  at least `M(f) * M(ω_e) * ∫ T`. -/
 def AdaptCondBBB (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ) :
     Prop :=
   ∀ (t : ℕ) (htn : t < n),

@@ -20,7 +20,9 @@ box, for an FKG measure on an edge set embedded in `ℤ^d`.
 ## i. Overview
 
 `crossIndG` is the crossing indicator from the site `o` to the boundary of the box of radius `n`,
-and `boxRevealG` is the revealment of an edge by the boundary exploration started at distance `k`.
+and `boxRevealG` is the sum over the two endpoints of an edge of the `μ`-weighted sums of the
+indicators that they are connected to the boundary of the box of radius `k`; for nonnegative `μ`,
+it bounds the revealment of that edge by the boundary exploration started at distance `k`.
 Averaging the OSSS inequality over the starting radius gives `hcov_lattice_mass` and its
 random-cluster case `fk_q2_hcov_lattice`. These hold under the FKG lattice condition and the
 geometric embedding hypotheses only.
@@ -67,8 +69,11 @@ noncomputable def crossIndG (edge : E → Sym2 (Site d)) (o : Site d) (n : ℕ) 
   (crossEvent edge o (vertexBoundary d n)).indicator (fun _ => (1 : ℝ))
 
 open Classical in
-/-- The revealment of edge `e` by the exploration of the crossing event from the boundary of the box
-  of radius `k`. -/
+/-- The sum, over the two endpoints `endU e` and `endV e` of the edge `e`, of
+  `Lindeberg.mean μ` (the weighted sum `∑ ω, · * μ ω`) of the indicator that the endpoint is
+  connected by open edges (of the configuration lifted to `ℤ^d` by `edge`) to the vertex boundary
+  of the box of radius `k`; for nonnegative `μ`, it bounds the revealment of `e` by the exploration
+  of the crossing event started from that boundary. -/
 noncomputable def boxRevealG (μ : ConfigSpace E → ℝ)
     (edge : E → Sym2 (Site d)) (endU endV : E → Site d)
     (k : ℕ) (e : E) : ℝ :=

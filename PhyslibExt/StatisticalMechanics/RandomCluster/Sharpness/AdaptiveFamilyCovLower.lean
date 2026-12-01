@@ -20,10 +20,12 @@ function, and the resulting covariance lower bound for the random-cluster model.
 
 ## i. Overview
 
-`AdaptiveFamilyOSSS` is the averaged OSSS inequality for a family `Tf`. It holds for FKG measures by
-`adaptiveFamilyOSSS_of_causal`. The bare version without the monotonicity hypotheses,
-`BareAdaptiveFamilyOSSS`, is FALSE in general: `bareAdaptiveFamilyOSSS_not_arbitrary` refutes it for
-the counterexample measure `StepCov.Counterexample.muU`. The `_unconditional` headlines need only
+`AdaptiveFamilyOSSS` asserts that every tree of a family `Tf` computes `f` and satisfies the OSSS
+inequality. For positive normalized FKG weights `μ` and monotone `f`, it holds for every family
+whose trees all compute `f` (`adaptiveFamilyOSSS_of_causal`). The bare version without the
+requirement that the trees compute `f`, `BareAdaptiveFamilyOSSS`, is FALSE in general:
+`bareAdaptiveFamilyOSSS_not_arbitrary` refutes it for the uniform measure
+`StepCov.Counterexample.muU` and a constant tree. The `_unconditional` headlines need only
 FKG, monotonicity and a bound `D` on the average revealment.
 
 ## ii. Key results
@@ -31,7 +33,8 @@ FKG, monotonicity and a bound `D` on the average revealment.
 - `var_le_avg_adaptive_reveal_mul_sum_cov_unconditional`: `Var f ≤ D ∑ Cov` (FKG and revealment
   bound only).
 - `fk_q2_cov_lower_bound_of_adaptive_family_unconditional`: `θ(1 - θ) / D ≤ ∑ Cov` for `q = 2`.
-- `bareAdaptiveFamilyOSSS_not_arbitrary`: the bare family OSSS fails without monotonicity.
+- `bareAdaptiveFamilyOSSS_not_arbitrary`: the bare family OSSS can fail for trees that do not
+  compute `f` (a constant tree, under the uniform measure on two bits).
 
 ## iii. Table of contents
 
@@ -64,15 +67,22 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Family OSSS predicates -/
 
-/-- The averaged OSSS inequality for a family of decision trees computing `f`, with no monotonicity
-  assumption; false in general (see `bareAdaptiveFamilyOSSS_not_arbitrary`). -/
+/-- The proposition that every tree `Tf k` of the family satisfies the OSSS inequality for `f`:
+  `Var_μ(f) ≤ ∑ₑ δₑ(Tf k) Cov_μ(f, ω_e)`, where, with `M(g) = ∑ ω, g ω * μ ω`,
+  `Var_μ(f) = M(f²) - M(f)²`, `Cov_μ(f, g) = M(f g) - M(f) M(g)` and `δₑ(Tf k)` is `M` of the
+  indicator that `Tf k` queries `e` (the variance, covariances and revealments when `μ` is a
+  probability mass function). The trees are not required to compute `f`; false in general (see
+  `bareAdaptiveFamilyOSSS_not_arbitrary`). -/
 def BareAdaptiveFamilyOSSS {μ : ConfigSpace E → ℝ} {κ : Type*}
     (Tf : κ → DecisionTree E) (f : ConfigSpace E → ℝ) : Prop :=
   ∀ k, Lindeberg.var μ f ≤
     ∑ e, revealmentMu μ (Tf k) e * Lindeberg.cov μ f (Lindeberg.coord e)
 
-/-- The averaged OSSS inequality for a family of decision trees computing the monotone function
-  `f`. -/
+/-- The proposition that every tree `Tf k` of the family computes `f` (`(Tf k).evalR = f`) and
+  satisfies the OSSS inequality `Var_μ(f) ≤ ∑ₑ δₑ(Tf k) Cov_μ(f, ω_e)`, with `Var_μ`, `Cov_μ` and
+  `δₑ` formed from the weighted sums `∑ ω, g ω * μ ω` as in `BareAdaptiveFamilyOSSS` (the
+  variance, covariances and revealments when `μ` is a probability mass function); `f` need not be
+  monotone. -/
 def AdaptiveFamilyOSSS {μ : ConfigSpace E → ℝ} {κ : Type*}
     (Tf : κ → DecisionTree E) (f : ConfigSpace E → ℝ) : Prop :=
   (∀ k, (Tf k).evalR = f) ∧ BareAdaptiveFamilyOSSS (μ := μ) Tf f

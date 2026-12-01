@@ -191,7 +191,7 @@ lemma torusEdgeOfCode_surjective (L : ℕ) [Fact (2 < L)] :
         left
         exact ⟨rfl, Prod.ext (by linear_combination h0) h1⟩
 
-/-- The bijection between edge codes and torus edges. -/
+/-- The bijection `torusEdgeOfCode` from edge codes to the edges of the torus. -/
 noncomputable def torusEdgeCodeEquiv (L : ℕ) [Fact (2 < L)] :
     TorusEdgeCode L ≃ TorusAmbientEdge L :=
   Equiv.ofBijective (torusEdgeOfCode L)

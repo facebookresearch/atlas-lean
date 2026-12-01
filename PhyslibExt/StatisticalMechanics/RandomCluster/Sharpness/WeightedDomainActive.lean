@@ -50,7 +50,9 @@ variable (iota : Vin -> Vout)
 
 /-! ## A. Active inner restriction -/
 
-/-- The restriction of an outer active-edge configuration to the active edges of the inner graph. -/
+/-- The restriction of a configuration `rho` on the edges of `Gout` to the edges of `Gin`, read
+  through `iota`: each edge `e` of `Gin` gets the state under `rho` of its image `Sym2.map iota e`,
+  an edge of `Gout` by the adjacency match `hadjm`. -/
 def ocd_innerRestrictActive
     (hadjm : ocd_AdjMatch Gin Gout iota)
     (rho : ConfigSpace Gout.edgeSet) : ConfigSpace Gin.edgeSet :=

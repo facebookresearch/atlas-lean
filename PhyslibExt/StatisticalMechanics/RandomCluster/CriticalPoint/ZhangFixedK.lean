@@ -64,8 +64,9 @@ open StatMech.RSW.Box
 
 /-! ## A. Symmetries -/
 
-/-- Rotation by a quarter turn as an isomorphism of open subgraphs induced on the box of radius
-  `N`. -/
+/-- The graph isomorphism `x ↦ rot90Inv x`, the inverse quarter turn `(a, b) ↦ (b, -a)`, from the
+  open subgraph of the rotated configuration `kdi_rotConfig omega` induced on the box of radius `N`
+  to the open subgraph of `omega` induced on the same box. -/
 noncomputable def zfk_rotBoxIso
     (omega : ConfigSpace (Sym2 (Site 2))) (N : ℕ) :
     openSubgraphInduce 2 (kdi_rotConfig omega) (box 2 N) ≃g
@@ -92,7 +93,9 @@ lemma zfk_rot_connectedWithin_box_iff
         ⟨rot90Inv y, rot90Inv_mem_box N y.2⟩ := by
   exact (zfk_rotBoxIso omega N).reachable_iff.symm
 
-/-- Translation by `t` as an isomorphism of open subgraphs. -/
+/-- The graph isomorphism `x ↦ x + t` from the open subgraph of the translated configuration
+  `translateConfig t omega`, whose edge `e` has the state of `e + t` in `omega`, to the open
+  subgraph of `omega`. -/
 noncomputable def zfk_translateOpenIso (t : Site 2)
     (omega : ConfigSpace (Sym2 (Site 2))) :
     openSubgraph 2 (translateConfig t omega) ≃g openSubgraph 2 omega where
@@ -162,7 +165,9 @@ lemma zfk_shift_mem_rightSquare_iff (N : ℕ) (x : Site 2) :
   rw [zfk_leftSquare, ← hR]
   exact cti_mem_rect_translate (-(N : ℤ)) N (-(N : ℤ)) N ![1, 0] x
 
-/-- Translation by one step to the right as a homomorphism of induced open subgraphs. -/
+/-- The graph homomorphism `x ↦ x + (1, 0)` from the open subgraph of
+  `translateConfig ![1, 0] omega` induced on the square `[-N, N]²` to the open subgraph of `omega`
+  induced on `[-N + 1, N + 1] × [-N, N]`. -/
 noncomputable def zfk_shiftRightHom (N : ℕ)
     (omega : ConfigSpace (Sym2 (Site 2))) :
     openSubgraphInduce 2 (translateConfig (![1, 0] : Site 2) omega)
@@ -175,7 +180,9 @@ noncomputable def zfk_shiftRightHom (N : ℕ)
     rw [openSubgraphInduce_adj, openSubgraph_adj] at hxy ⊢
     exact (cti_isOpenEdge_translate (![1, 0] : Site 2) omega x y).mp hxy
 
-/-- The inverse of the right shift, as a homomorphism of induced open subgraphs. -/
+/-- The graph homomorphism `x ↦ x - (1, 0)` from the open subgraph of `omega` induced on
+  `[-N + 1, N + 1] × [-N, N]` to the open subgraph of `translateConfig ![1, 0] omega` induced on the
+  square `[-N, N]²`, inverse to `zfk_shiftRightHom`. -/
 noncomputable def zfk_shiftRightHomInv (N : ℕ)
     (omega : ConfigSpace (Sym2 (Site 2))) :
     openSubgraphInduce 2 omega (zfk_rightSquare N) →g
@@ -234,26 +241,30 @@ def zfk_RightArmFrom (omega : ConfigSpace (Sym2 (Site 2))) (y : Site 2) (N : ℕ
     ConnectedWithin 2 omega (zfk_rightSquare N)
       ⟨y, hy⟩ ⟨(b : Site 2), StatMech.RSW.Box.rightSide_subset b.2⟩
 
-/-- A left arm from the central box and a right arm from the shifted central box both occur. -/
+/-- The event that some site `x` of the box of radius `k` and some site `y` of that box shifted one
+  step to the right both lie in infinite clusters, `x` is joined to the left side of the square
+  `[-N, N]²` by an open path inside it, and `y` is joined to the right side of the square
+  `[-N + 1, N + 1] × [-N, N]` by an open path inside it. -/
 def zfk_ArmPairEvent (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {omega | ∃ x ∈ box 2 k, ∃ y ∈ zfk_rightCentralBox k,
     (cluster 2 omega x).Infinite ∧ (cluster 2 omega y).Infinite ∧
       zfk_LeftArmFrom omega x N ∧ zfk_RightArmFrom omega y N}
 
-/-- Some site of the central box is in an infinite cluster and reaches the left side of the left
-  square. -/
+/-- The event that some site of the box of radius `k` lies in an infinite cluster and is joined to
+  the left side of the square `[-N, N]²` by an open path inside that square. -/
 def zfk_LeftArmEvent (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {omega | ∃ x ∈ box 2 k,
     (cluster 2 omega x).Infinite ∧ zfk_LeftArmFrom omega x N}
 
-/-- Some site of the shifted central box is in an infinite cluster and reaches the right side of the
-  right square. -/
+/-- The event that some site of the box of radius `k` shifted one step to the right lies in an
+  infinite cluster and is joined to the right side of the square `[-N + 1, N + 1] × [-N, N]` by an
+  open path inside that square. -/
 def zfk_RightArmEvent (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {omega | ∃ y ∈ zfk_rightCentralBox k,
     (cluster 2 omega y).Infinite ∧ zfk_RightArmFrom omega y N}
 
-/-- Some site of the central box is in an infinite cluster and reaches the top side inside the
-  square. -/
+/-- The event that some site of the box of radius `k` lies in an infinite cluster and is joined to
+  the top side of the square `[-N, N]²` by an open path inside that square. -/
 def zfk_TopArmEvent (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {omega | ∃ x ∈ box 2 k, (cluster 2 omega x).Infinite ∧
     ∃ (hx : x ∈ zfk_leftSquare N)
@@ -262,8 +273,8 @@ def zfk_TopArmEvent (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
       ConnectedWithin 2 omega (zfk_leftSquare N)
         ⟨(a : Site 2), StatMech.RSW.Box.topSide_subset a.2⟩ ⟨x, hx⟩}
 
-/-- Some site of the central box is in an infinite cluster and reaches the right side inside the
-  square. -/
+/-- The event that some site of the box of radius `k` lies in an infinite cluster and is joined to
+  the right side of the square `[-N, N]²` by an open path inside that square. -/
 def zfk_CenteredRightArmEvent (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {omega | ∃ x ∈ box 2 k, (cluster 2 omega x).Infinite ∧
     ∃ (hx : x ∈ zfk_leftSquare N)
@@ -272,8 +283,8 @@ def zfk_CenteredRightArmEvent (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
       ConnectedWithin 2 omega (zfk_leftSquare N)
         ⟨(a : Site 2), StatMech.RSW.Box.rightSide_subset a.2⟩ ⟨x, hx⟩}
 
-/-- Some site of the central box is in an infinite cluster and reaches the bottom side inside the
-  square. -/
+/-- The event that some site of the box of radius `k` lies in an infinite cluster and is joined to
+  the bottom side of the square `[-N, N]²` by an open path inside that square. -/
 def zfk_BottomArmEvent (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {omega | ∃ x ∈ box 2 k, (cluster 2 omega x).Infinite ∧
     ∃ (hx : x ∈ zfk_leftSquare N)
@@ -694,7 +705,10 @@ lemma zfk_RightArmEvent_measurableSet (k N : ℕ) :
   exact StatMech.RSW.Box.measurableSet_connectedWithin (zfk_rightSquare N) ⟨y, hyS⟩
     ⟨(b : Site 2), StatMech.RSW.Box.rightSide_subset b.2⟩
 
-/-- A left and a right arm whose infinite clusters are joined inside the matched rectangle. -/
+/-- The event that some site `x` of the box of radius `k` and some site `y` of that box shifted one
+  step to the right satisfy the conditions of `zfk_ArmPairEvent k N` (both lie in infinite clusters,
+  `x` has the left arm and `y` the right arm) and are joined to each other by an open path inside
+  the box of radius `N`, the square `[-N, N]²`. -/
 def zfk_MergedArmPairEvent (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   {omega | ∃ x ∈ box 2 k, ∃ y ∈ zfk_rightCentralBox k,
     (cluster 2 omega x).Infinite ∧ (cluster 2 omega y).Infinite ∧
@@ -758,7 +772,8 @@ lemma zfk_mergedArmPair_subset_horizontalCrossing (k N : ℕ) :
   refine ⟨a', b', ?_⟩
   exact hax'.trans (hxy'.trans hyb')
 
-/-- Both `x` and `y` are in infinite clusters but are not joined inside the matched rectangle. -/
+/-- The event that `x` and `y` both lie in infinite clusters but are not joined to each other by an
+  open path inside the box of radius `N`, the square `[-N, N]²`. -/
 def zfk_pairError (x y : Site 2) (N : ℕ) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
   ({omega | (cluster 2 omega x).Infinite} ∩
@@ -830,7 +845,7 @@ lemma zfk_rightCentralBox_finite (k : ℕ) :
 noncomputable def zfk_leftCentralFinset (k : ℕ) : Finset (Site 2) :=
   (box_finite 2 k).toFinset
 
-/-- The shifted central box, as a `Finset`. -/
+/-- The box of radius `k` shifted one step to the right, as a `Finset`. -/
 noncomputable def zfk_rightCentralFinset (k : ℕ) : Finset (Site 2) :=
   (zfk_rightCentralBox_finite k).toFinset
 
@@ -842,7 +857,8 @@ noncomputable def zfk_rightCentralFinset (k : ℕ) : Finset (Site 2) :=
     x ∈ zfk_rightCentralFinset k ↔ x ∈ zfk_rightCentralBox k := by
   rw [zfk_rightCentralFinset, Set.Finite.mem_toFinset]
 
-/-- The union of the pair errors over the two central boxes. -/
+/-- The event that `zfk_pairError x y N` occurs for some site `x` of the box of radius `k` and some
+  site `y` of that box shifted one step to the right (the union of these pair errors). -/
 def zfk_pairErrorUnion (k N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   ⋃ x ∈ zfk_leftCentralFinset k, ⋃ y ∈ zfk_rightCentralFinset k,
     zfk_pairError x y N
@@ -967,7 +983,9 @@ lemma zfk_fixedK_contradiction
 
 /-! ## C. Arm probabilities -/
 
-/-- The lower bound `1 - (1 - P(box hits ∞)) ^ (1/4)` for each arm event. -/
+/-- The number `1 - (1 - P(box hits ∞)) ^ (1/4)`, where `P` is bond percolation at `p = 1/2`
+  (`halfMeasure`) and `box hits ∞` is the event that some site of the box of radius `k` lies in an
+  infinite cluster; it is the lower bound used for each arm probability when `k ≤ N`. -/
 noncomputable def zfk_armLower (k : ℕ) : ℝ :=
   1 - (1 - halfMeasure.real (zbd_boxHitsInfinite k)) ^ ((1 : ℝ) / 4)
 
@@ -1127,13 +1145,15 @@ lemma zfk_armLower_le_right
 
 /-! ## D. Matched crossings and the contradiction -/
 
-/-- The vertical crossing event of the face rectangle matched to the rectangle `[-N, N + 1] × [-N,
-  N]`. -/
+/-- The event that the rectangle `[-N, N] × [-N - 1, N]` has an open vertical crossing; read on
+  faces, this is the face rectangle matched to the rectangle `[-N, N + 1] × [-N, N]`. -/
 def zfk_FaceVerticalEvent (N : ℕ) : Set (ConfigSpace (Sym2 (Site 2))) :=
   StatMech.RSW.Box.verticalCrossingEvent
     (-(N : ℤ)) (N : ℤ) (-(N : ℤ) - 1) (N : ℤ)
 
-/-- The face-dual vertical crossing event of the matched rectangle. -/
+/-- The event that the face-dual configuration `fci_faceDualConfig ω` has an open vertical crossing
+  of the rectangle `[-N, N] × [-N - 1, N]` (`zfk_FaceVerticalEvent N`), the face rectangle matched
+  to the matched rectangle `[-N, N + 1] × [-N, N]`. -/
 noncomputable def zfk_FaithfulDualVerticalEvent (N : ℕ) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
   fci_faceDualConfig ⁻¹' zfk_FaceVerticalEvent N
@@ -1170,8 +1190,9 @@ lemma zfk_faithfulDualVertical_prob_eq_matched (N : ℕ) :
         (-(N : ℤ) - 1) (N : ℤ) (-(N : ℤ)) (N : ℤ)
         (![1, 0] : Site 2) hmeasSwap
 
-/-- The horizontal crossing of the matched rectangle and its face-dual vertical crossing are
-  disjoint. -/
+/-- The proposition that the horizontal crossing event of the matched rectangle
+  `[-N, N + 1] × [-N, N]` and its face-dual vertical crossing event
+  `zfk_FaithfulDualVerticalEvent N` are disjoint. -/
 def zfk_FaithfulMatchedExclusive (N : ℕ) : Prop :=
   Disjoint
     (StatMech.RSW.Box.horizontalCrossingEvent

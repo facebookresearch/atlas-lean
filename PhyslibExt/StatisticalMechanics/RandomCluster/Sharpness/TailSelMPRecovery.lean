@@ -188,7 +188,9 @@ lemma tsc_acp_join_tail {n : ℕ} (t : ℕ) (A : {i : Fin n // (i : ℕ) < t} �
   unfold acp_join ubfSplit
   rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply]; simp [hi]
 
-/-- The recovery map inverting the tail selection on the piece where the stopping value is `k`. -/
+/-- The recovery map, with values piece indices: the stopping value `stopVal μ σ f` at the join of
+  the head `A` with the coordinates of `W` of index at least `t`. At `s = t` it recovers, from the
+  output of the tail selection on the piece where the stopping value is `k`, the index `k`. -/
 noncomputable def tsc_recover (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (t : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ)
     (W : Fin n → ℝ) : ℕ :=

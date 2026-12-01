@@ -62,7 +62,8 @@ def torusDualConfig (L : ℕ)
     ConfigSpace (Sym2 (ZMod L × ZMod L)) :=
   fun e => !(ω (Sym2.map (torusQuarterTurn L) e))
 
-/-- The quarter turn acting on edges of the torus. -/
+/-- The quarter turn `(x, y) ↦ (y, -x)` acting on unordered pairs of torus sites, as an
+  equivalence. -/
 def torusQuarterTurnEdge (L : ℕ) :
     Sym2 (ZMod L × ZMod L) ≃ Sym2 (ZMod L × ZMod L) where
   toFun := Sym2.map (torusQuarterTurn L)
@@ -164,7 +165,9 @@ noncomputable def torusPrimalWeight (L : ℕ) [Fact (2 < L)] (p q : ℝ)
   edgeProductCount p (onsTorusGraph L).edgeFinset.card K.edgeSet.ncard *
     q ^ Nat.card K.ConnectedComponent
 
-/-- The dual random-cluster weight of a spanning subgraph of the torus at the dual parameter. -/
+/-- The random-cluster weight, at the given parameters `p` and `q`, of the dual of a spanning
+  subgraph `K` of the torus: `p ^ (m - e) * (1 - p) ^ e * q ^ F`, where `m` is the number of torus
+  edges, `e` the number of edges of `K` and `F` the geometric face count of `K`. -/
 noncomputable def torusDualWeight (L : ℕ) [Fact (2 < L)] (p q : ℝ)
     (K : SimpleGraph (ZMod L × ZMod L)) : ℝ :=
   edgeProductCount p (onsTorusGraph L).edgeFinset.card

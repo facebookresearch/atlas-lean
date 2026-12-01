@@ -171,7 +171,9 @@ noncomputable def torusAmbientEventProbability (L : ℕ) [Fact (2 < L)]
   ∑ omega : TorusAmbientConfig L,
     if omega ∈ A then torusAmbientProbability L p q omega else 0
 
-/-- The image of an event under the coordinate swap. -/
+/-- The event consisting of the configurations `omega` whose coordinate swap
+  `torusAmbientSwapConfig L omega` lies in `A`; since the swap is an involution, this is also the
+  image of `A` under the swap. -/
 noncomputable def torusAmbientRotatedEvent (L : ℕ) [Fact (2 < L)]
     (A : Finset (TorusAmbientConfig L)) : Finset (TorusAmbientConfig L) :=
   Finset.univ.filter fun omega => torusAmbientSwapConfig L omega ∈ A
@@ -193,7 +195,8 @@ lemma torusAmbientEventProbability_rotated (L : ℕ) [Fact (2 < L)]
   simpa [torusAmbientSwapConfigEquiv, mem_torusAmbientRotatedEvent,
     torusAmbientProbability_swap] using hsum
 
-/-- The configurations whose dual lies in the given event. -/
+/-- The event consisting of the configurations `omega` whose dual configuration
+  `torusCellDualAmbientConfig L omega` lies in `A`. -/
 noncomputable def torusAmbientDualPullbackEvent (L : ℕ) [Fact (2 < L)]
     (A : Finset (TorusAmbientConfig L)) : Finset (TorusAmbientConfig L) :=
   Finset.univ.filter fun omega => torusCellDualAmbientConfig L omega ∈ A
@@ -276,7 +279,10 @@ lemma torusAmbientDualPullbackEventProbability_le
 def torusSquareVertexSet (L n : ℕ) : Set (ZMod L × ZMod L) :=
   {x | x.1.val ≤ n ∧ x.2.val ≤ n}
 
-/-- An open horizontal crossing of the square `[0, n]²` inside the torus. -/
+/-- The event that `omega` has an open horizontal crossing of the square `[0, n]²` of the torus:
+  some site with first coordinate `0` is joined to some site with first coordinate `n` by a path of
+  open torus edges of `omega` whose sites all lie in the square, the set of sites whose coordinates
+  (taken in `{0, …, L - 1}`) are at most `n`. -/
 def torusSquareHorizontalCrossing (L : ℕ) [Fact (2 < L)] (n : ℕ)
     (omega : TorusAmbientConfig L) : Prop :=
   ∃ (x y : ZMod L × ZMod L)
@@ -286,7 +292,8 @@ def torusSquareHorizontalCrossing (L : ℕ) [Fact (2 < L)] (n : ℕ)
       ((FK.openSub (onsTorusGraph L) (torusAmbientConfigExtend L omega)).induce
         (torusSquareVertexSet L n)).Reachable ⟨x, hx⟩ ⟨y, hy⟩
 
-/-- The horizontal square-crossing event, as a `Finset` of torus configurations. -/
+/-- The event, as a `Finset` of torus configurations, that the square `[0, n]²` has an open
+  horizontal crossing in the sense of `torusSquareHorizontalCrossing L n`. -/
 noncomputable def torusSquareHorizontalCrossingEvent
     (L : ℕ) [Fact (2 < L)] (n : ℕ) : Finset (TorusAmbientConfig L) := by
   classical
@@ -299,7 +306,9 @@ noncomputable def torusSquareHorizontalCrossingEvent
   classical
   simp [torusSquareHorizontalCrossingEvent]
 
-/-- The vertical square-crossing event: the swap image of the horizontal one. -/
+/-- The event, as a `Finset` of torus configurations, that the coordinate swap of the configuration
+  has an open horizontal crossing of `[0, n]²`, that is, the configuration has an open path inside
+  the square from a site with second coordinate `0` to a site with second coordinate `n`. -/
 noncomputable def torusSquareVerticalCrossingEvent
     (L : ℕ) [Fact (2 < L)] (n : ℕ) : Finset (TorusAmbientConfig L) :=
   torusAmbientRotatedEvent L (torusSquareHorizontalCrossingEvent L n)

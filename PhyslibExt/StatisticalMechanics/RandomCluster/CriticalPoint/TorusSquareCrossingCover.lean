@@ -157,8 +157,9 @@ lemma torusReduceSite_mem_square (L n : ℕ) (hnL : n < L)
   rw [mem_rect] at hx
   omega
 
-/-- The reduction map restricted to the square `[0, n]²`, as a homomorphism of induced open
-  subgraphs. -/
+/-- The reduction modulo `L` restricted to the square `[0, n]²` (with `n < L`), as a homomorphism
+  from the open subgraph of the pullback of `omega` induced on the square to the open subgraph of
+  `omega` on the torus induced on `torusSquareVertexSet L n`. -/
 noncomputable def torusPlanarSquarePrimalHom (L n : ℕ) [Fact (2 < L)]
     (hnL : n < L) (omega : TorusAmbientConfig L) :
     (openSubgraph 2 (torusPlanarPullback L omega)).induce
@@ -272,8 +273,9 @@ lemma torusAmbientSwapEdgeEquiv_symm_vertical
   rw [torusAmbientSwapConfig, torusAmbientSwapEdgeEquiv_symm_vertical,
     torusCellDualAmbientConfig, torusCellCrossing_symm_horizontal]
 
-/-- The map from the face-dual open subgraph of the pullback to the swapped torus dual open
-  subgraph. -/
+/-- The reduction modulo `L` followed by the coordinate swap, as a homomorphism from the open
+  subgraph of the face-dual configuration of the pullback of `omega` to the open subgraph on the
+  torus of `torusAmbientSwapConfig L (torusCellDualAmbientConfig L omega)`. -/
 noncomputable def torusPlanarFaceDualHom
     (L : ℕ) [Fact (2 < L)] (omega : TorusAmbientConfig L) :
     openSubgraph 2 (fci_faceDualConfig (torusPlanarPullback L omega)) →g
@@ -467,7 +469,11 @@ lemma torusReduceSwapSite_mem_square (L n : ℕ) (hnL : n < L)
   have h := torusReduceSite_mem_square L n hnL hx
   exact ⟨h.2, h.1⟩
 
-/-- The face-dual homomorphism restricted to the square. -/
+/-- The homomorphism `torusPlanarFaceDualHom` restricted to the square (with `n < L`): the
+  reduction modulo `L` followed by the coordinate swap, from the open subgraph of the face-dual
+  configuration of the pullback of `omega` induced on `[0, n]²` to the open subgraph on the torus of
+  `torusAmbientSwapConfig L (torusCellDualAmbientConfig L omega)` induced on
+  `torusSquareVertexSet L n`. -/
 noncomputable def torusPlanarSquareFaceDualHom
     (L n : ℕ) [Fact (2 < L)] (hnL : n < L)
     (omega : TorusAmbientConfig L) :

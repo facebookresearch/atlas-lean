@@ -403,13 +403,15 @@ noncomputable def torusAmbientTranslateEdgeEquiv
         exact (torusSiteTranslateEquiv L t).apply_symm_apply x
       _ = e.1 := congrFun Sym2.map_id' e.1
 
-/-- Translation of a torus configuration by a lattice vector. -/
+/-- The torus configuration `omega` translated by `-t`: the state of an edge `e` is the state in
+  `omega` of `e + t`, the translate of `e` by the reduction of `t` modulo `L`. -/
 noncomputable def torusAmbientTranslateConfig
     (L : ℕ) [Fact (2 < L)] (t : Site 2)
     (omega : TorusAmbientConfig L) : TorusAmbientConfig L :=
   fun e => omega (torusAmbientTranslateEdgeEquiv L t e)
 
-/-- Translation of torus configurations by a lattice vector, as an equivalence. -/
+/-- Translation of torus configurations by `-t` (the state of an edge `e` becomes the state of
+  `e + t`), as an equivalence. -/
 noncomputable def torusAmbientTranslateConfigEquiv
     (L : ℕ) [Fact (2 < L)] (t : Site 2) :
     TorusAmbientConfig L ≃ TorusAmbientConfig L where

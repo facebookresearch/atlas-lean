@@ -50,7 +50,8 @@ variable {E : Type*} [Fintype E]
 
 /-! ## A. Hamming distance to a set -/
 
-/-- The Hamming distance from `ω` to the set `A`: the infimum of `hammingDist ω η` over `η ∈ A`. -/
+/-- The Hamming distance from `ω` to the set `A`: the infimum of `hammingDist ω η` over `η ∈ A`, or
+  `0` if `A` is empty. -/
 noncomputable def hammingToSet (A : Set (ConfigSpace E)) (ω : ConfigSpace E) : ℕ :=
   sInf (hammingDist ω '' A)
 

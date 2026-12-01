@@ -73,24 +73,27 @@ def translateAmbientEdge {d : Nat} (x : Site d) (e : Sym2 (Site d)) :
     Sym2 (Site d) :=
   Sym2.map (fun y => y + x) e
 
-/-- The coupling `J` is phase covariant: translating by `x` gives the coupling `phaseJ
-  (phase x)`. -/
+/-- The proposition that the coupling `J` is phase covariant: for every site `x` and every edge
+  `e`, the coupling of the translate of `e` by `x` is `phaseJ (phase x) e`. -/
 def PhaseCovariant {d : Nat} {P : Type*}
     (J : Sym2 (Site d) -> Real) (phase : Site d -> P)
     (phaseJ : P -> Sym2 (Site d) -> Real) : Prop :=
   forall x e, J (translateAmbientEdge x e) = phaseJ (phase x) e
 
-/-- The coupling `J` restricted to the edges of the box of radius `R`. -/
+/-- The coupling `J` on the pairs of sites of the box of radius `R`: the value of `J` at the
+  corresponding pair of sites of `ℤ^d`. -/
 def boxCoupling {d : Nat} (J : Sym2 (Site d) -> Real) (R : Nat) :
     Sym2 (boxVerts d R) -> Real :=
   fun e => J (Sym2.map Subtype.val e)
 
-/-- The coupling `J` on the edges of the box of radius `R` centered at `x`. -/
+/-- The coupling `J` on the pairs of sites of the box of radius `R` centered at `x`: the value of
+  `J` at the corresponding pair of sites of `ℤ^d`. -/
 def transBoxCoupling {d : Nat} (J : Sym2 (Site d) -> Real)
     (R : Nat) (x : Site d) : Sym2 (fvs_transBoxVerts d R x) -> Real :=
   fun e => J (Sym2.map Subtype.val e)
 
-/-- The coupling of phase `a` on the edges of the box of radius `R`. -/
+/-- The coupling `phaseJ a` of phase `a` on the pairs of sites of the box of radius `R`
+  (`boxCoupling (phaseJ a) R`). -/
 def phaseBoxCoupling {d : Nat} {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real) (a : P) (R : Nat) :
     Sym2 (boxVerts d R) -> Real :=
@@ -162,7 +165,9 @@ noncomputable def phaseEnvelope {P : Type*} [Fintype P] [Nonempty P]
     (theta : P -> Nat -> Real) (n : Nat) : Real :=
   Finset.univ.sup' Finset.univ_nonempty (fun a => theta a n)
 
-/-- The wired crossing probability of the box of radius `n` for the couplings of phase `a`. -/
+/-- The probability, under the wired random-cluster measure on the box of radius `2 k` with the
+  couplings of phase `a` (edge parameters `1 - exp(-β phaseJ a e)`) and cluster weight `q`, that the
+  origin is connected by open edges of the box of radius `k` to the vertex boundary of that box. -/
 noncomputable def weightedPhaseWiredTheta
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real) (a : P)
@@ -204,8 +209,10 @@ lemma phaseEnvelope_nonneg {P : Type*} [Fintype P] [Nonempty P]
   exact (htheta a n).trans (le_phaseEnvelope theta a n)
 
 open Classical in
-/-- Off-centre connection probabilities in the box are bounded by the corresponding phase crossing
-  probabilities. -/
+/-- The proposition that, for every site `x` of the box of radius `n` and every `k < n`, the
+  probability under the wired random-cluster measure on that box with edge parameters
+  `1 - exp(-β J e)` and cluster weight `q` that `x` is connected by open edges of the box to the
+  sites at sup-norm distance `k` from `x` is at most `theta (phase x) k`. -/
 def WeightedPhaseOffCentre (d n : Nat) {P : Type*}
     (J : Sym2 (boxVerts d n) -> Real) (phase : Site d -> P)
     (theta : P -> Nat -> Real) (q beta : Real) : Prop :=
@@ -218,8 +225,12 @@ def WeightedPhaseOffCentre (d n : Nat) {P : Type*}
           then (1 : Real) else 0) <=
       theta (phase x) k
 
-/-- Nested domination: inner connections in the doubled box are bounded by the phase crossing
-  probabilities. -/
+/-- The proposition that `J` is phase covariant (`PhaseCovariant J phase phaseJ`) and that the
+  off-centre bound `WeightedPhaseOffCentre` holds in the box of radius `n` for the restriction of
+  `J`, with `theta a k = weightedPhaseWiredTheta d phaseJ a q β k`: the wired probability that a
+  site `x` of the box is connected to the sites at distance `k < n` from `x` is at most the
+  probability that the origin crosses the box of radius `k` inside the wired box of radius `2 k`
+  with the couplings of phase `phase x`. -/
 def PeriodicWeightedNestedDomination
     (d n : Nat) {P : Type*}
     (J : Sym2 (Site d) -> Real) (phase : Site d -> P)
@@ -228,7 +239,8 @@ def PeriodicWeightedNestedDomination
     WeightedPhaseOffCentre d n (boxCoupling J n) phase
       (fun a => weightedPhaseWiredTheta d phaseJ a q beta) q beta
 
-/-- The OSSS denominator built from the phase envelope. -/
+/-- The OSSS denominator built from the phase envelope: four times the average over `k < n` of
+  `phaseEnvelope theta k` (the value is `0` when `n = 0`). -/
 noncomputable def weightedPhaseDenom {P : Type*} [Fintype P] [Nonempty P]
     (theta : P -> Nat -> Real) (n : Nat) : Real :=
   4 * (∑ k ∈ Finset.range n, phaseEnvelope theta k) / (n : Real)

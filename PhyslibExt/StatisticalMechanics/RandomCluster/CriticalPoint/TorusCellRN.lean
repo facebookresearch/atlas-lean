@@ -61,7 +61,8 @@ open StatMech.Onsager
 abbrev TorusAmbientConfig (L : ℕ) [Fact (2 < L)] :=
   TorusAmbientEdge L → Bool
 
-/-- The dual configuration on torus edges, transported along the cell crossing. -/
+/-- The dual configuration on torus edges: a torus edge `e`, read as a dual edge, is open exactly
+  when the primal edge it crosses, `(torusCellCrossing L).symm e`, is closed in `omega`. -/
 noncomputable def torusCellDualAmbientConfig (L : ℕ) [Fact (2 < L)]
     (omega : TorusAmbientConfig L) : TorusAmbientConfig L :=
   fun e => !(omega ((torusCellCrossing L).symm e))

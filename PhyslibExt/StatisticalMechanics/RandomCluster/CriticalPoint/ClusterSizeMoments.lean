@@ -62,7 +62,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 
 /-! ## A. Clusters and the size event -/
 
-/-- The vertices reachable from `x` through open edges of `ω`. -/
+/-- The vertices reachable from `x` (including `x`) through edges of `G` that are open in `ω`. -/
 noncomputable def fkCluster (ω : ConfigSpace (Sym2 V)) (x : V) : Finset V :=
   Finset.univ.filter (fun y => (openSub G ω).Reachable x y)
 
@@ -152,8 +152,9 @@ lemma exists_geometricTail {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) (
 
 /-! ## C. Moments -/
 
-/-- The cluster-size domination data for the random-cluster measure, built from a Bernoulli
-  geometric tail bound. -/
+/-- The cluster-size domination data with tail sequence `N ↦ fkClusterSizeTail G p q x N` (the
+  random-cluster measure with edge parameter `p` and cluster weight `q`), constant `C` and rate
+  `r`, built from the geometric bound `C r^N` on the Bernoulli (`q = 1`) tail. -/
 noncomputable def fkClusterSizeDomination {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     (x : V) {C r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
     (hbtail : ∀ N, fkClusterSizeTail G p 1 x N ≤ C * r ^ N) :

@@ -53,11 +53,13 @@ open StatMech.Probability
 
 /-! ## A. Head and tail measures -/
 
-/-- The uniform measure on the head coordinates `< t`. -/
+/-- The uniform measure on `[0, 1]` in each head coordinate `i < t`: the product of `unitMeasure`,
+  Lebesgue measure restricted to `[0, 1]`. -/
 noncomputable def ubfHead (n t : ℕ) : Measure ({i : Fin n // (i : ℕ) < t} → ℝ) :=
   Measure.pi (fun _ => unitMeasure)
 
-/-- The uniform measure on the tail coordinates `≥ t`. -/
+/-- The uniform measure on `[0, 1]` in each tail coordinate `i ≥ t`: the product of `unitMeasure`,
+  Lebesgue measure restricted to `[0, 1]`. -/
 noncomputable def ubfTail (n t : ℕ) : Measure ({i : Fin n // ¬ (i : ℕ) < t} → ℝ) :=
   Measure.pi (fun _ => unitMeasure)
 
@@ -69,7 +71,8 @@ instance (n t : ℕ) : IsProbabilityMeasure (ubfHead n t) := by
 instance (n t : ℕ) : IsProbabilityMeasure (ubfTail n t) := by
   unfold ubfTail; infer_instance
 
-/-- The measurable equivalence splitting a vector into head and tail coordinates. -/
+/-- The measurable equivalence from vectors `Fin n → ℝ` to pairs of a head vector (coordinates
+  `i < t`) and a tail vector (coordinates `i ≥ t`), splitting a vector into its two parts. -/
 noncomputable def ubfSplit (n t : ℕ) :
     (Fin n → ℝ) ≃ᵐ
       (({i : Fin n // (i : ℕ) < t} → ℝ) × ({i : Fin n // ¬ (i : ℕ) < t} → ℝ)) :=

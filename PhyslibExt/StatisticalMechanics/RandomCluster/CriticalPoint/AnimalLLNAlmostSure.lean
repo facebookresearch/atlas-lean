@@ -85,8 +85,9 @@ lemma shiftEnv_measurePreserving (ρ : Measure ℝ) [IsProbabilityMeasure ρ] :
 
 /-! ## B. Prefix-maximum animals -/
 
-/-- The maximal prefix sum `∑ i < a, ω i` over `a ≤ n`: the weight of the best one-dimensional
-  animal of length at most `n` started at `0`. -/
+/-- The maximal prefix sum `∑ i < a, ω i` over `a ≤ n`, the empty prefix `a = 0` included (so the
+  value is at least `0`): the weight of the best one-dimensional animal of length at most `n`
+  started at `0`, the empty one included. -/
 noncomputable def animalValue (ω : ℤ → ℝ) (n : ℕ) : ℝ :=
   (range (n + 1)).sup' (by simp) (fun a => ∑ i ∈ range a, ω (i : ℤ))
 
@@ -186,8 +187,10 @@ lemma animalValue_lln_ae [IsProbabilityMeasure ρ] (hρ : Integrable (id : ℝ �
         (𝓝 (kingmanLimit shiftEnv (fun n ω => animalValue ω n) ω)) :=
   tendsto_div_kingmanLimit_ae_of_nonneg (animalCocycle hρ) (fun n => animalValue_nonneg_ae n)
 
-/-- The almost-sure limit of `animalValue ω n / n`, given by Kingman's subadditive ergodic
-  theorem. -/
+/-- The upper limit `limsup_n animalValue ω n / n`, taken in `EReal` and cast to `ℝ` (so it is `0`
+  where the `limsup` is infinite); the measure `ρ` is not used. When the weights are independent
+  with law `ρ`, a probability measure with finite mean, it is the almost-sure limit of
+  `animalValue ω n / n`, by Kingman's subadditive ergodic theorem. -/
 @[nolint unusedArguments]
 noncomputable def animalLimit (_ρ : Measure ℝ) : (ℤ → ℝ) → ℝ :=
   kingmanLimit shiftEnv (fun n ω => animalValue ω n)

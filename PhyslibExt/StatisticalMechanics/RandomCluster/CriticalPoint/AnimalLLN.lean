@@ -13,8 +13,8 @@ public import Mathlib.Analysis.Subadditive
 /-!
 # Law of large numbers for greedy lattice animals
 
-Subadditivity and the deterministic law of large numbers for the maximal weight of a lattice animal
-containing a fixed vertex.
+Subadditivity and the deterministic law of large numbers for the maximal weight of a vertex set of
+bounded size containing a fixed vertex (no connectedness is required).
 
 ## i. Overview
 
@@ -50,7 +50,8 @@ variable {V : Type*} [DecidableEq V] [Fintype V]
 
 /-! ## A. Greedy animals and subadditivity -/
 
-/-- The vertex sets of size at most `n` that contain `o` (lattice animals rooted at `o`). -/
+/-- The vertex sets of size at most `n` that contain `o` (rooted animals; no connectedness is
+  required). -/
 noncomputable def animalsLE (o : V) (n : ℕ) : Finset (Finset V) :=
   (Finset.univ : Finset (Finset V)).filter (fun S => o ∈ S ∧ S.card ≤ n)
 
@@ -66,8 +67,8 @@ lemma animalsLE_mono (o : V) {m n : ℕ} (h : m ≤ n) : animalsLE o m ⊆ anima
   rw [mem_animalsLE] at hS ⊢
   exact ⟨hS.1, hS.2.trans h⟩
 
-/-- The maximal total weight `∑ v ∈ S, w v` over rooted animals `S` of size at most `n`, or `0` if
-  there are none. -/
+/-- The maximal total weight `∑ v ∈ S, w v` over vertex sets `S` of size at most `n` containing `o`
+  (connected or not), or `0` if there are none. -/
 noncomputable def greedyAnimalValue (w : V → ℝ) (o : V) (n : ℕ) : ℝ :=
   if h : (animalsLE o n).Nonempty then
     (animalsLE o n).sup' h (fun S => ∑ v ∈ S, w v)
@@ -226,8 +227,8 @@ lemma greedyAnimalValue_lln_le_bound {w : V → ℝ} {M : ℝ} (hw : ∀ v, 0 �
 
 /-! ## B. Sub-families of animals -/
 
-/-- The maximal total weight over a prescribed sub-family `𝒜 n` of animals, or `0` if it
-  is empty. -/
+/-- The maximal total weight `∑ v ∈ S, w v` over the vertex sets `S` in the family `𝒜 n`, or `0`
+  if `𝒜 n` is empty. -/
 noncomputable def subGreedyAnimalValue (𝒜 : ℕ → Finset (Finset V)) (w : V → ℝ) (n : ℕ) :
     ℝ :=
   if h : (𝒜 n).Nonempty then (𝒜 n).sup' h (fun S => ∑ v ∈ S, w v) else 0

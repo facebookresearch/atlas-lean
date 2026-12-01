@@ -20,8 +20,9 @@ for FKG measures.
 
 ## i. Overview
 
-The conditional expectation `cExp μ F g` given the coordinates in `F` and the increment `delta` of
-revealing one more coordinate give a martingale decomposition of the variance. For a positive,
+The conditional expectation `cExp μ F g` given the coordinates in `F` and the difference `delta`
+between the conditional expectations given one more coordinate `e`, with `e` open and with `e`
+closed, give a martingale decomposition of the variance. For a positive,
 normalised measure satisfying the FKG lattice condition and a monotone `0 ≤ f ≤ 1`, each increment
 is bounded by a covariance, giving `monotonic_poincare`. The random-cluster version is
 `fk_monotonic_poincare` (`0 < p < 1`, `q ≥ 1`). Neither needs any further hypothesis.
@@ -63,15 +64,17 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Means, covariances and conditional expectations -/
 
-/-- The expectation `∑ ω, g ω * μ ω` of `g` under the weight `μ`. -/
+/-- The sum `∑ ω, g ω * μ ω` of `g` against the weight `μ` (the expectation of `g` when `μ` is a
+  probability mass function). -/
 noncomputable def mean (μ : ConfigSpace E → ℝ) (g : ConfigSpace E → ℝ) : ℝ :=
   ∑ ω, g ω * μ ω
 
-/-- The covariance of `f` and `g` under `μ`. -/
+/-- `mean μ (f * g) - mean μ f * mean μ g`, with the unnormalised sums `mean μ` against the
+  weight `μ`: the covariance of `f` and `g` when `μ` is a probability mass function. -/
 noncomputable def cov (μ : ConfigSpace E → ℝ) (f g : ConfigSpace E → ℝ) : ℝ :=
   mean μ (fun ω => f ω * g ω) - mean μ f * mean μ g
 
-/-- The variance of `g` under `μ`. -/
+/-- `cov μ g g`: the variance of `g` when `μ` is a probability mass function. -/
 noncomputable def var (μ : ConfigSpace E → ℝ) (g : ConfigSpace E → ℝ) : ℝ := cov μ g g
 
 /-- The coordinate observable of `e`: `1` if `e` is open, `0` otherwise. -/
@@ -118,12 +121,15 @@ lemma var_eq_double_sum (μ : ConfigSpace E → ℝ) (hμ : ∑ ω, μ ω = 1) (
     rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro x _; rw [Finset.mul_sum]
   rw [h1, h2, h3]; ring
 
-/-- The conditional expectation of `g` given the coordinates in `F`, evaluated at `ω`. -/
+/-- The conditional expectation of `g` under the weight `μ` given the coordinates in `F`, evaluated
+  at `ω`: the sum of `g ω' * μ ω'` over the configurations `ω'` agreeing with `ω` on `F`, divided by
+  their total weight (`0` when that weight is `0`). -/
 noncomputable def cExp (μ : ConfigSpace E → ℝ) (F : Finset E) (g : ConfigSpace E → ℝ)
     (ω : ConfigSpace E) : ℝ :=
   ∑ ω', g ω' * condMass μ F ω ω'
 
-/-- The function `h` depends only on the coordinates in `F`. -/
+/-- The proposition that the function `h` depends only on the coordinates in `F`: it takes the same
+  value at any two configurations that agree on `F`. -/
 def Fmeas (F : Finset E) (h : ConfigSpace E → ℝ) : Prop :=
   ∀ η η', (∀ f ∈ F, η f = η' f) → h η = h η'
 
@@ -205,7 +211,8 @@ lemma mean_mul_ge {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (hμ1 
   rw [e1, e2, e3] at h
   exact h
 
-/-- The unnormalized conditional sum of `g` over configurations agreeing with `ω` on `F`. -/
+/-- The sum of `g ω' * μ ω'` over the configurations `ω'` agreeing with `ω` on `F` (the
+  unnormalized conditional expectation of `g`). -/
 noncomputable def cSum (μ : ConfigSpace E → ℝ) (F : Finset E) (g : ConfigSpace E → ℝ)
     (ω : ConfigSpace E) : ℝ :=
   ∑ ω', (if Agree F ω ω' then g ω' * μ ω' else 0)
@@ -354,7 +361,8 @@ lemma cExp_le_one {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (F : F
           (condMass_nonneg (fun x => (hpos x).le) F ω (condNorm_pos hpos F ω) ω')
     _ = 1 := by simp [hsum]
 
-/-- The increment of the conditional expectation of `f` when coordinate `e` is added to `F`. -/
+/-- The difference between the conditional expectations `cExp μ (insert e F) f` of `f` given the
+  coordinates in `insert e F`, evaluated at `ω` with `e` set open and at `ω` with `e` set closed. -/
 noncomputable def delta (μ : ConfigSpace E → ℝ) (F : Finset E) (e : E) (f : ConfigSpace E → ℝ)
     (ω : ConfigSpace E) : ℝ :=
   cExp μ (insert e F) f (setOpen e ω) - cExp μ (insert e F) f (setClosed e ω)

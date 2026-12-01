@@ -22,10 +22,11 @@ subset `iota : I → E` embedded in `ℤ^d`.
 
 ## i. Overview
 
-`localizedBoxReveal` is the revealment of the boundary exploration restricted to the edges indexed
-by `I`. `revealment_sum_bound_lattice_map` bounds the averaged revealment, and
-`hcov_reindexed_crossTree_mass` is the covariance lower bound for FKG measures. Both hold under the
-geometric embedding hypotheses only.
+`localizedBoxReveal` is the sum of the probabilities that the two endpoints of an edge indexed by
+`I` are joined to the boundary of a box; under the embedding hypotheses it bounds the revealment of
+that edge by the boundary exploration. `revealment_sum_bound_lattice_map` bounds the averaged
+revealment, and `hcov_reindexed_crossTree_mass` is the covariance lower bound for FKG measures. Both
+hold under the geometric embedding hypotheses only.
 
 ## ii. Key results
 
@@ -61,8 +62,10 @@ variable {d : Nat}
 /-! ## A. Localized revealment -/
 
 open Classical in
-/-- The revealment of edge `e` by the boundary exploration restricted to the edges `iota i`, started
-  from the box of radius `k`. -/
+/-- The sum of the `mu`-weights of the events that `endU i` and that `endV i` are joined by an open
+  path to the inner vertex boundary of the box of radius `k`, in the lattice configuration in which
+  each lattice edge `edge j` has the state of `iota j` (for injective `edge`) and every other edge
+  is closed; the bound used for the revealment of the edge `iota i` by the boundary exploration. -/
 noncomputable def localizedBoxReveal (mu : ConfigSpace E -> Real) (iota : I -> E)
     (edge : I -> Sym2 (Site d)) (endU endV : I -> Site d)
     (k : Nat) (i : I) : Real :=

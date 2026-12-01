@@ -20,8 +20,9 @@ the polynomial deficit of their union.
 
 ## i. Overview
 
-A long rectangle of aspect `2α` is translated by `2α³` periodic offsets. For a translation-invariant
-positively associated measure all translates have the same crossing probability. The square-root
+A long rectangle `[0, 2n] × [0, 2αn]` (height `α` times its width) is translated by `2α³` periodic
+offsets. For a translation-invariant positively associated measure all translates have the same
+crossing probability. The square-root
 trick then bounds the probability of no crossing of the original rectangle by a polynomial in the
 probability of no crossing of the union. `bdcLongRectangle_polynomial_deficit` is conditional on
 translation invariance (`hshift`) and positive association (`hpa`);
@@ -102,13 +103,15 @@ lemma bdcLongRectangleYOffset_lt_period {alpha n : ℕ} (ha : 0 < alpha)
 
 /-! ## B. Events and their probabilities -/
 
-/-- The vertical crossing event of the base long rectangle. -/
+/-- The event that the base long rectangle `[0, 2n] × [0, 2 α n]` has an open bottom–top
+  crossing. -/
 def bdcLongRectangleBaseEvent (alpha n : ℕ) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
   verticalCrossingEvent 0 (2 * (n : ℤ)) 0
     (2 * (alpha : ℤ) * (n : ℤ))
 
-/-- The vertical crossing event of the translate indexed by `k`. -/
+/-- The event that the translate of the base long rectangle by `bdcLongRectangleShift n k`, namely
+  `[k.1 n, k.1 n + 2n] × [2 α n k.2, 2 α n k.2 + 2 α n]`, has an open bottom–top crossing. -/
 def bdcLongRectangleEvent (alpha n : ℕ)
     (k : BdcLongRectangleIndex alpha) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
@@ -186,7 +189,8 @@ lemma bdcLongRectangleIndices_card (alpha : ℕ) :
   simp [bdcLongRectangleIndices]
   ring
 
-/-- The union of the crossing events of all translates. -/
+/-- The event that some translate has an open bottom–top crossing: the union of the events
+  `bdcLongRectangleEvent alpha n k` over all indices `k`. -/
 def bdcLongRectangleUnion (alpha n : ℕ) :
     Set (ConfigSpace (Sym2 (Site 2))) :=
   ⋃ k ∈ bdcLongRectangleIndices alpha, bdcLongRectangleEvent alpha n k

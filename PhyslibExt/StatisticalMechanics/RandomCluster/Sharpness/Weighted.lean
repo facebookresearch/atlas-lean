@@ -61,8 +61,9 @@ open FK RevealmentTranslation
 
 /-! ## A. Weighted wired box -/
 
-/-- The probability, under the wired random-cluster measure on the box with couplings `J`, that the
-  origin is connected to the boundary. -/
+/-- The probability, under the wired random-cluster measure on the box of radius `n` with edge
+  parameters `1 - exp(-β J e)` and cluster weight `q`, that the origin is connected by open edges of
+  the box to the vertex boundary of the box. -/
 noncomputable def weightedWiredActiveTheta
     (d n : ℕ) (J : Sym2 (boxVerts d n) → ℝ) (q beta : ℝ) : ℝ :=
   Lindeberg.mean

@@ -64,15 +64,18 @@ open FKSharpnessWeightedInfiniteVolume FKSharpnessWeightedCoherentLimit
 
 /-! ## A. Denominators and profiles -/
 
-/-- The strict OSSS denominator: four times the maximum over box sites of the summed outer-inner
-  connection probabilities. -/
+/-- The strict OSSS denominator: four times the maximum, over the sites `x` of the box of radius
+  `n`, of the average over `j < n` of the outer-inner connection probabilities
+  `weightedOuterInnerConn d n J q beta x j`. -/
 noncomputable def weightedStrictDenom
     (d n : Nat) (J : Sym2 (Site d) -> Real) (q beta : Real) : Real :=
   4 * (StatMech.Percolation.boxFinset d n).sup' ⟨0, origin_mem_osssBoxFinset d n⟩
     (fun x => ∑ j ∈ Finset.range n,
       weightedOuterInnerConn d n J q beta x j) / (n : Real)
 
-/-- The crossing probability of the box of radius `n` for phase `a` (equal to `1` at `n = 0`). -/
+/-- The phase profile at radius `k`: `1` if `k = 0`, and otherwise the probability, in the wired box
+  of radius `2k` with the couplings of phase `a` (`weightedPhaseWiredTheta`), that the origin is
+  connected to the boundary of the box of radius `k`. -/
 noncomputable def weightedPhaseProfile
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real) (a : P)

@@ -71,7 +71,8 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 def mixUV {n : ℕ} (U V : Fin n → ℝ) (m : ℕ) : Fin n → ℝ :=
   fun i => if (i : ℕ) < m then U i else V i
 
-/-- The adaptive mixture at steps `t ≤ m`: `V` before `t`, `U` on `[t, m)`, and `V` after `m`. -/
+/-- The adaptive mixture of `U` and `V`: `V` on the coordinates `< t`, `U` on the coordinates in
+  `[t, m)`, and `V` on the coordinates `≥ m`. -/
 def adaptWt {n : ℕ} (U V : Fin n → ℝ) (m t : ℕ) : Fin n → ℝ :=
   fun i => if (i : ℕ) < t then V i else if (i : ℕ) < m then U i else V i
 
@@ -267,8 +268,8 @@ lemma var_le_adapt_first_step {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < �
 
 /-! ## B. Truncation telescope -/
 
-/-- The indicator that the procedure has not stopped before step `t`, times the truncated increment
-  of `f`. -/
+/-- The indicator that the procedure run on the sample `U` has not stopped before step `t`: `1` if
+  `t ≤ stopVal μ σ f U` and `0` otherwise. -/
 noncomputable def truncInd (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (U : Fin n → ℝ) (t : ℕ) : ℝ :=
   if t ≤ stopVal μ σ f U then (1 : ℝ) else 0
@@ -396,8 +397,12 @@ lemma integrable_truncInd (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃
     ((measurable_truncInd μ σ f t).comp measurable_fst) (C := 1)
     (fun p => truncInd_le_one μ σ f p.1 t)
 
-/-- The step covariance bound: each step of the truncation telescope is bounded by the revealment-
-  weighted covariance. -/
+/-- The proposition that for every step `t < n`, over two independent uniform samples `U`, `V` of
+  `[0, 1]^n`, the expectation of `|f(X_{t+1}) - f(X_t)|` on the event that the procedure has not
+  stopped before step `t + 1` is at most `2` times `Lindeberg.cov μ f ω_{σ t}` times the probability
+  of that event; here `X_s` is the configuration coded from `adaptWt U V (stopVal μ σ f U) s`,
+  `ω_{σ t}` is the indicator that `σ t` is open, and `Lindeberg.cov μ f g` is
+  `∑ f g μ - (∑ f μ) (∑ g μ)`, summed over configurations against the weight `μ`. -/
 def AdaptStepCovBound (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) : Prop :=
   ∀ (t : ℕ) (htn : t < n),

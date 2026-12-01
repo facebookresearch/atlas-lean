@@ -19,7 +19,8 @@ The random-cluster measure on a finite graph with a boundary graph `C` and edge-
 
 ## i. Overview
 
-`bcProbW G C pf q` is the random-cluster measure whose clusters are counted in `G ⊔ C`. It is
+`bcProbW G C pf q` is the random-cluster measure on `G` whose clusters are those of the open
+subgraph joined with `C`. It is
 stochastically increasing in `C` (`bcProbW_mono_bc`), and so are its conditionals given the edges
 outside `F` (`condBcProbW_mono_bc`). Embedding an inner graph into an outer one (`ocd_AdjMatch`),
 the outer measure decomposes over outer configurations. Its inner marginal lies between the free and
@@ -440,12 +441,14 @@ variable (bdryOut : Vout -> Prop) [DecidablePred bdryOut]
 
 /-! ## D. Inner and outer graphs -/
 
-/-- The inner parameters agree with the outer parameters along the embedding. -/
+/-- The proposition that the inner parameters agree with the outer parameters along the embedding:
+  `pfIn e = pfOut (ocd_innerEdge iota e)` for every pair `e` of inner vertices. -/
 def ocd_ParamCompatible (pfIn : Sym2 Vin -> Real)
     (pfOut : Sym2 Vout -> Real) : Prop :=
   forall e, pfIn e = pfOut (ocd_innerEdge iota e)
 
-/-- The edge-product factor of the outer configuration `psi` on edges outside the inner graph. -/
+/-- The edge-product factor of the outer configuration `psi` on the edges of `Gout` that are not
+  images under `iota` of pairs of inner vertices. -/
 noncomputable def ocd_psiEdgeFactorW (pfOut : Sym2 Vout -> Real)
     (psi : ConfigSpace (Sym2 Vout)) : Real :=
   ∏ e ∈ Gout.edgeFinset.filter
@@ -487,7 +490,11 @@ lemma ocd_edgeProductW_psiExt (hiota : Function.Injective iota)
     rw [Finset.mem_filter] at he
     rw [ocd_psiExt_eq_psi_of_not_range psi omega he.2]
 
-/-- The weight shift contributed by the outer configuration `psi`. -/
+/-- The weight factor contributed by the outer configuration `psi`: its edge-product factor
+  `ocd_psiEdgeFactorW` times `q` to the number `ocd_outsideShift` of clusters of the outside graph
+  that contain no vertex `iota x`. The outside graph has the open edges of `psi` in `Gout` that are
+  not images under `iota` of pairs of inner vertices, and an edge between any two distinct vertices
+  satisfying `bdryOut`. -/
 noncomputable def ocd_psiShiftW (pfOut : Sym2 Vout -> Real)
     (psi : ConfigSpace (Sym2 Vout)) (q : Real) : Real :=
   ocd_psiEdgeFactorW Gout iota pfOut psi *

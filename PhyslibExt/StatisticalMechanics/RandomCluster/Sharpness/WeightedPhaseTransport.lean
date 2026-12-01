@@ -69,8 +69,8 @@ variable {d : Nat}
 
 /-! ## A. Box finite energy and infinite clusters -/
 
-/-- Forcing the edges of any box open gives a measure absolutely continuous with respect to the
-  original one. -/
+/-- The proposition that `mu` has box finite energy: for every `n`, the image of `mu` under the map
+  opening every edge of the box of radius `n` is absolutely continuous with respect to `mu`. -/
 def HasBoxFiniteEnergy
     (mu : Measure (ConfigSpace (Sym2 (Site d)))) : Prop :=
   forall n, mu.map (forceOpenFinset (boxEdges d n)) ≪ mu
@@ -181,7 +181,10 @@ lemma shift_preimage_clusterInfiniteEvent
 
 /-! ## B. Coherent finite energy and selected laws -/
 
-/-- The phase laws are translates of one another and each has box finite energy. -/
+/-- The proposition that the phase laws `mu` are translates of one another along the phase map and
+  each has box finite energy: for all sites `x`, `y`, `mu (phase y)` is the image of
+  `mu (phase x)` under `ConfigSpace.shift` by `x - y`, which moves the state of every edge `e` to
+  `e + (x - y)`, and every `mu a` satisfies `HasBoxFiniteEnergy`. -/
 def CovariantWeightedPhaseCoherentFiniteEnergy
     (d : Nat) {P : Type*}
     (phase : Site d -> P)
@@ -241,7 +244,9 @@ lemma phasePositivityTransport_of_coherentFiniteEnergy
   rw [hmeasure, hmapreal]
   simpa [percolationEvent, clusterInfiniteEvent] using hbase.symm
 
-/-- The selected infinite-volume phase laws are covariant under translations. -/
+/-- The proposition that, for every `beta > 0`, the selected infinite-volume phase laws satisfy
+  `CovariantWeightedPhaseCoherentFiniteEnergy`: they are translates of one another along the phase
+  map and each has box finite energy. -/
 def CovariantWeightedSelectedPhaseLaws
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real)
@@ -252,8 +257,9 @@ def CovariantWeightedSelectedPhaseLaws
       (fun a => weightedPhaseInfiniteVolume d phaseJ a (hJ a)
         q beta hq hbeta)
 
-/-- The selected law of the phase of `x + y` is the translate by `y` of the selected law of the
-  phase of `x`. -/
+/-- The proposition that, for every `beta > 0` and all sites `x`, `y`, the selected law of the
+  phase of `y` is the image of the selected law of the phase of `x` under `ConfigSpace.shift` by
+  `x - y`, which moves the state of every edge `e` to `e + (x - y)`. -/
 def CovariantWeightedSelectedPhaseTranslation
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real)
@@ -266,7 +272,8 @@ def CovariantWeightedSelectedPhaseTranslation
           q beta hq hbeta : Measure (ConfigSpace (Sym2 (Site d)))).map
         (ConfigSpace.shift (Multiplicative.ofAdd (x - y)))
 
-/-- Each selected infinite-volume phase law has box finite energy. -/
+/-- The proposition that, for every `beta > 0` and every phase `a`, the selected infinite-volume
+  law of phase `a` has box finite energy. -/
 def WeightedSelectedPhaseFiniteEnergy
     (d : Nat) {P : Type*}
     (phaseJ : P -> Sym2 (Site d) -> Real)
