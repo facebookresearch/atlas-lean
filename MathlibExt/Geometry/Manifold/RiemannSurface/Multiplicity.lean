@@ -15,6 +15,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import MathlibExt.Analysis.Complex.LocalNormalForm
+import MathlibExt.Topology.OpenPartialHomeomorph.NhdsNE
 
 /-!
 # Multiplicity and ramification of holomorphic maps
@@ -59,14 +60,6 @@ For `f` holomorphic (`MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ)`) at every point nea
 
 open Set Filter Topology
 open scoped Manifold
-
-/-- An open partial homeomorphism `e` sends punctured neighbourhoods of a point `x` of its source to
-punctured neighbourhoods of `e x`. -/
-theorem OpenPartialHomeomorph.tendsto_nhdsNE {α β : Type*} [TopologicalSpace α]
-    [TopologicalSpace β] (e : OpenPartialHomeomorph α β) {x : α} (hx : x ∈ e.source) :
-    Tendsto e (𝓝[≠] x) (𝓝[≠] (e x)) :=
-  tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-    ((e.continuousAt hx).mono_left nhdsWithin_le_nhds) (e.eventually_ne_nhdsWithin hx)
 
 namespace RiemannSurface
 
@@ -229,17 +222,6 @@ theorem multiplicityAt_eq_analyticOrderNatAt (he : e ∈ IsManifold.maximalAtlas
   unfold analyticOrderNatAt
   rw [multiplicityAt_def, analyticOrderAt_chart_eq he (chartAt_mem_maximalAtlas p) he'
     (chartAt_mem_maximalAtlas (f p)) hp (mem_chart_source ℂ p) hfp (mem_chart_source ℂ (f p)) hf]
-
-/-- A corollary of `multiplicityAt_eq_analyticOrderNatAt`, not a separate result: the same statement
-with `analyticOrderNatAt` unfolded to `(analyticOrderAt (fun z ↦ G z - G (e p)) (e p)).toNat`, where
-`G = e' ∘ f ∘ e.symm`, which it is by definition. It is stated for proofs that rewrite with the
-unfolded form. -/
-theorem multiplicityAt_eq_toNat_analyticOrderAt (he : e ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 X)
-    (he' : e' ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Y) (hp : p ∈ e.source) (hfp : f p ∈ e'.source)
-    (hf : ∀ᶠ x in 𝓝 p, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x) :
-    multiplicityAt f p =
-      (analyticOrderAt (fun z ↦ (e' ∘ f ∘ e.symm) z - (e' ∘ f ∘ e.symm) (e p)) (e p)).toNat :=
-  multiplicityAt_eq_analyticOrderNatAt he he' hp hfp hf
 
 omit [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y] in
 /-- The preferred chart at `p` sends punctured neighbourhoods of `p` to punctured neighbourhoods of
