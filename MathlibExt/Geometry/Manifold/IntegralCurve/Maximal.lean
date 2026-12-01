@@ -57,6 +57,7 @@ Openness of `𝒟` in `ℝ × M` and smoothness of `θ` are not treated here.
 * J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer, 2013, Theorem 9.12: parts
   (a) and (b), the group law, and the bijectivity statement of part (c); openness of the domain
   and smoothness are not proved here.
+* Adapted from a Lean formalization by Tsutomu Okano (toskua).
 -/
 
 @[expose] public section
