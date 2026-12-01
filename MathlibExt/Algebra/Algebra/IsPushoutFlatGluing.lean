@@ -131,7 +131,8 @@ to the identity on `M` and send each `x ∈ B'` to `p i x`, every triple of `B`-
 automorphisms `t i` of `M` that is trivial modulo the extension to `M` of the kernel of
 `B → B₁` glues to a `B'`-algebra automorphism `σ` of `N` with `e i (σ n) = t i (e i n)` for
 every `i` and `n`. The glued automorphism is itself trivial modulo the extension to `N` of the
-kernel of `B' → B₁`, and every `B'`-algebra map `N → N` with the same property equals it. -/
+kernel of `B' → B₁`, and every `B'`-algebra map `σ' : N → N` with `e i (σ' n) = t i (e i n)` for
+every `i` and `n` equals `σ`. -/
 public theorem exists_algEquiv_slice_eq_of_flat
     {B : Type u} {B₁ : Type v} {B' : Type w} {M : Type x} {N : Type y}
     [CommRing B] [CommRing B₁] [CommRing B'] [CommRing M] [CommRing N]
