@@ -5,7 +5,9 @@ constant marginal cost $c$. There is a unit mass of *high types*, with marginal 
 mass of *low types*, with marginal utility of income $\alpha_l > \alpha_h$; within each group a consumer's taste parameter $\theta$ is uniform on
 $[0, 1]$. A consumer buys at most one unit of one good; buying nothing gives utility $0$, and a type $(\alpha, \theta)$ who
 buys one unit gets
+
 $$v - \theta - \alpha p_{1H}, \quad v - (1 - \theta) - \alpha p_{2H}, \quad v - w - \theta - \alpha p_{1L}, \quad v - w - (1 - \theta) - \alpha p_{2L}$$
+
 from good $H$ of firm 1, good $H$ of firm 2, good $L$ of firm 1 and good $L$ of firm 2 respectively, for real
 parameters $v$ and $w$, $w$ being the utility given up by buying the low-quality good. Visiting a firm costs a consumer a sunk $s > 0$ utils, needed to buy
 from it or to learn a price it has not posted.

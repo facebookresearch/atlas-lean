@@ -11,11 +11,15 @@ of entry.
 
 In a stationary Markov perfect equilibrium with innovation rate $\phi$, the values $V_I$ of an incumbent and $V_E$ of a
 potential entrant at the start of a period satisfy
+
 $$V_I = \pi_m(a) + \delta V_I + \phi\bigl[\pi_I(a) - \pi_m(a) + \delta(V_E - V_I)\bigr], \qquad
 V_E = \delta V_E + \phi\bigl[\pi_E(a) + \delta(V_I - V_E)\bigr] - c(\phi).$$
+
 The *innovation prize* is $w = \pi_E(a) + \delta(V_I - V_E)$, and solving these equations for $V_I - V_E$ gives it as the
 *innovation benefit*
+
 $$W(\phi, a) = \pi_E(a) + \delta\,\frac{\phi\,\pi_I(a) + (1 - \phi)\,\pi_m(a) - \phi\,\pi_E(a) + c(\phi)}{1 - \delta + 2\delta\phi}.$$
+
 The *innovation supply* is $F(w) = \arg\max_{\phi \in [0, 1]}\{\phi w - c(\phi)\}$, the entrant's optimal R&D rate for a
 prize $w$. An *equilibrium innovation rate* under policy $a$ is a $\phi \in [0, 1]$ with $\phi = F(W(\phi, a))$.
 

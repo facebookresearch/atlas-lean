@@ -7,7 +7,9 @@ simultaneously set a registration fee $p^k_j \in \mathbb{R}$ for each establishe
 differ across networks and sides and may be negative. Third, the consumers simultaneously choose which network to join,
 if any, each joining at most one. Writing $n^k_j$ for the mass of consumers of side $j$ who join network $k$ and $-j$
 for the other side, consumer $i$ of side $j$ gets $u^i_j = 0$ if she joins no network and
+
 $$u^i_j = g^i_j\bigl(n^k_{-j}\bigr) - p^k_j$$
+
 if she joins network $k$, where $g^i_j \colon [0, 1] \to \mathbb{R}$ is strictly increasing with $g^i_j(0) = 0$. Operating a
 network costs nothing, so a firm's payoff is $\sum_k \sum_{j = 1}^{2} p^k_j n^k_j$, summed over its networks. The
 *reservation value* of consumer $i$ on side $j$ is $g^i_j(1)$.

@@ -2,10 +2,15 @@
 
 In the [linear-normal supply function market](linear-normal-supply-function-market.md), let $\lambda > 0$,
 $-(n - 1)^{-1} < \rho < 1$ and $\sigma_\varepsilon^2/\sigma_\theta^2 < \infty$, and put
+
 $$M = \frac{n\rho\,\sigma_\varepsilon^2}{(1 - \rho)\bigl(\sigma_\varepsilon^2 + (1 + (n - 1)\rho)\sigma_\theta^2\bigr)},$$
+
 $$g(c; M) = \lambda\beta(n - 1)(1 + M)\,c^2 + \Bigl((\beta + \lambda)(1 + M) + (n - 1)\bigl(\tfrac{\lambda M}{n} - \beta\bigr)\Bigr)c + \frac{(\beta + \lambda)M}{\beta n} - 1 .$$
+
 Then there is exactly one SFE. It is given by
+
 $$X(s_i, p) = \frac{p - \mathbb{E}[\theta_i \mid s_i, p]}{d + \lambda}, \qquad d = \bigl(\beta^{-1} + (n - 1)c\bigr)^{-1},$$
+
 where $c = \partial X/\partial p$ is the largest real root of $g(\cdot\,; M)$, and $\mathbb{E}[\theta_i \mid s_i, p]$ is the
 conditional expectation of $\theta_i$ given $s_i$ and the market-clearing price. Moreover
 $a = -\partial X/\partial s_i > 0$, $0 < d < \beta n$, $1 + M > 0$ and $c > -M/((1 + M)\beta n)$.
@@ -24,7 +29,9 @@ Only the largest root is an equilibrium. First, $1 + M = (1 + (n-1)\rho)(\sigma_
 / \bigl((1 - \rho)(\sigma_\varepsilon^2 + (1 + (n-1)\rho)\sigma_\theta^2)\bigr) > 0$, so $g$ has positive leading coefficient. At
 $c_0 = -M/((1 + M)\beta n)$ a direct computation gives $g(c_0; M) = -(M + n)/((1 + M)n) < 0$, as $M + n > n - 1 > 0$; so $g$
 has one root on each side of $c_0$. The coefficient identity rewrites as
+
 $$\frac{1}{d + \lambda} = \frac{(1 + M)\beta n c + M}{\beta n},$$
+
 so a root $c < c_0$ has $d + \lambda < 0$ and hence $2d + \lambda < -\lambda < 0$, violating the second-order condition,
 while the root $c > c_0$ has $c > -1/(\beta n)$ (because $M/(1 + M) < 1$), hence $1 + \beta(n-1)c > 0$, $d > 0$ and
 $2d + \lambda > 0$.

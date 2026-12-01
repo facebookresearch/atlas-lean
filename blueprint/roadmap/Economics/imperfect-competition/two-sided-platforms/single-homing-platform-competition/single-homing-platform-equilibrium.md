@@ -1,10 +1,15 @@
 # Equilibrium of platform competition with single-homing
 
 In the [two-sided Hotelling duopoly](two-sided-hotelling-platform-duopoly.md), suppose
+
 $$4 t_1 t_2 > (\alpha_1 + \alpha_2)^2 .$$
+
 Then there is exactly one equilibrium, and it is symmetric: both platforms charge
+
 $$p_1 = f_1 + t_1 - \alpha_2, \qquad p_2 = f_2 + t_2 - \alpha_1 .$$
+
 In it each platform has half of each group, and each platform's profit is
+
 $$\Pi = \frac{t_1 + t_2 - \alpha_1 - \alpha_2}{2} > 0 .$$
 
 The condition implies $t_1 t_2 > \alpha_1 \alpha_2$, so the market shares of the model are defined. Each platform's
@@ -14,7 +19,9 @@ $Q(p + h) = Q(p) + \nabla Q(p) \cdot h + Q_2(h)$ with
 $Q_2(h) = -\bigl(t_2 h_1^2 + (\alpha_1 + \alpha_2) h_1 h_2 + t_1 h_2^2\bigr)/(2D)$, so $\nabla Q(p)$ is its Fréchet derivative and
 $|Q_2(h)| \le C\|h\|^2$; the form in brackets is positive definite because $t_1, t_2 > 0$ and
 $(\alpha_1 + \alpha_2)^2 < 4t_1t_2$, so $-Q$ is convex and best responses are exactly the solutions of $\nabla Q = 0$:
+
 $$t_2(x - f_1) + \alpha_2(y - f_2) = 2D\,n_1^i, \qquad \alpha_1(x - f_1) + t_1(y - f_2) = 2D\,n_2^i.$$
+
 Subtracting these conditions for the two platforms and using $n_k^A - n_k^B$ from the share formulas gives, for the
 differences $\Delta x, \Delta y$ of the two platforms' prices, $3t_2\Delta x + (2\alpha_1 + \alpha_2)\Delta y = 0$ and
 $(\alpha_1 + 2\alpha_2)\Delta x + 3t_1\Delta y = 0$, whose determinant $9t_1t_2 - (2\alpha_1 + \alpha_2)(\alpha_1 + 2\alpha_2)$
