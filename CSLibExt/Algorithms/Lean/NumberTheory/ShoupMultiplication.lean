@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Field.Rat
+public import Mathlib.Algebra.Order.Ring.Rat
 public import Mathlib.Data.Int.ModEq
 
 import Mathlib.Tactic.Linarith
