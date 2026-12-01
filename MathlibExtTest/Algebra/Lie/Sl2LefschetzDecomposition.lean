@@ -124,7 +124,7 @@ example {K A : Type*} [Field K] [AddCommGroup A] [Module K A] {H L Λ : Module.E
     IsLefschetzPair L Λ grade n :=
   .of_lie_eq t.lie_e_f hH hL hΛ hlt hgt
 
--- Dimensions are symmetric about the middle degree, without any finiteness assumption.
+-- `finrank` is symmetric about the middle degree, without any finiteness assumption.
 example {K A : Type*} [Field K] [CharZero K] [AddCommGroup A] [Module K A]
     {L Λ : Module.End K A} {grade : ℤ → Submodule K A} {n : ℕ} (h : IsLefschetzPair L Λ grade n)
     (k : ℤ) (hk : k ≤ n) :
