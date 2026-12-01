@@ -4,3 +4,4 @@ Convex relaxations of the polynomial steady-state equations of mass-action model
 
 - [Semidefinite relaxation for steady-state data consistency](semidefinite-relaxation-for-steady-state-data-consistency.md)
 - [Robust LMI certificates for inconsistent parameter boxes](robust-lmi-certificates-for-inconsistent-parameter-boxes.md)
+- [Connectivity of multistationarity regions](connectivity-of-multistationarity-regions/README.md)
