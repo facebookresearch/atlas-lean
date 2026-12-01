@@ -59,8 +59,12 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: vertex count `n` (vertices `0, ..., n - 1`), edge list with weights
-`(u, v, w(u, v))`, the source-destination pairs `(sⱼ, dⱼ)`, and `K`. -/
+/-- An instance: vertex count `n` (vertices `0, ..., n - 1`), a list of edge triples `(u, v, w)`,
+each storing a weight `w` for the edge `{u, v}`, the source-destination pairs `(sⱼ, dⱼ)`, and `K`.
+The raw list stores a weight per triple, so it may list one undirected edge several times, in
+either orientation, with different weights. `WellFormed` requires that no edge be listed twice in
+either orientation, so a well-formed instance has a single weight `w(u, v)` per undirected
+edge. -/
 abbrev PointToPointConnectionInstance := ℕ × List (ℕ × ℕ × ℕ) × List (ℕ × ℕ) × ℕ
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no

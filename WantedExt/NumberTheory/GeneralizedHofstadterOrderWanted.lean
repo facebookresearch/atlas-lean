@@ -244,15 +244,6 @@ public theorem_wanted hofL_succ_comparison {k n j : ℕ} (hk : 1 ≤ k) (hn : 1 
     hofL (k + 1) n ≤ hofL k n ∧ hofCount (k + 1) (· = k + 1) n ≤ hofCount k (· = k) n ∧
       (hofL k)^[j] n < (hofL (k + 1))^[j + 1] n
 
-/-- **Iterates of consecutive Hofstadter functions are ordered.** For every $k \ge 1$, $j \ge 0$
-and $n \ge 0$, $F_k^j(n) \le F_{k+1}^j(n)$, where $F_k$ is the generalized Hofstadter function and
-$F_k^j$ is its $j$-fold iterate.
-
-Source: Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized
-Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3,
-Theorem 22 (`jis-2026-26.3.3-thm-22`). -/
-public theorem_wanted hofstadterF_iterate_le_succ {k : ℕ} (hk : 1 ≤ k) (j : ℕ) :
-    (hofstadterF k)^[j] ≤ (hofstadterF (k + 1))^[j]
 
 /-- **Shifted order of iterates of consecutive Hofstadter functions.** Let $F_k$ denote the
 generalized Hofstadter functions and write $f^j$ for the $j$-fold iterate of a function $f$. For
