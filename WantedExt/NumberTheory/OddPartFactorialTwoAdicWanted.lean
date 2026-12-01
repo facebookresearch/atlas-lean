@@ -79,29 +79,6 @@ public theorem_wanted exists_twoAdic_oddPart_factorial_limit :
     ∃ z : ℤ_[2], ∀ e : ℕ, 3 ≤ e →
       (2 : ℤ_[2]) ^ e ∣ z - (oddPart (Nat.factorial (2 ^ (e - 1))) : ℤ_[2])
 
-/--
-**Normalized difference of odd parts of dyadic factorials.** Write $\mathrm{od}(n)$ for the odd
-part of $n$, $(2^e-1)!!$ for the product of the odd numbers from $1$ to $2^e-1$, and
-$\lfloor x \rfloor$ for the floor of $x$; congruences are taken in the $2$-adic integers
-$\mathbb{Z}_2$. Let $z, w \in \mathbb{Z}_2$ satisfy $z \equiv \mathrm{od}((2^{e-1})!) \pmod{2^e}$
-for every $e \ge 3$ and $w \equiv \lfloor ((2^e-1)!! - 1)/2^e \rfloor \pmod{2^{e-1}}$ for every
-$e \ge 3$. Then for every $e \ge 3$,
-$$\lfloor (\mathrm{od}((2^e)!) - \mathrm{od}((2^{e-1})!))/2^e \rfloor \equiv zw \pmod{2^{e-1}}.$$
-
-Source: Donald M. Davis, *Some 2-adic Integers Related to the Odd Part of 2^e!*, Journal of Integer
-Sequences 29 (2026), Article 26.3.1, Theorem 12.
--/
-public theorem_wanted oddPart_factorial_difference_congr_product
-    (z w : ℤ_[2])
-    (hz : ∀ e : ℕ, 3 ≤ e →
-      (2 : ℤ_[2]) ^ e ∣ z - (oddPart (Nat.factorial (2 ^ (e - 1))) : ℤ_[2]))
-    (hw : ∀ e : ℕ, 3 ≤ e →
-      (2 : ℤ_[2]) ^ (e - 1) ∣ w -
-        (↑(((oddDoubleFactorial e : ℤ) - 1) / (2 : ℤ) ^ e) : ℤ_[2]))
-    (e : ℕ) (he : 3 ≤ e) :
-    (2 : ℤ_[2]) ^ (e - 1) ∣
-      (↑(((oddPart (Nat.factorial (2 ^ e)) : ℤ) -
-          (oddPart (Nat.factorial (2 ^ (e - 1))) : ℤ)) / (2 : ℤ) ^ e) : ℤ_[2]) - z * w
 
 /--
 **The unstable translation constant equals $-zw$.** Write $\operatorname{od}(n)$ for the odd part
