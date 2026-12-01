@@ -21,15 +21,16 @@ for every natural number `n`. If `p` is prime, `p` does not divide `b`, and the 
 pair determinant vanishes modulo `p`, then either every term is divisible by `p` or none is.
 Over `ZMod p`, vanishing of the determinant lets us propagate the relation
 `w 0 * w (n + 1) = w 1 * w n` using the recurrence.
-For odd prime $p$ with $p\nmid b$ and at least one of $w_0,w_1$ nonzero modulo $p$, a
-nonsquare discriminant $a^2+4b$ forces the initial pair determinant to be nonzero.
+For odd prime $p$ with $p\nmid b$ and at least one of $w_0,w_1$ nonzero modulo $p$, if
+$a^2+4b$ is a quadratic non-residue modulo $p$ (Legendre symbol $-1$), then the initial pair
+determinant is nonzero modulo $p$, that is, `w` is `p`-regular.
 
 ## References
 
 * Lawrence Somer and Michal Křížek, *Generalization of a Theorem of Vélez on Uniform
   Distribution in Second-Order Linear Recurrences*, INTEGERS 25 (2025), Article A1,
-  Article A1, pp. 1–9, Section 2 and Lemma 2.2 (ii) and (vi) (pp. 4–5).
-  https://math.colgate.edu/~integers/z1/z1.pdf
+  pp. 1–9, Section 2 and Lemma 2.2 (ii) and (vi) (pp. 4–5).
+  https://doi.org/10.5281/zenodo.14679256, https://math.colgate.edu/~integers/z1/z1.pdf
 * W. Carlip and L. Somer, *Bounds for frequencies of residues of regular second-order
   recurrences modulo pʳ*, in *Number Theory in Progress*, Vol. 2, de Gruyter (1999),
   pp. 691–719, p. 695, supplies the case analysis cited by Somer and Křížek. The proof
