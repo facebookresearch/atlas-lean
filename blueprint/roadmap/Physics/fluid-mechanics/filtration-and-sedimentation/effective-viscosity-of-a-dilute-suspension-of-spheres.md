@@ -42,7 +42,17 @@ The disturbance solution is explicit: with $r=|x|$,
 
 $$u=Ex\Big(1-\frac{a^5}{r^5}\Big)-\frac52\,(x\cdot Ex)\,x\Big(\frac{a^3}{r^5}-\frac{a^5}{r^7}\Big),\qquad p=-5\eta a^3\,\frac{x\cdot Ex}{r^5}.$$
 
-This is the single-sphere solution of Haines and Mazzucato, eqs. (3.3)–(3.5) (arXiv version). It vanishes on the sphere, is divergence free and solves the Stokes equations. Duerinckx and Gloria, eq. (1.5), state that the force-free, torque-free single-particle problem has a unique decaying solution. Uniqueness follows from the energy identity for the difference of two solutions: its dissipation equals the work of the force and torque, which vanish, so it is a rigid motion, and the decay condition makes it zero. The force vanishes by parity ($u$ is odd and $p$ even in $x$, so $\sigma n$ is odd on the sphere). The torque vanishes because it depends linearly and rotation-covariantly on $E$, so its components are a multiple of $\epsilon_{ijk}E_{jk}$, which is zero for symmetric $E$. The stresslet is read off from the $r^{-2}$ term of $u$: the stresslet field $-\tfrac{3}{8\pi\eta}\,x\,(x\cdot Sx)/r^5$ matches $-\tfrac52 a^3x(x\cdot Ex)/r^5$ exactly when $S=\tfrac{20\pi}3\eta a^3E$. The closure step is then the identity $2\eta E+\nu\cdot\tfrac{20\pi}{3}\eta a^3E=2\eta(1+\tfrac52\phi)E$.
+Haines and Mazzucato give this field, written as $u=\epsilon x+u_1'$ and $p=p_1'$ with $\epsilon=E$, as their single-sphere solution, eqs. (3.3)–(3.5) (arXiv version), and use it to build trial fields. The velocity vanishes on the sphere, is divergence free and solves the Stokes equations. The traction and stresslet below are calculated from that solution. Duerinckx and Gloria, eq. (1.5), state that the force-free, torque-free single-particle problem has a unique decaying solution. Uniqueness follows from the energy identity for the difference of two solutions: its dissipation equals the work of the force and torque, which vanish, so it is a rigid motion, and the decay condition makes it zero.
+
+Traction. Write $x=rn$ with $|n|=1$, so that $u=r\,f(r)\,En+r^3g(r)\,(n\cdot En)\,n$ with $f=1-a^5/r^5$ and $g=-\tfrac52(a^3/r^5-a^5/r^7)$. Since $u=0$ on $|x|=a$, its tangential derivatives vanish there and $\nabla u=(\partial_ru)\,n^{\mathsf T}$. At $r=a$, $\tfrac{d}{dr}(rf)=5$ and $\tfrac{d}{dr}(r^3g)=-5$, so $\partial_ru=5\big(En-(n\cdot En)\,n\big)$, which is tangential; hence $(\nabla u+\nabla u^{\mathsf T})n=\partial_ru$. The pressure there is $p=-5\eta\,(n\cdot En)$. Therefore
+
+$$\sigma n=-p\,n+\eta\,\partial_ru=5\eta\,En\qquad\text{on }|x|=a .$$
+
+With $\int_{|x|=a}n\,dS=0$ and $\int_{|x|=a}nn^{\mathsf T}dS=\tfrac{4\pi a^2}{3}I$: the force $5\eta E\int n\,dS$ is $0$; the torque $5\eta a\int n\times En\,dS$ has components $5\eta a\,\epsilon_{ijk}E_{kl}\tfrac{4\pi a^2}3\delta_{jl}=0$ because $E$ is symmetric; and in the stresslet $x(\sigma n)^{\mathsf T}=5\eta a\,nn^{\mathsf T}E$, $(\sigma n)x^{\mathsf T}=5\eta a\,Enn^{\mathsf T}$ and $x\cdot\sigma n=5\eta a\,n\cdot En$, so
+
+$$S=\tfrac12\cdot5\eta a\cdot\tfrac{4\pi a^2}3\,(E+E)-\tfrac13\cdot5\eta a\cdot\tfrac{4\pi a^2}3\operatorname{tr}E\;I=\frac{20\pi}3\,\eta\,a^3E .$$
+
+The closure step is then the identity $2\eta E+\nu\cdot\tfrac{20\pi}{3}\eta a^3E=2\eta(1+\tfrac52\phi)E$.
 
 Einstein's 1906 calculation reached the effective viscosity through the extra viscous dissipation caused by one isolated sphere, and his 1911 note corrects a calculation error in that paper; Duerinckx and Gloria recount this history (Section 1.1) and redo the single-sphere computation of the coefficient $\tfrac52$ (Section 2.6). Haines and Mazzucato's introduction surveys the later formal and rigorous work.
 

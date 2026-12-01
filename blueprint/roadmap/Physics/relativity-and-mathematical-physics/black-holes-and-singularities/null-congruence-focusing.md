@@ -1,10 +1,10 @@
 # Focusing of null geodesic congruences
 
-**Theorem.** In an $n$-dimensional spacetime satisfying the null convergence condition, along a geodesic of a twist-free null geodesic congruence whose expansion is $\theta_0 < 0$ at affine parameter $\lambda_0$, the expansion cannot stay finite beyond parameter $\lambda_0 + (n-2)/|\theta_0|$. Then a caustic forms at or before that parameter if the geodesic extends that far.
+**Theorem.** In an $n$-dimensional spacetime satisfying the null convergence condition, along a geodesic of a twist-free null geodesic congruence whose expansion is $\theta_0 < 0$ at affine parameter $\lambda_0$, the expansion cannot stay finite beyond parameter $\lambda_0 + (n-2)/|\theta_0|$. For the null normals of a spacelike codimension-two surface, this divergence marks a focal point of the surface, reached at or before that parameter if the geodesic extends that far.
 
 Setting. $(M, g)$ is a smooth time-oriented Lorentzian manifold of dimension $n \ge 3$ with $R_{ab} k^a k^b \ge 0$ for every null vector $k$ (the null convergence condition; under the Einstein equations, with or without a cosmological constant, it is equivalent to the null energy condition $T_{ab} k^a k^b \ge 0$). Let $k^a$ be the affinely parametrized tangent field of a smooth congruence of null geodesics with zero twist (for instance the null normals of a spacelike codimension-two surface), with expansion $\theta$ and shear $\sigma_{ab}$ defined on the $(n-2)$-dimensional screen space.
 
-1. (Raychaudhuri) Along each geodesic of the congruence,
+1. Along each geodesic, the null Raychaudhuri identity, decomposed into expansion and shear on the screen, reads
 
     $$
     \frac{d\theta}{d\lambda} = -\frac{\theta^2}{n-2} - \sigma_{ab}\sigma^{ab} - R_{ab} k^a k^b \le -\frac{\theta^2}{n-2}.

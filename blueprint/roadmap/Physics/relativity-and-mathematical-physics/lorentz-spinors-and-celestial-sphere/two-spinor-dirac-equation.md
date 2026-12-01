@@ -1,6 +1,6 @@
 # Two-spinor form of the Dirac equation
 
-**Theorem.** If two-component spinor fields satisfy $\nabla^{AA'} \alpha_A = \mu \beta^{A'}$ and $\nabla_{AA'} \beta^{A'} = -\mu \alpha_A$ in flat spacetime, then each component satisfies the Klein–Gordon equation with mass $m = \sqrt 2\, \mu$: a massive Dirac field is a pair of massless Weyl fields coupled by the mass.
+**Theorem.** If two-component spinor fields satisfy $\nabla^{AA'} \alpha_A = \mu \beta^{A'}$ and $\nabla_{AA'} \beta^{A'} = -\mu \alpha_A$ in flat spacetime, then each component satisfies the Klein–Gordon equation with mass $m = \sqrt 2\, \mu$: a massive Dirac field is a pair of two-component fields of opposite chirality coupled by the mass.
 
 Setting. Minkowski space with signature $(+, -, -, -)$; $\nabla_{AA'}$ is the spinor form of the coordinate derivative $\partial_a$, normalized so that
 
@@ -26,7 +26,7 @@ None.
 
 ## Expansion
 
-With $\mu = 0$ the same system decouples into the two massless Weyl equations of helicity $\mp \tfrac12$. Apply $\nabla_{BA'}$ to the first equation: $\nabla_{BA'} \nabla^{AA'} \alpha_A = \mu \nabla_{BA'} \beta^{A'} = -\mu^2 \alpha_B$, and the left side is $\tfrac12 \square \alpha_B$. Apply $\nabla^{AB'}$ to the second equation: $\tfrac12 \square \beta^{B'} = -\mu \nabla^{AB'} \alpha_A = -\mu^2 \beta^{B'}$. The four-component spinor $(\alpha_A, \beta^{A'})$ in a chiral basis satisfies Dirac's equation $i \gamma^a \partial_a \psi = m \psi$ for suitable gamma matrices; the sign and factor conventions of that identification vary between sources, which is why this page states the two-spinor system with its own normalization. Penrose's "zigzag" reading treats $\alpha$ and $\beta$ as massless particles of opposite helicity, each converting into the other at a rate set by $\mu$, so a massive electron is described by two massless ingredients coupled by the mass term.
+With $\mu = 0$ the same system decouples into the two massless Weyl equations of helicity $\mp \tfrac12$. Apply $\nabla_{BA'}$ to the first equation: $\nabla_{BA'} \nabla^{AA'} \alpha_A = \mu \nabla_{BA'} \beta^{A'} = -\mu^2 \alpha_B$, and the left side is $\tfrac12 \square \alpha_B$. Apply $\nabla^{AB'}$ to the second equation: $\tfrac12 \square \beta^{B'} = -\mu \nabla^{AB'} \alpha_A = -\mu^2 \beta^{B'}$. The four-component spinor $(\alpha_A, \beta^{A'})$ in a chiral basis satisfies Dirac's equation $i \gamma^a \partial_a \psi = m \psi$ for suitable gamma matrices; the sign and factor conventions of that identification vary between sources, which is why this page states the two-spinor system with its own normalization. For $\mu\ne0$ these are coupled equations, not two independent massless equations. Penrose's "zigzag" picture is a heuristic reading of this system: the two chiral parts are pictured as massless particles of opposite helicity, each converting into the other at a rate set by $\mu$.
 
 ## Sources
 
