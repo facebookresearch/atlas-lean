@@ -9,10 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.SampleMedianInterval
+public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
-import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
@@ -52,6 +52,49 @@ structure Clustering where
 /-- Cumulative mass, including the atom at the argument. -/
 @[expose] def Clustering.cdf (C : Clustering) (x : ℝ) : ℝ :=
   ∑ t ∈ C.locations with t ≤ x, C.weight t
+
+/-- The underlying finitely supported probability distribution. Unlisted weights are set to
+zero, and listed locations of zero weight do not enter its support. -/
+@[expose] def Clustering.toStdSimplex (C : Clustering) : Convexity.StdSimplex ℝ ℝ where
+  weights := Finsupp.indicator C.locations fun t _ => C.weight t
+  nonneg t := by
+    change 0 ≤ Finsupp.indicator C.locations (fun t _ => C.weight t) t
+    by_cases h : t ∈ C.locations
+    · simpa only [Finsupp.indicator_of_mem h] using C.nonneg t h
+    · simp [Finsupp.indicator_of_notMem h]
+  total := by rw [Finsupp.sum_indicator_index C.weight (fun _ _ => rfl), C.total]
+
+/-- Taking cumulative masses of the canonical simplex recovers the clustering CDF. -/
+theorem Clustering.cdf_toStdSimplex (C : Clustering) (x : ℝ) :
+    C.toStdSimplex.weights.sum (fun t w => if t ≤ x then w else 0) = C.cdf x := by
+  change (Finsupp.indicator C.locations (fun t _ => C.weight t)).sum _ = _
+  rw [Finsupp.sum_indicator_index C.weight (by simp), cdf, sum_filter]
+
+/-- Two finite clusterings have the same CDF exactly when their canonical distributions
+agree, independent of zero-weight locations or off-grid values in either presentation. -/
+theorem Clustering.cdf_eq_iff_toStdSimplex_eq (C D : Clustering) :
+    C.cdf = D.cdf ↔ C.toStdSimplex = D.toStdSimplex := by
+  constructor
+  · intro h
+    apply Convexity.StdSimplex.ext
+    apply sub_eq_zero.mp
+    by_contra hne
+    let δ := C.toStdSimplex.weights - D.toStdSimplex.weights
+    have hs : δ.support.Nonempty := Finsupp.support_nonempty_iff.mpr hne
+    let a := δ.support.min' hs
+    -- At the first atom where the weights differ, the CDF difference is exactly that weight.
+    have ha : δ.sum (fun t w => if t ≤ a then w else 0) = δ a := by
+      rw [δ.sum_eq_single a (fun t ht hta => by
+        have hmin : a ≤ t := δ.support.min'_le t (Finsupp.mem_support_iff.mpr ht)
+        simp [(lt_of_le_of_ne hmin (Ne.symm hta)).not_ge]) (by simp), ite_eq_left le_rfl]
+    have hz : δ.sum (fun t w => if t ≤ a then w else 0) = 0 := by
+      unfold δ
+      rw [Finsupp.sum_sub_index (fun t _ _ => by by_cases ht : t ≤ a <;> simp [ht]),
+        C.cdf_toStdSimplex, D.cdf_toStdSimplex, congrFun h a, sub_self]
+    exact Finsupp.mem_support_iff.mp (δ.support.min'_mem hs) (ha.symm.trans hz)
+  · intro h
+    funext x
+    rw [← C.cdf_toStdSimplex, ← D.cdf_toStdSimplex, h]
 
 theorem Clustering.monotone_cdf (C : Clustering) : Monotone C.cdf := by
   intro x y hxy
@@ -316,6 +359,19 @@ with the laws of `Clustering.cdf`, this gives monotonicity, right continuity and
 are introduced. -/
 theorem support_medianClustering_subset {n : ℕ} (C : Fin (n + 1) → Clustering) :
     (medianClustering C).locations ⊆ pooledLocations C := filter_subset _ _
+
+/-- Unlike an arbitrary input presentation, the median lists exactly its positive-mass atoms. -/
+theorem locations_medianClustering {n : ℕ} (C : Fin (n + 1) → Clustering) :
+    (medianClustering C).locations = (medianClustering C).toStdSimplex.weights.support := by
+  ext t
+  rw [Finsupp.mem_support_iff]
+  change t ∈ (medianClustering C).locations ↔
+    Finsupp.indicator (medianClustering C).locations
+      (fun t _ => (medianClustering C).weight t) t ≠ 0
+  by_cases ht : t ∈ (medianClustering C).locations
+  · rw [Finsupp.indicator_of_mem ht]
+    exact iff_of_true ht (ne_of_gt (Finset.mem_filter.mp ht).2)
+  · simp [ht, Finsupp.indicator_of_notMem ht]
 
 /-- The pointwise lower median is a global minimizer of the sum of the one-dimensional earth
 mover's distances among all finite clusterings, regardless of their number of locations. -/

@@ -9,9 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.MedianClusteringEMD
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
 
 /-! # Tests for one-dimensional median clustering -/
 
@@ -153,5 +150,22 @@ example : emd quarter wide = 5 / 4 := by
     (by norm_num)]
   norm_num [rectangleSum, wide, quarter, twoSite, Clustering.cdf, Finset.filter_insert,
     Finset.filter_singleton]
+
+-- This presentation lists zero as well as one, and even assigns nonzero raw weights off-grid.
+-- Despite this, its canonical probability is the point mass at one.
+private theorem rightAtom_simplex : rightAtom.toStdSimplex = Convexity.StdSimplex.single 1 := by
+  apply Convexity.StdSimplex.ext
+  ext t
+  by_cases h0 : t = 0 <;> by_cases h1 : t = 1 <;>
+    simp [rightAtom, twoSite, Clustering.toStdSimplex, Finsupp.indicator_apply, h0, h1, eq_comm]
+
+-- The median realization actually removes the listed zero jump, not just its contribution to EMD.
+example : (medianClustering (fun _ : Fin 1 => rightAtom)).locations = {1} := by
+  rw [locations_medianClustering]
+  apply Convexity.StdSimplex.support_weights_eq_singleton.mpr
+  rw [← rightAtom_simplex, ← Clustering.cdf_eq_iff_toStdSimplex_eq]
+  funext x
+  rw [cdf_medianClustering]
+  rfl
 
 end
