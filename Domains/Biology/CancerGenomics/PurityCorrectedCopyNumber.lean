@@ -19,11 +19,12 @@ import Mathlib.Tactic.Ring
 A tumour sample of purity `α` (the fraction of malignant cells, `0 < α ≤ 1`) mixes malignant
 cells of ploidy `τ > 0` with diploid normal cells. At a locus where the malignant cells carry an
 integer number `q` of copies, the observed copy ratio is `R = (α q + 2 (1 - α)) / D`
-(`copyRatio α τ q`), where `D = α τ + 2 (1 - α)` (`mixCopy α τ`) is the average copy number
-across all cells of the sample (Carter et al. 2012, Eq. 1). Zack et al. (2013, Online Methods,
-section 5) invert this relation, `q = D R / α - 2 (1 - α) / α`, and, in samples for which ABSOLUTE
-estimates purity and ploidy, replace `R` by the copy ratio `R' = q / τ` of the malignant cells
-(in-silico admixture removal) before running GISTIC.
+(`copyRatio α τ q`), where `D = α τ + 2 (1 - α)` (`mixCopy α τ`), which is the average copy
+number across all cells of the sample when `τ` is the malignant cells' mean copy number (Carter
+et al. 2012, Eq. 1). Zack et al. (2013, Online Methods, section 5) invert this relation,
+`q = D R / α - 2 (1 - α) / α`, and, in samples for which ABSOLUTE estimates purity and ploidy,
+replace `R` by the copy ratio `R' = q / τ` of the malignant cells (in-silico admixture removal)
+before running GISTIC.
 
 `copyRatio_purity_correction` states the inversion and the corrected ratio
 `R' = (D R - 2 (1 - α)) / (α τ)`, an affine, strictly increasing function of `R` with slope
@@ -39,7 +40,8 @@ copy numbers, the value that makes the weighted mean of `R` equal to `1`
 ## Main results
 
 * `copyRatio_purity_correction`: inversion of the observed copy ratio, the corrected ratio and
-  its slope, contraction toward `1` by the normal cells, and the diploid-tumour case.
+  its slope, contraction toward `1` by the normal cells, and the diploid-tumour or pure-sample
+  case.
 
 ## References
 
