@@ -14,7 +14,6 @@ public import MathlibExt.Combinatorics.Words.MetaAutomaticOne
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Tactic.FinCases
-import MathlibExt.Combinatorics.Words.MetaAutomaticOneInitialValues
 
 /-!
 # A four-state DFAO for the first meta-automatic sequence
@@ -58,7 +57,8 @@ private def transition (q d : Fin 4) : Fin 4 :=
   ⟨tableEntry q.val d.val, by fin_cases q <;> fin_cases d <;> decide⟩
 
 private theorem stateAt_zero : stateAt 0 = 0 := by
-  obtain ⟨h0, h1⟩ := metaAutomaticOne_initial_values
+  have h0 : metaAutomaticOne 0 = false := by simp [metaAutomaticOne]
+  have h1 : metaAutomaticOne 1 = true := by simp [metaAutomaticOne]
   simp [stateAt, companion, h0, h1, encodePair]
 
 private theorem stateAt_output (n : ℕ) :
