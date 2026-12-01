@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.Enumerative.TrinomialLineCoefficientTrans
 public import MathlibExt.Combinatorics.Enumerative.TrinomialOddGenerating
 public import MathlibExt.Combinatorics.Enumerative.TrinomialUpperHalf
 public import MathlibExt.NumberTheory.LucasSequence
+public import MathlibExt.NumberTheory.TribonacciEveryThirdTerm
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.TrinomialCoefficientRationalSeries
@@ -239,18 +240,6 @@ public theorem_wanted trinomialCoefficient_eq_coeff_alpha_mul_beta_pow (S Q : Po
     let α := -2 * (2 * Q + X ^ 2 * S - X) * (Q * (3 * X ^ 4 + 2 * X * S - X ^ 2 - 4))⁻¹
     let β := X * (X + S) * (2 * (1 - X ^ 2))⁻¹
     (trinomialCoefficient n k : ℚ) = coeff (2 * n) (α * β ^ k)
-
-/-- **Tribonacci numbers from every third term of A077943.** Let $T_n$ be the Tribonacci
-numbers, $T_0 = T_1 = 0$, $T_2 = 1$ and $T_{n+3} = T_{n+2} + T_{n+1} + T_n$. Let
-$(y_n)_{n \ge 0}$ be a sequence of integers with $y_0 = y_1 = 0$, $y_2 = 1$ and
-$y_{n+3} = 2y_{n+2} - 2y_{n+1} + 2y_n$ for all $n \ge 0$ (the sequence A077943). Then for
-every $n \ge 0$, $2^{n+1} T_{n+2} = y_{3(n+1)}$.
-
-Source: Yassine Otmani, *The 2-Pascal Triangle and a Related Riordan Array*, Journal of
-Integer Sequences 28 (2025), Article 25.3.5, Theorem 27 (`jis-2025-25.3.5-thm-27`). -/
-public theorem_wanted two_pow_mul_tribonacci_eq (y : ℕ → ℤ) (hy0 : y 0 = 0) (hy1 : y 1 = 0)
-    (hy2 : y 2 = 1) (hy : ∀ n, y (n + 3) = 2 * y (n + 2) - 2 * y (n + 1) + 2 * y n) (n : ℕ) :
-    2 ^ (n + 1) * (tribonacci (n + 2) : ℤ) = y (3 * (n + 1))
 
 /-- **Weighted diagonal sums of trinomial coefficients and the sequence A075115.** Write
 $\binom{n}{k}_2$ for the trinomial coefficient, the coefficient of $x^k$ in $(1+x+x^2)^n$. Let
