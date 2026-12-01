@@ -95,7 +95,7 @@ def suffixTrie [DecidableEq α] (A : Fin R → Fin C → α) := RadixTrie.buildF
 
 /-- The entries of the constructed trie of a finite matrix are exactly the terminated suffixes
 paired with their original row and start, including the marker-only suffix in each row. -/
-theorem mem_entries_iff [DecidableEq α] (A : Fin R → Fin C → α)
+theorem mem_suffixTrie_entries [DecidableEq α] (A : Fin R → Fin C → α)
     (k : List (Symbol R α)) (o : Occurrence R C) :
     (k, o) ∈ (suffixTrie A).entries ↔ k = suffixKey A o := by
   unfold suffixTrie
@@ -110,7 +110,7 @@ theorem mem_entries_iff [DecidableEq α] (A : Fin R → Fin C → α)
     exact (suffixKey_prefix_iff A x y).mp (by change suffixKey A x = suffixKey A y at he; rw [he])
 
 /-- The stored keys of the finite matrix trie are precisely its terminated row suffixes. -/
-theorem mem_keys_iff [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol R α)) :
+theorem mem_suffixTrie_keys [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol R α)) :
     p ∈ (suffixTrie A).keys ↔ ∃ o, p = suffixKey A o := by
   unfold suffixTrie
   simp only [RadixTrie.mem_keys_buildFrom, mem_inputs]
@@ -394,8 +394,8 @@ private theorem branch_spec [DecidableEq α] (A : Fin R → Fin C → α) (p : L
   rw [mem_branch]
   constructor
   · rintro ⟨hn, a, b, hab, ⟨s, i, hi⟩, z, j, hj⟩
-    obtain ⟨li, pi, rfl⟩ := (followed_iff A i p a).mp ⟨s, (mem_entries_iff ..).mp hi⟩
-    obtain ⟨lj, pj, rfl⟩ := (followed_iff A j p b).mp ⟨z, (mem_entries_iff ..).mp hj⟩
+    obtain ⟨li, pi, rfl⟩ := (followed_iff A i p a).mp ⟨s, (mem_suffixTrie_entries ..).mp hi⟩
+    obtain ⟨lj, pj, rfl⟩ := (followed_iff A j p b).mp ⟨z, (mem_suffixTrie_entries ..).mp hj⟩
     have hp := List.length_pos_iff.mpr hn
     have si : start p = i.2.val := by
       nth_rw 1 [pi]; exact start_trace A _ (by omega) hp
@@ -406,8 +406,8 @@ private theorem branch_spec [DecidableEq α] (A : Fin R → Fin C → α) (p : L
     let l : Fin (C + 1) := ⟨start p, by omega⟩
     obtain ⟨s, hs⟩ := (followed_iff A (i, l) p _).mpr ⟨hl, pi, rfl⟩
     obtain ⟨z, hz⟩ := (followed_iff A (j, l) p _).mpr ⟨hl, pj, rfl⟩
-    exact ⟨hn, _, _, hab, ⟨s, (i, l), (mem_entries_iff ..).mpr hs⟩,
-      z, (j, l), (mem_entries_iff ..).mpr hz⟩
+    exact ⟨hn, _, _, hab, ⟨s, (i, l), (mem_suffixTrie_entries ..).mpr hs⟩,
+      z, (j, l), (mem_suffixTrie_entries ..).mpr hz⟩
 
 /-- Original suffix occurrences in the built matrix trie's entries whose keys extend the
 specified label. For a nonempty explicit branch they are exactly its descendant leaves. -/
@@ -419,7 +419,7 @@ private def rows [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol
 
 private theorem mem_leaves [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol R α))
     (o : Occurrence R C) : o ∈ leaves A p ↔ p <+: suffixKey A o := by
-  simp [leaves, mem_entries_iff]
+  simp [leaves, mem_suffixTrie_entries]
 
 private theorem aligned [DecidableEq α] (A : Fin R → Fin C → α) {p : List (Symbol R α)}
     (h : p ∈ branchLabels A) (o : Occurrence R C) : o ∈ leaves A p ↔
@@ -479,7 +479,7 @@ private theorem trace_agree (A : Fin R → Fin C → α) (i j : Fin R) (l n : Na
 
 /-- A suffix link between explicit branch labels drops one symbol, not one compressed edge;
 its target can also be the root of the constructed matrix trie. -/
-def SuffixLink [DecidableEq α] (A : Fin R → Fin C → α) (u v : List (Symbol R α)) : Prop :=
+@[expose] def SuffixLink [DecidableEq α] (A : Fin R → Fin C → α) (u v : List (Symbol R α)) : Prop :=
   u ∈ branchLabels A ∧ (v = [] ∨ v ∈ branchLabels A) ∧ u.tail = v
 
 private theorem tail_branch [DecidableEq α] (A : Fin R → Fin C → α) {a : Symbol R α}
@@ -569,7 +569,7 @@ theorem equal_incoming_iff [DecidableEq α] (A : Fin R → Fin C → α) {p : Li
 /-- In the tagged suffix trie of a finite matrix, a nonroot explicit branch is a MaxNode if
 and only if every incoming one-symbol suffix link comes from a branch with strictly fewer
 descendant leaves than the target. This includes branches with no incoming links. -/
-def maxNodes [DecidableEq α] (A : Fin R → Fin C → α) : Finset (List (Symbol R α)) :=
+@[expose] def maxNodes [DecidableEq α] (A : Fin R → Fin C → α) : Finset (List (Symbol R α)) :=
   (branchLabels A).filter fun p => ∀ u ∈ branchLabels A,
     u.tail = p → (leaves A u).card < (leaves A p).card
 
@@ -597,13 +597,13 @@ structure Rectangle (R : Nat) where
 
 /-- On a finite rectangular matrix a reported-domain CCC rectangle has two or more distinct
 rows, a positive-width in-bounds interval, and pairwise equal entries on every selected column. -/
-def Coherent (A : Fin R → Fin C → α) (x : Rectangle R) : Prop :=
+@[expose] def Coherent (A : Fin R → Fin C → α) (x : Rectangle R) : Prop :=
   2 ≤ x.rowIds.card ∧ x.first < x.stop ∧ x.stop ≤ C ∧
   ∀ i ∈ x.rowIds, ∀ j ∈ x.rowIds, ∀ k : Fin C, x.first ≤ k.val → k.val < x.stop → A i k = A j k
 
 /-- A positive-width coherent rectangle with at least two rows in a finite matrix is globally
 maximal if every coherent rectangle containing both its rows and interval is the same rectangle. -/
-def Maximal (A : Fin R → Fin C → α) (x : Rectangle R) : Prop :=
+@[expose] def Maximal (A : Fin R → Fin C → α) (x : Rectangle R) : Prop :=
   Coherent A x ∧ ∀ y, Coherent A y → x.rowIds ⊆ y.rowIds → y.first ≤ x.first →
     x.stop ≤ y.stop → y = x
 
@@ -625,6 +625,32 @@ symbol depth. On an arbitrary list this is a total function, not a validity test
 def decode [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol R α)) : Rectangle R :=
   ⟨rows A p, start p, start p + p.length⟩
 
+/-- For a label beginning with a data symbol tagged by column `l`, the finite matrix trie
+returns the distinct row IDs of its matching suffixes and interval `[l, l + length)`.
+The formula does not require the label to be an actual branch or its row set to be nonempty. -/
+theorem decode_cons_data [DecidableEq α] (A : Fin R → Fin C → α) (l : Nat) (a : α)
+    (p : List (Symbol R α)) :
+    decode A (.inl (l, a) :: p) =
+      ⟨(leaves A (.inl (l, a) :: p)).image Prod.fst, l, l + (p.length + 1)⟩ := by
+  simp [decode, rows, start]
+
+/-- A nonroot branch in a finite matrix's tagged suffix trie admits a common left extension
+exactly when the preceding column exists and all its decoded rows have one value there. -/
+theorem canPrepend_iff [DecidableEq α] (A : Fin R → Fin C → α) {p : List (Symbol R α)}
+    (hp : p ∈ branchLabels A) : canPrepend A p ↔ ∃ k : Fin C,
+      (decode A p).first = k.val + 1 ∧ ∃ a : α, ∀ r ∈ (decode A p).rowIds, A r k = a := by
+  obtain ⟨_, bound, i, _, hi, _, _⟩ := (branch_spec A p).mp hp
+  constructor
+  · rintro ⟨l, hs, a, agree⟩
+    have hlt : l < C := by omega
+    let k : Fin C := ⟨l, hlt⟩
+    refine ⟨k, hs, A i k, fun r hr => ?_⟩
+    have he := (agree r hr).trans (agree i ((mem_rows A hp i).mpr hi)).symm
+    simpa [letter, hlt, k] using he
+  · rintro ⟨k, hs, a, agree⟩
+    refine ⟨k.val, hs, .inl (k.val, a), fun r hr => ?_⟩
+    simp [letter, k.isLt, agree r hr]
+
 private theorem decoded_coherent [DecidableEq α] (A : Fin R → Fin C → α)
     {p : List (Symbol R α)} (hp : p ∈ branchLabels A) : Coherent A (decode A p) := by
   obtain ⟨hn, hl, i, j, hi, hj, hab⟩ := (branch_spec A _).mp hp
@@ -638,7 +664,7 @@ private theorem decoded_coherent [DecidableEq α] (A : Fin R → Fin C → α)
 /-- A coherent positive-width rectangle with at least two rows of a finite matrix is closed
 under adding rows and extending right when every coherent enlargement with the same start
 is the original rectangle. -/
-def RightClosed (A : Fin R → Fin C → α) (x : Rectangle R) : Prop :=
+@[expose] def RightClosed (A : Fin R → Fin C → α) (x : Rectangle R) : Prop :=
   Coherent A x ∧ ∀ y, Coherent A y → x.rowIds ⊆ y.rowIds → y.first = x.first →
     x.stop ≤ y.stop → y = x
 
@@ -712,7 +738,7 @@ private theorem recover [DecidableEq α] (A : Fin R → Fin C → α) {x : Recta
 
 /-- Two actual nonroot branching labels of the finite matrix trie decoding to the same
 row set and interval are equal: any one of their rows determines the whole tagged word. -/
-theorem decode_injective [DecidableEq α] (A : Fin R → Fin C → α) :
+theorem decode_injOn [DecidableEq α] (A : Fin R → Fin C → α) :
     Set.InjOn (decode A) (branchLabels A : Set (List (Symbol R α))) := by
   intro p hp q hq eq
   obtain ⟨_, _, i, _, pi, _, _⟩ := (branch_spec A p).mp hp
@@ -802,12 +828,12 @@ private theorem value_leaf [DecidableEq α] (A : Fin R → Fin C → α) {p : Li
     {o : Occurrence R C} {es} (hp : NodeAt A p (.node (some o) es)) : es = [] := by
   obtain ⟨q, rfl, hv, _, ent, _⟩ := site_sound (RadixTrie.Valid.buildFrom (inputs A)) [] hp
   obtain ⟨hne, _, valid, compact⟩ := hv
-  have key : p = suffixKey A o := (mem_entries_iff ..).mp (by
+  have key : p = suffixKey A o := (mem_suffixTrie_entries ..).mp (by
     simpa [suffixTrie] using (ent [] o).mpr ((at_entries ..).mpr (.inl ⟨rfl, rfl⟩)))
   by_contra h
   obtain ⟨e, he⟩ := List.exists_mem_of_ne_nil es h
   obtain ⟨s, b, hs⟩ := inhabited_entries (valid e he) (compact e he)
-  have ext : p ++ (e.1 ++ s) = suffixKey A b := (mem_entries_iff ..).mp
+  have ext : p ++ (e.1 ++ s) = suffixKey A b := (mem_suffixTrie_entries ..).mp
     ((ent _ _).mpr ((at_entries ..).mpr (.inr ⟨e, he, s, hs, rfl⟩)))
   have pref : suffixKey A o <+: suffixKey A b := ⟨_, key ▸ ext⟩
   obtain rfl := (suffixKey_prefix_iff ..).mp pref
@@ -824,11 +850,11 @@ theorem leaf_iff [DecidableEq α] (A : Fin R → Fin C → α) (p : List (Symbol
   constructor
   · intro h
     obtain ⟨q, rfl, _, _, ent, _⟩ := site_sound (RadixTrie.Valid.buildFrom (inputs A)) [] h
-    apply (mem_entries_iff ..).mp
+    apply (mem_suffixTrie_entries ..).mp
     simpa [suffixTrie] using (ent [] o).mpr ((at_entries ..).mpr (.inl ⟨rfl, rfl⟩))
   · intro h
     obtain ⟨es, he⟩ := entry_site _ (RadixTrie.Valid.buildFrom (inputs A)) [] p o
-      ((mem_entries_iff ..).mpr h)
+      ((mem_suffixTrie_entries ..).mpr h)
     have site : NodeAt A p (.node (some o) es) := he
     rwa [value_leaf A site] at site
 
@@ -848,16 +874,16 @@ theorem mem_leaves_iff_descendant [DecidableEq α] (A : Fin R → Fin C → α)
   rw [mem_leaves]
   constructor
   · rintro ⟨s, he⟩
-    exact ⟨s, (ent s o).mp ((mem_entries_iff ..).mpr he)⟩
+    exact ⟨s, (ent s o).mp ((mem_suffixTrie_entries ..).mpr he)⟩
   · rintro ⟨s, hs⟩
-    exact ⟨s, (mem_entries_iff ..).mp ((ent s o).mpr hs)⟩
+    exact ⟨s, (mem_suffixTrie_entries ..).mp ((ent s o).mpr hs)⟩
 
 /-- Decoding all nonroot MaxNodes of a finite matrix preserves their count: different
 surviving labels never describe the same row set and interval. -/
 theorem card_maximalRectangles [DecidableEq α] (A : Fin R → Fin C → α) :
     (maximalRectangles A).card = (maxNodes A).card := by
   apply Finset.card_image_of_injOn
-  exact fun p hp q hq => decode_injective A ((mem_max A p).mp hp).1 ((mem_max A q).mp hq).1
+  exact fun p hp q hq => decode_injOn A ((mem_max A p).mp hp).1 ((mem_max A q).mp hq).1
 
 /-- In the constructed trie of a finite rectangular matrix, the nonroot branch labels are
 exactly the nonempty paths ending at an actual node with at least two outgoing edges. -/
@@ -896,8 +922,8 @@ theorem leaf_count [DecidableEq α] (A : Fin R → Fin C → α) {p : List (Symb
     apply nd.map_on
     rintro ⟨s, i⟩ hi ⟨z, j⟩ hj eq
     obtain rfl : i = j := eq
-    have left := (mem_entries_iff A _ i).mp ((ent s i).mpr hi)
-    have right := (mem_entries_iff A _ i).mp ((ent z i).mpr hj)
+    have left := (mem_suffixTrie_entries A _ i).mp ((ent s i).mpr hi)
+    have right := (mem_suffixTrie_entries A _ i).mp ((ent z i).mpr hj)
     exact Prod.ext (List.append_cancel_left (left.trans right.symm)) rfl
   rw [he, List.toFinset_card_of_nodup hd, List.length_map]
 
