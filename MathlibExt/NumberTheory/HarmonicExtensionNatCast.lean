@@ -46,6 +46,11 @@ noncomputable def harmonicExtension (x : ℝ) : ℝ :=
 
 end
 
+/-- **Integral formula for the real harmonic extension.** For every real $x$, $H(x)$ is the
+interval integral of $(t^x-1)/(t-1)$ from $0$ to $1$. -/
+public theorem harmonicExtension_eq_integral (x : ℝ) :
+    harmonicExtension x = ∫ t in (0 : ℝ)..1, (t ^ x - 1) / (t - 1) := rfl
+
 /-- **The real extension agrees with the harmonic numbers.** Let
 $H(x) = \int_0^1 \frac{t^x - 1}{t - 1}\,dt$ for real $x$ be the real extension of the harmonic
 numbers. For every natural number $n$, $H(n) = H_n$, where $H_n = \sum_{i=1}^n 1/i$ is the
