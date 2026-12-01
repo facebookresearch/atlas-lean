@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.SierpinskiRepunitsMod641
-import MathlibExt.NumberTheory.SierpinskiRieselRepdigitsInfiniteRieselRepunitsModTwoPow64SubOne
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-! # Tests for Sierpiński repunits modulo 641 -/
 
@@ -20,12 +20,6 @@ example : repstring 2 1 0 3 = (∑ i ∈ Finset.range 3, (2 : ℕ) ^ i) :=
   repstring_two_one_zero_three.trans (by decide : (∑ i ∈ Finset.range 3, (2 : ℕ) ^ i) = 7).symm
 
 example : 3 ≤ repstring 2 1 0 3 := repstring_two_one_zero_three ▸ (by decide : 3 ≤ 7)
-
--- The same binary example using the two promoted lemmas.
-example : repstring 2 1 0 3 = (∑ i ∈ Finset.range 3, (2 : ℕ) ^ i) :=
-  repunit_eq_sum (by decide)
-
-example : 3 ≤ repstring 2 1 0 3 := repunit_ge_length (by decide)
 
 -- Check each half-period divisor and the divisor for the full-period class directly.
 example : (3 : ℕ) ∣ 2 ^ 1 + 1 ∧ (5 : ℕ) ∣ 2 ^ 2 + 1 ∧ (17 : ℕ) ∣ 2 ^ 4 + 1 ∧
