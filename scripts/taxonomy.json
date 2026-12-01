@@ -21546,8 +21546,6 @@
   "MathlibExt/Algebra/Homology/KoszulComplexRegularResolution": {"to": "CategoryTheory/homological-algebra/resolutions-and-derived-functors", "title": "Projective resolutions from weakly regular Koszul complexes"},
   "MathlibExt/Algebra/Homology/KoszulComplexRegularSequence": {"to": "CategoryTheory/homological-algebra/resolutions-and-derived-functors", "title": "Positive-degree exactness of weakly regular Koszul complexes"},
   "MathlibExt/Algebra/Homology/KoszulComplexResidueReduction": {"to": "CategoryTheory/homological-algebra/resolutions-and-derived-functors", "title": "Residue reduction of finite-family Koszul terms"},
-  "MathlibExt/Algebra/Homology/LimOne": {"to": "GroupTheory/abelian-groups", "title": "Sequential derived limits"},
-  "MathlibExt/Algebra/Homology/LimOneMittagLeffler": {"to": "GroupTheory/abelian-groups", "title": "Sequential derived limits"},
   "MathlibExt/Algebra/Homology/Linear": {"to": "CategoryTheory/homological-algebra/complexes-and-homology", "title": "Scalar linearity of homology functors"},
   "MathlibExt/Algebra/Homology/MixedComplex/Basic": {"to": "CategoryTheory/homological-algebra/complexes-and-homology", "title": "Mixed complexes"},
   "MathlibExt/Algebra/Homology/MixedComplex/Comparison": {"to": "CategoryTheory/homological-algebra/complexes-and-homology", "title": "Functorial comparison for cyclic homology of mixed complexes"},

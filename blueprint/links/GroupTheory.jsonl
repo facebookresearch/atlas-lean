@@ -3475,6 +3475,3 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/GroupTheory/group-basics/cosets-index-and-normality/README.md"}], "id": "af_38629782581597e74aed76b7"}
 {"subject": [{"type": "generic", "uri": "../roadmap/GroupTheory/group-basics/products-and-standard-examples/README.md"}], "id": "af_5f852c5f3802c33bad2013f7"}
 {"subject": [{"type": "generic", "uri": "../roadmap/GroupTheory/conjugacy-classes/conjugation-and-the-class-equation/README.md"}], "id": "af_a58cc40d584742b9ab3e24e5"}
-{"subject": [{"type": "generic", "uri": "../roadmap/GroupTheory/abelian-groups/sequential-derived-limits/first-derived-limit-of-a-tower.md"}], "id": "af_1aa71af2530c09d369a6ed8c", "object": [{"location": {"declaration": "LimOne.limOne"}}]}
-{"subject": [{"type": "generic", "uri": "../roadmap/GroupTheory/abelian-groups/sequential-derived-limits/mittag-leffler-towers-have-vanishing-lim-one.md"}], "id": "af_34e8f6db9cf39e61806a2857", "object": [{"location": {"declaration": "LimOne.subsingleton_limOne_of_isMittagLeffler", "module": "MathlibExt.Algebra.Homology.LimOneMittagLeffler"}}]}
-{"subject": [{"type": "generic", "uri": "../roadmap/GroupTheory/abelian-groups/sequential-derived-limits/README.md"}], "id": "af_77f3e4806fe4ec8e39af50e1"}
