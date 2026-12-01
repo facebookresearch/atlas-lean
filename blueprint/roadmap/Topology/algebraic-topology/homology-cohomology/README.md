@@ -17,6 +17,7 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 - [Cellular chains compute singular homology](cellular-homology.md)
 - [The cup product in singular cohomology](cup-product.md)
 - [Graded commutativity of the cup product](cup-product-graded-commutativity.md)
+- [Local cross products of integral cohomology generators](local-cohomology-product-of-generators.md)
 - [The integral cohomology ring of finite complex projective space](projective-space-cohomology.md)
 - [The integral cohomology ring of infinite complex projective space](infinite-projective-space-cohomology.md)
 - [Relative singular cohomology](relative-cohomology.md)

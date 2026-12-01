@@ -20,17 +20,29 @@ generator (or to zero when the smaller space is a point).
 ## Proof depends on
 
 - [Cellular homology](cellular-homology.md)
-- [Poincaré duality for closed manifolds](../orientation-duality/poincare-duality-theorem.md), when using the coordinate hyperplanes to identify the powers.
+- [The cohomology long exact sequence of a pair](cohomology-long-exact-sequence-pair.md), to pass between classes with support and absolute classes.
+- [Small singular chains for a cover](small-singular-chains.md), for excision on relative cochains in a coordinate chart.
+- [Local cross products of integral cohomology generators](local-cohomology-product-of-generators.md), for the product in the coordinate chart.
 
 ## Expansion
 
-Use the CW structure with one cell in each even degree. The groups alone
-do not determine the ring: prove that powers of the normalized class are
-generators, for example by using cap product duality and the coordinate
-hyperplanes. Show that the chosen orientation of the projective line fixes
-the generator and that restriction to each smaller projective space
-preserves it.
+Use the CW structure with one cell in each even degree to compute the
+groups and restriction maps. For the product in degree $2n$, let
+$i+j=n$ with $i,j>0$ and choose coordinate subspaces $\mathbb{CP}^i$
+and $\mathbb{CP}^j$ meeting at one point $p$. The complement of
+$\mathbb{CP}^j$ retracts onto $\mathbb{CP}^{i-1}$ by scaling its
+complementary coordinates, and likewise with $i$ and $j$ interchanged.
+The pair sequences therefore identify the degree $2i$ and $2j$ classes
+with classes supported on $\mathbb{CP}^j$ and $\mathbb{CP}^i$, respectively.
+
+Restrict to the affine chart at $p$, where the two subspaces are the
+coordinate factors of $\mathbb C^i\times\mathbb C^j$. Compare the
+relative classes with the local generators by restriction to the
+transverse projective subspaces and excision. The local cross product
+is a generator, so its image in ordinary top-degree cohomology is a
+generator too. Apply this with $i=1$ to show inductively that the
+powers of the normalized degree-two class generate.
 
 ## Sources
 
-- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, 2015 reprinting, §3.2, “Spaces with Polynomial Cohomology,” Theorem 3.19 (originally numbered Theorem 3.12), and §3.3, Example 3.40.
+- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, 2015 reprinting, §3.2, “Spaces with Polynomial Cohomology,” Theorem 3.19 (originally numbered Theorem 3.12).
