@@ -1076,12 +1076,15 @@ private theorem not_isSolvable_nonSoluble : ¬ Group.IsSolvable NonSoluble := by
   exact Group.isSolvable_of_surjective (f := Pi.evalMonoidHom (fun _ : Fin 3 => gl32) 0)
     fun g => ⟨fun _ => g, rfl⟩
 
+-- Instance search for this 18-factor product exceeds the default `synthInstance.maxSize`.
 set_option synthInstance.maxSize 1024 in
 private theorem finite_nonSoluble : Finite NonSoluble := inferInstance
 
+-- Instance search for this 18-factor product exceeds the default `synthInstance.maxSize`.
 set_option synthInstance.maxSize 1024 in
 private theorem finite_soluble : Finite Soluble := inferInstance
 
+-- Instance search for this 18-factor product exceeds the default `synthInstance.maxSize`.
 set_option synthInstance.maxSize 1024 in
 private theorem isSolvable_soluble : Group.IsSolvable Soluble := inferInstance
 

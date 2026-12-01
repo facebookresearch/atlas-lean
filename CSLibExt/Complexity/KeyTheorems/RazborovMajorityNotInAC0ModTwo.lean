@@ -28,7 +28,8 @@ import Mathlib.Tactic.Ring
 `razborov_majority_not_in_ac0_mod_two` shows that strict majority cannot be computed by
 polynomial-size, constant-depth circuits with AND, OR, NOT and modulus-two gates.
 
-The proof extends the gate approximation used for strict majority over AND, OR and NOT.
+The proof approximates each gate, AND, OR and NOT as well as modulus two, by a polynomial over
+`ZMod 2`; `majority_not_in_ac0` in `MajorityNotInAC0.lean` is derived from this theorem.
 A parity of a subset of an OR gate's inputs detects at least half of the nonzero rows.
 Using `k` such tests per gate gives an approximant of degree at most `k ^ d` for depth `d`,
 with error fraction at most the gate count divided by `2 ^ k`. Modulus-two gates are exact
