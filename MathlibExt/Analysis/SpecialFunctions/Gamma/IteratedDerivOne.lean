@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.SpecialFunctions.Gamma.IteratedDeriv
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.PolygammaOne
 public import MathlibExt.NumberTheory.LSeries.ZetaThreeBounds
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
+import Mathlib.NumberTheory.LSeries.Dirichlet
 
 /-!
 # The derivatives of the Gamma function at `1` up to order four
@@ -166,10 +167,13 @@ theorem integral_log_pow_mul_exp_neg_two_three_four :
         Real.eulerMascheroniConstant ^ 2 * Real.pi ^ 2 +
         8 * Real.eulerMascheroniConstant * (riemannZeta 3).re + 3 * Real.pi ^ 4 / 20 := by
   obtain ⟨h2, h3, h4⟩ := iteratedDeriv_Gamma_one_two_three_four
+  have hz3 : riemannZeta 3 = ((riemannZeta 3).re : ℂ) := by
+    have him := riemannZeta_im_eq_zero_of_one_lt (x := 3) (by norm_num)
+    push_cast at him
+    exact Complex.ext (by simp) (by simpa using him)
   rw [iteratedDeriv_Gamma_one, riemannZeta_two] at h2
-  rw [iteratedDeriv_Gamma_one, riemannZeta_two, riemannZeta_three_eq_ofReal_re] at h3
-  rw [iteratedDeriv_Gamma_one, riemannZeta_two, riemannZeta_four,
-    riemannZeta_three_eq_ofReal_re] at h4
+  rw [iteratedDeriv_Gamma_one, riemannZeta_two, hz3] at h3
+  rw [iteratedDeriv_Gamma_one, riemannZeta_two, riemannZeta_four, hz3] at h4
   refine ⟨ofReal_injective ?_, ofReal_injective ?_, ofReal_injective ?_⟩
   · rw [h2]; push_cast; ring
   · rw [h3]; push_cast; ring
