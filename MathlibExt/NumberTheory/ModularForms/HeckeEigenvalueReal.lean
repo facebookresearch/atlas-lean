@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.ModularForms.HeckeAdjointGamma0
 public import MathlibExt.NumberTheory.ModularForms.HeckeEigenform
 public import MathlibExt.NumberTheory.ModularForms.CuspFormConj
+import MathlibExt.NumberTheory.ModularForms.PeterssonPositive
 
 /-!
 # Reality of the Hecke eigenvalues of a weight-two normalized eigenform
