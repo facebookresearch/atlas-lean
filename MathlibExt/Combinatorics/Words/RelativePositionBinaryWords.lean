@@ -403,10 +403,6 @@ public theorem relativePosition_self_coding_iff_thueMorse {w : ℕ → Bool}
     (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
     (∀ n, 1 ≤ n → relativePosition w n = if w (n - 1) then 1 else -1) ↔
       w = (fun i => !thueMorse i) := by
-  have heven (i : ℕ) : thueMorse (2 * i) = thueMorse i := by
-    simpa using thueMorse_two i 0 (by decide)
-  have hodd (i : ℕ) : thueMorse (2 * i + 1) = !thueMorse i := by
-    simpa using thueMorse_two i 1 (by decide)
   constructor
   · intro h
     have hd := dimers_of_unit_relativePosition hw fun k => by
@@ -423,15 +419,16 @@ public theorem relativePosition_self_coding_iff_thueMorse {w : ℕ → Bool}
     induction i using Nat.strongRecOn with
     | ind i ih =>
       by_cases hi : i = 0
-      · simpa [hi] using h₀
+      · simpa [hi, thueMorse] using h₀
       have hm : w (i / 2) = !thueMorse (i / 2) := ih (i / 2) (by omega)
       obtain he | ho : i = 2 * (i / 2) ∨ i = 2 * (i / 2) + 1 := by omega
-      · rw [he, even, heven, hm]
-      · rw [ho, odd, hodd, hm]
+      · rw [he, even, thueMorse_double, hm]
+      · rw [ho, odd, thueMorse_double_add_one, hm]
   · rintro rfl n hn
     have hd (i : ℕ) : (!thueMorse (2 * i)) ≠ (!thueMorse (2 * i + 1)) := by
-      rw [heven, hodd]
+      rw [thueMorse_double, thueMorse_double_add_one]
       cases thueMorse i <;> decide
-    simpa only [heven] using relativePosition_of_dimers (w := fun i => !thueMorse i) hd n hn
+    simpa only [thueMorse_double] using
+      relativePosition_of_dimers (w := fun i => !thueMorse i) hd n hn
 
 end MetaMathlibExt

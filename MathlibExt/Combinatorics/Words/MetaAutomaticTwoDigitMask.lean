@@ -75,6 +75,23 @@ private theorem metaAutomaticTwo_eight (n r : ℕ) (hr : r < 8) :
   · rw [h, metaAutomaticTwo_odd, show 2 * (2 * n + 1) = 4 * n + 2 by omega, h₂]
     cases metaAutomaticTwo n <;> cases metaAutomaticTwo (2 * n) <;> rfl
 
+private theorem thueMorse_two (n r : ℕ) (hr : r < 2) :
+    thueMorse (2 * n + r) = xor (thueMorse n) (decide (r = 1)) := by
+  by_cases h : 2 * n + r = 0
+  · have hn : n = 0 := by omega
+    have h₀ : r = 0 := by omega
+    simp [hn, h₀, thueMorse]
+  have hd : Nat.digits 2 (2 * n + r) = r :: Nat.digits 2 n := by
+    rw [Nat.add_comm (2 * n) r, Nat.digits_add 2 (by decide) r n hr (by omega)]
+  unfold thueMorse
+  rw [hd]
+  obtain rfl | rfl : r = 0 ∨ r = 1 := by omega
+  · simp
+  · rw [List.count_cons_self, show decide ((1 : ℕ) = 1) = true by decide, Bool.xor_true]
+    by_cases hp : (Nat.digits 2 n).count 1 % 2 = 1 <;>
+      simp [hp, show ((Nat.digits 2 n).count 1 + 1) % 2 = 1 ↔
+        (Nat.digits 2 n).count 1 % 2 ≠ 1 by omega]
+
 private theorem thueMorse_eight (n r : ℕ) (hr : r < 4) :
     thueMorse (8 * n + r) = xor (thueMorse n) (twoBitParity r) := by
   rw [show 8 * n + r = 2 * (2 * (2 * n + 0) + r / 2) + r % 2 by omega,
@@ -121,7 +138,7 @@ private theorem metaAutomaticTwo_eq_maskSum (n : ℕ) :
   induction n using Nat.strongRecOn with
   | ind n ih =>
     by_cases hn : n = 0
-    · simp [hn, maskSum, maskTerm, metaAutomaticTwo]
+    · simp [hn, maskSum, maskTerm, thueMorse, metaAutomaticTwo, Nat.digits_zero]
     let m := n / 8
     let r := n % 8
     have hm : m < n := Nat.div_lt_self (by omega) (by decide)
