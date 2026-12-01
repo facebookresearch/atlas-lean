@@ -32,10 +32,11 @@ A set `D` is a *cone at the origin* (`IsConeAtOrigin D`) when `t • v ∈ D ↔
 * `solidAngle_eq_gaussian_ratio`: `solidAngle D` is the ratio of the Gaussian masses
   `∫⁻ v in D, exp (-‖v‖²)` of `D` and of `E` (`gaussianMass`);
 * `solidAngle_nonneg_le_one`, `solidAngle_univ`, `solidAngle_empty`;
-* `solidAngle_image_linearIsometryEquiv`: solid angles are invariant under linear isometries;
+* `solidAngle_image_linearIsometryEquiv`: solid angles are invariant under linear isometric
+  equivalences of `E`;
 * `solidAngle_productCone`: for a submodule `K`, the cone `Kᗮ.orthogonalProjectionOnto ⁻¹' W` of
-  vectors whose orthogonal projection to `Kᗮ` lies in a cone `W ⊆ Kᗮ` has the solid angle of `W` in
-  `Kᗮ`.
+  vectors whose orthogonal projection to `Kᗮ` lies in a measurable cone `W` in a nontrivial `Kᗮ`
+  has the solid angle of `W` in `Kᗮ`.
 
 ## Main declarations
 
@@ -200,7 +201,7 @@ private theorem gaussianMass_eq (hD : MeasurableSet D) (hcone : IsConeAtOrigin D
         rw [Set.indicator_of_mem hDw]
         rw [Set.indicator_of_mem (Set.mem_prod.mpr ⟨hdir, Set.mem_univ _⟩)]
         congr 1
-        simp only [homeomorphUnitSphereProd_apply_snd_coe, ]
+        simp only [homeomorphUnitSphereProd_apply_snd_coe]
       · have hdir : (homeomorphUnitSphereProd E w).1 ∉ sphereDirections D := by
           intro hmem
           apply hDw
@@ -480,7 +481,8 @@ theorem gaussianMass_productCone (hW : MeasurableSet W) :
 
 end ProductCone
 
-/-- Linear isometries preserve Gaussian masses of measurable sets. -/
+/-- A linear isometric equivalence `E ≃ₗᵢ[ℝ] F` between finite-dimensional real inner product spaces
+preserves the Gaussian mass of every measurable set. -/
 theorem gaussianMass_image_linearIsometryEquiv {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E]
@@ -563,7 +565,8 @@ theorem solidAngle_empty : solidAngle (∅ : Set E) = 0 := by
   simp [solidAngle, h]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The image of a cone at the origin under a linear isometry is a cone at the origin. -/
+/-- The image of a cone at the origin under a linear isometric equivalence of `E` is a cone at the
+origin. -/
 theorem IsConeAtOrigin.image_linearIsometryEquiv {D : Set E} (hD : IsConeAtOrigin D)
     (f : E ≃ₗᵢ[ℝ] E) : IsConeAtOrigin (f '' D) := by
   intro t ht v
@@ -574,7 +577,9 @@ theorem IsConeAtOrigin.image_linearIsometryEquiv {D : Set E} (hD : IsConeAtOrigi
   · rintro ⟨w, hw, rfl⟩
     exact ⟨t • w, (hD t ht w).mpr hw, map_smul f t w⟩
 
-/-- **Solid angles are invariant under linear isometries.** -/
+/-- **Solid angles are invariant under linear isometric equivalences.** For a measurable cone `D` at
+the origin in a nontrivial space and a linear isometric equivalence `f` of `E`,
+`solidAngle (f '' D) = solidAngle D`. -/
 theorem solidAngle_image_linearIsometryEquiv [Nontrivial E] {D : Set E} (hD : MeasurableSet D)
     (hcone : IsConeAtOrigin D) (f : E ≃ₗᵢ[ℝ] E) : solidAngle (f '' D) = solidAngle D := by
   have himage : MeasurableSet (f '' D) :=
