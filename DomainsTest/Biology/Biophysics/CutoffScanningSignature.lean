@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Biophysics.CutoffScanningSignature
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-! # Tests for the cutoff-scanning distance signature -/
@@ -92,10 +91,14 @@ example : (contactGraph (shift ∘ pos) (4 : ℕ)).edgeFinset.card = 2 := by
   rw [SimpleGraph.edgeFinset_inj.mpr (contactGraph_isometry pos shift.isometry _), edges_eq_table]
   decide
 
-private def wt := sideChainCounts ({0, 1, 2} : Finset (Fin 3))
-  (![Pharmacophore.hydrophobic, .hydrophobic, .hydrogenDonor] : Fin 3 → Pharmacophore)
-private def mt := sideChainCounts ({0, 1} : Finset (Fin 2))
-  (![Pharmacophore.hydrogenDonor, .positive] : Fin 2 → Pharmacophore)
+private def wtLabel : Fin 3 → Pharmacophore := ![.hydrophobic, .hydrophobic, .hydrogenDonor]
+private def mutLabel : Fin 2 → Pharmacophore := ![.hydrogenDonor, .positive]
+private def wtSideChain : {s : Finset (Fin 3) // s ⊆ residue.val} := ⟨{0}, by decide⟩
+private def mutSideChain : Finset (Fin 2) := {0, 1}
+
+-- Raw histograms remain available independently of a particular site.
+private def wt := sideChainCounts ({0, 1, 2} : Finset (Fin 3)) wtLabel
+private def mt := sideChainCounts mutSideChain mutLabel
 
 -- No truncation of losses, and the donor count does not change.
 example : pharmacophoreChange wt mt .hydrophobic = -2 ∧ pharmacophoreChange wt mt .positive = 1 ∧
@@ -131,7 +134,8 @@ example : classPairCount pos singleClass (5 : ℕ) s((), ()) = 3 := by
 
 -- The third atom participates in a mixed edge at cutoff 4 on the full triangle. The site
 -- centred on atom 0 with radius 3 excludes it: all surviving atoms have the polar label.
-example : siteSignature grid pos residue 3 label wt mt (.inl (1, s(.polar, .hydrophobic))) = 0 := by
+example : siteSignature grid pos residue 3 label wtSideChain mutSideChain wtLabel mutLabel
+    (.inl (1, s(.polar, .hydrophobic))) = 0 := by
   unfold siteSignature
   rw [radius_three]
   change (classPairCount (fun a : ({0, 1} : Finset (Fin 3)) ↦ pos a) (fun a ↦ label a.val)
@@ -147,9 +151,19 @@ example : siteSignature grid pos residue 3 label wt mt (.inl (1, s(.polar, .hydr
     | _ x y => simp [hlabel]
   simp [hpair]
 
-example : siteSignature grid (shift ∘ pos) residue 3 label wt mt =
-    siteSignature grid pos residue 3 label wt mt :=
-  siteSignature_affineIsometry grid pos residue 3 label wt mt shift.toAffineIsometry
+-- Atom 1 is in the site but not in the residue: it cannot add a second hydrophobic loss.
+-- The mutant labels give a donor gain and a positive gain without any mutant coordinates.
+example : let v := siteSignature grid pos residue 3 label wtSideChain mutSideChain wtLabel mutLabel
+    v (.inr .hydrophobic) = -1 ∧ v (.inr .hydrogenDonor) = 1 ∧ v (.inr .positive) = 1 := by
+  decide
+
+example : ¬ ({0, 1} : Finset (Fin 3)) ⊆ residue.val := by decide
+
+example :
+    siteSignature grid (shift ∘ pos) residue 3 label wtSideChain mutSideChain wtLabel mutLabel =
+      siteSignature grid pos residue 3 label wtSideChain mutSideChain wtLabel mutLabel :=
+  siteSignature_affineIsometry grid pos residue 3 label wtSideChain mutSideChain wtLabel mutLabel
+    shift.toAffineIsometry
 
 -- Distinct identities at coincident positions make a contact at zero; an atom with itself doesn't.
 example : (contactGraph (fun _ : Fin 2 ↦ pos 0) 0).Adj 0 1 ∧

@@ -10,8 +10,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.LinearAlgebra.AffineSpace.Centroid
-import Mathlib.Data.Sym.Card
+public import MathlibExt.Topology.TDA.RipsCech
 
 /-!
 # Cutoff-scanning distance signature of a mutation site
@@ -79,11 +78,10 @@ theorem environment_affineIsometry {A : Type*} [Fintype A] (pos : A → Euclidea
 
 variable {A L X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y]
 
-/-- Distinct environment atoms are in contact precisely at distances at most the cutoff. -/
-def contactGraph (pos : A → X) (δ : ℝ) : SimpleGraph A where
-  Adj x y := x ≠ y ∧ dist (pos x) (pos y) ≤ δ
-  symm := ⟨fun x y h ↦ ⟨h.1.symm, (dist_comm (pos x) (pos y)) ▸ h.2⟩⟩
-  loopless := ⟨fun _ h ↦ h.1 rfl⟩
+/-- The Rips graph of the pseudometric on atom identities induced by their positions. Distinct
+atoms at the same point remain distinct vertices. -/
+def contactGraph (pos : A → X) (δ : ℝ) : SimpleGraph A :=
+  @MathlibExt.Topology.TDA.ripsGraph A (PseudoMetricSpace.induced pos inferInstance) δ
 
 /-- The cutoff is inclusive even if two distinct atom identities occupy the same point. -/
 @[simp] theorem contactGraph_adj (pos : A → X) (δ : ℝ) (x y : A) :
@@ -217,24 +215,33 @@ theorem signature_isometry {K : ℕ} {P : Type*} (g : CutoffGrid K) (pos : A →
   | inl kp => exact congrArg Int.ofNat (classPairCount_isometry pos label hf _ _)
   | inr p => rfl
 
-/-- Starting with all wild-type atoms, select the site first and then form the two blocks.
-The mutant enters only through its side-chain class frequencies. -/
-noncomputable def siteSignature {K : ℕ} {P : Type*} (g : CutoffGrid K)
-    (pos : A → EuclideanSpace ℝ (Fin 3)) (residue : {s : Finset A // s.Nonempty}) (ρ : ℝ)
-    (label : A → L) (wt mt : P → ℕ) : SignatureIndex K L P → ℤ :=
-  signature g (fun a : environment pos residue ρ ↦ pos a) (fun a ↦ label a) wt mt
+/-- Select the wild-type environment and concatenate its contact counts with the change in
+side-chain counts, over finite alphabets. The wild-type side chain is a subset of the selected
+residue, not the surrounding site. The mutant side chain needs labels but no coordinates. The
+result is an integer vector of finite support on the full structural coordinate type. -/
+noncomputable def siteSignature {K : ℕ} {B P : Type*} [Fintype L] [Fintype P] [DecidableEq P]
+    (g : CutoffGrid K) (pos : A → EuclideanSpace ℝ (Fin 3))
+    (residue : {s : Finset A // s.Nonempty}) (ρ : ℝ) (label : A → L)
+    (wtSideChain : {s : Finset A // s ⊆ residue.val}) (mutSideChain : Finset B)
+    (wtLabel : A → P) (mutLabel : B → P) : SignatureIndex K L P →₀ ℤ :=
+  Finsupp.equivFunOnFinite.symm <|
+    signature g (fun a : environment pos residue ρ ↦ pos a) (fun a ↦ label a)
+      (sideChainCounts wtSideChain.val wtLabel) (sideChainCounts mutSideChain mutLabel)
 
 /-- Rigid motion of the input structure preserves the end-to-end signature, including selection
 of the environment around the recomputed geometric centre. -/
-theorem siteSignature_affineIsometry {K : ℕ} {P : Type*} (g : CutoffGrid K)
-    (pos : A → EuclideanSpace ℝ (Fin 3)) (residue : {s : Finset A // s.Nonempty}) (ρ : ℝ)
-    (label : A → L) (wt mt : P → ℕ)
+theorem siteSignature_affineIsometry {K : ℕ} {B P : Type*} [Fintype L] [Fintype P] [DecidableEq P]
+    (g : CutoffGrid K) (pos : A → EuclideanSpace ℝ (Fin 3))
+    (residue : {s : Finset A // s.Nonempty}) (ρ : ℝ) (label : A → L)
+    (wtSideChain : {s : Finset A // s ⊆ residue.val}) (mutSideChain : Finset B)
+    (wtLabel : A → P) (mutLabel : B → P)
     (f : EuclideanSpace ℝ (Fin 3) →ᵃⁱ[ℝ] EuclideanSpace ℝ (Fin 3)) :
-    siteSignature g (f ∘ pos) residue ρ label wt mt =
-      siteSignature g pos residue ρ label wt mt := by
+    siteSignature g (f ∘ pos) residue ρ label wtSideChain mutSideChain wtLabel mutLabel =
+      siteSignature g pos residue ρ label wtSideChain mutSideChain wtLabel mutLabel := by
   unfold siteSignature
   rw [environment_affineIsometry pos f residue ρ]
-  exact signature_isometry g (fun a : environment pos residue ρ ↦ pos a) _ wt mt f.isometry
+  exact congrArg Finsupp.equivFunOnFinite.symm
+    (signature_isometry g (fun a : environment pos residue ρ ↦ pos a) _ _ _ f.isometry)
 
 /-- Optional experimental conditions and relative solvent accessibility, distinct from the
 fixed-length structural coordinates. -/
