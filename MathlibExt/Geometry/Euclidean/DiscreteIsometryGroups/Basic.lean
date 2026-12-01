@@ -21,8 +21,9 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 Let `E` be a real normed space, and give the group `E ≃ᵃⁱ[ℝ] E` of its affine isometries the
 topology of `MathlibExt.Geometry.Euclidean.AffineIsometryGroup`. An affine isometry is
 `x ↦ f 0 + A x` for a linear isometry `A`, its linear part. The translations, the linear parts and
-the fixed point of a finite group are treated in any real normed space; the other results assume
-that `E` is a finite-dimensional real inner product space.
+the fixed point of a finite group are treated in any real normed space, the two results on
+discrete groups with linear parts close to the identity in any real inner product space, and the
+other results assume that `E` is a finite-dimensional real inner product space.
 
 * `AffineIsometryEquiv.constVAddHom`: the translations, as a homomorphism
   `Multiplicative E →* E ≃ᵃⁱ[ℝ] E`; `AffineIsometryEquiv.linearIsometryEquivHom`: the linear part,
@@ -31,17 +32,18 @@ that `E` is a finite-dimensional real inner product space.
   `f` gives the translation by `A v` (`AffineIsometryEquiv.mul_constVAdd_mul_inv`).
 * `AffineIsometryEquiv.forall_ne_iff_exists_line`: an affine isometry has no fixed point if and
   only if it translates some line `t ↦ y + t • b`, `b ≠ 0`, along itself by `b`.
-* `AffineIsometryEquiv.discreteTopology_zpowers`: the powers of an affine isometry without fixed
-  points form a discrete group.
+* `AffineIsometryEquiv.discreteTopology_zpowers`: in finite dimension, the powers of an affine
+  isometry without fixed points form a discrete group.
 * `AffineIsometryEquiv.linearIsometryEquiv_apply_eq_of_constVAdd_mem`: in a discrete group `Γ`, if
   `χ ∈ Γ` has linear part `C` with `‖C - 1‖ < 1` (operator norm) and the translation by `c` lies
   in `Γ`, then `C c = c`.
-* `LinearIsometryEquiv.range_sub_one_eq_orthogonal_ker`: for a linear isometry `A`, the range of
-  `A - 1` is the orthogonal complement of the vectors fixed by `A`.
+* `LinearIsometryEquiv.range_sub_one_eq_orthogonal_ker`: in finite dimension, for a linear
+  isometric equivalence `A`, the range of `A - 1` is the orthogonal complement of the vectors fixed
+  by `A`.
 * `AffineIsometryEquiv.commute_of_commute_linearIsometryEquiv`: in a discrete group, two elements
   whose linear parts commute and are within `1` of the identity commute.
 * `AffineIsometryEquiv.exists_forall_mem_apply_eq`: a finite group of affine isometries of a real
-  normed space fixes a point, namely the centroid of an orbit.
+  normed space has a common fixed point.
 
 That a group containing a discrete subgroup of finite index is discrete is Mathlib's
 `Subgroup.discreteTopology_iff_of_finiteIndex`.
@@ -159,8 +161,7 @@ theorem mul_constVAdd_mul_inv (f : E ≃ᵃⁱ[ℝ] E) (v : E) :
   rw [vadd_eq_add, vadd_eq_add, apply_symm_apply] at h
   exact h
 
-/-- A finite group of affine isometries of a real normed space has a common fixed point. (The proof
-takes the average of the orbit of `0`; this declaration does not say which point is fixed.) -/
+/-- A finite group of affine isometries of a real normed space has a common fixed point. -/
 theorem exists_forall_mem_apply_eq (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)) [Finite Γ] :
     ∃ a : E, ∀ f ∈ Γ, f a = a := by
   classical
@@ -283,12 +284,10 @@ theorem discreteTopology_zpowers [FiniteDimensional ℝ E] {f : E ≃ᵃⁱ[ℝ]
 
 /-! ### Discrete groups -/
 
-/-- In a finite-dimensional real inner product space, let `Γ` be a discrete group of affine
-isometries and let `χ ∈ Γ` have linear part `C` with `‖C - 1‖ < 1`, for the operator norm. If the
-translation by `c` lies in `Γ`, then `C c = c`. (The proof uses that the iterated commutators of `χ`
-with this translation are the translations by `(C - 1)ᵐ c`, which tend to the identity; this is not
-part of the statement.) -/
-theorem linearIsometryEquiv_apply_eq_of_constVAdd_mem [FiniteDimensional ℝ E]
+/-- In a real inner product space, let `Γ` be a discrete group of affine isometries and let `χ ∈ Γ`
+have linear part `C` with `‖C - 1‖ < 1`, for the operator norm. If the translation by `c` lies in
+`Γ`, then `C c = c`. -/
+theorem linearIsometryEquiv_apply_eq_of_constVAdd_mem
     (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E))
     [DiscreteTopology Γ] {χ : E ≃ᵃⁱ[ℝ] E} (hχ : χ ∈ Γ)
     (hC : ‖(χ.linearIsometryEquiv : E →L[ℝ] E) - 1‖ < 1) {c : E} (hc : constVAdd ℝ E c ∈ Γ) :
@@ -357,10 +356,9 @@ theorem linearIsometryEquiv_apply_eq_of_constVAdd_mem [FiniteDimensional ℝ E]
     have := hker k hm0
     simpa [T, sub_eq_zero] using this
 
-/-- In a finite-dimensional real inner product space, two elements of a discrete group of affine
-isometries whose linear parts commute and are within `1` of the identity in operator norm commute.
--/
-theorem commute_of_commute_linearIsometryEquiv [FiniteDimensional ℝ E]
+/-- In a real inner product space, two elements of a discrete group of affine isometries whose
+linear parts commute and are within `1` of the identity in operator norm commute. -/
+theorem commute_of_commute_linearIsometryEquiv
     (Γ : Subgroup (E ≃ᵃⁱ[ℝ] E)) [DiscreteTopology Γ] {φ ψ : E ≃ᵃⁱ[ℝ] E} (hφ : φ ∈ Γ)
     (hψ : ψ ∈ Γ) (hA : ‖(φ.linearIsometryEquiv : E →L[ℝ] E) - 1‖ < 1)
     (hB : ‖(ψ.linearIsometryEquiv : E →L[ℝ] E) - 1‖ < 1)
