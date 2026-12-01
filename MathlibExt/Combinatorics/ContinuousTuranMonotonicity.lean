@@ -12,9 +12,17 @@ public import MathlibExt.Combinatorics.ContinuousTuran
 import Mathlib.MeasureTheory.Measure.Real
 
 /-!
-# Monotonicity of higher-dimensional continuous Turán numbers
+# Monotonicity and symmetries of continuous Turán numbers
 
 Enlarging the ambient cube preserves each open set that avoids the pattern as a competitor.
+In the plane, a quarter-turn or reflection of any pattern preserves its continuous Turán number
+for any real side length $n$. Unlike the source, the definition here also allows $n \le 0$;
+the same square-preserving maps work without assuming the square has positive area.
+
+## References
+
+* Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1,
+  https://math.colgate.edu/~integers/y1/y1.pdf. Lemma 2.1 (pp. 4–5) and Lemma 5.2 (p. 24).
 -/
 
 namespace MetaMathlibExt
@@ -39,5 +47,95 @@ public theorem opxD_mono_left {d : ℕ} (P : Set (Fin d → ℝ)) {m n : ℝ} (h
   refine ⟨volume.real (Icc (0 : Fin d → ℝ) (fun _ => n)), ?_⟩
   rintro _ ⟨T, ⟨_, hTn, _⟩, rfl⟩
   exact measureReal_mono hTn isCompact_Icc.measure_ne_top
+
+open Set MeasureTheory
+
+-- Transport admissible open sets in both directions without changing their volumes.
+private theorem opx_image_eq_of_involutions (n : ℝ) (P : Set (ℝ × ℝ))
+    {f g : ℝ × ℝ → ℝ × ℝ} (hf : Function.Involutive f) (hg : Function.Involutive g)
+    (hcont : Continuous g) (hvol : MeasurePreserving g volume volume)
+    (hsq : MapsTo g (Icc 0 n ×ˢ Icc 0 n) (Icc 0 n ×ˢ Icc 0 n))
+    (hcontains : ∀ {S Q}, PointSetContainsPattern S Q →
+      PointSetContainsPattern (g '' S) (f '' Q)) :
+    opx n (f '' P) = opx n P := by
+  let areas (Q : Set (ℝ × ℝ)) := (fun S => (volume S).toReal) ''
+    {S | IsOpen S ∧ S ⊆ Icc 0 n ×ˢ Icc 0 n ∧ ¬ PointSetContainsPattern S Q}
+  have step (Q : Set (ℝ × ℝ)) : areas Q ⊆ areas (f '' Q) := by
+    rintro _ ⟨S, ⟨ho, hS, hfree⟩, rfl⟩
+    refine ⟨g '' S, ⟨?_, image_subset_iff.mpr fun p hp => hsq (hS hp), ?_⟩, ?_⟩
+    · rw [hg.image_eq_preimage_symm]
+      exact ho.preimage hcont
+    · intro h
+      apply hfree
+      simpa only [hg.leftInverse.image_image, hf.leftInverse.image_image] using hcontains h
+    · change (volume (g '' S)).toReal = (volume S).toReal
+      rw [hg.image_eq_preimage_symm, hvol.measure_preimage ho.measurableSet.nullMeasurableSet]
+  have hAreas : areas (f '' P) = areas P :=
+    Subset.antisymm (by simpa only [hf.leftInverse.image_image] using step (f '' P)) (step P)
+  exact congrArg sSup hAreas
+
+private theorem opx_image_neg_fst (n : ℝ) (P : Set (ℝ × ℝ)) :
+    opx n ((fun p : ℝ × ℝ => (-p.1, p.2)) '' P) = opx n P := by
+  apply opx_image_eq_of_involutions n P (g := fun p => (n - p.1, p.2))
+  · intro p
+    simp
+  · intro p
+    simp
+  · exact (continuous_const.sub continuous_fst).prodMk continuous_snd
+  · rw [Measure.volume_eq_prod]
+    have hneg : MeasurePreserving (fun x : ℝ => -x) volume volume := by
+      refine ⟨measurable_neg, ?_⟩
+      simpa using Real.map_volume_mul_left (a := -1) (by norm_num)
+    have h : MeasurePreserving (fun x : ℝ => n - x) volume volume := by
+      simpa only [Function.comp_def, sub_eq_add_neg] using
+        (measurePreserving_add_left (volume : Measure ℝ) n).comp hneg
+    exact h.prod (MeasurePreserving.id (volume : Measure ℝ))
+  · intro p hp
+    exact ⟨⟨sub_nonneg.mpr hp.1.2, sub_le_self _ hp.1.1⟩, hp.2⟩
+  · rintro S Q ⟨f, g, hf, hg, hmem⟩
+    refine ⟨fun x => n - f (-x), g, ?_, ?_, ?_⟩
+    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hlt
+      have h := hf q hq p hp (by simpa only [neg_lt_neg_iff] using hlt)
+      simpa only [neg_neg, neg_sub_neg, sub_sub_sub_cancel_left] using h
+    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hlt
+      exact hg p hp q hq hlt
+    · rintro _ ⟨p, hp, rfl⟩
+      exact ⟨_, hmem p hp, by simp⟩
+
+private theorem opx_image_swap (n : ℝ) (P : Set (ℝ × ℝ)) :
+    opx n (Prod.swap '' P) = opx n P := by
+  apply opx_image_eq_of_involutions n P (g := Prod.swap)
+  · exact Prod.swap_swap
+  · exact Prod.swap_swap
+  · exact continuous_swap
+  · rw [Measure.volume_eq_prod]
+    exact Measure.measurePreserving_swap
+  · intro p hp
+    exact ⟨hp.2, hp.1⟩
+  · rintro S Q ⟨f, g, hf, hg, hmem⟩
+    refine ⟨g, f, ?_, ?_, ?_⟩
+    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hlt
+      exact hg p hp q hq hlt
+    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hlt
+      exact hf p hp q hq hlt
+    · rintro _ ⟨p, hp, rfl⟩
+      exact ⟨_, hmem p hp, rfl⟩
+
+/-- **Rotation and reflection invariance of the continuous Turán number.** For every real
+number $n$ and every set $P \subseteq \mathbb{R}^2$, the value $\operatorname{opx}(n, P)$ does
+not change when $P$ is replaced by its image under the rotation by $90^\circ$,
+$(x, y) \mapsto (-y, x)$, under the reflection $(x, y) \mapsto (-x, y)$, or under the
+reflection $(x, y) \mapsto (x, -y)$.
+
+Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 2.1
+(`integers-2024-A1-lem-2-1`). -/
+public theorem opx_rotate_reflect (n : ℝ) (P : Set (ℝ × ℝ)) :
+    opx n ((fun p : ℝ × ℝ => (-p.2, p.1)) '' P) = opx n P ∧
+      opx n ((fun p : ℝ × ℝ => (-p.1, p.2)) '' P) = opx n P ∧
+      opx n ((fun p : ℝ × ℝ => (p.1, -p.2)) '' P) = opx n P := by
+  have hrot := (opx_image_neg_fst n (Prod.swap '' P)).trans (opx_image_swap n P)
+  refine ⟨by simpa only [image_image, Prod.swap] using hrot, opx_image_neg_fst n P, ?_⟩
+  have hvert := (opx_image_swap n _).trans hrot
+  simpa only [image_image, Prod.swap] using hvert
 
 end MetaMathlibExt
