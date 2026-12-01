@@ -69,22 +69,25 @@ public noncomputable def toricCode (L : ℕ) (hL : 2 ≤ L) :
   letI : NeZero L := ⟨by omega⟩
   exact (toricTableau (Fintype.equivFinOfCardEq (toric_edge_card L))).stateSpace
 
+private theorem phaseZero_toMatrix {n : ℕ} (a b : Fin n → ZMod 2) :
+    (PauliGroup.toMatrix ⟨0, a, b⟩) = CSS.pauli a b := by
+  simp [PauliGroup.toMatrix]
+
 /-- **Toric-code membership.** For `L ≥ 2`, a complex state of the edge qubits belongs to the
 code exactly when the phase-zero `X` Paulis of every vertex and the phase-zero `Z` Paulis of
-every face fix it. Their nonzero binary coordinates are respectively the star and boundary
-edge labels listed here. -/
+every face fix it. The unphased matrices `CSS.pauli` act on the binary supports listed here. -/
 public theorem mem_toricCode_iff (L : ℕ) (hL : 2 ≤ L) (ψ : (Fin (2 * L ^ 2) → ZMod 2) → ℂ) :
     letI : NeZero L := ⟨by omega⟩
     let e := Fintype.equivFinOfCardEq (toric_edge_card L)
     ψ ∈ toricCode L hL ↔
       (∀ x y : ZMod L,
-        (PauliGroup.toMatrix ⟨0, fun i ↦ if e.symm i ∈
+        CSS.pauli (fun i ↦ if e.symm i ∈
           ({((x, y), false), ((x - 1, y), false), ((x, y), true), ((x, y - 1), true)} : Finset _)
-            then 1 else 0, 0⟩) *ᵥ ψ = ψ) ∧
+            then 1 else 0) 0 *ᵥ ψ = ψ) ∧
       (∀ x y : ZMod L,
-        (PauliGroup.toMatrix ⟨0, 0, fun i ↦ if e.symm i ∈
+        CSS.pauli 0 (fun i ↦ if e.symm i ∈
           ({((x, y), false), ((x, y + 1), false), ((x, y), true), ((x + 1, y), true)} : Finset _)
-            then 1 else 0⟩) *ᵥ ψ = ψ) := by
+            then 1 else 0) *ᵥ ψ = ψ) := by
   dsimp only
   let _ : NeZero L := ⟨by omega⟩
   let e := Fintype.equivFinOfCardEq (toric_edge_card L)
@@ -94,15 +97,16 @@ public theorem mem_toricCode_iff (L : ℕ) (hL : 2 ≤ L) (ψ : (Fin (2 * L ^ 2)
   · intro h
     constructor
     · intro x y
-      simpa only [toricTableau, Equiv.symm_apply_apply, Bool.false_eq_true, ite_false] using
-        h (e ((x, y), false))
+      simpa only [toricTableau, Equiv.symm_apply_apply, Bool.false_eq_true, ite_false,
+        phaseZero_toMatrix] using h (e ((x, y), false))
     · intro x y
-      simpa only [toricTableau, Equiv.symm_apply_apply, ite_true] using h (e ((x, y), true))
+      simpa only [toricTableau, Equiv.symm_apply_apply, ite_true, phaseZero_toMatrix] using
+        h (e ((x, y), true))
   · rintro ⟨hs, hp⟩ j
     rcases he : e.symm j with ⟨⟨x, y⟩, d⟩
     cases d
-    · simpa only [toricTableau, he, Bool.false_eq_true, ite_false] using hs x y
-    · simpa only [toricTableau, he, ite_true] using hp x y
+    · simpa only [toricTableau, he, Bool.false_eq_true, ite_false, phaseZero_toMatrix] using hs x y
+    · simpa only [toricTableau, he, ite_true, phaseZero_toMatrix] using hp x y
 
 /-- **Four edges per check.** For `L ≥ 2`, the four labelled edges in the star at `(x, y)` and
 the four on the face based at `(x, y)` are distinct within each support. -/
