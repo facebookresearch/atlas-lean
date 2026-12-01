@@ -16,7 +16,7 @@ The agent's objective is concave and Gateaux differentiable in the chosen distri
 
 ## Proof depends on
 
-- [Flexible moral hazard problem](flexible-moral-hazard-problem.md)
+No page beyond the model linked under Depends on. Necessity takes difference quotients along $\mu^* + \epsilon(\tilde\mu - \mu^*)$ and uses the Gateaux derivative; sufficiency uses that convexity of the cost makes these quotients decrease in $\epsilon$. Then a linear functional is maximized over all distributions exactly when its integrand attains its supremum almost surely, and limited liability bounds the constant.
 
 ## Sources
 

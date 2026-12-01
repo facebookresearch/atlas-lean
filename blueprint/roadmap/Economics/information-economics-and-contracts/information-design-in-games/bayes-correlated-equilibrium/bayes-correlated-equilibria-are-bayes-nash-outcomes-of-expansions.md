@@ -20,7 +20,7 @@ This is the incomplete-information analogue of Aumann's characterization of corr
 
 ## Proof depends on
 
-- [Bayes correlated equilibrium](bayes-correlated-equilibrium.md)
+No page beyond the definition linked under Depends on: both directions are computations from the definitions. The source makes the recommended actions extra signals of a combined information structure, under which truthful play is a Bayes Nash equilibrium, and conversely sums the Bayes Nash conditions over the added signals to obtain obedience.
 
 ## Sources
 

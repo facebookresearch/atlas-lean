@@ -16,7 +16,7 @@ Without transfers, the principal can only restrict the agent's choice set or imp
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

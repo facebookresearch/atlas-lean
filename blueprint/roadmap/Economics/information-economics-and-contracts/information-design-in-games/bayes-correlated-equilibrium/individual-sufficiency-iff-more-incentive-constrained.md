@@ -13,8 +13,8 @@ The direction from sufficiency to inclusion composes a BCE of $(G, S)$ with the 
 
 ## Proof depends on
 
-- [Bayes correlated equilibrium](bayes-correlated-equilibrium.md)
-- [Individual sufficiency of information structures](individual-sufficiency.md)
+Besides the definitions linked under Depends on, which carry the forward direction, the converse takes a finite ε-net of a simplex of beliefs, builds a game with quadratic scoring-rule payoffs, and passes to the limit as ε tends to 0. The limit uses compactness of the set of combined information structures, a finite product of simplices, and closedness of the sufficiency condition, a polynomial identity:
+
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
 
 ## Sources

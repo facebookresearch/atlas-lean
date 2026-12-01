@@ -14,7 +14,7 @@ Read as a mediator's recommendation scheme, $\sigma$ draws an action profile aft
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

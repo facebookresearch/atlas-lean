@@ -12,7 +12,7 @@ So whether giving the agent any discretion helps depends on the agent's bias onl
 
 ## Proof depends on
 
-- [Delegation sets, backward bias and forward bias](delegation-sets-and-preference-biases.md)
+No page beyond the definitions linked under Depends on: the source proves both directions in its appendix directly from the definitions of delegation sets and of backward and forward bias.
 
 ## Sources
 

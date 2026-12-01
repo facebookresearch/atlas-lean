@@ -26,7 +26,7 @@ Under L-IC$_{a^*}$ the linearized expected utility $\int v(w) f^L(\cdot \mid a, 
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

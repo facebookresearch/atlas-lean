@@ -17,7 +17,7 @@ Unlike the classical model, where effort moves output within a fixed parametric 
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

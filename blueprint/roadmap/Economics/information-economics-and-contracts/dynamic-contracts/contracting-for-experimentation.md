@@ -15,7 +15,7 @@ Only the combination of hidden ability and hidden effort distorts experimentatio
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 

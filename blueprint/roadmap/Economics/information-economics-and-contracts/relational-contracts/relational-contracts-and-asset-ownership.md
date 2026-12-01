@@ -19,7 +19,7 @@ The left-hand side is the total temptation to renege (the downstream party's tem
 
 ## Depends on
 
-None.
+None: the statement introduces every object it uses.
 
 ## Proof depends on
 
