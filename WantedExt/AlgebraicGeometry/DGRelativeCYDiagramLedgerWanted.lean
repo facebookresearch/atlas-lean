@@ -13,6 +13,7 @@ public import WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
 public import WantedExt.AlgebraicGeometry.RelativeCalabiYauFoundationsWanted
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerDgCoherentGridSquare
 public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyBarCounitSquare
+public import MathlibExt.AlgebraicGeometry.DGRelativeCYDiagramLedgerRelativeCyNegationNondegeneracy
 
 /-!
 # Wanted normalized relative CY cospan integration and composition
@@ -98,13 +99,6 @@ def_wanted relative_cy_negative_class_maps (k : Type u) [Field k] (A B : DGCat k
     (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
     (F : RelativeCYContext S f DA DB) (n : ℤ) (a : RelativeNegativeClass S f n)
     (C : RelativeConeContext F n) (M : RelativeCYMapModel F n a C) : NegatedRelativeCYMaps M
-
-/-- Multiplication by -1 preserves the three actual module quasi-isomorphisms. -/
-theorem_wanted relative_cy_negation_nondegeneracy (k : Type u) [Field k] (A B : DGCat k)
-    (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
-    (F : RelativeCYContext S f DA DB) (n : ℤ) (a : RelativeNegativeClass S f n)
-    (C : RelativeConeContext F n) (M : RelativeCYMapModel F n a C) (N : NegatedRelativeCYMaps M) :
-  IsRelativeCalabiYau N.negated ↔ IsRelativeCalabiYau M
 
 /-- Construction data for composing relative Calabi–Yau cospans (Brav–Dyckerhoff, Theorem 6.2). Let
 $k$ be a field and `P` a diagram of DG categories over $k$ consisting of functors $e : A \to X$,
