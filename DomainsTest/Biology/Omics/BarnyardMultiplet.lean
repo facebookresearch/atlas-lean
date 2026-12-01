@@ -72,7 +72,7 @@ example (p : I) :
 example : (1 : ℝ) - (1 / 2) ^ 3 - (1 - 1 / 2) ^ 3 = 3 / 4 := by norm_num
 
 example : 2 * (1 / 2 : ℝ) * (1 - 1 / 2) < 1 - (1 / 2) ^ 3 - (1 - 1 / 2) ^ 3 :=
-  two_mul_mul_one_sub_lt (by norm_num) (by norm_num) le_rfl
+  doublet_mixing_lt (by norm_num) (by norm_num) le_rfl
 
 -- The bound `2p(1 - p) ≤ h_j(p)` holds at the ends `p = 0` and `p = 1`, where both sides vanish
 -- for `j ≥ 1`.
