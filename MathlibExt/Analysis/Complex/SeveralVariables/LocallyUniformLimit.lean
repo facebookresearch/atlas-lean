@@ -19,10 +19,14 @@ import Mathlib.Analysis.RCLike.Lemmas
 
 **Weierstrass convergence theorem.** Let `E` be a finite-dimensional complex normed space,
 `U ⊆ E` open, and `G i : E → F`, for `i` in a filter `φ`, eventually complex differentiable on
-`U`, where `F` is a complex Banach space. If `G i` converges to `f` locally uniformly on `U`, then
-`f` is complex differentiable on `U` (`differentiableOn_of_tendstoLocallyUniformlyOn`), and the
-derivatives converge locally uniformly on `U` to the derivative of `f`
-(`tendstoLocallyUniformlyOn_fderiv`). In particular `f` is analytic and smooth on `U`.
+`U`, where `F` is a complex Banach space, and suppose that `G i` converges to `f` locally
+uniformly on `U`.
+
+* If `φ` is not the bottom filter (`NeBot φ`), then `f` is complex differentiable on `U`
+  (`differentiableOn_of_tendstoLocallyUniformlyOn`), hence analytic and smooth on `U`. At the
+  bottom filter the hypotheses are vacuous: `f (z₁, z₂) = conj z₁` satisfies them.
+* For every filter `φ`, the derivatives converge locally uniformly on `U` to the derivative of `f`
+  (`tendstoLocallyUniformlyOn_fderiv`); at the bottom filter this is vacuous.
 
 The derivatives of the differences `G i - G j` are controlled by the Cauchy estimate
 `norm_fderiv_le_of_forall_mem_closedBall_norm_le`, so on a small closed ball the derivatives form a
@@ -137,9 +141,9 @@ private theorem exists_ball_tendstoUniformlyOn_fderiv [NeBot φ]
   · filter_upwards [hwball] with y hy
     exact hunif.tendsto_at (closedBall_subset_closedBall (by linarith) (ball_subset_closedBall hy))
 
-/-- **Weierstrass convergence theorem in several variables.** A locally uniform limit, on an open
-set of a finite-dimensional complex space, of eventually complex differentiable functions is
-complex differentiable. -/
+/-- **Weierstrass convergence theorem in several variables.** Along a filter `φ` other than the
+bottom filter (`NeBot φ`), a locally uniform limit, on an open set of a finite-dimensional complex
+space, of eventually complex differentiable functions is complex differentiable. -/
 theorem differentiableOn_of_tendstoLocallyUniformlyOn [NeBot φ]
     (hconv : TendstoLocallyUniformlyOn G f φ U) (hG : ∀ᶠ i in φ, DifferentiableOn ℂ (G i) U)
     (hU : IsOpen U) : DifferentiableOn ℂ f U := fun x hx => by
@@ -159,15 +163,17 @@ theorem tendstoLocallyUniformlyOn_fderiv (hconv : TendstoLocallyUniformlyOn G f 
   refine ⟨ball x r, mem_nhdsWithin_of_mem_nhds (ball_mem_nhds x hr), ?_⟩
   refine hT.congr_right fun w hw => (hd w hw).fderiv.symm
 
-/-- A locally uniform limit of eventually complex differentiable functions on an open set of a
-finite-dimensional complex space is analytic there. -/
+/-- Along a filter `φ` other than the bottom filter (`NeBot φ`), a locally uniform limit of
+eventually complex differentiable functions on an open set of a finite-dimensional complex space
+is analytic there. -/
 theorem analyticOnNhd_of_tendstoLocallyUniformlyOn [NeBot φ]
     (hconv : TendstoLocallyUniformlyOn G f φ U) (hG : ∀ᶠ i in φ, DifferentiableOn ℂ (G i) U)
     (hU : IsOpen U) : AnalyticOnNhd ℂ f U :=
   analyticOnNhd_of_differentiableOn hU (differentiableOn_of_tendstoLocallyUniformlyOn hconv hG hU)
 
-/-- A locally uniform limit of eventually complex differentiable functions on an open set of a
-finite-dimensional complex space is smooth there. -/
+/-- Along a filter `φ` other than the bottom filter (`NeBot φ`), a locally uniform limit of
+eventually complex differentiable functions on an open set of a finite-dimensional complex space
+is smooth there. -/
 theorem contDiffOn_of_tendstoLocallyUniformlyOn [NeBot φ]
     (hconv : TendstoLocallyUniformlyOn G f φ U) (hG : ∀ᶠ i in φ, DifferentiableOn ℂ (G i) U)
     (hU : IsOpen U) {n : WithTop ℕ∞} : ContDiffOn ℂ n f U :=
