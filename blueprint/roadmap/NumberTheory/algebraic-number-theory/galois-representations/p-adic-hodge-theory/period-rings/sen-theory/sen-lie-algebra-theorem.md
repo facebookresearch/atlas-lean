@@ -14,7 +14,7 @@ This node is still to be broken down. It covers Sen's theorem relating the Sen o
 - [Upper ramification groups of a totally ramified extension with a Lie filtration](ramification-estimates-for-z-p-extensions/ramification-and-a-lie-filtration.md), for Proposition 1.90, used in §4.4.2
 - [The different through the ramification groups](ramification-estimates-for-z-p-extensions/different-through-the-upper-numbering.md), for the formula (1.54), used in §4.4.2
 - [Largest upper ramification break of a finite abelian p-extension](ramification-estimates-for-z-p-extensions/largest-upper-break-of-a-finite-abelian-p-extension.md), for Corollary 1.87, used in §4.4.2
-- [Upper numbering of ramification groups](../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for Herbrand's theorem, used in §4.4.2
+- [Herbrand's theorem](../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/herbrand-s-theorem.md), for Herbrand's theorem, used in §4.4.2
 - [Galois invariants of C for a p-adic field](galois-invariants-of-c-for-a-p-adic-field.md), for the fixed field of $G_\infty$ in $C$ being the completion $\hat L$ of its fixed field $L$ in $\bar K$ (Fontaine–Ouyang, Proposition 4.9)
 - [The Ax–Sen lemma in characteristic 0](ax-sen-lemma/ax-sen-lemma-in-characteristic-zero.md), for Proposition 4.3, which gives the matrices $M_n$ of (4.24) and the element $y$ in the proof of Lemma 4.48
 - [Cyclotomic character and Tate twists](../../../cyclotomic-character-and-tate-twists.md), for $\chi$ having infinite image, used at the end of the proof

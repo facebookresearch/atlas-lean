@@ -1,6 +1,6 @@
 # Sen's filtration theorem
 
-This node is still to be broken down. It covers Sen's theorem that the upper numbering and the Lie filtration of a totally ramified $p$-adic Lie extension agree. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of characteristic $0$ whose residue field is perfect of characteristic $p$, $e = v_K(p)$, and $L/K$ a totally ramified Galois extension whose group $G$ is a $p$-adic Lie group of dimension $d > 0$ with a Lie filtration $(G(n))_{n \ge 1}$, as on [Upper ramification groups of a totally ramified extension with a Lie filtration](ramification-and-a-lie-filtration.md). With the ramification groups $G^v$ in the upper numbering of [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), there is a constant $c$ such that
+This node is still to be broken down. It covers Sen's theorem that the upper numbering and the Lie filtration of a totally ramified $p$-adic Lie extension agree. Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of characteristic $0$ whose residue field is perfect of characteristic $p$, $e = v_K(p)$, and $L/K$ a totally ramified Galois extension whose group $G$ is a $p$-adic Lie group of dimension $d > 0$ with a Lie filtration $(G(n))_{n \ge 1}$, as on [Upper ramification groups of a totally ramified extension with a Lie filtration](ramification-and-a-lie-filtration.md). With the ramification groups $G^v$ in the upper numbering of [Upper numbering of an infinite Galois extension of a local field](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-an-infinite-galois-extension.md), there is a constant $c$ such that
 
 $$G^{ne+c} \subseteq G(n) \subseteq G^{ne-c} \qquad (1.66)$$
 
@@ -8,7 +8,7 @@ for all $n$. For $G \cong \mathbb{Z}_p$ the estimate on the breaks behind it is 
 
 ## Depends on
 
-- [Upper numbering of ramification groups](../../../../../discriminants-ramification/upper-numbering-of-ramification-groups.md), for the groups $G^v$
+- [Upper numbering of an infinite Galois extension of a local field](../../../../../../../RingTheory/ramification/herbrand-s-function-and-the-upper-numbering/upper-numbering-of-an-infinite-galois-extension.md), for the groups $G^v$
 - [Upper ramification groups of a totally ramified extension with a Lie filtration](ramification-and-a-lie-filtration.md), for Lie filtrations
 
 ## Proof depends on
