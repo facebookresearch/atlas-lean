@@ -187,8 +187,8 @@ noncomputable def frickeFEPair (f : CuspForm (Gamma0 N) 2) : WeakFEPair ℂ wher
   hg_top r := by
     simpa using isBigO_comp_ofComplex_I_mul_rpow N (fricke N 2 f) (inv_sqrt_pos N) r
 
-/-- For `N ≥ 1` and a weight-two cusp form `f` on `Γ₀(N)`, the Fricke FE-pair
-`CuspForm.frickeFEPair N f` is a strong FE-pair: both of its constant terms are `0`. -/
+-- For `N ≥ 1` and a weight-two cusp form `f` on `Γ₀(N)`, the Fricke FE-pair
+-- `CuspForm.frickeFEPair N f` is a strong FE-pair: both of its constant terms are `0`.
 theorem isStrongFEPair_frickeFEPair (f : CuspForm (Gamma0 N) 2) :
     IsStrongFEPair (frickeFEPair N f) :=
   ⟨rfl, rfl⟩
@@ -230,8 +230,8 @@ theorem completedLFunction_eq_mellin (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
     mellin_comp_mul_left (fun u : ℝ ↦ f (ofComplex (I * (u : ℂ)))) s (inv_sqrt_pos N),
     inv_sqrt_cpow_neg, smul_eq_mul]
 
-/-- For `N ≥ 1`, a weight-two cusp form `f` on `Γ₀(N)` and every `s ∈ ℂ`, `Λ(f, s)` is `N^{s/2}`
-times Mathlib's completed `L`-function `ModularForm.Λ` of `f`. -/
+-- For `N ≥ 1`, a weight-two cusp form `f` on `Γ₀(N)` and every `s ∈ ℂ`, `Λ(f, s)` is `N^{s/2}`
+-- times Mathlib's completed `L`-function `ModularForm.Λ` of `f`.
 theorem completedLFunction_eq_cpow_mul_Λ (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
     completedLFunction N f s =
       (N : ℂ) ^ (s / 2) * ModularForm.Λ (by norm_num : (0 : ℤ) < 2) f s := by
@@ -273,16 +273,16 @@ theorem completedLFunction_two_sub (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
   rw [show (frickeFEPair N f).ε = -1 from rfl, neg_one_smul]
   rfl
 
-/-- For `N ≥ 1`, a weight-two cusp form `f` on `Γ₀(N)`, `c ∈ ℂ` and every `s ∈ ℂ`,
-`Λ(c f, s) = c Λ(f, s)`. -/
+-- For `N ≥ 1`, a weight-two cusp form `f` on `Γ₀(N)`, `c ∈ ℂ` and every `s ∈ ℂ`,
+-- `Λ(c f, s) = c Λ(f, s)`.
 theorem completedLFunction_smul (c : ℂ) (f : CuspForm (Gamma0 N) 2) (s : ℂ) :
     completedLFunction N (c • f) s = c * completedLFunction N f s := by
   rw [completedLFunction, completedLFunction, (isStrongFEPair_frickeFEPair N _).Λ_eq,
     (isStrongFEPair_frickeFEPair N f).Λ_eq, ← smul_eq_mul, ← mellin_const_smul]
   rfl
 
-/-- **The Fricke eigenvalue is a sign.** For `N ≥ 1` and a nonzero weight-two cusp form `f` on
-`Γ₀(N)` with `f ∣[2] W_N = -ε f` (`CuspForm.fricke N 2 f = -ε • f`), `ε² = 1`. -/
+-- **The Fricke eigenvalue is a sign.** For `N ≥ 1` and a nonzero weight-two cusp form `f` on
+-- `Γ₀(N)` with `f ∣[2] W_N = -ε f` (`CuspForm.fricke N 2 f = -ε • f`), `ε² = 1`.
 theorem sq_eq_one_of_fricke_eq_neg_smul (f : CuspForm (Gamma0 N) 2) {ε : ℂ}
     (hf : fricke N 2 f = -ε • f) (h0 : f ≠ 0) : ε ^ 2 = 1 := by
   have h := fricke_fricke_two N f
