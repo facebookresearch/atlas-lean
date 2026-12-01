@@ -19,9 +19,9 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 /-!
 # Area distribution of smooth words from a top letter to itself
 
-In a word beginning and ending at its greatest letter `j`, inspect the last occurrence
-of `j` before the closing letter. It either precedes the closing letter immediately,
-or is followed by a nonempty segment beginning and ending at `j - 1`.
+In a smooth word of length at least two beginning and ending at its greatest letter `j`,
+inspect the last occurrence of `j` before the closing letter. It either precedes the closing
+letter immediately or is followed by a nonempty segment beginning and ending at `j - 1`.
 
 ## References
 
