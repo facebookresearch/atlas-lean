@@ -41,8 +41,8 @@ theorem tD1_isDefinite : defProg.IsDefinite := by
 
 theorem tD1_toDefiniteClauses : defProg.toDefiniteClauses = {⟨p, []⟩, ⟨q, [p]⟩} := by
   ext c
-  simp [toDefiniteClauses, NormalRule.toDefiniteClause, defProg,
-    NormalRule.ofLists]
+  simp [toDefiniteClauses, GroundRule.toDefiniteClause, defProg,
+    GroundRule.ofLists]
 
 theorem tD2_isModel : defProg.IsModel {p, q} ∧ Cslib.LogicProgramming.IsModel
     defProg.toDefiniteClauses {p, q} := by
@@ -94,12 +94,12 @@ theorem tD4_immediateConsequence_ne : negOne.immediateConsequence {q} ≠
     Cslib.LogicProgramming.immediateConsequence negOne.toDefiniteClauses {q} := by
   have hl : negOne.immediateConsequence ({q} : Set Atom) = ∅ := by
     ext a
-    simp [NormalProgram.immediateConsequence, NormalRule.BodyHolds, negOne,
-      NormalRule.ofLists]
+    simp [NormalProgram.immediateConsequence, GroundRule.BodyHolds, negOne,
+      GroundRule.ofLists]
   have hcl : negOne.toDefiniteClauses = ({⟨p, []⟩} : Set _) := by
     ext c
-    simp [toDefiniteClauses, NormalRule.toDefiniteClause, negOne,
-      NormalRule.ofLists]
+    simp [toDefiniteClauses, GroundRule.toDefiniteClause, negOne,
+      GroundRule.ofLists]
   have hr : Cslib.LogicProgramming.immediateConsequence negOne.toDefiniteClauses
       ({q} : Set Atom) = ({p} : Set Atom) := by
     rw [hcl]

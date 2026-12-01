@@ -26,7 +26,7 @@ fact `p`, which changes `T_P`.
 
 ## Main definitions
 
-- `NormalRule.toDefiniteClause`: the head and positive body atoms of a rule.
+- `GroundRule.toDefiniteClause`: the head and positive body atoms of a rule.
 - `NormalProgram.toDefiniteClauses`: the definite clauses of the rules of a program.
 
 ## Main results
@@ -46,7 +46,7 @@ variable {α : Type*}
 
 /-- The definite clause formed by the head and the positive body atoms of `r`. Its negated body
 atoms are dropped. -/
-noncomputable def NormalRule.toDefiniteClause (r : NormalRule α) : DefiniteClause α where
+noncomputable def GroundRule.toDefiniteClause (r : GroundRule α) : DefiniteClause α where
   head := r.head
   body := r.pos.toList
 
@@ -54,7 +54,7 @@ namespace NormalProgram
 
 /-- The set of definite clauses formed by the heads and positive body atoms of the rules of `P`. -/
 noncomputable def toDefiniteClauses (P : NormalProgram α) : Set (DefiniteClause α) :=
-  NormalRule.toDefiniteClause '' (P : Set (NormalRule α))
+  GroundRule.toDefiniteClause '' (P : Set (GroundRule α))
 
 /-- A definite program and its set of definite clauses have the same models among all sets of
 atoms. -/
@@ -77,9 +77,9 @@ theorem isModel_iff_isModel_toDefiniteClauses {P : NormalProgram α} (hP : P.IsD
         exact absurd ha (Finset.notMem_empty a)
     exact h r hr_mem hbody
   · intro h r hr hb_body
-    have hc : NormalRule.toDefiniteClause r ∈ P.toDefiniteClauses :=
+    have hc : GroundRule.toDefiniteClause r ∈ P.toDefiniteClauses :=
       ⟨r, Finset.mem_coe.mpr hr, rfl⟩
-    have hb : ∀ b ∈ (NormalRule.toDefiniteClause r).body, b ∈ I := by
+    have hb : ∀ b ∈ (GroundRule.toDefiniteClause r).body, b ∈ I := by
       intro b hb_mem
       have hfin : b ∈ r.pos := Finset.mem_toList.mp hb_mem
       exact hb_body.1 b hfin
@@ -96,14 +96,14 @@ theorem immediateConsequence_eq_of_isDefinite {P : NormalProgram α} (hP : P.IsD
   · intro h
     rw [mem_immediateConsequence] at h
     obtain ⟨r, hr, ha, hb⟩ := h
-    have hc : NormalRule.toDefiniteClause r ∈ P.toDefiniteClauses :=
+    have hc : GroundRule.toDefiniteClause r ∈ P.toDefiniteClauses :=
       ⟨r, Finset.mem_coe.mpr hr, rfl⟩
-    have hb' : ∀ b ∈ (NormalRule.toDefiniteClause r).body, b ∈ I := by
+    have hb' : ∀ b ∈ (GroundRule.toDefiniteClause r).body, b ∈ I := by
       intro b hb_mem
       have hfin : b ∈ r.pos := Finset.mem_toList.mp hb_mem
       exact hb.1 b hfin
-    have ha' : (NormalRule.toDefiniteClause r).head = a := ha
-    exact ⟨NormalRule.toDefiniteClause r, hc, ha', hb'⟩
+    have ha' : (GroundRule.toDefiniteClause r).head = a := ha
+    exact ⟨GroundRule.toDefiniteClause r, hc, ha', hb'⟩
   · intro h
     obtain ⟨c, hc, ha, hb⟩ := h
     obtain ⟨r, hr_mem, hr_eq⟩ := hc

@@ -70,12 +70,12 @@ theorem t13_immediateConsequence : evenProg.immediateConsequence evens = {0, 2, 
 
 theorem t13_not_isModel_odds : ¬evenProg.IsModel {n | Odd n} := by
   intro h
-  have hm : NormalRule.ofLists 0 [] [] ∈ evenProg := by decide
+  have hm : GroundRule.ofLists 0 [] [] ∈ evenProg := by decide
   have hs := h _ hm
-  have hb : (NormalRule.ofLists 0 [] []).BodyHolds {n | Odd n} := by
-    simp [NormalRule.BodyHolds, NormalRule.ofLists]
+  have hb : (GroundRule.ofLists 0 [] []).BodyHolds {n | Odd n} := by
+    simp [GroundRule.BodyHolds, GroundRule.ofLists]
   have hh := hs hb
-  simp [NormalRule.ofLists] at hh
+  simp [GroundRule.ofLists] at hh
 
 theorem t13_truncation_not_isFinModel : ¬evenProg.IsFinModel {0, 2} := by
   decide
@@ -130,8 +130,8 @@ theorem t14_immediateConsequence_empty : negOne.immediateConsequence ∅ = {p} :
 
 theorem t14_immediateConsequence_univ : negOne.immediateConsequence Set.univ = ∅ := by
   ext a
-  simp [NormalProgram.immediateConsequence, NormalRule.BodyHolds, negOne,
-    NormalRule.ofLists]
+  simp [NormalProgram.immediateConsequence, GroundRule.BodyHolds, negOne,
+    GroundRule.ofLists]
 
 theorem t14_not_monotone : ¬Monotone negOne.immediateConsequence := by
   intro h
