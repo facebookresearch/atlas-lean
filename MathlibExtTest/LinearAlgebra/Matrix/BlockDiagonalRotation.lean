@@ -61,4 +61,4 @@ example : ((twoBlocks 1)ᵀ * twoBlocks 0) (0, 0) (1, 0) = 1 ∧
 -- A client can move a position of -1 to the other factor as a positive relative shift.
 example : (twoBlocks (-1))ᵀ * twoBlocks 0 = twoBlocks 1 := by
   simpa only [twoBlocks, zero_sub, neg_neg] using
-    (block_diagonal_rotation_identities (by decide : 1 ≤ 2) ![π / 2, 0] (-1) 0).2
+    (blockDiagonal_planarRotation_identities (by decide : 1 ≤ 2) ![π / 2, 0] (-1) 0).2

@@ -41,7 +41,7 @@ coordinate within it, and entries between distinct blocks are zero. For any real
 Source: Su et al., *RoFormer: Enhanced transformer with Rotary Position Embedding*,
 arXiv:2104.09864 (v5), §3.2.2, equations (15)–(16) and the paragraph after (16),
 generalized to arbitrary real positions and angles. -/
-public theorem block_diagonal_rotation_identities {k : ℕ} (_hk : 1 ≤ k)
+public theorem blockDiagonal_planarRotation_identities {k : ℕ} (_hk : 1 ≤ k)
     (θ : Fin k → ℝ) (m n : ℝ) :
     let R := fun t : ℝ ↦ blockDiagonal (fun j : Fin k ↦ planarRotation (t * θ j))
     (R m)ᵀ * R m = 1 ∧ (R m)ᵀ * R n = R (n - m) := by
