@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.Finset.NAry
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarHoeffdingExtremalSetNcardLe
 
 /-!
@@ -20,6 +20,10 @@ the string's level count and one on the sum of the level counts in every factori
 strings of the same length. For one-digit strings, the level count is one exactly when the
 digit reaches the level, and two strings multiply to a third exactly when its digit is the
 minimum of the two inputs.
+
+For binary strings, the level-one count is the cardinality of the support. Two binary strings
+multiply to a third exactly when the sumset of their supports in $\mathbb{N}$ is the support of
+the third string; the product is not truncated at the string length.
 
 ## References
 
@@ -36,7 +40,7 @@ namespace MetaMathlibExt
 is outside the bounded-factor $d$-Hoeffding extremal set if and only if, at every level
 $1 \le i \le b - 1$, its level count is within $d/2$ of $(b-i)n/b$ and every factorization
 into strings of the same length has total level count within $d/2$ of $(b-i)(n+1)/b$. -/
-public theorem not_mem_lunarHoeffdingExtremalSet_iff {b n : ℕ} {d : ℝ}
+public theorem notMem_lunarHoeffdingExtremalSet_iff {b n : ℕ} {d : ℝ}
     {h : Fin (n + 1) → Fin b} :
     h ∉ lunarHoeffdingExtremalSet b n d ↔
       ∀ i : ℕ, 1 ≤ i → i ≤ b - 1 →
@@ -110,22 +114,24 @@ private theorem digitSeq_binary_support {n : ℕ} (s : Finset (Fin n)) (k : ℕ)
       exact hk i.isLt
     simp [digitSeq_of_le _ (Nat.le_of_not_gt hk), hmem]
 
+open Pointwise
+
 /-- **Binary max-min products add supports.** Three binary strings with sets of `1`-positions
-`f`, `g`, and `h` satisfy the max-min product equation precisely when the natural-number
-positions in `h` are the pairwise sums of positions in `f` and `g`. The product is not truncated
+`f`, `g`, and `h` satisfy the max-min product equation precisely when the sumset of the
+supports of `f` and `g` in $\mathbb{N}$ is the support of `h`. The product is not truncated
 at the string length. -/
 public theorem maxMinMul_digitSeq_binary_support_eq_iff {n : ℕ} (f g h : Finset (Fin n)) :
     maxMinMul (digitSeq (fun i ↦ if i ∈ f then (1 : Fin 2) else 0))
       (digitSeq (fun i ↦ if i ∈ g then (1 : Fin 2) else 0)) =
         digitSeq (fun i ↦ if i ∈ h then (1 : Fin 2) else 0) ↔
-      Finset.image₂ (· + ·) (f.image Fin.val) (g.image Fin.val) = h.image Fin.val := by
+      f.image Fin.val + g.image Fin.val = h.image Fin.val := by
   let F := f.image Fin.val
   let G := g.image Fin.val
   let H := h.image Fin.val
   have hmul (k : ℕ) :
       maxMinMul (digitSeq (fun i ↦ if i ∈ f then (1 : Fin 2) else 0))
         (digitSeq (fun i ↦ if i ∈ g then (1 : Fin 2) else 0)) k =
-      if k ∈ Finset.image₂ (· + ·) F G then 1 else 0 := by
+      if k ∈ F + G then 1 else 0 := by
     simp only [maxMinMul, digitSeq_binary_support]
     change (Finset.antidiagonal k).sup (fun p ↦
       min (if p.1 ∈ F then 1 else 0) (if p.2 ∈ G then 1 else 0)) = _
@@ -137,8 +143,8 @@ public theorem maxMinMul_digitSeq_binary_support_eq_iff {n : ℕ} (f g h : Finse
       split <;> decide
     have hpos : 0 < (Finset.antidiagonal k).sup (fun p ↦
         min (if p.1 ∈ F then 1 else 0) (if p.2 ∈ G then 1 else 0)) ↔
-        k ∈ Finset.image₂ (· + ·) F G := by
-      rw [Finset.lt_sup_iff, Finset.mem_image₂]
+        k ∈ F + G := by
+      rw [Finset.lt_sup_iff, Finset.mem_add]
       constructor
       · rintro ⟨⟨a, b⟩, hab, hp⟩
         rw [lt_min_iff] at hp
@@ -149,20 +155,20 @@ public theorem maxMinMul_digitSeq_binary_support_eq_iff {n : ℕ} (f g h : Finse
           simp [hb] at hp
       · rintro ⟨a, ha, b, hb, rfl⟩
         exact ⟨(a, b), Finset.mem_antidiagonal.mpr rfl, by simp [ha, hb]⟩
-    by_cases hk : k ∈ Finset.image₂ (· + ·) F G
+    by_cases hk : k ∈ F + G
     · simp only [hk, ite_true]
       exact le_antisymm hle (hpos.mpr hk)
     · simp only [hk, ite_false]
       exact Nat.eq_zero_of_not_pos (mt hpos.mp hk)
-  change _ ↔ Finset.image₂ (· + ·) F G = H
+  change _ ↔ F + G = H
   constructor
   · intro e
     ext k
     have ek := congrFun e k
     rw [hmul, digitSeq_binary_support] at ek
-    change (if k ∈ Finset.image₂ (· + ·) F G then 1 else 0) =
+    change (if k ∈ F + G then 1 else 0) =
       (if k ∈ H then 1 else 0) at ek
-    by_cases h₁ : k ∈ Finset.image₂ (· + ·) F G <;> by_cases h₂ : k ∈ H <;>
+    by_cases h₁ : k ∈ F + G <;> by_cases h₂ : k ∈ H <;>
       simp_all
   · intro e
     funext k

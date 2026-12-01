@@ -35,12 +35,12 @@ private theorem oneDigit_nonextremal_iff (d : ℝ) :
     oneDigit ∉ lunarHoeffdingExtremalSet 2 0 d ↔ 3 ≤ d := by
   constructor
   · intro hd
-    have hdev := (not_mem_lunarHoeffdingExtremalSet_iff.mp hd 1 (by decide) (by decide)).2
+    have hdev := (notMem_lunarHoeffdingExtremalSet_iff.mp hd 1 (by decide) (by decide)).2
       oneDigit oneDigit oneDigit_mul
     norm_num [oneDigit_count] at hdev
     linarith
   · intro hd
-    apply not_mem_lunarHoeffdingExtremalSet_iff.mpr
+    apply notMem_lunarHoeffdingExtremalSet_iff.mpr
     intro i hi hib
     have hi1 : i = 1 := by omega
     subst i
@@ -92,7 +92,7 @@ example :
     (lunarLevelCount_binary_support lowerFactorRight).trans (by decide)
   refine ⟨by norm_num [hc, abs_of_nonpos], by norm_num [hleft, hright], ?_⟩
   by_contra h
-  have hfactors := (not_mem_lunarHoeffdingExtremalSet_iff.mp h 1 (by decide) (by decide)).2 _ _ hprod
+  have hfactors := (notMem_lunarHoeffdingExtremalSet_iff.mp h 1 (by decide) (by decide)).2 _ _ hprod
   norm_num [hleft, hright] at hfactors
 
 end MathlibExtTest.Combinatorics.Additive.MaxMinIndecomposabilityLunarLevelBound

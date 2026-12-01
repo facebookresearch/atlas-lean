@@ -52,7 +52,7 @@ public theorem lunarLevelCount_le_of_not_mem_lunarHoeffdingExtremalSet {b n : �
     {f g h : Fin (n + 1) → Fin b} (hfg : maxMinMul (digitSeq f) (digitSeq g) = digitSeq h)
     (hH : h ∉ lunarHoeffdingExtremalSet b n d) {i : ℕ} (hi : 1 ≤ i) (hib : i ≤ b - 1) :
     (lunarLevelCount i h : ℝ) ≤ lunarLevelCount i f + lunarLevelCount i g + d := by
-  obtain ⟨hproduct, hfactors⟩ := not_mem_lunarHoeffdingExtremalSet_iff.mp hH i hi hib
+  obtain ⟨hproduct, hfactors⟩ := notMem_lunarHoeffdingExtremalSet_iff.mp hH i hi hib
   have hibReal : (i : ℝ) ≤ b := by exact_mod_cast hib.trans (Nat.sub_le b 1)
   have hcenters : ((b : ℝ) - i) * n / b ≤ ((b : ℝ) - i) * (n + 1) / b :=
     div_le_div_of_nonneg_right
