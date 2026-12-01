@@ -88,6 +88,18 @@ imported from mathgraph may only need a missing link
 and other nodes are expanded as
 [Expanding a node](docs/BLUEPRINT.md#expanding-a-node) says.
 
+To work in one area or on one kind of task, narrow the list:
+`--domain Biology` (or a field, `--domain Biology/population-genetics`, given
+more than once for several) keeps the tasks and nodes whose node id is it or
+starts with it and a slash, compared without regard to case, so `--domain Bio`
+keeps nothing. `--type statement`, `proof`, `graph` or `all` keeps the
+statements to write, the proofs, the nodes to expand, or the tasks and the
+nodes. The pull requests are matched against all the tasks first, so a task
+stays taken, or free, as without the options. With `--domain` or `--type`,
+`--json` adds the counts of the selection as `selection` (and
+`graph.selection` with the nodes). `--graph` lists what `--type all` lists,
+but on its own adds neither.
+
 Proving a task needs a built checkout. `lake exe cache get` fetches only
 Mathlib's build, and ATLAS's own modules take hours to build from source, so
 start from CI's build of `main` instead. It needs a `gh` login, `zstd` and
