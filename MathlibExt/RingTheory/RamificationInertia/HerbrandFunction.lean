@@ -30,6 +30,8 @@ When `G` fixes the image of a commutative ring `A` and `x` generates `B` as an `
 * `IsDiscreteValuationRing.iG_conj`: `i_G(τ σ τ⁻¹) = i_G(σ)`;
 * `IsDiscreteValuationRing.min_iG_le_iG_mul`: `i_G(σ τ) ≥ min (i_G(σ)) (i_G(τ))`.
 
+For every `x : B`, `i_G(σ⁻¹) = i_G(σ)` (`IsDiscreteValuationRing.iG_inv`).
+
 The property `i_G(σ) ≥ 0` holds by the type `ℕ∞`. The lemma
 `IsDiscreteValuationRing.addVal_smul` (`G` preserves `v_B`) is used throughout.
 
@@ -141,5 +143,12 @@ theorem min_iG_le_iG_mul (x : B) (σ τ : G) : min (iG x σ) (iG x τ) ≤ iG x 
   calc min (addVal B (τ • x - x)) (addVal B (σ • x - x))
       = min (addVal B (σ • (τ • x - x))) (addVal B (σ • x - x)) := by rw [addVal_smul]
     _ ≤ _ := addVal_add
+
+/-- **`i_G` of an inverse.** For a group `G` acting on a discrete valuation ring `B` by ring
+automorphisms and `x : B`, `i_G(σ⁻¹) = i_G(σ)` for every `σ : G`. -/
+theorem iG_inv (x : B) (σ : G) : iG x σ⁻¹ = iG x σ := by
+  have e : σ⁻¹ • x - x = -(σ⁻¹ • (σ • x - x)) := by
+    rw [smul_sub, inv_smul_smul, neg_sub]
+  rw [iG_def, iG_def, e, (addVal B).map_neg, addVal_smul]
 
 end IsDiscreteValuationRing

@@ -10,3 +10,4 @@ Newtonian gravitation and orbits: potentials of point masses and uniform spheres
 - [Two-body orbits: vis-viva, impulses and the eccentricity vector](two-body-orbits-vis-viva-impulses-and-the-eccent/README.md)
 - [Lipschitz bounds for the inverse-square field](lipschitz-bounds-for-the-inverse-square-field/README.md)
 - [Restricted three-body problem and thrust-only rendezvous](restricted-three-body-problem-and-thrust-only-re/README.md)
+- [Tangent-point method for a rotation curve](tangent-point-method-for-a-rotation-curve.md)

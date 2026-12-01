@@ -1,6 +1,6 @@
 # The ℓ-adic first cohomology of an abelian variety is the dual of its Tate module
 
-Let $A$ be an [abelian variety](../../abelian-varieties/abelian-scheme.md) over a separably closed field $k$ and $\ell$ a
+Let $A$ be an [abelian variety](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over a separably closed field $k$ and $\ell$ a
 prime different from the characteristic of $k$. Write
 $H^1(A_{\mathrm{et}}, \mathbb{Z}_\ell) = \varprojlim_m H^1(A_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$,
 with the maps induced by the reductions $\mathbb{Z}/\ell^{m+1}\mathbb{Z} \to \mathbb{Z}/\ell^m\mathbb{Z}$,
@@ -45,8 +45,8 @@ count through the Picard group follows his Lemma III.9.2.
 
 ## Depends on
 
-- [Abelian scheme](../../abelian-varieties/abelian-scheme.md), for abelian varieties over a field
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
+- [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for the étale cohomology groups $H^1(A_{\mathrm{et}}, \mathbb{Z}/\ell^m\mathbb{Z})$ and their
   identification with $\operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), \mathbb{Z}/\ell^m\mathbb{Z})$
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md), for the
@@ -58,7 +58,7 @@ count through the Picard group follows his Lemma III.9.2.
   for the compatibility of the maps $\iota_m$ with the transition maps
 - [Multiplication by n as a Galois covering](multiplication-by-n-as-a-galois-covering.md), for the
   injectivity of the maps $\iota_m$ (its item 4)
-- [Cyclic étale coverings and torsion line bundles](../cyclic-etale-coverings-and-torsion-line-bundles.md),
+- [Cyclic étale coverings and torsion line bundles](../cyclic-etale-coverings/cyclic-etale-coverings-and-torsion-line-bundles.md),
   for the bijection between $\operatorname{Hom}_{\mathrm{cont}}(\pi_1(A, 0), \mathbb{Z}/\ell^m\mathbb{Z})$
   and $\operatorname{Pic}(A)_{\ell^m}$ (its item 1)
 - [Torsion in the Picard group of an abelian variety](torsion-in-the-picard-group.md), for the

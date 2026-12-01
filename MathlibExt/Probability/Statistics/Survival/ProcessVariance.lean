@@ -320,12 +320,13 @@ theorem abs_naVarianceSum_sub_le {n : ℕ} (hn : 0 < n) {Y : ℕ → Ω → ℝ}
   rw [mul_comm (2 * δ / ε ^ 2 + 2 * η / ε)]
   exact abs_varianceTerm_sub_le hn hε (hyb i hi) hδ (hdev i hi) (hinc i hi) (hη i hi)
 
-/-- **Variance identification from a law of large numbers** (array form). For each sample size
-`n`, let `Y n` be an at-risk process and `α n` a cumulative hazard on a grid with `k n` steps up to
-the time of interest, and let `ȳ n` be deterministic levels with `ȳ n (i + 1) ≥ ε > 0`. Assume
+/-- **Variance identification from a law of large numbers** (array form). Let `μ` be any measure.
+For each sample size `n`, let `Y n` be a real array (an at-risk process in the application) and
+`α n` a real sequence (a cumulative hazard in the application) on a grid with `k n` steps up to the
+time of interest, and let `ȳ n` be deterministic levels with `ȳ n (i + 1) ≥ ε > 0`. Assume
 
-* the hazard increments are non-negative, uniformly small (the mesh condition `hmesh`, which holds
-  for a continuous limiting hazard), and of bounded total `α n (k n) - α n 0 ≤ L`;
+* the hazard increments are non-negative, eventually uniformly small (the mesh condition `hmesh`,
+  which holds for a continuous limiting hazard), and of bounded total `α n (k n) - α n 0 ≤ L`;
 * (**uniform LLN**) `μ(∃ i < k n, |Y n (i+1) / n - ȳ n (i+1)| > δ) → 0` for every `δ > 0`;
 * (**grid limit**, a T57-style input) the Riemann–Stieltjes sums `∑_{i < k n} Δα / ȳ` converge to
   `σ²`.
