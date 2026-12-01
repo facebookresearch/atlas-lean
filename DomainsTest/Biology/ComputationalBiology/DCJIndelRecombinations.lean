@@ -98,6 +98,10 @@ example : familyCount (paths 0 0 1 0 1 0 2 0) .M = 1 ∧ deduction (paths 0 0 1 
 example : familyCount (paths 0 1 0 0 0 0 0 2) .N = 1 ∧ deduction (paths 0 1 0 0 0 0 0 2) = 1 := by
   decide
 
+-- `MM`, the last group of `𝒮`, which the source prints as `S`: two `BB𝒜ℬ`-paths and nothing else.
+example : familyCount (paths 0 0 0 2 0 0 0 0) .S = 1 ∧ deduction (paths 0 0 0 2 0 0 0 0) = 1 := by
+  decide
+
 -- The families in the table's order: `WM` first, then `WW` on the two `AA𝒜ℬ`-paths left.
 example : familyCount (paths 3 0 0 1 0 0 0 0) .P = 1 ∧ familyCount (paths 3 0 0 1 0 0 0 0) .S = 1 ∧
     deduction (paths 3 0 0 1 0 0 0 0) = 3 := by decide
