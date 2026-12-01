@@ -42,5 +42,6 @@ A good expansion of this node links, under Depends on, each notion its statement
   nonzero ideal. With the convention that an S-polynomial with a zero argument is $0$
   ([`MonomialOrder.sPolynomial_left_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/MonomialOrder.lean#L1253 "MonomialOrder.sPolynomial_left_zero"),
   [`MonomialOrder.sPolynomial_right_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/MonomialOrder.lean#L1258 "MonomialOrder.sPolynomial_right_zero")), zero generators
-  add no remainder; for $I = 0$ nothing is adjoined, so $S_2 = S_1 \subseteq \{0\}$, which is a Gröbner basis of
-  $0$ because the definition quantifies over the nonzero elements of $I$.
+  add no remainder and are left out as divisors, since the division algorithm needs unit leading coefficients; for
+  $I = 0$ nothing is adjoined, so $S_2 = S_1 \subseteq \{0\}$, which is a Gröbner basis of $0$ because the definition
+  quantifies over the nonzero elements of $I$.
