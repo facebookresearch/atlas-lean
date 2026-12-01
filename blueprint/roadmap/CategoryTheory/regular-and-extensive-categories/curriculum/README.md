@@ -63,7 +63,7 @@ A category with pullbacks and with pushouts along monomorphisms is *adhesive* wh
 1. Show that in sets, groups and modules the regular epimorphisms are the surjections.
 2. Show that in the category of topological spaces regular epimorphisms (quotient maps) are not stable under pullback, so it is not regular.
 3. Show that in a regular category a morphism is a regular epimorphism if and only if it is a strong epimorphism (Gran, Section 1).
-4. Show that the category of rings is not extensive, and that its opposite (affine schemes) is.
+4. Show that the category of commutative unital rings is not extensive, and that its opposite, the category of affine schemes (Stacks, Schemes, Lemma 6.5, tag 01I2), is.
 5. Show that every elementary topos is adhesive. (Sheaves of types are adhesive: [CategoryTheory.SheafOfTypes.adhesive](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/LeftExact.lean#L335 "CategoryTheory.SheafOfTypes.adhesive").)
 
 ## Scope boundaries
@@ -77,4 +77,5 @@ A category with pullbacks and with pushouts along monomorphisms is *adhesive* wh
 
 - Marino Gran, *An introduction to regular categories*, arXiv:2004.08964v1 (2020). Sections 1–4, especially Definition 1.9 and Theorems 1.11, 1.14 and 2.3.
 - Michael Barr and Charles Wells, *Toposes, Triples and Theories*, Grundlehren der mathematischen Wissenschaften 278, Springer, 1985; reprinted in Reprints in Theory and Applications of Categories 12 (2005). Chapter 1, Sections 8.2–8.5; Chapter 5, Section 5 (Proposition 5.5); Chapter 7, Section 1.1 (terminology) and Section 8 (Notes to Chapter 7).
+- The Stacks Project, Chapter Schemes, Section 6, The category of affine schemes (tag 01HX), Lemma 6.5 (tag 01I2). Version ed88ff78.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for each declaration linked above.
