@@ -13,6 +13,7 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
+open Domains.Biology.StatisticalGenetics.PopulationAttributableFraction
 open WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
 
 private noncomputable def weights : Fin 2 → ℝ := ![1 / 2, 1 / 2]

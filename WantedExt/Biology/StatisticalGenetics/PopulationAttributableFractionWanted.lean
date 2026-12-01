@@ -44,13 +44,20 @@ public import Mathlib.Data.Fintype.Fin
 
 namespace WantedExt.Biology.StatisticalGenetics.PopulationAttributableFractionWanted
 
+open Domains.Biology.StatisticalGenetics.PopulationAttributableFraction
+
 variable {𝒵 : Type*} [Fintype 𝒵]
+
+
+
+
 
 /-- The risk ratio standardized to the exposed, `∑_z P(z) e(z) r₁(z) / ∑_z P(z) e(z) r₀(z)`. It is
 meaningful when `∑_z P(z) e(z) r₀(z) > 0`; a zero denominator gives `0` by Lean's convention
 `x / 0 = 0`. -/
 noncomputable def exposedStandardizedRR (pz e r₀ r₁ : 𝒵 → ℝ) : ℝ :=
   (∑ z, pz z * e z * r₁ z) / ∑ z, pz z * e z * r₀ z
+
 
 /-- **Levin's formula without confounding** (Levin 1953; Khosravi et al. 2021). In the finite
 strata model, let `P(z) > 0` with `∑_z P(z) = 1`, `0 < e(z) < 1` and `0 ≤ r₀(z), r₁(z) ≤ 1`,
@@ -66,6 +73,7 @@ public theorem_wanted levin_crudeRR_eq_causalPAF (pz e r₀ r₁ : 𝒵 → ℝ)
     (hunexp : 0 < riskUnexposed pz e r₀)
     (hnoconf : (∑ z, pz z * e z * r₀ z) / exposurePrevalence pz e = riskUnexposed pz e r₀) :
     levin (exposurePrevalence pz e) (crudeRR pz e r₀ r₁) = causalPAF pz e r₀ r₁
+
 
 /-- **Miettinen's formula under confounding** (Miettinen 1974; Khosravi et al. 2021). In the finite
 strata model, let `P(z) > 0` with `∑_z P(z) = 1`, `0 < e(z) < 1` and `0 ≤ r₀(z), r₁(z) ≤ 1`, and
