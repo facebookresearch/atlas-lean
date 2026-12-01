@@ -1,6 +1,6 @@
 # Isogenies of abelian schemes
 
-Let $S$ be a scheme and $A$, $B$ [abelian schemes](abelian-scheme.md) over $S$.
+Let $S$ be a scheme and $A$, $B$ [abelian schemes](abelian-schemes/abelian-scheme.md) over $S$.
 
 1. Every homomorphism $f \colon A \to B$ is proper and of finite presentation, and it is flat if it
    is surjective. If $f$ is fibrewise an isogeny, that is, if its restriction to every fibre is
@@ -37,7 +37,7 @@ alone counts the rank, not geometric points.
 
 ## Depends on
 
-- [Abelian scheme](abelian-scheme.md)
+- [Abelian scheme](abelian-schemes/abelian-scheme.md)
 
 ## Proof depends on
 

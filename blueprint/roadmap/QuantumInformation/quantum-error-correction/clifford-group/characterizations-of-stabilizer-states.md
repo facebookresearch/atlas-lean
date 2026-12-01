@@ -5,7 +5,7 @@ For an $n$-qubit pure state $|\psi\rangle$ the following are equivalent:
 1. $|\psi\rangle$ can be obtained from $|0\rangle^{\otimes n}$ by CNOT, Hadamard and phase gates;
 2. $|\psi\rangle$ can be obtained from $|0\rangle^{\otimes n}$ by CNOT, Hadamard and phase gates and computational-basis
    measurements;
-3. $|\psi\rangle$ is stabilized by exactly $2^n$ elements of the [Pauli group](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/pauli-group-on-n-qubits.md);
+3. $|\psi\rangle$ is stabilized by exactly $2^n$ elements of the [Pauli group](../stabilizer-formalism/pauli-group-on-n-qubits.md);
 4. $|\psi\rangle$ is determined, up to a global phase, by the group of Pauli operators that stabilize it.
 
 States with these properties are exactly the
@@ -13,7 +13,7 @@ States with these properties are exactly the
 
 ## Depends on
 
-- [The Pauli group on $n$ qubits](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/pauli-group-on-n-qubits.md)
+- [The Pauli group on $n$ qubits](../stabilizer-formalism/pauli-group-on-n-qubits.md)
 - [Stabilizer groups and stabilizer states](../../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/stabilizer-groups-and-stabilizer-states.md)
 - [Positive-operator-valued measurements and the Born rule](../../quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)
 
