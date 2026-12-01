@@ -30,11 +30,14 @@ to that follower gives the upper inequality. For a P-position $m/n$ in row $k$ w
 and remoteness $k$, there is just one legal move. Its N-position is in row $k-1$ with
 remoteness $k-1$, and the same restriction on winning moves gives the P-position bounds.
 
+For a walk from $(1,1)$ with remoteness equal to its length, steps $2i+1$ and $2i+2$ go in
+opposite directions whenever both steps exist.
+
 ## References
 
 * Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
   of the Game Euclid*, The Fibonacci Quarterly 62 (1) (2024), pp. 15–28,
-  Section 2 (the P-position cone) and Propositions 6.3 and 6.5 (pp. 24–25).
+  Section 2 (the P-position cone) and Propositions 6.2–6.3 and 6.5 (pp. 24–25).
 * A. J. Cole and A. J. T. Davie, *A game based on the Euclidean algorithm and a winning
   strategy for it*, The Mathematical Gazette 53 (386) (1969), pp. 354–357.
 * T. Lengyel, *A Nim-type game and continued fractions*, The Fibonacci Quarterly
@@ -332,5 +335,106 @@ public theorem golden_bounds_of_max_remoteness_P (k m n : ℕ)
       rw [Nat.cast_sub hsub.le, Nat.cast_sub hlt.le] at hg
       left
       exact ⟨(div_lt_div_iff₀ hφ₁ hn').2 (by nlinarith only [hg]), (div_lt_iff₀ hn').2 hc.1⟩
+
+private abbrev walk (w : List Bool) : ℕ × ℕ :=
+  w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) (1, 1)
+
+-- A remoteness-maximizing endpoint has an optimal move to its immediate parent.
+private theorem remoteness_walk_parent (w : List Bool) (b : Bool)
+    (hr : smithRemoteness euclidGame (walk (w ++ [b])) = (w ++ [b]).length) :
+    smithRemoteness euclidGame (walk w) = w.length := by
+  have hrow := foldl_mem_calkinWilfRow (w ++ [b])
+  have hrec := smithRemoteness_eq euclidGame (walk (w ++ [b]))
+  rw [hr] at hrec
+  simp only [List.length_append, List.length_singleton] at hrec hrow
+  obtain ⟨q, hmove, hq⟩ : ∃ q ∈ euclidGame.moves (walk (w ++ [b])),
+      smithRemoteness euclidGame q = w.length := by
+    split_ifs at hrec with he hv
+    · obtain ⟨q, hq, hEq⟩ := Finset.mem_image.mp (Finset.mem_filter.mp (Finset.min'_mem _ he)).1
+      exact ⟨q, hq, by omega⟩
+    · obtain ⟨q, hq, hEq⟩ := Finset.mem_image.mp (Finset.max'_mem _ hv)
+      exact ⟨q, hq, by omega⟩
+  have hone {j : ℕ} (hj : 0 < j) (hjk : j ≤ w.length + 1)
+      (hm : q ∈ calkinWilfRow (w.length + 1 - j)) : j = 1 := by
+    have hle := remoteness_le_row hm
+    omega
+  simp only [List.foldl_append, List.foldl_cons, List.foldl_nil] at hrow
+  simp only [walk, List.foldl_append, List.foldl_cons, List.foldl_nil] at hmove
+  cases b
+  · simp only [Bool.false_eq_true, ite_false] at hrow hmove
+    obtain ⟨-, j, hj, hmul, heq⟩ := (mem_euclidGame_moves_iff.mp hmove).resolve_left (by
+      rintro ⟨-, j, hj, hmul, -⟩
+      have hle := Nat.le_mul_of_pos_left ((walk w).1 + (walk w).2) hj
+      exact (not_lt_of_ge ((Nat.le_add_right _ _).trans hle)) hmul)
+    have hsub := (calkinWilfRow_sub_mul hrow j).2 hmul
+    have hj' := hone hj hsub.1 (heq ▸ hsub.2)
+    have hqp : q = walk w := by
+      rw [heq, hj', one_mul, Nat.add_sub_cancel_left]
+    rwa [← hqp]
+  · simp only [ite_true] at hrow hmove
+    obtain ⟨-, j, hj, hmul, heq⟩ := (mem_euclidGame_moves_iff.mp hmove).resolve_right (by
+      rintro ⟨-, j, hj, hmul, -⟩
+      have hle := Nat.le_mul_of_pos_left ((walk w).1 + (walk w).2) hj
+      exact (not_lt_of_ge ((Nat.le_add_left _ _).trans hle)) hmul)
+    have hsub := (calkinWilfRow_sub_mul hrow j).1 hmul
+    have hj' := hone hj hsub.1 (heq ▸ hsub.2)
+    have hqp : q = walk w := by
+      rw [heq, hj', one_mul, Nat.add_sub_cancel]
+    rwa [← hqp]
+
+private theorem remoteness_walk_prefix (w v : List Bool)
+    (hr : smithRemoteness euclidGame (walk (w ++ v)) = (w ++ v).length) :
+    smithRemoteness euclidGame (walk w) = w.length := by
+  induction v using List.reverseRecOn with
+  | nil => simpa only [List.append_nil] using hr
+  | append_singleton v b ih =>
+    rw [← List.append_assoc] at hr
+    exact ih (remoteness_walk_parent (w ++ v) b hr)
+
+/-- **Maximal-remoteness paths alternate in pairs.** In the Calkin–Wilf tree the vertex $a/b$ has
+son $a/(a+b)$ and daughter $(a+b)/b$. Let $w = (w_0, \dots, w_{\ell-1})$ be a sequence of steps,
+each "son" or "daughter", and let $a/b$ be the vertex reached from the root $1/1$ by following
+$w$. If the Smith remoteness of the position $(a, b)$ of Euclid equals $\ell$, then
+$w_{2i} \ne w_{2i+1}$ for every $i$ with $2i + 1 < \ell$; that is, steps $2i+1$ and $2i+2$ are
+one son step and one daughter step, in either order.
+
+Source: Michael A. Jones and Brittany C. Ohlinger, *Self-Similar Structure of P-Positions
+of the Game Euclid*, The Fibonacci Quarterly 62.1 (2024), Proposition 6.2. -/
+public theorem max_remoteness_path_alternates (w : List Bool)
+    (hw : SpragueGrundy.smithRemoteness euclidGame (show euclidGame.Pos from
+      w.foldl (fun q b => if b then (q.1 + q.2, q.2) else (q.1, q.1 + q.2)) (1, 1)) = w.length)
+    (i : ℕ) (hi : 2 * i + 1 < w.length) :
+    w[2 * i]! ≠ w[2 * i + 1]! := by
+  intro heq
+  have hi' : 2 * i < w.length := by omega
+  have htake : w.take (2 * i + 1 + 1) = w.take (2 * i) ++ [w[2 * i]!, w[2 * i]!] := by
+    calc
+      _ = (w.take (2 * i) ++ [w[2 * i]!]) ++ [w[2 * i + 1]!] := by
+        rw [List.take_succ_eq_append_getElem hi, List.take_succ_eq_append_getElem hi',
+          getElem!_pos w _ hi', getElem!_pos w _ hi]
+      _ = _ := by simp only [List.append_assoc, List.singleton_append, ← heq]
+  have hr := remoteness_walk_prefix (w.take (2 * i + 1 + 1)) (w.drop (2 * i + 1 + 1))
+    (by rw [List.take_append_drop]; exact hw)
+  have hEven : Even (smithRemoteness euclidGame (walk (w.take (2 * i + 1 + 1)))) := by
+    rw [hr, List.length_take, min_eq_left (by omega)]
+    exact ⟨i + 1, by omega⟩
+  have hp := (even_smithRemoteness_iff_isP _ _).1 hEven
+  have hpos := calkinWilfRow_pos (foldl_mem_calkinWilfRow (w.take (2 * i + 1 + 1)))
+  have hc := (isP_iff_cone _ hpos.1 hpos.2).1 hp
+  have hbase := calkinWilfRow_pos (foldl_mem_calkinWilfRow (w.take (2 * i)))
+  have hx : 0 < ((walk (w.take (2 * i))).1 : ℝ) := by exact_mod_cast hbase.1
+  have hy : 0 < ((walk (w.take (2 * i))).2 : ℝ) := by exact_mod_cast hbase.2
+  rw [htake] at hc
+  cases hb : w[2 * i]! with
+  | false =>
+    have hlt := hc.2
+    simp only [hb, List.foldl_append, List.foldl_cons, List.foldl_nil, Bool.false_eq_true,
+      ite_false, Nat.cast_add] at hlt
+    linarith [mul_lt_mul_of_pos_right Real.goldenRatio_lt_two hx]
+  | true =>
+    have hlt := hc.1
+    simp only [hb, List.foldl_append, List.foldl_cons, List.foldl_nil, ite_true,
+      Nat.cast_add] at hlt
+    linarith [mul_lt_mul_of_pos_right Real.goldenRatio_lt_two hy]
 
 end MetaMathlibExt
