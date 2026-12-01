@@ -4,3 +4,11 @@ Selective inference for single-cell RNA-seq when the same counts are used both t
 
 - [Poisson count splitting gives independent training and test counts](poisson-count-splitting-independence.md)
 - [Correlation of count-split negative binomial counts](correlation-of-count-split-negative-binomial-counts.md)
+
+- [Empirical Bayes batch-effect adjustment](empirical-bayes-batch-effect-adjustment/README.md)
+- [Surrogate variable analysis](surrogate-variable-analysis/README.md)
+- [Poisson Binomial Split](poisson-binomial-split.md)
+
+## Further mathematical reading
+
+- [Count splitting for inference on latent variables](bioinformatics-reading-guide.md)

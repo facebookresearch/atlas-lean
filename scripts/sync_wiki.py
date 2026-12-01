@@ -114,7 +114,9 @@ that its folder page does not list, or whose folder page or row is missing. A se
 writes nothing at all, exits 1 unless the working tree is in step, naming the command that brings it in step, and says
 whether the wiki changes since REV are exactly what the run would write on REV's wiki, fresh ids aside (see
 sync_output). A duplicates list the changes leave unusable, or an entry they add or change whose duplicate or row's
-declaration the Lean lacks, stops the run as a held marker does.
+declaration the Lean lacks, stops the run as a held marker does. A declaration --withhold names gets no page, as a held
+one gets none, and is listed as withheld: a graph-sync batch withholds those that may state a planned page a merged pull
+request names (scripts/graph_batch.py).
 
 ids gives each annotation that has no id a fresh one, as declarations gives one
 to each annotation it adds: a row written by hand, say. The id goes right after
@@ -145,6 +147,7 @@ import multiprocessing
 import os
 import re
 import secrets
+import shlex
 import stat
 import subprocess
 import sys
@@ -158,9 +161,11 @@ from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
 if __package__:
+    from . import card_moves
     from . import extract_v2_lean_dependencies as extract
     from . import generate_wiki as wiki
 else:
+    import card_moves
     import extract_v2_lean_dependencies as extract
     import generate_wiki as wiki
 
@@ -2335,17 +2340,25 @@ def kept_layout(folder: Path, created: dict[Path, str], flat: bool = False) -> t
 
 
 def retired_addresses() -> set[str]:
-    """Every address the card move ledger (scripts/card-moves.jsonl, docs/cards.md) records as left: a moved page's
-    or folder's old path, a retired card's folder and a retired statement's page. Each leads to its article, or to
-    what replaced it, through the ledger, so no new page takes it."""
-    path = wiki.ROOT / "scripts" / "card-moves.jsonl"
-    if not path.is_file():
+    """Every address the card move ledger (the frozen scripts/card-moves.jsonl and the fragments of
+    scripts/card-moves.d/, read as one logical ledger by scripts/card_moves.py; docs/cards.md) records as left: a
+    moved page's or folder's old path, a retired card's folder and a retired statement's page. Each leads to its
+    article, or to what replaced it, through the ledger, so no new page takes it. A ledger that cannot be read is a
+    ValueError, never one that retires nothing: a fragment that is no fragment, a row that is no JSON, or fragments
+    without the frozen file; a checkout without either has no ledger."""
+    scripts = wiki.ROOT / "scripts"
+    try:
+        files, problems = card_moves.read_ledger(scripts)
+    except FileNotFoundError:
+        if os.path.lexists(scripts / "card-moves.d"):
+            raise ValueError(f"{card_moves.FROZEN} is missing, and its fragments are no ledger without it") from None
         return set()
+    if problems:
+        raise ValueError("; ".join(problems))
     found = set()
-    for line in path.read_text().splitlines():
-        if line.strip():
-            row = json.loads(line)
-            found.update(value for key, value in row.items() if key in ("page", "folder") and isinstance(value, str))
+    for _, _, line in card_moves.ledger_rows(files):
+        row = json.loads(line)
+        found.update(value for key, value in row.items() if key in ("page", "folder") and isinstance(value, str))
     return found
 
 
@@ -2393,13 +2406,15 @@ def records(text: str) -> tuple[list[str], list[str]]:
     return parts[0::2], parts[1::2] + [""]
 
 
-def insert_rows(path: Path, rows: list[dict]) -> None:
-    """Add *rows* to the links file *path*, each as declarations writes a row, right after the row whose page's path
-    comes last before its own (see row_order), or ahead of every row if none does; every other byte of the file stays
-    as it is. A file that is not there yet is made of the rows alone. A row's place depends on its page and the rows
-    already there, not on when it is added, so two pull requests that add pages in different places add lines in
-    different places, and neither adds them at the end, where every pull request would."""
-    lines, ends = records(path.read_bytes().decode("utf-8") if path.exists() else "")
+def inserted(text: str, rows: list[dict]) -> str:
+    """The links file *text* with *rows* added, each as declarations writes a row, right after the row whose page's path
+    comes last before its own (see row_order), wherever that row stands, as a links file need not be in path order, or
+    ahead of every row if none does; every other character of *text* stays as it is, and an empty *text* gives the rows
+    alone. It does not read or write the links file *text* comes from, nor change *text* or *rows*, so that a tool that
+    stages its writes, as import_mathgraph does, places rows as insert_rows does. Like insert_rows, it reads each row's
+    page with the links folder's current defaults (`_defaults.json`, see effective), from which a row may take its
+    subject: the same *text* and *rows* are placed otherwise under other defaults."""
+    lines, ends = records(text)
     placed = [(row_order(json.loads(line)), number) for number, line in enumerate(lines) if line.strip()]
     after: dict[int, list[str]] = defaultdict(list)
     for order, row in sorted(((row_order(row), json.dumps(row, ensure_ascii=False)) for row in rows),
@@ -2411,10 +2426,18 @@ def insert_rows(path: Path, rows: list[dict]) -> None:
     def separator(number: int) -> str:
         return ends[number] or next((end for end in reversed(ends[:number]) if end), "\n")
 
-    text = "".join(row + separator(0) for row in after[-1])
+    result = "".join(row + separator(0) for row in after[-1])
     for number, (line, end) in enumerate(zip(lines, ends)):
-        text += line + (end + "".join(row + end for row in after[number]) if end else
-                        "".join(separator(number) + row for row in after[number]))
+        result += line + (end + "".join(row + end for row in after[number]) if end else
+                          "".join(separator(number) + row for row in after[number]))
+    return result
+
+
+def insert_rows(path: Path, rows: list[dict]) -> None:
+    """Add *rows* to the links file *path* where inserted puts them; every other byte of the file stays as it is. A file
+    that is not there yet is made of the rows alone. Rows go where their page's path puts them, so pull requests that
+    add pages in different places add lines in different places."""
+    text = inserted(path.read_bytes().decode("utf-8") if path.exists() else "", rows)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(text.encode("utf-8"))
 
@@ -3142,9 +3165,11 @@ def run_declarations() -> int:
 
 # What the Lean index leaves out (see run_declarations): the archived release and the standalone developments.
 EXCLUDED = ("v1", "Atlas")
-# The graph's files outside blueprint/ (docs/BLUEPRINT.md, Graph rules).
+# The graph's files outside blueprint/ (docs/BLUEPRINT.md, Graph rules), and the folders of them: the move ledger's
+# fragments, each of which a pull request adds (docs/cards.md#move-ledger).
 GRAPH_FILES = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/card-moves.jsonl",
                "scripts/mathgraph-map.jsonl")
+GRAPH_FOLDERS = ("scripts/card-moves.d/",)
 LINKS_FILE = re.compile(r"blueprint/links/[^/]+\.jsonl")
 UPSTREAM = "https://github.com/facebookresearch/atlas-lean.git"
 
@@ -3248,8 +3273,10 @@ def lean_source(path: str) -> bool:
 
 
 def graph_file(path: str) -> bool:
-    """Whether *path* is one of the wiki's files: anything under blueprint/, or a graph file outside it."""
-    return path.startswith("blueprint/") or path in GRAPH_FILES
+    """Whether *path* is one of the wiki's files: anything under blueprint/, or a graph file outside it, a fragment of
+    the move ledger among them, at any depth of its folder (an entry there that is no fragment is still the wiki's,
+    and refused by the card checks)."""
+    return path.startswith(("blueprint/", *GRAPH_FOLDERS)) or path in GRAPH_FILES
 
 
 def written_by_sync(path: str) -> bool:
@@ -3357,6 +3384,22 @@ def malformed_rows() -> list[str]:
     by its file, line and text."""
     return [location(wiki.ROOT / path.relative_to(LINKS.parent.parent), number) + " is a line that is no JSON object: "
             + line.strip()[:120] for path, number, line in link_lines() if json_object(line) is None]
+
+
+def malformed_moves() -> list[str]:
+    """Why the writer cannot read the card move ledger (see retired_addresses), its files read as scripts/card_moves.py
+    reads them: what is wrong with them, fragments without the frozen file included, and the lines of them that hold
+    no JSON object, each named by its file, line and text, each file split into lines as the writer splits it."""
+    scripts = wiki.ROOT / "scripts"
+    try:
+        files, problems = card_moves.read_ledger(scripts)
+    except FileNotFoundError:
+        return ([f"{card_moves.FROZEN} is missing, and its fragments are no ledger without it"]
+                if os.path.lexists(scripts / "card-moves.d") else [])
+    return problems + [location(wiki.ROOT / path, number) + " is a line that is no JSON object: " + line.strip()[:120]
+                       for path, data in files
+                       for number, line in enumerate(data.decode("utf-8", "surrogateescape").splitlines(), 1)
+                       if line.strip() and json_object(line) is None]
 
 
 def unreadable(annotation: dict) -> str | None:
@@ -3585,6 +3628,8 @@ class Plan:
     counts: dict[str, int]
     # Those of the own declarations with no page that a page's row lists as duplicates, which get none either.
     duplicates: list[str] = field(default_factory=list)
+    # Those of them the run was told to withhold (--withhold), which get none either.
+    withheld: list[str] = field(default_factory=list)
 
     def in_step(self) -> bool:
         return not (self.missing or self.digests or self.parts or self.blocking or self.problems)
@@ -3597,9 +3642,12 @@ class Plan:
 NOTHING = {"lean files": 0, "added": 0, "changed": 0, "removed": 0}
 
 
-def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset[str]) -> Plan:
+def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset[str],
+                withheld: frozenset[str] = frozenset()) -> Plan:
     """What a run scoped to the changes from a base has to do on the wiki at hand, given *base*, the base's views (see
-    lean_view, link_view and base_view), and *head*, the working tree's Lean view.
+    lean_view, link_view and base_view), and *head*, the working tree's Lean view. An own declaration that *withheld*
+    names gets no page, as one held back gets none, and is listed (Plan.withheld): a graph-sync batch withholds those
+    that may state a planned page a merged pull request names (scripts/graph_batch.py).
 
     The pull request's own declarations are those a page may be keyed by that the working tree has and the base has not,
     or that the base deprecates, and that the working tree does not deprecate: what its changes add, document, make
@@ -3677,7 +3725,8 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
             parts.update(stale)
     blocking += [f"{path} is a link: the sync writes through none; put what it links to in its place"
                  for path in links_in_wiki()]
-    return Plan(new=own, missing=[key for key in own if key not in named and key not in held and key not in twins],
+    return Plan(new=own, missing=[key for key in own if key not in named and key not in held and key not in twins
+                                  and key not in withheld],
                 held=[key for key in own if key not in named and key in held],
                 digests={key: value for key, value in sorted(entries.items())
                          if (key in state if value is None else state.get(key) != value)},
@@ -3686,7 +3735,9 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
                 counts={"lean files": len(changed), "added": len(now.keys() - old.keys()),
                         "changed": sum(old[key] != now[key] for key in now.keys() & old.keys()),
                         "removed": len(old.keys() - now.keys())},
-                duplicates=[key for key in own if key not in named and key not in held and key in twins])
+                duplicates=[key for key in own if key not in named and key not in held and key in twins],
+                withheld=[key for key in own if key not in named and key not in held and key not in twins
+                          and key in withheld])
 
 
 def page_problems(key: str, page: Path, folders: set[str], folder_rows: set[Path],
@@ -3750,25 +3801,28 @@ def copied(readme: Path, part: str, entry: str) -> bool:
 
 def read_by_sync(path: str) -> bool:
     """Whether a run reads the file at *path*, from the repository's root: the Lean (see lean_source), the wiki, the
-    taxonomy, the card move ledger, the baseline, and the site configuration, theme and hooks its renderer reads."""
-    return bool(lean_source(path) or path.startswith(("blueprint/", "theme/", "hooks/")) or path in GRAPH_FILES
-                or path == "mkdocs.yml")
+    taxonomy, the card move ledger and its fragments, the baseline, and the site configuration, theme and hooks its
+    renderer reads."""
+    return bool(lean_source(path) or path.startswith(("blueprint/", "theme/", "hooks/", *GRAPH_FOLDERS))
+                or path in GRAPH_FILES or path == "mkdocs.yml")
 
 
 def links_in_wiki(changed: list[str] = ()) -> list[str]:
     """The links the sync could read or write through, by their path in the repository, as the working tree has
     them: among the wiki's files (all of blueprint/: pages, links files, sources and the rest), at the baseline, the
-    taxonomy, the card move ledger and the site configuration, in the theme, the hooks and the Lean libraries the
-    pages are generated from (see wiki.LIBRARIES), or the folders they are reached through; and the files of *changed*,
-    the changes' own, that a run reads (see read_by_sync). A read through one could lead anywhere, and a write leave
-    the repository."""
+    taxonomy, the card move ledger, its folder of fragments and every entry of it, and the site configuration, in the
+    theme, the hooks and the Lean libraries the pages are generated from (see wiki.LIBRARIES), or the folders they are
+    reached through; and the files of *changed*, the changes' own, that a run reads (see read_by_sync). A read through
+    one could lead anywhere, and a write leave the repository."""
     libraries = [wiki.ROOT / library for library in wiki.LIBRARIES]
+    fragments = wiki.ROOT / "scripts" / "card-moves.d"
     inputs = (wiki.VAULT, wiki.ROADMAP, LINKS, STATE.parent, STATE, wiki.TAXONOMY,
-              wiki.ROOT / "scripts" / "card-moves.jsonl", SITE, wiki.ROOT / "theme", wiki.ROOT / "hooks", *libraries,
-              *(wiki.ROOT / path for path in changed if read_by_sync(path)))
+              wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, SITE, wiki.ROOT / "theme", wiki.ROOT / "hooks",
+              *libraries, *(wiki.ROOT / path for path in changed if read_by_sync(path)))
     found = [path for path in inputs if path.is_symlink() or path.exists() and os.path.realpath(path) != str(path)]
-    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, wiki.ROOT / "theme", wiki.ROOT / "hooks",
-                                                            *libraries) if folder.is_dir() and folder not in found]
+    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, fragments, wiki.ROOT / "theme",
+                                                            wiki.ROOT / "hooks", *libraries)
+               if folder.is_dir() and folder not in found]
     while pending:
         folder, library = pending.pop()
         with os.scandir(folder) as entries:
@@ -3801,7 +3855,7 @@ def apply_plan(plan: Plan, targets: list, index, generated: dict[Path, str], uni
                   parts={wiki.ROADMAP / part for part in plan.parts})
     report = apply_declarations(targets, index, generated, unindexed, scope)
     report.update({"changed": plan.changed, "unindexed": plan.unindexed, "held": plan.held,
-                   "duplicates": plan.duplicates, "gone": []})
+                   "duplicates": plan.duplicates, "withheld": plan.withheld, "gone": []})
     return report, scope.written
 
 
@@ -3814,6 +3868,7 @@ def print_plan(plan: Plan, base: str) -> None:
                         ("Of them, those with no page yet", plan.missing),
                         ("Of them, those held back, so with no page", plan.held),
                         ("Of them, those a page's row lists as duplicates, so with no page", plan.duplicates),
+                        ("Of them, those withheld, so with no page", plan.withheld),
                         ("Docstring baseline entries to write", [f"{key}: {'drop' if value is None else value}"
                                                                  for key, value in plan.digests.items()]),
                         ("Part lists whose copy lacks an entry of the changes, to refresh", plan.parts),
@@ -3830,17 +3885,22 @@ def print_plan(plan: Plan, base: str) -> None:
     sys.stderr.flush()
 
 
-def sync_output(base: str, paths: list[str], plan_of, apply) -> tuple[str, list[str]]:
+def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, apply) -> tuple[str, list[str]]:
     """How the wiki changes since *base*, the files of *paths* (see graph_file), compare with what a scoped run writes
     on the base's wiki, the Lean being the working tree's: "sync" when they are exactly that, file contents and
-    executable bits, and else "other", with each file that differs and how. The run is made on a copy of the base's
-    wiki, its files taken from git, and gives each row it adds the article id of the working tree's row for that page,
-    when it is one and no other row has it, so that fresh ids compare equal, while a row the base has must keep every
-    byte. A run that would stop, or leave a page or a folder listed nowhere, writes no such changes. *plan_of* gives
-    the plan (see scoped_plan) of the wiki at hand, and *apply* writes one (see apply_plan) with the ids given."""
-    others = [f"{path}: the sync never writes it" for path in paths if not written_by_sync(path)]
-    if others:
-        return "other", others
+    executable bits, and else "other", with each file that differs and how: first each file the sync never writes (see
+    written_by_sync), such as the taxonomy, then why the run stops or fails, if it does, and last each file it may
+    write that differs from what the run leaves there, compared whatever comes before. *touched*, the files the working
+    tree changes (see changed_paths), tells a file the changes write from one they leave as it was. The run is made on
+    a copy of the base's wiki, its files taken from git, and gives each row it adds the article id of the working
+    tree's row for that page, when it is one and no other row has it, so that fresh ids compare equal, while a row the
+    base has must keep every byte. It stops where the writer would, writing nothing: on a line of a links file that
+    holds no JSON object, on an error that blocks its plan, or, when it has something to write and no row stops it
+    first, on a card move ledger it cannot read (see malformed_moves). It fails where the
+    writer would, keeping what it writes: on its plan's other problems and on what it leaves for an editor (see
+    unfinished). Either makes the changes not the sync's. *plan_of* gives the plan (see scoped_plan) of the wiki at
+    hand, and *apply* writes one (see apply_plan) with the ids given."""
+    differences = [f"{path}: the sync never writes it" for path in paths if not written_by_sync(path)]
     ids = {page_key(row): row["id"] for _, _, row in numbered_rows()
            if isinstance(row.get("id"), str) and subject_path(row) is not None}
     with tempfile.TemporaryDirectory(prefix="atlas-sync-") as folder:
@@ -3850,25 +3910,35 @@ def sync_output(base: str, paths: list[str], plan_of, apply) -> tuple[str, list[
         modes = extract_tree(base, scratch, lambda path: written_by_sync(path) or path.startswith("blueprint/links/"))
         for made in (vault / "roadmap", vault / "links", state.parent):
             made.mkdir(parents=True, exist_ok=True)
+        done, problems = None, []
         with relocated(vault=vault, state=state):
-            if bad := malformed_rows():
-                return "other", [f"the sync stops on the base's wiki: {row}" for row in bad]
-            on_base = {page_key(row) for _, _, row in numbered_rows()}
-            ids = {page: article_id for page, article_id in ids.items() if page not in on_base}
-            plan = plan_of()
-            if plan.blocking or plan.problems:
-                return "other", [f"the sync stops on the base's wiki: {row}" for row in plan.blocking + plan.problems]
-            done = apply(plan, ids)
+            stops = malformed_rows()
+            if not stops:
+                on_base = {page_key(row) for _, _, row in numbered_rows()}
+                ids = {page: article_id for page, article_id in ids.items() if page not in on_base}
+                plan = plan_of()
+                # Only an error that blocks the plan stops the writer, which writes what it can despite the others.
+                stops, problems = plan.blocking, plan.problems
+                # The writer reads the card move ledger once it has something to write and no row stops it, and fails
+                # on one it cannot read: the run then stops there, as the writer would.
+                moves = malformed_moves() if not stops and plan.writes() else []
+                if not stops:
+                    try:
+                        done = apply(plan, ids)
+                    except (ValueError, AttributeError):
+                        if not moves:
+                            raise
+                        stops = moves
         report, written = done or ({"unlisted": [], "parts": []}, set())
-        if left := unfinished(report):
-            return "other", [f"the sync fails on the base's wiki: {row}" for row in left]
-        differences = []
+        differences += ([f"the sync stops on the base's wiki: {row}" for row in stops]
+                        + [f"the sync fails on the base's wiki: {row}" for row in problems + unfinished(report)])
         # The changes are the working tree's; anything but a file in the index, a submodule with no folder among
         # them, is not the sync's either. Where the index changes a file from HEAD, staged by hand, a commit may take
         # the index's instead, so the two must agree (see disagreeing).
         staged = index_entries()
         modes_read = filemode()
-        for path in sorted(set(paths) | {path.relative_to(scratch).as_posix() for path in written}):
+        for path in sorted({path for path in paths if written_by_sync(path)}
+                           | {path.relative_to(scratch).as_posix() for path in written}):
             mine, theirs = scratch / path, wiki.ROOT / path
             linked = theirs.is_symlink() or os.path.realpath(theirs) != str(theirs)
             # A file written in place keeps its mode, and one the sync makes is not executable.
@@ -3884,17 +3954,19 @@ def sync_output(base: str, paths: list[str], plan_of, apply) -> tuple[str, list[
                 differences.append(f"{path}: the sync writes no link or other kind of file")
                 continue
             if expected != actual:
-                differences.append(f"{path}: " + compared(expected, actual, mine in written))
+                differences.append(f"{path}: " + compared(expected, actual, mine in written, path in touched))
     return ("other", differences) if differences else ("sync", [])
 
 
-def compared(expected: tuple | None, actual: tuple | None, written: bool) -> str:
+def compared(expected: tuple | None, actual: tuple | None, written: bool, changed: bool) -> str:
     """How the changes' file, *actual*, differs from the sync's, *expected*: each a file's bytes and whether it is not
-    executable, or None for no file; *written* when the sync writes it."""
+    executable, or None for no file; *written* when the sync writes it, and *changed* when the changes do."""
     if expected is None:
         return "the changes add it, and the sync does not"
     if actual is None:
         return "the sync writes it, and the changes do not" if written else "the changes delete it"
+    if not changed:
+        return "the sync writes it, and the changes leave it as it was"
     return "the changes write it otherwise than the sync"
 
 
@@ -3912,7 +3984,11 @@ def run_scoped(argv: list[str]) -> int:
                         help="write nothing, exit 1 unless the working tree is in step, and say whether its wiki "
                              "changes are only what the run writes")
     parser.add_argument("--report", type=Path, metavar="FILE", help="also write the findings to FILE, as JSON")
+    parser.add_argument("--withhold", action="append", default=[], metavar="NAME",
+                        help="give the declaration NAME no page, as a held one gets none; a graph-sync batch withholds "
+                             "those that may state a planned page a merged pull request names (scripts/graph_batch.py)")
     options = parser.parse_args(argv)
+    withheld = frozenset(options.withhold)
     # A path whose bytes are not UTF-8 is printed escaped.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -3928,7 +4004,9 @@ def run_scoped(argv: list[str]) -> int:
         return 2
     lean = frozenset(path for path in paths if lean_source(path))
     graph = sorted(path for path in paths if graph_file(path))
-    fix = f"python3 scripts/sync_wiki.py declarations --base {base}"
+    # The command that brings the tree in step: this run's, the declarations it withholds included.
+    fix = f"python3 scripts/sync_wiki.py declarations --base {base}" + "".join(
+        f" --withhold={shlex.quote(name)}" for name in sorted(withheld))
     # A link among the files the run reads, or the changes' own, staged ones included, stops it before it reads any of
     # them: one could lead anywhere, to a file that has no end among others.
     linked = links_in_wiki(sorted(set(paths) | restaged))
@@ -3980,8 +4058,8 @@ def run_scoped(argv: list[str]) -> int:
             options.report.write_text(json.dumps({
                 "schema": "atlas-graph-sync/v1", "base": base, "check": options.check, "fix": fix,
                 "lean_files": sorted(lean), "counts": {**NOTHING, "lean files": len(lean)}, "new": {}, "missing": [],
-                "held": [], "duplicates": [], "digests": {}, "parts": [], "changed": [], "errors": errors,
-                "unindexed": [],
+                "held": [], "duplicates": [], "withheld": [], "digests": {}, "parts": [], "changed": [],
+                "errors": errors, "unindexed": [],
                 "in_step": False, "wiki_changes": "other" if graph or staged_graph else "none", "written": [],
                 "differences": [f"{path}: the sync writes no link or other kind of file" for path in linked
                                 if path.replace(os.sep, "/") in graph]},
@@ -4000,7 +4078,7 @@ def run_scoped(argv: list[str]) -> int:
             else:
                 generated = wiki.generate(None, None, targets, index, unindexed)
             head, old = lean_view(index, targets, unindexed, lean), waiting()
-            plan = scoped_plan(old, head, index, targets, lean)
+            plan = scoped_plan(old, head, index, targets, lean, withheld)
         elif graph:
             # Only the wiki changed: one index serves both sides, and no declaration is the changes' own.
             index = index_project(wiki.ROOT, exclude_roots=EXCLUDED)
@@ -4009,7 +4087,7 @@ def run_scoped(argv: list[str]) -> int:
                 extract_tree(base, Path(folder).resolve(), lambda path: path.startswith("blueprint/links/"))
                 with relocated(vault=Path(folder).resolve() / "blueprint"):
                     old = {**head, **link_view(index), "folders": base_folders(base), "baseline": base_baseline(base)}
-            plan = scoped_plan(old, head, index, targets, lean)
+            plan = scoped_plan(old, head, index, targets, lean, withheld)
         else:
             # Nothing the sync reads changed, as in a pull request of documentation or tooling alone.
             plan = Plan(new={}, missing=[], held=[], digests={}, changed=[], blocking=[], parts=[], problems=[],
@@ -4019,7 +4097,8 @@ def run_scoped(argv: list[str]) -> int:
         return 2
     report: dict = {"schema": "atlas-graph-sync/v1", "base": base, "check": options.check, "fix": fix,
                     "lean_files": sorted(lean), "counts": plan.counts, "new": plan.new, "missing": plan.missing,
-                    "held": plan.held, "duplicates": plan.duplicates, "digests": plan.digests, "parts": plan.parts,
+                    "held": plan.held, "duplicates": plan.duplicates, "withheld": plan.withheld,
+                    "digests": plan.digests, "parts": plan.parts,
                     "changed": plan.changed, "errors": plan.blocking + plan.problems, "unindexed": plan.unindexed}
     if options.check:
         real = wiki.VAULT
@@ -4037,7 +4116,8 @@ def run_scoped(argv: list[str]) -> int:
             changes, differences = "other", [f"{path}: {disagree.get(path, 'the sync writes nothing when no Lean changes')}"
                                              for path in graph]
         else:
-            changes, differences = sync_output(base, graph, lambda: scoped_plan(old, head, index, targets, lean), apply)
+            changes, differences = sync_output(base, graph, frozenset(paths),
+                                               lambda: scoped_plan(old, head, index, targets, lean, withheld), apply)
             differences += [f"{path}: {what}" for path, what in disagree.items()
                             if graph_file(path) and f"{path}: {what}" not in differences]
             changes = "other" if differences else changes
