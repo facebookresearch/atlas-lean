@@ -360,7 +360,7 @@ noncomputable def duhamelDerivFun (A : ℝ → ℝ) (a b : ℝ) (h : ℝ → ℝ
   limUnder atTop fun s : Finset ℝ =>
     twoTagSum (productIntegral A a) (fun x => productIntegral A x b) h (partitionPts a b s)
 
-/-- `ε / (4 (c + 1)) · c ≤ ε / 4` for `c ≥ 0`. -/
+/-- `ε / (4 (c + 1)) · c ≤ ε / 4` for `ε > 0` and `c ≥ 0`. -/
 theorem div_four_mul_le {ε c : ℝ} (hε : 0 < ε) (hc : 0 ≤ c) : ε / (4 * (c + 1)) * c ≤ ε / 4 := by
   rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by positivity)]
   nlinarith
