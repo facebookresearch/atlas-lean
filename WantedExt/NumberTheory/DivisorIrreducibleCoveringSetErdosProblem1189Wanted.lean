@@ -35,8 +35,10 @@ OPEN). UnsolvedMath record UM-30007230 (`EP-1189`), dataset ulamai/UnsolvedMath 
 
 A covering set is a finite set `S` of naturals `> 1` with residues `a n`, `n ∈ S`, such that the
 classes `(a n, n)` form an `Int.IsCoveringSystem` (MathlibExt). The divisors `> 1` of `n` are
-`n.divisors.erase 1`. Only the last question is stated; the other three ask for counts and
-estimates with no conjectured value. formal-conjectures has no statement of this problem.
+`n.divisors.erase 1`. The predicates, the statement of the last question and its proof are
+in `MathlibExt.NumberTheory.CoveringSystem.IrreducibleDivisorSet` and are re-exported here.
+The other questions ask for counts and estimates with no conjectured value.
+Formal Conjectures has no statement of this problem.
 -/
 
 

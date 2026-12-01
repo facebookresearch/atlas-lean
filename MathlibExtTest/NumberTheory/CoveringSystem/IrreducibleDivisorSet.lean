@@ -58,14 +58,15 @@ example : IsIrreducibleCoveringSet ((12 : ℕ).divisors.erase 1) := by
   have hgt : ∀ i : Fin 5, 1 < modulus i := by decide
   let a (m : ℕ) : ℤ := if m = 4 then 1 else if m = 6 then 5 else if m = 12 then 7 else 0
   have ha : ∀ i : Fin 5, a (modulus i) = residue i := by decide
-  refine isIrreducibleCoveringSet_of_erase_obstructions (S := S) ?_ a ?_ ?_
+  refine isIrreducibleCoveringSet_iff.mpr ⟨isCoveringSet_iff.mpr ⟨?_, a, ?_⟩, ?_⟩
   · intro m hm
     obtain ⟨i, rfl⟩ := hrepr m hm
     exact hgt i
   · intro z
     obtain ⟨i, hi⟩ := (Int.indexedCoveringClasses_isCoveringSystem_iff _ _).mp fixed_cover z
     exact ⟨modulus i, hmem i, (ha i).symm ▸ hi⟩
-  · intro d hd b
+  · intro d hd hcov
+    obtain ⟨_, b, hb⟩ := isCoveringSet_iff.mp hcov
     obtain ⟨missing, rfl⟩ := hrepr d hd
     have hp (i : Fin 5) : 0 < (modulus i : ℤ) := by exact_mod_cast (zero_lt_one.trans (hgt i))
     let rem (i : Fin 5) : Fin (modulus i) :=
@@ -77,7 +78,7 @@ example : IsIrreducibleCoveringSet ((12 : ℕ).divisors.erase 1) := by
     have hvec (i : Fin 5) :
         ![(rem 0 : ℕ), (rem 1 : ℕ), (rem 2 : ℕ), (rem 3 : ℕ), (rem 4 : ℕ)] i = rem i := by
       fin_cases i <;> rfl
-    refine ⟨(x : ℕ), fun m hm hcong => ?_⟩
+    obtain ⟨m, hm, hcong⟩ := hb (x : ℕ)
     obtain ⟨i, rfl⟩ := hrepr m (Finset.mem_erase.mp hm).2
     have hi : i ≠ missing := fun h => (Finset.mem_erase.mp hm).1 (congrArg modulus h)
     have hrem : ((rem i : ℕ) : ℤ) = b (modulus i) % (modulus i : ℤ) :=
@@ -88,6 +89,10 @@ example : IsIrreducibleCoveringSet ((12 : ℕ).divisors.erase 1) := by
     apply hx i hi
     rw [hvec]
     exact_mod_cast he
+
+-- The same divisor set is the first case of the public odd-prime family.
+example : IsIrreducibleCoveringSet ((12 : ℕ).divisors.erase 1) :=
+  isIrreducibleCoveringSet_divisors_two_pow_mul (p := 3) (by decide) (by decide)
 
 -- The proved result is available under its original public name.
 example : divisorsIrreducibleCoveringInfinitelyOften :=

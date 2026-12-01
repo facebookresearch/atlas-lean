@@ -313,7 +313,7 @@ private theorem newRes_spec (res : ℕ → ℤ) (p q j u : ℕ) (hp : p.Prime)
 /-- **Simultaneous integer congruences for coprime moduli.** For coprime natural numbers `M`
 and `Q`, any two integer residues `x` modulo `M` and `b` modulo `Q` have a common
 representative. -/
-public theorem exists_lift_modEq (x b : ℤ) (M Q : ℕ) (hcop : M.Coprime Q) :
+public theorem exists_lift_modEq {M Q : ℕ} (hcop : M.Coprime Q) (x b : ℤ) :
     ∃ y : ℤ, y ≡ x [ZMOD (M : ℤ)] ∧ y ≡ b [ZMOD (Q : ℤ)] := by
   obtain ⟨a, bb, hBez⟩ := exists_bezout M Q hcop
   exact ⟨crtVal b x M a, crtVal_modEq_left _ _ _ _,
@@ -384,7 +384,7 @@ public theorem exists_covering_divisors_replace_largest_prime {m p q L : ℕ}
           x ≡ res (q ^ j * u) [ZMOD (u : ℤ)] ∧
           (b : ℤ) ≡ res (q ^ j * u) [ZMOD ((q ^ j : ℕ) : ℤ)] := by
         intro b hb
-        obtain ⟨y, hyM, hyb⟩ := exists_lift_modEq x b M (q ^ e) hMcop
+        obtain ⟨y, hyM, hyb⟩ := exists_lift_modEq hMcop x b
         obtain ⟨c, hc, hyc⟩ := hcov y
         rw [Finset.mem_image] at hc
         obtain ⟨d, hdmem, rfl⟩ := hc
