@@ -15,8 +15,12 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import Mathlib.RingTheory.PowerSeries.Expand
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
+public import MathlibExt.NumberTheory.GlaisherOverpartitionDivisors
+public import MathlibExt.NumberTheory.GlaisherPartitionSigmaConvolutionModFive
+public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorCalculus
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorInverseConvolution
 public import MathlibExt.RingTheory.PowerSeries.PowerRecursion
+public import MathlibExt.RingTheory.PowerSeries.PowerRecursionZPow
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorProduct
 public import MathlibExt.RingTheory.PowerSeries.SeriesDivisorPowRecursion
 
@@ -84,33 +88,6 @@ set_option quotPrecheck false in
 /-- `t_k(m)`: ordered representations of `m` as a sum of `k` triangular numbers. -/
 local notation "ttri" k:max m:max =>
   ((Set.ncard {x : Fin k → ℕ | ∑ i, x i * (x i + 1) / 2 = m} : ℕ) : ℤ)
-
-/-- **Calculus of series-divisors.** Let $R$ be a commutative ring, let $A$ be a formal power
-series over $R$, write $[q^k]F$ for the coefficient of $q^k$ in a power series $F$, and let
-$s : \mathbb{N} \to R$ satisfy $n\,[q^n]A = \sum_{i=1}^{n} s(i)\,[q^{n-i}]A$ for every $n \ge 0$
-(that is, $s$ is a series-divisor of $A$). Then the following hold for every $n \ge 0$:
-(a) for every power series $B$ over $R$ with $AB = 1$,
-$n\,[q^n]B = \sum_{i=1}^{n} \bigl(-s(i)\bigr)\,[q^{n-i}]B$;
-(b) $n\,[q^n]A(-q) = \sum_{i=1}^{n} (-1)^i s(i)\,[q^{n-i}]A(-q)$;
-(c) for every integer $m \ge 1$, $n\,[q^n]A(q^m) = \sum_{i=1}^{n} t_m(i)\,[q^{n-i}]A(q^m)$,
-where $t_m(i) = m\,s(i/m)$ if $m \mid i$ and $t_m(i) = 0$ otherwise;
-(d) for every integer $m \ge 0$, $n\,[q^n]A^m = \sum_{i=1}^{n} m\,s(i)\,[q^{n-i}]A^m$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Proposition 3
-(`jis-2024-24.1.6-prop-3`). -/
-public theorem_wanted series_divisor_calculus {R : Type*} [CommRing R]
-    (A : PowerSeries R) (s : ℕ → R)
-    (hA : ∀ n : ℕ, (n : R) * coeff n A = ∑ i ∈ Finset.Icc 1 n, s i * coeff (n - i) A) :
-    (∀ B : PowerSeries R, A * B = 1 → ∀ n : ℕ,
-      (n : R) * coeff n B = ∑ i ∈ Finset.Icc 1 n, -s i * coeff (n - i) B) ∧
-    (∀ n : ℕ, (n : R) * coeff n (rescale (-1) A) =
-      ∑ i ∈ Finset.Icc 1 n, (-1) ^ i * s i * coeff (n - i) (rescale (-1) A)) ∧
-    (∀ (m : ℕ) (hm : m ≠ 0) (n : ℕ), (n : R) * coeff n (expand m hm A) =
-      ∑ i ∈ Finset.Icc 1 n,
-        (if m ∣ i then (m : R) * s (i / m) else 0) * coeff (n - i) (expand m hm A)) ∧
-    (∀ m n : ℕ, (n : R) * coeff n (A ^ m) =
-      ∑ i ∈ Finset.Icc 1 n, (m : R) * s i * coeff (n - i) (A ^ m))
 
 /-- **Glaisher's divisor functions as series-divisors.** Let $n$ be a natural number. For a
 positive integer $m$, write $\sigma(m)$ for the sum of the divisors of $m$, $d_B(m)$ and
@@ -226,25 +203,6 @@ public theorem_wanted glaisher_theta_divisor_recursions (n : ℕ) (hn : 0 < n) :
     16 * ∑ j ∈ Finset.Ioo 0 n, (dD j) * σtilde₃ (n - j) = (dD n) - (n : ℤ) * σtilde₃ n ∧
     8 * ∑ j ∈ Finset.Icc 1 n, (dF j) * σbar₃ (n + 1 - j) = (n : ℤ) * σbar₃ (n + 1)
 
-/-- **Power recursion lemma for nonzero integer exponents.** Let $K$ be a field of characteristic
-zero, let $A$ be an invertible formal power series in $K[[X]]$, and let $u$ and $v$ be nonzero
-integers. Write $a_u(k)$ and $a_v(k)$ for the coefficients of $X^k$ in $A^u$ and $A^v$. Then for
-every natural number $n$,
-
-$$\sum_{k=0}^{n} \left(n - \left(\frac{u}{v} + 1\right) k\right) a_u(n-k)\, a_v(k) = 0.$$
-
-Invertibility of $A$ is assumed so that the negative powers $A^u$, $A^v$ make sense.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Lemma 17
-(`jis-2024-24.1.6-lem-17`). -/
-public theorem_wanted power_coeff_convolution_zpow {K : Type*} [Field K] [CharZero K]
-    (A : (PowerSeries K)ˣ) (u v : ℤ) (hu : u ≠ 0) (hv : v ≠ 0) (n : ℕ) :
-    ∑ k ∈ Finset.range (n + 1),
-      ((n : K) - ((u : K) / v + 1) * k) *
-        coeff (n - k) ((A ^ u : (PowerSeries K)ˣ) : PowerSeries K) *
-        coeff k ((A ^ v : (PowerSeries K)ˣ) : PowerSeries K) = 0
-
 /-- **Six divisor-function identities from the power recursion lemma.** Let $n \ge 1$ be a
 natural number. Write $\sigma(m)$ for the sum of the positive divisors of $m$,
 $\bar\sigma_3(m) = \sum_{d \mid m,\ m/d \text{ odd}} d^3$,
@@ -314,39 +272,6 @@ Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 23
 public theorem_wanted sigma_triangular_shift_sum_mod_five (n : ℕ) (hn : 0 < n) :
     ∑ j ∈ Finset.range (n + 1), σ₁ (2 * n + 1 - j * (j + 1)) ≡
       (if ∃ k : ℕ, 5 * k * (k + 1) / 2 = n then 1 else 0) [ZMOD 5]
-
-/-- **Overpartition formulas for a divisor sum with odd cofactors.** Let $n$ be a natural number.
-Write $\sigma(m)$ for the sum of the positive divisors of $m$, $\sigma(m/2)$ for $\sigma$
-evaluated at $m/2$ when $m$ is even and for $0$ when $m$ is odd, and $d_D(m)$ for the sum of the
-divisors $d$ of $m$ with $m/d$ odd, with $\sigma(0) = d_D(0) = 0$; let $\bar p(m)$ be the number
-of overpartitions of $m$. Then $2 d_D(n) = 2(\sigma(n) - \sigma(n/2)) = n\,\bar p(n) +
-2\sum_{i \ge 1,\ i^2 \le n} (-1)^i (n - i^2)\,\bar p(n - i^2)$ and
-$2\sum_{i=1}^{n} d_D(n-i)\,d_D(i) =
-\sum_{i \ge 1,\ i^2 \le n} (-1)^{i+1} i^2 (n - i^2)\,\bar p(n - i^2)$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 26
-(`jis-2024-24.1.6-thm-26`). -/
-public theorem_wanted overpartition_glaisher_dD_formulas (n : ℕ) :
-    (2 * (dD n) = 2 * ((σ₁ n) - σdiv 2 n) ∧
-      2 * ((σ₁ n) - σdiv 2 n) = (n : ℤ) * pbar n +
-        2 * ∑ i ∈ Finset.Icc 1 n with i ^ 2 ≤ n,
-          (-1) ^ i * ((n : ℤ) - (i : ℤ) ^ 2) * pbar (n - i ^ 2)) ∧
-    2 * ∑ i ∈ Finset.Icc 1 n, (dD (n - i)) * dD i =
-      ∑ i ∈ Finset.Icc 1 n with i ^ 2 ≤ n,
-        (-1) ^ (i + 1) * (i : ℤ) ^ 2 * ((n : ℤ) - (i : ℤ) ^ 2) * pbar (n - i ^ 2)
-
-/-- **Ramanujan's congruence modulo $5$ and a convolution of divisor sums.** Let $p(k)$ be the
-number of partitions of $k$ and $\sigma(k)$ the sum of the positive divisors of $k$. Then
-$p(5m+4) \equiv 0 \pmod 5$ for every natural number $m$ if and only if
-$\sum_{i=1}^{5m} \sigma(i)\,\sigma(5m+1-i) \equiv 0 \pmod 5$ for every natural number $m$.
-
-Source: Hartosh Singh Bal and Gaurav Bhatnagar, *Glaisher's Divisors and Infinite
-Products*, Journal of Integer Sequences 27 (2024), Article 24.1.6, Theorem 28
-(`jis-2024-24.1.6-thm-28`). -/
-public theorem_wanted partition_mod_five_iff_sigma_convolution :
-    (∀ m : ℕ, Fintype.card (Nat.Partition (5 * m + 4)) ≡ 0 [MOD 5]) ↔
-      ∀ m : ℕ, ∑ i ∈ Finset.Icc 1 (5 * m), σ 1 i * σ 1 (5 * m + 1 - i) ≡ 0 [MOD 5]
 
 /-- **Overpartitions modulo $8$ and a convolution of divisor sums.** Let $\bar p(k)$ be the
 number of overpartitions of $k$, and let $d_D(k)$ be the sum of the divisors $d$ of $k$ for which

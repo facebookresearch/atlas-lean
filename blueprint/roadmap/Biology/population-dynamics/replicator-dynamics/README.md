@@ -6,6 +6,7 @@
 - [Solution of the replicator equation](is-solution.md)
 - [Rest point of the replicator equation](is-rest-point.md)
 - [Rest points in the interior are equalizers](is-rest-point-iff.md)
+- [A rest point gives a constant solution of the replicator equation](is-solution-const.md)
 
 ## Properties of solutions
 
@@ -14,3 +15,12 @@
 - [Invariance of the faces of the simplex](eq-zero-of-eq-zero.md)
 - [Present strategies stay present](pos-of-pos.md)
 - [Invariance of the simplex (Hofbauer–Sigmund 1998, §7.1)](mem-simplex.md)
+
+- [Lyapunov characterization of evolutionarily stable states for the replicator equation](ess-lyapunov-function-for-the-replicator-equation.md)
+- [Regular evolutionarily stable strategies are asymptotically stable for payoff-monotonic dynamics](ess-lyapunov-function-for-the-replicator-equation-further-results.md)
+- [No interior equilibrium means no interior limit points](lotka-volterra-replicator-systems-with-no-interior-equilibrium-have-no.md)
+- [Time averages of interior orbits converge to the interior equilibrium](time-averages-of-interior-lotka-volterra-replicator-orbits-converge-to.md)
+- [Permanence of replicator equations by average Lyapunov functions](permanence-criterion-via-average-lyapunov-functions-hofbauer-1981-jans.md)
+- [Rock–paper–scissors replicator dynamics and the sign of det A](rock-paper-scissors-replicator-trichotomy-by-the-sign-of-det-a-zeeman.md)
+- [Nash equilibria among the rest points of the replicator equation](folk-theorem-of-evolutionary-game-dynamics.md)
+- [Evolutionarily stable strategies](evolutionarily-stable-strategies/README.md)

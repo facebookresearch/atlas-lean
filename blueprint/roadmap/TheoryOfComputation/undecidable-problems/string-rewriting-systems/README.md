@@ -5,6 +5,7 @@
 - [Derivations in a string rewriting system](derives.md)
 - [The reachability problem for string rewriting](sr.md)
 - [Rewriting systems with nonempty sides](nonempty-rules.md)
+- [Bottom-up rewriting systems](bottom-up-rewriting-systems/README.md)
 
 ## The dominoes
 
@@ -41,3 +42,4 @@
 ## Thue systems
 
 - [The word problem of a Thue system](thue-wp.md)
+- [A three-rule semi-Thue system has an undecidable individual word problem](a-three-rule-semi-thue-system-has-undecidable.md)

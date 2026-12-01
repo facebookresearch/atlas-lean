@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.RookNumberFactorization
 public import MathlibExt.Combinatorics.Enumerative.WeightedFilePlacements
 
 /-!
@@ -24,22 +25,6 @@ for every integer `x`, which is equivalent for polynomials over `ℤ`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Goldman–Joichi–White factorization theorem.** Let $B = (b_1, \dots, b_n)$ be a Ferrers
-board, that is $b_1 \le \dots \le b_n$, and let $r_k(B) = r_{k,1}(B)$ be the number of placements
-of $k$ non-attacking rooks on $B$ (no two in the same row or column). Then for every integer $x$,
-$$
-\sum_{k=0}^{n} r_k(B)\, x\downarrow_{n-k} = \prod_{i=1}^{n} \bigl(x + b_i - (i-1)\bigr),
-$$
-where $x\downarrow_j = x(x-1)\cdots(x-j+1)$ is the falling factorial, the $m$-falling factorial
-for $m = 1$.
-
-Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
-Article A58, Theorem 1 (Goldman, Joichi and White) (`integers-2024-A58-thm-1`). -/
-public theorem_wanted rookNumber_factorization (b : List ℕ) (hb : b.Pairwise (· ≤ ·)) (x : ℤ) :
-    ∑ k ∈ Finset.range (b.length + 1),
-        (levelRookNumber 1 b k : ℤ) * mFallingFactorial x (b.length - k) 1 =
-      ∏ i ∈ Finset.range b.length, (x + b.getD i 0 - i)
 
 /-- **Briggs–Remmel factorization on singleton boards.** Let $m \ge 1$ and let
 $B = (b_1, \dots, b_n)$ be a singleton board for $m$. Then for every integer $x$,
@@ -124,21 +109,6 @@ Article A58, Corollary 6 and the sentence before it (`integers-2024-A58-cor-6`).
 public theorem_wanted weightedFileNumber_eq_levelRookNumber_of_singleton (m : ℕ) (hm : 1 ≤ m)
     (b : List ℕ) (hb : IsSingletonBoard m b) (k : ℕ) :
     weightedFileNumber m b k = (levelRookNumber m b k : ℤ)
-
-/-- **Size of the block $P(F_0)$.** Let $m \ge 2$, let $B$ be a singleton board for $m$, and call
-the rows $r$ with $\lfloor r/m \rfloor = l$ level $l$. Let $F_0$ be a file placement on $B$ that is
-not an $m$-level rook placement, let $l$ and $c_0$ be its chosen level and the leftmost cell of
-$F_0$ in that level, and suppose level $l$ contains $n$ cells of $F_0$. Then the block $P(F_0)$
-determined by $l$ and $c_0$ has exactly $m^{n-1}$ members.
-
-Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
-Article A58, Lemma 7 (`integers-2024-A58-lem-7`). -/
-public theorem_wanted filePlacementBlock_card (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
-    (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
-    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
-    (hl : IsChosenLevelAndLeftmost m F₀ l c₀) (n : ℕ)
-    (hn : (F₀.filter fun c => c.2 / m = l).card = n) :
-    (filePlacementBlock m b F₀ l c₀).card = m ^ (n - 1)
 
 /-- **Weights cancel on a block with two rooks in the chosen level.** Let $m \ge 2$, let $B$ be a
 singleton board for $m$, with rows numbered from $0$ and row $r$ in level $\lfloor r/m \rfloor$,

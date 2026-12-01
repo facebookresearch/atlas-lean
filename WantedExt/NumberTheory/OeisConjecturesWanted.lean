@@ -33,6 +33,8 @@ paper does not state).
 
 Proved in `MathlibExt.NumberTheory.SizeChooseTwoPow`, which this module imports: Theorem 6
 (`size_choose_two_pow`, the bit length of `Nat.choose (2 ^ n) (2 ^ (n - 1))`).
+Theorem 7 (`floor_sum_cbrt`) is proved in `MathlibExt.NumberTheory.FloorSumCubeRoots`,
+which this module also imports.
 -/
 module
 
@@ -45,75 +47,18 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Size
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.RingTheory.PowerSeries.Inverse
+public import MathlibExt.Combinatorics.Words.AvoidZZ1Z
+public import MathlibExt.NumberTheory.FloorSumCubeRoots
 public import MathlibExt.NumberTheory.SizeChooseTwoPow
+public import MathlibExt.NumberTheory.GreedyPowerOfTwoAverage
+public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountEqGenFun
+public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountLeThree
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.OeisConjecturesWanted
-
-/-- **Words avoiding the consecutive pattern $z, z+1, z$.** For natural numbers $k$ and $n$,
-$f_k(n)$ is the number of words $w_0 w_1 \cdots w_{n-1}$ of length $n$ over the alphabet
-$\{0, 1, \dots, k-1\}$ with no position $i$ such that $i + 2 < n$, $w_{i+1} = w_i + 1$ and
-$w_{i+2} = w_i$. -/
-def avoidZZ1Z (k n : ℕ) : ℕ :=
-  ((Finset.univ : Finset (Fin n → Fin k)).filter (fun w =>
-    ∀ i : Fin n, ∀ h1 : (i : ℕ) + 1 < n,
-      ∀ h2 : (i : ℕ) + 2 < n,
-        ¬ (w ⟨(i : ℕ) + 2, h2⟩ = w i ∧
-          (w ⟨(i : ℕ) + 1, h1⟩ : ℕ) = (w i : ℕ) + 1))).card
-
-/-- **Recurrence for words avoiding the pattern $z, z+1, z$.** Let $k \ge 1$ and, for each
-natural number $n$, let $f_k(n)$ be the number of words of length $n$ over the alphabet
-$\{0, 1, \dots, k-1\}$ that avoid the consecutive pattern $z, z+1, z$. Then $f_k(0) = 1$,
-$f_k(1) = k$, $f_k(2) = k^2$, and $f_k(n) = k f_k(n-1) - f_k(n-2) + f_k(n-3)$ for every $n \ge 3$.
-
-At $k = 0$ the recurrence would read $0 = 1$ at $n = 3$.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Theorem 3. -/
-theorem_wanted avoidZZ1Z_spec (k : ℕ) (hk : 1 ≤ k) :
-    avoidZZ1Z k 0 = 1 ∧ avoidZZ1Z k 1 = k ∧
-      avoidZZ1Z k 2 = k ^ 2 ∧
-      ∀ n : ℕ, 3 ≤ n →
-        (avoidZZ1Z k n : ℤ) =
-          (k : ℤ) * avoidZZ1Z k (n - 1) -
-            avoidZZ1Z k (n - 2) + avoidZZ1Z k (n - 3)
-
-/-- **Floor of a sum of cube roots.** For every integer $m \ge 1$, the sum
-$S_m = \sum_{i=1}^{10^{3m}} i^{1/3}$ of the real cube roots of $1, 2, \dots, 10^{3m}$ satisfies
-
-$$\lfloor S_m \rfloor = \frac{3 \cdot 10^{4m}}{4} + 5 \cdot 10^{m-1} - 1.$$
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Theorem 7. -/
-theorem_wanted floor_sum_cbrt (m : ℕ) (hm : 1 ≤ m) :
-    Nat.floor (∑ i ∈ Finset.Icc (1 : ℕ) (10 ^ (3 * m)),
-        (i : ℝ) ^ (1 / 3 : ℝ)) =
-      3 * 10 ^ (4 * m) / 4 + 5 * 10 ^ (m - 1) - 1
-
-/-- `b_{n,k}^{(m)}`: the number of integer points
-`(x_1, …, x_m)` with `max |x_i| ≤ k` and
-`∑ |x_i| = n`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Section 2. -/
-def latticeCountEq (m k n : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin m => Finset.Icc (-(k : ℤ)) k).filter
-    (fun x => ∑ i, |x i| = (n : ℤ))).card
-
-/-- `a_{n,k}^{(m)}`: the number of integer points
-`(x_1, …, x_m)` with `max |x_i| ≤ k` and
-`∑ |x_i| ≤ n`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Section 2. -/
-def latticeCountLe (m k n : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin m => Finset.Icc (-(k : ℤ)) k).filter
-    (fun x => ∑ i, |x i| ≤ (n : ℤ))).card
 
 /-- `b_{1,1}^{(2)} = 4`: the points `(±1, 0)`,
 `(0, ±1)`.
@@ -132,40 +77,6 @@ the OEIS", Journal of Integer Sequences 28 (2025),
 Article 25.4.3, Section 2. -/
 theorem latticeCountLe_three_one_one : latticeCountLe 3 1 1 = 7 := by
   decide +kernel
-
-/-- **Theorem 1**: the generating function of
-`b_{n,k}^{(m)}` in `n` is
-`B_k^{(m)}(x) = (1 + 2x(1 - x^k)/(1 - x))^m`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Theorem 1. -/
-theorem_wanted latticeCountEq_genFun (m k : ℕ) :
-    PowerSeries.mk (fun n => (latticeCountEq m k n : ℚ)) =
-      (1 + 2 * PowerSeries.X * (1 - PowerSeries.X ^ k) *
-        (1 - PowerSeries.X : PowerSeries ℚ)⁻¹) ^ m
-
-/-- **Corollary 2**: `3 a_{n,k}^{(3)}` equals
-`4n^3 + 6n^2 + 8n + 3` for `0 ≤ n < k`;
-`12k^3 - 36k^2n + 36kn^2 - 8n^3 + 6n^2 + 6k + 2n + 3`
-for `k ≤ n < 2k`;
-`-84k^3 + 108k^2n - 36kn^2 + 4n^3 - 72k^2 + 72nk
-  - 12n^2 - 6k + 8n + 3` for `2k ≤ n < 3k`; and
-`24k^3 + 36k^2 + 18k + 3` otherwise.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Corollary 2. -/
-theorem_wanted latticeCountLe_three (k n : ℕ) :
-    3 * (latticeCountLe 3 k n : ℤ) =
-      if n < k then 4 * (n : ℤ) ^ 3 + 6 * n ^ 2 + 8 * n + 3
-      else if n < 2 * k then
-        12 * (k : ℤ) ^ 3 - 36 * k ^ 2 * n + 36 * k * n ^ 2 - 8 * n ^ 3 +
-          6 * n ^ 2 + 6 * k + 2 * n + 3
-      else if n < 3 * k then
-        -84 * (k : ℤ) ^ 3 + 108 * k ^ 2 * n - 36 * k * n ^ 2 + 4 * n ^ 3 -
-          72 * k ^ 2 + 72 * n * k - 12 * n ^ 2 - 6 * k + 8 * n + 3
-      else 24 * (k : ℤ) ^ 3 + 36 * k ^ 2 + 18 * k + 3
 
 /-- The number `f_k(n)` of words `w` of length `n` over
 a `k`-letter alphabet in which no repeating letter
@@ -286,26 +197,5 @@ theorem_wanted tendsto_medianAbsDev_squares :
               listMedian ((List.range n).map fun j => ((j + 1 : ℕ) : ℚ) ^ 2)|) : ℚ) : ℝ) /
           (n : ℝ) ^ 2)
       Filter.atTop (nhds (Real.sqrt 3 / 8))
-
-/-- **Theorem 9** (corrected reading): let `a_1 = 1`
-and, for `n ≥ 2`, let `a_n` be the least positive
-integer distinct from `a_1, …, a_{n-1}` such that the
-average of `a_1, …, a_n` is a power of `2`. Then
-`a_n = (n + 1) 2^{n/2 - 1}` for even `n` and
-`a_n = 2^{(n-1)/2}` for odd `n`. As printed the
-condition reads "the average of `a_1, …, a_{n-1}`" and
-omits distinctness, which gives `a_2 = 1 ≠ 3`; the
-proof uses `s_n = n 2^ℓ` and "the distinctness
-condition".
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Theorem 9. -/
-theorem_wanted greedy_powTwo_average (a : ℕ → ℕ) (h1 : a 1 = 1)
-    (hgreedy : ∀ n, 2 ≤ n →
-      IsLeast {x : ℕ | 0 < x ∧ (∀ i ∈ Finset.Icc 1 (n - 1), a i ≠ x) ∧
-        ∃ ℓ : ℕ, (∑ i ∈ Finset.Icc 1 (n - 1), a i) + x = n * 2 ^ ℓ} (a n))
-    (n : ℕ) (hn : 1 ≤ n) :
-    a n = if Even n then (n + 1) * 2 ^ (n / 2 - 1) else 2 ^ ((n - 1) / 2)
 
 end MathlibExt.NumberTheory.OeisConjecturesWanted

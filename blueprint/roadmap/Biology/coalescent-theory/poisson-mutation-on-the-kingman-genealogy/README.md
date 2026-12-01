@@ -44,3 +44,18 @@
 - [Variance of the segregating-site count in the marked Kingman model](variance-seg-sites-kingman-mutation-meas.md)
 - [Expected number of segregating sites in the marked Kingman model](integral-seg-sites-kingman-mutation-meas.md)
 - [Tajima's variance estimator is unbiased in the marked Kingman model](integral-tajima-var-estimator-kingman-mu.md)
+
+## Consequences for inference from small samples
+
+- [Data with no segregating sites do not identify the topology of three genes](zero-mutation-data-leave-the-local-topology-unid.md)
+- [Tajima's numerator vanishes identically for three genes](tajima-s-numerator-pathwise-zero-at-n-3-and-exac.md)
+
+- [Conditional Poisson process of mutations on the local trees of the ancestral recombination graph](conditional-mutation-ppp-on-the-measurable-tree.md)
+- [Variance of the number of segregating sites with intragenic recombination](variance-of-segregating-sites-with-intragenic-re.md)
+
+## Recurrent mutation of rare variants
+
+- [Latent recurrent mutations of rare variants](latent-recurrent-mutations-of-rare-variants/README.md)
+- [Infinitely many genes model](infinitely-many-genes-model/README.md)
+- [Poisson mutation calculus on ancestral genomes](poisson-mutation-calculus-on-ancestral-genomes/README.md)
+- [Latent mutations of rare alleles under selection](latent-mutations-of-rare-alleles-under-selection/README.md)

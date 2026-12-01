@@ -41,11 +41,16 @@ conditions read literally without end segments, the string
 `0` would be a counterexample at `n = 2`, `b = 3`.
 
 Proved in `MathlibExt.Combinatorics.Enumerative.NColorCompositions`,
-which this module imports: the partial-sum identity for `t(3k)`
-(`trib_three_mul`) and the identity for `t(n) + t(n-2)` when
-`n ≡ 2 (mod 3)` (`trib_add_two_sub_three_mul_add_two`). The
-tribonacci numbers `tribNat` and `trib` moved there as well, with
+which this module imports: the partial-sum identities for `t(3k)`
+(`trib_three_mul`) and `t(3k+1)` (`trib_three_mul_add_one`), the identities
+for `t(n) + t(n-2)` (`trib_add_two_sub_three_mul` and `trib_add_two_sub_three_mul_add_two`),
+and the identity `t(n) = t(n-2) + 2 ∑_{i=3}^{n} t(n-i)` (`trib_eq_add_sum`).
+The tribonacci numbers `tribNat` and `trib` moved there as well, with
 unchanged names, bodies and docstrings.
+
+The binomial sum `ccoAllowed_one_eq_sum` is proved in
+`MathlibExt.Combinatorics.Enumerative.NColorCompositionBinomialSum`, which also defines
+`ColorCompAllowed` and `ccoAllowed`. All three are re-exported here under their original names.
 -/
 module
 
@@ -56,23 +61,17 @@ public import Mathlib.Data.List.Chain
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionBinomialSum
 public import MathlibExt.Combinatorics.Enumerative.NColorCompositions
+public import MathlibExt.Combinatorics.Enumerative.TribonacciAlternateTail
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedRecurrence
+public import MathlibExt.Combinatorics.Enumerative.NColorCompositionAllowedTernary
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.Enumerative.NColorCompositionsWanted
-
-/-- **n-color compositions with two allowed consecutive colors.** For natural numbers $b$ and $n$,
-$\mathrm{CCo}_{b,b+1}(n)$ is the set of $n$-color compositions of $n$ that use only the colors $b$
-and $b+1$: finite sequences of pairs $(k_1, c_1), \dots, (k_m, c_m)$ of natural numbers (part
-$k_i$ with color $c_i$) such that $1 \le c_i \le k_i$ and $c_i \in \{b, b+1\}$ for every $i$, and
-$k_1 + \dots + k_m = n$. -/
-def ColorCompAllowed (b n : ℕ) : Type :=
-  { l : List (ℕ × ℕ) //
-    (∀ pc ∈ l, 1 ≤ pc.2 ∧ pc.2 ≤ pc.1 ∧ (pc.2 = b ∨ pc.2 = b + 1)) ∧
-      (l.map Prod.fst).sum = n }
 
 /-- **n-color compositions with two prohibited consecutive colors.** For natural numbers $b$ and
 $n$, $\mathrm{CCo}_{\widehat{b,b+1}}(n)$ is the set of $n$-color compositions of $n$ in which no
@@ -93,14 +92,6 @@ def ColorCompProhibit2 (n : ℕ) : Type :=
     (∀ pc ∈ l, 1 ≤ pc.2 ∧ pc.2 ≤ pc.1 ∧ pc.2 ≠ 2) ∧
       (l.map Prod.fst).sum = n }
 
-/-- **Count of n-color compositions with two consecutive colors.** An $n$-color composition of a
-natural number $n$ is a finite sequence of parts, each a positive integer $k$ carrying a color
-$c$ with $1 \le c \le k$, whose sizes sum to $n$. For natural numbers $b$ and $n$,
-$\operatorname{cco}_{b,b+1}(n)$ is the number of $n$-color compositions of $n$ in which every
-part has color $b$ or $b+1$. -/
-noncomputable def ccoAllowed (b n : ℕ) : ℕ :=
-  Nat.card (ColorCompAllowed b n)
-
 /-- **Number of n-color compositions with two prohibited consecutive colors.** For natural numbers
 $b$ and $n$, $\mathrm{cco}_{\widehat{b,b+1}}(n)$ is the number of elements of
 $\mathrm{CCo}_{\widehat{b,b+1}}(n)$, that is, the number of $n$-color compositions of $n$ in which
@@ -115,12 +106,6 @@ is the number of $n$-color compositions of $n$ in which no part has color $2$. -
 noncomputable def ccoProhibit2 (n : ℕ) : ℕ :=
   Nat.card (ColorCompProhibit2 n)
 
-/-- **Integer extension of the count of n-color compositions with two consecutive colors.** For
-a natural number $b$, this is the function from the integers to the integers that sends
-$n \ge 0$ to $\operatorname{cco}_{b,b+1}(n)$, the number of $n$-color compositions of $n$ in
-which every part has color $b$ or $b+1$, and sends every $n < 0$ to $0$. -/
-noncomputable def ccoAllowedZ (b : ℕ) (n : ℤ) : ℤ :=
-  if 0 ≤ n then (ccoAllowed b n.toNat : ℤ) else 0
 
 /-- **Integer extension of the count of n-color compositions avoiding two consecutive colors.**
 For a natural number $b$, this is the function from the integers to the integers that sends
@@ -128,38 +113,6 @@ $n \ge 0$ to $\operatorname{cco}_{\widehat{b,b+1}}(n)$, the number of $n$-color 
 $n$ in which no part has color $b$ or $b+1$, and sends every $n < 0$ to $0$. -/
 noncomputable def ccoProhibitedZ (b : ℕ) (n : ℤ) : ℤ :=
   if 0 ≤ n then (ccoProhibited b n.toNat : ℤ) else 0
-
-/-- **Splitting a ternary string at its zeros, with a prefix.** For strings $w$ and $a$ over
-$\{0, 1, 2\}$, write $w = s_0 \, 0 \, s_1 \, 0 \cdots 0 \, s_m$ where $m$ is the number of $0$s
-in $w$ and each $s_i$ is a (possibly empty) string without $0$. The result is the list of strings
-$a s_0, s_1, \dots, s_m$, in this order, where $a s_0$ is the concatenation of $a$ and $s_0$. -/
-def splitZerosAux : List (Fin 3) → List (Fin 3) → List (List (Fin 3))
-  | [], acc => [acc]
-  | x :: xs, acc =>
-      if x = 0 then acc :: splitZerosAux xs [] else
-        splitZerosAux xs (acc ++ [x])
-
-/-- **Splitting a ternary string at its zeros.** For a string $w$ over $\{0, 1, 2\}$, the list of
-the segments of $w$ obtained by cutting at every $0$: the part before the first $0$, the parts
-between consecutive $0$s and the part after the last $0$, in order and including empty parts.
-A string with $m$ zeros gives $m + 1$ segments; the empty string gives one empty segment. -/
-def splitZeros (w : List (Fin 3)) : List (List (Fin 3)) :=
-  splitZerosAux w []
-
-/-- **Admissible ternary strings.** For natural numbers $b$ and $n$, the strings $w$ over
-$\{0, 1, 2\}$ of length $n - 1$ (truncated subtraction, so length $0$ when $n = 0$) such that
-every segment of $w$ obtained by cutting at its zeros (before the first zero, between
-consecutive zeros and after the last zero, empty segments included) either consists only of
-$1$s and has length at least $b - 1$, or consists only of $2$s and has length at least $b$.
-In particular an empty segment is allowed exactly when $b \le 1$.
-
-This is the segment form of the conditions in Theorem 2 of Hopkins and Wang (no $12$ or $21$
-subwords, run-length bounds, and separation of successive zeros). -/
-def TernaryAdmissible (b n : ℕ) : Type :=
-  { w : List (Fin 3) // w.length = n - 1 ∧
-    ∀ seg ∈ splitZeros w,
-      ((∀ x ∈ seg, x = 1) ∧ b - 1 ≤ seg.length) ∨
-        ((∀ x ∈ seg, x = 2) ∧ b ≤ seg.length) }
 
 /-- **Compositions with two types of part 1 and no equal adjacent 1s.** For a natural
 number $n$, $C^*_{1,2}(n)$ is the set of compositions of $n$ whose parts are $1_1$, $1_2$
@@ -173,22 +126,6 @@ def TwoTypeComp (n : ℕ) : Type :=
     (l.map (fun s => if s.val < 2 then 1 else 2)).sum = n ∧
       l.IsChain (fun x y => 2 ≤ x.val ∨ 2 ≤ y.val ∨ x ≠ y) }
 
-/-- **Recurrence for n-color compositions with two consecutive colors.** Fix a natural number
-$b \ge 1$. For an integer $m$, let $c(m)$ be the number of $n$-color compositions of $m$ in
-which every part has color $b$ or $b+1$ when $m \ge 0$, and $c(m) = 0$ when $m < 0$. Then for
-every integer $n \ge 2$,
-$$c(n) = c(n-1) + c(n-b) + c(n-b-1).$$
-
-The source states the recurrence for positive $n$, but it fails at $n = 1$: for $b = 1$ the
-left side is $1$ and the right side is $2$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Proposition 1. -/
-theorem_wanted ccoAllowedZ_recurrence (b : ℕ) (hb : 1 ≤ b)
-    (n : ℤ) (hn : 2 ≤ n) :
-    ccoAllowedZ b n = ccoAllowedZ b (n - 1) +
-      ccoAllowedZ b (n - b) + ccoAllowedZ b (n - b - 1)
 
 /-- **Double-sum formula for n-color compositions with two consecutive colors.** Let $b \ge 1$
 and $n \ge 1$ be natural numbers, and let $\operatorname{cco}_{b,b+1}(n)$ be the number of
@@ -209,38 +146,6 @@ theorem_wanted ccoAllowed_eq_sum (b n : ℕ) (hb : 1 ≤ b) (hn : 1 ≤ n) :
             Nat.choose (i + m - 1) (m - 1) *
               Nat.choose m (n - b * m - i)
           else 0
-
-/-- **Bijection between n-color compositions with colors b, b+1 and ternary strings.** For all
-natural numbers $b \ge 1$ and $n \ge 1$, there is a bijection between $\mathrm{CCo}_{b,b+1}(n)$,
-the $n$-color compositions of $n$ using only the colors $b$ and $b+1$, and the set of strings of
-length $n-1$ over the alphabet $\{0, 1, 2\}$ such that, when the string is cut at each of its
-$0$s, every resulting segment (including the possibly empty segments before the first $0$, after
-the last $0$, and between adjacent $0$s) either consists only of $1$s and has length at least
-$b-1$, or consists only of $2$s and has length at least $b$.
-
-The paper states the condition as: no subword $12$ or $21$, runs of $1$s of length at least
-$b-1$, runs of $2$s of length at least $b$, and successive $0$s separated by at least $b-1$
-digits. The segment form above also constrains the segments before the first and after the last
-$0$; without that, the string $0$ would be a counterexample at $n = 2$, $b = 3$.
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 2. -/
-theorem_wanted nonempty_equiv_colorCompAllowed_ternary
-    (b n : ℕ) (hb : 1 ≤ b) (hn : 1 ≤ n) :
-    Nonempty (ColorCompAllowed b n ≃ TernaryAdmissible b n)
-
-/-- **Binomial sum for n-color compositions with colors 1 and 2.** For every natural number
-$n \ge 1$, the number $\operatorname{cco}_{1,2}(n)$ of $n$-color compositions of $n$ in which
-every part has color $1$ or $2$ satisfies
-$$\operatorname{cco}_{1,2}(n) = \sum_{m=0}^{\lfloor n/2 \rfloor} 2^m \binom{n}{2m}.$$
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 3. -/
-theorem_wanted ccoAllowed_one_eq_sum (n : ℕ) (hn : 1 ≤ n) :
-    ccoAllowed 1 n =
-      ∑ m ∈ Finset.range (n / 2 + 1), 2 ^ m * Nat.choose n (2 * m)
 
 /-- **n-color compositions with colors 2, 3 and compositions with parts not divisible by 3.** For
 every natural number $n \ge 1$, there is a bijection between $\mathrm{CCo}_{2,3}(n+1)$, the
@@ -266,75 +171,6 @@ Theorem 5. -/
 theorem_wanted nonempty_equiv_colorCompAllowed_two_twoTypeComp
     (n : ℕ) :
     Nonempty (ColorCompAllowed 2 (n + 2) ≃ TwoTypeComp n)
-
-/-- **Tribonacci numbers from $t(n-2)$ and a partial sum.** Let $t$ be the tribonacci numbers
-with $t(0) = 1$, $t(1) = 0$, $t(2) = 1$ and $t(n) = t(n-1) + t(n-2) + t(n-3)$ for $n \ge 3$,
-extended by $t(n) = 0$ for $n < 0$. For every integer $n \ge 3$,
-$$t(n) = t(n-2) + 2 \sum_{i=3}^{n} t(n-i).$$
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Proposition 6. -/
-theorem_wanted trib_eq_add_sum (n : ℤ) (hn : 3 ≤ n) :
-    trib n = trib (n - 2) +
-      2 * ∑ i ∈ Finset.Icc 3 n, trib (n - i)
-
-/-- **Tribonacci numbers from $t(n-1)$ and alternate earlier terms.** Let $t$ be the tribonacci
-numbers with $t(0) = 1$, $t(1) = 0$, $t(2) = 1$ and $t(n) = t(n-1) + t(n-2) + t(n-3)$ for
-$n \ge 3$, extended by $t(n) = 0$ for $n < 0$. For every integer $n \ge 3$,
-$$t(n) = t(n-1) + 1 + 2 \sum_{i=1}^{\lfloor n/2 \rfloor - 1} t(n-2i-1).$$
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Proposition 7. -/
-theorem_wanted trib_eq_add_one_add_sum (n : ℤ) (hn : 3 ≤ n) :
-    trib n = trib (n - 1) + 1 +
-      2 * ∑ i ∈ Finset.Icc 1 (n / 2 - 1), trib (n - 2 * i - 1)
-
-/-- **Tribonacci partial-sum identity for $t(3k+1)$.** Let $t$ be the tribonacci numbers with
-$t(0) = 1$, $t(1) = 0$, $t(2) = 1$ and $t(n) = t(n-1) + t(n-2) + t(n-3)$ for $n \ge 3$,
-extended by $t(n) = 0$ for $n < 0$. For every natural number $k$,
-$$t(3k+1) = -1 + \sum_{i=0}^{k} \bigl(t(3k-3i) + t(3k-3i-1)\bigr).$$
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 8. -/
-theorem_wanted trib_three_mul_add_one (k : ℕ) :
-    trib (3 * (k : ℤ) + 1) = -1 +
-      ∑ i ∈ Finset.range (k + 1),
-        (trib (3 * (k : ℤ) + 1 - 3 * (i : ℤ) - 1) +
-          trib (3 * (k : ℤ) + 1 - 3 * (i : ℤ) - 2))
-
-/-- **Tribonacci partial-sum identity for $t(3k+2)$.** Let $t$ be the tribonacci numbers with
-$t(0) = 1$, $t(1) = 0$, $t(2) = 1$ and $t(n) = t(n-1) + t(n-2) + t(n-3)$ for $n \ge 3$,
-extended by $t(n) = 0$ for $n < 0$. For every natural number $k$,
-$$t(3k+2) = \sum_{i=0}^{k} \bigl(t(3k-3i+1) + t(3k-3i)\bigr).$$
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 8. -/
-theorem_wanted trib_three_mul_add_two (k : ℕ) :
-    trib (3 * (k : ℤ) + 2) =
-      ∑ i ∈ Finset.range (k + 1),
-        (trib (3 * (k : ℤ) + 2 - 3 * (i : ℤ) - 1) +
-          trib (3 * (k : ℤ) + 2 - 3 * (i : ℤ) - 2))
-
-/-- **Identity for $t(n) + t(n-2)$ when $n \ge 3$ and $n \equiv 0, 1 \pmod 3$.** Let $t$ be the
-tribonacci numbers with $t(0) = 1$, $t(1) = 0$, $t(2) = 1$ and
-$t(n) = t(n-1) + t(n-2) + t(n-3)$ for $n \ge 3$, extended by $t(n) = 0$ for $n < 0$. For every
-natural number $k \ge 1$, both $n = 3k$ and $n = 3k + 1$ satisfy
-$$t(n) + t(n-2) = 2 \sum_{i=0}^{k-1} t(n-3i-1).$$
-
-Source: Brian Hopkins and Hua Wang, "Allowing or Prohibiting
-Two Consecutive Colors in `n`-Color Compositions",
-Theorem 9. -/
-theorem_wanted trib_add_two_sub_three_mul (k : ℕ) (hk : 1 ≤ k) :
-    trib (3 * (k : ℤ)) + trib (3 * (k : ℤ) - 2) =
-        2 * ∑ i ∈ Finset.range k,
-          trib (3 * (k : ℤ) - 3 * (i : ℤ) - 1) ∧
-      trib (3 * (k : ℤ) + 1) + trib (3 * (k : ℤ) + 1 - 2) =
-        2 * ∑ i ∈ Finset.range k,
-          trib (3 * (k : ℤ) + 1 - 3 * (i : ℤ) - 1)
 
 /-- **Fibonacci identity for n-color compositions with colors 3 and 4.** For a natural number
 $m$, let $\operatorname{cco}_{3,4}(m)$ be the number of $n$-color compositions of $m$ in which
