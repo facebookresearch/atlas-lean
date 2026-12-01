@@ -68,16 +68,13 @@ example : ∃ A : ℕ → ℕ, StrictMono A ∧ HasPropertyP (Set.range A) ∧
     omega
   have hpos (j : ℕ) : dipRate j ≠ 0 := by
     by_cases hj : j = 2 <;> simp [dipRate, hj]
-  obtain ⟨A, hA0, hmono, hP, hbound⟩ := exists_slow_propertyP_sequence_starting_zero dipRate hf hpos
-  have hb := hbound 2
+  obtain ⟨A, hmono, hP, hbound⟩ :=
+    arbitrarilySlowP_iff_mul_bound.mp arbitrarilySlowP_holds dipRate hf hpos
   have hle : A 2 ≤ 2 := by
-    have hreal : (A 2 : ℝ) ≤ 2 := by
-      norm_num [dipRate] at hb
-      exact (div_le_iff₀ (by norm_num : (0 : ℝ) < 2)).mp hb |>.trans_eq (one_mul _)
-    exact_mod_cast hreal
+    simpa [dipRate] using hbound 2 (by decide)
   have h01 : A 0 < A 1 := hmono (by decide)
   have h12 : A 1 < A 2 := hmono (by decide)
-  exact ⟨A, hmono, hP, hA0, by omega, by omega⟩
+  exact ⟨A, hmono, hP, by omega, by omega, by omega⟩
 
 -- A finite set satisfies the property at every positive shift, regardless of its squarefree hits.
 example : HasPropertyP ({0, 1, 7} : Set ℕ) := by
