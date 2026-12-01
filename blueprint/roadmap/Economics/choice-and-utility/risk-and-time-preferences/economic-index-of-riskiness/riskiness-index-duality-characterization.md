@@ -6,7 +6,9 @@
 - *positive homogeneity* when $Q(tg) = t\,Q(g)$ for every gamble $g$ and every real $t > 0$.
 
 **Theorem.** For every gamble $g$ there is a unique real number $R(g) > 0$ with
+
 $$\mathbb{E}\big[e^{-g/R(g)}\big] = 1.$$
+
 The index $R$ satisfies duality and positive homogeneity, and every index that satisfies both is a positive constant multiple of $R$. $R(g)$ is called the *riskiness* of $g$.
 
 ## Depends on
