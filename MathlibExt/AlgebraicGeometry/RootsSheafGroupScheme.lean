@@ -78,7 +78,7 @@ lemma sectionsEquivHom_map {U V : X.Etale} (f : V ⟶ U)
   rw [homEquivRootsOfUnity_comp, homEquiv_sectionsEquivHom, homEquiv_sectionsEquivHom]
   exact rootsSheafSectionsEquiv_map X G l f s
 
--- The sections of main's `μ_l` over `U`, as a group, are the `X`-morphisms `U → μ_{l,X}`.
+/-- The sections of main's `μ_l` over `U`, as a group: the `X`-morphisms `U → μ_{l,X}`. -/
 def rootsSheafSectionsAddEquiv (U : X.Etale) : (sectionsFunctor X U).obj (rootsSheaf X G l) ≃+
     Additive ((Scheme.Etale.forget X).obj U ⟶ rootsOfUnityOver X l) where
   toEquiv := (rootsSheafSectionsEquivHom X G l U).trans Additive.ofMul
