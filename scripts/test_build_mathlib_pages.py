@@ -2760,6 +2760,71 @@ class MoveNoticeSiteTests(unittest.TestCase):
             self.assertIn("--offline-replay compares other inputs and certifies nothing: it is not for CI",
                           printed.getvalue())
 
+    def test_a_refused_or_failed_build_leaves_the_receipt_and_report_next_to_out_as_they_were(self):
+        # An earlier build's receipt (a link) and report next to OUT, those of the build without the record. A build
+        # that refuses its inputs, or fails once it has begun to write, leaves both byte for byte and writes no OUT; a
+        # directory at either path is refused before the inputs are read. Only a build that succeeds replaces them: the
+        # link itself, not its target.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            out = root / "out"
+            receipt, report, earlier = pages.receipt_path(out), pages.report_path(out), root / "earlier.notices.json"
+            shutil.copy(pages.receipt_path(self.bare), earlier)
+            receipt.symlink_to(earlier)
+            shutil.copy(pages.report_path(self.bare), report)
+            before = {path: path.read_bytes() for path in (receipt, report, earlier)}
+            self.assertNotEqual(before[receipt], pages.receipt_path(self.out).read_bytes())
+            graph = self.foreign(directory)
+            replay, occupied = root / "replay", root / "occupied"
+            shutil.copytree(self.site, replay)
+            (replay / "publication.json").write_text(json.dumps({"git_ref": "c" * 40}))
+            shutil.copytree(self.site, occupied)
+            (occupied / pages.SECTION).mkdir()
+            (occupied / pages.SECTION / "index.html").write_text("<p>Taken</p>\n")
+            entries = {path.name for path in root.iterdir()}
+
+            def unchanged():
+                self.assertFalse(out.exists())
+                self.assertTrue(receipt.is_symlink())
+                self.assertEqual({path: path.read_bytes() for path in before}, before)
+                self.assertEqual({path.name for path in root.iterdir()}, entries)
+
+            for name, site, graph_dir, keep, message in (
+                    ("a site of another revision", self.site, graph, None, "the site is ATLAS"),
+                    ("a graph of another commit than the checkout's", replay, graph, None, "--offline-replay"),
+                    ("a site with a Mathlib folder", occupied, self.graph, None, f"already has a {pages.SECTION}/"),
+                    ("declarations to keep that are not Mathlib nodes", self.site, self.graph, {"Nowhere.x"},
+                     "are not Mathlib nodes")):
+                with self.subTest(name):
+                    with self.assertRaises(SystemExit) as refused:
+                        quiet_build(site, graph_dir, out, MKDOCS, keep=keep)
+                    self.assertIn(message, str(refused.exception))
+                    unchanged()
+            with self.subTest("a build that fails once OUT is written"):
+                with mock.patch.object(pages, "notice_receipt", side_effect=RuntimeError("stopped")), \
+                        self.assertRaises(RuntimeError):
+                    quiet_build(self.site, self.graph, out, MKDOCS)
+                unchanged()
+            with self.subTest("a directory at the report's path"):
+                report.unlink()
+                report.mkdir()
+                with mock.patch.object(pages, "load_graph", side_effect=AssertionError("read")), \
+                        self.assertRaises(SystemExit) as refused:
+                    quiet_build(self.site, self.graph, out, MKDOCS)
+                self.assertIn(f"{report} is a directory", str(refused.exception))
+                self.assertTrue(report.is_dir())
+                report.rmdir()
+                report.write_bytes(before[report])
+                unchanged()
+            quiet_build(self.site, self.graph, out, MKDOCS)
+            self.assertFalse(receipt.is_symlink())
+            self.assertEqual(earlier.read_bytes(), before[earlier])
+            self.assertEqual(receipt.read_bytes(), pages.receipt_path(self.out).read_bytes())
+            self.assertEqual(json.loads(report.read_text())["moves"]["notice_receipt_sha256"],
+                             hashlib.sha256(receipt.read_bytes()).hexdigest())
+            self.assertEqual({path.name for path in root.iterdir()}, entries | {out.name})
+            self.assertEqual(pages.check(self.site, self.graph, out), [])
+
     def test_both_route_forms_lead_to_the_live_page_from_every_prefix(self):
         self.assertEqual(len(self.report["moves"]["notices"]), 2)
         for prefix in ("file:///srv/site-full/", "https://facebookresearch.github.io/atlas-lean/",

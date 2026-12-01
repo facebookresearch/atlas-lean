@@ -363,6 +363,14 @@ tells the same decisions: how many notices there are, each row with its state,
 route and target, each notice with its path, kind and target, and the
 reservations.
 
+`build` refuses an OUT that exists, and a directory at the receipt's or the
+report's path, before it reads its inputs. It writes OUT, the receipt and the
+report under temporary names beside OUT and puts them in place only once it has
+succeeded, each in one rename: OUT first, and the report, which names the
+receipt, last. A build that refuses its inputs or fails before then writes no
+OUT and leaves a receipt or report already there, an earlier build's, as it
+was; a build that succeeds replaces them (a link itself, not its target).
+
 `check` holds OUT to that receipt in every mode, on `main` as on any pull
 request. It takes the receipt only when it is the one the build's report names
 (`check --report` takes the report from elsewhere), well formed, of the same

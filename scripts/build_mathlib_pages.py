@@ -2804,15 +2804,46 @@ def receipt_verdicts(data: dict) -> tuple[list[Verdict], dict[str, int]]:
     return verdicts, positions
 
 
+def build_collision(out: Path) -> str | None:
+    """Why a build cannot put OUT in place with the receipt and the report next to it: OUT is there, or a directory is
+    at the receipt's or the report's path. A file or a link there, an earlier build's, stays as it is until a build
+    succeeds, which then replaces it (the link itself, not its target)."""
+    if out.exists() or out.is_symlink():
+        return f"{out} exists"
+    for sidecar in (receipt_path(out), report_path(out)):
+        if sidecar.is_dir() and not sidecar.is_symlink():
+            return f"{sidecar} is a directory, which the build's own file cannot replace"
+    return None
+
+
 def build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[str] | None = None,
           record: Path | None = None, pull_request: str | None = None, offline: bool = False) -> dict:
-    if out.exists():
-        raise SystemExit(f"{out} exists")
-    # A receipt or report left by an earlier build is never taken for this one's.
-    receipt = receipt_path(out)
-    for sidecar in (receipt, report_path(out)):
-        if sidecar.exists() or sidecar.is_symlink():
-            sidecar.unlink()
+    """Write OUT, and the receipt and the report next to it, only once the build has succeeded: they are written under a
+    temporary name beside OUT, then put in place each in one rename, OUT first and the report, which names the receipt,
+    last. A build that refuses its inputs or fails before then writes no OUT and leaves a receipt or report already next
+    to it as it was, so an earlier build's is never taken for this one's."""
+    if problem := build_collision(out):
+        raise SystemExit(problem)
+    staged = out.with_name(f".{out.name}.{os.urandom(8).hex()}.partial")
+    try:
+        report = write_build(site, graph_dir, staged, mkdocs, keep, record, pull_request, offline)
+        if problem := build_collision(out):
+            raise SystemExit(problem)
+        staged.rename(out)
+        for sidecar in (receipt_path, report_path):
+            os.replace(sidecar(staged), sidecar(out))
+        return report
+    finally:
+        for sidecar in (receipt_path(staged), report_path(staged)):
+            if sidecar.exists() or sidecar.is_symlink():
+                sidecar.unlink()
+        if staged.exists():
+            shutil.rmtree(staged)
+
+
+def write_build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[str] | None = None,
+                record: Path | None = None, pull_request: str | None = None, offline: bool = False) -> dict:
+    """The build at a path of its own, which build puts in place once this returns."""
     graph = load_graph(graph_dir)
     info = read_site(site)
     if info.commit != graph.atlas_commit:
@@ -2877,7 +2908,7 @@ def build(site: Path, graph_dir: Path, out: Path, mkdocs: list[str], keep: set[s
                             checkout_head(moves.checkout), pull_request, offline)
     text = (json.dumps(notice_receipt(moves, inputs, live, notices), indent=1, sort_keys=True, ensure_ascii=False)
             + "\n").encode()
-    receipt.write_bytes(text)
+    receipt_path(out).write_bytes(text)
     report = {
         "atlas_commit": graph.atlas_commit,
         "mathlib_rev": graph.rev,
