@@ -1218,18 +1218,6 @@ public theorem_wanted oozQMZV_eq_sum_bzQMZV_oozToBZ (k : List ℕ) (hk : ∀ a �
     oozQMZV k = (oozToBZ k).sum fun w c => c • bzQMZV w
 
 
-/-- **The map $V$ is a bijection on combinations of SZ-admissible indices.** Call an index
-$(k_1, \dots, k_r)$ of natural numbers SZ-admissible if it is empty or $k_1 \ge 1$ (the entries
-$k_2, \dots, k_r$ may be $0$). Extend the map $V$ from OOZ to SZ indices $\mathbb{Q}$-linearly to
-finite $\mathbb{Q}$-linear combinations of indices. This extension maps the set of
-$\mathbb{Q}$-linear combinations of SZ-admissible indices bijectively onto itself.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 12 (ii) (`integers-2024-A6-prop-12`). -/
-public theorem_wanted bijOn_linearCombination_oozToSZ :
-    Set.BijOn (Finsupp.linearCombination ℚ oozToSZ)
-      (Finsupp.supported ℚ ℚ {w : List ℕ | ∀ a ∈ w.head?, 1 ≤ a})
-      (Finsupp.supported ℚ ℚ {w : List ℕ | ∀ a ∈ w.head?, 1 ≤ a})
 
 /-- **Duality for restricted OOZ-qMZVs.** Call an index $(k_1, \dots, k_r)$ of natural numbers
 admissible if $k_j \ge 1$ for all $j$ and, when $r \ge 1$, $k_1 \ge 2$. Extend
