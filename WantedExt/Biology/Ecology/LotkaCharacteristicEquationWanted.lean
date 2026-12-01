@@ -62,15 +62,6 @@ public theorem_wanted charFun_shape {φ : ℝ → ℝ} (hφ : IsNetMaternity φ)
       Tendsto (charFun φ) atBot atTop ∧ Tendsto (charFun φ) atTop (𝓝 0)
 
 
-/-- **Sign of the intrinsic rate** (Fisher 1930, ch. II). Assuming `IsNetMaternity φ` (so `φ`
-vanishes outside a bounded reproductive span), if `r` is the real root of `charFun φ r = 1`,
-then `r > 0 ↔ R₀ > 1`, `r = 0 ↔ R₀ = 1` and `r < 0 ↔ R₀ < 1`, where `R₀ = ∫ φ = charFun φ 0`
-is the net reproduction number.
-
-Source: Fisher (1930), ch. II, pp. 26–27. -/
-public theorem_wanted sign_of_charFun_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ) {r : ℝ}
-    (hr : charFun φ r = 1) :
-    (0 < r ↔ 1 < ∫ a, φ a) ∧ (r = 0 ↔ ∫ a, φ a = 1) ∧ (r < 0 ↔ ∫ a, φ a < 1)
 
 /-- **Dominance of the real root** (Lotka; Jones 2008). Assuming `IsNetMaternity φ` (so `φ`
 vanishes outside a bounded reproductive span), if `r` is the real root of `charFun φ r = 1`,
