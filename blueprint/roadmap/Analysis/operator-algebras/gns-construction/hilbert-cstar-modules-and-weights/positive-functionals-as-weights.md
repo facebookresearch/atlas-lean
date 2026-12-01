@@ -14,13 +14,13 @@ required. If $f$ is faithful on the positive cone, so is $\phi_f$.
 
 ## Depends on
 
-- [Extended positive weights](../../not-yet-classified/weight/weight.md)
-- [Canonical positive elements](../../not-yet-classified/weight/positive-element.md)
+- [Extended positive weights](../../../not-yet-classified/weight/weight.md)
+- [Canonical positive elements](../../../not-yet-classified/weight/positive-element.md)
 
 ## Proof depends on
 
-- [Positive adjoint squares](../../not-yet-classified/weight/left-square.md)
-- [Finite square domains](../../not-yet-classified/weight/finite-square-domain.md)
+- [Positive adjoint squares](../../../not-yet-classified/weight/left-square.md)
+- [Finite square domains](../../../not-yet-classified/weight/finite-square-domain.md)
 
 ## Sources
 

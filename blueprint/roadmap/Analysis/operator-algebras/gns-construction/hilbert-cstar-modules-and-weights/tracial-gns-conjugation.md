@@ -14,12 +14,12 @@ distinct from the generally unbounded Tomita operator of a nontracial weight.
 ## Depends on
 
 - [Extended-weight GNS models](extended-weight-gns-models.md)
-- [Tracial square law](../../not-yet-classified/weight/is-tracial.md)
+- [Tracial square law](../../../not-yet-classified/weight/is-tracial.md)
 
 ## Proof depends on
 
-- [Star invariance of the finite square domain](../../not-yet-classified/weight/finite-square-domain-star-iff.md)
-- [Positive adjoint squares](../../not-yet-classified/weight/left-square.md)
+- [Star invariance of the finite square domain](../../../not-yet-classified/weight/finite-square-domain-star-iff.md)
+- [Positive adjoint squares](../../../not-yet-classified/weight/left-square.md)
 
 ## Expansion
 

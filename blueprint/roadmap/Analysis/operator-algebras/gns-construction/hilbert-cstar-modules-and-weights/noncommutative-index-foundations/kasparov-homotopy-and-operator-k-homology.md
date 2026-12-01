@@ -49,19 +49,19 @@ is globally compact for a nonunital algebra.
 
 ## Depends on
 
-- [Norm-compatible right C-star modules](../hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md).
+- [Norm-compatible right C-star modules](../norm-compatible-right-cstar-modules.md).
 - [Graded completed interior tensor product](graded-interior-tensor-product.md).
 - [Graded C-star tensor products](cstar-tensor-products.md).
-- [Explicit C-star grading](../../not-yet-classified/grading/cstar-grading.md).
-- [Adjointable endomorphisms](../../not-yet-classified/adjointable/end.md).
-- [Compact module endomorphisms](../../not-yet-classified/compact/compact-end.md).
-- [Grading of adjointable operators](../../not-yet-classified/module/operator-grading.md).
-- [Grading of compact operators](../../not-yet-classified/module/compact-grading.md).
+- [Explicit C-star grading](../../../../not-yet-classified/grading/cstar-grading.md).
+- [Adjointable endomorphisms](../../../../not-yet-classified/adjointable/end.md).
+- [Compact module endomorphisms](../../../../not-yet-classified/compact/compact-end.md).
+- [Grading of adjointable operators](../../../../not-yet-classified/module/operator-grading.md).
+- [Grading of compact operators](../../../../not-yet-classified/module/compact-grading.md).
 
 ## Proof depends on
 
 - [Kasparov stabilization](kasparov-stabilization.md).
-- [Homotopy of star homomorphisms](../../not-yet-classified/homotopy/homotopic.md).
+- [Homotopy of star homomorphisms](../../../../not-yet-classified/homotopy/homotopic.md).
 
 ## Expansion
 

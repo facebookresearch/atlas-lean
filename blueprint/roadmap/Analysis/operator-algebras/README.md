@@ -27,5 +27,3 @@ Banach algebras and C*- and von Neumann algebras: exponentials and product formu
 - [Generation and invariants of finite von Neumann algebras](finite-von-neumann-generation-and-invariants/README.md)
 - [Weighted shifts and invariant projections](weighted-shifts-and-invariant-projections/README.md)
 - [Norm estimates, stability and cohomology](norm-estimates-stability-and-cohomology/README.md)
-- [Hilbert C-star modules, weights and modular theory](hilbert-cstar-modules-and-weights/README.md)
-- [Foundations of noncommutative index theory](noncommutative-index-foundations/README.md)

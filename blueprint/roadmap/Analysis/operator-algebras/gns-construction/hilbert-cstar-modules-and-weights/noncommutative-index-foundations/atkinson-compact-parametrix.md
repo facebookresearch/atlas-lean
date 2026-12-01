@@ -33,16 +33,16 @@ finite-rank perturbations to compact perturbations of this index.
 
 ## Depends on
 
-- [Compact endomorphism ideal](../../not-yet-classified/calkin/compact-endomorphism-ideal.md).
-- [Calkin quotient](../../not-yet-classified/calkin/calkin-algebra.md).
-- [Canonical quotient map](../../not-yet-classified/calkin/class-map.md).
+- [Compact endomorphism ideal](../../../../not-yet-classified/calkin/compact-endomorphism-ideal.md).
+- [Calkin quotient](../../../../not-yet-classified/calkin/calkin-algebra.md).
+- [Canonical quotient map](../../../../not-yet-classified/calkin/class-map.md).
 
 ## Proof depends on
 
-- [Finite-dimensional compact eigenspaces](riesz-schauder-theory/finite-dimensional-ker.md).
-- [Closed range in Riesz–Schauder theory](riesz-schauder-theory/is-closed-range-smul-one-sub.md).
-- [Compactness of adjoints](schauder-s-theorem-on-compact-adjoints/is-compact-operator-adjoint.md).
-- [Closed range and orthogonal kernels](riesz-schauder-theory/range-eq-orthogonal-ker-adjoint.md).
+- [Finite-dimensional compact eigenspaces](../../../../operator-theory/compact-and-fredholm/riesz-schauder-theory/finite-dimensional-ker.md).
+- [Closed range in Riesz–Schauder theory](../../../../operator-theory/compact-and-fredholm/riesz-schauder-theory/is-closed-range-smul-one-sub.md).
+- [Compactness of adjoints](../../../../operator-theory/compact-and-fredholm/schauder-s-theorem-on-compact-adjoints/is-compact-operator-adjoint.md).
+- [Closed range and orthogonal kernels](../../../../operator-theory/compact-and-fredholm/riesz-schauder-theory/range-eq-orthogonal-ker-adjoint.md).
 
 ## Sources
 

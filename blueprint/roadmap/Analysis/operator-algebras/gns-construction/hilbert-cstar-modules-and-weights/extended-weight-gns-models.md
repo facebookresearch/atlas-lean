@@ -19,16 +19,16 @@ representations. Faithfulness and normalization of $f$ are not required.
 
 ## Depends on
 
-- [Extended positive weights](../../not-yet-classified/weight/weight.md)
-- [Finite square domains](../../not-yet-classified/weight/finite-square-domain.md)
-- [Functional GNS space](../../not-yet-classified/unitization-comparison/to-gns.md)
+- [Extended positive weights](../../../not-yet-classified/weight/weight.md)
+- [Finite square domains](../../../not-yet-classified/weight/finite-square-domain.md)
+- [Functional GNS space](../../../not-yet-classified/unitization-comparison/to-gns.md)
 - [Positive functionals as finite weights](positive-functionals-as-weights.md)
 
 ## Proof depends on
 
-- [Functional GNS pairing](../../not-yet-classified/unitization-comparison/to-gns-inner.md)
-- [Dense functional GNS image](../../not-yet-classified/unitization-comparison/dense-range-to-gns.md)
-- [Completion of C-star modules](../../not-yet-classified/completion/completion-cstar-module.md)
+- [Functional GNS pairing](../../../not-yet-classified/unitization-comparison/to-gns-inner.md)
+- [Dense functional GNS image](../../../not-yet-classified/unitization-comparison/dense-range-to-gns.md)
+- [Completion of C-star modules](../../../not-yet-classified/completion/completion-cstar-module.md)
 
 ## Expansion
 

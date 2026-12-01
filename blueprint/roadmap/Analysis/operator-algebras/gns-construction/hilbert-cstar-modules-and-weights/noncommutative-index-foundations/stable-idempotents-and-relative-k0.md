@@ -41,15 +41,15 @@ the original finite-corner maps and algebraic equivalence relation.
 
 ## Depends on
 
-- [Nonunital C-star algebras](../cstar-algebra.md).
-- [Unitization inclusion](../../not-yet-classified/unitization/unitization-inclusion.md).
-- [Scalar character of unitization](../../not-yet-classified/unitization/unitization-character.md).
-- [Matrix unitization map](../../not-yet-classified/unitization/matrix-unitization-map.md).
+- [Nonunital C-star algebras](../../../cstar-algebra.md).
+- [Unitization inclusion](../../../../not-yet-classified/unitization/unitization-inclusion.md).
+- [Scalar character of unitization](../../../../not-yet-classified/unitization/unitization-character.md).
+- [Matrix unitization map](../../../../not-yet-classified/unitization/matrix-unitization-map.md).
 
 ## Proof depends on
 
 - [Tensor products and compact stabilization](cstar-tensor-products.md).
-- [Projection comparison](../../not-yet-classified/unitization/exists-is-star-projection-is-conj-unitiz.md).
+- [Projection comparison](../../../../not-yet-classified/unitization/exists-is-star-projection-is-conj-unitiz.md).
 
 ## Expansion
 

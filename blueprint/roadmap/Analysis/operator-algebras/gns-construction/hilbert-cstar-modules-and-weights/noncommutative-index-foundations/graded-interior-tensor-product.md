@@ -46,17 +46,17 @@ of both modules must imply countable generation of their tensor product.
 
 ## Depends on
 
-- [Norm-compatible right C-star modules](../hilbert-cstar-modules-and-weights/norm-compatible-right-cstar-modules.md).
-- [Right coefficient-valued inner product](../../not-yet-classified/right/right-inner.md).
-- [Adjointable module endomorphisms](../../not-yet-classified/adjointable/end.md).
-- [Hilbert-module grading](../../not-yet-classified/module/cstar-module-grading.md).
+- [Norm-compatible right C-star modules](../norm-compatible-right-cstar-modules.md).
+- [Right coefficient-valued inner product](../../../../not-yet-classified/right/right-inner.md).
+- [Adjointable module endomorphisms](../../../../not-yet-classified/adjointable/end.md).
+- [Hilbert-module grading](../../../../not-yet-classified/module/cstar-module-grading.md).
 
 ## Proof depends on
 
-- [Actual ungraded completed tensor](../../not-yet-classified/completion/completed-tensor.md).
-- [Completed tensor C-star module](../../not-yet-classified/completion/completed-cstar-module.md).
-- [Module rank-one operators](../../not-yet-classified/compact/rank-one.md).
-- [Completed standard module](../../not-yet-classified/standard/standard.md).
+- [Actual ungraded completed tensor](../../../../not-yet-classified/completion/completed-tensor.md).
+- [Completed tensor C-star module](../../../../not-yet-classified/completion/completed-cstar-module.md).
+- [Module rank-one operators](../../../../not-yet-classified/compact/rank-one.md).
+- [Completed standard module](../../../../not-yet-classified/standard/standard.md).
 
 ## Expansion
 

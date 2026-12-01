@@ -40,17 +40,17 @@ zero ideal.
 
 ## Depends on
 
-- [Exact C-star extension data](../../not-yet-classified/basic/cstar-extension.md).
-- [Exactness of its two maps](../../not-yet-classified/basic/exact.md).
-- [Outer multiplier algebra](../../not-yet-classified/outer/outer-multiplier.md).
-- [Outer quotient map](../../not-yet-classified/outer/outer-quotient-map.md).
-- [Busby homomorphism](../../not-yet-classified/busby-defs/busby-hom.md).
-- [Closed C-star pullback](../../not-yet-classified/pullback/pullback-2.md).
+- [Exact C-star extension data](../../../../not-yet-classified/basic/cstar-extension.md).
+- [Exactness of its two maps](../../../../not-yet-classified/basic/exact.md).
+- [Outer multiplier algebra](../../../../not-yet-classified/outer/outer-multiplier.md).
+- [Outer quotient map](../../../../not-yet-classified/outer/outer-quotient-map.md).
+- [Busby homomorphism](../../../../not-yet-classified/busby-defs/busby-hom.md).
+- [Closed C-star pullback](../../../../not-yet-classified/pullback/pullback-2.md).
 
 ## Proof depends on
 
-- [Universal pullback lift](../../not-yet-classified/pullback/lift.md).
-- [Exact extension from an exact pair](../../not-yet-classified/basic/of-exact.md).
+- [Universal pullback lift](../../../../not-yet-classified/pullback/lift.md).
+- [Exact extension from an exact pair](../../../../not-yet-classified/basic/of-exact.md).
 
 ## Sources
 
