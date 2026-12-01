@@ -16,7 +16,7 @@ $$\sum_{\nu\to\nu' \in \mathcal{R}} \lambda_{\nu\to\nu'}(\vec x)\big(V(\vec x + 
 
 ## Proof sketch
 
-Item 1 is a Hart–Tweedie type truncation argument: on any finite time horizon the slack process agrees with the original one until it first reaches the boundary $\{y < \tilde\nu_{d+1}\}$, and that boundary recedes to infinity as $N$ grows. Item 2 then exchanges $N \to \infty$ and $t \to \infty$ using the uniform mixing bound $h$. The Foster–Lyapunov drift condition in item 4 gives exponential ergodicity uniformly in $N$ and integrable tails of $\tau_N$. Unlike finite-state projection, the slack construction does not create extra absorbing states, so first-passage times remain meaningful.
+Item 1 is a Hart–Tweedie type truncation argument: on any finite time horizon the slack process agrees with the original one until it first reaches the boundary $\{y < \tilde\nu_{d+1}\}$, and that boundary recedes to infinity as $N$ grows. Item 2 then exchanges $N \to \infty$ and $t \to \infty$ using the uniform mixing bound $h$. The Foster–Lyapunov drift condition in item 4 gives exponential ergodicity uniformly in $N$ and integrable tails of $\tau_N$. Unlike finite-state projection, the slack construction creates no extra absorbing states when the original network is weakly reversible (Corollary 6.1 of the source), or when the slack network is optimized and every species has a degradation reaction (Theorem 6.1), so first-passage times remain meaningful in those cases. In general it can create them: for $0 \rightleftharpoons A \to 2A$ with $w = 1$ it gives $2Y \rightleftharpoons A + Y \to 2A$, in which no reaction fires once $Y = 0$, so $A = N$ is absorbing.
 
 ## Sources
 

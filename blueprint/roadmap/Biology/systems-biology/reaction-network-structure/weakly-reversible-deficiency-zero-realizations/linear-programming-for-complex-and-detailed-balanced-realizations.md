@@ -9,7 +9,7 @@
 2. *Complex balance at $x^*$* adds the linear constraints $\sum_j a_{ij}\psi_j(x^*) - a_{ii}\psi_i(x^*) = 0$ for each complex $i$.
 3. *Detailed balance at $x^*$* adds $\psi_i(x^*)\,a_{ji} - \psi_j(x^*)\,a_{ij} = 0$ for all $i > j$, which also forces reversibility.
 
-Hence a complex (detailed) balanced realization with the given complexes exists iff the corresponding LP is feasible, which is decided in polynomial time by the auxiliary problem $\min\sum_i z_i$ subject to $Ay + z = b$, $y, z \ge 0$ (with $b \ge 0$): the LP is feasible iff this minimum is $0$. A linear objective (e.g. minimising or maximising $\sum a_{ij}$) selects sparse or dense realizations, and one network can admit several distinct detailed balanced realizations.
+Hence a complex (detailed) balanced realization with the given complexes exists iff the corresponding LP is feasible, which, like any LP, is decidable in polynomial time; the source checks it with the auxiliary problem $\min\sum_i z_i$ subject to $Ay + z = b$, $y, z \ge 0$ (with $b \ge 0$): the LP is feasible iff this minimum is $0$. A linear objective (e.g. minimising or maximising $\sum a_{ij}$) can select structurally different realizations; sparse or dense realizations (fewest or most reactions) are found by mixed-integer linear programming, which together with detailed balance is NP-hard. One network can admit several distinct detailed balanced realizations.
 
 ## Proof sketch
 

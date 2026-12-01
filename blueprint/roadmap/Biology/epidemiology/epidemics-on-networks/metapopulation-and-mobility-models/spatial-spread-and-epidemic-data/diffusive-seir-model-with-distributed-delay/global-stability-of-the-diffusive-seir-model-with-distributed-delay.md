@@ -19,13 +19,13 @@ This covers bilinear, saturated and Beddington–DeAngelis-type incidences.
 $$R_0 = \frac{\beta\alpha\,k(S_0)}{(\mu+\alpha)(\mu+\gamma+c)}, \qquad k(S_0) = \partial_I f(S_0, 0).$$
 
 1. The disease-free equilibrium $(S_0, 0, 0)$ is globally asymptotically stable if and only if $R_0 \le 1$.
-2. If $R_0 > 1$, there is a unique spatially homogeneous endemic equilibrium $(S^*, E^*, I^*)$, it is the only equilibrium besides the disease-free one, and it is globally asymptotically stable.
+2. If $R_0 > 1$, there is a unique spatially homogeneous endemic equilibrium $(S^*, E^*, I^*)$, it is the only equilibrium besides the disease-free one, and it is globally asymptotically stable for initial histories carrying infection, that is, those whose solution does not have $E = I = 0$ on $\Omega$ for all $t \ge 0$. The restriction is needed: a solution with $E = I = 0$ for all $t \ge 0$ (for instance one whose initial $E$ and $I$ vanish identically) stays infection-free and converges to the disease-free equilibrium. Theorem 3.3 of the source states global stability without this restriction and so has the same gap.
 
 Diffusion and the distributed delay therefore do not change the threshold or the global outcome of the ODE SEIR model.
 
 ## Proof sketch
 
-Well-posedness writes the system as an abstract retarded equation $u' = Au + F(u_t)$ with $A$ the Neumann Laplacian and uses the analytic semigroup $T(t)$ in the mild formulation $u(t) = T(t)\phi(0) + \int_0^t T(t-s)F(u_s)\,ds$; boundedness follows from the equation for $S + E + I$. For stability, integrate over $\Omega$ a Volterra-type Lyapunov functional. At the endemic state use a functional of the form
+Well-posedness writes the system as an abstract retarded equation $u' = Au + F(u_t)$ with $A$ the Neumann Laplacian and uses the analytic semigroup $T(t)$ in the mild formulation $u(t) = T(t)\phi(0) + \int_0^t T(t-s)F(u_s)\,ds$; boundedness follows from the equation for $S + E + I$. For stability, integrate over $\Omega$ a Volterra-type Lyapunov functional. A solution carrying infection has $E, I > 0$ on $\bar\Omega$ from some time on (strong maximum principle), so the endemic functional is defined from then on. At the endemic state use a functional of the form
 
 $$\int_\Omega\Big[S - S^* - \int_{S^*}^S\frac{f(S^*,I^*)}{f(\sigma,I^*)}d\sigma + E - E^* - E^*\ln\frac{E}{E^*} + \frac{\mu+\alpha}{\alpha}\Big(I - I^* - I^*\ln\frac{I}{I^*}\Big) + \text{delay terms}\Big]dx,$$
 

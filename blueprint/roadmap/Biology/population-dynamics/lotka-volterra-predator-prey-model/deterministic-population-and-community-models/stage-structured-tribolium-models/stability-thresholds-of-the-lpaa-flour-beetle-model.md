@@ -25,11 +25,11 @@ and globally asymptotically stable when
 
 $$1<R_0<\min\Big\{e,\ \frac{ec_1(1-\mu_a)}{c_2\mu_a}\Big\}.$$
 
-Bifurcations of $E^*$ outside these ranges, and the resulting oscillatory and chaotic regimes, are explored numerically.
+Bifurcations of $E^*$ outside these ranges are explored numerically: the LPAA model shows sustained cycles outside these ranges but, at the fitted parameters, no chaos where the LPA model is chaotic (Sections 7 and 8 of the source).
 
 ## Proof sketch
 
-At $E^0$ the linearization is a non-negative projection matrix, and by Perron–Frobenius its dominant eigenvalue is below $1$ iff $R_0<1$. The full projection matrix is dominated entrywise by the inherent one, so a comparison argument upgrades local to global stability. At $E^*$ the balance $\mu_a=b(1-\mu_l)(1-\mu_p)e^{-(c_1+c_2)A_2^*}$ gives $A_2^*=\ln R_0/(c_1+c_2)$. Local stability follows the Cushing–Zhou argument for the LPA model: the Jacobian at $E^*$ is non-negative and primitive exactly when $A_2^*<1/c_1$ and $A_2^*<\frac{1-\mu_a}{c_2\mu_a}$, which translate into the stated bounds on $R_0$. The stronger condition gives global stability. Separating callow from mature adults reproduces the laboratory observation that chaos can be induced by manipulating adult mortality and recruitment. When fitted to new laboratory census data on *Tribolium confusum*, the LPA model gave biologically implausible parameters, while the LPAA model fitted better.
+At $E^0$ the linearization is a non-negative projection matrix, and by Perron–Frobenius its dominant eigenvalue is below $1$ iff $R_0<1$. The full projection matrix is dominated entrywise by the inherent one, so a comparison argument upgrades local to global stability. At $E^*$ the balance $\mu_a=b(1-\mu_l)(1-\mu_p)e^{-(c_1+c_2)A_2^*}$ gives $A_2^*=\ln R_0/(c_1+c_2)$. Local stability follows the Cushing–Zhou argument for the LPA model: the Jacobian at $E^*$ is non-negative and primitive exactly when $A_2^*<1/c_1$ and $A_2^*<\frac{1-\mu_a}{c_2\mu_a}$, which translate into the stated bounds on $R_0$. The stronger condition gives global stability. Separating callow from mature adults removes the chaos that the LPA model predicts as adult mortality varies: at the fitted parameters the source finds no chaotic dynamics for any value of $\mu_a$ (Section 8). When fitted to new laboratory census data on *Tribolium confusum*, the LPA model gave biologically implausible parameters, while the LPAA model fitted better.
 
 ## Sources
 

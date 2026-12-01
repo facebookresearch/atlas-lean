@@ -18,7 +18,7 @@ $$
 $$
 
 globally asymptotically stable on $\mathbb{R}^3_+ \setminus \{(0, M, 0)\}$. For $\mathcal{N} \ne 1$ the globally asymptotically stable equilibrium ($\mathbf{E}_0$ if $\mathcal{N} < 1$, $\mathbf{E}^*$ if $\mathcal{N} > 1$) is exponentially stable.
-2. *(Apparent reproduction number.)* Along controlled trajectories define $\mathcal{N}_{\mathrm{app}}(t) = \mathcal{N}\,M(t)/(M(t) + \gamma M_s(t))$. If the releases ensure $\mathcal{N}_{\mathrm{app}}(t) \le \theta$ for all $t \ge T$, for some $\theta \in (0,1)$, then $(E, M, F)$ converges exponentially to $\mathbf{E}_0$, uniformly over initial conditions below a fixed upper bound.
+2. *(Apparent reproduction number.)* Along controlled trajectories define $\mathcal{N}_{\mathrm{app}}(t) = \mathcal{N}\,M(t)/(M(t) + \gamma M_s(t))$. If the releases ensure $\mathcal{N}_{\mathrm{app}}(t) \le \theta$ for all $t \ge T$, for some $\theta \in (0,1)$, then $(E, M, F)$ converges exponentially to $\mathbf{E}_0$. Here $\theta$ and $T$ may depend on the trajectory. The source's statement (Theorem 2 of the preprint) adds uniformity with respect to initial values in a bounded order interval; that cannot hold when $\theta$ and $T$ are chosen per trajectory, since a late start $T$ delays convergence arbitrarily, and its proof is a per-trajectory comparison, so the uniformity is omitted here.
 3. *(State feedback.)* If, for constants $\alpha > (\mathcal{N} - 1)/\gamma$ and $\omega > 0$,
 
 $$

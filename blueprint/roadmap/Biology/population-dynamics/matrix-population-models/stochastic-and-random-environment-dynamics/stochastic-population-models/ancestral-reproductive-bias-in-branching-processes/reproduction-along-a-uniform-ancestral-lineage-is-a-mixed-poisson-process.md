@@ -20,7 +20,7 @@ and the instantaneous reproduction rate on the lineage at time $t < T$ is
 
 $$R_T(t) = \frac{r}{1 - F_T(0)} \int_{F_{T-t}(0)}^1 F_t'(s)\, f'(s)\, ds.$$
 
-For a supercritical process $R_T(t)$ increases in $t$. For the Yule process ($p_2 = 1$, $r = 1$), $R(t) = 2\bigl(1 - (t+1)e^{-t}\bigr)/(1 - e^{-t})^2$, rising from $1$ at $t = 0$ to $2$; for the heavy-tailed law $p_k = 1/(k(k-1))$, $k \ge 2$, with $r = 1$, $R(t) = e^t$. Large-population heuristics ($k$-fold rate $r k p_k$ of size-$k$ events) are thus only the long-time limit of a time-varying bias.
+For a supercritical process without deaths ($p_0 = 0$), $R_T(t)$ increases in $t$. With deaths this can fail: for $r = 1$, $p_0 = 0.45$, $p_2 = 0.55$ and $T = 0.1$, $dR_T/dt \approx -0.13$ at $t = 0$. The source's remark after the examples of Section 4.1 states the monotonicity for every supercritical process, omitting $p_0 = 0$. For the Yule process ($p_2 = 1$, $r = 1$), $R(t) = 2\bigl(1 - (t+1)e^{-t}\bigr)/(1 - e^{-t})^2$, rising from $1$ at $t = 0$ to $2$; for the heavy-tailed law $p_k = 1/(k(k-1))$, $k \ge 2$, with $r = 1$, $R(t) = e^t$. Large-population heuristics ($k$-fold rate $r k p_k$ of size-$k$ events) are thus only the long-time limit of a time-varying bias.
 
 ## Proof sketch
 

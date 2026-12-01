@@ -22,7 +22,7 @@ is a first integral of $X_0$, so along $X$,
 
 $$\dot V = \nabla V \cdot Z = -\frac{\gamma(a+\alpha)}{x}\Big(x - \frac{\sigma}{\gamma}\Big)\Big(x - \frac{\delta}{a+\alpha}\Big) = -\frac{\gamma(a+\alpha)}{x}\Big(x - \frac{\sigma}{\gamma}\Big)^2 \le 0,$$
 
-because the choice of $a$ makes $\frac{\delta}{a+\alpha} = \frac{\sigma}{\gamma}$. By LaSalle's principle (limit points lie where $\dot V = 0$, i.e. on $x = \sigma/\gamma$, whose only invariant subset is $p_*$) and the properness of $V$ on the open quadrant, every positive trajectory converges to $p_*$. The analogy is with a damped harmonic oscillator: $V$ plays the role of energy, conserved for $X_0$ and dissipated by $Z$, and close to $p_*$ the approach is by damped oscillations.
+because the choice of $a$ makes $\frac{\delta}{a+\alpha} = \frac{\sigma}{\gamma}$. By LaSalle's principle (limit points lie where $\dot V = 0$, i.e. on $x = \sigma/\gamma$, whose only invariant subset is $p_*$) and the properness of $V$ on the open quadrant, every positive trajectory converges to $p_*$. The analogy is with a damped harmonic oscillator: $V$ plays the role of energy, conserved for $X_0$ and dissipated by $Z$, and close to $p_*$ the approach is by damped oscillations when $(\gamma\delta/\sigma)^2 < 4\sigma a$ (the Jacobian at $p_*$ has trace $-\gamma\delta/\sigma$ and determinant $\sigma a$; otherwise $p_*$ is a stable node, for example at $\alpha = \beta = \gamma = \sigma = 1$, $\delta = 1.1$).
 
 ## Sources
 
