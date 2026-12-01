@@ -15,5 +15,6 @@ Distances between genomes under rearrangement operations (signed and unsigned re
 - [Weighted double-cut-and-join distance](weighted-double-cut-and-join-distance/README.md)
 - [Distance estimation under the fragile breakage model](fragile-breakage-model-distance-estimation/README.md)
 - [Greedy breakpoint algorithm for sorting by reversals: further results](greedy-breakpoint-bound-for-unsigned-sorting-by-reversals-further-results.md)
+- [Sigma k double distance](sigma-k-double-distance/README.md)
 - [Maximum likelihood inversion distance from random walks on a rearrangement group](maximum-likelihood-inversion-distance-from-random-walks-on-a-rearrangement-group.md)
 - [Rearrangement actions on circular genomes](rearrangement-actions-on-circular-genomes/README.md)

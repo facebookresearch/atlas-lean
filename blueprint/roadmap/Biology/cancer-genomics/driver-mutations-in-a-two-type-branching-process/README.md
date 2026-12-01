@@ -3,6 +3,9 @@
 Discrete-time branching models of a tumour that acquires one additional driver mutation, with exponential or density-limited resident growth.
 
 - [Survival probability of a tumour lineage in a discrete-time branching process](survival-probability-of-a-tumour-lineage-in-a-discrete-time-branching-process.md)
+- [Clone growth rate from coalescence times](clone-growth-rate-from-coalescence-times/README.md)
+- [Sequential mutations in growing populations](sequential-mutations-in-growing-populations/README.md)
+- [Single-cell mutational burden in cell lineage trees](single-cell-mutational-burden-in-cell-lineage-trees/README.md)
 
 ## Subtopics
 
@@ -12,6 +15,4 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Multistage progression from homeostatic tissue](multistage-progression-from-homeostatic-tissue/README.md)
 - [Mutability landscapes of tumour subclones](mutability-landscapes-of-tumour-subclones/README.md)
 - [Subtype-specific pathway linear progression](subtype-specific-pathway-linear-progression/README.md)
-- [Clone growth rate from coalescence times](clone-growth-rate-from-coalescence-times/README.md)
-- [Sequential mutations in growing populations](sequential-mutations-in-growing-populations/README.md)
-- [Single-cell mutational burden in cell lineage trees](single-cell-mutational-burden-in-cell-lineage-trees/README.md)
+- [Stochastic models of tumour growth and mutation](stochastic-models-of-tumour-growth-and-mutation/README.md)
