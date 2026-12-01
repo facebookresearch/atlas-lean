@@ -27,7 +27,7 @@ width of an open vertical strip, every subset of that strip avoids the pattern.
   `MathlibExt.Combinatorics.ContinuousTuran`.
 -/
 
-namespace MetaMathlibExt.ContinuousTuran
+namespace MetaMathlibExt
 
 open MeasureTheory Set
 
@@ -53,4 +53,4 @@ public theorem not_pointSetContainsPattern_of_fst_gap {S P : Set (ℝ × ℝ)} {
   have hdist := hgap.trans (hf q hq p hp hpq)
   linarith
 
-end MetaMathlibExt.ContinuousTuran
+end MetaMathlibExt

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.ContinuousTuran
+import MathlibExt.Algebra.Order.Floor.DivStep
 import MathlibExt.Combinatorics.ContinuousTuranAvoidance
 import Mathlib.Topology.MetricSpace.Infsep
 
@@ -30,7 +31,7 @@ and by the containment of a singleton in every nonempty competitor, respectively
 * The cell construction follows the same geometry as `le_opxD_of_cells` in
   `MathlibExt.Combinatorics.ContinuousTuran` and `cells_lower` in
   `MathlibExt.Combinatorics.ContinuousTuranGrid`. It reuses `Nat.floor_div_lt_floor_div_of_add_le`
-  from `MathlibExt.Combinatorics.ContinuousTuran`.
+  from `MathlibExt.Algebra.Order.Floor.DivStep`.
 -/
 
 namespace MetaMathlibExt
@@ -58,9 +59,9 @@ $P \subseteq \mathbb{R}^2$, $\mathrm{ex}(n, M_P)$ is the largest number of cells
 $n \times n$ grid $\{0, \dots, n - 1\}^2$ forming a set that does not contain $P$ (cells contain
 $P$ when there are strictly increasing maps from the $x$-coordinates of $P$ to columns and from the
 $y$-coordinates of $P$ to rows that send every point of $P$ to a cell of the set), and $0$ if there
-is no such set (as for $P = \emptyset$). For finite $P$ this is the 0-1 matrix extremal function
-$\mathrm{ex}(n, M_P)$, the maximum number of ones in an $n \times n$ 0-1 matrix that does not
-contain the 0-1 matrix $M_P$ of $P$.
+is no such set (as for $P = \emptyset$). For nonempty finite $P$ this is the 0-1 matrix extremal
+function $\mathrm{ex}(n, M_P)$, the maximum number of ones in an $n \times n$ 0-1 matrix that
+does not contain the 0-1 matrix $M_P$ of $P$.
 
 Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 1
 (definitions of `ex(n, M)` and of `M_P`). -/
@@ -106,7 +107,7 @@ public theorem patternEx_le_sq (n : ℕ) (P : Set (ℝ × ℝ)) : patternEx n P 
   simpa [sq] using Finset.card_le_card hA
 
 /-- **A nontrivial pattern leaves at least one cell available.** If $n>0$ and $P$ has at least
- two distinct points, then $\operatorname{ex}(n,M_P)\ge 1$: a single cell cannot contain $P$. -/
+two distinct points, then $\operatorname{ex}(n,M_P)\ge 1$: a single cell cannot contain $P$. -/
 public theorem one_le_patternEx_of_nontrivial {n : ℕ} (hn : 0 < n) {P : Set (ℝ × ℝ)}
     (hP : P.Nontrivial) : 1 ≤ patternEx n P := by
   refine le_csSup ⟨n ^ 2, ?_⟩ ⟨{(0, 0)}, ?_, by simp, ?_⟩
@@ -182,7 +183,7 @@ private theorem card_mul_sq_le_opx_of_avoids {P : Set (ℝ × ℝ)} {n : ℕ} {�
       change (index (f p.1), index (g p.2)) ∈ (A : Set (ℕ × ℕ))
       rwa [hindex hmem.1, hindex hmem.2]
   rw [← hvol]
-  exact ContinuousTuran.volume_real_le_opx_of_avoids
+  exact volume_real_le_opx_of_avoids
     (isOpen_biUnion fun a _ => hopen a) hUn havoids
 
 /-- **Lower bound for continuous Turán numbers of finite patterns.** Let $P$ be a finite subset of
