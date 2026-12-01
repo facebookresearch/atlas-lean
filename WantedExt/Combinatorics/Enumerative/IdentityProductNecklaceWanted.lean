@@ -22,6 +22,7 @@ public import MathlibExt.Data.Int.GCD
 public import MathlibExt.FieldTheory.Finite.NormalBasisTraceZero
 public import MathlibExt.FieldTheory.FiniteFieldNormalBasis
 public import MathlibExt.FieldTheory.NormalBasisFrobeniusRotation
+public import MathlibExt.FieldTheory.Finite.TraceZeroNecklaces
 
 /-!
 # Necklaces over a group with identity product
@@ -186,21 +187,6 @@ public theorem_wanted normalBasisMap_rotation_iff_conj (n : ℕ)
       minpoly F (∑ i, a i • β ^ (Fintype.card F ^ (i : ℕ))) =
         minpoly F (∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ)))
 
-/-- **Trace-zero Galois orbits and zero-sum necklaces.** Let $K$ be a finite field extension
-of a finite field $F$ and $n = [K : F]$. For $z \in K$ let its Galois orbit be the set of all
-$\sigma(z)$ with $\sigma$ an automorphism of $K$ fixing $F$, and for
-$a = (a_0, \dots, a_{n-1}) \in F^n$ let its rotation orbit be the set of its cyclic rotations
-$(a_m, a_{m+1}, \dots, a_{m+n-1})$, $m \ge 0$, with indices taken mod $n$. The number of Galois
-orbits of elements $z \in K$ with $\operatorname{Tr}_{K/F}(z) = 0$ equals the number of rotation
-orbits of tuples $a \in F^n$ with $a_0 + a_1 + \dots + a_{n-1} = 0$.
-
-Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
-Journal of Integer Sequences 29 (2026), Article 26.4.6, Corollary 31
-(`jis-2026-26.4.6-cor-31`). -/
-public theorem_wanted card_traceZero_conjClasses (n : ℕ) (hn : Module.finrank F K = n) :
-    Set.ncard {O : Set K | ∃ z, Algebra.trace F K z = 0 ∧
-        O = Set.range (fun σ : K ≃ₐ[F] K => σ z)} =
-      Set.ncard {O : Set (Fin n → F) | ∃ a, ∑ i, a i = 0 ∧ O = tupleRotationOrbit a}
 
 /-- **Trace-zero Galois orbits of full size and aperiodic zero-sum necklaces.** Let $K$ be a
 finite field extension of a finite field $F$ and $n = [K : F]$. For $z \in K$ let its Galois
