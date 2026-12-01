@@ -109,7 +109,7 @@ private lemma hasDerivAt_phase {L : ℝ} (x : ℝ) :
 lemma clampedClampedMode_zero (L : ℝ) : clampedClampedMode L 0 = 0 := by
   simp [clampedClampedMode]
 
-/-- The clamped-clamped mode vanishes at the right support. -/
+/-- For `L ≠ 0`, the clamped-clamped mode vanishes at the right support `x = L`. -/
 lemma clampedClampedMode_length {L : ℝ} (hL : L ≠ 0) :
     clampedClampedMode L L = 0 := by
   have hph : 2 * Real.pi * L / L = 2 * Real.pi := by field_simp
