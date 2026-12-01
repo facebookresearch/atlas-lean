@@ -49,6 +49,9 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTribonacciT
 public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionPentaTribSecond
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibMulPenta
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumNegOnePowSubOdd
 
 set_option autoImplicit false
 
@@ -127,22 +130,6 @@ Corollaries 9 and 16. -/
 theorem_wanted sum_fib_mul_tetra (n : ℕ) :
     ∑ j ∈ Finset.range (n + 1), fibStep 2 j * fibStep 4 (n - j) =
       fibStep 4 (n + 1) + fibStep 4 (n - 1) - fibStep 2 (n + 1)
-
-/-- **Convolution of the Fibonacci and pentanacci numbers.** Write $F_n$ for the Fibonacci numbers
-and $P_n$ for the pentanacci numbers (the Fibonacci $m$-step numbers $F^{(m)}_n$ with $m = 2$ and
-$m = 5$). For every integer $n \ge 0$,
-$2 \sum_{j=0}^{n} F_j P_{n-j} = P_{n+2} + P_{n-1} - F_{n+2}$, where $P_{n-1}$ is read as
-$P_0 = 0$ when $n = 0$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 9. -/
-theorem_wanted two_mul_sum_fib_mul_penta (n : ℕ) :
-    2 * ∑ j ∈ Finset.range (n + 1),
-        fibStep 2 j * fibStep 5 (n - j) =
-      fibStep 5 (n + 2) + fibStep 5 (n - 1) - fibStep 2 (n + 2)
 
 /-- **Convolution of the pentanacci and tribonacci numbers.** Write $P_n$ for the pentanacci
 numbers and $T_n$ for the tribonacci numbers (the Fibonacci $m$-step numbers $F^{(m)}_n$ with
@@ -231,43 +218,6 @@ theorem_wanted sum_neg_one_pow_sub_even (m n : ℕ)
       (-1 : ℤ) ^ (n + 1) *
         ∑ j ∈ Finset.range (n - 2 * m + 2),
           fibStep (2 * m) j * fibStep (2 * m - 2) (n - 2 * m + 1 - j)
-
-/-- **Alternating sums of differences of odd-order Fibonacci step numbers.** Let $F^{(k)}_j$ be
-the $j$-th Fibonacci $k$-step number: the sequence starts $F^{(k)}_0 = 0$, $F^{(k)}_1 = 1$, and each
-later term is the sum of the $k$ terms before it (terms of negative index being $0$). For all
-natural numbers $m$ and $n$ with $m \ge 1$ and $n \ge 2m$,
-
-$$\sum_{j=0}^{n-1} (-1)^{j+1} \bigl(F^{(2m+1)}_j - F^{(2m-1)}_j\bigr) =
-(-1)^n \sum_{j=0}^{n-2m} F^{(2m+1)}_j \, F^{(2m-1)}_{n-2m-j}.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 17. -/
-theorem_wanted sum_neg_one_pow_sub_odd (m n : ℕ)
-    (hm : 1 ≤ m) (hn : 2 * m ≤ n) :
-    ∑ j ∈ Finset.range n, (-1 : ℤ) ^ (j + 1) *
-        (fibStep (2 * m + 1) j - fibStep (2 * m - 1) j) =
-      (-1 : ℤ) ^ n *
-        ∑ j ∈ Finset.range (n - 2 * m + 1),
-          fibStep (2 * m + 1) j * fibStep (2 * m - 1) (n - 2 * m - j)
-
-/-- **Convolution of the pentanacci and tribonacci numbers, second closed form.** Write $P_n$ for
-the pentanacci numbers and $T_n$ for the tribonacci numbers (the Fibonacci $m$-step numbers
-$F^{(m)}_n$ with $m = 5$ and $m = 3$). For every integer $n \ge 0$,
-$2 \sum_{j=0}^{n} P_j T_{n-j} = -P_{n+7} + 2P_{n+6} - P_{n+5} + 2P_{n+4} + P_{n+3} - T_{n+4} +
-T_{n+2}$.
-
-The source prints this identity with a factor $1/2$; it is stated here multiplied by $2$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 18. -/
-theorem_wanted two_mul_sum_penta_mul_trib' (n : ℕ) :
-    2 * ∑ j ∈ Finset.range (n + 1),
-        fibStep 5 j * fibStep 3 (n - j) =
-      -fibStep 5 (n + 7) + 2 * fibStep 5 (n + 6) -
-        fibStep 5 (n + 5) + 2 * fibStep 5 (n + 4) +
-        fibStep 5 (n + 3) - fibStep 3 (n + 4) + fibStep 3 (n + 2)
 
 /-- **Convolution of the $m$-step and $(m-2)$-step Fibonacci numbers via Jacobsthal numbers.**
 Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$, $F^{(m)}_1 = 1$, and each
