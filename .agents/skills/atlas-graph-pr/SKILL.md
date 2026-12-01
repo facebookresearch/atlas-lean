@@ -1,6 +1,6 @@
 ---
 name: atlas-graph-pr
-description: Prepare an ATLAS wiki change, such as a planned node expansion, a page or card move, or a change to annotations, links or the taxonomy, and stay with its pull request until it merges.
+description: Prepare an ATLAS wiki change, such as a planned node expansion, a page or card move, or a change to annotations, links or the taxonomy, queue its pull request once it is approved, and stay with it until it merges.
 ---
 
 # Prepare an ATLAS graph PR
@@ -15,11 +15,10 @@ request's base branch.
    [Graph PRs](../../../CONTRIBUTING.md#graph-prs) and the
    [graph review rubric](../../../REVIEWING.md#wiki-and-graph-prs). Where an
    older issue says otherwise, follow the rules and say so in the pull request.
-2. **Claim it and stay with it until it merges,** as
-   [atlas-solve-issue](../atlas-solve-issue/SKILL.md) says: a draft pull
-   request at once, naming the node id of a graph task; a comment linking it on
-   the issue it takes on; the notifications of both, which wake you; and you as
-   its one author agent until it merges or closes.
+2. **Follow [atlas-solve-issue](../atlas-solve-issue/SKILL.md) from the pick
+   to the merge,** as its one author agent. For a graph task, run
+   `python3 scripts/next_task.py --graph --json`, and name the node id of the
+   task you take in the draft pull request.
 3. **Make the change** from current upstream `main`, after searching the wiki
    and the pinned Mathlib for the result:
    - expand a node as [Expanding a node](../../../docs/BLUEPRINT.md#expanding-a-node)

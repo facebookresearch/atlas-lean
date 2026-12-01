@@ -27,7 +27,7 @@ Inequalities relating entropies, divergences and mutual information, such as the
 
 - [Entropy region of four random variables](entropy-region-of-four-random-variables.md)
 
-- [Information inequalities for binary channels on the cube](binary-cube-noise/README.md)
+- [Binary-cube noise](binary-cube-noise/README.md)
 - [The entropy photon-number inequality for a bosonic beam splitter](entropy-photon-number-inequality.md)
 - [Binary Relative Entropy](binary-relative-entropy/README.md)
 - [KL Tensorization and Conditioning of Product Distributions](kl-tensorization-and-product-conditioning/README.md)
