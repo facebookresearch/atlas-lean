@@ -209,4 +209,105 @@ public theorem sum_choose_sub_harmonic_diff_stirling_dual (n r : ℕ) (t : ℂ)
     rw [show (k : ℂ) - (n - t) + 1 = t - n + k + 1 by ring]
     ring
 
+/-- **Power sums of $\binom{t}{k}(H_t - H_{t-k})$ for exponents up to three.** Let $n$ be a
+natural number and $t$ a complex number that is not an integer. For complex $x$ write
+$\binom{x}{k} = x(x-1)\cdots(x-k+1)/k!$, and write $H_x = \psi(x+1) + \gamma$, where $\psi$ is
+the digamma function and $\gamma$ is the Euler–Mascheroni constant (only differences
+$H_x - H_y = \psi(x+1) - \psi(y+1)$ occur below). For natural $r$ let
+$L_r = \sum_{k=0}^{n} (-1)^k k^r \binom{t}{k} (H_t - H_{t-k})$ (with $0^0 = 1$), and for natural
+$j$ let $A_j = \binom{n-t}{n-j} (H_{j-t} - H_{n-t})$ if $j \le n$ and $A_j = 0$ if $j > n$. Then
+$L_0 = A_0$, $L_1 = -A_1 + n A_0$, $L_2 = 2 A_2 - (2n-1) A_1 + n^2 A_0$ and
+$L_3 = -6 A_3 + 6(n-1) A_2 - (3n^2 - 3n + 1) A_1 + n^3 A_0$.
+
+These are the cases $r = 0, 1, 2, 3$ of the paper's Theorem 4.
+
+Source: Kunle Adegoke and Robert Frontczak, *Three Classes of Combinatorial Sums Involving
+Central Binomial Coefficients and Harmonic Numbers*, INTEGERS 26 (2026), Article A109,
+Proposition 1 (`integers-2026-A109-prop-1`). -/
+public theorem sum_choose_harmonic_diff_pow_le_three (n : ℕ) (t : ℂ)
+    (ht : ∀ m : ℤ, t ≠ m) :
+    let L : ℕ → ℂ := fun r => ∑ k ∈ range (n + 1),
+      (-1 : ℂ) ^ k * (k : ℂ) ^ r * Ring.choose t k *
+        (Complex.digamma (t + 1) - Complex.digamma (t - k + 1))
+    let A : ℕ → ℂ := fun j => if n < j then 0 else Ring.choose ((n : ℂ) - t) (n - j) *
+      (Complex.digamma (j - t + 1) - Complex.digamma (n - t + 1))
+    L 0 = A 0 ∧ L 1 = -A 1 + n * A 0 ∧ L 2 = 2 * A 2 - (2 * n - 1) * A 1 + n ^ 2 * A 0 ∧
+      L 3 = -6 * A 3 + 6 * (n - 1) * A 2 - (3 * n ^ 2 - 3 * n + 1) * A 1 + n ^ 3 * A 0 := by
+  dsimp only
+  -- Work with the reflected index, absorbing the sign introduced by reflection.
+  let weight (k : ℕ) : ℂ := (-1) ^ n * (-1) ^ k * Ring.choose t (n - k) *
+    (Complex.digamma (t + 1) - Complex.digamma (t - n + k + 1))
+  let moment (r : ℕ) : ℂ := ∑ k ∈ range (n + 1), (k : ℂ) ^ r * weight k
+  let L (r : ℕ) : ℂ := ∑ k ∈ range (n + 1),
+    (-1 : ℂ) ^ k * (k : ℂ) ^ r * Ring.choose t k *
+      (Complex.digamma (t + 1) - Complex.digamma (t - k + 1))
+  let A (j : ℕ) : ℂ := if n < j then 0 else Ring.choose ((n : ℂ) - t) (n - j) *
+    (Complex.digamma (j - t + 1) - Complex.digamma (n - t + 1))
+  change L 0 = A 0 ∧ L 1 = -A 1 + n * A 0 ∧
+    L 2 = 2 * A 2 - (2 * n - 1) * A 1 + n ^ 2 * A 0 ∧
+    L 3 = -6 * A 3 + 6 * (n - 1) * A 2 - (3 * n ^ 2 - 3 * n + 1) * A 1 + n ^ 3 * A 0
+  have hreflect (r : ℕ) : L r = ∑ k ∈ range (n + 1), ((n : ℂ) - k) ^ r * weight k := by
+    dsimp only [L]
+    rw [← sum_range_reflect (n := n + 1), Nat.add_sub_cancel]
+    apply sum_congr rfl
+    intro k hk
+    have hkn := Nat.le_of_lt_succ (mem_range.mp hk)
+    have hsign : (-1 : ℂ) ^ (n - k) = (-1) ^ n * (-1) ^ k := by
+      rw [← pow_add, show n + k = n - k + 2 * k by omega, pow_add, pow_mul]
+      norm_num
+    dsimp only [weight]
+    rw [hsign, Nat.cast_sub hkn, show t - ((n : ℂ) - k) + 1 = t - n + k + 1 by ring]
+    ring
+  have hcancel : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by
+    rw [← pow_add, ← two_mul, pow_mul]
+    norm_num
+  -- Zero extension accounts for all boundary cases n < 3 in the same calculation.
+  have hmom (r : ℕ) : moment r = ∑ j ∈ range (r + 1),
+      (j.factorial : ℂ) * (Nat.stirlingSecond r j : ℂ) * A j := by
+    calc
+      _ = (-1 : ℂ) ^ n * ∑ k ∈ range (n + 1),
+          (-1 : ℂ) ^ k * Ring.choose t (n - k) * (k : ℂ) ^ r *
+            (Complex.digamma (t + 1) - Complex.digamma (t - n + k + 1)) := by
+        rw [mul_sum]
+        exact sum_congr rfl fun k _ => by dsimp only [weight]; ring
+      _ = ∑ j ∈ range (min r n + 1),
+          (j.factorial : ℂ) * (Nat.stirlingSecond r j : ℂ) * A j := by
+        rw [sum_choose_sub_harmonic_diff_stirling n r t ht, ← mul_assoc, hcancel, one_mul]
+        apply sum_congr rfl
+        intro j hj
+        have hjn : j ≤ n := le_trans (Nat.le_of_lt_succ (mem_range.mp hj)) (min_le_right r n)
+        simp [A, not_lt_of_ge hjn, mul_assoc]
+      _ = _ := by
+        apply sum_subset (range_mono (Nat.succ_le_succ (min_le_left r n)))
+        intro j hj hmin
+        simp only [mem_range] at hj hmin
+        simp [A, show n < j by omega]
+  have h0 : moment 0 = A 0 := by rw [hmom]; norm_num [sum_range_succ, Nat.stirlingSecond]
+  have h1 : moment 1 = A 1 := by rw [hmom]; norm_num [sum_range_succ, Nat.stirlingSecond]
+  have h2 : moment 2 = A 1 + 2 * A 2 := by
+    rw [hmom]; norm_num [sum_range_succ, Nat.stirlingSecond]
+  have h3 : moment 3 = A 1 + 6 * A 2 + 6 * A 3 := by
+    rw [hmom]; norm_num [sum_range_succ, Nat.stirlingSecond]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [hreflect]
+    exact h0
+  · calc
+      L 1 = (n : ℂ) * moment 0 - moment 1 := by
+        rw [hreflect]
+        simp only [moment, mul_sum, ← sum_sub_distrib]
+        exact sum_congr rfl fun _ _ => by ring
+      _ = _ := by rw [h0, h1]; ring
+  · calc
+      L 2 = (n : ℂ) ^ 2 * moment 0 - 2 * n * moment 1 + moment 2 := by
+        rw [hreflect]
+        simp only [moment, mul_sum, ← sum_sub_distrib, ← sum_add_distrib]
+        exact sum_congr rfl fun _ _ => by ring
+      _ = _ := by rw [h0, h1, h2]; ring
+  · calc
+      L 3 = (n : ℂ) ^ 3 * moment 0 - 3 * n ^ 2 * moment 1 + 3 * n * moment 2 - moment 3 := by
+        rw [hreflect]
+        simp only [moment, mul_sum, ← sum_add_distrib, ← sum_sub_distrib]
+        exact sum_congr rfl fun _ _ => by ring
+      _ = _ := by rw [h0, h1, h2, h3]; ring
+
 end MetaMathlibExt

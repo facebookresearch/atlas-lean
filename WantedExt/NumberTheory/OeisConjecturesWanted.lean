@@ -51,23 +51,13 @@ public import MathlibExt.Combinatorics.Words.AvoidZZ1Z
 public import MathlibExt.NumberTheory.FloorSumCubeRoots
 public import MathlibExt.NumberTheory.SizeChooseTwoPow
 public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountEqGenFun
+public import MathlibExt.NumberTheory.OeisConjecturesLatticeCountLeThree
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.OeisConjecturesWanted
-
-/-- `a_{n,k}^{(m)}`: the number of integer points
-`(x_1, …, x_m)` with `max |x_i| ≤ k` and
-`∑ |x_i| ≤ n`.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Section 2. -/
-def latticeCountLe (m k n : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin m => Finset.Icc (-(k : ℤ)) k).filter
-    (fun x => ∑ i, |x i| ≤ (n : ℤ))).card
 
 /-- `b_{1,1}^{(2)} = 4`: the points `(±1, 0)`,
 `(0, ±1)`.
@@ -86,28 +76,6 @@ the OEIS", Journal of Integer Sequences 28 (2025),
 Article 25.4.3, Section 2. -/
 theorem latticeCountLe_three_one_one : latticeCountLe 3 1 1 = 7 := by
   decide +kernel
-
-/-- **Corollary 2**: `3 a_{n,k}^{(3)}` equals
-`4n^3 + 6n^2 + 8n + 3` for `0 ≤ n < k`;
-`12k^3 - 36k^2n + 36kn^2 - 8n^3 + 6n^2 + 6k + 2n + 3`
-for `k ≤ n < 2k`;
-`-84k^3 + 108k^2n - 36kn^2 + 4n^3 - 72k^2 + 72nk
-  - 12n^2 - 6k + 8n + 3` for `2k ≤ n < 3k`; and
-`24k^3 + 36k^2 + 18k + 3` otherwise.
-
-Source: Sela Fried, "Proofs of Several Conjectures From
-the OEIS", Journal of Integer Sequences 28 (2025),
-Article 25.4.3, Corollary 2. -/
-theorem_wanted latticeCountLe_three (k n : ℕ) :
-    3 * (latticeCountLe 3 k n : ℤ) =
-      if n < k then 4 * (n : ℤ) ^ 3 + 6 * n ^ 2 + 8 * n + 3
-      else if n < 2 * k then
-        12 * (k : ℤ) ^ 3 - 36 * k ^ 2 * n + 36 * k * n ^ 2 - 8 * n ^ 3 +
-          6 * n ^ 2 + 6 * k + 2 * n + 3
-      else if n < 3 * k then
-        -84 * (k : ℤ) ^ 3 + 108 * k ^ 2 * n - 36 * k * n ^ 2 + 4 * n ^ 3 -
-          72 * k ^ 2 + 72 * n * k - 12 * n ^ 2 - 6 * k + 8 * n + 3
-      else 24 * (k : ℤ) ^ 3 + 36 * k ^ 2 + 18 * k + 3
 
 /-- The number `f_k(n)` of words `w` of length `n` over
 a `k`-letter alphabet in which no repeating letter
