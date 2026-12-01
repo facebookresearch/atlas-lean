@@ -22,6 +22,8 @@ public import MathlibExt.NumberTheory.RFibonacciPolynomialSum
 public import MathlibExt.NumberTheory.RLucasPolynomial
 public import MathlibExt.NumberTheory.RLucasPolynomialAlternatingSum
 public import MathlibExt.NumberTheory.RFibonacciPolynomialNegRFibonacciEqSumRoots
+public import MathlibExt.NumberTheory.RFibonacciPolynomialBinet
+public import MathlibExt.NumberTheory.PQRLucasSecondDifference
 
 namespace MetaMathlibExt
 
@@ -69,26 +71,6 @@ public theorem_wanted sum_neg_one_pow_mul_rFibonacciPolynomial {K : Type*} [Fiel
               (-1) ^ (n + j - r - 1) * rFibonacciPolynomial r x y (n + j - r))
         / (1 + x + (-1) ^ r * y)
 
-/-- **Binet formula for the $r$-Fibonacci polynomials (distinct zeros).** Let $K$ be a field, let
-$r \ge 1$ be a natural number and let $x, y \in K$. Suppose that
-$t^{r+1} - x t^r - y = \prod_{k=0}^{r} (t - \alpha_k)$ in $K[t]$, where
-$\alpha_0, \dots, \alpha_r \in K$ are pairwise distinct. Then for every $n \ge 0$ the
-$r$-Fibonacci polynomials $U^{(r)}_n(x, y)$ satisfy
-$$U^{(r)}_{n+1}(x, y) = \sum_{k=0}^{r} \frac{\alpha_k^{n+1}}{(r+1) \alpha_k - r x}.$$
-
-The paper's hypothesis $y \ne -\frac{1}{r} \left( \frac{rx}{r+1} \right)^{r+1}$ is replaced by the
-distinctness of the zeros it is meant to guarantee (it does not exclude the multiple zero $0$
-when $y = 0$, $r \ge 2$).
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 1 (`integers-2025-A38-thm-1`). -/
-public theorem_wanted rFibonacciPolynomial_eq_sum_roots {K : Type*} [Field K] {r : ℕ}
-    (hr : 1 ≤ r) (x y : K) (α : Fin (r + 1) → K) (hα : Function.Injective α)
-    (hP : (Polynomial.X ^ (r + 1) - Polynomial.C x * Polynomial.X ^ r - Polynomial.C y
-      : Polynomial K) = ∏ k, (Polynomial.X - Polynomial.C (α k))) (n : ℕ) :
-    rFibonacciPolynomial r x y (n + 1)
-      = ∑ k, α k ^ (n + 1) / ((r + 1) * α k - r * x)
 
 /-- **Binet formula for the $r$-Lucas polynomials (distinct zeros).** Let $K$ be a field, let
 $r \ge 1$ and $s$ be natural numbers, and let $x, y \in K$. Suppose that
@@ -173,84 +155,9 @@ public theorem_wanted rLucasPolynomial_eq_of_double_root {K : Type*} [Field K]
               (∏ k, (Polynomial.X - Polynomial.C (β k))).eval α)
         + ∑ k, β k ^ n * ((s + 1) * β k - s * x) / ((r + 1) * β k - r * x)
 
-/-- **First-kind (p, q)-Lucas polynomials.** Let $R$ be a commutative semiring, let $r$, $s$ and
-$m$ be natural numbers, let $x, y, p, q \in R$, and write $[a, b]_{p,q}$ for the
-$(p, q)$-binomial coefficients. The first-kind $(p, q)$-analogue $V^{(r,s)}_n(x, y, p, q, m)$ of
-the $r$-Lucas polynomial of type $s$, written $V_n$, is defined by $V_0 = s + 1$ and, for
-$n \ge 1$,
-$$
-V_n = \sum_{k=0}^{\lfloor n/(r+1) \rfloor} p^{\binom{n-(r+1)k}{2}} q^{(m+1)\binom{k}{2}}\,
-c_{n,k}\,x^{n-(r+1)k} y^k,
-$$
-where $c_{n,0} = [n, 0]_{p,q}$ and, for $k \ge 1$,
-$c_{n,k} = [n - rk, k]_{p,q} + s\,p^{n-(r+1)k} [n - rk - 1, k - 1]_{p,q}$.
 
-The paper writes $c_{n,k}$ as
-$[n - rk, k]_{p,q} (1 + s\,p^{n-(r+1)k} [k]_{p,q} / [n - rk]_{p,q})$, with $[a]_{p,q}$ the
-$(p, q)$-numbers; the division-free form is the first step of the paper's proof of Theorem 3
-and agrees with it whenever $[n - rk]_{p,q} \ne 0$.
 
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Definition 2. -/
-public def pqRLucas {R : Type*} [CommSemiring R] (r s : ℕ) (x y p q : R) (m : ℕ) : ℕ → R
-  | 0 => (s : R) + 1
-  | n + 1 => ∑ k ∈ Finset.range ((n + 1) / (r + 1) + 1),
-      p ^ (n + 1 - (r + 1) * k).choose 2 * q ^ ((m + 1) * k.choose 2) *
-        (pqBinomial p q (n + 1 - r * k) k +
-          if k = 0 then 0 else s * p ^ (n + 1 - (r + 1) * k) * pqBinomial p q (n - r * k) (k - 1)) *
-        x ^ (n + 1 - (r + 1) * k) * y ^ k
 
-/-- **Initial value of the first-kind (p, q)-Lucas polynomials.** Let $R$ be a commutative
-semiring, let $r$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in R$. The first-kind
-$(p, q)$-analogue $V^{(r,s)}_n(x, y, p, q, m)$ of the $r$-Lucas polynomial of type $s$ satisfies
-$V^{(r,s)}_0(x, y, p, q, m) = s + 1$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Definition 2. -/
-public theorem pqRLucas_zero {R : Type*} [CommSemiring R] (r s : ℕ) (x y p q : R) (m : ℕ) :
-    pqRLucas r s x y p q m 0 = (s : R) + 1 := rfl
-
-/-- **Second-kind (p, q)-Lucas polynomials.** Let $K$ be a field, let $r$, $s$ and $m$ be natural
-numbers, let $x, y, p, q \in K$, and write $[a, b]_{p,q}$ for the $(p, q)$-binomial
-coefficients. The second-kind $(p, q)$-analogue $\mathbb{V}^{(r,s)}_n(x, y, p, q, m)$ of the
-$r$-Lucas polynomial of type $s$, written $\mathbb{V}_n$, is defined by $\mathbb{V}_0 = s + 1$
-and, for $n \ge 1$,
-$$
-\mathbb{V}_n = \sum_{k=0}^{\lfloor n/(r+1) \rfloor}
-\frac{p^{\binom{n-(r+1)k}{2}} q^{\binom{k+1}{2} + m\binom{k}{2}}}{p^k}\,
-d_{n,k}\,x^{n-(r+1)k} y^k,
-$$
-where $d_{n,0} = [n, 0]_{p,q}$ and, for $k \ge 1$,
-$d_{n,k} = [n - rk, k]_{p,q} + s\,q^{n-(r+1)k} [n - rk - 1, k - 1]_{p,q}$. Division by $0$ is
-read as $0$, so for $p = 0$ every term with $k \ge 1$ vanishes.
-
-The paper writes $d_{n,k}$ as
-$[n - rk, k]_{p,q} (1 + s\,q^{n-(r+1)k} [k]_{p,q} / [n - rk]_{p,q})$, with $[a]_{p,q}$ the
-$(p, q)$-numbers; the two agree whenever $[n - rk]_{p,q} \ne 0$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Definition 2. -/
-public def pqRLucasSecond {K : Type*} [Field K] (r s : ℕ) (x y p q : K) (m : ℕ) : ℕ → K
-  | 0 => (s : K) + 1
-  | n + 1 => ∑ k ∈ Finset.range ((n + 1) / (r + 1) + 1),
-      p ^ (n + 1 - (r + 1) * k).choose 2 * q ^ ((k + 1).choose 2 + m * k.choose 2) / p ^ k *
-        (pqBinomial p q (n + 1 - r * k) k +
-          if k = 0 then 0 else s * q ^ (n + 1 - (r + 1) * k) * pqBinomial p q (n - r * k) (k - 1)) *
-        x ^ (n + 1 - (r + 1) * k) * y ^ k
-
-/-- **Initial value of the second-kind (p, q)-Lucas polynomials.** Let $K$ be a field, let $r$,
-$s$ and $m$ be natural numbers, and let $x, y, p, q \in K$. The second-kind $(p, q)$-analogue
-$\mathbb{V}^{(r,s)}_n(x, y, p, q, m)$ of the $r$-Lucas polynomial of type $s$ satisfies
-$\mathbb{V}^{(r,s)}_0(x, y, p, q, m) = s + 1$.
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Definition 2. -/
-public theorem pqRLucasSecond_zero {K : Type*} [Field K] (r s : ℕ) (x y p q : K) (m : ℕ) :
-    pqRLucasSecond r s x y p q m 0 = (s : K) + 1 := rfl
 
 /-- **Splitting formula for first-kind (p, q)-Lucas polynomials.** Let $K$ be a field, let
 $r \ge 1$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in K$ with $p \ne 0$ and
@@ -291,41 +198,7 @@ public theorem_wanted pqRLucasSecond_eq_pqRFibonacci_add {K : Type*} [Field K] {
       = pqRFibonacci r (x / p) (y / p) p q m (n + 1)
         + s * y * (q / p) ^ (n - r) * pqRFibonacci r x (y * p ^ r * q ^ m / q ^ r) p q m (n - r)
 
-/-- **First-kind (p, q)-Lucas polynomials as a difference of (p, q)-Fibonacci polynomials.** Let
-$K$ be a field, let $r \ge 1$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in K$ with
-$p \ne 0$ and $q \ne 0$. Write $U_n(x, y)$ for the $(p, q)$-analogue of the $r$-Fibonacci
-polynomial with parameters $p, q, m$, and $V_n(x, y)$ for the first-kind $(p, q)$-analogue of
-the $r$-Lucas polynomial of type $s$ with the same parameters. Then for every natural number $n$,
-$$
-V_n(x, y) = (s + 1)\,U_{n+1}(x/p, y/q) - s\,x\,U_n(x, y).
-$$
 
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 3, part 2 (`integers-2025-A38-thm-3`). -/
-public theorem_wanted pqRLucas_eq_succ_mul_sub {K : Type*} [Field K] {r : ℕ} (hr : 1 ≤ r)
-    (s : ℕ) (x y p q : K) (hp : p ≠ 0) (hq : q ≠ 0) (m n : ℕ) :
-    pqRLucas r s x y p q m n
-      = (s + 1) * pqRFibonacci r (x / p) (y / q) p q m (n + 1)
-        - s * x * pqRFibonacci r x y p q m n
-
-/-- **Second-kind (p, q)-Lucas polynomials as a difference of (p, q)-Fibonacci polynomials.** Let
-$K$ be a field, let $r \ge 1$, $s$ and $m$ be natural numbers, and let $x, y, p, q \in K$ with
-$p \ne 0$. Write $U_n(x, y)$ for the $(p, q)$-analogue of the $r$-Fibonacci polynomial with
-parameters $p, q, m$, and $\mathbb{V}_n(x, y)$ for the second-kind $(p, q)$-analogue of the
-$r$-Lucas polynomial of type $s$ with the same parameters. Then for every natural number $n$,
-$$
-\mathbb{V}_n(x, y) = (s + 1)\,U_{n+1}(x/p, y/p) - s\,x\,U_n(x, y).
-$$
-
-Source: Abbad and Belbachir, *The r-Fibonacci Polynomial and Its Companion
-Sequences Linked with Some Classical Sequences*, INTEGERS 25 (2025),
-Article A38, Theorem 3, part 2 (`integers-2025-A38-thm-3`). -/
-public theorem_wanted pqRLucasSecond_eq_succ_mul_sub {K : Type*} [Field K] {r : ℕ}
-    (hr : 1 ≤ r) (s : ℕ) (x y p q : K) (hp : p ≠ 0) (m n : ℕ) :
-    pqRLucasSecond r s x y p q m n
-      = (s + 1) * pqRFibonacci r (x / p) (y / p) p q m (n + 1)
-        - s * x * pqRFibonacci r x y p q m n
 
 /-- **First-kind $(p,q)$-analogue of the $r$-Lucas polynomial via two $r$-Fibonacci terms.** Let
 $R$ be a commutative semiring, let $r \ge 1$, $n \ge r$, $s$ and $m$ be natural numbers and let
