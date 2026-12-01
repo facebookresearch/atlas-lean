@@ -8,7 +8,11 @@ Let $S$ be a finite set of points of $\mathbb R^2$ containing at least two disti
 
 Here a curve is a line or a circle. Coincident lines or circles therefore do not allow arbitrary points to be marked; tangencies, which give a single intersection, are permitted. Either point of a two-point intersection can be marked. No other arbitrary-point or limiting operation is allowed. The compass in operation 2 need not preserve its opening when moved.
 
-Write $C(S)$ for the set of points that can occur after finitely many such operations. A line is specified by two distinct constructed points; a circle is specified by its constructed center and a constructed point on it. Constructions using only circles have a separate [compass-only point closure](compass-only-point-constructions.md).
+Write $C(S)$ for the set of points that can occur after finitely many such operations. A line is specified by two distinct constructed points; a circle is specified by its constructed center and a constructed point on it.
+
+## Related models
+
+Constructions using only circles have a separate [compass-only point closure](compass-only-point-constructions.md).
 
 For the normalized initial set $U=\{(0,0),(1,0)\}$, this definition distinguishes the geometric procedure from the algebraic definition of a [constructible real number](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md).
 
