@@ -18,9 +18,10 @@ import Mathlib.Tactic.Ring
 # Weighted fence tilings with no free bifence
 
 For nonzero weights $a$ and $b$ in a field, the weighted counts of tilings without free
-bifences satisfy a second-order recurrence for boards of length $n \ge 2$. A start column
-contains zero or one fence, and consecutive starts cannot use the same side. Normalizing by
-the weight of the completely uncovered board assigns each fence activity $(ab)^{-1}$.
+bifences satisfy a second-order recurrence for boards of length $n \ge 2$. The possible fence
+starts $2m$ and $2m + 1$ form column $m$. At most one start per column is used, and starts of
+the same parity cannot occur in neighboring columns. Normalizing by the weight of the
+completely uncovered board assigns each fence activity $(ab)^{-1}$.
 
 ## References
 
@@ -250,8 +251,10 @@ private theorem smallWeight {R : Type*} [CommSemiring R] (a b : R) (n : ℕ) (F 
     fenceTilingWeight a b n F = ∏ k ∈ U, if k / 2 % 2 = 0 then a else b := by
   rw [fenceTilingWeight, h]
 
-/-- **Two cells with no free bifence.** For weights $a,b$ in a commutative semiring, the
-weighted sum is $a^2 b^2 + 2ab$: there is one all-half-square tiling and two one-fence tilings. -/
+/-- **Two-cell tilings with no free bifence.** For weights $a,b$ in a commutative semiring,
+the weighted count $R_2$ of two-cell tilings by half-squares and $(1/2,1/2)$-fences with no free
+bifence is $a^2 b^2 + 2ab$. A half-square weighs $a$ in an odd cell and $b$ in an even cell,
+numbering cells from $1$. There is one all-half-square tiling and two one-fence tilings. -/
 public theorem noFreeBifenceTilingSum_two {R : Type*} [CommSemiring R] (a b : R) :
     noFreeBifenceTilingSum a b 2 = a ^ 2 * b ^ 2 + 2 * (a * b) := by
   have h : legalStarts 1 = {∅, {0}, {1}} := by decide
@@ -262,9 +265,11 @@ public theorem noFreeBifenceTilingSum_two {R : Type*} [CommSemiring R] (a b : R)
   simp (disch := decide) only [prod_insert, prod_singleton, ite_eq_left, ite_eq_right]
   ring
 
-/-- **Three cells with no free bifence.** For weights $a,b$ in a commutative semiring, an
-all-half-square tiling, four one-fence tilings and two two-fence tilings contribute respectively
-$a^4 b^2$, $4a^3b$ and $2a^2$ to the weighted sum. -/
+/-- **Three-cell tilings with no free bifence.** For weights $a,b$ in a commutative semiring,
+the weighted count $R_3$ of three-cell tilings by half-squares and $(1/2,1/2)$-fences with no free
+bifence is $a^4 b^2 + 4a^3b + 2a^2$. A half-square weighs $a$ in an odd cell and $b$ in an even
+cell, numbering cells from $1$. One all-half-square tiling, four one-fence tilings, and two
+two-fence tilings contribute the three terms, respectively. -/
 public theorem noFreeBifenceTilingSum_three {R : Type*} [CommSemiring R] (a b : R) :
     noFreeBifenceTilingSum a b 3 = a ^ 4 * b ^ 2 + 4 * (a ^ 3 * b) + 2 * a ^ 2 := by
   have h : legalStarts 2 = {∅, {0}, {1}, {2}, {3}, {0, 3}, {1, 2}} := by decide
