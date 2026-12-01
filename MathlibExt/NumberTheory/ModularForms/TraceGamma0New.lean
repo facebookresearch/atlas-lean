@@ -66,7 +66,8 @@ theorem trace_eq_zero_of_mem_newSubmoduleGamma0 [NeZero N] [NeZero M] (hMN : M �
   have hG' : (⇑(rescaleLin h1 2 G) : ℍ → ℂ) = ⇑G := by
     rw [rescaleLin_eq_levelInclusionLin h1 hMN, coe_levelInclusionLin_apply]
   have h0 : petersson f (rescaleLin h1 2 G) = 0 :=
-    petersson_eq_zero_of_mem_newSubmoduleGamma0 hf (rescaleLin_mem_oldSubmoduleGamma0 h1 hM G)
+    petersson_eq_zero_of_mem_newSubmoduleGamma0_of_mem_oldSubmoduleGamma0 hf
+      (rescaleLin_mem_oldSubmoduleGamma0 h1 hM G)
   -- The group `H = ±Γ(N)`.
   set H := (Gamma N).adjoinNegOne
   have hHN : H ≤ Gamma0 N := by
