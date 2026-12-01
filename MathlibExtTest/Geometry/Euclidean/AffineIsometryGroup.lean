@@ -19,7 +19,8 @@ These examples check the topological-group and separation instances on the isome
 arbitrary (possibly infinite-dimensional) real normed space, the agreement of its topology with
 the compact-open topology, and, on the Euclidean plane, local compactness, the description by
 translation and linear parts, compactness of the set of isometries moving a point by a bounded
-amount, and both directions of the discreteness criterion.
+amount, and both directions of the discreteness criterion, including a finite group with a
+nontrivial stabilizer.
 -/
 
 @[expose] public section
@@ -73,6 +74,40 @@ example (Γ : Subgroup (E² ≃ᵃⁱ[ℝ] E²)) [DiscreteTopology Γ] (x : E²)
 example (Γ : Subgroup (E² ≃ᵃⁱ[ℝ] E²))
     (h : ∀ (x : E²) (r : ℝ), {f | f ∈ Γ ∧ dist (f x) x ≤ r}.Finite) : DiscreteTopology Γ :=
   (AffineIsometryEquiv.discreteTopology_iff_finite_dist_le Γ).2 h
+
+-- A nontrivial stabilizer: the half-turn `x ↦ -x` generates a finite group, which acts properly
+-- discontinuously, and both of its elements fix the origin. So the elements of the group moving
+-- the origin by at most `0` are `1` and the half-turn, two distinct elements, although the orbit
+-- of the origin is a single point: the criterion counts group elements, not orbit points.
+example : let σ : E² ≃ᵃⁱ[ℝ] E² := (LinearIsometryEquiv.neg ℝ).toAffineIsometryEquiv
+    Finite (Subgroup.zpowers σ) ∧ ProperlyDiscontinuousSMul (Subgroup.zpowers σ) E² ∧
+      σ ≠ 1 ∧ (∀ f ∈ Subgroup.zpowers σ, f 0 = 0) ∧
+      MulAction.orbit (Subgroup.zpowers σ) (0 : E²) = {0} ∧
+      {1, σ} ⊆ {f | f ∈ Subgroup.zpowers σ ∧ dist (f 0) 0 ≤ 0} := by
+  intro σ
+  have hfin : Finite (Subgroup.zpowers σ) :=
+    finite_zpowers.mpr (isOfFinOrder_iff_pow_eq_one.2 ⟨2, by norm_num, by
+      rw [pow_two]; ext x; simp [σ]⟩)
+  have hfix : ∀ f ∈ Subgroup.zpowers σ, f 0 = 0 := by
+    have : Subgroup.zpowers σ ≤ MulAction.stabilizer (E² ≃ᵃⁱ[ℝ] E²) (0 : E²) :=
+      (Subgroup.zpowers_le).2 (by
+        simp [MulAction.mem_stabilizer_iff, AffineIsometryEquiv.smul_def, σ])
+    exact fun f hf ↦ by
+      simpa [MulAction.mem_stabilizer_iff, AffineIsometryEquiv.smul_def] using this hf
+  refine ⟨hfin, (AffineIsometryEquiv.discreteTopology_iff_properlyDiscontinuousSMul _).1
+    inferInstance, fun h ↦ ?_, hfix, ?_, ?_⟩
+  · have := congrArg (fun f : E² ≃ᵃⁱ[ℝ] E² ↦ f (EuclideanSpace.single 0 1) 0) h
+    norm_num [σ] at this
+  · ext x
+    simp only [MulAction.mem_orbit_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨g, rfl⟩
+      exact hfix g g.2
+    · rintro rfl
+      exact ⟨1, one_smul _ _⟩
+  · rintro f (rfl | rfl)
+    · exact ⟨Subgroup.one_mem _, by simp⟩
+    · exact ⟨Subgroup.mem_zpowers σ, by simp [hfix σ (Subgroup.mem_zpowers σ)]⟩
 
 -- Isometries act on the plane by evaluation, isometrically.
 example (f : E² ≃ᵃⁱ[ℝ] E²) (x y : E²) : f • x = f x ∧ dist (f • x) (f • y) = dist x y :=
