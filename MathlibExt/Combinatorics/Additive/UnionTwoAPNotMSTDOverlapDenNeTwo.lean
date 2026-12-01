@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Additive.RealProgressionMembership
+public import MathlibExt.Combinatorics.Additive.RealProgressionFinsetFacts
 import MathlibExt.Combinatorics.Additive.CoprimeDenominatorProgressions
 import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPNatOfTwoMulSubOneLe
 import MathlibExt.Combinatorics.Additive.UnionTwoAPNotMSTDNotIsMSTDSetIntervalAPOverlapLargeDiff
