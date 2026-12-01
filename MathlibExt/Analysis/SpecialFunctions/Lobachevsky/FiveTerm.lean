@@ -17,30 +17,34 @@ import Mathlib.Analysis.Calculus.Deriv.AffineMap
 /-!
 # The five-term relation for the signed Lobachevsky triangle function
 
-`Complex.lobachevskyTriangle_five_term`: for `z ∉ {0, 1}` and `w ∉ {0, 1, z}`,
+`MathlibExt.Complex.lobachevskyTriangle_five_term`: for `z ≠ 0` and `w ≠ 0`,
 `L(1, z⁻¹, w⁻¹) - L(1, z, w) + L(0, z, w) - L(0, 1, w) + L(0, 1, z) = 0`, where
-`L = Complex.lobachevskyTriangle` is the signed Lobachevsky triangle function. Since `L(0, 1, z)`
+`L = Complex.lobachevskyTriangle` is the signed Lobachevsky triangle function; the cases
+`z = 1`, `w = 1` and `w = z` are degenerate, with three vanishing terms. Since `L(0, 1, z)`
 is the signed volume of the ideal tetrahedron with vertices `∞, 0, 1, z`, this is the cocycle (or
 five-term) relation for signed volumes of ideal tetrahedra, written for the five points
 `∞, 0, 1, z, w` after normalizing by similarities and by `x ↦ x⁻¹`.
 
 ## Proof
 
-Fix `z` with `Im z > 0` and write `R(w)` for the left-hand side without its last term. Along a
-segment `w(t)`, `R` is continuous and, away from the finitely many times where `w(t)` is collinear
-with two of the points involved, its derivative vanishes by an explicit computation
-(`Complex.hasDerivAt_lobachevskyTriangle`); so `R` is constant on segments, by the fundamental
-theorem of calculus off a countable set
-(`MeasureTheory.integral_eq_of_hasDerivAt_off_countable_of_le`). Moving `w` along segments to
-`1 - conj z`, where `R` is computed directly, gives `R(w) = -L(0, 1, z)` for `w` off a line, and
-then for all `w` by continuity. The cases `Im z = 0` and `Im z < 0` follow by continuity in `z` and
-by complex conjugation.
+Fix `z` with `Im z > 0` and `Re z ≠ 1/2`, and write `R(w)` for the left-hand side without its
+last term. Along a segment that avoids `0`, `1` and `z` and lies on none of the three lines through
+two of them, `R` is continuous. Its derivative vanishes (`Complex.hasDerivAt_lobachevskyTriangle`)
+except at finitely many times: at most one on each of these lines, and at most two where `1`, `z⁻¹`
+and `w(t)⁻¹` are collinear (after inversion, the circle through `0`, `1` and `z`). So `R` is
+constant on such segments, by the fundamental theorem of calculus off a countable set
+(`MeasureTheory.integral_eq_of_hasDerivAt_off_countable_of_le`). `R` is computed directly at
+`1 - conj z`, which differs from `z` because `Re z ≠ 1/2`. Joining `w` to `1 - conj z` by two such
+segments, through a point off every line through two of `0`, `1`, `z`, `w` and `1 - conj z`, gives
+`R(w) = -L(0, 1, z)` for every `w ∉ {0, 1, z}`. The case `Re z = 1/2` follows by continuity in
+`z`, the case `Im z = 0` likewise, and the case `Im z < 0` by complex conjugation.
 
-ATLAS's Rogers dilogarithm five-term relation (`rogersDilog_five_term`) is Abel's identity for the
-real function `L(x) = Li₂(x) + ½ log x log (1 - x)` on `(0, 1)`. The relation here is the
-corresponding identity for the Bloch–Wigner dilogarithm `D`, classically equal to `L(0, 1, z)`,
-which vanishes on the real line; neither identity is a consequence of the other without analytic
-continuation of the dilogarithm, and this file does not identify `L(0, 1, z)` with `D(z)`.
+ATLAS's Rogers dilogarithm five-term relation (`Real.rogersDilog_five_term`) is Abel's identity for
+the real function `Real.rogersDilog x = Li₂(x) + ½ log x log (1 - x)` on `(0, 1)`. The relation here
+is the corresponding identity for the Bloch–Wigner dilogarithm `D`, classically equal to
+`L(0, 1, z)`, which vanishes on the real line; neither identity is a consequence of the other
+without analytic continuation of the dilogarithm, and this file does not identify `L(0, 1, z)` with
+`D(z)`.
 
 ## References
 
@@ -48,7 +52,8 @@ continuation of the dilogarithm, and this file does not identify `L(0, 1, z)` wi
   149, Springer, 2019, §10.4 (the Lobachevsky function and volumes of ideal tetrahedra).
 * D. Zagier, *The dilogarithm function*, in *Frontiers in Number Theory, Physics, and Geometry II*,
   Springer, 2007, Section I.3 (the Bloch–Wigner function and its five-term relation).
-* Adapted from a Lean formalization by Tsutomu Okano (toskua).
+* Adapted from Lean code by co-author Tsutomu Okano (toskua), his original work, which is not
+  publicly available.
 -/
 
 @[expose] public noncomputable section
@@ -410,8 +415,7 @@ private theorem lobachevskyTriangle_one_sub_star (a b c : ℂ) :
   simp only [e] at hsim
   exact hsim.trans hconj
 
-private theorem fiveTermResidual_at_one_sub_star {z : ℂ} (hz : 0 < z.im)
-    (hre : z.re ≠ 1 / 2) :
+private theorem fiveTermResidual_at_one_sub_star {z : ℂ} (hz : 0 < z.im) :
     fiveTermResidual z (1 - starRingEnd ℂ z) =
       -lobachevskyTriangle 0 1 z := by
   have hz0 : z ≠ 0 := by
@@ -592,7 +596,7 @@ private theorem fiveTermResidual_eq_neg_of_re_ne {z w : ℂ} (hz : 0 < z.im)
       apply hre
       linarith)
   have hend : fiveTermResidual z e0 = -lobachevskyTriangle 0 1 z := by
-    have h := fiveTermResidual_at_one_sub_star hz hre
+    have h := fiveTermResidual_at_one_sub_star hz
     rw [← he0] at h
     exact h
   by_cases hww0 : w = e0
@@ -892,17 +896,36 @@ private theorem fiveTermResidual_eq_neg {z w : ℂ} (hz0 : z ≠ 0) (hz1 : z ≠
     · exact hζ.eventually_ne hwz.symm
   · exact fiveTermResidual_eq_neg_of_im_pos h hw0 hw1 hwz
 
-/-- **The five-term relation.** For `z ∉ {0, 1}` and `w ∉ {0, 1, z}`, the signed Lobachevsky
-triangle function satisfies
-`L(1, z⁻¹, w⁻¹) - L(1, z, w) + L(0, z, w) - L(0, 1, w) + L(0, 1, z) = 0`. -/
-theorem lobachevskyTriangle_five_term {z w : ℂ} (hz0 : z ≠ 0) (hz1 : z ≠ 1) (hw0 : w ≠ 0)
-    (hw1 : w ≠ 1) (hwz : w ≠ z) :
+end Complex
+
+open Complex in
+/-- **Five-term relation for the signed Lobachevsky triangle function.** For `z ≠ 0` and `w ≠ 0`,
+the signed Lobachevsky triangle function `L = Complex.lobachevskyTriangle` satisfies
+`L(1, z⁻¹, w⁻¹) - L(1, z, w) + L(0, z, w) - L(0, 1, w) + L(0, 1, z) = 0`. For `z ∉ {0, 1}` and
+`w ∉ {0, 1, z}` this is the relation for the five distinct points `∞, 0, 1, z, w`; when `z = 1`,
+`w = 1` or `w = z`, three terms have a repeated vertex and vanish, and the other two cancel. -/
+theorem MathlibExt.Complex.lobachevskyTriangle_five_term {z w : ℂ} (hz0 : z ≠ 0) (hw0 : w ≠ 0) :
     lobachevskyTriangle 1 z⁻¹ w⁻¹ - lobachevskyTriangle 1 z w + lobachevskyTriangle 0 z w -
       lobachevskyTriangle 0 1 w + lobachevskyTriangle 0 1 z = 0 := by
+  have hrep : ∀ a b : ℂ, lobachevskyTriangle a a b = 0 ∧ lobachevskyTriangle a b b = 0 ∧
+      lobachevskyTriangle a b a = 0 := fun a b =>
+    ⟨lobachevskyTriangle_eq_zero_of_signedArea2_eq_zero (by simp [signedArea2]),
+      lobachevskyTriangle_eq_zero_of_signedArea2_eq_zero (by unfold signedArea2; ring),
+      lobachevskyTriangle_eq_zero_of_signedArea2_eq_zero (by simp [signedArea2])⟩
+  by_cases hz1 : z = 1
+  · subst hz1
+    simp only [inv_one, (hrep 1 _).1, (hrep 0 1).2.1]
+    ring
+  by_cases hw1 : w = 1
+  · subst hw1
+    simp only [inv_one, (hrep 1 _).2.2, (hrep 0 1).2.1, lobachevskyTriangle_swap 0 1 z]
+    ring
+  by_cases hwz : w = z
+  · subst hwz
+    simp only [(hrep 1 _).2.1, (hrep 0 _).2.1]
+    ring
   have h := fiveTermResidual_eq_neg hz0 hz1 hw0 hw1 hwz
   unfold fiveTermResidual at h
   linarith
-
-end Complex
 
 end
