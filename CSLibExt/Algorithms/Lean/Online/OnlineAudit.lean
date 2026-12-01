@@ -274,5 +274,59 @@ theorem lruStrategy_feasible [Inhabited α] (k : ℕ) (c₀ : LegalCache α k) :
       rw [e, run_lruStrategy, hreq, run_map_fst]
     exact List.map_inj_left.1 h
 
+/-- **The offline optimum of paging.** For every capacity $k$, legal cache $c_0$ and request
+sequence $\sigma$, the offline optimum of paging with capacity $k$ from $c_0$ on $\sigma$ is the
+number of misses of the furthest-in-future manager with capacity $k$ serving $\sigma$ from
+$c_0$. -/
+theorem paging_optCost (k : ℕ) (c₀ : LegalCache α k) (σ : List α) :
+    optCost (pagingProblem k c₀) σ =
+      ENNReal.ofReal (misses (furthestInFuture k σ c₀.1).1 : ℝ) := by
+  obtain ⟨hleg, hreq, hmin⟩ := offline_optimum k c₀.2.1 c₀.2.2 σ
+  apply le_antisymm
+  · set ev := (furthestInFuture k σ c₀.1).1
+    have hfst : (ev.map fun e => (e.request, e)).map Prod.fst = σ := by
+      rw [List.map_map]
+      exact hreq
+    have hsnd : (ev.map fun e => (e.request, e)).map Prod.snd = ev := by
+      rw [List.map_map]
+      exact List.map_id' ev
+    have hfeas : (pagingProblem k c₀).feasible (ev.map fun e => (e.request, e)) := by
+      refine ⟨⟨(furthestInFuture k σ c₀.1).2, ?_⟩, ?_⟩
+      · rw [hsnd]
+        exact hleg
+      · intro x hx
+        obtain ⟨e, -, rfl⟩ := List.mem_map.1 hx
+        rfl
+    calc optCost (pagingProblem k c₀) σ
+        ≤ ENNReal.ofReal ((pagingProblem k c₀).cost (ev.map fun e => (e.request, e))) :=
+          optCost_le _ hfeas hfst
+      _ = ENNReal.ofReal (misses ev : ℝ) := by
+          change ENNReal.ofReal (misses ((ev.map fun e => (e.request, e)).map Prod.snd) : ℝ) = _
+          rw [hsnd]
+  · unfold optCost
+    apply le_iInf₂
+    intro τ hτ
+    obtain ⟨⟨⟨c, hc⟩, hreqτ⟩, hmap⟩ := hτ
+    apply ENNReal.ofReal_le_ofReal
+    have hreqs : (τ.map Prod.snd).map CacheEvent.request = σ := by
+      rw [List.map_map, ← hmap]
+      exact List.map_congr_left fun x hx => hreqτ x hx
+    change (misses (furthestInFuture k σ c₀.1).1 : ℝ) ≤ (misses (τ.map Prod.snd) : ℝ)
+    exact_mod_cast hmin (τ.map Prod.snd) c hc hreqs
+
+/-- **LRU is $(k, k)$-competitive in the framework.** Let $k \ge 1$ and let $c_0$ be a legal cache
+(a list of distinct pages, at most $k$ of them). In paging with capacity $k$ from $c_0$, the LRU
+strategy from $c_0$ is feasible, and on every request sequence $\sigma$ its cost is at most
+$k \cdot \mathrm{OPT}(\sigma) + k$, where $\mathrm{OPT}(\sigma)$ is the offline optimum. -/
+theorem lruStrategy_competitive [Inhabited α] {k : ℕ} (hk : 1 ≤ k) (c₀ : LegalCache α k) :
+    Competitive (pagingProblem k c₀) (lruStrategy k c₀.1) k k := by
+  refine ⟨Nat.cast_nonneg k, Nat.cast_nonneg k, lruStrategy_feasible k c₀, fun σ _ => ?_⟩
+  rw [algCost_lruStrategy, paging_optCost]
+  have h := (lru_competitive hk c₀.2.1 c₀.2.2 c₀.2.1 c₀.2.2 σ).2.2
+  rw [← ENNReal.ofReal_mul (Nat.cast_nonneg k),
+    ← ENNReal.ofReal_add (by positivity) (Nat.cast_nonneg k)]
+  apply ENNReal.ofReal_le_ofReal
+  exact_mod_cast h
+
 
 end Cslib.Algorithms.Lean.Online.CompetitiveFramework

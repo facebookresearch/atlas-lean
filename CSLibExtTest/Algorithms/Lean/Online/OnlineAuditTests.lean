@@ -24,3 +24,5 @@ set_option autoImplicit false
 #check @Cslib.Algorithms.Lean.Online.CompetitiveFramework.run_lruStrategy
 #check @Cslib.Algorithms.Lean.Online.CompetitiveFramework.algCost_lruStrategy
 #check @Cslib.Algorithms.Lean.Online.CompetitiveFramework.lruStrategy_feasible
+#check @Cslib.Algorithms.Lean.Online.CompetitiveFramework.paging_optCost
+#check @Cslib.Algorithms.Lean.Online.CompetitiveFramework.lruStrategy_competitive
