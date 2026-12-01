@@ -224,6 +224,13 @@ $f(i)$. -/
 def luckyCount {n : ℕ} (f : Fin n → Fin n) : ℕ :=
   (Finset.univ.filter (fun i => decide (parkSpots f i = f i))).card
 
+/-- **Count of cars parked at their preference.** For a preference map on $n$ cars and $n$
+spots, `luckyCount` is the cardinality of the set of cars whose assigned spot equals their
+preference. -/
+theorem luckyCount_eq_card_filter {n : ℕ} (f : Fin n → Fin n) :
+    luckyCount f = (Finset.univ.filter fun i => parkSpots f i = f i).card := by
+  simp [luckyCount]
+
 /-- **Lucky-car counts.** Number the cars and spots $0, \dots, n-1$. For
 $i, j \in \{0, \dots, n-1\}$, $q_n(i, j)$ is the number of parking functions
 $f : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$ with $f(i) = j$ in which car $i$ is lucky, that is,

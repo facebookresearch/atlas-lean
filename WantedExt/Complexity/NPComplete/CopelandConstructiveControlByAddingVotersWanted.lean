@@ -80,7 +80,8 @@ noncomputable def copelandScore (α : ℚ) {Alt Voter : Type} [Fintype Alt] [Fin
       b ≠ a ∧ ¬ MajorityPrefers P a b ∧ ¬ MajorityPrefers P b a).card : ℚ)
 
 /-- Candidate `p` is the unique Copeland^α winner of the election `E` (a list of votes over
-`m` candidates): every other candidate has a smaller Copeland^α score. -/
+`m` candidates): every other candidate has a smaller Copeland^α score. For `p ≥ m` no candidate
+is `p`, and the condition holds vacuously. -/
 def IsUniqueCopelandWinner (α : ℚ) (m : ℕ) (E : List (List ℕ)) (p : ℕ) : Prop :=
   ∀ a d : Fin m, (a : ℕ) = p → d ≠ a →
     copelandScore α (profile m E) d < copelandScore α (profile m E) a
