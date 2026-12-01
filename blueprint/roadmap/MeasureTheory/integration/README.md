@@ -24,6 +24,7 @@ The Lebesgue integral and its convergence theorems, modes of convergence of meas
 - [Egorov's theorem on the real line under integrable domination](egorov-s-theorem/README.md)
 - [Lusin's theorem](lusin-s-theorem/README.md)
 - [Monotonicity of Lorentzian integrals in the width](lorentzian-width-monotonicity/README.md)
+- [Fubini extensions](fubini-extensions/README.md)
 
 ## Sources
 

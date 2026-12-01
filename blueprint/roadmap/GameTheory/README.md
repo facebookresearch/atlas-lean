@@ -24,4 +24,5 @@ sharing, Braess's paradox and no-regret dynamics.
 - [Noncooperative games](noncooperative-games/README.md)
 - [Matching markets](matching-markets/README.md)
 - [Social choice theory](social-choice/README.md)
+- [Aggregative games](aggregative-games/README.md)
 - [Not yet classified](not-yet-classified/README.md)

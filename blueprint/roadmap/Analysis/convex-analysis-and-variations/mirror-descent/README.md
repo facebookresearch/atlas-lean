@@ -20,6 +20,7 @@ The results assume strong convexity in the Bregman form $V_x(u) \ge \tfrac{\alph
 - [Constant-step rate of mirror descent](mirror-descent-exists-le-sqrt.md)
 - [Pathwise bound of stochastic mirror descent](stochastic-mirror-descent-average-le.md)
 - [Expected error of robust stochastic approximation (mirror descent SA)](integral-robust-sa-average-sub-le.md)
+- [Rate of the Bregman gradient method under relative smoothness](bregman-gradient-method-relative-smoothness-rate.md)
 
 ## The entropy setup on the simplex
 
