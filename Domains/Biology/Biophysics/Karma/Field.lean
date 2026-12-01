@@ -25,14 +25,17 @@ Comparing Karma and FitzHugh–Nagumo* (2021), equations (3.1), (3.5) and (3.6),
 
 namespace Domains.Biology.Biophysics.Karma
 
-/-- Dimensionless fast voltage field at current `I`, gate `n` and voltage `E`, with
-`E* = 3/2` and `δ = 1/4` in equation (3.1) of Gonzalez Herrero et al. (2021).
-The polynomial is defined at all real inputs and natural exponents `M`. -/
+/-- For natural exponent `M`, real current `I`, frozen real gate `n` and real voltage `E`,
+`fastField M I n E = -E + 2 * (3/2 - n^M) * E^2 * (1 - E/4) + I`.
+This is the dimensionless voltage field in (3.1) of Gonzalez Herrero et al. (2021), with
+`E* = 3/2` and `δ = 1/4`. The polynomial itself does not require `n ≥ 0` or `M > 0`. -/
 @[expose] public noncomputable def fastField (M : ℕ) (I n E : ℝ) : ℝ :=
   -E + 2 * (3 / 2 - n ^ M) * E ^ 2 * (1 - E / 4) + I
 
-/-- At fixed dimensionless current and gate, the voltage derivative of the Karma field is
-(3.6) of Gonzalez Herrero et al. (2021), including at zero voltage. -/
+/-- Fix a natural exponent `M`, a real current `I` and a real gate `n`. At every real
+voltage `E`, the derivative of `fastField M I n` with respect to voltage is
+`-1 + 2 * (3/2 - n^M) * (2 * E - 3 * E^2 / 4)`, the layer Jacobian in (3.6) of
+Gonzalez Herrero et al. (2021). -/
 public theorem hasDerivAt_fastField_voltage (M : ℕ) (I n E : ℝ) :
     HasDerivAt (fastField M I n) (-1 + 2 * (3 / 2 - n ^ M) * (2 * E - 3 * E ^ 2 / 4)) E := by
   have hp := HasDerivAt.const_mul (2 * (3 / 2 - n ^ M)) (hasDerivAt_pow 2 E)
