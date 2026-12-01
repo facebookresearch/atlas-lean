@@ -21,10 +21,10 @@ On the unit sphere `Metric.sphere (0 : E) 1` of a real inner product space `E`, 
 distance), and it induces the usual topology of the sphere. A self-map of the sphere preserving
 angles is the restriction of a unique linear isometry of `E`, and Mathlib's isometry group
 `sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1` of the sphere, whose elements are exactly the
-angle-preserving permutations of the sphere (the surjective isometries of the angle metric), is
-isomorphic to `E ≃ₗᵢ[ℝ] E`. Surjectivity matters in infinite dimension: the right shift on the real
-Hilbert space of square-summable sequences preserves angles on the unit sphere but is not
-surjective.
+angle-preserving permutations of the sphere (`isometry_iff_angle_eq`; equivalently, the surjective
+isometries of the angle metric), is isomorphic to `E ≃ₗᵢ[ℝ] E`. Surjectivity matters in infinite
+dimension: the right shift on the real Hilbert space of square-summable sequences preserves angles
+on the unit sphere but is not surjective.
 
 The metric is given as a definition, `InnerProductGeometry.sphereAngleMetricSpace`, not as an
 instance: the sphere keeps the metric induced from `E` (the chord distance). The angle metric is
@@ -47,7 +47,8 @@ definitionally those of the sphere.
   version with `E ≃ₗᵢ[ℝ] E`.
 * `InnerProductGeometry.existsUnique_linearIsometryEquiv_of_angle_eq_of_surjective`: the same for
   a surjective map, in any dimension, with `E ≃ₗᵢ[ℝ] E`.
-* `InnerProductGeometry.angle_map_of_isometry`: isometries of the unit sphere preserve angles.
+* `InnerProductGeometry.isometry_iff_angle_eq`: a self-map of the unit sphere is an isometry if
+  and only if it preserves angles (one direction is `InnerProductGeometry.angle_map_of_isometry`).
 * `InnerProductGeometry.sphereIsometryEquivMulEquiv`: Mathlib's isometry group
   `sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1` is isomorphic to `E ≃ₗᵢ[ℝ] E`, with inverse the
   restriction `LinearIsometryEquiv.toSphereIsometryEquiv`.
@@ -314,6 +315,18 @@ theorem angle_map_of_isometry {f : sphere (0 : E) 1 → sphere (0 : E) 1} (hf : 
     inner_eq_one_sub_norm_sub_sq (norm_eq_of_mem_sphere x) (norm_eq_of_mem_sphere y), hd,
     norm_eq_of_mem_sphere, norm_eq_of_mem_sphere, norm_eq_of_mem_sphere, norm_eq_of_mem_sphere]
 
+/-- A self-map of the unit sphere is an isometry for the chord metric of the sphere if and only if
+it preserves angles. -/
+theorem isometry_iff_angle_eq {f : sphere (0 : E) 1 → sphere (0 : E) 1} :
+    Isometry f ↔ ∀ x y : sphere (0 : E) 1, angle (f x : E) (f y) = angle (x : E) y := by
+  refine ⟨angle_map_of_isometry, fun hf ↦ Isometry.of_dist_eq fun x y ↦ ?_⟩
+  have hi := inner_eq_of_angle_eq hf x y
+  rw [inner_eq_one_sub_norm_sub_sq (norm_eq_of_mem_sphere (f x)) (norm_eq_of_mem_sphere (f y)),
+    inner_eq_one_sub_norm_sub_sq (norm_eq_of_mem_sphere x) (norm_eq_of_mem_sphere y)] at hi
+  have hsq : ‖(f x : E) - f y‖ ^ 2 = ‖(x : E) - y‖ ^ 2 := by linarith
+  simp only [Subtype.dist_eq, dist_eq_norm]
+  exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 hsq
+
 /-- The restriction of a linear isometric equivalence of `E` to the unit sphere, as an element of
 Mathlib's isometry group `sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1`. -/
 def _root_.LinearIsometryEquiv.toSphereIsometryEquiv :
@@ -338,7 +351,7 @@ theorem _root_.LinearIsometryEquiv.coe_toSphereIsometryEquiv_apply (F : E ≃ₗ
 /-- **The isometry group of the sphere is the orthogonal group.** For a real inner product space
 `E`, restriction to the unit sphere is an isomorphism from `E ≃ₗᵢ[ℝ] E` onto Mathlib's isometry
 group `sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1` (for the chord metric; its elements are exactly the
-angle-preserving permutations of the sphere, by `angle_map_of_isometry`); this is its inverse. -/
+angle-preserving permutations of the sphere, by `isometry_iff_angle_eq`); this is its inverse. -/
 def sphereIsometryEquivMulEquiv :
     (sphere (0 : E) 1 ≃ᵢ sphere (0 : E) 1) ≃* (E ≃ₗᵢ[ℝ] E) := by
   refine (MulEquiv.ofBijective (LinearIsometryEquiv.toSphereIsometryEquiv (E := E))
