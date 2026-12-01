@@ -19,7 +19,7 @@ $$ 2n\lceil\log_2 n\rceil-2^{\lceil\log_2 n\rceil+1}+4 \le \mathcal P(T)\le n^2-
 
 ## Depends on
 
-- [Fitch's algorithm computes the small-parsimony score](../../likelihood-and-parsimony/small-parsimony-problem/fitch-score-eq.md)
+- [Fitch's algorithm computes the small-parsimony score](../../../likelihood-and-parsimony/small-parsimony-problem/fitch-score-eq.md)
 
 ## Expansion
 

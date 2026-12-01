@@ -11,7 +11,7 @@
 ## Depends on
 
 - [Number of persistent characters via the Sackin index](number-of-persistent-characters-via-the-sackin-index.md)
-- [Splits-equivalence theorem](../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/splits-equivalence.md)
+- [Splits-equivalence theorem](../../../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/splits-equivalence.md)
 
 ## Expansion
 
