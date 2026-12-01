@@ -190,7 +190,6 @@ public theorem_wanted markov_eq_of_characteristic_number_eq {m m₂ m₃ n₂ n�
 /-! ### Part 2: Markov trees, generalized Cohn trees, Farey tree and fraction labeling -/
 
 
-
 /-- **The root induced solution of the generalized second Markov equation.** For every natural
 number $k$, the triple $(3 + 2k, 3 + 2k, 3 + 2k)$, the image of $(1, 1, 1)$ under
 $x \mapsto (3 + 3k)x - k$, is an induced positive solution of the $k$-generalized second
