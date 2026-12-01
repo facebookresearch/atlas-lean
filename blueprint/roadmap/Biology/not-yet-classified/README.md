@@ -6,6 +6,7 @@ Topics added since this subject's fields were last revised.
 - [Berkson Bias](berkson-bias/README.md)
 - [Case Only Interaction](case-only-interaction/README.md)
 - [Complex Balanced Non Explosion](complex-balanced-non-explosion/README.md)
+- [Complex Balanced Stability](complex-balanced-stability/README.md)
 - [Complex Detailed Balance](complex-detailed-balance/README.md)
 - [Current Fluctuation Theorem](current-fluctuation-theorem/README.md)
 - [Deficiency One Theorem](deficiency-one-theorem/README.md)
