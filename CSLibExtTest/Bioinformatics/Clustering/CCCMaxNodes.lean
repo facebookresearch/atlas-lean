@@ -29,7 +29,8 @@ private def lastTag : Symbol 2 Bool := .inl (1, true)
 
 private def splitRows (i j : Fin 2) : Bool := if j == 0 then false else i == 0
 
--- Disagreement in the second column forces a positive-width branch at the first column.
+-- The two rows agree in column zero and disagree in column one, so the first column alone
+-- forms a maximal rectangle on both rows.
 #guard maximalRectangles splitRows == {⟨Finset.univ, 0, 1⟩}
 #guard maximalRectangles (fun (_ : Fin 1) (_ : Fin 3) => true) == ∅
 #guard maximalRectangles (fun (_ : Fin 3) (_ : Fin 0) => true) == ∅
