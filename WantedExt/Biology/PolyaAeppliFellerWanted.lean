@@ -49,7 +49,7 @@ initial ancestral mass, for real drift $\alpha$:
 $$\mu(t;\alpha)=\frac{2\alpha e^{\alpha t}}{e^{\alpha t}-1}\ (\alpha\ne0),\qquad
 \mu(t;0)=2/t.$$
 
-The critical branch is the continuous limit as $\alpha\to0$ for $t>0$.
+The critical branch is the continuous limit as $\alpha\to0$ for $t>0$ (not proved by this definition).
 The formula is defined for every real $t$ with division by zero equal to zero;
 at $t=0$ its value is zero, not a finite survival rate. -/
 noncomputable def fellerMu (α t : ℝ) : ℝ :=
@@ -61,8 +61,8 @@ $0<s\le t$:
 $$p(s,t;\alpha)=\frac{e^{\alpha s}-e^{\alpha t}}{1-e^{\alpha t}}\ (\alpha\ne0),\qquad
 p(s,t;0)=1-s/t.$$
 
-On this domain $0\le p<1$, and $s=t$ gives $p=0$.
-The critical branch is the continuous limit as $\alpha\to0$.
+On this domain $0\le p<1$, and $s=t$ gives $p=0$ (facts not proved by this definition).
+The critical branch is the continuous limit as $\alpha\to0$ (not proved by this definition).
 All three arguments are real in the definition; outside the stated domain the formula
 is totalized using division by zero equal to zero, without a geometric-law interpretation. -/
 noncomputable def fellerP (α s t : ℝ) : ℝ :=
@@ -108,7 +108,7 @@ def ancestorLabels (F : FiniteMeasure ℝ) : Set ℝ :=
 measure `F`. It is zero when `F` is zero (extinction). `Set.ncard` also returns zero
 when the label set is infinite. Under the hypotheses of `feller_ancestor_laws` that
 infinite-set case is a null event, so the count represents the whole-population
-ancestor number almost surely. -/
+ancestor number almost surely (this is the first conclusion of the wanted statement `feller_ancestor_laws`, not yet proved). -/
 noncomputable def wholeAncestorCount (F : FiniteMeasure ℝ) : ℕ :=
   (ancestorLabels F).ncard
 
@@ -121,8 +121,7 @@ The empty sum is zero. The construction mixes the finite product measures over $
 `unitInterval.symm p` supplies Mathlib's success probability $1-p$, and each geometric
 variable is shifted by one. At $p=1$, Mathlib uses a point mass at zero for
 `geometricMeasure 0`, so each shifted variable is one and the compound measure is
-$\operatorname{Poisson}(\nu)$. This library boundary convention is outside the Feller
-ancestor theorem's range $p<1$. -/
+$\operatorname{Poisson}(\nu)$. -/
 noncomputable def polyaAeppliMeasure (ν : ℝ≥0) (p : unitInterval) : Measure ℕ :=
   Measure.sum fun l : ℕ => (poissonMeasure ν {l}) •
     Measure.map (fun m : Fin l → ℕ => ∑ i, (m i + 1))
