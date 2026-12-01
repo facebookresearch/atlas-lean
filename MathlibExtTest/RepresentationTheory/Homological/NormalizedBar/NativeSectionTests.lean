@@ -161,6 +161,9 @@ private lemma projector_value (u : G) :
   simp only [Rep.hom_id, Representation.IntertwiningMap.id_apply,
     Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   rw [delta_one, standard_sigma_single, hr]
+  have hid := Rep.id_apply (A := S.obj (op ⦋1⦌))
+    (standardSymbol ℤ G 1 (vertices u) 1)
+  rw [hid]
 
 private lemma native_to_standard (u : G) :
     ((Rep.barComplex.isoStandardComplex ℤ G).hom.f 1).hom
@@ -336,6 +339,7 @@ private lemma raw_boundary_identity_coefficient : coefficient
   rw [raw_inclusion_two, raw_boundary_two]
   rw [coefficient_add, coefficient_add, coefficient_raw_one, coefficient_raw_one]
   dsimp only [coefficient, readCoefficient]
+  simp only [zero_add, add_zero]
   change ((Finsupp.single (fun _ : Fin 1 => (1 : G))
     (MonoidAlgebra.single (1 : G) (-1 : ℤ))) (fun _ : Fin 1 => (1 : G))).coeff 1 = -1
   simp only [Finsupp.single_eq_same, MonoidAlgebra.coeff_single,
