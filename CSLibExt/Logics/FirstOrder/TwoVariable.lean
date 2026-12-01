@@ -231,7 +231,7 @@ theorem Sentence.realize_iff (M : Model U B D) (p : Sentence U B) (σ : Variable
   apply (p.formula.realize_congr M ?_).mp h
   simp [p.closed]
 
-/-- Equivalent domains give the same truth value to a closed sentence. -/
+/-- Transporting a model along a domain equivalence preserves the truth of a closed sentence. -/
 theorem Sentence.realize_transport {D' : Type*} (M : Model U B D) (e : D ≃ D')
     (p : Sentence U B) : p.Realize (M.transport e) ↔ p.Realize M := by
   constructor
@@ -345,7 +345,9 @@ def Satisfiable (K : Vocabulary B) (p : Sentence U B) : Prop :=
 def FinitelySatisfiable (K : Vocabulary B) (p : Sentence U B) : Prop :=
   K.AllowsSignature U ∧ ∃ (n : ℕ) (M : Model U B (Fin n)), M.Obeys K ∧ p.Realize M
 
-/-- The canonical finite predicate is equivalent to existence of a finite model in any universe. -/
+/-- Canonical finite satisfiability is equivalent to the signature meeting the vocabulary
+bounds and, in any domain universe, the existence of a finite model that obeys the vocabulary
+and satisfies the sentence. -/
 theorem finitelySatisfiable_iff (K : Vocabulary B) (p : Sentence U B) :
     FinitelySatisfiable K p ↔
       K.AllowsSignature U ∧ ∃ (D : Type w) (M : Model U B D),
