@@ -22,7 +22,3 @@
 - [Single-molecule tracking in reaction networks](single-molecule-tracking-in-reaction-networks/README.md)
 - [Stochastic pairing of particles and agents](stochastic-pairing-of-particles-and-agents/README.md)
 - [Well-posedness of stochastic jump kinetics](well-posedness-of-stochastic-jump-kinetics/README.md)
-- [Couplings of stochastic reaction network simulations](couplings-of-stochastic-reaction-network-simulations/README.md)
-- [First assembly times in stochastic Becker–Döring models](first-assembly-times-in-stochastic-becker-doring-models/README.md)
-- [Multilevel tau-leaping for reaction networks](multilevel-tau-leaping-for-reaction-networks/README.md)
-- [Stochastic kinetic model modularization](stochastic-kinetic-model-modularization/README.md)
