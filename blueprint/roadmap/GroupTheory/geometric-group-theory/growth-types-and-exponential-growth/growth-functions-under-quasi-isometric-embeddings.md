@@ -8,6 +8,7 @@ Let $G$ and $H$ be finitely generated groups with finite generating sets $S$ and
 - [Growth function of a generating family](../growth-of-groups/growth.md)
 - [Quasi-isometric embedding](../../../Geometry/metric-geometry/quasi-isometries/is-quasi-isometric-embedding.md)
 - [Finitely generated group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+- [Quasi-isometric finitely generated groups](../word-metrics-and-quasi-isometries/quasi-isometric-finitely-generated-groups.md)
 
 ## Proof depends on
 
