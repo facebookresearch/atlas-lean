@@ -17,19 +17,28 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Ring.Parity
 
 /-!
-# Sharp bounds for Tverberg's sum with rounding half up
+# Sharp bounds for Tverberg's sum with nearest-integer rounding
 
-Fixing two indices groups the subsets into blocks of four. Each block contributes a signed
-second difference of the rounding function, bounded by one in absolute value. When all
-coordinates are `r > 0`, `m = 2r`, and `k` is either `0` or `r`, all blocks have the same signed
-contribution for that `k`.
+For tuples of length at least two, fixing two indices groups the subsets into blocks of four.
+Each block contributes a signed second difference of the rounding function, bounded by one in
+absolute value. When all coordinates are `r > 0`, `m = 2r`, and `k` is either `0` or `r`, all blocks
+have the same signed contribution for that `k`.
+
+Reflection transfers the round-half-up bounds to rounding half down, including modulus zero.
+At the same constant tuples, periodicity in the coordinates and in `k` recovers the two sharp
+values after reflection.
 
 The private helpers `split_univ`, `secondDiff` and `secondDiff_bounds` are copied verbatim from
 the private helpers of the same names in `MathlibExt.NumberTheory.InclExclLikeSumBounds`.
 
-Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
-*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
-Functions*, INTEGERS 25 (2025), Article A45, Theorem 5.
+## References
+
+* Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+  *Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+  Functions*, INTEGERS 25 (2025), Article A45, pp. 1–37, Theorems 5–6 (pp. 26–28) and Lemma 3
+  (p. 9). https://math.colgate.edu/~integers/z45/z45.pdf
+* The half-down proof uses `tverbergSum_periodic` from
+  `MathlibExt.NumberTheory.TverbergSumPeriodic` for Lemma 3.
 -/
 
 namespace MetaMathlibExt
@@ -424,5 +433,79 @@ public theorem tverbergSum_round_bounds {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
     exact tverberg_bounds_aux hℓ round round_mono round_add_intCast a m k
   · intro r hr
     exact ⟨sharp0 hℓ r hr, sharp1 hℓ r hr⟩
+
+namespace tverbergSum_round_bounds
+
+private theorem tverbergSum_roundDown_eq_neg_round {ℓ : ℕ} (a : Fin ℓ → ℤ) (m : ℕ) (k : ℤ) :
+    tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) a m k =
+      -tverbergSum round (fun i => -a i) m (-k) := by
+  have reflect (x : ℝ) : ⌈x - 1 / 2⌉ = -round (-x) := by
+    rw [round_eq, ← Int.ceil_neg]
+    congr 1
+    ring
+  simp only [tverbergSum, reflect, Finset.sum_neg_distrib, ← neg_add, Int.cast_neg, neg_div,
+    mul_neg]
+
+-- At modulus `2 * r`, replace `-r` by `r` one coordinate at a time.
+private theorem tverbergSum_round_neg_const {ℓ : ℕ} (hℓ : 2 ≤ ℓ) (r : ℕ) (k : ℤ) :
+    tverbergSum round (fun _ : Fin ℓ => -(r : ℤ)) (2 * r) k =
+      tverbergSum round (fun _ : Fin ℓ => (r : ℤ)) (2 * r) k := by
+  let a (s : Finset (Fin ℓ)) (j : Fin ℓ) : ℤ := if j ∈ s then r else -(r : ℤ)
+  have h (s : Finset (Fin ℓ)) :
+      tverbergSum round (a s) (2 * r) k = tverbergSum round (a ∅) (2 * r) k := by
+    induction s using Finset.induction_on with
+    | empty => rfl
+    | insert i s hi ih =>
+      have ha : a (insert i s) = Function.update (a s) i (a s i + 1 * (↑(2 * r : ℕ) : ℤ)) := by
+        funext j
+        by_cases hji : j = i
+        · subst j
+          simp [a, hi, Nat.cast_mul]
+          ring
+        · simp [a, hji, Function.update_of_ne]
+      rw [ha, (tverbergSum_periodic hℓ round (by simp) (a s) (2 * r) k i 1).1, ih]
+  simpa [a] using (h Finset.univ).symm
+
+end tverbergSum_round_bounds
+
+open tverbergSum_round_bounds in
+/-- **Sharp bounds for Tverberg's sum with rounding half down.** Let $\ell \ge 2$ and let $F$ be
+rounding to the nearest integer with ties rounded down, $F(y) = \lceil y - 1/2 \rceil$.
+For integers $a_1, \dots, a_\ell$, a natural number $m$ and an integer $k$, let
+$f(a, m, k) =
+\sum_{U \subseteq \{1, \dots, \ell\}} (-1)^{\ell - |U|} F((k + \sum_{i \in U} a_i)/m)$
+be Tverberg's sum of $F$, with $x/0 = 0$. Then $-2^{\ell-2} \le f(a, m, k) \le 2^{\ell-2}$ for
+all such $a$, $m$ and $k$. Both bounds are attained: for every integer $r \ge 1$, if $a_i = r$
+for all $i$ and $m = 2r$, then $f(a, m, 0) = (-1)^{\ell} 2^{\ell-2}$ and
+$f(a, m, r) = (-1)^{\ell+1} 2^{\ell-2}$.
+
+The paper states the equality cases separately for odd and even $\ell$.
+
+Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+Functions*, INTEGERS 25 (2025), Article A45, Theorem 6. -/
+public theorem tverbergSum_roundDown_bounds {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
+    (∀ (a : Fin ℓ → ℤ) (m : ℕ) (k : ℤ),
+      -2 ^ (ℓ - 2) ≤ tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) a m k ∧
+        tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) a m k ≤ 2 ^ (ℓ - 2)) ∧
+      ∀ r : ℕ, 0 < r →
+        tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) (fun _ : Fin ℓ => (r : ℤ)) (2 * r) 0 =
+            (-1) ^ ℓ * 2 ^ (ℓ - 2) ∧
+          tverbergSum (fun y : ℝ => ⌈y - 1 / 2⌉) (fun _ : Fin ℓ => (r : ℤ)) (2 * r) r =
+            (-1) ^ (ℓ + 1) * 2 ^ (ℓ - 2) := by
+  obtain ⟨bounds, sharp⟩ := tverbergSum_round_bounds hℓ
+  constructor
+  · intro a m k
+    rw [tverbergSum_roundDown_eq_neg_round]
+    obtain ⟨hlo, hhi⟩ := bounds (fun i => -a i) m (-k)
+    exact ⟨neg_le_neg hhi, by simpa only [neg_neg] using neg_le_neg hlo⟩
+  · intro r hr
+    obtain ⟨hzero, hhalf⟩ := sharp r hr
+    have hperiod := (tverbergSum_periodic hℓ round (by simp)
+      (fun _ : Fin ℓ => (r : ℤ)) (2 * r) (-(r : ℤ)) ⟨0, by omega⟩ 1).2
+    have hk : -(r : ℤ) + 1 * (↑(2 * r : ℕ) : ℤ) = r := by push_cast; ring
+    rw [hk] at hperiod
+    simp only [tverbergSum_roundDown_eq_neg_round, neg_zero, tverbergSum_round_neg_const hℓ r,
+      ← hperiod, hzero, hhalf, neg_one_pow_succ, neg_mul, neg_neg, and_self]
 
 end MetaMathlibExt
