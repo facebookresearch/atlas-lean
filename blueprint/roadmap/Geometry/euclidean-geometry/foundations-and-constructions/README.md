@@ -5,11 +5,12 @@ Axiom systems for plane geometry, exact construction procedures, and the limits 
 ## Construction procedures
 
 - [Straightedge-and-compass point constructions](straightedge-and-compass-closure.md)
+- [Compass-only point constructions](compass-only-point-constructions.md)
 - [Coordinates of constructible points](coordinates-of-constructible-points.md)
 - [Mohr–Mascheroni theorem](mohr-mascheroni-theorem.md)
 - [Poncelet–Steiner theorem](poncelet-steiner-theorem.md)
 
-The first two pages connect geometric operations to the canonical algebraic definition of constructibility. The two instrument-reduction theorems concern constructed points, not the ability of one instrument to draw the other instrument's curves. Auxiliary-point conventions matter for straightedge-only constructions.
+The straightedge-and-compass closure and coordinate pages connect geometric operations to the canonical algebraic definition of constructibility. The two instrument-reduction theorems concern constructed points, not the ability of one instrument to draw the other instrument's curves. Auxiliary-point conventions matter for straightedge-only constructions.
 
 ## Classical impossibility results
 
