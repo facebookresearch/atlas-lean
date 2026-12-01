@@ -25,14 +25,3 @@ are those of $T$ and $(h, i)$, which is not one of them, and their number is $t 
   Neural Information Processing Systems 24 (NeurIPS 2011), Section 3.2, Remark 1, where the $n$ rounds of DOO give $n$
   expanded nodes ("This bound is in terms of the number of expanded nodes $n$"); the count is immediate from the
   construction of Section 3.1, each expansion turning a leaf into an expanded node.
-
-## Depends on
-
-- [Exploration trees](exploration-trees.md)
-- [Expanded nodes of an exploration tree](expanded-nodes.md)
-- [Finite set](../../../../../SetTheory/finite-sets/finite-set.md)
-- [Cardinality of a finite set](../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
-
-## Proof depends on
-
-- [Cardinality after inserting a new element](../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card-insert-of-not-mem.md)
