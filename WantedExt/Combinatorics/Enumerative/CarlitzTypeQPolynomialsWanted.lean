@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Enumerative.CarlitzBetaClosedForms
 public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeQPolynomials
 public import MathlibExt.Combinatorics.Enumerative.ConsecutiveBernoulliNumbers
 public import MathlibExt.Combinatorics.Enumerative.QFallingFactorialSums
+public import MathlibExt.Combinatorics.Enumerative.CarlitzTypeSymbolicRecurrence
 
 namespace MetaMathlibExt
 
@@ -62,25 +63,6 @@ public theorem_wanted sum_qpow_mul_qBracket_pow_sub (q : ℝ) (hq0 : 0 < q) (hq1
     ∑ k ∈ range N, q ^ (r * k) * qBracket q k ^ (n - d) =
       (q ^ ((r - d) * N) * T n N - T n 0) / (n.descFactorial d : ℝ)
 
-/-- **Symbolic recurrence for Carlitz-type sequences.** Let $q > 0$ with $q \ne 1$, write
-$[x] = (q^x - 1)/(q - 1)$, let $r$ be a natural number, let $P$ be a real polynomial and let
-$(a_k)$ be a real sequence with $[k + r]\, a_k = P(k)$ for every natural number $k$. If $(T_n)$ is
-a Carlitz-type sequence with associated sequence $(a_k)$ and $t_n = T_n(0)$, then for every natural
-number $n$ greater than the degree of $P$ (taken to be $0$ when $P = 0$),
-$q^r \sum_{j=0}^{n} \binom{n}{j} q^j t_j = t_n$, which in umbral notation reads
-$q^r (q t + 1)^n = t^n$.
-
-The hypothesis $[k + r]\, a_k = P(k)$ encodes $a_k = P(k)/[k + r]$; for $r = 0$ it forces
-$P(0) = 0$ and leaves $a_0$ free.
-
-Source: Bakir Farhi, *q-Analogues of Sums of Consecutive Powers of Natural Numbers and Extended
-Carlitz q-Bernoulli Numbers and Polynomials*, INTEGERS 26 (2026), Article A85, Theorem 2.5
-(`integers-2026-A85-thm-2-5`). -/
-public theorem_wanted carlitzType_symbolic_recurrence (q : ℝ) (hq0 : 0 < q) (hq1 : q ≠ 1)
-    (r : ℕ) (P : Polynomial ℝ) (a : ℕ → ℝ)
-    (ha : ∀ k : ℕ, qBracket q ((k + r : ℕ) : ℝ) * a k = P.eval (k : ℝ))
-    (T : ℕ → ℝ → ℝ) (hT : IsCarlitzTypeWith q T a) (n : ℕ) (hn : P.natDegree < n) :
-    q ^ r * ∑ j ∈ range (n + 1), (n.choose j : ℝ) * q ^ j * T j 0 = T n 0
 
 /-- **Series for the extended Carlitz $q$-Bernoulli numbers.** Let $0 < q < 1$, write
 $[x] = (q^x - 1)/(q - 1)$, and let $\beta_n^{(r)} = \beta_n^{(r)}(0)$ be the extended Carlitz
