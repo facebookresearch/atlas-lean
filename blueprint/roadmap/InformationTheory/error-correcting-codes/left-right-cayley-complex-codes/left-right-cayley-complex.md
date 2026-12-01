@@ -21,5 +21,5 @@ The square $[a, g, b]$ is bounded by the four-cycle $g, gb, agb, ag, g$ of alter
 
 ## Sources
 
-- I. Dinur, S. Evra, R. Livne, A. Lubotzky, S. Mozes, "Locally testable codes with constant rate, distance, and locality", STOC (2022), arXiv:2111.04808 (v2), Section 3: Definition 3.1 (the complex, with squares the classes $[a, g, b]$), Definition 3.5 (the link of a vertex), Definition 3.6 (the total no-conjugacy condition) and Claim 3.7 (four distinct vertices per square, and $(a, b) \mapsto [a, g, b]$ a bijection from $A \times B$ onto the link of $g$).
+- I. Dinur, S. Evra, R. Livne, A. Lubotzky, S. Mozes, "Locally testable codes with constant rate, distance, and locality", STOC (2022), arXiv:2111.04808 (v2), Section 3: Definition 3.1 (the complex, with squares the classes $[a, g, b]$), Definition 3.5 (the link of a vertex), Definition 3.6 (the total no-conjugacy condition) and Claim 3.7 (four distinct vertices per square, and $(a, b) \mapsto [a, g, b]$ a bijection from $A \times B$ onto $X_g$, the squares containing $g$).
 - O. Goldreich, "On the locally testable code of Dinur et al. (2021)", ECCC TR21-175 (2021).
