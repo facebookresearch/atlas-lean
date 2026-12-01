@@ -4,3 +4,5 @@ Epidemics on networks whose links change: adaptive rewiring in response to infec
 
 - [Polarized vaccination on temporal networks](polarized-vaccination-on-temporal-networks/README.md)
 - [SIS spreading on aggregated-Markovian temporal networks](sis-spreading-on-aggregated-markovian-temporal-networks/README.md)
+- [Si infection on a dynamic partnership network](si-infection-on-a-dynamic-partnership-network/README.md)
+- [SIR epidemics with preventive edge dropping](sir-epidemics-with-preventive-edge-dropping/README.md)
