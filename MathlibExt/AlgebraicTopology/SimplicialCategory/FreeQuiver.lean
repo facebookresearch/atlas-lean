@@ -258,7 +258,7 @@ def freeEnrichment (Q : Data O) : EnrichedCategory SSet.{u} O where
     exact Quiver.Path.comp_assoc p.1 p.2.1 p.2.2
 
 /-- For a simplicial quiver `Q` on `O`, the bundled free simplicial category with object type `O`.
- -/
+-/
 def free (Q : Data O) : EnrichedCat SSet.{u} := by
   letI : EnrichedCategory SSet.{u} O := freeEnrichment Q
   exact EnrichedCat.of SSet.{u} O

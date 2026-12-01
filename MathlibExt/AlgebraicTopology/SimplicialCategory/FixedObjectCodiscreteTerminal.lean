@@ -41,7 +41,7 @@ variable {O}
 /-- For a fixed-object enrichment `C` on `O`, the functor to the codiscrete enrichment on `O` that
 acts by terminal maps on Hom objects. -/
 def toTerminal (C : FixedObjects O) : C ⟶ object O :=
-  ofHomMaps (fun x y => CodiscreteEnrichment.toUnit (hom C x y))
+  ofHomMaps (fun x y => CartesianMonoidalCategory.toUnit (hom C x y))
     (fun _ => (CartesianMonoidalCategory.isTerminalTensorUnit : IsTerminal (𝟙_
       SSet.{u})).hom_ext _ _)
     (fun _ _ _ => (CartesianMonoidalCategory.isTerminalTensorUnit : IsTerminal (𝟙_
@@ -50,7 +50,7 @@ def toTerminal (C : FixedObjects O) : C ⟶ object O :=
 /-- For a fixed-object enrichment `C` and labels `x,y`, the Hom map of its terminal functor is the
 unique map from `hom C x y` to the simplicial tensor unit. -/
 theorem toTerminal_homMap (C : FixedObjects O) (x y : O) :
-    homMap (toTerminal C) x y = CodiscreteEnrichment.toUnit (hom C x y) :=
+    homMap (toTerminal C) x y = CartesianMonoidalCategory.toUnit (hom C x y) :=
   homMap_ofHomMaps _ _ _ _ _
 
 /-- For a fixed-object enrichment `C` and label `x`, its terminal functor sends `vertex C x` to

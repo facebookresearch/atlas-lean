@@ -57,7 +57,7 @@ theorem realizationMap_comp {K L N : SSet.{u}} (f : K ⟶ L) (g : L ⟶ N) :
         (fun t => ((realizationMap g).map (f.app (op ⦋0⦌) x) (f.app (op ⦋0⦌) y)).app q t) hf.symm))
 
 /-- The homotopy coherent realization functor from simplicial sets to small simplicial categories.
- -/
+-/
 def realizationFunctor : SSet.{u} ⥤ Carrier.{u} where
   obj := realization
   map f := realizationMap f
