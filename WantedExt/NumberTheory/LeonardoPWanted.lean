@@ -58,13 +58,6 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.LeonardoPWanted
 
-/-- **The Hankel matrix $R_{p,m}$.** For a natural number $p$, a sequence
-$H : \mathbb{Z} \to \mathbb{Z}$ and a natural number $m$, $R_{p,m}$ is the $(2p+1) \times (2p+1)$
-integer matrix, with rows and columns indexed by $0, 1, \dots, 2p$, whose $(a, b)$ entry is
-$H(m - a - b)$. -/
-def rMatrix (p : ℕ) (H : ℤ → ℤ) (m : ℕ) :
-    Matrix (Fin (2 * p + 1)) (Fin (2 * p + 1)) ℤ :=
-  Matrix.of fun a b => H ((m : ℤ) - a.val - b.val)
 
 
 /-- **The sequence $A_p$ as a sum of Fibonacci $p$-numbers.** For natural numbers $p$, $j$ and $m$
@@ -119,22 +112,6 @@ theorem_wanted seqAZ_eq_seqBZ (p n : ℕ) (hp : 2 ≤ p) :
       if n % p = 0 then seqBZ p ((n : ℤ) + 1) - 1
       else seqBZ p ((n : ℤ) + 1)
 
-/-- **Powers of $Q_p$ shift the Hankel matrices $R_{p,m}$.** Let $p \ge 2$ be a natural number and
-let $H : \mathbb{Z} \to \mathbb{Z}$ satisfy $H(t) = H(t-1) + H(t-p) - H(t-2p-1)$ for every
-integer $t$. For a natural number $m$, let $R_{p,m}$ be the $(2p+1) \times (2p+1)$ integer matrix
-whose $(a, b)$ entry is $H(m - a - b)$ for $0 \le a, b \le 2p$, and let $Q_p$ be the
-$(2p+1) \times (2p+1)$ companion matrix with entries $1$ at $(0, 0)$, at $(p-1, 0)$ and on the
-superdiagonal, $-1$ at $(2p, 0)$, and $0$ elsewhere. Then $R_{p,m} Q_p^n = R_{p,m+n}$ for all
-natural numbers $m \ge 1$ and $n$.
-
-Source: "On Generalized Leonardo `p`-Numbers", Journal
-of Integer Sequences 27 (2024), Article 24.4.6,
-Theorem 10. -/
-theorem_wanted rMatrix_mul_companionQ_pow (p : ℕ) (hp : 2 ≤ p)
-    (H : ℤ → ℤ)
-    (hH : ∀ n : ℤ, H n = H (n - 1) + H (n - p) - H (n - 2 * p - 1))
-    (m n : ℕ) (hm : 1 ≤ m) :
-    rMatrix p H m * companionQ p ^ n = rMatrix p H (m + n)
 
 /-- **Convolution identity for sequences in $H(p)$.** Let $p \ge 2$ be a natural number and let
 $\mathcal{H} : \mathbb{Z} \to \mathbb{Z}$ be a sequence in $H(p)$, that is,
