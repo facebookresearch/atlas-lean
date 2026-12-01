@@ -1,0 +1,42 @@
+# Documentation
+
+Notes on how ATLAS runs and how its tools work.
+[CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](../REVIEWING.md), at
+the root of the repository, hold the rules; these notes explain them and go
+into detail.
+
+## How the project runs
+
+- [github-workflows.md](github-workflows.md): the automatic GitHub workflows,
+  in plain words.
+- [scaling.md](scaling.md): what has limited how fast ATLAS grows, and what
+  helps.
+- [glossary.md](glossary.md): the words used in this repository, in plain
+  terms.
+- [BUMPS.md](BUMPS.md): moving to new releases of Lean, Mathlib, CSLib and
+  Physlib.
+
+## The graph and the website
+
+- [BLUEPRINT.md](BLUEPRINT.md): building and maintaining the dependency
+  explorer, and the rules for the graph.
+- [cards.md](cards.md): cards, the wiki's reading level.
+- [mathgraph-import.md](mathgraph-import.md): importing pages from mathgraph.
+- [mathlib-layer.md](mathlib-layer.md): the Mathlib layer of the dependency
+  graph.
+- [mathlib-pages.md](mathlib-pages.md): the website's pages for Mathlib.
+
+## Library notes
+
+- [complexity-framework.md](complexity-framework.md): the canonical complexity
+  framework.
+- [functional-analysis-cstar-foundations.md](functional-analysis-cstar-foundations.md):
+  C-star algebra and operator foundations.
+- [logics.md](logics.md): program logics and verification conditions.
+- [specifications.md](specifications.md): relational specifications.
+
+## Records and guides
+
+- [provenance/](provenance/): where moved or reused code came from.
+- [teaching/](teaching/): teaching examples, and reading guides that map
+  courses, books and papers to the graph.
