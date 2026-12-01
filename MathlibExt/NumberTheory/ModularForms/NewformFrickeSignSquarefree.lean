@@ -128,8 +128,8 @@ theorem fricke_sign_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N) :
   exact neg_eq_iff_eq_neg.1 h1
 
 /-- **Atkin–Lehner theory of weight-two newforms.** Let $f = \sum_{n \ge 1} a_n q^n$ be a
-normalized newform of weight $2$ and level $N$: a newform of weight $2$ for $\Gamma_0(N)$ that is
-an eigenfunction of the Hecke operators $T_p$ for $p \nmid N$, with $a_1 = 1$. Then:
+normalized newform of weight $2$ and level $N \ge 1$: a newform of weight $2$ for $\Gamma_0(N)$
+that is an eigenfunction of the Hecke operators $T_p$ for $p \nmid N$, with $a_1 = 1$. Then:
 
 1. $f$ is an eigenform of the operators $U_p$ for the primes $p \mid N$, so that $f$ is a
    normalized eigenform of weight $2$ on $\Gamma_0(N)$;
@@ -138,8 +138,9 @@ an eigenfunction of the Hecke operators $T_p$ for $p \nmid N$, with $a_1 = 1$. T
 3. $a_p = 0$ if $p^2 \mid N$, and $a_p \in \{1, -1\}$ if $p \mid N$ and $p^2 \nmid N$;
 4. if $N$ is squarefree, then $\varepsilon = -\prod_{p \mid N} (-a_p)$.
 
-Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $U_p$ is `heckeULin 2 hpN`,
-and $a_p$ is `qCoeff ⇑f p`. With $(W_N f)(\tau) = N^{-1} \tau^{-2} f(-1/(N\tau))$ the Fricke
+Here $f$ is `f : CuspForm (Gamma0 N) 2` with `hf : IsGamma0Newform f`, $N \ge 1$ is `[NeZero N]`,
+$U_p$ is `heckeULin 2 hpN`, and $a_p$ is `qCoeff ⇑f p`. With
+$(W_N f)(\tau) = N^{-1} \tau^{-2} f(-1/(N\tau))$ the Fricke
 involution `fricke N 2`, item 2 is `fricke N 2 f = -ε • f`. Items 2 and 4 use the same
 $\varepsilon$. -/
 theorem atkinLehner_properties (hf : IsGamma0Newform f) :
