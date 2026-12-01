@@ -17,10 +17,11 @@ open MeasureTheory Complex
 
 namespace WantedExt.Physics
 
-/-- Let `E₁` and `E₂` be complex random variables with finite second moments on a probability
-space `(Ω, P)`, standing for the two beam amplitudes at one point; the expectation is the ensemble
-or time average of stationary fields. Put `I₁ = 𝔼 ‖E₁‖ ^ 2 > 0` and `I₂ = 𝔼 ‖E₂‖ ^ 2 > 0`, the
-mutual coherence `Γ = 𝔼 (E₁ * conj E₂)` and `γ = Γ / √(I₁ * I₂)`. For a relative phase `φ : ℝ`
+/-- Let `E₁` and `E₂` be complex random variables with finite second moments on a probability space
+`(Ω, P)`, standing for the two beam amplitudes at one point; the expectation `𝔼` is the ensemble
+average with respect to `P`. Reading it as a time average along one realization needs an ergodicity
+assumption, which the statement does not make. Put `I₁ = 𝔼 ‖E₁‖ ^ 2 > 0` and `I₂ = 𝔼 ‖E₂‖ ^ 2 > 0`,
+the mutual coherence `Γ = 𝔼 (E₁ * conj E₂)` and `γ = Γ / √(I₁ * I₂)`. For a relative phase `φ : ℝ`
 let `J φ = 𝔼 ‖E₁ + exp (i * φ) * E₂‖ ^ 2`, and let the fringe visibility be
 `V = (max_φ J φ - min_φ J φ) / (max_φ J φ + min_φ J φ)`. Then:
 
