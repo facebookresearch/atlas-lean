@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.Harmonic.Basic
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-! # Earnshaw's theorem -/
 
