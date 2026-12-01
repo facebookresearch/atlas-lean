@@ -15,13 +15,14 @@ public meta import CSLibExt.Bioinformatics.Assembly.ReadDepthMultiplicity
 # Read-depth multiplicity tests
 
 Executed fixtures for `contigDepth` on a circular genome of length `6` with reads of length `2`
-starting at `0`, `1` and `3` (base depths `1, 2, 1, 1, 1, 0`, including a read wrapping past the
-end of the genome), and an exhaustive check of the expectation identity over all `4 ^ 3 = 64` start
-tuples of `N = 3` reads of length `L = 2` on `G = 4`, for a contig collapsing `k = 2` copies: the
-contig depths total `k * N * L * G ^ (N - 1) = 192`. Outside the hypothesis `L ≤ G` the identity
-fails. `medianContigDepth` is evaluated on contigs of odd and even length. A non-vacuity witness
-for the hypotheses of the limit clause: with `L = G = 2` every read covers every base, so the
-median depth of a two-copy contig is exactly `2 N = 2 D`, and the estimate `D̂ = N` is exact.
+starting at `0`, `1` and `3` (base depths `1, 2, 1, 1, 1, 0`), and a read starting at `5` that
+wraps past the end of the genome to cover base `0`. An exhaustive check of the expectation identity
+over all `4 ^ 3 = 64` start tuples of `N = 3` reads of length `L = 2` on `G = 4`, for a contig
+collapsing `k = 2` copies: the contig depths total `k * N * L * G ^ (N - 1) = 192`. Outside the
+hypothesis `L ≤ G` the identity fails. `medianContigDepth` is evaluated on contigs of odd and even
+length. A non-vacuity witness for the hypotheses of the limit clause: with `L = G = 2` every read
+covers every base, so the median depth of a two-copy contig is exactly `2 N = 2 D`, and the
+estimate `D̂ = N` is exact.
 -/
 
 namespace Cslib.Bioinformatics.Assembly.ReadDepthMultiplicity

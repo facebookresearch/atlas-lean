@@ -9,15 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Bioinformatics.Assembly.LanderWaterman
+import all CSLibExt.Bioinformatics.Assembly.LanderWaterman
 
 /-!
 # Read-depth multiplicity of assembly-graph contigs
 
-Unicycler (Wick, Judd, Gorrie and Holt, 2017, "Multiplicity") estimates how many genomic copies a
-contig of the assembly graph collapses from its read depth: a contig whose sequence occurs `k` times
-in the genome attracts the reads of all `k` copies, so its median read depth `d` is close to `k D`,
-where `D` is the depth of single-copy sequence, and `round (d / D̂)` estimates `k` from an estimate
-`D̂` of `D`.
+Unicycler (Wick, Judd, Gorrie and Holt, 2017, "Multiplicity") uses read depth to tell how many
+genomic copies a contig of the assembly graph collapses: a contig whose sequence occurs `k` times in
+the genome attracts the reads of all `k` copies, so its median read depth `d` is close to `k D`,
+where `D` is the depth of single-copy sequence. Unicycler combines depth with the graph's
+connections: it gives multiplicity `1` to some contigs and propagates multiplicities from them. The
+estimate stated here is the simpler `round (d / D̂)`, for an estimate `D̂` of `D`.
 
 This file states this in the Lander–Waterman model of `LanderWaterman`: `N` reads of length
 `L ≤ G` whose start positions are independent and uniform on a circular genome `Fin G` (all `G ^ N`
@@ -73,31 +75,6 @@ noncomputable def medianContigDepth {G N k ℓ : ℕ} (L : ℕ) (starts : Fin N 
   let sorted := (List.ofFn fun i => contigDepth L starts (pos i)).insertionSort (· ≤ ·)
   ((sorted.getD ((ℓ - 1) / 2) 0 : ℝ) + sorted.getD (ℓ / 2) 0) / 2
 
-private lemma offset_eq' {G : ℕ} (a b : Fin G) :
-    (a.val + G - b.val) % G = (a - b).val := by
-  rw [Fin.val_sub]
-  have hb := b.isLt
-  have he : a.val + G - b.val = G - b.val + a.val := by omega
-  rw [he]
-
-/- For `L ≤ G`, exactly `L` start positions cover a given base. -/
-private lemma card_covering' {G L : ℕ} (hL : L ≤ G) (x : Fin G) :
-    (Finset.univ.filter fun s => Covers G L s x).card = L := by
-  classical
-  let : NeZero G := ⟨by have := x.isLt; omega⟩
-  calc
-    _ = (Finset.univ.filter fun d : Fin G => d.val < L).card := by
-      refine Finset.card_bij (fun s _ => x - s) ?_ ?_ ?_
-      · intro s hs
-        simpa only [Finset.mem_filter, Finset.mem_univ, true_and, Covers, offset_eq'] using hs
-      · intro s _ t _ h
-        exact sub_right_injective h
-      · intro d hd
-        refine ⟨x - d, ?_, by simp⟩
-        simpa only [Finset.mem_filter, Finset.mem_univ, true_and, Covers, offset_eq',
-          sub_sub_cancel] using hd
-    _ = L := by simpa [Nat.min_eq_right hL] using (Fin.card_filter_val_lt (n := G) (m := L))
-
 /- For `L ≤ G`, read `j` covers a given base in exactly `L * G ^ (N - 1)` start tuples. -/
 private lemma card_covers_read {G L N : ℕ} (hL : L ≤ G) (j : Fin N) (x : Fin G) :
     (Finset.univ.filter fun starts : Fin N → Fin G => Covers G L (starts j) x).card =
@@ -117,7 +94,7 @@ private lemma card_covers_read {G L N : ℕ} (hL : L ≤ G) (j : Fin N) (x : Fin
     · intro h
       simpa using h j
   rw [he, Fintype.card_piFinset]
-  simp_rw [apply_ite Finset.card, card_covering' hL x, Finset.card_univ, Fintype.card_fin]
+  simp_rw [apply_ite Finset.card, card_covering hL x, Finset.card_univ, Fintype.card_fin]
   rw [Finset.prod_ite]
   simp [Finset.filter_eq', Finset.filter_ne']
 
