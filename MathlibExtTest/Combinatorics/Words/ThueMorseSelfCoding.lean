@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
+import MathlibExt.Combinatorics.Words.ThueMorseRelativePosition
 
 /-! # Tests for the Thue–Morse relative-position characterization -/
 

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Nth
-public import MathlibExt.Combinatorics.InfiniteWord.ThueMorse
 import Mathlib.Data.Bool.Basic
 
 /-!
@@ -17,16 +16,16 @@ import Mathlib.Data.Bool.Basic
 
 The letter `a` is encoded by `true` and `b` by `false`. Occurrences are numbered from one,
 and positions in the word from zero. In a word made of `ab` and `ba` blocks, each block
-contains the next occurrence of each letter. Among words beginning with `a` and containing
-both letters infinitely often, only the Thue–Morse word agrees, under the encoding
-`a ↦ 1`, `b ↦ -1`, with its own relative position sequence.
+contains the next occurrence of each letter. Conversely, an infinite word in which both letters
+occur infinitely often and all relative positions are `1` or `-1` is made of such blocks.
 
 ## References
 
 * Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
   Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5. Sections 1–3 give the
-  definitions; Lemma 13 (p. 8) relates runs and gaps; Proposition 69 and Theorem 70 (p. 34)
-  compute the relative position for `ab` and `ba` blocks and characterize the Thue–Morse word.
+  definitions, Lemma 13 (p. 8) relates runs and gaps, and Proposition 69 (p. 34) computes
+  relative position for `ab` and `ba` blocks. The proof of Theorem 70 (p. 34) uses the converse
+  that unit relative positions force such blocks.
   https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf
 -/
 
@@ -362,8 +361,10 @@ public theorem subword_run_iff_letterPosition_diff {w : ℕ → Bool}
       exact (not_lt_of_ge hwit) hu
     simpa only [p, Bool.not_eq_true] using hno
 
--- A pair cannot repeat a letter: its missing letter's next occurrence would be too far away.
-private theorem dimers_of_unit_relativePosition {w : ℕ → Bool} (hw : BothLettersInfinite w)
+/-- **Unit relative positions force distinct letters in each pair.** If both letters occur
+infinitely often in `w` and every positive occurrence rank has relative position `1` or `-1`,
+then the letters at indices `2 * k` and `2 * k + 1` differ for every `k`. -/
+public theorem dimers_of_unit_relativePosition {w : ℕ → Bool} (hw : BothLettersInfinite w)
     (hr : ∀ k, relativePosition w (k + 1) = 1 ∨ relativePosition w (k + 1) = -1)
     (k : ℕ) : w (2 * k) ≠ w (2 * k + 1) := by
   induction k using Nat.strongRecOn with
@@ -388,47 +389,5 @@ private theorem dimers_of_unit_relativePosition {w : ℕ → Bool} (hw : BothLet
     rw [relativePosition] at hunit
     cases hbit : w (2 * k) <;> simp only [hbit, Bool.not_true, Bool.not_false] at here late <;>
       omega
-
-/-- **Characterization of the Thue–Morse word by its relative positions.** Let
-$w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite word over $\{a, b\}$ that starts with $a$ and in
-which both letters occur infinitely often, and let $r$ be its relative position function. Then
-$r(n) = 1$ when $\ell_{n-1} = a$ and $r(n) = -1$ when $\ell_{n-1} = b$, for all $n \ge 1$, if and
-only if $w$ is the Thue–Morse word $t = abbabaab\cdots$ (the Thue–Morse sequence with $0$ read as
-$a$ and $1$ as $b$).
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 70
-(`jis-2025-25.1.5-thm-70`). -/
-public theorem relativePosition_self_coding_iff_thueMorse {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
-    (∀ n, 1 ≤ n → relativePosition w n = if w (n - 1) then 1 else -1) ↔ w = (fun i => !thueMorse i)
-    := by
-  constructor
-  · intro h
-    have hd := dimers_of_unit_relativePosition hw fun k => by
-      rw [h (k + 1) (by omega)]
-      split <;> simp
-    have even (i : ℕ) : w (2 * i) = w i := by
-      have hs := (relativePosition_of_dimers hd (i + 1) (by omega)).symm.trans
-        (h (i + 1) (by omega))
-      rw [Nat.add_sub_cancel] at hs
-      cases he : w (2 * i) <;> cases hi : w i <;> simp [he, hi] at hs ⊢
-    have odd (i : ℕ) : w (2 * i + 1) = !w i :=
-      (Bool.eq_not_iff.mpr (hd i).symm).trans (congrArg Bool.not (even i))
-    funext i
-    induction i using Nat.strongRecOn with
-    | ind i ih =>
-      by_cases hi : i = 0
-      · simpa [hi, thueMorse] using h₀
-      have hm : w (i / 2) = !thueMorse (i / 2) := ih (i / 2) (by omega)
-      obtain he | ho : i = 2 * (i / 2) ∨ i = 2 * (i / 2) + 1 := by omega
-      · rw [he, even, thueMorse_double, hm]
-      · rw [ho, odd, thueMorse_double_add_one, hm]
-  · rintro rfl n hn
-    have hd (i : ℕ) : (!thueMorse (2 * i)) ≠ (!thueMorse (2 * i + 1)) := by
-      rw [thueMorse_double, thueMorse_double_add_one]
-      cases thueMorse i <;> decide
-    simpa only [thueMorse_double] using
-      relativePosition_of_dimers (w := fun i => !thueMorse i) hd n hn
 
 end MetaMathlibExt
