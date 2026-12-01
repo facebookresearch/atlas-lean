@@ -14,9 +14,9 @@ import Mathlib.Data.Fintype.EquivFin
 /-!
 # Node-safe junctions in circular reconstructions
 
-In a finite strongly connected directed graph with no parallel edges and at least two vertices,
-consider a non-loop edge. Can a finite family of positive circular walks visit every vertex
-without using it? The obstruction is a vertex left on no positive simple cycle by deleting the
+In a finite strongly connected directed graph with no parallel edges, consider a non-loop edge.
+Can a finite family of positive circular walks visit every vertex without using that edge?
+The obstruction is a vertex left on no positive simple cycle by deleting the
 edge. Equivalently, after deletion some vertex forms a singleton strongly connected component
 and has no self-loop.
 Edge lists use the incidence and path conventions of `Omnitig`, but an individual member of a
@@ -47,9 +47,6 @@ to `y`: all pairs must be edges, adjacent endpoints agree, and an empty list sta
 def WalkIn (G : V → V → Prop) (x : V) : List (V × V) → V → Prop
   | [], y => x = y
   | e :: p, y => e.1 = x ∧ G e.1 e.2 ∧ WalkIn G e.2 p y
-
-/-- Directed reachability in `G` by a finite walk, including the zero-length walk. -/
-def Reaches (G : V → V → Prop) (x y : V) : Prop := ∃ p, WalkIn G x p y
 
 /-- Keep exactly the edges of `G` different from `e`, on the original vertex type. Removing
 a pair not in `G` therefore leaves the edge relation unchanged. -/
@@ -156,9 +153,7 @@ private theorem fromChain {s : List V} (h : s.IsChainFromTo G x y) :
     obtain ⟨p, hp, rfl⟩ := ih
     exact ⟨(a, b) :: p, ⟨rfl, hab, hp⟩, rfl⟩
 
-/-- For any directed graph relation `G`, finite edge-list reachability from `x` to `y`
-agrees with the reflexive transitive closure of `G`, including the empty walk at `x`. -/
-theorem reaches_iff_reflTransGen : Reaches G x y ↔ Relation.ReflTransGen G x y := by
+private theorem walk_iff_reflTransGen : (∃ p, WalkIn G x p y) ↔ Relation.ReflTransGen G x y := by
   constructor
   · rintro ⟨p, hp⟩
     exact (toChain hp).reflTransGen
@@ -251,13 +246,13 @@ private theorem family_of_cycles [Finite V] (h : ∀ x, ∃ c, CycleAt G x c) :
 
 /-- In a finite strongly connected directed graph with at least two vertices, a finite
 node-covering family of positive circular walks exists. -/
-theorem exists_reconstruction [Finite V] [Nontrivial V] (hG : ∀ x y, Reaches G x y) :
+theorem exists_reconstruction [Finite V] [Nontrivial V] (hG : ∀ x y, Relation.ReflTransGen G x y) :
     ∃ R, Reconstruction G R := by
   apply family_of_cycles
   intro x
   obtain ⟨y, hy⟩ := exists_ne x
-  obtain ⟨p, hp⟩ := hG x y
-  obtain ⟨q, hq⟩ := hG y x
+  obtain ⟨p, hp⟩ := walk_iff_reflTransGen.mpr (hG x y)
+  obtain ⟨q, hq⟩ := walk_iff_reflTransGen.mpr (hG y x)
   have hn : p ≠ [] := by rintro rfl; exact hy (hp : x = y).symm
   exact cycle_of_return (join hp hq) (by simp [hn])
 
@@ -282,13 +277,14 @@ theorem avoiding_reconstruction_iff [Finite V] (hne : e.1 ≠ e.2) :
     exact ⟨R, ⟨fun p hp => (hc p hp).1, hR.2⟩,
       fun p hp ho => (hc p hp).2 ((occurs_iff_mem (hc p hp).1 hne).mp ho)⟩
 
-/-- In a finite strongly connected directed graph on at least two vertices, a given non-loop
+/-- In a finite strongly connected directed graph, a given non-loop
 edge is node-safe for positive circular reconstruction families if and only if deleting it
 leaves a vertex on no positive simple cycle. Loops at other vertices are allowed. -/
-theorem nodeSafe_iff_no_cycle [Finite V] [Nontrivial V] (hG : ∀ x y, Reaches G x y)
+theorem nodeSafe_iff_no_cycle [Finite V] (hG : ∀ x y, Relation.ReflTransGen G x y)
     (he : G e.1 e.2) (hne : e.1 ≠ e.2) :
     NodeSafe G e ↔ ∃ x, ¬ ∃ c, CycleAt (deleteEdge G e) x c := by
   classical
+  have := nontrivial_of_ne e.1 e.2 hne
   constructor
   · intro hs
     by_contra! h
@@ -302,7 +298,7 @@ theorem nodeSafe_iff_no_cycle [Finite V] [Nontrivial V] (hG : ∀ x y, Reaches G
     exact hx ((avoiding_reconstruction_iff hne).mp ⟨R, hr, ha⟩ x)
 
 private theorem cycle_iff_companion : (∃ c, CycleAt G x c) ↔
-    G x x ∨ ∃ y, y ≠ x ∧ Reaches G x y ∧ Reaches G y x := by
+    G x x ∨ ∃ y, y ≠ x ∧ Relation.ReflTransGen G x y ∧ Relation.ReflTransGen G y x := by
   constructor
   · rintro ⟨p, hw, hs⟩
     cases p with
@@ -310,19 +306,23 @@ private theorem cycle_iff_companion : (∃ c, CycleAt G x c) ↔
     | cons a p =>
       by_cases ha : a.2 = x
       · exact Or.inl (by simpa only [hw.1, ha] using hw.2.1)
-      · exact Or.inr ⟨a.2, ha, ⟨[a], hw.1, hw.2.1, rfl⟩, p, hw.2.2⟩
-  · rintro (h | ⟨y, hy, ⟨p, hp⟩, ⟨q, hq⟩⟩)
+      · exact Or.inr ⟨a.2, ha, .single (hw.1 ▸ hw.2.1),
+          walk_iff_reflTransGen.mp ⟨p, hw.2.2⟩⟩
+  · rintro (h | ⟨y, hy, hf, hb⟩)
     · exact cycle_of_return (p := [(x, x)]) ⟨rfl, h, rfl⟩ (by simp)
-    · have hn : p ≠ [] := by rintro rfl; exact hy (hp : x = y).symm
+    · obtain ⟨p, hp⟩ := walk_iff_reflTransGen.mpr hf
+      obtain ⟨q, hq⟩ := walk_iff_reflTransGen.mpr hb
+      have hn : p ≠ [] := by rintro rfl; exact hy (hp : x = y).symm
       exact cycle_of_return (join hp hq) (by simp [hn])
 
-/-- Given a non-loop edge of a finite strongly connected directed graph with at least two
-vertices, it is node-safe precisely when, after deletion, some vertex has no loop and the
+/-- A non-loop edge of a finite strongly connected directed graph is node-safe precisely when,
+after deletion, some vertex has no loop and the
 only vertex mutually reachable with it is itself (a singleton strongly connected component). -/
-theorem nodeSafe_iff_singleton_component [Finite V] [Nontrivial V] (hG : ∀ x y, Reaches G x y)
+theorem nodeSafe_iff_singleton_component [Finite V] (hG : ∀ x y, Relation.ReflTransGen G x y)
     (he : G e.1 e.2) (hne : e.1 ≠ e.2) :
     NodeSafe G e ↔ ∃ x, ¬ deleteEdge G e x x ∧
-      ∀ y, Reaches (deleteEdge G e) x y → Reaches (deleteEdge G e) y x → y = x := by
+      ∀ y, Relation.ReflTransGen (deleteEdge G e) x y →
+        Relation.ReflTransGen (deleteEdge G e) y x → y = x := by
   rw [nodeSafe_iff_no_cycle hG he hne]
   apply exists_congr
   intro x
@@ -364,38 +364,37 @@ private theorem path_eq_singleton (hw : WalkIn G e.1 p e.2) (hs : IsPath (incide
     exact (List.nodup_cons.mp hs.2.2.1).1 (end_mem hr.2.2 hn)
   simp [hrz]
 
-private theorem bypass (hp : WalkIn G x p y) (h : Reaches (deleteEdge G e) e.1 e.2) :
-    Reaches (deleteEdge G e) x y := by
-  induction p generalizing x with
-  | nil => exact ⟨[], hp⟩
-  | cons a p ih =>
-    obtain ⟨q, hq⟩ := ih hp.2.2
-    by_cases eq : a = e
-    · subst a
-      obtain ⟨r, hr⟩ := h
-      exact ⟨r ++ q, hp.1 ▸ join hr hq⟩
-    · exact ⟨a :: q, hp.1, ⟨hp.2.1, eq⟩, hq⟩
+private theorem bypass (hp : Relation.ReflTransGen G x y)
+    (h : Relation.ReflTransGen (deleteEdge G e) e.1 e.2) :
+    Relation.ReflTransGen (deleteEdge G e) x y := by
+  induction hp with
+  | refl => exact .refl
+  | @tail a b _ hab ih =>
+    apply ih.trans
+    by_cases he : (a, b) = e
+    · simpa only [← he] using h
+    · exact .single ⟨hab, he⟩
 
-/-- In a finite strongly connected directed graph on at least two vertices, if a non-loop edge
+/-- In a finite strongly connected directed graph, if a non-loop edge
 is node-safe for finite positive circular reconstructions, the only simple path between its
 ordered endpoints is the singleton edge list. -/
-theorem path_unique_of_nodeSafe [Finite V] [Nontrivial V] (hG : ∀ x y, Reaches G x y)
+theorem path_unique_of_nodeSafe [Finite V] (hG : ∀ x y, Relation.ReflTransGen G x y)
     (hne : e.1 ≠ e.2) (hs : NodeSafe G e) (hw : WalkIn G e.1 p e.2)
     (hp : IsPath (incidence V) p) : p = [e] := by
   by_contra hdiff
   have ha : e ∉ p := fun hm => hdiff (path_eq_singleton hw hp hm)
-  have hdetour : Reaches (deleteEdge G e) e.1 e.2 := ⟨p, erase_iff.mpr ⟨hw, ha⟩⟩
+  have hdetour := walk_iff_reflTransGen.mp ⟨p, erase_iff.mpr ⟨hw, ha⟩⟩
   obtain ⟨x, _, hsingle⟩ := (nodeSafe_iff_singleton_component hG hs.1 hne).mp hs
+  have := nontrivial_of_ne e.1 e.2 hne
   obtain ⟨y, hy⟩ := exists_ne x
-  obtain ⟨f, hf⟩ := hG x y
-  obtain ⟨b, hb⟩ := hG y x
-  exact hy (hsingle y (bypass hf hdetour) (bypass hb hdetour))
+  exact hy (hsingle y (bypass (hG x y) hdetour) (bypass (hG y x) hdetour))
 
-/-- In a finite strongly connected directed graph on at least two vertices, a non-loop edge is
+/-- In a finite strongly connected directed graph, a non-loop edge is
 node-safe for finite positive circular reconstructions iff its singleton is the unique simple
-path between its endpoints and some vertex certifies it on every positive simple cycle there. -/
-theorem nodeSafe_iff_unique_path_and_certificate [Finite V] [Nontrivial V]
-    (hG : ∀ x y, Reaches G x y) (he : G e.1 e.2) (hne : e.1 ≠ e.2) :
+path between its endpoints and some vertex certifies it on every positive simple cycle there.
+This is Theorem 2 of Obscura Acosta, Mäkinen and Tomescu (2018) for a single non-loop edge. -/
+theorem nodeSafe_iff_unique_path_and_certificate [Finite V]
+    (hG : ∀ x y, Relation.ReflTransGen G x y) (he : G e.1 e.2) (hne : e.1 ≠ e.2) :
     NodeSafe G e ↔ (∀ p, WalkIn G e.1 p e.2 → IsPath (incidence V) p → p = [e]) ∧
       ∃ x, Certifies G e x := by
   constructor
