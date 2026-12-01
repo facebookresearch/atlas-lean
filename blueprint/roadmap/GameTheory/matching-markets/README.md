@@ -17,6 +17,15 @@ Two-sided matching markets: stable matchings of marriage and college-admissions 
 - [Many-to-many stability](many-to-many-stability/README.md)
 - [Justified envy in priority-based matching](justified-envy-in-priority-based-matching/README.md)
 - [Top coalition sequence](top-coalition-sequence/README.md)
+- [Myopic-farsighted stable sets](myopic-farsighted-stable-sets/README.md)
+- [Demand types in many-to-one matching](demand-types-in-many-to-one-matching/README.md)
+- [Dynamic matching markets](dynamic-matching-markets/README.md)
+- [Allocation through exchange cycles](allocation-through-exchange-cycles/README.md)
+- [Constrained pseudo-market equilibrium](constrained-pseudo-market-equilibrium/README.md)
+- [Multidimensional affirmative action privileges](multidimensional-affirmative-action-privileges/README.md)
+- [Branching with price-responsive priorities](branching-with-price-responsive-priorities/README.md)
+- [Hedonic equilibria and optimal transport](hedonic-equilibria-and-optimal-transport/README.md)
+- [Assortative matching with costly signals](assortative-matching-with-costly-signals/README.md)
 - [Bibliography: matching and market design, 2001–2026](bibliography-2001-2026-matching.md)
 
 ## Related topics
