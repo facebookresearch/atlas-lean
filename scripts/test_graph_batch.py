@@ -159,7 +159,9 @@ class PlaceLines(unittest.TestCase):
                       "MathlibExt/Algebra/Rings -> Algebra/groups | Rings: a | b",
                       "MathlibExt/Algebra/Rings -> Algebra/groups | [Rings](x)",
                       "MathlibExt/Algebra/Rings -> Algebra/groups | `Rings`",
-                      "MathlibExt/Algebra/Rings -> Algebra/groups | Fixes https://example.invalid/issues/1"):
+                      "MathlibExt/Algebra/Rings -> Algebra/groups | Fixes https://example.invalid/issues/1",
+                      "MathlibExt/Algebra/Rings -> Algebra/groups | The $x_ bound",
+                      "MathlibExt/Algebra/Rings -> Algebra/groups | Where $G = $ stands"):
             with self.subTest(value=value), self.assertRaises(ValueError) as caught:
                 batch.parse_place(value)
             for part in value.split():
@@ -332,6 +334,9 @@ class Describe(unittest.TestCase):
                                          "state it, is gone or deprecated on `main` now: compare what replaced it, if "
                                          "anything, with the page", []),
                          "- `A/b.md`, #26: a candidate is gone or deprecated")
+        # A clause ends at a "; " outside code only.
+        self.assertEqual(batch.left_line("A/c.md", "#6 names it; it holds `Ext.«a; b»` back: relinking it is an "
+                                         "editor's call", []), "- `A/c.md`, #6: it holds a declaration back")
         # A clause no phrase names is given by its kind, beside those it names.
         self.assertEqual(batch.left_line("A/b.md", "#1, #2 name it, and the batch does not choose between them; it is "
                                          "some new reason: `A/c.md` an editor's call", ["x"]),
@@ -344,7 +349,8 @@ class Describe(unittest.TestCase):
     def test_the_description_keeps_within_any_bound_its_short_forms_keep_within(self) -> None:
         # Lists that give way before the pages left for an editor, which withhold many names each: for every bound that
         # the description keeps within with every list given way (the pages left for an editor a line each), make's
-        # description keeps within it too; the names go only once every other list has given way.
+        # description keeps within it too; the names go only when they cannot fit with every other list at its
+        # shortest.
         plan = batch.PlacementPlan(added=[batch.Placement(f"MathlibExt/A/M{number}", "Algebra/groups", f"Topic {number}",
                                                           f"#{number}") for number in range(300)],
                                    dropped=[f"MathlibExt/Gone/M{number}" for number in range(300)])
@@ -358,15 +364,22 @@ class Describe(unittest.TestCase):
             floor = self.describe(plan, links, report)
         self.assertIn("- `Algebra/groups/topic-0/p0.md`, #0: several candidates in its topic; 40 given no page\n", floor)
         self.assertLess(len(floor), len(whole) // 4)
+        def left(text: str) -> str:
+            return text.split("### Planned pages left for an editor\n", 1)[1].split("\n### ", 1)[0]
+
+        # As the bound measures it, without the final line feed: the shortest description with the names in full.
+        named = len(floor) - 1 - len(left(floor)) + len(left(whole))
+        restored = 0
         for limit in [*range(len(floor), len(whole) + 2, 97), len(whole) - 1, len(whole)]:
             with self.subTest(limit=limit), patch.object(batch, "BODY_LIMIT", limit):
                 text = self.describe(plan, links, report)
                 self.assertLessEqual(len(text), limit)
-                # The pages left for an editor keep their names while any other list can still give way.
                 if "Ext.topic0.name_0" not in text:
-                    self.assertNotIn("- `MathlibExt/A/M0`: 1\n", text)
-                    self.assertNotIn("| `MathlibExt/A/M0` |", text)
-                    self.assertNotIn("- `MathlibExt/Gone/M0`\n", text)
+                    # The names go only when they cannot fit with every other list at its shortest; another list then
+                    # takes back what fits.
+                    self.assertGreaterEqual(named, limit)
+                    restored += "- `MathlibExt/Gone/M0`\n" in text
+        self.assertGreater(restored, 0)
 
     def test_the_longest_list_gives_way_first(self) -> None:
         pointer = f"`python3 scripts/graph_batch.py verify {'c' * 40}`, run from a checkout of `main`, prints them all."
@@ -438,20 +451,60 @@ class Describe(unittest.TestCase):
                       "([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)):\n\n"
                       "- `Algebra/groups/README.md`: 25 articles, past its limit of 24 (24 before)\n"
                       "- `Algebra/not-yet-classified/README.md`: 99 articles, past its limit of 24 (97 before)\n", text)
+        # Too many to describe in full, they give way to a short line each, and then to how many there are.
         text = self.describe(folders=[batch.Folder(f"Algebra/folder-{number}/README.md", 30, 24, 0)
                                       for number in range(1000)])
-        self.assertIn("### Folders past Autoform's size limit\n\n1000 folders past Autoform's size limit, too many to "
+        self.assertIn("### Folders past Autoform's size limit\n\nThe batch takes these 1000 folders past the number of "
+                      "articles `autoform audit` allows directly in one, or adds to them while they are past it already: "
+                      "an editor regroups each in a graph pull request "
+                      "([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)). A line a folder gives how many "
+                      "articles it holds directly, its limit and how many it held before, too many to say in full here: "
+                      f"{pointer}\n\n- `Algebra/folder-0/README.md`: 30, limit 24, 0 before\n", text)
+        self.assertIn("- `Algebra/folder-999/README.md`: 30, limit 24, 0 before\n\n", text)
+        self.assertLess(len(text), batch.BODY_LIMIT)
+        text = self.describe(folders=[batch.Folder(f"Algebra/folder-{number}/README.md", 30, 24, 0)
+                                      for number in range(2000)])
+        self.assertIn("### Folders past Autoform's size limit\n\n2000 folders past Autoform's size limit, too many to "
                       f"list here: {pointer}\n", text)
         self.assertLess(len(text), batch.BODY_LIMIT)
+
+    def test_the_lists_that_gave_way_take_back_what_fits(self) -> None:
+        # Too many names to keep: the placements dropped, then the planned pages linked, then the pages left for an
+        # editor give way; once the description fits, the planned pages linked take back their lines, while the
+        # placements dropped, too long, stay counted.
+        links = batch.LinkPlan(links=[batch.Link(f"af_{number:024x}", f"Algebra/page-{number}.md",
+                                                 f"Ext.declaration_{number}", number, "blueprint/links/Algebra.jsonl", {},
+                                                 "theorem", "theorem") for number in range(5)],
+                               left=[(f"af_{page + 100:024x}", f"Algebra/groups/topic-{page}/p{page}.md",
+                                      f"#{page} adds 40 documented declarations in its topic that could state it",
+                                      [f"Ext.topic{page}.name_{name}" for name in range(40)]) for page in range(80)])
+        dropped = batch.PlacementPlan(dropped=[f"MathlibExt/Gone/LongModuleName{number}" for number in range(1500)])
+        text = self.describe(dropped, links)
+        self.assertLess(len(text), batch.BODY_LIMIT)
+        self.assertIn(f"- linked `af_{0:024x}` (kind `theorem`) to `Ext.declaration_0` (a Lean `theorem`)", text)
+        self.assertIn("1500 placements dropped, too many to list here:", text)
+        self.assertIn("- `Algebra/groups/topic-0/p0.md`, #0: several candidates in its topic; 40 given no page\n", text)
+
+    def test_a_form_that_keeps_every_entry_goes_first(self) -> None:
+        # The folders give way to a short line each before any list loses an entry, even one that would save more.
+        links = batch.LinkPlan(links=[batch.Link(f"af_{number:024x}", f"Algebra/page-{number}.md",
+                                                 f"Ext.declaration_{number}", number, "blueprint/links/Algebra.jsonl", {},
+                                                 "theorem", "theorem") for number in range(40)])
+        folders = [batch.Folder(f"Algebra/folder-{number}/README.md", 30, 24, 0) for number in range(10)]
+        whole = self.describe(links=links, folders=folders, full=True)
+        with patch.object(batch, "BODY_LIMIT", len(whole) - 20):
+            text = self.describe(links=links, folders=folders)
+        self.assertIn("- `Algebra/folder-0/README.md`: 30, limit 24, 0 before\n", text)
+        self.assertIn(f"- linked `af_{0:024x}` (kind `theorem`) to `Ext.declaration_0` (a Lean `theorem`)", text)
 
     def test_a_description_still_too_long_stops_make(self) -> None:
         # As describe measures it, without the final line feed; make stops with this, naming the fix.
         with patch.object(batch, "BODY_LIMIT", 100):
             self.assertEqual(batch.body_problem("x" * 100 + "\n"),
                              "the batch's description would still have 101 characters, more than a batch's description "
-                             "may hold (100), with every list that can give way given as a count: split the range, "
-                             "choosing an earlier end commit: make the batch on a checkout of an earlier commit of main, "
-                             "and the rest in a batch after it")
+                             "may hold (100), once every list has given way as far as it can, the planned pages left for "
+                             "an editor to a line each: split the range, choosing an earlier end commit: make the batch "
+                             "on a checkout of an earlier commit of main, and the rest in a batch after it")
             self.assertIsNone(batch.body_problem("x" * 99 + "\n"))
 
     def test_the_validation_line_names_the_links_and_the_withheld(self) -> None:
@@ -462,6 +515,32 @@ class Describe(unittest.TestCase):
         self.assertIn("exactly what the sync writes once the 1 planned pages of the link plan are linked, withholding "
                       "2 declarations.\n", text)
         self.assertIn("exactly what the sync writes.\n", self.describe())
+
+
+class MathFindings(unittest.TestCase):
+    def test_the_sites_check_on_a_page_as_the_site_renders_it(self) -> None:
+        # A closing `$` after a space closes nothing on the site, which shows both signs: the site's check refuses it
+        # beside TeX, and lets `$G = $` pass, which make warns of, as it does of a span that opens on a space.
+        self.assertEqual(batch.math_findings("# Psi\n\nHere $\\Psi = $ `LSeries ψ`, $G = $ `LSeries g`, $G_p = $ "
+                                             "`eulerFactor p`.\n"), (["Here $\\Psi = $", ", $G_p = $"], [", $G = $"]))
+        self.assertEqual(batch.math_findings("Here $ G$ is a group.\n"), ([], ["Here $ G$ is a group."]))
+        # A span that closes on a space, whose closing `$` opens the next span: the site shows `Let $b` as typed.
+        self.assertEqual(batch.math_findings("Let $b $c$ hold.\n"), ([], ["Let $b"]))
+        self.assertEqual(batch.math_findings("It costs $5 and $x$ more.\n"), ([], []))
+        # A page Autoform publishes as typed still has its title typeset: its first heading of level 1, but in its
+        # code and comments.
+        self.assertEqual(batch.math_findings("# Bound on $\\Psi = $ typed\n\nA <br> break and $x_i alone.\n"),
+                         (["Bound on $\\Psi = $ typed"], []))
+        for text in ("# Plain title\n\n```\n# cost $x_ here\n```\n\nA <br> break.\n",
+                     "# Plain second\n\nA <br> break.\n\n# Bound on $\\Psi = $ later\n",
+                     "<!-- # Hidden $\\Psi = $ title -->\n\n# Plain third\n\nA <br> break.\n"):
+            with self.subTest(text=text):
+                self.assertEqual(batch.math_findings(text), ([], []))
+        # A pair, code, a display, prices, the front matter and a page Autoform publishes as typed are fine.
+        for text in ("Here $\\Psi$ = `LSeries ψ`, and $x = y$.\n", "In code, `x_i$` is fine.\n", "$$\nx^2\n$$\n",
+                     "It costs $5, or $6.\n", "---\ntitle: a $x_i\n---\n\n# A\n", "A <br> break and $x_i alone.\n"):
+            with self.subTest(text=text):
+                self.assertEqual(batch.math_findings(text), ([], []))
 
 
 class FolderSizes(unittest.TestCase):
@@ -512,22 +591,28 @@ class FolderSizes(unittest.TestCase):
                                **more}) + "\n"
 
         files = {f"{roadmap}/README.md": "# Roadmap\n", f"{roadmap}/Algebra/README.md": "# Algebra\n"}
-        for name in ("cased", "second", "declared", "front"):
+        names = ("cased", "second", "declared", "front", "annotated", "flipped")
+        for name in names:
             files[f"{roadmap}/Algebra/{name}/README.md"] = f"# {name.capitalize()}\n"
             files[f"{roadmap}/Algebra/{name}/x.md"] = "# X\n"
         files[f"{roadmap}/Algebra/front/README.md"] = "---\nnavigation: Module\n---\n\n# Front\n"
+        # A page with an annotation, whose front matter does not count: one says `module` in its front matter only, the
+        # other in its annotation only.
+        files[f"{roadmap}/Algebra/annotated/README.md"] = "---\nnavigation: module\n---\n\n# Annotated\n"
+        files[f"{roadmap}/Algebra/flipped/README.md"] = "---\nnavigation: topic\n---\n\n# Flipped\n"
         # In another case; on a second row of the page; beside a declaration's kind, which voids it.
         files["blueprint/links/Algebra.jsonl"] = (
             row("Algebra/cased/README.md", 1, {"org.autoform": {"navigation": "Module"}})
             + row("Algebra/second/README.md", 2) + row("Algebra/second/README.md", 3,
                                                        {"org.autoform": {"navigation": "module"}})
-            + row("Algebra/declared/README.md", 4, {"org.autoform": {"navigation": "module"}}, kind="theorem"))
+            + row("Algebra/declared/README.md", 4, {"org.autoform": {"navigation": "module"}}, kind="theorem")
+            + row("Algebra/annotated/README.md", 5, {"org.autoform": {"navigation": "topic"}})
+            + row("Algebra/flipped/README.md", 6, {"org.autoform": {"navigation": "module"}}))
         commit = self.commit(files)
         with sync.relocated(root=self.root):
             sizes = batch.folder_sizes(commit)
         self.assertEqual(sizes, self.autoform_sizes())
-        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in ("cased", "second", "declared", "front")],
-                         [120, 120, 24, 120])
+        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in names], [120, 120, 24, 120, 24, 120])
 
     def test_counted_as_autoform_counts(self) -> None:
         roadmap, module = "blueprint/roadmap", {"org.autoform": {"navigation": "module"}}
@@ -643,7 +728,7 @@ class Batches(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.root, True)
         for name in ("graph_batch.py", "sync_wiki.py", "card_moves.py", "generate_wiki.py",
-                     "extract_v2_lean_dependencies.py"):
+                     "extract_v2_lean_dependencies.py", "check_blueprint_site.py"):
             self.write(f"scripts/{name}", (SCRIPTS / name).read_text())
         self.write("mkdocs.yml", (ROOT / "mkdocs.yml").read_text())
         self.write(".gitignore", "__pycache__/\n")
@@ -703,16 +788,22 @@ class Batches(unittest.TestCase):
         self.bodies[str(number)] = body
         return self.git("rev-parse", "HEAD")
 
-    def tool(self, *args: str, env: dict | None = None, from_batch: bool = False) -> subprocess.CompletedProcess:
-        """Run the tool. verify runs from main, as a batch's reviewer runs it: with the batch at HEAD, from the commit
-        it was made on, and back after (unless *from_batch*)."""
+    def tool(self, *args: str, env: dict | None = None, from_batch: bool = False,
+             setup: str = "") -> subprocess.CompletedProcess:
+        """Run the tool, after *setup*, Python run on its module `batch`, if any. verify runs from main, as a batch's
+        reviewer runs it: with the batch at HEAD, from the commit it was made on, and back after (unless
+        *from_batch*)."""
         bodies = self.root.parent / f"{self.root.name}-bodies.json"
         # A description given as plain lines comes with its rendering, as gh gives it.
         bodies.write_text(json.dumps({number: {"body": value, "html": rendered(value)} if isinstance(value, str)
                                       else value for number, value in self.bodies.items()}))
         self.addCleanup(bodies.unlink, True)
         extra = ["--bodies", str(bodies)] if args[0] in ("make", "verify") else []
-        command = [sys.executable, str(self.root / "scripts" / "graph_batch.py"), *args, *extra]
+        script = [sys.executable, str(self.root / "scripts" / "graph_batch.py")]
+        if setup:
+            script = [sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import graph_batch as batch; "
+                      f"{setup}; sys.exit(batch.main(sys.argv[1:]))"]
+        command = [*script, *args, *extra]
         if args[0] == "verify" and not from_batch:
             named = [arg for arg in args[1:] if not arg.startswith("-") and not arg.startswith(str(self.root.parent))]
             target = self.git("rev-parse", named[0] if named else "HEAD")
@@ -720,8 +811,7 @@ class Batches(unittest.TestCase):
                 branch = self.git("rev-parse", "--abbrev-ref", "HEAD")
                 self.git("switch", "-q", "--detach", "HEAD^")
                 try:
-                    command = [sys.executable, str(self.root / "scripts" / "graph_batch.py"), "verify", target,
-                               *[arg for arg in args[1:] if arg not in named], *extra]
+                    command = [*script, "verify", target, *[arg for arg in args[1:] if arg not in named], *extra]
                     return subprocess.run(command, cwd=self.root, capture_output=True, text=True, env=env)
                 finally:
                     self.git("switch", "-q", branch) if branch != "HEAD" else self.git("switch", "-q", "--detach",
@@ -1620,6 +1710,227 @@ class Batches(unittest.TestCase):
                 self.assertIn(line, text)
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_what_replaced_a_candidate_is_followed_through_moves_renames_and_topics(self) -> None:
+        sylow, groups = "Algebra/groups/sylow-theorems", "MathlibExt/Algebra/Groups.lean"
+        wanted, more = "WantedExt/Algebra/SylowWanted.lean", "MathlibExt/Algebra/SylowMore.lean"
+        moved, far, reverted = ("af_" + digits * 12 for digits in ("d1", "d2", "d3"))
+        self.planned(f"{sylow}/moved-then-renamed.md", moved)
+        self.planned(f"{sylow}/far-renamed.md", far)
+        self.planned(f"{sylow}/reverted.md", reverted)
+        self.base = self.commit("planned pages")
+        # A page whose one candidate a later pull request moves to another module of its topic, which two more rename.
+        self.merge(1, lambda: self.add(wanted, "mv_a"), f"Graph: {moved}\n")
+        self.merge(2, lambda: (self.remove(wanted, "mv_a"), self.module(more, ["mv_a"])),
+                   "Graph: none\nPlace: MathlibExt/Algebra/SylowMore -> Algebra/groups | Sylow theorems\n")
+        self.merge(3, lambda: (self.remove(more, "mv_a"), self.add(more, "mv_b")))
+        self.merge(4, lambda: (self.remove(more, "mv_b"), self.add(more, "mv_c")))
+        # A page whose one candidate is in another topic, which a later pull request renames, adding a module of
+        # another field too, whose declaration is no successor.
+        self.merge(5, lambda: self.add(groups, "far_a"), f"Graph: {far}\n")
+        self.merge(6, lambda: (self.remove(groups, "far_a"), self.add(groups, "far_b"),
+                               self.module("MathlibExt/Algebra/RingFacts.lean", ["ring_fact"])),
+                   "Graph: none\nPlace: MathlibExt/Algebra/RingFacts -> Algebra/rings | Ring facts\n")
+        # A page whose one candidate a later pull request renames, another renames again, a third reverts, and a fourth
+        # renames once more: the name that came back is followed again.
+        self.merge(7, lambda: self.add(wanted, "cy_a"), f"Graph: {reverted}\n")
+        self.merge(8, lambda: (self.remove(wanted, "cy_a"), self.add(wanted, "cy_b")))
+        self.merge(9, lambda: (self.remove(wanted, "cy_b"), self.add(wanted, "cy_c")))
+        self.merge(10, lambda: (self.remove(wanted, "cy_c"), self.add(wanted, "cy_b")))
+        self.merge(11, lambda: (self.remove(wanted, "cy_b"), self.add(wanted, "cy_d")))
+        text = self.description("--base", self.base)
+        pages = {path.name for path in (self.root / "blueprint/roadmap").rglob("*.md")}
+        for name in ("mv-a.md", "mv-b.md", "mv-c.md", "far-a.md", "far-b.md", "cy-d.md"):
+            self.assertNotIn(name, pages)
+        self.assertIn("ring-fact.md", pages)
+        self.assertIn(f"- `{reverted}` (`{sylow}/reverted.md`): `Ext.cy_a`, the one declaration in its topic that #7 adds "
+                      "and that could state it, is gone or deprecated on `main` now, and the pull requests that took it "
+                      "away add these in its topic; given no page: `Ext.cy_d`\n", text)
+        for line in (f"- `{moved}` (`{sylow}/moved-then-renamed.md`): `Ext.mv_a`, the one declaration in its topic that "
+                     "#1 adds and that could state it, is gone or deprecated on `main` now, and the pull requests that "
+                     "took it away add these in its topic; given no page: `Ext.mv_c`\n",
+                     f"- `{far}` (`{sylow}/far-renamed.md`): `Ext.far_a`, the one declaration that #5 adds and that could "
+                     "state it, is gone or deprecated on `main` now, and the pull requests that took it away add these; "
+                     "given no page: `Ext.far_b`\n"):
+            with self.subTest(line=line):
+                self.assertIn(line, text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_helper_added_with_a_rename_is_not_followed(self) -> None:
+        # A rename that also adds a helper definition, which a later pull request renames while it adds a theorem for
+        # another page: the helper is of no theorem page's sort, so neither it nor what replaces it is a successor,
+        # and that theorem states the page that names it.
+        sylow, wanted = "Algebra/groups/sylow-theorems", "WantedExt/Algebra/SylowWanted.lean"
+        old, separate = ("af_" + digits * 12 for digits in ("3a", "4b"))
+        self.planned(f"{sylow}/old-statement.md", old)
+        self.planned(f"{sylow}/separate-statement.md", separate)
+        self.base = self.commit("two planned theorems")
+        self.merge(1, lambda: self.add(wanted, "original_result"), f"Graph: {old}\n")
+
+        def rename_with_helper() -> None:
+            self.remove(wanted, "original_result")
+            self.add(wanted, "renamed_result")
+            path = self.root / wanted
+            path.write_text(path.read_text().replace("end Ext", "/-- Helper number. -/\ndef helper : Nat := 0\n\nend Ext"))
+
+        def rename_helper_and_add() -> None:
+            path = self.root / wanted
+            path.write_text(path.read_text().replace("helper", "renamed_helper"))
+            self.add(wanted, "separate_result")
+
+        self.merge(2, rename_with_helper)
+        self.merge(3, rename_helper_and_add, f"Graph: {separate}\n")
+        text = self.description("--base", self.base)
+        self.assertIn(f"- linked `{separate}` (kind `theorem`) to `Ext.separate_result`", text)
+        self.assertIn(f"- `{old}` (`{sylow}/old-statement.md`): `Ext.original_result`, the one declaration in its topic "
+                      "that #1 adds and that could state it, is gone or deprecated on `main` now, and the pull requests "
+                      "that took it away add these in its topic; given no page: `Ext.renamed_result`\n", text)
+        self.assertEqual(self.rows()[separate]["object"], [{"location": {"declaration": "Ext.separate_result"}}])
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_make_stops_on_a_math_delimiter_the_site_would_refuse(self) -> None:
+        groups = "MathlibExt/Algebra/Groups.lean"
+        self.merge(1, lambda: self.add_text(groups, "/-- Here $\\Psi = $ `LSeries ψ`. -/\ntheorem psi_sum : True := "
+                                                    "trivial"))
+        head = self.git("rev-parse", "HEAD")
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        line = next(number for number, text in enumerate((self.root / groups).read_text().splitlines(), 1)
+                    if text.startswith("theorem psi_sum"))
+        self.assertIn("the site's check would refuse the batch's pages: 1 math delimiter on them does not pair, leaving "
+                      "`$` in the text (`Algebra/groups/group-basics/psi-sum.md`, the docstring of `Ext.psi_sum`, "
+                      f"declared at {groups}:{line}: “Here $\\Psi = $”). Fix each docstring on main, in a Lean pull "
+                      "request",
+                      result.stderr)
+        self.assertIn("nothing is committed", result.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD"), head)
+        # verify refuses such a batch too, as made without the check.
+        self.git("reset", "-q", "--hard")
+        self.git("clean", "-q", "-fd", "blueprint")
+        result = self.tool("make", "--base", self.base, setup="batch.math_issues = lambda *args: ([], [])")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("the site's check would refuse the batch's pages: 1 math delimiter on them", result.stderr)
+
+    def test_make_and_verify_warn_of_math_the_site_shows_as_typed(self) -> None:
+        groups = "MathlibExt/Algebra/Groups.lean"
+        self.merge(1, lambda: self.add_text(groups, "/-- Here $G = $ `LSeries g`. -/\ntheorem g_sum : True := trivial"))
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        line = next(number for number, text in enumerate((self.root / groups).read_text().splitlines(), 1)
+                    if text.startswith("theorem g_sum"))
+        warning = ("warning: 1 math span on the batch's pages opens or closes on a space, so the site shows it as "
+                   "typed, `$` signs and all, though its check lets it pass (`Algebra/groups/group-basics/g-sum.md`, "
+                   f"the docstring of `Ext.g_sum`, declared at {groups}:{line}: “Here $G = $”). Fix each docstring "
+                   "on main")
+        self.assertIn(warning, result.stderr)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(warning, result.stderr)
+
+    def test_the_math_main_had_is_not_the_batchs(self) -> None:
+        # A folder page and a planned page that main has with math the site refuses, or shows as typed; the batch
+        # extends the one and links the other, cutting its dependency sections, and is made all the same.
+        basics, sylow = "Algebra/groups/group-basics", "Algebra/groups/sylow-theorems"
+        readme = self.root / "blueprint/roadmap" / basics / "README.md"
+        readme.write_text(readme.read_text() + "\nHere $\\Psi = $ `x` and $G = $ `y`.\n")
+        article = "af_" + "e1" * 12
+        self.planned(f"{sylow}/with-math.md", article)
+        (self.root / "blueprint/roadmap" / sylow / "with-math.md").write_text(
+            "# With math\n\nHere $H = $ `z` holds.\n\n## Depends on\n\nNothing yet.\n")
+        self.base = self.commit("pages with math")
+        self.merge(1, lambda: self.add("WantedExt/Algebra/SylowWanted.lean", "with_math"), f"Graph: {article}\n")
+        self.merge(2, lambda: self.add("MathlibExt/Algebra/Groups.lean", "clean_fact"))
+        text = self.description("--base", self.base)
+        self.assertIn(f"- linked `{article}` (kind `theorem`) to `Ext.with_math`", text)
+        self.assertIn("- [Clean fact](clean-fact.md)", readme.read_text())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("math", result.stderr)
+
+    def test_what_replaced_a_candidate_stays_in_what_may_be_kept(self) -> None:
+        sylow, groups = "Algebra/groups/sylow-theorems", "MathlibExt/Algebra/Groups.lean"
+        wanted = "WantedExt/Algebra/SylowWanted.lean"
+        bridged, unplaced, into, out, multi, away = ("af_" + digits * 12
+                                                     for digits in ("e2", "e3", "e4", "e5", "e6", "e7"))
+        self.planned(f"{sylow}/bridged.md", bridged, depends=True)
+        self.planned(f"{sylow}/unplaced-renamed.md", unplaced)
+        self.planned(f"{sylow}/into-topic.md", into)
+        self.planned(f"{sylow}/moved-out.md", out)
+        self.planned(f"{sylow}/two-named.md", multi)
+        self.planned(f"{sylow}/moved-away-renamed.md", away)
+        self.base = self.commit("planned pages")
+        # A kept page's candidate, renamed by a pull request that also adds a declaration in another topic, which an
+        # unrelated later one renames into the page's topic: no successor, and it gets its page.
+        self.merge(1, lambda: self.add(wanted, "br_a"), f"Graph: {bridged}\n")
+        self.merge(2, lambda: (self.remove(wanted, "br_a"), self.add(wanted, "br_b"), self.add(groups, "br_x")))
+        self.merge(3, lambda: (self.remove(groups, "br_x"), self.add(wanted, "br_y")))
+        # A page whose one candidate is in a module nothing places, which a later pull request renames into another
+        # such module of the same subject, whose pages go to the same folder.
+        self.merge(4, lambda: self.module("MathlibExt/Algebra/Unplaced1.lean", ["u_a"]), f"Graph: {unplaced}\n")
+        self.merge(5, lambda: (self.remove("MathlibExt/Algebra/Unplaced1.lean", "u_a"),
+                               self.module("MathlibExt/Algebra/Unplaced2.lean", ["u_b"])))
+        # A page whose one candidate is in another topic, which a later pull request renames into the page's topic.
+        self.merge(6, lambda: self.add(groups, "in_a"), f"Graph: {into}\n")
+        self.merge(7, lambda: (self.remove(groups, "in_a"), self.add(wanted, "in_b")))
+        # A page whose one candidate a later pull request renames in its topic, and another moves out of it: what
+        # replaced the candidate is judged where it was then, as a candidate is.
+        self.merge(8, lambda: self.add(wanted, "s_a"), f"Graph: {out}\n")
+        self.merge(9, lambda: (self.remove(wanted, "s_a"), self.add(wanted, "s_b")))
+        self.merge(10, lambda: (self.remove(wanted, "s_b"), self.add(groups, "s_b")))
+        # A page two pull requests name, one with a candidate in its topic, the other with one elsewhere that a later
+        # pull request renames there: each pull request's own candidates count.
+        self.merge(11, lambda: self.add(wanted, "s_near"), f"Graph: {multi}\n")
+        self.merge(12, lambda: self.add(groups, "s_far"), f"Graph: {multi}\n")
+        self.merge(13, lambda: (self.remove(groups, "s_far"), self.add(groups, "s_far2")))
+        # A page whose one candidate, in its topic, a later pull request moves to another topic, and a third renames
+        # there: what it became is followed into that topic.
+        self.merge(14, lambda: self.add(wanted, "mo_a"), f"Graph: {away}\n")
+        self.merge(15, lambda: (self.remove(wanted, "mo_a"), self.add(groups, "mo_a")))
+        self.merge(16, lambda: (self.remove(groups, "mo_a"), self.add(groups, "mo_b")))
+        text = self.description("--base", self.base)
+        pages = {path.name for path in (self.root / "blueprint/roadmap").rglob("*.md")}
+        for name in ("br-b.md", "u-b.md", "in-b.md", "s-b.md", "s-far2.md", "s-near.md", "mo-b.md"):
+            self.assertNotIn(name, pages)
+        self.assertIn("br-y.md", pages)
+        for line in (f"`Ext.br_a` is gone or deprecated on `main` now, and the pull requests that took it away add "
+                     "`Ext.br_b` in its topic; given no page: `Ext.br_b`\n",
+                     f"- `{unplaced}` (`{sylow}/unplaced-renamed.md`): `Ext.u_a`, the one declaration that #4 adds and "
+                     "that could state it, is gone or deprecated on `main` now, and the pull requests that took it away "
+                     "add these; given no page: `Ext.u_b`\n",
+                     f"- `{into}` (`{sylow}/into-topic.md`): `Ext.in_a`, the one declaration that #6 adds and that could "
+                     "state it, is gone or deprecated on `main` now, and the pull requests that took it away add these in "
+                     "its topic; given no page: `Ext.in_b`\n",
+                     f"- `{away}` (`{sylow}/moved-away-renamed.md`): `Ext.mo_a`, the one declaration in its topic that #14 "
+                     "adds and that could state it, is gone or deprecated on `main` now, and the pull requests that took "
+                     "it away add these; given no page: `Ext.mo_b`\n",
+                     f"- `{out}` (`{sylow}/moved-out.md`): `Ext.s_a`, the one declaration in its topic that #8 adds and "
+                     "that could state it, is gone or deprecated on `main` now, and the pull requests that took it away "
+                     "add these in its topic; given no page: `Ext.s_b`\n",
+                     f"- `{multi}` (`{sylow}/two-named.md`): #11, #12 name it, and the batch does not choose between them; "
+                     "`Ext.s_far` is gone or deprecated on `main` now, and the pull requests that took it away add "
+                     "`Ext.s_far2`; given no page: `Ext.s_far2`, `Ext.s_near`\n"):
+            with self.subTest(line=line):
+                self.assertIn(line, text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_make_stops_on_a_description_past_its_bound(self) -> None:
+        self.merge(1, lambda: self.add("MathlibExt/Algebra/Groups.lean", "cosets_more"))
+        head = self.git("rev-parse", "HEAD")
+        body = self.root.parent / f"{self.root.name}-body.md"
+        self.addCleanup(body.unlink, True)
+        result = self.tool("make", "--base", self.base, "--body", str(body), setup="batch.BODY_LIMIT = 300")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("split the range, choosing an earlier end commit", result.stderr)
+        self.assertIn("`git reset --hard HEAD^` takes the commit away", result.stderr)
+        # Before make's own verify, which would print what the batch is.
+        self.assertNotIn("is the batch from", result.stdout)
+        self.assertEqual(self.git("rev-parse", "HEAD^"), head)
+        self.assertFalse(body.exists())
 
     def test_the_folders_a_batch_takes_past_autoforms_limit(self) -> None:
         # The folder of Sylow's theorems holds 24 articles; a module a pull request places in its topic takes it past.
