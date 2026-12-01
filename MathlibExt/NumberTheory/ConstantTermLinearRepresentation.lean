@@ -37,7 +37,8 @@ than the explicit automaton bound in the source.
 
 * Nadav Kohen, *A Linear Representation for Constant Term Sequences mod $p^a$ with
   Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026),
-  Article 26.4.2, pp. 1–18, especially Proposition 12 (p. 9).
+  Article 26.4.2, pp. 1–18, especially Lemma 4 (pp. 4–5), Proposition 12 (p. 9) and
+  Lemma 25 (p. 13).
   https://cs.uwaterloo.ca/journals/JIS/VOL29/Kohen/kohen9.pdf
 -/
 
@@ -146,13 +147,6 @@ $\mathbb Z/p^a\mathbb Z$, every finite list of digits $k < p$ gives iterates of
 $Q \mapsto \Lambda_p(\tilde P^k Q)$ starting at $Q_0$ of degree at most
 $\max(\deg \tilde P - 1, \deg Q_0)$. The proof uses only bounds on exponent vectors
 in the support, so the same argument works over the integers and also covers $a=0$.
-
-## References
-
-* Nadav Kohen, *A Linear Representation for Constant Term Sequences mod $p^a$ with
-  Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026),
-  Article 26.4.2, pp. 1–18, Lemma 25 (p. 13) and Lemma 4 (pp. 4–5).
-  https://cs.uwaterloo.ca/journals/JIS/VOL29/Kohen/kohen9.pdf
 -/
 
 private theorem laurentDeg_foldl_laurentCartier_le_of_ne_zero {R : Type*} [Semiring R]
