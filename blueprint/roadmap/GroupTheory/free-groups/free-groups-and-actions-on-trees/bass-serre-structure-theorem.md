@@ -6,6 +6,7 @@ This node covers the structure theory of a group $G$ acting by graph automorphis
 
 - [Amalgamated free product (pushout of groups)](../free-products/amalgamated-free-product.md)
 - [HNN extension of a group](../free-products/hnn-extension.md)
+- [Free product of monoids and groups](../free-products/free-product.md)
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
 - [Stabilizer of a point under a group action](../../permutation-groups/group-actions/stabilizer-group-action.md)
 - [Orbit of a point under a group action](../../permutation-groups/group-actions/orbit.md)
