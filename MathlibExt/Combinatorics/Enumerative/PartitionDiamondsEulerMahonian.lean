@@ -21,6 +21,10 @@ import Mathlib.Tactic.Ring
 Inserting the smallest letter into a permutation gives the recurrence for the joint generating
 polynomial of its descent number and major index. We also define the bivariate generating
 series that counts multifold partition diamonds by fold sum and link sum.
+
+Theorems 2 and 3 give product formulas for the equal-fold and varying-fold series. In both
+formulas, a link increment raises every subsequent part; the variable-shape proof separates
+the initial link and then removes successive blocks, each measured from its own lower link.
 -/
 
 namespace MetaMathlibExt
@@ -1229,8 +1233,13 @@ private theorem sum_profileLink {d M : ℕ} (a : ℕ × (Fin M → LocalBlock d)
 
 private noncomputable def baseWeight (d M t : ℕ) : Fin 2 →₀ ℕ := degree (M * d * t) ((M + 1) * t)
 
-private noncomputable def blockWeight (n : ℕ) {d : ℕ} (a : LocalBlock d) : Fin 2 →₀ ℕ :=
-  degree ((n - 1) * d * a.1.1 + ∑ f, a.1.2 f) (n * a.1.1)
+-- The upper link raises all later folds by its increment. The number of those folds
+-- need not equal the number of later blocks times the current block size.
+private noncomputable def blockWeightWith (n s : ℕ) {d : ℕ} (a : LocalBlock d) : Fin 2 →₀ ℕ :=
+  degree (s * a.1.1 + ∑ f, a.1.2 f) (n * a.1.1)
+
+private noncomputable abbrev blockWeight (n : ℕ) {d : ℕ} :=
+  blockWeightWith (d := d) n ((n - 1) * d)
 
 private theorem diamondWeight_profile {d M : ℕ} (a : ℕ × (Fin M → LocalBlock d)) :
     diamondWeight (profileDiamond a) =
@@ -1240,6 +1249,7 @@ private theorem diamondWeight_profile {d M : ℕ} (a : ℕ × (Fin M → LocalBl
   have hc : c = 0 ∨ c = 1 := by fin_cases c <;> decide
   rcases hc with rfl | rfl
   · simp only [diamondWeight, degree_zero, profileDiamond, baseWeight, blockWeight,
+      blockWeightWith,
       Finsupp.add_apply, Finset.sum_apply', sum_fold_positions, profilePart_fold,
       Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     rw [← Finset.mul_sum, Fin.sum_univ_eq_sum_range (profileLink a),
@@ -1254,6 +1264,7 @@ private theorem diamondWeight_profile {d M : ℕ} (a : ℕ × (Fin M → LocalBl
     rw [h]
     ring
   · simp only [diamondWeight, degree_one, profileDiamond, baseWeight, blockWeight,
+      blockWeightWith,
       Finsupp.add_apply, Finset.sum_apply', sum_link_positions]
     have hlink (k : ℕ) (hk : k ∈ Finset.range (M + 1)) :=
       profilePart_link a k (by simpa using Finset.mem_range.mp hk)
@@ -1268,49 +1279,49 @@ private theorem degree_nsmul (i j k : ℕ) : k • degree i j = degree (i * k) (
   have hc : c = 0 ∨ c = 1 := by fin_cases c <;> decide
   rcases hc with rfl | rfl <;> simp [Finsupp.nsmul_apply, Nat.mul_comm]
 
-private noncomputable def gapDegree (d n : ℕ) (j : Fin (d + 1)) : Fin 2 →₀ ℕ :=
-  degree ((n - 1) * d + j.val) n
+private noncomputable def gapDegree (d n s : ℕ) (j : Fin (d + 1)) : Fin 2 →₀ ℕ :=
+  degree (s + j.val) n
 
-private noncomputable def permWeight (n : ℕ) {d : ℕ} (τ : Equiv.Perm (Fin d)) : Fin 2 →₀ ℕ :=
-  degree ((n - 1) * d * permDes τ + permMaj τ) (n * permDes τ)
+private noncomputable def permWeight (n s : ℕ) {d : ℕ} (τ : Equiv.Perm (Fin d)) : Fin 2 →₀ ℕ :=
+  degree (s * permDes τ + permMaj τ) (n * permDes τ)
 
-private theorem blockWeight_gaps {d : ℕ} (n : ℕ) (τ : Equiv.Perm (Fin d))
+private theorem blockWeight_gaps {d : ℕ} (n s : ℕ) (τ : Equiv.Perm (Fin d))
     (g : Fin (d + 1) → ℕ) :
-    blockWeight n ((blockGaps d).symm (τ, g)) =
-      permWeight n τ + ∑ j : Fin (d + 1), g j • gapDegree d n j := by
+    blockWeightWith n s ((blockGaps d).symm (τ, g)) =
+      permWeight n s τ + ∑ j : Fin (d + 1), g j • gapDegree d n s j := by
   apply Finsupp.ext
   intro c
   have hc : c = 0 ∨ c = 1 := by fin_cases c <;> decide
   rcases hc with rfl | rfl
-  · simp only [blockWeight, degree_zero, blockGaps_symm_upper, blockGaps_symm_fold_sum,
+  · simp only [blockWeightWith, degree_zero, blockGaps_symm_upper, blockGaps_symm_fold_sum,
       Finsupp.add_apply, permWeight, Finset.sum_apply', gapDegree, degree_nsmul]
     simp only [Nat.add_mul, Finset.sum_add_distrib, Nat.mul_add, Finset.mul_sum]
     ring
-  · simp only [blockWeight, degree_one, blockGaps_symm_upper, Finsupp.add_apply, permWeight,
+  · simp only [blockWeightWith, degree_one, blockGaps_symm_upper, Finsupp.add_apply, permWeight,
       Finset.sum_apply', gapDegree, degree_nsmul]
     rw [Nat.mul_add, Finset.mul_sum]
 
-private theorem finite_blockWeight {d n : ℕ} (hn : 0 < n) :
-    FiniteWeightFibers (@blockWeight n d) := by
+private theorem finite_blockWeight {d n s : ℕ} (hn : 0 < n) :
+    FiniteWeightFibers (@blockWeightWith n s d) := by
   intro e
-  have hH (x : {x : LocalBlock d // blockWeight n x = e}) : x.val.1.1 ≤ e 1 := by
+  have hH (x : {x : LocalBlock d // blockWeightWith n s x = e}) : x.val.1.1 ≤ e 1 := by
     have he := congrArg (fun f : Fin 2 →₀ ℕ => f 1) x.property
-    rw [blockWeight, degree_one] at he
+    rw [blockWeightWith, degree_one] at he
     calc x.val.1.1 ≤ n * x.val.1.1 := by simpa using Nat.mul_le_mul_right x.val.1.1 hn
          _ = e 1 := he
-  apply Finite.of_injective (fun x : {x : LocalBlock d // blockWeight n x = e} =>
+  apply Finite.of_injective (fun x : {x : LocalBlock d // blockWeightWith n s x = e} =>
     (⟨x.val.1.1, Nat.lt_succ_of_le (hH x)⟩, fun j =>
       ⟨x.val.1.2 j, Nat.lt_succ_of_le ((x.val.2 j).trans (hH x))⟩) :
-      {x : LocalBlock d // blockWeight n x = e} → Fin (e 1 + 1) × (Fin d → Fin (e 1 + 1)))
+      {x : LocalBlock d // blockWeightWith n s x = e} → Fin (e 1 + 1) × (Fin d → Fin (e 1 + 1)))
   intro x y he
   apply Subtype.ext
   apply Subtype.ext
   exact Prod.ext (congrArg (fun a => a.1.val) he)
     (funext fun j => congrArg (fun a => (a.2 j).val) he)
 
-private theorem series_of_permWeight (d n : ℕ) :
-    weightEnum (permWeight (d := d) n) = eulerMahonian (MvPowerSeries (Fin 2) ℤ) d
-      (X 0 ^ ((n - 1) * d) * X 1 ^ n) (X 0) := by
+private theorem series_of_permWeight (d n s : ℕ) :
+    weightEnum (permWeight (d := d) n s) = eulerMahonian (MvPowerSeries (Fin 2) ℤ) d
+      (X 0 ^ (s) * X 1 ^ n) (X 0) := by
   rw [weightEnum_fintype, eulerMahonian]
   apply Finset.sum_congr rfl
   intro τ _
@@ -1318,17 +1329,17 @@ private theorem series_of_permWeight (d n : ℕ) :
   simp only [permWeight, degree_zero, degree_one, mul_pow, ← pow_mul, pow_add]
   ac_rfl
 
-private theorem series_of_blockWeight (d n : ℕ) (hn : 0 < n) :
-    weightEnum (blockWeight (d := d) n) = eulerMahonian (MvPowerSeries (Fin 2) ℤ) d
-        (X 0 ^ ((n - 1) * d) * X 1 ^ n) (X 0) *
-      ∏ j : Fin (d + 1), weightEnum (fun k : ℕ => k • gapDegree d n j) := by
-  have he (j : Fin (d + 1)) : FiniteWeightFibers (fun k : ℕ => k • gapDegree d n j) :=
+private theorem series_of_blockWeight (d n s : ℕ) (hn : 0 < n) :
+    weightEnum (blockWeightWith (d := d) n s) = eulerMahonian (MvPowerSeries (Fin 2) ℤ) d
+        (X 0 ^ (s) * X 1 ^ n) (X 0) *
+      ∏ j : Fin (d + 1), weightEnum (fun k : ℕ => k • gapDegree d n s j) := by
+  have he (j : Fin (d + 1)) : FiniteWeightFibers (fun k : ℕ => k • gapDegree d n s j) :=
     finiteWeightFibers_nsmul _ (by simpa [gapDegree] using hn)
-  rw [← series_of_permWeight d n, ← weightEnum_pi _ he,
+  rw [← series_of_permWeight d n s, ← weightEnum_pi _ he,
     ← weightEnum_prod _ _ (fun _ => inferInstance) (finiteWeightFibers_pi _ he)]
   apply weightEnum_equiv (blockGaps d)
   intro p
-  simpa using blockWeight_gaps n ((blockGaps d) p).1 ((blockGaps d) p).2
+  simpa using blockWeight_gaps n s ((blockGaps d) p).1 ((blockGaps d) p).2
 
 private theorem series_of_diamondWeight (d M : ℕ) (hd : 1 ≤ d) :
     multifoldDiamondSeries (List.replicate M d) =
@@ -1355,9 +1366,9 @@ private theorem series_of_diamondWeight (d M : ℕ) (hd : 1 ≤ d) :
     profileDiamond_rightInverse hd b] at h
   exact h
 
-private theorem gap_product (d n : ℕ) (hn : 1 ≤ n) :
-    ∏ j : Fin (d + 1), (1 - monomial (gapDegree d n j) (1 : ℤ)) =
-      ∏ j ∈ Finset.range (d + 1), (1 - X (0 : Fin 2) ^ (n * d - j) * X 1 ^ n) := by
+private theorem gap_product (d n s : ℕ) :
+    ∏ j : Fin (d + 1), (1 - monomial (gapDegree d n s j) (1 : ℤ)) =
+      ∏ j ∈ Finset.range (d + 1), (1 - X (0 : Fin 2) ^ (s + d - j) * X 1 ^ n) := by
   apply Finset.prod_bij (fun (j : Fin (d + 1)) _ => d - j.val)
   · intro j _
     exact Finset.mem_range.mpr (by omega)
@@ -1374,9 +1385,7 @@ private theorem gap_product (d n : ℕ) (hn : 1 ≤ n) :
   · intro j _
     rw [monomial_eq_X_pow_mul]
     simp only [gapDegree, degree_zero, degree_one]
-    have hh : n * d = (n - 1) * d + d := by
-      conv_lhs => rw [show n = n - 1 + 1 by omega, Nat.add_mul, one_mul]
-    rw [hh, show (n - 1) * d + d - (d - j.val) = (n - 1) * d + j.val by have := j.isLt; omega]
+    rw [show s + d - (d - j.val) = s + j.val by have := j.isLt; omega]
 
 private theorem prod_fin_reverse {R : Type*} [CommMonoid R] (M : ℕ) (f : ℕ → R) :
     ∏ k : Fin M, f (M - k.val) = ∏ n ∈ Finset.Icc 1 M, f n := by
@@ -1403,13 +1412,13 @@ private theorem base_cancel (d M : ℕ) (hM : 1 ≤ M) :
     one_sub_monomial_mul_weightEnum_nsmul (degree (M * d) (M + 1))
       (by rw [degree_one]; exact (show 0 < M from hM).trans (Nat.lt_succ_self M))
 
-private theorem block_cancel (d n : ℕ) (hn : 1 ≤ n) :
-    (∏ j ∈ Finset.range (d + 1), (1 - X (0 : Fin 2) ^ (n * d - j) * X 1 ^ n)) *
-      weightEnum (blockWeight (d := d) n) = eulerMahonian (MvPowerSeries (Fin 2) ℤ) d
-        (X 0 ^ ((n - 1) * d) * X 1 ^ n) (X 0) := by
-  rw [series_of_blockWeight d n hn, ← gap_product d n hn, mul_left_comm,
+private theorem block_cancel (d n s : ℕ) (hn : 1 ≤ n) :
+    (∏ j ∈ Finset.range (d + 1), (1 - X (0 : Fin 2) ^ (s + d - j) * X 1 ^ n)) *
+      weightEnum (blockWeightWith (d := d) n s) = eulerMahonian (MvPowerSeries (Fin 2) ℤ) d
+        (X 0 ^ s * X 1 ^ n) (X 0) := by
+  rw [series_of_blockWeight d n s hn, ← gap_product d n s, mul_left_comm,
     ← Finset.prod_mul_distrib]
-  have h (j : Fin (d + 1)) := one_sub_monomial_mul_weightEnum_nsmul (gapDegree d n j)
+  have h (j : Fin (d + 1)) := one_sub_monomial_mul_weightEnum_nsmul (gapDegree d n s j)
     (by rw [gapDegree, degree_one]; exact hn)
   simp only [h, Finset.prod_const_one, mul_one]
 
@@ -1454,7 +1463,637 @@ public theorem partitionDiamond_genFun (d M : ℕ) (hd : 1 ≤ d) (hM : 1 ≤ M)
       ring
     _ = _ := by
       rw [show A * B = 1 from base_cancel d M hM, one_mul]
-      exact Finset.prod_congr rfl fun k _ => block_cancel d (M - k.val) (Nat.sub_pos_of_lt k.isLt)
+      apply Finset.prod_congr rfl
+      intro k _
+      let n := M - k.val
+      have hn : 1 ≤ n := Nat.sub_pos_of_lt k.isLt
+      have hm : (n - 1) * d + d = n * d := by
+        calc
+          _ = (n - 1 + 1) * d := by rw [Nat.add_mul, one_mul]
+          _ = n * d := by rw [Nat.sub_add_cancel hn]
+      simpa only [D, S, E, blockWeight, hm] using block_cancel d n ((n - 1) * d) hn
+
+
+private def foldPositions (ds : List ℕ) : Finset ℕ :=
+  (Finset.range (diamondSize ds)).filter (· ∉ diamondLinks ds)
+
+private def shiftPart (d : ℕ) : ℕ ↪ ℕ :=
+  ⟨fun p => d + 1 + p, fun _ _ h => Nat.add_left_cancel h⟩
+
+@[local simp] private theorem shiftPart_apply (d p : ℕ) : shiftPart d p = d + 1 + p := rfl
+
+@[local simp] private theorem linkPos_zero (ds : List ℕ) : diamondLinkPos ds 0 = 0 := rfl
+
+@[local simp] private theorem linkPos_cons_succ (d : ℕ) (ds : List ℕ) (k : ℕ) :
+    diamondLinkPos (d :: ds) (k + 1) = d + 1 + diamondLinkPos ds k := rfl
+
+private theorem diamondSize_cons (d : ℕ) (ds : List ℕ) :
+    diamondSize (d :: ds) = d + 1 + diamondSize ds := by
+  simp only [diamondSize, List.length_cons, linkPos_cons_succ, Nat.add_assoc]
+
+private theorem diamondLinks_cons (d : ℕ) (ds : List ℕ) :
+    diamondLinks (d :: ds) = insert 0 ((diamondLinks ds).map (shiftPart d)) := by
+  ext p
+  simp only [diamondLinks, Finset.mem_image, Finset.mem_range, List.length_cons,
+    Finset.mem_insert, Finset.mem_map]
+  constructor
+  · rintro ⟨k, hk, rfl⟩
+    cases k with
+    | zero => exact Or.inl rfl
+    | succ k => exact Or.inr ⟨_, ⟨k, by omega, rfl⟩, rfl⟩
+  · rintro (rfl | ⟨_, ⟨k, hk, rfl⟩, rfl⟩)
+    · exact ⟨0, by omega, rfl⟩
+    · exact ⟨k + 1, by omega, rfl⟩
+
+private theorem diamondLinks_subset_range (ds : List ℕ) :
+    diamondLinks ds ⊆ Finset.range (diamondSize ds) := by
+  induction ds with
+  | nil => simp [diamondLinks, diamondSize, diamondLinkPos]
+  | cons d ds ih =>
+    intro p hp
+    rw [diamondLinks_cons, Finset.mem_insert] at hp
+    rw [Finset.mem_range, diamondSize_cons]
+    rcases hp with rfl | hp
+    · omega
+    · obtain ⟨q, hq, rfl⟩ := Finset.mem_map.mp hp
+      have h := Finset.mem_range.mp (ih hq)
+      simp only [shiftPart_apply]
+      omega
+
+private theorem zero_not_shiftPart (d : ℕ) (s : Finset ℕ) : 0 ∉ s.map (shiftPart d) := by
+  rintro h
+  obtain ⟨q, _, hq⟩ := Finset.mem_map.mp h
+  simp only [shiftPart_apply] at hq
+  omega
+
+private theorem disjoint_head_shiftPart (d : ℕ) (s : Finset ℕ) :
+    Disjoint (Finset.Icc 1 d) (s.map (shiftPart d)) := by
+  rw [Finset.disjoint_left]
+  intro p hp hq
+  obtain ⟨q, _, rfl⟩ := Finset.mem_map.mp hq
+  have h := (Finset.mem_Icc.mp hp).2
+  simp only [shiftPart_apply] at h
+  omega
+
+private theorem foldPositions_cons (d : ℕ) (ds : List ℕ) :
+    foldPositions (d :: ds) = Finset.Icc 1 d ∪ (foldPositions ds).map (shiftPart d) := by
+  ext p
+  simp only [foldPositions, Finset.mem_filter, Finset.mem_range, diamondSize_cons,
+    diamondLinks_cons, Finset.mem_insert, Finset.mem_union, Finset.mem_Icc, Finset.mem_map]
+  by_cases hp : p ≤ d
+  · have hx : ∀ q : ℕ, shiftPart d q ≠ p := fun q h => by
+      simp only [shiftPart_apply] at h
+      omega
+    simp only [hx, and_false, exists_false, or_false, hp, and_true]
+    omega
+  · have he : p = shiftPart d (p - (d + 1)) := by
+      simp only [shiftPart_apply]
+      omega
+    let q := p - (d + 1)
+    rw [show p = shiftPart d q from he]
+    simp only [shiftPart_apply, show ¬(d + 1 + q ≤ d) by omega, and_false, false_or,
+      Nat.add_lt_add_iff_left, Nat.add_left_cancel_iff, exists_eq_right,
+      show d + 1 + q ≠ 0 by omega, false_or]
+
+private theorem card_diamondLinks (ds : List ℕ) : (diamondLinks ds).card = ds.length + 1 := by
+  induction ds with
+  | nil => simp [diamondLinks, diamondLinkPos]
+  | cons d ds ih =>
+    rw [diamondLinks_cons, Finset.card_insert_of_notMem (zero_not_shiftPart _ _),
+      Finset.card_map, ih, List.length_cons]
+
+private theorem card_foldPositions (ds : List ℕ) : (foldPositions ds).card = ds.sum := by
+  induction ds with
+  | nil => simp [foldPositions, diamondSize, diamondLinkPos, diamondLinks]
+  | cons d ds ih =>
+    rw [foldPositions_cons, Finset.card_union_of_disjoint (disjoint_head_shiftPart _ _),
+      Finset.card_map, ih, Nat.card_Icc, List.sum_cons, Nat.add_sub_cancel]
+
+private def DiamondOrdered (ds : List ℕ) (b : ℕ → ℕ) : Prop :=
+  ∀ k ∈ Finset.range ds.length, ∀ f ∈ Finset.Icc 1 (ds.getD k 0),
+    b (diamondLinkPos ds k) ≤ b (diamondLinkPos ds k + f) ∧
+      b (diamondLinkPos ds k + f) ≤ b (diamondLinkPos ds (k + 1))
+
+private theorem diamondOrdered_cons (d : ℕ) (ds : List ℕ) (b : ℕ → ℕ) :
+    DiamondOrdered (d :: ds) b ↔
+      (∀ f : Fin d, b 0 ≤ b (f.val + 1) ∧ b (f.val + 1) ≤ b (d + 1)) ∧
+        DiamondOrdered ds (fun p => b (shiftPart d p)) := by
+  simp only [DiamondOrdered, Finset.mem_range, Finset.mem_Icc, List.length_cons]
+  constructor
+  · intro h
+    refine ⟨fun f => ?_, fun k hk f hf => ?_⟩
+    · simpa only [linkPos_zero, linkPos_cons_succ, Nat.zero_add, Nat.add_zero] using
+        h 0 (by omega) (f.val + 1) ⟨by omega, f.isLt⟩
+    · simpa only [shiftPart_apply, linkPos_cons_succ, Nat.add_assoc] using
+        h (k + 1) (by omega) f hf
+  · rintro ⟨head, tail⟩ k hk f hf
+    cases k with
+    | zero =>
+      let i : Fin d := ⟨f - 1, by change 1 ≤ f ∧ f ≤ d at hf; omega⟩
+      simpa only [linkPos_zero, linkPos_cons_succ, Nat.zero_add, Nat.add_zero,
+        show i.val + 1 = f by dsimp [i]; omega] using head i
+    | succ k =>
+      simpa only [shiftPart_apply, linkPos_cons_succ, Nat.add_assoc] using tail k (by omega) f hf
+
+private theorem first_le_part {ds : List ℕ} {b : ℕ → ℕ} (hpos : ∀ d ∈ ds, 1 ≤ d)
+    (ho : DiamondOrdered ds b) {p : ℕ} (hp : p < diamondSize ds) : b 0 ≤ b p := by
+  induction ds generalizing b p with
+  | nil =>
+    have h : p = 0 := by simpa [diamondSize, diamondLinkPos] using hp
+    rw [h]
+  | cons d ds ih =>
+    have hd := hpos d (List.mem_cons_self ..)
+    have ht : ∀ x ∈ ds, 1 ≤ x := fun x hx => hpos x (List.mem_cons_of_mem _ hx)
+    obtain ⟨hhead, htail⟩ := (diamondOrdered_cons d ds b).mp ho
+    by_cases hp0 : p = 0
+    · simp [hp0]
+    by_cases hpd : p ≤ d
+    · have h := (hhead ⟨p - 1, by omega⟩).1
+      simpa only [show p - 1 + 1 = p by omega] using h
+    · rw [diamondSize_cons] at hp
+      let q := p - (d + 1)
+      have he : shiftPart d q = p := by simp only [shiftPart_apply, q]; omega
+      have hh := hhead ⟨0, hd⟩
+      rw [← he]
+      exact (hh.1.trans hh.2).trans (ih ht htail (by dsimp [q]; omega))
+
+
+private theorem linkPos_lt_size (ds : List ℕ) (k : ℕ) : diamondLinkPos ds k < diamondSize ds := by
+  induction ds generalizing k with
+  | nil => simp [diamondLinkPos, diamondSize]
+  | cons d ds ih =>
+    rw [diamondSize_cons]
+    cases k with
+    | zero => simp
+    | succ k => simpa only [linkPos_cons_succ, Nat.add_lt_add_iff_left] using ih k
+
+private theorem linkPos_succ {ds : List ℕ} {k : ℕ} (hk : k < ds.length) :
+    diamondLinkPos ds (k + 1) = diamondLinkPos ds k + ds.getD k 0 + 1 := by
+  unfold diamondLinkPos
+  rw [List.take_succ_eq_append_getElem hk, List.map_append, List.sum_append]
+  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk, Nat.add_assoc]
+
+private def clipPart (ds : List ℕ) (b : ℕ → ℕ) (p : ℕ) : ℕ :=
+  if p < diamondSize ds then b p else 0
+
+private theorem diamondOrdered_clip (ds : List ℕ) (b : ℕ → ℕ) :
+    DiamondOrdered ds (clipPart ds b) ↔ DiamondOrdered ds b := by
+  unfold DiamondOrdered
+  apply forall₂_congr
+  intro k hk
+  apply forall₂_congr
+  intro f hf
+  have h := (Finset.mem_Icc.mp hf).2
+  have h' := linkPos_succ (Finset.mem_range.mp hk)
+  have hf' : diamondLinkPos ds k + f < diamondSize ds := by
+    have hs := linkPos_lt_size ds (k + 1)
+    omega
+  simp only [clipPart, ite_eq_left (linkPos_lt_size ds k), ite_eq_left hf',
+    ite_eq_left (linkPos_lt_size ds (k + 1))]
+
+private theorem diamondOrdered_add_iff (ds : List ℕ) (b : ℕ → ℕ) (t : ℕ) :
+    DiamondOrdered ds (fun p => t + b p) ↔ DiamondOrdered ds b := by
+  simp only [DiamondOrdered, Nat.add_le_add_iff_left]
+
+private structure SupportedDiamond (ds : List ℕ) where
+  part : ℕ → ℕ
+  outside : ∀ p, ¬p < diamondSize ds → part p = 0
+  ordered : DiamondOrdered ds part
+
+private theorem supportedDiamond_ext {ds : List ℕ} {a b : SupportedDiamond ds}
+    (h : ∀ p, a.part p = b.part p) : a = b := by
+  cases a
+  cases b
+  cases funext h
+  rfl
+
+private abbrev AnchoredDiamond (ds : List ℕ) := {b : SupportedDiamond ds // b.part 0 = 0}
+
+private def shiftDiamond {ds : List ℕ} (t : ℕ) (b : SupportedDiamond ds) : SupportedDiamond ds where
+  part := clipPart ds (fun p => t + b.part p)
+  outside _ hp := ite_eq_right hp
+  ordered := (diamondOrdered_clip ..).mpr ((diamondOrdered_add_iff ..).mpr b.ordered)
+
+private def lowerDiamond {ds : List ℕ} (b : SupportedDiamond ds) : AnchoredDiamond ds :=
+  ⟨⟨fun p => b.part p - b.part 0, fun p h => by rw [b.outside p h]; simp,
+    fun k hk f hf => ⟨Nat.sub_le_sub_right (b.ordered k hk f hf).1 _,
+      Nat.sub_le_sub_right (b.ordered k hk f hf).2 _⟩⟩, Nat.sub_self _⟩
+
+private def initialLinkEquiv {ds : List ℕ} (hpos : ∀ d ∈ ds, 1 ≤ d) :
+    SupportedDiamond ds ≃ ℕ × AnchoredDiamond ds where
+  toFun b := (b.part 0, lowerDiamond b)
+  invFun a := shiftDiamond a.1 a.2.val
+  left_inv b := by
+    apply supportedDiamond_ext
+    intro p
+    by_cases hp : p < diamondSize ds
+    · change clipPart ds (fun p => b.part 0 + (b.part p - b.part 0)) p = _
+      simp only [clipPart, ite_eq_left hp]
+      rw [Nat.add_comm, Nat.sub_add_cancel (first_le_part hpos b.ordered hp)]
+    · exact (shiftDiamond _ _).outside p hp |>.trans (b.outside p hp).symm
+  right_inv a := by
+    have h := linkPos_lt_size ds 0
+    rw [linkPos_zero] at h
+    have h0 : (shiftDiamond a.1 a.2.val).part 0 = a.1 := by
+      change clipPart ds (fun p => a.1 + a.2.val.part p) 0 = a.1
+      rw [clipPart, ite_eq_left h, a.2.property, Nat.add_zero]
+    apply Prod.ext h0
+    apply Subtype.ext
+    apply supportedDiamond_ext
+    intro p
+    change (shiftDiamond a.1 a.2.val).part p - (shiftDiamond a.1 a.2.val).part 0 = _
+    rw [h0]
+    by_cases hp : p < diamondSize ds
+    · simp [shiftDiamond, clipPart, hp]
+    · rw [(shiftDiamond _ _).outside p hp, a.2.val.outside p hp, Nat.zero_sub]
+
+private noncomputable def supportedWeight {ds : List ℕ} (b : SupportedDiamond ds) : Weight :=
+  degree (∑ p ∈ foldPositions ds, b.part p) (∑ p ∈ diamondLinks ds, b.part p)
+
+private noncomputable def anchoredWeight {ds : List ℕ} (b : AnchoredDiamond ds) : Weight :=
+  supportedWeight b.val
+
+private theorem sum_shiftDiamond {ds : List ℕ} (b : SupportedDiamond ds) (t : ℕ)
+    (s : Finset ℕ) (hs : s ⊆ Finset.range (diamondSize ds)) :
+    ∑ p ∈ s, (shiftDiamond t b).part p = s.card * t + ∑ p ∈ s, b.part p := by
+  trans ∑ p ∈ s, (t + b.part p)
+  · apply Finset.sum_congr rfl
+    intro p hp
+    exact ite_eq_left (Finset.mem_range.mp (hs hp))
+  · rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, Nat.cast_id]
+
+private theorem weight_shiftDiamond {ds : List ℕ} (b : SupportedDiamond ds) (t : ℕ) :
+    supportedWeight (shiftDiamond t b) = t • degree ds.sum (ds.length + 1) + supportedWeight b := by
+  have hf : foldPositions ds ⊆ Finset.range (diamondSize ds) := Finset.filter_subset _ _
+  ext c
+  have hc : c = 0 ∨ c = 1 := by fin_cases c <;> decide
+  rcases hc with rfl | rfl
+  · simp only [supportedWeight, Finsupp.add_apply, degree_nsmul, degree_zero,
+      sum_shiftDiamond b t _ hf, card_foldPositions]
+  · simp only [supportedWeight, Finsupp.add_apply, degree_nsmul, degree_one,
+      sum_shiftDiamond b t _ (diamondLinks_subset_range ds), card_diamondLinks]
+
+-- Removing the first block leaves a tail measured from the next link.
+private def splitAnchored {d : ℕ} {ds : List ℕ} (b : AnchoredDiamond (d :: ds)) :
+    LocalBlock d × AnchoredDiamond ds := by
+  obtain ⟨hhead, htail⟩ := (diamondOrdered_cons d ds b.val.part).mp b.val.ordered
+  let tail : SupportedDiamond ds :=
+    ⟨fun p => b.val.part (shiftPart d p), fun p hp => b.val.outside _ (by
+      simpa only [shiftPart_apply, diamondSize_cons, Nat.add_lt_add_iff_left] using hp), htail⟩
+  exact (⟨(b.val.part (d + 1), fun f => b.val.part (f.val + 1)), fun f => (hhead f).2⟩,
+    lowerDiamond tail)
+
+private def joinPart {d : ℕ} {ds : List ℕ} (b : LocalBlock d × AnchoredDiamond ds)
+    (p : ℕ) : ℕ :=
+  if h0 : p = 0 then 0
+  else if hp : p ≤ d then b.1.val.2 ⟨p - 1, by omega⟩
+  else b.1.val.1 + b.2.val.part (p - (d + 1))
+
+@[local simp] private theorem joinPart_zero {d : ℕ} {ds : List ℕ}
+    (b : LocalBlock d × AnchoredDiamond ds) : joinPart b 0 = 0 := by
+  simp [joinPart]
+
+@[local simp] private theorem joinPart_fold {d : ℕ} {ds : List ℕ}
+    (b : LocalBlock d × AnchoredDiamond ds) (f : Fin d) :
+    joinPart b (f.val + 1) = b.1.val.2 f := by
+  simp [joinPart, Nat.succ_le_of_lt f.isLt]
+
+@[local simp] private theorem joinPart_tail {d : ℕ} {ds : List ℕ}
+    (b : LocalBlock d × AnchoredDiamond ds) (p : ℕ) :
+    joinPart b (shiftPart d p) = b.1.val.1 + b.2.val.part p := by
+  simp only [joinPart, shiftPart_apply, dite_eq_right (show d + 1 + p ≠ 0 by omega),
+    dite_eq_right (show ¬d + 1 + p ≤ d by omega), show d + 1 + p - (d + 1) = p by omega]
+
+private theorem joinPart_next {d : ℕ} {ds : List ℕ} (b : LocalBlock d × AnchoredDiamond ds) :
+    joinPart b (d + 1) = b.1.val.1 := by
+  change joinPart b (shiftPart d 0) = b.1.val.1
+  rw [joinPart_tail, b.2.property, Nat.add_zero]
+
+private def joinAnchored {d : ℕ} {ds : List ℕ} (b : LocalBlock d × AnchoredDiamond ds) :
+    AnchoredDiamond (d :: ds) :=
+  ⟨⟨clipPart (d :: ds) (joinPart b), fun _ hp => ite_eq_right hp, by
+      rw [diamondOrdered_clip, diamondOrdered_cons]
+      refine ⟨fun f => ?_, ?_⟩
+      · simpa only [joinPart_zero, joinPart_fold, joinPart_next] using
+          And.intro (Nat.zero_le (b.1.val.2 f)) (b.1.property f)
+      · simp only [joinPart_tail]
+        exact (diamondOrdered_add_iff ..).mpr b.2.val.ordered⟩, by
+    simp [clipPart]⟩
+
+private theorem joinAnchored_part_tail {d : ℕ} {ds : List ℕ}
+    (b : LocalBlock d × AnchoredDiamond ds) (p : ℕ) (hp : p < diamondSize ds) :
+    (joinAnchored b).val.part (shiftPart d p) = b.1.val.1 + b.2.val.part p := by
+  have h : shiftPart d p < diamondSize (d :: ds) := by
+    simpa only [shiftPart_apply, diamondSize_cons, Nat.add_lt_add_iff_left] using hp
+  exact (ite_eq_left h).trans (joinPart_tail b p)
+
+private theorem joinAnchored_part_fold {d : ℕ} {ds : List ℕ}
+    (b : LocalBlock d × AnchoredDiamond ds) (f : Fin d) :
+    (joinAnchored b).val.part (f.val + 1) = b.1.val.2 f := by
+  have h : f.val + 1 < diamondSize (d :: ds) := by
+    rw [diamondSize_cons]
+    have := f.isLt
+    omega
+  exact (ite_eq_left h).trans (joinPart_fold b f)
+
+private theorem joinAnchored_part_next {d : ℕ} {ds : List ℕ}
+    (b : LocalBlock d × AnchoredDiamond ds) :
+    (joinAnchored b).val.part (d + 1) = b.1.val.1 := by
+  have hp : 0 < diamondSize ds := by simpa only [linkPos_zero] using linkPos_lt_size ds 0
+  have h := joinAnchored_part_tail b 0 hp
+  simpa only [shiftPart_apply, Nat.add_zero, b.2.property] using h
+
+private def anchoredConsEquiv {d : ℕ} {ds : List ℕ} (hpos : ∀ x ∈ ds, 1 ≤ x) :
+    AnchoredDiamond (d :: ds) ≃ LocalBlock d × AnchoredDiamond ds where
+  toFun := splitAnchored
+  invFun := joinAnchored
+  left_inv b := by
+    apply Subtype.ext
+    apply supportedDiamond_ext
+    intro p
+    by_cases hp : p < diamondSize (d :: ds)
+    · by_cases hp0 : p = 0
+      · rw [hp0, (joinAnchored _).property, b.property]
+      by_cases hd : p ≤ d
+      · let f : Fin d := ⟨p - 1, by omega⟩
+        rw [show p = f.val + 1 by dsimp [f]; omega, joinAnchored_part_fold]
+        rfl
+      · let q := p - (d + 1)
+        have hq : q < diamondSize ds := by rw [diamondSize_cons] at hp; dsimp [q]; omega
+        have he : p = shiftPart d q := by simp only [shiftPart_apply, q]; omega
+        rw [he, joinAnchored_part_tail _ _ hq]
+        change b.val.part (d + 1) + (b.val.part (shiftPart d q) - b.val.part (d + 1)) = _
+        have ht := ((diamondOrdered_cons d ds _).mp b.val.ordered).2
+        have h := first_le_part hpos ht hq
+        change b.val.part (d + 1) ≤ b.val.part (shiftPart d q) at h
+        rw [Nat.add_comm, Nat.sub_add_cancel h]
+    · exact ((joinAnchored _).val.outside p hp).trans (b.val.outside p hp).symm
+  right_inv b := by
+    apply Prod.ext
+    · apply Subtype.ext
+      apply Prod.ext
+      · exact joinAnchored_part_next b
+      · funext f
+        exact joinAnchored_part_fold b f
+    · apply Subtype.ext
+      apply supportedDiamond_ext
+      intro p
+      change (joinAnchored b).val.part (shiftPart d p) - (joinAnchored b).val.part (d + 1) = _
+      rw [joinAnchored_part_next]
+      by_cases hp : p < diamondSize ds
+      · rw [joinAnchored_part_tail _ _ hp, Nat.add_sub_cancel_left]
+      · have ho : ¬shiftPart d p < diamondSize (d :: ds) := by
+          simpa only [shiftPart_apply, diamondSize_cons, Nat.add_lt_add_iff_left] using hp
+        rw [(joinAnchored b).val.outside _ ho, b.2.val.outside p hp, Nat.zero_sub]
+
+private theorem sum_head_folds (d : ℕ) (b : ℕ → ℕ) :
+    ∑ p ∈ Finset.Icc 1 d, b p = ∑ f : Fin d, b (f.val + 1) := by
+  symm
+  apply Finset.sum_bij (fun (f : Fin d) _ => f.val + 1)
+  · intro f _
+    exact Finset.mem_Icc.mpr ⟨by omega, f.isLt⟩
+  · intro f _ g _ h
+    exact Fin.ext (by omega)
+  · intro p hp
+    obtain ⟨h1, hd⟩ := Finset.mem_Icc.mp hp
+    exact ⟨⟨p - 1, by omega⟩, Finset.mem_univ _, by simp only; omega⟩
+  · intros
+    rfl
+
+private theorem sum_joinAnchored_tail {d : ℕ} {ds : List ℕ}
+    (b : LocalBlock d × AnchoredDiamond ds) (s : Finset ℕ)
+    (hs : s ⊆ Finset.range (diamondSize ds)) :
+    ∑ p ∈ s.map (shiftPart d), (joinAnchored b).val.part p =
+      s.card * b.1.val.1 + ∑ p ∈ s, b.2.val.part p := by
+  rw [Finset.sum_map]
+  trans ∑ p ∈ s, (b.1.val.1 + b.2.val.part p)
+  · exact Finset.sum_congr rfl fun p hp => joinAnchored_part_tail b p (Finset.mem_range.mp (hs hp))
+  · rw [Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul, Nat.cast_id]
+
+private theorem weight_joinAnchored {d : ℕ} {ds : List ℕ}
+    (b : LocalBlock d × AnchoredDiamond ds) :
+    anchoredWeight (joinAnchored b) =
+      blockWeightWith (ds.length + 1) ds.sum b.1 + anchoredWeight b.2 := by
+  have hf : foldPositions ds ⊆ Finset.range (diamondSize ds) := Finset.filter_subset _ _
+  ext c
+  have hc : c = 0 ∨ c = 1 := by fin_cases c <;> decide
+  rcases hc with rfl | rfl
+  · simp only [anchoredWeight, supportedWeight, Finsupp.add_apply, blockWeightWith, degree_zero,
+      foldPositions_cons d ds, Finset.sum_union (disjoint_head_shiftPart _ _), sum_head_folds,
+      joinAnchored_part_fold, sum_joinAnchored_tail b _ hf, card_foldPositions]
+    ac_rfl
+  · simp only [anchoredWeight, supportedWeight, Finsupp.add_apply, blockWeightWith, degree_one,
+      diamondLinks_cons d ds, Finset.sum_insert (zero_not_shiftPart _ _), (joinAnchored b).property,
+      zero_add, sum_joinAnchored_tail b _ (diamondLinks_subset_range ds), card_diamondLinks]
+
+private theorem supportedWeight_eq {ds : List ℕ} (b : SupportedDiamond ds) (e : Weight) :
+    supportedWeight b = e ↔ IsMultifoldDiamond ds (e 0) (e 1) b.part := by
+  simp only [supportedWeight, degree_eq_iff, foldPositions, IsMultifoldDiamond]
+  exact ⟨fun h => ⟨b.ordered, h⟩, And.right⟩
+
+private theorem supported_part_le_weight {ds : List ℕ} (b : SupportedDiamond ds) (e : Weight)
+    (hb : supportedWeight b = e) (p : ℕ) (hp : p < diamondSize ds) : b.part p ≤ e 0 + e 1 := by
+  have hw := (supportedWeight_eq b e).mp hb
+  by_cases h : p ∈ diamondLinks ds
+  · have hl := Finset.single_le_sum (f := b.part) (fun i _ => Nat.zero_le (b.part i)) h
+    rw [hw.2.2] at hl
+    omega
+  · have hm : p ∈ foldPositions ds := by simp [foldPositions, hp, h]
+    have hf := Finset.single_le_sum (f := b.part) (fun i _ => Nat.zero_le (b.part i)) hm
+    change (∑ p ∈ (Finset.range (diamondSize ds)).filter (· ∉ diamondLinks ds), b.part p) ≥
+      b.part p at hf
+    rw [hw.2.1] at hf
+    omega
+
+private def boundedSupportedEquiv (ds : List ℕ) (e : Weight) :
+    ↥((Finset.univ : Finset (Fin (diamondSize ds) → Fin (e 0 + e 1 + 1))).filter
+        (fun a => IsMultifoldDiamond ds (e 0) (e 1) (diamondPart a))) ≃
+      {b : SupportedDiamond ds // supportedWeight b = e} where
+  toFun a := by
+    have ha := (Finset.mem_filter.mp a.2).2
+    exact ⟨⟨diamondPart a.1, fun p hp => dite_eq_right hp, ha.1⟩, (supportedWeight_eq ..).mpr ha⟩
+  invFun b := by
+    let a : Fin (diamondSize ds) → Fin (e 0 + e 1 + 1) := fun p =>
+      ⟨b.1.part p, Nat.lt_succ_of_le (supported_part_le_weight b.1 e b.2 p p.isLt)⟩
+    have ha : diamondPart a = b.1.part := by
+      funext p
+      by_cases hp : p < diamondSize ds
+      · exact dite_eq_left hp
+      · rw [diamondPart, dite_eq_right hp, b.1.outside p hp]
+    exact ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha ▸ (supportedWeight_eq ..).mp b.2⟩⟩
+  left_inv a := by
+    apply Subtype.ext
+    funext p
+    apply Fin.ext
+    exact dite_eq_left p.isLt
+  right_inv b := by
+    apply Subtype.ext
+    apply supportedDiamond_ext
+    intro p
+    by_cases hp : p < diamondSize ds
+    · exact dite_eq_left hp
+    · change diamondPart _ p = _
+      rw [diamondPart, dite_eq_right hp, b.1.outside p hp]
+
+private theorem finite_supportedWeight (ds : List ℕ) :
+    FiniteWeightFibers (supportedWeight (ds := ds)) := fun e =>
+  Finite.of_equiv _ (boundedSupportedEquiv ds e)
+
+private theorem series_eq_supportedWeight (ds : List ℕ) :
+    multifoldDiamondSeries ds = weightEnum (supportedWeight (ds := ds)) := by
+  ext e
+  rw [coeff_weightEnum _ (finite_supportedWeight ds)]
+  rw [← Nat.card_congr (boundedSupportedEquiv ds e), Nat.card_eq_fintype_card, Fintype.card_coe]
+  rfl
+
+private theorem finite_anchoredWeight (ds : List ℕ) :
+    FiniteWeightFibers (anchoredWeight (ds := ds)) := by
+  intro e
+  have := finite_supportedWeight ds e
+  exact Finite.of_injective (fun b : {b : AnchoredDiamond ds // anchoredWeight b = e} =>
+    (⟨b.val.val, b.property⟩ : {b : SupportedDiamond ds // supportedWeight b = e}))
+    (fun a b h => Subtype.ext (Subtype.ext (congrArg (fun c : {x // supportedWeight x = e} =>
+      c.val) h)))
+
+private theorem anchoredWeight_nil : weightEnum (anchoredWeight (ds := [])) = 1 := by
+  let b : AnchoredDiamond [] := ⟨⟨fun _ => 0, fun _ _ => rfl, by simp [DiamondOrdered]⟩, rfl⟩
+  have hb (x : AnchoredDiamond []) : x = b := by
+    apply Subtype.ext
+    apply supportedDiamond_ext
+    intro p
+    change x.val.part p = 0
+    by_cases hp : p = 0
+    · rw [hp, x.property]
+    · apply x.val.outside
+      simpa [diamondSize, diamondLinkPos] using hp
+  let _ : Unique (AnchoredDiamond []) := ⟨⟨b⟩, hb⟩
+  have hweight : anchoredWeight b = 0 := by simp [anchoredWeight, supportedWeight, b, degree]
+  rw [weightEnum_fintype, Finset.univ_unique, Finset.sum_singleton]
+  change monomial (anchoredWeight b) (1 : ℤ) = 1
+  rw [hweight, monomial_zero_eq_C_apply, map_one]
+
+private theorem anchoredWeight_cons (d : ℕ) {ds : List ℕ} (ht : ∀ x ∈ ds, 1 ≤ x) :
+    weightEnum (anchoredWeight (ds := d :: ds)) =
+      weightEnum (blockWeightWith (d := d) (ds.length + 1) ds.sum) *
+        weightEnum (anchoredWeight (ds := ds)) := by
+  rw [← weightEnum_prod _ _ (finite_blockWeight (Nat.succ_pos _)) (finite_anchoredWeight ds)]
+  refine weightEnum_equiv (anchoredConsEquiv (d := d) ht) ?_
+  intro b
+  have h := weight_joinAnchored (anchoredConsEquiv (d := d) ht b)
+  rwa [show joinAnchored (anchoredConsEquiv (d := d) ht b) = b from
+    (anchoredConsEquiv ht).symm_apply_apply b] at h
+
+private def diamondFactors {R : Type*} [CommMonoid R] (f : ℕ → ℕ → ℕ → R) (ds : List ℕ) : R :=
+  ∏ k ∈ Finset.Icc 1 ds.length, f (ds.getD (k - 1) 0) ((ds.drop k).sum) (ds.length - k + 1)
+
+private theorem diamondFactors_cons {R : Type*} [CommMonoid R] (f : ℕ → ℕ → ℕ → R)
+    (d : ℕ) (ds : List ℕ) :
+    diamondFactors f (d :: ds) = f d ds.sum (ds.length + 1) * diamondFactors f ds := by
+  let e : ℕ ↪ ℕ := ⟨(· + 1), fun _ _ h => Nat.add_right_cancel h⟩
+  have he (k : ℕ) : e k = k + 1 := rfl
+  have hs : Finset.Icc 1 (ds.length + 1) = insert 1 ((Finset.Icc 1 ds.length).map e) := by
+    ext k
+    simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_map, he]
+    constructor
+    · rintro ⟨h1, hlen⟩
+      by_cases hk : k = 1
+      · exact Or.inl hk
+      · exact Or.inr ⟨k - 1, ⟨by omega, by omega⟩, by omega⟩
+    · rintro (rfl | ⟨j, ⟨h1, hlen⟩, rfl⟩) <;> omega
+  have hnot : 1 ∉ (Finset.Icc 1 ds.length).map e := by
+    simp only [Finset.mem_map, Finset.mem_Icc, he]
+    rintro ⟨k, ⟨h1, _⟩, hk⟩
+    omega
+  rw [diamondFactors, List.length_cons, hs, Finset.prod_insert hnot, Finset.prod_map,
+    diamondFactors]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro k hk
+  have h1 := (Finset.mem_Icc.mp hk).1
+  cases k with
+  | zero => omega
+  | succ k => simp [he]
+
+private noncomputable def diamondDenominator (d s n : ℕ) : WeightSeries :=
+  ∏ j ∈ Finset.range (d + 1), (1 - X (0 : Fin 2) ^ (s + d - j) * X 1 ^ n)
+
+private noncomputable def diamondNumerator (d s n : ℕ) : WeightSeries :=
+  eulerMahonian WeightSeries d (X 0 ^ s * X 1 ^ n) (X 0)
+
+private theorem anchored_cancel (ds : List ℕ) (hpos : ∀ d ∈ ds, 1 ≤ d) :
+    diamondFactors diamondDenominator ds * weightEnum (anchoredWeight (ds := ds)) =
+      diamondFactors diamondNumerator ds := by
+  induction ds with
+  | nil => simp [anchoredWeight_nil, diamondFactors]
+  | cons d ds ih =>
+    have ht : ∀ x ∈ ds, 1 ≤ x := fun x hx => hpos x (List.mem_cons_of_mem _ hx)
+    rw [diamondFactors_cons, diamondFactors_cons, anchoredWeight_cons d ht]
+    calc
+      _ = (diamondDenominator d ds.sum (ds.length + 1) *
+          weightEnum (blockWeightWith (d := d) (ds.length + 1) ds.sum)) *
+          (diamondFactors diamondDenominator ds * weightEnum (anchoredWeight (ds := ds))) := by ring
+      _ = _ := by
+        rw [ih ht]
+        congr 1
+        exact block_cancel d (ds.length + 1) ds.sum (Nat.succ_pos _)
+
+private theorem series_split_initial (ds : List ℕ) (hpos : ∀ d ∈ ds, 1 ≤ d) :
+    multifoldDiamondSeries ds = weightEnum (fun t : ℕ => t • degree ds.sum (ds.length + 1)) *
+      weightEnum (anchoredWeight (ds := ds)) := by
+  have h0 : 0 < degree ds.sum (ds.length + 1) 1 := by simp
+  rw [series_eq_supportedWeight, ← weightEnum_prod _ _ (finiteWeightFibers_nsmul _ h0)
+    (finite_anchoredWeight ds)]
+  apply weightEnum_equiv (initialLinkEquiv hpos)
+  intro b
+  have h := weight_shiftDiamond ((initialLinkEquiv hpos) b).2.val ((initialLinkEquiv hpos) b).1
+  rwa [show shiftDiamond ((initialLinkEquiv hpos) b).1 ((initialLinkEquiv hpos) b).2.val = b from
+    (initialLinkEquiv hpos).symm_apply_apply b] at h
+
+/-- **Product formula for multifold partition diamonds.** Let $d_1, \dots, d_M$ be positive
+integers with $M \ge 1$, and let $\omega_k = \sum_{m=k+1}^{M} d_m$ for $0 \le k \le M$. Let
+$\sigma_{d_1, \dots, d_M}(a, b)$ be the generating function of multifold partition diamonds of
+shape $(d_1, \dots, d_M)$, where $a$ marks the fold sum and $b$ marks the link sum, and let
+$E_d(x, y) = \sum_{\tau} x^{\mathrm{des}(\tau)} y^{\mathrm{maj}(\tau)}$ be the Euler–Mahonian
+polynomial, summed over the permutations $\tau$ of $\{1, \dots, d\}$. Then the following
+identity holds in $\mathbb{Z}[[a, b]]$:
+
+$$\left(1 - a^{\omega_0} b^{M+1}\right) \prod_{k=1}^{M} \prod_{j=0}^{d_k}
+\left(1 - a^{\omega_k + d_k - j} b^{M-k+1}\right) \cdot \sigma_{d_1, \dots, d_M}(a, b) =
+\prod_{k=1}^{M} E_{d_k}\left(a^{\omega_k} b^{M-k+1}, a\right).$$
+
+The $k$th diamond (with $d_k$ folds) is the $k$th from the smallest part, as in the paper's poset
+$\{1\} \oplus Q_{d_1} \oplus \dots \oplus Q_{d_M}$. If the parts are read in the opposite order,
+the formula holds only for the reversed sequence: for $(d_1, d_2) = (1, 2)$ the coefficient of
+$ab$ would be $1$, not $2$.
+
+Source: Matthias Beck and Kobe Wijesekera, *MacMahon's Double Vision: Partition Diamonds
+Revisited*, INTEGERS 26 (2026), Article A13, Theorem 3 (`integers-2026-A13-thm-3`). -/
+public theorem multifoldPartitionDiamond_genFun (ds : List ℕ) (hds : ds ≠ [])
+    (hpos : ∀ d ∈ ds, 1 ≤ d) :
+    (1 - MvPowerSeries.X 0 ^ ds.sum * MvPowerSeries.X 1 ^ (ds.length + 1)) *
+        (∏ k ∈ Finset.Icc 1 ds.length, ∏ j ∈ Finset.range (ds.getD (k - 1) 0 + 1),
+          (1 - MvPowerSeries.X 0 ^ ((ds.drop k).sum + ds.getD (k - 1) 0 - j) *
+            MvPowerSeries.X 1 ^ (ds.length - k + 1))) *
+        multifoldDiamondSeries ds =
+      ∏ k ∈ Finset.Icc 1 ds.length, eulerMahonian (MvPowerSeries (Fin 2) ℤ) (ds.getD (k - 1) 0)
+        (MvPowerSeries.X 0 ^ (ds.drop k).sum * MvPowerSeries.X 1 ^ (ds.length - k + 1))
+        (MvPowerSeries.X 0) := by
+  let A : WeightSeries := 1 - X (0 : Fin 2) ^ ds.sum * X 1 ^ (ds.length + 1)
+  let B := weightEnum (fun t : ℕ => t • degree ds.sum (ds.length + 1))
+  change A * diamondFactors diamondDenominator ds * multifoldDiamondSeries ds =
+    diamondFactors diamondNumerator ds
+  have hlen : 0 < ds.length := List.length_pos_iff.mpr hds
+  have hbase : A * B = 1 := by
+    simpa only [A, B, monomial_eq_X_pow_mul, degree_zero, degree_one] using
+      one_sub_monomial_mul_weightEnum_nsmul (degree ds.sum (ds.length + 1))
+        (by rw [degree_one]; omega)
+  rw [series_split_initial ds hpos]
+  change A * diamondFactors diamondDenominator ds *
+    (B * weightEnum (anchoredWeight (ds := ds))) = _
+  calc
+    _ = (A * B) * (diamondFactors diamondDenominator ds *
+        weightEnum (anchoredWeight (ds := ds))) := by ring
+    _ = _ := by rw [hbase, one_mul, anchored_cancel ds hpos]
 
 end
 
