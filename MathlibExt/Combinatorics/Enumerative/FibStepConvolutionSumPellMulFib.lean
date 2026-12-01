@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 public import MathlibExt.NumberTheory.PellNumberSequence
-import all MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 import Mathlib.Tactic.LinearCombination
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
