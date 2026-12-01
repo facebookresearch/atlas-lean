@@ -70,7 +70,7 @@ open Domains.Biology.StatisticalGenetics.OddsRatioCollapsibilityWanted (odds)
 
 /-- **Characterization of odds by cross-multiplication.** For `t ≠ 1`, the odds of `t` equal `o`
 exactly when `t = o * (1 - t)`. -/
-theorem odds_eq_iff (t o : ℝ) (ht : t ≠ 1) : odds t = o ↔ t = o * (1 - t) :=
+theorem odds_eq_iff {t o : ℝ} (ht : t ≠ 1) : odds t = o ↔ t = o * (1 - t) :=
   div_eq_iff (sub_ne_zero.mpr ht.symm)
 
 end Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
