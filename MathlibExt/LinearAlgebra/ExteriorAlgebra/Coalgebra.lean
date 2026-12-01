@@ -133,19 +133,19 @@ theorem coproduct_ι (x : M) :
 /-- For a commutative ring `R` and an `R`-module `M`, the native map
 `algebraMapInv : ExteriorAlgebra R M →ₐ[R] R` sends each generator `ι(x)` to zero. -/
 @[simp]
-theorem augmentation_ι (x : M) : ε (ι R x) = 0 := by
+theorem algebraMapInv_ι (x : M) : ε (ι R x) = 0 := by
   simp only [algebraMapInv, lift_ι_apply, LinearMap.zero_apply]
 
 /-- For a commutative ring `R` and an `R`-module `M`, the native exterior augmentation
 `algebraMapInv` is unchanged by the grade involution: `ε(γ(a))=ε(a)`. -/
 @[simp]
-theorem augmentation_involute (a : E) : ε (γ a) = ε a := by
+theorem algebraMapInv_involute (a : E) : ε (γ a) = ε a := by
   have h : (ε).comp γ = ε := by
     apply ExteriorAlgebra.hom_ext
     apply LinearMap.ext
     intro x
     change ε (γ (ι R x)) = ε (ι R x)
-    rw [CliffordAlgebra.involute_ι, map_neg, augmentation_ι, neg_zero]
+    rw [CliffordAlgebra.involute_ι, map_neg, algebraMapInv_ι, neg_zero]
   exact AlgHom.congr_fun h a
 
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
@@ -254,7 +254,7 @@ theorem coproduct_coassoc :
       ((coproduct R M).lTensor E).comp (coproduct R M) :=
   LinearMap.ext (coproduct_coassoc_apply R M)
 
-private theorem augmentation_left_insertion (x : M) (p : E ⊗[R] E) :
+private theorem rTensor_algebraMapInv_insertion (x : M) (p : E ⊗[R] E) :
     (ε).toLinearMap.rTensor E (signedInsertion R M x p) =
       ((Algebra.lmul R E) (ι R x)).lTensor R
         ((ε).toLinearMap.rTensor E p) := by
@@ -265,12 +265,12 @@ private theorem augmentation_left_insertion (x : M) (p : E ⊗[R] E) :
     intro a b
     simp only [LinearMap.comp_apply, signedInsertion_tmul, map_add,
       LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, AlgHom.toLinearMap_apply,
-      map_mul, augmentation_ι, zero_mul, TensorProduct.zero_tmul, zero_add,
-      augmentation_involute]
+      map_mul, algebraMapInv_ι, zero_mul, TensorProduct.zero_tmul, zero_add,
+      algebraMapInv_involute]
     rfl
   exact LinearMap.congr_fun h p
 
-private theorem augmentation_right_insertion (x : M) (p : E ⊗[R] E) :
+private theorem lTensor_algebraMapInv_insertion (x : M) (p : E ⊗[R] E) :
     (ε).toLinearMap.lTensor E (signedInsertion R M x p) =
       ((Algebra.lmul R E) (ι R x)).rTensor R
         ((ε).toLinearMap.lTensor E p) := by
@@ -281,14 +281,14 @@ private theorem augmentation_right_insertion (x : M) (p : E ⊗[R] E) :
     intro a b
     simp only [LinearMap.comp_apply, signedInsertion_tmul, map_add,
       LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, AlgHom.toLinearMap_apply,
-      map_mul, augmentation_ι, zero_mul, TensorProduct.tmul_zero, add_zero]
+      map_mul, algebraMapInv_ι, zero_mul, TensorProduct.tmul_zero, add_zero]
     rfl
   exact LinearMap.congr_fun h p
 
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
 exterior coproduct. For `a : E` and `ε=algebraMapInv`, `(ε ⊗ id_E)(Δ a)=1⊗a` in `R ⊗[R] E`. -/
-theorem augmentation_rTensor_coproduct (a : E) :
+theorem rTensor_algebraMapInv_coproduct (a : E) :
     (ε).toLinearMap.rTensor E (coproduct R M a) = (1 : R) ⊗ₜ[R] a := by
   induction a using CliffordAlgebra.left_induction with
   | algebraMap r =>
@@ -297,13 +297,13 @@ theorem augmentation_rTensor_coproduct (a : E) :
         TensorProduct.tmul_smul, coproduct_one]
   | add a b ha hb => simp only [map_add, ha, hb, TensorProduct.tmul_add]
   | ι_mul a x ha =>
-      rw [coproduct_ι_mul, augmentation_left_insertion, ha, LinearMap.lTensor_tmul]
+      rw [coproduct_ι_mul, rTensor_algebraMapInv_insertion, ha, LinearMap.lTensor_tmul]
       rfl
 
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
 exterior coproduct. For `a : E` and `ε=algebraMapInv`, `(id_E ⊗ ε)(Δ a)=a⊗1` in `E ⊗[R] R`. -/
-theorem augmentation_lTensor_coproduct (a : E) :
+theorem lTensor_algebraMapInv_coproduct (a : E) :
     (ε).toLinearMap.lTensor E (coproduct R M a) = a ⊗ₜ[R] (1 : R) := by
   induction a using CliffordAlgebra.left_induction with
   | algebraMap r =>
@@ -312,8 +312,24 @@ theorem augmentation_lTensor_coproduct (a : E) :
         TensorProduct.smul_tmul', coproduct_one]
   | add a b ha hb => simp only [map_add, ha, hb, TensorProduct.add_tmul]
   | ι_mul a x ha =>
-      rw [coproduct_ι_mul, augmentation_right_insertion, ha, LinearMap.rTensor_tmul]
+      rw [coproduct_ι_mul, lTensor_algebraMapInv_insertion, ha, LinearMap.rTensor_tmul]
       rfl
+
+/-- For a commutative ring and a module, the native exterior augmentation kills generators. -/
+theorem augmentation_ι (x : M) : ε (ι R x) = 0 := algebraMapInv_ι R M x
+
+/-- The native exterior augmentation is unchanged by the grade involution. -/
+theorem augmentation_involute (a : E) : ε (γ a) = ε a := algebraMapInv_involute R M a
+
+/-- Applying the augmentation to the first coproduct factor gives `1 ⊗ a`. -/
+theorem augmentation_rTensor_coproduct (a : E) :
+    (ε).toLinearMap.rTensor E (coproduct R M a) = (1 : R) ⊗ₜ[R] a :=
+  rTensor_algebraMapInv_coproduct R M a
+
+/-- Applying the augmentation to the second coproduct factor gives `a ⊗ 1`. -/
+theorem augmentation_lTensor_coproduct (a : E) :
+    (ε).toLinearMap.lTensor E (coproduct R M a) = a ⊗ₜ[R] (1 : R) :=
+  lTensor_algebraMapInv_coproduct R M a
 
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
@@ -323,8 +339,8 @@ instance instCoalgebra : Coalgebra R E where
   comul := coproduct R M
   counit := (ε).toLinearMap
   coassoc := coproduct_coassoc R M
-  rTensor_counit_comp_comul := LinearMap.ext (augmentation_rTensor_coproduct R M)
-  lTensor_counit_comp_comul := LinearMap.ext (augmentation_lTensor_coproduct R M)
+  rTensor_counit_comp_comul := LinearMap.ext (rTensor_algebraMapInv_coproduct R M)
+  lTensor_counit_comp_comul := LinearMap.ext (lTensor_algebraMapInv_coproduct R M)
 
 /-- Let `R` be a commutative ring, `M` an `R`-module, and `E = ExteriorAlgebra R M`. Write `ι : M
 → E` for the generators, `γ` for the grade involution, and `Δ : E →ₗ[R] E ⊗[R] E` for the
@@ -332,7 +348,7 @@ exterior coproduct. For every `x : M`, `ι(x)` is `(1,1)`-skew primitive: its co
 and `Δ(ι(x))=1⊗ι(x)+ι(x)⊗1`. -/
 theorem ι_isPrimitive (x : M) :
     Coalgebra.IsSkewPrimitiveElem R (1 : E) (1 : E) (ι R x) where
-  counit_eq_zero := augmentation_ι R M x
+  counit_eq_zero := algebraMapInv_ι R M x
   comul_eq_tmul_add_tmul := coproduct_ι R M x
 
 section Naturality
@@ -388,7 +404,7 @@ theorem coproduct_naturality (f : M →ₗ[R] N) (a : E) :
 /-- For `R`-modules `M,N` over a commutative ring and `f : M →ₗ[R] N`, the native
 augmentations satisfy `ε_N(ExteriorAlgebra.map f a)=ε_M(a)` for every exterior element `a`. -/
 @[simp]
-theorem augmentation_map (f : M →ₗ[R] N) (a : E) :
+theorem algebraMapInv_map (f : M →ₗ[R] N) (a : E) :
     (algebraMapInv : ExteriorAlgebra R N →ₐ[R] R) (map f a) = ε a := by
   have h : (algebraMapInv : ExteriorAlgebra R N →ₐ[R] R).comp (map f) = ε := by
     apply ExteriorAlgebra.hom_ext
@@ -396,8 +412,13 @@ theorem augmentation_map (f : M →ₗ[R] N) (a : E) :
     intro x
     change (algebraMapInv : ExteriorAlgebra R N →ₐ[R] R) (map f (ι R x)) = ε (ι R x)
     exact (congrArg (algebraMapInv : ExteriorAlgebra R N →ₐ[R] R) (map_apply_ι f x)).trans
-      ((augmentation_ι R N (f x)).trans (augmentation_ι R M x).symm)
+      ((algebraMapInv_ι R N (f x)).trans (algebraMapInv_ι R M x).symm)
   exact AlgHom.congr_fun h a
+
+/-- A coefficient map preserves the native exterior augmentation on every element. -/
+theorem augmentation_map (f : M →ₗ[R] N) (a : E) :
+    (algebraMapInv : ExteriorAlgebra R N →ₐ[R] R) (map f a) = ε a :=
+  algebraMapInv_map R M f a
 
 end Naturality
 
