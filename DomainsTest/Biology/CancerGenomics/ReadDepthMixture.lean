@@ -54,7 +54,7 @@ example : equalWeight.intervalProb half equalTotal 1 = 2 / 5 := by
 example : equalWeight.intervalProb half equalTotal 0 ≠ 3 / 4 := by rw [equalFirst]; norm_num
 
 example : ((equalWeight.atomLaw half equalTotal).map Sigma.fst) 0 = ENNReal.ofReal (4 / 5) := by
-  rw [Profile.genome_mass]
+  rw [Profile.atomLaw_map_fst_apply]
   norm_num [Profile.total, Profile.columnTotal, equalWeight, pair, half, Fin.sum_univ_succ]
 
 example : unequalWeight.intervalProb half unequalTotal 0 = 3 / 7 ∧
@@ -74,7 +74,7 @@ private theorem deletedTotal : 0 < deleted.total half := by
   norm_num [Profile.total, Profile.columnTotal, deleted, pair, half, Fin.sum_univ_succ]
 
 example : ((deleted.atomLaw half deletedTotal).map Sigma.fst) 1 = 0 := by
-  rw [Profile.genome_mass]
+  rw [Profile.atomLaw_map_fst_apply]
   norm_num [Profile.columnTotal, deleted, pair, Fin.sum_univ_succ]
 
 example : deleted.intervalProb half deletedTotal 1 = 1 / 2 := by
@@ -98,7 +98,7 @@ example : equalWeight.countLaw half equalTotal 0 = Measure.dirac 0 :=
   equalWeight.countLaw_zero half equalTotal
 
 example : (equalWeight.countLaw half equalTotal 2).real {fun _ => 1} = 12 / 25 := by
-  rw [Profile.countLaw_mass, multinomialReal_eq_factorial_div (by simp)]
+  rw [Profile.countLaw_real_singleton, multinomialReal_eq_factorial_div (by simp)]
   rw [Fin.prod_univ_two, Fin.prod_univ_two, equalFirst, Profile.intervalProb_eq]
   norm_num [Profile.total, Profile.columnTotal, equalWeight, pair, half, Fin.sum_univ_succ]
 
@@ -109,7 +109,7 @@ private theorem tumorTotal : 0 < equalWeight.total tumorOnly := by
 -- interval has zero read probability, even though the unoccupied normal genome contains it.
 example : (equalWeight.countLaw tumorOnly tumorTotal 1).real
     {fun j => if j = 0 then 0 else 1} = 0 := by
-  rw [Profile.countLaw_mass]
+  rw [Profile.countLaw_real_singleton]
   norm_num [multinomialReal, Profile.intervalProb_eq, Profile.total, Profile.columnTotal,
     equalWeight, pair, tumorOnly, Fin.sum_univ_succ, Fin.prod_univ_succ]
 
@@ -139,7 +139,7 @@ example (η : StdSimplex ℝ (Fin 1)) : ∃ hT : 0 < singleInterval.total η,
     singleInterval.intervalProb η hT 0 = 1 := by
   have h : 0 < singleInterval.total η := by
     norm_num [Profile.total, Profile.columnTotal, singleInterval, η.weights_apply_eq_one]
-  exact ⟨h, by simpa using singleInterval.interval_sum η h⟩
+  exact ⟨h, by simpa using singleInterval.sum_intervalProb η h⟩
 
 -- The weighted normalization on input copy amounts is not homogeneous of degree one.
 example : weightAndNormalize (fun _ : Fin 1 => 2) (2 • (fun _ => (1 : ℝ))) ≠
