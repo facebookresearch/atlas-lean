@@ -17,7 +17,7 @@ The instantaneous probabilities $P_t(S)$ solve the master equation $\dot P_t(S) 
 
 ## Depends on
 
-- [Gillespie direct method](../../stochastic-biochemical-dynamics/gillespie-direct-method.md)
+- [Gillespie direct method](../../../stochastic-biochemical-dynamics/gillespie-direct-method.md)
 
 ## Expansion
 

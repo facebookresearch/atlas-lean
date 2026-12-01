@@ -22,8 +22,3 @@
 - [Piecewise-affine gene network models](piecewise-affine-gene-network-models/README.md)
 - [Subnetwork motifs under gene duplication](subnetwork-motifs-under-gene-duplication/README.md)
 - [Trap spaces and motif-avoidant attractors](trap-spaces-and-motif-avoidant-attractors/README.md)
-- [Delay-induced Hopf bifurcation in a two-gene activation–inhibition network](delay-induced-hopf-bifurcation-in-a-two-gene-activation-inhibition-network.md)
-- [Asynchronous boolean network dynamics](asynchronous-boolean-network-dynamics/README.md)
-- [Compressive-sensing reconstruction of gene regulatory networks](compressive-sensing-reconstruction-of-gene-regulatory-networks/README.md)
-- [Linear framework for gene regulation](linear-framework-for-gene-regulation/README.md)
-- [Probabilistic Boolean networks](probabilistic-boolean-networks/README.md)

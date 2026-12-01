@@ -27,7 +27,3 @@ Models and algorithms from sequencing reads to genomes: Lander–Waterman covera
 - [Hamming-shifting graphs of sequencing reads](hamming-shifting-graphs-of-sequencing-reads/README.md)
 - [Novelty detection of non-B DNA from nanopore translocation times](novelty-detection-of-non-b-dna-from-nanopore-translocation-times/README.md)
 - [Optical-map assembly reconciliation](optical-map-assembly-reconciliation/README.md)
-- [Bit-sliced Bloom filter sequence indexing](bit-sliced-bloom-filter-sequence-indexing/README.md)
-- [Minimizer schemes](minimizer-schemes/README.md)
-- [Reverse-complement-complete sequences](reverse-complement-complete-sequences/README.md)
-- [Entropy-minimal taxonomic majority assignment](entropy-minimal-taxonomic-majority-assignment/README.md)

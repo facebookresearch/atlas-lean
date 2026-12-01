@@ -14,7 +14,7 @@ For every $k$ the optimal sequence is roughly half the length $4^k$ of a de Brui
 
 ## Depends on
 
-- [De Bruijn multigraph of a string](../de-bruijn-graph-genome-assembly/de-bruijn-edges.md)
+- [De Bruijn multigraph of a string](../../de-bruijn-graph-genome-assembly/de-bruijn-edges.md)
 
 ## Expansion
 

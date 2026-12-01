@@ -25,7 +25,3 @@ Biochemical systems as Markov processes and their approximations: linear noise a
 - [Cell-cycle-coupled two-state transcription](cell-cycle-coupled-two-state-transcription/README.md)
 - [First passage under signal inactivation](first-passage-under-signal-inactivation/README.md)
 - [Probability flow inference from cross-sectional snapshots](probability-flow-inference-from-cross-sectional-snapshots/README.md)
-- [Dwell-time signatures of irreversibility](dwell-time-signatures-of-irreversibility/README.md)
-- [Information capacity of cell signaling](information-capacity-of-cell-signaling/README.md)
-- [Phenotypic equilibrium in multitype cell populations](phenotypic-equilibrium-in-multitype-cell-populations/README.md)
-- [Unexpected correlations in co-expression networks](unexpected-correlations-in-co-expression-networks/README.md)
