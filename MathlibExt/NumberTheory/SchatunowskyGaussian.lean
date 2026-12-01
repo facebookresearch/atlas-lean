@@ -20,7 +20,7 @@ import Mathlib.NumberTheory.SumTwoSquares
 
 Let `S` be the set of Gaussian integers `α` such that every Gaussian integer `β` coprime to `α`
 with `1 < N β < N α` is a Gaussian prime. We show that `5 + 5i ∈ S`, that every element of `S`
-has norm at most `50`, and that the elements of `S` of norm `50` are the associates of `5 + 5i`.
+has norm at most `50`, and that every element of `S` of norm `50` is an associate of `5 + 5i`.
 The proof shows that an element of `S` is divisible by every Gaussian prime whose squared norm is
 smaller than its norm, and compares the resulting divisibility with the primorial.
 -/
@@ -53,7 +53,8 @@ private lemma one_lt_norm_of_prime {π : GaussianInt} (h : Prime π) : 1 < π.no
   have := GaussianInt.norm_nonneg π
   omega
 
-/-- A Gaussian prime whose squared norm is below the norm of `α` divides `α`. -/
+/-- If `α` has the Schatunowsky property, a Gaussian prime whose squared norm is below the norm of
+`α` divides `α`. -/
 private lemma dvd_of_sq_norm_lt {α π : GaussianInt} (hα : GHyp α) (hπ : Prime π)
     (h : π.norm ^ 2 < α.norm) : π ∣ α := by
   by_contra hd
@@ -136,7 +137,7 @@ private lemma dvd_split {α : GaussianInt} (hα : GHyp α) {q : ℕ} (hq : q.Pri
   rw [← hprod]
   exact hcop.mul_dvd hd1 hd2
 
-/-- Every odd prime `q` with `q ^ 4 < N α` divides `α`. -/
+/-- If `α` has the Schatunowsky property, every odd prime `q` with `q ^ 4 < N α` divides `α`. -/
 private lemma dvd_odd_prime {α : GaussianInt} (hα : GHyp α) {q : ℕ} (hq : q.Prime) (hodd : q ≠ 2)
     (hlt : (q : ℤ) ^ 4 < α.norm) : (q : GaussianInt) ∣ α := by
   have h2 := hq.two_le
