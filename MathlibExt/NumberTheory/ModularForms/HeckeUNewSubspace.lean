@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.NumberTheory.ModularForms.FrickeNewSubspace
 public import MathlibExt.NumberTheory.ModularForms.HeckeUAdjointGamma0
 public import MathlibExt.NumberTheory.ModularForms.HeckeUOldSubspace
 
