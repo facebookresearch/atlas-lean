@@ -99,11 +99,11 @@ theorem mem_tangentSubspace (x v : EuclideanSpace ℝ (Fin (n + 1))) :
 
 /-- A curve in `EuclideanSpace ℝ (Fin (n + 1))` *has radial acceleration* if at every time its
 second derivative is a multiple of its position vector, equivalently orthogonal to
-`tangentSubspace (γ t)`. For a twice-differentiable curve on a sphere centred at the origin this
-is the extrinsic form of the geodesic equation. Since `deriv` is `0` where a function is not
-differentiable, the outer derivative defaults to `0`, and the condition holds trivially, at every
-time where the derivative function `deriv γ` is not differentiable; nondifferentiability of `γ`
-itself does not force this. -/
+`tangentSubspace (γ t)`. Background, not proved here: for a twice-differentiable curve on a sphere
+centred at the origin this is the extrinsic form of the geodesic equation (see the module overview).
+Since `deriv` is `0` where a function is not differentiable, the outer derivative defaults to `0`,
+and the condition holds trivially, at every time where the derivative function `deriv γ` is not
+differentiable; nondifferentiability of `γ` itself does not force this. -/
 def HasRadialAcceleration (γ : ℝ → EuclideanSpace ℝ (Fin (n + 1))) : Prop :=
   ∀ t, deriv (fun s ↦ deriv γ s) t ∈ ℝ ∙ γ t
 
@@ -113,15 +113,15 @@ noncomputable def greatCircleSet (R : ℝ) (P : Submodule ℝ (EuclideanSpace �
     Set (EuclideanSpace ℝ (Fin (n + 1))) :=
   Metric.sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) R ∩ ↑P
 
-/-- The curve `t ↦ (cos (a t)) p + (sin (a t)) w`. For `p` and `w` orthogonal of norm `R` it runs
-along the great circle cut out of the sphere of radius `R` by the plane they span, at angular
-speed `a`. -/
+/-- The curve `t ↦ (cos (a t)) p + (sin (a t)) w`. For `R > 0` and `p` and `w` orthogonal of norm
+`R` it runs along the great circle cut out of the sphere of radius `R` by the plane they span, with
+signed angular velocity `a` (angular speed `|a|`). -/
 noncomputable def greatCircleCurve (p w : EuclideanSpace ℝ (Fin (n + 1)))
     (a t : ℝ) : EuclideanSpace ℝ (Fin (n + 1)) :=
   Real.cos (a * t) • p + Real.sin (a * t) • w
 
-/-- If `p` and `w` are orthogonal of norm `R`, the curve `greatCircleCurve p w a` stays on the
-sphere of radius `R` about the origin. -/
+/-- For `R > 0`, if `p` and `w` are orthogonal of norm `R`, the curve `greatCircleCurve p w a` stays
+on the sphere of radius `R` about the origin. -/
 theorem greatCircleCurve_mem_sphere
     (hR : 0 < R) {p w : EuclideanSpace ℝ (Fin (n + 1))} (hp : ‖p‖ = R)
     (hw : ‖w‖ = R) (horth : inner ℝ p w = 0) (a t : ℝ) :
@@ -237,8 +237,8 @@ private theorem deriv_greatCircleCurve_zero
   rw [deriv_greatCircleCurve]
   simp
 
-/-- If `p` and `w` are orthogonal of norm `R`, the curve `greatCircleCurve p w a` has constant speed
-`|a| R`. -/
+/-- For `R > 0`, if `p` and `w` are orthogonal of norm `R`, the curve `greatCircleCurve p w a` has
+constant speed `|a| R`. -/
 theorem greatCircleCurve_speed (hR : 0 < R)
     {p w : EuclideanSpace ℝ (Fin (n + 1))} (hp : ‖p‖ = R) (hw : ‖w‖ = R)
     (horth : inner ℝ p w = 0) (a t : ℝ) :
@@ -273,8 +273,8 @@ theorem greatCircleCurve_periodic
   simp only [greatCircleCurve, harg, Real.cos_add_two_pi,
     Real.sin_add_two_pi]
 
-/-- If `p` and `w` are orthogonal of norm `R`, the curve `greatCircleCurve p w a` stays in the great
-circle cut out by the plane they span. -/
+/-- For `R > 0`, if `p` and `w` are orthogonal of norm `R`, the curve `greatCircleCurve p w a` stays
+in the great circle cut out by the plane they span. -/
 theorem greatCircleCurve_mem_greatCircleSet
     (hR : 0 < R) {p w : EuclideanSpace ℝ (Fin (n + 1))} (hp : ‖p‖ = R)
     (hw : ‖w‖ = R) (horth : inner ℝ p w = 0) (a t : ℝ) :
@@ -609,8 +609,8 @@ theorem eq_greatCircleCurve (hR : 0 < R)
     inner_self_eq_zero.mp hGG0
   exact sub_eq_zero.mp hG0
 
-/-- If `p` and `w` are orthogonal of norm `R` and `a ≠ 0`, the image of `greatCircleCurve p w a` is
-exactly the great circle cut out by the plane spanned by `p` and `w`. -/
+/-- For `R > 0`, if `p` and `w` are orthogonal of norm `R` and `a ≠ 0`, the image of
+`greatCircleCurve p w a` is exactly the great circle cut out by the plane spanned by `p` and `w`. -/
 theorem range_greatCircleCurve (hR : 0 < R)
     {p w : EuclideanSpace ℝ (Fin (n + 1))} (hp : ‖p‖ = R) (hw : ‖w‖ = R)
     (horth : inner ℝ p w = 0) {a : ℝ} (ha : a ≠ 0) :
