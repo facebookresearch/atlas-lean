@@ -20,10 +20,16 @@ private def alternating (i : ℕ) : Bool := i % 2 == 1
 private theorem alternating_fixed (n i : ℕ)
     (hi : i < (morphExtend letterImage ((List.range n).map alternating)).length) :
     (morphExtend letterImage ((List.range n).map alternating))[i] = alternating i := by
+  have hrep (w : List Bool) : morphExtend letterImage w =
+      (List.replicate w.length [false, true]).flatten := by
+    induction w with
+    | nil => exact morphExtend_nil letterImage
+    | cons a w ih =>
+      rw [show a :: w = [a] ++ w by rfl, morphExtend_append, morphExtend_singleton, ih]
+      simp [letterImage, List.replicate_succ]
   have himage : morphExtend letterImage ((List.range n).map alternating) =
       (List.replicate n [false, true]).flatten := by
-    simp [morphExtend, letterImage, List.flatMap, List.map_map, Function.comp_def,
-      List.map_const']
+    simpa only [List.length_map, List.length_range] using hrep ((List.range n).map alternating)
   have hlookup (m j : ℕ) (hj : j < (List.replicate m [false, true]).flatten.length) :
       (List.replicate m [false, true]).flatten[j]? = some (alternating j) := by
     induction m generalizing j with
@@ -54,7 +60,7 @@ private theorem grows : Filter.Tendsto (fun k => (morphIterate letterImage k [fa
   simpa only [List.length_singleton, Nat.mul_one] using hk.trans Nat.lt_two_pow_self.le
 
 private theorem isSubstitution : IsSubstitution letterImage :=
-  ⟨fun _ => by simp [letterImage], false, grows⟩
+  IsSubstitution.of_nonempty_images (fun _ => by simp [letterImage]) grows
 
 private def path (tail : List Bool × Bool) : ℕ → List Bool × Bool
   | 0 => tail
@@ -63,9 +69,19 @@ private def path (tail : List Bool × Bool) : ℕ → List Bool × Bool
 private theorem path_admissible (tail : List Bool × Bool)
     (h : tail.1 ++ [tail.2] <+: letterImage true) :
     IsLetterAdmissibleSequence letterImage false (path tail) 1 := by
-  refine ⟨fun i hi => ?_, ⟨[], rfl⟩⟩
-  obtain rfl : i = 0 := by omega
-  exact h
+  apply IsLetterAdmissibleSequence.of_top_prefix
+  · apply IsAdmissibleSequence.of_prefixes
+    intro i hi
+    obtain rfl : i = 0 := by omega
+    exact h
+  · exact ⟨[], rfl⟩
+
+private theorem path_word (tail : List Bool × Bool) :
+    ((List.range 2).reverse.map fun j => morphIterate letterImage j (path tail j).1).flatten =
+      [false, true] ++ tail.1 := by
+  change morphIterate letterImage 1 [false] ++ (morphIterate letterImage 0 tail.1 ++ []) = _
+  rw [morphIterate_succ_right, morphExtend_singleton]
+  simp only [morphIterate_zero, List.append_nil, letterImage]
 
 -- At the length of the first seed iterate, the unique expansion skips that entire block.
 example : ∃ (k : ℕ) (s : ℕ → List Bool × Bool),
@@ -75,7 +91,7 @@ example : ∃ (k : ℕ) (s : ℕ → List Bool × Bool),
     dumontThomas_numeration letterImage isSubstitution false alternating alternating_fixed
       rfl grows 2 (by decide)
   obtain ⟨rfl, heq⟩ := huniq 1 (path ([], false))
-    ⟨path_admissible _ (by decide), by decide, by decide⟩
+    ⟨path_admissible _ (by decide), by decide, by rw [path_word]; decide⟩
   exact ⟨1, s, hs.1, rfl, (heq 1 (by decide)).symm, (heq 0 (by decide)).symm⟩
 
 -- At length three the smaller word contributes as well, after the larger block.
@@ -86,8 +102,65 @@ example : ∃ (k : ℕ) (s : ℕ → List Bool × Bool),
     dumontThomas_numeration letterImage isSubstitution false alternating alternating_fixed
       rfl grows 3 (by decide)
   obtain ⟨rfl, heq⟩ := huniq 1 (path ([false], true))
-    ⟨path_admissible _ (by decide), by decide, by decide⟩
+    ⟨path_admissible _ (by decide), by decide, by rw [path_word]; decide⟩
   exact ⟨1, s, hs.1, rfl, (heq 1 (by decide)).symm, (heq 0 (by decide)).symm⟩
+
+-- Compute the Fibonacci prefix 01 of 010, its two admissible pairs, and their emissions.
+example (η : Bool → List Bool) (h₀ : η false = [false, true]) (h₁ : η true = [false]) :
+    [false, true] <+: morphIterate η 2 [false] ∧
+      [false, true].length < (morphIterate η 2 [false]).length ∧
+      IsLetterAdmissibleSequence η false (path ([], false)) 1 ∧
+      (∑ j ∈ Finset.range 2, (morphIterate η j (path ([], false) j).1).length) = 2 ∧
+      ((List.range 2).reverse.map fun j => morphIterate η j (path ([], false) j).1).flatten =
+        [false, true] := by
+  have hfirst : morphIterate η 1 [false] = [false, true] := by
+    rw [morphIterate_succ_right, morphExtend_singleton, morphIterate_zero, h₀]
+  have hsecond : morphIterate η 2 [false] = [false, true, false] := by
+    rw [morphIterate_succ, hfirst]
+    change morphExtend η ([false] ++ [true]) = _
+    rw [morphExtend_append, morphExtend_singleton, morphExtend_singleton, h₀, h₁]
+    rfl
+  have hadm : IsLetterAdmissibleSequence η false (path ([], false)) 1 := by
+    apply IsLetterAdmissibleSequence.of_top_prefix
+    · apply IsAdmissibleSequence.of_prefixes
+      intro i hi
+      obtain rfl : i = 0 := by omega
+      change [false] <+: η true
+      rw [h₁]
+    · change [false, true] <+: η false
+      rw [h₀]
+  rw [hsecond]
+  refine ⟨⟨[false], rfl⟩, by decide, hadm, ?_, ?_⟩
+  · rw [Finset.sum_range_succ, Finset.sum_range_one]
+    change (morphIterate η 0 []).length + (morphIterate η 1 [false]).length = 2
+    rw [morphIterate_zero, hfirst]
+    rfl
+  · change morphIterate η 1 [false] ++ (morphIterate η 0 [] ++ []) = _
+    rw [hfirst, morphIterate_zero]
+    rfl
+
+-- The public uniqueness clause recovers the two chosen pairs for the uniform substitution.
+example : ∃ s : ℕ → List Bool × Bool, IsLetterAdmissibleSequence letterImage false s 1 ∧
+    s 0 = ([], false) ∧ s 1 = ([false], true) := by
+  have hfirst : morphIterate letterImage 1 [false] = [false, true] := by
+    rw [morphIterate_succ_right, morphExtend_singleton, morphIterate_zero]
+    rfl
+  have hsecond : morphIterate letterImage 2 [false] = [false, true, false, true] := by
+    rw [morphIterate_succ, hfirst]
+    change morphExtend letterImage ([false] ++ [true]) = _
+    rw [morphExtend_append, morphExtend_singleton, morphExtend_singleton]
+    rfl
+  obtain ⟨s, hs, huniq, _⟩ := existsUnique_letterAdmissibleSequence_of_properPrefix
+    letterImage isSubstitution 2 (by decide) [false, true] false
+    (by rw [hsecond]; exact ⟨[false, true], rfl⟩) (by rw [hsecond]; decide)
+  have hweight : [false, true].length =
+      ∑ j ∈ Finset.range 2, (morphIterate letterImage j (path ([], false) j).1).length := by
+    rw [Finset.sum_range_succ, Finset.sum_range_one]
+    change 2 = (morphIterate letterImage 0 []).length + (morphIterate letterImage 1 [false]).length
+    rw [morphIterate_zero, hfirst]
+    rfl
+  have he := huniq _ (path_admissible _ (by decide)) hweight
+  exact ⟨s, hs.1, (he 0 (by decide)).symm, (he 1 (by decide)).symm⟩
 
 end MetaMathlibExt.dumontThomas_numeration.Tests
 
