@@ -1,0 +1,44 @@
+# Points of order dividing n over a separably closed field
+
+Let $A$ be an [abelian variety](../abelian-schemes/abelian-scheme.md) of dimension $g$ over a
+separably closed field $k$, and $n \ge 1$ an integer not divisible by the characteristic of $k$. Then
+the group $A_n(k) = \operatorname{Ker}(n \colon A(k) \to A(k))$ of points of order dividing $n$ has
+order $n^{2g}$, and it is a free $\mathbb{Z}/n\mathbb{Z}$-module of rank $2g$.
+
+The kernel $A[n]$ of $n_A$, its fibre over $0$, is finite and étale over $k$, as $n_A$ is
+[finite and flat](multiplication-by-n-is-finite-flat-and-surjective.md) and, for $g \ge 1$,
+[étale](etaleness-of-multiplication-by-n.md); its rank over $k$ is the
+[degree of n_A](degree-of-multiplication-by-n.md), $n^{2g}$. A scheme étale over $k$ is a disjoint
+union of spectra of finite separable extensions of $k$ (Stacks Project, Proposition 59.26.2 (1)),
+which over a separably closed field are all $k$; so $A[n]$ is the disjoint union of $n^{2g}$ copies of
+$\operatorname{Spec} k$, the constant scheme on its $k$-points $A_n(k)$, and $|A_n(k)| = n^{2g}$. The
+same holds for every $m$ dividing $n$, so $|A_m(k)| = m^{2g}$, and
+[the lemma on torsion counts](torsion-of-a-finite-abelian-group-with-prescribed-counts.md), applied to
+$H = A_n(k)$ with $r = 2g$, gives $A_n(k) \cong (\mathbb{Z}/n\mathbb{Z})^{2g}$. The identification of
+a finite étale scheme over a separably closed field with the constant scheme on its points is stated
+in Lean as `AlgebraicGeometry.Scheme.finiteEtaleIsoConstant`.
+
+The group $A_n(K)$, for $K$ a separable closure of a field of definition, is the group acting on the
+Galois covering given by multiplication by $n$ and on which the Galois group acts; its finiteness and
+its identification with the $K$-points of $A[n]$ are the inputs of that covering.
+
+## Depends on
+
+- [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
+
+## Proof depends on
+
+- [Multiplication by n is finite, flat and surjective](multiplication-by-n-is-finite-flat-and-surjective.md),
+  for $A[n]$ finite and flat over $k$
+- [Étaleness of multiplication by n](etaleness-of-multiplication-by-n.md), for $A[n]$ étale over $k$
+- [Degree of multiplication by n](degree-of-multiplication-by-n.md), for the rank $n^{2g}$ of $A[n]$
+- [Torsion of a finite abelian group with prescribed counts](torsion-of-a-finite-abelian-group-with-prescribed-counts.md),
+  for the structure of $A_n(k)$
+
+## Sources
+
+- J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
+  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Remark 7.3, p. 34.
+- The Stacks Project, Proposition 59.26.2 (1), <https://stacks.math.columbia.edu/tag/03PA> (a
+  morphism to $\operatorname{Spec} k$ is étale if and only if its source is a disjoint union of spectra
+  of finite separable extensions of $k$).
