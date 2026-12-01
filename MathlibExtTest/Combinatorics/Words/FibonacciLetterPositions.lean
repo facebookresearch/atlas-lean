@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.InfiniteWord.FibonacciWordPrefix
+import MathlibExt.Combinatorics.Words.BinaryWordDeletion
+import MathlibExt.Combinatorics.Words.FibonacciDeletion
 import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
 
 open MetaMathlibExt
@@ -63,3 +65,46 @@ example :
   refine ⟨?_, ?_, hr 2 (by decide)⟩
   · simpa [h₁] using ha 2 (by decide)
   · simpa [h₁] using hb 2 (by decide)
+
+private theorem deleted_initial_letter (i : ℕ) (hi : i < 6) :
+    deletion (fun j => !fibInf j) i = !(initial.getD (i + 2) false) := by
+  have h₀ : (!fibInf 0) = true := by rw [initial_letter 0 (by decide)]; decide
+  have h₁ : (!fibInf 1) = false := by rw [initial_letter 1 (by decide)]; decide
+  rw [deletion_of_head_ab h₀ h₁]
+  exact congrArg Bool.not (initial_letter (i + 2) (by omega))
+
+private theorem deleted_position (α : Bool) (n p : ℕ) (hp : p < 6)
+    (hletter : (!initial.getD (p + 2) false) = α)
+    (hcount : Nat.count (fun i => (!initial.getD (i + 2) false) = α) p = n - 1) :
+    letterPosition (deletion (fun i => !fibInf i)) α n = p := by
+  have hc : Nat.count (fun i => deletion (fun j => !fibInf j) i = α) p =
+      Nat.count (fun i => (!initial.getD (i + 2) false) = α) p :=
+    le_antisymm
+      (Nat.count_mono_left fun i hi h => by simpa only [deleted_initial_letter i (hi.trans hp)] using h)
+      (Nat.count_mono_left fun i hi h => by simpa only [deleted_initial_letter i (hi.trans hp)] using h)
+  rw [letterPosition, ← hcount, ← hc]
+  exact Nat.nth_count ((deleted_initial_letter p hp).trans hletter)
+
+private theorem deleted_relativePosition (n a b : ℕ)
+    (ha : letterPosition (deletion (fun i => !fibInf i)) true n = a)
+    (hb : letterPosition (deletion (fun i => !fibInf i)) false n = b) :
+    relativePosition (deletion (fun i => !fibInf i)) n = (b : ℤ) - a := by
+  rw [relativePosition, ha, hb]
+
+-- The suffix starts `aababa`: the first two `a` positions are 0 and 1, and the
+-- first two `b` positions are 2 and 4. Compute the integer differences separately.
+example : relativePosition (deletion (fun i => !fibInf i)) 1 = (1 : ℤ) + 1 := by
+  rw [deleted_relativePosition 1 0 2
+    (deleted_position true 1 0 (by decide) (by decide) (by decide))
+    (deleted_position false 1 2 (by decide) (by decide) (by decide))]
+  decide
+
+example : relativePosition (deletion (fun i => !fibInf i)) 2 = (2 : ℤ) + 1 := by
+  rw [deleted_relativePosition 2 1 4
+    (deleted_position true 2 1 (by decide) (by decide) (by decide))
+    (deleted_position false 2 4 (by decide) (by decide) (by decide))]
+  decide
+
+-- Client check at another occurrence.
+example : relativePosition (deletion (fun i => !fibInf i)) 3 = 4 :=
+  relativePosition_deletion_fibonacciWord 3 (by decide)
