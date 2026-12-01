@@ -1,6 +1,6 @@
 # Gravity model of commuting flows
 
-**Model.** Let municipalities (or other spatial units) $i$ have resident populations $N_i$ and pairwise distances $d_{ij} > 0$. The gravity model specifies the expected commuting flow from $i$ to $j \ne i$ as
+**Model.** Let municipalities (or other spatial units) $i$ have resident populations $N_i > 0$ and pairwise distances $d_{ij} > 0$. The gravity model specifies the expected commuting flow from $i$ to $j \ne i$ as
 
 $$T_{ij} = \theta\, \frac{N_i^{\tau_f}\, N_j^{\tau_t}}{d_{ij}^{\rho}},$$
 
@@ -10,7 +10,7 @@ with proportionality constant $\theta > 0$, exponents $\tau_f, \tau_t \ge 0$ tun
 
 1. Taking logarithms, $\log T_{ij} = \log\theta + \tau_f \log N_i + \tau_t \log N_j - \rho \log d_{ij}$, so the parameters can be estimated by (Poisson or least-squares) regression of log flows on log populations and log distances.
 2. The destination-choice probabilities $T_{ij}/\sum_{l} T_{il}$ do not depend on $\theta$ or $\tau_f$; these affect only the total outflow from $i$, $\theta N_i^{\tau_f}\sum_{l \ne i} N_l^{\tau_t} d_{il}^{-\rho}$.
-3. Flows are symmetric ($T_{ij} = T_{ji}$ for all pairs) if and only if $\tau_f = \tau_t$ (when population sizes differ).
+3. Flows are symmetric ($T_{ij} = T_{ji}$ for all pairs) if and only if $\tau_f = \tau_t$, provided at least two populations differ.
 
 ## Expansion
 

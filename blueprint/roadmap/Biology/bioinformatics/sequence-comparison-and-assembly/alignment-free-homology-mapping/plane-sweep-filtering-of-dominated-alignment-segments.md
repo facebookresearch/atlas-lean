@@ -12,7 +12,7 @@
 
 1. A segment $s$ is good iff for some $j$ with $[x_j, x_{j+1}) \cap [b_s, e_s + 1) \ne \varnothing$ it has the maximum score in $A_j$; so evaluating $\mathcal L$ once per nonempty constant-active range, after all events at its left end are processed, suffices.
 2. With the tie-breaking order and the early-stopping rule, the algorithm runs in $O(n \log n)$ time; insert and delete cost $O(\log n)$ and the marking walk costs $O(\log n)$ per newly marked segment plus $O(\log n)$ per event coordinate.
-3. $\Omega(n \log n)$ time is necessary for this filtering problem in the worst case (proved in the source), so the algorithm is asymptotically optimal.
+3. In the algebraic decision-tree model, filtering requires $\Omega(n \log n)$ time in the worst case, so the algorithm is asymptotically optimal in that model.
 
 For genome-to-genome maps the filter is applied twice, once along the query and once along the reference; mappings passing both form a one-to-one (orthology-like) map, while split-read mapping uses the query-side filter only.
 

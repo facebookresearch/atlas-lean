@@ -1,6 +1,6 @@
 # Shifted Hill circuit model and its invariant box
 
-For a regulatory link from gene $j$ to gene $i$ with threshold $x^0_{ji} > 0$, Hill coefficient $n_{ji} \in \mathbb{N}$ and maximal fold change $\lambda_{ji} \ge 0$ ($\lambda_{ji} > 1$ for activation, $0 \le \lambda_{ji} < 1$ for inhibition), define the shifted Hill function
+For a regulatory link from gene $j$ to gene $i$ with threshold $x^0_{ji} > 0$, Hill coefficient $n_{ji} \in \mathbb{N}$ with $n_{ji} \ge 1$ and maximal fold change $\lambda_{ji} \ge 0$ ($\lambda_{ji} > 1$ for activation, $0 \le \lambda_{ji} < 1$ for inhibition), define the shifted Hill function
 
 $$H^S_{ji}(x) \;=\; \lambda_{ji} + (1 - \lambda_{ji})\,\frac{1}{1 + (x/x^0_{ji})^{n_{ji}}}, \qquad x \ge 0 .$$
 

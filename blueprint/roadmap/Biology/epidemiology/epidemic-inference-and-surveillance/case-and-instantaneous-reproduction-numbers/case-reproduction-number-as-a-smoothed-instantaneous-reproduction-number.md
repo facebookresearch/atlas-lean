@@ -11,7 +11,7 @@ Define the **case reproduction number** $R_c(t) = \int_0^\infty \beta(t + \tau, 
 1. $\beta(t,\tau) = R(t)\, w(\tau)$, so $w$ is the generation-time density;
 2. $R(t) = \dfrac{I(t)}{\int_0^\infty I(t - \tau)\, w(\tau)\, d\tau}$ whenever the denominator is positive;
 3. $R_c(t) = \int_0^\infty R(t + \tau)\, w(\tau)\, d\tau$, a forward moving average of $R$ weighted by $w$;
-4. if $I(t) = I(0) e^{r t}$ with $\int_0^\infty e^{-r\tau} w(\tau)\, d\tau < \infty$, then $R(t) = R_c(t) = 1/\int_0^\infty e^{-r\tau} w(\tau)\, d\tau$.
+4. if $I(t) = I(0) e^{r t}$ with $I(0) > 0$ and $\int_0^\infty e^{-r\tau} w(\tau)\, d\tau < \infty$, then $R(t) = R_c(t) = 1/\int_0^\infty e^{-r\tau} w(\tau)\, d\tau$.
 
 For incidence reported in bins, with $w_j$ the generation-time mass at lag $j$, item 2 becomes $R_t = I_t / \sum_{j \ge 1} I_{t-j} w_j$ and item 3 becomes $R_{c,t} = \sum_{j \ge 1} w_j R_{t+j} = \sum_{j \ge 1} w_j \, I_{t+j} \big/ \sum_{l \ge 1} I_{t+j-l} w_l$.
 

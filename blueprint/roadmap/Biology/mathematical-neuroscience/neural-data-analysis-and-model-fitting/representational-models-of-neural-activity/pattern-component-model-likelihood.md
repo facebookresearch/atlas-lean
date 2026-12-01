@@ -4,7 +4,7 @@ Let $Y \in \mathbb{R}^{N \times P}$ be activity measurements of $P$ channels, mo
 
 $$Y = Z U + X B + \epsilon, \tag{6}$$
 
-with $Z$ the $N \times K$ design matrix of the $K$ conditions, $U \in \mathbb{R}^{K \times P}$ the activity patterns, $X$ a design matrix of nuisance effects with coefficients $B$, and noise $\epsilon$ independent and identically distributed $\mathcal{N}(0, \sigma_\epsilon^2)$. In pattern-component modelling (PCM) the activity profiles (columns of $U$) are random, independent across channels, with mean zero and covariance $s\, G$, where $G$ is the second-moment matrix predicted by a representational model and $s > 0$ a signal-strength parameter. Marginalizing over $U$, each channel is
+with $Z$ the $N \times K$ design matrix of the $K$ conditions, $U \in \mathbb{R}^{K \times P}$ the activity patterns, $X$ a design matrix of nuisance effects with coefficients $B$, and noise $\epsilon$ independent and identically distributed $\mathcal{N}(0, \sigma_\epsilon^2)$. In pattern-component modelling (PCM) the activity profiles (columns of $U$) are independent across channels and Gaussian, $\mathcal{N}(0, s\, G)$, independent of the noise $\epsilon$, where $G$ is the second-moment matrix predicted by a representational model and $s > 0$ a signal-strength parameter. Marginalizing over $U$, each channel is
 
 $$y_{\cdot,j} \sim \mathcal{N}\big(X b_{\cdot,j},\ V(\theta)\big), \qquad V(\theta) = Z\, s G\, Z^{\mathsf T} + \sigma_\epsilon^2 I, \qquad \theta = (s, \sigma_\epsilon^2). \tag{16}$$
 

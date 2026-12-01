@@ -15,7 +15,7 @@ $$R^{\mathrm{case}}(t) = \int_0^\infty R^{\mathrm{inst}}(t + s)\, w(s)\, ds .$$
 $$\sum_{j=1}^n R_j = \#\{i : Z_i > 0\} \le n :$$
 
 every case with a possible infector in the data is attributed exactly once, split among its candidate infectors.
-2. (Forward dependence) $p_{ij} > 0$ only if $t_j < t_i$, so $R_j$ depends only on cases after $t_j$. For a list right-truncated at $T_{\mathrm{obs}}$, $R_j$ is biased downwards for $t_j$ within the support of $w$ before $T_{\mathrm{obs}}$ unless corrected for unobserved future cases.
+2. (Forward dependence) $p_{ij} > 0$ only if $t_j < t_i$, so $R_j$ is a weighted sum over cases infected after $t_j$; their weights $p_{ij}$ still depend, through $Z_i$, on earlier cases. For a list right-truncated at $T_{\mathrm{obs}}$, $R_j$ is biased downwards for $t_j$ within the support of $w$ before $T_{\mathrm{obs}}$ unless corrected for unobserved future cases.
 3. (Posterior interpretation) If each case was infected by exactly one earlier case in the list, with infection times following $w$ after the infector's infection, and candidate infectors are a priori equally likely, then $p_{ij}$ is the posterior probability that $j$ infected $i$ given the times.
 4. (Leading indicator) If $R^{\mathrm{inst}}$ jumps from $R_1$ to $R_2$ at time $t_0$, then $R^{\mathrm{case}}(t) = R_1 W(t_0 - t) + R_2(1 - W(t_0 - t))$ for $t < t_0$: the case reproduction number starts moving before the change.
 5. (Mean-shift rule) If $R^{\mathrm{inst}}$ is affine on $[t, \infty)$, $R^{\mathrm{case}}(t) = R^{\mathrm{inst}}(t + \bar T)$; if it is twice differentiable with $|{R^{\mathrm{inst}}}''| \le M$, the error of this rule is at most $\tfrac{M}{2}\mathrm{Var}(w)$.

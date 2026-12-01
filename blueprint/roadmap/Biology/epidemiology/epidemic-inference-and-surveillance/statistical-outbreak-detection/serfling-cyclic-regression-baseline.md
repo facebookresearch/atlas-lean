@@ -16,7 +16,7 @@ typically with a one-sided 95% threshold ($z_{0.95} \approx 1.645$). The excess 
 
 1. Because $\cos$ and $\sin$ of the same frequency combine as $\gamma\cos\omega t + \delta\sin\omega t = A\cos(\omega t - \phi)$ with $A = \sqrt{\gamma^2 + \delta^2}$ and $\tan\phi = \delta/\gamma$, the model is linear in its parameters while fitting a seasonal wave of free amplitude and phase.
 2. Under the Gaussian model, the threshold rule has false-alarm probability $\alpha$ per time point during non-epidemic periods, ignoring estimation error in $\hat\mu$ and $\hat\sigma$.
-3. Serial correlation in $e(t)$ (which the model ignores) inflates the false-alarm rate, which motivates autoregressive (ARIMA/SARIMA) alternatives.
+3. The model assumes independent errors; serially correlated errors violate this assumption, which ARIMA/SARIMA models relax.
 
 ## Expansion
 
