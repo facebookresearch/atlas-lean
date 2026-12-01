@@ -44,7 +44,7 @@ theorem successFraction_nonneg {a : ℕ} (samples : Fin a → Bool) :
     0 ≤ successFraction samples :=
   div_nonneg (Finset.sum_nonneg fun j _ => by split <;> simp) (Nat.cast_nonneg a)
 
-/-- A batch has at most one success per trial. -/
+/-- A success fraction is at most one. -/
 theorem successFraction_le_one {a : ℕ} (samples : Fin a → Bool) :
     successFraction samples ≤ 1 := by
   by_cases ha : a = 0
