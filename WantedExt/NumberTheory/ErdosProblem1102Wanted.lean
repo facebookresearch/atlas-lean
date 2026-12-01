@@ -36,22 +36,22 @@ namespace MathlibExt.NumberTheory.ErdosProblem1102Wanted
 `ErdosProblems/1102.lean` (`def HasPropertyP`, `HasPropertyQ`, `theorem
 erdos_1102.density_zero_of_P`, `exists_sequence_with_P`, `upper_density_Q`,
 `lower_density_Q_exists`) and checked against erdosproblems.com/1102. The
-four growth-rate claims are separate targets (all established by van
-Doorn–Tao [vDTa25]). Status: resolved true as formalized (whether
+four growth-rate claims are separate targets (all proved by van
+Doorn and Tao [vDTa25]). Status: resolved true as formalized (whether
 `2^n ± 1` or `n! ± 1` have property `P` remains open and is not
 formalized). -/
 
 
 
-/-- Property-P sequences have density zero (established). -/
+/-- Property-P sequences have density zero. -/
 def densityZeroOfP : Prop :=
   ∀ (A : ℕ → ℕ) (_ : StrictMono A) (_ : HasPropertyP (Set.range A)),
     Tendsto (fun j => (A j / j : ℝ)) atTop atTop
 
 
 
-/-- Property-Q sequences exist with density exactly `6 / π ^ 2`
-(established). -/
+/-- Property-Q sequences of squarefree numbers exist with density
+exactly `6 / π ^ 2`. -/
 def sharpDensityQ : Prop :=
   ∃ A : ℕ → ℕ, StrictMono A ∧
     (∀ j, Squarefree (A j)) ∧
