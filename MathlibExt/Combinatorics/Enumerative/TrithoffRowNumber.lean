@@ -12,11 +12,15 @@ public import Mathlib.Data.Nat.Nth
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 
 /-!
-# Row numbers of the Trithoff array
+# Trithoff row numbers and Tribonacci shifts
 
 If the Tribonacci representation of `n` ends in one, its one-based row number is `n` minus
 the value of the remaining digits. The Tribonacci recurrence also gives a weighted digit
 sum for that row number.
+
+`tribonacciValue_cons_zero_of_noncanonical` (Chen et al., Lemma 12) shows that appending a
+least significant zero gives the same shifted value for a binary word and its canonical
+representation. Carrying triples of ones preserves the value at every shift of the weights.
 -/
 
 namespace MetaMathlibExt
