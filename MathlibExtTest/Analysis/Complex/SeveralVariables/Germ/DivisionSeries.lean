@@ -49,7 +49,8 @@ example {R : Fin 2 → ℝ} (hR : ∀ i, 0 < R i) {L Q₁ Q₂ r₁ r₂ G : MvP
     (by linear_combination h₂ - h₁)
   exact sub_eq_zero.1 h
 
-/-! The shift by `z₁ᵏ` divides the weighted norm by at least `R₀ᵏ`. -/
+/-! For positive radii, shifting `z₁³` by `z₁²` gives a series of weighted norm at most `(R₀²)⁻¹`
+times that of `z₁³`. -/
 
 example {R : Fin 2 → ℝ} (hR : ∀ i, 0 < R i) :
     l1Norm R (shiftZ1 (X 0 ^ 3 : MvPowerSeries (Fin 2) ℂ) 2) ≤
