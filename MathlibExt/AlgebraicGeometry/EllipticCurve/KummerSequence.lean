@@ -19,8 +19,10 @@ For a Weierstrass curve `W'` over a field `K`, a field extension `L` of `K` and 
 `m`, `W'.kummerShortComplex L m` is the short complex
 `0 → W'[m](L) → W'(L) → W'(L) → 0` in `TopRep ℤ Gal(L/K)` formed by the inclusion of the
 `m`-torsion and multiplication by `m` (`WeierstrassCurve.Affine.torsionTopRepι` and
-`WeierstrassCurve.Affine.pointsTopRepZSMul`). When `W'` is elliptic, `L` is algebraically closed
-and integral over `K`, and `m ≠ 0`, it satisfies `TopRep.ContShortExact`, a condition under
+`WeierstrassCurve.Affine.pointsTopRepZSMul`), where `W'(L)` is the group `(W'⁄L).Point` of
+nonsingular points of `W'` with coordinates in `L` (the point at infinity and the nonsingular
+affine points). When `W'` is elliptic, `L` is algebraically closed and integral over `K`, and
+`m ≠ 0`, it satisfies `TopRep.ContShortExact`, a condition under
 which the continuous cochains of a short complex over a locally compact group form a short exact
 sequence. Multiplication by `m` is surjective on the points of an elliptic curve over an
 algebraically closed field for every `m ≠ 0`, in every characteristic, and the stabilizers of
@@ -45,7 +47,8 @@ variable {K : Type u} [Field K] (W' : Affine K) (L : Type u) [Field L] [Algebra 
 for a field extension `L` of `K` and a natural number `m`, as a short complex in
 `TopRep ℤ Gal(L/K)`: its first map is the inclusion `W'.torsionTopRepι L m` of the `m`-torsion
 points with coordinates in `L`, and its second map is multiplication by `m`,
-`W'.pointsTopRepZSMul L m`, on the points with coordinates in `L`. -/
+`W'.pointsTopRepZSMul L m`, on the group `(W'⁄L).Point` of nonsingular points with coordinates in
+`L`. -/
 noncomputable def kummerShortComplex (m : ℕ) : ShortComplex (TopRep.{u} ℤ Gal(L/K)) :=
   ShortComplex.mk (W'.torsionTopRepι L m) (W'.pointsTopRepZSMul L m) (by
     ext P
