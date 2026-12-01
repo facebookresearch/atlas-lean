@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
+public import MathlibExt.Analysis.SpecialFunctions.Gamma.BinetLogGamma
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.TwistedDigamma
 public import MathlibExt.Combinatorics.Enumerative.JensenHyperbolicity
 
