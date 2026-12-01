@@ -195,8 +195,8 @@ theorem contDiffOn_radialHomotopy (hU : IsOpen U) (hs : StarConvex ℝ a U) {n :
   rw [← uIcc_of_le zero_le_one] at h
   exact h.parametric_intervalIntegral (μ := MeasureTheory.volume) hU
 
-/-- On a star-shaped `U`, the value of the radial homotopy of a form `ω` that is continuous on `U`
-is the integral of the values: for `x ∈ U` and vectors `v`,
+/-- Let `F` be complete. On a star-shaped `U`, the value of the radial homotopy of a form `ω` that
+is continuous on `U` is the integral of the values: for `x ∈ U` and vectors `v`,
 `radialHomotopy a ω x v = ∫ t in 0..1, t ^ k • ω (a + t • (x - a)) (Matrix.vecCons (x - a) v)`. -/
 theorem radialHomotopy_apply (hs : StarConvex ℝ a U) (hω : ContinuousOn ω U) {x : E}
     (hx : x ∈ U) (v : Fin k → E) :
@@ -402,7 +402,9 @@ theorem radialHomotopy_extDeriv_eq_sub {f : E → E [⋀^Fin 0]→L[ℝ] F} (hU 
 space `E`, star-shaped about `a`, let `F` be a complete real normed space, let `1 ≤ n`, and let `ω`
 be a `(k + 1)`-form on `E` with values in `F` that is `Cⁿ` on `U` and closed on `U`
 (`extDeriv ω x = 0` for every `x ∈ U`). Then there is a `k`-form `η`, `Cⁿ` on `U`, with
-`extDeriv η x = ω x` for every `x ∈ U`; one can take `η = radialHomotopy a ω`. -/
+`extDeriv η x = ω x` for every `x ∈ U`. The proof takes `η = radialHomotopy a ω`; see
+`StarConvex.contDiffOn_radialHomotopy` and
+`StarConvex.extDeriv_radialHomotopy_add_radialHomotopy_extDeriv`. -/
 theorem exists_contDiffOn_extDeriv_eq_of_extDeriv_eq_zero (hU : IsOpen U)
     (hs : StarConvex ℝ a U) {n : ℕ∞} (hn : 1 ≤ n) (hω : ContDiffOn ℝ n ω U)
     (hdω : ∀ x ∈ U, extDeriv ω x = 0) :
