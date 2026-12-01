@@ -40,24 +40,17 @@ and there.
    the parts they care about. Depending on the repository's settings, some
    pull requests from forks, such as a first-time contributor's, wait for
    someone with write access to approve their workflow runs.
-2. **Someone else reviews it.** An eligible reviewer (a maintainer, someone
-   with write access, an agent one of them runs, or a reviewer the maintainers
-   have vetted) who neither wrote nor committed any of the change, and is on
-   another side than anyone who did, reads it against
+2. **Someone else reviews it.** A reviewer reads it against
    [REVIEWING.md](../REVIEWING.md) and approves its exact latest version or
-   asks for changes ([How PRs merge](../CONTRIBUTING.md#how-prs-merge) has the
-   details).
-3. **It joins the merge queue.** Once it is approved and its checks pass,
-   someone with write access adds it to the queue. While the AI reviewer,
-   Codex, gives no verdicts, that is a maintainer, or an agent a maintainer
-   runs, who first checks by hand that nothing else is missing and that no
-   change request stands, queues the exact version that was approved, and says
-   in the pull request what was checked, whose approval counted and why that
-   reviewer was eligible. GitHub tests it once more on top of `main` and of
-   the pull requests ahead of it. If the required checks pass, it lands on
-   `main`. If not, it leaves the queue and its author fixes it. Once the retry
-   workflow is switched on, a failure caused by GitHub's own machines is
-   retried once.
+   asks for changes. Someone with write access can also ask the AI reviewer,
+   Codex, for a review.
+3. **It joins the merge queue.** Once it has the approvals it needs and its
+   checks pass, someone with write access adds it to the queue
+   ([How PRs merge](../CONTRIBUTING.md#how-prs-merge)). GitHub tests it once
+   more on top of `main` and of the pull requests ahead of it. If the required
+   checks pass, it lands on `main`. If not, it leaves the queue and its author
+   fixes it. Once the retry workflow is switched on, a failure caused by
+   GitHub's own machines is retried once.
 4. **Once it has landed,** the build the queue made is saved (when several
    land together, that of the newest), and the next pull requests usually
    start from it.
@@ -109,9 +102,9 @@ request, drafts included, and again on its merge group.
   basic assumptions (axioms) that Lean and Mathlib accept, and that all the
   modules can be loaded together. Compiling everything from scratch takes
   hours, so a pull request starts from a saved build when it can: that of the
-  version of `main` it is based on, or else a recent one made with the same
-  versions of Lean and its libraries. It then recompiles only what differs.
-  When neither is saved, it compiles everything.
+  version of `main` it is tested on top of, or else a recent one made with the
+  same versions of Lean and its libraries. It then recompiles only what
+  differs. When neither is saved, it compiles everything.
 
 A pull request that changes only documentation or graph data skips the
 compilation, which it cannot affect; GitHub counts a skipped check as passed.
@@ -194,16 +187,11 @@ None of these is a required check.
 **Codex** ([`codex.yml`](../.github/workflows/codex.yml)) is an AI reviewer,
 which someone with write access calls by posting a comment that starts with
 `@codex`. On the pull requests it trusts, its review is a real GitHub approval
-or change request, and a change request also cancels the pull request's
-compilation in progress, since that version cannot merge as it is. On the
-others, such as pull requests from forks it does not trust, its review is only
-advice, since their text could try to steer an AI's verdict. Automatic reviews
-are switched off while its review budget is out, and, as
-[How PRs merge](../CONTRIBUTING.md#how-prs-merge) says, it has reached no
-verdict since 25 November 2026; that section also says what stands in for its
-approval meanwhile. A change request from Codex still holds a pull request
-back: it clears only when a later version gets an approval that says how each
-of its findings was addressed.
+or change request, and a change request also cancels the pull request's CI run
+in progress, since that version cannot merge as it is. On the others, such as
+pull requests from forks it does not trust, its review is only advice, since
+their text could try to steer an AI's verdict. Automatic reviews are switched
+off while its review budget is out.
 
 **Public references**
 ([`public-references.yml`](../.github/workflows/public-references.yml)) reads

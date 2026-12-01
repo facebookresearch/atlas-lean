@@ -5,15 +5,16 @@ comes with precise rules, its entry links to them.
 
 - **Advisory check**: a check that reports but cannot stop a merge. Compare
   *required check*.
-- **Agent**: an AI program that writes or reviews changes. An agent acts for
-  the person who runs it, and is on that person's *side*.
+- **Agent**: an AI program that writes or reviews changes for the person who
+  runs it.
 - **Approval**: a review saying that a pull request can merge. ATLAS counts an
   approval only for the version the reviewer read, the *head*: a new push needs
   a new approval.
-- **Article id**: the permanent name of a wiki page, such as `af_…`, by which
-  pull requests and tasks refer to it.
-- **Base**: the version of `main` that a pull request starts from and is
-  compared with.
+- **Article id**: the permanent name given to a wiki page, such as `af_…`, by
+  which pull requests and tasks refer to it. A page that has none yet gets one
+  before it moves ([cards.md](cards.md)).
+- **Base**: the version of `main` that a pull request is tested on top of and
+  merged into.
 - **Branch**: a separate line of commits in Git. Each pull request comes from
   one.
 - **Build**: compiling the Lean code, which is how Lean checks every proof. A
@@ -48,10 +49,11 @@ comes with precise rules, its entry links to them.
 - **Graph**: the network of mathematical statements in ATLAS and of how they
   depend on one another, which the website's dependency explorer shows. Its
   pages live in the *wiki*.
-- **Graph pull request**: a pull request that changes the wiki. A *Lean pull
-  request* changes the Lean code instead, and in the wiki only what keeps its
-  links whole, such as the links to a declaration it renames, moves or removes
-  ([Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
+- **Graph pull request**: a pull request that changes the graph's pages or
+  data, as opposed to a *Lean pull request*, which changes Lean code.
+  [Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)
+  and [Graph PRs](../CONTRIBUTING.md#graph-prs) give the exact split and its
+  exceptions.
 - **Graph-sync batch**: the pull request a script makes every one or two hours
   to bring the wiki in step with the Lean merged since the last batch: among
   other things, it gives pages to the newly merged declarations that qualify
@@ -83,7 +85,7 @@ comes with precise rules, its entry links to them.
 - **Pins**: the exact versions of Lean and of its libraries that ATLAS uses,
   written in `lean-toolchain` and `lake-manifest.json`.
 - **Planned page**: a page that states a result precisely but has no Lean
-  declaration linked to it yet.
+  declaration linked to it. Held pages count as planned pages.
 - **Provenance**: the records of where code came from, kept in `provenance/`
   and [`docs/provenance/`](provenance/).
 - **Pull request** (PR): a proposed change to `main`, with its discussion, its
@@ -92,9 +94,6 @@ comes with precise rules, its entry links to them.
   which GitHub enforces ([Required checks](../CONTRIBUTING.md#required-checks)).
 - **Review**: reading a pull request and either approving it or asking for
   changes ([REVIEWING.md](../REVIEWING.md)).
-- **Side**: a person together with the agents acting for them. A pull request
-  needs an approval from someone on another side than anyone who wrote or
-  committed it.
 - **Site**: the [ATLAS website](https://facebookresearch.github.io/atlas-lean/),
   built from `main` every six hours.
 - **Skill**: a written guide that tells an agent how to do one kind of work
@@ -106,6 +105,10 @@ comes with precise rules, its entry links to them.
   in `scripts/taxonomy.json`.
 - **Wanted statement**: a result stated in Lean whose proof, or whose
   definition, is deferred, kept in the `WantedExt` library.
-- **Wiki**: the pages under `blueprint/`, from which the website is built.
+- **Wiki**: the graph's pages and data: everything under `blueprint/`, with
+  `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger and
+  `scripts/mathgraph-map.jsonl`
+  ([Lean pull requests and graph pull requests](../CONTRIBUTING.md#lean-pull-requests-and-graph-pull-requests)).
+  The website is built from it.
 - **Workflow**: an automatic job that GitHub runs when something happens
   ([github-workflows.md](github-workflows.md)).

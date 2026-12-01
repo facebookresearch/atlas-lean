@@ -4,11 +4,11 @@ Many people and AI agents contribute to ATLAS at the same time. From 24 to 30
 November 2026, between 289 and 1,040 pull requests a day merged into `main`,
 736 a day on average (GitHub's search for `is:pr is:merged base:main` on each
 UTC day). This note lists what has limited that pace, what helped, and what
-could help next. The numbers are dated, so that anyone can check them against
-GitHub. The ideas are suggestions, not rules: [CONTRIBUTING.md](../CONTRIBUTING.md)
-and [REVIEWING.md](../REVIEWING.md) hold the rules, and
-[github-workflows.md](github-workflows.md) and the [glossary](glossary.md)
-explain the words.
+could help next. The numbers are dated and say how they were counted, so that
+anyone can check them. The ideas are suggestions, not rules:
+[CONTRIBUTING.md](../CONTRIBUTING.md) and [REVIEWING.md](../REVIEWING.md) hold
+the rules, and [github-workflows.md](github-workflows.md) and the
+[glossary](glossary.md) explain the words.
 
 ## A change moves at the pace of its slowest step
 
@@ -62,7 +62,8 @@ of one of them is wasted.
 
 When many pull requests change the same file, each merge can make the others
 conflict. Of the 379 pull requests merged from 24 November 18:22 to 25 November
-17:04 UTC, 55% changed `scripts/taxonomy.json`, and a single rewrite of a
+17:04 UTC, as CONTRIBUTING.md counts them (the merge commits on `main` dated in
+that window), 55% changed `scripts/taxonomy.json`, and a single rewrite of a
 shared file could make most open pull requests conflict at once.
 
 - **What helped:** Lean pull requests no longer give their new declarations
@@ -80,17 +81,11 @@ shared file could make most open pull requests conflict at once.
 
 ### Review
 
-Every pull request needs an approval of its exact latest version from an
-eligible reviewer (a maintainer, someone with write access, an agent one of
-them runs, or a reviewer the maintainers have vetted) who neither wrote nor
-committed any of it and is on another side than anyone who did, a person and
-the agents acting for them counting as one side
-([How PRs merge](../CONTRIBUTING.md#how-prs-merge)). When one side writes
-faster than the others review, pull requests pile up. The automated AI review
-stopped reaching verdicts on 25 November 2026, first because its budget ran
-out. That day, 289 pull requests merged into `main`, against 810 the day
-before; once approvals from agents run by maintainers stood in, 1,040 merged
-the day after.
+When authors write faster than reviewers review, pull requests pile up. The
+automated AI review stopped reaching verdicts on 25 November 2026, first
+because its budget ran out. That day, 289 pull requests merged into `main`,
+against 810 the day before; once other reviewers' approvals were accepted in
+its place, 1,040 merged the day after.
 
 - **What helped:** reviewer agents that claim a review and stay with the pull
   request until it merges, a fresh review of each new version, and one rubric
@@ -113,14 +108,14 @@ requested (above).
 
 ### Compiling Lean
 
-ATLAS had about 21,500 Lean modules on 24 November 2026. Compiled from scratch,
-they take hours on a standard machine.
+ATLAS's nine libraries held about 35,800 Lean files on 1 December 2026.
+Compiled from scratch, they take hours on a standard machine.
 
 - **What helped:** a pull request starts from a saved build when it can: that
-  of the version of `main` it is based on, or else a recent one made with the
-  same versions of Lean and its libraries; it then recompiles only what
-  differs, and compiles everything only when neither is saved. The merge queue
-  compiles on 16-core machines, where a merge group's build took about 4
+  of the version of `main` it is tested on top of, or else a recent one made
+  with the same versions of Lean and its libraries; it then recompiles only
+  what differs, and compiles everything only when neither is saved. The merge
+  queue compiles on 16-core machines, where a merge group's build took about 4
   minutes instead of 12.5 in tests on 25 November 2026. A pull request skips
   the checks its change cannot affect: documentation and graph data skip the
   compilation. The queue's builds stop at the first failure. Contributors
@@ -158,24 +153,19 @@ GitHub limits an ordinary signed-in account to 5,000 requests an hour through
 its API, the interface that programs use; to at most 80 requests a minute and
 500 an hour that create content, such as comments, reviews and pull requests,
 and sometimes fewer; and to 30 searches a minute, fewer for searching code. An
-account cannot approve its own pull requests. Agents that act through one
-account share all of this; agents that each ask GitHub for the same
-information again and again run out first; and if the account's credential is
-revoked or expires, every agent using it stops at once.
+account cannot approve its own pull requests. Automated tools that ask GitHub
+for the same information again and again use up these limits first.
 
 - **Could help next:**
-  - one reader that asks GitHub once and shares the answer with every agent;
+  - one reader that asks GitHub once and shares the answer with the tools that
+    need it;
   - conditional requests, which do not count against the hourly limit when a
     signed-in request is answered "not modified";
   - webhooks, messages that GitHub sends when something changes, instead of
     asking again and again;
   - writes spread evenly over the hour;
-  - one identity per role, such as one GitHub App for reviewing, whose
-    approvals name the maintainer who runs it, and another for publishing,
-    each with its own allowance;
-  - routine sign-outs and credential changes coordinated so that the other
-    tools keep working, while a credential that leaks is still revoked or
-    replaced at once.
+  - running automation as a GitHub App, GitHub's own way for tools to act on a
+    repository, rather than through a person's account.
 
 ### The website's size
 
@@ -183,9 +173,9 @@ GitHub Pages publishes sites of up to 1 GB, and the site grows with every
 statement. On 27 November 2026 the full site was 3.0 GB as built. Stored with
 its pages compressed, for the reader's browser to unpack, it took 635 MB as
 GitHub Pages receives it
-([The GitHub Pages copy](BLUEPRINT.md#the-github-pages-copy)). A build takes
-about 50 minutes, so the site is rebuilt every six hours rather than after each
-merge.
+([The GitHub Pages copy](BLUEPRINT.md#the-github-pages-copy)). A build took
+about 50 minutes at the end of November 2026, so the site is rebuilt every six
+hours rather than after each merge.
 
 - **What helped:** compressed pages, and a size check that refuses an upload
   over 950 MB before GitHub Pages would.
@@ -201,17 +191,16 @@ workflows, to the agents' guidance or to REVIEWING.md, and some questions only
 maintainers can settle. With few maintainers, these wait.
 
 - **What helped:** rules written down in CONTRIBUTING.md, REVIEWING.md and the
-  agent skills, so that fewer questions need a person, and reviewers vetted by
-  the maintainers.
-- **Could help next:** more maintainers and vetted reviewers, one list of the
+  agent skills, so that fewer questions need a person.
+- **Could help next:** more maintainers and trusted reviewers, one list of the
   decisions that wait on them, and few, short rules: every new rule slows every
   pull request.
 
 ### Running many agents
 
 Agents that run for days drift from their task and lose track as their memory
-fills. Compiling Lean also takes a lot of memory: some modules need 13 to 15 GB
-each.
+fills. Compiling Lean also takes a lot of memory: at the end of November 2026,
+some modules needed 13 to 15 GB each.
 
 - **What helped:** one short-lived agent per task or pull request; what an
   agent needs to know kept in the pull request and in files rather than in its
