@@ -216,6 +216,10 @@ private theorem gap_partPrefix_rev {r : ℕ} (n : Fin r → ℕ) (i : Fin r) :
 
 private theorem stanleyTranspose_twice {r : ℕ} (p : (Fin r → ℕ) × (Fin r → ℕ))
     (hm : StrictAnti p.1) : stanleyTranspose (stanleyTranspose p) = p := by
+  by_cases hr : r = 1
+  · subst r
+    obtain ⟨m, n⟩ := p
+    rw [stanleyTranspose_fin_one, stanleyTranspose_fin_one]
   simp only [stanleyTranspose_eq]
   apply Prod.ext
   · funext i
