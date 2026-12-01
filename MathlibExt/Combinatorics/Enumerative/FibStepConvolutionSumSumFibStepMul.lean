@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
-import all MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Iterated convolution of Fibonacci step numbers
