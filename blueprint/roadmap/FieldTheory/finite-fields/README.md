@@ -13,3 +13,5 @@ Finite fields and polynomials over them: irreducible and primitive polynomials, 
 - [Polynomial evaluation commutes with the Frobenius power](aeval-pow-card-eq-pow-card.md)
 - [Every finite integral domain is a field](finite-integral-domain-field.md)
 - [The Galois field with pⁿ elements](finite-field-existence.md)
+- [The set $U_q$ of traces of irreducible quadratics $x^2 - sx + 1$](traces-of-irreducible-quadratics.md)
+- [Every element of a finite field with more than 11 elements is a sum of two elements of $U_q$](sums-of-two-irreducible-quadratic-traces.md)
