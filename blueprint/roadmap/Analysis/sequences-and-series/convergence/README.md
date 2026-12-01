@@ -8,6 +8,7 @@ Convergence tests (root test, rearrangement theorem, Stolz–Cesàro), normal an
 - [Normal convergence of series of functions](normal-convergence-of-series-of-functions/README.md)
 - [Riemann rearrangement theorem](riemann-rearrangement-theorem/README.md)
 - [Root test](root-test/README.md)
+- [Dirichlet's test for series](exists-tendsto-sum-range-mul-of-bounded.md)
 - [Convergence of an alternating weighted series in the plane](exists-tendsto-sum-inv-sq-smul-alternati.md)
 - [Kronecker's lemma](tendsto-sum-range-mul-div-of-tendsto.md)
 - [Monotone functions on a closed interval with a continuous pointwise limit converge uniformly](monotone-and-tendsto-uniformly-of-monoto.md)
@@ -17,3 +18,4 @@ Convergence tests (root test, rearrangement theorem, Stolz–Cesàro), normal an
 - [Tail bound for sums of inverse powers](tsum-inv-pow-succ-lt.md)
 - [Uniform convergence of $\sum (1 - \cos(x/n))$ on compact intervals](tendsto-uniformly-on-sum-one-sub-cos-div.md)
 - [Śleszyński–Pringsheim convergence criterion](cont-fract-tendsto-of-pringsheim.md)
+- [Single-cue error-correction convergence](single-cue-error-correction-convergence/README.md)
