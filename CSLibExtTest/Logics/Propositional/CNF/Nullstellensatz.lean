@@ -55,6 +55,12 @@ example (ρ : Fin 1 → Bool) :
 example : squarefreeExponent (Finsupp.single (0 : Fin 1) 4) 0 = 1 := by
   simp [squarefreeExponent]
 
+-- Identifying the variables 3 and 8 gives contradictory equations, but the original
+-- CNF is satisfiable. This example tests the relabeling caveat, not CNF unsatisfiability.
+example : CNFSat [[(3, true)], [(8, false)]] := by
+  rw [cnfSat_iff_exists_satisfies]
+  exact ⟨fun n => n == 3, by simp⟩
+
 example : Nonempty (Refutation
     (CNF.nullstellensatzEquations ℚ (fun _ => (0 : Fin 1)) [[(3, true)], [(8, false)]])) := by
   rw [CNF.nonempty_nullstellensatzRefutation_iff]
@@ -62,6 +68,28 @@ example : Nonempty (Refutation
   have htrue := h [(3, true)] (by simp)
   have hfalse := h [(8, false)] (by simp)
   simp [Function.comp_def] at htrue hfalse
+  exact Bool.false_ne_true (hfalse.symm.trans htrue)
+
+private def contradictory : CNF := [[(3, true)], [(3, false)], [(8, true)]]
+
+-- The label function is not globally injective, but distinguishes 3 and 8.
+private def sparseLabel (n : ℕ) : Fin 2 := if n = 8 then 1 else 0
+
+private theorem sparseLabel_injOn : Set.InjOn sparseLabel (↑contradictory.vars : Set ℕ) := by
+  have hv : contradictory.vars = {3, 8} := by decide
+  intro x hx y hy heq
+  change x ∈ contradictory.vars at hx
+  change y ∈ contradictory.vars at hy
+  simp only [hv, Finset.mem_insert, Finset.mem_singleton] at hx hy
+  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> simp_all [sparseLabel]
+
+example : Nonempty (Refutation (contradictory.nullstellensatzEquations ℚ sparseLabel)) := by
+  rw [CNF.nonempty_nullstellensatzRefutation_iff_not_cnfSat ℚ _ _ sparseLabel_injOn,
+    cnfSat_iff_exists_satisfies]
+  rintro ⟨ρ, h⟩
+  have htrue := h [(3, true)] (by simp [contradictory])
+  have hfalse := h [(3, false)] (by simp [contradictory])
+  simp at htrue hfalse
   exact Bool.false_ne_true (hfalse.symm.trans htrue)
 
 end Cslib.Logic.NullstellensatzTest

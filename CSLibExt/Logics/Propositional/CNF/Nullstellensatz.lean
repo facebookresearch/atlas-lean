@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Logics.Propositional.CNF.Semantics
+public import CSLibExt.Logics.Propositional.CNF.Restriction
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
@@ -371,13 +371,40 @@ theorem nullstellensatzEquations_vanish_iff (F : Type*) [Field F] (label : ℕ �
   · intro h j
     exact h (φ.get j) (List.get_mem _ _)
 
-/-- There is a certificate for a CNF formula iff none of the assignments on the chosen
-finite variable type satisfies all its clauses. -/
+/-- There is a certificate for the relabeled equations iff no assignment pulled back along
+`label` satisfies the CNF. If labels identify distinct occurring variables, this is not
+an equivalence with unsatisfiability of the original formula. -/
 theorem nonempty_nullstellensatzRefutation_iff (F : Type*) [Field F] [Fintype σ]
     (label : ℕ → σ) (φ : CNF) :
     Nonempty (Refutation (φ.nullstellensatzEquations F label)) ↔
       ¬ ∃ ρ : σ → Bool, φ.Satisfies (ρ ∘ label) := by
   rw [nonempty_refutation_iff]
   simp only [nullstellensatzEquations_vanish_iff]
+
+/-- A labeling injective on the variables occurring in the formula preserves and
+reflects satisfiability. Labels outside that support may coincide. -/
+theorem exists_satisfies_comp_label_iff (label : ℕ → σ) (φ : CNF)
+    (hinj : Set.InjOn label (↑φ.vars : Set ℕ)) :
+    (∃ ρ : σ → Bool, φ.Satisfies (ρ ∘ label)) ↔ CNFSat φ := by
+  rw [cnfSat_iff_exists_satisfies]
+  refine ⟨fun ⟨ρ, hρ⟩ => ⟨ρ ∘ label, hρ⟩, ?_⟩
+  rintro ⟨assignment, h⟩
+  classical
+  let ρ : σ → Bool := fun k =>
+    if hk : ∃ x ∈ φ.vars, label x = k then assignment (Classical.choose hk) else false
+  refine ⟨ρ, satisfies_congr ?_ h⟩
+  intro x hx
+  have hex : ∃ j ∈ φ.vars, label j = label x := ⟨x, hx, rfl⟩
+  change assignment x = ρ (label x)
+  simp only [ρ, dite_eq_left hex]
+  exact congrArg assignment (hinj (Classical.choose_spec hex).1 hx
+    (Classical.choose_spec hex).2).symm
+
+/-- Nullstellensatz certificates refute the original CNF when the labels separate every
+pair of distinct variables that occur. No injectivity on unused indices is required. -/
+theorem nonempty_nullstellensatzRefutation_iff_not_cnfSat (F : Type*) [Field F] [Fintype σ]
+    (label : ℕ → σ) (φ : CNF) (hinj : Set.InjOn label (↑φ.vars : Set ℕ)) :
+    Nonempty (Refutation (φ.nullstellensatzEquations F label)) ↔ ¬ CNFSat φ := by
+  rw [nonempty_nullstellensatzRefutation_iff, exists_satisfies_comp_label_iff label φ hinj]
 
 end Cslib.Logic.LegacyPL.CNF
