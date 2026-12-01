@@ -313,7 +313,8 @@ private theorem positionCover_subinterval {lo hi h : Nat} {i j : PositionInterva
         simp only [PositionInterval.right, PositionInterval.stop] at hr ⊢
         omega
 
-/-- Exact coverage: a position is in some emitted interval iff it belongs to the intersection. -/
+/-- If `i.len ≤ 2 ^ h`, a position is in some emitted interval exactly when it belongs
+both to `i` and to the half-open query interval `[lo, hi)`. -/
 theorem positionCover_contains_iff {lo hi h p : Nat} {i : PositionInterval}
     (hf : i.len ≤ 2 ^ h) :
     (∃ j ∈ positionCover lo hi h i, j.Contains p) ↔ i.Contains p ∧ lo ≤ p ∧ p < hi := by
@@ -555,8 +556,9 @@ private theorem catalogCutoffGo_spec (a : Array β) (q : β → Bool) (rank : Na
 def catalogCutoff (a : Array β) (q : β → Bool) : Nat × Nat :=
   catalogCutoffGo a q (a.size.log2 + 1) 0 a.size (Nat.le_refl _)
 
-/-- The array search returns the rank in its list view and takes at most `1 + log₂ n` probes.
-The empty catalog actually takes zero probes. -/
+/-- The search takes at most `1 + log₂ n` probes regardless of the ordering, and zero on an
+empty catalog. If the entries satisfying `q` form a prefix, the search returns their count
+in the array's list view. -/
 theorem catalogCutoff_spec (a : Array β) (q : β → Bool)
     (h : CatalogCutoffPrefix q a.toList) :
     (catalogCutoff a q).1 = catalogRank q a.toList ∧
@@ -739,7 +741,8 @@ private theorem CatalogCutoffPrefix.filter {parent : List β} {q : β → Bool}
     CatalogCutoffPrefix q (parent.filter p) :=
   List.Pairwise.filter p h
 
-/-- One array read at the parent's cutoff rank returns the corresponding child's rank. -/
+/-- If the entries satisfying `q` form a prefix of `parent`, one read at the parent's
+cutoff rank gives the cutoff rank of `parent.filter p`. The child selector `p` is arbitrary. -/
 theorem catalogTransfer_getElem {parent : List β} (p : β → Bool) {q : β → Bool}
     (hq : CatalogCutoffPrefix q parent) :
     (catalogTransfer parent p)[catalogRank q parent]'(by
