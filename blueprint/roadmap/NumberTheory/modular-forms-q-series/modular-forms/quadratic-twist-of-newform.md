@@ -32,10 +32,10 @@ This node is still to be broken down. A good expansion states and links:
 each with a source that proves it. Oesterlé recalls the statement in §2.2 from Vignéras's account.
 
 For $d$ prime to $N$, the twisting operator, the level $N d^2$, the coefficients $a_n(f) \chi(n)$ and the action of the Fricke
-involution on the twist are being formalized from the explicit twist $\sum_u \overline{\chi}(u) f(\tau + u/d)$, without
-strong multiplicity one (in unpublished changes). What stays out of reach of the material on `main` is the rest:
-that the twist is a newform, which needs the multiplicity-one theorem of Atkin and Lehner, and the level and the sign
-when $\gcd(N, d^2)$ is squarefree but not $1$, which need the Atkin–Lehner eigenvalues of $f$ at the primes dividing $N_2$.
+involution on the twist come from the explicit twist $\sum_{u \bmod d} \overline{\chi}(u) f(\tau + u/d)$, which is the Gauss sum
+of $\overline{\chi}$ times $\sum_{n \ge 1} a_n(f) \chi(n) q^n$, without strong multiplicity one. That the twist is a newform needs
+the multiplicity-one theorem of Atkin and Lehner, and the level and the sign when $\gcd(N, d^2)$ is squarefree but not $1$
+need the Atkin–Lehner eigenvalues of $f$ at the primes dividing $N_2$.
 
 ## Depends on
 
@@ -46,4 +46,4 @@ when $\gcd(N, d^2)$ is squarefree but not $1$, which need the Atkin–Lehner eig
 ## Sources
 
 - Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §2.2 (p. 313), with the definitions of §2.1 (pp. 312–313), [https://www.numdam.org/item/SB_1983-1984__26__309_0/](https://www.numdam.org/item/SB_1983-1984__26__309_0/). The display of p. 313, typed from the page image of the Numdam scan (its text layer omits the formulas): « Lorsque pgcd$(N, d^2)$ est sans facteurs carrés, $N_\chi$ est le plus petit commun multiple de $N$ et $d^2$, on a $a_n(f \otimes \chi) = a_n(f)\chi(n)$ pour tout entier $n \ge 1$ et la constante $\varepsilon(f \otimes \chi)$ intervenant dans l'équation fonctionnelle de $\Lambda(f \otimes \chi, s)$ est donnée par la formule $\varepsilon(f \otimes \chi) = \chi(-N_1) . \prod_{p \mid N_2} (-a_p(f)) . \varepsilon(f)$ où l'on a écrit $N = N_1 N_2$ avec $N_1$ premier à $d$ et $N_2$ diviseur (sans facteurs carrés) de $d$ ; cette formule s'écrit plus simplement $\varepsilon(f \otimes \chi) = \chi(-N)\varepsilon(f)$ lorsque $d$ est premier à $N$. » §2.1 prints the functional equation as $\Lambda(f, 1 - s) = \varepsilon \Lambda(f, s)$; with this normalization of $\Lambda$ the symmetry is $s \mapsto 2 - s$, as in B. Gross and D. Zagier, *Heegner points and derivatives of L-series*, Invent. Math. 84 (1986), 225–320, Chapter I, (7.1) (p. 231).
-- M.-F. Vignéras, *Valeur au centre de symétrie des fonctions L associées aux formes modulaires*, Séminaire Delange–Pisot–Poitou 1979–80, Birkhäuser, as cited by Oesterlé, p. 313 (not read).
+- M.-F. Vignéras, *Valeur au centre de symétrie des fonctions L associées aux formes modulaires*, Séminaire Delange–Pisot–Poitou 1979–80, Birkhäuser, as cited by Oesterlé, p. 313.
