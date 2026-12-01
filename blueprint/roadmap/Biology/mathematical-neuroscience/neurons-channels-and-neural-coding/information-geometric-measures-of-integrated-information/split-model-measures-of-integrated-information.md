@@ -16,7 +16,7 @@ $$\Phi_{SI} = \sum_{i=1}^n H(Y_i \mid X_i) - H(Y \mid X).$$
 
 $$\mathcal M_{CII}^m = \Big\{ P : P(z) = \sum_{j=1}^m Q(x)\, Q(w_j) \prod_{i=1}^n Q(y_i \mid x_i, w_j) \Big\}, \qquad \mathcal M_{CII} = \overline{\textstyle\bigcup_m \mathcal M_{CII}^m}.$$
 
-Then $\Phi_{CII} = 0$ iff $\tilde P$ is a limit of marginals of distributions factoring as $Q(x) Q(w) \prod_i Q(y_i \mid x_i, w)$ (Proposition 1). If $W$ were observed, the divergence to the split model would be
+Then $\Phi_{CII} = 0$ iff $\tilde P$ is a limit of marginals of distributions factoring as $Q(x) Q(w) \prod_i Q(y_i \mid x_i, w)$ (Proposition 1). If $W$ were observed and the joint law of $(X, W, Y)$ factored as $P(x)P(w)\prod_i P(y_i \mid x, w)$ (the $Y_i$ conditionally independent given $(X, W)$, the source's family $\mathcal E_f$), the divergence to the split model would be
 
 $$\Phi_T = \sum_{i=1}^n I(Y_i ; X_{I \setminus \{i\}} \mid X_i, W) \qquad \text{(Proposition 2)},$$
 

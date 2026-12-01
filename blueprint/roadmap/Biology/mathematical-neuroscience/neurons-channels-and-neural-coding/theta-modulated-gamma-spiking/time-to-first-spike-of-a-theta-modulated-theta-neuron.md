@@ -10,7 +10,7 @@ with drive $I_E$, coupling strength $\lambda > 0$ and $0 < \varepsilon_\Theta \l
 
 $$z = \frac{\varepsilon_\Theta\omega t}{2}, \qquad a = \frac{4(I_E + \lambda)}{\varepsilon_\Theta^2\omega^2}, \qquad q = \frac{2\lambda}{\varepsilon_\Theta^2\omega^2},$$
 
-this is the Mathieu equation $\dfrac{d^2u}{dz^2} = -(a - 2q\cos 2z)\,u$. Spike times are the zeros of the solution $u$ (a combination of the Mathieu functions $\mathrm{Ce}(a,q,z)$ and $\mathrm{Se}(a,q,z)$ fixed by $V_E(0) = -\infty$), so the first spike time $T_1$ is the first zero of $u$, rescaled back to $t$.
+this is the Mathieu equation $\dfrac{d^2u}{dz^2} = -(a - 2q\cos 2z)\,u$. Spike times are the zeros of the solution $u$ (a combination of the Mathieu functions $\mathrm{Ce}(a,q,z)$ and $\mathrm{Se}(a,q,z)$ fixed by $V_E(0) = -\infty$), so the first spike time $T_1$ is the first positive zero of $u$, rescaled back to $t$.
 
 **Excitable regime ($I_E < 0 < 2\lambda + I_E$): slow passage.** Spiking is possible only while $I_E + \lambda(1 + \cos\Theta) > 0$. Let $\Theta_0 \in (-\pi, 0)$ solve $\cos\Theta_0 = -(\lambda + I_E)/\lambda$, where the cell crosses the SNIC bifurcation, and let $a = 2\sqrt{-I_E(2\lambda + I_E)}$. Near $(\theta_E, \Theta) = (0, \Theta_0)$ the system reduces to $\dot x = y + x^2$, $\dot y = \tilde\varepsilon$ with $\tilde\varepsilon = a\varepsilon_\Theta\omega/2$.
 

@@ -1,6 +1,6 @@
 # Local stability of the disease-free state under nonlinear subunit templating
 
-**Template-assistance model.** Normal monomers $V$ are converted into misfolded subunits $S$ by templating at rate $\rho V f(S)$ with a templating function $f \ge 0$, subunits revert at rate $\omega$ and are degraded at rate $\delta$; aggregates (number $U$, mass $P$, nucleus size $x_0$, fragmentation rate $\beta$, clearance rate $\mu$) polymerize subunits at rate $\tau$. The single-strain system (9), as encoded by its Jacobian, is
+**Template-assistance model.** Normal monomers $V$ are converted into misfolded subunits $S$ by templating at rate $\rho V f(S)$ with a templating function $f \ge 0$ satisfying $f(0) = 0$ and differentiable at $0$, subunits revert at rate $\omega$ and are degraded at rate $\delta$; aggregates (number $U$, mass $P$, nucleus size $x_0$, fragmentation rate $\beta$, clearance rate $\mu$) polymerize subunits at rate $\tau$. The single-strain system (9), as encoded by its Jacobian, is
 
 $$\dot V = \lambda - \gamma V - \rho V f(S) + \omega S, \qquad \dot S = \rho V f(S) - (\omega + \delta) S - \tau S U + \beta x_0^2 U,$$
 
@@ -8,7 +8,7 @@ $$\dot U = \beta P - (\mu + 2\beta x_0) U, \qquad \dot P = \tau S U - \beta x_0^
 
 with all rate constants positive. Solutions starting in $X = \{V, S, U, P - x_0 U \ge 0\}$ exist, are unique and stay in $X$ (Lemma 1).
 
-**Proposition 1.** The disease-free equilibrium $(V, S, U, P) = (\lambda/\gamma, 0, 0, 0)$ exists for all positive parameters and is locally asymptotically stable iff
+**Proposition 1.** The disease-free equilibrium $(V, S, U, P) = (\lambda/\gamma, 0, 0, 0)$ exists for all positive parameters (since $f(0) = 0$); it is locally asymptotically stable if the following strict inequality holds, and unstable if the reverse strict inequality holds:
 
 $$\frac{\lambda}{\gamma} f'(0) < \frac{\omega + \delta}{\rho}.$$
 

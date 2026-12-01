@@ -4,9 +4,9 @@ Founder B cells join a germinal centre at the jump times $T_1 < T_2 < \cdots$ of
 
 $$2p_{2k}\int_0^\infty e^{-\alpha_k x}\,dG_k(x) = 1,$$
 
-so $\alpha_k = (2p_{2k} - 1)\lambda$ for exponential lifespans with rate $\lambda$, and the clone's extinction probability is $\min\{1, (1-p_{2k})/p_{2k}\}$. Assume (A4): for supercritical clones $e^{-\alpha_k t} Z^{(k)}(t) \to c_k W_k$ a.s., with $W_k = 0$ exactly on extinction. Let $Y(t)$ be the total number of B cells and $F_k(t) = Z^{(k)}(t - T_k)/Y(t)$ the fraction belonging to clone $k$.
+so $\alpha_k = (2p_{2k} - 1)\lambda$ for exponential lifespans with rate $\lambda$, and the clone's extinction probability is $\min\{1, (1-p_{2k})/p_{2k}\}$, the smallest nonnegative root of $1 - p_{2k} + p_{2k}s^2 = s$ (the source prints $\min\{1, p_{2k}/(1-p_{2k})\}$, which inverts the ratio: for $p_{2k} = 3/4$ the root is $1/3$). Assume (A4): for supercritical clones $e^{-\alpha_k t} Z^{(k)}(t) \to c_k W_k$ a.s., with $W_k = 0$ exactly on extinction. Let $Y(t)$ be the total number of B cells and $F_k(t) = Z^{(k)}(t - T_k)/Y(t)$ the fraction belonging to clone $k$.
 
-**Proposition 3 (no differential fitness).** Suppose all clones have the same offspring and lifespan laws with common $\alpha > 0$, and $R(t - f(t))/R(t) \to 1$ for some increasing $f(t) = o(t)$. Then a.s. as $t \to \infty$
+**Proposition 3 (no differential fitness).** Suppose all clones have the same offspring and lifespan laws with common $\alpha > 0$, $R(t) \to \infty$, and $R(t - f(t))/R(t) \to 1$ for some positive increasing $f(t) = o(t)$ (the source's assumption (A5) omits $R(t) \to \infty$, without which a bounded $R$ satisfies (A5) and with positive probability at most one clone ever starts). Then a.s. as $t \to \infty$
 
 $$F_k(t) \to \frac{W_k e^{-\alpha T_k}}{\sum_{k'\ge 1} W_{k'} e^{-\alpha T_{k'}}}, \qquad \sum_k F_k(t)^2 \to \frac{\sum_k W_k^2 e^{-2\alpha T_k}}{\bigl(\sum_{k'} W_{k'} e^{-\alpha T_{k'}}\bigr)^2} \in (0,1),$$
 

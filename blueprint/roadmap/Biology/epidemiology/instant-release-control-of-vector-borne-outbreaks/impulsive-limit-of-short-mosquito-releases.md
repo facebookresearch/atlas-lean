@@ -4,7 +4,7 @@ Let a scalar state $p(t) \in [0, 1]$ (for instance, the frequency of *Wolbachia*
 
 $$p'(t) = f(p(t)) + u(t)\, g(p(t)),$$
 
-where $f, g \in C^1([0, 1])$ and $g > 0$ on $[0, 1)$, and the release rate is a sum of short pulses
+where $f, g \in C^1([0, 1])$, $g > 0$ on $[0, 1)$, $f(0) \ge 0$, $f(1) = g(1) = 0$ and $p(0) \in [0, 1)$ (so $[0, 1)$ is invariant for every release rate $u \ge 0$, and $G$ below maps $[0, 1)$ onto $[0, \infty)$ because $g(q) \le L(1-q)$ near $1$; the source's *Wolbachia* model below satisfies this), and the release rate is a sum of short pulses
 
 $$u_\varepsilon(t) = \sum_{i=1}^{n} \frac{c_i}{\varepsilon}\, \mathbf{1}_{[t_i,\, t_i + \varepsilon]}(t), \qquad 0 \le t_1 \le \dots \le t_n,$$
 
@@ -14,7 +14,7 @@ delivering a total amount $c_i$ in the $i$-th release. Let $G(p) = \int_0^p \fra
 
 $$p'(t) = f(p(t)) \quad \text{for } t \ne t_i, \qquad p(t_i^+) = G^{-1}\big(G(p(t_i^-)) + c_i\big), \quad i = 1, \dots, n.$$
 
-For an additive control, $g \equiv 1$ and the jump is $p(t_i^+) = p(t_i^-) + c_i$; for example, the sterile-male density $M_S' = u - d_S M_S$ with $M_S(0) = 0$ becomes $M_S(t) = \sum_{j \le i} c_j e^{-d_S (t - t_j)}$ for $t \in [t_i, t_{i+1}]$.
+For an additive control on a state space $[0, \infty)$ (the same argument with $g \equiv 1$, so $G(p) = p$), the jump is $p(t_i^+) = p(t_i^-) + c_i$; for example, the sterile-male density $M_S' = u - d_S M_S$ with $M_S(0) = 0$ becomes $M_S(t) = \sum_{j \le i} c_j e^{-d_S (t - t_j)}$ for $t \in [t_i, t_{i+1}]$.
 
 In the high-birth-rate limit of the *Wolbachia* replacement model with wild and infected mosquito birth rates $b_M^0/\eta$, $b_W^0/\eta$ ($\eta \to 0$), death rates $d_M, d_W$, cytoplasmic-incompatibility level $s_h$ and carrying capacity $K$,
 

@@ -14,7 +14,7 @@ Gaussian kernel of width $h$, and
 $$F_{N,\lambda,h}(R) = \tau H(R\,|\,W^\tau) + \frac{1}{\lambda}\sum_{i=1}^{N}(t_{i+1}-t_i)\,H\big(\Phi_h * \hat p_{t_i}\,\big|\,R_{t_i}\big)$$
 
 the global Waddington-OT (gWOT) functional over path measures $R$ on $C([0,T],\mathcal X)$, with
-$R_{t_i}$ the time marginals.
+$R_{t_i}$ the time marginals, with the convention $t_{N+1} := T$ (the source leaves $t_{N+1}$ undefined; the last weight then vanishes, which does not affect the limit $N \to \infty$, since the weights still converge to Lebesgue measure on $[0,T]$ as the time points become dense).
 
 **Theorem 7.** Let $R_{N,\lambda,h}$ minimize $F_{N,\lambda,h}$. In the limit $N\to\infty$ (time points
 becoming dense in $[0,T]$), followed by $\lambda\to0$ and $h\to0$, $R_{N,\lambda,h}$ converges narrowly to

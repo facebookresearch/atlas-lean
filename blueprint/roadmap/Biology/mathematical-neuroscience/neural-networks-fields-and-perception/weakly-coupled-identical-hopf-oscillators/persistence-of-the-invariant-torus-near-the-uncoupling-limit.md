@@ -6,7 +6,7 @@ $$\dot z_1=z_1(\lambda+i\omega+\alpha_{01}|z_1|^2)+\epsilon\,G(z_1,z_2),\qquad \
 
 $z_j\in\mathbb C$, where $G$ collects the coupling terms up to cubic order (linear and cubic terms in $z_1,z_2,\bar z_1,\bar z_2$ with coefficients $\alpha_{\epsilon k},\beta_{\epsilon k}$), $\alpha_{01}=\alpha_{01R}+i\alpha_{01I}$ with $\alpha_{01R}<0$ (supercritical) and $\lambda>0$.
 
-**Uncoupled limit.** For $\epsilon=0$, with $s=|z_1|+|z_2|$, $d=|z_1|-|z_2|$ and phase difference $\Delta\varphi$,
+**Uncoupled limit.** For $\epsilon=0$, with $s=|z_1|+|z_2|$, $d=|z_1|-|z_2|$ and phase difference $\Delta\varphi = \varphi_2 - \varphi_1$ (where $z_j = |z_j|e^{i\varphi_j}$),
 
 $$\dot s=s\Bigl(\lambda+\tfrac{\alpha_{01R}}4(s^2+3d^2)\Bigr),\qquad \dot d=d\Bigl(\lambda+\tfrac{\alpha_{01R}}4(d^2+3s^2)\Bigr),\qquad \dot{\Delta\varphi}=-\alpha_{01I}\,sd .$$
 

@@ -5,7 +5,7 @@ Let $N$ be an unrooted phylogenetic network on $X$ (degrees $1$ or $3$, leaves e
 - **Unrooted tree-based:** given $N$, is $N$ tree-based?
 - **Unrooted base-tree containment:** given $N$ and a phylogenetic tree $T$ on $X$, is $T$ a base-tree of $N$?
 
-**Theorem.** Both problems are NP-complete, already for networks on two leaves.
+**Theorem.** Both problems are NP-complete, already for networks on two leaves, with NP-hardness under polynomial-time Turing reductions: the source decides Hamiltonicity of a planar cubic $3$-connected graph $C$ by one query for each of its $3|V(C)|/2$ edges, which is not a single many-one reduction.
 
 This contrasts with rooted phylogenetic networks, where deciding tree-basedness is polynomial (base-tree containment is NP-complete in both settings).
 

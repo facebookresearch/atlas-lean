@@ -6,7 +6,7 @@
 
 **Theorem 4.** For binary trees, the ZCNT small parsimony problem can be solved to within a factor of $2$ in $O(mn)$ time.
 
-**Median problem.** For a star tree (one internal vertex, leaves $p_1, \dots, p_m$), the median $\min_r \sum_k d(r, p_k)$ is solved exactly by a dynamic program over loci $j$ and running discrepancy $k = \sum_{i \le j} r_i$, with $A[j, k] = \min_{|b| \le B} \{A[j-1, k-b] + \sum_{k'} |b - \Delta(p_{k'})_j|\}$, $B$ the maximum input copy number, and the optimum read off at $A[n+1, 0]$ (discrepancy zero, i.e. balanced).
+**Median problem.** For a star tree (one internal vertex, leaves $p_1, \dots, p_m$), the median $\min_r \sum_k d(r, p_k)$ is solved exactly by a dynamic program over loci $j$ and running discrepancy $k = \sum_{i \le j} r_i$, with $A[j, k] = \min_{|b| \le B} \{A[j-1, k-b] + \sum_{k'} |b - \Delta(p_{k'})_j|\}$, $B = \max_{k', j} |\Delta(p_{k'})_j|$ the largest absolute input delta entry (the source takes $B$ to be the maximum input copy number, which bounds these entries only when all input copy numbers lie in $\{0, \dots, B\}$ with $B \ge 2$), and the optimum read off at $A[n+1, 0]$ (discrepancy zero, i.e. balanced).
 
 ## Depends on
 

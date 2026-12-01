@@ -14,7 +14,7 @@ transition rates along the path divided by fitness costs.
 
 $$P(T - \mu > t) \to \left(\frac{\lambda/\alpha}{1 + e^{\lambda t}} + \frac{\beta}{\alpha}\right)^{z}, \qquad \mu = \frac{1}{\lambda}\log\frac{\lambda^2}{\alpha\,\phi_N} .$$
 
-Hence $P(T < \infty) \approx 1 - (\beta/\alpha)^z$, the fluctuations of $T$ depend only on root parameters, and all other parameters enter through the centring $\mu$. For a path graph $1 \to 2 \to \dots \to N$ with $z = 1$ the median is approximately
+Hence $P(T < \infty) \approx 1 - (\beta/\alpha)^z$, the fluctuations of $T$ depend only on root parameters, and all other parameters enter through the centring $\mu$. For a path graph $1 \to 2 \to \dots \to N$ with $z = 1$, the median of $T$ conditioned on survival of the root population (equivalently, the unconditional median when $\beta = 0$) is approximately
 
 $$t_{1/2} \approx \frac1\lambda\log\frac{\lambda^2}{\alpha\,\nu(1,2)} + \frac1\lambda\sum_{i=2}^{N-1}\log\frac{\lambda - \lambda(i)}{\nu(i, i+1)} .$$
 

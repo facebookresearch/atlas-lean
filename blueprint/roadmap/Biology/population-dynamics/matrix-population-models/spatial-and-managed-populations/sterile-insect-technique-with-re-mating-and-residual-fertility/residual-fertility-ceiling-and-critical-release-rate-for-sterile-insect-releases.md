@@ -18,12 +18,12 @@ where $\mathcal N(\delta) = b_W r\nu_A / [(\nu_A + \mu_A)(\mu_F + \delta)]$ coun
 **Sterile releases.** Sterile males $M_S$ are released at constant rate $\Lambda$ and reach equilibrium $\Lambda/\mu_S$. Females mating with them (with competitiveness $\gamma$) become sterile-mated, a fraction $\varepsilon$ of sterile sperm is fertile, and sterile-mated females may re-mate at rate $\delta_S \ge \delta$. Assume $\mathcal R(\delta) > 1$.
 
 **Theorem (residual fertility and release thresholds).** There is an explicit $\varepsilon_{\max}$, depending on $\mathcal N(\delta)$, the re-mating rates $\delta, \delta_S$, and the egg-laying and death rates of the doubly mated female classes, such that:
-1. if $\varepsilon \le \varepsilon_{\max}$ the pest-free state is locally asymptotically stable for every $\Lambda > 0$ (a strong Allee effect), and it is unstable if $\varepsilon > \varepsilon_{\max}$;
+1. if $\varepsilon < \varepsilon_{\max}$ the pest-free state is locally asymptotically stable for every $\Lambda > 0$ (a strong Allee effect), and it is unstable if $\varepsilon > \varepsilon_{\max}$ (the source's Lemma 2 prints $\varepsilon \le \varepsilon_{\max}$, but at $\varepsilon = \varepsilon_{\max}$ the linearization has a zero eigenvalue and does not decide stability);
 2. if $\varepsilon > \varepsilon_{\max}$ a positive equilibrium exists for every release rate, so no release size eliminates the pest;
 3. if $0 \le \varepsilon < \varepsilon_{\max}$ there is a critical rate $\Lambda^{\mathrm{crit}}_{\varepsilon} > 0$ with no positive equilibrium for $\Lambda > \Lambda^{\mathrm{crit}}_{\varepsilon}$, one at $\Lambda = \Lambda^{\mathrm{crit}}_{\varepsilon}$ and two for $0 < \Lambda < \Lambda^{\mathrm{crit}}_{\varepsilon}$;
 4. if $\varepsilon < \varepsilon_{\max}$ and $\Lambda > \Lambda^{\mathrm{crit}}_{\varepsilon}$ the pest-free state is globally asymptotically stable.
 
-Without re-mating ($\delta = \delta_S = 0$) the ceiling reduces to $\varepsilon\,\mathcal R(0) \le 1$.
+Without re-mating ($\delta = \delta_S = 0$) the ceiling reduces to $\varepsilon_{\max} = 1/\mathcal R(0)$, so item 1 reads $\varepsilon\,\mathcal R(0) < 1$ (the source's Remark 2 writes $\le$).
 
 ## Expansion
 

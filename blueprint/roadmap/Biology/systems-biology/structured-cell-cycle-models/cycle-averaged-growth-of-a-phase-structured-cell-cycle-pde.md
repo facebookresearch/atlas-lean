@@ -8,7 +8,7 @@ Every cell divides exactly $\eta_1 = \int_0^1 d\phi/v(\phi)$ time units after it
 
 **Proposition.**
 1. The method of characteristics gives $p(\phi,t)$ explicitly; at each time it is piecewise constant with four pieces, and with $k(t) = \lfloor t/\eta_1\rfloor$ and $\tau = t - k(t)\eta_1$ it has the form $p(\phi,t) = 2^{k(t)}\,\tilde p(\phi,\tau)$.
-2. Consequently the total population satisfies $N(t+\eta_1) = 2N(t)$, and the phase proportions $\pi_i(t) = \int_{\text{phase } i}p\,d\phi \,/\, N(t)$ are periodic with period $\eta_1$ for any initial phase distribution; they do not converge to a steady state.
+2. Consequently the total population satisfies $N(t+\eta_1) = 2N(t)$, and the phase proportions $\pi_i(t) = \int_{\text{phase } i}p\,d\phi \,/\, N(t)$ are periodic with period $\eta_1$ for any initial phase distribution, and in general they oscillate without converging to a steady state; they can be constant, for example when $v_1 = u$ and $p_0^{(1)} = \sqrt 2\, p_0^{(2)}$, where $\pi_1 \equiv 2 - \sqrt 2$.
 3. The cycle-averaged exponential growth rate is
 
 $$\bar\beta = \frac{\ln 2}{\eta_1} = \frac{2uv_1\ln 2}{u + v_1}.$$

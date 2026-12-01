@@ -14,7 +14,7 @@ $$\frac{d}{dt} E\,R_t(n^*) \approx \sum_{i=1}^k w_{it}\,\gamma_1(n_t p_{it})\,\f
 
 so size-based rarefied richness tracks only changes in community composition.
 
-**Corollary (coverage-based rarefaction).** With $n_t^* = E\,S_1(n_t)/(1 - q)$ for coverage $q \in (0, 1]$,
+**Corollary (coverage-based rarefaction).** With $n_t^* = E\,S_1(n_t)/(1 - q)$ for coverage $q \in (0, 1)$ (the source prints $0 < q \le 1$, but $n_t^*$ is undefined at $q = 1$, which the source treats only as the limit $n_t^* \to \infty$),
 
 $$\frac{d}{dt} E\,\tilde R(n_t^*) \approx \tilde w_{1t}\,\frac{d}{dt} E\,S_1(n_t) + \frac{d}{dt} E\,R_t(n_t^*), \qquad \tilde w_{1t} = \frac{E\,S_1(n_t^*)}{E\,S_1(n_t)},$$
 

@@ -18,7 +18,7 @@ attraction of $\phi(x_0, 0)$. Then for every $t \in (0, T]$,
 
 $$\lim_{\varepsilon \to 0} X(t;\varepsilon) = \bar X(t), \qquad \lim_{\varepsilon \to 0} Z(t;\varepsilon) = \phi(\bar X(t), t).$$
 
-**Theorem (Anosov, periodic orbits).** If in addition the reduced system has a periodic solution of
+**Theorem (Anosov, periodic orbits).** If in addition $f$ and $g$ do not depend on $t$ (so that $\phi = \phi(x)$) and the reduced system has a periodic solution of
 period $P_0$ that is stable in the linear approximation, then for small $\varepsilon$ the full system
 has a family of periodic solutions with periods $P(\varepsilon) \to P_0$, whose orbits lie in a small
 neighbourhood of the reduced orbit lifted to $z = \phi(x)$; the orbits and periods depend smoothly on

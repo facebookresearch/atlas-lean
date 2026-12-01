@@ -26,7 +26,7 @@ With $A_1, a_1, b_1, b_2 > 0$, the sign pattern of the remaining parameters give
 
 ## Expansion
 
-Unlike chemotaxis or the cross-diffusion of Shigesada, Kawasaki and Teramoto, individuals respond directly to the local fitness landscape created by both populations. They need no separate attractant field. The elliptic equation for $\phi_i$ makes the advection nonlocal: each individual uses a blurred estimate of the fitness gradient. Restricting $w_i$ to gradients drops rotational parts of the general velocity equation $-\varepsilon_i \Delta w_i + w_i = \nabla E_i$, which agrees with it when $\varepsilon_i = 0$. The cases $A_1 = 0$ and $a_2 < 0$ make species 2 a predator that climbs the prey-density gradient, while the prey flees down the predator-density gradient, because $b_1 > 0$.
+Unlike chemotaxis or the cross-diffusion of Shigesada, Kawasaki and Teramoto, individuals respond directly to the local fitness landscape created by both populations. They need no separate attractant field. The elliptic equation for $\phi_i$ makes the advection nonlocal: each individual uses a blurred estimate of the fitness gradient. Restricting $w_i$ to gradients drops rotational parts of the general velocity equation $-\varepsilon_i \Delta w_i + w_i = \nabla E_i$, which agrees with it when $\varepsilon_i = 0$. The cases $A_2 = 0$ and $a_2 < 0$ make species 2 a predator that climbs the prey-density gradient, while the prey flees down the predator-density gradient, because $b_1 > 0$.
 
 ## Sources
 

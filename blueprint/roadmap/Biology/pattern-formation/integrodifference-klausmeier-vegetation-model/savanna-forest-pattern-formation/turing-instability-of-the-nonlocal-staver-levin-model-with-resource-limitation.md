@@ -15,7 +15,7 @@ $$\partial_t G = (1 - G)\,\phi(w * G) - \alpha G\big(1 - J_F * G\big)\Big(1 - \t
 
 **Theorem.**
 1. (No patterns from fire alone) Every locally asymptotically stable equilibrium of the non-spatial Staver–Levin model is a locally asymptotically stable homogeneous equilibrium of the spatial model, for all kernels satisfying (H1–H2) and fire responses satisfying (H3).
-2. (All-grass state) With resource limitation and positive definite kernels (non-negative Fourier transforms, e.g. kernels maximal at $0$), a stable all-grass state of the non-spatial model remains stable in the spatial model.
+2. (All-grass state) With resource limitation and positive definite kernels (non-negative Fourier transforms, e.g. Gaussian, exponential or Cauchy kernels; the source's sufficient condition (H4), a kernel attaining its maximum at $0$, does not suffice: $\tfrac12\mathbf 1_{[-1,1]}$ attains its maximum at $0$ but its Fourier transform $\sin\xi/\xi$ is negative at $\xi = 4$), a stable all-grass state of the non-spatial model remains stable in the spatial model.
 3. (Mixed states) For a mixed equilibrium $\bar G \in (0,1)$ the dispersion relation is
 
 $$\lambda(\xi) = A\,\hat w(|\xi|) + B\,\hat R(|\xi|) + C\,\hat J_F(|\xi|) + D,$$

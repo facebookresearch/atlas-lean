@@ -25,9 +25,9 @@ $$\mathcal R_0 = \frac{\beta \Pi \kappa (k_3 + \eta\sigma)}{\mu k_1 k_2 k_3}.$$
 
 For part 1, saturation only lowers the incidence: $\lambda S \le \beta(\Pi/\mu)(I_u + \eta I_e)$ on $\mathcal D$. The linear function
 
-$$\mathcal F = \frac{\kappa(k_3 + \eta\sigma)}{\eta k_1 k_2}E + \frac{k_3 + \eta\sigma}{\eta k_2} I_u + I_e$$
+$$\mathcal F = \frac{\kappa(k_3 + \eta\sigma)}{k_1 k_2}E + \frac{k_3 + \eta\sigma}{k_2} I_u + \eta I_e$$
 
-then satisfies $\dot{\mathcal F} \le \frac{k_3}{\eta}(\mathcal R_0 - 1)(I_u + \eta I_e) \le 0$, with equality only when the infected classes vanish, and LaSalle's invariance principle gives convergence to $\mathcal E_0$. Part 2 follows from instability of $\mathcal E_0$ for $\mathcal R_0 > 1$ and a uniform persistence theorem, which also yields an interior equilibrium. For part 3, write $f(I) = I/(1 + \alpha_1 I)$ and use the Volterra-type function
+then satisfies $\dot{\mathcal F} \le k_3(\mathcal R_0 - 1)(I_u + \eta I_e) \le 0$ (this scaling also covers $\eta = 0$), with equality only when the infected classes vanish, and LaSalle's invariance principle gives convergence to $\mathcal E_0$. Part 2 follows from instability of $\mathcal E_0$ for $\mathcal R_0 > 1$ and a uniform persistence theorem, which also yields an interior equilibrium. For part 3, write $f(I) = I/(1 + \alpha_1 I)$ and use the Volterra-type function
 
 $$\mathcal F = S - S^{**}\ln S + E - E^{**}\ln E + \frac{k_1}{\kappa}\big(I_u - I_u^{**}\ln I_u\big).$$
 

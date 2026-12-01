@@ -17,7 +17,7 @@ is an HSPR neighbour of $T$ iff $(i^+, i), (i, i^-), (j^+, j^-) \in E(T)$ and $j
 
 ## Expansion
 
-An HSPR move keeps every node at its rank, so it changes only the cluster at rank $i$ and those above it that contained or now contain the moved subtree (Theorem 3 lists the exact update). Connectivity follows from a bottom-up construction: for $k = 1, \dots, n-2$, at most two HSPR moves at rank $k$ make the cluster at rank $k$ agree with the target while leaving lower ranks untouched. For the neighbour count, at each rank $i$ there are two subtrees that can be pruned and, after pruning, $n - 2$ edges spanning rank $i$ other than the one removed; summing over ranks gives $(n-1)(n-2)$, independent of tree shape, while rank moves add one neighbour per admissible rank swap. These spaces model the treespace explored by Bayesian time-tree samplers, where SPR-like proposals must respect node heights.
+An HSPR move keeps every node at its rank, so it changes only the cluster at rank $i$ and those above it that contained or now contain the moved subtree (Theorem 3 lists the exact update). Connectivity follows from a bottom-up construction: for $k = 1, \dots, n-2$, at most two HSPR moves at rank $k$ make the cluster at rank $k$ agree with the target while leaving lower ranks untouched. For the neighbour count, at each rank $i$ there are two subtrees that can be pruned and, after pruning, $n - 1 - i$ edges spanning rank $i$ other than the one carrying the node of rank $i$; summing $2(n-1-i)$ over $i = 1, \dots, n-1$ gives $(n-1)(n-2)$, independent of tree shape, while rank moves add one neighbour per admissible rank swap. These spaces model the treespace explored by Bayesian time-tree samplers, where SPR-like proposals must respect node heights.
 
 ## Sources
 

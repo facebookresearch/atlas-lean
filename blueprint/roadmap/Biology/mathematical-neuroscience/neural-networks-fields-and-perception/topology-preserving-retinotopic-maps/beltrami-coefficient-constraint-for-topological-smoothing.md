@@ -8,9 +8,9 @@ Since the Jacobian determinant is $J_f=|\partial_uf|^2\bigl(1-|\mu_f|^2\bigr)$, 
 
 **Topological smoothing.** Given noisy measured visual coordinates $v$ with confidence weights $w$, the smoothed map solves
 
-$$\hat f=\arg\min_{f}\int w\,|f-v|^2+s\,|\nabla f|^2\,ds\qquad\text{subject to}\qquad\|\mu_f\|_\infty<1,$$
+$$\hat f=\arg\min_{f}\int w\,|f-v|^2+s\,|\nabla f|^2\,dA\qquad\text{subject to}\qquad\|\mu_f\|_\infty<1,$$
 
-with $s>0$ weighting smoothness; the constraint guarantees that the fitted map is topology-preserving on every triangle.
+with $s>0$ weighting smoothness and $dA$ the area element of the parameter domain; the constraint guarantees that the fitted map is topology-preserving on every triangle.
 
 ## Expansion
 

@@ -8,7 +8,7 @@ $$
 h(\omega) = \mu_T (\pi - 2\omega - \varphi_0) - 2\omega\, \bar\mu_{TM} (\pi - 2\omega - \bar\varphi)_+ .
 $$
 
-Here $\mu_T > 0$ is the cross-link twisting stiffness with equilibrium angle $\varphi_0$. Myosin acts only on sufficiently antiparallel crossings, with twisting stiffness $\mu_{TM}(\varphi) = \bar\mu_{TM} (\varphi - \bar\varphi)_+$, where $\varphi_0 < \bar\varphi < \pi$.
+Here $\mu_T > 0$ is the cross-link twisting stiffness with equilibrium angle $\varphi_0$. Myosin acts only on sufficiently antiparallel crossings, with twisting stiffness $\mu_{TM}(\varphi) = \bar\mu_{TM} (\varphi - \bar\varphi)_+$, where $0 < \varphi_0 < \bar\varphi < \pi$ (the source writes only $\varphi_0 < \bar\varphi < \pi$, but $\omega_{10} < \pi/2$ below needs $\varphi_0 > 0$).
 
 **Lemma 1.** If
 
@@ -32,7 +32,7 @@ Of these, $\omega_1$ (cross-link dominated) and $\omega_3$ (collapsed by myosin)
 
 ## Expansion
 
-For $\omega > (\pi - \bar\varphi)/2$ myosin is inactive and $h$ is linear with zero $\omega_{10}$. Below that threshold, set $x = 2\omega$. Then $h = 0$ becomes the quadratic $\bar\mu_{TM} x (\pi - \bar\varphi - x) = \mu_T (\pi - \varphi_0 - x)$. This quadratic has two roots in $(0, \pi - \bar\varphi)$ exactly when its discriminant is positive, and that is the stated stiffness-ratio condition. Since $h$ changes sign $+,-,+,-$ through the zeros, $h' < 0$ at $\omega_{10}$ and $\omega_{30}$. A small force imbalance perturbs the zeros, and the factor $\cos\omega$ adds the equilibrium $\omega_0 = \pi/2$. So angle-selective myosin contractility alone produces two stable network geometries.
+For $\omega > (\pi - \bar\varphi)/2$ myosin is inactive and $h$ is linear with zero $\omega_{10}$. Below that threshold, set $x = 2\omega$. Then $h = 0$ becomes the quadratic $\bar\mu_{TM} x (\pi - \bar\varphi - x) = \mu_T (\pi - \varphi_0 - x)$. The difference of the two sides is positive at $x = 0$ and at $x = \pi - \bar\varphi$, so there are two roots in $(0, \pi - \bar\varphi)$ exactly when the discriminant is positive and the vertex lies in that interval. The discriminant is also positive for small stiffness ratios, below the smaller root of the same quadratic in $\bar\mu_{TM}/\mu_T$, but then the vertex lies beyond $\pi - \bar\varphi$; so the two conditions together are exactly the stated stiffness-ratio condition. Since $h$ changes sign $+,-,+,-$ through the zeros, $h' < 0$ at $\omega_{10}$ and $\omega_{30}$. A small force imbalance perturbs the zeros, and the factor $\cos\omega$ adds the equilibrium $\omega_0 = \pi/2$. So angle-selective myosin contractility alone produces two stable network geometries.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Riccati-inequality solution of the stochastic minimax evolutionary game for a gene network
 
-**Model.** A linearised gene network with state $x(t) \in \mathbb{R}^n$ around the phenotype $x_e = 0$ accumulates heritable interaction changes as a weighted Poisson point process:
+**Model.** A linearised gene network with state $x(t) \in \mathbb{R}^n$ around the phenotype $x_e = 0$ (so the deviation from the phenotype is $\tilde x = x - x_e = x$) accumulates heritable interaction changes as a weighted Poisson point process:
 
 $$\frac{dx}{dt} = A x + \sum_{k=1}^{N(t)} A_k\, x + B v(t) = A x + u(t) + \sum_{k=1}^{N_2(t)} A_k\, x + B v(t),$$
 

@@ -28,8 +28,7 @@ asymptotically stable for $\kappa_2 < \kappa_3$, a global centre for $\kappa_2 =
 repellor for $\kappa_2 > \kappa_3$. Provided $\kappa_1 < d\kappa_2$, the family undergoes a **vertical
 Andronov–Hopf bifurcation** as $\kappa_2/\kappa_3$ passes through $1$, simultaneously in every
 stoichiometric class with $C > 0$: a two-parameter family of periodic orbits exists exactly at
-$\kappa_2 = \kappa_3$, and isolated periodic orbits never occur. In the remaining cases ($C = 0$: a line
-of equilibria; $C < 0$: a saddle) there is no periodic orbit.
+$\kappa_2 = \kappa_3$, and isolated periodic orbits never occur. In the remaining cases there is no periodic orbit: the class has no positive equilibrium, or a line of equilibria (when $C = 0$ and $d\kappa_2^2 = \kappa_1\kappa_3$), or a unique positive equilibrium that is a saddle (when $C < 0$ and $d\kappa_2^2 < \kappa_1\kappa_3$).
 
 ## Expansion
 

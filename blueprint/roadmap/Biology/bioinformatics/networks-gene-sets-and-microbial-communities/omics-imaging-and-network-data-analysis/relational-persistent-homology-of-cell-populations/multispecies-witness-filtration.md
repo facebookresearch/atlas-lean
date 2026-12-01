@@ -1,6 +1,6 @@
 # Multispecies witness filtration
 
-Let $P = P_0 \cup P_1 \cup \dots \cup P_m \subset \mathbb{R}^2$ be a labeled point cloud of $m + 1$ disjoint species (cell types), and let $\mathcal{D}_0$ be the Delaunay triangulation of the landmark species $P_0$, viewed as a simplicial complex with all faces. A point $p \in P_i$ is a **$P_i$-witness** of a simplex $\sigma = \{l_0, \dots, l_k\} \in \mathcal{D}_0$ if $d(p, l_j) \le d(p, l)$ for every vertex $l_j$ of $\sigma$ and every landmark $l \in P_0 \setminus \sigma$, that is, the vertices of $\sigma$ are among the nearest landmarks of $p$. Let $\mu^{\sigma}$ be the number of $P_i$-witnesses of $\sigma$ and $\mu_{\max} = \max_{\sigma \in \mathcal{D}_0} \mu^{\sigma}$, and set
+Let $P = P_0 \cup P_1 \cup \dots \cup P_m \subset \mathbb{R}^2$ be a labeled point cloud of $m + 1$ disjoint nonempty species (cell types), and let $\mathcal{D}_0$ be the Delaunay triangulation of the landmark species $P_0$, viewed as a simplicial complex with all faces. A point $p \in P_i$ is a **$P_i$-witness** of a simplex $\sigma = \{l_0, \dots, l_k\} \in \mathcal{D}_0$ if $d(p, l_j) \le d(p, l)$ for every vertex $l_j$ of $\sigma$ and every landmark $l \in P_0 \setminus \sigma$, that is, the vertices of $\sigma$ are among the nearest landmarks of $p$. Let $\mu^{\sigma}$ be the number of $P_i$-witnesses of $\sigma$ and $\mu_{\max} = \max_{\sigma \in \mathcal{D}_0} \mu^{\sigma}$, and set
 
 $$\tilde\mu^{\sigma} = \frac{\mu_{\max} - \mu^{\sigma}}{\mu_{\max}} \in [0, 1].$$
 

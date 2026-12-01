@@ -8,7 +8,7 @@ with $S'_{u,v}[A,B] = -\infty$ if no such alignment exists, $S'_{u,v}[\emptyset,
 
 **Pruning principle.** An entry with $S'_{u,v}[A, B] \le 0$ (other than $[\emptyset,\emptyset]$), or one **dominated** by an entry on subsets, $S'_{u,v}[A,B] \le S'_{u,v}[A', B']$ with $A' \subseteq A$, $B' \subseteq B$, $(A',B') \neq (A,B)$, can be discarded without changing the optimum.
 
-**Complexity.** Evaluated by pushing scores from finalized entries (a Dijkstra-like successive approximation), the sparse program has the same worst case $O(3^{\Delta} 2^{\delta} \delta\, n_1 n_2)$ as the dense one; iterating only over stored positive entries $S'_{a,v}[*, B'] > 0$ in the deletion updates raises the worst case to $O(4^{\Delta} 2^{\delta} \delta\, n_1 n_2)$ with constant-time hash access, while remaining exact.
+**Complexity.** Evaluated by pushing scores from finalized entries (a Dijkstra-like successive approximation), the sparse program has the same worst case $O(3^{\Delta} 2^{\delta} \max(\delta,1)\, n_1 n_2)$ as the dense one; iterating only over stored positive entries $S'_{a,v}[*, B'] > 0$ in the deletion updates raises the worst case to $O(4^{\Delta} 2^{\delta} \max(\delta,1)\, n_1 n_2)$ with constant-time hash access, while remaining exact (the source prints the factor $\delta$, which agrees for $\delta \ge 1$).
 
 ## Depends on
 

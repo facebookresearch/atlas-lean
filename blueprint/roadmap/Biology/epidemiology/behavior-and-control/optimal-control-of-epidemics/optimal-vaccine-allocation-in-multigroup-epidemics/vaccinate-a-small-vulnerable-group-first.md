@@ -12,7 +12,7 @@ $$H(U) = \sum_{i=1}^n p_i\big(R_i(\infty) + \kappa_i R_i^V(\infty)\big), \qquad 
 
 $$H(U(\cdot;\epsilon)) > H(\tilde U(\cdot;\epsilon)).$$
 
-If moreover $\sigma = 1$ and the initial difference in force of infection on unvaccinated versus vaccinated members of group 1 is positive, then, if for each $\epsilon$ an optimal policy exists and these policies have uniformly bounded finite support, there is a sequence of optimal policies with $\lim_{\epsilon\to 0} \bar W_1(t;\epsilon)/\epsilon = 1$ whenever any vaccine has been available by time $t$: in the limit the vulnerable group is vaccinated as fast as possible.
+If instead $\sigma = 1$ (group 1 starts fully susceptible; the source's Theorem 2 keeps the other hypotheses of its Theorem 1, whose $\sigma \in (0,1)$ excludes this case) and the initial difference in force of infection on unvaccinated versus vaccinated members of group 1 is positive, then, if for each $\epsilon$ an optimal policy exists and these policies have uniformly bounded finite support, there is a sequence of optimal policies $\bar U(\cdot;\epsilon)$ whose cumulative group-1 doses $\bar W_1(t;\epsilon) = \int_0^t \bar U_1(s;\epsilon)\,ds$ satisfy $\lim_{\epsilon\to 0} \bar W_1(t;\epsilon)/\epsilon = 1$ whenever any vaccine has been available by time $t$: in the limit the vulnerable group is vaccinated as fast as possible.
 
 ## Expansion
 
