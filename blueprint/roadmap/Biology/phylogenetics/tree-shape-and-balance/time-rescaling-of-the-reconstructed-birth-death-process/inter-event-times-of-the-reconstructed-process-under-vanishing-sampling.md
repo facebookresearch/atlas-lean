@@ -21,7 +21,7 @@ $$\sup_w\big|F^{0}_{W_k}(w)-\widetilde F_{W_k}(w)\big|<\frac1n .$$
 
 $$\mathbb E(T_n)=\log\frac{1}{\psi\lambda'}+\sum_{j=1}^{n-1}\frac1j+O(\psi),\qquad \mathbb E(W_k)=\frac{n}{k(n-k)}+O(\psi)\quad(1\le k\le n-1).$$
 
-So for small sampling fractions each individual waiting time $W_k$, $1\le k\le n-1$, has a limiting marginal law within Kolmogorov–Smirnov distance $1/n$ of an exponential law with rate $k(n-k)/n$. The bound concerns the marginals one at a time; it says nothing about the joint law of $(W_1,\dots,W_{n-1})$, which are not independent, so it does not make the genealogy a Markov death process with independent exponential waits. Its total depth is $\log(1/(\psi\lambda'))$ plus the depth of a Yule tree with $n$ tips.
+So for small sampling fractions each individual waiting time $W_k$, $1\le k\le n-1$, has a limiting marginal law within Kolmogorov–Smirnov distance $1/n$ of an exponential law with rate $k(n-k)/n$. The bound concerns the marginals one at a time; it says nothing about the joint law of $(W_1,\dots,W_{n-1})$, which are not independent, so it does not make the genealogy a Markov death process with independent exponential waits. Its expected total depth is $\log(1/(\psi\lambda'))+\sum_{j<n}1/j+O(\psi)$ (item 4).
 
 ## Expansion
 

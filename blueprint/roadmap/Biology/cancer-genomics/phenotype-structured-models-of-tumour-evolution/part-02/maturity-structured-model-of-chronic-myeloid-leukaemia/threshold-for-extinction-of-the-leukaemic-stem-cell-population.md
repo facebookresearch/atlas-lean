@@ -17,7 +17,7 @@ It acts as a reproduction number for the cycle quiescence → activation → mat
 **Theorem.**
 
 1. *(Steady states)* Zero is always a steady state, and a nonzero steady state exists, and is unique, if and only if $\mathcal{R} > 1$.
-2. *(Linearization)* For constant positive $\alpha(x)$ and $\omega$, the linearized eigenvalue problem has a unique real eigenvalue $\lambda$ with positive eigenvector. It solves $\rho_d(\lambda/\omega + 1) = \int_0^1\alpha(x)e^{\frac{1}{\rho_d}\int_0^x(b-\alpha(s)-\lambda)ds}dx$, and $\lambda > 0$ if and only if $\mathcal{R} > 1$.
+2. *(Linearization)* For a fixed positive function $\alpha(x)$ and a constant $\omega>0$ (the source freezes $\alpha$ and $\omega$ at a state $(A^*,\Omega^*)$), the linearized eigenvalue problem has a unique real eigenvalue $\lambda$ with positive eigenvector. It solves $\rho_d(\lambda/\omega + 1) = \int_0^1\alpha(x)e^{\frac{1}{\rho_d}\int_0^x(b-\alpha(s)-\lambda)ds}dx$, and $\lambda > 0$ if and only if $\int_0^1\alpha(x)e^{\frac{1}{\rho_d}\int_0^x(b-\alpha(s))ds}dx > \rho_d$ (the source's (5.12)). At the zero state, $\alpha(x):=\alpha(x,0)$ and $\omega:=\omega(0)$, this condition reads $\mathcal{R} > 1$.
 3. *(Extinction)* If $\alpha(x, A)$ is positive and decreasing in $A$ and $\mathcal{R} \le 1$, the zero steady state is globally attractive. If $\mathcal{R} > 1$ it is unstable.
 
 Thus the zero state is stable exactly when it is the only steady state. For $x$-independent $\alpha$, the condition $\mathcal{R} > 1$ reduces to $\alpha(0) > b^*$, where $b^*$ is the second root of $b e^{-b/\rho_d} = b^* e^{-b^*/\rho_d}$ (with $b^* = \rho_d$ when $b = \rho_d$).

@@ -12,7 +12,7 @@ $$\tau_2=\frac1\gamma\ln\Big(\frac12\Big[1+\frac{\kappa s}{f(s-1)}\Big]\Big)^{-1
 
 where $b>0$ places $(a,b)$ in the delay-independent region. Therefore Hopf bifurcations of $Q^*$ under variation of $\tau$ occur in pairs $\tau_1^-<\tau_1^+$, solutions of the implicit equation $\tau=\tau_1(a(\tau),b(\tau))$, giving a bounded instability window $(\tau_1^-,\tau_1^+)$. The value $\tau_2$, where $b=0$, lies inside the stability region and is not a stability boundary. The higher Hopf curves $C_{2n}$ ($\omega\in[2n\pi,(2n+1)\pi)$) never intersect, so there are no double-Hopf points.
 
-At the homeostatic parameters ($\gamma=0.1$, $f=8$, $s=2$, $\tau=2.8$ days, $Q^h=1.1$) the steady state is stable, and varying $\tau$ alone gives $\tau_1^-\approx5.749<\tau_1^+\approx6.874<\tau_2\approx6.877<\tau_{\max}\approx6.904$ days.
+At the homeostatic parameters of the source's Table I ($\gamma=0.1$/day, $f=8$/day, $s=2$, $\tau=2.8$ days, $Q^h=1.1$ in $10^6$ cells/kg, and homeostatic cell-cycle entry rate $\beta(Q^h)=0.043$/day, which fix $\theta=Q^h\big(f/\beta(Q^h)-1\big)^{-1/s}\approx0.08086$ and $\kappa=(A-1)\beta(Q^h)\approx0.022$/day by the source's (5), with $A=2e^{-\gamma\tau}$) the steady state is stable, and varying $\tau$ alone gives $\tau_1^-\approx5.749<\tau_1^+\approx6.874<\tau_2\approx6.877<\tau_{\max}\approx6.904$ days.
 
 ## Expansion
 

@@ -6,10 +6,10 @@ $$
 d(t_1, t_2) = |t_1 \setminus t_2| + |t_2 \setminus t_1|.
 $$
 
-A **tree-line** $L = \{\ell_0, \dots, \ell_m\}$ is a sequence of trees in which $\ell_i$ is obtained from $\ell_{i-1}$ by adding one node $v_i$, each $v_{i+1}$ being a child of $v_i$; its *path* is $V_L = \ell_m \setminus \ell_0$. The projection of a tree $t$ onto $L$ is $P_L(t) = \arg\min_{\ell \in L} d(t, \ell)$, and onto a union of tree-lines with a common start it is the closest member of $\{\ell_{1,i_1} \cup \dots \cup \ell_{q,i_q}\}$. The **$k$-th principal component tree-line** is
+Fix a starting tree $\ell_0$ contained in every $t_i$, that is $\ell_0 \subseteq \operatorname{Int}(T) = \bigcap_i t_i$, the *intersection tree* (the source's applications take $\ell_0 = \operatorname{Int}(T)$). A **tree-line** $L = \{\ell_0, \dots, \ell_m\}$ starting at $\ell_0$ is a sequence of trees in which $\ell_i$ is obtained from $\ell_{i-1}$ by adding one node $v_i$, each $v_{i+1}$ being a child of $v_i$; its *path* is $V_L = \ell_m \setminus \ell_0$. The projection of a tree $t$ onto $L$ is $P_L(t) = \arg\min_{\ell \in L} d(t, \ell)$, and onto a union of tree-lines with a common start it is the closest member of $\{\ell_{1,i_1} \cup \dots \cup \ell_{q,i_q}\}$. The **$k$-th principal component tree-line** is, among tree-lines starting at $\ell_0$,
 
 $$
-L_k^* = \arg\min_L \sum_{t_i \in T} d\big(t_i,\, P_{L_1^* \cup \dots \cup L_{k-1}^* \cup L}(t_i)\big).
+L_k^* = \arg\min_{L \text{ starting at } \ell_0} \sum_{t_i \in T} d\big(t_i,\, P_{L_1^* \cup \dots \cup L_{k-1}^* \cup L}(t_i)\big).
 $$
 
 **Theorem.** Let $k \ge 1$ and $L_1^*, \dots, L_{k-1}^*$ be the first $k-1$ principal component tree-lines. For $v \in \mathrm{Supp}(T)$ put
@@ -18,7 +18,7 @@ $$
 w_k(v) = \begin{cases} 0, & v \in V_{L_1^*} \cup \dots \cup V_{L_{k-1}^*},\\ \#\{i : v \in t_i\}, & \text{otherwise.} \end{cases}
 $$
 
-Then $L_k^*$ is the tree-line whose path maximizes $\sum_{v \in V_{L_k}} w_k(v)$ over paths in the support tree. Consequently each principal component tree-line is found by a single bottom-up pass over the support tree, in time linear in its size.
+Then $L_k^*$ is the tree-line starting at $\ell_0$ whose path maximizes $\sum_{v \in V_L} w_k(v)$ over tree-lines $L$ starting at $\ell_0$ with paths in the support tree (the source's Claim 3.3, for tree-lines with starting tree $\ell_0$). Consequently each principal component tree-line is found by a single bottom-up pass over the support tree, in time linear in its size.
 
 ## Expansion
 

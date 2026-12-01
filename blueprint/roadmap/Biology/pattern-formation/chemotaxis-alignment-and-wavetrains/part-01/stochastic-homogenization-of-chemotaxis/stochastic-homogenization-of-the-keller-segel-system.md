@@ -15,7 +15,7 @@ $$
 \Big(1+|Q|^{\frac{2-r}{2}}\|u_0\|_{L^1(Q)}^{r/2}\Big)\Big[\max\Big\{\|u_0\|_{L^r(Q)},\ C_g\big(\|u_0\|_{L^1(Q)}+\|u_0\|_{L^1(Q)}^{\frac{2}{d+2}}\big)\Big\}+\|\nabla v_0\|_{L^q(Q)}\Big]<\frac{2d_u^0}{r}\,\frac{1}{\chi^1C_bC_v},
 $$
 
-where $q=\max\{2+\zeta,d\}$, $1+\frac{\zeta}{4+\zeta}<r\le2$ for some $\zeta>0$ if $d=2$, $\frac d2<r\le2$ if $d=3$, and $C_v,C_b,C_g$ are the constants of the source's estimates (20) and (22)–(25), which depend only on $Q$, $d$ and $D_v$. These are the hypotheses (Assumption 1) under which the source's Theorems 4 and 15 are stated.
+where $q=\max\{2+\zeta,d\}$, $1+\frac{\zeta}{4+\zeta}<r\le2$ for some $\zeta>0$ if $d=2$, $\frac d2<r\le2$ if $d=3$, and $C_v,C_b,C_g$ are the constants of the source's estimates (20) and (22)–(25). These are the hypotheses (Assumption 1) under which the source's Theorems 4 and 15 are stated.
 
 **Theorem.**
 
