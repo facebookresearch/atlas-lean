@@ -10,7 +10,7 @@ $$\partial_t f = -\partial_x\big[x(1-x)(\beta + \alpha x)\,f\big] + \lambda f\Bi
 
 For measure-valued solutions $\mu_t$, the Hölder exponent $\theta$ of $\mu_t$ near $x = 1$ (the tail $\mu_t([1-y,1]) \sim y^\theta$) is preserved in time for the Prisoner's Dilemma and Hawk–Dove games.
 
-**Hawk–Dove ($\alpha<0<\beta<|\alpha|$).** Within groups the cooperator fraction is pushed to the interior equilibrium $\beta/|\alpha|$. If the initial measure has Hölder exponents $\zeta$ near $0$ and $\theta$ near $1$ and
+**Hawk–Dove ($\alpha<0<\beta<|\alpha|$).** Within groups the cooperator fraction is pushed to the interior equilibrium $\beta/|\alpha|$. If the initial measure has Hölder exponents $\zeta>0$ near $0$ and $\theta$ near $1$ and
 
 $$\lambda\big(\gamma - (\beta + |\alpha|)\big) < |\alpha|\,\theta,$$
 

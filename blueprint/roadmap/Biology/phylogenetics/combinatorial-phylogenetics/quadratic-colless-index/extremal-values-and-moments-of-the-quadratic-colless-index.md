@@ -18,7 +18,9 @@ Unlike the ordinary Colless index, whose minimum is attained by many trees, $QC$
 
 $$\mathbb E_U(QC_n) = \binom{n+1}{2}\frac{(2n-2)!!}{(2n-3)!!} - n(2n-1),$$
 
-and the variance has an explicit closed form in $n$ and $\frac{(2n-2)!!}{(2n-3)!!}$.
+and for $n \ge 1$ the variance is
+
+$$\sigma_U^2(QC_n) = \frac{2}{15}(2n-1)(7n^2+9n-1)\binom{n+1}{2} - \frac{1}{8}(5n^2+n+2)\binom{n+1}{2}\frac{(2n-2)!!}{(2n-3)!!} - \binom{n+1}{2}^2\left(\frac{(2n-2)!!}{(2n-3)!!}\right)^2.$$
 
 **Theorem (Yule model).** With $H_n = \sum_{i\le n} 1/i$ and $H^{(2)}_n = \sum_{i\le n}1/i^2$,
 

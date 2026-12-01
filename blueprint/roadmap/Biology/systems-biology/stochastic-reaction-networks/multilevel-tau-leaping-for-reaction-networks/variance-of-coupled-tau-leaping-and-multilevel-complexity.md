@@ -8,7 +8,7 @@ $$Z_h^N(t)=Z_h^N(0)+\sum_kY_k\Big(N^{\gamma}\!\int_0^tN^{c_k}\lambda_k^N\big(Z_h
 
 with $Y_k$ independent unit-rate Poisson processes. The classical scaling is $c_k=\rho_k=1$, $\gamma=0$. Pairs $(X^N,Z_h^N)$ and successive tau-leap levels $(Z^N_\ell,Z^N_{\ell-1})$, $h_\ell=TM^{-\ell}$, are coupled by the split-Poisson construction: a shared process runs at the minimum of the two intensities and independent processes run at the excesses.
 
-**Running assumption.** There is $C>0$ with $\sum_k|\lambda_k^N|$, $\sum_k|\partial_j\lambda_k^N|$ and $\sum_k|\partial_i\partial_l\lambda_k^N|$ all bounded by $C$.
+**Running assumption.** All coupled processes start from a common deterministic state $X^N(0)=Z_h^N(0)=Z_\ell^N(0)=Z_{\ell-1}^N(0)=x(0)$ independent of $N$, and there is $C>0$ with $\sum_k|\lambda_k^N|$, $\sum_k|\partial_j\lambda_k^N|$ and $\sum_k|\partial_i\partial_l\lambda_k^N|$ all bounded by $C$.
 
 **Theorem.** Let $f:\mathbb R^d\to\mathbb R$ be $C^2$ with first and second partial derivatives bounded by $M$. Under the running assumption and the coupling, for $0\le t\le T$,
 

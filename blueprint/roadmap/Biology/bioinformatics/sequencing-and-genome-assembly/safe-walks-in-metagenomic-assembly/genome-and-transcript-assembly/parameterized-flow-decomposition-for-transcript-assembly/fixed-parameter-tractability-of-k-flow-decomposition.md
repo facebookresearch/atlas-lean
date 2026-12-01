@@ -4,7 +4,7 @@
 
 **Theorem.** Let $n=|V(G)|$ and $\lambda$ the logarithm of the largest flow value.
 1. $k$-FD is solvable in time $2^{O(k^2)}(n+\lambda)$, i.e. it is fixed-parameter tractable in the number $k$ of paths and linear in the input size; the explicit bound is $4^{k^2}k^{1.5k}k^{o(k)}1.765^k\,(n+\lambda)$.
-2. $k$-FD admits no polynomial kernel unless $\mathrm{NP}\subseteq\mathrm{coNP}/\mathrm{poly}$; neither do its variants with weights restricted to a given set $\mathcal{W}\subset\mathbb{Z}$.
+2. $k$-FD admits no polynomial kernel unless $\mathrm{NP}\subseteq\mathrm{coNP}/\mathrm{poly}$; neither do its variants with weights restricted to the source's specific weight set $U$ built from $\{1,2,4\}$ (Corollary 15, $U$-$k$-FD and $U$-$k$-FR; for other restricted sets, such as $\mathcal{W}=\{1\}$, the restricted problem is polynomial-time solvable).
 3. Even with the $k$ paths prescribed, assigning integral weights to them so as to obtain a flow decomposition ($k$-Flow Weight Assignment) is NP-complete, by reduction from Exact 3-Hitting Set.
 
 ## Expansion

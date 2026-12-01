@@ -16,7 +16,7 @@ The initial data are nonnegative: $w(0)=w_0\ge0$, $u(x,0)=u_0(x)\ge0$ and $v(0)=
 
 $$\lambda^2+\mu\lambda=\mu\bar v\,\alpha'(\bar v)\,e^{-\tau\lambda},\qquad \tau=\int_0^{x^*}\frac{ds}{g(s)},$$
 
-and for $1<\tau\bar v|\alpha'(\bar v)|<\pi/2$ a Hopf bifurcation occurs at a single value $\mu_0>0$ of the mature-cell death rate $\mu$; further bifurcations occur when $\tau\bar v|\alpha'(\bar v)|>2k\pi+\pi/2$. For the rates inherited from the discrete compartment model, $g(x,v)=2\bigl[1-\frac{a(x)}{1+kv}\bigr]p(x)$ with self-renewal fraction $a(0)=a_w>\frac12$, the steady state is locally linearly stable when $g$ is independent of $x$ and $p$ is constant; a non-decreasing proliferation rate can destabilize it.
+and for $1<\tau\bar v|\alpha'(\bar v)|<\pi/2$ a Hopf bifurcation occurs at a single value $\mu_0>0$ of the mature-cell death rate $\mu$; for each integer $j\ge1$ with $\tau\bar v|\alpha'(\bar v)|>2j\pi+\pi/2$, a further bifurcation occurs for at least one $\mu_j>0$. For the rates inherited from the discrete compartment model, $g(x,v)=2\bigl[1-\frac{a(x)}{1+kv}\bigr]p(x)$ with self-renewal fraction $a(0)=a_w>\frac12$, the steady state is locally linearly stable when $g$ is independent of $x$ and $p$ is constant; a non-decreasing proliferation rate can destabilize it.
 
 ## Expansion
 
