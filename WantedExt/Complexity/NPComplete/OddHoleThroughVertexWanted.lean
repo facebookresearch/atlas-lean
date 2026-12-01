@@ -59,7 +59,11 @@ reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), edge list, given vertex `v`. -/
+/-- An instance: vertex count `n` (vertices `Fin n`), edge list, given vertex `v`. The raw
+type is any such triple: the edge list may repeat an edge in either orientation, list a loop or
+an endpoint `≥ n`, and `v` is a natural number that need not be below `n`; `WellFormed` asks for
+a simple edge list on `Fin n` and `v < n`. EVEN HOLE THROUGH A GIVEN VERTEX
+(`EvenHoleThroughVertexWanted`) uses the same instance type and the same `WellFormed`. -/
 abbrev OddHoleThroughVertexInstance := ℕ × List (ℕ × ℕ) × ℕ
 
 /-- The graph of the instance as a `SimpleGraph (Fin n)`. -/

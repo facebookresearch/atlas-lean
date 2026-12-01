@@ -47,48 +47,16 @@ public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.Farey
 public import MathlibExt.NumberTheory.FareyNumerator
 public import MathlibExt.NumberTheory.FareyNumeratorFormula
+public import MathlibExt.NumberTheory.FareyNumeratorPeriod
+public import MathlibExt.NumberTheory.FareyNumeratorPrimePow
+public import MathlibExt.NumberTheory.FareyNumeratorSum
+public import MathlibExt.NumberTheory.FareyNumeratorCountTwoMul
 
 set_option autoImplicit false
 
 @[expose] public section
 
 namespace MathlibExt.NumberTheory.FareyNumeratorWanted
-
-/-- The number of Farey fractions of order `n` with
-numerator `h` and value strictly below `x`: the
-paper's `N_n^x(h)`, i.e. denominators `h ≤ b ≤ n`
-coprime to `h` with `h / b < x`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Section 1. -/
-def fareyNumeratorCountBelow (n h : ℕ) (x : ℚ) : ℕ :=
-  ((Finset.Icc h n).filter (fun b =>
-    Nat.Coprime h b ∧ (h : ℚ) / b < x)).card
-
-/-- In `F_5` the fractions with numerator `1` below
-`1/2` are `1/5, 1/4, 1/3`, so `N_5^{1/2}(1) = 3`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Section 1. -/
-theorem fareyNumeratorCountBelow_five_one_half :
-    fareyNumeratorCountBelow 5 1 (1 / 2) = 3 := by
-  decide +kernel
-
-/-- Restricting to values below `x` can only lower
-the count: `N_n^x(h) ≤ N_n(h)`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Section 1. -/
-theorem fareyNumeratorCountBelow_le (n h : ℕ) (x : ℚ) :
-    fareyNumeratorCountBelow n h x ≤
-      fareyNumeratorCount n h := by
-  unfold fareyNumeratorCountBelow fareyNumeratorCount
-  exact Finset.card_le_card (fun b hb => by
-    simp only [Finset.mem_filter] at hb ⊢
-    exact ⟨hb.1, hb.2.1⟩)
 
 /-- The paper's `I_n(x) = |F_n^x|`: the number of
 fractions of the Farey sequence `F_n`, with `0/1`
@@ -111,78 +79,6 @@ listing of `F_5`). -/
 theorem fareyRank_five_half : fareyRank 5 (1 / 2) = 4 := by
   decide +kernel
 
-/-- **Corollary 1**: for a prime `p` and positive `m`
-with `p ^ m ≤ n`,
-`N_n(p^m) = ⌈(n - p^m)(1 - 1/p)⌉`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 1. -/
-theorem_wanted fareyNumeratorCount_prime_pow (p m n : ℕ)
-    (hp : p.Prime) (hm : 0 < m) (hpn : p ^ m ≤ n) :
-    (fareyNumeratorCount n (p ^ m) : ℤ) =
-      ⌈((n : ℚ) - (p : ℚ) ^ m) * (1 - 1 / (p : ℚ))⌉
-
-/-- **Corollary 2**: for `0 < h < n` and `m ≥ 0`,
-`N_{n + m h}(h) = N_n(h) + m φ(h)`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 2. -/
-theorem_wanted fareyNumeratorCount_add_mul (h n m : ℕ)
-    (hh : 0 < h) (hhn : h < n) :
-    fareyNumeratorCount (n + m * h) h =
-      fareyNumeratorCount n h + m * Nat.totient h
-
-/-- **Corollary 3**: for `0 < h < n/2`,
-`N_n(2h) = N_n(h) - φ(h)` if `h` is even, and
-`N_n(2h) = (N_n(h) - φ(h) - δ_{1h}
-  + ∑_{d ∣ h} μ(d) w(n/d)) / 2` if `h` is odd, where
-`w(x) = ⌊x⌋ mod 2` (written `(n / d) % 2`; the halved
-case is stated for `2 * N_n(2h)`).
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 3. -/
-theorem_wanted fareyNumeratorCount_two_mul (h n : ℕ)
-    (hh : 0 < h) (hhn : 2 * h < n) :
-    (Even h → (fareyNumeratorCount n (2 * h) : ℤ) =
-        fareyNumeratorCount n h - Nat.totient h) ∧
-      (Odd h → 2 * (fareyNumeratorCount n (2 * h) : ℤ) =
-        fareyNumeratorCount n h - Nat.totient h -
-          (if h = 1 then 1 else 0) +
-          ∑ d ∈ h.divisors,
-            ArithmeticFunction.moebius d * (((n / d) % 2 : ℕ) : ℤ))
-
-/-- **Corollary 4**: for `0 < m < n`, the number of
-fractions of `F_n` with numerator at most `m` is
-`1 + n ∑_{h ≤ m} φ(h)/h - Φ(m)
-  - ∑_{h ≤ m} ∑_{d ∣ h} μ(d) {n/d}`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 4. -/
-theorem_wanted sum_fareyNumeratorCount (m n : ℕ)
-    (hm : 0 < m) (hmn : m < n) :
-    (∑ h ∈ Finset.Icc 1 m, (fareyNumeratorCount n h : ℚ)) =
-      1 + (n : ℚ) * ∑ h ∈ Finset.Icc 1 m, (Nat.totient h : ℚ) / h -
-        ∑ h ∈ Finset.Icc 1 m, (Nat.totient h : ℚ) -
-        ∑ h ∈ Finset.Icc 1 m, ∑ d ∈ h.divisors,
-          (ArithmeticFunction.moebius d : ℚ) * (((n % d : ℕ) : ℚ) / d)
-
-/-- **Corollary 5**: for `0 < h < n` and
-`0 < k < n/h` (written `k * h < n`),
-`N_n^{1/k}(h) = n φ(h)/h - k φ(h) - ∑_{d ∣ h} μ(d) {n/d}`.
-
-Source: Rogelio Tomás García, "Farey Fractions with
-Equal Numerators and the Rank of Unit Fractions",
-INTEGERS 24 (2024), Article A63, Corollary 5. -/
-theorem_wanted fareyNumeratorCountBelow_inv_formula (h n k : ℕ)
-    (hh : 0 < h) (hhn : h < n) (hk : 0 < k) (hkn : k * h < n) :
-    (fareyNumeratorCountBelow n h (1 / (k : ℚ)) : ℚ) =
-      (n : ℚ) * Nat.totient h / h - (k : ℚ) * Nat.totient h -
-        ∑ d ∈ h.divisors,
-          (ArithmeticFunction.moebius d : ℚ) * (((n % d : ℕ) : ℚ) / d)
 
 /-- **Theorem 2**: for `0 < k ≤ n`, with `q = ⌊n/k⌋`,
 `I_n(1/k) = n ∑_{j ≤ q} φ(j)/j - k Φ(q)

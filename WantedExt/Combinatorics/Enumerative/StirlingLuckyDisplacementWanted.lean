@@ -16,6 +16,7 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Set.Card
 public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.Enumerative.StirlingFirstUnluckyRun
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
 public import WantedExt.Combinatorics.Enumerative.LuckyCarsWanted
 
@@ -41,23 +42,6 @@ one-based spot `p(i + 1)`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Basic properties of lucky cars.** Let $n \ge 1$ and let $w$ be a Stirling permutation of
-order $n$, read as a parking function of length $2n$. Then (a) car $1$ is lucky; (b) the first
-car $i$ with $w_i = 1$ is lucky; (c) the number of lucky cars of $w$ is at least $1$ and at
-most $n$.
-
-The hypothesis $n \ge 1$ is added: the only Stirling permutation of order $0$ is the empty
-word, which has no cars.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Lemma 2.1 (`jis-2024-24.6.7-lem-5`). -/
-public theorem_wanted stirlingLuckySet_basic (n : ℕ) (hn : 1 ≤ n) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) :
-    1 ∈ stirlingLuckySet w ∧
-      (∀ i : Fin (2 * n), w i = 1 → (∀ j < i, w j ≠ 1) → i.val + 1 ∈ stirlingLuckySet w) ∧
-      1 ≤ (stirlingLuckySet w).card ∧ (stirlingLuckySet w).card ≤ n
 
 /-- **Characterization of extremely unlucky Stirling permutations.** Let $n \ge 1$ and let $w$
 be a Stirling permutation of order $n$, read as a parking function of length $2n$. Then car $1$
@@ -124,33 +108,6 @@ public theorem_wanted card_extremely_lucky_stirling (n : ℕ) (hn : 1 ≤ n) :
     Nat.card {w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧ (stirlingLuckySet w).card = n} =
       catalan n
 
-/-- **Extending admissible lucky sets.** Let $n \ge 1$. If $S$ is an $n$-admissible lucky set,
-then both $S$ and $S \cup \{2n + 1\}$ are $(n + 1)$-admissible lucky sets.
-
-The hypothesis $n \ge 1$ is added: the empty set is $0$-admissible but not $1$-admissible.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Theorem 3.3 (`jis-2024-24.6.7-thm-23`). -/
-public theorem_wanted IsAdmissibleLuckySet.succ (n : ℕ) (hn : 1 ≤ n) (S : Finset ℕ)
-    (hS : IsAdmissibleLuckySet n S) :
-    IsAdmissibleLuckySet (n + 1) S ∧ IsAdmissibleLuckySet (n + 1) (insert (2 * n + 1) S)
-
-/-- **Parking before the second lucky car.** Let $w = w_1 \cdots w_{2n}$ be a Stirling permutation
-of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car of $w$ such
-that exactly one lucky car of $w$ is smaller than $x$, so that $x$ is the second-smallest element
-of the lucky set $\mathrm{Lucky}(w)$. Then every car $c$ with $2 \le c \le x - 1$ parks in spot
-$w_1 + c - 1$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Lemma 3.5 (`jis-2024-24.6.7-lem-25`). -/
-public theorem_wanted stirlingParkSpot_before_second_lucky (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (x : ℕ) (hx : x ∈ stirlingLuckySet w)
-    (hx2 : ((stirlingLuckySet w).filter (· < x)).card = 1) (i : Fin (2 * n))
-    (hi : 2 ≤ i.val + 1) (hix : i.val + 1 ≤ x - 1) :
-    stirlingParkSpot w i = w ⟨0, i.pos⟩ + i.val
-
 /-- **A second lucky car beyond $n$ is odd.** Let $w = w_1 \cdots w_{2n}$ be a Stirling
 permutation of order $n$, read as a parking function of length $2n$, and let $x$ be a lucky car
 of $w$ such that exactly one lucky car of $w$ is smaller than $x$, so that $x$ is the
@@ -190,17 +147,6 @@ public theorem_wanted stirling_first_pref_ge_lucky (n : ℕ) (w : Fin (2 * n) �
     (hxn : n ≤ x) (i₀ : Fin (2 * n)) (hi₀ : i₀.val = 0) :
     (stirlingLuckySet w).card ≤ w i₀ ∧
       ∀ i : Fin (2 * n), i.val + 1 ∈ stirlingLuckySet w → stirlingParkSpot w i ≤ w i₀
-
-/-- **When the penultimate car is lucky.** Let $n \ge 1$ and let $w = w_1 \cdots w_{2n}$ be a
-Stirling permutation of order $n$, read as a parking function of length $2n$. Then car $2n - 1$
-is lucky, that is, belongs to the lucky set $\mathrm{Lucky}(w)$, if and only if $w_{2n-1} = 1$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Theorem 3.11 (`jis-2024-24.6.7-thm-31`). -/
-public theorem_wanted stirling_penultimate_lucky_iff (n : ℕ) (w : Fin (2 * n) → ℕ)
-    (hw : IsStirlingPermutation n w) (i : Fin (2 * n)) (hi : i.val + 1 = 2 * n - 1) :
-    2 * n - 1 ∈ stirlingLuckySet w ↔ w i = 1
 
 /-- **Admissible lucky sets with two elements.** Let $n$, $h$ and $i$ be natural numbers with
 $h < i \le 2n$. The set $\{h, i\}$ is an $n$-admissible lucky set if and only if $h = 1$ and

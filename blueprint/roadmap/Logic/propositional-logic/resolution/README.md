@@ -3,6 +3,8 @@
 - [Resolvent of two clauses](resolvent.md)
 - [Resolution rule soundness](satisfies-resolvent.md)
 - [Resolution derivability](resolution-derivable.md)
+- [Lit](lit.md)
+- [Res Proof](res-proof.md)
 
 ## Soundness
 
