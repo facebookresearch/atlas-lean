@@ -10,3 +10,5 @@ universal mathematical theorems.
 - [Circulation](circulation/README.md)
 - [Respiration and gas transport](respiration/README.md)
 - [Endocrine feedback](endocrine-feedback/README.md)
+- [Hematopoietic and cellular homeostasis](hematopoietic-and-cellular-homeostasis/README.md): age-structured maturation, distributed delays and their qualitative properties under explicit model assumptions.
+- [Gastrointestinal physiology](gastrointestinal-physiology/README.md): electrical coupling, enteric modulation, peristaltic transport, gastric source reconstruction and emptying feedback.
