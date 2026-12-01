@@ -11,4 +11,4 @@ interior injections, with the full nodal equations
 [port conductance](kron-port-conductance.md) `K = A − B D⁻¹ Bᵀ` is positive, the one-port law
 `K V = j_eff − I` holds with the [effective injection](kron-port-injection.md)
 `j_eff = j_S − B D⁻¹ j_I`, and so does the Thevenin form `V = j_eff / K − (1 / K) I`. The
-reduction is the one-port case of the [Kron reduction theorem](kron-reduction-correct.md).
+reduction is the one-port case of the [Kron reduction theorem](kron-reduction-of-a-port-network/kron-reduction-correct.md).

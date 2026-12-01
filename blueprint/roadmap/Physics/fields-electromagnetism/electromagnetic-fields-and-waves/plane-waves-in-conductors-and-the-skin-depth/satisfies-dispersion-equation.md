@@ -9,4 +9,4 @@ This is the equation of a plane wave `e^{+iωt} e^{-γz}` in a homogeneous mediu
 parameters. For `ε, μ, ω > 0` and `σ ≥ 0` the
 [forward propagation constant](propagation-constant.md) satisfies it with `α ≥ 0` and `β > 0`
 ([verification](dispersion-verification.md)), and every root with positive imaginary part has real
-part `α` ([forward root](forward-root-re-eq-attenuation-constant.md)).
+part `α` ([forward root](good-conductor-approximation-of-the-skin-depth/forward-root-re-eq-attenuation-constant.md)).

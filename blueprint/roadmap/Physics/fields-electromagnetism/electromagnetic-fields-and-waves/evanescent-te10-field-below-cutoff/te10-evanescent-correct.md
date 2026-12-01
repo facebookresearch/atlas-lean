@@ -8,7 +8,7 @@ Let `c > 0` be the speed of light. Let the guide widths be `a > 0` and `b > 0`, 
 - the [evanescent electric field](evanescent-electric-field.md) and the
   [evanescent magnetic field](evanescent-magnetic-field.md) with amplitude `E₀`, frequency `ω` and
   rate `κ` satisfy the [source-free vacuum Maxwell equations](../separable-vacuum-maxwell-fields/source-free-vacuum-maxwell.md),
-  and at every time the [PEC trace conditions](../te10-mode-of-a-rectangular-waveguide/rectangular-guide-pectraces.md) on the four
+  and at every time the [PEC trace conditions](../te10-mode-of-a-rectangular-waveguide/perfect-conductor-conditions-on-the-guide-walls/rectangular-guide-pectraces.md) on the four
   side walls;
 - the electric field is not identically zero;
 - on the half-guide `z ≥ 0`, every component satisfies `|E_i| ≤ |E₀| e^{-κz}` and

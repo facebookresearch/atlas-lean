@@ -1,5 +1,7 @@
 # Index-one linear differential-algebraic systems
 
+- [Existence and uniqueness for index-one systems](existence-and-uniqueness-for-index-one-systems/README.md)
+
 ## Elimination of the algebraic variable
 
 - [Reconstruction of the algebraic variable from the state](algebraic-reconstruction.md)
@@ -15,15 +17,3 @@
 - [In a reduced trajectory the algebraic variable is the reconstruction](algebraic-variable-eq-reconstruction-of.md)
 - [Every value of a descriptor trajectory is a consistent pair](consistent-pair-of-satisfies-descriptor.md)
 - [An algebraic value other than the reconstruction is inconsistent](not-consistent-pair-of-ne-algebraic-reco.md)
-
-## Existence and uniqueness of solutions
-
-- [Schur-reduced operator of an index-one descriptor system](reduced-operator.md)
-- [The reduced operator multiplies by the Schur complement](reduced-operator-apply.md)
-- [Reduced forcing path of an index-one descriptor system](reduced-forcing-path.md)
-- [Continuous forcing gives a continuous reduced forcing path](continuous-reduced-forcing-path.md)
-- [Continuous forcing: unique global reduced-state solution through x₀](reduced-state-exists-unique.md)
-- [The algebraic reconstruction of continuous x and g is continuous](continuous-algebraic-reconstruction.md)
-- [Invertible D, continuous forcing: unique solution from consistent data](descriptor-exists-unique-of-consistent-p.md)
-- [An inconsistent initial pair is reached by no descriptor solution](not-exists-solution-of-not-consistent-pa.md)
-- [The algebraic component of a solution need not be differentiable](exists-solution-algebraic-not-differenti.md)

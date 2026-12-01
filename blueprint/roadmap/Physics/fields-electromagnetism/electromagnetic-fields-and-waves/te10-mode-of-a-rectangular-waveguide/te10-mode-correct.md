@@ -7,7 +7,7 @@ the [cutoff wavenumber](../evanescent-te10-field-below-cutoff/cutoff-wavenumber.
 with amplitude `E₀`, frequency `ω` and propagation constant `β`:
 
 - they satisfy the [source-free vacuum Maxwell equations](../separable-vacuum-maxwell-fields/source-free-vacuum-maxwell.md);
-- at every time they satisfy the [PEC trace conditions](rectangular-guide-pectraces.md) on the four side
+- at every time they satisfy the [PEC trace conditions](perfect-conductor-conditions-on-the-guide-walls/rectangular-guide-pectraces.md) on the four side
   walls;
 - the electric field is not identically zero;
 - the frequency is at or above cutoff, `ω ≥ c k_c`, with `β = 0` if and only if `ω = c k_c`;

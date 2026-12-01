@@ -1,14 +1,6 @@
 # Kron reduction and Thevenin–Norton equivalents
 
-## Kron reduction
-
-- [Block nodal equations iff the reduced port equation and reconstruction](block-solution-iff-reduced.md)
-- [A solution of the block nodal equations solves the reduced equation](reduced-injection-of-full-solution.md)
-- [Reconstruction from a reduced solution solves the block equations](full-solution-of-reduced.md)
-- [Dissipation does not depend on the labelling of the nodes](dissipation-reindex-invariant.md)
-- [Relabelling the interior nodes leaves the Schur complement unchanged](schur-complement-reindex-interior.md)
-- [Kron reduction under relabelling of the interior nodes](kron-reduction-reindex-interior.md)
-- [Kron reduction of a positive definite conductance matrix](kron-reduction-correct.md)
+- [Kron reduction of a port network](kron-reduction-of-a-port-network/README.md)
 
 ## One-port Thevenin and Norton equivalents
 

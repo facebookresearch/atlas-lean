@@ -7,5 +7,5 @@ solves the equation only if $A v_i = 0$.
 
 For the finite-gain feedback amplifier with $A, \beta > 0$ this says that the closed form
 $v_o = A v_i/(1 + A\beta)$ solves the amplifier equation $v_o = A(v_i - \beta v_o)$ for every input;
-by the [closed form of every solution](../feedback-amplifier-with-finite-gain/eq-closed-form-of-eq.md)
+by the [closed form of every solution](../feedback-amplifier-with-finite-gain/finite-gain-feedback-law/eq-closed-form-of-eq.md)
 it is the only solution.

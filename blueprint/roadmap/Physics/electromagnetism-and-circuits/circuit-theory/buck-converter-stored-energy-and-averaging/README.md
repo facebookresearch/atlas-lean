@@ -1,17 +1,6 @@
 # Buck converter: stored energy and averaging
 
-## Stored energy of the switched converter
-
-- [Stored energy of the ideal buck converter](buck-stored-energy.md)
-- [The buck stored energy is L i² / 2 + C v² / 2](buck-stored-energy-eq.md)
-- [The buck stored energy is nonnegative](buck-stored-energy-nonneg.md)
-- [Branch voltages of the ideal buck converter](buck-branch-voltage.md)
-- [Branch currents of the ideal buck converter](buck-branch-current.md)
-- [The capacitor law gives current balance at the output node](output-node-current-balance-of-capacitor.md)
-- [Node current balance of the buck network](buck-embedding-current-balance.md)
-- [Between switches the buck energy changes at supplied power minus loss](buck-stored-energy-has-deriv-at-eq-suppl.md)
-- [Integrated energy balance of the ideal buck converter](buck-stored-energy-sub-eq-integral-suppl.md)
-- [Zero net energy change of the buck converter over a returning horizon](buck-stored-energy-periodic-net-change-e.md)
+- [Stored energy of the switched buck converter](stored-energy-of-the-switched-buck-converter/README.md)
 
 ## State-space model and scaling
 
