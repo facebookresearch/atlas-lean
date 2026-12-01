@@ -24,8 +24,8 @@ $$E_2(\pi/4) \approx 1 - \Phi\!\left(\Phi^{-1}(\alpha) + \frac{p N i_0\, \epsilo
 
 ## Depends on
 
-- [Solution of the Kermack–McKendrick SIR system](../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
-- [Neyman–Pearson lemma](../../../../Probability/hypothesis-testing/neyman-pearson-dominated-two-simple.md)
+- [Solution of the Kermack–McKendrick SIR system](../../../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md)
+- [Neyman–Pearson lemma](../../../../../Probability/hypothesis-testing/neyman-pearson-dominated-two-simple.md)
 
 ## Expansion
 

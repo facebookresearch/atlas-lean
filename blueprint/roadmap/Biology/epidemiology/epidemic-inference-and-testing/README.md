@@ -22,8 +22,5 @@ Estimation from epidemiological and diagnostic data: contact matrices stratified
 - [Ensemble Kalman filtering of epidemic models](ensemble-kalman-filtering-of-epidemic-models/README.md)
 - [Epidemic growth under parameter uncertainty](epidemic-growth-under-parameter-uncertainty/README.md)
 - [Interval prediction of epidemic trajectories](interval-prediction-of-epidemic-trajectories/README.md)
-- [Non-adaptive pooled testing](non-adaptive-pooled-testing/README.md)
 - [One-to-one transmission experiments](one-to-one-transmission-experiments/README.md)
-- [Practical identifiability of the SIR model](practical-identifiability-of-the-sir-model/README.md)
-- [Structural identifiability and observability of compartmental models](structural-identifiability-and-observability-of-compartmental-models/README.md)
 - [Structural identifiability of within-host viral models](structural-identifiability-of-within-host-viral-models/README.md)

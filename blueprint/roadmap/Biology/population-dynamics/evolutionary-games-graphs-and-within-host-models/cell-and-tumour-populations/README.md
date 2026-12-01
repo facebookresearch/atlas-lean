@@ -12,3 +12,4 @@ Population models of cells in tissue and disease: bone-cell dynamics, CAR T-cell
 - [Oncolytic virotherapy with innate immunity](oncolytic-virotherapy-with-innate-immunity/README.md)
 - [Oncolytic virus tumour specificity](oncolytic-virus-tumour-specificity/README.md)
 - [Ratio-dependent oncolytic virotherapy model](ratio-dependent-oncolytic-virotherapy-model/README.md)
+- [Phenotypic equilibrium in multitype cell populations](phenotypic-equilibrium-in-multitype-cell-populations/README.md)

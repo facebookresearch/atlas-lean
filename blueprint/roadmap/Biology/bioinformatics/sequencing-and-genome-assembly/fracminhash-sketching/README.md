@@ -6,3 +6,5 @@ A FracMinHash sketch keeps every element of a $k$-mer set whose hash falls below
 - [Mutation-rate confidence interval from FracMinHash containment](mutation-rate-confidence-interval-from-fracminhash-containment.md)
 - [Phylogenetic double placement of mixed samples](phylogenetic-double-placement-of-mixed-samples/README.md)
 - [Metagenomic presence testing](metagenomic-presence-testing/README.md)
+- [Minimizer schemes](minimizer-schemes/README.md)
+- [Bit-sliced Bloom filter sequence indexing](bit-sliced-bloom-filter-sequence-indexing/README.md)

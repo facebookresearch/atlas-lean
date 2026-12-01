@@ -20,10 +20,10 @@ $$m = -\frac{K_{\max}\, \ln(q_{\max}/N)}{L_{\min} (\ln 2)^2}, \qquad \eta = -\fr
 
 ## Depends on
 
-- [Bloom filter](../../../../ComputerScience/data-structures/hashing/bloom-filter/bloom-filter.md)
-- [Exponential approximation of the Bloom filter false-positive rate](../../../../ComputerScience/data-structures/hashing/bloom-filter/exp-approx.md)
-- [The optimal number of hash functions](../../../../ComputerScience/data-structures/hashing/bloom-filter/exp-approx-optimal.md)
-- [Exponential approximation at the optimal number of hash functions](../../../../ComputerScience/data-structures/hashing/bloom-filter/exp-approx-at-optimum.md)
+- [Bloom filter](../../../../../ComputerScience/data-structures/hashing/bloom-filter/bloom-filter.md)
+- [Exponential approximation of the Bloom filter false-positive rate](../../../../../ComputerScience/data-structures/hashing/bloom-filter/exp-approx.md)
+- [The optimal number of hash functions](../../../../../ComputerScience/data-structures/hashing/bloom-filter/exp-approx-optimal.md)
+- [Exponential approximation at the optimal number of hash functions](../../../../../ComputerScience/data-structures/hashing/bloom-filter/exp-approx-at-optimum.md)
 
 ## Expansion
 
