@@ -45,7 +45,8 @@ $\infty$ as $M$ ranges from $\infty$ to $-1$; this page leaves those clauses out
 
 ## Proof depends on
 
-- [Linear-normal supply function market](linear-normal-supply-function-market.md)
+The proof uses the definitions of the linear-normal supply function market, listed under Depends on, together with:
+
 - [Gaussian conditioning (Schur complement)](../../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
 
 ## Sources

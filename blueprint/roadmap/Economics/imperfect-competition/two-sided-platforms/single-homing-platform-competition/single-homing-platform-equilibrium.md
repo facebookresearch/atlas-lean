@@ -38,7 +38,8 @@ $p_1 = f_1 + t_1 - (\alpha_2/t_2)(\alpha_1 + p_2 - f_2)$ and $p_2 = f_2 + t_2 - 
 
 ## Proof depends on
 
-- [Two-sided Hotelling duopoly](two-sided-hotelling-platform-duopoly.md)
+The proof uses the market shares and profits of the two-sided Hotelling duopoly, listed under Depends on, together with:
+
 - [Fermat's theorem in normed spaces](../../../../Analysis/calculus-in-normed-spaces/fermat-rule/is-local-extr-has-fderiv-at-eq-zero.md)
 - [Stationary points of convex functions are global minimizers](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/is-min-on-of-has-fderiv-at-eq-zero.md)
 
