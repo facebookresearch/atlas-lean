@@ -6,7 +6,7 @@ In a prime-order group with generator $g$, the secret key is $(\alpha, \sigma, \
 
 - [Diffie–Hellman projective hash function](diffie-hellman-projective-hash.md)
 - [Public-key encryption scheme](../../../security-games/generic-security-games/pkescheme.md)
-- [Collision resistance and target collision resistance](../../../hash-functions/collision-resistance-and-target-collision-resistance.md)
+- [Collision resistance](../../../security-games/collision-resistant-and-target-collision-resista/collision-resistant.md)
 
 ## Sources
 
