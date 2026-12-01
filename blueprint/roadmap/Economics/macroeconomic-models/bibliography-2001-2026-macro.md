@@ -47,6 +47,7 @@ Entries whose mathematics is stated in this graph link to those cards. The other
 
 - Florin O Bilbiie, "Monetary Policy and Heterogeneity: An Analytical Framework", *Review of Economic Studies* 92(4):2398–2436; first published 2025-07-07. <https://doi.org/10.1093/restud/rdae066>
   Develops THANK, a tractable heterogeneous-agent New Keynesian model with two household types, idiosyncratic risk of switching type and self-insurance.
+  In this graph: [Tractable heterogeneous-agent New Keynesian model](heterogeneous-agent-economies/tractable-heterogeneous-agent-new-keynesian-model/README.md).
 
 ## Dynamic programming in economics
 

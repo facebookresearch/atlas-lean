@@ -12,6 +12,7 @@ Models of the aggregate economy: Solow growth, the golden rule and growth accoun
 - [Government debt dynamics](government-debt-dynamics/README.md)
 - [Growth accounting](growth-accounting/README.md)
 - [Growth, innovation and technology diffusion](growth-innovation-and-technology-diffusion/README.md)
+- [Heterogeneous-agent economies](heterogeneous-agent-economies/README.md)
 - [Information and coordination](information-and-coordination/README.md)
 - [IS–LM model](is-lm-model/README.md)
 - [Keynesian cross](keynesian-cross/README.md)
