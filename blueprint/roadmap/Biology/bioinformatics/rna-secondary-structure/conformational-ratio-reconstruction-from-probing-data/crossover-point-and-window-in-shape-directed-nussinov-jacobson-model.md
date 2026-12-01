@@ -20,7 +20,7 @@ $$
 
 ## Expansion
 
-Only nucleotides whose pairing status differs contribute to the data term, so $E(A\mid M(p))$ is affine in $p$ with slope proportional to $C\,\mathrm{bp}(A\Delta B)$, and equating the energies of $A$ and $B$ gives $p^*$. Requiring both odds ratios $\mathbb{P}(A)/\mathbb{P}(B)$ and its inverse to be at least $1/9$ confines the energy difference to an interval of width $RT\ln9$, hence the window bound. For random structures $\mathrm{bp}(A\Delta B)$ grows linearly in $n$ while $\mathrm{bp}(A-B)-\mathrm{bp}(B-A)$ fluctuates on the scale $\sqrt n$: either the window shrinks (large $C$) or the crossover point drifts away from $1/2$ (small $C$), and no single $C$ avoids both, which is the theorem. The trade-off explains why pseudoenergy methods collapse bimodal ensembles onto one structure.
+Only nucleotides whose pairing status differs contribute to the data term, so $E(A\mid M(p))$ is affine in $p$ with slope proportional to $C\,\mathrm{bp}(A\Delta B)$, and equating the energies of $A$ and $B$ gives $p^*$. Requiring both odds ratios $\mathbb{P}(A)/\mathbb{P}(B)$ and its inverse to be at least $1/9$ confines the energy difference to $|E(A\mid M(p))-E(B\mid M(p))|\le RT\ln9$, an interval of width $2RT\ln9$; dividing by the slope $2C\,\mathrm{bp}(A\Delta B)$ of the energy difference in $p$ gives the window bound. For random structures $\mathrm{bp}(A\Delta B)$ grows linearly in $n$ while $\mathrm{bp}(A-B)-\mathrm{bp}(B-A)$ fluctuates on the scale $\sqrt n$: either the window shrinks (large $C$) or the crossover point drifts away from $1/2$ (small $C$), and no single $C$ avoids both, which is the theorem. The trade-off explains why pseudoenergy methods collapse bimodal ensembles onto one structure.
 
 ## Depends on
 

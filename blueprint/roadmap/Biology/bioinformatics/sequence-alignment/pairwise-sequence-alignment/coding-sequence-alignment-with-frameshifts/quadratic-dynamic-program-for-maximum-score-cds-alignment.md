@@ -11,7 +11,7 @@ Initialize $D(i,0)=\lfloor i/3\rfloor\,\texttt{gap}$, $D(0,j)=\lfloor j/3\rfloor
 
 ## Expansion
 
-Correctness is a case analysis on how the last columns of an optimal prefix alignment can end, for each residue pattern of $(i,j)$ modulo $3$: an in-frame codon pair, an indel codon, a codon broken by a frameshift, or the completion of a frameshift-extension codon, the last of which needs the auxiliary table $D_F$ because the two codons involved end at different alignment positions. Each of the $2(n+1)(m+1)$ cells is filled in constant time; counting the cases gives about $12.55\,nm$ elementary operations. The method keeps the quadratic cost of Needleman–Wunsch while scoring alignments at the amino-acid level and penalizing the length of frameshift translations.
+Correctness is a case analysis on how the last columns of an optimal prefix alignment can end, for each residue pattern of $(i,j)$ modulo $3$: an in-frame codon pair, an indel codon, a codon broken by a frameshift, or the completion of a frameshift-extension codon, the last of which needs the auxiliary table $D_F$ because the two codons involved end at different alignment positions. Each of the $2(n+1)(m+1)$ cells is filled in constant time; counting the cases with the source's per-case operation counts gives $91nm/9\approx10.1\,nm$ elementary operations. (The source's tally prints about $12.55\,nm$, because it counts Cases 2 and 3 of its Lemma 1 as $2nm/3$ cells instead of the $4nm/9$ cells with exactly one of $i$, $j$ divisible by $3$.) The method keeps the quadratic cost of Needleman–Wunsch while scoring alignments at the amino-acid level and penalizing the length of frameshift translations.
 
 ## Depends on
 

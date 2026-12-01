@@ -6,7 +6,9 @@ $$-\eta\,\dot l(t) = k_1\big(l(t) - l_0\big) + k_2\big(l(t) - L(t)\big), \qquad 
 
 with constant history $l = l_0$, $L = L_0$ on $[-\tau, 0]$. Equivalently $\dot{\mathcal{L}} + \mathbf{A}\mathcal{L}(t) + \mathbf{B}\mathcal{L}(t-\tau) + \mathbf{c} = 0$ for $\mathcal{L} = (l, L)^T$, with
 
-$$\mathbf{A} = \begin{pmatrix} (k_1 + k_2)/\eta & -k_2/\eta \\ 0 & 0 \end{pmatrix}, \qquad \mathbf{B} = \begin{pmatrix} 0 & 0 \\ -\gamma & \gamma \end{pmatrix}, \qquad \mathbf{c} = \begin{pmatrix} k_1 l_0/\eta \\ 0 \end{pmatrix}.$$
+$$\mathbf{A} = \begin{pmatrix} (k_1 + k_2)/\eta & -k_2/\eta \\ 0 & 0 \end{pmatrix}, \qquad \mathbf{B} = \begin{pmatrix} 0 & 0 \\ -\gamma & \gamma \end{pmatrix}, \qquad \mathbf{c} = \begin{pmatrix} -k_1 l_0/\eta \\ 0 \end{pmatrix}.$$
+
+(The source prints the first entry of $\mathbf{c}$ as $+k_1 l_0/\eta$; with that sign the first row would not agree with the scalar equation above.)
 
 **Proposition.** The solution of this delay system is stable whenever
 

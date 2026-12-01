@@ -23,7 +23,7 @@ A *savanna equilibrium* $\mathbf E_S=(G_*,T_*)$ with $G_*,T_*>0$ solves $g_G(1-G
 
 ## Expansion
 
-Eliminating $G_*$ from the grass isocline (a line in $(G,T)$) and substituting into the tree isocline gives a scalar equation in which the sigmoid $\omega$ and exponential $\vartheta$ create several sign changes, hence the bound on the number of roots; the extra root under facilitation comes from the grass isocline then having positive slope. With $f=0$ the system is a Lotka–Volterra competition model in which divergence of $(\dot G,\dot T)/(TG)$ is negative, so Dulac's criterion excludes cycles. Fire couples the two isoclines nonmonotonically, which is what allows trace sign changes and oscillations; the source notes that cycles were not observed for the parameter ranges it calibrated along rainfall gradients.
+Eliminating $G_*$ from the grass isocline (a line in $(G,T)$) and substituting into the tree isocline gives a scalar equation in which the sigmoid $\omega$ and exponential $\vartheta$ create several sign changes, hence the bound on the number of roots; the extra root under facilitation comes from the grass isocline then having positive slope. With $f=0$ the tree equation decouples and the system is of Lotka–Volterra type, competitive only when $\eta_{TG}\ge0$ (for $\eta_{TG}<0$ it is no longer competitive); for every sign of $\eta_{TG}$ the divergence of $(\dot G,\dot T)/(TG)$ is negative, so Dulac's criterion excludes cycles. Fire couples the two isoclines nonmonotonically, which is what allows trace sign changes and oscillations; the source notes that cycles were not observed for the parameter ranges it calibrated along rainfall gradients.
 
 ## Depends on
 

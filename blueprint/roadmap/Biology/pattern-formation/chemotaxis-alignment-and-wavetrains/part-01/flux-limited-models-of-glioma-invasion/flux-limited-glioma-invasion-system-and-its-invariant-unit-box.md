@@ -17,7 +17,13 @@ $$
 g(y^*) = \frac{a_1}{a_2 s_{\max}}(1 - M)\,\mathbb{D}_W\, b(y^*), \qquad b(y^*) = (1 - \rho_1 - \rho_2)\frac{-\nabla h}{\sqrt{1 + |\nabla h|^2}} + \rho_1 (1 - y^*)\frac{\nabla Q}{\sqrt{1 + |\nabla Q|^2}} + \rho_2 \frac{-\nabla M}{\sqrt{1 + |\nabla M|^2}},
 $$
 
-with $\mathbb{D}_W$ the (symmetric positive semidefinite) water diffusion tensor from diffusion tensor imaging, $\rho_1, \rho_2 \ge 0$, $\rho_1 + \rho_2 \le 1$. The glioma flux thus combines **flux-limited** self-diffusion, repellent pH-taxis and haptotaxis: each gradient enters through $\nabla\phi/\sqrt{1 + |\nabla\phi|^2}$, so the transport speed stays bounded however steep the gradients are. All fluxes vanish on the boundary of a bounded smooth domain $\Omega$ (no-flux conditions).
+with $\mathbb{D}_W$ the (symmetric positive semidefinite) water diffusion tensor from diffusion tensor imaging, $\rho_1, \rho_2 \ge 0$, $\rho_1 + \rho_2 \le 1$. The proliferation and vascular growth coefficients are those of the source's nondimensionalization (its (2.12h)-(2.12i), used in (3.25)),
+
+$$
+\eta(h, s^*) = \frac{1 - s^*}{1 + h}, \qquad G_e(h, M) = \nu_e\,\frac{hM}{1 + hM},
+$$
+
+where $s^* = |v^*|$ is the speed, in units of the maximal speed $s_{\max}$, of the quasi-stationary velocity $v^* = \frac{a_1}{a_2 s_{\max}}(1 - M)\,\mathbb{D}_W b$ of the cell velocity dynamics. The rate constants are positive: $c_1, c_2 > 0$, as the source states, and $D_h, D_e, \gamma, \delta, \varsigma_e, \nu_e > 0$, as in the source's parameter table (Table 1). The glioma flux thus combines **flux-limited** self-diffusion, repellent pH-taxis and haptotaxis: each gradient enters through $\nabla\phi/\sqrt{1 + |\nabla\phi|^2}$, so the transport speed stays bounded however steep the gradients are. All fluxes vanish on the boundary of a bounded smooth domain $\Omega$ (no-flux conditions).
 
 **Lemma (degenerate comparison principle).** Let $u \in \mathbb{R}$ and let $M \in C^{1,2}((0,T)\times\Omega)$ solve
 

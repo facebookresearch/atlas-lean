@@ -14,7 +14,17 @@ Near $\varepsilon=0$, for $b_1\in\big(\frac{\mu+\alpha}{4\mu^3},\frac1{\mu^2}\bi
 
 $$\mathcal H_c:\ b_2=h_c(b_1,\varepsilon)=2\mu-2\mu^3b_1+O(\varepsilon^{2/3}).$$
 
-For fixed $\alpha>0$, if $b_2<\mu+2\mu^3b_1-\alpha$ and $b_2<2\mu-2\mu^3b_1$, then for all small $\varepsilon$ the system has an attracting relaxation limit cycle $C(b_1,b_2,\varepsilon)$ that visits $\{X\ge\mu\}$ and lies in an $O(\varepsilon^{2/3})$ neighbourhood of its singular limit. Let $\mathcal R_1=\{b_2<h_p(b_1)-\alpha,\ b_2<h_c(b_1,\varepsilon),\ \varepsilon<\varepsilon_0\}$.
+For fixed $\alpha>0$, if $b_2<\mu+2\mu^3b_1-\alpha$ and $b_2<2\mu-2\mu^3b_1$, then there exists $\varepsilon_0>0$ such that for all $\varepsilon\in(0,\varepsilon_0)$ the system has an attracting relaxation limit cycle $C(b_1,b_2,\varepsilon)$ that visits $\{X\ge\mu\}$ and lies in an $O(\varepsilon^{2/3})$ neighbourhood of its singular limit. Let $\mathcal R_1=\{b_2<h_p(b_1)-\alpha,\ b_2<h_c(b_1,\varepsilon),\ \varepsilon<\varepsilon_0\}$, where $\varepsilon_0$ is this threshold of the source's Lemma 3.1.
+
+**Singular durations.** Let
+
+$$T^0_-(b_1,b_2)=\int_{-2\mu}^{-\mu}\frac{g'(X)}{X+b_1g(X)+b_2}\,dX,\qquad T^0_+(b_1,b_2)=\int_{2\mu}^{\mu}\frac{g'(X)}{X+b_1g(X)+b_2}\,dX,$$
+
+the limits of the durations $T_-$ and $T_+$ below as $\varepsilon\to0$. As in the proof of the source's Proposition 4.1, $\bar b_1^{\,r}$ denotes the unique solution $b_1$ of
+
+$$\frac{T^0_-\big(b_1,h_p(b_1)-\alpha\big)}{T^0_+\big(b_1,h_p(b_1)-\alpha\big)}=r,$$
+
+the value of $b_1$ at which the ratio equals $r$ on the security plane $b_2=h_p(b_1)-\alpha$.
 
 **Theorem.** Parametrize $C(b_1,b_2,\varepsilon)$ with $X(0)=0$, $Y(0)>0$, period $T$. There is a unique $T_-\in(0,T)$ with $X\le0$ on $[0,T_-]$ and $X\ge0$ on $[T_-,T]$; set $T_+=T-T_-$ (the time spent with $X>0$, which sets the surge duration). Then there exists, near $\varepsilon=0$, a $C^1$ foliation of $\mathcal R_1$ by two-dimensional leaves such that
 

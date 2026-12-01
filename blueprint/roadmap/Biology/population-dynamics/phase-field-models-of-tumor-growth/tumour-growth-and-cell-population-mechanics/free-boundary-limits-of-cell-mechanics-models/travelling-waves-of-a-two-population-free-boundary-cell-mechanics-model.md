@@ -16,13 +16,15 @@ a density-dependent growth rate $G$, the transmission conditions $\frac1{\eta_A}
 
 **Theorem (existence).** Under regularity and sign assumptions on $F_l$, $D_l\ge d_l>0$ above $\rho_l^{\rm eq}$, $G\in C^3$ satisfying the source's sign conditions, and compatible initial data with $\rho_l^0\ge\rho_l^{\rm eq}$, the free-boundary problem has a solution with $s_1,s_2\in W^{1,3}(0,T)$, $\rho_l\in H^1(0,T;L^2)\cap L^2(0,T;H^2)$ on the moving domains, and $\rho_l\ge\rho_l^{\rm eq}$.
 
-**Theorem (travelling waves).** For every mass $M>0$ of population $B$ there are a speed $c>0$ and a width $\ell>0$ and a travelling-wave solution in $z=x-ct$ with $\rho_A(z)\to\rho^{\rm M}$ as $z\to-\infty$ (the homeostatic density where $G$ vanishes) and $\int_0^\ell\rho_B=M$, such that $\rho_A$ is decreasing on $(-\infty,0)$ with $\rho_A^{\rm eq}<\rho_A(0)<\rho_A(z)<\rho^{\rm M}$, and $\rho_B$ is decreasing on $(0,\ell)$ with $\rho_B^{\rm eq}<\rho_B(\ell)<\rho_B(z)<\rho_B(0)$. If $F_A=F_B$, the density jump at the interface satisfies
+**Theorem (travelling waves).** Assume the source's Assumption 3.1(i)-(iii): (i) $F_l\in H^1(0,\infty)\cap C^3(\rho_l^{\rm eq},\infty)$, with $F_l(1/\rho)=F_l'(1/\rho)=0$ for $\rho\le\rho_l^{\rm eq}$ and $F_l(1/\rho)>0$, $F_l'(1/\rho)<0$ for $\rho>\rho_l^{\rm eq}$ ($l=A,B$); (ii) $D_l\in C^2(\rho_l^{\rm eq},\infty)\cap L^\infty(0,R)$ for every $R>0$, given by the formula above, with $D_l(\rho)=0$ for $\rho\le\rho_l^{\rm eq}$ and $D_l(\rho)\ge d_l>0$ for $\rho>\rho_l^{\rm eq}$; (iii) $G\in C^3(\mathbb R)$ with $G>0$ on $(0,\rho^{\rm M})$, $G=0$ on $[\rho^{\rm M},\infty)$ and $G'<0$ on $(0,\rho^{\rm M}]$, where $\rho^{\rm M}>\rho_A^{\rm eq}$ is the density above which cells stop dividing. Then for every mass $M>0$ of population $B$ there are a speed $c>0$ and a width $\ell>0$ and a travelling-wave solution in $z=x-ct$ with $\rho_A(z)\to\rho^{\rm M}$ as $z\to-\infty$ (the homeostatic density where $G$ vanishes) and $\int_0^\ell\rho_B=M$, such that $\rho_A$ is decreasing on $(-\infty,0)$ with $\rho_A^{\rm eq}<\rho_A(0)<\rho_A(z)<\rho^{\rm M}$, and $\rho_B$ is decreasing on $(0,\ell)$ with $\rho_B^{\rm eq}<\rho_B(\ell)<\rho_B(z)<\rho_B(0)$. If $F_A=F_B$, the density jump at the interface satisfies
 
 $$
 \operatorname{sgn}\big(\rho_A(0)-\rho_B(0)\big)=\operatorname{sgn}(\eta_A-\eta_B).
 $$
 
 ## Expansion
+
+As printed, Assumption 3.1(iii) asks for $G'<0$ also at $\rho^{\rm M}$, which $G\in C^1$ and $G=0$ on $[\rho^{\rm M},\infty)$ do not allow (they force $G'(\rho^{\rm M})=0$); the page states the assumption as the source does.
 
 Labelling cells by a continuous index and passing to the limit of small cell spacing turns Newton's law with overdamped drag into a nonlinear diffusion for the inverse spacing (the density), with diffusivity given by the stiffness of the force law; the population boundaries become free boundaries moving with the cells at the edge. The proliferating population pushes the passive one, so the whole tissue invades with speed set by the proliferation flux. At the interface force balance equates $F_A/\eta_A$ and $F_B/\eta_B$; with identical force laws the more strongly anchored (higher-drag) population is compressed more, which gives the jump condition. Simulations of the individual-based model agree with the free-boundary solutions, justifying the continuum description.
 

@@ -10,7 +10,7 @@ $$
 
 If the releases maintain $M_S(t)\ge\kappa\big(M(t)+F(t)\big)\,M(t)$ for all $t$, then every solution converges exponentially to $\mathbf 0$; in fact $F(t)\le F(0)e^{-(1-r)\rho\theta t}$, and $M$ decays exponentially as well. Replacing $\kappa(M+F)$ by its maximum $\kappa(0)=\frac1\gamma\frac{1-k}{k-\epsilon}$, $k=\mathcal N_F^{-1}-\theta$, recovers the linear feedback law $M_S=\kappa(0)M$. The nonlinear gain is smaller when the wild population is large, because competition $e^{-\beta(M+F)}$ already suppresses recruitment. Larger $\theta$ raises both the gain and the decay rate.
 
-**Impulsive feedback.** Suppose releases of size $\tau\Lambda_n$ are made at times $n\tau$, right after measuring $M(n\tau)$ and $F(n\tau)$, and assume $\theta+\epsilon<\min(1,\mu_S/\mu_F)\,\mathcal N_F^{-1}$. There is an explicit nonnegative row vector
+**Impulsive feedback.** Suppose releases of size $\tau\Lambda_n$ are made at times $n\tau$, right after measuring $M(n\tau)$ and $F(n\tau)$, and assume $\theta+\epsilon<\min(1,\mu_S/\mu_F)\,\mathcal N_F^{-1}$. There is an explicit row vector
 
 $$
 K_{\epsilon,n}=\kappa\big(M_{n+1}+F_{n+1}\big)\,e^{(\mu_S-\mu_M)\tau}\,\big(1,\ c_{\theta,\tau}\big),\qquad M_{n+1}=M(n\tau)e^{-\mu_M\tau},\ F_{n+1}=F(n\tau)e^{-\mu_F\tau},

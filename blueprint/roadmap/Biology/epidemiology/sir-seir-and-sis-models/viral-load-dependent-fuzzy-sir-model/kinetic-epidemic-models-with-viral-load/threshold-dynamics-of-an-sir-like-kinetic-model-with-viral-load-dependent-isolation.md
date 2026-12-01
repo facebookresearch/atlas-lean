@@ -1,14 +1,16 @@
 # Threshold dynamics of an SIR-like kinetic model with viral-load-dependent isolation
 
-**Model.** Each agent carries a compartment label and a viral load $v\in[0,1]$. Susceptibles have $v=0$. A contact with an infectious agent, at frequency $\lambda_\beta$, infects with probability $\nu_\beta$ and sets $v=v_0$. Infected agents move first through a stage $I_1$ in which the viral load grows, $v\mapsto v+\nu_1(1-v)$ at rate $\lambda_\gamma$, then through a stage $I_2$ in which it decays, $v\mapsto(1-\nu_2)v$. Infectious agents are isolated (classes $H_1,H_2$) with a probability proportional to their viral load, $\alpha_H(v)=\alpha v$, at a testing frequency proportional to infectious prevalence, $\lambda_\alpha\rho_{I_j}$. There are births at rate $\lambda_bb$ and natural deaths at rate $\lambda_\mu\mu$. Taking the zeroth moments $\rho_j=\int f_j\,dv$ (densities) and first moments $n_j=\int vf_j\,dv$ (viral-load mass) of the kinetic equations gives a closed system. Its infection-relevant part is
+**Model.** Each agent carries a compartment label and a viral load $v\in[0,1]$. Susceptibles have $v=0$. A contact with an infectious agent, at frequency $\lambda_\beta$, infects with probability $\nu_\beta$ and sets $v=v_0$. Infected agents move first through a stage $I_1$ in which the viral load grows, $v\mapsto v+\nu_1(1-v)$ at rate $\lambda_\gamma$, then through a stage $I_2$ in which it decays, $v\mapsto(1-\nu_2)v$. Infectious agents are isolated (classes $H_1,H_2$) with a probability proportional to their viral load, $\alpha_H(v)=\alpha v$, at a testing frequency proportional to infectious prevalence, $\lambda_\alpha\rho_{I_j}$. There are births at rate $\lambda_bb$ and natural deaths at rate $\lambda_\mu\mu$. Taking the zeroth moments $\rho_j=\int f_j\,dv$ (densities) and first moments $n_j=\int vf_j\,dv$ (viral-load mass) of the kinetic equations brings in the next moment $\int v^{n+1}f_j\,dv$, so the source closes the system with the monokinetic closure (13), $f_j(t,v)=\rho_j(t)\,\delta\big(v-n_j(t)/\rho_j(t)\big)$ (all agents of a compartment share one viral load). The closed equations for $\rho_S,\rho_{I_1},\rho_{I_2},n_{I_1},n_{I_2}$ do not involve the other compartments; they form the system (19)
 
 $$\begin{aligned}
 \dot\rho_S&=\lambda_bb-\lambda_\beta\nu_\beta\rho_S(\rho_{I_1}+\rho_{I_2})-\lambda_\mu\mu\rho_S,\\
 \dot\rho_{I_1}&=\lambda_\beta\nu_\beta\rho_S(\rho_{I_1}+\rho_{I_2})-\lambda_\alpha\alpha\rho_{I_1}n_{I_1}-(\lambda_\gamma\nu_1+\lambda_\mu\mu)\rho_{I_1},\\
-\dot\rho_{I_2}&=\lambda_\gamma\nu_1\rho_{I_1}-\lambda_\alpha\alpha\rho_{I_2}n_{I_2}-(\lambda_\gamma\nu_2+\lambda_\mu\mu)\rho_{I_2},
+\dot\rho_{I_2}&=\lambda_\gamma\nu_1\rho_{I_1}-\lambda_\alpha\alpha\rho_{I_2}n_{I_2}-(\lambda_\gamma\nu_2+\lambda_\mu\mu)\rho_{I_2},\\
+\dot n_{I_1}&=\lambda_\beta\nu_\beta v_0\rho_S(\rho_{I_1}+\rho_{I_2})-\lambda_\alpha\alpha n_{I_1}^2-\lambda_\gamma\nu_1\big(n_{I_1}+(\nu_1-1)(\rho_{I_1}-n_{I_1})\big)-\lambda_\mu\mu n_{I_1},\\
+\dot n_{I_2}&=\lambda_\gamma\nu_1\big(n_{I_1}+\nu_1(\rho_{I_1}-n_{I_1})\big)-\lambda_\alpha\alpha n_{I_2}^2-\lambda_\gamma\nu_2(2-\nu_2)n_{I_2}-\lambda_\mu\mu n_{I_2}.
 \end{aligned}$$
 
-together with equations for $n_{I_1},n_{I_2}$. In those equations isolation acts quadratically, through the terms $-\lambda_\alpha\alpha n_{I_j}^2$. The region $\mathcal D$ where $\rho_S+\rho_{I_1}+\rho_{I_2}\le\lambda_bb/(\lambda_\mu\mu)$ and $n_{I_j}\le\rho_{I_j}$ is positively invariant.
+In the $n$-equations (19d)-(19e) isolation acts quadratically, through the terms $-\lambda_\alpha\alpha n_{I_j}^2$. The region $\mathcal D$ where $\rho_S+\rho_{I_1}+\rho_{I_2}\le\lambda_bb/(\lambda_\mu\mu)$ and $n_{I_j}\le\rho_{I_j}$ is positively invariant.
 
 **Theorem.** Let
 

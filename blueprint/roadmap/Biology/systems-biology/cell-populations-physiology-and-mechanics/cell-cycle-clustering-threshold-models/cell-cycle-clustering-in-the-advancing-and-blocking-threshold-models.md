@@ -21,7 +21,15 @@ Consequently at most $\lfloor (|R| + |S|)^{-1}\rfloor$ critical clusters can per
 
 **Theorem (blocking model).** At most $\lceil |S|^{-1}\rceil$ critical clusters can persist. If the initial cell density everywhere exceeds twice the threshold, exactly $\lceil |S|^{-1}\rceil$ clusters form and persist.
 
-**Theorem (robustness).** In the blocking model with small diffusive (random) perturbations of size $\epsilon < |S|/6$ and an initial density exceeding $2\tau + 2\epsilon$ everywhere, the system forms $\lfloor |S|^{-1}\rfloor$, $\lceil |S|^{-1}\rceil$ or $\lceil |S|^{-1}\rceil + 1$ critical clusters within one cell-cycle period, and they persist indefinitely.
+**Perturbed models (the source's Section 3.1).** Each cell's progression is perturbed independently of the other cells, as in the source's (3.1):
+
+$$
+\frac{\mathrm{d}x_i}{\mathrm{d}t} = \begin{cases} 1 + \epsilon\,\xi_i(x_i,t) & x_i \notin R,\\ 1 + F(\#\{\text{cells in } S\}) + \epsilon\,\xi_i(x_i,t) & x_i \in R, \end{cases} \qquad |\xi_i(x_i,t)| \le 1,
+$$
+
+and the perturbation is *small* if $\epsilon < \min(|S|, |R|)/6$. Let $\phi(t, w)$ be the distribution of cells at time $t$ starting from $w = \sum_i \delta_{x_i(0)}$, and let $q(t,x) = \int_{[x, x+|S|] \bmod 1} \phi(t, w)(z)\,\mathrm{d}z$ be the local density. The perturbations are *diffusive* if they satisfy the maximum principle, $\max_x q(t_1,x) > \max_x q(t_2,x)$ and $\min_x q(t_1,x) < \min_x q(t_2,x)$ for any $t_1 < t_2$ not separated by an activation or deactivation of blocking or advancing, and synchronized cells immediately de-synchronize. For perturbed models a **cluster** is any group of at least $\tau$ cells that are within $|S|/3$ of each other in the cell cycle, and it is **critical** if it is large enough to exceed the threshold.
+
+**Theorem (robustness).** In the blocking model with small diffusive perturbations such that $\epsilon < |S|/6$, and an initial distribution of cells with $q(0,x) > 2\tau + 2\epsilon$ for all $x$, the system forms $\lfloor |S|^{-1}\rfloor$, $\lceil |S|^{-1}\rceil$ or $\lceil |S|^{-1}\rceil + 1$ critical clusters, in the sense just defined, within one cell-cycle period, and they persist indefinitely.
 
 ## Expansion
 

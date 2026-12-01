@@ -26,7 +26,7 @@ with $C$ independent of $\kappa$.
 
 ## Expansion
 
-Existence is by Galerkin approximation. Testing the three equations with $\mu-\mu_\infty$, $\partial_t\varphi$ and $\sigma-\sigma_\infty$ gives an energy identity in which the source terms $(\lambda_p\sigma-\lambda_a)h(\varphi)$ are controlled because $h$ is bounded; the Dirichlet condition $\varphi=-1$ supplies a Poincaré inequality for $\varphi+1$, so no mass constraint is needed, which is the main analytic difference from the Neumann problem. The growth condition on $\Psi'$ bounds the mean of $\mu$ that would otherwise be uncontrolled. Uniqueness follows by subtracting two solutions and using the polynomial bound on $\Psi''$ with the $H^3$ regularity of $\varphi_i$.
+Existence is by Galerkin approximation. Testing the three equations with $\mu-\mu_\infty$, $\partial_t\varphi$ and $\sigma-\sigma_\infty$ gives an energy identity in which the source terms $(\lambda_p\sigma-\lambda_a)h(\varphi)$ are controlled because $h$ is bounded; the Dirichlet condition $\varphi=-1$ supplies a Poincaré inequality for $\varphi+1$, so no mass constraint is needed, which is the main analytic difference from the Neumann problem. The Dirichlet condition $\mu=\mu_\infty$, not the growth condition on $\Psi'$, controls $\mu$: the Poincaré inequality applied to $\mu-\mu_\infty$ bypasses the need to estimate the mean of $\mu$. Uniqueness follows by subtracting two solutions and using the polynomial bound on $\Psi''$ with the $H^3$ regularity of $\varphi_i$.
 
 ## Sources
 

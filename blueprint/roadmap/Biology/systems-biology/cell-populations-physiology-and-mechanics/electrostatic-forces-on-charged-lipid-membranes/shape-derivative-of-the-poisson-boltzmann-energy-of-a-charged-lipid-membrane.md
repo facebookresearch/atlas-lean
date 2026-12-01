@@ -17,8 +17,8 @@ on $H^1_g(\Omega)=\{\phi\in H^1(\Omega):\phi=g\text{ on }\partial\Omega\}$. Then
 $$\nabla\cdot(\varepsilon\nabla\phi)-\chi_sB'(\phi)=-f,\qquad \varepsilon_s\partial_n\phi^s=\varepsilon_m\partial_n\phi^m-\rho[\Gamma]q_l\ \text{on }\Gamma_e,\Gamma_c,$$
 
 with continuity of $\phi$ across interfaces, flux continuity on the protein surface, and $\phi=g$ on $\partial\Omega$. Set $G[\Gamma]=G[\Gamma;\psi_0]$.
-2. *(Surface transformation.)* Deform the membrane surfaces by a smooth velocity field $V$. The surface Jacobian $J_s$ satisfies $\frac{dJ_s}{dt}\big|_{t=0}=\nabla_s\cdot V$, and $\int_\Gamma\nabla_s\cdot F\,dS=0$ for continuous tangential fields $F$ on a closed surface.
-3. *(Electrostatic force.)* If $f\in H^1(\Omega)$, the shape derivative of $G[\Gamma]$ in direction $V$ is
+2. *(Surface transformation.)* Deform the membrane surfaces by the flow $T_t$ ($dx/dt=V(x)$, $x(0)=X$) of a smooth velocity field $V\in C^\infty(\mathbb R^3,\mathbb R^3)$ that vanishes outside a small neighbourhood of the membrane surface: $V(X)=0$ if $\operatorname{dist}(X,\Gamma)>d$, for some $d>0$ with $d<\frac12\min\big[\operatorname{dist}(\Gamma_e,\partial\Omega),\operatorname{dist}(\Gamma_c,\operatorname{supp}f)\big]$ (the source's (3.2)). The surface Jacobian $J_s$ satisfies $\frac{dJ_s}{dt}\big|_{t=0}=\nabla_s\cdot V$, and $\int_\Gamma\nabla_s\cdot F\,dS=0$ for continuous tangential fields $F$ on a closed surface.
+3. *(Electrostatic force.)* For $V$ and $d$ as in item 2, if $f\in H^1(\Omega)$, the shape derivative of $G[\Gamma]$ in direction $V$ is
 
 $$\delta_\Gamma G[\Gamma]=\int_\Gamma\Big(\frac{\varepsilon_s}{2}|\nabla\psi_0^s|^2-\frac{\varepsilon_m}{2}|\nabla\psi_0^m|^2+\varepsilon_m(\nabla\psi_0^m\cdot n)^2-\varepsilon_m(\nabla\psi_0^s\cdot n)(\nabla\psi_0^m\cdot n)+B(\psi_0)+q_l\rho[\Gamma](\nabla\psi_0^s\cdot n)\Big)(V\cdot n)\,dS.$$
 
