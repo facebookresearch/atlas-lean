@@ -29,7 +29,8 @@ the total root-to-tip mutation count over both regions divided by the number of 
 
 ## Depends on
 
-Its statement uses only the notions recalled above.
+- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
+- [Unbiased estimator](../../../Probability/statistical-estimation/bias-and-mean-squared-error-of-estimators/is-unbiased.md)
 
 ## Proof depends on
 
