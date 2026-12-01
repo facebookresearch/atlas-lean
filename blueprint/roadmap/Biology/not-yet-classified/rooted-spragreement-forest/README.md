@@ -10,4 +10,6 @@
 - [RSPRDistance Instance](rsprdistance-instance.md)
 - [RSPRDistance Feasible](rsprdistance-feasible.md)
 - [Rspr Distance Dec](rspr-distance-dec.md)
+- [rSPR DISTANCE belongs to NP](rspr-distance-mem-np.md)
+- [SAT reduces to rSPR DISTANCE](sat-dec-poly-many-one-red-rspr-distance.md)
 - [rSPR DISTANCE is NP-complete](rspr-distance-np-complete.md)
