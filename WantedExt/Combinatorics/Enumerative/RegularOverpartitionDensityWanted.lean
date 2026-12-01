@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import MathlibExt.Combinatorics.Enumerative.Partition.FiniteEulerProductCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition

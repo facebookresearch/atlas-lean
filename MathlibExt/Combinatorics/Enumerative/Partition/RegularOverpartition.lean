@@ -22,20 +22,25 @@ import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 
 /-!
-# ℓ-regular overpartitions modulo 4
+# ℓ-regular overpartitions
 
 `A_ℓ(n)` is `regularOverpartitionCount ℓ n`, the number of overpartitions of `n` with no part
-divisible by `ℓ`, counted with the existing `Nat.Overpartition` structure. The main result,
-`regularOverpartition_mod_four_progression`, says that for `ℓ ≡ 3 (mod 4)` the count
-`A_ℓ(4ℓn + 4j + 3)` is divisible by `4` whenever `j ≢ (ℓ - 3)/4 (mod ℓ)`; its docstring cites the
-source of the statement. The module also gives the values `A_ℓ(0) = 1` and, for `ℓ ≥ 2`,
-`A_ℓ(1) = 2`.
+divisible by `ℓ`, counted with the existing `Nat.Overpartition` structure.
 
-The proof is elementary and follows A. M. Alanazi and M. P. Saikia, *Some Comments on Regular
-Overpartitions modulo 2^k* (arXiv:2607.07259), Lemma 1, Theorem 1 (the case `k = 2`) and the
-proof of Corollary 1. An ℓ-regular partition with `r` distinct part sizes underlies exactly
-`2 ^ r` overpartitions, so modulo `4` only the partitions with a single part size count, and
-those correspond to the divisors of `n` not divisible by `ℓ`. For `n = 4ℓn' + 4j + 3` the
+`regularOverpartition_mod_four_progression` says that for `ℓ ≡ 3 (mod 4)` the count
+`A_ℓ(4ℓn + 4j + 3)` is divisible by `4` whenever `j ≢ (ℓ - 3)/4 (mod ℓ)`. The module also gives
+`A_ℓ(0) = 1` and, for `ℓ ≥ 2`, `A_ℓ(1) = 2`.
+
+For `ℓ ≥ 1` and `n ≤ N`, `regularOverpartitionCount_eq_coeff_truncatedProduct` identifies `A_ℓ(n)`
+with the degree-`n` coefficient of the finite product in Murugan and Fathima's Identity (1). For
+each allowed part size, choosing an overline bit and an unmarked multiplicity at most `N` gives a
+bijection between choices of weight `n` and the ℓ-regular overpartitions of `n`.
+
+The proof of `regularOverpartition_mod_four_progression` follows A. M. Alanazi and M. P. Saikia,
+*Some Comments on Regular Overpartitions modulo 2^k* (arXiv:2607.07259), Lemma 1, Theorem 1
+(the case `k = 2`) and the proof of Corollary 1. An ℓ-regular partition with `r` distinct part sizes
+underlies exactly `2 ^ r` overpartitions, so modulo `4` only the partitions with a single part size
+count, and those correspond to the divisors of `n` not divisible by `ℓ`. For `n = 4ℓn' + 4j + 3` the
 condition on `j` says that `ℓ` does not divide `n`, so every divisor counts, and `n` has an even
 number of divisors because `n ≡ 3 (mod 4)` is not a perfect square.
 -/
@@ -380,7 +385,7 @@ private theorem allowed_of_mem {ℓ N n : ℕ} (hn : n ≤ N) (O : Regular ℓ n
   mem_filter.mpr ⟨mem_Icc.mpr ⟨O.1.toPartition.parts_pos hk,
     (Nat.Partition.le_of_mem_parts hk).trans hn⟩, O.2 k hk⟩
 
-private theorem partitionWeight {n : ℕ} (p : Nat.Partition n) :
+private theorem sum_count_mul_eq {n : ℕ} (p : Nat.Partition n) :
     (∑ k ∈ p.parts.toFinset, p.parts.count k * k) = n := by
   simpa only [smul_eq_mul, p.parts_sum] using (Finset.sum_multiset_count p.parts).symm
 
@@ -391,7 +396,7 @@ private theorem count_le_weight {n k : ℕ} (p : Nat.Partition n) : p.parts.coun
         simpa only [Nat.mul_one] using Nat.mul_le_mul_left (p.parts.count k) (p.parts_pos h)
       _ ≤ ∑ j ∈ p.parts.toFinset, p.parts.count j * j :=
         single_le_sum (fun j _ => Nat.zero_le (p.parts.count j * j)) (Multiset.mem_toFinset.mpr h)
-      _ = n := partitionWeight p
+      _ = n := sum_count_mul_eq p
   · simp [Multiset.count_eq_zero_of_notMem h]
 
 private def encodeChoice {ℓ N n : ℕ} (hn : n ≤ N) (O : Regular ℓ n) : Choice ℓ N := fun k =>
@@ -423,7 +428,7 @@ private theorem weight_encodeChoice {ℓ N n : ℕ} (hn : n ≤ N) (O : Regular 
       apply sum_subset (fun _ h => allowed_of_mem hn O (Multiset.mem_toFinset.mp h))
       intro k _ hk
       simp [Multiset.count_eq_zero_of_notMem (mt Multiset.mem_toFinset.mpr hk)]
-    _ = n := partitionWeight O.1.toPartition
+    _ = n := sum_count_mul_eq O.1.toPartition
 
 private def decodeChoice {ℓ N n : ℕ} (c : {c : Choice ℓ N // weight c = n}) : Regular ℓ n :=
   ⟨{
