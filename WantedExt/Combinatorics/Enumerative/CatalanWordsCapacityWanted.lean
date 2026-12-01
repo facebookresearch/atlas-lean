@@ -224,19 +224,6 @@ public theorem_wanted catalanWordsEndingIn_genFun (i : ℕ) (hi : 1 ≤ i) :
     PowerSeries.mk (fun n => ((wordsEndingIn (catalanWords n) i).card : ℤ)) =
       PowerSeries.X ^ i * PowerSeries.mk (fun n => (catalan n : ℤ)) ^ i
 
-/-- **Maximum capacity of Catalan words.** For every natural number $m$, the degree of the capacity
-distribution $\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ of the set $\mathcal{A}_n$ of
-Catalan words of length $n$, that is, the largest capacity of a Catalan word of length $n$, is
-$3\binom{m}{2}$ for $n = 3m$, $m(3m-1)/2$ for $n = 3m + 1$ and $m(3m+1)/2$ for $n = 3m + 2$. The
-case $m = 0$ is included.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Theorem 2 (`integers-2025-A5-thm-2`). -/
-public theorem_wanted catalanWords_capacity_natDegree (m : ℕ) :
-    (capacityDist (catalanWords (3 * m))).natDegree = 3 * m.choose 2 ∧
-      (capacityDist (catalanWords (3 * m + 1))).natDegree = m * (3 * m - 1) / 2 ∧
-        (capacityDist (catalanWords (3 * m + 2))).natDegree = m * (3 * m + 1) / 2
-
 /-- **Number of Catalan words of maximum capacity.** For every $n \ge 4$, let $\mathcal{A}_n$ be
 the set of Catalan words of length $n$. The leading coefficient of the capacity distribution
 $\sum_{w \in \mathcal{A}_n} q^{\operatorname{cap}(w)}$ is $2$ if $3$ divides $n$ and $1$
