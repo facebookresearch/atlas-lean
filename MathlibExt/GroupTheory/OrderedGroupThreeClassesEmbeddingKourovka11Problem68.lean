@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Group.Conj
+public import Mathlib.Algebra.Group.Even
 public import Mathlib.Algebra.Order.Monoid.Unbundled.Defs
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Algebra.BigOperators.Finsupp.Basic
@@ -466,8 +467,18 @@ private lemma no_square_eq_dil (f : Witness →* H) (hf : Function.Injective f) 
 
 end Overgroup
 
-private lemma one_lt_dil : (1 : Witness) < dil :=
-  witness_lt.mpr (.inl (aff_lt.mpr (.inl (by decide))))
+/-- **A positive element with no square root in any bi-ordered overgroup.** There is a group `G`
+with a two-sided invariant linear order and an element `d > 1` whose image under any injective
+homomorphism into another group with a two-sided invariant linear order is not a square. -/
+public theorem _root_.MathlibExt.GroupTheory.exists_positive_not_isSquare_in_ordered_extension :
+    ∃ (G : Type) (_ : Group G) (_ : LinearOrder G) (_ : MulLeftMono G) (_ : MulRightMono G)
+      (d : G), 1 < d ∧ ∀ (H : Type) [Group H] [LinearOrder H] [MulLeftMono H] [MulRightMono H]
+        (f : G →* H), Function.Injective f → ¬ IsSquare (f d) := by
+  refine ⟨Witness, inferInstance, inferInstance, inferInstance, inferInstance, dil, ?_, ?_⟩
+  · exact witness_lt.mpr (.inl (aff_lt.mpr (.inl (by decide))))
+  · intro H _ _ _ _ f hf hsq
+    obtain ⟨s, hs⟩ := hsq.exists_sq
+    exact no_square_eq_dil f hf s hs.symm
 
 /--
 **Not every fully ordered group embeds in one with three conjugacy classes.** There is a fully
@@ -485,17 +496,17 @@ Archive, Problem 11.68: "No, not every", https://arxiv.org/abs/1401.0300v49.
 -/
 public theorem orderedEmbedsInThreeClasses_refuted : ¬ orderedEmbedsInThreeClasses := by
   intro embeds
-  obtain ⟨H, _, _, _, _, hc, f, hf⟩ := embeds Witness
-  obtain ⟨s, hs⟩ := root_of_positive (f dil) (by simpa using hf one_lt_dil) hc
-  exact no_square_eq_dil f hf.injective s hs
+  obtain ⟨G, _, _, _, _, d, hd, hroot⟩ :=
+    MathlibExt.GroupTheory.exists_positive_not_isSquare_in_ordered_extension
+  obtain ⟨H, _, _, _, _, hc, f, hf⟩ := embeds G
+  obtain ⟨s, hs⟩ := root_of_positive (f d) (by simpa using hf hd) hc
+  exact hroot H f hf.injective (hs ▸ IsSquare.sq s)
 
 end
 
 end MathlibExt.GroupTheory.OrderedGroupThreeClassesEmbeddingKourovka11Problem68Wanted
 
 namespace MathlibExt.GroupTheory.OrderedGroupConjugatingEmbeddingKourovka5Problem4Wanted
-
-open MathlibExt.GroupTheory.OrderedGroupThreeClassesEmbeddingKourovka11Problem68Wanted
 
 /-- Kourovka 5.4 (V. V. Bludov): for positive elements `g`, `h` of a linearly ordered group `G`
 (a group with a total order invariant under left and right multiplication), `G` embeds in a
@@ -512,17 +523,19 @@ linearly ordered group are not conjugate. Both orders are invariant under multip
 sides. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The
 Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.4
 (V. V. Bludov); resolution: V. V. Bludov, Completion of Linearly Ordered Groups, Algebra and Logic
-44 (2005), 370-380, Corollary 3.7 (p. 379), https://doi.org/10.1007/s10469-005-0036-6.
+44 (2005), 370-380, https://doi.org/10.1007/s10469-005-0036-6.
 -/
 public theorem positiveElementsConjugateInExtension_refuted :
     ¬ positiveElementsConjugateInExtension := by
   intro embeds
+  obtain ⟨G, _, _, _, _, d, hd, hroot⟩ :=
+    MathlibExt.GroupTheory.exists_positive_not_isSquare_in_ordered_extension
   obtain ⟨H, _, _, _, _, f, hf, hconj⟩ :=
-    embeds Witness (dil ^ 2) dil (one_lt_pow' one_lt_dil (by decide)) one_lt_dil
+    embeds G (d ^ 2) d (one_lt_pow' hd (by decide)) hd
   obtain ⟨s, hs⟩ := isConj_iff.mp hconj
-  apply no_square_eq_dil f hf.injective (MulAut.conj s (f dil))
-  calc
-    _ = MulAut.conj s (f (dil ^ 2)) := by rw [map_pow, map_pow]
-    _ = f dil := hs
+  have hsq : (MulAut.conj s (f d)) ^ 2 = f d := calc
+    _ = MulAut.conj s (f (d ^ 2)) := by rw [map_pow, map_pow]
+    _ = f d := hs
+  exact hroot H f hf.injective (hsq ▸ IsSquare.sq _)
 
 end MathlibExt.GroupTheory.OrderedGroupConjugatingEmbeddingKourovka5Problem4Wanted
