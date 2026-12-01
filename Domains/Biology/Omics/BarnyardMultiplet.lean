@@ -99,12 +99,12 @@ open scoped NNReal ENNReal unitInterval Topology
 cell is of species A with probability `p` and of species B otherwise, the barnyard estimate of the
 multiplet rate (the fraction of cell barcodes whose partition holds two or more cells) from the
 observed fraction `x` of cell barcodes that are mixed, holding cells of both species, is
-`x / (2p(1 - p))`, where `2p(1 - p)` is the probability that a partition of two cells is mixed. The
-formula is read for all real `p` and `x`, with `x / 0 = 0` when `p = 0` or `p = 1`.
+`x / (2p(1 - p))`; for `0 ≤ p ≤ 1`, `2p(1 - p)` is the probability that a partition of two cells is
+mixed. The formula is read for all real `p` and `x`, with `x / 0 = 0` when `p = 0` or `p = 1`.
 
 G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049, Methods, "Alignment, barcode assignment and
 UMI counting", define the multiplet rate of human–mouse mixtures as twice the rate of cell barcodes
-with significant counts from both species, the estimate for `p = 1 / 2`. -/
+with significant counts from both species, which is this estimate for `p = 1 / 2`. -/
 noncomputable def barnyardEstimator (p x : ℝ) : ℝ :=
   x / (2 * p * (1 - p))
 
@@ -143,9 +143,9 @@ private lemma poissonMeasure_real_Ici_two (r : ℝ≥0) :
   ring
 
 /-- **Multiplet fraction under Poisson loading.** If the number `N` of cells captured in a partition
-is Poisson with mean `r > 0`, the fraction of partitions with two or more cells among those with at
-least one is `m(r) = Pr(N ≥ 2 | N ≥ 1) = 1 - r / (e^r - 1)`; here `Po(r)[|Ici 1]` is the Poisson law
-conditioned on `N ≥ 1`, and `r` is a nonnegative real.
+is Poisson with mean `r > 0`, the multiplet fraction, the probability `m(r) = Pr(N ≥ 2 | N ≥ 1)`
+that a partition with at least one cell holds two or more, is `1 - r / (e^r - 1)`. Here `r` is a
+nonnegative real, and `Po(r)[|Ici 1]` is the Poisson law conditioned on `N ≥ 1`.
 
 G. X. Y. Zheng et al., Nat. Commun. 8 (2017), 14049, Results and Discussion, model the loading of
 cells into partitions as Poisson. -/
@@ -180,8 +180,8 @@ theorem strictMonoOn_multiplet_fraction_poisson :
   exact sub_lt_sub_left (strictAntiOn_div_exp_sub_one (show (0 : ℝ) < a from ha)
     (show (0 : ℝ) < b from hb) (show (a : ℝ) < b from hab)) 1
 
-/-- The remainder of the second-order expansion of `1 - r / (e^r - 1)` is at most `r ^ 3` on
-`(0, 1]`. -/
+-- The remainder of the second-order expansion of `1 - r / (e^r - 1)` is at most `r ^ 3` on
+-- `(0, 1]`.
 private lemma abs_one_sub_div_exp_sub_one_sub_le {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
     |1 - r / (exp r - 1) - (r / 2 - r ^ 2 / 12)| ≤ r ^ 3 := by
   have hE : r ≤ exp r - 1 := by linarith [add_one_le_exp r]
@@ -219,7 +219,8 @@ private lemma abs_one_sub_div_exp_sub_one_sub_le {r : ℝ} (hr0 : 0 < r) (hr1 : 
 
 /-- **Small-loading expansion of the Poisson multiplet fraction.** Under Poisson loading with mean
 `r`, the multiplet fraction `m(r) = Pr(N ≥ 2 | N ≥ 1)` satisfies
-`m(r) = r / 2 - r ^ 2 / 12 + O(r ^ 3)` as `r → 0⁺`, `r` ranging over the nonnegative reals. -/
+`m(r) = r / 2 - r ^ 2 / 12 + O(r ^ 3)` as `r` tends to `0` through positive values, `r` ranging
+over the nonnegative reals. -/
 theorem multiplet_fraction_poisson_sub_isBigO :
     (fun r : ℝ≥0 => Po(r)[|Ici 1].real (Ici 2) - ((r : ℝ) / 2 - (r : ℝ) ^ 2 / 12)) =O[𝓝[>] 0]
       fun r => (r : ℝ) ^ 3 := by
@@ -299,7 +300,7 @@ theorem doublet_mixing_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) {j : ℕ} (h
   have h2 : (1 - p) ^ j ≤ (1 - p) ^ 2 := pow_le_pow_of_le_one (by linarith) (by linarith) hj
   nlinarith
 
-theorem two_mul_mul_one_sub_lt {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {j : ℕ} (hj : 3 ≤ j) :
+theorem doublet_mixing_lt {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) {j : ℕ} (hj : 3 ≤ j) :
     2 * p * (1 - p) < 1 - p ^ j - (1 - p) ^ j := by
   have h1 : p ^ j < p ^ 2 := pow_lt_pow_right_of_lt_one₀ hp0 hp1 (by omega)
   have h2 : (1 - p) ^ j < (1 - p) ^ 2 :=
@@ -376,7 +377,7 @@ theorem tsum_mixing_eq_iff (ν : Measure ℕ) [IsFiniteMeasure ν] {p : ℝ} (hp
     rcases hj with hj | hj
     · rwa [show j + 1 + 2 = j + 3 by omega, measureReal_eq_zero_iff] at hj
     · exfalso
-      have := two_mul_mul_one_sub_lt hp0 hp1 (show 3 ≤ j + 1 + 2 by omega)
+      have := doublet_mixing_lt hp0 hp1 (show 3 ≤ j + 1 + 2 by omega)
       linarith
   · intro h j
     rcases j with _ | j
@@ -411,7 +412,7 @@ theorem measurableSet_mixed_barcode {N : Ω → ℕ} {A : Ω → Set ℕ} (hNm :
   exact MeasurableSet.iUnion fun j =>
     (hNm (measurableSet_singleton j)).inter (hAm (measurableSet_mixed j))
 
-/-- The law of total probability for a mixed barcode. -/
+-- The law of total probability for a mixed barcode.
 theorem measure_mixed {N : Ω → ℕ} {A : Ω → Set ℕ} {p : I} (hNm : Measurable N)
     (hAm : Measurable A) (hA : ∀ j, P (N ⁻¹' {j}) ≠ 0 → IsSetBernoulli A (Iio j) p P[|N ← j]) :
     P {ω | (∃ i < N ω, i ∈ A ω) ∧ ∃ i < N ω, i ∉ A ω} =
@@ -432,11 +433,11 @@ theorem measure_mixed {N : Ω → ℕ} {A : Ω → Set ℕ} {p : I} (hNm : Measu
     exact (hNm (measurableSet_singleton j)).inter (hAm (measurableSet_mixed j))
 
 /-- **Expected fraction of mixed barcodes.** Let the number `N` of cells in a partition have a law
-`μ` on `ℕ`, and let each cell be of species A independently with probability `p`. Observe `K ≥ 1`
-cell barcodes: the `k`-th has `N k` cells, with the law `μ[|Ici 1]` of the number of cells of a
-partition that holds at least one, and given `N k = j`, the set `A k` of its species-A cells among
-its cells `0, …, j - 1` has the law `setBer(Iio j, p)`; the barcodes need not be independent. Then
-the expected fraction `x` of these barcodes that are mixed, holding cells of both species, is
+`μ` on `ℕ`, and observe `K ≥ 1` cell barcodes, each from a partition that holds at least one cell:
+the `k`-th has `N k` cells, where `N k` has the law `μ[|Ici 1]`, and given `N k = j`, the set `A k`
+of its species-A cells among its cells `0, …, j - 1` has the law `setBer(Iio j, p)`, each cell being
+of species A independently with probability `p`; the barcodes need not be independent. Then the
+expected fraction `x` of these barcodes that are mixed, holding cells of both species, is
 `E[x] = Σ_{j ≥ 2} Pr(N = j | N ≥ 1) h_j(p)`, where `h_j(p) = 1 - p ^ j - (1 - p) ^ j`; the sum is
 written over `j + 2` for `j ≥ 0`. -/
 theorem integral_mixed_fraction {μ : Measure ℕ} {p : I} {K : ℕ} (hK : K ≠ 0)
@@ -497,11 +498,15 @@ theorem integral_mixed_fraction {μ : Measure ℕ} {p : I} {K : ℕ} (hK : K ≠
   · intro k _
     exact (integrable_const 1).indicator (hmeas k)
 
-/-- **The mixed-barcode fraction bounds the multiplet rate.** In the setting of
-`integral_mixed_fraction`, with a probability law `μ` of the number `N` of cells in a partition and
-`0 < p < 1`: the expected fraction `x` of mixed barcodes satisfies `E[x] ≥ 2p(1 - p) m`, where
-`m = Pr(N ≥ 2 | N ≥ 1)` is the multiplet rate, with equality exactly when no partition holds three
-or more cells, in the sense that `Pr(N ≥ 3) = 0`. -/
+/-- **The mixed-barcode fraction bounds the multiplet rate.** Let the number `N` of cells in a
+partition have a probability law `μ` on `ℕ`, and observe `K ≥ 1` cell barcodes, each from a
+partition that holds at least one cell: the `k`-th has `N k` cells, where `N k` has the law
+`μ[|Ici 1]`, and given `N k = j`, the set `A k` of its species-A cells among its cells
+`0, …, j - 1` has the law `setBer(Iio j, p)`, with `0 < p < 1`; the barcodes need not be
+independent. Then the expected fraction `x` of these barcodes that are mixed, holding cells of both
+species, satisfies `E[x] ≥ 2p(1 - p) m`, where `m = Pr(N ≥ 2 | N ≥ 1)` is the multiplet rate, with
+equality exactly when no partition holds three or more cells, in the sense that
+`Pr(N ≥ 3) = 0`. -/
 theorem le_integral_mixed_fraction {μ : Measure ℕ} [IsProbabilityMeasure μ] {p : I}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {K : ℕ} (hK : K ≠ 0) {N : Fin K → Ω → ℕ}
     {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k)) (hAm : ∀ k, Measurable (A k))
@@ -515,11 +520,14 @@ theorem le_integral_mixed_fraction {μ : Measure ℕ} [IsProbabilityMeasure μ] 
     cond_Ici_three_eq_zero_iff]
   exact ⟨le_tsum_mixing _ hp0.le hp1.le, Iff.rfl⟩
 
-/-- **Bias of the barnyard estimator.** In the setting of `integral_mixed_fraction`, with a
-probability law `μ` of the number `N` of cells in a partition and `0 < p < 1`, let `x` be the
-fraction of mixed barcodes among the `K ≥ 1` observed ones and `m̂ = x / (2p(1 - p))` the barnyard
-estimate of the multiplet rate `m = Pr(N ≥ 2 | N ≥ 1)`. Then `m̂` is unbiased, `E[m̂] = m`, when the
-multiplets are doublets, in the sense that `Pr(N ≥ 3) = 0`, and biased upward, `E[m̂] > m`,
+/-- **Bias of the barnyard estimator.** Let the number `N` of cells in a partition have a
+probability law `μ` on `ℕ`, and observe `K ≥ 1` cell barcodes, each from a partition that holds at
+least one cell: the `k`-th has `N k` cells, where `N k` has the law `μ[|Ici 1]`, and given
+`N k = j`, the set `A k` of its species-A cells among its cells `0, …, j - 1` has the law
+`setBer(Iio j, p)`, with `0 < p < 1`; the barcodes need not be independent. Let `x` be the fraction
+of these barcodes that are mixed, holding cells of both species. Then the barnyard estimate
+`m̂ = x / (2p(1 - p))` of the multiplet rate `m = Pr(N ≥ 2 | N ≥ 1)` is unbiased, `E[m̂] = m`, when
+the multiplets are doublets, in the sense that `Pr(N ≥ 3) = 0`, and biased upward, `E[m̂] > m`,
 otherwise. -/
 theorem integral_barnyardEstimator {μ : Measure ℕ} [IsProbabilityMeasure μ] {p : I}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {K : ℕ} (hK : K ≠ 0) {N : Fin K → Ω → ℕ}
@@ -543,12 +551,15 @@ theorem integral_barnyardEstimator {μ : Measure ℕ} [IsProbabilityMeasure μ] 
     rw [lt_div_iff₀ hc, mul_comm]
     exact lt_of_le_of_ne hle fun h => h3 (heq.1 h.symm)
 
-/-- **Under Poisson loading the barnyard estimator always overcounts.** If the number `N` of cells
-in a partition is Poisson with mean `r > 0`, partitions of three or more cells have positive
-probability. So in the setting of `integral_mixed_fraction`, with `μ = Po(r)` and `0 < p < 1`, the
-expected fraction `x` of mixed barcodes among the `K ≥ 1` observed ones satisfies
-`E[x] > 2p(1 - p) m(r)`, and the barnyard estimate `m̂ = x / (2p(1 - p))` satisfies `E[m̂] > m(r)`,
-where `m(r) = 1 - r / (e^r - 1)` is the multiplet fraction. -/
+/-- **Under Poisson loading the barnyard estimator always overcounts.** Let the number `N` of cells
+in a partition be Poisson with mean `r > 0`, and observe `K ≥ 1` cell barcodes, each from a
+partition that holds at least one cell: the `k`-th has `N k` cells, where `N k` has the law
+`Po(r)[|Ici 1]`, and given `N k = j`, the set `A k` of its species-A cells among its cells
+`0, …, j - 1` has the law `setBer(Iio j, p)`, with `0 < p < 1`; the barcodes need not be
+independent. Let `x` be the fraction of these barcodes that are mixed, holding cells of both
+species. Partitions of three or more cells have positive probability, so `E[x] > 2p(1 - p) m(r)`
+and the barnyard estimate `m̂ = x / (2p(1 - p))` satisfies `E[m̂] > m(r)`, where
+`m(r) = 1 - r / (e^r - 1)` is the multiplet fraction. -/
 theorem lt_integral_barnyardEstimator_of_poisson {r : ℝ≥0} (hr : 0 < r) {p : I}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) {K : ℕ} (hK : K ≠ 0) {N : Fin K → Ω → ℕ}
     {A : Fin K → Ω → Set ℕ} (hNm : ∀ k, Measurable (N k)) (hAm : ∀ k, Measurable (A k))
