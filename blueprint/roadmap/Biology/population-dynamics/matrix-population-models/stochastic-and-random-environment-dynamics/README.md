@@ -13,3 +13,7 @@ Invasion rates, stochastic persistence and exclusion, random-environment branchi
 - [Evolution of periodical life cycles](evolution-of-periodical-life-cycles/README.md)
 - [Floquet growth rate of periodic renewal equations](floquet-growth-rate-of-periodic-renewal-equations/README.md)
 - [Occupancy times in time-dependent stage-structured models](occupancy-times-in-time-dependent-stage-structured-models/README.md)
+
+## Further mathematical reading
+
+- [Long-run growth, invasion rates and stochastic persistence in fluctuating environments](population-dynamics-reading-guide.md)
