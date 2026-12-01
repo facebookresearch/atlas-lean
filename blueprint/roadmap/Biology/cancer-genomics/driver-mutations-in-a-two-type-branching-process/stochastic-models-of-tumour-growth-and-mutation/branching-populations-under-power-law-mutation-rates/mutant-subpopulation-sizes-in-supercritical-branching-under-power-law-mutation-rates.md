@@ -1,6 +1,6 @@
 # Mutant subpopulation sizes in supercritical branching populations under power-law mutation rates
 
-**Model.** Traits are the vertices $V$ of a finite directed graph $(V,E)$ with wild type $0$. A cell of trait $v$ divides at rate $\alpha(v)$ and dies at rate $\beta(v)$, with net growth rate $\lambda(v) = \alpha(v) - \beta(v)$ and $\lambda(0) > 0$; at each division, each daughter independently mutates along an edge $(v,u)$ with probability $\mu^{(n)}(v,u)$. Edges carry labels $\ell(v,u) > 0$ and the *power-law mutation regime* is
+**Model.** Traits are the vertices $V$ of a directed graph $(V,E)$ with wild type $0$, finite except in the infinite-path case of the first theorem (the source proves its Theorems 2.7 and 2.9 for finite graphs and applies Theorem 2.9 to the infinite path $V=\mathbb N_0$ in Corollary 2.10). A cell of trait $v$ divides at rate $\alpha(v)$ and dies at rate $\beta(v)$, with net growth rate $\lambda(v) = \alpha(v) - \beta(v)$ and $\lambda(0) > 0$; at each division, each daughter independently mutates along an edge $(v,u)$ with probability $\mu^{(n)}(v,u)$. Edges carry labels $\ell(v,u) > 0$ and the *power-law mutation regime* is
 
 $$n^{\ell(v,u)}\,\mu^{(n)}(v,u) \longrightarrow \mu(v,u) \in (0,\infty).$$
 

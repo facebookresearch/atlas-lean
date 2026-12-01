@@ -6,7 +6,7 @@ $$\lambda^{(K)}_n=K\,b(n/K),\qquad \mu^{(K)}_n=K\,d(n/K),$$
 
 with $b(0)=d(0)=0$, so that $0$ (extinction) is absorbing and reached almost surely. The fluid limit of $X^{(K)}/K$ on finite time intervals solves $\dot x=b(x)-d(x)$.
 
-**Assumptions.** $b(x)/x$ and $d(x)/x$ are positive, twice differentiable and increasing; $b(x)/d(x)\to0$ as $x\to\infty$; $b'(0)>d'(0)>0$ (so $0$ is a repelling fixed point); there is a unique $x_*>0$ with $b(x_*)=d(x_*)$, and $b'(x_*)\neq d'(x_*)$ (then $b'(x_*)<d'(x_*)$, so $x_*$ is attracting); plus the technical conditions $\int_{x_*/2}^\infty dx/d(x)<\infty$, $\sup_x(d'(x)/d(x)-1/x)<\infty$, $\log(d/b)$ increasing, $H(x)=\int_{x_*}^x\log\frac{d(s)}{b(s)}ds$ three times differentiable with $\sup_x(1+x^2)|H'''(x)|<\infty$, and $\log b(x)/x,\ \log d(x)/x\to0$ as $x\to\infty$. The logistic process $b(x)=\lambda x$, $d(x)=x(\mu+x)$ with $\lambda>\mu>0$ satisfies them, with $x_*=\lambda-\mu$.
+**Assumptions.** $b(x)/x$ and $d(x)/x$ are positive, twice differentiable and nondecreasing; $b(x)/d(x)\to0$ as $x\to\infty$; $b'(0)>d'(0)>0$ (so $0$ is a repelling fixed point); there is a unique $x_*>0$ with $b(x_*)=d(x_*)$, and $b'(x_*)\neq d'(x_*)$ (then $b'(x_*)<d'(x_*)$, so $x_*$ is attracting); plus the technical conditions $\int_{x_*/2}^\infty dx/d(x)<\infty$, $\sup_x(d'(x)/d(x)-1/x)<\infty$, $\log(d/b)$ increasing, $H(x)=\int_{x_*}^x\log\frac{d(s)}{b(s)}ds$ three times differentiable with $\sup_x(1+x^2)|H'''(x)|<\infty$, and $\log b(x)/x,\ \log d(x)/x\to0$ as $x\to\infty$. The logistic process $b(x)=\lambda x$, $d(x)=x(\mu+x)$ with $\lambda>\mu>0$ satisfies them, with $x_*=\lambda-\mu$.
 
 **Killed generator.** On sequences indexed by $n\ge1$,
 

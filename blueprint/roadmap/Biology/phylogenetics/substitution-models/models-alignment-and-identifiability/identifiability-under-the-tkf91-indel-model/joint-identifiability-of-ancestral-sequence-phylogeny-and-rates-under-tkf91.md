@@ -1,6 +1,6 @@
 # Joint identifiability of ancestral sequence, phylogeny and rates under the TKF91 model
 
-**Model (binary TKF91-type indel process).** Sequences are words over $\{0,1\}$ (or empty). With parameters $\lambda, \mu, \nu > 0$, $\lambda \ne \mu$, and a distribution $(\pi_0,\pi_1)$: each digit is substituted at rate $\nu$ by a digit drawn from $\pi$; each digit is deleted at rate $\mu$; and each digit gives birth at rate $\lambda$ to a new digit, drawn from $\pi$, inserted immediately to its right. On a rooted phylogeny $T$ with edge lengths, the root carries an unknown sequence $\vec x$ of length $M$ and the process runs independently along branches; $\mathcal{I}_u$ denotes the sequence at leaf $u$ and $t_u$ the root-to-leaf distance.
+**Model (binary TKF91-type indel process).** Sequences are words over $\{0,1\}$ (or empty). With parameters $\lambda, \mu, \nu > 0$, $\lambda \ne \mu$, and a distribution $(\pi_0,\pi_1)$ with $0<\pi_0<1$: each digit is substituted at rate $\nu$ by a digit drawn from $\pi$; each digit is deleted at rate $\mu$; and each digit gives birth at rate $\lambda$ to a new digit, drawn from $\pi$, inserted immediately to its right. On a rooted phylogeny $T$ with edge lengths, the root carries an unknown sequence $\vec x$ of length $M\ge1$ and the process runs independently along branches; $\mathcal{I}_u$ denotes the sequence at leaf $u$ and $t_u$ the root-to-leaf distance.
 
 **Theorem.**
 

@@ -6,7 +6,7 @@ $$\mathbb E\Big[\Big(\int_0^\infty\!\!\int_0^\infty g(s,\mathfrak a)\,W_{\mathrm
 
 These are the infection and recovery noises. Let $\hat\mu_0$ be the Gaussian limit of the initial fluctuations.
 
-**Theorem (functional central limit theorem).** Assume the initial-age conditions of the law of large numbers, $F \in C^1$ and $F(\mathfrak a) > 0$ for all $\mathfrak a > 0$, and $\hat\Upsilon^N \Rightarrow \hat\Upsilon$ in $D$. Then
+**Theorem (functional central limit theorem).** Assume the initial-age conditions of the law of large numbers, $F \in C^1$ and $F^c(\mathfrak a) = 1 - F(\mathfrak a) > 0$ for all $\mathfrak a > 0$, and $\hat\Upsilon^N \Rightarrow \hat\Upsilon$ in $D$. Then
 
 $$\{\hat\mu^N_t\}_{t\ge0} \Rightarrow \{\hat\mu_t\}_{t\ge0} \quad \text{in } D\big(\mathbb R_+, (H^1(\mathbb R_+))'\big),$$
 
@@ -26,7 +26,7 @@ Informally, $\partial_t\hat\mu + \partial_{\mathfrak a}\hat\mu = -h\hat\mu + \pa
 
 ## Expansion
 
-The fluctuation equation is the same transport-with-killing PDE as the deterministic limit, now with random inputs. New infections enter at age $0$ with the linearized rate $\hat\Upsilon$ plus Poisson noise of variance $\bar\Upsilon$, and recoveries add white noise whose intensity is the recovery flux $h\,\bar\mu$. The explicit solution is the same characteristic formula as in the deterministic case, applied to the Gaussian inputs $(\hat\mu_0, \hat\Upsilon, W_{\mathrm{inf}}, W_{\mathrm{rec}})$. These inputs are jointly Gaussian, and $\hat\mu_0, W_{\mathrm{inf}}, W_{\mathrm{rec}}$ are mutually independent. Tightness is proved in the dual Sobolev space $(H^1)'$. Uniqueness of the SPDE solution is proved only under the stronger smoothness assumption on $F$.
+The fluctuation equation is the same transport-with-killing PDE as the deterministic limit, now with random inputs. New infections enter at age $0$ with the linearized rate $\hat\Upsilon$ plus Poisson noise of variance $\bar\Upsilon$, and recoveries add white noise whose intensity is the recovery flux $h\,\bar\mu$. The explicit solution is the same characteristic formula as in the deterministic case, applied to the Gaussian inputs $(\hat\mu_0, \hat\Upsilon, W_{\mathrm{inf}}, W_{\mathrm{rec}})$. These inputs are jointly Gaussian, and $\hat\mu_0, W_{\mathrm{inf}}, W_{\mathrm{rec}}$ are mutually independent. Tightness is proved in the dual Sobolev space $(H^1)'$. Uniqueness of the SPDE solution is proved only under the stronger smoothness assumption on $F$. The source's Theorem 2.2 prints the hypothesis as "$F(\mathfrak{a})>0$ for all $\mathfrak{a}>0$"; its proofs divide by $F^c(\mathfrak a)$ and its tightness lemma assumes "$F^c(\mathfrak{a})>0$ for all $\mathfrak{a}>0$", so the page states $F^c(\mathfrak a)>0$.
 
 ## Sources
 

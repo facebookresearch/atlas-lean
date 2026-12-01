@@ -4,7 +4,7 @@
 
 $$\begin{aligned} \dot y_i &= -\delta_i y_i + (1-y_i)\sum_{j=1}^n \beta_{ij}\,y_j\,z_{ij},\\ \dot z_{ij} &= -\zeta_{ij}\,z_{ij}\,f^{br}_{ij}(y_i,y_j,\bar y) + \xi_{ij}(1-z_{ij})\,f^{cr}_{ij}(y_i,y_j,\bar y), \qquad \bar y = \frac1n\sum_j y_j, \end{aligned}$$
 
-with curing rates $\delta_i > 0$, infection rates $\beta_{ij} \ge 0$ forming an irreducible matrix, link-breaking and link-creation rates $\zeta_{ij}, \xi_{ij} > 0$, and awareness functions $f^{br}_{ij}$ (link breaking) and $f^{cr}_{ij}$ (link creation) that depend on local prevalences and the global mean prevalence.
+with curing rates $\delta_i > 0$, infection rates $\beta_{ij} \ge 0$ forming an irreducible matrix, link-breaking and link-creation rates $\zeta_{ij}, \xi_{ij} > 0$, and nonnegative awareness functions $f^{br}_{ij}$ (link breaking) and $f^{cr}_{ij}$ (link creation) that depend on local prevalences and the global mean prevalence, with $\zeta_{ij}f^{br}_{ij}(\mathbf 0)+\xi_{ij}f^{cr}_{ij}(\mathbf 0)>0$ for all $i,j$ (otherwise $z^{\mathrm{DFE}}_{ij}$ is $0/0$; in particular $f^{br}_{ij}(\mathbf 0)=0$ then forces $f^{cr}_{ij}(\mathbf 0)>0$).
 
 **Disease-free equilibrium and $R_0$.** At $y = 0$ the link densities are $z_{ij}^{\mathrm{DFE}} = \dfrac{\xi_{ij}f^{cr}_{ij}(\mathbf{0})}{\zeta_{ij}f^{br}_{ij}(\mathbf{0}) + \xi_{ij}f^{cr}_{ij}(\mathbf{0})}$. The next-generation matrix and basic reproduction number are
 

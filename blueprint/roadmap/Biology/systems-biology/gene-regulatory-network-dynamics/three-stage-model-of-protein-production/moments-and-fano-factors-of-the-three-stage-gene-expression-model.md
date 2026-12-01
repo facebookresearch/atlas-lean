@@ -1,6 +1,6 @@
 # Moments and Fano factors of the three-stage gene expression model
 
-In the classical three-stage model of protein production, a gene switches between an inactive state $I=0$ and an active state $I=1$ at rates $k_+$ ($0\to1$) and $k_-$ ($1\to0$); while active it produces mRNAs at rate $k_M$; each mRNA lives an $\mathrm{Exp}(\gamma_M)$ time and produces proteins at rate $k_P$; each protein lives an $\mathrm{Exp}(\gamma_P)$ time. The process $(I(t), M(t), P(t))$ is an irreducible Markov process on $\{0,1\}\times\mathbb{N}^2$ with a unique invariant law, which has finite second moments. If $(I,M,P)$ has this law, $\delta_+ = k_+/(k_+ + k_-)$ and $\Lambda = k_+ + k_-$, then
+In the classical three-stage model of protein production, a gene switches between an inactive state $I=0$ and an active state $I=1$ at rates $k_+$ ($0\to1$) and $k_-$ ($1\to0$); while active it produces mRNAs at rate $k_M$; each mRNA lives an $\mathrm{Exp}(\gamma_M)$ time and produces proteins at rate $k_P$; each protein lives an $\mathrm{Exp}(\gamma_P)$ time. With $k_+, k_M, \gamma_M, k_P, \gamma_P > 0$ and $k_- \ge 0$, the process $(I(t), M(t), P(t))$ has a unique invariant law, which has finite second moments. It is irreducible on $\{0,1\}\times\mathbb{N}^2$ when $k_- > 0$; when $k_- = 0$ the states with $I = 0$ are transient. If $(I,M,P)$ has this law, $\delta_+ = k_+/(k_+ + k_-)$ and $\Lambda = k_+ + k_-$, then
 
 $$\mathbb{E}(I) = \delta_+, \qquad \mathbb{E}(M) = \delta_+ \frac{k_M}{\gamma_M}, \qquad \mathbb{E}(P) = \delta_+ \frac{k_M k_P}{\gamma_M \gamma_P},$$
 

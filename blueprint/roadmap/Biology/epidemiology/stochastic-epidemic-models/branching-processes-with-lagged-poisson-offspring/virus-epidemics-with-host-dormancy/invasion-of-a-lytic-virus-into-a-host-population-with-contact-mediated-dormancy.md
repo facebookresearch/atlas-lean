@@ -8,6 +8,8 @@
 - infected hosts recover to active at rate $r$ or lyse at rate $v$, releasing $m$ virions;
 - dormant hosts resuscitate at rate $\sigma$ and die at rate $\kappa\mu_1$, $\kappa \ge 0$.
 
+As in the source, $q \in (0,1)$, $m \in \mathbb N$ with $m \ge 1$, and $C, D, r, v, \sigma, \mu_2 > 0$; in particular $r + v > 0$ and $(1-q)D\bar n_{1a} > 0$, which the formulas below and the irreducibility of $J_2$ use.
+
 Without virus the host settles at the rescaled density $\bar n_{1a} = (\lambda_1 - \mu_1)/C$.
 
 **Coexistence condition.** The large-$K$ limiting ODE has a positive coexistence equilibrium iff

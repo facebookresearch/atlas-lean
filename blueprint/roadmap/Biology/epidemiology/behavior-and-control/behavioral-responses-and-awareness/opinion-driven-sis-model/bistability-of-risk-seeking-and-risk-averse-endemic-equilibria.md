@@ -12,7 +12,7 @@ The square $\Omega = [0,1]\times[-1,1]$ is positively invariant. Assume $u_0 < 1
 **Statement.**
 
 1. *Threshold.* $(0,0)$ (indifferent infection-free) and $(1 - \delta/\bar\beta, 0)$ (indifferent endemic) are equilibria. The infection-free one is locally exponentially stable for $\bar\beta < \delta$ and unstable for $\bar\beta > \delta$; the indifferent endemic one is locally exponentially stable for $\delta < \bar\beta < \bar\beta^*$ and unstable for $\bar\beta > \bar\beta^*$. At $\bar\beta = \delta$ they exchange stability in a transcritical bifurcation, as in the standard SIS model.
-2. *SIS equivalence.* If $k_p, k_x, u_0 \in [0,1]$ (in particular $k_p \le 1$), with weak peer pressure $k_x < 1/3$, and $u_0$ is sufficiently small, these are the only equilibria, so steady states coincide with those of the SIS model.
+2. *SIS equivalence.* If $\bar\beta, \delta \in (0,1)$ (the parameter range of the source's Theorem IV.1), $k_p, k_x, u_0 \in [0,1]$ (in particular $k_p \le 1$), with weak peer pressure $k_x < 1/3$, and $u_0$ is sufficiently small, these are the only equilibria, so steady states coincide with those of the SIS model. Without a bound on $\bar\beta$ this fails: under $k_p + u_0 > 1$, for every $\bar\beta > \bar\beta^*$ one has $f_2(0^+) = (1-u_0)/k_p + \delta/\bar\beta - 1 < 0$ while $f_2(x) \to \infty$ as $x \to 1^-$, so an opinionated equilibrium with $x^* \in (0,1)$ exists.
 3. *Opinionated equilibria.* Opinionated endemic equilibria $(p^*,x^*)$, $x^* \ne 0$, are the roots of
 
     $$

@@ -10,7 +10,7 @@ In the Markovian SIR epidemic with contact rate $\beta$, recovery rate $\gamma$,
 
     $$R^{(\mathrm{ind})}_D = \frac{\pi f(\pi)}{1 - \pi + \pi f(\pi)} + (1-\pi)\frac{\beta}{\gamma+\delta} .$$
 
-    Unlike $R_D$, which can increase with $\pi$, $R^{(\mathrm{ind})}_D$ is strictly decreasing in $\pi \in [0,1]$.
+    Unlike $R_D$, which can increase with $\pi$, $R^{(\mathrm{ind})}_D$ is strictly decreasing in $\pi \in [0,1]$, with endpoint values given by continuous extension: $\pi f(\pi) \to 0$ as $\pi \to 0^+$, so $R^{(\mathrm{ind})}_D(0) = R_0$, and at $\pi = 1$ both $\pi f(\pi)$ and $1-\pi+\pi f(\pi)$ vanish, so $R^{(\mathrm{ind})}_D(1) := \lim_{\pi\to1^-}R^{(\mathrm{ind})}_D(\pi) = C/(1+C)$ with $C = \frac{1}{2\delta}\bigl(\beta-\gamma-\delta+\sqrt{(\beta+\gamma+\delta)^2-4\beta\gamma}\bigr)$.
 
 3. **Common threshold.** $R_D = R^{(\mathrm{ind})}_D = 1$ at $\pi = \pi_c$; both exceed $1$ for $\pi < \pi_c$ and both are below $1$ for $\pi > \pi_c$.
 

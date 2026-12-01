@@ -12,7 +12,7 @@ So, although the extinction rate $\rho^{(K)}_0$ is exponentially small in $K$, t
 
 $$\Big\|e^{\rho^{(K)}_0t}S^{(K)}_t\psi-\psi^{(K)}_0\,\langle\psi^{(K)}_0,\mathbf{1}\rangle_{\pi^{(K)}}\,\nu^{(K)}(\psi)\Big\|_{\ell^2(\pi^{(K)})}\le\|\psi\|_{\ell^2(\pi^{(K)})}\,e^{-(\rho^{(K)}_1-\rho^{(K)}_0)t}.$$
 
-For the $Q$-process (the process conditioned never to go extinct), with semigroup $R^{(K)}_tg=e^{\rho^{(K)}_0t}(\psi^{(K)}_0)^{-1}S^{(K)}_t(g\psi^{(K)}_0)$ and invariant law $\mathfrak{m}^{(K)}(g)=\nu^{(K)}(\psi^{(K)}_0g)$, correlations decay at the same rate: for $g_1,g_2\in\ell^2(\mathfrak{m}^{(K)})$,
+For the $Q$-process (the process conditioned never to go extinct), with semigroup $R^{(K)}_tg=e^{\rho^{(K)}_0t}(\psi^{(K)}_0)^{-1}S^{(K)}_t(g\psi^{(K)}_0)$ and invariant law $\mathfrak{m}^{(K)}(g)=\langle\psi^{(K)}_0,\mathbf 1\rangle_{\pi^{(K)}}\,\nu^{(K)}(\psi^{(K)}_0g)=\sum_n\pi^{(K)}_n\psi^{(K)}_0(n)^2g(n)$ (with $\|\psi^{(K)}_0\|_{\ell^2(\pi^{(K)})}=1$; the source prints $\mathfrak m^{(K)}(g)=\nu^{(K)}(\psi^{(K)}_0g)$, which has total mass $1/\langle\psi^{(K)}_0,\mathbf 1\rangle_{\pi^{(K)}}$), correlations decay at the same rate: for $g_1,g_2\in\ell^2(\mathfrak{m}^{(K)})$,
 
 $$\Big|\int R^{(K)}_tg_1\,g_2\,d\mathfrak{m}^{(K)}-\int g_1\,d\mathfrak{m}^{(K)}\int g_2\,d\mathfrak{m}^{(K)}\Big|\le\|g_1\|\,\|g_2\|\,e^{-(\rho^{(K)}_1-\rho^{(K)}_0)t}.$$
 
@@ -26,7 +26,7 @@ Hence relaxation times to quasi-stationarity converge to a finite limit as $K\to
 
 ## Expansion
 
-The limiting spectrum is $\{0\}\cup S_1\cup S_2$ with $S_1=(d'(x_*)-b'(x_*))\mathbb{Z}_{\ge0}$ and $S_2=(b'(0)-d'(0))\mathbb{Z}_{>0}$; its smallest nonzero point is the minimum of the two slopes, which is the limit of $\rho_1-\rho_0$ because $\rho_0\to0$. The slower of two mechanisms sets the relaxation: Ornstein–Uhlenbeck relaxation of fluctuations around $Kx_*$, or the decay of a near-extinction excursion governed by the linearized branching process. The bounds themselves are the spectral theorem for the self-adjoint killed generator, after projecting off the leading eigenvector; the $Q$-process statement follows by the Doob $h$-transform with $h=\psi^{(K)}_0$, which is an isometry between $\ell^2(\mathfrak{m}^{(K)})$ and $\ell^2(\pi^{(K)})$ up to the constant $\langle\psi^{(K)}_0,\mathbf{1}\rangle_{\pi^{(K)}}$.
+The limiting spectrum is $\{0\}\cup S_1\cup S_2$ with $S_1=(d'(x_*)-b'(x_*))\mathbb{Z}_{\ge0}$ and $S_2=(b'(0)-d'(0))\mathbb{Z}_{>0}$; its smallest nonzero point is the minimum of the two slopes, which is the limit of $\rho_1-\rho_0$ because $\rho_0\to0$. The slower of two mechanisms sets the relaxation: Ornstein–Uhlenbeck relaxation of fluctuations around $Kx_*$, or the decay of a near-extinction excursion governed by the linearized branching process. The bounds themselves are the spectral theorem for the self-adjoint killed generator, after projecting off the leading eigenvector; the $Q$-process statement follows by the Doob $h$-transform with $h=\psi^{(K)}_0$, which is an isometry from $\ell^2(\mathfrak{m}^{(K)})$ onto $\ell^2(\pi^{(K)})$, $g\mapsto\psi^{(K)}_0g$.
 
 ## Sources
 

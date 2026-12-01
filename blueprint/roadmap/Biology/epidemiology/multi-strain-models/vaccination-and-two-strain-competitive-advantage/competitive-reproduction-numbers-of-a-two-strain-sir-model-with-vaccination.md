@@ -7,7 +7,7 @@ $$\begin{aligned}
 \dot I_2 &= \tfrac{\beta_2}{N}(S + R)I_2 - \gamma I_2, & \dot R &= \gamma(I_1 + I_2) - \tfrac{\beta_2}{N}RI_2 + \lambda S - \alpha R,
 \end{aligned}$$
 
-with vaccination rate $\lambda$, recovery rate $\gamma$ and immunity loss rate $\alpha$.
+with transmission rates $\beta_1, \beta_2 > 0$, vaccination rate $\lambda \ge 0$, recovery rate $\gamma > 0$ and immunity loss rate $\alpha > 0$ (the source's parameter table takes $\gamma^{-1}, \alpha^{-1} > 0$ and $\lambda \ge 0$). The number $\mathcal R_{12}$ is used below only together with $\mathcal R_2 > 1$, i.e. $\beta_2 > \gamma$, which makes its denominator $\alpha + \beta_2 + \lambda - \gamma$ positive.
 
 **Result.** The strain-specific basic reproduction numbers and the competitive (invasion) reproduction numbers are
 

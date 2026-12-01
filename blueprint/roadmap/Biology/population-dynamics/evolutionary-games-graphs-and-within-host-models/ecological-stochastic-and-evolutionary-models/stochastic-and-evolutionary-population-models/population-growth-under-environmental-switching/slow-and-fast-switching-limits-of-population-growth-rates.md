@@ -11,7 +11,7 @@ where $A_1, \dots, A_N$ are $d \times d$ Metzler matrices (nonnegative off-diago
 1. *(Slow periodic.)* If all $A_i$ are irreducible, $\Lambda_p(\omega) = \sum_i \alpha_i \lambda(A_i) + c_{sp}\,\omega + o(\omega)$ as $\omega \to 0$, with $c_{sp} = \sum_{i=1}^N \ln(x_i^{\mathsf T} y_{i+1})$ (indices mod $N$).
 2. *(Fast periodic.)* $\Lambda_p(\omega) = \lambda(\bar A) + c_{fp}\,\omega^{-1} + o(\omega^{-1})$ as $\omega \to \infty$, with $c_{fp} = \bar y^{\mathsf T}\big(\tfrac12\sum_{i<j}\alpha_i\alpha_j[A_j, A_i]\big)\bar x$; for $N = 2$, $c_{fp} = 0$ and the correction is of order $\omega^{-2}$.
 3. *(Slow Markovian.)* If all $A_i$ are irreducible, $\Lambda_M(\omega) = \sum_i \alpha_i \lambda(A_i) + c_{sM}\,\omega + o(\omega)$ with $c_{sM} = \sum_{i,j}\alpha_i q_{ij}\ln(y_j^{\mathsf T}x_i)$.
-4. *(Fast Markovian.)* $\Lambda_M(\omega) = \lambda(\bar A) + c_{fM}\,\omega^{-1} + o(\omega^{-1})$ with $c_{fM} = \bar y^{\mathsf T}\big(\sum_{i,j}\alpha_i (Q - I)^{-1}_{ij} A_j(\bar x\bar y^{\mathsf T} - I)A_i\big)\bar x$.
+4. *(Fast Markovian.)* $\Lambda_M(\omega) = \lambda(\bar A) + c_{fM}\,\omega^{-1} + o(\omega^{-1})$ with $c_{fM} = \bar y^{\mathsf T}\big(\sum_{i,j}\alpha_i (Q - I)^{-1}_{ij} A_j(\bar x\bar y^{\mathsf T} - I)A_i\big)\bar x$, where $(Q-I)^{-1}$ is the group inverse of the singular matrix $Q-I$: the unique $X$ with $(Q-I)X(Q-I)=Q-I$, $X(Q-I)X=X$ and $X(Q-I)=(Q-I)X$.
 5. *(Metapopulations.)* For patch dynamics $A_\sigma = R_\sigma + L$ with diagonal growth rates $R_\sigma$ not all equal and irreducible dispersal matrix $L$: in the fast limit $c_{fM} > c_{fp} = 0$; in the slow limit, if $L$ is symmetric or $d = 2$, then $c_{sp} \le 0$ and $c_{sM} \le 0$, with equality iff all $x_i$ coincide.
 
 ## Expansion

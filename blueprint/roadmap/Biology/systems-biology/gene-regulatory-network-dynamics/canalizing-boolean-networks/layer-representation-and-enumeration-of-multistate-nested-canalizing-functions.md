@@ -10,7 +10,7 @@ and $f(x)=b_{n+1}$ when $x_{\sigma(j)}\notin S_j$ for all $j$. Such functions ar
 
 $$f=M_1\Big(M_2\big(\cdots\big(M_{r-1}(B_{r+1}M_r+B_r)+B_{r-1}\big)\cdots\big)+B_2\Big)+B_1,$$
 
-where $M_i=\prod_{j=1}^{k_i}Q_{S_{i_j}}(x_{i_j})$ are products of indicators over disjoint variable sets that partition $\{1,\dots,n\}$ ($k_i\ge1$, $k_1+\cdots+k_r=n$), $B_1\in\mathbb{F}_p$, $B_2,\dots,B_{r+1}\ne0$, and $B_{r+1}+B_r\ne0$ whenever $k_r=1$. The *layer number* $r$ is therefore an invariant of $f$. Variables can be reordered only within a layer, and $r$ can be read off the canalized outputs $\beta=(b_1,\dots,b_{n+1})$ as the number of maximal constant blocks of $(b_1,\dots,b_n)$.
+where $M_i=\prod_{j=1}^{k_i}Q_{S_{i_j}}(x_{i_j})$ are products of indicators over disjoint variable sets that partition $\{1,\dots,n\}$ ($k_i\ge1$, $k_1+\cdots+k_r=n$), $B_1\in\mathbb{F}_p$, $B_2,\dots,B_{r+1}\ne0$, and $B_{r+1}+B_r\ne0$ whenever $k_r=1$. The *layer number* $r$ is therefore an invariant of $f$. Variables can be reordered only within a layer, and $r$ can be read off the canalized outputs $\beta=(b_1,\dots,b_{n+1})$ as the number of maximal constant blocks of $(b_1,\dots,b_n)$, once $\beta$ is normalized so that $b_{n+1}\ne b_{n-1}$. If $b_{n+1}=b_{n-1}$, replacing $S_n$ by $S_n^c$ and swapping $b_n,b_{n+1}$ leaves $f$ unchanged (Proposition 2.5 of the source) and gives this form. Without the normalization the count can be off by one: for $p=2$, $n=2$, $S_1=S_2=\{0\}$, $\beta=(0,1,0)$, $f=x_1(x_2+1)$ has $r=1$. The source's Corollary 3.6(2) ($\beta=\beta'$) conflicts with its Proposition 2.5.
 
 **Corollary (closed-form count).** For $n\ge2$ the number of NCFs over $\mathbb{F}_p$ in $n$ variables is
 

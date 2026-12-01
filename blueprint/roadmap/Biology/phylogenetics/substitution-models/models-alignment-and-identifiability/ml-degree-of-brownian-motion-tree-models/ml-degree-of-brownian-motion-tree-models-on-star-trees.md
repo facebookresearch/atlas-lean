@@ -20,7 +20,7 @@ for the star tree this is $\prod_{i=0}^n\theta_i\,\big(\sum_{i=0}^n\theta_i\big)
 
 $$\frac{1}{\theta_i} + \frac{n-1}{\theta_0+\cdots+\theta_n} - \sum_{j\ne i} c_{ij}\theta_j = 0,\qquad i = 0,\ldots,n,$$
 
-with $c_{0j} = s_{jj}$ and $c_{ij} = s_{ii}+s_{jj}-2s_{ij}$ for $i > 0$.
+with $c_{0j} = c_{j0} = s_{jj}$ and $c_{ij} = s_{ii}+s_{jj}-2s_{ij}$ for $i, j > 0$.
 
 ## Expansion
 

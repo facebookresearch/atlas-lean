@@ -6,7 +6,7 @@ $$\frac{dx}{dt}=x\Big(1-\frac x\gamma\Big)-\frac{xy}{1+\alpha\xi+x},\qquad \frac
 
 with pest carrying capacity $\gamma$, conversion efficiency $\beta$, predator mortality $\delta$ and competition coefficient $c>0$. The pest-free state is $(0,y^*)$ with $y^*=\big((\beta-\delta\alpha)\xi-\delta\big)/\big(c\xi(1+\alpha\xi)\big)$.
 
-**Theorem.** Assume $\dfrac{\delta}{\beta-\delta\alpha}<\xi<\dfrac1{1-\alpha}$ and define
+**Theorem.** Assume $\alpha<1$, $\beta>\delta\alpha$ and $\dfrac{\delta}{\beta-\delta\alpha}<\xi<\dfrac1{1-\alpha}$, and define
 
 $$c_2^*=\frac{4\gamma(\beta-\delta)}{\xi(1+\alpha\xi+\gamma)^2},\qquad c_3^*=\frac{(\beta-\delta\alpha)\xi-\delta}{\xi(1+\alpha\xi)^2}.$$
 
@@ -22,7 +22,7 @@ For $\xi>1/(1-\alpha)$, increasing $c$ through $c_3^*$ is a transcritical bifurc
 
 ## Expansion
 
-The quadratic loss $c\xi y^2$ caps predator density at $y^*$, removing the blow-up. Linearizing at $(0,y^*)$, the pest's invasion rate is $1-y^*/(1+\alpha\xi)$, which is negative exactly when $c<c_3^*$; so weak competition keeps the predator dense enough to exclude the pest, while strong competition lets the pest invade. Interior equilibria are roots of a cubic obtained by intersecting the hump-shaped pest nullcline with the predator nullcline, which is concave down for $\xi<1/(1-\alpha)$; the discriminant governs whether one, two or three intersections exist. Biocontrol therefore succeeds with bounded predators only for an intermediate window of additional food and sufficiently weak food-induced competition.
+The quadratic loss $c\xi y^2$ keeps the predator density bounded ($\limsup y \le (\beta-\delta)/(c\xi)$; with pests present it can exceed $y^*$), removing the blow-up. Linearizing at $(0,y^*)$, the pest's invasion rate is $1-y^*/(1+\alpha\xi)$, which is negative exactly when $c<c_3^*$; so weak competition keeps the predator dense enough to exclude the pest, while strong competition lets the pest invade. Interior equilibria are roots of a cubic obtained by intersecting the hump-shaped pest nullcline with the predator nullcline, which is concave down for $\xi<1/(1-\alpha)$; the discriminant governs whether one, two or three intersections exist. Biocontrol therefore succeeds with bounded predators only for an intermediate window of additional food and sufficiently weak food-induced competition.
 
 ## Sources
 

@@ -14,7 +14,7 @@ Species with $b_i = a_i$ sit at $x_i = \kappa_i/c_i$ at steady state and can be 
 
 1. if $a_+ = 0$, there is exactly one positive steady state, and it is nondegenerate;
 2. if $a_- = 0$ and $a_+ > 0$, there are at most two positive nondegenerate steady states if $a_+ > 1$ and at most one if $a_+ = 1$;
-3. if $a_+ > 0$ and $a_- > 0$, there are at most three positive steady states if $a_+ > 1$ and exactly one otherwise; three occur exactly when $h'$ has a root $\xi \in (0,k_-)$, $h''$ has a root $y^* \in (0,\xi)$, and the tangent line to $h$ at $y^*$ is non-positive at $0$.
+3. if $a_+ > 0$ and $a_- > 0$, there are at most three positive steady states if $a_+ > 1$ and exactly one otherwise; for fixed $k_i$, some value of $K$ (equivalently, some choice of the outflow constants $c_i$) gives three exactly when $h'$ has a root $\xi \in (0,k_-)$, $h''$ has a root $y^* \in (0,\xi)$, and the tangent line to $h$ at $y^*$ is non-positive at $0$; for a given $K$ there may still be only one (the source's Theorem 3.6(ii) prints "There are three solutions if and only if", but its proof only produces suitable $\kappa$).
 
 **Theorem (stability).**
 

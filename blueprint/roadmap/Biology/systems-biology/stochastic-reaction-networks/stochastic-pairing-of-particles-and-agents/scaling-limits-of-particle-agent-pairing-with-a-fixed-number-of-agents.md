@@ -6,7 +6,9 @@
 
 1. *(Overloaded case, $C^N_Z/N \to r < 1$.)* If $F^N(0)/N \to \bar f_0$ with $\sum_j \bar f_{0,j} = 1 - r$ and the initial number of free agents is fixed, then $F^N(t)/N$ converges to the solution of
 
-    $$\dot f_j = \lambda_j f_j\,\frac{\langle \eta, c - f\rangle}{\langle \lambda, f\rangle} - \eta_j(c_j - f_j),$$
+    $$\dot f_j = \eta_j(c_j - f_j) - \lambda_j f_j\,\frac{\langle \eta, c - f\rangle}{\langle \lambda, f\rangle},$$
+
+    (the source's (25) prints the right-hand side with the opposite sign; its own integral relation (23) gives the sign used here: splitting adds free particles and pairing removes them),
 
     whose equilibrium is $f_{j,\infty} = \dfrac{\eta_j c_j}{\eta_j + \lambda_j h_\infty}$, where $h_\infty = \phi(1 - r)$ and $\phi(y)$ is the unique solution of $\sum_j \frac{\rho_j c_j}{\rho_j + \phi(y)} = y$. The number of free agents stays of order one, and $h_\infty$ is its effective mean level.
 

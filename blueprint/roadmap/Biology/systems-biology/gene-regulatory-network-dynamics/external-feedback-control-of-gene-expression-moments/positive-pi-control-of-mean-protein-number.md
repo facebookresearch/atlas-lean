@@ -8,7 +8,7 @@ Actuate the transcription rate (e.g. by light-induced transcription) with the po
 
 $$k_r(t) = u(t) = \varphi\Big(k_1(\mu_* - x_2(t)) + k_2\int_0^t(\mu_* - x_2(s))\,ds\Big), \qquad \varphi(v) = \max\{0, v\},$$
 
-for a reference mean protein number $\mu_* \ge 0$. The closed loop has the equilibrium $x_2^* = \mu_*$, $x_1^* = \mu_*\gamma_p/k_p$, $u^* = \mu_*\gamma_p\gamma_r/k_p$, integral state $I^* = u^*/k_2$ (Property 3): zero steady-state error.
+for a reference mean protein number $\mu_* > 0$. The source's Property 3 allows $\mu_* \ge 0$, but its stability proofs use $u^* > 0$; for $\mu_* = 0$ every $(x_1,x_2,I)=(0,0,I)$ with $I \le 0$ is an equilibrium, so none is asymptotically stable. The closed loop has the equilibrium $x_2^* = \mu_*$, $x_1^* = \mu_*\gamma_p/k_p$, $u^* = \mu_*\gamma_p\gamma_r/k_p$, integral state $I^* = u^*/k_2$ (Property 3): zero steady-state error.
 
 **Lemma 4 (local, nominal).** For known $k_p, \gamma_p, \gamma_r > 0$, the equilibrium is locally exponentially stable if and only if
 

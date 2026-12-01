@@ -15,7 +15,7 @@ which is the pathwise version of the chemical master equation. Here, with $W_r(x
 
 **Theorem.**
 
-1. *(Moments.)* Under 1–2, for every integer $p \ge 1$, $\mathbb{E}\|X_t\|_l^p \le (\|X_0\|_l^p + 1)e^{Ct} - 1$ with $C$ depending on the constants and $p$; under 1 alone, $\mathbb{E}\|X_t\|_l \le \|X_0\|_l e^{\alpha_+ t} + A(e^{\alpha_+ t} - 1)/\alpha_+$ with $\alpha_+ = \alpha \vee 0$.
+1. *(Moments.)* Under 1–2, for every integer $p \ge 1$, $\mathbb{E}\|X_t\|_l^p \le (\|X_0\|_l^p + 1)e^{Ct} - 1$ with $C$ depending on the constants and $p$; under 1 alone, $\mathbb{E}\|X_t\|_l \le \|X_0\|_l e^{\alpha_+ t} + A(e^{\alpha_+ t} - 1)/\alpha_+$ with $\alpha_+ = \alpha \vee 0$, the last term read as its limit $At$ when $\alpha_+ = 0$ (the source's Proposition 4.2 prints the same quotient, which is $0/0$ for $\alpha \le 0$).
 2. *(Existence.)* Under 1–2 with $\beta_2 = 0$, if $\|X_0\|_l^p$ is integrable then the solution has $p$ finite moments on bounded time intervals; if $\beta_2 > 0$ the same holds when $\|X_0\|_l^{p+1}$ is integrable.
 3. *(Uniqueness.)* Under 1–4, two coupled paths with the same initial state coincide.
 4. *(Ergodic moment bound.)* Under 1–2, if $\alpha + \beta_2(p - 1) \le -\kappa_p < 0$ then $\mathbb{E}\|X_t\|_l^p$ stays bounded as $t \to \infty$.

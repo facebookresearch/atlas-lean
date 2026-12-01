@@ -2,9 +2,9 @@
 
 **Model.** An asexual population carries a trait on the torus $\mathbb T=\mathbb R/\mathbb Z$, discretized on the grid $\mathcal X_K=\{i\delta_K:0\le i<1/\delta_K\}$. An individual with trait $x$ gives birth to a clone at rate $b(x)$, dies at rate $d(x)$, and gives birth to a mutant with trait $y\in\mathcal X_K$ at rate
 
-$$p(x)\,\delta_K\log K\;G\bigl(\overline{y-x}\,\log K\bigr),$$
+$$p(x)\,\delta_K\log K\;G\bigl(\overline{x-y}\,\log K\bigr),$$
 
-where $\overline z\in[-\tfrac12,\tfrac12)$ is $z$ modulo $1$. So mutations occur at rate close to $p(x)$ with steps of order $1/\log K$. Let $N^K_i(t)$ be the number of individuals with trait $i\delta_K$ and define the log-scale exponents
+where $\overline z\in[-\tfrac12,\tfrac12)$ is $z$ modulo $1$. So mutations occur at rate close to $p(x)$ with steps of order $1/\log K$; $G$ is evaluated at (parent trait minus mutant trait) times $\log K$. The source's model display prints $G((\overline{y-x})\log K)$, but its drift computations and its Hamilton–Jacobi equation use $G$ at parent minus mutant; with the printed convention and an asymmetric $G$ the limit would carry $e^{-h\partial_x\beta}$ instead of $e^{h\partial_x\beta}$. Let $N^K_i(t)$ be the number of individuals with trait $i\delta_K$ and define the log-scale exponents
 
 $$\beta^K_i(t)=\frac{\log N^K_i(t\log K)}{\log K}\qquad(\beta^K_i(t)=0\text{ if }N^K_i(t\log K)=0),$$
 
@@ -18,7 +18,7 @@ $$\partial_t\beta(t,x)=b(x)-d(x)+p(x)\int_{\mathbb R}G(h)\,e^{h\,\partial_x\beta
 
 ## Expansion
 
-Without mutation each subpopulation is a supercritical branching process and $\beta$ grows at rate $b-d$; a subpopulation of size $K^{\beta(x)}$ also seeds trait $x+h/\log K$ at rate about $p(x)G(h)K^{\beta(x)}$, which on the $\log K$ scale feeds the neighbour at the exponential rate $e^{h\partial_x\beta}$. The proof proves tightness by controlling the discrete gradients $(\beta^K_{i+1}-\beta^K_i)/\delta_K$ through martingale and branching comparisons, then identifies every limit point as a viscosity sub- and supersolution and concludes by uniqueness. This derives directly from the individual-based model the Hamilton–Jacobi dynamics that the PDE theory of concentration in selection–mutation equations obtains only after a deterministic limit, without passing through large-population PDEs.
+Without mutation each subpopulation is a supercritical branching process and $\beta$ grows at rate $b-d$; a subpopulation of size $K^{\beta(x)}$ also seeds trait $x-h/\log K$ at rate about $p(x)G(h)K^{\beta(x)}$, which on the $\log K$ scale feeds the neighbour at the exponential rate $e^{h\partial_x\beta}$. The proof proves tightness by controlling the discrete gradients $(\beta^K_{i+1}-\beta^K_i)/\delta_K$ through martingale and branching comparisons, then identifies every limit point as a viscosity sub- and supersolution and concludes by uniqueness. This derives directly from the individual-based model the Hamilton–Jacobi dynamics that the PDE theory of concentration in selection–mutation equations obtains only after a deterministic limit, without passing through large-population PDEs.
 
 ## Sources
 

@@ -10,7 +10,7 @@ $$\hat\delta = \delta - \frac{\beta\xi}{1 + \alpha\xi},$$
 
 the predator's effective death rate once the AF is accounted for at zero pest density.
 
-**Theorem.** Suppose a positive coexistence equilibrium exists (so $\hat\delta > 0$) and $\beta > \hat\delta$. If
+**Theorem.** Suppose $\hat\delta > 0$ and a positive coexistence equilibrium exists (together these force $\beta > \delta > \hat\delta$; a positive equilibrium alone does not give $\hat\delta > 0$). If
 
 $$\gamma < \frac{(1 + \alpha\xi)(\beta + \hat\delta)}{\beta - \hat\delta},$$
 

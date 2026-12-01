@@ -18,15 +18,15 @@ $$\hat\theta^N_0=\frac{-\int_0^T\langle(-\Delta)^{1+2\alpha}X^N_t,\mathrm dX^N_t
 
 1. $\hat\theta^N_0\to\theta_0$ in probability;
 2. if $\eta\le1+d/2$, then $N^r(\hat\theta^N_0-\theta_0)\to0$ in probability for every $r<\eta/d$;
-3. if $\eta>1+d/2$, then $N^{1/2+1/d}(\hat\theta^N_0-\theta_0)\Rightarrow\mathcal N(0,V)$ with
+3. if $\eta>1+d/2$ and $\alpha>\gamma-d/8-1/4$ (equivalently $8\alpha-8\gamma+d+2>0$), then $N^{1/2+1/d}(\hat\theta^N_0-\theta_0)\Rightarrow\mathcal N(0,V)$ with
 
-    $$V=\frac{2\theta_0\,(4\alpha-4\gamma+d+2)^2}{T\,d\,\Lambda^{2\alpha-2\gamma+1}\,(8\alpha-8\gamma+d+2)}.$$
+    $$V=\frac{2\theta_0\,(4\alpha-4\gamma+d+2)^2}{T\,d\,\Lambda\,(8\alpha-8\gamma+d+2)}.$$
 
-For the activator–inhibitor model, the reaction estimates are bounded in probability and: in $d=1$ with $\gamma-3/4<\alpha\le\gamma$, $\hat\theta^N_0$ is consistent and asymptotically normal as in 3; in $d=2$ with $\gamma-1<\alpha<\gamma$, it is consistent with $N^r(\hat\theta^N_0-\theta_0)\to0$ for every $r<1$. So the diffusivity of the activator is identifiable in finite time from high spatial resolution alone, while the reaction parameters in general are not.
+For the activator–inhibitor model, the reaction estimates are bounded in probability and: in $d=1$ with $\gamma-3/4<\alpha\le\gamma$, $\hat\theta^N_0$ is consistent, and asymptotically normal as in 3 when moreover $\alpha>\gamma-3/8$ (the source states asymptotic normality on all of $\gamma-3/4<\alpha\le\gamma$, but there its variance formula gives $V\le0$ when $\alpha\le\gamma-3/8$); in $d=2$ with $\gamma-1<\alpha<\gamma$, it is consistent with $N^r(\hat\theta^N_0-\theta_0)\to0$ for every $r<1$. So the diffusivity of the activator is identifiable in finite time from high spatial resolution alone, while the reaction parameters in general are not.
 
 ## Expansion
 
-Inserting the dynamics into the estimator splits the error into two bias terms from the nonlinearity and a martingale term. The denominator grows like $N^{\frac2d(2\alpha-2\gamma+1)+1}$; the extra smoothness $\eta$ of $F$ makes the bias terms smaller by a factor $N^{-\eta/d}$, and the martingale term, normalized by its quadratic variation, obeys a central limit theorem. Comparing the two rates gives the three regimes.
+Inserting the dynamics into the estimator splits the error into two bias terms from the nonlinearity and a martingale term. The denominator grows like $N^{\frac2d(2\alpha-2\gamma+1)+1}$; the extra smoothness $\eta$ of $F$ makes the bias terms smaller by a factor $N^{-\eta/d}$, and the martingale term, normalized by its quadratic variation, obeys a central limit theorem. Comparing the two rates gives the three regimes. The source's Theorem 5 prints "$V = 2\theta_0(4\alpha-4\gamma+d+2)^2 / (Td\Lambda^{2\alpha-2\gamma+1}(8\alpha-8\gamma+d+2))$". Its proof gives $V=C_{2\alpha-\gamma}/C_\alpha^2$ with Lemma 4's $C_\alpha = T\Lambda^{2\alpha-2\gamma+1}d/(2\theta(4\alpha-4\gamma+2+d))$, whose $\Lambda$-power is $(4\alpha-4\gamma+1)-2(2\alpha-2\gamma+1)=-1$. So the page writes $\Lambda$ in place of $\Lambda^{2\alpha-2\gamma+1}$; the two agree at $\alpha=\gamma$.
 
 ## Sources
 

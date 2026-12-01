@@ -1,6 +1,6 @@
 # Lyapunov limit of the non-equilibrium potential under power-like kinetics
 
-**Setting.** Let $\{\mathcal S, \mathcal C, \mathcal R\}$ be a reaction network with rate constants $\{\kappa_k\}$ whose deterministic mass-action model is complex balanced with equilibrium $c \in \mathbb R^m_{>0}$. Assume each association function $\theta_i : \mathbb Z \to \mathbb R_{\ge 0}$ satisfies $\theta_i(x) = 0$ for $x \le 0$ and behaves like a power at infinity:
+**Setting.** Let $\{\mathcal S, \mathcal C, \mathcal R\}$ be a reaction network with rate constants $\{\kappa_k\}$ whose deterministic mass-action model is complex balanced with equilibrium $c \in \mathbb R^m_{>0}$. Assume each association function $\theta_i : \mathbb Z \to \mathbb R_{\ge 0}$ satisfies $\theta_i(x) = 0$ for $x \le 0$, $\theta_i(x) > 0$ for $x \ge 1$, and behaves like a power at infinity:
 
 $$\lim_{x\to\infty}\frac{\theta_i(x)}{x^{d_i}} = A_i, \qquad d, A \in \mathbb R^m_{>0}.$$
 

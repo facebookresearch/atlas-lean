@@ -17,8 +17,8 @@ In the extended model, paused particles are deposited into the membrane, $(P_i, 
 
     so the wavefront spreads diffusively around the reduced mean speed.
 
-3. *(Equilibrium without deposition.)* The stationary distribution has all $Q_i \sim \mathrm{Poisson}(q_0)$ and $P_i \sim \mathrm{Poisson}(k_1q_0/k_2)$, mutually independent: the axon is homogeneous at equilibrium.
-4. *(Equilibrium with deposition.)* With $\rho = \frac{r(k_2 + k_3)}{(r + k_1)(k_2 + k_3) - k_1k_2}$, the stationary distribution has independent
+3. *(Equilibrium without deposition.)* If $k_2 > 0$, the stationary distribution has all $Q_i \sim \mathrm{Poisson}(q_0)$ and $P_i \sim \mathrm{Poisson}(k_1q_0/k_2)$, mutually independent: the axon is homogeneous at equilibrium.
+4. *(Equilibrium with deposition.)* If $k_3 > 0$ and $\tau > 0$, then with $\rho = \frac{r(k_2 + k_3)}{(r + k_1)(k_2 + k_3) - k_1k_2}$, the stationary distribution has independent
 
     $$Q_i \sim \mathrm{Poisson}(q_0\rho^i),\quad P_i \sim \mathrm{Poisson}\Big(\frac{k_1}{k_2+k_3}q_0\rho^i\Big),\quad D_i \sim \mathrm{Poisson}\Big(\frac{k_1k_3\tau}{k_2+k_3}q_0\rho^i\Big),$$
 

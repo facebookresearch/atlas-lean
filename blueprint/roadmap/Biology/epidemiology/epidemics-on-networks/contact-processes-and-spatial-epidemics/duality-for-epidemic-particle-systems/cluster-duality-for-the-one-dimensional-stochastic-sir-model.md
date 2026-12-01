@@ -15,7 +15,7 @@ $$
 d\bigl(\eta,(r,n,i)\bigr) = \bigl[\eta^I_{r-1}\mathbf{1}_{i=G} + \eta^R_{r-1}\mathbf{1}_{i=J}\bigr]\prod_{j=0}^{n-1}\eta^S_{r+j}\,\eta^I_{r+n}, \qquad d(\eta,\partial) = 0,
 $$
 
-to a biased random walk on two layers $\mathbb{Z}\times\mathbb{N}\times\{G,J\}$ with a trap $\partial$, with transitions
+to a biased random walk on two layers $\mathbb{Z}\times\mathbb{N}\times\{G,J\}$, $\mathbb{N} = \{1,2,\dots\}$ (cluster lengths $n \ge 1$, as in the source), with a trap $\partial$, with transitions
 
 $$
 (r,n,i) \to (r,n+1,i) \ \text{at rate } \beta, \quad (r,n,G) \to (r-1,n+1,G) \ \text{at rate } \beta, \quad (r,n,J) \to (r,n,G) \ \text{at rate } \gamma, \quad (r,n,G) \to \partial \ \text{at rate } 2\gamma .
