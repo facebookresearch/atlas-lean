@@ -33,10 +33,11 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 The tests translate and dilate the unit sphere of a subspace inside the ambient unit sphere.
 The weighted functional lower-integrates on the subspace sphere, even for nonmeasurable inputs.
-A fixed-horizon stream binds finite-state PMFs along exact labelled rows. Its terminal output
-measure mixes the statewise ambient probability measures. Borel transition atoms and statewise
-unit concentration are separate conditions; the latter is for angular suffix bounds, not for
-Euclidean-radius bounds. There are no stopping actions or assumptions about joint seed experiments.
+A fixed-horizon stream binds state PMFs along exact labelled rows. On a countable state type
+with measurable singletons, its terminal output measure mixes the statewise ambient probability
+measures. Borel transition atoms and statewise unit concentration are separate conditions; the
+latter is for angular suffix bounds, not for Euclidean-radius bounds. There are no stopping
+actions or assumptions about joint seed experiments.
 
 ## References
 
@@ -98,10 +99,27 @@ theorem coe_point (u : Metric.sphere (0 : A.space) 1) :
     (A.point u : EuclideanSpace ℝ (Fin d)) =
       A.center + A.radius • (u.val : EuclideanSpace ℝ (Fin d)) := rfl
 
-private theorem measurable_point : Measurable A.point := by
+/-- **Continuity of the affine point map.** The map from the test subspace's unit sphere to
+the ambient unit sphere is continuous. -/
+theorem continuous_point : Continuous A.point := by
   have hc : Continuous (fun u : Metric.sphere (0 : A.space) 1 ↦
       (u.val : EuclideanSpace ℝ (Fin d))) := continuous_subtype_val.comp continuous_subtype_val
-  exact (continuous_const.add (hc.const_smul A.radius)).measurable.subtype_mk
+  exact (continuous_const.add (hc.const_smul A.radius)).subtype_mk _
+
+/-- **Injectivity of the affine point map.** Distinct unit vectors in the test subspace give
+distinct points on the ambient unit sphere. -/
+theorem point_injective : Function.Injective A.point := by
+  intro u v huv
+  have h := congrArg Subtype.val huv
+  rw [A.coe_point, A.coe_point] at h
+  exact Subtype.ext (Subtype.ext ((smul_right_injective _ A.radius_pos.ne') (add_left_cancel h)))
+
+/-- **Measurable embedding of an affine subsphere.** The affine point map is a measurable
+embedding from the subspace unit sphere into the ambient unit sphere. -/
+theorem measurableEmbedding_point : MeasurableEmbedding A.point := by
+  let : ProperSpace A.space := FiniteDimensional.proper_real A.space
+  let : CompactSpace (Metric.sphere (0 : A.space) 1) := Metric.sphere.compactSpace 0 1
+  exact (A.continuous_point.isClosedEmbedding A.point_injective).measurableEmbedding
 
 private noncomputable def directionLaw : Measure (Metric.sphere (0 : A.space) 1) :=
   let σ := (volume : Measure A.space).toSphere
@@ -119,7 +137,7 @@ theorem law_apply {s : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1)}
     (hs : MeasurableSet s) :
     A.law s = ((volume : Measure A.space).toSphere Set.univ)⁻¹ *
       (volume : Measure A.space).toSphere (A.point ⁻¹' s) := by
-  rw [law, Measure.map_apply (measurable_point A) hs]
+  rw [law, Measure.map_apply A.continuous_point.measurable hs]
   rfl
 
 /-- **Positive-dimensional affine test probability.** For `0 < n` the affine test measure
@@ -147,12 +165,12 @@ dimension zero. See `SubsphereCurrent.lean`, lines 163–165. -/
 noncomputable def lowerMean (g : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 → ℝ≥0∞) : ℝ≥0∞ :=
   ∫⁻ u, g (A.point u) ∂(directionLaw A)
 
-/-- **Pushforward formula for the lower mean.** For a measurable integrand, the lower mean is
-its integral against the affine test measure on the ambient sphere. -/
+/-- **Pushforward formula for the lower mean.** For any integrand, the lower mean is its lower
+integral against the affine test measure on the ambient sphere. -/
 theorem lowerMean_eq_lintegral_law
-    {g : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 → ℝ≥0∞} (hg : Measurable g) :
+    (g : Metric.sphere (0 : EuclideanSpace ℝ (Fin d)) 1 → ℝ≥0∞) :
     A.lowerMean g = ∫⁻ x, g x ∂A.law :=
-  (lintegral_map hg (measurable_point A)).symm
+  (A.measurableEmbedding_point.lintegral_map g).symm
 
 end AffineTest
 
@@ -172,13 +190,12 @@ theorem radiusWeightedFunctional_le_iff {d n : ℕ}
       ∀ A : AffineTest d n, (ENNReal.ofReal A.radius) ^ ((d : ℝ) / 16) * A.lowerMean g ≤ b :=
   iSup_le_iff
 
-/-- **Fixed-horizon regression stream.** On a finite state type with measurable singletons,
-a horizon `T` rule has an initial PMF, time-indexed transition PMFs on row/label pairs, and a
-probability measure on the ambient space for each terminal state. There is no stop bit and no
-unit-output or transition-measurability hypothesis in the data. See `SubsphereCurrent.lean`,
-lines 241–245, 248–250 and 267–274. -/
-structure FixedStream (E J : Type*) [MeasurableSpace E]
-    [Fintype J] [MeasurableSpace J] [MeasurableSingletonClass J] (T : ℕ) where
+/-- **Fixed-horizon regression stream.** A horizon `T` rule has an initial PMF, time-indexed
+transition PMFs on row/label pairs, and a probability measure on the ambient space for each
+terminal state. The state type need not be finite or carry a measurable structure. There is no
+stop bit and no unit-output or transition-measurability hypothesis in the data.
+See `SubsphereCurrent.lean`, lines 241–245, 248–250 and 267–274. -/
+structure FixedStream (E J : Type*) [MeasurableSpace E] (T : ℕ) where
   /-- The initial state distribution. -/
   initial : PMF J
   /-- The distribution of the next state given the time, previous state and labelled row. -/
@@ -190,8 +207,7 @@ structure FixedStream (E J : Type*) [MeasurableSpace E]
 
 namespace FixedStream
 
-variable {E J : Type*} [MeasurableSpace E] [Fintype J] [MeasurableSpace J]
-  [MeasurableSingletonClass J] {T : ℕ}
+variable {E J : Type*} [MeasurableSpace E] {T : ℕ}
 
 /-- **Independent Gaussian rows.** The law of the `T` rows is the product of standard
 Gaussian measures on the finite-dimensional real inner product space `E` with its Borel
@@ -200,6 +216,14 @@ See `SubsphereCurrent.lean`, lines 237–239. -/
 noncomputable def rowsLaw (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (T : ℕ) : Measure (Fin T → E) :=
   Measure.pi fun _ : Fin T ↦ stdGaussian E
+
+/-- **Gaussian row probability.** The independent Gaussian row law has total mass one,
+including at horizon zero. -/
+instance isProbabilityMeasure_rowsLaw (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (T : ℕ) :
+    IsProbabilityMeasure (rowsLaw E T) := by
+  unfold rowsLaw
+  infer_instance
 
 /-- **Gaussian row rectangles.** For a rectangle with arbitrary sides, its mass under the row
 law is the product of the individual standard Gaussian masses. At horizon zero this is the
@@ -295,27 +319,30 @@ theorem run_succ_of_le (L : FixedStream E J T) (s : E) (x : Fin T → E) {i : �
 
 /-- **Terminal output law.** Mix the ambient output measures using the PMF at the horizon,
 conditional on the signal and row array. See `SubsphereCurrent.lean`, lines 258–259. -/
-noncomputable def outputLaw (L : FixedStream E J T) (s : E) (x : Fin T → E) : Measure E :=
+noncomputable def outputLaw [MeasurableSpace J] (L : FixedStream E J T) (s : E) (x : Fin T → E) :
+    Measure E :=
   (L.run s x T).toMeasure.bind L.output
 
-/-- **Terminal output mass.** A measurable event has mass equal to the finite sum of its
-statewise masses weighted by the terminal state probabilities. -/
-theorem outputLaw_apply (L : FixedStream E J T) (s : E) (x : Fin T → E) {B : Set E}
+variable [MeasurableSpace J] [MeasurableSingletonClass J]
+
+/-- **Terminal output mass.** On a finite state type, a measurable event has mass equal to the
+sum of its statewise masses weighted by the terminal state probabilities. -/
+theorem outputLaw_apply [Fintype J] (L : FixedStream E J T) (s : E) (x : Fin T → E) {B : Set E}
     (hB : MeasurableSet B) :
     L.outputLaw s x B = ∑ q, L.run s x T q * L.output q B := by
   rw [outputLaw, Measure.bind_apply hB (measurable_of_countable L.output).aemeasurable,
     lintegral_fintype]
   simp only [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), mul_comm]
 
-/-- **Terminal output probability.** The terminal mixture is a probability measure, with
-no unit concentration required. -/
-instance isProbabilityMeasure_outputLaw (L : FixedStream E J T) (s : E) (x : Fin T → E) :
-    IsProbabilityMeasure (L.outputLaw s x) where
+/-- **Terminal output probability.** On a countable state type with measurable singletons,
+the terminal mixture is a probability measure, with no unit concentration required. -/
+instance isProbabilityMeasure_outputLaw [Countable J] (L : FixedStream E J T) (s : E)
+    (x : Fin T → E) : IsProbabilityMeasure (L.outputLaw s x) where
   measure_univ := by
-    rw [L.outputLaw_apply s x MeasurableSet.univ]
+    rw [outputLaw, Measure.bind_apply MeasurableSet.univ
+      (measurable_of_countable L.output).aemeasurable]
     have h (q : J) : L.output q Set.univ = 1 := (L.output_probability q).measure_univ
-    simp only [h, mul_one]
-    exact (tsum_fintype (L.run s x T)).symm.trans (L.run s x T).tsum_coe
+    simp [h]
 
 end FixedStream
 end MathlibExt.Probability.SubsphereRegression

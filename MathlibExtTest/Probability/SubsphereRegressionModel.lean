@@ -108,16 +108,10 @@ private theorem line_volume {d : ℕ} (A : AffineTest d 1) (u : Metric.sphere (0
       hf, Real.volume_ball]
     norm_num
 
-private theorem point_injective {d n : ℕ} (A : AffineTest d n) : Function.Injective A.point := by
-  intro u v huv
-  have h := congrArg Subtype.val huv
-  rw [A.coe_point, A.coe_point] at h
-  exact Subtype.ext (Subtype.ext ((smul_right_injective _ A.radius_pos.ne') (add_left_cancel h)))
-
 private theorem line_atom {d : ℕ} (A : AffineTest d 1) (u : Metric.sphere (0 : A.space) 1) :
     A.law {A.point u} = 1 / 2 := by
   have hp : A.point ⁻¹' {A.point u} = {u} := by
-    rw [← image_singleton, preimage_image_eq _ (point_injective A)]
+    rw [← image_singleton, preimage_image_eq _ A.point_injective]
   obtain ⟨h₁, h₂⟩ := line_volume A u
   rw [A.law_apply (measurableSet_singleton _), hp, h₁, h₂, mul_one, one_div]
 
@@ -191,7 +185,7 @@ example : radiusWeightedFunctional (d := 8) 1 (endpointSet.indicator (fun _ ↦ 
     ENNReal.ofReal (Real.sqrt (3 / 5)) := by
   have hmean (A : AffineTest 8 1) :
       A.lowerMean (endpointSet.indicator (fun _ ↦ 1)) = A.law endpointSet := by
-    rw [A.lowerMean_eq_lintegral_law (measurable_const.indicator endpoints_measurable)]
+    rw [A.lowerMean_eq_lintegral_law]
     exact lintegral_indicator_one endpoints_measurable
   have hpow : (ENNReal.ofReal (3 / 5)) ^ ((8 : ℕ) / (16 : ℝ)) =
       ENNReal.ofReal (Real.sqrt (3 / 5)) := by
@@ -249,7 +243,7 @@ example : radiusWeightedFunctional (d := 8) 1 (endpointSet.indicator (fun _ ↦ 
 example : radiusWeightedFunctional (d := 2) 1 (fun _ ↦ 1) = 1 := by
   have hmean (A : AffineTest 2 1) : A.lowerMean (fun _ ↦ 1) = 1 := by
     have := A.isProbabilityMeasure_law (by decide)
-    rw [A.lowerMean_eq_lintegral_law measurable_const, lintegral_const]
+    rw [A.lowerMean_eq_lintegral_law, lintegral_const]
     simp
   apply le_antisymm
   · apply radiusWeightedFunctional_le_iff.mpr
@@ -263,12 +257,16 @@ example : radiusWeightedFunctional (d := 2) 1 (fun _ ↦ 1) = 1 := by
     change (ENNReal.ofReal 1) ^ ((2 : ℝ) / 16) ≤ _ at h
     simpa using h
 
+-- Rewriting on the ambient sphere also works when no measurability hypothesis is available.
+example (g : S₈ → ℝ≥0∞) : shifted8.lowerMean g = ∫⁻ x, g x ∂shifted8.law :=
+  shifted8.lowerMean_eq_lintegral_law g
+
 -- No direction at all lives on the unit sphere of the zero subspace, even for the integrand 1.
 example : radiusWeightedFunctional (d := 2) 0 (fun _ ↦ 1) = 0 := by
   apply le_antisymm _ bot_le
   apply radiusWeightedFunctional_le_iff.mpr
   intro A
-  simp [A.lowerMean_eq_lintegral_law measurable_const, A.law_eq_zero]
+  simp [A.lowerMean_eq_lintegral_law, A.law_eq_zero]
 
 -- There is no 3-plane in ℝ²; an empty family of tests contributes zero.
 example : radiusWeightedFunctional (d := 2) 3 (fun _ ↦ 1) = 0 := by
@@ -280,14 +278,17 @@ example : radiusWeightedFunctional (d := 2) 3 (fun _ ↦ 1) = 0 := by
 
 -- The empty array has mass 1. A two-row rectangle with the same interval in both coordinates
 -- has the square of the one-row mass, not the probability of one shared row.
-example : FixedStream.rowsLaw ℝ 0 univ = 1 := by
-  rw [← Set.pi_univ (s := Set.univ), FixedStream.rowsLaw_pi]
-  simp
+example : FixedStream.rowsLaw ℝ 0 univ = 1 := measure_univ
 
 example : FixedStream.rowsLaw ℝ 2 (univ.pi fun _ ↦ Icc (-1) 1) =
     (stdGaussian ℝ (Icc (-1) 1)) ^ 2 := by
   rw [FixedStream.rowsLaw_pi]
   simp
+
+-- Execution and suffixes do not require a finite or measurable state type.
+example {J : Type*} (L : FixedStream ℝ J 1) (q : J) :
+    (L.suffix 1 0 q).run 0 Fin.elim0 0 = PMF.pure q := by
+  rw [FixedStream.run_zero, FixedStream.suffix_initial]
 
 private def trigger (t : ℕ) : ℝ × ℝ := if t = 1 then (2, 6) else (5, 15)
 
