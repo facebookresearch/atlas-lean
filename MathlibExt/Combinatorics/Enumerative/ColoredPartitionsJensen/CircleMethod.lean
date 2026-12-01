@@ -88,8 +88,8 @@ theorem hasSum_coef (r : ℕ) {q : ℂ} (hq : ‖q‖ < 1) :
   rw [cauchyPowerSeries_partGen_pow r hR0 hR1] at h
   simpa [coef, FormalMultilinearSeries.apply_eq_pow_smul_coeff, mul_comm] using h
 
-/-- The circle integrand `θ ↦ F(e^{−(y+iθ)})^r e^{n(y+iθ)}`, where
-`F(q) = partGen q = ∏_{k ≥ 1} (1 − qᵏ)⁻¹`. -/
+/-- The circle integrand `θ ↦ F(e^{−(y+iθ)})^r e^{n(y+iθ)}`, where `F(q) = partGen q`;
+for `‖q‖ < 1`, it equals `∏_{k ≥ 1} (1 − qᵏ)⁻¹`. -/
 def circleIntegrand (r n : ℕ) (y θ : ℝ) : ℂ :=
   partGen (cexp (-(y + θ * I))) ^ r * cexp (n * (y + θ * I))
 

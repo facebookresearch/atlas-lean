@@ -52,7 +52,7 @@ section HasAbsSum
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- `∑ₙ c n qⁿ = G`, absolutely. -/
+/-- Over a real or complex scalar field `𝕜` (`RCLike 𝕜`), `∑ₙ c n qⁿ = G` absolutely. -/
 def HasAbsSum (c : ℕ → ℝ) (q G : 𝕜) : Prop :=
   HasSum (fun n => (c n : 𝕜) * q ^ n) G ∧ Summable (fun n => ‖(c n : 𝕜) * q ^ n‖)
 
