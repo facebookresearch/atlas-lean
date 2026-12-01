@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Ring.Defs
 public import Mathlib.Data.Nat.Choose.Basic
 public import MathlibExt.Combinatorics.Enumerative.WeightedSchreier
+public import MathlibExt.Combinatorics.Enumerative.WeightedSchreierSmallOffset
 
 /-!
 # Weighted Schreier-type sets and the Fibonacci sequence
@@ -56,17 +57,6 @@ public theorem_wanted weightedSchreierCount_add {k : ℕ} (hk : 2 ≤ k) (l : �
     weightedSchreierCount k (k + l) =
       2 * ∑ i ∈ Finset.range (k - 1), l.choose i * Nat.fib (k - i) + 2 * l.choose (k - 1) +
         ∑ j ∈ Finset.Icc 1 l, j.choose (l - j + k)
-
-/-- **Weighted Schreier counts equal twice a Fibonacci number for small offsets.** Let
-$a_{k,n}$ be the weighted Schreier count and let $F_n$ denote the Fibonacci numbers, with
-$F_0 = 0$ and $F_1 = 1$. For all $k, \ell \ge 0$ with $k \ge \ell + 2$, we have
-$a_{k,k+\ell} = 2F_{k+\ell}$.
-
-Source: Hùng Việt Chu and Zachary Louis Vasseur, *Weighted Schreier-type Sets and the
-Fibonacci Sequence*, The Fibonacci Quarterly 62 (2024), no. 4, Theorem 1.4
-(`fq-2024-chu08302024rev-thm-1.4`). -/
-public theorem_wanted weightedSchreierCount_add_of_le {k l : ℕ} (hkl : l + 2 ≤ k) :
-    weightedSchreierCount k (k + l) = 2 * Nat.fib (k + l)
 
 end
 
