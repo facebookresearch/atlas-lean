@@ -1811,7 +1811,7 @@
   "WantedExt/Physics/PlanarAndersonOperatorWanted": {"to": "Physics/quantum-mechanics", "title": "Planar Anderson operator"},
   "WantedExt/Geometry/PlaneUnitDistanceWanted": {"to": "Geometry/discrete-geometry", "title": "Seven-color upper bound for the Euclidean plane"},
   "WantedExt/NumberTheory/ShortEgyptianFractionsWanted": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Short Egyptian fractions"},
-  "WantedExt/NumberTheory/Cyclotomic/SevenPidWanted": {"to": "NumberTheory/diophantine-equations/higher-degree-equations", "title": "Prime exponents of the Fermat equation"},
+  "WantedExt/NumberTheory/Cyclotomic/SevenPidWanted": {"to": "NumberTheory/diophantine-equations/higher-degree-equations", "title": "Fermat: prime exponents"},
   "CSLibExt/Computability/Circuit/AnnotatedArrival": {"to": "TheoryOfComputation/circuit-complexity", "title": "Boolean circuits"},
   "CSLibExt/Computability/Circuit/ContaminationDelay": {"to": "TheoryOfComputation/circuit-complexity", "title": "Boolean circuits"},
   "CSLibExt/Computability/Circuit/MonotoneRealBasis": {"to": "TheoryOfComputation/circuit-complexity", "title": "Boolean circuits"},
