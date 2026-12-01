@@ -4,7 +4,7 @@ The decision problem SINGLE-MACHINE UNIT JOBS WITH CHAINS AND RELEASE DATES, WEI
 
 Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-The proof has two independent parts: [SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates belongs to NP](chains-unit-release-weighted-completion-3-2.md), and [SAT reduces to SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates](sat-dec-poly-many-one-red-chains-unit-re.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
+The proof has two independent parts: [SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates belongs to NP](part-01/chains-unit-release-weighted-completion-3-2.md), and [SAT reduces to SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates](part-01/sat-dec-poly-many-one-red-chains-unit-re.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The proof has two independent parts: [SINGLE-MACHINE WEIGHTED COMPLETION TIME wi
 
 ## Proof depends on
 
-- [SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates belongs to NP](chains-unit-release-weighted-completion-3-2.md)
-- [SAT reduces to SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates](sat-dec-poly-many-one-red-chains-unit-re.md)
+- [SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates belongs to NP](part-01/chains-unit-release-weighted-completion-3-2.md)
+- [SAT reduces to SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates](part-01/sat-dec-poly-many-one-red-chains-unit-re.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 

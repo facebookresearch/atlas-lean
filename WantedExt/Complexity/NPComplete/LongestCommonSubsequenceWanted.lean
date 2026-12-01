@@ -37,11 +37,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- **Longest-common-subsequence instances.** A longest-common-subsequence instance is a pair
@@ -69,13 +67,15 @@ noncomputable def longestCommonSubsequenceDec :
   | some i => decide (LongestCommonSubsequenceFeasible i)
   | none => false
 
-/-- **LONGEST COMMON SUBSEQUENCE belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
+/-- **LONGEST COMMON SUBSEQUENCE of a list of binary strings belongs to NP.** The number of
+strings is part of the input. A yes-instance has a polynomially bounded certificate checkable in
+polynomial time. -/
 public theorem_wanted longestCommonSubsequence_mem_NP :
     longestCommonSubsequenceDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to LONGEST COMMON SUBSEQUENCE.** The reduction is polynomial-time and preserves
-the decision on every bit string.
+/-- **SAT reduces to LONGEST COMMON SUBSEQUENCE of a list of binary strings.** The number of
+strings is part of the input. The reduction is polynomial-time and preserves the decision on every
+bit string.
 
 For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
 Intractability* (1979), LONGEST COMMON SUBSEQUENCE; D. Maier, "The complexity of some problems on

@@ -56,11 +56,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- An instance: vertex count `n`, edge list, root `r`, bound `k`. -/
@@ -86,8 +84,9 @@ def WellFormed (i : FirefighterInstance) : Prop :=
     (Graph i).IsTree ∧ (∀ v, (Graph i).degree v ≤ 3) ∧ i.2.2.1 < i.1 ∧ 0 < i.2.2.2
 
 open Classical in
-/-- There is a strategy, defending at each time a vertex not on fire and running until the fire
-can no longer spread, under which at most `k` vertices burn. -/
+/-- The root `r` is a vertex (`r < n`), and, with the fire starting at `r`, there is a strategy,
+defending at each time a vertex not on fire and running until the fire can no longer spread,
+under which at most `k` vertices burn. -/
 def FirefighterFeasible (i : FirefighterInstance) : Prop :=
   ∃ h : i.2.2.1 < i.1, ∃ d : List (Fin i.1),
     (∀ t (ht : t < d.length), ¬ Burning (Graph i) ⟨i.2.2.1, h⟩ d t d[t]) ∧

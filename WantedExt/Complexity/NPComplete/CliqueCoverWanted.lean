@@ -35,9 +35,9 @@ and bitstrings decoding to malformed instances, are no-instances. A cover by at 
 is a map from the vertices to `ℓ` labels whose classes are cliques: subsets of cliques are
 cliques, so covers and partitions give the same problem.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
-a polynomial-time many-one reduction from every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
 /-- **A clique-cover instance.** A vertex count `n`, a list of edges on the vertices
@@ -74,7 +74,10 @@ public theorem_wanted cliqueCover_mem_NP :
     cliqueCoverDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CLIQUE COVER.** The reduction is polynomial-time and preserves the decision
-on every bit string. -/
+on every bit string.
+
+For the underlying NP-hardness result: R. M. Karp, "Reducibility among combinatorial problems",
+1972, Main Theorem, problem 13, by the reduction CHROMATIC NUMBER ∝ CLIQUE COVER on p. 99. -/
 public theorem_wanted satDec_polyManyOneRed_cliqueCover :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec cliqueCoverDec

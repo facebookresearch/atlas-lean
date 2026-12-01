@@ -10,3 +10,4 @@ Problem 13 of Karp's 1972 list: decide whether the vertices of a graph are cover
 - [CLIQUE COVER belongs to NP](clique-cover-mem-np.md)
 - [SAT reduces to CLIQUE COVER](sat-dec-poly-many-one-red-clique-cover.md)
 - [CLIQUE COVER is NP-complete](clique-cover-np-complete.md)
+- [The PARTITION INTO CLIQUES for graphs of thickness at most k decision problem](thickness-partition-into-cliques-dec.md)

@@ -15,3 +15,5 @@
 - [MIN-MAX MULTICENTER belongs to NP](min-max-multicenter-mem-np.md)
 - [SAT reduces to MIN-MAX MULTICENTER](sat-dec-poly-many-one-red-min-max-multic-2.md)
 - [MIN-MAX MULTICENTER is NP-complete](min-max-multicenter-np-complete.md)
+- [Feasibility for vertex MIN-MAX MULTICENTER](vertex-min-max-multicenter-feasible.md)
+- [Vertex MIN-MAX MULTICENTER as a decision problem](vertex-min-max-multicenter-dec.md)
