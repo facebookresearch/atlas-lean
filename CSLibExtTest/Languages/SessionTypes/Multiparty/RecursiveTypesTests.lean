@@ -16,8 +16,10 @@ Kernel `decide` fixtures over five roles, three payload sorts and four labels: o
 guard failures, closedness, label-valid and repeating types, regular-tree equality of
 different presentations (the two presentations `G1` and `G2` of one tree), the distinction
 of a finite unrolling from the loop it approximates, binder resolution under shadowing,
-observation discrimination, deep binder chains, and kernel-reduction controls for the
-derived decidable equality, the binding graphs and substitution under binders.
+observation discrimination, deep binder chains, kernel-reduction controls for the derived
+decidable equality, the binding graphs and substitution under binders, local-type
+closedness, label validity, substitution, unfolding and head normal form, the embeddings of
+the finite types, and repeated labels under the first-match observation.
 -/
 
 @[expose] public section
@@ -132,15 +134,57 @@ example : (RecGlobalType.mu .end : Glob).Closed ∧ (RecGlobalType.mu .end : Glo
     (RecGlobalType.mu .end : Glob).labelsCheck = true ∧
     (RecGlobalType.mu .end : Glob).treeEqB .end = true := by decide
 
-/-- The loop and both presentations are closed, guarded and label-valid. -/
+/-- The loop and both presentations are closed, guarded and label-valid, and the two
+shadowing texts are guarded. -/
 example : loop.Closed ∧ loop.Guarded ∧ G1.Closed ∧ G1.Guarded ∧ G2.Closed ∧ G2.Guarded ∧
-    G1.labelsCheck = true ∧ G2.labelsCheck = true ∧ shadow.Guarded ∧ wrongBind.Guarded := by
+    loop.labelsCheck = true ∧ G1.labelsCheck = true ∧ G2.labelsCheck = true ∧ shadow.Guarded ∧
+    wrongBind.Guarded := by
   decide
 
 /-- Label validity rejects empty and duplicate-label choices. -/
 example : (RecGlobalType.choice .p .q .nil : Glob).labelsCheck = false ∧
     (RecGlobalType.choice .p .q (.cons .a .end (.cons .a .end .nil)) : Glob).labelsCheck =
       false := by
+  decide
+
+/-! ## Local closedness, label validity, substitution and unfolding -/
+
+/-- `mu t. q ! U. t`. -/
+def localLoop : Loc := .mu (.send .q .U (.var 0))
+
+/-- A free variable passes the guard check but is not closed, also under a send. -/
+example : (RecLocalType.var 0 : Loc).Guarded ∧ ¬ (RecLocalType.var 0 : Loc).Closed ∧
+    ¬ (RecLocalType.send .q .U (.var 0) : Loc).Closed := by
+  decide
+
+/-- Local label validity rejects an empty select and a duplicate-label select. -/
+example : (RecLocalType.select .q .nil : Loc).labelsCheck = false ∧
+    (RecLocalType.select .q (.cons .x .end (.cons .x .end .nil)) : Loc).labelsCheck =
+      false := by
+  decide
+
+/-- Local substitution lifts the value under a binder (no capture). -/
+example : (RecLocalType.mu (.send .q .U (.var 1)) : Loc).substAt 0 (.var 0) =
+    .mu (.send .q .U (.var 1)) := by decide
+
+/-- The guarded local loop is closed, guarded and label-valid, and unfolds to one send before
+itself, which is also its head normal form. -/
+example : localLoop.Closed ∧ localLoop.Guarded ∧ localLoop.labelsCheck = true ∧
+    localLoop.unfold = .send .q .U localLoop ∧ localLoop.hnf = .send .q .U localLoop := by
+  decide
+
+/-- Instance search finds decidable equality for long conjunctions of optional local types. -/
+example : some localLoop.unfold = some (.send .q .U localLoop) ∧
+    some localLoop.hnf = some (.send .q .U localLoop) ∧
+    some localLoop.unfold.unfold = some (.send .q .U localLoop) ∧
+    some localLoop = some localLoop ∧ some localLoop.unfold = some localLoop.hnf := by
+  decide
+
+/-- The same for optional global types. -/
+example : some loop.unfold = some (.msg .p .q .U loop) ∧
+    some loop.hnf = some (.msg .p .q .U loop) ∧
+    some loop.unfold.unfold = some (.msg .p .q .U loop) ∧ some loop = some loop ∧
+    some loop.unfold = some loop.hnf := by
   decide
 
 /-! ## Two presentations of one tree -/
@@ -213,14 +257,14 @@ example : (RecLocalType.select .q (.cons .x .end (.cons .y (.send .r .U .end) .n
   decide
 
 /-- Global analogs: completion, direction, payload, label sets, choice heads, order. -/
-example : (RecGlobalType.end : Glob).treeEqB (.choice .p .q .nil) = false ∧
+example : (RecGlobalType.end : Glob).treeEqB (.choice .p .q .nil : Glob) = false ∧
     (RecGlobalType.msg .p .q .U .end : Glob).treeEqB (.msg .q .p .U .end) = false ∧
     (RecGlobalType.msg .p .q .U .end : Glob).treeEqB (.msg .p .q .V .end) = false ∧
     (RecGlobalType.choice .p .q (.cons .a .end .nil) : Glob).treeEqB
-      (.choice .p .q (.cons .a .end (.cons .b .end .nil))) = false ∧
-    (RecGlobalType.choice .p .q .nil : Glob).treeEqB (.choice .q .p .nil) = false ∧
+      (.choice .p .q (.cons .a .end (.cons .b .end .nil)) : Glob) = false ∧
+    (RecGlobalType.choice .p .q .nil : Glob).treeEqB (.choice .q .p .nil : Glob) = false ∧
     (RecGlobalType.choice .p .q (.cons .a .end (.cons .b (.msg .r .s .U .end) .nil)) :
-      Glob).treeEqB (.choice .p .q (.cons .b (.msg .r .s .U .end) (.cons .a .end .nil))) =
+      Glob).treeEqB (.choice .p .q (.cons .b (.msg .r .s .U .end) (.cons .a .end .nil)) : Glob) =
       true := by
   decide
 
@@ -272,12 +316,12 @@ example : ¬ (GlobalType.choice .p .q (.cons .a .end (.cons .a .end .nil)) :
   revert hcheck
   decide
 
-/-- The finite selects in either branch order are well formed. -/
+/-- The finite select in the order `x`, `y` is well formed. -/
 private theorem finSelXY_wellFormed : finSelXY.WellFormed := by
   show LocalType.WellFormed (.select .q (.cons .x .end (.cons .y (.send .r .U .end) .nil)) : FinLoc)
   exact .select (.cons (by decide) .end (.cons (by decide) (.send .end) .nil))
 
-/-- The finite selects in either branch order are well formed. -/
+/-- The finite select in the order `y`, `x` is well formed. -/
 private theorem finSelYX_wellFormed : finSelYX.WellFormed := by
   show LocalType.WellFormed (.select .q (.cons .y (.send .r .U .end) (.cons .x .end .nil)) : FinLoc)
   exact .select (.cons (by decide) (.send .end) (.cons (by decide) .end .nil))
@@ -313,10 +357,10 @@ example : G1.TreeEq G2 := by
 a different continuation is ignored in one order and observed first in the other. -/
 example : (RecGlobalType.choice .p .q
       (.cons .a .end (.cons .a (.msg .r .s .U .end) .nil)) : Glob).treeEqB
-      (.choice .p .q (.cons .a .end .nil)) = true ∧
+      (.choice .p .q (.cons .a .end .nil) : Glob) = true ∧
     (RecGlobalType.choice .p .q
       (.cons .a (.msg .r .s .U .end) (.cons .a .end .nil)) : Glob).treeEqB
-      (.choice .p .q (.cons .a .end .nil)) = false := by
+      (.choice .p .q (.cons .a .end .nil) : Glob) = false := by
   decide
 
 end RecursiveTypesTests
