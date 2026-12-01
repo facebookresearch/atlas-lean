@@ -79,8 +79,8 @@ example {Y : Type*} [MetricSpace Y] [MulAction Γ Y] [IsIsometricSMul Γ Y]
 local instance : IsIsometricVAdd (AddSubgroup.zmultiples (1 : ℝ)) ℝ :=
   ⟨fun c ↦ isometry_vadd ℝ (c : ℝ)⟩
 
--- The additive version: integer translations of `ℝ` move every point by at least `1`, so the
--- ball of radius `1 / 4` about `x` maps isometrically onto its image in `ℝ / ℤ`.
+-- The additive version: nonzero integer translations of `ℝ` move every point by at least `1`, so
+-- the ball of radius `1 / 4` about `x` maps isometrically onto its image in `ℝ / ℤ`.
 example (x : ℝ) :
     Nonempty (AddAction.orbitRel.Quotient (AddAction.stabilizer (AddSubgroup.zmultiples (1 : ℝ)) x)
         (ball x (1 / 4)) ≃ᵢ
