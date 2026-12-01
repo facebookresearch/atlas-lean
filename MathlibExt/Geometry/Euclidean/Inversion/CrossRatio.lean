@@ -11,7 +11,8 @@ module
 public import MathlibExt.Geometry.Euclidean.Inversion.Mobius
 
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.Normed.Affine.MazurUlam
+import Mathlib.Analysis.Normed.Module.Normalize
+import MathlibExt.Analysis.Normed.Affine.MazurUlam
 
 /-!
 # Cross ratios and the similarity normal form of Möbius transformations
@@ -25,13 +26,13 @@ Möbius transformation preserves the cross ratio: the factors by which an invers
 distances at the two endpoints cancel in pairs.
 
 It then identifies the Möbius transformations that fix the point at infinity. Such a map restricts
-to a bijection of `E` that scales every distance by one positive factor, so by Mazur–Ulam applied
-to the rescaled map it is an affine similarity. Conversely, translations, dilations, homotheties
-`x ↦ a + r • x` and reflections in hyperplanes through the origin are Möbius, and in finite
-dimension so is every linear isometry (a product of such reflections, by the Cartan–Dieudonné
-theorem), hence every similarity `x ↦ a + r • φ x`. This gives transitivity: a Möbius
-transformation carries any generalised sphere to any other, through the normal form that sends a
-sphere through the inversion centre to a hyperplane.
+to a bijection of `E` that scales every distance by one positive factor, so it is an affine
+similarity (`exists_linearIsometryEquiv_of_dist_eq_mul`, the form of Mazur–Ulam for similarities).
+Conversely, translations, dilations, homotheties `x ↦ a + r • x` and reflections in hyperplanes
+through the origin are Möbius, and in finite dimension so is every linear isometry (a product of
+such reflections, by the Cartan–Dieudonné theorem), hence every similarity `x ↦ a + r • φ x`. This
+gives transitivity: a Möbius transformation carries any generalised sphere to any other, through the
+normal form that sends a sphere through the inversion centre to a hyperplane.
 
 ## Main definitions
 
@@ -42,7 +43,7 @@ sphere through the inversion centre to a hyperplane.
 
 ## Main results
 
-* `MathlibExt.Geometry.Mobius.IsMobius.preserves_extendedCrossRatio`: Möbius transformations
+* `MathlibExt.Geometry.Mobius.IsMobius.extendedEuclideanCrossRatio_eq`: Möbius transformations
   preserve cross ratios.
 * `MathlibExt.Geometry.Mobius.IsMobius.finiteRestriction_similarity` and
   `IsMobius.finiteRestriction_affine_similarity`: a Möbius transformation fixing `∞` restricts to
@@ -69,49 +70,9 @@ namespace MathlibExt.Geometry.Mobius
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- A unit vector of `E`, used as the normal of a hyperplane. -/
-abbrev UnitNormal (E : Type*) [NormedAddCommGroup E] := {normal : E // ‖normal‖ = 1}
-
-private lemma unit_inner_self {a : E} (ha : ‖a‖ = 1) : ⟪a, a⟫_ℝ = 1 := by
-  rw [real_inner_self_eq_norm_sq, ha, one_pow]
-
-private lemma planeReflection_linearPart {a : E} (ha : ‖a‖ = 1) (x : E) :
-    ((ℝ ∙ a)ᗮ.reflection : E → E) x = planeReflection a 0 x := by
-  rw [Submodule.reflection_orthogonal_apply, Submodule.reflection_singleton_apply]
-  simp only [ha, planeReflection]
-  module
-
 private lemma inversion_ne_center {a x : E} {r : ℝ} (hr : 0 < r) (hx : x ≠ a) :
     EuclideanGeometry.inversion a r x ≠ a :=
   fun h => hx ((EuclideanGeometry.inversion_eq_center hr.ne').mp h)
-
-private theorem normalized_normal_unit (normal : E) (hnormal : normal ≠ 0) :
-    ‖(1 / ‖normal‖) • normal‖ = 1 := by
-  have hn : ‖normal‖ ≠ 0 := norm_ne_zero_iff.mpr hnormal
-  simp [norm_smul, hn]
-
-/-- A nonzero vector rescaled to a unit normal. -/
-noncomputable def normalizeNormal (normal : E) (nonzero : normal ≠ 0) : UnitNormal E :=
-  ⟨(1 / ‖normal‖) • normal, by
-    have positive := norm_pos_iff.mpr nonzero
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (one_div_pos.mpr positive)]
-    field_simp⟩
-
-/-- Rescaling a normal does not change the line it spans. -/
-theorem normalizeNormal_span (normal : E) (nonzero : normal ≠ 0) :
-    ℝ ∙ (normalizeNormal normal nonzero).1 = ℝ ∙ normal := by
-  apply Submodule.span_singleton_smul_eq
-  exact isUnit_iff_ne_zero.mpr (one_div_ne_zero (norm_ne_zero_iff.mpr nonzero))
-
-/-- Reflection in the hyperplane through the origin with unit normal `normal`, as a linear
-isometry. -/
-noncomputable def unitNormalReflection (normal : UnitNormal E) : E ≃ₗᵢ[ℝ] E :=
-  (ℝ ∙ normal.1)ᗮ.reflection
-
-/-- The value of the linear reflection in a unit normal. -/
-theorem unitNormalReflection_apply (normal : UnitNormal E) (point : E) :
-    unitNormalReflection normal point = planeReflection normal.1 0 point :=
-  planeReflection_linearPart normal.2 point
 
 /-- The extended distance between two points of `OnePoint E`: the Euclidean distance between
 finite points, 1 between a finite point and `∞`, and 0 between `∞` and itself. It is used only
@@ -187,7 +148,7 @@ theorem inversionPointScale_pos (a : E) (r : ℝ) (hr : 0 < r) (z : OnePoint E) 
 
 /-- Inversion in a sphere multiplies the extended distance of two points by the product of the two
 point scales. -/
-theorem extendedInversion_distance_scale (a : E) (r : ℝ) (hr : 0 < r)
+theorem extendedEuclideanDistance_extendedInversion (a : E) (r : ℝ) (hr : 0 < r)
     (x y : OnePoint E) :
     extendedEuclideanDistance (extendedInversion a r x) (extendedInversion a r y) =
       inversionPointScale a r x * inversionPointScale a r y * extendedEuclideanDistance x y := by
@@ -234,7 +195,7 @@ theorem extendedInversion_distance_scale (a : E) (r : ℝ) (hr : 0 < r)
         ring
 
 /-- Inversion in a sphere preserves cross ratios, the scaling factors cancelling in pairs. -/
-theorem extendedInversion_preserves_crossRatio (a : E) (r : ℝ) (hr : 0 < r)
+theorem extendedEuclideanCrossRatio_extendedInversion (a : E) (r : ℝ) (hr : 0 < r)
     (u v x y : OnePoint E) :
     extendedEuclideanCrossRatio (extendedInversion a r u) (extendedInversion a r v)
       (extendedInversion a r x) (extendedInversion a r y) =
@@ -243,11 +204,11 @@ theorem extendedInversion_preserves_crossRatio (a : E) (r : ℝ) (hr : 0 < r)
   have hv := (inversionPointScale_pos a r hr v).ne'
   have hx := (inversionPointScale_pos a r hr x).ne'
   have hy := (inversionPointScale_pos a r hr y).ne'
-  simp only [extendedEuclideanCrossRatio, extendedInversion_distance_scale a r hr]
+  simp only [extendedEuclideanCrossRatio, extendedEuclideanDistance_extendedInversion a r hr]
   field_simp
 
 /-- A hyperplane reflection preserves distances. -/
-theorem extendedPlaneReflection_distance {a : E} (ha : ‖a‖ = 1) (t : ℝ)
+theorem extendedEuclideanDistance_extendedPlaneReflection {a : E} (ha : ‖a‖ = 1) (t : ℝ)
     (x y : OnePoint E) :
     extendedEuclideanDistance (extendedPlaneReflection a t x) (extendedPlaneReflection a t y) =
       extendedEuclideanDistance x y := by
@@ -260,14 +221,15 @@ theorem extendedPlaneReflection_distance {a : E} (ha : ‖a‖ = 1) (t : ℝ)
 
 /-- **Möbius transformations preserve cross ratios**, for every quadruple of points, including
 those with coincident points where the cross ratio is 0. -/
-theorem IsMobius.preserves_extendedCrossRatio {f : OnePoint E → OnePoint E}
+theorem IsMobius.extendedEuclideanCrossRatio_eq {f : OnePoint E → OnePoint E}
     (hf : IsMobius f) (u v x y : OnePoint E) :
     extendedEuclideanCrossRatio (f u) (f v) (f x) (f y) =
       extendedEuclideanCrossRatio u v x y := by
   induction hf generalizing u v x y with
   | identity => rfl
-  | plane a t ha => simp only [extendedEuclideanCrossRatio, extendedPlaneReflection_distance ha t]
-  | sphere a r hr => exact extendedInversion_preserves_crossRatio a r hr u v x y
+  | plane a t ha =>
+    simp only [extendedEuclideanCrossRatio, extendedEuclideanDistance_extendedPlaneReflection ha t]
+  | sphere a r hr => exact extendedEuclideanCrossRatio_extendedInversion a r hr u v x y
   | comp hf hg ihf ihg =>
     simp only [Function.comp_apply]
     rw [ihf, ihg]
@@ -342,7 +304,7 @@ theorem IsMobius.finiteRestriction_similarity {f : OnePoint E → OnePoint E}
     let scale := dist (g 0) (g reference) / dist (0 : E) reference
     have hscale : 0 < scale := div_pos hdistg hdist
     have hradius (x : E) : dist (g 0) (g x) = scale * dist (0 : E) x := by
-      have h := hf.preserves_extendedCrossRatio (↑(0 : E)) ↑reference ↑x ∞
+      have h := hf.extendedEuclideanCrossRatio_eq (↑(0 : E)) ↑reference ↑x ∞
       rw [hfinite 0, hfinite reference, hfinite x, hinfty] at h
       simp only [extendedEuclideanCrossRatio, extendedEuclideanDistance,
         OnePoint.elim_some, OnePoint.elim_infty, mul_one] at h
@@ -358,7 +320,7 @@ theorem IsMobius.finiteRestriction_similarity {f : OnePoint E → OnePoint E}
     by_cases hy : y = 0
     · subst y
       simpa only [dist_comm] using hradius x
-    · have h := hf.preserves_extendedCrossRatio ∞ ↑x (↑(0 : E)) ↑y
+    · have h := hf.extendedEuclideanCrossRatio_eq ∞ ↑x (↑(0 : E)) ↑y
       rw [hinfty, hfinite x, hfinite 0, hfinite y] at h
       simp only [extendedEuclideanCrossRatio, extendedEuclideanDistance,
         OnePoint.elim_some, OnePoint.elim_infty, one_mul] at h
@@ -370,41 +332,6 @@ theorem IsMobius.finiteRestriction_similarity {f : OnePoint E → OnePoint E}
       apply (mul_right_cancel₀ hdy)
       nlinarith [h]
 
-/-- A surjective similarity of `E` is affine, by Mazur–Ulam applied to its rescaling. -/
-theorem metricSimilarity_affine (g : E → E) (hg : Function.Surjective g)
-    (scale : ℝ) (hscale : 0 < scale)
-    (hdist : ∀ x y, dist (g x) (g y) = scale * dist x y) :
-    ∃ orthogonal : E ≃ₗᵢ[ℝ] E, ∀ x, g x = g 0 + scale • orthogonal x := by
-  let normalized : E → E := fun x => (1 / scale) • g x
-  have hnormalized : Function.Bijective normalized := by
-    constructor
-    · intro x y hxy
-      have hg : g x = g y := by
-        have h := congrArg (fun z : E => scale • z) hxy
-        simpa [normalized, smul_smul, hscale.ne'] using h
-      have h := hdist x y
-      rw [hg, dist_self] at h
-      exact dist_eq_zero.mp ((mul_eq_zero.mp h.symm).resolve_left hscale.ne')
-    · intro y
-      obtain ⟨x, hx⟩ := hg (scale • y)
-      refine ⟨x, ?_⟩
-      simp [normalized, hx, smul_smul, hscale.ne']
-  have hisometry : Isometry normalized := by
-    apply Isometry.of_dist_eq
-    intro x y
-    change dist ((1 / scale) • g x) ((1 / scale) • g y) = dist x y
-    rw [dist_smul₀, hdist]
-    simp [Real.norm_eq_abs, abs_of_pos hscale, hscale.ne']
-  let normalizedEquiv : E ≃ᵢ E := {
-    toEquiv := Equiv.ofBijective normalized hnormalized
-    isometry_toFun := hisometry }
-  refine ⟨normalizedEquiv.toRealLinearIsometryEquiv, ?_⟩
-  intro x
-  rw [IsometryEquiv.toRealLinearIsometryEquiv_apply]
-  change g x = g 0 + scale • ((1 / scale) • g x - (1 / scale) • g 0)
-  simp only [smul_sub, smul_smul, mul_one_div_cancel hscale.ne', one_smul]
-  abel
-
 /-- The restriction of a Möbius transformation fixing `∞` is an affine similarity. -/
 theorem IsMobius.finiteRestriction_affine_similarity {f : OnePoint E → OnePoint E}
     (hf : IsMobius f) (hinfty : f ∞ = ∞) :
@@ -412,7 +339,7 @@ theorem IsMobius.finiteRestriction_affine_similarity {f : OnePoint E → OnePoin
       finiteRestriction hf.bijective hinfty x = finiteRestriction hf.bijective hinfty 0 +
         scale • orthogonal x := by
   obtain ⟨scale, hscale, hdist⟩ := hf.finiteRestriction_similarity hinfty
-  obtain ⟨orthogonal, horthogonal⟩ := metricSimilarity_affine
+  obtain ⟨orthogonal, horthogonal⟩ := exists_linearIsometryEquiv_of_dist_eq_mul
     (finiteRestriction hf.bijective hinfty)
     (finiteRestriction_bijective hf.bijective hinfty).surjective scale hscale hdist
   exact ⟨scale, hscale, orthogonal, horthogonal⟩
@@ -426,9 +353,8 @@ theorem isMobius_translation (b : E) : IsMobius (OnePoint.map (fun x : E => b + 
     change IsMobius (OnePoint.map (id : E → E))
     rw [OnePoint.map_id]
     exact IsMobius.identity
-  · let normal := (1 / ‖b‖) • b
-    have hn : ‖normal‖ = 1 := normalized_normal_unit b hb
-    have hnorm : ‖b‖ ≠ 0 := norm_ne_zero_iff.mpr hb
+  · let normal := NormedSpace.normalize b
+    have hn : ‖normal‖ = 1 := NormedSpace.norm_normalize hb
     have heq : OnePoint.map (fun x : E => b + x) =
         extendedPlaneReflection normal (‖b‖ / 2) ∘ extendedPlaneReflection normal 0 := by
       funext z
@@ -438,10 +364,10 @@ theorem isMobius_translation (b : E) : IsMobius (OnePoint.map (fun x : E => b + 
         change (↑(b + x) : OnePoint E) =
           ↑(planeReflection normal (‖b‖ / 2) (planeReflection normal 0 x))
         congr 1
-        simp only [planeReflection, inner_add_right, inner_smul_right, unit_inner_self hn]
-        have hcancel : ‖b‖ • normal = b := by
-          simp [normal, smul_smul, hnorm]
-        have hform : x + ‖b‖ • normal = b + x := by rw [hcancel]; abel
+        simp only [planeReflection, inner_add_right, inner_smul_right,
+          inner_self_eq_one_of_norm_eq_one hn]
+        have hform : x + ‖b‖ • normal = b + x := by
+          rw [NormedSpace.norm_smul_normalize]; abel
         rw [← hform]
         module
     rw [heq]
@@ -482,19 +408,22 @@ theorem isMobius_addSMulHomeomorph (a : E) (r : ℝ) (hr : 0 < r) :
 /-- Reflection in a hyperplane through the origin is a Möbius transformation. -/
 theorem isMobius_normalReflection (normal : E) (hnormal : normal ≠ 0) :
     IsMobius (OnePoint.map ((ℝ ∙ normal)ᗮ.reflection : E → E)) := by
-  let unit := normalizeNormal normal hnormal
+  let unit := NormedSpace.normalize normal
+  have hunit : ‖unit‖ = 1 := NormedSpace.norm_normalize hnormal
+  have hspan : ℝ ∙ unit = ℝ ∙ normal :=
+    Submodule.span_singleton_smul_eq
+      (isUnit_iff_ne_zero.mpr (inv_ne_zero (norm_ne_zero_iff.mpr hnormal))) normal
   have heq : OnePoint.map ((ℝ ∙ normal)ᗮ.reflection : E → E) =
-      extendedPlaneReflection unit.1 0 := by
+      extendedPlaneReflection unit 0 := by
     funext z
     induction z using OnePoint.rec with
     | infty => rfl
     | coe x =>
-      change (↑((ℝ ∙ normal)ᗮ.reflection x) : OnePoint E) = ↑(planeReflection unit.1 0 x)
-      have h := unitNormalReflection_apply (normalizeNormal normal hnormal) x
-      unfold unitNormalReflection at h
-      exact congrArg OnePoint.some (by simpa only [normalizeNormal_span] using h)
+      change (↑((ℝ ∙ normal)ᗮ.reflection x) : OnePoint E) = ↑(planeReflection unit 0 x)
+      have h := reflection_orthogonal_apply_eq_planeReflection hunit x
+      exact congrArg OnePoint.some (by simpa only [hspan] using h)
   rw [heq]
-  exact .plane unit.1 0 unit.2
+  exact .plane unit 0 hunit
 
 /-- In finite dimension, every linear isometry of `E` is a Möbius transformation: by the
 Cartan–Dieudonné theorem it is a product of reflections in hyperplanes through the origin
@@ -573,8 +502,8 @@ theorem unitSphereInversion_height {pole x : E} (hpole : ‖pole‖ = 1) (hx : x
   have hq := norm_sub_sq_real x pole
   rw [hpole] at hq
   rw [EuclideanGeometry.inversion, vsub_eq_sub, vadd_eq_add, dist_eq_norm]
-  simp only [inner_add_right, inner_smul_right, inner_sub_right, unit_inner_self hpole,
-    div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+  simp only [inner_add_right, inner_smul_right, inner_sub_right,
+    inner_self_eq_one_of_norm_eq_one hpole, div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
   rw [real_inner_comm x pole]
   field_simp [hden]
   nlinarith [hq]
@@ -667,7 +596,7 @@ theorem exists_isMobius_image_eq_coefficientSphere (pole : E) (hpole : ‖pole�
       rw [addSMulHomeomorph_coefficientSphere_image]
       have hc : (0 : ℝ) * ‖(-t) • a‖ ^ 2 +
           2 * 1 * ⟪a, (-t) • a⟫_ℝ + 2 * t * 1 ^ 2 = 0 := by
-        simp only [zero_mul, inner_smul_right, unit_inner_self ha]
+        simp only [zero_mul, inner_smul_right, inner_self_eq_one_of_norm_eq_one ha]
         ring
       simp only [zero_smul, one_smul, zero_add, hc]
     by_cases heq : a = pole
@@ -698,8 +627,8 @@ theorem IsGeneralizedSphere.exists_isMobius_image_eq
         exact absurd ha zero_ne_one
     exact ⟨id, .identity, by rw [hempty hsource, hempty htarget, Set.image_empty]⟩
   obtain ⟨reference, hreference⟩ := exists_ne (0 : E)
-  let pole := (1 / ‖reference‖) • reference
-  have hpole : ‖pole‖ = 1 := normalized_normal_unit reference hreference
+  let pole := NormedSpace.normalize reference
+  have hpole : ‖pole‖ = 1 := NormedSpace.norm_normalize hreference
   obtain ⟨first, hfirst, hfirstimage⟩ :=
     exists_isMobius_image_eq_coefficientSphere pole hpole hsource
   obtain ⟨last, hlast, hlastimage⟩ :=
