@@ -6,7 +6,7 @@ Let $S = \{z_1, \dots, z_n\} \subset \mathbb{R}^2$ be a finite set in general po
 
 - [Voronoi diagram of a planar point set](../voronoi-diagrams/voronoi-diagram.md)
 - [Delaunay triangulation](delaunay-triangulation.md)
-- [Nerve of a family of sets](../../../Topology/algebraic-topology/simplicial-complexes-from-point-clouds/nerve.md)
+- [Nerve of a family of sets](../../../Topology/algebraic-topology/topological-data-analysis/simplicial-complexes-from-point-clouds/nerve.md)
 
 ## Sources
 
