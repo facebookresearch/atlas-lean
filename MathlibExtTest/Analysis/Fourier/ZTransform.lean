@@ -11,7 +11,7 @@ module
 import Mathlib.Tactic.NormNum
 import MathlibExt.Analysis.Fourier.ZTransform
 
-/-! Boundary, shift, initial-value, and convolution tests for the z-transform. -/
+/-! ROC radii, boundary, shift, initial-value, and convolution tests for the z-transform. -/
 
 open MathlibExt.Analysis.Fourier.ZTransform
 open MathlibExt.Analysis.FunctionalAnalysis.IntConvolution (intConv)
@@ -38,6 +38,19 @@ private theorem unit_geom_roc : (2 : ℂ) ∈ roc (geomRight 1) := by
   apply mem_roc_geomRight_iff.mpr
   rw [norm_one, complex_norm_two]
   norm_num
+
+-- The right-sided unit geometric sequence admits radius `2` but not the boundary radius `1`.
+example : (2 : ℝ) ∈ rocRadii (geomRight 1) := by
+  rw [← ofReal_mem_roc_iff (r := 2) (by norm_num)]
+  have h : ((2 : ℝ) : ℂ) = 2 := by norm_num
+  rw [h]
+  exact unit_geom_roc
+
+example : (1 : ℝ) ∉ rocRadii (geomRight 1) := by
+  rw [← ofReal_mem_roc_iff (r := 1) (by norm_num)]
+  have h : ((1 : ℝ) : ℂ) = 1 := by norm_num
+  rw [h]
+  simp [mem_roc_geomRight_iff]
 
 example : zTransform (geomRight 1) 2 = 2 := by
   rw [zTransform_geomRight unit_geom_roc]
@@ -67,15 +80,15 @@ private theorem earlyImpulse_transform : zTransform earlyImpulse 2 = 6 := by
     simp [zTerm, earlyImpulse, hn]
 
 -- A delay moves the impulse from `-1` to `1` and changes the exponent from `1` to `-1`.
-example : zTransform (shift 2 earlyImpulse) 2 = 3 / 2 := by
+example : zTransform (ControlTheory.shiftₗ ℂ ℂ 2 earlyImpulse) 2 = 3 / 2 := by
   rw [zTransform_shift earlyImpulse_roc, earlyImpulse_transform]
   norm_num [zpow_neg, zpow_natCast]
 
-example : zTransform (shift (-1) earlyImpulse) 2 = 12 := by
+example : zTransform (ControlTheory.shiftₗ ℂ ℂ (-1) earlyImpulse) 2 = 12 := by
   rw [zTransform_shift earlyImpulse_roc, earlyImpulse_transform]
   norm_num
 
-example : (2 : ℂ) ∈ roc (shift (-1) earlyImpulse) := by
+example : (2 : ℂ) ∈ roc (ControlTheory.shiftₗ ℂ ℂ (-1) earlyImpulse) := by
   rw [roc_shift]
   exact earlyImpulse_roc
 
@@ -118,13 +131,16 @@ example : zTransform (intConv earlyImpulse (geomRight 1)) 2 = 12 := by
   norm_num
 
 -- Both terms of the finite causal sum at index `1` contribute to native convolution.
-example : intConv (rightExtend twoTap) (rightExtend twoTap) 1 = 24 := by
-  change intConv (rightExtend twoTap) (rightExtend twoTap) ((1 : ℕ) : ℤ) = 24
-  rw [intConv_rightExtend_nat, causalConv]
+example : intConv (ControlTheory.zeroExt ℂ ℂ twoTap) (ControlTheory.zeroExt ℂ ℂ twoTap) 1 = 24 := by
+  change intConv (ControlTheory.zeroExt ℂ ℂ twoTap) (ControlTheory.zeroExt ℂ ℂ twoTap)
+    ((1 : ℕ) : ℤ) = 24
+  rw [intConv_zeroExt_nat]
+  unfold ControlTheory.causalConv
+  rw [AdditiveCombinatorics.sumConv_apply]
   have hr : Finset.range (1 + 1) = ({0, 1} : Finset ℕ) := by decide
   rw [hr]
   norm_num [twoTap, Finset.sum_pair]
 
-example : zTransformOneSided (causalConv twoTap twoTap) 2 = 25 := by
+example : zTransformOneSided (ControlTheory.causalConv twoTap twoTap) 2 = 25 := by
   rw [zTransformOneSided_causalConv twoTap_roc twoTap_roc, twoTap_transform]
   norm_num
