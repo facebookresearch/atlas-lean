@@ -250,8 +250,8 @@ namespace DCJScenario
 variable {P : SimpleGraph (Fin (2 * N))} {k : ℕ}
 
 /-- Step `i` of the scenario `ω`, the DCJ from `Q_i` to `Q_{i+1}`, operates on the extremity `v`:
-the adjacency of `v` in `Q_i` is not an adjacency of `Q_{i+1}`. A DCJ on a circular genome operates
-on the four extremities of the two adjacencies it replaces. -/
+the adjacency of `v` in `Q_i` is not an adjacency of `Q_{i+1}`. A DCJ between circular genomes
+operates on the four extremities of the two adjacencies it replaces. -/
 def OperatesOn (ω : DCJScenario P k) (i : Fin k) (v : Fin (2 * N)) : Prop :=
   ∃ w, (ω.genome i.castSucc).Adj v w ∧ ¬ (ω.genome i.succ).Adj v w
 
