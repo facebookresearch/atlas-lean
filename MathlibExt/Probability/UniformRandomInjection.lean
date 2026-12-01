@@ -42,7 +42,7 @@ private def embeddingInFinsetEquiv (s : Finset α) :
 
 /-- The all-in event counts injections into the target finset and divides by the number
 of injections into the ambient type. In particular the numerator vanishes when `s` is too small. -/
-theorem uniformInjectionAllIn_eq_descFactorial (s : Finset α) :
+theorem toOuterMeasure_uniformFintype_embedding_eq_descFactorial (s : Finset α) :
     (uniformFintype (T ↪ α)).toOuterMeasure {e | ∀ i, e i ∈ s} =
       (s.card.descFactorial (Fintype.card T) : ℝ≥0∞) /
         ((Fintype.card α).descFactorial (Fintype.card T) : ℝ≥0∞) := by
@@ -71,19 +71,19 @@ private theorem descFactorial_mul_pow_le {q n : ℕ} (hqn : q ≤ n) (k : ℕ) :
 /-- **Without-replacement bound for uniform injections.** For finite types `T` and `α`
 with an injection `T ↪ α` available, the probability that the image of a uniform injection is
 contained in `s` is at most `(|s| / |α|)^|T|`. If `T` is empty, both sides are `1`. -/
-theorem uniformInjectionAllIn_le_pow (s : Finset α) :
+theorem toOuterMeasure_uniformFintype_embedding_le_pow (s : Finset α) :
     (uniformFintype (T ↪ α)).toOuterMeasure {e | ∀ i, e i ∈ s} ≤
       ((s.card : ℝ≥0∞) / (Fintype.card α : ℝ≥0∞)) ^ Fintype.card T := by
   classical
   by_cases hT : Fintype.card T = 0
-  · rw [uniformInjectionAllIn_eq_descFactorial, hT]
+  · rw [toOuterMeasure_uniformFintype_embedding_eq_descFactorial, hT]
     simp
   have hα₀ : Fintype.card α ≠ 0 := fun h =>
     hT (Nat.eq_zero_of_le_zero (h ▸ Fintype.card_le_of_embedding
       (Classical.choice ‹Nonempty (T ↪ α)›)))
   have divPow (x y : ℝ≥0∞) (k : ℕ) : (x / y) ^ k = x ^ k / y ^ k := by
     simp only [div_eq_mul_inv, mul_pow, ENNReal.inv_pow]
-  rw [uniformInjectionAllIn_eq_descFactorial, divPow]
+  rw [toOuterMeasure_uniformFintype_embedding_eq_descFactorial, divPow]
   have htotal : (Fintype.card α).descFactorial (Fintype.card T) ≠ 0 := by
     rw [← Fintype.card_embedding_eq (α := T) (β := α)]
     exact Fintype.card_ne_zero
