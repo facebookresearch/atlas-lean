@@ -13,12 +13,14 @@ import MathlibExt.Combinatorics.PaperfoldingReducedComplexity
 
 open InfiniteWord MathlibExt.Combinatorics.ReducedComplexitiesWanted
 
--- Compute four length-nine reductions from the letters and `List.destutter`, without
--- using the complexity theorem or the general analysis of even and odd starts.
-example :
+private def lengthNineReductions : List (List Bool) :=
+  [[false, true, false, true], [false, true, false, true, false],
+    [true, false, true, false, true], [true, false, true, false, true, false]]
+
+-- These starts witness that all four candidates occur.
+private theorem selected_reductions :
     [3, 0, 2, 11].map (fun i => redWord (factorList paperfoldingSeq 9 i)) =
-      [[false, true, false, true], [false, true, false, true, false],
-        [true, false, true, false, true], [true, false, true, false, true, false]] := by
+      lengthNineReductions := by
   have h0 : paperfoldingSeq 0 = false := paperfoldingSeq_even 0
   have h1 : paperfoldingSeq 1 = false := (paperfoldingSeq_odd 0).trans h0
   have h2 : paperfoldingSeq 2 = true := paperfoldingSeq_even 1
@@ -46,6 +48,83 @@ example :
     show List.range' 11 9 = [11, 12, 13, 14, 15, 16, 17, 18, 19] by decide]
   simp only [List.map_cons, List.map_nil, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11,
     h12, h13, h14, h15, h16, h17, h18, h19]
+  decide
+
+-- Four rounds of the public recurrences fill every position except residue 15 modulo 16.
+-- All the filled positions depend only on the position modulo 32.
+private def filledLetter (i : ℕ) (gap : Bool) : Bool :=
+  let r := i % 32
+  if r % 2 = 0 then decide (r % 4 = 2)
+  else if r % 4 = 1 then decide (r % 8 = 5)
+  else if r % 8 = 3 then decide (r % 16 = 11)
+  else if r % 16 = 7 then decide (r = 23)
+  else gap
+
+private theorem paperfolding_eq_filledLetter (i : ℕ) (gap : Bool)
+    (hgap : i % 16 = 15 → paperfoldingSeq i = gap) :
+    paperfoldingSeq i = filledLetter i gap := by
+  simp only [filledLetter]
+  split
+  · conv_lhs => rw [show i = 2 * (i / 2) by omega, paperfoldingSeq_even]
+    rw [Bool.eq_iff_iff]; simp only [decide_eq_true_eq]
+    omega
+  · split
+    · conv_lhs => rw [show i = 2 * (2 * (i / 4)) + 1 by omega,
+        paperfoldingSeq_odd, paperfoldingSeq_even]
+      rw [Bool.eq_iff_iff]; simp only [decide_eq_true_eq]
+      omega
+    · split
+      · conv_lhs => rw [show i = 2 * (2 * (2 * (i / 8)) + 1) + 1 by omega,
+          paperfoldingSeq_odd, paperfoldingSeq_odd, paperfoldingSeq_even]
+        rw [Bool.eq_iff_iff]; simp only [decide_eq_true_eq]
+        omega
+      · split
+        · conv_lhs => rw [show i = 2 * (2 * (2 * (2 * (i / 16)) + 1) + 1) + 1 by omega,
+            paperfoldingSeq_odd, paperfoldingSeq_odd, paperfoldingSeq_odd, paperfoldingSeq_even]
+          rw [Bool.eq_iff_iff]; simp only [decide_eq_true_eq]
+          omega
+        · exact hgap (by omega)
+
+private def lengthNineTemplate (r : Fin 32) (gap : Bool) : List Bool :=
+  (List.range' r.val 9).map (fun i => filledLetter i gap)
+
+-- A nine-letter window contains at most one gap. Check both possible values for it
+-- at every starting residue; no classification of reductions is assumed.
+private theorem every_reduction (i : ℕ) :
+    redWord (factorList paperfoldingSeq 9 i) ∈ lengthNineReductions := by
+  let r : Fin 32 := ⟨i % 32, by omega⟩
+  let gap := paperfoldingSeq (i + (15 - i % 16))
+  have hword : (List.range' i 9).map paperfoldingSeq = lengthNineTemplate r gap := by
+    apply List.ext_getElem
+    · simp [lengthNineTemplate]
+    · intro j hj _
+      have hj9 : j < 9 := by simpa using hj
+      simp only [lengthNineTemplate, List.getElem_map, List.getElem_range'_1]
+      rw [paperfolding_eq_filledLetter (i + j) gap (fun h => by
+        have hj' : j = 15 - i % 16 := by omega
+        rw [hj'])]
+      simp only [filledLetter, show (i + j) % 32 = (r.val + j) % 32 by dsimp [r]; omega]
+  have exhaust : ∀ (s : Fin 32) (b : Bool),
+      (lengthNineTemplate s b).destutter (· ≠ ·) ∈ lengthNineReductions := by decide +kernel
+  rw [redWord_factorList_eq_destutter, hword]
+  exact exhaust r gap
+
+-- Independently establish the entire range of reduced words before counting it.
+example : rhoRed paperfoldingSeq 9 = 4 := by
+  rw [rhoRed_eq_ncard_range]
+  have hrange : Set.range (fun i => redWord (factorList paperfoldingSeq 9 i)) =
+      (lengthNineReductions.toFinset : Set (List Bool)) := by
+    ext w
+    simp only [Set.mem_range, Finset.mem_coe, List.mem_toFinset]
+    constructor
+    · rintro ⟨i, rfl⟩
+      exact every_reduction i
+    · intro hw
+      have hmem : w ∈ [3, 0, 2, 11].map (fun i => redWord (factorList paperfoldingSeq 9 i)) := by
+        rwa [selected_reductions]
+      obtain ⟨i, _, hi⟩ := List.mem_map.mp hmem
+      exact ⟨i, hi⟩
+  rw [hrange, Set.ncard_coe_finset]
   decide
 
 example : rhoRed paperfoldingSeq 9 = 4 :=
