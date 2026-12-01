@@ -252,8 +252,9 @@ public theorem bumpInput_translate (W : ℝ → ℝ) (κ a b x t : ℝ) :
   simp only [bumpInput, intervalIntegral.integral_comp_sub_left, add_sub_add_right_eq_sub]
 
 /-- For an even lifted kernel, if the width integral multiplied by the gain equals three
-thresholds, the limiting input at both ends of every translated interval equals the threshold.
-In the ring model `0 < Δ < L` and `κ,h > 0`; the integral identity needs no sign assumptions. -/
+thresholds, the macroscopic input `bumpInput` at both ends of every translate equals the threshold.
+Its interpretation as a limit uses the separate uniform convergence theorem. In the ring model
+`0 < Δ < L` and `κ,h > 0`; the integral identity needs no sign assumptions. -/
 public theorem bumpInput_endpoints {W : ℝ → ℝ} (heven : ∀ r, W (-r) = W r) {κ h Δ : ℝ}
     (hwidth : κ * (∫ y in (0 : ℝ)..Δ, W y) = 3 * h) (a : ℝ) :
     bumpInput W κ a (a + Δ) a = h ∧ bumpInput W κ a (a + Δ) (a + Δ) = h := by
