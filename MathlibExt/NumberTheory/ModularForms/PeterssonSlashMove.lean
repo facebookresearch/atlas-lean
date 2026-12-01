@@ -161,14 +161,15 @@ private lemma det_glZ_pos_of_pos {A : Matrix (Fin 2) (Fin 2) ℤ} (hdet : 0 < A.
     (0 : ℝ) < (GeneralLinearGroup.det (glZ A hdet.ne') : ℝ) := by
   rw [det_map_intMatrixToGL]; exact_mod_cast hdet
 
--- `petersson 2 f (g ∣ adj A)` is invariant under the conjugate `conjGL H' α⁻¹` of `H'` by `A`
--- when `H'` and that conjugate lie in `Γ₀(N)`.
+-- `petersson 2 f (g ∣ adj A)` is invariant under `conjGL H' α⁻¹` if `H'` and it lie in `Γ₀(N)`.
 theorem petersson_slash_adjugate_smul_eq_of_le {A : Matrix (Fin 2) (Fin 2) ℤ}
-    (h₁ : A.det ≠ 0) (h₂ : A.adjugate.det ≠ 0) {H' : Subgroup SL(2, ℤ)} (hH' : H' ≤ Gamma0 N)
+    (h₁ : A.det ≠ 0) {H' : Subgroup SL(2, ℤ)} (hH' : H' ≤ Gamma0 N)
     (hK : conjGL H' (glZ A h₁)⁻¹ ≤ Gamma0 N) (f g : CuspForm (Gamma0 N) 2) :
     ∀ δ ∈ conjGL H' (glZ A h₁)⁻¹, ∀ τ : ℍ,
-      petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate h₂) (δ • τ) =
-        petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate h₂) τ := by
+      petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate
+        (by rw [det_adjugate, Fintype.card_fin, pow_one]; exact h₁)) (δ • τ) =
+        petersson 2 ⇑f (⇑g ∣[(2 : ℤ)] glZ A.adjugate
+          (by rw [det_adjugate, Fintype.card_fin, pow_one]; exact h₁)) τ := by
   intro δ hδ τ
   obtain ⟨γ, hγ, e⟩ := (mem_conjGL_inv_iff (coe_intMatrixToGL h₁)).1 hδ
   refine petersson_smul_eq_of_mem _ _
@@ -183,8 +184,7 @@ matrix of positive determinant, with image `α` in `GL(2, ℝ)`, and let `H ≤ 
 `SL(2, ℤ)` containing `-1`, `H` of finite index, such that `H ≤ conjGL H' α⁻¹` (the conjugate of
 `H'` by `A`), `H'` and `conjGL H' α⁻¹` lie in `Γ₀(N)`, and every `γ ∈ H'` has `A γ = δ A` for some
 `δ ∈ SL(2, ℤ)`. Then for cusp forms `f, g` of weight `2` on `Γ₀(N)`, the integrals over
-`gammaFundamentalSet H` of `petersson 2 (f ∣ A) g` and `petersson 2 f (g ∣ adj A)` agree, `∣` being
-the weight-2 slash by the images in `GL(2, ℝ)` of `A` and of its adjugate `adj A`. -/
+`gammaFundamentalSet H` of `petersson 2 (f ∣ A) g` and `petersson 2 f (g ∣ adj A)` agree. -/
 theorem setIntegral_petersson_slash_eq_adjugate_of_le [NeZero N]
     {A : Matrix (Fin 2) (Fin 2) ℤ} (hdet : 0 < A.det)
     {H H' : Subgroup SL(2, ℤ)} [H.FiniteIndex] (hHH' : H ≤ H')
@@ -213,7 +213,7 @@ theorem setIntegral_petersson_slash_eq_adjugate_of_le [NeZero N]
       SpecialLinearGroup.mapGL ℝ δ * glZ A h₁ := fun δ hδ => by
     obtain ⟨γ, hγ, e⟩ := (mem_conjGL_inv_iff hg).1 hδ
     exact ⟨γ, hγ, map_intMatrixToGL_mul_mapGL _ e⟩
-  have hinvR := petersson_slash_adjugate_smul_eq_of_le h₁ h₂ hH' hK f g
+  have hinvR := petersson_slash_adjugate_smul_eq_of_le h₁ hH' hK f g
   have hinvL : ∀ γ ∈ H', ∀ τ : ℍ,
       petersson 2 (⇑f ∣[(2 : ℤ)] glZ A h₁) ⇑g (γ • τ) =
         petersson 2 (⇑f ∣[(2 : ℤ)] glZ A h₁) ⇑g τ := by
