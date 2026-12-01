@@ -32,8 +32,8 @@ an exposition: it states no result of its own and counts toward no total.
   The fundamental group is therefore defined only up to inner automorphism once the base point
   varies (Lenstra Theorem 3.5(c)–(d)).
 - **Topology.** `Aut F` carries the profinite topology for which each `F X` is a continuous
-  finite set. Equivalence onto *all* finite `Aut F`-sets is false. The target is finite sets with
-  a continuous action.
+  finite set. Equivalence onto *all* finite `Aut F`-sets is false in general. The target is finite
+  sets with a continuous action.
 
 ## Reading order
 
