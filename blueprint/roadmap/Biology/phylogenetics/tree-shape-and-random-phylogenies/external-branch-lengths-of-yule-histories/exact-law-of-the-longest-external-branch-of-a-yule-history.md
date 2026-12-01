@@ -12,7 +12,7 @@ $$\Pr(\ell_1 \le u) = \frac{u!\,(u-1)!}{(2u-n)!\,(n-1)!}.$$
 
 $$\Pr(\ell_1 = s) = \frac{(s-1)!\,(s-2)!\,\bigl(4ns + s - n^2 - n - 3s^2\bigr)}{(2s-n)!\,(n-1)!}.$$
 
-3. **Recurrence for the joint law.** For $n > s_1 > s_2 > \cdots > s_k$, writing $p_n(\cdot)$ for probabilities over Yule histories of size $n$,
+3. **Recurrence for the joint law.** For $k \ge 2$ and $n > s_1 > s_2 > \cdots > s_k$, writing $p_n(\cdot)$ for probabilities over Yule histories of size $n$,
 
 $$p_n(\ell_1=s_1,\dots,\ell_k=s_k) = \frac{2(n-s_1)}{n-1}\,p_{n-1}(\ell_1=s_2,\dots,\ell_{k-1}=s_k) + \frac{(n-s_1)(n-s_1-1)}{(n-1)(n-2)}\,p_{n-2}(\ell_1=s_2,\dots,\ell_{k-1}=s_k),$$
 

@@ -16,7 +16,7 @@ For binary trees every block has size $2$, recovering the Diaconis–Holmes bije
 
 $$\Lambda_{[n]} = \{\pi \text{ a partition of some } [t] : t - \ell_{\ge2}(\pi) + 1 = n\},$$
 
-as in the source's eq. (3). Then the set of all forests (of rooted phylogenetic trees with labelled leaves) is in bijection with the set of all partitions of finite sets, and forests on $n$ leaves are in bijection with $\Lambda_{[n]}$. The count uses $\ell_{\ge2}$, not $\ell$: only blocks of size at least $2$ are sibling sets of internal vertices, so the relation $n = t - \ell(\pi) + 1$ of the Theorem, which counts every block, does not apply once singletons are allowed.
+as in the source's eq. (3). Then the set of all forests (of rooted phylogenetic trees with labelled leaves) is in bijection with the set of all partitions of finite sets, and forests on $n$ leaves are in bijection with $\Lambda_{[n]}$, where $t = 0$ (the empty partition) is allowed. The sibling-set map gives this bijection on non-trivial forests only: it sends the trivial forest on $n$ leaves (all leaves isolated) to the all-singleton partition of $[n]$, which lies in $\Lambda_{[n+1]}$, so the bijection with $\Lambda_{[n]}$ pairs the trivial forest with the all-singleton partition of $[n-1]$ (the empty partition when $n = 1$). The source takes $t > 0$, which leaves $\Lambda_{[1]}$ empty although there is one forest on one leaf, and its proof treats the trivial forest separately without noting this shift. The count uses $\ell_{\ge2}$, not $\ell$: only blocks of size at least $2$ are sibling sets of internal vertices, so the relation $n = t - \ell(\pi) + 1$ of the Theorem, which counts every block, does not apply once singletons are allowed.
 
 ## Proof sketch
 

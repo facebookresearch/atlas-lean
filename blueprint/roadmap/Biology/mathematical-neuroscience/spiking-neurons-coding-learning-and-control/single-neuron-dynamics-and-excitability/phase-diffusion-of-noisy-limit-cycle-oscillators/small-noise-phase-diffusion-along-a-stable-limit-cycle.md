@@ -4,7 +4,7 @@
 
 $$dX^\varepsilon_t = F(X^\varepsilon_t)\,dt + \varepsilon\,G(X^\varepsilon_t)\,dB_t,$$
 
-with $G$ locally Lipschitz, $d \times m$-matrix valued, and $B$ an $m$-dimensional Brownian motion. Let $\tau_{\varepsilon,W}$ be the exit time from $W$, $x_t$ the noiseless trajectory from $x_0$, and $\tilde\theta^\varepsilon_t$ the continuous lift of $\theta\big(X^\varepsilon_{\cdot\wedge\tau_{\varepsilon,W}}\big)$ evaluated at time $\varepsilon^{-2}t$.
+understood in the Itô sense (as in the source), with $G$ locally Lipschitz, $d \times m$-matrix valued, and $B$ an $m$-dimensional Brownian motion. Let $\tau_{\varepsilon,W}$ be the exit time from $W$, $x_t$ the noiseless trajectory from $x_0$, and $\tilde\theta^\varepsilon_t$ the continuous lift of $\theta\big(X^\varepsilon_{\cdot\wedge\tau_{\varepsilon,W}}\big)$ evaluated at time $\varepsilon^{-2}t$.
 
 **Theorem.** Assume $X_0^\varepsilon \to x_0 \in W$ in probability and fix $t_f > 0$.
 1. *Proximity and phase limit on the time scale $\varepsilon^{-2}$.* For every $s_\varepsilon = o(\varepsilon^{-2})$ there is $\eta_\varepsilon = o(1)$, and for every $\beta \in (0,1)$ there is $c_\beta > 0$, such that with probability tending to $1$,

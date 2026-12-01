@@ -1,6 +1,6 @@
 # Tikhonov reduction of metabolic–genetic networks and the Monod growth law
 
-**Model.** A metabolic–genetic network has extracellular nutrients $Y$ (concentrations $y$), intracellular metabolites $X$ and macromolecules (enzymes and other gene products) $P$, linked by uptake reactions $V_y$, metabolic reactions $V_x$ and biomass-producing reactions $V_p$ with stoichiometric matrices $S$. Each rate is enzyme amount times a kinetic term, e.g. $V_y = P f_y(y)$. Metabolism is much faster than gene expression; with the timescale ratio $\varepsilon \ll 1$ and long time $T$, the scaled system is
+**Model.** A metabolic–genetic network has extracellular nutrients $Y$ (concentrations $y$), intracellular metabolites $X$ and macromolecules (enzymes and other gene products) $P$, linked by uptake reactions $V_y$, metabolic reactions $V_x$ and biomass-producing reactions $V_p$ with stoichiometric matrices $S$. Each rate is enzyme amount times a kinetic term, e.g. $V_y = P f_y(y)$. Metabolism is much faster than gene expression. With the timescale ratio $\varepsilon \ll 1$, the long time $T = \varepsilon t$, the extracellular volume $\vartheta_e$ and the cellular volume $\tilde\vartheta_c(T, P)$, the source takes the limit $\varepsilon \to 0$ with $\alpha \to \infty$ and $\vartheta_e \to \infty$ such that $\alpha\varepsilon$ and $\varepsilon\vartheta_e$ stay fixed. The prefactor $1/(\varepsilon\vartheta_e)$ below is then of order one, so $y$ is a slow variable, and the scaled system is
 
 $$y' = -\frac{1}{\varepsilon\vartheta_e}S^y_y\tilde V_y, \qquad \varepsilon X' = S^x_y\tilde V_y + S^x_x\tilde V_x - \alpha\varepsilon S^x_p\tilde V_p, \qquad P' = S^p_p\tilde V_p,$$
 
@@ -16,7 +16,7 @@ and the reduced model, obtained by substituting $X = q(T,y,P)$, has a unique sol
 
 $$\dot Y = -\frac{1}{\varrho}\mu(y)P, \qquad \dot P = \mu(y)P, \qquad \mu(y) = \frac{\mu_{\max}y}{K_y + y},$$
 
-with substrate $Y$, biomass $P$, yield coefficient $\varrho \ge 0$, half-saturation $K_y = K_m$ and $\mu_{\max}$ proportional to $k_{\mathrm{cat}}/\alpha$. The empirical Monod law thus follows from Michaelis–Menten uptake plus timescale separation and growth optimality.
+with substrate $Y$, biomass $P$, yield coefficient $\varrho = 1/\alpha > 0$ (the source's Proposition 2 prints $\varrho \ge 0$, but its proof identifies $\varrho = 1/\alpha$, and $\varrho = 0$ would leave the substrate equation undefined), half-saturation $K_y = K_m$ and $\mu_{\max}$ proportional to $k_{\mathrm{cat}}/\alpha$. The empirical Monod law thus follows from Michaelis–Menten uptake plus timescale separation and growth optimality.
 
 ## Proof sketch
 

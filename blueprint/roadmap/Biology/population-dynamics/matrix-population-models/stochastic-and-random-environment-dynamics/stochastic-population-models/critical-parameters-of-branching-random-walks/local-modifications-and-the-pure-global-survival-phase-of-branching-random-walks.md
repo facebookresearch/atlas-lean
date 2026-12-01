@@ -8,7 +8,7 @@
 
 **Proposition (no pure global survival).** If $(X,K)$ is irreducible and $\lambda_s\limsup_{x\to\infty}\sum_y k_{xy} \le 1$, then $\lambda_s = \lambda_w$.
 
-**Proposition (maximality).** Call two irreducible BRWs equivalent, $K^* \in [K]$, if $k_{xy} = k^*_{xy}$ for all $x$ outside a finite set. If $\lambda_w^K < \lambda_s^K$, then $\lambda_w^{K^*} \le \lambda_w^K$ for every $K^* \in [K]$, and every $K^* \in [K]$ that still has a pure global survival phase has $\lambda_w^{K^*} = \lambda_w^K$. Thus, within a class of finitely modified BRWs, the global critical value cannot be raised by a local change, and it is common to all members with a pure global survival phase. For example, on the homogeneous tree $\mathbb T_d$ with $k_{xy} = 1$ on edges, $\lambda_w = 1/d < \lambda_s = 1/(2\sqrt{d-1})$.
+**Proposition (maximality).** Call two irreducible BRWs equivalent, $K^* \in [K]$, if $k_{xy} = k^*_{xy}$ for all $x$ outside a finite set. If $\lambda_w^K < \lambda_s^K$, then $\lambda_w^{K^*} \le \lambda_w^K$ for every $K^* \in [K]$, and every $K^* \in [K]$ that still has a pure global survival phase has $\lambda_w^{K^*} = \lambda_w^K$. Thus, within a class of finitely modified BRWs, the global critical value cannot be raised by a local change, and it is common to all members with a pure global survival phase. For example, on the homogeneous tree $\mathbb T_d$ in which every vertex has $d \ge 3$ neighbours, with $k_{xy} = 1$ on edges, $\lambda_w = 1/d < \lambda_s = 1/(2\sqrt{d-1})$ (for $d = 2$, that is $\mathbb Z$, both values equal $1/2$).
 
 ## Proof sketch
 

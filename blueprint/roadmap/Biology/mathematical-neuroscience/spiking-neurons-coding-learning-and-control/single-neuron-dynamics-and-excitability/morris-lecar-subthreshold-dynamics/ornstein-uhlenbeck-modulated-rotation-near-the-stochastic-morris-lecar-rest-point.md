@@ -6,7 +6,7 @@ $$
 dX_t=MX_t\,dt+G\,dB_t,\qquad X_t=(V_t-V_{\rm eq},\,W_t-W_{\rm eq})^\top,
 $$
 
-with $M$ having complex eigenvalues $-\lambda\pm i\omega$ ($\lambda>0$) and $G=\mathrm{diag}(0,\sigma)$. Choose $Q$ with $Q^{-1}MQ=\begin{pmatrix}-\lambda&\omega\\-\omega&-\lambda\end{pmatrix}$, set $B=Q^{-1}GG^\top Q^{-\top}$ and $\tau^2=\tfrac12\operatorname{tr}B=-\frac{\sigma^2m_{12}}{2\omega^2m_{21}}$.
+with $M$ having complex eigenvalues $-\lambda\pm i\omega$ ($\lambda>0$) and $G=\mathrm{diag}(0,\sigma)$. Take $Q=\begin{pmatrix}-\omega&m_{11}+\lambda\\0&m_{21}\end{pmatrix}$ (the source's choice), which satisfies $Q^{-1}MQ=\begin{pmatrix}-\lambda&\omega\\-\omega&-\lambda\end{pmatrix}$, set $B=Q^{-1}GG^\top Q^{-\top}$ and $\tau^2=\tfrac12\operatorname{tr}B=-\frac{\sigma^2m_{12}}{2\omega^2m_{21}}$.
 
 **Stochastic averaging (Baxendale–Greenwood).** With $R_s$ the rotation by angle $s$, the rescaled process $U_t=\frac{\sqrt\lambda}{\tau}R_{\omega t/\lambda}Q^{-1}X_{t/\lambda}$, started from a fixed $U_0=x\in\mathbb R^2$ (that is, $X_0=\frac{\tau}{\sqrt\lambda}Qx$), converges in law on every finite interval $[0,t^*]$, as $\lambda/\omega\to0$, to the standard two-dimensional Ornstein–Uhlenbeck process $dS_t=-S_t\,dt+dB_t$ with the same initial condition $S_0=x$ (Theorem 1 of the source, quoted from Baxendale–Greenwood). Hence, in distribution,
 
@@ -20,7 +20,7 @@ The radius $|S_t|$ is a radial Ornstein–Uhlenbeck (Bessel-type) diffusion, whi
 
 ## Proof sketch
 
-Conjugating by $Q$ makes the drift a damped rotation. Removing the rotation with $R_{\omega t}$ leaves a pure OU drift $-\lambda$ with a rotating diffusion matrix $R_{\omega t}C$. On the slow time $\lambda t$ the fast rotation averages $R_{\omega t}BR_{\omega t}^\top$ to $\tau^2I$, which by a martingale-problem argument gives an isotropic OU limit. The identity $(m_{11}+\lambda)^2+\omega^2=-m_{12}m_{21}$ gives the closed form of $\tau^2$.
+Conjugating by $Q$ makes the drift a damped rotation. Removing the rotation with $R_{\omega t}$ leaves a pure OU drift $-\lambda$ with a rotating diffusion matrix $R_{\omega t}C$, where $C=Q^{-1}G$. On the slow time $\lambda t$ the fast rotation averages $R_{\omega t}BR_{\omega t}^\top$ to $\tau^2I$, which by a martingale-problem argument gives an isotropic OU limit. The identity $(m_{11}+\lambda)^2+\omega^2=-m_{12}m_{21}$ gives the closed form of $\tau^2$.
 
 ## Related topics
 

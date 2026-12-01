@@ -35,7 +35,7 @@ The model is a cascade of linear birth–death processes driven by a Markov tele
 
 $$\mathbf E\big[e^{-|t+T+G-T'-G'|/\tau}\big]=\frac{\tau}{\tau+\sigma}\cdot\frac{\tau\mathbf E[e^{-|G'-G-t|/\tau}]-\sigma\mathbf E[e^{-|G'-G-t|/\sigma}]}{\tau-\sigma},$$
 
-propagates these terms through each stage. With all delays set to zero the formulas reduce to the classical three-stage (telegraph–RNA–protein) noise decomposition. The inequality comes from convexity of $t\mapsto\mathbf E[e^{-St}]$ for $S\ge0$. Writing $1=\frac{\tau_1}{\tau_1-\tau_2}-\frac{\tau_2}{\tau_1-\tau_2}$ gives $\frac{\tau_1\mathbf E[e^{-S/\tau_1}]-\tau_2\mathbf E[e^{-S/\tau_2}]}{\tau_1-\tau_2}\le1$, with equality iff $S$ is almost surely constant.
+propagates these terms through each stage. With all delays set to zero the formulas reduce to the classical three-stage (telegraph–RNA–protein) noise decomposition. For the inequality, put $\phi(s)=\frac{\tau_1e^{-s/\tau_1}-\tau_2e^{-s/\tau_2}}{\tau_1-\tau_2}$ for $s\ge0$ (for $\tau_1=\tau_2$, its continuous extension). Then $\phi(0)=1$ and $\phi'(s)=\frac{e^{-s/\tau_2}-e^{-s/\tau_1}}{\tau_1-\tau_2}<0$ for $s>0$, so $\mathbf E[\phi(S)]\le1$ for $S=|G_2-G_2'|$, with equality iff $S=0$ almost surely, that is, iff $\mu$ is a point mass.
 
 ## Sources
 

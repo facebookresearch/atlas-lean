@@ -9,7 +9,7 @@ $$
 
 with $m,\phi,\xi,\delta>0$. Solutions starting in the closed positive quadrant stay non-negative and bounded.
 
-1. **Transcritical bifurcation.** At the prey-only equilibrium $E_1=(1,0)$ the predator's invasion rate is $\frac{\xi}{m+1}-\delta$. Taking the half-saturation constant $m$ as bifurcation parameter, $E_1$ undergoes a transcritical bifurcation at
+1. **Transcritical bifurcation.** At the prey-only equilibrium $E_1=(1,0)$ the predator's invasion rate is $\frac{\xi}{m+1}-\delta$. Assume $\xi > \delta$ (otherwise $\frac{\xi}{m+1} - \delta < 0$ for every $m > 0$ and predators never invade). Taking the half-saturation constant $m$ as bifurcation parameter, $E_1$ undergoes a transcritical bifurcation at
 
 $$
 m_{tc}=\frac\xi\delta-1:
