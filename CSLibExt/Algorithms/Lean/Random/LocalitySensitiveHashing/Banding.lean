@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.Random.LocalitySensitiveHashing
 public import Mathlib.MeasureTheory.Constructions.Pi
+import Mathlib.Probability.ProductMeasure
 
 /-!
 # Amplification of locality-sensitive families by banding
@@ -132,161 +133,42 @@ theorem isLocalitySensitive_andHash [MeasurableSpace Ω] [Finite Y] {d : X → X
     rw [measure_andHash_collision, ENNReal.toReal_pow]
     exact pow_le_pow_left₀ ENNReal.toReal_nonneg (hhi x y hge) r
 
-private theorem toReal_measure_forall_mem_fail [MeasurableSpace Ω] (μ : Measure Ω)
+private theorem toReal_measure_compl_bandCandidate [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] {h : Ω → X → Y} {x y : X}
-    (hxy : MeasurableSet {ω | h ω x = h ω y}) (b r : ℕ) (t : Finset (Fin b)) :
-    (Measure.pi (fun _ : Fin b × Fin r => μ)
-      {ω | ∀ a' ∈ t, ∃ j, h (ω (a', j)) x ≠ h (ω (a', j)) y}).toReal =
-      (1 - (μ {ω | h ω x = h ω y}).toReal ^ r) ^ t.card := by
-  refine Finset.induction ?_ ?_ t
-  · rw [Finset.card_empty, pow_zero]
-    have huniv : {ω : Fin b × Fin r → Ω | ∀ a' ∈ (∅ : Finset (Fin b)), ∃ j,
-        h (ω (a', j)) x ≠ h (ω (a', j)) y} = Set.univ :=
-      Set.eq_univ_of_forall fun ω a' ha' => by simp at ha'
-    rw [huniv, measure_univ, ENNReal.toReal_one]
-  · intro a s ha ih
-    have hne : ∀ a' ∈ s, ∀ j : Fin r, (a', j).1 ≠ a := by
-      intro a' ha' j hj
-      have h1 : a' = a := hj
-      exact ha (h1 ▸ ha')
-    set e := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Fin b × Fin r => Ω)
-      (fun k => k.1 = a) with hedef
-    set G : Set ({k : Fin b × Fin r // k.1 = a} → Ω) :=
-      {v | ∃ j, h (v ⟨(a, j), rfl⟩) x ≠ h (v ⟨(a, j), rfl⟩) y} with hGdef
-    set H : Set ({k : Fin b × Fin r // ¬k.1 = a} → Ω) :=
-      {w | ∀ a' ∈ s, ∃ j, ∃ hj : (a', j).1 ≠ a, h (w ⟨(a', j), hj⟩) x ≠
-        h (w ⟨(a', j), hj⟩) y} with hHdef
-    have he1 : ∀ (ω : Fin b × Fin r → Ω) (k : {k : Fin b × Fin r // k.1 = a}),
-        (e ω).1 k = ω k.1 := fun ω k => rfl
-    have he2 : ∀ (ω : Fin b × Fin r → Ω) (k : {k : Fin b × Fin r // ¬k.1 = a}),
-        (e ω).2 k = ω k.1 := fun ω k => rfl
-    have hB : {ω : Fin b × Fin r → Ω | ∀ a' ∈ insert a s, ∃ j,
-        h (ω (a', j)) x ≠ h (ω (a', j)) y} = e ⁻¹' (G ×ˢ H) := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_prod, hGdef, hHdef, he1,
-        he2]
-      constructor
-      · intro hω
-        refine ⟨?_, ?_⟩
-        · obtain ⟨j, hj⟩ := hω a (Finset.mem_insert_self a s)
-          exact ⟨j, hj⟩
-        · intro a' ha'
-          obtain ⟨j, hj⟩ := hω a' (Finset.mem_insert_of_mem ha')
-          exact ⟨j, hne a' ha' j, hj⟩
-      · rintro ⟨⟨j, hj⟩, hH⟩ a' ha'
-        rw [Finset.mem_insert] at ha'
-        rcases ha' with rfl | ha'
-        · exact ⟨j, hj⟩
-        · obtain ⟨j', hj', hhj'⟩ := hH a' ha'
-          exact ⟨j', hhj'⟩
-    have hE : {ω : Fin b × Fin r → Ω | ∀ a' ∈ s, ∃ j,
-        h (ω (a', j)) x ≠ h (ω (a', j)) y} = e ⁻¹' (Set.univ ×ˢ H) := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_prod, Set.mem_univ, true_and,
-        hHdef, he2]
-      constructor
-      · intro hω a' ha'
-        obtain ⟨j, hj⟩ := hω a' ha'
-        exact ⟨j, hne a' ha' j, hj⟩
-      · intro hH a' ha'
-        obtain ⟨j, hj, hhj⟩ := hH a' ha'
-        exact ⟨j, hhj⟩
-    have hGm : MeasurableSet G := by
-      have hGeq : G = ⋃ j : Fin r, (fun v : {k : Fin b × Fin r // k.1 = a} → Ω =>
-          v ⟨(a, j), rfl⟩) ⁻¹' {ω | h ω x = h ω y}ᶜ := by
-        ext v
-        simp only [hGdef, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_preimage,
-          Set.mem_compl_iff, ne_eq]
-      rw [hGeq]
-      exact MeasurableSet.iUnion fun j => hxy.compl.preimage (measurable_pi_apply _)
-    have hHm : MeasurableSet H := by
-      rw [hHdef]
-      have hH_eq : {w : {k : Fin b × Fin r // ¬k.1 = a} → Ω | ∀ a' ∈ s, ∃ j,
-          ∃ hj : (a', j).1 ≠ a, h (w ⟨(a', j), hj⟩) x ≠ h (w ⟨(a', j), hj⟩) y} =
-          ⋂ a' ∈ (↑s : Set (Fin b)), {w : {k : Fin b × Fin r // ¬k.1 = a} → Ω | ∃ j,
-            ∃ hj : (a', j).1 ≠ a, h (w ⟨(a', j), hj⟩) x ≠
-              h (w ⟨(a', j), hj⟩) y} := by
-        ext w
-        simp only [Set.mem_ofPred_eq, Set.mem_iInter, Finset.mem_coe]
-      rw [hH_eq]
-      refine Finset.measurableSet_biInter s fun a' ha' => ?_
-      have hfib : {w : {k : Fin b × Fin r // ¬k.1 = a} → Ω | ∃ j, ∃ hj : (a', j).1 ≠ a,
-          h (w ⟨(a', j), hj⟩) x ≠ h (w ⟨(a', j), hj⟩) y} =
-          ⋃ j : Fin r, (fun w : {k : Fin b × Fin r // ¬k.1 = a} → Ω =>
-            w ⟨(a', j), hne a' ha' j⟩) ⁻¹' {ω | h ω x = h ω y}ᶜ := by
-        ext w
-        simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_preimage, Set.mem_compl_iff,
-          ne_eq]
-        constructor
-        · rintro ⟨j, hj, hhj⟩
-          exact ⟨j, hhj⟩
-        · rintro ⟨j, hhj⟩
-          exact ⟨j, hne a' ha' j, hhj⟩
-      rw [hfib]
-      exact MeasurableSet.iUnion fun j => hxy.compl.preimage (measurable_pi_apply _)
-    have hGc : Gᶜ = Set.pi Set.univ
-        (fun _ : {k : Fin b × Fin r // k.1 = a} => {ω | h ω x = h ω y}) := by
-      ext v
-      simp only [hGdef, Set.mem_compl_iff, Set.mem_ofPred_eq, not_exists, not_ne_iff,
-        Set.mem_pi, Set.mem_univ, true_imp_iff]
-      constructor
-      · intro h k
-        obtain ⟨⟨p, q⟩, hx⟩ := k
-        have hx' : p = a := hx
-        subst hx'
-        exact h q
-      · intro h j
-        exact h ⟨(a, j), rfl⟩
-    have hcard : Fintype.card {k : Fin b × Fin r // k.1 = a} = r := by
-      let e' : {k : Fin b × Fin r // k.1 = a} ≃ Fin r :=
-        { toFun := fun k => k.1.2
-          invFun := fun j => ⟨(a, j), rfl⟩
-          left_inv := by
-            intro k
-            obtain ⟨⟨p, q⟩, hx⟩ := k
-            have hx' : p = a := hx
-            subst hx'
-            rfl
-          right_inv := by
-            intro j
-            rfl }
-      exact (Fintype.card_congr e').trans (Fintype.card_fin r)
-    have mG : Measure.pi (fun _ : {k : Fin b × Fin r // k.1 = a} => μ) G =
-        1 - μ {ω | h ω x = h ω y} ^ r := by
-      rw [← compl_compl G, prob_compl_eq_one_sub hGm.compl, hGc]
-      rw [Measure.pi_pi]
-      simp only [Finset.prod_const, Finset.card_univ, hcard]
-    have hp : MeasurePreserving e (Measure.pi (fun _ : Fin b × Fin r => μ))
-        ((Measure.pi (fun _ : {k : Fin b × Fin r // k.1 = a} => μ)).prod
-          (Measure.pi (fun _ : {k : Fin b × Fin r // ¬k.1 = a} => μ))) := by
-      rw [hedef]
-      exact measurePreserving_piEquivPiSubtypeProd _ _
-    have hmeas : ∀ T : Set (({k : Fin b × Fin r // k.1 = a} → Ω) ×
-        ({k : Fin b × Fin r // ¬k.1 = a} → Ω)),
-        MeasurableSet T →
-          Measure.pi (fun _ : Fin b × Fin r => μ) (e ⁻¹' T) =
-            ((Measure.pi (fun _ : {k : Fin b × Fin r // k.1 = a} => μ)).prod
-              (Measure.pi (fun _ : {k : Fin b × Fin r // ¬k.1 = a} => μ))) T := by
-      intro T hT
-      rw [← Measure.map_apply e.measurable hT, MeasurePreserving.map_eq hp]
-    have hstep : Measure.pi (fun _ : Fin b × Fin r => μ)
-        {ω | ∀ a' ∈ insert a s, ∃ j, h (ω (a', j)) x ≠ h (ω (a', j)) y} =
-        Measure.pi (fun _ : {k : Fin b × Fin r // k.1 = a} => μ) G *
-          Measure.pi (fun _ : Fin b × Fin r => μ)
-            {ω | ∀ a' ∈ s, ∃ j, h (ω (a', j)) x ≠ h (ω (a', j)) y} := by
-      rw [hB, hE, hmeas _ (hGm.prod hHm), hmeas _ (MeasurableSet.univ.prod hHm),
-        Measure.prod_prod, Measure.prod_prod, measure_univ, one_mul]
-    have hx1 : μ {ω | h ω x = h ω y} ^ r ≤ 1 := by
-      have h0 : 0 ≤ μ {ω | h ω x = h ω y} := by positivity
-      have h := pow_le_pow_left₀ h0
-        (prob_le_one (μ := μ) (s := {ω | h ω x = h ω y})) r
-      rwa [one_pow] at h
-    have hsub : (1 - μ {ω | h ω x = h ω y} ^ r).toReal =
-        1 - (μ {ω | h ω x = h ω y}).toReal ^ r := by
-      rw [ENNReal.toReal_sub_of_le hx1 ENNReal.one_ne_top, ENNReal.toReal_one,
-        ENNReal.toReal_pow]
-    rw [hstep, ENNReal.toReal_mul, ih, mG, hsub, Finset.card_insert_of_notMem ha,
-      pow_succ']
+    (hxy : MeasurableSet {ω | h ω x = h ω y}) (b r : ℕ) :
+    (Measure.pi (fun _ : Fin b × Fin r => μ) (bandCandidate h b r x y)ᶜ).toReal =
+      (1 - (μ {ω | h ω x = h ω y}).toReal ^ r) ^ b := by
+  have hc : MeasurePreserving ⇑(MeasurableEquiv.curry (Fin b) (Fin r) Ω)
+      (Measure.pi fun _ : Fin b × Fin r => μ)
+      (Measure.pi fun _ : Fin b => Measure.pi fun _ : Fin r => μ) := by
+    refine ⟨MeasurableEquiv.measurable _, ?_⟩
+    simpa only [Measure.infinitePi_eq_pi] using
+      Measure.infinitePi_map_curry (fun (_ : Fin b) (_ : Fin r) => μ)
+  have hcomp : (bandCandidate h b r x y)ᶜ = MeasurableEquiv.curry (Fin b) (Fin r) Ω ⁻¹'
+      (Set.univ.pi fun _ : Fin b =>
+        {v : Fin r → Ω | andHash h r v x = andHash h r v y}ᶜ) := by
+    ext ω
+    simp [bandCandidate, andHash, MeasurableEquiv.curry, Set.mem_pi, Set.mem_univ,
+      funext_iff]
+  have hset : {v : Fin r → Ω | andHash h r v x = andHash h r v y} =
+      Set.pi Set.univ (fun _ : Fin r => {ω | h ω x = h ω y}) := by
+    ext v
+    simp [andHash, funext_iff]
+  have hmeas_one : MeasurableSet {v : Fin r → Ω | andHash h r v x = andHash h r v y} := by
+    rw [hset]
+    exact MeasurableSet.pi Set.finite_univ.countable (fun _ _ => hxy)
+  have hfactor : (Measure.pi fun _ : Fin r => μ)
+      {v : Fin r → Ω | andHash h r v x = andHash h r v y}ᶜ =
+      1 - μ {ω | h ω x = h ω y} ^ r := by
+    rw [prob_compl_eq_one_sub hmeas_one, measure_andHash_collision]
+  have hx1 : μ {ω | h ω x = h ω y} ^ r ≤ 1 := by
+    have h0 : 0 ≤ μ {ω | h ω x = h ω y} := by positivity
+    have h := pow_le_pow_left₀ h0
+      (prob_le_one (μ := μ) (s := {ω | h ω x = h ω y})) r
+    rwa [one_pow] at h
+  rw [hcomp, hc.measure_preimage_equiv, Measure.pi_pi]
+  simp only [hfactor, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+    ENNReal.toReal_pow, ENNReal.toReal_sub_of_le hx1 ENNReal.one_ne_top, ENNReal.toReal_one]
 
 /-- **The banding candidate event is measurable** when the collision event of `x`, `y` under
 one hash is measurable. -/
@@ -314,20 +196,11 @@ theorem toReal_measure_bandCandidate [MeasurableSpace Ω] (μ : Measure Ω) [IsP
       bandingProb b r (μ {ω | h ω x = h ω y}).toReal := by
   have hmeas : MeasurableSet (bandCandidate h b r x y) :=
     measurableSet_bandCandidate hxy b r
-  have hE : (bandCandidate h b r x y)ᶜ =
-      {ω : Fin b × Fin r → Ω | ∀ a' ∈ (Finset.univ : Finset (Fin b)), ∃ j,
-        h (ω (a', j)) x ≠ h (ω (a', j)) y} := by
-    ext ω
-    simp only [bandCandidate, Set.mem_compl_iff, Set.mem_ofPred_eq, not_exists, not_forall,
-      ← ne_eq, Finset.mem_univ, true_imp_iff]
-  have hmain := toReal_measure_forall_mem_fail μ hxy b r Finset.univ
-  have hle : Measure.pi (fun _ : Fin b × Fin r => μ)
-      {ω : Fin b × Fin r → Ω | ∀ a' ∈ (Finset.univ : Finset (Fin b)), ∃ j,
-        h (ω (a', j)) x ≠ h (ω (a', j)) y} ≤ 1 :=
+  have hle : Measure.pi (fun _ : Fin b × Fin r => μ) (bandCandidate h b r x y)ᶜ ≤ 1 :=
     prob_le_one
-  rw [← compl_compl (bandCandidate h b r x y), prob_compl_eq_one_sub hmeas.compl, hE,
-    ENNReal.toReal_sub_of_le hle ENNReal.one_ne_top, hmain, Finset.card_univ,
-    Fintype.card_fin]
+  rw [← compl_compl (bandCandidate h b r x y), prob_compl_eq_one_sub hmeas.compl,
+    ENNReal.toReal_sub_of_le hle ENNReal.one_ne_top, ENNReal.toReal_one,
+    toReal_measure_compl_bandCandidate μ hxy b r]
   rfl
 
 /-- **The banding probability is monotone on `[0, 1]`**, for every number of bands `b` and rows
