@@ -15,8 +15,10 @@ public import MathlibExt.Probability.MarkovChain.AbsoluteSpectralGap
 /-!
 # Spectral characterizations of finite reversible chains
 
-The absolute Rayleigh supremum equals both the weighted norm contraction factor and the greatest
-modulus of a mean-zero eigenvalue. Lazification identifies the absolute and ordinary gaps.
+These wanted statements concern stochastic matrices on finite state spaces with at least two
+states and a strictly positive probability law satisfying detailed balance. The characterizations
+relate the variational quantities to the mean-zero spectrum and Dirichlet gaps. The exclusion of
+`1` from the mean-zero spectrum additionally requires irreducibility.
 
 ## References
 
@@ -29,12 +31,13 @@ open Matrix ProbabilityTheory
 
 namespace MathlibExt.Probability.AbsoluteSpectralGap
 
-variable {S : Type*} [Fintype S] [DecidableEq S] [Nontrivial S]
+variable {S : Type*} [Fintype S] [DecidableEq S]
 
-/-- For a reversible stochastic matrix with strictly positive probability weights, the absolute
-Rayleigh supremum equals the weighted norm contraction factor and is the greatest modulus of a
-mean-zero eigenvalue. In particular, the absolute spectral gap lies in `[0, 1]`. -/
-theorem_wanted contractionFactor_spec (π : S → ℝ) (P : Matrix S S ℝ)
+/-- For a stochastic matrix on at least two states and a strictly positive probability law
+satisfying detailed balance with it, the absolute Rayleigh supremum equals the weighted norm
+contraction factor and is the greatest modulus of a mean-zero eigenvalue. The absolute gap lies
+in `[0, 1]`. -/
+theorem_wanted contractionFactor_spec [Nontrivial S] (π : S → ℝ) (P : Matrix S S ℝ)
     (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
     (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
     contractionFactor π P = l2ContractionFactor π P ∧
@@ -42,10 +45,12 @@ theorem_wanted contractionFactor_spec (π : S → ℝ) (P : Matrix S S ℝ)
         ∃ f : MeanZeroVector π, P *ᵥ f.val = r • f.val} (contractionFactor π P) ∧
       absoluteGap π P ∈ Set.Icc 0 1
 
-/-- If each state can reach each other state with positive probability in finitely many steps,
-`1` is a simple root of the transition matrix's characteristic polynomial and the spectrum on
-mean-zero functions consists exactly of the eigenvalues other than `1`. -/
-theorem_wanted meanZero_eigenvalues_iff_of_irreducible (π : S → ℝ) (P : Matrix S S ℝ)
+/-- For an irreducible stochastic matrix on at least two states and a strictly positive
+probability law satisfying detailed balance with it, `1` is a simple characteristic root.
+The spectrum on mean-zero functions consists exactly of the eigenvalues other than `1`.
+Here irreducibility means positive-probability reachability in finitely many steps. -/
+theorem_wanted meanZero_eigenvalues_iff_of_irreducible [Nontrivial S]
+    (π : S → ℝ) (P : Matrix S S ℝ)
     (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
     (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P)
     (hirr : ∀ x y : S, ∃ n : ℕ, 0 < (P ^ n) x y) :
@@ -53,15 +58,16 @@ theorem_wanted meanZero_eigenvalues_iff_of_irreducible (π : S → ℝ) (P : Mat
       (∃ f : MeanZeroVector π, P *ᵥ f.val = r • f.val) ↔
         r ≠ 1 ∧ ∃ f : S → ℝ, f ≠ 0 ∧ P *ᵥ f = r • f
 
-/-- The variational second eigenvalue gives the ordinary Dirichlet spectral gap. On the lazy
-matrix `(I + P)/2`, the absolute and ordinary gaps agree and equal half the original ordinary
-spectral gap. -/
-theorem_wanted spectralGap_eq_and_lazy (π : S → ℝ) (P : Matrix S S ℝ)
+/-- For a stochastic matrix on at least two states and a strictly positive probability law
+satisfying detailed balance with it, the ordinary Dirichlet gap is one minus the signed Rayleigh
+supremum on nonzero mean-zero functions. On the lazy matrix `(I + P)/2`, the absolute and
+ordinary gaps agree and equal half the original ordinary gap. -/
+theorem_wanted spectralGap_eq_and_lazy [Nontrivial S] (π : S → ℝ) (P : Matrix S S ℝ)
     (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
     (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
     let γ := DirichletForm.spectralGap π (fun x => (hπ x).le) hπ₁ P
     let lazyP : Matrix S S ℝ := (1 / 2 : ℝ) • (1 + P)
-    γ = 1 - secondEigenvalue π P ∧
+    γ = 1 - signedRayleighSup π P ∧
       absoluteGap π lazyP = DirichletForm.spectralGap π (fun x => (hπ x).le) hπ₁ lazyP ∧
       absoluteGap π lazyP = γ / 2
 

@@ -15,9 +15,10 @@ public import MathlibExt.Probability.DirichletForm.SpectralGap
 /-!
 # Absolute spectral gap of a finite reversible chain
 
-The Rayleigh quotients and squared norms use the stationary weights, not the unweighted
-Euclidean pairing. The absolute Rayleigh supremum distinguishes the absolute gap from the
-ordinary gap even when the chain has negative eigenvalues.
+The Rayleigh quotients use the prescribed weighted pairing. For strictly positive stationary
+weights, the norm ratios use that pairing's norm rather than the unweighted Euclidean norm.
+The absolute Rayleigh supremum can distinguish the absolute gap from the ordinary gap when
+there are negative eigenvalues.
 
 ## References
 
@@ -44,11 +45,12 @@ theorem weightedPairing_eq_sum (π f g : S → ℝ) :
 /-- The nonzero functions with zero mean under the weights `π`. -/
 abbrev MeanZeroVector (π : S → ℝ) := {f : S → ℝ // f ≠ 0 ∧ ∑ x, π x * f x = 0}
 
-/-- The absolute Rayleigh quotient of a function for a transition matrix. -/
+/-- The modulus of the pairing of `f` with `P *ᵥ f`, divided by the self-pairing of `f`. -/
 noncomputable def absRayleigh (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) : ℝ :=
   |weightedPairing π f (P *ᵥ f)| / weightedPairing π f f
 
-/-- The absolute Rayleigh quotient divides the modulus of the pairing by the squared norm. -/
+/-- The absolute Rayleigh quotient uses the modulus of the numerator and the unchanged
+self-pairing in the denominator. -/
 theorem absRayleigh_eq (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) :
     absRayleigh π P f = |weightedPairing π f (P *ᵥ f)| / weightedPairing π f f := by
   rw [absRayleigh]
@@ -57,33 +59,34 @@ theorem absRayleigh_eq (π : S → ℝ) (P : Matrix S S ℝ) (f : S → ℝ) :
 noncomputable def contractionFactor (π : S → ℝ) (P : Matrix S S ℝ) : ℝ :=
   sSup (Set.range fun f : MeanZeroVector π => absRayleigh π P f.val)
 
-/-- The contraction factor is the supremum of the absolute Rayleigh quotients. -/
+/-- The contraction factor is the supremum of the absolute Rayleigh quotients over nonzero
+mean-zero functions. -/
 theorem contractionFactor_eq_sSup (π : S → ℝ) (P : Matrix S S ℝ) :
     contractionFactor π P = sSup (Set.range fun f : MeanZeroVector π => absRayleigh π P f.val) := by
   rw [contractionFactor]
 
-/-- The supremum of the weighted norm ratios on nonzero mean-zero functions. -/
+/-- On nonzero mean-zero functions, take the supremum of the square root of the ratio of
+self-pairings after and before applying `P`. For positive weights these are weighted norm ratios. -/
 noncomputable def l2ContractionFactor (π : S → ℝ) (P : Matrix S S ℝ) : ℝ :=
   sSup (Set.range fun f : MeanZeroVector π =>
     √(weightedPairing π (P *ᵥ f.val) (P *ᵥ f.val) / weightedPairing π f.val f.val))
 
-/-- The weighted norm ratio is the square root of the quotient of squared norms. -/
+/-- The exact self-pairing formula for the supremum over nonzero mean-zero functions. -/
 theorem l2ContractionFactor_eq_sSup (π : S → ℝ) (P : Matrix S S ℝ) :
     l2ContractionFactor π P = sSup (Set.range fun f : MeanZeroVector π =>
       √(weightedPairing π (P *ᵥ f.val) (P *ᵥ f.val) / weightedPairing π f.val f.val)) := by
   rw [l2ContractionFactor]
 
-/-- The upper signed Rayleigh supremum on mean-zero functions; for a finite reversible chain
-on at least two states this is the second eigenvalue, counted with multiplicity. -/
-noncomputable def secondEigenvalue (π : S → ℝ) (P : Matrix S S ℝ) : ℝ :=
+/-- The supremum of signed Rayleigh quotients on nonzero mean-zero functions. -/
+noncomputable def signedRayleighSup (π : S → ℝ) (P : Matrix S S ℝ) : ℝ :=
   sSup (Set.range fun f : MeanZeroVector π =>
     weightedPairing π f.val (P *ᵥ f.val) / weightedPairing π f.val f.val)
 
-/-- The second eigenvalue's variational expression uses the signed numerator. -/
-theorem secondEigenvalue_eq_sSup (π : S → ℝ) (P : Matrix S S ℝ) :
-    secondEigenvalue π P = sSup (Set.range fun f : MeanZeroVector π =>
+/-- The signed Rayleigh supremum retains the sign of the numerator. -/
+theorem signedRayleighSup_eq_sSup (π : S → ℝ) (P : Matrix S S ℝ) :
+    signedRayleighSup π P = sSup (Set.range fun f : MeanZeroVector π =>
       weightedPairing π f.val (P *ᵥ f.val) / weightedPairing π f.val f.val) := by
-  rw [secondEigenvalue]
+  rw [signedRayleighSup]
 
 /-- The absolute spectral gap is one minus the absolute contraction factor. -/
 noncomputable def absoluteGap (π : S → ℝ) (P : Matrix S S ℝ) : ℝ := 1 - contractionFactor π P
