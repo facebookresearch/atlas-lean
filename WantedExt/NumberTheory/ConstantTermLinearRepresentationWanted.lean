@@ -178,24 +178,6 @@ public theorem_wanted isRecurrentSeq_constantTerm_mod_prime {r p : ℕ} (hp : p.
 coefficientwise; the substitution `x ↦ x^q` is `AddMonoidAlgebra.mapDomain (q • ·)`. The paper
 takes `ℓ` as large as possible; the statements below hold for every such pair `(ℓ, P̃)`. -/
 
-/-- **Degree bound for the Rowland–Zeilberger states mod $p^a$.** Let $p$ be a prime, let $a$
-be a natural number, and let $\tilde P$ and $Q_0$ be Laurent polynomials in $r$ variables with
-coefficients in $\mathbb{Z}/p^a\mathbb{Z}$. Write $\deg F$ for the largest absolute value of an
-exponent of a variable occurring in $F$, and $\Lambda_p$ for the operator that keeps the terms
-whose exponents are all multiples of $p$ and substitutes $x_s^p \mapsto x_s$. For every finite
-list $k_1, \dots, k_n$ of natural numbers with each $k_t < p$, starting from $Q_0$ and applying
-$Q \mapsto \Lambda_p(\tilde P^{k_t} Q)$ for $t = 1, \dots, n$ in turn gives a Laurent polynomial
-of degree at most $\max(\deg \tilde P - 1, \deg Q_0)$.
-
-Source: Nadav Kohen, *A Linear Representation for Constant Term Sequences mod p^a with
-Applications to Uniform Recurrence*, Journal of Integer Sequences 29 (2026), Article 26.4.2,
-Lemma 25 (`jis-2026-26.4.2-lem-25`). -/
-public theorem_wanted laurentDeg_foldl_laurentCartier_le_zmod {r p a : ℕ} (hp : p.Prime)
-    (Pt Q₀ : AddMonoidAlgebra (ZMod (p ^ a)) (Fin r → ℤ)) (ks : List ℕ)
-    (hks : ∀ k ∈ ks, k < p) :
-    laurentDeg (ks.foldl (fun R k => laurentCartier p (Pt ^ k * R)) Q₀) ≤
-      max (laurentDeg Pt - 1) (laurentDeg Q₀)
-
 
 /-- **Density-one zeros of constant terms modulo $p^a$.** Let $p$ be a prime, let $a$ be a natural
 number, and let $\tilde P$ be a Laurent polynomial in $r$ variables with integer coefficients such
