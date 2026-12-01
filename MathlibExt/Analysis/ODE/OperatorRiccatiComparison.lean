@@ -23,8 +23,11 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Let `E` be a finite-dimensional real inner product space. Self-adjoint operators on `E` are
 ordered by the Loewner order: `A ≤ B` when `B - A` is positive. This file proves the comparison
 theorem for two Riccati equations `H' + H² + S = 0` and `H₂' + H₂² + S₂ = 0` on an interval
-`(a, b]`: if `S ≤ S₂` and the difference `H₂ - H` tends to an operator `L ≤ 0` at `a`, then
-`H₂ ≤ H` on `(a, b]`. It also proves the strict form: at a time `t₁` where `S₂ t₁ - S t₁` is
+`(a, b]`: if `S` and `S₂` are continuous on the closed interval `[a, b]`, `S ≤ S₂` on `(a, b]`,
+and the difference `H₂ - H` tends to an operator `L ≤ 0` at `a`, then `H₂ ≤ H` on `(a, b]`. The
+continuity at `a` cannot be dropped: in dimension one, `H t = -1/t` and `H₂ t = -1/t + t` solve
+such equations on `(0, 1]` with `S t = -2/t²` and `S₂ t = -2/t² + 1 - t²`, so `S ≤ S₂` and
+`H₂ - H → 0`, yet `H₂ > H`. It also proves the strict form: at a time `t₁` where `S₂ t₁ - S t₁` is
 positive definite, `⟪H₂ t₁ x, x⟫ < ⟪H t₁ x, x⟫` for every nonzero `x`. Via an orthonormal basis,
 self-adjoint operators on `E` correspond to symmetric matrices and the Loewner order to that of
 symmetric matrices.
@@ -33,7 +36,8 @@ The proof rescales the quadratic form of `A = H₂ - H` by an exponential factor
 over `[a, b]` times the unit sphere: at a positive maximum the maximising unit vector is an
 eigenvector of `A`, and the Riccati equations then force the time derivative there to be
 negative, which is impossible at a maximum approached from the left. The needed upper bound on
-`-(H + H₂)` on all of `(a, b]` comes from the Riccati equations themselves.
+`-(H + H₂)` on all of `(a, b]` comes from the Riccati equations together with a bound on `S + S₂`
+over `[a, b]`, which is where the continuity of `S` and `S₂` on the closed interval is used.
 
 ## Main results
 
