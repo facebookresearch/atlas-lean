@@ -20,7 +20,9 @@ above and the debt-limit recursion; equivalently, a nonnegative bounded solution
 
 $$\phi_{t-1} = f(\phi_t) := \begin{cases}(\beta\pi/\lambda)\,U^1[h(\phi_t), \phi_t] + \beta\phi_t, & \phi_t < y^*,\\ (\beta\pi/\lambda)\,U^1(x^*, y^*) + \beta\phi_t, & \text{otherwise}.\end{cases}$$
 
-A steady state is a fixed point $f(\phi) = \phi$; $\phi = 0$ is always one.
+A steady state is a fixed point $f(\phi) = \phi$; $\phi = 0$ is always one. Indeed $U^2$ is concave and strictly decreasing in own production, so
+$U^2_x(0, x) < 0$ for $x > 0$, and type 2's condition at $y = 0$, $U^2_x(0, x)\,x = 0$, forces $x = 0$; thus $h(0) = 0$ and, as $x^* = h(y^*)$,
+$f(0) = (\beta\pi/\lambda)U^1(0, 0) = 0$ (if $y^* = 0$ then $x^* = 0$ as well).
 
 ## Depends on
 

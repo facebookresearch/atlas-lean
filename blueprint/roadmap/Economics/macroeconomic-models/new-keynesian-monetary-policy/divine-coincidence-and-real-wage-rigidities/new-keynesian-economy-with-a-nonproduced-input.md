@@ -6,7 +6,8 @@ Real marginal cost is $mc = w - (y - n) - \log(1-\alpha)$. Households have perio
 $\beta$, so $mrs = c + \varphi n + \xi$, and goods market clearing gives $c = y$. The *first-best* allocation (competitive markets,
 $w = mpn = mrs$) has $(1+\varphi)n_1 = \log(1-\alpha) - \xi$ and $y_1 = \alpha m + (1-\alpha)n_1$. The *second-best* (flexible-price) allocation has
 $mc + \mu_p = 0$ with the wage-setting condition in force. With Calvo pricing (a fraction $\theta$ of firms keeps its price each period),
-near the zero-inflation steady state $\pi = \beta\mathbb{E}\pi_{+1} + \lambda(mc + \mu_p)$ with $\lambda = \theta^{-1}(1-\theta)(1-\beta\theta)$.
+the model's inflation equation, which the source takes as the log-linear approximation near the zero-inflation steady state, is
+$\pi = \beta\mathbb{E}\pi_{+1} + \lambda(mc + \mu_p)$ with $\lambda = \theta^{-1}(1-\theta)(1-\beta\theta)$.
 
 ## Depends on
 

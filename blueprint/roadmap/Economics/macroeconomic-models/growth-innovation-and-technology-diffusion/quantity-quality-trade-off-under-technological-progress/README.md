@@ -1,7 +1,7 @@
 # Quantity–quality trade-off under technological progress
 
-In the Galor–Moav household problem, faster technological progress lowers the number of children and raises their
-education; when the subsistence constraint binds, higher potential income raises the number of children and leaves
+In the Galor–Moav household problem, for a parent whose valuation of child quality is below one, faster technological
+progress lowers the number of children and raises their education; when the subsistence constraint binds, higher potential income raises the number of children and leaves
 their education unchanged, and above the subsistence threshold income changes neither. So, for a given rate of
 progress, a parent's valuation of quality, not income, determines children's education.
 

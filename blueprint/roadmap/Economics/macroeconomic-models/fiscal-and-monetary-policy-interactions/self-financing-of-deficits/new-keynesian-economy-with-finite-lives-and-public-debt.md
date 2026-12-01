@@ -5,7 +5,8 @@ social fund equalizing steady-state wealth across cohorts) and discount at $\bet
 linear technology; the government issues one-period nominal debt with steady-state real value $D_{ss} \ge 0$ and levies a
 proportional income tax $\tau_y \in [0, 1)$ plus lump-sum taxes; monetary policy keeps the real rate fixed ($r_t = 0$). In
 deviations from a zero-inflation steady state ($y_t$ output, $\pi_t$ inflation, $d_t$ real debt over $Y_{ss}$, $\varepsilon_t$ an i.i.d.
-mean-zero deficit shock), the equilibrium conditions are:
+mean-zero deficit shock), the model is the following log-linear system, which the source derives from these
+microfoundations and which this page takes as given:
 
 $$y_t = F_1(d_t + \varepsilon_t) + F_2\,\mathbb{E}_t\Bigl[(1 - \beta\omega)\sum_{k\ge0}(\beta\omega)^k y_{t+k}\Bigr],\qquad
 F_1 = \frac{(1-\beta\omega)(1-\omega)(1-\tau_d)}{1-\omega(1-\tau_d)},\quad F_2 = 1 - \frac{(1-\omega)\tau_y}{1-\omega(1-\tau_d)},$$
