@@ -17,12 +17,16 @@ subject to the dynamics and input bounds.
 **Theorem.**
 
 1. An optimal control exists (Filippov's theorem: the dynamics and running cost are affine in the inputs over a compact convex input set).
-2. If reinfection is more transmissible than first infection, $\hat\beta>\beta$, the candidate optimal inputs $u_P^*$ and $u_V^*$ cannot both be singular on any open time interval.
+2. Suppose the initial state has $x_S(0)>0$ and $x_I(0)>0$. If reinfection is more transmissible than first infection, $\hat\beta>\beta$, the candidate optimal inputs $u_P^*$ and $u_V^*$ cannot both be singular on any open time interval.
 3. If moreover $(\beta-\hat\beta)(c_I-c_P)\ne-\beta c_V\gamma$, $(\beta-\hat\beta)c_I+\beta\hat\beta c_V-\beta c_V\gamma<0$ and $(\beta-\hat\beta)\bigl(c_I-c_P(1-u_{P\min})\bigr)+\beta\hat\beta c_Vu_{P\min}<0$, then $u_V^*$ is never singular: the optimal vaccination policy is bang-bang, switching between $0$ and $u_{V\max}$.
 
 ## Expansion
 
 In Mayer form with an extra cost state, the system is control-affine, $\dot{\mathbf z}=\mathbf f(\mathbf z)+\mathbf g_P(\mathbf z)u_P+\mathbf g_V(\mathbf z)u_V$, so Pontryagin's principle makes each input bang-bang wherever its switching function $\lambda\cdot\mathbf g_P$ or $\lambda\cdot\mathbf g_V$ is nonzero. On a singular arc the switching function and its time derivatives vanish; these derivatives are Lie brackets of $\mathbf f,\mathbf g_P,\mathbf g_V$ paired with the costate. Under $\hat\beta>\beta$ the brackets for a doubly singular arc are linearly independent, forcing a zero costate, which contradicts the maximum principle; the parameter inequalities do the same for a vaccination-only singular arc, leaving protection as the only input that may take intermediate values.
+
+## Remarks
+
+- The source states Proposition 2 and Theorem 4.3 for every initial state; items 2 and 3 above restrict them to $x_S(0)>0$ and $x_I(0)>0$. If $x_S(0)=0$, the source's formula $x_S(t)=\exp\bigl(-\int_0^t(\beta x_Iu_P+u_V)\,d\tau\bigr)x_S(0)$ gives $x_S\equiv0$, and then $u_V$ enters neither the dynamics nor the cost.
 
 ## Sources
 
