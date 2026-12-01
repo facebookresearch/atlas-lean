@@ -14,3 +14,5 @@ Transmission models with several competing pathogen strains or variants: co-colo
 
 - [Density-dependent two-strain coinfection](density-dependent-two-strain-coinfection/README.md)
 - [Evolution of latency under superinfection](evolution-of-latency-under-superinfection/README.md)
+- [Transmission advantage of an emerging variant](transmission-advantage-of-an-emerging-variant/README.md)
+- [Growth advantage, transmissibility and immune evasion](growth-advantage-transmissibility-and-immune-evasion/README.md)
