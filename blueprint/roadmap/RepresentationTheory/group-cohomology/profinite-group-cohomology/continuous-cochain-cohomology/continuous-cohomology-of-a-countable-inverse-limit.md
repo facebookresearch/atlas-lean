@@ -10,7 +10,7 @@ $$
 $$
 
 of [continuous cohomology](continuous-cohomology.md) groups, with $H^j(G, A_n) = H^j_{\mathrm{cts}}(G, A_n)$ for the
-discrete modules $A_n$ and $\varprojlim^1$ the [first derived limit](first-derived-limit-of-a-tower.md).
+discrete modules $A_n$ and $\varprojlim^1$ the [first derived limit](../../../../GroupTheory/abelian-groups/sequential-derived-limits/first-derived-limit-of-a-tower.md).
 
 ## Expansion
 
@@ -26,11 +26,11 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [Continuous cohomology](continuous-cohomology.md), for $H^i_{\mathrm{cts}}(G, -)$
-- [The first derived limit of a tower](first-derived-limit-of-a-tower.md), for $\varprojlim^1$
+- [The first derived limit of a tower](../../../../GroupTheory/abelian-groups/sequential-derived-limits/first-derived-limit-of-a-tower.md), for $\varprojlim^1$
 
 ## Proof depends on
 
-- [The first derived limit of a tower](first-derived-limit-of-a-tower.md), for $\varprojlim^1$ as a cokernel and
+- [The first derived limit of a tower](../../../../GroupTheory/abelian-groups/sequential-derived-limits/first-derived-limit-of-a-tower.md), for $\varprojlim^1$ as a cokernel and
   the vanishing of $\varprojlim^p$ for $p \ge 2$
 
 ## Sources

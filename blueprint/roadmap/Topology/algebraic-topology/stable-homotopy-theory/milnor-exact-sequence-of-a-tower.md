@@ -18,12 +18,12 @@ to the stages.
 
 - [The category of spectra](spectra.md)
 - [Homotopy groups of a spectrum](stable-homotopy-groups.md)
-- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
+- [The first derived limit of a tower](../../../GroupTheory/abelian-groups/sequential-derived-limits/first-derived-limit-of-a-tower.md)
 
 ## Proof depends on
 
 - [Homotopy groups of a spectrum](stable-homotopy-groups.md), for the description by maps out of a suspended sphere and hence preservation of products.
-- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md), for the cokernel of the difference map.
+- [The first derived limit of a tower](../../../GroupTheory/abelian-groups/sequential-derived-limits/first-derived-limit-of-a-tower.md), for the cokernel of the difference map.
 
 ## Expansion
 
