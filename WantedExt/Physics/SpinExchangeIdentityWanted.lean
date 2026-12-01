@@ -11,8 +11,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.LinearAlgebra.Span.Defs
-public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Basic.Complex.Basic
 
 /-! # The spin-exchange operator identity -/
