@@ -44,9 +44,6 @@ public import Domains.Biology.StatisticalGenetics.BerksonFiniteSelection
 
 namespace WantedExt.Biology.StatisticalGenetics.BerksonBiasWanted
 
-open Domains.Biology.StatisticalGenetics.BerksonBiasWanted (diseaseSetProb hospitalMass)
-open Domains.Biology.StatisticalGenetics.BerksonBiasWanted (hospitalFrequency)
-
 open Filter Topology
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
