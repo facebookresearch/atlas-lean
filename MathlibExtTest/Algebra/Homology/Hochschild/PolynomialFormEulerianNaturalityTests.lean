@@ -12,6 +12,7 @@ public import MathlibExt.Algebra.Homology.Hochschild.PolynomialDifferentialFormA
 public import MathlibExt.Algebra.Homology.Hochschild.PolynomialDifferentialFormCoefficientNaturality
 public import MathlibExt.Algebra.Homology.Hochschild.SymmetricEulerianCoefficientNaturality
 public import Mathlib.RingTheory.Kaehler.Polynomial
+public import Mathlib.Algebra.Module.ULift
 public import Mathlib.Tactic.NormNum
 
 /-!
@@ -91,7 +92,8 @@ private theorem class_form : e.hom.hom z = ULift.up (ω 2) := by
 private def triple : A →ₗ[A] A := (3 : A) • LinearMap.id
 private theorem triple_scalar (r : k) :
     triple (algebraMap k A r) = algebraMap k A (3 * r) := by
-  simp [triple, map_mul]
+  change (3 : A) * algebraMap k A r = algebraMap k A (3 * r)
+  rw [map_mul, map_ofNat]
 private abbrev coefficientForms := coefficientDifferentialFormComplexMap k A triple
 private theorem coefficient_form (r : k) :
     (coefficientForms.f 1).hom (ULift.up (ω r)) = ULift.up (ω (3 * r)) := by
@@ -99,6 +101,7 @@ private theorem coefficient_form (r : k) :
     (ULift.up (algebraMap k A r ⊗ₜ[A] exteriorPower.ιMulti A 1
       (fun _ => KaehlerDifferential.D k A (MvPolynomial.X 0)))) = _
   rw [polynomialFormCoefficientMap_basis, triple_scalar]
+  rfl
 
 private theorem coefficient_class_coordinate :
     coordinate ((e.hom.hom ((HomologicalComplex.homologyMap
@@ -120,29 +123,43 @@ private abbrev algebraForms :=
 
 private theorem algebra_form :
     (algebraForms.f 1).hom (ULift.up (ω 2)) = ULift.up (ω 4) := by
-  change ULift.up (coefficientFormAlgebraLinearMap scaleX scaleX.toLinearMap
-    scaleX_compatible 1 (ω 2)) = _
-  congr 1
-  dsimp only [ω]
-  rw [coefficientFormAlgebraLinearMap_differentialWord]
+  let w : ⋀[A]^1 Ω := exteriorPower.ιMulti A 1
+    (fun _ => KaehlerDifferential.D k A (MvPolynomial.X 0))
   have hx : scaleX (MvPolynomial.X 0) = (2 : A) * MvPolynomial.X 0 :=
     MvPolynomial.aeval_X _ _
   have hd : KaehlerDifferential.D k A (scaleX (MvPolynomial.X 0)) =
       (2 : A) • KaehlerDifferential.D k A (MvPolynomial.X 0) := by
-    rw [hx]
-    change KaehlerDifferential.D k A ((2 : k) • MvPolynomial.X 0) = _
-    rw [map_smul]
-    exact (IsScalarTower.algebraMap_smul A (2 : k)
-      (KaehlerDifferential.D k A (MvPolynomial.X 0))).symm
+    rw [hx, Derivation.leibniz]
+    have hc : KaehlerDifferential.D k A (2 : A) = 0 :=
+      Derivation.map_natCast (KaehlerDifferential.D k A) 2
+    rw [hc, smul_zero, add_zero]
   have hw : exteriorPower.ιMulti A 1
       (fun _ => (2 : A) • KaehlerDifferential.D k A (MvPolynomial.X 0)) =
-      (2 : A) • exteriorPower.ιMulti A 1
-        (fun _ => KaehlerDifferential.D k A (MvPolynomial.X 0)) := by
+        (2 : A) • w := by
+    dsimp only [w]
     apply (exteriorPower.oneEquiv A Ω).injective
     rw [exteriorPower.oneEquiv_ιMulti, map_smul, exteriorPower.oneEquiv_ιMulti]
-  rw [scaleX.commutes (2 : k), hd, hw, TensorProduct.tmul_smul,
-    ← TensorProduct.smul_tmul']
-  norm_num [ω, smul_eq_mul]
+  have hword : coefficientFormAlgebraLinearMap scaleX scaleX.toLinearMap
+      scaleX_compatible 1 (ω 2) = scaleX (algebraMap k A (2 : k)) ⊗ₜ[A]
+        exteriorPower.ιMulti A 1
+          (fun _ => KaehlerDifferential.D k A (scaleX (MvPolynomial.X 0))) :=
+    coefficientFormAlgebraLinearMap_differentialWord scaleX scaleX.toLinearMap
+      scaleX_compatible 1 (algebraMap k A (2 : k)) (fun _ => MvPolynomial.X 0)
+  rw [scaleX.commutes (2 : k), hd, hw] at hword
+  have hm : (2 : A) * algebraMap k A (2 : k) = algebraMap k A (4 : k) := by
+    simp only [map_ofNat]
+    norm_num
+  have hform : coefficientFormAlgebraLinearMap scaleX scaleX.toLinearMap
+      scaleX_compatible 1 (ω 2) = ω 4 := by
+    calc
+      _ = algebraMap k A (2 : k) ⊗ₜ[A] ((2 : A) • w) := hword
+      _ = ((2 : A) * algebraMap k A (2 : k)) ⊗ₜ[A] w := by
+        simpa only [smul_eq_mul] using
+          (TensorProduct.smul_tmul (R := A) (2 : A) (algebraMap k A (2 : k)) w).symm
+      _ = ω 4 := by rw [hm]; rfl
+  change ULift.up (coefficientFormAlgebraLinearMap scaleX scaleX.toLinearMap
+    scaleX_compatible 1 (ω 2)) = ULift.up (ω 4)
+  exact congrArg ULift.up hform
 
 private theorem algebra_class_coordinate :
     coordinate ((e.hom.hom ((HomologicalComplex.homologyMap
@@ -164,20 +181,33 @@ private abbrev Image := algebraFirstEulerianImageComplex k A A
 private abbrev imageIso := algebraFirstEulerianQuotientIso k A A
 private def q (r : k) : Positive.X 1 := (algebraPositiveRelations k A A 1).mkQ (rawWord r)
 private theorem first_one : algebraFirstEulerianOperator k A A 1 = LinearMap.id := by
-  simpa only [algebraFirstEulerianOperator, Fin.sum_univ_two] using
+  have hsum : (∑ i : Fin 2, algebraEulerianOperator k A A 1 i.val) = LinearMap.id :=
     algebraEulerianOperator_sum k A A 1
+  change algebraEulerianOperator k A A 1 0 + algebraEulerianOperator k A A 1 1 = _
+  exact (Fin.sum_univ_two (fun i : Fin 2 => algebraEulerianOperator k A A 1 i.val)).symm.trans
+    hsum
 
 private theorem image_inclusion_q (r : k) :
     ((image.ι projector).f 1).hom ((imageIso.hom.f 1).hom (q r)) = rawWord r := by
-  have h := congrArg (fun t : Positive ⟶ Raw => (t.f 1).hom (q r))
-    (show imageIso.hom ≫ image.ι projector =
-      algebraPositiveEulerianSection k A A ≫ projector by
-        rw [algebraFirstEulerianQuotientIso_hom, Category.assoc, image.fac])
+  have he : (imageIso.hom : Positive ⟶ image projector) =
+      algebraPositiveEulerianSection k A A ≫ factorThruImage projector :=
+    algebraFirstEulerianQuotientIso_hom k A A
+  have hf : (algebraPositiveEulerianSection k A A ≫ factorThruImage projector) ≫
+      image.ι projector = algebraPositiveEulerianSection k A A ≫ projector := by
+    calc
+      _ = algebraPositiveEulerianSection k A A ≫
+          (factorThruImage projector ≫ image.ι projector) := Category.assoc _ _ _
+      _ = algebraPositiveEulerianSection k A A ≫ projector :=
+        congrArg (fun t : Raw ⟶ Raw => algebraPositiveEulerianSection k A A ≫ t)
+          (image.fac projector)
+  have hc : imageIso.hom ≫ image.ι projector =
+      algebraPositiveEulerianSection k A A ≫ projector :=
+    (congrArg (fun t : Positive ⟶ image projector => t ≫ image.ι projector) he).trans hf
+  have h := congrArg (fun t : Positive ⟶ Raw => (t.f 1).hom (q r)) hc
   change ((image.ι projector).f 1).hom ((imageIso.hom.f 1).hom (q r)) =
     algebraFirstEulerianOperator k A A 1 (algebraPositiveEulerianSectionLevel k A A 1
       ((algebraPositiveRelations k A A 1).mkQ (rawWord r))) at h
-  rw [algebraPositiveEulerianSectionLevel_mkQ, first_one] at h
-  exact h
+  simpa only [algebraPositiveEulerianSectionLevel_mkQ, first_one, LinearMap.id_apply] using h
 
 private theorem q_coefficient (r : k) :
     ((algebraPositiveCoefficientMap k A triple).f 1).hom (q r) = q (3 * r) := by
@@ -186,6 +216,7 @@ private theorem q_coefficient (r : k) :
   rw [algebraPositiveCoefficientMap_f_mkQ]
   dsimp only [rawWord]
   rw [algebraCoefficientLevelMap_tmul, triple_scalar]
+  rfl
 
 private theorem image_coefficient_coordinate :
     rawCoordinate (((image.ι projector).f 1).hom
@@ -207,10 +238,17 @@ example : coordinate ((e.hom.hom z).down) = (2 : k) := by
   rw [class_form, coordinate_ω]
 
 example : z ≠ 0 := by
+  let down : Forms.X 1 →ₗ[k] (A ⊗[A] (⋀[A]^1 Ω)) :=
+    (ULift.moduleEquiv (R := k) : ULift.{0} (A ⊗[A] (⋀[A]^1 Ω)) ≃ₗ[k]
+      (A ⊗[A] (⋀[A]^1 Ω))).toLinearMap
+  let d : HH.homology 1 →ₗ[k] k := coordinate.comp (down.comp e.hom.hom)
+  have hv : d z = 2 := by
+    change coordinate ((e.hom.hom z).down) = 2
+    rw [class_form, coordinate_ω]
   intro hz
-  have h := congrArg (fun x : HH.homology 1 => coordinate ((e.hom.hom x).down)) hz
-  rw [class_form, map_zero, map_zero, coordinate_ω] at h
-  norm_num at h
+  have h : d z = d 0 := congrArg d hz
+  have hc : (2 : k) = 0 := hv.symm.trans (h.trans d.map_zero)
+  norm_num at hc
 
 -- Both coefficient routes compute 6 on the same degree-one class.
 example : coordinate ((e.hom.hom ((HomologicalComplex.homologyMap
@@ -241,10 +279,15 @@ example : rawCoordinate (((image.ι projector).f 1).hom
   rw [image_inclusion_q, rawCoordinate_word]
 
 example : (imageIso.hom.f 1).hom (q 2) ≠ 0 := by
+  let d : (image projector).X 1 →+ k := rawCoordinate.toAddMonoidHom.comp
+    (((image.ι projector).f 1).hom.toAddMonoidHom)
+  have hv : d ((imageIso.hom.f 1).hom (q 2)) = 2 := by
+    change rawCoordinate (((image.ι projector).f 1).hom ((imageIso.hom.f 1).hom (q 2))) = 2
+    rw [image_inclusion_q, rawCoordinate_word]
   intro hz
-  have h := congrArg (fun x : Image.X 1 => rawCoordinate (((image.ι projector).f 1).hom x)) hz
-  rw [image_inclusion_q, rawCoordinate_word, map_zero, map_zero] at h
-  norm_num at h
+  have h : d ((imageIso.hom.f 1).hom (q 2)) = d 0 := congrArg d hz
+  have hc : (2 : k) = 0 := hv.symm.trans (h.trans d.map_zero)
+  norm_num at hc
 
 example : rawCoordinate (((image.ι projector).f 1).hom ((imageIso.hom.f 1).hom
     (((algebraPositiveCoefficientMap k A triple).f 1).hom (q 2)))) = (6 : k) ∧
