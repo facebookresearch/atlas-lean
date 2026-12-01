@@ -78,3 +78,36 @@ example : ∃ a d : ℤ, 0 < d ∧
   apply ht.mp
   rw [pair_sums]
   decide
+
+-- Independently enumerate five-element subsets: the only one is the entire set, summing to 12.
+example : (({0, 1, 2, 3, 6} : Finset ℤ).powersetCard 5).image (fun B ↦ ∑ x ∈ B, x) =
+    {12} := by decide
+
+-- The lower bound applies at the endpoint h = |A|, even when A is not a progression.
+example :
+    let A : Finset ℤ := {0, 1, 2, 3, 6}
+    (1 : ℤ) ≤ (restrictedSumset 5 A).card := by
+  intro A
+  have hc : A.card = 5 := by decide
+  calc
+    (1 : ℤ) = (5 : ℤ) * A.card - (5 : ℤ) ^ 2 + 1 := by rw [hc]; decide
+    _ ≤ _ := (card_restrictedSumset_ge_and_eq_iff_ap 5 A (by decide) (by decide) (by decide)).1
+
+-- Independently enumerate triple sums for the same step-two progression.
+example : (({-3, -1, 1, 3, 5} : Finset ℤ).powersetCard 3).image (fun B ↦ ∑ x ∈ B, x) =
+    {-3, -1, 1, 3, 5, 7, 9} := by decide
+
+-- In the reverse direction of the characterization, the progression gives equality at h = k - 2.
+example :
+    let A : Finset ℤ := {-3, -1, 1, 3, 5}
+    ((restrictedSumset 3 A).card : ℤ) = 7 := by
+  intro A
+  have hc : A.card = 5 := by decide
+  have hap : (A : Set ℤ).IsAPOfLengthWith 5 (-3) 2 :=
+    isAPOfLengthWith_of_image_eq A (-3) 2 (by decide)
+  have ht := (card_restrictedSumset_ge_and_eq_iff_ap 3 A (by decide) (by decide) (by decide)).2
+    (by decide) (by decide) (by decide)
+  rw [hc] at ht
+  calc
+    _ = (3 : ℤ) * 5 - (3 : ℤ) ^ 2 + 1 := ht.mpr ⟨-3, 2, by decide, hap⟩
+    _ = 7 := by decide
