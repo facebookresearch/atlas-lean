@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Combinatorics.Enumerative.Composition
+public import MathlibExt.Combinatorics.Enumerative.ToeplitzHessenbergDetGenFun
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -36,6 +37,63 @@ from this module.
 namespace MetaMathlibExt
 
 open scoped BigOperators
+
+/-!
+## The determinant generating function
+
+For a sequence in a field with nonzero superdiagonal entry, the determinant series with zero
+constant coefficient satisfies the rescaled generating-function identity below.
+
+## References
+
+* Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical Recurrent
+  Sequences*, INTEGERS 25 (2025), Article A97, Lemma 2, p. 4, equation (6).
+  https://math.colgate.edu/~integers/z97/z97.pdf#page=4
+* Taras Goy and Mark Shattuck, *Determinants of Toeplitz–Hessenberg Matrices with Generalized
+  Leonardo Number Entries*, Annales Mathematicae Silesianae 38 (2024), no. 2, pp. 284–313,
+  Lemma 2.2, p. 287, equation (2.3), is reference [10] of Article A97.
+  https://doi.org/10.2478/amsil-2023-0027
+* `MathlibExt.Combinatorics.Enumerative.ToeplitzHessenbergDetGenFun` already proves the
+  denominator-free recurrence `toeplitzHessenbergDet_genFun`. Its source is Taras Goy and
+  Mark Shattuck, *Determinants of Toeplitz-Hessenberg Matrices with Fuss-Catalan Entries*,
+  Journal of Integer Sequences 29 (2026), Article 26.1.2, pp. 1–23, Lemma 2, p. 4.
+-/
+
+open PowerSeries in
+/-- **Trudi's formula as a generating function.** Let $K$ be a field and $a_0, a_1, a_2, \dots$
+a sequence in $K$ with $a_0 \ne 0$. For $n \ge 1$ let $A_n$ be the $n \times n$
+Toeplitz–Hessenberg matrix whose $(i, j)$ entry is $a_{i-j+1}$ if $j \le i + 1$ and $0$
+otherwise. In the ring of formal power series over $K$, let $f(x) = \sum_{n \ge 1} \det(A_n) x^n$,
+$g(x) = \sum_{i \ge 1} a_i x^i$ and $h(x) = a_0^{-1} g(-a_0 x)$. Then $f(x)(1 + h(x)) = -h(x)$,
+that is, $f(x) = -h(x)/(1 + h(x))$.
+
+Source: Taras Goy and Mark Shattuck, *Determinantal Representations of Some Classical
+Recurrent Sequences*, INTEGERS 25 (2025), Article A97, Lemma 2. -/
+public theorem toeplitzHessenberg_det_generatingFunction {K : Type*} [Field K]
+    (a : ℕ → K) (ha0 : a 0 ≠ 0) :
+    PowerSeries.mk (fun n => if n = 0 then 0 else
+        Matrix.det (fun i j : Fin n =>
+          if (j : ℕ) ≤ (i : ℕ) + 1 then a ((i : ℕ) + 1 - (j : ℕ)) else 0)) *
+      (1 + PowerSeries.C (a 0)⁻¹ *
+        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i)) =
+    -(PowerSeries.C (a 0)⁻¹ *
+        PowerSeries.rescale (-a 0) (PowerSeries.mk fun i => if i = 0 then 0 else a i)) := by
+  let f := mk (fun n => if n = 0 then 0 else toeplitzHessenbergDet a n)
+  let H := mk (fun i => if i = 0 then 0 else a i * (-a 0) ^ (i - 1))
+  let h := C (a 0)⁻¹ * rescale (-a 0) (mk fun i => if i = 0 then 0 else a i)
+  change f * (1 + h) = -h
+  have hf : f = H + H * f := toeplitzHessenbergDet_genFun a
+  have hH : H = -h := by
+    ext i
+    cases i with
+    | zero => simp only [H, h, coeff_mk, map_neg, coeff_C_mul, coeff_rescale, ite_true,
+        pow_zero, mul_zero, neg_zero]
+    | succ i =>
+      simp only [H, h, coeff_mk, map_neg, coeff_C_mul, coeff_rescale, Nat.succ_ne_zero,
+        ite_false, Nat.succ_sub_one, pow_succ]
+      field_simp [ha0]
+  rw [hH] at hf
+  linear_combination hf
 
 namespace horadam_composition_sum_recurrence
 
