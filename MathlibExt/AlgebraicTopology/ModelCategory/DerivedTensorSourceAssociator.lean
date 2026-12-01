@@ -15,15 +15,19 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.DerivedTensorSourceCons
 public import Mathlib.CategoryTheory.Localization.Trifunctor
 
 /-!
-# The actual associator of the chosen derived tensor
+# The associator from projected Q-contraction maps
 
-The source map is the original composite
-`Q(QX ⊗ QY) ⊗ QZ ⟶ (QX ⊗ QY) ⊗ QZ ⟶ QX ⊗ (QY ⊗ QZ)`
-followed by the inverse of the original right Q-comparison. Both comparisons
-are proved weak at their actual cofibrant endpoints. The resulting source
-natural isomorphism is lifted to every homotopy-category object and morphism.
+Supplied replacement `Data` and `TensorCriteria` give weak point-set contractions from `Q(QX ⊗
+QY) ⊗ QZ` and `QX ⊗ Q(QY ⊗ QZ)` to the corresponding unreplaced Q-words. Their cofibrant
+endpoints follow from `d` and tensor closure, and weakness follows from the criteria's
+cofibrant-endpoint preservation laws.
 
-Source: Hovey, *Model Categories*, Theorem 4.3.2.
+After applying the weak projection `π`, the contractions are natural isomorphisms. Compose the
+projected left contraction, projected original associator and inverse of the projected right
+contraction, then lift this to all homotopy objects and arrows. No point-set contraction is
+inverted.
+
+Model-category motivation: Hovey, *Model Categories*, Theorem 4.3.2.
 -/
 
 
@@ -93,14 +97,18 @@ def actualRightBracket (d : GeneratedFunctorialReplacements.Data (C := C)) : C �
   (postcompose₃.obj π).obj (bifunctorComp₂₃ (rightOuter d) (replacedTensor d))
 
 omit [TensorCriteria C] in
-/-- The entire original left contraction is natural in all three original source variables. -/
+/-- For supplied replacement data, the left point-set contraction is natural in all three
+original variables. Tensor closure and weak preservation in the criteria prove its projected
+invertibility separately. -/
 def leftBracketContraction (d : GeneratedFunctorialReplacements.Data (C := C)) :
     rawLeftBracket d ⟶ actualLeftBracket d :=
   (postcompose₃.obj π).map
     ((bifunctorComp₁₂Functor.obj (replacedTensor d)).map (leftOuterContraction d))
 
 omit [TensorCriteria C] in
-/-- The entire original right contraction retains all three original source map functions. -/
+/-- For supplied replacement data, the right point-set contraction retains all three original
+source maps. Its image under `π`, not its point-set map, is shown invertible using the
+tensor criteria. -/
 def rightBracketContraction (d : GeneratedFunctorialReplacements.Data (C := C)) :
     rawRightBracket d ⟶ actualRightBracket d :=
   (postcompose₃.obj π).map
@@ -123,8 +131,9 @@ theorem rightBracketContraction_app (d : GeneratedFunctorialReplacements.Data (C
   dsimp [rightBracketContraction, rightOuterContraction, replacedTensor]
   simp
 
-/-- The left comparison is invertible from the original Q counit and both actual cofibrant
-endpoints. -/
+/-- The image under `π` of the left Q-counit contraction is invertible: `d` supplies cofibrant
+Q-images, tensor criteria supply cofibrancy of their tensor word and weak preservation
+between those cofibrant endpoints. No cofibrancy of the original `X,Y,Z` is required. -/
 theorem leftBracketContraction_isIso (d : GeneratedFunctorialReplacements.Data (C := C))
     (X Y Z : C) :
     IsIso ((((leftBracketContraction d).app X).app Y).app Z) := by
@@ -140,8 +149,9 @@ theorem leftBracketContraction_isIso (d : GeneratedFunctorialReplacements.Data (
   let _ : WeakEquivalence (q ▷ d.Q.obj Z) := pp.whiskerRight_weakEquivalence_of_cofibrant q _
   exact Localization.inverts π (weakEquivalences C) _ WeakEquivalence.mem
 
-/-- The right comparison is invertible from the same original Q counit and actual cofibrant
-tensor factors. -/
+/-- The image under `π` of the right Q-counit contraction is invertible, using the supplied
+cofibrant Q-images, tensor closure and weak-preservation criteria. This asserts no point-set
+inverse and requires no cofibrancy of the original `X,Y,Z`. -/
 theorem rightBracketContraction_isIso (d : GeneratedFunctorialReplacements.Data (C := C))
     (X Y Z : C) :
     IsIso ((((rightBracketContraction d).app X).app Y).app Z) := by
@@ -157,7 +167,8 @@ theorem rightBracketContraction_isIso (d : GeneratedFunctorialReplacements.Data 
   let _ : WeakEquivalence (d.Q.obj X ◁ q) := pp.whiskerLeft_weakEquivalence_of_cofibrant _ q
   exact Localization.inverts π (weakEquivalences C) _ WeakEquivalence.mem
 
-/-- The whole original left contraction has the actual natural inverse in every source variable. -/
+/-- The projected left contraction forms a natural isomorphism in `Ho`, using its weak point-set
+components at the cofibrant Q-tensor endpoints. -/
 def leftBracketContractionIso (d : GeneratedFunctorialReplacements.Data (C := C)) :
     rawLeftBracket d ≅ actualLeftBracket d := by
   let _ : ∀ X Y Z, IsIso ((((leftBracketContraction d).app X).app Y).app Z) :=
@@ -168,8 +179,8 @@ def leftBracketContractionIso (d : GeneratedFunctorialReplacements.Data (C := C)
   let _ : IsIso (leftBracketContraction d) := NatIso.isIso_of_isIso_app _
   exact asIso (leftBracketContraction d)
 
-/-- The whole original right contraction is a natural isomorphism with the same original
-component inverses. -/
+/-- The projected right contraction forms a natural isomorphism in `Ho`, with inverse components
+obtained after localization of its weak point-set maps at the cofibrant Q-tensor endpoints. -/
 def rightBracketContractionIso (d : GeneratedFunctorialReplacements.Data (C := C)) :
     rawRightBracket d ≅ actualRightBracket d := by
   let _ : ∀ X Y Z, IsIso ((((rightBracketContraction d).app X).app Y).app Z) :=
@@ -215,8 +226,9 @@ def actualBracketAssociator (d : GeneratedFunctorialReplacements.Data (C := C)) 
       rw [← (π).map_comp, ← (π).map_comp]
       exact (π).congr_map (associator_naturality_left (d.Q.map f) _ _))
 
-/-- The entire raw derived associator retains both original Q contractions and the original
-associator. -/
+/-- Compose the projected left Q-contraction, projected original associator and inverse of the
+projected right Q-contraction. Supplied replacement data and tensor criteria justify the
+contraction isomorphisms in `Ho`. -/
 def rawBracketAssociator (d : GeneratedFunctorialReplacements.Data (C := C)) :
     rawLeftBracket d ≅ rawRightBracket d :=
   leftBracketContractionIso d ≪≫ actualBracketAssociator d ≪≫ (rightBracketContractionIso d).symm
@@ -243,7 +255,9 @@ instance rightBracketLifting (d : GeneratedFunctorialReplacements.Data (C := C))
     (weakEquivalences C) (weakEquivalences C) (weakEquivalences C) (weakEquivalences C)
     (replacedTensor d) (replacedTensor d) (tensor d) (tensor d)
 
-/-- The full actual derived associator on every homotopy object and every homotopy arrow. -/
+/-- Lift the projected associator zigzag to all homotopy objects and arrows, using the weak-
+inverting Q-tensor functors established from the supplied replacement data and tensor
+criteria. -/
 def derivedAssociator (d : GeneratedFunctorialReplacements.Data (C := C)) :
     bifunctorComp₁₂ (tensor d) (tensor d) ≅ bifunctorComp₂₃ (tensor d) (tensor d) :=
   Localization.lift₃NatIso π π π (weakEquivalences C) (weakEquivalences C) (weakEquivalences C)

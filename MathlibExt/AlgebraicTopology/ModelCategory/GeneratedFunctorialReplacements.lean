@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua, Codex
 module
 
-public import MathlibExt.AlgebraicTopology.ModelCategory.GeneratedArrowFactorizations
+public import MathlibExt.AlgebraicTopology.ModelCategory.CofibrantlyGeneratedFactorization
 public import Mathlib.AlgebraicTopology.ModelCategory.IsCofibrant
 
 /-!
@@ -54,14 +54,14 @@ def initialFactor (d : CofibrantGenerationData C κ) :
     MapFactorizationData ((cofibrations C).functorCategory C) ((trivialFibrations
       C).functorCategory C)
       (initialMap (C := C)) :=
-  ((GeneratedArrowFactorizations.cofibrant d).functorCategory C).factorizationData initialMap
+  (d.cofibrantFactorizationData.functorCategory C).factorizationData initialMap
 
 /-- Original J generation factors the entire natural terminal map by the same factory. -/
 def terminalFactor (d : CofibrantGenerationData C κ) :
     MapFactorizationData ((trivialCofibrations C).functorCategory C) ((fibrations
       C).functorCategory C)
       (terminalMap (C := C)) :=
-  ((GeneratedArrowFactorizations.fibrant d).functorCategory C).factorizationData terminalMap
+  (d.fibrantFactorizationData.functorCategory C).factorizationData terminalMap
 
 /-- The complete cofibrant replacement functor constructed from original I generation. -/
 abbrev Q (d : CofibrantGenerationData C κ) : C ⥤ C := (initialFactor d).Z
@@ -93,21 +93,21 @@ theorem terminal_fac (d : CofibrantGenerationData C κ) : unit d ≫ terminalLeg
 
 /-- Every original Q map is the same I middle-map algorithm on its full initial square. -/
 theorem Q_map (d : CofibrantGenerationData C κ) {X Y : C} (f : X ⟶ Y) :
-    (Q d).map f = (GeneratedArrowFactorizations.cofibrant d).Z.map
+    (Q d).map f = d.cofibrantFactorizationData.Z.map
       (Arrow.homMk (𝟙 (⊥_ C)) f (by simp [initialMap])) := rfl
 
 /-- Every original R map is the same J middle-map algorithm on its full terminal square. -/
 theorem R_map (d : CofibrantGenerationData C κ) {X Y : C} (f : X ⟶ Y) :
-    (R d).map f = (GeneratedArrowFactorizations.fibrant d).Z.map
+    (R d).map f = d.fibrantFactorizationData.Z.map
       (Arrow.homMk f (𝟙 (⊤_ C)) (by simp [terminalMap])) := rfl
 
 /-- Every original Q object is the original I factorization of its initial arrow. -/
 theorem Q_obj (d : CofibrantGenerationData C κ) (X : C) :
-    (Q d).obj X = (GeneratedArrowFactorizations.cofibrant d).Z.obj (Arrow.mk (initial.to X)) := rfl
+    (Q d).obj X = d.cofibrantFactorizationData.Z.obj (Arrow.mk (initial.to X)) := rfl
 
 /-- Every original R object is the original J factorization of its terminal arrow. -/
 theorem R_obj (d : CofibrantGenerationData C κ) (X : C) :
-    (R d).obj X = (GeneratedArrowFactorizations.fibrant d).Z.obj (Arrow.mk (terminal.from X)) := rfl
+    (R d).obj X = d.fibrantFactorizationData.Z.obj (Arrow.mk (terminal.from X)) := rfl
 
 /-- Every initial I factor remains a cofibration in the original model. -/
 theorem initialLeg_cofibration (d : CofibrantGenerationData C κ) (X : C) :

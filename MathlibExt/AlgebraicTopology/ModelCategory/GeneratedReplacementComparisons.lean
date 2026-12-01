@@ -83,16 +83,6 @@ theorem Q_comparison_counits :
 theorem Q_comparison_center_isCofibrant (X : C) : IsCofibrant ((Q d ⋙ Q e).obj X) :=
   Q_isCofibrant e ((Q d).obj X)
 
-/-- Every original morphism is compatible with the full left weak Q comparison. -/
-theorem Q_comparison_left_naturality {X Y : C} (f : X ⟶ Y) :
-    (Q d ⋙ Q e).map f ≫ (qComparisonLeft d e).app Y =
-      (qComparisonLeft d e).app X ≫ (Q d).map f := (qComparisonLeft d e).naturality f
-
-/-- Every original morphism is compatible with the full right weak Q comparison. -/
-theorem Q_comparison_right_naturality {X Y : C} (f : X ⟶ Y) :
-    (Q d ⋙ Q e).map f ≫ (qComparisonRight d e).app Y =
-      (qComparisonRight d e).app X ≫ (Q e).map f := (qComparisonRight d e).naturality f
-
 /-- The actual second R unit gives the left arrow into the natural fibrant comparison center. -/
 def rComparisonLeft : R d ⟶ R d ⋙ R e :=
   (R d).rightUnitor.inv ≫ Functor.whiskerLeft (R d) (unit e)
@@ -136,15 +126,5 @@ theorem R_comparison_units :
 /-- The actual comparison center is fibrant at every object for both generated choices. -/
 theorem R_comparison_center_isFibrant (X : C) : IsFibrant ((R d ⋙ R e).obj X) :=
   R_isFibrant e ((R d).obj X)
-
-/-- Every original morphism is compatible with the full left weak R comparison. -/
-theorem R_comparison_left_naturality {X Y : C} (f : X ⟶ Y) :
-    (R d).map f ≫ (rComparisonLeft d e).app Y =
-      (rComparisonLeft d e).app X ≫ (R d ⋙ R e).map f := (rComparisonLeft d e).naturality f
-
-/-- Every original morphism is compatible with the full right weak R comparison. -/
-theorem R_comparison_right_naturality {X Y : C} (f : X ⟶ Y) :
-    (R e).map f ≫ (rComparisonRight d e).app Y =
-      (rComparisonRight d e).app X ≫ (R d ⋙ R e).map f := (rComparisonRight d e).naturality f
 
 end HomotopicalAlgebra.GeneratedFunctorialReplacements

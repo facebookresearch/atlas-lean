@@ -14,11 +14,15 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.GeneratedReplacementCom
 public import Mathlib.CategoryTheory.MorphismProperty.Factorization
 
 /-!
-# Complete replacement data from the original functorial factors
+# Chosen replacement data and construction from functorial factors
 
-The actual cofibration and fibration factories construct the full Q/R data
-and every original natural comparison. Conventional generation specializes
-the same interface with its literal fixed-cardinal factories and maps.
+`Data` records chosen Q/R functors, their four natural factor legs, and the
+cofibrant/fibrant replacement properties. It stores no full Arrow factories.
+Weak-map preservation follows from its natural weak counit and unit.
+
+`replacementsOfFactors` constructs this interface from two supplied factories;
+its readbacks identify Q/R and their maps with those factories. Conventional
+generation specializes the construction to its literal fixed-cardinal factors.
 -/
 
 @[expose] public section
@@ -35,12 +39,10 @@ namespace HomotopicalAlgebra.GeneratedFunctorialReplacements
 
 variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
 
-/-- Actual chosen functorial factors and their complete replacement data. -/
+/-- Chosen replacement functors, their natural factor legs and replacement properties.
+This factory-free interface retains the specified Q/R choices; the constructors
+below provide the separate connection to supplied functorial factorizations. -/
 structure Data where
-  /-- The full supplied cofibration factorization record on every Arrow. -/
-  cofibrantFactor : FunctorialFactorizationData (cofibrations C) (trivialFibrations C)
-  /-- The full supplied fibration factorization record on every Arrow. -/
-  fibrantFactor : FunctorialFactorizationData (trivialCofibrations C) (fibrations C)
   /-- The complete chosen cofibrant replacement functor. -/
   Q : C ⥤ C
   /-- The complete chosen fibrant replacement functor. -/
@@ -65,10 +67,28 @@ structure Data where
   q_trivialFibration (X : C) : trivialFibrations C (q.app X)
   /-- The original R unit is a trivial cofibration at every object. -/
   r_trivialCofibration (X : C) : trivialCofibrations C (r.app X)
-  /-- Q preserves all original weak equivalences. -/
-  q_map_weak {X Y : C} (f : X ⟶ Y) : weakEquivalences C f → weakEquivalences C (Q.map f)
-  /-- R preserves all original weak equivalences. -/
-  r_map_weak {X Y : C} (f : X ⟶ Y) : weakEquivalences C f → weakEquivalences C (R.map f)
+
+namespace Data
+
+variable (d : Data (C := C))
+
+/-- The chosen Q preserves weak maps by naturality of its trivial-fibration
+counit and two-out-of-three; no preservation certificate is an input. -/
+theorem q_map_weak {X Y : C} (f : X ⟶ Y) (hf : weakEquivalences C f) :
+    weakEquivalences C (d.Q.map f) := by
+  apply (weakEquivalences C).of_postcomp _ (d.q.app Y) (d.q_trivialFibration Y).2
+  rw [d.q.naturality]
+  exact (weakEquivalences C).comp_mem _ _ (d.q_trivialFibration X).2 hf
+
+/-- The chosen R preserves weak maps by naturality of its trivial-cofibration
+unit and two-out-of-three; no preservation certificate is an input. -/
+theorem r_map_weak {X Y : C} (f : X ⟶ Y) (hf : weakEquivalences C f) :
+    weakEquivalences C (d.R.map f) := by
+  apply (weakEquivalences C).of_precomp (d.r.app X) _ (d.r_trivialCofibration X).2
+  rw [← d.r.naturality]
+  exact (weakEquivalences C).comp_mem _ _ hf (d.r_trivialCofibration Y).2
+
+end Data
 
 section FactorFactories
 
@@ -90,11 +110,9 @@ def terminalFactory :
       (GeneratedFunctorialReplacements.terminalMap (C := B)) :=
   (Ff.functorCategory B).factorizationData GeneratedFunctorialReplacements.terminalMap
 
-/-- The two actual functorial factories construct complete replacement data in any model category.
--/
+/-- The two supplied functorial factories construct replacement data in any model category.
+Q/R and all four natural legs are their actual initial/terminal factor fields. -/
 def replacementsOfFactors : GeneratedFunctorialReplacements.Data (C := B) where
-  cofibrantFactor := Fc
-  fibrantFactor := Ff
   Q := (initialFactory Fc).Z
   R := (terminalFactory Ff).Z
   qInitial := (initialFactory Fc).i
@@ -111,23 +129,6 @@ def replacementsOfFactors : GeneratedFunctorialReplacements.Data (C := B) where
       ((fibration_iff _).mpr ((terminalFactory Ff).hp X))
   q_trivialFibration := (initialFactory Fc).hp
   r_trivialCofibration := (terminalFactory Ff).hi
-  q_map_weak := by
-    intro X Y a ha
-    apply (weakEquivalences B).of_postcomp _ ((initialFactory Fc).p.app Y)
-      ((initialFactory Fc).hp Y).2
-    rw [(initialFactory Fc).p.naturality]
-    exact (weakEquivalences B).comp_mem _ _ ((initialFactory Fc).hp X).2 ha
-  r_map_weak := by
-    intro X Y a ha
-    apply (weakEquivalences B).of_precomp ((terminalFactory Ff).i.app X) _
-      ((terminalFactory Ff).hi X).2
-    rw [← (terminalFactory Ff).i.naturality]
-    exact (weakEquivalences B).comp_mem _ _ ha ((terminalFactory Ff).hi Y).2
-
-/-- Both original whole factor records survive in the constructed data. -/
-theorem replacementsOfFactors_factors :
-    (replacementsOfFactors Fc Ff).cofibrantFactor = Fc ∧
-      (replacementsOfFactors Fc Ff).fibrantFactor = Ff := ⟨rfl, rfl⟩
 
 /-- The actual initial-factor middle functor is the constructed Q, on objects and all maps. -/
 theorem replacementsOfFactors_Q :
@@ -153,10 +154,9 @@ end FactorFactories
 
 variable {κ : Cardinal.{w}} [Fact κ.IsRegular] [OrderBot κ.ord.ToType]
 
-/-- Actual conventional generation constructs all complete functorial factors and replacements. -/
+/-- Original generation constructs replacement data from its actual fixed-cardinal factor maps.
+The complete chosen Q/R functors and their four original natural legs are retained. -/
 def fromGeneration (d : CofibrantGenerationData C κ) : Data (C := C) where
-  cofibrantFactor := GeneratedArrowFactorizations.cofibrant d
-  fibrantFactor := GeneratedArrowFactorizations.fibrant d
   Q := Q d
   R := R d
   qInitial := initialLeg d
@@ -169,20 +169,10 @@ def fromGeneration (d : CofibrantGenerationData C κ) : Data (C := C) where
   r_fibrant := R_isFibrant d
   q_trivialFibration := counit_trivialFibration d
   r_trivialCofibration := unit_trivialCofibration d
-  q_map_weak := Q_map_weak d
-  r_map_weak := R_map_weak d
 
 /-- Conventional generation supplies complete data without incoming factor/replacement outcomes. -/
 theorem constructs (d : CofibrantGenerationData C κ) : Nonempty (Data (C :=
   C)) := ⟨fromGeneration d⟩
-
-/-- The complete constructed I factor is the exact original generation factory. -/
-theorem fromGeneration_cofibrantFactor (d : CofibrantGenerationData C κ) :
-    (fromGeneration d).cofibrantFactor = d.cofibrantFactorizationData := rfl
-
-/-- The complete constructed J factor is the exact original generation factory. -/
-theorem fromGeneration_fibrantFactor (d : CofibrantGenerationData C κ) :
-    (fromGeneration d).fibrantFactor = d.fibrantFactorizationData := rfl
 
 /-- The complete constructed Q object and morphism functions are the original initial restriction.
 -/

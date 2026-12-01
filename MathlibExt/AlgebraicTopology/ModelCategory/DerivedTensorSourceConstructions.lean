@@ -16,17 +16,20 @@ public import MathlibExt.AlgebraicTopology.ModelCategory.DerivedTensorSourceCrit
 public import Mathlib.CategoryTheory.Localization.Bifunctor
 
 /-!
-# The actual tensor derived with the original chosen replacements
+# Tensor descent from supplied replacement data and point-set criteria
 
-The tensor bifunctor on the ordinary homotopy category is constructed from
-the original `QX ⊗ QY`, all original maps and the canonical localization.
-Brown's lemma supplies invariance at those actual cofibrant endpoints.
-Ordinary tensor computes this bifunctor when both original endpoints are
-cofibrant. No arbitrary-endpoint flatness is assumed or concluded.
+The supplied replacement `Data` provides `Q`, its cofibrant objects and natural trivial-
+fibration counit `q`. Together with `TensorCriteria`, it constructs `QX ⊗ QY`, its maps and
+descent through the canonical weak projection `π`. The criteria's two preservation laws give
+weak invariance at the cofibrant Q-images; no PP, Brown or closed-structure hypothesis is
+required on this generic route. `R,r` are not used here.
 
-Source: Hovey, *Model Categories*, Proposition 4.3.1 and Theorem 4.3.2.
-The full derived closed monoidal structure is built in separate modules;
-this module supplies its actual tensor and every replacement comparison.
+Ordinary tensor computes the descended tensor when both original inputs are cofibrant. Separate
+associator, unit and coherence modules construct a monoidal structure. Closedness requires
+additional source hypotheses and a separate internal-Hom construction. No arbitrary-endpoint
+flatness is concluded.
+
+Model-category motivation: Hovey, *Model Categories*, Proposition 4.3.1 and Theorem 4.3.2.
 -/
 
 
@@ -78,8 +81,10 @@ theorem raw_map_right (d : GeneratedFunctorialReplacements.Data (C := C))
     (X : C) {Y Y' : C} (g : Y ⟶ Y') :
     ((raw d).obj X).map g = (π).map (d.Q.obj X ◁ d.Q.map g) := rfl
 
-/-- Both original weak arrows are inverted from their actual cofibrant Q-images and Brown's
-lemma. -/
+/-- Given replacement `Data d` and the two weak-preservation laws of `TensorCriteria`, both
+variables invert weak maps after projection. The Q-map weak preservation comes from the
+supplied natural counit, and cofibrancy of `QX,QY` is supplied by `d`; the proof uses no
+separate Brown or pushout-product axiom. -/
 theorem raw_inverts (d : GeneratedFunctorialReplacements.Data (C := C)) :
     MorphismProperty.IsInvertedBy₂ (weakEquivalences C) (weakEquivalences C) (raw d) := by
   rintro ⟨X, Y⟩ ⟨X', Y'⟩ ⟨f, g⟩ ⟨hf, hg⟩
@@ -98,8 +103,9 @@ theorem raw_inverts (d : GeneratedFunctorialReplacements.Data (C := C)) :
   rw [← (π).map_comp]
   exact Localization.inverts (π) (weakEquivalences C) _ WeakEquivalence.mem
 
-/-- The actual tensor on both full original homotopy categories is obtained by bifunctor
-localization. -/
+/-- For supplied replacement `Data d` and tensor criteria, localize the raw tensor in both
+variables using its proved weak-inversion property. Its cofibrant Q-images and weak-
+preservation criteria justify the descent. -/
 def tensor (d : GeneratedFunctorialReplacements.Data (C := C)) : Ho ⥤ Ho ⥤ Ho :=
   Localization.lift₂ (raw d) (raw_inverts d) π π
 
@@ -107,12 +113,16 @@ instance tensorLifting (d : GeneratedFunctorialReplacements.Data (C := C)) :
     Localization.Lifting₂ π π (weakEquivalences C) (weakEquivalences C) (raw d) (tensor d) :=
   inferInstanceAs (Localization.Lifting₂ π π _ _ _ (Localization.lift₂ (raw d) (raw_inverts d) π π))
 
-/-- The complete tensor calculation is a natural isomorphism on both original variables. -/
+/-- With the given replacement data and tensor criteria, the two-variable localization lifting
+gives a natural isomorphism from the descended tensor after both projections to the raw
+`π(QX ⊗ QY)` functor. -/
 def projectionIso (d : GeneratedFunctorialReplacements.Data (C := C)) :
     (((whiskeringLeft₂ Ho).obj π).obj π).obj (tensor d) ≅ raw d :=
   Localization.Lifting₂.iso π π (weakEquivalences C) (weakEquivalences C) (raw d) (tensor d)
 
-/-- The actual two-variable tensor comparison keeps the same object and map calculation. -/
+/-- With the given replacement data and tensor criteria, compare the descended tensor of `πX,πY`
+with `π(QX ⊗ QY)`. This is an isomorphism after localization and does not identify an
+inverse point-set map. -/
 def comparison (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y : C) :
     ((tensor d).obj ((π).obj X)).obj ((π).obj Y) ≅ (π).obj (d.Q.obj X ⊗ d.Q.obj Y) :=
   ((evaluation C Ho).obj Y).mapIso ((projectionIso d).app X)
@@ -131,14 +141,16 @@ theorem comparison_naturality_right (d : GeneratedFunctorialReplacements.Data (C
       (comparison d X Y).hom ≫ (π).map (d.Q.obj X ◁ d.Q.map g) :=
   ((projectionIso d).hom.app X).naturality g
 
-/-- The inverse source comparison retains the same original Q-map. -/
+/-- The inverse of the lifting comparison in `Ho` retains the supplied first-variable Q-map and
+original tensor whisker. -/
 theorem comparison_inv_naturality_left (d : GeneratedFunctorialReplacements.Data (C := C))
     {X X' : C} (f : X ⟶ X') (Y : C) :
     (π).map (d.Q.map f ▷ d.Q.obj Y) ≫ (comparison d X' Y).inv =
       (comparison d X Y).inv ≫ ((tensor d).map ((π).map f)).app ((π).obj Y) :=
   congrArg (fun a => a.app Y) ((projectionIso d).inv.naturality f)
 
-/-- The inverse target comparison retains the same original Q-map. -/
+/-- The inverse of the lifting comparison in `Ho` retains the supplied second-variable Q-map and
+original tensor whisker. -/
 theorem comparison_inv_naturality_right (d : GeneratedFunctorialReplacements.Data (C := C))
     (X : C) {Y Y' : C} (g : Y ⟶ Y') :
     (π).map (d.Q.obj X ◁ d.Q.map g) ≫ (comparison d X Y').inv =
@@ -146,12 +158,16 @@ theorem comparison_inv_naturality_right (d : GeneratedFunctorialReplacements.Dat
   ((projectionIso d).inv.app X).naturality g
 
 omit [TensorCriteria C] in
-/-- The original replacement counits give the actual ordinary tensor computation map. -/
+/-- For the supplied `Q,q`, project the tensor of the two original counits to get `π(QX ⊗ QY) ⟶
+π(X ⊗ Y)` at arbitrary original inputs. Its invertibility additionally requires both
+original inputs cofibrant. -/
 def cofibrantComparisonMap (d : GeneratedFunctorialReplacements.Data (C := C)) (X Y : C) :
     (π).obj (d.Q.obj X ⊗ d.Q.obj Y) ⟶ (π).obj (X ⊗ Y) :=
   (π).map (d.q.app X ⊗ₘ d.q.app Y)
 
-/-- That exact ordinary comparison is invertible when both original endpoints are cofibrant. -/
+/-- If both original inputs `X,Y` are cofibrant, the tensor criteria make their counit tensor
+weak between cofibrant endpoints, so its projected ordinary comparison is an isomorphism.
+`QX,QY` are cofibrant from `d`. -/
 theorem cofibrantComparisonMap_isIso (d : GeneratedFunctorialReplacements.Data (C := C))
     (X Y : C) [IsCofibrant X] [IsCofibrant Y] : IsIso (cofibrantComparisonMap d X Y) := by
   let _ : IsCofibrant (d.Q.obj X) := d.q_cofibrant X
@@ -168,14 +184,17 @@ theorem cofibrantComparisonMap_isIso (d : GeneratedFunctorialReplacements.Data (
   rw [tensorHom_def]
   exact Localization.inverts (π) (weakEquivalences C) _ WeakEquivalence.mem
 
-/-- Ordinary tensor on the same two cofibrant endpoints computes the actual derived tensor. -/
+/-- Under tensor criteria and supplied replacement data, ordinary tensor on two cofibrant
+original inputs computes the descended tensor via the projected counit tensor. This does not
+give arbitrary-endpoint flatness. -/
 def cofibrantComparison (d : GeneratedFunctorialReplacements.Data (C := C))
     (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
     ((tensor d).obj ((π).obj X)).obj ((π).obj Y) ≅ (π).obj (X ⊗ Y) := by
   let _ : IsIso (cofibrantComparisonMap d X Y) := cofibrantComparisonMap_isIso d X Y
   exact comparison d X Y ≪≫ asIso (cofibrantComparisonMap d X Y)
 
-/-- The computation keeps the exact original Q counits on both tensor factors. -/
+/-- For two cofibrant original inputs and supplied tensor criteria, the computation isomorphism
+in `Ho` uses exactly the projected original Q counits on both tensor factors. -/
 theorem cofibrantComparison_hom (d : GeneratedFunctorialReplacements.Data (C := C))
     (X Y : C) [IsCofibrant X] [IsCofibrant Y] :
     (cofibrantComparison d X Y).hom =
