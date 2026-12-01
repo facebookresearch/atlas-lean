@@ -26,6 +26,12 @@ For abelian C, the degreewise sign-removing isomorphism
 D_p ≅ extend(K_p) and the homology comparison
 H_(−p−q)(D_p) ≅ H_q(K_p)
 are natural in f. The category object and morphism worlds are independent.
+
+The sign-removing component is χ_p^n=(-1)^(pn). At n=-p-q, this equals
+(-1)^p ε(p)^q for ε(p)=(-1)^p. Thus the column coordinates used here and
+the ε(p)^q signed-row coordinates differ by the constant column factor
+(-1)^p; adjacent connecting-map coordinates acquire the corresponding
+overall minus sign.
 -/
 
 @[expose] public section
