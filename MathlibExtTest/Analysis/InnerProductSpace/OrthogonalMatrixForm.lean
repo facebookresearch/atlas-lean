@@ -41,7 +41,8 @@ example (A : Matrix (Fin 3) (Fin 3) ℝ) (hA : A ∈ Matrix.orthogonalGroup (Fin
     Matrix.exists_mem_orthogonalGroup_transpose_mul_mul_eq_reindex_blockDiagonal' A hA
   exact ⟨P, hP, k, d, θ, hsum, R, hmono, h⟩
 
--- The definition is not vacuous in size 3: off the `2 × 2` corner the entries vanish.
+-- The definition is not vacuous in size 3: outside the leading `2 × 2` corner, the off-diagonal
+-- entries vanish.
 example (θ : ℝ) (R : Matrix (Fin 3) (Fin 3) ℝ) (h : Matrix.IsRotationBlockMatrix θ R) :
     R 2 1 = 0 := by
   rw [h]

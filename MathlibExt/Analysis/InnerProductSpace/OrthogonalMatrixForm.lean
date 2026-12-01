@@ -29,7 +29,10 @@ orthonormal basis, sorted by angle with `Tuple.sort` and assembled with Mathlib'
 
 ## Main definitions
 
-* `Matrix.IsRotationBlockMatrix θ R`: `R` is the `1 × 1` or `2 × 2` rotation block of angle `θ`.
+* `Matrix.IsRotationBlockMatrix θ R`: the entry pattern of a rotation block of angle `θ` (`cos θ`
+  on the diagonal, `∓ sin θ` at `(0, 1)` and `(1, 0)`, `0` elsewhere). The predicate does not fix
+  the size of `R`; the normal-form theorems use it at sizes `1` and `2`, where it says that `R` is
+  the `1 × 1` or `2 × 2` rotation block of angle `θ`.
 
 ## Main results
 
