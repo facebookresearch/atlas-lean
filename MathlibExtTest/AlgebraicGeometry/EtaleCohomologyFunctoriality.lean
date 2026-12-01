@@ -43,4 +43,12 @@ noncomputable example {Y X : Scheme.{0}} (g : Y ⟶ X) :
 noncomputable example {Y X : Scheme.{0}} (α : Y ≅ X) : pullback α.hom ≅ pushforward α.inv :=
   pullbackIsoPushforwardInv α
 
+-- Pulling back along a composite of coefficient maps, in degree 1.
+example {Y X : Scheme.{0}} [HasExt.{2} (Coefficients X)] [HasExt.{2} (Coefficients Y)]
+    (g : Y ⟶ X) {F F' : Coefficients X} {G G' : Coefficients Y} (f : F' ⟶ F)
+    (c : (pullback g).obj F ⟶ G) (d : G ⟶ G') (x : Abelian.Ext.{2} (constantUnit X) F' 1) :
+    cohomologyPullback g (c ≫ d) 1 (x.comp (Abelian.Ext.mk₀ f) (add_zero 1)) =
+      (cohomologyPullback g ((pullback g).map f ≫ c) 1 x).comp (Abelian.Ext.mk₀ d) (add_zero 1) := by
+  rw [cohomologyPullback_comp_mk₀, ← Category.assoc, cohomologyPullback_comp]
+
 end EtaleCohomologyFunctorialityTest
