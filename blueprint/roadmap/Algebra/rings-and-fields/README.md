@@ -11,3 +11,5 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [Subrings not required to contain 1](subring.md)
 - [Subfield](subfield.md)
 - [Amalgams of finite rings](amalgams-of-finite-rings/README.md)
+- [Subring containing the identity](subring-with-identity.md)
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](domain.md)
