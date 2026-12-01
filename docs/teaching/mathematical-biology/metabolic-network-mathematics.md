@@ -2,7 +2,7 @@
 
 Steady-state fluxes satisfy linear balance equations but need not be individually identifiable. Polyhedral geometry describes the feasible set, thermodynamics further restricts it, and isotope measurements can distinguish some fluxes that mass balance alone cannot.
 
-This reading list accompanies the [biochemistry roadmap](../../../blueprint/roadmap/Biology/biochemistry/README.md). Its 100 papers are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
+This reading list accompanies the [biochemistry roadmap](../../../blueprint/roadmap/Biology/biochemistry/README.md). It lists 88 of the 100 papers in the research selection; no alternative is counted in place of an omitted citation. Entries are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
 
 ### 2002
 
@@ -23,7 +23,6 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 - [Optimization‐based framework for inferring and testing hypothesized metabolic objective functions](<https://doi.org/10.1002/bit.10617>). *Biotechnology and Bioengineering*.
 - [Sensitivity analysis of stoichiometric networks: an extension of metabolic control analysis to non-steady state trajectories](<https://doi.org/10.1016/s0022-5193(03)00011-0>). *Journal of Theoretical Biology*.
 - [Stoichiometric network theory for nonequilibrium biochemical systems](<https://doi.org/10.1046/j.1432-1033.2003.03357.x>). *European Journal of Biochemistry*.
-- [Systemic metabolic reactions are obtained by singular value decomposition of genome-scale stoichiometric matrices](<https://doi.org/10.1016/s0022-5193(03)00146-2>). *Journal of Theoretical Biology*.
 - [The Convex Basis of the Left Null Space of the Stoichiometric Matrix Leads to the Definition of Metabolically Meaningful Pools](<https://doi.org/10.1016/s0006-3495(03)74450-6>). *Biophysical Journal*.
 - [The effects of alternate optimal solutions in constraint-based genome-scale metabolic models](<https://doi.org/10.1016/j.ymben.2003.09.002>). *Metabolic Engineering*.
 ### 2004
@@ -50,7 +49,6 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 ### 2007
 
 - [An elementary metabolite unit (EMU) based method of isotopically nonstationary flux analysis](<https://doi.org/10.1002/bit.21632>). *Biotechnology and Bioengineering*.
-- [Computer Modeling of Mitochondrial Tricarboxylic Acid Cycle, Oxidative Phosphorylation, Metabolite Transport, and Electrophysiology](<https://doi.org/10.1074/jbc.m701024200>). *Journal of Biological Chemistry*.
 - [Elementary metabolite units (EMU): A novel framework for modeling isotopic distributions](<https://doi.org/10.1016/j.ymben.2006.09.001>). *Metabolic Engineering*.
 - [Intracellular crowding defines the mode and sequence of substrate uptake by Escherichia coli and constrains its metabolic activity](<https://doi.org/10.1073/pnas.0609845104>). *Proceedings of the National Academy of Sciences*.
 - [Relationship between Thermodynamic Driving Force and One-Way Fluxes in Reversible Processes](<https://doi.org/10.1371/journal.pone.0000144>). *PLoS ONE*.
@@ -63,9 +61,7 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 ### 2008
 
 - [An analytic and systematic framework for estimating metabolic flux ratios from 13C tracer experiments](<https://doi.org/10.1186/1471-2105-9-266>). *BMC Bioinformatics*.
-- [Detection of stoichiometric inconsistencies in biomolecular models](<https://doi.org/10.1093/bioinformatics/btn425>). *Bioinformatics*.
 - [Ensemble Modeling of Metabolic Networks](<https://doi.org/10.1529/biophysj.108.135442>). *Biophysical Journal*.
-- [Group Contribution Method for Thermodynamic Analysis of Complex Metabolic Networks](<https://doi.org/10.1529/biophysj.107.124784>). *Biophysical Journal*.
 - [Identification of optimal measurement sets for complete flux elucidation in metabolic flux analysis experiments](<https://doi.org/10.1002/bit.21926>). *Biotechnology and Bioengineering*.
 - [Identifying and characterising regulatory metabolites with generalised supply–demand analysis](<https://doi.org/10.1016/j.jtbi.2007.10.032>). *Journal of Theoretical Biology*.
 - [Large-scale computation of elementary flux modes with bit pattern trees](<https://doi.org/10.1093/bioinformatics/btn401>). *Bioinformatics*.
@@ -73,19 +69,13 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 
 - [A new constraint-based description of the steady-state flux cone of metabolic networks](<https://doi.org/10.1016/j.dam.2008.06.039>). *Discrete Applied Mathematics*.
 - [Can the whole be less than the sum of its parts? Pathway analysis in genome-scale metabolic networks using elementary flux patterns](<https://doi.org/10.1101/gr.090639.108>). *Genome Research*.
+- [Modes and cuts in metabolic networks: Complexity and algorithms](<https://doi.org/10.1016/j.biosystems.2008.06.015>). *Biosystems*.
 - [Shifts in growth strategies reflect tradeoffs in cellular economics](<https://doi.org/10.1038/msb.2009.82>). *Molecular Systems Biology*.
 ### 2010
 
-- [Computationally efficient flux variability analysis](<https://doi.org/10.1186/1471-2105-11-489>). *BMC Bioinformatics*.
-- [Computational reconstruction of tissue‐specific metabolic models: application to human liver metabolism](<https://doi.org/10.1038/msb.2010.56>). *Molecular Systems Biology*.
-- [Correcting for the effects of natural abundance in stable isotope resolved metabolomics experiments involving ultra-high resolution mass spectrometry](<https://doi.org/10.1186/1471-2105-11-139>). *BMC Bioinformatics*.
 - [Interdependence of Cell Growth and Gene Expression: Origins and Consequences](<https://doi.org/10.1126/science.1192588>). *Science*.
-- [Modeling Mitochondrial Bioenergetics with Integrated Volume Dynamics](<https://doi.org/10.1371/journal.pcbi.1000632>). *PLoS Computational Biology*.
-- [Modular rate laws for enzymatic reactions: thermodynamics, elasticities and implementation](<https://doi.org/10.1093/bioinformatics/btq141>). *Bioinformatics*.
-- [On the stability of metabolic cycles](<https://doi.org/10.1016/j.jtbi.2010.07.023>). *Journal of Theoretical Biology*.
 ### 2011
 
-- [Dynamic metabolic flux analysis (DMFA): A framework for determining fluxes at metabolic non-steady state](<https://doi.org/10.1016/j.ymben.2011.09.010>). *Metabolic Engineering*.
 - [Elimination of Thermodynamically Infeasible Loops in Steady-State Metabolic Models](<https://doi.org/10.1016/j.bpj.2010.12.3707>). *Biophysical Journal*.
 - [Fast computation of minimal elementary decompositions of metabolic flux vectors](<https://doi.org/10.1016/j.automatica.2011.01.011>). *Automatica*.
 - [Fluxomers: a new approach for 13C metabolic flux analysis](<https://doi.org/10.1186/1752-0509-5-129>). *BMC Systems Biology*.
@@ -108,18 +98,17 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 
 - [Emergence of robust growth laws from optimal regulation of ribosome synthesis](<https://doi.org/10.15252/msb.20145379>). *Molecular Systems Biology*.
 - [Enzyme allocation problems in kinetic metabolic networks: Optimal solutions are elementary flux modes](<https://doi.org/10.1016/j.jtbi.2013.11.015>). *Journal of Theoretical Biology*.
-- [Identifying All Moiety Conservation Laws in Genome-Scale Metabolic Networks](<https://doi.org/10.1371/journal.pone.0100750>). *PLoS ONE*.
 - [Pathway Thermodynamics Highlights Kinetic Obstacles in Central Metabolism](<https://doi.org/10.1371/journal.pcbi.1003483>). *PLoS Computational Biology*.
 ### 2015
 
 - [CycleFreeFlux: efficient removal of thermodynamically infeasible loops from flux distributions](<https://doi.org/10.1093/bioinformatics/btv096>). *Bioinformatics*.
 - [Efficient solution of ordinary differential equations with a parametric lexicographic linear program embedded](<https://doi.org/10.1007/s00211-015-0760-3>). *Numerische Mathematik*.
-- [Fast Flux Module Detection Using Matroid Theory](<https://doi.org/10.1089/cmb.2014.0141>). *Journal of Computational Biology*.
 - [Mechanistic links between cellular trade-offs, gene expression, and growth](<https://doi.org/10.1073/pnas.1416533112>). *Proceedings of the National Academy of Sciences*.
 - [Sensitivity of chemical reaction networks: A structural approach. 1. Examples and the carbon metabolic network](<https://doi.org/10.1016/j.jtbi.2014.10.025>). *Journal of Theoretical Biology*.
 ### 2016
 
 - [Constrained Allocation Flux Balance Analysis](<https://doi.org/10.1371/journal.pcbi.1004913>). *PLOS Computational Biology*.
+- [Dynamical Allocation of Cellular Resources as an Optimal Control Problem: Novel Insights into Microbial Growth Strategies](<https://doi.org/10.1371/journal.pcbi.1004802>). *PLOS Computational Biology*.
 - [Elementary Vectors and Conformal Sums in Polyhedral Geometry and their Relevance for Metabolic Pathway Analysis](<https://doi.org/10.3389/fgene.2016.00090>). *Frontiers in Genetics*.
 - [Identification of Conserved Moieties in Metabolic Networks by Graph Theoretical Analysis of Atom Transition Networks](<https://doi.org/10.1371/journal.pcbi.1004999>). *PLOS Computational Biology*.
 - [Law of Localization in Chemical Reaction Networks](<https://doi.org/10.1103/physrevlett.117.048101>). *Physical Review Letters*.
@@ -144,5 +133,4 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 ### 2023
 
 - [Geometric algorithms for sampling the flux space of metabolic networks](<https://doi.org/10.20382/jocg.v14i1a8>). *Journal of Computational Geometry*.
-- [Geometry of Nonequilibrium Reaction Networks](<https://doi.org/10.1103/physrevx.13.021040>). *Physical Review X*.
 - [Mathematical properties of optimal fluxes in cellular reaction networks at balanced growth](<https://doi.org/10.1371/journal.pcbi.1011156>). *PLOS Computational Biology*.

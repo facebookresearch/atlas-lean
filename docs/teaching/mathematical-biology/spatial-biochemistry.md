@@ -2,7 +2,7 @@
 
 Spatial averages do not determine local encounter times. The geometry of a domain, the motion of particles and the boundary condition at an encounter enter the mathematics separately.
 
-This reading list accompanies the [biochemistry roadmap](../../../blueprint/roadmap/Biology/biochemistry/README.md). Its 100 papers are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
+This reading list accompanies the [biochemistry roadmap](../../../blueprint/roadmap/Biology/biochemistry/README.md). It lists 97 of the 100 papers in the research selection; no alternative is counted in place of an omitted citation. Entries are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
 
 ### 2002
 
@@ -70,11 +70,9 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 - [A model of electrodiffusion and osmotic water flow and its energetic structure](<https://doi.org/10.1016/j.physd.2011.08.010>). *Physica D: Nonlinear Phenomena*.
 - [Analysis of Brownian Dynamics Simulations of Reversible Bimolecular Reactions](<https://doi.org/10.1137/100794213>). *SIAM Journal on Applied Mathematics*.
 - [Entropic particle transport: Higher-order corrections to the Fick-Jacobs diffusion equation](<https://doi.org/10.1103/physreve.83.051135>). *Physical Review E*.
-- [First-passage quantities of Brownian motion in a bounded domain with multiple targets: a unified approach](<https://doi.org/10.1088/1751-8113/44/2/025002>). *Journal of Physics A: Mathematical and Theoretical*.
 ### 2012
 
 - [Exact Green's function of the reversible diffusion-influenced reaction for an isolated pair in two dimensions](<https://doi.org/10.1063/1.4737662>). *The Journal of Chemical Physics*.
-- [First passages in bounded domains: When is the mean first passage time meaningful?](<https://doi.org/10.1103/physreve.86.031143>). *Physical Review E*.
 - [Reaction-diffusion master equation in the microscopic limit](<https://doi.org/10.1103/physreve.85.042901>). *Physical Review E*.
 - [The two-regime method for optimizing stochastic reaction–diffusion simulations](<https://doi.org/10.1098/rsif.2011.0574>). *Journal of The Royal Society Interface*.
 ### 2013
@@ -127,7 +125,6 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 - [Spatial control of irreversible protein aggregation](<https://doi.org/10.7554/elife.42315>). *eLife*.
 ### 2020
 
-- [A fast solver for the narrow capture and narrow escape problems in the sphere](<https://doi.org/10.1016/j.jcpx.2019.100047>). *Journal of Computational Physics: X*.
 - [Paradigm Shift in Diffusion-Mediated Surface Phenomena](<https://doi.org/10.1103/physrevlett.125.078102>). *Physical Review Letters*.
 - [Quantitative Propagation of Chaos in a Bimolecular Chemical Reaction-Diffusion Model](<https://doi.org/10.1137/19m1287687>). *SIAM Journal on Mathematical Analysis*.
 - [Stochastic reaction networks in dynamic compartment populations](<https://doi.org/10.1073/pnas.2003734117>). *Proceedings of the National Academy of Sciences*.
@@ -141,7 +138,7 @@ This reading list accompanies the [biochemistry roadmap](../../../blueprint/road
 
 - [A probabilistic model of diffusion through a semi-permeable barrier](<https://doi.org/10.1098/rspa.2022.0615>). *Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences*.
 - [Chemical Kinetics and Mass Action in Coexisting Phases](<https://doi.org/10.1021/jacs.2c06265>). *Journal of the American Chemical Society*.
-- [Diffusion-mediated absorption by partially-reactive targets: Brownian functionals and generalized propagators](<https://doi.org/10.1088/1751-8121/ac5e75>). *Journal of Physics A: Mathematical and Theoretical*.
+- [Evolved interactions stabilize many coexisting phases in multicomponent liquids](<https://doi.org/10.1073/pnas.2201250119>). *Proceedings of the National Academy of Sciences*.
 - [Mean Field Limits of Particle-Based Stochastic Reaction-Diffusion Models](<https://doi.org/10.1137/20m1365600>). *SIAM Journal on Mathematical Analysis*.
 - [Thermodynamic stability and critical points in multicomponent mixtures with structured interactions](<https://doi.org/10.1103/physrevresearch.4.033144>). *Physical Review Research*.
 ### 2023

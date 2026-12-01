@@ -2,7 +2,7 @@
 
 Airway compliance, ventilation heterogeneity and gas exchange describe different aspects of lung function. Inverse problems use pressure, volume or images to distinguish explanations that can give similar aggregate readings.
 
-This reading list accompanies the [physiology roadmap](../../../blueprint/roadmap/Biology/physiology/README.md). Its 100 papers are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
+This reading list accompanies the [physiology roadmap](../../../blueprint/roadmap/Biology/physiology/README.md). It lists 97 of the 100 papers in the research selection; no alternative is counted in place of an omitted citation. Entries are ordered by publication year, not citation rank. A reference identifies a paper, not a theorem proved in Lean.
 
 ### 2002
 
@@ -33,7 +33,6 @@ This reading list accompanies the [physiology roadmap](../../../blueprint/roadma
 
 - [Diffusion-Reaction in Branched Structures: Theory and Application to the Lung Acinus](<https://doi.org/10.1103/physrevlett.94.050602>). *Physical Review Letters*.
 - [Epithelial cell deformation during surfactant-mediated airway reopening: a theoretical model](<https://doi.org/10.1152/japplphysiol.00796.2004>). *Journal of Applied Physiology*.
-- [Identifying airways responsible for heterogeneous ventilation and mechanical dysfunction in asthma: an image functional modeling approach](<https://doi.org/10.1152/japplphysiol.00391.2005>). *Journal of Applied Physiology*.
 - [Relating Airway Diameter Distributions to Regular Branching Asymmetry in the Lung](<https://doi.org/10.1103/physrevlett.95.168101>). *Physical Review Letters*.
 - [Self-organized patchiness in asthma as a prelude to catastrophic shifts](<https://doi.org/10.1038/nature03490>). *Nature*.
 - [The Dynamic Range of Bursting in a Model Respiratory Pacemaker Network](<https://doi.org/10.1137/050625540>). *SIAM Journal on Applied Dynamical Systems*.
@@ -55,7 +54,6 @@ This reading list accompanies the [physiology roadmap](../../../blueprint/roadma
 ### 2008
 
 - [A model for control of breathing in mammals: Coupling neural dynamics to peripheral gas exchange and transport](<https://doi.org/10.1016/j.jtbi.2007.12.018>). *Journal of Theoretical Biology*.
-- [Explaining Clustered Ventilation Defects Via a Minimal Number of Airway Closure Locations](<https://doi.org/10.1007/s10439-008-9603-z>). *Annals of Biomedical Engineering*.
 - [In vivo lung morphometry with hyperpolarized 3He diffusion MRI: Theoretical background](<https://doi.org/10.1016/j.jmr.2007.10.015>). *Journal of Magnetic Resonance*.
 ### 2009
 
@@ -102,7 +100,6 @@ This reading list accompanies the [physiology roadmap](../../../blueprint/roadma
 - [Theoretical analysis of the determinants of lung oxygen diffusing capacity](<https://doi.org/10.1016/j.jtbi.2014.02.009>). *Journal of Theoretical Biology*.
 ### 2015
 
-- [A model of lung parenchyma stress relaxation using fractional viscoelasticity](<https://doi.org/10.1016/j.medengphy.2015.05.003>). *Medical Engineering & Physics*.
 - [A poroelastic model coupled to a fluid network with applications in lung modelling](<https://doi.org/10.1002/cnm.2731>). *International Journal for Numerical Methods in Biomedical Engineering*.
 - [Homogenization of a multiscale viscoelastic model with nonlocal damping, application to the human lungs](<https://doi.org/10.1142/s0218202515500293>). *Mathematical Models and Methods in Applied Sciences*.
 - [Patterns of recruitment and injury in a heterogeneous airway network model](<https://doi.org/10.1098/rsif.2015.0523>). *Journal of The Royal Society Interface*.
