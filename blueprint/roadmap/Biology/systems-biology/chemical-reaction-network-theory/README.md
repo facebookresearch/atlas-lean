@@ -24,8 +24,3 @@
 - [Kinetic proofreading](kinetic-proofreading/README.md)
 - [Persistence of mass-action systems](persistence-of-mass-action-systems/README.md)
 - [Robust Lyapunov functions of biochemical networks](robust-lyapunov-functions-of-biochemical-networks/README.md)
-- [Injectivity and multistationarity](injectivity-and-multistationarity/README.md)
-- [Persistence and the global attractor conjecture](persistence-and-the-global-attractor-conjecture/README.md)
-- [Generalized mass action systems](generalized-mass-action-systems/README.md)
-- [Linear elimination of steady-state variables](linear-elimination-of-steady-state-variables/README.md)
-- [Toric steady states](toric-steady-states/README.md)
