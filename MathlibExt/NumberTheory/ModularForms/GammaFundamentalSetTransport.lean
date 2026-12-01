@@ -30,7 +30,7 @@ open scoped MatrixGroups Modular Pointwise
 
 namespace GammaFundamentalSet
 
--- The effective quotient `Γ / (elements acting trivially)`, acting on `ℍ`.
+/-- The effective quotient `Γ / (elements acting trivially)`, acting on `ℍ`. -/
 abbrev Eff (Γ : Subgroup SL(2, ℤ)) : Type := Γ ⧸ (MulAction.toPermHom Γ ℍ).ker
 
 noncomputable instance (Γ : Subgroup SL(2, ℤ)) : MulAction (Eff Γ) ℍ :=
@@ -157,10 +157,10 @@ theorem smul_eq_mapGL_smul (g : SL(2, ℤ)) (τ : ℍ) :
 end GammaFundamentalSet
 
 open GammaFundamentalSet in
--- **Moving an integral between fundamental sets of conjugate subgroups.** For finite-index
--- subgroups `Γ₁, Γ₂` of `SL(2, ℤ)` containing `-1`, and `α ∈ GL(2, ℝ)` conjugating `Γ₂` onto `Γ₁`,
--- the integral of a `Γ₁`-invariant function over the fundamental set of `Γ₁` equals the integral of
--- `φ (α • ·)` over the fundamental set of `Γ₂`.
+/-- **Moving an integral between fundamental sets of conjugate subgroups.** For finite-index
+subgroups `Γ₁, Γ₂` of `SL(2, ℤ)` containing `-1`, and `α ∈ GL(2, ℝ)` conjugating `Γ₂` onto `Γ₁`,
+the integral of a `Γ₁`-invariant function over the fundamental set of `Γ₁` equals the integral of
+`φ (α • ·)` over the fundamental set of `Γ₂`. -/
 theorem setIntegral_gammaFundamentalSet_comp_smul {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {Γ₁ Γ₂ : Subgroup SL(2, ℤ)} [Γ₁.FiniteIndex] [Γ₂.FiniteIndex]
     (h₁ : (-1 : SL(2, ℤ)) ∈ Γ₁) (h₂ : (-1 : SL(2, ℤ)) ∈ Γ₂) (α : GL (Fin 2) ℝ)
