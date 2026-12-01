@@ -13,6 +13,7 @@ public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Dynamics.PeriodicPts.Lemmas
 public import Mathlib.RingTheory.Coprime.Basic
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
@@ -208,6 +209,75 @@ theorem secondOrder_sum_dvd_of_period_dvd (params : LucasSequenceParams)
   push_cast
   change v (r + 1) - v 1 - params.q * (v r - v 0) = 0
   simp [h₀, h₁]
+
+-- The discriminant hypothesis is retained from the source, but the identities do not need it.
+set_option linter.unusedVariables false in
+open secondOrder_sum_dvd_of_period_dvd lucasUPeriod_isPeriod_of_secondOrder in
+/-- **Sum formula for second-order recurrences.** Let $P, Q$ be integers with $Q \ne 0$ and
+$P^2 - 4Q \ne 0$, let $U = U(P, Q)$ be their Lucas sequence, write $a = P$ and $b = -Q$, and let
+$w$ be an integer sequence with $w_{k+2} = a w_{k+1} + b w_k$ for all $k \ge 0$. For $n \ge 0$
+let $B(n) = w_1 + \dots + w_n$, and for $n > 0$ let $\pi_U(n)$ be the period of $U$ modulo $n$:
+the least $r > 0$ with $U_r \equiv 0$ and $U_{r+1} \equiv 1 \pmod n$, or $0$ if there is none.
+If $a + b - 1 \ne 0$, then for every $n \ge 0$
+
+$$(a + b - 1) B(n) = w_{n+1} - w_1 + b (w_n - w_0),$$
+
+and for every $n > 0$ coprime to $b$ and every $r \ge 0$ divisible by $\pi_U(n)$, $n$ divides
+$w_{r+1} - w_1 + b (w_r - w_0)$. If $a + b - 1 = 0$, then for every $n \ge 0$
+
+$$(-b - 1) B(n) = (w_1 - w_0) U_{n+1} - n (w_1 + b w_0) + w_0 - w_1.$$
+
+The congruence $K(s) \equiv 0 \pmod n$ claimed in part (ii) of the source, for the source's
+quantity $K(s)$, is false as printed and is omitted: for $(a, b) = (-6, 7)$, $w = U$ and $n = 3$
+one has $\gcd(3, 7) = 1$ and $\pi_U(3) = 2$, but $K(2) = 40$.
+
+Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.2
+(`integers-2024-A36-thm-2-2`). -/
+public theorem secondOrder_sum_formula (params : LucasSequenceParams)
+    (hD : params.p ^ 2 - 4 * params.q ≠ 0) (w : ℕ → ℤ)
+    (hw : ∀ k, w (k + 2) = params.p * w (k + 1) - params.q * w k) :
+    (params.p - params.q - 1 ≠ 0 →
+      (∀ n, (params.p - params.q - 1) * ∑ i ∈ Finset.Icc 1 n, w i =
+        w (n + 1) - w 1 - params.q * (w n - w 0)) ∧
+      ∀ n r : ℕ, 0 < n → IsCoprime (n : ℤ) params.q → lucasUPeriod params n ∣ r →
+        (n : ℤ) ∣ w (r + 1) - w 1 - params.q * (w r - w 0)) ∧
+    (params.p - params.q - 1 = 0 →
+      ∀ n : ℕ, (params.q - 1) * ∑ i ∈ Finset.Icc 1 n, w i =
+        (w 1 - w 0) * lucasU params (n + 1) - n * (w 1 - params.q * w 0) + w 0 - w 1) := by
+  constructor
+  · intro _
+    refine ⟨mul_sum w hw, ?_⟩
+    intro n r _ _ hr
+    let v (k : ℕ) : ZMod n := w k
+    have hv (k : ℕ) : v (k + 2) = params.p * v (k + 1) - params.q * v k := by
+      simp [v, hw k]
+    have hperiod := Function.isPeriodicPt_iff_minimalPeriod_dvd.mpr hr
+    have hreturn : (v r, v (r + 1)) = (v 0, v 1) := by
+      simpa using scaled_pair (c := 1) hperiod v hv
+    obtain ⟨h₀, h₁⟩ := Prod.mk.inj hreturn
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ n).mp
+    push_cast
+    change v (r + 1) - v 1 - params.q * (v r - v 0) = 0
+    simp [h₀, h₁]
+  · intro hab n
+    have hu (k : ℕ) : lucasU params (k + 1) - params.q * lucasU params k = 1 := by
+      have htel := mul_sum (lucasU params) (lucasU_add_two params) k
+      simp only [hab, zero_mul, lucasU, sub_zero] at htel
+      linear_combination -htel
+    have hlinear (k : ℕ) : w k = (w 1 - w 0) * lucasU params k + w 0 := by
+      induction k using Nat.twoStepInduction with
+      | zero => simp [lucasU]
+      | one => simp [lucasU]
+      | more k ih₀ ih₁ =>
+        rw [hw k, lucasU_add_two, ih₀, ih₁]
+        linear_combination w 0 * hab
+    induction n with
+    | zero => simp [lucasU]
+    | succ n ih =>
+      rw [Finset.sum_Icc_succ_top (Nat.le_add_left 1 n), mul_add, ih, hlinear (n + 1)]
+      simp only [Nat.cast_add, Nat.cast_one]
+      linear_combination -(w 1 - w 0) * hu (n + 1)
 
 end
 
