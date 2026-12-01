@@ -2,6 +2,7 @@
 
 - [Correctness of the Treiber stack](correctness-of-the-treiber-stack.md)
 - [Concurrent histories](concurrent-histories.md)
+- [Concurrent-history operations](concurrent-history-operations/README.md)
 - [Prefix-closed and total sequential specifications](sequential-specifications-of-objects.md)
 - [Linearizability](linearizability.md)
 - [Linearizability is nonblocking](linearizability-is-nonblocking.md)

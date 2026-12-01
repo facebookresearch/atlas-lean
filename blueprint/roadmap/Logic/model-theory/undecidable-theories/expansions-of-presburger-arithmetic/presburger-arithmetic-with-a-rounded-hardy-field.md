@@ -7,7 +7,7 @@ Adding to the integers with order and addition the nearest-integer rounding of a
 1. $\lim_{x \to \infty} f(x)/x = \infty$ and $\lim_{x \to \infty} f(x)/x^d = 0$ for some integer $d \ge 2$ (Theorem A of the source);
 2. $\lim_{x \to \infty} f(x)/x^{\varepsilon} = \infty$ for some $\varepsilon > 0$ and $\lim_{x \to \infty} f(x)/x = 0$ (Theorem B).
 
-Hardy field functions include all logarithmico-exponential functions. Presburger arithmetic itself is decidable ([quantifier elimination for Presburger arithmetic](../../quantifier-elimination-for-presburger-arithmetic.md)), and $\mathrm{Th}(\mathbb Z; <, +)$ is equivalent to it. For integer-valued polynomials of degree at least $2$ undecidability was classical, since they define multiplication. The source suggests, without proof, that functions of exponential growth and their inverses give decidable extensions, by ideas similar to Semënov's.
+Hardy field functions include all logarithmico-exponential functions. Presburger arithmetic itself is decidable ([quantifier elimination for Presburger arithmetic](../../../first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)), and $\mathrm{Th}(\mathbb Z; <, +)$ is equivalent to it. For integer-valued polynomials of degree at least $2$ undecidability was classical, since they define multiplication. The source suggests, without proof, that functions of exponential growth and their inverses give decidable extensions, by ideas similar to Semënov's.
 
 ## Depends on
 
