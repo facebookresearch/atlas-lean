@@ -10,7 +10,11 @@ With $k_i = f(g_i)$ one has $y_1 = y_0 + h \sum_i b_i k_i$ and $y_0 = g_i - h \s
 
 $$Q(y_1) - Q(y_0) = 2h \sum_i b_i\, g_i^{\mathsf T} C k_i + h^2 \sum_{i,j} (b_i b_j - b_i a_{ij} - b_j a_{ji})\, k_i^{\mathsf T} C k_j ,$$
 
-and both sums vanish. The computation uses $f$ only through the values $k_i$, so, as a remark derived here and not stated in the cited sources, it also applies to a time-dependent field $f(t, y)$ with $y^{\mathsf T} C f(t, y) = 0$ for all $t$ and $y$, with $k_i = f(t_0 + c_i h, g_i)$ and any nodes $c$. The Gauss methods satisfy the condition; Süli states (Theorem 19, without proof) that they preserve quadratic first integrals. No consistent explicit method ($\sum_i b_i = 1$) does: for $i = j$ the condition reads $b_i^2 = 2 b_i a_{ii} = 0$, which forces $b = 0$.
+and both sums vanish.
+
+## Remarks
+
+The computation uses $f$ only through the values $k_i$, so, as a remark derived here and not stated in the cited sources, it also applies to a time-dependent field $f(t, y)$ with $y^{\mathsf T} C f(t, y) = 0$ for all $t$ and $y$, with $k_i = f(t_0 + c_i h, g_i)$ and any nodes $c$. The Gauss methods satisfy the condition; Süli states (Theorem 19, without proof) that they preserve quadratic first integrals. No consistent explicit method ($\sum_i b_i = 1$) does: for $i = j$ the condition reads $b_i^2 = 2 b_i a_{ii} = 0$, which forces $b = 0$.
 
 ## Depends on
 
