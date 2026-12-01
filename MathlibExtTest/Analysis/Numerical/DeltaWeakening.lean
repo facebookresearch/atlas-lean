@@ -64,6 +64,13 @@ example : ¬ mixed.Holds (fun b => if b then 1 else -1 / 2) (1 / 4) := by
 example : ¬ Comparison.equalZero.Holds (1 / 2) (3 / 4) := by
   norm_num [Comparison.Holds]
 
+-- The comparison thresholds move in the opposite direction for negative tolerance.
+-- At t = 1 the closed inequality still holds, the strict inequality does not,
+-- and the equality atom rejects even t = 0.
+example : Comparison.nonnegative.Holds (-1) 1 ∧ ¬ Comparison.positive.Holds (-1) 1 ∧
+    ¬ Comparison.equalZero.Holds (-1) 0 := by
+  norm_num [Comparison.Holds]
+
 -- A genuinely satisfying assignment rules out the `unsat` answer.
 example : ¬ Answer.unsat.Correct (.atom .equalZero ()) unitBox
     (fun x _ => x 0 - 1) (1 / 4) := by

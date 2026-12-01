@@ -31,8 +31,8 @@ procedure or assert computability for those interpretations.
 ## References
 
 * S. Gao, J. Avigad and E. M. Clarke, *δ-Complete Decision Procedures for Satisfiability
-  over the Reals*, IJCAR 2012, LNAI 7364, pp. 286–300, Definition 2.5, Lemma 2.1 and
-  Definitions 3.1–3.2. <https://www.cs.cmu.edu/~sicung/papers/cade2012.pdf>
+  over the Reals*, IJCAR 2012, LNAI 7364, pp. 286–300, Definition 2.5, Lemma 2.1,
+  Definitions 3.1–3.2 and Proposition 3.1. <https://www.cs.cmu.edu/~sicung/papers/cade2012.pdf>
 -/
 
 @[expose] public section
@@ -50,9 +50,10 @@ inductive Comparison where
   | nonnegative
   | equalZero
 
-/-- **Weakened atomic comparison.** For a real value `t` and a nonnegative
-weakening `δ`, interpret `t > 0` as `-δ < t`, `t ≥ 0` as `-δ ≤ t`, and
-`t = 0` as `|t| ≤ δ`. Zero weakening gives the original comparisons. -/
+/-- **Atomic comparison at tolerance `δ`.** Interpret `t > 0` as `-δ < t`,
+`t ≥ 0` as `-δ ≤ t`, and `t = 0` as `|t| ≤ δ`. For `0 ≤ δ` these relax the
+original comparisons, with equality to the original predicates at `δ = 0`.
+For `δ < 0`, the inequalities are strengthened and the equality atom is false. -/
 def Comparison.Holds (c : Comparison) (δ t : ℝ) : Prop :=
   match c with
   | .positive => -δ < t
@@ -112,9 +113,10 @@ structure RationalBox (n : ℕ) where
 def RationalBox.Contains {n : ℕ} (box : RationalBox n) (x : Fin n → ℝ) : Prop :=
   ∀ i, x i ∈ Icc (box.lower i : ℝ) (box.upper i : ℝ)
 
-/-- **Bounded satisfiability after weakening.** A positive formula is satisfiable
-with weakening `δ` in a rational box if some point of that same box realizes the
-formula at `δ`. Its real term values are supplied by `eval` on assignments. -/
+/-- **Bounded satisfiability at tolerance `δ`.** Some point of the given rational box
+must realize the formula at `δ`, with term values supplied by `eval` at that point.
+The box is unchanged for every `δ`: positive tolerances relax the comparisons, zero
+uses the original comparisons, and negative tolerances strengthen them. -/
 def PositiveFormula.SatisfiableAt {n : ℕ} {Term : Type*} (f : PositiveFormula Term)
     (box : RationalBox n) (eval : (Fin n → ℝ) → Term → ℝ) (δ : ℝ) : Prop :=
   ∃ x, box.Contains x ∧ f.Holds (eval x) δ
@@ -148,9 +150,11 @@ inductive Answer where
   | deltaSat
 
 /-- **Correctness of a bounded delta-SMT answer.** `unsat` is correct precisely
-when the original bounded formula has no solution; `deltaSat` is correct precisely
-when the formula weakened by the rational tolerance `δ` has a solution. The
-intended decision problem uses a positive `δ`. This is a specification, not a solver. -/
+when the original bounded formula has no solution, regardless of `δ`. `deltaSat`
+is correct precisely when the formula is satisfiable at tolerance `δ` in the same
+box. The intended decision problem uses a positive rational `δ`; zero tests the
+original comparisons, and a negative `δ` strengthens them. This predicate specifies
+individual answers, not a decision procedure. -/
 def Answer.Correct {n : ℕ} {Term : Type*} (a : Answer) (f : PositiveFormula Term)
     (box : RationalBox n) (eval : (Fin n → ℝ) → Term → ℝ) (δ : ℚ) : Prop :=
   match a with
