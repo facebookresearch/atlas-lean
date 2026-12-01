@@ -12,4 +12,4 @@ $A_0, \beta > 0$ and the dividers $a, b$ are positive and at most $1$; for $A_0,
 $0 < G_{DC} < a/\beta$ ([bounds on the DC gain](loaded-dc-gain-pos-and-lt.md)). For every
 parameter choice $G_{DC}$ is the value at $s = 0$ of the
 [loaded closed-loop transfer](loaded-transfer.md), and $a$ times the
-[closed-loop gain](closed-loop-gain.md) of the load-referred open-loop gain $b A_0$.
+[closed-loop gain](finite-gain-feedback-law/closed-loop-gain.md) of the load-referred open-loop gain $b A_0$.
