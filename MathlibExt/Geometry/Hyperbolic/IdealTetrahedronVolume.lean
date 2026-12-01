@@ -29,11 +29,15 @@ over an acute triangle inscribed in the unit circle, in terms of the Lobachevsky
 
 ## Main results
 
+The new declarations are in the namespace `MathlibExt.Hyperbolic`; the names below are relative to
+it (`UpperHalfSpace.hyperbolicVolume` is the existing root-level volume).
+
 * `InscribedPolygon.IsHalfCentralAngles n θ`: the numbers `θ 0, …, θ (n - 1)` are the half central
   angles of a convex `n`-gon inscribed in the unit circle and containing the origin, with vertex
   arguments `InscribedPolygon.vertexAngle θ m`.
-* `Complex.angles_inscribed_triangle`: the angles of a triangle inscribed in the unit circle are its
-  half central angles.
+* `angles_inscribed_triangle`: each angle of a triangle inscribed in the unit circle is half the
+  arc it intercepts, that is, the half central angle of the opposite side (the intercepted arc
+  of an obtuse angle is more than a semicircle).
 * `UpperHalfSpace.hyperbolicVolume_idealPolygonCone`: the cone to `∞` over such an ideal polygon
   (`UpperHalfSpace.idealPolygonCone`) has volume `∑ Л(θ k)`; for the regular `n`-gon this is
   `n Л(π/n)` (`UpperHalfSpace.hyperbolicVolume_regular_idealPolygonCone`).
@@ -55,8 +59,10 @@ tetrahedra in other positions, and those over right or obtuse triangles, are not
 
 @[expose] public noncomputable section
 
-open Real MeasureTheory Filter Topology Set
+open Real MeasureTheory Filter Topology Set UpperHalfSpace
 open scoped ENNReal
+
+namespace MathlibExt.Hyperbolic
 
 /-! ### Angles of a triangle inscribed in the unit circle -/
 
@@ -67,9 +73,10 @@ central angles `2 θ 0, 2 θ 1, …` in turn, `vertexAngle θ m = 2 (θ 0 + ⋯ 
 argument of its `m`-th vertex. -/
 def vertexAngle (θ : ℕ → ℝ) (m : ℕ) : ℝ := 2 * ∑ i ∈ Finset.range m, θ i
 
-/-- `sideAngle θ k = vertexAngle θ k + θ k` is the direction, from the origin, of the midpoint of
-the
-`k`-th side of the inscribed polygon with half central angles `θ`. -/
+/-- `sideAngle θ k = vertexAngle θ k + θ k` is the argument halfway along the counterclockwise arc
+from the `k`-th to the `(k + 1)`-th vertex. When `θ` are the half central angles of a convex
+polygon containing the origin (`InscribedPolygon.IsHalfCentralAngles n θ`) and `k < n`, it is the
+direction, from the origin, of the midpoint of the `k`-th side; in general it need not be. -/
 def sideAngle (θ : ℕ → ℝ) (k : ℕ) : ℝ := vertexAngle θ k + θ k
 
 private theorem vertexAngle_succ (θ : ℕ → ℝ) (k : ℕ) : vertexAngle θ
@@ -174,13 +181,18 @@ theorem vertex_mem_side {θ : ℕ → ℝ} (k : ℕ) :
       rw [vertexAngle_succ]; simp [sideAngle]; ring
     rw [← Real.cos_sub, e]
 
-/-- The sequence `θ₀, θ₁, θ₂, θ₂, …`: the half central angles of an inscribed triangle. -/
+/-- The sequence `θ₀, θ₁, θ₂, θ₂, …`. When `θ₀, θ₁, θ₂` are positive and add up to `π`, its first
+three terms are the half central angles of the triangle inscribed in the unit circle with vertices
+`1`, `circleMap 0 1 (2θ₀)` and `circleMap 0 1 (2θ₀ + 2θ₁)`; for other values they need not close a
+triangle. -/
 def triangleAngles (θ₀ θ₁ θ₂ : ℝ) : ℕ → ℝ :=
   fun k => if k = 0 then θ₀ else if k = 1 then θ₁ else θ₂
 
 end InscribedPolygon
 
-namespace Complex
+section InscribedTriangle
+
+open Complex
 
 private theorem exp_sub_exp_eq (a c : ℝ) :
     Complex.exp (a * Complex.I) - Complex.exp (c * Complex.I) =
@@ -317,7 +329,7 @@ theorem angles_inscribed_triangle {θ₀ θ₁ θ₂ : ℝ} (h0 : 0 < θ₀) (h1
         (circleMap 0 1 0) = θ₂ := by
   simpa only [expI_eq_circleMap] using angles_inscribed_triangle_aux h0 h1 h2 h0' h1' hs
 
-end Complex
+end InscribedTriangle
 
 namespace UpperHalfSpace
 
@@ -421,7 +433,9 @@ private theorem rotate_neg_apply (φ : ℝ) (p : ℝ × ℝ × ℝ) :
       -(p.1 * Real.sin φ) + p.2.1 * Real.cos φ, p.2.2) := by
   simp [rotate, Real.cos_neg, Real.sin_neg]
 
-private theorem _root_.InscribedPolygon.IsHalfCentralAngles.piece_subset_cone {n : ℕ} {θ : ℕ → ℝ}
+private theorem
+    _root_.MathlibExt.Hyperbolic.InscribedPolygon.IsHalfCentralAngles.piece_subset_cone
+    {n : ℕ} {θ : ℕ → ℝ}
     (h : IsHalfCentralAngles n θ)
     {k : ℕ} (hk : k < n) :
     polygonPiece θ k ⊆ idealPolygonCone n θ := by
@@ -494,7 +508,9 @@ private theorem sin_abs_le {θ δ : ℝ} (hθ : θ < π / 2) (hδ : |δ| ≤ θ)
   rw [Real.sin_sub] at this
   linarith
 
-private theorem _root_.InscribedPolygon.IsHalfCentralAngles.cone_inter_sector_subset_piece {n : ℕ}
+private theorem
+    _root_.MathlibExt.Hyperbolic.InscribedPolygon.IsHalfCentralAngles.cone_inter_sector_subset_piece
+    {n : ℕ}
     {θ : ℕ → ℝ}
     (h : IsHalfCentralAngles n θ) {k : ℕ}
     (hk : k < n) : idealPolygonCone n θ ∩ polygonSector θ k ⊆ polygonPiece θ k := by
@@ -563,7 +579,9 @@ private theorem abs_le_of_cone_condition {θ δ : ℝ} (hθ : 0 < θ)
   rw [Real.sin_sub] at hneg
   linarith
 
-private theorem _root_.InscribedPolygon.IsHalfCentralAngles.piece_diff_subset {n : ℕ} {θ : ℕ → ℝ}
+private theorem
+    _root_.MathlibExt.Hyperbolic.InscribedPolygon.IsHalfCentralAngles.piece_diff_subset
+    {n : ℕ} {θ : ℕ → ℝ}
     (h : IsHalfCentralAngles n θ)
     {k : ℕ} (hk : k < n)
     {p : ℝ × ℝ × ℝ} (hp : p ∈ polygonPiece θ k)
@@ -633,7 +651,9 @@ private theorem _root_.InscribedPolygon.IsHalfCentralAngles.piece_diff_subset {n
     have ha : a = 2 * π := by simp only [a]; rw [hsucc]; linarith
     rw [hβ0', ha, zero_sub, Real.sin_neg, Real.sin_two_pi, neg_zero, mul_zero]
 
-private theorem _root_.InscribedPolygon.IsHalfCentralAngles.exists_sector {n : ℕ} {θ : ℕ → ℝ}
+private theorem
+    _root_.MathlibExt.Hyperbolic.InscribedPolygon.IsHalfCentralAngles.exists_sector
+    {n : ℕ} {θ : ℕ → ℝ}
     (h : IsHalfCentralAngles n θ)
     (p : ℝ × ℝ × ℝ) :
     ∃ k < n, p ∈ polygonSector θ k := by
@@ -663,7 +683,9 @@ private theorem _root_.InscribedPolygon.IsHalfCentralAngles.exists_sector {n : �
     rw [Nat.sub_add_cancel hpos] at this
     exact this.1
 
-private theorem _root_.InscribedPolygon.IsHalfCentralAngles.sector_disjoint {n : ℕ} {θ : ℕ → ℝ}
+private theorem
+    _root_.MathlibExt.Hyperbolic.InscribedPolygon.IsHalfCentralAngles.sector_disjoint
+    {n : ℕ} {θ : ℕ → ℝ}
     (h : IsHalfCentralAngles n θ)
     {j k : ℕ} (hj : j < n)
     (hk : k < n) (hjk : j ≠ k) : Disjoint (polygonSector θ j) (polygonSector θ k) := by
@@ -795,12 +817,14 @@ theorem hyperbolicVolume_idealTetrahedron_of_acute {θ₀ θ₁ θ₂ : ℝ} (h0
     ⟨fun k hk => by interval_cases k; exacts [h0, h1, h2],
       fun k hk => by interval_cases k; exacts [h0', h1', h2'],
       by simp [Finset.sum_range_succ, triangleAngles]; linarith⟩
-  obtain ⟨a0, a1, a2⟩ := Complex.angles_inscribed_triangle h0 h1 h2 h0' h1' hs
+  obtain ⟨a0, a1, a2⟩ := angles_inscribed_triangle h0 h1 h2 h0' h1' hs
   rw [hyperbolicVolume_idealPolygonCone hF, a0, a1, a2]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, triangleAngles]
   norm_num
   congr 1; ring
 
 end UpperHalfSpace
+
+end MathlibExt.Hyperbolic
 
 end

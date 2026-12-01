@@ -10,7 +10,8 @@ module
 
 import MathlibExt.Geometry.Hyperbolic.IdealTetrahedronVolume
 
-open Real MeasureTheory UpperHalfSpace InscribedPolygon
+open Real MeasureTheory UpperHalfSpace MathlibExt.Hyperbolic
+  MathlibExt.Hyperbolic.InscribedPolygon MathlibExt.Hyperbolic.UpperHalfSpace
 
 namespace MathlibExtTest.Geometry.Hyperbolic.IdealTetrahedronVolume
 
@@ -47,7 +48,7 @@ example {θ₀ θ₁ θ₂ : ℝ} (h0 : 0 < θ₀) (h1 : 0 < θ₁) (h2 : 0 < θ
     (h1' : θ₁ < π / 2) (h2' : θ₂ < π / 2) (hs : θ₀ + θ₁ + θ₂ = π) :
     hyperbolicVolume (idealPolygonCone 3 (triangleAngles θ₀ θ₁ θ₂)) =
       ENNReal.ofReal (lobachevsky θ₁ + lobachevsky θ₂ + lobachevsky θ₀) := by
-  obtain ⟨a0, a1, a2⟩ := Complex.angles_inscribed_triangle h0 h1 h2 h0' h1' hs
+  obtain ⟨a0, a1, a2⟩ := MathlibExt.Hyperbolic.angles_inscribed_triangle h0 h1 h2 h0' h1' hs
   rw [hyperbolicVolume_idealTetrahedron_of_acute h0 h1 h2 h0' h1' h2' hs, a0, a1, a2]
 
 end MathlibExtTest.Geometry.Hyperbolic.IdealTetrahedronVolume
