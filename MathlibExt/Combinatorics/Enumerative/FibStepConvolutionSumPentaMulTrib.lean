@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
-import all MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 import Mathlib.Tactic.LinearCombination
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
@@ -56,6 +55,16 @@ private lemma coeff_fibStepGF_mul (m q t : ℕ) :
 
 private lemma coeff_fibStepGF (m n : ℕ) : coeff n (fibStepGF m) = (fibStep m n : ℚ) :=
   coeff_mk ..
+
+/-- The Fibonacci `m`-step numbers satisfy their defining recurrence. -/
+private lemma fibStep_add_two (m n : ℕ) :
+    fibStep m (n + 2) = ∑ j ∈ Finset.Icc 1 m, fibStep m (n + 2 - j) := by
+  have h := congrArg (coeff (n + 2) (R := ℚ)) (one_sub_sum_X_pow_mul_fibStepGF m)
+  rw [sub_mul, one_mul, Finset.sum_mul, map_sub, map_sum] at h
+  simp only [coeff_X_pow_mul_fibStepGF, coeff_fibStepGF, coeff_X] at h
+  refine Int.cast_injective (α := ℚ) ?_
+  push_cast
+  simpa [sub_eq_zero] using h
 
 /-- Consecutive values of the convolution add up to a difference of pentanacci and tribonacci
 numbers. -/
