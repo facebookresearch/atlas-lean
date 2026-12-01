@@ -33,6 +33,15 @@ example : volume (regionAbove (0 - 1 * Real.cos (π / 3)) (0 + 1 * Real.cos (π 
   congr 1
   ring
 
+-- The triangle with two ideal vertices `-1` and `∞` and third vertex `i` (angles `0`, `0` and
+-- `π / 2`) has area `π / 2`: the case `α = 0`.
+example : volume (regionAbove (0 - 1 * Real.cos 0) (0 + 1 * Real.cos (π / 2))
+    (semicircleHeight 0 1)) = ENNReal.ofReal (π / 2) := by
+  rw [volume_regionAbove_semicircleHeight_cos one_pos le_rfl (by positivity)
+    (by linarith [pi_pos])]
+  congr 1
+  ring
+
 -- The ideal quadrilateral with vertices `-1`, `0`, `1` and `∞` has area `2 π`.
 example : volume (idealPolygon (fun i : ℕ ↦ (i : ℝ) - 1) 2) = ENNReal.ofReal (2 * π) := by
   have h := volume_idealPolygon (xs := fun i : ℕ ↦ (i : ℝ) - 1) (m := 2)
