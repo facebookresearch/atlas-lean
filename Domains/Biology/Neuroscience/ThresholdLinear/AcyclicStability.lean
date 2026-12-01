@@ -17,10 +17,12 @@ import Mathlib.Topology.ContinuousMap.Basic
 /-!
 # Stability of acyclic threshold-linear networks
 
-For a finite acyclic network, a topological order lets each population solve a scalar
-forced relaxation driven by earlier populations. Rectification is continuous and
-1-Lipschitz, including at zero. Neither differentiating it nor waiting for a population
-to reach equilibrium in finite time is necessary.
+Consider finitely many populations on an acyclic digraph. Let `Wᵢⱼ = 0` unless the graph
+has an edge `j → i`; on an edge the real weight can have either sign. For any constant real
+bias `b`, the autonomous unit-leak equation is `xᵢ′ = −xᵢ + max (0, ∑ⱼ Wᵢⱼ xⱼ + bᵢ)`.
+In topological order each population solves a scalar forced relaxation driven by earlier
+populations. Rectification is 1-Lipschitz even at zero: the stability proof does not
+differentiate it or require any population to reach equilibrium in finite time.
 
 Source: Zang, Liu, Helson and Kumar (2024), equation (1), Theorem 1 and Appendix 1,
 <https://doi.org/10.7554/eLife.88777>.

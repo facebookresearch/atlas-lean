@@ -15,9 +15,11 @@ public import Mathlib.Data.Matrix.Basic
 /-!
 # Threshold-linear population dynamics
 
-A row of the interaction matrix collects inputs **to** a population; its columns are
-presynaptic populations. A constant external input is added before rectification. Time is
-measured in units of the common decay time. No delay or refractory factor is present.
+For finitely many populations, let `W` be any real interaction matrix and `b` any constant
+real bias. The input to population `i` is `max (0, ∑ⱼ Wᵢⱼ xⱼ + bᵢ)`: first sum over all
+presynaptic populations `j`, then add the bias, then rectify. The rate equation subtracts
+`xᵢ` from this input. Time is measured in units of the common decay time; there are no delays
+or refractory factors.
 
 Source: Zang, Liu, Helson and Kumar (2024), equation (1) and Theorem 1,
 <https://doi.org/10.7554/eLife.88777>.
@@ -31,18 +33,21 @@ namespace Domains.Biology.Neuroscience.ThresholdLinear
 
 variable {V : Type*} [Fintype V]
 
-/-- The input to neuron `i` in the threshold-linear model: rectify the entire weighted
-presynaptic sum plus its constant real external input. The weights may have either sign. -/
+/-- For finitely many populations with arbitrary real weights and constant real bias, the
+input to `i` is `max (0, ∑ⱼ Wᵢⱼ xⱼ + bᵢ)`: rectify only after the sum and bias addition. -/
 noncomputable def drive (W : Matrix V V ℝ) (b x : V → ℝ) (i : V) : ℝ :=
   max 0 ((∑ j, W i j * x j) + b i)
 
-/-- The instantaneous rate of change in the threshold-linear model with constant real bias,
-unit leak and no delays. The state and weights are real and need not be nonnegative. -/
+/-- The instantaneous rate of change of population `i` is `−xᵢ + max (0, ∑ⱼ Wᵢⱼ xⱼ + bᵢ)`.
+The leak rate is one; rectification follows the finite weighted sum and the addition of the
+constant real bias. Weights and states may be any real numbers. -/
 noncomputable def field (W : Matrix V V ℝ) (b x : V → ℝ) (i : V) : ℝ :=
   -x i + drive W b x i
 
-/-- A forward trajectory of the actual unit-leak threshold-linear rate equations with constant
-real bias. At zero the derivative is one-sided; the curve's negative-time values are irrelevant. -/
+/-- A trajectory satisfies `xᵢ′ = −xᵢ + max (0, ∑ⱼ Wᵢⱼ xⱼ + bᵢ)` at every nonnegative time
+for every population `i`. The sum is finite, the weights are real, and rectification follows
+addition of the constant real bias to the sum. At zero the derivative is one-sided; no
+condition is imposed at negative times. -/
 def IsSolution (W : Matrix V V ℝ) (b : V → ℝ) (x : ℝ → V → ℝ) : Prop :=
   ∀ t ∈ Ici (0 : ℝ), ∀ i, HasDerivWithinAt (fun s => x s i) (field W b (x t) i) (Ici 0) t
 
