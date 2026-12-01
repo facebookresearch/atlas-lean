@@ -556,9 +556,9 @@ private theorem catalogCutoffGo_spec (a : Array β) (q : β → Bool) (rank : Na
 def catalogCutoff (a : Array β) (q : β → Bool) : Nat × Nat :=
   catalogCutoffGo a q (a.size.log2 + 1) 0 a.size (Nat.le_refl _)
 
-/-- The search takes at most `1 + log₂ n` probes regardless of the ordering, and zero on an
-empty catalog. If the entries satisfying `q` form a prefix, the search returns their count
-in the array's list view. -/
+/-- If the entries satisfying `q` form a prefix, the search returns their count in the array's
+list view and uses at most `1 + log₂ n` probes, where `n` is the array size. Both conclusions
+in this theorem assume the prefix condition. -/
 theorem catalogCutoff_spec (a : Array β) (q : β → Bool)
     (h : CatalogCutoffPrefix q a.toList) :
     (catalogCutoff a q).1 = catalogRank q a.toList ∧
