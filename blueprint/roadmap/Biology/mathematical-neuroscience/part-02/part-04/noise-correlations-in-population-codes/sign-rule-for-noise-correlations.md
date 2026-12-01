@@ -8,7 +8,7 @@ Assume $\mu_i'(s) \neq 0$ for all $i$ and define the local **signal correlation*
 
 **Theorem (sign rule).** Let $C$ be a symmetric matrix with zero diagonal, $C \ne 0$, such that every nonzero off-diagonal entry satisfies $\operatorname{sgn}(C_{ij}) = -\operatorname{sgn}(\mu_i'\mu_j')$ (noise correlations opposite in sign to signal correlations). Then $I_F(\Sigma_0 + tC) > I_F(\Sigma_0)$ for every $t > 0$ with $\Sigma_0 + tC$ positive definite. If instead every nonzero $C_{ij}$ has the same sign as $\mu_i'\mu_j'$, then $I_F(\Sigma_0 + tC) < I_F(\Sigma_0)$ for all sufficiently small $t > 0$.
 
-The same statement holds for the accuracy of the optimal linear estimator and for Gaussian mutual information, with signal correlations defined from the covariance of the tuning curves across stimuli.
+The same statement holds for the optimal-linear-estimator information $I_{\mathrm{OLE}}(\Sigma) = L^{\top}(C_m + \Sigma)^{-1}L$ and for the Gaussian mutual information $I_{\mathrm{mut},G} = -\tfrac12\log\bigl(1 - I_{\mathrm{OLE}}/\operatorname{Var}(s)\bigr)$ of jointly Gaussian responses and stimulus, an increasing function of $I_{\mathrm{OLE}}$. Here $s$ is a random stimulus, $\Sigma$ the stimulus-averaged noise covariance, $C_m = \operatorname{Cov}(\mu(s)) \succ 0$ the signal covariance and $L = \operatorname{Cov}(r, s)$ for the responses $r$, and the local signal correlations $\operatorname{sgn}(\mu_i'\mu_j')$ are replaced by the readout-based ones $\operatorname{sgn}(A'_iA'_j)$ with $A' = (C_m + \Sigma_0)^{-1}L$ and $A'_i \ne 0$. With signal correlations taken from the covariance $C_m$ of the tuning curves across stimuli the rule can fail.
 
 ## Depends on
 

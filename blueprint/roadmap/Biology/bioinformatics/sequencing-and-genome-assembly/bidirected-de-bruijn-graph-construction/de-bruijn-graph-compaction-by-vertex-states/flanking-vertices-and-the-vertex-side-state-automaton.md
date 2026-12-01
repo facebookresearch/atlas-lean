@@ -1,6 +1,6 @@
 # Flanking vertices and the vertex-side state automaton
 
-**Setting.** Let $S$ be a collection of genome sequences and $G(S, k)$ its bidirected node-centric de Bruijn graph: vertices are canonical $k$-mers (a $k$-mer identified with its reverse complement), each vertex $v$ has two sides (front and back), and each occurrence of a $(k+1)$-mer in $S$ gives an edge joining a side of its prefix vertex to a side of its suffix vertex. A side to which a sequence of $S$ starts or ends (a sentinel side) is given an extra placeholder edge $\epsilon$.
+**Setting.** Let $S$ be a collection of genome sequences and $G(S, k)$ its bidirected edge-centric de Bruijn graph: vertices are canonical $k$-mers (a $k$-mer identified with its reverse complement), each vertex $v$ has two sides (front and back), and each $(k+1)$-mer occurring in $S$, and only these, gives an edge joining a side of its prefix vertex to a side of its suffix vertex (two $k$-mers overlapping in $k-1$ letters are not joined unless such a $(k+1)$-mer occurs). A side to which a sequence of $S$ starts or ends (a sentinel side) is given an extra placeholder edge $\epsilon$.
 
 **Side multiplicity.** Every side has at most four distinct non-$\epsilon$ incident edges, one for each base that can extend the $k$-mer on that side.
 
@@ -15,7 +15,7 @@ Every vertex is therefore either *flanking* (an endpoint of its maximal unitig) 
 
 ## Expansion
 
-A non-trivial unitig requires every internal step to leave a side with a single edge and enter a side with a single edge; condition 1 breaks the first requirement at $v$, condition 2 breaks the second at $u$, and for a single-$k$-mer unitig either condition prevents growth. Because the state set is finite and transitions only move toward "multi", the order in which occurrences are processed does not affect the final state, so the pass parallelizes over sequences with lock-free updates to a per-vertex state table indexed by a minimal perfect hash of the $k$-mer set. The memory cost is a constant number of bits per distinct $k$-mer (five bits suffice for 26 states), independent of the number of edges, which is what lets the method compact graphs built from thousands of reference genomes.
+A non-trivial unitig requires every internal step to leave a side with a single edge and enter a side with a single edge; condition 1 breaks the first requirement at $v$, condition 2 breaks the second at $u$, and for a single-$k$-mer unitig either condition prevents growth. Because the state set is finite and transitions only move toward "multi", the order in which occurrences are processed does not affect the final state, so the pass parallelizes over sequences with a sparse collection of access-locks guarding a per-vertex state table indexed by a minimal perfect hash of the $k$-mer set. The memory cost is a constant number of bits per distinct $k$-mer (five bits suffice for 26 states), independent of the number of edges, which is what lets the method compact graphs built from thousands of reference genomes.
 
 ## Sources
 

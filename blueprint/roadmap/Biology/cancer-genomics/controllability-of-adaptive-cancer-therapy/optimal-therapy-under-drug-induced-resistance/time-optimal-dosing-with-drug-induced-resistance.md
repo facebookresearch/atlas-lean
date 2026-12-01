@@ -6,6 +6,8 @@ $$\dot x_1 = (1 - x_1 - x_2)\,x_1 - (\epsilon + \alpha u)\,x_1 - d\,u\,x_1, \qqu
 
 i.e. $\dot x = f(x) + u\,g(x)$ with $g(x) = \big(-(\alpha + d)x_1,\ \alpha x_1\big)^\top$. The simplex $\{x_1, x_2 \ge 0,\ x_1 + x_2 \le 1\}$ is forward invariant and, if $\epsilon > 0$ and $p_r > 0$, every solution starting outside the origin (an equilibrium) tends to the fully resistant state $(0, 1)$ whatever the treatment. For a critical volume $V_c \in (0, 1 - \epsilon)$, the failure time is $t_c(u) = \max\{ T : x_1(t) + x_2(t) \le V_c \text{ on } [0, T]\}$, and the problem is to maximize $t_c$ over admissible doses.
 
+**Standing assumption (for $\alpha > 0$).** Let $a = \alpha\big(1 - p_r + d/(\alpha + d)\big)$, $b = \alpha(1 - p_r) + d\,p_r$ and $c = \alpha(1 - p_r) + \epsilon d$ (the source's Eqs. (37)–(39)). The line $L = \{a x_1 + b x_2 = c\}$, the only place where singular arcs can occur, lies in the pre-failure region $\{x_1, x_2 \ge 0,\ x_1 + x_2 \le V_c\}$: $c/a \le V_c$ and $c/b \le V_c$ (Eq. (49), assumed in the source from Section 4.3 on). Items 2 and 3 for $\alpha > 0$ are proved under this assumption; for $\alpha = 0$ there are no singular arcs.
+
 **Theorem.**
 
 1. *(Boundary control.)* On the critical line $N = \{x_1 + x_2 = V_c\}$ the dose that holds the tumour volume constant is the feedback
@@ -16,7 +18,7 @@ i.e. $\dot x = f(x) + u\,g(x)$ with $g(x) = \big(-(\alpha + d)x_1,\ \alpha x_1\b
 
 2. *(Interior arcs.)* Before the trajectory first reaches $N$, an optimal trajectory satisfies the unconstrained Pontryagin maximum principle; singular arcs exist only for $\alpha > 0$, on a line segment where the switching function and its derivative vanish, but they are never locally optimal.
 
-3. *(Synthesis.)* For every $\alpha \ge 0$ the optimal dose is a concatenation of bang–bang arcs and the boundary control, with structure $(YX)^n\, u_p\, Y$ read left to right, where $X$ denotes no treatment ($u = 0$) and $Y$ maximal dose ($u = M$): alternating maximal-dose and treatment-free phases, then holding the tumour at $V_c$, then a final maximal-dose arc.
+3. *(Synthesis.)* For every $\alpha \ge 0$ the optimal dose is a concatenation of bang–bang arcs and the boundary control, with structure $(YX)^n\, u_p\, Y$ read left to right, where $X$ denotes no treatment ($u = 0$), $Y$ maximal dose ($u = M$), and, as in the source's convention, any of these arcs may be absent (for example $Y$ alone): possibly alternating maximal-dose and treatment-free phases, then possibly holding the tumour at $V_c$, then possibly a final maximal-dose arc. Holding at $V_c$ needs $u_p \le M$ on $N$; since $u_p \ge (1 - V_c)/d$ there, it never occurs when $M < (1 - V_c)/d$.
 
 ## Expansion
 
@@ -24,4 +26,4 @@ Summing the two equations gives $\frac{d}{dt}(x_1 + x_2) = (1 - V)(x_1 + p_r x_2
 
 ## Sources
 
-- J. M. Greene, C. Sanchez-Tapia and E. D. Sontag, "Mathematical details on a cancer resistance model", Frontiers in Bioengineering and Biotechnology 8 (2020), 501, Sections 2–5 (Eqs. (1)–(18), Theorems 1, 15, 17), <https://doi.org/10.3389/fbioe.2020.00501>, PMCID: PMC7325889.
+- J. M. Greene, C. Sanchez-Tapia and E. D. Sontag, "Mathematical details on a cancer resistance model", Frontiers in Bioengineering and Biotechnology 8 (2020), 501, Sections 2–5 (Eqs. (1)–(18), Eqs. (37)–(39) and (49), Theorems 1, 14–17), <https://doi.org/10.3389/fbioe.2020.00501>, PMCID: PMC7325889.

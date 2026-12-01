@@ -19,7 +19,8 @@ populations converge to $N^* = -(M - dI)^{-1} b \gg 0$.
 $$F = \operatorname{diag}\bigl(\beta_W,\ \beta_1 N_1^*, \dots, \beta_n N_n^*\bigr), \qquad V = (\gamma + d) I - M,
 \qquad \mathcal{R}_0 = \rho(F V^{-1}).$$
 
-**Theorem.** If $\mathcal{R}_0 \le 1$, the disease-free equilibrium is globally asymptotically stable;
+**Theorem.** Assume all $m_{iW}, m_{Wi} > 0$, so that $M$ is irreducible. If $\mathcal{R}_0 \le 1$, the disease-free equilibrium is globally asymptotically stable in the positively invariant set
+$\Gamma = \{(S_W, I_W, S_1, I_1, \dots, S_n, I_n) \in \mathbb R_{\ge 0}^{2n+2} : S_W + I_W + \sum_i (S_i + I_i) \le \sum_x b_x/d,\ S_x \le N_x^* \text{ for all } x\}$;
 if $\mathcal{R}_0 > 1$, it is unstable, the system is uniformly persistent and an endemic equilibrium
 exists.
 

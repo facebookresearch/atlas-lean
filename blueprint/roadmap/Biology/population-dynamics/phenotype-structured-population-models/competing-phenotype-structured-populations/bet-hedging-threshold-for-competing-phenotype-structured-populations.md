@@ -20,7 +20,7 @@ Thus $\sigma_i^2(t) \to \sqrt{\beta_i/\gamma}$ exponentially fast.
 
 $$\rho_L \to \frac{\gamma\bar g - \sqrt{\gamma\beta_L}}{d}, \qquad \mu_L \to \bar\varphi, \qquad \sigma_L^2 \to \sqrt{\beta_L/\gamma}.$$
 
-**Periodic environment** ($S$ continuous and $T$-periodic). The mean of population $i$ converges to the unique $T$-periodic solution $u_i$ of $\dot u_i = 2\sqrt{\gamma\beta_i}\,(\varphi(t) - u_i)$, whose average equals that of $\varphi$. Define
+**Periodic environment** ($S$ Lipschitz continuous and $T$-periodic). The mean of population $i$ converges to the unique $T$-periodic solution $u_i$ of $\dot u_i = 2\sqrt{\gamma\beta_i}\,(\varphi(t) - u_i)$, whose average equals that of $\varphi$. Define
 
 $$\Lambda_i = \sqrt{\gamma\beta_i} + \frac{\gamma}{T}\int_0^T \big(u_i(s) - \varphi(s)\big)^2 ds .$$
 

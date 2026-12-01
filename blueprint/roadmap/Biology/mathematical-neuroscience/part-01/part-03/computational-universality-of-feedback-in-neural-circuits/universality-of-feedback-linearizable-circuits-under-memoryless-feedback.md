@@ -16,7 +16,7 @@ $$x' = f(x) + g(x)\, K\big(x, u(t) + u_0(t)\big), \qquad x(0) = 0,$$
 
 satisfies $h(x(t)) = z(t)$ for all $t \ge 1$. Moreover, for every $c > 0$ there is $C > 0$ such that if $|u(t)| \le c$ and $|z^{(i)}(t)| \le c$ for $i < n$ and all $t$, then $|K(x(t), u(t) + u_0(t))| \le C$, so a bounded saturating nonlinearity (for example $q\tanh$) can be applied to the feedback without loss. Systems of $k$ coupled higher-order equations are emulated in the same way with $k$ memoryless feedbacks.
 
-Consequently a circuit in $S_n$ that has fading memory on its own acquires, through a trained static feedback and readout, the dynamic response of any system (B), including persistent-memory and (via known embeddings) Turing-universal computation.
+Consequently a circuit in $S_n$ that has fading memory on its own acquires, through a trained static feedback and readout, the dynamic response of any system (B), including persistent memory; with several memoryless feedbacks (the $k$-equation version above, Corollary 3) and known embeddings of Turing machines into such systems, it acquires Turing-universal computation.
 
 ## Expansion
 
