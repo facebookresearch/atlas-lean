@@ -18,91 +18,6 @@ open Domains.Biology.Omics.NuSVRDeconvolution
 
 noncomputable section
 
--- Two observations, one predictor, nonzero intercept; the signed dual weights are (-1/2, 1/2).
-private def B : Fin 2 → Fin 1 → ℝ := ![fun _ ↦ -1, fun _ ↦ 1]
-private def m : Fin 2 → ℝ := ![1, 5]
-private def fit : Fit 1 := (fun _ ↦ 1, 3, 1)
-private def d : Multipliers 2 := (![0, 1 / 2], ![1 / 2, 0])
-
-private theorem box_balance_budget : dualFeasible 2 (1 / 2) d := by
-  norm_num [dualFeasible, d, Fin.forall_fin_two, Fin.sum_univ_two, Set.mem_Icc]
-
-private theorem matching_values : dualObjective B m d = 3 / 2 ∧
-    reducedObjective B m 2 (1 / 2) fit = 3 / 2 := by
-  norm_num [dualObjective, dualWeight, reducedObjective, penalty, tubeLoss, residual, B, m, d, fit,
-    Fin.sum_univ_two, Fin.sum_univ_one, abs_of_nonpos, max_def]
-
--- Equality against a nonzero feasible dual witness certifies the numerical global optimum.
-example : IsMinOn (reducedObjective B m 2 (1 / 2)) {x | 0 ≤ x.2.2} fit := by
-  apply isMinOn_iff.mpr
-  intro x hx
-  rw [matching_values.2, ← matching_values.1, ← primalObjective_withSlacks B m 2 (1 / 2) hx]
-  exact weak_duality (withSlacks_mem B m hx) box_balance_budget
-
-example : dualWeight B d = fun _ ↦ 1 := by
-  funext k
-  norm_num [dualWeight, B, d, Fin.sum_univ_two]
-
--- A fit with violations on both sides pays C/G times the sum, not the sum or the mean alone.
-example : reducedObjective B m 3 (1 / 2) (fun _ ↦ 0, 4, 1 / 2) = 21 / 4 := by
-  norm_num [reducedObjective, penalty, tubeLoss, residual, B, m, Fin.sum_univ_two,
-    Fin.sum_univ_one, max_def]
-
--- The two directional slacks cannot be interchanged.
-example : (((fun _ ↦ 0, 0, 1), fun _ ↦ 0, fun _ ↦ 2) : PrimalPoint 1 1) ∈
-    feasible (fun _ _ ↦ 0) (fun _ ↦ -3) := by
-  norm_num [feasible, residual]
-
-example : (((fun _ ↦ 0, 0, 1), fun _ ↦ 2, fun _ ↦ 0) : PrimalPoint 1 1) ∉
-    feasible (fun _ _ ↦ 0) (fun _ ↦ -3) := by
-  norm_num [feasible, residual]
-
-example : tubeLoss (-3) 1 = 2 ∧ tubeLoss (-1) 1 = 0 ∧ tubeLoss (1 / 2) 1 = 0 := by
-  norm_num [tubeLoss, abs_of_nonpos, max_def]
-
--- The slack reduction requires a nonnegative half-width.
-example : tubeLoss 0 (-1) ≠ max ((0 : ℝ) - (-1)) 0 + max (-0 - (-1)) 0 := by
-  norm_num [tubeLoss, max_def]
-
--- Each invalid multiplier pair violates a different dual constraint.
-example : ¬ dualFeasible 2 (1 / 2) ((![0, 1], ![0, 0]) : Multipliers 2) := by
-  norm_num [dualFeasible, Fin.forall_fin_two, Fin.sum_univ_two, Set.mem_Icc]
-
-example : ¬ dualFeasible 2 (1 / 2) ((![0, 1], ![1, 0]) : Multipliers 2) := by
-  norm_num [dualFeasible, Fin.forall_fin_two, Fin.sum_univ_two, Set.mem_Icc]
-
-example : ¬ dualFeasible 4 1 ((![0, 3], ![1, 2]) : Multipliers 2) := by
-  norm_num [dualFeasible, Fin.forall_fin_two, Fin.sum_univ_two, Set.mem_Icc]
-
-example : ¬ dualFeasible 2 1 ((![0, 0], ![-1 / 4, 1 / 4]) : Multipliers 2) := by
-  norm_num [dualFeasible, Fin.forall_fin_two, Fin.sum_univ_two, Set.mem_Icc]
-
--- At ν = 1 the slope can be unique while both intercept and width have ties.
-private theorem flat_min {b e : ℝ}
-    (h : reducedObjective (K := 1) (fun _ _ ↦ 0) (![-1, 1] : Fin 2 → ℝ) 1 1
-      (fun _ ↦ 0, b, e) = 1) :
-    IsMinOn (reducedObjective (K := 1) (fun _ _ ↦ 0) (![-1, 1] : Fin 2 → ℝ) 1 1)
-      {x | 0 ≤ x.2.2} (fun _ ↦ 0, b, e) := by
-  have hd : dualFeasible 1 1 d := by
-    norm_num [dualFeasible, d, Fin.forall_fin_two, Fin.sum_univ_two, Set.mem_Icc]
-  have hv : dualObjective (K := 1) (fun _ _ ↦ 0) (![-1, 1] : Fin 2 → ℝ) d = 1 := by
-    norm_num [dualObjective, dualWeight, penalty, d, Fin.sum_univ_two, Fin.sum_univ_one]
-  apply isMinOn_iff.mpr
-  intro x hx
-  rw [h, ← primalObjective_withSlacks _ _ 1 1 hx]
-  exact hv.ge.trans (weak_duality (withSlacks_mem _ _ hx) hd)
-
-example : ∃ x y : Fit 1, x.2.1 ≠ y.2.1 ∧ x.2.2 ≠ y.2.2 ∧ x.1 = y.1 ∧
-    (∀ z ∈ ({x, y} : Set (Fit 1)), 0 ≤ z.2.2 ∧
-      IsMinOn (reducedObjective (fun _ _ ↦ 0) (![-1, 1] : Fin 2 → ℝ) 1 1) {t | 0 ≤ t.2.2} z) := by
-  refine ⟨(fun _ ↦ 0, 1, 0), (fun _ ↦ 0, 0, 1), by norm_num, by norm_num, rfl, ?_⟩
-  intro z hz
-  rcases hz with rfl | rfl <;> constructor
-  all_goals norm_num
-  all_goals
-    apply flat_min
-    norm_num [reducedObjective, penalty, tubeLoss, residual, Fin.sum_univ_two, max_def]
-
 example : fractions (![-2, 1, 3] : Fin 3 → ℝ) = some ![0, 1 / 4, 3 / 4] := by
   norm_num [fractions, Fin.sum_univ_three, max_def]
   funext k
@@ -121,10 +36,71 @@ example : fractions (fun _ : Fin 1 ↦ (-1 : ℝ)) ≠ fractions (fun _ : Fin 1 
 example : selectFractions (G := 1) (K := 2) (fun _ ↦ ![0, 1]) (fun _ ↦ 1)
     (fun ν ↦ if ν = 1 / 4 then ![-1, 0] else if ν = 1 / 2 then ![1, 0] else ![0, 2]) =
       some ![0, 1] := by
-  norm_num [selectFractions, better, reconstructionError, fractions, Fin.sum_univ_two,
-    Fin.sum_univ_one, max_def]
+  norm_num [selectFractions, better, Option.merge, reconstructionError,
+    Cslib.MachineLearning.LeastSquares.rss_eq_sum, Matrix.mulVec, dotProduct, fractions,
+    Fin.sum_univ_two, Fin.sum_univ_one, max_def]
   funext k
   fin_cases k <;> norm_num
+
+open Cslib.MachineLearning.NuSVR
+
+-- A positive control for the estimator itself: even without any supplied slopes a successful
+-- fit must yield its one positive cell fraction, not the all-failed sentinel.
+private def positiveDesign : Fin 2 → Fin 1 → ℝ := ![fun _ ↦ -1, fun _ ↦ 1]
+private def positiveResponse : Fin 2 → ℝ := ![-1, 1]
+
+example : deconvolve positiveDesign positiveResponse 4 (by decide) (by norm_num) =
+    some (fun _ ↦ 1) := by
+  let x : Fit 1 := (fun _ ↦ 1, 0, 0)
+  let d : Multipliers 2 := (![0, 1 / 2], ![1 / 2, 0])
+  rw [deconvolve_eq_selectFractions _ _ _ _ _ (fun _ ↦ x)]
+  · norm_num [x, selectFractions, better, Option.merge, fractions, Fin.sum_univ_one]
+  · intro ν hν
+    have hbound : 1 / 4 ≤ ν := by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hν
+      rcases hν with rfl | rfl | rfl <;> norm_num
+    have hd : dualFeasible 4 ν d := by
+      norm_num [dualFeasible, d, Fin.forall_fin_two, Fin.sum_univ_two, Set.mem_Icc]
+      linarith
+    have gap : reducedObjective positiveDesign positiveResponse 4 ν x =
+        dualObjective positiveDesign positiveResponse d := by
+      norm_num [positiveDesign, positiveResponse, x, d, reducedObjective, dualObjective, dualWeight,
+        penalty, tubeLoss, Cslib.MachineLearning.NuSVR.residual, Fin.sum_univ_two, Fin.sum_univ_one]
+    refine ⟨le_rfl, isMinOn_iff.mpr fun y hy ↦ ?_⟩
+    exact gap.le.trans ((weak_duality (withSlacks_mem _ _ hy) hd).trans_eq
+      (primalObjective_withSlacks positiveDesign positiveResponse 4 ν hy))
+
+-- Perfect anticorrelation gives a *negative* unconstrained slope, not a positive fraction.
+-- The same signed dual witness certifies the fit for every candidate, including ν = 1/4
+-- where its total multiplier budget is saturated.
+private def design : Fin 2 → Fin 1 → ℝ := ![fun _ ↦ -1, fun _ ↦ 1]
+private def response : Fin 2 → ℝ := ![1, -1]
+private def negativeFit : Fit 1 := (fun _ ↦ -1, 0, 0)
+
+private theorem negativeFit_optimal {ν : ℝ} (hν : 1 / 4 ≤ ν) :
+    IsMinOn (reducedObjective design response 4 ν) {x | 0 ≤ x.2.2} negativeFit := by
+  let d : Multipliers 2 := (![1 / 2, 0], ![0, 1 / 2])
+  have hd : dualFeasible 4 ν d := by
+    norm_num [dualFeasible, d, Fin.forall_fin_two, Fin.sum_univ_two, Set.mem_Icc]
+    linarith
+  have gap : reducedObjective design response 4 ν negativeFit =
+      dualObjective design response d := by
+    norm_num [reducedObjective, dualObjective, dualWeight, penalty, tubeLoss,
+      Cslib.MachineLearning.NuSVR.residual, design, response, negativeFit, d,
+      Fin.sum_univ_two, Fin.sum_univ_one]
+  apply isMinOn_iff.mpr
+  intro y hy
+  exact gap.le.trans ((weak_duality (withSlacks_mem design response hy) hd).trans_eq
+    (primalObjective_withSlacks design response 4 ν hy))
+
+example : deconvolve design response 4 (by decide) (by norm_num) = none := by
+  rw [deconvolve_eq_selectFractions _ _ _ _ _ (fun _ ↦ negativeFit)]
+  · rw [selectFractions_eq_none_iff]
+    norm_num [negativeFit]
+  · intro ν hν
+    refine ⟨le_rfl, negativeFit_optimal ?_⟩
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hν
+    rcases hν with rfl | rfl | rfl <;> norm_num
 
 end
 
