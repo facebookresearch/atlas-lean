@@ -58,8 +58,9 @@ theorem IncreasingPendingPowers.length_le_powerBound
   rw [← hlength]
   exact increasingPowers_length_le_powerBound hrange' hstrict
 
-/-- Immediately before the caller pushes the newly discovered run, every
-current stack entry has a ranged power, so the current depth is at most 60. -/
+/-- Under `ReadyToPush state scanned newRun` (immediately before the caller pushes the
+newly discovered run), the current pending stack has depth at most 60: by
+`IncreasingPendingPowers`, its runs' powers strictly increase within `1 .. 60`. -/
 theorem ReadyToPush.current_depth_le_sixty
     {state : MergeState κ ν} {scanned : Nat} {newRun : PendingRun}
     (hready : ReadyToPush state scanned newRun) :
@@ -67,9 +68,10 @@ theorem ReadyToPush.current_depth_le_sixty
   have hbound := hready.current_powers.length_le_powerBound
   simpa [POWER_BOUND] using hbound
 
-/-- Exact capacity accounting for the actual unconditional push used by
-`list_sort_impl`: the old depth is at most 60, the result is exactly one
-larger and at most 61, and 61 is strictly below `MAX_MERGE_PENDING = 64`. -/
+/-- Exact capacity accounting for the unconditional push used by `list_sort_impl`.
+Under `ReadyToPush state scanned newRun`: the old depth is at most 60, the stack after
+`pushPendingRun state newRun` is exactly one larger and at most 61, and its depth is
+strictly below `MAX_MERGE_PENDING` (64). -/
 theorem readyToPush_stack_depth_bound
     (state : MergeState κ ν) (scanned : Nat) (newRun : PendingRun)
     (hready : ReadyToPush state scanned newRun) :

@@ -14,8 +14,11 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
-/-- Every ordinary access recorded by the raw top-level evaluator is within
-the extent stored on that access event. -/
+/-- Memory-safety projection for the raw top-level evaluator: if
+`input.entries.size ≤ PY_LIST_MAX` and every entry's payload agrees with the
+`hasKeyfunc` values mode (`SortSlice.ValuesModeInvariant hasKeyfunc input`), then every
+ordinary access recorded in the trace of `listSortImplTraced?` is within the extent
+stored on that access event (`allAccessesInBounds`). -/
 theorem listSortImplTraced_allAccessesInBounds
     (lt : BoolComparator κ) (reverse hasKeyfunc : Bool)
     (input : SortSlice κ ν) (hSize : input.entries.size ≤ PY_LIST_MAX)
@@ -25,8 +28,10 @@ theorem listSortImplTraced_allAccessesInBounds
     ⟨result, hSafe⟩
   exact hSafe.traceSafety.accessesInBounds
 
-/-- Public access-bounds projection; `ListSortInput` carries the values-mode
-invariant required by the raw theorem. -/
+/-- Public access-bounds projection: if `input.slice.entries.size ≤ PY_LIST_MAX`, every
+ordinary access recorded in the trace of `listSortTraced?` is within the extent stored
+on that access event. `ListSortInput` itself carries the values-mode invariant required
+by `listSortImplTraced_allAccessesInBounds`. -/
 theorem listSortTraced_allAccessesInBounds
     (lt : BoolComparator κ) (reverse : Bool) (input : ListSortInput κ ν)
     (hSize : input.slice.entries.size ≤ PY_LIST_MAX) :

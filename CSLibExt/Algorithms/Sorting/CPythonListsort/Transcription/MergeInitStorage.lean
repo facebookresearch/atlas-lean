@@ -128,7 +128,9 @@ theorem mergeInitTemp_unkeyed_shape (listSize : PySSize) :
       init.storage.cells.size = 256 := by
   simp [mergeInitTemp, mergeInitTempCapacity, MERGESTATE_TEMP_SIZE]
 
-/-- Both constructor branches establish the temporary-storage invariant. -/
+/-- For `listSize.toNat ≤ PY_LIST_MAX`, both constructor branches (either value of
+`hasKeyfunc`) establish the temporary-storage invariant: the storage built by
+`mergeInitTemp listSize hasKeyfunc` satisfies `TempStorageInv` with its `alloced` count. -/
 @[simp]
 theorem mergeInitTemp_inv (listSize : PySSize) (hasKeyfunc : Bool)
     (hmax : listSize.toNat ≤ PY_LIST_MAX) :

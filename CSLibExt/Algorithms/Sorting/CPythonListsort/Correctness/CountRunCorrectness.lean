@@ -1692,10 +1692,17 @@ private theorem countRun_raw_correct
       rw [ite_eq_right hcomplete, ite_eq_right hlong]
       simpa [hascendingOne] using hfinish
 
-/-- The actual traced `count_run` evaluator returns a nonempty sorted natural
-run, and its length is at least two unless exactly one input element remains.
-Whole entries are permuted only within the returned range, and tagged
-comparator-equivalent keys retain their canonical origin order.
+/-- Functional correctness of the traced `count_run` evaluator. Assume `lt` is a strict
+weak order (`BoolStrictWeakOrder lt`), the state's comparator is the occurrence lift
+(`state.key_compare = occurrenceComparator lt`), the range `[base, base + nremaining)`
+lies in `before` (`RangeInBounds`), `0 < nremaining ≤ PY_SSIZE_T_MAX`, every entry's
+payload agrees with the `state.a.hasValues` values mode, and the range's
+comparator-equivalent occurrences are in increasing origin order
+(`CountRunCanonicalRange`). Then some result satisfies `CountRunCorrectnessPost`: the
+safety post-condition holds; the returned run length is in `1 .. nremaining` and is at
+least two unless `nremaining = 1`; the run's keys are sorted under the occurrence lift and
+are a stable permutation of the original keys of that range; whole entries are permuted
+only within the returned range, and entries outside it are unchanged.
 
 The strict-weak-order and canonical-origin hypotheses are correctness-only:
 the safety certificate remains the arbitrary-comparator `countRun_safe`

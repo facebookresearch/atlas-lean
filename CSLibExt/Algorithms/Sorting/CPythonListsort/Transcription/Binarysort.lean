@@ -13,8 +13,10 @@ import CSLibExt.Algorithms.Sorting.CPythonListsort.Transcription.MergeState
 
 Invalid inputs from C's assertion domain and failed modeled array accesses
 return `none`.  Fuel exhaustion remains distinct.  A comparator-false result
-(including equality for a strict comparator) follows the right-hand branch of
-the binary search; stability is therefore obtained for strict comparators.
+(including equal keys, for a comparator that returns `false` on them) follows the
+right-hand branch of the binary search.
+Stability is not claimed here; `binarysort_correct` proves it under its hypotheses (a strict weak
+order lifted to occurrences, a sorted prefix, and a stable canonical input, among others).
 -/
 
 namespace CPythonListsort

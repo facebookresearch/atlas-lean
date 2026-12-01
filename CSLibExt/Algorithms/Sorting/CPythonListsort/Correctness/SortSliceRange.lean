@@ -64,7 +64,8 @@ theorem sortSliceRangeEntries_size (slice : SortSlice κ ν)
   simp [sortSliceRangeEntries]
   omega
 
-/-- Key projection does not change the range length. -/
+/-- If `start + count ≤ slice.entries.size`, the key projection of the range has exactly
+`count` entries. -/
 theorem sortSliceRangeKeys_size (slice : SortSlice κ ν)
     (start count : Nat) (hstop : start + count ≤ slice.entries.size) :
     (sortSliceRangeKeys slice start count).size = count := by
@@ -228,8 +229,10 @@ end EqualOutsideRange
 
 end SortSlice
 
-/-- Turn exact signed reads into the list form consumed by range-level
-correctness invariants.  The length and stop hypotheses rule out clipping. -/
+/-- Turn exact signed reads into the list form consumed by range-level correctness
+invariants: if `start + count ≤ slice.entries.size`, `entries` has exactly `count`
+elements, and for every `offset < count` the read of `slice` at `start + offset` returns
+`entries[offset]?`, then the range's entries, as a list, equal `entries`. -/
 theorem sortSliceRangeEntries_toList_eq_of_reads
     (slice : SortSlice κ ν) (start count : Nat)
     (entries : List (SortSliceEntry κ ν))

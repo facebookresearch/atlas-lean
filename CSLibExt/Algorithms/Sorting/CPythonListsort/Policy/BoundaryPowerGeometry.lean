@@ -40,8 +40,9 @@ private theorem ofNat64_nonnegative_of_le_pyListMax {x : Nat}
   norm_num at hx ⊢
   omega
 
-/-- Ordinary natural-number run geometry below `PY_LIST_MAX` supplies every
-finite-width premise required by `powerloopResult`. -/
+/-- Natural-number run geometry supplies every finite-width premise required by
+`powerloopResult`: if `0 < u`, `0 < v`, `s + u + v ≤ n` and `n ≤ PY_LIST_MAX`, then the
+64-bit words `BitVec.ofNat 64 s`, `… u`, `… v` and `… n` satisfy `ValidPowerloopInput`. -/
 theorem validPowerloopInput_ofNat {s u v n : Nat}
     (hu : 0 < u) (hv : 0 < v)
     (hfits : s + u + v ≤ n) (hnmax : n ≤ PY_LIST_MAX) :
@@ -158,9 +159,13 @@ private theorem firstDifferingQuotientBit_unique
   · have := hpriorK l hlk
     omega
 
-/-- The actual transcribed powers of three consecutive positive runs obey the
-PowerSort boundary geometry: adjacent powers differ, and absorbing the run on
-the deeper side leaves the shallower boundary power unchanged. -/
+/-- For three consecutive runs of positive lengths `a`, `b`, `c` starting at `s` in a list
+of length `n`, with `s + a + b + c ≤ n` and `n ≤ PY_LIST_MAX`, the transcribed `powerloop`
+powers (on the `BitVec.ofNat 64` words) obey the PowerSort boundary geometry: the powers
+`pAB` of the boundary between the first two runs and `pBC` of the boundary between the last
+two differ; if `pAB < pBC`, merging the last two runs leaves the first boundary's power
+`pAB` unchanged; and if `pBC < pAB`, merging the first two runs leaves the second
+boundary's power `pBC` unchanged. -/
 theorem boundaryPowerGeometry (s a b c n : Nat)
     (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hfits : s + a + b + c ≤ n) (hnmax : n ≤ PY_LIST_MAX) :

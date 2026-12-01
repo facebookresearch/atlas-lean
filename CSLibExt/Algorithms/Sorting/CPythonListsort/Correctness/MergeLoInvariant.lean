@@ -145,7 +145,16 @@ def MergeLoMainSuffixMatches
     ∀ i, i < count →
       data.read? (source + Int.ofNat i) = right[consumed + i]?
 
-/-- Functional invariant of every live `merge_lo` machine.
+/-- Functional invariant of a live `merge_lo` machine for `call` under comparator `lt`.
+Its fields require: the safety invariant `MergeLoMachineInvariant` relative to the
+allocated state; `machine.state.key_compare = occurrenceComparator lt`; live counts
+`machine.na ≤ call.na` (with `0 < machine.na`) and `machine.nb ≤ call.nb`; the live
+temporary and main-data suffixes match the immutable left and right snapshots; the emitted
+prefix and the stable merge of the remaining suffixes are the corresponding parts of
+`mergeLoTargetEntries lt call`; data outside the merge range is unchanged; and, while
+`machine.nb > 0`, the last live right key is strictly before the last live left key.
+This structure does not itself assume `MergeLoSemanticPre`; `mergeLoSemantic_initialMachine`
+establishes it from that precondition.
 
 The decomposition is deliberately stated against immutable whole-entry lists.
 It therefore pins key/payload pairing as well as sortedness and stability.
@@ -210,7 +219,10 @@ theorem mergeLo_ssa_add_na_toNat
   rw [← hssa, ← hssb] at hadjacent
   exact Int.ofNat_inj.mp (by simpa using hadjacent)
 
-/-- The pre-state affected range is exactly the two adjacent trimmed runs. -/
+/-- Given the `merge_at` call-site geometry (`MergeAtSafetyGeometry pre scanned i call`,
+which makes the runs adjacent: `call.ssa + call.na = call.ssb`), the pre-state range of
+`call.na + call.nb` entries at `call.ssa` is exactly the left snapshot followed by the
+right snapshot. -/
 theorem mergeLoCombinedEntries_eq_append
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -230,7 +242,9 @@ theorem mergeLoTargetEntries_length (lt : BoolComparator alpha)
       (mergeLoLeftEntries call).length + (mergeLoRightEntries call).length := by
   simp [mergeLoTargetEntries, stableEntryMerge, List.length_merge]
 
-/-- Comparator transport from the semantic binding to the tagged order. -/
+/-- Comparator transport: if `lt` is a strict weak order and the semantic machine invariant
+holds (so `machine.state.key_compare = occurrenceComparator lt`), the machine's comparator
+is a strict weak order. -/
 theorem MergeLoSemanticMachineInvariant.order
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -304,7 +318,9 @@ theorem stableEntryMerge_right_prefix
       rw [ih (fun entry hentry => hblock entry (by simp [hentry]))]
       rfl
 
-/-- The immutable left snapshot has exactly the call-site left length. -/
+/-- Given the `merge_at` call-site geometry (`MergeAtSafetyGeometry pre scanned i call`,
+which puts the merged range inside `call.state.data`), the immutable left snapshot has
+exactly `call.na` entries. -/
 theorem mergeLoLeftEntries_length
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -319,7 +335,9 @@ theorem mergeLoLeftEntries_length
     simp only [Int.ofNat_eq_natCast, Nat.cast_add] at hmerged
     omega)
 
-/-- The immutable right snapshot has exactly the call-site right length. -/
+/-- Given the `merge_at` call-site geometry (`MergeAtSafetyGeometry pre scanned i call`,
+which puts the right run inside `call.state.data`), the immutable right snapshot has
+exactly `call.nb` entries. -/
 theorem mergeLoRightEntries_length
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -334,7 +352,9 @@ theorem mergeLoRightEntries_length
     exact Int.ofNat_le.mp (by simpa only [Int.ofNat_eq_natCast, Nat.cast_add]
       using hright))
 
-/-- Pointwise signed read of the immutable left snapshot. -/
+/-- Pointwise signed read of the immutable left snapshot: given the `merge_at` call-site
+geometry (`MergeAtSafetyGeometry pre scanned i call`) and `offset < call.na`, entry
+`offset` of the left snapshot is the read of `call.state.data` at `call.ssa + offset`. -/
 theorem mergeLoLeftEntries_getElem?_eq_read
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -367,7 +387,9 @@ theorem mergeLoLeftEntries_getElem?_eq_read
   rw [hindex, SortSlice.read?_ofNat]
   simp [show call.ssa.toNat + offset < call.state.data.entries.size by omega]
 
-/-- Pointwise signed read of the immutable right snapshot. -/
+/-- Pointwise signed read of the immutable right snapshot: given the `merge_at` call-site
+geometry (`MergeAtSafetyGeometry pre scanned i call`) and `offset < call.nb`, entry
+`offset` of the right snapshot is the read of `call.state.data` at `call.ssb + offset`. -/
 theorem mergeLoRightEntries_getElem?_eq_read
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -399,8 +421,10 @@ theorem mergeLoRightEntries_getElem?_eq_read
   rw [hindex, SortSlice.read?_ofNat]
   simp [show call.ssb.toNat + offset < call.state.data.entries.size by omega]
 
-/-- Safety cursor accounting identifies the physical destination with the
-number of mathematical entries already emitted. -/
+/-- Given the `merge_at` call-site geometry (`MergeAtSafetyGeometry pre scanned i call`,
+including `0 ≤ call.ssa`) and the semantic machine invariant, the safety cursor accounting
+identifies the physical destination: `machine.dest.toNat` equals `call.ssa.toNat` plus the
+number of entries already emitted. -/
 theorem MergeLoSemanticMachineInvariant.dest_toNat
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -439,8 +463,13 @@ theorem MergeLoSemanticMachineInvariant.dest_toNat
 
 /-! ## Generic forward-fill preservation -/
 
-/-- A block written immediately after the already-correct emitted prefix
-extends that prefix and composes its local frame into the full merge range. -/
+/-- Step lemma for the forward fill: assume `emitted + count ≤ total`, `before` differs
+from `origin` only in the `total`-entry range at `base`, `after` differs from `before`
+only in the `count`-entry range at `base + emitted`, that range of `after` is `block`,
+the first `emitted` entries at `base` in `before` are `target.take emitted`, and
+`target.take emitted ++ block = target.take (emitted + count)` (`hassemble`). Then the
+first `emitted + count` entries at `base` in `after` are `target.take (emitted + count)`,
+and `after` differs from `origin` only in the `total`-entry range at `base`. -/
 theorem mergeLo_forwardFillBlock
     {origin before after : SortSlice alpha nu}
     {base total emitted count : Nat}
@@ -469,10 +498,14 @@ theorem mergeLo_forwardFillBlock
   · exact hcurrentFrame.trans
       (hstepFrame.widen (by omega) (by omega))
 
-/-- One semantic merge step can be discharged from four exact facts: the
-physical block written next, its local frame, the corresponding stable-merge
-peel equation, and exact descriptions of the two new active suffixes.  This is
-shared by ordinary cells and both gallop blocks. -/
+/-- Step lemma shared by ordinary cells and both gallop blocks: the semantic machine
+invariant passes from `machine` to `next`. Besides the invariant for `machine`, it assumes
+for `next`: the safety invariant, the comparator binding, `next.na ≤ call.na`,
+`next.nb ≤ call.nb`, `0 < next.na`, and exact descriptions of the two new active
+suffixes; that `next` emits exactly `count` more entries; that the `count`-entry block
+written at the old destination has length `count` and equals `block`, with `next.state.data`
+unchanged outside it; the stable-merge peel equation (the old remaining merge is
+`block ++` the new one); and the last-entry strictness for `next` while `next.nb > 0`. -/
 theorem MergeLoSemanticMachineInvariant.advance
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -555,8 +588,9 @@ theorem MergeLoSemanticMachineInvariant.advance
 
 /-! ## Active-head views -/
 
-/-- A successful read of the active temporary head exposes the corresponding
-head/tail decomposition of the immutable left snapshot. -/
+/-- Under the semantic machine invariant, if the read of the temporary storage at
+`machine.aPos` returns `entry`, the left snapshot from `machine.aPos` on is `entry`
+followed by the snapshot from `machine.aPos + 1` on. -/
 theorem MergeLoSemanticMachineInvariant.left_drop_eq_cons
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -573,8 +607,9 @@ theorem MergeLoSemanticMachineInvariant.left_drop_eq_cons
   rcases List.getElem?_eq_some_iff.mp hget with ⟨hin, heq⟩
   rw [List.drop_eq_getElem_cons hin, heq]
 
-/-- A successful read of the active main head exposes the corresponding
-head/tail decomposition of the immutable right snapshot. -/
+/-- Under the semantic machine invariant, if `0 < machine.nb` and the read of the main
+data at `machine.bPos` returns `entry`, the right snapshot from `call.nb - machine.nb` on is
+`entry` followed by the snapshot from `call.nb - machine.nb + 1` on. -/
 theorem MergeLoSemanticMachineInvariant.right_drop_eq_cons
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -598,8 +633,13 @@ theorem MergeLoSemanticMachineInvariant.right_drop_eq_cons
 
 /-! ## Ordinary one-cell preservation -/
 
-/-- The ordinary A branch preserves the semantic invariant and emits the left
-head.  The false comparison is the stable tie direction. -/
+/-- Step lemma for the ordinary A branch. Assume the `merge_at` call-site geometry
+(`MergeAtSafetyGeometry pre scanned i call`), the semantic machine invariant for
+`machine`, `1 < machine.na`, `0 < machine.nb`, live heads `leftHead` (temporary, at
+`aPos`) and `rightHead` (main data, at `bPos`) with `lt rightHead.key.value
+leftHead.key.value = false` (the stable tie direction), `mergeLoCopyAIncr? machine = some
+next`, and the safety invariant for `next`. Then `next` satisfies the semantic machine
+invariant; the step emits the left head. -/
 theorem MergeLoSemanticMachineInvariant.copyA
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -729,8 +769,12 @@ theorem MergeLoSemanticMachineInvariant.copyA
     (by rw [hnaNext]; omega) htempActive hmainActive hemit (by simp)
     hblock hstepFrame hpeel hlastStrict
 
-/-- The ordinary B branch preserves the semantic invariant and emits the right
-head exactly when it compares strictly before the left head. -/
+/-- Step lemma for the ordinary B branch. Assume the `merge_at` call-site geometry
+(`MergeAtSafetyGeometry pre scanned i call`), the semantic machine invariant for
+`machine`, `0 < machine.na`, `0 < machine.nb`, live heads `leftHead` and `rightHead`
+with `lt rightHead.key.value leftHead.key.value = true`, `mergeLoCopyBIncr? machine = some
+next`, and the safety invariant for `next`. Then `next` satisfies the semantic machine
+invariant; the step emits the right head. -/
 theorem MergeLoSemanticMachineInvariant.copyB
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -886,8 +930,11 @@ structure MergeLoSemanticOutput
   frame : SortSlice.EqualOutsideRange call.state.data state.data
     call.ssa.toNat (call.na + call.nb)
 
-/-- When B is exhausted, `Succeed` copies the exact remaining A suffix after
-the already-correct prefix, yielding the complete stable-merge target. -/
+/-- Terminal step for `Succeed`. Given the `merge_at` call-site geometry
+(`MergeAtSafetyGeometry pre scanned i call`), the semantic machine invariant, B exhausted
+(`machine.nb = 0`) and `mergeLoSucceed? machine = some result`, the result state satisfies
+`MergeLoSemanticOutput`: the merge range holds exactly `mergeLoTargetEntries lt call` and
+data outside it is unchanged. -/
 theorem MergeLoSemanticMachineInvariant.succeed
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -996,9 +1043,13 @@ theorem MergeLoSemanticMachineInvariant.succeed
     rw [mergeLoTargetEntries_length, hleftLength, hrightLength]
   exact List.take_of_length_le (by rw [htargetLength]; omega)
 
-/-- With one A entry left, `CopyB` moves the exact remaining B suffix and then
-places that A entry after it.  Sortedness plus the strict high-end sentinel
-proves this physical block is precisely the remaining stable merge. -/
+/-- Terminal step for `CopyB`. Assume the `merge_at` call-site geometry
+(`MergeAtSafetyGeometry pre scanned i call`), `lt` a strict weak order,
+`MergeLoSemanticPre lt call`, the semantic machine invariant, one A entry left
+(`machine.na = 1`), `0 < machine.nb`, and `mergeLoCopyB? machine = some result`. Then the
+result state satisfies `MergeLoSemanticOutput` (exact target in the merge range, data
+unchanged outside it): the moved B suffix followed by the last A entry is precisely the
+remaining stable merge. -/
 theorem MergeLoSemanticMachineInvariant.copyBTail
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -1229,9 +1280,13 @@ theorem MergeLoSemanticMachineInvariant.copyBTail
 
 /-! ## Call-entry initialization -/
 
-/-- The safety preparation stage's exact initial copy establishes the semantic
-invariant on the machine installed by the transcription, before its mandatory
-first B move. -/
+/-- Initialization: given the safety preparation stage (`MergeLoInitialStage pre scanned
+i call copied`, which includes the call-site geometry and the exact initial copy of the
+left run into temporary storage), the comparator binding
+`call.state.key_compare = occurrenceComparator lt`, and `MergeLoSemanticPre lt call` (both
+runs nonempty and sorted, with strict first and last boundary comparisons), the machine
+installed by the transcription, before its mandatory first B move, satisfies the semantic
+machine invariant. -/
 theorem mergeLoSemantic_initialMachine
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -1387,10 +1442,15 @@ theorem mergeLoSemantic_afterForcedB
 
 /-! ## Gallop-block preservation -/
 
-/-- Copying the upper-bound A prefix returned by `gallop_right` preserves the
-semantic invariant.  The caller supplies the partition's comparison clause and
-the strict survivor fact; the latter is derived from the high-end sentinel for
-the actual gallop result. -/
+/-- Step lemma for the A gallop block. Assume the `merge_at` call-site geometry
+(`MergeAtSafetyGeometry pre scanned i call`), the semantic machine invariant,
+`count < machine.na` (at least one A entry survives), `0 < machine.nb`, the live right head
+`rightHead` read at `bPos`, that no entry among the next `count` left-snapshot entries has
+`rightHead` strictly before it, that the gallop temporary-to-main copy of `count` entries
+succeeds with state `copied`, and the safety invariant for the advanced machine. Then the
+advanced machine (`count` entries emitted from A) satisfies the semantic machine invariant.
+For the actual gallop result, the caller derives `count < machine.na` from the high-end
+sentinel. -/
 theorem MergeLoSemanticMachineInvariant.copyABlock
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -1567,9 +1627,14 @@ theorem MergeLoSemanticMachineInvariant.copyABlock
     htempActive hmainActive hemit hblockLength hblockRange hstepFrame hpeel
     hlastStrict
 
-/-- Copying the strict B prefix returned by `gallop_left` preserves the
-semantic invariant.  Unlike the A gallop, this block may exhaust B; the
-resulting zero-right state is consumed by `succeed`. -/
+/-- Step lemma for the B gallop block. Assume the `merge_at` call-site geometry
+(`MergeAtSafetyGeometry pre scanned i call`), the semantic machine invariant,
+`count ≤ machine.nb`, the live left head `leftHead` read at `aPos`, that each of the next
+`count` right-snapshot entries is strictly before `leftHead`, that the in-data move of
+`count` entries succeeds with `copiedData`, and the safety invariant for the advanced
+machine. Then the advanced machine (`count` entries emitted from B) satisfies the semantic
+machine invariant. Unlike the A gallop, this block may exhaust B; the resulting zero-right
+state is consumed by `succeed`. -/
 theorem MergeLoSemanticMachineInvariant.copyBBlock
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -1758,8 +1823,11 @@ theorem MergeLoSemanticMachineInvariant.copyBBlock
 
 /-! ## Gallop search interfaces and control-only updates -/
 
-/-- The live temporary suffix is a sorted direct gallop source because it is
-pointwise equal to a suffix of the immutable sorted left run. -/
+/-- Under `MergeLoSemanticPre lt call` (which includes the sortedness of the left run) and
+the semantic machine invariant, the live temporary suffix (`machine.na` entries from
+`machine.aPos`) is a sorted gallop source for `machine.state.key_compare`
+(`GallopSortedRange`): it is pointwise equal to a suffix of the immutable sorted left
+run. -/
 theorem MergeLoSemanticMachineInvariant.temporaryGallopSorted
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -1817,8 +1885,11 @@ theorem MergeLoSemanticMachineInvariant.temporaryGallopSorted
   rw [hearlierEq', hlaterEq'] at hrel
   exact hrel
 
-/-- The live main-data suffix is a sorted direct gallop source because it is
-pointwise equal to a suffix of the immutable sorted right run. -/
+/-- Under `MergeLoSemanticPre lt call` (which includes the sortedness of the right run) and
+the semantic machine invariant, the live main-data suffix (`machine.nb` entries from
+`machine.bPos`) is a sorted gallop source for `machine.state.key_compare`
+(`GallopSortedRange`): it is pointwise equal to a suffix of the immutable sorted right
+run. -/
 theorem MergeLoSemanticMachineInvariant.mainGallopSorted
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -1863,8 +1934,11 @@ theorem MergeLoSemanticMachineInvariant.mainGallopSorted
   rw [hearlierEq', hlaterEq'] at hrel
   exact hrel
 
-/-- Correctness of the exact right-biased gallop used on the live temporary
-A suffix. -/
+/-- Correctness of the right-biased gallop on the live temporary A suffix. Assume `lt` is a
+strict weak order, `MergeLoSemanticPre lt call` (sorted runs), the semantic machine
+invariant, and that materializing the live A suffix succeeds with `activeA`. Then for any
+key `firstB.key`, `gallopRight?` on `activeA` with `machine.na` entries returns some result
+without exhausting fuel, and its index satisfies `GallopRightPartition`. -/
 theorem MergeLoSemanticMachineInvariant.gallopRight_exists
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -1890,8 +1964,11 @@ theorem MergeLoSemanticMachineInvariant.gallopRight_exists
     (h.order horder) (h.temporaryGallopSorted hsemantic) h.leftPositive
     h.leftPositive h.safety.leftWordBound
 
-/-- Correctness of the exact left-biased gallop used on the live main B
-suffix. -/
+/-- Correctness of the left-biased gallop on the live main B suffix. Assume `lt` is a strict
+weak order, `MergeLoSemanticPre lt call` (sorted runs), the semantic machine invariant, and
+`0 < machine.nb`. Then for any key `firstA.key`, `gallopLeft?` on the main data at
+`machine.bPos` with `machine.nb` entries returns some result without exhausting fuel, and
+its index satisfies `GallopLeftPartition`. -/
 theorem MergeLoSemanticMachineInvariant.gallopLeft_exists
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -1915,9 +1992,13 @@ theorem MergeLoSemanticMachineInvariant.gallopLeft_exists
     (h.order horder) (h.mainGallopSorted hsemantic) hnb (by omega)
     h.safety.rightWordBound
 
-/-- Under the strict high-end sentinel and a strict weak order, the
-right-biased A gallop cannot consume all of A.  This discharges the raw
-evaluator's `na = 0` adversarial-comparator hedge without an extra premise. -/
+/-- The right-biased A gallop cannot consume all of A. Assume the `merge_at` call-site
+geometry (`MergeAtSafetyGeometry pre scanned i call`), `lt` a strict weak order,
+`MergeLoSemanticPre lt call`, the semantic machine invariant (whose last-entry strictness
+is the high-end sentinel), `0 < machine.nb`, `firstB` read at `machine.bPos`, the live A
+suffix materialized as `activeA`, and an `index` satisfying `GallopRightPartition` for
+`firstB.key` over `machine.na` entries. Then `index < machine.na`; this discharges the
+raw evaluator's `na = 0` adversarial-comparator branch. -/
 theorem MergeLoSemanticMachineInvariant.gallopRightIndex_lt
     {lt : BoolComparator alpha}
     {pre : MergeState (Occurrence alpha) nu} {scanned i : Nat}
@@ -2005,8 +2086,11 @@ theorem MergeLoSemanticMachineInvariant.gallopRightIndex_lt
   rw [h.comparator] at hpartitionCompare
   exact Bool.noConfusion (hpartitionCompare.symm.trans hfirstBStrict)
 
-/-- The prefix clause of the A gallop partition transports through temporary
-materialization to the immutable whole-entry left suffix. -/
+/-- Under the `merge_lo` semantic machine invariant, if the live A suffix materializes as
+`activeA` and `index` satisfies `GallopRightPartition` for `firstB.key` over `machine.na`
+entries, then no entry among the first `index` entries of the left snapshot from
+`machine.aPos` has `firstB` strictly before it (`lt firstB.key.value entry.key.value =
+false`): the partition's prefix clause transports to the immutable left suffix. -/
 theorem MergeLoSemanticMachineInvariant.gallopRight_beforeBlock
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -2061,8 +2145,11 @@ theorem MergeLoSemanticMachineInvariant.gallopRight_beforeBlock
   rw [h.comparator] at hcompare
   exact hcompare
 
-/-- The prefix clause of the B gallop partition transports to the immutable
-whole-entry right suffix. -/
+/-- Under the `merge_lo` semantic machine invariant, if `index` satisfies
+`GallopLeftPartition` for `firstA.key` over the `machine.nb` main-data entries at
+`machine.bPos`, then each of the first `index` entries of the right snapshot from
+`call.nb - machine.nb` is strictly before `firstA` (`lt entry.key.value firstA.key.value =
+true`): the partition's prefix clause transports to the immutable right suffix. -/
 theorem MergeLoSemanticMachineInvariant.gallopLeft_beforeBlock
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}
@@ -2110,8 +2197,8 @@ theorem MergeLoSemanticMachineInvariant.setMachineMinGallop
       { machine with minGallop := minGallop } := by
   exact { h with safety := h.safety.setMachineMinGallop minGallop }
 
-/-- Writing the adaptive threshold back to both state and driver also leaves
-all semantic data unchanged. -/
+/-- Writing the adaptive threshold `minGallop` to both `machine.state.min_gallop` and
+`machine.minGallop` preserves the semantic machine invariant. -/
 theorem MergeLoSemanticMachineInvariant.setMinGallop
     {lt : BoolComparator alpha}
     {call : MergeAtCall (Occurrence alpha) nu}

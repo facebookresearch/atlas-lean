@@ -21,7 +21,9 @@ loop exhaustion remain observable and distinct in `MergeLoResult`.
 The ordinary and galloping loops are represented by an explicit phase
 machine.  Every recursive step consumes at least one live run entry, so the
 input-size fuel is exposed only through the result flag and not as a caller
-parameter.  Equality selects A while merging forward.  Galloping preserves
+parameter.  Each ordinary step selects B exactly when `key_compare` applied to
+(B's first key, A's first key) returns `true`, and A otherwise; so for a comparator that
+returns `false` on equal keys, equal keys select A while merging forward.  Galloping preserves
 the C branch where an inconsistent but total comparator can consume all of A.
 
 Version one has a pure Boolean comparator, so CPython's comparator-error jumps
@@ -276,8 +278,10 @@ def mergeLoMemcpyTempToData?
       mergeLoMemcpyTempToData? site hDirection count
         { state with data := data } (destination + 1) (source + 1)
 
-/-- Materialize an initialized active part of the temporary run as a
-`SortSlice`, so the shared `gallop_right` transcription can inspect it. -/
+/-- Append `count` consecutive temporary entries, read from cells `source`,
+`source + 1`, …, to the supplied array `entries`; returns `none` if any of those cells is
+out of range or uninitialized. Used by `mergeLoTempRun?` to build the slice inspected by
+the shared `gallop_right` transcription. -/
 def mergeLoGatherTempEntries? :
     Nat → TempStorage κ ν → Nat → Array (SortSliceEntry κ ν) →
       Option (Array (SortSliceEntry κ ν))
@@ -368,8 +372,9 @@ theorem mergeLoGatherTempEntries_exists_of_initialized
       rw [hentry']
       exact hresult
 
-/-- A successful active-run materialization contains exactly the initialized
-temporary cells from `source` through `source + count`. -/
+/-- If `tempRun? storage source count` returns `some slice`, then `slice` has exactly
+`count` entries and, for every offset `i < count` (cells `[source, source + count)`),
+entry `i` is the initialized temporary cell at `source + i`. -/
 theorem tempRun_cells_of_eq_some (storage : TempStorage κ ν)
     (source count : Nat) (slice : SortSlice κ ν)
     (hresult : tempRun? storage source count = some slice) :
@@ -450,8 +455,10 @@ inductive MergeLoPhase where
   | ordinary (aCount bCount : Nat)
   | galloping
 
-/-- Compare a natural run count against a signed `Py_ssize_t`, preserving the
-C signed comparison even for a raw model state with an unusual threshold. -/
+/-- Signed comparison of a natural run count against a `Py_ssize_t` threshold: returns
+`true` iff the count's low 64 bits (`BitVec.ofNat 64 count`), read as a signed word, are
+not signed-less than `threshold`. This matches C's `count >= threshold` for any threshold
+when `count ≤ PY_SSIZE_T_MAX`; larger counts wrap. -/
 def mergeLoCountAtLeastWord (count : Nat) (threshold : PySSize) : Bool :=
   !((BitVec.ofNat 64 count : PySSize).slt threshold)
 
@@ -477,9 +484,11 @@ def mergeLoCopyBIncr? (machine : MergeLoMachine κ ν) :
       bPos := machine.bPos + 1
       nb := machine.nb - 1 }
 
-/-- The C `Succeed` label and its fallthrough into the shared remainder-copy
-tail.  Comparator-error entry through C's `Fail` label is outside the total
-Boolean comparator model, so this helper keeps the copyback and returns success. -/
+/-- The C `Succeed` label and its fallthrough into the shared remainder-copy tail: copy
+the `na` remaining temporary entries from `aPos` to `dest` in the main data, returning
+`some` of the success result (`returnCode = 0`) if that copy succeeds and `none` if one of
+its accesses fails.  Comparator-error entry through C's `Fail` label is outside the total
+Boolean comparator model, so no failure-code path is modeled here. -/
 def mergeLoSucceed? (machine : MergeLoMachine κ ν) :
     Option (MergeLoResult κ ν) := do
   let state ← mergeLoMemcpyTempToData? .finalTempToData rfl
