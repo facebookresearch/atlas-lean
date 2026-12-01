@@ -48,6 +48,12 @@ attainable-performance formula and Figure 1. -/
     (intensity : ℝ) (_intensity_pos : 0 < intensity) : ℝ :=
   min peak (bandwidth * intensity)
 
+/- The defining equation, for calculations that do not choose a regime in advance. -/
+public theorem rooflineModel_eq_min (peak bandwidth : ℝ) (peak_pos : 0 < peak)
+    (bandwidth_pos : 0 < bandwidth) (intensity : ℝ) (intensity_pos : 0 < intensity) :
+    rooflineModel peak bandwidth peak_pos bandwidth_pos intensity intensity_pos =
+      min peak (bandwidth * intensity) := rfl
+
 /-- **Memory roof below the ridge.** For positive peak rate, bandwidth and intensity, an
 intensity strictly below `peak / bandwidth` gives `bandwidth * intensity`. -/
 public theorem rooflineModel_of_lt_ridge {peak bandwidth : ℝ} (peak_pos : 0 < peak)
@@ -55,6 +61,7 @@ public theorem rooflineModel_of_lt_ridge {peak bandwidth : ℝ} (peak_pos : 0 < 
     (h : intensity < peak / bandwidth) :
     rooflineModel peak bandwidth peak_pos bandwidth_pos intensity intensity_pos =
       bandwidth * intensity := by
+  rw [rooflineModel_eq_min]
   exact min_eq_right (by simpa only [mul_comm] using (lt_div_iff₀ bandwidth_pos).mp h |>.le)
 
 /-- **Compute roof at and above the ridge.** For positive peak rate, bandwidth and intensity,
@@ -63,6 +70,7 @@ public theorem rooflineModel_of_ridge_le {peak bandwidth : ℝ} (peak_pos : 0 < 
     (bandwidth_pos : 0 < bandwidth) {intensity : ℝ} (intensity_pos : 0 < intensity)
     (h : peak / bandwidth ≤ intensity) :
     rooflineModel peak bandwidth peak_pos bandwidth_pos intensity intensity_pos = peak := by
+  rw [rooflineModel_eq_min]
   exact min_eq_left (by simpa only [mul_comm] using (div_le_iff₀ bandwidth_pos).mp h)
 
 /-- **Roofline from measured traffic.** With positive peak rate and bandwidth, positive work
