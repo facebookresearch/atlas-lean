@@ -22,14 +22,15 @@ several two-edge walks is still counted once, and a vertex reached in one edge d
 namespace WantedExt.GraphTheory.SeymourSecondNeighborhood
 
 open Classical in
-/-- Every finite nonempty oriented graph has a vertex with at least as many second
-out-neighbors as first out-neighbors. The graph has neither loops nor opposite arcs. The
-second neighborhood excludes the starting vertex and all first out-neighbors; a sink
-has both neighborhoods empty.
+/-- Seymour's second-neighborhood conjecture asserts that every finite nonempty oriented graph
+has a vertex with at least as many second out-neighbors as first out-neighbors. The graph has
+neither loops nor opposite arcs. The second neighborhood excludes the starting vertex and all
+first out-neighbors; a sink has both neighborhoods empty.
 
-Source: OpenAI, [*A proof of Seymour's second-neighborhood
-conjecture*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-proof-of-Seymours-second-neighborhood-conjecture-September-23-2026/paper.pdf),
-Theorem 1.1 and §1, p. 1. The paper credits Dean and Latka with recording the conjecture.
+OpenAI's preprint [*A proof of Seymour's second-neighborhood
+conjecture*](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-proof-of-Seymours-second-neighborhood-conjecture-September-23-2026/paper.pdf)
+claims a proof in Theorem 1.1 (§1, p. 1) and credits Dean and Latka with recording the
+conjecture. This declaration states the conjecture without a Lean proof.
 
 The [relational comparator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SeymourSecondNeighborhood.lean#L10-L35)
 informs the statement encoding; this version uses Mathlib's `Digraph` directly. -/
