@@ -74,8 +74,9 @@ theorem measurable_restrictCoords {n : ℕ} (S : Finset (Fin n)) :
   apply Measurable.of_eval
   intro i; exact measurable_pi_apply _
 
-/-- Harris–FKG for measurable monotone functions of a subset of the coordinates, bounded in
-absolute value by constants `Cf` and `Cg`. -/
+/-- Harris–FKG on `[0, 1]ⁿ` with the uniform measure: for a set `S` of coordinates and
+measurable monotone functions `f₀`, `g₀` of the coordinates in `S`, bounded in absolute value by
+constants `Cf` and `Cg`, `E[f₀] E[g₀] ≤ E[f₀ g₀]`. -/
 theorem fkg_of_subset_coords {n : ℕ} (S : Finset (Fin n))
     {f₀ g₀ : ({i // i ∈ S} → ℝ) → ℝ} (hf₀m : Measurable f₀) (hg₀m : Measurable g₀)
     {Cf Cg : ℝ} (hf₀C : ∀ a, |f₀ a| ≤ Cf) (hg₀C : ∀ a, |g₀ a| ≤ Cg)
