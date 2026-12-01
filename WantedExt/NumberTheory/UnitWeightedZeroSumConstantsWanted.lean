@@ -28,6 +28,7 @@ public import MathlibExt.Combinatorics.Additive.ConsecutiveIntervalWeights
 public import MathlibExt.Combinatorics.Additive.ConsecutiveWeightedZeroSumRingProd
 public import MathlibExt.NumberTheory.UnitWeightedConsecutiveExtremalHalves
 public import MathlibExt.NumberTheory.ConsecutiveOddWeights
+public import MathlibExt.NumberTheory.WeightOrthogonal
 
 /-!
 # Unit-weighted zero-sum constants of `ℤ_n`: wishlist
@@ -112,18 +113,6 @@ public theorem_wanted exists_zeroSum_card_zmod_two_pow {a m : ℕ} (hme : Even m
     (x : Fin (m + a) → Fin a → ZMod 2) :
     ∃ I : Finset (Fin (m + a)), I.card = m ∧ ∑ i ∈ I, x i = 0
 
-/-- **A weight-$m$ vector orthogonal to given vectors of $\mathbb{Z}_2^{m+a}$.** Let $a$ and $m$ be
-natural numbers with $m$ even and $2^a \le m$, write $\mathbb{Z}_2 = \mathbb{Z}/2\mathbb{Z}$, and
-let $v_1, \dots, v_a$ be vectors in $\mathbb{Z}_2^{m+a}$. Then there is a vector
-$w \in \mathbb{Z}_2^{m+a}$ with exactly $m$ coordinates equal to $1$ such that
-$w \cdot v_i = \sum_j w_j (v_i)_j = 0$ for every $i$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Lemma 5.3 (`integers-2024-A38-lem-5-3`). -/
-public theorem_wanted exists_weight_orthogonal {a m : ℕ} (hme : Even m) (hm : 2 ^ a ≤ m)
-    (v : Fin a → Fin (m + a) → ZMod 2) :
-    ∃ w : Fin (m + a) → ZMod 2, (Finset.univ.filter fun j => w j = 1).card = m ∧
-      ∀ i, ∑ j, w j * v i j = 0
 
 /-- **Unit-weighted zero sums of even length in $\mathbb{Z}_n$.** Let $n \ge 1$, let $\Omega(n)$ be
 the number of prime factors of $n$ counted with multiplicity, and let $m$ be even with
