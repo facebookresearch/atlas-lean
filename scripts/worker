@@ -14,8 +14,9 @@
 #   scripts/worker --loop --only review    review only; --skip author looks after PRs and reviews
 #   scripts/worker status                  the loop's pull requests, attempts and spend
 #
-# Other arguments go to `autoform work run`. It keeps AutoformBot in
-# ${XDG_CACHE_HOME:-~/.cache}/atlas-worker/autoform-bot, at that commit, and needs git and uv.
+# Other arguments go to `autoform work run`. Each pinned commit gets its own AutoformBot checkout and
+# environment under ${XDG_CACHE_HOME:-~/.cache}/atlas-worker/, made once and never changed, so a new pin
+# never alters a worker that is running. It needs git and uv.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -28,14 +29,22 @@ if ! command -v uv >/dev/null; then
   echo "scripts/worker: install uv (https://docs.astral.sh/uv/)" >&2
   exit 2
 fi
-AUTOFORM="${XDG_CACHE_HOME:-$HOME/.cache}/atlas-worker/autoform-bot"
-if [[ ! -d "$AUTOFORM/.git" ]]; then
-  mkdir -p "$(dirname "$AUTOFORM")"
-  git clone --quiet --filter=blob:none --no-checkout https://github.com/facebookresearch/autoform-bot.git "$AUTOFORM"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/atlas-worker"
+AUTOFORM="$CACHE/autoform-bot-$REF"
+if [[ ! -d "$AUTOFORM" ]]; then
+  mkdir -p "$CACHE"
+  staging="$(mktemp -d "$CACHE/.autoform-bot-$REF.XXXXXX")"
+  git clone --quiet --filter=blob:none --no-checkout https://github.com/facebookresearch/autoform-bot.git "$staging"
+  git -C "$staging" cat-file -e "$REF^{commit}" 2>/dev/null || git -C "$staging" fetch --quiet origin "$REF"
+  git -C "$staging" -c advice.detachedHead=false checkout --quiet --detach "$REF"
+  # One rename puts the whole checkout in place; a launcher that loses the race uses the winner's.
+  python3 -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$staging" "$AUTOFORM" 2>/dev/null \
+    || rm -rf "$staging"
 fi
-git -C "$AUTOFORM" cat-file -e "$REF^{commit}" 2>/dev/null || git -C "$AUTOFORM" fetch --quiet origin "$REF"
-# Every time: the cache holds exactly that commit's files (its .venv, untracked, stays).
-git -C "$AUTOFORM" checkout --quiet --force --detach "$REF"
+if [[ "$(git -C "$AUTOFORM" rev-parse HEAD 2>/dev/null || true)" != "$REF" ]]; then
+  echo "scripts/worker: $AUTOFORM is not AutoformBot at $REF; remove it and run again" >&2
+  exit 2
+fi
 
 case "${1-}" in
   "") set -- dashboard ;;

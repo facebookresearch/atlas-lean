@@ -8,6 +8,8 @@ command = ["python3", "scripts/next_task.py", "--json", "--count", "100000"]
 tasks_option = "--tasks"
 taken_module = "scripts/next_task.py"
 phases = ["proof"]
+# An open `[Claim]` issue claims the tasks it names (CONTRIBUTING.md, "Claim the work you start").
+claim_issues = "[Claim]"
 
 [verify]
 commands = [["bash", "scripts/check.sh", "preflight"]]
@@ -28,15 +30,22 @@ blueprint = "blueprint"
 claim = "draft"
 
 [review]
-# Codex reviews only when a maintainer asks for it, so the loop waits for no review bot.
-guide = "REVIEWING.md"
+# Codex reviews only when a maintainer asks for it, so the loop waits for no review bot. The reviewer reads these
+# files as main has them; it reviews only Lean and graph content, so it skips the paths that need a maintainer.
+guide = ["REVIEWING.md", ".agents/skills/atlas-security/SKILL.md", "CONTRIBUTING.md", "docs/BLUEPRINT.md",
+         "WantedExt/README.md"]
 claim = "I claim the review of this pull request: an AI agent that AutoformBot's worker loop runs will review each new head until it merges. <!-- atlas-review-claim -->"
-claim_markers = ["atlas-review-claim"]
+skip_paths = ["/.github/", "/scripts/", "/CONTRIBUTING.md", "/REVIEWING.md", "/AGENTS.md", "/.agents/", "/.claude/",
+              "/.autoform/", "/docs/", "/lean-toolchain", "/lake-manifest.json", "/lakefile.toml"]
 max_lines = 2000
 
 [merge]
-# main's copy of preflight, from a clean checkout of main; it queues only a READY pull request, pinned to its head.
-command = ["python3", "-I", "scripts/queue/preflight.py", "{number}", "--enqueue"]
+# main's copy of preflight, from a clean checkout of main: read-only first; --enqueue runs only on its READY for a
+# branch in this repository, and preflight checks again and queues pinned to the head it checked. A fork's head
+# (the worker's default) or a missing Codex verdict needs a maintainer: the worker then says so on an approved head.
+check = ["python3", "-I", "scripts/queue/preflight.py", "{number}", "--json"]
+command = ["python3", "-I", "scripts/queue/preflight.py", "{number}", "--enqueue", "--json"]
+handoff = ["fork", "codex"]
 
 [agent]
 instructions = "worker.md"
