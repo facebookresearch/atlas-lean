@@ -16,7 +16,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 -/
 
 open MeasureTheory Measure Metric Real
-open scoped ENNReal Manifold
+open scoped ENNReal
 
 -- In the plane, the raw two-dimensional Hausdorff measure is `4 / π` times area. (The dimension
 -- is written as a natural number, cast to `ℝ`, as in the statements.)
@@ -43,22 +43,6 @@ example {X : Type*} [EMetricSpace X] [MeasurableSpace X] [BorelSpace X] :
   rw [MathlibExt.euclideanHausdorffMeasure_eq_smul_hausdorffMeasure,
     EuclideanSpace.volume_ball_fin_two]
   norm_num
-
--- The normalised Hausdorff measure and Mathlib's Euclidean Hausdorff measure agree.
-example {X : Type*} [EMetricSpace X] [MeasurableSpace X] [BorelSpace X] (n : ℕ) :
-    Manifold.normalizedHausdorffMeasure n X = μHE[n] :=
-  Manifold.normalizedHausdorffMeasure_eq_euclideanHausdorffMeasure n X
-
--- The Riemannian volume of the real line and of the complex plane is Lebesgue measure.
-example : Manifold.riemannianVolume 𝓘(ℝ, ℝ) ℝ = volume :=
-  Manifold.riemannianVolume_innerProductSpace ℝ
-
-example : Manifold.riemannianVolume 𝓘(ℝ, ℂ) ℂ = volume :=
-  Manifold.riemannianVolume_innerProductSpace ℂ
-
-example (n : ℕ) :
-    Manifold.normalizedHausdorffMeasure n (EuclideanSpace ℝ (Fin n)) = volume :=
-  Manifold.normalizedHausdorffMeasure_euclideanSpace n
 
 -- In dimension `0`, `μH[0]` is counting measure and the one-point space has measure `1 = 2 ^ 0`.
 example : μH[(0 : ℕ)] (Set.univ : Set (EuclideanSpace ℝ (Fin 0))) = 1 := by

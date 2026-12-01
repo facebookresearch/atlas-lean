@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Geometry.Euclidean.Volume.Measure
-public import MathlibExt.Geometry.Manifold.Riemannian.Volume
 import MathlibExt.MeasureTheory.Geometry.Isodiametric
 import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -33,27 +32,23 @@ that constant:
 where `ω_d = volume (ball 0 1)` is the volume of the Euclidean unit ball. The upper bound comes from
 covers by small balls with almost optimal total volume (Besicovitch's covering theorem); the lower
 bound is the isodiametric inequality. Consequently `μHE[d] = (ω_d / 2 ^ d) • μH[d]` on every
-extended metric space, and the normalised Hausdorff measure `Manifold.normalizedHausdorffMeasure`
-is Mathlib's `μHE`; in particular it is Lebesgue measure on every finite-dimensional real inner
-product space, which is also its Riemannian volume.
+extended metric space. The consequences for the normalised Hausdorff measure and the Riemannian
+volume of `MathlibExt/Geometry/Manifold/Riemannian/Volume.lean` are in
+`MathlibExt/Geometry/Manifold/Riemannian/VolumeEuclidean.lean`.
 
 ## Main declarations
 
 * `MathlibExt.EuclideanSpace.hausdorffMeasure_eq_smul_volume`: `μH[d] = (2 ^ d / ω_d) • volume` on
   `EuclideanSpace ℝ (Fin d)`, in every dimension `d`, including `0`.
 * `MathlibExt.EuclideanSpace.hausdorffMeasure_closedBall`, `..._ball`, `..._ball_zero_one`: a
-  Euclidean ball of radius `r` has `μH[d]`-measure `(2r) ^ d`; the unit ball has measure `2 ^ d`.
+  closed ball of radius `r ≥ 0`, or an open ball of radius `r > 0`, has `μH[d]`-measure `(2r) ^ d`;
+  the unit ball has measure `2 ^ d`.
 * `MathlibExt.EuclideanSpace.addHaarScalarFactor_volume_hausdorffMeasure`: the value
   `ω_d / 2 ^ d` of the constant in Mathlib's definition of `μHE[d]`.
 * `MathlibExt.euclideanHausdorffMeasure_eq_smul_hausdorffMeasure`: `μHE[d] = (ω_d / 2 ^ d) • μH[d]`
   on every extended metric space.
 * `MathlibExt.InnerProductSpace.hausdorffMeasure_eq_smul_volume`: on a real inner product space `V`
   of finite dimension `n`, `μH[n] = (2 ^ n / ω_n) • volume`.
-* `Manifold.normalizedHausdorffMeasure_eq_euclideanHausdorffMeasure`,
-  `Manifold.normalizedHausdorffMeasure_innerProductSpace` and
-  `Manifold.riemannianVolume_innerProductSpace`: the normalised Hausdorff measure is `μHE`, and on a
-  finite-dimensional real inner product space it, and so the Riemannian volume, is Lebesgue
-  measure.
 
 ## References
 
@@ -67,7 +62,7 @@ product space, which is also its Riemannian volume.
 noncomputable section
 
 open MeasureTheory Measure Metric Module
-open scoped ENNReal NNReal Manifold
+open scoped ENNReal NNReal
 
 namespace MathlibExt.EuclideanSpace
 
@@ -272,36 +267,3 @@ theorem InnerProductSpace.hausdorffMeasure_eq_smul_volume {V : Type*} [NormedAdd
   rw [hV, smul_smul, EuclideanSpace.two_pow_div_mul_div_two_pow, one_smul]
 
 end MathlibExt
-
-namespace Manifold
-
-/-- The normalised Hausdorff measure `normalizedHausdorffMeasure n X` of an extended metric space
-`X` is Mathlib's Euclidean Hausdorff measure `μHE[n]`. -/
-theorem normalizedHausdorffMeasure_eq_euclideanHausdorffMeasure (n : ℕ) (X : Type*)
-    [EMetricSpace X] [MeasurableSpace X] [BorelSpace X] :
-    normalizedHausdorffMeasure n X = μHE[n] := by
-  rw [normalizedHausdorffMeasure, MathlibExt.euclideanHausdorffMeasure_eq_smul_hausdorffMeasure]
-
-/-- On a real inner product space `V` of finite dimension `n`, with its Borel σ-algebra, the
-normalised `n`-dimensional Hausdorff measure is Lebesgue measure. -/
-theorem normalizedHausdorffMeasure_innerProductSpace (V : Type*) [NormedAddCommGroup V]
-    [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] :
-    normalizedHausdorffMeasure (finrank ℝ V) V = volume := by
-  rw [normalizedHausdorffMeasure_eq_euclideanHausdorffMeasure,
-    InnerProductSpace.euclideanHausdorffMeasure_eq_volume]
-
-/-- The normalised `n`-dimensional Hausdorff measure of `ℝⁿ = EuclideanSpace ℝ (Fin n)` is
-Lebesgue measure. -/
-theorem normalizedHausdorffMeasure_euclideanSpace (n : ℕ) :
-    normalizedHausdorffMeasure n (EuclideanSpace ℝ (Fin n)) = volume := by
-  rw [normalizedHausdorffMeasure_eq_euclideanHausdorffMeasure,
-    EuclideanSpace.euclideanHausdorffMeasure_eq_volume]
-
-/-- The Riemannian volume of a finite-dimensional real inner product space `V`, viewed as a
-Riemannian manifold with its constant metric and its usual distance, is Lebesgue measure. -/
-theorem riemannianVolume_innerProductSpace (V : Type*) [NormedAddCommGroup V]
-    [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] :
-    riemannianVolume 𝓘(ℝ, V) V = volume :=
-  normalizedHausdorffMeasure_innerProductSpace V
-
-end Manifold
