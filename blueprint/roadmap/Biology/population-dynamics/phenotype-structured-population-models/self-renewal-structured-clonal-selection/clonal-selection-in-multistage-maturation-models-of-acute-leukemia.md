@@ -10,11 +10,11 @@ $$
 \end{aligned}
 $$
 
-where $P_i(\rho,x)=\big(\frac{2a_i(x)}{1+K\rho}-1\big)p_i(x)$ and $Q_i(\rho,x)=2\big(1-\frac{a_i(x)}{1+K\rho}\big)p_i(x)$, with self-renewal fractions $a_i$ and proliferation rates $p_i$.
+where $P_i(\rho,x)=\big(\frac{2a_i(x)}{1+K\rho}-1\big)p_i(x)$ and $Q_i(\rho,x)=2\big(1-\frac{a_i(x)}{1+K\rho}\big)p_i(x)$, with self-renewal fractions $a_i$ and proliferation rates $p_i$; here $d>0$ is the constant death rate of mature cells and leukemic blasts, and $K>0$ is the parameter of the self-renewal feedback signal $1/(1+K\rho_{M\varepsilon})$.
 
 **Assumptions.** $a_i,p_i\in W^{1,\infty}([0,1])$, $a_i:[0,1]\to(\tfrac12,1)$, $p_i:[0,1]\to(0,1)$, and stem cells self-renew most, $\tfrac12<a_i(x)<a_1(x)<1$ for $i=2,\dots,M-1$; initial data are continuous with $0<n_i^0<\infty$ on $[0,1]$.
 
-**Theorem.** As $\varepsilon\to0$, up to subsequences, $n_{i\varepsilon}\rightharpoonup n_i$ weakly-$*$ in $L^\infty((0,T),\mathcal M^1([0,1]))$, and $R_{i\varepsilon}\to R_i(t,x)=\int_0^tP_i(\rho_M(s),x)\,ds$ uniformly, with
+**Theorem.** As $\varepsilon\to0$, up to subsequences, $n_{i\varepsilon}\rightharpoonup n_i$ weakly-$*$ in $L^\infty((0,T),\mathcal M^1([0,1]))$, and, for $i=1,\dots,M-1$, $R_{i\varepsilon}(t,x):=\int_0^tP_i(\rho_{M\varepsilon}(s),x)\,ds$ (the source's (8)) converges uniformly to $R_i(t,x)=\int_0^tP_i(\rho_M(s),x)\,ds$, with
 
 $$
 \max_{x\in[0,1]}R_1(t,x)=0,\qquad \max_{x\in[0,1]}R_i(t,x)<0\ \ (i=2,\dots,M-1),\qquad \operatorname{supp}n_i(t,\cdot)=\arg\max_{x\in[0,1]}a_1(x)\ \ (i=1,\dots,M)

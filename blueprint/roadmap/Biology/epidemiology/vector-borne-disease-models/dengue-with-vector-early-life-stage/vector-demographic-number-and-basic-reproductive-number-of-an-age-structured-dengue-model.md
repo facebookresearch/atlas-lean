@@ -20,7 +20,7 @@ satisfies $\mathcal{R}_v < 1$ (i.e. $g'(N_v^*) < 0$), and unstable otherwise. Th
 
 $$\mathcal{R}_0 = \frac{\beta_v}{\mu_v}\int_0^\infty\!\!\int_0^a p_\infty(a)\, \beta(\tau)\, e^{-\int_\tau^a \gamma(h)\,dh}\, d\tau\, da,$$
 
-which for constant parameters reduces to $\mathcal{R}_0 = \beta_v\beta/\big(\mu_v(\mu_h + \gamma)\big)$. If $\mathcal{R}_0 < 1$, the disease-free solution is globally asymptotically stable. If some vector state $N^*$ with $g(N^*) = \phi$ and $g'(N^*) < 0$ exists and $\mathcal{R}_0 > 1$, there is an endemic, age-nonuniform stable steady state.
+which for constant parameters reduces to $\mathcal{R}_0 = \beta_v\beta/\big(\mu_v(\mu_h + \gamma)\big)$. If $\mathcal{R}_0 < 1$, the infection dies out: $I_v(t)\to0$ and $i_h(t,a)\to0$ as $t\to\infty$. If, in addition, the $(E,N_v)$ subsystem has a single positive vector state $(E^*,N_v^*)$ that attracts every solution with $N_v(0)>0$, then every such solution approaches the disease-free state $(E,S_v,I_v)=(E^*,N_v^*,0)$, $i_h=0$. (The source's Theorem 3.4 states that the disease-free solution is globally asymptotically stable. That fails when several stable vector states coexist, as allowed above and exhibited in the source's Section 4.2 with four locally stable positive vector states: the $(E,N_v)$ subsystem is autonomous, so no single disease-free equilibrium attracts all solutions. The statement keeps the conclusion that the infection dies out, as in the source's Example 4.5.) If some vector state $N^*$ with $g(N^*) = \phi$ and $g'(N^*) < 0$ exists and $\mathcal{R}_0 > 1$, there is an endemic, age-nonuniform stable steady state.
 
 ## Expansion
 

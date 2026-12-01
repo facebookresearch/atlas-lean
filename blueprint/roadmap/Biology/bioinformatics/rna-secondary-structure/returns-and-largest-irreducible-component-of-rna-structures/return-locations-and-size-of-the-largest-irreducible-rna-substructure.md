@@ -6,15 +6,15 @@ Let $\mathbf T_{k,\sigma}(z)=\sum_n T_{k,\sigma}(n)z^n$ count such structures, l
 
 **Theorem.** Let $k\ge2$ and $\sigma\ge1$.
 
-1. *(Returns.)* As $n\to\infty$,
+1. *(Returns.)* As $i\to\infty$ and $n-i\to\infty$, with $c$ the constant in $T_{k,\sigma}(n)\sim c\,n^{-\mu}\alpha_{k,\sigma}^{-n}$,
 
-$$\mathbb P[i\in\chi(s)]\sim\Big(1-\frac in\Big)^{-\mu}\big[i^{-\mu}-(i-1)^{-\mu}\alpha_{k,\sigma}\big],$$
+$$\mathbb P[i\in\chi(s)]\sim c\,\Big(1-\frac in\Big)^{-\mu}\big[i^{-\mu}-(i-1)^{-\mu}\alpha_{k,\sigma}\big],$$
 
-and for $i\to\infty$ and $n-i\to\infty$,
+and
 
 $$\frac{\mathbb P[i+1\in\chi(s)]}{\mathbb P[i\in\chi(s)]}\sim\Big(\frac{n-i}{n-i-1}\Big)^{\mu}.$$
 
-Returns therefore concentrate at the $3'$ end of the sequence, with a polynomial blow-up of exponent $\mu$.
+Returns therefore concentrate at the $3'$ end of the sequence, with a polynomial blow-up of exponent $\mu$. (The source's Proposition 2 prints the first display without the factor $c$ and without an index regime. The number of structures with a return at $i$ is $T_{k,\sigma}(n-i)\big(T_{k,\sigma}(i)-T_{k,\sigma}(i-1)\big)$, the numerator of its (7.7), and dividing by $T_{k,\sigma}(n)$ leaves the factor $c$.)
 2. *(Unique irreducible component.)* If a structure has a unique irreducible substructure $s$, then
 
 $$\mathbb P\big(|s|=x_n\mid s\text{ unique}\big)\sim\frac{(n-x_n+1)\,x_n^{-\mu}\alpha_{k,\sigma}^{-x_n}}{(1-\alpha_{k,\sigma})^{-2}\,n^{-\mu}\alpha_{k,\sigma}^{-n}},$$

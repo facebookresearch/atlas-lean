@@ -9,8 +9,8 @@ $$
 with $x \in D_x \subset \mathbb{R}^n$ ($D_x$ convex), $z \in D_z \subset \mathbb{R}^m$, small $\varepsilon > 0$, $f, g$ continuously differentiable and solutions existing for all $t \ge 0$. Assume:
 
 1. **Quasi-steady state.** There is a $C^1$ map $h : D_x \to D_z$ with $g(x, h(x), 0) = 0$ and $\|\partial h/\partial x\| \le c_1$, and $(0, h(0))$ is an equilibrium at $\varepsilon = 0$.
-2. **Stable slow model.** There is $V_S$ with $d_1\|x\|^2 \le V_S(x) \le d_2 \|x\|^2$ and $\frac{\partial V_S}{\partial x} f(x, h(x)) \le -c_2 \|x\|^2$ on a compact set $\Omega_x \supset \{d_1\|x\|^2 \le D\}$.
-3. **Stable boundary layer.** There is $V_B(x, y)$ with $d_3\|y\|^2 \le V_B \le d_4\|y\|^2$ and $\frac{\partial V_B}{\partial y} g(x, y + h(x), 0) \le -c_3\|y\|^2$.
+2. **Stable slow model.** There are a function $V_S$ and positive constants $c_2, d_1, d_2, D$ with $d_1\|x\|^2 \le V_S(x) \le d_2 \|x\|^2$ and $\frac{\partial V_S}{\partial x} f(x, h(x)) \le -c_2 \|x\|^2$ for all $x \in \Omega_x$, where $\Omega_x$ is a compact subset of $D_x$ with $\{d_1\|x\|^2 \le D\} \subset \Omega_x$.
+3. **Stable boundary layer.** There are a function $V_B(x, y)$ and positive constants $c_3, d_3, d_4$ with $d_3\|y\|^2 \le V_B(x, y) \le d_4\|y\|^2$ and $\frac{\partial V_B}{\partial y} g(x, y + h(x), 0) \le -c_3\|y\|^2$ for all $x \in \Omega_x$ and $y$ with $y + h(x) \in D_z$.
 4. **Interconnection bounds.** With $y = z - h(x)$, $\Delta_f(x,z)=f(x,z)-f(x,h(x))$ and $\Delta_g(x,z,\varepsilon)=g(x,z,\varepsilon)-g(x,z,0)$, there are constants $c_4,\dots,c_{12}\ge0$ such that, for all $x \in D_x$ and $y$ with $y + h(x) \in D_z$ (the source's (14)),
 
 $$

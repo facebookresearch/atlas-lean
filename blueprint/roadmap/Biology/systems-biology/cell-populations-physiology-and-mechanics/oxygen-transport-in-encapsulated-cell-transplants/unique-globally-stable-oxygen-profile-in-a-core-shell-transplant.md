@@ -1,6 +1,6 @@
 # Unique globally stable oxygen profile in a core–shell transplant
 
-**Setting.** Transplanted cells occupy a core $\Omega_1$ surrounded by a protective shell $\Omega_2$; $\Omega=\Omega_1\cup\Gamma\cup\Omega_2\subset\mathbb R^N$ ($N\ge2$, $N=3$ in applications) is bounded, $\Gamma=\partial\Omega_1$ is a closed connected $C^2$ hypersurface and $S=\partial\Omega$ is the outer boundary. After a linear change of variables the non-dimensional oxygen variable $u$ satisfies
+**Setting.** Transplanted cells occupy a core $\Omega_1$ surrounded by a protective shell $\Omega_2$; $\Omega=\Omega_1\cup\Gamma\cup\Omega_2\subset\mathbb R^N$ ($N\ge2$, $N=3$ in applications) is bounded, $\Gamma=\partial\Omega_1$ is a closed connected $C^2$ hypersurface and $S=\partial\Omega$ is the outer boundary, of class $C^{1,1}$. (The source takes $\Gamma$ and $S$ piecewise $C^1$; the $H^2$ regularity up to $S$ required by $D(A)$ below, which its proof of part 1 takes from standard elliptic regularity, needs more than a piecewise $C^1$ outer boundary, and $C^{1,1}$ suffices.) After a linear change of variables the non-dimensional oxygen variable $u$ satisfies
 
 $$\partial_tu-b\,\Delta u=\mathbb 1_{\Omega_1}\varphi(u)\quad\text{in }(\Omega\setminus\Gamma)\times(0,T),\qquad u|_S=0,\qquad [u]_\Gamma=0,\qquad [b\,\nabla u\cdot\nu]_\Gamma=0,$$
 

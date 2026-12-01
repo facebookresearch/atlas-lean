@@ -6,7 +6,7 @@ At a speciation the process is copied into both daughter lineages, which then ev
 
 **Theorem.**
 
-1. *(Critical case $\alpha=\tfrac12$.)* With $\mu_n=\delta b_{n,1/2}$ and $\sigma_n^2=\frac1n+(1-\frac1n)\big(\frac{2}{n-1}(H_n-1)-\frac{1}{n-1}\big)-b_{n,1}$,
+1. *(Critical case $\alpha=\tfrac12$.)* With $\mu_n=\delta b_{n,1/2}$ and $\sigma_n^2=\frac1n+(1-\frac1n)\big(\frac{2}{n-1}(H_n-1)-\frac{1}{n+1}\big)-b_{n,1}$ (the source's Theorem 3.1(i) prints $-\frac{1}{n-1}$ in the bracket; its own (3.2) at $y=1$ and (3.6) give $-\frac{1}{n+1}$),
 
 $$d_K\Big(\mathscr L\big(\tfrac{\overline Y_n-\mu_n}{\sigma_n}\big),N(0,1)\Big)=O\big((\ln n)^{-1}\big),$$
 
