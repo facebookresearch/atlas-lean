@@ -289,16 +289,13 @@ private theorem bilin_exteriorPower_eq_dualBasis
   rw [bilin_exteriorPower_basis, Module.Basis.dualBasis_apply_self]
   by_cases h : J = J' <;> simp [h, eq_comm]
 
-/-- **The star of a basis wedge.** For an orthonormal basis `b` normalised by `vol ω = 1`, the star
-of the basis wedge indexed by an increasing `k`-subset `I` is the signed basis wedge indexed by the
-complement of `I`, the sign being that of the permutation listing `I` before its complement. -/
-theorem hodgeStar_basis
+/-- `hodgeStar_basis` with the complementary-degree equation as an explicit argument. -/
+private theorem hodgeStar_basis_aux
     (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
     (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
     (hvol : vol b.toBasis.topVector = 1)
     {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
-    (hlk : l + k = Fintype.card (Fin (Module.finrank ℝ V)) := by
-      rw [Fintype.card_fin]; omega)
+    (hlk : l + k = Fintype.card (Fin (Module.finrank ℝ V)))
     (I : Set.powersetCard (Fin (Module.finrank ℝ V)) k) :
     hodgeStar vol hkl (b.toBasis.exteriorPower k I) =
       ((Set.powersetCard.sign I : ℤ) : ℝ) •
@@ -316,6 +313,24 @@ theorem hodgeStar_basis
     simp [-exteriorPower.coe_basis, map_smul, bilin_exteriorPower_basis]
   · have hCJ : Set.powersetCard.compl hlk I ≠ J := fun hh => hJ hh.symm
     simp [-exteriorPower.coe_basis, map_smul, bilin_exteriorPower_basis, hJ, hCJ]
+
+/-- **The star of a basis wedge.** For an orthonormal basis `b` normalised by `vol ω = 1`, the star
+of the basis wedge indexed by an increasing `k`-subset `I` is the signed basis wedge indexed by the
+complement of `I`, the sign being that of the permutation listing `I` before its complement. The
+complement is formed with the degree equation `l + k = Fintype.card (Fin (finrank ℝ V))`, derived
+from `hkl`. -/
+theorem hodgeStar_basis
+    (b : OrthonormalBasis (Fin (Module.finrank ℝ V)) ℝ V)
+    (vol : ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ)
+    (hvol : vol b.toBasis.topVector = 1)
+    {k l : ℕ} (hkl : k + l = Module.finrank ℝ V)
+    (I : Set.powersetCard (Fin (Module.finrank ℝ V)) k) :
+    hodgeStar vol hkl (b.toBasis.exteriorPower k I) =
+      ((Set.powersetCard.sign I : ℤ) : ℝ) •
+        (b.toBasis.exteriorPower l (Set.powersetCard.compl
+          (show l + k = Fintype.card (Fin (Module.finrank ℝ V)) by rw [Fintype.card_fin]; omega)
+          I)) :=
+  hodgeStar_basis_aux b vol hvol hkl _ I
 
 omit [FiniteDimensional ℝ V] in
 private theorem units_smul_eq_real_smul (u : ℤˣ) (x : ExteriorAlgebra ℝ V) :
@@ -481,7 +496,7 @@ theorem hodgeStar_one
     _ = ((Set.powersetCard.sign s0 : ℤ) : ℝ) •
           b.toBasis.exteriorPower (Module.finrank ℝ V)
             (Set.powersetCard.compl hlk0 s0) :=
-        hodgeStar_basis b vol hvol _ hlk0 s0
+        hodgeStar_basis_aux b vol hvol _ hlk0 s0
     _ = b.toBasis.topVector := by
         rw [htop, sign_empty b s0, one_smul]
     _ = vol.symm 1 := hvolsymm.symm
@@ -513,12 +528,12 @@ theorem hodgeStar_isometry
         simp only [LinearMap.BilinForm.comp_apply, LinearEquiv.coe_toLinearMap]
         by_cases hIJ : I = J
         · subst hIJ
-          simp [-exteriorPower.coe_basis, hodgeStar_basis b vol hvol hkl hlk,
+          simp [-exteriorPower.coe_basis, hodgeStar_basis_aux b vol hvol hkl hlk,
             map_smul, bilin_exteriorPower_basis, sign_cast_mul_self]
         · have hCIJ : Set.powersetCard.compl hlk I ≠
               Set.powersetCard.compl hlk J :=
             (Set.powersetCard.compl hlk).injective.ne hIJ
-          simp [-exteriorPower.coe_basis, hodgeStar_basis b vol hvol hkl hlk,
+          simp [-exteriorPower.coe_basis, hodgeStar_basis_aux b vol hvol hkl hlk,
             map_smul, bilin_exteriorPower_basis, hIJ, hCIJ])
     simpa [LinearMap.BilinForm.comp_apply] using h
   exact key x y
@@ -543,8 +558,8 @@ theorem hodgeStar_hodgeStar
     intro I
     simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearMap.smul_apply, LinearMap.id_apply]
-    rw [hodgeStar_basis b vol hvol hkl hlkC I, map_smul,
-      hodgeStar_basis b vol hvol hlk hklC (Set.powersetCard.compl hlkC I),
+    rw [hodgeStar_basis_aux b vol hvol hkl hlkC I, map_smul,
+      hodgeStar_basis_aux b vol hvol hlk hklC (Set.powersetCard.compl hlkC I),
       compl_compl hklC hlkC I, smul_smul,
       sign_mul_sign_compl b hklC hlkC I]
   have hx := LinearMap.congr_fun hFG x
