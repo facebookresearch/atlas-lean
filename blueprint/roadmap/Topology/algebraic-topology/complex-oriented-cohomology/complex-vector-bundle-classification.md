@@ -13,9 +13,13 @@ line bundles is invertible. The homotopy class of the tensor product
 map $m:BU(1)\times BU(1)\to BU(1)$ is characterized by
 $m^*H\cong\operatorname{pr}_1^*H\otimes\operatorname{pr}_2^*H$.
 
+## Expansion
+
+Construct a fibrewise embedding into the trivial bundle with fibre $\mathbb C^\infty$ using a partition of unity subordinate to bundle charts. The image planes give the classifying map. Show that homotopic maps give isomorphic pullbacks, and that any two such embeddings of the same bundle are homotopic through fibrewise embeddings by placing their images in complementary coordinate summands.
+
 ## Depends on
 
-- [CW complexes](../homotopy-and-cw-complexes/cw-complex.md)
+- [CW complexes](../homotopy-theory/cw-complex.md)
 
 ## Sources
 

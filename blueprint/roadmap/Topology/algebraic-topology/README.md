@@ -4,8 +4,9 @@ Algebraic invariants of spaces and spectra: homotopy, homology and cohomology, m
 
 ## Foundations and stable theory
 
-- [Homotopy and CW complexes](homotopy-and-cw-complexes/README.md)
-- [Homology and cohomology](homology-and-cohomology/README.md)
+- [Homotopy theory](homotopy-theory/README.md)
+- [Homology and cohomology](homology-cohomology/README.md)
+- [Orientation and duality of manifolds](orientation-duality/README.md)
 - [Spectral sequences](spectral-sequences/README.md)
 - [Stable homotopy theory](stable-homotopy-theory/README.md)
 - [Complex-oriented cohomology](complex-oriented-cohomology/README.md)

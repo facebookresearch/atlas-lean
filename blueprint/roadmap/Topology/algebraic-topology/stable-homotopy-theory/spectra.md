@@ -1,19 +1,21 @@
-# Spectra
+# The category of spectra
 
-Write $\mathrm{Sp}$ for the stable $\infty$-category of spectra, and
-$[E,F]$ for morphisms in its homotopy category. The suspension and loop
-functors are inverse equivalences in $\mathrm{Sp}$. The
-[sphere spectrum](../../not-yet-classified/stable-spectra-infinity-source/sphere-spectrum.md)
-is its smash unit.
+Let $\mathrm{Sp}$ be the $\infty$-categorical localization of the category
+of symmetric spectra of pointed simplicial sets at its stable weak
+equivalences. Concretely, it is presented by the homotopy coherent nerve
+of the simplicial category of cofibrant-fibrant objects in the stable
+model structure on symmetric spectra. Its objects are called spectra.
+We write $[E,F]$ for the morphisms from $E$ to $F$ in its homotopy
+category $h\mathrm{Sp}$, the ordinary localization at the stable weak
+equivalences. Suspension $\Sigma$ and looping $\Omega$ are inverse
+equivalences in $\mathrm{Sp}$.
 
-One can model spectra with sequences of based spaces and suspension structure
-maps. In that model a [stable equivalence of sequential spectra](../stable-equivalence-spectra.md)
-induces isomorphisms on all stable homotopy groups. Symmetric spectra support
-a point-set smash product; the
-[stable equivalence of symmetric spectra](../../not-yet-classified/stable-spectra-infinity-source/is-stable-equivalence.md)
-is tested by derived maps into $\Omega$-spectra.
+## Depends on
+
+- [Symmetric spectra of pointed simplicial sets](../../not-yet-classified/symmetric-spectrum.md)
+- [Stable weak equivalences of symmetric spectra](../../not-yet-classified/stable-spectra-infinity-source/is-stable-equivalence.md)
 
 ## Sources
 
-- M. Hovey, B. Shipley and J. Smith, “Symmetric spectra,” *Journal of the American Mathematical Society* **13** (2000), 149–208, §§1–3.
-- M. A. Mandell, J. P. May, S. Schwede and B. Shipley, “Model categories of diagram spectra,” *Proceedings of the London Mathematical Society* **82** (2001), 441–512, §§7–8.
+- M. Hovey, B. Shipley and J. Smith, [“Symmetric spectra”](https://doi.org/10.1090/S0894-0347-99-00320-3), *Journal of the American Mathematical Society* **13** (2000), §§1 and 3, especially Definition 3.1.3 and Theorem 3.4.4.
+- J. Lurie, [*Higher Algebra*](https://www.math.ias.edu/~lurie/papers/HA.pdf), September 2017, Theorem 1.3.4.20 on localization of a simplicial model category and Proposition 1.4.3.6(1) on stability of spectra.

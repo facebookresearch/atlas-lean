@@ -10,15 +10,21 @@ $$
 \widetilde K^0(S^2\wedge X).
 $$
 
-In particular the double reduced suspension preserves these reduced
-complex $K$-groups.
-
 ## Depends on
 
 - [Complex topological $K$-theory in degree zero](complex-k-theory.md)
-- [Smash of pointed objects](../../not-yet-classified/basic/smash.md)
+- [Smash product of based spaces](smash-product-of-based-spaces.md)
+
+## Expansion
+
+Separate the clutching description of bundles over $X\times S^2$
+from the product theorem for $K^0(X\times S^2)$. Prove that theorem
+by reducing the clutching maps to linear ones and splitting the
+resulting bundles using the parts of the spectrum inside and outside
+the unit circle. Pass to reduced summands using the split exact
+sequence for the wedge and the generator $[L]-1$ of
+$\widetilde K^0(S^2)$.
 
 ## Sources
 
-- M. F. Atiyah, *K-Theory*, W. A. Benjamin, 1967.
-- A. Hatcher, *Vector Bundles and K-Theory*, version 2.2, 2017, [§2.2](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf).
+- A. Hatcher, [*Vector Bundles and K-Theory*](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf), version 2.2, 2017, §2.1, Theorem 2.2 and Corollary 2.3, and §2.2, Theorem 2.11, “Deducing Periodicity from the Product Theorem.”

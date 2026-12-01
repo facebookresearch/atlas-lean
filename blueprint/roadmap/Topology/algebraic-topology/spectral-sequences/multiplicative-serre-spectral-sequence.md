@@ -15,8 +15,17 @@ The limiting ring has an associated graded multiplication. Even after recovering
 ## Depends on
 
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md): its bidegrees locate products and transgressions.
-- [The cup product](../homology-and-cohomology/cup-product.md): it supplies both the fibre pairing and the multiplication on the abutment.
+- [The cup product](../homology-cohomology/cup-product.md): it supplies both the fibre pairing and the multiplication on the abutment.
 - [Convergence and extensions](convergence-and-extensions.md): passing from the associated graded ring to the cohomology ring can require further calculations.
+
+## Expansion
+
+Construct filtered cross products for a product of two fibrations and
+pull them back along a cellular approximation of the diagonal of the
+base. Derive the Leibniz rule from the relative cochain product and
+the sign on the second page by interchanging the fibre and base
+degrees. Show that the products respect the abutment filtration and
+induce its associated graded product.
 
 ## Sources
 

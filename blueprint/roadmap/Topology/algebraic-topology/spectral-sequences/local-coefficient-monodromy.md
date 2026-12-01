@@ -8,15 +8,26 @@ Cohomology is contravariant. A covariant cohomology local system assigns to $\ga
 
 ## Depends on
 
-- [Serre fibrations](../homotopy-and-cw-complexes/serre-fibration.md)
-- [Local coefficients](../homology-and-cohomology/local-coefficients.md): a local system specifies how the group at one vertex is compared with the group at another.
-- [Singular homology](../singular-homology/README.md): the induced maps on ordinary fibre homology supply the transport isomorphisms.
+- [Serre fibrations](../homotopy-theory/serre-fibration.md)
+- [Local coefficients](../homology-cohomology/local-coefficients.md): a local system specifies how the group at one vertex is compared with the group at another.
+- [Singular homology with coefficients](../homology-cohomology/singular-homology-functor.md): maps on ordinary fibre homology supply the covariant transports.
+- [Singular cohomology with coefficients](../singular-cohomology-coefficients.md): pullbacks on fibre cohomology instead use the reversed path.
 
 ## Proof depends on
 
-- [Weak homotopy equivalences induce singular homology isomorphisms](../singular-homology/weak-equivalence-homology-isomorphism.md): the two inclusions of endpoint fibres into the pullback over an interval give invertible maps on homology.
+- [Weak homotopy equivalences induce singular homology isomorphisms](../singular-homology/weak-equivalence-homology-isomorphism.md): apply this to the two endpoint fibres of the fibration pulled back along a path.
+- [The long exact homotopy sequence of a pair](../higher-homotopy-groups/homotopy-les-pair.md): disk lifting identifies the relative homotopy groups of the total space and fibre over an interval with the homotopy groups of the interval.
+
+## Expansion
+
+Use pullbacks of the fibration over the interval and square to show
+that endpoint inclusion is a weak equivalence and that a homotopy
+relative to the endpoints gives the same transport. Naturality with
+respect to subdivision of an interval gives the composition law.
+Include the comparison for ordinary cohomology, with reversed transport.
 
 ## Sources
 
 - Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.1, “Local Coefficients,” for the fibre homology system.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §4.2, Theorem 4.41, for the homotopy groups of a fibration and its fibre.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289.007), second edition, “The Leray–Serre spectral sequence I.”

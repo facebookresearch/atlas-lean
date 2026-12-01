@@ -14,4 +14,4 @@ absolute singular cohomology.
 
 ## Sources
 
-- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §3.1, “Relative Cohomology.”
+- [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §3.1, “Relative Groups and the Long Exact Sequence of a Pair.”

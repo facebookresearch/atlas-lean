@@ -12,15 +12,15 @@ Its kernel would survive in total degree one, and its cokernel would survive in 
 
 The classes $1$ and $xy$ survive in total degrees zero and three. The symbol $xy$ describes a product on $E_2$ that survives as a single class; neither $x$ nor $y$ survives on its own. With only one nonzero graded piece in each of the two surviving total degrees, there is no additive extension ambiguity.
 
-## Depends on
+## How the calculation works
 
 - [Cohomological Serre spectral sequence](cohomological-serre-spectral-sequence.md): the base and fibre cohomology give the four initial entries, and the bidegrees allow just one differential.
 - [Multiplicative Serre spectral sequence](multiplicative-serre-spectral-sequence.md): the product on the second page describes the top class, and the fibre generator transgresses to the base edge.
-## Proof depends on
-
 - [Convergence and extensions](convergence-and-extensions.md): the known total cohomology forces the kernel and cokernel of $d_2$ to vanish.
 
 ## Sources
 
-- Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.2, for sphere fibrations and transgression.
+- Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.2, Theorem 1.14 and “Multiplicative Structure”; §1.3, p. 54 for cohomological transgression.
+- Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §4.2, Examples 4.44–4.45, and §4.D, “The Gysin Sequence.”
+- Allen Hatcher, [*Vector Bundles and K-Theory*](https://pi.math.cornell.edu/~hatcher/VBKT/VB.pdf), version 2.2, §3.2, for the relation between the Euler and top Chern classes.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289.008), second edition, “The Leray–Serre spectral sequence II.”

@@ -4,25 +4,27 @@ Fix a prime $p$. Chromatic homotopy theory organizes $p$-local spectra by the he
 
 The convention here is that height zero is rational, so $K(0)=E(0)=H\mathbb Q$. Write $E(n)$ for Johnson–Wilson theory and $E_n$ for Morava $E$-theory. Unless otherwise stated, spectra are localized at $p$; completion at $p$ or at a chromatic ideal will be specified separately.
 
-## Depends on
-
-- [Spectra](../stable-homotopy-theory/spectra.md)
-- [Formal group laws](../complex-oriented-cohomology/formal-group-law.md)
+The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md) and its [cooperations](../complex-oriented-cohomology/bp-cooperations.md) supply the $p$-typical coordinates used throughout.
 
 ## Concepts
 
 - [Height strata in p-typical coordinates](height-strata.md)
-- [The Brown–Peterson spectrum](brown-peterson-spectrum.md)
-- [Brown–Peterson cooperations](bp-cooperations.md)
 - [Johnson–Wilson theory](johnson-wilson-theory.md)
+- [Relative smash product of module spectra](relative-smash-of-module-spectra.md)
 - [Morava K-theory](morava-k-theory.md)
+- [Morava K-theories at distinct heights are smash orthogonal](morava-k-orthogonality.md)
 - [Morava E-theory](morava-e-theory.md)
 - [Chromatic type](chromatic-type.md)
+- [Morava K-theory detection of finite spectra is monotone in height](morava-k-detection-monotone.md)
+- [Periodic self-map at a chromatic height](vn-self-map.md)
+- [A finite type representative with a periodic self-map](vn-self-map-existence-witness.md)
+- [Finite spectra of every chromatic type](finite-spectrum-of-each-chromatic-type.md)
 - [The nilpotence theorem](nilpotence-theorem.md)
 - [The thick subcategory theorem](thick-subcategory-theorem.md)
 - [The periodicity theorem](periodicity-theorem.md)
 - [Bousfield class of Johnson–Wilson theory](johnson-wilson-bousfield-class.md)
 - [Chromatic localization](chromatic-localization.md)
+- [Johnson–Wilson localization is smashing](chromatic-smash-product-theorem.md)
 - [Chromatic fracture square](chromatic-fracture-square.md)
 - [The chromatic convergence theorem](chromatic-convergence.md)
 - [The Adams–Novikov spectral sequence](adams-novikov-spectral-sequence.md)

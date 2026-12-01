@@ -18,6 +18,18 @@ the spectra representing the homology theories need not split as wedges.
 - [Morava K-theory](morava-k-theory.md)
 - [Smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
 
+## Expansion
+
+Separate the adjacent-height step
+$\langle E(n)\rangle=\langle E(n-1)\vee K(n)\rangle$
+from the induction beginning at $E(0)=K(0)$. For the
+adjacent-height step, identify the Bousfield class of the
+periodic spectrum $v_n^{-1}BP$ and track the quotient by
+the lower height ideal when comparing $E(n-1)$ and $K(n)$.
+A coefficient-ring quotient alone does not establish the equality
+of acyclic spectra.
+
 ## Sources
 
 - Jacob Lurie, [*The Bousfield Classes of E(n) and K(n)*](https://people.math.harvard.edu/~lurie/252xnotes/Lecture23.pdf), Lecture 23, Proposition 2.
+- D. C. Ravenel, [*Nilpotence and Periodicity in Stable Homotopy Theory*](https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/nilpb2026.pdf), Princeton University Press, 1992, Theorem 7.3.2(a)–(d).
