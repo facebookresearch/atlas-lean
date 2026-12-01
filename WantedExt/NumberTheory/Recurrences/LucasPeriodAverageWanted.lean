@@ -37,13 +37,12 @@ Statements from Michal Křížek and Lawrence Somer, *Period Lengths Modulo n an
 Terms of Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36
 (sections 1-4, partial: some clauses of Theorem 1.3, Corollary 3.1 (iv) and the main
 chain characterization of Theorem 4.3 are omitted, and false clauses are corrected or
-omitted as recorded in the source audit). The theorem `degenerate_secondOrder_sums` is proved,
-and the definition `lucasAllAveragesIntegral` is defined, in
+omitted as recorded in the source audit). The theorem `degenerate_secondOrder_sums` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums`.
 The theorem `lucasU_sum_dvd_iff_of_p_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne`.
-The theorem `secondOrder_sum_formula` is proved in
-`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
+The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
+`lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
 The paper writes the recurrence as `W (n + 2) = a * W (n + 1) + b * W n` with discriminant
 `D = a ^ 2 + 4 * b`. This module uses the repository convention of `lucasU`: parameters
