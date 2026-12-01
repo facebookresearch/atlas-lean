@@ -154,8 +154,10 @@ theorem deriv_meanLogTerm_lower (fseq fpseq : ℕ → ℝ → ℝ) (Sig : ℕ �
   rw [div_eq_inv_mul, one_div]
   exact mul_le_mul_of_nonneg_left hnum (by positivity)
 
-/-- Integrated form: if `(log Σ_{n+1} - log Σ_1) / log n ≥ m` on `[β', β]`, then `T_n(β) - T_n(β') ≥
-(β - β') m`. -/
+/-- Integrated form. Let `β' ≤ β` and `log n > 0`. Suppose that on `[β', β]` each `f_i` has
+derivative `f'_i`, that `Σ_{i+1} = Σ_i + f_i`, and that for `i ≥ 1` there `f_i ≥ 0`, `Σ_i > 0`
+and `(i / Σ_i) f_i ≤ f'_i`. If `(log Σ_{n+1} - log Σ_1) / log n ≥ m` on `[β', β]`, then
+`T_n(β) - T_n(β') ≥ (β - β') m`. -/
 theorem integrated_meanField (fseq fpseq : ℕ → ℝ → ℝ) (Sig : ℕ → ℝ → ℝ)
     (n : ℕ) (β' β m : ℝ) (hββ : β' ≤ β) (hlogn : 0 < Real.log n)
     (hf : ∀ i x, x ∈ Icc β' β → HasDerivAt (fun x => fseq i x) (fpseq i x) x)

@@ -20,12 +20,14 @@ import Mathlib.Tactic.FinCases
 For natural numbers `a ≥ b ≥ c ≥ d` and any natural number `n`, ordinary Princess and the Roses
 at `(a, b, c, d)` has the same Sprague–Grundy value as simplified Princess and the Roses at
 `(a + n, b + n, c + n, d)`. We sort ordinary moves before comparing them with simplified moves,
-which must preserve the order of the piles.
+which must preserve the order of the piles. Using the same simplified position twice shows
+that ordinary P&R itself is unchanged in value by the shift of the three largest piles.
 
 ## References
 
 - Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
-  INTEGERS 26 (2026), Article G4, pp. 1–40, Sections 2.1–2.2 and Lemmas 5 and 11.
+  INTEGERS 26 (2026), Article G4, pp. 1–40, Sections 2.1–2.2, Lemma 5, Lemma 9 (p. 6),
+  and Lemma 11 (p. 8). https://math.colgate.edu/~integers/aag4/aag4.pdf
 - Elwyn R. Berlekamp, John H. Conway, and Richard K. Guy, *Winning Ways for Your Mathematical
   Plays*, 2nd ed., vol. 3, A K Peters (2003), pp. 524–528, for the game rules.
 - John H. Conway, *On Numbers and Games*, 2nd ed., A K Peters (2001), for induction on game
@@ -309,6 +311,23 @@ public theorem princessRoses_equiv_simplifiedPrincessRoses (a b c d n : ℕ)
     Equiv (princessRoses ![a, b, c, d]) (simplifiedPrincessRoses (a + n, b + n, c + n, d)) := by
   rw [impartialGame_equiv_iff_isP_gameSum]
   exact isP_shifted_sum ![a, b, c, d] (a + n, b + n, c + n, d) a b c d n hab hbc hcd (Equiv.refl _)
+
+/-- **Adding to the three largest piles of four-pile P&R.** For natural numbers
+$a \ge b \ge c \ge d$ and every natural number $n$, the Princess and the Roses positions
+$(a, b, c, d)$ and $(a + n, b + n, c + n, d)$ are equivalent; that is, they have the same
+Sprague–Grundy value.
+
+Source: Zev Friedman, *Sprague-Grundy Values for 4-Pile Princess and the Roses*,
+INTEGERS 26 (2026), Article G4, Lemma 9 (`integers-2026-G4-lem-9`). -/
+public theorem princessRoses_four_piles_equiv_add_three_largest (a b c d n : ℕ)
+    (hab : b ≤ a) (hbc : c ≤ b) (hcd : d ≤ c) :
+    Equiv (princessRoses ![a, b, c, d]) (princessRoses ![a + n, b + n, c + n, d]) := by
+  have h₁ := princessRoses_equiv_simplifiedPrincessRoses a b c d n hab hbc hcd
+  have h₂ := princessRoses_equiv_simplifiedPrincessRoses (a + n) (b + n) (c + n) d 0
+    (Nat.add_le_add_right hab n) (Nat.add_le_add_right hbc n) (hcd.trans (Nat.le_add_right c n))
+  simp only [Nat.add_zero] at h₂
+  intro K
+  exact (h₁ K).trans (h₂ K).symm
 
 end
 
