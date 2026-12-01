@@ -97,8 +97,8 @@ theorem bijective_innerₗ : Function.Bijective (innerₗ V) := by
 /-- The isomorphism `⋀^n V ≃ₗ[ℝ] ℝ` taking the value `1` on the wedge of all the vectors of an
 orthonormal basis `b`, in order; `b` may be indexed by any finite linearly ordered type. Choosing it
 fixes both an orientation and the scale, and gives Mathlib's `Δ = 1` for `exteriorPower.hodgeStar`.
-Composed with `exteriorPower.ιMulti` it is `b.toBasis.det`, which is `Orientation.volumeForm` for
-the orientation of `b`. -/
+When `ι = Fin (finrank ℝ V)`, composing it with `exteriorPower.ιMulti` gives `b.toBasis.det`, which
+is `Orientation.volumeForm` for the orientation of `b`. -/
 noncomputable def volumeEquivOfBasis
     (b : OrthonormalBasis ι ℝ V) :
     ⋀[ℝ]^(Module.finrank ℝ V) V ≃ₗ[ℝ] ℝ :=
