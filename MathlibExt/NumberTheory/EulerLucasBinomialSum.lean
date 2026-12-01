@@ -32,8 +32,8 @@ expansion at $x = \sqrt{5}/2$ gives a double sum for $2\alpha^m$ for each natura
   *Finite Sums Involving Fibonacci and Lucas Numbers*, Journal of Integer Sequences 27 (2024),
   Article 24.7.2, pp. 1–13, Theorem 5 (p. 5) and Corollaries 6–10 (p. 6).
   <https://cs.uwaterloo.ca/journals/JIS/VOL27/Boumahdi/boumahdi12.pdf>
-* P. F. Byrd, *Relations between Euler and Lucas numbers*, Fibonacci Quarterly 13 (1975),
-  pp. 111–114 (the binomial identity credited in Corollary 10).
+* P. F. Byrd, *New relations between Fibonacci and Bernoulli numbers*, Fibonacci Quarterly 13
+  (1975), pp. 59–69 (the binomial identity credited in Corollary 10).
 -/
 
 set_option autoImplicit false
