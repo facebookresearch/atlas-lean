@@ -17,8 +17,9 @@ import Mathlib.FieldTheory.Finite.Basic
 /-!
 # Fermat-type characterizations of twin primes
 
-For odd `n ≥ 3`, each of the two congruences modulo `n * (n + 2)` reduces to the Fermat
-congruences modulo `n` and `n + 2`. A modulus with the Fermat property is prime or Carmichael.
+For odd `n ≥ 3`, each of the two congruences modulo `n * (n + 2)`, for every base coprime to
+`n * (n + 2)`, reduces to the Fermat congruences modulo `n` and `n + 2`. An odd modulus `m > 1`
+with the Fermat property is prime or Carmichael.
 
 ## References
 
