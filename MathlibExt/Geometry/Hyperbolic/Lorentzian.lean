@@ -51,10 +51,10 @@ with equality exactly when `y` is a multiple of `x`. This gives the time-like an
   the orthogonal complement of a time-like vector is space-like, with a Cauchy–Schwarz inequality.
 * `IsTimelike.lorentzForm_sq_le`, `IsTimelike.lorentzForm_sq_eq_iff`: reverse Cauchy–Schwarz in
   squared form and its equality case; `IsFutureTimelike.lorentzForm_le` and
-  `IsFutureTimelike.lorentzForm_eq_iff`: the signed form for future-pointing vectors;
+  `IsFutureTimelike.lorentzForm_eq_iff`: the signed form for future-pointing time-like vectors;
   `IsTimelike.timeNorm_mul_timeNorm_le_abs`: `timeNorm x * timeNorm y ≤ |⟪x, y⟫_L|` for any two
   time-like vectors.
-* `timeAngle`, `IsFutureTimelike.lorentzForm_eq_timeAngle`,
+* `timeAngle`, `IsFutureTimelike.lorentzForm_eq_neg_mul_cosh_timeAngle`,
   `IsFutureTimelike.timeAngle_eq_zero_iff`.
 * `lorentzForm_map_iff`: a linear map preserves the Lorentz form iff it preserves Lorentz squares.
 
@@ -343,8 +343,8 @@ theorem IsFutureTimelike.lorentzForm_neg {x y : Minkowski n} (hx : IsFutureTimel
   rw [lorentzForm_apply]
   linarith
 
-/-- A time-like vector whose Lorentz product with a future-pointing vector is negative is itself
-future-pointing. -/
+/-- A time-like vector whose Lorentz product with a future-pointing time-like vector is negative
+is itself future-pointing. -/
 theorem IsFutureTimelike.isFutureTimelike_of_lorentzForm_neg {x y : Minkowski n}
     (hx : IsFutureTimelike x) (hy : IsTimelike y) (hxy : lorentzForm x y < 0) :
     IsFutureTimelike y := by
@@ -494,8 +494,8 @@ theorem IsFutureTimelike.timeAngle_nonneg {x y : Minkowski n} (hx : IsFutureTime
 
 /-- For future-pointing time-like `x, y`, `⟪x, y⟫_L = -timeNorm x · timeNorm y · cosh η`, where
 `η = timeAngle x y`. -/
-theorem IsFutureTimelike.lorentzForm_eq_timeAngle {x y : Minkowski n} (hx : IsFutureTimelike x)
-    (hy : IsFutureTimelike y) :
+theorem IsFutureTimelike.lorentzForm_eq_neg_mul_cosh_timeAngle {x y : Minkowski n}
+    (hx : IsFutureTimelike x) (hy : IsFutureTimelike y) :
     lorentzForm x y = -(timeNorm x * timeNorm y) * Real.cosh (timeAngle x y) := by
   rw [timeAngle, Real.cosh_arcosh (hx.one_le_timeAngle_arg hy)]
   have hp := ne_of_gt (mul_pos hx.1.timeNorm_pos hy.1.timeNorm_pos)
