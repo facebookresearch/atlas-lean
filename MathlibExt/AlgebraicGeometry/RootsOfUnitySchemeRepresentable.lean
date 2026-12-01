@@ -72,15 +72,15 @@ def rootsOfUnityFunctor : (Over X)ᵒᵖ ⥤ CommGrpCat.{0} where
       MonoidHom.coe_comp, Function.comp_apply, unop_comp, Over.comp_left, Scheme.Hom.comp_appTop]
     exact CommRingCat.comp_apply _ _ _
 
-/-- `μ_{l,X}` as an `X`-scheme. -/
+/-- `rootsOfUnityScheme X l` (which is `μ_{l,X}` for `l ≥ 1`) as an `X`-scheme. -/
 abbrev rootsOfUnityOver : Over X := Over.mk (rootsOfUnitySchemeHom X l)
 
-/-- The projection `μ_{l,X} → Spec ℤ[t]/(tˡ - 1)`. -/
+/-- The projection `X ×_ℤ Spec ℤ[t]/(tˡ - 1) → Spec ℤ[t]/(tˡ - 1)`. -/
 def rootsOfUnitySchemeSnd :
     rootsOfUnityScheme X l ⟶ Spec (CommRingCat.of (rootsOfUnityAlgebra l)) :=
   pullback.snd _ _
 
-/-- The coordinate `t` on `μ_{l,X}`, the pullback of the root of `tˡ - 1`. -/
+/-- The coordinate `t` on `X ×_ℤ Spec ℤ[t]/(tˡ - 1)`, the pullback of the root of `tˡ - 1`. -/
 def coordinate : Γ(rootsOfUnityScheme X l, ⊤) :=
   (rootsOfUnitySchemeSnd X l).appTop.hom
     ((Scheme.ΓSpecIso (CommRingCat.of (rootsOfUnityAlgebra l))).inv.hom (rootT l))
@@ -97,7 +97,7 @@ lemma rootsOfUnityScheme_hom_ext {U : Scheme.{0}} {f g : U ⟶ rootsOfUnitySchem
     (h₂ : f ≫ rootsOfUnitySchemeSnd X l = g ≫ rootsOfUnitySchemeSnd X l) : f = g :=
   pullback.hom_ext h₁ h₂
 
-/-- The morphism to `μ_{l,X}` with given projections. -/
+/-- The morphism to `X ×_ℤ Spec ℤ[t]/(tˡ - 1)` with given projections. -/
 def rootsOfUnitySchemeLift {U : Scheme.{0}} (a : U ⟶ X)
     (b : U ⟶ Spec (CommRingCat.of (rootsOfUnityAlgebra l))) : U ⟶ rootsOfUnityScheme X l :=
   pullback.lift a b (specZIsTerminal.hom_ext _ _)
@@ -120,7 +120,8 @@ lemma appTop_coordinate {U : Scheme.{0}} (f : U ⟶ rootsOfUnityScheme X l) :
       ((Scheme.ΓSpecIso (CommRingCat.of (rootsOfUnityAlgebra l))).inv.hom (rootT l)) := by
   rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, coordinate]
 
-/-- The ring map `ℤ[t]/(tˡ - 1) → R` sending `t` to an `l`-th root of unity `ζ`. -/
+/-- The ring map `ℤ[t]/(tˡ - 1) → R` sending `t` to an element `ζ` of `R` with `ζ ^ l = 1`, not
+necessarily a unit (for `l = 0` every element qualifies). -/
 def ringHomOfPowEq {R : Type} [CommRing R] (ζ : R) (hζ : ζ ^ l = 1) :
     rootsOfUnityAlgebra l →+* R :=
   AdjoinRoot.lift (Int.castRingHom R) ζ (by simp [hζ])
@@ -129,7 +130,8 @@ lemma ringHomOfPowEq_root {R : Type} [CommRing R] (ζ : R) (hζ : ζ ^ l = 1) :
     ringHomOfPowEq ζ hζ (rootT l) = ζ :=
   AdjoinRoot.lift_root _
 
-/-- The `X`-morphism `U → μ_{l,X}` given by an `l`-th root of unity on `U`. -/
+/-- The `X`-morphism `U → X ×_ℤ Spec ℤ[t]/(tˡ - 1)` given by a section `ζ` of `U` with
+`ζ ^ l = 1`, not necessarily a unit. -/
 def homOfRootOfUnity (U : Over X) (ζ : Γ(U.left, ⊤)) (hζ : ζ ^ l = 1) :
     U ⟶ rootsOfUnityOver X l :=
   Over.homMk (rootsOfUnitySchemeLift U.hom
@@ -160,7 +162,8 @@ lemma hom_eq_homOfRootOfUnity {U : Over X} (φ : U ⟶ rootsOfUnityOver X l)
 
 variable (X l) [NeZero l]
 
-/-- `X`-morphisms `U → μ_{l,X}` are the `l`-th roots of unity on `U`. -/
+/-- For `l ≥ 1`, `X`-morphisms `U → μ_{l,X}` correspond to the units `ζ` of `Γ(U, ⊤)` with
+`ζ ^ l = 1`, the `l`-th roots of unity on `U`. -/
 def homEquivRootsOfUnity (U : Over X) :
     (U ⟶ rootsOfUnityOver X l) ≃ rootsOfUnity l Γ(U.left, ⊤) where
   toFun φ := rootsOfUnity.mkOfPowEq (φ.left.appTop.hom (coordinate X l))
@@ -198,8 +201,8 @@ def representableBy :
       homEquivRootsOfUnity_apply_coe, Over.comp_left, Scheme.Hom.comp_appTop,
       CommRingCat.comp_apply]
 
--- `μ_{l,X}` is a commutative group object in `X`-schemes, its group law being that of the `l`-th
--- roots of unity through `representableBy`.
+-- For `l ≥ 1`, `μ_{l,X}` is a commutative group object in `X`-schemes, its group law being that of
+-- the `l`-th roots of unity through `representableBy`.
 instance commGrpObj : CommGrpObj (rootsOfUnityOver X l) :=
   CommGrpObj.ofRepresentableBy _ (rootsOfUnityFunctor X l) (representableBy X l)
 
