@@ -370,7 +370,7 @@ $w_{m_1}(a_1) w_{m_2}(a_2) \cdots w_{m_l}(a_l)$ has color $k$ for all $l \ge 1$,
 $m_1 < m_2 < \cdots < m_l$ in $\mathbb{N}$ and all $a_1, \dots, a_l \in A$.
 
 Source: Aninda Chakraborty and Sayan Goswami, *An Analogue to the Infinitary Hales–Jewett
-Theorem*, INTEGERS 24 (2024), Article A74, Theorem 1.2 (Bergelson, Blass and Hindman). -/
+Theorem*, INTEGERS 24 (2024), Article A74, Theorem 1.2 (Carlson; Furstenberg and Katznelson). -/
 public theorem infinitary_halesJewett {A κ : Type*} [Finite A] [Finite κ]
     (c : List A → κ) :
     ∃ (w : ℕ → List (Option A)) (k : κ), (∀ n, none ∈ w n) ∧

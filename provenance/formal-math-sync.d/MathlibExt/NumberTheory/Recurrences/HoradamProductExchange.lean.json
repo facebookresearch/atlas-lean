@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/NumberTheory/Recurrences/HoradamProductExchange.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6dd32aa16115402e24dcbc1a1acedc24a16b2dc94edb3a2f95c620ba8de39101", "rationale": "Contains proved Horadam identities moved from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean, including Adegoke’s Proposition 49, equation (203)."}
+  ]
+}
