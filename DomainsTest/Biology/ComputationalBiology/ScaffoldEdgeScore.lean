@@ -88,7 +88,7 @@ theorem half_gap : dispersity (![0, 0] : Fin 2 → ℝ) ![0, 2] = 1 / 2 := by
 
 open MathlibExt.Probability.Causality (popMean popVar)
 
-/-- With fewer than two pairs the sample SD is not estimable; the score explicitly rejects. -/
+/-- With zero pairs or one pair the score is zero: the `n-1` sample SD is not estimable. -/
 theorem undersampled_scores (x y : Fin 0 → ℝ) (a b : Fin 1 → ℝ) :
     linkScore unequal 8 9 4 x y = 0 ∧ linkScore unequal 8 9 4 a b = 0 := by
   norm_num [linkScore]
