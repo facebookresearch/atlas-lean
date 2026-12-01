@@ -89,10 +89,9 @@ open scoped BigOperators ENNReal
 
 namespace MathlibExt.Probability.Statistics
 
-/-- **Tuple law as a product density.** The joint law of an i.i.d. sample from a
-normalized density family is the product base measure with density `F.iidLikelihood n θ`.
-The proof reduces to `Measure.pi_withDensity` after replacing the a.e.-measurable density by a
-measurable representative. -/
+/-- **Tuple law as a product density.** On a probability space, the joint law of an i.i.d.
+sample from a normalized density family over a σ-finite base measure `μ₀` is the product base
+measure with density `F.iidLikelihood n θ`. -/
 theorem HasLaw_tuple_of_iidLikelihood
     {Ω S Θ : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {μ₀ : Measure S} [SigmaFinite μ₀]

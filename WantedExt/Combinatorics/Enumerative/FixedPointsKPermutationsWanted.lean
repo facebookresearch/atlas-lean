@@ -33,6 +33,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDerangementPolynomial
 public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsDistribution
 public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsRecurrence
+public import MathlibExt.Combinatorics.Enumerative.NewtonInequalitiesRealRoots
 public import MathlibExt.Combinatorics.Enumerative.Stirling
 public import MathlibExt.Combinatorics.Sequences.NewtonInequalities
 
@@ -73,19 +74,6 @@ INTEGERS 24 (2024), Article A54, Proposition 4 (`integers-2024-A54-prop-4`). -/
 public theorem_wanted sum_mul_kPermFixedPointCount {n k : ℕ} (hk : 1 ≤ k) :
     ∑ j ∈ Finset.range (k + 1), j * kPermFixedPointCount n k j =
       n * Nat.stirlingFirst (n - 1) (k - 1)
-
-/-- **Newton's inequalities.** Let $p(x) = \sum_{j=0}^{n} a_j x^j$ be a real polynomial of degree
-$n \ge 2$ that splits over $\mathbb{R}$, that is, all $n$ of its zeros, counted with
-multiplicity, are real. Then for every $j$ with $1 \le j \le n - 1$,
-$$a_j^2 \ge \frac{j + 1}{j} \cdot \frac{n - j + 1}{n - j} \, a_{j-1} a_{j+1}.$$
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Theorem 1 (`integers-2024-A54-thm-1`). -/
-public theorem_wanted newton_inequality_of_real_roots {p : ℝ[X]} {n : ℕ} (hn : 2 ≤ n)
-    (hdeg : p.natDegree = n) (hsplit : p.Splits) {j : ℕ} (hj : 1 ≤ j)
-    (hjn : j ≤ n - 1) :
-    ((j + 1 : ℝ) / j) * (((n : ℝ) - j + 1) / ((n : ℝ) - j)) *
-        (p.coeff (j - 1) * p.coeff (j + 1)) ≤ p.coeff j ^ 2
 
 /-- **Schur's composition theorem for real-rooted polynomials.** Let $f = \sum_k a_k x^k$ and
 $g = \sum_k c_k x^k$ be real polynomials that split over $\mathbb{R}$, and suppose that the zeros
