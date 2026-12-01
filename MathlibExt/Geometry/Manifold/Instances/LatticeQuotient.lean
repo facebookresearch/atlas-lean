@@ -19,8 +19,9 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 # Quotients of normed spaces by discrete lattices: complex tori in any dimension
 
 Let `E` be a normed space over a nontrivially normed field `𝕜` and `Γ` a `ℤ`-submodule of `E` that
-is discrete. The quotient `E ⧸ Γ` is a manifold modelled on `E`, with charts the local inverses of
-the quotient map, and the quotient map is an analytic local diffeomorphism. When `E` is a
+is discrete. When `E` is moreover locally compact, the quotient `E ⧸ Γ` is a manifold modelled on
+`E`, with charts the local inverses of the quotient map, and the quotient map is an analytic local
+diffeomorphism. When `E` is a
 finite-dimensional complex vector space `V` and `Γ` a full lattice (`IsZLattice ℝ Γ`), this makes
 the complex torus `V ⧸ Γ` a compact connected complex manifold of dimension `dim_ℂ V`, and `Γ`
 has rank `2 dim_ℂ V`.
@@ -42,9 +43,9 @@ has rank `2 dim_ℂ V`.
 * `ZLattice.rank_eq_two_mul_finrank_complex`: a `ℤ`-lattice in a finite-dimensional complex
   vector space `V` has rank `2 dim_ℂ V`.
 
-All instances unfold to Mathlib's instances on the orbit space
-`AddAction.orbitRel.Quotient Γ.toAddSubgroup.op E`, whose topology is definitionally the quotient
-topology of `E ⧸ Γ`.
+The quotient topology of `E ⧸ Γ` agrees definitionally with the topology of the orbit space
+`AddAction.orbitRel.Quotient Γ.toAddSubgroup.op E`, and the charted-space instance is Mathlib's
+orbit-space instance.
 
 ## References
 
@@ -78,13 +79,14 @@ namespace Submodule.Quotient
 
 variable {E : Type*} [NormedAddCommGroup E] (Γ : Submodule ℤ E) [DiscreteTopology Γ]
 
-/-- The quotient map `E → E ⧸ Γ` is a quotient covering map for the action of `Γ` by
-translations. -/
+/-- For a discrete `ℤ`-submodule `Γ` of a normed additive commutative group `E`, the quotient map
+`E → E ⧸ Γ` is a quotient covering map for the action of `Γ` by translations. -/
 theorem isAddQuotientCoveringMap_mk :
     IsAddQuotientCoveringMap (Submodule.Quotient.mk : E → E ⧸ Γ) Γ.toAddSubgroup.op :=
   AddSubgroup.isAddQuotientCoveringMap _ (isDiscrete_coe Γ)
 
-/-- The quotient map `E → E ⧸ Γ` is a local homeomorphism. -/
+/-- For a discrete `ℤ`-submodule `Γ` of a normed additive commutative group `E`, the quotient map
+`E → E ⧸ Γ` is a local homeomorphism. -/
 theorem isLocalHomeomorph_mk : IsLocalHomeomorph (Submodule.Quotient.mk : E → E ⧸ Γ) :=
   (isAddQuotientCoveringMap_mk Γ).isLocalHomeomorph
 
@@ -93,9 +95,11 @@ instance t3Space : T3Space (E ⧸ Γ) :=
   have : IsClosed (Γ.toAddSubgroup : Set E) := AddSubgroup.isClosed_of_discreteTopology
   inferInstanceAs (T3Space (E ⧸ Γ.toAddSubgroup))
 
-/-- The quotient `E ⧸ Γ` of a connected space is connected. -/
+omit [DiscreteTopology Γ] in
+/-- The quotient `E ⧸ Γ` of a connected space by any `ℤ`-submodule is connected: Mathlib's
+`Quotient.instConnectedSpace`. -/
 instance connectedSpace [ConnectedSpace E] : ConnectedSpace (E ⧸ Γ) :=
-  (Submodule.Quotient.mk_surjective Γ).connectedSpace continuous_quotient_mk'
+  inferInstanceAs (ConnectedSpace (_root_.Quotient Γ.quotientRel))
 
 /-- The quotient of a finite-dimensional real normed space by a `ℤ`-lattice is compact. -/
 instance compactSpace [NormedSpace ℝ E] [FiniteDimensional ℝ E] [IsZLattice ℝ Γ] :
@@ -107,13 +111,16 @@ instance compactSpace [NormedSpace ℝ E] [FiniteDimensional ℝ E] [IsZLattice 
 
 variable [LocallyCompactSpace E]
 
-/-- The charted space structure on `E ⧸ Γ`, given by Mathlib's charted space structure on the
-quotient of `E` by the free, properly discontinuous action of `Γ` by translations. Its charts are
-local inverses of the quotient map. -/
+/-- For a discrete `ℤ`-submodule `Γ` of a locally compact normed additive commutative group `E`, the
+charted space structure on `E ⧸ Γ` given by Mathlib's charted space structure on the quotient of `E`
+by the free, properly discontinuous action of `Γ` by translations
+(`AddAction.instChartedSpaceQuotient`). Its charts are local inverses of the quotient map. -/
 instance chartedSpace : ChartedSpace E (E ⧸ Γ) :=
   inferInstanceAs (ChartedSpace E (AddAction.orbitRel.Quotient Γ.toAddSubgroup.op E))
 
-/-- The inverse of a chart of `E ⧸ Γ` is the quotient map. -/
+/-- For a discrete `ℤ`-submodule `Γ` of a locally compact normed additive commutative group `E`,
+with the quotient atlas constructed here (`Submodule.Quotient.chartedSpace`), the inverse of every
+chart `e` of the atlas is the quotient map. -/
 theorem symm_apply_of_mem_atlas {e : OpenPartialHomeomorph (E ⧸ Γ) E}
     (he : e ∈ atlas E (E ⧸ Γ)) (z : E) : e.symm z = Submodule.Quotient.mk z := by
   have key (a : E)
@@ -126,7 +133,9 @@ theorem symm_apply_of_mem_atlas {e : OpenPartialHomeomorph (E ⧸ Γ) E}
   obtain ⟨q, rfl⟩ := he
   exact key _ _
 
-/-- A chart of `E ⧸ Γ` sends each point of its source to a representative of that point. -/
+/-- For a discrete `ℤ`-submodule `Γ` of a locally compact normed additive commutative group `E`,
+with the quotient atlas constructed here (`Submodule.Quotient.chartedSpace`), every chart `e` of the
+atlas sends each point of its source to a representative of that point. -/
 theorem mk_apply_of_mem_atlas {e : OpenPartialHomeomorph (E ⧸ Γ) E}
     (he : e ∈ atlas E (E ⧸ Γ)) {q : E ⧸ Γ} (hq : q ∈ e.source) :
     (Submodule.Quotient.mk (e q) : E ⧸ Γ) = q := by
@@ -135,17 +144,22 @@ theorem mk_apply_of_mem_atlas {e : OpenPartialHomeomorph (E ⧸ Γ) E}
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 E]
 
-/-- The quotient `E ⧸ Γ` of a locally compact normed space by a discrete `ℤ`-submodule is an
-analytic manifold modelled on `E`. -/
+/-- For a discrete `ℤ`-submodule `Γ` of a locally compact normed space `E` over a nontrivially
+normed field `𝕜`, the quotient `E ⧸ Γ`, with the quotient atlas constructed here, is an analytic
+manifold modelled on `E`. -/
 instance isManifold : IsManifold 𝓘(𝕜, E) ω (E ⧸ Γ) :=
   AddSubgroup.isManifold_quotient_op Γ.toAddSubgroup
 
-/-- The quotient map `E → E ⧸ Γ` is an analytic local diffeomorphism. -/
+/-- For a discrete `ℤ`-submodule `Γ` of a locally compact normed space `E` over a nontrivially
+normed field `𝕜`, the quotient map `E → E ⧸ Γ` is an analytic local diffeomorphism for the analytic
+structure of `Submodule.Quotient.isManifold`. -/
 theorem isLocalDiffeomorph_mk :
     IsLocalDiffeomorph 𝓘(𝕜, E) 𝓘(𝕜, E) ω (Submodule.Quotient.mk : E → E ⧸ Γ) :=
   AddSubgroup.isLocalDiffeomorph_quotientMk_op Γ.toAddSubgroup
 
-/-- The quotient map `E → E ⧸ Γ` is analytic. -/
+/-- For a discrete `ℤ`-submodule `Γ` of a locally compact normed space `E` over a nontrivially
+normed field `𝕜`, the quotient map `E → E ⧸ Γ` is analytic for the analytic structure of
+`Submodule.Quotient.isManifold`. -/
 theorem contMDiff_mk : ContMDiff 𝓘(𝕜, E) 𝓘(𝕜, E) ω (Submodule.Quotient.mk : E → E ⧸ Γ) :=
   (isLocalDiffeomorph_mk (𝕜 := 𝕜) Γ).contMDiff
 
