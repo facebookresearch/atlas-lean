@@ -47,4 +47,32 @@ example : inclExclLikeSum Int.ceil (fun _ : Fin 3 => (11 / 18 : ℝ)) = -1 ∧
   norm_num at h
   exact h
 
+-- The two diagonal witnesses in dimension two have sums 0 + 0 - 1 and 1 + 1 - 1.
+example : inclExclLikeSum round ![(1 / 4 : ℝ), 1 / 4] = -1 ∧
+    inclExclLikeSum round ![(1 / 2 : ℝ), 1 / 2] = 1 := by
+  have hquarter : round (1 / 4 : ℝ) = 0 := by norm_num [round_eq_iff]
+  have hhalf : round (1 / 2 : ℝ) = 1 := by norm_num [round_eq_iff]
+  constructor
+  · rw [inclExclLikeSum_two, hquarter, show (1 / 4 : ℝ) + 1 / 4 = 1 / 2 by norm_num, hhalf]
+    norm_num
+  · rw [inclExclLikeSum_two, hhalf, show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num]
+    norm_num
+
+-- An off-diagonal tuple has rounded terms 0, 1 and 1 and lies inside the bounds.
+example : inclExclLikeSum round ![(1 / 4 : ℝ), 1 / 2] = 0 := by
+  have hquarter : round (1 / 4 : ℝ) = 0 := by norm_num [round_eq_iff]
+  have hhalf : round (1 / 2 : ℝ) = 1 := by norm_num [round_eq_iff]
+  have hthreeQuarter : round ((1 / 4 : ℝ) + 1 / 2) = 1 := by norm_num [round_eq_iff]
+  rw [inclExclLikeSum_two, hquarter, hhalf, hthreeQuarter]
+  norm_num
+
+-- Use both the pointwise and the attainment clauses of the public theorem at n = 2.
+example (x : Fin 2 → ℝ) :
+    (-1 ≤ inclExclLikeSum round x ∧ inclExclLikeSum round x ≤ 1) ∧
+      inclExclLikeSum round (fun _ : Fin 2 => (1 / 4 : ℝ)) = -1 ∧
+      inclExclLikeSum round (fun _ : Fin 2 => (1 / 2 : ℝ)) = 1 := by
+  obtain ⟨hbounds, hmin, hmax⟩ := inclExclLikeSum_round_extrema (n := 2) (by decide)
+  exact ⟨by simpa using hbounds x, by convert hmin using 2 <;> norm_num,
+    by simpa using hmax⟩
+
 end MetaMathlibExt.inclExclLikeSum_bounds_summary
