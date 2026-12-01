@@ -68,7 +68,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/QuantumInformation/quantum-error-correction/stabilizer-formalism/README.md"}], "id": "af_a44e3e4eb929d07cd59bc99a", "extensions": {"org.autoform": {"navigation": "module"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/QuantumInformation/quantum-error-correction/small-stabilizer-codes/README.md"}], "id": "af_5c86379ee3602ac2a9eaa7cb"}
 {"subject": [{"type": "generic", "uri": "../roadmap/QuantumInformation/quantum-error-correction/bounds-on-quantum-codes/README.md"}], "id": "af_7ea51112500330c702d3a27b"}
-{"subject": [{"type": "generic", "uri": "../roadmap/QuantumInformation/quantum-error-correction/clifford-group/README.md"}], "id": "af_64fa9456702ea9642649a880"}
+{"subject": [{"type": "generic", "uri": "../roadmap/QuantumInformation/quantum-error-correction/clifford-group/README.md"}], "id": "af_64fa9456702ea9642649a880", "extensions": {"org.autoform": {"navigation": "module"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/QuantumInformation/quantum-error-correction/universal-gate-sets/README.md"}], "id": "af_f140d8f898f69d5a0d1474a3"}
 {"subject": [{"type": "generic", "uri": "../roadmap/QuantumInformation/quantum-error-correction/fault-tolerant-gates/README.md"}], "id": "af_20842fcf6eadfab2f9b2fb73"}
 {"subject": [{"type": "generic", "uri": "../roadmap/QuantumInformation/quantum-error-correction/topological-codes/README.md"}], "id": "af_df3c9ad2c3f793047d158570"}
