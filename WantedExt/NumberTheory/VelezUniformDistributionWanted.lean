@@ -225,18 +225,6 @@ public theorem_wanted isRegularMod_two_iff_of_two_dvd_discr
     (2 : ℤ) ∣ a ∧ (IsRegularMod w 2 ↔ ¬ w 0 ≡ w 1 [ZMOD 2])
 
 
-/-- **Lemma 2.2 (ii).** If `p` is an odd prime, `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `(D/p) = -1`, then
-`w` is `p`-regular. Here `w_{n+2} = a w_{n+1} + b w_n` and `D = a² + 4b`.
-
-Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
-Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Lemma 2.2 (ii) (`integers-2025-A1-lem-2-2`). -/
-public theorem_wanted isRegularMod_of_legendreSym_eq_neg_one
-    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p : ℕ} [Fact p.Prime]
-        (hp2 : p ≠ 2) (hb : ¬ (p : ℤ) ∣ b)
-    (hw01 : ¬ ((p : ℤ) ∣ w 0 ∧ (p : ℤ) ∣ w 1)) (hD : legendreSym p (a ^ 2 + 4 * b) = -1) :
-    IsRegularMod w p
-
 /-- **Lemma 2.2 (iii).** Let `p` be an odd prime and `w` satisfy `w_{n+2} = a w_{n+1} + b w_n`, with
 `D = a² + 4b`. If `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `(D/p) = 1`, then the characteristic roots `α, β`
 (with `α + β = a`, `αβ = -b`) lie in `ℤ/pℤ`, `αβ ≠ 0`, `w` is `p`-irregular iff `w₁ ≡ α w₀` or
