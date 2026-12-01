@@ -35,16 +35,28 @@ example : (Finset.univ.filter (fun f : Fin 3 → Fin 3 => Monotone f ∧ ∀ i, 
 example : (Finset.univ.filter fun f : Fin 3 → Fin 3 => targetCheck f) =
     outputs.toFinset ∧ outputs.Nodup := by decide
 
--- Manually formed outputs, including the paper's Example 29.
-private lemma compute_tieValue : inputs.map (peaklessTielessOfNondecreasing 3) = outputs ∧
-    peaklessTielessOfNondecreasing 6 ![0, 0, 1, 2, 3, 3] = ![5, 1, 0, 1, 2, 3] := by
-  unfold peaklessTielessOfNondecreasing
+-- Identify both computed finite sets with independently chosen, strictly sorted lists.
+private lemma word_of_lists (f : Fin 3 → Fin 3) (ts vs : List (Fin 3)) (hf : Monotone f)
+    (ht : (Finset.univ.filter fun i => ∃ j : Fin 3, j.val + 1 = i.val ∧ f j = f i) = ts.toFinset)
+    (hv : Finset.univ.image f = vs.toFinset)
+    (hst : ts.Pairwise (· > ·)) (hsv : vs.Pairwise (· < ·)) :
+    List.ofFn (peaklessTielessOfNondecreasing 3 f) = ts ++ vs := by
+  rw [PeaklessTieless.ofFn_peaklessTielessOfNondecreasing hf, ht, hv,
+    (List.toFinset_sort (· ≥ ·) (hst.imp fun h => ne_of_gt h)).2 (hst.imp fun h => h.le),
+    (List.toFinset_sort (· ≤ ·) (hsv.imp fun h => ne_of_lt h)).2 (hsv.imp fun h => h.le)]
+
+example : inputs.map (fun f => List.ofFn (peaklessTielessOfNondecreasing 3 f)) =
+    outputs.map List.ofFn := by
+  simp only [inputs, outputs, List.map_cons, List.map_nil]
+  rw [word_of_lists ![0, 0, 0] [2, 1] [0] (by decide) (by decide) (by decide) (by decide) (by decide),
+    word_of_lists ![0, 0, 1] [1] [0, 1] (by decide) (by decide) (by decide) (by decide) (by decide),
+    word_of_lists ![0, 0, 2] [1] [0, 2] (by decide) (by decide) (by decide) (by decide) (by decide),
+    word_of_lists ![0, 1, 1] [2] [0, 1] (by decide) (by decide) (by decide) (by decide) (by decide),
+    word_of_lists ![0, 1, 2] [] [0, 1, 2] (by decide) (by decide) (by decide) (by decide) (by decide)]
   decide
 
-example : inputs.map (peaklessTielessOfNondecreasing 3) = outputs := compute_tieValue.1
-
 example : peaklessTielessOfNondecreasing 6 ![0, 0, 1, 2, 3, 3] = ![5, 1, 0, 1, 2, 3] :=
-  compute_tieValue.2
+  peaklessTielessOfNondecreasing_example
 
 example (f : Fin 0 → Fin 0) : peaklessTielessOfNondecreasing 0 f = f := Subsingleton.elim _ _
 

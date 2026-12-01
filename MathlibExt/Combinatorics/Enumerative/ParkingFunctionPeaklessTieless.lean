@@ -9,13 +9,15 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Finset.Sort
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunction
 import Mathlib.Combinatorics.Enumerative.DyckWord
-import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.List.OfFn
 import Mathlib.Order.Fin.Basic
 import Mathlib.Data.List.Sort
+import Mathlib.Tactic.FinCases
 import MathlibExt.Combinatorics.Enumerative.LuckyCarsIncreasing
 import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
 
@@ -433,6 +435,19 @@ public def peaklessTielessOfNondecreasing (n : ℕ) (f : Fin n → Fin n) : Fin 
       (List.finRange n).filter (fun v => (List.finRange n).any fun i =>
         Nat.beq (f i).val v.val)).getD k.val k
 
+/-- **Example of the tie-and-value map.** For $n = 6$, the tie-and-value map $\varphi$ sends
+$(0, 0, 1, 2, 3, 3)$ to $(5, 1, 0, 1, 2, 3)$; in the paper's one-based values this reads
+$\varphi(1, 1, 2, 3, 4, 4) = (6, 2, 1, 2, 3, 4)$.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, the function `φ` of
+Theorem 30, Example (arXiv:2312.16786v1, Example 4.3). -/
+public theorem peaklessTielessOfNondecreasing_example :
+    peaklessTielessOfNondecreasing 6 ![0, 0, 1, 2, 3, 3] = ![5, 1, 0, 1, 2, 3] := by
+  funext k
+  fin_cases k <;> rfl
+
 end
 
 set_option quotPrecheck false in
@@ -542,14 +557,6 @@ private lemma tieValue_perm {f : Fin n → Fin n} (hf : Monotone f) :
 private lemma tieValue_length {f : Fin n → Fin n} (hf : Monotone f) :
     (ties f ++ values f).length = n := (tieValue_perm hf).length_eq.trans List.length_ofFn
 
-private lemma ofFn_tieValue {f : Fin n → Fin n} (hf : Monotone f) :
-    List.ofFn (peaklessTielessOfNondecreasing n f) = ties f ++ values f := by
-  apply List.ext_getElem (by simp [tieValue_length hf])
-  intro i hi hj
-  rw [List.getElem_ofFn]
-  change (ties f ++ values f).getD i ⟨i, by simpa using hi⟩ = _
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]
-
 private lemma ties_descending (f : Fin n → Fin n) : (ties f).Pairwise (· > ·) := by
   apply List.Pairwise.filter
   rw [List.pairwise_reverse]
@@ -557,6 +564,45 @@ private lemma ties_descending (f : Fin n → Fin n) : (ties f).Pairwise (· > ·
 
 private lemma values_ascending (f : Fin n → Fin n) : (values f).Pairwise (· < ·) :=
   (List.sortedLT_finRange n).pairwise.filter _
+
+private lemma sort_tie_positions (f : Fin n → Fin n) :
+    (Finset.univ.filter (fun i => ∃ j : Fin n, j.val + 1 = i.val ∧ f j = f i)).sort (· ≥ ·) =
+      ties f := by
+  have hs : (ties f).toFinset =
+      Finset.univ.filter (fun i => ∃ j : Fin n, j.val + 1 = i.val ∧ f j = f i) := by
+    ext i
+    simp [mem_ties, tie_iff]
+  have h := ties_descending f
+  rw [← hs]
+  exact (List.toFinset_sort (· ≥ ·) (h.imp fun ht => ne_of_gt ht)).2 (h.imp fun ht => ht.le)
+
+private lemma sort_distinct_values (f : Fin n → Fin n) :
+    (Finset.univ.image f).sort = values f := by
+  have hs : (values f).toFinset = Finset.univ.image f := by
+    ext i
+    simp [mem_values]
+  have h := values_ascending f
+  rw [← hs]
+  exact (List.toFinset_sort (· ≤ ·) (h.imp fun ht => ne_of_lt ht)).2 (h.imp fun ht => ht.le)
+
+/-- **Computing the tie-and-value map as a word.** For a nondecreasing preference map, its
+output word is the decreasing sort of the set of tie positions followed by the increasing
+sort of the image of the preference map. -/
+public theorem ofFn_peaklessTielessOfNondecreasing {n : ℕ} {f : Fin n → Fin n} (hf : Monotone f) :
+    List.ofFn (peaklessTielessOfNondecreasing n f) =
+      (Finset.univ.filter (fun i => ∃ j : Fin n, j.val + 1 = i.val ∧ f j = f i)).sort (· ≥ ·) ++
+        (Finset.univ.image f).sort := by
+  rw [sort_tie_positions, sort_distinct_values]
+  apply List.ext_getElem (by simp [tieValue_length hf])
+  intro i hi hj
+  rw [List.getElem_ofFn]
+  change (ties f ++ values f).getD i ⟨i, by simpa using hi⟩ = _
+  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]
+
+private lemma ofFn_tieValue {f : Fin n → Fin n} (hf : Monotone f) :
+    List.ofFn (peaklessTielessOfNondecreasing n f) = ties f ++ values f := by
+  simpa only [sort_tie_positions, sort_distinct_values] using
+    ofFn_peaklessTielessOfNondecreasing hf
 
 private lemma zero_notMem_ties (f : Fin (n + 1) → Fin (n + 1)) : 0 ∉ ties f := by
   simp [mem_ties, tie_iff]
