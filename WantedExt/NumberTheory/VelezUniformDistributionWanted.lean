@@ -225,7 +225,6 @@ public theorem_wanted isRegularMod_two_iff_of_two_dvd_discr
     (2 : ℤ) ∣ a ∧ (IsRegularMod w 2 ↔ ¬ w 0 ≡ w 1 [ZMOD 2])
 
 
-
 /-- **Lemma 2.2 (iii).** Let `p` be an odd prime and `w` satisfy `w_{n+2} = a w_{n+1} + b w_n`, with
 `D = a² + 4b`. If `p ∤ b`, `p ∤ gcd(w₀, w₁)`, and `(D/p) = 1`, then the characteristic roots `α, β`
 (with `α + β = a`, `αβ = -b`) lie in `ℤ/pℤ`, `αβ ≠ 0`, `w` is `p`-irregular iff `w₁ ≡ α w₀` or
