@@ -11,5 +11,8 @@
 - [Exact solution of the chemical master equation for monomolecular networks](analytic-solution-of-the-cme-for-monomolecular-networks.md)
 - [Stationary distribution of the telegraph model of gene expression](telegraph-two-state-gene-model-stationary-distribution-peccoud-ycart.md)
 - [Stochastic complex balance and deficiency zero](stochastic-complex-balance-and-deficiency-zero/README.md)
+- [First-passage times in the linear framework](first-passage-times-in-the-linear-framework/README.md)
+- [Hierarchic first-order reaction networks](hierarchic-first-order-reaction-networks/README.md)
+- [Linear reaction networks in random environments](linear-reaction-networks-in-random-environments/README.md)
 - [Drift–diffusivity condition for ergodicity and moment bounds](drift-diffusivity-condition-for-ergodicity-and-moment-bounds.md)
 - [Product-form stationary distributions](product-form-stationary-distributions/README.md)
