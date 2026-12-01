@@ -44,6 +44,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.UnitaryConvolution
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentities
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesConvolutionLucasABFibAB
 public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesConvolutionSpecializations
+public import MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesSumNegBPowLucasAB
 
 set_option autoImplicit false
 
@@ -52,24 +53,6 @@ set_option autoImplicit false
 namespace MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesWanted
 
 open MetaMathlibExt (powOmega unitaryConv multiplicativeOfPrimePowers)
-
-/-- **Sums of (a, b)-Lucas numbers weighted by powers of -b.** Let $a, b$ be complex numbers
-with $b \ne 0$, and let $(F_n)$ and $(L_n)$ be the $(a, b)$-Fibonacci and $(a, b)$-Lucas
-numbers. Then for every integer $n \ge 0$,
-$$\sum_{i=0}^{n} (-b)^{n-i} L_{2i+1} = F_{2n+2}
-\quad\text{and}\quad \sum_{i=0}^{n} (-b)^{n-i} L_{2i} = F_{2n+1} + (-b)^n.$$
-
-Source: Emil Daniel Schwab, "Fibonacci Numbers
-via Dirichlet Convolution and Lucas Numbers via
-Unitary Convolution", Theorem 5(a). -/
-theorem_wanted sum_neg_b_pow_lucasAB (a b : ℂ) (hb : b ≠ 0)
-    (n : ℕ) :
-    (∑ i ∈ Finset.range (n + 1),
-        (-b) ^ (n - i) * lucasAB a b (2 * i + 1) =
-      fibAB a b (2 * n + 2)) ∧
-    (∑ i ∈ Finset.range (n + 1),
-        (-b) ^ (n - i) * lucasAB a b (2 * i) =
-      fibAB a b (2 * n + 1) + (-b) ^ n)
 
 /-- **Shifted sums of (a, b)-Lucas numbers weighted by powers of -b.** Let $a, b$ be complex
 numbers with $b \ne 0$, and let $(F_n)$ and $(L_n)$ be the $(a, b)$-Fibonacci and
