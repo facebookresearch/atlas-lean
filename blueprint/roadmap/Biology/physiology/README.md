@@ -14,3 +14,14 @@ experimental scope rather than being asserted as universal mathematical theorems
 - [Gastrointestinal physiology](gastrointestinal-physiology/README.md): electrical coupling, enteric modulation, peristaltic transport, gastric source reconstruction and emptying feedback.
 - [Cellular and cardiac electrophysiology](electrophysiology/README.md): tissue bidomain equations, calcium-cycling maps, folded singularities and formal response-function drift laws.
 - [Renal and epithelial transport](renal-and-epithelial-transport/README.md): ion and water balances, pump–leak equilibria, tubular transport, feedback characteristic equations and constrained concentrating models.
+
+## Further mathematical reading
+
+- [Ion-channel populations and electrical waves in tissue](cellular-and-cardiac-electrophysiology-reading-guide.md)
+- [From a pressure–flow law to a distributed vessel model](circulatory-and-microvascular-hemodynamics-reading-guide.md)
+- [Adaptation of an equilibrium versus compensation of a trajectory](endocrine-and-metabolic-homeostasis-reading-guide.md)
+- [Peristaltic flow and entrainment of electrical rhythms](gastrointestinal-physiology-reading-guide.md)
+- [From age-structured populations to delay and renewal equations](hematopoietic-and-cellular-homeostasis-reading-guide.md)
+- [Microstructural transport and macroscopic stress](muscle-and-tissue-biomechanics-reading-guide.md)
+- [Renal transport: forward balances and inverse spectral estimation](renal-and-epithelial-transport-reading-guide.md)
+- [Bulk ventilation versus flow heterogeneity](respiratory-physiology-reading-guide.md)
