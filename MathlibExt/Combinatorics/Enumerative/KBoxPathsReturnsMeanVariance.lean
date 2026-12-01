@@ -14,13 +14,13 @@ import Mathlib.Tactic.LinearCombination
 import MathlibExt.RingTheory.PowerSeries.LagrangeBurmannCoefficient
 
 /-!
-# Mean and variance of the number of returns of $k$-box paths
+# Counts, mean and variance of the number of returns of $k$-box paths
 
-The main result is `kBoxPaths_returns_mean_variance`: the mean and variance of
-the number of returns over the $k$-box paths of size $n$. It is proved by
-differentiating the functional equation for the returns generating function
-with respect to the return-marking variable and extracting coefficients with
-the Lagrange–Bürmann formula for the augmented Dyck generating function.
+Evaluating the returns generating function at one and extracting its coefficients gives
+the total count of paths of a given size. The same coefficient formula, after differentiating
+the functional equation in the return-marking variable, gives the mean and variance of the
+number of returns. The coefficient extraction uses the Lagrange–Bürmann formula for the
+augmented Dyck generating function.
 -/
 
 namespace MetaMathlibExt
@@ -495,9 +495,83 @@ private theorem coeff_eval_derivT_derivT_returnGF (k N : ℕ) :
   rw [coeff_map, coeff_derivT, coeff_derivT, coeff_returnGF]
   simp [ev1, eval_derivative_derivative_X_pow]
 
+-- The total count is the return-marked series evaluated at one, before differentiation.
+private theorem card_kBoxPaths_rat_succ {k N : ℕ} (hk : 1 ≤ k) :
+    ((kBoxPaths k (N + 1)).card : ℚ) =
+      ((k + 1 : ℕ) : ℚ) / (((k + 2) * (N + 1) - 1 : ℕ) : ℚ) *
+        (((k + 2) * (N + 1) - 1).choose N : ℚ) := by
+  have hcoeff : ((kBoxPaths k (N + 1)).card : ℚ) =
+      coeff N (dyckGF (k + 1) ^ (k + 1)) := by
+    rw [← coeff_eval_returnGF, eval_returnGF hk, coeff_succ_X_mul]
+  have hF := coeff_dyckGF_pow (k := k) (m := k + 1) (N := N) hk (by omega)
+  have e : (k + 2) * N + (k + 1) = (k + 2) * (N + 1) - 1 := by
+    have e2 : (k + 2) * (N + 1) = (k + 2) * N + (k + 2) := by ring
+    omega
+  rw [e] at hF
+  have hcast : (↑k + 2) * (↑N : ℚ) + ↑(k + 1) =
+      (((k + 2) * (N + 1) - 1 : ℕ) : ℚ) := by
+    rw [Nat.cast_sub (by omega : 1 ≤ (k + 2) * (N + 1))]
+    push_cast
+    ring
+  rw [hcoeff, hF, hcast]
+
 end kBoxPaths_returns_mean_variance
 
 open kBoxPaths_returns_mean_variance PowerSeries
+
+/-- **Number of $k$-box paths of size $n$.** Let $k \ge 1$ and $n \ge 1$, and let $f_{k,n}$ be
+the number of $k$-box paths of size $n$. Then
+$$
+((k+2)n - 1) \, f_{k,n} = \binom{(k+2)n - 1}{n},
+$$
+and if moreover $n \ge 2$, then
+$$
+(n - 1) \, f_{k,n} = (k+1) \binom{(k+2)n - 2}{n - 2}.
+$$
+
+The source also identifies $f_{k,n}$ with the number of $(k+1)$-tuples of $(k+2)$-ary trees
+with $n - 1$ nodes; that identification is not part of this statement.
+
+Source: Zhang and Zhuang, *A Subfamily of Skew Dyck Paths Related to `k`-ary
+Trees*, Journal of Integer Sequences 27 (2024), Article 24.2.4, Theorem 5
+(`jis-2024-24.2.4-thm-5`). -/
+public theorem card_kBoxPaths {k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
+    ((k + 2) * n - 1) * (kBoxPaths k n).card = ((k + 2) * n - 1).choose n ∧
+      (2 ≤ n → (n - 1) * (kBoxPaths k n).card = (k + 1) * ((k + 2) * n - 2).choose (n - 2)) := by
+  obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
+  let d := (k + 2) * (N + 1) - 1
+  have hsplit : (k + 2) * (N + 1) = (k + 1) * (N + 1) + (N + 1) := by ring
+  have hd : d = (k + 1) * (N + 1) + N := by dsimp [d]; omega
+  have hprod : 0 < (k + 1) * (N + 1) := by positivity
+  have hdpos : 0 < d := by omega
+  have hdQ : (d : ℚ) ≠ 0 := by exact_mod_cast hdpos.ne'
+  have hRat := card_kBoxPaths_rat_succ (N := N) hk
+  change ((kBoxPaths k (N + 1)).card : ℚ) =
+      ((k + 1 : ℕ) : ℚ) / (d : ℚ) * (d.choose N : ℚ) at hRat
+  rw [div_mul_eq_mul_div] at hRat
+  have hcount : d * (kBoxPaths k (N + 1)).card = (k + 1) * d.choose N := by
+    rw [mul_comm d]
+    exact_mod_cast (eq_div_iff hdQ).mp hRat
+  constructor
+  · change d * (kBoxPaths k (N + 1)).card = d.choose (N + 1)
+    apply mul_right_cancel₀ (Nat.succ_ne_zero N)
+    calc
+      _ = ((k + 1) * d.choose N) * (N + 1) := congrArg (· * (N + 1)) hcount
+      _ = d.choose N * (d - N) := by rw [hd, Nat.add_sub_cancel]; ring
+      _ = _ := (Nat.choose_succ_right_eq d N).symm
+  · intro hN
+    change (N + 1 - 1) * (kBoxPaths k (N + 1)).card =
+      (k + 1) * ((k + 2) * (N + 1) - 2).choose (N + 1 - 2)
+    have hsub : (k + 2) * (N + 1) - 2 = d - 1 := by dsimp [d]; omega
+    rw [Nat.add_sub_cancel, hsub, show N + 1 - 2 = N - 1 by omega]
+    have hc := Nat.add_one_mul_choose_eq (d - 1) (N - 1)
+    rw [show d - 1 + 1 = d by omega, show N - 1 + 1 = N by omega] at hc
+    apply mul_left_cancel₀ hdpos.ne'
+    calc
+      d * (N * (kBoxPaths k (N + 1)).card) = N * (d * (kBoxPaths k (N + 1)).card) := by ring
+      _ = N * ((k + 1) * d.choose N) := by rw [hcount]
+      _ = (k + 1) * (d.choose N * N) := by ring
+      _ = d * ((k + 1) * (d - 1).choose (N - 1)) := by rw [← hc]; ring
 
 /-- **Mean and variance of the number of returns of $k$-box paths.** Let $k \ge 1$ and $n \ge 1$,
 and let $R(\mu)$ be the number of returns (steps ending on the $x$-axis) of a path $\mu$. The
@@ -567,23 +641,11 @@ public theorem kBoxPaths_returns_mean_variance {k n : ℕ} (hk : 1 ≤ k) (hn : 
     exact hD3ne
   have hk1ne' : (k : ℚ) + 1 ≠ 0 := by positivity
   have hk2ne' : (k : ℚ) + 2 ≠ 0 := by positivity
-  -- The total count, from the first moment series.
+  -- The total count is shared with Theorem 5.
   have hA : ((kBoxPaths k (N + 1)).card : ℚ) =
       ((k + 1 : ℕ) : ℚ) / (((k + 2) * (N + 1) - 1 : ℕ) : ℚ) * C0 := by
-    have hcoeff : ((kBoxPaths k (N + 1)).card : ℚ) =
-        coeff N (dyckGF (k + 1) ^ (k + 1)) := by
-      rw [← coeff_eval_returnGF, eval_returnGF hk, coeff_succ_X_mul]
-    have hF := coeff_dyckGF_pow (k := k) (m := k + 1) (N := N) hk (by omega)
-    have e : (k + 2) * N + (k + 1) = (k + 2) * (N + 1) - 1 := by
-      have e2 : (k + 2) * (N + 1) = (k + 2) * N + (k + 2) := by ring
-      omega
-    rw [e] at hF
-    have hcast : (↑k + 2) * (↑N : ℚ) + ↑(k + 1) =
-        (((k + 2) * (N + 1) - 1 : ℕ) : ℚ) := by
-      rw [Nat.cast_sub (by omega : 1 ≤ (k + 2) * (N + 1))]
-      push_cast
-      ring
-    rw [hcoeff, hF, ← hC0, hcast]
+    rw [hC0]
+    exact card_kBoxPaths_rat_succ hk
   -- A ratio of binomial coefficients.
   have hR1 : (((k + 2) * (N + 1)).choose N : ℚ) =
       (((k + 2) * (N + 1) : ℕ) : ℚ) / (((k + 1) * (N + 1) + 1 : ℕ) : ℚ) * C0 := by
