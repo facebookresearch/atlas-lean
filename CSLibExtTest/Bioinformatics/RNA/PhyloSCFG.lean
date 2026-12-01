@@ -152,12 +152,17 @@ example : IsPredictedStructure (cherry 0) 0 π₁ 0 π₂ prior₀ 2 xPair {(0, 
     norm_num
   · exact le_rfl
 
-/-- The score of the columns `false`, `false` is `log (7/10) < 0`. -/
-example : foldPotentialScore (cherry 0) 0 π₁ 0 π₂ prior₀ 1 2 xSame = Real.log (7 / 10) := by
+/-- The score of the columns `false`, `false` is `log (7/10)`. -/
+theorem foldPotentialScore_xSame :
+    foldPotentialScore (cherry 0) 0 π₁ 0 π₂ prior₀ 1 2 xSame = Real.log (7 / 10) := by
   rw [foldPotentialScore, marginalProb_eq_sum_structures, sum_structures_two,
     jointProb_xSame_empty, jointProb_xSame_pair,
     background_two xSame false false (by funext; simp [xSame]) (by funext; simp [xSame])]
   norm_num
+
+example : foldPotentialScore (cherry 0) 0 π₁ 0 π₂ prior₀ 1 2 xSame < 0 := by
+  rw [foldPotentialScore_xSame]
+  exact Real.log_neg (by norm_num) (by norm_num)
 
 /-- For the columns `false`, `false` the predicted structure is empty. -/
 example : IsPredictedStructure (cherry 0) 0 π₁ 0 π₂ prior₀ 2 xSame ∅ := by

@@ -75,9 +75,10 @@ empty, and scores the alignment by the **fold potential score**
 * `marginalProb_background`: the background likelihood is `w ∏_{i < L} P(x i | T, Q₁)`.
 * `exists_isPredictedStructure`: a predicted structure exists; `isStructure_empty`: the empty
   structure is a candidate.
-* `columnLik_pos`, `marginalProb_pos`, `foldPotentialScore_eq_log_sub_log`: with positive rates,
-  branch lengths, root distributions and priors, both likelihoods are positive and the score is
-  the log-likelihood ratio.
+* `columnLik_pos`, `marginalProb_pos`, `foldPotentialScore_eq_log_sub_log`: with positive
+  off-diagonal rates, branch lengths and root distributions, a nonnegative fRNA prior that is
+  positive on the empty structure and `w > 0`, both likelihoods are positive and the score is the
+  log-likelihood ratio.
 * `foldPotentialScore_eq_log_sum_pairRatio`: the single-nucleotide likelihoods cancel, and the
   score depends on the alignment only through the ratios
   `P(x i, x j | T, Q₂) / (P(x i | T, Q₁) P(x j | T, Q₁))` of the candidate pairs.
@@ -238,28 +239,27 @@ def IsPredictedStructure (prior : Finset (ℕ × ℕ) → ℝ) (L : ℕ) (x : �
 `fps(x) = log (P(x | φ_fRNA) / P(x | φ_bg))`, of the alignment `x` of `L` columns (the column
 at position `i < L` is `x i : Lf → B`, the nucleotides at the leaves of the tree `T` with branch
 lengths; positions `0, …, L - 1`). Both likelihoods are phylo-SCFG likelihoods `marginalProb`,
-`P(x | φ) = ∑_σ P(σ | φ) ∏_{i unpaired} P(x i | T, Q₁) ∏_{(i, j) ∈ σ} P(x i, x j | T, Q₂)` over the
-secondary structures `σ` on the positions (`IsStructure (fun _ _ : Unit => True) 0
-(List.replicate L ())`), with the same column likelihoods `columnLik`: Felsenstein's likelihood
-of the leaf states on `T` under the continuous-time Markov model with rate matrix `Q₁` and root
-distribution `π₁` on the nucleotides `B` (four states for RNA) for a column, and with rate matrix
-`Q₂` and root distribution `π₂` on the di-nucleotides `B × B` (then sixteen states) for the pair
-of columns `(x i l, x j l)`. The two
-models differ in their structure priors `P(σ | φ)`: the fRNA model, made of a structural
-component (folds, whose first and last bases pair) and a non-structural one, has the prior
-`prior` on all secondary structures, and the background model, the non-structural component
-alone, generates only the empty structure, with prior `w`, so that
-`P(x | φ_bg) = w ∏_{i < L} P(x i | T, Q₁)` (`marginalProb_background`). Division and `Real.log`
-follow Lean's conventions (`a / 0 = 0`, `Real.log 0 = 0`, `Real.log a = Real.log |a|`): when both
-likelihoods are positive, this is the log-likelihood ratio (`foldPotentialScore_eq_log_sub_log`),
-and it is `0` when either is `0`. -/
+`P(x | φ) = ∑_σ P(σ | φ) ∏_{i unpaired} P(x i | T, Q₁) ∏_{(i, j) ∈ σ} P(x i, x j | T, Q₂)` over
+the secondary structures `σ` on the positions (`IsStructure (fun _ _ : Unit => True) 0
+(List.replicate L ())`), with the same column likelihoods `columnLik`, hence the same nucleotide
+composition: Felsenstein's likelihood of the leaf states on `T` under the continuous-time Markov
+model with rate matrix `Q₁` and root distribution `π₁` on the nucleotides `B` (four states for
+RNA) for a column, and with rate matrix `Q₂` and root distribution `π₂` on the di-nucleotides
+`B × B` (then sixteen states) for the pair of columns `(x i l, x j l)`. The two models differ in
+their structure priors `P(σ | φ)`: the fRNA model, made of a structural component (folds, whose
+first and last bases pair) and a non-structural one, has the prior `prior` on all secondary
+structures, and the background model, the non-structural component alone, generates only the
+empty structure, with prior `w`, so that `P(x | φ_bg) = w ∏_{i < L} P(x i | T, Q₁)`
+(`marginalProb_background`). Division and `Real.log` follow Lean's conventions (`a / 0 = 0`,
+`Real.log 0 = 0`, `Real.log a = Real.log |a|`): when both likelihoods are positive, this is the
+log-likelihood ratio (`foldPotentialScore_eq_log_sub_log`), and it is `0` when either is `0`. -/
 noncomputable def foldPotentialScore (prior : Finset (ℕ × ℕ) → ℝ) (w : ℝ) (L : ℕ)
     (x : ℕ → Lf → B) : ℝ :=
   Real.log (marginalProb T Q₁ π₁ Q₂ π₂ prior L x /
     marginalProb T Q₁ π₁ Q₂ π₂ (fun σ => if σ = ∅ then w else 0) L x)
 
-/-- The fold potential score per column, `foldPotentialScore / L`, the length-normalized score
-that ranks candidates of different lengths (`0` for `L = 0`). -/
+/-- The fold potential score per column, `foldPotentialScore / L`: the score normalized by the
+length `L` of the alignment, to rank candidates of different lengths (`0` for `L = 0`). -/
 noncomputable def normalizedFoldPotentialScore (prior : Finset (ℕ × ℕ) → ℝ) (w : ℝ) (L : ℕ)
     (x : ℕ → Lf → B) : ℝ :=
   foldPotentialScore T Q₁ π₁ Q₂ π₂ prior w L x / L
@@ -370,8 +370,8 @@ theorem jointProb_eq_mul_prod_div {prior : Finset (ℕ × ℕ) → ℝ} {L : ℕ
       prior σ * (∏ i ∈ range L, columnLik T Q₁ π₁ (x i)) *
         ∏ p ∈ σ, columnLik T Q₂ π₂ (fun l => (x p.1 l, x p.2 l)) /
           (columnLik T Q₁ π₁ (x p.1) * columnLik T Q₁ π₁ (x p.2)) := by
-  set e : ℕ → ℝ := fun i => columnLik T Q₁ π₁ (x i) with he
-  set f : ℕ × ℕ → ℝ := fun p => columnLik T Q₂ π₂ (fun l => (x p.1 l, x p.2 l)) with hf
+  set e : ℕ → ℝ := fun i => columnLik T Q₁ π₁ (x i)
+  set f : ℕ × ℕ → ℝ := fun p => columnLik T Q₂ π₂ (fun l => (x p.1 l, x p.2 l))
   change prior σ * (∏ i ∈ range L with ∀ p ∈ σ, p.1 ≠ i ∧ p.2 ≠ i, e i) * ∏ p ∈ σ, f p =
     prior σ * (∏ i ∈ range L, e i) * ∏ p ∈ σ, f p / (e p.1 * e p.2)
   -- The paired positions are the union of the pairs, which are disjoint.
