@@ -44,11 +44,25 @@ namespace WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
 
 open MeasureTheory ProbabilityTheory
 open MathlibExt.Probability.Statistics.Measurement (sampleRank)
+open MathlibExt.Probability.Statistics
 
 /-- **Signed-rank statistic.** The statistic `W⁺`, the sum over the positive `x_i` of the rank
 `sampleRank (fun j => |x j|) i = 1 + #{j | |x_j| < |x_i|}` of `|x_i|`. -/
 noncomputable def signedRankStatistic {n : ℕ} (x : Fin n → ℝ) : ℕ :=
   ∑ i ∈ Finset.univ.filter (fun i => 0 < x i), sampleRank (fun j => |x j|) i
+
+/-- **Number of subsets with a given sum.** Moved to
+`MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments.subsetSumCount`. -/
+@[deprecated MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments.subsetSumCount
+  (since := "2026-12-02")]
+def subsetSumCount := MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments.subsetSumCount
+
+/-- **Moments and symmetry of the null law.** Moved to
+`MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments.subsetSum_moments_symm`. -/
+@[deprecated MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments.subsetSum_moments_symm
+  (since := "2026-12-02")]
+alias subsetSum_moments_symm :=
+  MathlibExt.Probability.Statistics.WilcoxonSubsetSumMoments.subsetSum_moments_symm
 
 /-- **Exact null law of the signed-rank statistic.** Let `μ` be a probability
 measure and `D_1, …, D_n : Ω → ℝ` independent measurable random variables, each with a law that
@@ -61,7 +75,8 @@ public theorem_wanted measureReal_signedRankStatistic_eq {Ω : Type*} [Measurabl
     (μ : Measure Ω) [IsProbabilityMeasure μ] {n : ℕ} (D : Fin n → Ω → ℝ)
     (hD : ∀ i, Measurable (D i)) (hind : iIndepFun D μ) (hcont : ∀ i, NoAtoms (μ.map (D i)))
     (hsymm : ∀ i, μ.map (D i) = μ.map (fun ω => -D i ω)) (t : ℕ) :
-    μ.real {ω | signedRankStatistic (fun i => D i ω) = t} = subsetSumCount n t / (2 : ℝ) ^ n
+    μ.real {ω | signedRankStatistic (fun i => D i ω) = t} =
+      WilcoxonSubsetSumMoments.subsetSumCount n t / (2 : ℝ) ^ n
 
 /-- **Wilcoxon's normal null.** Let `μ` be a probability measure, `σ² > 0`, and
 `D_1, …, D_n : Ω → ℝ` independent measurable random variables, each Gaussian with mean `0` and
@@ -73,7 +88,8 @@ public theorem_wanted measureReal_signedRankStatistic_eq_of_gaussian {Ω : Type*
     [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] {n : ℕ} (D : Fin n → Ω → ℝ)
     (hD : ∀ i, Measurable (D i)) (hind : iIndepFun D μ) (σsq : NNReal) (hσ : 0 < σsq)
     (hlaw : ∀ i, μ.map (D i) = gaussianReal 0 σsq) (t : ℕ) :
-    μ.real {ω | signedRankStatistic (fun i => D i ω) = t} = subsetSumCount n t / (2 : ℝ) ^ n
+    μ.real {ω | signedRankStatistic (fun i => D i ω) = t} =
+      WilcoxonSubsetSumMoments.subsetSumCount n t / (2 : ℝ) ^ n
 
 /-- **Wilcoxon's worked cases.** For `15` pairs, `∑_{t ≤ 24} c_15(t) = 676`, so
 `P(W⁺ ≤ 24) = 676 / 32768 ≈ 0.0206`, inside the source's range `[0.019, 0.054]`; for `8` pairs,
@@ -82,7 +98,7 @@ public theorem_wanted measureReal_signedRankStatistic_eq_of_gaussian {Ω : Type*
 Sources: F. Wilcoxon, "Individual comparisons by ranking methods", Biometrics Bull. 1 (1945) 80–83,
 Table II and the worked examples. -/
 public theorem_wanted subsetSumCount_examples :
-    ∑ t ∈ Finset.range 25, subsetSumCount 15 t = 676 ∧
-      ∑ t ∈ Finset.range 4, subsetSumCount 8 t = 5
+    ∑ t ∈ Finset.range 25, WilcoxonSubsetSumMoments.subsetSumCount 15 t = 676 ∧
+      ∑ t ∈ Finset.range 4, WilcoxonSubsetSumMoments.subsetSumCount 8 t = 5
 
 end WantedExt.Probability.Statistics.WilcoxonSignedRankWanted
