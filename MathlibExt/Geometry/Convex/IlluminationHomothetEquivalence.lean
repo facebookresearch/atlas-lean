@@ -27,6 +27,9 @@ equivalent. The proof uses interior translates and chooses a common contraction 
   (2018), pp. 1–30, §1. Preprint: https://arxiv.org/abs/1602.06040v2.
 * Vladimir Boltyanski, Horst Martini, and Petru S. Soltan, *Excursions into Combinatorial Geometry*,
   Springer (1997), §34, cited by Bezdek and Khan for the covering and illumination equivalences.
+* The antitone open-cover argument adapts the proof of
+  `coveredByTranslates_of_illuminatedByDirections` in
+  `MathlibExt.Geometry.Convex.IlluminationInteriorCovering`.
 -/
 
 namespace ConvexCovering
