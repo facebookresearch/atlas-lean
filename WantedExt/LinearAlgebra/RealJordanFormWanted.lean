@@ -68,11 +68,12 @@ noncomputable def powerNullity {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : �
   Module.finrank ℝ (LinearMap.ker (Matrix.toLinAlgEquiv' (A ^ k)))
 
 /-- **Real Jordan form.** A real endomorphism has a basis with real Jordan blocks and
-real blocks for conjugate pairs. In *every* such presentation, the block multiplicity at
-a positive length is the second difference of the nullities of the powers of the
-appropriate factor, with a factor of two for the nonreal case. Every complex Jordan
-presentation of the same matrix gives the same multiplicity at a real root, and one
-block at each of the two conjugate roots for every real conjugate-pair block.
+real blocks for conjugate pairs. In *every* such presentation, at a positive length `k`,
+the number of real blocks at `a` is `2 dₖ - dₖ₋₁ - dₖ₊₁`, where `dⱼ` is the nullity of
+`(A - a I)^j`. For `b > 0`, twice the number of conjugate-pair blocks at `a ± b I` is
+`2 Dₖ - Dₖ₋₁ - Dₖ₊₁`, where `Dⱼ` is the nullity of `((A - a I)^2 + b^2 I)^j`.
+Every complex Jordan presentation of the same matrix gives the same multiplicity at a
+real root, and one block at each of the two conjugate roots for every real conjugate-pair block.
 
 Source: J. Labute, *The real Jordan canonical form and the rational canonical form*,
 MATH 251, the theorem on the real Jordan canonical form. -/
