@@ -18,10 +18,12 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Multiset.Powerset
 public import Mathlib.Order.Interval.Finset.Nat
 public import MathlibExt.Combinatorics.Enumerative.AscentToDescentRearrangement
+public import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionEnds
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionLastEntry
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionPeaklessTieless
 public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatistics
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionValleyPlateau
 public import MathlibExt.Combinatorics.FineNumber
 
 /-!
@@ -267,26 +269,6 @@ public theorem_wanted unique_statEnc_sorted_form (n : ℕ) (f : Fin n → Fin n)
     (hβf : Finset.univ.val.map β = Finset.univ.val.map f) :
     IsAstarTstar (statEnc n β)
 
-/-- **Valley plateaus of a uniquely encoded parking function equal $1$.** For a map
-$g : \{0, \dots, n-1\} \to \{0, \dots, n-1\}$, its statistic encoding is the word of length
-$n - 1$ whose $k$-th letter, for $1 \le k \le n - 1$, is $<$, $=$ or $>$ according as
-$g(k-1) < g(k)$, $g(k-1) = g(k)$ or $g(k-1) > g(k)$. Let $f$ be a parking function of length $n$
-such that every parking function of length $n$ with the same statistic encoding as $f$ equals
-$f$, and write $\alpha_k = f(k-1) + 1$ for $1 \le k \le n$. If $2 \le i \le j \le n - 1$,
-$\alpha_{i-1} > \alpha_i$, $\alpha_k = \alpha_i$ for every $k$ with $i \le k \le j$, and
-$\alpha_j < \alpha_{j+1}$, then $\alpha_k = 1$ for every $k$ with $i \le k \le j$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 51
-(`jis-2024-24.8.6-lem-51`). -/
-public theorem_wanted unique_statEnc_valley_plateau_eq_one (n : ℕ) (f : Fin n → Fin n)
-    (hf : IsParkingFunction n f)
-    (huniq : ∀ g : Fin n → Fin n, IsParkingFunction n g → statEnc n g = statEnc n f → g = f)
-    (a b c d : Fin n) (hab : a.val + 1 = b.val) (hbc : b ≤ c) (hcd : c.val + 1 = d.val)
-    (hfa : f b < f a) (hconst : ∀ k : Fin n, b ≤ k → k ≤ c → f k = f b) (hfd : f c < f d) :
-    ∀ k : Fin n, b ≤ k → k ≤ c → (f k : ℕ) = 0
-
 /-- **Statistic encodings with a unique parking function.** The statistic encoding of a parking
 function $(a_1, \dots, a_n)$ is the word $w_1 \cdots w_{n-1}$ over $\{A, D, T\}$ with $w_i = A$ if
 $a_i < a_{i+1}$, $w_i = D$ if $a_i > a_{i+1}$ and $w_i = T$ if $a_i = a_{i+1}$. For every
@@ -436,26 +418,6 @@ public theorem_wanted exists_dyckWord_standardYoungTableau_bijOn (n : ℕ) :
         {T | (∀ c ∈ twoRowShape n,
             ∀ c' ∈ twoRowShape n, T c.1 c.2 = T c'.1 c'.2 → c = c') ∧
           ∀ c ∈ twoRowShape n, 1 ≤ T c.1 c.2 ∧ T c.1 c.2 ≤ 2 * n}
-
-/-- **Dyck words and nondecreasing parking functions.** For every $n$ there is a map $g$ from Dyck
-words to maps $\{0, \dots, n-1\} \to \{0, \dots, n-1\}$ such that, for every Dyck word $w$ of
-semilength $n$ and every $i < n$, $g(w)(i)$ is the number of down steps $D$ of $w$ before its
-$(i+1)$st up step $U$, and $g$ restricts to a bijection from the Dyck words of semilength $n$
-onto the nondecreasing parking functions of length $n$.
-
-With one-based entries, the $i$th entry of the parking function is one plus the number of $D$s
-before the $i$th $U$.
-
-Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
-Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
-Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
-Lemma 23 (`jis-2024-24.8.6-lem-23`). -/
-public theorem_wanted exists_dyckWord_nondecreasing_parkingFunction_bijOn (n : ℕ) :
-    ∃ g : DyckWord → Fin n → Fin n,
-      (∀ w : DyckWord, w.semilength = n → ∀ (i : Fin n) (k : ℕ),
-        w.toList[k]? = some DyckStep.U → (w.toList.take k).count DyckStep.U = i.val →
-        ((g w i : Fin n) : ℕ) = (w.toList.take k).count DyckStep.D) ∧
-      Set.BijOn g {w | w.semilength = n} ↑(ndpfSet n)
 
 /-- **Peakless parking functions with $n - 2$ ties.** For every $n \ge 2$, the number of parking
 functions $(a_1, \dots, a_n)$ of length $n$ that have no peaks (no $i$ with $a_{i-1} < a_i$ and
