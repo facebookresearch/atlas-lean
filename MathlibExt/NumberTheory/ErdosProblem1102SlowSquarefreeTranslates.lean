@@ -78,6 +78,29 @@ theorem hasPropertyP_iff_finite_succ_shift {A : Set ℕ} :
   · intro h n hn
     simpa only [Nat.sub_add_cancel hn] using h (n - 1)
 
+/-- **A division-free criterion for arbitrarily slow growth.** Equivalently, every nowhere-zero
+natural-valued rate `f` tending to infinity admits a strictly increasing property-P sequence `A`
+with `A j ≤ j * f j` at every positive index `j`. The quotient bound at zero is automatic. -/
+theorem arbitrarilySlowP_iff_mul_bound :
+    arbitrarilySlowP ↔
+      ∀ (f : ℕ → ℕ) (_ : Tendsto f atTop atTop) (_ : ∀ n, f n ≠ 0),
+        ∃ A : ℕ → ℕ, StrictMono A ∧ HasPropertyP (Set.range A) ∧
+          ∀ j > 0, A j ≤ j * f j := by
+  constructor
+  · intro h f hf hpos
+    obtain ⟨A, hmono, hP, hbound⟩ := h f hf hpos
+    refine ⟨A, hmono, hP, fun j hj ↦ ?_⟩
+    have h := (div_le_iff₀ (Nat.cast_pos.mpr hj : (0 : ℝ) < j)).mp (hbound j)
+    rw [mul_comm] at h
+    exact_mod_cast h
+  · intro h f hf hpos
+    obtain ⟨A, hmono, hP, hbound⟩ := h f hf hpos
+    refine ⟨A, hmono, hP, fun j ↦ ?_⟩
+    rcases Nat.eq_zero_or_pos j with rfl | hj
+    · simp
+    rw [div_le_iff₀ (Nat.cast_pos.mpr hj), mul_comm, ← Nat.cast_mul, Nat.cast_le]
+    exact hbound j hj
+
 end
 
 private noncomputable def primeSquare (i : ℕ) : ℕ := (Nat.nth Nat.Prime i) ^ 2
