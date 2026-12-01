@@ -29,8 +29,9 @@ occurrences of each gapped subsequence, not just distinct subsequences. The expe
 of their raw count vectors' squared Euclidean distance. At unequal last positions only the
 larger position must be fresh. A common position at *different* ranks is not a matched rank.
 
-The main text divides the squared distance by `n.choose (2*t-1)`; the supplement divides by
-twice that binomial coefficient. We use neither normalization and make no asymptotic claim.
+When `n.choose (2*t-1)` is nonzero, the main text divides the squared distance by this binomial
+coefficient; the supplement divides by twice that coefficient. We use neither normalization and
+make no asymptotic claim.
 -/
 
 @[expose] public section
