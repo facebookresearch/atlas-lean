@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/Combinatorics/Enumerative/FibStepConvolutionCompProdSumEven.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "51fea236ce6aae175b62bad267ce46fca80ec8f7884d8045a79c91d57d5e08d1", "rationale": "Moved `compProdSum` from WantedExt/Combinatorics/Enumerative/FibStepConvolutionWanted.lean when `compProdSum_even` was proved, preserving their names, definitions and statements. Also: Move and prove the four-fold composition-product convolution; make its existing coefficient bridge public. Also: Correct the attribution of the four-fold proof and rename the public cast lemma with an implicit tuple length. Also: Prove the triple convolution of orders 2, 4 and 5 using the public coefficient bridge."}
+  ]
+}
