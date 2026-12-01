@@ -18,6 +18,13 @@ import Mathlib.Data.Nat.Choose.Sum
 
 Appending a half-coordinate relates the two nearest-integer sums to floor and ceiling sums.
 All four sums are periodic in each coordinate when there are at least two coordinates.
+
+## References
+
+* Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+  *Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+  Functions*, INTEGERS 25 (2025), Article A45, pp. 1–37, Lemmas 1–2 (pp. 7–9).
+  https://math.colgate.edu/~integers/z45/z45.pdf
 -/
 
 namespace MetaMathlibExt
@@ -128,5 +135,64 @@ public theorem inclExclLikeSum_relations_and_periodic {n : ℕ} (hn : 2 ≤ n)
     · exact round_add_intCast _ _
     · obtain rfl := Set.mem_singleton_iff.mp h
       simpa only [add_sub_right_comm] using Int.ceil_add_intCast (t - 1 / 2) q
+
+namespace inclExclLikeSum_relations_and_periodic
+
+-- Rewrite the sign as `(-1)^ℓ * (-1)^|T|` to use the finite difference in `alternating_snoc`.
+private theorem tverbergSum_eq_alternating {ℓ : ℕ} (F : ℝ → ℤ) (a : Fin ℓ → ℤ) (m : ℕ) (k : ℤ) :
+    tverbergSum F a m k = (-1) ^ ℓ *
+      alternating Finset.univ (fun i => (a i : ℝ) / m) (fun t => F (t + (k : ℝ) / m)) := by
+  rw [tverbergSum, alternating, Finset.powerset_univ, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun T _ => ?_
+  have hT : T.card ≤ ℓ := by simpa using Finset.card_le_univ T
+  have hsign : (-1 : ℤ) ^ (ℓ + T.card) = (-1) ^ (ℓ - T.card) := by
+    rw [show ℓ + T.card = (ℓ - T.card) + 2 * T.card by omega, pow_add, pow_mul]
+    norm_num
+  rw [Int.cast_add, Int.cast_sum, add_div, ← mul_assoc, ← pow_add, hsign, add_comm]
+  simp only [div_eq_mul_inv, Finset.sum_mul]
+
+end inclExclLikeSum_relations_and_periodic
+
+open inclExclLikeSum_relations_and_periodic in
+/-- **Tverberg's sum in terms of the inclusion-exclusion-like sum.** Let $F$ be one of
+$\lfloor \cdot \rfloor$, $\lceil \cdot \rceil$, $r^+(y) = \lfloor y + 1/2 \rfloor$ and
+$r^-(y) = \lceil y - 1/2 \rceil$. For real numbers $x_1, \dots, x_n$ let
+$g(x_1, \dots, x_n) =
+\sum_{\emptyset \ne U \subseteq \{1, \dots, n\}} (-1)^{|U| - 1} F(\sum_{i \in U} x_i)$
+be the inclusion-exclusion-like sum of $F$. For every natural number $\ell$, integers
+$a_1, \dots, a_\ell$, a natural number $m$ and an integer $k$, let
+$f(a, m, k) =
+\sum_{U \subseteq \{1, \dots, \ell\}} (-1)^{\ell - |U|} F((k + \sum_{i \in U} a_i)/m)$
+be Tverberg's sum of $F$, with $x/0 = 0$. Then
+$f(a, m, 0) = (-1)^{\ell+1} g(a_1/m, \dots, a_\ell/m)$ and
+$f(a, m, k) = (-1)^{\ell} g(a_1/m, \dots, a_\ell/m, k/m) + (-1)^{\ell+1} g(a_1/m, \dots, a_\ell/m)$.
+
+The paper assumes $\ell \ge 2$ and $m \ge 1$; the identities hold without these hypotheses.
+
+Source: Kritkhajohn Onphaeng, Tammatada Khemaratchatakumthorn, Prapanpong Pongsriiam,
+*Inequalities for Inclusion-Exclusion-Like Sums Involving the Ceiling and the Nearest Integer
+Functions*, INTEGERS 25 (2025), Article A45, Lemma 2. -/
+public theorem tverbergSum_eq_inclExclLikeSum {ℓ : ℕ} (F : ℝ → ℤ)
+    (hF : F ∈ ({Int.floor, Int.ceil, round, fun y : ℝ => ⌈y - 1 / 2⌉} : Set (ℝ → ℤ)))
+    (a : Fin ℓ → ℤ) (m : ℕ) :
+    tverbergSum F a m 0 = (-1) ^ (ℓ + 1) * inclExclLikeSum F (fun i => (a i : ℝ) / m) ∧
+      ∀ k : ℤ, tverbergSum F a m k =
+        (-1) ^ ℓ * inclExclLikeSum F (Fin.snoc (fun i => (a i : ℝ) / m) ((k : ℝ) / m)) +
+          (-1) ^ (ℓ + 1) * inclExclLikeSum F (fun i => (a i : ℝ) / m) := by
+  have h₀ : F 0 = 0 := by
+    rcases hF with rfl | rfl | rfl | h
+    · simp
+    · simp
+    · simp
+    · obtain rfl := Set.mem_singleton_iff.mp h
+      norm_num
+  constructor
+  · rw [tverbergSum_eq_alternating, inclExclLikeSum_eq]
+    simp [h₀, pow_succ]
+  · intro k
+    simp only [tverbergSum_eq_alternating, inclExclLikeSum_eq, h₀, zero_sub]
+    rw [alternating_snoc]
+    simp only [alternating, mul_sub, Finset.sum_sub_distrib, pow_succ]
+    ring
 
 end MetaMathlibExt

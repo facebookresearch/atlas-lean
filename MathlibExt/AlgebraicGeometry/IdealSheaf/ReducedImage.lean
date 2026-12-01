@@ -30,7 +30,7 @@ theoretic image is the reduced induced closed subscheme on that closure.
 
 ## References
 
-* The Stacks Project, Lemma 29.6.1 (Tag 01R5), the scheme theoretic image; Lemma 29.6.3
+* The Stacks Project, Lemma 29.6.1 (Tag 01R6), the scheme theoretic image; Lemma 29.6.3
   (Tag 01R8), (1), (2) and (4), its ideal sheaf for a quasi-compact morphism and the density of the
   image; Lemma 29.6.7 (Tag 056B), the scheme theoretic image of a reduced scheme is the reduced
   induced scheme structure on the closure of the image.
@@ -77,7 +77,7 @@ set (the range of the closed immersion `f.imageι`) is the closure of the image 
 is the ideal sheaf of functions vanishing on that closure: `f.image` is the reduced induced closed
 subscheme on the closure of the image of `f`.
 
-The Stacks Project, Lemma 29.6.7 (Tag 056B), with Lemma 29.6.1 (Tag 01R5) for the scheme theoretic
+The Stacks Project, Lemma 29.6.7 (Tag 056B), with Lemma 29.6.1 (Tag 01R6) for the scheme theoretic
 image and Lemma 29.6.3 (Tag 01R8), (1), (2) and (4), for its ideal sheaf and underlying set when `f`
 is quasi-compact. -/
 theorem isReduced_image_and_range_imageι_and_ker_eq_vanishingIdeal [QuasiCompact f]

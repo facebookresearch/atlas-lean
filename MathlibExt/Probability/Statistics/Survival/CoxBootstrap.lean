@@ -134,12 +134,14 @@ the Cox score is `n` times its value at the encoded sample mean `μ = x̄ₙ`
 noncomputable def scoreMap (c : Fin q → ℝ) (μ : Coord k q) (b : ℝ) : ℝ :=
   ∑ j, ∑ a, μ (Sum.inl (j, a)) * (c a - riskSum1 c μ b j / riskSum0 c μ b j)
 
-/-- The limiting Cox information `-∂Ψ/∂b` at `(μ, b)`. -/
+/-- The limiting Cox information `-∂Ψ/∂b` at `(μ, b)`, where the derivative is read as `0` at
+points where `Ψ` is not differentiable in `b` (as Mathlib's `deriv` is). -/
 noncomputable def coxInfo (c : Fin q → ℝ) (μ : Coord k q) (b : ℝ) : ℝ :=
   -deriv (scoreMap c μ) b
 
 /-- The derivative of the Cox root in the indicator means: `v⁻¹ ∂Ψ/∂μ (θ, β₀)` with
-`v = coxInfo c θ β₀`. -/
+`v = coxInfo c θ β₀`; if `v = 0` the map is `0` (`0⁻¹ = 0`). Each derivative is read as `0` at
+points where `Ψ` is not differentiable (as Mathlib's `deriv` and `fderiv` are). -/
 noncomputable def coxLimitMap (c : Fin q → ℝ) (θ : Coord k q) (β₀ : ℝ) : Coord k q →L[ℝ] ℝ :=
   (coxInfo c θ β₀)⁻¹ • fderiv ℝ (fun μ => scoreMap c μ β₀) θ
 

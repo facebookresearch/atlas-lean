@@ -27,6 +27,8 @@ public import MathlibExt.Algebra.Polynomial.ChebyshevCPositivity
 public import MathlibExt.Algebra.Polynomial.ChebyshevCTrace
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerTopCoefficient
 public import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerChebyshevApproximation
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerPositivity
 
 /-!
 # Pairs of intertwined integer sequences (Kassel–Reutenauer)
@@ -103,15 +105,6 @@ public theorem kasselReutenauerPoly_three : kasselReutenauerPoly 3 = X ^ 2 + X -
   rw [Chebyshev.C_one, Chebyshev.C_two]
   ring
 
-/-- **Positivity of the Kassel–Reutenauer polynomials at integers $N \ge 2$.** For every $n \ge 1$
-and every integer $N \ge 2$, the Kassel–Reutenauer polynomial $\bar P_n$ satisfies
-$\bar P_n(N) > 0$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Proposition 2.1
-(`jis-2026-26.4.4-prop-1`). -/
-public theorem_wanted kasselReutenauerPoly_eval_pos (n : ℕ) (hn : 1 ≤ n) (N : ℤ) (hN : 2 ≤ N) :
-    0 < (kasselReutenauerPoly n).eval N
 
 /-- **Multiplicativity at roots of unity of order at most 4.** Let $q \in \mathbb{C}$ be a primitive
 $d$-th root of unity with $d \in \{1, 2, 3, 4\}$, and let $\bar P_n$ be the Kassel–Reutenauer
@@ -189,38 +182,6 @@ public theorem_wanted kasselReutenauerPoly_abs_eval_multiplicative_iff (N : ℤ)
           |(kasselReutenauerPoly m).eval N| * |(kasselReutenauerPoly n).eval N|) ↔
       N = -2 ∨ N = -1 ∨ N = 0 ∨ N = 2
 
-/-- **Approximation of $\bar P_n$ by $F_{n-1}$.** Let $\bar P_n$ be the Kassel–Reutenauer
-polynomials, and for $r \ge 0$ let $F_r(X) = 1 + \sum_{j=1}^{r} \bar T_j(X)$ be the partial sum
-of the monic Chebyshev polynomials $\bar T_j$. For $n \ge 2$, every nonzero coefficient of
-$\bar P_n(X) - F_{n-1}(X)$ sits in a degree $k$ with $2k + 2 < n$; that is, the difference has
-degree less than $n/2 - 1$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Theorem 4.1
-(`jis-2026-26.4.4-thm-12`). -/
-public theorem_wanted kasselReutenauerPoly_sub_chebyshevCPartialSum_coeff (n : ℕ) (hn : 2 ≤ n)
-    (k : ℕ) (hk : (kasselReutenauerPoly n - chebyshevCPartialSum (n - 1)).coeff k ≠ 0) :
-    2 * k + 2 < n
-
-/-- **Top coefficients of the Kassel–Reutenauer polynomials.** For $n \ge 10$, the polynomial
-$$
-\bar P_n(X) - \Bigl(X^{n-1} + X^{n-2} - (n-2) X^{n-3} - (n-3) X^{n-4} +
-\tbinom{n-3}{2} X^{n-5} + \tbinom{n-4}{2} X^{n-6}\Bigr)
-$$
-has degree less than $n - 6$, where $\bar P_n$ is the Kassel–Reutenauer polynomial. That is, up
-to terms of degree at most $n - 7$, $\bar P_n(X)$ equals
-$X^{n-1} + X^{n-2} - (n-2) X^{n-3} - (n-3) X^{n-4} + \frac{(n-3)(n-4)}{2} X^{n-5} +
-\frac{(n-4)(n-5)}{2} X^{n-6}$.
-
-Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
-Journal of Integer Sequences 29 (2026), Article 26.4.4, Corollary 4.2
-(`jis-2026-26.4.4-cor-13`). -/
-public theorem_wanted kasselReutenauerPoly_top_coeffs (n : ℕ) (hn : 10 ≤ n) :
-    (kasselReutenauerPoly n -
-        (X ^ (n - 1) + X ^ (n - 2) - ((n - 2 : ℕ) : ℤ[X]) * X ^ (n - 3) -
-          ((n - 3 : ℕ) : ℤ[X]) * X ^ (n - 4) + ((n - 3).choose 2 : ℤ[X]) * X ^ (n - 5) +
-          ((n - 4).choose 2 : ℤ[X]) * X ^ (n - 6))).degree <
-      ((n - 6 : ℕ) : WithBot ℕ)
 
 /-- **Odd-divisor formula for the Kassel–Reutenauer polynomials.** Let $n \ge 1$, and for each
 odd divisor $d$ of $n$ put $r_n(d) = n/d - (d+1)/2$, an integer. Then the Kassel–Reutenauer

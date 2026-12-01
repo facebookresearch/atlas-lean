@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.DiagonalSequences
+public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram
+import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Range
 
@@ -43,11 +44,32 @@ Thus exactly one partition in the class has `q` parts. If also `s_q ≥ 1`, the 
 is zero, and the class size is the product of one plus each drop from `q` to the last
 nonzero diagonal (including the drop from that diagonal to zero).
 
+For every natural number `n`, including zero, the number of diagonal sequences of partitions of
+`n` equals the number of partitions into distinct parts and the number of partitions into odd
+parts. Each diagonal class has exactly one partition into distinct parts: with `L` a bound on
+the nonzero diagonal indices, reserve one copy of each end diagonal from the least through `L`
+for the zero rows, and sort the remaining ends in descending order. For `n = 0` the prefix is
+empty and the same construction applies.
+
+For two partitions of the same size, conjugation reverses the order of their prefix sums.
+The row and column prefixes count cells in two strips sharing a rectangle.
+
 ## References
 
 * Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*, INTEGERS 25
   (2025), Article A60, pp. 1–17. Corollary 3 (p. 5), Proposition 8 (p. 10), Theorem 1 (p. 12),
-  and Corollary 6 (1)–(2) (pp. 12–13) and (5) (p. 13).
+  and Corollary 6 (1)–(2) (pp. 12–13) and (5) (p. 13). The distinct-parts representative
+  corresponds to Proposition 1 (pp. 4–5) and gives the count in Corollary 2 (p. 5).
+* The proof of Proposition 5 (p. 7) of Neubauer and Vargas cites the conjugation rule from
+  Albert W. Marshall, Ingram Olkin, and Barry C. Arnold, *Inequalities: Theory of Majorization
+  and Its Applications*, 2nd ed., Springer Series in Statistics, Springer, New York, 2011,
+  Theorem 7.B.5 (https://doi.org/10.1007/978-0-387-68276-1).
+* The row-end construction reuses `rowEnds_bijOn` in this module,
+  `MathlibExt.Combinatorics.Enumerative.Partition.ExtremalDiagonalSequences`, and follows the
+  fixed-suffix step of `card_diagonalClass_filter_eq_ncard_freeWords` here.
+* The distinct/odd equality uses Euler's partition theorem,
+  `Nat.Partition.card_odds_eq_card_distincts` in Mathlib's
+  `Mathlib.Combinatorics.Enumerative.Partition.Glaisher`.
 * The staircase sum uses the same reduction to `Finset.sum_range_id` as `staircase_sum` in
   `MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionMexSum`.
 -/
@@ -1278,7 +1300,207 @@ private theorem card_diagonalClass_filter_eq_ncard_freeWords {n : ℕ} (p : Nat.
       exact hq)
     exact ⟨β, mem_filter.mpr ⟨hβ, le_antisymm hle hge⟩, by rw [hends, List.take_left' hlen]⟩
 
+/-! ### The distinct-parts representative -/
+
+-- A strict drop between successive positive row lengths is exactly a weak drop
+-- between their end diagonals, since the row index increases by one.
+private theorem sortedGE_take_rowEnds_iff {n : ℕ} (p : Nat.Partition n) {L : ℕ}
+    (hL : p.parts.card ≤ L) :
+    ((rowEnds p L).take p.parts.card).SortedGE ↔ p.parts.Nodup := by
+  let rows := (ofPartition p).rowLens
+  let ends := (rowEnds p L).take p.parts.card
+  have hr : rows.length = p.parts.card := by rw [← Multiset.coe_card, coe_rowLens]
+  have he : ends.length = p.parts.card := by
+    rw [List.length_take, length_rowEnds, min_eq_left (by omega)]
+  have hget (i : ℕ) (hi : i < p.parts.card) :
+      ends[i]'(by omega) = rows[i]'(by omega) + i := by
+    simp only [ends, List.getElem_take, getElem_rowEnds, rows, rowLens, List.getElem_map,
+      List.getElem_range]
+  have hs : rows.SortedGE := by
+    dsimp only [rows]
+    rw [rowLens_ofPartition_eq_sort_parts]
+    exact (Multiset.pairwise_sort _ _).sortedGE
+  have hn : rows.SortedGT ↔ p.parts.Nodup := by
+    rw [List.sortedGT_iff_nodup_and_sortedGE, ← Multiset.coe_nodup, coe_rowLens, and_iff_left hs]
+  change ends.SortedGE ↔ p.parts.Nodup
+  simp only [← hn, List.sortedGE_iff_isChain, List.sortedGT_iff_isChain, List.isChain_iff_getElem]
+  constructor
+  · intro h i hi
+    have hle := h i (by omega)
+    rw [hget i (by omega), hget (i + 1) (by omega)] at hle
+    omega
+  · intro h i hi
+    have hlt := h i (by omega)
+    rw [hget i (by omega), hget (i + 1) (by omega)]
+    omega
+
+-- The first zero row gives the least end diagonal of a distinct-parts partition.
+private theorem isLeast_rowEnds_of_nodup {n : ℕ} (p : Nat.Partition n) {L : ℕ}
+    (hL : p.parts.card ≤ L) (hp : p.parts.Nodup) :
+    IsLeast {x | x ∈ rowEnds p L} p.parts.card := by
+  let q := p.parts.card
+  have hdrop := (drop_rowEnds_eq_range_iff p hL).mpr le_rfl
+  have hsplit : (rowEnds p L).take q ++ List.range' q (L + 1 - q) = rowEnds p L := by
+    rw [← hdrop, List.take_append_drop]
+  have hs := (sortedGE_take_rowEnds_iff p hL).mpr hp
+  have hlen : ((rowEnds p L).take q).length = q := by
+    rw [List.length_take, length_rowEnds, min_eq_left (by omega)]
+  have hmem (x : ℕ) : x ∈ List.range' q (L + 1 - q) ↔ q ≤ x ∧ x ≤ L := by
+    simp only [List.mem_range'_1]
+    omega
+  refine ⟨?_, ?_⟩
+  · rw [Set.mem_ofPred_eq, ← hsplit]
+    exact List.mem_append_right _ ((hmem q).mpr ⟨le_rfl, hL⟩)
+  · intro x hx
+    rw [Set.mem_ofPred_eq, ← hsplit, List.mem_append] at hx
+    rcases hx with hx | hx
+    · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
+      have hj : q - 1 < ((rowEnds p L).take q).length := by omega
+      have hlast : q ≤ ((rowEnds p L).take q)[q - 1] := by
+        rw [List.getElem_take, getElem_rowEnds]
+        have hpos : 0 < (ofPartition p).rowLen (q - 1) := mem_iff_lt_rowLen.mp
+          (mem_iff_lt_colLen.mpr (by rw [colLen_zero_eq_card_parts]; omega) :
+            (q - 1, 0) ∈ ofPartition p)
+        omega
+      rcases eq_or_lt_of_le (show i ≤ q - 1 by omega) with rfl | hij
+      · exact hlast
+      · exact hlast.trans (List.pairwise_iff_getElem.mp hs.pairwise i (q - 1) hi hj hij)
+    · exact ((hmem x).mp hx).1
+
+-- Remove a copy of each letter from the minimum through L, then sort the remainder
+-- in descending order and append those removed letters in ascending order.
+private theorem existsUnique_distinct_in_diagonalClass {n : ℕ} (p : Nat.Partition n) :
+    ∃! β, β ∈ diagonalClass p ∧ β.parts.Nodup := by
+  let L := (ofPartition p).rowLen 0 + (ofPartition p).colLen 0
+  have hL' : diagonalSequence p.parts (L + 1) = 0 := by
+    rw [diagonalSequence_eq, card_eq_zero, filter_eq_empty_iff]
+    intro i hi
+    have hi' := mem_range.mp hi
+    by_cases h : i < (ofPartition p).colLen 0
+    · have := (ofPartition p).rowLen_anti 0 i (Nat.zero_le _)
+      dsimp [L]
+      omega
+    · rw [rowLen_eq_zero (not_lt.mp h), Nat.zero_add]
+      exact not_le_of_gt hi'
+  have hb := rowEnds_bijOn p L hL'
+  obtain ⟨_, hc, hl⟩ : rowEnds p L ∈ words (rowEnds p L) L := hb.mapsTo (mem_diagonalClass_self p)
+  let F : Multiset ℕ := rowEnds p L
+  let s := (rowEnds p L).toFinset
+  have hs : s.Nonempty := ⟨L, List.mem_toFinset.mpr (List.mem_of_mem_getLast? hl)⟩
+  let q := s.min' hs
+  have hqmem : q ∈ rowEnds p L := List.mem_toFinset.mp (s.min'_mem hs)
+  have hmin {x : ℕ} (hx : x ∈ F) : q ≤ x := s.min'_le _ (List.mem_toFinset.mpr hx)
+  have hqL : q ≤ L := hmin (List.mem_of_mem_getLast? hl)
+  let t := List.range' q (L + 1 - q)
+  have hmem (x : ℕ) : x ∈ t ↔ q ≤ x ∧ x ≤ L := by
+    simp only [t, List.mem_range'_1]
+    omega
+  have ht : (t : Multiset ℕ) ≤ F :=
+    (Multiset.le_iff_subset (by simp [t, List.nodup_range'])).mpr fun x hx => by
+      obtain ⟨hqx, hxL⟩ := (hmem x).mp hx
+      exact mem_of_le_of_le hc hqmem hl hqx hxL
+  let u := (F - (t : Multiset ℕ)).sort (· ≥ ·)
+  have hu : (u : Multiset ℕ) + (t : Multiset ℕ) = F := by
+    rw [Multiset.sort_eq, tsub_add_cancel_of_le ht]
+  have hlen : u.length = q := by
+    have h := congrArg Multiset.card hu
+    simp only [Multiset.card_add, Multiset.coe_card, F, length_rowEnds, t, List.length_range'] at h
+    omega
+  have hus : u.SortedGE := (Multiset.pairwise_sort _ _).sortedGE
+  have htlast : t.getLast? = some L := by
+    rw [List.getLast?_eq_getElem?, show t.length - 1 = L - q by simp [t]; omega,
+      List.getElem?_eq_getElem (by simp [t]; omega)]
+    simp only [t, List.getElem_range'_1]
+    congr 1
+    omega
+  have htchain : Vn t := by
+    refine List.isChain_iff_getElem.mpr fun i _ => ?_
+    simp only [t, List.getElem_range'_1]
+    omega
+  have hchain : Vn (u ++ t) := by
+    apply (hus.isChain.imp (fun _ _ h => by omega)).append htchain
+    intro x hx y hy
+    have hxF : x ∈ F := hu ▸ Multiset.mem_add.mpr
+      (Or.inl (Multiset.mem_coe.mpr (List.mem_of_mem_getLast? hx)))
+    have hxy := hmin hxF
+    have hhead : t.head? = some q := by rw [List.head?_range', ite_eq_right (by omega)]
+    have hy' : y = q := Option.some.inj (hy.symm.trans hhead)
+    omega
+  obtain ⟨β, hβ, hends⟩ := hb.surjOn (a := u ++ t)
+    ⟨by rw [← Multiset.coe_add]; exact hu, hchain, by simp [List.getLast?_append, htlast]⟩
+  change rowEnds β L = u ++ t at hends
+  have hβq : β.parts.card = q := by
+    refine le_antisymm ((drop_rowEnds_eq_range_iff β hqL).mp (by
+      rw [hends, List.drop_left' hlen])) ?_
+    by_contra! h
+    have hi : β.parts.card < (rowEnds β L).length := by rw [length_rowEnds]; omega
+    have he : (rowEnds β L)[β.parts.card] = β.parts.card := by
+      rw [getElem_rowEnds, rowLen_eq_zero (by rw [colLen_zero_eq_card_parts]), Nat.zero_add]
+    have hmemβ : β.parts.card ∈ rowEnds β L := he ▸ List.getElem_mem hi
+    have hF := (hb.mapsTo hβ).1
+    have := hmin (hF ▸ Multiset.mem_coe.mpr hmemβ)
+    omega
+  have hnβ : β.parts.Nodup := (sortedGE_take_rowEnds_iff β (hβq.trans_le hqL)).mp (by
+    rw [hβq, hends, List.take_left' hlen]
+    exact hus)
+  refine ⟨β, ⟨hβ, hnβ⟩, ?_⟩
+  rintro γ ⟨hγ, hnγ⟩
+  have hγzero : diagonalSequence γ.parts (L + 1) = 0 := by
+    rw [mem_diagonalClass_iff.mp hγ, hL']
+  have hγL : γ.parts.card ≤ L := by
+    by_contra! h
+    have hpos : 0 < (ofPartition γ).rowLen L := mem_iff_lt_rowLen.mp
+      (mem_iff_lt_colLen.mpr (by rw [colLen_zero_eq_card_parts]; exact h) :
+        (L, 0) ∈ ofPartition γ)
+    exact hpos.ne' (rowLen_eq_zero_of_diagonalSequence hγzero le_rfl)
+  have hγF : (rowEnds γ L : Multiset ℕ) = F := (hb.mapsTo hγ).1
+  have hγq : γ.parts.card = q := by
+    apply IsLeast.unique (isLeast_rowEnds_of_nodup γ hγL hnγ)
+    have hmemγ (x : ℕ) : x ∈ rowEnds γ L ↔ x ∈ F := by rw [← Multiset.mem_coe, hγF]
+    exact ⟨(hmemγ q).mpr hqmem, fun x hx => hmin ((hmemγ x).mp hx)⟩
+  have hdrop := (drop_rowEnds_eq_range_iff γ hqL).mpr hγq.le
+  have hsplit : (rowEnds γ L).take q ++ t = rowEnds γ L := by
+    rw [show t = (rowEnds γ L).drop q from hdrop.symm, List.take_append_drop]
+  have hprefix : ((rowEnds γ L).take q : Multiset ℕ) = (u : Multiset ℕ) := by
+    apply add_right_cancel (b := (t : Multiset ℕ))
+    rw [Multiset.coe_add, hsplit, hγF, hu]
+  have hsort := (sortedGE_take_rowEnds_iff γ hγL).mpr hnγ
+  rw [hγq] at hsort
+  have he : (rowEnds γ L).take q = u :=
+    (Multiset.coe_eq_coe.mp hprefix).eq_of_sortedGE hsort hus
+  apply hb.injOn hγ hβ
+  change rowEnds γ L = rowEnds β L
+  rw [← hsplit, he, hends]
+
 end card_diagonalClass_eq_prod_choose
+
+open card_diagonalClass_eq_prod_choose in
+/-- **Counting diagonal sequences.** For every natural number $n$, including $n = 0$, the number
+of distinct diagonal sequences of partitions of $n$ equals the number of partitions of $n$ into
+distinct parts, and the number of partitions of $n$ into distinct parts equals the number of
+partitions of $n$ into odd parts.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, Corollary 2. -/
+public theorem ncard_diagonalSequences_eq_card_distincts (n : ℕ) :
+    (Set.range fun p : Nat.Partition n => diagonalSequence p.parts).ncard =
+        (Nat.Partition.distincts n).card ∧
+      (Nat.Partition.distincts n).card = (Nat.Partition.odds n).card := by
+  refine ⟨?_, (Nat.Partition.card_odds_eq_card_distincts n).symm⟩
+  classical
+  have hdist {p : Nat.Partition n} : p ∈ Nat.Partition.distincts n ↔ p.parts.Nodup := by
+    simp [Nat.Partition.distincts]
+  symm
+  rw [← Set.ncard_coe_finset]
+  apply Set.ncard_congr (fun p _ => diagonalSequence p.parts)
+  · exact fun p _ => Set.mem_range_self p
+  · intro p β hp hβ he
+    obtain ⟨γ, _, hu⟩ := existsUnique_distinct_in_diagonalClass p
+    exact (hu p ⟨mem_diagonalClass_self p, hdist.mp hp⟩).trans
+      (hu β ⟨mem_diagonalClass_iff.mpr he.symm, hdist.mp hβ⟩).symm
+  · rintro d ⟨p, rfl⟩
+    obtain ⟨β, ⟨hβ, hnβ⟩, _⟩ := existsUnique_distinct_in_diagonalClass p
+    exact ⟨β, hdist.mpr hnβ, mem_diagonalClass_iff.mp hβ⟩
 
 open card_diagonalClass_eq_prod_choose Finset in
 /-- **Number of partitions with a given diagonal sequence.** Let $\alpha$ be a partition of $n$
@@ -1589,5 +1811,183 @@ public theorem card_diagonalClassOf_min_two (q : ℕ) (hq : 1 ≤ q) (s : ℕ �
   obtain ⟨q, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : q ≠ 0)
   rw [card_eq_tailWeight, card_eq_tailWeight]
   exact tailWeight_blocks_min_two (q + 1) s [q + 1]
+
+/-! ## Conjugation and majorization -/
+
+open Finset YoungDiagram
+open diagonalSequence_max_eq_min_and_multiset card_diagonalClass_eq_prod_choose
+
+-- The sorted rows are an initial segment of the zero-padded row-length sequence.
+private theorem lt_countP_iff_mem_ofRowLens {l : List ℕ} (hl : l.SortedGE) (i j : ℕ) :
+    i < (l : Multiset ℕ).countP (j + 1 ≤ ·) ↔ (i, j) ∈ ofRowLens l hl := by
+  have hrows : (l : Multiset ℕ) = (Multiset.range l.length).map (fun r => l.getD r 0) := by
+    rw [← Multiset.coe_range, Multiset.map_coe]
+    congr 1
+    apply List.ext_getElem
+    · simp
+    · intro r hr _
+      simp only [List.getElem_map, List.getElem_range, List.getD_eq_getElem _ _ hr]
+  have ha : Antitone (fun r => l.getD r 0) := by
+    intro a b hab
+    simpa only [rowLen_ofRowLens_getD hl] using (ofRowLens l hl).rowLen_anti a b hab
+  rw [hrows, lt_count_rows ha, mem_ofRowLens]
+  constructor
+  · rintro ⟨hi, h⟩
+    rw [List.getD_eq_getElem _ _ hi, Nat.succ_le_iff] at h
+    exact ⟨hi, h⟩
+  · rintro ⟨hi, h⟩
+    exact ⟨hi, by rwa [List.getD_eq_getElem _ _ hi, Nat.succ_le_iff]⟩
+
+/-- **Sorted conjugate parts are transpose row lengths.** For a partition of `n`, the parts of
+its multiset conjugate, in decreasing order, are the row lengths of its transposed Young
+diagram. -/
+public theorem sort_conjugateParts_eq_rowLens_transpose {n : ℕ} (p : Nat.Partition n) :
+    (conjugateParts p.parts).sort (· ≥ ·) = (ofPartition p).transpose.rowLens := by
+  let l := (conjugateParts p.parts).sort (· ≥ ·)
+  have hl : l.SortedGE := (Multiset.pairwise_sort _ _).sortedGE
+  have hpos : ∀ x ∈ l, 0 < x := by
+    intro x hx
+    have hx' : x ∈ conjugateParts p.parts := by simpa only [l, Multiset.mem_sort] using hx
+    rw [conjugateParts, Multiset.mem_map] at hx'
+    obtain ⟨j, hj, rfl⟩ := hx'
+    rw [Multiset.mem_range] at hj
+    rw [Multiset.countP_pos]
+    by_contra h
+    exact (not_le_of_gt hj) (Multiset.sup_le.mpr fun y hy => le_of_not_gt fun hlt => h ⟨y, hy, hlt⟩)
+  have hshape : ofRowLens l hl = (ofPartition p).transpose := by
+    ext ⟨i, j⟩
+    simp only [YoungDiagram.mem_cells, mem_transpose, Prod.swap_prod_mk]
+    rw [← lt_countP_iff_mem_ofRowLens hl, show (l : Multiset ℕ) = conjugateParts p.parts from
+      Multiset.sort_eq _ _, conjugate_cell]
+    have h := lt_countP_iff_mem_ofRowLens (Multiset.pairwise_sort p.parts (· ≥ ·)).sortedGE j i
+    rw [Multiset.sort_eq] at h
+    simpa only [Nat.succ_le_iff, ofPartition] using h
+  rw [← hshape, rowLens_ofRowLens_eq_self hpos]
+
+/-- **Majorization of equal-total lists by all prefixes.** If two lists of natural numbers have
+the same sum, majorization is equivalent to comparison of all prefix sums: a prefix that
+extends beyond the end of either list takes that entire list. -/
+public theorem partitionMajorizes_iff_sum_take_le {a b : List ℕ} (hsum : a.sum = b.sum) :
+    PartitionMajorizes a b ↔ ∀ k, (b.take k).sum ≤ (a.take k).sum := by
+  change (∀ k ≤ min a.length b.length, _) ↔ _
+  refine ⟨fun h k => ?_, fun h k _ => h k⟩
+  have hmono (l : List ℕ) : Monotone fun j => (l.take j).sum := by
+    intro i j hij
+    change (l.take i).sum ≤ (l.take j).sum
+    have hp := List.take_append_drop i (l.take j)
+    rw [List.take_take, min_eq_left hij] at hp
+    rw [← hp, List.sum_append]
+    omega
+  by_cases ha : a.length ≤ k
+  · rw [List.take_of_length_le ha, hsum]
+    have hb := congrArg List.sum (List.take_append_drop k b)
+    rw [List.sum_append] at hb
+    omega
+  · by_cases hb : b.length ≤ k
+    · rw [List.take_of_length_le hb]
+      have hh := h b.length (le_min (by omega) le_rfl)
+      rw [List.take_length] at hh
+      exact hh.trans (hmono a hb)
+    · exact h _ (le_min (by omega) (by omega))
+
+private theorem card_filter_lt_row (μ : YoungDiagram) (r : ℕ) :
+    (μ.cells.filter fun c => c.1 < r).card = (μ.rowLens.take r).sum := by
+  let l := μ.rowLens.take r
+  have hs : l.SortedGE := μ.rowLens_sorted.pairwise.take.sortedGE
+  have hp : ∀ x ∈ l, 0 < x := fun x hx => μ.pos_of_mem_rowLens x (List.mem_of_mem_take hx)
+  let ν := ofRowLens l hs
+  have h : (μ.cells.filter fun c => c.1 < r) = ν.cells := by
+    ext ⟨i, j⟩
+    simp only [mem_filter, YoungDiagram.mem_cells]
+    change ((i, j) ∈ μ ∧ i < r) ↔ (i, j) ∈ ofRowLens l hs
+    rw [mem_iff_lt_rowLen (μ := μ), mem_ofRowLens]
+    simp only [l, List.length_take, List.getElem_take, get_rowLens, lt_min_iff]
+    constructor
+    · rintro ⟨hj, hi⟩
+      have hlen : i < μ.rowLens.length := length_rowLens.symm ▸
+        mem_iff_lt_colLen.mp (μ.up_left_mem le_rfl (Nat.zero_le j) (mem_iff_lt_rowLen.mpr hj))
+      exact ⟨by omega, hj⟩
+    · rintro ⟨hi, hj⟩
+      exact ⟨hj, by omega⟩
+  rw [h]
+  change ν.card = l.sum
+  rw [← sum_rowLens_eq_card, rowLens_ofRowLens_eq_self hp]
+
+private theorem card_filter_lt_col (μ : YoungDiagram) (k : ℕ) :
+    (μ.cells.filter fun c => c.2 < k).card = (μ.transpose.rowLens.take k).sum := by
+  rw [← card_filter_lt_row]
+  simp only [YoungDiagram.transpose, Equiv.finsetCongr_apply, filter_map, card_map]
+  rfl
+
+-- Both prefixes together count the union once and the shared rectangle twice. If the
+-- corner is chosen at the height of column k, the union and the rectangle are both full.
+private theorem ferrers_prefix_bound (μ : YoungDiagram) (r k : ℕ) :
+    (μ.rowLens.take r).sum + (μ.transpose.rowLens.take k).sum ≤ μ.card + r * k ∧
+      (r = μ.colLen k →
+        (μ.rowLens.take r).sum + (μ.transpose.rowLens.take k).sum = μ.card + r * k) := by
+  rw [← card_filter_lt_row, ← card_filter_lt_col]
+  let rows := μ.cells.filter fun c => c.1 < r
+  let cols := μ.cells.filter fun c => c.2 < k
+  let rect := range r ×ˢ range k
+  have hcard : rect.card = r * k := by simp [rect]
+  have hunion : rows ∪ cols ⊆ μ.cells := union_subset (filter_subset _ _) (filter_subset _ _)
+  have hinter : rows ∩ cols ⊆ rect := by
+    intro c hc
+    simp only [rows, cols, rect, mem_inter, mem_filter, mem_product, mem_range] at hc ⊢
+    exact ⟨hc.1.2, hc.2.2⟩
+  have hadd := card_union_add_card_inter rows cols
+  change rows.card + cols.card ≤ μ.cells.card + r * k ∧ _
+  refine ⟨by have := card_le_card hunion; have := card_le_card hinter; omega, ?_⟩
+  intro hr
+  have hu : rows ∪ cols = μ.cells := by
+    refine subset_antisymm hunion fun c hc => ?_
+    by_cases hk : c.2 < k
+    · exact mem_union_right _ (mem_filter.mpr ⟨hc, hk⟩)
+    · have hi := mem_iff_lt_colLen.mp (μ.up_left_mem le_rfl (le_of_not_gt hk) hc)
+      exact mem_union_left _ (mem_filter.mpr ⟨hc, hr ▸ hi⟩)
+  have hi : rows ∩ cols = rect := by
+    refine subset_antisymm hinter fun c hc => ?_
+    obtain ⟨hi, hk⟩ := mem_product.mp hc
+    have hci : c.1 < μ.colLen k := hr ▸ mem_range.mp hi
+    have hcell := μ.up_left_mem le_rfl (mem_range.mp hk).le (mem_iff_lt_colLen.mpr hci)
+    exact mem_inter.mpr ⟨mem_filter.mpr ⟨hcell, mem_range.mp hi⟩,
+      mem_filter.mpr ⟨hcell, mem_range.mp hk⟩⟩
+  rw [hu, hi, hcard] at hadd
+  exact hadd.symm
+
+private theorem transpose_prefix_le (μ ν : YoungDiagram) (hcard : μ.card = ν.card)
+    (h : ∀ r, (ν.rowLens.take r).sum ≤ (μ.rowLens.take r).sum) (k : ℕ) :
+    (μ.transpose.rowLens.take k).sum ≤ (ν.transpose.rowLens.take k).sum := by
+  let r := ν.colLen k
+  have hμ := (ferrers_prefix_bound μ r k).1
+  have hν := (ferrers_prefix_bound ν r k).2 rfl
+  have hr := h r
+  omega
+
+/-- **Conjugation reverses majorization.** For partitions $\alpha$ and $\beta$ of $n$, with parts
+listed in decreasing order, $\alpha$ majorizes $\beta$ if and only if the conjugate partition
+$\beta^*$ majorizes the conjugate partition $\alpha^*$, again with parts listed in decreasing
+order.
+
+This is Theorem 7.B.5 of Marshall, Olkin and Arnold, as quoted in the source.
+
+Source: Michael Neubauer and Harmony Vargas, *Diagonal Sequences of Integer Partitions*,
+INTEGERS 25 (2025), Article A60, proof of Proposition 5 (citing [4], Theorem 7.B.5). -/
+public theorem partitionMajorizes_iff_conjugate {n : ℕ} (α β : Nat.Partition n) :
+    PartitionMajorizes (α.parts.sort (· ≥ ·)) (β.parts.sort (· ≥ ·)) ↔
+      PartitionMajorizes ((conjugateParts β.parts).sort (· ≥ ·))
+        ((conjugateParts α.parts).sort (· ≥ ·)) := by
+  rw [sort_conjugateParts_eq_rowLens_transpose α, sort_conjugateParts_eq_rowLens_transpose β]
+  suffices h : PartitionMajorizes (ofPartition α).rowLens (ofPartition β).rowLens ↔
+      PartitionMajorizes (ofPartition β).transpose.rowLens (ofPartition α).transpose.rowLens by
+    simpa only [rowLens_ofPartition_eq_sort_parts] using h
+  have hc : (ofPartition α).card = (ofPartition β).card := by simp
+  have hct : (ofPartition β).transpose.card = (ofPartition α).transpose.card := by
+    simpa only [card_transpose] using hc.symm
+  rw [partitionMajorizes_iff_sum_take_le (by simpa only [sum_rowLens_eq_card] using hc),
+    partitionMajorizes_iff_sum_take_le (by simpa only [sum_rowLens_eq_card] using hct)]
+  refine ⟨transpose_prefix_le _ _ hc, fun h => ?_⟩
+  simpa only [transpose_transpose] using
+    transpose_prefix_le (ofPartition β).transpose (ofPartition α).transpose hct h
 
 end MetaMathlibExt
