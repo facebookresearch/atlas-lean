@@ -44,7 +44,6 @@ namespace CategoryTheory.Limits
 universe u v
 
 /-- The inclusion of the discrete object family of ℕᵒᵖ is the identity on objects. -/
-@[implicit_reducible]
 abbrev sequentialDiscreteInclusion : Discrete ℕᵒᵖ ⥤ ℕᵒᵖ :=
   discreteCofreeInclusion ℕᵒᵖ
 
@@ -148,8 +147,10 @@ abbrev sequentialCofreeUnit : 𝟭 (ℕᵒᵖ ⥤ C) ⟶ sequentialCofreeFunctor
 /-- The cofree unit is a monomorphism of inverse sequences because discrete restriction is
 faithful. -/
 instance sequentialCofreeUnitMono (F : ℕᵒᵖ ⥤ C) :
-    Mono ((sequentialCofreeUnit C).app F) :=
-  Adjunction.unit_mono_of_L_faithful (sequentialDiscreteInclusion.ranAdjunction C) F
+    Mono ((sequentialCofreeUnit C).app F) := by
+  letI : ((Functor.whiskeringLeft (Discrete ℕᵒᵖ) ℕᵒᵖ C).obj
+      sequentialDiscreteInclusion).Faithful := sequentialRestrictionFaithful C
+  exact Adjunction.unit_mono_of_L_faithful (sequentialDiscreteInclusion.ranAdjunction C) F
 
 /-- The cofree value at n is canonically isomorphic to the product of the given sequence over 0 ≤
 m ≤ n. -/
@@ -158,7 +159,8 @@ def sequentialCofreePrefixIso (F : ℕᵒᵖ ⥤ C) (n : ℕ) :
       ∏ᶜ fun i : Fin (n + 1) => F.obj (op i.val) :=
   discreteCofreeObjIso C (discreteCofreeInclusion ℕᵒᵖ ⋙ F) (op n) ≪≫
     (Pi.reindex (sequentialPrefixArrowEquiv n)
-      (fun p : discreteCofreeIndex (op n) => F.obj p.1)).symm
+      (fun p : discreteCofreeIndex (op n) =>
+        (discreteCofreeInclusion ℕᵒᵖ ⋙ F).obj (Discrete.mk p.1))).symm
 
 /-- A finite-prefix coordinate of the cofree value is the diagram map to that index followed by
 the counit. -/
@@ -170,7 +172,8 @@ theorem sequentialCofreePrefixIso_hom_π (F : ℕᵒᵖ ⥤ C) (n : ℕ)
           (homOfLE (Nat.le_of_lt_succ i.isLt)).op ≫
         (sequentialDiscreteInclusion.ranCounit.app
           (sequentialDiscreteInclusion ⋙ F)).app (Discrete.mk (op i.val)) := by
-  rw [sequentialCofreePrefixIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+  dsimp only [sequentialCofreePrefixIso, sequentialPrefixArrowEquiv]
+  rw [Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Pi.reindex_inv_π, discreteCofreeObjIso_hom_π]
   rfl
 
@@ -221,8 +224,9 @@ theorem sequentialCofreeTransition_π (F : ℕᵒᵖ ⥤ C) (n : ℕ) (i : Fin (
   rw [sequentialCofreePrefixIso_hom_π, sequentialCofreePrefixIso_hom_π]
   have h := discreteCofree_transition_π C (discreteCofreeInclusion ℕᵒᵖ ⋙ F)
     (homOfLE (Nat.le_succ n)).op (sequentialPrefixArrowEquiv n i)
-  have hp : (⟨op i.val, (homOfLE (Nat.le_succ n)).op ≫
-      (homOfLE (Nat.le_of_lt_succ i.isLt)).op⟩ : discreteCofreeIndex (op (n + 1))) =
+  have hp : (⟨(sequentialPrefixArrowEquiv n i).1,
+      (homOfLE (Nat.le_succ n)).op ≫ (sequentialPrefixArrowEquiv n i).2⟩ :
+      discreteCofreeIndex (op (n + 1))) =
         sequentialPrefixArrowEquiv (n + 1) i.castSucc := by
     apply Sigma.ext (by rfl)
     exact heq_of_eq (Subsingleton.elim _ _)

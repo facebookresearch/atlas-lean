@@ -45,13 +45,16 @@ theorem mapLeftHom_id (Δ : SimplexCategoryᵒᵖ) (F : (nerve C).obj Δ) :
   change F.map (homOfLE (Fin.zero_le (0 : Fin (Δ.unop.len + 1)))) = 𝟙 F.left
   rw [show homOfLE (Fin.zero_le (0 : Fin (Δ.unop.len + 1))) = 𝟙 0 from
     Subsingleton.elim _ _, F.map_id]
+  rfl
 
 /-- Endpoint arrows compose with the nerve reindexing of composable chains. -/
 theorem mapLeftHom_comp {Δ₁ Δ₂ Δ₃ : SimplexCategoryᵒᵖ}
     (f : Δ₁ ⟶ Δ₂) (g : Δ₂ ⟶ Δ₃) (F : (nerve C).obj Δ₁) :
     mapLeftHom f F ≫ mapLeftHom g ((nerve C).map f F) = mapLeftHom (f ≫ g) F := by
-  let Gf := (SimplexCategory.toCat.map f.unop).toFunctor
-  let Gg := (SimplexCategory.toCat.map g.unop).toFunctor
+  let Gf : Fin (Δ₂.unop.len + 1) ⥤ Fin (Δ₁.unop.len + 1) :=
+    (SimplexCategory.toCat.map f.unop).toFunctor
+  let Gg : Fin (Δ₃.unop.len + 1) ⥤ Fin (Δ₂.unop.len + 1) :=
+    (SimplexCategory.toCat.map g.unop).toFunctor
   change F.map (homOfLE (Fin.zero_le (Gf.obj 0))) ≫
     F.map (Gf.map (homOfLE (Fin.zero_le (Gg.obj 0)))) =
       F.map (homOfLE (Fin.zero_le (Gf.obj (Gg.obj 0))))

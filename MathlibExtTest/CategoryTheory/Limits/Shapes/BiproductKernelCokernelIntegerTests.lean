@@ -29,6 +29,8 @@ open CategoryTheory CategoryTheory.Limits
 namespace BiproductKernelCokernelIntegerTests
 
 private abbrev C := ModuleCat.{0} ℤ
+
+private instance : HasFiniteBiproducts C := Abelian.hasFiniteBiproducts (C := C)
 private abbrev Z : C := ModuleCat.of ℤ ℤ
 private abbrev B : C := Z ⊞ Z
 private abbrev I := Fin 2
