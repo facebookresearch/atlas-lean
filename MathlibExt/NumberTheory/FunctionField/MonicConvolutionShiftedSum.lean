@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Mathlib.RingTheory.Polynomial.Basic
 public import MathlibExt.NumberTheory.FunctionField.MonicConvolution
 
 /-!
@@ -103,9 +102,7 @@ public theorem monicConvShiftedSum_eq_of_completelyMultiplicative {F : Type*} [F
       simp [hc, hquot]
     let s : Set F[X] := {g | g.Monic ∧ g.natDegree ≤ n}
     have hs : s.Finite := by
-      let : Finite (degreeLT F (n + 1)) := Finite.of_injective _ (degreeLTEquiv F _).injective
-      exact (Set.toFinite (degreeLT F (n + 1) : Set F[X])).subset fun g hg =>
-        mem_degreeLT.mpr (degree_le_natDegree.trans_lt (by exact_mod_cast Nat.lt_succ_of_le hg.2))
+      simpa [s] using (finite_monic_natDegree_le (F := F) (n : ℤ))
     have hweighted : (∑ g ∈ hs.toFinset, c g * (monicConvShiftedSum α β g n - rhs g)) = 0 := by
       simp only [mul_sub, Finset.sum_sub_distrib, sub_eq_zero]
       have h := (weightedMonicConvSum_eq_sum_shifted γ α β n).symm.trans

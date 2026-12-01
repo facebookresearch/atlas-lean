@@ -214,7 +214,10 @@ private theorem monic_quotient {a b : F[X]} (ha : a.Monic) (hb : b.Monic) (hab :
     (b /ₘ a).Monic :=
   ha.of_mul_monic_left (by rwa [mul_quotient ha hab])
 
-private theorem finite_monics [Finite F] (k : ℤ) :
+/-- **Finiteness of monic polynomials of bounded degree.** Over a finite field, the set of
+monic polynomials whose natural degree, cast to the integers, is at most `k` is finite. -/
+public theorem _root_.MetaMathlibExt.finite_monic_natDegree_le
+    [Finite F] (k : ℤ) :
     {g : F[X] | g.Monic ∧ (g.natDegree : ℤ) ≤ k}.Finite := by
   let : Finite (degreeLT F (k.toNat + 1)) :=
     Finite.of_injective _ (degreeLTEquiv F (k.toNat + 1)).injective
@@ -225,7 +228,7 @@ private theorem finite_monics [Finite F] (k : ℤ) :
     g.natDegree < k.toNat + 1 by omega)))
 
 private noncomputable def monics [Finite F] (k : ℤ) : Finset F[X] :=
-  (finite_monics k).toFinset
+  (finite_monic_natDegree_le k).toFinset
 
 private theorem mem_monics [Finite F] {k : ℤ} {g : F[X]} :
     g ∈ monics k ↔ g.Monic ∧ (g.natDegree : ℤ) ≤ k := Set.Finite.mem_toFinset _
@@ -520,7 +523,7 @@ private theorem divisor_coefficient {f a b : F[X]} (hf : f.Monic) :
 
 private theorem partial_eq_pairs [Finite F] (α β : F[X] → ℂ) (k : ℤ) :
     monicConvPartialSum α β k = ∑ p ∈ pairs k, α p.1 * β p.2 := by
-  rw [monicConvPartialSum, finsum_mem_eq_finite_toFinset_sum _ (finite_monics k)]
+  rw [monicConvPartialSum, finsum_mem_eq_finite_toFinset_sum _ (finite_monic_natDegree_le k)]
   simpa only [monics, one_mul] using sum_conv_eq_pairs α β (fun _ => 1) k
 
 open Classical in
@@ -575,7 +578,7 @@ private theorem shifted_eq_pairs [Finite F] (α β : F[X] → ℂ) {f : F[X]}
     ext g
     simp only [Set.mem_ofPred_eq]
     exact and_congr_right fun _ => by omega
-  rw [monicConvShiftedSum, hset, finsum_mem_eq_finite_toFinset_sum _ (finite_monics _)]
+  rw [monicConvShiftedSum, hset, finsum_mem_eq_finite_toFinset_sum _ (finite_monic_natDegree_le _)]
   change (∑ g ∈ monics ((n : ℤ) - f.natDegree), monicDirichletConv α β (f * g)) = _
   calc
     _ = ∑ h ∈ (monics (n : ℤ)).filter (f ∣ ·), monicDirichletConv α β h := by
@@ -669,7 +672,7 @@ public theorem weightedMonicConvSum_eq_of_completelyMultiplicative {F : Type*} [
     ext f
     simp
   rw [weightedMonicConvSum, hset]
-  simp only [finsum_mem_eq_finite_toFinset_sum _ (finite_monics (F := F) (n : ℤ))]
+  simp only [finsum_mem_eq_finite_toFinset_sum _ (finite_monic_natDegree_le (F := F) (n : ℤ))]
   change (∑ f ∈ monics (n : ℤ), _) = ∑ f ∈ monics (n : ℤ), _
   rw [sum_conv_eq_pairs, sum_weighted_pairs]
   apply Finset.sum_congr rfl
@@ -701,7 +704,7 @@ public theorem weightedMonicConvSum_eq_sum_shifted {F : Type*} [Field F] [Finite
     ext f
     simp
   rw [weightedMonicConvSum, hset]
-  simp only [finsum_mem_eq_finite_toFinset_sum _ (finite_monics (F := F) (n : ℤ))]
+  simp only [finsum_mem_eq_finite_toFinset_sum _ (finite_monic_natDegree_le (F := F) (n : ℤ))]
   change (∑ f ∈ monics (n : ℤ), _) = ∑ f ∈ monics (n : ℤ), _
   rw [sum_conv_eq_pairs, sum_weighted_pairs]
   apply Finset.sum_congr rfl
