@@ -113,7 +113,6 @@ public theorem_wanted ncard_arithProg_eq_sum_divisorSummatory (n : ℕ) (hn : 1 
       ∑ m ∈ Finset.range n, ∑ k ∈ Finset.Icc 1 m, m / k
 
 
-
 /-- **Counting $m$ with $\lceil \cot(\pi/(2m)) \rceil \le r$.** Let
 $g(m) = \lceil \cot(\pi / (2m)) \rceil$ for integers $m \ge 1$, and call an integer $j$ a
 singleton if exactly one integer $m \ge 1$ satisfies $g(m) = j$. For an integer $r \ge 1$, let
