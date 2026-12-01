@@ -22,7 +22,7 @@ where $x_t$ are compartment sizes (e.g. $S, I, R$ and environmental virus $V$), 
 
 ## Depends on
 
-- [Kalman filter step](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/step.md)
+- [Kalman filter step](../../../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/step.md)
 
 ## Expansion
 
