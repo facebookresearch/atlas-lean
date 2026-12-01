@@ -13,3 +13,4 @@ Network, gene-set and multivariate analyses of high-throughput biological data: 
 - [Functional scores, enrichment and networks](functional-scores-enrichment-and-networks/README.md)
 - [Parsimonious network history inference](parsimonious-network-history-inference/README.md)
 - [Omics, imaging and network data analysis](omics-imaging-and-network-data-analysis/README.md)
+- [Bidimensionally linked matrix factorization](bidimensionally-linked-matrix-factorization/README.md)
