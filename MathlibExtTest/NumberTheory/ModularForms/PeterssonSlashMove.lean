@@ -35,12 +35,11 @@ example (p : ℕ) (h : (!![(p : ℤ), 0; 0, 1]).det ≠ 0) :
   rw [CuspForm.det_map_intMatrixToGL]
   simp [Matrix.det_fin_two_of]
 
--- `adj(A) δ = γ adj(A)` from `A γ = δ A`.
-example {p : ℕ} {A : Matrix (Fin 2) (Fin 2) ℤ} (hp0 : p ≠ 0) (hdet : A.det = p)
-    {γ δ : SL(2, ℤ)}
+-- `adj(A) δ = γ adj(A)` from `A γ = δ A`, for any square matrix `A`.
+example {A : Matrix (Fin 2) (Fin 2) ℤ} {γ δ : SL(2, ℤ)}
     (e : A * (γ : Matrix (Fin 2) (Fin 2) ℤ) = (δ : Matrix (Fin 2) (Fin 2) ℤ) * A) :
     A.adjugate * (δ : Matrix (Fin 2) (Fin 2) ℤ) = (γ : Matrix (Fin 2) (Fin 2) ℤ) * A.adjugate :=
-  CuspForm.adjugate_mul_eq_of_mul_eq hp0 hdet e
+  Matrix.SpecialLinearGroup.adjugate_mul_eq_of_mul_eq e
 
 -- Slashing both factors of the weight-2 Petersson product by `b` with `det b > 0` moves the point.
 example {b : Matrix.GeneralLinearGroup (Fin 2) ℝ}
