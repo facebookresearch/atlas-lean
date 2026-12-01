@@ -1,6 +1,6 @@
 # The Herbrand function of a finite Galois extension of local fields
 
-Let a group $G$ act on a commutative ring $B$ by ring automorphisms, let $P$ be an ideal of $B$, and for a real number $t$ let $G_t = G_{\lceil t \rceil}$ be the ramification group of [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md) at $P$, for the smallest integer $\lceil t \rceil \ge t$. The **Herbrand function** is
+Let a group $G$ act on a commutative ring $B$ by ring automorphisms, let $P$ be an ideal of $B$, and for a real number $t$ let $G_t = G_{\lceil t \rceil}$ be the ramification group of [Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md) at $P$, for the smallest integer $\lceil t \rceil \ge t$. The **Herbrand function** is
 
 $$\varphi(u) = \int_0^u \frac{dt}{(G_0 : G_t)} \qquad (u \in \mathbb{R}),$$
 
@@ -11,7 +11,7 @@ For a finite Galois extension $L/K$ of complete discretely valued fields whose r
 - for an integer $m \ge 0$ and $m \le u \le m + 1$, $\varphi(u) = \frac{1}{g_0}\bigl(g_1 + \cdots + g_m + (u - m) g_{m+1}\bigr)$ ((1.40), `Ideal.herbrandFunction_eq`);
 - $\varphi(m) + 1 = \frac{1}{g_0} \sum_{i=0}^{m} g_i$ ((1.41), `Ideal.herbrandFunction_natCast_add_one`).
 
-For $B$ a discrete valuation ring, $P = \mathfrak{m}_B$, and $x$ a generator of $B$ over a commutative ring $A$ whose image $G$ fixes, $s \in G_u$ if and only if $i_G(s) \ge u + 1$, with $i_G$ as on [The function i_G of a finite Galois extension of local fields](the-function-i-g.md) (`IsDiscreteValuationRing.mem_ramificationGroup_ceil_iff`).
+For $B$ a discrete valuation ring, $P = \mathfrak{m}_B$, and $x$ a generator of $B$ over a commutative ring $A$ whose image $G$ fixes, $s \in G_u$ if and only if $i_G(s) \ge u + 1$, with $i_G$ as on [The function i_G of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/the-function-i-g.md) (`IsDiscreteValuationRing.mem_ramificationGroup_ceil_iff`).
 
 ## Sources
 

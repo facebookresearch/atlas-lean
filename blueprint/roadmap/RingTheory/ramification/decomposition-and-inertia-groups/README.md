@@ -23,16 +23,5 @@
 ## The tame character of an inertia group
 
 - [Tame character of the inertia group at a maximal ideal](exists-monoid-hom-inertia-residue-field.md)
-
-## Lower ramification groups
-
-- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md)
-- [Ramification groups through a generator of the ring of integers](ramification-groups-through-a-generator.md)
-- [Ramification groups of a subgroup](ramification-groups-of-a-subgroup.md)
-- [Residue Galois group as the quotient by inertia](residue-galois-group-as-the-quotient-by-inertia.md)
-
-## The function i_G and the Herbrand function
-
-- [The function i_G of a finite Galois extension of local fields](the-function-i-g.md)
-- [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md)
-- [The Herbrand function through i_G](the-herbrand-function-through-i-g.md)
+- [The tame inertia quotient through Kummer theory](tame-inertia-through-kummer-theory.md)
+- [Compatibility of the tame character in towers](tame-character-in-towers.md)

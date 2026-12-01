@@ -1,4 +1,4 @@
-# Upper numbering of ramification groups
+# Herbrand's function and the upper numbering
 
 Herbrand's functions, the ramification groups in the upper numbering of a finite Galois extension of local fields,
 Herbrand's theorem, and the upper-numbering filtration of the Galois group of an infinite Galois extension, in
@@ -7,7 +7,7 @@ particular of the absolute Galois group of a $p$-adic field.
 Here a local field is a field complete for a discrete valuation, with perfect residue field of characteristic
 $p > 0$. Let $L/K$ be a finite Galois extension of local fields, $G = \operatorname{Gal}(L/K)$, and $G_i$
 ($i \ge -1$ an integer) its ramification groups in the lower numbering, as in
-[Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md). For a real number $u \ge -1$ put
+[Ramification groups of a finite Galois extension of local fields](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-finite-galois-extension.md). For a real number $u \ge -1$ put
 $G_u = G_i$, where $i$ is the smallest integer $\ge u$, and
 
 $$\varphi_{L/K}(u) = \int_0^u \frac{dt}{(G_0 : G_t)},$$
@@ -43,16 +43,10 @@ Sources: J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*
 archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>, §1.3.3,
 pp. 25–28, and §1.3.4, pp. 28–29; H. Darmon, F. Diamond and R. Taylor, "Fermat's Last Theorem", in *Current
 Developments in Mathematics, 1995*, International Press, 1995, §2.1, pp. 50–51 of the authors' text at
-<https://www.math.mcgill.ca/darmon/pub/Articles/Expository/05.DDT/paper.pdf>; J.-P. Serre, *Local Fields*, Graduate
-Texts in Mathematics 67, Springer, 1979, Chapter IV, §3 (cited by Darmon, Diamond and Taylor; not consulted for these
-pages).
+<https://www.math.mcgill.ca/darmon/pub/Articles/Expository/05.DDT/paper.pdf>.
 
-The function $i_G$, the Herbrand function $\varphi$ and $\varphi$ through $i_G$ are declarations of `MathlibExt/RingTheory/RamificationInertia/HerbrandFunction`, `MathlibExt/RingTheory/RamificationInertia/HerbrandPhi` and `MathlibExt/RingTheory/RamificationInertia/HerbrandPhiIG`, and their pages sit with those modules in "Decomposition and inertia groups":
-[The function i_G of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-function-i-g.md),
-[The Herbrand function of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function.md) and
-[The Herbrand function through i_G](../../../../RingTheory/ramification/decomposition-and-inertia-groups/the-herbrand-function-through-i-g.md).
-
-- [The function i_G of a quotient](the-function-i-g-of-a-quotient.md)
+- [The Herbrand function of a finite Galois extension of local fields](the-herbrand-function.md)
+- [The Herbrand function through i_G](the-herbrand-function-through-i-g.md)
 - [Properties of the Herbrand function](properties-of-the-herbrand-function.md)
 - [Herbrand's theorem](herbrand-s-theorem.md)
 - [Transitivity of the Herbrand functions](transitivity-of-the-herbrand-functions.md)

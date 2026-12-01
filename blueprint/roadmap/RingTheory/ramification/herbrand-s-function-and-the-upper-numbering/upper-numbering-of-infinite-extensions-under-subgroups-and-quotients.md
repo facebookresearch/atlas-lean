@@ -18,7 +18,7 @@ and $H$ a closed normal subgroup of $G$ with fixed field $L' = L^H$. Then:
 
 - [Upper numbering of an infinite Galois extension of a local field](upper-numbering-of-an-infinite-galois-extension.md), for $G^v = \varprojlim (G/N)^v$ over the open normal subgroups $N$ and the surjectivity of the transition maps, which pass the finite statements to the limit
 - [The upper numbering is compatible with quotients](upper-numbering-and-quotients.md), for $(G/H)^v = (G/N)^v (H/N)/(H/N)$ for open normal $N \subseteq H$, the finite case of item 2
-- [Ramification groups of a subgroup](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-subgroup.md), for $(G/N)_u \cap H/N = (H/N)_u$, and [Transitivity of the Herbrand functions](transitivity-of-the-herbrand-functions.md), for $\varphi_{L''/L'} \circ \psi_{L''/K} = \psi_{L'/K}$ with $L'' = L^N$, which together give $(G/N)^v \cap H/N = (H/N)^{\psi_{L'/K}(v)}$, the finite case of item 1
+- [Ramification groups of a subgroup](../ramification-groups-in-the-lower-numbering/ramification-groups-of-a-subgroup.md), for $(G/N)_u \cap H/N = (H/N)_u$, and [Transitivity of the Herbrand functions](transitivity-of-the-herbrand-functions.md), for $\varphi_{L''/L'} \circ \psi_{L''/K} = \psi_{L'/K}$ with $L'' = L^N$, which together give $(G/N)^v \cap H/N = (H/N)^{\psi_{L'/K}(v)}$, the finite case of item 1
 
 ## Sources
 

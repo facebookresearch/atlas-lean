@@ -32,13 +32,13 @@ computation applies to $L_1 \supseteq M_1$, where $e(L_1/M_1) = N/N'$.
 ## Depends on
 
 - [The tame inertia quotient through Kummer theory](tame-inertia-through-kummer-theory.md), for the Kummer isomorphisms $\kappa_L$ and $\kappa_M$
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md), for the embeddings $\theta_0$ of $L_1/K$ and $M_1/K$
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for the embeddings $\theta_0$ of $L_1/K$ and $M_1/K$
 
 ## Proof depends on
 
 - [The tame inertia quotient through Kummer theory](tame-inertia-through-kummer-theory.md), for the Kummer map as the embedding $\theta_0$ of $L_1/L_0$ computed with the uniformizer $\alpha$ of $L_1$, applied to $L$ and to $M$
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md), for $\theta_0$ independent of the uniformizer, so that with $\pi_{M_1} = \pi_{L_1}^{N/N'} u$, $u$ a unit, $\theta_0(\mathrm{res}\, g) = \theta_0(g)^{N/N'}$
-- [The inertia and wild inertia fields as maximal subextensions](inertia-and-wild-inertia-fields.md), for $M_0 \subseteq L_0$ and $M_1 \subseteq L_1$, which give the restriction map and the divisibility $N' \mid N$, with $e(L_1/M_1) = e(L_1/K)/e(M_1/K) = N/N'$
+- [Embeddings of the quotients of the ramification filtration into the unit filtration](../ramification-groups-in-the-lower-numbering/embeddings-of-the-ramification-quotients.md), for $\theta_0$ independent of the uniformizer, so that with $\pi_{M_1} = \pi_{L_1}^{N/N'} u$, $u$ a unit, $\theta_0(\mathrm{res}\, g) = \theta_0(g)^{N/N'}$
+- [The inertia and wild inertia fields as maximal subextensions](../ramification-groups-in-the-lower-numbering/inertia-and-wild-inertia-fields.md), for $M_0 \subseteq L_0$ and $M_1 \subseteq L_1$, which give the restriction map and the divisibility $N' \mid N$, with $e(L_1/M_1) = e(L_1/K)/e(M_1/K) = N/N'$
 
 ## Sources
 

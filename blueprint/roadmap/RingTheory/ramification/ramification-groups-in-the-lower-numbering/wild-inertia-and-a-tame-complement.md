@@ -8,18 +8,18 @@ $G$ when the residue field of $K$ is finite.
 
 The complement exists by the existence part of the Schur–Zassenhaus theorem, which Mathlib proves as
 `Subgroup.exists_right_complement'_of_coprime` (a normal subgroup whose order is coprime to its index has a
-complement); the conjugacy of complements, [Schur–Zassenhaus theorem: conjugacy of complements](../../../../GroupTheory/extensions-and-cohomology/schur-zassenhaus-conjugate-complements.md),
+complement); the conjugacy of complements, [Schur–Zassenhaus theorem: conjugacy of complements](../../../GroupTheory/extensions-and-cohomology/schur-zassenhaus-conjugate-complements.md),
 is not needed.
 
 ## Depends on
 
-- [Ramification groups of a finite Galois extension of local fields](../../../../RingTheory/ramification/decomposition-and-inertia-groups/ramification-groups-of-a-finite-galois-extension.md), for $G_0$ and $G_1$
+- [Ramification groups of a finite Galois extension of local fields](ramification-groups-of-a-finite-galois-extension.md), for $G_0$ and $G_1$
 
 ## Proof depends on
 
 - [Ramification groups form a decreasing filtration by normal subgroups](ramification-groups-form-a-decreasing-filtration.md), for $G_1$ normal in $G$ and $G_i = \{1\}$ for large $i$, so that $|G_1| = \prod_{i \ge 1} |G_i/G_{i+1}|$
 - [Structure of the quotients of the ramification filtration](structure-of-the-ramification-quotients.md), for $G_0/G_1$ cyclic of order prime to $p$ and $G_i/G_{i+1}$ of $p$-power order for $i \ge 1$
-- [Residue Galois group as the quotient by inertia](../../../../RingTheory/ramification/decomposition-and-inertia-groups/residue-galois-group-as-the-quotient-by-inertia.md), for $G/G_0 \cong \operatorname{Gal}(k_L/k_K)$, cyclic when $k_K$ is finite, in the solvability of $G$
+- [Residue Galois group as the quotient by inertia](residue-galois-group-as-the-quotient-by-inertia.md), for $G/G_0 \cong \operatorname{Gal}(k_L/k_K)$, cyclic when $k_K$ is finite, in the solvability of $G$
 
 ## Sources
 
