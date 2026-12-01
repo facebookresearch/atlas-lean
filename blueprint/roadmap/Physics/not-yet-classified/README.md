@@ -13,9 +13,6 @@ Topics added since this subject's fields were last revised.
 - [Conduction Ports](part-02/conduction-ports/README.md)
 - [Cumulative Inventory](part-02/cumulative-inventory/README.md)
 
-## [Part 3 of 10](part-03/README.md)
-
-
 ## [Part 4 of 10](part-04/README.md)
 
 - [Exit Time](part-04/exit-time/README.md)
@@ -30,9 +27,6 @@ Topics added since this subject's fields were last revised.
 ## [Part 6 of 10](part-06/README.md)
 
 - [Moving Front](part-06/moving-front/README.md)
-
-## [Part 7 of 10](part-07/README.md)
-
 
 ## [Part 8 of 10](part-08/README.md)
 
