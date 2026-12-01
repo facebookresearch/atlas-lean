@@ -41,6 +41,7 @@ Topics added since this subject's fields were last revised.
 - [Finite Prefix Stopping](part-06/finite-prefix-stopping/README.md)
 - [Finite Risk](part-06/finite-risk/README.md)
 - [Gaussian Affine Failure](part-06/gaussian-affine-failure/README.md)
+- [Gaussian Selection](part-06/gaussian-selection/README.md)
 
 ## [Part 8 of 17](part-08/README.md)
 
@@ -142,6 +143,7 @@ Topics added since this subject's fields were last revised.
 - [Self Dual Dichotomy](part-17/self-dual-dichotomy/README.md)
 - [Sharp Threshold](part-17/sharp-threshold/README.md)
 - [Standard Brownian Law](part-17/standard-brownian-law/README.md)
+- [Standardized Selection](part-17/standardized-selection/README.md)
 - [Tail Specification](part-17/tail-specification/README.md)
 - [Tree Percolation](part-17/tree-percolation/README.md)
 - [Wired Denominator Arithmetic](part-17/wired-denominator-arithmetic/README.md)

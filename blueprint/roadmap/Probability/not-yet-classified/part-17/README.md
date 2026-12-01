@@ -51,6 +51,7 @@
 - [Self Dual Dichotomy](self-dual-dichotomy/README.md)
 - [Sharp Threshold](sharp-threshold/README.md)
 - [Standard Brownian Law](standard-brownian-law/README.md)
+- [Standardized Selection](standardized-selection/README.md)
 - [Tail Specification](tail-specification/README.md)
 - [Tree Percolation](tree-percolation/README.md)
 - [Wired Denominator Arithmetic](wired-denominator-arithmetic/README.md)
