@@ -22,7 +22,9 @@ Four oscillators of natural frequency one and gain four in two disconnected loop
 bidirectional pairs with zero lags have two independent neutral phase modes at common slope one.
 In contrast, two oscillators of natural frequency and gain one, with one empty row and one
 loopless binary input of fixed lag `π/2`, cannot share an affine solution and matching history.
-Neither example asserts general nonlinear stability.
+A singleton with natural frequency zero, unit gain and a unit-lag self-edge tests the broader
+finite-network API outside the loopless `N ≥ 2` specialization. At slope zero its actual
+characteristic diagonal is `z + 1 − exp(−z)`. No example asserts nonlinear stability.
 -/
 
 open Domains.Biology.Neuroscience.DelayedKuramoto
@@ -34,12 +36,10 @@ namespace DelayedKuramotoTest
 private def partner : Fin 4 → Fin 4 := ![1, 0, 3, 2]
 
 private def pairs : Network 4 where
-  two_le := by decide
   naturalFrequency := 1
   gain := 4
   gain_pos := by norm_num
   incoming i := {partner i}
-  no_self i := by fin_cases i <;> decide
   lag _ _ := 0
 
 private def leftPair : Fin 4 → ℂ := ![1, 1, 0, 0]
@@ -80,12 +80,10 @@ private theorem pairs_determinant (z : ℂ) :
   ring
 
 private noncomputable def oneWay : Network 2 where
-  two_le := le_rfl
   naturalFrequency := 1
   gain := 1
   gain_pos := by norm_num
   incoming i := if i = 0 then ∅ else {0}
-  no_self i := by fin_cases i <;> decide
   lag _ _ := ⟨Real.pi / 2, by positivity⟩
 
 private theorem oneWay_no_common_slope (Ω b : ℝ) :
@@ -100,12 +98,10 @@ private theorem oneWay_no_common_slope (Ω b : ℝ) :
   simp at ho
 
 private def twoLags : Network 3 where
-  two_le := by decide
   naturalFrequency := 0
   gain := 3
   gain_pos := by norm_num
   incoming i := Finset.univ.erase i
-  no_self i := Finset.notMem_erase i _
   lag _ j := if j = 1 then 1 else 2
 
 private theorem distinct_columns (z : ℂ) :
@@ -127,9 +123,58 @@ private theorem distinct_mode_test (z : ℂ) :
 private theorem pairs_profile_exists :
     ∃ Ω ∈ Set.Icc (pairs.naturalFrequency - pairs.gain) (pairs.naturalFrequency + pairs.gain),
       ∀ b, IsSolution pairs.radius pairs.field (Network.inPhase 4 Ω b) := by
-  apply pairs.exists_inPhase_of_lagProfile
+  apply pairs.exists_inPhase_of_lagProfile (by decide)
   intro i k
   simp [Network.lagProfile, pairs]
+
+private def singletonNet (self : Bool) : Network 1 where
+  naturalFrequency := 0
+  gain := 1
+  gain_pos := by norm_num
+  incoming _ := if self then {0} else ∅
+  lag _ _ := 1
+
+private theorem singleton_no_input (b : ℝ) :
+    IsSolution (singletonNet false).radius (singletonNet false).field (Network.inPhase 1 0 b) := by
+  apply ((singletonNet false).isSolution_inPhase_iff ..).mpr
+  intro i
+  simp [singletonNet, Network.rowFrequency]
+
+private theorem singleton_bound {Ω b : ℝ} (self : Bool)
+    (h : IsSolution (singletonNet self).radius (singletonNet self).field (Network.inPhase 1 Ω b)) :
+    Ω ∈ Set.Icc (-1 : ℝ) 1 := by
+  simpa [singletonNet] using (singletonNet self).frequency_mem_of_solution (by decide) h
+
+private theorem singleton_no_input_diag (z : ℂ) :
+    (singletonNet false).characteristicMatrix 0 z 0 0 = z := by
+  rw [Network.characteristicMatrix_diag _ _ _ _ (by simp [singletonNet])]
+  simp [singletonNet]
+
+private theorem singleton_loop_solution (b : ℝ) :
+    IsSolution (singletonNet true).radius (singletonNet true).field (Network.inPhase 1 0 b) := by
+  apply ((singletonNet true).isSolution_inPhase_iff ..).mpr
+  intro i
+  simp [singletonNet, Network.rowFrequency]
+
+private theorem singleton_loop_diag (z : ℂ) :
+    (singletonNet true).characteristicMatrix 0 z 0 0 = z + 1 - Complex.exp (-z) := by
+  norm_num [Network.characteristicMatrix, singletonNet]
+
+private theorem singleton_loop_not_simple_diag (z : ℂ) :
+    (singletonNet true).characteristicMatrix 0 z 0 0 ≠ z + 1 := by
+  rw [singleton_loop_diag]
+  intro h
+  exact Complex.exp_ne_zero _ (by linear_combination -h)
+
+private def singletonClock : (singletonNet true).History ℝ := ⟨fun s _ => (s : ℝ), by fun_prop⟩
+
+private theorem singleton_self_sample :
+    (singletonNet true).edgeDiff ℝ 0 0 singletonClock = -1 := by
+  norm_num [Network.edgeDiff, singletonNet, Network.lagPoint, singletonClock]
+
+private theorem singleton_self_linear :
+    (singletonNet true).linearField ℝ 0 singletonClock 0 = -1 := by
+  norm_num [Network.linearField, singletonNet, Network.edgeDiff, Network.lagPoint, singletonClock]
 
 /-- Four oscillators of unit natural frequency and gain four, without self-edges and with
 exactly one zero-lag input per row, can have a common affine solution of unit slope whose
