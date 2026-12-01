@@ -2,9 +2,13 @@
 
 - [Well-formed instances of EDGE PARTITION INTO TRIANGLES FOR K4-FREE GRAPHS](well-formed.md)
 - [EDGE PARTITION INTO TRIANGLES FOR K4-FREE GRAPHS as a decision problem](edge-partition-into-triangles-k4-free-de.md)
+- [EDGE PARTITION INTO TRIANGLES for `K₄`-free graphs belongs to NP](edge-partition-into-triangles-k4-free-me.md)
+- [SAT reduces to EDGE PARTITION INTO TRIANGLES for `K₄`-free graphs](sat-dec-poly-many-one-red-edge-partition.md)
 - [EDGE PARTITION INTO TRIANGLES FOR K4-FREE GRAPHS is NP-complete](edge-partition-into-triangles-k4-free-np.md)
 - [Feasible instances of EDGE PARTITION INTO TRIANGLES](edge-partition-into-triangles-feasible.md)
 - [EDGE PARTITION INTO TRIANGLES as a decision problem](edge-partition-into-triangles-dec.md)
+- [EDGE PARTITION INTO TRIANGLES belongs to NP](edge-partition-into-triangles-mem-np.md)
+- [SAT reduces to EDGE PARTITION INTO TRIANGLES](sat-dec-poly-many-one-red-edge-partition-2.md)
 - [EDGE PARTITION INTO TRIANGLES is NP-complete](edge-partition-into-triangles-np-complet.md)
 - [Instances of partition into forests](partition-into-forests-instance.md)
 - [Feasible instances of PARTITION INTO FORESTS](partition-into-forests-feasible.md)

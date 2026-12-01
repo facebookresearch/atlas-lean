@@ -2,6 +2,8 @@
 
 - [Feasible job shops, weighted late jobs](job-shop-fixed-jobs-weighted-late-jobs-f.md)
 - [JOB SHOP WITH A FIXED NUMBER OF JOBS, WEIGHTED NUMBER OF LATE JOBS as a decision problem](job-shop-fixed-jobs-weighted-late-jobs-d.md)
+- [JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i` belongs to NP for every fixed `k ≥ 3`](job-shop-fixed-jobs-weighted-late-jobs-m.md)
+- [SAT reduces to JOB SHOP WITH `k` JOBS, WEIGHTED NUMBER OF LATE JOBS `J|prec;r_i;n=k|Σw_iU_i` for every fixed `k ≥ 3`](sat-dec-poly-many-one-red-job-shop-fixed.md)
 - [JOB SHOP WITH A FIXED NUMBER OF JOBS, WEIGHTED NUMBER OF LATE JOBS is NP-complete](job-shop-fixed-jobs-weighted-late-jobs-n.md)
 - [Instances of job shops with job data and precedence](job-shop-fixed-jobs-weighted-tardiness-i.md)
 - [Jobs of an instance of JOB SHOP WITH A FIXED NUMBER OF JOBS, WEIGHTED TARDINESS](job.md)
@@ -12,6 +14,8 @@
 - [Job-shop schedules with release dates and job precedence](is-schedule.md)
 - [Feasible job shops, weighted tardiness](job-shop-fixed-jobs-weighted-tardiness-f.md)
 - [JOB SHOP WITH A FIXED NUMBER OF JOBS, WEIGHTED TARDINESS as a decision problem](job-shop-fixed-jobs-weighted-tardiness-d.md)
+- [JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TARDINESS `J|prec;r_i;n=k|Σw_iT_i` belongs to NP for every fixed `k ≥ 3`](job-shop-fixed-jobs-weighted-tardiness-m.md)
+- [SAT reduces to JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TARDINESS `J|prec;r_i;n=k|Σw_iT_i` for every fixed `k ≥ 3`](sat-dec-poly-many-one-red-job-shop-fixed-2.md)
 - [JOB SHOP WITH A FIXED NUMBER OF JOBS, WEIGHTED TARDINESS is NP-complete](job-shop-fixed-jobs-weighted-tardiness-n.md)
 - [Instances of JOB-SHOP SCHEDULING](job-shop-scheduling-instance.md)
 - [Well-formed instances of JOB-SHOP SCHEDULING](well-formed-2.md)
@@ -89,3 +93,5 @@
 - [Feasible instances of TWO-PROCESSOR UNIT-TIME MULTIPROCESSOR TASK JOB SHOP WITH RELEASE DATES, WEIGHTED COMPLETION TIME](unit-multiprocessor-task-job-shop-releas-2.md)
 - [TWO-PROCESSOR UNIT-TIME MULTIPROCESSOR TASK JOB SHOP WITH RELEASE DATES, WEIGHTED COMPLETION TIME as a decision problem](unit-multiprocessor-task-job-shop-releas-3.md)
 - [TWO-PROCESSOR UNIT-TIME MULTIPROCESSOR TASK JOB SHOP WITH RELEASE DATES, WEIGHTED COMPLETION TIME is NP-complete](unit-multiprocessor-task-job-shop-releas-4.md)
+- [JOB-SHOP SCHEDULING belongs to NP](job-shop-scheduling-mem-np.md)
+- [SAT reduces to JOB-SHOP SCHEDULING](sat-dec-poly-many-one-red-job-shop-sched.md)

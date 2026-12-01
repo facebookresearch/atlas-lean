@@ -65,17 +65,6 @@ public theorem_wanted generalizedMotzkin_mod_prime_symmetry
       (b ^ 2 - 4 * a ^ 2) ^ ((p - 3) / 2 - k) * generalizedMotzkin a b k
       [ZMOD p]
 
-/-- **Primes dividing the Motzkin number $M_{p-2}$.** A prime $p$ divides the Motzkin number
-$M_{p-2} = M^{(1,1)}_{p-2}$ if and only if $p \equiv 1 \pmod 3$.
-
-For $p = 2$ both sides are false, since $M_0 = 1$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26
-(2026), Article A22, Proposition 3. -/
-public theorem_wanted prime_dvd_motzkin_prime_minus_two_iff
-    (p : ℕ) (hp : p.Prime) :
-    generalizedMotzkin 1 1 (p - 2) ≡ 0 [ZMOD p] ↔ p ≡ 1 [MOD 3]
-
 /-- **Density one for zeros of shifted combinations of central trinomial coefficients.** Let
 $\alpha$ and $\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central
 trinomial coefficient with parameters $\alpha, \beta$, the constant term of
