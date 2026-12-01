@@ -33,8 +33,8 @@ through pro-étale cohomology, which computes it here.
   Milne's Theorem 12.1 (a) for a separably closed field, whose proof uses the coverings given by
   multiplication by $\ell^n$, his Lemma 12.2 on graded algebras with a coproduct and the Künneth
   formula
-- [Galois compatibility of the duality between ℓ-adic H¹ and the Tate module](../grothendieck-topologies/etale-cohomology-of-abelian-varieties/galois-compatibility-of-the-tate-module-duality.md),
+- [Galois compatibility of the duality between ℓ-adic H¹ and the Tate module](../grothendieck-topologies/etale-cohomology-of-abelian-varieties/galois-compatibility/galois-compatibility-of-the-tate-module-duality.md),
   Milne's Remark 12.5 in degree one
-- [First pro-étale cohomology with ℓ-adic coefficients as a limit](../grothendieck-topologies/first-pro-etale-cohomology-as-a-limit.md),
+- [First pro-étale cohomology with ℓ-adic coefficients as a limit](../grothendieck-topologies/first-pro-etale-cohomology/first-pro-etale-cohomology-as-a-limit.md),
   which identifies the pro-étale cohomology of the statement with
   $\varprojlim_n H^1(A_K, \mathbb{Z}/\ell^n)$, the $\lim^1$ term vanishing as $A_K$ is connected
