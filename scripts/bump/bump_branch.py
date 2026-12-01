@@ -1158,11 +1158,12 @@ def finish_merge(commit: bool, adjacent: bool, regenerate: bool, *, sharded: boo
             for row_path in sorted(entry["path"] for entry in json.loads(merged)["rows"]):
                 row_homes = {home(Path(MANIFEST), row_path).as_posix() for home in (fms.shard_path, fms.module_path)}
                 for other in sorted(row_homes - {path} - set(changes) - set(index)):
-                    if not (REPO / other).exists():
-                        continue
+                    draft = REPO / other
+                    if not draft.exists() or (draft.is_dir() and not draft.is_symlink()):
+                        continue  # a directory holds other rows' module files, never a draft of this row
                     try:
                         what = "holds a draft of this row" if row_path in {
-                            entry["path"] for entry in json.loads((REPO / other).read_text(encoding="utf-8"))["rows"]
+                            entry["path"] for entry in json.loads(draft.read_text(encoding="utf-8"))["rows"]
                         } else None
                     except (OSError, ValueError, KeyError, TypeError):
                         what = "cannot be read as a ledger file, so it may hold a draft of this row"

@@ -107,8 +107,8 @@ merge of main a few minutes. A maintainer decides when to queue the bump.
    or both sides changed the ledger, `merge-main` therefore merges the whole
    ledger by path, not file by file: a row goes to its module file if either
    side keeps it there, and leaves the legacy shard on the side that still has
-   it, so no row ever moves back to a legacy shard. If that would put a module
-   file inside a legacy shard's path, which takes a source directory named like
+   it, so no row ever moves back to a legacy shard. If that would put one
+   ledger file inside another's path, which takes a source directory named like
    a ledger file, it stops and leaves the merge to you. It then rewrites,
    creates or deletes each ledger file that this changes, conflicted or not, as
    long as the file is as `git merge` left it or as the tool last wrote it and

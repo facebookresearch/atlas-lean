@@ -728,6 +728,63 @@ class GitTest(unittest.TestCase):
                     self.assertIn(b"restated", text)
                     self.assertEqual(merged_rows[path]["published_sha256"], fms.sha256(text))
 
+    def test_a_directory_at_the_other_path_of_a_row_is_not_a_draft_of_it(self) -> None:
+        # The writers keep a row in its legacy shard while its module path is a directory that holds another
+        # row's module file, and a row's legacy shard path can be such a directory too. Neither directory is a
+        # draft of the row, so a merge that writes the row commits.
+        sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
+        b, z, c = "MathlibExt/A/B.lean", "MathlibExt/A/B.lean.json/Z.lean", "MathlibExt/A/C.lean"
+        y, x = "MathlibExt/Dir/Y.lean", "MathlibExt/Dir.json/X.lean"
+        cases = {
+            # b stays in MathlibExt/A.json beside c, since B.lean.json/ holds z's module file. The bump moves c
+            # to its module file and main edits b in the shard, so the merge rewrites the shard with b.
+            "row in its shard": ((b, z, c), {z}, fms.module_path(header, b),
+                                 {c: ("def c", "noncomputable def c", f"Port {c}. {BUMP}")}, {z, c},
+                                 {b: ("B doc", "B, restated", "Restate B (#961).")}, {z}),
+            # Y and X are in their module files, so Y's legacy shard path, MathlibExt/Dir.json, is a directory.
+            # Both sides edit Y, so the merge rewrites Y's module file.
+            "row in its module file": ((y, x), {y, x}, fms.shard_path(header, y),
+                                       {y: ("y_eq :=", "y_eq : y = 1 :=", f"Port {y}. {BUMP}")}, {y, x},
+                                       {y: ("Y doc", "Y, restated", "Restate Y (#961).")}, {y, x}),
+        }
+        for case, (paths, modules, directory, bump_edits, bump_modules, main_edits, main_modules) in cases.items():
+            with self.subTest(case=case):
+                if case != "row in its shard":  # a fresh repository
+                    self.tearDown()
+                    self.setUp()
+                files = {path: f"/-- {Path(path).stem} doc -/\ndef {Path(path).stem.lower()} := 1\n\n\n"
+                               f"theorem {Path(path).stem.lower()}_eq := rfl\n" for path in paths}
+                rows = [diverged(path, text, f"Port {path}.") for path, text in files.items()]
+                self.write(files, rows, "sharded base", schema_version=sharded, modules=modules)
+                self.git("checkout", "-q", "-b", "bump")
+                for branch, edits, side_modules in (("bump", bump_edits, bump_modules),
+                                                    ("main", main_edits, main_modules)):
+                    self.git("checkout", "-q", branch)
+                    side_files, side_rows = files, rows
+                    for path, (old, new, rationale) in edits.items():
+                        side_files, side_rows = self.edit(side_files, side_rows, path,
+                                                          side_files[path].replace(old, new), rationale)
+                    self.write(side_files, side_rows, f"{branch} edits", schema_version=sharded,
+                               modules=side_modules)
+                self.git("checkout", "-q", "bump")
+                self.assertTrue((self.repo / directory).is_dir())
+                merged = self.tool("merge-main", "--main", "main")
+                self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)
+                self.assertNotIn("draft", merged.stdout + merged.stderr)
+                self.assertIn("ok [formal-math-sync]", merged.stdout)
+                self.assertEqual(self.git("status", "--porcelain", "--untracked-files=all").stdout, "")
+                ledger, errors = fms.load_revision(self.repo, "HEAD")
+                self.assertEqual(errors, [])
+                self.assertEqual(fms.module_rows(header, ledger, self.ledger_files()), bump_modules | main_modules)
+                merged_rows = bb.rows_by_path(ledger)
+                self.assertEqual(set(merged_rows), set(paths))
+                for path in {*bump_edits, *main_edits}:
+                    text = (self.repo / path).read_bytes()
+                    self.assertEqual(merged_rows[path]["published_sha256"], fms.sha256(text))
+                    for edits in (bump_edits, main_edits):
+                        if path in edits:
+                            self.assertIn(edits[path][1].encode(), text)
+
     def test_an_untracked_module_file_is_never_deleted(self) -> None:
         sharded, header = fms.SHARDED_SCHEMA_VERSION, Path(bb.MANIFEST)
         a, b, c = (f"MathlibExt/Algebra/{name}.lean" for name in "ABC")
