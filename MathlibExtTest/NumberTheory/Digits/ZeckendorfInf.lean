@@ -20,36 +20,21 @@ private def finiteDigits (k : ℕ) : ℕ := if k = 0 ∨ k = 2 then 1 else 0
 private def evenDigits (k : ℕ) : ℕ := if k % 2 = 0 then 1 else 0
 private noncomputable def weight (k : ℕ) : ℝ := (1 / 2) ^ (k + 1)
 
--- The finite example has last digit at 2. The infinite example has a nonzero digit past
--- every candidate last index. This is the only test lemma that opens the definition.
-private theorem inf_examples :
-    (lStarInf [1, 1] finiteDigits = fun k => if k = 0 ∨ 3 ≤ k then 1 else 0) ∧
-      lStarInf [1, 1] evenDigits = evenDigits := by
-  classical
-  unfold lStarInf
-  constructor
-  · have hafter (i : ℕ) (hi : 2 < i) : finiteDigits i = 0 := by
-      simp [finiteDigits, show i ≠ 0 by omega, hi.ne']
-    have hlast : ∃ c, finiteDigits c ≠ 0 ∧ ∀ i, c < i → finiteDigits i = 0 :=
-      ⟨2, by decide, hafter⟩
-    have hc : hlast.choose = 2 := by
-      rcases lt_trichotomy hlast.choose 2 with hlt | heq | hgt
-      · have hz : finiteDigits 2 = 0 := hlast.choose_spec.2 2 hlt
-        simp [finiteDigits] at hz
-      · exact heq
-      · exact (hlast.choose_spec.1 (hafter _ hgt)).elim
-    rw [dite_eq_left hlast, hc]
-    funext k
-    rcases lt_trichotomy k 2 with hk | rfl | hk
-    · simp [finiteDigits, hk, hk.ne, show ¬ 3 ≤ k by omega]
-    · decide
-    · rw [ite_eq_right (by omega), ite_eq_right hk.ne', ite_eq_left (Or.inr (by omega)),
-        maxLStarBlock_of_le (show 2 + 1 ≤ k by omega)]
-      rcases Nat.mod_two_eq_zero_or_one (k - 3) with h | h <;> simp [h]
-  · have h : ¬ ∃ c, evenDigits c ≠ 0 ∧ ∀ i, c < i → evenDigits i = 0 := by
-      rintro ⟨c, -, hc⟩
-      simpa [evenDigits] using hc (2 * (c + 1)) (by omega)
-    rw [dite_eq_right h]
+-- The finite example has last digit at 2, so the maximal tail starts at 3.
+private theorem finite_inf :
+    lStarInf [1, 1] finiteDigits = fun k => if k = 0 ∨ 3 ≤ k then 1 else 0 := by
+  have hafter (i : ℕ) (hi : 2 < i) : finiteDigits i = 0 := by
+    simp [finiteDigits, show i ≠ 0 by omega, hi.ne']
+  obtain ⟨hbefore, hat, htail⟩ :=
+    lStarInf_of_last_nonzero [1, 1] (c := 2) (by decide : finiteDigits 2 ≠ 0) hafter
+  funext k
+  rcases lt_trichotomy k 2 with hk | rfl | hk
+  · simp [hbefore k hk, finiteDigits, hk.ne, show ¬ 3 ≤ k by omega]
+  · rw [hat]
+    decide
+  · rw [htail k hk, ite_eq_left (Or.inr (by omega)),
+      maxLStarBlock_of_le (show 2 + 1 ≤ k by omega)]
+    rcases Nat.mod_two_eq_zero_or_one (k - 3) with h | h <;> simp [h]
 
 -- The original digits contribute 1/2 + 1/8.
 example : (∑' k, (finiteDigits k : ℝ) * weight k) = 5 / 8 := by
@@ -60,7 +45,7 @@ example : (∑' k, (finiteDigits k : ℝ) * weight k) = 5 / 8 := by
 
 -- The lower representative contributes 1/2 plus a geometric tail beginning at 1/16.
 example : (∑' k, (lStarInf [1, 1] finiteDigits k : ℝ) * weight k) = 5 / 8 := by
-  rw [inf_examples.1]
+  rw [finite_inf]
   have htail (k : ℕ) : ((if k + 3 = 0 ∨ 3 ≤ k + 3 then 1 else 0 : ℕ) : ℝ) *
       weight (k + 3) = (1 / 16 : ℝ) * (1 / 2) ^ k := by
     simp [weight, show 3 ≤ k + 3 by omega, show k + 3 + 1 = 4 + k by omega, pow_add]
@@ -93,7 +78,9 @@ private theorem even_value : (∑' k, (evenDigits k : ℝ) * weight k) = 2 / 3 :
   norm_num
 
 example : (∑' k, (lStarInf [1, 1] evenDigits k : ℝ) * weight k) = 2 / 3 := by
-  rw [inf_examples.2, even_value]
+  have hinf (c : ℕ) : ∃ i, c < i ∧ evenDigits i ≠ 0 :=
+    ⟨2 * (c + 1), by omega, by simp [evenDigits]⟩
+  rw [lStarInf_of_infinite_support [1, 1] hinf, even_value]
 
 example {Q : ℕ → ℝ} (hQ : StrictAnti Q) (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
     (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection [1, 1])
