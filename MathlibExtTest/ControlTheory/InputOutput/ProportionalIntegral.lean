@@ -34,20 +34,20 @@ example : let p := negativeFeedbackCharacteristic (C (2 : ℝ)) (X + 1) 1 X
 example : negativeFeedbackCharacteristic 1 1 (-1) 1 = 0 := by
   simp [negativeFeedbackCharacteristic]
 
-example : IsHurwitz (negativeFeedbackCharacteristic (C (2 : ℝ)) (X + C 1) (C 3 * X + C 1) X) := by
+example : (negativeFeedbackCharacteristic (C (2 : ℝ)) (X + C 1) (C 3 * X + C 1) X).IsHurwitz := by
   exact (firstOrder_pi_characteristic 1 2 3 1 (by norm_num)).2.2 (by norm_num)
 
 -- A positive integral gain does not rescue a nonpositive coefficient of `s`.
-example : ¬ IsHurwitz (negativeFeedbackCharacteristic
-    (C (1 : ℝ)) (X + C 2) (C (-3) * X + C 1) X) := by
+example : ¬ (negativeFeedbackCharacteristic
+    (C (1 : ℝ)) (X + C 2) (C (-3) * X + C 1) X).IsHurwitz := by
   rw [(firstOrder_pi_characteristic 2 1 (-3) 1 (by norm_num)).2]
   norm_num
 
-example : ¬ IsHurwitz (negativeFeedbackCharacteristic (C (1 : ℝ)) (X * (X + C 4)) (C 0) 1) := by
+example : ¬ (negativeFeedbackCharacteristic (C (1 : ℝ)) (X * (X + C 4)) (C 0) 1).IsHurwitz := by
   rw [(integrating_proportional_characteristic 4 1 0 (by norm_num) (by norm_num)).2]
   norm_num
 
--- Below the critical gain both quadratic-formula poles are distinct and real.
+-- Below the critical gain both quadratic-formula roots are distinct and real.
 example :
     let d : ℝ := 4 ^ 2 - 4 * 1 * 3
     let u := (-(4 : ℂ) + Complex.sqrt (d : ℂ)) / 2
@@ -55,7 +55,7 @@ example :
     u ≠ v ∧ u.im = 0 ∧ v.im = 0 := by
   exact (integrating_proportional_root_locus 4 1 3 (by norm_num)).2.1 (by norm_num)
 
--- The threshold `a² / (4 * b)` is 4 here. At it, the pole -2 has multiplicity two.
+-- The threshold `a² / (4 * b)` is 4 here. At it, the root -2 has multiplicity two.
 example : feedbackQuadratic 4 (1 * 4) = (X - C (-(4 : ℝ) / 2)) ^ 2 := by
   exact ((integrating_proportional_root_locus 4 1 4 (by norm_num)).2.2.1 (by norm_num)).2.2
 
@@ -64,7 +64,7 @@ example :
     let d : ℝ := 4 ^ 2 - 4 * 1 * 5
     let u := (-(4 : ℂ) + Complex.sqrt (d : ℂ)) / 2
     let v := (-(4 : ℂ) - Complex.sqrt (d : ℂ)) / 2
-    (∀ z : ℂ, (feedbackQuadratic 4 (1 * 5)).eval₂ Complex.ofRealHom z = 0 ↔ z = u ∨ z = v) ∧
+    (∀ z : ℂ, aeval z (feedbackQuadratic 4 (1 * 5)) = 0 ↔ z = u ∨ z = v) ∧
       u.re = -2 ∧ v.re = -2 ∧ 0 < u.im ∧ v.im = -u.im := by
   have h := integrating_proportional_root_locus 4 1 5 (by norm_num)
   dsimp only at h ⊢
@@ -72,17 +72,23 @@ example :
   convert h.2.2.2 (by norm_num) using 1 <;> norm_num
 
 -- A negative proportional gain can still stabilize a plant when `a + b * kp` is positive.
-example : IsHurwitz (negativeFeedbackCharacteristic
-    (C (1 : ℝ)) (X + C 3) (C (-1) * X + C 1) X) := by
+example : (negativeFeedbackCharacteristic
+    (C (1 : ℝ)) (X + C 3) (C (-1) * X + C 1) X).IsHurwitz := by
   exact (firstOrder_pi_characteristic 3 1 (-1) 1 (by norm_num)).2.2 (by norm_num)
 
 -- A zero integral gain gives a root at zero in the cleared polynomial.
-example : ¬ IsHurwitz (negativeFeedbackCharacteristic
-    (C (1 : ℝ)) (X + C 3) (C 1 * X + C 0) X) := by
+example : ¬ (negativeFeedbackCharacteristic
+    (C (1 : ℝ)) (X + C 3) (C 1 * X + C 0) X).IsHurwitz := by
   rw [(firstOrder_pi_characteristic 3 1 1 0 (by norm_num)).2]
   norm_num
 
-example : ¬ IsHurwitz (X : Polynomial ℝ) := by
+-- The imaginary-axis roots of a monic quadratic are not strictly Hurwitz.
+example : ¬ ((X ^ 2 + 1) : Polynomial ℝ).IsHurwitz := by
+  intro h
+  have hz := h Complex.I (by simp [Complex.I_sq])
+  simp at hz
+
+example : ¬ (X : Polynomial ℝ).IsHurwitz := by
   intro h
   have hz := h 0 (by simp)
   simp at hz

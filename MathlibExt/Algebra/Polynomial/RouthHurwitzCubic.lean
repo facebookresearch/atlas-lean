@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.LinearAlgebra.Complex.Module
 
 import Mathlib.FieldTheory.IsRealClosed.Real
 import Mathlib.Tactic.Linarith.Frontend
@@ -28,6 +29,11 @@ its real quadratic factor to test their real parts.
   see §2.2, p. 2-10, condition (2.18):
   <https://www.cds.caltech.edu/~murray/books/AM08/pdf/fbs-principles_24Jul2020.pdf>.
 -/
+
+/-- A real polynomial is strictly Hurwitz when all of its complex roots lie in the open
+left half-plane. -/
+@[expose] public def Polynomial.IsHurwitz (p : Polynomial ℝ) : Prop :=
+  ∀ z : ℂ, Polynomial.aeval z p = 0 → z.re < 0
 
 namespace MetaMathlibExt
 
@@ -94,6 +100,12 @@ private theorem quadratic_neg_re_iff (b c : ℝ) :
       exact hneg.1
     · rw [sub_eq_zero.mp htw]
       exact hneg.2
+
+/-- The strict Hurwitz criterion for a monic real quadratic in polynomial form. -/
+public theorem _root_.Polynomial.isHurwitz_monicQuadratic_iff (b c : ℝ) :
+    (Polynomial.X ^ 2 + Polynomial.C b * Polynomial.X + Polynomial.C c).IsHurwitz ↔
+      0 < b ∧ 0 < c := by
+  simpa [Polynomial.IsHurwitz] using quadratic_neg_re_iff b c
 
 /-- **Strict Routh–Hurwitz criterion for a monic real cubic.** All complex roots of
 `z^3 + a₂ z^2 + a₁ z + a₀` have strictly negative real part if and only if

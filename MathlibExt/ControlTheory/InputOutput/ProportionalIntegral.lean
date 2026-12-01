@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.RCLike.Sqrt
+public import MathlibExt.Algebra.Polynomial.RouthHurwitzCubic
 import Mathlib.Algebra.Polynomial.Degree.Domain
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.Tactic.LinearCombination
@@ -47,11 +48,6 @@ for the plant `nP / dP` and controller `nC / dC` under unit negative feedback. -
 noncomputable def negativeFeedbackCharacteristic (nP dP nC dC : Polynomial ℝ) : Polynomial ℝ :=
   dP * dC + nP * nC
 
-/-- **Strict Hurwitz condition for real polynomials.** All complex roots lie in the open
-left half-plane. -/
-def IsHurwitz (p : Polynomial ℝ) : Prop :=
-  ∀ z : ℂ, p.eval₂ Complex.ofRealHom z = 0 → z.re < 0
-
 /-- **Degree of the closed-loop characteristic polynomial.** For a strictly proper plant
 and a proper controller with `dC ≠ 0`, the cleared denominator is nonzero and retains the
 degree and leading coefficient of `dP * dC`. No coprimality assumption is needed. -/
@@ -87,8 +83,8 @@ theorem negativeFeedbackCharacteristic_degree {nP dP nC dC : Polynomial ℝ}
 /-- **Monic feedback quadratic.** The linear coefficient is `a` and the constant term is `c`. -/
 noncomputable def feedbackQuadratic (a c : ℝ) : Polynomial ℝ := X ^ 2 + C a * X + C c
 
-private theorem eval₂_feedbackQuadratic (a c : ℝ) (z : ℂ) :
-    (feedbackQuadratic a c).eval₂ Complex.ofRealHom z = z ^ 2 + (a : ℂ) * z + c := by
+private theorem aeval_feedbackQuadratic (a c : ℝ) (z : ℂ) :
+    aeval z (feedbackQuadratic a c) = z ^ 2 + (a : ℂ) * z + c := by
   simp [feedbackQuadratic]
 
 open scoped ComplexOrder in
@@ -106,7 +102,7 @@ private theorem sqrt_ofReal_of_neg {d : ℝ} (hd : d < 0) :
 /-- **Roots of the feedback quadratic.** The roots are exactly the two values given by
 the quadratic formula with the principal complex square root. They may coincide. -/
 theorem feedbackQuadratic_root_iff (a c : ℝ) (z : ℂ) :
-    (feedbackQuadratic a c).eval₂ Complex.ofRealHom z = 0 ↔
+    aeval z (feedbackQuadratic a c) = 0 ↔
       z = (-(a : ℂ) + Complex.sqrt ((a ^ 2 - 4 * c : ℝ) : ℂ)) / 2 ∨
       z = (-(a : ℂ) - Complex.sqrt ((a ^ 2 - 4 * c : ℝ) : ℂ)) / 2 := by
   let s := Complex.sqrt ((a ^ 2 - 4 * c : ℝ) : ℂ)
@@ -114,58 +110,13 @@ theorem feedbackQuadratic_root_iff (a c : ℝ) (z : ℂ) :
   have hs : discrim (1 : ℂ) (a : ℂ) (c : ℂ) = s * s := by
     rw [← sq, hsq]
     simp [discrim]
-  rw [eval₂_feedbackQuadratic]
+  rw [aeval_feedbackQuadratic]
   simpa only [s, one_mul, mul_one, sq] using
     (quadratic_eq_zero_iff (a := (1 : ℂ)) one_ne_zero hs z)
 
 private theorem feedbackQuadratic_hurwitz_iff (a c : ℝ) :
-    IsHurwitz (feedbackQuadratic a c) ↔ 0 < a ∧ 0 < c := by
-  let d : ℝ := a ^ 2 - 4 * c
-  let u := (-(a : ℂ) + Complex.sqrt (d : ℂ)) / 2
-  let v := (-(a : ℂ) - Complex.sqrt (d : ℂ)) / 2
-  have hc : IsHurwitz (feedbackQuadratic a c) ↔ u.re < 0 ∧ v.re < 0 := by
-    unfold IsHurwitz
-    simp_rw [feedbackQuadratic_root_iff]
-    exact ⟨fun h ↦ ⟨h u (Or.inl rfl), h v (Or.inr rfl)⟩,
-      fun ⟨hu, hv⟩ z hz ↦ hz.elim (fun e ↦ e.symm ▸ hu) (fun e ↦ e.symm ▸ hv)⟩
-  rw [hc]
-  by_cases hd : 0 ≤ d
-  · have hu : u.re = (-a + Real.sqrt d) / 2 := by
-      dsimp only [u]
-      rw [sqrt_ofReal_of_nonneg hd, ← Complex.ofReal_neg, ← Complex.ofReal_add]
-      norm_cast
-    have hv : v.re = (-a - Real.sqrt d) / 2 := by
-      dsimp only [v]
-      rw [sqrt_ofReal_of_nonneg hd, ← Complex.ofReal_neg, ← Complex.ofReal_sub]
-      norm_cast
-    have hsq : Real.sqrt d ^ 2 = a ^ 2 - 4 * c := Real.sq_sqrt hd
-    have hnonneg := Real.sqrt_nonneg d
-    rw [hu, hv]
-    constructor
-    · intro ⟨h, _⟩
-      have hlt : Real.sqrt d < a := by linarith
-      have hpos : 0 < (a - Real.sqrt d) * (a + Real.sqrt d) := by
-        exact mul_pos (sub_pos.mpr hlt) (by linarith)
-      exact ⟨by linarith, by nlinarith only [hsq, hpos]⟩
-    · intro ⟨ha, hc⟩
-      have hlt : Real.sqrt d < a := by
-        by_contra! h
-        have hnon : 0 ≤ (Real.sqrt d - a) * (Real.sqrt d + a) :=
-          mul_nonneg (sub_nonneg.mpr h) (by positivity)
-        nlinarith only [hsq, hnon, hc]
-      exact ⟨by linarith, by linarith⟩
-  · have hreal (s : ℝ) : ((-(a : ℂ) + Complex.I * (s : ℂ)) / 2).re = -a / 2 := by
-      rw [show (2 : ℂ) = (↑(2 : ℝ) : ℂ) by norm_num, Complex.div_ofReal_re]
-      simp [Complex.mul_re]
-    have hu : u.re = -a / 2 := by
-      simpa only [u, sqrt_ofReal_of_neg (lt_of_not_ge hd)] using hreal (Real.sqrt (-d))
-    have hv : v.re = -a / 2 := by
-      simpa only [v, sqrt_ofReal_of_neg (lt_of_not_ge hd), Complex.ofReal_neg, mul_neg,
-        sub_eq_add_neg] using hreal (-Real.sqrt (-d))
-    rw [hu, hv]
-    change ¬ 0 ≤ a ^ 2 - 4 * c at hd
-    have hc : 0 < c := by nlinarith [sq_nonneg a]
-    simp [hc, div_neg_iff]
+    (feedbackQuadratic a c).IsHurwitz ↔ 0 < a ∧ 0 < c := by
+  simpa only [feedbackQuadratic] using Polynomial.isHurwitz_monicQuadratic_iff a c
 
 /-- **PI feedback stability for a first-order plant.** For `b > 0`, the plant `b / (s + a)`
 with PI controller `kp + ki / s` has cleared polynomial `s² + (a + b * kp) s + b * ki`.
@@ -174,7 +125,7 @@ also holds for `ki = 0`. -/
 theorem firstOrder_pi_characteristic (a b kp ki : ℝ) (hb : 0 < b) :
     let p := negativeFeedbackCharacteristic (C b) (X + C a) (C kp * X + C ki) X
     p = feedbackQuadratic (a + b * kp) (b * ki) ∧
-      (IsHurwitz p ↔ 0 < a + b * kp ∧ 0 < ki) := by
+      (p.IsHurwitz ↔ 0 < a + b * kp ∧ 0 < ki) := by
   dsimp only
   have h : negativeFeedbackCharacteristic (C b) (X + C a) (C kp * X + C ki) X =
       feedbackQuadratic (a + b * kp) (b * ki) := by
@@ -189,7 +140,7 @@ the plant `b / (s * (s + a))` in negative feedback with gain `k` has cleared pol
 marginal case `k = 0`. -/
 theorem integrating_proportional_characteristic (a b k : ℝ) (ha : 0 < a) (hb : 0 < b) :
     let p := negativeFeedbackCharacteristic (C b) (X * (X + C a)) (C k) 1
-    p = feedbackQuadratic a (b * k) ∧ (IsHurwitz p ↔ 0 < k) := by
+    p = feedbackQuadratic a (b * k) ∧ (p.IsHurwitz ↔ 0 < k) := by
   dsimp only
   have h : negativeFeedbackCharacteristic (C b) (X * (X + C a)) (C k) 1 =
       feedbackQuadratic a (b * k) := by
@@ -209,7 +160,7 @@ theorem integrating_proportional_root_locus (a b k : ℝ) (hb : 0 < b) :
     let d : ℝ := a ^ 2 - 4 * b * k
     let u := (-(a : ℂ) + Complex.sqrt (d : ℂ)) / 2
     let v := (-(a : ℂ) - Complex.sqrt (d : ℂ)) / 2
-    (∀ z : ℂ, (feedbackQuadratic a (b * k)).eval₂ Complex.ofRealHom z = 0 ↔ z = u ∨ z = v) ∧
+    (∀ z : ℂ, aeval z (feedbackQuadratic a (b * k)) = 0 ↔ z = u ∨ z = v) ∧
     (k < a ^ 2 / (4 * b) → u ≠ v ∧ u.im = 0 ∧ v.im = 0) ∧
     (k = a ^ 2 / (4 * b) → u = ↑(-a / 2) ∧ v = ↑(-a / 2) ∧
       feedbackQuadratic a (b * k) = (X - C (-a / 2)) ^ 2) ∧
