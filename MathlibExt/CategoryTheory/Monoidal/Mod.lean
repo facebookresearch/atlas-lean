@@ -95,7 +95,7 @@ theorem Mod.comapIdIso_inv_app_hom {A : C} [MonObj A] (M : Mod D A) :
 /-- Composition coherence for `Mod.comap`: restriction along `f ≫ g` factors
 through the separate restrictions. -/
 @[to_additive]
-def Mod.comapCompIso {A B E : C} [MonObj A] [MonObj B] [MonObj E]
+def Mod.comapCompNatIso {A B E : C} [MonObj A] [MonObj B] [MonObj E]
     (f : A ⟶ B) (g : B ⟶ E) [IsMonHom f] [IsMonHom g] :
     (Mod.comap (D := D) (f ≫ g) : Mod D E ⥤ Mod D A) ≅
       Mod.comap g ⋙ Mod.comap f :=
@@ -137,20 +137,20 @@ def Mod.comapCompIso {A B E : C} [MonObj A] [MonObj B] [MonObj E]
       change h.hom ≫ 𝟙 Y.X = 𝟙 X.X ≫ h.hom
       simp)
 
-/-- Underlying-cell computation for the forward direction of `Mod.comapCompIso`. -/
+/-- Underlying-cell computation for the forward direction of `Mod.comapCompNatIso`. -/
 @[to_additive (attr := simp)]
-theorem Mod.comapCompIso_hom_app_hom {A B E : C} [MonObj A] [MonObj B]
+theorem Mod.comapCompNatIso_hom_app_hom {A B E : C} [MonObj A] [MonObj B]
     [MonObj E] (f : A ⟶ B) (g : B ⟶ E) [IsMonHom f] [IsMonHom g]
     (M : Mod D E) :
-    ((Mod.comapCompIso f g).hom.app M).hom = 𝟙 M.X :=
+    ((Mod.comapCompNatIso f g).hom.app M).hom = 𝟙 M.X :=
   rfl
 
-/-- Underlying-cell computation for the inverse direction of `Mod.comapCompIso`. -/
-@[to_additive (attr := simp) AddMod.comapCompIso_inv_app_hom]
-theorem Mod.comapCompIso_inv_app_hom {A B E : C} [MonObj A] [MonObj B]
+/-- Underlying-cell computation for the inverse direction of `Mod.comapCompNatIso`. -/
+@[to_additive (attr := simp) AddMod.comapCompNatIso_inv_app_hom]
+theorem Mod.comapCompNatIso_inv_app_hom {A B E : C} [MonObj A] [MonObj B]
     [MonObj E] (f : A ⟶ B) (g : B ⟶ E) [IsMonHom f] [IsMonHom g]
     (M : Mod D E) :
-    ((Mod.comapCompIso f g).inv.app M).hom = 𝟙 M.X :=
+    ((Mod.comapCompNatIso f g).inv.app M).hom = 𝟙 M.X :=
   rfl
 
 end CategoryTheory
