@@ -28,7 +28,7 @@ Parts 1 and 2: $(x, ct)$ are hyperbolic polar coordinates, and $-c^2 dt^2 + dx^2
 
 ## Sources
 
-- David Tong, *General Relativity*, [chapter 1](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S1.html), University of Cambridge lecture notes, §1.2.4, Eq. (1.26): the coordinates of a uniformly accelerated observer, which are those of part 1 with $\rho$ shifted by $c^2/a$ and $\eta = a\tau/c$.
+- David Tong, *General Relativity*, [chapter 1](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S1.html), University of Cambridge lecture notes, §1.2.4, Eq. (1.26): set $\rho=\rho_{\rm Tong}+c^2/a$, $x=x_{\rm Tong}+c^2/a$ and $\eta=a\tau/c$ to recover the chart of part 1.
 - David Tong, *General Relativity*, [chapter 6](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S6.html), University of Cambridge lecture notes, §6.1.2, Eqs. (6.259)–(6.260) and Figure 43: the same chart with $c = 1$, covering the region $X > |T|$, whose null boundary lines are the horizon.
 - W. Rindler, "Kruskal Space and the Uniformly Accelerated Frame", *American Journal of Physics* 34 (1966), 1174–1178. [doi:10.1119/1.1972547](https://doi.org/10.1119/1.1972547)
 - L. Susskind and A. Cabannes, *General Relativity: The Theoretical Minimum*, Basic Books, New York, 2023, ISBN 978-1-5416-0177-2, Lecture 1 (the equivalence principle and accelerated frames) and Lecture 7 (falling into a black hole; the near-horizon region as a Rindler wedge). [publisher series page](https://www.hachettebookgroup.com/series/the-theoretical-minimum/)
