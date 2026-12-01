@@ -526,13 +526,12 @@ public theorem accelZeck_odd_unique_losing_move (k n : ℕ) (hk : Odd k) (hn : 2
   obtain ⟨hbound, rfl⟩ := hforced hmove ht
   exact ⟨hbound, hmove, ht, fun _ hmove' ht' => (hforced hmove' ht').2⟩
 
-
 private noncomputable def zeckFourPiles (a b c d : ℕ) : ℕ →₀ ℕ :=
   Finsupp.single 1 a + Finsupp.single 2 b + Finsupp.single 3 c + Finsupp.single 4 d
 
 -- For these positions a move cannot introduce an index past four: there is no
 -- adjacent pair at indices three and four, and there are fewer than two fours.
-private theorem zeckFourMove_iff {a b c d : ℕ} (hcd : c = 0 ∨ d = 0) (hd : d < 2)
+private theorem accelZeckMove_zeckFourPiles_iff {a b c d : ℕ} (hcd : c = 0 ∨ d = 0) (hd : d < 2)
     (t : ℕ →₀ ℕ) : AccelZeckMove (zeckFourPiles a b c d) t ↔
     (∃ m, 0 < m ∧ 2 * m ≤ a ∧ t = zeckFourPiles (a - 2 * m) (b + m) c d) ∨
     (∃ m, 0 < m ∧ m ≤ a ∧ m ≤ b ∧ t = zeckFourPiles (a - m) (b - m) (c + m) d) ∨
@@ -618,7 +617,7 @@ private theorem zeckFourMove_iff {a b c d : ℕ} (hcd : c = 0 ∨ d = 0) (hd : d
     · exact ⟨m, hm, Or.inr (Or.inr (Or.inr ⟨3, by decide, by rwa [h₃],
         ht.trans (splitThree m).symm⟩))⟩
 
-private theorem zeckWinAfterMove {s t : ℕ →₀ ℕ} (hs : AccelZeckLosing s)
+private theorem accelZeckWinning_of_losing_of_move {s t : ℕ →₀ ℕ} (hs : AccelZeckLosing s)
     (hst : AccelZeckMove s t) : AccelZeckWinning t := by
   cases hs with
   | intro _ h => exact h _ hst
@@ -634,7 +633,7 @@ private theorem zeckAt_noTwos (n k : ℕ) :
   simp [zeckAt, zeckFourPiles, add_comm]
 
 -- Express the moves at fixed weight using only the numbers of twos, threes, and fours.
-private theorem zeckAtMove_iff {n b c d : ℕ} (hw : 2 * b + 3 * c + 5 * d ≤ n)
+private theorem accelZeckMove_zeckAt_iff {n b c d : ℕ} (hw : 2 * b + 3 * c + 5 * d ≤ n)
     (hcd : c = 0 ∨ d = 0) (hd : d < 2) (t : ℕ →₀ ℕ) : AccelZeckMove (zeckAt n b c d) t ↔
     (∃ m, 0 < m ∧ 2 * b + 3 * c + 5 * d + 2 * m ≤ n ∧ t = zeckAt n (b + m) c d) ∨
     (∃ m, 0 < m ∧ 2 * b + 3 * c + 5 * d + m ≤ n ∧ m ≤ b ∧
@@ -670,7 +669,7 @@ private theorem zeckAtMove_iff {n b c d : ℕ} (hw : 2 * b + 3 * c + 5 * d ≤ n
     unfold zeckAt
     congr 1
     omega
-  rw [zeckFourMove_iff hcd hd]
+  rw [accelZeckMove_zeckFourPiles_iff hcd hd]
   constructor
   · rintro (⟨m, hm, h, ht⟩ | ⟨m, hm, h, hb, ht⟩ | ⟨m, hm, hb, hc, ht⟩ |
       ⟨m, hm, h, ht⟩ | ⟨m, hm, h, ht⟩)
@@ -687,54 +686,59 @@ private theorem zeckAtMove_iff {n b c d : ℕ} (hw : 2 * b + 3 * c + 5 * d ≤ n
     · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨m, hm, h, ht.trans (e₄ m h).symm⟩)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨m, hm, h, ht.trans (e₅ m h).symm⟩)))
 
-private theorem zeckWinFromC₁ {n c d m : ℕ} (hw : 2 * m + 3 * c + 5 * d ≤ n)
+private theorem accelZeckWinning_zeckAt_of_losing {n c d m : ℕ} (hw : 2 * m + 3 * c + 5 * d ≤ n)
     (hcd : c = 0 ∨ d = 0) (hd : d < 2) (hm : 0 < m)
     (hl : AccelZeckLosing (zeckAt n 0 c d)) : AccelZeckWinning (zeckAt n m c d) := by
-  apply zeckWinAfterMove hl
-  exact (zeckAtMove_iff (by omega) hcd hd _).mpr (Or.inl ⟨m, hm, by omega, by rw [zero_add]⟩)
+  apply accelZeckWinning_of_losing_of_move hl
+  exact (accelZeckMove_zeckAt_iff (by omega) hcd hd _).mpr
+    (Or.inl ⟨m, hm, by omega, by rw [zero_add]⟩)
 
-private theorem zeckSixOnesWinning : AccelZeckWinning (zeckAt 6 0 0 0) := by
+private theorem accelZeckWinning_zeckAt_six : AccelZeckWinning (zeckAt 6 0 0 0) := by
   have hterminal : AccelZeckLosing (zeckAt 6 0 0 1) := by
     apply accelZeckLosing_of_terminal
     intro t h
-    rcases (zeckAtMove_iff (by decide) (Or.inl rfl) (by decide) _).mp h with
+    rcases (accelZeckMove_zeckAt_iff (by decide) (Or.inl rfl) (by decide) _).mp h with
       ⟨m, hm, h, -⟩ | ⟨m, hm, h, _, -⟩ | ⟨m, hm, h, _, -⟩ | ⟨m, hm, h, -⟩ | ⟨m, hm, h, -⟩ <;>
       omega
   refine .intro _ (zeckAt 6 3 0 0) ?_ (.intro _ ?_)
-  · exact (zeckAtMove_iff (by decide) (Or.inl rfl) (by decide) _).mpr
+  · exact (accelZeckMove_zeckAt_iff (by decide) (Or.inl rfl) (by decide) _).mpr
       (Or.inl ⟨3, by decide, by decide, rfl⟩)
   · intro t h
-    rcases (zeckAtMove_iff (by decide) (Or.inl rfl) (by decide) _).mp h with
+    rcases (accelZeckMove_zeckAt_iff (by decide) (Or.inl rfl) (by decide) _).mp h with
       ⟨m, hm, h, -⟩ | ⟨m, hm, h, _, -⟩ | ⟨m, hm, _, h, -⟩ | ⟨m, hm, h, rfl⟩ | ⟨m, hm, h, -⟩
     · omega
     · omega
     · omega
     · have he : m = 1 := by omega
       subst m
-      exact .intro _ _ ((zeckAtMove_iff (by decide) (Or.inr rfl) (by decide) _).mpr
+      exact .intro _ _ ((accelZeckMove_zeckAt_iff (by decide) (Or.inr rfl) (by decide) _).mpr
         (Or.inr (Or.inr (Or.inl ⟨1, by decide, by decide, by decide, rfl⟩)))) hterminal
     · omega
 
--- The two-copy argument of Lemma 1.9. The additional two-pair combine from
--- the position with two twos and one three is answered by splitting two threes.
-private theorem zeckTwoCopiesLosing {n : ℕ} (hn : 6 ≤ n)
+-- Case k = 2 of Lemma 1.9. In the source's tuple order, Figure 2 omits the legal
+-- move 2·C₂ from (0, 1, 2, n − 7) to (0, 3, 0, n − 9) for n ≥ 9. Instead of
+-- treating (0, 2, 1, n − 8) as losing, we show that (1, 1, 0, n − 8) is losing.
+-- From (0, 1, 2, n − 7), each C₂ branch then reaches this losing position:
+-- reply to 1·C₂ with 1·C₃ and to 2·C₂ with 1·S₃.
+private theorem accelZeckLosing_zeckAt_zero_two_zero {n : ℕ} (hn : 6 ≤ n)
     (h₀ : AccelZeckLosing (zeckAt n 0 0 0)) (h₁ : AccelZeckLosing (zeckAt n 0 1 0)) :
     AccelZeckLosing (zeckAt n 0 2 0) := by
   by_cases hn₇ : 7 ≤ n
   swap
   · have he : n = 6 := by omega
     subst n
-    exact ((accelZeckLosing_iff_not_winning _).mp h₀ zeckSixOnesWinning).elim
+    exact ((accelZeckLosing_iff_not_winning _).mp h₀ accelZeckWinning_zeckAt_six).elim
   apply (accelZeckLosing_iff_not_winning _).mpr
   intro htarget
   have hfour : AccelZeckLosing (zeckAt n 0 0 1) := by
-    have hw := zeckWinFromC₁ (n := n) (m := 1) (by omega) (Or.inr rfl) (by decide) (by decide) h₁
+    have hw := accelZeckWinning_zeckAt_of_losing (n := n) (m := 1)
+      (by omega) (Or.inr rfl) (by decide) (by decide) h₁
     obtain ⟨t, ht, hl⟩ := (accelZeckWinning_iff _).mp hw
-    rcases (zeckAtMove_iff (by omega) (Or.inr rfl) (by decide) _).mp ht with
+    rcases (accelZeckMove_zeckAt_iff (by omega) (Or.inr rfl) (by decide) _).mp ht with
       ⟨m, hm, h, rfl⟩ | ⟨m, hm, _, hb, rfl⟩ | ⟨m, hm, hb, _, rfl⟩ |
       ⟨m, hm, hb, -⟩ | ⟨m, hm, hc, -⟩
     · exact ((accelZeckLosing_iff_not_winning _).mp hl
-        (zeckWinFromC₁ (by omega) (Or.inr rfl) (by decide) (by omega) h₁)).elim
+        (accelZeckWinning_zeckAt_of_losing (by omega) (Or.inr rfl) (by decide) (by omega) h₁)).elim
     · have he : m = 1 := by omega
       subst m
       exact ((accelZeckLosing_iff_not_winning _).mp hl htarget).elim
@@ -744,14 +748,15 @@ private theorem zeckTwoCopiesLosing {n : ℕ} (hn : 6 ≤ n)
     · omega
     · omega
   have hfourTwo : AccelZeckWinning (zeckAt n 1 0 1) :=
-    zeckWinFromC₁ (by omega) (Or.inl rfl) (by decide) (by decide) hfour
+    accelZeckWinning_zeckAt_of_losing (by omega) (Or.inl rfl) (by decide) (by decide) hfour
   have hfourThree : AccelZeckLosing (zeckAt n 0 1 1) := by
     obtain ⟨t, ht, hl⟩ := (accelZeckWinning_iff _).mp hfourTwo
-    rcases (zeckAtMove_iff (by omega) (Or.inl rfl) (by decide) _).mp ht with
+    rcases (accelZeckMove_zeckAt_iff (by omega) (Or.inl rfl) (by decide) _).mp ht with
       ⟨m, hm, h, rfl⟩ | ⟨m, hm, _, hb, rfl⟩ | ⟨m, hm, _, hc, -⟩ |
       ⟨m, hm, hb, -⟩ | ⟨m, hm, hc, -⟩
     · exact ((accelZeckLosing_iff_not_winning _).mp hl
-        (zeckWinFromC₁ (by omega) (Or.inl rfl) (by decide) (by omega) hfour)).elim
+        (accelZeckWinning_zeckAt_of_losing (by omega) (Or.inl rfl) (by decide)
+          (by omega) hfour)).elim
     · have he : m = 1 := by omega
       subst m
       exact hl
@@ -760,15 +765,15 @@ private theorem zeckTwoCopiesLosing {n : ℕ} (hn : 6 ≤ n)
     · omega
   have heven : AccelZeckLosing (zeckAt n 2 1 0) := by
     refine .intro _ fun t ht ↦ ?_
-    rcases (zeckAtMove_iff (by omega) (Or.inr rfl) (by decide) _).mp ht with
+    rcases (accelZeckMove_zeckAt_iff (by omega) (Or.inr rfl) (by decide) _).mp ht with
       ⟨m, hm, h, rfl⟩ | ⟨m, hm, h, hb, rfl⟩ | ⟨m, hm, _, hc, rfl⟩ |
       ⟨m, hm, hb, rfl⟩ | ⟨m, hm, hc, -⟩
-    · exact zeckWinFromC₁ (by omega) (Or.inr rfl) (by decide) (by omega) h₁
+    · exact accelZeckWinning_zeckAt_of_losing (by omega) (Or.inr rfl) (by decide) (by omega) h₁
     · have he : m = 1 ∨ m = 2 := by omega
       rcases he with rfl | rfl
-      · refine .intro _ _ ((zeckAtMove_iff (by omega) (Or.inr rfl) (by decide) _).mpr
+      · refine .intro _ _ ((accelZeckMove_zeckAt_iff (by omega) (Or.inr rfl) (by decide) _).mpr
           (Or.inr (Or.inr (Or.inl ⟨1, by decide, by decide, by decide, rfl⟩)))) hfourThree
-      · refine .intro _ _ ((zeckAtMove_iff (by omega) (Or.inr rfl) (by decide) _).mpr
+      · refine .intro _ _ ((accelZeckMove_zeckAt_iff (by omega) (Or.inr rfl) (by decide) _).mpr
           (Or.inr (Or.inr (Or.inr (Or.inr ⟨1, by decide, by decide, rfl⟩))))) hfourThree
     · have he : m = 1 := by omega
       subst m
@@ -778,35 +783,35 @@ private theorem zeckTwoCopiesLosing {n : ℕ} (hn : 6 ≤ n)
       exact htarget
     · omega
   exact (accelZeckLosing_iff_not_winning _).mp heven
-    (zeckWinFromC₁ (by omega) (Or.inr rfl) (by decide) (by decide) h₁)
+    (accelZeckWinning_zeckAt_of_losing (by omega) (Or.inr rfl) (by decide) (by decide) h₁)
 
 -- Once the first three cases are known, only two exhaustive move lists are needed.
-private theorem zeckFourCopiesLosing {n : ℕ} (hn : 12 ≤ n)
+private theorem accelZeckLosing_zeckAt_zero_four_zero {n : ℕ} (hn : 12 ≤ n)
     (h₁ : AccelZeckLosing (zeckAt n 0 1 0)) (h₂ : AccelZeckLosing (zeckAt n 0 2 0))
     (h₃ : AccelZeckLosing (zeckAt n 0 3 0)) : AccelZeckLosing (zeckAt n 0 4 0) := by
   have hX : AccelZeckWinning (zeckAt n 3 1 0) :=
-    zeckWinFromC₁ (by omega) (Or.inr rfl) (by decide) (by decide) h₁
+    accelZeckWinning_zeckAt_of_losing (by omega) (Or.inr rfl) (by decide) (by decide) h₁
   have hY : AccelZeckWinning (zeckAt n 1 3 0) :=
-    zeckWinFromC₁ (by omega) (Or.inr rfl) (by decide) (by decide) h₃
+    accelZeckWinning_zeckAt_of_losing (by omega) (Or.inr rfl) (by decide) (by decide) h₃
   have hU : AccelZeckWinning (zeckAt n 1 2 0) :=
-    zeckWinFromC₁ (by omega) (Or.inr rfl) (by decide) (by decide) h₂
+    accelZeckWinning_zeckAt_of_losing (by omega) (Or.inr rfl) (by decide) (by decide) h₂
   have hV : AccelZeckWinning (zeckAt n 2 2 0) :=
-    zeckWinFromC₁ (by omega) (Or.inr rfl) (by decide) (by decide) h₂
+    accelZeckWinning_zeckAt_of_losing (by omega) (Or.inr rfl) (by decide) (by decide) h₂
   have fromA (hA : AccelZeckLosing (zeckAt n 2 0 1)) : AccelZeckLosing (zeckAt n 0 4 0) := by
     have hB : AccelZeckWinning (zeckAt n 1 1 1) := by
-      apply zeckWinAfterMove hA
-      exact (zeckAtMove_iff (by omega) (Or.inl rfl) (by decide) _).mpr
+      apply accelZeckWinning_of_losing_of_move hA
+      exact (accelZeckMove_zeckAt_iff (by omega) (Or.inl rfl) (by decide) _).mpr
         (Or.inr (Or.inl ⟨1, by decide, by omega, by decide, rfl⟩))
     have hD : AccelZeckWinning (zeckAt n 0 2 1) := by
-      apply zeckWinAfterMove hA
-      exact (zeckAtMove_iff (by omega) (Or.inl rfl) (by decide) _).mpr
+      apply accelZeckWinning_of_losing_of_move hA
+      exact (accelZeckMove_zeckAt_iff (by omega) (Or.inl rfl) (by decide) _).mpr
         (Or.inr (Or.inl ⟨2, by decide, by omega, by decide, rfl⟩))
     obtain ⟨t, hm, hl⟩ := (accelZeckWinning_iff _).mp hY
-    rcases (zeckAtMove_iff (by omega) (Or.inr rfl) (by decide) _).mp hm with
+    rcases (accelZeckMove_zeckAt_iff (by omega) (Or.inr rfl) (by decide) _).mp hm with
       ⟨m, hm, h, rfl⟩ | ⟨m, hm, _, hb, rfl⟩ | ⟨m, hm, hb, _, rfl⟩ |
       ⟨m, hm, hb, -⟩ | ⟨m, hm, hc, rfl⟩
     · exact ((accelZeckLosing_iff_not_winning _).mp hl
-        (zeckWinFromC₁ (by omega) (Or.inr rfl) (by decide) (by omega) h₃)).elim
+        (accelZeckWinning_zeckAt_of_losing (by omega) (Or.inr rfl) (by decide) (by omega) h₃)).elim
     · have he : m = 1 := by omega
       subst m
       exact hl
@@ -818,11 +823,11 @@ private theorem zeckFourCopiesLosing {n : ℕ} (hn : 12 ≤ n)
       subst m
       exact ((accelZeckLosing_iff_not_winning _).mp hl hB).elim
   obtain ⟨t, hm, hl⟩ := (accelZeckWinning_iff _).mp hX
-  rcases (zeckAtMove_iff (by omega) (Or.inr rfl) (by decide) _).mp hm with
+  rcases (accelZeckMove_zeckAt_iff (by omega) (Or.inr rfl) (by decide) _).mp hm with
     ⟨m, hm, h, rfl⟩ | ⟨m, hm, _, hb, rfl⟩ | ⟨m, hm, _, hc, rfl⟩ |
     ⟨m, hm, hb, rfl⟩ | ⟨m, hm, hc, -⟩
   · exact ((accelZeckLosing_iff_not_winning _).mp hl
-      (zeckWinFromC₁ (by omega) (Or.inr rfl) (by decide) (by omega) h₁)).elim
+      (accelZeckWinning_zeckAt_of_losing (by omega) (Or.inr rfl) (by decide) (by omega) h₁)).elim
   · have he : m = 1 ∨ m = 2 ∨ m = 3 := by omega
     rcases he with rfl | rfl | rfl
     · exact ((accelZeckLosing_iff_not_winning _).mp hl hV).elim
@@ -859,7 +864,7 @@ public theorem accelZeck_conjecture17_le_five (n : ℕ)
     subst i
     exact hzero
   have hTwo (h : 6 ≤ n) : AccelZeckLosing (zeckAt n 0 2 0) := by
-    exact zeckTwoCopiesLosing h (zeckAt_initial n ▸ hn) (hOne (by omega))
+    exact accelZeckLosing_zeckAt_zero_two_zero h (zeckAt_initial n ▸ hn) (hOne (by omega))
   have hThree (h : 9 ≤ n) : AccelZeckLosing (zeckAt n 0 3 0) := by
     rw [zeckAt_noTwos]
     refine (accelZeck_odd_unique_losing_move 3 n (by decide) (by omega) ?_).2.2.1
@@ -870,7 +875,7 @@ public theorem accelZeck_conjecture17_le_five (n : ℕ)
     · rw [← zeckAt_noTwos]; exact hOne (by omega)
     · rw [← zeckAt_noTwos]; exact hTwo (by omega)
   have hFour (h : 12 ≤ n) : AccelZeckLosing (zeckAt n 0 4 0) :=
-    zeckFourCopiesLosing h (hOne (by omega)) (hTwo (by omega)) (hThree (by omega))
+    accelZeckLosing_zeckAt_zero_four_zero h (hOne (by omega)) (hTwo (by omega)) (hThree (by omega))
   rw [← zeckAt_noTwos]
   have he : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 := by omega
   rcases he with rfl | rfl | rfl | rfl | rfl
@@ -888,7 +893,6 @@ public theorem accelZeck_conjecture17_le_five (n : ℕ)
     · rw [← zeckAt_noTwos]; exact hTwo (by omega)
     · rw [← zeckAt_noTwos]; exact hThree (by omega)
     · rw [← zeckAt_noTwos]; exact hFour (by omega)
-
 
 private theorem accelZeckMove_from_ones {n : ℕ} {t : ℕ →₀ ℕ}
     (h : AccelZeckMove (Finsupp.single 1 n) t) :
