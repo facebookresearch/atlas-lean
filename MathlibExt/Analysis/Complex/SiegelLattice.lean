@@ -274,8 +274,8 @@ theorem mem_periodLattice_iff (E F : Matrix (Fin g) (Fin g) ℂ) (z : Fin g → 
   rw [periodLattice, ← Submodule.mem_toAddSubgroup, Submodule.span_int_eq_addSubgroupClosure]
   exact mem_closure_columns_iff E F z
 
-/-- The `ℤ`-span of an `ℝ`-linearly independent family indexed by a finite type of cardinality
-`finrank ℝ E` is discrete. -/
+/-- Let `E` be a finite-dimensional real normed space. The `ℤ`-span of an `ℝ`-linearly
+independent family in `E` indexed by a finite type of cardinality `finrank ℝ E` is discrete. -/
 theorem _root_.MetaMathlibExt.discreteTopology_span_int_of_linearIndependent {E ι : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Fintype ι] {v : ι → E}
     (hv : LinearIndependent ℝ v) (hcard : Fintype.card ι = Module.finrank ℝ E) :
@@ -284,8 +284,9 @@ theorem _root_.MetaMathlibExt.discreteTopology_span_int_of_linearIndependent {E 
   rw [← hb]
   infer_instance
 
-/-- The `ℤ`-span of an `ℝ`-linearly independent family indexed by a finite type of cardinality
-`finrank ℝ E` is a `ℤ`-lattice: it is discrete and spans `E` over `ℝ`. -/
+/-- Let `E` be a finite-dimensional real normed space. The `ℤ`-span of an `ℝ`-linearly
+independent family in `E` indexed by a finite type of cardinality `finrank ℝ E` is a `ℤ`-lattice:
+it is discrete and spans `E` over `ℝ`. -/
 theorem _root_.MetaMathlibExt.isZLattice_span_int_of_linearIndependent {E ι : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Fintype ι] {v : ι → E}
     (hv : LinearIndependent ℝ v) (hcard : Fintype.card ι = Module.finrank ℝ E) :
