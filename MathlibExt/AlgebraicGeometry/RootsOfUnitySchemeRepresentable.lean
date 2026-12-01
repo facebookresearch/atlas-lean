@@ -30,7 +30,7 @@ namespace MathlibExt.AlgebraicGeometry.RootsOfUnityScheme
 
 open _root_.AlgebraicGeometry _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.Opposite
 
--- The root `t` of `tˡ - 1` in `ℤ[t]/(tˡ - 1)`.
+/-- The root `t` of `tˡ - 1` in `ℤ[t]/(tˡ - 1)`. -/
 abbrev rootT (l : ℕ) : rootsOfUnityAlgebra l := AdjoinRoot.root _
 
 -- The root `t` of `tˡ - 1` satisfies `tˡ = 1`.
@@ -59,7 +59,7 @@ lemma toSpecΓ_comp_appTop {U : Scheme.{0}} {R : CommRingCat.{0}} (ψ : R ⟶ Γ
 
 variable (X : Scheme.{0}) (l : ℕ)
 
--- The functor on `X`-schemes sending `U` to the `l`-th roots of unity in `Γ(U, ⊤)`.
+/-- The functor on `X`-schemes sending `U` to the `l`-th roots of unity in `Γ(U, ⊤)`. -/
 def rootsOfUnityFunctor : (Over X)ᵒᵖ ⥤ CommGrpCat.{0} where
   obj U := CommGrpCat.of (rootsOfUnity l Γ(U.unop.left, ⊤))
   map f := CommGrpCat.ofHom (restrictRootsOfUnity f.unop.left.appTop.hom l)
@@ -72,15 +72,15 @@ def rootsOfUnityFunctor : (Over X)ᵒᵖ ⥤ CommGrpCat.{0} where
       MonoidHom.coe_comp, Function.comp_apply, unop_comp, Over.comp_left, Scheme.Hom.comp_appTop]
     exact CommRingCat.comp_apply _ _ _
 
--- `μ_{l,X}` as an `X`-scheme.
+/-- `μ_{l,X}` as an `X`-scheme. -/
 abbrev rootsOfUnityOver : Over X := Over.mk (rootsOfUnitySchemeHom X l)
 
--- The projection `μ_{l,X} → Spec ℤ[t]/(tˡ - 1)`.
+/-- The projection `μ_{l,X} → Spec ℤ[t]/(tˡ - 1)`. -/
 def rootsOfUnitySchemeSnd :
     rootsOfUnityScheme X l ⟶ Spec (CommRingCat.of (rootsOfUnityAlgebra l)) :=
   pullback.snd _ _
 
--- The coordinate `t` on `μ_{l,X}`, the pullback of the root of `tˡ - 1`.
+/-- The coordinate `t` on `μ_{l,X}`, the pullback of the root of `tˡ - 1`. -/
 def coordinate : Γ(rootsOfUnityScheme X l, ⊤) :=
   (rootsOfUnitySchemeSnd X l).appTop.hom
     ((Scheme.ΓSpecIso (CommRingCat.of (rootsOfUnityAlgebra l))).inv.hom (rootT l))
@@ -97,7 +97,7 @@ lemma rootsOfUnityScheme_hom_ext {U : Scheme.{0}} {f g : U ⟶ rootsOfUnitySchem
     (h₂ : f ≫ rootsOfUnitySchemeSnd X l = g ≫ rootsOfUnitySchemeSnd X l) : f = g :=
   pullback.hom_ext h₁ h₂
 
--- The morphism to `μ_{l,X}` with given projections.
+/-- The morphism to `μ_{l,X}` with given projections. -/
 def rootsOfUnitySchemeLift {U : Scheme.{0}} (a : U ⟶ X)
     (b : U ⟶ Spec (CommRingCat.of (rootsOfUnityAlgebra l))) : U ⟶ rootsOfUnityScheme X l :=
   pullback.lift a b (specZIsTerminal.hom_ext _ _)
@@ -120,7 +120,7 @@ lemma appTop_coordinate {U : Scheme.{0}} (f : U ⟶ rootsOfUnityScheme X l) :
       ((Scheme.ΓSpecIso (CommRingCat.of (rootsOfUnityAlgebra l))).inv.hom (rootT l)) := by
   rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, coordinate]
 
--- The ring map `ℤ[t]/(tˡ - 1) → R` sending `t` to an `l`-th root of unity `ζ`.
+/-- The ring map `ℤ[t]/(tˡ - 1) → R` sending `t` to an `l`-th root of unity `ζ`. -/
 def ringHomOfPowEq {R : Type} [CommRing R] (ζ : R) (hζ : ζ ^ l = 1) :
     rootsOfUnityAlgebra l →+* R :=
   AdjoinRoot.lift (Int.castRingHom R) ζ (by simp [hζ])
@@ -129,7 +129,7 @@ lemma ringHomOfPowEq_root {R : Type} [CommRing R] (ζ : R) (hζ : ζ ^ l = 1) :
     ringHomOfPowEq ζ hζ (rootT l) = ζ :=
   AdjoinRoot.lift_root _
 
--- The `X`-morphism `U → μ_{l,X}` given by an `l`-th root of unity on `U`.
+/-- The `X`-morphism `U → μ_{l,X}` given by an `l`-th root of unity on `U`. -/
 def homOfRootOfUnity (U : Over X) (ζ : Γ(U.left, ⊤)) (hζ : ζ ^ l = 1) :
     U ⟶ rootsOfUnityOver X l :=
   Over.homMk (rootsOfUnitySchemeLift U.hom
@@ -160,7 +160,7 @@ lemma hom_eq_homOfRootOfUnity {U : Over X} (φ : U ⟶ rootsOfUnityOver X l)
 
 variable (X l) [NeZero l]
 
--- `X`-morphisms `U → μ_{l,X}` are the `l`-th roots of unity on `U`.
+/-- `X`-morphisms `U → μ_{l,X}` are the `l`-th roots of unity on `U`. -/
 def homEquivRootsOfUnity (U : Over X) :
     (U ⟶ rootsOfUnityOver X l) ≃ rootsOfUnity l Γ(U.left, ⊤) where
   toFun φ := rootsOfUnity.mkOfPowEq (φ.left.appTop.hom (coordinate X l))
@@ -177,7 +177,7 @@ lemma homEquivRootsOfUnity_apply_coe (U : Over X) (φ : U ⟶ rootsOfUnityOver X
       φ.left.appTop.hom (coordinate X l) :=
   rootsOfUnity.val_mkOfPowEq_coe _ _
 
--- The functor's value on `U`, as the group of `l`-th roots of unity in `Γ(U, ⊤)`.
+/-- The functor's value on `U`, as the group of `l`-th roots of unity in `Γ(U, ⊤)`. -/
 def rootsOfUnityFunctorObjEquiv (U : Over X) :
     (rootsOfUnityFunctor X l ⋙ forget CommGrpCat).obj (op U) ≃ rootsOfUnity l Γ(U.left, ⊤) :=
   Equiv.refl _
