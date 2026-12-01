@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Finset.NAry
 public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarHoeffdingExtremalSetNcardLe
 
 /-!
@@ -81,5 +82,90 @@ public theorem maxMinMul_digitSeq_singleton_eq_iff {b : ℕ} (f g h : Fin 1 → 
       · simp [digitSeq_of_le f hp₁]
       · have hp₂ : 1 ≤ p.2 := by omega
         simp [digitSeq_of_le g hp₂]
+
+/-- **Level one counts the support of a binary string.** If the digits are `1` on `s` and `0`
+off `s`, the count of digits reaching level one is `s.card`. -/
+public theorem lunarLevelCount_binary_support {n : ℕ} (s : Finset (Fin (n + 1))) :
+    lunarLevelCount 1 (fun i ↦ if i ∈ s then (1 : Fin 2) else 0) = s.card := by
+  unfold lunarLevelCount
+  congr 1
+  ext i
+  by_cases hi : i ∈ s <;> simp [hi]
+
+private theorem digitSeq_binary_support {n : ℕ} (s : Finset (Fin n)) (k : ℕ) :
+    digitSeq (fun i ↦ if i ∈ s then (1 : Fin 2) else 0) k =
+      if k ∈ s.image Fin.val then 1 else 0 := by
+  by_cases hk : k < n
+  · have hmem : k ∈ s.image Fin.val ↔ (⟨k, hk⟩ : Fin n) ∈ s := by
+      constructor
+      · rintro h
+        obtain ⟨i, hi, e⟩ := Finset.mem_image.mp h
+        exact (Fin.ext e : i = ⟨k, hk⟩) ▸ hi
+      · intro h
+        exact Finset.mem_image.mpr ⟨⟨k, hk⟩, h, rfl⟩
+    by_cases h : (⟨k, hk⟩ : Fin n) ∈ s <;> simp [digitSeq, hk, hmem, h]
+  · have hmem : k ∉ s.image Fin.val := by
+      rintro h
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp h
+      exact hk i.isLt
+    simp [digitSeq_of_le _ (Nat.le_of_not_gt hk), hmem]
+
+/-- **Binary max-min products add supports.** Three binary strings with sets of `1`-positions
+`f`, `g`, and `h` satisfy the max-min product equation precisely when the natural-number
+positions in `h` are the pairwise sums of positions in `f` and `g`. The product is not truncated
+at the string length. -/
+public theorem maxMinMul_digitSeq_binary_support_eq_iff {n : ℕ} (f g h : Finset (Fin n)) :
+    maxMinMul (digitSeq (fun i ↦ if i ∈ f then (1 : Fin 2) else 0))
+      (digitSeq (fun i ↦ if i ∈ g then (1 : Fin 2) else 0)) =
+        digitSeq (fun i ↦ if i ∈ h then (1 : Fin 2) else 0) ↔
+      Finset.image₂ (· + ·) (f.image Fin.val) (g.image Fin.val) = h.image Fin.val := by
+  let F := f.image Fin.val
+  let G := g.image Fin.val
+  let H := h.image Fin.val
+  have hmul (k : ℕ) :
+      maxMinMul (digitSeq (fun i ↦ if i ∈ f then (1 : Fin 2) else 0))
+        (digitSeq (fun i ↦ if i ∈ g then (1 : Fin 2) else 0)) k =
+      if k ∈ Finset.image₂ (· + ·) F G then 1 else 0 := by
+    simp only [maxMinMul, digitSeq_binary_support]
+    change (Finset.antidiagonal k).sup (fun p ↦
+      min (if p.1 ∈ F then 1 else 0) (if p.2 ∈ G then 1 else 0)) = _
+    have hle : (Finset.antidiagonal k).sup (fun p ↦
+        min (if p.1 ∈ F then 1 else 0) (if p.2 ∈ G then 1 else 0)) ≤ 1 := by
+      apply Finset.sup_le
+      intro p _
+      apply (min_le_left _ _).trans
+      split <;> decide
+    have hpos : 0 < (Finset.antidiagonal k).sup (fun p ↦
+        min (if p.1 ∈ F then 1 else 0) (if p.2 ∈ G then 1 else 0)) ↔
+        k ∈ Finset.image₂ (· + ·) F G := by
+      rw [Finset.lt_sup_iff, Finset.mem_image₂]
+      constructor
+      · rintro ⟨⟨a, b⟩, hab, hp⟩
+        rw [lt_min_iff] at hp
+        refine ⟨a, ?_, b, ?_, Finset.mem_antidiagonal.mp hab⟩
+        · by_contra ha
+          simp [ha] at hp
+        · by_contra hb
+          simp [hb] at hp
+      · rintro ⟨a, ha, b, hb, rfl⟩
+        exact ⟨(a, b), Finset.mem_antidiagonal.mpr rfl, by simp [ha, hb]⟩
+    by_cases hk : k ∈ Finset.image₂ (· + ·) F G
+    · simp only [hk, ite_true]
+      exact le_antisymm hle (hpos.mpr hk)
+    · simp only [hk, ite_false]
+      exact Nat.eq_zero_of_not_pos (mt hpos.mp hk)
+  change _ ↔ Finset.image₂ (· + ·) F G = H
+  constructor
+  · intro e
+    ext k
+    have ek := congrFun e k
+    rw [hmul, digitSeq_binary_support] at ek
+    change (if k ∈ Finset.image₂ (· + ·) F G then 1 else 0) =
+      (if k ∈ H then 1 else 0) at ek
+    by_cases h₁ : k ∈ Finset.image₂ (· + ·) F G <;> by_cases h₂ : k ∈ H <;>
+      simp_all
+  · intro e
+    funext k
+    rw [hmul, digitSeq_binary_support, e]
 
 end MetaMathlibExt
