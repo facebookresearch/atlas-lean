@@ -16,6 +16,7 @@ Johnson, "Fast algorithms for bin packing" (1974).
 module
 
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.Karp.Partition
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
@@ -40,7 +41,12 @@ NP-completeness is stated in the same form as the proved results in
 `CSLibExt.Computability.Complexity.Karp`: membership in
 `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
 reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+(`Cslib.CookLevin.PolyManyOneRed`). The two halves of NP-completeness described in
+`WantedExt/README.md` are also stated separately: membership in `Cslib.Complexity.NP`
+(`binPacking_mem_NP`), and a polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from PARTITION
+(`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`,
+`partitionDec_polyManyOneRed_binPacking`).
 
 The proof reduces binary PARTITION to two bins and verifies certificates consisting of one
 selection mask per used bin.
@@ -1881,5 +1887,21 @@ public theorem binPacking_npComplete :
         L ∈ MetaMathlibExt.ComplexityTheory.NP →
           Cslib.CookLevin.PolyManyOneRed L binPackingDec :=
   ⟨Machine.mem_np, Hardness.npHard⟩
+
+/-- **BIN PACKING belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem binPacking_mem_NP :
+    binPackingDec ∈ Cslib.Complexity.NP :=
+  Machine.mem_np
+
+/-- **PARTITION reduces to BIN PACKING.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
+Intractability* (1979), BIN PACKING; D. S. Johnson, "Fast algorithms for bin packing" (1974). -/
+public theorem partitionDec_polyManyOneRed_binPacking :
+    Cslib.Complexity.PolyManyOneRed
+      MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec binPackingDec :=
+  Hardness.partition_reduction
 
 end MetaMathlibExt.Complexity.NPComplete.BinPacking
