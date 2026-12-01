@@ -24,13 +24,15 @@ writes a description for the pull request.
 
 --release, which make takes more than once, gives pages to some of the declarations the batch withholds for a planned
 page it leaves for an editor, which the editor's split of the page needs first: AF is the page's article id, PR the
-number of the open pull request that narrows the page and links it to the declaration that states it, and each DECL a
-declaration the batch then gives a page all the same, while the page stays planned (see release_plan). make refuses a
-declaration that the batch does not withhold for the page, a page that the batch does not leave for an editor or whose
-row at the base is no planned page's, a release of every declaration the batch withholds for the page, which leaves none
-to state it, a page released twice, a declaration that another page left for an editor withholds without releasing it,
-and a pull request that has merged already; a page created after the base, which has no row there, is released when the
-batch leaves it for an editor, unless a file under blueprint/links holds its article id at the base. The batch commit
+number of the open pull request that narrows the page and links it to the declaration that states it, STATING that
+declaration, which stays withheld, and each DECL a declaration the batch then gives a page all the same, while the page
+stays planned (see release_plan). make refuses a declaration that the batch does not withhold for the page; a STATING
+that the release would give a page, that the batch does not withhold for the page, or that another release names too
+or gives a page, as a declaration has one page; a page that the batch does not leave for an editor or whose row at the
+base is no planned page's; a page released twice; a declaration that another page left for an editor withholds without
+releasing it; and a pull request that has merged already. A page created after the base, which has no row there, is
+released when the batch leaves it for an editor, unless a file under blueprint/links holds its article id at the base,
+which make refuses. The batch commit
 records each release in a `Graph-sync-release:` trailer, which verify reads. Every split pull request is refreshed after
 the batch merges, with main merged in, and re-approved at its new head; make and verify say whose refresh conflicts in
 the links file, as the batch changes a line beside the page's row (see split_conflicts).
@@ -95,8 +97,8 @@ THROUGH_TRAILER = "Graph-sync-through"
 TRAILER = re.compile(rf"({BASE_TRAILER}|{THROUGH_TRAILER}): ([0-9a-f]{{40}})")
 RELEASE_TRAILER = "Graph-sync-release"
 # A release, as --release and the `Graph-sync-release:` trailer write it: a planned page's article id, the number of the
-# pull request that narrows the page and links it, and the declarations the batch withholds for it that it gives pages
-# all the same, Lean names with no comma or space (Release).
+# pull request that narrows the page and links it, the declaration it links the page to (STATING), and the declarations
+# the batch withholds for it that it gives pages all the same, Lean names with no comma or space (Release).
 RELEASE = re.compile(r"(af_[0-9a-f]{24})@([1-9][0-9]{0,8}):([^\s,=:]+)=([^\s,]+(?:,[^\s,]+)*)")
 # The first line of a batch commit's message, followed by the first 12 digits of the commit it was made on.
 SUBJECT = "Sync the graph with the Lean merged up to "
@@ -2304,14 +2306,14 @@ class Description(str):
 
 # The sentences that open the two last forms of the planned pages left for an editor (describe): the pages an earlier
 # batch left the same way counted under it, and every page by its article id, a line for each kind of reason.
-COUNTED_FORM = ("Past GitHub's limit still, the pages that an earlier merged batch left the same way, each for the "
+COUNTED_FORM = ("Past the bound still, the pages that an earlier merged batch left the same way, each for the "
                 "same reason, withholding the same declarations and named only by pull requests that batch covered, "
                 "are counted under that batch instead of each having a line; pages newly left, pages this batch "
                 "releases declarations for and pages whose reason changed keep theirs, and `verify` prints the full "
-                "lists, on which a review's Coverage is based.")
-COMPACT_FORM = ("Past GitHub's limit even so, each page is given by its article id and the pull requests that name it, "
+                "lists ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).")
+COMPACT_FORM = ("Past the bound even so, each page is given by its article id and the pull requests that name it, "
                 "on a line for each kind of reason, which counts its pages; `verify` prints the full lists, with the "
-                "declarations withheld for each page, on which a review's Coverage is based.")
+                "declarations withheld for each page ([Graph-sync batches](docs/BLUEPRINT.md#graph-sync-batches)).")
 
 
 def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dict,
@@ -2321,8 +2323,8 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     line that parse_place checked, an article id of a `Graph:` line, which ARTICLE matched, or a release that
     release_plan applied: a planned page's article id, a pull request's number and declarations the batch withheld.
     *rebase* holds the article ids of the released pages whose split pull request's refresh after the batch merges
-    conflicts in the links file (split_conflicts). While the description would pass BODY_LIMIT UTF-8 bytes, which
-    fits the publisher's limit with room to spare, the list whose next shorter form saves the most gives way to it,
+    conflicts in the links file (split_conflicts). While the description would hold BODY_LIMIT UTF-8 bytes or more,
+    58,000 bytes, below GitHub's 65,536 characters, the list whose next shorter form saves the most gives way to it,
     one step at a time: how many entries the list holds, and a pointer to `verify`, which prints the description with
     every list in full (*full*). A form that keeps every entry goes before any that does not: the folders past
     Autoform's size limit give way to a short line a folder first. The planned pages released for a split and those
@@ -2631,8 +2633,15 @@ def run_verify(options) -> int:
                     folders=folders, rebase=rebase)
     if too_long(text) and verdict.links.left:
         # As make does it: past the bound still, the pages an earlier batch left the same way are counted under it.
-        verdict.links.earlier, notes = earlier_left(verdict.base, verdict.through, verdict.links, bodies,
-                                                    options.bodies)
+        try:
+            verdict.links.earlier, notes = earlier_left(verdict.base, verdict.through, verdict.links, bodies,
+                                                        options.bodies)
+        except BatchError as error:
+            # The commit checks all the same: only the description's counted form needs those descriptions, which
+            # --body asks for.
+            if options.body:
+                raise
+            verdict.links.earlier, notes = {}, [f"no page is counted under an earlier batch: {error}"]
         sys.stdout.flush()
         for note in notes:
             print(f"note: {note}", file=sys.stderr, flush=True)

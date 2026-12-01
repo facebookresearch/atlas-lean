@@ -828,7 +828,9 @@ declaration it does not withhold for the page, such as one renamed since; of
 `STATING` itself, or one it does not withhold for the page, or one that
 another release names too or releases, as a declaration has one page; of a
 declaration another page left for an editor withholds, unless it is released
-for that page too; or naming a pull request that has merged already. The commit records each
+for that page too; of a page created after the base whose article id a file
+under `blueprint/links` holds at the base in any form, such as a row the batch
+cannot read; or naming a pull request that has merged already. The commit records each
 release in a `Graph-sync-release:` trailer, which `verify` reads to reproduce
 the batch, and the description lists each page under "Planned pages released
 for a split", with its pull request, the declaration it links the page to, the
@@ -843,8 +845,8 @@ batch may write a new row, and git takes two such changes as one conflict:
 the sync does, and `make`'s warning and the description name each split whose
 refresh conflicts.
 
-When a candidate is gone or deprecated on `main` by then, as a later pull
-request in the batch renamed it, the batch also withholds what the pull requests
+When a candidate is gone or deprecated on `main` when the batch is made, as a
+later pull request in the batch renamed it, the batch also withholds what the pull requests
 that took it away added, in any module, of its sort, in the page's topic or in
 the topic of the declaration it replaced (where its module's pages go), wherever
 each goes after, one of which may be what it became, whatever else keeps the
@@ -885,7 +887,8 @@ in a graph pull request, as a batch is exactly what `make` writes; the pages
 whose declaration's docstring changed while no pull request recorded its digest;
 and the other pages `Graph:` lines name, left as they are. GitHub takes a
 description of at most 65,536 characters, and the tools that open the pull
-request may count bytes: while this one would pass 58,000 bytes in UTF-8, the
+request may count bytes: while this one would hold 58,000 bytes or more in
+UTF-8, the
 list whose short form saves the most gives way to it, one list at a time, which
 says how many entries the list holds and that `verify` prints them all. Before
 any list loses an entry, the folders past Autoform's limit give way to a short
@@ -902,8 +905,8 @@ and the pull requests that name it, on a line for each kind of reason. That
 list is the only record of the declarations a batch withholds, so no page goes
 unaccounted for in it, and `verify` prints it in full. Once the description
 fits, the lists that gave way take back their longer forms, the last to give
-way first, as far as the bound allows. If the description still passes 58,000
-bytes once every list has given way as far as it can, `make` stops with an
+way first, as far as the bound allows. If the description still holds 58,000
+bytes or more once every list has given way as far as it can, `make` stops with an
 error: split the range, making the batch on a checkout of an earlier commit of `main`
 (`git reset --hard HEAD^` takes the commit away), and the rest in the next
 batch. Push the commit to a branch of its own and open the pull request with
@@ -937,7 +940,9 @@ releases its `Graph-sync-release:` trailers state, each with the declaration
 the split links the page to; `--body FILE` writes the description as `make`
 writes it, its longest lists in short form when it would be too long for
 GitHub. When no form fits, `verify` says so and still passes, as the commit
-checks; with `--body` it writes nothing and fails, as `make` does.
+checks; with `--body` it writes nothing and fails, as `make` does. Likewise, a
+`--bodies` file that lacks an earlier batch's range leaves the description
+uncounted, with a note, unless `--body` asks for that description.
 
 The batch's reviewer runs `verify` on the exact head, from `main`:
 
@@ -968,9 +973,12 @@ match it (dropping a hypothesis the declaration does without, say), is no reason
 to close the batch: open a page-problem issue for the page, as for a page to
 check. For each page released for a split, the reviewer checks that the
 declaration the release names as the one its split links the page to is the one
-that split pull request's diff links it to: a release that names another may
-release the declaration that states the page, giving it a page of its own,
-which the split would then credit a second time.
+that split pull request's diff links it to, and that the diff credits none of
+the declarations the release gives pages, as a split that writes their pages
+itself would (by the graph pull request route above, say): otherwise one
+declaration may be credited twice once the split merges. A release that does not
+match is a finding: close the batch, and make it again with the release
+corrected.
 
 A batch is never updated. When `verify`, run from an up-to-date `main`, fails,
 or when the merge queue removes the batch, close it and make the next one from
