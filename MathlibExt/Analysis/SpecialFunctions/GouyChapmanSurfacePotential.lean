@@ -29,7 +29,7 @@ the same ratio is the negative hyperbolic tangent of half the logarithm of $g$.
   <https://chem.libretexts.org/@go/page/294298>. The logarithmic expression requires $g > 0$.
 -/
 
-namespace WantedExt.Biology.Biophysics.GouyChapmanWanted
+namespace MathlibExt.Analysis.SpecialFunctions.GouyChapmanSurfacePotential
 
 private theorem tanh_eq_exp_two_mul (t : ℝ) :
     Real.tanh t = (Real.exp (2 * t) - 1) / (Real.exp (2 * t) + 1) := by
@@ -58,4 +58,4 @@ public theorem surface_potential_identities :
     rw [tanh_eq_exp_two_mul, show 2 * (Real.log g / 2) = Real.log g by ring, Real.exp_log hg]
     ring
 
-end WantedExt.Biology.Biophysics.GouyChapmanWanted
+end MathlibExt.Analysis.SpecialFunctions.GouyChapmanSurfacePotential
