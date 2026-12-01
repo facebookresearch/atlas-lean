@@ -238,8 +238,8 @@ theorem sufficient_iff_forall_consistent {G : Digraph V} (R : Finset (Edge G)) (
   refine ⟨fun h ↦ h C, fun h A B ↦ ?_⟩
   exact ⟨refines_trans (h A).2 (h B).1, refines_trans (h B).2 (h A).1⟩
 
-/-- Equation 3: at every vertex with at least two distinct neighbors on each side, cut all
-incoming edges or all outgoing edges. -/
+/-- Equation 3: at each vertex whose predecessor and successor sets are both finite and each
+contain at least two vertices, cut all incoming edges or all outgoing edges. -/
 def BranchCut {G : Digraph V} (R : Finset (Edge G)) : Prop :=
   ∀ v, 1 < Nat.card (Pred G v) → 1 < Nat.card (Succ G v) →
     (∀ a (h : G.Adj a v), (⟨(a, v), h⟩ : Edge G) ∈ R) ∨
