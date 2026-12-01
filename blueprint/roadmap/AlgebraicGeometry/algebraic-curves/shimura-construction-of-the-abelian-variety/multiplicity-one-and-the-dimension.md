@@ -73,5 +73,3 @@ This node is still to be broken down. A good expansion states and links:
   <https://wstein.org/books/modform/stein-modform.pdf>: §3.6, p. 54 (the action (3.6.1) of $T_n$ on $q$-expansions,
   stated for $M_2(\Gamma_0(N))$ and, in the note after it, for forms in $M_k(\Gamma_1(N))$ with a Dirichlet character, and
   Lemma 3.22, $a_1(T_n(f)) = a_n(f)$ for the operator (3.6.1)).
-- F. Diamond and J. Shurman, *A First Course in Modular Forms*, Springer, 2005: Proposition 5.3.1, as cited by Stein
-  above (p. 54) for (3.6.1); not read for this page.

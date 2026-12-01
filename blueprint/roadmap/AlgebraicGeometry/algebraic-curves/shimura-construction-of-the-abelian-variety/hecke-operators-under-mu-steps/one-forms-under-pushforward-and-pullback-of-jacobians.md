@@ -68,8 +68,3 @@ This node is still to be broken down. A good expansion states and links:
   $J(\mathbb{C}) = \Omega^1(C)^\vee / H_1(C, \mathbb{Z})$, and, from Abel's theorem and the Jacobi inversion formula, the
   isomorphism $\sum n_i P_i \mapsto (\omega \mapsto \sum n_i \int_{\gamma_i} \omega)$ of the divisors of degree zero modulo
   the principal divisors onto $J(\mathbb{C})$, for paths $\gamma_i$ from a fixed point $P$ to $P_i$).
-- G. Shimura, *Introduction to the Arithmetic Theory of Automorphic Functions*, Publ. Math. Soc. Japan 11, Iwanami
-  Shoten and Princeton University Press, 1971: (7.2.2) and (7.2.6), as cited in Shimura (1973) above, p. 525; not read
-  for this page.
-- A. Weil, *Variétés abéliennes et courbes algébriques*, Hermann, Paris, 1948: §VI, as cited in Shimura (1973) above,
-  p. 525; not read for this page.

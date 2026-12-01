@@ -108,5 +108,3 @@ since $\delta(\xi_m \circ \xi_q) = \delta\xi_q \circ \delta\xi_m$. For an eigenf
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, p. 525 ((1.3), "the commutative diagrams (7.2.2) and (7.2.6) of [11] imply", the definitions of
   $T_n$ and $\xi_n$, and $\mu \circ T_n = \delta\xi_n \circ \mu$); p. 526 ("By (1.3), we see that $\delta\xi_n$ maps $\mu(f)$
   onto $a_n \cdot \mu(f)$", in the proof of Theorem 1).
-- G. Shimura, *Introduction to the Arithmetic Theory of Automorphic Functions*, Publ. Math. Soc.
-  Japan 11, Iwanami Shoten and Princeton University Press, 1971: (7.2.2), (7.2.6) and §3.4, as cited in Shimura (1973) above; not read for this page.

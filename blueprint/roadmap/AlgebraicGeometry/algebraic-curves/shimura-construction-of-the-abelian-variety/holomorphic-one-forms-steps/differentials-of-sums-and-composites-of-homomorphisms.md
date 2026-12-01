@@ -51,5 +51,3 @@ This node is still to be broken down. A good expansion states and links:
 - J. S. Milne, "Abelian varieties", in *Arithmetic Geometry* (G. Cornell and J. H. Silverman, eds.), Springer, 1986,
   103–150, <https://www.jmilne.org/math/articles/1986b.pdf>: proof of Theorem 8.2, p. 116 (for a homomorphism $f$,
   $(df)_0 \colon T_0(A) \to T_0(B)$, and "$d(f + g)_0 = (df)_0 + (dg)_0$ (cf. [16, §4, p. 42])").
-- D. Mumford, *Abelian Varieties*, Oxford University Press, 1970: §4, p. 42, as cited in Milne (1986b) above, p. 116;
-  not read for this page.
