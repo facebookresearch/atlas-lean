@@ -320,7 +320,6 @@ public theorem_wanted pow_add_half_mod_eq_and_digit_add (n L b j : ℕ) [IsCycli
       b ^ (j + 1) / n % b + b ^ (j + L / 2 + 1) / n % b = b ^ (L / 2 + 1) / n % b
 
 
-
 /-- **Moduli with exactly two small bases of order six.** Let $n$ be a natural number. If exactly
 two integers $b$ with $1 \le b < n$ and $\gcd(b, n) = 1$ have multiplicative order $6$ modulo $n$,
 then either $n = 3^k t \ge 9$ for some natural number $k$ and some $t \in \{1, 2\}$, or
