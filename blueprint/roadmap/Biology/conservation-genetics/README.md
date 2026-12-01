@@ -11,8 +11,11 @@
 - [Extinction versus genetic loss](extinction-versus-genetic-loss.md)
 - [Allele loss and extinction in a neutral clonal Galton–Watson population](allele-loss-versus-extinction-in-a-neutral-two-t.md)
 
-## Further mathematical reading
+## Mathematical results
 
 - [Haplotype-count estimator of the squared linkage disequilibrium](haplotype-count-estimator-of-squared-linkage-disequilibrium.md)
 - [Unbiasedness of the haplotype-count estimator of the squared linkage disequilibrium](unbiasedness-of-the-haplotype-count-estimator-of-squared-linkage-disequilibrium.md)
+
+## Further mathematical reading
+
 - [Census size, effective size and what kin-pair and temporal estimators count](conservation-genetics-reading-guide.md)

@@ -6,6 +6,6 @@
 - [Standardized phylogenetic beta diversity](standardized-phylogenetic-beta-diversity/README.md)
 - [Axiomatic phylogenetic diversity indices and the uniqueness of Fair Proportion](axiomatic-phylogenetic-diversity-indices-and-the-uniqueness-of-fair-proportion.md)
 
-## Further mathematical reading
+## Mathematical results
 
 - [Mean and variance of rooted phylogenetic diversity under rarefaction](rooted-phylogenetic-diversity-under-rarefaction.md)

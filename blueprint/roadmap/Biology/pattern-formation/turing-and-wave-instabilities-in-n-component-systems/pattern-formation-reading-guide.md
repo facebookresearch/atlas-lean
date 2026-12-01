@@ -42,7 +42,6 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2005
 
-- [A Mass Conserved Reaction-Diffusion System Captures Properties of Cell Polarity](<https://doi.org/10.1371/journal.pcbi.0030108>). *PLoS Computational Biology*.
 - [Stability of spatially periodic pulse patterns in a class of singularly perturbed reaction-diffusion equations](<https://doi.org/10.1512/iumj.2005.54.2792>). *Indiana University Mathematics Journal*.
 - [Robust Formation of Morphogen Gradients](<https://doi.org/10.1103/physrevlett.94.018103>). *Physical Review Letters*.
 - [Mathematical Modeling of Planar Cell Polarity to Understand Domineering Nonautonomy](<https://doi.org/10.1126/science.1105471>). *Science*.
@@ -62,6 +61,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2007
 
+- [A Mass Conserved Reaction-Diffusion System Captures Properties of Cell Polarity](<https://doi.org/10.1371/journal.pcbi.0030108>). *PLoS Computational Biology*.
 - [Finite-Difference Schemes for Reaction–Diffusion Equations Modeling Predator–Prey Interactions in MATLAB](<https://doi.org/10.1007/s11538-006-9062-3>). *Bulletin of Mathematical Biology*.
 - [On the mechanism of wing size determination in fly development](<https://doi.org/10.1073/pnas.0607134104>). *Proceedings of the National Academy of Sciences*.
 - [The Morphostatic Limit for a Model of Skeletal Pattern Formation in the Vertebrate Limb](<https://doi.org/10.1007/s11538-007-9264-3>). *Bulletin of Mathematical Biology*.
