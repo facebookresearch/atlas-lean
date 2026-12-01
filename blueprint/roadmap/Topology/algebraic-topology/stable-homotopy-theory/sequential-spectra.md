@@ -11,4 +11,4 @@ A sequential CW spectrum has based CW levels with each $\sigma_n$ identifying $S
 
 ## Sources
 
-- M. A. Mandell, J. P. May, S. Schwede and B. Shipley, [*Model Categories of Diagram Spectra*](https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf), *Proceedings of the London Mathematical Society* **82** (2001), 441–512, §4 on sequential spectra, §8 on the groups, Corollary 9.7 for the $\Omega$-spectrum condition, and §11 for the CW convention.
+- M. A. Mandell, J. P. May, S. Schwede and B. Shipley, [*Model Categories of Diagram Spectra*](https://www.math.uchicago.edu/~may/PAPERS/mmssLMSDec30.pdf), *Proceedings of the London Mathematical Society* **82** (2001), 441–512, §4 on sequential spectra, §7, Definition 7.2 for the stable homotopy groups, Corollary 9.7 for the $\Omega$-spectrum condition, and §11 for the CW convention.
