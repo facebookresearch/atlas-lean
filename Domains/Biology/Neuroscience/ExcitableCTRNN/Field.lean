@@ -151,8 +151,7 @@ noncomputable def field [Fintype V] (G : Digraph V) (δ : ℝ) (y : V → ℝ) (
   networkField (weight G δ) (activation δ) 0 y i
 
 /-- At zero input the specialized field has only the unit leak and weighted presynaptic sum.
-This identity is valid for any finite digraph and real `δ`; only the passage theorem requires
-the graph restrictions and `0 < δ < 1/2`. -/
+This identity is valid for any finite digraph and real `δ`. -/
 theorem field_apply [Fintype V] (G : Digraph V) (δ : ℝ) (y : V → ℝ) (i : V) :
     field G δ y i = -y i + ∑ j, weight G δ i j * activation δ (y j) := by
   simp [field, networkField]
