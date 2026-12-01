@@ -15,15 +15,15 @@ Fragile breakage model (Alexeev and Alekseyev 2017). Genomes are those of
 extremity lies in at most one adjacency. In the model all chromosomes are circular (a linear one is
 circularised by one artificial adjacency), so the `n` solid regions are separated by `n` fragile
 regions, the adjacencies, and each extremity lies in exactly one adjacency (`IsCircularGenome`).
-On such genomes a DCJ (`IsDCJ`) replaces two adjacencies `{x, y}`, `{u, v}` by `{x, u}`, `{y, v}`
-or by `{x, v}`, `{y, u}`.
+A DCJ (`IsDCJ`) between circular genomes replaces two adjacencies `{x, y}`, `{u, v}` by
+`{x, u}`, `{y, v}` or by `{x, v}`, `{y, u}`.
 
 `Q_n` is obtained from `P_n` by `k` random DCJs, each choosing two adjacencies uniformly at random
 and one of the two other ways of rejoining them. A DCJ scenario of length `k` (`DCJScenario`)
 records the genomes `P = Q₀, Q₁, …, Q_k`. Each circular genome with `n` adjacencies has exactly
-`n (n - 1)` DCJs, and distinct DCJs give distinct genomes, so the `k` random DCJs give the uniform
-probability on the scenarios (`randomDCJs`); the source likewise counts the `2^k C(n, 2)^k`
-transformations.
+`n (n - 1)` DCJs to circular genomes, and distinct DCJs give distinct genomes, so the `k` random
+DCJs give the uniform probability on the scenarios (`randomDCJs`); the source likewise counts the
+`2^k C(n, 2)^k` transformations.
 
 The breakpoint graph `G(P, Q)` has the adjacencies of `P` as black edges and those of `Q` as red
 edges. Its alternating cycles are the components of `P ⊔ Q` (`IsCycleComponent`); an `ℓ`-cycle,
@@ -88,7 +88,7 @@ def IsCircularGenome (G : SimpleGraph (Fin (2 * N))) : Prop :=
   IsGenome G ∧ ∀ v, ∃ w, G.Adj v w
 
 /-- A DCJ scenario of length `k` from the genome `P`: circular genomes `P = Q₀, Q₁, …, Q_k`, each
-obtained from the previous one by a DCJ (`IsDCJ`). On circular genomes a DCJ replaces two
+obtained from the previous one by a DCJ (`IsDCJ`). A DCJ between circular genomes replaces two
 adjacencies `{x, y}`, `{u, v}` by `{x, u}`, `{y, v}` or by `{x, v}`, `{y, u}`. -/
 @[ext]
 structure DCJScenario (P : SimpleGraph (Fin (2 * N))) (k : ℕ) where
@@ -118,10 +118,10 @@ end DCJScenario
 
 /-- `k` random DCJs from `P`: the uniform probability on the DCJ scenarios of length `k` from `P`.
 For a circular `P` with `N ≥ 2` adjacencies, each genome of a scenario has exactly `N (N - 1)`
-DCJs, one for each pair of adjacencies and each of the two other ways of rejoining them, and
-distinct DCJs give distinct genomes; so this is the law of `k` successive DCJs, each choosing two
-adjacencies and a way of rejoining them uniformly at random. (With no scenario, as for `N = 1` and
-`k ≥ 1`, it is the zero measure.) -/
+DCJs to circular genomes, one for each pair of adjacencies and each of the two other ways of
+rejoining them, and distinct DCJs give distinct genomes; so this is the law of `k` successive DCJs,
+each choosing two adjacencies and a way of rejoining them uniformly at random. (With no scenario,
+as for `N = 1` and `k ≥ 1`, it is the zero measure.) -/
 noncomputable abbrev randomDCJs (P : SimpleGraph (Fin (2 * N))) (k : ℕ) :
     Measure (DCJScenario P k) :=
   uniformOn Set.univ
@@ -309,11 +309,11 @@ noncomputable def numMergedCycles (ω : DCJScenario P k) (ℓ : ℕ) : ℕ :=
 end DCJScenario
 
 /-- **Borel law for breakpoint-graph cycles under random DCJs** (Alexeev and Alekseyev 2017,
-Theorem 1, Lemmas 1–3 and the remark after Theorem 1). Let `γ > 0`, for each `n` let `P_n` be a
-circular genome with `n` adjacencies, let `k_n = ⌊γ n / 2⌋` and let `Q_n` be obtained from `P_n`
-by `k_n` random DCJs (`randomDCJs`). Let `c_ℓ` be the number of `ℓ`-cycles of the breakpoint graph
-`G(P_n, Q_n)`, `c̃_ℓ` the number of those produced entirely by `ℓ - 1` merging DCJs, and
-`p_ℓ = e^{-γℓ} (γℓ)^{ℓ-1} / ℓ!` (`borelWeight`). Then:
+Theorem 1, Lemmas 1–3 and the remark after the proof of Theorem 1). Let `γ > 0`, for each `n` let
+`P_n` be a circular genome with `n` adjacencies, let `k_n = ⌊γ n / 2⌋` and let `Q_n` be obtained
+from `P_n` by `k_n` random DCJs (`randomDCJs`). Let `c_ℓ` be the number of `ℓ`-cycles of the
+breakpoint graph `G(P_n, Q_n)`, `c̃_ℓ` the number of those produced entirely by `ℓ - 1` merging
+DCJs, and `p_ℓ = e^{-γℓ} (γℓ)^{ℓ-1} / ℓ!` (`borelWeight`). Then:
 
 * (Theorem 1) for every `ℓ ≥ 1`, `ℓ c_ℓ / n = p_ℓ + O_p(n^{-1/2})`: for every `ε > 0` there is
   `C` with `P(√n |ℓ c_ℓ / n - p_ℓ| > C) < ε` for all `n`;
@@ -337,7 +337,8 @@ by `k_n` random DCJs (`randomDCJs`). Let `c_ℓ` be the number of `ℓ`-cycles o
   statement takes as a hypothesis, provides.
 
 Source: N. Alexeev and M. A. Alekseyev, "Estimation of the true evolutionary distance under the
-fragile breakage model", BMC Genomics 18 (Suppl 4) (2017), 356, Theorem 1 and Lemmas 1–3. -/
+fragile breakage model", BMC Genomics 18 (Suppl 4) (2017), 356, Theorem 1, Lemmas 1–3 and the
+remark that follows the proof of Theorem 1. -/
 theorem_wanted borel_law_random_dcj (γ : ℝ) (hγ : 0 < γ)
     (P : (n : ℕ) → SimpleGraph (Fin (2 * n))) (hP : ∀ n, IsCircularGenome (P n)) :
     (∀ ℓ : ℕ, 1 ≤ ℓ → ∀ ε : ℝ≥0∞, 0 < ε → ∃ C : ℝ, ∀ n : ℕ,
