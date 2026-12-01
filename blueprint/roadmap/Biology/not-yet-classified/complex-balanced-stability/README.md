@@ -1,4 +1,4 @@
-# Local stability of complex-balanced equilibria
+# Complex Balanced Stability
 
 - [Lyapunov stability across stoichiometric classes](stable-all-classes.md)
 - [Lyapunov stability of a positive equilibrium](stable.md)
