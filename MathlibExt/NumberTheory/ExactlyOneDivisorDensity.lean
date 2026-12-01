@@ -19,6 +19,7 @@ import Mathlib.Order.Interval.Finset.SuccPred
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import MathlibExt.Data.Finset.PeriodicCount
+public import MathlibExt.Data.Set.Density
 
 /-!
 # Natural density of integers with exactly one divisor in an interval
@@ -160,13 +161,10 @@ private theorem tendsto_countBelow_pos_div {P : ℕ → Prop} [DecidablePred P] 
     rw [add_mul, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr hN.ne')]
     exact (hbounds N).2
 
-/-- **Density from a common period.** If `L > 0` is divisible by every natural number in `(n, m)`,
-then `deltaOne n m` is the fraction of the `L` residues `0, …, L - 1` that have exactly one divisor
-in `(n, m)`. The residue `0` is tested for divisibility like all other residues. -/
-public theorem deltaOne_eq_residue_count_div (n m L : ℕ) (hL : 0 < L)
+private theorem tendsto_exactlyOneDivisorIn (n m L : ℕ) (hL : 0 < L)
     (hperiod : ∀ d ∈ Ioo n m, d ∣ L) :
-    deltaOne n m =
-      (((range L).filter (fun x ↦ ((Ioo n m).filter (· ∣ x)).card = 1)).card : ℝ) / L := by
+    Tendsto (fun N : ℕ ↦ ((exactlyOneDivisorIn n m ∩ Set.Iio N).ncard : ℝ) / N) atTop
+      (𝓝 ((((range L).filter (fun x ↦ ((Ioo n m).filter (· ∣ x)).card = 1)).card : ℝ) / L)) := by
   have h := tendsto_countBelow_pos_div (P := fun x ↦ (divisorsIn n m x).card = 1) hL
     (fun x ↦ by rw [divisorsIn_mod hperiod x])
   have hcard (N : ℕ) : (exactlyOneDivisorIn n m ∩ Set.Iio N).ncard =
@@ -178,9 +176,29 @@ public theorem deltaOne_eq_residue_count_div (n m L : ℕ) (hL : 0 < L)
     change (0 < x ∧ (divisorsIn n m x).card = 1) ∧ x < N ↔
       x ∈ (range N).filter (fun x ↦ 0 < x ∧ (divisorsIn n m x).card = 1)
     simp only [mem_filter, mem_range, and_comm]
-  unfold deltaOne
   simp only [hcard]
-  exact h.limUnder_eq
+  exact h
+
+/-- **Density from a common period.** If `L > 0` is divisible by every natural number in `(n, m)`,
+then `deltaOne n m` is the fraction of the `L` residues `0, …, L - 1` that have exactly one divisor
+in `(n, m)`. The residue `0` is tested for divisibility like all other residues. -/
+public theorem deltaOne_eq_residue_count_div (n m L : ℕ) (hL : 0 < L)
+    (hperiod : ∀ d ∈ Ioo n m, d ∣ L) :
+    deltaOne n m =
+      (((range L).filter (fun x ↦ ((Ioo n m).filter (· ∣ x)).card = 1)).card : ℝ) / L := by
+  exact (tendsto_exactlyOneDivisorIn n m L hL hperiod).limUnder_eq
+
+/-- **The exactly-one-divisor density exists.** For any natural numbers `n` and `m`,
+`deltaOne n m` is the natural density of the positive integers with exactly one divisor
+in the open interval `(n, m)`. -/
+public theorem hasDensity_exactlyOneDivisorIn (n m : ℕ) :
+    (exactlyOneDivisorIn n m).HasDensity (deltaOne n m) := by
+  let L := ∏ d ∈ Ioo n m, d
+  have hL : 0 < L := prod_pos fun _ hd ↦ (Nat.zero_le n).trans_lt (mem_Ioo.mp hd).1
+  have hperiod : ∀ d ∈ Ioo n m, d ∣ L := fun d hd ↦ dvd_prod_of_mem (fun i ↦ i) hd
+  rw [deltaOne_eq_residue_count_div n m L hL hperiod]
+  simpa only [Set.HasDensity, Set.partialDensity, Set.inter_univ, Set.univ_inter,
+    Set.ncard_Iio_nat] using tendsto_exactlyOneDivisorIn n m L hL hperiod
 
 private theorem interval_succ {m : ℕ} (hm : 1 < m) : Ioo 1 (m + 1) = insert m (Ioo 1 m) :=
   (Ioo_succ_right_eq_Ioc 1 m).trans (insert_right_Ioo hm).symm
@@ -330,8 +348,7 @@ private theorem deltaOne_succ_le {m : ℕ} (hm : 3 ≤ m) : deltaOne 1 (m + 1) �
     · exact dvd_mul_right _ _
     · exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right (hperiod d hd) _) _
   by_cases hp : m.Prime
-  · have hm₆ : m ≠ 6 := fun h ↦ by subst m; exact (by decide : ¬ Nat.Prime 6) hp
-    have hm₄ : m ≠ 4 := fun h ↦ by subst m; exact (by decide : ¬ Nat.Prime 4) hp
+  · have hm₄ : m ≠ 4 := fun h ↦ by subst m; exact (by decide : ¬ Nat.Prime 4) hp
     exact deltaOne_succ_le_of_count (mul_pos hp.pos (Nat.mul_pos (by decide) hL)) (hperiod' 30)
       (count_one_succ_le_of_prime hp (count_zero_le_one (by omega) hL hperiod))
   · exact deltaOne_succ_le_of_count (mul_pos (by omega : 0 < m) (Nat.mul_pos (by decide) hL))
