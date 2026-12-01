@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Logics.Modal.Kripke
+public import CSLibExt.Logics.Modal.ProvabilityLogic.Basic
 public import Mathlib.Data.Set.Basic
 
 @[expose] public section
@@ -26,10 +26,11 @@ expand along accessibility edges. The box transports the existing assignment alo
 a universal quantifier ranges only over the current world's domain. Constant domains mean
 constancy along edges, not across unrelated worlds.
 
-`Derivable L` is classical predicate logic plus the embedded theorems of the propositional
-modal logic `L`, closed under predicate substitution, modus ponens, generalization, and
-necessitation. The classical axioms are presented as all classically valid box-free formulas.
-No completeness or undecidability result is asserted here.
+`Derivable Λ` contains classical predicate logic and the embedded theorems of `K ⊕ Λ`, where
+`Λ` supplies extra propositional axioms. The rules are predicate substitution, modus ponens,
+generalization and necessitation. The semantic logics quantify over classes of underlying
+Kripke frames, not just over interpretations on one choice of domains. No completeness,
+incompleteness or undecidability result is asserted here.
 
 ## Reference
 
@@ -42,7 +43,8 @@ namespace Cslib.Modal.Quantified
 
 universe u v
 
-/-- A first-order modal formula in a context of `n` individual variables. -/
+/-- Formulas over `Fin n` have predicate applications, primitive falsity, conjunction, negation,
+a modal box, and a universal binder whose body uses slot `0` for the newest variable. -/
 inductive Formula : ℕ → Type
   | atom {n arity : ℕ} (letter : ℕ) (args : Fin arity → Fin n) : Formula n
   | bot {n : ℕ} : Formula n
@@ -55,16 +57,16 @@ namespace Formula
 
 variable {n m : ℕ}
 
-/-- Implication in the Boolean language. -/
+/-- Define implication `p → q` as `¬(p ∧ ¬q)`. -/
 def imp (p q : Formula n) : Formula n := .neg (.conj p (.neg q))
 
-/-- Disjunction in the Boolean language. -/
+/-- Define disjunction `p ∨ q` as `¬(¬p ∧ ¬q)`. -/
 def disj (p q : Formula n) : Formula n := .neg (.conj (.neg p) (.neg q))
 
-/-- Existential quantification is the dual of universal quantification. -/
+/-- Define `∃x, φ` as `¬∀x, ¬φ`. -/
 def ex (φ : Formula (n + 1)) : Formula n := .neg (.all (.neg φ))
 
-/-- Possibility is the dual of necessity. -/
+/-- Define `◇φ` as `¬□¬φ`. -/
 def dia (φ : Formula n) : Formula n := .neg (.box (.neg φ))
 
 /-- Rename free variables, leaving the variable bound by each quantifier in its new zero slot. -/
@@ -91,14 +93,15 @@ def substPred (σ : PredicateSubstitution m) :
   | _, ρ, .box p => .box (substPred σ ρ p)
   | _, ρ, .all p => .all (substPred σ (Fin.succ ∘ ρ) p)
 
-/-- An ordinary modal proposition letter embeds as a nullary predicate. -/
+/-- Embed ordinary modal formulas by turning proposition letters into zero-argument predicate
+applications, preserving falsity and boxes, and translating implication to `¬(p ∧ ¬q)`. -/
 def ofModal : Cslib.Modal.Formula ℕ → Formula n
   | .atom p => .atom p Fin.elim0
   | .bot => .bot
   | .imp p q => (ofModal p).imp (ofModal q)
   | .box p => .box (ofModal p)
 
-/-- The fragment of classical predicate logic contains no boxes. -/
+/-- A formula is box-free if it contains no occurrence of `□`, including under binders. -/
 def BoxFree : {n : ℕ} → Formula n → Prop
   | _, .atom _ _ | _, .bot => True
   | _, .conj p q => p.BoxFree ∧ q.BoxFree
@@ -152,8 +155,10 @@ namespace PredicateModel
 
 variable {World : Type u} {Individual : Type v}
 
-/-- Satisfaction at a world under a locally admissible assignment. The box retains the same
-individuals at successor worlds; the universal quantifier varies only the newest variable. -/
+/-- Satisfaction at `w` under a local assignment. A predicate application is true when its
+assigned tuple belongs to the letter's interpretation at `w`; falsity, conjunction and negation
+have their Boolean truth conditions. The box tests every successor with the same individuals.
+Universal quantification tests every value in `D(w)` for the new zero slot. -/
 def Satisfies (M : PredicateModel World Individual) :
     (w : World) → {n : ℕ} → Formula n → (Fin n → M.frame.At w) → Prop
   | w, _, .atom p args, g => M.interp w _ p (g ∘ args)
@@ -222,34 +227,65 @@ def PredicateFrame.Valid {World : Type u} {Individual : Type v}
     (F : PredicateFrame World Individual) {n : ℕ} (p : Formula n) : Prop :=
   ∀ V : F.Interpretation, (PredicateModel.mk F V).Valid p
 
-/-- Classical predicate logic in this language: all classically valid box-free formulas.
-The universe of individuals considered in the classical interpretations is `v`. -/
+/-- A formula is true on `(World, R)` if every expanding-domain predicate frame over `R`,
+on every individual carrier of universe `v`, validates it. -/
+def FrameValid {World : Type u} (R : World → World → Prop) {n : ℕ} (p : Formula n) : Prop :=
+  ∀ (Individual : Type v) (F : PredicateFrame World Individual), F.rel = R → F.Valid p
+
+/-- A class of Kripke frames, specified by a property of the accessibility relation. -/
+abbrev FrameClass := (World : Type u) → (World → World → Prop) → Prop
+
+/-- A formula is valid in a frame class when it is true on every nonempty frame in it. -/
+def ClassValid (C : FrameClass.{u}) {n : ℕ} (p : Formula n) : Prop :=
+  ∀ (World : Type u) [Nonempty World] (R : World → World → Prop),
+    C World R → FrameValid.{u, v} R p
+
+/-- GL frames are irreflexive, transitive and conversely well-founded: there is no infinite
+ascending accessibility chain. -/
+def IsGLFrame (World : Type u) (R : World → World → Prop) : Prop :=
+  (∀ x, ¬ R x x) ∧ (∀ ⦃x y z⦄, R x y → R y z → R x z) ∧ WellFounded (flip R)
+
+/-- Grz frames are exactly reflexive closures of GL frames on the same worlds. -/
+def IsGrzFrame (World : Type u) (R : World → World → Prop) : Prop :=
+  ∃ S : World → World → Prop, IsGLFrame World S ∧ ∀ x y, R x y ↔ x = y ∨ S x y
+
+/-- The semantic quantified GL logic consists of formulas true on all GL frames. -/
+def QGLSem {n : ℕ} (p : Formula n) : Prop := ClassValid.{u, v} IsGLFrame p
+
+/-- The semantic quantified Grz logic consists of formulas true on all Grz frames. -/
+def QGrzSem {n : ℕ} (p : Formula n) : Prop := ClassValid.{u, v} IsGrzFrame p
+
+/-- Classical predicate logic consists of box-free formulas valid in all classical models.
+The universe of individuals is explicit so that derivations can use classical axioms over
+carriers in the same universe as the intended predicate-frame semantics. -/
 def QCl {n : ℕ} (p : Formula n) : Prop :=
   p.BoxFree ∧ ∀ (Individual : Type v) [Nonempty Individual]
     (V : PredicateModel.ClassicalValuation Individual), (PredicateModel.ofClassical V).Valid p
 
-/-- The quantified counterpart of `L`: the least family containing the classical predicate axioms
-and the embedded propositional modal logic, closed under the four rules of §2.1. -/
-inductive Derivable (L : Set (Cslib.Modal.Formula ℕ)) : {n : ℕ} → Formula n → Prop
-  | classicalAxiom {n : ℕ} {p : Formula n} : QCl.{v} p → Derivable L p
+/-- The quantified logic generated by propositional extra axioms `Λ` is the least family that
+contains all classically valid box-free formulas and all theorems of `K ⊕ Λ` embedded using
+nullary predicates, and is closed under predicate substitution, modus ponens, generalization,
+and necessitation. In particular, the empty extra axiom set already contributes K. -/
+inductive Derivable (Λ : Set (Cslib.Modal.Formula ℕ)) : {n : ℕ} → Formula n → Prop
+  | classicalAxiom {n : ℕ} {p : Formula n} : QCl.{v} p → Derivable Λ p
   | modalAxiom {n : ℕ} {p : Cslib.Modal.Formula ℕ} :
-      p ∈ L → Derivable L (Formula.ofModal (n := n) p)
+      Cslib.Modal.Derivable Λ p → Derivable Λ (Formula.ofModal (n := n) p)
   | subst {n : ℕ} {p : Formula n} (σ : Formula.PredicateSubstitution n) :
-      Derivable L p → Derivable L (p.substPred σ id)
-  | mp {n : ℕ} {p q : Formula n} : Derivable L (p.imp q) → Derivable L p → Derivable L q
-  | gen {n : ℕ} {p : Formula (n + 1)} : Derivable L p → Derivable L (.all p)
-  | nec {n : ℕ} {p : Formula n} : Derivable L p → Derivable L (.box p)
+      Derivable Λ p → Derivable Λ (p.substPred σ id)
+  | mp {n : ℕ} {p q : Formula n} : Derivable Λ (p.imp q) → Derivable Λ p → Derivable Λ q
+  | gen {n : ℕ} {p : Formula (n + 1)} : Derivable Λ p → Derivable Λ (.all p)
+  | nec {n : ℕ} {p : Formula n} : Derivable Λ p → Derivable Λ (.box p)
 
-/-- Any family containing the axioms and closed under the rules contains every theorem of `QL`. -/
-theorem Derivable.least {L : Set (Cslib.Modal.Formula ℕ)} (T : (n : ℕ) → Formula n → Prop)
+/-- Any family with the same axioms and closure properties contains every theorem of `QL`. -/
+theorem Derivable.least {Λ : Set (Cslib.Modal.Formula ℕ)} (T : (n : ℕ) → Formula n → Prop)
     (hcl : ∀ {n} {p : Formula n}, QCl.{v} p → T n p)
-    (hmodal : ∀ {n} {p}, p ∈ L → T n (Formula.ofModal p))
+    (hmodal : ∀ {n} {p}, Cslib.Modal.Derivable Λ p → T n (Formula.ofModal p))
     (hsubst : ∀ {n} {p : Formula n} (σ : Formula.PredicateSubstitution n),
       T n p → T n (p.substPred σ id))
     (hmp : ∀ {n} {p q : Formula n}, T n (p.imp q) → T n p → T n q)
     (hgen : ∀ {n} {p : Formula (n + 1)}, T (n + 1) p → T n (.all p))
     (hnec : ∀ {n} {p : Formula n}, T n p → T n (.box p))
-    {n : ℕ} {p : Formula n} (h : Derivable.{v} L p) : T n p := by
+    {n : ℕ} {p : Formula n} (h : Derivable.{v} Λ p) : T n p := by
   induction h with
   | classicalAxiom hp => exact hcl hp
   | modalAxiom hp => exact hmodal hp
@@ -258,9 +294,42 @@ theorem Derivable.least {L : Set (Cslib.Modal.Formula ℕ)} (T : (n : ℕ) → F
   | gen _ ih => exact hgen ih
   | nec _ ih => exact hnec ih
 
-/-- A closed formula is syntactically satisfiable in the quantified counterpart of `L` when
-its negation is not a theorem. This makes no Kripke completeness assumption. -/
-def IsSatisfiable (L : Set (Cslib.Modal.Formula ℕ)) (p : Formula 0) : Prop :=
-  ¬ Derivable.{v} L p.neg
+/-- Grzegorczyk's axiom `□(□(p → □p) → p) → p`, the extra axiom of Grz. -/
+def axiomGrz (p : Cslib.Modal.Formula ℕ) : Cslib.Modal.Formula ℕ :=
+  .imp (.box (.imp (.box (.imp p (.box p))) p)) p
+
+/-- Quantified K has no extra propositional axiom scheme. -/
+abbrev QK {n : ℕ} : Formula n → Prop := Derivable.{v} Cslib.Modal.Axioms.K
+
+/-- Quantified T adds `□p → p` to K. -/
+abbrev QT {n : ℕ} : Formula n → Prop := Derivable.{v} Cslib.Modal.Axioms.T
+
+/-- Quantified D adds `□p → ◇p` to K. -/
+abbrev QD {n : ℕ} : Formula n → Prop := Derivable.{v} (Set.range Cslib.Modal.Formula.axiomD)
+
+/-- Quantified K4 adds `□p → □□p` to K. -/
+abbrev QK4 {n : ℕ} : Formula n → Prop := Derivable.{v} Cslib.Modal.Axioms.K4
+
+/-- Quantified S4 adds T and 4 to K. -/
+abbrev QS4 {n : ℕ} : Formula n → Prop := Derivable.{v} Cslib.Modal.Axioms.S4
+
+/-- Quantified KB adds the symmetry axiom `p → □◇p` to K. -/
+abbrev QKB {n : ℕ} : Formula n → Prop := Derivable.{v} (Set.range Cslib.Modal.Formula.axiomB)
+
+/-- Quantified KTB adds both T and the symmetry axiom to K. -/
+abbrev QKTB {n : ℕ} : Formula n → Prop :=
+  Derivable.{v} (Cslib.Modal.Axioms.T ∪ Set.range Cslib.Modal.Formula.axiomB)
+
+/-- Quantified GL adds Löb's axiom to K. -/
+abbrev QGL {n : ℕ} : Formula n → Prop := Derivable.{v} Cslib.Modal.Axioms.GL
+
+/-- Quantified Grz adds Grzegorczyk's axiom to S4. -/
+abbrev QGrz {n : ℕ} : Formula n → Prop :=
+  Derivable.{v} (Cslib.Modal.Axioms.S4 ∪ Set.range axiomGrz)
+
+/-- A closed formula is syntactically satisfiable for extra axioms `Λ` when its negation is
+not derivable. This definition makes no Kripke completeness assumption. -/
+def IsSatisfiable (Λ : Set (Cslib.Modal.Formula ℕ)) (p : Formula 0) : Prop :=
+  ¬ Derivable.{v} Λ p.neg
 
 end Cslib.Modal.Quantified
