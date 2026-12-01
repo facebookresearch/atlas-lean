@@ -84,19 +84,22 @@ example : variationOfConstants X B u 1 ![1, 3] 2 = ![53 / 8, 9 / 2] := by
   funext i
   fin_cases i <;> norm_num [y]
 
--- The restricted theorem uses both sides of an interior initial time, including the endpoints.
-example : ∃ Y : ℝ → Matrix (Fin 2) (Fin 2) ℝ,
-    variationOfConstants Y B u 1 ![1, 3] 0 = ![-(3 / 8), 5 / 2] ∧
-    variationOfConstants Y B u 1 ![1, 3] 2 = ![53 / 8, 9 / 2] := by
+-- Use the specified, unnormalized matrix on both sides of the initial time, at the endpoints.
+example : variationOfConstants X B u 1 ![1, 3] 0 = ![-(3 / 8), 5 / 2] ∧
+    variationOfConstants X B u 1 ![1, 3] 2 = ![53 / 8, 9 / 2] := by
   have h₀ : (1 : ℝ) ∈ Set.Icc 0 2 := by norm_num
   have hu : Continuous u := continuous_const
-  obtain ⟨Y, _, _, _, hsol⟩ := exists_variationOfConstants_on_Icc A B u h₀
-    hA.continuousOn hB.continuousOn hu.continuousOn
   have hy₀ : y 1 = ![1, 3] := by
     funext i
     fin_cases i <;> norm_num [y]
-  have h := (hsol ![1, 3]).2.2 y hy₀ (fun t _ => (hy t).hasDerivWithinAt)
-  refine ⟨Y, ?_, ?_⟩
+  have hXi (t : ℝ) (_ht : t ∈ Set.Icc (0 : ℝ) 2) :
+      HasDerivWithinAt X (A t * X t) (Set.Icc 0 2) t :=
+    hasDerivWithinAt_pi.mpr fun i => hasDerivWithinAt_pi.mpr fun j =>
+      (hasDerivAt_pi.mp (hasDerivAt_pi.mp (hX t) i) j).hasDerivWithinAt
+  have hsol := variationOfConstants_isSolution_on_Icc h₀ hA.continuousOn hB.continuousOn
+    hu.continuousOn hXi (fun t _ => hXdet t) ![1, 3]
+  have h := hsol.2.2 y hy₀ (fun t _ => (hy t).hasDerivWithinAt)
+  constructor
   · rw [← h (show (0 : ℝ) ∈ Set.Icc 0 2 by norm_num)]
     funext i
     fin_cases i <;> norm_num [y]
