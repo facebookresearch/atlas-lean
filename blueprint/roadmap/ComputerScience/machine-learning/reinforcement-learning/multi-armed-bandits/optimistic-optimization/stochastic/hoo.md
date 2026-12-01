@@ -1,6 +1,6 @@
 # Hierarchical optimistic optimization (HOO)
 
-Let $(P_{h,i})$ be a [tree of coverings](tree-of-coverings.md) of a measurable space $\mathcal X$ whose regions are
+Let $(P_{h,i})$ be a [tree of coverings](trees-of-coverings/tree-of-coverings.md) of a measurable space $\mathcal X$ whose regions are
 all nonempty, as [geometrically shrinking regions](geometrically-shrinking-regions.md) ensure, and let
 $\nu_1 > 0$ and $0 < \rho < 1$; the function to optimize is observed through [noisy evaluations](noisy-evaluations.md)
 with rewards in $[0, 1]$. HOO plays one node per round and keeps the finite set $\mathcal T_n$ of nodes played in
@@ -50,8 +50,8 @@ most the larger B-value of its children.
 
 ## Depends on
 
-- [Tree of coverings](tree-of-coverings.md)
-- [Descendants of a node in a tree of coverings](descendants-of-a-node.md)
+- [Tree of coverings](trees-of-coverings/tree-of-coverings.md)
+- [Descendants of a node in a tree of coverings](trees-of-coverings/descendants-of-a-node.md)
 - [Noisy evaluations](noisy-evaluations.md)
 - [Strategy](strategies-and-interaction/strategy.md)
 - [Cardinality of a finite set](../../../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
