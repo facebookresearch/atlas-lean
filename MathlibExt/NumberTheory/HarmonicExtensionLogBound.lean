@@ -16,6 +16,9 @@ import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 /-!
 # A logarithmic bound for the real extension of the harmonic numbers
 
+For $x \ge 4$, the same upper bound for $H(x)$ also gives the bound of Lemma 9
+for $H(x)\log H(x)$ by estimating $\log H(x)$ and $(\log x)^2$ separately.
+
 For real `x ≥ 4`, we bound `H(x)` by the harmonic number at the ceiling of `x`.
 The decrease of `Hₙ - log n` for positive integers controls the harmonic tail
 from `4`. This gives an elementary proof of the bound in Lemma 7, without the
@@ -25,7 +28,7 @@ paper's digamma estimate.
 
 * Idris Assani, Aiden Chester, and Alex Paschal, *On Robin’s Inequality and the
   Kaneko–Lagarias Inequality*, INTEGERS 26 (2026), Article A86, pp. 1–15,
-  Lemma 7 (p. 11). <https://math.colgate.edu/~integers/aa86/aa86.pdf>
+  Lemmas 7 and 9 (p. 11). <https://math.colgate.edu/~integers/aa86/aa86.pdf>
 -/
 
 namespace MetaMathlibExt
@@ -111,5 +114,83 @@ public theorem harmonicExtension_lt_two_log (x : ℝ) (hx : 4 ≤ x) :
     _ = 2 * log x / (7 / 6) := by ring
     _ ≤ 2 * log x / (1 + 6 / (π ^ 2 * x)) :=
       div_le_div_of_nonneg_left (by linarith) (by positivity) hden
+
+/-- **Upper bound for $H(x) \log H(x)$.** With $H$ the real extension of the harmonic numbers and
+$\log$ the natural logarithm, every real $x \ge 4$ satisfies
+$$H(x) \log H(x) < \frac{x^2}{x + 6/\pi^2}.$$
+
+Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
+Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 9 (`integers-2026-A86-lem-9`).
+-/
+public theorem harmonicExtension_mul_log_lt (x : ℝ) (hx : 4 ≤ x) :
+    harmonicExtension x * log (harmonicExtension x) < x ^ 2 / (x + 6 / π ^ 2) := by
+  let c : ℝ := 6 / π ^ 2
+  let d : ℝ := 1 + c / x
+  let t : ℝ := log x
+  have hx0 : 0 < x := by positivity
+  have ht : 0 < t := log_pos (by linarith)
+  have hc : 0 < c := by dsimp only [c]; positivity
+  have hxc : 0 < x + c := add_pos hx0 hc
+  have hd₁ : 1 ≤ d := le_add_of_nonneg_right (div_nonneg hc.le hx0.le)
+  have hd : 0 < d := zero_lt_one.trans_le hd₁
+  have hbound : harmonicExtension x < 2 * t / d := by
+    simpa only [t, d, c, div_div] using harmonicExtension_lt_two_log x hx
+  by_cases hpos : 0 < harmonicExtension x
+  · have he : (8 / 3 : ℝ) < exp 1 := by linarith [exp_one_gt_d9]
+    have hlogc : log (8 / 3 : ℝ) ≤ 1 :=
+      (log_le_iff_le_exp (by norm_num)).2 he.le
+    have htangent : log (2 * t) ≤ (3 / 4) * t := by
+      have hu : 0 < (3 / 4 : ℝ) * t := by positivity
+      have h := log_le_sub_one_of_pos hu
+      rw [show 2 * t = (3 / 4 * t) * (8 / 3) by ring, log_mul hu.ne' (by norm_num)]
+      linarith
+    have hlogH : log (harmonicExtension x) ≤ (3 / 4) * t := by
+      apply (log_le_log hpos ?_).trans htangent
+      exact hbound.le.trans (by
+        simpa only [div_one] using div_le_div_of_nonneg_left (by positivity : 0 ≤ 2 * t)
+          zero_lt_one hd₁)
+    have hs : 0 < sqrt x := sqrt_pos.2 hx0
+    have hslog : log (sqrt x) ≤ (3 / 8) * sqrt x := by
+      have he₀ : 0 < exp 1 := exp_pos _
+      have h := log_le_sub_one_of_pos (div_pos hs he₀)
+      rw [log_div hs.ne' he₀.ne', log_exp] at h
+      refine (show log (sqrt x) ≤ sqrt x / exp 1 by linarith).trans ?_
+      apply (div_le_iff₀ he₀).2
+      nlinarith only [mul_nonneg hs.le (sub_nonneg.mpr he.le)]
+    have ht_s : t ≤ (3 / 4) * sqrt x := by
+      have heq : t = 2 * log (sqrt x) := by
+        have h := log_pow (sqrt x) 2
+        rw [sq_sqrt hx0.le] at h
+        simpa only [t, Nat.cast_ofNat] using h
+      linarith
+    have hsq : t ^ 2 ≤ (9 / 16) * x := calc
+      _ ≤ ((3 / 4) * sqrt x) ^ 2 := by gcongr
+      _ = _ := by rw [mul_pow, sq_sqrt hx0.le]; norm_num
+    calc
+      harmonicExtension x * log (harmonicExtension x) ≤
+          harmonicExtension x * ((3 / 4) * t) := mul_le_mul_of_nonneg_left hlogH hpos.le
+      _ < (2 * t / d) * ((3 / 4) * t) := mul_lt_mul_of_pos_right hbound (by positivity)
+      _ = ((3 / 2) * t ^ 2) / d := by ring
+      _ ≤ x / d := div_le_div_of_nonneg_right (by linarith) hd.le
+      _ = _ := by
+        change x / d = x ^ 2 / (x + c)
+        apply (div_eq_div_iff hd.ne' hxc.ne').2
+        dsimp only [d]
+        field_simp [hx0.ne']
+  · -- For a nonpositive value the product is at most one, without using an integral bound.
+    have hprod : harmonicExtension x * log (harmonicExtension x) ≤ 1 := by
+      rcases (le_of_not_gt hpos).eq_or_lt with hz | hn
+      · rw [hz, zero_mul]
+        norm_num
+      · have hlow : (harmonicExtension x)⁻¹ ≤ log (harmonicExtension x) := by
+          simpa only [inv_neg, neg_neg, log_neg_eq_log] using
+            neg_inv_le_log (neg_nonneg.mpr hn.le)
+        exact (mul_le_mul_of_nonpos_left hlow hn.le).trans_eq (mul_inv_cancel₀ hn.ne)
+    have hc₁ : c ≤ 1 := by
+      dsimp only [c]
+      apply (div_le_iff₀ (by positivity)).2
+      nlinarith [pi_gt_three]
+    exact hprod.trans_lt ((lt_div_iff₀ hxc).2 (by
+      nlinarith only [hx, hc₁, mul_le_mul_of_nonneg_right hx hx0.le]))
 
 end MetaMathlibExt
