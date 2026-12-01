@@ -13,9 +13,9 @@ public import CSLibExt.Languages.IMP.HoareTotal
 /-!
 # Total preconditions as least fixed points
 
-The existing total-correctness `wp` of an IMP while loop is the least fixed point
-of its guarded predicate transformer. Leastness is transported from the existing
-relational denotation through `Denote.while_ind`; no new execution semantics or
+The total-correctness `wp` of an IMP while loop is the least fixed point of its
+guarded predicate transformer. Leastness is transported from the relational
+denotation through `Denote.while_ind`; no new execution semantics or
 loop induction principle is assumed. Unlike liberal preconditions, these
 preconditions require a terminating execution.
 
@@ -24,15 +24,21 @@ liberal correctness. This characterization does not assert must-termination for
 arbitrary nondeterministic relations.
 
 The total-correctness setting follows Nipkow and Klein, *Concrete Semantics*,
-Section 12.5, https://concrete-semantics.cs.tum.edu/concrete-semantics.pdf.
-The predicate fixed-point characterization is derived using the existing IMP
-relational least-fixed-point semantics and Mathlib's Knaster–Tarski API.
+Section 12.5, https://concrete-semantics.org/concrete-semantics.pdf.
+The predicate fixed-point characterization is derived using the IMP relational
+least-fixed-point semantics and Mathlib's Knaster–Tarski API.
 -/
 
 @[expose] public section
 namespace Cslib.IMP.wp
 
-/-- One total-correctness step: exit with the postcondition, or terminate the body safely. -/
+/-- **Guarded transformer for total preconditions of a while loop.** For a guard $b$, a body $c$ and
+a postcondition $Q$, `whileStep b c Q` sends a set of states $I$ to
+$$F(I) = \{s : (b(s) = \mathrm{false} \land Q(s)) \lor
+  (b(s) = \mathrm{true} \land \operatorname{wp}(c, \mathbf{1}_I)(s))\},$$
+where $\mathbf{1}_I$ is the membership predicate $t \mapsto t \in I$. In words: either the guard
+is false and $Q$ holds, or the guard is true and some terminating run of $c$ from $s$ ends in $I$;
+as IMP is deterministic, it is the only run. The map $F$ is monotone. -/
 def whileStep (b : BExp) (c : Cmd) (Q : Assertion) : Set State →o Set State where
   toFun I := {s | (b.eval s = false ∧ Q s) ∨ (b.eval s = true ∧ wp c (fun t => t ∈ I) s)}
   monotone' := by
@@ -41,13 +47,23 @@ def whileStep (b : BExp) (c : Cmd) (Q : Assertion) : Set State →o Set State wh
     · exact Or.inl h
     · exact Or.inr ⟨hb, wp.monotone h hc⟩
 
-/-- The existing while unfolding equation makes its total precondition a fixed point. -/
+/-- **The total precondition of a while loop is a fixed point of its transformer.** The set $W$ of
+states from which `while b c` terminates in a state satisfying $Q$ satisfies $F(W) = W$, for the
+guarded transformer
+$$F(I) = \{s : (b(s) = \mathrm{false} \land Q(s)) \lor
+  (b(s) = \mathrm{true} \land \operatorname{wp}(c, \mathbf{1}_I)(s))\},$$
+where $\mathbf{1}_I$ is the membership predicate $t \mapsto t \in I$. -/
 theorem whileStep_wp (b : BExp) (c : Cmd) (Q : Assertion) :
     whileStep b c Q {s | wp (.while b c) Q s} = {s | wp (.while b c) Q s} := by
   ext s
   exact wp.while_iff.symm
 
-/-- Least-fixed-point induction: every pre-fixed assertion bounds the total precondition. -/
+/-- **Least-fixed-point induction for total preconditions.** For the guarded transformer
+$$F(I) = \{s : (b(s) = \mathrm{false} \land Q(s)) \lor
+  (b(s) = \mathrm{true} \land \operatorname{wp}(c, \mathbf{1}_I)(s))\},$$
+where $\mathbf{1}_I$ is the membership predicate $t \mapsto t \in I$, every set of states $I$ with
+$F(I) \subseteq I$ contains every state from which `while b c` terminates in a state satisfying
+$Q$. -/
 theorem while_le_of_prefixed (b : BExp) (c : Cmd) (Q : Assertion) (I : Set State)
     (hI : whileStep b c Q I ⊆ I) : {s | wp (.while b c) Q s} ⊆ I := by
   rintro s ⟨t, hrun, hQ⟩
@@ -58,7 +74,11 @@ theorem while_le_of_prefixed (b : BExp) (c : Cmd) (Q : Assertion) (I : Set State
   · exact hI (Or.inl ⟨hb, hpost⟩)
   · exact hI (Or.inr ⟨hb, m, Denote.iff_bigStep.mp hc, hm hpost⟩)
 
-/-- Total while preconditions are the least fixed points of the guarded transformer. -/
+/-- **Total preconditions of a while loop as a least fixed point.** The set of states from which
+`while b c` terminates in a state satisfying $Q$ is the least fixed point of the guarded transformer
+$$F(I) = \{s : (b(s) = \mathrm{false} \land Q(s)) \lor
+  (b(s) = \mathrm{true} \land \operatorname{wp}(c, \mathbf{1}_I)(s))\},$$
+where $\mathbf{1}_I$ is the membership predicate $t \mapsto t \in I$. -/
 theorem while_eq_lfp (b : BExp) (c : Cmd) (Q : Assertion) :
     {s | wp (.while b c) Q s} = (whileStep b c Q).lfp := by
   apply le_antisymm
