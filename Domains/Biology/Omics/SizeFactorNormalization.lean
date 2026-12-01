@@ -42,21 +42,24 @@ three size-factor choices of Luecken and Theis (2019, "Normalization"):
   log-transformed values are log ratios of the offset normalized values.
 * `continuousOn_log_add_one_and_tendsto_log`: the offset keeps the transform finite and
   continuous at zero, unlike `log` itself.
-* `countDepthSizeFactor_pos_iff`, `sum_normalize_countDepthSizeFactor`, `medianDepth_pos`:
-  count-depth size factors are positive exactly on cells of positive depth, each normalized row
-  sums to `K`, and the median depth is positive when every depth is.
+* `countDepthSizeFactor_pos_iff`, `sum_normalize_countDepthSizeFactor`, `medianDepth_pos`: for
+  `K > 0`, count-depth size factors are positive exactly on cells of positive depth, and the
+  normalized row of a cell of positive depth sums to `K`; the median depth is positive when there
+  is a cell and every depth is positive.
 * `mem_retainedGenes_iff`, `filteredSizeFactor_pos_iff`: the `5%` filter, and positivity of the
   filtered size factors.
-* `poolFits_expected`: applied to expected counts in which fewer than half the genes are
-  differentially expressed and none is silent in every cell, pooling-based estimation recovers
-  the cell-specific biases up to one common factor.
+* `poolFits_expected`: with positive adjustment factors and pools that determine a vector from
+  its pool sums, pooling-based estimation applied to expected counts in which fewer than half the
+  genes are differentially expressed and none is silent in every cell recovers the cell-specific
+  biases up to one common factor.
 
 The statistical effects of the transform on count data are results about `log (1 + X)` for a
 random variable `X ≥ 0`, in `MathlibExt.Probability.LogOneAddMoments`: it damps the variance
 (`ProbabilityTheory.variance_log_one_add_le`, strictly for `Var X > 0`), it does not remove its
 dependence on the mean (for Poisson counts the variance of `log (1 + N)` is positive and tends to
 `0` as the mean grows, `ProbabilityTheory.not_exists_variance_log_one_add_poissonMeasure_eq_const`),
-and it does not increase the skewness (`ProbabilityTheory.skewness_log_one_add_le`).
+and it reduces the skewness, strictly unless `X` takes at most two values
+(`ProbabilityTheory.skewness_log_one_add_le`, `ProbabilityTheory.skewness_log_one_add_lt`).
 
 ## References
 
@@ -66,6 +69,9 @@ and it does not increase the skewness (`ProbabilityTheory.skewness_log_one_add_l
 * A. T. L. Lun, K. Bach and J. C. Marioni, *Pooling across cells to normalize single-cell RNA
   sequencing data with many zero counts*, Genome Biol. 17 (2016), 75, "Summation and
   deconvolution with linear equations" and "Clustering to weaken the non-DE assumption".
+* C. Weinreb, S. Wolock and A. M. Klein, *SPRING: a kinetic interface for visualizing high
+  dimensional single-cell expression data*, Bioinformatics 34 (2018), 1246–1248: the `5%` filter,
+  as Luecken and Theis describe it.
 -/
 
 @[expose] public section
@@ -149,7 +155,7 @@ def retainedGenes (C : Fin n → Fin g → ℕ) : Finset (Fin g) :=
   `K > 0` and `depth i > 0`; `K = 10⁶` gives counts per million and `K = medianDepth` the
   median-depth convention;
 * `medianDepth`, the sample median of the depths (`sampleMedian`, the upper of the two middle
-  values when `n` is even);
+  values when `n` is even, where R's `median` and NumPy's `median` average them);
 * `retainedGenes`, the set `G = {j | ∀ i, C i j < 0.05 * depth i}` of the genes that carry less
   than `5%` of the counts of every cell, and `retainedDepth i = ∑ j ∈ G, C i j`;
 * `filteredSizeFactor K i = retainedDepth i / K`, the high-count filtered variant, meant for
@@ -157,7 +163,9 @@ def retainedGenes (C : Fin n → Fin g → ℕ) : Finset (Fin g) :=
 * `pooledSizeFactors t P`, pooling-based estimation with adjustment factors `t` (meant to be
   positive, the depths in the source) and a finite family `P` of pools of cells: the size
   factors `s` that minimize `∑ S ∈ P, (∑ i ∈ S, s i / t i - f S) ^ 2`, where `f S` is the sample
-  median over the genes `j` of `(∑ i ∈ S, C i j / t i) / ((∑ i, C i j / t i) / n)`;
+  median over the genes `j` of `(∑ i ∈ S, C i j / t i) / ((∑ i, C i j / t i) / n)`, with the
+  `sampleMedian` convention of `medianDepth` (the upper middle value when `g` is even, where R
+  and NumPy average the two middle values);
 * `logTransform x i j = log (x i j + 1)`, the entrywise log transform.
 
 Lean's `x / 0 = 0` makes every entry total; the conditions above are those the source requires
@@ -350,10 +358,10 @@ theorem filteredSizeFactor_pos_iff {K : ℝ} (hK : 0 < K) (i : Fin n) :
 
 /-! ### Consistency of pooling-based estimation -/
 
-/-- **Pooling-based estimation is consistent while fewer than half the genes are
-differentially expressed.** Let `θ i` be the cell-specific biases, `t i > 0` the adjustment
-factors, and `μ i j` the expected number of transcripts of gene `j` in cell `i`, so that
-`θ i * μ i j` is the expected count. Suppose that
+/-- **Pooling-based estimation recovers the biases from expected counts while fewer than half
+the genes are differentially expressed.** Let `θ i` be the cell-specific biases, `t i > 0` the
+adjustment factors, and `μ i j` the expected number of transcripts of gene `j` in cell `i`, so
+that `θ i * μ i j` is the expected count. Suppose that
 
 * no gene is silent in every cell, `∃ i, 0 < μ i j` (systematic zeros are removed before
   normalization);
