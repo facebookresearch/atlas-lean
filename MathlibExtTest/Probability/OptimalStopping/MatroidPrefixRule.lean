@@ -18,6 +18,9 @@ weight-based rule, causality and irrevocability, separate samples, the hidden-ve
 the secretary training boundary, and the offline comparator.
 -/
 
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal
+
 namespace MatroidPrefix.Test
 
 noncomputable section
@@ -135,6 +138,60 @@ example : secretary.acceptedThrough 3 weights order 3 = ∅ := by
   refine iff_of_false (fun he => ?_) (by simp)
   obtain ⟨hBefore, hAfter, _⟩ := (secretary.mem_acceptedThrough 3 weights order 3 e).mp he
   exact (Nat.not_lt_of_ge hAfter) hBefore
+
+-- Retain the uniform reference's first label, but sort the remaining two in the actual order.
+private def sortedTailOrder (σ : ArrivalOrder 3) : ArrivalOrder 3 :=
+  if σ 1 ≤ σ 2 then σ else changedOrder.trans σ
+
+private theorem sortedTail_first (σ : ArrivalOrder 3) : sortedTailOrder σ 0 = σ 0 := by
+  have h : changedOrder 0 = 0 := (congrArg Prod.fst (sameFirstArrival 0 (by decide))).symm
+  unfold sortedTailOrder
+  split <;> simp [h]
+
+private theorem sortedTail_le (σ : ArrivalOrder 3) : sortedTailOrder σ 1 ≤ sortedTailOrder σ 2 := by
+  have h₁ : changedOrder 1 = 2 := Equiv.swap_apply_left 1 2
+  have h₂ : changedOrder 2 = 1 := Equiv.swap_apply_right 1 2
+  unfold sortedTailOrder
+  split
+  · assumption
+  · simpa [h₁, h₂] using le_of_not_ge ‹¬ σ 1 ≤ σ 2›
+
+private instance : IsProbabilityMeasure (uniformArrivalLaw 3) where
+  measure_univ := by
+    rw [uniformArrivalLaw, Measure.uniformOfFinset_apply]
+    simp [Fintype.card_perm, ENNReal.div_self, Nat.factorial_ne_zero]
+
+-- The experiment allows the actual order to depend on the reference.
+example : secretary.Experiment (uniformArrivalLaw 3) (PMF.pure 1) (fun _ => 1) id
+    sortedTailOrder := by
+  refine ⟨measurable_const, measurable_id, measurable_of_countable _, ?_, Measure.map_id, ?_, ?_⟩
+  · simp [PMF.toMeasure_pure]
+  · exact indepFun_const_left 1 id
+  · filter_upwards with σ k hk
+    have hk0 : k = 0 := Fin.ext (Nat.le_antisymm (Nat.lt_succ_iff.mp hk) (Nat.zero_le _))
+    subst k
+    exact (sortedTail_first σ).symm
+
+-- At a reference with a decreasing suffix, the actual order differs beyond training.
+example : sortedTailOrder changedOrder 1 ≠ changedOrder 1 := by
+  have h : ¬ changedOrder 1 ≤ changedOrder 2 := by decide
+  rw [sortedTailOrder, ite_eq_right h]
+  decide
+
+-- This decreasing order has positive uniform mass, but is never an actual order.
+example : Measure.map sortedTailOrder (uniformArrivalLaw 3) ≠ uniformArrivalLaw 3 := by
+  have hc : ¬ changedOrder 1 ≤ changedOrder 2 := by decide
+  have hEmpty : sortedTailOrder ⁻¹' {changedOrder} = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    intro σ h
+    have hEq : sortedTailOrder σ = changedOrder := h
+    exact hc (hEq ▸ sortedTail_le σ)
+  intro h
+  have he := congrArg (fun ν : Measure (ArrivalOrder 3) => ν {changedOrder}) h
+  rw [Measure.map_apply (measurable_of_countable _) (measurableSet_singleton _), hEmpty,
+    measure_empty, uniformArrivalLaw,
+    Measure.uniformOfFinset_apply_singleton_of_mem (by simp)] at he
+  exact (by simp : (↑(Finset.univ : Finset (ArrivalOrder 3)).card : ℝ≥0∞)⁻¹ ≠ 0) he.symm
 
 private def rejectRule : OneSampleRule 3 1 where
   decide _ _ _ _ := false
