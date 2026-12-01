@@ -33,7 +33,8 @@ example {γ : ℝ → Plane} (hreg : ∀ t, velocity γ t ≠ 0) {θ₁ θ₂ : 
     ∃ k : ℤ, ∀ t, θ₂ t = θ₁ t + 2 * Real.pi * k :=
   h₁.exists_int_eq_add hreg h₂
 
--- The rotation index of a closed curve is an integer.
+-- If the velocity of a regular curve is periodic, all its continuous tangent angles gain the same
+-- integer multiple of `2π` over a period.
 example {γ : ℝ → Plane} (hreg : ∀ t, velocity γ t ≠ 0)
     (hper : ∀ t, velocity γ (t + period) = velocity γ t) :
     ∃ k : ℤ, ∀ θ, PlaneCurve.IsContinuousTangentAngle γ θ → ∀ t,

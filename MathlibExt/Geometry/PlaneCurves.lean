@@ -159,8 +159,11 @@ theorem IsContinuousTangentAngle.exists_int_eq_add {γ : ℝ → Plane}
     (h₁.1.add continuous_const) hlift 0 (by rw [hk]; ring))⟩
 
 /-- Let `γ : ℝ → ℝ²` be a plane curve whose velocity never vanishes and is periodic with period
-`L` (`γ'(t + L) = γ'(t)` for all `t`). Then there is an integer `k`, the rotation index, such that
-every continuous tangent angle `θ` of `γ` satisfies `θ(t + L) - θ(t) = 2πk` for every `t`. -/
+`L` (`γ'(t + L) = γ'(t)` for all `t`). Then there is an integer `k` such that every continuous
+tangent angle `θ` of `γ` satisfies `θ(t + L) - θ(t) = 2πk` for every `t`. When `γ` has a continuous
+tangent angle (for instance when its velocity is continuous,
+`PlaneCurve.exists_isContinuousTangentAngle`), `k` is unique: it is the rotation index of `γ` over
+a period. Otherwise the statement holds for every `k`. -/
 theorem exists_int_tangentAngle_add_sub {γ : ℝ → Plane} (hreg : ∀ t, velocity γ t ≠ 0) {L : ℝ}
     (hper : ∀ t, velocity γ (t + L) = velocity γ t) :
     ∃ k : ℤ, ∀ θ, IsContinuousTangentAngle γ θ → ∀ t, θ (t + L) - θ t = 2 * π * k := by
