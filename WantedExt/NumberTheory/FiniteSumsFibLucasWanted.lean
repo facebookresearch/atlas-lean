@@ -90,21 +90,6 @@ noncomputable def genLucasCoeff (n : ℕ) : ℝ :=
     2 * (Real.sqrt 5) ^ (n + 1) *
       ((genocchiNumber (n + 1) : ℝ) / (n + 1 : ℕ))
 
-/-- **Bernoulli–Fibonacci double sum with weights $(-2)^n$.** Let $B_k$ be the Bernoulli
-numbers, with $B_1 = -1/2$, and let $F_k$ be the Fibonacci numbers ($F_0 = 0$, $F_1 = 1$). For every
-natural number $m$,
-$$\sum_{n=0}^{m} \sum_{k=0}^{n} (-2)^n (\sqrt{5})^k \binom{n}{k} \binom{m}{n} B_k
-\frac{F_{n-k+1}}{n-k+1} = (\sqrt{5})^m.$$
-
-Source: Fatima Zohra Bensaci, Rachid Boumahdi, and Laala
-Khaldi, "Finite Sums Involving Fibonacci and Lucas Numbers",
-Corollary 3. -/
-theorem_wanted sum_neg_two_pow_bernoulli_fib (m : ℕ) :
-    ∑ n ∈ Finset.range (m + 1), ∑ k ∈ Finset.range (n + 1),
-        (-2 : ℝ) ^ n * (Real.sqrt 5) ^ k * (Nat.choose n k : ℝ) *
-          (Nat.choose m n : ℝ) * (bernoulli k : ℝ) *
-          ((Nat.fib (n - k + 1) : ℝ) / (n - k + 1 : ℕ)) =
-      (Real.sqrt 5) ^ m
 
 /-- **Powers of the golden ratio from Euler and Lucas numbers.** Let $\alpha = (1 + \sqrt{5})/2$,
 let $L_n$ be the Lucas numbers, and let $E_k$ be the Euler (secant) numbers, given by
