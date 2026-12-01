@@ -7,3 +7,4 @@ This page records the statement as a proposition. Its resolution: [Monochromatic
 ## Sources
 
 - T. F. Bloom, Erdős Problems, Problem #303, https://www.erdosproblems.com/303.
+- T. C. Brown and V. Rödl, Monochromatic solutions to equations with unit fractions, Bull. Austral. Math. Soc. 43 (1991), 387–392.
