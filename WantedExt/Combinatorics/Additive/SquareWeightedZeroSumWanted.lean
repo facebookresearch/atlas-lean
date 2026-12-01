@@ -19,6 +19,7 @@ public import Mathlib.Algebra.Squarefree.Basic
 public import MathlibExt.Combinatorics.Additive.WeightedDavenport
 public import MathlibExt.Combinatorics.Additive.SquareSetPrimePowerCount
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSum
+public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumFivePower
 public import MathlibExt.Combinatorics.Additive.SquareWeightedZeroSumTwoPower
 
 namespace MetaMathlibExt
@@ -109,23 +110,6 @@ public theorem_wanted squareSet_primePower_decomposition (p r : ℕ) (hp : p.Pri
     let pieces : Fin (l + 1) → Set (ZMod (p ^ r)) := fun k =>
       ((p : ZMod (p ^ r)) ^ (2 * (k : ℕ))) • unitSquareSet (p ^ r)
     squareSet (p ^ r) = ⋃ k, pieces k ∧ Set.PairwiseDisjoint Set.univ pieces
-
-/-- **Square-weighted zero sums lift from $p$ to odd powers $p^r$.** Let $p \ge 2$ be a natural
-number and $r$ an odd natural number. Write $S(m)$ for the set of nonzero squares in
-$\mathbb{Z}_m$. Let $x_1, \dots, x_k$ be a sequence in $\mathbb{Z}_{p^r}$ whose reduction
-$\bar x_1, \dots, \bar x_k$ modulo $p$ has an $S(p)$-weighted zero sum, that is, there are
-$b_1, \dots, b_k \in S(p)$ with $\sum_i b_i \bar x_i = 0$. Then there are
-$a_1, \dots, a_k \in S(p^r)$ with $\sum_i a_i x_i = 0$.
-
-This is at least as strong as the reading with weights in $U(p)^2$, the squares of units of
-$\mathbb{Z}_p$, because $U(p)^2 \subseteq S(p)$; the two agree for prime $p$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 9. -/
-public theorem_wanted squareWeightedZeroSum_of_reduction_oddPower (p r k : ℕ)
-    (hp : 2 ≤ p) (hr : Odd r) (T : Fin k → ZMod (p ^ r))
-    (hT : HasWeightedZeroSum (squareSet p) (fun i => (ZMod.cast (T i) : ZMod p))) :
-    HasWeightedZeroSum (squareSet (p ^ r)) T
 
 /-- **Three-term sequences without square-weighted zero-sum subsequences.** Let $p$ be a prime and
 $r$ a nonzero even natural number, and write $S(m)$ for the set of nonzero squares in
@@ -432,19 +416,6 @@ public theorem_wanted weightedConsecutiveConstant_squareSet_oddSquare_largePrime
     (hp : p.Prime) (hpSeven : 7 ≤ p) (hdiv : p ^ 4 ∣ n) :
     (weightedConsecutiveDefiningSet n (squareSet n)).Nonempty ∧
       weightedConsecutiveConstant n (squareSet n) = 5
-
-/-- **Four unit terms force a unit-square-weighted zero sum modulo a power of 5.** Let $r \ge 1$
-and let $U(5^r)^2$ be the set of squares of units of $\mathbb{Z}/5^r\mathbb{Z}$. If a sequence
-$s_1, \dots, s_k$ in $\mathbb{Z}/5^r\mathbb{Z}$ has at least four terms, at distinct positions,
-that are units, then there are $a_1, \dots, a_k \in U(5^r)^2$ with
-$a_1 s_1 + \dots + a_k s_k = 0$.
-
-Source: Krishnendu Paul and Shameek Paul, *Square-Weighted Zero-Sum Constants*, Journal of Integer
-Sequences 27 (2024), Article 24.6.6, Lemma 36. -/
-public theorem_wanted unitSquareWeightedZeroSum_modFivePower_of_four_units (r k : ℕ)
-    (hr : 0 < r) (S : Fin k → ZMod (5 ^ r))
-    (hunits : ∃ J : Finset (Fin k), 4 ≤ J.card ∧ ∀ i ∈ J, IsUnit (S i)) :
-    HasWeightedZeroSum (unitSquareSet (5 ^ r)) S
 
 /-- **Square-weighted consecutive constant of $5^r$ for even $r \ge 4$ is at most seven.** Let
 $r \ge 4$ be an even natural number. Write $S(5^r)$ for the set of nonzero squares in
