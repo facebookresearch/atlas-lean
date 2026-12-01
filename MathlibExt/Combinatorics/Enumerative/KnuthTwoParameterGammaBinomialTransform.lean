@@ -34,35 +34,6 @@ namespace MetaMathlibExt
 private theorem gammaBinom_complement (a b : ℂ) : gammaBinom a (a - b) = gammaBinom a b := by
   simp only [gammaBinom, sub_sub_cancel, mul_comm (Gamma (a - b + 1)) (Gamma (b + 1))]
 
-private theorem gammaBinom_ne_zero_of_re {a b : ℂ}
-    (ha : -1 < a.re) (hb : -1 < b.re) (hab : -1 < (a - b).re) : gammaBinom a b ≠ 0 := by
-  have gamma_ne (z : ℂ) (hz : -1 < z.re) : Gamma (z + 1) ≠ 0 :=
-    Gamma_ne_zero_of_re_pos (by rw [add_re, one_re]; linarith)
-  exact div_ne_zero (gamma_ne a ha) (mul_ne_zero (gamma_ne b hb) (gamma_ne (a - b) hab))
-
--- In the convergent range the evaluated integral is nonzero. The totalized interval integral
--- would vanish if the integrand were not integrable.
-private theorem halfAngle_moment_integrable (a b : ℂ) (ha : -1 < a.re) (hb : -1 < b.re) :
-    IntervalIntegrable (fun x : ℝ => (Real.cos (x / 2) : ℂ) ^ a * (Real.sin (x / 2) : ℂ) ^ b)
-      volume 0 Real.pi := by
-  by_contra h
-  have hz := intervalIntegral.integral_undef h
-  rw [integral_cos_half_cpow_mul_sin_half_cpow a b ha hb] at hz
-  have hba : gammaBinom a (a / 2) ≠ 0 := gammaBinom_ne_zero_of_re ha
-    (by rw [div_ofNat_re]; linarith)
-    (by rw [sub_re, div_ofNat_re]; linarith)
-  have hbb : gammaBinom b (b / 2) ≠ 0 := gammaBinom_ne_zero_of_re hb
-    (by rw [div_ofNat_re]; linarith)
-    (by rw [sub_re, div_ofNat_re]; linarith)
-  have hab : gammaBinom ((a + b) / 2) (a / 2) ≠ 0 := gammaBinom_ne_zero_of_re
-    (by rw [div_ofNat_re, add_re]; linarith)
-    (by rw [div_ofNat_re]; linarith)
-    (by rw [sub_re, div_ofNat_re, div_ofNat_re, add_re]; linarith)
-  have htwo : (2 : ℂ) ^ (-a - b) ≠ 0 := cpow_ne_zero_iff.mpr (Or.inl (by norm_num))
-  have hpi : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
-  exact (mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero htwo hpi) hba) hbb)
-    (inv_ne_zero hab)) hz
-
 /-- **Two-parameter generalized-binomial sums from a polynomial identity.**
 Write $\binom{u}{w} = \Gamma(u+1)/(\Gamma(w+1)\,\Gamma(u-w+1))$ for the generalized binomial
 coefficient of complex numbers $u$ and $w$. Let $s, n, m, r$ be natural numbers, let
@@ -107,9 +78,9 @@ public theorem sum_two_param_gammaBinom_of_binomial_poly_identity (s n m r : ℕ
     norm_num [add_re, mul_re]
     linarith [Nat.cast_nonneg (α := ℝ) j]
   have hL (k : ℕ) : IntervalIntegrable (L k) volume 0 Real.pi :=
-    (halfAngle_moment_integrable _ _ (hshift u hu (p k)) hv).const_mul _
+    (intervalIntegrable_cos_half_cpow_mul_sin_half_cpow _ _ (hshift u hu (p k)) hv).const_mul _
   have hR (k : ℕ) : IntervalIntegrable (R k) volume 0 Real.pi :=
-    (halfAngle_moment_integrable _ _ hu (hshift v hv (q k))).const_mul _
+    (intervalIntegrable_cos_half_cpow_mul_sin_half_cpow _ _ hu (hshift v hv (q k))).const_mul _
   have hpoint : EqOn (fun x => ∑ k ∈ Icc s n, L k x) (fun x => ∑ k ∈ Icc m r, R k x)
       (Ioo 0 Real.pi) := by
     intro x hx
