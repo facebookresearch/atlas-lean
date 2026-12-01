@@ -153,7 +153,8 @@ theorem le_infDist_orbit_iff {x y : X} {r : ℝ} :
 
 variable [IsIsometricSMul Γ X]
 
-/-- For an isometric action, the distance from `g • x` to an orbit is the distance from `x`. -/
+/-- For an isometric group action, the distance from `g • x` to an orbit is the distance from
+`x`. -/
 @[to_additive]
 theorem infDist_smul_orbit (g : Γ) (x y : X) :
     infDist (g • x) (orbit Γ y) = infDist x (orbit Γ y) := by
@@ -161,8 +162,8 @@ theorem infDist_smul_orbit (g : Γ) (x y : X) :
     rw [Set.image_smul, smul_orbit]
   simpa only [himage] using infDist_image (x := x) (t := orbit Γ y) (isometry_smul X g)
 
-/-- For an isometric action, the distance from `x` to the orbit of `y` equals the distance from
-`y` to the orbit of `x`. -/
+/-- For an isometric group action, the distance from `x` to the orbit of `y` equals the distance
+from `y` to the orbit of `x`. -/
 @[to_additive]
 theorem infDist_orbit_comm (x y : X) : infDist x (orbit Γ y) = infDist y (orbit Γ x) := by
   have key : ∀ a b : X, infDist a (orbit Γ b) ≤ infDist b (orbit Γ a) := fun a b ↦
@@ -172,7 +173,8 @@ theorem infDist_orbit_comm (x y : X) : infDist x (orbit Γ y) = infDist y (orbit
         _ = dist b (g • a) := dist_comm _ _
   exact le_antisymm (key x y) (key y x)
 
-/-- The triangle inequality for distances between orbits. -/
+/-- For a group acting by isometries on a pseudometric space, the distances between orbits satisfy
+the triangle inequality. -/
 @[to_additive]
 theorem infDist_orbit_triangle (x y z : X) :
     infDist x (orbit Γ z) ≤ infDist x (orbit Γ y) + infDist y (orbit Γ z) := by
@@ -199,8 +201,8 @@ theorem orbitRel.Quotient.infDist_mk (x y : X) :
       Metric.infDist x (MulAction.orbit Γ y) :=
   rfl
 
-/-- The open sets of the orbit space are the sets that contain, with each orbit, all orbits at
-distance less than some `ε > 0`. -/
+/-- For a group acting by isometries on a pseudometric space, the open sets of the orbit space are
+the sets that contain, with each orbit, all orbits at distance less than some `ε > 0`. -/
 @[to_additive]
 theorem orbitRel.Quotient.isOpen_iff_infDist (U : Set (orbitRel.Quotient Γ X)) :
     IsOpen U ↔ ∀ q ∈ U, ∃ ε > 0, ∀ p, orbitRel.Quotient.infDist q p < ε → p ∈ U := by
@@ -240,14 +242,15 @@ attribute [instance_reducible] AddAction.orbitPseudoMetricSpace
 
 attribute [local instance] orbitPseudoMetricSpace AddAction.orbitPseudoMetricSpace
 
-/-- The distance between two orbits is the distance from a representative of the first to the
-second. -/
+/-- For the orbit pseudometric of an isometric group action, the distance between two orbits is the
+distance from a representative of the first to the second. -/
 @[to_additive]
 theorem dist_mk (x y : X) :
     dist ⟦x⟧ₒ ⟦y⟧ₒ = infDist x (orbit Γ y) :=
   rfl
 
-/-- The distance between two orbits is `⨅ g, dist x (g • y)`. -/
+/-- For the orbit pseudometric of an isometric group action, the distance between two orbits is
+`⨅ g, dist x (g • y)`. -/
 @[to_additive]
 theorem dist_mk_eq_iInf (x y : X) :
     dist ⟦x⟧ₒ ⟦y⟧ₒ = ⨅ g : Γ, dist x (g • y) := by
@@ -260,27 +263,29 @@ theorem dist_mk_eq_iInf (x y : X) :
     obtain ⟨g, rfl⟩ := hz
     exact ciInf_le ⟨0, by rintro _ ⟨h, rfl⟩; exact dist_nonneg⟩ g
 
-/-- The distance between the orbits of `x` and `y` is at most `dist x (g • y)`. -/
+/-- For the orbit pseudometric of an isometric group action, the distance between the orbits of `x`
+and `y` is at most `dist x (g • y)`. -/
 @[to_additive]
 theorem dist_mk_le (x y : X) (g : Γ) :
     dist ⟦x⟧ₒ ⟦y⟧ₒ ≤ dist x (g • y) :=
   infDist_orbit_le_dist_smul x y g
 
-/-- The orbits of `x` and `y` are at distance less than `r` if and only if some `g • y` is at
-distance less than `r` from `x`. -/
+/-- For the orbit pseudometric of an isometric group action, the orbits of `x` and `y` are at
+distance less than `r` if and only if some `g • y` is at distance less than `r` from `x`. -/
 @[to_additive]
 theorem dist_mk_lt_iff {x y : X} {r : ℝ} :
     dist ⟦x⟧ₒ ⟦y⟧ₒ < r ↔ ∃ g : Γ, dist x (g • y) < r :=
   infDist_orbit_lt_iff
 
-/-- The quotient map onto the orbit space is `1`-Lipschitz. -/
+/-- For the orbit pseudometric of an isometric group action, the quotient map onto the orbit space
+is `1`-Lipschitz. -/
 @[to_additive]
 theorem lipschitzWith_mk : LipschitzWith 1 πₒ :=
   LipschitzWith.of_dist_le_mul fun x y ↦ by
     simpa using dist_mk_le (Γ := Γ) x y 1
 
-/-- The quotient map sends the ball of radius `r` about `x` onto the ball of radius `r` about the
-orbit of `x`. -/
+/-- For the orbit pseudometric of an isometric group action, the quotient map sends the ball of
+radius `r` about `x` onto the ball of radius `r` about the orbit of `x`. -/
 @[to_additive]
 theorem image_mk_ball (x : X) (r : ℝ) :
     πₒ '' ball x r = ball ⟦x⟧ₒ r := by
@@ -295,14 +300,14 @@ theorem image_mk_ball (x : X) (r : ℝ) :
     obtain ⟨g, hg⟩ := (dist_mk_lt_iff (Γ := Γ)).1 hq
     exact ⟨g • y, by rwa [mem_ball, dist_comm], Quotient.sound ⟨g, rfl⟩⟩
 
-/-- The orbits of `x` and `y` are at distance `0` if and only if `x` lies in the closure of the
-orbit of `y`. -/
+/-- For the orbit pseudometric of an isometric group action, the orbits of `x` and `y` are at
+distance `0` if and only if `x` lies in the closure of the orbit of `y`. -/
 @[to_additive]
 theorem dist_mk_eq_zero_iff {x y : X} : dist ⟦x⟧ₒ ⟦y⟧ₒ = 0 ↔ x ∈ closure (orbit Γ y) := by
   rw [dist_mk, mem_closure_iff_infDist_zero (nonempty_orbit y)]
 
-/-- If the orbit of `y` is closed, the orbits of `x` and `y` are at distance `0` if and only if they
-are equal. -/
+/-- For the orbit pseudometric of an isometric group action, if the orbit of `y` is closed, the
+orbits of `x` and `y` are at distance `0` if and only if they are equal. -/
 @[to_additive]
 theorem dist_mk_eq_zero_iff_of_isClosed {x y : X} (hy : IsClosed (orbit Γ y)) :
     dist ⟦x⟧ₒ ⟦y⟧ₒ = 0 ↔ ⟦x⟧ₒ = ⟦y⟧ₒ := by
@@ -360,8 +365,9 @@ section Proper
 
 variable [PseudoMetricSpace X] [IsIsometricSMul Γ X]
 
-/-- In a proper space with closed orbits, the closed ball of radius `r` about the orbit of `x` is
-the image of the closed ball of radius `r` about `x`. -/
+/-- For the orbit pseudometric of an isometric group action, on a proper space with closed orbits,
+the closed ball of radius `r` about the orbit of `x` is the image of the closed ball of radius `r`
+about `x`. -/
 @[to_additive]
 theorem image_mk_closedBall [ProperSpace X] (h : ∀ x : X, IsClosed (orbit Γ x)) (x : X)
     (r : ℝ) :
