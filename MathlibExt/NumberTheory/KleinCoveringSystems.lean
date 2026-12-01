@@ -310,11 +310,13 @@ private theorem newRes_spec (res : ℕ → ℤ) (p q j u : ℕ) (hp : p.Prime)
   rw [hunfold]
   exact ⟨crtVal_modEq_right _ _ _ _ _ _ hBez, crtVal_modEq_left _ _ _ _⟩
 
-/-- Lift prescribed residues mod `M` and mod `Q` to a single integer. -/
-private theorem exists_lift_modEq (x : ℤ) (b M Q : ℕ) (hcop : M.Coprime Q) :
-    ∃ y : ℤ, y ≡ x [ZMOD (M : ℤ)] ∧ y ≡ (b : ℤ) [ZMOD (Q : ℤ)] := by
+/-- **Simultaneous integer congruences for coprime moduli.** For coprime natural numbers `M`
+and `Q`, any two integer residues `x` modulo `M` and `b` modulo `Q` have a common
+representative. -/
+public theorem exists_lift_modEq {M Q : ℕ} (hcop : M.Coprime Q) (x b : ℤ) :
+    ∃ y : ℤ, y ≡ x [ZMOD (M : ℤ)] ∧ y ≡ b [ZMOD (Q : ℤ)] := by
   obtain ⟨a, bb, hBez⟩ := exists_bezout M Q hcop
-  exact ⟨crtVal (b : ℤ) x M a, crtVal_modEq_left _ _ _ _,
+  exact ⟨crtVal b x M a, crtVal_modEq_left _ _ _ _,
     crtVal_modEq_right _ _ _ _ _ _ hBez⟩
 
 /-- **Replacing the largest prime factor of the modulus set.** Let $m, L \in \mathbb{N}$, let
@@ -382,7 +384,7 @@ public theorem exists_covering_divisors_replace_largest_prime {m p q L : ℕ}
           x ≡ res (q ^ j * u) [ZMOD (u : ℤ)] ∧
           (b : ℤ) ≡ res (q ^ j * u) [ZMOD ((q ^ j : ℕ) : ℤ)] := by
         intro b hb
-        obtain ⟨y, hyM, hyb⟩ := exists_lift_modEq x b M (q ^ e) hMcop
+        obtain ⟨y, hyM, hyb⟩ := exists_lift_modEq hMcop x b
         obtain ⟨c, hc, hyc⟩ := hcov y
         rw [Finset.mem_image] at hc
         obtain ⟨d, hdmem, rfl⟩ := hc
