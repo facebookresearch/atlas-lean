@@ -189,7 +189,6 @@ public theorem_wanted generalizedMotzkin_digit_prime_minus_one
       [ZMOD p]
 
 
-
 /-- **Zeros of generalized Motzkin numbers with last digit $p - 1$.** Let $a, b$ be integers and
 let $p > 2$ be a prime with $a \not\equiv 0 \pmod p$ and $b^2 - 4a^2 \not\equiv 0 \pmod p$. Write
 $T_r = T^{(a,b)}_r$ for the generalized central trinomial coefficients and suppose that
