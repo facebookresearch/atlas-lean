@@ -16,49 +16,55 @@ import Mathlib.Tactic.Linarith
 
 namespace Cslib.Algorithms.Lean.IdealCache.Tests
 
-open CacheAlgorithm Filter
+open CacheAlgorithm Cslib.Decidability Filter
 
 private def narrow : Config := ⟨2, 1, by decide, by decide⟩
 private def wide : Config := ⟨2, 2, by decide, by decide⟩
 
--- Three steps: one register-only step, then two separate word accesses, then halt.
-private def scan (a b : ℕ) : TracedRAM Unit ℕ where
-  initial _ := 0
-  step
-    | 0 => some ([], 1)
-    | 1 => some ([a], 2)
-    | 2 => some ([b], 3)
-    | _ => none
+-- Three steps: one immediate load and two reads. Input words start in memory.
+private def scan (a b : ℕ) : List RAMInstr := [.load (.imm 0), .load (.dir a), .load (.dir b)]
 
-private theorem scan_trace (C : Config) (a b : ℕ) :
-    (oblivious (scan a b)).trace C () 3 = some [[], [a], [b]] := by
-  simp only [trace_oblivious_succ, trace_oblivious_zero, scan, Option.isNone_none, ite_true]
-  rfl
+private def scanSteps (a b : ℕ) : List RAMStepAccesses :=
+  [⟨[], by decide⟩, ⟨[a], by simp⟩, ⟨[b], by simp⟩]
 
-example : (oblivious (scan 0 1)).trace narrow () 2 = none := by
-  simp only [trace_oblivious_succ, trace_oblivious_zero, scan, Option.isNone_some, Bool.false_eq_true,
-    ite_false]
-  rfl
+private theorem scan_trace (C : Config) (input : List ℕ) (a b : ℕ) :
+    (oblivious (scan a b)).trace C input 3 = some (scanSteps a b) := by
+  exact trace_oblivious_loads [none, some a, some b] C input 3
+
+example : (oblivious (scan 0 1)).trace narrow [10, 20] 2 = none :=
+  trace_oblivious_loads [none, some 0, some 1] narrow [10, 20] 2
+
+-- Three memory accesses cannot be packaged as one step, even as an input to the cost function.
+example : ¬ ∃ step : RAMStepAccesses, step.words = [0, 1, 2] := by
+  rintro ⟨s, hs⟩
+  have h := s.length_le_two
+  rw [hs] at h
+  contradiction
+
+-- Indirection reads word 1, whose input value is 7, then writes word 7.
+example : (oblivious [.store (.ind 1)]).trace narrow [90, 7] 1 =
+    some [⟨[1, 7], by decide⟩] :=
+  trace_oblivious_indirect_store narrow [90, 7] 1
 
 -- The same two addresses fit into one wide line but are in two different narrow lines.
-example : (oblivious (scan 0 1)).trace narrow () 3 = some [[], [0], [1]] ∧
-    narrow.executionCosts [[], [0], [1]] = (3, 2) := by
+example : (oblivious (scan 0 1)).trace narrow [10, 20] 3 = some (scanSteps 0 1) ∧
+    narrow.executionCosts (scanSteps 0 1) = (3, 2) := by
   exact ⟨scan_trace .., narrow.executionCosts_two _ 0 1 rfl⟩
 
-example : (oblivious (scan 0 1)).trace wide () 3 = some [[], [0], [1]] ∧
-    wide.executionCosts [[], [0], [1]] = (3, 1) := by
+example : (oblivious (scan 0 1)).trace wide [10, 20] 3 = some (scanSteps 0 1) ∧
+    wide.executionCosts (scanSteps 0 1) = (3, 1) := by
   exact ⟨scan_trace .., wide.executionCosts_two _ 0 1 rfl⟩
 
-example : (oblivious (scan 0 1)).trace narrow () 3 = (oblivious (scan 0 1)).trace wide () 3 :=
+example : (oblivious (scan 0 1)).trace narrow [10, 20] 3 =
+    (oblivious (scan 0 1)).trace wide [10, 20] 3 :=
   trace_oblivious _ _ _ _ _
 
--- A block-size knob can change the order. Swapping the addresses does not change these
--- particular miss counts; this is not required for it to be a cache-aware algorithm.
-private def tuned (C : Config) : TracedRAM Unit ℕ :=
+-- A line-size knob can change which word is read first, even on the same input words.
+private def tuned (C : Config) : List RAMInstr :=
   if C.lineWords = 1 then scan 0 1 else scan 1 0
 
-example : (aware tuned).trace narrow () 3 = some [[], [0], [1]] ∧
-    (aware tuned).trace wide () 3 = some [[], [1], [0]] := by
+example : (aware tuned).trace narrow [10, 20] 3 = some (scanSteps 0 1) ∧
+    (aware tuned).trace wide [10, 20] 3 = some (scanSteps 1 0) := by
   constructor
   · rw [trace_aware, show tuned narrow = scan 0 1 from rfl]
     exact scan_trace ..
