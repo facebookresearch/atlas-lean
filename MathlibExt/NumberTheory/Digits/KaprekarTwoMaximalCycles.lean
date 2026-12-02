@@ -70,7 +70,10 @@ private theorem projectiveOrderTwo_spec {B : ℕ} [NeZero B] (hB : Odd B) :
   obtain ⟨n, hn, hpow⟩ := (isOfFinOrder_of_finite u).exists_pow_eq_one
   exact ⟨n, hn, Or.inl (by simpa [u, ZMod.coe_unitOfCoprime] using congrArg Units.val hpow)⟩
 
-private theorem five_le_projectiveOrderTwo {B : ℕ} [NeZero B] (hB : Odd B) (hB17 : 17 < B) :
+/-- **Projective order in large odd bases.** For odd $B > 17$ with `NeZero B`, the projective
+order of $2$ modulo $B$ is at least $5$. -/
+public theorem _root_.MetaMathlibExt.five_le_projectiveOrderTwo {B : ℕ} [NeZero B] (hB : Odd B)
+    (hB17 : 17 < B) :
     5 ≤ projectiveOrderTwo B := by
   obtain ⟨hpos, hpow⟩ := projectiveOrderTwo_spec hB
   by_contra! hsmall
@@ -245,9 +248,7 @@ public theorem two_mul_projectiveOrderTwo_le_card_kaprekar_cycles (B : ℕ)
       have hstate := (pull p).property.1
       change 1 ≤ (pull p).val.1 ∧ (pull p).val.1 < B ∧ (pull p).val.2 ≤ (pull p).val.1 at hstate
       refine Finset.mem_filter.mpr ⟨?_, ?_⟩
-      · simp only [emb, Function.Embedding.coeFn_mk, kaprekarFourDigitStates, Finset.mem_filter,
-          Finset.mem_product, Finset.mem_range]
-        omega
+      · exact mem_fourDigitStates.mpr hstate
       · change minimalPeriod (kaprekarFourDigitStep B) (pull p).val = L
         rw [hperiod, hpull]
         exact minimalPeriod_orbitPair hB hB3 (by omega) (by have := p.2.isLt; omega)

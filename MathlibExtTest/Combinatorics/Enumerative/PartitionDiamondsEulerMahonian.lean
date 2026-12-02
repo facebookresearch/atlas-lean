@@ -45,3 +45,28 @@ example : MvPowerSeries.coeff (Finsupp.single (0 : Fin 2) 1 + Finsupp.single 1 2
   intro he
   have h1 := congrArg (fun e : Fin 2 →₀ ℕ => e 1) he
   simp at h1
+
+-- The two orders of the same fold sizes give different coefficients of a * b.
+example : multifoldDiamondCount [1, 2] 1 1 = 2 ∧ multifoldDiamondCount [2, 1] 1 1 = 1 := by
+  decide +kernel
+
+open MvPowerSeries in
+-- The two blocks of shape [1, 2] have respectively two and one remaining links.
+example :
+    (1 - X (0 : Fin 2) ^ 3 * X 1 ^ 3) *
+        ((∏ j ∈ Finset.range 2, (1 - X 0 ^ (3 - j) * X 1 ^ 2)) *
+         (∏ j ∈ Finset.range 3, (1 - X 0 ^ (2 - j) * X 1))) * multifoldDiamondSeries [1, 2] =
+      eulerMahonian (MvPowerSeries (Fin 2) ℤ) 2 (X 1) (X 0) := by
+  have hpos : ∀ d ∈ ([1, 2] : List ℕ), 1 ≤ d := by
+    intro d hd
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
+    rcases hd with rfl | rfl <;> decide
+  have h := multifoldPartitionDiamond_genFun [1, 2] (by decide) hpos
+  rw [show Finset.Icc 1 ([1, 2] : List ℕ).length = {1, 2} by decide] at h
+  simp only [Finset.prod_insert (by decide : 1 ∉ ({2} : Finset ℕ)), Finset.prod_singleton] at h
+  change (1 - X (0 : Fin 2) ^ 3 * X 1 ^ 3) *
+      ((∏ j ∈ Finset.range 2, (1 - X 0 ^ (3 - j) * X 1 ^ 2)) *
+       (∏ j ∈ Finset.range 3, (1 - X 0 ^ (2 - j) * X 1 ^ 1))) * multifoldDiamondSeries [1, 2] =
+    eulerMahonian (MvPowerSeries (Fin 2) ℤ) 1 (X 0 ^ 2 * X 1 ^ 2) (X 0) *
+      eulerMahonian (MvPowerSeries (Fin 2) ℤ) 2 (X 0 ^ 0 * X 1 ^ 1) (X 0) at h
+  simpa only [eulerMahonian_one, pow_zero, pow_one, one_mul] using h
