@@ -21,3 +21,6 @@ Algorithms deciding questions about finite automata, regular expressions and con
 - [Regular intersection emptiness](regular-intersection-emptiness/README.md)
 - [Array theories](array-theories/README.md)
 - [String program constraints](string-program-constraints/README.md)
+
+- [A reading path through automated reasoning](automated-reasoning-reading-path.md)
+- [Incremental satisfiability](incremental-satisfiability/README.md)
