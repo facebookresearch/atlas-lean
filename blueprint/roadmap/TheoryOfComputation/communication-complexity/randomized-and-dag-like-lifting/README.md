@@ -13,3 +13,5 @@
 - [Göös–Pitassi–Watson: query-to-communication lifting for BPP](gpw-bpp-lifting.md)
 - [Garg–Göös–Kamath–Sokolov: dag-like lifting from resolution width](ggks-dag-lifting.md)
 - [Chattopadhyay–Mande–Sherif: the log-approximate-rank conjecture is false](cms-log-approx-rank.md)
+- [Epsilon-approximate rank of a sign matrix](approx-rank.md)
+- [Public-coin randomized communication complexity with error `ε`](rand-comm-complexity.md)
