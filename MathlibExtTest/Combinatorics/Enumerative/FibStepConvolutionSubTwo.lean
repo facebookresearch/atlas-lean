@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSubTwo
+import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -23,10 +24,8 @@ private lemma fibStep_coeff (s k : ℕ) :
     (fibStep s k : ℚ) - ∑ j ∈ Icc 1 s, (fibStep s (k - j) : ℚ) =
       if k = 1 then 1 else 0 := by
   have h := congrArg (coeff k (R := ℚ)) (one_sub_sum_X_pow_mul_fibStepGF s)
-  have hcoeff : coeff k (fibStepGF s) = (fibStep s k : ℚ) := by
-    simpa only [pow_zero, one_mul, Nat.sub_zero] using coeff_X_pow_mul_fibStepGF s 0 k
   simpa only [sub_mul, one_mul, sum_mul, map_sub, map_sum, coeff_X_pow_mul_fibStepGF,
-    hcoeff, coeff_X] using h
+    coeff_fibStepGF, coeff_X] using h
 
 private lemma fibStep_values (s : ℕ) (hs : s = 1 ∨ s = 3) :
     fibStep s 0 = 0 ∧ fibStep s 1 = 1 ∧ fibStep s 2 = 1 ∧
