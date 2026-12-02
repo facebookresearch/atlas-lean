@@ -16,10 +16,11 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Length one for Ducci sequences at coprime modulus and even length
 
-The Ducci image is the alternating-sum-zero subgroup. If the tuple length is a unit modulo the
-modulus, the Ducci map is injective on this finite image, so the first image is periodic. The
-basic tuple is outside the image, proving that the preperiod is exactly one.
-Source: Lewis and Tefft, INTEGERS26 (2026), ArticleA17, Theorem1(1).
+For a positive even tuple length and positive modulus `m`, the Ducci image is the
+alternating-sum-zero subgroup. When the length is coprime to `m`, the Ducci map is
+injective on this finite image, so the first image is periodic. For `m ≥ 2`, the
+basic tuple lies outside the image and its preperiod is exactly one.
+Source: Lewis and Tefft, INTEGERS 26 (2026), Article A17, Theorem 1(1).
 -/
 
 @[expose] public section
