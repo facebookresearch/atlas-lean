@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import MathlibExt.GameTheory.GraphInfluenceModels
 
@@ -64,7 +65,7 @@ private theorem chosenTrial (h : (availableTrials oneEdge seeded).Nonempty) :
     onlyTrial) (trialOrder.choose_mem _ h)
 
 /-- An eligible successful trial activates exactly its target and records the ordered pair. -/
-example : cascadeStep oneEdge certain trialOrder (fun _ => 0) seeded =
+private theorem certain_step : cascadeStep oneEdge certain trialOrder (fun _ => 0) seeded =
     ⟨{true, false}, {(false, true)}⟩ := by
   have h : (availableTrials oneEdge seeded).Nonempty := by simp [onlyTrial]
   rw [cascadeStep, dite_eq_left h, chosenTrial h]
@@ -93,5 +94,91 @@ example : changingChance.failureProbability false [false, true] ∅ ≠
 example : thresholdInfluence oneEdge halfWeight.toGeneral Finset.univ = 2 := by
   rw [thresholdInfluence_univ, Fintype.card_bool]
   rfl
+
+/-- A certain single-edge trial activates the target by the end of the cascade. -/
+example : (cascadeFinal oneEdge certain trialOrder {false} (fun _ => 0)).active = Finset.univ := by
+  let f := cascadeStep oneEdge certain trialOrder (fun _ => 0)
+  let done : CascadeState Bool := ⟨{true, false}, {(false, true)}⟩
+  have hfull : done.active = Finset.univ := by
+    ext b
+    cases b <;> simp [done]
+  have hstop : f done = done :=
+    cascadeStep_of_no_trials _ _ _ _ _ (by
+      rw [availableTrials_eq_empty_of_active_eq_univ oneEdge done hfull]
+      simp)
+  have hstep : f seeded = done := certain_step
+  unfold cascadeFinal
+  rw [Fintype.card_prod, Fintype.card_bool]
+  change (f^[3 + 1] seeded).active = Finset.univ
+  rw [Function.iterate_succ_apply, hstep, Function.iterate_fixed hstop, hfull]
+
+/-- A cascade with every vertex seeded has expected final active count two. -/
+example : cascadeInfluence oneEdge certain trialOrder Finset.univ = 2 := by
+  rw [cascadeInfluence_univ, Fintype.card_bool]
+  rfl
+
+private def hops : Digraph (Fin 3) := ⟨fun u v => u.val + 1 = v.val⟩
+
+private theorem hops_in_zero : incoming hops 0 = ∅ := by
+  ext u
+  fin_cases u <;> norm_num [hops]
+
+private theorem hops_in_one : incoming hops 1 = {0} := by
+  ext u
+  fin_cases u <;> norm_num [hops]
+
+private theorem hops_in_two : incoming hops 2 = {1} := by
+  ext u
+  fin_cases u <;> norm_num [hops]
+
+private noncomputable def hopModel : GeneralThresholdModel (Fin 3) where
+  score _ s := if s.Nonempty then 1 else 0
+  mono_score _ s t h := by
+    by_cases hs : s.Nonempty
+    · have ht := hs.mono h
+      simp [hs, ht]
+    · by_cases ht : t.Nonempty <;> simp [hs, ht]
+  score_empty _ := by simp
+  score_unit _ s := by split <;> norm_num
+
+private theorem firstHop : thresholdRound hops hopModel (fun _ => 1 / 2) {0} = {0, 1} := by
+  ext v
+  fin_cases v <;> rw [mem_thresholdRound] <;>
+    norm_num [hopModel, hops_in_zero, hops_in_one, hops_in_two]
+
+private theorem secondHop : thresholdRound hops hopModel (fun _ => 1 / 2) {0, 1} = Finset.univ := by
+  ext v
+  fin_cases v <;> rw [mem_thresholdRound] <;>
+    norm_num [hopModel, hops_in_zero, hops_in_one, hops_in_two]
+
+private theorem hopStop : thresholdRound hops hopModel (fun _ => 1 / 2) Finset.univ = Finset.univ :=
+  Finset.eq_univ_of_forall fun _ => mem_thresholdRound.mpr (Or.inl (Finset.mem_univ _))
+
+/-- At distance two the last vertex is absent after the first round but present at the end. -/
+example : (2 : Fin 3) ∉ thresholdRound hops hopModel (fun _ => 1 / 2) {0} ∧
+    (2 : Fin 3) ∈ thresholdFinal hops hopModel {0} (fun _ => 1 / 2) := by
+  constructor
+  · rw [firstHop]
+    decide
+  · simp only [thresholdFinal, Fintype.card_fin, Function.iterate_succ_apply',
+      Function.iterate_zero_apply, firstHop, secondHop, hopStop, Finset.mem_univ]
+
+private def twoIncoming : Digraph (Fin 3) := ⟨fun u v => (u = 0 ∨ u = 1) ∧ v = 2⟩
+
+private def dependentChance : CascadeModel (Fin 3) where
+  chance u _ past := if u = 0 ∧ 1 ∈ past then 1 else 0
+  chance_unit _ _ _ := by split <;> simp
+
+/-- The orders `[0, 1]` and `[1, 0]` of the actual in-neighbors at `2` have different
+all-failure probabilities. -/
+example : ¬ dependentChance.IsOrderIndependent twoIncoming := by
+  intro h
+  have edges : ∀ u ∈ ([0, 1] : List (Fin 3)), twoIncoming.Adj u 2 := by
+    intro u hu
+    simp [twoIncoming] at hu ⊢
+    exact hu
+  have perm : ([0, 1] : List (Fin 3)).Perm [1, 0] := List.Perm.swap 1 0 []
+  have he := h 2 [0, 1] [1, 0] (by decide) edges perm
+  norm_num [CascadeModel.failureProbability, dependentChance] at he
 
 end MathlibExtTest.GameTheory.GraphInfluenceModels
