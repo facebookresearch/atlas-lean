@@ -35,4 +35,4 @@ the obstruction class characterizes the existence of a lift.
 
 - Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956, [book](https://doi.org/10.1515/9781400883844), “Extensions,” “Spectral Sequences,” and “Hyperhomology”.
 - Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Derived Categories and Derived Functors](https://doi.org/10.1007/978-3-662-12492-5_3), [Triangulated Categories](https://doi.org/10.1007/978-3-662-12492-5_4).
-- The Stacks Project, [*Derived Categories*](https://stacks.math.columbia.edu/download/derived.pdf), “Cartan–Eilenberg resolutions,” “Filtered derived category and injective resolutions,” and “Ext groups.”
+- The Stacks Project, *Derived Categories*, “Cartan–Eilenberg resolutions” ([Tag 015G](https://stacks.math.columbia.edu/tag/015G)), “Filtered derived category and injective resolutions” ([Tag 015O](https://stacks.math.columbia.edu/tag/015O)), and “Ext groups” ([Tag 06XP](https://stacks.math.columbia.edu/tag/06XP)), at revision `a04446e57ec1fbc252a871afcec7752fb2807b14`.
