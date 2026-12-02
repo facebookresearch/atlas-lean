@@ -14,6 +14,7 @@ public import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.BigOperators.Ring.List
 import Mathlib.Algebra.Polynomial.Eval.Degree
+import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Algebra.QuadraticDiscriminant
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.LinearCombination
@@ -181,6 +182,61 @@ public theorem constantTermLinearCombination_small_last_digit
   refine ⟨hshift.trans ((hHighDigits k).mul_right _), ?_⟩
   simpa only [hn, Nat.add_sub_cancel, Nat.mul_div_cancel _ hp.pos, highDigits] using hshift
 
+open Polynomial in
+-- In the middle coefficient, a power from the expanded factor has index divisible by p.
+-- The other factor has degree at most 2*d, so its index must be d.
+private theorem centralTrinomial_append_digit (a b : ℤ) {p : ℕ} (hp : p.Prime)
+    (u d : ℕ) (hd : d < p) :
+    centralTrinomial a b (u * p + d) ≡
+      centralTrinomial a b u * centralTrinomial a b d [ZMOD p] := by
+  let : Fact p.Prime := ⟨hp⟩
+  let P : (ZMod p)[X] :=
+    Polynomial.C (a : ZMod p) * X ^ 2 + Polynomial.C (b : ZMod p) * X + Polynomial.C (a : ZMod p)
+  have hdeg : (P ^ d).natDegree ≤ 2 * d := by
+    rw [Nat.mul_comm]
+    apply natDegree_pow_le_of_le
+    dsimp only [P]
+    have h₁ : (Polynomial.C (a : ZMod p) * X ^ 2).natDegree ≤ 2 :=
+      (natDegree_C_mul_le _ _).trans (by simp)
+    have h₂ : (Polynomial.C (b : ZMod p) * X).natDegree ≤ 2 :=
+      (natDegree_C_mul_le _ _).trans (by simp)
+    exact natDegree_add_le_of_degree_le (natDegree_add_le_of_degree_le h₁ h₂)
+      (by rw [natDegree_C]; decide)
+  rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul]
+  simp only [centralTrinomial_cast_eq_coeff]
+  change (P ^ (u * p + d)).coeff (u * p + d) = (P ^ u).coeff u * (P ^ d).coeff d
+  rw [pow_add, pow_mul, ← ZMod.expand_card, mul_comm (expand (ZMod p) p (P ^ u)), coeff_mul]
+  rw [Finset.sum_eq_single_of_mem (d, u * p) (Finset.mem_antidiagonal.mpr (Nat.add_comm ..))]
+  · rw [coeff_expand_mul hp.pos, mul_comm]
+  · rintro ⟨i, j⟩ hij hne
+    have hij' := Finset.mem_antidiagonal.mp hij
+    by_cases hi : 2 * d < i
+    · rw [coeff_eq_zero_of_natDegree_lt (hdeg.trans_lt hi), zero_mul]
+    by_cases hj : p ∣ j
+    · have he := congrArg (· % p) hij'
+      rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hj, Nat.add_zero, Nat.mod_mod,
+        Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt hd] at he
+      have hid : i = d := by
+        by_cases hip : i < p
+        · rwa [Nat.mod_eq_of_lt hip] at he
+        · rw [Nat.mod_eq_sub_mod (by omega : p ≤ i), Nat.mod_eq_of_lt (by omega)] at he
+          omega
+      exact (hne (Prod.ext hid (by omega))).elim
+    · rw [coeff_expand hp.pos, ite_eq_right hj, mul_zero]
+
+-- Repeatedly detach the least significant digit, starting from the empty product at zero.
+private theorem digit_product_of_append_digit {p : ℕ} (hp : p.Prime) {a : ℕ → ℤ}
+    (hzero : a 0 = 1) (digit : ∀ u d, d < p → a (u * p + d) ≡ a u * a d [ZMOD p]) (n : ℕ) :
+    a n ≡ ((p.digits n).map a).prod [ZMOD p] := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp [hzero]
+    · rw [Nat.digits_eq_cons_digits_div hp.one_lt hn, List.map_cons, List.prod_cons, mul_comm]
+      have step := digit (n / p) (n % p) (Nat.mod_lt _ hp.pos)
+      simpa only [Nat.div_add_mod'] using
+        step.trans ((ih (n / p) (Nat.div_lt_self (Nat.pos_of_ne_zero hn) hp.one_lt)).mul_right _)
+
 /-- **Lucas property for constant terms of powers of linear Laurent polynomials.** Let $p$ be a
 prime, let $\alpha$, $\beta$, $\gamma$, $a$, $b$ be integers, and let $n$ be a natural number whose
 base-$p$ digits are $d_0, \dots, d_s$ (there are none when $n = 0$, and both products below are
@@ -203,19 +259,11 @@ public theorem constantTerm_linearLaurent_pow_digits (α β γ a b : ℤ) (p n :
         ((Nat.digits p n).map fun d => (linearLaurent α β γ ^ d).coeff 0).prod [ZMOD p] ∧
       centralTrinomial a b n ≡
         ((Nat.digits p n).map fun d => centralTrinomial a b d).prod [ZMOD p] := by
-  have digits (x y z : ℤ) (m : ℕ) :
-      (linearLaurent x y z ^ m).coeff 0 ≡
-        ((p.digits m).map fun d => (linearLaurent x y z ^ d).coeff 0).prod [ZMOD p] := by
-    induction m using Nat.strong_induction_on with
-    | ind m ih =>
-      rcases eq_or_ne m 0 with rfl | hm
-      · simp [AddMonoidAlgebra.one_def, -single_eq_C_mul_T]
-      · rw [Nat.digits_eq_cons_digits_div hp.one_lt hm, List.map_cons, List.prod_cons, mul_comm]
-        have step := constantTermLinearCombination_small_last_digit.append_digit
-          x y z hp (m / p) (m % p) (Nat.mod_lt _ hp.pos)
-        simpa only [Nat.div_add_mod'] using
-          step.trans ((ih (m / p) (Nat.div_lt_self (Nat.pos_of_ne_zero hm) hp.one_lt)).mul_right _)
-  exact ⟨digits α β γ n, digits a b a n⟩
+  exact ⟨digit_product_of_append_digit hp (a := fun i => (linearLaurent α β γ ^ i).coeff 0)
+      (by rw [pow_zero, AddMonoidAlgebra.coeff_one_zero])
+      (constantTermLinearCombination_small_last_digit.append_digit α β γ hp) n,
+    digit_product_of_append_digit hp (centralTrinomial_zero a b)
+      (centralTrinomial_append_digit a b hp) n⟩
 
 /-- **Nonvanishing of central trinomial coefficients from their base-$p$ digits.** Let $a,b$
 be integers and let $p$ be prime. If $T^{(a,b)}_r$ is nonzero modulo $p$ for every $r < p$,
@@ -241,40 +289,6 @@ public theorem centralTrinomial_mod_prime_ne_zero
 section
 
 open Polynomial
-
-/-- Multiplying by `X^n` shifts the Laurent constant term to the middle coefficient. -/
-private theorem centralTrinomial_cast_eq_coeff (a b : ℤ) (p n : ℕ) :
-    (centralTrinomial a b n : ZMod p) =
-      ((Polynomial.C (a : ZMod p) * X ^ 2 + Polynomial.C (b : ZMod p) * X +
-        Polynomial.C (a : ZMod p)) ^ n).coeff n := by
-  let P : (ZMod p)[X] :=
-    Polynomial.C (a : ZMod p) * X ^ 2 + Polynomial.C (b : ZMod p) * X + Polynomial.C (a : ZMod p)
-  let reduce := AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
-  have hmap : reduce (trinomialLaurent a b) =
-      LaurentPolynomial.C (a : ZMod p) * T (-1) + LaurentPolynomial.C (b : ZMod p) +
-        LaurentPolynomial.C (a : ZMod p) * T 1 := by
-    unfold trinomialLaurent
-    rw [← single_eq_C_mul_T a (-1), ← single_eq_C_mul_T a 1, ← single_eq_C b]
-    simp only [reduce, map_add, AddMonoidAlgebra.mapRingHom_single]
-    simp only [single_eq_C_mul_T, T_zero, mul_one]
-    rfl
-  have hshift : P.toLaurent = reduce (trinomialLaurent a b) * T 1 := by
-    rw [hmap]
-    simp only [P, map_add, toLaurent_C_mul_eq, toLaurent_X_pow, toLaurent_X, toLaurent_C,
-      add_mul, mul_T_assoc]
-    norm_num
-    ac_rfl
-  have hpow : (P ^ n).toLaurent = reduce (trinomialLaurent a b ^ n) * T n := by
-    rw [map_pow, hshift, mul_pow, ← map_pow, T_pow, mul_one]
-  have h := congrArg (fun f : LaurentPolynomial (ZMod p) => f.coeff (n : ℤ)) hpow
-  change (P ^ n).toLaurent.coeff (Nat.castEmbedding n) = _ at h
-  rw [coeff_toLaurent, Finsupp.mapDomain_apply_of_injective Nat.castEmbedding.injective] at h
-  change (P ^ n).coeff n = _ at h
-  rw [T, AddMonoidAlgebra.coeff_mul_single_apply, add_neg_cancel, mul_one] at h
-  change (P ^ n).coeff n = (AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
-    (trinomialLaurent a b ^ n)).coeff 0 at h
-  rw [AddMonoidAlgebra.coeff_mapRingHom] at h
-  exact h.symm
 
 /-- Up to degree `2(p-1)`, precisely two power sums contribute to the sum of evaluations. -/
 private theorem sum_eval_eq_neg_coeffs {p : ℕ} [Fact p.Prime] (f : (ZMod p)[X])
@@ -567,7 +581,7 @@ public theorem generalizedMotzkin_zero_digit_below_prime_minus_two
         centralTrinomial_mod_prime_ne_zero a b p q hp hT
     -- The zero, one, and two shifts all stay within the last digit.
     have hsplit (d : ℕ) (hd : d < p) : t (q * p + d) = t q * t d := by
-      have h := constantTermLinearCombination_small_last_digit.append_digit a b a hp q d hd
+      have h := centralTrinomial_append_digit a b hp q d hd
       rw [← ZMod.intCast_eq_intCast_iff, Int.cast_mul] at h
       exact h
     have hshift (i : ℕ) (hi : i ≤ 2) : t (q * p + n₀ + i) = t q * t (n₀ + i) := by

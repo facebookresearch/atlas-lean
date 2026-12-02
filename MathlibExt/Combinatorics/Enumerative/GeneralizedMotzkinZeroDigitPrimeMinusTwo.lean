@@ -90,11 +90,7 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
         (centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
           ((4 * a ^ 2 - b ^ 2) * centralTrinomial a b (p - 2) +
             2 * b * centralTrinomial a b (p - 1)) - centralTrinomial a b (m + 1)) [ZMOD p] := by
-    have ha0 : a ≠ 0 := by
-      intro h
-      subst a
-      exact ha (Int.ModEq.refl _)
-    have h := centralTrinomial_two_shift_digit_decomposition a b ha0 c
+    have h := centralTrinomial_two_shift_digit_decomposition a b c
       p q m k (p - 2) n hp hp2 hm (by omega) hn
     have hgap : p - (p - 2) = 2 := by omega
     simpa [c, hgap, Finset.sum_range_succ, hstep, sub_eq_add_neg] using h
@@ -178,11 +174,7 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_one
         (centralTrinomial a b m * centralTrinomial a b (p - 1) ^ k *
           ((4 * a ^ 2 - b ^ 2) * centralTrinomial a b (p - 1)) +
           centralTrinomial a b (m + 1) * (2 * b - b)) [ZMOD p] := by
-    have ha₀ : a ≠ 0 := by
-      intro ha₀
-      subst a
-      exact ha (Int.ModEq.refl 0)
-    have hd := centralTrinomial_two_shift_digit_decomposition a b ha₀ c
+    have hd := centralTrinomial_two_shift_digit_decomposition a b c
       p q m k (p - 1) n hp hp2 hm (by omega) hn
     have hgap : p - (p - 1) = 1 := by omega
     rw [generalizedMotzkin_centralTrinomial_relation]

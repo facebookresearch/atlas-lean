@@ -91,6 +91,52 @@ private theorem coeff_pow_succ (a b : ℤ) (n : ℕ) (k : ℤ) :
 
 end generalizedMotzkin_centralTrinomial_relation
 
+/-- **Zeroth central trinomial coefficient.** Only the constant monomial of `1` contributes. -/
+public theorem centralTrinomial_zero (a b : ℤ) : centralTrinomial a b 0 = 1 := by
+  rw [centralTrinomial, pow_zero, AddMonoidAlgebra.coeff_one_zero]
+
+/-- **First central trinomial coefficient.** Only the middle term contributes. -/
+public theorem centralTrinomial_one (a b : ℤ) : centralTrinomial a b 1 = b := by
+  rw [centralTrinomial, generalizedMotzkin_centralTrinomial_relation.coeff_pow_succ a b 0 0]
+  simp [AddMonoidAlgebra.one_def, -single_eq_C_mul_T]
+
+open Polynomial in
+/-- **Central trinomial coefficient modulo an integer as a middle coefficient.** Multiplying the
+Laurent polynomial by `X` shifts the constant term of its `n`th power to the coefficient of `X^n`
+in the corresponding quadratic power over `ZMod p`. -/
+public theorem centralTrinomial_cast_eq_coeff (a b : ℤ) (p n : ℕ) :
+    (centralTrinomial a b n : ZMod p) =
+      ((Polynomial.C (a : ZMod p) * X ^ 2 + Polynomial.C (b : ZMod p) * X +
+        Polynomial.C (a : ZMod p)) ^ n).coeff n := by
+  let P : (ZMod p)[X] :=
+    Polynomial.C (a : ZMod p) * X ^ 2 + Polynomial.C (b : ZMod p) * X + Polynomial.C (a : ZMod p)
+  let reduce := AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
+  have hmap : reduce (trinomialLaurent a b) =
+      LaurentPolynomial.C (a : ZMod p) * T (-1) + LaurentPolynomial.C (b : ZMod p) +
+        LaurentPolynomial.C (a : ZMod p) * T 1 := by
+    unfold trinomialLaurent
+    rw [← single_eq_C_mul_T a (-1), ← single_eq_C_mul_T a 1, ← single_eq_C b]
+    simp only [reduce, map_add, AddMonoidAlgebra.mapRingHom_single]
+    simp only [single_eq_C_mul_T, T_zero, mul_one]
+    rfl
+  have hshift : P.toLaurent = reduce (trinomialLaurent a b) * T 1 := by
+    rw [hmap]
+    simp only [P, map_add, toLaurent_C_mul_eq, toLaurent_X_pow, toLaurent_X, toLaurent_C,
+      add_mul, mul_T_assoc]
+    norm_num
+    ac_rfl
+  have hpow : (P ^ n).toLaurent = reduce (trinomialLaurent a b ^ n) * T n := by
+    rw [map_pow, hshift, mul_pow, ← map_pow, T_pow, mul_one]
+  have h := congrArg (fun f : LaurentPolynomial (ZMod p) => f.coeff (n : ℤ)) hpow
+  change (P ^ n).toLaurent.coeff (Nat.castEmbedding n) = _ at h
+  rw [coeff_toLaurent, Finsupp.mapDomain_apply_of_injective Nat.castEmbedding.injective] at h
+  change (P ^ n).coeff n = _ at h
+  rw [T, AddMonoidAlgebra.coeff_mul_single_apply, add_neg_cancel, mul_one] at h
+  change (P ^ n).coeff n = (AddMonoidAlgebra.mapRingHom ℤ (Int.castRingHom (ZMod p))
+    (trinomialLaurent a b ^ n)).coeff 0 at h
+  rw [AddMonoidAlgebra.coeff_mapRingHom] at h
+  simpa only [centralTrinomial, Int.coe_castRingHom] using h.symm
+
 /-- **Generalized Motzkin numbers from three central trinomial coefficients.** For integers $a$, $b$
 let $T_r$ and $M_r$ be the constant terms of $(a x^{-1} + b + a x)^r$ and of
 $(a x^{-1} + b + a x)^r (1 - x^2)$, the generalized central trinomial coefficients and generalized
