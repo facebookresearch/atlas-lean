@@ -30,9 +30,12 @@ which is positive for these parameters. In the physical regime the threshold sca
 with `σ` and decreases strictly with `T_c` at fixed `T`. Each `D > 4 * σ` occurs at the unique
 physical temperature `T_c * (1 - 4 * σ / D)`.
 
-Rieth, Yang, Wang and Dincă report `20.76 Å` for water at `25 °C`
-([*ACS Central Science*, 2017](https://doi.org/10.1021/acscentsci.7b00186)). This is a cited
-model value, not a value deduced here from exact water parameters.
+Rieth, Yang, Wang, and Dincă
+([*ACS Central Science* 3 (2017), 668–672](https://doi.org/10.1021/acscentsci.7b00186)) cite
+Coasne, Gubbins, and Pellenq
+([*Adsorption* 11 (2005), 289–294](https://doi.org/10.1007/s10450-005-5939-y)) and Canivet et al.
+([*New Journal of Chemistry* 38 (2014), 3102](https://doi.org/10.1039/C4NJ00076E)) for the formula.
+Rieth et al. report `20.76 Å` for water at `25 °C`; this value is not derived here.
 -/
 
 @[expose] public section
@@ -53,12 +56,11 @@ noncomputable def criticalPoreDiameter (σ T_c T : ℝ) : ℝ := 4 * σ * T_c / 
     criticalPoreDiameter σ T_c 0 = 4 * σ := by
   simpa only [criticalPoreDiameter, sub_zero] using mul_div_cancel_right₀ (4 * σ) hc
 
-/-- For real `σ`, `T_c ≠ 0`, and `T < T_c`, the total rational formula can be written using
-reduced temperature as `4 * σ / (1 - T / T_c)`. This includes `0 < σ` and `0 < T < T_c`. -/
-theorem criticalPoreDiameter_eq_reduced (σ : ℝ) {T_c T : ℝ} (hc : T_c ≠ 0) (hT : T < T_c) :
+/-- For `T_c ≠ 0` and any real `σ` and `T`, the reduced-temperature form of the total formula is
+`4 * σ / (1 - T / T_c)`. At `T = T_c` both sides are zero by Lean's division convention. -/
+theorem criticalPoreDiameter_eq_reduced (σ : ℝ) {T_c T : ℝ} (hc : T_c ≠ 0) :
     criticalPoreDiameter σ T_c T = 4 * σ / (1 - T / T_c) := by
-  unfold criticalPoreDiameter
-  field_simp [hc, sub_ne_zero.mpr hT.ne']
+  rw [criticalPoreDiameter, one_sub_div hc, div_div_eq_mul_div]
 
 /-- For a pore of diameter `D`, if `T < T_c` then the narrower and wider sides of the total
 threshold are given by the two strict comparisons of `D * (T_c - T)` with `4 * σ * T_c`.
@@ -83,8 +85,7 @@ theorem criticalPoreDiameter_strictMonoOn_Ioo {σ T_c : ℝ} (hσ : 0 < σ) (hc 
   (criticalPoreDiameter_strictMonoOn_Iio hσ hc).mono Set.Ioo_subset_Iio_self
 
 /-- If `0 < σ` and `0 < T < T_c`, the total formula gives a physical critical diameter
-strictly greater than `4 * σ`. The lower bound is attained only at the excluded endpoint
-`T = 0` on the branch `T < T_c`. -/
+strictly greater than `4 * σ`. -/
 theorem four_mul_lt_criticalPoreDiameter {σ T_c T : ℝ} (hσ : 0 < σ) (hT : 0 < T)
     (hTc : T < T_c) : 4 * σ < criticalPoreDiameter σ T_c T := by
   have hc := hT.trans hTc
@@ -167,8 +168,7 @@ theorem criticalPoreDiameter_temperature {σ T_c D : ℝ} (hσ : 0 < σ) (hc : 0
   ring
 
 /-- If `0 < σ`, `0 < T_c`, `T < T_c`, and `4 * σ < D`, the total formula equals `D` if
-and only if `T = T_c * (1 - 4 * σ / D)`. Positivity of `T` need not be assumed: the inverse
-already lies in the physical interval `0 < T < T_c`. -/
+and only if `T = T_c * (1 - 4 * σ / D)`. -/
 theorem criticalPoreDiameter_eq_iff {σ T_c T D : ℝ} (hσ : 0 < σ) (hc : 0 < T_c)
     (hT : T < T_c) (hD : 4 * σ < D) :
     criticalPoreDiameter σ T_c T = D ↔ T = T_c * (1 - 4 * σ / D) := by

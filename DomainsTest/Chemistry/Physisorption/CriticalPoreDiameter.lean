@@ -28,7 +28,10 @@ private theorem diameter_at_three_hundred : criticalPoreDiameter 1 400 300 = 16 
 
 private theorem endpoints :
     criticalPoreDiameter 1 400 0 = 4 ∧ criticalPoreDiameter 1 400 400 = 0 := by
-  norm_num [criticalPoreDiameter]
+  constructor
+  · norm_num [criticalPoreDiameter]
+  · rw [criticalPoreDiameter_eq_reduced 1 (by norm_num : (400 : ℝ) ≠ 0)]
+    norm_num
 
 private theorem narrower_and_wider :
     15 < criticalPoreDiameter 1 400 300 ∧ criticalPoreDiameter 1 400 300 < 17 := by
