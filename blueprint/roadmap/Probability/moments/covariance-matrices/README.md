@@ -4,3 +4,4 @@ The [variance of a linear combination as a quadratic form](../../../Biology/stat
 
 - [Covariance matrix of a random vector](cov-matrix.md)
 - [The covariance matrix is positive semidefinite](pos-semidef-covariance-matrix.md)
+- [Positive definite covariance matrix](pos-def-covariance-matrix-iff.md)
